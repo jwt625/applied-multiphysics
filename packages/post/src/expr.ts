@@ -23,6 +23,8 @@ import { onSolvedSide } from './defined.ts';
 import type { SolvedCells, SolvedOf } from './solved.ts';
 import { fieldOf, meshOf } from './store.ts';
 import { elementNodalOf, interpolate, locatePoints, type DerivedMode, type PointSet } from './points.ts';
+import { compNamesIn, mappedDerivative, mappedValues, sameInCopies } from './mapped.ts';
+import type { MappedSet, Space } from './space.ts';
 import { FRESH } from '@amp/spec/fresh';
 
 const M: Dim = [1, 0, 0, 0, 0];
@@ -52,6 +54,8 @@ export interface ExprOptions {
   derived?: DerivedMode;
   /** cells each field is solved in (`solvedCells`): NaN outside them. Without it the solver's fill is read there */
   solved?: SolvedOf;
+  /** the body the points belong to (chained datasets, space.ts): names, coordinates and components are those of the body */
+  space?: Space | null;
 }
 
 export interface FieldExpr {
@@ -67,6 +71,8 @@ export interface FieldExpr {
   fields: string[];
   /** true when a field was read through its element values (`derived: 'element'` and the field has `elementNodal`) */
   elementValued: boolean;
+  /** the value does not depend on the copy and the azimuth: an integral over the body is a multiple of one part */
+  same: boolean;
   /** values at the point set (NaN outside the mesh and outside the solved domains of a field) */
   evaluate(ps: PointSet): Float64Array;
   /** fields that are solved in a part of the mesh only */
@@ -80,7 +86,7 @@ type Source =
   | { k: 'normal' | 'tangent'; axis: number }
   | { k: 'time' }
   | { k: 'field'; field: FieldData; comp: number | 'norm' }
-  | { k: 'grad'; field: FieldData; comp: number; v: number | 'rho' }
+  | { k: 'grad'; field: FieldData; comp: number; v: number | 'rho'; by: string }
   | { k: 'def'; name: string };
 
 const D_CALL = /(?<![A-Za-z0-9_.\]])d\s*\(\s*([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)/g;
@@ -110,7 +116,10 @@ export function compileFieldExpr(sol: Solution, src: string, o: ExprOptions & { 
 }
 
 function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defsDone: Map<string, FieldExpr>, chain: string[]): FieldExpr {
-  const dim = mesh.dim, axisym = !!mesh.axisym;
+  const sp = o.space ?? null, dim = sp?.dim ?? mesh.dim, axisym = sp ? sp.axisym : !!mesh.axisym;
+  const namesOf = (nc: number): string[] => (sp ? compNamesIn(sp, nc) : compNames(mesh, nc));
+  let same = true;
+  const stepAt = o.step ?? Math.max(0, ...sol.fields.map((f) => f.step ?? 0));
   const fieldNames = new Set(sol.fields.map((f) => f.name));
   // merged multiphysics solutions (C11): a first segment equal to a field's physics tag selects that physics' fields
   const tagged = new Set(sol.fields.flatMap((f) => (f.physics !== undefined ? [f.physics] : [])));
@@ -150,7 +159,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
     for (const { s, physics } of tries) {
       if (!s.length || !fieldNames.has(s[0]!)) continue;
       const f = fieldOf(sol, s[0]!, o.step, physics);
-      const names = compNames(mesh, f.components);
+      const names = namesOf(f.components);
       if (s.length === 1) {
         if (f.components === 1) return { field: f, comp: 0 };
         throw new ExpressionError(`expression "${src0}": '${name}' is a vector field with ${f.components} components; add a component (${names.map((c) => `.${c}`).join(', ')}) or .norm`);
@@ -185,7 +194,8 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
         if (r.field.space === 'DG0') throw new ExpressionError(`expression "${src0}": d(${f}, ${v}): '${r.field.name}' is DG0 (piecewise constant); its derivative is not defined`);
         fieldsRead.add(r.field.name); solvedIn(r.field);
         byElement(r.field);
-        sources.set(name, { k: 'grad', field: r.field, comp: r.comp, v: ax });
+        sources.set(name, { k: 'grad', field: r.field, comp: r.comp, v: ax, by: v });
+        same = false;
         return { kind: 'field', key: name, dim: PER_M(fieldDim(r.field)), complex: false, continuous: false };
       }
       // a user param with the same bare name as a def, coordinate, normal, t, field or module scalar is ambiguous
@@ -197,6 +207,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
         let c = defsDone.get(name);
         if (!c) { c = compileOn(mesh, sol, o.defs[name]!, o, defsDone, [...chain, name]); defsDone.set(name, c); }
         for (const f of c.fields) fieldsRead.add(f);
+        if (!c.same) same = false;
         if (c.elementValued) elementValued = true;
         for (const x of c.partial) partial.set(`def ${name}.${x.field}`, x);
         if (c.constant !== null) return { ...FRESH, kind: 'const', re: c.constant, dim: c.dim };
@@ -204,15 +215,16 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
         return { kind: 'field', key: name, dim: c.dim, complex: false, continuous: c.continuous };
       }
       const ax = coordAxis(name);
-      if (ax !== null) { clash('coordinate'); sources.set(name, { k: 'coord', axis: ax }); return { kind: 'field', key: name, dim: M, complex: false, continuous: true }; }
+      if (ax !== null) { clash('coordinate'); same = false; sources.set(name, { k: 'coord', axis: ax }); return { kind: 'field', key: name, dim: M, complex: false, continuous: true }; }
       const nt = /^([nt])([xyz])$/.exec(name);
-      if (nt && !axisym && 'xyz'.indexOf(nt[2]!) < dim) { clash('normal / tangent component'); sources.set(name, { k: nt[1] === 'n' ? 'normal' : 'tangent', axis: 'xyz'.indexOf(nt[2]!) }); return { kind: 'field', key: name, dim: DIMLESS, complex: false, continuous: true }; }
+      if (nt && !axisym && 'xyz'.indexOf(nt[2]!) < dim) { clash('normal / tangent component'); same = false; sources.set(name, { k: nt[1] === 'n' ? 'normal' : 'tangent', axis: 'xyz'.indexOf(nt[2]!) }); return { kind: 'field', key: name, dim: DIMLESS, complex: false, continuous: true }; }
       const ntr = /^([nt])([rz])$/.exec(name);
-      if (ntr && axisym) { clash('normal / tangent component'); sources.set(name, { k: ntr[1] === 'n' ? 'normal' : 'tangent', axis: ntr[2] === 'r' ? 0 : 1 }); return { kind: 'field', key: name, dim: DIMLESS, complex: false, continuous: true }; }
+      if (ntr && axisym) { clash('normal / tangent component'); same = false; sources.set(name, { k: ntr[1] === 'n' ? 'normal' : 'tangent', axis: ntr[2] === 'r' ? 0 : 1 }); return { kind: 'field', key: name, dim: DIMLESS, complex: false, continuous: true }; }
       if (name === 't' && sol.steps?.kind === 'time') { clash('time symbol'); sources.set(name, { k: 'time' }); return { kind: 'field', key: name, dim: S, complex: false, continuous: true }; }
       const fr = fieldRef(name);
       if (fr) {
         clash('field');
+        if (sp && same && !sameInCopies(sp, sol, fr.field, fr.comp === 'norm' ? 'norm' : (namesOf(fr.field.components)[fr.comp] ?? ''), stepAt)) same = false;
         fieldsRead.add(fr.field.name); solvedIn(fr.field);
         sources.set(name, { k: 'field', field: fr.field, comp: fr.comp });
         return { kind: 'field', key: name, dim: fieldDim(fr.field), complex: false, continuous: fr.field.space === 'DG0' ? !!o.smooth : !byElement(fr.field) };
@@ -240,6 +252,8 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
   if (ce.complex) throw new ExpressionError(`expression "${src0}" is complex; the solution fields are real (use real() or abs())`);
 
   const evaluate = (ps: PointSet): Float64Array => {
+    if (!!ps.map !== !!sp || (ps.map && ps.map.space !== sp)) throw new Error('internal: the points belong to another dataset than the expression');
+    const X = ps.map ? ps.map.X : ps.x;
     if (ps.mesh.hash !== mesh.hash) throw new Error(`expression "${src0}": the point set is on mesh ${ps.mesh.hash.slice(0, 12)}, the solution on ${mesh.hash.slice(0, 12)}`);
     const n = ps.n;
     if (ce.constant) { const c = new Float64Array(n).fill(ce.constant.re); for (let i = 0; i < n; i++) if (ps.cell[i]! < 0) c[i] = NaN; return c; }
@@ -271,11 +285,12 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
       if (!s) throw new Error(`internal: no source for '${key}'`);
       const out = new Float64Array(n);
       const outside = (i: number) => ps.cell[i]! < 0;
+      const mapped = (q: PointSet) => ({ ps: q as MappedSet, sol, step: stepAt, read: interp }), blank = (a: Float64Array) => { for (let i = 0; i < n; i++) if (outside(i)) a[i] = NaN; return a; };
       switch (s.k) {
         case 'coord':
           for (let i = 0; i < n; i++) {
-            if (s.axis === 'rho') { const x = ps.x[dim * i]!, y = ps.x[dim * i + 1]!; out[i] = Math.sqrt(x * x + y * y); }
-            else out[i] = ps.x[dim * i + s.axis]!;
+            if (s.axis === 'rho') { const x = X[dim * i]!, y = X[dim * i + 1]!; out[i] = Math.sqrt(x * x + y * y); }
+            else out[i] = X[dim * i + s.axis]!;
           }
           return out;
         case 'normal': case 'tangent': {
@@ -289,6 +304,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
           return out.fill(sol.steps!.values[idx] ?? NaN);
         }
         case 'field': {
+          if (sp) return blank(mappedValues(mapped(ps), s.field, s.comp === 'norm' ? 'norm' : (namesOf(s.field.components)[s.comp] ?? '')));
           const { values } = interp(s.field, false), nc = s.field.components;
           for (let i = 0; i < n; i++) {
             if (outside(i)) { out[i] = NaN; continue; }
@@ -298,6 +314,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
           return out;
         }
         case 'grad': {
+          if (sp) return blank(mappedDerivative(mapped(ps), s.field, namesOf(s.field.components)[s.comp] ?? '', s.by));
           const { grad } = interp(s.field, true), nc = s.field.components;
           for (let i = 0; i < n; i++) {
             if (outside(i)) { out[i] = NaN; continue; }
@@ -322,7 +339,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
   };
   return {
     src: src0, unit: ce.unit, dim: ce.dim, continuous: ce.continuous,
-    constant: ce.constant ? ce.constant.re : null, fields: [...fieldsRead], elementValued, evaluate, partial: [...partial.values()],
+    constant: ce.constant ? ce.constant.re : null, fields: [...fieldsRead], elementValued, same, evaluate, partial: [...partial.values()],
     unsolvedAt: (ps) => {
       let out: Uint8Array | null = null;
       for (const on of new Set([...partial.values()].map((x) => x.cells))) {
@@ -338,7 +355,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
 export function evaluateExpr(sol: Solution, src: string, points: ArrayLike<number> | readonly (readonly number[])[] | PointSet, o: ExprOptions & { mesh?: Mesh; snap?: number } = {}): { values: Float64Array; unit: string; dim: number[]; continuous: boolean } {
   const mesh = meshOf(sol, o.mesh);
   const ps = isPointSet(points) ? points : locatePoints(mesh, points, o.snap ? { snap: o.snap } : {});
-  const c = compileFieldExpr(sol, src, { ...o, mesh });
+  const c = compileFieldExpr(sol, src, { ...o, mesh, space: ps.map?.space ?? null });
   return { values: c.evaluate(ps), unit: c.unit, dim: c.dim, continuous: c.continuous };
 }
 

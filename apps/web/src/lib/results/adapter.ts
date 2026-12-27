@@ -6,17 +6,21 @@
 // Runtime imports: packages and ./api.ts (which imports packages only), so Node can load this file by path.
 //
 // Never throws for a node: a value that cannot be computed carries the reason (honesty rule: unavailable is never
-// shown as a value). Supported datasets: solution, cutpoint, cutline (uniform n or element crossings), edge (2D);
-// cutplane, revolve, mirror, array and join report "not evaluated" (stages R4 / R5).
+// shown as a value). Datasets: solution, cutpoint, cutline (uniform n or element crossings), edge (2D); array, mirror and
+// revolve in any order that makes sense, cut planes, lines and points through them (DevLog-087: @amp/post space.ts, no copy
+// of the solution); join reports "not evaluated".
 import type { Mesh, Solution } from '@amp/spec/types';
 import { parseEntityId, resolveQuantity, resultsOf, singleStep, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
 import {
 	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, scalarPerStep, compileFieldExpr, solutionSteps, NODE_REF,
+	buildSpace, spaceBox, cellPeriods, flatBody, lineIn, locateIn, planeIn,
 	facetSides, facetsOfBoundaries, notDefinedText, solvedCells,
 	type CutPointsDataset, type EdgeDataset, type LineDataset, type PointSet, type Region, type EvalResult, type SolvedOf,
+	type CellPeriod, type PlaneDataset, type Space, type SpaceOp, type Triangles,
 } from '@amp/post';
 import { NOT_SELECTED, type AdhocRequest, type CellMeta, type DatasetValues, type NodalValues, type ParamMap, type ResultTable, type TableColumn, type TableRow } from './api.ts';
 export { NOT_SELECTED };
+import { FRESH } from '@amp/spec/fresh';
 
 /** A run as the adapter sees it (the worker and Node hosts hold the arrays). */
 export interface AdapterRun { key: string; solution: Solution; mesh: Mesh; params: ParamMap; studies: string[]; label: string }
@@ -72,10 +76,8 @@ export function chainOf(ix: SpecIndex, id: string | undefined): { chain: Dataset
 		chain.push(d);
 		if (d.type === 'solution') {
 			if (typeof d.data !== 'string') return { error: `solution dataset '${d.id}' names no study` };
-			// the kernels evaluate on the root solution's mesh: a parent between the dataset and its solution (cutplane,
-			// revolve, mirror, join) would be silently ignored, so such chains are not evaluated yet (audit 1)
-			const mid = chain.slice(1, -1).find((x) => x.type !== 'solution');
-			if (mid) return { error: `dataset '${chain[0]!.id}' reads the ${mid.type} dataset '${mid.id}': not evaluated yet (values over ${mid.type} datasets are not implemented)` };
+			const join = chain.find((x) => x.type === 'join');
+			if (join) return { error: `the combination of two datasets ('${join.id}') is not evaluated yet` };
 			return { chain, root: d, study: d.data };
 		}
 		cur = d.type === 'join' ? d.a : d.data;
@@ -157,36 +159,77 @@ export function plotSteps(sel: unknown, sol: Solution): Array<number | 'last'> |
 
 // ---- datasets -----------------------------------------------------------------------------------------------------
 
-type Built = { kind: 'solution' } | CutPointsDataset | LineDataset | EdgeDataset;
+type Built = { kind: 'solution' } | { kind: 'space'; space: Space; mesh: Mesh } | CutPointsDataset | LineDataset | EdgeDataset | PlaneDataset;
 /** Datasets built for one run (cut lines are O(cells) to build): key = dataset id + its resolved arguments. */
 export type DatasetMemo = Map<string, Built>;
 
-function buildDataset(d: DatasetNode, run: AdapterRun, memo: DatasetMemo | undefined): Built {
-	const mesh = run.mesh;
+const periodMemo = new WeakMap<Mesh, { spec: unknown; p: CellPeriod[] }>();
+function periodsOf(spec: unknown, mesh: Mesh): CellPeriod[] {
+	const hit = periodMemo.get(mesh);
+	if (hit && hit.spec === spec) return hit.p;
+	const p = cellPeriods(spec, mesh);
+	periodMemo.set(mesh, { spec, p });
+	return p;
+}
+
+/** Array, mirror and revolve nodes as operations with numbers in SI. */
+function spaceOp(d: DatasetNode, params: ParamMap): SpaceOp {
+	if (d.type === 'array') return {
+		type: 'array', copies: Array.isArray(d.copies) ? d.copies : [], offsets: Array.isArray(d.offsets) ? d.offsets.map((v) => vectorOf(v, params)) : null,
+		phase: d.phase === undefined || d.phase === 'floquet' || d.phase === 'off' ? ((d.phase as 'floquet' | 'off' | undefined) ?? 'floquet') : vectorOf(d.phase, params)
+	};
+	if (d.type === 'mirror') return { type: 'mirror', planes: (d.planes ?? []).map((p) => ({ point: p.point === undefined ? null : vectorOf(p.point, params), normal: vectorOf(p.normal, params) })), parity: d.parity ?? {} };
+	return { type: 'revolve', start: d.start === undefined ? 0 : siOf(d.start, params), sweep: siOf(d.sweep, params), layers: d.layers ?? 64 };
+}
+
+/** Dataset at the head of a chain (dataset first, solution last). A body in it is mapped back to the solved mesh, never copied. */
+function buildDataset(chain: DatasetNode[], spec: unknown, run: AdapterRun, memo: DatasetMemo | undefined): Built {
+	const mesh = run.mesh, d = chain[0]!;
+	const kept = <T extends Built>(key: unknown[], make: () => T): T => {
+		const k = `${mesh.hash}|${JSON.stringify(key)}`, hit = memo?.get(k);
+		if (hit) return hit as T;
+		const b = make();
+		memo?.set(k, b);
+		return b;
+	};
 	if (d.type === 'solution') return { kind: 'solution' };
-	if (d.type === 'cutplane' || d.type === 'revolve' || d.type === 'mirror' || d.type === 'array' || d.type === 'join') throw new Error(`${d.type} datasets are not evaluated yet (not implemented)`);
-	let key: string, make: () => Built;
+	const ops = chain.filter((x) => x.type === 'array' || x.type === 'mirror' || x.type === 'revolve').reverse().map((x) => spaceOp(x, run.params));
+	const space = () => kept(['space', ops], () => ({ kind: 'space' as const, space: buildSpace(mesh, ops, ops.some((o) => o.type === 'array') ? periodsOf(spec, mesh) : []), mesh })).space;
+	const plane = (p: DatasetNode) => {
+		const at = vectorOf(p.point, run.params), normal = vectorOf(p.normal, run.params), off = (p.offsets ?? []).map((x) => siOf(x, run.params));
+		return kept(['plane', ops, at, normal, off], () => planeIn(space(), at, normal, off));
+	};
+	if (d.type === 'array' || d.type === 'mirror' || d.type === 'revolve') return { kind: 'space', space: space(), mesh };
+	if (d.type === 'cutplane') return plane(d);
+	if (d.type === 'edge') {
+		const sel = Array.isArray(d.select) ? d.select : [];
+		return kept(['edge', sel], () => edgeDataset(mesh, sel));
+	}
+	const cut = chain.slice(1).find((x) => x.type === 'cutplane'), body = ops.length > 0, dim = body ? space().dim : mesh.dim;
+	/** a line or point of a cut plane lies on it */
+	const onPlane = (p: number[], what: string) => {
+		if (!cut) return;
+		const pl = plane(cut), dist = Math.min(...pl.offsets.map((o) => Math.abs(p.reduce((q, x, k) => q + (x - pl.origin[k]!) * pl.normal[k]!, 0) - o))), size = spaceBox(pl.space).size;
+		if (dist > 1e-6 * size) throw new Error(`${what} lies outside the plane of '${cut.id}'`);
+	};
 	if (d.type === 'cutpoint') {
 		const pts = (Array.isArray(d.points) ? d.points : []).map((p) => vectorOf(p, run.params));
-		for (const p of pts) if (p.length !== mesh.dim) throw new Error(`cut point with ${p.length} coordinates on a ${mesh.dim}D mesh`);
-		key = JSON.stringify(['cutpoint', pts]);
-		make = () => cutPoints(mesh, pts, { snap: SNAP });
-	} else if (d.type === 'cutline') {
+		for (const p of pts) if (p.length !== dim) throw new Error(`cut point with ${p.length} coordinates on a ${dim}D ${body ? 'dataset' : 'mesh'}`);
+		pts.forEach((p, i) => onPlane(p, `point ${i + 1}`));
+		return kept(['cutpoint', ops, pts], () => {
+			if (!body) return cutPoints(mesh, pts, { snap: SNAP });
+			const points = locateIn(space(), pts.flat(), { snap: SNAP });
+			return { ...FRESH, kind: 'points', mesh, points, outside: Array.from(points.cell.keys()).filter((i) => points.cell[i]! < 0) };
+		});
+	}
+	if (d.type === 'cutline') {
 		const p0 = vectorOf(d.from, run.params), p1 = vectorOf(d.to, run.params);
-		if (p0.length !== mesh.dim || p1.length !== mesh.dim) throw new Error(`cut line ends need ${mesh.dim} coordinates`);
-		key = JSON.stringify(['cutline', p0, p1, d.n ?? null]);
-		make = () => cutLine(mesh, p0, p1, d.n !== undefined ? { n: d.n, snap: SNAP } : { mode: 'crossing', snap: SNAP });
-	} else if (d.type === 'edge') {
-		const sel = Array.isArray(d.select) ? d.select : [];
-		key = JSON.stringify(['edge', sel]);
-		make = () => edgeDataset(mesh, sel);
-	} else throw new Error(`dataset type '${String((d as { type?: unknown }).type)}' unknown`);
-	key = `${d.id}|${mesh.hash}|${key}`;
-	const hit = memo?.get(key);
-	if (hit) return hit;
-	const b = make();
-	memo?.set(key, b);
-	return b;
+		if (p0.length !== dim || p1.length !== dim) throw new Error(`cut line ends need ${dim} coordinates`);
+		onPlane(p0, 'the start of the line'); onPlane(p1, 'the end of the line');
+		const o = d.n !== undefined ? { n: d.n, snap: SNAP } : { mode: 'crossing' as const, snap: SNAP };
+		return kept(['cutline', ops, p0, p1, d.n ?? null], () => (body ? lineIn(space(), p0, p1, o) : cutLine(mesh, p0, p1, o)));
+	}
+	throw new Error(`dataset type '${String((d as { type?: unknown }).type)}' unknown`);
 }
 
 /** Region of an integral / average / max / min / measure: a selection on a solution dataset, or a line / point dataset. */
@@ -200,7 +243,7 @@ function regionOf(b: Built, over: string[] | undefined, mesh: Mesh, type: string
 		if (k === 'bnd') return { kind: 'boundary', ids: over };
 		throw new Error(`'over' of kind '${k}' is not evaluated on a ${mesh.dim}D mesh (dom or bnd)`);
 	}
-	if (over?.length) throw new Error(`'over' is not used on a ${b.kind} dataset`);
+	if (over?.length) throw new Error(`'over' is not used on ${b.kind === 'space' ? 'a dataset of copies' : `a ${b.kind} dataset`}`);
 	if (b.kind === 'points' && type !== 'max' && type !== 'min') throw new Error(`${type} needs a line, edge or solution dataset (not cut points)`);
 	return b;
 }
@@ -259,7 +302,7 @@ function itemSetup(ctx: ItemCtx, it: EvalItem, g: EvalGroup): { b: Built; d: Dat
 	if ('error' in c) return c;
 	if (!ctx.run.studies.includes(c.study)) return { error: `study '${c.study}' is not solved in this session (the shown solution is of ${ctx.run.studies.join(' / ') || 'no study'})` };
 	let b: Built;
-	try { b = buildDataset(c.chain[0]!, ctx.run, ctx.memo); } catch (e) { return { error: msg(e) }; }
+	try { b = buildDataset(c.chain, ctx.ix.spec, ctx.run, ctx.memo); } catch (e) { return { error: msg(e) }; }
 	return { b, d: c.chain[0]!, study: c.study, physicsId: physicsIdOf(ctx.ix, c.study), steps: it.steps ?? g.steps ?? c.root.steps };
 }
 
@@ -301,7 +344,7 @@ export function evalItemAt(ctx: ItemCtx, it: EvalItem, g: EvalGroup, step: numbe
 			}
 			case 'max': case 'min': {
 				const reg = regionOf(s.b, it.over, mesh, it.type);
-				const method = it.method ?? (s.b.kind === 'solution' ? 'nodal' : 'points');
+				const method = it.method ?? (s.b.kind === 'solution' || s.b.kind === 'space' ? 'nodal' : 'points');
 				const f = it.type === 'max' ? evalMax : evalMin;
 				// nodal on a boundary: the facet nodes at their exact reference coordinates in the adjacent cell (the
 				// node values themselves, as the domain nodal path), reduced by the @amp/post kernel
@@ -472,7 +515,7 @@ export function adhocSpec(spec: unknown, q: AdhocRequest): { spec: unknown; grou
 	const item: Obj = { id: '__adhoc', type: q.kind, ...(q.expr !== undefined ? { expr: q.expr } : {}), ...(q.unit !== undefined ? { unit: q.unit } : {}), ...(q.over ? { over: q.over } : {}), ...(q.method ? { method: q.method } : {}), ...(q.steps !== undefined ? { steps: q.steps } : {}) };
 	if ((q.kind === 'max' || q.kind === 'min') && !q.method) {
 		const d = ds.find((x) => x.id === data);
-		item.method = d?.type === 'solution' ? 'nodal' : 'points';
+		item.method = ['solution', 'array', 'mirror', 'revolve'].includes(String(d?.type)) ? 'nodal' : 'points';
 	}
 	ev.push({ id: '__adhoc_group', data, items: [item] });
 	return { spec: s, group: '__adhoc_group' };
@@ -486,6 +529,9 @@ function stepFor(sol: Solution, pick: number | 'last' | 'first' | undefined, roo
 	return stepIndices(sol, sel).at(sel === 'first' ? 0 : -1) ?? 0;
 }
 
+const flats = new WeakMap<Space, Triangles>();
+const flatOf = (sp: Space): Triangles => { let t = flats.get(sp); if (!t) { t = flatBody(sp); flats.set(sp, t); } return t; };
+
 export function evalDataset(spec: unknown, id: string, expr: string | null, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; memo?: DatasetMemo } = {}): DatasetValues {
 	const ix = indexSpec(spec), sol = run.solution, mesh = run.mesh;
 	const st = sol.steps;
@@ -498,14 +544,18 @@ export function evalDataset(spec: unknown, id: string, expr: string | null, run:
 	let step: number;
 	try { step = stepFor(sol, o.step, c.root.steps); } catch (e) { return empty(msg(e)); }
 	let b: Built;
-	try { b = buildDataset(d, run, o.memo); } catch (e) { return empty(msg(e), step); }
+	try { b = buildDataset(c.chain, spec, run, o.memo); } catch (e) { return empty(msg(e), step); }
 	if (b.kind === 'solution') return empty('solution dataset', step);
-	const ps: PointSet = b.points;
+	let tri: Triangles | null = null;
+	if (b.kind === 'plane') tri = b.tri;
+	else if (b.kind === 'space') { if (b.space.dim === 3) return empty('the values of a 3D body are drawn on its surface: put a cut plane or a line through it for values inside', step); try { tri = flatOf(b.space); } catch (e) { return empty(msg(e), step); } }
+	const ps: PointSet = b.kind === 'space' ? tri!.points : b.points;
 	const out: DatasetValues = {
-		id, type: d.type as DatasetValues['type'], dim: mesh.dim, points: Float64Array.from(ps.x), values: null, unit: '', siUnit: '', continuous: true,
+		id, type: d.type as DatasetValues['type'], dim: ps.map?.space.dim ?? mesh.dim, points: Float64Array.from(ps.map?.X ?? ps.x), values: null, unit: '', siUnit: '', continuous: true,
 		outside: [], step, stepValue: st ? (st.values[step] ?? null) : null, stepUnit: st?.unit ?? null,
 		...(b.kind === 'line' ? { s: Float64Array.from(b.s), length: b.length, covered: b.covered, ...(b.mode === 'crossing' ? { pieces: Float64Array.from(b.pieces) } : {}) } : {}),
 		...(b.kind === 'edge' ? { s: Float64Array.from(b.s), length: b.length, chains: b.chainPoints.map(([a, e]) => [a, e] as [number, number]) } : {}),
+		...(tri ? { picture: { uv: Float64Array.from(tri.uv), domain: Int32Array.from(tri.domain), lines: Float64Array.from(tri.lines), boundary: Int32Array.from(tri.boundary), ...(b.kind === 'plane' ? { axes: { u: b.u, v: b.v, normal: b.normal, origin: b.origin } } : {}) } } : {}),
 	};
 	for (let i = 0; i < ps.n; i++) if (ps.cell[i]! < 0) out.outside.push(i);
 	if (expr === null) return out;

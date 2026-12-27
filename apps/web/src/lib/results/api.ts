@@ -102,10 +102,23 @@ export interface ResultTable {
 	cached: boolean;
 }
 
+/** Triangles of a cut plane or a flat body: points 3 k, 3 k + 1, 3 k + 2 of the dataset make triangle k. */
+export interface DatasetPicture {
+	/** coordinates in the picture, 2 per point, m */
+	uv: Float64Array;
+	/** domain index of each triangle in the mesh of the solution */
+	domain: Int32Array;
+	/** border lines: both ends (4 numbers per line), m, and the boundary index of each */
+	lines: Float64Array;
+	boundary: Int32Array;
+	/** cut planes: directions to the right and up in the picture, the normal, the point at (0, 0) */
+	axes?: { u: number[]; v: number[]; normal: number[]; origin: number[] };
+}
+
 /** An expression on the points of a dataset, for line graphs, point graphs and plot markers. */
 export interface DatasetValues {
 	id: string;
-	type: 'solution' | 'cutpoint' | 'cutline' | 'edge';
+	type: 'solution' | 'cutpoint' | 'cutline' | 'edge' | 'cutplane' | 'array' | 'mirror' | 'revolve';
 	/** coordinates per point (2 or 3) */
 	dim: number;
 	/** point coordinates, dim * n, m */
@@ -119,6 +132,8 @@ export interface DatasetValues {
 	/** cut lines: full length and the length inside the mesh, m; edges: total length */
 	length?: number;
 	covered?: number;
+	/** cut planes and flat bodies (copies, mirrored halves): triangles with three points each, in the coordinates of the picture */
+	picture?: DatasetPicture;
 	/** the expression at the points in `unit` (null without an expression) */
 	values: Float64Array | null;
 	unit: string;

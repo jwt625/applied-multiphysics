@@ -23,12 +23,18 @@ import { boundaryQuad, cellsOfDomains, domainQuad, facetsOfBoundaries, type CutP
 import { locatorFor } from './evaluate.ts';
 import { refinePattern } from './refine.mjs';
 import { facetSides, notDefinedText } from './defined.ts';
+import type { PlaneDataset } from './plane.ts';
+import { azimuthalOrder } from './mapped.ts';
+import { imageOf, sweepRule, type Space } from './space.ts';
 import { FRESH } from '@amp/spec/fresh';
 
 export type Region =
   | { kind: 'domain'; ids?: readonly string[] }
   | { kind: 'boundary'; ids: readonly string[] }
-  | LineDataset | EdgeDataset | CutPointsDataset;
+  | LineDataset | EdgeDataset | CutPointsDataset
+  /** a whole chained dataset (all copies, the revolved body), or a cut plane through one */
+  | SpaceRegion | PlaneDataset;
+export interface SpaceRegion { kind: 'space'; space: Space }
 
 export interface EvalOptions extends ExprOptions {
   mesh?: Mesh;
@@ -68,8 +74,9 @@ function regionMesh(sol: Solution | null, region: Region, o: { mesh?: Mesh }): M
     if (!o.mesh) throw new Error('a mesh is needed');
     return o.mesh;
   }
-  if (sol && region.mesh.hash !== sol.meshHash) throw new Error(`the ${region.kind} dataset is on mesh ${region.mesh.hash.slice(0, 12)}, the solution on ${sol.meshHash.slice(0, 12)} (a dataset is evaluated on its own mesh only)`);
-  return region.mesh;
+  const mesh = region.kind === 'space' ? region.space.mesh : region.mesh;
+  if (sol && mesh.hash !== sol.meshHash) throw new Error(`the ${region.kind} dataset is on mesh ${mesh.hash.slice(0, 12)}, the solution on ${sol.meshHash.slice(0, 12)} (a dataset is evaluated on its own mesh only)`);
+  return mesh;
 }
 
 function quadOf(mesh: Mesh, region: Region, o: EvalOptions): QuadSet {
@@ -77,11 +84,38 @@ function quadOf(mesh: Mesh, region: Region, o: EvalOptions): QuadSet {
     case 'domain': return domainQuad(mesh, region.ids, o.degree !== undefined ? { degree: o.degree } : {});
     case 'boundary': return boundaryQuad(mesh, region.ids, o.degree !== undefined ? { degree: o.degree } : {});
     case 'line': case 'edge': return region.quad;
+    case 'space': case 'plane': throw new Error('internal: a body is integrated part by part');
     case 'points': throw new Error('integrals, averages and measures need a domain, boundary, edge or cut line (not cut points)');
   }
 }
 
-function revolveOf(mesh: Mesh, o: EvalOptions): boolean {
+/** The body a region belongs to (null: the solution itself). */
+export function spaceOf(region: Region): Space | null {
+  if (region.kind === 'domain' || region.kind === 'boundary') return null;
+  return region.kind === 'space' ? region.space : region.points.map?.space ?? null;
+}
+
+/** Highest azimuthal order of a revolved solution at a step (sets the rule of the angle). */
+const orderAt = (sp: Space | null, sol: Solution | null, step: number | undefined): number => (sp?.revolve && sol ? azimuthalOrder(sol, sol.fields.find((f) => f.name === 'E_rphiz') ?? null, step ?? 0) : 0);
+
+/**
+ * Quadrature of a region, part by part: one part, or one per copy and azimuth of a body. `same` (the expression has one
+ * value in all copies): the parts of one copy only, with the number of copies as their weight.
+ */
+function* partsOf(mesh: Mesh, region: Region, o: EvalOptions, same: boolean, m: number): Generator<{ q: QuadSet; times: number; copy: boolean }> {
+  if (region.kind === 'plane') { for (const q of region.quads(m)) yield { ...FRESH, q, times: 1, copy: true }; return; }
+  if (region.kind !== 'space') { yield { ...FRESH, q: quadOf(mesh, region, o), times: 1, copy: false }; return; }
+  const sp = region.space, q = domainQuad(mesh, undefined, o.degree !== undefined ? { degree: o.degree } : {}), nO = sp.revolve ? sp.outer.length : 1;
+  // the volume of a revolved body: r dr dz dphi, the angle summed here
+  const w = sp.revolve ? q.w.map((x, i) => x * q.points.x[2 * i]!) : q.w;
+  if (same) { yield { q: { ...q, points: imageOf(sp, q.points, 0, 0, sp.revolve?.start ?? 0), w }, times: nO * sp.inner.length * (sp.revolve?.sweep ?? 1), copy: true }; return; }
+  for (let a = 0; a < nO; a++) for (let i = 0; i < sp.inner.length; i++) for (const [phi, t] of sweepRule(sp, m)) yield { q: { ...q, points: imageOf(sp, q.points, a, i, phi), w }, times: t, copy: true };
+}
+
+function revolveOf(mesh: Mesh, o: EvalOptions, region?: Region): boolean {
+  // a revolved body and everything cut from it carry their true lengths, areas and volumes
+  const sp = region ? spaceOf(region) : null;
+  if (sp && !sp.axisym) return false;
   if (o.revolve && !mesh.axisym) throw new Error('revolve (2 pi r weight) needs an axisymmetric mesh');
   return o.revolve ?? !!mesh.axisym;
 }
@@ -96,12 +130,16 @@ function weights(q: QuadSet, revolve: boolean): Float64Array {
 
 /** Measure of a region: length, area or volume (with 2 pi r on axisymmetric meshes: surface or volume of revolution). */
 export function evalMeasure(mesh: Mesh, region: Region, o: EvalOptions = {}): { value: number; unit: string; dim: number[]; rdim: number; revolved: boolean; n: number } {
-  const m = regionMesh(null, region, { mesh });
-  const q = quadOf(m, region, o), rev = revolveOf(m, o), w = weights(q, rev);
-  let s = 0, n = 0;
-  for (let i = 0; i < w.length; i++) if (q.points.cell[i]! >= 0) { s += w[i]!; n++; }
-  const d = mPow(q.rdim + (rev ? 1 : 0));
-  return { ...FRESH, value: s, unit: formatUnit(d), dim: [...d], rdim: q.rdim, revolved: rev, n };
+  const m = regionMesh(null, region, { mesh }), rev = revolveOf(m, o, region);
+  let s = 0, n = 0, rdim = 0;
+  for (const { q, times } of partsOf(m, region, o, true, 0)) {
+    const w = weights(q, rev);
+    rdim = q.rdim;
+    for (let i = 0; i < w.length; i++) if (q.points.cell[i]! >= 0) { s += times * w[i]!; n++; }
+  }
+  if (region.kind === 'space') rdim = region.space.dim; else if (region.kind === 'plane') rdim = 2;
+  const d = mPow(rdim + (rev ? 1 : 0));
+  return { ...FRESH, value: s, unit: formatUnit(d), dim: [...d], rdim, revolved: rev, n };
 }
 
 /** Integral of an expression over a region (Gauss quadrature; Gauss 3 per element piece on cut lines). */
@@ -111,29 +149,31 @@ export function evalIntegral(sol: Solution, expr: string, region: Region, o: Eva
 
 function integral(sol: Solution, expr: string, region: Region, o: EvalOptions): { r: EvalResult; c: FieldExpr } {
   const mesh = regionMesh(sol, region, o);
-  const c = compileFieldExpr(sol, expr, { ...o, mesh });
-  const q = quadOf(mesh, region, o), rev = revolveOf(mesh, o), w = weights(q, rev);
-  const v = c.evaluate(q.points);
-  let s = 0, meas = 0, out = 0, nan = 0, off = 0;
-  const un = c.unsolvedAt(q.points);
-  for (let i = 0; i < w.length; i++) {
-    if (q.points.cell[i]! < 0) { out++; continue; }
-    if (Number.isNaN(v[i]!)) nan++;
-    if (un?.[i]) off += Math.abs(w[i]!);
-    s += v[i]! * w[i]!; meas += w[i]!;
+  const sp = spaceOf(region), c = compileFieldExpr(sol, expr, { ...o, mesh, space: sp }), rev = revolveOf(mesh, o, region);
+  let s = 0, meas = 0, out = 0, nan = 0, off = 0, n = 0, un = false, rdim = region.kind === 'space' ? region.space.dim : region.kind === 'plane' ? 2 : 0;
+  for (const { q, times } of partsOf(mesh, region, o, c.same, orderAt(sp, sol, o.step))) {
+    const w = weights(q, rev), v = c.evaluate(q.points), at = c.unsolvedAt(q.points);
+    rdim ||= q.rdim; n += w.length;
+    if (at) un = true;
+    for (let i = 0; i < w.length; i++) {
+      if (q.points.cell[i]! < 0) { out++; continue; }
+      if (Number.isNaN(v[i]!)) nan++;
+      if (at?.[i]) off += Math.abs(times * w[i]!);
+      s += times === 1 ? v[i]! * w[i]! : times * v[i]! * w[i]!; meas += times * w[i]!;
+    }
   }
   // over places where a field is not solved there is no integral and no mean: said, never the sum of the rest
   if (un) {
     const all = off >= (1 - 1e-9) * Math.abs(meas), pct = (100 * off) / Math.abs(meas);
     throw new Error(`${expr}: the region is ${all ? 'outside' : `partly (${pct < 0.1 ? 'less than 0.1' : pct >= 99.5 ? 'more than 99' : pct.toPrecision(2)} %) outside`} the domains with values: ${notDefinedText(c.partial)}. Choose a region inside them`);
   }
-  const md = mPow(q.rdim + (rev ? 1 : 0)), d = dimMul(c.dim, md);
-  const rule = region.kind === 'line' ? 'gauss3_per_element_piece' : `quad_degree_${o.degree ?? (mesh.cells.type === 'tri6' || mesh.cells.type === 'tet10' ? 5 : 3)}`;
+  const md = mPow(rdim + (rev ? 1 : 0)), d = dimMul(c.dim, md);
+  const rule = region.kind === 'line' ? 'gauss3_per_element_piece' : region.kind === 'plane' ? 'gauss_on_cut_elements' : `quad_degree_${o.degree ?? (mesh.cells.type === 'tri6' || mesh.cells.type === 'tet10' ? 5 : 3)}`;
   return {
     c,
     r: {
-      ...FRESH, value: s, unit: formatUnit(d), dim: d, method: `${rule}${rev ? '_2pi_r' : ''}${c.elementValued ? '_element_values' : ''}`,
-      n: w.length - out, continuous: c.continuous, measure: { ...FRESH, value: meas, unit: formatUnit(md) }, ...(out ? { nOutside: out } : {}), ...(nan ? { nNaN: nan } : {}),
+      ...FRESH, value: s, unit: formatUnit(d), dim: d, method: `${rule}${rev ? '_2pi_r' : ''}${region.kind === 'space' ? '_over_copies' : ''}${c.elementValued ? '_element_values' : ''}`,
+      n: n - out, continuous: c.continuous, measure: { ...FRESH, value: meas, unit: formatUnit(md) }, ...(out ? { nOutside: out } : {}), ...(nan ? { nNaN: nan } : {}),
       ...(region.kind === 'line' ? { coverage: { ...FRESH, covered: region.covered, length: region.length } } : {}),
     },
   };
@@ -149,6 +189,8 @@ export type ExtremeMethod = 'nodal' | 'lattice' | 'quad' | 'points';
 
 /** Points at which max / min are taken, for a region and method. */
 function extremePoints(mesh: Mesh, region: Region, method: ExtremeMethod, o: EvalOptions & { resolution?: number }, sets: readonly Uint8Array[] = []): PointSet {
+  if (region.kind === 'space') return extremePoints(mesh, { kind: 'domain' }, method, o, sets);
+  if (region.kind === 'plane') { if (method !== 'points') throw new Error(`max / min over a cut plane: method 'points' (not '${method}')`); return region.points; }
   if (method === 'quad') return quadOf(mesh, region, o).points;
   if (region.kind === 'line' || region.kind === 'edge' || region.kind === 'points') {
     if (method !== 'points') throw new Error(`max / min over a ${region.kind} dataset: method 'points' or 'quad' (not '${method}')`);
@@ -215,26 +257,37 @@ function ownPoints(ps: PointSet, sets: readonly Uint8Array[]): PointSet {
 
 function extreme(sol: Solution, expr: string, region: Region, o: EvalOptions & { method?: ExtremeMethod; resolution?: number }, max: boolean): EvalResult {
   const mesh = regionMesh(sol, region, o);
-  const method: ExtremeMethod = o.method ?? (region.kind === 'domain' || region.kind === 'boundary' ? 'nodal' : 'points');
-  const c = compileFieldExpr(sol, expr, { ...o, mesh });
+  const method: ExtremeMethod = o.method ?? (region.kind === 'domain' || region.kind === 'boundary' || region.kind === 'space' ? 'nodal' : 'points'), sp = spaceOf(region);
+  const c = compileFieldExpr(sol, expr, { ...o, mesh, space: sp });
   const sets = c.partial.map((x) => x.cells);
   let ps = extremePoints(mesh, region, method, o, sets);
-  if (sets.length && (region.kind === 'domain' || region.kind === 'boundary')) {
-    if (region.kind === 'domain') ps = ownPoints(ps, sets);
+  if (sets.length && (region.kind === 'domain' || region.kind === 'boundary' || region.kind === 'space')) {
+    if (region.kind !== 'boundary') ps = ownPoints(ps, sets);
     if (!ps.n) throw new Error(`${expr}: no point of the region has a value: ${notDefinedText(c.partial)}. Choose a region inside these domains`);
   }
-  const v = c.evaluate(ps);
-  let best = max ? -Infinity : Infinity, arg = -1, out = 0, nan = 0;
-  for (let i = 0; i < ps.n; i++) {
-    if (ps.cell[i]! < 0) { out++; continue; }
-    if (Number.isNaN(v[i]!)) { nan++; continue; }
-    if (max ? v[i]! > best : v[i]! < best) { best = v[i]!; arg = i; }
+  // a body: the same points in every copy, and at the angles of its layers where the value changes around the axis
+  const poses: PointSet[] = [];
+  let angles = 0;
+  if (region.kind === 'space') {
+    const { space } = region, rv = space.revolve, phis = !rv ? [0] : c.same ? [rv.start] : Array.from({ length: (angles = Math.max(8, rv.layers)) + 1 }, (_, k) => rv.start + (rv.sweep * k) / angles);
+    const nO = c.same || !rv ? 1 : space.outer.length, nI = c.same ? 1 : space.inner.length;
+    for (let a = 0; a < nO; a++) for (let i = 0; i < nI; i++) for (const phi of phis) poses.push(imageOf(space, ps, a, i, phi));
+  } else poses.push(ps);
+  let best = max ? -Infinity : Infinity, arg = -1, out = 0, nan = 0, n = 0, from: PointSet = ps;
+  for (const p of poses) {
+    const v = c.evaluate(p);
+    n += p.n;
+    for (let i = 0; i < p.n; i++) {
+      if (p.cell[i]! < 0) { out++; continue; }
+      if (Number.isNaN(v[i]!)) { nan++; continue; }
+      if (max ? v[i]! > best : v[i]! < best) { best = v[i]!; arg = i; from = p; }
+    }
   }
-  if (arg < 0 && nan && c.unsolvedAt(ps)) throw new Error(`${expr}: no point of the region has a value: ${notDefinedText(c.partial)}. Choose a region inside these domains`);
-  const dim = mesh.dim;
+  if (arg < 0 && nan && c.unsolvedAt(poses[0]!)) throw new Error(`${expr}: no point of the region has a value: ${notDefinedText(c.partial)}. Choose a region inside these domains`);
+  const dim = sp?.dim ?? mesh.dim, X = from.map?.X ?? from.x;
   return {
-    ...FRESH, value: arg >= 0 ? best : NaN, unit: c.unit, dim: c.dim, method: method === 'lattice' ? `lattice_r${o.resolution ?? 3}` : method, n: ps.n - out - nan, continuous: c.continuous,
-    ...(arg >= 0 ? { at: Array.from(ps.x.subarray(dim * arg, dim * arg + dim)) } : {}), ...(out ? { nOutside: out } : {}), ...(nan ? { nNaN: nan } : {}),
+    ...FRESH, value: arg >= 0 ? best : NaN, unit: c.unit, dim: c.dim, method: `${method === 'lattice' ? `lattice_r${o.resolution ?? 3}` : method}${angles ? `_at_${angles}_angles` : ''}`, n: n - out - nan, continuous: c.continuous,
+    ...(arg >= 0 ? { at: Array.from(X.subarray(dim * arg, dim * arg + dim)) } : {}), ...(out ? { nOutside: out } : {}), ...(nan ? { nNaN: nan } : {}),
   };
 }
 
@@ -248,7 +301,7 @@ export function evalPoint(sol: Solution, expr: string, at: CutPointsDataset | Li
   const isDataset = (x: unknown): x is CutPointsDataset | LineDataset | EdgeDataset => !!x && typeof x === 'object' && 'kind' in x && 'points' in x && isPointSet((x as { points: unknown }).points);
   const ps = isPointSet(at) ? at : isDataset(at) ? at.points : locatePoints(mesh, at as ArrayLike<number>, o.snap ? { snap: o.snap } : {});
   if (ps.mesh.hash !== sol.meshHash) throw new Error('evalPoint: the points are located on another mesh than the solution');
-  const c = compileFieldExpr(sol, expr, { ...o, mesh });
+  const c = compileFieldExpr(sol, expr, { ...o, mesh, space: ps.map?.space ?? null });
   const values = c.evaluate(ps), un = c.unsolvedAt(ps), outside: number[] = [], undefinedAt: number[] = [];
   for (let i = 0; i < ps.n; i++) if (ps.cell[i]! < 0) outside.push(i); else if (un?.[i]) undefinedAt.push(i);
   return { values, unit: c.unit, dim: c.dim, continuous: c.continuous, outside, notDefined: undefinedAt.length ? notDefinedText(c.partial) : '', undefinedAt };
