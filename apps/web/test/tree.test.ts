@@ -71,7 +71,7 @@ test('buildTree: results folders, groups and items; disabled flags inherit from 
 	assert.equal(pl.off, true);
 	assert.equal(pl.children[0]!.off, true, 'an item of a disabled group is shown disabled');
 	const ds = r.children[0]!.children[0]!;
-	assert.deepEqual([ds.sub, ds.addable], ['solution', false]);
+	assert.deepEqual([ds.sub, ds.addable], ['solution', true], 'a dataset takes further datasets and plots');
 });
 
 test('buildTree: results folders exist without a results block; non-objects give no tree; findNode', () => {

@@ -17,7 +17,7 @@
 	} = $props();
 </script>
 
-{#if rev}<button class:on={cutaway} data-tip="Cutaway: a quarter of the revolved body removed (phi 270 to 360 deg); the two meridional section planes show the field inside (the vertex-averaged P1 projection of the (r, z) Nedelec solution times the azimuthal factor)" onclick={() => (cutaway = !cutaway)}>Cutaway</button>{/if}
+{#if rev}<button class:on={cutaway} data-tip="Cutaway: a quarter of the revolved body removed, so that the section shows" onclick={() => (cutaway = !cutaway)}>Cutaway</button>{/if}
 {#if clipOn}
 	<button class="on" data-tip="Section: the half space beyond the plane is cut away. Click: off" onclick={() => (clipOn = false)}>Section</button>
 	<select bind:value={clipAxis} aria-label="Section axis">{#each ['x', 'y', 'z'] as a, i}<option value={i}>{a}</option>{/each}</select>

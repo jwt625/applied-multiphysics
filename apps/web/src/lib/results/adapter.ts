@@ -55,7 +55,7 @@ export function indexSpec(spec: unknown): SpecIndex {
 	for (const g of r.evaluations) for (const it of Array.isArray(g.items) ? g.items : []) if (isObj(it) && typeof it.id === 'string') items.set(it.id, { item: it, group: g });
 	const st = (isObj(spec) && Array.isArray(spec.studies) ? spec.studies : []) as Obj[];
 	const studies = new Map<string, Study>(st.filter((s) => typeof s.id === 'string').map((s) => [s.id as string, { id: s.id as string, type: String(s.type ?? ''), physics: Array.isArray(s.physics) ? (s.physics as unknown[]).filter((p): p is string => typeof p === 'string') : [] }]));
-	return {
+	return { ...FRESH,
 		spec,
 		datasets: new Map(r.datasets.filter((d) => typeof d.id === 'string').map((d) => [d.id, d])),
 		groups: new Map(r.evaluations.filter((g) => typeof g.id === 'string').map((g) => [g.id, g])),
@@ -227,7 +227,7 @@ function buildDataset(chain: DatasetNode[], spec: unknown, run: AdapterRun, memo
 		const p0 = vectorOf(d.from, run.params), p1 = vectorOf(d.to, run.params);
 		if (p0.length !== dim || p1.length !== dim) throw new Error(`cut line ends need ${dim} coordinates`);
 		onPlane(p0, 'the start of the line'); onPlane(p1, 'the end of the line');
-		const o = d.n !== undefined ? { n: d.n, snap: SNAP } : { mode: 'crossing' as const, snap: SNAP };
+		const o = d.n !== undefined ? { ...FRESH, n: d.n, snap: SNAP } : { ...FRESH, mode: 'crossing' as const, snap: SNAP };
 		return kept(['cutline', ops, p0, p1, d.n ?? null], () => (body ? lineIn(space(), p0, p1, o) : cutLine(mesh, p0, p1, o)));
 	}
 	throw new Error(`dataset type '${String((d as { type?: unknown }).type)}' unknown`);
@@ -548,7 +548,7 @@ function cellsWith(f: { unsolvedAt(ps: PointSet): Uint8Array | null }, mesh: Mes
 	const nc = nCells(mesh), q = NODE_REF[mesh.cells.type]!, k = NPC[mesh.cells.type], rd = q.length / k, ref = new Float64Array(3 * nc);
 	const mid = Array.from({ length: rd }, (_, s) => { let v = 0; for (let a = 0; a < k; a++) v += q[rd * a + s]! / k; return v; });
 	for (let c = 0; c < nc; c++) ref.set(mid, 3 * c);
-	const off = f.unsolvedAt({ mesh, n: nc, x: new Float64Array(mesh.dim * nc), cell: Int32Array.from({ length: nc }, (_, c) => c), ref });
+	const off = f.unsolvedAt({ ...FRESH, mesh, n: nc, x: new Float64Array(mesh.dim * nc), cell: Int32Array.from({ ...FRESH, length: nc }, (_, c) => c), ref });
 	return off ? off.map((x) => 1 - x) : null;
 }
 
@@ -594,7 +594,7 @@ export function evalDataset(spec: unknown, id: string, expr: string | null, run:
 		const r = evalPoint(sol, expr, ps, how);
 		const disp = displayOf(r.dim, r.unit, o.unit);
 		out.values = r.values.map(disp.conv);
-		out.unit = disp.unit; out.siUnit = r.unit; out.continuous = r.continuous;
+		out.unit = disp.unit; out.siUnit = r.unit; out.continuous = r.continuous; out.factor = disp.conv(1) - disp.conv(0);
 	} catch (e) { out.error = msg(e); }
 	if (o.more) out.more = o.more.map((x) => { try { const r = evalPoint(sol, x, ps, how); return { values: Float64Array.from(r.values), unit: r.unit }; } catch (e) { return { error: msg(e) }; } });
 	return out;

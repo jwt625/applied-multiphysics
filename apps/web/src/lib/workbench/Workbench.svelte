@@ -349,12 +349,12 @@
 		const need = done.ok && s?.solution ? plotUnsolved(s.model.data, id, s.solvedStudy) : [];
 		return need.length ? { ...done, message: need.map(notSolvedText).join('; ') } : done;
 	}
-	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, study: s?.solvedStudy ?? null, names: resultNames });
+	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, study: s?.solvedStudy ?? null, names: resultNames, params: s?.activeParams ?? null });
 	function menuFor(n: TreeNode): Array<MenuEntry | ModelMenuEntry> {
 		if (!s) return [];
 		if ((ADD_PARENTS as readonly string[]).includes(n.kind)) return modelAddMenu(s.model.data, s.model.reg, n.pointer);
 		if (!n.section) return [];
-		return addMenu(ctxOf(), n.section, n.kind === 'result' ? n.rid : undefined);
+		return n.kind === 'result' && n.section === 'datasets' ? addMenu(ctxOf(), 'datasets', undefined, n.rid) : addMenu(ctxOf(), n.section, n.kind === 'result' ? n.rid : undefined);
 	}
 	/** refusal or note of the last model tree op (shown under the tree) */
 	let treeMsg = $state<{ text: string; bad: boolean } | null>(null);
@@ -529,7 +529,7 @@
 								<div class="gv">
 								<Graphics {s} bind:mode bind:step={gstep} {stepPick} bind:stepDrawn {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
 									plot={g2id} onplot={(id) => { plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } }}
-									{editLine} tools onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} ondragms={(ms) => (dragMs = ms)} />
+									{editLine} tools onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} onshortcut={(r) => { if (r.group) show(r.group, 'plot2d'); editId = null; selected = r.pointer; settingsTab = 'form'; }} ondragms={(ms) => (dragMs = ms)} />
 								{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => (pane = '1d')}>1D: {g1}</button>{/if}
 								</div>
 								{#if hv}<Headlines s={hv} />{/if}

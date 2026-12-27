@@ -130,7 +130,7 @@ function crossSection(s: ArrayLike<number>, faces: readonly (readonly number[])[
       if (!pts.has(key)) pts.set(key, a < b ? at(a, b) : at(b, a));
       hit.push(key);
     }
-    if (hit.length === 2) next.push({ a: hit[0]!, b: hit[1]!, f });
+    if (hit.length === 2) next.push({ ...FRESH, a: hit[0]!, b: hit[1]!, f });
   });
   if (next.length < 3) return null;
   const vs: Vertex[] = [], face: number[] = [], left = [...next];
@@ -264,7 +264,7 @@ export function planeIn(sp: Space, point: readonly number[], normal: readonly nu
   };
   const split = isQuadratic(sp.mesh), pic = sum((out, c, flip) => {
     if (sp.revolve) for (const o of outers) if (mode(o, c) === 'through') for (const phi of azimuths(o)) for (let i = 0; i < sp.inner.length; i++) wholeMesh(out, sp, o, i, phi, split);
-    cutAll(out, sp, n, c, { split, quad: null, layers: Math.max(96, sp.revolve?.layers ?? 0) }, flip, outers.filter((o) => mode(o, c) !== 'through'));
+    cutAll(out, sp, n, c, { ...FRESH, split, quad: null, layers: Math.max(96, sp.revolve?.layers ?? 0) }, flip, outers.filter((o) => mode(o, c) !== 'through'));
   });
   const tri = triangles(pic, sp, (X) => [dot(X, u), dot(X, v)]);
   let parts: { m: number; q: QuadSet[] } | null = null;
@@ -287,7 +287,7 @@ export function planeIn(sp: Space, point: readonly number[], normal: readonly nu
         }
       }
     }
-    parts = { m, q };
+    parts = { ...FRESH, m, q };
     return q;
   };
   return { ...FRESH, kind: 'plane', mesh: sp.mesh, space: sp, origin, u, v, normal: n, offsets: all, tri, points: tri.points, quads };

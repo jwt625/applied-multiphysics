@@ -24,6 +24,7 @@
 	import type { Library } from '@amp/materials';
 	import ParamSlider from '../ui/ParamSlider.svelte';
 	import { fmtMs } from '../gfx/ticks';
+	import { chainText } from '../results/chains';
 	import { refOptions, type MenuEntry } from '../results/plot-ops';
 	import type { TreeAction } from './Tree.svelte';
 	import { ADD_PARENTS, EDIT_KINDS, type ModelMenuEntry } from '../state/edit-ops';
@@ -220,7 +221,7 @@
 						{@const cur = typeof f.value === 'string' ? f.value : ''}
 						<div class="ref" class:bad={!!issueAt(f.pointer)} data-key={f.key} data-pointer={f.pointer}>
 							<span class="k" data-tip={`${f.description ?? f.key}${f.required ? ' (required)' : ''}${issueAt(f.pointer) ? `\n${issueAt(f.pointer)}` : ''}`}>{f.key}{f.required ? '' : '?'}</span>
-							<select value={cur} data-tip={`id of a ${refKind(f)} (x-amp-ref); incompatible ids are disabled`} onchange={(e) => set(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
+							<select value={cur} data-tip={`${cur && refKind(f) === 'dataset' ? `${chainText(data, cur)}\n` : ''}id of a ${refKind(f)}; ids that do not fit are disabled`} onchange={(e) => set(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
 								{#if !f.required || !cur}<option value="">{f.required ? '(choose)' : '(group default)'}</option>{/if}
 								{#if cur && !opts.some((o) => o.id === cur)}<option value={cur}>{cur} (not found)</option>{/if}
 								{#each opts as o (o.id)}<option value={o.id} disabled={!o.ok && o.id !== cur}>{o.label}{o.ok ? '' : `: ${o.why}`}</option>{/each}
@@ -256,7 +257,7 @@
 					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}
 				{/if}
 				{@render tree(items.slice(lead.length), 1)}
-				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'geometry', 'materials', 'physics'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : 'an item'}`, true, '', '', adds)}{/if}
+				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'geometry', 'materials', 'physics'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : node.section === 'datasets' ? `on ${node.label}` : 'an item'}`, true, '', '', adds)}{/if}
 				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
 			</div>
 			{#snippet adds()}<div class="adds">{#each addEntries as e (e.type)}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}

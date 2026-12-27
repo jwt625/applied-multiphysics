@@ -143,6 +143,8 @@ export interface DatasetValues {
 	length?: number;
 	covered?: number;
 	/** cut planes and flat bodies (copies, mirrored halves): triangles with three points each, in the coordinates of the picture */
+	/** displayed value = factor times SI, plus an offset for temperatures */
+	factor?: number;
 	picture?: DatasetPicture;
 	/** 3D bodies (copies, mirrored halves, revolved sections) */
 	body?: DatasetBody;

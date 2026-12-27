@@ -77,7 +77,7 @@
 		else if ((e.key === 'Delete' || e.key === 'Backspace') && i >= 0 && (flat[i]!.n.kind === 'result' || MODEL.has(flat[i]!.n.kind)) && onaction) { e.preventDefault(); onaction(flat[i]!.n, 'delete'); }
 		else if (e.key === 'F2' && i >= 0) { e.preventDefault(); startRename(flat[i]!.n); }
 	}
-	const tipOf = (n: TreeNode) => `${n.pointer || '/'}${n.issues ? `\n${n.issues} validation issue(s)` : ''}${n.kind === 'results' && unavailable ? '\nresults unavailable (see Messages)' : ''}${n.off ? '\ndisabled (enabled: false): not computed' : ''}${n.kind === 'result' ? '\nright-click: delete, duplicate, disable, move' : ''}${MODEL.has(n.kind) ? '\nright-click: rename (F2), duplicate, delete' : ''}`;
+	const tipOf = (n: TreeNode) => `${n.pointer || '/'}${n.tip ? `\n${n.tip}` : ''}${n.issues ? `\n${n.issues} validation issue(s)` : ''}${n.kind === 'results' && unavailable ? '\nresults unavailable (see Messages)' : ''}${n.off ? '\ndisabled (enabled: false): not computed' : ''}${n.kind === 'result' ? '\nright-click: delete, duplicate, disable, move' : ''}${MODEL.has(n.kind) ? '\nright-click: rename (F2), duplicate, delete' : ''}`;
 	function openAdd(e: MouseEvent, n: TreeNode) {
 		e.stopPropagation();
 		if (!menu) return;
@@ -116,7 +116,7 @@
 			{/if}
 			{#if n.sub}<span class="sub dim">{n.sub}</span>{/if}
 			{#if n.issues}<span class="iss crit">{n.issues}</span>{/if}
-			{#if canAdd(n)}<button class="add" class:solo={!n.issues} tabindex="-1" aria-label="add" data-tip={n.kind === 'rfolder' || ADDS.has(n.kind) ? (n.kind === 'phys' ? `Add a boundary or domain condition to ${n.label}` : `Add to ${n.label}`) : `Add an item to ${n.label}`} onclick={(e) => openAdd(e, n)}>+</button>{/if}
+			{#if canAdd(n)}<button class="add" class:solo={!n.issues} tabindex="-1" aria-label="add" data-tip={n.kind === 'rfolder' || ADDS.has(n.kind) ? (n.kind === 'phys' ? `Add a boundary or domain condition to ${n.label}` : `Add to ${n.label}`) : n.section === 'datasets' ? `Dataset or plot on ${n.label}` : `Add an item to ${n.label}`} onclick={(e) => openAdd(e, n)}>+</button>{/if}
 		</div>
 	{/each}
 </div>

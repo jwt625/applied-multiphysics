@@ -105,10 +105,10 @@ const orderAt = (sp: Space | null, sol: Solution | null, step: number | undefine
 function* partsOf(mesh: Mesh, region: Region, o: EvalOptions, same: boolean, m: number): Generator<{ q: QuadSet; times: number; copy: boolean }> {
   if (region.kind === 'plane') { for (const q of region.quads(m)) yield { ...FRESH, q, times: 1, copy: true }; return; }
   if (region.kind !== 'space') { yield { ...FRESH, q: quadOf(mesh, region, o), times: 1, copy: false }; return; }
-  const sp = region.space, q = domainQuad(mesh, undefined, o.degree !== undefined ? { degree: o.degree } : {}), nO = sp.revolve ? sp.outer.length : 1;
+  const sp = region.space, q = domainQuad(mesh, undefined, o.degree !== undefined ? { ...FRESH, degree: o.degree } : {}), nO = sp.revolve ? sp.outer.length : 1;
   // the volume of a revolved body: r dr dz dphi, the angle summed here
   const w = sp.revolve ? q.w.map((x, i) => x * q.points.x[2 * i]!) : q.w;
-  if (same) { yield { q: { ...q, points: imageOf(sp, q.points, 0, 0, sp.revolve?.start ?? 0), w }, times: nO * sp.inner.length * (sp.revolve?.sweep ?? 1), copy: true }; return; }
+  if (same) { yield { ...FRESH, q: { ...q, points: imageOf(sp, q.points, 0, 0, sp.revolve?.start ?? 0), w }, times: nO * sp.inner.length * (sp.revolve?.sweep ?? 1), copy: true }; return; }
   for (let a = 0; a < nO; a++) for (let i = 0; i < sp.inner.length; i++) for (const [phi, t] of sweepRule(sp, m)) yield { q: { ...q, points: imageOf(sp, q.points, a, i, phi), w }, times: t, copy: true };
 }
 

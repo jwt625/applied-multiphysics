@@ -66,7 +66,7 @@ export function boxOf(mesh: Mesh): { lo: number[]; hi: number[]; size: number } 
   if (!b) {
     const d = mesh.dim, lo = new Array<number>(d).fill(Infinity), hi = new Array<number>(d).fill(-Infinity), X = mesh.nodes;
     for (let i = 0; i < X.length; i++) { const k = i % d; if (X[i]! < lo[k]!) lo[k] = X[i]!; if (X[i]! > hi[k]!) hi[k] = X[i]!; }
-    b = { lo, hi, size: Math.max(...hi.map((h, k) => h - lo[k]!)) };
+    b = { ...FRESH, lo, hi, size: Math.max(...hi.map((h, k) => h - lo[k]!)) };
     boxes.set(mesh, b);
   }
   return b;
@@ -382,7 +382,7 @@ export function lineIn(sp: Space, p0: readonly number[], p1: readonly number[], 
     if (!(Number.isInteger(n) && n >= 2)) throw new Error('the number of points on a line is an integer from 2');
     s = new Float64Array(n);
     for (let j = 0; j < n; j++) { X.set(at(j / (n - 1)), D * j); s[j] = (j / (n - 1)) * length; }
-    points = locateIn(sp, X, { snap });
+    points = locateIn(sp, X, { ...FRESH, snap });
     points.tangent = new Float64Array(D * n);
     for (let j = 0; j < D * n; j++) points.tangent[j] = d[j % D]! / length;
   }
@@ -399,7 +399,7 @@ export function imageOf(sp: Space, ps: PointSet, o: number, i: number, phi: numb
     const y = [p[0]! * c, p[0]! * s, p[1]!];
     for (let a = 0; a < 3; a++) X[3 * j + a] = G.R[3 * a]! * y[0]! + G.R[3 * a + 1]! * y[1]! + G.R[3 * a + 2]! * y[2]! + G.t[a]!;
   }
-  return { mesh: ps.mesh, n: ps.n, x: ps.x, cell: ps.cell, ref: ps.ref, map: { space: sp, X, outer: new Int32Array(ps.n).fill(o), inner: new Int32Array(ps.n).fill(i), phi: sp.revolve ? new Float64Array(ps.n).fill(phi) : null } };
+  return { ...FRESH, mesh: ps.mesh, n: ps.n, x: ps.x, cell: ps.cell, ref: ps.ref, map: { space: sp, X, outer: new Int32Array(ps.n).fill(o), inner: new Int32Array(ps.n).fill(i), phi: sp.revolve ? new Float64Array(ps.n).fill(phi) : null } };
 }
 
 /** Azimuths and weights of the integral over the sweep: exact for products of cos and sin up to order 31 on a full turn. */

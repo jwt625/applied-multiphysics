@@ -69,7 +69,7 @@ function parityOf(par: Readonly<Record<string, readonly number[]>>, f: FieldData
     if (r === 0 && PRINCIPAL.test(f.name) && v[plane] === -1) throw new Error(`${f.name}: principal stresses change their order in the mirrored half of an odd field: use the stress components`);
     rank = r; s = v[plane] ?? 1; own = r === 2;
   }
-  return { s, own };
+  return { ...FRESH, s, own };
 }
 
 const COMP_XYZ = ['x', 'y', 'z', 'r', 'phi'];
