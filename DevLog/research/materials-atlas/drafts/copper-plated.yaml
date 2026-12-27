@@ -1,0 +1,177 @@
+# DRAFT, NOT ACTIVE (2026-12-26). The solver does not read this folder. Values: only those supported by
+# AUDIT-copper-plated.md; "rows" are obs_id in materials/observations/copper-plated.csv without the prefix copper-plated--.
+schema: amp-material/0
+id: copper-plated
+name: Copper, electroplated
+class: metal
+description: >-
+  Electroplated copper: films, redistribution layers, foils and vias. Elastic constants are those of dense bulk copper.
+  Resistivity and conductivity are for films near 1 um; for thick annealed copper (vias, foils) use the alternative
+  bulk_annealed. Yield stress depends on form and anneal, so the default covers one film only.
+verified_on: 2026-12-26
+sources:
+  ledbetter_naimon1974:
+    citation: "H. M. Ledbetter, E. R. Naimon, Elastic properties of metals and alloys. II. Copper, J. Phys. Chem. Ref. Data 3, 897-935 (1974)"
+    doi: 10.1063/1.3253150
+    access: open
+    read: "not re-read for this draft; value and reading history as in materials/copper.yaml"
+    via: "materials/copper.yaml (E, nu)"
+  matula1979:
+    citation: "R. A. Matula, Electrical resistivity of copper, gold, palladium, and silver, J. Phys. Chem. Ref. Data 8, 1147-1298 (1979)"
+    doi: 10.1063/1.555614
+    access: open
+    read: "not re-read for this draft; value and reading history as in materials/copper.yaml"
+    via: "materials/copper.yaml (rho_e)"
+  gan2005:
+    citation: "D. Gan, P. S. Ho, R. Huang, J. Leu, J. Maiz, T. Scherban, Isothermal stress relaxation in electroplated Cu films. I. Mass transport measurements, J. Appl. Phys. 97, 103531 (2005)"
+    doi: 10.1063/1.1904720
+    access: paywalled
+    read: "author-hosted copy read 2026-12-26 for the observation table"
+  quy2017:
+    citation: "D. V. Quy, K. Kondo, Low thermal expansion coefficient electrodeposited copper and its contraction phenomena with annealing, J. Surf. Finish. Soc. Jpn. 68, 113-114 (2017)"
+    url: https://www.jstage.jst.go.jp/article/sfj/68/2/68_113/_article
+    access: open
+    read: "read 2026-12-26 for the observation table"
+  loh2003:
+    citation: "S. Loh, D. H. Zhang, S. B. Law, J. Sudijono, Characterization of self and thermal annealed copper films electroplated by various chemistries, 203rd ECS Meeting, abstract 683 (2003)"
+    url: https://www.electrochem.org/dl/ma/203/pdfs/0683.pdf
+    access: open
+    read: "read 2026-12-26 for the observation table"
+  islam2024:
+    citation: "M. R. Islam et al., Evaluating size effects on the thermal conductivity and electron-phonon scattering rates of copper thin films for experimental validation of Matthiessen's rule, Nat. Commun. 15, 9167 (2024)"
+    doi: 10.1038/s41467-024-53441-9
+    access: open
+    read: "read 2026-12-26 for the observation table"
+    licence: CC BY-NC-ND 4.0
+  read2004b:
+    citation: "D. T. Read, Y.-W. Cheng, R. Geiss, Mechanical behavior of electrodeposited copper film at elevated temperatures, Proc. ASME IMECE 2004, IMECE2004-61320"
+    doi: 10.1115/imece2004-61320
+    access: open
+    read: "NIST copy read 2026-12-26 for the observation table"
+    licence: US government work
+properties:
+  E:
+    value: 123.5
+    unit: GPa
+    basis: measured
+    source: ledbetter_naimon1974
+    locator: "journal p.923 Table 10, polycrystal average values"
+    accessed: 2026-10-20
+    uncertainty: {range: [102, 124], unit: GPa, note: "range over plated forms (audit): 102 from instrumented indentation, 107 and 90 to 113 from films on silicon, 120 from contact-resonance microscopy, all converted with nu 0.35; the source states +-0.7 for bulk"}
+    conditions: {text: "bulk annealed polycrystal, room temperature; form: dense copper of any form"}
+    valid: {T: {na: "room temperature, not quantified by the source"}}
+    note: "bulk value used for plated copper. Rows behind the range: M_indentation--001, M_indentation--002, M_biaxial--001, dsigma_dT_elastic--001 and --002. Tensile moduli of 29 to 85 GPa (E--001 to --007, --009, --010) rejected: not the elastic constant of dense copper"
+    alternatives:
+      - id: film_on_wafer
+        use: "blanket or patterned film on a wafer, over temperature"
+        table: {x: T, x_unit: K, xs: [298.15, 373.15, 473.15, 573.15, 673.15, 723.15], ys: [106.6, 102.5, 97.8, 94.2, 91.5, 90.6]}
+        unit: GPa
+        basis: derived
+        source: gan2005
+        locator: "p.103531-4 Eq. 3"
+        accessed: 2026-12-26
+        derivation: "E = M (1 - nu) with nu 0.35 (bulk); M = 166.3 - 0.094 T + 7.59e-5 T^2 GPa, T in degC, evaluated at the six temperatures of row M_biaxial--001"
+        uncertainty: {na: "not stated; depends on the expansion mismatch used by the source, which is not stated there"}
+        conditions: {text: "film 1.0 um on 100 nm sputtered Cu seed, SiN/oxide/Si; annealed at 460 C for 30 min in the first cycle; wafer curvature"}
+        note: "row M_biaxial--001"
+  nu:
+    value: 0.35
+    unit: "1"
+    basis: measured
+    source: ledbetter_naimon1974
+    locator: "journal p.923 Table 10, polycrystal average values"
+    accessed: 2026-10-20
+    uncertainty: {abs: 0.009, note: "bulk, as stated; the only measurement on plated foil is 0.31 +- 0.09 (row nu--001)"}
+    conditions: {text: "bulk annealed polycrystal, room temperature"}
+    valid: {T: {na: "room temperature, not quantified by the source"}}
+    note: "bulk value used for plated copper; row nu--001 agrees within its error"
+    alternatives: []
+  alpha:
+    value: 17.1
+    unit: ppm/K
+    cte_kind: secant
+    T_ref: "21 degC"
+    basis: derived
+    source: quy2017
+    locator: "p.113 Fig. 1, curve without additive A"
+    accessed: 2026-12-26
+    derivation: "96.9 um / 15000 um / 378 K, read from the plot; the curve is linear in temperature"
+    uncertainty: {abs: 0.3, unit: ppm/K, note: "reading error of the plot; the correction for the quartz holder is not stated"}
+    conditions: {text: "freestanding pipe 15 mm long, one bath (leveler, accelerator, inhibitor, chloride), first heating"}
+    valid: {T: {unit: degC, range: [21, 399]}, note: "not for baths with a low-expansion additive"}
+    note: "row alpha--002. Rejected: alpha--003 (8.8 ppm/K, contains permanent shrinkage)"
+    alternatives: []
+  rho_e:
+    value: 1.95e-8
+    unit: ohm*m
+    basis: measured
+    source: loh2003
+    locator: "Fig. 2, bath A after about 700 h"
+    accessed: 2026-12-26
+    uncertainty: {range: [1.92e-8, 1.96e-8], unit: ohm*m, note: "three baths; reading error 0.01e-8"}
+    conditions: {text: "film 1 um, plated at 57.3 mA/cm2, about 700 h at room temperature; room temperature, value not stated"}
+    valid: {T: {na: "room temperature, value not stated; no temperature coefficient found for plated copper"}}
+    note: "middle one of the three measured values, not an average. Rows rho_e--010 (default), --012, --014. Freshly plated: 2.29e-8 to 2.42e-8 (--009, --011, --013). Rejected: rho_e--015 to --017 (below pure copper)"
+    alternatives:
+      - id: bulk_annealed
+        use: "thick annealed copper: vias, thick foil and wiring"
+        table: {x: T, x_unit: K, xs: [200, 225, 250, 273.15, 293, 300, 350, 400, 500, 600], ys: [1.046, 1.217, 1.387, 1.543, 1.678, 1.725, 2.063, 2.402, 3.090, 3.792], interp: loglog}
+        unit: uohm*cm
+        basis: measured
+        source: matula1979
+        locator: "journal p.1161 Table 2; same table as materials/copper.yaml"
+        accessed: 2026-10-20
+        uncertainty: {na: "not transcribed"}
+        conditions: {text: "annealed 99.999 % pure bulk copper"}
+  k:
+    value: 368
+    unit: W/(m*K)
+    basis: measured
+    source: islam2024
+    locator: "p.4 Fig. 3a, filled red circles, 1.108 um"
+    accessed: 2026-12-26
+    uncertainty: {abs: 27, unit: W/(m*K), note: "plotted error bar; 367 to 370 over 0.595 to 5.55 um, bars 25 to 28"}
+    conditions: {text: "film 1.108 um on 10 nm sputtered Cu seed, Ta/SiO2/Si, as deposited; in-plane; steady-state thermoreflectance; room temperature, value not stated"}
+    valid: {T: {na: "room temperature, value not stated"}, note: "films of 0.6 um and thicker; thinner films are lower: 361 at 0.109 um, 238 at 0.044 um"}
+    note: "rows k--010 (default), k--008, k--012; thin films k--004, k--006. Rejected: k--001 to --003 (70 to 127, effective or secondary values)"
+    alternatives: []
+  rho:
+    value: N/A
+    unit: kg/m^3
+    missing: "no density of plated copper in the observation table; materials/copper.yaml holds the bulk value"
+    alternatives: []
+  cp:
+    value: N/A
+    unit: J/(kg*K)
+    missing: "no heat capacity of plated copper in the observation table; materials/copper.yaml holds the bulk values"
+    alternatives: []
+models:
+  plasticity:
+    law: bilinear
+    hardening: unstated
+    measure: true_stress
+    yield_definition: "not stated by the source"
+    unit: MPa
+    strain: {na: "no strain range stated for these yield values"}
+    sets:
+      - {T: 298.15, sigma_y: 234, H: 0}
+      - {T: 373.15, sigma_y: 201, H: 0}
+      - {T: 423.15, sigma_y: 184, H: 0}
+    basis: measured
+    source: read2004b
+    locator: "p.2 Table 1, rows 25, 100 and 150 C"
+    accessed: 2026-12-26
+    fitted_to: "yield: not fitted, measured in tension; H = 0 is an idealisation, not a measurement"
+    uncertainty: {range: [13, 22], unit: MPa, note: "standard deviations as stated: +-16 at 25 C, +-22 at 100 C, +-13 at 150 C"}
+    conditions: {text: "freestanding film 2.6 um, acid bath with brightener on 60 nm evaporated Cu seed, no anneal stated, (111) texture, grain just over 1 um; 18, 2 and 3 tests"}
+    note: "rows sigma_y--005, --007, --008; H = 0 because the same laboratory's curve (stress_strain--007) stays within 246 to 256 MPa from 0.7 to 2.2 % strain. Row sigma_y--006 (213 MPa at 50 C) lies 10 MPa below the line between 25 and 100 C, inside its +-22. Not above 150 C. Not for annealed foil or vias. Rejected: 172.38 MPa with 1034.2 MPa (sigma_y--034, E_tangent--001), indentation yields 640 and 830 MPa, the pair 74.6 MPa / 0.514, as-plated or nanotwinned foil"
+    alternatives: []
+assumptions:
+  - {id: yield_annealed_foil, text: "Yield 107 to 131 MPa (0.2 % offset) for 20 um foil from an ordinary bath, annealed at 250 C for 180 and 10 min; rows sigma_y--011, --010 (li2020, p.3-5). Not a model entry: the format needs a hardening slope and the source's strain axis is not the foil strain"}
+  - {id: yield_through_glass_via, text: "Yield 123 MPa (0.2 %), 113 to 135 over six vias of 50 um diameter, annealed at 420 C for 30 min; row sigma_y--028 (ahmed2020, p.202 Table II). Not a model entry: no hardening slope stored. Through-silicon vias: 75 to 167 MPa, no single value"}
+  - {id: stress_free_temperature_on_glass, text: "66.5 C (339.65 K) for redistribution traces on glass, only as the reference temperature of an elastic model with E 117 GPa, nu 0.34 and 17e-6 /K; row T_stress_free--007 (S. McCann, PhD thesis, Georgia Tech 2017, Table 29). Not to be combined with E and alpha of this file without a check"}
+  - {id: residual_stress_on_silicon, text: "33 to 269 MPa tensile, by thickness and peak temperature; rows sigma_residual--001 to --043. No single value"}
+missing:
+  - {what: "stress-free temperature as a default: 102 to 367 C follow the last peak temperature, so a thermal history is needed", needed_for: [solution]}
+  - {what: "yield above 150 C, hardening slope of film, foil and via, creep law: not found or not usable", needed_for: [solution]}
+  - {property: tcr, what: "temperature coefficient of resistance of plated copper: not found", needed_for: [solution]}

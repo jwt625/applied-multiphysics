@@ -1,0 +1,128 @@
+# DRAFT, NOT ACTIVE (2026-12-26). The solver does not read this folder; materials/ has no molybdenum entry.
+# Bulk metal only. "rows" are obs_id in materials/observations/molybdenum.csv without the prefix molybdenum--.
+# Basis: AUDIT-film-elastic.md section 3. Effect: ../DRAFT-film-elastic-effect.md.
+schema: amp-material/0
+id: molybdenum
+name: Molybdenum, bulk
+class: metal
+description: >-
+  Dense bulk molybdenum at room temperature: cubic stiffness of one single-crystal set (Katahara 1979) and the polycrystal
+  average of the same set. Not for sputtered films: their reduced modulus is 95 to 160 GPa and their density 6300 to
+  10450 kg/m3, both falling with argon pressure, so no film default is given. For a dense film made at low pressure the
+  bulk constants are an upper bound.
+verified_on: 2026-12-26
+frame: "crystal axes: x = [100], y = [010], z = [001]"
+sources:
+  katahara1979:
+    citation: "K. W. Katahara, M. H. Manghnani, E. S. Fisher, J. Phys. F: Metal Physics 9, 773 (1979); title not read"
+    access: paywalled
+    read: "original not read; values as quoted in gong2024 Table II"
+    via: gong2024
+  gong2024:
+    citation: "X. Gong, A. Dal Corso, Ab initio quasi-harmonic thermoelasticity of molybdenum at high temperature and pressure (2024); arXiv:2406.16634"
+    doi: 10.1063/5.0212162
+    access: open
+    read: "p.4 Table II read 2026-12-26; calculation paper, used only for the experiments it tabulates"
+  corruccini1961:
+    citation: "R. J. Corruccini, J. J. Gniewek, Thermal expansion of technical solids at low temperatures, NBS Monograph 29 (1961)"
+    doi: 10.6028/nbs.mono.29
+    access: open
+    read: "p.6 Table 2.1 read 2026-12-26"
+    licence: "US government work"
+  kalaswad2023:
+    citation: "M. Kalaswad et al., Sputter-deposited Mo thin films: multimodal characterization of structure, surface morphology, density, residual stress, electrical resistivity, and mechanical response (2023)"
+    doi: 10.1007/s40192-023-00297-4
+    access: open
+    read: "accepted manuscript, p.14 read 2026-12-26; used only for the bulk density it quotes from its ref. 20"
+  ho1968:
+    citation: "C. Y. Ho, R. W. Powell, P. E. Liley, Thermal conductivity of selected materials, part 2, NSRDS-NBS 16 (1968)"
+    doi: 10.6028/nbs.nsrds.16
+    access: open
+    read: "p.20 Table 2b read 2026-12-26"
+    licence: "none recorded; National Standard Reference Data Series report of 1968"
+properties:
+  rho:
+    value: 10200
+    unit: kg/m^3
+    basis: handbook
+    source: kalaswad2023
+    locator: "p.14 text, citing its ref. 20: theoretical bulk density 6.40e22 atoms/cm3"
+    accessed: 2026-12-26
+    derivation: "6.40e22 atoms/cm3 with 95.95 g/mol, rounded"
+    uncertainty: {na: "not stated"}
+    conditions: {text: "ideal crystal; temperature not stated"}
+    valid: {T: {na: "temperature not stated"}}
+    note: "row rho--027"
+    alternatives: []
+  C:
+    tensor:
+      symmetry: cubic
+      components: {C11: 464.8, C12: 161.6, C44: 108.9}
+    unit: GPa
+    basis: measured
+    source: [katahara1979, gong2024]
+    locator: "gong2024 p.4 Table II, quoting Katahara 1979"
+    accessed: 2026-12-26
+    uncertainty: {na: "not stated in the quoting paper"}
+    conditions: {T: "300 K", text: "single crystal; adiabatic"}
+    valid: {T: {unit: K, range: [300, 300]}, note: "temperature dependence not stored"}
+    note: "rows C--007 to C--009, one set. Bolef 1962 and Dickinson 1967 give the same E within 3 GPa; Featherston 1963 (0 K) is an outlier"
+    alternatives: []
+  E:
+    value: 322.2
+    unit: GPa
+    basis: derived
+    source: [katahara1979, gong2024]
+    locator: "gong2024 p.4 Table II, polycrystal average of the Katahara 1979 set"
+    accessed: 2026-12-26
+    derivation: "Voigt-Reuss-Hill average of C, as printed; recomputed in the audit within 0.1 GPa"
+    uncertainty: {na: "not stated"}
+    conditions: {T: "300 K", text: "untextured polycrystal, adiabatic"}
+    valid: {T: {unit: K, range: [300, 300]}}
+    note: "row E--003. Do not use for a sputtered film"
+    alternatives: []
+  nu:
+    value: 0.296
+    unit: "1"
+    basis: derived
+    source: [katahara1979, gong2024]
+    locator: "gong2024 p.4 Table II, polycrystal average of the Katahara 1979 set"
+    accessed: 2026-12-26
+    derivation: "as for E; recomputed in the audit within 0.001"
+    uncertainty: {na: "not stated"}
+    conditions: {T: "300 K", text: "untextured polycrystal, adiabatic"}
+    valid: {T: {unit: K, range: [300, 300]}}
+    note: "row nu--003"
+    alternatives: []
+  alpha:
+    table:
+      x: T
+      x_unit: K
+      xs: [100, 120, 140, 160, 180, 200, 220, 240, 260, 273, 280, 293, 300]
+      ys: [2.80, 3.39, 3.77, 4.13, 4.42, 4.63, 4.78, 4.89, 4.98, 5.02, 5.04, 5.07, 5.09]
+    unit: ppm/K
+    cte_kind: instantaneous
+    basis: handbook
+    source: corruccini1961
+    locator: "p.6 Table 2.1"
+    accessed: 2026-12-26
+    uncertainty: {na: "not transcribed"}
+    conditions: {text: "bulk metal"}
+    note: "row alpha--019 (curve); an evaluation of Erfling 1939 and Nix and MacNair 1942. Above 300 K the rows hold only means over a range (Hidnert 1924, alpha--001 to 018), not stored here"
+    alternatives: []
+  k:
+    value: 138
+    unit: W/(m*K)
+    basis: handbook
+    source: ho1968
+    locator: "p.20 Table 2b, 300 K"
+    accessed: 2026-12-26
+    uncertainty: {rel: 0.04, note: "as stated"}
+    conditions: {T: "300 K", text: "99.95 % Mo"}
+    valid: {T: {unit: K, range: [300, 300]}, note: "row k--002 gives 134 at 400 K"}
+    note: "row k--001; a critical evaluation of the literature."
+    alternatives: []
+missing:
+  - {property: C, what: "originals of the single-crystal sets (Katahara, Bolef, Dickinson, Featherston) not read; temperature dependence"}
+  - {what: "sputtered film: no default. A film needs its own modulus and density for its argon pressure and power (rows E_reduced--001 to 027, rho--001 to 026); the rows give a reduced modulus, not E"}
+  - {property: rho_e, what: "bulk resistivity not in the observation table"}

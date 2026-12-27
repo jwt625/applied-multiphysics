@@ -1,0 +1,141 @@
+# DRAFT, NOT ACTIVE (2026-12-26). The solver does not read this folder. Values: only those supported by
+# AUDIT-underfill-fp4526.md; "rows" are obs_id in materials/observations/underfill-fp4526.csv without the prefix underfill-fp4526--.
+schema: amp-material/0
+id: underfill-fp4526
+name: Capillary underfill, Henkel LOCTITE ECCOBOND FP4526 (earlier Hysol FP4526)
+class: polymer
+description: >-
+  Epoxy capillary underfill with 63 wt% silica. Elastic data-sheet values below the glass transition, expansion below
+  and above it. No Poisson ratio, thermal conductivity or usable viscoelastic data.
+verified_on: 2026-12-26
+sources:
+  henkel2014:
+    citation: "Henkel, Technical Data Sheet LOCTITE ECCOBOND FP4526, December-2014 (PDF signed by the vendor server 2025-11-28)"
+    url: https://datasheets.tdx.henkel.com/LOCTITE-ECCOBOND-FP4526-en_GL.pdf
+    access: vendor_open
+    read: "read 2026-12-26 for the observation table; typical values, for reference only, not for specifications"
+  yang2007:
+    citation: "D. G. Yang, Cure-dependent viscoelastic behaviour of electronic packaging polymers: modelling, characterization, implementation and applications, PhD thesis, Delft University of Technology (2007), ISBN 90-9022180-9"
+    url: "https://repository.tudelft.nl/file/File_e6d7d3cf-8257-4f0a-aa6f-1875b4d9e8e4?preview=1"
+    access: open
+    read: "chapter 7 read 2026-12-26 for the observation table"
+    licence: all rights reserved; numbers cited only
+properties:
+  E:
+    value: 8500
+    unit: MPa
+    basis: datasheet
+    source: henkel2014
+    locator: "p.1 Typical properties of cured material, Flexural Modulus"
+    accessed: 2026-12-26
+    uncertainty: {na: "not stated"}
+    conditions: {text: "cured per the sheet (15 min at 165 C, or the listed alternative); flexure, test standard and temperature not stated"}
+    valid: {T: {na: "temperature not stated; elastic use below Tg only"}}
+    note: "row E--001"
+    alternatives: []
+  alpha:
+    value: 33
+    unit: ppm/K
+    cte_kind: unstated
+    basis: datasheet
+    source: henkel2014
+    locator: "p.1 Coefficient of Thermal Expansion, Below Tg"
+    accessed: 2026-12-26
+    uncertainty: {na: "not stated"}
+    conditions: {text: "cured per the sheet; below Tg; method not stated for this row"}
+    valid: {T: {unit: degC, range: [40, 90]}, note: "range printed on the sheet"}
+    note: "row alpha--001"
+    alternatives:
+      - id: above_tg
+        use: "expansion above Tg"
+        value: 101
+        unit: ppm/K
+        cte_kind: unstated
+        basis: datasheet
+        source: henkel2014
+        locator: "p.1 Coefficient of Thermal Expansion, Above Tg"
+        accessed: 2026-12-26
+        uncertainty: {na: "not stated"}
+        conditions: {text: "cured per the sheet; above Tg; method not stated for this row"}
+        valid: {T: {unit: degC, range: [190, 220]}, note: "range printed on the sheet"}
+        note: "row alpha--002"
+  Tg:
+    value: 133
+    unit: degC
+    basis: datasheet
+    source: henkel2014
+    locator: "p.1 Glass Transition Temperature (Tg) by TMA"
+    accessed: 2026-12-26
+    uncertainty: {range: [133, 144.8], unit: degC, note: "range over method and cure: TMA on the sheet, DSC at full conversion in the thesis; the two effects cannot be separated"}
+    conditions: {text: "TMA, heating rate not stated; cured per the sheet"}
+    valid: {T: {na: "a transition temperature, not a function of T"}}
+    note: "row Tg--001; Tg--002 (also 133 C) may repeat the vendor value"
+    alternatives:
+      - id: dsc_full_conversion
+        use: "Tg by DSC at conversion 1"
+        value: 144.8
+        unit: degC
+        basis: derived
+        source: yang2007
+        locator: "p.125 Table 7.1, Tgf"
+        accessed: 2026-12-26
+        derivation: "constant of the authors' fit of Tg against conversion (DiBenedetto form, Fig. 7.2)"
+        uncertainty: {na: "not stated"}
+        conditions: {text: "DSC; heating rate not stated for this resin, thesis method 10 C/min (p.42)"}
+        valid: {T: {na: "a transition temperature, not a function of T"}}
+        note: "row Tg--003"
+  mu:
+    value: 4.7
+    unit: Pa*s
+    basis: datasheet
+    source: henkel2014
+    locator: "p.1 Viscosity, Brookfield cone and plate"
+    accessed: 2026-12-26
+    uncertainty: {na: "not stated"}
+    conditions: {T: "25 degC", text: "UNCURED; spindle 52, 10 rpm"}
+    valid: {T: {unit: degC, range: [25, 25]}, note: "single temperature; the uncured liquid only"}
+    note: "row mu--001"
+    alternatives: []
+  nu:
+    value: N/A
+    unit: "1"
+    missing: "in none of the three sources; a simulation must state its own value as an override"
+    alternatives: []
+  G:
+    value: N/A
+    unit: Pa
+    missing: "the thesis gives 1081.6 MPa (rows G_glassy--001, G_storage--001 to --003), which cannot belong to the same state as E 8500 MPa (2.8 to 3.3 GPa needed); the shear value is likely too low because of the fixture"
+    alternatives: []
+  k:
+    value: N/A
+    unit: W/(m*K)
+    missing: "not found in any source read"
+    alternatives: []
+  cp:
+    value: N/A
+    unit: J/(kg*K)
+    missing: "not found in any source read"
+    alternatives: []
+  eps_r:
+    value: N/A
+    unit: "1"
+    missing: "not found in any source read"
+    alternatives: []
+  rho:
+    value: N/A
+    unit: kg/m^3
+    missing: "no cured density found; the sheet gives specific gravity 1.7 for the uncured material only (row specific_gravity--001)"
+    alternatives: []
+models:
+  viscoelastic:
+    value: N/A
+    missing: "the printed relaxation times (rows prony_tau) fit the authors' own master curve only when multiplied by 98, cause unknown; the printed shift constants (rows wlf_*, arrhenius_*) do not give 1 at the stated 130 C reference and the 2003 set differs by more than 2 decades; the shear level is doubtful. A measured E(t, T) or a corrected table from the authors would fill it"
+    alternatives: []
+assumptions:
+  - {id: filler, text: "Filler 63 wt%, data sheet p.1; row filler_mass_fraction--001"}
+  - {id: gel_time, text: "Gel time 9 min at 121 C, data sheet p.1; row gel_time--001"}
+  - {id: product_continuity, text: "Hysol FP4526 of 2003 and 2007 and the LOCTITE product of 2014 are likely the same formulation, not shown"}
+missing:
+  - {what: "cure kinetics (rows cure_*): initial conversion not printed and the energy unit is inferred, so the rate law cannot be started", needed_for: [solution]}
+  - {what: "cure shrinkage (rows cure_shrinkage--001, --002; 0.8 %): linear is likely but not stated, and the curve starts near gelation", needed_for: [solution]}
+  - {what: "bulk modulus and its relaxation: not measured in 2007; the 2003 terms have no relaxation times", needed_for: [solution]}

@@ -1,0 +1,13 @@
+{
+ "heat": {"icon":"heat","short":"Heat","full":"Heat transfer","shows":"heat rising from a hot surface"},
+ "elastic": {"icon":"elastic","short":"Solid","full":"Solid mechanics","shows":"block sheared by a load along its top face"},
+ "currents": {"icon":"currents","short":"Currents","full":"Electric currents","shows":"resistor symbol"},
+ "electrostatics": {"icon":"electrostatics","short":"Electrostatics","full":"Electrostatics","shows":"capacitor symbol"},
+ "magnetostatics": {"icon":"magnetostatics","short":"Magnetics","full":"Magnetostatics","shows":"horseshoe magnet"},
+ "acoustics": {"icon":"acoustics","short":"Acoustics","full":"Pressure acoustics","shows":"point source and wavefronts"},
+ "em-modes": {"icon":"em-modes","short":"EM modes","full":"Waveguide modes","shows":"fundamental mode across a waveguide core, tails outside the walls"},
+ "emw-2d": {"icon":"emw-2d","short":"Driven EM","full":"Driven electromagnetic waves, 2D","shows":"travelling wave and its direction"},
+ "emw": {"icon":"emw","short":"EM cavity","full":"Electromagnetic eigenmodes, 3D","shows":"standing wave with zeros on the cavity walls"},
+ "emw-axisym": {"icon":"emw-axisym","short":"EM cavity","full":"Electromagnetic eigenmodes, axisymmetric","shows":"axis of revolution and the axial field of a cylindrical cavity, largest on the axis, zero on the wall"},
+ "*": {"icon":"physics","short":"Physics","full":"the id from the model file","shows":"fallback for a physics without its own icon"}
+}

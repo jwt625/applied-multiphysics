@@ -1,0 +1,174 @@
+lane,doi,registry,title_similarity,year_seed,year_registry,title_registry
+S1,10.48550/arxiv.2310.11663,datacite,0.92,2023,2023,High Efficiency Polymer based Direct Multi-jet Impingement Cooling Solution for High Power Devices
+S1,10.3390/s20195533,crossref,1.00,2020,2020,An Experimental Study of Microchannel and Micro-Pin-Fin Based On-Chip Cooling Systems with Silicon-to-Silicon Direct Bonding
+S1,10.48550/arxiv.2303.06785,datacite,1.00,2023,2023,Anisotropic thermal conductivity of high bandwidth memory
+S1,10.3390/thermo5040057,crossref,1.00,2025,2025,Experimental–Numerical Investigation of Natural Convection from a Plate Fin Heat Sink with Correlation Assessment
+S1,10.1016/j.ijthermalsci.2014.03.016,crossref,1.00,2014,2014,Natural convection from rectangular interrupted fins
+S1,10.1016/j.tsep.2024.102754,crossref,1.00,2024,2024,Thermal characterization methodology for thin bond-line interfaces with high conductive materials
+S1,10.4071/isom-2012-wp35,crossref,1.00,2012,2012,Stacked Chip Thermal Model Validation using Thermal Test Chips
+S1,10.1016/s0142-727x(00)00033-3,crossref,1.00,2000,2000,Experiments on turbulent natural convection in an enclosed tall cavity
+S1,10.1016/s0017-9310(03)00147-9,crossref,1.00,2003,2003,Experimental benchmark data for turbulent natural convection in an air filled square cavity
+S1,10.1016/j.ijheatmasstransfer.2004.11.019,crossref,1.00,2005,2005,Investigation of heat transfer in rectangular microchannels
+S1,10.1016/j.applthermaleng.2022.119503,crossref,1.00,2022,2023,Transient thermal measurement on nano-metallic sintered die-attach joints using a thermal test chip
+S1,10.1016/j.applthermaleng.2025.129008,crossref,1.00,2025,2026,Flow boiling in micro-pin fin heat exchangers and comparison with correlations
+S1,10.3390/en16073175,crossref,1.00,2023,2023,Thermal Performance Analysis of Micro Pin Fin Heat Sinks under Different Flow Conditions
+S1,10.1109/tvlsi.2014.2357441,crossref,1.00,2014,2015,Experimental Analysis of Thermal Coupling in 3-D Integrated Circuits
+S1,10.1109/tcapt.2007.897977,crossref,1.00,2007,2007,A Practical Implementation of Silicon Microchannel Coolers for High Power Chips
+S1,10.1115/ipack2019-6400,crossref,1.00,2019,2019,Experimental Investigation of Single-Phase Cooling in Embedded Microchannels: 3D Manifold Heat Exchanger With R-245fa
+S1,10.1115/1.4035597,crossref,1.00,2017,2017,Characterization and Benchmarking of the Low Intertier Thermal Resistance of Three‐Dimensional Hybrid Cu/Dielectric Wafer‐to‐Wafer Bonding
+S1,10.1109/therminic.2018.8593281,crossref,1.00,2018,2018,Improving Thermal Contact Conductance from Electronics Board to Rack Infrastructure
+S1,10.1109/tpel.2020.2983248,crossref,1.00,2020,2020,Transient Thermal Modeling of a Power Module: An N-Layer Fourier Approach
+S1,10.1038/s41598-019-56672-9,crossref,1.00,2019,2019,An Experimental Study on the Performance Evaluation and Thermodynamic Modeling of a Thermoelectric Cooler Combined with Two Heatsinks
+S1,10.1016/j.microrel.2017.02.016,crossref,1.00,2017,2017,Experimental and numerical study of 3D stacked dies under forced air cooling and water immersion cooling
+S1,10.1109/itherm55375.2024.10709578,crossref,1.00,2024,2024,Enhancement of Direct Liquid Jet Impingement Cooling through Laser-Fabricated Micro Pin-Fins on the Chip-Backside
+S1,10.1115/1.3250776,crossref,1.00,1989,1989,Heat Transfer Measurements From a Surface With Uniform Heat Flux and an Impinging Jet
+S1,10.1016/s0017-9310(05)80204-2,crossref,1.00,1993,1993,Impinging jet studies for turbulence model assessment—I. Flow-field experiments
+S1,10.1016/j.applthermaleng.2021.117453,crossref,1.00,2021,2021,Impact of fin geometry and surface roughness on performance of an impingement two-phase cooling heat sink
+S1,10.1016/j.ijft.2023.100286,crossref,1.00,2023,2023,Effects of surface modifications on pool boiling heat transfer with HFE-7100
+S1,10.48550/arxiv.0801.0865,datacite,1.00,2008,2008,Application of Structure Functions for the Investigation of Forced Air Cooling
+S1,10.48550/arxiv.2603.22733,datacite,1.00,2026,2026,Simultaneous measurement of pressure-dependent bulk and interfacial thermal properties in thermal interface materials using square-pulsed source thermoreflectance
+S2,10.3390/ma15051683,crossref,1.00,2022,2022,Investigation of Warpage for Multi-Die Fan-Out Wafer-Level Packaging Process
+S2,10.1016/j.microrel.2012.05.008,crossref,1.00,2012,2013,Measurement and analysis of thermal stresses in 3D integrated structures containing through-silicon-vias
+S2,10.18434/mds2-3698,datacite,1.00,2025,2025,"Data for Advanced Metrology Suite for Linking Residual Stress to Fundamental
+Properties of Thermoset Packaging Materials"
+S2,10.3390/ma14174816,crossref,1.00,2021,2021,Theoretical and Experimental Investigation of Warpage Evolution of Flip Chip Package on Packaging during Fabrication
+S2,10.1016/j.ijsolstr.2021.111129,crossref,1.00,2021,2022,Rate dependent fracture along a silicon/epoxy interface under mixed-mode loading conditions
+S2,10.3390/mi10120801,crossref,1.00,2019,2019,Investigation of the Young’s Modulus and the Residual Stress of 4H-SiC Circular Membranes on 4H-SiC Substrates
+S2,10.1063/1.3696980,crossref,1.00,2012,2012,Micro-Raman spectroscopy and analysis of near-surface stresses in silicon around through-silicon vias for three-dimensional interconnects
+S2,10.3390/mi17050625,crossref,1.00,2026,2026,A Comprehensive Experimental and Finite Element Analysis Study on the Bonding Strength Evaluation of Wafer-to-Wafer Hybrid Bonding with Polyimide Film Dielectrics
+S2,10.1109/tcpmt.2012.2217744,crossref,1.00,2012,2013,Effects of Package Level Structure and Material Properties on Solder Joint Reliability Under Impact Loading
+S2,10.3390/ma15010323,crossref,1.00,2022,2022,Study on the Strip Warpage Issues Encountered in the Flip-Chip Process
+S2,10.1016/j.matdes.2021.110319,crossref,1.00,2021,2022,Interfacial adhesion strength of III-N heterostructures
+S2,10.3390/polym17040520,crossref,1.00,2025,2025,"Impact of Thermal Variations on the Fatigue and Fracture of Bi-Material Interfaces (Polyimide–EMC, Polyimide–SiO2, and Silicon–EMC) Found in Microchips"
+S2,10.1109/tdmr.2016.2591945,crossref,1.00,2016,2016,Processing Effect on Via Extrusion for TSVs in Three-Dimensional Interconnects: A Comparative Study
+S2,10.1109/tcpmt.2021.3078772,crossref,1.00,2021,2021,The Effect of Pitch Distance on the Statistics and Morphology of Through-Silicon Via Extrusion
+S2,10.1038/s41598-026-47275-2,crossref,1.00,2026,2026,Finite element analysis of warpage and debonding behavior in RDL-first and molding-first fan-out panel-level packaging
+S2,10.1557/jmr.2006.0195,crossref,1.00,2006,2006,The mechanical properties of freestanding electroplated Cu thin films
+S2,10.1007/s11664-020-08697-4,crossref,1.00,2021,2021,The Role of Lengthscale in the Creep of Sn-3Ag-0.5Cu Solder Microstructures
+S2,10.1038/s41598-023-29636-3,crossref,1.00,2023,2023,Reliability modeling of the fatigue life of lead-free solder joints at different testing temperatures and load levels using the Arrhenius model
+S2,10.4121/uuid:b3fe805b-3833-42a9-bcd8-de39c2211ca7,datacite,1.00,2019,2019,From thin to extra-thick adhesive layer thicknesses: fracture of bonded joints under mode I loading conditions
+S2,10.1021/acsami.2c21229,crossref,1.00,2023,2023,Electronic Packaging Enhancement Engineered by Reducing the Bonding Temperature via Modified Cure Cycles
+S2,10.3390/ma10111287,crossref,1.00,2017,2017,Substrate-Influenced Thermo-Mechanical Fatigue of Copper Metallizations: Limits of Stoney’s Equation
+S2,10.4071/001c.94832,crossref,1.00,2024,2024,Numerical Study on the Influence of Polyimide Thickness and Curing Temperature on Wafer Bow in Wafer Level Packaging
+S2,10.1007/s11340-024-01130-5,crossref,1.00,2025,2025,A Comparative Study of the Modal Response of Additively and Subtractively Manufactured Thin Plates After Thermal Loading
+S2,10.1016/j.dib.2024.110416,crossref,1.00,2024,2024,Dataset for computational and experimental buckling analysis of constant-stiffness and variable-stiffness composite cylinders
+S2,10.1007/s40940-021-00157-7,crossref,1.00,2021,2021,Failure modelling of glass plates in biaxial loading: using flaw-size based weakest-link systems
+S2,10.1016/j.matdes.2019.108311,crossref,1.00,2019,2020,Fracture toughness determination of fused silica by cube corner indentation cracking and pillar splitting
+S2,10.1007/s10704-013-9904-6,crossref,1.00,2014,2014,The Sandia Fracture Challenge: blind round robin predictions of ductile tearing
+S2,10.3390/app10155197,crossref,1.00,2020,2020,Experimental and Numerical Simulation Study of the Vibration Properties of Thin Copper Films Bonded to FR4 Composite
+S2,10.1063/5.0252921,crossref,1.00,2025,2025,Scaling effects on the microstructure and thermomechanical response of through silicon vias (TSVs)
+S3,10.1108/eb010071,crossref,1.00,1990,1990,RESULTS FOR BENCHMARK PROBLEM 7 (ASYMMETRICAL CONDUCTOR WITH A HOLE)
+S3,10.1007/bf00565775,crossref,0.97,1988,1988,A benchmark problem for computation of ?Z in eddy-current nondestructive evaluation (NDE)
+S3,10.1364/oe.25.020202,crossref,1.00,2017,2017,Optical and electrical trade-offs of rib-to-contact distance in depletion-type ring modulators
+S3,10.1088/1361-6668/ac04b9,crossref,1.00,2021,2021,Inductance of superconductor integrated circuit features with sizes down to 120 nm
+S3,10.1109/led.2008.917934,crossref,1.00,2008,2008,Systematic TLM Measurements of NiSi and PtSi Specific Contact Resistance to n- and p-Type Si in a Broad Doping Range
+S3,10.1016/j.nima.2017.05.046,crossref,1.00,2017,2017,"Determination of the <mml:math xmlns:mml=""http://www.w3.org/1998/Math/MathML"" id=""mml146"" display=""inline"" overflow=""scroll"" altimg=""si5.gif""><mml:mi>p</mml:mi></mml:math>-spray profile for <mml:math xmlns:mml=""http://www.w3.org/1998/Math/MathML"" id=""mml147"" display=""inline"" overflow=""scroll"" altimg=""si147.gif""><mml:msup><mml:mrow><mml:mi>n</mml:mi></mml:mrow><mml:mrow><mml:mo>+</mml:mo></mml:mrow></mml:msup><mml:mi>p</mml:mi></mml:math> silicon sensors using a MOSFET"
+S3,10.1109/tasc.2014.2369213,crossref,1.00,2014,2015,Inductance of Circuit Structures for MIT LL Superconductor Electronics Fabrication Process With 8 Niobium Layers
+S3,10.1109/4.792620,crossref,1.00,1999,1999,Simple accurate expressions for planar spiral inductances
+S3,10.1063/1.3010859,crossref,1.00,2008,2008,Coplanar waveguide resonators for circuit quantum electrodynamics
+S3,10.4071/isom-2010-wa4-paper5,crossref,1.00,2010,2010,Predicting Fusing Current for Encapsulated Wire Bonds under Transient Loads
+S3,10.1016/j.mejo.2005.09.026,crossref,1.00,2005,2006,Physics-based mixed-mode reverse recovery modeling and optimization of Si PiN and MPS fast recovery diodes
+S3,10.48550/arxiv.2610.24088,datacite,1.00,2026,2026,Revealing Detailed Transport Mechanisms in Silicon Tunneling Diodes
+S3,10.48550/arxiv.1504.01965,datacite,1.00,2015,2015,Measurements and TCAD simulation of novel ATLAS planar pixel detector structures for the HL-LHC upgrade
+S3,10.1109/16.259622,crossref,1.00,1994,1994,Measurement and modeling of self-heating in SOI nMOSFET's
+S3,10.1021/acs.nanolett.7b00252,crossref,1.00,2017,2017,Energy Dissipation in Monolayer MoS<sub>2</sub> Electronics
+S3,10.1109/ted.2023.3303125,crossref,1.00,2023,2023,Implications of Interfacial Thermal Transport on the Self-Heating of GaN-on-SiC High Electron Mobility Transistors
+S3,10.1115/ipack2019-6440,crossref,1.00,2019,2019,Integrated Optical Probing of the Thermal Dynamics of Wide Bandgap Power Electronics
+S3,10.1109/tpel.2021.3049966,crossref,0.98,2021,2021,"Packaged Ga
+                    <sub>2</sub>
+                    O
+                    <sub>3</sub>
+                    Schottky Rectifiers With Over 60-A Surge Current Capability"
+S3,10.3390/ma14030663,crossref,1.00,2021,2021,The Impact of Process Conditions on Surge Current Capability of 1.2 kV SiC JBS and MPS Diodes
+S3,10.1109/ted.2023.3321010,crossref,1.00,2023,2024,Implanted Guard Ring Edge Termination With Avalanche Capability for Vertical GaN Devices
+S3,10.1109/tmtt.2016.2588486,crossref,1.00,2016,2016,On-Wafer Measurement Errors Due to Unwanted Radiations on High-Q Inductors
+S3,10.1063/5.0188240,crossref,1.00,2024,2024,Measuring the permittivity of fused silica with planar on-wafer structures up to 325 GHz
+S3,10.48550/arxiv.1908.00128,datacite,1.00,2019,2019,A Method to Determine Broadband Complex Permittivity of Thin Film Dielectric Materials up to 60 GHz
+S3,10.1103/physrevapplied.21.014019,crossref,1.00,2024,2024,High-impedance superconducting resonators and on-chip filters for circuit quantum electrodynamics with semiconductor quantum dots
+S3,10.1016/j.cap.2022.12.010,crossref,1.00,2022,2023,Fabrication and characterization of magnetic-field-resilient MoRe superconducting coplanar waveguide resonators
+S3,10.1063/1.123974,crossref,1.00,1999,1999,Electromigration path in Cu thin-film lines
+S3,10.1063/1.322842,crossref,1.00,1976,1976,Electromigration in thin aluminum films on titanium nitride
+S3,10.1063/1.1834982,crossref,1.00,2004,2004,Comprehensive study of the resistivity of copper wires with lateral dimensions of 100 nm and smaller
+S3,10.1109/tmag.2004.824807,crossref,1.00,2004,2004,Engineering-Oriented Benchmarking of Problem 21 Family and Experimental Verification
+S3,10.1063/1.5055062,crossref,1.00,2019,2019,Perturbation of eddy-currents by one inclusion in liquid metal
+S4,10.6028/jres.093.010,crossref,1.00,1988,1988,Measurement of the universal gas-constant R using a spherical acoustic resonator
+S4,10.1088/1748-0221/21/07/p07008,crossref,1.00,2026,2026,Experimental characterisation of a combined LVDT position sensor and voice-coil actuator for gravitational wave detectors
+S4,10.6028/jres.115.023,crossref,1.00,2010,2010,MEMS Young's modulus and step height measurements with round robin results
+S4,10.1109/84.623115,crossref,1.00,1997,1997,Electrostatic curved electrode actuators
+S4,10.1007/bf01297417,crossref,1.00,1992,1992,Experimental investigation of the primary and secondary current distribution in a rotating cylinder Hull cell
+S4,10.1109/84.623116,crossref,1.00,1997,1997,Modeling and optimal design of piezoelectric cantilever microactuators
+S4,10.1088/0964-1726/18/2/025009,crossref,1.00,2009,2009,An experimentally validated bimorph cantilever model for piezoelectric energy harvesting from base excitations
+S4,10.1109/jmems.2006.886012,crossref,1.00,2006,2006,Piezoelectric Aluminum Nitride Vibrating Contour-Mode MEMS Resonators
+S4,10.1109/jmems.2015.2512379,crossref,0.99,2016,2016,Aluminum Nitride Cross-Sectional Lamé Mode Resonators
+S4,10.1109/memsys.2017.7863565,crossref,1.00,2017,2017,5 Ghz lithium niobate MEMS resonators with high FoM of 153
+S4,10.1103/physrevlett.110.175501,crossref,1.00,2013,2013,Measurement of a Broadband Negative Index with Space-Coiling Acoustic Metamaterials
+S4,10.1109/esime.2008.4525009,crossref,1.00,2008,2008,"Characterization of dual-stage moisture diffusion, residual moisture content and hygroscopic swelling of epoxy molding compounds"
+S4,10.1007/s10973-021-10941-w,crossref,1.00,2021,2021,In-situ characterization of moisture absorption and hygroscopic swelling of an epoxy molding compound for electronic packaging
+S4,10.1109/tcapt.2002.806172,crossref,1.00,2003,2003,Hygroscopic swelling and sorption characteristics of epoxy molding compounds used in electronic packaging
+S4,10.1109/84.585788,crossref,1.00,1997,1997,M-TEST: A test chip for MEMS material property measurement using electrostatically actuated test structures
+S4,10.3390/s25061877,crossref,1.00,2025,2025,An Experimental Study of the Pull-In Voltage in RF MEMS Switches Fabricated by Au Electroplating and Standard Wet Release: Considering the Bridge Geometry
+S4,10.1016/s0924-4247(02)00318-7,crossref,1.00,2002,2003,Experimental study of thermoelastic damping in MEMS gyros
+S4,10.1088/0960-1317/17/11/009,crossref,1.00,2007,2007,Squeeze-film damping in the free molecular regime: model validation and measurement on a MEMS
+S4,10.2514/6.2005-2853,crossref,1.00,2005,2005,Benchmark Data for Evaluation of Aeroacoustic Propagation Codes with Grazing Flow
+S4,10.1006/jsvi.2000.3487,crossref,1.00,2001,2001,RADIATION IMPEDANCE OF TUBES WITH DIFFERENT FLANGES: NUMERICAL AND EXPERIMENTAL INVESTIGATIONS
+S4,10.1016/j.apacoust.2020.107867,crossref,1.00,2021,2021,A benchmark for room acoustical simulation. Concept and database
+S4,10.1007/bf00565775,crossref,0.97,1988,1988,A benchmark problem for computation of ?Z in eddy-current nondestructive evaluation (NDE)
+S4,10.48550/arxiv.1910.06831,datacite,1.00,2019,2019,3D Field Simulation Model for Bond Wire On-Chip Inductors Validated by Measurements
+S4,10.1149/1945-7111/ac55ce,crossref,1.00,2022,2022,Application of Finite Element Modeling to Macro-Galvanic Coupling of AA7050 and SS316: Validation Using the Scanning Vibrating Electrode Technique
+S4,10.1149/1945-7111/ab9050,crossref,1.00,2020,2020,Development of Experimental Techniques for Parameterization of Multi-scale Lithium-ion Battery Models
+S4,10.1149/2.0491608jes,crossref,1.00,2016,2016,Non-Traditional Cell Geometry for Improved Copper Plating Uniformity
+S4,10.1016/j.compositesa.2004.02.006,crossref,1.00,2004,2004,Prediction of shape distortions. Part II. Experimental validation and analysis of boundary conditions
+S5,10.1002/adma.202306513,crossref,1.00,2023,2023,High‐Strength Amorphous Silicon Carbide for Nanomechanics
+S5,10.1021/acs.nanolett.4c02902,crossref,1.00,2024,2024,Stress-Dependent Optical Extinction in Low-Pressure Chemical Vapor Deposition Silicon Nitride Measured by Nanomechanical Photothermal Sensing
+S5,10.1103/physrevb.92.125439,crossref,1.00,2015,2015,Thermal conductivity of silicon nitride membranes is not sensitive to stress
+S5,10.1016/j.tsf.2022.139568,crossref,1.00,2022,2022,"Optical, structural and composition properties of silicon nitride films deposited by reactive radio-frequency sputtering, low pressure and plasma-enhanced chemical vapor deposition"
+S5,10.1063/1.366100,crossref,1.00,1997,1997,The elastic constants of silicon carbide: A Brillouin-scattering study of 4H and 6H SiC single crystals
+S5,10.1063/1.344477,crossref,1.00,1989,1989,Piezoelectric properties and elastic constants of 4H and 6H SiC at temperatures 4–320 K
+S5,10.1016/j.mtphys.2017.12.005,crossref,1.00,2017,2017,Anisotropic thermal conductivity of 4H and 6H silicon carbide measured using time-domain thermoreflectance
+S5,10.1149/2.0131508jss,crossref,1.00,2015,2015,Structural Analyses of Thin SiO<sub>2</sub>Films Formed by Thermal Oxidation of Atomically Flat Si Surface by Using Synchrotron Radiation X-Ray Characterization
+S5,10.1109/t-su.1985.31647,crossref,1.00,1985,1985,Zero-Temperature-Coefficient SAW Devices on AlN Epitaxial Films
+S5,10.1364/josab.21.001948,crossref,1.00,2004,2004,Electro-optic coefficients of lithium tantalate at near-infrared wavelengths
+S5,10.1063/1.1660528,crossref,1.00,1971,1971,"Temperature Dependence of the Elastic, Piezoelectric, and Dielectric Constants of Lithium Tantalate and Lithium Niobate"
+S5,10.1038/s41563-025-02158-1,crossref,1.00,2025,2025,Barium titanate and lithium niobate permittivity and Pockels coefficients from megahertz to sub-terahertz frequencies
+S5,10.1063/1.1657244,crossref,1.00,1969,1969,Thermal Expansion of Lithium Tantalate and Lithium Niobate Single Crystals
+S5,10.1016/j.jallcom.2007.02.001,crossref,1.00,2008,2008,"Growth, optical and thermal properties of near-stoichiometric LiNbO3 single crystal"
+S5,10.1364/ao.37.005271,crossref,1.00,1998,1998,Optical properties of metallic films for vertical-cavity optoelectronic devices
+S5,10.1063/1.1921350,crossref,1.00,2005,2005,Thermal and electrical conductivity of a suspended platinum nanofilm
+S5,10.1016/j.sna.2017.04.024,crossref,1.00,2017,2017,The effect of the nickel and chromium concentration ratio on the temperature coefficient of the resistance of a Ni–Cr thin film-based temperature sensor
+S5,10.1038/s41467-024-53441-9,crossref,1.00,2024,2024,Evaluating size effects on the thermal conductivity and electron-phonon scattering rates of copper thin films for experimental validation of Matthiessen’s rule
+S5,10.1115/imece2004-61320,crossref,1.00,2004,2004,Mechanical Behavior of Electrodeposited Copper Film at Elevated Temperatures
+S5,10.1063/1.2987999,crossref,1.00,2008,2008,Near-infrared absorption of germanium thin films on silicon
+S5,10.1063/1.1529297,crossref,1.00,2003,2003,Reassessment of the intrinsic carrier density in crystalline silicon in view of band-gap narrowing
+S5,10.1109/t-ed.1983.21207,crossref,1.00,1983,1983,"Modeling of carrier mobility against carrier concentration in arsenic-, phosphorus-, and boron-doped silicon"
+S5,10.1109/jphot.2011.2171930,crossref,0.72,2011,2011,"Free-Carrier Electrorefraction and Electroabsorption Modulation Predictions for Silicon Over the 1&amp;#x2013;14- &lt;formula formulatype=""inline""&gt;&lt;tex Notation=""TeX""&gt;$\mu\hbox{m}$&lt;/tex&gt;&lt;/formula&gt; Infrared Wavelength Range"
+S5,10.2172/1213488,crossref,1.00,2015,2015,Materials Analysis and Modeling of Underfill Materials
+S5,10.1109/tcpmt.2018.2856249,crossref,1.00,2018,2018,Characterization of Linear Viscoelastic Behavior of Epoxy Molding Compound Subjected to Uniaxial Compression and Hydrostatic Pressure
+S5,10.1007/s10854-017-8449-2,crossref,1.00,2018,2018,Method to determine thermoelastic material properties of constituent and copper-patterned layers of multilayer printed circuit boards
+S5,10.1109/tcpmt.2022.3196275,crossref,1.00,2022,2022,Broadband Dielectric Properties of Integrated Circuit Packaging Materials Across the 6G Spectrum
+S5,10.1109/tim.2023.3256463,crossref,1.00,2023,2023,Broadband Characterization of Silicate Materials for Potential 5G/6G Applications
+S5,10.1109/itherm.2012.6231522,crossref,1.00,2012,2012,Determination of Anand constants for SAC solders using stress-strain or creep data
+S5,10.1109/itherm.2008.4544297,crossref,1.00,2008,2008,Thermal interface materials for power electronics applications
+S6,10.6028/jres.064a.014,crossref,1.00,1960,1960,A comparison of experimental and theoretical relations between Young's modulus and the flexural and longitudinal resonance frequencies of uniform bars
+S6,10.6028/jres.021.023,crossref,1.00,1938,1938,"A determination of the absolute ohm, using an improved self inductor"
+S6,10.6028/nist.sp.260-177,crossref,0.99,2013,2013,"Standard Reference Materials(R) User's Guide for RM 8096 and 8097: The MEMS 5-in-1, 2013 Edition"
+S6,10.2172/976937,crossref,1.00,2009,2009,Thermomechanical measurements on thermal microactuators.
+S6,10.2172/1592889,crossref,1.00,2019,2019,Photoluminescence Spectroscopy to Determine Residual Stresses in Glass-to-Metal Seals
+S6,10.6028/nist.tn.1354,crossref,0.69,1993,1993,The NIST 60-millimeter diameter cylindrical cavity resonator :
+S6,10.6028/jres.065a.020,crossref,1.00,1961,1961,Torsional resonance vibrations of uniform bars of square cross section
+S6,10.2172/1215166,crossref,1.00,2015,2015,Characterization of Contact and Bulk Thermal Resistance of Laminations for Electric Machines
+S6,10.2172/2475722,crossref,1.00,2024,2024,Design and Construction of a 75 Watt Electrically Heated BiTe Thermoelectric Generator for Demonstration and Model Validation
+S6,10.1115/1.4003440,crossref,1.00,2011,2011,Multilaboratory Particle Image Velocimetry Analysis of the FDA Benchmark Nozzle Model to Support Validation of Computational Fluid Dynamics Simulations
+S6,10.2172/1669198,crossref,1.00,2020,2020,Blind Modeling Validation Exercises Using the Horizontal Dry Cask Simulator
+S6,10.5281/zenodo.24391499,datacite,1.00,2026,2026,FLOW-01: A benchmark case for aerodynamic noise and wake flow fields generated by circular cylinders in a crossflow
+S6,10.5281/zenodo.23494742,datacite,1.00,2026,2026,Normal-incidence acoustic data for perforated plates with stepwise apertures backed by TPMS cores
+S6,10.14279/depositonce-25649,datacite,1.00,2026,2026,BRAS: RS8 - Benchmark for Room Acoustical Simulation: Reference Scene 8
+S6,10.48550/arxiv.2302.07527,datacite,1.00,2023,2023,A Validated Finite Element Model for Room Acoustic Treatments with Edge Absorbers
+S6,10.1007/s10704-016-0089-7,crossref,1.00,2016,2016,The second Sandia Fracture Challenge: predictions of ductile failure under quasi-static and moderate-rate dynamic loading
+S6,10.5281/zenodo.20934798,datacite,1.00,2026,2026,FABEST High-Cycle Fatigue Competition: Participant Package for Blind Fatigue-Life Prediction
+S6,10.2172/2462895,crossref,1.00,2024,2024,Validation Exercise of a Coarse Finite Element Model of Laser Welds
+S6,10.18434/mds2-4162,datacite,1.00,2026,2026,Data for Predicting Cure Evolution and Thermal Endurance of a Highly Filled Epoxy Underfill for Advanced Packaging
+S6,10.18434/m31931,datacite,1.00,2019,2019,In Situ Thermography  of Single Scan Tracks Performed on Nickel Super Alloy 625 for the 2018 Additive Manufacturing Benchmark Test Series (AM-Bench 2018): Powder Bed Fusion Commercial Build Machine
+S6,10.2172/1007833,crossref,1.00,2011,2011,Evaluation of the 2010 Toyota Prius Hybrid Synergy Drive System
+S6,10.48550/arxiv.2205.00727,datacite,1.00,2022,2022,Investigation on intense axial magnetic field shielding with a large melt cast processed Bi-2212 tube
+S6,10.17639/nott.51977,datacite,1.00,2011,2011,Thermal management of solid state power switches
+S6,10.5075/epfl-thesis-5113,datacite,1.00,2011,2011,Theoretical and Experimental Study of Piezoelectric Modulated AlN Thin Films for Shear Mode BAW Resonators

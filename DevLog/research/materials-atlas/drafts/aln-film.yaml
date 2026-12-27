@@ -1,0 +1,94 @@
+# DRAFT, NOT ACTIVE (2026-12-26). The solver does not read this folder. New id: materials/aln.yaml (crystal, index only) is
+# not changed, and the crystal gets no stiffness default (AUDIT-film-elastic.md section 3).
+# "rows" are obs_id in materials/observations/aln.csv without the prefix aln--. Effect: ../DRAFT-film-elastic-effect.md.
+# C, e_piezo, eps_r and rho are ONE fitted set. Never replace one of them by a value of another paper.
+schema: amp-material/0
+id: aln-film
+name: Aluminum nitride film, c axis along the film normal (Tsubouchi 1985 set)
+class: piezoelectric
+description: >-
+  Complete electromechanical set of Tsubouchi and Mikoshiba 1985, the only set in the observation table with stiffness,
+  piezoelectric constants and permittivity of one paper. Fitted on epitaxial film; use for a sputtered c-axis film is an
+  assumption. It gives a longitudinal velocity along c of 11354 m/s, 2.7 % above the 11052 m/s measured on a sputtered
+  film, and a coupling kt2 of 6.0 %, which stands for good texture only.
+verified_on: 2026-12-26
+frame: "z = c axis = film normal; x, y in the film plane"
+sources:
+  tsubouchi1985:
+    citation: "K. Tsubouchi, N. Mikoshiba, Zero-temperature-coefficient SAW devices on AlN epitaxial films, IEEE Trans. Sonics Ultrason. SU-32, 634-644 (1985)"
+    doi: 10.1109/t-su.1985.31647
+    access: open
+    read: "p.636, 637 matrices and p.639 Table III read 2026-12-26 (Tohoku University repository copy)"
+    licence: "not stated"
+properties:
+  rho:
+    value: 3260
+    unit: kg/m^3
+    basis: handbook
+    source: tsubouchi1985
+    locator: "p.636 text, citing its ref. 16"
+    accessed: 2026-12-26
+    uncertainty: {na: "not stated"}
+    conditions: {text: "input of the fit; temperature not stated"}
+    valid: {T: {na: "temperature not stated"}}
+    note: "row rho--001; part of the set"
+    alternatives: []
+  C:
+    tensor:
+      symmetry: hexagonal-6mm
+      components: {C11: 345, C12: 125, C13: 120, C33: 395, C44: 118}
+    unit: GPa
+    basis: derived
+    source: tsubouchi1985
+    locator: "p.636 matrix and p.639 Table III"
+    accessed: 2026-12-26
+    derivation: "fitted by the authors to surface-wave velocity and coupling against film thickness (layered Rayleigh-wave model, trial and error)"
+    uncertainty: {na: "none per constant; the authors call the average error of the fit a few percent"}
+    conditions: {text: "constant electric field c^E; epitaxial film (metal-organic CVD) on basal and R-plane sapphire"}
+    valid: {T: {na: "temperature not stated in the rows"}}
+    note: "rows C--001 to C--005; the printed C66 110 GPa equals (C11 - C12)/2. Fitted to surface-wave velocity and coupling against film thickness: no independent evidence for a surface-wave model of the same films"
+    alternatives: []
+  e_piezo:
+    tensor:
+      symmetry: hexagonal-6mm
+      components: {e15: -0.48, e31: -0.58, e33: 1.55}
+    unit: C/m^2
+    basis: derived
+    source: tsubouchi1985
+    locator: "p.637 matrix and p.639 Table III"
+    accessed: 2026-12-26
+    derivation: "fitted by the authors to surface-wave velocity and coupling against film thickness (layered Rayleigh-wave model, trial and error)"
+    uncertainty: {na: "none per constant; the authors call the average error of the fit a few percent"}
+    conditions: {text: "stress constants e; full texture and one polarity assumed"}
+    valid: {T: {na: "temperature not stated in the rows"}}
+    note: "rows e_piezo--001 to 003. The authors chose the sign of e15 because a positive value gave too small a coupling. Clamped d33,f = e33/C33 = 3.9 pm/V; poor texture gives less (2.4 pm/V at a rocking curve width of 5.6 degree, row d_piezo--002)"
+    alternatives: []
+  eps_r:
+    tensor:
+      symmetry: uniaxial
+      components: {perp: 9.04, par: 10.73}
+    unit: "1"
+    basis: derived
+    source: tsubouchi1985
+    locator: "p.637 matrix and p.639 Table III: 8.0e-11 and 9.5e-11 F/m"
+    accessed: 2026-12-26
+    derivation: "printed values divided by 8.854e-12 F/m; fitted by the authors together with C and e_piezo"
+    uncertainty: {na: "none per constant"}
+    conditions: {text: "constant strain (clamped)"}
+    valid: {T: {na: "temperature not stated in the rows"}, f: {na: "not stated"}}
+    note: "rows eps_r--001, eps_r--002; part of the set"
+    alternatives: []
+  alpha:
+    value: N/A
+    unit: 1/K
+    missing: "the 5.27 and 4.15 ppm/K of the same paper (rows alpha--001, 002) are not room-temperature values: Kroencke 2008 Fig. 6 shows about 2.5 to 3 ppm/K at 300 K, not stored as a film value"
+    alternatives: []
+  k:
+    value: N/A
+    unit: W/(m*K)
+    missing: "no single film value: the rows for sputtered films run from about 2.5 to 210 W/(m K) with texture, thickness and process"
+    alternatives: []
+missing:
+  - {property: C, what: "temperature coefficients: the printed ones (rows C_T_coefficient--001 to 005) are positive, while the measured velocity slope of a sputtered film implies about -115 ppm/K for C33. Not stored, do not use"}
+  - {what: "a complete set measured on sputtered film; a second complete set (Sotnikov 2010) once its permittivity and field condition are read"}
+  - {what: "residual stress and texture of the film: process inputs"}
