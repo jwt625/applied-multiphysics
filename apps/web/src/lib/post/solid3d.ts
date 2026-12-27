@@ -35,9 +35,9 @@ export interface Surface {
 	face: Int32Array;
 	/** smooth outward unit normal per vertex (area-weighted over the faces at the node within a 35 deg crease) */
 	nrm: Float32Array;
-	/** wireframe segments: pairs of node indices (corner edges) */
+	/** wireframe segments: pairs of node indices; an edge with a node in its middle is two segments through it */
 	edges: Int32Array;
-	/** feature edges (dihedral angle between the adjacent exterior faces above 30 deg): pairs of node indices */
+	/** feature edges (dihedral angle between the adjacent exterior faces above 30 deg): segments as in `edges` */
 	features: Int32Array;
 	c0: V3;
 }
@@ -64,7 +64,7 @@ export function surfaceOf(m: Mesh, topo: FaceTopology, list: Int32Array): Surfac
 	const P = (i: number, k: number) => N[3 * i + k]!;
 	const tri: number[] = [], triCell: number[] = [], triPair: number[] = [], triFace: number[] = [];
 	// element edges of the drawn faces: end nodes, number of faces, normals of the first two
-	const edges: number[] = [], en: number[] = [], ec: number[] = [];
+	const edges: number[] = [], en: number[] = [], ec: number[] = [], em: number[] = [];
 	const at = new Map<number, number>();
 	const fnormal = (a: number, b: number, c: number): number[] => {
 		const u = [P(b, 0) - P(a, 0), P(b, 1) - P(a, 1), P(b, 2) - P(a, 2)], w = [P(c, 0) - P(a, 0), P(c, 1) - P(a, 1), P(c, 2) - P(a, 2)];
@@ -97,7 +97,7 @@ export function surfaceOf(m: Mesh, topo: FaceTopology, list: Int32Array): Surfac
 		for (let k = 0; k < f.length; k++) {
 			const a = f[k]!, b = f[(k + 1) % f.length]!, key = a < b ? a * nn + b : b * nn + a;
 			const e = at.get(key);
-			if (e === undefined) { at.set(key, ec.length); edges.push(a, b); ec.push(1); en.push(fn[0]!, fn[1]!, fn[2]!, 0, 0, 0); }
+			if (e === undefined) { at.set(key, ec.length); edges.push(a, b); const i = loc[k]!, j = loc[(k + 1) % f.length]!; em.push(quad ? C[npe * cell + TET10_MID[i < j ? `${i},${j}` : `${j},${i}`]!]! : -1); ec.push(1); en.push(fn[0]!, fn[1]!, fn[2]!, 0, 0, 0); }
 			else { if (ec[e] === 1) for (let d = 0; d < 3; d++) en[6 * e + 3 + d] = fn[d]!; ec[e]!++; }
 		}
 	}
@@ -132,10 +132,12 @@ export function surfaceOf(m: Mesh, topo: FaceTopology, list: Int32Array): Surfac
 			pair[2 * (3 * t + k) + 1] = triPair[6 * t + 2 * k + 1]!;
 		}
 	}
-	const feat: number[] = [];
+	const feat: number[] = [], wire: number[] = [];
+	const lay = (o: number[], e: number) => { const a = edges[2 * e]!, b = edges[2 * e + 1]!, m = em[e]!; if (m < 0) o.push(a, b); else o.push(a, m, m, b); };
 	const cos30 = Math.cos(Math.PI / 6);
-	for (let e = 0; e < ec.length; e++) if (ec[e] === 1 || en[6 * e]! * en[6 * e + 3]! + en[6 * e + 1]! * en[6 * e + 4]! + en[6 * e + 2]! * en[6 * e + 5]! < cos30) feat.push(edges[2 * e]!, edges[2 * e + 1]!);
-	return { pos, node, pair, cell, face: Int32Array.from(triFace), nrm, edges: Int32Array.from(edges), features: Int32Array.from(feat), c0 };
+	for (let e = 0; e < ec.length; e++) lay(wire, e);
+	for (let e = 0; e < ec.length; e++) if (ec[e] === 1 || en[6 * e]! * en[6 * e + 3]! + en[6 * e + 1]! * en[6 * e + 4]! + en[6 * e + 2]! * en[6 * e + 5]! < cos30) lay(feat, e);
+	return { pos, node, pair, cell, face: Int32Array.from(triFace), nrm, edges: Int32Array.from(wire), features: Int32Array.from(feat), c0 };
 }
 
 export interface Cut {
