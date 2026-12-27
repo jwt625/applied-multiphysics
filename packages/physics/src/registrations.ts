@@ -10,7 +10,8 @@ import { registerGeomFeatures } from '@amp/geom/spec';
 import { registerMaterialProperties } from '@amp/materials';
 import { COUPLING_REGISTRATIONS } from './couplings/index.ts';
 import { crystalsSchema } from './couplings/photonic.ts';
-import { PLANNED_REGISTRATIONS, PLANNED_SETTINGS } from './planned.ts';
+import { HEAT_CONDITIONS, HEAT_SCALARS, HEAT_SETTINGS } from './heat/spec.ts';
+import { PLANNED_REGISTRATIONS } from './planned.ts';
 import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './modes/coupled.ts';
 import { SEMI_REGISTRATIONS, RESULT_NAMES_SEMI } from './semi/spec.ts';
 import { MAGNETOSTATICS_REGISTRATIONS, RESULT_NAMES_EDDY } from './magnetostatics/spec.ts';
@@ -22,7 +23,7 @@ const PERMITTIVITY = z.enum(['low-frequency', 'optical']).optional().meta({ desc
 
 export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'physics', type: 'heat', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Heat transfer in solids: steady, or transient (bdf1, bdf2, crank-nicolson) from the initial field T0',
-    settings: z.strictObject({ T0: field('K', { bounds: { ge: 0 }, vars: 'space' }).optional(), ...PLANNED_SETTINGS.heat }) },
+    settings: z.strictObject({ T0: field('K', { bounds: { ge: 0 }, vars: 'space' }).optional(), ...HEAT_SETTINGS }) },
   { kind: 'physics', type: 'elastic', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Linear elasticity (small strain), P2 by default; stationary, or eigenfrequencies (eigen study); axisym = axisymmetric (r, z), azimuthal order 0',
     settings: z.strictObject({ model: z.enum(['plane-stress', 'plane-strain', '3d', 'axisym']), thickness: quantity('m', { gt: 0 }).optional() }),
     check: (n, ctx) => {
@@ -62,6 +63,7 @@ export const L4_REGISTRATIONS: Registration[] = [
       return (s.V === undefined) === (s.I === undefined) ? [{ path: ['settings'], message: 'terminal: give exactly one of V or I' }] : [];
     } },
   { kind: 'bc', type: 'insulation', ...own, for: ['currents'], select: ['bnd'], description: 'Electric insulation, n . J = 0 (explicit)' },
+  ...HEAT_CONDITIONS,
   ...COUPLING_REGISTRATIONS,
   ...WAVE2D_REGISTRATIONS,
   ...SEMI_REGISTRATIONS,
@@ -70,7 +72,7 @@ export const L4_REGISTRATIONS: Registration[] = [
 
 /** Field and scalar names of each module's Solution (C5), for results[].expr ('<physics id>.<name>'). */
 export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] }> = {
-  heat: { fields: ['T'], scalars: ['T_max', 'T_min', 'Q_total', 'Q_boundary'] },
+  heat: { fields: ['T'], scalars: ['T_max', 'T_min', 'Q_total', 'Q_boundary', ...HEAT_SCALARS] },
   elastic: { fields: ['u', 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'f_<k>'] },
   electrostatics: { fields: ['V'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0'] },
   magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB', ...RESULT_NAMES_EDDY.fields], scalars: [...new Set(['W_m', 'L_<i>_<j>', ...RESULT_NAMES_EDDY.scalars])] },

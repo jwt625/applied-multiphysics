@@ -121,6 +121,7 @@ export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & {
     if (!mod) { reasons.push(`no @amp/physics module registered for type '${t}' (${pid})`); continue; }
     const r = mod.readiness(spec, pid);
     if (!r.ready) reasons.push(...r.reasons.map((x) => `${pid}: ${x}`));
+    if (t !== 'heat' && plan.study?.type === 'time' && (plan.study.settings as { growth?: number } | undefined)?.growth !== undefined) reasons.push(`${pid}: growing time steps (growth) are only read by heat; remove growth or give a constant dt`);
   }
   for (const c of [...plan.edges, ...plan.groups.flatMap((g) => (g.coupling ? [g.coupling] : []))]) {
     const need = COUPLING_NEEDS[c.type];

@@ -28,6 +28,7 @@ import { COUPLING_NEEDS } from './couplings/index.ts';
 import { selectEntities } from './common/mesh.ts';
 import { semiMaterials, type SemiMaterials } from './semi/materials.ts';
 import { dispersion, type Library } from '@amp/materials';
+import { heatConductivity, type ConductivityLibrary } from './heat/library.ts';
 
 const NEEDS: Record<string, string[]> = {
   heat: ['k', 'rho', 'cp'], elastic: ['E', 'nu', 'alpha'], electrostatics: ['eps_r'], magnetostatics: ['mu_r'],
@@ -144,6 +145,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   opticalPermittivity(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
   lossTangents(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
   isotropicNotes(spec, solvedNodes, types, lib, args.T, mctx, notes);
+  const conductivityOfT = heatConductivity(spec.materials ?? [], solvedNodes, (m) => libraryOf(lib, m) as ConductivityLibrary | null, notes);
   const unused = unusedMeshSettings(raw);
   if (unused.length) notes.push(`mesh: ${unused.join(', ')} have no effect on this 3D geometry (boxes and single cylinders use one cell size, mesh.size.hmax, in every direction)`);
   const semi = types.includes('semiconductor')
@@ -173,7 +175,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   };
   if (args.dtFactor !== undefined && args.dtFactor !== 1 && study.type === 'time') study = scaleDt(spec, study, args.dtFactor, notes);
   return {
-    spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt, ...(mctx.indexAtT ? { indexAtT: mctx.indexAtT } : {}), ...(semi ? { semiMaterials: semi } : {}),
+    spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt, ...(mctx.indexAtT ? { indexAtT: mctx.indexAtT } : {}), ...(semi ? { semiMaterials: semi } : {}), ...(conductivityOfT ? { conductivityOfT } : {}),
     progress: () => {}, signal: args.signal ?? new AbortController().signal,
   };
 }
@@ -267,7 +269,7 @@ function levelMesh(raw: Record<string, unknown>, spec: Spec, type: string, f: nu
   const simplexOk = (spec.geometry as { dim: number }).dim === 2 || (feats.length === 1 && (feats[0]!.type === 'cylinder' || (feats[0]!.type === 'box' && ord === 2)))
     || isStack3D(spec.geometry as { dim: number; features: Array<{ type: string }> });
   if (nested && simplexOk) {
-    const key = JSON.stringify({ g: raw.geometry, m: raw.mesh, p: raw.params, type, elastic, per: periodicSelections(raw) });
+    const key = JSON.stringify({ g: raw.geometry, m: raw.mesh, p: raw.params, type, ord, elastic, per: periodicSelections(raw) });
     let entry = chains.get(key);
     if (!entry) {
       const bm = baseMesh(raw, spec, type, notes, elastic);
@@ -283,7 +285,7 @@ function levelMesh(raw: Record<string, unknown>, spec: Spec, type: string, f: nu
   if (f !== 1) notes.push(`mesh: hFactor ${f} is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested`);
   const m = baseMesh(scaleSpecMesh(raw, f, { notes, ...(slices === false ? { slices } : {}) }), spec, type, notes, elastic).m;
   // a level identical to the previous one is reported (L8 'no_change'; I1 bug report)
-  const key = JSON.stringify({ g: raw.geometry, m: raw.mesh, p: raw.params, type, elastic, per: periodicSelections(raw) });
+  const key = JSON.stringify({ g: raw.geometry, m: raw.mesh, p: raw.params, type, ord, elastic, per: periodicSelections(raw) });
   const prev = lastHash.get(key);
   if (prev && prev.hash === m.hash && prev.f !== f) notes.push(`mesh warning: hFactor ${f} gives the same mesh as hFactor ${prev.f} (hash ${m.hash.slice(0, 12)})`);
   lastHash.set(key, { hash: m.hash, f });
@@ -971,5 +973,7 @@ function scaleDt(spec: Spec, st: StudyNode, f: number, notes: string[]): StudyNo
   const n = Math.max(1, Math.round((t1 - t0) / dt));
   const dtR = (t1 - t0) / n;
   notes.push(`time: dt scaled by dtFactor ${f}: ${si(set.dt)} s -> ${dtR} s (${n} steps${Math.abs(dtR - dt) > 1e-12 * dt ? `, rounded from ${dt} s` : ''})`);
-  return { ...st, settings: { ...(st.settings as Record<string, unknown>), dt: { value: dtR, unit: 's' } } } as StudyNode;
+  // growing steps: the same times are passed with 1 / f times as many steps
+  const g = (st.settings as { growth?: number; dtMax?: unknown }), more = g.growth !== undefined ? { growth: g.growth ** f, ...(g.dtMax !== undefined ? { dtMax: { value: si(g.dtMax) * f, unit: 's' } } : {}) } : {};
+  return { ...st, settings: { ...(st.settings as Record<string, unknown>), dt: { value: dtR, unit: 's' }, ...more } } as StudyNode;
 }

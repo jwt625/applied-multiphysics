@@ -28,7 +28,6 @@ export const PLANNED_REGISTRATIONS: Registration[] = [
 
 /** Optional settings that existing types accept from now on and that no solver reads yet. */
 export const PLANNED_SETTINGS = {
-  heat: { conductivityOfT: z.boolean().optional().meta({ description: 'evaluate library k at the local temperature instead of one temperature per material (planned)' }) },
   thermoOptic: { section: z.strictObject({ point: vector('m', 3), x: vector('1', 3), y: vector('1', 3) }).optional().meta({ description: 'plane of the mode cross-section inside a 3D heat model: origin and directions of its x and y axes (planned)' }) },
 } as const;
 
@@ -40,7 +39,6 @@ export function plannedUse(spec: Spec, physics: readonly string[], study: { id: 
   const isPlanned = (kind: string, type: string): boolean => PLANNED_REGISTRATIONS.some((r) => r.kind === kind && r.type === type);
   for (const p of s.physics ?? []) if (physics.includes(p.id)) {
     if (isPlanned('physics', p.type)) late(`physics type '${p.type}' ('${p.id}')`);
-    if (p.type === 'heat' && p.settings?.conductivityOfT) late(`conductivityOfT ('${p.id}')`);
   }
   for (const c of s.couplings ?? []) if (physics.includes(c.to!)) {
     if (isPlanned('coupling', c.type)) late(`coupling type '${c.type}' ('${c.id}')`);

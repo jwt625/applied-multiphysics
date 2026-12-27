@@ -220,7 +220,6 @@ test('planned types and settings are valid in a model and stop its runs with a s
   const st = (o: Any = {}): Any => [{ id: 'st', type: 'stationary', physics: ['x'], ...o }];
   const cases: Array<[Any, RegExp]> = [
     [{ physics: [{ id: 'x', type: 'moisture', select: ['dom:p'], settings: { w0: 0 }, bcs: [{ id: 'b', type: 'saturation', select: ['bnd:p.left'], settings: { w: 1 } }] }], override: { D_moisture: '1e-12 m^2/s', C_sat: '5 kg/m^3', beta_moisture: '1e-4 m^3/kg' }, studies: st() }, /physics type 'moisture' \('x'\) is planned; no solver reads it yet/],
-    [{ physics: [{ id: 'x', type: 'heat', select: ['dom:p'], settings: { conductivityOfT: true }, bcs: [{ id: 'b', type: 'temperature', select: ['bnd:p.left'], settings: { T: '300 K' } }] }], override: { k: '1 W/(m*K)' }, studies: st() }, /conductivityOfT/],
     [{ physics: [{ id: 'x', type: 'elastic', select: ['dom:p'], settings: { model: 'plane-stress' } }], override: { E: '1 GPa', nu: 0.3, rho: '1 kg/m^3' }, studies: st({ type: 'eigen', settings: { nModes: 1, complex: true } }) }, /complex eigenvalue search/],
   ];
   for (const [o, re] of cases) { const spec = rect(1, 1, 1, o), rd = studyReadiness(spec, 'st'); assert.ok(rd.reasons.some((x) => re.test(x)), rd.reasons.join('; ')); assert.equal(validateSpec(spec, physicsRegistry()).ok, true, String(re)); }

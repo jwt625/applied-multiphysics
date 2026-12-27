@@ -2562,6 +2562,23 @@ def t2_apply(cid: str, d: dict) -> None:
                 "I": {"kind": "scalar", "name": "I_anode"},
                 "H": _const(2, "nm", "sims/devsim-diode-1d.yaml params.H (strip height)")}}
         d["spec"] = {"sim": "sims/devsim-diode-1d.yaml", "study": "s"}
+    if cid == "TR-61":   # DevLog-074: diffusion with reaction, solved as heat with exchange per volume; T in K = u
+        d["spec"] = "sims/dealii-step7.yaml"
+        one = _const(1, "K", "analog unit: k = 1 W/(m K), exchange 1 W/(m^3 K), so T in K = u")
+        m = _const(1, "m", "unit of length of the source problem")
+        norm = lambda node, e: {"kind": "expr", "expr": e, "terms": {"E": {"kind": "result", "node": node}, "K1": one, "m1": m}}  # noqa: E731
+        l2, h1 = norm("E_L2", "sqrt(E) / (K1 * m1)"), norm("E_H1", "sqrt(E) / K1")
+        for k, x in (("L2_error_rate_Q1_global_refinement", l2), ("H1_error_rate_Q2_global_refinement", h1),
+                     ("L2_error_Q1_16384_cells", l2), ("L2_error_Q2_16384_cells", l2)):
+            r = R[k]
+            r["extract"] = x if k != "L2_error_Q1_16384_cells" else dict(x)
+            if "Q1" in k:
+                r["spec"] = "sims/dealii-step7-linear.yaml"
+            if "rule" in r["tolerance"]:
+                r["tolerance"]["rule"]["of"] = "value"
+        d["convergence"] = {**d["convergence"], "h_factors": [1, 0.5, 0.25]}
+        note("Own models use nested triangles (linear and quadratic), not squares: the rates are compared and gated, the "
+             "errors on 16384 squares are informative only.")
     if cid == "CP-03":
         d["spec"] = "sims/heated-wire.yaml"
         R["T_center"]["extract"] = {"kind": "scalar", "name": "T_max"}

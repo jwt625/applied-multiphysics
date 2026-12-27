@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Model entries of the heat physics beyond plain conduction (DevLog-074): settings, conditions, and their binding to the
+// optional fields of HeatProblem.
+
+import * as z from 'zod';
+import { classifyString, dimMatches, dimMismatchMessage, expressionRefs, field, quantity, resolveField, resolveParams, units, vector, type Registration, type Spec } from '@amp/spec';
+import type { RunContext } from '@amp/spec/types';
+import { compileExpression } from '@amp/core/expr';
+import { nCells, cellMask, selectEntities } from '../common/mesh.ts';
+import { bcsOf, cellProps, physicsNode, q as qty, qVec, specReadiness } from '../common/ctx.ts';
+import { compileField, spaceOf, type FieldValue } from '../common/field.ts';
+import { constantK, type ConductivityLaw, type HeatFlow, type KOfT } from './general.ts';
+import type { HeatProblem, HeatResponse } from './index.ts';
+
+const K_UNIT = 'W/(m*K)', ofT = 'a quantity, or an expression in the parameters and the local temperature T, such as "148[W/(m*K)]*(300[K]/T)^1.3"';
+const kOfT = z.union([z.string().min(1).max(2000), z.strictObject({ value: z.union([z.number(), z.literal('N/A')]), unit: z.string() }), z.strictObject({ expr: z.string().min(1).max(2000), unit: z.string() })]).superRefine((v, ctx) => {
+  const src = typeof v === 'string' ? (classifyString(v).kind === 'expr' ? v : null) : 'expr' in v ? v.expr : null;
+  if (src === null) return;
+  try { const bad = expressionRefs(src).filter((n) => ['x', 'y', 'z', 'r', 't'].includes(n)); if (bad.length) ctx.addIssue({ code: 'custom', message: `'${bad[0]}' is not available here: a conductivity depends on parameters and on the temperature T` }); }
+  catch (e) { ctx.addIssue({ code: 'custom', message: (e as Error).message }); }
+}).meta({ description: `Conductivity: ${ofT}` });
+const sel = z.array(z.string()).min(1), dir = z.array(z.number()).length(3);
+
+/** Optional settings of the heat physics. */
+export const HEAT_SETTINGS = {
+  order: z.union([z.literal(1), z.literal(2)]).optional().meta({ description: 'element degree, 2 by default; 1 only in a model whose one physics is heat' }),
+  conductivityOfT: z.boolean().optional().meta({ description: 'read the library conductivity at the local temperature instead of one temperature per material; a k override stays as given' }),
+  conductivity: z.array(z.strictObject({
+    select: sel,
+    k: kOfT.optional().meta({ description: `one conductivity for all directions: ${ofT}` }),
+    along: z.array(kOfT).min(2).max(3).optional().meta({ description: 'conductivity along each axis: x, y (2D), r, z (axisymmetric), x, y, z (3D), each a quantity or an expression in T' }),
+    rotation: quantity('1').optional().meta({ description: 'turns the axes of `along` counterclockwise about the normal of the section, in 3D about z (angle with unit, e.g. "30 deg")' }),
+    axes: z.array(dir).length(2).optional().meta({ description: '3D: directions of the first two axes of `along`; the third is normal to both' }),
+    axis: dir.optional().meta({ description: 'direction (x, y, z) of the special axis of a material whose k is given as perp and par' }),
+  })).min(1).optional().meta({ description: 'conductivity per domain; stands in place of the material value' }),
+  balance: z.boolean().optional().meta({ description: 'report the power into the body by path (P_source, P_flux, P_convection, P_radiation, P_exchange, P_flow, P_fixed, P_stored; with several fixed temperatures also P_fixed_<condition>), over a time study also the energy (E_in, E_stored), and what does not close (P_error, E_error)' }),
+  response: z.array(z.strictObject({
+    id: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/), select: sel, take: z.enum(['mean', 'max', 'min']).optional(),
+    fractions: z.array(z.number().gt(0).lt(1)).min(1).optional().meta({ description: 'time to reach these fractions of the change; 0.1 and 0.9 also give rise_<id>' }),
+    final: z.enum(['last', 'steady']).optional().meta({ description: 'end value of the change: last value of the run, or the stationary solution' }),
+    T: z.array(quantity('K', { ge: 0 })).min(1).optional().meta({ description: 'time to reach these temperatures' }),
+  }).superRefine((v, ctx) => {
+    if (!v.fractions && !v.T) ctx.addIssue({ code: 'custom', message: 'state fractions or T' });
+    if (v.fractions && !v.final) ctx.addIssue({ code: 'custom', message: "fractions need final: 'last' or 'steady'" });
+    if (new Set(v.select.map((s) => s.slice(0, 4))).size !== 1 || !/^(dom|bnd):/.test(v.select[0]!)) ctx.addIssue({ code: 'custom', message: 'select domains or boundaries, not both' });
+  })).min(1).optional().meta({ description: 'time study: follow a temperature through every step and give the time at which it reaches a level' }),
+};
+
+const own = { owner: '@amp/physics', for: ['heat'] } as const;
+export const HEAT_CONDITIONS: Registration[] = [
+  { kind: 'bc', type: 'heat-exchange', ...own, select: ['dom'], description: 'Heat exchange per volume h (T_ext - T); the same term as a first-order reaction', settings: z.strictObject({ h: quantity('W/(m^3*K)', { ge: 0 }), T_ext: field('K', { bounds: { ge: 0 } }) }) },
+  { kind: 'bc', type: 'flow', ...own, select: ['dom'], description: 'The domain moves with velocity u and carries heat (rho cp u . grad T); u must conserve mass. An outlet needs no condition',
+    settings: z.strictObject({ u: vector('m/s', undefined, undefined, 'space').meta({ description: 'velocity: x, y (2D), r, z (axisymmetric), x, y, z (3D)' }), stabilization: z.enum(['auto', 'off']).optional().meta({ description: 'auto (default): streamline-upwind term in cells that are too coarse for the flow' }) }) },
+  { kind: 'bc', type: 'inlet', ...own, select: ['bnd'], description: 'The flow enters with temperature T; heat conducted back is carried in again', settings: z.strictObject({ T: field('K', { bounds: { ge: 0 } }) }) },
+];
+export const HEAT_SCALARS = [...['source', 'flux', 'convection', 'radiation', 'exchange', 'flow', 'fixed', 'stored', 'error'].map((x) => `P_${x}`), 'P_fixed_<b>', 'E_in', 'E_stored', 'E_error', 'start_<r>', 'final_<r>', 'rise_<r>', 'time_<r>_<k>'];
+
+interface Entry { select: string[]; k?: unknown; along?: unknown[]; rotation?: unknown; axes?: number[][]; axis?: number[] }
+interface Settings { order?: 1 | 2; conductivityOfT?: boolean; conductivity?: Entry[]; balance?: boolean; response?: Array<{ id: string; select: string[]; take?: 'mean' | 'max' | 'min'; fractions?: number[]; final?: 'last' | 'steady'; T?: unknown[] }> }
+const settingsOf = (spec: Spec, id: string): Settings => ((physicsNode(spec, id) as { settings?: Settings }).settings ?? {});
+
+/** k as a function of T from a setting. */
+export function conductivityOf(spec: Spec, v: unknown, what: string): KOfT {
+  const scope = resolveParams(spec.params ?? {}).scope;
+  const src = v && typeof v === 'object' && 'expr' in v ? (v as { expr: string }).expr : typeof v === 'string' && classifyString(v).kind === 'expr' ? v : null;
+  const uses = src !== null && expressionRefs(src).includes('T');
+  if (uses && scope.has('T')) throw new Error(`${what}: a parameter is named T, so the local temperature cannot be used here. Rename the parameter`);
+  const dimK = units.parseUnit('K').dim, r = resolveField(v, scope, uses ? new Map([['T', dimK]]) : new Map());
+  if (r.na) throw new Error(`${what} is N/A`);
+  if (!dimMatches(r.dim, K_UNIT)) throw new Error(`${what}: ${dimMismatchMessage(r.dim, K_UNIT)}`);
+  if (r.si !== null) { if (!(r.si >= 0)) throw new Error(`${what}: the conductivity must not be negative`); return constantK(r.si, what); }
+  const u = units.parseUnit(typeof v === 'object' ? (v as { unit: string }).unit : '1');
+  const c = compileExpression(src!, { resolve: (name: string) => { const p = scope.get(name); return p ? { kind: 'const', re: p.si, dim: p.dim } : name === 'T' ? { kind: 'field', key: 'T', dim: dimK, complex: false, continuous: true } : null; } });
+  const buf = { re: new Float64Array(1), im: null }, ctx = { n: 1, get: () => buf };
+  const value = (T: number): number => { buf.re[0] = T; return (c.run(ctx) as { re: Float64Array }).re[0]! * u.factor; };
+  return { value, slope: (T) => { const h = 1e-5 * Math.max(Math.abs(T), 1); return (value(T + h) - value(T - h)) / (2 * h); }, label: what };
+}
+
+const unit = (v: readonly number[], what: string): number[] => { const l = Math.hypot(...v); if (!(l > 0) || !Number.isFinite(l)) throw new Error(`${what}: not a direction`); return v.map((x) => x / l); };
+
+function lawOf(spec: Spec, e: Entry, at: string, dim: number, axisym: boolean, tensor: (what: string) => { perp: KOfT; par: KOfT }): ConductivityLaw {
+  const n = [e.k, e.along, e.axis].filter((v) => v !== undefined).length;
+  if (n !== 1) throw new Error(`${at}: state exactly one of k, along, axis`);
+  if ((e.rotation !== undefined || e.axes) && !e.along) throw new Error(`${at}: rotation and axes belong to along`);
+  if (e.k !== undefined) return { k: [conductivityOf(spec, e.k, `${at}.k`)] };
+  if (e.along) {
+    if (e.along.length !== dim) throw new Error(`${at}.along: ${dim} values expected (${dim === 3 ? 'x, y, z' : axisym ? 'r, z' : 'x, y'}), got ${e.along.length}`);
+    const k = e.along.map((v, i) => conductivityOf(spec, v, `${at}.along[${i}]`));
+    if (e.axes) {
+      if (dim !== 3 || e.rotation !== undefined) throw new Error(`${at}.axes: only in 3D and without rotation`);
+      const a = unit(e.axes[0]!, `${at}.axes`), b = unit(e.axes[1]!, `${at}.axes`);
+      if (Math.abs(a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!) > 1e-9) throw new Error(`${at}.axes: the two axes are not at a right angle`);
+      return { k, axes: Float64Array.from([...a, ...b, a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!]) };
+    }
+    if (e.rotation === undefined) return { k };
+    const w = qty(spec, e.rotation, `${at}.rotation`), c = Math.cos(w), s = Math.sin(w);
+    return { k, axes: Float64Array.from(dim === 2 ? [c, s, -s, c] : [c, s, 0, -s, c, 0, 0, 0, 1]) };
+  }
+  // uniaxial: perp I + (par - perp) a a^T. In a section only the part in the plane matters, since T is constant along
+  // its normal (axisymmetric: the axis must be z, or the body is not axisymmetric)
+  const a = unit(e.axis!, `${at}.axis`), { perp, par } = tensor(at);
+  if (dim === 3) {
+    const h = Math.abs(a[0]!) < 0.9 ? [1, 0, 0] : [0, 1, 0], b = unit([a[1]! * h[2]! - a[2]! * h[1]!, a[2]! * h[0]! - a[0]! * h[2]!, a[0]! * h[1]! - a[1]! * h[0]!], at);
+    return { k: [par, perp, perp], axes: Float64Array.from([...a, ...b, a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!]) };
+  }
+  if (axisym) { if (Math.abs(Math.abs(a[2]!) - 1) > 1e-9) throw new Error(`${at}.axis: in an axisymmetric model the special axis of the material must be [0, 0, 1], the axis of the body`); return { k: [perp, par] }; }
+  const s2 = a[0]! ** 2 + a[1]! ** 2;
+  if (s2 < 1e-18) return { k: [perp] };
+  const along: KOfT = s2 > 1 - 1e-15 ? par : { value: (T) => perp.value(T) + (par.value(T) - perp.value(T)) * s2, slope: (T) => perp.slope(T) + (par.slope(T) - perp.slope(T)) * s2, label: par.label,
+    ...(perp.constant && par.constant ? { constant: true } : {}), ...(perp.range || par.range ? { range: [Math.max(perp.range?.[0] ?? 0, par.range?.[0] ?? 0), Math.min(perp.range?.[1] ?? Infinity, par.range?.[1] ?? Infinity)] as [number, number] } : {}) };
+  const l = Math.sqrt(s2), c = a[0]! / l, s = a[1]! / l;
+  return { k: [along, perp], axes: Float64Array.from([c, s, -s, c]) };
+}
+
+export type HeatExtrasContext = RunContext & { /** k(T) of library materials, bound by prepareRun (library.ts) */ conductivityOfT?: Record<string, Record<string, KOfT>> };
+type Fields = Pick<HeatProblem, 'conductivity' | 'exchange' | 'flow' | 'balance' | 'response'>;
+
+/** Optional fields of the problem and the material values that remain to be read; null when the model uses none. */
+export function heatExtras(ctx: HeatExtrasContext): { fields: Fields; props(transient: boolean): ReturnType<typeof cellProps> } | null {
+  const spec = ctx.spec as Spec, m = ctx.mesh, id = ctx.physicsId, s = settingsOf(spec, id), sp = spaceOf(m), nc = nCells(m);
+  const bcs = bcsOf(spec, id), extra = bcs.filter((b) => b.type === 'flow' || b.type === 'heat-exchange');
+  if (!s.conductivity && !s.conductivityOfT && !s.balance && !s.response && !extra.length) return null;
+  const fields: Fields = {}, cell = new Int32Array(nc).fill(-1), laws: ConductivityLaw[] = [], byDomain = new Map<number, number>();
+  const mats = spec.materials ?? [], matOf = (d: number) => mats.find((q) => selectEntities(m.entities, 'domains', q.select).includes(d));
+  const name = (d: number): string => m.entities.domains[d]!.id, mine = new Set(selectEntities(m.entities, 'domains', physicsNode(spec, id).select));
+  (s.conductivity ?? []).forEach((e, i) => {
+    const at = `${id}.conductivity[${i}]`, doms = selectEntities(m.entities, 'domains', e.select);
+    const groups = new Map<string, number>();   // `axis` reads the material of each domain
+    for (const d of doms) {
+      if (!mine.has(d)) throw new Error(`${at}: ${name(d)} is not part of the heat physics`);
+      if (byDomain.has(d)) throw new Error(`${at}: ${name(d)} already has a conductivity in this list`);
+      const mat = matOf(d)?.id ?? '', key = e.axis ? mat : '';
+      let l = groups.get(key);
+      if (l === undefined) {
+        l = laws.length; groups.set(key, l);
+        laws.push(lawOf(spec, e, at, m.dim, !!m.axisym, () => {
+          const lib = ctx.conductivityOfT?.[mat], rec = ctx.materials[mat] ?? {};
+          const get = (c: 'perp' | 'par'): KOfT => { const v = rec[`k.${c}`]; if (s.conductivityOfT && lib?.[c]) return lib[c]!; if (typeof v !== 'number') throw new Error(`${at}.axis: material '${mat}' does not give k as perp and par; use along instead`); return constantK(v, `k (${c}) of ${mat}`); };
+          return { perp: get('perp'), par: get('par') };
+        }));
+      }
+      byDomain.set(d, l);
+    }
+  });
+  if (s.conductivityOfT) for (const d of mine) {
+    const mat = matOf(d)?.id, k = mat !== undefined ? ctx.conductivityOfT?.[mat]?.[''] : undefined;
+    if (byDomain.has(d) || !k) continue;
+    let l = laws.findIndex((q) => q.k.length === 1 && q.k[0] === k); if (l < 0) l = laws.push({ k: [k] }) - 1;
+    byDomain.set(d, l);
+  }
+  if (laws.length) { for (let c = 0; c < nc; c++) cell[c] = byDomain.get(m.cells.domain[c]!) ?? -1; fields.conductivity = { cell, laws }; }
+  const f = (v: unknown, what: string, vars: 'space' | 'spacetime'): FieldValue => compileField(spec, v, sp, what, vars);
+  for (const b of extra) {
+    const st = b.settings ?? {}, mask = cellMask(m, b.select);
+    if (b.type === 'heat-exchange') { (fields.exchange ??= []).push({ mask, h: qty(spec, st.h, `${b.id}.h`), T_ext: f(st.T_ext, `${b.id}.T_ext`, 'spacetime') }); continue; }
+    const v = st.u, comp: FieldValue[] = Array.isArray(v) ? v.map((q, i) => f(q, `${b.id}.u[${i}]`, 'space')) : qVec(spec, v, `${b.id}.u`);
+    if (comp.length !== m.dim) throw new Error(`${b.id}.u: ${m.dim} components expected, got ${comp.length}`);
+    for (const o of fields.flow ?? []) for (let c = 0; c < nc; c++) if (o.mask[c] && mask[c]) throw new Error(`${b.id}: a domain has two flow conditions`);
+    const flow: HeatFlow = { mask, u: (x, out) => { for (let d = 0; d < comp.length; d++) { const q = comp[d]!; out[d] = typeof q === 'number' ? q : q(x, 0); } }, ...(st.stabilization === 'off' ? { stabilize: false } : {}) };
+    (fields.flow ??= []).push(flow);
+  }
+  if (fields.flow && (ctx.study.settings as { solver?: string } | undefined)?.solver === 'amg-pcg') throw new Error(`study '${ctx.study.id}': the iterative solver amg-pcg needs a symmetric matrix, which a flow does not give. Remove the solver setting`);
+  if (s.balance) fields.balance = true;
+  if (s.response) fields.response = s.response.map((r): HeatResponse => ({ id: r.id, ...(r.select[0]!.startsWith('dom:') ? { domains: r.select } : { boundaries: r.select }), take: r.take ?? 'mean',
+    ...(r.fractions ? { fractions: r.fractions } : {}), ...(r.final ? { final: r.final } : {}), ...(r.T ? { levels: r.T.map((v, i) => qty(spec, v, `response.${r.id}.T[${i}]`)) } : {}) }));
+  return { fields, props: (transient) => {
+    const need = transient || fields.flow ? ['rho', 'cp'] : [], { mask, values } = cellProps(ctx, need);
+    const k = new Float64Array(nc).fill(NaN), at = new Map<number, number>();
+    for (const d of mine) {
+      if (byDomain.has(d)) continue;
+      const mat = matOf(d); if (!mat) continue;   // cellProps has reported it
+      const rec = ctx.materials[mat.id] ?? {}, v = rec.k;
+      if (typeof v !== 'number' && Object.keys(rec).some((q) => q.startsWith('k.'))) throw new Error(`material '${mat.id}' conducts differently along its special axis: state the direction of that axis in ${name(d)} with settings.conductivity: [{select: [${name(d)}], axis: [x, y, z]}]`);
+      if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`material '${mat.id}' has no value for 'k'`);
+      at.set(d, v);
+    }
+    for (let c = 0; c < nc; c++) if (mask[c] && cell[c]! < 0) k[c] = at.get(m.cells.domain[c]!)!;
+    return { mask, values: { ...values, k } };
+  } };
+}
+
+/** Readiness: expressions that do not compile, and materials without k that no entry of `conductivity` covers. */
+export function heatReasons(spec: Spec, id: string): string[] {
+  const s = settingsOf(spec, id), out: string[] = [], given = new Set((s.conductivity ?? []).filter((e) => !e.axis).flatMap((e) => e.select));
+  const free = { ...spec, materials: (spec.materials ?? []).filter((m) => !m.select.every((d) => given.has(d))) } as Spec;
+  out.push(...specReadiness(free, id, { props: ['k'] }).filter((r) => r.startsWith('materials.')));
+  if (s.order === 1 && (spec.physics ?? []).length > 1) out.push(`${id}.order: linear elements are only available when heat is the one physics of the model; the mesh is shared`);
+  (s.conductivity ?? []).forEach((e, i) => { for (const [k, v] of [['k', e.k], ...(e.along ?? []).map((q, j) => [`along[${j}]`, q])] as Array<[string, unknown]>) if (v !== undefined) { try { conductivityOf(spec, v, `${id}.conductivity[${i}].${k}`); } catch (x) { out.push((x as Error).message); } } });
+  return out;
+}

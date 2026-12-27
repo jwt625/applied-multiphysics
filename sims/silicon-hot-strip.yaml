@@ -1,0 +1,89 @@
+# Hot strip in the top of a silicon chip on a cold plate, with the conductivity of silicon read at the local temperature
+# and, next to it, with one value at the temperature of the cold plate. Silicon conducts less heat when it is hot, so
+# the constant value gives a peak that is too low.
+# Silicon values from the material library: conductivity against temperature of Glassbrenner and Slack 1964 (Table I).
+# Dimensions and power are example values, not those of a device.
+schema: amp-spec/0
+id: silicon-hot-strip
+title: Hot strip in silicon, conductivity against temperature
+description: 'A narrow heated strip in a silicon chip on a cold plate. One result reads the conductivity at the local temperature, the other keeps the value of the cold plate and underestimates the peak. Dimensions and power are example values.'
+params:
+  W: {value: 1.2, unit: mm, description: width of the section (example value)}
+  t_si: {value: 0.3, unit: mm, description: thickness of the silicon (example value)}
+  w_s: {value: 20, unit: um, description: width of the heated strip (example value)}
+  t_s: {value: 1, unit: um, description: depth of the heated layer (example value)}
+  P_l: {value: 20, unit: W/mm, description: power per length of the strip (example value)}
+  T_c: {value: 300, unit: K, description: temperature of the cold plate (example value)}
+geometry:
+  dim: 2
+  features:
+    - {id: chip, type: rect, settings: {size: [W, t_si], center: [0 um, -t_si/2]}}
+    - {id: strip, type: rect, settings: {size: [w_s, t_s], center: [0 um, -t_s/2]}}
+    - {id: si, type: difference, settings: {base: chip, tools: [strip], keepTools: true}}
+materials:
+  - {id: silicon, ref: materials/silicon, T: T_c, select: ['dom:si', 'dom:strip']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:si', 'dom:strip']
+    settings:
+      T0: T_c
+      conductivityOfT: true
+      balance: true
+      response: [{id: strip, select: ['dom:strip'], fractions: [0.1, 0.5, 0.9], final: steady}]
+    bcs:
+      - {id: heat, type: heat-source, select: ['dom:strip'], settings: {Q: P_l/(w_s*t_s)}}
+      - {id: plate, type: temperature, select: ['bnd:chip.bottom'], settings: {T: T_c}}
+  - id: hc
+    type: heat
+    select: ['dom:si', 'dom:strip']
+    settings: {T0: T_c, balance: true}
+    bcs:
+      - {id: heat_c, type: heat-source, select: ['dom:strip'], settings: {Q: P_l/(w_s*t_s)}}
+      - {id: plate_c, type: temperature, select: ['bnd:chip.bottom'], settings: {T: T_c}}
+mesh:
+  size: {hmax: 40 um, grading: 0.3}
+  refine:
+    - {select: ["dom:strip"], h: 2 um}
+studies:
+  - {id: st, type: stationary, physics: [ht, hc]}
+  - {id: on, type: time, physics: [ht], settings: {start: 0 s, stop: 10 ms, dt: 10 ns, growth: 1.15, method: bdf2, output: [1 us, 10 us, 100 us, 1 ms, 10 ms]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: st}
+    - {id: sol_on, type: solution, data: on}
+    - {id: top, type: cutline, data: sol, from: [-W/2, -t_s/2], to: [W/2, -t_s/2], n: 601}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: T_var, type: average, expr: ht.T, unit: K, over: ['dom:strip'], label: "strip temperature, conductivity at the local temperature"}
+        - {id: T_const, type: average, expr: hc.T, unit: K, over: ['dom:strip'], label: "strip temperature, constant conductivity"}
+        - {id: less, type: average, expr: ht.T - hc.T, unit: K, over: ['dom:strip'], label: error of the constant value}
+    - id: ev_on
+      data: sol_on
+      items:
+        - {id: rise, type: global, expr: ht.rise_strip, unit: us, label: time from 10 to 90 % of the rise}
+        - {id: T_on, type: average, expr: ht.T, unit: K, over: ['dom:strip'], label: strip temperature after switching on}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_on, from: ev_on}
+  plots:
+    - id: T_map
+      type: plot2d
+      data: sol
+      items:
+        - {id: T_surf, type: surface, expr: ht.T, unit: K}
+    - id: T_top
+      type: plot1d
+      items:
+        - {id: T_var_line, type: linegraph, data: top, x: arc, expr: ht.T, unit: K, label: conductivity at the local temperature}
+        - {id: T_const_line, type: linegraph, data: top, x: arc, expr: hc.T, unit: K, label: constant conductivity}
+provenance:
+  values:
+    params.W: {basis: user, date: '2026-12-26', note: example value}
+    params.t_si: {basis: user, date: '2026-12-26', note: example value}
+    params.w_s: {basis: user, date: '2026-12-26', note: example value}
+    params.t_s: {basis: user, date: '2026-12-26', note: example value}
+    params.P_l: {basis: user, date: '2026-12-26', note: example value}
+    params.T_c: {basis: user, date: '2026-12-26', note: example value}

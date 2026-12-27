@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Example library entries for the heat extensions: conductivity against temperature, flow with inlet, first-order
+// reaction. Shape: CatalogEntry from ./catalog.ts (type-only import); `ref` records run outcomes only.
+
+import type { CatalogEntry } from './catalog';
+
+const RUN = { date: '2026-12-26', via: 'harness', status: 'pass' } as const;
+
+export const CATALOG_HEAT: CatalogEntry[] = [
+	{ id: 'silicon-hot-strip', title: 'Hot strip in silicon, conductivity against temperature', category: 'heat', physics: ['heat'], dimension: '2D', evalCases: [], evalClass: [],
+		ref: { status: 'not-run', note: 'example without a harness case; the engine tests compare both results through the integral of the conductivity over temperature' },
+		tags: ['silicon', 'nonlinear', 'conductivity against temperature', 'rise time', 'growing time steps'] },
+	{ id: 'dispersion-reactor', title: 'Tubular reactor with axial dispersion', category: 'heat', physics: ['heat'], dimension: '2D', evalCases: ['TR-01'], evalClass: ['a'], caseStatus: 'unvalidated',
+		ref: { ...RUN, targets: '7/7 gated' },
+		analog: 'concentration solved as temperature: flow, dispersion and first-order reaction have the form of heat carried by a flow, conduction and heat exchange per volume',
+		tags: ['flow', 'reaction', 'Danckwerts', 'Peclet number', '1D on a strip'] },
+	{ id: 'dealii-step7', title: 'Diffusion and reaction, three Gaussians', category: 'heat', physics: ['heat'], dimension: '2D', evalCases: ['TR-61'], evalClass: ['c'], caseStatus: 'unvalidated',
+		ref: { ...RUN, targets: '2/2 gated (+2 info)', note: 'order of the error for linear and quadratic elements' },
+		analog: 'diffusion with a first-order reaction solved as heat conduction with heat exchange per volume',
+		tags: ['deal.II', 'exact solution', 'mesh convergence', 'reaction'] },
+	{ id: 'dealii-step7-linear', title: 'Diffusion and reaction, linear elements', category: 'heat', physics: ['heat'], dimension: '2D', evalCases: ['TR-61'], evalClass: ['c'], caseStatus: 'unvalidated',
+		ref: { ...RUN, targets: '2/2 gated (+2 info)', note: 'order of the error for linear and quadratic elements' },
+		analog: 'diffusion with a first-order reaction solved as heat conduction with heat exchange per volume',
+		tags: ['deal.II', 'exact solution', 'mesh convergence', 'reaction', 'linear elements'] },
+];

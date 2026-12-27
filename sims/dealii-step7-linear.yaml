@@ -1,0 +1,68 @@
+# Diffusion with a first-order reaction, -lap u + u = f, on the square [-1, 1]^2 with a sum of three Gaussians as exact
+# solution: the problem of the deal.II tutorial program step-7 (tag v9.8.0, examples/step-7/step-7.cc L115-132, L600-606).
+# Solved as heat with conductivity 1 W/(m K) and heat exchange per volume 1 W/(m^3 K), so the temperature in K stands for u.
+# The slope is given on the left and bottom sides, the value on the right and top sides.
+schema: amp-spec/0
+id: dealii-step7-linear
+title: Diffusion and reaction, linear elements
+description: "Tutorial problem of the deal.II library with an exact solution, on linear elements: the error falls with the square of the element size."
+params:
+  w: {value: 0.125, unit: m, description: width of the Gaussians}
+  a: {value: 0.5, unit: m, description: distance of the Gaussians from the axes}
+  T1: {value: 1, unit: K, description: height of the Gaussians}
+  k0: {value: 1, unit: W/(m*K), description: conductivity}
+  h0: {value: 1, unit: W/(m^3*K), description: heat exchange per volume}
+geometry:
+  dim: 2
+  features:
+    - {id: sq, type: rect, settings: {size: [2 m, 2 m], center: [0 m, 0 m]}}
+materials:
+  - {id: unit, override: {k: k0}, select: ['dom:sq']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:sq']
+    settings: {balance: true, order: 1}
+    bcs:
+      - {id: reaction, type: heat-exchange, select: ['dom:sq'], settings: {h: h0, T_ext: 0 K}}
+      - id: source
+        type: heat-source
+        select: ['dom:sq']
+        settings: {Q: "T1*((k0*(4/w^2 - 4*((x + a)^2 + (y - a)^2)/w^4) + h0)*exp(-((x + a)^2 + (y - a)^2)/w^2) + (k0*(4/w^2 - 4*((x + a)^2 + (y + a)^2)/w^4) + h0)*exp(-((x + a)^2 + (y + a)^2)/w^2) + (k0*(4/w^2 - 4*((x - a)^2 + (y + a)^2)/w^4) + h0)*exp(-((x - a)^2 + (y + a)^2)/w^2))"}
+      - id: value
+        type: temperature
+        select: ['bnd:sq.right', 'bnd:sq.top']
+        settings: {T: "T1*(exp(-((x + a)^2 + (y - a)^2)/w^2) + exp(-((x + a)^2 + (y + a)^2)/w^2) + exp(-((x - a)^2 + (y + a)^2)/w^2))"}
+      - id: slope_left
+        type: heat-flux
+        select: ['bnd:sq.left']
+        settings: {q: "-k0*(-2*T1/w^2)*((x + a)*exp(-((x + a)^2 + (y - a)^2)/w^2) + (x + a)*exp(-((x + a)^2 + (y + a)^2)/w^2) + (x - a)*exp(-((x - a)^2 + (y + a)^2)/w^2))"}
+      - id: slope_bottom
+        type: heat-flux
+        select: ['bnd:sq.bottom']
+        settings: {q: "-k0*(-2*T1/w^2)*((y - a)*exp(-((x + a)^2 + (y - a)^2)/w^2) + (y + a)*exp(-((x + a)^2 + (y + a)^2)/w^2) + (y + a)*exp(-((x - a)^2 + (y + a)^2)/w^2))"}
+mesh:
+  size: {hmax: 0.0625 m}
+studies:
+  - {id: st, type: stationary, physics: [ht]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: st}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: E_L2, type: integral, expr: "(ht.T - T1*(exp(-((x + a)^2 + (y - a)^2)/w^2) + exp(-((x + a)^2 + (y + a)^2)/w^2) + exp(-((x - a)^2 + (y + a)^2)/w^2)))^2", unit: K^2*m^2, over: ['dom:sq'], label: squared error against the exact solution}
+        - {id: E_H1, type: integral, expr: "(d(ht.T, x) - (-2*T1/w^2)*((x + a)*exp(-((x + a)^2 + (y - a)^2)/w^2) + (x + a)*exp(-((x + a)^2 + (y + a)^2)/w^2) + (x - a)*exp(-((x - a)^2 + (y + a)^2)/w^2)))^2 + (d(ht.T, y) - (-2*T1/w^2)*((y - a)*exp(-((x + a)^2 + (y - a)^2)/w^2) + (y + a)*exp(-((x + a)^2 + (y + a)^2)/w^2) + (y + a)*exp(-((x - a)^2 + (y + a)^2)/w^2)))^2", unit: K^2, over: ['dom:sq'], label: squared error of the gradient}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: u_map
+      type: plot2d
+      data: sol
+      items:
+        - {id: u_surf, type: surface, expr: ht.T, unit: K}
+provenance:
+  values:
+    params.w: {basis: benchmark, source: "deal.II v9.8.0 examples/step-7/step-7.cc L115-132", date: '2026-12-26'}
+# eval: [TR-61]

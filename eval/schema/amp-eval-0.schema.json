@@ -1013,7 +1013,7 @@
             "value",
             "error"
           ],
-          "description": "monotonic / range / sign: apply to the values (default) or to |value - ref|; rate: always the error"
+          "description": "monotonic / range / sign: apply to the values (default) or to |value - ref|; rate: the error |value - ref|, or with of: value the extracted number itself, which then is an error norm (the reference is the published rate)"
         }
       },
       "additionalProperties": false

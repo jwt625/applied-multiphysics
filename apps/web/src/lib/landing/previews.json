@@ -500,6 +500,21 @@
    "solveMs": 166,
    "resultView": "plot E_mode (first 3D plot group)"
   },
+  "dealii-step7": {
+   "hash": "18ef8f21975d0099341a18e1b3d2986ae0478e3bc294269da56797627e5c05de",
+   "materials": "",
+   "engine": "acc5d4563880",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "dealii-step7-geom.webp",
+    "mesh": "dealii-step7-mesh.webp",
+    "result": "dealii-step7-result.webp"
+   },
+   "status": "solved",
+   "cells": 1236,
+   "solveMs": 440,
+   "resultView": "default result view of the workbench"
+  },
   "die-warpage-3d": {
    "hash": "7e141499a04d0fa3cfb3a13dde612ace127ea4c7c32ad90d891af6942c996ea1",
    "materials": "24999e1f02be74192ad56b531edcd9c57fc0c9f9848d381db56bba50871b4873",
@@ -529,6 +544,21 @@
    "cells": 978,
    "solveMs": 356,
    "resultView": "default result view of the workbench"
+  },
+  "dispersion-reactor": {
+   "hash": "045867229f255b274fa61aa4cebfece8756ceaa14bf76dc2ffeae514a1b82c11",
+   "materials": "",
+   "engine": "acc5d4563880",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "dispersion-reactor-geom.webp",
+    "mesh": "dispersion-reactor-mesh.webp",
+    "result": "dispersion-reactor-result.webp"
+   },
+   "status": "solved",
+   "cells": 276,
+   "solveMs": 160,
+   "resultView": "1D plot C_line (spec)"
   },
   "doped-si-heater-rib": {
    "hash": "0739ec0ec8045d923e3947b25bfb3d717871374a327f37c456907e43266a259e",
@@ -1908,6 +1938,21 @@
    "status": "solved",
    "cells": 69281,
    "solveMs": 2125,
+   "resultView": "default result view of the workbench"
+  },
+  "silicon-hot-strip": {
+   "hash": "04df64cb671cd72aae40b0a1fe8bd43e6fa7557567cf5ad95dfc5eafceca3680",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "acc5d4563880",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "silicon-hot-strip-geom.webp",
+    "mesh": "silicon-hot-strip-mesh.webp",
+    "result": "silicon-hot-strip-result.webp"
+   },
+   "status": "solved",
+   "cells": 1640,
+   "solveMs": 373,
    "resultView": "default result view of the workbench"
   },
   "silicon-slotline": {

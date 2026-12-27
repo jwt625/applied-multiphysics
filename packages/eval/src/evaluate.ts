@@ -233,12 +233,13 @@ export function evaluateTarget(r: Reference, ref: number | number[] | undefined,
     let rate: RateFit | undefined;
     if (tol.rule.type === 'rate') {
       if (typeof ref !== 'number') return pendingTarget(r, ref, "rule 'rate' needs a scalar reference", 'error');
-      rate = convergenceRateFit(hs, lv.map((l) => (l.value as number) - ref));
+      // of: value = the extracted number is itself an error norm and the reference is the published rate
+      rate = convergenceRateFit(hs, lv.map((l) => (l.value as number) - (tol.rule!.of === 'value' ? 0 : ref)));
     }
     const rr = evalRule(tol.rule, vals, { ...(typeof ref === 'number' ? { ref } : {}), ...(r.bounds ? { bounds: r.bounds } : {}), ...(rate ? { rate: rate.rate } : {}) });
     const tolChk = (tol.rel !== undefined || tol.abs !== undefined) && typeof ref === 'number' && typeof fv === 'number' ? checkScalar(fv, ref, tol) : null;
     return verdict(rr.pass && (tolChk ? tolChk.pass : true), {
-      value: fv, ref: ref ?? null, rule: rr, ...(rate ? { rate } : {}),
+      value: rate && tol.rule.of === 'value' ? rate.rate : fv, ref: ref ?? null, rule: rr, ...(rate ? { rate } : {}),
       ...(tolChk ? { diff: tolChk.diff, err_abs: tolChk.abs_err, err_rel: tolChk.rel_err, limit: tolChk.limit, limit_basis: tolChk.limit_basis } : {}),
       ...(tolChk && !tolChk.pass ? { reason: 'rule passed, rel / abs tolerance missed' } : {}),
     });

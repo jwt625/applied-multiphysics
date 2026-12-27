@@ -43,6 +43,15 @@ references:
     accessed: null}
   expected: {file: eval/expected/TR-01.json, metric_id: pfr.C_L_over_C0}
   note: plug-flow model (no dispersion), e.g. an ODE in x
+  extract:
+    kind: expr
+    expr: C / K1
+    terms:
+      C: {kind: result, node: C_out}
+      K1: {value: 1, unit: K, source: 'analog unit: feed temperature 1 K over 0 K'}
+  spec:
+    sim: sims/dispersion-reactor.yaml
+    params: {D: 0}
 - quantity: C(L)/C0, Pe = 1
   metric_id: danckwerts.C_L_over_C0_Pe1
   definition: outlet conversion
@@ -56,6 +65,15 @@ references:
   provenance: {citation: Danckwerts 1953 (formula not fetched), locator: 'validation/a/gen_misc.py::tr01; eval/expected/TR-01.json
       targets[metric_id=danckwerts.C_L_over_C0_Pe1]', accessed: null}
   expected: {file: eval/expected/TR-01.json, metric_id: danckwerts.C_L_over_C0_Pe1}
+  extract:
+    kind: expr
+    expr: C / K1
+    terms:
+      C: {kind: result, node: C_out}
+      K1: {value: 1, unit: K, source: 'analog unit: feed temperature 1 K over 0 K'}
+  spec:
+    sim: sims/dispersion-reactor.yaml
+    params: {D: 0.001}
 - quantity: C(L)/C0, Pe = 10
   metric_id: danckwerts.C_L_over_C0_Pe10
   definition: outlet conversion
@@ -69,6 +87,15 @@ references:
   provenance: {citation: Danckwerts 1953 (formula not fetched), locator: 'validation/a/gen_misc.py::tr01; eval/expected/TR-01.json
       targets[metric_id=danckwerts.C_L_over_C0_Pe10]', accessed: null}
   expected: {file: eval/expected/TR-01.json, metric_id: danckwerts.C_L_over_C0_Pe10}
+  extract:
+    kind: expr
+    expr: C / K1
+    terms:
+      C: {kind: result, node: C_out}
+      K1: {value: 1, unit: K, source: 'analog unit: feed temperature 1 K over 0 K'}
+  spec:
+    sim: sims/dispersion-reactor.yaml
+    params: {D: 0.0001}
 - quantity: C(L)/C0, Pe = 100
   metric_id: danckwerts.C_L_over_C0_Pe100
   definition: outlet conversion
@@ -82,6 +109,15 @@ references:
   provenance: {citation: Danckwerts 1953 (formula not fetched), locator: 'validation/a/gen_misc.py::tr01; eval/expected/TR-01.json
       targets[metric_id=danckwerts.C_L_over_C0_Pe100]', accessed: null}
   expected: {file: eval/expected/TR-01.json, metric_id: danckwerts.C_L_over_C0_Pe100}
+  extract:
+    kind: expr
+    expr: C / K1
+    terms:
+      C: {kind: result, node: C_out}
+      K1: {value: 1, unit: K, source: 'analog unit: feed temperature 1 K over 0 K'}
+  spec:
+    sim: sims/dispersion-reactor.yaml
+    params: {D: 1e-05}
 - quantity: C(0+)/C0, Pe = 1
   metric_id: danckwerts.C_0_over_C0_Pe1
   definition: inlet jump
@@ -95,6 +131,15 @@ references:
   provenance: {citation: Danckwerts 1953, locator: 'validation/a/gen_misc.py::tr01; eval/expected/TR-01.json targets[metric_id=danckwerts.C_0_over_C0_Pe1]',
     accessed: null}
   expected: {file: eval/expected/TR-01.json, metric_id: danckwerts.C_0_over_C0_Pe1}
+  extract:
+    kind: expr
+    expr: C / K1
+    terms:
+      C: {kind: result, node: C_in}
+      K1: {value: 1, unit: K, source: 'analog unit: feed temperature 1 K over 0 K'}
+  spec:
+    sim: sims/dispersion-reactor.yaml
+    params: {D: 0.001}
 - quantity: C(0+)/C0, Pe = 10
   metric_id: danckwerts.C_0_over_C0_Pe10
   definition: inlet jump
@@ -108,6 +153,15 @@ references:
   provenance: {citation: Danckwerts 1953, locator: 'validation/a/gen_misc.py::tr01; eval/expected/TR-01.json targets[metric_id=danckwerts.C_0_over_C0_Pe10]',
     accessed: null}
   expected: {file: eval/expected/TR-01.json, metric_id: danckwerts.C_0_over_C0_Pe10}
+  extract:
+    kind: expr
+    expr: C / K1
+    terms:
+      C: {kind: result, node: C_in}
+      K1: {value: 1, unit: K, source: 'analog unit: feed temperature 1 K over 0 K'}
+  spec:
+    sim: sims/dispersion-reactor.yaml
+    params: {D: 0.0001}
 - quantity: C(0+)/C0, Pe = 100
   metric_id: danckwerts.C_0_over_C0_Pe100
   definition: inlet jump
@@ -121,6 +175,15 @@ references:
   provenance: {citation: Danckwerts 1953, locator: 'validation/a/gen_misc.py::tr01; eval/expected/TR-01.json targets[metric_id=danckwerts.C_0_over_C0_Pe100]',
     accessed: null}
   expected: {file: eval/expected/TR-01.json, metric_id: danckwerts.C_0_over_C0_Pe100}
+  extract:
+    kind: expr
+    expr: C / K1
+    terms:
+      C: {kind: result, node: C_in}
+      K1: {value: 1, unit: K, source: 'analog unit: feed temperature 1 K over 0 K'}
+  spec:
+    sim: sims/dispersion-reactor.yaml
+    params: {D: 1e-05}
 reference_results: []
 convergence: {levels_min: 3, ratio_min: 1.5, method: richardson_gci, safety_factor: 1.25}
 speed:
@@ -134,8 +197,7 @@ rights:
   allowed: [cite_values, re_derive_setup]
   forbidden: [copy_text, copy_figures]
 hero: {suitable: false, why: 'verification case, not a demo'}
-spec: {status: pending, proposed: sims/dispersion-reactor.yaml, reason: 'no sims/ model yet (path in ''proposed''); engine
-    gap: advection-diffusion-reaction: heat has no advection or linear reaction term (DevLog-021 s.4.1)'}
+spec: sims/dispersion-reactor.yaml
 missing: []
 assumptions: []
 field_reference:

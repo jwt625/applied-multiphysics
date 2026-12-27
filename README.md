@@ -8,7 +8,7 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 
 | Part | What it offers |
 |---|---|
-| [Example library](https://outside5sigma.com/applied-multiphysics/) | 153 models with previews; filters for physics, dimension, example type and result |
+| [Example library](https://outside5sigma.com/applied-multiphysics/) | 156 models with previews; filters for physics, dimension, example type and result |
 | [Workbench](https://outside5sigma.com/applied-multiphysics/workbench) | Edit geometry, materials, physics and studies; mesh, solve, sweep and plot; undo every edit; optional AI agent with your own API key |
 | [Play](https://outside5sigma.com/applied-multiphysics/play/kirsch-plate) | 6 models with sliders (4 also with drag handles), and 3 real-time GPU panels: [fluid flow](https://outside5sigma.com/applied-multiphysics/play/rt/lbm-d2q9), [2D waves](https://outside5sigma.com/applied-multiphysics/play/rt/fdtd-tmz), [reaction-diffusion](https://outside5sigma.com/applied-multiphysics/play/rt/gray-scott) (WebGPU needed) |
 | [Materials](https://outside5sigma.com/applied-multiphysics/materials) | 40 materials, 2,303 values with conditions, sources and licences: 1,943 collected in tables and 360 more in the simulation library, a curve counts once; plots, CSV and YAML downloads |
@@ -18,7 +18,7 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 
 | Physics | Works now |
 |---|---|
-| Heat | steady and transient; convection and radiation; 2D, axisymmetric, 3D |
+| Heat | steady and transient; convection and radiation; conductivity per direction and against temperature; heat carried by a given flow, first-order reaction; energy balance, rise times; 2D, axisymmetric, 3D |
 | Solid mechanics | linear elasticity and vibration modes; 2D, axisymmetric, 3D |
 | Electrostatics, currents | capacitance matrix, conduction, Joule heating |
 | Magnetic fields | planar and axisymmetric conductors and coils; inductance; eddy currents, resistance and inductance against frequency; superconductors by their penetration depth |
@@ -31,7 +31,7 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 
 | Class | Cases | Reference |
 |---|---|---|
-| a | 29 | analytic and textbook; 17 pass, 0 fail, 12 have no model yet |
+| a | 29 | analytic and textbook; 18 pass, 0 fail, 11 have no model yet |
 | b | 89 | published papers, 69 of them the measured examples |
 | c | 66 | other solvers and datasets |
 
@@ -48,7 +48,7 @@ The model and its limits are fixed before the run, without looking at the measur
 - Moisture diffusion and swelling, resonances of open structures.
 - Flow in the finite-element engine (only the real-time panel), contact, plasticity, buckling.
 
-**Next:** fixes for known engine gaps; then moisture, open resonances, and extensions to solids and heat. After that, 3D driven electromagnetics.
+**Next:** fixes for known engine gaps; then moisture, open resonances, and extensions to solids. After that, 3D driven electromagnetics.
 
 **Where things are**
 

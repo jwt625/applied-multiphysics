@@ -18,13 +18,17 @@ export const TIME_METHODS = ['bdf1', 'bdf2', 'crank-nicolson', 'generalized-alph
 export const CORE: Registration[] = [
   { kind: 'study', type: 'time', owner: '@amp/spec',
     description: 'Transient from start to stop with step dt (method required, no default); output = times to store (default: every step); initial conditions are physics settings (e.g. heat T0)',
-    settings: z.strictObject({ start: quantity('s'), stop: quantity('s'), dt: quantity('s', { gt: 0 }), method: z.enum(TIME_METHODS), output: z.array(quantity('s')).min(1).optional() }),
+    settings: z.strictObject({ start: quantity('s'), stop: quantity('s'), dt: quantity('s', { gt: 0 }), method: z.enum(TIME_METHODS), output: z.array(quantity('s')).min(1).optional(),
+      growth: z.number().gt(1).lte(2).optional().meta({ description: 'growing steps from dt on, at most this factor each' }), dtMax: quantity('s', { gt: 0 }).optional() }),
     check: (n, ctx) => {
-      const s = n.settings as { start: unknown; stop: unknown; dt: unknown; output?: unknown[] };
+      const s = n.settings as { start: unknown; stop: unknown; dt: unknown; output?: unknown[]; growth?: number; dtMax?: unknown };
       const [a, b, d] = [ctx.resolve(s.start), ctx.resolve(s.stop), ctx.resolve(s.dt)];
       const out: CheckIssue[] = [];
       if (a && b && !(b.si > a.si)) out.push({ path: ['settings', 'stop'], message: 'stop must be after start' });
       if (a && b && d && b.si > a.si && d.si > b.si - a.si) out.push({ path: ['settings', 'dt'], message: 'dt is longer than the time range' });
+      if (s.dtMax !== undefined && s.growth === undefined) out.push({ path: ['settings', 'dtMax'], message: 'dtMax belongs to growing steps: state growth as well' });
+      const mx = s.dtMax !== undefined ? ctx.resolve(s.dtMax) : null;
+      if (mx && d && mx.si < d.si) out.push({ path: ['settings', 'dtMax'], message: 'dtMax is shorter than dt' });
       s.output?.forEach((t, i) => { const v = ctx.resolve(t); if (v && a && b && (v.si < a.si || v.si > b.si)) out.push({ path: ['settings', 'output', i], message: 'output time outside [start, stop]' }); });
       return out;
     } },

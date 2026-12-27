@@ -24,7 +24,7 @@ import { specReadiness, type ReadinessNeeds } from './common/ctx.ts';
 export type SolutionExt = Solution & { notes?: string[]; normalization?: string };
 
 const NEEDS: Record<string, ReadinessNeeds> = {
-  heat: { props: ['k'], t0: true },
+  heat: { props: [], t0: true },         // k: checked by the module (a model may state it in settings.conductivity)
   elastic: { props: ['E', 'nu'] },
   electrostatics: { props: ['eps_r'] },
   magnetostatics: { props: ['mu_r'] },
