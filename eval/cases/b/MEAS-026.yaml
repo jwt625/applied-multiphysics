@@ -94,7 +94,7 @@ references:
     extraction: table
     provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
     extract: {kind: scalar, name: lossDbPerM_0}
-    note: "Not graded: the narrowest core is not rectangular. The simple formula passes too (+6.50 %)."
+    note: "Not graded: the narrowest core is not rectangular. The simple formula passes (+6.50 %)."
     spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 21, t_side: 12, t_top: 10}, study: modes}
   - id: al7_136
     metric_id: al7_136
@@ -136,7 +136,7 @@ references:
     extraction: table
     provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
     extract: {kind: scalar, name: lossDbPerM_0}
-    note: "Known miss, not re-tuned: 19.1 % too high. Cause open. The simple formula passes too (+6.94 %)."
+    note: "Known miss, not re-tuned: 19.1 % too high. Cause open. The simple formula passes (+6.94 %)."
     spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 52, t_side: 7, t_top: 7}, study: modes}
   - id: al7_23
     metric_id: al7_23
@@ -208,7 +208,7 @@ references:
     extraction: table
     provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
     extract: {kind: scalar, name: lossDbPerM_0}
-    note: "Not graded: the narrowest core is not rectangular. The simple formula passes too (-5.66 %)."
+    note: "Not graded: the narrowest core is not rectangular. The simple formula passes (-5.66 %)."
     spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 26, t_side: 7, t_top: 7, n_ins: 1.9}, study: modes}
   - id: cu12_134
     metric_id: cu12_134

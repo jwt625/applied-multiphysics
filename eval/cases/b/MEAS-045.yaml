@@ -163,7 +163,7 @@ references:
     extraction: text
     provenance: {citation: "D. Schall, M. Mohsin, A. A. Sagade, M. Otto, B. Chmielak, S. Suckow, A. L. Giesecke, D. Neumaier, H. Kurz, Opt. Express 24(8), 7871 (2016), doi 10.1364/OE.24.007871", locator: pp.7875-7876, accessed: 2026-12-26}
     extract: *a4
-    note: "Compared with a single step, as fixed before the comparison. Second calculation, not blind: 2.96 us with an assumed first-order detector filter and 4.58 us without it (both within the limit). The simple formula passes too (+21.46 %)."
+    note: "Compared with a single step, as fixed before the comparison. Second calculation, not blind: 2.96 us with an assumed first-order detector filter and 4.58 us without it (both within the limit). The simple formula passes (+21.46 %)."
     spec: *a3
 reference_results: []
 convergence:

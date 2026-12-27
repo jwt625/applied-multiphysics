@@ -110,7 +110,7 @@ references:
     extraction: read from the figure, +/-0.05
     provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
     extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
-    note: "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.47 %)."
+    note: "Not graded: comparison with a calculation by the authors. The simple formula passes (+0.47 %)."
     spec: {sim: sims/silicon-slotline.yaml, params: {f: 5}, study: mode}
   - id: eps_a_10
     metric_id: eps_a_10
@@ -125,7 +125,7 @@ references:
     extraction: read from the figure, +/-0.05
     provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
     extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
-    note: "Not graded: comparison with a calculation by the authors. The simple formula passes too (-2.15 %)."
+    note: "Not graded: comparison with a calculation by the authors. The simple formula passes (-2.15 %)."
     spec: {sim: sims/silicon-slotline.yaml, params: {f: 10}, study: mode}
   - id: eps_a_20
     metric_id: eps_a_20
@@ -140,7 +140,7 @@ references:
     extraction: read from the figure, +/-0.05
     provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
     extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
-    note: "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.87 %)."
+    note: "Not graded: comparison with a calculation by the authors. The simple formula passes (+0.87 %)."
     spec: {sim: sims/silicon-slotline.yaml, params: {f: 20}, study: mode}
   - id: eps_a_30
     metric_id: eps_a_30
@@ -155,7 +155,7 @@ references:
     extraction: read from the figure, +/-0.05
     provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
     extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
-    note: "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.22 %)."
+    note: "Not graded: comparison with a calculation by the authors. The simple formula passes (+0.22 %)."
     spec: {sim: sims/silicon-slotline.yaml, params: {f: 30}, study: mode}
   - id: eps_a_40
     metric_id: eps_a_40
@@ -170,7 +170,7 @@ references:
     extraction: read from the figure, +/-0.05
     provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
     extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
-    note: "Not graded: comparison with a calculation by the authors. The simple formula passes too (+1.20 %)."
+    note: "Not graded: comparison with a calculation by the authors. The simple formula passes (+1.20 %)."
     spec: {sim: sims/silicon-slotline.yaml, params: {f: 40}, study: mode}
   - id: eps_mean
     metric_id: eps_mean

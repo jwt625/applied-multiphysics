@@ -72,7 +72,7 @@ references:
     extraction: text
     provenance: {citation: "L. Wendel, V. T. Engl, G. Untereiner, N. G. Ebensperger, M. Dressel, A. Farag, M. Ubl, H. Giessen, M. Scheffler, Microwave probing of bulk dielectrics using superconducting coplanar resonators in distant-flip-chip geometry (2019), arXiv:1911.10518, doi 10.1063/1.5139986", locator: "Fig. 4, p.3", accessed: 2026-12-26}
     extract: {kind: expr, expr: "17*299792458[m/s]/(4*11.533[mm])*sqrt(v/(0.7949748*a + 0.0790910*m + 0.1259342*c))", terms: {v: {kind: scalar, name: C_v_v}, a: {kind: scalar, name: C_a_a}, m: {kind: scalar, name: C_m_m}, c: {kind: scalar, name: C_c_c}}}
-    note: "Not graded: nearly 17 times the first resonance, so not an independent check. The simple formula passes too (-8.49 %)."
+    note: "Not graded: nearly 17 times the first resonance, so not an independent check. The simple formula passes (-8.49 %)."
     spec: *a1
 reference_results: []
 convergence:

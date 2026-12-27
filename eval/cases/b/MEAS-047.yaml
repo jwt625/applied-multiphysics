@@ -356,7 +356,7 @@ references:
     extraction: read from the figure, +/-0.1 dB
     provenance: {citation: "P. A. Besse, M. Bachmann, H. Melchior, L. B. Soldano, M. K. Smit, J. Lightwave Technol. 12(6), 1004-1009 (1994), doi 10.1109/50.296191", locator: "Fig. 6(a), p.1007", accessed: 2026-12-26}
     extract: {kind: combine, expr: "10*log10(max(a, b, c, d, e, f, g)/b)", targets: {a: p530_l1440, b: p530_l1460, c: p530_l1480, d: p530_l1500, e: p530_l1520, f: p530_l1540, g: p530_l1560}}
-    note: "Not graded: flagged as uncertain before the run. The simple formula passes too (-27.29 %)."
+    note: "Not graded: flagged as uncertain before the run. The simple formula passes (-27.29 %)."
     spec: {sim: sims/inp-multimode-coupler-overlap.yaml, params: {lambda0: 1.46}, study: modes}
   - id: t530_l1480
     metric_id: t530_l1480
@@ -425,7 +425,7 @@ references:
     extraction: read from the figure, +/-0.1 dB
     provenance: {citation: "P. A. Besse, M. Bachmann, H. Melchior, L. B. Soldano, M. K. Smit, J. Lightwave Technol. 12(6), 1004-1009 (1994), doi 10.1109/50.296191", locator: "Fig. 6(a), p.1007", accessed: 2026-12-26}
     extract: {kind: combine, expr: "10*log10(max(a, b, c, d, e, f, g)/g)", targets: {a: p530_l1440, b: p530_l1460, c: p530_l1480, d: p530_l1500, e: p530_l1520, f: p530_l1540, g: p530_l1560}}
-    note: The simple formula passes too (-68.49 %).
+    note: The simple formula passes (-68.49 %).
     spec: {sim: sims/inp-multimode-coupler-overlap.yaml, params: {lambda0: 1.56}, study: modes}
   - id: t530_w17500
     metric_id: t530_w17500
@@ -495,7 +495,7 @@ references:
     extraction: read from the figure, +/-0.1 dB
     provenance: {citation: "P. A. Besse, M. Bachmann, H. Melchior, L. B. Soldano, M. K. Smit, J. Lightwave Technol. 12(6), 1004-1009 (1994), doi 10.1109/50.296191", locator: "Fig. 7(a), p.1008", accessed: 2026-12-26}
     extract: {kind: combine, expr: "10*log10(max(a, b, c, d, e, f, g)/a)", targets: {a: p1060_l1440, b: p1060_l1460, c: p1060_l1480, d: p1060_l1500, e: p1060_l1520, f: p1060_l1540, g: p1060_l1560}}
-    note: "Not graded: flagged as uncertain before the run. The simple formula passes too (-3.47 %)."
+    note: "Not graded: flagged as uncertain before the run. The simple formula passes (-3.47 %)."
     spec: {sim: sims/inp-multimode-coupler-overlap.yaml, params: {lambda0: 1.44}, study: modes}
   - id: t1060_l1460
     metric_id: t1060_l1460
@@ -592,7 +592,7 @@ references:
     extraction: read from the figure, +/-0.1 dB
     provenance: {citation: "P. A. Besse, M. Bachmann, H. Melchior, L. B. Soldano, M. K. Smit, J. Lightwave Technol. 12(6), 1004-1009 (1994), doi 10.1109/50.296191", locator: "Fig. 7(b), p.1008", accessed: 2026-12-26}
     extract: {kind: combine, expr: "10*log10(max(a, b, c, d, e)/a)", targets: {a: p1060_w17500, b: p1060_w17750, c: p1060_w18000, d: p1060_w18250, e: p1060_w18500}}
-    note: The simple formula passes too (+5.57 %).
+    note: The simple formula passes (+5.57 %).
     spec: {sim: sims/inp-multimode-coupler-overlap.yaml, params: {W: 17.5}, study: modes}
   - id: t1060_w17750
     metric_id: t1060_w17750

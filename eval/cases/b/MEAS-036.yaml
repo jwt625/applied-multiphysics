@@ -58,7 +58,7 @@ references:
     extraction: difference of heights printed in the figure; one fringe is 25 um
     provenance: {citation: 'Y. Sun, "Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages", PhD thesis, University of Maryland (2016)', locator: Figs. 4.34 and 4.35, accessed: 2026-12-26}
     extract: *a1
-    note: "Not graded: the change is smaller than one fringe step. The simple formula passes too (+10.47 %)."
+    note: "Not graded: the change is smaller than one fringe step. The simple formula passes (+10.47 %)."
     spec: {sim: sims/molded-silicon-strip-heating.yaml, params: {T_to: 324.15}, study: heating}
   - id: step_76
     metric_id: step_76
@@ -73,7 +73,7 @@ references:
     extraction: difference of heights printed in the figure; one fringe is 25 um
     provenance: {citation: 'Y. Sun, "Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages", PhD thesis, University of Maryland (2016)', locator: Figs. 4.34 and 4.35, accessed: 2026-12-26}
     extract: *a1
-    note: "Not graded: the change is about two fringe steps. The simple formula passes too (+8.12 %)."
+    note: "Not graded: the change is about two fringe steps. The simple formula passes (+8.12 %)."
     spec: {sim: sims/molded-silicon-strip-heating.yaml, params: {T_to: 349.65}, study: heating}
 reference_results: []
 convergence:

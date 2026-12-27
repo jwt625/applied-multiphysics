@@ -62,7 +62,7 @@
       "limit": "10 %",
       "gated": false,
       "status": "info",
-      "note": "Not graded: nearly 17 times the first resonance, so not an independent check. The simple formula passes too (-8.49 %)."
+      "note": "Not graded: nearly 17 times the first resonance, so not an independent check. The simple formula passes (-8.49 %)."
     }
   ],
   "simple_formula": "A quarter wave on a uniform line with half of its field in the crystal passes narrowly (-9.5 %).",

@@ -47,7 +47,7 @@
       "limit": "12 %",
       "gated": false,
       "status": "info",
-      "note": "Not graded: the change is smaller than one fringe step. The simple formula passes too (+10.47 %)."
+      "note": "Not graded: the change is smaller than one fringe step. The simple formula passes (+10.47 %)."
     },
     {
       "id": "step_76",
@@ -66,7 +66,7 @@
       "limit": "12 %",
       "gated": false,
       "status": "info",
-      "note": "Not graded: the change is about two fringe steps. The simple formula passes too (+8.12 %)."
+      "note": "Not graded: the change is about two fringe steps. The simple formula passes (+8.12 %)."
     }
   ],
   "simple_formula": "The two-layer bending formula of Timoshenko passes with +4.4 % and agrees with the simulation. This case checks the inputs, not the solver.",

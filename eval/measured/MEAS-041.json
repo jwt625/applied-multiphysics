@@ -28,7 +28,7 @@
       "limit": "20 %",
       "gated": true,
       "status": "fail",
-      "note": "The simple formula passes too (-9.04 %)."
+      "note": "The simple formula passes (-9.04 %)."
     },
     {
       "id": "narrow_240",

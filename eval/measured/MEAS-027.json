@@ -53,7 +53,7 @@
       "limit": "15 %",
       "gated": true,
       "status": "fail",
-      "note": "Known miss, not re-tuned: 16.5 % too high. An independent calculation with a textbook formula for thin rings gives the same inductance as the simulation. The simple formula passes too (+13.19 %)."
+      "note": "Known miss, not re-tuned: 16.5 % too high. An independent calculation with a textbook formula for thin rings gives the same inductance as the simulation. The simple formula passes (+13.19 %)."
     }
   ],
   "simple_formula": "The modified Wheeler formula passes both coils (+6.5 and +13.2 %).",

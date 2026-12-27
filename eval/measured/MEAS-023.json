@@ -125,7 +125,7 @@
       "limit": "3 %",
       "gated": false,
       "status": "info",
-      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.47 %)."
+      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes (+0.47 %)."
     },
     {
       "id": "eps_a_10",
@@ -144,7 +144,7 @@
       "limit": "3 %",
       "gated": false,
       "status": "info",
-      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes too (-2.15 %)."
+      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes (-2.15 %)."
     },
     {
       "id": "eps_a_20",
@@ -163,7 +163,7 @@
       "limit": "3 %",
       "gated": false,
       "status": "info",
-      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.87 %)."
+      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes (+0.87 %)."
     },
     {
       "id": "eps_a_30",
@@ -182,7 +182,7 @@
       "limit": "3 %",
       "gated": false,
       "status": "info",
-      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.22 %)."
+      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes (+0.22 %)."
     },
     {
       "id": "eps_a_40",
@@ -201,7 +201,7 @@
       "limit": "3 %",
       "gated": false,
       "status": "info",
-      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes too (+1.20 %)."
+      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes (+1.20 %)."
     },
     {
       "id": "eps_mean",

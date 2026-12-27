@@ -52,7 +52,7 @@ references:
     extraction: read from the figure, +/-0.02
     provenance: {citation: "Sabatier, Topological optimization of integrated inductors in FD-SOI technology for RF and qubit control applications, PhD thesis, Univ. Grenoble Alpes and Univ. de Sherbrooke (2024), doi 10.70675/dd496556za397z40f3z9866zcb5b7da001dd", locator: "Fig. 4.9 right, p.105", accessed: 2026-12-26}
     extract: *a1
-    note: "Known miss, not re-tuned: 16.5 % too high. An independent calculation with a textbook formula for thin rings gives the same inductance as the simulation. The simple formula passes too (+13.19 %)."
+    note: "Known miss, not re-tuned: 16.5 % too high. An independent calculation with a textbook formula for thin rings gives the same inductance as the simulation. The simple formula passes (+13.19 %)."
     spec: {sim: sims/octagon-spiral-rings.yaml, params: {w: 12, s: 12, di: 63}, study: std1}
 reference_results: []
 convergence:

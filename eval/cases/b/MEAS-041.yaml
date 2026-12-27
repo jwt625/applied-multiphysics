@@ -39,7 +39,7 @@ references:
     extraction: table
     provenance: {citation: "J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838", locator: Table 2, accessed: 2026-12-26}
     extract: &a2 {kind: scalar, name: Ppi_0}
-    note: The simple formula passes too (-9.04 %).
+    note: The simple formula passes (-9.04 %).
     spec: *a1
   - id: narrow_240
     metric_id: narrow_240

@@ -36,7 +36,7 @@ references:
     extraction: table; spread not given
     provenance: {citation: "S. Zhu, T. Hu, Z. Xu, Y. Dong, Q. Zhong, Y. Li, N. Singh, OFC 2019, paper M1C.5, doi 10.1364/OFC.2019.M1C.5", locator: Table 1, accessed: 2026-12-26}
     extract: &a1 {kind: scalar, name: Ppi_0}
-    note: The simple formula passes too (-18.78 %).
+    note: The simple formula passes (-18.78 %).
     spec: {sim: sims/aln-block-heater.yaml, params: {block: 0, trench: 0}, study: mode}
   - id: block
     metric_id: block

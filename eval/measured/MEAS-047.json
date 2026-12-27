@@ -45,7 +45,7 @@
       "limit": "0.6",
       "gated": false,
       "status": "info",
-      "note": "Not graded: flagged as uncertain before the run. The simple formula passes too (-27.29 %)."
+      "note": "Not graded: flagged as uncertain before the run. The simple formula passes (-27.29 %)."
     },
     {
       "id": "t530_l1480",
@@ -130,7 +130,7 @@
       "limit": "0.6",
       "gated": true,
       "status": "fail",
-      "note": "The simple formula passes too (-68.49 %)."
+      "note": "The simple formula passes (-68.49 %)."
     },
     {
       "id": "t530_w17500",
@@ -215,7 +215,7 @@
       "limit": "0.6",
       "gated": false,
       "status": "info",
-      "note": "Not graded: flagged as uncertain before the run. The simple formula passes too (-3.47 %)."
+      "note": "Not graded: flagged as uncertain before the run. The simple formula passes (-3.47 %)."
     },
     {
       "id": "t1060_l1460",
@@ -334,7 +334,7 @@
       "limit": "1",
       "gated": true,
       "status": "fail",
-      "note": "The simple formula passes too (+5.57 %)."
+      "note": "The simple formula passes (+5.57 %)."
     },
     {
       "id": "t1060_w17750",

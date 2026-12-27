@@ -64,7 +64,7 @@
       "limit": "40 %",
       "gated": true,
       "status": "fail",
-      "note": "Compared with a single step, as fixed before the comparison. Second calculation, not blind: 2.96 us with an assumed first-order detector filter and 4.58 us without it (both within the limit). The simple formula passes too (+21.46 %)."
+      "note": "Compared with a single step, as fixed before the comparison. Second calculation, not blind: 2.96 us with an assumed first-order detector filter and 4.58 us without it (both within the limit). The simple formula passes (+21.46 %)."
     }
   ],
   "simple_formula": "Heat straight down through the oxide passes the fall time only (+21 %) and misses the shift (+54 %) and the rise time (+46 %).",

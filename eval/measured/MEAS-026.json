@@ -95,7 +95,7 @@
       "limit": "15 %",
       "gated": false,
       "status": "info",
-      "note": "Not graded: the narrowest core is not rectangular. The simple formula passes too (+6.50 %)."
+      "note": "Not graded: the narrowest core is not rectangular. The simple formula passes (+6.50 %)."
     },
     {
       "id": "al7_136",
@@ -158,7 +158,7 @@
       "limit": "15 %",
       "gated": true,
       "status": "fail",
-      "note": "Known miss, not re-tuned: 19.1 % too high. Cause open. The simple formula passes too (+6.94 %)."
+      "note": "Known miss, not re-tuned: 19.1 % too high. Cause open. The simple formula passes (+6.94 %)."
     },
     {
       "id": "al7_23",
@@ -267,7 +267,7 @@
       "limit": "15 %",
       "gated": false,
       "status": "info",
-      "note": "Not graded: the narrowest core is not rectangular. The simple formula passes too (-5.66 %)."
+      "note": "Not graded: the narrowest core is not rectangular. The simple formula passes (-5.66 %)."
     },
     {
       "id": "cu12_134",
