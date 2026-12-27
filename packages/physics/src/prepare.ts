@@ -20,7 +20,7 @@ import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
 import { validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
 import { meshFromSpec } from '@amp/mesh/spec';
-import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, periodicSelections } from '@amp/mesh';
+import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, revolveProjector, periodicSelections } from '@amp/mesh';
 import { makeResolver, geometryFromSpec, isStack3D } from '@amp/geom/spec';
 import { physicsRegistry } from './registrations.ts';
 import { boxMesh } from './common/mesh.ts';
@@ -237,7 +237,7 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
   const R = makeResolver(scope);
   const G = geometryFromSpec(spec.geometry as Parameters<typeof geometryFromSpec>[0], R);
   const ms = (raw.mesh ?? {}) as { size?: { hmax?: unknown; hmaxZ?: unknown; grading?: unknown }; refine?: unknown[] };
-  if (G.dim === 3 && !G.stack && ms.refine?.length && G.solids.every((s) => s.type === 'box')) {
+  if (G.dim === 3 && !G.stack && !G.revolve && ms.refine?.length && G.solids.every((s) => s.type === 'box')) {
     // graded box grid (DevLog-072): hex8, or its split into P2 tetrahedra where the uniform grid gives them too; the
     // split of the halved grid is a nested refinement, as for the uniform box
     const tets = elastic || (G.solids.length === 1 && order === 2);
@@ -268,6 +268,11 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
     const m = meshCylinder(c, { mesh2d: { hmax }, dz: hmax, cell: 'tet4', order });
     return { m, refine: (x) => refineUniform(x, { project: cylinderSideProjector(x, c) }) };
   }
+  if (G.dim === 3 && G.revolve) {
+    const m = meshFromSpec(raw, { order }), project = revolveProjector(m)!;
+    notes.push(`mesh: sketch turned about z in ${m.stats!.sectors} sectors, ${m.cells.type}${order === 2 ? ' with curved walls' : ''}`);
+    return { m, refine: (x) => refineUniform(x, { project, quality: stackQuality }) };
+  }
   if (G.dim === 3 && G.stack) {
     // layer stack (extrude feature or mixed boxes / z cylinders; DevLog-044): tet4 / tet10, nested levels by uniform
     // refinement with new wall nodes on the exact 2D curves
@@ -292,7 +297,7 @@ function levelMesh(raw: Record<string, unknown>, spec: Spec, type: string, f: nu
   const feats = (spec.geometry as { features: Array<{ type: string }> }).features;
   const ord = ((spec.physics ?? []).find((p) => p.type === type) as { settings?: { order?: number } } | undefined)?.settings?.order ?? 2;
   const simplexOk = (spec.geometry as { dim: number }).dim === 2 || (feats.length === 1 && (feats[0]!.type === 'cylinder' || (feats[0]!.type === 'box' && ord === 2)))
-    || isStack3D(spec.geometry as { dim: number; features: Array<{ type: string }> })
+    || isStack3D(spec.geometry as { dim: number; features: Array<{ type: string }> }) || feats.some((q) => q.type === 'revolve')
     || (feats.every((q) => q.type === 'box') && !!((raw.mesh ?? {}) as { refine?: unknown[] }).refine?.length);
   if (nested && simplexOk) {
     const key = JSON.stringify({ g: raw.geometry, m: raw.mesh, p: raw.params, type, ord, elastic, per: periodicSelections(raw) });
@@ -697,7 +702,7 @@ function irrelevant(m: { select: readonly string[] }, p: string, mc: MatContext)
 /** Mesh settings a 3D box list or single cylinder does not read. */
 function unusedMeshSettings(raw: Record<string, unknown>): string[] {
   const g = raw.geometry as { dim: number; features: Array<{ type: string }> };
-  if (g.dim !== 3 || isStack3D(g)) return [];
+  if (g.dim !== 3 || isStack3D(g) || g.features.some((f) => f.type === 'revolve')) return [];
   const mb = (raw.mesh ?? {}) as { size?: Record<string, unknown>; refine?: unknown[] };
   const graded = g.features.every((q) => q.type === 'box') && !!mb.refine?.length;
   return [...(mb.refine?.length && !graded ? ['mesh.refine'] : []), ...[...(graded ? [] : ['hmin', 'grading']), 'maxLayerAspect'].filter((k) => mb.size?.[k] !== undefined).map((k) => `mesh.size.${k}`)];

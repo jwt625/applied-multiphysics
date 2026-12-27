@@ -7,6 +7,7 @@
 // extrude feature or mixed boxes / z cylinders -> layer stack (stack.ts; tet4, or tet10 at order 2; the 2D size options
 // and refine selections, on 2D sketch ids, act on the shared overlay mesh; z cells from each layer's nz / dz, else hmax;
 // optional size.maxLayerAspect refines thin layers in plane, DevLog-065).
+// revolve feature -> meridional 2D mesh turned about z (solid3d.ts; tet4 or curved tet10).
 // 2D: `periodic` conditions of the physics (physics[*].bcs) make the mesher put the same nodes on both sides of each
 // pair (DevLog-050); layer stacks mesh opposite side walls alike in the same way; box grids match by construction.
 
@@ -15,7 +16,7 @@ import { makeResolver, geometryFromSpec, type FeatureNodeLike } from '@amp/geom/
 import type { Mesh } from '@amp/geom';
 import { mesh2d, type MeshOptions2D } from './mesh2d.ts';
 import { meshBoxes } from './boxgrid.ts';
-import { meshCylinder } from './solid3d.ts';
+import { meshCylinder, meshRevolved } from './solid3d.ts';
 import { meshStack } from './stack.ts';
 import { periodicSelections } from './periodic.ts';
 
@@ -29,7 +30,7 @@ export function meshFromSpec(spec: Record<string, unknown>, o: SpecMeshOptions =
   const mb = (spec.mesh ?? {}) as { size?: { hmax?: unknown; hmaxZ?: unknown; hmin?: unknown; grading?: unknown; maxLayerAspect?: unknown }; refine?: Array<{ select: string[]; h: unknown }>; budget?: { maxNodes?: number } };
   const G = geometryFromSpec(geo, R);
   const hmax = mb.size?.hmax !== undefined ? R.q(mb.size.hmax) : undefined;
-  const boxes = G.dim === 3 && !G.stack && G.solids.every((s) => s.type === 'box');
+  const boxes = G.dim === 3 && !G.stack && !G.revolve && G.solids.every((s) => s.type === 'box');
   if (mb.size?.hmaxZ !== undefined && !boxes) throw new Error('mesh: size.hmaxZ sets the cell size along z of geometries made of boxes only; layers of an extrude feature take nz (number of cells) or dz (cell size)');
   if (G.dim === 2) {
     const opts: MeshOptions2D = { order: o.order ?? 1 };
@@ -53,6 +54,15 @@ export function meshFromSpec(spec: Record<string, unknown>, o: SpecMeshOptions =
     const per = periodicSelections(spec);
     // opt-in in-plane refinement of thin layers (DevLog-065 D6); absent = unchanged path
     return meshStack(G.stack, { mesh2d: m2, dz: hmax, order: o.order ?? 1, ...(mb.size?.maxLayerAspect !== undefined ? { maxLayerAspect: R.q(mb.size.maxLayerAspect) } : {}), ...(per.length ? { periodic: per } : {}) });
+  }
+  if (G.revolve) {
+    const { geometry, id, angle, sectors } = G.revolve, m2: MeshOptions2D = { hmax };
+    if (mb.size?.hmin !== undefined) m2.hmin = R.q(mb.size.hmin);
+    if (mb.size?.grading !== undefined) m2.grade = R.q(mb.size.grading);
+    if (mb.refine) m2.refine = mb.refine.map((r) => ({ select: r.select, h: R.q(r.h) }));
+    if (mb.budget?.maxNodes) m2.maxVertices = mb.budget.maxNodes;
+    // sectors: arcs at the largest radius no longer than hmax, at most 45 degrees each
+    return meshRevolved(geometry, { id, angle, sectors: sectors ?? Math.max(3, Math.ceil(angle / (Math.PI / 4) - 1e-9), Math.ceil((angle * geometry.bbox[2]) / hmax - 1e-9)), mesh2d: m2, order: o.order ?? 1 });
   }
   if (boxes) {
     const graded = !!mb.refine?.length;

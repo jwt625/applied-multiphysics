@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Open boundaries and far field of the driven 3D waves: guide ends against the exact reflection, and a dipole antenna
+// against an integral equation written here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boxMesh } from '../src/common/mesh.ts';
@@ -9,9 +11,9 @@ test('ends of a guide: absorbing boundary and matched layer', async () => {
   const s = await drive({ mesh: boxMesh({ x: [0, a], y: [0, 0.4e-3], z: [0, 2e-3], nx: 6, ny: 1, nz: 5, cell: 'tet4' }), f, bcs: [pec, p1, { id: 'o', type: 'scattering', select: ['bnd:box.zmax'] }] });
   // TE10 meets the wall of admittance j k at an angle: reflection (b - k) / (b + k)
   const r = c.mul([(b - k) / (b + k), 0], c.exp([0, -2 * b * 2e-3]));
-  console.log('abc', S(s, 'S11'), r, s.v('P_open'), s.v('P_balance'), s.notes);
+  assert.ok(c.abs(c.sub(S(s, 'S11'), r)) < 5e-4 && Math.abs(s.v('P_open') - (1 - c.abs(r) ** 2)) < 5e-4);
   const s2 = await runSpec(stackSpec({ features: [rect('g', [0, 2.54], [0, 0.4])], layers: [['a', 1.5, ['g']], ['p', 1.5, ['g']]], hmax: 0.4, f, bcs: [{ id: 'w', type: 'pec', select: ['left', 'right', 'top', 'bottom'].flatMap((e) => [`bnd:g.${e}.a`, `bnd:g.${e}.p`]) }, { id: 'p1', type: 'port', select: ['bnd:g.a.bottom'], settings: {} }, { id: 'o', type: 'pml', select: ['dom:g.p'], settings: {} }] }));
-  console.log('pml', s2.v('S11_abs'), s2.v('P_open'), s2.notes);
+  assert.ok(s2.v('S11_abs') < 1e-3 && Math.abs(s2.v('P_open') - 1) < 1e-3);
 });
 
 /** Input impedance of a tube of radius a and length L driven by a uniform field over a gap g in its middle: electric field integral equation with the exact ring kernel, rooftop functions, Galerkin. Returns Z and the directivity broadside. */
@@ -36,19 +38,31 @@ function tubeDipole(L: number, a: number, g: number, k: number, N: number): { Z:
   return { Z: c.div([1, 0], Y), D: (4 * Math.PI * ETA0 * k * k * c.abs(m) ** 2) / (32 * Math.PI * Math.PI) / (Y[0] / 2) };
 }
 
-test('half-wave dipole', async () => {
+test('half-wave dipole against an integral equation: impedance, directivity, gain table, ground plane', async () => {
   const f = C0 / 0.1, a = 1, L = 46, gap = 2, k = (2 * Math.PI) / 0.1;
-  for (const N of [40, 80, 160]) console.log(N, tubeDipole(L / 1e3, a / 1e3, gap / 1e3, k, N));
-  for (const [d, t, h, hw, fine] of [[25, 25, 14, 0.7, 0.5], [13, 20, 14, 1.2, 0.5], [13, 20, 14, 1.2, 1]] as const) {
+  // the error of the integral equation falls as 1 / N
+  const m1 = tubeDipole(L / 1e3, a / 1e3, gap / 1e3, k, 60), m2 = tubeDipole(L / 1e3, a / 1e3, gap / 1e3, k, 120), Z = c.sub(c.mul([2, 0], m2.Z), m1.Z), D = 2 * m2.D - m1.D;
+  // measured: impedance 77.4 + j 4.5 ohm with 98 918 unknowns against 76.8 + j 4.0, directivity 1.6385 against 1.6413; the box at a quarter wavelength or at half of that changes the impedance by 0.3 ohm
+  for (const [d, t, h, hw, fine] of [[13, 20, 14, 1.2, 0.5]] as const) {
     const X = d, sk = [rect('all', [0, X + t], [0, X + t]), rect('in2', [0, X], [0, X]), { id: 'far', type: 'difference', settings: { base: 'all', tools: ['in2'] } },
       rect('in', [0, X], [0, X]), rect('e', [0, 1.5 * a], [0, 1.5 * a]), circle('c', a), { id: 'w', type: 'intersection', settings: { inputs: ['e', 'c'] } }, { id: 'near', type: 'difference', settings: { base: 'in', tools: ['w'], keepTools: true } }];
     const all = ['far', 'near'], n = (z: number) => Math.round(z / fine), layers = [['gap', gap / 2, all, n(1)], ['arm', 1, all, n(1)], ['arm1', 2, all, 2], ['arm2', L / 2 - 8, all, 3], ['arm3', 3, all, 2], ['arm4', 1, all, n(1)], ['air', 1, all, n(1)], ['air1', 2, all, 2], ['air2', d - 3, all, Math.round(d / 7)], ['lid', t, all, 3]], ls = layers.map((l) => l[0] as string);
     const on = (...e: string[]) => e.flatMap((x) => ls.map((l) => `bnd:${x}.${l}`));
-    const model = (open: boolean) => stackSpec({ features: sk, layers, hmax: h, f, refine: [[['bnd:c.edge'], hw]], bcs: [
-      { id: 'mid', type: 'pec', select: ['bnd:far.gap.bottom', 'bnd:near.gap.bottom', 'bnd:w.gap.bottom'], settings: { symmetry: true } },
+    const model = (open: boolean, symmetry: boolean) => stackSpec({ features: sk, layers, hmax: h, f, refine: [[['bnd:c.edge'], hw]], bcs: [
+      { id: 'mid', type: 'pec', select: ['bnd:far.gap.bottom', 'bnd:near.gap.bottom', 'bnd:w.gap.bottom'], settings: { symmetry } },
       { id: 'sx', type: 'pmc', select: on('all.left', 'in.left', 'e.left'), settings: { symmetry: true } }, { id: 'sy', type: 'pmc', select: on('all.bottom', 'in.bottom', 'e.bottom'), settings: { symmetry: true } },
       { id: 'tube', type: 'pec', select: ['', 1, 2, 3, 4].map((x) => `bnd:c.edge.arm${x}`) }, { id: 'feed', type: 'port', select: ['bnd:c.edge.gap'], settings: { mode: 'lumped', direction: 'z', Z0: '150 ohm' } },
       open ? { id: 'o', type: 'scattering', select: [...on('all.right', 'all.top'), 'bnd:far.lid.top', 'bnd:near.lid.top', 'bnd:w.lid.top'] } : { id: 'o', type: 'pml', select: [...ls.map((l) => `dom:far.${l}`), 'dom:near.lid', 'dom:w.lid'], settings: {} }] });
-    for (const open of [false]) { const s = await runSpec(model(open)); console.log(h, hw, open, s.stats.dof, 'Z', s.v('Zin_1_re') / 2, s.v('Zin_1_im') / 2, Object.entries(s.scalars).map(([n, v]) => `${n}=${(v as { value: number }).value.toPrecision(6)}`).join(' '), (s as any).timing.factor, (s as any).wave3d.perFrequency[0].farField.realizedGain.length); }
+    const s = await runSpec(model(false, true));
+    assert.ok(c.abs(c.sub([s.v('Zin_1_re') / 2, s.v('Zin_1_im') / 2], Z)) < 0.02 * c.abs(Z));
+    assert.ok(Math.abs(s.v('D_max') / D - 1) < 3e-3 && Math.abs(s.v('theta_max') - Math.PI / 2) < 0.1);
+    // two ways to the radiated power: far field, and what the layer absorbs
+    assert.ok(Math.abs(s.v('P_rad') / s.v('P_open') - 1) < 5e-3);
+    const F = s.wave3d.perFrequency[0].farField, at = (i: number, j: number) => i * F.phi.length + j, mid = (F.theta.length - 1) / 2;
+    assert.ok(F.directivity[0] < 1e-3 && Math.abs(F.directivity[at(mid, 0)] / F.directivity[at(mid, F.phi.length / 2)] - 1) < 1e-6);
+    assert.ok(Math.abs(F.realizedGain[at(mid, 0)] / F.gain[at(mid, 0)] - (1 - s.v('S11_abs') ** 2)) < 1e-9);
+    // the same solved part over a real ground plane, absorbing boundary on the outside: twice the directivity, nothing below
+    const g = await runSpec(model(true, false)), H = g.wave3d.perFrequency[0].farField;
+    assert.ok(Math.abs(g.v('D_max') / (2 * D) - 1) < 0.01 && H.directivity[at(F.theta.length - 1, 0)] === 0 && H.directivity[at(mid + 1, 0)] === 0);
   }
 });
