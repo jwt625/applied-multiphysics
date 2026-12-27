@@ -8,11 +8,11 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 
 | Part | What it offers |
 |---|---|
-| [Example library](https://outside5sigma.com/applied-multiphysics/) | 130 models with previews; filters for physics, dimension, example type and result |
+| [Example library](https://outside5sigma.com/applied-multiphysics/) | 140 models with previews; filters for physics, dimension, example type and result |
 | [Workbench](https://outside5sigma.com/applied-multiphysics/workbench) | Edit geometry, materials, physics and studies; mesh, solve, sweep and plot; undo every edit; optional AI agent with your own API key |
 | [Play](https://outside5sigma.com/applied-multiphysics/play/kirsch-plate) | 6 models with sliders (4 also with drag handles), and 3 real-time GPU panels: [fluid flow](https://outside5sigma.com/applied-multiphysics/play/rt/lbm-d2q9), [2D waves](https://outside5sigma.com/applied-multiphysics/play/rt/fdtd-tmz), [reaction-diffusion](https://outside5sigma.com/applied-multiphysics/play/rt/gray-scott) (WebGPU needed) |
 | [Materials](https://outside5sigma.com/applied-multiphysics/materials) | 40 materials, 1943 collected values with conditions, sources and licences; plots, CSV and YAML downloads |
-| Measured examples (in the library) | 57 models compared with measurements from 51 published papers |
+| Measured examples (in the library) | 67 models compared with measurements from 60 published papers |
 
 **Engine** (`packages/`)
 
@@ -26,15 +26,20 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 | Electromagnetic and acoustic waves | driven 2D with ports and absorbing layers, 2D photonic-crystal bands, closed-cavity resonances (3D and axisymmetric) |
 | Couplings | thermal expansion, thermo-optic, electro-optic, piezoelectric, acoustic-structure, optomechanical |
 
-**Evaluation** ([`eval/`](eval/README.md)): 168 cases.
+**Evaluation** ([`eval/`](eval/README.md)): 177 cases.
 
 | Class | Cases | Reference |
 |---|---|---|
 | a | 29 | analytic and textbook; 16 pass, 0 fail, 13 have no model yet |
-| b | 73 | published papers, 53 of them the measured examples |
+| b | 82 | published papers, 62 of them the measured examples |
 | c | 66 | other solvers and datasets |
 
-Measured examples: 335 graded values are within their limits, 79 miss, 4 are pending. Of the 335, 7 compare with calculations instead of measurements. The model and its limits are fixed before the run, without looking at the measured values; misses stay in the results, and a case says so when a value was already known.
+Measured examples, graded values only:
+
+- Comparisons with measurements: 356 values are within their limits, 92 miss, 4 are pending. A value solved with two sets of crystal constants counts once and is within its limit only when both results are.
+- Comparisons with calculations, counted separately: 7 within, 0 miss.
+
+The model and its limits are fixed before the run, without looking at the measured values; misses stay in the results, and a case says so when a value was already known.
 
 **Does not work yet**
 

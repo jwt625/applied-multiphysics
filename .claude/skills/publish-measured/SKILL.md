@@ -51,7 +51,7 @@ In `apps/web`:
 node scripts/measured-models.ts            # facts from the sims files; --check only compares
 # add title, category and tags of each new model to src/lib/library/catalog-measured.ts, then:
 pnpm measured                              # facts, a build with test hooks in build/, missing previews; one agent at a time
-node --test test/measured.test.ts test/filters.test.ts
+node --test test/measured.test.ts test/filters.test.ts test/readme.test.ts   # the last one names the README line to correct
 nice -n 10 node --max-old-space-size=1536 scripts/e2e-smoke.ts --only <id>,<id> --skip-play --tag <name>
 ```
 Look at each new model at 1440 and 390 px: default view shows the measured quantity, preview framed on the feature, limits carry a unit, Result column visible, a known issue readable without a click where a miss needs it. Serve locally on a free port and hand over the address before any deploy.

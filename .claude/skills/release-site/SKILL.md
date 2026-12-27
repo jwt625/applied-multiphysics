@@ -41,6 +41,7 @@ Copying an existing tree instead: anchor every exclude (`--exclude '/apps/web/bu
 | base path, headers, content policy | the same build with `VITE_AMP_HOOKS=1`, then in `apps/web`: `BASE_PATH=/applied-multiphysics node scripts/base-check.ts <shots folder> <free port>` | under 1 min |
 | models | in `apps/web`: `node --max-old-space-size=1536 scripts/e2e-smoke.ts --only <ids> --skip-play --port <free port> --tag audit` | minutes |
 | landing, header and Compute controls, Play | the same script with `--skip-sims --port <free port> --tag audit2`; `--only` leaves out landing and controls | 40 s |
+| landing previews | in `apps/web`: `node scripts/preview-inputs.ts` lists pictures whose model file or material values changed; make them again with the printed command (needs the build with hooks) and look at each | 1 s |
 | fast evaluation set | the ten cases of `.github/workflows/ci.yml` | not timed |
 | contents | `sh .claude/skills/release-site/scripts/content-scan.sh "$T" "$A/files.txt" .` | 1 s |
 

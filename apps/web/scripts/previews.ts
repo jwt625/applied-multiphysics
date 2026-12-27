@@ -8,7 +8,8 @@
 // shoots the result. The three shots of a sim are cropped to the union of their content boxes (4:3, margin) and
 // encoded 480 x 360 WebP in the browser (PNG when the browser gives no WebP).
 // Output: static/previews/<id>-{geom,mesh,result}.<webp|png>, manifest src/lib/landing/previews.json (sha256 of the
-// sims file + generator version per sim: unchanged sims are skipped), log logs/previews-<ts>.json.
+// sims file + generator version, hash of the material values used and engine version per sim (preview-inputs.ts): a sim
+// with unchanged file and materials is skipped), log logs/previews-<ts>.json.
 // Usage: nice -n 10 node --max-old-space-size=1536 scripts/previews.ts [--force] [--only id1,id2] [--measured] [--port 47431]
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
@@ -16,9 +17,9 @@ import { execSync } from 'node:child_process';
 import { readFile, readdir, stat, mkdir, writeFile, rm } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { MEASURED_MODELS } from '../src/lib/library/measured-facts.ts';
+import { GEN, engineNow, materialsHash, readMaterial, simHash, staleReason } from './preview-inputs.ts';
 import { chromium, type Browser, type Page } from 'playwright-core';
 
-const GEN = 'previews/2';
 const W = 480, H = 360;
 const VW = 800, VH = 600, DPR = 2;
 const SOLVE_MS = 240000;
@@ -97,7 +98,7 @@ type Hook = {
 		model: { data: O | null; apply(patch: unknown[], reason?: string): Promise<unknown> } };
 	setMode(m: string): void; showPlot(id: string): { ok: boolean; message?: string };
 };
-interface Entry { hash: string; date: string; files: Record<View, string | null>; missing?: Partial<Record<View, string>>; status?: string; cells?: number; solveMs?: number; caseFilled?: string; resultView?: string }
+interface Entry { hash: string; materials: string; engine: string; date: string; files: Record<View, string | null>; missing?: Partial<Record<View, string>>; status?: string; cells?: number; solveMs?: number; caseFilled?: string; resultView?: string }
 interface Manifest { format: 'amp-previews/0'; size: [number, number]; sims: Record<string, Entry> }
 
 const manifest: Manifest = await readFile(manifestFile, 'utf8').then((t) => JSON.parse(t) as Manifest, () => ({ format: 'amp-previews/0', size: [W, H], sims: {} }));
@@ -274,12 +275,13 @@ async function linePlot(p: Page, plan: Plan): Promise<{ png: Buffer; view: strin
 }
 
 let done = 0, skipped = 0, failed = 0;
+const engine = engineNow();
 for (const id of todo) {
 	const text = await readFile(join(repo, 'sims', `${id}.yaml`), 'utf8');
-	const hash = sha(`${GEN}\n${text}`);
+	const hash = simHash(text), materials = materialsHash(text, readMaterial);
 	const prev = manifest.sims[id];
 	const have = prev && (await Promise.all(Object.values(prev.files).filter(Boolean).map((f) => isFile(join(outDir, f!))))).every(Boolean);
-	if (!FORCE && prev?.hash === hash && have) { skipped++; (log.sims as Record<string, unknown>)[id] = { skipped: true }; continue; }
+	if (!FORCE && !staleReason(prev, text) && have) { skipped++; (log.sims as Record<string, unknown>)[id] = { skipped: true }; continue; }
 	const t0 = Date.now();
 	const rec: Record<string, unknown> = { id, hash };
 	const errors: string[] = [];
@@ -364,7 +366,7 @@ for (const id of todo) {
 		}
 	}
 	for (const v of ['geom', 'mesh', 'result'] as const) if (!files[v] && !missing[v]) missing[v] = 'not captured';
-	const entry: Entry = { hash, date: today, files, status: String(rec.status ?? 'error') };
+	const entry: Entry = { hash, materials, engine, date: today, files, status: String(rec.status ?? 'error') };
 	if (Object.keys(missing).length) entry.missing = missing;
 	if (typeof rec.cells === 'number') entry.cells = rec.cells;
 	if (typeof rec.solveMs === 'number') entry.solveMs = Math.round(rec.solveMs);
