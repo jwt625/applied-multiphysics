@@ -533,3 +533,15 @@ sources:
     kind: correlation
     licence: "not stated (paper not read, named by the NIST WebBook)"
     checked: 2026-12-26
+  - citation: "D. Boucher, M. Lagier, C. Maerfeld, Computation of the vibrational modes for piezoelectric array transducers using a mixed finite element-perturbation method, IEEE Trans. Sonics Ultrason. SU-28(5), 318-330 (1981)"
+    link: "10.1109/T-SU.1981.31270"
+    used_in: [pzt-4/boucher1981]
+    kind: second_hand
+    licence: "not stated in our record (paper not read); publisher IEEE, Crossref links the IEEE licence page"
+    checked: 2026-12-26
+  - citation: "V. Harish, K. Sahoo, K. Zheng, G. Park, H.-W. Chen, S. Verhaverbeke, S. S. Iyer, Fine pitch (<= 10 um) die to wafer Cu-Cu TCB on organic polymer build up films, Proc. IEEE ECTC 2024, pp. 2178-2183"
+    link: "10.1109/ECTC51529.2024.00392"
+    used_in: [abf-gl102/ectc2024_00392]
+    kind: second_hand
+    licence: "copyright IEEE (notice on the paper)"
+    checked: 2026-12-26
