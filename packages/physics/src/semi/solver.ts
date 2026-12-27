@@ -10,6 +10,7 @@
 import { bernoulli, gmres, ScaledSpdBlock } from '@amp/core/la/gmres-real';
 import { MU_REF, type Device } from './device.ts';
 import { FixedLU } from './lu.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 const EXP_LIMIT = 500;
 /** Largest quasi-Fermi update per node and Newton step, V_t. */
@@ -380,7 +381,7 @@ export class DriftDiffusion {
     let psi = 0, phi = 0;
     for (let k = 0; k < a; k++) psi = Math.max(psi, Math.abs(z[k]!));
     this.carNodes.forEach((i, k) => { if (this.counts(i, 'n')) phi = Math.max(phi, Math.abs(z[a + k]!)); if (this.counts(i, 'p')) phi = Math.max(phi, Math.abs(z[a + c + k]!)); });
-    return { psi, all: Math.max(psi, phi) };
+    return { ...FRESH, psi, all: Math.max(psi, phi) };
   }
   /** Newton step of length t; densities change in the variables exp(-phi_n), exp(phi_p), in which continuity is linear. */
   private step(z: Float64Array, t: number): void {
@@ -426,7 +427,7 @@ export class DriftDiffusion {
       this.assemble(true);
       residual = this.sizes(this.residual(this.rowScale())).all;
     }
-    return { converged: residual <= RESIDUAL_TOL, iterations: it, residual };
+    return { ...FRESH, converged: residual <= RESIDUAL_TOL, iterations: it, residual };
   }
 
   /** From the present state to the bias `target` (V per terminal) in adaptive steps. Returns the last residual. */
@@ -608,7 +609,7 @@ export class DriftDiffusion {
     }
     // rounding leaves a relative residual of 1e-10 to 4e-9 here in reverse bias, so 1e-11 as above cannot be asked for
     const y = this.solveLinear(rhs, d, 1e-8, true).x;
-    if (this.stats.gmresFailures > before) return { C: null, stored };
+    if (this.stats.gmresFailures > before) return { ...FRESH, C: null, stored };
     const es = f64(dev.nN), en = f64(dev.nN), ep = f64(dev.nN);
     this.psiNodes.forEach((i, r) => { es[i] = y[r]!; });
     this.carNodes.forEach((i, r) => { en[i] = y[a + r]!; ep[i] = y[a + c + r]!; });
@@ -628,7 +629,7 @@ export class DriftDiffusion {
     const major = (c: 'n' | 'p') => { let t = rec + (c === 'n' ? sn : sp); for (let q = 0; q < dev.nContacts; q++) if (q !== k) t -= enter(c, q); return t; };
     const In = this.owner('n') === k ? major('n') : enter('n', k), Ip = this.owner('p') === k ? major('p') : enter('p', k);
     const s = dev.scale;
-    return { C: s.eps0 * s.Vt * this.metalRate(k, ds, dn, dp) + s.q * s.C0 * (Ip - In), stored };
+    return { ...FRESH, C: s.eps0 * s.Vt * this.metalRate(k, ds, dn, dp) + s.q * s.C0 * (Ip - In), stored };
   }
   private chargeRates(ds: Float64Array, dn: Float64Array, dp: Float64Array): Array<number | null> {
     const { dev } = this;

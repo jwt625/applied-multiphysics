@@ -12,6 +12,7 @@ import { cellMask, nCells, nNodes } from '../common/mesh.ts';
 import { optionalCellProp, physicsNode, q as qty } from '../common/ctx.ts';
 import { moistureCells } from '../moisture/index.ts';
 import { nodalAt, type CouplingImpl } from './core.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** Volume mean of the nodal field w over each mesh domain (weight r on axisymmetric meshes); NaN without cells in `mask`. */
 function domainMeans(down: RunContext, mask: Uint8Array, w: Float64Array): Float64Array {
@@ -50,7 +51,7 @@ const moistureSwelling: CouplingImpl = {
       if (idle.size) notes.push(`${who}: beta_moisture is given in ${[...idle].join(', ')}, but no moisture physics that feeds '${down.physicsId}' covers it, so nothing swells there. Add the domain to the selection of '${upId}' if it takes up moisture`);
     }
     const coef = Float64Array.from(both, (v, e) => (v ? beta[e]! * S[e]! : 0));
-    let data: StressFreeStrain = { coef, X: f.data, ref: w_ref, notes };
+    let data: StressFreeStrain = { ...FRESH, coef, X: f.data, ref: w_ref, notes };
     if (s.concentration === 'mean') {
       const mean = domainMeans(down, both, f.data);
       data = { coef: Float64Array.from(coef, (c, e) => (c ? c * (mean[m.cells.domain[e]!]! - w_ref) : 0)), X: new Float64Array(nNodes(m)).fill(1), ref: 0, notes };

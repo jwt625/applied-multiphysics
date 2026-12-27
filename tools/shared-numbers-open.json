@@ -447,6 +447,10 @@
    "nWant, maxBasis, tol, maxRestarts, seed | shiftInvertEigenNs | options of a call",
    "stats.n, stats.nnz, stats.nnzL, stats.nNegative, stats.nPerturbed, stats.asymmetry, stats.factorMs, stats.arnoldiMs, stats.refineMs, stats.opApplications, stats.restarts | shiftInvertEigenNs | to read"
   ],
+  "packages/physics/src/coupled/frames.ts": [
+   "axis | rollerDirection | integers",
+   "length | add | integers"
+  ],
   "packages/physics/src/coupled/fsi.ts": [
    "nComp, n | solveAcousticStructure | options of a call",
    "length | solveAcousticStructure | options of a call",
@@ -569,11 +573,21 @@
    "amsSetupMs, amsSolves, amsIterations, amsIterMax, amsRelresMax, amsRtol, amsCoarse, amsAux | solveCavity | to read",
    "solverRtol | module at line 14 | to read"
   ],
+  "packages/physics/src/heat/general.ts": [
+   "length | assembleKernel | integers"
+  ],
   "packages/physics/src/heat/index.ts": [
    "length | build | options of a call",
    "problemDigest.n | solveHeat | integers",
    "dof, nnz, iterations | solveHeat | integers",
-   "t0, t1, dt, T0 | heatProblemFromContext | to read"
+   "t0, t1, dt, T0 | heatProblemFromContext | to read",
+   "length | solveHeat | integers",
+   "length | solveHeat | integers",
+   "growth | heatProblemFromContext | one record per run, not read after its run",
+   "dtMax | heatProblemFromContext | one record per run, not read after its run"
+  ],
+  "packages/physics/src/magnetostatics/eddy.ts": [
+   "problemDigest.n | solveEddy | integers"
   ],
   "packages/physics/src/magnetostatics/index.ts": [
    "problemDigest.n | solveMagnetostatics | integers",
@@ -616,14 +630,34 @@
    "model, k0, lambdaUm, nTarget, sigma, solves, staticPivots, spp, timing.assembleMs, timing.factorMs, timing.eigenMs, timing.postMs, timing.solveTotalMs | solveComplex | options of a call",
    "model, pml, bend, hMax | solveComplex | to read"
   ],
+  "packages/physics/src/moisture/index.ts": [
+   "w0 | run | options of a call"
+  ],
   "packages/physics/src/optomech/axisym.ts": [
    "open | interfaceEdges | to read",
    "sigma, nWant | solidModesAxisym | options of a call",
    "dof, nnz, residual, ms.assemble, ms.solve | solidModesAxisym | to read"
   ],
   "packages/physics/src/prepare.ts": [
-   "g, m, p | levelMesh | options of a call",
-   "f | levelMesh | to read"
+   "f | levelMesh | to read",
+   "g, m, p, ord | levelMesh | options of a call"
+  ],
+  "packages/physics/src/semi/device.ts": [
+   "length | makeDelaunay | integers",
+   "nN, nContacts, edges.n | buildDevice | integers",
+   "length | buildDevice | integers"
+  ],
+  "packages/physics/src/semi/index.ts": [
+   "problemDigest.N | solveSemiconductor | integers",
+   "N | function at line 195 | the value is a function, not a number",
+   "T | semiProblemFromContext | options of a call",
+   "T | semiProblemFromContext | options of a call",
+   "mu_n | semiProblemFromContext | copied at once by the call it stands in",
+   "mu_p | semiProblemFromContext | copied at once by the call it stands in",
+   "tauN, tauP, Et | semiProblemFromContext | one record per run, not read after its run",
+   "tauN, tauP, Et | semiProblemFromContext | one record per run, not read after its run",
+   "T, ni | semiProblemFromContext | one record per run, not read after its run",
+   "q, kB, eps0 | semiProblemFromContext | one record per run, not read after its run"
   ],
   "packages/physics/src/wave2d/bands.ts": [
    "pat.n, pat.nnz | embedding | integers",

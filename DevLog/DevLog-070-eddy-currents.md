@@ -150,3 +150,6 @@ The recheck of section 8 found two wrong numbers that still got through and one 
   longer than twice its depth) still stops when the boundary takes current.
 - Limit: a ground plate that touches one side wall of an insulated box has the same geometry as the half model. It runs, and the warning
   states the current and asks for a gap at the wall of a box. A plate with its midplane in the symmetry plane needs the full model.
+
+## 10. Result that did not repeat (2026-12-27 02:00 PST)
+Direct-current resistance of one coil 0.00038314 instead of 0.028736 ohm/m in some fresh processes of Node 23.7.0. Cause: engine fault, two conductor records sharing their numbers (DevLog-084). The record made by `turnOf` in `eddy.ts` now starts with `...FRESH`.

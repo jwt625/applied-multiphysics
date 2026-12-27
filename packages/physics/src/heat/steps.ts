@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Time axis of a transient: growing steps that land on the output times, the coefficients of BDF2 for unequal steps, and
 // the time at which a recorded curve reaches a level.
+import { FRESH } from '@amp/spec/fresh';
 
 /** Largest accepted growth from one step to the next: BDF2 is stable for step ratios below 1 + sqrt(2). */
 export const MAX_GROWTH = 2;
@@ -64,7 +65,7 @@ export function loadError(t: readonly number[], g: ReadonlyArray<(t: number) => 
     if (Math.max(miss, off) > worst) { worst = Math.max(miss, off); at = where; }
     scale = Math.max(scale, all);
   }
-  return { share: worst > 0 ? worst / Math.max(scale, 1e-300) : 0, at };
+  return { ...FRESH, share: worst > 0 ? worst / Math.max(scale, 1e-300) : 0, at };
 }
 
 /** dT/dt at the new time = (c0 T_new - c1 T_old + c2 T_older) / dt for the step ratio w = dt / dt_before. */

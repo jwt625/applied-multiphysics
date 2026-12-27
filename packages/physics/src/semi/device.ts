@@ -7,6 +7,7 @@
 import type { Mesh } from '@amp/spec/types';
 import { buildPattern, triangleSlots, entryIndex } from '@amp/core/la/sparse';
 import { facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface SemiConstants { q: number; kB: number; eps0: number }
 export interface SemiMobility {
@@ -177,11 +178,11 @@ export function buildDevice(p: SemiProblem) {
   return {
     nN, pat, K, isSemi, active, cvArea, ND: nd, NA: na, Chat, muN, muP, termOf, termNodes, nContacts, contactType,
     termIds: terms.map((c) => c.id), gateShift: gates.map((g) => g.shift / Vt), fieldLaw: p.mobility?.field ?? null, hasMobility: !!p.mobility,
-    srh: p.srh ? { tauN: p.srh.tauN, tauP: p.srh.tauP, n1: niHat * e, p1: niHat / e } : null,
+    srh: p.srh ? { ...FRESH, tauN: p.srh.tauN, tauP: p.srh.tauP, n1: niHat * e, p1: niHat / e } : null,
     diag: Int32Array.from({ length: nN }, (_, i) => entryIndex(pat, i, i)),
     edges: { n: eI.length, i: Int32Array.from(eI), j: Int32Array.from(eJ), w: Float64Array.from(eW), sij: Int32Array.from(sIJ), sji: Int32Array.from(sJI) }, cells: p.mobility?.field ? driveCells(sIJ, fT, fG, share) : null,
-    scale: { Vt, ni: p.ni, C0, niHat, kappa, lambda2: q * C0 / (eps0 * Vt), q, eps0 },
-    stats: { clamped, clampedMax },
+    scale: { ...FRESH, Vt, ni: p.ni, C0, niHat, kappa, lambda2: q * C0 / (eps0 * Vt), q, eps0 },
+    stats: { ...FRESH, clamped, clampedMax },
   };
 }
 

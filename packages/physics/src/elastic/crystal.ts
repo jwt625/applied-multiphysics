@@ -11,6 +11,7 @@ import { physicsNode, q } from '../common/ctx.ts';
 import { labFromCrystal } from '../modes/crystal.mjs';
 import { STIFFNESS_COMPONENTS, COMPLIANCE_COMPONENTS, materialTensor, rotateStiffness, stiffnessMatrix, type Mat } from '../coupled/tensors.ts';
 import { voigtSize, type SolidModel } from '../coupled/assemble.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** Crystals of a solid problem: index per cell (-1 = isotropic, E and nu) into the stiffness tensors in the model frame. */
 export interface CrystalCells { of: Int32Array; C: Mat[]; names?: string[] }
@@ -85,7 +86,7 @@ export function crystalLaw(model: SolidModel, C: Mat, name = 'crystal'): Crystal
   if (model === 'plane-strain') {
     const I = [0, 1, 5];
     for (const i of I) for (const j of [3, 4]) if (Math.abs(C[i]![j]!) > 1e-9 * big) throw new Error(`${who}: in this orientation strain in the section (${NAMES[i]}) also causes shear out of the section (${NAMES[j]}), so the section does not stay flat and plane strain does not apply. Turn the crystal so that the section is a mirror plane, or use a 3D model`);
-    return { D: Float64Array.from(I.flatMap((i) => I.map((j) => C[i]![j]!))), beta: Float64Array.from(I, (i) => m(C[i]!)), zz: Float64Array.from(I, (j) => C[2]![j]!), zzBeta: m(C[2]!) };
+    return { ...FRESH, D: Float64Array.from(I.flatMap((i) => I.map((j) => C[i]![j]!))), beta: Float64Array.from(I, (i) => m(C[i]!)), zz: Float64Array.from(I, (j) => C[2]![j]!), zzBeta: m(C[2]!) };
   }
   if (model === 'plane-stress') {
     const I = [0, 1, 5], D = invertSpd(I.map((i) => I.map((j) => S[i]![j]!)))!;

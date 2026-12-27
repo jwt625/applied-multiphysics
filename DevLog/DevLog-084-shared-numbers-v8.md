@@ -32,8 +32,8 @@ A warning by browser version is therefore no use.
 
 ## 3. Protection
 - `FRESH` in `packages/spec/src/fresh.ts`: a frozen empty object. A record behind a loop starts with `...FRESH`; a nested record needs its own.
-- Repaired: 68 records in 37 files that keep two records alive in normal use: optical modes, eigenfrequencies, integrals, averages, maxima, cut lines, boxes, coil areas, mode masses, mesh quality and offsets, material values, parameters, evaluation metrics.
-- `tools/shared-numbers.ts` finds the form on the syntax tree. `tools/shared-numbers-open.json` lists the 457 places left, with the reason; those marked "to read" were not reviewed one by one.
+- Repaired: 84 records in 45 files that keep two records alive in normal use: optical modes, eigenfrequencies, integrals, averages, maxima, cut lines, boxes, coil areas, mode masses, mesh quality and offsets, material values, parameters, evaluation metrics.
+- `tools/shared-numbers.ts` finds the form on the syntax tree. `tools/shared-numbers-open.json` lists the 479 places left, with the reason; those marked "to read" were not reviewed one by one.
 - `apps/web/test/shared-numbers.test.ts` fails when a repaired file gets a new unprotected record.
 - `apps/web/scripts/fresh-check.ts` runs after every web build and fails when a minifier drops a leading spread.
 
@@ -52,6 +52,9 @@ Built files (minified worker chunks), setup: one short call, one long call, garb
 - Node 24.24.0, all 161 models of the library, before against after: all equal. Compared: every field bit by bit, scalars, statistics, steps, notes, mesh hash and quality, integral, maximum and minimum of up to four fields. Left out: run times, and the memory note, which depends on the memory in use.
 - MEAS-063 to MEAS-069: every value equal except times.
 - Speed over the library: 354.8 s before, 355.0 s after (prepare and solve, one run each on a loaded machine).
+
+### Second part, 2026-12-27 02:00 PST
+16 records in the new code: conductors of a coil (the seen fault), heat balance and end state, error of growing steps, crystal laws, reference moisture, semiconductor scales, recombination, Newton state and capacitance. The other new places hold integers, are read at once, or exist once per run; the reason stands in `tools/shared-numbers-open.json`.
 
 ## 5. Open
 - [ ] Read the places marked "to read".

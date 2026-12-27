@@ -14,6 +14,7 @@ import { EPS0 } from '../electrostatics/index.ts';
 import { buildDevice, triangles, type SemiProblem } from './device.ts';
 import { DriftDiffusion, type Terminal } from './solver.ts';
 import { mobilityOf, type MobilitySettings, type SemiMaterials } from './materials.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** Exact constants of the SI (2019). */
 const Q_E = 1.602176634e-19, K_B = 1.380649e-23;
@@ -100,7 +101,7 @@ export async function solveSemiconductor(p: SemiProblem, o: { spec?: unknown; no
     mesh: m, ...(o.spec !== undefined ? { spec: o.spec } : { problemDigest: { physics: 'semiconductor', terminals: dev.termIds, N } }),
     fields: [F('psi', 'V', nodal((i) => Vt * dd.psi[i]!, false)), F('n', '1/m^3', n), F('p', '1/m^3', pp), F('phi_n', 'V', nodal((i) => Vt * dd.phin[i]!)), F('phi_p', 'V', nodal((i) => Vt * dd.phip[i]!)),
       F('N_net', '1/m^3', net), F('rho', 'C/m^3', nodal((i) => dev.scale.q * (pp[i]! - n[i]! + net[i]!))), { name: 'E', unit: 'V/m', space: 'DG0', components: 2, data: E }],
-    scalars, stats: { dof: dd.dof, nnz: dev.pat.nnz, solver: 'Newton, GMRES with Cholesky blocks', iterations: dd.stats.newton, residual }, timer,
+    scalars, stats: { ...FRESH, dof: dd.dof, nnz: dev.pat.nnz, solver: 'Newton, GMRES with Cholesky blocks', iterations: dd.stats.newton, residual }, timer,
   });
   attachMesh(sol, m);
   // the solver object stays out of messages between threads: it holds functions, which cannot be copied

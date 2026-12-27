@@ -17,6 +17,7 @@ import { attachMesh, checkAbort, makeSolution, scalar, StageTimer } from '../com
 import { bodiesOf, requireHeld } from '../common/determined.ts';
 import { MU0 } from '../electrostatics/index.ts';
 import { refNodes } from '../elastic/index.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 type Cx = [number, number];
 const mul = (a: Cx, b: Cx): Cx => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
@@ -109,7 +110,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
       }
     }
     for (const v of nodes) mark[v] = -1;
-    return { owner, label, held, cells, facets: null, Ls: 0, current, nodes: Int32Array.from(nodes), qs: Float64Array.from(qs), ql: Float64Array.from(ql), Ys, Yl };
+    return { ...FRESH, owner, label, held, cells, facets: null, Ls: 0, current, nodes: Int32Array.from(nodes), qs: Float64Array.from(qs), ql: Float64Array.from(ql), Ys, Yl };
   };
   const touchesAxis = (cells: Int32Array): boolean => { for (const e of cells) for (let a = 0; a < k; a++) if (Math.abs(m.nodes[2 * conn[k * e + a]!]!) <= axisTol) return true; return false; };
   let rMax = 0, zLo = Infinity, zHi = -Infinity;
@@ -514,7 +515,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: who, coils: p.coils, freqs: p.freqs, n } }), fields,
     ...(dc ? {} : { steps: { kind: 'freq' as const, values: Float64Array.from(steps), unit: 'Hz' } }), scalars,
-    stats: { dof: nf + loose.length, nnz: R.pat.nnz, solver: 'complex LDL^T', residual: resMax }, timer,
+    stats: { ...FRESH, dof: nf + loose.length, nnz: R.pat.nnz, solver: 'complex LDL^T', residual: resMax }, timer,
   });
   attachMesh(sol, m);
   return Object.assign(sol, notes.length ? { notes } : {});

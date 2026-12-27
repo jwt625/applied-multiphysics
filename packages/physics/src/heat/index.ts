@@ -21,6 +21,7 @@ import { compileField, dependsOnTime, evalField, spaceOf, type FieldFn, type Fie
 import { assembleInlet, assembleKernel, checkFlow, facetKey, KernelSolver, type ConductivityLaw, type FlowSides, type HeatFlow, type Kernel } from './general.ts';
 import { bdf2 as bdf2Coefficients, growingSteps, LOAD_LIMIT, loadError, timeAtLevel } from './steps.ts';
 import { heatExtras, heatReasons, type HeatExtrasContext } from './spec.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** Stefan-Boltzmann constant, W m^-2 K^-4 (CODATA 2018, exact in the 2019 SI: 2 pi^5 k^4 / (15 h^3 c^2)). */
 export const SIGMA_SB = 5.670374419e-8;
@@ -410,7 +411,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
   const held = (r: Float64Array, scale: number): { fixed: number; gross: number } => {
     let fixed = 0, gross = 0; perFixed = {};
     for (const v of S.fixedNodes) { const q = -r[v]! * scale, id = lastOn.get(v); fixed += q; gross += Math.abs(q); if (id !== undefined) perFixed[id] = (perFixed[id] ?? 0) + q; }
-    return { fixed, gross };
+    return { ...FRESH, fixed, gross };
   };
   const powers = (T: Float64Array, t: number, a: number, hist: Float64Array | null, rhs: Float64Array): Powers => {
     const by = (k: Path): number => S.path!.F(k, t) - dot(S.path!.out[k], T);
@@ -420,7 +421,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     const rr = new Float64Array(n); radiate?.(T, t, rr, null);
     const fixed = held(r, 1);
     const st = new Float64Array(n); if (a && hist) { mulAdd(S.pat, S.M!, T, a, st); mulAdd(S.pat, S.M!, hist, -1, st); }
-    return { source: by('source'), flux: by('flux'), convection: by('convection'), radiation: -sumOf(rr), exchange: by('exchange'), flow: by('inlet') - carried, ...fixed, stored: sumOf(st) };
+    return { ...FRESH, source: by('source'), flux: by('flux'), convection: by('convection'), radiation: -sumOf(rr), exchange: by('exchange'), flow: by('inlet') - carried, ...fixed, stored: sumOf(st) };
   };
   const inSum = (w: Powers): number => POWER_PATHS.reduce((s, k) => s + w[k], 0);
   // sum of the absolute terms behind the powers: below 1e-13 of it a power is round-off
@@ -601,7 +602,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     timer,
   });
   attachMesh(sol, m);
-  return Object.assign(sol, { detail: { ...(times ? { times } : {}), newton, dof, solver: kind, ...(solver ? { change, residual } : {}),
+  return Object.assign(sol, { detail: { ...(times ? { times } : {}), newton, dof, solver: kind, ...(solver ? { ...FRESH, change, residual } : {}),
     ...(readers.length ? { response: { t: Float64Array.from(clock), y: Object.fromEntries(readers.map((q) => [q.r.id, Float64Array.from(q.y)])) } } : {}) }, T, ...(notes.length ? { notes } : {}) });
 }
 
