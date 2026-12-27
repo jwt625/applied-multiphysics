@@ -34,7 +34,7 @@ with a source is in the materials library, so E, nu and rho are labelled numbers
 2.2 % (meander), about 2 % (ring). Every plot and table has values; previews made and looked at; web tests 297 pass. The m sweep of the ring takes about 100 s.
 
 2026-12-27 15:04 PST: main merged (copies, animation, saved views); no file of geometry, mesh or solver changed with it. Copies of a sector added to the array: each copy is turned with its
-vectors and lighting; hover, picking, slices, isosurfaces and arrows follow. Test: every border between neighbours is continuous, also the one that closes the ring.
+vectors and lighting. Hover, picking, slices, isosurfaces and arrows have the same turn in the code but were not tried on a ring in the browser. Test: every border between neighbours is continuous, also the one that closes the ring.
 Seen in the browser: rows of 20 cells and the ring at m = 3 show opposite shapes at 0 and 180 degrees of the period. Saving a GIF works for all three.
 The sweep of the ring now runs from m = 12 down to 3, so that the view ends on m = 3; m = 0 to 2 can be typed in.
 Not done: following bands from k = 0 to the first point fails in the meander model (nine points are too coarse there), so its curves start anew at the second point.
