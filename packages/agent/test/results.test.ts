@@ -48,6 +48,9 @@ test('show_plot: navigation (trail, no op), unknown plot and missing host hook n
   assert.equal(fx.log.ops.length, 0);
   assert.equal(headJson(txt(await fx.session.execute('show_plot', { plot: 'sxx_surf' })))?.error, 'unknown_plot', 'an item is not a plot group');
   const nav = { ...fx.nav, focusNode: fx.nav.focusNode.bind(fx.nav), openSettings: fx.nav.openSettings.bind(fx.nav), highlightSelection: fx.nav.highlightSelection.bind(fx.nav), setCamera: fx.nav.setCamera.bind(fx.nav), setViewMode: fx.nav.setViewMode.bind(fx.nav), screenshot: fx.nav.screenshot.bind(fx.nav), showPlot: undefined };
+  // a plot of a study that is not solved is opened, and the answer says that nothing is drawn
+  const s3 = new AgentSession({ log: fx.log, registry: fx.registry, memory: fx.memory, nav: { ...nav, showPlot: () => ({ ok: true, message: "study 'b' is not solved in this session" }) }, sessionId: 'r3d' });
+  const r3 = await s3.execute('show_plot', { plot: 'sxx' }); assert.equal(r3.isError, false); assert.equal(headJson(txt(r3))?.notDrawn, "study 'b' is not solved in this session"); assert.equal(headJson(txt(r))?.notDrawn, undefined);
   const s2 = new AgentSession({ log: fx.log, registry: fx.registry, memory: fx.memory, nav, sessionId: 'r3c' });
   assert.equal(headJson(txt(await s2.execute('show_plot', { plot: 'sxx' })))?.error, 'show_plot_unavailable');
   assert.equal(headJson(txt(await s2.execute('evaluate', { node: 'kt' })))?.error, 'no_results_host');

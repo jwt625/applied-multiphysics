@@ -43,7 +43,7 @@
 	import { resolveQuantity, resultsOf, singleStep } from '@amp/spec';
 	import { scopeOf } from '../engine/spec-adapter';
 	import { resultsClient, runOf } from '../results/api';
-	import { enabledItems, fieldRef, overlay2d, plotGroup, type Overlay2D } from '../results/plot-data';
+	import { baseField, enabledItems, fieldRef, openingItem, overlay2d, plotGroup, type Overlay2D } from '../results/plot-data';
 	import { componentExpr, cutLineEndPatch, cutLinePatch, cutPointPatch, nodeAt, quickViewPatch, type PlotCtx } from '../results/plot-ops';
 	import { colormapLut, CYCLIC } from './colormaps';
 	import { COMPLEX_PARTS, PART_LABEL, PART_TIP, complexPart, complexVectorValue, groupComplex, instNorm, latticeStats, partLabel, peakAbs, peakAbsVector, wrapPhase, type ComplexPart } from './complex';
@@ -192,7 +192,10 @@
 	 * exterior), else the first contour */
 	const gBase = $derived(gItems.find((i) => i.type === 'surface' || (g3 && i.type === 'volume')) ?? gItems.find((i) => i.type === 'contour') ?? null);
 	const physIds = $derived(((s.model.data as { physics?: Array<{ id?: unknown }> } | null)?.physics ?? []).map((p) => String(p.id ?? '')));
-	const gRef = $derived(gBase && s.solution ? fieldRef(gBase.expr, s.solution.fields, physIds, !!s.mesh?.axisym) : null);
+	const gField = $derived(baseField(s.model.data, g2, gBase?.expr, s.solution, s.solvedStudy, physIds, !!s.mesh?.axisym));
+	const gRef = $derived(gField.ref);
+	/** the study the group reads when it is not the solved one: nothing is drawn */
+	const gOther = $derived(gField.other);
 	/** expression (not a field reference) of the base item, evaluated at the mesh nodes in the post worker (R3 adapter) */
 	let gNodal = $state.raw<{ key: string; meshHash: string; f: FieldData; unit: string; continuous: boolean } | null>(null);
 	let gErr = $state('');
@@ -206,7 +209,7 @@
 	let gTok = 0;
 	$effect(() => {
 		const b = gBase, g = g2, so = s.solution, me = s.mesh, data = s.model.data, key = gKey, st = reqStep;
-		if (!b || !g || gRef || gDsType !== 'solution' || !so || !me || so.meshHash !== me.hash) { gNodal = null; gErr = ''; return; }
+		if (!b || !g || gRef || gOther || gDsType !== 'solution' || !so || !me || so.meshHash !== me.hash) { gNodal = null; gErr = ''; return; }
 		if (gNodal?.key === key) return;
 		// the old values are dropped at once: an older expression, step or mesh is never drawn under the new label
 		gNodal = null;
@@ -301,9 +304,10 @@
 	};
 	/** volume items of 3D plot groups (the 3D view colours their exterior; the spec's surfaceItems lists surfaces only) */
 	const volumeItems = $derived(resultsOf(s.model.data).plots.filter((p) => p.type === 'plot3d' && p.enabled !== false)
-		.flatMap((p) => enabledItems(p).filter((i) => i.type === 'volume' && typeof i.expr === 'string').map((i) => ({ expr: String(i.expr), step: singleStep(i.steps ?? p.steps) }))));
-	/** the spec's own 2D / 3D surface or 3D volume plot names the field to open on (audit M6) */
-	const plotResult = $derived([...surfaceItems(resultsSpec), ...volumeItems].find((r) => plotKeyOf(r.expr) !== undefined) ?? null);
+		.flatMap((p) => enabledItems(p).filter((i) => i.type === 'volume' && typeof i.expr === 'string').map((i) => ({ group: p.id, expr: String(i.expr), step: singleStep(i.steps ?? p.steps) }))));
+	/** the spec's own 2D / 3D surface or 3D volume plot names the field to open on (audit M6): a plot of the solved study,
+	 *  else the quantity of another study's plot, without its step */
+	const plotResult = $derived(openingItem(s.model.data, [...surfaceItems(resultsSpec), ...volumeItems].filter((r) => plotKeyOf(r.expr) !== undefined), s.solvedStudy));
 	/** a field with one value everywhere (e.g. a prescribed uniform temperature driving a thermal-expansion load) */
 	const constantField = (f: FieldData | undefined) => { if (!f) return true; const d = f.data; for (let i = 1; i < d.length; i++) if (d[i] !== d[0]) return false; return true; };
 	const drawableSpace = (f: FieldData | null | undefined) => !!f && (f.space === 'H1P1' || f.space === 'H1P2' || f.space === 'DG0');
@@ -775,7 +779,7 @@
 		if (!gd?.seg) return [];
 		return [{ id: 'cl:from', x: gd.seg[0], y: gd.seg[1], tip: `drag: ${gd.id} start (one operation per drag)` }, { id: 'cl:to', x: gd.seg[2], y: gd.seg[3], tip: `drag: ${gd.id} end (one operation per drag)` }];
 	});
-	const pctx = (): PlotCtx => ({ data: s.model.data, mesh: s.mesh, sol: s.solution });
+	const pctx = (): PlotCtx => ({ data: s.model.data, mesh: s.mesh, sol: s.solution, study: s.solvedStudy });
 	let dragT = 0;
 	function handle(id: string, x: number, y: number, phase: 'move' | 'end') {
 		if (!id.startsWith('cl:')) { onhandle?.(id, x, y, phase); return; }
@@ -799,7 +803,7 @@
 	const shownExpr = $derived.by(() => {
 		if (g2) return typeof gBase?.expr === 'string' ? gBase.expr : null;
 		if (!field || eigen || !exprName) return null;
-		const ph = field.physics ?? physIds[0] ?? '';
+		const ph = field.physics ?? shownPhysics[0] ?? physIds[0] ?? '';
 		return componentExpr(ph, exprName, field.components > 1 ? comp : -1, field.components, !!mesh?.axisym);
 	});
 	/** solution field name of the shown quantity (complex parts: Re, Im and |.| are fields; phase and Re(u e^(j phi)) are not) */
@@ -864,7 +868,7 @@
 		return [(b.hi[0] - b.lo[0]) / 2, (b.hi[1] - b.lo[1]) / 2, (b.hi[2] - b.lo[2]) / 2];
 	});
 	const nodal3 = $derived(is3d && !rev && mesh?.dim === 3 && sol && field && (field.space === 'H1P1' || field.space === 'H1P2') ? field : null);
-	const dispField = $derived(is3d && sol ? pickStep(sol.fields.filter((f) => f.components === 3 && f.unit === 'm' && (f.space === 'H1P1' || f.space === 'H1P2')), field?.step ?? step).field : null);
+	const dispField = $derived(is3d && sol && !gOther ? pickStep(sol.fields.filter((f) => f.components === 3 && f.unit === 'm' && (f.space === 'H1P1' || f.space === 'H1P2')), field?.step ?? step).field : null);
 	/** revolved magnitude of a real eigenmode: |E(t)| = |E| |cos(w t)| (exact for a lossless real mode) */
 	const animAbs = $derived(rev && eigen && comp < 0);
 	const canAnimate = $derived(drawable && ((eigen && (signedField || !!dispField || animAbs)) || !!pair || (!eigenSol && nSteps > 1)));
@@ -1243,9 +1247,9 @@
 		<DrivenInset w={wave} view={inset} step={field?.step ?? step} top={topH + 12} onclose={() => (inset = 'none')} />
 	{/if}
 	{#if mode === 'results'}
-		<GfxNotes missing={stepErr} missingTip={g2 ? `Choose another ${eigenSol ? 'mode in the Modes table, or another step' : 'step'} in the settings of this plot` : undefined} errs={groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
+		<GfxNotes missing={stepErr} missingTip={g2 ? `Choose another ${eigenSol ? 'mode in the Modes table, or another step' : 'step'} in the settings of this plot` : undefined} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
 	{/if}
-	<GfxStatus {s} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8} />
+	<GfxStatus {s} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8} />
 
 	{#if cb}
 		<Colorbar colormap={cb.cm} reverse={cmRev} min={cb.min} max={cb.max} scale={cb.scale} label={cb.label} unit={cb.unit} note={cb.note} rule={mode === 'results' ? (manualRange ? 'manual' : rule) : 'full'} scoped={mode === 'results' && !!rangeBox} levels={'levels' in cb ? ((cb.levels as number[] | undefined) ?? []) : []} />

@@ -16,14 +16,15 @@ import { parseYaml, resolveParams, resultsOf, singleStep } from '@amp/spec';
 import { prepareRun, runStudy } from '@amp/physics';
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
 import { adhocSpec, evalDataset, evalNodal, evalTable, NOT_SELECTED, type AdapterRun } from '../src/lib/results/adapter.ts';
-import { enabledItems, fieldRef, overlay2d, plot1dData } from '../src/lib/results/plot-data.ts';
-import type { ResultsClient, ResultsRun } from '../src/lib/results/api.ts';
+import { baseField, enabledItems, overlay2d, plot1dData } from '../src/lib/results/plot-data.ts';
+import { runStudies, type ResultsClient, type ResultsRun } from '../src/lib/results/api.ts';
+import { datasetStudy, notSolvedText, plotUnsolved, unsolvedStudy } from '../src/lib/state/study-results.ts';
 import { pickStep, stepsIn } from '../src/lib/gfx/step-pick.ts';
 import { modeTable } from '../src/lib/state/modes.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), SIMS = join(ROOT, 'sims');
 export interface PlotFault { study: string; plot: string; item: string; step: number; message: string }
-export interface PlotCheck { id: string; coarse: number; studies: Array<{ id: string; steps: string; plots: number; tables: number; /** fields that do not have every step of the solution */ fewer: string[] }>; faults: PlotFault[] }
+export interface PlotCheck { id: string; coarse: number; studies: Array<{ id: string; steps: string; plots: number; tables: number; /** plots and tables of the studies that are not solved, each with its message */ other: number; /** fields that do not have every step of the solution */ fewer: string[] }>; faults: PlotFault[] }
 
 /** The results client of the workbench, answered in this process. */
 export function localClient(): ResultsClient {
@@ -37,7 +38,8 @@ export function localClient(): ResultsClient {
 }
 
 /** The rules of the view and of the Modes table that are checked; a test puts a wrong one in to see that it is found. */
-export interface ViewRules { pick: typeof pickStep; modes: typeof modeTable }
+export interface ViewRules { pick: typeof pickStep; modes: typeof modeTable; base: typeof baseField }
+const VIEW: ViewRules = { pick: pickStep, modes: modeTable, base: baseField };
 
 /** Fields of the 2D and 3D view: at each step of the solution the view draws the values stored for that step, those of a
  *  field that holds for all steps, or a message. Never the values of another step. */
@@ -67,8 +69,46 @@ export function checkModes(sol: Solution, modes: ViewRules['modes'] = modeTable)
 	return out;
 }
 
+/** Plots and tables of the studies that are not solved: each says so, and none shows a value. A field of the same name in the
+ *  solved study is not theirs. */
+export async function checkOthers(spec: any, study: string, sol: Solution, mesh: Mesh, rules: ViewRules = VIEW): Promise<{ faults: PlotFault[]; other: number }> {
+	const run: AdapterRun = { key: study, solution: sol, mesh, params: resolveParams(spec.params).scope as AdapterRun['params'], studies: runStudies(spec, study), label: '' }, rc = localClient(), r = resultsOf(spec), faults: PlotFault[] = [];
+	const physics = (spec.physics as Array<{ id: string }>).map((p) => p.id), at = sol.steps ? { step: 0 } : {};
+	let other = 0;
+	const need = (plot: string, item: string, want: string, got: string | undefined, shows: string): void => { if (!got?.includes(notSolvedText(want))) faults.push({ study, plot, item, step: -1, message: got ? `reads study ${want}, which is not solved, and says: ${got}` : `reads study ${want}, which is not solved, and ${shows}` }); };
+	for (const g of r.plots.filter((x) => x.enabled !== false && plotUnsolved(spec, x.id, study).length)) {
+		other++;
+		const items = enabledItems(g);
+		if (g.type === 'plot1d') {
+			const errors = (await plot1dData(rc, spec, g, run as unknown as ResultsRun)).errors;
+			for (const it of items) { const e = r.evaluations.find((x) => x.id === r.tables.find((t) => t.id === it.table)?.from), want = unsolvedStudy(spec, it.data ?? e?.data ?? g.data, study); if (want) need(g.id, it.id, want, errors.find((x) => x.id === it.id)?.message, 'draws a line'); }
+			continue;
+		}
+		const want = unsolvedStudy(spec, g.data, study)!;
+		for (const it of items.filter((i) => ['surface', 'contour', 'volume'].includes(i.type) && typeof i.expr === 'string')) {
+			const b = rules.base(spec, g, it.expr, sol, study, physics, !!mesh.axisym);
+			if (b.other !== want) need(g.id, it.id, want, undefined, b.ref ? `draws ${b.ref.name} of study ${study}` : 'the view does not say so');
+			need(g.id, it.id, want, evalNodal(spec, it.expr!, run, { ...(g.data ? { dataset: String(g.data) } : {}), ...at }).error, 'has values');
+		}
+		if (mesh.dim !== 2) continue;
+		const over = items.filter((i) => ['maxmin', 'point', 'line', 'arrow'].includes(i.type));
+		if (!over.length) continue;
+		const errors = (await overlay2d(rc, spec, { ...g, items: over }, run as unknown as ResultsRun, () => '#000', { unit: 'm', f: 1 }, at)).errors;
+		for (const it of over) need(g.id, it.id, unsolvedStudy(spec, it.data ?? g.data, study) ?? want, errors.find((x) => x.id === it.id)?.message, 'draws a mark');
+	}
+	for (const e of r.evaluations.filter((x) => x.enabled !== false)) {
+		const want = unsolvedStudy(spec, e.data, study);
+		if (!want) continue;
+		other++;
+		const t = evalTable(spec, e.id, [run]), said = [...t.errors, ...t.rows.flatMap((x) => x.errors)].find((x) => x?.includes(notSolvedText(want)));
+		if (t.rows.some((x) => x.cells.some((v, k) => typeof v === 'number' && t.columns[k]?.key !== undefined && datasetStudy(spec, enabledItems(e as unknown as Parameters<typeof enabledItems>[0]).find((i) => i.id === t.columns[k]!.key)?.data ?? e.data) === want && enabledItems(e as unknown as Parameters<typeof enabledItems>[0]).some((i) => i.id === t.columns[k]!.key)))) need(e.id, '', want, undefined, 'the table shows a number');
+		else need(e.id, '', want, said ?? undefined, 'the table does not say so');
+	}
+	return { faults, other };
+}
+
 /** Every plot group and table of one solved study, at every step. */
-export async function checkPlots(spec: any, study: string, sol: Solution, mesh: Mesh, rules: ViewRules = { pick: pickStep, modes: modeTable }): Promise<{ faults: PlotFault[]; plots: number; tables: number; fewer: string[] }> {
+export async function checkPlots(spec: any, study: string, sol: Solution, mesh: Mesh, rules: ViewRules = VIEW): Promise<{ faults: PlotFault[]; plots: number; tables: number; fewer: string[]; other: number }> {
 	const run: AdapterRun = { key: study, solution: sol, mesh, params: resolveParams(spec.params).scope as AdapterRun['params'], studies: [study], label: '' }, rc = localClient(), r = resultsOf(spec), faults: PlotFault[] = [];
 	const rootOf = (d: unknown): string | undefined => { let x = r.datasets.find((q) => q.id === d) as { type: string; data?: string } | undefined; while (x && x.type !== 'solution') x = r.datasets.find((q) => q.id === x!.data) as typeof x; return x?.data; };
 	const n = sol.steps?.values.length ?? 1, physics = (spec.physics as Array<{ id: string }>).map((p) => p.id);
@@ -83,7 +123,7 @@ export async function checkPlots(spec: any, study: string, sol: Solution, mesh: 
 			for (const it of items.filter((i) => ['surface', 'contour', 'volume'].includes(i.type))) {
 				if (typeof it.expr !== 'string' || (it.steps ?? g.steps) !== undefined && step) continue;
 				// a plain field is drawn by the view itself (checkFields); here: the plot's own step is one the field has
-				const st = it.steps ?? g.steps, ref = fieldRef(it.expr, sol.fields, physics, !!mesh.axisym), plain = ref ? sol.fields.filter((f) => f.name === ref.name && (ref.physics === undefined || f.physics === ref.physics)) : sol.fields.filter((f) => it.expr === `${f.physics ?? physics.find((p) => (it.expr as string).startsWith(`${p}.`))}.${f.name}`);
+				const st = it.steps ?? g.steps, ref = rules.base(spec, g, it.expr, sol, study, physics, !!mesh.axisym).ref, plain = ref ? sol.fields.filter((f) => f.name === ref.name && (ref.physics === undefined || f.physics === ref.physics)) : sol.fields.filter((f) => it.expr === `${f.physics ?? physics.find((p) => (it.expr as string).startsWith(`${p}.`))}.${f.name}`);
 				if (plain.length) {
 					const own = singleStep(st as Parameters<typeof singleStep>[0]);
 					if (own !== undefined) { const { field, missing } = rules.pick(plain, own, it.expr); if (!field) fault(it.id, step, missing || 'nothing is drawn'); else if (field.step !== undefined && field.step !== (own === 'last' ? stepsIn(plain).at(-1) : own)) fault(it.id, step, `shows step ${field.step} instead of ${own}`); }
@@ -101,12 +141,13 @@ export async function checkPlots(spec: any, study: string, sol: Solution, mesh: 
 		for (const m of t.errors) faults.push({ study, plot: e.id, item: '', step: -1, message: m });
 		t.rows.forEach((row) => row.errors.forEach((m, k) => { if (m && m !== NOT_SELECTED) faults.push({ study, plot: e.id, item: t.columns[k]!.key, step: row.step, message: m }); }));
 	}
+	const o = await checkOthers(spec, study, sol, mesh, rules); faults.push(...o.faults);
 	for (const x of checkFields(sol, rules.pick)) faults.push({ study, plot: 'field view', item: x.name, step: x.step, message: x.message });
 	for (const x of checkModes(sol, rules.modes)) faults.push({ study, plot: 'Modes table', item: x.name, step: x.step, message: x.message });
 	const by = new Map<string, FieldData[]>();
 	for (const f of sol.fields) { const k = f.physics ? `${f.physics}.${f.name}` : f.name; by.set(k, [...(by.get(k) ?? []), f]); }
 	const fewer = [...by].filter(([, fs]) => fs.length < n).map(([k, fs]) => `${k}: ${fs.every((f) => f.step === undefined) ? 'no steps' : `steps ${fs.map((f) => f.step ?? '-').join(' ')}`}`);
-	return { faults, plots, tables, fewer };
+	return { faults, plots, tables, fewer, other: o.other };
 }
 
 export async function checkModel(id: string, coarse: number): Promise<PlotCheck> {
@@ -114,8 +155,8 @@ export async function checkModel(id: string, coarse: number): Promise<PlotCheck>
 	for (const st of spec.studies as Array<{ id: string; type: string; enabled?: boolean; physics: string[] }>) {
 		if (st.enabled === false || st.type === 'parametric') continue;   // a sweep solves another study again and again
 		const ctx = await prepareRun({ spec, physicsId: st.physics[0]!, studyId: st.id, hFactor: coarse, level: 0 } as Parameters<typeof prepareRun>[0]) as any, sol = await runStudy(ctx, { studyId: st.id }) as Solution;
-		const { faults, plots, tables, fewer } = await checkPlots(spec, st.id, sol, ctx.mesh as Mesh);
-		out.studies.push({ id: st.id, steps: sol.steps ? `${sol.steps.values.length} ${sol.steps.kind}` : 'none', plots, tables, fewer }); out.faults.push(...faults);
+		const { faults, plots, tables, fewer, other } = await checkPlots(spec, st.id, sol, ctx.mesh as Mesh);
+		out.studies.push({ id: st.id, steps: sol.steps ? `${sol.steps.values.length} ${sol.steps.kind}` : 'none', plots, tables, other, fewer }); out.faults.push(...faults);
 	}
 	return out;
 }
@@ -136,16 +177,16 @@ async function main(argv: string[]): Promise<number> {
 	const ids = positionals.length ? positionals : readdirSync(SIMS).filter((f) => f.endsWith('.yaml')).map((f) => f.replace('.yaml', '')).sort();
 	mkdirSync(join(ROOT, 'logs'), { recursive: true });
 	const log = join(ROOT, 'logs', `plot-check-${new Date().toISOString().slice(0, 19).replace(/[-:]/g, '')}.jsonl`);
-	let failed = 0, plots = 0, tables = 0; const bad: string[] = [];
+	let failed = 0, plots = 0, tables = 0, other = 0; const bad: string[] = [];
 	for (const id of ids) {
 		let r = await child(id, coarse, seconds);
 		if (typeof r === 'string' && coarse !== 1) r = await child(id, 1, seconds);
 		appendFileSync(log, `${JSON.stringify(typeof r === 'string' ? { id, error: r } : r)}\n`);
 		if (typeof r === 'string') { failed++; process.stdout.write(`not solved  ${id}: ${r}\n`); continue; }
-		for (const s of r.studies) { plots += s.plots; tables += s.tables; if (s.fewer.length) process.stdout.write(`fewer steps ${id} ${s.id} (${s.steps}): ${s.fewer.join('; ')}\n`); }
+		for (const s of r.studies) { plots += s.plots; tables += s.tables; other += s.other; if (s.fewer.length) process.stdout.write(`fewer steps ${id} ${s.id} (${s.steps}): ${s.fewer.join('; ')}\n`); }
 		for (const f of r.faults) { bad.push(id); process.stdout.write(`ERROR       ${id} ${f.study} ${f.plot}${f.item ? `.${f.item}` : ''}${f.step >= 0 ? ` at step ${f.step}` : ''}: ${f.message}\n`); }
 	}
-	process.stdout.write(`${ids.length} models, ${plots} plots and ${tables} evaluation groups at every step: ${new Set(bad).size} models with an error, ${failed} not solved\nlog: logs/${log.split('/').at(-1)}\n`);
+	process.stdout.write(`${ids.length} models, ${plots} plots and ${tables} evaluation groups at every step, ${other} of studies that are not solved: ${new Set(bad).size} models with an error, ${failed} not solved\nlog: logs/${log.split('/').at(-1)}\n`);
 	return bad.length ? 2 : failed ? 1 : 0;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e: Error) => { process.stderr.write(`${e.stack ?? e.message}\n`); process.exitCode = 1; });

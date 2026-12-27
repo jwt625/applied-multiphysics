@@ -9,7 +9,7 @@
 // discontinuous expressions (d(), DG0) stay visible.
 import { resultsOf, units, type PlotGroup, type PlotItem } from '@amp/spec';
 import { lengthUnit, unitLabel } from '../gfx/units.ts';
-import { datasetStudy } from '../state/study-results.ts';
+import { datasetStudy, unsolvedStudy } from '../state/study-results.ts';
 import { sweepSeries, type SweepLike } from '../state/sweep.ts';
 import { quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
 import type { Mesh } from '@amp/spec/types';
@@ -305,4 +305,19 @@ export function fieldRef(expr: string | undefined, fields: ReadonlyArray<{ name:
 	const names = axisym ? (f.components === 3 ? ['r', 'phi', 'z'] : ['r', 'z']) : ['x', 'y', 'z'];
 	const c = names.indexOf(m[3]);
 	return c >= 0 && c < f.components ? { name: f.name, comp: c, ...ph } : null;
+}
+
+/** What a 2D or 3D group draws for its base expression: a field of the shown solution (`ref`), nothing because the group
+ *  reads a study that is not the solved one (`other`: a field of the same name there is not the field of this group), or,
+ *  with neither, an expression for the results adapter. */
+export function baseField(data: unknown, g: PlotGroup | null, expr: string | undefined, sol: { fields: ReadonlyArray<{ name: string; components: number; physics?: string }> } | null, solved: string | null | undefined, physics: string[], axisym: boolean): { ref: ReturnType<typeof fieldRef>; other: string | null } {
+	const other = g && sol ? unsolvedStudy(data, g.data, solved) : null;
+	return { ref: g && sol && !other ? fieldRef(expr, sol.fields, physics, axisym) : null, other };
+}
+
+/** The plot item that names the field and step the quick view opens on, of `items` whose field the solution has: the first
+ *  of a plot of the solved study; else the first of all, which names the quantity only, since its step counts in another study. */
+export function openingItem<T extends { group: string; expr: string; step?: number | 'last' }>(data: unknown, items: T[], solved: string | null | undefined): T | null {
+	const own = items.find((r) => !unsolvedStudy(data, plotGroup(data, r.group)?.data, solved));
+	return own ?? (items[0] ? { ...items[0], step: undefined } : null);
 }

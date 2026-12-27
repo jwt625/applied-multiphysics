@@ -23,6 +23,24 @@ export function datasetStudy(data: unknown, datasetId: unknown): string | null {
 	return null;
 }
 
+/** Study a dataset reads when the run of `solved` does not answer for it (its values would be those of another study), else null. */
+export function unsolvedStudy(data: unknown, datasetId: unknown, solved: string | null | undefined): string | null {
+	const st = datasetStudy(data, datasetId);
+	return st !== null && !runStudies(data, solved).includes(st) ? st : null;
+}
+
+/** The studies a plot group reads that the run of `solved` does not answer for; its enabled items only. */
+export function plotUnsolved(data: unknown, plot: string | null | undefined, solved: string | null | undefined): string[] {
+	const own = plotStudies(data, true).find((g) => g.id === plot)?.studies ?? [], ok = runStudies(data, solved);
+	return [...new Set(own)].filter((x) => !ok.includes(x));
+}
+
+/** The open plot read a study that was not solved, and the run of `now` answers for all it reads. */
+export const plotWaited = (data: unknown, plot: string | null | undefined, before: string | null | undefined, now: string | null | undefined): boolean => plotUnsolved(data, plot, before).length > 0 && plotUnsolved(data, plot, now).length === 0;
+
+/** The words the results adapter uses for an expression, for a plot drawn without it. */
+export const notSolvedText = (study: string): string => `study '${study}' is not solved in this session`;
+
 /** Headline item ids the run of `solved` answers for, and the left-out items with the study each needs. */
 export function headlineSplit(data: unknown, solved: string | null | undefined): { show: Set<string>; other: Array<{ id: string; study: string }> } {
 	const results = isObj(data) ? data.results : undefined;
@@ -54,12 +72,12 @@ export function openingStudy(data: unknown): string | null {
 }
 
 /** Enabled plot groups with the studies they read (a table plot reads the study of its evaluation). */
-function plotStudies(data: unknown): Array<{ id: string; type: string; studies: string[] }> {
+function plotStudies(data: unknown, enabledItems = false): Array<{ id: string; type: string; studies: string[] }> {
 	const res = isObj(data) && isObj(data.results) ? data.results : {}, out: Array<{ id: string; type: string; studies: string[] }> = [];
 	const ofTable = (id: unknown) => { const t = arr(res.tables).find((x) => x.id === id); return arr(res.evaluations).find((x) => x.id === t?.from)?.data; };
 	for (const g of arr(res.plots)) {
 		if (g.enabled === false || typeof g.id !== 'string') continue;
-		const ids = [g.data, ...(g.type === 'plot1d' ? arr(g.items).map((i) => i.data ?? ofTable(i.table)) : [])];
+		const ids = [g.data, ...(g.type === 'plot1d' ? arr(g.items).filter((i) => !enabledItems || i.enabled !== false).map((i) => i.data ?? ofTable(i.table)) : [])];
 		out.push({ id: g.id, type: String(g.type), studies: ids.map((x) => datasetStudy(data, x)).filter((x) => x !== null) });
 	}
 	return out;

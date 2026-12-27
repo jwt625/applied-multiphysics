@@ -510,7 +510,7 @@ export class AgentSession {
         if (!n || n.section !== 'plots' || n.parent) return fail('unknown_plot', { plot: x.plot }, 'spec');
         if (!this.nav.showPlot) return fail('show_plot_unavailable');
         const r = await this.nav.showPlot(x.plot);
-        return r.ok ? ok({ plot: x.plot }) : fail('ui_refused', { message: r.message ?? '' }, 'ui');
+        return r.ok ? ok({ plot: x.plot, ...(r.message ? { notDrawn: r.message } : {}) }) : fail('ui_refused', { message: r.message ?? '' }, 'ui');
       }
       case 'focus_node':
       case 'open_settings': {

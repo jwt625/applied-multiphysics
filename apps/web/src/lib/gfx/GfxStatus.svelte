@@ -6,10 +6,13 @@
 	import type { FieldData } from '@amp/spec/types';
 	import type { Session } from '../workbench/session.svelte';
 	import { fmtMs } from './ticks';
+	import SolveStudy from './SolveStudy.svelte';
 
-	let { s, mode, hasSol, field, drawable, invalid, stale, coarse, running, longRun, now, meshChanged, grp, showGroupBadges, top = 36 }: {
+	let { s, mode, hasSol, field, drawable, invalid, stale, coarse, running, longRun, now, meshChanged, grp, showGroupBadges, top = 36, needs = null }: {
 		s: Session; mode: 'geometry' | 'mesh' | 'results'; hasSol: boolean; field: FieldData | null; drawable: boolean; invalid: string[]; stale: boolean; coarse: boolean;
 		running: boolean; longRun: boolean; now: number; meshChanged: boolean; grp: { id: string; type: string; enabled?: boolean } | null; showGroupBadges: boolean;
+		/** study the shown plot group reads when it is not the solved one */
+		needs?: string | null;
 		/** px from the top (below the wrapping toolbar) */
 		top?: number;
 	} = $props();
@@ -53,6 +56,8 @@
 			<div class="dim">not computed: Compute runs the registered physics module</div>
 		{/if}
 	</div>
+{:else if mode === 'results' && hasSol && needs}
+	<div class="unav"><SolveStudy {s} study={needs} /></div>
 {:else if mode === 'results' && hasSol && field && !drawable}
 	<div class="unav"><div class="na">Field {field.name} ({field.space}): no display yet</div><div class="dim">the viewer draws nodal (H1) and per-cell (DG0) fields; {field.space} needs an H1 projection from @amp/physics or Nedelec evaluation in @amp/post</div></div>
 {/if}

@@ -522,7 +522,8 @@ export class Session {
 		this.pointLoading = -1;
 		this.active = -1;
 		this.solution = null;
-		this.solvedStudy = this.chosenStudy;
+		// the default run of a sweep over a study that is not the first one says so: null stands for the first
+		this.solvedStudy = this.chosenStudy ?? (par.inner === studiesOf(this.model.data)[0]?.id ? null : par.id);
 		this.sweep = { studyId: par.id, innerId: par.inner, axes, points, spec, done: 0, startedAt: t0 };
 		this.status = 'solving';
 		this.runStart = t0;

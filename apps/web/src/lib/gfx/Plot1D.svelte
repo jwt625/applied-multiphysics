@@ -9,6 +9,8 @@
 	import { plot1dData, plotGroup, type Plot1DData } from '../results/plot-data';
 	import { resultsClient, runOf } from '../results/api';
 	import { fmtMs } from './ticks';
+	import SolveStudy from './SolveStudy.svelte';
+	import { plotUnsolved } from '../state/study-results';
 
 	let { s, group, data = null, onms }: { s: Session; group: string; /** spec data to plot (a drag preview passes its own) */ data?: unknown; onms?: (ms: number) => void } = $props();
 	const spec = $derived(data ?? s.model.data);
@@ -42,6 +44,8 @@
 			} finally { if (t === tok) busy = false; }
 		})();
 	});
+	/** a study that the group reads and that is not solved */
+	const needs = $derived(s.solution && out?.errors.length ? (plotUnsolved(spec, group, s.solvedStudy)[0] ?? null) : null);
 	const stale = $derived(!!s.solution && s.staleSolution);
 	const note = $derived(out ? [...out.notes, `${fmtMs(out.ms)}`].join('; ') : '');
 </script>
@@ -54,6 +58,7 @@
 	{/if}
 	{#if out?.errors.length}
 		<div class="errs">{#each out.errors as e (e.id)}<div class="na" data-tip={e.message}>{e.id}: {e.message}</div>{/each}</div>
+		{#if needs}<div class="need"><SolveStudy {s} study={needs} text={false} /></div>{/if}
 	{/if}
 	{#if stale}<div class="badge"><span class="tag warn" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier version of the model</span></div>
 	{:else if s.solutionCoarse}<div class="badge"><span class="tag" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</span></div>{/if}
@@ -64,6 +69,7 @@
 	.p1.stale :global(canvas) { filter: saturate(0.2) brightness(0.65); }
 	.msg { margin: auto; font-size: 11px; max-width: 80%; text-align: center; }
 	.errs { flex: none; font-size: 11px; max-height: 60px; overflow: auto; }
+	.need { flex: none; margin: 3px 0; }
 	.errs div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.badge { position: absolute; right: 6px; top: 26px; display: flex; background: var(--bg); }
 </style>

@@ -62,7 +62,7 @@
 	import type { TreeAction } from './Tree.svelte';
 	import type { TreeNode } from '../state/tree';
 	import { applyTreeOp, editTarget, modelAddMenu, ADD_PARENTS, type EditHost, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
-	import { firstPlotForStudy, openingStudy, plotGroupForStudy } from '../state/study-results';
+	import { firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotUnsolved, plotWaited } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
@@ -275,7 +275,9 @@
 		const st = s.solvedStudy, data = s.model.data;
 		untrack(() => {
 			// checked against measured data: the first solve of a study opens the study's first plot, a line plot included
-			const g0 = records !== undefined && (!solvedOnce || st !== lastSolved) ? firstPlotForStudy(data, st) : null;
+			// a plot opened before its study was solved is what the visitor waits for: it stays
+			const waited = solvedOnce && plotWaited(data, pane === '1d' ? plot1d : plot2d, lastSolved, st);
+			const g0 = !waited && records !== undefined && (!solvedOnce || st !== lastSolved) ? firstPlotForStudy(data, st) : null;
 			solvedOnce = true;
 			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); show(g0.id, g0.type); }
 			else if (g0) show(g0.id, g0.type);
@@ -333,9 +335,11 @@
 		const r = (s?.model.data as { results?: { plots?: Array<{ id?: unknown; type?: unknown }> } } | null)?.results?.plots ?? [];
 		const done = openPlotById(opener, r, id);
 		if (done.ok) mobilePane = 'graphics';
-		return done;
+		// the group is open, but its values belong to a study that is not solved: said to the caller too
+		const need = done.ok && s?.solution ? plotUnsolved(s.model.data, id, s.solvedStudy) : [];
+		return need.length ? { ...done, message: need.map(notSolvedText).join('; ') } : done;
 	}
-	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, names: resultNames });
+	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, study: s?.solvedStudy ?? null, names: resultNames });
 	function menuFor(n: TreeNode): Array<MenuEntry | ModelMenuEntry> {
 		if (!s) return [];
 		if ((ADD_PARENTS as readonly string[]).includes(n.kind)) return modelAddMenu(s.model.data, s.model.reg, n.pointer);
