@@ -130,61 +130,99 @@ export function planeWaveSource(s: DrivenSolver, band: Band, w: PlaneWaveSource,
 /** Mirror plane through `at` normal to axis d: electric (tangential E zero) or magnetic (tangential H zero). */
 export interface Mirror { axis: 0 | 1 | 2; at: number; kind: 'pec' | 'pmc'; /** a real wall that ends the space: side of the model, +1 or -1 along the axis; absent = symmetry plane */ ground?: number }
 
-/** Radiating strength of a solved field: points, weights and the two source vectors of the band, mirrored parts included. */
+/** Points of the interpolation in each direction, and the largest step in units of 1 / k: relative error about (k h)^8 / 1000. */
+const STENCIL = 8, KH = 0.5, MAX_GRID = 1.5e6;
+
+/**
+ * Radiating strength of a solved field: the two source vectors of the band, carried over from its quadrature points to a
+ * regular grid with the transpose of an interpolation (8 points per direction), so that the transform in many
+ * directions separates in x, y, z. Mirrored parts are added per direction.
+ */
 export class FarField {
-  private n = 0; private X: Float64Array; private A: Float64Array; private B: Float64Array;
+  /** 12 numbers per grid point: a (real, imaginary), b (real, imaginary) */
+  private g: Float64Array; private n: number[]; private o: number[]; private h: number[]; private images: Array<{ flip: number[]; at: number[]; sa: number[]; sb: number[] }>;
   readonly k: number; readonly radius: number;
   /** x: coefficients of all edges; w: incident wave contained in the unknown (taken out here). */
   constructor(s: DrivenSolver, band: Band, x: CVec, k: number, mirrors: readonly Mirror[], w: PlaneWaveSource | null) {
     this.k = k;
-    const E = s.cell(3), { nb, nq } = E, { ndt, tetDofs } = s.space, N = band.cells.length * nq, copies = 2 ** mirrors.length;
-    this.X = new Float64Array(3 * N * copies); this.A = new Float64Array(6 * N * copies); this.B = new Float64Array(6 * N * copies);
-    let rad = 0;
+    const E = s.cell(3), { nb, nq } = E, { ndt, tetDofs } = s.space;
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (const t of band.cells) { E.at(t); for (let i = 0; i < 3 * nq; i++) { lo[i % 3] = Math.min(lo[i % 3]!, E.x[i]!); hi[i % 3] = Math.max(hi[i % 3]!, E.x[i]!); } }
+    let step = KH / k; const size = (): number[] => lo.map((v, d) => Math.max(1, Math.ceil((hi[d]! - v) / step)) + STENCIL);
+    while (size().reduce((p, v) => p * v, 1) > MAX_GRID) step *= 1.05;
+    const n = this.n = size(); this.h = lo.map(() => step);
+    // the middle interval of the stencil holds the point
+    this.o = lo.map((v, d) => (v + hi[d]!) / 2 - ((n[d]! - 1) / 2) * step);
+    const G = this.g = new Float64Array(12 * n[0]! * n[1]! * n[2]!), P = [0, 1, 2].map(() => new Float64Array(STENCIL)), first = [0, 0, 0], v = new Float64Array(12);
+    this.images = Array.from({ length: 2 ** mirrors.length }, (_, m) => {
+      const im = { flip: [1, 1, 1], at: [0, 0, 0], sa: [1, 1, 1], sb: [1, 1, 1] };
+      mirrors.forEach((M, l) => {
+        if (!((m >> l) & 1)) return;
+        im.flip[M.axis] = -1; im.at[M.axis] = 2 * M.at;
+        // a behaves like a current: image in an electric wall keeps the normal part and turns the tangential one; b (axial) the other way round
+        const e = M.kind === 'pec' ? -1 : 1;
+        for (let d = 0; d < 3; d++) { im.sa[d]! *= d === M.axis ? -e : e; im.sb[d]! *= d === M.axis ? e : -e; }
+      });
+      return im;
+    });
     for (const t of band.cells) {
       E.at(t);
       const chi = [0, 1, 2, 3].map((i) => band.chi[s.hm.tets[4 * t + i]!]!);
       for (let q = 0; q < nq; q++) {
         const g = [0, 0, 0]; let c = 0; for (let a = 0; a < 4; a++) { c += chi[a]! * E.L[4 * q + a]!; for (let d = 0; d < 3; d++) g[d]! += chi[a]! * E.G[12 * q + 3 * a + d]!; }
-        const er = [0, 0, 0], ei = [0, 0, 0], hr = [0, 0, 0], hi = [0, 0, 0];
-        for (let i = 0; i < nb; i++) { const id = tetDofs[ndt * t + i]!, a = x.re[id]!, b = x.im[id]!, o = 3 * (q * nb + i); if (a === 0 && b === 0) continue; for (let d = 0; d < 3; d++) { er[d]! += a * E.N[o + d]!; ei[d]! += b * E.N[o + d]!; hr[d]! += a * E.C[o + d]!; hi[d]! += b * E.C[o + d]!; } }
+        const er = [0, 0, 0], ei = [0, 0, 0], hr = [0, 0, 0], hi2 = [0, 0, 0];
+        for (let i = 0; i < nb; i++) { const id = tetDofs[ndt * t + i]!, a = x.re[id]!, b = x.im[id]!, o = 3 * (q * nb + i); if (a === 0 && b === 0) continue; for (let d = 0; d < 3; d++) { er[d]! += a * E.N[o + d]!; ei[d]! += b * E.N[o + d]!; hr[d]! += a * E.C[o + d]!; hi2[d]! += b * E.C[o + d]!; } }
         const p = E.x.subarray(3 * q, 3 * q + 3);
         if (w) {   // U - chi Ei, curl U - chi curl Ei - grad chi x Ei
           const i0 = incident(w, p), gr = cross(g, i0.re), gi = cross(g, i0.im);
-          for (let d = 0; d < 3; d++) { er[d]! -= c * i0.re[d]!; ei[d]! -= c * i0.im[d]!; hr[d]! -= c * i0.cre[d]! + gr[d]!; hi[d]! -= c * i0.cim[d]! + gi[d]!; }
+          for (let d = 0; d < 3; d++) { er[d]! -= c * i0.re[d]!; ei[d]! -= c * i0.im[d]!; hr[d]! -= c * i0.cre[d]! + gr[d]!; hi2[d]! -= c * i0.cim[d]! + gi[d]!; }
         }
         // a = curl E x grad chi (p . a = curl E . (grad chi x p)), b = grad chi x E
-        const ar = cross(hr, g), ai = cross(hi, g), br = cross(g, er), bi = cross(g, ei), wq = E.w[q]!;
-        for (let m = 0; m < copies; m++) {
-          const y = [p[0]!, p[1]!, p[2]!], sa = [1, 1, 1], sb = [1, 1, 1];
-          mirrors.forEach((M, l) => {
-            if (!((m >> l) & 1)) return;
-            y[M.axis] = 2 * M.at - y[M.axis]!;
-            // a behaves like a current: image in an electric wall keeps the normal part and turns the tangential one; b (axial) the other way round
-            const e = M.kind === 'pec' ? -1 : 1;
-            for (let d = 0; d < 3; d++) { sa[d]! *= d === M.axis ? -e : e; sb[d]! *= d === M.axis ? e : -e; }
-          });
-          const o = this.n++;
-          for (let d = 0; d < 3; d++) { this.X[3 * o + d] = y[d]!; this.A[6 * o + d] = wq * sa[d]! * ar[d]!; this.A[6 * o + 3 + d] = wq * sa[d]! * ai[d]!; this.B[6 * o + d] = wq * sb[d]! * br[d]!; this.B[6 * o + 3 + d] = wq * sb[d]! * bi[d]!; }
-          rad = Math.max(rad, Math.hypot(...y));
+        const ar = cross(hr, g), ai = cross(hi2, g), br = cross(g, er), bi = cross(g, ei), wq = E.w[q]!;
+        for (let d = 0; d < 3; d++) { v[d] = wq * ar[d]!; v[3 + d] = wq * ai[d]!; v[6 + d] = wq * br[d]!; v[9 + d] = wq * bi[d]!; }
+        for (let d = 0; d < 3; d++) {
+          const u = (p[d]! - this.o[d]!) / step; first[d] = Math.max(0, Math.min(n[d]! - STENCIL, Math.floor(u) - STENCIL / 2 + 1));
+          const y = u - first[d]!, L = P[d]!;
+          for (let i = 0; i < STENCIL; i++) { let z = 1; for (let j = 0; j < STENCIL; j++) if (j !== i) z *= (y - j) / (i - j); L[i] = z; }
+        }
+        for (let i = 0; i < STENCIL; i++) for (let j = 0; j < STENCIL; j++) {
+          const pij = P[0]![i]! * P[1]![j]!; let o = 12 * (((first[0]! + i) * n[1]! + first[1]! + j) * n[2]! + first[2]!);
+          for (let l = 0; l < STENCIL; l++) { const z = pij * P[2]![l]!; for (let d = 0; d < 12; d++) G[o++]! += z * v[d]!; }
         }
       }
     }
-    this.radius = rad;
+    // largest distance from the origin, mirrored parts included
+    this.radius = Math.hypot(...lo.map((l, d) => { const M = mirrors.find((m) => m.axis === d), ends = [l, hi[d]!].flatMap((e) => (M ? [e, 2 * M.at - e] : [e])); return Math.max(...ends.map(Math.abs)); }));
   }
-  /** The two transforms int a exp(j k r . x) and int b exp(j k r . x): real and imaginary parts, 12 numbers. */
-  sums(r: readonly number[]): Float64Array {
-    const S = new Float64Array(12), { X, A, B, k } = this;
-    for (let o = 0; o < this.n; o++) {
-      const a = k * (r[0]! * X[3 * o]! + r[1]! * X[3 * o + 1]! + r[2]! * X[3 * o + 2]!), c = Math.cos(a), s = Math.sin(a);
-      for (let d = 0; d < 3; d++) {
-        const u = A[6 * o + d]!, v = A[6 * o + 3 + d]!, p = B[6 * o + d]!, q = B[6 * o + 3 + d]!;
-        S[d]! += c * u - s * v; S[3 + d]! += c * v + s * u; S[6 + d]! += c * p - s * q; S[9 + d]! += c * q + s * p;
-      }
+  private wave(d: number, r: number): Float64Array { const n = this.n[d]!, out = new Float64Array(2 * n); for (let i = 0; i < n; i++) { const a = this.k * r * (this.o[d]! + i * this.h[d]!); out[2 * i] = Math.cos(a); out[2 * i + 1] = Math.sin(a); } return out; }
+  /** Contraction over z for one r_z: 12 numbers per (x, y). */
+  private alongZ(rz: number): Float64Array {
+    const [nx, ny, nz] = this.n as [number, number, number], e = this.wave(2, rz), out = new Float64Array(12 * nx * ny), G = this.g;
+    for (let q = 0; q < nx * ny; q++) for (let l = 0; l < nz; l++) turn(G, 12 * (q * nz + l), e[2 * l]!, e[2 * l + 1]!, out, 12 * q);
+    return out;
+  }
+  /** The two transforms int a exp(j k r . x) and int b exp(j k r . x) for all directions of one theta: real and imaginary parts, 12 numbers each. */
+  ring(theta: number, phis: readonly number[]): Float64Array[] {
+    const rz = Math.cos(theta), [nx, ny] = this.n as [number, number], out = phis.map(() => new Float64Array(12)), planes = new Map<number, Float64Array>(), row = new Float64Array(12), sum = new Float64Array(12);
+    for (const im of this.images) {
+      const z = im.flip[2]! * rz; let Z = planes.get(z); if (!Z) { Z = this.alongZ(z); planes.set(z, Z); }
+      phis.forEach((phi, j) => {
+        const r = unitVector(theta, phi), ex = this.wave(0, im.flip[0]! * r[0]!), ey = this.wave(1, im.flip[1]! * r[1]!);
+        sum.fill(0);
+        for (let a = 0; a < nx; a++) { row.fill(0); for (let b = 0; b < ny; b++) turn(Z!, 12 * (a * ny + b), ey[2 * b]!, ey[2 * b + 1]!, row, 0); turn(row, 0, ex[2 * a]!, ex[2 * a + 1]!, sum, 0); }
+        const p = this.k * (r[0]! * im.at[0]! + r[1]! * im.at[1]! + r[2]! * im.at[2]!);
+        for (let d = 0; d < 3; d++) { const A = im.sa[d]!, B = im.sb[d]!; sum[d]! *= A; sum[3 + d]! *= A; sum[6 + d]! *= B; sum[9 + d]! *= B; }
+        turn(sum, 0, Math.cos(p), Math.sin(p), out[j]!, 0);
+      });
     }
-    return S;
+    return out;
   }
   /** Far-field amplitude F (V) in the direction (theta, phi): E = F exp(-j k r) / r; components along theta and phi. */
-  at(theta: number, phi: number): FarAmplitude { return amplitude(this.sums(unitVector(theta, phi)), theta, phi, this.k); }
+  at(theta: number, phi: number): FarAmplitude { return amplitude(this.ring(theta, [phi])[0]!, theta, phi, this.k); }
+}
+/** out += (c + j s) v for two complex vectors stored as 3 real, 3 imaginary, 3 real, 3 imaginary numbers. */
+function turn(v: Float64Array, o: number, c: number, s: number, out: Float64Array, q: number): void {
+  for (let b = 0; b < 12; b += 6) for (let d = b; d < b + 3; d++) { const x = v[o + d]!, y = v[o + 3 + d]!; out[q + d]! += c * x - s * y; out[q + 3 + d]! += c * y + s * x; }
 }
 export interface FarAmplitude { th: [number, number]; ph: [number, number] }
 const unitVector = (t: number, p: number): number[] => [Math.sin(t) * Math.cos(p), Math.sin(t) * Math.sin(p), Math.cos(t)];
@@ -231,7 +269,8 @@ export function pattern(f: FarField): Pattern {
   const sq = (F: FarAmplitude): number => F.th[0] ** 2 + F.th[1] ** 2 + F.ph[0] ** 2 + F.ph[1] ** 2;
   let total = 0;
   const S: Float64Array[] = [];
-  for (let i = 0; i < L; i++) for (let j = 0; j < nq; j++) { const t = Math.acos(1 - 2 * x[i]!), p = (2 * Math.PI * j) / nq, v = f.sums(unitVector(t, p)); S.push(v); total += sq(amplitude(v, t, p, f.k)) * 2 * w[i]! * ((2 * Math.PI) / nq); }
+  const ph = Array.from({ length: nq }, (_, j) => (2 * Math.PI * j) / nq);
+  for (let i = 0; i < L; i++) { const t = Math.acos(1 - 2 * x[i]!); f.ring(t, ph).forEach((v, j) => { S.push(v); total += sq(amplitude(v, t, ph[j]!, f.k)) * 2 * w[i]! * ((2 * Math.PI) / nq); }); }
   const step = kr > 30 ? 2 : kr > 12 ? 3 : 5, nt = 180 / step + 1, np = 360 / step;
   const theta = Array.from({ length: nt }, (_, i) => (Math.PI * i) / (nt - 1)), phi = Array.from({ length: np }, (_, j) => (2 * Math.PI * j) / np);
   const G = new Float64Array(12 * nt * np), F2 = new Float64Array(nt * np);
