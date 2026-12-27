@@ -36,7 +36,35 @@ export function dirAngle(x: number, y: number): number {
   return a <= -Math.PI + ANG_TIE ? a + 2 * Math.PI : a;
 }
 
+/** Two pieces of one line, circle or ellipse within tol: they meet at their ends only (T-junctions), not in between. */
+function sameCarrier(a: Curve, b: Curve, tol: number): boolean {
+  if (a.kind === 'line' && b.kind === 'line') {
+    const on = (l: typeof a, m: typeof a) => {
+      const dx = l.b[0] - l.a[0], dy = l.b[1] - l.a[1], w = tol * hyp2(dx, dy);
+      return [m.a, m.b].every((p) => Math.abs((p[0] - l.a[0]) * dy - (p[1] - l.a[1]) * dx) <= w);
+    };
+    return on(a, b) || on(b, a);
+  }
+  if (a.kind === 'line' || b.kind === 'line' || a.kind !== b.kind || hyp2(a.c[0] - b.c[0], a.c[1] - b.c[1]) > tol) return false;
+  if (a.kind === 'arc') return Math.abs(a.r - (b as typeof a).r) <= tol;
+  const e = b as typeof a;
+  return Math.abs(a.rx - e.rx) <= tol && Math.abs(a.ry - e.ry) <= tol && a.rot === e.rot;
+}
+
+/**
+ * Arrangement of the curves. Two pieces of one line or circle lie on each other up to rounding only, and may cross at
+ * false points; mostly these do no harm and are kept, so that the meshes of models built with them stay the same bit for
+ * bit. When they make the arrangement inconsistent, it is built again with such pieces meeting at their ends only.
+ */
 export function arrange(curves: Curve[], tol: number): Arrangement {
+  try { return arrangeOnce(curves, tol, false); }
+  catch (e) {
+    try { return arrangeOnce(curves, tol, true); }
+    catch { throw e; }
+  }
+}
+
+function arrangeOnce(curves: Curve[], tol: number, endsOnly: boolean): Arrangement {
   // ---- vertices (spatial hash, merge within tol) ----
   const VX: number[] = [], VY: number[] = [];
   const cell = Math.max(4 * tol, 1e-300);
@@ -113,6 +141,7 @@ export function arrange(curves: Curve[], tol: number): Arrangement {
       const bj = bbox[j]!;
       if (bi[0]! > bj[2]! || bj[0]! > bi[2]! || bi[1]! > bj[3]! || bj[1]! > bi[3]!) continue;
       const Pj = fineP[j]!, mj = fineT[j]!.length - 1;
+      const same = endsOnly && sameCarrier(curves[i]!, curves[j]!, tol);
       for (let k = 0; k < mi; k++) {
         const ax = Pi[2 * k]!, ay = Pi[2 * k + 1]!, bx = Pi[2 * k + 2]!, by = Pi[2 * k + 3]!;
         const sx0 = Math.min(ax, bx) - tol, sx1 = Math.max(ax, bx) + tol, sy0 = Math.min(ay, by) - tol, sy1 = Math.max(ay, by) + tol;
@@ -125,6 +154,8 @@ export function arrange(curves: Curve[], tol: number): Arrangement {
           if (l === mj - 1) tJunction(i, k, dx, dy, vEnd[j]!);
           if (k === 0) tJunction(j, l, ax, ay, vStart[i]!);
           if (k === mi - 1) tJunction(j, l, bx, by, vEnd[i]!);
+          // rounding of the two pieces, or their polylines, would cross at false points
+          if (same) continue;
           // crossing
           const o1 = orient2d(ax, ay, bx, by, cx, cy), o2 = orient2d(ax, ay, bx, by, dx, dy);
           if ((o1 > 0 && o2 > 0) || (o1 < 0 && o2 < 0) || (o1 === 0 && o2 === 0)) continue;
