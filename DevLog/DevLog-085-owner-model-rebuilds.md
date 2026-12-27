@@ -20,15 +20,28 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 | 3 | Surface wave cell, 2D | periodic faces for solids, eigenmodes at a wavevector | live |
 | 4 | Acoustic guide between soft claddings, 2D | wavevector sweep, band plot for solids | live |
 | 5 | Plastic beam with wide sections, 3D | periodic faces in 3D | live |
-| 6 | Piezoelectric block with two electrodes | response over frequency, terminal admittance | built, audited, PR 10 |
-| 7 | Same block with inductor and capacitor | circuit elements on a terminal | circuit elements in PR 10 |
-| 8 | Transducer cells with two and four phases | periodic faces and absorbing layer for piezoelectric models | running |
+| 6 | Piezoelectric block with two electrodes | response over frequency, terminal admittance | live |
+| 7 | Same block with inductor and capacitor | circuit elements on a terminal | live |
+| 8 | Transducer cells with two and four phases | periodic faces and absorbing layer for piezoelectric models | built; audit and local comparison running |
 | 9 | Anti-reflection layer against cones, 2D | ports in a periodic cell, map over angle and frequency | live |
-| 10 | Thin nitride guide | picking the guided mode among box modes | built, audited, in this change |
+| 10 | Thin nitride guide | picking the guided mode among box modes | live |
 | 11 | Reader for stored results (local tool) | none | done 2026-12-27 |
-| 12 | Settings panel: fold empty and default values | none | running, shown to the owner before merge |
-| 13 | Repeat cells in the results, animation, saving a loop as GIF | array dataset with the phase of the wavevector | running, shown to the owner before merge |
+| 12 | Settings panel: fold empty and default values | none | live (tree, approved by the owner) |
+| 13 | Repeat cells in the results, animation, saving a loop as GIF | array dataset with the phase of the wavevector | approved by the owner, in 0.2.4 |
 | 14 | Make the owner's exported pictures again | views of 13, stress of driven solids (8) | after 8 and 13; pictures compared locally only |
+| 15 | Select, hide and cut open entities; mesh views; saved views (DevLog-086) | none | running, shown to the owner before merge |
+| 16 | Copies, revolved bodies and mirrors as datasets that cut lines, cut planes, evaluations and plots can use, with shortcuts for common setups (DevLog-087) | none | planned 2026-12-27 |
+
+Simulations the owner has shown in public come first (owner, 2026-12-27):
+| # | Model | Engine work | State |
+|---|---|---|---|
+| P1, P2 | Silicon splitter in both directions; glass disc with two wires | ports driven together, plane-wave directions, absorbing circle | built; audit and local comparison running |
+| P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | running |
+| P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | first model built, second running |
+| P7 | Star coupler | none expected | not started |
+| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | engine built, models not started |
+| P11 | Filter with pixel and smoothed shapes | shape import, about 1M unknowns | not started |
+| P12 | Radar cross-section of an own car shape | scattering in 3D | not started |
 
 Later waves: sloped walls and booleans in 3D, driven 3D electromagnetics with ports, point sources, static piezoelectric benders, elastic ports; then open 3D cavities, optics with mechanics in 3D, piezoelectric solids in a fluid, layout import.
 
@@ -44,3 +57,21 @@ Later waves: sloped walls and booleans in 3D, driven 3D electromagnetics with po
 - 2026-12-27 12:25 PST: independent audit of tasks 1 and 2: 198 studies of 2D models and readiness of 628 studies equal before and after; own closed forms within 1.7e-5 with second-order elements. Fixed after it: modes inside a stationary study were refused, although solved before (same index as the mode study again); a conductivity in T and values in t are named before a heat frequency run. The different warnings of ingerly2019 do not come from this change.
 - Open, older than this work: complex factors in resonances with absorbing layers and in lossy modes still get the memory estimate of real ones, periodic 2D cells get none; acoustics reads ready for some frequency setups that then stop.
 - 2026-12-27 13:26 PST: owner's additions: numbers need 1e-4 to 1e-5 agreement when mesh or materials differ, better than 1e-6 only for the same setup; rebuilt models should also reproduce the pictures and animations exported earlier. Tasks 1 to 5 and 9 are live.
+- 2026-12-27 14:30 PST: tasks 6, 7, 10 and 12 are live (0.2.0 to 0.2.3). The owner approved the copies and animations and asked for a general way next to the shortcuts: a dataset is built first (array, revolve), further datasets and plots then use it. Planned as task 16.
+
+## Time and token use
+Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
+
+| Until (2026-12-27) | Hours | Output tokens | Cache writes | Cache reads |
+|---|---|---|---|---|
+| 13:49 PST | 2.5 | 2.1M | 13.4M | 261M |
+| 14:25 PST | 3.1 | 2.8M | 16.7M | 370M |
+
+Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
+
+| | Hours | Output tokens | Cache writes | Cache reads |
+|---|---|---|---|---|
+| Remaining | 9 to 15 | 5M to 10M | N/A | N/A |
+| Whole effort | 12 to 18 | 7M to 12M | 45M to 75M | 0.9B to 1.5B |
+
+Task 16 was added after this estimate and is not in it. A new row of measured use is added at each release.
