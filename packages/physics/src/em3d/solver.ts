@@ -26,8 +26,8 @@ const DIRECT_MAX_UNKNOWNS = 150000;
 const DIRECT_MAX_BYTES = 0.75 * 2 ** 30;
 /** Cells flatter than this go into the direct block of the iterative solver: the sweeps do not reduce the error in them (microstrip on a thin board, 143 730 unknowns: no convergence in 400 steps without this, 69 steps with it). */
 const FLAT = 0.1;
-/** Largest factor the solver starts with, bytes (complex entries of 16 bytes); a run above it stops with its size. */
-export const DRIVEN_MAX_FACTOR_BYTES = 2 * 2 ** 30;
+/** Largest factor the solver starts with, bytes (complex entries of 16 bytes); a run above it stops with its size. A script in Node with more memory at hand can raise it. */
+export const DRIVEN_LIMITS = { factorBytes: 2 * 2 ** 30 };
 
 export interface CVec { re: Float64Array; im: Float64Array }
 export const cvec = (n: number): CVec => ({ re: new Float64Array(n), im: new Float64Array(n) });
@@ -119,7 +119,7 @@ export class DrivenSolver {
       this.sym = this.two.sym; bytes = 16 * (this.sym.nnzLStored + this.sym.maxFront ** 2);
     }
     this.iterative = iterative;
-    if (bytes > DRIVEN_MAX_FACTOR_BYTES) throw new Error(`emw: this mesh has ${n} unknowns and its direct factor needs ${(bytes / 1e9).toFixed(1)} GB, above the limit of ${(DRIVEN_MAX_FACTOR_BYTES / 1e9).toFixed(1)} GB. Use larger cells (order 2 needs about 3 to 4 per wavelength), a smaller domain or symmetry planes`);
+    if (bytes > DRIVEN_LIMITS.factorBytes) throw new Error(`emw: this mesh has ${n} unknowns and its direct factor needs ${(bytes / 1e9).toFixed(1)} GB, above the limit of ${(DRIVEN_LIMITS.factorBytes / 1e9).toFixed(1)} GB. Use larger cells (order 2 needs about 3 to 4 per wavelength), a smaller domain or symmetry planes`);
     this.re = new Float64Array(R.pat.nnz); this.im = new Float64Array(R.pat.nnz);
     if (!iterative) this.fac = makeFactor('wasm', this.sym);
   }
