@@ -9,6 +9,7 @@ import { buildSpecSchema, withScope, type Spec } from './schema.ts';
 import { classifyString, resolveQuantity, QuantityError, NA } from './quantity.ts';
 import { units, expressionRefs, evaluateExpression, FIELD_SYMBOLS, type ScopeValue } from './units.ts';
 import { parseEntityId, entityOverlaps, type EntityKind } from './ids.ts';
+import { checkView, type View } from './view.ts';
 import type { Registry, CheckContext, PathKey, SpaceDim, Registration } from './registry.ts';
 import { checkResults, type ResultDimResolver, type ResultsBlock } from './results.ts';
 import { FRESH } from './fresh.ts';
@@ -326,6 +327,9 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
   if (spec.results) {
     for (const r of checkResults(spec.results as ResultsBlock, { spec, scope, failed, addId, checkSel, resultDims: opts.resultDims ?? null })) issues.push(issue(r.path, r.code, r.message));
   }
+
+  const views: Array<[View | undefined, PathKey[]]> = [[spec.views?.geometry, ['views', 'geometry']], [spec.views?.mesh, ['views', 'mesh']], ...((spec.results as ResultsBlock | undefined)?.plots ?? []).map((p, i): [View | undefined, PathKey[]] => [p.view, ['results', 'plots', i, 'view']])];
+  for (const [v, path] of views) if (v) for (const r of checkView(v, { dim: spec.geometry.dim, features: featureIds, scope })) issues.push(issue([...path, ...r.path], r.code, r.message));
 
   for (const key of Object.keys(spec.provenance?.values ?? {})) {
     if (!resolveDotted(data, key)) issues.push(issue(['provenance', 'values', key], 'unresolved_path', `provenance path '${key}' does not resolve`));
