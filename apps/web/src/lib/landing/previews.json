@@ -2750,6 +2750,51 @@
    "solveMs": 4969,
    "resultView": "default result view of the workbench"
   },
+  "wave-machine-arms": {
+   "hash": "622b19236b23238e3f4b6977ba44d3a3734fefd4bb4b48bc260179fee96d2340",
+   "materials": "",
+   "engine": "c0c241db48ef",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "wave-machine-arms-geom.webp",
+    "mesh": "wave-machine-arms-mesh.webp",
+    "result": "wave-machine-arms-result.webp"
+   },
+   "status": "solved",
+   "cells": 3138,
+   "solveMs": 3713,
+   "resultView": "plot shape_1 (first 3D plot group)"
+  },
+  "wave-machine-meander": {
+   "hash": "d3a4f1a553f99103cbbc667e7d7d11033b65bc0defeab0181bb42e7d04500b4b",
+   "materials": "",
+   "engine": "c0c241db48ef",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "wave-machine-meander-geom.webp",
+    "mesh": "wave-machine-meander-mesh.webp",
+    "result": "wave-machine-meander-result.webp"
+   },
+   "status": "solved",
+   "cells": 5673,
+   "solveMs": 7245,
+   "resultView": "plot shape_1 (first 3D plot group)"
+  },
+  "wave-ring": {
+   "hash": "67ce14f1d5a19377cf8e0bc4039d7fc238faa9336d55b4d502e17a7c062f143b",
+   "materials": "",
+   "engine": "c0c241db48ef",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "wave-ring-geom.webp",
+    "mesh": "wave-ring-mesh.webp",
+    "result": "wave-ring-result.webp"
+   },
+   "status": "solved",
+   "cells": 5679,
+   "solveMs": 27606,
+   "resultView": "plot shape_1 (first 3D plot group)"
+  },
   "waveguide-heater-3d": {
    "hash": "81bb8a0b54bb215db109cfcbd6195eb0ca05faf2682dbdb41df7bbe79f6b4208",
    "materials": "b6dc5bf4c81527d329a8c705a7afbdbc1fdb7ef8393a40b1dd437ce24d1f54f9",

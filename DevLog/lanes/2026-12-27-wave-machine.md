@@ -28,3 +28,7 @@ without harm. Mesh hashes over the library: 274 studies, all identical. Three te
 thin ring against the closed form below 2e-3 (m = 2, 3); disc at m = 0 against the zero of J2 below 1e-4; m and -m agree. Larger 3D cells eliminate the
 inside once and keep a dense matrix on the periodic sides; equal to the whole factor to 1e-8. The completeness check does not run in that case.
 `pnpm check` 0; geom 61, mesh 36, spec 66, physics 483, web 297 pass (one list entry for whole-number records added after the first run); mesh hashes of the library unchanged; daily regression: all sets the same.
+
+2026-12-27 14:38 PST: three models with own dimensions (item 5): row of arms on a thin spine, upright meander arms, ring of 24 arms as one sector. No printed plastic
+with a source is in the materials library, so E, nu and rho are labelled numbers of the model. Mesh error against finer meshes: 1.2 % (slowest wave, spine), up to
+2.2 % (meander), about 2 % (ring). Every plot and table has values; previews made and looked at; web tests 297 pass. The m sweep of the ring takes about 100 s.

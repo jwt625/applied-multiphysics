@@ -1,0 +1,218 @@
+# Wave machine that stands on a table: a row of flat arms cut into a meander, so that each bends easily, with a weight at the top. A
+# thin rod joins neighbouring arms. One period, wavevector along the row; the base runs through and is free, no gravity.
+# Drawn lying down: x along the row, y the height, z the thickness of the arms, the depth of the base and the length of the weights.
+# On this mesh the three slowest waves are up to 2.2 percent too high at phi = 0.2 and 1, compared with meshes of twice the unknowns and more.
+schema: amp-spec/0
+id: wave-machine-meander
+title: Wave machine, upright meander arms
+description: One period of a row of 10 cm high springy arms on a common base, joined by a thin rod. The rod passes the swing of an arm on to the next one. The slowest wave reaches 17 Hz where neighbours swing in opposite directions. On this small mesh the frequencies are up to 3 percent too high.
+params:
+  a: {value: 14, unit: mm, description: 'distance between arms, period along the row'}
+  L: {value: 100, unit: mm, description: 'height of an arm up to the centre of its weight'}
+  w_arm: {value: 8, unit: mm, description: 'width of an arm'}
+  thick: {value: 1.5, unit: mm, description: 'thickness of an arm'}
+  slot: {value: 1, unit: mm, description: 'height of a slot'}
+  pitch: {value: 8, unit: mm, description: 'distance between slots of one side'}
+  strip: {value: 3, unit: mm, description: 'width that a slot leaves at its closed end'}
+  z_slot: {value: 6, unit: mm, description: 'height of the lowest slot'}
+  z_bar: {value: 32, unit: mm, description: 'height of the thin rod between the arms'}
+  t_bar: {value: 1, unit: mm, description: 'width and thickness of the rod'}
+  h_base: {value: 5, unit: mm, description: 'height of the base'}
+  d_base: {value: 15, unit: mm, description: 'depth of the base'}
+  r_w: {value: 5, unit: mm, description: 'radius of a weight'}
+  h_w: {value: 12, unit: mm, description: 'length of a weight'}
+  E: {value: 3.5, unit: GPa, description: "Young's modulus of the plastic"}
+  nu: {value: 0.35, unit: '1', description: 'Poisson ratio of the plastic'}
+  rho: {value: 1250, unit: kg/m^3, description: 'density of the plastic'}
+  phi: {value: 0.2, unit: '1', description: 'wavevector over pi/a, for the study at one wavevector'}
+geometry:
+  dim: 3
+  features:
+    # outline of the arm with its 22 slots, cut from the right and from the left in turn
+    - id: arm
+      type: polygon
+      settings:
+        points:
+          - [-w_arm/2, 0 mm]
+          - [w_arm/2, 0 mm]
+          - [w_arm/2, z_slot + 0*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 0*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 0*pitch + slot/2]
+          - [w_arm/2, z_slot + 0*pitch + slot/2]
+          - [w_arm/2, z_slot + 1*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 1*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 1*pitch + slot/2]
+          - [w_arm/2, z_slot + 1*pitch + slot/2]
+          - [w_arm/2, z_slot + 2*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 2*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 2*pitch + slot/2]
+          - [w_arm/2, z_slot + 2*pitch + slot/2]
+          - [w_arm/2, z_slot + 3*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 3*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 3*pitch + slot/2]
+          - [w_arm/2, z_slot + 3*pitch + slot/2]
+          - [w_arm/2, z_slot + 4*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 4*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 4*pitch + slot/2]
+          - [w_arm/2, z_slot + 4*pitch + slot/2]
+          - [w_arm/2, z_slot + 5*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 5*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 5*pitch + slot/2]
+          - [w_arm/2, z_slot + 5*pitch + slot/2]
+          - [w_arm/2, z_slot + 6*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 6*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 6*pitch + slot/2]
+          - [w_arm/2, z_slot + 6*pitch + slot/2]
+          - [w_arm/2, z_slot + 7*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 7*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 7*pitch + slot/2]
+          - [w_arm/2, z_slot + 7*pitch + slot/2]
+          - [w_arm/2, z_slot + 8*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 8*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 8*pitch + slot/2]
+          - [w_arm/2, z_slot + 8*pitch + slot/2]
+          - [w_arm/2, z_slot + 9*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 9*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 9*pitch + slot/2]
+          - [w_arm/2, z_slot + 9*pitch + slot/2]
+          - [w_arm/2, z_slot + 10*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 10*pitch - slot/2]
+          - [strip - w_arm/2, z_slot + 10*pitch + slot/2]
+          - [w_arm/2, z_slot + 10*pitch + slot/2]
+          - [w_arm/2, L]
+          - [-w_arm/2, L]
+          - [-w_arm/2, z_slot + 10.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 10.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 10.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 10.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 9.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 9.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 9.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 9.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 8.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 8.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 8.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 8.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 7.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 7.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 7.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 7.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 6.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 6.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 6.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 6.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 5.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 5.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 5.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 5.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 4.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 4.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 4.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 4.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 3.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 3.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 3.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 3.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 2.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 2.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 2.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 2.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 1.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 1.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 1.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 1.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 0.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 0.5*pitch + slot/2]
+          - [w_arm/2 - strip, z_slot + 0.5*pitch - slot/2]
+          - [-w_arm/2, z_slot + 0.5*pitch - slot/2]
+    - {id: rod, type: rect, settings: {size: [a, t_bar], center: [0 mm, z_bar]}}
+    - {id: base, type: rect, settings: {size: [a, h_base], center: [0 mm, 0 mm]}}
+    - {id: weight, type: circle, settings: {center: [0 mm, L], radius: r_w}}
+    - {id: all, type: union, settings: {inputs: [arm, rod, base, weight]}}
+    - {id: arms, type: union, settings: {inputs: [arm, base, weight]}}
+    - {id: body, type: extrude, settings: {layers: [{id: rods, thickness: t_bar, nz: 1, sketch: [all]}, {id: plate, thickness: thick - t_bar, nz: 1, sketch: [arms]}, {id: weights, thickness: h_w - thick, nz: 1, sketch: [base, weight]}, {id: back, thickness: d_base - h_w, nz: 1, sketch: [base]}]}}
+materials:
+  - {id: plastic, override: {E: E, nu: nu, rho: rho}, select: ['dom:body']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:body']
+    settings: {model: 3d}
+    bcs:
+      - {id: ends, type: periodic, select: ['bnd:rod.left', 'bnd:rod.right', 'bnd:base.left', 'bnd:base.right'], settings: {k: phi/2}}
+mesh:
+  size: {hmax: 12 mm, grading: 0.9}
+  refine:
+    - {select: ['bnd:rod.bottom', 'bnd:rod.top'], h: 1 mm}
+    - {select: ['bnd:base.left', 'bnd:base.right'], h: 1.7 mm}
+    - {select: ['bnd:arm.e3', 'bnd:arm.e7', 'bnd:arm.e11', 'bnd:arm.e15', 'bnd:arm.e19', 'bnd:arm.e23', 'bnd:arm.e27', 'bnd:arm.e31', 'bnd:arm.e35', 'bnd:arm.e39', 'bnd:arm.e43', 'bnd:arm.e49', 'bnd:arm.e53', 'bnd:arm.e57', 'bnd:arm.e61', 'bnd:arm.e65', 'bnd:arm.e69', 'bnd:arm.e73', 'bnd:arm.e77', 'bnd:arm.e81', 'bnd:arm.e85', 'bnd:arm.e89'], h: 1 mm}
+studies:
+  - {id: one, type: eigen, physics: [solid], settings: {nModes: 5}}
+  - id: path
+    type: bands
+    physics: [solid]
+    settings:
+      kPath:
+        - {label: '0', k: [0]}
+        - {label: pi/a, k: [0.5]}
+      interpolate: 7
+      nBands: 5
+results:
+  datasets:
+    - {id: sol, type: solution, data: one}
+    - {id: sol_path, type: solution, data: path}
+  evaluations:
+    - id: ev
+      data: sol
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: solid.f_0, unit: Hz, label: 'wave 1, frequency'}
+        - {id: f_1, type: global, expr: solid.f_1, unit: Hz, label: 'wave 2, frequency'}
+        - {id: f_2, type: global, expr: solid.f_2, unit: Hz, label: 'wave 3, frequency'}
+        - {id: length, type: global, expr: 2*a/phi, unit: mm, label: 'length of the wave'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: shape_1
+      type: plot3d
+      label: Wave 1, movement
+      data: sol
+      steps: 0
+      items:
+        - {id: s1, type: surface, expr: solid.normU, unit: mm}
+        - {id: d1, type: deformation, expr: solid.u_re, scale: auto}
+    - id: shape_2
+      type: plot3d
+      label: Wave 2, movement
+      data: sol
+      steps: 1
+      items:
+        - {id: s2, type: surface, expr: solid.normU, unit: mm}
+        - {id: d2, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.L: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.w_arm: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.thick: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.slot: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.pitch: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.strip: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.z_slot: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.z_bar: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.t_bar: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.h_base: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.d_base: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.r_w: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.h_w: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.E: {basis: user, date: '2026-12-27', note: 'round number of the model for a printed plastic, not a measured material'}
+    params.nu: {basis: user, date: '2026-12-27', note: 'number of the model, not a measured material'}
+    params.rho: {basis: user, date: '2026-12-27', note: 'round number of the model for a printed plastic, not a measured material'}
+    params.phi: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    mesh.size.hmax: {basis: user, date: '2026-12-27', note: modelling choice}
+    mesh.refine.0.h: {basis: user, date: '2026-12-27', note: modelling choice}
+    mesh.refine.1.h: {basis: user, date: '2026-12-27', note: modelling choice}
+    mesh.refine.2.h: {basis: user, date: '2026-12-27', note: modelling choice}
+assumptions:
+  - {text: "Endless row of identical arms on a base without support; no gravity, no loss, no air", paths: [physics.solid]}
+  - {text: "Frequencies of the three slowest waves up to 3 percent too high from the mesh, compared with finer meshes at phi = 0.2 and 1", paths: [mesh]}
