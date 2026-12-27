@@ -41,6 +41,8 @@ export interface Accepted {
   from_frozen: { max_rel: number | null; where: string | null; verdicts: Array<{ target: string; before: string; now: string }>; notes: string[] };
   /** files below accepted/<run>/ and their hashes */
   files: Record<string, string>;
+  /** acceptances that this one replaced, oldest first; their files are in accepted/<run>/earlier-<n>/, n from 1 */
+  earlier?: Array<Omit<Accepted, 'earlier'>>;
 }
 export interface EngineState { source: string; note: string; base: string | null; files: Record<string, string>; remove: string[] }
 export interface Manifest {
@@ -105,6 +107,13 @@ export function readResult(f: string): unknown {
   // the pattern also matches the empty end of a line: that is no column
   const width = head!.at(-1) === '' ? head!.length - 1 : head!.length;
   return rows.map((r) => Object.fromEntries(head!.slice(0, width).map((k, i) => [k || `column ${i}`, r[i] ?? ''])));
+}
+/** Columns of a table that hold results: missing ones count as a change (through their entries), new ones do not. */
+export function columnNotes(now: unknown, before: unknown): string[] {
+  const of = (x: unknown): string[] | null => (Array.isArray(x) && x[0] && typeof x[0] === 'object' ? Object.keys(x[0] as object).filter((k) => !SKIP.test(k)) : null), a = of(now), b = of(before);
+  if (!a || !b) return [];
+  const gone = b.filter((k) => !a.includes(k)), fresh = a.filter((k) => !b.includes(k)), say = (l: string[], what: string): string[] => (l.length ? [`${what} column${l.length > 1 ? 's' : ''} ${l.join(', ')}`] : []);
+  return [...say(gone, 'missing'), ...say(fresh, 'new, not compared:')];
 }
 /** Entries that are themselves a small difference of two values: compared on the scale of the value they refer to. */
 const SMALL = /(err|error|change|dev|deviation|_vs_|last_|identity|rel)(?!.*\bf_)/i;

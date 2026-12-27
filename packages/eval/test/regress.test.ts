@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { accept } from '../src/regress/accept.ts';
-import { diffFlat, flatten, readResult, relDiff, shaFile, SNAPSHOT, type Manifest } from '../src/regress/common.ts';
-import { dailyChoice, loadManifest, regress, schedule, type Report } from '../src/regress/run.ts';
+import { columnNotes, diffFlat, flatten, readResult, relDiff, shaFile, SNAPSHOT, type Manifest } from '../src/regress/common.ts';
+import { dailyChoice, loadManifest, missingFile, regress, schedule, type Report } from '../src/regress/run.ts';
 import { altered } from '../src/regress/snapshot.ts';
 
 test('relative difference: scale of small values, missing and infinite values', () => {
@@ -46,6 +46,7 @@ test('snapshot: complete; an altered input is refused; a run never writes into a
   const e = m.entries.filter((x) => x.kind === 'setup' && x.state === 'compared').sort((a, b) => a.files.length - b.files.length)[0]!;
   // a small snapshot of one paper without engines and materials, one input changed by one line
   const dir = mkdtempSync(join(tmpdir(), 'amp-regress-')), small: Manifest = { ...m, engines: {}, materials: {}, accepted: {}, entries: [e] };
+  t.after(() => { rmSync(dir, { recursive: true, force: true }); });
   cpSync(join(SNAPSHOT, e.folder), join(dir, e.folder), { recursive: true }); writeFileSync(join(dir, 'manifest.json'), JSON.stringify(small));
   assert.deepEqual(altered(dir, small), []);
   const f = join(dir, e.folder, 'files', e.files[0]!.path); writeFileSync(f, readFileSync(f, 'utf8') + '\n');
@@ -60,6 +61,10 @@ test('csv results: a new column changes nothing, an empty last column stays', (t
   const f = (n: string, t: string): string => { writeFileSync(join(dir, n), t); return join(dir, n); };
   const old = flatten(readResult(f('a.csv', 'case,neff,ms\nx,2.4,10\n'))), now = flatten(readResult(f('b.csv', 'case,neff,te,ms\nx,2.4,0.98,12\n')));
   assert.deepEqual([diffFlat(now, old).absent, diffFlat(now, old).max], [[], 0]);
+  // columns are paired by name, wherever they stand; words for new and missing ones, only a missing one counts
+  const table = (n: string, t: string) => { const x = readResult(f(n, t)); return { x, flat: flatten(x) }; }, a = table('d.csv', 'case,neff,Q,ms\nx,2.4,5,10\n'), b = table('e.csv', 'case,te,Q,neff,ms\nx,0.98,5,2.4,12\n'), c = table('g.csv', 'case,neff\nx,2.4\n');
+  assert.deepEqual([diffFlat(b.flat, a.flat).absent, diffFlat(b.flat, a.flat).max, columnNotes(b.x, a.x)], [[], 0, ['new, not compared: column te']]);
+  assert.deepEqual([diffFlat(c.flat, a.flat).absent, columnNotes(c.x, a.x)], [['[0].Q'], ['missing column Q']]);
   assert.deepEqual(readResult(f('c.csv', 'a,note\n1,\n')), [{ a: '1', note: '' }]);
 });
 
@@ -74,6 +79,7 @@ test('daily choice: quick, every physics type it names, never over the time', (t
 test('a moved number is reported; accepted with a reason it becomes the reference, and the distance from the frozen one stays visible', async (t) => {
   if (!existsSync(join(SNAPSHOT, 'manifest.json'))) { t.skip('no snapshot'); return; }
   const m = loadManifest(), e = structuredClone(m.entries.find((x) => x.id === 'thibodeau1938/attempt-1')!), dir = mkdtempSync(join(tmpdir(), 'amp-regress-'));
+  t.after(() => { rmSync(dir, { recursive: true, force: true }); });
   cpSync(join(SNAPSHOT, e.folder), join(dir, e.folder), { recursive: true }); cpSync(join(SNAPSHOT, 'materials'), join(dir, 'materials'), { recursive: true });
   // the stored run with one value 1e-4 away from what the engine gives
   const f = join(dir, e.folder, 'frozen/run.json'), run = JSON.parse(readFileSync(f, 'utf8')) as { values: Record<string, { value: number }> }, id = Object.keys(run.values)[0]!;
@@ -90,8 +96,54 @@ test('a moved number is reported; accepted with a reason it becomes the referenc
   assert.deepEqual(altered(dir, now).filter((x) => /accepted|papers/.test(x)), []); assert.equal(shaFile(f), e.results['run.json'], 'the frozen file stays');
   const two = await go('two');
   assert.equal(two.status, 'same'); assert.equal(two.max_rel, 0); assert.equal(two.reference!.kind, 'accepted'); assert.equal(two.from_frozen!.where, id); assert.ok(two.from_frozen!.max_rel! > 9e-5);
+  // a second acceptance keeps the first one: reason, engine, numbers
+  const kept = join(dir, 'accepted', e.id), first = readFileSync(join(kept, 'result.json'), 'utf8'), before = loadManifest(dir).accepted![e.id]!, result = join(dir, 'two', e.id.replaceAll('/', '--'), 'result.json'), changed = JSON.parse(readFileSync(result, 'utf8')) as { values: Record<string, { value: number }> };
+  changed.values[id]!.value *= 1.01; writeFileSync(result, JSON.stringify(changed));
+  for (const [n, reason] of [[1, 'test: second reason, other numbers'], [2, 'test: third reason, same numbers']] as const) {
+    accept({ from: join(dir, 'two/report.json'), ids: [e.id], reason, snapshot: dir });
+    const a = loadManifest(dir).accepted![e.id]!;
+    assert.equal(a.reason, reason); assert.equal(a.earlier!.length, n); assert.deepEqual(a.earlier![0], before); assert.ok(a.earlier!.every((x) => x.engine && x.on && x.reason && !('earlier' in x)));
+  }
+  assert.equal(readFileSync(join(kept, 'earlier-1/result.json'), 'utf8'), first); assert.equal(readFileSync(join(kept, 'earlier-2/result.json'), 'utf8'), readFileSync(join(kept, 'result.json'), 'utf8')); assert.notEqual(readFileSync(join(kept, 'result.json'), 'utf8'), first);
+  assert.equal(shaFile(f), e.results['run.json'], 'the frozen file stays'); assert.deepEqual(altered(dir, loadManifest(dir)).filter((x) => /accepted|papers/.test(x)), []);
+  writeFileSync(join(kept, 'earlier-1/result.json'), first + ' '); assert.deepEqual(altered(dir, loadManifest(dir)).filter((x) => /accepted/.test(x)), [`accepted/${e.id}/earlier-1/result.json`], 'verify also covers the earlier numbers');
   // a finished run is not solved again when it is continued
   const again = await regress({ level: 'stage', snapshot: dir, out: join(dir, 'two'), resume: true });
   assert.ok(again.seconds < 1 && again.reports.length === 1 && again.reports[0]!.status === 'same');
   await assert.rejects(regress({ level: 'moved', snapshot: dir, out: join(dir, 'two'), resume: true }), /cannot continue/);
+});
+
+test('a grading script that fails makes the run fail, whatever the numbers and stored verdicts say, and it cannot be accepted', async (t) => {
+  if (!existsSync(join(SNAPSHOT, 'manifest.json'))) { t.skip('no snapshot'); return; }
+  const m = loadManifest(), stored = m.entries.find((x) => x.id === 'xu2020/script')!, runs = 'DevLog/research/paper-pool/runs/xu2020';
+  const go = async (o: { broken?: boolean; flipped?: boolean }): Promise<{ r: Report; dir: string; frozen: string }> => {
+    const dir = mkdtempSync(join(tmpdir(), 'amp-regress-')), e = structuredClone(stored);
+    t.after(() => { rmSync(dir, { recursive: true, force: true }); });
+    cpSync(join(SNAPSHOT, e.folder), join(dir, e.folder), { recursive: true }); cpSync(join(SNAPSHOT, 'materials'), join(dir, 'materials'), { recursive: true });
+    const set = (path: string, text: string): void => { const f = join(dir, e.folder, 'files', path); writeFileSync(f, text); e.files.find((x) => x.path === path)!.hash_copy = shaFile(f); };
+    // instead of the solve and of the grading (10 s): scripts that write the stored numbers and verdicts
+    set(`${runs}/run.ts`, `import { copyFileSync } from 'node:fs';\ncopyFileSync(${JSON.stringify(join(dir, e.folder, 'frozen/results-base.json'))}, new URL('./results-base.json', import.meta.url));\n`);
+    const verdicts = join(dir, 'verdicts.json'); cpSync(join(dir, e.folder, 'frozen/comparison.json'), verdicts);
+    set(`${runs}/compare.ts`, `import { copyFileSync } from 'node:fs';\ncopyFileSync(${JSON.stringify(verdicts)}, new URL('./comparison.json', import.meta.url));\n`);
+    if (o.broken) set(`${runs}/compare.ts`, "throw new Error('broken on purpose');\n");
+    const f = join(dir, e.folder, 'frozen/comparison.json');
+    if (o.flipped) { const text = readFileSync(f, 'utf8'); assert.match(text, /"result": "miss"/); writeFileSync(f, text.replace('"result": "miss"', '"result": "pass"')); e.results['comparison.json'] = shaFile(f)!; }
+    writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ ...m, engines: {}, entries: [e], accepted: {} }));
+    return { r: (await regress({ level: 'stage', snapshot: dir, out: join(dir, 'out') })).reports[0]!, dir, frozen: f };
+  };
+  const good = await go({}); assert.equal(good.r.status, 'same', good.r.notes.join('; ')); assert.ok(good.r.graded > 0);
+  assert.equal((await go({ flipped: true })).r.status, 'verdict changed');
+  for (const flipped of [false, true]) {
+    const { r, dir, frozen } = await go({ broken: true, flipped }), was = shaFile(frozen);
+    assert.equal(r.status, 'failed'); assert.match(r.notes.join(), /grading script compare\.ts failed/);
+    assert.throws(() => accept({ from: join(dir, 'out/report.json'), ids: [stored.id], reason: 'a long enough reason', snapshot: dir, verdict: true }), /cannot be accepted: failed/);
+    assert.ok(!existsSync(join(dir, 'accepted'))); assert.equal(shaFile(frozen), was);
+  }
+});
+
+test('a file that is not found is named by its place in the folder of the run', () => {
+  const cwd = `/a/${'long/'.repeat(80)}tree`;
+  assert.equal(missingFile(`Error: ENOENT: no such file or directory, open '${cwd}/runs/x/../blind/x.key.yaml'\n`, cwd), 'file not found: runs/blind/x.key.yaml (the answer key is not in this copy of the repository)');
+  assert.equal(missingFile("FileNotFoundError: [Errno 2] No such file or directory: 'runs/y.csv'", cwd), 'file not found: runs/y.csv');
+  assert.equal(missingFile('Error: something else', cwd), null);
 });

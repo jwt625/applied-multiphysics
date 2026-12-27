@@ -28,6 +28,23 @@ for (const [name, plane] of Object.entries(planes)) test(`temperature of a 3D mo
   }
 });
 
+test('vector field of a 3D model on a tilted section: every component of a linear field to round-off, kept in 3D axes', () => {
+  const G = [[1e6, -2e6, 0.5e6], [3e6, 1e6, -4e6], [-1e6, 2e6, 2e6]], c0 = [100, -200, 300], F = (p: ArrayLike<number>, j: number): number => c0[j]! + G[j]![0]! * p[0]! + G[j]![1]! * p[1]! + G[j]![2]! * p[2]!;
+  // tilted about two axes: u = (2, 1, 2)/3, v = (-2, 2, 1)/3
+  const plane = { origin: [7 * um, 2 * um, 1 * um], u: [2 / 3, 1 / 3, 2 / 3], v: [-2 / 3, 2 / 3, 1 / 3] }, m2 = rectTriMesh({ x: [0, 5 * um], y: [0, 5 * um], nx: 6, ny: 5, order: 2 });
+  for (const cell of ['tet4', 'tet10', 'hex8'] as const) {
+    const m3 = boxMesh({ ...box, cell }), data = new Float64Array(3 * nNodes(m3)); for (let i = 0; i < nNodes(m3); i++) for (let j = 0; j < 3; j++) data[3 * i + j] = F(m3.nodes.subarray(3 * i, 3 * i + 3), j);
+    const V = fieldOnSection(sol(m3, [{ name: 'q', unit: 'W/m^2', space: cell === 'tet10' ? 'H1P2' : 'H1P1', components: 3, data }]), 'q', plane, m2);
+    assert.equal(V.components, 3); assert.equal(V.data.length, 3 * nNodes(m2));
+    for (let i = 0; i < nNodes(m2); i++) { const x = m2.nodes[2 * i]!, y = m2.nodes[2 * i + 1]!, p = [0, 1, 2].map((d) => plane.origin[d]! + x * plane.u[d]! + y * plane.v[d]!); for (let j = 0; j < 3; j++) assert.ok(Math.abs(V.data[3 * i + j]! - F(p, j)) < 1e-12 * 400, `${cell} node ${i} component ${j}: ${V.data[3 * i + j]} against ${F(p, j)}`); }
+  }
+});
+
+test('section: element types that cannot be read are named, not reported as points outside', () => {
+  const m = boxMesh({ ...box, cell: 'hex8' });
+  for (const type of ['hex20', 'prism6']) { const other = { ...m, cells: { ...m.cells, type } } as unknown as Mesh; assert.throws(() => fieldOnSection(sol(other, [nodal(other, 'T', () => 300, false)]), 'T', planes.tilted, section(1)), new RegExp(`type '${type}' cannot be read yet`)); }
+});
+
 test('a sampled temperature works in the integrals of the 2D solution', () => {
   const m3 = boxMesh({ ...box, cell: 'tet4' }), m2 = section(2), T = fieldOnSection(sol(m3, [nodal(m3, 'T', (x) => 300 + 1e6 * x, false)]), 'T', planes['square to y'], m2);
   // mean of 300 + 1e6 (3 um + x) over 0 < x < 6 um = 306

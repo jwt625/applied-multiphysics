@@ -26,6 +26,7 @@ export class Locator {
     this.mesh = mesh;
     const dim = (this.dim = mesh.dim);
     const k = (this.k = NPC[mesh.cells.type]);
+    if (!k || !REF_DIM[mesh.cells.type]) throw new Error(`points: values inside elements of type '${mesh.cells.type}' cannot be read yet (possible: ${Object.keys(REF_DIM).join(', ')})`);
     const nc = nCells(mesh);
     const boxes = (this.boxes = new Float64Array(2 * dim * nc));
     this.lo = new Float64Array(dim).fill(Infinity); this.hi = new Float64Array(dim).fill(-Infinity);

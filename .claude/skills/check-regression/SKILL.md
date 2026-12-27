@@ -36,7 +36,7 @@ Exit 0: nothing moved. 2: a number or verdict moved. 1: a run failed or an input
 | within | at most 1e-6 | expected only where summation order, solver or integration rule changed |
 | moved | more than that, or another mode number | find the cause |
 | verdict changed | pass became miss or the reverse | stop, find the cause, tell the owner |
-| failed | the engine now refuses the input, memory, or a crash | read `solve.log` in the folder of the run |
+| failed | the engine now refuses the input, memory, a crash, or the paper's grading script failed (then the verdicts are not known, even if every number is the same) | read `solve.log` or `grade.log` in the folder of the run; such a run cannot be accepted |
 
 A `*` means: compared with accepted numbers; the distance from the frozen ones stands at the end of the line.
 
@@ -54,6 +54,7 @@ R verify
 R stage <the same papers>          # must now say: same
 ```
 - One reason per cause: call it once per group of papers. The reason is read by people who do not know the change.
+- Accepting a paper again keeps the earlier numbers and reasons: `accepted/<run>/earlier-<n>/` and `earlier` in the manifest. `verify` checks them too.
 - A changed verdict needs `--verdict`, after the owner was told. Published results stay the blind ones; frozen files are never edited.
 - Measured cases have their own records: `measured-record.ts` (publish-measured), in the same commit as the change.
 - Commit `manifest.json` and `accepted/` together with the engine change.

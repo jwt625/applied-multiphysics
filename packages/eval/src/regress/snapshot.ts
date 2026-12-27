@@ -156,7 +156,7 @@ export function altered(dir: string, m: Manifest, e?: Entry): string[] {
     for (const [f, h] of Object.entries(x.results)) check(join(x.folder, 'frozen', f), h);
   }
   for (const [f, h] of Object.entries(m.materials)) check(f, h);
-  for (const [id, a] of Object.entries(m.accepted ?? {})) if (!e || e.id === id) for (const [f, h] of Object.entries(a.files)) check(join('accepted', id, f), h);
+  for (const [id, a] of Object.entries(m.accepted ?? {})) if (!e || e.id === id) { for (const [f, h] of Object.entries(a.files)) check(join('accepted', id, f), h); (a.earlier ?? []).forEach((x, i) => { for (const [f, h] of Object.entries(x.files)) check(join('accepted', id, `earlier-${i + 1}`, f), h); }); }
   if (!e) for (const [id, s] of Object.entries(m.engines)) for (const [f, h] of Object.entries(s.files)) check(join('engine', id, f), h);
   return out;
 }

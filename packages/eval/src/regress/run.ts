@@ -3,7 +3,7 @@
 
 import { spawn } from 'node:child_process';
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { parse } from 'yaml';
 import { isoWithOffset, REPO_ROOT } from '../node-io.ts';
 import { interpolate, within, type Row } from '../repro/compare.ts';
@@ -11,7 +11,7 @@ import { pointId, type Batch } from '../repro/jobs.ts';
 import { loadSetup, type Limit } from '../repro/setup.ts';
 import type { ConvergeFile, RunFile, VaryFile } from '../repro/report.ts';
 import type { MeasuredRecord } from '../../scripts/measured-record.ts';
-import { bandOf, diffFlat, engineHash, flatten, readResult, relDiff, SNAPSHOT, type Accepted, type Entry, type Manifest } from './common.ts';
+import { bandOf, columnNotes, diffFlat, engineHash, flatten, readResult, relDiff, SNAPSHOT, type Accepted, type Entry, type Manifest } from './common.ts';
 import { SCRIPTS } from './scripts.ts';
 import { altered } from './snapshot.ts';
 import { makeTree } from './tree.ts';
@@ -65,6 +65,11 @@ const active = new Set<number>();
 const stopAll = (): void => { for (const p of active) try { process.kill(-p, 'SIGKILL'); } catch { /* ended */ } };
 process.on('exit', stopAll);
 for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { process.exit(1); });
+/** "file not found" with its path inside the folder of the run: the plain message is mostly the long name of that folder. */
+export function missingFile(text: string, cwd: string): string | null {
+  const p = /ENOENT: no such file or directory, open '([^']+)'/.exec(text)?.[1] ?? /FileNotFoundError: .*?'([^']+)'/.exec(text)?.[1];
+  return p ? `file not found: ${relative(cwd, resolve(cwd, p))}${/\.key\.yaml$/.test(p) ? ' (the answer key is not in this copy of the repository)' : ''}` : null;
+}
 /** One child process, lowest priority, stopped above the memory limit. Returns its peak memory. */
 export function child(cmd: string, args: string[], cwd: string, log: string, mb: number, minutes: number, env: Record<string, string> = {}): Promise<number> {
   return new Promise((ok, fail) => {
@@ -80,7 +85,7 @@ export function child(cmd: string, args: string[], cwd: string, log: string, mb:
     }, 1000);
     for (const s of [c.stdout, c.stderr]) s.on('data', (b: Buffer) => { text += b.toString(); });
     c.on('error', fail);
-    c.on('close', (code) => { active.delete(c.pid!); clearTimeout(late); clearInterval(watch); writeFileSync(log, text); if (code === 0) ok(Math.round(peak)); else fail(new Error(why || text.split('\n').find((x) => /^\s*(\w*Error\b|refused)/.test(x))?.trim().slice(0, 300) || text.trim().split('\n').slice(-3).join(' ') || `ended with code ${code}`)); });
+    c.on('close', (code) => { active.delete(c.pid!); clearTimeout(late); clearInterval(watch); writeFileSync(log, text); if (code === 0) ok(Math.round(peak)); else fail(new Error(why || missingFile(text, cwd) || text.split('\n').find((x) => /^\s*(\w*Error\b|refused)/.test(x))?.trim().slice(0, 300) || text.trim().split('\n').slice(-3).join(' ') || `ended with code ${code}`)); });
   });
 }
 
@@ -179,11 +184,13 @@ async function scriptEntry(snap: string, m: Manifest, e: Entry, o: Options, fold
       made.push([f, as]);
       if (acc) { const t = { max_rel: first.max_rel, where: first.where, verdicts: first.verdicts, modes: first.notes, notes: first.notes, compared: 0 }; tally(t, f, diffFlat(now, flatten(readResult(join(frozen, as[0]!))))); first.max_rel = t.max_rel; first.where = t.where; }
       tally(r, f, diffFlat(now, flatten(readResult(own ?? join(frozen, as[0]!)))));
+      if (f.endsWith('.csv')) for (const x of columnNotes(readResult(join(at, f)), readResult(own ?? join(frozen, as[0]!)))) r.notes.push(`${f}: ${x}`);
       const warned = (p: string): string => { const x = readResult(p) as { engine_notes?: string[] }; return [...(x.engine_notes ?? [])].sort().join('\n'); };
       if (warned(join(at, f)) !== warned(join(frozen, as[0]!))) r.notes.push(`${f}: the engine's warning texts differ (not counted as a change of the result)`);
     }
   }
   r.solve_seconds = +((performance.now() - t0) / 1000).toFixed(1); r.solve_seconds_frozen = s.seconds;
+  let ungraded = '';
   if (s.grade) {
     // the paper's own grading, on the new numbers; other stored results it reads are put beside them
     const g = join(folder, 'grade'), here = join(g, rel);
@@ -199,12 +206,14 @@ async function scriptEntry(snap: string, m: Manifest, e: Entry, o: Options, fold
       const judge = (file: string, to: Report['verdicts']): number => { let n = 0; for (const [k, b] of flatten(readResult(file)).texts) { const x = now.texts.get(k); if (/^(pass|miss|fail|yes|no|true|false|reported)$/i.test(b)) { n++; if (x !== b) to.push({ target: k, before: b, now: x ?? 'missing' }); } } return n; };
       if (acc) judge(join(frozen, s.grade.out), first.verdicts);
       r.graded += judge(own ?? join(frozen, s.grade.out), r.verdicts);
-    } catch (x) { r.notes.push(`verdict not repeated: ${(x as Error).message.slice(0, 200)}`); }
+    } catch (x) { ungraded = (x as Error).message.slice(0, 300); r.notes.push(`the grading script ${s.grade.file} failed, so the verdicts are not known (grade.log): ${ungraded}`); }
   } else r.notes.push('no grading script: verdict judged from the change of the numbers only');
   r.reference = acc ? { kind: 'accepted', engine: acc.engine, reason: acc.reason } : { kind: 'frozen' };
   if (acc) r.from_frozen = first;
   r.seconds = +((performance.now() - t0) / 1000).toFixed(1);
-  return settle(r, o.allow ?? 1e-6);
+  settle(r, o.allow ?? 1e-6);
+  // equal numbers do not make up for verdicts that nobody could read
+  return ungraded ? { ...r, status: 'failed' } : r;
 }
 
 /** Measured cases of the evaluation set, with the inputs of the working tree, against their stored records. */
