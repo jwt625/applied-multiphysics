@@ -92,7 +92,8 @@ export interface PiezoSystem {
   /** electrode of each node (index into `floating`, -1: none) and the shared unknown of each */
   floatOf: Int32Array; floatDof: number[];
   /** electrodes with a given potential and their unknowns */
-  elect: Array<{ id: string; dofs: number[] }>;
+  /** electrodes of given voltage: unknowns, and for each the node of the electrode that gave it */
+  elect: Array<{ id: string; dofs: number[]; nodes: number[] }>;
   sc: { fixed: Uint8Array; value: Float64Array };
 }
 
@@ -277,10 +278,10 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
     if (sc.fixed[i] !== sc.fixed[j]) throw new Error(`piezo: a displacement is held at one periodic side only, near (${Array.from({ length: dim }, (_, c) => m.nodes[dim * v + c]!.toPrecision(5)).join(', ')}) m; give both sides the same supports`);
     if (sc.fixed[i] && !eigen) { const a = back(nComp * v + d, sc.value[i]!), b = back(nComp * w + d, sc.value[j]!); if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-9 * Math.hypot(...b)) throw new Error('piezo: the displacement given on the two periodic sides does not follow the factor of the wavevector'); if (valI) { val[g] = b[0]; valI[g] = b[1]; } }
   }
-  const elect: Array<{ id: string; dofs: number[] }> = [];
+  const elect: PiezoSystem['elect'] = [];
   const by = ties ? new Int32Array(n).fill(-1) : null;   // node that gave the potential of an unknown
   const fixV = (sel: string[], V: number, id: string) => {
-    const ds: number[] = [];
+    const at = new Map<number, number>();   // unknown: its lowest node on the electrode
     for (const v of facetNodes(m, facetsOn(m, sel))) {
       const g = map[nComp * v + dim]!;
       if (g < 0) throw new Error(`piezo: electrode '${id}' node ${v} is not on the dielectric`);
@@ -288,11 +289,11 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
       if (by) {
         const x = eigen ? [0, 0] : back(nComp * v + dim, V), w = by[g]!;
         if (w >= 0 && w !== v && Math.hypot(x[0]! - val[g]!, x[1]! - (valI?.[g] ?? 0)) > 1e-9 * Math.abs(V)) throw new Error(acrossSides(id));
-        by[g] = v; if (valI) { fixed[g] = 1; val[g] = x[0]!; valI[g] = x[1]!; ds.push(g); continue; }
+        by[g] = v; if (valI) { fixed[g] = 1; val[g] = x[0]!; valI[g] = x[1]!; if (!at.has(g)) at.set(g, v); continue; }
       }
-      fixed[g] = 1; val[g] = eigen ? 0 : V; ds.push(g);
+      fixed[g] = 1; val[g] = eigen ? 0 : V; if (!at.has(g)) at.set(g, v);
     }
-    elect.push({ id, dofs: ties ? [...new Set(ds)] : ds });
+    elect.push({ id, dofs: [...at.keys()], nodes: [...at.values()] });
   };
   if (p.ground.length) fixV(p.ground, 0, 'ground');
   for (const x of p.potentials) fixV(x.select, x.V, x.id);
@@ -308,7 +309,7 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   return { map, n, pat, K, M, KI, MI, F, FI, fixed, val, valI, floatOf, floatDof, elect, sc, ties, turn };
 }
 
-const acrossSides = (id: string): string => `piezo: the electrode '${id}' reaches both periodic sides, so it has one voltage in all cells, which a wavevector other than 0 does not allow; make it ground, or set k = 0`;
+export const acrossSides = (id: string): string => `piezo: the electrode '${id}' reaches both periodic sides, so it has one voltage in all cells, which a wavevector other than 0 does not allow; make it ground, or set k = 0`;
 
 /** Factors conj(p_a) p_b of one element: displacements first (node by node), then the potentials. */
 export class ElementTurn {

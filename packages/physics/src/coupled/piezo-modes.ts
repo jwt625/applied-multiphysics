@@ -31,7 +31,7 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
   const s = assemblePiezo(p), { map, pat, K, KI, M, MI, floatDof, ties, turn } = s;
   if (L && turn) throw new Error('piezo: an eigen study with an absorbing layer and a wavevector other than 0 is not solved: its matrix is neither symmetric nor Hermitian. Use k = 0, or a frequency study');
   const w = 2 * Math.PI * (st.shiftHz ?? 0), Kr = K.slice(), Ki = KI ? KI.slice() : new Float64Array(pat.nnz), Mr = M.slice(), Mi = MI ? MI.slice() : new Float64Array(pat.nnz), M0 = new Float64Array(pat.nnz);
-  if (L) for (const l of assembleLayers(p, s, L, layerFrame(p, L, ties?.lattice), w)) for (let z = 0; z < pat.nnz; z++) { Kr[z]! += l.Kr[z]!; Ki[z]! += l.Ki[z]!; Mr[z]! += l.Mr[z]!; Mi[z]! += l.Mi[z]!; M0[z]! += l.M0[z]!; }
+  if (L) for (const l of assembleLayers(p, s, L, layerFrame(p, L, ties?.lattice ?? [], [{ id: 'ground', select: p.ground, V: 0 }, ...p.potentials.map((x) => ({ ...x, V: 0 })), ...p.floating.map((x) => ({ id: x.id, select: x.select }))]), w)) for (let z = 0; z < pat.nnz; z++) { Kr[z]! += l.Kr[z]!; Ki[z]! += l.Ki[z]!; Mr[z]! += l.Mr[z]!; Mi[z]! += l.Mi[z]!; M0[z]! += l.M0[z]!; }
   const free = Uint8Array.from(s.fixed, (f) => (f ? 0 : 1)), R = restrict(pat, Kr, free), n = R.pat.n, d = jacobiScale(R.pat, R.val);
   const cut = (A: Float64Array): Float64Array => scaleSym(R.pat, restrict(pat, A, free).val, d);
   const A = { re: cut(Kr), im: cut(Ki) }, B = { re: cut(Mr), im: cut(Mi) }, body = { re: cut(M), im: MI ? cut(MI) : new Float64Array(R.pat.nnz) }, inLayer = L ? { re: cut(M0), im: new Float64Array(R.pat.nnz) } : null;
@@ -88,7 +88,7 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
     p.floating.forEach((q, j) => { const a = x.re[R.map[floatDof[j]!]!]! * d[R.map[floatDof[j]!]!]!, b = x.im[R.map[floatDof[j]!]!]! * d[R.map[floatDof[j]!]!]!; scalars[`V_${q.id}_re_${i}`] = scalar(a * cr - b * ci, 'V'); scalars[`V_${q.id}_im_${i}`] = scalar(a * ci + b * cr, 'V'); });
   });
   if (ties) ['x', 'y', 'z'].slice(0, dim).forEach((c, i) => { scalars[`k${c}`] = scalar(ties.k[i]!, '1/m'); });
-  if (L) notes.push(`piezo: the absorbing layer is set for ${(st.shiftHz! / 1e9).toPrecision(4)} GHz; layer_<k> is the share of the kinetic energy of a mode that lies in the layer. Modes with most of it there belong to the layer, not to the body, and change with its thickness`);
+  if (L) notes.push(`piezo: the absorbing layer is set for ${(st.shiftHz! / 1e9).toPrecision(4)} GHz; layer_<k> is the share of the kinetic energy of a mode that lies in the layer. Modes with most of it there belong to the layer, not to the body, and change with its thickness. Whether the layer absorbs every wave is not checked here; a frequency study near the mode does it`);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { ...FRESH, module: 'piezoelectric-waves', model: p.model, study: p.study, k: ties?.k ?? null, layer: !!L, mesh: m.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,

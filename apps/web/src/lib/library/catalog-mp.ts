@@ -49,7 +49,7 @@ export const CATALOG_MP: CatalogEntry[] = [
 	{ id: 'ln-block-two-strips', title: 'Lithium niobate block with two metal strips', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D',
 		evalCases: [], evalClass: [], ref: { status: 'info', date: '2026-12-27', via: 'engine', note: 'eigenmodes shorted, open, with a capacitor or an inductor, and admittance over frequency; the solver is checked against the one-dimensional plate in the engine tests' },
 		couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }], tags: ['piezoelectric', 'lithium niobate', 'admittance', 'resonance', 'lumped elements', 'author model inputs'] },
-	{ id: 'surface-wave-two-strips', title: 'Surface wave cell with two strips on lithium niobate', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '2D',
+	{ id: 'surface-wave-two-strips', title: 'Surface wave cell with two strips on lithium niobate', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D',
 		evalCases: [], evalClass: [], ref: { status: 'info', date: '2026-12-27', via: 'engine', note: 'surface wave modes, admittance, power and stress when driven; the solver is checked against surface waves of a coated half space from partial waves in the engine tests' },
 		couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }], tags: ['piezoelectric', 'lithium niobate', 'admittance', 'surface acoustic wave', 'periodic', 'absorbing layer', 'author model inputs'] },
 	{ id: 'plate-cell-two-phases', title: 'Lithium niobate plate cell driven in two phases', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D',

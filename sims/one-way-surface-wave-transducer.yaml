@@ -1,8 +1,10 @@
 # Sixteen strips on lithium niobate driven in four phases: surface waves leave to one side. 2D, absorbing layers all round.
-# Strips, crystal rotation and drive are the author's own design; the phase rises along x, so the waves run to the left.
-# Mesh and box at 1.9 GHz (own runs 2026-12-27): power and admittance are 0.45 % and 0.35 % high against cells of 3 nm at the
-# strip edges, where the field is singular; the shares of the power move by less than 1e-4. More room beside and below the
-# strips and thicker layers change the total power by 2e-3; the share that arrives at the side falls with the way it runs.
+# Strips and drive are the author's own design; the phase rises along x, so the waves run to the left. The crystal cut
+# (surface normal to crystal y, waves along crystal z) is chosen so that the drawing is a mirror plane of the crystal: no
+# motion along the strips, and the 2D model is exact. A thin 3D slice of a strip cell gives the same as 2D for this cut.
+# Mesh and box at 1.7 GHz (own runs 2026-12-27): power and admittance are 0.3 % high against cells of 3 nm at the strip
+# edges, where the field is singular; the shares of the power move by less than 1e-4. More room beside and below the strips
+# and thicker layers change the total power by 2e-3; the share that arrives at the side falls with the way it runs.
 schema: amp-spec/0
 id: one-way-surface-wave-transducer
 title: Four-phase transducer that sends surface waves one way
@@ -63,14 +65,14 @@ physics:
       - {id: p180, type: terminal, select: ['bnd:s3.bottom', 'bnd:s7.bottom', 'bnd:s11.bottom', 'bnd:s15.bottom'], settings: {V: 1 V, phase: 2*dphi}}
       - {id: p270, type: terminal, select: ['bnd:s4.bottom', 'bnd:s8.bottom', 'bnd:s12.bottom', 'bnd:s16.bottom'], settings: {V: 1 V, phase: 3*dphi}}
 couplings:
-  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, -90 deg, 0 deg], stress: true}}
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [90 deg, -90 deg, -90 deg], stress: true}}
 mesh:
   size: {hmax: h_s}
   refine:
     - {select: ['bnd:s1.bottom', 'bnd:s2.bottom', 'bnd:s3.bottom', 'bnd:s4.bottom', 'bnd:s5.bottom', 'bnd:s6.bottom', 'bnd:s7.bottom', 'bnd:s8.bottom', 'bnd:s9.bottom', 'bnd:s10.bottom', 'bnd:s11.bottom', 'bnd:s12.bottom', 'bnd:s13.bottom', 'bnd:s14.bottom', 'bnd:s15.bottom', 'bnd:s16.bottom'], h: h_m}
     - {select: ['bnd:s1.left', 'bnd:s1.right', 'bnd:s2.left', 'bnd:s2.right', 'bnd:s3.left', 'bnd:s3.right', 'bnd:s4.left', 'bnd:s4.right', 'bnd:s5.left', 'bnd:s5.right', 'bnd:s6.left', 'bnd:s6.right', 'bnd:s7.left', 'bnd:s7.right', 'bnd:s8.left', 'bnd:s8.right', 'bnd:s9.left', 'bnd:s9.right', 'bnd:s10.left', 'bnd:s10.right', 'bnd:s11.left', 'bnd:s11.right', 'bnd:s12.left', 'bnd:s12.right', 'bnd:s13.left', 'bnd:s13.right', 'bnd:s14.left', 'bnd:s14.right', 'bnd:s15.left', 'bnd:s15.right', 'bnd:s16.left', 'bnd:s16.right'], h: h_e}
 studies:
-  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [1.5 GHz, 1.65 GHz, 1.75 GHz, 1.8 GHz, 1.85 GHz, 1.9 GHz, 1.95 GHz, 2 GHz, 2.05 GHz, 2.15 GHz, 2.3 GHz]}}
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [1.3 GHz, 1.4 GHz, 1.5 GHz, 1.6 GHz, 1.65 GHz, 1.7 GHz, 1.72 GHz, 1.75 GHz, 1.8 GHz, 1.9 GHz, 2 GHz]}}
 results:
   datasets:
     - {id: sol_f, type: solution, data: driven}
@@ -89,8 +91,8 @@ results:
     - id: u_driven
       type: plot2d
       data: sol_f
-      steps: {values: [1.9], unit: GHz}
-      label: Displacement amplitude at 1.9 GHz, 1 V
+      steps: {values: [1.72], unit: GHz}
+      label: Displacement amplitude at 1.72 GHz, 1 V
       items:
         - {id: u_driven_s, type: surface, expr: solid.normu, unit: nm}
     - id: powers
@@ -110,15 +112,15 @@ results:
     - id: u_wave
       type: plot2d
       data: sol_f
-      steps: {values: [1.9], unit: GHz}
-      label: Vertical displacement at 1.9 GHz, one instant
+      steps: {values: [1.72], unit: GHz}
+      label: Vertical displacement at 1.72 GHz, one instant
       items:
         - {id: u_wave_s, type: surface, expr: solid.u_re.y, unit: nm}
     - id: stress_driven
       type: plot2d
       data: sol_f
-      steps: {values: [1.9], unit: GHz}
-      label: Stress along the surface at 1.9 GHz, one instant
+      steps: {values: [1.72], unit: GHz}
+      label: Stress along the surface at 1.72 GHz, one instant
       items:
         - {id: sxx_s, type: surface, expr: solid.sxx_re, unit: MPa}
 provenance:
@@ -134,11 +136,11 @@ provenance:
     params.h_e: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
     params.eta: {basis: user, date: 2026-12-27, note: "example value, not measured: it makes the resonance finite"}
     params.dphi: {basis: user, date: 2026-12-27, note: "design value of the author"}
-    couplings.pz.settings.euler: {basis: user, date: 2026-12-27, note: "crystal turned by -90 degrees about model x: waves run along crystal x, the surface is normal to the c axis"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-27, note: "Euler angles 90, -90, -90 degrees: the surface is normal to crystal y, the waves run along the c axis (crystal z points to the left), the strips lie along crystal x"}
     materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-27}
     materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-27}
 assumptions:
-  - {text: "Displacement in the plane of the drawing only; the crystal also couples it weakly to the displacement along the strips, which is left out", paths: [physics.solid]}
+  - {text: "Displacement in the plane of the drawing only. This is exact for this cut: the plane holds crystal y and z and is a mirror plane of lithium niobate (class 3m), so neither the motion in it nor the field moves the crystal along the strips", paths: [physics.solid]}
   - {text: "The strips are ideal conductors: their lower faces are the electrodes; the field in the air above is left out", paths: [physics.es]}
   - {text: "Each absorbing layer takes up the waves that enter it; its power is the power that leaves on that side, less the losses on the way", paths: [physics.solid.bcs]}
 missing:

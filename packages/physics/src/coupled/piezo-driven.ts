@@ -20,11 +20,12 @@ import { FRESH } from '@amp/spec/fresh';
 import type { FieldData, Solution } from '@amp/spec/types';
 import { requireHeld } from '../common/determined.ts';
 import { facetNodes, facetsOn, nNodes } from '../common/mesh.ts';
+import { tellFactor } from '../common/memory.ts';
 import { cellOrder, restrict } from '../common/scalar.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution, scalar } from '../common/solution.ts';
 import { jacobiScale, scaleSym } from './assemble.ts';
 import { EnvelopeLU } from '../wave2d/lu.ts';
-import { assembleLayers, layerFrame } from './layer.ts';
+import { assembleLayers, layerFaults, layerFlux, layerFrame } from './layer.ts';
 import { assemblePiezo, type PiezoProblem } from './piezo.ts';
 import { drivenStress } from './stress.ts';
 import { cadd, cmul, parallelY, seriesZ, solveDense, type Cx, type Rlc } from './terminals.ts';
@@ -79,12 +80,14 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   for (let v = 0; v < nn; v++) { const g = map[nComp * v + dim]!, t = s.floatOf[v]!; if (g >= 0 && (t >= 0 ? ts[t]!.V !== undefined || !!ts[t]!.parallel : fixed[g])) held[v] = 1; }
   if (!turn) requireHeld(m, p.dielectric, held, (place) => `piezo: nothing fixes the potential${place}: no ground, potential, terminal with a voltage or terminal with a parallel element touches it`, ts.map((t) => facetNodes(m, facetsOn(m, t.select))));
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1)), R = restrict(pat, K, free), nf = R.pat.n;
-  const L = p.layers ?? null, frame = L ? layerFrame(p, L, s.ties?.lattice) : null;
+  const L = p.layers ?? null, frame = L ? layerFrame(p, L, s.ties?.lattice ?? [], [{ id: 'ground', select: p.ground, V: 0 }, ...p.potentials, ...ts.map((t) => ({ id: t.id, select: t.select }))]) : null;
   // the scale takes the layer at the first frequency along; without a layer it is that of K
   const dsc = jacobiScale(R.pat, L ? restrict(pat, assembleLayers(p, s, L, frame!, 2 * Math.PI * p.freqs[0]!).reduce((a, l) => { for (let z = 0; z < a.length; z++) a[z]! += l.Kr[z]!; return a; }, K.slice()), free).val : R.val), Ks = scaleSym(R.pat, R.val, dsc), Ms = scaleSym(R.pat, restrict(pat, M, free).val, dsc);
   const Is = KI ? scaleSym(R.pat, restrict(pat, KI, free).val, dsc) : null, Js = MI ? scaleSym(R.pat, restrict(pat, MI, free).val, dsc) : null;
   timer.stop('assemble');
   const sym = turn ? null : timer.time('analyze', () => analyze(R.pat)), lu = turn ? timer.time('analyze', () => new EnvelopeLU(R.pat)) : null, complex = !!KI || !!L;
+  // L and U of the whole envelope, two doubles per entry
+  if (lu) tellFactor(nf, 32 * lu.envelope + 16 * nf);
   // the solve behind the forces, given displacements and potentials, when there are any
   const loaded = [F, FI].some((v) => v?.some((x) => x !== 0)) || [val, valI].some((v) => v?.some((x, i) => x !== 0 && fixed[i] === 1));
   const given: Float64Array[] = s.floatDof.map((g) => { const x = new Float64Array(n); x[g] = 1; return x; });
@@ -95,7 +98,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, notes: string[] = [];
   const matrices: Array<{ f: number; Y: Cx[][]; V: Cx[] }> = [];
   let worst = 0, near = 0;
-  const wrong = new Set<string>();
+  const wrong = new Map<string, number[]>();   // layer: frequencies at which it does not absorb
   for (let fi = 0; fi < steps.length; fi++) {
     checkAbort(p.signal);
     p.progress?.('solve', fi / steps.length);
@@ -158,6 +161,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
         put(`Yin_${t.id}`, `S${per}`, big(cadd(iw(q), cmul(parallelY(t.parallel ?? {}, w), U[i]!))));
       }
     });
+    let power = 0;   // into the body, per metre in 2D
     if (parts) {
       // time-averaged power: into the body, from sources and forces; into each layer; the losses of the materials. x^H A x
       const at = (A: (z: number) => Cx): number => { let t = 0; for (let i = 0; i < n; i++) { let a = 0, b = 0; for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) { const j = pat.colidx[z]!, [u, v] = A(z); a += u * x[j]! - v * y[j]!; b += u * y[j]! + v * x[j]!; } t += x[i]! * b - y[i]! * a; } return 0.5 * w * t * len; };
@@ -167,9 +171,10 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       const each = parts.map((l) => at((z) => [l.re[z]!, l.im[z]!]));
       pw('P_in', 0.5 * w * into * len); pw('P_loss', KI ? at((z) => [K[z]! - w2 * M[z]!, KI[z]! - (MI ? w2 * MI[z]! : 0)]) : 0);
       each.forEach((v, i) => pw(`P_${L!.ids[i]}`, v));
-      each.forEach((v, i) => { if (v < -1e-6 * Math.abs(into) * 0.5 * w * len) wrong.add(L!.ids[i]!); });
+      power = 0.5 * w * into;
     }
-    for (const e of elect) put(`Q_${e.id}`, `C${per}`, big(charge(e.dofs, x, y)));
+    // with a wavevector the row of an unknown belongs to the lowest node of its class; the charge to the node on the electrode
+    for (const e of elect) put(`Q_${e.id}`, `C${per}`, big(turn ? e.dofs.reduce<Cx>((a, g, i) => { const j = nComp * e.nodes[i]! + dim; return cadd(a, cmul([turn.re[j]!, turn.im[j]!], charge([g], x, y))); }, [0, 0]) : charge(e.dofs, x, y)));
 
     const ur = new Float64Array(nn * dim), ui = new Float64Array(nn * dim), un = new Float64Array(nn), Vr = new Float64Array(nn).fill(NaN), Vi = new Float64Array(nn).fill(NaN), Va = new Float64Array(nn).fill(NaN);
     let umax = 0;
@@ -180,6 +185,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       un[v] = Math.sqrt(a); umax = Math.max(umax, un[v]!);
       const g = map[nComp * v + dim]!; if (g >= 0) { const [b, c] = node(nComp * v + dim, g); Vr[v] = b; Vi[v] = c; Va[v] = Math.hypot(b, c); }
     }
+    if (L) for (const id of layerFaults(layerFlux(p, L, frame!, w, ur, ui, Vr, Vi), power)) wrong.set(id, [...(wrong.get(id) ?? []), f]);
     scalars[multi ? `u_max_${fi}` : 'u_max'] = scalar(umax, 'm');
     const field = (name: string, unit: string, components: 1 | 2 | 3, data: Float64Array, tag: object): void => { fields.push({ name, unit, space, components, data, step: fi, ...tag }); };
     field('u_re', 'm', dim as 2 | 3, ur, tagU); field('u_im', 'm', dim as 2 | 3, ui, tagU); field('normu', 'm', 1, un, tagU);
@@ -187,7 +193,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
     if (p.stress) for (const c of drivenStress(p, ur, ui, Vr, Vi)) fields.push({ ...FRESH, name: c.name, unit: 'Pa', space, components: 1, data: c.data, elementNodal: c.element, cellGroup: c.group, step: fi, ...tagU });
   }
   if (near) notes.push(`${who}: at ${near} of ${steps.length} frequencies the matrix is nearly singular; without losses the response has no bound on a resonance`);
-  if (wrong.size) notes.push(`${who}: the absorbing layer ${[...wrong].map((x) => `'${x}'`).join(', ')} gives power back at some frequencies (P_<layer> below 0): a wave there carries its energy against its phase, which such a layer does not absorb. The solution is not that of an open body`);
+  for (const [id, at] of wrong) notes.push(`${who}: the absorbing layer '${id}' does not absorb all waves at ${at.slice(0, 5).map((f) => `${Number(f.toPrecision(6))} Hz`).join(', ')}${at.length > 5 ? ` and ${at.length - 5} more frequencies` : ''}: a wave there carries its energy against its phase, or travels so slowly or so flat along the layer that it reaches the outer end. The solution is not that of an open body; for the second cause a thicker layer helps, for the first it does not`);
   if (!KI && !L) notes.push(`${who}: no losses are given, so the response has no bound on a resonance; state loss_factor${p.dielectric.some((c) => c === 1) ? ' or tan_delta' : ''} of a material for finite peaks`);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'piezoelectric-driven', model: p.model, freqs: p.freqs, mesh: m.hash } }),

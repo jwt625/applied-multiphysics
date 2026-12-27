@@ -14,6 +14,7 @@ import type { CouplingNode, Mesh, RunContext, Solution, Spec, StudyNode } from '
 import type { CouplingImpl } from './core.ts';
 import { cellMask, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { bcsOf, cellProps, eigenStudy, physicsNode, q, qVec, specScope } from '../common/ctx.ts';
+import { shapeReasons } from '../coupled/cell-check.ts';
 import { periodicOf, refuseUnusedStiffness, withNotes } from '../elastic/index.ts';
 import { layersOf } from '../coupled/layer.ts';
 import { isTurned } from '../coupled/periodic.ts';
@@ -136,6 +137,7 @@ function piezoStudyReasons(spec: Spec, node: CouplingNode, st: StudyNode, termin
     if (pml && !(eigenShift(spec, st) > 0)) out.push(`${what}: with an absorbing layer it needs the frequency to search near (settings.shift), to which the strength of the layer belongs`);
     if (pml || turned) for (const t of terminals) if (t.parallel || t.series) out.push(`terminal '${t.id}': its elements are not solved in ${what} with ${pml ? 'an absorbing layer' : 'a wavevector other than 0'}; remove them or use a frequency study`);
   }
+  out.push(...shapeReasons(spec, node.from, node.to, st, cells));
   // a voltage, or an element to ground, ties a terminal to ground, and with a wavevector a constant potential cannot repeat; without any tie the potential has no reference
   const tied = bcs.some((b) => b.type === 'ground' || b.type === 'potential') || terminals.some((t) => t.V !== undefined || (st.type !== 'stationary' && !!t.parallel)) || (turned && st.type !== 'stationary');
   if (!tied) out.push(`${node.to}: nothing fixes the potential in ${what}: give a ground, a potential, or a terminal with a voltage${st.type === 'stationary' ? '' : ' or a parallel element (it leads to ground)'}`);
@@ -229,6 +231,14 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
       return out;
     });
     const { terminals, length } = piezoTerminals(spec, a.node, m.dim);
+    // plane strain holds the displacement along the depth at 0; some crystal cuts couple it to the motion in the plane
+    if (m.dim === 2) for (const [k, mt] of mats.entries()) if (mt.C) {
+      const top = (A: Mat | undefined, rows: number[], cols: number[]): number => Math.max(0, ...rows.flatMap((i) => cols.map((j) => Math.abs(A?.[i]?.[j] ?? 0))));
+      const c = top(mt.C, [0, 1, 5], [3, 4]) / top(mt.C, [0, 1, 5], [0, 1, 5]), e = top(mt.e, [0, 1], [3, 4]) / (top(mt.e, [0, 1], [0, 1, 5]) || 1);
+      if (Math.max(c, e) > 1e-6) said.push(`material '${specMats[k]!.id}': in this orientation the crystal also moves along the depth of the 2D model, which plane strain leaves out; speeds and coupling can be off by several percent or more. A thin 3D slice with periodic ends keeps this motion`);
+    }
+    const phased = eigen ? terminals.filter((t) => t.phase).map((t) => `'${t.id}'`) : [];
+    if (phased.length) said.push(`the phase of the terminal${phased.length > 1 ? 's' : ''} ${phased.join(', ')} has no part in an eigen study: modes have no source, and a given voltage is held at 0`);
     const ground: string[] = [], potentials: Array<{ id: string; select: string[]; V: number }> = [], floating: PiezoProblem['floating'] = [];
     for (const b of bcsOf(spec, a.node.to)) {
       if (b.type === 'ground') ground.push(...b.select);

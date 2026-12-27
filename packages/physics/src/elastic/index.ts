@@ -20,6 +20,7 @@ import { compileField, spaceOf, evalField } from '../common/field.ts';
 import { eigenStudy, q } from '../common/ctx.ts';
 import { solveElasticModes } from './modal.ts';
 import { solvedStudy } from '../studies.ts';
+import { shapeReasons } from '../coupled/cell-check.ts';
 import { drivenReasons, solveElasticDriven } from './driven.ts';
 import { periodicReasons, solidPath, solveElasticBloch, type SolidPeriodic } from './bloch.ts';
 import { solveElasticAxisym } from './axisym.ts';
@@ -597,7 +598,7 @@ export const elasticModule: PhysicsModule = {
       for (const b of ph.bcs ?? []) if (!ok.has(b.type)) reasons.push(`unsupported condition '${b.type}'`);
       // the study about to be solved; without one: a reason that holds for every study of the model
       const all = study ? [study] : ((spec as Spec).studies ?? []).filter((s) => !s.physics || s.physics.includes(physicsId)), periodic = (ph.bcs ?? []).filter((b) => b.type === 'periodic').length;
-      const no = all.map((s) => { const t = solvedStudy(spec as Spec, s); return [...(t.type === 'frequency' ? drivenReasons(spec as Spec, physicsId, t) : pml ? [layerStudy(t.type)] : []), ...periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, path: (t.settings as { kPath?: unknown } | undefined)?.kPath })]; });
+      const no = all.map((s) => { const t = solvedStudy(spec as Spec, s); return [...(t.type === 'frequency' ? drivenReasons(spec as Spec, physicsId, t) : pml ? [layerStudy(t.type)] : []), ...periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, path: (t.settings as { kPath?: unknown } | undefined)?.kPath }), ...(t.type === 'frequency' ? shapeReasons(spec as Spec, physicsId, null, t, periodicOf({ spec: spec as Spec, physicsId })) : [])]; });
       if (no.every((r) => r.length)) reasons.push(...new Set(no.flat()));
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: !reasons.length, reasons };

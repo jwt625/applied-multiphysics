@@ -132,7 +132,7 @@ test('refused with a sentence: phase at rest, a layer on a periodic side, inside
   assert.match(why({ type: 'stationary', settings: {} }, [px], [gnd]), /periodic conditions belong to eigen and frequency studies/);
   assert.match(why({ type: 'eigen', settings: { nModes: 2, shift: q(1, 'MHz') } }, [px, pml], []), /absorbing layer together with a wavevector/);
   assert.match(why({ type: 'eigen', settings: { nModes: 2 } }, [pml], [gnd]), /frequency to search near/);
-  assert.doesNotMatch(why({ type: 'eigen', settings: { nModes: 2, shift: q(1, 'MHz') } }, [pml], [gnd]), /absorbing|wavevector|search near/);
+  assert.doesNotMatch(why({ type: 'eigen', settings: { nModes: 2, shift: q(1, 'MHz') } }, [pml], [{ ...gnd, select: ['bnd:up.top'] }]), /absorbing|wavevector|search near/);
   // geometry: seen when the matrices are built
   const m = rectTriMesh({ x: [0, 3e-3], y: [-3e-3, 0], nx: 6, ny: 6, order: 2 }), base = { mesh: m, model: 'plane-strain' as const, ...all(m), dielectric: new Uint8Array(nCells(m)), mats: [isotropic(2e11, 0.3, 7800)], solidBcs: [], ground: [], potentials: [], terminals: [], freqs: [1e6] };
   const L = (f: (x: number[]) => number) => ({ ids: ['l'], of: layerOf(m, f), R0: 1e-6, order: 2 });
@@ -150,7 +150,7 @@ test('a tensor given by all its components equals the same tensor given by its s
 
 test('shipped transducer, coarse mesh: more than 90 % of the power leaves to one side, to the other with the phases reversed', async () => {
   const spec = parseYaml(readFileSync(new URL('../../../sims/one-way-surface-wave-transducer.yaml', import.meta.url), 'utf8')).data as { params: Record<string, { value: number }>; studies: Array<{ settings: { values: string[] } }> };
-  spec.studies[0]!.settings.values = ['1.9 GHz']; spec.params.h_s!.value = 0.6; spec.params.h_e!.value = 0.05;
+  spec.studies[0]!.settings.values = ['1.72 GHz']; spec.params.h_s!.value = 0.6; spec.params.h_e!.value = 0.05;
   for (const [deg, to, other] of [[90, 'P_left', 'P_right'], [-90, 'P_right', 'P_left']] as const) {
     spec.params.dphi!.value = deg;
     const s = await runStudy(await prepareRun({ spec, studyId: 'driven' } as unknown as Parameters<typeof prepareRun>[0])), P = val(s, 'P_in');
