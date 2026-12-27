@@ -4,7 +4,7 @@
 // them; what it made is opened, changed, chained and deleted like any other node. A dataset that is there already is used.
 import type { JsonPatchOp } from '@amp/spec/types';
 import { datasetsIn, datasetShape, symmetryPlanes } from './chains.ts';
-import { allIds, appendPatch, datasetOn, freshId, quickViewPatch, withSolution, type PlotCtx, type QuickView } from './plot-ops.ts';
+import { allIds, appendPatch, cascadeRemovePatch, datasetOn, freshId, quickViewPatch, withSolution, type PlotCtx, type QuickView } from './plot-ops.ts';
 
 type O = Record<string, unknown>;
 export type ShortcutId = 'array' | 'revolve' | 'mirror';
@@ -86,12 +86,42 @@ export function shortcutPatch(ctx: PlotCtx, kind: ShortcutId, group: string | nu
 	return done(q.id);
 }
 
-/** Back: the shown plot reads what the dataset reads. A revolution has no 2D counterpart in the same plot: null, with the plot to go back to. */
-export function shortcutOffPatch(ctx: PlotCtx, group: string): { patch: JsonPatchOp[]; group: string | null } {
+/** What a click on a shortcut wrote: its datasets and plots as they were then, and the plot shown before (null: the quick view). */
+export interface Made { id: string; was: string; from: string | null }
+export function madeBy(before: unknown, after: unknown, from: string | null): Made[] {
+	const had = allIds((before as { results?: unknown } | null)?.results);
+	return [...datasetsIn(after), ...plotsIn(after)].filter((n) => !had.has(String(n.id))).map((n) => ({ id: String(n.id), was: JSON.stringify(n), from }));
+}
+
+/**
+ * Back: the shown plot reads what the dataset reads, and what the shortcut wrote (`made`) goes with it, except what was
+ * changed since or is read by something else. A revolution has no 2D counterpart in the same plot: the plot to go back to.
+ */
+export function shortcutOffPatch(ctx: PlotCtx, group: string, made: readonly Made[] = []): { patch: JsonPatchOp[]; group: string | null; removed: string[] } {
 	const all = plotsIn(ctx.data), i = all.findIndex((p) => p.id === group), g = all[i], d = datasetsIn(ctx.data).find((x) => x.id === g?.data);
-	if (!g || !d) return { patch: [], group };
-	if (d.type === 'revolve') return { patch: [], group: (all.find((p) => p.data === d.data && p.type === 'plot2d' && p.enabled !== false)?.id as string | undefined) ?? null };
-	const patch: JsonPatchOp[] = [{ op: 'replace', path: `/results/plots/${i}/data`, value: d.data }];
-	itemsOf(g).forEach((it, j) => { if (it.data === d.id) patch.push({ op: 'replace', path: `/results/plots/${i}/items/${j}/data`, value: d.data }); });
-	return { patch, group };
+	if (!g || !d) return { patch: [], group, removed: [] };
+	const patch: JsonPatchOp[] = [], removed: string[] = [];
+	let data = structuredClone(ctx.data) as { results: { datasets: O[]; plots: O[] } };
+	const own = (n: O | undefined) => made.find((m) => n && m.id === n.id && m.was === JSON.stringify(n));
+	/** removes a node of the shortcut that nothing else reads */
+	const drop = (sec: 'datasets' | 'plots', id: unknown): boolean => {
+		const k = data.results[sec].findIndex((n) => n.id === id);
+		if (k < 0 || !own(data.results[sec][k])) return false;
+		const r = cascadeRemovePatch(data, `/results/${sec}/${k}`);
+		if (r.patch.length !== 1) return false;
+		patch.push(...r.patch); removed.push(String(id));
+		data = { ...data, results: { ...data.results, [sec]: data.results[sec].filter((_, j) => j !== k) } };
+		return true;
+	};
+	const plot = own(g), exists = (id: string | null) => (id !== null && all.some((p) => p.id === id) ? id : null);
+	let to: string | null = group;
+	if (plot) { drop('plots', group); to = exists(plot.from); }
+	else if (d.type === 'revolve') to = (all.find((p) => p.data === d.data && p.type === 'plot2d' && p.enabled !== false)?.id as string | undefined) ?? null;
+	else {
+		patch.push({ op: 'replace', path: `/results/plots/${i}/data`, value: d.data });
+		itemsOf(g).forEach((it, j) => { if (it.data === d.id) patch.push({ op: 'replace', path: `/results/plots/${i}/items/${j}/data`, value: d.data }); });
+		data.results.plots[i] = { ...g, data: d.data, items: itemsOf(g).map((it) => (it.data === d.id ? { ...it, data: d.data } : it)) };
+	}
+	if (drop('datasets', d.id)) drop('datasets', d.data);
+	return { patch, group: to, removed };
 }

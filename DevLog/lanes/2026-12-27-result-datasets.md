@@ -30,3 +30,16 @@ cut plane and of a revolved body, width 390 px, sweep animation.
 - The first version of the mirror shortcut turned an eighth of the bar into a half: the antisymmetric plane was missing.
 - Changed tests, because the behaviour changed: a dataset node now takes additions (`tree.test.ts`); a mirrored dataset now has
   values, so the "not evaluated" test keeps the join and checks the mirrored integral instead (`results-eval.test.ts`).
+
+## After the audit
+
+| check | result |
+|---|---|
+| shell of a sphere, 6 curved elements from pole to pole, central, slanted and shifted planes | area within 2.5e-3 (was 5.5e-2) |
+| plane on a border of two domains, normal up and down, one side open | 1e-9, side as stated |
+| mirrored quarter plate against the half plate solved alone | displacement 5e-5, drawn motion 4e-5, integrals 2e-6, stress 6e-3 |
+| mirrored wire around an axis against the pair solved together | potential 6e-4, total current 5e-6, current density 1.3e-2 (5e-3 with a finer wire mesh) |
+| array of one wedge cell against three wedges solved together | complex field 2e-4, pictures at 0, 90 and 180 degrees 3e-4 |
+
+The meshes of the compared models differ. The port of three cells sends the same power as that of one, so its field is lower by the
+square root of three; the comparison takes that out.

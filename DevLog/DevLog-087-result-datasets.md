@@ -47,6 +47,25 @@ together (periodic faces with an array, axial symmetry with a revolution).
 - The older `mirror` display setting of some library models stays; for those the shortcut is not offered.
 - The menu of a dataset also offers a plot group, so that a chain ends in a picture without a detour.
 
+## Repairs after the audit (2026-12-27)
+
+- Named quantities by class: in (r, z) models a current density stored as one number (`J`, `J_re`, `J_im`) turns around the axis like
+  `A_phi`; it was treated as pointing along z, so a coil mirrored in z got its current reversed. All stored names of all solvers were
+  gone through; this was the only one. The signs are tested by class (polar, axial, stress, magnitude, scalar) in both geometries.
+- r and phi, one convention: they belong to the axis of the revolved copy a point lies in, for components (`u.r`), stored fields (`Br`,
+  `srr`) and the coordinate r alike; x, y, z are those of the whole body.
+- Overlap of copies: every pair is tested (cells against cells, any thickness above 1e-6 of the size), nearest first and with a bound on
+  the work. Offsets that lead back to the same place are refused by the model check; overlap is listed under Messages and at the
+  dataset as soon as there is a mesh.
+- Cuts through curved cells divide the cells into straight pieces until the error is below 2e-3 of the cell, at most 16 pieces a side.
+- A cut on the border of two domains keeps its values and says whose they are: a plane takes the side its normal points away from; a
+  line or point states the domain it reads (tooltip of the value, note of the plot).
+- Shortcuts write the physics of the shown field. A shortcut switched off removes what it made, unless that was changed since or is
+  read by something else. What a button made is remembered in the session, not in the model: after a reload nothing is removed.
+- A thin membrane has very many sides: its revolved surface is drawn with fewer steps around the axis, at least 24, instead of refused.
+- The unit Wb was unknown to the unit parser, so no expression could read `A_phi`; added.
+- Undo with a folder of the results tree open ended in an error page: the comparison of two lists of different length.
+
 ## Tasks
 
 - [x] spec: shapes, chains, refusals, parity of a whole physics
@@ -76,6 +95,8 @@ together (periodic faces with an array, axial symmetry with a revolution).
   3D body, no selection or hiding of parts, no saved camera.
 - Faces of curved 3D elements are drawn as 4 flat triangles each; values at the corners are exact, between them linear.
 - Values on a `join` and on anything built on one.
+- Copies of a revolved body whose axis is turned by a slanted mirror plane are refused: their overlap is not tested.
+- A cut line exactly along a border may read one side on one stretch and the other side on the next; the note says so.
 
 ## Cost, measured
 

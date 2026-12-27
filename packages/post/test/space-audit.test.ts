@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boxMesh, nNodes, rectTriMesh } from '@amp/physics/common/mesh';
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
-import { attachMesh, buildSpace, evalIntegral, evalMeasure, evalPoint, locateIn, planeIn, type SpaceOp } from '../src/index.ts';
+import { attachMesh, buildSpace, cutLine, cutPoints, evalIntegral, evalMeasure, evalPoint, lineIn, locateIn, planeIn, sideNotes, type SpaceOp } from '../src/index.ts';
 
 type P = ArrayLike<number>;
 const sol = (m: Mesh, fields: FieldData[]): Solution => attachMesh({ meshHash: m.hash, fields, scalars: {}, run: { engine: 'test', specHash: '0'.repeat(64), meshHash: m.hash, startedAt: '2026-12-27T00:00:00.000-08:00', platform: { runtime: 'node' }, fidelity: 'rigorous' } } as unknown as Solution, m);
@@ -93,4 +93,15 @@ test('r and phi belong to the axis of the copy, for coordinates, vectors and sto
   const sp = buildSpace(m, [TURN, arr([[3, 0, 0]], [3])]), ps = locateIn(sp, [3.3, 0.4, 0.5, -3, -0.7, 0.2, 0.1, 0, 0.9]), r = [0.5, 0.7, 0.1];
   for (const e of ['r', 'u.r', 'Br', 'A_phi', 'E.phi']) evalPoint(s, e, ps).values.forEach((v, i) => near(v, r[i]!, 1e-12, e));
   near(evalPoint(s, 'u.x', ps).values[0]!, 0.3, 1e-12); near(evalPoint(s, 'x', ps).values[0]!, 3.3, 1e-12); near(evalPoint(s, 'd(u.x, r)', ps).values[0]!, 0.6, 1e-9);
+});
+
+test('a line along a border and a point on it name the domain they read; elsewhere nothing is said', () => {
+  const m = rectTriMesh({ x: [0, 2], y: [0, 2], nx: 4, ny: 4, order: 2 }), dom = m.cells.domain.map((_, c) => { let y = 0; for (let a = 0; a < 3; a++) y += m.nodes[2 * m.cells.conn[6 * c + a]! + 1]! / 3; return y > 1 ? 1 : 0; }), t = { ...m, hash: 'two', cells: { ...m.cells, domain: dom }, entities: { ...m.entities, domains: [{ id: 'dom:low' }, { id: 'dom:high' }] } } as unknown as Mesh;
+  const s = sol(t, [{ name: 'k', unit: '1', space: 'DG0', components: 1, data: Float64Array.from(dom, (d) => 1 + d) } as unknown as FieldData]), M = buildSpace(t, [{ type: 'mirror', planes: [{ normal: [1, 0] }] }]);
+  for (const l of [cutLine(t, [0.1, 1], [1.9, 1]), cutLine(t, [0.1, 1], [1.9, 1], { mode: 'crossing' }), lineIn(M, [-1.9, 1], [1.9, 1])]) {
+    const n = sideNotes(l), v = [...evalPoint(s, 'k', l.quad.points).values]; assert.equal(n.length, 1);
+    if (/in part/.test(n[0]!)) assert.ok(v.includes(1) && v.includes(2)); else assert.ok(v.every((x) => x === (/those of dom:low/.test(n[0]!) ? 1 : 2)), n[0]);
+  }
+  assert.deepEqual(sideNotes(cutLine(t, [0.3, 0.1], [0.4, 1.9])), [], 'a line across the border'); assert.deepEqual(sideNotes(cutLine(t, [0.1, 1.01], [1.9, 1.01])), []);
+  const p = cutPoints(t, [[0.3, 1], [0.3, 0.7]]), n = sideNotes(p); assert.equal(n.length, 1); assert.match(n[0]!, evalPoint(s, 'k', p).values[0] === 1 ? /^point 1 on .*those of dom:low$/ : /^point 1 on .*those of dom:high$/);
 });

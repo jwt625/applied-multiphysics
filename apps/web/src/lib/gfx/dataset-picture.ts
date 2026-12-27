@@ -89,7 +89,7 @@ const axisName = (u: readonly number[], other: string) => { const k = u.findInde
 export function pictureOf(v: DatasetValues, ask: PictureAsk, o: { label: string; expr: string; eigen: boolean; axisym: boolean }): Picture | { error: string } {
 	if (v.error || !v.values) return { error: v.error ?? 'no values' };
 	if (!v.picture && !v.body) return { error: `dataset ${v.id} is not a surface` };
-	const n = v.values.length, notes: string[] = [], extra = (v.more ?? []).map((x) => { if ('error' in x) { notes.push(x.error); return null; } return x.values; });
+	const n = v.values.length, notes: string[] = [...(v.notes ?? [])], extra = (v.more ?? []).map((x) => { if ('error' in x) { notes.push(x.error); return null; } return x.values; });
 	let mx = 0;
 	for (const x of v.values) if (Math.abs(x) > mx) mx = Math.abs(x);
 	const normalized = o.eigen && mx > 0, a = normalized ? 1 / mx : 1, values = Float32Array.from(v.values, (x) => a * x);

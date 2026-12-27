@@ -163,6 +163,7 @@
 	let plotSeq = $state(0);
 	// the panel stays mounted once opened (closing hides it; the chat and its session survive)
 	let agentMounted = $state(false);
+	$effect(() => { if (s) void s.checkDatasets().catch((e: unknown) => console.warn('result datasets not checked:', e)); });
 	$effect(() => { if (agentOpen) agentMounted = true; });
 
 	// Navigation host for the agent (L9, @amp/agent NavigationHost): UI state only, every call in the navigation trail
@@ -237,7 +238,7 @@
 		return () => { alive = false; window.removeEventListener('keydown', key); s?.dispose(); };
 	});
 
-	const tree = $derived(s ? buildTree(s.model.data, s.model.parsed?.issues ?? []) : []);
+	const tree = $derived(s ? buildTree(s.model.data, s.issues) : []);
 	/** studies of the model (study picker, DevLog-040) and the one Compute solves */
 	const studies = $derived(s ? studiesOf(s.model.data) : []);
 	const runStudyId = $derived(s?.runStudy ?? null);

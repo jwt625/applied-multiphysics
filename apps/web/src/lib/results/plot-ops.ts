@@ -82,8 +82,8 @@ const axisym = (data: unknown): boolean => !!(isObj(data) && isObj(data.geometry
 const datasetsOf = (data: unknown, pred: (s: ReturnType<typeof datasetShape>, d: O) => boolean): string[] =>
 	section(data, 'datasets').filter((d) => d.enabled !== false && pred(datasetShape(data, str(d.id)), d)).map((d) => str(d.id));
 
-/** Physics id and field / scalar names of the first study's physics; vector fields from the solution. */
-function fieldsOf(ctx: PlotCtx): { phys: string; scalarFields: string[]; vectorFields: string[]; scalars: string[] } {
+/** The first physics of the solved study, and what plots and evaluations start with: the first field, vector and scalar, each under the physics that made it. */
+function fieldsOf(ctx: PlotCtx): { phys: string; field: string | null; vector: string | null; scalar: string | null } {
 	const data = ctx.data;
 	const ph = isObj(data) ? arr(data.physics) : [];
 	const st = isObj(data) ? arr(data.studies) : [];
@@ -94,15 +94,14 @@ function fieldsOf(ctx: PlotCtx): { phys: string; scalarFields: string[]; vectorF
 	if (ctx.sol) {
 		const f = ctx.sol.fields;
 		const draw = (x: { space: string }) => x.space === 'H1P1' || x.space === 'H1P2' || x.space === 'DG0';
-		return {
-			phys,
-			scalarFields: [...new Set(f.filter((x) => x.components === 1 && draw(x)).map((x) => x.name))],
-			vectorFields: [...new Set(f.filter((x) => x.components > 1 && draw(x)).map((x) => x.name))],
-			scalars: Object.keys(ctx.sol.scalars ?? {})
-		};
+		const first = (ok: (n: number) => boolean) => { const x = f.find((q) => ok(q.components) && draw(q)); return x ? exprOf(x.physics ?? phys, x.name) : null; };
+		// scalars of several physics are kept as <physics id>.<name>
+		const sc = Object.keys(ctx.sol.scalars ?? {})[0], tagged = sc !== undefined && ph.some((x) => sc.startsWith(`${str(x.id)}.`));
+		return { phys, field: first((n) => n === 1), vector: first((n) => n > 1), scalar: sc === undefined ? null : tagged ? sc : exprOf(phys, sc) };
 	}
 	const n = ctx.names?.[str(p?.type)];
-	return { phys, scalarFields: (n?.fields ?? []).filter((x) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(x)), vectorFields: [], scalars: (n?.scalars ?? []).filter((x) => !x.includes('<')) };
+	const field = n?.fields.find((x) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(x)), scalar = n?.scalars.find((x) => !x.includes('<'));
+	return { phys, field: field === undefined ? null : exprOf(phys, field), vector: null, scalar: scalar === undefined ? null : exprOf(phys, scalar) };
 }
 const exprOf = (phys: string, name: string) => (phys ? `${phys}.${name}` : name);
 /** The spec's display unit for an expression, when it already has one (e.g. solid.sxx -> MPa). */
@@ -111,8 +110,7 @@ const unitFor = (data: unknown, expr: string): string | undefined => resultUnits
 function defaultExpr(ctx: PlotCtx): string | null {
 	const surf = section(ctx.data, 'plots').filter((g) => !ctx.sol || !g.data || answered(ctx, g.data)).flatMap((g) => arr(g.items)).find((it) => it.type === 'surface' && typeof it.expr === 'string');
 	if (surf) return str(surf.expr);
-	const f = fieldsOf(ctx);
-	return f.scalarFields[0] ? exprOf(f.phys, f.scalarFields[0]) : null;
+	return fieldsOf(ctx).field;
 }
 
 /** Bounding box of the mesh (SI m), or null. */
@@ -244,8 +242,8 @@ function evalItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 			return e ? { node: { id, type, data: cp, expr: e, ...unit(e) } } : { disabled: 'no field to evaluate (Compute first)' };
 		}
 		case 'global': {
-			const sc = f.scalars[0];
-			return sc ? { node: { id, type, expr: exprOf(f.phys, sc) } } : { disabled: 'the solution has no module scalar (Compute first)' };
+			const sc = f.scalar;
+			return sc ? { node: { id, type, expr: sc } } : { disabled: 'the solution has no module scalar (Compute first)' };
 		}
 		case 'integral': case 'average': case 'max': case 'min': {
 			if (!e) return { disabled: 'no field to evaluate (Compute first)' };
@@ -289,7 +287,7 @@ function plotItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 	const data = ctx.data, f = fieldsOf(ctx), e = defaultExpr(ctx);
 	const unit = (x: string) => { const u = unitFor(data, x); return u ? { unit: u } : {}; };
 	const needE = (): Built | null => (e ? null : { disabled: 'no field to plot (Compute first)' });
-	const vecE = f.vectorFields[0] ? exprOf(f.phys, f.vectorFields[0]) : null;
+	const vecE = f.vector;
 	const needV = (): Built | null => (vecE ? null : { disabled: 'the solution has no vector field (Compute first)' });
 	const box = meshBox(ctx.mesh), u = coordUnit(ctx.mesh), src = section(data, 'datasets').find((d) => d.id === group.data);
 	if (group.type !== 'plot1d' && src && derived(data, src) && !DRAWN.has(type)) return { disabled: `not drawn on a ${DATASET_LABEL[str(src.type)]?.toLowerCase()} yet` };
@@ -305,8 +303,8 @@ function plotItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 			return needE() ?? { node: { id, type, data: cp, expr: e, ...unit(e!) } };
 		}
 		case 'global': {
-			const sc = f.scalars[0];
-			return sc ? { node: { id, type, data: firstSolution(ctx), expr: exprOf(f.phys, sc) } } : { disabled: 'the solution has no module scalar (Compute first)' };
+			const sc = f.scalar;
+			return sc ? { node: { id, type, data: firstSolution(ctx), expr: sc } } : { disabled: 'the solution has no module scalar (Compute first)' };
 		}
 		case 'tablegraph': {
 			const t = section(data, 'tables')[0];
@@ -489,6 +487,8 @@ export function movePatch(data: unknown, pointer: string, dir: -1 | 1): { patch:
 
 /** Toolbar state of the quick view (Graphics) that "Save as plot group" writes. */
 export interface QuickView {
+	/** physics that made the shown field (absent: the first one of the solved study) */
+	physics?: string;
 	/** field name of the solution, its component (-1 magnitude) and number of components */
 	field: string;
 	comp: number;
@@ -533,7 +533,7 @@ export function quickViewPatch(ctx: PlotCtx, q: QuickView, on?: string): { patch
 		shadow = { ...(isObj(data) ? data : {}), results: { ...results(data), datasets: [...section(data, 'datasets'), n] } };
 	}
 	const f = fieldsOf(ctx);
-	const expr = componentExpr(f.phys, q.field, q.comp, q.components, q.axisym);
+	const expr = componentExpr(q.physics || f.phys, q.field, q.comp, q.components, q.axisym);
 	const unit = q.unit ? { unit: q.unit } : {};
 	const surf: O = { id: freshId(used, 'surf'), type: 'surface', expr, ...unit, ...(q.rule === 'robust' ? { range: { rule: 'p1-99' } } : {}), ...(q.colormap !== 'auto' ? { colormap: q.colormap } : {}), ...(q.log ? { log: true } : {}) };
 	const items: O[] = [surf];

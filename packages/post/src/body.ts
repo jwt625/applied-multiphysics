@@ -59,9 +59,12 @@ export function bodySurface(sp: Space, o: { on?: Uint8Array | null; open?: boole
   };
   const middle = (c: number) => { const m = new Array<number>(d).fill(0); for (let a = 0; a < corners; a++) for (let q = 0; q < d; q++) m[q]! += N[d * C[k * c + a]! + q]! / corners; return m; };
   const rv = sp.revolve, full = !!rv && rv.sweep > 2 * Math.PI * (1 - 1e-9), sweep = rv ? (full && o.open ? 1.5 * Math.PI : rv.sweep) : 0, closed = full && !o.open;
-  const K = rv ? Math.max(3, Math.ceil((Math.max(96, rv.layers) * sweep) / (2 * Math.PI))) : 0, ang = (q: number) => rv!.start + (sweep * (closed && q === K ? 0 : q)) / K;
-  const count = sp.inner.length * (rv ? sp.outer.length : 1), each = rv ? 2 * K * seen.size * S[0]!.parts.length : seen.size * S[0]!.parts.length;
-  if (count * each > MAX_BODY) throw new Error(`the surface of this body has more than ${MAX_BODY} triangles: fewer copies or a coarser mesh. Cut planes and lines through it work`);
+  const count = sp.inner.length * (rv ? sp.outer.length : 1), sidesN = seen.size * S[0]!.parts.length;
+  // a section with very many sides (a thin membrane) is turned in fewer steps, down to 24 a turn; the values at the corners stay exact
+  const steps = rv ? Math.max(24, Math.min(Math.max(96, rv.layers), Math.floor((MAX_BODY / (2 * count * sidesN)) * ((2 * Math.PI) / sweep)))) : 0;
+  const K = rv ? Math.max(3, Math.ceil((steps * sweep) / (2 * Math.PI))) : 0, ang = (q: number) => rv!.start + (sweep * (closed && q === K ? 0 : q)) / K;
+  const each = rv ? 2 * K * sidesN : sidesN;
+  if (count * each > MAX_BODY * (1 + 1 / 24)) throw new Error(`the surface of this body has more than ${MAX_BODY} triangles: fewer copies or a coarser mesh. Cut planes and lines through it work`);
   for (let O = 0; O < (rv ? sp.outer.length : 1); O++) for (let I = 0; I < sp.inner.length; I++) {
     for (const [c, j] of seen.values()) {
       const m = middle(c);

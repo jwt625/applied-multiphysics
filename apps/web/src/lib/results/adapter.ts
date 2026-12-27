@@ -13,7 +13,7 @@ import type { Mesh, Solution } from '@amp/spec/types';
 import { parseEntityId, resolveQuantity, resultsOf, singleStep, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
 import {
 	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, scalarPerStep, compileFieldExpr, solutionSteps, NODE_REF,
-	bodySurface, buildSpace, spaceBox, cellPeriods, flatBody, lineIn, locateIn, planeIn,
+	sideNotes, bodySurface, buildSpace, spaceBox, cellPeriods, flatBody, lineIn, locateIn, planeIn,
 	facetSides, facetsOfBoundaries, notDefinedText, solvedCells,
 	type CutPointsDataset, type EdgeDataset, type LineDataset, type PointSet, type Region, type EvalResult, type SolvedOf,
 	type BodySurface, type CellPeriod, type PlaneDataset, type Space, type SpaceOp, type Triangles,
@@ -307,11 +307,39 @@ function itemSetup(ctx: ItemCtx, it: EvalItem, g: EvalGroup): { b: Built; d: Dat
 	return { b, d: c.chain[0]!, study: c.study, physicsId: physicsIdOf(ctx.ix, c.study), steps: it.steps ?? g.steps ?? c.root.steps };
 }
 
-const metaOf = (r: EvalResult): Omit<CellMeta, 'si' | 'siUnit'> => ({
-	method: r.method, n: r.n, continuous: r.continuous,
+const metaOf = (r: EvalResult, b: Built): Omit<CellMeta, 'si' | 'siUnit'> => ({
+	method: r.method, n: r.n, continuous: r.continuous, ...noted(b),
 	...(r.at ? { at: r.at } : {}), ...(r.nOutside ? { nOutside: r.nOutside } : {}), ...(r.nNaN ? { nNaN: r.nNaN } : {}),
 	...(r.coverage ? { coverage: r.coverage } : {}), ...(r.measure ? { measure: r.measure } : {}),
 });
+
+const sides = new WeakMap<object, string[]>();
+/** Whose values a cut on the border of two domains reads. */
+function notesOf(b: Built): string[] {
+	if (b.kind === 'plane') return b.notes;
+	if (b.kind !== 'line' && b.kind !== 'points') return [];
+	let n = sides.get(b);
+	if (!n) sides.set(b, (n = sideNotes(b)));
+	return n;
+}
+const noted = (b: Built): { notes?: string[] } => { const n = notesOf(b); return n.length ? { notes: n } : {}; };
+
+/**
+ * Array, mirror and revolution datasets that cannot stand on this mesh (copies that overlap, a plane through the body), by
+ * their place in the list: what an evaluation would say is known before one is asked for.
+ */
+export function datasetProblems(spec: unknown, mesh: Mesh, params: ParamMap): Array<{ index: number; id: string; message: string }> {
+	const ix = indexSpec(spec), out: Array<{ index: number; id: string; message: string }> = [], run: AdapterRun = { key: '', solution: null as unknown as Solution, mesh, params, studies: [], label: '' }, bad = new Set<string>(), memo: DatasetMemo = new Map();
+	resultsOf(spec).datasets.forEach((d, index) => {
+		if (d.enabled === false || (d.type !== 'array' && d.type !== 'mirror' && d.type !== 'revolve')) return;
+		const c = chainOf(ix, d.id);
+		if ('error' in c) return;
+		try { buildDataset(c.chain, spec, run, memo); }
+		// the first dataset of a chain that fails speaks for those on it
+		catch (e) { if (!c.chain.slice(1).some((x) => bad.has(x.id))) out.push({ index, id: d.id, message: msg(e) }); bad.add(d.id); }
+	});
+	return out;
+}
 
 /** Values of one item at one step: an array (point items: one per point; others: one). */
 export function evalItemAt(ctx: ItemCtx, it: EvalItem, g: EvalGroup, step: number): ItemValue[] {
@@ -326,7 +354,7 @@ export function evalItemAt(ctx: ItemCtx, it: EvalItem, g: EvalGroup, step: numbe
 			case 'point': {
 				if (s.b.kind !== 'points') return [{ error: `point items read a cutpoint dataset ('${s.d.id}' is ${s.d.type})` }];
 				const r = evalPoint(sol, expr, s.b, o);
-				return Array.from(r.values, (v, i) => (r.outside.includes(i) ? { error: `point ${i + 1} is outside the mesh` } : r.undefinedAt.includes(i) ? { error: `not defined here: ${r.notDefined}` } : { si: v, siUnit: r.unit, dim: r.dim, meta: { method: 'fe_basis_at_point', n: 1, continuous: r.continuous } }));
+				return Array.from(r.values, (v, i) => (r.outside.includes(i) ? { error: `point ${i + 1} is outside the mesh` } : r.undefinedAt.includes(i) ? { error: `not defined here: ${r.notDefined}` } : { si: v, siUnit: r.unit, dim: r.dim, meta: { method: 'fe_basis_at_point', n: 1, continuous: r.continuous, ...noted(s.b) } }));
 			}
 			case 'global': {
 				if (!expr) return [{ error: 'global item without expr' }];
@@ -335,13 +363,13 @@ export function evalItemAt(ctx: ItemCtx, it: EvalItem, g: EvalGroup, step: numbe
 			}
 			case 'measure': {
 				const r = evalMeasure(mesh, regionOf(s.b, it.over, mesh, it.type));
-				return [{ si: r.value, siUnit: r.unit, dim: r.dim, meta: { method: `quad${r.revolved ? '_2pi_r' : ''}`, n: r.n } }];
+				return [{ si: r.value, siUnit: r.unit, dim: r.dim, meta: { method: `quad${r.revolved ? '_2pi_r' : ''}`, n: r.n, ...noted(s.b) } }];
 			}
 			case 'integral': case 'average': {
 				const reg = regionOf(s.b, it.over, mesh, it.type);
 				const r = it.type === 'integral' ? evalIntegral(sol, expr, reg, o) : evalAverage(sol, expr, reg, o);
 				if (r.nNaN) return [{ error: `${it.type} of ${expr}: no value at ${r.nNaN} of ${r.n} points of the region` }];
-				return [{ si: r.value, siUnit: r.unit, dim: r.dim, meta: metaOf(r) }];
+				return [{ si: r.value, siUnit: r.unit, dim: r.dim, meta: metaOf(r, s.b) }];
 			}
 			case 'max': case 'min': {
 				const reg = regionOf(s.b, it.over, mesh, it.type);
@@ -355,7 +383,7 @@ export function evalItemAt(ctx: ItemCtx, it: EvalItem, g: EvalGroup, step: numbe
 					? { ...f(sol, expr, nodes, { ...o, method: 'points' }), method: 'nodal' }
 					: f(sol, expr, reg, { ...o, method, ...(method === 'lattice' ? { resolution: LATTICE_LEVEL } : {}) });
 				if (!Number.isFinite(r.value)) return [{ error: `${it.type} of ${expr}: no finite value (${r.nOutside ?? 0} points outside, ${r.nNaN ?? 0} NaN)` }];
-				return [{ si: r.value, siUnit: r.unit, dim: r.dim, meta: metaOf(r) }];
+				return [{ si: r.value, siUnit: r.unit, dim: r.dim, meta: metaOf(r, s.b) }];
 			}
 		}
 		return [{ error: `item type '${String((it as { type?: unknown }).type)}' unknown` }];
@@ -582,7 +610,7 @@ export function evalDataset(spec: unknown, id: string, expr: string | null, run:
 	const ps: PointSet = b.kind === 'space' ? (body ?? tri!).points : b.points;
 	const out: DatasetValues = {
 		id, type: d.type as DatasetValues['type'], dim: ps.map?.space.dim ?? mesh.dim, points: Float64Array.from(ps.map?.X ?? ps.x), values: null, unit: '', siUnit: '', continuous: true,
-		outside: [], step, stepValue: st ? (st.values[step] ?? null) : null, stepUnit: st?.unit ?? null,
+		outside: [], step, stepValue: st ? (st.values[step] ?? null) : null, stepUnit: st?.unit ?? null, ...noted(b),
 		...(b.kind === 'line' ? { s: Float64Array.from(b.s), length: b.length, covered: b.covered, ...(b.mode === 'crossing' ? { pieces: Float64Array.from(b.pieces) } : {}) } : {}),
 		...(b.kind === 'edge' ? { s: Float64Array.from(b.s), length: b.length, chains: b.chainPoints.map(([a, e]) => [a, e] as [number, number]) } : {}),
 		...(tri ? { picture: { uv: Float64Array.from(tri.uv), domain: Int32Array.from(tri.domain), lines: Float64Array.from(tri.lines), boundary: Int32Array.from(tri.boundary), ...(b.kind === 'plane' ? { axes: { u: b.u, v: b.v, normal: b.normal, origin: b.origin } } : {}) } } : {}),

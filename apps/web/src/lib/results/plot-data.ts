@@ -151,6 +151,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				if (autoUnit) arcs.push({ series: out.series.at(-1)!, x: br.x });
 				yUnits.add(unitText(y.unit)); xLabels.add(xl);
 				if (y.length !== undefined && y.covered !== undefined && y.covered < y.length * (1 - 1e-9)) out.notes.push(`${ds}: ${((100 * y.covered) / y.length).toFixed(1)} % of the line inside the mesh`);
+				for (const n of y.notes ?? []) if (!out.notes.includes(`${ds}: ${n}`)) out.notes.push(`${ds}: ${n}`);
 				if (picks.length > 1) stepped.add(out.series.at(-1)!);
 				if (!out.datasets.includes(ds)) out.datasets.push(ds);
 				}
@@ -165,6 +166,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					if (v.error || !v.values) { fail(v.error ?? 'no values'); pts = null; break; }
 					pts ??= Array.from({ length: v.values.length }, () => new Float64Array(n));
 					v.values.forEach((val, j) => { pts![j]![k] = val; });
+					if (!k) for (const n of v.notes ?? []) if (!out.notes.includes(`${ds}: ${n}`)) out.notes.push(`${ds}: ${n}`);
 					xs[k] = v.stepValue ?? sel[k]!;
 					unit = v.unit;
 				}

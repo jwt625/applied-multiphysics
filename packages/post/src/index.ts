@@ -16,6 +16,8 @@ export {
 } from './datasets.ts';
 export { evalPoint, evalGlobal, scalarPerStep, evalIntegral, evalAverage, evalMax, evalMin, evalMeasure, spaceOf, type Region, type EvalOptions, type EvalResult, type ExtremeMethod } from './evaluations.ts';
 export { buildSpace, solutionSpace, spaceBox, locateIn, lineIn, phasesAt, type Space, type SpaceOp, type PointMap, type MappedSet } from './space.ts';
+export { sideNotes } from './sides.ts';
+export { overlapReason } from './touching.ts';
 export { bodySurface, type BodySurface } from './body.ts';
 export { planeIn, planeAxes, flatBody, type PlaneDataset, type Triangles } from './plane.ts';
 export { kindOf, compNamesIn, azimuthalOrder } from './mapped.ts';

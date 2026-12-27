@@ -65,7 +65,7 @@
 	const plotGroup = $derived(node?.section === 'plots' && node.kind === 'result' ? node.pointer.replace(/\/items\/\d+$/, '') : '');
 	const m = $derived(s.model);
 	const data = $derived(m.data as Record<string, unknown> | null);
-	const issues = $derived(m.parsed?.issues ?? []);
+	const issues = $derived(s.issues);
 	const scope = $derived(scopeOf(m.parsed?.params ?? new Map()));
 
 	function resolve(v: unknown): string {

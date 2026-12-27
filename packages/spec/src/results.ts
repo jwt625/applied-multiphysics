@@ -352,6 +352,22 @@ export interface DatasetShape {
   revolved?: boolean;
 }
 
+/** Whole numbers of steps, not all zero and within the copies, that lead back to the start; null when there are none. */
+export function noMove(D: readonly (readonly number[])[], copies: readonly number[]): number[] | null {
+  const m = D.length - 1, last = D[m]!, l2 = last.reduce((q, x) => q + x * x, 0), top = (k: number) => Math.max(1, copies[k] ?? 1) - 1, tol = 1e-6 * Math.min(...D.map((v) => Math.hypot(...v)));
+  // the last direction has to undo the others: one candidate for each choice of those
+  const walk = (k: number, n: number[], at: number[]): number[] | null => {
+    if (k === m) {
+      if (n.every((x) => x === 0)) return null;
+      const j = Math.round(-at.reduce((q, x, i) => q + x * last[i]!, 0) / l2);
+      return Math.abs(j) <= top(m) && Math.hypot(...at.map((x, i) => x + j * last[i]!)) <= tol ? [...n, j] : null;
+    }
+    for (let j = k === 0 ? 0 : -top(k); j <= top(k); j++) { const r = walk(k + 1, [...n, j], at.map((x, i) => x + j * D[k]![i]!)); if (r) return r; }
+    return null;
+  };
+  return walk(0, [], last.map(() => 0));
+}
+
 interface StudyInfo { id: string; type: string; physics: string[]; inner: string | null }
 
 export interface ResultsCheckEnv {
@@ -508,6 +524,9 @@ export function checkResults(results: ResultsBlock, env: ResultsCheckEnv): RawIs
           const x = refsFailed(v, env.failed) ? null : vecSi(v, env.scope);
           if (x && x.every((q) => q === 0)) push([...P, 'offsets', k], 'degenerate', 'offset is the zero vector');
         });
+        const D = (off ?? []).map((v) => (refsFailed(v, env.failed) ? null : vecSi(v, env.scope)));
+        const same = D.length > 1 && D.every((v) => v !== null && v.length === s.embed && v.some((q) => q !== 0)) ? noMove(D as number[][], (d.copies as unknown[] | undefined ?? []).map(Number)) : null;
+        if (same) push([...P, 'offsets'], 'degenerate', `two copies stand at the same place: ${same.map((n, k) => (n ? `${n} x direction ${k + 1}` : '')).filter(Boolean).join(' and ')} is no move`);
         if (d.phase !== undefined && typeof d.phase !== 'string') { const n = vecLen(d.phase); if (n !== null && n !== s.embed) push([...P, 'phase'], 'vector_length', `wave vector has ${n} components, dataset '${d.data}' has ${s.embed}`); }
         return { ...s, type: 'array', entities: false, arrayed: true };
       }

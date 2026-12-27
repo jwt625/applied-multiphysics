@@ -7,11 +7,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createOpLog, parseYaml, resolveParams } from '@amp/spec';
-import { physicsRegistry, prepareRun, registry } from '@amp/physics';
-import { evalDataset, type AdapterRun } from '../src/lib/results/adapter.ts';
+import { physicsRegistry, prepareRun, registry, runStudy } from '@amp/physics';
+import { datasetProblems, evalDataset, type AdapterRun } from '../src/lib/results/adapter.ts';
 import { datasetsIn, datasetShape, symmetryPlanes } from '../src/lib/results/chains.ts';
-import type { PlotCtx } from '../src/lib/results/plot-ops.ts';
-import { shortcutOffPatch, shortcutPatch, shortcutsOf, type ShortcutId } from '../src/lib/results/shortcuts.ts';
+import { cascadeRemovePatch, type PlotCtx, type QuickView } from '../src/lib/results/plot-ops.ts';
+import { changedFields, getAt } from '../src/lib/state/diff.ts';
+import { madeBy, shortcutOffPatch, shortcutPatch, shortcutsOf, type ShortcutId } from '../src/lib/results/shortcuts.ts';
 import { pictureAsk, pictureOf, type Picture } from '../src/lib/gfx/dataset-picture.ts';
 import { drawnAs, waveValue } from '../src/lib/gfx/wave.ts';
 
@@ -109,4 +110,58 @@ test('the cut plane of the egg is the solved section at r = hypot(x, 6 mm)', asy
   const w = evalDataset(spec, 'same', 'ht.T_abs', run, { step: 6 }).values!;
   at.forEach((i, j) => assert.ok(Math.abs(p.values[i]! - w[j]!) < 2e-3, `${p.values[i]} ${w[j]}`));
   assert.deepEqual(f.axes, ['x', 'z']);
+});
+
+const quickOf = (run: AdapterRun, f: AdapterRun['solution']['fields'][number], own: string): QuickView => ({ physics: f.physics ?? own, field: f.name, comp: -1, components: f.components, axisym: !!run.mesh.axisym, step: f.step ?? 0, nSteps: run.solution.steps?.values.length ?? 1, unit: '', rule: 'full', log: false, colormap: 'auto', contours: false, levels: 14, wire: false });
+
+test('several physics: a shortcut plots the shown field under its own physics, and going back leaves nothing behind', async () => {
+  for (const [id, kind] of [['tsv-stress-axisym', 'revolve'], ['die-warpage-3d', 'mirror']] as const) {
+    const spec = parseYaml(read(id)).data as Record<string, any>, prep = await prepareRun({ spec, physicsId: 'ht', studyId: 'std1', hFactor: 2 }), run: AdapterRun = { key: id, solution: await runStudy({ ...prep, physicsId: 'ht' }, {}), mesh: prep.mesh, params: resolveParams(spec.params).scope, studies: ['std1'], label: '' };
+    const seen = new Set<string>(), log = await createOpLog(read(id), { registry: reg }), ctx = (): PlotCtx => ({ data: log.data, mesh: run.mesh, sol: run.solution, study: 'std1', params: run.params as never });
+    for (const f of run.solution.fields) {
+      if (!['H1P1', 'H1P2', 'DG0'].includes(f.space) || seen.has(`${f.physics}.${f.name}`)) continue;
+      seen.add(`${f.physics}.${f.name}`);
+      const was = log.data, r = shortcutPatch(ctx(), kind, null, quickOf(run, f, 'ht')); assert.ok('patch' in r);
+      const op = await log.apply(r.patch, { actor: 'user' }); assert.ok(op.validation.ok, op.validation.errors.join());
+      const g = plotOf(log.data, r.group!); assert.ok(g.items[0]!.expr.includes(`${f.physics}.${f.name}`), g.items[0]!.expr);
+      const p = picture(log.data, run, r.dataset, g.items[0]!.expr, 0, false); assert.ok(p.values.some(Number.isFinite), `${id} ${g.items[0]!.expr}: empty`);
+      const off = shortcutOffPatch(ctx(), r.group!, madeBy(was, log.data, null)); assert.equal(off.group, null);
+      await log.apply(off.patch, { actor: 'user' }); assert.deepEqual(log.data, was);
+    }
+    assert.ok(seen.size > 5 && new Set([...seen].map((x) => x.split('.')[0])).size === 2);
+    // what the button wrote stays when it was changed, or when something else reads it
+    const r = shortcutPatch(ctx(), kind, null, quickOf(run, run.solution.fields[0]!, 'ht')); assert.ok('patch' in r);
+    const was = log.data; await log.apply(r.patch, { actor: 'user' }); const made = madeBy(was, log.data, null), i = datasetsIn(log.data).findIndex((d) => d.id === r.dataset);
+    const cut = { op: 'add' as const, path: '/results/datasets/-', value: { id: 'extra', type: 'cutplane', data: r.dataset, point: ['0 m', '0 m', '0 m'], normal: [0, 0, 1] } };
+    for (const patch of [[cut], [{ op: 'add' as const, path: `/results/datasets/${i}/label`, value: 'mine' }]]) {
+      await log.apply(patch, { actor: 'user' });
+      const off = shortcutOffPatch(ctx(), r.group!, made); assert.deepEqual(off.removed, [r.group]);
+      await log.apply(off.patch, { actor: 'user' }); assert.ok(datasetsIn(log.data).some((d) => d.id === r.dataset));
+      await log.undo({ actor: 'user' }); await log.undo({ actor: 'user' });
+    }
+    assert.deepEqual(shortcutOffPatch(ctx(), r.group!, []).removed, [], 'after a reload nothing is known, nothing goes');
+    await log.undo({ actor: 'user' }); assert.deepEqual(log.data, was);
+  }
+});
+
+test('deleting any kind of result item, Undo and Redo: the model comes back, and the open node can name what changed', async () => {
+  const log = await createOpLog(read('egg-in-changing-water'), { registry: reg }), kinds = new Set<string>();
+  const all = (d: unknown) => ['datasets', 'evaluations', 'tables', 'plots'].flatMap((sec) => ((getAt(d, `/results/${sec}`) ?? []) as Array<{ items?: unknown[] }>).flatMap((n, i) => [`/results/${sec}/${i}`, ...(n.items ?? []).map((_, j) => `/results/${sec}/${i}/items/${j}`)]));
+  for (const ptr of all(log.data)) {
+    const was = log.data, n = getAt(was, ptr) as { type?: string }, up = [ptr, ptr.replace(/\/\d+$/, ''), ptr.replace(/\/items\/\d+$/, ''), '/results', '/results/datasets', '/results/evaluations', '/results/tables', '/results/plots'];
+    const looks = (a: unknown, b: unknown) => up.forEach((p) => { const x = getAt(a, p), y = getAt(b, p); if (x !== undefined && y !== undefined) changedFields(p, x, y); });
+    const op = await log.apply(cascadeRemovePatch(was, ptr).patch, { actor: 'user' }), gone = log.data; assert.ok(op.validation.ok, op.validation.errors.join()); looks(was, gone);
+    await log.undo({ actor: 'user' }); assert.deepEqual(log.data, was); looks(gone, log.data);
+    await log.redo({ actor: 'user' }); assert.deepEqual(log.data, gone); looks(was, gone);
+    await log.undo({ actor: 'user' }); kinds.add(`${ptr.split('/')[2]}:${n.type ?? ''}:${ptr.includes('/items/')}`);
+  }
+  assert.ok(kinds.size >= 8, [...kinds].join());
+});
+
+test('copies that overlap are named once there is a mesh; a cut along a border says whose values it shows', async () => {
+  const { spec, run } = await solveSim('kirsch-plate'), W = (spec.params as { W: { value: number } }).W.value, ds = (spec.results as { datasets: unknown[] }).datasets;
+  const n = ds.length; ds.push({ id: 'ok', type: 'array', data: 'sol_std1', copies: [3], offsets: [['W/2', '0 m']], phase: 'off' }, { id: 'bad', type: 'array', data: 'sol_std1', copies: [3], offsets: [['0.49*W', '0 m']], phase: 'off' }, { id: 'later', type: 'mirror', data: 'sol_std1', planes: [{ normal: [1, 0] }] });
+  const p = datasetProblems(spec, run.mesh, run.params); assert.deepEqual(p.map((x) => [x.index, x.id]), [[n + 1, 'bad']]); assert.match(p[0]!.message, /overlap/); assert.ok(W > 0);
+  const e = await solveSim('egg-in-changing-water');
+  assert.deepEqual(datasetProblems(e.spec, e.run.mesh, e.run.params), []);
 });

@@ -93,6 +93,7 @@
 			if (m.nOutside) lines.push(`${m.nOutside} points outside the mesh (skipped)`);
 			if (m.nNaN) lines.push(`${m.nNaN} points without a value`);
 			if (m.coverage) lines.push(`line inside the mesh: ${m.coverage.covered.toPrecision(6)} of ${m.coverage.length.toPrecision(6)} m`);
+			lines.push(...(m.notes ?? []));
 			if (m.measure) lines.push(`measure ${m.measure.value.toPrecision(6)} ${m.measure.unit}`);
 		}
 		return lines.join('\n');
@@ -118,7 +119,7 @@
 		if (op) sub = PIN_GROUP;
 		setTimeout(() => (pinMsg = ''), 4000);
 	}
-	const issues = $derived(s.model.parsed?.issues ?? []);
+	const issues = $derived(s.issues);
 	const missing = $derived(((s.model.data as { missing?: unknown[] } | null)?.missing ?? []) as Array<string | { path?: string; what?: string }>);
 	const nMsg = $derived(issues.length + (s.status === 'unavailable' ? s.reasons.length : 0) + (s.status === 'error' ? 1 : 0));
 	let logBox = $state<HTMLDivElement>();

@@ -51,6 +51,8 @@ export interface CellMeta {
 	at?: number[];
 	/** false when the expression jumps across elements (d(), DG0) */
 	continuous?: boolean;
+	/** whose values are read where a cut lies on the border of two domains */
+	notes?: string[];
 	/** region measure of integrals and averages */
 	measure?: { value: number; unit: string };
 }
@@ -155,6 +157,8 @@ export interface DatasetValues {
 	unit: string;
 	siUnit: string;
 	continuous: boolean;
+	/** whose values are read where a cut lies on the border of two domains */
+	notes?: string[];
 	/** indices of points outside the mesh (values NaN) */
 	outside: number[];
 	step: number;

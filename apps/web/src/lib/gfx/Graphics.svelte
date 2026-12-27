@@ -46,7 +46,7 @@
 	import { baseField, enabledItems, fieldRef, openingItem, overlay2d, plotGroup, type Overlay2D } from '../results/plot-data';
 	import DatasetView from './DatasetView.svelte';
 	import { datasetShape } from '../results/chains';
-	import { SHORTCUTS, shortcutOffPatch, shortcutOn, shortcutPatch, shortcutsOf, type ShortcutId } from '../results/shortcuts';
+	import { SHORTCUTS, madeBy, shortcutOffPatch, shortcutOn, shortcutPatch, shortcutsOf, type Made, type ShortcutId } from '../results/shortcuts';
 	import { componentExpr, derived as derivedSet, DRAWN,
 		cutLineEndPatch, cutLinePatch, cutPointPatch, nodeAt, quickViewPatch, type PlotCtx } from '../results/plot-ops';
 	import { colormapLut, CYCLIC } from './colormaps';
@@ -899,21 +899,29 @@
 	/** setups that go together (results/shortcuts.ts); copies of the periodic cell have their own control */
 	const shortcuts = $derived(tools && s.mesh ? shortcutsOf(pctx()).filter((x) => x !== 'array' && !(x === 'mirror' && mirror)) : []);
 	let shortErr = $state('');
+	/** what the shortcuts wrote in this session: switching one off takes it away again (after a reload everything stays) */
+	let made: { model: unknown; list: Made[] } = { model: null, list: [] };
+	const madeHere = () => (made.model === s.model ? made.list : []);
 	async function shortcut(id: ShortcutId, more?: (r: { pointer: string }) => Array<{ op: 'add' | 'replace'; path: string; value: unknown }>) {
 		const r = shortcutPatch(pctx(), id, g2?.id ?? null, quickNow());
 		shortErr = 'error' in r ? `${SHORTCUTS[id].label}: ${r.error}` : '';
 		if ('error' in r) return;
-		const patch = [...r.patch, ...(more?.(r) ?? [])];
-		if (patch.length && !(await s.model.apply(patch, `${SHORTCUTS[id].label}: dataset ${r.dataset}`))) return;
+		const patch = [...r.patch, ...(more?.(r) ?? [])], before = s.model.data, from = g2?.id ?? null;
+		if (patch.length) {
+			if (!(await s.model.apply(patch, `${SHORTCUTS[id].label}: dataset ${r.dataset}`))) return;
+			const now = madeBy(before, s.model.data, from);
+			made = { model: s.model, list: [...madeHere().filter((m) => !now.some((n) => n.id === m.id)), ...now] };
+		}
 		arrUser = null;
 		onshortcut?.({ pointer: r.pointer, group: r.group });
 	}
 	async function shortcutOff() {
 		if (!g2) return;
-		const r = shortcutOffPatch(pctx(), g2.id);
+		const g = g2.id, r = shortcutOffPatch(pctx(), g, madeHere());
 		shortErr = '';
-		if (r.patch.length) await s.model.apply(r.patch, `plot ${g2.id} on ${String(r.patch[0] && 'value' in r.patch[0] ? r.patch[0].value : '')}`);
-		if (r.group !== g2?.id) onplot?.(r.group);
+		// the view leaves the plot first when it goes
+		if (r.group !== g) onplot?.(r.group);
+		if (r.patch.length) await s.model.apply(r.patch, r.removed.length ? `remove ${r.removed.join(', ')}` : `plot ${g} on the solution`);
 	}
 	/** copies on the plot: in the workbench the array dataset of the model; elsewhere, and on geometry and mesh, this view only */
 	function setArray(v: { on: boolean; counts: number[]; phase: ArrayPhase }) {
@@ -963,7 +971,7 @@
 	}
 	/** toolbar state as a plot; a phase or an instant has no expression of its own: the real part stands for it */
 	const quickNow = () => (!field || g2 ? null : {
-			field: exprName ?? pair!.re.name, comp, components: field.components, axisym: !!mesh?.axisym, step: field.step ?? step, nSteps,
+			physics: field.physics ?? shownPhysics[0] ?? physIds[0], field: exprName ?? pair!.re.name, comp, components: field.components, axisym: !!mesh?.axisym, step: field.step ?? step, nSteps,
 			unit: eigen ? '' : disp.unit, rule, log: scaleUser === 'log' && !!map?.logOk, colormap: cmUser, contours, levels: 14, wire: wireUser
 	});
 	async function saveQuick() {
@@ -1945,7 +1953,7 @@
 		{#if tools && mode === 'results' && sol && !rev}
 			{#each shortcuts as id (id)}
 				{@const on = !!shortcutOn(pctx(), id, g2?.id ?? null)}
-				<button class:on data-tip={on ? `The plot is on the ${id === 'revolve' ? 'Revolution' : 'Mirror'} dataset. Click: back to the solution` : SHORTCUTS[id].tip} onclick={() => void (on ? shortcutOff() : shortcut(id))}>{SHORTCUTS[id].label}</button>
+				<button class:on data-tip={on ? `The plot is on the ${id === 'revolve' ? 'Revolution' : 'Mirror'} dataset. Click: back to the solution; what this button added is removed unless it was changed or is used elsewhere` : SHORTCUTS[id].tip} onclick={() => void (on ? shortcutOff() : shortcut(id))}>{SHORTCUTS[id].label}</button>
 			{/each}
 		{/if}
 		{#if shortErr}<span class="serr" role="alert">{shortErr}</span>{/if}
