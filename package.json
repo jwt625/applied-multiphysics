@@ -6,7 +6,7 @@
   "license": "GPL-3.0-or-later",
   "description": "Browser-native, agent-native multiphysics simulation (see DevLog-001)",
   "engines": {
-    "node": ">=23.6"
+    "node": ">=24.23"
   },
   "packageManager": "pnpm@10.12.4",
   "scripts": {

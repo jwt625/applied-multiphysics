@@ -37,7 +37,7 @@ Cloudflare dashboard > Workers & Pages > Create > Pages > Connect to Git.
 | Root directory | (empty: repository root) |
 | Build command | `pnpm install --frozen-lockfile && BASE_PATH=/applied-multiphysics pnpm --filter ./apps/web build` |
 | Build output directory | `apps/web/build` |
-| Environment variables (production and preview) | `NODE_VERSION` = `23.7.0`, `PNPM_VERSION` = `10.12.4` |
+| Environment variables (production and preview) | `NODE_VERSION` = `24.24.0`, `PNPM_VERSION` = `10.12.4` |
 
 Do not set `VITE_AMP_HOOKS` (test hooks; production builds carry none). Custom domains on the Pages project: none (the blog domain is served through the Worker). After the first deploy, `https://applied-multiphysics.pages.dev/` answers 302 to `/applied-multiphysics/` and the app is at `https://applied-multiphysics.pages.dev/applied-multiphysics/`.
 

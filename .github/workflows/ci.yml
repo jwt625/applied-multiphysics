@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 env:
-  # engines: node >= 23.6 (type stripping on by default); 24 is the current LTS line
+  # engines: node >= 24.23 (first 24 release with the V8 fix for shared numbers, DevLog-084); 24 is the current LTS line
   NODE_VERSION: '24'
   AMP_RT_ALLOW_NO_GPU: '1'
 
