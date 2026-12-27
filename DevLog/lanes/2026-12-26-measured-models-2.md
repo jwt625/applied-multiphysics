@@ -261,3 +261,69 @@ First run `node scripts/measured-models.ts` in apps/web, then add these lines to
 - All runs checked by script: setup fixed later than the first opening of the measured values (baghban2017, zhu2011, schall2016, mueller2019), and remembered values missing from the known issue (malik2014, schall2016, mueller2019).
 - Known issue extended in MEAS-026, 033, 044, 045, 048; records written again from the saved runs, no value or verdict changed. schall2016 and mueller2019 already stated their later, not blind solves.
 - Later the same day, one sentence each in MEAS-017, 019, 031, 035: hints known before the run (wave speed of the disc, size of the limits, sign of the index).
+
+## 2026-12-26 17:54 Plan: MEAS-054 (sanchezdehesa2010) and MEAS-055 (romerogarcia2011)
+- [x] 054: reflected power from the pressures at both front microphones, 13 frequencies of the existing study `band` (50 Hz steps; the run used 25 Hz). Lower band pending with the stored values.
+- [x] 055: extra peaks from three frequencies around each stored maximum (same parabola as the run); straight channel as a second model file, because a case cannot remove a domain.
+- [x] Added to the run's two model files: point readings only, no change of physics, mesh or parameters.
+- [x] Records, comparison with the runs, tests, both models opened in a local build.
+
+## 2026-12-26 18:21 Result: MEAS-054 to 059
+| Case | Run | Pass / miss / not graded / pending | Against the run |
+|---|---|---|---|
+| 054 | sanchezdehesa2010 | 4 / 0 / 2 / 4 | 50 Hz steps instead of 25: up to 0.22 %; the run's own values taken every 50 Hz give the same numbers |
+| 055 | romerogarcia2011 | 7 / 1 / 5 / 0 | within 5e-5 |
+| 056 | guha2013 (attempt 4) | 1 / 4 / 4 / 0 | identical |
+| 057 | soldano1994 | 1 / 1 / 1 / 0 | within 2e-4 (middle mesh) |
+| 058 | boes2019 (attempt 2) | 0 / 2 / 0 / 0 | within 1e-8 |
+| 059 | kitoh1995 | 0 / 0 / 0 / 16 (8 graded) | junction loss pending; radiation of the arcs identical |
+- Later findings of section 7 of the recheck are in 055 to 059, marked as made with the measured values known.
+- Added to the run's model files, results section only: sound-barrier-cylinder-rows (front microphones), cylinder-array-channel-pocket (one end pressure), silicon-strip-titania-coating and inp-ridge-metal-clad (plots and index labels now show the guided mode, not the last or first of the list).
+- New model: cylinder-array-straight-channel (channel without the pocket, same mesh).
+- 058: mode numbers and start values come from repeating the search of the run; the slab index is a constant from the exact layer equations.
+- 059: second reading of the 15 mm loss without offset (0.435 dB) left out, same quantity as 0.44 dB.
+- Engine gap: overlap of the modes of two solves at a sideways shift. With it 059 can be graded.
+
+### Hints for the dashboard (set six)
+```ts
+	'sound-barrier-cylinder-rows': { category: 'acoustics', title: 'Sound barrier of hard cylinders', tags: ['pressure acoustics', 'sonic crystal', 'plane wave', 'PML'] },
+	'cylinder-array-channel-pocket': { category: 'acoustics', title: 'Channel with side pocket in a cylinder array', tags: ['pressure acoustics', 'sonic crystal', 'line source', 'PML'] },
+	'cylinder-array-straight-channel': { category: 'acoustics', title: 'Straight channel in a cylinder array', tags: ['pressure acoustics', 'sonic crystal', 'line source', 'PML'] },
+	'silicon-strip-titania-coating': { category: 'optics', title: 'Si strip with titanium oxide coating', tags: ['mode', 'thermal drift', 'silicon photonics'] },
+	'inp-ridge-metal-clad': { category: 'optics', title: 'InP ridge with gold-clad top', tags: ['mode', 'loss', 'InP', 'polarisation splitter'] },
+	'nitride-loaded-ln-leakage': { category: 'optics', title: 'Nitride ridge on LiNbO3, sideways leakage', tags: ['mode', 'leakage loss', 'lithium niobate', 'PML'] },
+	'silica-offset-bend': { category: 'optics', title: 'Silica waveguide in a wide bend', tags: ['mode', 'bend loss', 'silica', 'PML'] },
+```
+- Check the category names against the restyled catalog. Preview: p_field for the three sound models (study s, not the default study band), E_te for coating and InP, E_tm for the bend.
+- nitride-loaded-ln-leakage: with the default start value 1.9 the ten modes found all lie in the absorbing layer, so the plot shows no guided mode and the solve takes about 58 s. A start value of 2.02177 finds the ridge mode (number 3 on this mesh). Parameter left unchanged, needs a decision before a preview is made.
+- Memory in the browser: about 1.8 GB (barrier) and 1.9 GB (channel) for the default study; one after another in the same browser they pass the 2 GB limit of the smoke test.
+
+## 2026-12-26 18:55 PST Result: MEAS-060 to 062 (three grating papers)
+| Case | Run | Pass / miss / pending | Against the run |
+|---|---|---|---|
+| 060 | im2020 (attempt 2) | 4 / 2 / 0 | within 3e-4 |
+| 061 | sacher2014 | 3 / 0 / 0 | wavelength 4e-4; peak 0.002 dB (0.05 % in power); width 0.22 % |
+| 062 | xu2021 | 2 / 1 / 0 | within 8e-4 |
+- Only the wavelengths next to each maximum, minimum or band edge are solved again; they and the fibre places come from the scans of the runs.
+- 061: the difference is the reading formula of the model (beam waist on the reading line) against the plane-wave overlap of the run. Checked on the same mesh: 0.6202 against 0.6158 at 1490 nm, 0.7906 against 0.7902 at 1530 nm; the plane-wave reading repeats the run (-1.023 dB).
+- Closed-box power balance of the runs is not solved again; it is quoted in the notes.
+- Model files changed. nitride-on-silicon-dual-grating: x_fib from 7 to 3.82 um behind the grating start, Fs_re and Fs_im for one wavelength. silicon-blazed-vertical-grating: x_fib from 5 to 3.38 um (period 588 nm), same two readings. nitride-grating-antenna: evaluation ev_far (six readings) with parameters s_far and ds_far. Graded values of the runs do not use x_fib. Copies in the run folders untouched.
+- Browser, released style (dev server): all three solve without errors at 1440 px (default study sweep, 21 to 38 s) and at 390 px (study s, 5 to 7 s). Memory of the sweep 3.2 to 4.5 GB, above the 2 GB limit of the smoke test; study s stays at 1.1 to 1.4 GB.
+- Engine gaps: coupling as a product of two line integrals cannot be plotted against wavelength, so the spectrum shows real and imaginary part; search of maxima and band edges; asin is missing in expressions.
+
+### Hints for the dashboard (set seven)
+```ts
+	'nitride-grating-antenna': { category: 'optics', title: 'SiN grating antenna, light sent upward', tags: ['grating', 'beam steering', 'silicon nitride', 'PML'] },
+	'nitride-on-silicon-dual-grating': { category: 'optics', title: 'Two-layer grating coupler, SiN above Si', tags: ['grating', 'fibre coupling', 'silicon nitride', 'PML'] },
+	'silicon-blazed-vertical-grating': { category: 'optics', title: 'Si grating coupler for a vertical fibre', tags: ['grating', 'fibre coupling', 'silicon photonics', 'PML'] },
+```
+- Preview: Ez_field with study s.
+
+## 2026-12-26 19:17 PST Dashboard set six and seven
+- Default study: one wavelength or frequency (s) for the three grating and the three sound models (field plot listed first); the full list is the second study, with its memory need in the study label and in the catalog text. No study, mesh or value was removed; 058 and 061 solved again, same values.
+- nitride-loaded-ln-leakage: start value 2.02177, plot on mode 3, reason in the model.
+- 059: the losses now come with their verdict from the finished run (x-measured.paper_run, measured-record.ts); known issue says that they were computed on the command line. 7 of 8.
+- ENGINE-FEEDBACK.md: rows 54 (plot of a combined value) and 55 (search against wavelength, far-field angle).
+- Catalog: 10 entries, facts generated, 30 previews. Web tests 205 of 205, eval 129 of 129, spec 65 of 65, smoke 10 of 10 under 2 GB (1046 to 1759 MB).
+- Totals: 62 cases, 60 papers, 357 within limits, 91 outside, 4 graded values pending; 140 cards.
+- No card, because their case solves another model: polymer-heater-frequency (043), inp-multimode-coupler-lateral (047). No case yet: chip-heater-maps-jet-cooled, free-plate-in-plane-modes, rigid-disk-in-stretched-sheet, steel-brass-joint-cooling.
