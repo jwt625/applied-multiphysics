@@ -10,7 +10,7 @@
 ## 1. Scope, in order of use for paper runs
 
 - [x] A. direction-dependent elasticity with crystal orientation; rollers along a normal; reaction forces
-- [ ] B. box grids: cell size along z, edge grading, nested levels
+- [x] B. box grids: cell size along z, edge grading, nested levels
 - [ ] C. edges on layer stacks; displacement as an expression; NAFEMS FV52 and LE10 models
 - [ ] D. names of vibration modes; example model; contract text
 
@@ -58,3 +58,5 @@ C must be positive definite, else stop. A material enters with its tensor when i
 - 2026-12-26 23:47 PST: Part A done. Reference `validation/solids/plate_waves.py`: spectral Galerkin over the thickness (24 terms), partial waves and Rayleigh-Lamb agree to 3e-11. Plate waves of 10 modes: largest error 3.7e-5 along [100] and 4.1e-5 along [110] at the finest of 3 levels, order 3.9 (limit 1e-4, order > 3). Closed forms, isotropic limit, turned body and reactions pass within the limits of section 3 (`packages/physics/test/solids-anisotropic.test.ts`, 2 s). 37 elastic models solved before and after the change at mesh factor 2: fields, scalars and steps bitwise equal.
 - Decisions: the plane-wave reference uses Galerkin instead of collocation (same role, symmetric matrices). `refuseUnusedStiffness` now guards only the acoustic-structure run; the test that expected an error for a stated C now expects a solution with a note.
 - Limits: stress-free strain equal in all directions; coupled studies refuse `crystals` in the elastic physics, `reactions` and oblique rollers; reaction at a node shared by several supports is split along their directions, earlier conditions first.
+- 2026-12-26 23:56 PST: Part B done. Condenser with an open electrode edge against its conformal map (`packages/physics/test/solids-box-grid.test.ts`): graded grid 280 cells 0.25 %, its nested level 2240 cells 0.11 %; uniform grid 8000 cells 0.84 %, 64000 cells 0.42 %. The conformal map replaced the uniform fine grid as reference. Grids stay hex8 where they were (heat, electrostatics on box lists, a later wave solver); elasticity and single boxes with second-order elements get tetrahedra.
+- Limit: a refined face refines the whole plane through the grid (tensor-product grid).

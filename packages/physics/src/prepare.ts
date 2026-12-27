@@ -150,7 +150,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   isotropicNotes(spec, solvedNodes, types, lib, args.T, mctx, materials, notes);
   const conductivityOfT = heatConductivity(spec.materials ?? [], solvedNodes, (m) => libraryOf(lib, m) as ConductivityLibrary | null, notes);
   const unused = unusedMeshSettings(raw);
-  if (unused.length) notes.push(`mesh: ${unused.join(', ')} have no effect on this 3D geometry (boxes and single cylinders use one cell size, mesh.size.hmax, in every direction)`);
+  if (unused.length) notes.push(`mesh: ${unused.join(', ')} have no effect on this 3D geometry (a cylinder uses one cell size, mesh.size.hmax; boxes use hmax, hmaxZ, and hmin and grading together with mesh.refine)`);
   const semi = types.includes('semiconductor')
     ? semiMaterials(spec.materials ?? [], lib, (id) => materialT((spec.materials ?? []).find((m) => m.id === id)!, scopeOf(spec), args.T, undefined, false, [])) : undefined;
   if (semi) for (let i = notes.length - 1; i >= 0; i--) if (/^materials\.[^ ]+\.T: .* has no effect \(no library reference/.test(notes[i]!)) notes.splice(i, 1);
@@ -196,6 +196,7 @@ export function scaleSpecMesh(raw: Record<string, unknown>, f: number, o: { slic
   const mb = (out.mesh ?? {}) as { size?: Record<string, unknown>; refine?: Array<{ h: unknown }> };
   const si = (q: unknown) => { const r = resolveQuantity(q, scope); if (r.na) throw new Error('mesh size is N/A'); return r.si; };
   if (mb.size?.hmax !== undefined) mb.size.hmax = { value: si(mb.size.hmax) * f, unit: 'm' };
+  if (mb.size?.hmaxZ !== undefined) mb.size.hmaxZ = { value: si(mb.size.hmaxZ) * f, unit: 'm' };
   if (mb.size?.hmin !== undefined) mb.size.hmin = { value: si(mb.size.hmin) * f, unit: 'm' };
   // grading is a size growth per unit distance: scaled so the whole size field shrinks by f (DevLog-010 s.3, 16:12)
   mb.size = mb.size ?? {};
@@ -227,14 +228,25 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
   const scope = resolveParams(spec.params ?? {}).scope;
   const R = makeResolver(scope);
   const G = geometryFromSpec(spec.geometry as Parameters<typeof geometryFromSpec>[0], R);
+  const ms = (raw.mesh ?? {}) as { size?: { hmax?: unknown; hmaxZ?: unknown }; refine?: unknown[] };
+  if (G.dim === 3 && !G.stack && ms.refine?.length && G.solids.every((s) => s.type === 'box')) {
+    // graded box grid (DevLog-072): hex8, or its split into P2 tetrahedra where the uniform grid gives them too; the
+    // split of the halved grid is a nested refinement, as for the uniform box
+    const tets = elastic || (G.solids.length === 1 && order === 2);
+    let level = 0;
+    const mk = (): Mesh => { const h = meshFromSpec(raw, { order, halvings: level }); return tets ? hexToTet10(h) : h; };
+    const m = mk();
+    notes.push(`mesh: graded box grid (${m.cells.type}), nested levels by halving every cell`);
+    return { m, refine: () => { level++; return mk(); } };
+  }
   if (G.dim === 3 && G.solids.length === 1 && G.solids[0]!.type === 'box' && order === 2) {
     // P2 on a structured Kuhn-split tet10 box (common/mesh.ts boxMesh; @amp/mesh meshes boxes as hex8 only)
     const s = G.solids[0]!;
     const hmax = R.q(((raw.mesh ?? {}) as { size?: { hmax?: unknown } }).size?.hmax);
-    const n = (r: [number, number]) => Math.max(1, Math.ceil((r[1] - r[0]) / hmax - 1e-9));
+    const n = (r: [number, number], h = hmax) => Math.max(1, Math.ceil((r[1] - r[0]) / h - 1e-9));
     // the Kuhn split of the doubled grid is a nested refinement of the Kuhn split (every fine tet lies in one coarse
     // tet; checked 2026-11-06, DevLog-010 s.9), and building it directly is about 100x cheaper than refineUniform
-    let nn = [n(s.x), n(s.y), n(s.z)];
+    let nn = [n(s.x), n(s.y), n(s.z, ms.size?.hmaxZ !== undefined ? R.q(ms.size.hmaxZ) : hmax)];
     const mk = () => boxMesh({ x: s.x, y: s.y, z: s.z, nx: nn[0]!, ny: nn[1]!, nz: nn[2]!, cell: 'tet10', id: s.id });
     const m = mk();
     notes.push('mesh: tet10 Kuhn box (packages/physics common/mesh.ts boxMesh), nested levels by doubling the grid');
@@ -270,7 +282,8 @@ function levelMesh(raw: Record<string, unknown>, spec: Spec, type: string, f: nu
   const feats = (spec.geometry as { features: Array<{ type: string }> }).features;
   const ord = ((spec.physics ?? []).find((p) => p.type === type) as { settings?: { order?: number } } | undefined)?.settings?.order ?? 2;
   const simplexOk = (spec.geometry as { dim: number }).dim === 2 || (feats.length === 1 && (feats[0]!.type === 'cylinder' || (feats[0]!.type === 'box' && ord === 2)))
-    || isStack3D(spec.geometry as { dim: number; features: Array<{ type: string }> });
+    || isStack3D(spec.geometry as { dim: number; features: Array<{ type: string }> })
+    || (feats.every((q) => q.type === 'box') && !!((raw.mesh ?? {}) as { refine?: unknown[] }).refine?.length);
   if (nested && simplexOk) {
     const key = JSON.stringify({ g: raw.geometry, m: raw.mesh, p: raw.params, type, ord, elastic, per: periodicSelections(raw) });
     let entry = chains.get(key);
@@ -671,12 +684,13 @@ function irrelevant(m: { select: readonly string[] }, p: string, mc: MatContext)
   return doms.length > 0 && !mc.nodes.some((n) => (swelling ? n.type === 'moisture' : (NEEDS[n.type] ?? []).includes(p)) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
 }
 
-/** Mesh settings a 3D box list or single cylinder does not read (only hmax is used there). */
+/** Mesh settings a 3D box list or single cylinder does not read. */
 function unusedMeshSettings(raw: Record<string, unknown>): string[] {
   const g = raw.geometry as { dim: number; features: Array<{ type: string }> };
   if (g.dim !== 3 || isStack3D(g)) return [];
   const mb = (raw.mesh ?? {}) as { size?: Record<string, unknown>; refine?: unknown[] };
-  return [...(mb.refine?.length ? ['mesh.refine'] : []), ...['hmin', 'grading', 'maxLayerAspect'].filter((k) => mb.size?.[k] !== undefined).map((k) => `mesh.size.${k}`)];
+  const graded = g.features.every((q) => q.type === 'box') && !!mb.refine?.length;
+  return [...(mb.refine?.length && !graded ? ['mesh.refine'] : []), ...[...(graded ? [] : ['hmin', 'grading']), 'maxLayerAspect'].filter((k) => mb.size?.[k] !== undefined).map((k) => `mesh.size.${k}`)];
 }
 
 /** `combined`: the value joins two sources, note to show. */

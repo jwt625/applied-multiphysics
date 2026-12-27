@@ -49,7 +49,7 @@ The model and its limits are fixed before the run, without looking at the measur
 - Resonances of open structures.
 - Flow in the finite-element engine (only the real-time panel), contact, plasticity, buckling.
 
-**Next:** fixes for known engine gaps; then open resonances, and extensions to solids. After that, 3D driven electromagnetics.
+**Next:** fixes for known engine gaps; then open resonances. After that, 3D driven electromagnetics.
 
 **Where things are**
 

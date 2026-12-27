@@ -152,8 +152,8 @@ test('3D box: mesh settings that have no effect are named', async () => {
     geometry: { dim: 3, features: [{ id: 'b', type: 'box', settings: { size: ['1 m', '1 m', '1 m'], center: ['0.5 m', '0.5 m', '0.5 m'] } }] },
     materials: [{ id: 's', override: { k: '1 W/(m*K)', rho: '1 kg/m^3', cp: '1 J/(kg*K)' }, select: ['dom:b'] }],
     physics: [{ id: 'h', type: 'heat', select: ['dom:b'], bcs: [] }], mesh, studies: [{ id: 'st', type: 'stationary', physics: ['h'] }] });
-  const p = await prepareRun({ spec: sp({ size: { hmax: '0.5 m' }, refine: [{ select: ['dom:b'], h: '0.1 m' }] }), library: null } as Any);
-  assert.ok(p.notes.some((x) => /mesh\.refine have no effect on this 3D geometry/.test(x)), p.notes.join('\n'));
+  const p = await prepareRun({ spec: sp({ size: { hmax: '0.5 m', hmin: '0.1 m', grading: 0.2 } }), library: null } as Any);
+  assert.ok(p.notes.some((x) => /mesh\.size\.hmin, mesh\.size\.grading have no effect on this 3D geometry/.test(x)), p.notes.join('\n'));
   assert.ok(!(await prepareRun({ spec: sp({ size: { hmax: '0.5 m' } }), library: null } as Any)).notes.some((x) => /no effect/.test(x)));
 });
 

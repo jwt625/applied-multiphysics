@@ -9,9 +9,12 @@
 // exists), then the interface pieces in neighbour box order, which list `bnd:<box>.<dir>#k` in `parent`; so
 // `<box>.<dir>` still selects every piece and, with an exterior remainder, `<box>.<dir>#1` selects it alone. A face
 // with a single piece keeps its plain id.
+// `refine` (local cell sizes at faces and boxes) or `halvings` replace the uniform planes by those of boxsize.ts
+// (DevLog-072); ownership and names are the same.
 
 import type { EntityRef, Mesh } from '@amp/geom';
 import { buildGrid, type GridPart } from './grid/index.mjs';
+import { gradedAxis, type SizeSource } from './boxsize.ts';
 import { meshHash, tagHash } from './sha256.ts';
 import { solidQuality } from './quality.ts';
 import { FRESH } from '@amp/spec/fresh';
@@ -27,12 +30,36 @@ export interface BoxGridOptions {
   minCellsPerLayer?: number;
   maxNodes?: number;
   symmetry?: 'none' | 'half_x' | 'half_y' | 'quarter';
+  /** graded planes: cell size h at the selected faces (`bnd:<box>.xmin`, across the face) or inside the selected boxes
+   * (`dom:<box>`, along x, y and z), growing by `growth` per length away from them up to h (z: hz) */
+  refine?: Array<{ select: string[]; h: number }>;
+  growth?: number;
+  /** smallest cell size a refinement may ask for */
+  hmin?: number;
+  /** split every cell of the graded grid in 2 x 2 x 2, this many times */
+  halvings?: number;
 }
 
 const DIRS = ['xmin', 'xmax', 'ymin', 'ymax', 'zmin', 'zmax'];
 const OPP = [1, 0, 3, 2, 5, 4];
 // hex8 (VTK order) face quads with outward normals, per direction d
 const FACE = [[0, 4, 7, 3], [1, 2, 6, 5], [0, 1, 5, 4], [3, 7, 6, 2], [0, 3, 2, 1], [4, 5, 6, 7]];
+
+/** Size sources per axis of the refinements of a box list. */
+function boxSources(boxes: Box3[], refine: NonNullable<BoxGridOptions['refine']>): [SizeSource[], SizeSource[], SizeSource[]] {
+  const out: [SizeSource[], SizeSource[], SizeSource[]] = [[], [], []];
+  for (const r of refine) {
+    if (!(r.h > 0)) throw new Error('mesh: refine h must be > 0');
+    for (const s of r.select) {
+      const m = /^(dom|bnd):(.+?)(?:\.(xmin|xmax|ymin|ymax|zmin|zmax))?(?:#\d+)*$/.exec(s), b = m ? boxes.find((x) => x.id === m[2]) : undefined;
+      if (!b || (m![1] === 'bnd') !== (m![3] !== undefined)) throw new Error(`mesh: refine selection '${s}' names no box or box face of this grid (have: ${boxes.map((x) => `dom:${x.id}`).join(', ')}; faces bnd:<box>.xmin, xmax, ymin, ymax, zmin, zmax)`);
+      const R = [b.x, b.y, b.z];
+      if (m![1] === 'dom') R.forEach((q, d) => out[d]!.push({ a: q[0], b: q[1], h: r.h }));
+      else { const d = DIRS.indexOf(m![3]!), x = R[d >> 1]![d & 1]!; out[d >> 1]!.push({ a: x, b: x, h: r.h }); }
+    }
+  }
+  return out;
+}
 
 export function meshBoxes(boxes: Box3[], o: BoxGridOptions): Mesh {
   const t0 = performance.now();
@@ -48,13 +75,30 @@ export function meshBoxes(boxes: Box3[], o: BoxGridOptions): Mesh {
     return p;
   });
   const snap = Math.max(1e-9, 1e-6 * minDim * 1e6); // um; far below any box dimension
+  const graded = o.refine !== undefined || o.halvings !== undefined;
+  if (graded && o.symmetry && o.symmetry !== 'none') throw new Error('mesh: a graded box grid has no symmetry option; model the part of the geometry');
+  // graded: the grid of the box planes alone (one cell between two planes) gives the owners, then its cells are divided
   const grid = buildGrid(parts, {
-    max_xy_mm: o.h * 1e3, max_z_mm: (o.hz ?? o.h) * 1e3, grading: o.grading ?? 1.3, min_cells_per_layer: o.minCellsPerLayer ?? 1,
+    max_xy_mm: graded ? 1e12 : o.h * 1e3, max_z_mm: graded ? 1e12 : (o.hz ?? o.h) * 1e3, grading: graded ? 1e12 : o.grading ?? 1.3, min_cells_per_layer: o.minCellsPerLayer ?? 1,
     max_nodes: o.maxNodes ?? 2e6, symmetry: o.symmetry ?? 'none', snap_xy_um: snap, snap_z_um: snap,
   });
   const tie = grid.warnings.find((w) => w.includes('equal-priority overlap'));
   if (tie) throw new Error(`mesh: ${tie.replace('(', '- ').replace(/; the later part owns them\)/, '')}: give the boxes distinct priorities or split them`);
-  const { nx, ny, nz, xs, ys, zs, cellPart } = grid;
+  let { nx, ny, nz, xs, ys, zs, cellPart } = grid;
+  let aspect = Number(grid.stats.maxAspect);
+  if (graded) {
+    const src = boxSources(boxes, o.refine ?? []), growth = o.growth ?? 0.3;
+    if (!(growth > 0)) throw new Error('mesh: size.grading must be > 0');
+    const ax = [xs, ys, zs].map((v, d) => gradedAxis(v, { hmax: d === 2 ? o.hz ?? o.h : o.h, ...(o.hmin !== undefined ? { hmin: o.hmin } : {}), grading: growth, sources: src[d]!, ...(o.halvings ? { halvings: o.halvings } : {}) }));
+    const [a, b, c] = ax as [typeof ax[0], typeof ax[0], typeof ax[0]], n = ax.map((q) => q.interval.length) as [number, number, number], max = o.maxNodes ?? 2e6;
+    if ((n[0] + 1) * (n[1] + 1) * (n[2] + 1) > max) throw new Error(`mesh: the graded box grid needs ${n.join(' x ')} cells, more than ${max} nodes: use larger refine sizes, or a larger size.grading (growth of the cell size per length)`);
+    const owner = new Int32Array(n[0] * n[1] * n[2]);
+    for (let k = 0, q = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++) owner[q++] = cellPart[a.interval[i]! + nx * (b.interval[j]! + ny * c.interval[k]!)]!;
+    [nx, ny, nz] = n; cellPart = owner as typeof cellPart;
+    [xs, ys, zs] = ax.map((q) => Float64Array.from(q.x)) as [typeof xs, typeof ys, typeof zs];
+    const w = ax.map((q) => { let lo = Infinity, hi = 0; for (let i = 1; i < q.x.length; i++) { const d = q.x[i]! - q.x[i - 1]!; lo = Math.min(lo, d); hi = Math.max(hi, d); } return [lo, hi]; });
+    aspect = Math.max(...w.map((q) => q[1]!)) / Math.min(...w.map((q) => q[0]!));   // bound over all cells
+  }
   const NX = nx + 1, NY = ny + 1;
   // active nodes, compacted
   const nodeId = new Int32Array(NX * NY * (nz + 1)).fill(-1);
@@ -168,7 +212,7 @@ export function meshBoxes(boxes: Box3[], o: BoxGridOptions): Mesh {
   const mesh: Mesh = {
     dim: 3, nodes, cells: { type: 'hex8', conn, domain }, facets: { type: 'quad4', conn: fc, boundary: fbi },
     entities: { domains, boundaries }, hash: meshHash(nodes, conn),
-    quality: { ...FRESH, minShape: qual.minShape, meanShape: qual.meanShape, nInverted: qual.nInverted, volume: qual.measure, maxAspect: Number(grid.stats.maxAspect) },
+    quality: { ...FRESH, minShape: qual.minShape, meanShape: qual.meanShape, nInverted: qual.nInverted, volume: qual.measure, maxAspect: aspect },
   };
   mesh.tagHash = tagHash(domain, fc, fbi, [...domains, ...boundaries].map((e) => e.id));
   mesh.stats = { nodes: nn, cells: nc, facets: fbi.length, nx, ny, nz, total_ms: performance.now() - t0 };

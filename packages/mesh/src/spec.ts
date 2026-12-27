@@ -2,7 +2,8 @@
 // @amp/mesh/spec: mesh an amp-spec/0 model (parsed data). Params are resolved by @amp/spec, the geometry by
 // @amp/geom/spec; the `mesh` block maps to: size.hmax -> hmax, size.hmin -> hmin, size.grading -> grade (growth of the
 // target size per unit distance), refine[{select, h}] -> local refinement by entity id (resolveEntityIds), budget.maxNodes -> the P1
-// vertex budget `maxVertices` (not the tri6 node count; audit M7). 2D: CDT (tri3 / tri6). 3D: box list -> structured hex8 (h = hmax); single cylinder -> extruded tet4;
+// vertex budget `maxVertices` (not the tri6 node count; audit M7). 2D: CDT (tri3 / tri6). 3D: box list -> structured hex8 (h = hmax,
+// along z size.hmaxZ; refine on boxes and box faces gives a graded grid, boxsize.ts); single cylinder -> extruded tet4;
 // extrude feature or mixed boxes / z cylinders -> layer stack (stack.ts; tet4, or tet10 at order 2; the 2D size options
 // and refine selections, on 2D sketch ids, act on the shared overlay mesh; z cells from each layer's nz / dz, else hmax;
 // optional size.maxLayerAspect refines thin layers in plane, DevLog-065).
@@ -18,17 +19,18 @@ import { meshCylinder } from './solid3d.ts';
 import { meshStack } from './stack.ts';
 import { periodicSelections } from './periodic.ts';
 
-export interface SpecMeshOptions { order?: 1 | 2; cell3d?: 'tet4' | 'prism6' }
+export interface SpecMeshOptions { order?: 1 | 2; cell3d?: 'tet4' | 'prism6'; /** graded box grids: nested level (every cell halved this many times) */ halvings?: number }
 
 export function meshFromSpec(spec: Record<string, unknown>, o: SpecMeshOptions = {}): Mesh {
   const P = resolveParams(spec.params ?? {});
   if (P.issues.length) throw new Error(`mesh: params: ${P.issues.map((i) => i.message).join('; ')}`);
   const R = makeResolver(P.scope);
   const geo = spec.geometry as { dim: number; axisym?: boolean; features: FeatureNodeLike[] };
-  const mb = (spec.mesh ?? {}) as { size?: { hmax?: unknown; hmin?: unknown; grading?: unknown; maxLayerAspect?: unknown }; refine?: Array<{ select: string[]; h: unknown }>; budget?: { maxNodes?: number } };
-  if ((mb.size as { hmaxZ?: unknown } | undefined)?.hmaxZ !== undefined) throw new Error('mesh: size.hmaxZ is planned; no mesher reads it yet');
+  const mb = (spec.mesh ?? {}) as { size?: { hmax?: unknown; hmaxZ?: unknown; hmin?: unknown; grading?: unknown; maxLayerAspect?: unknown }; refine?: Array<{ select: string[]; h: unknown }>; budget?: { maxNodes?: number } };
   const G = geometryFromSpec(geo, R);
   const hmax = mb.size?.hmax !== undefined ? R.q(mb.size.hmax) : undefined;
+  const boxes = G.dim === 3 && !G.stack && G.solids.every((s) => s.type === 'box');
+  if (mb.size?.hmaxZ !== undefined && !boxes) throw new Error('mesh: size.hmaxZ sets the cell size along z of geometries made of boxes only; layers of an extrude feature take nz (number of cells) or dz (cell size)');
   if (G.dim === 2) {
     const opts: MeshOptions2D = { order: o.order ?? 1 };
     if (hmax !== undefined) opts.hmax = hmax;
@@ -52,8 +54,13 @@ export function meshFromSpec(spec: Record<string, unknown>, o: SpecMeshOptions =
     if (mb.size?.maxLayerAspect !== undefined) return meshStack(G.stack, { mesh2d: m2, dz: hmax, order: o.order ?? 1, maxLayerAspect: R.q(mb.size.maxLayerAspect) });
     return meshStack(G.stack, { mesh2d: m2, dz: hmax, order: o.order ?? 1 });
   }
-  if (G.solids.every((s) => s.type === 'box'))
-    return meshBoxes(G.solids.map((s) => (s.type === 'box' ? { id: s.id, x: s.x, y: s.y, z: s.z } : (null as never))), { h: hmax });
+  if (boxes) {
+    const graded = !!mb.refine?.length;
+    return meshBoxes(G.solids.map((s) => (s.type === 'box' ? { id: s.id, x: s.x, y: s.y, z: s.z } : (null as never))), {
+      h: hmax, ...(mb.size?.hmaxZ !== undefined ? { hz: R.q(mb.size.hmaxZ) } : {}),
+      ...(graded ? { refine: mb.refine!.map((r) => ({ select: r.select, h: R.q(r.h) })), halvings: o.halvings ?? 0, ...(mb.size?.grading !== undefined ? { growth: R.q(mb.size.grading) } : {}), ...(mb.size?.hmin !== undefined ? { hmin: R.q(mb.size.hmin) } : {}), ...(mb.budget?.maxNodes ? { maxNodes: mb.budget.maxNodes } : {}) } : {}),
+    });
+  }
   if (G.solids.length === 1 && G.solids[0]!.type === 'cylinder') {
     const c = G.solids[0]!;
     return meshCylinder(c, { mesh2d: { hmax }, dz: hmax, cell: o.cell3d ?? 'tet4' });

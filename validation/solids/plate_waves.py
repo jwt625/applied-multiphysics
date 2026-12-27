@@ -7,8 +7,8 @@ between the plane of propagation and the shear across it.
 Route 1: Legendre spectral Galerkin over the thickness (order N): (A + ik (B - B^T) + k^2 G) u = w^2 M u with the full
 stiffness tensor c_ijkl turned as a 4-index tensor (no Voigt or Bond matrices).
 Route 2: partial waves. In a mirror plane the waves of one frequency are u = sum_j a_j (cos or sin)(q_j z); q_j^2 are
-the two roots of the 2 x 2 Christoffel equation and the free faces give a 2 x 2 determinant per symmetry. Its root next to
-each value of route 1 must agree.
+the two roots of the 2 x 2 Christoffel equation and the free faces give a 2 x 2 determinant per symmetry. Its root next
+to each value of route 1 must agree.
 For an isotropic solid the determinant is the Rayleigh-Lamb equation, which is evaluated as a third check in its
 textbook form tan(q h/2) / tan(p h/2) = -(4 k^2 p q / (q^2 - k^2)^2)^(+-1), + for symmetric modes, without the
 divisions. All three share only the wave equation.
