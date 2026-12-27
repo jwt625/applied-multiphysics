@@ -1,6 +1,6 @@
 # Mass-loaded membrane in an air-filled tube, elastic <-> acoustics (acoustic-structure, monolithic eigen), axisymmetric
 # Materials, thicknesses, mass size, tube length and air properties are the author's own model inputs,
-# <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only):
+# an earlier model (inputs only):
 # PEI membrane 25 um (rho 1270, E 2.9 GPa, nu 0.44), steel mass cylinder R 2.5 mm x h_k 2 mm on the membrane (rho 7860,
 # E 210 GPa, nu 0.3), duct length L 30 mm, air rho0 1.225, c0 340; eigen study 5 modes around 1 Hz. That model is 3D with
 # a square 20 x 20 mm membrane and duct, an extra offset cylinder (r 1.5 mm at l0 0.5 mm) cut from the mass, and ports at
@@ -95,21 +95,21 @@ results:
         - {id: uz_surf, type: surface, expr: solid.u.z, unit: m}
 provenance:
   values:
-    params.h_M: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): h_M = 0.025[mm] 'membrane thickness'", date: 2026-11-07}
-    params.R: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): R = 2.5[mm] (Cylinder 1 radius)", date: 2026-11-07}
-    params.h_k: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): h_k = 2[mm] 'height' (Cylinder 1 at z = h_M/2)", date: 2026-11-07}
-    params.L: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): L = 30[mm] (Block 1 duct Lx x Ly x L, centred)", date: 2026-11-07}
-    params.a: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): Lx = Ly = 20[mm] (square membrane and duct)", date: 2026-11-07, note: "modelling choice: circular reduction with a = Lx / 2"}
-    materials.PEI.override.rho: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): rho_M = 1270 [kg/m^3] 'polyetherimid (PEI) membrane'", date: 2026-11-07}
-    materials.PEI.override.E: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): E_M = 2.9[GPa]", date: 2026-11-07}
-    materials.PEI.override.nu: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): v_M = 0.44", date: 2026-11-07}
-    materials.steel.override.rho: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): rho_k = 7860 [kg/m^3]", date: 2026-11-07}
-    materials.steel.override.E: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): E_k = 210[GPa]", date: 2026-11-07}
-    materials.steel.override.nu: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): v_k = 0.3", date: 2026-11-07}
-    materials.air_mat.override.rho: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): rho0 = 1.225 [kg/m^3]", date: 2026-11-07, note: "materials/air.yaml (Lemmon 2000) gives 1.2046 kg/m^3 at 293.15 K, 0.101325 MPa"}
-    materials.air_mat.override.c: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): c0 = 340[m/s]", date: 2026-11-07, note: "materials/air.yaml gives 343.36 m/s at 293.15 K"}
-    studies.0.settings.nModes: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): Eigenfrequency neigs = 5", date: 2026-11-07}
-    studies.0.settings.shift: {basis: user, source: "Author's own model inputs, <NAS>/COMSOL/20240922_mass_loaded_membrane_acoustics (inputs only): Eigenfrequency shift = 1[Hz]", date: 2026-11-07}
+    params.h_M: {basis: user, source: "Author's own inputs from an earlier model: h_M = 0.025[mm] 'membrane thickness'", date: 2026-11-07}
+    params.R: {basis: user, source: "Author's own inputs from an earlier model: R = 2.5[mm] (Cylinder 1 radius)", date: 2026-11-07}
+    params.h_k: {basis: user, source: "Author's own inputs from an earlier model: h_k = 2[mm] 'height' (Cylinder 1 at z = h_M/2)", date: 2026-11-07}
+    params.L: {basis: user, source: "Author's own inputs from an earlier model: L = 30[mm] (Block 1 duct Lx x Ly x L, centred)", date: 2026-11-07}
+    params.a: {basis: user, source: "Author's own inputs from an earlier model: Lx = Ly = 20[mm] (square membrane and duct)", date: 2026-11-07, note: "modelling choice: circular reduction with a = Lx / 2"}
+    materials.PEI.override.rho: {basis: user, source: "Author's own inputs from an earlier model: rho_M = 1270 [kg/m^3] 'polyetherimid (PEI) membrane'", date: 2026-11-07}
+    materials.PEI.override.E: {basis: user, source: "Author's own inputs from an earlier model: E_M = 2.9[GPa]", date: 2026-11-07}
+    materials.PEI.override.nu: {basis: user, source: "Author's own inputs from an earlier model: v_M = 0.44", date: 2026-11-07}
+    materials.steel.override.rho: {basis: user, source: "Author's own inputs from an earlier model: rho_k = 7860 [kg/m^3]", date: 2026-11-07}
+    materials.steel.override.E: {basis: user, source: "Author's own inputs from an earlier model: E_k = 210[GPa]", date: 2026-11-07}
+    materials.steel.override.nu: {basis: user, source: "Author's own inputs from an earlier model: v_k = 0.3", date: 2026-11-07}
+    materials.air_mat.override.rho: {basis: user, source: "Author's own inputs from an earlier model: rho0 = 1.225 [kg/m^3]", date: 2026-11-07, note: "materials/air.yaml (Lemmon 2000) gives 1.2046 kg/m^3 at 293.15 K, 0.101325 MPa"}
+    materials.air_mat.override.c: {basis: user, source: "Author's own inputs from an earlier model: c0 = 340[m/s]", date: 2026-11-07, note: "materials/air.yaml gives 343.36 m/s at 293.15 K"}
+    studies.0.settings.nModes: {basis: user, source: "Author's own inputs from an earlier model: Eigenfrequency neigs = 5", date: 2026-11-07}
+    studies.0.settings.shift: {basis: user, source: "Author's own inputs from an earlier model: Eigenfrequency shift = 1[Hz]", date: 2026-11-07}
     mesh.size.hmax: {basis: user, date: 2026-11-07, note: "modelling choice"}
     mesh.refine.0.h: {basis: user, date: 2026-11-07, note: "modelling choice: two cells through the membrane"}
     mesh.refine.1.h: {basis: user, date: 2026-11-07, note: "modelling choice"}

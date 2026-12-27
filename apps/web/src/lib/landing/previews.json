@@ -186,10 +186,10 @@
    "resultView": "plot shape_1 (first 3D plot group)"
   },
   "bimetal-strip": {
-   "hash": "f239f568c56533755e937d3e3d70b68a2745978865bb02b3b2b3869cad6eedba",
+   "hash": "ed068ab677c258284b9bb556aa7beeb6078165096552dfe33293f3dccf41837a",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f2a784f37454",
+   "date": "2026-12-27",
    "files": {
     "geom": "bimetal-strip-geom.webp",
     "mesh": "bimetal-strip-mesh.webp",
@@ -197,7 +197,7 @@
    },
    "status": "solved",
    "cells": 9664,
-   "solveMs": 534,
+   "solveMs": 599,
    "resultView": "1D plot uy_line (spec)"
   },
   "bonded-beams-opening-shear": {
@@ -1116,10 +1116,10 @@
    "resultView": "plot u_short (first 3D plot group)"
   },
   "ln-fbar-2d": {
-   "hash": "4af2654489e6abef23eca24ec3cee94a092f9bc6be8f681e52510a647a0ba0e5",
+   "hash": "a9a651773bed76060e87aa9b7d93999cd589dc61f2455fb4f9c9bf4e61e7e988",
    "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "3dfbc218f3a3",
-   "date": "2026-12-26",
+   "engine": "f2a784f37454",
+   "date": "2026-12-27",
    "files": {
     "geom": "ln-fbar-2d-geom.webp",
     "mesh": "ln-fbar-2d-mesh.webp",
@@ -1127,7 +1127,7 @@
    },
    "status": "solved",
    "cells": 60838,
-   "solveMs": 5714,
+   "solveMs": 5935,
    "resultView": "default result view of the workbench"
   },
   "ln-on-sapphire-mzm-4um": {
@@ -1206,10 +1206,10 @@
    "resultView": "default result view of the workbench"
   },
   "membrane-air": {
-   "hash": "f305580b65c518b338cff5afbc3ec22a9a9ed7de73e6f9c37a8514ce6c584669",
+   "hash": "e43b483c405a5516880370edeef6880321f44adc1c33a7b447263d63adb39423",
    "materials": "",
-   "engine": "35eabf1d6969",
-   "date": "2026-12-26",
+   "engine": "f2a784f37454",
+   "date": "2026-12-27",
    "files": {
     "geom": "membrane-air-geom.webp",
     "mesh": "membrane-air-mesh.webp",
@@ -1217,7 +1217,7 @@
    },
    "status": "solved",
    "cells": 38892,
-   "solveMs": 1126,
+   "solveMs": 1241,
    "resultView": "default result view of the workbench"
   },
   "micro-coax-lgeom": {
