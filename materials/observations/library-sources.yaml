@@ -579,3 +579,51 @@ sources:
     kind: second_hand
     licence: "copyright IEEE (notice on the paper)"
     checked: 2026-12-26
+  - citation: "B. Abbasnezhad, N. Hamdami, J.-Y. Monteau, H. Vatankhah, Numerical modeling of heat transfer and pasteurizing value during thermal processing of intact egg, Food Sci. Nutr. 4(1), 42-49 (2016)"
+    link: "10.1002/fsn3.257"
+    used_in: [egg-white/abbasnezhad2016, egg-yolk/abbasnezhad2016]
+    kind: second_hand
+    licence: "CC BY"
+    checked: 2026-12-27
+  - citation: "M. R. Atilgan, S. Unluturk, Rheological properties of liquid egg products (LEPS), Int. J. Food Prop. 11(2), 296-309 (2008)"
+    link: "10.1080/10942910701329658"
+    used_in: [egg-white/atilgan2008, egg-yolk/atilgan2008]
+    kind: original
+    licence: "copyright Taylor & Francis Group (notice on the paper); open copy in the repository of the authors"
+    checked: 2026-12-27
+  - citation: "A. Berardinelli, L. Ragni, C. Cevoli, A. Guarnieri, Assessment of the total solids and fat contents in whole liquid egg products by electrical and thermal conductivity measurements, J. Agric. Eng. - Riv. di Ing. Agr. (2011) 1, 41-47"
+    link: "https://cris.unibo.it/retrieve/e1dcb336-663d-7715-e053-1705fe0a6cc9/127605%2040-Article%20Text-130-1-10-20120622.pdf"
+    used_in: [egg-white/berardinelli2011, egg-yolk/berardinelli2011]
+    kind: original
+    licence: "not stated in the copy read"
+    checked: 2026-12-27
+  - citation: "V. Kumbar, S. Ondrusikova, D. Trost, A. Polcar, S. Nedomova, Rheological and flow behaviour of yolk, albumen and liquid whole egg from eggs of six different poultry species, Foods 10(12), 3130 (2021)"
+    link: "10.3390/foods10123130"
+    used_in: [egg-white/kumbar2021, egg-yolk/kumbar2021]
+    kind: original
+    licence: "CC BY"
+    checked: 2026-12-27
+  - citation: "G. Szafner, D. Bicanic, K. Kovacsne Gaal, O. Doka, Direct measurement of thermal effusivity of avian eggs and their constituents: a photopyroelectric study, Food Technol. Biotechnol. 50(3), 350-354 (2012)"
+    link: "https://hrcak.srce.hr/file/129394"
+    used_in: [egg-white/szafner2012, egg-yolk/szafner2012]
+    kind: original
+    licence: "not stated in the copy read"
+    checked: 2026-12-27
+  - citation: "N. Onita, E. Ivan, Estimation of the specific heat and thermal conductivity of foods only by their classes of substances contents, Sci. Res. Agroaliment. Process. Technol. XI(1), 217-222 (2005)"
+    link: "https://journal-of-agroalimentary.ro/admin/articole/41502L32_Estimation_of_the_Specific_Heat_and_Thermal_Conductivity_of_Foods.pdf"
+    used_in: [egg-white/onita2005, egg-yolk/onita2005]
+    kind: correlation
+    licence: "not stated in the copy read"
+    checked: 2026-12-27
+  - citation: "Wolfram Language documentation, How do you like your boiled eggs? (heat transfer model collection)"
+    link: "https://reference.wolfram.com/language/PDEModels/tutorial/HeatTransfer/ModelCollection/EggBoiling.html"
+    used_in: [egg-white/wolfram_egg, egg-yolk/wolfram_egg]
+    kind: second_hand
+    licence: "not stated in our record"
+    checked: 2026-12-27
+  - citation: "USDA Agricultural Research Service, Egg pasteurization manual, ARS 74-48 (1969)"
+    link: "https://archive.org/details/eggpasteurizatio7448poul"
+    used_in: [egg-white/ars7448, egg-yolk/ars7448]
+    kind: report
+    licence: "US government work"
+    checked: 2026-12-27

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Example library entries for the heat extensions: conductivity against temperature, flow with inlet, first-order
-// reaction. Shape: CatalogEntry from ./catalog.ts (type-only import); `ref` records run outcomes only.
+// reaction, heat driven at a frequency. Shape: CatalogEntry from ./catalog.ts (type-only import); `ref` records run outcomes only.
 
 import type { CatalogEntry } from './catalog';
 
@@ -10,6 +10,9 @@ export const CATALOG_HEAT: CatalogEntry[] = [
 	{ id: 'silicon-hot-strip', title: 'Hot strip in silicon, conductivity against temperature', category: 'heat', physics: ['heat'], dimension: '2D', evalCases: [], evalClass: [],
 		ref: { status: 'not-run', note: 'example without a harness case; the engine tests compare both results through the integral of the conductivity over temperature' },
 		tags: ['silicon', 'nonlinear', 'conductivity against temperature', 'rise time', 'growing time steps'] },
+	{ id: 'egg-in-changing-water', title: 'Egg in water of changing temperature', category: 'heat', physics: ['heat'], dimension: 'axisym', evalCases: [], evalClass: [],
+		ref: { status: 'not-run', note: 'example without a harness case; made round, the model gives the exact solution of two concentric spheres' },
+		tags: ['egg', 'food', 'periodic heating', 'heat waves', 'thermal depth', 'frequency response'] },
 	{ id: 'dispersion-reactor', title: 'Tubular reactor with axial dispersion', category: 'heat', physics: ['heat'], dimension: '2D', evalCases: ['TR-01'], evalClass: ['a'], caseStatus: 'unvalidated',
 		ref: { ...RUN, targets: '7/7 gated' },
 		analog: 'concentration solved as temperature: flow, dispersion and first-order reaction have the form of heat carried by a flow, conduction and heat exchange per volume',

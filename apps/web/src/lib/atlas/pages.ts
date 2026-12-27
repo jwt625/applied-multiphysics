@@ -14,6 +14,8 @@ export const PAGES: readonly PageRule[] = [
 	{ id: 'germanium', lib: ['germanium'], tables: ['germanium', 'optical-germanium'] },
 	{ id: 'aluminum-nitride', name: 'Aluminum nitride: crystal and films', lib: ['aln'], tables: ['aln'] },
 	{ id: 'molybdenum', name: 'Molybdenum: bulk and films', class: 'metal', tables: ['molybdenum'] },
+	{ id: 'egg-white', lib: ['egg-white'], tables: ['egg-white'] },
+	{ id: 'egg-yolk', lib: ['egg-yolk'], tables: ['egg-yolk'] },
 	{ id: 'underfill-fp4526', name: 'Capillary underfill, Henkel Hysol / Loctite FP4526', class: 'polymer', tables: ['underfill-fp4526'] },
 ];
 

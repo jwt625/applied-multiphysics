@@ -1,0 +1,215 @@
+# Hen egg white, liquid. Checked against the text of every source and calculated again 2026-12-27
+# (DevLog/lanes/2026-12-27-egg-in-changing-water.md). Density: measured, original read. Conductivity: a fit, second hand. Heat capacity: derived
+# from composition, not measured. T in the quoted equations is in degC; the tables are those equations evaluated.
+schema: amp-material/0
+id: egg-white
+name: Hen egg white, liquid
+class: liquid
+description: >-
+  Raw hen egg white (albumen), liquid, for heat conduction near 40 degC. Not for coagulated egg.
+verified_on: 2026-12-27
+sources:
+  abbasnezhad2016:
+    citation: "B. Abbasnezhad, N. Hamdami, J.-Y. Monteau, H. Vatankhah, Numerical modeling of heat transfer and pasteurizing value during thermal processing of intact egg, Food Sci. Nutr. 4(1), 42-49 (2016)"
+    doi: 10.1002/fsn3.257
+    access: open
+    read: "full text (Europe PMC XML of PMC4708634), Table 1, 2026-12-27. The conductivity and density equations are quoted there from Abbasnezhad et al. 2014 (two authors in common: Abbasnezhad, Hamdami), the specific heats from Denys et al. 2004 / 2005; those originals are closed and were not read"
+    licence: "CC BY"
+  atilgan2008:
+    citation: "M. R. Atilgan, S. Unluturk, Rheological properties of liquid egg products (LEPS), Int. J. Food Prop. 11(2), 296-309 (2008)"
+    doi: 10.1080/10942910701329658
+    url: "https://gcris.iyte.edu.tr/server/api/core/items/884232d9-953c-44de-833c-a01f434cd160"
+    access: open
+    read: "full PDF from the authors' institutional repository (marked openAccess there), p.299, 301, 302, page images, 2026-12-27"
+    licence: "copyright Taylor & Francis Group (notice on the paper); open copy in the repository of the authors"
+  berardinelli2011:
+    citation: "A. Berardinelli, L. Ragni, C. Cevoli, A. Guarnieri, Assessment of the total solids and fat contents in whole liquid egg products by electrical and thermal conductivity measurements, J. Agric. Eng. - Riv. di Ing. Agr. (2011) 1, 41-47"
+    url: "https://cris.unibo.it/retrieve/e1dcb336-663d-7715-e053-1705fe0a6cc9/127605%2040-Article%20Text-130-1-10-20120622.pdf"
+    access: open
+    read: "full PDF from the institutional repository, p.42-45, Table 5 as page image, 2026-12-27"
+    licence: "not stated in the copy read"
+  szafner2012:
+    citation: "G. Szafner, D. Bicanic, K. Kovacsne Gaal, O. Doka, Direct measurement of thermal effusivity of avian eggs and their constituents: a photopyroelectric study, Food Technol. Biotechnol. 50(3), 350-354 (2012)"
+    url: "https://hrcak.srce.hr/file/129394"
+    access: open
+    read: "full PDF, composition p.351, Table 1 p.352, 2026-12-27"
+    licence: "not stated in the copy read"
+  kumbar2021:
+    citation: "V. Kumbar, S. Ondrusikova, D. Trost, A. Polcar, S. Nedomova, Rheological and flow behaviour of yolk, albumen and liquid whole egg from eggs of six different poultry species, Foods 10(12), 3130 (2021)"
+    doi: 10.3390/foods10123130
+    access: open
+    read: "full PDF, section 2.2 and Table 1 (p.4), 2026-12-27"
+    licence: "CC BY"
+  onita2005:
+    citation: "N. Onita, E. Ivan, Estimation of the specific heat and thermal conductivity of foods only by their classes of substances contents, Sci. Res. Agroaliment. Process. Technol. XI(1), 217-222 (2005)"
+    url: "https://journal-of-agroalimentary.ro/admin/articole/41502L32_Estimation_of_the_Specific_Heat_and_Thermal_Conductivity_of_Foods.pdf"
+    access: open
+    read: "full PDF, eqs. 6-12, 20-36 (p.218-220), 2026-12-27; it quotes the component equations of Choi and Okos (original not read)"
+    licence: "not stated in the copy read"
+  wolfram_egg:
+    citation: "Wolfram Language documentation, How do you like your boiled eggs? (heat transfer model collection)"
+    url: "https://reference.wolfram.com/language/PDEModels/tutorial/HeatTransfer/ModelCollection/EggBoiling.html"
+    access: open
+    read: "web page, 2026-12-27; quotes the heat-capacity equation of J. S. R. Coimbra et al., J. Food Eng. 74(2), 186-190 (2006), doi 10.1016/j.jfoodeng.2005.01.043 (closed; only its abstract was read)"
+    licence: "not stated in our record"
+  ars7448:
+    citation: "USDA Agricultural Research Service, Egg pasteurization manual, ARS 74-48 (1969)"
+    url: "https://archive.org/details/eggpasteurizatio7448poul"
+    access: open
+    read: "text layer of the scan (not the page image), Table 4 and formula p.6, 2026-12-27"
+    licence: "US government work"
+properties:
+  k:
+    table:
+      x: T
+      x_unit: K
+      xs: [293.15, 303.15, 313.15, 323.15, 333.15]
+      ys: [0.5385, 0.5515, 0.5645, 0.5775, 0.5905]
+    unit: W/(m*K)
+    basis: paper_model_input
+    source: abbasnezhad2016
+    locator: "Table 1, row Thermal conductivity, White: k = 0.0013 T + 0.5125 (r2 0.991), T in degC, attributed there to Abbasnezhad et al. 2014"
+    reading: {kind: second_hand, status: quoted, note: "Fit of a closed 2014 paper as printed in the open 2016 paper of the same group; the original was not read", checked: 2026-12-27}
+    accessed: 2026-12-27
+    uncertainty: {range: [0.52, 0.602], unit: W/(m*K), note: "lowest and highest value of stated origin near 40 degC or without a temperature, not a statistical uncertainty: 0.52 and 0.602 are quoted second hand. Measured, original read: 0.549 at 20 degC, 2 % above this fit there. Left out: 0.48, an input of a simulation, origin not clear (Sanchez-Garcia et al. 2024, doi 10.1016/j.crfs.2024.100872)"}
+    conditions: {text: "liquid; water content and range of the fit not stated in the paper read; that paper uses it for eggs heated from 20 to 60 degC, which is the range given here"}
+    alternatives:
+      - id: needle_probe_0_20c
+        use: "measurement read in the original, but only 0 and 20 degC; not valid at 40 degC"
+        table:
+          x: T
+          x_unit: K
+          xs: [273.15, 293.15]
+          ys: [0.556, 0.549]
+        unit: W/(m*K)
+        basis: measured
+        source: berardinelli2011
+        locator: "p.45 Table 5, Albumen: 0.556 at 0 degC, 0.549 at 20 degC; method p.42"
+        reading: {kind: original, status: measured, note: "Highest measured temperature is 20 degC", checked: 2026-12-27}
+        accessed: 2026-12-27
+        uncertainty: {na: "not stated for this table"}
+        conditions: {text: "needle probe, mean of three replicates; total solids 11.9 % (Table 3)"}
+      - id: composition_parallel
+        use: "cross-check from composition, derived; volume-weighted (parallel) sum"
+        value: 0.593
+        unit: W/(m*K)
+        basis: derived
+        source: [onita2005, szafner2012]
+        locator: "eqs. 20-24, 27-36 (volume-weighted sum) with the composition of p.351: water 87.6, protein 10.6, fat 0.01, ash 0.7, residual 1.1 %"
+        reading: {kind: correlation, status: calculated, note: "Our calculation from quoted equations", checked: 2026-12-27}
+        accessed: 2026-12-27
+        uncertainty: {na: "not estimated"}
+        conditions: {T: "40 degC", text: "calculated"}
+        valid: {T: {unit: degC, range: [40, 40]}}
+  rho:
+    table:
+      x: T
+      x_unit: K
+      xs: [283.15, 293.15, 303.15, 313.15, 318.15]
+      ys: [1038.1, 1035.9, 1032.1, 1026.9, 1023.7]
+    unit: kg/m^3
+    basis: measured
+    source: atilgan2008
+    locator: "p.302 Table 4: rho = -0.0074 T^2 - 0.0039 T + 1038.9 (r2 0.9943, S_est 1.1845), T in degC; points at 10 to 45 degC in Figure 1 p.301"
+    reading: {kind: original, status: measured, note: "Fit of the measured points, checked against the figure; the figure prints g/cm^3 for values near 1030, which are kg/m^3", checked: 2026-12-27}
+    accessed: 2026-12-27
+    uncertainty: {abs: 1.2, unit: kg/m^3, note: "S_est of the fit (Table 4: 1.1845). Other sources at 40 degC or without a temperature: 1036 (fit, second hand), 1048 (quoted from a book of 1949). Coimbra et al. 2006, measured but not read, is quoted in conflict: 1143 (Wolfram page) and 1027 (CIGR Journal 14(4), 2012); the values of white and yolk are probably exchanged in one of them. Input of a simulation, origin not clear: 1134 (Sanchez-Garcia et al. 2024, doi 10.1016/j.crfs.2024.100872)"}
+    conditions: {text: "densitometer; total dry solids 12.60 +- 0.060 % by weight (Table 3); Table 4 states 4 to 55.6 degC, the points shown span 10 to 45 degC, which is the range given here"}
+    alternatives:
+      - id: abbasnezhad
+        use: "second-hand fit of another group"
+        table:
+          x: T
+          x_unit: K
+          xs: [293.15, 303.15, 313.15, 323.15, 333.15]
+          ys: [1041.4, 1039.3, 1036.3, 1032.5, 1027.8]
+        unit: kg/m^3
+        basis: paper_model_input
+        source: abbasnezhad2016
+        locator: "Table 1, row Density, White: rho = -0.0041 T^2 - 0.0115 T + 1043.3 (r2 0.995), T in degC"
+        reading: {kind: second_hand, status: quoted, note: "Fit of Abbasnezhad et al. 2014 as reprinted in 2016", checked: 2026-12-27}
+        accessed: 2026-12-27
+        uncertainty: {na: "not stated in the paper read"}
+        conditions: {text: "liquid; water content not stated in the paper read"}
+      - id: oscillating_tube_18c
+        use: "independent measurement at 18 degC"
+        value: 1038.1
+        unit: kg/m^3
+        basis: measured
+        source: kumbar2021
+        locator: "p.4 Table 1, row Hen, column Albumen: 1038.1 +- 0.96 (N = 5)"
+        reading: {kind: original, status: measured, note: "One temperature only", checked: 2026-12-27}
+        accessed: 2026-12-27
+        uncertainty: {abs: 0.96, unit: kg/m^3, note: "standard deviation, N = 5"}
+        conditions: {T: "18 degC", text: "portable oscillating-tube densitometer"}
+        valid: {T: {unit: degC, range: [18, 18]}}
+      - id: composition
+        use: "cross-check from composition, derived"
+        value: 1026.2
+        unit: kg/m^3
+        basis: derived
+        source: [onita2005, szafner2012]
+        locator: "eqs. 29, 30, 32-34, 36 with the composition of p.351: water 87.6, protein 10.6, fat 0.01, ash 0.7, residual 1.1 %"
+        reading: {kind: correlation, status: calculated, note: "Our calculation", checked: 2026-12-27}
+        accessed: 2026-12-27
+        uncertainty: {na: "not estimated"}
+        conditions: {T: "40 degC", text: "calculated"}
+        valid: {T: {unit: degC, range: [40, 40]}}
+  cp:
+    table:
+      x: T
+      x_unit: K
+      xs: [273.15, 283.15, 293.15, 303.15, 313.15, 323.15, 333.15]
+      ys: [3896, 3898, 3901, 3905, 3910, 3915, 3922]
+    unit: J/(kg*K)
+    basis: derived
+    source: [onita2005, szafner2012]
+    locator: "eqs. 6-8, 10-12 (mass-weighted sum) with the composition of p.351: water 87.6, protein 10.6, fat 0.01, ash 0.7, residual 1.1 %"
+    reading: {kind: correlation, status: calculated, note: "Calculated by us from a published composition and quoted equations; no original with a measured heat capacity could be read", checked: 2026-12-27}
+    accessed: 2026-12-27
+    uncertainty: {range: [3560, 3936], unit: J/(kg*K), note: "lowest and highest value found, not a statistical uncertainty: 3560 is quoted second hand from a book of 1949 (Sampanis et al. 2025, doi 10.3390/app15031263), 3936 is the formula of a manual"}
+    conditions: {text: "derived, not a measurement; residual matter counted as carbohydrate; the equations are those of Choi and Okos as printed by Onita and Ivan"}
+    note: "Cross-check: the thermal effusivity 1511 W*s^0.5/(m^2*K) measured near room temperature by Szafner et al. (p.352 Table 1) gives 4020 to 4060 J/(kg*K) with the two conductivities listed under k and the density at 24 degC"
+    alternatives:
+      - id: denys
+        use: "constant used in the open egg model of this source"
+        value: 3800
+        unit: J/(kg*K)
+        basis: paper_model_input
+        source: abbasnezhad2016
+        locator: "Table 1, row Specific heat capacity, White: 3800, attributed to Denys et al. 2004"
+        reading: {kind: second_hand, status: quoted, note: "Denys et al. not read; whether they measured it is unknown", checked: 2026-12-27}
+        accessed: 2026-12-27
+        uncertainty: {na: "not stated"}
+        conditions: {text: "constant; temperature and water content not stated"}
+        valid: {T: {na: "constant without a stated range"}}
+      - id: coimbra2006
+        use: "measured fit, second hand; stated range 273-311 K ends 2 K below 40 degC"
+        table:
+          x: T
+          x_unit: K
+          xs: [273.15, 283.15, 293.15, 303.15, 311.00]
+          ys: [3550, 3575, 3600, 3625, 3644]
+        unit: J/(kg*K)
+        basis: paper_model_input
+        source: wolfram_egg
+        locator: "cp = 0.668 + 0.0025 T + 2.4929 Ww in J/(g K), T in K, Ww = 0.882; range 273-311 K from the abstract of Coimbra et al."
+        reading: {kind: second_hand, status: quoted, note: "Extrapolated to 40 degC: 3650. Below the share of the water alone (0.882 x 4179 = 3686)", checked: 2026-12-27}
+        accessed: 2026-12-27
+        uncertainty: {na: "not stated on the page"}
+        conditions: {text: "water fraction 0.882"}
+      - id: usda_formula
+        use: "approximation of the manual, not a measurement"
+        value: 3936
+        unit: J/(kg*K)
+        basis: handbook
+        source: ars7448
+        locator: "Table 4: 0.94 cal/(g degC) at 12 % solids, from (percent water + 0.5 percent solids)/100; times 4186.8"
+        reading: {kind: report, status: calculated, note: "Read in the text layer of the scan", checked: 2026-12-27}
+        accessed: 2026-12-27
+        uncertainty: {na: "not stated"}
+        conditions: {text: "above freezing; 12 % solids"}
+        valid: {T: {na: "above freezing, no upper limit stated"}}
+missing:
+  - {what: "original texts of Coimbra 2006, Gut 2005, Abbasnezhad 2014 and Denys 2004 / 2005 (closed), so no heat capacity was read in a source that measured it"}
+  - {property: mu, what: "not collected: only k, rho and cp"}
