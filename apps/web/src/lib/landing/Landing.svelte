@@ -2,7 +2,7 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// Landing page (DevLog-030, after the gdsjam example gallery in this project's style): search and filters
 	// (library/FilterBar.svelte, kept in the URL query), the examples grouped by category (Multiphysics first), one card per sims file with geometry / mesh /
-	// result previews. Same entry set as the workbench library picker. Beside them the tree of the same sections and
+	// result previews; a section shows one row of cards until it is expanded, and all matches of a search or filter. Same entry set as the workbench library picker. Beside them the tree of the same sections and
 	// examples (library/ExampleTree.svelte): it scrolls the page, it opens nothing.
 	import { flushSync, onMount, tick } from 'svelte';
 	import Tip from '../ui/Tip.svelte';
@@ -47,6 +47,21 @@
 		spy();
 	}
 
+	/** cards in one row, read from the grid itself; 0 until the page runs, then `.one` alone cuts the grid to a row */
+	let cols = $state(0);
+	let probe = $state<HTMLElement>();
+	let probeW = $state(0);
+	$effect(() => { void probeW; if (probe) cols = getComputedStyle(probe).gridTemplateColumns.split(' ').length; });
+	const oneRow = $derived((id: string) => !narrowed && !side.all.is(id));
+	function expand(id: string, section: HTMLElement) {
+		const more = oneRow(id), title = section.querySelector<HTMLElement>('h2')!;
+		foldInPlace(view!, title, () => side.all.set(id, more));
+		// collapsed from the end of a long section: back to its title
+		const above = view!.getBoundingClientRect().top + barH + 8 - title.getBoundingClientRect().top;
+		if (!more && above > 0) view!.scrollTop -= above;
+		spy();
+	}
+
 	function clear() { query = ''; filters = noFilters(); search?.focus(); }
 
 	/** the page is prerendered without a query: a filtered link is read after mount, then the address follows the filters */
@@ -81,9 +96,10 @@
 		current = (end ? all.at(-1) : (all.findLast((x) => x.top <= line) ?? all[0]))?.id ?? '';
 	}
 	const freed = () => { gone = ''; };
-	/** scrolls to the heading of a section or to a card, which is marked for a moment; a folded section opens */
+	/** scrolls to the heading of a section or to a card, which is marked for a moment; a folded section opens, one with the card beyond its row expands */
 	function go(section: string, example?: string, jump = false) {
 		if (folded(section)) flushSync(() => side.folds.set(section, false, narrowed));
+		if (example && oneRow(section) && (groups.find((g) => g.id === section)?.items.findIndex((e) => e.id === example) ?? 0) >= cols) flushSync(() => side.all.set(section, true));
 		const el = document.getElementById(example ? cardAnchor(example) : sectionAnchor(section));
 		if (!view || !el) return;
 		const r = el.getBoundingClientRect(), v = view.getBoundingClientRect(), room = v.height - barH - r.height;
@@ -155,12 +171,15 @@
 				<FilterBar entries={lib.entries} bind:query bind:filters {shown} {total} onclear={() => search?.focus()} />
 			</div>
 			<main>
+				<div class="grid" aria-hidden="true" bind:this={probe} bind:clientWidth={probeW}></div>
 				{#each groups as g, gi (g.id)}
+					{@const one = oneRow(g.id)}
 					<section id={sectionAnchor(g.id)} data-section={g.id} tabindex="-1" aria-label={g.label}>
 						<FoldTitle name={g.label} n={g.items.length} tip={g.tip} line open={!folded(g.id)} controls="cards-{g.id}" onfold={(t) => fold(g.id, t)} />
-						<div class="grid" id="cards-{g.id}" hidden={folded(g.id)}>
-							{#each g.items as e, i (e.id)}<Card id={e.id} entry={e.entry} preview={previewOf(e.id)} eager={gi === 0 && i < 8} marked={marked === e.id} />{/each}
+						<div class="grid" class:one id="cards-{g.id}" hidden={folded(g.id)}>
+							{#each g.items as e, i (e.id)}<Card id={e.id} entry={e.entry} preview={previewOf(e.id)} eager={gi === 0 && i < 8} marked={marked === e.id} off={one && cols > 0 && i >= cols} />{/each}
 						</div>
+						{#if !narrowed && !folded(g.id) && g.items.length > (cols || 6)}<button class="more" aria-expanded={!one} aria-controls="cards-{g.id}" onclick={(ev) => expand(g.id, ev.currentTarget.closest('section')!)}>{one ? `Expand${cols ? ` (${g.items.length - cols} more)` : ''}` : 'Collapse'}</button>{/if}
 					</section>
 				{/each}
 				{#if !shown}<div class="none dim">No example matches. <button onclick={clear}>Clear</button></div>{/if}
@@ -179,15 +198,19 @@
 	.q kbd { position: absolute; right: 5px; top: 5px; pointer-events: none; }
 	main { padding: 4px 12px 24px; }
 	section { margin-top: 32px; scroll-margin-top: calc(var(--bar) + 8px); outline: none; }
-	section:first-child { margin-top: 8px; }
+	section:first-of-type { margin-top: 8px; }
 	section :global(.card) { scroll-margin-top: calc(var(--bar) + 8px); }
 	.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 8px; }
 	.grid[hidden] { display: none; }
+	.grid.one { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; }
+	.more { display: block; width: 100%; margin-top: 8px; color: var(--ink-2); }
 	.none { padding: 16px 0; display: flex; gap: 8px; align-items: center; }
 	@media (max-width: 760px) {
 		.bar { padding: 6px 8px; gap: 6px; }
 		.q { flex: 1 1 200px; }
 		main { padding: 4px 8px 24px; }
 		.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+		.grid.one { row-gap: 0; }
+		.more { height: 32px; margin-top: 6px; }
 	}
 </style>
