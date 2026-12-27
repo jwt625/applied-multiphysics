@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // G-EO2 / G-EO3 (DevLog-032): TFLN MZM push-pull VpiL through the electro-optic coupling (field-resolved mirrored arm B).
 // References:
-//   CP-43 Pan et al. 2021 (Opt. Express 29, 17710), paper-simulated VpiL 4.06 V cm, tolerance rel 0.10 (eval/cases/b/CP-43.yaml);
-//         eo-modulator-atlas engine result 4.204 V cm (atlas DevLog-026 S1 table, 2026-10-14; cross-solver, informative).
+//   CP-43 Pan et al. 2021 (Opt. Express 29, 17710): eo-modulator-atlas engine result 4.204 V cm (atlas DevLog-026 S1 table,
+//         2026-10-14), a check of two programs on equal inputs. The paper's simulated 4.06 V cm, tolerance
+//         10 %, is checked here with the 633 nm coefficients that both programs use; the case eval/cases/b/CP-43.yaml
+//         grades it with the library coefficients.
 //   CP-44 Arab Juneghani et al. 2022 (Adv. Photonics Res. 4, 2200216) device 2, measured VpiL 3.3 V cm (informative:
 //         the atlas reports the same overshoot with two solvers); atlas vector solver 4.022 V cm, n_eff 1.8458
 //         (atlas DevLog-026 'scalar / vector' table) as the cross-solver gate.
@@ -17,7 +19,7 @@ const DIRECT_TOL = 1e-3;
 
 const rel = (a: number, b: number) => Math.abs(a / b - 1);
 
-test('G-EO2 CP-43 Pan 2021 TFLN MZM: push-pull VpiL vs paper-simulated 4.06 V cm; direct vs first order; arm balance', async (t) => {
+test('G-EO2 CP-43 Pan 2021 TFLN MZM: push-pull VpiL vs the atlas solver; direct vs first order; arm balance', async (t) => {
   const { sol, nCells, ms } = await runTfln(PAN2021);
   const S = sol.scalars;
   const v = S.VpiL_0!.value * 100;

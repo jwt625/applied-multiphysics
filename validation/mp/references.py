@@ -128,10 +128,10 @@ def ln_fbar() -> dict:
     2D model (plane strain, u_Z = 0 with Z = crystal c axis out of the plane): polarizations X and Y only.
     f_n = n v / (2 t), v = sqrt(G / rho). The 3D (unconstrained) values are listed for comparison.
     """
-    c11, c12, c13, c14, c33, c44 = 2.03e11, 0.53e11, 0.75e11, 0.09e11, 2.45e11, 0.60e11  # Pa, Weis 1985 Table 6 [23]
+    c11, c12, c13, c14, c33, c44 = 199.5e9, 55.27e9, 67.67e9, 8.7e9, 235.2e9, 59.48e9     # Pa, Ogi 2002 Table III, Present
     c66 = (c11 - c12) / 2
-    e15, e22, e31, e33 = 3.7, 2.5, 0.2, 1.3                                               # C/m^2, Ogi 2002 Table III
-    eps11 = 44.3 * EPS0                                                                   # Weis 1985 Table 1 [23]
+    e15, e22, e31, e33 = 3.65, 2.39, 0.31, 1.72                                           # C/m^2, Ogi 2002 Table III, Present
+    eps11 = 44.3 * EPS0                                                                   # Weis 1985 Table 1
     rho, t = 4628.0, 500e-9
     # c_iXjX for i, j in (X, Y, Z): Voigt indices of (i X): X->1, Y->6, Z->5
     v = {"X": 0, "Y": 5, "Z": 4}

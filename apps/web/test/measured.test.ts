@@ -161,14 +161,14 @@ test('a point solved with clamped and unclamped constants counts once, and only 
 	for (const p of pairs) { assert.equal(p.length, 2); assert.equal(p[0]!.measured, p[1]!.measured); assert.notEqual(p[0]!.sim, p[1]!.sim); }
 	const graded = pairs.filter((p) => p[0]!.gated), both = graded.filter((p) => p.every((t) => t.status === 'pass'));
 	for (const s of r.sims) assert.deepEqual([sum[s]!.pass, sum[s]!.graded, sum[s]!.fail, sum[s]!.pairs], [both.length, graded.length, graded.length - both.length, true]);
-	assert.equal(countLabel(sum[main]!), '4/7');
+	assert.equal(countLabel(sum[main]!), '3/7');
 	// one of the two missing its limit is enough to lose the point
 	const one = structuredClone(r); one.targets.find((t) => t.id === 'Vpi_4um_738nm_unclamped')!.status = 'fail';
-	assert.equal(countLabel(summarize([one])[main]!), '3/7');
+	assert.equal(countLabel(summarize([one])[main]!), '2/7');
 	// the card, the filters and the picker take the same count
 	const e = cat.withMeasured(cat.LISTED_ENTRIES, sum).find((x) => x.id === main)!;
-	assert.deepEqual([cat.resultTag(e).text, e.ref.status], ['4/7 within limits', 'fail']);
-	assert.match(cat.resultTag(e).tip, /^4 of 7 measured points .*both within the limit/);
+	assert.deepEqual([cat.resultTag(e).text, e.ref.status], ['3/7 within limits', 'fail']);
+	assert.match(cat.resultTag(e).tip, /^3 of 7 measured points .*both within the limit/);
 	// no other record has such pairs
 	for (const n of ['004', '036', '047', '050']) for (const s of Object.values(summarize([shipped(n)]))) assert.equal(s.pairs, undefined);
 });

@@ -2,7 +2,7 @@
 # Sizes from D. Renaud et al., Nature Communications 14, 1496 (2023), doi 10.1038/s41467-023-36870-w (p.2, p.5, Fig. 1c): 300 nm
 # film etched by 180 nm, 600 nm wide rib, 10 nm Ti and 800 nm Au on the 120 nm slab, gaps of 2.5 to 5 um, 10 mm long.
 # x is the crystal z axis, y the film normal (crystal x). VpiL = lambda / (2 |dn_A - dn_B|) for the signal-to-ground voltage and
-# the length of one arm. Index, permittivity and Pockels constants are the library values (clamped crystal).
+# the length of one arm. Index and permittivity are the library values, the Pockels constants its set for 633 nm (clamped crystal).
 # Assumed: 60 degree side walls, 20 um signal and 100 um grounds, ribs centred, top oxide 1 um above the slab between the
 # electrodes and none on the metal, air above, constant Pockels coefficients (633 nm values), metal left out of the optical mode.
 schema: amp-spec/0
@@ -52,7 +52,7 @@ geometry:
     - {id: winb, type: rect, settings: {size: ["winW", "winT + winB"], center: ["-(ws/2 + g/2)", "(winT - winB)/2"]}}
     - {id: opt, type: fragment, settings: {inputs: [win, winb, boxl, slab, rib_a, rib_b, cov_a, cov_b, air, sig, gnd_r, gnd_l]}}
 materials:
-  - {id: LN, ref: materials/linbo3-congruent, select: ["dom:slab", "dom:rib_a", "dom:rib_b"]}
+  - {id: LN, ref: materials/linbo3-congruent, alternative: {r_eo: clamped_633nm}, select: ["dom:slab", "dom:rib_a", "dom:rib_b"]}
   - {id: SiO2, ref: materials/sio2-thermal-oxide, select: ["dom:boxl", "dom:cov_a", "dom:cov_b"]}
   - {id: Si, ref: materials/silicon, T: {value: 300, unit: K}, select: ["dom:sub"]}
   - {id: Air, override: {n: 1, eps_r: 1}, select: ["dom:air", "dom:sig", "dom:gnd_r", "dom:gnd_l"]}

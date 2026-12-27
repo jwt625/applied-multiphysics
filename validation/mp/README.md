@@ -25,9 +25,9 @@ Values below are from the run of 2026-11-07 (`references.json`). Eval-case targe
 | si-microheater-to | dneff for a pi shift over L_h | 1.7222e-3 | derived | lambda / (2 L_h) |
 | tfln-mzm-eo | push-pull VpiL | 4.06 V cm (10 %) | paper simulation | eval/cases/b/CP-43.yaml (Pan 2021 p.3, Fig. 2(c)) |
 | pzt4-cube | f1 / f2 short; f1 / f2 open | 66560 / 88010 Hz; 81590 / 93410 Hz | measured | eval/cases/c/CP-06.yaml (Boucher 1981 Table 1 via VM175) |
-| ln-fbar-2d | TE1, 2D plate with u_z = 0 | 6.6229 GHz | closed form | f = sqrt(C11 / rho) / (2 t) |
-| ln-fbar-2d | TS1 (in-plane shear, piezo-stiffened) | 4.4327 GHz | closed form | f = sqrt((C66 + e22^2 / eps11^S) / rho) / (2 t) |
-| ln-fbar-2d | 3D plate (u_z free) shear pair, for comparison | 4.1106, 4.8226 GHz | closed form | 3 x 3 Christoffel with C14 coupling |
+| ln-fbar-2d | TE1, 2D plate with u_z = 0 | 6.5656 GHz | closed form | f = sqrt(C11 / rho) / (2 t) |
+| ln-fbar-2d | TS1 (in-plane shear, piezo-stiffened) | 4.3277 GHz | closed form | f = sqrt((C66 + e22^2 / eps11^S) / rho) / (2 t) |
+| ln-fbar-2d | 3D plate (u_z free) shear pair, for comparison | 4.0552, 4.7409 GHz | closed form | 3 x 3 Christoffel with C14 coupling |
 | membrane-air | clamped circular plate f01 (no mass, no air) | 197.45 Hz | closed form | Kirchhoff plate, lambda^2 = 10.2158 from J0 I1 + I0 J1 = 0 |
 | membrane-air | rigid closed air half-column f1 | 11342.8 Hz | closed form | f_n = n c0 / (2 Lc) |
 

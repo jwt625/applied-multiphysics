@@ -1,13 +1,14 @@
-# Lithium niobate (lane L10, DevLog-013). Optical dispersion of congruent LN (Zelmon 1997); RF permittivity and
-# Pockels tensor from Weis and Gaylord 1985 (tables read on page images).
+# Lithium niobate (lane L10, DevLog-013). Optical dispersion of congruent LN (Zelmon 1997). Pockels, elastic and
+# piezoelectric defaults since 2026-12-26 (DevLog-080 and DevLog-083): Pockels coefficients for 1550 nm, derived; the
+# 633 nm set is the alternative clamped_633nm. A solve takes neither outside its stated wavelength without being told.
 schema: amp-material/0
 id: linbo3-congruent
 name: Lithium niobate, congruent (LiNbO3)
 class: crystal
 description: >-
-  Trigonal 3m crystal, c axis = frame z. n_o / n_e from the Zelmon 1997 congruent-LN Sellmeier fits. The RF / EO rows
-  of Weis and Gaylord 1985 do not state the sample composition (EO), so 'congruent' is established for the
-  optical dispersion only.
+  Trigonal 3m crystal, c axis = frame z. n_o / n_e from the Zelmon 1997 congruent-LN Sellmeier fits. Pockels default is
+  clamped at 1550 nm (derived); 633 nm and unclamped sets are alternatives. C and e_piezo are one set (Ogi 2002) and must
+  be changed together. The rows of Weis and Gaylord 1985 do not state the sample composition.
 verified_on: 2026-12-26
 frame: "crystal axes: z = c (optic axis, extraordinary), y-z mirror plane, x = a"
 sources:
@@ -31,6 +32,18 @@ sources:
     access: open
     read: "open repository copy (version of record), p.2452 text and p.2455 Table III read from a page render 2026-11-07"
     licence: "not stated in our record"
+  takizawa2010:
+    citation: "K. Takizawa, Measurement of absolute values and relative signs of electrooptic coefficients and piezoelectric constants and wavelength dependence of the electrooptic coefficients, final report, KAKENHI project 19560038 (2010, in Japanese)"
+    url: https://kaken.nii.ac.jp/en/file/KAKENHI-PROJECT-19560038/19560038seika.pdf
+    access: open
+    read: "read 2026-12-26: Table 2-1 (p.2) and Figs. 3-6 (p.3, vector markers)"
+    licence: "not stated in our record"
+  chelladurai2025:
+    citation: "D. Chelladurai et al., Barium titanate and lithium niobate permittivity and Pockels coefficients from megahertz to sub-terahertz frequencies, Nat. Mater. 24, 868-875 (2025)"
+    doi: 10.1038/s41563-025-02158-1
+    access: open
+    read: "paper and supplement read 2026-12-26"
+    licence: "CC BY 4.0"
   moretti2005:
     citation: "L. Moretti, M. Iodice, F. G. Della Corte, I. Rendina, Temperature dependence of the thermo-optic coefficient of lithium niobate, from 300 to 515 K in the visible and infrared regions, J. Appl. Phys. 98, 036101 (2005)"
     doi: 10.1063/1.1988987
@@ -82,9 +95,9 @@ properties:
     basis: handbook
     reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
     source: weis1985
-    locator: "Table 1 'Relative permittivity coefficients', p.197, row Ref. [23] (Warner, Onoe, Coquin 1967): eps^S_11 44.3, eps^S_33 27.9, T_c 1165 C"
+    locator: "Table 1 'Relative permittivity coefficients', p.197, row printed Ref. [23]: eps^S_11 44.3, eps^S_33 27.9, T_c 1165 C. Original by value: Smith and Welsh 1971 (Ogi 2002 Table III, kappa 392 and 247 pF/m), not Warner 1967; the reference numbers of this table are shifted"
     accessed: 2026-10-15
-    uncertainty: {na: "not stated; other eps^S rows of the same table: [22] 44 / 29, [25] 43.9 / 23.7, [26] 46.5 / 27.3"}
+    uncertainty: {na: "not stated; other eps^S rows of the same table, assigned by value: Warner 1967 44 / 29, Teague 1975 43.9 / 23.7, Yamada 1967 46.5 / 27.3"}
     conditions: {text: "clamped (constant strain), capacitance well above the mechanical resonance; frequency and temperature not given in the source"}
     valid: {T: {na: "not given in the source"}, f: {na: "not given; clamped = above the mechanical resonances"}}
     alternatives:
@@ -97,25 +110,72 @@ properties:
         basis: handbook
         reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
         source: weis1985
-        locator: "Table 1, p.197, row Ref. [23]: eps^T_11 85.2, eps^T_33 28.7"
+        locator: "Table 1, p.197, row printed Ref. [23], by value Smith and Welsh 1971: eps^T_11 85.2, eps^T_33 28.7"
         accessed: 2026-10-15
-        uncertainty: {na: "not stated; other eps^T rows: [22] 84 / 30, [24] 84.6 / 28.6, [26] 84.1 / 28.1"}
+        uncertainty: {na: "not stated; other eps^T rows, assigned by value: Warner 1967 84 / 30, probably Savage 1966 84.6 / 28.6, Yamada 1967 84.1 / 28.1"}
         conditions: {text: "unclamped (constant stress), capacitance at very low frequencies"}
         valid: {T: {na: "not given in the source"}, f: {na: "not given; unclamped = below the mechanical resonances"}}
+      - id: ogi2002_set
+        use: "clamped; strict consistency with the default C and e_piezo"
+        tensor:
+          symmetry: uniaxial
+          components: {perp: 45.05, par: 26.2}
+        unit: "1"
+        basis: derived
+        reading: {kind: original, status: calculated, note: "Fixed input of that study, an average of two earlier measurements.", checked: 2026-12-26}
+        source: ogi2002
+        locator: "Table III p.2455, column Present: kappa_11 398.9, kappa_33 232.0 (1e-12 F/m; the unit is printed F/m^2 and kappa_33 with a minus sign)"
+        accessed: 2026-12-26
+        derivation: "kappa / eps_0 with eps_0 = 8.8541878128e-12 F/m; the source took the average of Dan'kov and Kovacs as fixed input, so this is not a measurement by Ogi"
+        uncertainty: {na: "not stated"}
+        conditions: {text: "clamped (constant strain)"}
+        valid: {T: {na: "not given"}, f: {na: "not given"}}
   r_eo:
     tensor:
       symmetry: trigonal-3m
-      components: {r13: 8.6, r22: 3.4, r33: 30.8, r51: 28}
+      components:
+        r13: {value: 7.4, uncertainty: {range: [6.6, 7.4], unit: pm/V, note: "low end: 7.7 pm/V, a second 633 nm value of the same table, scaled"}}
+        r22: {value: 2.7, uncertainty: {range: [2.0, 3.1], unit: pm/V, note: "low end: the constant-stress change with wavelength (-1.4) subtracted instead of scaled; high end: Turner 1966 at 3390 nm"}}
+        r33: {value: 28.0, uncertainty: {abs: 1.5, unit: pm/V, note: "our judgement; the inputs give 26.6 to 29.0"}}
+        r51: {value: 16.4, uncertainty: {range: [15.0, 18.2], unit: pm/V, note: "low end: the constant-stress change with wavelength (-3.2) subtracted instead of scaled; high end: no dispersion"}}
     unit: pm/V
-    basis: handbook
-    reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
-    source: weis1985
-    locator: "Table 4 'Linear electro-optic coefficients', p.199, row r^S, 633 nm, Ref. [45] (Turner 1966): r51 28, r22 3.4, r13 8.6, r33 30.8 (1e-12 m/V)"
-    accessed: 2026-10-15
-    uncertainty: {na: "not stated per row; source: unclamped coefficients composition-independent within +-5 % (p.199)"}
-    conditions: {lambda: "633 nm", text: "clamped (r^S, RF field); no 1550 nm or 1957 nm value in the source; temperature coefficient about 5e-4 /C (p.199)"}
-    valid: {lambda: {unit: nm, range: [633, 633]}, T: {na: "not given"}, note: "single measured wavelength"}
+    basis: derived
+    source: [weis1985, takizawa2010]
+    locator: "Weis and Gaylord Table 4 p.199, r^S 633 nm; Takizawa Figs. 3 to 6, 633 and 1550 nm"
+    accessed: 2026-12-26
+    derivation: "clamped 633 nm value times the measured constant-stress ratio r(1550 nm) / r(633 nm): r13 8.6 x 0.856, r22 3.4 x 0.783, r51 18.2 x 0.901. r33: 30.8 x 0.925 = 28.5, 28.8 x 0.925 = 26.6, and Turner 28 at 3390 nm x 28.6 / 27.6 = 29.0; 28.0 is a rounded central choice, not a mean. Assumes that the clamped part has the same relative dispersion as the constant-stress value, which is not measured"
+    uncertainty: {na: "per component"}
+    conditions: {lambda: "1550 nm", text: "clamped (constant strain), bulk crystal; for fields above the acoustic resonances"}
+    valid: {lambda: {unit: nm, range: [1480, 1580]}, T: {na: "not given"}, note: "span of the near-infrared points in Takizawa Figs. 3 to 6, over which every curve changes by less than 0.2 pm/V"}
     alternatives:
+      - id: clamped_633nm
+        use: "clamped, 633 nm; composite: r13, r22, r33 of one row, r51 of another"
+        tensor:
+          symmetry: trigonal-3m
+          components: {r13: 8.6, r22: 3.4, r33: 30.8, r51: 18.2}
+        unit: pm/V
+        basis: handbook
+        reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+        source: weis1985
+        locator: "Table 4 p.199, r^S 633 nm: Ref. [45] (Turner 1966) r22 3.4, r13 8.6, r33 30.8; Ref. [11] (Kaminow 1980) r51 18.2"
+        accessed: 2026-12-26
+        uncertainty: {na: "not stated; r51 calculated from unclamped values: 13 to 21, central about 18"}
+        conditions: {lambda: "633 nm", text: "clamped. r51 was 28 (Turner 1966) until 2026-12-26; 18.2 corrects for fringing fields and agrees with unclamped r51 minus the photoelastic times piezoelectric part, 13 to 21 pm/V"}
+        valid: {lambda: {unit: nm, range: [633, 633]}, T: {na: "not given"}}
+      - id: clamped_turner1966_633nm
+        use: "former default, one row of the source; r51 is doubtful"
+        tensor:
+          symmetry: trigonal-3m
+          components: {r13: 8.6, r22: 3.4, r33: 30.8, r51: 28}
+        unit: pm/V
+        basis: handbook
+        reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+        source: weis1985
+        locator: "Table 4 p.199, r^S 633 nm, Ref. [45] (Turner 1966)"
+        accessed: 2026-12-26
+        uncertainty: {na: "not stated"}
+        conditions: {lambda: "633 nm", text: "clamped"}
+        valid: {lambda: {unit: nm, range: [633, 633]}, T: {na: "not given"}}
       - id: clamped_kaminow1980
         use: "sensitivity: the source's 'probably the most accurate' set (fringing-field corrected); composite of two rows"
         tensor:
@@ -125,7 +185,7 @@ properties:
         basis: handbook
         reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
         source: weis1985
-        locator: "Table 4, p.199, rows r^S 633 nm Ref. [11]: r51 18.2; Ref. [44]: r22 3.4, r13 7.7, r33 28.8"
+        locator: "Table 4, p.199, rows r^S 633 nm Ref. [11] (Kaminow 1980): r51 18.2; Ref. [44] (Turner, cited in [11]): r22 3.4, r13 7.7, r33 28.8"
         accessed: 2026-10-15
         uncertainty: {na: "not stated"}
         conditions: {lambda: "633 nm", text: "clamped"}
@@ -139,7 +199,7 @@ properties:
         basis: handbook
         reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
         source: weis1985
-        locator: "Table 4, p.199, row r^S 3390 nm Ref. [46]: r51 23, r22 3.1, r13 6.5, r33 28"
+        locator: "Table 4, p.199, row r^S 3390 nm Ref. [46] (Turner 1966): r51 23, r22 3.1, r13 6.5, r33 28"
         accessed: 2026-10-15
         uncertainty: {na: "not stated"}
         conditions: {lambda: "3390 nm", text: "clamped"}
@@ -153,28 +213,91 @@ properties:
         basis: handbook
         reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
         source: weis1985
-        locator: "Table 4, p.199, rows r^T 633 nm Ref. [37]: r22 6.81, r13 10.0, r33 32.2; Ref. [41]: r51 32"
+        locator: "Table 4, p.199, rows r^T 633 nm Ref. [37] (Zook 1967): r22 6.81, r13 10.0, r33 32.2; Ref. [41] (Bernal 1966): r51 32"
         accessed: 2026-10-15
         uncertainty: {na: "not stated"}
         conditions: {lambda: "633 nm", text: "unclamped (constant stress)"}
         valid: {lambda: {unit: nm, range: [633, 633]}, T: {na: "not given"}}
+      - id: unclamped_takizawa_633nm
+        use: "static or low-frequency field, 633 nm; one laboratory, congruent crystal, all four coefficients with signs"
+        tensor:
+          symmetry: trigonal-3m
+          components: {r13: 9.35, r22: 6.53, r33: 30.52, r51: 33.2}
+        unit: pm/V
+        basis: measured
+        source: takizawa2010
+        locator: "Table 2-1 p.2"
+        accessed: 2026-12-26
+        uncertainty: {na: "stated per coefficient: 0.01, 0.19, 0.03, 0.68 pm/V for r13, r22, r33, r51"}
+        conditions: {lambda: "632.8 nm", text: "unclamped (constant stress), congruent"}
+        valid: {lambda: {unit: nm, range: [632, 633]}, T: {na: "not given"}}
+      - id: unclamped_1550nm
+        use: "static or low-frequency field, 1550 nm"
+        tensor:
+          symmetry: trigonal-3m
+          components: {r13: 8.3, r22: 5.1, r33: 28.6, r51: 29.0}
+        unit: pm/V
+        basis: measured
+        source: takizawa2010
+        locator: "Figs. 3 to 6 p.3, read from the vector markers at 1550 nm"
+        accessed: 2026-12-26
+        uncertainty: {abs: 0.1, unit: pm/V, note: "figure reading (estimate). The source states that the values exclude the length change of the crystal by the inverse piezoelectric effect (p.3). At 633 nm the figures read 9.7 (r13) and 30.9 (r33) against 9.35 and 30.52 pm/V in Table 2-1 (p.2); the source gives no reason"}
+        conditions: {lambda: "1550 nm", text: "unclamped (constant stress), congruent"}
+        valid: {lambda: {unit: nm, range: [1480, 1580]}, T: {na: "not given"}}
+      - id: film_1550nm
+        use: "comparison only: thin film, r33 alone"
+        tensor:
+          symmetry: trigonal-3m
+          components: {r13: N/A, r22: N/A, r33: 26.9, r51: N/A}
+        unit: pm/V
+        basis: derived
+        reading: {kind: original, status: calculated, note: "Calculated by the authors from a measured device with a simulated field.", checked: 2026-12-26}
+        source: chelladurai2025
+        locator: "Supplement Fig. S7, 10 GHz"
+        accessed: 2026-12-26
+        derivation: "from the measured voltage-length product with a simulated field overlap, so partly circular: do not use it to test a modulator simulation"
+        missing: "the source gives only r13 + 2 r42 = 28.9 +- 2.0 pm/V besides r33"
+        uncertainty: {abs: 0.9, unit: pm/V, note: "fit error only"}
+        conditions: {lambda: "1550 nm", text: "0.3 um x-cut film; clamped inferred from the frequency"}
+        valid: {lambda: {unit: nm, range: [1550, 1550]}, T: {na: "not given"}}
   C:
     tensor:
       symmetry: trigonal-3m
-      components: {C11: 203, C12: 53, C13: 75, C14: 9, C33: 245, C44: 60}
+      components: 
+        C11: {value: 199.5, uncertainty: {abs: 0.2, unit: GPa}}
+        C12: {value: 55.27, uncertainty: {abs: 0.13, unit: GPa}}
+        C13: {value: 67.67, uncertainty: {abs: 0.26, unit: GPa}}
+        C14: {value: 8.7, uncertainty: {abs: 0.2, unit: GPa}}
+        C33: {value: 235.2, uncertainty: {abs: 0.4, unit: GPa}}
+        C44: {value: 59.48, uncertainty: {abs: 0.04, unit: GPa}}
     unit: GPa
-    basis: handbook
-    reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
-    source: weis1985
-    locator: "Table 6 p.200 'Elastic stiffness coefficients [x 10^11 N/m^2] at constant electric field', row c^E [23] (Warner, Onoe, Coquin 1967): 2.03 0.53 0.75 0.09 2.45 0.60 (c11 c12 c13 c14 c33 c44); read from a page render 2026-11-07"
-    accessed: 2026-11-07
-    derivation: "1e11 N/m^2 = 100 GPa (exact); C66 = (C11 - C12)/2 by symmetry"
-    uncertainty: {na: "not stated per row; other rows of Table 6: [24] Smith-Welsh 2.030 0.573 0.752 0.085 2.424 0.595, [27] 2.0 0.54 0.6 0.08 2.43 0.60"}
-    conditions: {text: "constant electric field c^E; axes per the IRE 1949 standard (Proc. IRE 37, 1378), Weis-Gaylord p.195: +z and +y faces become negative on compression, x normal to the mirror plane; C14 positive as tabulated. The IEEE 1978/1987 standard (opposite sense of y, which flips C14, e15, e22) is not read here"}
-    valid: {T: {na: "temperature not stated in the table"}}
+    basis: measured
+    source: ogi2002
+    locator: "Table III p.2455, column Present: C11 199.5, C33 235.2, C44 59.48, C12 55.27, C13 67.67, C14 8.7 GPa"
+    accessed: 2026-12-26
+    derivation: "C66 = (C11 - C12)/2 by symmetry"
+    uncertainty: {na: "per component, as stated"}
+    conditions: {text: "constant electric field c^E; congruent crystal, density 4.636 g/cm3 used by the source. One set with the default e_piezo: change both together. A 180 degree turn about z flips the signs of C14, e22, d22, r22, p14 and p41, but not of e15 and r51; C14 > 0 with e22 > 0 is the IRE 1949 sense"}
+    valid: {T: {na: "temperature not stated"}}
+    note: "replaces Warner 1967 because C33, C13 and e33 of that set give a hydrostatic d_h = d33 + 2 d31 of 4.0 pC/N against 6.31 +- 0.014 measured directly (Weis and Gaylord p.198); this set gives 6.1"
     alternatives:
+      - id: warner1967
+        use: "former default; use only with e_piezo alternative warner1967"
+        tensor:
+          symmetry: trigonal-3m
+          components: {C11: 203, C12: 53, C13: 75, C14: 9, C33: 245, C44: 60}
+        unit: GPa
+        basis: handbook
+        reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+        source: weis1985
+        locator: "Table 6 p.200, row c^E [23] (Warner, Onoe, Coquin 1967): 2.03 0.53 0.75 0.09 2.45 0.60 x 1e11 N/m^2; same values in Ogi 2002 Table III"
+        accessed: 2026-11-07
+        derivation: "1e11 N/m^2 = 100 GPa (exact)"
+        uncertainty: {na: "not stated"}
+        conditions: {text: "constant electric field; IRE 1949 axes"}
+        valid: {T: {na: "temperature not stated"}}
       - id: smith_welsh1971
-        use: "sensitivity (second measurement in the same table)"
+        use: "sensitivity; use only with e_piezo alternative smith_welsh1971"
         tensor:
           symmetry: trigonal-3m
           components: {C11: 203.0, C12: 57.3, C13: 75.2, C14: 8.5, C33: 242.4, C44: 59.5}
@@ -182,26 +305,57 @@ properties:
         basis: handbook
         reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
         source: weis1985
-        locator: "Table 6 p.200 row c^E [24] (Smith, Welsh 1971): 2.030 0.573 0.752 0.085 2.424 0.595 x 1e11 N/m^2"
+        locator: "Table 6 p.200, row c^E [24] (Smith, Welsh 1971): 2.030 0.573 0.752 0.085 2.424 0.595 x 1e11 N/m^2"
         accessed: 2026-11-07
         derivation: "1e11 N/m^2 = 100 GPa (exact)"
         uncertainty: {na: "not stated"}
         conditions: {text: "constant electric field; IRE 1949 axes"}
-        valid: {T: {na: "not stated"}}
+        valid: {T: {na: "temperature not stated"}}
   e_piezo:
     tensor:
       symmetry: trigonal-3m
-      components: {e15: 3.7, e22: 2.5, e31: 0.2, e33: 1.3}
+      components: 
+        e15: {value: 3.65, uncertainty: {abs: 0.03, unit: C/m^2}}
+        e22: {value: 2.39, uncertainty: {abs: 0.03, unit: C/m^2}}
+        e31: {value: 0.31, uncertainty: {abs: 0.04, unit: C/m^2}}
+        e33: {value: 1.72, uncertainty: {abs: 0.18, unit: C/m^2}}
     unit: C/m^2
     basis: measured
-    reading: {kind: second_hand, status: quoted, note: "Value of Warner and co-workers as listed in Ogi 2002.", checked: 2026-12-26}
     source: ogi2002
-    locator: "Table III p.2455, column 'Warner and co-workers (Ref. 28)': e15 3.7, e22 2.5, e31 0.2, e33 1.3 C/m^2 (same column: C values identical to Weis-Gaylord Table 6 row [23]); read from a page render 2026-11-07"
-    accessed: 2026-11-07
-    uncertainty: {na: "not stated; other columns of Table III: Smith-Welsh 3.76 2.43 0.23 1.33, Kovacs 3.69 2.42 0.30 1.77"}
-    conditions: {text: "stress constants e; signs as printed by Ogi (all positive; Ogi states no axis convention). Consistent with the IRE 1949 axes of Weis-Gaylord, under which d22 and d33 are positive (Weis p.197); not verified against Warner 1967 itself"}
-    valid: {T: {na: "not stated"}}
-    alternatives: []
+    locator: "Table III p.2455, column Present: e15 3.65, e22 2.39, e31 0.31, e33 1.72 C/m^2"
+    accessed: 2026-12-26
+    uncertainty: {na: "per component, as stated"}
+    conditions: {text: "stress constants e; one set with the default C. Signs as printed (all positive; the source states no axis convention), consistent with IRE 1949 axes, under which d22 and d33 are positive (Weis p.197)"}
+    valid: {T: {na: "temperature not stated"}}
+    alternatives:
+      - id: warner1967
+        use: "former default; use only with C alternative warner1967"
+        tensor:
+          symmetry: trigonal-3m
+          components: {e15: 3.7, e22: 2.5, e31: 0.2, e33: 1.3}
+        unit: C/m^2
+        basis: measured
+        reading: {kind: second_hand, status: quoted, note: "Value of Warner and co-workers as listed in Ogi 2002.", checked: 2026-12-26}
+        source: ogi2002
+        locator: "Table III p.2455, column 'Warner and co-workers (Ref. 28)'"
+        accessed: 2026-11-07
+        uncertainty: {na: "not stated"}
+        conditions: {text: "stress constants e; signs as printed; not verified against Warner 1967 itself"}
+        valid: {T: {na: "temperature not stated"}}
+      - id: smith_welsh1971
+        use: "sensitivity; use only with C alternative smith_welsh1971"
+        tensor:
+          symmetry: trigonal-3m
+          components: {e15: 3.76, e22: 2.43, e31: 0.23, e33: 1.33}
+        unit: C/m^2
+        basis: measured
+        reading: {kind: second_hand, status: quoted, note: "Value of Smith and Welsh as listed in Ogi 2002.", checked: 2026-12-26}
+        source: ogi2002
+        locator: "Table III p.2455, column 'Smith and Welsh (Ref. 11)'"
+        accessed: 2026-12-26
+        uncertainty: {na: "not stated"}
+        conditions: {text: "stress constants e; signs as printed; not verified against Smith and Welsh 1971 itself"}
+        valid: {T: {na: "temperature not stated"}}
   dndT:
     tensor:
       symmetry: uniaxial
@@ -301,7 +455,8 @@ properties:
         conditions: {text: "Ogi et al. specimen"}
         valid: {T: {na: "temperature not stated"}}
 missing:
-  - {property: r_eo, what: "Pockels coefficients at 1550 nm / 1957 nm: none in Weis and Gaylord Table 4; the 633 nm clamped row is the default (EO)"}
+  - {property: r_eo, what: "a direct clamped measurement near 1550 nm on bulk, and any value near 1957 nm; to settle r51 read Kaminow 1980 (J. Appl. Phys. 51, 4379) and Jazbinsek and Zgonik 2002 (10.1007/s003400200818)"}
+  - {property: tan_delta, what: "no default on purpose: 0.004 and 0.008 are both quoted from Lee 2001 (10.1063/1.1399305, 90 to 147 GHz), which was not read"}
   - {property: n, what: "a single n(lambda, T) fit: Zelmon 1997 holds at 21 C only; use dndT (1500-1600 nm or 632 nm) for small temperature changes"}
   - {property: k, what: "k(T) above 300 K as a table (Bashir 2024 Fig. 1, not digitized); thin-film k"}
   - {what: "cp and alpha not authored"}

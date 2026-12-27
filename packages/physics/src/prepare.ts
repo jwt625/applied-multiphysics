@@ -63,6 +63,8 @@ export interface CaseCtx {
   library?: MaterialLibrary | null;
   /** false: the caller already set the slices of extruded layers for this hFactor (a reproduction hook that scales them) */
   scaleSlices?: boolean;
+  /** library Pockels coefficients outside their stated wavelength: 'stop' (default) or 'note' (setups written before 2026-12-26) */
+  pockelsOutsideRange?: 'stop' | 'note';
   /** study to prepare (default: the first study of the physics, or the eval case's study type) */
   studyId?: string;
 }
@@ -134,6 +136,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   const fsi = ((spec as { couplings?: Array<{ type: string; to: string }> }).couplings ?? []).some((c) => c.type === 'acoustic-structure' && ((study as { physics?: string[] }).physics ?? []).includes(c.to));
   if (types.includes('elastic') && (study.type === 'eigen' || fsi) && !mctx.props.includes('rho')) mctx.props.push('rho');
   mctx.nodes = solvedNodes;
+  mctx.pockelsNote = args.pockelsOutsideRange === 'note';
   const materials = resolveMaterials(spec, types, args.case, args.T, lib, notes, mctx);
   opticalPermittivity(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
   lossTangents(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
@@ -307,6 +310,8 @@ interface MatContext {
     loss?: boolean; kOverrides?: Set<string> }>;
   /** physics nodes the study solves (a missing property is reported only where a solved physics uses it) */
   nodes?: Array<{ type: string; select?: unknown }>;
+  /** library Pockels coefficients outside their stated wavelength give a note instead of a stop */
+  pockelsNote?: boolean;
   /** domain indices of a material selection on the prepared mesh */
   domainsOf?: (select: readonly string[]) => number[];
 }
@@ -517,6 +522,7 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
       const laws = lib ? unusedLaws(lib, id, types) : [];
       if (laws.length) notes.push(`materials.${m.id} (${ref}): the file holds ${laws.join(', ')}, which no solver uses in this study; constant values are used instead`);
       const fromLib: string[] = [], skipped: string[] = [];
+      let wrongLight: { text: string; chosen: boolean } | null = null;
       for (const p of need) {
         if (has(rec, p) || !lib) continue;
         if (nGiven && (p === 'eps_r' || p === 'tan_delta')) {
@@ -531,6 +537,7 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
           else for (const [c, v] of Object.entries(pv.value)) if (typeof v === 'number') rec[`${p}.${c}`] = v;   // tensor: '<prop>.<component>'
           fromLib.push(p);
           const named = typeof alt === 'object' ? alt[p] : alt, x = pv as { alternative?: string; source?: string };
+          if (p === 'r_eo' && mc.lambda !== undefined) wrongLight = pockelsRange(lib, id, m.id, ref, pv, named, mc.lambda, scope);
           if (named !== undefined && ((lib.get!(id) as { properties: Record<string, LeafLike> }).properties[p]?.alternatives ?? []).some((q) => q.id === named)) notes.push(`materials.${m.id} (${ref}).${p}: alternative values '${named}' of the file, not its default${x.source ? `; source: ${String(x.source).slice(0, 200)}` : ''}`);
         } catch (e) {
           const stop = p === 'n' && typeof caseMats[m.id]?.n !== 'number' ? opticalIndexStop(m, id, ov, lib, mc, optT, (e as Error).message) : undefined;
@@ -540,6 +547,11 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
             notes.push(`warning: the absorption of material '${m.id}' (${ref}) at ${Number((mc.lambda * 1e6).toPrecision(6))} um could not be read and is taken as zero: ${(e as Error).message.slice(0, 160)}`);
           if (!optional.has(p) && !irrelevant(m, p, mc)) notes.push(`materials.${m.id} (${ref}).${p}: ${(e as Error).message.slice(0, 160)}`);
         }
+      }
+      if (wrongLight) {
+        const { text, chosen } = wrongLight as { text: string; chosen: boolean };
+        if (!chosen && !mc.pockelsNote) throw new Error(text);
+        notes.push(text);
       }
       if (mc.lambdaFrom === 'shift' && fromLib.includes('kappa') && rec.kappa! > 0 && rec.n !== undefined && rec.kappa! <= MAX_KAPPA_RATIO * rec.n) {
         notes.push(`materials.${m.id} (${ref}): its small absorption (k = ${Number(rec.kappa!.toPrecision(5))}) is left out of this lossless eigen study; it limits Q to about ${Number((rec.n / (2 * rec.kappa!)).toPrecision(3))}`);
@@ -592,6 +604,26 @@ function opticalUser(m: { select: readonly string[] }, mc: MatContext, types: re
   if (!mc.nodes || !mc.domainsOf) return undefined;
   const doms = mc.domainsOf(m.select);
   return mc.nodes.find((n) => types.includes(n.type) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
+}
+
+/**
+ * Pockels coefficients are measured (or derived) at one wavelength and change by several per cent over the near infrared.
+ * Null when the wavelength of the study lies in the stated range (1 nm allowed: the ranges are stated to 1 nm). Outside
+ * it nothing is interpolated: the text names the sets the file holds, and `chosen` says that the spec named this set.
+ */
+function pockelsRange(lib: MaterialLibrary, id: string, mat: string, ref: string, pv: unknown, named: string | undefined, lambda: number, scope: ReturnType<typeof scopeOf>): { text: string; chosen: boolean } | null {
+  type Lam = { unit?: string; range?: [number, number] };
+  const v = (pv as { valid?: { lambda?: Lam } }).valid?.lambda;
+  if (!v?.unit || !v.range) return null;
+  const nm = (x: number, u: string) => { const r = resolveQuantity({ value: x, unit: u }, scope) as { na?: boolean; si: number }; return r.na ? NaN : r.si * 1e9; };
+  const say = (r: Lam) => { const [a, b] = r.range!.map((x) => +nm(x, r.unit!).toPrecision(6)); return a === b ? `${a} nm` : `${a} to ${b} nm`; };
+  const at = lambda * 1e9, lo = nm(v.range[0], v.unit), hi = nm(v.range[1], v.unit);
+  if (!(at < lo - 1 || at > hi + 1)) return null;
+  const leaf = (lib.get?.(id) as { properties?: Record<string, { alternatives?: Array<{ id: string; valid?: { lambda?: Lam } }> }> } | undefined)?.properties?.r_eo;
+  const chosen = named !== undefined && (leaf?.alternatives ?? []).some((a) => a.id === named), wave = `${+at.toPrecision(6)} nm`;
+  if (chosen) return { chosen, text: `materials.${mat} (${ref}).r_eo: the chosen values '${named}' are stated for ${say(v)} and are used as they are at ${wave}; the change with wavelength is left out` };
+  const sets = (leaf?.alternatives ?? []).filter((a) => a.valid?.lambda?.range && a.valid.lambda.unit).map((a) => `${a.id} (${say(a.valid!.lambda!)})`);
+  return { chosen, text: `materials.${mat} (${ref}).r_eo: the Pockels coefficients of the library hold for ${say(v)}, and the light has ${wave}. No value is interpolated. Name a set with alternative: {r_eo: <id>}${sets.length ? `; the file has ${sets.join(', ')}` : ''}, or give your own r_eo` };
 }
 
 /** Laws of the `models` block that a solved physics could need and that no solver reads yet (DevLog-083, B12). */

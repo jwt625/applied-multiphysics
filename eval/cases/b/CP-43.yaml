@@ -54,3 +54,4 @@ missing:
 assumptions:
   - "Values and locators are taken from the atlas config as of commit f418495; the atlas is the evidence holder."
   - "2026-11-18 (T2, DevLog-039): engine model sims/tfln-mzm-eo.yaml (electrostatics -> em-modes, DevLog-035 s.2.9); VpiL and n_g are read from its evaluation items VpiL, ng. Level 0 only (levels: [0]): level 0 has 345k DOF (DevLog-035 s.12), the next levels of the default sequence (hFactor 0.667, 0.444) would exceed the 2 GB RSS rule of the eval machine. Z0_real (no RF line model) and VpiL_measured (non-comparable) carry no extract."
+  - "2026-12-26 (DevLog-083): the model now uses Pockels coefficients derived for 1957 nm (r33 27.5 pm/V) in place of the 633 nm set (30.8 pm/V). VpiL changes from 4.221 to 4.764 V cm and leaves the 10 % tolerance of the paper-simulated 4.06 V cm: recorded as a miss. The paper does not state its own coefficients, so the cause of the difference is open. The tolerance is unchanged."

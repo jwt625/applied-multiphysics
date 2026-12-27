@@ -21,7 +21,7 @@ import { Worker } from 'node:worker_threads';
 import { importWorkspace } from './workspace.ts';
 
 /** dtFactor (convergence.dt_with_h): time-step scale for this level, hFactor^(space_order / time_order); 1 otherwise. */
-export interface PrepareArgs { case: EvalCase; spec: Spec; physicsId: string; level: number; hFactor: number; dtFactor: number; signal: AbortSignal; studyId?: string; scaleSlices?: boolean }
+export interface PrepareArgs { case: EvalCase; spec: Spec; physicsId: string; level: number; hFactor: number; dtFactor: number; signal: AbortSignal; studyId?: string; scaleSlices?: boolean; pockelsOutsideRange?: 'stop' | 'note' }
 export type PrepareFn = ((args: PrepareArgs) => Promise<RunContext>) | ((spec: Spec, caseCtx: Omit<PrepareArgs, 'spec'>) => Promise<RunContext>);
 
 /** Call prepareRun in either form: `(args)` (one object) or `(spec, caseCtx)` (two parameters, contract changelog 16:0x). */

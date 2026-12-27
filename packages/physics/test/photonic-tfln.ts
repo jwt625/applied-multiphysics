@@ -2,7 +2,8 @@
 // TFLN MZM cross-sections for the electro-optic gates (DevLog-032 G-EO2 / G-EO3), shared by test/photonic-tfln.test.ts.
 // Geometry: eo-modulator-atlas sims/<id>/config.yaml (designed parameters from the papers; read only, values cited
 // in the comments). Materials: @amp/materials library (sourced YAML); air n = 1 and eps_r = 1 are assumptions (the
-// library has no air permittivity and its air index fit ends at 1.69 um).
+// library has no air permittivity and its air index fit ends at 1.69 um). The Pockels coefficients are the 633 nm row that the
+// atlas solvers used, so that both programs solve the same problem; they are not the best values at these wavelengths.
 // The study runs through runStudy: electrostatics (anisotropic eps_r, LN crystal orientation from the electro-optic
 // coupling's settings.crystals; DevLog-036 R3) -> electro-optic -> em-modes. Electrode terminals select all four hole
 // edges by name, the bottom edge through the shared-edge name (DevLog-036 G1). Until 2026-11-07 09:1x the field was
@@ -102,7 +103,7 @@ export function tflnSpec(c: TflnCase, h = c.h, armB: 'mirror' | 'ideal' | 'none'
     params: {},
     geometry: { dim: 2, features: feats },
     materials: [
-      { id: 'LN', ref: 'materials/linbo3-congruent', select: ['dom:slab', 'dom:ribA', 'dom:ribB'] },
+      { id: 'LN', ref: 'materials/linbo3-congruent', alternative: { r_eo: 'clamped_turner1966_633nm' }, select: ['dom:slab', 'dom:ribA', 'dom:ribB'] },
       { id: 'SiO2', ref: 'materials/sio2-thermal-oxide', select: c.clad === null ? ['dom:box'] : ['dom:box', 'dom:clad'] },
       { id: 'Si', ref: 'materials/silicon', select: ['dom:sub'] },
       { id: 'Air', override: { n: 1, eps_r: 1 }, select: ['dom:air'] },
@@ -133,7 +134,7 @@ export async function runTfln(c: TflnCase, h = c.h, armB: 'mirror' | 'ideal' | '
   // material values as the test-side solver used them (DevLog-032), SI; prepareRun's flattened tensor keys
   // '<prop>.<component>' are the same library values
   const nLN = prop('linbo3-congruent', 'n', { lambda: c.lambda }) as Record<string, number>;   // Zelmon 1997
-  const r = prop('linbo3-congruent', 'r_eo') as Record<string, number>;                         // Weis-Gaylord 1985, 633 nm clamped
+  const r = LIB.getProperty('linbo3-congruent', 'r_eo', { alternative: 'clamped_turner1966_633nm' }).value as Record<string, number>;   // the 633 nm row the atlas solvers used
   const eLN = prop('linbo3-congruent', 'eps_r') as Record<string, number>;                      // Weis-Gaylord 1985 Table 1, clamped
   prep.materials.LN = { 'n.perp': nLN.perp!, 'n.par': nLN.par!, 'eps_r.perp': eLN.perp!, 'eps_r.par': eLN.par!, 'r_eo.r13': r.r13!, 'r_eo.r22': r.r22!, 'r_eo.r33': r.r33!, 'r_eo.r51': r.r51! };
   prep.materials.SiO2 = { ...prep.materials.SiO2, n: prop('sio2-thermal-oxide', 'n', { lambda: c.lambda }) as number,   // Malitson 1965

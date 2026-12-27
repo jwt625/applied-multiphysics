@@ -6,8 +6,8 @@
 # electrodes 0.5 um thick, gap 6.5 um, signal 17 um, grounds 60 um; waveguides centred in the gaps. Frame: x lateral,
 # y film normal, z propagation; mirror plane x = -11.75 um. Target: paper-simulated VpiL 4.06 V cm push-pull (tol 10 %);
 # atlas engine 4.204 V cm. Materials from this repo's library (not the atlas placeholders): LN n_o / n_e
-# (Zelmon 1997 fits at 1.957 um), eps^S (Weis-Gaylord 1985 Table 1, Warner 1967 row), r^S (Weis-Gaylord Table 4, 633 nm
-# clamped: no 1957 nm value exists in the source); SiO2 eps 3.9 (Zhu 2021) and n (Malitson); Si eps (Krupka 2006); air n (Mathar 2007).
+# (Zelmon 1997 fits at 1.957 um), eps^S (Weis-Gaylord 1985 Table 1; Smith and Welsh 1971 by value), r^S for 1957 nm (derived,
+# see the provenance of materials.LN.override.r_eo; until 2026-12-26 the 633 nm values, r33 30.8 pm/V, stood here); SiO2 eps 3.9 (Zhu 2021) and n (Malitson); Si eps (Krupka 2006); air n (Mathar 2007).
 # n_g with material dispersion: dn/dlambda of LN, SiO2 and air from the library refs at 1.957 um (prepareRun).
 schema: amp-spec/0
 id: tfln-mzm-eo
@@ -47,7 +47,7 @@ materials:
     override:
       n: {symmetry: uniaxial, components: {perp: 2.198050883114261, par: 2.1264792141206845}}
       eps_r: {symmetry: uniaxial, components: {perp: 44.3, par: 27.9}}
-      r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 8.6, r22: 3.4, r33: 30.8, r51: 28}}
+      r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 7.3, r22: 2.6, r33: 27.5, r51: 16.4}}
     select: ["dom:slab", "dom:rib_r", "dom:rib_l"]
   - {id: SiO2, ref: materials/sio2-thermal-oxide, override: {n: 1.4391079374709876, eps_r: 3.9}, select: ["dom:boxl"]}
   - {id: Si, override: {eps_r: 11.656094999999999}, select: ["dom:sub"]}
@@ -125,8 +125,8 @@ provenance:
     couplings.eo.settings.mirrorX: {basis: inference, source: "atlas header: mirror plane (signal centre) at x = -11.75 um", date: 2026-11-07}
     couplings.eo.settings.crystals: {basis: paper_exact, source: "Pan 2021 p.2 Sec. 2 (x-cut); propagation along crystal y is an atlas project_inference", date: 2026-11-07}
     materials.LN.override.n: {basis: derived, source: "materials/linbo3-congruent.yaml n (Zelmon 1997 Sellmeier, 21 C) at 1.957 um: n_o (perp), n_e (par)", date: 2026-11-07}
-    materials.LN.override.eps_r: {basis: measured, source: "materials/linbo3-congruent.yaml eps_r (Weis, Gaylord 1985 Table 1 p.197 row [23], clamped eps^S 44.3 / 27.9)", date: 2026-11-07}
-    materials.LN.override.r_eo: {basis: measured, source: "materials/linbo3-congruent.yaml r_eo (Weis, Gaylord 1985 Table 4 p.199, r^S at 633 nm, Turner 1966)", date: 2026-11-07, note: "633 nm values used at 1957 nm (no 1957 nm value in the source; dispersion of r not applied)"}
+    materials.LN.override.eps_r: {basis: measured, source: "materials/linbo3-congruent.yaml eps_r (Weis, Gaylord 1985 Table 1 p.197, clamped eps^S 44.3 / 27.9; Smith and Welsh 1971 by value)", date: 2026-11-07}
+    materials.LN.override.r_eo: {basis: derived, source: "clamped 1550 nm values of materials/linbo3-congruent.yaml times the change of the constant-stress values from 1550 to 1957 nm (Takizawa 2010 Figs. 3 to 5: 1550 and 3390 nm, linear in 1/lambda^2)", date: 2026-12-26, note: "factors: r13 0.983, r22 0.978, r33 0.983 (28.0 to 27.5 pm/V, about +-1.5). r51 has no point beyond 1580 nm and is taken as unchanged from 1550 nm; it acts only through the small cross components of the field. No measurement at 1957 nm was found"}
     materials.SiO2.override.n: {basis: derived, source: "materials/sio2-thermal-oxide.yaml n (Malitson 1965) at 1.957 um", date: 2026-11-07}
     materials.SiO2.override.eps_r: {basis: paper, source: "materials/sio2-thermal-oxide.yaml eps_r (Zhu 2021 Table 1: 3.9)", date: 2026-11-07}
     materials.Si.override.eps_r: {basis: measured, source: "materials/silicon.yaml eps_r (Krupka 2006 Fig. 2, digitized) at 293.15 K", date: 2026-11-07}
@@ -143,6 +143,6 @@ assumptions:
   - {text: "LN composition: optical dispersion is for congruent LN (Zelmon); the RF / EO rows of Weis-Gaylord do not state composition", paths: [materials.LN]}
   - {text: "clamped (constant-strain) eps^S and r^S: high-frequency (RF) basis, as used by the eo-modulator-atlas and the CP-43 reference; the DC stress-free basis (eps^T, r^T from the same Weis-Gaylord tables) would change VpiL (audit estimate about -4 %, not run)", paths: [materials.LN]}
 missing:
-  - {what: "Pockels coefficients at 1957 nm (633 nm clamped values used)", needed_for: [solution]}
+  - {what: "measured Pockels coefficients at 1957 nm (derived values used)", needed_for: [solution]}
   - {what: "air permittivity (vacuum assumed; materials/air.yaml eps_r is N/A)", needed_for: [solution]}
 # eval: [CP-43]

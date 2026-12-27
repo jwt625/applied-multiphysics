@@ -333,3 +333,23 @@ test('solid parts that touch only at a point or an edge are refused, parts joine
   for (let v = 0; v < nn; v++) if (m.nodes[3 * v + 2] === 1) f.fill(1, 3 * v, 3 * v + 3);
   check((x, _y, z) => (x < 0.5) === (z < 0.5));
 });
+
+test('library Pockels coefficients are not used outside the wavelength they are stated for', async () => {
+  const sp = (lambda: string, ln: Any = {}): Any => { const s = rect(2e-6, 1e-6, 0.5e-6, { studies: [{ id: 'st', type: 'mode', physics: ['e', 'w'], settings: { nModes: 1, wavelength: lambda } }],
+    physics: [{ id: 'e', type: 'electrostatics', select: ['dom:p'], bcs: [{ id: 't', type: 'terminal', select: ['bnd:p.left'] }, { id: 'g', type: 'ground', select: ['bnd:p.right'] }] },
+      { id: 'w', type: 'em-modes', select: ['dom:p'], bcs: [{ id: 'c', type: 'pec', select: ['bnd:p.left', 'bnd:p.right', 'bnd:p.top', 'bnd:p.bottom'] }] }],
+    couplings: [{ id: 'eo', type: 'electro-optic', from: 'e', to: 'w', settings: { armB: 'none', crystals: [{ material: 'm', cut: 'x', propagation: 'y' }] } }] });
+    s.materials = [{ id: 'm', ref: 'materials/linbo3-congruent', ...ln, select: ['dom:p'] }]; return s; };
+  const r33 = async (lambda: string, ln?: Any, o: Any = {}) => { const c: Any = await prepareRun({ spec: sp(lambda, ln), ...o } as Any); return { v: Number((c.materials.m['r_eo.r33'] * 1e12).toFixed(6)), notes: c.notes.filter((n: string) => /r_eo.*(stated|hold) for/.test(n)) as string[] }; };
+  assert.deepEqual(await r33('1550 nm'), { v: 28, notes: [] });
+  assert.deepEqual(await r33('632.8 nm', { alternative: { r_eo: 'clamped_633nm' } }), { v: 30.8, notes: [] });
+  // between and beyond the two sets: stop, with the sets the file has
+  for (const l of ['633 nm', '1310 nm', '1957 nm']) await assert.rejects(r33(l), /hold for 1480 to 1580 nm, and the light has .*No value is interpolated.*clamped_633nm \(633 nm\)/);
+  // a set that the model names is used there, and the run says so
+  const c = await r33('738 nm', { alternative: { r_eo: 'clamped_633nm' } });
+  assert.equal(c.v, 30.8); assert.match(c.notes[0]!, /'clamped_633nm' are stated for 633 nm and are used as they are at 738 nm/);
+  // values typed into the model are the author's own; old frozen setups get a note instead of a stop
+  assert.deepEqual(await r33('1957 nm', { override: { r_eo: { symmetry: 'trigonal-3m', unit: 'pm/V', components: { r13: 1, r22: 1, r33: 27.5, r51: 1 } } } }), { v: 27.5, notes: [] });
+  const old = await r33('1957 nm', {}, { pockelsOutsideRange: 'note' });
+  assert.equal(old.v, 28); assert.equal(old.notes.length, 1);
+});

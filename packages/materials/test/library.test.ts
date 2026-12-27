@@ -117,8 +117,9 @@ test('tensors: cubic Si stiffness (L7b CR-5), 3m EO tensor, components', () => {
   for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) assert.equal(C.matrix?.[i]?.[j], C.matrix?.[j]?.[i]);
   close(lib.getProperty('silicon', 'C', { component: 'C44' }).value as number, 79.51e9, 1e-12);
   const r = lib.getProperty('linbo3-congruent', 'r_eo');
-  close((r.value as Record<string, number>).r33 as number, 30.8e-12, 1e-12);
-  close(-(r.matrix?.[5]?.[0] as number), 3.4e-12, 1e-12);
+  close((r.value as Record<string, number>).r33 as number, 28.0e-12, 1e-12);   // 1550 nm, derived
+  close(-(r.matrix?.[5]?.[0] as number), 2.7e-12, 1e-12);
+  close((lib.getProperty('linbo3-congruent', 'r_eo', { alternative: 'clamped_633nm', lambda: 633e-9 }).value as Record<string, number>).r33 as number, 30.8e-12, 1e-12);
   assert.equal(r.matrix?.[5]?.[1], 0);
   close(lib.getProperty('linbo3-congruent', 'eps_r', { alternative: 'unclamped', component: 'perp' }).value as number, 85.2, 1e-12);
   close(lib.getProperty('silicon', 'rho').value as number, 2329.0, 1e-12);
@@ -244,8 +245,9 @@ test('S1: single-number values carry a validity range; outside it throws unless 
   assert.throws(() => lib.getProperty('silicon', 'C', { T: 1000 }), MaterialRangeError);
   assert.ok(lib.getProperty('silicon', 'C', { T: 298.15 }).value); // the measured 25 C point
   assert.throws(() => lib.getProperty('ptfe', 'eps_r', { f: 1e9 }), MaterialRangeError);
-  assert.throws(() => lib.getProperty('linbo3-congruent', 'r_eo', { lambda: 1.55e-6 }), MaterialRangeError);
-  const r = lib.getProperty('linbo3-congruent', 'r_eo', { lambda: 1.55e-6, extrapolate: true });
+  assert.ok(lib.getProperty('linbo3-congruent', 'r_eo', { lambda: 1.55e-6 }).value);
+  assert.throws(() => lib.getProperty('linbo3-congruent', 'r_eo', { lambda: 633e-9 }), MaterialRangeError);
+  const r = lib.getProperty('linbo3-congruent', 'r_eo', { lambda: 633e-9, extrapolate: true });
   assert.equal(r.extrapolated, true);
   // without the variable the value is returned with its validity attached
   assert.deepEqual(lib.getProperty('gold', 'alpha').valid?.T, { unit: 'degC', range: [20, 20] });

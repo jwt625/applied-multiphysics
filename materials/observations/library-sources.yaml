@@ -555,6 +555,18 @@ sources:
     kind: original
     licence: "not stated in our record"
     checked: 2026-12-26
+  - citation: "K. Takizawa, Measurement of absolute values and relative signs of electrooptic coefficients and piezoelectric constants and wavelength dependence of the electrooptic coefficients, final report, KAKENHI project 19560038 (2010, in Japanese)"
+    link: "https://kaken.nii.ac.jp/en/file/KAKENHI-PROJECT-19560038/19560038seika.pdf"
+    used_in: [linbo3-congruent/takizawa2010]
+    kind: original
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "D. Chelladurai et al., Barium titanate and lithium niobate permittivity and Pockels coefficients from megahertz to sub-terahertz frequencies, Nat. Mater. 24, 868-875 (2025)"
+    link: "10.1038/s41563-025-02158-1"
+    used_in: [linbo3-congruent/chelladurai2025]
+    kind: original
+    licence: "CC BY 4.0"
+    checked: 2026-12-26
   - citation: "D. Boucher, M. Lagier, C. Maerfeld, Computation of the vibrational modes for piezoelectric array transducers using a mixed finite element-perturbation method, IEEE Trans. Sonics Ultrason. SU-28(5), 318-330 (1981)"
     link: "10.1109/T-SU.1981.31270"
     used_in: [pzt-4/boucher1981]

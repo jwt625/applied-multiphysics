@@ -77,6 +77,7 @@ export async function solveJob(job: Job): Promise<Solved> {
   const hc: HookContext = { ids: job.items.map((i) => i.id), params: job.params ?? {}, change: job.change, level: job.level };
   const { spec, study, physicsId, hookSlices, params } = buildModel(engine, job, hook, hc);
   const ctx = await callPrepare(engine.registry.prepare!, { case: undefined as never, spec, physicsId, studyId: study, level: 0, hFactor: job.level, dtFactor: 1, signal: new AbortController().signal,
+    ...(job.version ? {} : { pockelsOutsideRange: 'note' }),   // setups of version 0 were solved before the engine checked this
     ...(hookSlices ? { scaleSlices: false } : {}) });   // the paper's hook already set the slices for this level: do not scale them twice
   const extra: string[] = [];
   // the memory estimate goes out before the solve, so that a stopped run can name it

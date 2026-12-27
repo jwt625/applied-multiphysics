@@ -100,7 +100,7 @@ test('G-EO1 PEC box of z-cut LN, uniform E_y: TE10 dneff/dV vs closed form; dire
   const a = 2e-6, b = 1e-6, lam = 1.55e-6, d = b;            // box a x b, potential difference over the height b
   const mesh = rectTriMesh({ x: [0, a], y: [0, b], nx: 24, ny: 12, order: 2 });
   const n = prop('linbo3-congruent', 'n', { lambda: lam }) as Record<string, number>;   // Zelmon 1997
-  const r = prop('linbo3-congruent', 'r_eo') as Record<string, number>;                 // Weis-Gaylord 1985, 633 nm clamped
+  const r = prop('linbo3-congruent', 'r_eo') as Record<string, number>;                 // library default: 1550 nm, clamped
   const walls = ['bnd:rect.bottom', 'bnd:rect.right', 'bnd:rect.top', 'bnd:rect.left'];
   const spec = {
     schema: 'amp-spec/0', id: 'eo-box', title: 'eo box', params: {}, geometry: { dim: 2, features: [] },

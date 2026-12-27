@@ -120,7 +120,7 @@ references:
     extraction: text and figure
     provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
     extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_738nm_clamped}}
-    note: "The point passes: both sets of constants are within the limit. The simple formula misses (-37.20 %)."
+    note: "Outside the limit: 0.6179 V computed, 0.616 V allowed (0.55 V plus 12 %). The point is a miss, although the other set is within the limit. It passed in the blind run. The simple formula misses (-37.20 %)."
     spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.738}, study: std1}
   - id: VpiL_3um_738nm_unclamped
     metric_id: VpiL_3um_738nm_unclamped
@@ -161,7 +161,7 @@ references:
     extraction: text and figure
     provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
     extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_738nm_unclamped}}
-    note: "The point passes: both sets of constants are within the limit. The simple formula misses (-39.93 %)."
+    note: This set alone is within the limit, the other is not, so the point counts as a miss. The simple formula misses (-39.93 %).
     spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.738}, study: std1}
   - id: VpiL_4um_738nm_clamped
     metric_id: VpiL_4um_738nm_clamped
@@ -518,8 +518,10 @@ notes:
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
   simple_formula: A uniform field and all light in the film give 35 to 47 % too little voltage. It misses all 14 values.
-  known_issue: "By the rule set before the run, a point counts only when the clamped and the unclamped result are both within 12 %: 4 of 7 points pass (gaps 2.5 and 4 um, 532 and 738 nm), gaps 3 and 5 um and 638 nm miss. Not strictly blind: about 0.55 V cm at 738 nm was remembered from the abstract, one of the graded values."
+  known_issue: "By the rule set before the run, a point counts only when the clamped and the unclamped result are both within 12 %: 3 of 7 points pass (gaps 2.5 and 4 um, 532 nm), gaps 3 and 5 um, 638 and 738 nm miss. Not strictly blind: about 0.55 V cm at 738 nm was remembered from the abstract, one of the graded values."
   later_findings:
+    - date: 2026-12-26
+      text: The constants of lithium niobate in the material library were replaced after a check against their sources, not to fit this case. The clamped half-wave voltage rises by 0.4 to 0.8 %. At a gap of 3 um and 738 nm it goes from 0.6154 to 0.6179 V against 0.55 V and is now outside the 12 % limit (0.616 V). In the blind run this point passed, and 4 of 7 points did.
     - date: 2026-12-26
       text: Sizes, walls and oxide agree with the drawings. The paper has one device per gap, and its figures and text differ by up to 4 % at 638 nm (0.47 against 0.45 V). Walls of 55 to 75 degrees or another oxide profile change our values by 2 % at most. Contact and taper sections also modulate the light (3 to 8 % of the length, Fig. 1d) and are not in the model; they would lower our voltages towards the measured ones. This was not computed. The cause is open.
   unc: {Vpi_2p5um_738nm_clamped: 0.01, Vpi_2p5um_738nm_unclamped: 0.01, Vpi_3um_738nm_clamped: 0.01, Vpi_3um_738nm_clamped_w: 0.01, Vpi_3um_738nm_unclamped: 0.01, Vpi_3um_738nm_unclamped_w: 0.01, Vpi_4um_738nm_clamped: 0.01, Vpi_4um_738nm_unclamped: 0.01, Vpi_5um_738nm_clamped: 0.01, Vpi_5um_738nm_unclamped: 0.01, Vpi_3um_532nm_clamped_w: 0.01, Vpi_3um_532nm_unclamped_w: 0.01, Vpi_3um_638nm_clamped_w: 0.01, Vpi_3um_638nm_unclamped_w: 0.01, Vpi_3um_838nm_clamped_w: 0.02, Vpi_3um_838nm_unclamped_w: 0.02, Vpi_3um_938nm_clamped_w: 0.02, Vpi_3um_938nm_unclamped_w: 0.02}
