@@ -25,7 +25,7 @@
 	const tipOf = (v: unknown) => `${f.description ?? f.key}${f.required ? ' (required)' : ''}\n${resolve(v)}${issue ? `\n${issue}` : ''}`;
 </script>
 
-<div class="row" class:bad={!!issue} data-key={f.key}>
+<div class="row" class:bad={!!issue} data-key={f.key} data-pointer={f.pointer}>
 	<span class="k" data-tip={tipOf(f.value)}>{f.key}{f.required ? '' : '?'}</span>
 	<span class="v">
 		{#if f.widget.kind === 'quantity'}

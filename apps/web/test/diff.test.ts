@@ -30,5 +30,6 @@ test('diffPatch reproduces the target and round-trips through the op log and the
   assert.equal(log.text, text);
   assert.deepEqual(setOp(a, '/params/D/value', 10), []);
   assert.equal(setOp(a, '/params/D/value', 4)[0]!.op, 'replace');
+  assert.deepEqual(setOp({ m: [{ id: 'x' }] }, '/m/0/override/C/components/C11', 1), [{ op: 'add', path: '/m/0/override', value: { C: { components: { C11: 1 } } } }]);
   void applyPatch;
 });

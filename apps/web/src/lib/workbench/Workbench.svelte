@@ -22,12 +22,14 @@
 	import { Session, studiesOf } from './session.svelte';
 	import { SchemaWalker } from '../schema/form';
 	import { buildTree, findNode } from '../state/tree';
-	import { decodeShare } from '../state/diff';
+	import { decodeShare, getAt as nodeValue } from '../state/diff';
 	import { appLog } from '../state/log.svelte';
 	import { fmtMs } from '../gfx/ticks';
 	import { withViewCode } from '../gfx/view-link';
 	import Tree from './Tree.svelte';
 	import Settings from './Settings.svelte';
+	import { FieldFolds } from './field-folds.svelte';
+	import { findField } from '../schema/fold';
 	import YamlTab from './YamlTab.svelte';
 	import Bottom, { type BottomTab } from './Bottom.svelte';
 	import Graphics, { type Mode } from '../gfx/Graphics.svelte';
@@ -79,6 +81,8 @@
 	let failed = $state('');
 	let selected = $state('/params');
 	let settingsTab = $state<'form' | 'yaml'>('form');
+	/** folded fields of the Settings panel; a jump to a field opens its fold */
+	const folds = new FieldFolds();
 	let mode = $state<Mode>('mesh');
 	let bottomTab = $state<BottomTab>('messages');
 	let mobilePane = $state<'tree' | 'settings' | 'graphics' | 'bottom'>('graphics');
@@ -174,7 +178,7 @@
 			focusNode: (pointer) => { const r = sel(pointer); if (r.ok) mobilePane = 'tree'; return r; },
 			openSettings: (pointer, field) => {
 				const r = sel(pointer);
-				if (r.ok && field) queueMicrotask(() => (document.querySelector(`[data-key="${CSS.escape(field)}"] input, [data-key="${CSS.escape(field)}"] select`) as HTMLElement | null)?.focus());
+				if (r.ok && field) void focusField(field);
 				return r;
 			},
 			highlightSelection: (ids) => { highlight = [...ids]; mode = 'geometry'; return { ok: true }; },
@@ -191,6 +195,7 @@
 	onMount(() => {
 		examples.restore();
 		panes.restore(window.innerWidth < SETTINGS_FROM ? ['settings'] : []);
+		folds.restore();
 		let alive = true;
 		void (async () => {
 			try {
@@ -450,6 +455,18 @@
 		selected = p || '';
 		settingsTab = 'form';
 		mobilePane = 'settings';
+		folds.enter(p);
+		if (pointer !== p) folds.keep([pointer]);
+	}
+	/** the field with this key on the selected node: its fold opens, and it takes the keyboard focus */
+	async function focusField(key: string) {
+		if (!s || !walker || !node) return;
+		const data = s.model.data, value = nodeValue(data, node.pointer);
+		const at = findField(walker, data, walker.fields(data, node.pointer, value, new Set(node.childKeys ?? [])), key);
+		if (!at) return;
+		folds.keep([at]);
+		await tick();
+		document.querySelector<HTMLElement>(`[data-pointer="${CSS.escape(at)}"] :is(input, select)`)?.focus();
 	}
 	const statusText = $derived(!s ? '' : s.status === 'solving' ? 'computing' : s.status === 'meshing' ? 'meshing' : s.status === 'unavailable' ? 'results unavailable' : s.status === 'error' ? 'error' : s.status === 'solved' ? `solved ${fmtMs(s.lastOutcomeMs)}` : s.meshInfo ? `meshed ${fmtMs(s.meshInfo.roundTripMs)}` : '');
 </script>
@@ -499,10 +516,11 @@
 				<PaneHead name="Settings" ontoggle={() => flip('settings', 'Settings')}>
 					<button class:on={settingsTab === 'form'} onclick={() => (settingsTab = 'form')}>Settings</button>
 					<button class:on={settingsTab === 'yaml'} onclick={() => (settingsTab = 'yaml')} data-tip="Edit the YAML text; applied as one operation by splice">YAML</button>
+					{#if settingsTab === 'form'}<button class="allf" class:on={folds.all} aria-pressed={folds.all} onclick={() => folds.setAll(!folds.all)} data-tip="Show every field on every node, also the empty ones">All fields</button>{/if}
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}
-							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
+							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
 					{/if}
 				</div>
 			</section>
@@ -571,6 +589,7 @@
 	.edge { height: 1px; background: var(--line); }
 	.tmsg { font-size: 11px; padding: 2px 6px; border-top: 1px solid var(--line); color: var(--ink-2); max-height: 64px; overflow: auto; }
 	.tmsg.crit { color: var(--crit); }
+	.allf { margin-left: auto; border-left: 1px solid var(--line) !important; }
 	.scroll { position: absolute; inset: 0; overflow: auto; }
 	.graphics { flex: 1 1 0; min-width: 0; position: relative; }
 	.gview { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr); }

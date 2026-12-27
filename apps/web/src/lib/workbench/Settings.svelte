@@ -27,9 +27,16 @@
 	import type { TreeAction } from './Tree.svelte';
 	import { ADD_PARENTS, EDIT_KINDS, type ModelMenuEntry } from '../state/edit-ops';
 	import SweepEditor from './SweepEditor.svelte';
+	import { untrack } from 'svelte';
+	import { inView, isGroup, groupFields, pointersInView } from '../schema/fold';
+	import type { FieldFolds } from './field-folds.svelte';
+	import { loadPhysics } from '../engine/physics';
+	import { propsInUse } from '../engine/props-in-use';
+	import { quantityLabel } from '../gfx/units';
+	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, menu, onadd, onaction, onrename, onshow, shown = '' }: {
-		s: Session; node: TreeNode | null; walker: SchemaWalker;
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onshow, shown = '' }: {
+		s: Session; node: TreeNode | null; walker: SchemaWalker; folds: FieldFolds;
 		menu?: (n: TreeNode) => Array<MenuEntry | ModelMenuEntry>; onadd?: (e: MenuEntry | ModelMenuEntry) => void; onaction?: (n: TreeNode, a: TreeAction) => void;
 		/** rename a model node (its id field) */
 		onrename?: (n: TreeNode, id: string) => void;
@@ -71,10 +78,17 @@
 	}
 	const issueAt = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).map((i) => i.message).join('\n');
 
+	/** what goes when a field is cleared: with the last value of an optional group the group itself */
+	function emptied(pointer: string): string {
+		const up = pointer.slice(0, pointer.lastIndexOf('/')), group = getAt(data, up);
+		if (!node || up.length <= node.pointer.length || !group || typeof group !== 'object' || Array.isArray(group) || Object.keys(group).length > 1) return pointer;
+		const over = up.slice(0, up.lastIndexOf('/')), f = walker.fields(data, over, getAt(data, over)).find((x) => x.pointer === up);
+		return f && !f.required ? emptied(up) : pointer;
+	}
 	async function set(pointer: string, v: unknown) {
 		// the id of a model node: a rename (references updated in the same op, or refused with the reason)
 		if (node && modelNode && onrename && pointer === `${node.pointer}/id` && typeof v === 'string') { if (v !== node.label) onrename(node, v.trim()); return; }
-		const patch = setOp(m.data, pointer, v);
+		const patch = setOp(m.data, v === undefined ? emptied(pointer) : pointer, v);
 		if (patch.length) await m.apply(patch, `set ${pointer}`);
 	}
 
@@ -82,6 +96,16 @@
 		if (!node || !data || node.kind === 'params') return [];
 		const value = getAt(data, node.pointer);
 		return walker.fields(data, node.pointer, value, new Set(node.childKeys ?? []));
+	});
+	// folded fields (schema/fold.ts): what was in view stays while the node is selected, so a cleared field keeps its place
+	const issuePtrs = $derived(issues.map((i) => i.pointer));
+	const shownField = (f: Field, depth: number) => folds.all || inView(walker, data, f, depth, { issues: issuePtrs, kept: folds.kept });
+	$effect.pre(() => folds.enter(node?.pointer ?? ''));
+	$effect(() => { const v = { issues: issuePtrs }, fs = fields, d = data; untrack(() => folds.keep(pointersInView(walker, d, fs, v))); });
+	/** material: id and ref, the library values, then the other fields, the overrides last */
+	const parts = $derived.by(() => {
+		const main = node?.kind === 'material' ? fields.filter((f) => f.key !== 'override') : fields, n = mat ? main.findIndex((f) => f.key === 'ref') + 1 : 0;
+		return { main, head: main.slice(0, n), tail: main.slice(n), override: node?.kind === 'material' ? fields.find((f) => f.key === 'override') : undefined };
 	});
 	const params = $derived(paramViews(data?.params as never, (m.originalData as { params?: never } | null)?.params));
 	const paramInfo = $derived(m.parsed?.params);
@@ -91,9 +115,47 @@
 	$effect(() => { if (node?.kind === 'material' && !matLib) void loadMaterials().then((r) => { matLib = r.lib; matIssues = r.issues; }); });
 	const mat = $derived.by(() => {
 		if (node?.kind !== 'material' || !matLib) return null;
-		const ref = (getAt(data, node.pointer) as { ref?: string } | undefined)?.ref;
-		return ref ? (materialRows(matLib, ref) ?? { id: ref, name: '', rows: [] }) : null;
+		const m0 = getAt(data, node.pointer) as { ref?: string; T?: unknown; alternative?: unknown } | undefined;
+		if (!m0?.ref) return null;
+		let T: number | undefined;
+		try { const r = m0.T === undefined ? null : resolveQuantity(m0.T, scope); if (r && !r.na) T = r.si; } catch { /* said at the field */ }
+		return materialRows(matLib, m0.ref, { ...(T !== undefined ? { T } : {}), alternative: m0.alternative }) ?? { id: m0.ref, name: '', rows: [] };
 	});
+	/** properties the physics on this material reads (engine/props-in-use.ts): undefined = being asked, null = not known */
+	let inUse = $state.raw<{ node: string; props: Set<string> | null } | undefined>(undefined);
+	$effect(() => {
+		const lib = matLib, d = data, mesh = s.mesh, at = node?.kind === 'material' ? node.pointer : null;
+		if (at === null || !lib || !d) return;
+		const m0 = getAt(d, at) as Record<string, unknown> | undefined;
+		if (typeof m0?.ref !== 'string') return;
+		let live = true;
+		const t = setTimeout(async () => {
+			const props = await propsInUse(await loadPhysics(), d, m0, mesh, (id) => lib.get(materialIdFromRef(id)));
+			if (live) inUse = { node: at, props };
+		}, untrack(() => inUse?.node === at) ? 100 : 0);
+		return () => { live = false; clearTimeout(t); };
+	});
+	/** rows of the library box: the values in use (an override in place of the library value), and the other library values */
+	const values = $derived.by(() => {
+		if (!mat || inUse?.node !== node?.pointer) return null;
+		const used = inUse!.props, ov = (getAt(data, `${node!.pointer}/override`) ?? {}) as Record<string, unknown>;
+		const lib = mat.rows.map((r) => ({ ...r, unit: unitLabel(r.unit), over: false }));
+		const row = (prop: string) => {
+			const r = lib.find((x) => x.prop === prop);
+			if (!Object.hasOwn(ov, prop)) return r;
+			const v = overrideText(ov[prop]);
+			return { prop, ...v, na: false, over: true, tip: `${prop} = ${v.text} ${v.unit}\noverride in this model${r ? `\nin place of the library value ${r.text} ${r.unit}` : ''}` };
+		};
+		const names = [...new Set([...lib.map((r) => r.prop), ...Object.keys(ov)])];
+		const now = names.filter((p) => !used || used.has(p)).flatMap((p) => row(p) ?? []);
+		return { now, rest: lib.filter((r) => used && !used.has(r.prop)).map((r) => row(r.prop)!) };
+	});
+	function overrideText(v: unknown): { text: string; unit: string } {
+		const o = v as { value?: unknown; unit?: unknown; components?: Record<string, unknown> } | null;
+		if (o && typeof o === 'object' && o.components) return { text: Object.entries(o.components).map(([k, x]) => { const c = overrideText(x); return `${k} ${c.text}${c.unit ? ` ${c.unit}` : ''}`; }).join(', '), unit: unitLabel(typeof o.unit === 'string' ? o.unit : '') };
+		if (o && typeof o === 'object' && 'value' in o) return { text: String(o.value), unit: unitLabel(typeof o.unit === 'string' ? o.unit : '') };
+		return { text: typeof v === 'string' ? quantityLabel(v) : JSON.stringify(v), unit: '' };
+	}
 	/** dataset selector: shown on the study and result nodes while the session holds a sweep (DevLog-020 s.1.3) */
 	const showDs = $derived(!!s.sweep && !!node && ['studies', 'study', 'results', 'result'].includes(node.kind));
 	const nodeIssues = $derived(node ? issues.filter((i) => i.pointer === node.pointer || i.pointer.startsWith(node.pointer + '/')) : []);
@@ -118,17 +180,27 @@
 		{:else if listing !== null}
 			<pre class="lst mono">{JSON.stringify(listing, null, 1)}</pre>
 		{:else}
-			{#snippet group(fs: Field[], depth: number)}
-				{#each fs as f (f.pointer)}
-					{#if f.widget.kind === 'object' && depth < 4}
+			{#snippet more(at: string, names: string[], what: string, none = false)}
+				{#if names.length}
+					<button class="more" aria-expanded={folds.open.has(at)} data-tip={names.join(', ')} onclick={() => folds.toggle(at)}>{folds.open.has(at) ? `Hide ${names.length}` : `${names.length}${none ? '' : ' more'}`}{what}</button>
+				{/if}
+			{/snippet}
+			{#snippet foldRow(fs: Field[], at: string, depth: number)}{@render more(at, fs.filter((f) => !shownField(f, depth)).map((f) => f.key), '')}{/snippet}
+			{#snippet group(fs: Field[], at: string, depth: number)}
+				{#each fs.filter((f) => folds.open.has(at) || shownField(f, depth)) as f (f.pointer)}{@render field(f, depth)}{/each}
+			{/snippet}
+			{#snippet field(f: Field, depth: number)}
+					{#if isGroup(f, depth)}
+						{@const inner = groupFields(walker, data, f)}
 						<div class="sub" style="margin-left: {depth * 8}px">
 							<div class="subh dim">{f.key}</div>
-							{@render group(walker.fields(data, f.pointer, f.value ?? {}), depth + 1)}
+							{@render group(inner, f.pointer, depth + 1)}
+							{@render foldRow(inner, f.pointer, depth + 1)}
 						</div>
 					{:else if refKind(f)}
 						{@const opts = refOptions(data, f.pointer, refKind(f)!)}
 						{@const cur = typeof f.value === 'string' ? f.value : ''}
-						<div class="ref" class:bad={!!issueAt(f.pointer)} style="margin-left: {depth * 8}px" data-key={f.key}>
+						<div class="ref" class:bad={!!issueAt(f.pointer)} style="margin-left: {depth * 8}px" data-key={f.key} data-pointer={f.pointer}>
 							<span class="k" data-tip={`${f.description ?? f.key}${f.required ? ' (required)' : ''}${issueAt(f.pointer) ? `\n${issueAt(f.pointer)}` : ''}`}>{f.key}{f.required ? '' : '?'}</span>
 							<select value={cur} data-tip={`id of a ${refKind(f)} (x-amp-ref); incompatible ids are disabled`} onchange={(e) => set(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
 								{#if !f.required || !cur}<option value="">{f.required ? '(choose)' : '(group default)'}</option>{/if}
@@ -141,7 +213,6 @@
 					{:else}
 						<div style="margin-left: {depth * 8}px"><FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} /></div>
 					{/if}
-				{/each}
 			{/snippet}
 			{#if node.kind === 'result' && onaction}
 				<div class="acts">
@@ -160,20 +231,30 @@
 					<span class="dim hint" data-tip="Editing the id renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or double-click in the tree also renames)">id edit = rename</span>
 				</div>
 			{/if}
-			<div class="grp">{@render group(fields, 0)}</div>
+			<div class="grp">
+				{@render group(parts.head, node.pointer, 0)}
+				{#if mat}{@render library(mat)}{/if}
+				{@render group(parts.tail, node.pointer, 0)}
+				{@render foldRow(parts.main, node.pointer, 0)}
+				{#if parts.override}{@render field(parts.override, 0)}{/if}
+			</div>
 			{#if addEntries.length}
 				<div class="sub"><div class="subh dim">add {node.kind === 'rfolder' || node.kind === 'geometry' || node.kind === 'materials' || node.kind === 'physics' ? `to ${node.label}` : node.kind === 'phys' ? 'condition' : 'item'}</div>
 					<div class="adds">{#each addEntries as e (e.type)}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>
 				</div>
 			{/if}
-			{#if mat}
+			{#snippet library(mat: { id: string; name: string })}
 				<div class="sub"><div class="subh dim">library: {mat.name || `${mat.id} not in materials/`}{#if mat.name}{' '}<a href={href('/materials/[id]', { id: pageOfLib(mat.id) })} target="_blank" rel="noopener" data-tip="Every published value of this material, with sources (new tab)">all values</a>{/if}</div>
-					{#each mat.rows as r}
-						<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{unitLabel(r.unit)}</span></div>
-					{/each}
+					{#if values}
+						{@const restAt = `${node!.pointer}#library`}
+						{#each folds.all || folds.open.has(restAt) ? [...values.now, ...values.rest] : values.now as r (r.prop)}
+							<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{r.unit}</span>{#if r.over}<span class="tag">override</span>{/if}</div>
+						{/each}
+						{#if !folds.all}{@render more(restAt, values.rest.map((r) => r.prop), ' library values', !values.now.length)}{/if}
+					{/if}
 					{#each matIssues as mi}<div class="crit">{mi}</div>{/each}
 				</div>
-			{/if}
+			{/snippet}
 			{#if node.kind === 'study'}
 				<div class="sub"><div class="subh dim">readiness</div>
 					{#if s.status === 'unavailable'}{#each s.reasons as r}<div class="na">{r}</div>{/each}
@@ -213,7 +294,9 @@
 	.sub { border-left: 1px solid var(--line); padding-left: 6px; margin: 2px 0; display: flex; flex-direction: column; gap: 2px; }
 	.subh { font-size: 11px; }
 	.iss { font-size: 11px; display: flex; flex-direction: column; gap: 2px; }
-	.mrow { display: grid; grid-template-columns: 64px minmax(0, 1fr) 72px; gap: 6px; font-size: 11px; }
+	.mrow { display: grid; align-items: center; grid-template-columns: 90px minmax(0, 1fr) 72px auto; gap: 6px; font-size: 11px; }
+	.more { align-self: flex-start; border: 0; padding: 0; height: 20px; background: transparent; color: var(--ink-3); font-size: 11px; }
+	.more:hover:not(:disabled) { background: transparent; color: var(--ink); }
 	.mrow span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.ds { max-width: 100%; border-color: var(--warn); }
 	.dsl { display: flex; flex-direction: column; font-size: 11px; }
