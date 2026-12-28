@@ -1221,7 +1221,7 @@
    "resultView": "default result view of the workbench"
   },
   "ln-film-gapped-electrodes": {
-   "hash": "99b55b530aaa80ce2113f60fbb63b2b512c7211a62a1a528a8b14744deb13435",
+   "hash": "e048f99950dbec219a80e1666644decc291e5211e2a3cf5c52e8a8891d766429",
    "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
    "engine": "29b2ece5eb31",
    "date": "2026-12-28",
@@ -1232,7 +1232,7 @@
    },
    "status": "solved",
    "cells": 48795,
-   "solveMs": 24593,
+   "solveMs": 23246,
    "resultView": "plot film_moves (first 3D plot group)"
   },
   "ln-folded-bender": {

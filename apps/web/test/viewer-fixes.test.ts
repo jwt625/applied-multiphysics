@@ -32,6 +32,7 @@ test('every library plot of a deformed solid is bent, or says here why it is fla
 		'gaas-microdisk-om p_opt': 'light in the disk at rest; the motion is the plot p_breathing beside it',
 		'ln-block-two-strips V_short': 'electric potential on the block at rest, cut open; the motion is the plot u_short beside it',
 		'tsv-stress-3d stress_3d': 'stress inside and around the via, read at its true radius',
+		'ln-film-gapped-electrodes potential': 'electric potential in the air around the film at rest; the motion is the plot film_moves beside it',
 		'pzt4-cube V_open': 'electric potential of a mode with an open electrode; the movement of these modes has no plot of its own (u_short shows those with shorted electrodes)'
 	};
 	const seen = new Set<string>(), dir = new URL('../../../sims/', import.meta.url);

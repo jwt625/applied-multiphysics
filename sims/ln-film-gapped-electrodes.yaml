@@ -9,12 +9,14 @@ id: ln-film-gapped-electrodes
 title: Lithium niobate film below two hanging electrodes
 description: "A free lithium niobate film, 100 um long and 500 nm thick, under two electrodes that hang 1 um above it, 50 um apart. The field between them runs along the film and drives its thickness vibration: at 6.582 GHz the current peaks, and at 1 V the film moves by up to 38 pm with the assumed Q of 1000. That motion is even between the electrodes and small beyond them. Three weaker resonances follow up to 6.71 GHz, with nodes along the film. A slice across the electrodes with motion in all three directions."
 params:
-  w_film: {value: 100, unit: um, description: "length of the film and width of the air box"}
+  w_film: {value: 100, unit: um, description: "length of the film"}
   t_LN: {value: 0.5, unit: um, description: "film thickness"}
-  w_gap: {value: 50, unit: um, description: "distance between the electrodes, also the height of the air box"}
+  w_gap: {value: 50, unit: um, description: "distance between the electrodes"}
   w_metal: {value: 5, unit: um, description: "width of each electrode"}
   t_metal: {value: 0.5, unit: um, description: "thickness of the electrodes"}
   g_metal: {value: 1, unit: um, description: "air between film and electrodes"}
+  w_box: {value: 100, unit: um, description: "width of the air box, at least the film length"}
+  h_box: {value: 50, unit: um, description: "height of the air box"}
   t_slice: {value: 0.1, unit: um, description: "length of the slice along the electrodes; the currents grow with it"}
   eta: {value: 0.001, unit: "1", description: "mechanical loss factor, 1/Q; an example, not measured"}
   h_f: {value: 0.1667, unit: um, description: "mesh element in the film"}
@@ -24,7 +26,7 @@ geometry:
     - {id: ln, type: rect, settings: {size: [w_film, t_LN], center: [0 um, -t_LN/2]}}
     - {id: el_r, type: rect, settings: {size: [w_metal, t_metal], center: ["(w_gap + w_metal)/2", "g_metal + t_metal/2"]}}
     - {id: el_l, type: rect, settings: {size: [w_metal, t_metal], center: ["-(w_gap + w_metal)/2", "g_metal + t_metal/2"]}}
-    - {id: box, type: rect, settings: {size: [w_film, w_gap], center: [0 um, 0 um]}}
+    - {id: box, type: rect, settings: {size: [w_box, h_box], center: [0 um, 0 um]}}
     - {id: air, type: difference, settings: {base: box, tools: [ln, el_r, el_l], keepTools: true}}
     - {id: s, type: extrude, settings: {layers: [{id: slice, thickness: t_slice, sketch: [ln, air], nz: 1}]}}
 materials:
@@ -108,7 +110,9 @@ provenance:
   values:
     params.w_film: {basis: user, date: 2026-12-28, note: "design value of the author"}
     params.t_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
-    params.w_gap: {basis: user, date: 2026-12-28, note: "design value of the author; the air box has the same height"}
+    params.w_gap: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_box: {basis: user, date: 2026-12-28, note: "design value of the author; effect in the assumptions"}
+    params.h_box: {basis: user, date: 2026-12-28, note: "design value of the author; effect in the assumptions"}
     params.w_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
     params.t_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
     params.g_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
@@ -122,7 +126,7 @@ assumptions:
   - {text: "Nothing varies along the electrodes: the slice has one displacement and one potential for all its cross-sections, and all three directions of motion", paths: [physics.solid.bcs]}
   - {text: "The loss is one number for the whole film. It sets height and width of the resonances; their frequencies do not depend on it", paths: [params.eta]}
   - {text: "The electrodes are ideal conductors that do not touch the film; the air carries the field and no sound", paths: [physics.es]}
-  - {text: "The air box ends 25 um above and below and at the ends of the film; its outer faces carry no charge, so the capacitance of the field outside it is left out", paths: [physics.es]}
+  - {text: "The air box ends 25 um above and below and at the ends of the film; its outer faces carry no charge. In a box of 400 x 400 um the main resonance is 1.9 MHz lower, the susceptance far from it up to 1.4 times as large, and the first side resonance moves from 6.660 to 6.647 GHz and takes in several times more power (own run 2026-12-28)", paths: [physics.es]}
 missing:
   - {what: "measured loss of the film (eta is an example value)", needed_for: [solution]}
   - {what: "supports of the film: a real one is held somewhere, which moves the side resonances and takes energy away", needed_for: [solution]}
