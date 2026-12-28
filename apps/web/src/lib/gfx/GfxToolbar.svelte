@@ -66,6 +66,8 @@
 	const cut3 = $derived(only3 || (rev ? 'not on a revolved body' : other));
 	const flat2 = $derived(m2 && !rev ? '' : s.mesh ? '2D only' : 'no mesh');
 	const flat = $derived(flat2 || other);
+	/** the division of the elements acts in 2D and on the cuts and moving surfaces of 3D bodies */
+	const smoothNo = $derived(other || (!s.mesh ? 'no mesh' : rev ? 'not on a revolved body' : ''));
 	const curves = $derived([['sparams', 'S-parameters', hasS], ['bands', 'Band diagram', hasBands], ['farfield', 'Far field', hasFF]] as const);
 	const sw = $derived(s.sweep);
 	const TURNED = 'The result in (r, z) turned about the axis.\nCut out: a quarter of the body (phi 270 to 360 deg) is removed, and the two section planes show the field inside. A field stored on element edges is drawn from averages at the nodes of the mesh, times its azimuthal factor: an approximation, for the picture only.';
@@ -175,13 +177,13 @@
 				<div class="pr" class:off={part !== 'inst' || animOn}><span>Phase {part === 'inst' ? `${deg}°` : ''}</span>{#if part === 'inst' && !animOn}<Slider min={0} max={360} step={1} value={deg} label="Phase" oninput={(x) => { playing = false; phase = (x * Math.PI) / 180; }} />{/if}</div>
 			</PopTool>
 			<PopTool icon="colour" name="Colours" tip="map, range, smoothing" no={cb ? '' : inResults ? drawn || 'no values drawn' : 'no values drawn'}
-				help={`Automatic map: viridis, or balance symmetric about zero when both signs carry at least 5 % of the range.\nRange: smallest to largest value, or the 1st to 99th percentile by area (values outside take the end colours), over the region of interest when the view has one. Log: for values over more than two decades.\n${rawHelp} The probe always shows the exact value.\nSmoothing r: r² triangles per element, exact at their corners.`}>
+				help={`Automatic map: viridis, or balance symmetric about zero when both signs carry at least 5 % of the range.\nRange: smallest to largest value, or the 1st to 99th percentile by area (values outside take the end colours), over the region of interest when the view has one. Log: for values over more than two decades.\n${rawHelp} The probe always shows the exact value.\nSmoothing r: r² triangles per element, exact at their corners; in 3D on slices, isosurfaces and moving surfaces, less on large models.`}>
 				<div class="pr" class:off={!!g2}><span>Map</span><select disabled={!!g2} value={cmUser} aria-label="Colour map" onchange={(e) => (cmPick = (e.currentTarget as HTMLSelectElement).value as 'auto' | ColormapName)}><option value="auto">auto ({map?.cm ?? 'viridis'})</option>{#each COLORMAPS as c (c)}<option value={c}>{c}{CYCLIC.has(c) ? ' (cyclic)' : ''}</option>{/each}</select></div>
 				<div class="pr" class:off={!!g2}><span>Direction</span><button disabled={!!g2} class:on={cmRev} onclick={() => (cmRev = !cmRev)}>Reversed</button></div>
 				<div class="pr" class:off={!!quick}><span>Range</span><div class="seg"><button disabled={!!quick} class:on={ruleShown === 'full'} onclick={() => (ruleUser = 'full')}>Full</button><button disabled={!!quick} class:on={ruleShown === 'robust'} onclick={() => (ruleUser = 'robust')}>1 to 99 %</button></div></div>
 				<div class="pr" class:off={!!quick || !map?.logOk}><span>Scale</span><div class="seg"><button disabled={!!quick || !map?.logOk} class:on={scaleUser !== 'log'} onclick={() => (scalePick = 'linear')}>Linear</button><button disabled={!!quick || !map?.logOk} class:on={scaleUser === 'log'} onclick={() => (scalePick = 'log')}>Log</button></div></div>
 				<div class="pr" class:off={!!drawn || !!rawNo}><span>Elements</span><button disabled={!!drawn || !!rawNo} class:on={rawField} onclick={() => (rawField = !rawField)}>Raw values</button></div>
-				<div class="pr" class:off={!!drawn || !!flat}><span>Smoothing r</span><div class="seg">{#each [1, 2, 3, 4, 6] as l (l)}<button disabled={!!drawn || !!flat} class:on={!flat && level === l} onclick={() => (level = l)}>{l}</button>{/each}</div></div>
+				<div class="pr" class:off={!!drawn || !!smoothNo}><span>Smoothing r</span><div class="seg">{#each [1, 2, 3, 4, 6] as l (l)}<button disabled={!!drawn || !!smoothNo} class:on={!smoothNo && level === l} onclick={() => (level = l)}>{l}</button>{/each}</div></div>
 			</PopTool>
 		</div>
 		<div class="vals">

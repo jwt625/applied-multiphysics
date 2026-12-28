@@ -27,6 +27,15 @@ function lengthOf(expr: string): { of: string; n: number } | null {
 	return t?.length && t.every((x) => x && x[1] === t[0]![1]) && new Set(t.map((x) => x![2])).size === t.length ? { of: t[0]![1]!, n: t.length } : null;
 }
 
+/** The wave behind an expression that is the length of a stored vector, written out: the vector at step `step`. null for any other
+ *  expression and for a vector that is real and no mode shape (`eigen`). `steps`: number of steps of the solution. */
+export function waveOfLength(expr: string, fields: readonly FieldData[], step: number, eigen: boolean, steps: number): Wave | null {
+	const len = lengthOf(expr), at = len?.of.lastIndexOf('.') ?? -1;
+	if (!len) return null;
+	const id = at < 0 ? undefined : len.of.slice(0, at), f = pickStep(fields.filter((x) => x.name === len.of.slice(at + 1) && (x.physics === undefined || id === undefined || x.physics === id)), step).field;
+	return f && len.n > 1 && f.components === len.n ? waveOf(fields, f, -1, eigen && (steps <= 1 || f.step !== undefined)) : null;
+}
+
 /** What to evaluate for expression `expr` on a dataset of this shape. `deform`: the vector of a deformation item (2D plots). */
 export function pictureAsk(sol: Solution, step: number, expr: string, shape: ChainShape, physics: readonly string[], eigen: boolean, deform: string | null): PictureAsk {
 	const out: PictureAsk = { wave: null, move: null, more: [], waveIm: false, moveIm: false, comps: shape.kind === 'plane' ? 3 : shape.embed };
