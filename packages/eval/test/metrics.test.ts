@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  checkField, checkScalar, convergenceRateFit, evalRule, fieldError, hFromDof, matchEigen, observedOrder, richardson,
+  checkField, checkScalar, convergenceRateFit, evalRule, fieldError, hFromDof, matchEigen, observedOrder, richardson, richardsonRule,
 } from '../src/metrics.ts';
 import { evaluateTarget } from '../src/evaluate.ts';
 import type { Reference } from '../src/loader.ts';
@@ -46,6 +46,36 @@ test('observedOrder: constant ratio, non-constant ratio, oscillatory, too few', 
   close(observedOrder(h2.map((h) => 2 + h ** 1.5), h2).p!, 1.5, 1e-9);
   assert.deepEqual(observedOrder([1, 0.9, 1.05], h1), { p: null, reason: 'oscillatory' });
   assert.equal(observedOrder([1, 2], [1, 0.5]).reason, 'too_few_levels');
+});
+
+test('observedOrder: a change that does not shrink has no order; a low order and the sign change stay', () => {
+  const uniform = [1, 0.5, 0.25];
+  // changes 1, 2: Celik eq. 3a alone gives order 1 and the extrapolated value 9
+  assert.deepEqual(observedOrder([0, 1, 3], uniform), { p: null, reason: 'growing' });
+  for (const h of [uniform, [2, 1.4, 1], [1.5, 1, 0.7], [2, 1, 0.75], [2, 1.5, 1], [3, 2, 1.5]]) {
+    for (const s of [1, -1]) {
+      const seq = (f: (x: number) => number) => h.map((x) => 5 + s * f(x));
+      for (const p of [0.05, 0.3, 1, 4 / 3, 3]) {
+        const o = observedOrder(seq((x) => 0.1 * x ** p), h);
+        // the iteration of the paper does not settle when the first step is much larger than the second (2, 1, 0.75)
+        if (h[2] === 0.75) assert.notEqual(o.reason, 'growing'); else close(o.p!, p, 1e-7);
+      }
+      for (const p of [-0.05, -0.3, -1, -3]) assert.equal(observedOrder(seq((x) => 0.1 * x ** p), h).reason, 'growing');
+      assert.equal(observedOrder(seq((x) => 0.1 * Math.log(x)), h).reason, 'growing', 'limit case: grows with the logarithm of the size');
+    }
+    assert.equal(observedOrder([1, 0.9, 1.05], h).reason, 'oscillatory');
+  }
+  assert.equal(observedOrder([1, 2, 3], uniform).reason, 'growing', 'equal changes at a constant ratio');
+});
+
+test('a growing sequence is not extrapolated: richardson, the shared rule and the verdict of a case', () => {
+  const h = [1, 0.5, 0.25], f = [1, 1.0001, 1.0003];
+  for (const r of [richardson(f, h), richardson(f, h, { assumedOrder: 2 }), richardsonRule(f, h), richardsonRule(f, h, { expectedOrder: 1 }), richardsonRule(f, h, { expectedOrder: 1, band: Infinity })])
+    assert.deepEqual([r.p_obs, r.p_obs_reason, r.f_ext, r.gci_fine, r.u_abs], [null, 'growing', null, null, null]);
+  assert.match(richardsonRule(f, h).reason!, /does not shrink as the mesh gets finer/);
+  // finest value within the budget, but the changes grow: a miss
+  const t = evaluateTarget(ref({ rel: 1e-3, after: 'richardson' }), 1, { levels: f.map((value, i) => ({ value, h: h[i]! })) }, { expectedOrder: 1 });
+  assert.equal(t.status, 'fail'); assert.equal(t.richardson_fallback, 'finest+monotone'); assert.match(t.reason!, /growing.*not shrinking/); assert.equal(t.value, 1.0003);
 });
 
 test('richardson: exact extrapolation and GCI (Celik eq. 5)', () => {

@@ -7,7 +7,7 @@
 // finest level, Celik et al. 2008). The estimate is the discretization error of THIS model's headline; it is compared
 // with the paired case's tolerance. Modelling differences between the hero and the case spec (e.g. a finite plate
 // versus the exact Kirsch traction) are not part of it, and the badge says so.
-import { richardsonRule, type RichardsonRuleResult } from '../../../../../packages/eval/src/metrics.ts';
+import { NO_ORDER, richardsonRule, type RichardsonRuleResult } from '../../../../../packages/eval/src/metrics.ts';
 import type { Mesh, Solution } from '@amp/spec/types';
 import type { ParamInfo } from '@amp/spec';
 import { headlines } from './headline.ts';
@@ -135,7 +135,7 @@ export function verdict(a: AccState, i: number, displayH: number, tol: { rel?: n
 	if (s.reason) return na(s.reason);
 	if (n < 2) return na(a.status === 'running' ? 'refining' : 'one level only');
 	const rich = richardsonRule(s.values, s.hs, { ...(a.conv.order !== undefined ? { expectedOrder: a.conv.order } : {}), ...(a.conv.fs !== undefined ? { fs: a.conv.fs } : {}) });
-	if (!rich.available || rich.gci_fine === null || rich.u_abs === null) return na(`Richardson unavailable (${rich.reason ?? 'n/a'})`, rich);
+	if (!rich.available || rich.gci_fine === null || rich.u_abs === null) return na(`no extrapolated value: ${rich.p_obs_reason ? NO_ORDER[rich.p_obs_reason] : (rich.reason ?? 'N/A')}`, rich);
 	const err = basis === 'rel' ? rich.gci_fine : rich.u_abs;
 	const limit = tol ? (basis === 'rel' ? tol.rel! : tol.abs!) : null;
 	if (limit === null) return { kind: 'na', err, errBasis: basis, limit, text: 'the reference case has no limit for this quantity', rich, s, lastChange };

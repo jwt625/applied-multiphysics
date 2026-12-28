@@ -51,7 +51,7 @@ Tab "Convergence" beside Progress, only when the shown run has a curve. Up to th
 ## 5. Phases
 | phase | content | what a visitor gets | state |
 |---|---|---|---|
-| 1 | nonlinear, iterative linear, time steps; live and kept | why a solve is slow or fails, and at which step | this branch |
+| 1 | nonlinear, iterative linear, time steps; live and kept | why a solve is slow or fails, and at which step | done |
 | 2 | voltage ramp, start values of the semiconductor, eigenvalue searches (residual per wanted value and restart) | the same for diodes and modes | after a go |
 | 3 | map or curve over a sweep: iterations or final residual over one or two parameters | where in the parameter range the solver struggles | after a go |
 | 4 | mesh convergence of any evaluated quantity against cell size or unknowns, with the observed order and the extrapolated value, on the rule of accuracy.ts | how far the number still is from the exact one | after a go |
@@ -59,7 +59,7 @@ Tab "Convergence" beside Progress, only when the shown run has a curve. Up to th
 ## 6. Questions, with a recommendation
 1. Count iterations through the whole run, or restart at 0 for every solve? Recommended and built: through the run, so that time steps and voltage steps follow each other; each solve is a separate piece of line.
 2. Show the inner linear solves of a nonlinear solve? Recommended and built: yes, in the plot of the linear solves.
-3. Next phase: recommended 4 (mesh convergence), since it says something about the result and not only about the solver.
+3. Next phase: decided 2026-12-27: 4 (mesh convergence), then 2, then 3.
 4. Keep the curves of all points of a sweep? Recommended and built: yes, they are small.
 
 ## 7. Progress
@@ -67,5 +67,81 @@ Tab "Convergence" beside Progress, only when the shown run has a curve. Up to th
 - 2026-12-27 21:04 phase 1 checked. In the browser at 1440 and 390 px: nafems-t2, silicon-diode (sweep, and at 40 V, where no solution is found: curves kept, cross at the failed solve), coax-to-wr10-launcher (also cancelled: curve kept), nafems-t3, microactuator-legs-in-gas; no page errors.
 - Tests: web 434, core 103, spec 74, physics 560, none failed.
 - Cost, before and after, on a busy machine: nafems-le10 153.4 and 151.4 ms (median of 200 each), microactuator-legs-in-gas 888.7 and 892.9 ms (20), silicon-diode 439.9 and 442.4 ms (40). The fields are the same bit for bit. The record itself takes 0.07 microseconds per iteration.
-- Not covered: a study solved from inside a results plot ("Solve this study") runs outside the workbench run and shows no curve.
+- Correction, 2026-12-27 21:11: "Solve this study" in a results plot was listed here as not covered. That was wrong and had not been tried: the button starts the normal run and feeds the tab. Tried with microactuator-legs-in-gas (study with_gas, from the plot after study no_gas, which is solved directly and has no curve).
 - 2026-12-27 21:07 merged with 0.2.10. Web tests 440, none failed; daily regression 11 the same, 0 moved; the browser cases above repeated on the merged build. The merge brought no change of the engine, so its tests were not run again.
+
+## 8. Phase 4, plan: mesh convergence of an evaluated value (2026-12-27 21:11)
+
+### What the visitor gets
+In the Convergence tab: a second view, "Mesh", beside "Iterations". Choose a value, see what the levels will cost, start. Two plots: the error against the extrapolated value (log-log) and the value itself, each against element size or unknowns (switch). Below: observed order, extrapolated value, estimated error of the finest level, or the reason why there is none. The model's reference value, if it has one, is a line in the plot of the value. CSV of all levels.
+
+The view must be reachable without a curve of iterations, so the tab is then also there for a solved study with a direct solver.
+
+### What exists and is used
+| part | where | use |
+|---|---|---|
+| nested levels: the model's mesh, each cell split, new boundary nodes on the exact curve | physics/prepare.ts, `hFactor` 1, 1/2, 1/4 ... | as is; no second refinement |
+| sequence of solves in a second worker, stopped by any edit | session.svelte.ts `refine` (Play views) | the loop is taken out into one function with two callers; Play keeps its behaviour |
+| level record, modes followed by nearest frequency and azimuthal order | post/accuracy.ts `LevelRecord`, `levelValues`, `series` | extended from one headline to several named values |
+| observed order, extrapolation, error of the finest level | eval metrics.ts `richardsonRule`, `observedOrder` | as is, with the checks below in front of it |
+| values of evaluation groups | results tables, as in sweep-evals.ts | every number in the table of the study |
+| reference values | paired evaluation case, `caseConvergence` | line, only where value and unit match |
+
+All values of a level are stored at once: changing the value needs no new solve.
+
+### Levels
+- 1, 1/2, 1/4 of the model's element size; 1/8 when the visitor asks and it fits. Three levels give one order; four give two, which can confirm each other.
+- Meshes that do not nest (hexahedra, some solids; layers with a fixed number of slices): prepareRun says so in its notes. The values are shown, no order.
+- Time studies: the time step has its own error, which does not shrink with the cells. The evaluation cases scale it (`dtFactor`). First version: the step stays as in the model, the page says so, and no order is printed. Scaling it is question 3.
+- A parametric study: its inner study at the shown point.
+
+### Cost, before the start
+- Unknowns: times 2^dim per level (4 in 2D, 8 in 3D), from the solved level 1.
+- Memory: size of the factor of level 1, which the solver knows but does not hand on today (memory.ts reports only above 1 GiB). It is to be added to the statistics of the solution. Growth per level by nested dissection: N log N in 2D, N^(4/3) in 3D; the constant is measured on level 1, not assumed. These two laws are to be checked on at least four models before they are trusted; the measured ratios go in this log.
+- Limit 2 GB per page, with the mesh and the results counted. A level above it is left out, with its estimate shown. The cap of 1 million unknowns of the Play views stays as a second limit.
+- While it runs: the solver states its real size before it computes a factor. If that is above the limit, the worker is ended there and the levels so far stay.
+- Time: from the measured time of the levels so far and the same growth laws, shown as a range. Below about 10 s nothing is shown.
+
+### When no order is printed
+Checked in this order; the values and the plot of the value are always shown.
+| finding | words on the page |
+|---|---|
+| fewer than 3 levels | An order needs three meshes. |
+| meshes do not nest | The meshes are not refinements of each other. |
+| no change between levels | The value does not change with the mesh: nothing to extrapolate. (Also when the changes are at the level of round-off or of the solver tolerance.) |
+| changes of both signs | The value goes up and down with the mesh. |
+| the last change is as large as the one before, or larger | The value keeps growing with a finer mesh. At a sharp corner or edge it has no limit. |
+| 4 levels, two orders that differ by more than 25 % | The order is not settled yet. |
+| a mode has no partner on another level | The mode cannot be followed through the meshes. |
+
+The fifth check is new and needed: `observedOrder` takes the absolute value of the logarithm, so a stress that grows without limit at a sharp corner (changes 1, 2, 4 ...) would be given a positive order and a false extrapolated value. A test holds this case. The function in the evaluation harness is not changed in this phase, since graded results use it; whether it should be is question 2.
+
+A corner can also leave a clean but low order, for example 4/3 for the capacitance of a line with square edges (case PK-07). That is a true order and is printed. When it is below the order of the elements the page adds that a corner or edge limits it.
+
+With three levels the two finest define the extrapolated value and the third the order: the three points lie on a line by construction. The page says "from three meshes" and does not present the straight line as evidence.
+
+### Tests
+| model | value | known answer | expected |
+|---|---|---|---|
+| nafems-t4 (heat) | temperature at E | no closed form: published 18.3 degC, case HT-01 holds 18.2538 degC with order 3 | order, reference line |
+| a rectangle with a closed series or a given exact solution (poisson-square, dealii-step7-linear) | value at a point | closed form | order of the elements |
+| lame-cylinder or kirsch-exact (elasticity) | stress at the bore | closed form | order 2 |
+| box-acoustics or cylinder-cavity (mode) | first frequency | closed form | order 4 |
+| microstrip-thick | capacitance | order 4/3, edges | low order printed with its reason |
+| a plate with a sharp inner corner, own small test model | largest stress | none, grows without limit | no order, reason |
+
+The closed forms are the judge: the error against the exact value has to fall with the printed order, and the exact value has to lie within the stated error of the extrapolated one. Reference values are read from the cases when the tests are written, not from this table. Unit tests use invented series; the solves of the first three run in the physics tests only as far as they stay small.
+
+Then: pnpm check, web, core, spec and physics tests, daily regression with 0 moved, Play views unchanged (their accuracy test, and one hero looked at), browser at 1440 and 390 px, cancel half way, an edit half way, a level left out for memory.
+
+### Order of work
+1. Factor size into the statistics; growth laws measured.
+2. The loop out of `refine`; several values per level; the checks above with their tests.
+3. The view, estimate before the start, CSV.
+4. The five models, browser, full checks.
+
+### Questions, with a recommendation
+1. A clean low order at a corner: print it? Recommended: yes, with its reason. Only values without a limit get none.
+2. Should the evaluation harness also refuse growing changes? Recommended: yes, but as a change of its own with a full regression, since it can alter graded verdicts.
+3. Time studies: scale the time step with the cells? Recommended: later. Until then values without an order.
+4. Models too large for three levels within 2 GB: start from a mesh coarser than the model's? Recommended: not in the first version, because the coarse mesh is a new one and does not nest with the model's.
