@@ -65,7 +65,7 @@
 <style>
 	.badges { position: absolute; right: 90px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; pointer-events: none; }
 	.badge { display: flex; background: var(--bg); pointer-events: auto; }
-	.unav { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(13, 13, 13, 0.88); border: 1px solid var(--border); padding: 8px 12px; max-width: 70%; font-size: 11px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+	.unav { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--border); padding: 8px 12px; max-width: 70%; font-size: 11px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
 	.unav .na { font-size: 12px; }
 	.unav.err { border-color: var(--crit); }
 	.unav .crit { font-size: 12px; }

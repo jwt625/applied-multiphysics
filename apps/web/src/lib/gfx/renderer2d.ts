@@ -12,6 +12,7 @@
 // per vertex from gl_VertexID / np and passed flat), then the colormap per fragment, so colour bands and contours
 // follow the curved FE field inside each element; the lattice r then only shapes curved (tri6) element geometry.
 // Without `coef`: one value per lattice point, linear inside sub-triangles (raw element view, mesh quality).
+import { token } from '../ui/palette.ts';
 import { colormapLut, type ColormapName } from './colormaps';
 // Moving and repeated layers (lane array-and-animate, 2026-12-27): `wave` holds the complex components of the drawn
 // quantity, `copies` the cells of a periodic array (translation and complex factor, one instance each), `move` a complex
@@ -406,7 +407,7 @@ export class Renderer2D {
 	private warm() {
 		const gl = this.gl;
 		this.uploadLut('viridis', false);
-		this.uploadRegions(['#000000']);
+		this.uploadRegions([token('--bg')]);
 		this.uploadMask(new Uint8Array(1));
 		const buf = gl.createBuffer()!;
 		gl.useProgram(this.prog);
@@ -638,12 +639,12 @@ export class Renderer2D {
 			gl.bindTexture(gl.TEXTURE_2D, this.maskTex);
 			gl.uniform1i(u.uMask!, 2);
 			gl.uniform1f(u.uWire!, L.wire ? 1 : 0);
-			gl.uniform3fv(u.uWireColor!, rgb01(L.wireColor ?? '#e8e8e8'));
+			gl.uniform3fv(u.uWireColor!, rgb01(L.wireColor ?? token('--draw')));
 			const lv = L.kind === 'contour' ? (L.levels ?? []).slice(0, MAX_LEVELS).map((l) => scaleT(l, L.scale ?? 'linear', r)) : [];
 			gl.uniform1i(u.uNLevels!, lv.length);
 			if (lv.length) gl.uniform1fv(u.uLevels!, Float32Array.from(lv));
 			gl.uniform1i(u.uUniform!, L.uniform ? 1 : 0);
-			gl.uniform3fv(u.uUniformColor!, rgb01(L.uniform ?? '#ffffff'));
+			gl.uniform3fv(u.uUniformColor!, rgb01(L.uniform ?? token('--ink')));
 			gl.uniform1f(u.uOpacity!, L.opacity ?? 1);
 			// per-fragment element basis (DevLog-019) when the layer carries coefficients for this element count
 			let C = scalar && !W && L.coef && L.coef.width * L.coef.height >= L.disp.nT * L.coef.K ? L.coef : null;

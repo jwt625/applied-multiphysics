@@ -35,6 +35,16 @@ test('shared styles are not copied: tags, choices, tabs, buttons, fixed colours,
 	assert.deepEqual(bad, []);
 });
 
+test('colours stand in app.css only: pages and drawings name them', () => {
+	const bad: string[] = [];
+	for (const f of readdirSync(root, { recursive: true }) as string[]) {
+		// colour maps are data; the grey of ui/palette.ts stands in where there is no page
+		if (!/\.(svelte|ts)$/.test(f) || /colormaps\.ts$|ui\/palette\.ts$/.test(f)) continue;
+		for (const m of readFileSync(join(root, f), 'utf8').matchAll(/(?<![&\w])#(?:[0-9a-f]{6}|[0-9a-f]{3})\b(?![\w-])|rgba?\(\d[^)]*\)|\b0x[0-9a-f]{6}\b(?=[,)])/gi)) bad.push(`${f}: ${m[0]}`);
+	}
+	assert.deepEqual(bad, []);
+});
+
 test('unitLabel: one form for every unit, quantityLabel keeps what is not number and unit', () => {
 	const U: Record<string, string> = { 1: '', um: 'µm', 'W/(m*K)': 'W/(m·K)', 'W/(m^2*K)': 'W/(m²·K)', 'uV/um': 'µV/µm', degC: '°C', 'W/(m*degC)': 'W/(m·°C)', 'ohm*m': 'Ω·m', kohm: 'kΩ', '1/m^3': '1/m³', 'm^-1': 'm⁻¹', 'Hz^0.5': 'Hz^0.5', 'dB/cm': 'dB/cm', unit: 'unit', MPa: 'MPa', mu: 'mu' };
 	for (const [a, b] of Object.entries(U)) assert.equal(unitLabel(a), b, a);

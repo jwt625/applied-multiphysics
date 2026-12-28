@@ -51,7 +51,7 @@
 
 <style>
 	.card { position: relative; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
-	.card:hover { border-color: #4a4a44; }
+	.card:hover { border-color: var(--line-2); }
 	.card.marked { background: var(--active); border-color: var(--active); }
 	.card { transition: background-color 0.4s; }
 	@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
@@ -59,7 +59,7 @@
 	.pv { position: relative; aspect-ratio: 4 / 3; background: var(--bg); border-bottom: 1px solid var(--line); overflow: hidden; }
 	.pv img { display: block; width: 100%; height: 100%; object-fit: cover; }
 	.pv.above img { height: calc(100% - 26px); object-fit: contain; }
-	.plate { position: absolute; right: 3px; bottom: 3px; height: 20px; padding: 0 4px; display: inline-flex; align-items: center; background: rgba(13, 13, 13, 0.86); border: 1px solid var(--line); }
+	.plate { position: absolute; right: 3px; bottom: 3px; height: 20px; padding: 0 4px; display: inline-flex; align-items: center; background: color-mix(in srgb, var(--bg) 86%, transparent); border: 1px solid var(--line); }
 	.nopv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--na); font-size: 11px; }
 	.ti { padding: 4px 6px 0; font-weight: 600; line-height: 16px; overflow: hidden; display: -webkit-box; line-clamp: 2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 	/* a long result with a long dimension (within limits, refined; axisym) goes over two lines on a narrow card */
@@ -67,11 +67,11 @@
 	.dm { font: 10px var(--mono); color: var(--ink-3); flex: 0 0 auto; margin-left: auto; }
 	.sp { flex: 1 1 auto; }
 	.tabs { position: absolute; left: 4px; top: 4px; display: flex; }
-	.tabs button { height: 16px; width: 18px; padding: 0; font: 10px var(--mono); background: rgba(13, 13, 13, 0.78); border: 1px solid var(--border); color: var(--ink-2); }
+	.tabs button { height: 16px; width: 18px; padding: 0; font: 10px var(--mono); background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid var(--border); color: var(--ink-2); }
 	.tabs button + button { border-left: 0; }
 	.tabs button.on { background: var(--active); }
 	.tabs button:disabled { opacity: 0.35; }
-	.play { position: absolute; right: 4px; top: 4px; height: 16px; padding: 0 5px; font: 10px/14px var(--mono); background: rgba(13, 13, 13, 0.78); border: 1px solid var(--accent); color: var(--ink); }
+	.play { position: absolute; right: 4px; top: 4px; height: 16px; padding: 0 5px; font: 10px/14px var(--mono); background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid var(--accent); color: var(--ink); }
 	.play:hover { background: var(--active); }
 	/* two cards side by side on the smallest phones: the longest result (35/36 within limits) and the dimension on one line */
 	@media (max-width: 380px) { .tag, .dm { letter-spacing: -0.5px; } }

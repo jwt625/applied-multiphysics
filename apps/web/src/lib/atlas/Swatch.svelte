@@ -4,7 +4,7 @@
 	import { SIM_COLOR, type Shape } from './marks';
 	import type { Status } from './types';
 	let { color, shape = 0, status = 'measured', line = false }: { color: string; shape?: Shape; status?: Status; line?: boolean } = $props();
-	const fill = $derived(status === 'measured' ? color : '#0d0d0d');
+	const fill = $derived(status === 'measured' ? color : 'var(--bg)');
 	const dash = $derived({ measured: '', calculated: '5 3', quoted: '1.5 2.5' }[status]);
 </script>
 

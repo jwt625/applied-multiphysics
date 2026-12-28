@@ -11,6 +11,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { WebGLNodesHandler } from 'three/addons/tsl/WebGLNodesHandler.js';
 import { fieldMaterial, lineMaterial, lutTexture, makeUniforms, type FieldUniforms } from './field-material';
 import { colormapLut, type ColormapName } from './colormaps';
+import { drawHex, token } from '../ui/palette';
 import { hexToRgb } from './renderer2d';
 import { grabCanvas } from './capture';
 import { realModeAt } from './motion';
@@ -95,7 +96,7 @@ export class Viewer3D {
 	constructor(canvas: HTMLCanvasElement) {
 		this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false });
 		(this.renderer as unknown as { setNodesHandler(h: unknown): void }).setNodesHandler(new WebGLNodesHandler());
-		this.renderer.setClearColor(0x0d0d0d, 1);
+		this.renderer.setClearColor(token('--bg'), 1);
 		this.camera = new THREE.PerspectiveCamera(35, 1, 1e-6, 1e6);
 		this.camera.up.set(0, 0, 1);
 		this.controls = new OrbitControls(this.camera, canvas);
@@ -148,7 +149,7 @@ export class Viewer3D {
 		this.matField ??= fieldMaterial(this.lut, this.u, { shade: true, normals: true, p2: true });
 		this.matRegion ??= fieldMaterial(this.regionLut, this.ur, { shade: true, normals: true });
 		this.matCut ??= fieldMaterial(this.lut, this.u, { shade: true, clip: false });
-		this.matLine ??= lineMaterial(this.u, 0xe8e8e8, 0.32);
+		this.matLine ??= lineMaterial(this.u, drawHex(), 0.32);
 	}
 	/** region view: domain index i maps to texel i of a 256-entry categorical LUT (own uniforms, range 0..255) */
 	readonly ur: FieldUniforms = makeUniforms();
@@ -282,7 +283,7 @@ export class Viewer3D {
 	setWireTone(dark: boolean) {
 		this.materials();
 		const t = this.matLine!.userData.tone as { color: { value: THREE.Color }; opacity: { value: number } };
-		t.color.value.set(dark ? 0x101114 : 0xe8e8e8); t.opacity.value = dark ? 0.75 : 0.32;
+		t.color.value.set(dark ? token('--bg') : drawHex()); t.opacity.value = dark ? 0.75 : 0.32;
 		this.request();
 	}
 	setParallel(on: boolean) { this.parallel = on; this.request(); }

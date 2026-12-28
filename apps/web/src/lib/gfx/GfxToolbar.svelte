@@ -1,170 +1,228 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
-	// Graphics toolbar (split from Graphics.svelte, DevLog-064; same markup and behaviour): modes, dataset selector of a
-	// sweep, region of interest, mirror, wireframe, fit, colormap, axes, camera preset, draw tools, plot-group switch,
-	// field, complex part, component, step, range rule, log, animation, contours, raw, band, flux / field lines,
-	// smoothing, driven-solve insets, the 3D raw toggle. The view state stays in Graphics (bound props); derived values
-	// come in as props. The 3D tools (Tools3D) follow it in the same toolbar row.
+	// Toolbar above the view (DevLog-088). One layout for every mode, plot and model: what does not apply is grey and its
+	// tooltip says why, nothing comes or goes. Row 1 acts on the picture: mode, view, select, shape, copies, add, more.
+	// Row 2 says what is drawn: plot, field, component, part, colours; step, dataset, animation, curves. Groups fold in a
+	// fixed order by the width of the bar alone. `compact` (Play) leaves out what only the workbench has. The state stays
+	// in Graphics.svelte (bound props); derived values come in as props.
 	import type { FieldData, Solution } from '@amp/spec/types';
 	import type { Session } from '../workbench/session.svelte';
 	import type { RangeRule } from '../post/post.worker';
 	import type { ScaleMode } from './renderer2d';
+	import type { ArrayPhase } from './cells';
+	import type { ViewState } from './view-state.svelte';
+	import type { Level } from '../post/entities';
 	import { COLORMAPS, CYCLIC, type ColormapName } from './colormaps';
 	import { CAMERA_PRESETS, PRESET_TIP, setCameraPreset, type CameraPreset } from './camera';
 	import type { AxesMode } from './view-link';
-	import type { ComplexPart } from './complex';
-	import ComplexControls from './ComplexControls.svelte';
+	import { COMPLEX_PARTS, PART_LABEL, PART_TIP, wrapPhase, type ComplexPart } from './complex';
+	import { fmt } from './ticks';
+	import Slider from '../ui/Slider.svelte';
+	import Tool from '../ui/Tool.svelte';
+	import PopTool from '../ui/PopTool.svelte';
+	import ToolGroup from '../ui/ToolGroup.svelte';
+	import SelectTools from './SelectTools.svelte';
 
 	type Mode = 'geometry' | 'mesh' | 'results';
 	let {
-		s, m2, rev, focus, fullBox, mirror, mirrored, field, compact, wire, cb, g2, cmUser, map, is3d, has3d, camNow, tools, shownExpr, grp, onplot,
-		sol, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, nSteps, ownSteps, stepLabel, scaleUser, canAnimate, eigen, contours,
-		band, probePts, fluxField, flux, aphi, wave, hasS, hasBands, hasFF, mesh,
-		mode = $bindable(), frameAll = $bindable(), mirrorOn = $bindable(), wireUser = $bindable(), fit = $bindable(), cmPick = $bindable(), cmRev = $bindable(),
-		axes = $bindable(), tool = $bindable(), fieldKey = $bindable(), part = $bindable(), phase = $bindable(), playing = $bindable(), compUser = $bindable(),
-		step = $bindable(), ruleUser = $bindable(), scalePick = $bindable(), contoursUser = $bindable(), rawField = $bindable(), bandOn = $bindable(), animOn, ontoggle, revUser = $bindable(false), revNo = null,
-		fieldLines = $bindable(), level = $bindable(), inset = $bindable()
+		s, v, m2, rev, compact, tools, is3d, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam,
+		cb, g2, grp, plots, plotText, onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, nSteps, ownSteps, stepShown, stepLabel,
+		scaleUser, ruleShown, compShown, canAnimate, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo,
+		revNo, dirs, arr, onarr, nodal, isoNo, hasDisp, dispPhase, deform, autoScale, parallel, onparallel, grid, ongrid, undeformed, onundeformed,
+		mode = $bindable(), frameAll = $bindable(), wireUser = $bindable(), fit = $bindable(), cmPick = $bindable(), cmRev = $bindable(), axes = $bindable(), tool = $bindable(),
+		fieldKey = $bindable(), part = $bindable(), phase = $bindable(), playing = $bindable(), compUser = $bindable(), step = $bindable(), ruleUser = $bindable(), scalePick = $bindable(),
+		contoursUser = $bindable(), rawField = $bindable(), bandOn = $bindable(), revUser = $bindable(), fieldLines = $bindable(), level = $bindable(), inset = $bindable(),
+		cutaway = $bindable(), clipOn = $bindable(), clipAxis = $bindable(), clipFrac = $bindable(), sliceOn = $bindable(), sliceAxis = $bindable(), sliceFrac = $bindable(), isoOn = $bindable(), isoN = $bindable(), deformOn = $bindable(), deformUser = $bindable()
 	}: {
-		s: Session; m2: unknown; rev: boolean; focus: [number, number, number, number] | null; fullBox: [number, number, number, number] | null;
-		mirror: { tip: string } | null; mirrored: boolean; field: FieldData | null; compact: boolean; wire: boolean; cb: unknown; g2: unknown;
-		cmUser: 'auto' | ColormapName; map: { cm: ColormapName; logOk: boolean } | null; is3d: boolean;
-		/** the 3D viewer module is loaded (the camera select needs it) */
-		has3d: boolean;
-		/** preset the camera looks along; null after a free orbit (shown as custom) */
-		camNow: CameraPreset | null;
-		tools: boolean; shownExpr: string | null; grp: { id: string; type: string; label?: string } | null; onplot?: ((id: string | null) => void) | undefined;
-		sol: Solution | null; drawable: boolean; exprName: string | null; fieldLabel: string; saveQuick: () => void; names: string[];
-		cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void; nSteps: number; ownSteps: number[];
-		stepLabel: (i: number) => string; scaleUser: ScaleMode; canAnimate: boolean; eigen: boolean; contours: boolean;
-		band: { probe: string; field: string; rel: number; tip: string } | null; probePts: Array<{ id: string }>; fluxField: FieldData | null;
-		flux: { n: number } | null; aphi: FieldData | null; wave: unknown; hasS: boolean; hasBands: boolean; hasFF: boolean; mesh: { cells: { type: string } } | null;
-		mode: Mode; frameAll: boolean; mirrorOn: boolean; wireUser: boolean; fit: number; cmPick: 'auto' | ColormapName; cmRev: boolean; axes: AxesMode;
-		tool: 'none' | 'line' | 'point'; fieldKey: string; part: ComplexPart; phase: number; playing: boolean; compUser: number; step: number;
-		ruleUser: RangeRule; scalePick: ScaleMode; contoursUser: boolean; rawField: boolean; bandOn: boolean; fieldLines: boolean; level: number;
-		inset: 'none' | 'sparams' | 'farfield' | 'bands';
-		/** the animation bar is open */
-		animOn: boolean; ontoggle: () => void;
-		/** (r, z) results turned about the axis; revNo: why not ('' = possible, null = no axis) */
-		revUser?: boolean; revNo?: string | null;
+		s: Session; v: ViewState; /** the picture is a 2D one */ m2: unknown; /** a revolved body is shown */ rev: boolean; compact: boolean; /** workbench */ tools: boolean; is3d: boolean;
+		/** the 3D viewer is loaded */ has3d: boolean; /** preset the camera looks along; null after a free orbit */ camNow: CameraPreset | null;
+		/** the view has a region of interest smaller than the model */ roi: boolean; mirrorNo: string; mirrored: boolean; mirrorTip: string; wire: boolean; onmirror: () => void;
+		/** clicks select entities */ active: boolean; onlevel: (l: Level | 'off') => void; onlist: () => void; /** the picture has a camera of its own */ saved: boolean; onsavecam: () => void; onresetcam: () => void;
+		cb: unknown; /** drawn plot group */ g2: unknown; grp: { id: string; type: string; label?: string } | null; plots: Array<{ id: string; label: string }>; /** quantity of the drawn plot group */ plotText: string; onplot?: ((id: string | null) => void) | undefined;
+		cmUser: 'auto' | ColormapName; map: { cm: ColormapName; logOk: boolean } | null; shownExpr: string | null; sol: Solution | null; field: FieldData | null; drawable: boolean;
+		exprName: string | null; fieldLabel: string; saveQuick: () => void; names: string[]; cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void;
+		nSteps: number; ownSteps: number[]; /** step that is drawn */ stepShown: number; stepLabel: (i: number) => string; scaleUser: ScaleMode; ruleShown: RangeRule; compShown: number;
+		canAnimate: boolean; animOn: boolean; ontoggle: () => void; contours: boolean; band: { rel: number } | null; bandNo: string; /** field lines the shown field has */ lines: { name: string; help: string } | null;
+		hasS: boolean; hasBands: boolean; hasFF: boolean; rawNo: string;
+		/** why the result is not turned about the axis ('' = possible, null = no axis or always turned) */ revNo: string | null;
+		/** periodic directions of the model, and the copies that are drawn */ dirs: number; arr: { on: boolean; counts: number[]; phase: ArrayPhase; stated: boolean; tip: string; error: string }; onarr: (v: { on: boolean; counts: number[]; phase: ArrayPhase }) => void;
+		nodal: boolean; isoNo: string; hasDisp: boolean; dispPhase: number | null; deform: number; autoScale: number;
+		parallel: boolean; onparallel: () => void; grid: boolean; ongrid: () => void; undeformed: boolean; onundeformed: () => void;
+		mode: Mode; frameAll: boolean; wireUser: boolean; fit: number; cmPick: 'auto' | ColormapName; cmRev: boolean; axes: AxesMode; tool: 'none' | 'line' | 'point'; fieldKey: string; part: ComplexPart; phase: number; playing: boolean;
+		compUser: number; step: number; ruleUser: RangeRule; scalePick: ScaleMode; contoursUser: boolean; rawField: boolean; bandOn: boolean; revUser: boolean; fieldLines: boolean; level: number; inset: 'none' | 'sparams' | 'farfield' | 'bands';
+		cutaway: boolean; clipOn: boolean; clipAxis: 0 | 1 | 2; clipFrac: number; sliceOn: boolean; sliceAxis: 0 | 1 | 2; sliceFrac: number; isoOn: boolean; isoN: number; deformOn: boolean; deformUser: number | null;
 	} = $props();
-	const modeTip: Record<Mode, string> = { geometry: 'Geometry: domains by colour (G)', mesh: 'Mesh: element quality and wireframe (M)', results: 'Results: solution fields (R)' };
+
+	/** px of the bar: the only thing the layout depends on */
+	let w = $state(900);
+	const AXIS3 = ['x', 'y', 'z'] as const;
+	const inResults = $derived(mode === 'results');
+	/** why a control of the results does nothing */
+	const none = $derived(!inResults ? 'results only' : !sol ? 'not computed' : '');
+	const drawn = $derived(none || (drawable ? '' : 'this field is not drawn'));
+	const quick = $derived(drawn || (g2 ? 'set by the plot' : ''));
+	const only3 = $derived(!s.mesh ? 'no mesh' : !is3d ? '3D only' : '');
+	const cut3 = $derived(only3 || (rev ? 'not on a revolved body' : ''));
+	const flat = $derived(m2 && !rev ? '' : s.mesh ? '2D only' : 'no mesh');
+	const curves = $derived([['sparams', 'S-parameters', hasS], ['bands', 'Band diagram', hasBands], ['farfield', 'Far field', hasFF]] as const);
+	const deg = $derived(Math.round((wrapPhase(phase) * 180) / Math.PI) % 360);
+	const sw = $derived(s.sweep);
+	/** names as in the expressions of the model (results/plot-ops.ts componentExpr); a tensor counts */
+	const compName = (i: number) => { const n = field?.components ?? 0; return i < 0 ? 'magnitude' : (n > 3 ? '' : s.mesh?.axisym ? (n === 3 ? ['r', 'phi', 'z'] : ['r', 'z'])[i] : ['x', 'y', 'z'][i]) || String(i); };
 </script>
 
-	<div class="seg" role="tablist">
-		{#each ['geometry', 'mesh', 'results'] as const as k}
-			<button role="tab" aria-selected={mode === k} class:on={mode === k} data-tip={modeTip[k]} onclick={() => (mode = k)}>{k[0]!.toUpperCase() + k.slice(1)}</button>
-		{/each}
+<div class="bars" class:narrow={w < 700} bind:clientWidth={w}>
+	<div class="bar">
+		<ToolGroup name="Mode" icon="surface">
+			<Tool icon="polygon" name="Geometry" key="G" on={mode === 'geometry'} onclick={() => (mode = 'geometry')} />
+			<Tool icon="mesh" name="Mesh" key="M" on={mode === 'mesh'} onclick={() => (mode = 'mesh')} />
+			<Tool icon="surface" name="Results" key="R" on={mode === 'results'} onclick={() => (mode = 'results')} />
+		</ToolGroup>
+		<ToolGroup name="View" icon="camera">
+			<Tool icon="fit" name="Zoom to fit" key="F" no={s.mesh ? '' : 'no mesh'} onclick={() => fit++} />
+			<PopTool icon="camera" name="Camera" tip="direction, frame, saved view" no={s.mesh ? '' : 'no mesh'}
+				help={`A direction looks at the middle of the model from the distance where it fits. The region of interest also sets the colour range. A saved camera belongs to this picture, and it opens like that.${v.picture ? '' : ' This plot is not saved in the model: its view lasts until the page closes.'}`}>
+				<div class="pr" class:off={!!only3}><span>Direction</span><div class="cams">{#each CAMERA_PRESETS as p (p)}<button disabled={!!only3 || !has3d} class:on={!only3 && camNow === p} title={PRESET_TIP[p]} onclick={() => setCameraPreset(p)}>{p}</button>{/each}</div></div>
+				<div class="pr" class:off={!roi}><span>Frame</span><div class="seg"><button disabled={!roi} class:on={roi && !frameAll} onclick={() => (frameAll = false)}>Region</button><button disabled={!roi} class:on={!roi || frameAll} onclick={() => (frameAll = true)}>Whole model</button></div></div>
+				{#if !compact}<div class="pr"><span>Saved view</span><div class="seg"><button disabled={rev} onclick={onsavecam}>Save</button><button disabled={!saved || rev} onclick={onresetcam}>Go back to it</button></div></div>{/if}
+			</PopTool>
+			<Tool icon="wireframe" name="Wireframe" key="W" no={mode === 'mesh' ? 'always on for a mesh' : ''} on={wire} onclick={() => (wireUser = !wireUser)} />
+		</ToolGroup>
+		{#if !compact}
+			<ToolGroup name="Select, hide and cut" icon="select" fold={w < 680} on={!!v.view?.elements || !!(v.shown && !v.shown.all)}>
+				<SelectTools {v} no={rev ? 'not on a revolved body' : s.mesh ? '' : 'no mesh'} {active} {onlevel} {mode} {is3d} {onlist} />
+			</ToolGroup>
+		{/if}
+		<ToolGroup name="Shape of the plot" icon="slice" fold={w < 480} on={sliceOn || clipOn || (isoOn && !isoNo)}>
+			<Tool icon="contour" name="Contours" no={flat || quick || (rawField && field?.space === 'DG0' ? 'off for raw cell values' : '')} on={contours} onclick={() => (contoursUser = !contoursUser)} />
+			<Tool icon="field-lines" name={lines?.name ?? 'Field lines'} no={flat || quick || (lines ? '' : 'none for this field')} on={fieldLines} onclick={() => (fieldLines = !fieldLines)} />
+			<PopTool icon="section" name="Section" tip="cuts the body open" no={only3} on={clipOn} ontoggle={() => (clipOn = !clipOn)} help="The half of the space beyond the plane is cut away.">
+				{@render plane(clipAxis, (k) => (clipAxis = k), clipFrac, (x) => (clipFrac = x), 'section')}
+			</PopTool>
+			<PopTool icon="slice" name="Slice" tip="field on a plane" no={cut3 || drawn || (nodal ? '' : 'needs values at nodes')} on={sliceOn} ontoggle={() => (sliceOn = !sliceOn)}>
+				{@render plane(sliceAxis, (k) => (sliceAxis = k), sliceFrac, (x) => (sliceFrac = x), 'slice')}
+			</PopTool>
+			<PopTool icon="isosurface" name="Isosurfaces" no={cut3 || drawn || (nodal ? isoNo : 'needs values at nodes')} on={isoOn} ontoggle={() => (isoOn = !isoOn)} help="Evenly spaced levels inside the colour range.">
+				<div class="pr"><span>Levels</span><input type="number" min="1" max="12" bind:value={isoN} aria-label="Number of isosurfaces" /></div>
+			</PopTool>
+			<PopTool icon="deformation" name="Deformation" no={only3 || none || (hasDisp ? '' : 'no displacement')} on={deformOn} ontoggle={() => (deformOn = !deformOn)}
+				help={`Points are drawn at p + s u${dispPhase === null ? '' : `, with u taken at the phase ${fmt((dispPhase * 180) / Math.PI, 3)} deg (the one of the largest motion, unless a part is chosen)`}. Automatic: the largest displacement is drawn as 10 % of the diagonal of the model, s = ${fmt(autoScale)}.`}>
+				<div class="pr"><span>Scale s</span><input type="number" value={fmt(deform, 3)} aria-label="Deformation scale" onchange={(e) => { const x = Number((e.currentTarget as HTMLInputElement).value); deformUser = Number.isFinite(x) && x >= 0 ? x : null; }} /></div>
+				<div class="pr"><span></span><button class:on={deformUser === null} onclick={() => (deformUser = null)}>Automatic</button></div>
+			</PopTool>
+		</ToolGroup>
+		<ToolGroup name="Copies and full body" icon="copies" fold={w < 770} on={arr.on || rev || mirrored}>
+			<PopTool icon="copies" name="Repeat cells" no={rev ? 'not on a revolved body' : !dirs ? 'no periodic sides' : inResults ? drawn : ''} on={arr.on} ontoggle={() => onarr({ ...arr, on: !arr.on })}
+				help={`Copies of the periodic cell side by side. Floquet: from cell to cell the phase of the wave vector the solution was computed with. ${arr.error || arr.tip}`}>
+				{#each arr.counts as c, i (i)}<div class="pr"><span>{arr.counts.length > 1 ? ['First', 'Second', 'Third'][i] : 'Cells'}</span><input type="number" min="1" max="100" value={c} aria-label={`Copies, direction ${i + 1}`} onchange={(e) => { const x = Math.round(Number((e.currentTarget as HTMLInputElement).value)); if (x >= 1 && x <= 100) onarr({ on: true, phase: arr.phase, counts: arr.counts.map((y, j) => (j === i ? x : y)) }); }} /></div>{/each}
+				<div class="pr"><span>Phase</span><select value={arr.phase} aria-label="Phase of the copies" onchange={(e) => onarr({ on: true, counts: arr.counts, phase: (e.currentTarget as HTMLSelectElement).value as ArrayPhase })}><option value="floquet">Floquet</option><option value="off">none</option><option value="stated" disabled={!arr.stated}>stated wave vector</option></select></div>
+			</PopTool>
+			{#if revNo === null && rev}
+				<PopTool icon="dim-axisym" name="Revolve" on={true}>{@render quarter()}</PopTool>
+			{:else}
+				<PopTool icon="dim-axisym" name="Revolve" tip="section turned about the axis" no={none || (revNo === null ? 'axisymmetric only' : revNo)} on={rev} ontoggle={() => (revUser = !revUser)}>{@render quarter()}</PopTool>
+			{/if}
+			<Tool icon="mirror" name="Mirror" tip="full body from the symmetric part" no={mirrorNo} on={mirrored} onclick={onmirror} />
+		</ToolGroup>
+		{#if !compact}
+			<ToolGroup name="Add to the model" icon="cutline" fold={w < 770} on={tool !== 'none'}>
+				<Tool icon="cutline" name="Cut line" tip={`drag on the picture`} no={flat || (mode === 'mesh' ? 'not on the mesh' : '')} on={tool === 'line'} onclick={() => (tool = tool === 'line' ? 'none' : 'line')} />
+				<Tool icon="cutpoint" name="Cut point" tip="click on the picture" no={flat || (mode === 'mesh' ? 'not on the mesh' : '')} on={tool === 'point'} onclick={() => (tool = tool === 'point' ? 'none' : 'point')} />
+			</ToolGroup>
+		{/if}
+		<ToolGroup name="More" icon="more">
+			<PopTool icon="more" name="More" tip="axes, grid, projection" help={`Axes: ticks along the model box in its length unit. Grid: lengths behind a 3D model. Undeformed: the outline before the load. Band: the lines at the probe value plus and minus the stated share.${shownExpr ? ` A cut line also makes a graph of ${shownExpr}.` : ''} ${mirrorTip} ${lines?.help ?? ''}`}>
+				<div class="pr" class:off={!!flat}><span>Axes</span><div class="seg">{#each [['axes', 'Ticks'], ['scale', 'Bar'], ['none', 'None']] as const as [k, t] (k)}<button disabled={!!flat} class:on={!flat && axes === k} onclick={() => (axes = k)}>{t}</button>{/each}</div></div>
+				<div class="pr" class:off={!!cut3 || compact}><span>Grid</span><button disabled={!!cut3 || compact} class:on={grid} onclick={ongrid}>Lengths behind the model</button></div>
+				<div class="pr" class:off={!!only3}><span>Projection</span><div class="seg"><button disabled={!!only3} class:on={!only3 && !parallel} onclick={() => parallel && onparallel()}>Perspective</button><button disabled={!!only3} class:on={!only3 && parallel} onclick={() => !parallel && onparallel()}>Parallel</button></div></div>
+				<div class="pr" class:off={!!cut3 || !hasDisp || compact}><span>Undeformed</span><button disabled={!!cut3 || !hasDisp || compact} class:on={undeformed} onclick={onundeformed}>Outline</button></div>
+				<div class="pr" class:off={!!bandNo}><span>Band</span><button disabled={!!bandNo} class:on={bandOn && !bandNo} onclick={() => (bandOn = !bandOn)}>{band ? `±${band.rel * 100} % of the probe` : 'At a probe value'}</button></div>
+			</PopTool>
+		</ToolGroup>
 	</div>
-	{#if s.sweep}
-		{@const sw = s.sweep}
-		<select class="ds" value={s.active} onchange={(e) => s.selectPoint(Number((e.currentTarget as HTMLSelectElement).value))}
-			data-tip={`Dataset: point of parametric study ${sw.studyId} (inner study ${sw.innerId}), ${sw.points.length} points over ${sw.axes.map((a) => a.param).join(', ')}; ${sw.done}/${sw.points.length} done. The plot, colorbar, probes and headline numbers show this point`}>
-			{#if s.active < 0 || s.status !== 'solving'}<option value={-1}>{sw.done ? 'base model (spec values)' : 'no dataset yet'}</option>{/if}
-			{#each sw.points as p}<option value={p.index} disabled={!p.held && p.status !== 'solved'}>{p.label} ({p.index + 1}/{sw.points.length}){p.status === 'solved' ? (p.held ? '' : ' (re-solve)') : ` ${p.status}`}</option>{/each}
-		</select>
-	{/if}
-	{#if m2 && !rev && focus && fullBox && (focus[2] - focus[0] < 0.9 * (fullBox[2] - fullBox[0]) || focus[3] - focus[1] < 0.9 * (fullBox[3] - fullBox[1]))}
-		<div class="seg">
-			<button class:on={!frameAll} data-tip="Frame the region of interest (the colour range is taken over it)" onclick={() => (frameAll = false)}>ROI</button>
-			<button class:on={frameAll} data-tip="Frame the whole model (the colour range is taken over all of it)" onclick={() => (frameAll = true)}>All</button>
+	<div class="bar">
+		<div class="vals">
+			{#if !compact}
+				<span class="tool" data-tip={inResults ? 'Plot' : 'Plot: results only'}><select class="s120" disabled={!inResults} aria-label="Plot" value={grp?.id ?? ''} onchange={(e) => onplot?.((e.currentTarget as HTMLSelectElement).value || null)}>
+					<option value="">Quick view</option>
+					{#if grp && !plots.some((p) => p.id === grp.id)}<option value={grp.id}>{grp.label ?? grp.id}</option>{/if}
+					{#each plots as p (p.id)}<option value={p.id}>{p.label}</option>{/each}
+				</select></span>
+				<Tool icon="save-plot" name="Save as plot" tip="adds the quick view to the model" no={drawn || (g2 ? 'is saved' : exprName ? '' : `${fieldLabel || 'this part'} is no field of the solution`)} onclick={saveQuick} />
+			{/if}
+			<span class="tool" data-tip={none || g2 ? `Field: ${none || 'set by the plot'}` : 'Field'}><select class="s120" disabled={!!none || !!g2 || !names.length} aria-label="Field" value={g2 ? 'plot' : entryKey} onchange={(e) => (fieldKey = (e.currentTarget as HTMLSelectElement).value)}>
+				{#if g2}<option value="plot">{plotText}</option>{:else if !cx.entries.length}<option value={entryKey}>field</option>{/if}
+				{#each cx.entries as n (n)}<option value={n}>{n}{cx.groups.has(n) ? ' (complex)' : ''}</option>{/each}
+			</select></span>
+			<span class="tool" data-tip={`Component${quick ? `: ${quick}` : (field?.components ?? 1) > 1 ? '' : ': the field is a scalar'}`}><select class="s80" disabled={!!quick || (field?.components ?? 1) < 2} aria-label="Component" value={(field?.components ?? 1) < 2 ? 'none' : compShown} onchange={(e) => (compUser = Number((e.currentTarget as HTMLSelectElement).value))}>
+				{#if (field?.components ?? 1) < 2}<option value="none">scalar</option>{:else}<option value={-1}>magnitude</option>{#each Array.from({ length: field!.components }, (_, i) => i) as i (i)}<option value={i}>{compName(i)}</option>{/each}{/if}
+			</select></span>
+			<PopTool icon="eigen" name="Part of a complex field" value={pair ? (part === 'inst' ? `${deg}°` : PART_LABEL[part]) : 'real'} width={56} no={quick || (pair ? '' : 'the field is real')} help="The solution is u = Re + i Im with the time factor e^(+jωt). At an instant: Re(u e^(jφ)), φ = ωt. The phase is defined per component. The magnitude of a vector is the norm over its components.">
+				<div class="parts">{#each COMPLEX_PARTS as p (p)}<button class:on={part === p} onclick={() => { part = p; onpart(); if (p !== 'inst' && playing) playing = false; }}><span class="mono">{PART_LABEL[p]}</span><span class="dim">{p === 'inst' ? 'at an instant' : PART_TIP[p].split(' ')[0] === 'phase' ? 'phase' : PART_TIP[p].split(' |')[0]}</span></button>{/each}</div>
+				<div class="pr" class:off={part !== 'inst' || animOn}><span>Phase {part === 'inst' ? `${deg}°` : ''}</span>{#if part === 'inst' && !animOn}<Slider min={0} max={360} step={1} value={deg} label="Phase" oninput={(x) => { playing = false; phase = (x * Math.PI) / 180; }} />{/if}</div>
+			</PopTool>
+			<PopTool icon="colour" name="Colours" tip="map, range, smoothing" no={cb ? '' : inResults ? drawn || 'no values drawn' : 'no values drawn'}
+				help={'Automatic map: viridis, or balance symmetric about zero when both signs carry at least 5 % of the range. Range: smallest to largest value, or the 1st to 99th percentile by area, taken over the region of interest when the view has one. Raw: values per cell flat, values at nodes linear between the points; otherwise the basis of the element is evaluated in every pixel. The probe always shows the exact value. Smoothing r: r² triangles per element, exact at their corners.'}>
+				<div class="pr" class:off={!!g2}><span>Map</span><select disabled={!!g2} value={cmUser} aria-label="Colour map" onchange={(e) => (cmPick = (e.currentTarget as HTMLSelectElement).value as 'auto' | ColormapName)}><option value="auto">auto ({map?.cm ?? 'viridis'})</option>{#each COLORMAPS as c (c)}<option value={c}>{c}{CYCLIC.has(c) ? ' (cyclic)' : ''}</option>{/each}</select></div>
+				<div class="pr" class:off={!!g2}><span>Direction</span><button disabled={!!g2} class:on={cmRev} onclick={() => (cmRev = !cmRev)}>Reversed</button></div>
+				<div class="pr" class:off={!!quick}><span>Range</span><div class="seg"><button disabled={!!quick} class:on={ruleShown === 'full'} onclick={() => (ruleUser = 'full')}>Full</button><button disabled={!!quick} class:on={ruleShown === 'robust'} onclick={() => (ruleUser = 'robust')}>1 to 99 %</button></div></div>
+				<div class="pr" class:off={!!quick || !map?.logOk}><span>Scale</span><div class="seg"><button disabled={!!quick || !map?.logOk} class:on={scaleUser !== 'log'} onclick={() => (scalePick = 'linear')}>Linear</button><button disabled={!!quick || !map?.logOk} class:on={scaleUser === 'log'} onclick={() => (scalePick = 'log')}>Log</button></div></div>
+				<div class="pr" class:off={!!drawn || !!rawNo}><span>Elements</span><button disabled={!!drawn || !!rawNo} class:on={rawField} onclick={() => (rawField = !rawField)}>Raw values</button></div>
+				<div class="pr" class:off={!!drawn || !!flat}><span>Smoothing r</span><div class="seg">{#each [1, 2, 3, 4, 6] as l (l)}<button disabled={!!drawn || !!flat} class:on={!flat && level === l} onclick={() => (level = l)}>{l}</button>{/each}</div></div>
+			</PopTool>
 		</div>
-	{/if}
-	{#if m2 && !rev && mirror && mode !== 'mesh'}
-		<button class:on={mirrored} data-tip={`${mirror.tip}.${mirrored || !mirrorOn ? '' : ` Not mirrored: ${field?.name ?? 'this field'} has no stated parity.`} Display only; the solve uses the reduced model.`} onclick={() => (mirrorOn = !mirrorOn)}>Mirror</button>
-	{/if}
-	{#if !compact}
-		<button class:on={wire} data-tip="Wireframe (W)" onclick={() => (wireUser = !wireUser)} disabled={mode === 'mesh'}>Wire</button>
-		<button data-tip="Zoom extents (F)" onclick={() => fit++}>Fit</button>
-			{#if cb && !g2}
-				<select value={cmUser} data-tip="Colormap. auto: viridis, or the diverging balance map (symmetric about zero) when both signs carry at least 5 % of the range"onchange={(e) => (cmPick = (e.currentTarget as HTMLSelectElement).value as 'auto' | ColormapName)}>
-				<option value="auto">auto ({map?.cm ?? 'viridis'})</option>
-				{#each COLORMAPS as c}<option value={c}>{c}{CYCLIC.has(c) ? ' (cyclic)' : ''}</option>{/each}
-			</select>
-			<button class:on={cmRev} data-tip="Reverse the colormap" onclick={() => (cmRev = !cmRev)}>Reverse</button>
-		{/if}
-		{#if m2 && !rev}
-			<select bind:value={axes} data-tip="Axes: ticks along the model box in the length unit; scale bar; none">
-				<option value="axes">axes</option>
-				<option value="scale">scale bar</option>
-				<option value="none">no axes</option>
-			</select>
-		{/if}
-		{#if is3d && !rev && has3d}
-			<!-- the first (hidden) option shows the current view; every preset, the shown one too, fires a change and the
-			     select returns to the current-view option, so a preset can be applied again (e.g. after a zoom) -->
-			<select value="" onchange={(e) => { const el = e.currentTarget as HTMLSelectElement; setCameraPreset(el.value); el.value = ''; }} data-tip={`Camera preset (z up); a preset looks at the model centre from its direction at the fit distance. ${camNow ? `Now: ${camNow}, ${PRESET_TIP[camNow]}` : 'Now: custom (free orbit or moved look-at point)'}`}>
-				<option value="" disabled hidden>{camNow ?? 'custom'}</option>
-				{#each CAMERA_PRESETS as p}<option value={p} title={PRESET_TIP[p]}>{p}</option>{/each}
-			</select>
-		{/if}
-	{/if}
-		{#if tools && m2 && !rev && (mode === 'results' || mode === 'geometry')}
-			<div class="seg">
-				<button class:on={tool === 'line'} data-tip="Cut line: press, drag and release on the canvas. Creates a Cut Line dataset{shownExpr ? ` and a 1D plot group with a line graph of ${shownExpr}` : ''} (one operation)" onclick={() => (tool = tool === 'line' ? 'none' : 'line')}>Cut line</button>
-				<button class:on={tool === 'point'} data-tip="Cut point: click on the canvas. Creates a Cut Point dataset (one operation)" onclick={() => (tool = tool === 'point' ? 'none' : 'point')}>Cut point</button>
-			</div>
-		{/if}
-		{#if tools && grp}
-			<span class="pg" data-tip={`Drawing plot group ${grp.id} (${grp.type}); its items set field, range, colormap and levels. Quick view returns to the toolbar state`}>{grp.label ?? grp.id}</span>
-			<button data-tip="Back to the quick view (the toolbar state, not in the spec)" onclick={() => onplot?.(null)}>Quick view</button>
-		{:else if tools && mode === 'results' && sol && field && drawable}
-			<button disabled={!exprName} data-tip={exprName ? 'Save the quick view (field, component, step, range rule, colormap, log, contours, wireframe) as a 2D plot group in the spec (one operation)' : `${fieldLabel} is not a solution field: a plot group can show Re, Im or |.| of a complex field`} onclick={saveQuick}>Save as plot group</button>
-		{/if}
-		{#if mode === 'results' && sol && names.length && !g2}
-			{#if cx.entries.length > 1}<select value={entryKey} onchange={(e) => (fieldKey = (e.currentTarget as HTMLSelectElement).value)} data-tip={cx.groups.size ? 'Field. A complex field (driven solve) is one entry; its part is chosen next to it' : 'Field'}>{#each cx.entries as n}<option value={n}>{n}{cx.groups.has(n) ? ' (complex)' : ''}</option>{/each}</select>{/if}
-			{#if pair}<ComplexControls bind:part bind:phase bind:playing slider={!animOn} {onpart} />{/if}
-		{#if drawable}
-			{#if field && field.components > 1}
-					<select bind:value={compUser} data-tip={pair && part === 'arg' && compUser < 0 ? 'Component. The phase is defined per component: magnitude shows the phase of component 0' : pair && compUser < 0 ? 'Component. Magnitude of a complex vector: the norm over the components of the chosen part' : 'Component'}>
-					<option value={-1}>magnitude</option>
-					{#each Array.from({ length: field.components }, (_, i) => i) as i}<option value={i}>{field.name === 'E_rphiz' ? ['r', 'phi', 'z'][i] : i}</option>{/each}
-				</select>
-			{/if}
-			{/if}
-			{#if nSteps > 1}
-				<select bind:value={step} data-tip={sol.steps ? `${sol.steps.kind} step` : 'step'}>
-					{#if !ownSteps.includes(step)}<option value={step} disabled>{stepLabel(step)}: none</option>{/if}
-					{#each ownSteps as i}<option value={i}>{stepLabel(i)}</option>{/each}
-				</select>
-			{/if}
-			{#if drawable}
-			<select bind:value={ruleUser} data-tip="Colour range rule: full = min to max; robust = area-weighted 1st-99th percentile (values outside saturate). Over the view box when the view has one, else the whole mesh">
-				<option value="full">range: full</option>
-				<option value="robust">range: p1-99</option>
-			</select>
-			{#if map?.logOk}<button class:on={scaleUser === 'log'} data-tip="Logarithmic colour scale (the data span more than two decades)"onclick={() => (scalePick = scalePick === 'log' ? 'linear' : 'log')}>Log</button>{/if}
-			{#if m2 && !rev}
-				{#if field?.space !== 'DG0' || !rawField}<button class:on={contours} data-tip="Contour lines at the colorbar ticks" onclick={() => (contoursUser = !contoursUser)}>Contours</button>{/if}
-				<button class:on={rawField} data-tip={`Raw element field: per-cell values flat, nodal values linear between the lattice points. Off: the element basis is evaluated per pixel${field?.space === 'DG0' ? '; per-cell values recovered to the element corners (area-weighted mean within each domain)' : ''}. The probe always shows the exact FE value`} onclick={() => (rawField = !rawField)}>Raw</button>
-				{#if band && field?.name === band.field && probePts.some((q) => q.id === band.probe)}<button class:on={bandOn} data-tip={band.tip} onclick={() => (bandOn = !bandOn)}>±{band.rel * 100} %</button>{/if}
-				{#if fluxField}<button class:on={fieldLines} data-tip={`Heat flux lines: tangent to q = -k grad T, traced from the boundary where heat enters, seeded at equal inflow so each line carries the same heat (line density follows |q|); arrows point downstream${flux ? `. ${flux.n} lines` : ''}`} onclick={() => (fieldLines = !fieldLines)}>Flux lines</button>{/if}
-				{#if aphi}<button class:on={fieldLines} data-tip="Magnetic field lines: contours of the flux function r A_phi at equal flux steps (line density follows |B|)" onclick={() => (fieldLines = !fieldLines)}>Field lines</button>{/if}
-				{#if !compact}
-					<select bind:value={level} data-tip="Smoothing: refined lattice level r (r^2 sub-triangles per element, exact FE values at the lattice points)">
-						{#each [1, 2, 3, 4, 6] as l}<option value={l}>r {l}</option>{/each}
-					</select>
+		<div class="vals">
+			<span class="tool" data-tip={`${sol?.steps ? { eigen: 'Mode', freq: 'Frequency', time: 'Time' }[sol.steps.kind as string] ?? 'Step' : 'Step'}${none ? `: ${none}` : nSteps < 2 ? ': one solution' : g2 ? ': set by the plot' : ''}`}><select class="s120" disabled={!!none || !!g2 || nSteps < 2} aria-label="Step" value={nSteps > 1 ? stepShown : 0} onchange={(e) => (step = Number((e.currentTarget as HTMLSelectElement).value))}>
+				{#if none || nSteps < 2}<option value={nSteps > 1 ? stepShown : 0}>{none || !sol?.steps ? 'step' : stepLabel(stepShown)}</option>
+				{:else}
+					{#if !ownSteps.includes(stepShown)}<option value={stepShown} disabled>{stepLabel(stepShown)}{g2 ? '' : ': none'}</option>{/if}
+					{#each ownSteps as i (i)}<option value={i}>{stepLabel(i)}</option>{/each}
 				{/if}
+			</select></span>
+			{#if !compact}
+				<span class="tool" data-tip={sw ? `Point of the sweep: ${sw.done} of ${sw.points.length} solved` : 'Point of a sweep: no sweep solved'}><select class="s120" disabled={!sw} aria-label="Point of the sweep" value={sw ? s.active : 0} onchange={(e) => s.selectPoint(Number((e.currentTarget as HTMLSelectElement).value))}>
+					{#if !sw}<option value={0}>sweep</option>
+					{:else}
+						{#if s.active < 0 || s.status !== 'solving'}<option value={-1}>{sw.done ? 'model as written' : 'none solved yet'}</option>{/if}
+						{#each sw.points as p (p.index)}<option value={p.index} disabled={!p.held && p.status !== 'solved'}>{p.label} ({p.index + 1}/{sw.points.length}){p.status === 'solved' ? (p.held ? '' : ' (solve again)') : ` ${p.status}`}</option>{/each}
+					{/if}
+				</select></span>
 			{/if}
-		{/if}
-	{/if}
-		{#if mode === 'results' && sol && revNo !== null}<button class:on={rev} disabled={!!revNo} data-tip={revNo || 'The (r, z) result turned about the axis, with a cut-out quarter'} onclick={() => (revUser = !revUser)}>Revolve</button>{/if}
-		{#if mode === 'results' && sol && canAnimate}<button class:on={animOn} data-tip={animOn ? 'End the animation' : 'Animate: one period of the oscillation, solved steps, a swept parameter (Space)'} onclick={ontoggle}>Animate</button>{/if}
-		{#if mode === 'results' && wave && sol}
-			<div class="seg">
-				{#if hasS}<button class:on={inset === 'sparams'} data-tip="S-parameters of the ports vs frequency (|S| in dB, phase)" onclick={() => (inset = inset === 'sparams' ? 'none' : 'sparams')}>S-params</button>{/if}
-				{#if hasBands}<button class:on={inset === 'bands'} data-tip="Band diagram: eigenfrequencies along the wave-vector path" onclick={() => (inset = inset === 'bands' ? 'none' : 'bands')}>Bands</button>{/if}
-				{#if hasFF}<button class:on={inset === 'farfield'} data-tip="Far field: 2D scattering width σ2D(φ) at the shown frequency (polar)" onclick={() => (inset = inset === 'farfield' ? 'none' : 'farfield')}>Far field</button>{/if}
-			</div>
-		{/if}
-		{#if g2 && mode === 'results' && sol && drawable && m2 && !rev}
-			<button class:on={rawField} data-tip="Raw element field (off: the element basis evaluated per pixel). The probe always shows the exact value" onclick={() => (rawField = !rawField)}>Raw</button>
-			{#if !compact}<select bind:value={level} data-tip="Smoothing: refined lattice level r">{#each [1, 2, 3, 4, 6] as l}<option value={l}>r {l}</option>{/each}</select>{/if}
-		{/if}
-		{#if is3d && !rev && mode === 'results' && sol && drawable && mesh?.cells.type === 'tet10'}
-		<button class:on={rawField} data-tip="Raw: values linear between the 6 nodes of each exterior tet10 face (4 sub-triangles). Off: the face's P2 basis evaluated per pixel. The colour range is taken over the nodal values" onclick={() => (rawField = !rawField)}>Raw</button>
-	{/if}
+			<Tool icon="animate" name={animOn ? 'End the animation' : 'Animate'} key={animOn ? '' : 'Space'} no={none || (canAnimate ? '' : 'nothing moves here')} on={animOn} onclick={ontoggle} />
+			<PopTool icon="linegraph" name="Curves" tip="S-parameters, bands, far field" no={none || (hasS || hasBands || hasFF ? '' : 'none in this model')} on={inset !== 'none'} help="S-parameters of the ports against frequency, in dB or as a phase. Band diagram: frequencies of the modes along the path of wave vectors. Far field: scattering width in 2D against the angle, at the shown frequency.">
+				{#snippet children(close)}{#each curves as [k, t, has] (k)}<button disabled={!has} class:on={inset === k} onclick={() => { inset = inset === k ? 'none' : k; close(); }}>{t}</button>{/each}{/snippet}
+			</PopTool>
+		</div>
+	</div>
+</div>
+
+{#snippet plane(axis: number, setAxis: (k: 0 | 1 | 2) => void, at: number, setAt: (x: number) => void, what: string)}
+	<div class="pr"><span>Axis</span><div class="seg">{#each AXIS3 as a, i (a)}<button class:on={axis === i} onclick={() => setAxis(i as 0 | 1 | 2)}>{a}</button>{/each}</div></div>
+	<div class="pr"><span>Position {fmt(at, 2)}</span><Slider min={0} max={1} step={0.005} value={at} label={`Position of the ${what}`} oninput={setAt} /></div>
+{/snippet}
+{#snippet quarter()}<div class="pr"><span>Quarter</span><button class:on={cutaway} onclick={() => (cutaway = !cutaway)}>Cut out</button></div>{/snippet}
 
 <style>
-	.ds { max-width: 260px; border-color: var(--warn); }
-	.pg { font: 11px var(--mono); color: var(--ink); background: var(--sel); padding: 0 6px; height: var(--ctl); display: inline-flex; align-items: center; }
+	.bars { display: flex; flex-direction: column; gap: 3px; width: 100%; pointer-events: none; }
+	.bar { display: flex; gap: 6px; }
+	.bar > :global(*) { pointer-events: auto; }
+	.vals { display: flex; gap: 3px; min-width: 0; }
+	.vals > :global(*) { pointer-events: auto; }
+	select:disabled { color: color-mix(in srgb, var(--ink-3) 60%, transparent); opacity: 1; pointer-events: none; }
+	.vals .tool { flex: 0 1 auto; min-width: 0; background: var(--bg); }
+	.s120 { width: 120px; }
+	.s80 { width: 84px; }
+	.vals select { text-overflow: ellipsis; }
+	.cams { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+	.cams button { padding: 0 2px; }
+	.parts { display: flex; flex-direction: column; }
+	.parts button { display: grid; grid-template-columns: 74px 1fr; text-align: left; border: 0; background: transparent; }
+	.parts button:hover { background: var(--hover); }
+	.parts button.on { background: var(--active); }
+	.parts button.on .dim { color: inherit; }
+	/* narrow view: the values take two rows */
+	.narrow .bar:last-child { flex-wrap: wrap; row-gap: 3px; }
+	.narrow .vals { flex: 1 1 100%; }
+	.narrow .vals .tool:has(select) { flex: 1 1 60px; }
+	.narrow .vals select { width: 100%; }
 </style>

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { fieldMaterial, lineMaterial, waveMaterial, waveUniforms, WAVE_MODES, type FieldUniforms } from './field-material';
 import { p2Fill, p2Groups, type Drawable } from './viewer3d';
+import { drawHex } from '../ui/palette';
 import type { WaveMode } from './renderer2d';
 
 export interface Repeat3D {
@@ -37,10 +38,10 @@ export class RepeatSet {
 			field: () => fieldMaterial(lut, u, { normals: true, p2: true, inst: true }),
 			region: () => fieldMaterial(regionLut, ur, { normals: true, inst: true }),
 			cut: () => fieldMaterial(lut, u, { clip: false, inst: true }),
-			line: () => lineMaterial(u, 0xe8e8e8, 0.32, {}),
+			line: () => lineMaterial(u, drawHex(), 0.32, {}),
 			wave: () => waveMaterial(lut, u, this.w, { normals: true }),
 			waveCut: () => waveMaterial(lut, u, this.w, { clip: false }),
-			waveLine: () => lineMaterial(u, 0xe8e8e8, 0.32, { wave: this.w })
+			waveLine: () => lineMaterial(u, drawHex(), 0.32, { wave: this.w })
 		};
 		this.surf = new THREE.Mesh(new THREE.InstancedBufferGeometry());
 		this.wire = new THREE.LineSegments(new THREE.InstancedBufferGeometry());

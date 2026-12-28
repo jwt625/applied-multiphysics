@@ -2,6 +2,7 @@
 // One loop of the shown plot as a GIF (lane array-and-animate, 2026-12-27). Each frame is the drawing on the screen: the
 // graphics canvas redrawn at that frame, the overlay (axes, outlines, labels) with its styles, and the colour bar. The
 // encoder runs in a worker (gif.worker.ts).
+import { alpha, token } from '../ui/palette.ts';
 import { paintGraphics } from './capture';
 import type { FromGif, ToGif } from './gif.worker';
 
@@ -53,13 +54,13 @@ export class GifRecorder {
 		const imgs: Array<[HTMLImageElement, readonly [number, number, number, number]]> = [];
 		for (const s of root.querySelectorAll<SVGSVGElement>('.stage svg')) imgs.push([await overlay(s, this.last), at(s)]);
 		g.setTransform(k, 0, 0, k, 0, -this.top * k);
-		g.fillStyle = '#0d0d0d';
+		g.fillStyle = token('--bg');
 		g.fillRect(0, this.top, R.width, R.height);
 		const canvas = root.querySelector<HTMLCanvasElement>('.stage canvas');
 		if (!canvas || !paintGraphics((c) => g.drawImage(c, ...at(canvas)))) throw new Error('the drawing cannot be read');
 		for (const [i, r] of imgs) g.drawImage(i, ...r);
 		this.bar(at);
-		if (label) { g.font = '12px ui-monospace, Menlo, Consolas, monospace'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillStyle = '#c9c8c2'; g.fillText(label, 10, this.top + 6); }
+		if (label) { g.font = '12px ui-monospace, Menlo, Consolas, monospace'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillStyle = token('--ink-2'); g.fillText(label, 10, this.top + 6); }
 		const d = g.getImageData(0, 0, cv.width, cv.height).data;
 		this.worker.postMessage({ type: 'frame', width: cv.width, height: cv.height, data: d.buffer } satisfies ToGif, [d.buffer]);
 		if (this.failed) throw new Error(this.failed);
@@ -72,7 +73,7 @@ export class GifRecorder {
 		const [cx, cy, cw, ch] = at(cb), H = cy + ch;
 		// the bar beside the plot starts below the part that is left out; one along the bottom stays as it is
 		const fy = cy < this.top ? (y: number) => this.top + (y * (H - this.top)) / H : (y: number) => y;
-		g.fillStyle = '#0d0d0d'; g.fillRect(cx, cy, cw, ch);
+		g.fillStyle = token('--bg'); g.fillRect(cx, cy, cw, ch);
 		const text = (e: Element) => { const [x, y, , h] = at(e), st = getComputedStyle(e); if (!h) return; g.font = `${st.fontSize} ${st.fontFamily}`; g.fillStyle = st.color; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(e.textContent ?? '', x, fy(y + h / 2)); };
 		const lab = cb.querySelector('.lab');
 		if (lab) text(lab);
@@ -83,7 +84,7 @@ export class GifRecorder {
 			const gr = v ? g.createLinearGradient(0, y + h, 0, y) : g.createLinearGradient(x, 0, x + w, 0);
 			stops.forEach((m, i) => gr.addColorStop(m[2] !== undefined ? Number(m[2]) / 100 : i / Math.max(1, stops.length - 1), m[1]!));
 			g.fillStyle = gr; g.fillRect(x, y, w, h);
-			g.fillStyle = 'rgba(13, 13, 13, 0.55)';
+			g.fillStyle = alpha(token('--bg'), 0.55);
 			for (const l of b.querySelectorAll('.lvl, .lvlh')) { const [lx, ly, lw, lh] = at(l); g.fillRect(lx, fy(ly), Math.max(1, lw), Math.max(1, lh)); }
 			for (const t of b.querySelectorAll('.tick, .tickh')) { const [tx, ty, tw, th] = at(t); g.fillStyle = getComputedStyle(t).borderTopColor; g.fillRect(tx, fy(ty), Math.max(1, tw), Math.max(1, th)); const n = t.querySelector('span'); if (n) text(n); }
 		}

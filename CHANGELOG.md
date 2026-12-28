@@ -3,6 +3,14 @@
 One entry per release of the site, newest first. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
+- The toolbar above the view keeps every control at the same place in all modes, before and after a solve. What does not apply is grey and says why. Icons replace words; the name appears after one second, or at once with the keyboard.
+- Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.
+- Play has a list of all its views in the header.
+- Selected faces and edges are yellow between dark lines, visible on every field.
+
 ## 0.2.6 - 2026-12-27
 
 - 2D waves: ports driven together, each with its power and phase; one study over several directions of a plane wave; scattering through an absorbing circle, with its accuracy stated.

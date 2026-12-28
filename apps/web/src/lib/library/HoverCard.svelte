@@ -104,7 +104,7 @@
 {/if}
 
 <style>
-	.hc { position: fixed; z-index: 1000; width: 336px; max-width: calc(100vw - 8px); padding: 7px 9px 8px; background: var(--pop); color: var(--ink); border: 1px solid var(--border); font-size: 11px; line-height: 1.4; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+	.hc { position: fixed; z-index: 1000; width: 336px; max-width: calc(100vw - 8px); padding: 7px 9px 8px; background: var(--pop); color: var(--ink); border: 1px solid var(--border); font-size: 11px; line-height: 1.4; pointer-events: none; box-shadow: 0 2px 8px var(--shadow); }
 	.t { font-weight: 600; font-size: 12px; margin-bottom: 5px; }
 	.ph { display: grid; grid-template-columns: 16px 1fr; column-gap: 7px; row-gap: 2px; align-items: center; }
 	.k { display: flex; justify-content: center; height: 12px; align-items: center; color: var(--ink-3); transform: rotate(90deg); }

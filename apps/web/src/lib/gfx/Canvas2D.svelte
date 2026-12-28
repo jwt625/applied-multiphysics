@@ -7,6 +7,7 @@
 	// Results (DevLog-027): a draw tool ('line': press-drag-release, 'point': click) reports world points instead of
 	// panning; overlays for coloured boundary lines (plot2d line item), arrows (arrow surface) and dataset guides (cut
 	// lines and cut points, dashed, labelled).
+	import { token } from '../ui/palette';
 	import { onMount, untrack } from 'svelte';
 	import { Renderer2D, type Layer2D, type Strokes2D, type View2D } from './renderer2d';
 	import { grabCanvas, registerCapture } from './capture';
@@ -32,7 +33,7 @@
 		layers,
 		strokes = null,
 		bbox,
-		background = '#0d0d0d',
+		background = token('--bg'),
 		fitKey = 0,
 		handles = [],
 		onhover,
@@ -405,9 +406,10 @@
 	<svg class="ov" width={w} height={h}>
 		{#if flowPath}<path class="fl" d={flowPath} /><path class="fm" d={flowMarks} />{/if}
 		{#if linePath}<path class="ln" d={linePath} />{/if}
-		{#if hiPath}<path class="hl" d={hiPath} />{/if}
-		{#if hovPath}<path class="hv" d={hovPath} />{/if}
-		{#if selPath}<path class="sl" d={selPath} />{/if}
+		<!-- picked: yellow between dark lines, which hold it against every colour of a field -->
+		{#if hiPath}<path class="eg" d={hiPath} /><path class="hl" d={hiPath} />{/if}
+		{#if hovPath}<path class="eg thin" d={hovPath} /><path class="hv" d={hovPath} />{/if}
+		{#if selPath}<path class="eg" d={selPath} /><path class="sl" d={selPath} />{/if}
 		{#each dots as d}{@const q = toPx(d.x, d.y)}<rect class="dot" x={q.px - 3.5} y={q.py - 3.5} width="7" height="7" style:fill={d.color} data-tip={d.tip} />{/each}
 		{#each colorPaths as c, k (k)}<path class="cl" d={c.d} style:stroke={c.color} />{/each}
 		{#if arrowPath}<path class="ar" d={arrowPath} />{/if}
@@ -435,7 +437,7 @@
 			{#if g.seg}
 				{@const a = toPx(g.seg[0], g.seg[1])}
 				{@const b = toPx(g.seg[2], g.seg[3])}
-				<g class="gd" class:on={g.on} data-tip={g.tip}><line x1={a.px} y1={a.py} x2={b.px} y2={b.py} /><line class="hit" x1={a.px} y1={a.py} x2={b.px} y2={b.py} /><text x={t.x} y={t.y} text-anchor={t.anchor}>{g.label}</text></g>
+				<g class="gd" class:on={g.on} data-tip={g.tip}><line class="eg thin" x1={a.px} y1={a.py} x2={b.px} y2={b.py} /><line x1={a.px} y1={a.py} x2={b.px} y2={b.py} /><line class="hit" x1={a.px} y1={a.py} x2={b.px} y2={b.py} /><text x={t.x} y={t.y} text-anchor={t.anchor}>{g.label}</text></g>
 			{:else if g.pt}
 				{@const a = toPx(g.pt[0], g.pt[1])}
 				<g class="gd" class:on={g.on} data-tip={g.tip}><path d="M{a.px - 4} {a.py - 4}L{a.px + 4} {a.py + 4}M{a.px - 4} {a.py + 4}L{a.px + 4} {a.py - 4}" /><text x={t.x} y={t.y} text-anchor={t.anchor}>{g.label}</text></g>
@@ -444,7 +446,7 @@
 		{#if drag?.kind === 'draw'}
 			{@const a = toPx(drag.p0.x, drag.p0.y)}
 			{@const b = toPx(drag.p1.x, drag.p1.y)}
-			{#if draw === 'line'}<line class="rub" x1={a.px} y1={a.py} x2={b.px} y2={b.py} />{:else}<circle class="rub" cx={a.px} cy={a.py} r="4" />{/if}
+			{#if draw === 'line'}<line class="eg thin" x1={a.px} y1={a.py} x2={b.px} y2={b.py} /><line class="rub" x1={a.px} y1={a.py} x2={b.px} y2={b.py} />{:else}<circle class="rub" cx={a.px} cy={a.py} r="4" />{/if}
 		{/if}
 		{#each markers as mk, i}
 			{@const p = toPx(mk.x, mk.y)}
@@ -479,38 +481,41 @@
 	.host.drawing { cursor: cell; }
 	canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 	.ov { position: absolute; inset: 0; pointer-events: none; }
-	.hd { fill: rgba(57, 135, 229, 0.25); stroke: #8ab8f0; stroke-width: 1.5; pointer-events: all; cursor: grab; }
-	.hd:hover { fill: rgba(57, 135, 229, 0.6); }
-	.fl { fill: none; stroke: #f2f1ec; stroke-width: 1.1; opacity: 0.62; }
-	.fm { fill: none; stroke: #f2f1ec; stroke-width: 1.3; opacity: 0.85; }
-	.ln { fill: none; stroke: #e8e8e8; stroke-width: 1; opacity: 0.85; }
-	.hl { fill: none; stroke: #e0a526; stroke-width: 3; }
-	.hv { fill: none; stroke: #9ec5f4; stroke-width: 2.5; }
-	.sl { fill: none; stroke: var(--accent); stroke-width: 3; }
-	.dot { stroke: #0d0d0d; stroke-width: 1; pointer-events: all; }
+	.hd { fill: color-mix(in srgb, var(--pick) 25%, transparent); stroke: var(--pick); stroke-width: 1.5; pointer-events: all; cursor: grab; }
+	.hd:hover { fill: color-mix(in srgb, var(--pick) 60%, transparent); }
+	.fl { fill: none; stroke: var(--ink); stroke-width: 1.1; opacity: 0.62; }
+	.fm { fill: none; stroke: var(--ink); stroke-width: 1.3; opacity: 0.85; }
+	.ln { fill: none; stroke: var(--draw); stroke-width: 1; opacity: 0.85; }
+	.hl { fill: none; stroke: var(--pick); stroke-width: 3; }
+	.hv { fill: none; stroke: var(--pick); stroke-width: 2; }
+	.eg, .gd line.eg { fill: none; stroke: var(--pick-edge); stroke-width: 6; stroke-dasharray: none; }
+	.eg.thin, .gd line.eg.thin { stroke-width: 4.5; }
+	.hd, .ring, circle.rub, .pr .mkx, .pr .mkr, .gd path { filter: drop-shadow(0 0 0.8px var(--pick-edge)) drop-shadow(0 0 0.8px var(--pick-edge)); }
+	.sl { fill: none; stroke: var(--pick); stroke-width: 3; }
+	.dot { stroke: var(--bg); stroke-width: 1; pointer-events: all; }
 	.mk { pointer-events: all; shape-rendering: crispEdges; }
-	.mkx { stroke: #f2f1ec; stroke-width: 1; fill: none; }
-	.mkr { fill: none; stroke: #f2f1ec; stroke-width: 1; }
-	.mkl { stroke: rgba(242, 241, 236, 0.7); stroke-width: 1; fill: none; shape-rendering: auto; }
-	.mkb { fill: rgba(13, 13, 13, 0.82); stroke: rgba(242, 241, 236, 0.35); stroke-width: 1; }
-	.mk text { fill: #f2f1ec; font: 11px var(--mono); shape-rendering: auto; }
-	.pr .mkx, .pr .mkr { stroke: #e0a526; }
-	.pr .mkb { stroke: rgba(224, 165, 38, 0.6); }
-	.pr text { fill: #f0c76a; }
+	.mkx { stroke: var(--ink); stroke-width: 1; fill: none; }
+	.mkr { fill: none; stroke: var(--ink); stroke-width: 1; }
+	.mkl { stroke: color-mix(in srgb, var(--ink) 70%, transparent); stroke-width: 1; fill: none; shape-rendering: auto; }
+	.mkb { fill: color-mix(in srgb, var(--bg) 82%, transparent); stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 1; }
+	.mk text { fill: var(--ink); font: 11px var(--mono); shape-rendering: auto; }
+	.pr .mkx, .pr .mkr { stroke: var(--pick); }
+	.pr .mkb { stroke: color-mix(in srgb, var(--pick) 60%, transparent); }
+	.pr text { fill: var(--pick); }
 	.cl { fill: none; stroke-width: 3; stroke-linecap: round; }
-	.ar { fill: none; stroke: #f2f1ec; stroke-width: 1.1; opacity: 0.9; }
+	.ar { fill: none; stroke: var(--ink); stroke-width: 1.1; opacity: 0.9; }
 	.gd { pointer-events: all; }
-	.gd line, .gd path { stroke: #e0a526; stroke-width: 1.2; stroke-dasharray: 5 3; fill: none; }
+	.gd line, .gd path { stroke: var(--pick); stroke-width: 1.2; stroke-dasharray: 5 3; fill: none; }
 	.gd line.hit { stroke: transparent; stroke-width: 9; stroke-dasharray: none; }
-	.gd.on line:not(.hit), .gd.on path { stroke-width: 2; stroke-dasharray: none; }
-	.gd text { fill: #f0c76a; font: 10px var(--mono); }
-	.bx rect { fill: none; stroke: #8ab8f0; stroke-width: 1; stroke-dasharray: 6 4; opacity: 0.8; }
-	.bx text { fill: #8ab8f0; font: 10px var(--mono); }
+	.gd.on line:not(.hit, .eg), .gd.on path { stroke-width: 2; stroke-dasharray: none; }
+	.gd text { fill: var(--pick); font: 10px var(--mono); paint-order: stroke; stroke: var(--pick-edge); stroke-width: 3px; }
+	.bx rect { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 6 4; opacity: 0.8; }
+	.bx text { fill: var(--ink-2); font: 10px var(--mono); }
 	.bx { pointer-events: all; }
-	.ax path, .sb path { stroke: rgba(242, 241, 236, 0.55); stroke-width: 1; fill: none; shape-rendering: crispEdges; }
-	.ax text, .sb text { fill: var(--ink-2); font: 10px var(--mono); paint-order: stroke; stroke: rgba(13, 13, 13, 0.8); stroke-width: 3px; }
+	.ax path, .sb path { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 1; fill: none; shape-rendering: crispEdges; }
+	.ax text, .sb text { fill: var(--ink-2); font: 10px var(--mono); paint-order: stroke; stroke: color-mix(in srgb, var(--bg) 80%, transparent); stroke-width: 3px; }
 	.ax text.an { fill: var(--ink-3); }
-	.rub { fill: none; stroke: #8ab8f0; stroke-width: 1.5; stroke-dasharray: 4 3; }
-	.ring { fill: none; stroke: #8ab8f0; stroke-width: 1; stroke-dasharray: 4 3; }
+	.rub { fill: none; stroke: var(--pick); stroke-width: 1.5; stroke-dasharray: 4 3; }
+	.ring { fill: none; stroke: var(--pick); stroke-width: 1; stroke-dasharray: 4 3; }
 	.fail { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); }
 </style>

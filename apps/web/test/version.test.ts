@@ -10,6 +10,8 @@ const version = (f: string) => (JSON.parse(read(f)) as { version: string }).vers
 
 test('version: package files and changelog agree, entries fall in number and date', () => {
 	const entries = [...read('CHANGELOG.md').matchAll(/^## (.*)$/gm)].map((m) => m[1]!);
+	// lines of a branch without a number yet stand on top; the merge asks for the number
+	if (entries[0] === 'Unreleased') entries.shift();
 	const parsed = entries.map((e) => /^(\d+)\.(\d+)\.(\d+) - (\d{4}-\d{2}-\d{2})$/.exec(e) ?? assert.fail(`CHANGELOG.md heading: ${e}`));
 	assert.equal(version('package.json'), entries[0]!.split(' ')[0]);
 	assert.equal(version('apps/web/package.json'), version('package.json'));

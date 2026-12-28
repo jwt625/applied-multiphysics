@@ -22,22 +22,24 @@ export function onTap(tap: (e: PointerEvent, from: Element | null) => void): () 
 	return () => { removeEventListener('pointerdown', down, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', cancel, true); };
 }
 
-/** closes the text that is open now */
-let current: (() => void) | null = null;
+/** what is open now; a box opened from inside another one stands on it and closes first */
+const open: Array<{ close: () => void; holds: (n: Node | null) => boolean }> = [];
 
 /** Keeps a text open until a tap or click outside `inside`, Escape, or the opening of another one; returns the clean-up.
  *  A finger that scrolls the page leaves it open; a mouse button closes it as soon as it is pressed. */
 export function keepOpen(inside: () => Array<Element | null | undefined>, close: () => void): () => void {
-	if (current && current !== close) current();
-	current = close;
 	const outside = (n: EventTarget | null) => !inside().some((x) => x?.contains(n as Node | null));
+	const me = { close, holds: (n: Node | null) => !outside(n) }, from = inside()[0] ?? null;
+	while (open.length && open.at(-1)!.close !== close && !open.at(-1)!.holds(from)) { const had = open.at(-1)!; had.close(); if (open.at(-1) === had) open.pop(); }
+	open.push(me);
 	const press = (e: PointerEvent) => { if (e.pointerType === 'mouse' && outside(e.target)) close(); };
-	const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+	const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && open.at(-1) === me) { e.stopImmediatePropagation(); close(); } };
 	const offTap = onTap((_, from) => { if (outside(from)) close(); });
 	addEventListener('pointerdown', press, true);
 	document.addEventListener('keydown', key);
 	return () => {
-		if (current === close) current = null;
+		const at = open.indexOf(me);
+		if (at >= 0) open.splice(at, 1);
 		offTap();
 		removeEventListener('pointerdown', press, true);
 		document.removeEventListener('keydown', key);
