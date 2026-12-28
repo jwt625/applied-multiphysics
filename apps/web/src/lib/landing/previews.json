@@ -402,6 +402,21 @@
    "solveMs": 3851,
    "plot": "p_mode"
   },
+  "coax-cavity-rod": {
+   "hash": "72b004895b0cba715a31d0d1ea2b4159c798edfce0c124cd6c8e699881cda8a3",
+   "materials": "",
+   "engine": "f96ed3314d44",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coax-cavity-rod-geom.webp",
+    "mesh": "coax-cavity-rod-mesh.webp",
+    "result": "coax-cavity-rod-result.webp"
+   },
+   "status": "solved",
+   "cells": 16416,
+   "solveMs": 12485,
+   "plot": "quarter"
+  },
   "coax-line": {
    "hash": "b3f9dd376d54291016c7f053a876d5688eafa4a2db2467e5b233aa9ed4ecaffe",
    "materials": "",
@@ -461,6 +476,21 @@
    "cells": 16564,
    "solveMs": 1229,
    "plot": "current"
+  },
+  "coplanar-line-two-ports": {
+   "hash": "fed5e1db20020bbf6e4fe8f0d9d7321735075621821471e13f19300dad08838a",
+   "materials": "",
+   "engine": "f96ed3314d44",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coplanar-line-two-ports-geom.webp",
+    "mesh": "coplanar-line-two-ports-mesh.webp",
+    "result": "coplanar-line-two-ports-result.webp"
+   },
+   "status": "solved",
+   "cells": 13650,
+   "solveMs": 5464,
+   "plot": "field"
   },
   "coplanar-rings": {
    "hash": "2c86c9d13e0e9b6401fff579806d52f62ee525685ca8d7f0e4995edf36574b5c",
@@ -749,6 +779,21 @@
    "cells": 14827,
    "solveMs": 2092,
    "plot": "T_map"
+  },
+  "drilled-cavity": {
+   "hash": "52cd049406fdbd865edcf7ec6525fa482b05d265c89d73c859e5e34618133c1e",
+   "materials": "",
+   "engine": "bf13bc31fb98",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "drilled-cavity-geom.webp",
+    "mesh": "drilled-cavity-mesh.webp",
+    "result": "drilled-cavity-result.webp"
+   },
+   "status": "solved",
+   "cells": 27534,
+   "solveMs": 11999,
+   "plot": "wave_3"
   },
   "eddy-hollow-cylinder": {
    "hash": "ab44f025e12d3608826fc5017bbf6261f591474a706c0bc44fc39a9980ffa603",
@@ -1282,6 +1327,21 @@
    "solveMs": 2419,
    "plot": "E_map"
   },
+  "ln-beam-cavity": {
+   "hash": "c964cb940ffb2d1e4ab00bda6df76715114c11dc3812ddcb48ba9636d415e70f",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "32a957d4e601",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-beam-cavity-geom.webp",
+    "mesh": "ln-beam-cavity-mesh.webp",
+    "result": "ln-beam-cavity-result.webp"
+   },
+   "status": "solved",
+   "cells": 14472,
+   "solveMs": 14769,
+   "plot": "light_confined"
+  },
   "ln-beam-light-and-motion": {
    "hash": "1b8e5bdc67d3521715b1d84d864dea0aa2d058f895203d91e42ce3db23cfcf5a",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -1463,6 +1523,21 @@
    "solveMs": 2794,
    "plot": "tilt_height"
   },
+  "loop-gap-resonator": {
+   "hash": "b968beac12d9247650da6e10446ac6ab57d1b1b57f0cbba46cfe81d6341c9e42",
+   "materials": "",
+   "engine": "bf13bc31fb98",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "loop-gap-resonator-geom.webp",
+    "mesh": "loop-gap-resonator-mesh.webp",
+    "result": "loop-gap-resonator-result.webp"
+   },
+   "status": "solved",
+   "cells": 13230,
+   "solveMs": 9720,
+   "plot": "gap_cut"
+  },
   "lvdt-voice-coil": {
    "hash": "b5e31897970c3d1e89024eb32dd26d9d16ef708fe12bf3d8b9302cc645a58853",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
@@ -1599,6 +1674,21 @@
    "cells": 5563,
    "solveMs": 352,
    "plot": "V_map"
+  },
+  "microwave-oven-box": {
+   "hash": "19d8e755c9703c1e54e3d69189a363a4b57ae2069e14fc31adfe6dce6d1e05b3",
+   "materials": "",
+   "engine": "f96ed3314d44",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "microwave-oven-box-geom.webp",
+    "mesh": "microwave-oven-box-mesh.webp",
+    "result": "microwave-oven-box-result.webp"
+   },
+   "status": "solved",
+   "cells": 1152,
+   "solveMs": 8769,
+   "plot": "high"
   },
   "mmi-1x2-splitter": {
    "hash": "b615bd9b5f232cd369e99fd18c99e55b107117e89a258c71fe7a4072e9a2bbfb",
@@ -1875,6 +1965,21 @@
    "cells": 27600,
    "solveMs": 31492,
    "plot": "u_along"
+  },
+  "open-coax-end-with-pin": {
+   "hash": "7a99c1470105f447aa24aa2159c1b1b9d5bd7ca939b2dd47fa3e2014e916be53",
+   "materials": "",
+   "engine": "f96ed3314d44",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "open-coax-end-with-pin-geom.webp",
+    "mesh": "open-coax-end-with-pin-mesh.webp",
+    "result": "open-coax-end-with-pin-result.webp"
+   },
+   "status": "solved",
+   "cells": 9400,
+   "solveMs": 6152,
+   "plot": "field"
   },
   "open-ring-resonator": {
    "hash": "7ea8aa8b8a14d54c1bbd0be103986ed73d2621f08c9dc90c732fb3d31d26a7e1",
@@ -3077,6 +3182,21 @@
    "solveMs": 728,
    "plot": "T_steady"
   },
+  "tethered-silicon-block": {
+   "hash": "59b0ce942d5e236029689c211315a2ed38fa65d1742d9c8f46b631584ba3c9c5",
+   "materials": "",
+   "engine": "bf13bc31fb98",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "tethered-silicon-block-geom.webp",
+    "mesh": "tethered-silicon-block-mesh.webp",
+    "result": "tethered-silicon-block-result.webp"
+   },
+   "status": "solved",
+   "cells": 7632,
+   "solveMs": 2614,
+   "plot": "wave_4"
+  },
   "tfln-etched-grating-guide": {
    "hash": "665e0e7e91cd7c1da3e42f5d8401d96019f0ddd5110f9ff3b70f9d35b3e2e0de",
    "materials": "5b0ea6ac95d98d2022d31159a9fe98fe2aa1db540d4660bcc4f1cdba30db0133",
@@ -3271,6 +3391,21 @@
    "cells": 400,
    "solveMs": 277,
    "plot": "stress_map"
+  },
+  "two-pads-in-cavity": {
+   "hash": "a8cf18a48093b8bf8ee9338927f633457c0f4fb84e29b012b722b69ec13af782",
+   "materials": "",
+   "engine": "bf13bc31fb98",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "two-pads-in-cavity-geom.webp",
+    "mesh": "two-pads-in-cavity-mesh.webp",
+    "result": "two-pads-in-cavity-result.webp"
+   },
+   "status": "solved",
+   "cells": 10602,
+   "solveMs": 9014,
+   "plot": "wave_1"
   },
   "two-spheres": {
    "hash": "00fd3d64b5633448d7bbd9b662d17ad1cacdf8b162e1186091e79e6369e6badf",

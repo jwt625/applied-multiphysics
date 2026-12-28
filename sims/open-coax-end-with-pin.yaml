@@ -1,0 +1,100 @@
+schema: amp-spec/0
+id: open-coax-end-with-pin
+title: Open end of a coaxial line with a longer pin
+description: "The open end of an air-filled coaxial line of 89 ohm, 2.2 mm wide, whose pin stands 1 mm out of the tube. At 1 GHz the pin is far shorter than the wavelength: only 0.05 percent of the power leaves, and the end acts as a capacitor of 41 fF. At 40 GHz the same pin is an antenna that sends out almost half of the power. A quarter is solved; the field is round about the axis."
+params:
+  f0: {value: 1 GHz, description: frequency}
+  r_o: {value: 1.1 mm, description: radius of the outer conductor}
+  r_i: {value: 0.25 mm, description: radius of the inner conductor}
+  l_pin: {value: 1 mm, description: length of the inner conductor beyond the outer one}
+  l_c: {value: 5 mm, description: length of line from the port to the open end}
+  r_air: {value: 10 mm, description: radius of the open space around the end}
+  t_l: {value: 10 mm, description: thickness of the absorbing layer}
+  h_e: {value: 0.1 mm, description: cell size at the open end}
+  h_max: {value: 3 mm, description: largest cell}
+  h_l: {value: 0.15 mm, description: cell size in the line}
+geometry:
+  dim: 3
+  features:
+    - {id: ball, type: circle, settings: {center: [0 mm, 0 mm], radius: "r_air + t_l"}}
+    - {id: right, type: rect, settings: {size: ["r_air + t_l", "2*(r_air + t_l)"], center: ["(r_air + t_l)/2", 0 mm]}}
+    - {id: all, type: intersection, settings: {inputs: [ball, right]}}
+    - {id: ball_in, type: circle, settings: {center: [0 mm, 0 mm], radius: r_air}}
+    - {id: right_in, type: rect, settings: {size: [r_air, "2*r_air"], center: ["r_air/2", 0 mm]}}
+    - {id: inner, type: intersection, settings: {inputs: [ball_in, right_in]}}
+    - {id: tube, type: rect, settings: {size: [r_o, "r_air + t_l"], center: ["r_o/2", "-(r_air + t_l)/2"]}}
+    - {id: tube_out, type: rect, settings: {size: [r_o, "r_air + t_l"], center: ["r_o/2", "-(r_air + t_l)/2"]}}
+    - {id: pin, type: rect, settings: {size: [r_i, l_pin], center: ["r_i/2", "l_pin/2"]}}
+    - {id: line, type: rect, settings: {size: ["r_o - r_i", l_c], center: ["(r_o + r_i)/2", "-l_c/2"]}}
+    - {id: space, type: difference, settings: {base: inner, tools: [tube, pin]}}
+    - {id: layer, type: difference, settings: {base: all, tools: [inner, tube_out]}}
+    - {id: turn, type: revolve, settings: {sketch: [space, layer, line], angle: 90 deg, sectors: 4}}
+materials:
+  - {id: vacuum, select: ["dom:space.turn", "dom:layer.turn", "dom:line.turn"], override: {eps_r: {value: 1, unit: "1"}}}
+physics:
+  - {id: em, type: emw, select: ["dom:space.turn", "dom:layer.turn", "dom:line.turn"], bcs: [
+      {id: wall, type: pec, select: ["bnd:line.right.turn", "bnd:tube.right.turn", "bnd:tube_out.right.turn"]},
+      {id: rod, type: pec, select: ["bnd:line.left.turn", "bnd:pin.right.turn", "bnd:pin.top.turn"]},
+      {id: port, type: port, select: ["bnd:line.bottom.turn"], settings: {mode: numeric}},
+      {id: cut_y, type: pmc, select: ["bnd:space.turn.start", "bnd:layer.turn.start", "bnd:line.turn.start"], settings: {symmetry: true}},
+      {id: cut_x, type: pmc, select: ["bnd:space.turn.end", "bnd:layer.turn.end", "bnd:line.turn.end"], settings: {symmetry: true}},
+      {id: open, type: pml, select: ["dom:layer.turn"], settings: {shape: sphere}}], settings: {farField: false}}
+mesh: {size: {hmax: h_max, grading: 0.8}, refine: [{select: ["bnd:pin.top", "bnd:line.top"], h: h_e}, {select: ["bnd:line.bottom", "bnd:line.left"], h: h_l}]}
+studies:
+  - {id: s, type: frequency, physics: [em], label: "one frequency", settings: {values: [f0]}}
+  - {id: spectrum, type: frequency, label: "9 frequencies, 1 to 40 GHz, about 1 min", physics: [em], settings: {values: [1 GHz, 5 GHz, 10 GHz, 15 GHz, 20 GHz, 25 GHz, 30 GHz, 35 GHz, 40 GHz]}}
+views:
+  geometry: {camera: {from: [1, 0.35, 0.45], at: [0.02, 0.02, 0.43], zoom: 6}, base: none, show: ["bnd:line.right.turn", "bnd:line.left.turn", "bnd:pin.right.turn", "bnd:pin.top.turn", "bnd:line.bottom.turn"], rest: none}
+  mesh: {camera: {from: [0.35, -1, 0.25], at: [0.1, 0.05, 0.47], zoom: 2.9}, base: none, show: ["dom:space.turn", "dom:line.turn"], color: quality}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: back, type: global, expr: em.S11_abs^2, unit: "1", label: "share of the power that comes back"}
+        - {id: out, type: global, expr: em.P_open/em.P_in, unit: "1", label: "share that leaves into space"}
+        - {id: ph, type: global, expr: em.S11_phase, unit: deg, label: "phase of S11 at the port"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: back_f, type: global, expr: em.S11_abs^2, unit: "1", label: "comes back"}
+        - {id: out_f, type: global, expr: em.P_open/em.P_in, unit: "1", label: "leaves into space"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: field
+      label: Electric field around the open end, logarithmic
+      type: plot3d
+      data: sol_s
+      view: {hide: ["dom:layer.turn"], camera: {from: [0.35, -1, 0.25], at: [0.1, 0.05, 0.47], zoom: 2.9}}
+      items:
+        - {id: E_cut, type: surface, expr: "log10(em.normE/1[V/m])", unit: "1", label: "log10 of E in V/m"}
+    - id: power
+      label: Share of the power that comes back and that leaves
+      type: plot1d
+      items:
+        - {id: P_f, type: tablegraph, table: tbl_f}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-28, note: "modelling input"}
+    params.r_o: {basis: user, date: 2026-12-28, note: "design"}
+    params.r_i: {basis: user, date: 2026-12-28, note: "design"}
+    params.l_pin: {basis: user, date: 2026-12-28, note: "design"}
+    params.l_c: {basis: user, date: 2026-12-28, note: "design"}
+    params.r_air: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.t_l: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h_e: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h_max: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h_l: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    materials.vacuum.override.eps_r: {basis: user, date: 2026-12-28, note: "air as empty space"}
+assumptions:
+  - {text: "All metal is a perfect conductor. The outer conductor has no wall thickness and goes on without end below the model; it ends free, without a flange", paths: [physics.em.bcs]}
+  - {text: "A quarter is solved between two magnetic walls: only waves that are round about the axis", paths: [physics.em.bcs.cut_x, physics.em.bcs.cut_y]}
+  - {text: "Mesh and open space: the phase of S11 at 1 GHz is -14.63 deg, 0.02 deg off the value for ever smaller cells. The share that leaves is uncertain by 0.4 in 5.0e-4 at 1 GHz and by 1 percent at 40 GHz", paths: [mesh, physics.em.bcs.open]}
+  - {text: "Checks (own runs 2026-12-28): the phase gives an end capacitance of 40.8 fF, a static model of the same shape 40.7 fF; without the longer pin 11.4 and 11.4 fF", paths: [physics.em]}
+  - {text: "Above about 70 GHz the line carries further waves that are not round", paths: [physics.em.bcs.port]}
+missing: []
