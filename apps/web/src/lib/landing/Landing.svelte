@@ -57,7 +57,8 @@
 	let cols = $state(0);
 	let probe = $state<HTMLElement>();
 	let probeW = $state(0);
-	$effect(() => { void probeW; if (probe) cols = getComputedStyle(probe).gridTemplateColumns.split(' ').length; });
+	const count = () => { if (probe) cols = getComputedStyle(probe).gridTemplateColumns.split(' ').length; };
+	$effect(() => { void probeW; count(); });
 	const oneRow = $derived((id: string) => !narrowed && !side.all.is(id));
 	/** the model shown large, its place, and the cards in their order; a search or a filter shows plain cards */
 	const parts = $derived((g: ExampleGroup) => {
@@ -129,6 +130,9 @@
 	const save = () => { try { if (view) sessionStorage.setItem(AT, JSON.stringify({ top: view.scrollTop, search: location.search })); } catch { /* storage unavailable */ } };
 	beforeNavigate(save);
 	afterNavigate(async (nav) => {
+		await tick();
+		// the panel has just got the width of the last visit: the rows are laid out for it before the page is scrolled
+		count();
 		await tick();
 		const hash = location.hash.slice(1), g = groups.find((x) => sectionAnchor(x.id) === hash || x.items.some((e) => cardAnchor(e.id) === hash));
 		if (g) {
