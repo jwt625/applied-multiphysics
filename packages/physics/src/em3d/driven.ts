@@ -14,13 +14,13 @@ import { C0 } from './base.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
 import { DIRECT_WARN, DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
 import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, propagating, rectangularPort, toReference, type LinePath, type PortModel } from './ports.ts';
-import { openEdges, portInLayer, portsInLayer } from './layer-ports.ts';
+import { heightJumps, openEdges, portInLayer, portsInLayer } from './layer-ports.ts';
 import { endsInLayer, FarField, incident, layerGeometry, layerTensors, oneCellThick, pattern, planeWaveSource, tooLarge, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
 
 export const DRIVEN_BC_TYPES = ['pec', 'pmc', 'impedance', 'port', 'scattering', 'pml', 'plane-wave'] as const;
 export const DRIVEN_NORMALIZATION = 'peak amplitudes, time convention exp(+j omega t) (instantaneous field = Re(E exp(j omega t))); an excited port sends its power (default 1 W) into the model, a plane wave has its stated amplitude';
 
-type PortSettings = { mode?: 'rectangular' | 'coaxial' | 'numeric' | 'lumped'; nModes?: number; excite?: boolean; excitedMode?: number; power?: unknown; phase?: unknown; shift?: unknown; neff?: number; direction?: 'x' | 'y' | 'z' | 'radial'; Z0?: unknown; voltagePath?: unknown };
+type PortSettings = { mode?: 'rectangular' | 'coaxial' | 'numeric' | 'lumped'; nModes?: number; excite?: boolean; excitedMode?: number; power?: unknown; phase?: unknown; shift?: unknown; neff?: number; direction?: 'x' | 'y' | 'z' | 'radial'; outline?: unknown[]; Z0?: unknown; voltagePath?: unknown };
 const ps = (b: BcLike): PortSettings => (b.settings ?? {}) as PortSettings;
 
 /** Reasons why a model cannot be solved in a frequency study, as sentences. */
@@ -37,6 +37,7 @@ export function drivenReadiness(spec: Spec, physicsId: string): string[] {
     const s = ps(b);
     if (s.mode === 'lumped' && s.Z0 === undefined) out.push(`port '${b.id}': a lumped port needs its reference impedance Z0`);
     if (s.mode === 'lumped' && s.direction === undefined) out.push(`port '${b.id}': a lumped port needs the direction of its voltage (x, y, z or radial)`);
+    if (s.outline !== undefined && (s.mode !== 'lumped' || s.direction === 'radial')) out.push(`port '${b.id}': an outline belongs to a lumped port with its voltage along x, y or z`);
     if (s.mode !== 'lumped' && s.direction !== undefined) out.push(`port '${b.id}': direction belongs to a lumped port`);
     if ((s.mode ?? 'rectangular') === 'rectangular' && s.Z0 !== undefined) out.push(`port '${b.id}': a rectangular guide has no line impedance; Z0 belongs to a coaxial, numeric or lumped port`);
     if (s.voltagePath !== undefined && s.mode !== 'numeric') out.push(`port '${b.id}': voltagePath belongs to a numeric port`);
@@ -123,6 +124,9 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   const magnetic = new Map<number, number[][]>();
   for (const b of of('pmc')) for (const f of facetsOf(b)) { const v = s.faces.vertices(f), n = Array.from(s.faces.at(f).n.subarray(0, 3)); for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) { const e = hm.edgeIndex(v[i], v[j])!, h = magnetic.get(e); if (h) h.push(n); else magnetic.set(e, [n]); } }
 
+  for (const j of heightJumps(spec, mesh, mask, (t, u) => md0.epsRe[t] === md0.epsRe[u] && md0.epsIm[t] === md0.epsIm[u] && md0.mu[t] === md0.mu[u]))
+    note(`warning: the cells of layer '${j.thick}' are ${(j.hThick / j.hThin).toPrecision(2)} times as high as those of layer '${j.thin}' beside it (${(j.hThick * 1e3).toPrecision(2)} and ${(j.hThin * 1e3).toPrecision(2)} mm) in the same material; such a jump can change S by a few hundredths. Let the heights grow in steps of about 3: split '${j.thick}' into layers of rising thickness, or give it more cells (nz)`);
+
   // matched layer
   let layerSpec: LayerSpec | null = null, layerGeo: LayerGeometry | null = null;
   if (pmls[0]) {
@@ -155,7 +159,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     timer.start('ports');
     const models: PortModel[] = ports.map((b): PortModel => {
       const x = ps(b), fc = facetsOf(b), mode = x.mode ?? 'rectangular';
-      if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu, wall);
+      if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu, wall, x.outline?.map((p, i) => qVec(spec, p, `${b.id}.outline[${i}]`)));
       const F = portFrame(s, b.id, fc);
       if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal, x.voltagePath !== undefined ? voltagePath(qVec(spec, x.voltagePath, `${b.id}.voltagePath`)) : undefined, openEdges(s, fc, wall, magnetic), pmls[0]?.id);
       const m = portMedium(s, b.id, fc, md, mode);
