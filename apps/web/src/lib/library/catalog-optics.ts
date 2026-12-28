@@ -5,6 +5,9 @@
 import type { CatalogEntry } from './catalog';
 
 export const CATALOG_OPTICS: CatalogEntry[] = [
+	{ id: 'slanted-guide-end', title: 'Slanted, coated end of an optical guide', category: 'optics', physics: ['emw-2d'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'direction of the beam against the law of refraction; reflection of a straight end against the formula for a plane wave; three meshes; no evaluation case' },
+		tags: ['waveguide', 'facet', 'anti-reflection', 'coating', 'laser chip', 'Snell', 'reflection', 'author model inputs'] },
 	{ id: 'wave-billiard-triangle', title: 'Chaotic microwave billiard in a triangle', category: 'rf', physics: ['emw-2d'], dimension: '2D',
 		evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'number of modes below a frequency against the formula from area, rim and corners; plain triangle against its closed form; spacings against random matrices; no evaluation case' },

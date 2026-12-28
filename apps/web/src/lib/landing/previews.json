@@ -2785,6 +2785,21 @@
    "plot": "B_axis",
    "line": true
   },
+  "slanted-guide-end": {
+   "hash": "236ee0bceae803abd66965ca46035942facf7961cae05003eeeaad5221bfae8c",
+   "materials": "",
+   "engine": "88c26d4276aa",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "slanted-guide-end-geom.webp",
+    "mesh": "slanted-guide-end-mesh.webp",
+    "result": "slanted-guide-end-result.webp"
+   },
+   "status": "solved",
+   "cells": 64473,
+   "solveMs": 3014,
+   "plot": "wave"
+  },
   "slot-antenna-board": {
    "hash": "644b38b4aac7d8873ca638eb5e74160deacf48741215828eab4958cbe6645055",
    "materials": "",
@@ -3087,6 +3102,21 @@
    "cells": 9347,
    "solveMs": 12618,
    "plot": "E_map"
+  },
+  "three-wires-in-tube": {
+   "hash": "8638f0d34ed5ffea4c4a1ac160d909e0b78ada552bb7f1c6228b90eba3974094",
+   "materials": "",
+   "engine": "88c26d4276aa",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "three-wires-in-tube-geom.webp",
+    "mesh": "three-wires-in-tube-mesh.webp",
+    "result": "three-wires-in-tube-result.webp"
+   },
+   "status": "solved",
+   "cells": 4997,
+   "solveMs": 747,
+   "plot": "wires"
   },
   "tin-heater-si-strip": {
    "hash": "82783a2fdc21c83a0ab0d2b301926b355c9e168d37f2ad95bb65863cdb0f369b",
