@@ -10,7 +10,7 @@ export interface TreeNode {
 	label: string;
 	sub?: string;
 	pointer: string;
-	kind: 'params' | 'geometry' | 'feature' | 'materials' | 'material' | 'physics' | 'phys' | 'bc' | 'couplings' | 'coupling' | 'mesh' | 'meshsize' | 'refine' | 'studies' | 'study' | 'results' | 'rfolder' | 'result' | 'provenance' | 'assumptions' | 'missing' | 'model';
+	kind: 'params' | 'param' | 'geometry' | 'feature' | 'materials' | 'material' | 'physics' | 'phys' | 'bc' | 'couplings' | 'coupling' | 'mesh' | 'meshsize' | 'refine' | 'studies' | 'study' | 'results' | 'rfolder' | 'result' | 'provenance' | 'assumptions' | 'missing' | 'model';
 	children: TreeNode[];
 	issues: number;
 	/** keys of the object shown as child nodes (not as form fields) */
@@ -23,6 +23,8 @@ export interface TreeNode {
 	group?: string;
 	addable?: boolean;
 	off?: boolean;
+	/** a block the model does not have yet */
+	empty?: boolean;
 }
 
 /** Folder labels of the Results branch (DevLog-023 s.3.4). */
@@ -45,23 +47,21 @@ export function buildTree(data: unknown, issues: readonly SpecIssue[]): TreeNode
 	const reads = (o: O, group?: O): { tip?: string } => { const id = s(o.data) || s(group?.data), t = id ? chainText(data, id) : ''; return t ? { tip: `reads ${t}` } : {}; };
 	const out: TreeNode[] = [];
 	out.push(node('model', '', s(data.title) || s(data.id), s(data.id), [], ['params', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies', 'results', 'provenance', 'assumptions', 'missing', 'views']));
-	if (isObj(data.params)) out.push(node('params', '/params', 'Parameters', String(Object.keys(data.params).length)));
-	if (isObj(data.geometry)) {
-		const g = data.geometry;
-		out.push(node('geometry', '/geometry', 'Geometry', `${g.dim}D${g.axisym ? ' axisym' : ''}`, list('feature', '/geometry/features', arr(g.features)), ['features']));
-	}
-	if (Array.isArray(data.materials)) out.push(node('materials', '/materials', 'Materials', '', list('material', '/materials', arr(data.materials))));
-	if (Array.isArray(data.physics))
-		out.push(node('physics', '/physics', 'Physics', '', list('phys', '/physics', arr(data.physics), (p, i) => list('bc', `/physics/${i}/bcs`, arr(p.bcs)), ['bcs'])));
-	if (Array.isArray(data.couplings)) out.push(node('couplings', '/couplings', 'Couplings', '', list('coupling', '/couplings', arr(data.couplings))));
-	if (isObj(data.mesh)) {
-		const m = data.mesh;
-		const ch: TreeNode[] = [];
-		if (isObj(m.size)) ch.push(node('meshsize', '/mesh/size', 'Size'));
-		ch.push(...arr(m.refine).map((r, i) => node('refine', `/mesh/refine/${i}`, `Refine ${i + 1}`, (r.select as string[] | undefined)?.join(' ') ?? '')));
-		out.push(node('mesh', '/mesh', 'Mesh', s(m.mesher), ch, ['size', 'refine']));
-	}
-	if (Array.isArray(data.studies)) out.push(node('studies', '/studies', 'Studies', '', list('study', '/studies', arr(data.studies))));
+	// every block of a model is a row, also while it is empty: "+" on the row adds to it (DevLog-089 s.8)
+	const params = isObj(data.params) ? data.params : {}, names = Object.keys(params);
+	const block = (n: TreeNode): TreeNode => (n.children.length ? n : { ...n, empty: true });
+	const g = isObj(data.geometry) ? data.geometry : {}, m = isObj(data.mesh) ? data.mesh : {};
+	const offs = (ns: TreeNode[], os: O[]) => ns.map((n, i) => (os[i]?.enabled === false ? { ...n, off: true } : n));
+	const feats = arr(g.features);
+	out.push(block(node('params', '/params', 'Parameters', names.length ? String(names.length) : '', names.map((k) => node('param', `/params/${k}`, k)))));
+	out.push(block(node('geometry', '/geometry', 'Geometry', g.dim ? `${g.dim}D${g.axisym ? ' axisym' : ''}` : '', offs(list('feature', '/geometry/features', feats), feats), ['features'])));
+	out.push(block(node('materials', '/materials', 'Materials', '', list('material', '/materials', arr(data.materials)))));
+	out.push(block(node('physics', '/physics', 'Physics', '', list('phys', '/physics', arr(data.physics), (p, i) => offs(list('bc', `/physics/${i}/bcs`, arr(p.bcs)), arr(p.bcs)), ['bcs']))));
+	out.push(block(node('couplings', '/couplings', 'Couplings', '', list('coupling', '/couplings', arr(data.couplings)))));
+	const cells: TreeNode[] = isObj(m.size) ? [node('meshsize', '/mesh/size', 'Size')] : [];
+	cells.push(...arr(m.refine).map((r, i) => node('refine', `/mesh/refine/${i}`, `Refine ${i + 1}`, Array.isArray(r.select) ? r.select.join(' ') : '')));
+	out.push(block(node('mesh', '/mesh', 'Mesh', s(m.mesher), cells, ['size', 'refine'])));
+	out.push(block(node('studies', '/studies', 'Studies', '', list('study', '/studies', arr(data.studies)))));
 	// results (CONTRACTS C10, DevLog-027): folders Datasets / Evaluations / Tables / Plots (also when the block is absent),
 	// one node per dataset, evaluation group, table and plot group, items under their group; "+" on folders and groups
 	{

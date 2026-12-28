@@ -6,7 +6,7 @@
 // module run when the driver is not exported. Without a registered module or coupling implementation the run ends
 // with `unavailable` and its reasons; nothing is computed in its place.
 /// <reference lib="webworker" />
-import { formatIssues, parseSpecText } from '@amp/spec';
+import { activeData, couplingHints, formatIssues, parseSpecText, runnable, switchedOff } from '@amp/spec';
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { buildMesh } from './spec-adapter';
 import { preloadMaterials, defaultLibrary } from './materials-node-shim';
@@ -36,6 +36,11 @@ function solutionBuffers(s: Solution): ArrayBuffer[] {
 	return [...new Set(b)];
 }
 
+function firstStudy(data: unknown): string | undefined {
+	const s = (data as { studies?: Array<{ id?: string }> }).studies;
+	return Array.isArray(s) ? s[0]?.id : undefined;
+}
+
 async function run(id: string, specText: string, opts: RunOptions) {
 	const ac = new AbortController();
 	runs.set(id, ac);
@@ -45,7 +50,17 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		const t0 = performance.now();
 		const phys = await loadPhysics();
 		const { reg, source } = appRegistry(phys);
-		const parsed = parseSpecText(specText, reg);
+		let parsed = parseSpecText(specText, reg);
+		// unfinished entries (DevLog-089 s.8): left out and named when this run does not read them, else it stops with the list
+		const said: string[] = [];
+		if (parsed.data && !opts.meshOnly) for (const h of couplingHints(activeData(parsed.data), reg)) if (h.study === (opts.studyId ?? firstStudy(parsed.data))) said.push(h.message);
+		const offs = opts.meshOnly ? [] : switchedOff(parsed.data, opts.studyId);
+		if (offs.length) said.push(`switched off in this result: ${offs.join(', ')}`);
+		if (!parsed.ok && parsed.data && typeof parsed.data === 'object') {
+			const r = runnable(parsed.data, reg, opts.meshOnly ? 'geometry' : opts.studyId === undefined ? {} : { study: opts.studyId });
+			if (r.data) { said.push(...r.left.map((l) => `left out, not finished: ${l.what} (${l.why})`)); parsed = { ...parsed, ...r.check, data: r.data }; }
+			else if (r.needs.length) { post({ type: 'unavailable', id, reasons: r.needs.map((l) => `${l.what}: ${l.why}`), ts: nowIso() }); return; }
+		}
 		const tParse = performance.now() - t0;
 		if (!parsed.ok || !parsed.spec) throw new Error(`spec does not validate:\n${formatIssues(parsed.issues)}`);
 		progress('parse', 1, `${source}, ${tParse.toFixed(1)} ms`);
@@ -77,6 +92,9 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		const solve = !opts.meshOnly && !reasons.length && ready.length > 0 && !!phys?.prepareRun;
 
 		stage = 'mesh';
+		if (!opts.meshOnly) for (const n of said) progress('prepare', 1, n);
+		// a new model: nothing to draw, and nothing wrong
+		if (!parsed.spec.geometry.features.length) { post({ type: 'unavailable', id, reasons: opts.meshOnly ? [] : ['the geometry has no shape yet', ...reasons], ts: nowIso() }); return; }
 		progress('mesh', 0);
 		let mesh: Mesh;
 		let ms = { parse: tParse, geometry: 0, mesh: 0 };

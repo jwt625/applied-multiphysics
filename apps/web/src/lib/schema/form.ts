@@ -15,7 +15,12 @@ export type Widget =
 	| { kind: 'string'; untrusted: boolean; pattern?: string }
 	| { kind: 'idlist' }
 	| { kind: 'object' }
-	| { kind: 'snippet' };
+	/** all of something, none of it, or the named ones */
+	| { kind: 'some'; options: string[] }
+	/** a list of entries made of plain values only, such as planes or crystal axes: each entry has its own fields */
+	| { kind: 'rows'; max?: number }
+	/** `items`: a list of quantities, or of points (`point`), in this unit */
+	| { kind: 'snippet'; items?: { dim: string; point: boolean } };
 
 export interface Field {
 	key: string;
@@ -97,6 +102,8 @@ export class SchemaWalker {
 		if (Array.isArray(s.enum)) return { kind: 'enum', options: (s.enum as unknown[]).map(String) };
 		const alts = (s.anyOf ?? s.oneOf) as JS[] | undefined;
 		if (alts) {
+			const all = alts.map((a) => this.deref(a)), named = all.find((a) => a.type === 'array' && isObj(a.items) && Array.isArray(this.deref(a.items as JS).enum));
+			if (named && all.length === 2 && all.some((a) => a.type === 'boolean')) return { kind: 'some', options: (this.deref(named.items as JS).enum as unknown[]).map(String) };
 			for (const a0 of alts) {
 				const a = this.deref(a0);
 				if (a.type === 'array' && isObj(a.items)) {
@@ -114,7 +121,13 @@ export class SchemaWalker {
 			return w;
 		}
 		if (s.type === 'string') return { kind: 'string', untrusted: !!s['x-amp-untrusted'], ...(typeof s.pattern === 'string' ? { pattern: s.pattern } : {}) };
-		if (s.type === 'array' && isObj(s.items) && this.deref(s.items as JS).type === 'string') return { kind: 'idlist' };
+		if (s.type === 'array' && isObj(s.items)) {
+			const it = this.deref(s.items as JS), q = it['x-amp-quantity'], v = it['x-amp-vector'];
+			if (it.type === 'string') return { kind: 'idlist' };
+			const props = isObj(it.properties) && !Object.hasOwn(it.properties, 'id') ? Object.values(it.properties as Record<string, JS>) : [];
+			if (props.length && props.every((p) => ['vector', 'quantity', 'enum', 'string', 'number', 'boolean'].includes(this.widget(p).kind))) return { kind: 'rows', ...(typeof s.maxItems === 'number' ? { max: s.maxItems } : {}) };
+			if (typeof q === 'string' || typeof v === 'string') return { kind: 'snippet', items: { dim: (q ?? v) as string, point: typeof v === 'string' } };
+		}
 		if (s.type === 'object' && isObj(s.properties)) return { kind: 'object' };
 		return { kind: 'snippet' };
 	}

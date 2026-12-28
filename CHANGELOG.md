@@ -5,6 +5,29 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: choose the space, the physics, the couplings and the study, and start from there. No size, material or value is filled in; what is missing is listed. Also a copy of the open model, or a model file from the computer.
+- Your models are kept in this browser after every change and are listed under Yours in the model picker, with download, rename and delete. They are not sent anywhere. A dot on the download button says that there is no file of the newest state yet.
+- A link to a model of your own holds the whole model.
+- Parameters are one table: name, value or formula, unit, slider, text and range. Enter in the last row goes on to the next one.
+- Materials have a form for the library material and for own values, each with where it comes from. It lists the values that the physics on the material reads.
+- Model tree: every block of a model has its row, also while it is empty. Parameters, couplings, mesh size and refinements, and studies are added, copied, renamed and deleted there. A new name of a parameter follows into every formula.
+- Entries move up and down in their list. Shapes and boundary conditions can be switched off: they stay in the model and are left out of the geometry and the solve.
+- An unfinished entry stays in the model. The geometry is drawn without it, and a solve that needs it stops and lists what is missing.
+- A study that solves two physics without the coupling that could join them says so.
+- Vectors have one box per component, lists take plain text such as 1, 2, 5 GHz, and a formula in any of them is kept.
+- Fixed: the view kept the former picture when a new geometry could not be drawn, and did not follow a new shape of another size.
+- Fixed: a sweep over several values was reported as one point; new evaluations in models with several physics had a wrong name.
+- A model that was deleted in another tab stays open where it is still shown, says so and can be kept again.
+- A second link to a model, pasted into the same tab, opens. Changes that are saved nowhere are asked about first.
+- Messages name what is switched off in the solved study.
+- A reload keeps text typed in the YAML tab and changes of an example.
+- Length and other boxes take a bare number in the unit they state, and a single point such as [1 mm, 2 mm].
+- A name in a selection that fits nothing is answered with the names that do. Unions, differences, studies and couplings list what they can use.
+- A new plot or evaluation takes the solution by itself.
+- Parameters show where their value comes from, and the source can be stated there.
+- Another value for a parameter or an own material value asks for its origin again instead of keeping the former source.
+- Each plane of a mirror has boxes of its own for point and normal.
+- Fixed: stating a source or a text marked the result as out of date.
 - Piezoelectric solids: sides of a cell that repeat, with a wavevector; absorbing layers; terminals with a phase; stress of a driven solid.
 - Four models on lithium niobate: a surface wave cell with two strips, plate wave cells with two and four phases, and a transducer that sends surface waves one way.
 - A transducer for plate waves: sixteen strips on a narrow lithium niobate plate, in 3D, send a wave to one side. Animate shows it run.
