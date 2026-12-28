@@ -627,3 +627,33 @@ sources:
     kind: report
     licence: "US government work"
     checked: 2026-12-27
+  - citation: "J. B. Wachtman, W. E. Tefft, D. G. Lam, R. P. Stinchfield, Elastic constants of synthetic single crystal corundum at room temperature, J. Res. Natl. Bur. Stand. 64A, 213-228 (1960)"
+    link: "10.6028/jres.064a.022"
+    used_in: [sapphire/wachtman1960]
+    kind: original
+    licence: "US government work"
+    checked: 2026-12-28
+  - citation: "W. E. Tefft, Elastic constants of synthetic single crystal corundum, J. Res. Natl. Bur. Stand. 70A, 277-280 (1966)"
+    link: "10.6028/jres.070a.024"
+    used_in: [sapphire/tefft1966]
+    kind: original
+    licence: "US government work"
+    checked: 2026-12-28
+  - citation: "B. T. Bernstein, Elastic constants of synthetic sapphire at 27 C, J. Appl. Phys. 34, 169-172 (1963)"
+    link: "10.1063/1.1729059"
+    used_in: [sapphire/bernstein1963]
+    kind: abstract
+    licence: "not stated in our record"
+    checked: 2026-12-28
+  - citation: "National Institute of Standards and Technology, Certificate of analysis, Standard Reference Material 676a, alumina powder (2015)"
+    link: "https://tsapps.nist.gov/srmext/certificates/676a.pdf"
+    used_in: [sapphire/nist676a]
+    kind: report
+    licence: "US government work"
+    checked: 2026-12-28
+  - citation: "N. Zhang, X. Tai, X. Pan, M. Song, J. Wang, Growth and thermal properties of Mg-doped lithium isotope niobate (Mg:7LiNbO3) crystal, Crystals 8, 313 (2018)"
+    link: "10.3390/cryst8080313"
+    used_in: [linbo3-congruent/zhang2018]
+    kind: original
+    licence: "CC BY 4.0"
+    checked: 2026-12-28
