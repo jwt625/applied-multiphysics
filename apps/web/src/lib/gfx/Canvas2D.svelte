@@ -64,10 +64,13 @@
 		hovLines = null,
 		dots = [],
 		onpoint,
-		tags = []
+		tags = [],
+		barLines = null
 	}: {
 		/** conditions written beside their edges (Play) */
 		tags?: readonly EdgeTag[];
+		/** segments drawn as a thick line (heaters) */
+		barLines?: Float64Array | null;
 		/** selected boundaries, and the one under the cursor */
 		selLines?: Float64Array | null;
 		hovLines?: Float64Array | null;
@@ -217,6 +220,7 @@
 		}
 		return d;
 	});
+	const barPath = $derived(pathOf(barLines));
 	const hiPath = $derived(pathOf(hiLines)), selPath = $derived(pathOf(selLines)), hovPath = $derived(pathOf(hovLines));
 
 	function schedule() {
@@ -354,17 +358,21 @@
 	});
 
 	/** conditions beside their edges: outside the edge, upright edges with turned text; `far` ones stay at the rim */
-	const tagAt = $derived.by(() => tags.flatMap((t) => {
+	const tagAt = $derived.by(() => { const placed: Array<{ x: number; y: number; bw: number; bh: number }> = [], grips = hs > 12 ? handles.map((d) => { const q = toPx(d.x, d.y); return { x: q.px - hs / 2, y: q.py - hs / 2, bw: hs, bh: hs }; }) : []; return tags.flatMap((t) => {
 		const p = toPx(t.x, t.y), tw = 6.1 * t.text.length + 8, up = t.side === 'l' || t.side === 'r', body = t.id.startsWith('body:');
 		const bw = up && !body ? 15 : tw, bh = up && !body ? tw : 15;
 		let x = t.side === 'l' ? p.px - 4 - bw : t.side === 'r' ? p.px + (body ? 14 : 4) : p.px - bw / 2, y = t.side === 't' ? p.py - 4 - bh : t.side === 'b' ? p.py + 4 : p.py - bh / 2;
 		const top = roof - 22 + padTop, x1 = w - 4 - bw, y1 = h - 26 - bh;
 		if (t.far) { x = Math.min(x1, Math.max(4, x)); y = Math.min(y1, Math.max(top, y)); }
 		else if (p.px < 0 || p.px > w || p.py < 0 || p.py > h) return [];
+		// a label moves outwards where it would cover another one, or lie under a handle of touch size
+		const hit = () => [...placed, ...grips].some((q) => x < q.x + q.bw && q.x < x + bw && y < q.y + q.bh && q.y < y + bh);
+		if (!t.far && !body) for (let i = 0; i < 2 && hit(); i++) { if (up) x += t.side === 'l' ? -15 : 15; else y += t.side === 't' ? -15 : 15; }
 		// no room outside: the label moves onto the edge's own side of the picture instead of being cut
 		x = Math.min(x1, Math.max(2, x)); y = Math.min(y1, Math.max(top, y));
+		placed.push({ x, y, bw, bh });
 		return [{ t, x, y, bw, bh, turn: up && !body }];
-	}));
+	}); });
 
 	function down(e: PointerEvent) {
 		if (e.button !== 0) return;
@@ -432,6 +440,7 @@
 	<svg class="ov" width={w} height={h}>
 		{#if flowPath}<path class="fl" d={flowPath} /><path class="fm" d={flowMarks} />{/if}
 		{#if linePath}<path class="ln" d={linePath} />{/if}
+		{#if barPath}<path class="eg bar" d={barPath} /><path class="hb" d={barPath} />{/if}
 		<!-- picked: yellow between dark lines, which hold it against every colour of a field -->
 		{#if hiPath}<path class="eg" d={hiPath} /><path class="hl" d={hiPath} />{/if}
 		{#if hovPath}<path class="eg thin" d={hovPath} /><path class="hv" d={hovPath} />{/if}
@@ -517,6 +526,8 @@
 	.fm { fill: none; stroke: var(--ink); stroke-width: 1.3; opacity: 0.85; }
 	.ln { fill: none; stroke: var(--draw); stroke-width: 1; opacity: 0.85; }
 	.hl { fill: none; stroke: var(--pick); stroke-width: 3; }
+	.eg.bar { stroke-width: 9; }
+	.hb { fill: none; stroke: var(--warn); stroke-width: 6; }
 	.hv { fill: none; stroke: var(--pick); stroke-width: 2; }
 	.eg, .gd line.eg { fill: none; stroke: var(--pick-edge); stroke-width: 6; stroke-dasharray: none; }
 	.eg.thin, .gd line.eg.thin { stroke-width: 4.5; }

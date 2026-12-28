@@ -2,7 +2,7 @@
  "format": "amp-banner/0",
  "models": {
   "ln-block-two-strips": {
-   "hash": "40af3fc5b170eb4264df0765d806cb3ae42378454896e1d4d38b079b69274114",
+   "hash": "86e8f40d643394bf1297c8c56a15dd84da5c51113062524842b676f0c4137461",
    "date": "2026-12-28",
    "run": {
     "study": "shorted",
@@ -48,7 +48,7 @@
    }
   },
   "hot-arm-actuator": {
-   "hash": "e720c8ec52af02efacdc869d330cd15314c9b8822c2376f7167ff9fdb65be834",
+   "hash": "f71afcb0ec8535fcfff29c2c3144150533e9f2a724d56517fadbfbb80991c8ad",
    "date": "2026-12-28",
    "run": {
     "study": "std1",
@@ -514,13 +514,13 @@
    }
   },
   "coil-current-crowding": {
-   "hash": "8db8b1a676d4726784d0f1e3ec2b179b207e1e6c96a26cc4a4afd9bd333ec487",
-   "date": "2026-12-27",
+   "hash": "c2b226b65aaedfa0da70ac89ccf07e773c031c89184ca5eafbbd4022e304f095",
+   "date": "2026-12-28",
    "run": {
     "study": "std",
     "cells": 16564,
     "unknowns": 33033,
-    "ms": 1124
+    "ms": 1024
    },
    "values": [
     {

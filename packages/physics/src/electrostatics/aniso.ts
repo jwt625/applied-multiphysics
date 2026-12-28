@@ -22,19 +22,19 @@ import { mat3 } from '../modes/crystal.mjs';
 type Props = Record<string, number>;
 
 /** Uniaxial eps_r of a material: flattened keys eps_r.perp / eps_r.par, else a spec override tensor object. */
-function uniaxialEps(spec: Spec, props: Props | undefined, matId: string): { perp: number; par: number } | null {
+export function uniaxialEps(spec: Spec, props: Props | undefined, matId: string, who = 'electrostatics'): { perp: number; par: number } | null {
   const p = props?.['eps_r.perp'], q = props?.['eps_r.par'];
   if (typeof p === 'number' && typeof q === 'number') return { perp: p, par: q };
   const mat = (spec.materials ?? []).find((m) => m.id === matId) as { override?: Record<string, unknown> } | undefined;
   const ov = mat?.override?.eps_r as { symmetry?: unknown; unit?: string; components?: Record<string, unknown> } | undefined;
   if (!ov || typeof ov !== 'object' || ov.symmetry === undefined) return null;
-  if (ov.symmetry !== 'uniaxial' || !ov.components) throw new Error(`electrostatics: materials.${matId}.override.eps_r: symmetry '${String(ov.symmetry)}' not supported (uniaxial perp / par)`);
+  if (ov.symmetry !== 'uniaxial' || !ov.components) throw new Error(`${who}: materials.${matId}.override.eps_r: symmetry '${String(ov.symmetry)}' not supported (uniaxial perp / par)`);
   const { scope } = resolveParams(spec.params ?? {});
   const get = (k: string): number => {
     const v = ov.components![k];
-    if (v === undefined) throw new Error(`electrostatics: materials.${matId}.override.eps_r.components.${k} is missing`);
+    if (v === undefined) throw new Error(`${who}: materials.${matId}.override.eps_r.components.${k} is missing`);
     const r = resolveQuantity(typeof v === 'number' && ov.unit ? { value: v, unit: ov.unit } : v, scope);
-    if (r.na) throw new Error(`electrostatics: materials.${matId}.override.eps_r.components.${k} is N/A`);
+    if (r.na) throw new Error(`${who}: materials.${matId}.override.eps_r.components.${k} is N/A`);
     return r.si;
   };
   return { perp: get('perp'), par: get('par') };

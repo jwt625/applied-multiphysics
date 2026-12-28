@@ -8,8 +8,10 @@
 	import { niceTicks, fmt, fmtEng } from './ticks';
 	import { sigmaDb } from './driven';
 	import { unitLabel } from './units';
+	import { untrack } from 'svelte';
+	import { PlotZoom } from '../results/zoom.svelte';
 
-	let { phiDeg, r, unit, db = false, floorDb = 40, label, color = 'var(--series-1)' }: {
+	let { phiDeg, r, unit, db = false, floorDb = 40, label, color = 'var(--series-1)', viewKey = '' }: {
 		phiDeg: number[];
 		/** radial values (SI, >= 0) */
 		r: number[];
@@ -19,13 +21,16 @@
 		floorDb?: number;
 		label: string;
 		color?: string;
+		/** another text shows all values again after a zoom */
+		viewKey?: string;
 	} = $props();
 
+	const uid = $props.id();
 	let W = $state(240), H = $state(240);
 	const R = $derived(Math.max(10, Math.min(W, H) / 2 - 22));
 	const cxp = $derived(W / 2), cyp = $derived(H / 2);
 	const vals = $derived(db ? sigmaDb(r, floorDb) : r.slice());
-	const lim = $derived.by(() => {
+	const all = $derived.by(() => {
 		let mx = -Infinity, mn = Infinity;
 		for (const v of vals) if (Number.isFinite(v)) { mx = Math.max(mx, v); mn = Math.min(mn, v); }
 		if (!Number.isFinite(mx)) return { lo: 0, hi: 1 };
@@ -33,6 +38,9 @@
 		const t = niceTicks(0, mx, 4);
 		return { ...FRESH, lo: 0, hi: t.length && t[t.length - 1]! >= mx ? t[t.length - 1]! : mx };
 	});
+	// a zoom (Ctrl and wheel, or two fingers) keeps the centre and brings the outer ring in
+	const zoom: PlotZoom = new PlotZoom(() => ({ x: [0, 1], y: [all.lo, all.hi] }), () => ({ left: 0, top: cyp - R, w: W, h: 2 * R, x: zoom.view!.x, y: zoom.view!.y }), (at, e) => { if (at && e) point(...at, e); else leave(); }, false);
+	const lim = $derived({ ...FRESH, lo: all.lo, hi: all.lo + zoom.view!.y[1] - zoom.view!.y[0] });
 	const rad = (v: number) => (lim.hi > lim.lo ? (R * (Math.max(lim.lo, v) - lim.lo)) / (lim.hi - lim.lo) : 0);
 	const xy = (deg: number, rr: number) => ({ x: cxp + rr * Math.cos((deg * Math.PI) / 180), y: cyp - rr * Math.sin((deg * Math.PI) / 180) });
 	const path = $derived.by(() => {
@@ -53,10 +61,9 @@
 	let held = $state(false);
 	const leave = () => { hover = null; held = false; };
 	$effect(() => { if (held) return keepOpen(() => [svg], leave); });
-	function onMove(e: PointerEvent) {
+	function point(mx: number, my: number, e: PointerEvent) {
 		held = e.pointerType === 'touch';
-		const b = (e.currentTarget as SVGElement).getBoundingClientRect();
-		const x = e.clientX - b.left - cxp, y = cyp - (e.clientY - b.top);
+		const x = mx - cxp, y = cyp - my;
 		if (Math.hypot(x, y) > R + 12 || !phiDeg.length) { hover = null; return; }
 		const a = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 		let k = 0, best = Infinity;
@@ -65,10 +72,13 @@
 		const e0 = fmtEng(r[k]!, unit);
 		hover = { x: p.x, y: p.y, text: `φ ${fmt(phiDeg[k]!, 4)}°  ${e0.num} ${unitLabel(e0.unit)}${db ? ` (${fmt(vals[k]!, 3)} dB)` : ''}` };
 	}
+	const shownOf = $derived(`${viewKey}|${db}`);
+	$effect.pre(() => { void shownOf; untrack(() => zoom.reset()); });
 </script>
 
 <div class="pp" bind:clientWidth={W} bind:clientHeight={H}>
-	<svg bind:this={svg} width={W} height={H} role="img" aria-label={label} onpointermove={onMove} onpointerdown={onMove} onpointerleave={(e) => { if (e.pointerType !== 'touch') leave(); }}>
+	<svg bind:this={svg} width={W} height={H} role="img" aria-label={label} {@attach zoom.on}>
+		<clipPath id={uid}><circle cx={cxp} cy={cyp} r={R} /></clipPath>
 		{#each rings as t}
 			<circle class="g" cx={cxp} cy={cyp} r={rad(t)} />
 			<text class="tl" x={cxp + 3} y={cyp - rad(t) - 2}>{ringLabel(t)}</text>
@@ -80,15 +90,17 @@
 			<line class="g" x1={cxp} y1={cyp} x2={p.x} y2={p.y} />
 			<text class="al" x={q.x} y={q.y + 3}>{a}°</text>
 		{/each}
-		{#if path}<path d={path} style:stroke={color} class="c" />{/if}
-		{#if hover}<circle class="h" cx={hover.x} cy={hover.y} r="3" />{/if}
+		{#if path}<path d={path} style:stroke={color} class="c" clip-path="url(#{uid})" />{/if}
+		{#if hover && Math.hypot(hover.x - cxp, hover.y - cyp) <= R + 1}<circle class="h" cx={hover.x} cy={hover.y} r="3" />{/if}
 	</svg>
+	{#if zoom.zoomed}<button class="reset" onclick={() => zoom.reset()} data-tip={'Show all values again, same as a double click\nCtrl and wheel, or two fingers: zoom'}>Reset</button>{/if}
 	{#if hover}<div class="tip mono">{hover.text}</div>{/if}
 </div>
 
 <style>
 	.pp { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
-	svg { display: block; }
+	svg { display: block; touch-action: pan-y; }
+	.reset { position: absolute; right: 4px; top: 2px; height: 18px; padding: 0 6px; font-size: 11px; }
 	.g { fill: none; stroke: var(--border); stroke-width: 1; }
 	.g.o { stroke: var(--guide); }
 	.c { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke-width: 1.5; }

@@ -118,12 +118,14 @@
 		tools = false,
 		ondragms,
 		onentity,
-		tags = [], words = {}
+		tags = [], bars = [], words = {}
 	}: {
 		/** plain names of the fields (Play) */
 		words?: Readonly<Record<string, string>>;
 		/** conditions written beside their edges (Play) */
 		tags?: readonly EdgeTag[];
+		/** boundaries drawn as a thick line, such as heaters (Play) */
+		bars?: readonly string[];
 		/** id of a plot2d group to draw (null: the quick view, the toolbar state) */
 		plot?: string | null;
 		/** solution step asked for from a table (mode of a measured row, Modes table): shown instead of the group's own step */
@@ -358,13 +360,15 @@
 	const hiSet = $derived(new Set(highlight));
 	const plainColor = $derived.by(() => mode !== 'results' && vs.view?.color === 'plain');
 	const regionColors = $derived.by(() => plainColor && !hiSet.size ? domains.map(() => token('--plain')) : hiSet.size && domains.some((d) => hiSet.has(d.id) || [...hiSet].some((h) => d.parent?.includes(h))) ? domains.map((d) => (hiSet.has(d.id) || [...hiSet].some((h) => d.parent?.includes(h)) ? token('--pick') : token('--track'))) : domainColors(domains.length));
-	const hiLines = $derived.by(() => {
-		if (!mesh || mesh.dim !== 2 || !hiSet.size) return null;
-		const bs = mesh.entities.boundaries.map((b) => hiSet.has(b.id) || !!b.parent?.some((x) => hiSet.has(x)));
+	const edgeLines = (ids: ReadonlySet<string>) => {
+		if (!mesh || mesh.dim !== 2 || !ids.size) return null;
+		const bs = mesh.entities.boundaries.map((b) => ids.has(b.id) || !!b.parent?.some((x) => ids.has(x)));
 		if (!bs.some(Boolean)) return null;
 		// mirrored like the boundary outline (the copies of the displayed symmetric model); line3 through the mid node
 		return facetSegments(mesh, { keep: (b) => !!bs[b], copies: copies(null) ?? [{ sx: 1, sy: 1, sign: 1 }] });
-	});
+	};
+	const hiLines = $derived(edgeLines(hiSet));
+	const barLines = $derived(edgeLines(new Set(bars)));
 
 	// ---------------------------------------------------------------- field choice
 	const fieldList = $derived((sol ? [...sol.fields, ...driven(sol.fields)] : []).map((f, i) => ({ f, i })));
@@ -2096,7 +2100,7 @@
 			clipOf={(h) => (clipOn ? { n: [0, 1, 2].map((k) => (k === clipAxis ? 1 : 0)) as [number, number, number], d: (2 * clipFrac - 1) * h[clipAxis]! } : null)} onframe={(ms) => (frameMs = ms)}
 			bind:cb={aCb} bind:map={aMap} bind:unit={aUnit} bind:nat={aNat} bind:moves={aMoves} bind:ready={aReady} bind:info={aInfo} bind:errs={aErrs} bind:probe bind:autoScale={aAuto} bind:hasDisp={aDisp} bind:stillPhase={aStill} bind:solid={aBox} bodies={vs.request === undefined ? undefined : vs.request ? vs.request.dom : null} triad={vs.view?.axes !== false} near={focus && !frameAll ? focus : null} />
 	{:else if m2 && !rev}
-			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={vs.active ? vs.pointer2 : undefined} bbox={frameBox} {frameKey} {padTop} {tags} axisRoom={!compact} toolbar={lay?.stacked ? 0 : head} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
+			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={vs.active ? vs.pointer2 : undefined} bbox={frameBox} {frameKey} {padTop} {tags} {barLines} axisRoom={!compact} toolbar={lay?.stacked ? 0 : head} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale && !strokes ? arrowsShown : null} {guides}
 				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={shownBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
 	{:else if is3d && Canvas3D && shown3d}
@@ -2125,7 +2129,7 @@
 	{/if}
 
 	{#if lay && wave && inset !== 'none'}
-		<DrivenInset w={wave} view={inset} step={field?.step ?? step} box={lay.panel} onclose={() => (inset = 'none')} />
+		<DrivenInset run={s.startSeq} w={wave} view={inset} step={field?.step ?? step} box={lay.panel} onclose={() => (inset = 'none')} />
 	{/if}
 	{#if mode === 'results'}
 		<GfxNotes one={gAsk.of && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={g2 ? `Choose another ${eigenSol ? 'mode in the Modes table, or another step' : 'step'} in the settings of this plot` : undefined} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale && !rev ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} lacking={openModesOf(sol)} />

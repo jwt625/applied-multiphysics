@@ -11,6 +11,16 @@ Roles: the **builder** gives a file list and a lane log; an independent **audito
 
 Scripts here, in `scripts/`: `content-scan.sh`, `private-numbers.py`, `check-measured.py`, `sw-update.mts`, `stage-list.sh`, `merge-pr.sh`, `live-check.mts`.
 
+## ASAP release (owner, 2026-12-28)
+When the owner asks for something as soon as possible, this replaces steps 1 to 3. Goal: live about 15 minutes after the change is ready.
+1. Pause other development, agents and heavy runs that slow it down. No other merge until it is live. Tell the owner the time in minutes at once.
+2. Release that change alone. If `main` already holds unreleased engine work that needs long checks, make the release from the last released commit plus the change, and tell the owner.
+3. Before the merge only: CI green, `git diff` read for private data, product names and local paths, the build with its private check, and one look at the changed page.
+4. Merge, watch the live version, open the changed page on the site, tell the owner.
+5. Afterwards: full suite, regression, all models in the browser, work log, tables. A fault found then is repaired in the next release at once.
+
+On 2026-12-28 a correction of labels waited 28 minutes for the full checks after CI was green, and was live 43 minutes after the request.
+
 ## 0. Before
 - The owner said to publish this. An explicit hold wins.
 - A local build was shown first and its address given.
@@ -82,7 +92,7 @@ The script writes the audited content straight into the index and leaves the wor
 ### By pull request (the usual way since 2026-12-27)
 Merging and releasing are two steps, to keep the load on GitHub and Cloudflare low (owner, 2026-12-27):
 - **A change:** its pull request leaves the version alone and adds its lines under `## Unreleased` on top of `CHANGELOG.md`: what a visitor gets, in plain words. Push a branch once it is finished and checked locally, not for every commit: each push to an open pull request runs CI. Finished branches that belong together go into one pull request.
-- **A release** bundles the changes of a finished stretch of work, not one or two examples. Release earlier only when the owner asks, or to repair a fault on the live site. Its pull request, on the newest `main`, raises `version` in `package.json` and `apps/web/package.json` (both the same) and turns `## Unreleased` into `## <version> - <date>`, shortened to what matters, with one to three sentences of summary above the list: what a visitor can do now that was not possible before, in plain words, new features first (owner, 2026-12-27); it may carry the last change of the bundle. Third number for small features, new example models and corrections (the usual case); second number only for large additions, such as a new kind of physics or study (owner, 2026-12-27). 1.0.0 only on the owner's word. The packages in `packages/` keep their own numbers.
+- **A release** bundles the changes of a finished stretch of work, not one or two examples. Release earlier only when the owner asks, or to repair a fault on the live site. Its pull request, on the newest `main`, raises `version` in `package.json` and `apps/web/package.json` (both the same) and turns `## Unreleased` into `## <version> - <date>`, shortened to what matters, with one to three sentences of summary above the list: what a visitor can do now that was not possible before, in plain words, new features first (owner, 2026-12-27); it may carry the last change of the bundle. Third number for small features, new example models and corrections (the usual case); second number only for large additions, such as a new kind of physics or study (owner, 2026-12-27). 1.0.0 only on the owner's word. The packages in `packages/` keep their own numbers. Update the progress table of `DevLog/DevLog-085-owner-model-rebuilds.md` in it when a rebuilt model is added or compared.
 - `sh .claude/skills/release-site/scripts/merge-pr.sh <pr>` from the worktree of the pull request, in the background: it stops if a check failed or the head differs. With the version of `main` it merges and nothing is deployed. With a raised version it also makes the tag and the GitHub release from the changelog entry and moves the branch `release`, which deploys. Do steps 1 to 3 on the bundle and step 5 after it.
 - Clean up after every merge (owner, 2026-12-27): `merge-pr.sh` deletes the branch on GitHub. When nobody needs the worktree any more, run `sh .claude/skills/release-site/scripts/clean-merged.sh` (lists), then with `--go`: it removes worktrees and local branches whose tip is the head of a merged pull request. Branches that were rebased or squashed under another name have no pull request: check that their work is merged, then `git worktree remove` and `git branch -D` by name.
 - `version.test.ts` checks that package files and changelog agree.

@@ -7,6 +7,12 @@
 import type { CatalogEntry } from './catalog';
 
 export const CATALOG_DRIVEN: CatalogEntry[] = [
+	{ id: 'flat-guide-round-tube', title: 'Flat microwave guide crossed by a round tube', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'power balance; decay of the field along the tube against the cut-off of its waves; four meshes with small cells at the rims; no evaluation case' },
+		tags: ['microwave', 'waveguide', 'rectangular waveguide', 'circular waveguide', 'cut-off', 'S-parameters', 'cross junction', 'author model inputs'] },
+	{ id: 'coax-to-round-flat-guide', title: 'Coaxial line that feeds a round flat guide', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'reflection from 90 to 110 GHz against an own axisymmetric calculation converged to 0.00001; three meshes; no evaluation case' },
+		tags: ['coaxial line', 'radial waveguide', 'transition', 'S-parameters', '100 GHz', 'millimetre wave', 'author model inputs'] },
 	// scattering (plane wave, PML, far field)
 	{ id: 'si-nanowire-scattering', title: 'Silicon nanowire scattering (TM plane wave)', category: 'optics', physics: ['emw-2d'], dimension: '2D',
 		evalCases: ['WO-70'], evalClass: ['c'], caseStatus: 'unvalidated',

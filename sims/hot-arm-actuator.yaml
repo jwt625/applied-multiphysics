@@ -85,6 +85,13 @@ results:
   tables:
     - {id: tbl_std1, from: ev_std1}
   plots:
+    - id: u_map
+      type: plot3d
+      label: Movement
+      data: sol_std1
+      items:
+        - {id: u_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: um}
+        - {id: u_def, type: deformation, expr: solid.u, scale: auto}
     - id: T_map
       type: plot3d
       label: "Temperature, on the bent shape (movement drawn 35 times larger)"
@@ -101,13 +108,6 @@ results:
       items:
         - {id: J_surf, type: surface, expr: "sqrt(ec.J.x^2 + ec.J.y^2 + ec.J.z^2)", unit: A/mm^2}
         - {id: J_bend, type: deformation, expr: solid.u, scale: 35}
-    - id: u_map
-      type: plot3d
-      label: Movement
-      data: sol_std1
-      items:
-        - {id: u_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: um}
-        - {id: u_def, type: deformation, expr: solid.u, scale: auto}
 provenance:
   values:
     params.D1: {basis: benchmark, source: "Ansys VM223 input listing (Hlp_V_VM223TXT.html, 2025R2) 'D1=40E-6', after Mankame-Ananthasuresh 2001", date: 2026-11-07}

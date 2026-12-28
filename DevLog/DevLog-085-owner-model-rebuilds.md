@@ -10,8 +10,130 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Archive: read only, one-shot read commands. Local copies are listed in an ignored file and removed by name at the end.
 - Results are read from the packaged files directly; the original program is not started.
 - Models by colleagues: for local validation.
+- Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
+
+## Progress of the rebuilds
+State of 0.2.17, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
+Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
+
+| | Targets |
+|---|---|
+| All targets | 100: rows 1 to 28 here, 29 to 100 below |
+| Released in full | 25, as 34 models |
+| Released in part | 2 (rows 19 and 26), as 2 models |
+| In work, nothing released | 1 (row 27) |
+
+| # | Target | Models on the site | Since | Compared | Accuracy | Left to do |
+|---|---|---|---|---|---|---|
+| 1 | Periodic heating of an egg | egg-in-changing-water | 0.2.0 | yes | 2 within 0.1 % | |
+| 2 | Surface wave cell, 2D | surface-wave-cell | 0.2.0 | yes | 1 within 0.1 %; 1 within 10 % | |
+| 3 | Acoustic guide between soft claddings, 2D | slow-strip-guided-waves | 0.2.0 | yes | 1 within 0.1 %; 1 within 10 % | |
+| 4 | Plastic beam with wide sections, 3D | beam-with-blocks-bands | 0.2.0 | yes | 2 within 10 % | |
+| 5 | Lithium niobate block with two strips | ln-block-two-strips | 0.2.0 | yes | 3 within 0.1 % | |
+| 6 | Same block with inductor and capacitor | ln-block-two-strips (one more study) | 0.2.0 | yes | see row 5 | |
+| 7 | Transducers with two and four phases | surface-wave-two-strips, plate-cell-two-phases, plate-cell-four-phases, one-way-surface-wave-transducer, plate-wave-transducer | 0.2.10 | yes | 3 within 0.1 %; 7 within 1 %; 3 within 10 % | |
+| 8 | Anti-reflection layer against wedges | anti-reflection-quarter-wave-layer, anti-reflection-glass-wedges | 0.2.0 | yes | 3 within 0.1 %; 1 within 1 % | |
+| 9 | Thin nitride guide | thin-nitride-strip-top-oxide, thin-nitride-strip-substrate-leakage | 0.2.1 | first model; the second against the own finite-difference solver | 2 within 0.1 % | |
+| 10 | Silicon splitter, both directions | silicon-splitter-both-ways | 0.2.6 | yes | 2 within 0.1 % | |
+| 11 | Glass disc with two wires | glass-disc-two-wires | 0.2.6 | yes | 3 within 10 % | |
+| 12 | Wave machine | wave-machine-arms, wave-machine-meander | 0.2.11 | yes | 2 within 10 %; wave-machine-arms: comparison not finished | |
+| 13 | Mechanical ring | wave-ring | 0.2.11 | yes | 2 within 10 % | |
+| 14 | Coaxial line to rectangular guide | coax-to-wr10-launcher | 0.2.10 | yes | 1 within 0.1 %; 1 within 10 % | |
+| 15 | Microstrip pair to rectangular guide | microstrip-pair-to-wr10 | 0.2.10 | yes | 1 within 1 %; 1 within 10 %; 1 further off | |
+| 16 | Star coupler at 100 GHz | star-coupler-100ghz | 0.2.13 | yes | 1 within 1 %; 3 further off | shares of the outputs miss, cause open |
+| 17 | Bow-tie antenna | bow-tie-antenna | 0.2.13 | yes | 3 further off | |
+| 18 | Slot antenna | slot-antenna-board | 0.2.13 | yes | 1 within 1 %; 1 within 10 %; 1 further off | |
+| 19 | Horn and tapered-slot antennas | curled-horn-on-board | 0.2.13 | horn | 2 further off | tapered-slot antenna in work; horn: reflection at 4 GHz misses, cause open |
+| 20 | Filter with pixels and with smoothed shapes | pixel-pattern-filter, smooth-pattern-filter | 0.2.15 | yes | 2 within 1 %; 1 within 10 %; 3 further off | |
+| 21 | Radar echo of a car | car-radar-echo | 0.2.13 | no, own shape | none | |
+| 22 | Phononic shields in lithium niobate | ln-shield-cell-1d, ln-shield-cell-2d | 0.2.14 | yes | 4 within 1 %; 3 within 10 % | |
+| 23 | Film resonator below hanging electrodes | ln-film-gapped-electrodes | 0.2.14 | yes | 2 within 0.1 %; 2 within 1 % | |
+| 24 | Folded bender and tilt mirror | ln-folded-bender, ln-tilt-mirror | 0.2.13 | mirror; bender: resonances only | 3 within 1 %; 4 within 10 % | bender: movement, charge and signs not compared |
+| 25 | Fibre with a weight against vibration | fibre-vibration-weight | 0.2.14 | yes | 1 within 0.1 %; 1 within 1 %; 2 within 10 % | |
+| 26 | Silicon crystal cavity for millimetre waves | silicon-beam-crystal-cell (one cell) | 0.2.14 | cell | 2 within 0.1 % | whole cavity: about 8 GB (estimate), more than a page can use |
+| 27 | Lithium niobate mirror cell and nanobeam | none | | mirror cell, before its release | none | mirror cell: model in work; nanobeam not started |
+| 28 | Lithium niobate plate in water | ln-plate-in-water | 0.2.15 | yes | 3 within 10 %; 1 further off | |
+
+### Targets 29 to 100 (added 2026-12-28)
+Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from the inventory: each is a device or question of its own, none exists on the site yet. None is started. Engine work was read in the code of 0.2.15, not tried; "to be checked" = not settled by reading. Effort is engine work plus model. A target moves to the table above when its model is released.
+
+| # | Target | Physics | Engine work | Effort | Wave |
+|---|---|---|---|---|---|
+| 29 | Coaxial post that feeds a flat round guide | RF and microwave | none expected: coaxial port and open rim exist | S | 4 |
+| 30 | Flat microwave guide with a tube through it | RF and microwave | none expected | S | 4 |
+| 31 | Slanted, coated end of a waveguide | Optics | none for the main file; far field behind a port-driven guide only for the variant with a round air side | S | 4 |
+| 32 | Acoustic lens from sapphire into water | Acoustics | round open face next to a solid in 2D and graded complex density are missing: use absorbing layers | S | 4 |
+| 33 | Flexure gripper cut from acrylic sheet | Solids | none expected | S | 4 |
+| 34 | Aluminium strips on sapphire driven along the normal, sound waves | Solids | none expected | S | 4 |
+| 35 | Clamped lithium niobate drum | Piezoelectric | none expected | S | 4 |
+| 36 | Periodically poled lithium niobate sound guide | Piezoelectric | none expected: signed crystal axes per material exist | S | 4 |
+| 37 | Three parallel wires as a guide at very high frequency | RF and microwave | none expected; three waves of equal index must be compared as a set | S | 4 |
+| 38 | Two unlike silicon guides side by side, avoided crossing | Optics | following a mode through a sweep (to be checked) | S | 4 |
+| 39 | Lithium niobate plate on thin tethers, heated | Heat | none expected | S | 4 |
+| 40 | Wave billiard: polygon with a round hole, many modes | Quantum and free equations | plot of level spacings; the equation itself is the same as closed sound with zero pressure | S | 4 |
+| 41 | Modes of an empty metal box, size of a microwave oven | RF and microwave | none expected | S | 5 |
+| 42 | Quarter-wave coaxial cavity with a sapphire rod | RF and microwave | none for a lossless cavity; graded absorber at the open end, use an absorbing layer | S | 5 |
+| 43 | Cavity made of overlapping drilled holes | RF and microwave | crossing cylinders in 3D geometry; ends closed and no wall loss in the tree | M | 5 |
+| 44 | Two antenna pads on a sapphire chip in a cavity | RF and microwave | tiny metal in a large cavity; static capacitance of the pads | L | 5 |
+| 45 | Split-tube loop-gap resonator | RF and microwave | thin gap; no wall loss in the tree | M | 5 |
+| 46 | Silicon block on four tethers between two metal plates, millimetre-wave cavity | RF and microwave | open 3D modes with quality factor (complex search) | L | 5 |
+| 47 | Silicon guide held by thin tethers, light modes at the edge of the zone | RF and microwave | none expected: 3D light bands exist | S | 5 |
+| 48 | Metal guide to tethered silicon guide and back to a metal guide | RF and microwave | two metal-guide ports beside an open scattering face, no absorbing layer; long model | M | 5 |
+| 49 | Coplanar line between two ports | RF and microwave | lumped port made of two opposite gaps (to be checked); no numeric port in the tree | S | 5 |
+| 50 | Coupled coplanar resonators as a band-pass filter | RF and microwave | lumped ports of two opposite gaps; thin gaps in long lines. Reduced: half model by symmetry or fewer sections, sweep from a few full solutions | L | 5 |
+| 51 | Fan-shaped probe from a metal guide to a chip | RF and microwave | lumped port of two opposite gaps on the chip line inside a metal guide (to be checked) | M | 5 |
+| 52 | Open end of a coaxial line with a pin, radiation | RF and microwave | none expected | S | 5 |
+| 53 | Probe pads on silicon, capacitance | Electrostatics | none expected | S | 6 |
+| 54 | Two pads side by side, 3 um above a silicon chip, stray capacitance | Electrostatics | none: large air space in place of an open-boundary method | S | 6 |
+| 55 | Coaxial pin above chip pads, coupling capacitance | Electrostatics | none expected | S | 6 |
+| 56 | Lithium niobate strip between electrodes, 3D field | Electrostatics | direction-dependent permittivity in 3D (today 2D sections only) | M | 6 |
+| 57 | Silicon comb beams pulled by a voltage | Electrostatics | electrostatic force on a solid | M | 6 |
+| 58 | Two permanent magnets | Magnetics | remanence of a magnet as a material value; force between bodies | M | 6 |
+| 59 | Magnetic hose of nested shells | Magnetics | none expected; strong contrast of permeability | S | 6 |
+| 60 | Magnetic shield can, open at one end, beside three coil rings | Magnetics | none expected | S | 6 |
+| 61 | Coil pair with a thin, highly permeable plate, inductance | Magnetics | thin plate as a boundary with permeability (to be checked), or a thin area | S | 6 |
+| 62 | Loop beside a line, mutual inductance in 3D | Magnetics | 3D magnetostatics with currents along lines | L | 6 |
+| 63 | Current through a nanowire pattern, resistance | Currents | outline typed by hand, or import of a layout | S | 6 |
+| 64 | Sound modes of a thin silicon plate at one wavevector | Solids | none expected | S | 7 |
+| 65 | Sound along a hollow channel in a solid | Solids | sorting guided from box modes (to be checked) | S | 7 |
+| 66 | Wavy silicon guide with holes, sound and light at the edge of the zone | Optomechanics | symmetry class of each mode; light modes of the same cell | M | 7 |
+| 67 | Transducer cell, lithium niobate strip on a thin silicon plate | Piezoelectric | sorting of modes in a layered free plate | M | 7 |
+| 68 | Transducer that launches plate waves into silicon | Piezoelectric | power carried by each plate wave | M | 7 |
+| 69 | Lithium niobate ridge on sapphire as a sound guide | Piezoelectric | sorting guided from box modes in piezo bands | M | 7 |
+| 70 | Line guide inside a phononic shield lattice | Piezoelectric | bands of a large cell with many folded modes | M | 7 |
+| 71 | Bender of lithium niobate on silicon with two metal films | Piezoelectric | none expected | S | 7 |
+| 72 | Lithium niobate cantilever between two aluminium films, modes and drive | Piezoelectric | none expected | S | 7 |
+| 73 | Two lithium niobate blocks joined by a wire | Piezoelectric | circuit network between terminals, floating nodes | M | 7 |
+| 74 | Two coupled resonances as a circuit | Circuits | small circuit solver in frequency | M | 7 |
+| 75 | Transmission line between two coupling capacitors, with a source | Circuits | 1D line equation joined to a circuit | M | 7 |
+| 76 | Lithium niobate resonator in a shield with absorbing anchors | Piezoelectric | large 3D modes with an absorbing layer. Reduced: symmetry, fewer mirror cells | L | 8 |
+| 77 | Silicon sound guide anchored through a shield lattice, leakage | Solids | absorbing layer in modes of plain solids, with a wavevector | L | 8 |
+| 78 | Finger transducer cell on a lithium niobate ridge on sapphire | Piezoelectric | absorbing layer together with a wavevector in piezo modes | L | 8 |
+| 79 | Lithium niobate disk resonator on tethers | Piezoelectric | absorbing layer at the end of tethers in 3D modes | M | 8 |
+| 80 | Lithium niobate film on a thin silicon membrane at millimetre-wave frequency | Piezoelectric | none expected | S | 8 |
+| 81 | Chirped transducer with a wide band | Piezoelectric | frequency sweep of a long slice from a few full solutions | M | 8 |
+| 82 | Sound in a medium with changing speed | Acoustics | density and speed as functions of position | M | 8 |
+| 83 | Transducer cell under water | Acoustics | periodic sides together with a fluid | M | 8 |
+| 84 | Shielded lithium niobate resonator in an oxide capsule under water | Acoustics | large coupled 3D model. Reduced: symmetry, fewer mirror cells | L | 8 |
+| 85 | Lap joint between two sound guides | Solids | ports for sound guides with modes of the section | L | 8 |
+| 86 | Finger transducer cell on lithium niobate and sapphire with a silicon strip on top | Piezoelectric | absorbing layer together with a wavevector, as in 78 | L | 8 |
+| 87 | Bright line behind a strip, 2D stand-in for the disk | Optics | beam as a source. Reduced: the small version only; driven round light would make it a true disk | M | 9 |
+| 88 | Line source of light in a medium whose index depends on direction | Optics | index as a function of position, line source; no travelling source | M | 9 |
+| 89 | Fibre taper coated with silicon | Optics | none expected | S | 9 |
+| 90 | Fibre into a tapered silicon guide | Optics | 3D size. Reduced: symmetry planes, shorter taper | L | 9 |
+| 91 | Silicon guide that widens from 500 to 600 nm, 3D | Optics | port with a computed mode at optical frequency; closed metal outside, no absorbing layer | M | 9 |
+| 92 | Two lithium niobate ridges with a gap | Optics | none expected | S | 9 |
+| 93 | Silicon nanobeam mirror cell, light and sound | Optomechanics | coupling rate of light and sound in 3D (today round bodies only) | L | 9 |
+| 94 | Levels in a complex potential | Quantum and free equations | 1D free equation with complex, position-dependent coefficients | M | 9 |
+| 95 | Membrane with a weight in a tube, sound transmission | Acoustics | sound ports beside a solid in 3D; tension in a membrane | M | 10 |
+| 96 | Folding table that sags under a load | Solids | tubes at an angle joined to a plate | M | 10 |
+| 97 | Heat stress in letters of glass and rubber | Solids | outline import from a drawing | M | 10 |
+| 98 | Tapered steel strip bent to an arc, vibration modes (saw blade without teeth) | Solids | bent strip in 3D geometry; both ends fixed, radius as a sweep | M | 10 |
+| 99 | Rubber ring pressed into a groove | Solids | large deformation, rubber law, contact | XL | 10 |
+| 100 | Copper rod with seven aluminium plates in still air, heat flow | Heat | none expected | S | 10 |
 
 ## Tasks
+Engine and interface work behind the models. For the state of a model see the table above.
 | # | Task | Engine work | State |
 |---|---|---|---|
 | 0 | Inventory and ranked list (local file) | none | done 2026-12-27 |
@@ -22,7 +144,7 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 | 5 | Plastic beam with wide sections, 3D | periodic faces in 3D | live |
 | 6 | Piezoelectric block with two electrodes | response over frequency, terminal admittance | live |
 | 7 | Same block with inductor and capacitor | circuit elements on a terminal | live |
-| 8 | Transducer cells with two and four phases | periodic faces and absorbing layer for piezoelectric models | compared locally; audit faults fixed, second audit running; the one-way transducer is rebuilt as a thin 3D slice in the original cut (owner, 2026-12-27) |
+| 8 | Transducer cells with two and four phases | periodic faces and absorbing layer for piezoelectric models | live since 0.2.10; the one-way transducer is rebuilt as a thin 3D slice in the original cut (owner, 2026-12-27) |
 | 9 | Anti-reflection layer against cones, 2D | ports in a periodic cell, map over angle and frequency | live |
 | 10 | Thin nitride guide | picking the guided mode among box modes | live |
 | 11 | Reader for stored results (local tool) | none | done 2026-12-27 |
@@ -39,7 +161,7 @@ Simulations the owner has shown in public come first (owner, 2026-12-27):
 | P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | live since 0.2.11 |
 | P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | live since 0.2.10 |
 | P7 | Star coupler | shares by averaged flux | live since 0.2.13; compared locally, shares miss (see below) |
-| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie, slot and horn live since 0.2.13; the tapered-slot antenna is not built |
+| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie, slot and horn live since 0.2.13; the tapered-slot antenna is in work since 2026-12-28 |
 | P11 | Filter with pixel and smoothed shapes | shape import, about 1M unknowns | merged (PR 66), compared locally; release 0.2.15 |
 | P12 | Radar cross-section of an own car shape | scattering in 3D | live since 0.2.13 |
 
@@ -115,6 +237,40 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 08:33 PST: plate in water, frozen blind, compared locally. With the mesh of the original our solver gives the same displacement, scattered power and levels within 0.6 % and 0.06 dB, the size of the voltage within 1.3 %, its phase 3.5 degrees apart: the original carries the incident wave through its coarse water mesh, ours puts the exact wave on the body. The estimate for a fine mesh misses the original outside its stated range in both parts of the voltage, the displacement, the power and one of two levels; its size of the voltage and the other level hold. The mesh of the original is too coarse to decide about that estimate.
 - 09:12 PST: merged PR 66: two microwave filter models (204 models), sketch part for pixel patterns, sweep from a few full solutions. On its head: CI green, suite 1794 tests with 0 failed, interface and Play checks 18 of 18, four driven 3D models in the browser (pages 1672 and 1840 MB for the filters), regression 11 repeated with 0 moved (run by the builder). Next release 0.2.15 with the plate in water.
 - 09:28 PST: merged PR 67: solids in a fluid at given frequencies, model of the lithium niobate plate in water (205 models). The published box model gives an open voltage 1.0 % smaller and 3.2 degrees apart from the frozen ball model at 2.37 GHz. Release 0.2.15 prepared from main bd3c8ac0.
+- 09:59 PST: released 0.2.15 (5e01aa2b). On the release commit: type check, build and private check clean, web tests 488, suite 1799 tests with 0 failed, regression 11 repeated with 0 moved, complete browser run 238 checks with 0 failed and 17 with a warning; highest page 1936 MB (horn), close to the limit of 2048 MB.
+- 10:08 PST: 0.2.15 is live (seen 10:01). Live check: five models solve on the site, 20 of 20 landing pictures come out of their link; 205 models at 1440 px. The page at 390 px still listed 202 in the first minutes after the deploy; three repeats at 10:09 show 205 at both widths.
+- 10:10 PST: started: mirror cell of a lithium niobate nanobeam, light bands and piezoelectric bands of one 3D cell (lane ln-mirror-cell). The engine parts exist since 0.2.14.
+- 10:14 PST: the settings of the original mirror cell are handed to the builder (settings only, checked for results first). Comparison at one wavevector per physics; full band diagrams for the published model.
+- 10:16 PST: started: tapered-slot antenna on a board, the last antenna of the publicly posted simulations (lane tapered-slot-antenna).
+- 10:20 PST: decisions of the owner: (1) the first Compute opens the plot of the preview card; (2) Play: optional heaters on all four edges of the thermal plate, with a free part near each corner; heater sizes as shares and the place of the main number stay; first view of the cavity explained, still flat; (3) rebuilt models that were compared with another solver get that example type and rated quantities, not "No reference". Published are the quantity and its level only, no value of the other solver and no error in percent.
+- 10:22 PST: three lanes started for them: first-compute, play-heaters, solver-levels. Each is shown on a local server before the release.
+- 10:24 PST: report of the owner: plate-wave-transducer shows neither a curve nor results while it solves. Cause: driven solids are solved directly at each frequency, without iterations, and a frequency study hands over its results only at the end. Lane frequency-progress started: results point by point, and the residual of the direct solve per frequency.
+- 10:24 PST: owner: when a solve ends, the model tree selects the node of the plot that comes into view. Added to lane first-compute.
+- 10:28 PST: progress table merged (PR 69, no release). Lane solver-levels proposes levels for 34 models; rules per kind were set today, after the numbers were known. Decided: a level comes from the mesh a visitor opens; small reflections are shown for information instead of left out; the hover counts the points per level; a cause is named only where the comparison proves it. A list of 72 more targets is being drawn up from the inventory (owner: 100 in total).
+- 10:33 PST: 72 more targets chosen, 100 in total: 32 small, 27 medium, 12 large, 1 very large. About 28 further distinct ones stay in reserve. First local build of results point by point over frequency shown to the owner.
+- 10:34 PST: mirror cell, engine part reported: crystals with turned permittivity in 3D light, leaning ellipses and wavy walls, potential that does not repeat; own tests pass, full suite and regression still running. Fault found: round leaning walls could turn a few cells over and the wave solver took them silently; models on main are being checked for it. Memory limit for the comparison runs raised to 4 GB, one at a time.
+- 10:36 PST: owner: read-only copies of the files of targets 29 to 100 approved, a few at a time. A copy is made when its model is ready to be compared, logged with its hash, and removed by name after the comparison. Estimate of time and tokens extended to 100 targets.
+- 10:38 PST: turned cells: no published model has one. All 51 models in 3D were meshed at their stated size; the smallest cell determinant relative to the straight cell is 0.42 (a turned cell is below 0). The finer meshes of convergence studies were not scanned. The wave solver now stops at such a cell, as the other 3D solvers did; one test covers eleven 3D settings.
+- 10:47 PST: owner on the convergence plot of direct solves: zoom to the data points; a threshold far away becomes an arrow at the edge with its value; the x axis grows as the points come in. Given to lane frequency-progress, for all convergence and growing result plots.
+- 10:49 PST: wave 4: settings of ten of the twelve targets written down for the builders, without results. The titles of 34 and 37 did not fit their files and are corrected; the titles of 41 to 100 are being checked in the same way. Lane wave4-waves started (40, 38, 30, 29, 31, 37); the second lane (39, 35, 36, 33, 34, 32) follows when another one ends.
+- 10:49 PST: owner: zoom along x, y and in a box for the convergence plot and all other point and line plots. Today only the plots of the Materials page have it. Given to lane frequency-progress.
+- 10:53 PST: titles of targets 41 to 100 checked against their settings: 29 corrected, among them some that promised more than the file holds (no teeth on the saw blade, no light in the sound cell under the silicon strip, no radiation at the copper rod). Target 73 waits for the right file.
+- 11:02 PST: engine part of the mirror cell merged (PR 73), no release. Suite 1818 tests with 0 failed, web tests 488, regression 0 of 11 moved (builder); 18 interface checks passed, one of them at the second try, alone, after a time-out on the loaded machine.
+- 11:02 PST: convergence plot of direct solves and growing result plots: axes fit the points and grow with them, a far threshold is an arrow; shown to the owner on a local build. Zoom for all plots follows as a change of its own.
+- 11:06 PST: owner: fix the example types and release as soon as possible. Release 0.2.16 is cut for it and waits for no other lane. Read-only copies of two more files approved, for targets 73 and 44.
+- 11:10 PST: Play heaters on all four edges merged (PR 74), for 0.2.16. A twentieth of each edge stays free at every corner: the smallest value tested at which the heat is right to about 1 %.
+- 11:10 PST: lead on the open miss of the horn at 4 GHz: the check of the lumped port for the tapered-slot antenna shows that coarse cells on a feed strip make the line up to 8 % too low in impedance, about 0.08 in S11 at most. The horn has such a feed. Not proven; a run with a finer feed is asked for.
+- 11:16 PST: rebuilt models rated against another solver merged (PR 75): 34 models have the example type "Another solver", 33 of them with levels; a rebuilt model has this type from its first day. Files for targets 73 and 44 settled. Release 0.2.16 prepared from main f5546617.
+- 11:48 PST: released 0.2.16 (f7c18ff4), live 11:48. Checks: suite 1826 tests with 0 failed, regression 11 repeated with 0 moved, complete browser run 238 checks with 0 failed and 17 with a warning. Live check: 205 of 205 models at 1440 and 390 px, three models solve on the site.
+- 11:50 PST: owner: a request marked ASAP goes live before everything else. The correction of the example types waited 28 minutes for checks of other changes. Rule in the skill release-site.
+- 11:53 PST: merged PR 76: the first Compute opens the plot of the card, the model tree follows the plot in view.
+- 11:54 PST: mirror cell compared locally before its model is published: five rated quantities, two within 0.1 % and three within 1 %. Levels are formed again on the mesh a visitor opens.
+- 11:55 PST: owner: release 0.2.17 as soon as results per frequency and zoom are merged, with checks limited to the interface. One model for each frequency solver touched by it is solved as well; the long runs follow after the release.
+- 12:00 PST: results per frequency (PR 78) merged; zoom in line plots (PR 82) goes in with the release. Release 0.2.17 prepared.
+- 12:11 PST: released 0.2.17 (531ec3e4), live 12:11. Before the merge: CI, types, build with private check, web tests 501, interface and Play checks 19 of 19, six models with a study over frequency solved.
+- 12:35 PST: long checks of 0.2.17 after the release: suite 1833 tests with 0 failed, regression 11 repeated with 0 moved, 20 of 20 landing pictures come out of their link, 220 models in the browser: 200 pass, 17 with a warning, 3 failed. Two of the three open on a colour map since 0.2.17, which the check did not know; the pages are right, the check is extended. The film resonator took 2324 MB on the loaded machine, 1626 MB alone (1322 and 1706 MB in the releases before): watched.
+- 12:18 PST: merged PR 79: two models of wave 4, chaotic billiard (target 40) and two unlike silicon guides (target 38), with a plot of mode spacings.
+- 12:34 PST: targets 29, 30, 31, 37, 38 and 40 compared locally, before levels are published. No rated quantity is further off than 10 %. For the slanted guide end the port of the other calculation sends higher modes back; it is rated with that port condition. Six files were copied read-only and their copies deleted by name.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -133,12 +289,36 @@ Measured from the session records: the coordinating session and all its agents, 
 | 02:15 PST, 2026-12-28 | 15.0 | 9.9M | 74.3M | 1646M |
 | 05:18 PST, 2026-12-28 | 18.0 | 10.5M | 81.2M | 1777M |
 | 09:28 PST, 2026-12-28 | 22.2 | 10.8M | 87.0M | 1833M |
+| 10:36 PST, 2026-12-28 | 23.3 | 11.2M | 90.8M | 1905M |
+| 11:16 PST, 2026-12-28 | 24.0 | 11.7M | 95.1M | 1995M |
+| 12:00 PST, 2026-12-28 | 24.7 | 11.9M | 97.2M | 2029M |
 
-Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
+### Estimate for all 100 targets (2026-12-28 10:36 PST)
+An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.
+- One figure counts targets: every new one costs as much as an average one so far.
+- The other counts effort: S = 1, M = 2, L = 4, XL = 8 (chosen weights). 86 are done, 156 are left. The new targets are smaller on average, so this figure is lower in total.
+- The use so far includes the interface work, releases, comparisons and hours with little work. Hours are wall-clock time with several agents at once; waiting for decisions or files from the archive comes on top.
+- The sizes of targets 29 to 100 come from reading the code; a gap in the engine found on the way can move a target up.
+
+| | Targets | Effort | Hours | Output tokens | Cache writes | Cache reads |
+|---|---|---|---|---|---|---|
+| Rest of 1 to 28 | 2 | rows 19, 26 and 27 | 1.8 to 3.8 | 0.9M to 1.8M | 7.0M to 15M | 0.1B to 0.3B |
+| Wave 4 | 12 | 12 S | 3.3 to 11 | 1.6M to 5.2M | 13M to 42M | 0.3B to 0.9B |
+| Wave 5 | 12 | 5 S, 4 M, 3 L | 6.8 to 11 | 3.3M to 5.2M | 26M to 42M | 0.6B to 0.9B |
+| Wave 6 | 11 | 7 S, 3 M, 1 L | 4.6 to 9.9 | 2.2M to 4.7M | 18M to 38M | 0.4B to 0.8B |
+| Wave 7 | 12 | 4 S, 8 M | 5.4 to 11 | 2.6M to 5.2M | 21M to 42M | 0.4B to 0.9B |
+| Wave 8 | 11 | 1 S, 4 M, 6 L | 8.9 to 9.9 | 4.3M to 4.7M | 35M to 38M | 0.7B to 0.8B |
+| Wave 9 | 8 | 2 S, 4 M, 2 L | 4.9 to 7.2 | 2.3M to 3.4M | 19M to 28M | 0.4B to 0.6B |
+| Wave 10 | 6 | 1 S, 4 M, 1 XL | 4.6 to 5.4 | 2.2M to 2.6M | 18M to 21M | 0.4B to 0.4B |
+| **All that is left** | 74 |  | 42 to 66 | 20M to 32M | 165M to 258M | 3.5B to 5.4B |
+| **All 100 targets, with the use so far** | 100 | | 66 to 90 | 32M to 43M | 256M to 349M | 5.4B to 7.3B |
+
+### Earlier estimate, for the first 28 targets
+Made at about 13:50 PST, 2026-12-27, for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 
 | | Hours | Output tokens | Cache writes | Cache reads |
 |---|---|---|---|---|
 | Remaining | 9 to 15 | 5M to 10M | N/A | N/A |
 | Whole effort | 12 to 18 | 7M to 12M | 45M to 75M | 0.9B to 1.5B |
 
-Task 16 was added after this estimate and is not in it. A new row of measured use is added at each release.
+Against it, with three of the 28 targets not finished: output tokens are inside the range; hours (23.3), cache writes (90.8M) and cache reads (1.9B) are above it. Task 16 was added after this estimate and is not in it. A new row of measured use is added at each release.

@@ -93,16 +93,16 @@ results:
   tables:
     - {id: tbl_std1, from: ev_std1}
   plots:
-    - id: T_map
-      type: plot2d
-      data: sol_std1
-      items:
-        - {id: T_surf, type: surface, expr: ht.T, unit: K}
     - id: E_map
       type: plot2d
       data: sol_std1
       items:
         - {id: E_surf, type: surface, expr: ewg.normE, unit: V/m}
+    - id: T_map
+      type: plot2d
+      data: sol_std1
+      items:
+        - {id: T_surf, type: surface, expr: ht.T, unit: K}
     - id: T_line
       type: plot1d
       items:

@@ -151,3 +151,11 @@ test('tfln-mzm-eo: library dispersion gives the n_g of the explicit dndlambda pa
   // CP-43 paper-simulated n_g 2.276 (tol 0.05); non-dispersive 2.226
   assert.ok(Math.abs(lib1.scalars.ng_0.value - 2.276) < 0.05 && nd.scalars.ng_0.value < lib1.scalars.ng_0.value, `n_g ${lib1.scalars.ng_0.value} (non-dispersive ${nd.scalars.ng_0.value})`);
 });
+
+test('a solid solved with the stiffness tensor of a crystal is not told that E and nu are missing; one without a tensor is', async () => {
+  const spec = (edit: (s: Record<string, any>) => void = () => {}) => { const s = sim('plate-wave-transducer.yaml'); edit(s); return s; };
+  const missing = async (s: Record<string, unknown>, from: object = lib) => (await prepareRun(s, { physicsId: 'es', studyId: (s.studies as Array<{ id: string }>)[0]!.id, library: from } as never)).notes.filter((n) => /\.(E|nu): /.test(n)).length;
+  assert.equal(await missing(spec()), 0, 'lithium niobate has C');
+  const bare = { ...lib, getProperty: (id: string, p: string, o: never) => { if (p === 'C') throw new Error(`${id} has no property 'C'`); return lib.getProperty(id, p, o); } };
+  assert.equal(await missing(spec(), bare), 2, 'neither C nor E and nu');
+});

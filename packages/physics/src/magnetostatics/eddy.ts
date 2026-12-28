@@ -7,6 +7,7 @@
 // conductor voltages follow from the small dense system S = Y - q^T (K + M)^-1 q.
 // Voltage of a coil: j w Lambda, so R = -w Im(Lambda / I) and L = Re(Lambda / I).
 
+import { endDirect, freqSteps, tellDirect, tellStep } from '../common/step-results.ts';
 import type { FieldData, Mesh, RunContext, Solution } from '@amp/spec/types';
 import { analyze, elementSlots } from '@amp/core/la/sparse';
 import { makeFactor } from '@amp/core/la/ldlt-select';
@@ -304,6 +305,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
   const per = axi ? '' : '/m', space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   const allMu = p.muR.filter((_, e) => p.mask[e] === 1), kinds = new Map([...new Set(allMu)].map((v, i) => [v, i])), oneMu = kinds.size === 1;
   let leakMax = 0, leakOf = 1;
+  const grid = freqSteps(steps);
   let resMax = 0, worst = Infinity, worstAt = '';
   for (let fi = 0; fi < steps.length; fi++) {
     checkAbort(p.signal);
@@ -311,6 +313,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     const f = steps[fi]!, w = 2 * Math.PI * f, tag = multi ? `_${fi}` : '';
     const put = (name: string, value: number, unit: string): void => { scalars[name + tag] = scalar(value, unit); };
     const Aim = Ims.map((v) => w * v), fac = makeFactor(null, sym);
+    let left = 0;
     timer.time('factor', () => { const r = fac.factor(R.val, Aim); if (!r.ok) throw new Error(`${who}: the system of equations could not be solved at ${f} Hz`); });
     const y = (x: Turn, i: number): Cx => [x.ql[i]!, w * x.qs[i]!];
     const dot = (x: Turn, a: { re: Float64Array; im: Float64Array }): Cx => { let re = 0, im = 0; for (let i = 0; i < x.nodes.length; i++) { const v = x.nodes[i]!, z = mul(y(x, i), [a.re[v]!, a.im[v]!]); re += z[0]; im += z[1]; } return [re, im]; };
@@ -321,7 +324,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
         if (given && p.external.length) for (let z = pat.rowptr[v]!; z < pat.rowptr[v + 1]!; z++) { const u = pat.colidx[z]!; if (fixed[u] && A0[u]) { r[j]! -= K[z]! * A0[u]!; s[j]! -= w * Ms[z]! * A0[u]!; } }
       }
       let x: { re: Float64Array; im: Float64Array };
-      if (refine) { const q = fac.solveRefined(R.pat, R.val, Aim, r, s, { maxSteps: 3, tol: 1e-13 }); resMax = Math.max(resMax, q.relResidual); x = q; } else x = fac.solve(r, s);
+      if (refine) { const q = fac.solveRefined(R.pat, R.val, Aim, r, s, { maxSteps: 3, tol: 1e-13 }); left = Math.max(left, q.relResidual); x = q; } else x = fac.solve(r, s);
       const re = given ? Float64Array.from(A0) : new Float64Array(n), im = new Float64Array(n);
       for (let j = 0; j < nf; j++) { re[R.inv[j]!] = x.re[j]!; im[R.inv[j]!] = x.im[j]!; }
       return { re, im };
@@ -507,14 +510,17 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
         }
       }
     });
+    resMax = Math.max(resMax, left);
+    if (!dc) { tellDirect(grid, fi, left); tellStep(p.progress, grid, fi, scalars); }
   }
+  endDirect();
   if (!dc && p.coils.some((x) => !x.solid)) notes.push(`${p.coils.filter((x) => !x.solid).map((x) => x.id).join(', ')}: fine strands with uniform current; the resistance of the strands is not part of the results`);
   if (p.external.some((b) => b.Bx || b.By || b.Bz) && owners.some((o) => o.current !== 0)) notes.push('an external field acts on coils that carry current: inductance and resistance of the coils are left out, because the coil voltage also holds the voltage induced by that field; run the coils without external-field for R and L');
   if (leakMax) notes.push(`warning: the return conductor ${[...new Set(back.map((x) => x.owner))].join(', ')} is cut by a magnetic-insulation boundary, taken as a symmetry plane: up to ${Number(leakMax.toPrecision(3))} A for ${Number(leakOf.toPrecision(3))} A in the coils close through that boundary without resistance. Right for half a model whose other half carries the opposite currents; at the wall of a box leave a gap instead`);
   if (worst < MIN_CELLS_PER_DEPTH) notes.push(`warning: the mesh does not resolve the current near the surface: ${Number(worst.toPrecision(2))} cells per ${p.lambda.some((v) => v > 0) ? 'penetration or skin' : 'skin'} depth in ${worstAt}; expect errors of resistance and loss of about 1 % at 0.5 and 6 % at 0.33 cells. Refine the conductor surfaces (mesh.refine) or lower the frequency`);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: who, coils: p.coils, freqs: p.freqs, n } }), fields,
-    ...(dc ? {} : { steps: { kind: 'freq' as const, values: Float64Array.from(steps), unit: 'Hz' } }), scalars,
+    ...(dc ? {} : { steps: grid }), scalars,
     stats: { ...FRESH, dof: nf + loose.length, nnz: R.pat.nnz, solver: 'complex LDL^T', residual: resMax }, timer,
   });
   attachMesh(sol, m);

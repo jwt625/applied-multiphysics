@@ -8,6 +8,9 @@ import type { CatalogEntry } from './catalog';
 const RUN = { date: '2026-11-18', via: 'harness', log: 'logs/E2-cli-final-20261118.log' } as const;
 
 export const CATALOG_MODES: CatalogEntry[] = [
+	{ id: 'three-wires-in-tube', title: 'Three parallel wires in a metal tube at 1 THz', category: 'rf', physics: ['em-modes'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'index of the three waves on the wires is exactly 1; waves of the tube on four meshes; no evaluation case' },
+		tags: ['transmission line', 'TEM', 'multiconductor', 'terahertz', 'modes', 'circular waveguide', 'author model inputs'] },
 	{ id: 'au-air-spp', title: 'Gold / air surface plasmon', category: 'optics', physics: ['em-modes'], dimension: '2D', evalCases: ['WO-80'], evalClass: ['c'], caseStatus: 'unvalidated',
 		ref: { ...RUN, status: 'pass', targets: '6/6 gated (2 mesh levels)', note: 'analytic planar plasmon; gold n and kappa from the library at the mode wavelength' },
 		tags: ['plasmonics', 'lossy metal', 'complex index', 'Johnson and Christy'] },
@@ -23,6 +26,9 @@ export const CATALOG_MODES: CatalogEntry[] = [
 	{ id: 'si-dc-supermodes', title: 'Silicon directional coupler supermodes', category: 'optics', physics: ['em-modes'], dimension: '2D', evalCases: ['WO-84'], evalClass: ['c'], caseStatus: 'unvalidated',
 		ref: { ...RUN, status: 'pass', targets: '2/2 gated (+6 info)', note: 'coupling length vs a Tidy3D example (other solver and material models; tolerance is an estimate)' },
 		tags: ['SOI', 'directional coupler', 'supermodes', 'coupling length'] },
+	{ id: 'silicon-unlike-guides', title: 'Two unlike silicon guides that exchange light', category: 'optics', physics: ['em-modes'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'indices and share of the power against the width of one guide, on two meshes and two windows; no evaluation case' },
+		tags: ['silicon photonics', 'directional coupler', 'supermodes', 'avoided crossing', 'mode converter', 'coupling length', '1550 nm', 'author model inputs'] },
 	{ id: 'si-wire-bend', title: 'Silicon wire bend loss vs radius', category: 'optics', physics: ['em-modes'], dimension: '2D', evalCases: ['WO-85'], evalClass: ['c'], caseStatus: 'unvalidated',
 		ref: { ...RUN, status: 'pass', targets: '8/8 gated (+10 info)', note: 'Kakihara et al. 2006 Fig. 4 (digitized; tolerance is the reading resolution)' },
 		tags: ['SOI', 'bend', 'radiation loss', 'PML', 'sweep'] },

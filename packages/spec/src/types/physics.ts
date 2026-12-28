@@ -12,6 +12,17 @@ export interface ProgressMore {
   of?: number;
   /** new points of the convergence curves (stage 'convergence') */
   curves?: ConvergencePart[];
+  /** a finished step of the study with its single values (stage 'step', no text) */
+  step?: StepResult;
+}
+
+/** Values of one finished step of a study, sent while the others are solved. */
+export interface StepResult extends Pick<NonNullable<Solution['steps']>, 'kind' | 'unit' | 'name'> {
+  /** all steps of the study, also those to come */
+  values: number[];
+  k: number;
+  /** named `<name>_<k>`, as in the solution */
+  scalars: Solution['scalars'];
 }
 
 export interface RunContext {

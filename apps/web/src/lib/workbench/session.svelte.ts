@@ -14,7 +14,8 @@ import { toMesh2D, type Mesh2D } from '../post/field2d';
 import { ModelState } from '../state/model.svelte';
 import { appLog } from '../state/log.svelte';
 import { RunSteps, SweepSteps } from '../state/steps.ts';
-import { CurveFeed, endAtData, inSlots, missedKinds, NO_CURVES, type CurveView } from '../state/convergence.ts';
+import { StepFeed, type LiveSteps } from '../state/live-steps.ts';
+import { CurveFeed, inSlots, missedKinds, NO_CURVES, type CurveView } from '../state/convergence.ts';
 import { physicsInfo } from '../icons/map.ts';
 import { fmtMs } from '../gfx/ticks';
 import { loadCaseFor, type CaseInfo } from '../cases';
@@ -411,25 +412,36 @@ export class Session {
 	/** iterations of the newest run, as they come in; per point in a sweep (`live` = -1: a single run) */
 	private curves = $state.raw<CurveView>(NO_CURVES);
 	private feed: CurveFeed | null = null;
+	private newSteps(study: string | null, spec: string): void {
+		this.stepFeed?.stop();
+		this.steps = null;
+		this.stepFeed = spec ? new StepFeed({ study, spec }, () => this.mesh?.hash ?? '', (v) => (this.steps = v)) : null;
+	}
 	private newFeed(study: string): void { this.feed?.stop(); this.feed = new CurveFeed(study, (v) => (this.curves = v)); }
 	/** the sweep point whose iterations are shown: the followed one (CurveFeed), then the displayed one */
 	private curvePoint = $derived.by((): number => (!this.sweep ? -1 : this.status === 'solving' ? this.curves.live : this.active >= 0 ? this.active : this.curves.live));
 	/** its curves; derived, so that a sweep point that only changes its state draws nothing */
 	private shownCurves = $derived.by((): ConvergenceCurve[] => this.curves.points.get(this.curvePoint)?.filter(Boolean) ?? []);
 	convergence = $derived.by((): ConvergenceCurve[] => this.shownCurves.filter((c) => c.x.length));
-	/** the same with every curve of the run in its place, and the axis ranges of the run */
-	convergencePlot = $derived.by((): { curves: ConvergenceCurve[]; ranges: CurveView['ranges']; missed: Set<ConvergenceCurve['kind']> } => ({ missed: missedKinds(this.curves.points), curves: inSlots(this.curves.slots, this.shownCurves), ranges: this.status === 'solving' ? this.curves.ranges : endAtData(this.curves.ranges, this.curves.points) }));
+	/** the same with every curve of the run in its place, and what they cover in the whole run */
+	convergencePlot = $derived.by((): { curves: ConvergenceCurve[]; extents: CurveView['extents']; missed: Set<ConvergenceCurve['kind']> } => ({ missed: missedKinds(this.curves.points), curves: inSlots(this.curves.slots, this.shownCurves), extents: this.curves.extents }));
 	/** the study they belong to, when the model has several, and the sweep point */
 	get convergenceOf(): string {
 		const { study } = this.curves, several = studiesOf(this.model.data).length > 1;
 		return [several && study ? `study ${study}` : '', this.sweep?.points[this.curvePoint]?.label ?? ''].filter(Boolean).join(', ');
 	}
 
+	/** values of the finished frequencies of the run, or of one that ended early and left nothing else to show */
+	private steps = $state.raw<LiveSteps | null>(null);
+	private stepFeed: StepFeed | null = null;
+	live = $derived.by((): LiveSteps | null => (this.steps && (this.status === 'solving' || (!this.solution && this.same(this.steps.spec, this.model.specHash))) ? this.steps : null));
+
 	private handlers(t0: number, spec: string, steps: RunSteps | null) {
 		return {
 			mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => this.setMesh(m, q, ms, src, t0, spec),
 			progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {
 				if (more?.curves) { if (steps) this.feed?.take(more.curves); return; }
+				if (more?.step) { if (steps) this.stepFeed?.take(more.step); return; }
 				steps?.event(st, f, msg, ts, more);
 				const c = steps?.current;
 				this.progress = c ? { stage: c.label, frac: c.frac, ...(c.note ? { msg: c.note } : {}) } : null;
@@ -487,13 +499,14 @@ export class Session {
 		this.runStart = performance.now();
 		this.progress = null;
 		this.notes = [];
+		this.newSteps(choice, spec);
 		if (meshScale === 1) { appLog.newRun(); this.newFeed(studyId ?? par?.inner ?? studiesOf(this.model.data)[0]?.id ?? ''); }
 		const steps = meshScale === 1 ? new RunSteps(appLog.show, this.physName) : null;
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
 		const o = await this.engine.run(text, { meshScale, ...kase, ...(studyId !== undefined ? { studyId } : {}) }, this.handlers(this.runStart, spec, steps));
 		steps?.finish(o);
-		if (steps) this.feed?.close();
-		if (o.kind === 'result') this.solvedStudy = choice;
+		if (steps) { this.feed?.close(); this.stepFeed?.close(); }
+		if (o.kind === 'result') { this.newSteps(null, ''); this.solvedStudy = choice; }
 		return this.handle(o, 'compute', spec, meshScale);
 	}
 
@@ -643,6 +656,7 @@ export class Session {
 					mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => { lms[i] = { m, q, ms, src }; },
 					progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {
 						if (more?.curves) { if (tok === this.sweepToken) this.feed?.take(more.curves, i); return; }
+						if (more?.step) return;
 						steps.event(i, st, f, msg, ts, more);
 						if (tok !== this.sweepToken) return;
 						start(p);

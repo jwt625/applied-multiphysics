@@ -13,10 +13,12 @@ import { datasetStudy, unsolvedStudy } from '../state/study-results.ts';
 import { sweepMap, sweepSeries, type SweepLike, type SweepMap } from '../state/sweep.ts';
 import { quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
 import type { Mesh } from '@amp/spec/types';
-import { fmtEng } from '../gfx/ticks.ts';
+import { fmtEng, hertzOf } from '../gfx/ticks.ts';
 import { angleTable, type AngleTable } from '../gfx/pattern3d.ts';
 import { plotSteps } from './adapter.ts';
-import type { ResultsClient, ResultsRun } from './api';
+import { density, evalGlobal, independentLevels, levelSpacings, wignerLevels } from '@amp/post';
+import type { LiveSteps } from '../state/live-steps.ts';
+import { runStudies, type ResultsClient, type ResultsRun } from './api.ts';
 import type { Series } from './LinePlot.svelte';
 
 type O = Record<string, unknown>;
@@ -100,6 +102,35 @@ export function growsWith(spec: unknown, group: string | null, sweep: SweepValue
 		const ev = it.enabled === false ? null : sweepGroupOf(spec, it, sweep);
 		return ev !== null && sweep!.points.some((p) => p.status === 'solved' && Object.values(p.evals ?? {}).some((e) => e.group === ev && e.value !== null && (!Array.isArray(it.columns) || it.columns.includes(e.name))));
 	});
+}
+
+/** The plot group draws single values over the steps of the run that is going on, and one of them is there: it grows with the run. */
+export function growsLive(spec: unknown, group: string | null, live: LiveSteps | null, params: ResultsRun['params']): boolean {
+	const g = group && live ? plotGroup(spec, group) : null;
+	if (!g || g.enabled === false || g.type !== 'plot1d') return false;
+	const studies = runStudies(spec, live!.study), { solution } = live!, r = resultsOf(spec), last = live!.k;
+	const here = (data: unknown, expr: unknown): boolean => {
+		if (typeof expr !== 'string' || !studies.includes(datasetStudy(spec, data) ?? '')) return false;
+		// a value of the run, not a constant of the model
+		try { evalGlobal(solution, expr, { params, step: last }); } catch { return false; }
+		try { evalGlobal(null, expr, { params }); return false; } catch { return true; }
+	};
+	const one = (sel: unknown): boolean => { const k = plotSteps(sel, solution); return k !== null && k.length < 2; };
+	return enabledItems(g).some((it) => {
+		if (one(it.steps ?? g.steps)) return false;
+		if (it.type === 'global') return here(it.data ?? g.data, it.expr);
+		const ev = it.type === 'tablegraph' ? r.evaluations.find((x) => x.id === r.tables.find((t) => t.id === it.table)?.from) : undefined;
+		return !!ev && (ev.items ?? []).some((e) => e.type === 'global' && (!Array.isArray(it.columns) || it.columns.includes(e.id)) && here(ev.data, e.expr));
+	});
+}
+/** First line plot of the model that grows with the run. */
+export const firstGrowing = (spec: unknown, live: LiveSteps | null, params: ResultsRun['params']): string | null => resultsOf(spec).plots.find((g) => growsLive(spec, g.id, live, params))?.id ?? null;
+
+/** The finished steps as a run that the plots read. The worker gets no mesh: only single values are asked for. */
+export function liveRun(spec: unknown, live: LiveSteps, params: ResultsRun['params'], key: string): ResultsRun {
+	const { solution } = live, none = new Float64Array(0), ids = new Int32Array(0);
+	const mesh = { hash: solution.meshHash, dim: 2, nodes: none, cells: { type: 'tri3', conn: ids, domain: ids }, facets: { type: 'line2', conn: ids, boundary: ids }, entities: { domains: [], boundaries: [] } } as unknown as Mesh;
+	return { key, solution, mesh, params, studies: runStudies(spec, live.study), label: '' };
 }
 
 const FAR_FIELD_NAMES: Record<string, string> = { directivity: 'directivity', gain: 'gain', realizedGain: 'realized gain', rcs: 'radar cross section' };
@@ -213,6 +244,18 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				if (typeof t === 'string') { fail(t); continue; }
 				if (picks.length > 1) out.notes.push(`pattern at ${stepName(step)}, the last of ${picks.length} steps`);
 				out.pattern = { table: t, name: `${it.label ?? FAR_FIELD_NAMES[str(it.quantity)] ?? str(it.quantity)}, ${stepName(step)}`, unit: it.quantity === 'rcs' ? 'm^2' : '1', tip: `${it.id}: ${str(it.quantity)} at ${stepName(step)}, ${t.theta.length} x ${t.phi.length} directions` };
+			} else if (it.type === 'spacings') {
+				const st = run.solution.steps;
+				if (st?.kind !== 'eigen') { fail('the statistics of spacings need the modes of an eigen study'); continue; }
+				if (enabledItems(g).length > 1) { fail('a histogram of spacings stands alone in its plot group'); continue; }
+				const width = typeof it.width === 'number' ? it.width : 0.25, { s } = levelSpacings(st.values, run.mesh.dim === 3 ? 3 : 2), h = density(s, width), n = Math.ceil((h.length * width) / 0.05), at = Float64Array.from({ length: n + 1 }, (_, i) => i * 0.05);
+				const x = [0], y = [0];
+				h.forEach((v, i) => { x.push(i * width, (i + 1) * width); y.push(v, v); });
+				x.push(h.length * width); y.push(0);
+				out.series.push({ name: it.label ?? `${st.values.length} modes`, x: Float64Array.from(x), y: Float64Array.from(y), tip: `${it.id}: spacings of ${st.values.length} neighbouring modes over their mean at that frequency, in bins of ${width}; area 1` },
+					{ name: 'independent', x: at, y: at.map(independentLevels), dash: true, tip: 'exp(-s): levels placed independently of each other, as in simple shapes such as a rectangle' },
+					{ name: 'random matrix', x: at, y: at.map(wignerLevels), dash: true, tip: '(pi/2) s exp(-pi s^2/4), the formula of Wigner: levels of large random symmetric matrices, which keep apart' });
+				yUnits.add('per mean spacing'); xLabels.add('spacing over mean spacing');
 			} else if (sweep && sweepGroupOf(spec, it, sweep)) {
 				const group = sweepGroupOf(spec, it, sweep)!;
 				const qs = sweepQuantities(sweep).filter((q) => q.kind === 'eval' && q.group === group && (!Array.isArray(it.columns) || it.columns.includes(q.name)));
@@ -268,10 +311,22 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 		xLabels.clear();
 		for (const l of labels) xLabels.add(l);
 	}
+	// frequencies in kHz, MHz, GHz ... by the largest one
+	const hertz = [...xLabels];
+	if (hertz.length && hertz.every((l) => l.endsWith(' (Hz)'))) {
+		const [f, unit] = hertzOf('Hz', out.series.reduce((m, q) => Array.from(q.x).reduce((n, v) => (Math.abs(v) > n ? Math.abs(v) : n), m), 0));
+		if (f !== 1) {
+			for (const q of out.series) q.x = Float64Array.from(q.x, (v) => v / f);
+			xLabels.clear();
+			for (const l of hertz) xLabels.add(l.replace(/Hz\)$/, `${unit})`));
+		}
+	}
 	const full = out.series.map((x) => x.name);
+	// numbers without a unit whose names all end in the same words in brackets, such as "(% of the input)": those name the axis
+	const said = new Set(full.map((n) => /\([^()]+\)$/.exec(n)?.[0] ?? ''));
 	legendNames(full).forEach((n, k) => { const x = out.series[k]!; if (n === full[k]) return; x.name = n; if (!x.tip?.includes(full[k]!)) x.tip = `${full[k]}${x.tip ? `\n${x.tip}` : ''}`; });
 	out.xLabel = [...xLabels].join(' | ') || 'x';
-	out.yLabel = yUnits.size === 1 ? `${[...new Set(out.series.map((s) => s.name))].length === 1 ? `${out.series[0]!.name} ` : ''}(${[...yUnits][0]})` : [...yUnits].map((u) => `(${u})`).join(' | ');
+	out.yLabel = yUnits.has('1') && yUnits.size === 1 && full.length > 1 && said.size === 1 && !said.has('') ? [...said][0]! : yUnits.size === 1 ? `${[...new Set(out.series.map((s) => s.name))].length === 1 ? `${out.series[0]!.name} ` : ''}(${[...yUnits][0]})` : [...yUnits].map((u) => `(${u})`).join(' | ');
 	out.ms = performance.now() - t0;
 	return out;
 }

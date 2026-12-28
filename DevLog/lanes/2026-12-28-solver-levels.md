@@ -1,0 +1,19 @@
+# Lane solver-levels: rebuilt models rated against another solver
+
+Branch `solver-levels`. Owner, 2026-12-28: rebuilt models listed without a reference "should be another solver, and define relevant metrics to rate their accuracy/accuracies."
+
+## Plan
+1. Every rebuilt model with a real comparison gets the type "Another solver". The four without one (silicon diode, membrane with air, package with moisture, radar echo of a truck) stay "No reference".
+2. Quantities per kind of model by a rule (DevLog-091, last section), not by how well they agree.
+3. Our side is solved on the mesh of the published model (same cell sizes), with dimensions, materials and conditions of the other calculation.
+4. Tracked: `apps/web/src/lib/library/solver-levels.json` with the name of a quantity, its level and the number of points in each level. No value, no error. Written by `apps/web/scripts/solver-levels.ts` from a local file. A test allows nothing else in it.
+5. Interface: card, hover, filter and table show these levels like the others.
+6. Checks: `pnpm check`, web tests, private check of the build, browser smoke of the interface, pictures at 1440 and 390 px.
+
+## Progress
+- 2026-12-28 10:40 PST: plan above. Earlier comparisons used finer meshes than the published models in ten cases; these are solved again on the published cell sizes (local files only).
+- 2026-12-28 11:02 PST: 34 models have the type "Another solver" from stored comparisons, 33 with levels, 112 quantities, 90 of them count, the others are for information. Level by the rule of `accuracy.ts`, cause stated for every quantity further off than 10 %. The arms on a spine have the type without a level: the other calculation holds points in a repeating cell, which the app cannot.
+- Interface: tag without a size of the error, own block in the hover, own section in the table of the workbench (opened through `comparedOf`, no change in the workbench itself), filter counts, texts. The four models without a comparison stay "No reference".
+- Checks: `pnpm check` 0 errors, web tests 490 of 490, private check of the build clean, card, hover and table looked at in 1440 and 390 px. Browser smoke of the interface: see below.
+- New rule of the owner: a rebuilt model is "Another solver" from its first day; without a finished comparison its tag says "comparison not finished".
+- To add a model: one entry in the local file, then `node scripts/solver-levels.ts <local file>` in `apps/web`; set the type in `example-types.ts` and drop its reason in `accuracy-notes.ts`.

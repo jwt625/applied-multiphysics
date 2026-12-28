@@ -169,7 +169,7 @@ test('plot1dData: every form of steps gives its curves: one per step, named by i
 	// the dataset's own steps, when neither the item nor the group states any
 	assert.deepEqual(await line(undefined, { results: { datasets: [{ id: 'd', type: 'cutline', data: 's' }, { id: 's', type: 'solution', data: 'st', steps: [1] }] } }), [['u', 1]]);
 	const pts = async (sel: unknown) => arr((await draw(sel, 'pointgraph'))[0]!.x);
-	assert.deepEqual([await pts(undefined), await pts([0, 2])], [steps.values, [1e9, 2.155e9]]);
+	assert.deepEqual([await pts(undefined), await pts([0, 2])], [[1, 2, 2.155, 3], [1, 2.155]]);
 });
 
 const table = (cells: Array<number | null>, meta: Array<Record<string, unknown> | null>, unit = 'K'): ResultTable => ({

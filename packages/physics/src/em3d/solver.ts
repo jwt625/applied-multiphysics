@@ -29,7 +29,7 @@ const DIRECT_MAX_BYTES = 0.75 * 2 ** 30;
 const FLAT = 0.1;
 /** Relative residual of the direct path: told above the first, refused above the second. */
 export const DIRECT_WARN = 1e-6;
-const DIRECT_REFUSE = 1e-3;
+export const DIRECT_REFUSE = 1e-3;
 /** Largest factor the solver starts with, bytes (complex entries of 16 bytes); a run above it stops with its size. A script in Node with more memory at hand can raise it. */
 export const DRIVEN_LIMITS = { factorBytes: 2 * 2 ** 30 };
 

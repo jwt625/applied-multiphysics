@@ -6,6 +6,40 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - New model: a tapered slot antenna on a circuit board, 2 to 6.5 GHz: reflection over frequency, the field in the plane of the copper at one moment of the period, and the gain over all directions.
+- New model: section of three parallel wires in a metal tube at 1 THz, with the three waves on the wires and seven waves of the tube.
+- New model: the slanted, coated end of an optical guide, with the light that comes back against the thickness of the coating.
+- New model: a flat microwave guide crossed by a round tube in which waves of this frequency cannot travel; the crossing still returns 45 % of the power.
+- New model: a coaxial line that feeds a flat round guide through a pin with two steps, with the power sent back from 90 to 110 GHz.
+- New model: a chaotic microwave billiard, a flat metal box in the shape of a triangle with a round cut. Its 300 lowest modes keep apart from each other as the levels of random matrices do.
+- New model: two silicon guides of different width that exchange light at one width of the narrow one, with the index and the share of the power over the width.
+- New plot "Mode Spacings": histogram of the distances between neighbouring frequencies of an eigen study, next to the curves for independent levels and for random matrices.
+- Searches for more than 100 modes take less time.
+- Fixed: the first picture of the coil with current crowding is named "100 kHz" and now shows 100 kHz; it showed 1000 kHz, the last point of the sweep.
+
+## 0.2.17 - 2026-12-28
+
+Plots now grow while a study over frequency solves, point by point, and every line plot can be zoomed. The first Compute of an example opens the plot shown on its card, and the model tree marks the plot in view.
+
+- Studies at several frequencies or angles show their line plot while they solve, with a point for each frequency as soon as it is done. A field in view comes back when the run is over. The Convergence tab has a point for each direct solve: the relative residual after it.
+- The axes of a plot follow its points while they come in. Convergence plots zoom in on the values; a threshold far outside of them is an arrow at the edge.
+- Zoom in every line plot, as on the Materials page: drag a box or along one axis, wheel over an axis, two fingers on a phone; double click shows all. While a study solves, a part you chose stays as new points come in.
+- Line plots over frequency have their axis in kHz, MHz, GHz or THz.
+- Fixed: a crystal solved with its full stiffness no longer gets a note that Young's modulus and Poisson's ratio are missing.
+- The first Compute opens the plot shown on the card of the example, with the same study, step, view and parts. A plot or study picked before, and a plot named by a link, still win.
+- The model tree selects the plot that a solve brings into view, opens the rows above it and scrolls to it. A row picked during the run stays, and nothing changes while you type.
+- Six examples got the picture of their card as a saved plot, such as the temperature across a heated wire and the potential along a pn junction.
+
+## 0.2.16 - 2026-12-28
+
+Models rebuilt from earlier calculations now show how well they agree with another solver, quantity by quantity. The thermal plate in Play takes a heater on each of its four edges. The solvers for bands of light and of piezoelectric cells take turned crystals and cells without charge on their sides.
+
+- 33 models that were rebuilt from earlier calculations are now rated against another solver. The library shows for each compared quantity whether it lies within 0.1 %, 1 % or 10 % or is further off, and how many of its points lie in each level. The values of the other solver are not published. Quantities that are further off state the cause where it is known. These models now have the example type "Another solver" instead of "No reference"; a rebuilt model whose comparison is not finished says so.
+- Play, thermal plate: an optional heater on each of the four edges, each with its own temperature, start and length. A part of every edge next to each corner (5 %) stays free, so two heaters never meet. Links made before still open; a heated part that came nearer than 5 % to a corner now ends there.
+- Fixed: dragging a handle that sets two values at once (the marked point or the start of a heater) is one step for Undo, not one for every position on the way.
+- Bands of light in crystals with two refractive indices, such as lithium niobate, in 3D periodic cells: the crystal can be turned in any direction.
+- Sloped walls: elliptical holes can lean, and a wall can run between an outline and the same outline scaled in x and y.
+- Periodic piezoelectric cells: a choice to let only the motion repeat, with no charge on the sides of the cell.
+- 3D waves of light: a mesh cell that a curved side turns over now stops the run with its place; before, it went unseen. No published model has such a cell.
 
 ## 0.2.15 - 2026-12-28
 

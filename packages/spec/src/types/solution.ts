@@ -39,11 +39,13 @@ export interface SolverRecord { kind: 'direct' | 'amg-pcg' | 'ams-pcg' | 'gmres'
 
 /** Error against iteration of the solves of a run, or the time steps of a time study (DevLog-092). */
 export interface ConvergenceCurve {
-  kind: 'nonlinear' | 'linear' | 'modes' | 'ramp' | 'time';
+  kind: 'nonlinear' | 'linear' | 'direct' | 'modes' | 'ramp' | 'time';
   /** plain name of the solver or equation; physics: id, when known */
   name: string; physics?: string;
   /** what y is, with its unit ('1': relative) */
   quantity: string; unit: string;
+  /** x is a quantity of the study, such as the frequency of each direct solve, not a count: its name, unit and ends */
+  along?: { name: string; unit: string; from: number; to: number };
   /** iterations counted through all solves of the run, vectors tried by its mode searches, or number of the voltage or time step */
   x: number[]; y: number[];
   /** one per solve: index of its first point, tolerance, tolerance reached (null: did not end), where in the study */

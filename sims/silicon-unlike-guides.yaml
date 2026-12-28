@@ -1,0 +1,119 @@
+# Two silicon strips of different width side by side in air, 50 nm apart. The mode of the narrow strip has the index of the second mode
+# of the wide one at one width; there light changes over completely. Shape is the author's own design.
+schema: amp-spec/0
+id: silicon-unlike-guides
+title: Two unlike silicon guides that exchange light
+description: "Two silicon strips lie 50 nm apart in air, one 1000 nm wide, the other between 300 and 700 nm. Near 495 nm the first mode of the narrow strip and the second mode of the wide one would have the same index; both modes then fill both strips, and light sent into one strip is in the other after 21 um. Away from this width each mode keeps to its own strip."
+params:
+  w_wide: {value: 1000, unit: nm, description: "width of the wide strip"}
+  w_narrow: {value: 495, unit: nm, range: [300, 700], description: "width of the narrow strip"}
+  gap: {value: 50, unit: nm, range: [30, 200], description: "distance between the strips"}
+  t_si: {value: 220, unit: nm, description: "height of the strips"}
+  lambda0: {value: 1.55, unit: um, description: "vacuum wavelength"}
+geometry:
+  dim: 2
+  features:
+    - {id: wide, type: rect, settings: {size: [w_wide, t_si], center: ["gap/2 + w_wide/2", 0 um]}}
+    - {id: narrow, type: rect, settings: {size: [w_narrow, t_si], center: ["-gap/2 - w_narrow/2", 0 um]}}
+    - {id: window, type: rect, settings: {size: [4.4 um, 2.6 um], center: [0.2 um, 0 um]}}
+    - {id: around, type: difference, settings: {base: window, tools: [wide, narrow], keepTools: true}}
+materials:
+  - {id: Si, ref: materials/silicon, T: {value: 293, unit: K}, select: ['dom:wide', 'dom:narrow']}
+  - {id: Air, ref: materials/air, select: ['dom:around']}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ['dom:wide', 'dom:narrow', 'dom:around']
+    settings: {order: 2}
+    bcs:
+      - {id: walls, type: pec, label: "Walls of the window, far from the light", select: ['bnd:window.left', 'bnd:window.right', 'bnd:window.top', 'bnd:window.bottom']}
+mesh:
+  size: {hmax: 0.3 um, grading: 0.3}
+  refine:
+    - {select: ['dom:wide', 'dom:narrow'], h: 0.05 um}
+    - {select: ['bnd:wide.left', 'bnd:wide.right', 'bnd:wide.top', 'bnd:wide.bottom', 'bnd:narrow.left', 'bnd:narrow.right', 'bnd:narrow.top', 'bnd:narrow.bottom'], h: 0.02 um}
+studies:
+  - {id: modes, type: mode, label: "one width", physics: [ewg], settings: {wavelength: lambda0, nModes: 3}}
+  - {id: each_width, type: mode, label: "step of the sweep", physics: [ewg], settings: {wavelength: lambda0, nModes: 3}}
+  - id: widths
+    type: parametric
+    label: "15 widths of the narrow strip"
+    physics: [ewg]
+    settings:
+      study: each_width
+      sweep:
+        - {param: w_narrow, values: [300 nm, 350 nm, 400 nm, 430 nm, 450 nm, 465 nm, 475 nm, 485 nm, 495 nm, 505 nm, 520 nm, 540 nm, 570 nm, 620 nm, 700 nm]}
+results:
+  datasets:
+    - {id: sol_modes, type: solution, data: modes}
+    - {id: sol_widths, type: solution, data: widths}
+  evaluations:
+    - id: ev_modes
+      data: sol_modes
+      items:
+        - {id: n_wide, type: global, expr: ewg.neff_0, unit: "1", label: "first mode, in the wide strip"}
+        - {id: n_up, type: global, expr: ewg.neff_1, unit: "1", label: "pair, upper mode"}
+        - {id: n_low, type: global, expr: ewg.neff_2, unit: "1", label: "pair, lower mode"}
+        - {id: L_c, type: global, expr: "lambda0/(2*(ewg.neff_1 - ewg.neff_2))", unit: um, label: "length after which the pair is in opposite phase"}
+    - id: ev_n
+      data: sol_widths
+      items:
+        - {id: s_n0, type: global, expr: ewg.neff_0, unit: "1", label: "first mode"}
+        - {id: s_n1, type: global, expr: ewg.neff_1, unit: "1", label: "second mode"}
+        - {id: s_n2, type: global, expr: ewg.neff_2, unit: "1", label: "third mode"}
+    - id: ev_share
+      data: sol_widths
+      items:
+        - {id: s_p1, type: integral, steps: 1, expr: "(ewg.Ex*ewg.Hy - ewg.Ey*ewg.Hx)/(2*ewg.powerW_1)", over: ['dom:narrow'], unit: "1", label: "second mode"}
+        - {id: s_p2, type: integral, steps: 2, expr: "(ewg.Ex*ewg.Hy - ewg.Ey*ewg.Hx)/(2*ewg.powerW_2)", over: ['dom:narrow'], unit: "1", label: "third mode"}
+  tables:
+    - {id: tbl_modes, from: ev_modes}
+    - {id: tbl_n, from: ev_n}
+    - {id: tbl_share, from: ev_share}
+  plots:
+    - id: pair_up
+      type: plot2d
+      data: sol_modes
+      steps: 1
+      label: "Light in both strips: upper mode of the pair"
+      items:
+        - {id: pair_up_s, type: surface, expr: ewg.normE, unit: V/m}
+    - id: index
+      type: plot1d
+      label: "Effective index over the width of the narrow strip"
+      items:
+        - {id: index_t, type: tablegraph, table: tbl_n}
+    - id: share
+      type: plot1d
+      label: "Share of the power in the narrow strip"
+      items:
+        - {id: share_t, type: tablegraph, table: tbl_share}
+    - id: pair_ex
+      type: plot2d
+      data: sol_modes
+      steps: 1
+      label: "Upper mode of the pair, field across the strips"
+      items:
+        - {id: pair_ex_s, type: surface, expr: ewg.Ex, unit: V/m, colormap: balance}
+    - id: pair_low
+      type: plot2d
+      data: sol_modes
+      steps: 2
+      label: "Lower mode of the pair, field across the strips"
+      items:
+        - {id: pair_low_s, type: surface, expr: ewg.Ex, unit: V/m, colormap: balance}
+provenance:
+  values:
+    params.w_wide: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_narrow: {basis: user, date: 2026-12-28, note: "the author's design sweeps it from 300 to 700 nm; at 495 nm the two modes come closest"}
+    params.gap: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_si: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.lambda0: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    materials.Si.ref: {basis: measured, source: "materials/silicon.yaml n (Frey 2006) at 293 K", date: 2026-12-28}
+    materials.Air.ref: {basis: reference_correlation, source: "materials/air.yaml n (Ciddor 1996)", date: 2026-12-28}
+assumptions:
+  - {text: "Only the cross-section is solved: the length after which light has changed over holds for strips that stay the same along the way", paths: [geometry]}
+  - {text: "The strips float in air on all sides; a chip has oxide below or around them, which lowers the index step and moves the width of the exchange", paths: [materials.Air]}
+  - {text: "Metal walls of a window of 4.4 x 2.6 um around the strips; a window of 7 x 5 um changes no index by more than 0.00001", paths: [physics.ewg.bcs]}
+  - {text: "Cells of 50 nm in the strips and 20 nm along their rims: with four times as many unknowns the indices of the first and the pair change by less than 0.0001 and the length of exchange by 0.2 %", paths: [mesh]}
+missing: []

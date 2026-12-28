@@ -1,0 +1,114 @@
+# Light leaves a silicon-like guide of index 3.5 through its end into air. The end is cut at 8 degrees and has a coating a quarter wave
+# thick. Seen in the plane of the guide (2D, H out of the plane, E in the plane). Shape is the author's own design.
+schema: amp-spec/0
+id: slanted-guide-end
+title: Slanted, coated end of an optical guide
+description: "Light of 1 um leaves a wide guide of index 3.5 through an end that is cut at 8 degrees and has a quarter-wave coating. The slant turns the beam by 21 degrees and keeps the little light that comes back out of the first mode of the guide: about 0.0001 of the power returns in it. Without coating it is 0.012; a straight end without coating would send back 0.29. The slant, the coating and the wavelength can be changed."
+params:
+  lam: {value: 1, unit: um, range: [0.9, 1.1], description: "vacuum wavelength"}
+  slant: {value: 8, unit: deg, range: [2, 12], description: "tilt of the end"}
+  w: {value: 1.5, unit: um, range: [0.5, 2], description: "width of the guide"}
+  n_core: {value: 3.5, unit: "1", description: "index of the guide"}
+  n_clad: {value: 1.5, unit: "1", description: "index beside the guide"}
+  n_coat: {value: "sqrt(n_core)", description: "index of the coating"}
+  t_x: {value: 0.13363, unit: um, range: [0.03, 0.26], description: "thickness of the coating along the guide, a quarter wave of 1 um in it"}
+  L1: {value: 6, unit: um, description: "length of guide that is drawn"}
+  L2: {value: 14, unit: um, description: "length of air that is drawn"}
+  Hh: {value: 5, unit: um, description: "half of the drawn height"}
+  dpml: {value: 1.5, unit: um, description: "thickness of the absorbing layer"}
+  slope: {value: "tan(slant)", description: "slope of the end"}
+geometry:
+  dim: 2
+  features:
+    - {id: clad_up, type: polygon, settings: {points: [["-L1", "w/2"], ["-(Hh - w/2)*slope - t_x", "w/2"], ["-t_x", "Hh"], ["-L1", "Hh"]]}}
+    - {id: core, type: polygon, settings: {points: [["-L1", "-w/2"], ["-(Hh + w/2)*slope - t_x", "-w/2"], ["-(Hh - w/2)*slope - t_x", "w/2"], ["-L1", "w/2"]]}}
+    - {id: clad_low, type: polygon, settings: {points: [["-L1", "-Hh"], ["-2*Hh*slope - t_x", "-Hh"], ["-(Hh + w/2)*slope - t_x", "-w/2"], ["-L1", "-w/2"]]}}
+    - {id: coating, type: polygon, settings: {points: [["-2*Hh*slope - t_x", "-Hh"], ["-2*Hh*slope", "-Hh"], ["0 um", "Hh"], ["-t_x", "Hh"]]}}
+    - {id: wedge, type: polygon, settings: {points: [["-2*Hh*slope", "-Hh"], ["0 um", "-Hh"], ["0 um", "Hh"]]}}
+    - {id: air, type: rect, settings: {center: ["L2/2 - dpml/2", "0 um"], size: ["L2 - dpml", "2*Hh"]}}
+    - {id: pml_up_left, type: rect, settings: {center: ["-L1/2", "Hh + dpml/2"], size: ["L1", "dpml"]}}
+    - {id: pml_low_left, type: rect, settings: {center: ["-L1/2", "-Hh - dpml/2"], size: ["L1", "dpml"]}}
+    - {id: pml_up_right, type: rect, settings: {center: ["L2/2 - dpml/2", "Hh + dpml/2"], size: ["L2 - dpml", "dpml"]}}
+    - {id: pml_low_right, type: rect, settings: {center: ["L2/2 - dpml/2", "-Hh - dpml/2"], size: ["L2 - dpml", "dpml"]}}
+    - {id: pml_right, type: rect, settings: {center: ["L2 - dpml/2", "0 um"], size: ["dpml", "2*Hh"]}}
+    - {id: pml_corner_up, type: rect, settings: {center: ["L2 - dpml/2", "Hh + dpml/2"], size: ["dpml", "dpml"]}}
+    - {id: pml_corner_low, type: rect, settings: {center: ["L2 - dpml/2", "-Hh - dpml/2"], size: ["dpml", "dpml"]}}
+materials:
+  - {id: guide, label: "Guide, index 3.5", override: {n: n_core}, select: ["dom:core"]}
+  - {id: beside, label: "Glass, index 1.5", override: {n: n_clad}, select: ["dom:clad_up", "dom:clad_low", "dom:pml_up_left", "dom:pml_low_left"]}
+  - {id: coat, label: "Coating", override: {n: n_coat}, select: ["dom:coating"]}
+  - {id: open_air, label: "Air as vacuum", override: {n: 1}, select: ["dom:wedge", "dom:air", "dom:pml_up_right", "dom:pml_low_right", "dom:pml_right", "dom:pml_corner_up", "dom:pml_corner_low"]}
+physics:
+  - id: em
+    type: emw-2d
+    label: Light in the guide
+    select: ["dom:air", "dom:wedge", "dom:coating", "dom:core", "dom:clad_up", "dom:clad_low", "dom:pml_up_left", "dom:pml_low_left", "dom:pml_up_right", "dom:pml_low_right", "dom:pml_right", "dom:pml_corner_up", "dom:pml_corner_low"]
+    settings: {polarization: TE}
+    bcs:
+      - {id: open_em, type: pml, select: ["dom:pml_up_left", "dom:pml_low_left", "dom:pml_up_right", "dom:pml_low_right", "dom:pml_right", "dom:pml_corner_up", "dom:pml_corner_low"]}
+      - {id: in_em, type: port, label: "Guide", select: ["bnd:clad_up.e3", "bnd:core.e3", "bnd:clad_low.e3"], settings: {nModes: 10, excite: true, power: 1 W/m}}
+mesh:
+  size: {hmax: 0.18 um}
+  refine:
+    - {select: ["dom:core"], h: 0.055 um}
+    - {select: ["dom:clad_up", "dom:clad_low", "dom:pml_up_left", "dom:pml_low_left"], h: 0.13 um}
+    - {select: ["dom:coating"], h: 0.07 um}
+studies:
+  - {id: one, type: frequency, label: "one wavelength", physics: [em], settings: {wavelengths: [lam]}}
+  - {id: each_coat, type: frequency, label: "step of the sweep", physics: [em], settings: {wavelengths: [lam]}}
+  - {id: coats, type: parametric, label: "9 thicknesses of the coating", physics: [em], settings: {study: each_coat, sweep: [{param: t_x, range: {start: 0.04 um, stop: 0.24 um, n: 9}}]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: one}
+    - {id: sol_t, type: solution, data: coats}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: first, type: global, expr: "em.S11_abs^2", unit: "1", label: "share that comes back in the first mode"}
+        - {id: every, type: global, expr: "em.P_out_1/em.P_in", unit: "1", label: "share that comes back in all modes"}
+        - {id: leaves, type: global, expr: "em.P_rest/em.P_in", unit: "1", label: "share that leaves the guide"}
+    - id: ev_t
+      data: sol_t
+      items:
+        - {id: first_t, type: global, expr: "em.S11_abs^2", unit: "1", label: "comes back in the first mode"}
+        - {id: every_t, type: global, expr: "em.P_out_1/em.P_in", unit: "1", label: "comes back in all modes"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_t, from: ev_t}
+  plots:
+    - id: wave
+      type: plot2d
+      label: "Magnetic field of the wave"
+      data: sol
+      items:
+        - {id: wave_s, type: surface, expr: em.Hz_re, unit: A/m, range: {rule: manual, min: -90 A/m, max: 90 A/m}, colormap: balance}
+    - id: size
+      type: plot2d
+      label: "Strength of the electric field"
+      data: sol
+      items:
+        - {id: size_s, type: surface, expr: em.normE, unit: V/m}
+    - id: against
+      type: plot1d
+      label: "Light that comes back against the thickness of the coating"
+      items:
+        - {id: against_t, type: tablegraph, table: tbl_t}
+provenance:
+  values:
+    params.lam: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.slant: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.n_core: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.n_clad: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_x: {basis: derived, source: "1 um / (4 sqrt(3.5)) = 0.13363 um", date: 2026-12-28, note: "design value of the author"}
+    params.L1: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.L2: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.Hh: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.dpml: {basis: user, date: 2026-12-28, note: "design value of the author"}
+assumptions:
+  - {text: "Seen from above as a 2D model: the guide goes on without end out of the plane", paths: [physics]}
+  - {text: "The indices are plain numbers of the author's design, no named materials", paths: [materials]}
+  - {text: "Mesh error: the share in the first mode is 0.00014 here and 0.00012 with cells made ever smaller; the share in all modes, 0.019, stays the same", paths: [mesh]}
+  - {text: "The guide carries ten modes at this width. Light that comes back in any of them leaves through the port on the left and is counted; nothing is reflected there. A port for the first mode alone would throw the light in the higher modes back at the end of the guide", paths: [physics.em.bcs]}
+missing: []
