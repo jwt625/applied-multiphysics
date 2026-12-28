@@ -119,4 +119,6 @@ provenance:
 assumptions:
   - {text: "All metal is a perfect conductor without thickness; the laminate has the permittivity and conductivity typed in the model, constant over frequency", paths: [physics.em.bcs, materials]}
   - {text: "One half is solved; the plane between the strips is an electric wall, which only the wave with opposite voltages on the strips has", paths: [physics.em.bcs]}
+  - {text: "S refers to the line itself: about 75 ohm between the strips at 95 GHz (wave power and voltage). The tables also give S for a 50 ohm line, by the formula for a change of the reference impedance", paths: [physics.em.bcs]}
+  - {text: "Mesh error: with smaller cells in every direction (336 000 in place of 154 000 unknowns) the amplitude of the reflection changes by 0.002 at 76 and 95 GHz and by 0.003 at 110 GHz, the transmission by 0.01, 0.004 and 0.12 dB (there most of the wave is reflected and the curve is steep), the line impedance by 1 percent. In other mesh studies at 95 GHz single directions moved the reflection by up to 0.005, so 0.005 is a fair estimate of what remains", paths: [mesh]}
 missing: []
