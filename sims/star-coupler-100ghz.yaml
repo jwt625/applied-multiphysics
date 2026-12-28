@@ -1,7 +1,7 @@
 schema: amp-spec/0
 id: star-coupler-100ghz
 title: Star coupler of silicon for 100 GHz
-description: A tapered guide feeds a half disk of silicon, 0.38 mm thick, and six tapered guides on its rim collect the wave and turn it back to one direction. One quarter is solved, cut along the middle of the coupler and at half the thickness. The guides end in an absorbing layer.
+description: A tapered guide feeds a half disk of silicon, 0.38 mm thick, and six tapered guides on its rim collect the wave and turn it back to one direction. One quarter is solved, cut along the middle of the coupler and at half the thickness. The guides run through an absorbing layer to the end of the model.
 params:
   f0: {value: 100 GHz, description: frequency}
   t_s: {value: 0.38 mm, description: thickness of the silicon}
@@ -36,19 +36,22 @@ geometry:
     - {id: ring1, type: difference, settings: {base: big1, tools: [small1]}}
     - {id: wedge1, type: polygon, settings: {points: [["r_2*cos(th_1) + r_b*sin(th_1)", "r_b*cos(th_1) - r_2*sin(th_1)"], ["r_2*cos(th_1) + r_b*sin(th_1) - 1.4*r_b*sin(th_1)", "r_b*cos(th_1) - r_2*sin(th_1) - 1.4*r_b*cos(th_1)"], ["r_2*cos(th_1) + r_b*sin(th_1)", "r_b*cos(th_1) - r_2*sin(th_1) - 1.4*r_b"]]}}
     - {id: bend1, type: intersection, settings: {inputs: [ring1, wedge1]}}
+    - {id: straight1, type: rect, settings: {size: ["10.15[mm] - r_2*cos(th_1) - r_b*sin(th_1)", w_g], center: ["(10.15[mm] + r_2*cos(th_1) + r_b*sin(th_1))/2", "r_b*cos(th_1) - r_2*sin(th_1) - r_b"]}}
     - {id: taper2, type: polygon, settings: {points: [["r_1*cos(th_2) + w_2/2*sin(th_2)", "-r_1*sin(th_2) + w_2/2*cos(th_2)"], ["r_1*cos(th_2) - w_2/2*sin(th_2)", "-r_1*sin(th_2) - w_2/2*cos(th_2)"], ["r_2*cos(th_2) - w_g/2*sin(th_2)", "-r_2*sin(th_2) - w_g/2*cos(th_2)"], ["r_2*cos(th_2) + w_g/2*sin(th_2)", "-r_2*sin(th_2) + w_g/2*cos(th_2)"]]}}
     - {id: big2, type: circle, settings: {center: ["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2)"], radius: "r_b + w_g/2"}}
     - {id: small2, type: circle, settings: {center: ["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2)"], radius: "r_b - w_g/2"}}
     - {id: ring2, type: difference, settings: {base: big2, tools: [small2]}}
     - {id: wedge2, type: polygon, settings: {points: [["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2)"], ["r_2*cos(th_2) + r_b*sin(th_2) - 1.4*r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2) - 1.4*r_b*cos(th_2)"], ["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2) - 1.4*r_b"]]}}
     - {id: bend2, type: intersection, settings: {inputs: [ring2, wedge2]}}
+    - {id: straight2, type: rect, settings: {size: ["10.15[mm] - r_2*cos(th_2) - r_b*sin(th_2)", w_g], center: ["(10.15[mm] + r_2*cos(th_2) + r_b*sin(th_2))/2", "r_b*cos(th_2) - r_2*sin(th_2) - r_b"]}}
     - {id: taper3, type: polygon, settings: {points: [["r_1*cos(th_3) + w_3/2*sin(th_3)", "-r_1*sin(th_3) + w_3/2*cos(th_3)"], ["r_1*cos(th_3) - w_3/2*sin(th_3)", "-r_1*sin(th_3) - w_3/2*cos(th_3)"], ["r_2*cos(th_3) - w_g/2*sin(th_3)", "-r_2*sin(th_3) - w_g/2*cos(th_3)"], ["r_2*cos(th_3) + w_g/2*sin(th_3)", "-r_2*sin(th_3) + w_g/2*cos(th_3)"]]}}
     - {id: big3, type: circle, settings: {center: ["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3)"], radius: "r_b + w_g/2"}}
     - {id: small3, type: circle, settings: {center: ["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3)"], radius: "r_b - w_g/2"}}
     - {id: ring3, type: difference, settings: {base: big3, tools: [small3]}}
     - {id: wedge3, type: polygon, settings: {points: [["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3)"], ["r_2*cos(th_3) + r_b*sin(th_3) - 1.4*r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3) - 1.4*r_b*cos(th_3)"], ["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3) - 1.4*r_b"]]}}
     - {id: bend3, type: intersection, settings: {inputs: [ring3, wedge3]}}
-    - {id: shape, type: union, settings: {inputs: [input, fan, taper1, bend1, taper2, bend2, taper3, bend3]}}
+    - {id: straight3, type: rect, settings: {size: ["10.15[mm] - r_2*cos(th_3) - r_b*sin(th_3)", w_g], center: ["(10.15[mm] + r_2*cos(th_3) + r_b*sin(th_3))/2", "r_b*cos(th_3) - r_2*sin(th_3) - r_b"]}}
+    - {id: shape, type: union, settings: {inputs: [input, fan, taper1, bend1, straight1, taper2, bend2, straight2, taper3, bend3, straight3]}}
     - {id: silicon, type: intersection, settings: {inputs: [shape, box]}}
     - {id: tail, type: rect, settings: {size: ["10.15[mm] - x_l", 8.1 mm], center: ["(10.15[mm] + x_l)/2", -4.05 mm]}}
     - {id: guide, type: difference, settings: {base: silicon, tools: [tail], keepTools: true}}
@@ -126,5 +129,5 @@ provenance:
 assumptions:
   - {text: "Silicon has the refractive index typed in the model and no loss", paths: [materials]}
   - {text: "One quarter is solved for a field along y that is even about both middle planes; the closed metal box around the air is the edge of the model", paths: [physics.em.bcs]}
-  - {text: "Mesh error, each direction refined alone: the shares of the power at the output guides change by at most 0.02, the amplitude of the reflection by 0.004, its phase by up to 8 degrees, the index of the input guide by 0.002", paths: [mesh]}
+  - {text: "Error from the mesh and the absorbing layer, sum of the changes with each direction refined alone and the layer made thicker, stronger and moved behind the bends: 0.07, 0.06 and 0.01 in the shares of the power at guides 1, 2 and 3, 0.07 in their total, 0.04 in the complex reflection, 0.004 in the index of the input guide. All directions refined together need more memory than available", paths: [mesh]}
 missing: []
