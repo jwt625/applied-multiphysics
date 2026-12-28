@@ -64,7 +64,7 @@ export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'bc', type: 'pec', ...own, for: ['emw-axisym'], select: ['bnd'], description: 'Perfect electric conductor, n x E = 0 (meridional boundary)' },
   { kind: 'bc', type: 'terminal', ...own, for: ['electrostatics'], select: ['bnd'],
     description: 'Conductor surface; one row/column of the capacitance matrix. The settings belong to an electrode of a piezoelectric body: a source (voltage V, charge Q or current I into the electrode, peak amplitudes; none = floating) and lumped elements, in series between the voltage source and the electrode, or in parallel from the electrode to ground',
-    settings: z.strictObject({ V: quantity('V').optional(), Q: quantity('C').optional(), I: quantity('A').optional(), phase: quantity('1').optional().meta({ description: 'phase of the source in a frequency study, V exp(i phase), with unit, e.g. 90 deg: drives several electrodes one after the other' }), series: RLC.optional(), parallel: RLC.optional() }),
+    settings: z.strictObject({ V: quantity('V').optional(), Q: quantity('C').optional(), I: quantity('A').optional(), phase: quantity('1').optional().meta({ description: 'phase of the source, such as 90 deg (frequency study)' }), series: RLC.optional(), parallel: RLC.optional() }),
     check: (n) => {
       const s = (n.settings ?? {}) as Record<string, unknown>, out: Array<{ path: string[]; message: string }> = [];
       if (['V', 'Q', 'I'].filter((k) => s[k] !== undefined).length > 1) out.push({ path: ['settings'], message: 'terminal: give one of V, Q or I' });

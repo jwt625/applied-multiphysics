@@ -280,7 +280,14 @@ def dipole() -> dict:
     p, solve = sim("half-wave-dipole"), module("a/gen_em.py").hallen_dipole
     (z1, d1), (z2, d2) = (solve(p["l"] / 2, p["r_w"], n, C0 / p["f0"], gap=p["g"]) for n in (184, 368))
     z = 2 * z2 - z1
-    return {"R": z.real, "X": z.imag, "D": 2 * d2 - d1, "change": abs(z2 - z1) / abs(z)}
+
+    def at(f: float) -> tuple[complex, float]:
+        (a, _), (b, d) = (solve(p["l"] / 2, p["r_w"], n, C0 / f, gap=p["g"]) for n in (184, 368))
+        return 2 * b - a, d
+
+    f_res = optimize.brentq(lambda f: at(f)[0].imag, 0.95 * p["f0"], p["f0"], xtol=1e4)
+    return {"R": z.real, "X": z.imag, "D": 2 * d2 - d1, "change": abs(z2 - z1) / abs(z), "f_res": f_res, "R_res": at(f_res)[0].real,
+            **{f"{q}_{x}": getattr(at(x * 1e9)[0], s) for x in (2.9, 3.1) for q, s in (("R", "real"), ("X", "imag"))}}
 
 
 def main() -> None:

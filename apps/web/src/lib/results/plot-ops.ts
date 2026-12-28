@@ -3,11 +3,11 @@
 // @amp/spec (dataset, evaluation item, plot group and plot item types), node templates, and the JSON Patch of each
 // tree action (add, delete, duplicate, enable / disable, move). Every action is one patch, applied as one operation by
 // the caller, so a UI gesture and an agent `apply_ops` with the same patch give the same YAML text.
-// Templates are filled from the model only (DevLog-023 s.3.1 rule 5): the solved study (else the first), its first solution dataset, the
+// Templates are filled from the model only (DevLog-023 s.3.1 rule 5): the solved study (else the first), its first solution dataset (made with the entry when there is none), the
 // mesh bounding box, the first domain / boundary id, the first field of the solution (or of RESULT_NAMES), and the
 // display unit the spec already uses for that expression. Nothing physical is invented; a type whose inputs do not
 // exist is listed with the reason instead.
-import { DATASET_TYPES, EVAL_ITEM_TYPES, PLOT_GROUP_TYPES, PLOT_ITEM_TYPES, resultUnits, type ResultSection } from '@amp/spec';
+import { applyPatch, DATASET_TYPES, EVAL_ITEM_TYPES, PLOT_GROUP_TYPES, PLOT_ITEM_TYPES, resultUnits, type ResultSection } from '@amp/spec';
 import type { JsonPatchOp, Mesh, Solution } from '@amp/spec/types';
 import { datasetStudy, unsolvedStudy } from '../state/study-results.ts';
 import { bodyBox, chainTo, DATASET_LABEL, datasetShape, misfit, periodSteps, physicsOf, siVec, symmetryPlanes, type Scope } from './chains.ts';
@@ -55,6 +55,14 @@ export const ITEM_LABEL: Record<string, string> = {
 	surface: 'Surface', contour: 'Contour', arrow: 'Arrow Surface', streamline: 'Streamline', line: 'Line', maxmin: 'Max/Min Marker', point: 'Point', mesh: 'Mesh',
 	deformation: 'Deformation', height: 'Height', slice: 'Slice', isosurface: 'Isosurface', volume: 'Volume'
 };
+/** What an entry of the Add menu makes, in a few words. */
+const DATASET_TIP: Record<string, string> = {
+	solution: 'the fields a study computed', cutpoint: 'values at points you give', cutline: 'values along a straight line', edge: 'values along a side of the drawing', cutplane: 'a flat cut through a 3D body',
+	revolve: 'the (r, z) section turned about the axis into a 3D body', mirror: 'the other halves of a body cut at symmetry planes', array: 'copies of a periodic cell, each with its phase', join: 'the difference of two solutions'
+};
+const EVAL_TIP: Record<string, string> = {
+	point: 'a value at each point of a Cut Point dataset', global: 'a quantity of the whole model, such as a frequency or a capacitance', integral: 'sum over domains, sides or a cut', average: 'mean over domains, sides or a cut', max: 'largest value and where it is', min: 'smallest value and where it is', measure: 'length, area or volume'
+};
 const ID_PREFIX: Record<string, string> = {
 	solution: 'sol', cutpoint: 'cpt', cutline: 'cln', edge: 'edg', cutplane: 'cpl', revolve: 'rev', mirror: 'mir', array: 'arr', join: 'join',
 	group: 'ev', table: 'tbl', plot1d: 'pg1d', plot2d: 'pg2d', plot3d: 'pg3d',
@@ -92,7 +100,9 @@ function fieldsOf(ctx: PlotCtx): { phys: string; field: string | null; vector: s
 	const p = ph.find((x) => want.has(str(x.id))) ?? ph[0];
 	const phys = str(p?.id);
 	if (ctx.sol) {
-		const f = ctx.sol.fields;
+		// the fields of the first physics by their name, those of the others as <physics>.<name>
+		const own = (x: { physics?: string }) => !x.physics || x.physics === phys;
+		const f = [...ctx.sol.fields.filter(own), ...ctx.sol.fields.filter((x) => !own(x)).map((x) => ({ ...x, name: `${x.physics}.${x.name}` }))];
 		const draw = (x: { space: string }) => x.space === 'H1P1' || x.space === 'H1P2' || x.space === 'DG0';
 		const first = (ok: (n: number) => boolean) => { const x = f.find((q) => ok(q.components) && draw(q)); return x ? exprOf(x.physics ?? phys, x.name) : null; };
 		// scalars of several physics are kept as <physics id>.<name>
@@ -103,7 +113,8 @@ function fieldsOf(ctx: PlotCtx): { phys: string; field: string | null; vector: s
 	const field = n?.fields.find((x) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(x)), scalar = n?.scalars.find((x) => !x.includes('<'));
 	return { phys, field: field === undefined ? null : exprOf(phys, field), vector: null, scalar: scalar === undefined ? null : exprOf(phys, scalar) };
 }
-const exprOf = (phys: string, name: string) => (phys ? `${phys}.${name}` : name);
+/** with several physics a scalar already has the name of its physics */
+const exprOf = (phys: string, name: string) => (phys && !name.includes('.') ? `${phys}.${name}` : name);
 /** The spec's display unit for an expression, when it already has one (e.g. solid.sxx -> MPa). */
 const unitFor = (data: unknown, expr: string): string | undefined => resultUnits(results(data)).find((r) => r.expr === expr)?.unit;
 /** Expression of the default field: the spec's first surface, else the first scalar field. */
@@ -195,7 +206,7 @@ export function datasetOn(ctx: PlotCtx, type: string, id: string, on: string): B
 
 function datasetTemplate(ctx: PlotCtx, type: string, id: string): Built {
 	const data = ctx.data, gd = geomDim(data), sol = firstSolution(ctx), box = meshBox(ctx.mesh), u = coordUnit(ctx.mesh);
-	const needSol = (): Built | null => (sol ? null : { disabled: 'add a Solution dataset first' });
+	const needSol = (): Built | null => (sol ? null : { disabled: NO_STUDY });
 	const centre = box ? box.lo.map((v, i) => 0.5 * (v + box.hi[i]!)) : Array(gd).fill(0);
 	switch (type) {
 		case 'solution': {
@@ -269,7 +280,7 @@ function plotGroupTemplate(ctx: PlotCtx, type: string, id: string, used: Set<str
 	}
 	const want = type === 'plot2d' ? 2 : 3;
 	const ds = on ?? bestOf(ctx, datasetsOf(data, (s) => (s.kind === 'domain' && s.dim === want) || (want === 2 && s.kind === 'plane')));
-	if (!ds) return { disabled: want === 2 ? (gd === 3 ? 'add a Cut Plane dataset first' : 'add a Solution dataset first') : gd === 3 ? 'add a Solution dataset first' : 'a 3D plot group needs a 3D model or a Revolution dataset' };
+	if (!ds) return { disabled: want === 2 ? (gd === 3 ? 'add a Cut Plane dataset first' : NO_STUDY) : gd === 3 ? NO_STUDY : 'a 3D plot group needs a 3D model or a Revolution dataset' };
 	const e = defaultExpr(ctx);
 	const items = e ? [{ id: freshId(used, ID_PREFIX.surface!), type: 'surface', expr: e, ...(unitFor(data, e) ? { unit: unitFor(data, e) } : {}) }] : [];
 	return { node: { id, type, data: ds, items } };
@@ -341,9 +352,22 @@ function plotItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 	return { disabled: `unknown plot item type ${type}` };
 }
 
+/**
+ * The model with the solution dataset a new entry reads: that of the solved study (without a solution: of the first one),
+ * made when the model has none. `patch` adds it and goes into the operation of the entry; `made` is its id, else ''.
+ */
+export function withSolution(ctx: PlotCtx): { ctx: PlotCtx; data: unknown; id: string | null; patch: JsonPatchOp[]; made: string } {
+	const data = ctx.data, id = firstSolution(ctx), st = solvedOf(ctx);
+	if (!st || !isObj(data) || (id && (!ctx.sol || answered(ctx, id)))) return { ctx, data, id, patch: [], made: '' };
+	const made = freshId(allIds(data), ID_PREFIX.solution!), patch = appendPatch(data, 'datasets', { id: made, type: 'solution', data: st });
+	const next = applyPatch(data, patch).doc;
+	return { ctx: { ...ctx, data: next }, data: next, id: made, patch, made };
+}
+const NO_STUDY = 'add a study first';
+
 /** "+" menu of a folder (section) or of a group (its items). */
-export function addMenu(ctx: PlotCtx, sec: ResultSection, groupId?: string, on?: string): MenuEntry[] {
-	const data = ctx.data, used = allIds(data);
+export function addMenu(ctx0: PlotCtx, sec: ResultSection, groupId?: string, on?: string): MenuEntry[] {
+	const { ctx } = withSolution(ctx0), data = ctx.data, used = allIds(data);
 	const out: MenuEntry[] = [];
 	const push = (type: string, label: string, b: Built, tip: string, group?: string) => out.push({ section: sec, type, label, tip, ...(group ? { group } : {}), ...('disabled' in b ? { disabled: b.disabled } : {}) });
 	const probe = new Set(used);
@@ -351,24 +375,24 @@ export function addMenu(ctx: PlotCtx, sec: ResultSection, groupId?: string, on?:
 		// only what fits this dataset
 		const src = section(data, 'datasets').find((d) => d.id === on), s = datasetShape(data, on), at = (section: ResultSection, type: string, label: string, b: Built, tip: string) => out.push({ section, type, label, tip, on, ...('disabled' in b ? { disabled: b.disabled } : {}) });
 		if (!src || !s.kind) return out;
-		for (const t of DATASET_TYPES) if (t !== 'solution' && t !== 'join' && !misfit(t, s, str(src.type))) at('datasets', t, DATASET_LABEL[t] ?? t, datasetOn(ctx, t, 'x', on), `${DATASET_LABEL[t]} on ${on}`);
+		for (const t of DATASET_TYPES) if (t !== 'solution' && t !== 'join' && !misfit(t, s, str(src.type))) at('datasets', t, DATASET_LABEL[t] ?? t, datasetOn(ctx, t, 'x', on), `${DATASET_TIP[t] ?? DATASET_LABEL[t]}, from ${on}`);
 		const g = s.kind === 'line' || s.kind === 'points' ? 'plot1d' : s.dim === 3 ? 'plot3d' : 'plot2d';
 		at('plots', g, GROUP_LABEL[g]!, plotGroupTemplate(ctx, g, 'x', probe, on), `plot of ${on}`);
-	} else if (sec === 'datasets') for (const t of DATASET_TYPES) push(t, DATASET_LABEL[t] ?? t, datasetTemplate(ctx, t, 'x'), `dataset type ${t}`);
+	} else if (sec === 'datasets') for (const t of DATASET_TYPES) push(t, DATASET_LABEL[t] ?? t, datasetTemplate(ctx, t, 'x'), DATASET_TIP[t] ?? '');
 	else if (sec === 'tables') {
 		const ev = section(data, 'evaluations')[0];
 		push('table', 'Table', ev ? { node: {} } : { disabled: 'add an Evaluation Group first' }, 'table of an evaluation group (values in session memory)');
 	} else if (sec === 'evaluations' && !groupId) {
-		push('group', 'Evaluation Group', firstSolution(ctx) ? { node: {} } : { disabled: 'add a Solution dataset first' }, 'evaluation group (items evaluated on its dataset; one table row per step)');
+		push('group', 'Evaluation Group', firstSolution(ctx) ? { node: {} } : { disabled: NO_STUDY }, 'evaluation group (items evaluated on its dataset; one table row per step)');
 	} else if (sec === 'evaluations' && groupId) {
 		const g = section(data, 'evaluations').find((x) => x.id === groupId);
-		if (g) for (const t of EVAL_ITEM_TYPES) push(t, EVAL_LABEL[t] ?? t, evalItemTemplate(ctx, g, t, 'x'), `evaluation item type ${t}`, groupId);
+		if (g) for (const t of EVAL_ITEM_TYPES) push(t, EVAL_LABEL[t] ?? t, evalItemTemplate(ctx, g, t, 'x'), EVAL_TIP[t] ?? '', groupId);
 	} else if (sec === 'plots' && !groupId) {
-		for (const t of PLOT_GROUP_TYPES) push(t, GROUP_LABEL[t] ?? t, plotGroupTemplate(ctx, t, 'x', probe), `plot group type ${t}`);
+		for (const t of PLOT_GROUP_TYPES) push(t, GROUP_LABEL[t] ?? t, plotGroupTemplate(ctx, t, 'x', probe), t === 'plot1d' ? 'curves over a line, a sweep or the steps' : t === 'plot2d' ? 'fields on a 2D model or a cut' : 'fields on a 3D body');
 	} else if (sec === 'plots' && groupId) {
 		const g = section(data, 'plots').find((x) => x.id === groupId);
 		const types = g ? (PLOT_ITEM_TYPES as Record<string, readonly string[]>)[str(g.type)] ?? [] : [];
-		for (const t of types) push(t, ITEM_LABEL[t] ?? t, plotItemTemplate(ctx, g!, t, 'x'), `${str(g!.type)} item type ${t}`, groupId);
+		for (const t of types) push(t, ITEM_LABEL[t] ?? t, plotItemTemplate(ctx, g!, t, 'x'), `${(ITEM_LABEL[t] ?? t).toLowerCase()} in ${str(g!.id)}`, groupId);
 	}
 	return out;
 }
@@ -383,9 +407,9 @@ export function appendPatch(data: unknown, sec: ResultSection, value: O, groupIn
 }
 
 /** Node of a menu entry with fresh ids (null when the entry is disabled). */
-export function buildNode(ctx: PlotCtx, e: MenuEntry): O | null {
+export function buildNode(ctx0: PlotCtx, e: MenuEntry): O | null {
 	if (e.disabled) return null;
-	const data = ctx.data, used = allIds(data);
+	const ctx = e.type === 'solution' ? ctx0 : withSolution(ctx0).ctx, data = ctx.data, used = allIds(data);
 	const id = freshId(used, ID_PREFIX[e.type] ?? 'n');
 	let b: Built;
 	if (e.section === 'datasets') b = e.on ? datasetOn(ctx, e.type, id, e.on) : datasetTemplate(ctx, e.type, id);
@@ -400,15 +424,16 @@ export function buildNode(ctx: PlotCtx, e: MenuEntry): O | null {
 /** Add: one patch, the new node's id and JSON Pointer (index form, after the patch). */
 export function addPatch(ctx: PlotCtx, e: MenuEntry, node = buildNode(ctx, e)): { patch: JsonPatchOp[]; id: string; pointer: string } | null {
 	if (!node) return null;
-	const data = ctx.data;
+	const sol = withSolution(ctx), reads = sol.made !== '' && node.id !== sol.made && Object.values(node).includes(sol.made);
+	const data = reads ? sol.data : ctx.data, first = reads ? sol.patch : [];
 	if (e.group) {
 		const gi = section(data, e.section).findIndex((x) => x.id === e.group);
 		if (gi < 0) return null;
 		const n = arr(section(data, e.section)[gi]!.items).length;
-		return { patch: appendPatch(data, e.section, node, gi), id: str(node.id), pointer: `/results/${e.section}/${gi}/items/${n}` };
+		return { patch: [...first, ...appendPatch(data, e.section, node, gi)], id: str(node.id), pointer: `/results/${e.section}/${gi}/items/${n}` };
 	}
 	const n = section(data, e.section).length;
-	return { patch: appendPatch(data, e.section, node), id: str(node.id), pointer: `/results/${e.section}/${n}` };
+	return { patch: [...first, ...appendPatch(data, e.section, node)], id: str(node.id), pointer: `/results/${e.section}/${n}` };
 }
 
 /** Results node at a pointer `/results/<sec>/<i>[/items/<j>]`: the array, index and node. */
@@ -548,14 +573,6 @@ export function quickViewPatch(ctx: PlotCtx, q: QuickView, on?: string): { patch
 	const g: O = { id, type, data: dsId, ...(q.nSteps > 1 ? { steps: q.step } : {}), items };
 	patch.push(...appendPatch(shadow, 'plots', g));
 	return { patch, id, pointer: `/results/plots/${section(data, 'plots').length}` };
-}
-
-/** The solution dataset a line or point is cut from: one of the solved study, added when the model has none. */
-export function withSolution(ctx: PlotCtx): { id: string | null; data: unknown; patch: JsonPatchOp[] } {
-	const data = ctx.data, id = firstSolution(ctx), st = solvedOf(ctx);
-	if (!id || !ctx.sol || !st || answered(ctx, id)) return { id, data, patch: [] };
-	const n = { id: freshId(allIds(data), ID_PREFIX.solution!), type: 'solution', data: st };
-	return { id: n.id, data: { ...(isObj(data) ? data : {}), results: { ...results(data), datasets: [...section(data, 'datasets'), n] } }, patch: appendPatch(data, 'datasets', n) };
 }
 
 /** Drawn cut line (SI m ends): a cutline dataset and, optionally, a 1D group with a line graph of `expr`, one patch. */

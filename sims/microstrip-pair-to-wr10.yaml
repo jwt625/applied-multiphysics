@@ -51,9 +51,9 @@ physics:
       {id: line_port, type: port, select: ["bnd:channel.right.board_b", "bnd:channel.right.board_a", "bnd:channel.right.low_b", "bnd:channel.right.low_a", "bnd:strip_out.right.board_b", "bnd:strip_out.right.board_a", "bnd:strip_out.right.low_b", "bnd:strip_out.right.low_a"], settings: {mode: numeric, excite: true}}]}
 mesh: {size: {hmax: 0.18 mm, grading: 0.6}, refine: [{select: ["dom:probe", "dom:strip_out"], h: h_s}]}
 studies:
-  - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
-  - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 75 GHz, stop: 110 GHz, n: 8}}]}}
-  - {id: position, type: parametric, physics: [em], settings: {study: s, sweep: [{param: x_p, range: {start: 0.5 mm, stop: 0.9 mm, n: 5}}]}}
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: parametric, label: "8 frequencies, 1 to 2 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 75 GHz, stop: 110 GHz, n: 8}}]}}
+  - {id: position, type: parametric, label: "5 probe positions, about 1 min", physics: [em], settings: {study: s, sweep: [{param: x_p, range: {start: 0.5 mm, stop: 0.9 mm, n: 5}}]}}
 views:
   mesh: {elements: {where: "z < 0.001[mm]"}, color: quality}
 results:

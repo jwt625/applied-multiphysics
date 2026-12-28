@@ -6,10 +6,12 @@
 import type { JsonPatchOp } from '@amp/spec';
 
 export type TreeOp =
-  | { op: 'add'; parent: string; type: string; id?: string }
+  | { op: 'add'; parent: string; type: string; id?: string; from?: string; to?: string; value?: number | string }
   | { op: 'delete'; pointer: string }
   | { op: 'duplicate'; pointer: string; id?: string }
-  | { op: 'rename'; pointer: string; id: string };
+  | { op: 'rename'; pointer: string; id: string }
+  | { op: 'move'; pointer: string; by: -1 | 1 }
+  | { op: 'toggle'; pointer: string };
 
 export interface SweepAxisDef { param: string; mode: 'values' | 'range'; values: string[]; start: string; stop: string; n: number; unit: string }
 /** id: the parametric study (new or existing); study: the inner study it sweeps. */
@@ -20,7 +22,7 @@ export type EditPatch = { ok: true; patch: JsonPatchOp[]; id: string; pointer: s
 export interface ModelEditor {
   treeOp(data: unknown, op: TreeOp): EditPatch;
   /** node types allowed under a parent pointer (a disabled one carries the reason) */
-  addChoices?(data: unknown, parent: string): Array<{ type: string; disabled?: string }>;
+  addChoices?(data: unknown, parent: string): Array<{ type: string; from?: string; to?: string; disabled?: string }>;
   sweepSet(data: unknown, def: SweepDef): EditPatch;
   sweepRemove(data: unknown, id: string): EditPatch;
   sweepGet(data: unknown, id: string): SweepDef | null;

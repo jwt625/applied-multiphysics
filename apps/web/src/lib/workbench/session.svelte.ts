@@ -4,7 +4,7 @@
 // Freshness (audit B1): every solution is tagged with the spec hash it was computed from; it is fresh only while that
 // hash equals the model's current spec hash and it came from a full-resolution run. A run that ends unavailable or in
 // an error drops the solution (audit S1). Eval-case values are credited only when prepareRun reports using them (S2).
-import { createOpLog, parseSpecText, resolveQuantity, resultsOf, units, type ParamInfo, type Registry, type SpecIssue } from '@amp/spec';
+import { createOpLog, parseSpecText, resolveQuantity, resultsOf, runnable, units, type ParamInfo, type Registry, type SpecIssue } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 import type { Mesh, Operation, Solution } from '@amp/spec/types';
 import { EngineClient, type RunOutcome } from '../engine/client';
@@ -108,6 +108,12 @@ export function displayScale(unit: string | null | undefined): { a: number; b: n
 	}
 }
 
+/** notes about what a run leaves aside: physics solved without a coupling, entries that are not finished; also under Messages */
+export const OPEN_NOTE = /without a coupling between them|^left out, not finished/;
+/** what the visitor switched off: said beside the result, no fault */
+export const OFF_NOTE = /^switched off in this result/;
+const tellNote = (msg: string) => { if (OPEN_NOTE.test(msg)) appLog.warn(msg); else appLog.info(`prepare: ${msg}`); };
+
 export class Session {
 	readonly model: ModelState;
 	readonly engine = new EngineClient();
@@ -200,6 +206,9 @@ export class Session {
 		return s;
 	}
 
+	/** A session over a model that is open already (a model of the visitor). */
+	static of(model: ModelState): Session { return new Session(model); }
+
 	/** The explicit study choice when it is a study of the current spec, else null (default run). */
 	get chosenStudy(): string | null {
 		const c = this.study;
@@ -229,7 +238,7 @@ export class Session {
 		return !!this.mesh && !this.same(this.meshSpec, this.model.specHash) && this.meshDependsOnEdit;
 	}
 	/**
-	 * Spec hashes that differ only in `results` (ops that invalidate `plots` only, C7) name the same model for the mesh
+	 * Spec hashes that differ only in `results` (ops that invalidate `plots` only, C7) or in texts and sources (nothing) name the same model for the mesh
 	 * and the solution (DevLog-027 s.1.1): each such op's `after` is an alias of the root of its `before`, so adding a
 	 * plot group or dragging a cut line keeps the solution fresh (not "stale"), also for a run in flight.
 	 */
@@ -308,7 +317,7 @@ export class Session {
 		const inv = new Set(op.invalidates);
 		const before = this.prevSpec;
 		this.prevSpec = op.after;
-		if (op.invalidates.length && op.invalidates.every((a) => a === 'plots') && before) { const r = this.root(before); if (r !== op.after) this.alias.set(op.after, r); else this.alias.delete(op.after); }
+		if (op.invalidates.every((a) => a === 'plots') && before) { const r = this.root(before); if (r !== op.after) this.alias.set(op.after, r); else this.alias.delete(op.after); }
 		const geo = inv.has('geometry') || inv.has('mesh');
 		if (geo) this.meshDependsOnEdit = true;
 		this.stopRefine();
@@ -332,7 +341,28 @@ export class Session {
 		this.meshDependsOnEdit = false;
 	}
 
+	/** Entries of the model that stop a run, with the reason: of the study Compute solves, or of the picture of the geometry. */
+	blocking(picture: boolean): Array<{ pointer: string; dotted?: string; message: string }> {
+		const p = this.model.parsed;
+		if (!p || p.ok) return [];
+		if (!p.data || typeof p.data !== 'object') return p.issues;
+		const st = this.runStudy;
+		const r = runnable(p.data, this.model.reg, picture ? 'geometry' : st === null ? {} : { study: st });
+		return r.data ? [] : r.needs.length ? r.needs.map((n) => ({ pointer: n.pointer, dotted: n.pointer.startsWith('/params/') ? n.pointer.slice(1).replaceAll('/', '.') : n.what, message: n.why })) : p.issues;
+	}
+
+	/** A geometry that cannot be drawn is not shown as the one before it (gap 13); during a drag the last picture stays. */
+	private dropOldMesh(scale: number) {
+		if (scale !== 1 || !this.staleMesh) return;
+		this.mesh = null;
+		this.m2 = null;
+		this.quality = null;
+		this.meshInfo = null;
+		this.solution = null;
+	}
+
 	private handle(o: RunOutcome, what: string, spec: string, scale: number): RunOutcome {
+		if ((o.kind === 'error' || o.kind === 'unavailable') && this.same(spec, this.model.specHash)) this.dropOldMesh(scale);
 		this.lastOutcomeMs = o.ms;
 		this.progress = null;
 		this.runStart = 0;
@@ -342,11 +372,13 @@ export class Session {
 			if (what === 'compute') this.solution = null;
 			appLog.error(`${what}: ${o.stage ?? ''} ${o.message}`);
 		} else if (o.kind === 'unavailable') {
-			this.status = 'unavailable';
+			this.status = o.reasons.length ? 'unavailable' : 'idle';
 			this.reasons = o.reasons;
 			this.solution = null;
-			appLog.warn(`${what}: results unavailable: ${o.reasons.join('; ')}`);
+			if (o.reasons.length) appLog.warn(`${what}: results unavailable: ${o.reasons.join('; ')}`);
 		} else if (o.kind === 'result') {
+			this.reasons = [];
+			this.error = '';
 			this.status = 'solved';
 			this.solution = o.solution;
 			this.solutionSpec = spec;
@@ -375,19 +407,15 @@ export class Session {
 				steps?.event(st, f, msg, ts);
 				const c = steps?.current;
 				this.progress = c ? { stage: c.label, frac: c.frac, ...(c.note ? { msg: c.note } : {}) } : null;
-				if (st === 'prepare' && msg) { this.notes = [...this.notes, msg]; appLog.info(`prepare: ${msg}`); }
+				if (st === 'prepare' && msg) { this.notes = [...this.notes, msg]; tellNote(msg); }
 			}
 		};
 	}
 
 	/** Mesh only (Geometry and Mesh views). */
 	async buildMesh(meshScale = 1): Promise<RunOutcome> {
-		if (!this.model.parsed?.ok) {
-			this.status = 'error';
-			this.error = 'the model does not validate; see Messages';
-			return { kind: 'error', message: this.error, ms: 0 };
-		}
 		const spec = this.model.specHash;
+		if (this.blocking(true).length) return this.handle({ kind: 'error', message: 'the model does not validate; see Messages', ms: 0 }, 'mesh', spec, meshScale);
 		// sweep (DevLog-020 s.7, audit m1): the view shows what the dataset selector says. With a dataset of a sweep
 		// computed for the current spec selected, Mesh shows that dataset's own solve mesh (the mesh its solution was
 		// computed on; a mesh-only build would be the order-1 preview mesh and orphan the solution). Otherwise the base
@@ -522,7 +550,8 @@ export class Session {
 			new RunSteps(appLog.show, this.physName).finish({ kind: 'error' });
 			return this.handle({ kind: 'error', message, ms: 0 }, 'compute', spec, 1);
 		};
-		if (!this.model.parsed?.ok) return refuse('the model does not validate; see Messages');
+		const stop = this.blocking(false);
+		if (stop.length) return refuse(`the model is not finished: ${stop.map((x) => `${x.dotted ?? ''}: ${x.message}`).join('; ')}`);
 		const base = this.snapshot();
 		let axes: SweepAxis[];
 		try { axes = this.sweepAxes(par); }
@@ -584,7 +613,7 @@ export class Session {
 						start(p);
 						const c = steps.steps[i + 1]!;
 						this.progress = { stage: c.label, frac: steps.steps[0]!.frac, ...(c.note ? { msg: c.note } : {}) };
-						if (st === 'prepare' && msg && i === idx[0]) this.notes = [...this.notes, msg];
+						if (st === 'prepare' && msg && i === idx[0]) { this.notes = [...this.notes, msg]; if (OPEN_NOTE.test(msg) || OFF_NOTE.test(msg)) tellNote(msg); }
 					},
 					done: (o: RunOutcome) => steps.point(i, o)
 				}

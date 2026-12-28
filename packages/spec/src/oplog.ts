@@ -12,7 +12,7 @@
 // The hash chain detects corruption, not forgery: it has no key, so anyone can reseal a modified log. Replay
 // therefore re-derives inverse, invalidations, validation and the actor/reason rules from the patch and the text.
 
-import { parseStrict, setIn, insertIn, deleteIn } from './yaml-edit.mjs';
+import { parseStrict, setIn, insertIn, deleteIn, renameIn } from './yaml-edit.mjs';
 import { applyPatch, invertPatch, checkPatchShape, type JsonPatchOp, type PatchStep } from './patch.ts';
 import { canonicalJson, sha256Hex, specHash, jsonEqual } from './canonical.ts';
 import { invalidationsFor, type Artifact } from './invalidation.ts';
@@ -128,6 +128,7 @@ export function spliceSteps(text: string, steps: readonly PatchStep[]): string {
   for (const s of steps) {
     if (s.kind === 'set') t = setIn(t, s.keys, s.value);
     else if (s.kind === 'insert') t = insertIn(t, s.keys, s.index, s.value);
+    else if (s.kind === 'rename') t = renameIn(t, s.keys, s.to);
     else t = deleteIn(t, s.keys, { prune: false });
   }
   return t;
@@ -230,7 +231,8 @@ export async function createOpLog(text: string, opts: OpLogOptions = {}): Promis
   return wrap(newInternal(text, data, genesis.specHash, genesis.hash), genesis, opts);
 }
 
-const singleReplacePath = (p: readonly JsonPatchOp[]): string | null => (p.length === 1 && p[0]!.op === 'replace' ? p[0]!.path : null);
+/** The one value a patch replaces. What it says besides about where values come from (provenance) goes with that value. */
+const singleReplacePath = (p: readonly JsonPatchOp[]): string | null => (p[0]?.op === 'replace' && p.slice(1).every((o) => o.path === '/provenance' || o.path.startsWith('/provenance/')) ? p[0].path : null);
 
 function wrap(st: Internal, genesis: Genesis, opts: OpLogOptions): OpLog {
   const validate = makeValidator(opts);

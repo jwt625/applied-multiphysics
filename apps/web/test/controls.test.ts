@@ -22,7 +22,7 @@ test('the link to the repository is on the About page, with the GitHub mark and 
 test('the header link of the open page does nothing on a plain click', () => {
 	const bar = files.find((x) => x.f === 'lib/ui/TopBar.svelte')!.text;
 	assert.match(bar, /onclick=\{\(e\) => \(here\(e, l\.id\) \? e\.preventDefault\(\) : take\(e, l\.id, l\.href\)\)\}/);
-	assert.match(bar, /const here = [^\n]*!!sim && id === page && !\(e\.metaKey \|\| e\.ctrlKey/);
+	assert.match(bar, /const here = [^\n]*\(!!sim \|\| !!edits\) && id === page && !\(e\.metaKey \|\| e\.ctrlKey/);
 });
 
 test('every start of a run counts as one, so the workbench opens the Progress tab', () => {

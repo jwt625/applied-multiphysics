@@ -13,23 +13,26 @@
 	import { SchemaWalker, type Field } from '../schema/form';
 	import type { TreeNode } from '../state/tree';
 	import { changedFields, getAt, setOp } from '../state/diff';
-	import { paramValue, paramViews } from '../state/params';
+	import { paramViews } from '../state/params';
 	import { scopeOf } from '../engine/spec-adapter';
 	import { fmt } from '../gfx/ticks';
 	import FieldEditor from '../ui/FieldEditor.svelte';
+	import { nameChoices } from '../ui/names';
 	import { loadMaterials, materialRows } from '../materials';
 	import { unitLabel } from '../gfx/units';
 	import { resolve as href } from '$app/paths';
 	import { pageOfLib } from '../atlas/pages';
 	import type { Library } from '@amp/materials';
-	import ParamSlider from '../ui/ParamSlider.svelte';
+	import ParamTable from './ParamTable.svelte';
+	import MaterialForm from './MaterialForm.svelte';
 	import { fmtMs } from '../gfx/ticks';
-	import { chainText } from '../results/chains';
+	import { followDataset } from '../results/follow-dataset';
+	import { chainText, datasetShape } from '../results/chains';
 	import { refOptions, type MenuEntry } from '../results/plot-ops';
-	import { nodeActions, siblingsOf, type TreeAction } from '../state/node-actions';
+	import { nodeActions, renamable, siblingsOf, type TreeAction } from '../state/node-actions';
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
-	import { ADD_PARENTS, EDIT_KINDS, type ModelMenuEntry } from '../state/edit-ops';
+	import { ADD_PARENTS, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
 	import SweepEditor from './SweepEditor.svelte';
 	import { tick, untrack } from 'svelte';
 	import { fieldsOf, findField, formItems, groupsOf, groupTip, issuesIn, isSet, pathTo, startsOpen, summary, valueText, type Group, type Item } from '../schema/groups';
@@ -39,7 +42,9 @@
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onshow, shown = '' }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onshow, shown = '' }: {
+		/** any operation of the model tree */
+		onop?: (op: TreeOp, what: string) => Promise<boolean>;
 		s: Session; node: TreeNode | null; walker: SchemaWalker; folds: SettingFolds;
 		menu?: (n: TreeNode) => Array<MenuEntry | ModelMenuEntry>; onadd?: (e: MenuEntry | ModelMenuEntry) => void; onaction?: (n: TreeNode, a: TreeAction) => void;
 		/** rename a model node (its id field) */
@@ -54,7 +59,7 @@
 	};
 	const refKind = (f: Field): string | null => (typeof f.schema['x-amp-ref'] === 'string' ? (f.schema['x-amp-ref'] as string) : null);
 	const addEntries = $derived(node && (node.kind === 'rfolder' || node.addable || (ADD_PARENTS as readonly string[]).includes(node.kind)) && menu ? menu(node) : []);
-	const modelNode = $derived(!!node && (EDIT_KINDS as readonly string[]).includes(node.kind));
+	const modelNode = $derived(!!node && renamable(node));
 	/** parametric sweep editor target: an existing parametric study, a new sweep of a study, or the Studies folder */
 	const sweepAt = $derived.by((): { id: string | null; inner: string | null } | null => {
 		if (node?.kind === 'studies') return { id: null, inner: null };
@@ -69,6 +74,8 @@
 	const data = $derived(m.data as Record<string, unknown> | null);
 	const issues = $derived(s.issues);
 	const turned = $derived(node?.section === 'evaluations' && /\bRevolution\b/.test(node.tip ?? ''));
+	/** coordinates of a point: those of the dataset a dataset reads (3 on a revolved body), else those of the model */
+	const space = $derived(node?.section === 'datasets' && node.kind === 'result' ? datasetShape(data, (getAt(data, node.pointer) as { data?: string } | undefined)?.data).embed : Number((data?.geometry as { dim?: number } | undefined)?.dim ?? 2));
 	const scope = $derived(scopeOf(m.parsed?.params ?? new Map()));
 
 	function resolve(v: unknown): string {
@@ -77,30 +84,32 @@
 			const r = resolveQuantity(v, scope);
 			if (r.na) return 'N/A';
 			return `= ${fmt(r.si, 6)} ${units.formatUnit(r.dim)} (SI)`;
-		} catch (e) {
-			return typeof v === 'object' ? '' : `${(e as Error).message}`;
+		} catch {
+			// a formula of fields or coordinates has no single value; what is wrong with one is said by the check of the model
+			return '';
 		}
 	}
+	/** names of the drawn bodies, sides, edges and points, for the selections */
+	const parts = $derived(s.mesh ? Object.values(s.mesh.entities).flatMap((l) => (l ?? []).flatMap((e: { id: string; parent?: string[] }) => [e.id, ...(e.parent ?? [])])) : []);
 	const issueAt = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).map((i) => i.message).join('\n');
 
 	/** what goes when a field is cleared: with the last value of an optional group the group itself */
-	function emptied(pointer: string): string {
+	function emptied(data: unknown, pointer: string): string {
 		const up = pointer.slice(0, pointer.lastIndexOf('/')), group = getAt(data, up);
 		if (!node || up.length <= node.pointer.length || !group || typeof group !== 'object' || Array.isArray(group) || Object.keys(group).length > 1) return pointer;
 		const over = up.slice(0, up.lastIndexOf('/')), f = walker.fields(data, over, getAt(data, over)).find((x) => x.pointer === up);
-		return f && !f.required ? emptied(up) : pointer;
+		return f && !f.required ? emptied(data, up) : pointer;
 	}
 	async function set(pointer: string, v: unknown) {
 		// the id of a model node: a rename (references updated in the same op, or refused with the reason)
 		if (node && modelNode && onrename && pointer === `${node.pointer}/id` && typeof v === 'string') { if (v !== node.label) onrename(node, v.trim()); return; }
-		const patch = setOp(m.data, v === undefined ? emptied(pointer) : pointer, v);
-		if (patch.length) await m.apply(patch, `set ${pointer}`);
+		await m.edit((d) => [...setOp(d, v === undefined ? emptied(d, pointer) : pointer, v), ...followDataset(d, pointer, v)], `set ${pointer}`);
 	}
 
 	const fields = $derived.by((): Field[] => {
-		if (!node || !data || node.kind === 'params') return [];
+		if (!node || !data || ['params', 'param'].includes(node.kind)) return [];
 		const value = getAt(data, node.pointer);
-		return walker.fields(data, node.pointer, value, new Set(node.childKeys ?? []));
+		return walker.fields(data, node.pointer, value, new Set([...(node.childKeys ?? []), ...(node.kind === 'material' ? ['ref', 'override'] : [])]));
 	});
 	// the form as a tree of groups (schema/groups.ts); which are open: setting-folds.svelte.ts
 	const items = $derived(node ? formItems(walker, data, node.pointer, fields, node.kind === 'material') : []);
@@ -132,6 +141,7 @@
 			void tick().then(() => {
 				const f = fieldsOf(items).find((x) => at === x.pointer || at.startsWith(`${x.pointer}/`)), row = f && document.querySelector<HTMLElement>(`[data-pointer="${CSS.escape(f.pointer)}"]`);
 				row?.scrollIntoView({ block: 'nearest' });
+				if (!row) document.querySelector(`[data-pointer="${CSS.escape(at)}"]`)?.scrollIntoView({ block: 'nearest' });
 				if (go.key) row?.querySelector<HTMLElement>('input, select')?.focus();
 			});
 		});
@@ -192,14 +202,8 @@
 		{#if nodeIssues.length}
 			<div class="iss">{#each nodeIssues as i}<div class="crit" data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
 		{/if}
-		{#if node.kind === 'params'}
-			<div class="grp">
-				{#each params as p (p.name)}
-					{@const info = paramInfo?.get(p.name)}
-					<ParamSlider {p} resolved={info ? `= ${fmt(info.si, 6)} ${units.formatUnit(info.dim)} (SI)` : ''} oncommit={(v) => set(p.pointer, paramValue(p, v))}
-						onpreview={(v) => void m.dragStep(setOp(m.data, p.pointer, paramValue(p, v)), `drag ${p.name}`)} ondragend={() => s.finishDrag()} />
-				{/each}
-			</div>
+		{#if ['params', 'param'].includes(node.kind)}
+			<ParamTable {s} {params} info={paramInfo} at={node.kind === 'param' ? node.label : ''} {issueAt} onset={set} {onop} />
 		{:else if listing !== null}
 			<pre class="lst mono">{JSON.stringify(listing, null, 1)}</pre>
 		{:else}
@@ -230,33 +234,44 @@
 								{#each opts as o (o.id)}<option value={o.id} disabled={!o.ok && o.id !== cur}>{o.label}{o.ok ? '' : `: ${o.why}`}</option>{/each}
 							</select>
 						</div>
+					{:else if f.widget.kind === 'rows'}
+						{@const list = Array.isArray(f.value) ? f.value : []}
+						{@const one = /[^s]s$/.test(f.key) ? f.key.slice(0, -1) : f.key}
+						<div class="rows" role="group" aria-label={f.key} data-key={f.key} data-pointer={f.pointer}>
+							{#each list as e, i (i)}
+								<div class="rh"><span data-tip={f.description ?? f.key}>{one} {i + 1}</span><Tool icon="delete" name={`Delete ${one} ${i + 1}`} kind="bare" no={list.length === 1 && f.required ? 'one is needed' : ''} onclick={() => set(f.pointer, list.length === 1 ? undefined : list.filter((_, j) => j !== i))} /></div>
+								{#each walker.fields(data, `${f.pointer}/${i}`, e) as x (x.key)}<FieldEditor f={x} onset={set} {resolve} issue={issueAt(x.pointer)} dim={space} choices={nameChoices(data, m.reg, x.pointer)} />{/each}
+							{/each}
+							<div class="rh"><span data-tip={f.description ?? f.key}>{list.length ? '' : `${f.key}${f.required ? '' : '?'}`}</span><Tool icon="add" name={`Add ${one}`} kind="bare" no={list.length >= (f.widget.max ?? Infinity) ? `at most ${f.widget.max}` : ''} onclick={() => set(f.pointer, [...list, {}])} /></div>
+						</div>
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
-						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} />
+						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
 					{:else}
-						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} />
+						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} choices={nameChoices(data, m.reg, f.pointer)} {parts} />
 					{/if}
 			{/snippet}
-			{#if (node.kind === 'result' || modelNode) && onaction}
+			{#if (['meshsize', 'refine'].includes(node.kind) || modelNode) && onaction}
 				<div class="acts">
 					<div class="seg icons" role="group" aria-label="Actions">
 						{#each nodeActions(node, siblingsOf(data, node.pointer)).filter((a) => a.id !== 'rename' && a.id !== 'yaml') as a (a.id)}
 							<Tool icon={a.icon} name={a.name} tip={a.tip} key={a.key} no={a.no} kind={a.id === 'delete' ? 'stop' : ''} on={a.id === 'show' ? !!plotGroup && shown === plotGroup : a.id === 'toggle' ? !!node.off : undefined} onclick={() => (a.id === 'show' ? onshow?.(plotGroup) : onaction(node, a.id))} />
 						{/each}
 					</div>
-					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if modelNode}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). A node that others refer to is not deleted.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}{#if turned} On a revolved body a quantity with a kink over the angle, such as abs(u.x), is summed in steps of the angle: its integral can be off by a few tenths of a percent.{/if}</InfoPop>
+					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if node.kind !== 'result'}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). A node that others refer to is not deleted. A disabled shape or condition stays in the model and is left out of the geometry and the solve.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}{#if turned} On a revolved body a quantity with a kink over the angle, such as abs(u.x), is summed in steps of the angle: its integral can be off by a few tenths of a percent.{/if}</InfoPop>
 				</div>
 			{/if}
 			<div class="grp">
 				{@render tree(lead, 1)}
+				{#if node.kind === 'material'}<MaterialForm {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
 				{#if mat && values}
 					{#if values.known}{@render box('in-use', 'In use', true, values.now.map((r) => r.prop).join(', ') || 'none', 'Values that the physics on this material reads', inUseRows)}{/if}
 					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}
 				{/if}
 				{@render tree(items.slice(lead.length), 1)}
-				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'geometry', 'materials', 'physics'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : node.section === 'datasets' ? `on ${node.label}` : 'an item'}`, true, '', '', adds)}{/if}
+				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : node.section === 'datasets' ? `on ${node.label}` : 'an item'}`, true, '', '', adds)}{/if}
 				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
 			</div>
-			{#snippet adds()}<div class="adds">{#each addEntries as e (e.type)}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
+			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
 			{#snippet sweep()}{#if sweepAt}<SweepEditor {s} id={sweepAt.id} inner={sweepAt.inner} />{/if}{/snippet}
 			{#snippet valueRow(r: { prop: string; text: string; unit: string; na: boolean; tip: string; over?: boolean })}
 				<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{r.unit}</span>{#if r.over}<span class="tag">override</span>{/if}</div>
@@ -321,8 +336,8 @@
 	.ref .k { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.ref.bad .k { color: var(--crit); }
 	.ref select { min-width: 0; }
+	.rh { display: flex; justify-content: space-between; align-items: center; min-height: 22px; color: var(--ink-3); font-size: 11px; }
 	.acts, .adds { display: flex; flex-wrap: wrap; gap: 3px; }
 	.acts button, .adds button { padding: 0 6px; font-size: 11px; }
-	.hint { font-size: 10px; align-self: center; margin-left: 4px; }
 	.lst { margin: 0; font-size: 11px; white-space: pre-wrap; color: var(--ink-2); }
 </style>

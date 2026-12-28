@@ -18,7 +18,7 @@
 
 import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
-import { validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
+import { activeData, validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
 import { meshFromSpec } from '@amp/mesh/spec';
 import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, revolveProjector, periodicSelections } from '@amp/mesh';
 import { makeResolver, geometryFromSpec, isStack3D } from '@amp/geom/spec';
@@ -110,7 +110,8 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   const notes: string[] = [];
   const timing: Record<string, number> = {};
   const tick = <T>(k: string, f: () => T): T => { const t0 = performance.now(); try { return f(); } finally { timing[k] = (timing[k] ?? 0) + performance.now() - t0; } };
-  const raw = structuredClone(args.spec) as Record<string, unknown>;
+  // features and conditions that are switched off take no part, in the mesh as in the solve
+  const raw = structuredClone(activeData(args.spec)) as Record<string, unknown>;
   const v = tick('validate', () => validateSpec(raw, physicsRegistry()));
   const errs = v.issues.filter((i) => i.severity !== 'notice');
   if (!v.ok || !v.spec) throw new Error(`spec invalid: ${errs.slice(0, 5).map((i) => `${i.dotted}: ${i.message}`).join('; ')}`);

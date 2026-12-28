@@ -16,7 +16,7 @@ export const SETUP: Readonly<Record<string, string>> = {
 	'si-rib-waveguide': 'Window 10 um wide; the public benchmark with these values uses 18 um',
 	'kirsch-plate': 'The formula holds for an endless plate; the model is 20 hole diameters wide',
 	'helmholtz-coil': 'The formula holds for thin rings in free space; the coils are 1 mm wide and the space ends at 1 m',
-	'half-wave-dipole': 'Calculated for an open thin-walled tube; the wire of the model has closed flat ends. Near the resonance the reactance is small, so a few ohm from the ends, the cell size and the edge of the open space are a large part of it',
+	'half-wave-dipole': 'Calculated for an open thin-walled tube; the wire of the model has closed flat ends. Near the resonance the reactance is small, so the few ohm that the ends and the cells at the wire edges change are a large part of it. The frequency of the resonance shows the same difference better',
 };
 
 /** What the record or the evaluation case says about the cause of a large difference where it names none. */
@@ -43,5 +43,6 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'plate-cell-two-phases': 'No published value and no formula for a plate with these strips',
 	'plate-cell-four-phases': 'No published value and no formula for a plate with these strips and four phases',
 	'one-way-surface-wave-transducer': 'No published value and no formula for this transducer; that its powers add up is no measure of accuracy',
+	'plate-wave-transducer': 'No published value and no formula for this transducer; the wave it sends fits the modes of the bare plate, which come from the same solver',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
 };

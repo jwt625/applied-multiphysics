@@ -49,7 +49,7 @@ export const CATALOG_DRIVEN: CatalogEntry[] = [
 		ref: { status: 'not-run', note: 'no evaluation case; ports with modes computed on the section and their line impedance agree with line theory in the solver tests (packages/physics/test/em3d-lines.test.ts)' },
 		tags: ['waveguide', 'WR-10', 'microstrip', 'differential pair', 'transition', 'probe', 'S-parameters', 'ports', 'line impedance', 'millimetre wave', 'sweep', 'author model inputs'] },
 	{ id: 'half-wave-dipole', title: 'Half-wave dipole antenna', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [],
-		ref: { status: 'not-run', note: 'no evaluation case; impedance and directivity of a thin dipole agree with an integral equation in the solver tests (packages/physics/test/em3d-open.test.ts)' },
+		ref: { status: 'not-run', note: 'impedance, resonance and directivity against an integral equation, without a limit; also in the solver tests (packages/physics/test/em3d-open.test.ts)' },
 		tags: ['antenna', 'dipole', 'far field', 'directivity', 'gain', 'input impedance', 'PML', 'lumped port', 'symmetry', 'author model inputs'] },
 	// acoustics, frequency domain
 	{ id: 'acoustic-duct', title: 'Duct with a matched end (plane wave)', category: 'acoustics', physics: ['acoustics'], dimension: '2D',

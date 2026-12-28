@@ -343,7 +343,7 @@
 	const sol = $derived(s.solution && mesh && s.solution.meshHash === mesh.hash ? s.solution : null);
 	const stale = $derived(!!sol && s.staleSolution);
 	/** the model text does not validate (audit S1): its reasons, params in "name = value unit outside range" form */
-	const invalid = $derived(s.model.parsed && !s.model.parsed.ok ? friendlyIssues(s.model.parsed.issues, (s.model.data as { params?: Record<string, { unit?: string }> } | null)?.params) : []);
+	const invalid = $derived(s.model.parsed && !s.model.parsed.ok ? friendlyIssues(s.blocking(mode !== 'results'), (s.model.data as { params?: Record<string, { unit?: string }> } | null)?.params) : []);
 	const coarse = $derived(!!sol && !stale && s.solutionCoarse);
 	const domains = $derived(mesh?.entities.domains ?? []);
 	const hiSet = $derived(new Set(highlight));
@@ -919,17 +919,24 @@
 	let made: { model: unknown; list: Made[] } = { model: null, list: [] };
 	const madeHere = () => (made.model === s.model ? made.list : []);
 	async function shortcut(id: ShortcutId, more?: (r: { pointer: string }) => Array<{ op: 'add' | 'replace'; path: string; value: unknown }>) {
-		const r = shortcutPatch(pctx(), id, g2?.id ?? null, quickNow(logNow()));
-		shortFault = 'error' in r ? { of: g2?.id ?? '', text: `${SHORTCUTS[id].label}: ${r.error}` } : null;
-		if ('error' in r) return;
-		const patch = [...r.patch, ...(more?.(r) ?? [])], before = s.model.data, from = g2?.id ?? null;
-		if (patch.length) {
-			if (!(await s.model.apply(patch, `${SHORTCUTS[id].label}: dataset ${r.dataset}`))) return;
+		const from = g2?.id ?? null, quick = quickNow(logNow());
+		let r = null as ReturnType<typeof shortcutPatch> | null, before: unknown;
+		// built from the model as the edit before it left it
+		const op = await s.model.edit((d) => {
+			before = d;
+			r = shortcutPatch({ ...pctx(), data: d }, id, from, quick);
+			return 'error' in r ? null : [...r.patch, ...(more?.(r) ?? [])];
+		}, () => `${SHORTCUTS[id].label}: dataset ${r && 'dataset' in r ? r.dataset : ''}`);
+		const done = r as ReturnType<typeof shortcutPatch> | null;
+		if (!done) return;
+		shortFault = 'error' in done ? { of: from ?? '', text: `${SHORTCUTS[id].label}: ${done.error}` } : null;
+		if ('error' in done) return;
+		if (op) {
 			const now = madeBy(before, s.model.data, from);
 			made = { model: s.model, list: [...madeHere().filter((m) => !now.some((n) => n.id === m.id)), ...now] };
 		}
 		arrUser = null;
-		onshortcut?.({ pointer: r.pointer, group: r.group });
+		onshortcut?.({ pointer: done.pointer, group: done.group });
 	}
 	async function shortcutOff() {
 		if (!g2) return;

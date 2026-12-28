@@ -32,7 +32,7 @@ const ISSUES = [issue('/physics/0/bcs/1/settings'), issue('/params/a'), issue('/
 
 test('buildTree: top-level order, labels, subs and issue counts under each pointer', () => {
 	const t = buildTree(SPEC, ISSUES);
-	assert.deepEqual(t.map((n) => n.kind), ['model', 'params', 'geometry', 'materials', 'physics', 'mesh', 'studies', 'results', 'provenance', 'assumptions', 'missing']);
+	assert.deepEqual(t.map((n) => n.kind), ['model', 'params', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies', 'results', 'provenance', 'assumptions', 'missing']);
 	const by = (k: TreeNode['kind']) => t.find((n) => n.kind === k)!;
 	assert.deepEqual({ key: by('model').key, pointer: by('model').pointer, label: by('model').label, sub: by('model').sub, issues: by('model').issues }, { key: '/', pointer: '', label: 'Model one', sub: 'm1', issues: 3 });
 	assert.equal(by('params').sub, '2');
@@ -43,7 +43,8 @@ test('buildTree: top-level order, labels, subs and issue counts under each point
 	assert.equal(by('provenance').sub, '2');
 	assert.equal(by('assumptions').sub, '1');
 	assert.equal(by('missing').sub, '0');
-	assert.equal(t.some((n) => n.kind === 'couplings'), false);
+	assert.deepEqual(t.filter((n) => n.empty).map((n) => n.kind), ['couplings'], 'a block without entries is a row of its own, marked empty');
+	assert.deepEqual(by('params').children.map((c) => [c.kind, c.pointer, c.issues]), [['param', '/params/a', 1], ['param', '/params/b', 0]]);
 });
 
 test('buildTree: list children (features, bcs, refine) with id or #index labels and type subs', () => {
@@ -76,8 +77,9 @@ test('buildTree: results folders, groups and items; disabled flags inherit from 
 
 test('buildTree: results folders exist without a results block; non-objects give no tree; findNode', () => {
 	const t = buildTree({ id: 'x' }, []);
-	assert.deepEqual(t.map((n) => n.kind), ['model', 'results']);
-	assert.deepEqual(t[1]!.children.map((f) => [f.label, f.sub ?? '', f.children.length]), RESULT_FOLDERS.map(([, l]) => [l, '', 0]));
+	assert.deepEqual(t.map((n) => n.kind), ['model', 'params', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies', 'results']);
+	assert.ok(t.slice(1, 8).every((n) => n.empty));
+	assert.deepEqual(t[8]!.children.map((f) => [f.label, f.sub ?? '', f.children.length]), RESULT_FOLDERS.map(([, l]) => [l, '', 0]));
 	assert.equal(t[0]!.label, 'x', 'title falls back to id');
 	assert.deepEqual(buildTree(null, []), []);
 	assert.deepEqual(buildTree([1, 2], []), []);

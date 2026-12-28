@@ -3,29 +3,30 @@
 // buttons of the Settings panel. An action that does not apply stays in its place, with the reason in a few words.
 import { parseYamlDocument } from '@amp/spec/yaml-edit';
 import type { IconName } from '../icons/map';
-import { EDIT_KINDS } from './edit-ops';
 import type { TreeNode } from './tree';
 
 export type TreeAction = 'show' | 'rename' | 'duplicate' | 'toggle' | 'up' | 'down' | 'yaml' | 'delete';
 export interface NodeAction { id: TreeAction; icon: IconName; name: string; tip?: string; key?: string; /** why it does not apply ('' = it does) */ no: string }
 
+const NAMED = new Set(['param', 'feature', 'material', 'phys', 'bc', 'coupling', 'study', 'result']);
 /** the name can be changed in the tree: the references follow */
-export const renamable = (n: TreeNode) => (EDIT_KINDS as readonly string[]).includes(n.kind);
+export const renamable = (n: TreeNode) => NAMED.has(n.kind);
 const keysOf = (pointer: string) => pointer.split('/').slice(1).map((k) => (/^\d+$/.test(k) ? Number(k) : k.replaceAll('~1', '/').replaceAll('~0', '~')));
 
 /** `siblings`: length of the list that holds the node; `also`: how many other nodes a Delete takes with it */
 export function nodeActions(n: TreeNode, siblings: number, also = 0): NodeAction[] {
-	const model = renamable(n), result = n.kind === 'result';
+	const result = n.kind === 'result', mesh = n.kind === 'meshsize' || n.kind === 'refine';
 	const at = Number(/\/(\d+)$/.exec(n.pointer)?.[1] ?? 0);
-	const fixed = model || result ? '' : 'not for this row';
-	const only = fixed || (model ? 'results only' : '');
+	const fixed = renamable(n) || mesh ? '' : 'not for this row';
+	const order = fixed || (n.kind === 'param' || n.kind === 'meshsize' ? 'has no order' : '');
+	const twice = n.kind === 'coupling' ? 'would count twice' : n.kind === 'meshsize' ? 'one per model' : '';
 	return [
 		{ id: 'show', icon: 'show', name: 'Show', tip: 'in the graphics', no: result && n.section === 'plots' ? '' : 'plots only' },
-		{ id: 'rename', icon: 'rename', name: 'Rename', key: 'F2', no: fixed || (model ? '' : 'edit the id in Settings') },
-		{ id: 'duplicate', icon: 'duplicate', name: 'Duplicate', no: fixed },
-		{ id: 'toggle', icon: 'disable', name: n.off ? 'Enable' : 'Disable', tip: n.off ? 'compute it again' : 'not computed, nor what reads it', no: only },
-		{ id: 'up', icon: 'up', name: 'Move up', no: only || (at === 0 ? 'already first' : '') },
-		{ id: 'down', icon: 'down', name: 'Move down', no: only || (at >= siblings - 1 ? 'already last' : '') },
+		{ id: 'rename', icon: 'rename', name: 'Rename', key: 'F2', no: fixed || (mesh ? 'has no name' : '') },
+		{ id: 'duplicate', icon: 'duplicate', name: 'Duplicate', no: fixed || twice },
+		{ id: 'toggle', icon: 'disable', name: n.off ? 'Enable' : 'Disable', tip: result ? (n.off ? 'compute it again' : 'not computed, nor what reads it') : n.off ? 'use it again' : 'left out of the geometry and the solve', no: fixed || (result || n.kind === 'feature' || n.kind === 'bc' ? '' : 'shapes, conditions and results') },
+		{ id: 'up', icon: 'up', name: 'Move up', no: order || (at === 0 ? 'already first' : '') },
+		{ id: 'down', icon: 'down', name: 'Move down', no: order || (at >= siblings - 1 ? 'already last' : '') },
 		{ id: 'yaml', icon: 'yaml', name: 'Copy as YAML', no: '' },
 		{ id: 'delete', icon: 'delete', name: also ? `Delete (+${also})` : 'Delete', key: 'Del', tip: also ? 'with the nodes that read it' : '', no: fixed },
 	];

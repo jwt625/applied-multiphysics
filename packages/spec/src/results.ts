@@ -74,7 +74,7 @@ let exprLeaf: z.ZodString | null = null;
 /** Result expression (one $defs entry). */
 const expr = (): z.ZodString => (exprLeaf ??= z.string().min(1).max(2000).meta({
   id: 'ResultExpr', 'x-amp-expression': 'results',
-  description: `Result expression: <physics id>.<field or scalar>[.x|.y|.z|.r|.phi], params, x y z r (m; r z on axisymmetric models), t (s, time studies), functions ${RESULT_FUNCTIONS.join(' ')}`,
+  description: `Formula of results: a field or number of a physics by its id, such as heat1.T, with .x .y .z .r .phi for a component (solid1.u.x), params, x y z r (m; r z on axisymmetric models), t (s, time studies), functions ${RESULT_FUNCTIONS.join(' ')}`,
 }));
 
 export function buildResultsSchema(l: ResultLeaves) {
