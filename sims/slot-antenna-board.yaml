@@ -35,11 +35,11 @@ geometry:
         layers:
           - {id: low, thickness: t_pml, sketch: [outer], nz: 2}
           - {id: under3, thickness: "d_z - 14[mm]", sketch: [side, inner], nz: 2}
-          - {id: under2, thickness: 10 mm, sketch: [side, inner], nz: 1}
-          - {id: under, thickness: 4 mm, sketch: [side, beside, body], nz: 1}
+          - {id: under2, thickness: 10.5 mm, sketch: [side, inner], nz: 1}
+          - {id: under, thickness: 3.5 mm, sketch: [side, beside, body], nz: 1}
           - {id: board, thickness: t_b, sketch: [side, beside, body], nz: 2}
-          - {id: over, thickness: 4 mm, sketch: [side, beside, ground], nz: 1}
-          - {id: over2, thickness: 10 mm, sketch: [side, inner], nz: 1}
+          - {id: over, thickness: 3.5 mm, sketch: [side, beside, ground], nz: 1}
+          - {id: over2, thickness: 10.5 mm, sketch: [side, inner], nz: 1}
           - {id: over3, thickness: "d_z - 14[mm]", sketch: [side, inner], nz: 2}
           - {id: high, thickness: t_pml, sketch: [outer], nz: 2}
 materials:
@@ -127,5 +127,5 @@ provenance:
 assumptions:
   - {text: "All metal is a perfect conductor without thickness; the board has no loss", paths: [physics.em.bcs, materials]}
   - {text: "One half is solved, cut along the microstrip. The port of this half has twice the impedance of the whole, so its 100 ohm stand for a 50 ohm line", paths: [physics.em.bcs]}
-  - {text: "Mesh error, each direction refined alone and the open space enlarged: the complex reflection changes by at most 0.014 at 1.5 and 2 GHz, 0.025 at 3 GHz and 0.054 at 4 GHz, most of it from the cells at the slot and the strip; at 4 GHz it is nearly all phase. In dB that is at most 0.2, in the gain 0.1 up to 3 GHz and 0.2 at 4 GHz", paths: [mesh]}
+  - {text: "Mesh error, sum of the changes with each direction refined alone and the open space enlarged: 0.03 in the complex reflection up to 2.2 GHz, 0.04 at 2.4 and 2.6 GHz, 0.06 at 3 GHz and 0.10 at 4 GHz. In dB 0.7 at 2.2 and 2.6 GHz and 3 at the minimum near 2.4 GHz, where the reflection is about -20 dB; in the gain 0.2 there. All directions refined together need more memory than available", paths: [mesh]}
 missing: []

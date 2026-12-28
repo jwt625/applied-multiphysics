@@ -6,6 +6,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - Three models: a slot antenna fed by a microstrip, a bow-tie antenna fed by a pair of strips, and a star coupler of silicon for 100 GHz.
+- Lumped ports can cover a part of a face, given by its corners, for feeds with sloping sides between strips of different width.
+- 3D waves: a warning when the cells of neighbouring layers differ much in height, with what to change, and one when a material ends inside the absorbing layer.
 - Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
 - Three models: two wave machines for 3D printing, with arms on a thin spine and with upright springy arms, and a ring of 24 springy arms.
 - A body that repeats around an axis can be solved as one sector, with the number of waves around the ring. The 3D view draws all sectors, also while they move.
