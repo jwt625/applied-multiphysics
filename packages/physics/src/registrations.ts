@@ -15,7 +15,7 @@ import { MOISTURE_REGISTRATIONS } from './moisture/spec.ts';
 import { PLANNED_REGISTRATIONS } from './planned.ts';
 import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './modes/coupled.ts';
 import { SEMI_REGISTRATIONS, RESULT_NAMES_SEMI } from './semi/spec.ts';
-import { MAGNETOSTATICS_REGISTRATIONS, RESULT_NAMES_EDDY } from './magnetostatics/spec.ts';
+import { FORCE_TEXT, MAGNETOSTATICS_REGISTRATIONS, RESULT_NAMES_EDDY } from './magnetostatics/spec.ts';
 import { EM3D_REGISTRATIONS, RESULT_NAMES_EM3D } from './em3d/spec.ts';
 import { WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D } from './wave2d/spec.ts';
 import { orientationIssues } from './elastic/crystal.ts';
@@ -77,6 +77,7 @@ export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'bc', type: 'ground', ...own, for: ['electrostatics'], select: ['bnd'], description: 'V = 0' },
   { kind: 'bc', type: 'potential', ...own, for: ['electrostatics'], select: ['bnd'], settings: z.strictObject({ V: field('V', { vars: 'space' }) }) },
   { kind: 'bc', type: 'zero-charge', ...own, for: ['electrostatics'], select: ['bnd'], description: 'n . D = 0 (explicit)' },
+  { kind: 'bc', type: 'force-calculation', ...own, for: ['electrostatics'], select: ['bnd', 'dom'], description: `${FORCE_TEXT}. With terminals: F_<id>_<x|y|z>_<terminal>, at 1 V on that terminal` },
   // DC currents (lane MC, DevLog-031); BC names scoped to 'currents'
   { kind: 'physics', type: 'currents', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Electric currents, DC conduction -div(sigma grad V) = 0; terminal currents, resistance, Joule heat density',
     settings: z.strictObject({
@@ -108,7 +109,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   heat: { fields: ['T', 'T_mean', 'T_re', 'T_im', 'T_abs'], scalars: ['T_max', 'T_min', 'Q_total', 'Q_boundary', ...HEAT_SCALARS] },
   moisture: { fields: ['w', 'C'], scalars: ['mass', 'mass_full', 'w_max', 'w_min'] },
   elastic: { fields: ['u', 'u_re', 'u_im', 'normU', 'normu', ...STRESS_WAVES, 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'freq', 'P_in', 'P_loss', 'P_<layer>', 'f_<k>', 'f_<b>_<k>', 'fmax_<b>', 'fmin_<b>', 'follow_<b>_<k>', 'kx', 'ky', 'kz', 'kx_<k>', 'ky_<k>', 'kz_<k>', 'R<x|y|z>_<condition>', 'R<x|y|z>_total', 'load_<x|y|z>'] },
-  electrostatics: { fields: ['V'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0'] },
+  electrostatics: { fields: ['V'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0', ...['x', 'y', 'z'].flatMap((a) => [`F_<id>_${a}`, `F_<id>_${a}_<terminal>`])] },
   magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB', ...RESULT_NAMES_EDDY.fields], scalars: [...new Set(['W_m', 'L_<i>_<j>', ...RESULT_NAMES_EDDY.scalars])] },
   'em-modes': { fields: ['Ex', 'Ey', 'Ez', 'Hx', 'Hy', 'Hz', 'normE', 'ExIm', 'EyIm', 'EzIm', 'HxIm', 'HyIm', 'HzIm'], scalars: ['neff_<k>', 'teFraction_<k>', 'ng_<k>', 'powerW_<k>', 'lossDbPerM_<k>', ...RESULT_NAMES_MODES2, ...RESULT_NAMES_COUPLED.thermo, ...RESULT_NAMES_COUPLED.eo] },
   emw: { fields: ['E', 'E_nodal', ...RESULT_NAMES_EM3D.fields], scalars: ['f_<k>', 'Q_<k>', ...RESULT_NAMES_EM3D.scalars] },

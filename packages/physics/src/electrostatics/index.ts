@@ -17,6 +17,7 @@ import { makeSolution, StageTimer, scalar } from '../common/solution.ts';
 import { attachMesh } from '../common/solution.ts';
 import { bcsOf, cellProps, physicsNode } from '../common/ctx.ts';
 import { compileField, spaceOf } from '../common/field.ts';
+import { fieldForce, forceAxes, forceUnit, layerAround, type ForceBody } from '../common/force.ts';
 import { assembleTensor2D, cellPermittivity } from './aniso.ts';
 
 /** Vacuum permittivity, F/m (CODATA 2018). */
@@ -37,6 +38,8 @@ export interface ElectrostaticsProblem {
   potentials?: Array<{ select: string[]; V: number | ((x: ArrayLike<number>) => number) }>;
   /** also compute the vacuum capacitance (2D TEM lines: L', Z0) */
   vacuum?: boolean;
+  /** bodies whose force is wanted: at 1 V on each terminal in turn, and at the applied potentials */
+  forces?: ForceBody[];
   solver?: 'cholesky' | 'amg-pcg';
   spec?: unknown;
   progress?: RunContext['progress'];
@@ -140,6 +143,20 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
   // capacitance of a body: F (axisymmetric, 3D); per unit length: F/m (2D planar)
   const unit = axi || m.dim === 3 ? 'F' : 'F/m';
   for (let i = 0; i < nt; i++) for (let j = 0; j < nt; j++) scalars[`C_${p.terminals[i]!.id}_${p.terminals[j]!.id}`] = scalar(C[i * nt + j]!, unit);
+  // forces, before the potentials inside the conductors are filled in for display
+  const forceNotes: string[] = [];
+  if (p.forces?.length) {
+    const d = m.dim, pair = (e: number, Gu: ArrayLike<number>, _u: number, _r: number, out: Float64Array): void => {
+      for (let i = 0; i < d; i++) { out[i] = -Gu[i]!; if (!T) out[d + i] = EPS0 * p.epsR[e]! * out[i]!; }
+      if (T) { out[2] = EPS0 * (T[3 * e]! * out[0]! + T[3 * e + 1]! * out[1]!); out[3] = EPS0 * (T[3 * e + 1]! * out[0]! + T[3 * e + 2]! * out[1]!); }
+    };
+    for (const b of p.forces) {
+      const L = layerAround(m, mask, b, () => null, (e) => (T ? (T[3 * e]! + T[3 * e + 2]!) / 2 : p.epsR[e]!)), ax = forceAxes(m);
+      forceNotes.push(...L.notes);
+      Vs.forEach((V, i) => fieldForce(m, L, V, pair).forEach((v, c) => { if (Number.isFinite(v)) scalars[`F_${b.id}_${ax[c]}${i < nt ? `_${p.terminals[i]!.id}` : ''}`] = scalar(v, forceUnit(m)); }));
+    }
+    if (nt) forceNotes.push('forces named after a terminal are those at 1 V on it, with 0 V on the other electrodes; they grow with the square of the voltage');
+  }
   let S0used: SpdSolver | undefined;
   if (p.vacuum) {
     const A0 = timer.time('assemble', () => assembleCells(m, { k: Float64Array.from(mask, (v) => (v ? EPS0 : 0)), mask, weight: axi ? 'r' : 'none' }));
@@ -166,7 +183,8 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
     scalars, stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind, ...pcgStats(S, ...(S0used ? [S0used] : [])) }, timer,
   });
   attachMesh(sol, m);
-  if (scalars.L_per_m) (sol as Solution & { notes?: string[] }).notes = ['electrostatics: L_per_m and Z0 follow from the capacitance without dielectric, so the magnetic field inside the conductors is left out (current on the surface, as at high frequency). The inductance of thick conductors at low frequency is larger; the magnetic solver includes that part'];
+  const notes = [...forceNotes, ...(scalars.L_per_m ? ['electrostatics: L_per_m and Z0 follow from the capacitance without dielectric, so the magnetic field inside the conductors is left out (current on the surface, as at high frequency). The inductance of thick conductors at low frequency is larger; the magnetic solver includes that part'] : [])];
+  if (notes.length) (sol as Solution & { notes?: string[] }).notes = notes;
   return Object.assign(sol, { C, ...(C0 ? { C0 } : {}) });
 }
 
@@ -178,19 +196,20 @@ export function electrostaticsProblemFromContext(ctx: RunContext): Electrostatic
   const spec = ctx.spec as Spec;
   const an = cellPermittivity(ctx);
   const { mask, values } = an ? { mask: an.mask, values: { eps_r: an.epsR } } : cellProps(ctx, ['eps_r']);
-  const terminals: ElectrostaticsProblem['terminals'] = [], ground: string[] = [], potentials: NonNullable<ElectrostaticsProblem['potentials']> = [];
+  const forces: ForceBody[] = [], terminals: ElectrostaticsProblem['terminals'] = [], ground: string[] = [], potentials: NonNullable<ElectrostaticsProblem['potentials']> = [];
   let rho = false;
   for (const b of bcsOf(spec, ctx.physicsId)) {
     if (b.type === 'terminal') { if (hasDrive(b)) throw new Error(DRIVE_TEXT(b.id)); terminals.push({ id: b.id, select: b.select }); }
     else if (b.type === 'ground') ground.push(...b.select);
     else if (b.type === 'potential') { const f = compileField(spec, (b.settings ?? {}).V, spaceOf(ctx.mesh), `${b.id}.V`, 'space'); potentials.push({ select: b.select, V: typeof f === 'number' ? f : (x) => f(x, 0) }); }
     else if (b.type === 'zero-charge') continue;
+    else if (b.type === 'force-calculation') forces.push({ id: b.id, select: b.select });
     else if (b.type === 'space-charge') rho = true;
     else throw new Error(`electrostatics: unsupported condition '${b.type}'`);
   }
   if (rho) throw new Error('electrostatics: space charge is not implemented in wave 1');
   void cellMask;
-  return { mesh: ctx.mesh, epsR: values.eps_r!, ...(an ? { epsTensor: an.tensor! } : {}), mask, terminals, ground, potentials, vacuum: ctx.mesh.dim === 2 && !ctx.mesh.axisym && terminals.length === 1, spec, progress: (...a) => ctx.progress?.(...a) };
+  return { mesh: ctx.mesh, epsR: values.eps_r!, ...(an ? { epsTensor: an.tensor! } : {}), mask, terminals, ground, potentials, ...(forces.length ? { forces } : {}), vacuum: ctx.mesh.dim === 2 && !ctx.mesh.axisym && terminals.length === 1, spec, progress: (...a) => ctx.progress?.(...a) };
 }
 
 export const electrostaticsModule: PhysicsModule = {
@@ -200,7 +219,7 @@ export const electrostaticsModule: PhysicsModule = {
     const reasons: string[] = [];
     try {
       const ph = physicsNode(spec as Spec, physicsId);
-      const ok = new Set(['terminal', 'ground', 'potential', 'zero-charge']);
+      const ok = new Set(['terminal', 'ground', 'potential', 'zero-charge', 'force-calculation']);
       for (const b of ph.bcs ?? []) if (!ok.has(b.type)) reasons.push(`unsupported condition '${b.type}'`);
       for (const b of ph.bcs ?? []) if (b.type === 'terminal' && hasDrive(b)) reasons.push(DRIVE_TEXT(b.id));
       if (!(ph.bcs ?? []).some((b) => b.type === 'terminal' || b.type === 'potential')) reasons.push('no terminal or potential condition');

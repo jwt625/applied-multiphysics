@@ -196,7 +196,7 @@ export function magnetostaticsProblemFromContext(ctx: RunContext): Magnetostatic
 }
 
 type Settings = { inductance?: boolean; netCurrent?: boolean };
-const NEW_BCS = new Set(['return-conductor', 'external-field', 'superconducting-film']);
+const NEW_BCS = new Set(['return-conductor', 'external-field', 'superconducting-film', 'force-calculation']);
 
 /** True when the axisymmetric stationary solver above is enough: strands only, no superconductor. */
 function plainCoils(ctx: RunContext): boolean {
@@ -252,9 +252,11 @@ export function eddyProblemFromContext(ctx: RunContext): EddyProblem & { notes: 
         if (s.Bx === undefined && s.By === undefined && s.Bz === undefined) throw new Error(`${b.id}: external-field has no component; state ${ctx.mesh.axisym ? 'Bz' : 'Bx or By'}`);
         p.external.push({ select: b.select, Bx: opt('Bx'), By: opt('By'), Bz: opt('Bz') }); break;
       case 'superconducting-film': p.films.push({ id: b.id, select: b.select, lambda: opt('london_depth'), thickness: opt('thickness'), ...(s.current !== undefined ? { current: opt('current') } : {}) }); break;
+      case 'force-calculation': (p.forces ??= []).push({ id: b.id, select: b.select }); break;
       default: throw new Error(`magnetostatics: unsupported condition '${b.type}'`);
     }
   }
+  if (freqs && p.forces) throw new Error(`${p.forces[0]!.id}: a force is available in a stationary study only; in a frequency study it changes within each period. Use a stationary study, or remove the condition`);
   return { ...p, notes };
 }
 
