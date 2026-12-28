@@ -21,11 +21,11 @@ import type { FieldData, Solution } from '@amp/spec/types';
 import { requireHeld } from '../common/determined.ts';
 import { facetNodes, facetsOn, nNodes } from '../common/mesh.ts';
 import { tellFactor } from '../common/memory.ts';
-import { cellOrder, restrict } from '../common/scalar.ts';
+import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution, scalar } from '../common/solution.ts';
 import { jacobiScale, scaleSym } from './assemble.ts';
 import { EnvelopeLU } from '../wave2d/lu.ts';
-import { assembleLayers, layerFaults, layerFlux, layerFrame } from './layer.ts';
+import { assembleLayers, LAYER_SLOPE, bodyWeight, layerFlux, layerFrame, layerPatterns, layerSlope, layersBack } from './layer.ts';
 import { assemblePiezo, type PiezoProblem } from './piezo.ts';
 import { drivenStress } from './stress.ts';
 import { cadd, cmul, parallelY, seriesZ, solveDense, type Cx, type Rlc } from './terminals.ts';
@@ -39,8 +39,8 @@ export interface PiezoDrivenProblem extends Omit<PiezoProblem, 'floating' | 'stu
   freqs: number[];
   /** out-of-plane length (m) of a 2D body: charges, currents and admittances are reported for it; absent: per metre */
   length?: number;
-  /** also return the complex stress components */
-  stress?: boolean;
+  /** also return the complex stress: all components, or those named (sxx, ...) */
+  stress?: boolean | string[];
   /** name in messages (default piezo) */
   who?: string;
   progress?: (stage: string, frac: number) => void;
@@ -66,6 +66,10 @@ export function terminalVoltages(ts: readonly DrivenTerminal[], C: Cx[][], Q0: r
   }));
 }
 
+const PREFIX: Array<[number, string]> = [[1e9, 'GHz'], [1e6, 'MHz'], [1e3, 'kHz'], [1, 'Hz']];
+/** the first frequencies of a list, in units that read well */
+const places = (at: readonly number[]): string => `${at.slice(0, 5).map((f) => { const [v, u] = PREFIX.find((x) => f >= x[0] * (1 - 1e-9)) ?? PREFIX[3]!; return `${Number((f / v).toPrecision(5))} ${u}`; }).join(', ')}${at.length > 5 ? ` and ${at.length - 5} more frequencies` : ''}`;
+
 export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution & { detail: Record<string, unknown> }> {
   const timer = new StageTimer(), m = p.mesh, dim = m.dim, nn = nNodes(m), nComp = dim + 1, ts = p.terminals, nt = ts.length, who = p.who ?? 'piezo';
   for (const f of p.freqs) if (!(f > 0)) throw new Error(`${who}: a frequency study needs frequencies above zero; use a stationary study for the static response`);
@@ -81,8 +85,9 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   if (!turn) requireHeld(m, p.dielectric, held, (place) => `piezo: nothing fixes the potential${place}: no ground, potential, terminal with a voltage or terminal with a parallel element touches it`, ts.map((t) => facetNodes(m, facetsOn(m, t.select))));
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1)), R = restrict(pat, K, free), nf = R.pat.n;
   const L = p.layers ?? null, frame = L ? layerFrame(p, L, s.ties?.lattice ?? [], [{ id: 'ground', select: p.ground, V: 0 }, ...p.potentials, ...ts.map((t) => ({ id: t.id, select: t.select }))]) : null;
+  const on = L ? layerPatterns(p, s, L) : [];
   // the scale takes the layer at the first frequency along; without a layer it is that of K
-  const dsc = jacobiScale(R.pat, L ? restrict(pat, assembleLayers(p, s, L, frame!, 2 * Math.PI * p.freqs[0]!).reduce((a, l) => { for (let z = 0; z < a.length; z++) a[z]! += l.Kr[z]!; return a; }, K.slice()), free).val : R.val), Ks = scaleSym(R.pat, R.val, dsc), Ms = scaleSym(R.pat, restrict(pat, M, free).val, dsc);
+  const dsc = jacobiScale(R.pat, L ? restrict(pat, assembleLayers(p, turn, on, L, frame!, 2 * Math.PI * p.freqs[0]!).reduce((a, l) => { l.on.src.forEach((g, z) => { a[g]! += l.Kr[z]!; }); return a; }, K.slice()), free).val : R.val), Ks = scaleSym(R.pat, R.val, dsc), Ms = scaleSym(R.pat, restrict(pat, M, free).val, dsc);
   const Is = KI ? scaleSym(R.pat, restrict(pat, KI, free).val, dsc) : null, Js = MI ? scaleSym(R.pat, restrict(pat, MI, free).val, dsc) : null;
   timer.stop('assemble');
   const sym = turn ? null : timer.time('analyze', () => analyze(R.pat)), lu = turn ? timer.time('analyze', () => new EnvelopeLU(R.pat)) : null, complex = !!KI || !!L;
@@ -98,23 +103,29 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, notes: string[] = [];
   const matrices: Array<{ f: number; Y: Cx[][]; V: Cx[] }> = [];
   let worst = 0, near = 0;
-  const wrong = new Map<string, number[]>();   // layer: frequencies at which it does not absorb
+  const back = new Map<string, number[]>(), loose: Array<{ f: number; u: number; P: number }> = [], few = new Set<string>(), body = L ? bodyWeight(p, L) : null;   // layers that let power in; that shape the result
+  // work arrays of all frequencies: the matrix, the share of the layers in it, the factor
+  const Ar = new Float64Array(Ks.length), Ai = Is || L ? new Float64Array(Ks.length) : null, sum = L ? { ...FRESH, re: new Float64Array(pat.nnz), im: new Float64Array(pat.nnz) } : null;
+  const real = complex ? null : new SupernodalLDLT(sym!), cplx = complex && !lu ? makeFactor('wasm', sym!) : null;
   for (let fi = 0; fi < steps.length; fi++) {
     checkAbort(p.signal);
     p.progress?.('solve', fi / steps.length);
     const f = steps[fi]!, w = 2 * Math.PI * f, w2 = w * w;
-    const Ar = Float64Array.from(Ks, (v, z) => v - w2 * Ms[z]!), Ai = Is ? Js ? Float64Array.from(Is, (v, z) => v - w2 * Js[z]!) : L ? Is.slice() : Is : L ? new Float64Array(Ks.length) : null;
-    // share of the layers in the matrix: sum and each condition
-    const parts = L ? timer.time('assemble', () => assembleLayers(p, s, L, frame!, w).map((l) => ({ ...FRESH, re: l.Kr.map((v, z) => v - w2 * l.Mr[z]!), im: l.Ki.map((v, z) => v - w2 * l.Mi[z]!) }))) : null;
-    const sum = parts ? parts.reduce((a, l) => { for (let z = 0; z < a.re.length; z++) { a.re[z]! += l.re[z]!; a.im[z]! += l.im[z]!; } return a; }, { ...FRESH, re: new Float64Array(pat.nnz), im: new Float64Array(pat.nnz) }) : null;
-    if (sum) { const a = scaleSym(R.pat, restrict(pat, sum.re, free).val, dsc), b = scaleSym(R.pat, restrict(pat, sum.im, free).val, dsc); for (let z = 0; z < a.length; z++) { Ar[z]! += a[z]!; Ai![z] = (Is ? Ai![z]! : 0) + b[z]!; } }
+    for (let z = 0; z < Ar.length; z++) { Ar[z] = Ks[z]! - w2 * Ms[z]!; if (Ai) Ai[z] = Is ? (Js ? Is[z]! - w2 * Js[z]! : Is[z]!) : 0; }
+    // share of the layers in the matrix: each condition and their sum
+    const parts = L ? timer.time('assemble', () => assembleLayers(p, turn, on, L, frame!, w).map((l) => { for (let z = 0; z < l.Kr.length; z++) { l.Kr[z] = l.Kr[z]! - w2 * l.Mr[z]!; l.Ki[z] = l.Ki[z]! - w2 * l.Mi[z]!; } return { ...FRESH, on: l.on, re: l.Kr, im: l.Ki }; })) : null;
+    if (sum) {
+      sum.re.fill(0); sum.im.fill(0);
+      for (const l of parts!) for (let z = 0; z < l.re.length; z++) { const g = l.on.src[z]!; sum.re[g]! += l.re[z]!; sum.im[g]! += l.im[z]!; }
+      for (let i = 0; i < nf; i++) for (let z = R.pat.rowptr[i]!; z < R.pat.rowptr[i + 1]!; z++) { const g = R.src[z]!, d = dsc[R.pat.colidx[z]!]!; Ar[z]! += dsc[i]! * sum.re[g]! * d; Ai![z]! += dsc[i]! * sum.im[g]! * d; }
+    }
     /** row i of the full matrix (all unknowns, given ones too) times x + i y */
     const row = (i: number, x: Float64Array, y: Float64Array): Cx => {
       let a = 0, b = 0;
       for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) { const c = pat.colidx[z]!, k = K[z]! - w2 * M[z]! + (sum ? sum.re[z]! : 0), h = (KI ? KI[z]! : 0) - (MI ? w2 * MI[z]! : 0) + (sum ? sum.im[z]! : 0); a += k * x[c]! - h * y[c]!; b += k * y[c]! + h * x[c]!; }
       return [a, b];
     };
-    const t0 = performance.now(), real = complex ? null : new SupernodalLDLT(sym!), cplx = complex && !lu ? makeFactor('wasm', sym!) : null;
+    const t0 = performance.now();
     const fr = lu ? (lu.factor(Ar, Ai!), { ...FRESH, ok: true, nPerturbed: lu.nPerturbed }) : real ? real.factor(Ar) : cplx!.factor(Ar, Ai!);
     if (!fr.ok) throw new Error(`${who}: the factorization failed at ${f} Hz`);
     if (fr.nPerturbed) near++;
@@ -133,6 +144,8 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       return { ...FRESH, x, y };
     });
     timer.add('solve', performance.now() - t1);
+    /** size of the power that sources and forces exchange with the body, in or out */
+    const apparent = (x: Float64Array, y: Float64Array): number => { let a = 0; for (let i = 0; i < n; i++) { const r = fixed[i] ? row(i, x, y) : [F[i]!, FI ? FI[i]! : 0]; a += Math.hypot(x[i]!, y[i]!) * Math.hypot(r[0]!, r[1]!); } return 0.5 * w * a; };
     const charge = (dofs: readonly number[], x: Float64Array, y: Float64Array): Cx => { let a = 0, b = 0; for (const g of dofs) { const q = row(g, x, y); a -= q[0]; b -= q[1]; } return [a, b]; };
     const C = ts.map((_, i) => ts.map((__, j) => charge([s.floatDof[i]!], sols[j]!.x, sols[j]!.y)));
     const Q0 = ts.map((_, i): Cx => (loaded ? charge([s.floatDof[i]!], sols[nt]!.x, sols[nt]!.y) : [0, 0]));
@@ -164,12 +177,13 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
     let power = 0;   // into the body, per metre in 2D
     if (parts) {
       // time-averaged power: into the body, from sources and forces; into each layer; the losses of the materials. x^H A x
-      const at = (A: (z: number) => Cx): number => { let t = 0; for (let i = 0; i < n; i++) { let a = 0, b = 0; for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) { const j = pat.colidx[z]!, [u, v] = A(z); a += u * x[j]! - v * y[j]!; b += u * y[j]! + v * x[j]!; } t += x[i]! * b - y[i]! * a; } return 0.5 * w * t * len; };
+      /** 0.5 w Im(x^H A x) over the rows of a pattern; `of`: unknown of a row */
+      const at = (P: Csr, re: Float64Array, im: Float64Array, of?: Int32Array): number => { let t = 0; for (let r = 0; r < P.n; r++) { const i = of ? of[r]! : r; let a = 0, b = 0; for (let z = P.rowptr[r]!; z < P.rowptr[r + 1]!; z++) { const c = P.colidx[z]!, j = of ? of[c]! : c, u = re[z]!, v = im[z]!; a += u * x[j]! - v * y[j]!; b += u * y[j]! + v * x[j]!; } t += x[i]! * b - y[i]! * a; } return 0.5 * w * t * len; };
       const pw = (name: string, v: number): void => { scalars[multi ? `${name}_${fi}` : name] = scalar(v, dim === 2 && p.length === undefined ? 'W/m' : 'W'); };
       let into = 0;
       for (let i = 0; i < n; i++) { const r = fixed[i] ? row(i, x, y) : [F[i]!, FI ? FI[i]! : 0]; into += x[i]! * r[1]! - y[i]! * r[0]!; }
-      const each = parts.map((l) => at((z) => [l.re[z]!, l.im[z]!]));
-      pw('P_in', 0.5 * w * into * len); pw('P_loss', KI ? at((z) => [K[z]! - w2 * M[z]!, KI[z]! - (MI ? w2 * MI[z]! : 0)]) : 0);
+      const each = parts.map((l) => at(l.on.pat, l.re, l.im, l.on.dof));
+      pw('P_in', 0.5 * w * into * len); pw('P_loss', KI ? at(pat, K.map((v, z) => v - w2 * M[z]!), MI ? KI.map((v, z) => v - w2 * MI[z]!) : KI) : 0);
       each.forEach((v, i) => pw(`P_${L!.ids[i]}`, v));
       power = 0.5 * w * into;
     }
@@ -185,15 +199,44 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       un[v] = Math.sqrt(a); umax = Math.max(umax, un[v]!);
       const g = map[nComp * v + dim]!; if (g >= 0) { const [b, c] = node(nComp * v + dim, g); Vr[v] = b; Vi[v] = c; Va[v] = Math.hypot(b, c); }
     }
-    if (L) for (const id of layerFaults(layerFlux(p, L, frame!, w, ur, ui, Vr, Vi), power)) wrong.set(id, [...(wrong.get(id) ?? []), f]);
+    if (L) {
+      const v0 = Vr.map((v) => v || 0), v1 = Vi.map((v) => v || 0);   // NaN outside the dielectric
+      for (const id of layersBack(layerFlux(p, L, frame!, w, ur, ui, v0, v1), power)) back.set(id, [...(back.get(id) ?? []), f]);
+      const t2 = performance.now(), app = apparent(x, y);
+      /** relative change of the displacement of the body and of the power taken in, per relative change of the strength of one layer or of all */
+      const slope = (only = -1): { u: number; P: number } => {
+        const d = layerSlope(p, L, frame!, w, ur, ui, v0, v1, only), gr = new Float64Array(n), gi = new Float64Array(n);
+        for (let i = 0; i < map.length; i++) { const g = map[i]!; if (g < 0) continue; const [a, b] = turn ? cmul([turn.re[i]!, -turn.im[i]!], [d.re[i]!, d.im[i]!]) : [d.re[i]!, d.im[i]!]; gr[g]! += a; gi[g]! += b; }
+        const br = new Float64Array(nf), bi = new Float64Array(nf), X = new Float64Array(n), Y = new Float64Array(n);
+        for (let j = 0; j < nf; j++) { const i = R.inv[j]!; br[j] = -gr[i]! * dsc[j]!; bi[j] = -gi[i]! * dsc[j]!; }
+        const r = lu ? lu.solveRefined(Ar, Ai!, br, bi) : cplx!.solveRefined(R.pat, Ar, Ai!, br, bi, {});
+        for (let j = 0; j < nf; j++) { X[R.inv[j]!] = r.re[j]! * dsc[j]!; Y[R.inv[j]!] = r.im[j]! * dsc[j]!; }
+        let up = 0, all = 0, P = 0;
+        for (let v = 0; v < nn; v++) if (body![v]! > 0) for (let c = 0; c < dim; c++) { const g = map[nComp * v + c]!; if (g >= 0) up += body![v]! * (X[g]! ** 2 + Y[g]! ** 2); all += body![v]! * (ur[dim * v + c]! ** 2 + ui[dim * v + c]! ** 2); }
+        for (let i = 0; i < n; i++) if (fixed[i]) { const q = row(i, X, Y); P += x[i]! * (q[1] + gi[i]!) - y[i]! * (q[0] + gr[i]!); } else P += X[i]! * (FI ? FI[i]! : 0) - Y[i]! * F[i]!;
+        // a body that takes in no power worth the name has no share of it to compare
+        return { ...FRESH, u: all > 0 ? Math.sqrt(up / all) : 0, P: Math.abs(power) > 1e-6 * app ? Math.abs((0.5 * w * P) / power) : 0 };
+      };
+      const all = slope();
+      if (all.u > LAYER_SLOPE || all.P > LAYER_SLOPE) {
+        const each = L.ids.map((_, l) => (L.ids.length > 1 ? slope(l) : all)), top = Math.max(...each.map((s) => Math.max(s.u, s.P)));
+        loose.push({ ...FRESH, f, ...all });
+        L.ids.forEach((id, l) => { if (Math.max(each[l]!.u, each[l]!.P) >= Math.min(LAYER_SLOPE, top)) few.add(id); });
+      }
+      timer.add('check', performance.now() - t2);
+    }
     scalars[multi ? `u_max_${fi}` : 'u_max'] = scalar(umax, 'm');
     const field = (name: string, unit: string, components: 1 | 2 | 3, data: Float64Array, tag: object): void => { fields.push({ name, unit, space, components, data, step: fi, ...tag }); };
     field('u_re', 'm', dim as 2 | 3, ur, tagU); field('u_im', 'm', dim as 2 | 3, ui, tagU); field('normu', 'm', 1, un, tagU);
     if (p.dielectric.some((c) => c === 1)) { field('V_re', 'V', 1, Vr, tagV); field('V_im', 'V', 1, Vi, tagV); field('V_abs', 'V', 1, Va, tagV); }
-    if (p.stress) for (const c of drivenStress(p, ur, ui, Vr, Vi)) fields.push({ ...FRESH, name: c.name, unit: 'Pa', space, components: 1, data: c.data, elementNodal: c.element, cellGroup: c.group, step: fi, ...tagU });
+    if (p.stress) for (const c of drivenStress(p, ur, ui, Vr, Vi, Array.isArray(p.stress) ? p.stress : undefined)) fields.push({ ...FRESH, name: c.name, unit: 'Pa', space, components: 1, data: c.data, elementNodal: c.element, cellGroup: c.group, step: fi, ...tagU });
   }
   if (near) notes.push(`${who}: at ${near} of ${steps.length} frequencies the matrix is nearly singular; without losses the response has no bound on a resonance`);
-  for (const [id, at] of wrong) notes.push(`${who}: the absorbing layer '${id}' does not absorb all waves at ${at.slice(0, 5).map((f) => `${Number(f.toPrecision(6))} Hz`).join(', ')}${at.length > 5 ? ` and ${at.length - 5} more frequencies` : ''}: a wave there carries its energy against its phase, or travels so slowly or so flat along the layer that it reaches the outer end. The solution is not that of an open body; for the second cause a thicker layer helps, for the first it does not`);
+  for (const [id, at] of back) notes.push(`${who}: the absorbing layer '${id}' does not stand for an open body at ${places(at)}: more than 0.1 % of the power runs from it back into the body. A wave there carries its energy against its phase, and no layer of this kind absorbs it, however thick`);
+  if (loose.length) {
+    const u = Math.max(...loose.map((x) => x.u)), P = Math.max(...loose.map((x) => x.P)), part = (name: string, v: number): string[] => (v > LAYER_SLOPE ? [`the ${name} by ${v < 10 ? `${Number((10 * v).toPrecision(2))} %` : 'more than its own size'}`] : []), many = few.size > 1;
+    notes.push(`${who}: the absorbing layer${many ? 's' : ''} ${[...few].map((id) => `'${id}'`).join(', ')} may not stand for an open body at ${places(loose.map((x) => x.f))}: layers 10 % stronger would change ${[...part('displacement in the body', u), ...part('power taken in', P)].join(' and ')}. A slow wave that comes back from the outer end, a wave with its energy against its phase, or the static field of electrodes near a layer does this. Compare with thicker layers farther away`);
+  }
   if (!KI && !L) notes.push(`${who}: no losses are given, so the response has no bound on a resonance; state loss_factor${p.dielectric.some((c) => c === 1) ? ' or tan_delta' : ''} of a material for finite peaks`);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'piezoelectric-driven', model: p.model, freqs: p.freqs, mesh: m.hash } }),

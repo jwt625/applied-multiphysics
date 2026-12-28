@@ -58,7 +58,7 @@ export const CATALOG_MP: CatalogEntry[] = [
 	{ id: 'plate-cell-four-phases', title: 'Lithium niobate plate cell driven in four phases', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D',
 		evalCases: [], evalClass: [], ref: { status: 'info', date: '2026-12-27', via: 'engine', note: 'modes, admittance, shape and stress when four phases drive a running wave; the solver is checked against plate waves from partial waves in the engine tests' },
 		couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }], tags: ['piezoelectric', 'lithium niobate', 'admittance', 'plate wave', 'periodic', 'transducer', 'four-phase drive', 'author model inputs'] },
-	{ id: 'one-way-surface-wave-transducer', title: 'Four-phase transducer that sends surface waves one way', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '2D',
+	{ id: 'one-way-surface-wave-transducer', title: 'Four-phase transducer that sends surface waves one way', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D',
 		evalCases: [], evalClass: [], ref: { status: 'info', date: '2026-12-27', via: 'engine', note: 'power to each side, admittance and stress over frequency; the solver is checked against the balance of electrical, radiated and lost power in the engine tests' },
 		couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }], tags: ['piezoelectric', 'lithium niobate', 'admittance', 'surface acoustic wave', 'transducer', 'absorbing layer', 'four-phase drive', 'author model inputs'] },
 	{ id: 'membrane-air', title: 'Mass-loaded membrane in air (structure-acoustics)', category: 'multiphysics', physics: ['elastic', 'acoustics'], dimension: 'axisym',

@@ -12,9 +12,15 @@ import type { PiezoProblem } from './piezo.ts';
 
 export interface StressField { name: string; data: Float64Array; element: Float64Array; group: Int32Array }
 
-export function drivenStress(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' | 'matOf' | 'mats' | 'layers'>, ur: Float64Array, ui: Float64Array, Vr: Float64Array, Vi: Float64Array): StressField[] {
+const VOIGT = ['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'];
+export const stressNames = (dim: number): string[] => (dim === 2 ? ['sxx', 'syy', 'sxy', 'szz'] : VOIGT);
+
+/** `only`: components to return (default all) */
+export function drivenStress(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' | 'matOf' | 'mats' | 'layers'>, ur: Float64Array, ui: Float64Array, Vr: Float64Array, Vi: Float64Array, only?: readonly string[]): StressField[] {
   const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], nn = nNodes(m), nc = nCells(m);
-  const names = dim === 2 ? ['sxx', 'syy', 'sxy', 'szz'] : ['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'], I = dim === 2 ? [0, 1, 5, 2] : [0, 1, 2, 3, 4, 5], ns = names.length;
+  const all = stressNames(dim), names = only ? all.filter((s) => only.includes(s)) : all, I = names.map((s) => VOIGT.indexOf(s)), ns = names.length;
+  const strange = only?.find((s) => !all.includes(s));
+  if (strange !== undefined) throw new Error(`stress: '${strange}' is not a component of this ${dim}D model (${all.join(', ')})`);
   const group = Int32Array.from({ length: nc }, (_, e) => (p.solid[e] && !(p.layers && p.layers.of[e]! >= 0) ? p.matOf[e]! : -1));
   const out = names.flatMap((s) => ['re', 'im'].map((c): StressField => ({ ...FRESH, name: `${s}_${c}`, data: new Float64Array(nn), element: new Float64Array(nc * k).fill(NaN), group })));
   const pts = refNodes(m.cells.type), t = shapeTable(m.cells.type, { n: k, dim, pts: Float64Array.from(pts.flatMap((x) => Array.from(x))), wts: new Float64Array(k).fill(1) } as unknown as Parameters<typeof shapeTable>[1]);

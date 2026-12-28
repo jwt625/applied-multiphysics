@@ -5,11 +5,18 @@
 import { meshFromSpec } from '@amp/mesh/spec';
 import type { Mesh, Spec, StudyNode } from '@amp/spec/types';
 import { bcsOf, physicsNode, q } from '../common/ctx.ts';
-import { NPC, cellMask, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
+import { NPC, cellMask, facetNodes, facetsOn, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import type { SolidPeriodic } from '../elastic/bloch.ts';
 import { layerBoxes, layersOf, requireNoStaticField, type AbsorbingLayers, type LayerElectrode } from './layer.ts';
 import { tiesOf, type Ties } from './periodic.ts';
 import { acrossSides } from './piezo.ts';
+
+/** Cell -> spec material index (cells without a material: -1). */
+export function materialOfCell(spec: Spec, m: Mesh): Int32Array {
+  const owner = new Int32Array(m.entities.domains.length).fill(-1);
+  (spec.materials ?? []).forEach((mat, k) => { for (const d of selectEntities(m.entities, 'domains', mat.select)) owner[d] = k; });
+  return Int32Array.from(m.cells.domain, (d) => owner[d]!);
+}
 
 const meshes = new Map<string, Mesh | null>();
 /** Coarsest mesh; null when the geometry cannot be meshed (the run says why). */
@@ -40,7 +47,7 @@ export function shapeReasons(spec: Spec, solidId: string, dielectricId: string |
   if (periodic.length) say(() => {
     const k = NPC[m.cells.type], hasU = new Uint8Array(nNodes(m)), hasV = new Uint8Array(nNodes(m));
     for (let i = 0; i < m.cells.conn.length; i++) { const e = Math.floor(i / k), v = m.cells.conn[i]!; if (solid[e]) hasU[v] = 1; if (dielectric[e]) hasV[v] = 1; }
-    ties = tiesOf(m, periodic, hasU, hasV);
+    ties = tiesOf(m, periodic, hasU, hasV, materialOfCell(spec, m));
   });
   const t = ties as Ties | null;
   if (t?.turned) for (const e of plates) if (e.V !== 0) say(() => {

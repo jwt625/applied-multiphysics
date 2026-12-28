@@ -112,7 +112,7 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   const floatOf = new Int32Array(nn).fill(-1);
   p.floating.forEach((f, i) => { for (const v of facetNodes(m, facetsOn(m, f.select))) { if (floatOf[v]! >= 0 && floatOf[v] !== i) throw new Error(`piezo: node ${v} on two floating electrodes`); floatOf[v] = i; } });
   if (p.periodic?.length && p.study.kind === 'stationary') throw new Error('piezo: periodic conditions belong to eigen and frequency studies');
-  const ties = p.periodic?.length ? tiesOf(m, p.periodic, hasU, hasV) : null;
+  const ties = p.periodic?.length ? tiesOf(m, p.periodic, hasU, hasV, p.matOf) : null;
   const turn = ties?.turned ? { re: new Float64Array(nn * nComp).fill(1), im: new Float64Array(nn * nComp) } : null;
   if (turn) for (let v = 0; v < nn; v++) for (let d = 0; d < nComp; d++) { turn.re[nComp * v + d] = ties!.re[v]!; turn.im[nComp * v + d] = ties!.im[v]!; }
   if (ties) {

@@ -33,7 +33,7 @@ async function plate([E, nu, rho]: readonly [number, number, number], f: number,
   const s = await solvePiezoDriven({ mesh: m, model: 'plane-strain', ...all(m), dielectric: new Uint8Array(nCells(m)), mats: [isotropic(E, nu, rho)], solidBcs: [{ type: 'traction', select: ['bnd:t0'], t: [1e6, 3e5] }], ground: [], potentials: [], terminals: [], freqs: [f], layers: { ids: ['l', 'r'], of: cellsOf(m, (x) => (x[0]! < -X ? 0 : x[0]! > X ? 1 : -1)), R0, order: 2 } });
   const at = Array.from({ length: m.nodes.length / 2 }, (_, v) => v).filter((v) => Math.abs(m.nodes[2 * v]!) < X * (1 - 1e-9)).sort((a, b) => Math.round((m.nodes[2 * a]! - m.nodes[2 * b]!) / (h * 1e-6)) || m.nodes[2 * a + 1]! - m.nodes[2 * b + 1]!);
   const re = s.fields.find((x) => x.name === 'u_re')!.data, im = s.fields.find((x) => x.name === 'u_im')!.data;
-  return { u: at.flatMap((v) => [re[2 * v]!, im[2 * v]!, re[2 * v + 1]!, im[2 * v + 1]!]), note: !!(s as { notes?: string[] }).notes?.some((x) => /does not absorb all waves/.test(x)) };
+  return { u: at.flatMap((v) => [re[2 * v]!, im[2 * v]!, re[2 * v + 1]!, im[2 * v + 1]!]), note: !!(s as { notes?: string[] }).notes?.some((x) => /stand for an open body/.test(x)) };
 }
 const apart = (a: number[], b: number[]): number => Math.sqrt(a.reduce((s, x, i) => s + (x - b[i]!) ** 2, 0) / b.reduce((s, x) => s + x * x, 0));
 
@@ -54,12 +54,12 @@ test('a layer that leaves the field of an open plate says nothing, one that does
 });
 
 test('a cut whose power runs back into the body is reported, the same crystal turned is not', async () => {
-  const lam = 4.5e-6, X = 5 * lam, H = lam, L = lam, per = 4;
-  const m = strips(rectTriMesh({ x: [-X - L, X + L], y: [-H - L, 0], nx: 12 * per, ny: 2 * per, order: 2 }), 1, (x) => (Math.abs(x) < 0.49 * lam ? 0 : -1));
+  const lam = 4.5e-6, X = 4 * lam, H = lam, L = lam, per = 6;
+  const m = strips(rectTriMesh({ x: [-X - L, X + L], y: [-H - L, 0], nx: 10 * per, ny: 2 * per, order: 2 }), 1, (x) => (Math.abs(x) < 0.49 * lam ? 0 : -1));
   for (const [cut, bad] of [[[0, 0, 0], true], [[90, -90, -90], false]] as const) {
     const s = await solvePiezoDriven({ mesh: m, model: 'plane-strain', ...all(m), dielectric: new Uint8Array(nCells(m)).fill(1), mats: [trigonal(cut)], solidBcs: [{ type: 'traction', select: ['bnd:t0'], t: [3e5, 1e6] }], ground: ['bnd:t0'], potentials: [], terminals: [], freqs: [1e9], layers: { ids: ['l', 'r', 'b'], of: cellsOf(m, (x) => (x[0]! < -X ? 0 : x[0]! > X ? 1 : x[1]! < -H ? 2 : -1)), R0: 1e-6, order: 2 } });
-    const n = ((s as { notes?: string[] }).notes ?? []).filter((x) => /does not absorb all waves at 1000000000 Hz/.test(x));
-    assert.equal(n.length > 0, bad, `${cut}: ${n.join()}`);
+    const n = ((s as { notes?: string[] }).notes ?? []).filter((x) => /stand for an open body at 1 GHz/.test(x));
+    assert.equal(n.some((x) => /runs from it back into the body/.test(x)), bad, `${cut}: ${n.join()}`); assert.equal(n.length > 0, bad, `${cut}: ${n.join()}`);
   }
 });
 
@@ -68,12 +68,48 @@ test('electrodes that put a static field through a layer are refused; one that o
   const side = { ids: ['end'], of: cellsOf(m, (x) => (x[0]! > 2e-3 ? 0 : -1)), R0: 1e-6, order: 2 }, low = { ids: ['deep'], of: cellsOf(m, (x) => (x[1]! < -5e-4 ? 0 : -1)), R0: 1e-6, order: 2 };
   const T = { id: 'hot', select: ['bnd:t0'], V: 1 }, eigen = { kind: 'eigen' as const, nModes: 1, shiftHz: 1e6 };
   await assert.rejects(solvePiezoDriven({ ...base, terminals: [T], ground: ['bnd:rect.bottom'], layers: low }), /electrode 'ground' lies on the outer side of the absorbing layer 'deep'/);
-  await assert.rejects(solvePiezo({ ...base, floating: [], ground: ['bnd:rect.bottom'], study: eigen, layers: low }), /lies on the outer side/);
+  await assert.rejects(solvePiezo({ ...base, floating: [{ id: 'hot', select: ['bnd:t0'] }], ground: ['bnd:rect.bottom'], study: eigen, layers: low }), /lies on the outer side/);
   await assert.rejects(solvePiezoDriven({ ...base, terminals: [{ ...T, select: ['bnd:t3', 'bnd:t4'] }], ground: ['bnd:rect.bottom'], layers: side }), /electrodes 'ground' and 'hot' both run on into the absorbing layer 'end'/);
   // ground that runs on alone: the static field dies out on the way, so the capacitance is that without a layer (no coupling here)
   const { e: _, ...plain } = ceramic(0.3), Y = await Promise.all([{ layers: side }, {}].map((x) => solvePiezoDriven({ ...base, mats: [plain], terminals: [T], ground: ['bnd:rect.bottom'], ...x })));
   const [a, b] = Y.map((r) => val(r, 'Y_hot_im')) as [number, number];
   assert.ok(Math.abs(a / b - 1) < 1e-3 && Math.abs(val(Y[0]!, 'Y_hot_re')) < 1e-3 * b, `${a} ${b} ${val(Y[0]!, 'Y_hot_re')}`);
+});
+
+test('a plate near a thickness resonance and an oblique cubic cut, whose layers shape the field while no power runs back: reported; a thicker or milder case is not', async () => {
+  // long layer of graded losses as the open plate: the error of the field between the ends
+  const h = 2e-3, mt = isotropic(1.14e11, 0.33, 4500), cT = Math.sqrt(mt.C[3]![3]! / mt.rho), X = 2 * h, per = 6;
+  for (const [F, bad] of [[1.78, true], [1.3, false]] as const) {
+    const go = async (L: number, soft: boolean) => {
+      const m = strips(rectTriMesh({ x: [-X - L * h, X + L * h], y: [0, h], nx: 2 * (2 + L) * per, ny: per, order: 2 }), 1, (x) => (Math.abs(x) < h / 3 ? 0 : -1)), n = 40, depth = (x: number[]): number => (Math.abs(x[0]!) - X) / (L * h);
+      const s = await solvePiezoDriven({ mesh: m, model: 'plane-strain', ...all(m), dielectric: new Uint8Array(nCells(m)), solidBcs: [{ type: 'traction', select: ['bnd:t0'], t: [0, 1e6] }], ground: [], potentials: [], terminals: [], freqs: [(F * cT) / (2 * h)],
+        ...(soft ? { mats: [mt, ...Array.from({ length: n }, (_, i) => ({ ...mt, eta: 0.15 * ((i + 0.5) / n) ** 3 }))], matOf: cellsOf(m, (x) => (depth(x) > 0 ? 1 + Math.min(n - 1, Math.floor(depth(x) * n)) : 0)) } : { mats: [mt], layers: { ids: ['l', 'r'], of: cellsOf(m, (x) => (x[0]! < -X ? 0 : x[0]! > X ? 1 : -1)), R0: 1e-6, order: 2 } }) });
+      const at = Array.from({ length: m.nodes.length / 2 }, (_, v) => v).filter((v) => Math.abs(m.nodes[2 * v]!) < X * (1 - 1e-9)).sort((a, b) => Math.round((m.nodes[2 * a]! - m.nodes[2 * b]!) / (h * 1e-6)) || m.nodes[2 * a + 1]! - m.nodes[2 * b + 1]!);
+      return { s, u: at.flatMap((v) => ['u_re', 'u_im'].flatMap((c) => { const f = s.fields.find((x) => x.name === c)!.data; return [f[2 * v]!, f[2 * v + 1]!]; })) };
+    };
+    const a = await go(3, false), b = await go(80, true), n = ((a.s as { notes?: string[] }).notes ?? []).filter((x) => /may not stand for an open body at 1\.\d+ MHz: layers 10 % stronger would change the displacement/.test(x));
+    assert.equal(apart(a.u, b.u) > 0.5, bad, `${F}: ${apart(a.u, b.u)}`); if (!bad) assert.ok(apart(a.u, b.u) < 0.02); assert.equal(n.length > 0, bad, `${F}: ${n.join()}`);
+  }
+  const lam = 4.5e-6, Y = 4 * lam, H = 1.5 * lam, q = 6;
+  for (const [c44, L, bad] of [[30e9, 2, true], [80e9, 2, false]] as const) {
+    const m = strips(rectTriMesh({ x: [-Y - L * lam, Y + L * lam], y: [-H - L * lam, 0], nx: 2 * (4 + L) * q, ny: (1.5 + L) * q, order: 2 }), 1, (x) => (Math.abs(x) < lam / 2 ? 0 : -1)), C = rotateStiffness(stiffnessMatrix('cubic', { C11: 200e9, C12: 50e9, C44: c44 }), eulerZXZ(Math.PI / 4, 0, 0));
+    const s = await solvePiezoDriven({ mesh: m, model: 'plane-strain', ...all(m), dielectric: new Uint8Array(nCells(m)), mats: [{ rho: 5000, C }], solidBcs: [{ type: 'traction', select: ['bnd:t0'], t: [3e5, 1e6] }], ground: [], potentials: [], terminals: [], freqs: [1e9], layers: { ids: ['l', 'r', 'b'], of: cellsOf(m, (x) => (x[0]! < -Y ? 0 : x[0]! > Y ? 1 : x[1]! < -H ? 2 : -1)), R0: 1e-6, order: 2 } });
+    assert.equal(!!(s as { notes?: string[] }).notes?.some((x) => /stand for an open body at 1 GHz/.test(x)), bad, `${c44}`);
+  }
+});
+
+test('static field that reaches a layer: reported through the power, on its side walls too; one potential on all electrodes does no harm', async () => {
+  const lam = 4e-6, X = 2 * lam, H = 2 * lam, per = 6, m0 = strips(rectTriMesh({ x: [-X, X], y: [-H - lam, 0], nx: 4 * per, ny: 3 * per, order: 2 }), 1, (x) => (Math.abs(x) < lam / 4 ? 0 : -1)), n = nCells(m0);
+  // lower part of the left side: the wall of the layer
+  const kf = m0.facets.conn.length / m0.facets.boundary.length, left = m0.entities.boundaries.findIndex((b) => b.id === 'bnd:rect.left'), nb = m0.entities.boundaries.length;
+  const m = { ...m0, facets: { ...m0.facets, boundary: m0.facets.boundary.map((b, i) => (b === left && m0.nodes[2 * m0.facets.conn[kf * i]! + 1]! + m0.nodes[2 * m0.facets.conn[kf * i + 1]! + 1]! < -2 * H ? nb : b)) }, entities: { ...m0.entities, boundaries: [...m0.entities.boundaries, { ...m0.entities.boundaries[left]!, id: 'bnd:wall' }] } } as Mesh;
+  const { e: _, ...plain } = ceramic(0.3), base = { mesh: m, model: 'plane-strain' as const, ...all(m), dielectric: new Uint8Array(n).fill(1), potentials: [], freqs: [1e9], layers: { ids: ['b'], of: cellsOf(m, (x) => (x[1]! < -H ? 0 : -1)), R0: 1e-6, order: 2 } };
+  const wall = await solvePiezoDriven({ ...base, mats: [plain], solidBcs: [], ground: ['bnd:wall'], terminals: [{ id: 'hot', select: ['bnd:t0'], V: 1 }] });
+  assert.ok(val(wall, 'Y_hot_re') > 1e-3 * val(wall, 'Y_hot_im'), 'a conductance the body does not have');
+  assert.ok((wall as { notes?: string[] }).notes?.some((x) => /'b' may not stand for an open body at 1 GHz: layers 10 % stronger would change the power taken in/.test(x)), String((wall as { notes?: string[] }).notes));
+  const push = { ...base, mats: [ceramic(0.3, 0.02)], solidBcs: [{ type: 'traction' as const, select: ['bnd:t0'], t: [0, 1e6] }], terminals: [] }, a = await solvePiezoDriven({ ...push, ground: ['bnd:rect.bottom'] }), b = await solvePiezoDriven({ ...push, ground: ['bnd:rect.bottom'], layers: { ...push.layers, R0: 1e-5 } });
+  assert.ok(Math.abs(val(a, 'P_in') / val(b, 'P_in') - 1) < 1e-2);
+  await assert.rejects(solvePiezoDriven({ ...push, ground: ['bnd:rect.bottom'], terminals: [{ id: 'hot', select: ['bnd:t0'], V: 1 }] }), /outer side of the absorbing layer/);
 });
 
 test('charge of a given potential at a wavevector: that of a terminal, on either side of the cell and inside', async () => {

@@ -17,7 +17,7 @@ import { cellOrder, restrict } from '../common/scalar.ts';
 import { StageTimer, attachMesh, makeSolution, scalar } from '../common/solution.ts';
 import { complexShiftInvert, csqrt } from '../wave2d/arnoldi-complex.ts';
 import { jacobiScale, scaleSym } from './assemble.ts';
-import { assembleLayers, layerFrame } from './layer.ts';
+import { assembleLayers, layerFrame, layerPatterns } from './layer.ts';
 import { assemblePiezo, type PiezoProblem } from './piezo.ts';
 
 export const PIEZO_WAVES_NORMALIZATION = 'int rho |u|^2 dV = 1 outside absorbing layers (SI numbers, kg m^2; 2D per unit thickness), the largest component real and positive; V scaled with u; time factor exp(+i omega t), u(x + a) = u(x) exp(-i k.a)';
@@ -31,7 +31,7 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
   const s = assemblePiezo(p), { map, pat, K, KI, M, MI, floatDof, ties, turn } = s;
   if (L && turn) throw new Error('piezo: an eigen study with an absorbing layer and a wavevector other than 0 is not solved: its matrix is neither symmetric nor Hermitian. Use k = 0, or a frequency study');
   const w = 2 * Math.PI * (st.shiftHz ?? 0), Kr = K.slice(), Ki = KI ? KI.slice() : new Float64Array(pat.nnz), Mr = M.slice(), Mi = MI ? MI.slice() : new Float64Array(pat.nnz), M0 = new Float64Array(pat.nnz);
-  if (L) for (const l of assembleLayers(p, s, L, layerFrame(p, L, ties?.lattice ?? [], [{ id: 'ground', select: p.ground, V: 0 }, ...p.potentials.map((x) => ({ ...x, V: 0 })), ...p.floating.map((x) => ({ id: x.id, select: x.select }))]), w)) for (let z = 0; z < pat.nnz; z++) { Kr[z]! += l.Kr[z]!; Ki[z]! += l.Ki[z]!; Mr[z]! += l.Mr[z]!; Mi[z]! += l.Mi[z]!; M0[z]! += l.M0[z]!; }
+  if (L) for (const l of assembleLayers(p, turn, layerPatterns(p, s, L), L, layerFrame(p, L, ties?.lattice ?? [], [{ id: 'ground', select: p.ground, V: 0 }, ...p.potentials.map((x) => ({ ...x, V: 0 })), ...p.floating.map((x) => ({ id: x.id, select: x.select }))]), w)) l.on.src.forEach((g, z) => { Kr[g]! += l.Kr[z]!; Ki[g]! += l.Ki[z]!; Mr[g]! += l.Mr[z]!; Mi[g]! += l.Mi[z]!; M0[g]! += l.M0[z]!; });
   const free = Uint8Array.from(s.fixed, (f) => (f ? 0 : 1)), R = restrict(pat, Kr, free), n = R.pat.n, d = jacobiScale(R.pat, R.val);
   const cut = (A: Float64Array): Float64Array => scaleSym(R.pat, restrict(pat, A, free).val, d);
   const A = { re: cut(Kr), im: cut(Ki) }, B = { re: cut(Mr), im: cut(Mi) }, body = { re: cut(M), im: MI ? cut(MI) : new Float64Array(R.pat.nnz) }, inLayer = L ? { re: cut(M0), im: new Float64Array(R.pat.nnz) } : null;

@@ -141,6 +141,6 @@ test('stress of a driven solid: no value in its absorbing layers, the displaceme
 	const spec = parseYaml(readFileSync(new URL('../../../sims/one-way-surface-wave-transducer.yaml', import.meta.url), 'utf8')).data as any;
 	const ctx = await prepareRun({ spec, physicsId: 'solid', studyId: 'driven', hFactor: 3, level: 0 } as Parameters<typeof prepareRun>[0]) as any, mesh = ctx.mesh as Mesh, of = solvedCells(spec, mesh, 'driven');
 	const layer = (c: number) => mesh.entities.domains[mesh.cells.domain[c]!]!.id.startsWith('dom:abs_');
-	for (const name of ['sxx_re', 'solid.sxx_im', 'sqrt(solid.syy_re^2 + solid.syy_im^2)']) { const r = of({ name, physics: 'solid' } as FieldData)!; assert.ok(r.cells.every((x, c) => x === (layer(c) ? 0 : 1)), name); assert.ok(r.select.includes('dom:ln') && !r.select.includes('dom:abs_left')); }
+	for (const name of ['sxx_re', 'solid.sxx_im', 'sqrt(solid.syy_re^2 + solid.syy_im^2)']) { const r = of({ name, physics: 'solid' } as FieldData)!; assert.ok(r.cells.every((x, c) => x === (layer(c) ? 0 : 1)), name); assert.ok(r.select.includes('dom:ln.s') && !r.select.some((x) => x.startsWith('dom:abs_'))); }
 	assert.equal(of({ name: 'u_re', physics: 'solid' } as FieldData), null);
 });

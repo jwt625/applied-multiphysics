@@ -7,7 +7,7 @@
 
 import type { Mesh } from '@amp/spec/types';
 import { jacobiEigen } from '@amp/core/la/sparse';
-import { NPC, facetsOn } from '../common/mesh.ts';
+import { NPC, facetNodes, facetsOn } from '../common/mesh.ts';
 import { PeriodicNodes } from '../common/bloch.ts';
 import type { SolidPeriodic } from '../elastic/bloch.ts';
 
@@ -28,10 +28,11 @@ export const isTurned = (conds: readonly SolidPeriodic[] | undefined): boolean =
 const place = (m: Mesh, v: number): string => Array.from({ length: m.dim }, (_, d) => m.nodes[m.dim * v + d]!.toPrecision(5)).join(', ');
 
 /** Node classes and factors; `hasU`, `hasV`: nodes that carry a displacement and a potential. */
-export function tiesOf(m: Mesh, conds: readonly SolidPeriodic[], hasU: Uint8Array, hasV: Uint8Array): Ties {
+export function tiesOf(m: Mesh, conds: readonly SolidPeriodic[], hasU: Uint8Array, hasV: Uint8Array, matOf?: ArrayLike<number>): Ties {
   const sel = conds.map((c) => facetsOn(m, c.select));
   const pm = new PeriodicNodes(m, conds.map((c, i) => ({ id: c.id, facets: sel[i]!, ...(c.k !== undefined ? { k: c.k } : {}) })));
-  const turned = isTurned(conds), k = pm.kFromReduced(conds.map((c) => (turned ? c.k ?? 0 : 0))), p = pm.phases(k), root = pm.root;
+  const turned = isTurned(conds), k = pm.kFromReduced(conds.map((c) => (turned ? c.k ?? 0 : 0))), p = pm.phases(k), root = Int32Array.from(pm.root);
+  conds.forEach((c, i) => { if (c.uniform) evenAlong(m, c, sel[i]!, pm.lattice[i]!, root, p, matOf); });
   for (let v = 0; v < pm.nn; v++) {
     const r = root[v]!;
     if (hasU[v] !== hasU[r] || hasV[v] !== hasV[r]) throw new Error(`piezo: periodic condition: at (${place(m, v)}) m and its partner at (${place(m, r)}) m the two sides belong to different physics; both sides of the cell must be alike`);
@@ -40,6 +41,41 @@ export function tiesOf(m: Mesh, conds: readonly SolidPeriodic[], hasU: Uint8Arra
   return { root, re: p.re, im: p.im, turned, k, lattice: pm.lattice };
 }
 
+/**
+ * Nothing varies between the two sides: every node takes the unknowns of the node on the first side that lies on the same
+ * line along the translation d. On a mesh of prisms (split or not) the functions left are exactly those of the section.
+ */
+function evenAlong(m: Mesh, c: SolidPeriodic, facets: readonly number[], d: readonly number[], root: Int32Array, p: { re: Float64Array; im: Float64Array }, matOf?: ArrayLike<number>): void {
+  const what = `piezo: periodic condition '${c.id}' with uniform: true`, nn = root.length, k = NPC[m.cells.type], len = Math.hypot(...d);
+  if (m.dim !== 3) throw new Error(`${what}: it belongs to a 3D slice; a 2D model has no direction along which nothing varies`);
+  if (Math.abs((c.k ?? 0) - Math.round(c.k ?? 0)) > 1e-12) throw new Error(`${what}: a wavevector along this pair is a variation between the sides; remove k or uniform`);
+  // two coordinates across d
+  const n = d.map((x) => x / len), a0 = Math.abs(n[0]!) < 0.6 ? [1, 0, 0] : [0, 1, 0], cross = (u: number[], v: number[]): number[] => [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!];
+  const e1 = cross(n, a0), l1 = Math.hypot(...e1), s = e1.map((x) => x / l1), t = cross(n, s), dot = (v: number, e: readonly number[]): number => m.nodes[3 * v]! * e[0]! + m.nodes[3 * v + 1]! * e[1]! + m.nodes[3 * v + 2]! * e[2]!;
+  let size = 0;
+  for (let v = 0; v < nn; v++) size = Math.max(size, Math.abs(dot(v, s)), Math.abs(dot(v, t)));
+  const tol = 1e-9 * size, grid = new Map<string, number[]>(), at = (v: number): [number, number] => [Math.round(dot(v, s) / (4 * tol)), Math.round(dot(v, t) / (4 * tol))];
+  const near = (v: number): number => {
+    const [x, y] = at(v);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const u of grid.get(`${x + i},${y + j}`) ?? []) if (Math.hypot(dot(u, s) - dot(v, s), dot(u, t) - dot(v, t)) < 2 * tol) return u;
+    return -1;
+  };
+  // one node for each line, of either side
+  for (const v of facetNodes(m, facets)) if (near(v) < 0) { const h = at(v).join(','), l = grid.get(h); if (l) l.push(v); else grid.set(h, [v]); }
+  // class of a node = that of its node on the side; the class keeps its lowest node, to which the factors refer
+  const of = Int32Array.from(root, (_, v) => { const u = near(v); if (u < 0) throw new Error(`${what}: the node at (${place(m, v)}) m has no partner on the sides. The body must be the same all the way between them, on an extruded mesh`); return u; }), low = new Map<number, number>(), re = Float64Array.from(p.re), im = Float64Array.from(p.im), old = Int32Array.from(root);
+  for (let v = 0; v < nn; v++) { const r = old[of[v]!]!; if (!low.has(r)) low.set(r, v); }
+  for (let v = 0; v < nn; v++) { const u = of[v]!, w = low.get(old[u]!)!, z = of[w]!; root[v] = w; p.re[v] = re[u]! * re[z]! + im[u]! * im[z]!; p.im[v] = im[u]! * re[z]! - re[u]! * im[z]!; }
+  // cells stand on one another, and in the same material
+  const seen = new Map<string, number>(), corners = m.cells.type.startsWith('tet') ? 4 : k;
+  for (let e = 0; e < m.cells.domain.length; e++) {
+    const foot = [...new Set(Array.from({ length: corners }, (_, a) => of[m.cells.conn[k * e + a]!]!))].sort((x, y) => x - y);
+    if (corners === 4 && foot.length !== 3) throw new Error(`${what}: the mesh between the sides is not extruded`);
+    if (!matOf) continue;
+    const h = foot.join(','), i = seen.get(h);
+    if (i === undefined) seen.set(h, matOf[e]!); else if (i !== matOf[e]) throw new Error(`${what}: near (${place(m, m.cells.conn[k * e]!)}) m the material changes between the sides`);
+  }
+}
 /** The condition must hold on all of both sides: a part left out would be a free, charge-free surface inside the crystal. */
 function wholeSides(m: Mesh, id: string, facets: number[], hasU: Uint8Array, hasV: Uint8Array): void {
   const dim = m.dim, kf = NPC[m.facets.type], nf = m.facets.conn.length / kf, x = (f: number, a: number, d: number): number => m.nodes[dim * m.facets.conn[kf * f + a]! + d]!;

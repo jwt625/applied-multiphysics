@@ -7,13 +7,14 @@
 // largest longitudinal speed along an axis in the layer: this wave comes back from the rigid or free end of the layer
 // with the amplitude R0 at normal incidence; slower waves are absorbed more. The strength follows the frequency, so
 // every frequency has the same R0. Waves whose phase and energy run in opposite directions grow in such a layer
-// (some plate modes and crystal cuts), and waves close to a cut-off pass it; layerFaults finds both in the solution.
+// (some plate modes and crystal cuts), and waves close to a cut-off pass it; the driven solve
+// finds both (layerSlope, layerFlux) and says so.
 
 import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, Spec } from '@amp/spec/types';
 import { bcsOf, q } from '../common/ctx.ts';
 import { NPC, facetsOn, nCells, selectEntities } from '../common/mesh.ts';
-import { cellOrder } from '../common/scalar.ts';
+import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, physPoint, shapeTable } from '../common/lagrange.ts';
 import { scatterPair } from './assemble.ts';
 import { ElementTurn, type PiezoProblem, type PiezoSystem } from './piezo.ts';
@@ -40,8 +41,20 @@ export function layersOf(spec: Spec, physicsId: string, m: Mesh): AbsorbingLayer
   return { ids: list.map((b) => b.id), of, ...all[0]! };
 }
 
-/** Matrices of the cells of one condition: K - omega^2 M is their share of the system; M0 = mass without stretching. */
-export interface LayerPart { Kr: Float64Array; Ki: Float64Array; Mr: Float64Array; Mi: Float64Array; M0: Float64Array }
+/** Unknowns of the cells of one condition, in the order of the system, and their part of its pattern: the layers are a small share of the matrix. */
+export interface LayerPattern { map: Int32Array; pat: Csr; /** unknown of the system */ dof: Int32Array; /** entry of the system */ src: Int32Array }
+export function layerPatterns(p: Pick<PiezoProblem, 'mesh'>, sys: Pick<PiezoSystem, 'map' | 'pat'>, L: AbsorbingLayers): LayerPattern[] {
+  const m = p.mesh, k = NPC[m.cells.type], nComp = m.dim + 1;
+  return L.ids.map((_, l) => {
+    const on = new Uint8Array(sys.pat.n);
+    for (let e = 0; e < L.of.length; e++) if (L.of[e] === l) for (let a = 0; a < k; a++) for (let c = 0; c < nComp; c++) { const g = sys.map[nComp * m.cells.conn[k * e + a]! + c]!; if (g >= 0) on[g] = 1; }
+    const R = restrict(sys.pat, new Float64Array(sys.pat.nnz), on);
+    return { ...FRESH, map: sys.map.map((g) => (g < 0 ? -1 : R.map[g]!)), pat: R.pat, dof: R.inv, src: R.src };
+  });
+}
+
+/** Matrices of the cells of one condition on its own pattern: K - omega^2 M is their share of the system; M0 = mass without stretching. */
+export interface LayerPart { on: LayerPattern; Kr: Float64Array; Ki: Float64Array; Mr: Float64Array; Mi: Float64Array; M0: Float64Array }
 
 interface Box { lo: number[]; hi: number[] }
 const boxOf = (m: Mesh, cells: (c: number) => boolean): Box => {
@@ -84,9 +97,11 @@ export function layerBoxes(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric'
 /**
  * The stretched coordinate is made for waves. A static field that runs through the layer sees a complex thickness, so
  * the charge gets a part in quadrature: a conductance that the body does not have. No electrode may therefore lie on the
- * outer side of a layer, and no two of different voltage may run on into the same one.
+ * outer side of a layer, and no two of different voltage may run on into the same one. What is
+ * left (a field that spreads into the layer from strips close to it) shows in the power (layerSlope).
  */
 export function requireNoStaticField(m: Mesh, L: AbsorbingLayers, { inner, outer }: { inner: Box; outer: Box }, electrodes: readonly LayerElectrode[]): void {
+  if (electrodes.every((e) => e.V !== undefined && e.V === electrodes[0]!.V)) return;   // one potential on all of them: no static field
   const dim = m.dim, kf = NPC[m.facets.type], tol = 1e-9 * Math.max(...outer.hi.map((v, d) => v - outer.lo[d]!)), name = L.ids.length > 1 ? 'an absorbing layer' : `the absorbing layer '${L.ids[0]}'`, seen = new Map<number, { key: string; id: string }>(), why = 'The static field between electrodes would pass through the layer, which is made for waves and changes it';
   for (const e of electrodes) for (const f of facetsOn(m, e.select)) for (let d = 0; d < dim; d++) for (const side of [0, 1]) {
     const from = side ? inner.hi[d]! : -inner.lo[d]!, end = side ? outer.hi[d]! : -outer.lo[d]!;
@@ -118,9 +133,9 @@ function lawsOf(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' | 'matOf' 
   };
 }
 
-/** f(x) of the stretch s = 1 - i f along the axis d at the coordinate x. */
-function strengthOf(L: AbsorbingLayers, { inner, outer, c }: LayerFrame, w: number): (d: number, x: number) => number {
-  const top = (-(L.order + 1) * Math.log(L.R0) * c) / (2 * w);
+/** f(x) of the stretch s = 1 - i f along the axis d at the coordinate x; `by`: factor on it. */
+function strengthOf(L: AbsorbingLayers, { inner, outer, c }: LayerFrame, w: number, by = 1): (d: number, x: number) => number {
+  const top = (-by * (L.order + 1) * Math.log(L.R0) * c) / (2 * w);
   return (d, x) => {
     const a = inner.lo[d]! - x, b = x - inner.hi[d]!, depth = Math.max(a, b);
     if (!(depth > 0)) return 0;
@@ -129,23 +144,23 @@ function strengthOf(L: AbsorbingLayers, { inner, outer, c }: LayerFrame, w: numb
   };
 }
 
-/** Matrices of every layer condition at the angular frequency w, on the pattern of the system. */
-export function assembleLayers(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' | 'matOf' | 'mats'>, sys: Pick<PiezoSystem, 'map' | 'pat' | 'turn'>, L: AbsorbingLayers, frame: LayerFrame, w: number): LayerPart[] {
+/** Matrices of every layer condition at the angular frequency w. */
+export function assembleLayers(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' | 'matOf' | 'mats'>, turn: PiezoSystem['turn'], on: readonly LayerPattern[], L: AbsorbingLayers, frame: LayerFrame, w: number): LayerPart[] {
   const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], nc = nCells(m), nComp = dim + 1;
   const row = dim === 3 ? [[0, 5, 4], [5, 1, 3], [4, 3, 2]] : [[0, 2], [2, 1]], vi = dim === 3 ? [0, 1, 2, 3, 4, 5] : [0, 1, 5], nv = vi.length, nr = nv + dim;
   const ndU = k * dim, nd = ndU + k, r = defaultRule(m.cells.type, dim === 3 ? 5 : 2 * cellOrder(m) + 2), t = shapeTable(m.cells.type, r);
-  const out = L.ids.map((): LayerPart => ({ ...FRESH, Kr: new Float64Array(sys.pat.nnz), Ki: new Float64Array(sys.pat.nnz), Mr: new Float64Array(sys.pat.nnz), Mi: new Float64Array(sys.pat.nnz), M0: new Float64Array(sys.pat.nnz) }));
+  const out = on.map((o): LayerPart => { const z = (): Float64Array => new Float64Array(o.pat.nnz); return { ...FRESH, on: o, Kr: z(), Ki: z(), Mr: z(), Mi: z(), M0: z() }; });
   const lawOf = lawsOf(p), f = strengthOf(L, frame, w);
   const X = new Float64Array(k * dim), G = new Float64Array(k * dim), P = new Float64Array(dim), Hr = new Float64Array(k * dim), Hi = new Float64Array(k * dim);
   // sparse columns of the generalised strain: dim entries for every unknown
   const at = new Int32Array(nd * dim), Br = new Float64Array(nd * dim), Bi = new Float64Array(nd * dim), Lr = new Float64Array(nr * nd), Li = new Float64Array(nr * nd);
   const Ar = new Float64Array(nd * nd), Ai = new Float64Array(nd * nd), Nr = new Float64Array(nd * nd), Ni = new Float64Array(nd * nd), N0 = new Float64Array(nd * nd), dofs = new Int32Array(nd);
   for (let a = 0; a < k; a++) for (let i = 0; i < dim; i++) { for (let d = 0; d < dim; d++) at[dim * (dim * a + d) + i] = row[d]![i]!; at[dim * (ndU + a) + i] = nv + i; }
-  const spin = sys.turn ? new ElementTurn(nd) : null;
+  const spin = turn ? new ElementTurn(nd) : null;
   for (let e = 0; e < nc; e++) {
     const S = !!p.solid[e], D = !!p.dielectric[e];
     if (L.of[e]! < 0 || (!S && !D)) continue;
-    const o = out[L.of[e]!]!, law = lawOf(e), rho = S ? p.mats[p.matOf[e]!]!.rho : 0;
+    const o = out[L.of[e]!]!, { map, pat } = o.on, law = lawOf(e), rho = S ? p.mats[p.matOf[e]!]!.rho : 0;
     gatherX(m.nodes, dim, m.cells.conn, e, k, X);
     Ar.fill(0); Ai.fill(0); Nr.fill(0); Ni.fill(0); N0.fill(0);
     for (let q = 0; q < r.n; q++) {
@@ -176,43 +191,34 @@ export function assembleLayers(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielect
       if (S) for (let a = 0; a < k; a++) for (let b = a; b < k; b++) { const v = rho * t.N[q * k + a]! * t.N[q * k + b]!; for (let d = 0; d < dim; d++) { const i = (dim * a + d) * nd + dim * b + d; Nr[i]! += v * wr; Ni[i]! += v * wi; N0[i]! += v * w0; } }
     }
     for (const A of [Ar, Ai, Nr, Ni, N0]) for (let a = 0; a < nd; a++) for (let b = 0; b < a; b++) A[a * nd + b] = A[b * nd + a]!;
-    for (let a = 0; a < k; a++) { const v = m.cells.conn[k * e + a]!; for (let d = 0; d < dim; d++) dofs[dim * a + d] = S ? sys.map[nComp * v + d]! : -1; dofs[ndU + a] = D ? sys.map[nComp * v + dim]! : -1; }
-    if (spin?.read(sys.turn!, m.cells.conn, k, e, dim)) {
-      const A = spin.apply(Ar, Ai); scatterPair(sys.pat, o.Kr, o.Ki, dofs, A.re, A.im, nd);
-      const B = spin.apply(Nr, Ni); scatterPair(sys.pat, o.Mr, o.Mi, dofs, B.re, B.im, nd);
-    } else { scatterPair(sys.pat, o.Kr, o.Ki, dofs, Ar, Ai, nd); scatterPair(sys.pat, o.Mr, o.Mi, dofs, Nr, Ni, nd); }
-    scatterPair(sys.pat, o.M0, null, dofs, N0, null, nd);
+    for (let a = 0; a < k; a++) { const v = m.cells.conn[k * e + a]!; for (let d = 0; d < dim; d++) dofs[dim * a + d] = S ? map[nComp * v + d]! : -1; dofs[ndU + a] = D ? map[nComp * v + dim]! : -1; }
+    if (spin?.read(turn!, m.cells.conn, k, e, dim)) {
+      const A = spin.apply(Ar, Ai); scatterPair(pat, o.Kr, o.Ki, dofs, A.re, A.im, nd);
+      const B = spin.apply(Nr, Ni); scatterPair(pat, o.Mr, o.Mi, dofs, B.re, B.im, nd);
+    } else { scatterPair(pat, o.Kr, o.Ki, dofs, Ar, Ai, nd); scatterPair(pat, o.Mr, o.Mi, dofs, Nr, Ni, nd); }
+    scatterPair(pat, o.M0, null, dofs, N0, null, nd);
   }
   return out;
 }
 
 /** Power that crosses a layer towards its outer end, at BANDS depths (mean over a slice of the thickness each), in W or W/m. */
-export interface LayerFlux { id: string; axis: number; side: 1 | -1; flux: Float64Array; /** mean |u|^2 of each slice (m^2; NaN without a point) */ u2: Float64Array }
+export interface LayerFlux { id: string; axis: number; side: 1 | -1; flux: Float64Array }
 export const BANDS = 8;
 /**
  * In the stretched coordinate every wave of the layer keeps the traction of the unstretched one, so the power through a
  * plane is the sum over its waves of |amplitude|^2 times their own power: positive and falling with depth when all of
  * them carry energy outwards, negative or rising where one runs against its phase.
  */
-export function layerFlux(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' | 'matOf' | 'mats'>, L: AbsorbingLayers, frame: LayerFrame, w: number, ur: Float64Array, ui: Float64Array, Vr: Float64Array, Vi: Float64Array): { sides: LayerFlux[]; /** mean |u|^2 of the body (m^2) */ body: number } {
+export function layerFlux(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' | 'matOf' | 'mats'>, L: AbsorbingLayers, frame: LayerFrame, w: number, ur: Float64Array, ui: Float64Array, Vr: Float64Array, Vi: Float64Array): LayerFlux[] {
   const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], nc = nCells(m), { inner, outer } = frame, nv = dim === 3 ? 6 : 3, nr = nv + dim;
   const row = dim === 3 ? [[0, 5, 4], [5, 1, 3], [4, 3, 2]] : [[0, 2], [2, 1]], lawOf = lawsOf(p), f = strengthOf(L, frame, w);
   const r = defaultRule(m.cells.type, dim === 3 ? 5 : 2 * cellOrder(m) + 2), t = shapeTable(m.cells.type, r);
-  const out: Array<LayerFlux | null> = Array.from({ length: 2 * dim }, () => null), size = Array.from({ length: 2 * dim }, () => new Float64Array(BANDS));
-  let body = 0, all = 0;
+  const out: Array<LayerFlux | null> = Array.from({ length: 2 * dim }, () => null);
   const X = new Float64Array(k * dim), G = new Float64Array(k * dim), P = new Float64Array(dim), er = new Float64Array(nr), ei = new Float64Array(nr), ir = new Float64Array(dim), ii = new Float64Array(dim), fr = new Float64Array(dim), fi = new Float64Array(dim), sr = new Float64Array(nr), si = new Float64Array(nr);
   for (let e = 0; e < nc; e++) {
     const S = !!p.solid[e], D = !!p.dielectric[e];
-    if (!S && !D) continue;
+    if (L.of[e]! < 0 || (!S && !D)) continue;
     gatherX(m.nodes, dim, m.cells.conn, e, k, X);
-    if (L.of[e]! < 0) {
-      if (S) for (let q = 0; q < r.n; q++) {
-        const w0 = physGrad(t, q, X, dim, G) * r.wts[q]!;
-        all += w0;
-        for (let d = 0; d < dim; d++) { let x = 0, y = 0; for (let a = 0; a < k; a++) { const i = dim * m.cells.conn[k * e + a]! + d, N = t.N[q * k + a]!; x += N * ur[i]!; y += N * ui[i]!; } body += w0 * (x * x + y * y); }
-      }
-      continue;
-    }
     const law = lawOf(e);
     for (let q = 0; q < r.n; q++) {
       const w0 = physGrad(t, q, X, dim, G) * r.wts[q]!;
@@ -237,7 +243,7 @@ export function layerFlux(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' 
         const lo = inner.lo[d]! - P[d]!, hi = P[d]! - inner.hi[d]!;
         if (!(Math.max(lo, hi) > 0)) continue;
         const side = hi > lo ? 1 : -1, len = side > 0 ? outer.hi[d]! - inner.hi[d]! : inner.lo[d]! - outer.lo[d]!, slot = 2 * d + (side > 0 ? 1 : 0);
-        const o = (out[slot] ??= { ...FRESH, id: '', axis: d, side, flux: new Float64Array(BANDS), u2: new Float64Array(BANDS) }), at = Math.min(BANDS - 1, Math.floor((BANDS * Math.max(lo, hi)) / len));
+        const o = (out[slot] ??= { ...FRESH, id: '', axis: d, side, flux: new Float64Array(BANDS) }), at = Math.min(BANDS - 1, Math.floor((BANDS * Math.max(lo, hi)) / len));
         // a cell beside the body names the side, not one of a corner
         if (!o.id || P.every((x, c) => c === d || (x > inner.lo[c]! && x < inner.hi[c]!))) o.id = L.ids[L.of[e]!]!;
         const cr = wr * ir[d]! - wi * ii[d]!, ci = wr * ii[d]! + wi * ir[d]!;   // volume / s_d
@@ -245,28 +251,79 @@ export function layerFlux(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' 
         let x = 0, y = 0;
         for (let c = 0; c < dim; c++) { const l = row[c]![d]!; x += fr[c]! * sr[l]! + fi[c]! * si[l]!; y += fr[c]! * si[l]! - fi[c]! * sr[l]!; }
         x += vr * sr[nv + d]! + vi * si[nv + d]!; y += vr * si[nv + d]! - vi * sr[nv + d]!;
-        if (S) { size[slot]![at]! += w0; for (let c = 0; c < dim; c++) o.u2[at]! += w0 * (fr[c]! ** 2 + fi[c]! ** 2); }
         o.flux[at]! -= (0.5 * w * side * BANDS * (x * ci + y * cr)) / len;
       }
     }
   }
-  out.forEach((o, i) => { if (o) for (let j = 0; j < BANDS; j++) o.u2[j]! /= size[i]![j]!; });
-  return { ...FRESH, sides: out.filter((o) => o !== null), body: all > 0 ? body / all : 0 };
+  return out.filter((o) => o !== null);
 }
 
-/** Limits of the check: share of the power that runs back, amplitude left at the outer end over that at the inner edge. */
-export const LAYER_BACK = 1e-3, LAYER_END = 0.2;
+
 /**
- * Layers that do not act like an open body: part of the power runs inwards (a wave with its energy against its phase
- * grows in the layer), or the displacement has not died out at the outer end (a wave too slow along the normal, or one
- * that grows). An amplitude ratio r at the end comes back with about r^2. `power` = power into the body. A side that the
- * waves do not reach (less than 1 % of the displacement of the body at its inner edge) says nothing and is left out.
+ * Change of the forces and charges of the layers with their strength: d(A x) / d ln f on the nodes, displacement
+ * components and potential in turn, A = the matrix of the layers at this frequency (difference of two strengths).
  */
-export function layerFaults(c: ReturnType<typeof layerFlux>, power: number): string[] {
-  const P = Math.max(Math.abs(power), c.sides.reduce((a, o) => a + Math.abs(o.flux[0]!), 0)), bad = new Set<string>();
-  for (const o of c.sides) {
-    const first = o.u2.find((x) => x === x) ?? 0, last = o.u2.findLast((x) => x === x) ?? 0;
-    if (o.flux.some((x) => x < -LAYER_BACK * P) || (first > 1e-4 * c.body && last > LAYER_END ** 2 * first)) bad.add(o.id);
+export function layerSlope(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' | 'matOf' | 'mats'>, L: AbsorbingLayers, frame: LayerFrame, w: number, ur: Float64Array, ui: Float64Array, Vr: Float64Array, Vi: Float64Array, only = -1): { re: Float64Array; im: Float64Array } {
+  const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], nc = nCells(m), nComp = dim + 1, nv = dim === 3 ? 6 : 3, nr = nv + dim, nn = m.nodes.length / dim, h = 1e-3;
+  const row = dim === 3 ? [[0, 5, 4], [5, 1, 3], [4, 3, 2]] : [[0, 2], [2, 1]], lawOf = lawsOf(p), sides = [1, -1].map((s) => ({ ...FRESH, c: s / (2 * h), f: strengthOf(L, frame, w, 1 + s * h) }));
+  const r = defaultRule(m.cells.type, dim === 3 ? 5 : 2 * cellOrder(m) + 2), t = shapeTable(m.cells.type, r), re = new Float64Array(nComp * nn), im = new Float64Array(nComp * nn);
+  const X = new Float64Array(k * dim), G = new Float64Array(k * dim), P = new Float64Array(dim), er = new Float64Array(nr), ei = new Float64Array(nr), sr = new Float64Array(nr), si = new Float64Array(nr), ir = new Float64Array(dim), ii = new Float64Array(dim), Ur = new Float64Array(dim), Ui = new Float64Array(dim);
+  for (let e = 0; e < nc; e++) {
+    const S = !!p.solid[e], D = !!p.dielectric[e];
+    if (L.of[e]! < 0 || (only >= 0 && L.of[e] !== only) || (!S && !D)) continue;
+    const law = lawOf(e), rho = S ? p.mats[p.matOf[e]!]!.rho : 0;
+    gatherX(m.nodes, dim, m.cells.conn, e, k, X);
+    for (let q = 0; q < r.n; q++) {
+      const w0 = physGrad(t, q, X, dim, G) * r.wts[q]!;
+      physPoint(t, q, X, dim, P);
+      Ur.fill(0); Ui.fill(0);
+      if (S) for (let a = 0; a < k; a++) { const v = m.cells.conn[k * e + a]!, N = t.N[q * k + a]!; for (let d = 0; d < dim; d++) { Ur[d]! += N * ur[dim * v + d]!; Ui[d]! += N * ui[dim * v + d]!; } }
+      for (const { c, f } of sides) {
+        let wr = w0 * c, wi = 0;
+        for (let d = 0; d < dim; d++) { const g = f(d, P[d]!); ir[d] = 1 / (1 + g * g); ii[d] = g / (1 + g * g); const u = wr + g * wi; wi -= g * wr; wr = u; }
+        er.fill(0); ei.fill(0);
+        for (let a = 0; a < k; a++) {
+          const v = m.cells.conn[k * e + a]!;
+          for (let d = 0; d < dim; d++) {
+            const g = G[dim * a + d]!, x = g * ir[d]!, y = g * ii[d]!;
+            if (S) for (let j = 0; j < dim; j++) { const l = row[j]![d]!, A = ur[dim * v + j]!, B = ui[dim * v + j]!; er[l]! += x * A - y * B; ei[l]! += x * B + y * A; }
+            if (D) { const A = Vr[v]!, B = Vi[v]!; er[nv + d]! += x * A - y * B; ei[nv + d]! += x * B + y * A; }
+          }
+        }
+        for (let i = 0; i < nr; i++) { let x = 0, y = 0; for (let j = 0; j < nr; j++) { const a = law.re[nr * i + j]!, b = law.im[nr * i + j]!; x += a * er[j]! - b * ei[j]!; y += a * ei[j]! + b * er[j]!; } sr[i] = wr * x - wi * y; si[i] = wr * y + wi * x; }
+        for (let a = 0; a < k; a++) {
+          const v = nComp * m.cells.conn[k * e + a]!, N = t.N[q * k + a]! * rho * w * w;
+          for (let d = 0; d < dim; d++) {
+            const g = G[dim * a + d]!, x = g * ir[d]!, y = g * ii[d]!;
+            if (S) for (let j = 0; j < dim; j++) { const l = row[j]![d]!; re[v + j]! += x * sr[l]! - y * si[l]!; im[v + j]! += x * si[l]! + y * sr[l]!; }
+            if (D) { re[v + dim]! += x * sr[nv + d]! - y * si[nv + d]!; im[v + dim]! += x * si[nv + d]! + y * sr[nv + d]!; }
+            if (S) { re[v + d]! -= N * (wr * Ur[d]! - wi * Ui[d]!); im[v + d]! -= N * (wr * Ui[d]! + wi * Ur[d]!); }
+          }
+        }
+      }
+    }
   }
-  return [...bad];
+  return { re, im };
+}
+
+/** Weight of each node in a mean over the body, the solid outside the layers. */
+export function bodyWeight(p: Pick<PiezoProblem, 'mesh' | 'solid'>, L: AbsorbingLayers): Float64Array {
+  const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], out = new Float64Array(m.nodes.length / dim), r = defaultRule(m.cells.type, 2), t = shapeTable(m.cells.type, r), X = new Float64Array(k * dim), G = new Float64Array(k * dim);
+  for (let e = 0; e < L.of.length; e++) if (p.solid[e] && L.of[e]! < 0) { gatherX(m.nodes, dim, m.cells.conn, e, k, X); let v = 0; for (let q = 0; q < r.n; q++) v += physGrad(t, q, X, dim, G) * r.wts[q]!; for (let a = 0; a < k; a++) out[m.cells.conn[k * e + a]!]! += v / k; }
+  return out;
+}
+
+/**
+ * Limits of the check. The field of an open body does not depend on the strength f of a layer that stands for the
+ * outside. LAYER_SLOPE: largest relative change of the displacement in the body, or of the power taken in, per relative
+ * change of f. A wave that comes back from the outer end, one that grows in the layer and a static field that reaches it
+ * all show there; against long layers of graded losses the error of the displacement stayed below the slope or near it.
+ * One case does not show: a wave with its energy against its phase that is absorbed all the same, from the wrong side.
+ * It brings power into the body. LAYER_BACK: largest share of the power that does so.
+ */
+export const LAYER_BACK = 1e-3, LAYER_SLOPE = 0.02;
+/** Layers through which power runs inwards; `power` = power into the body. */
+export function layersBack(sides: readonly LayerFlux[], power: number): string[] {
+  const P = Math.max(Math.abs(power), sides.reduce((a, o) => a + Math.abs(o.flux[0]!), 0));
+  return [...new Set(sides.filter((o) => o.flux.some((x) => x < -LAYER_BACK * P)).map((o) => o.id))];
 }

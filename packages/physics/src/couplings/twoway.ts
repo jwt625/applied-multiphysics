@@ -14,7 +14,7 @@ import type { CouplingNode, Mesh, RunContext, Solution, Spec, StudyNode } from '
 import type { CouplingImpl } from './core.ts';
 import { cellMask, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { bcsOf, cellProps, eigenStudy, physicsNode, q, qVec, specScope } from '../common/ctx.ts';
-import { shapeReasons } from '../coupled/cell-check.ts';
+import { materialOfCell, shapeReasons } from '../coupled/cell-check.ts';
 import { periodicOf, refuseUnusedStiffness, withNotes } from '../elastic/index.ts';
 import { layersOf } from '../coupled/layer.ts';
 import { isTurned } from '../coupled/periodic.ts';
@@ -38,13 +38,6 @@ import {
 export { PIEZO_NORMALIZATION, FSI_NORMALIZATION, materialTensor };
 
 // ------------------------------------------------------------------------------------------------ spec helpers
-
-/** Cell -> spec material index (cells without a material: -1). */
-function materialOfCell(spec: Spec, m: Mesh): Int32Array {
-  const owner = new Int32Array(m.entities.domains.length).fill(-1);
-  (spec.materials ?? []).forEach((mat, k) => { for (const d of selectEntities(m.entities, 'domains', mat.select)) owner[d] = k; });
-  return Int32Array.from(m.cells.domain, (d) => owner[d]!);
-}
 
 /** Elastic BCs of the spec as solver BCs (fixed, roller, free, pressure, boundary-load), as elastic/index.ts reads them. */
 export function solidBcsOf(spec: Spec, physicsId: string, mesh: Mesh): SolidBc[] {
@@ -259,7 +252,8 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
     if (driven) {
       if (strains.length) throw new Error('piezoelectric: thermal and moisture strains are constant in time and have no part in a frequency study');
       const freqs = ((cE.study.settings as { values?: unknown[] }).values ?? []).map((v, i) => q(spec, v, `${cE.study.id}.values[${i}]`));
-      const r = await solvePiezoDriven({ ...common, terminals, freqs, ...(length !== undefined ? { length } : {}), ...((a.node.settings as { stress?: boolean } | undefined)?.stress ? { stress: true } : {}), progress: (st, f) => cE.progress?.(st, f) });
+      const stress = (a.node.settings as { stress?: boolean | string[] } | undefined)?.stress;
+      const r = await solvePiezoDriven({ ...common, terminals, freqs, ...(length !== undefined ? { length } : {}), ...(stress ? { stress } : {}), progress: (st, f) => cE.progress?.(st, f) });
       return withNotes(r as Solution, said);
     }
     const sol = await solvePiezo({ ...common, floating, study, ...(strains.length ? { strains } : {}) });
@@ -318,7 +312,7 @@ export const TWOWAY_REGISTRATIONS: Registration[] = [
       crystals: crystalsSchema.optional(),
       euler: vector('1', 3).optional().meta({ description: 'advanced alternative to crystals: ZXZ Euler angles (phi, theta, psi), R = Rz(phi) Rx(theta) Rz(psi) maps crystal-frame to model-frame components, applied to every material' }),
       length: quantity('m', { gt: 0 }).optional().meta({ description: 'out-of-plane length of a 2D model: charges, currents, admittances and lumped elements belong to a device of this length (absent: results per metre)' }),
-      stress: z.boolean().optional().meta({ description: 'frequency study: also return the stress of the solid, complex components sxx_re, sxx_im, ... in the axes of the model (peak values, with the piezoelectric part and the losses). They take memory in 3D' }),
+      stress: z.union([z.boolean(), z.array(z.enum(['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'])).min(1)]).optional().meta({ description: 'frequency study: also return the stress of the solid, complex components sxx_re, sxx_im, ... in the axes of the model (peak values, with the piezoelectric part and the losses). true: all components; a list such as [sxx, syy]: only these, which saves memory in 3D' }),
     }),
     check: (n) => { const st = (n.settings ?? {}) as { euler?: unknown; crystals?: unknown }; return st.euler !== undefined && st.crystals !== undefined ? [{ path: ['settings'], message: 'give crystals or euler, not both' }] : []; } },
   { kind: 'coupling', type: 'acoustic-structure', owner: '@amp/physics', for: ['elastic', 'acoustics'],
