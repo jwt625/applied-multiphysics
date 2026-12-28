@@ -247,6 +247,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 10:24 PST: owner: when a solve ends, the model tree selects the node of the plot that comes into view. Added to lane first-compute.
 - 10:28 PST: progress table merged (PR 69, no release). Lane solver-levels proposes levels for 34 models; rules per kind were set today, after the numbers were known. Decided: a level comes from the mesh a visitor opens; small reflections are shown for information instead of left out; the hover counts the points per level; a cause is named only where the comparison proves it. A list of 72 more targets is being drawn up from the inventory (owner: 100 in total).
 - 10:33 PST: 72 more targets chosen, 100 in total: 32 small, 27 medium, 12 large, 1 very large. About 28 further distinct ones stay in reserve. First local build of results point by point over frequency shown to the owner.
+- 10:34 PST: mirror cell, engine part reported: crystals with turned permittivity in 3D light, leaning ellipses and wavy walls, potential that does not repeat; own tests pass, full suite and regression still running. Fault found: round leaning walls could turn a few cells over and the wave solver took them silently; models on main are being checked for it. Memory limit for the comparison runs raised to 4 GB, one at a time.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
