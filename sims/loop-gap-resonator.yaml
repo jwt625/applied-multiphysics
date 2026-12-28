@@ -1,0 +1,134 @@
+# Loop-gap resonator: a metal tube with one slot along its length, free in a round metal can. Sizes are the author's own design.
+# One quarter is solved, z > 0 and y > 0. Waves with the other symmetry about the plane y = 0 are left out; the lowest of them lie at 3.615 and 4.534 GHz.
+# Mesh (own runs 2026-12-28): the sharp edges of the slot decide. The frequency of the loop-gap wave is 4.357, 4.366, 4.369 and 4.370 GHz with cells of 1, 0.5, 0.35
+# and 0.25 mm at the slot, which leads to 4.372 GHz; the cells of this file are the second of these.
+schema: amp-spec/0
+id: loop-gap-resonator
+title: Loop-gap resonator
+description: "A metal tube, 20 mm long, with a 2 mm slot along its whole length, hangs in a round metal can. The current runs around the tube and the slot stores the charge, as a coil of one turn and a capacitor. At 4.37 GHz a quarter of all electric energy sits in the slot, and the magnetic field along the axis stays even to 5 percent over the middle 14 mm of the tube: the place for a sample. The wave below it, at 3.47 GHz, belongs to the can: only 4 percent of its electric energy sits in the slot, although the field is strongest there."
+params:
+  r_dom: {value: 30, unit: mm, description: "radius of the can"}
+  l_dom: {value: 60, unit: mm, description: "length of the can"}
+  r_t: {value: 5, unit: mm, description: "mean radius of the tube"}
+  w: {value: 2, unit: mm, description: "thickness of the wall of the tube"}
+  l: {value: 20, unit: mm, description: "length of the tube"}
+  g: {value: 2, unit: mm, range: [1, 4], description: "width of the slot"}
+  h: {value: 12, unit: mm, description: "largest cell"}
+  h_w: {value: 2.4, unit: mm, description: "cell size at the tube"}
+  h_s: {value: 0.5, unit: mm, description: "cell size at the slot"}
+  h_z: {value: 5, unit: mm, description: "height of the cells along the tube"}
+  h_tip: {value: 0.6, unit: mm, description: "height of the cells at the end of the tube"}
+geometry:
+  dim: 3
+  features:
+    - {id: can, type: circle, settings: {center: [0 mm, 0 mm], radius: r_dom}}
+    - {id: out, type: circle, settings: {center: [0 mm, 0 mm], radius: "r_t + w/2"}}
+    - {id: in, type: circle, settings: {center: [0 mm, 0 mm], radius: "r_t - w/2"}}
+    - {id: slot, type: rect, settings: {size: [10 mm, g], center: [5 mm, 0 mm]}}
+    - {id: half, type: rect, settings: {size: ["3*r_dom", "2*r_dom"], center: [0 mm, r_dom]}}
+    - {id: ring, type: difference, settings: {base: out, tools: [in, slot]}}
+    - {id: wall, type: intersection, settings: {inputs: [ring, half]}}
+    - {id: all, type: intersection, settings: {inputs: [can, half]}}
+    - {id: tube, type: difference, settings: {base: out, tools: [in]}}
+    - {id: gap, type: intersection, settings: {inputs: [tube, slot, half]}}
+    - {id: air, type: difference, settings: {base: all, tools: [wall, gap], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: 0 mm
+        layers:
+          - {id: low, thickness: "l/2 - 3[mm]", sketch: [air, wall, gap], dz: "h_z"}
+          - {id: ra, thickness: "2.2[mm]", sketch: [air, wall, gap], dz: "5*h_tip"}
+          - {id: rb, thickness: "0.6[mm]", sketch: [air, wall, gap], dz: "2*h_tip"}
+          - {id: rc, thickness: "0.2[mm]", sketch: [air, wall, gap], dz: "h_tip"}
+          - {id: sa, thickness: "0.2[mm]", sketch: [air, wall, gap], dz: "h_tip"}
+          - {id: sb, thickness: "0.6[mm]", sketch: [air, wall, gap], dz: "2*h_tip"}
+          - {id: sc, thickness: "2.2[mm]", sketch: [air, wall, gap], dz: "5*h_tip"}
+          - {id: up, thickness: "l_dom/2 - l/2 - 3[mm]", sketch: [air, wall, gap], dz: "2*h_z"}
+materials:
+  - {id: vac, label: "Vacuum", override: {eps_r: 1, mu_r: 1}, select: ['dom:air.low', 'dom:air.ra', 'dom:air.rb', 'dom:air.rc', 'dom:air.sa', 'dom:air.sb', 'dom:air.sc', 'dom:air.up', 'dom:wall.sa', 'dom:wall.sb', 'dom:wall.sc', 'dom:wall.up', 'dom:gap.low', 'dom:gap.ra', 'dom:gap.rb', 'dom:gap.rc', 'dom:gap.sa', 'dom:gap.sb', 'dom:gap.sc', 'dom:gap.up']}
+physics:
+  - id: w
+    type: emw
+    select: ['dom:air.low', 'dom:air.ra', 'dom:air.rb', 'dom:air.rc', 'dom:air.sa', 'dom:air.sb', 'dom:air.sc', 'dom:air.up', 'dom:wall.sa', 'dom:wall.sb', 'dom:wall.sc', 'dom:wall.up', 'dom:gap.low', 'dom:gap.ra', 'dom:gap.rb', 'dom:gap.rc', 'dom:gap.sa', 'dom:gap.sb', 'dom:gap.sc', 'dom:gap.up']
+    bcs:
+      - {id: metal, type: pec, label: "Metal: can, lid and tube", select: ['bnd:can.edge.low', 'bnd:can.edge.ra', 'bnd:can.edge.rb', 'bnd:can.edge.rc', 'bnd:can.edge.sa', 'bnd:can.edge.sb', 'bnd:can.edge.sc', 'bnd:can.edge.up', 'bnd:air.up.top', 'bnd:gap.up.top', 'bnd:wall.up.top', 'bnd:wall.rc.top', 'bnd:out.edge.low#1', 'bnd:in.edge.low#1', 'bnd:slot.top.low', 'bnd:out.edge.ra#1', 'bnd:in.edge.ra#1', 'bnd:slot.top.ra', 'bnd:out.edge.rb#1', 'bnd:in.edge.rb#1', 'bnd:slot.top.rb', 'bnd:out.edge.rc#1', 'bnd:in.edge.rc#1', 'bnd:slot.top.rc']}
+      - {id: plane, type: pec, label: "Mirror plane through the slot", select: ['bnd:half.bottom']}
+      - {id: mid, type: pmc, label: "Mirror plane at half height", select: ['bnd:air.low.bottom', 'bnd:gap.low.bottom']}
+mesh: {size: {hmax: h, grading: 0.4}, refine: [{select: ['bnd:out.edge', 'bnd:in.edge'], h: h_w}, {select: ['bnd:slot.top'], h: h_s}]}
+studies:
+  - {id: modes, type: eigen, physics: [w], settings: {nModes: 3}}
+views:
+  geometry: {camera: {from: [0.8, -1.5, 0.75]}, rest: outline}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+  evaluations:
+    - id: ev_f
+      data: sol
+      steps: first
+      items:
+        - {id: f_can, type: global, expr: w.f_0, unit: GHz, label: "wave of the can"}
+        - {id: f_gap, type: global, expr: w.f_1, unit: GHz, label: "loop-gap wave"}
+        - {id: f_2, type: global, expr: w.f_2, unit: GHz, label: "third wave"}
+    - id: ev_e
+      data: sol
+      steps: 1
+      items:
+        - {id: share, type: integral, expr: "w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2", over: ['dom:gap.low', 'dom:gap.ra', 'dom:gap.rb', 'dom:gap.rc'], unit: "V^2*m", label: "loop-gap wave: share of the electric energy in the slot (the whole is 1)"}
+  tables:
+    - {id: tbl_f, from: ev_f}
+    - {id: tbl_e, from: ev_e}
+  plots:
+    - id: gap_cut
+      type: plot3d
+      label: "Electric field of the loop-gap wave, cut through the slot"
+      data: sol
+      steps: 1
+      view: {camera: {from: [0.8, -1.5, 0.75]}}
+      items:
+        - {id: gap_cut_s, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 3500 V/m}, normal: y, at: [0.2 mm]}
+    - id: gap_top
+      type: plot3d
+      label: "Electric field of the loop-gap wave at half height, seen from above"
+      data: sol
+      steps: 1
+      view: {camera: {from: [0.2, -0.7, 1.6]}}
+      items:
+        - {id: gap_top_s, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 3500 V/m}, normal: z, at: [0.2 mm]}
+    - id: can_cut
+      type: plot3d
+      label: "Electric field of the wave of the can, cut through the slot; colours end at 1000 V/m"
+      data: sol
+      steps: 0
+      view: {camera: {from: [0.8, -1.5, 0.75]}}
+      items:
+        - {id: can_cut_s, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 1000 V/m}, normal: y, at: [0.2 mm]}
+    - id: can_top
+      type: plot3d
+      label: "Electric field of the wave of the can at half height, seen from above; colours end at 1000 V/m"
+      data: sol
+      steps: 0
+      view: {camera: {from: [0.2, -0.7, 1.6]}}
+      items:
+        - {id: can_top_s, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 1000 V/m}, normal: z, at: [0.2 mm]}
+provenance:
+  values:
+    params.r_dom: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.l_dom: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_t: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.l: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.g: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_w: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_s: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_z: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_tip: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.vac.override.eps_r: {basis: user, date: 2026-12-28, note: "empty can: vacuum"}
+    materials.vac.override.mu_r: {basis: user, date: 2026-12-28, note: "empty can: vacuum"}
+assumptions:
+  - {text: "Metal without loss, and no loop that feeds the wave", paths: [physics.w.bcs]}
+  - {text: "The tube floats in the can; a real one needs a holder", paths: [geometry]}
+  - {text: "The edges of the slot are sharp; the frequency with round ones was not calculated", paths: [geometry]}
+missing: []
