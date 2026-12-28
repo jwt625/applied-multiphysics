@@ -63,15 +63,15 @@ results:
     - {id: tbl, from: ev}
     - {id: tbl_sweep, from: ev_sweep}
   plots:
+    - id: current_voltage
+      type: plot1d
+      items:
+        - {id: J_curve, type: tablegraph, table: tbl_sweep, columns: [logJ_V]}
     - id: potential
       type: plot2d
       data: sol
       items:
         - {id: psi_surf, type: surface, expr: sd.psi, unit: V}
-    - id: current_voltage
-      type: plot1d
-      items:
-        - {id: J_curve, type: tablegraph, table: tbl_sweep, columns: [logJ_V]}
 provenance:
   values:
     params.Va: {basis: benchmark, source: "DEVSIM 2.11.2 (Apache-2.0), examples/diode/diode_1d.py L46-52", date: 2026-12-27, note: "first step of its ramp to 0.5 V"}

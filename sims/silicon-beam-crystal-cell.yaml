@@ -91,10 +91,6 @@ results:
   tables:
     - {id: tbl_k, from: ev_k}
   plots:
-    - id: bands
-      type: plot1d
-      label: Bands along the beam, and the light line
-      items: [{id: b, type: tablegraph, table: tbl_k}]
     - id: mode_1
       type: plot3d
       label: Band 1, five cells
@@ -102,6 +98,10 @@ results:
       steps: 0
       view: {hide: ['dom:gap', 'dom:cell']}
       items: [{id: m1, type: surface, expr: em.E_re.y, unit: V/m, colormap: balance}]
+    - id: bands
+      type: plot1d
+      label: Bands along the beam, and the light line
+      items: [{id: b, type: tablegraph, table: tbl_k}]
     - id: mode_6
       type: plot3d
       label: Band 6, five cells

@@ -49,6 +49,7 @@ results:
     - {id: sol_s, type: solution, data: s}
     - {id: above, type: cutpoint, data: sol_s, points: [{value: [0.25, 0.5], unit: um}]}
     - {id: below, type: cutpoint, data: sol_s, points: [{value: [0.25, -0.8], unit: um}]}
+    - {id: middle, type: cutline, data: sol_s, from: ["w/2", "-t_film - d_air - d_pml"], to: ["w/2", "d_air + d_pml"], n: 200}
   evaluations:
     - id: ev_s
       data: sol_s
@@ -58,6 +59,11 @@ results:
   tables:
     - {id: tbl_s, from: ev_s}
   plots:
+    - id: middle_line
+      type: plot1d
+      label: Total electric field across the film, one moment
+      items:
+        - {id: middle_curve, type: linegraph, data: middle, x: arc, expr: w.Ez_re, unit: V/m}
     - id: Ez_field
       type: plot2d
       label: Total electric field, one moment

@@ -71,15 +71,15 @@ results:
   tables:
     - {id: tbl_std1, from: ev_std1}
   plots:
+    - id: top_profile
+      type: plot1d
+      items:
+        - {id: uz_top, type: linegraph, data: top_line, x: arc, expr: solid.u.z, unit: nm}
     - id: uz_map
       type: plot2d
       data: sol_std1
       items:
         - {id: uz_surf, type: surface, expr: solid.u.z, unit: nm}
-    - id: top_profile
-      type: plot1d
-      items:
-        - {id: uz_top, type: linegraph, data: top_line, x: arc, expr: solid.u.z, unit: nm}
 provenance:
   values:
     params.a: {basis: user, date: 2026-11-18, note: "illustrative modelling input (3 um pad), not from a paper"}

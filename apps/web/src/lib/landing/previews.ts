@@ -24,8 +24,10 @@ export interface PreviewEntry {
 	status?: string;
 	cells?: number;
 	solveMs?: number;
-	/** plot or field shown in the result image, as scripts/previews.ts names it ('1D plot ...' = line plot) */
-	resultView?: string;
+	/** plot group of the result picture: the first of the model, which the first Compute opens */
+	plot?: string;
+	/** it is a line plot */
+	line?: boolean;
 }
 
 export interface PreviewManifest {
@@ -53,4 +55,4 @@ export function defaultView(p: PreviewEntry | null): View | null {
 /** models whose brightest part lies in the lower right corner of the picture, under the icon plate of the card */
 const LOW_RIGHT = new Set(['hot-arm-actuator']);
 /** drawn smaller, above the icon plate: line plots (axis labels along the lower edge) and the models of LOW_RIGHT */
-export const abovePlate = (id: string, p: PreviewEntry | null, v: View | null): boolean => LOW_RIGHT.has(id) || (v === 'result' && /^1D plot\b/.test(p?.resultView ?? ''));
+export const abovePlate = (id: string, p: PreviewEntry | null, v: View | null): boolean => LOW_RIGHT.has(id) || (v === 'result' && !!p?.line);

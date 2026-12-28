@@ -5,12 +5,13 @@
 // _headers rules on a free port in 47431-47439, opens /workbench?sim=<id> per sim in a fresh context (800 x 600 CSS px,
 // deviceScaleFactor 2), hides everything but the graphics stage with an injected stylesheet (no app change), shoots
 // geometry / mesh, runs Compute (retry with the paired case filling N/A properties when the first run is unavailable),
-// shoots the result. The three shots of a sim are cropped to the union of their content boxes (4:3, margin) and
+// shoots what is then in view: the first plot of the model, as for a visitor. The three shots of a sim are cropped to the union of their content boxes (4:3, margin) and
 // encoded 480 x 360 WebP in the browser (PNG when the browser gives no WebP).
 // Output: static/previews/<id>-{geom,mesh,result}.<webp|png>, manifest src/lib/landing/previews.json (sha256 of the
 // sims file + generator version, hash of the material values used and engine version per sim (preview-inputs.ts): a sim
 // with unchanged file and materials is skipped), log logs/previews-<ts>.json.
 // Usage: nice -n 10 node --max-old-space-size=1536 scripts/previews.ts [--force] [--only id1,id2] [--measured] [--port 47431]
+//   --check   writes no picture: is the one on the card what one Compute opens? Exit 1 when one differs
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
@@ -18,6 +19,7 @@ import { readFile, readdir, stat, mkdir, writeFile, rm } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path';
 import { MEASURED_MODELS } from '../src/lib/library/measured-facts.ts';
 import { GEN, engineNow, materialsHash, readMaterial, simHash, staleReason } from './preview-inputs.ts';
+import { differ, uri } from './landing-view.ts';
 import { chromium, type Browser, type Page } from 'playwright-core';
 
 const W = 480, H = 360;
@@ -33,7 +35,7 @@ const logFile = join(repo, 'logs', `previews-${ts}.json`);
 const SHELL = `${process.env.HOME}/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
 
 const arg = (k: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
-const FORCE = process.argv.includes('--force');
+const CHECK = process.argv.includes('--check'), FORCE = CHECK || process.argv.includes('--force');
 const ONLY = (arg('--only') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 const portFree = (p: number) => { try { execSync(`lsof -iTCP:${p} -sTCP:LISTEN -n -P`, { stdio: 'pipe' }); return false; } catch { return true; } };
 const port = arg('--port') ? Number(arg('--port')) : [47431, 47432, 47433, 47434, 47435, 47436, 47437, 47438, 47439].find(portFree);
@@ -69,7 +71,7 @@ const origin = `http://127.0.0.1:${port}`;
 
 // ---- capture state: the graphics stage fills the window; toolbar, footer, colorbar, badges, notes, progress hidden;
 // the overlay text of the canvases (probe / peak markers and labels, cut-line guides, drag handles; SVG in Canvas2D and
-// Canvas3D) and the 3D axis triad hidden. A shown 1D plot group (.g1, thin models) fills the window instead, without its header and legend bar,
+// Canvas3D) and the 3D axis triad hidden. A shown 1D plot group (.g1) fills the window instead, without its header and legend bar,
 // below a 50 px top inset (the landing card's G / M / R tabs sit there, not on the y-axis ticks).
 const CSS = `
 .gfx { position: fixed !important; inset: 0 !important; z-index: 2147483000 !important; }
@@ -80,25 +82,12 @@ const CSS = `
 .g1 .g1h, .g1 .lp .bar, .g1 .p1 .badge, .g1 .p1 .errs { display: none !important; }
 .g1 .g1b { position: absolute !important; inset: 50px 0 0 0 !important; }
 `;
-/** a 2D model whose mesh box is longer than this (either way) shows its result as a 1D line plot */
-const THIN = 4;
-/** couplings that run one way (C11): the result view shows the last physics of their chain */
-const SEQUENTIAL = ['joule-heating', 'thermal-expansion', 'thermo-optic', 'electro-optic', 'moisture-swelling'];
-/** capture-only result views (applied to the page's model, never written to the sims file), chosen by looking at
- *  both candidates at card size (DevLog-030) */
-// 2026-11-07: gaas-microdisk-om compared (breathing-mode |u| with deformation vs the spec's optical E_r plot): the
-// optical WGM reads better at card size, so no override is set
-const RESULT_VIEW: Record<string, { node: Record<string, unknown>; why: string }> = {};
-
 type View = 'geom' | 'mesh' | 'result';
-type O = Record<string, unknown>;
 type Hook = {
-	session: { status: string; fresh: boolean; reasons: string[]; error: string; useCase: boolean; caseInfo: { id: string } | null; meshInfo: { cells: number } | null; lastOutcomeMs: number; requestCompute(): void;
-		mesh: { dim: number; axisym?: boolean; nodes: Float64Array } | null; solution: { fields: Array<{ name: string; physics?: string }> } | null;
-		model: { data: O | null; apply(patch: unknown[], reason?: string): Promise<unknown> } };
-	setMode(m: string): void; showPlot(id: string): { ok: boolean; message?: string };
+	session: { status: string; fresh: boolean; reasons: string[]; error: string; useCase: boolean; caseInfo: { id: string } | null; meshInfo: { cells: number } | null; lastOutcomeMs: number; requestCompute(): void };
+	setMode(m: string): void; plots: { plot2d: string | null; plot1d: string | null; pane: string; shown: string; node: string };
 };
-interface Entry { hash: string; materials: string; engine: string; date: string; files: Record<View, string | null>; missing?: Partial<Record<View, string>>; status?: string; cells?: number; solveMs?: number; caseFilled?: string; resultView?: string }
+interface Entry { hash: string; materials: string; engine: string; date: string; files: Record<View, string | null>; missing?: Partial<Record<View, string>>; status?: string; cells?: number; solveMs?: number; caseFilled?: string; plot?: string; line?: boolean }
 interface Manifest { format: 'amp-previews/0'; size: [number, number]; sims: Record<string, Entry> }
 
 const manifest: Manifest = await readFile(manifestFile, 'utf8').then((t) => JSON.parse(t) as Manifest, () => ({ format: 'amp-previews/0', size: [W, H], sims: {} }));
@@ -184,96 +173,21 @@ async function encode(shots: Partial<Record<View, Buffer>>, crop = true): Promis
 	return { ext: r.ext, data: Object.fromEntries(Object.entries(r.out).map(([k, v]) => [k, Buffer.from(v, 'base64')])), box: r.box };
 }
 
-/** `why`: how `pick` was chosen ('last': the group of the last physics of the coupling chain; 'first3d': the first 3D
- *  plot group with a surface or volume item; null: no group picked, the workbench's default result view) */
-interface Plan { last: string | null; pick: string | null; why: 'last' | 'first3d' | null; thin: boolean; aspect: number; plot1d: string | null; cutline: string | null; expr: string | null; unit: string | null; lo: number[]; hi: number[]; axisym: boolean }
-/** what the result view shows: the last physics of a one-way coupling chain (its first 2D plot group); thin 2D models a
- *  line plot; a 3D mesh its first 3D plot group with a surface or volume item (the last physics of a chain first) */
-function resultPlan(p: Page, measured: boolean): Promise<Plan> {
-	return p.evaluate((a) => {
-		const s = (window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.session;
-		const d = (s.model.data ?? {}) as { couplings?: O[]; physics?: O[]; results?: { plots?: O[]; datasets?: O[] } };
-		const plots = (d.results?.plots ?? []).filter((g) => g.enabled !== false);
-		const seq = (d.couplings ?? []).filter((c) => a.seqTypes.includes(String(c.type)));
-		const froms = new Set(seq.map((c) => String(c.from)));
-		// checked against measured data: the model's own first plot shows the measured quantity or the closest field
-		const last = !a.measured && seq.length ? (seq.map((c) => String(c.to)).find((t) => !froms.has(t)) ?? String(seq.at(-1)!.to)) : null;
-		const m = s.mesh;
-		const three = !!m && m.dim === 3;
-		// 2D: the first surface item; 3D: the first surface or volume item (the 3D view colours a volume's exterior)
-		const surf = (g: O) => ((g.items as O[] | undefined) ?? []).find((i) => i.enabled !== false && (i.type === 'surface' || (three && (i.type === 'volume' || i.type === 'slice')))) ?? null;
-		const p2 = plots.filter((g) => g.type === (three ? 'plot3d' : 'plot2d') && g.enabled !== false && surf(g));
-		const pick = last ? (p2.find((g) => String(surf(g)!.expr).includes(`${last}.`)) ?? null) : null;
-		const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
-		if (m && m.dim === 2) for (let i = 0; i < m.nodes.length; i += 2) for (let k = 0; k < 2; k++) { const v = m.nodes[i + k]!; if (v < lo[k]!) lo[k] = v; if (v > hi[k]!) hi[k] = v; }
-		const w = hi[0]! - lo[0]!, h = hi[1]! - lo[1]!;
-		const aspect = m && m.dim === 2 && w > 0 && h > 0 ? Math.max(w / h, h / w) : 1;
-		const shown = pick ?? p2[0] ?? null;
-		// no 2D plot group: a magnitude field when the module has one (modes: normE; a TM mode's first component is ~0), else the first field
-		const f0 = s.solution?.fields?.find((f) => f.name === 'normE') ?? s.solution?.fields?.[0];
-		const ph = f0?.physics ?? String((d.physics ?? [])[0]?.id ?? '');
-		const expr = shown ? String(surf(shown)!.expr) : f0 && ph ? `${ph}.${f0.name}` : null;
-		const unit = shown && surf(shown)!.unit ? String(surf(shown)!.unit) : null;
-		// a map over two swept parameters or a radiation pattern as the first plot is what the model is about
-		const map = plots[0]?.type === 'plot1d' && ((plots[0].items as O[] | undefined) ?? []).some((i) => ((i.type === 'tablegraph' && i.as === 'map') || i.type === 'farfield') && i.enabled !== false);
-		return {
-			last, pick: pick ? String(pick.id) : three && p2[0] ? String(p2[0].id) : null, why: (pick ? 'last' : three && p2[0] ? 'first3d' : null) as 'last' | 'first3d' | null, thin: a.measured ? plots[0]?.type === 'plot1d' : map || aspect > a.thin, aspect,
-			plot1d: String(plots.find((g) => g.type === 'plot1d' && g.enabled !== false)?.id ?? '') || null,
-			cutline: String((d.results?.datasets ?? []).find((x) => x.type === 'cutline')?.id ?? '') || null,
-			expr, unit, lo, hi, axisym: !!m?.axisym,
-		};
-	}, { seqTypes: SEQUENTIAL, thin: THIN, measured });
-}
-/** 1D line plot of a thin model: the spec's plot1d group, else a group over its cut line, else (capture only, never
- *  written to the sims file) a cut line along the long axis (axisymmetric: the radius) at mid-height of the mesh box */
-async function linePlot(p: Page, plan: Plan): Promise<{ png: Buffer; view: string } | { error: string }> {
-	let gid = plan.plot1d, view = `1D plot ${plan.plot1d} (spec)`;
-	if (!gid) {
-		if (!plan.expr) return { error: 'no expression for a line plot' };
-		const r = await p.evaluate(async ({ plan }) => {
-			const s = (window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.session;
-			const d = (s.model.data ?? {}) as { results?: { plots?: O[]; datasets?: O[] } };
-			const patch: O[] = [];
-			const res = d.results;
-			let ds = plan.cutline;
-			const dsets = res?.datasets ?? [];
-			const sol = String(dsets.find((x) => x.type === 'solution')?.id ?? '');
-			if (!ds) {
-				if (!sol) return { error: 'no solution dataset' };
-				const [x0, y0] = plan.lo, [x1, y1] = plan.hi;
-				const wide = plan.axisym || x1! - x0! >= y1! - y0!;
-				const e = 1e-6 * Math.max(x1! - x0!, y1! - y0!);
-				const q = (v: number) => `${Number(v.toPrecision(12))} m`;
-				const ym = (y0! + y1!) / 2, xm = (x0! + x1!) / 2;
-				ds = 'preview_cln';
-				const node = { id: ds, type: 'cutline', data: sol, from: wide ? [q(x0! + e), q(ym)] : [q(xm), q(y0! + e)], to: wide ? [q(x1! - e), q(ym)] : [q(xm), q(y1! - e)], n: 200 };
-				patch.push(res?.datasets ? { op: 'add', path: '/results/datasets/-', value: node } : { op: 'add', path: '/results/datasets', value: [node] });
-			}
-			const g = { id: 'preview_1d', type: 'plot1d', items: [{ id: 'preview_lg', type: 'linegraph', data: ds, x: 'arc', expr: plan.expr, ...(plan.unit ? { unit: plan.unit } : {}) }] };
-			patch.push(res?.plots ? { op: 'add', path: '/results/plots/-', value: g } : { op: 'add', path: '/results/plots', value: [g] });
-			if (!res) return { error: 'spec has no results section' };
-			await s.model.apply(patch, 'preview capture: 1D line plot (not saved)');
-			return { gid: g.id, made: !plan.cutline };
-		}, { plan });
-		if ('error' in r) return { error: String(r.error) };
-		gid = r.gid;
-		view = `1D plot of ${plan.expr} over ${r.made ? `a capture-only cut line along the ${plan.axisym ? 'radius' : 'long axis'} (mid-height)` : `cut line ${plan.cutline} (spec)`}`;
-	}
+/** The view that Compute opened: the plot group in view (none: the quick view of a model without plots). */
+const opened = (p: Page): Promise<{ plot: string | null; line: boolean; tree: string }> => p.evaluate(() => { const v = (window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.plots, line = v.pane === '1d' && !!v.plot1d; return { plot: line ? v.plot1d : v.plot2d, line, tree: v.node === v.shown && !!document.querySelector('.tree [aria-selected=true]') ? '' : `the tree selects ${v.node}, in view is ${v.shown}` }; });
+/** the open 1D plot group alone; larger type at the card size: it is shot at the output size */
+async function linePlot(p: Page): Promise<{ png: Buffer } | { error: string }> {
 	// a graph over a sweep needs every point solved and evaluated, not only the first
 	try {
 		await p.waitForFunction(() => { const w = ((window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.session as unknown as { sweep: { done: number; points: Array<{ status: string; evals?: unknown }> } | null }).sweep; return !w || (w.done >= w.points.length && w.points.every((x) => x.evals || x.status !== 'solved')); }, null, { timeout: SOLVE_MS, polling: 250 });
 	} catch { return { error: 'the sweep did not finish' }; }
-	const ok = await p.evaluate((id) => (window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.showPlot(id), gid);
-	if (!ok.ok) return { error: ok.message ?? 'showPlot failed' };
-	// larger type at the card size: the 1D view is shot at the output size
 	await p.setViewportSize({ width: W, height: H });
 	try {
 		await p.waitForFunction(() => !!document.querySelector('.g1 .p1 canvas, .g1 .p1 .sm') || /^(?!evaluating)./.test(document.querySelector('.g1 .p1 .msg')?.textContent?.trim() ?? ''), null, { timeout: 30000 });
 	} catch { return { error: '1D plot did not render' }; }
 	await settle(p);
 	const msg = await p.evaluate(() => document.querySelector('.g1 .p1 .msg')?.textContent?.trim() ?? '');
-	if (msg) return { error: `1D plot: ${msg.slice(0, 160)}` };
-	return { png: await p.screenshot(), view };
+	return msg ? { error: `1D plot: ${msg.slice(0, 160)}` } : { png: await p.screenshot() };
 }
 
 let done = 0, skipped = 0, failed = 0;
@@ -296,7 +210,7 @@ for (const id of todo) {
 	const missing: Partial<Record<View, string>> = {};
 	let caseFilled: string | undefined;
 	let line1d: Buffer | null = null;
-	let resultView: string | undefined;
+	let resultView: Pick<Entry, 'plot' | 'line'> = {};
 	try {
 		await p.goto(`${origin}/workbench?sim=${encodeURIComponent(id)}`, { waitUntil: 'load' });
 		await p.waitForFunction(() => { const s = (window as unknown as { __ampWorkbench?: Hook }).__ampWorkbench?.session; return !!s?.meshInfo || s?.status === 'error'; }, null, { timeout: 60000 });
@@ -325,26 +239,17 @@ for (const id of todo) {
 		}
 		rec.status = st.status; rec.solveMs = st.ms; rec.wallMs = st.wall;
 		if (st.status === 'solved') {
-			const plan = await resultPlan(p, /^# eval: \[MEAS-/m.test(text));
-			const ov = RESULT_VIEW[id];
-			if (ov) {
-				await p.evaluate(async (node) => { const s = (window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.session; await s.model.apply([{ op: 'add', path: '/results/plots/-', value: node }], 'preview capture: result view (not saved)'); }, ov.node);
-				plan.pick = String(ov.node.id);
-				plan.thin = false;
-			}
-			rec.plan = plan;
-			if (plan.pick) await p.evaluate((id) => (window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.showPlot(id), plan.pick);
-			await p.evaluate(() => (window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.setMode('results'));
+			// the picture is what a visitor sees after one Compute: the first plot of the model (state/study-results.ts openingPlot)
 			await settle(p);
 			await wait(500);
+			const view = await opened(p); rec.tree = view.tree;
+			const line = view.line ? await linePlot(p) : null;
 			// a field the viewer cannot draw shows a notice instead of a plot (hidden by the capture CSS): no result image
-			const notice = await p.evaluate(() => document.querySelector('.gfx .unav')?.textContent?.trim().replace(/\s+/g, ' ') ?? '');
-			const line = plan.thin ? await linePlot(p, plan) : null;
-			if (line && 'png' in line) { line1d = line.png; resultView = line.view; }
+			const notice = line ? ('error' in line ? line.error : '') : await p.evaluate(() => document.querySelector('.gfx .unav')?.textContent?.trim().replace(/\s+/g, ' ') ?? '');
+			if (notice) missing.result = `not drawable: ${notice.slice(0, 160)}`;
 			else {
-				if (line) rec.line1d = line.error;
-				if (notice) missing.result = `not drawable: ${notice.slice(0, 160)}`;
-				else { shots.result = await p.screenshot(); resultView = ov ? `capture-only plot: ${ov.why}` : plan.pick && plan.why === 'last' ? `plot ${plan.pick} (last physics of the coupling chain: ${plan.last})` : plan.pick && plan.why === 'first3d' ? `plot ${plan.pick} (first 3D plot group)` : 'default result view of the workbench'; }
+				if (line && 'png' in line) line1d = line.png; else shots.result = await p.screenshot();
+				if (view.plot) resultView = { plot: view.plot, ...(line ? { line: true } : {}) };
 			}
 		} else missing.result = st.status === 'unavailable' ? `unavailable: ${st.reasons.join('; ').slice(0, 300)}` : `error: ${(st.error || '').slice(0, 300)}`;
 	} catch (e) {
@@ -358,6 +263,14 @@ for (const id of todo) {
 		const { ext, data, box } = await encode(shots);
 		// the 1D plot is a full 4:3 window shot: scaled, not cropped to the geometry
 		if (line1d) data.result = (await encode({ result: line1d }, false)).data.result;
+		if (CHECK) {
+			// nothing is written: the picture of this run against the one on the card
+			const old = await readFile(join(outDir, prev?.files.result ?? '')).catch(() => null), d = old && data.result ? await differ(enc, uri(old, 'webp'), uri(data.result, 'webp')) : 255;
+			const no = [missing.result, String(rec.tree ?? ''), resultView.plot !== prev?.plot ? `plot ${resultView.plot}, on the card ${prev?.plot}` : '', d > 5 ? `the drawing differs by ${d.toFixed(1)} of 255, limit 5` : ''].filter(Boolean);
+			console.log(`${no.length ? 'DIFFERS' : 'same'} ${id}: ${resultView.plot}, drawing ${d.toFixed(1)}${no.map((x) => `\n  ${x}`).join('')}`);
+			if (no.length) { failed++; process.exitCode = 1; } else done++;
+			continue;
+		}
 		rec.cropBox = box.map((x) => Math.round(x));
 		for (const v of ['geom', 'mesh', 'result'] as const) {
 			// remove only this generator's own earlier image of the view (other format or a view that is now missing)
@@ -373,7 +286,7 @@ for (const id of todo) {
 	if (typeof rec.cells === 'number') entry.cells = rec.cells;
 	if (typeof rec.solveMs === 'number') entry.solveMs = Math.round(rec.solveMs);
 	if (caseFilled) entry.caseFilled = caseFilled;
-	if (resultView && files.result) entry.resultView = resultView;
+	if (files.result) Object.assign(entry, resultView);
 	manifest.sims[id] = entry;
 	rec.files = files; rec.missing = missing; rec.caseFilled = caseFilled ?? null; rec.ms = Date.now() - t0; rec.pageErrors = errors.slice(0, 8);
 	(log.sims as Record<string, unknown>)[id] = rec;
@@ -388,4 +301,4 @@ await browser.close();
 server.close();
 log.summary = { captured: done, skipped, failed, total: todo.length };
 await writeFile(logFile, JSON.stringify(log, null, 1));
-console.log(`captured ${done}, skipped ${skipped}, failed ${failed} of ${todo.length}; log ${logFile.slice(repo.length)}`);
+console.log(`${CHECK ? 'same' : 'captured'} ${done}, skipped ${skipped}, failed ${failed} of ${todo.length}; log ${logFile.slice(repo.length)}`);

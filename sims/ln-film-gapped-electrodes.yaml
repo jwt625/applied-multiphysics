@@ -71,6 +71,15 @@ results:
   tables:
     - {id: tbl_Y, from: ev_Y}
   plots:
+    - id: film_moves
+      type: plot3d
+      data: sol_f
+      steps: {values: [6.5825], unit: GHz}
+      label: "Motion at the main resonance, 1 V, drawn 100000 times larger"
+      view: {hide: ['dom:air'], camera: {from: [0, -0.02, 1], zoom: 1.6}}
+      items:
+        - {id: u_s, type: surface, expr: solid.normu, unit: pm}
+        - {id: u_d, type: deformation, expr: solid.u_im, scale: 100000}
     - id: spectrum
       type: plot1d
       data: sol_f
@@ -91,15 +100,6 @@ results:
       label: "Thickness motion of the upper face along the film, 1 V"
       items:
         - {id: uy_top, type: linegraph, x: arc, expr: "sqrt(solid.u_re.y^2 + solid.u_im.y^2)", unit: pm, label: up and down}
-    - id: film_moves
-      type: plot3d
-      data: sol_f
-      steps: {values: [6.5825], unit: GHz}
-      label: "Motion at the main resonance, 1 V, drawn 100000 times larger"
-      view: {hide: ['dom:air'], camera: {from: [0, -0.02, 1], zoom: 1.6}}
-      items:
-        - {id: u_s, type: surface, expr: solid.normu, unit: pm}
-        - {id: u_d, type: deformation, expr: solid.u_im, scale: 100000}
     - id: potential
       type: plot3d
       data: sol_f

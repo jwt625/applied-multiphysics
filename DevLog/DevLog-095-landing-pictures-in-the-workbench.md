@@ -101,3 +101,26 @@ Proposal, not built, for the owner to decide: the first Compute opens the plot o
 | wave-machine-meander | Wave 1, movement | field normU at k band 1: 12.62 Hz |
 | wave-ring | Wave 1, movement | field normU at k band 1: 9.48 Hz |
 | waveguide-heater-to | E_map | field ht.T at 2.45 |
+
+## First Compute opens the plot of the card (2026-12-28 10:22)
+Owner, 2026-12-28: yes. Count on 0.2.15: 205 listed models; the card shows the first plot of the model file in 65, another saved plot in 27, a line made for the card in 5, the quick view of the first field in 108.
+
+Plan
+1. One rule for both sides: the first plot of the model file is the picture of the model. The 27 other plots move to the front, the 5 lines become saved plots. No physics, mesh or value changes.
+2. Workbench: the first solve opens that plot (already so for models with measured data and for driven 3D waves). When the default run does not answer for it, its study is selected in the list from the start. A plot or study picked before, a plot in the link and every later Compute stay as they were.
+3. The card script presses Compute once and takes what comes; its own rules for choosing a plot go.
+4. Test: the card was made from the first plot of the model file, and Compute answers for it. Browser check: card against the workbench.
+
+- [x] models
+- [x] workbench
+- [ ] card script, cards
+- [ ] tests and browser check
+
+Added by the owner on 2026-12-28: the tree selects the node of the plot that a solve brings into view.
+- Rule in `state/tree-follow.ts`, applied by `treeToPlot()` in Workbench.svelte: after a solve has placed its plot, when a growing curve comes forward, and when the plot is set to none (then the solution of the solved study is selected, else the study). The rows above open, only the tree scrolls, no pane opens on a phone.
+- A row that the visitor picks during the run stays selected, also when the run then opens a plot. While text is typed or a setting has the focus the selection does not move, and it does not move later either.
+- A plot picked before anything is solved selects the study it reads, so that Compute can answer for it.
+
+Findings (2026-12-28 10:29)
+- No model without measured data needs another study than the default run. Among the measured ones, nitride-loaded-ln-mzm (std1) and silica-offset-bend (tm_bend) open with the study of their first plot chosen, as before.
+- glass-disc-two-wires: its card showed the wave straight from the source, its first plot the directions one by one. The straight wave is now a saved plot and comes first.
