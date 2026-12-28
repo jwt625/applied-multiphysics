@@ -140,6 +140,10 @@ test('in a model: stated values or the library index, its orientation, and what 
   const box = { crystals: y, settings: { nModes: 4 }, bcs: [{ id: 'w', type: 'pec', select: ['bnd:cell.left', 'bnd:cell.right', 'bnd:cell.top', 'bnd:cell.bottom', 'bnd:s.top', 'bnd:s.bottom'] }] }, half = C0 / (2 * size * 1e-6);
   assert.ok(worst(await run(box, 4), [2 / 5, 2 / 5, 3 / 5, 2 / 3].map((v) => half * Math.sqrt(v))) < 5e-3);
   await assert.rejects(run({ ...box, crystals: undefined as never }), /no orientation/);
+  // the library index in the closed box, read at the search frequency
+  const no2 = rec['eps_r.perp']!, ne2 = rec['eps_r.par']!, near = await run({ ...box, mat: lib, settings: { nModes: 4, shift: { value: 200, unit: 'THz' } } }, 4);
+  for (const v of [2 / no2, 3 / no2, 2 / ne2]) assert.ok(near.some((g) => Math.abs(g / (half * Math.sqrt(v)) - 1) < 5e-3), `${near}`);
+  await assert.rejects(run({ ...box, crystals: undefined as never, mat: lib, settings: { nModes: 4, shift: { value: 200, unit: 'THz' } } }), /its index depends on direction/);
   const driven = model(box) as unknown as { studies: object[] };
   driven.studies = [{ id: 'st', type: 'frequency', physics: ['em'], settings: { values: ['200 THz'] } }];
   await assert.rejects(prepareRun(driven as never).then(runStudy), /eigen and bands studies only/);

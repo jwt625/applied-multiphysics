@@ -18,3 +18,4 @@ Lane started 2026-12-28 13:41 PST. Follows `2026-12-28-ln-mirror-cell.md`.
 | any axis in a metal box | the periodic solver without periodic sides | under 1e-8 |
 | search from below against search at a frequency; iterative against direct | each other | under 1e-8; 1e-7 |
 - Checks: complete suite 273 files, 1843 tests, 0 failed; 506 web tests; types 0; daily regression 11 papers, 8 the same, 3 within the allowed difference, 0 moved.
+- Correction after the first checks: the closed box refused the library index of a crystal (only stated permittivities worked). It now reads both indices at the search frequency; test added.
