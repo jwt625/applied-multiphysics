@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Dark by default, sharp corners, dense (DevLog-001 s.6). Tokens after the eo-modulator-atlas palette. */
+/* Dark by default, sharp corners, dense (DevLog-001 s.6). Every colour of the interface is named here (DevLog-088). */
 :root {
 	color-scheme: dark;
+	/* greys carry the interface */
 	--bg: #0d0d0d;
 	--surface: #161615;
 	--surface-2: #1e1e1c;
@@ -14,16 +15,63 @@
 	--ink-2: #c3c2b7;
 	--ink-3: #9d9b94;
 	--line: #34342f;
+	--line-2: #4a4a44;
 	--border: rgba(255, 255, 255, 0.12);
-	--accent: #3987e5;
-	--accent-ink: #ffffff;
-	--good: #2fa84f;
-	--warn: #e0a526;
-	--crit: #d84a4a;
+	--guide: rgba(255, 255, 255, 0.22);
 	--na: #8f8c86;
-	/* selected row or tab; pressed or chosen button (white text 6.0:1) */
-	--sel: rgba(57, 135, 229, 0.22);
-	--active: #2462b5;
+	--shadow: rgba(0, 0, 0, 0.5);
+	/* drawings: slider rail and dimmed bodies, lines, outlines, faint and plain bodies, 3D background */
+	--track: #3a3a37;
+	--draw: #e8e8e8;
+	--outline: #c9ccd1;
+	--faint: #8a8f98;
+	--plain: #c3c6cc;
+	--stage3: radial-gradient(ellipse at 50% 42%, #1d1e20 0%, #131314 55%, var(--bg) 100%);
+
+	/* six colours, one meaning each, measured from photos of parts on our benches: a blue solder mat, the green, red and
+	   beige pull tabs of optical modules, the aqua and yellow jackets of optical fiber. The values are our choice within
+	   what the photos show. The shades below them hold 4.5:1 as text on the greys, -fill holds it under white text */
+	--blue: #0087cf;
+	--green: #67ae34;
+	--red: #cb3760;
+	/* the true beige reads as normal text: for areas and lines only */
+	--beige: #e6c096;
+	--aqua: #50dfe3;
+	--yellow: #f8d624;
+
+	/* their uses, the names the pages take. blue: selected in the interface, focus, link */
+	--accent: #46a7eb;
+	--accent-tag: #72bcf5;
+	--accent-ink: #ffffff;
+	/* selected row or tab; pressed or chosen button */
+	--sel: rgba(70, 167, 235, 0.22);
+	--active: #016baa;
+	/* green: compute, solved, good */
+	--good: #6cb936;
+	--good-ink: #86cf57;
+	--good-fill: #447a1c;
+	/* red: error, delete, stop */
+	--crit: #f1577d;
+	--crit-ink: #f690a0;
+	--crit-fill: #b82853;
+	/* beige: attention (warning, out of date, solver note) */
+	--warn: #fcbc75;
+	/* aqua: running, information */
+	--info: #50dfe3;
+	/* yellow: picked or measured in the view (selected or hovered entity, cut line, probe, marker), between dark lines */
+	--pick: #fcdf25;
+	--pick-edge: #0d0d0d;
+	/* bodies of the geometry view, muted: they carry no value */
+	--body-1: #5b7fa6; --body-2: #8a6e9e; --body-3: #5f9a7f; --body-4: #a68b5b; --body-5: #9e6e6e;
+	--body-6: #6e8f9e; --body-7: #7f8a5b; --body-8: #9e7f6e; --body-9: #6e6e9e; --body-10: #5b9a9a;
+	/* curves of one plot, in this order; more curves repeat them dashed */
+	--series-1: #2094dc;
+	--series-2: #69b632;
+	--series-3: #65e1e4;
+	--series-4: #f8db2d;
+	--series-5: #d83f68;
+	--series-6: #dfb58a;
+
 	--mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 	--sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
 	/* titles above the 12 px text: page, section */
@@ -66,7 +114,35 @@ button, .btn {
 .btn { display: inline-flex; align-items: center; white-space: nowrap; }
 button:hover:not(:disabled), .btn:hover { background: var(--hover-solid); }
 button:disabled { color: var(--ink-3); cursor: default; opacity: 0.6; }
-button.on, button.on:hover:not(:disabled), .btn.on { background: var(--active); color: var(--accent-ink); border-color: var(--active); }
+button.on, button.on:hover:not(:disabled), .btn.on { background: var(--active); color: var(--accent-ink); border-color: var(--accent); }
+/* icon buttons (ui/Tool.svelte, PopTool.svelte, ToolGroup.svelte): 24 px squares, joined in groups; what does not apply is grey */
+.tool, .ptool { display: inline-flex; flex: none; }
+.tool > button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: var(--ctl); padding: 0; flex: none; color: var(--ink-2); }
+.tool > button:hover:not(:disabled), .tool > button.on { color: var(--ink); }
+.tool > button.on { color: var(--accent-ink); }
+.tool > button:disabled { opacity: 1; color: color-mix(in srgb, var(--ink-3) 45%, transparent); pointer-events: none; }
+.tool > button.w { width: auto; padding: 0 8px 0 6px; }
+.tool > button.menu { width: 12px; }
+.tool > button.menu svg { width: 10px; height: 10px; }
+.tool > button.bare { border: 0; background: transparent; }
+.tool > button.bare:hover:not(:disabled) { background: var(--hover); }
+.tool > button.val { justify-content: space-between; padding: 0 5px; }
+.tool > button.val:not(:disabled) { color: var(--ink); }
+.tool > button.val::after { content: ''; flex: none; border: 3px solid transparent; border-top: 4px solid currentColor; border-bottom: 0; }
+.tool > button.val .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Compute, and the stop of a run */
+.tool > button.go:not(:disabled) { background: var(--good-fill); border-color: var(--good-fill); color: var(--accent-ink); }
+.tool > button.go:hover:not(:disabled) { background: var(--green); border-color: var(--green); color: var(--bg); }
+.tool > button.stop:not(:disabled) { color: var(--crit); }
+.tool > button.stop:hover:not(:disabled) { background: var(--crit-fill); border-color: var(--crit-fill); color: var(--accent-ink); }
+.seg.icons > .tool:not(:first-child) > button, .seg.icons > .ptool:not(:first-child) > .tool:first-child > button, .ptool > .tool + .tool > button { border-left: 0; }
+/* the box of a button with options: name, then one row per option */
+.popbox { position: fixed; z-index: 1000; min-width: 190px; max-width: min(320px, calc(100vw - 8px)); overflow: auto; display: flex; flex-direction: column; gap: 4px; padding: 5px 7px 7px; background: var(--pop); color: var(--ink); border: 1px solid var(--border); box-shadow: 0 2px 8px var(--shadow); font-size: 11px; }
+.popbox .ph { display: flex; justify-content: space-between; align-items: center; min-height: 16px; color: var(--ink-3); }
+.popbox .pr { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 6px; min-height: 24px; }
+.popbox .pr > span:first-child { color: var(--ink-2); }
+.popbox .pr.off > span:first-child { color: color-mix(in srgb, var(--ink-3) 60%, transparent); }
+.popbox .pr > .seg > button { flex: 1; padding: 0 6px; }
 /* one choice out of a few, or related buttons, side by side */
 .seg { display: inline-flex; flex: none; }
 .seg > button + button, .seg > .btn + .btn { border-left: 0; }
@@ -120,6 +196,8 @@ input[type='checkbox'] { height: auto; accent-color: var(--accent); }
 
 .mono { font-family: var(--mono); }
 .dim { color: var(--ink-3); }
+/* on a selected row the dim grey is too weak */
+:is(.sel, .cur, .on, [aria-selected='true']) > .dim, tr.on .dim { color: var(--ink-2); }
 .na { color: var(--na); }
 .warn { color: var(--warn); }
 .crit { color: var(--crit); }
@@ -135,8 +213,8 @@ kbd { font: 10px var(--mono); border: 1px solid var(--border); padding: 0 3px; c
 .pt tbody tr.on td { background: var(--sel); }
 
 /* status and category tags: light fill, no border */
-.tag { display: inline-block; flex: none; font: 10px/14px var(--mono); padding: 0 4px; background: rgba(143, 140, 134, 0.22); color: var(--ink-2); white-space: nowrap; }
-.tag.pass { background: rgba(47, 168, 79, 0.2); color: #6fd38a; }
-.tag.fail, .tag.error { background: rgba(216, 74, 74, 0.24); color: #f08a8a; }
-.tag.used { background: rgba(242, 241, 236, 0.2); color: var(--ink); }
-.tag.warn { background: rgba(192, 138, 42, 0.24); color: #f0c76a; }
+.tag { display: inline-block; flex: none; font: 10px/14px var(--mono); padding: 0 4px; background: color-mix(in srgb, var(--na) 22%, transparent); color: var(--ink-2); white-space: nowrap; }
+.tag.pass { background: color-mix(in srgb, var(--good) 20%, transparent); color: var(--good-ink); }
+.tag.fail, .tag.error { background: color-mix(in srgb, var(--crit) 20%, transparent); color: var(--crit-ink); }
+.tag.used { background: color-mix(in srgb, var(--ink) 20%, transparent); color: var(--ink); }
+.tag.warn { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }

@@ -3,10 +3,12 @@
 # cut (surface normal to the c axis, waves along crystal x) the strips also move the crystal along their own length, and this
 # motion is the largest one. The model is therefore a slice of the strips with all three displacements. Nothing varies along
 # the strips: the two ends are tied and the nodes between them follow (uniform: true), so the length of the slice is free.
-# Mesh and box at 2.2 GHz (own runs 2026-12-27): power and admittance are 0.4 % high against cells of 3 nm at the strip
-# edges, where the field is singular; the shares of the power move by less than 1e-4. Finer cells in the crystal, a deeper
-# crystal, 8 um beside the strips and thicker layers change the total power by less than 4e-4. The share that arrives at the side falls, and the
-# share downwards grows, with the way the waves run: the wave along the strips leaks into the crystal.
+# Mesh (own runs 2026-12-27): three cells through the metal. Against cells of 10 nm at the strip edges, where the field is
+# singular, the admittance is 1.1 % high and the power taken in 1.4 % at 2.2 GHz (1.6 % at 1.9 GHz); against cells of 3 nm
+# 1.5 % and 1.8 %. The shares of the power move by less than 1e-4.
+# Box at 2.2 GHz: finer cells in the crystal, a deeper crystal, 8 um beside the strips and thicker layers change the total
+# power by less than 4e-4. The share that arrives at the side falls, and the share downwards grows, with the way the waves
+# run: the wave along the strips leaks into the crystal.
 schema: amp-spec/0
 id: one-way-surface-wave-transducer
 title: Four-phase transducer that sends surface waves one way
@@ -21,7 +23,6 @@ params:
   t_abs: {value: 3, unit: um, description: "thickness of the absorbing layers"}
   h_s: {value: 0.4, unit: um, description: "largest cell"}
   h_m: {value: 0.07, unit: um, description: "cell size under the strips"}
-  h_e: {value: 0.01, unit: um, description: "cell size at the edges of the strips"}
   eta: {value: 0.001, unit: "1", description: "mechanical loss factor"}
   dphi: {value: 90, unit: deg, description: "phase from strip to strip; -90 deg sends the waves to the other side"}
 geometry:
@@ -75,7 +76,7 @@ mesh:
   size: {hmax: h_s}
   refine:
     - {select: ['bnd:s1.bottom', 'bnd:s2.bottom', 'bnd:s3.bottom', 'bnd:s4.bottom', 'bnd:s5.bottom', 'bnd:s6.bottom', 'bnd:s7.bottom', 'bnd:s8.bottom', 'bnd:s9.bottom', 'bnd:s10.bottom', 'bnd:s11.bottom', 'bnd:s12.bottom', 'bnd:s13.bottom', 'bnd:s14.bottom', 'bnd:s15.bottom', 'bnd:s16.bottom'], h: h_m}
-    - {select: ['bnd:s1.left', 'bnd:s1.right', 'bnd:s2.left', 'bnd:s2.right', 'bnd:s3.left', 'bnd:s3.right', 'bnd:s4.left', 'bnd:s4.right', 'bnd:s5.left', 'bnd:s5.right', 'bnd:s6.left', 'bnd:s6.right', 'bnd:s7.left', 'bnd:s7.right', 'bnd:s8.left', 'bnd:s8.right', 'bnd:s9.left', 'bnd:s9.right', 'bnd:s10.left', 'bnd:s10.right', 'bnd:s11.left', 'bnd:s11.right', 'bnd:s12.left', 'bnd:s12.right', 'bnd:s13.left', 'bnd:s13.right', 'bnd:s14.left', 'bnd:s14.right', 'bnd:s15.left', 'bnd:s15.right', 'bnd:s16.left', 'bnd:s16.right'], h: h_e}
+    - {select: ['bnd:s1.left', 'bnd:s1.right', 'bnd:s2.left', 'bnd:s2.right', 'bnd:s3.left', 'bnd:s3.right', 'bnd:s4.left', 'bnd:s4.right', 'bnd:s5.left', 'bnd:s5.right', 'bnd:s6.left', 'bnd:s6.right', 'bnd:s7.left', 'bnd:s7.right', 'bnd:s8.left', 'bnd:s8.right', 'bnd:s9.left', 'bnd:s9.right', 'bnd:s10.left', 'bnd:s10.right', 'bnd:s11.left', 'bnd:s11.right', 'bnd:s12.left', 'bnd:s12.right', 'bnd:s13.left', 'bnd:s13.right', 'bnd:s14.left', 'bnd:s14.right', 'bnd:s15.left', 'bnd:s15.right', 'bnd:s16.left', 'bnd:s16.right'], h: t_metal/3}
 studies:
   - {id: driven, type: frequency, physics: [solid, es], settings: {values: [1.6 GHz, 1.7 GHz, 1.8 GHz, 1.9 GHz, 2 GHz, 2.1 GHz, 2.2 GHz, 2.3 GHz, 2.4 GHz]}}
 results:
@@ -154,15 +155,15 @@ provenance:
     params.t_abs: {basis: user, date: 2026-12-27, note: "modelling choice; 4 um checked, see the head of this file"}
     params.h_s: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
     params.h_m: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
-    params.h_e: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
     params.eta: {basis: user, date: 2026-12-27, note: "example value, not measured: it makes the resonance finite"}
     params.dphi: {basis: user, date: 2026-12-27, note: "design value of the author"}
     couplings.pz.settings.euler: {basis: user, date: 2026-12-27, note: "crystal turned by -90 degrees about model x: waves run along crystal x, the surface is normal to the c axis"}
     materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-27}
     materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-27}
 assumptions:
-  - {text: "Nothing changes along the strips, but the displacement along them is part of the waves: this crystal cut couples it to the field and to the motion in the plane of the cross-section. The model is therefore a thin slice. A 2D cut of it leaves out the motion along the strips: it takes in 1.4 W/m instead of 16.3 W/m at 2.2 GHz, and most power near 1.9 GHz instead of 2.2 GHz", paths: [physics.solid]}
+  - {text: "Nothing changes along the strips, but the displacement along them is part of the waves: this crystal cut couples it to the field and to the motion in the plane of the cross-section. The model is therefore a thin slice. A 2D cut of it leaves out the motion along the strips: it takes in 1.5 W/m instead of 16.5 W/m at 2.2 GHz, and most power near 1.9 GHz instead of 2.2 GHz", paths: [physics.solid]}
   - {text: "The strips are ideal conductors: their lower faces are the electrodes; the field in the air above is left out", paths: [physics.es]}
   - {text: "Each absorbing layer takes up the waves that enter it; its power is the power that leaves on that side, less the losses on the way", paths: [physics.solid.bcs]}
+  - {text: "Three cells through the metal thickness, no finer cells at the strip edges: the admittance is about 1.1 % and the power taken in about 1.4 % higher than with cells of 10 nm there; the shares of the power are the same within 0.01 %", paths: [mesh]}
 missing:
   - {what: "measured loss of the crystal and the strips (eta is an example value)", needed_for: [solution]}

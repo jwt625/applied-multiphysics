@@ -122,8 +122,8 @@
 		<select class="wk" value={s.sweepWorkers === null ? 'auto' : String(s.sweepWorkers)} onchange={(e) => { const v = e.currentTarget.value; s.sweepWorkers = v === 'auto' ? null : Number(v); }} data-tip={`Points solved at once in parallel workers (auto: min(points, 4, cores - 1, memory GB / 2) = ${poolSize(Math.max(1, count))} here; 1 = one after another). Each worker holds its own mesh and solver memory. Not stored in the model.`}>
 			<option value="auto">auto</option>{#each [1, 2, 3, 4] as n (n)}<option value={String(n)}>{n} worker{n === 1 ? '' : 's'}</option>{/each}
 		</select>
-		{#if !isNew}<button onclick={remove} data-tip="Delete this parametric study (one operation; Undo restores it)">Remove</button>{/if}
-		<button disabled={!!problem || (!dirty && !isNew)} onclick={apply} data-tip={problem || 'Write the sweep into the model (one operation) and make it the study Compute runs'}>{isNew ? 'Add sweep' : 'Apply'}</button>
+		{#if !isNew}<button onclick={remove} data-tip="Delete the sweep">Remove</button>{/if}
+		<button disabled={!!problem || (!dirty && !isNew)} onclick={apply} data-tip={problem || 'Compute then runs this sweep'}>{isNew ? 'Add sweep' : 'Apply'}</button>
 	</div>
 	{#if problem && dirty}<div class="m na">{problem}</div>{/if}
 	{#if msg}<div class="m" class:crit={msg.bad}>{msg.text}</div>{/if}

@@ -150,7 +150,7 @@ test('a tensor given by all its components equals the same tensor given by its s
 
 test('shipped transducer, coarse mesh: more than 90 % of the power leaves to one side, to the other with the phases reversed', async () => {
   const spec = parseYaml(readFileSync(new URL('../../../sims/one-way-surface-wave-transducer.yaml', import.meta.url), 'utf8')).data as { params: Record<string, { value: number }>; studies: Array<{ settings: { values: string[] } }> };
-  spec.studies[0]!.settings.values = ['2.2 GHz']; spec.params.h_s!.value = 0.8; spec.params.h_m!.value = 0.12; spec.params.h_e!.value = 0.06; spec.params.gap!.value = 2; spec.params.depth!.value = 3; spec.params.t_abs!.value = 2;
+  spec.studies[0]!.settings.values = ['2.2 GHz']; spec.params.h_s!.value = 0.8; spec.params.h_m!.value = 0.12; spec.params.gap!.value = 2; spec.params.depth!.value = 3; spec.params.t_abs!.value = 2;
   for (const [deg, to, other] of [[90, 'P_left', 'P_right'], [-90, 'P_right', 'P_left']] as const) {
     spec.params.dphi!.value = deg;
     const s = await runStudy(await prepareRun({ spec, studyId: 'driven' } as unknown as Parameters<typeof prepareRun>[0])), P = val(s, 'P_in');

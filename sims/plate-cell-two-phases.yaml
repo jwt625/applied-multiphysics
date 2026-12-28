@@ -6,7 +6,7 @@
 schema: amp-spec/0
 id: plate-cell-two-phases
 title: Lithium niobate plate cell driven in two phases
-description: One period of a free lithium niobate plate with a signal and a ground strip. Modes, and admittance, shape and stress when driven.
+description: One period of a free lithium niobate plate with a signal and a ground strip. Modes, and admittance, shape and stress when driven. The cell is one wavelength long and holds the whole strip pattern, so the wave has k = 0 here (the same as k = pi/pitch for a cell with one strip); the modes at this point are standing waves.
 params:
   a: {value: 2, unit: um, description: "length of the cell along the wave"}
   w: {value: 1, unit: um, description: "width of the plate, along the strips"}
@@ -90,7 +90,7 @@ results:
       label: Displacement amplitude at resonance, 1 V
       items:
         - {id: u_driven_s, type: surface, expr: solid.normu, unit: nm}
-        - {id: u_driven_d, type: deformation, expr: solid.u_re, scale: auto}
+        - {id: u_driven_d, type: deformation, expr: solid.u_im, scale: auto}
     - id: stress_driven
       type: plot3d
       data: sol_f
@@ -98,6 +98,7 @@ results:
       label: Stress along the cell at resonance, 1 V, at the moment of largest motion
       items:
         - {id: sxx_s, type: surface, expr: solid.sxx_im, unit: MPa}
+        - {id: sxx_d, type: deformation, expr: solid.u_im, scale: auto}
 provenance:
   values:
     params.a: {basis: user, date: 2026-12-27, note: "design value of the author"}

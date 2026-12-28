@@ -37,3 +37,35 @@ export function displacement(fields: readonly FieldData[], step: number, shown?:
 	const { elementNodal: _el, ...rest } = re;
 	return { field: { ...rest, name: base, data: complexPart(re.data, im.data, 'inst', phase) }, phase, re, im };
 }
+
+/** Whether a 3D result is drawn on the bent shape: a plot (`item` not null) when it has a deformation item, a field shown without one when it is the displacement itself, a part of it or its length. */
+export function drawnDeformed(u: FieldData | null, f: FieldData | null, item: boolean | null): boolean {
+	const base = (n: string) => n.replace(/_(re|im|abs)$/, '');
+	return !!u && (item ?? (!!f && f.physics === u.physics && [base(u.name), `norm${base(u.name)}`].includes(base(f.name).replace(/^normU$/, 'normu'))));
+}
+
+/** Largest size of `at` over n nodes; nodes without a value (NaN, outside the solved part) do not count. */
+export function largest(n: number, at: (i: number) => number): number {
+	let mx = 0;
+	for (let i = 0; i < n; i++) { const v = Math.abs(at(i)); if (v > mx) mx = v; }
+	return mx;
+}
+
+/** Automatic deformation scale: at its largest, over all nodes and the whole period of Re(u e^(j phi)), the movement is
+ *  10 % of the diagonal of the box around the cells where the displacement is solved (`on`; null: all). Air around a
+ *  body does not count: with it a small body in a large box is bent beyond recognition. `comps`: 2 or 3, of the
+ *  displacement and of the mesh nodes. */
+export function motionScale(m: { nodes: ArrayLike<number>; cells: { conn: ArrayLike<number>; domain: ArrayLike<number> } }, on: ArrayLike<number> | null, re: ArrayLike<number>, im: ArrayLike<number> | null, comps: number): number {
+	const { conn, domain } = m.cells, npe = conn.length / domain.length, lo = new Array<number>(comps).fill(Infinity), hi = new Array<number>(comps).fill(-Infinity);
+	let peak = 0;
+	for (let e = 0; e < domain.length; e++) if (!on || on[e]) for (let q = npe * e; q < npe * (e + 1); q++) {
+		const n = conn[q]!;
+		for (let k = 0; k < comps; k++) { const v = m.nodes[comps * n + k]!; if (v < lo[k]!) lo[k] = v; if (v > hi[k]!) hi[k] = v; }
+		// the half axes of the ellipse that the node runs through: the larger one
+		let a = 0, b = 0, c = 0;
+		for (let k = 0; k < comps; k++) { const x = re[comps * n + k]!, y = im ? im[comps * n + k]! : 0; a += x * x; b += y * y; c += x * y; }
+		const p = (a + b) / 2 + Math.hypot((a - b) / 2, c);
+		if (p > peak) peak = p;
+	}
+	return peak > 0 ? (0.1 * Math.hypot(...hi.map((x, k) => x - lo[k]!))) / Math.sqrt(peak) : 0;
+}

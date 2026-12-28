@@ -115,8 +115,8 @@
 {/if}
 
 <style>
-	.hh { position: absolute; left: 8px; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; background: rgba(13, 13, 13, 0.9); pointer-events: auto; transition: background-color 0.45s; max-width: calc(100% - 110px); }
-	.hh.flash { background: rgba(57, 135, 229, 0.28); transition: none; }
+	.hh { position: absolute; left: 8px; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; background: color-mix(in srgb, var(--bg) 90%, transparent); pointer-events: auto; transition: background-color 0.45s; max-width: calc(100% - 110px); }
+	.hh.flash { background: color-mix(in srgb, var(--accent) 28%, transparent); transition: none; }
 	.row { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 	.k { font: italic 14px/1 Georgia, 'Times New Roman', serif; color: var(--ink-2); min-width: 28px; }
 	.k sub { font-size: 10px; font-style: normal; font-family: var(--sans); }

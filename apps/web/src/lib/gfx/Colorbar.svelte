@@ -4,12 +4,15 @@
 	// figures, more where neighbouring ticks would read the same; the tooltip states the quantity, the range rule and any normalization. Vertical on the right; horizontal
 	// along the bottom on phones (<= 760 px, audit M12).
 	import { cssGradient, type ColormapName } from './colormaps';
-	import { fmt, logTicks, niceTicks, tickSig } from './ticks';
+	import { fmt as plain, logTicks, niceTicks, noRound, tickSig } from './ticks';
 	import { scaleT, type ScaleMode } from './renderer2d';
 	import { unitLabel } from './units';
 
 	let { colormap, reverse = false, min, max, scale = 'linear', label, unit, note = '', rule = 'full', scoped = false, levels = [] }: { colormap: ColormapName; reverse?: boolean; min: number; max: number; scale?: ScaleMode; label: string; unit: string; note?: string; rule?: 'full' | 'robust' | 'manual'; scoped?: boolean; levels?: number[] } = $props();
 
+	/** a mode scaled to 1: its label is 'norm.' */
+	const scaled = $derived(/^normalized/.test(note));
+	const fmt = (v: number, sig = 3) => plain(scale === 'log' ? v : noRound(v, min, max, scaled), sig);
 	const pos = (v: number) => 100 * Math.min(1, Math.max(0, scaleT(v, scale, { min, max })));
 	// contour levels drawn on the canvas, marked inside the bar
 	const marks = $derived(levels.map(pos).filter((p) => p > 0.5 && p < 99.5));
@@ -44,7 +47,7 @@
 
 <div class="cb" data-tip={tip}>
 	<!-- 'norm.' only for normalized fields (eigenmodes); a dimensionless quantity shows 1 (DevLog-027) -->
-	<div class="lab mono">{u || (/^normalized/.test(note) ? 'norm.' : unit === '1' ? '1' : '')}{rule === 'robust' ? ' p1-99' : ''}</div>
+	<div class="lab mono">{u || (scaled ? 'norm.' : unit === '1' ? '1' : '')}{rule === 'robust' ? ' p1-99' : ''}</div>
 	<div class="bar v" bind:clientHeight={barHeight} style="background: {cssGradient(colormap, reverse)}">
 		{#each marks as m}<div class="lvl" style="bottom: {m}%"></div>{/each}
 		{#each ticksV as t}<div class="tick" style="bottom: {pos(t)}%"><span class="mono">{fmt(t, sig)}</span></div>{/each}
@@ -56,12 +59,12 @@
 </div>
 
 <style>
-	.cb { position: absolute; right: 0; top: 0; bottom: 0; width: 84px; padding: 10px 2px 26px 6px; background: #0d0d0d; border-left: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; }
+	.cb { position: absolute; right: 0; top: 0; bottom: 0; width: 84px; padding: 10px 2px 26px 6px; background: var(--bg); border-left: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; }
 	.lab { font-size: 12px; color: var(--ink); margin-bottom: 10px; white-space: nowrap; pointer-events: auto; }
 	.bar { position: relative; border: 1px solid var(--border); }
 	.bar.v { width: 14px; flex: 1; pointer-events: auto; }
-	.lvl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid rgba(13, 13, 13, 0.55); }
-	.lvlh { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid rgba(13, 13, 13, 0.55); }
+	.lvl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid color-mix(in srgb, var(--bg) 55%, transparent); }
+	.lvlh { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid color-mix(in srgb, var(--bg) 55%, transparent); }
 	.bar.h { display: none; }
 	.tick { position: absolute; left: 14px; height: 0; border-top: 1px solid var(--ink-3); width: 4px; }
 	.tick span { position: absolute; left: 6px; top: -7px; font-size: 10px; color: var(--ink-2); white-space: nowrap; }

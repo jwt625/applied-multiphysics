@@ -86,6 +86,7 @@ results:
       data: sol_std1
       items:
         - {id: uz_vol, type: volume, expr: solid.u.z, unit: um}
+        - {id: uz_vol_def, type: deformation, expr: solid.u, scale: auto}
     - id: warp_line
       type: plot1d
       items:

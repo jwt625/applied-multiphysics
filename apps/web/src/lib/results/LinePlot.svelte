@@ -22,17 +22,13 @@
 		dash?: boolean;
 	}
 	/**
-	 * Categorical series colours (DevLog-064): the dark-surface steps of the eight-hue palette of the dataviz reference
-	 * (blue, orange, aqua, yellow, magenta, green, violet, red), in that fixed order. Checked with its palette validator
-	 * on the panel background #0d0d0d (2026-11-18): lightness band, chroma floor and contrast >= 3:1 pass; worst
-	 * adjacent colour-vision-deficiency distance 8.4 (OKLab x100, target >= 8), worst adjacent normal-vision distance
-	 * 19.3 (floor 15). A ninth series and later reuse the colours in order with a dashed line (secondary encoding).
+	 * Curves take the six theme colours in the fixed order of app.css (--series-1 to --series-6); a seventh and later
+	 * reuse them in order with a dashed line (secondary encoding).
 	 */
-	export const SERIES_COLORS = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#0ca30c', '#9085e9', '#e66767'];
 	/** colour of the k-th series (0-based) */
-	export const seriesColor = (k: number): string => SERIES_COLORS[((k % SERIES_COLORS.length) + SERIES_COLORS.length) % SERIES_COLORS.length]!;
+	export const seriesColor = (k: number): string => SERIES[((k % SERIES_N) + SERIES_N) % SERIES_N]!;
 	/** the k-th series is drawn dashed: its colour repeats an earlier series' */
-	export const seriesDashed = (k: number): boolean => k >= SERIES_COLORS.length;
+	export const seriesDashed = (k: number): boolean => k >= SERIES_N;
 
 	/** "Nice" linear ticks covering [min, max] with about `target` intervals. */
 	export function linearTicks(min: number, max: number, target = 5): number[] {
@@ -78,6 +74,7 @@
 </script>
 
 <script lang="ts">
+	import { paint, SERIES, SERIES_N, token } from '../ui/palette';
 	import { onMount } from 'svelte';
 	import { keepOpen } from '../ui/popover.ts';
 	import { FRESH } from '@amp/spec/fresh';
@@ -138,7 +135,7 @@
 	}
 
 	function css(name: string) {
-		return getComputedStyle(wrap).getPropertyValue(name).trim() || '#888';
+		return getComputedStyle(wrap).getPropertyValue(name).trim() || token(name);
 	}
 
 	function draw() {
@@ -150,7 +147,7 @@
 		const ctx = canvas.getContext('2d')!;
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 		ctx.clearRect(0, 0, W, H);
-		const ink = css('--ink-2'), ink3 = css('--ink-3'), grid = 'rgba(255, 255, 255, 0.07)', line = css('--line');
+		const ink = css('--ink-2'), ink3 = css('--ink-3'), grid = css('--hover'), line = css('--line');
 		ctx.font = '10px system-ui, sans-serif';
 		const e = extent();
 		const left = 58, right = hasY2 ? 58 : 10, top = 8, bottom = 32;
@@ -196,7 +193,7 @@
 			if (!okX(m.x)) continue;
 			const px = Math.round(X(tx(m.x))) + 0.5;
 			if (px < left - 1 || px > left + w + 1) continue;
-			ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+			ctx.strokeStyle = css('--guide');
 			ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, top + h); ctx.stroke();
 			ctx.fillStyle = css('--ink');
 			const right = px + 3 + ctx.measureText(m.label).width > left + w;
@@ -228,8 +225,8 @@
 		ctx.clip();
 		series.forEach((s, k) => {
 			const color = colorOf(s, k);
-			ctx.strokeStyle = color;
-			ctx.fillStyle = color;
+			ctx.strokeStyle = paint(color);
+			ctx.fillStyle = paint(color);
 			ctx.lineWidth = 1.6;
 			const YY = s.y2 ? Z : Y;
 			if (s.y2 || dashOf(s, k)) ctx.setLineDash(s.y2 ? [6, 3] : [7, 4]);
@@ -257,7 +254,7 @@
 			ctx.beginPath(); ctx.moveTo(Math.round(hover.px) + 0.5, top); ctx.lineTo(Math.round(hover.px) + 0.5, top + h); ctx.stroke();
 			ctx.beginPath(); ctx.moveTo(left, Math.round(hover.py) + 0.5); ctx.lineTo(left + w, Math.round(hover.py) + 0.5); ctx.stroke();
 			ctx.setLineDash([]);
-			for (const m of hover.marks) { ctx.strokeStyle = m.c; ctx.lineWidth = 1.5; ctx.strokeRect(m.x - 3.5, m.y - 3.5, 7, 7); }
+			for (const m of hover.marks) { ctx.strokeStyle = paint(m.c); ctx.lineWidth = 1.5; ctx.strokeRect(m.x - 3.5, m.y - 3.5, 7, 7); }
 		}
 	}
 

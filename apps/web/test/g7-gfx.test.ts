@@ -3,6 +3,7 @@
 // from Re and Im, series palette beyond six (8 distinct colours, dashed beyond).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { SERIES } from '../src/lib/ui/palette.ts';
 import { readFileSync } from 'node:fs';
 import { CAMERA_PRESETS, presetDirection, presetOfPose } from '../src/lib/gfx/camera.ts';
 import { complexValue } from '../src/lib/gfx/complex.ts';
@@ -39,18 +40,14 @@ test('complexValue: |u|, phase and Re(u e^(j phi)) from exact Re and Im (display
 	assert.ok(Math.abs(complexValue(0.5, 0.5, 'abs', 0)! - Math.SQRT1_2) < 1e-15);
 });
 
-test('series palette: 8 distinct colours (bands 7 and 8 differ from 1 and 2), dashed from the ninth', () => {
-	const src = readFileSync(new URL('../src/lib/results/LinePlot.svelte', import.meta.url), 'utf8');
-	const m = /export const SERIES_COLORS = \[([^\]]+)\]/.exec(src);
-	assert.ok(m);
-	const cols = m[1]!.split(',').map((x) => x.trim().replace(/'/g, ''));
-	assert.equal(cols.length, 8);
-	assert.equal(new Set(cols).size, 8);
-	for (const c of cols) assert.match(c, /^#[0-9a-f]{6}$/);
-	assert.notEqual(cols[6], cols[0]);
-	assert.notEqual(cols[7], cols[1]);
-	assert.match(src, /export const seriesDashed = \(k: number\): boolean => k >= SERIES_COLORS\.length;/);
-	// SweepPlot and the line plot both take colours from seriesColor (no own modulo-6 cycling left)
+test('curves take the six theme colours in order, dashed from the seventh', () => {
+	const src = readFileSync(new URL('../src/lib/results/LinePlot.svelte', import.meta.url), 'utf8'), css = readFileSync(new URL('../src/app.css', import.meta.url), 'utf8');
+	const cols = [...css.matchAll(/--series-(\d): (#[0-9a-f]{6});/g)].map((m) => m[2]);
+	assert.equal(cols.length, 6);
+	assert.equal(new Set(cols).size, 6);
+	assert.deepEqual([...SERIES], cols.map((_, i) => `var(--series-${i + 1})`));
+	assert.match(src, /export const seriesDashed = \(k: number\): boolean => k >= SERIES_N;/);
+	// SweepPlot and the line plot both take colours from seriesColor
 	const sweep = readFileSync(new URL('../src/lib/workbench/SweepPlot.svelte', import.meta.url), 'utf8');
 	assert.match(sweep, /seriesColor\(i\)/);
 	assert.doesNotMatch(sweep + src, /% 6\b/);

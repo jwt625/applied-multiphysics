@@ -6,7 +6,7 @@
 schema: amp-spec/0
 id: plate-cell-four-phases
 title: Lithium niobate plate cell driven in four phases
-description: One period of a free lithium niobate plate with four strips, each a quarter period later than the last. The four phases drive a wave that runs one way; modes, admittance, shape and stress.
+description: One period of a free lithium niobate plate with four strips, each a quarter period later than the last. The four phases drive a wave that runs one way; modes, admittance, shape and stress. The cell is one wavelength long and holds the whole strip pattern, so the wave has k = 0 here (the same as k = pi/(2 pitch) for a cell with one strip); the modes at this point are standing waves, and the four-phase drive makes a wave that travels.
 params:
   a: {value: 2, unit: um, description: "length of the cell along the wave"}
   w: {value: 1, unit: um, description: "width of the plate, along the strips"}
@@ -53,8 +53,8 @@ mesh:
     - {select: ['bnd:strip_1.xmin', 'bnd:strip_1.xmax', 'bnd:strip_2.xmin', 'bnd:strip_2.xmax', 'bnd:strip_3.xmin', 'bnd:strip_3.xmax', 'bnd:strip_4.xmin', 'bnd:strip_4.xmax'], h: h_m}
     - {select: ['bnd:ln.zmin', 'bnd:ln.zmax'], h: h_z}
 studies:
-  - {id: modes, type: eigen, physics: [solid, es], settings: {nModes: 12, shift: 1.6 GHz}}
   - {id: driven, type: frequency, physics: [solid, es], settings: {values: [1 GHz, 1.2 GHz, 1.3 GHz, 1.35 GHz, 1.37 GHz, 1.38 GHz, 1.3879 GHz, 1.395 GHz, 1.41 GHz, 1.43 GHz, 1.45 GHz, 1.48 GHz, 1.55 GHz, 1.7 GHz]}}
+  - {id: modes, type: eigen, physics: [solid, es], settings: {nModes: 12, shift: 1.6 GHz}}
 results:
   datasets:
     - {id: sol, type: solution, data: modes}
@@ -70,6 +70,14 @@ results:
   tables:
     - {id: tbl_Y, from: ev_Y}
   plots:
+    - id: u_driven
+      type: plot3d
+      data: sol_f
+      steps: {values: [1.3879], unit: GHz}
+      label: Travelling wave at resonance, displacement at 1 V (Animate shows it run)
+      items:
+        - {id: u_driven_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: u_driven_d, type: deformation, expr: solid.u_re, scale: auto}
     - id: Y_magnitude
       type: plot1d
       data: sol_f
@@ -90,14 +98,6 @@ results:
       items:
         - {id: u_mode_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
         - {id: u_mode_d, type: deformation, expr: solid.u, scale: auto}
-    - id: u_driven
-      type: plot3d
-      data: sol_f
-      steps: {values: [1.3879], unit: GHz}
-      label: Displacement amplitude at resonance, 1 V
-      items:
-        - {id: u_driven_s, type: surface, expr: solid.normu, unit: nm}
-        - {id: u_driven_d, type: deformation, expr: solid.u_re, scale: auto}
     - id: stress_driven
       type: plot3d
       data: sol_f
@@ -105,6 +105,7 @@ results:
       label: Stress along the cell at resonance, 1 V, at the peak voltage of the first strip
       items:
         - {id: sxx_s, type: surface, expr: solid.sxx_re, unit: MPa}
+        - {id: sxx_d, type: deformation, expr: solid.u_re, scale: auto}
 provenance:
   values:
     params.a: {basis: user, date: 2026-12-27, note: "design value of the author"}

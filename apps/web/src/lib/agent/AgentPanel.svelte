@@ -124,7 +124,7 @@
 		<div class="rows" bind:this={listEl}>
 			{#each st.rows as r, i (i)}
 				{#if r.kind === 'user'}
-					<div class="r user"><span class="who">you</span><span class="t">{r.text}</span>{#if turns.includes(r.turn)}<button class="rv" data-tip="Revert every spec and memory op of this agent turn (appends inverse ops as the user)" onclick={() => chat?.revertTurn(r.turn)}>revert turn</button>{/if}</div>
+					<div class="r user"><span class="who">you</span><span class="t">{r.text}</span>{#if turns.includes(r.turn)}<button class="rv" data-tip="Undo everything this turn changed" onclick={() => chat?.revertTurn(r.turn)}>revert turn</button>{/if}</div>
 				{:else if r.kind === 'assistant'}
 					<div class="r asst"><span class="who">agent</span><span class="t">{r.text}</span></div>
 				{:else if r.kind === 'tool'}
@@ -188,7 +188,7 @@
 	.r { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 6px; align-items: start; white-space: pre-wrap; overflow-wrap: anywhere; }
 	.who { color: var(--ink-3); }
 	.user .who { color: var(--accent); }
-	.asst .who { color: #e0b05a; }
+	.asst .who { color: var(--ink); }
 	.tool .t { color: var(--ink-2); font-size: 10px; }
 	.err .t, .err .who { color: var(--crit); }
 	.stop .t { color: var(--ink-3); }

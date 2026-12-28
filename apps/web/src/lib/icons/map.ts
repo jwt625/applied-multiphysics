@@ -13,6 +13,11 @@ export const ICONS = [
 	'optical', 'semiconductor', 'process',
 	// hide buttons of the panels (ui/HideButton.svelte)
 	'panel-left', 'panel-bottom',
+	// buttons (ui/Tool.svelte)
+	'fit', 'camera', 'wireframe', 'sel-body', 'sel-face', 'sel-edge', 'sel-point', 'select', 'show', 'hide', 'only', 'cut-mesh', 'field-lines', 'section', 'isosurface', 'copies', 'mirror', 'save-plot',
+	'colour', 'animate', 'pause', 'more', 'axes', 'cancel', 'undo', 'redo', 'link', 'agent', 'duplicate', 'disable', 'up', 'down', 'delete', 'rename', 'add', 'close', 'expand', 'collapse', 'download', 'split', 'chevron', 'yaml',
+	// states: tick and cross are 'passed' and 'missed'
+	'running', 'attention',
 	// model tree (treeIcons below)
 	'rect', 'circle', 'ellipse', 'polyline', 'polygon', 'box', 'cylinder', 'extrude', 'union', 'difference', 'intersection', 'fragment',
 	'fixed', 'roller', 'displacement', 'free', 'boundary-load', 'pressure', 'temperature', 'heat-flux', 'heat-source', 'convection', 'surface-radiation', 'no-flux',
@@ -98,7 +103,7 @@ export const TREE_TYPES = {
 	bc: { fixed: ['fixed'], roller: ['roller'], displacement: ['displacement'], free: ['free'], 'boundary-load': ['boundary-load'], pressure: ['pressure'], temperature: ['temperature'], 'heat-flux': ['heat-flux'], 'heat-source': ['heat-source'], convection: ['convection'], 'surface-radiation': ['surface-radiation'], insulation: ['no-flux'], 'heat-exchange': ['convection'], flow: ['convection'], inlet: ['port'], 'zero-charge': ['no-flux'], 'magnetic-insulation': ['no-flux'], ground: ['ground'], potential: ['potential'], terminal: ['terminal'], contact: ['terminal'], gate: ['potential'], 'coil-current': ['coil-current'], pec: ['pec'], pml: ['pml'], port: ['port'], 'plane-wave': ['plane-wave'], periodic: ['periodic'], impedance: ['impedance'], 'sound-hard': ['sound-hard'], saturation: ['moisture'], sealed: ['no-flux'], 'surface-transfer': ['convection'] },
 	coupling: { 'thermal-expansion': ['heat', 'couple-to', 'elastic'], 'moisture-swelling': ['moisture', 'couple-to', 'elastic'], 'thermo-optic': ['heat', 'couple-to', 'em-modes'], 'joule-heating': ['currents', 'couple-to', 'heat'], 'electro-optic': ['electrostatics', 'couple-to', 'em-modes'], optomechanical: ['elastic', 'couple-to', 'emw-axisym'], piezoelectric: ['elastic', 'couple-both', 'electrostatics'], 'acoustic-structure': ['elastic', 'couple-both', 'acoustics'] },
 	study: { stationary: ['stationary'], time: ['time'], eigen: ['eigen'], mode: ['em-modes'], frequency: ['frequency'], parametric: ['parametric'], bands: ['bands'] },
-	dataset: { solution: ['solution'], cutline: ['cutline'], edge: ['cutline'], cutpoint: ['cutpoint'], cutplane: ['slice'], revolve: ['dim-axisym'] },
+	dataset: { solution: ['solution'], cutline: ['cutline'], edge: ['cutline'], cutpoint: ['cutpoint'], cutplane: ['slice'], revolve: ['dim-axisym'], array: ['copies'], mirror: ['mirror'] },
 	evaluation: { point: ['cutpoint'], global: ['evaluate'], integral: ['integral'], average: ['average'], max: ['max'], min: ['min'], group: ['evaluate'] },
 	plot: { plot1d: ['linegraph'], plot2d: ['surface'], plot3d: ['volume'], linegraph: ['linegraph'], tablegraph: ['linegraph'], pointgraph: ['linegraph'], global: ['linegraph'], surface: ['surface'], contour: ['contour'], isosurface: ['contour'], slice: ['slice'], volume: ['volume'], deformation: ['deformation'], line: ['cutline'], point: ['cutpoint'], maxmin: ['max'], mesh: ['mesh'] },
 } satisfies Record<string, Readonly<Record<string, TreeIcons>>>;

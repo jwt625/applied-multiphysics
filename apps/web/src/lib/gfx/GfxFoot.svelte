@@ -26,8 +26,8 @@
 
 <style>
 	.foot { position: absolute; left: 6px; right: 90px; bottom: 4px; display: flex; gap: 12px; font-size: 11px; color: var(--ink-2); pointer-events: none; white-space: nowrap; overflow: hidden; }
-	.foot > span:not(.sp) { pointer-events: auto; background: rgba(13, 13, 13, 0.75); padding: 0 3px; }
-	.foot > span.dst { color: #f0c76a; }
+	.foot > span:not(.sp) { pointer-events: auto; background: color-mix(in srgb, var(--bg) 75%, transparent); padding: 0 3px; }
+	.foot > span.dst { color: var(--ink); }
 	.foot > span.over { color: var(--ink); max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
 	.sp { flex: 1; }
 	@media (max-width: 760px) { .foot { right: 6px; bottom: 54px; } }

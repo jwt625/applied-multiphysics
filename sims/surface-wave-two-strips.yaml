@@ -2,14 +2,14 @@
 # Geometry, crystal rotation and electrical conditions are the author's own design. The two sides repeat; the lowest 4 um
 # absorb what runs downwards. For this crystal cut the wave also moves along the strips, so the cell is a slice of the row
 # with repeating ends; without that motion (2D) the waves would lie 2 % too high and drive 4 times too strongly.
-# Mesh (own runs 2026-12-27): the two surface waves lie at 1.88100 and 1.88159 GHz (strips at a given voltage); with
-# cells of about 0.6 of the size everywhere they move by less than 7e-5. The admittance far from resonance is 0.8 % high; it
+# Mesh (own runs 2026-12-27): three cells through the metal. The two surface waves lie at 1.88104 and 1.88172 GHz (strips at
+# a given voltage), at most 1.4e-4 above those of the finest mesh solved. The admittance far from resonance is 1.4 % high; it
 # depends on the cells at the strip edges, where the field is singular. A slice twice as long gives the same waves within
 # 1e-6, a crystal 14 um deep with a layer of 6 um within 3e-6.
 schema: amp-spec/0
 id: surface-wave-two-strips
 title: Surface wave cell with two strips on lithium niobate
-description: One period of a strip row on a lithium niobate half space with an absorbing layer below. Surface wave modes, and admittance and stress with the strips driven in opposite phase.
+description: One period of a strip row on a lithium niobate half space with an absorbing layer below. Surface wave modes, and admittance and stress with the strips driven in opposite phase. The cell is one wavelength long and holds the whole strip pattern, so the wave has k = 0 here (the same as k = pi/pitch for a cell with one strip); the modes at this point are standing waves.
 params:
   a: {value: 2, unit: um, description: "width of the cell = one wavelength"}
   w: {value: 0.05, unit: um, description: "length of the slice along the strips; nothing changes along them, so any value gives the same"}
@@ -19,7 +19,6 @@ params:
   t_metal: {value: 0.1, unit: um, description: "strip thickness"}
   h_s: {value: 0.2, unit: um, description: "cell size in the crystal"}
   h_m: {value: 0.05, unit: um, description: "cell size under the strips"}
-  h_e: {value: 0.02, unit: um, description: "cell size at the edges of the strips"}
   eta: {value: 0.001, unit: "1", description: "mechanical loss factor (driven study only)"}
   Y_1: {value: 1, unit: S/m, description: "reference of the decibel scale"}
 geometry:
@@ -56,10 +55,10 @@ mesh:
   refine:
     - {select: ['dom:ln'], h: h_s}
     - {select: ['bnd:strip_g.bottom', 'bnd:strip_s.bottom'], h: h_m}
-    - {select: ['bnd:strip_g.left', 'bnd:strip_g.right', 'bnd:strip_s.left', 'bnd:strip_s.right'], h: h_e}
+    - {select: ['bnd:strip_g.left', 'bnd:strip_g.right', 'bnd:strip_s.left', 'bnd:strip_s.right'], h: t_metal/3}
 studies:
   - {id: modes, type: eigen, physics: [solid, es], settings: {nModes: 4, shift: 1.88 GHz}}
-  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [1.8 GHz, 1.84 GHz, 1.86 GHz, 1.87 GHz, 1.875 GHz, 1.878 GHz, 1.88 GHz, 1.881 GHz, 1.8816 GHz, 1.882 GHz, 1.883 GHz, 1.884 GHz, 1.886 GHz, 1.889 GHz, 1.892 GHz, 1.9 GHz, 1.92 GHz, 1.96 GHz, 2 GHz]}}
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [1.8 GHz, 1.84 GHz, 1.86 GHz, 1.87 GHz, 1.875 GHz, 1.878 GHz, 1.88 GHz, 1.881 GHz, 1.8817 GHz, 1.882 GHz, 1.883 GHz, 1.884 GHz, 1.886 GHz, 1.889 GHz, 1.892 GHz, 1.9 GHz, 1.92 GHz, 1.96 GHz, 2 GHz]}}
 results:
   datasets:
     - {id: sol, type: solution, data: modes}
@@ -91,7 +90,7 @@ results:
     - id: u_mode
       type: plot3d
       data: sol
-      steps: {values: [1.8816], unit: GHz}
+      steps: {values: [1.8817], unit: GHz}
       label: Surface wave that the strips drive
       view: {camera: {from: top, at: [0.5, 0.84, 0.5], zoom: 2.2}}
       items:
@@ -100,7 +99,7 @@ results:
     - id: u_driven
       type: plot3d
       data: sol_f
-      steps: {values: [1.8816], unit: GHz}
+      steps: {values: [1.8817], unit: GHz}
       label: Displacement amplitude at resonance, 1 V
       view: {camera: {from: top, at: [0.5, 0.84, 0.5], zoom: 2.2}}
       items:
@@ -109,7 +108,7 @@ results:
     - id: stress_driven
       type: plot3d
       data: sol_f
-      steps: {values: [1.8816], unit: GHz}
+      steps: {values: [1.8817], unit: GHz}
       label: Stress along the surface at resonance, 1 V, at the moment of largest motion
       view: {camera: {from: top, at: [0.5, 0.84, 0.5], zoom: 2.2}}
       items:
@@ -125,7 +124,6 @@ provenance:
     params.t_metal: {basis: user, date: 2026-12-27, note: "design value of the author"}
     params.h_s: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
     params.h_m: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
-    params.h_e: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
     params.eta: {basis: user, date: 2026-12-27, note: "example value, not measured: it makes the resonance finite"}
     params.Y_1: {basis: user, date: 2026-12-27, note: "unit of the decibel scale"}
     couplings.pz.settings.euler: {basis: user, date: 2026-12-27, note: "crystal turned by -90 degrees about model x: waves run along crystal x, the surface is normal to the c axis"}
@@ -135,5 +133,6 @@ assumptions:
   - {text: "Nothing changes along the strips, but the displacement along them is part of the wave: this crystal cut couples it to the motion in the plane of the cross-section. The cell is therefore a thin slice with repeating ends. A 2D cut of it leaves out the motion along the strips: its waves lie at 1.919 and 1.924 GHz instead of 1.881 and 1.882 GHz, about 2 % higher", paths: [physics.solid]}
   - {text: "The strips are ideal conductors: their lower faces are the electrodes; the field in the air above is left out", paths: [physics.es]}
   - {text: "The frequencies of the driven study are placed by hand around the resonance", paths: [studies]}
+  - {text: "Three cells through the metal thickness, no finer cells at the strip edges: the admittance far from resonance is about 1.4 % high, the frequencies about 0.01 %", paths: [mesh]}
 missing:
   - {what: "measured loss of the crystal and the strips (eta is an example value)", needed_for: [solution]}
