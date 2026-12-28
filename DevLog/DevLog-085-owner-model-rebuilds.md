@@ -248,6 +248,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 10:28 PST: progress table merged (PR 69, no release). Lane solver-levels proposes levels for 34 models; rules per kind were set today, after the numbers were known. Decided: a level comes from the mesh a visitor opens; small reflections are shown for information instead of left out; the hover counts the points per level; a cause is named only where the comparison proves it. A list of 72 more targets is being drawn up from the inventory (owner: 100 in total).
 - 10:33 PST: 72 more targets chosen, 100 in total: 32 small, 27 medium, 12 large, 1 very large. About 28 further distinct ones stay in reserve. First local build of results point by point over frequency shown to the owner.
 - 10:34 PST: mirror cell, engine part reported: crystals with turned permittivity in 3D light, leaning ellipses and wavy walls, potential that does not repeat; own tests pass, full suite and regression still running. Fault found: round leaning walls could turn a few cells over and the wave solver took them silently; models on main are being checked for it. Memory limit for the comparison runs raised to 4 GB, one at a time.
+- 10:36 PST: owner: read-only copies of the files of targets 29 to 100 approved, a few at a time. A copy is made when its model is ready to be compared, logged with its hash, and removed by name after the comparison. Estimate of time and tokens extended to 100 targets.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -266,12 +267,34 @@ Measured from the session records: the coordinating session and all its agents, 
 | 02:15 PST, 2026-12-28 | 15.0 | 9.9M | 74.3M | 1646M |
 | 05:18 PST, 2026-12-28 | 18.0 | 10.5M | 81.2M | 1777M |
 | 09:28 PST, 2026-12-28 | 22.2 | 10.8M | 87.0M | 1833M |
+| 10:36 PST, 2026-12-28 | 23.3 | 11.2M | 90.8M | 1905M |
 
-Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
+### Estimate for all 100 targets (2026-12-28 10:36 PST)
+An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.
+- One figure counts targets: every new one costs as much as an average one so far.
+- The other counts effort: S = 1, M = 2, L = 4, XL = 8 (chosen weights). 86 are done, 156 are left. The new targets are smaller on average, so this figure is lower in total.
+- The use so far includes the interface work, releases, comparisons and hours with little work. Hours are wall-clock time with several agents at once; waiting for decisions or files from the archive comes on top.
+- The sizes of targets 29 to 100 come from reading the code; a gap in the engine found on the way can move a target up.
+
+| | Targets | Effort | Hours | Output tokens | Cache writes | Cache reads |
+|---|---|---|---|---|---|---|
+| Rest of 1 to 28 | 2 | rows 19, 26 and 27 | 1.8 to 3.8 | 0.9M to 1.8M | 7.0M to 15M | 0.1B to 0.3B |
+| Wave 4 | 12 | 12 S | 3.3 to 11 | 1.6M to 5.2M | 13M to 42M | 0.3B to 0.9B |
+| Wave 5 | 12 | 5 S, 4 M, 3 L | 6.8 to 11 | 3.3M to 5.2M | 26M to 42M | 0.6B to 0.9B |
+| Wave 6 | 11 | 7 S, 3 M, 1 L | 4.6 to 9.9 | 2.2M to 4.7M | 18M to 38M | 0.4B to 0.8B |
+| Wave 7 | 12 | 4 S, 8 M | 5.4 to 11 | 2.6M to 5.2M | 21M to 42M | 0.4B to 0.9B |
+| Wave 8 | 11 | 1 S, 4 M, 6 L | 8.9 to 9.9 | 4.3M to 4.7M | 35M to 38M | 0.7B to 0.8B |
+| Wave 9 | 8 | 2 S, 4 M, 2 L | 4.9 to 7.2 | 2.3M to 3.4M | 19M to 28M | 0.4B to 0.6B |
+| Wave 10 | 6 | 1 S, 4 M, 1 XL | 4.6 to 5.4 | 2.2M to 2.6M | 18M to 21M | 0.4B to 0.4B |
+| **All that is left** | 74 |  | 42 to 66 | 20M to 32M | 165M to 258M | 3.5B to 5.4B |
+| **All 100 targets, with the use so far** | 100 | | 66 to 90 | 32M to 43M | 256M to 349M | 5.4B to 7.3B |
+
+### Earlier estimate, for the first 28 targets
+Made at about 13:50 PST, 2026-12-27, for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 
 | | Hours | Output tokens | Cache writes | Cache reads |
 |---|---|---|---|---|
 | Remaining | 9 to 15 | 5M to 10M | N/A | N/A |
 | Whole effort | 12 to 18 | 7M to 12M | 45M to 75M | 0.9B to 1.5B |
 
-Task 16 was added after this estimate and is not in it. A new row of measured use is added at each release.
+Against it, with three of the 28 targets not finished: output tokens are inside the range; hours (23.3), cache writes (90.8M) and cache reads (1.9B) are above it. Task 16 was added after this estimate and is not in it. A new row of measured use is added at each release.
