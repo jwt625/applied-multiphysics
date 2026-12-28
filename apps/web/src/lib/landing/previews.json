@@ -2465,6 +2465,21 @@
    "solveMs": 767,
    "resultView": "1D plot B_axis (spec)"
   },
+  "slot-antenna-board": {
+   "hash": "aa728b70e73c1b0aabc7275144163d74437eebbe90a6ee9007a0b20ca5b962bb",
+   "materials": "",
+   "engine": "f741314b8b99",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "slot-antenna-board-geom.webp",
+    "mesh": "slot-antenna-board-mesh.webp",
+    "result": "slot-antenna-board-result.webp"
+   },
+   "status": "solved",
+   "cells": 19950,
+   "solveMs": 209115,
+   "resultView": "plot field (first 3D plot group)"
+  },
   "slow-strip-guided-waves": {
    "hash": "763dbf156036fcb187c6877f35c55bc77037e16491e6df4ffbb30d0acb1df1d7",
    "materials": "",
@@ -2494,6 +2509,21 @@
    "cells": 84601,
    "solveMs": 4344,
    "resultView": "default result view of the workbench"
+  },
+  "star-coupler-100ghz": {
+   "hash": "9f9481dcaa8eddbed9ab4f3c453afb684c2d0dcd4b50257f7a43246d53e8ee49",
+   "materials": "",
+   "engine": "f741314b8b99",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "star-coupler-100ghz-geom.webp",
+    "mesh": "star-coupler-100ghz-mesh.webp",
+    "result": "star-coupler-100ghz-result.webp"
+   },
+   "status": "solved",
+   "cells": 41778,
+   "solveMs": 64822,
+   "resultView": "plot field (first 3D plot group)"
   },
   "steel-bar-lengthwise": {
    "hash": "37931a64b12daa0335b273da65c50e71ed22d5cd4c566cc2edd6f441b9bd7512",

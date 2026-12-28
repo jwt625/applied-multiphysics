@@ -103,7 +103,7 @@ results:
       type: plot3d
       data: sol_s
       items:
-        - {id: E_mid, type: slice, expr: em.normE, unit: V/m, normal: z, at: [0.001 mm]}
+        - {id: E_mid, type: slice, expr: em.normE, unit: V/m, normal: z, at: [0.001 mm], range: {rule: manual, min: 0 V/m, max: 60000 V/m}}
 provenance:
   values:
     params.f0: {basis: user, date: 2026-12-27, note: "modelling input"}
