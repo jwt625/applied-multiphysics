@@ -18,6 +18,7 @@ import { TRI_EDGES, h1Basis, evalVector, gradOf, ndBasis, curlOf, pairIndex } fr
 import { cabs, cdiv, cmul, cscale, csqrtOut, type Cx, type Faces } from './elements.ts';
 import { CMat, cluFactor, cluSolve } from '@amp/core/la/dense';
 import { cvec, dotT, type CVec, type DrivenSolver, type Sheet } from './solver.ts';
+import { CUT_WARN, edgesAtLayer } from './layer-ports.ts';
 
 export interface Channel {
   /** index into the columns of the port; source strength per unit power wave; reading b = read (v^T x) - a */
@@ -211,7 +212,7 @@ export function lumpedPort(s: DrivenSolver, id: string, facets: readonly number[
 export interface LinePath { from: number[]; to: number[] }
 
 /** Port with modes computed on its own triangles. */
-export function numericPort(s: DrivenSolver, id: string, F: PortFrame, md: { epsRe: Float64Array; epsIm: Float64Array; mu: Float64Array }, k0: number, wmu: number, nModes: number, wall: (e: number) => boolean, neff?: number, signal?: AbortSignal, path?: LinePath): PortModel {
+export function numericPort(s: DrivenSolver, id: string, F: PortFrame, md: { epsRe: Float64Array; epsIm: Float64Array; mu: Float64Array }, k0: number, wmu: number, nModes: number, wall: (e: number) => boolean, neff?: number, signal?: AbortSignal, path?: LinePath, layer?: { id: string; cell: Uint8Array }): PortModel {
   const E = s.faces, order = s.order, cellOf = new Map<number, number>();
   for (const f of F.facets) { const c = E.cellsOf(f, s.mask); if (c.length !== 1) throw new Error(`port '${id}': a wave port lies on the outer boundary of the solved domains; this selection has faces ${c.length ? 'inside them' : 'away from them'}`); cellOf.set(f, c[0]!); }
   // local numbering: edge unknowns, then nodal ones (vertices, and edge bubbles at order 2)
@@ -267,6 +268,17 @@ export function numericPort(s: DrivenSolver, id: string, F: PortFrame, md: { eps
     : `port '${id}': no propagating mode was found on its section at this frequency`);
   if (listed.length < nModes) notes.push(`port '${id}': ${listed.length} of the ${nModes} modes asked for propagate`);
   if (running.length > nModes) notes.push(`port '${id}': ${running.length - nModes} more mode${running.length > nModes + 1 ? 's' : ''} also propagate${running.length > nModes + 1 ? '' : 's'} at this frequency (index ${running.slice(nModes).map((m) => (m.beta[0] / k0).toPrecision(4)).join(', ')}); absorbed and not reported (raise nModes to see ${running.length > nModes + 1 ? 'them' : 'it'})`);
+  const ends = layer ? edgesAtLayer(s, F.facets, layer.cell, wall) : [];
+  if (ends.length) {
+    // part of a mode beyond the edge where the layer begins: |e|^2 there times the length over which its field decays
+    const place = new Map(F.facets.map((f, c) => [f, c])), square = (f: number, x: CVec): [number, number] => {
+      const c = place.get(f)!; let sum = 0, area = 0; E.at(f);
+      for (let q = 0; q < E.nq; q++) { const v = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < nb; i++) { const a = el[k * c + i]!; if (a) for (let d = 0; d < 3; d++) { const N = E.N[3 * (q * nb + i) + d]!; v[d]! += N * x.re[a]!; v[3 + d]! += N * x.im[a]!; } } sum += E.w[q]! * v.reduce((a, b) => a + b * b, 0); area += E.w[q]!; }
+      return [sum, area];
+    };
+    const cut = Math.max(...listed.map((m) => ends.reduce((a, z) => { const t = cellOf.get(z.facet)!, d2 = m.beta[0] ** 2 - k0 * k0 * md.epsRe[t]! * md.mu[t]!, [sum, area] = square(z.facet, m.x); return a + (sum / area) * z.length * (d2 > 0 ? Math.min(span, 0.5 / Math.sqrt(d2)) : span); }, 0) / F.facets.reduce((a, f) => a + square(f, m.x)[0], 0)));
+    if (cut > CUT_WARN) notes.push(`warning: port '${id}': the matched layer '${layer!.id}' begins where the field of the mode is still strong; the impedance of the line and S are off by several percent. Move the layer farther from the line`);
+  }
   // the reported modes, then every other one that was found, decaying ones included: each gets its own admittance
   const modes = [...listed, ...found.filter((m) => !listed.includes(m) && cabs(m.beta) > 1e-6 * k0)];
   const mul = (A: CVec, x: CVec): CVec => { const y = cvec(n); for (let i = 1; i < n; i++) for (let q = pat.rowptr[i]!; q < pat.rowptr[i + 1]!; q++) { const j = pat.colidx[q]!; if (!j) continue; const t = cmul([A.re[q]!, A.im[q]!], [x.re[j]!, x.im[j]!]); y.re[i]! += t[0]; y.im[i]! += t[1]; } return y; };

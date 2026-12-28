@@ -4,8 +4,9 @@
 // line and of two plates), and what a model is told before it runs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { C0, ETA0, S, boxed, c, circle, rect, runSpec, stackSpec, type C } from './em3d-common.ts';
-import { studyReadiness } from '../src/index.ts';
+import { C0, ETA0, S, boxed, c, circle, drive, rect, runSpec, stackSpec, type C } from './em3d-common.ts';
+import type { Mesh } from '@amp/spec/types';
+import { prepareRun, studyReadiness } from '../src/index.ts';
 import { toReference } from '../src/em3d/ports.ts';
 import { defaultLibrary } from '@amp/materials/node';
 
@@ -91,4 +92,37 @@ test('a model is told before it runs what it lacks', async () => {
   await assert.rejects(runSpec(half), /far smaller than the wavelength/);
   half.studies[0].settings.values = ['1e6 Hz']; assert.ok((await runSpec(half)).notes!.some((x) => /^warning: the cells at 0\.001000 GHz are far smaller/.test(x)));
   const neg = boxed({ f: 95e9, hmax: 0.5 }); neg.materials[0].override.eps_r.value = -3; await assert.rejects(runSpec(neg), /no mode propagates through its section: the filling has a permittivity of -3\.00/);
+});
+
+const pml = (select: string[]) => ({ id: 'o', type: 'pml', select });
+test('ports at a matched layer: faces in it are refused before and during a run, a line cut off by it is told, a confined mode is not', async () => {
+  const walls = { id: 'w', type: 'pec', select: ['bottom', 'right', 'top', 'left'].map((x) => `bnd:g.${x}`) };
+  // the outer end of the layer that ends a guide
+  for (const mode of ['rectangular', 'numeric']) {
+    const end = (second: boolean) => stackSpec({ features: [rect('g', [0, 2.54], [0, 1.27])], layers: [['a', 2, ['g']], ['l', 1.5, ['g'], 3]], hmax: 0.6, f: 95e9,
+      bcs: [walls, { id: 'p1', type: 'port', select: ['bnd:g.a.bottom'], settings: { mode } }, pml(['dom:g.l']), ...(second ? [{ id: 'p2', type: 'port', select: ['bnd:g.l.top'], settings: { mode } }] : [])] });
+    const why = /port 'p2': its faces lie in the matched layer 'o'/, r = studyReadiness(end(true) as never, 'fd');
+    assert.ok(!r.ready && why.test(r.reasons.join()) && !/'p1'/.test(r.reasons.join())); assert.deepEqual(studyReadiness(end(false) as never, 'fd').reasons, []);
+    // the solver itself, without the check before it: a fixture mesh has no geometry to read
+    const { mesh } = await prepareRun(end(true)) as unknown as { mesh: Mesh }; await assert.rejects(drive({ mesh, f: 95e9, bcs: end(true).physics[0].bcs }), why);
+    const s = await runSpec(end(false)); assert.ok(s.v('S11_abs') < 0.02 && !s.notes!.some((x) => /matched layer 'o' begins/.test(x)));
+  }
+  // open microstrip, 60 GHz: strip 0.24 mm, substrate 0.1 mm; the layer at `side` from the strip, the port up to it or across it
+  const line = (side: number, across: boolean) => {
+    const x = 0.12 + side, all = ['s', 'l', 'r', 'pl', 'pr'], own = across ? all : ['s', 'l', 'r'], on = (l: string) => all.map((d) => `dom:${d}.${l}`), v = (value: number) => ({ eps_r: { value, unit: '1' } });
+    return stackSpec({ features: [rect('s', [-0.12, 0.12], [0, 1]), rect('l', [-x, -0.12], [0, 1]), rect('r', [0.12, x], [0, 1]), rect('pl', [-x - 0.5, -x], [0, 1]), rect('pr', [x, x + 0.5], [0, 1])], layers: [['b', 0.1, all, 2], ['u', side, all], ['t', 0.5, all, 2]], hmax: 0.3, refine: [[['dom:s'], 0.1]], f: 60e9,
+      materials: [{ id: 'd', select: on('b'), override: v(4.5) }, { id: 'v', select: [...on('u'), ...on('t')], override: v(1) }],
+      bcs: [{ id: 'w', type: 'pec', select: [...all.map((d) => `bnd:${d}.b.bottom`), 'bnd:s.b.top'] }, pml(['pl.b', 'pl.u', 'pr.b', 'pr.u', 's.t', 'l.t', 'r.t', 'pl.t', 'pr.t'].map((d) => `dom:${d}`)),
+        ...['bottom', 'top'].map((e, i) => ({ id: `p${i + 1}`, type: 'port', settings: { mode: 'numeric' }, select: own.flatMap((d) => (across ? ['b', 'u', 't'] : ['b', 'u']).map((l) => `bnd:${d}.${e}.${l}`)) }))] });
+  };
+  const both = studyReadiness(line(0.15, true) as never, 'fd').reasons.join(); assert.ok(/port 'p1': its faces lie in/.test(both) && /port 'p2': its faces lie in/.test(both));
+  const told = (s: { notes?: string[] }) => s.notes!.filter((x) => /^warning: port 'p[12]': the matched layer 'o' begins where the field of the mode is still strong/.test(x)).length;
+  const near = await runSpec(line(0.15, false)), wide = await runSpec(line(0.5, false));
+  assert.equal(told(near), 2); assert.equal(told(wide), 0);
+  assert.ok(near.v('S11_abs') > 0.02 && wide.v('S11_abs') < 0.01 && near.v('Zline_1_0_re') > 1.04 * wide.v('Zline_1_0_re'), 'the case told is really off');
+});
+
+test('the direct solver checks its answer with the matrix and reports the residual', async () => {
+  const s = await runSpec(boxed({ f: 95e9, hmax: 0.6 })), r = s.run.solver as { kind: string; residual: number };
+  assert.equal(r.kind, 'direct'); assert.ok(r.residual > 0 && r.residual < 1e-10, String(r.residual)); assert.equal(s.stats.residual, r.residual);
 });

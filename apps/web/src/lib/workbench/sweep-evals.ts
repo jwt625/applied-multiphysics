@@ -11,6 +11,8 @@ import { NOT_SELECTED, type ResultTable } from '../results/api.ts';
 export interface SweepEval {
 	/** column header (item id, `id[k]` for the k-th point of a point item) */
 	name: string;
+	/** label of the item, for legends */
+	label?: string;
 	/** evaluation group id and its label */
 	group: string;
 	groupLabel: string;
@@ -43,7 +45,7 @@ export function evalsOfTable(t: ResultTable, group: { id: string; label: string 
 		if (c.kind !== 'item') return;
 		const mine = t.rows.filter((r) => r.errors[ci] !== NOT_SELECTED);
 		const row = mine.at(-1);
-		const base = { name: c.name, group: group.id, groupLabel: group.label, unit: c.unit };
+		const base = { name: c.name, ...(c.label ? { label: c.label } : {}), group: group.id, groupLabel: group.label, unit: c.unit };
 		const v = row?.cells[ci], err = row?.errors[ci];
 		const at = row && t.rows.length > 1 ? `; solution step ${stepText ? stepText(row.step) : row.step} (last step the item selects)` : '';
 		if (!row) out[evalKey(group.id, c.key)] = { ...base, value: null, why: t.errors.join('; ') || 'no row', tip: c.tip };
@@ -65,7 +67,7 @@ export interface EvalSweepLike {
 }
 
 /** One quantity the sweep plot can show: a module scalar or an evaluated item column. */
-export interface SweepQuantity { key: string; kind: 'scalar' | 'eval'; name: string; unit: string; group?: string; groupLabel?: string; tip: string }
+export interface SweepQuantity { key: string; kind: 'scalar' | 'eval'; name: string; label?: string; unit: string; group?: string; groupLabel?: string; tip: string }
 
 /** Module scalars and evaluated item columns reported by any solved point (first-seen order; a column with no value
  *  at any point is listed too, so its reason can be shown). */
@@ -74,7 +76,7 @@ export function sweepQuantities(sw: EvalSweepLike | null): SweepQuantity[] {
 	for (const p of sw?.points ?? []) {
 		if (p.status !== 'solved') continue;
 		for (const [k, v] of Object.entries(p.scalars ?? {})) if (!sc.has(k) && Number.isFinite(v.value)) sc.set(k, { key: k, kind: 'scalar', name: k, unit: v.unit, tip: `${k}: scalar reported by the physics module` });
-		for (const [k, e] of Object.entries(p.evals ?? {})) if (!ev.has(k) || (ev.get(k)!.unit === '' && e.unit)) ev.set(k, { key: k, kind: 'eval', name: e.name, unit: e.unit, group: e.group, groupLabel: e.groupLabel, tip: e.tip });
+		for (const [k, e] of Object.entries(p.evals ?? {})) if (!ev.has(k) || (ev.get(k)!.unit === '' && e.unit)) ev.set(k, { key: k, kind: 'eval', name: e.name, ...(e.label ? { label: e.label } : {}), unit: e.unit, group: e.group, groupLabel: e.groupLabel, tip: e.tip });
 	}
 	return [...ev.values(), ...sc.values()];
 }

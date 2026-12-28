@@ -115,6 +115,11 @@
    "seconds": 6.6
   },
   {
+   "file": "packages/physics/test/em3d-lines.test.ts",
+   "name": "ports at a matched layer: faces in it are refused before and during a run, a line cut off by it is told, a confined mode is not",
+   "seconds": 6.6
+  },
+  {
    "file": "packages/physics/test/em3d-mie.test.ts",
    "name": "scattering, extinction, absorption and backscatter of a sphere against the Mie series",
    "seconds": 6.5

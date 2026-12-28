@@ -24,10 +24,10 @@
 	import type { FieldData } from '@amp/spec/types';
 	import type { Session } from '../workbench/session.svelte';
 	import { displayScale } from '../workbench/session.svelte';
-	import { perElement, type RefinedDisplay, type Space } from '../post/field2d';
+	import { perElement, withPerDomain, type RefinedDisplay, type Space } from '../post/field2d';
 	import type { LatticeOut, RangeRule } from '../post/post.worker';
-	import { autoDeformScale, bbox3 } from '../post/solid3d';
-	import { revolvedValues, type RevolvedSurface } from '../post/revolve';
+	import { bbox3 } from '../post/solid3d';
+	import { revolvedByCell, revolvedValues, type RevolvedSurface } from '../post/revolve';
 	import { headlines } from '../post/headline';
 	import { headlineItems, resultUnits, surfaceItems } from '@amp/spec';
 	import { friendlyIssues } from '../state/issues';
@@ -48,6 +48,7 @@
 	import { colormapLut, CYCLIC } from './colormaps';
 	import { COMPLEX_PARTS, PART_LABEL, PART_TIP, complexPart, complexVectorValue, groupComplex, instNorm, latticeStats, partLabel, peakAbs, peakAbsVector, wrapPhase, type ComplexPart } from './complex';
 	import { notesOf, wave2dOf } from '../engine/protocol';
+	import { beside } from './beside';
 	import DrivenInset from './DrivenInset.svelte';
 	import GfxToolbar from './GfxToolbar.svelte';
 	import Tools3D from './Tools3D.svelte';
@@ -63,7 +64,7 @@
 	import { solvedCells } from '@amp/post/solved';
 	import { applyCamera, cameraPose, currentPreset, presetDirection, type CameraPreset } from './camera';
 	import { pickStep, plotStep, stepsIn } from './step-pick';
-	import { displacement } from './motion';
+	import { displacement, drawnDeformed, largest, motionScale } from './motion';
 	import { boundComponent, componentProblem, decodeView, registerViewState, viewCodeOf, type AxesMode, type ViewState } from './view-link';
 	import { fmtEng } from './ticks';
 	import { ViewState as Entities3 } from './view-state.svelte';
@@ -176,7 +177,8 @@
 	let fieldKey = $state('');
 	let compUser = $state(-1);
 	let deformUser = $state<number | null>(null);
-	let deformOn = $state(true);
+	/** Deform chosen by hand, for the plot it was chosen on */
+	let deformPick = $state.raw<{ of: string; on: boolean } | null>(null);
 	let clipOn = $state(false);
 	let clipAxis = $state<0 | 1 | 2>(0);
 	let clipFrac = $state(0.5);
@@ -322,7 +324,7 @@
 	// stable across remeshes during a drag (the canvas must not switch between 2D and 3D: a new WebGL context each time)
 	const revMode = $derived(revolve && !!s.mesh?.axisym && mode === 'results' && !!s.solution && s.solution.fields.some((f) => f.name === 'E_rphiz' && f.space === 'H1P1' && f.components === 3));
 	/** why the shown (r, z) field is not turned about the axis ('' = it can be; null: not an (r, z) model) */
-	const revNo = $derived.by((): string | null => (revolve || !s.mesh?.axisym || !field ? null : field.name === 'E_rphiz' ? '' : field.space !== 'H1P1' && field.space !== 'H1P2' ? 'Values per cell are not drawn on the revolved body' : field.elementNodal ? 'The value jumps between materials, and the revolved body would blur the jump: not drawn' : valueOn ? 'The field is solved in a part of the model only: the revolved body is not drawn' : ''));
+	const revNo = $derived.by((): string | null => (revolve || !s.mesh?.axisym ? null : !field ? 'Nothing is drawn to turn about the axis' : drawable ? '' : 'The field is stored on element edges: choose one with values at nodes or cells'));
 	const rev = $derived.by(() => revMode || (revUser && !revolve && !!s.mesh?.axisym && mode === 'results' && !!s.solution && !revNo));
 	const is3d = $derived((!!mesh && mesh.dim === 3) || rev);
 	/** the solution is drawn only on the mesh it was computed on */
@@ -503,10 +505,8 @@
 	/** display affine: spec unit, or normalization to max |.| = 1 for eigenmodes (audit S4) */
 	const disp = $derived.by(() => {
 		if (field && eigen) {
-			let mx = 0;
-			const n = field.data.length / field.components;
-			for (let i = 0; i < n; i++) mx = Math.max(mx, Math.abs(scalarAt(field, i, field.components > 1 ? comp : 0)));
-			return { a: mx > 0 ? 1 / mx : 1, b: 0, unit: '', note: `normalized eigenmode: max |${field.name}| = 1 (the amplitude of an eigenmode is arbitrary)${solNorm ? `. Solver normalization: ${solNorm}` : ''}` };
+			const mx = largest(field.data.length / field.components, (i) => scalarAt(field, i, field.components > 1 ? comp : 0));
+			return { a: mx > 0 ? 1 / mx : 1, b: 0, unit: '', note: !(mx > 0) ? '' : `normalized eigenmode: max |${field.name}| = 1 (the amplitude of an eigenmode is arbitrary)${solNorm ? `. Solver normalization: ${solNorm}` : ''}` };
 		}
 		if (g2 && field && !gRef) return { a: 1, b: 0, unit: gNodal?.unit || '1', note: `${gBase?.expr} evaluated at the mesh nodes (results adapter, @amp/post) and interpolated in the element basis${gNodal && !gNodal.continuous ? '; the expression jumps across elements: each node takes its first cell' : ''}` };
 		if (g2 && field) return { ...displayScale(gBase?.unit ?? field.unit), note: '' };
@@ -629,9 +629,10 @@
 		if (!d || !f || !mesh) return 0;
 		if (typeof d.scale === 'number' && d.scale > 0) return d.scale;
 		if (seqSpan && seqOn && animFixed && seqSpan.scale > 0) return seqSpan.scale;
-		const auto = autoDeformScale(bbox3(mesh.nodes).diag, f.data), pk = dfmWave?.peak ?? 0;
-		return foldLimit(auto, () => pk);
+		return foldLimit(motionScale(mesh, cellsOf(f), dfmWave?.re.data ?? f.data, dfmWave?.im?.data ?? null, 2), () => dfmWave?.peak ?? 0);
 	});
+	/** cells where a displacement is solved (null: all) */
+	const cellsOf = (u: FieldData) => (mesh ? (solvedCells(s.model.data, mesh, s.solvedStudy ?? undefined)(u)?.cells ?? null) : null);
 	/** copies of a travelling wave: movement times wave number stays below 0.5, so that neighbouring cells do not fold over each other */
 	function foldLimit(auto: number, peak: () => number): number {
 		if (!cells?.phased) return auto;
@@ -949,13 +950,15 @@
 
 	// ---------------------------------------------------------------- 3D
 	// surface of revolution, built in the post worker (audit S2); used only with the mesh it was built from
-	let revBuilt = $state.raw<{ mesh: unknown; cut: boolean; surf: RevolvedSurface } | null>(null);
+	/** the cells with values, as in the plane; a mode with an azimuthal order is drawn on the whole body */
+	const revOn = $derived(field?.name === 'E_rphiz' ? null : valueOn);
+	let revBuilt = $state.raw<{ mesh: unknown; cut: boolean; on: Uint8Array | null; surf: RevolvedSurface } | null>(null);
 	$effect(() => {
-		const m = mesh, cut = cutaway;
+		const m = mesh, cut = cutaway, on = revOn;
 		if (!rev || !m) return;
-		void s.post.call<'revolve'>({ type: 'revolve', nPhi: 64, cut: cut ? [0, 1.5 * Math.PI] : null }).then((r) => { if (s.mesh === m) revBuilt = { mesh: m, cut, surf: r }; });
+		void s.post.call<'revolve'>({ type: 'revolve', nPhi: 64, cut: cut ? [0, 1.5 * Math.PI] : null, on }).then((r) => { if (s.mesh === m && revOn === on) revBuilt = { mesh: m, cut, on, surf: r }; });
 	});
-	const revSurf = $derived(rev && revBuilt && revBuilt.mesh === mesh ? revBuilt.surf : null);
+	const revSurf = $derived(rev && revBuilt && revBuilt.mesh === mesh && revBuilt.on === revOn ? revBuilt.surf : null);
 	$effect(() => {
 		if (rev && !Canvas3D) void import('./Canvas3D.svelte').then((mod) => (Canvas3D = mod.default));
 		if (!is3d || !mesh || mesh.dim !== 3) { ext = null; return; }
@@ -1021,15 +1024,16 @@
 	const origin3 = $derived.by((): [number, number, number] => (revSurf ? revSurf.c0 : ext ? [ext.c0[0] + (cells?.mid[0] ?? 0), ext.c0[1] + (cells?.mid[1] ?? 0), ext.c0[2] + (cells?.mid[2] ?? 0)] : [0, 0, 0]));
 	const nodal3 = $derived(is3d && !rev && mesh?.dim === 3 && sol && field && (field.space === 'H1P1' || field.space === 'H1P2') ? field : null);
 	/** displacement that deforms the 3D view (gfx/motion.ts: of a driven solid, at the phase of its largest motion) */
-	const motion = $derived(is3d && sol && !gOther ? displacement(sol.fields, field?.step ?? step, field?.name, pair && part === 'inst' ? phaseStatic : undefined) : null);
+	const motion = $derived(is3d && mode === 'results' && sol && !gOther ? displacement(sol.fields, field?.step ?? step, field?.name, pair && part === 'inst' ? phaseStatic : undefined) : null);
 	const dispField = $derived(motion?.field ?? null);
 	const canAnimate = $derived.by(() => (kinds.length > 0));
 	const autoScale = $derived.by(() => {
 		if (!dispField || !mesh || !motion) return 0;
 		if (seqSpan && seqOn && animFixed && seqSpan.scale > 0) return seqSpan.scale;
-		return foldLimit(autoDeformScale(bbox3(mesh.nodes).diag, dispField.data), () => vectorPeak(motion!.re.data, motion!.im?.data ?? null, 3));
+		return foldLimit(motionScale(mesh, cellsOf(motion.re), motion.re.data, motion.im?.data ?? null, 3), () => vectorPeak(motion!.re.data, motion!.im?.data ?? null, 3));
 	});
-	const deform = $derived(dispField && deformOn ? (deformUser ?? autoScale) : 0);
+	const deformOn = $derived(deformPick && deformPick.of === (g2?.id ?? '') ? deformPick.on : drawnDeformed(motion?.field ?? null, field, g2 ? !!gv?.deform : null));
+	const deform = $derived(dispField && deformOn ? (deformUser ?? (typeof gv?.deform?.scale === 'number' && gv.deform.scale > 0 ? gv.deform.scale : autoScale)) : 0);
 	function pct(a: Float32Array): { lo: number; hi: number } {
 		const st = Math.max(1, Math.floor(a.length / 40000)), x: number[] = [];
 		for (let i = 0; i < a.length; i += st) if (Number.isFinite(a[i]!)) x.push(a[i]!);
@@ -1101,6 +1105,10 @@
 	function atVerts(f: FieldData, c: number, a: number, b: number): Float32Array | null {
 		const X = revSurf ?? ext;
 		if (!X) return null;
+		if (revSurf && m2 && f.name !== 'E_rphiz') {
+			const v = f.space === 'DG0' ? f.data : f.elementNodal ? withPerDomain(m2, postField(f)).perCell : null;
+			if (v) return revolvedByCell(v, revSurf, { npe: m2.npe, components: f.components, comp: c, cellwise: f.space === 'DG0', p1: f.space === 'H1P1', a, b });
+		}
 		const nv = X.node.length, val = new Float32Array(nv), nn = f.data.length / f.components, cell = revSurf ? null : ext!.cell;
 		for (let i = 0; i < nv; i++) {
 			// mid-edge vertices: the nodal value when the field has one there (P2), else the edge mean (P1)
@@ -1652,7 +1660,11 @@
 	async function goFrame(i: number) { playing = false; await showFrame(i, ++seqTok); }
 	function startAnim() {
 		if (!animKind) { playing = false; return; }
-		if (!animOn) { stepHome = step; pointHome = s.active; }
+		if (!animOn) {
+			stepHome = step; pointHome = s.active;
+			// the movement goes on from the still picture, which shows the phase of the largest motion
+			if (g2 && animKind.id === 'harmonic' && motion?.im && motion.phase !== null) phase = (motion.phase - (wv?.phase0 ?? 0) + 2 * Math.PI) % (2 * Math.PI);
+		}
 		animOn = true;
 		if (pair && !g2 && part !== 'inst' && animKind.id === 'harmonic') part = 'inst';
 		seqStep = null;
@@ -1837,6 +1849,12 @@
 		else s.post.setField(null);
 	});
 
+	/** curves of a driven or a band solve stand beside the picture, not on it */
+	const insetOn = $derived(mode === 'results' && !!wave && inset !== 'none' && !stale);
+	let paneW = $state(0), paneH = $state(0);
+	/** the toolbar starts 6 px below the edge of the pane */
+	const lay = $derived(insetOn && paneW ? beside(paneW, paneH, topH + 6, paneW > 0 && narrow()) : null);
+	const px = (n: number | undefined) => (n === undefined ? undefined : `${n}px`);
 	const running = $derived(s.status === 'solving');
 	const longRun = $derived(running && s.runStart > 0 && now - s.runStart > 1000);
 	const cb = $derived(m2 && !rev ? view2d.cb : (shown3d?.cb ?? null));
@@ -1852,7 +1870,7 @@
 				...(gOver?.lineRange ? [`line ${gOver.lineRange.expr} on the boundaries: ${fmt(gOver.lineRange.min)} to ${fmt(gOver.lineRange.max)} ${unitLabel(gOver.lineRange.unit)} (own colour range)`] : []),
 				...gInfo,
 				...(gOver?.arrowNote ? [gOver.arrowNote] : []),
-				...(dfmRef && dfmScale ? [`deformation: x + s ${gv?.deform?.expr}, s = ${fmt(dfmScale)}${gv?.deform?.scale === 'auto' ? ' (auto: 10 % of the bounding-box diagonal over max |u|, less where copies would fold over each other)' : ''}; the probe, markers and guides use the undeformed positions`] : [])
+				...(dfmRef && dfmScale && !rev ? [`deformation: x + s ${gv?.deform?.expr}, s = ${fmt(dfmScale)}${gv?.deform?.scale === 'auto' ? ' (auto: the largest movement is 10 % of the diagonal of the moving bodies, less where copies would fold over each other)' : ''}; the probe, markers and guides use the undeformed positions`] : [])
 			]
 		};
 	});
@@ -1862,13 +1880,13 @@
 	<div class="ents" style:width="{listPane.size.list}px"><EntityList v={vs} /></div>
 	<div class="entsp" style:right="{listPane.size.list}px"><PaneSplitter dir="col" label="Resize the entity list" sign={-1} size={listPane.size.list} min={150} max={480} onsize={(px) => listPane.set('list', px, 480)} onreset={() => listPane.reset('list')} onend={listPane.save} /></div>
 {/if}
-<div class="gfx" bind:this={gfxEl} style:right={listOn ? `${listPane.size.list + 3}px` : undefined} class:stale={stale || invalid.length > 0} role="presentation" onpointerdown={firstTouch}>
+<div class="gfx" bind:this={gfxEl} bind:clientWidth={paneW} bind:clientHeight={paneH} style:right={listOn ? `${listPane.size.list + 3}px` : undefined} class:stale={stale || invalid.length > 0} role="presentation" onpointerdown={firstTouch}>
 	<!-- the stage excludes the colorbar strip: nothing is drawn under the colorbar -->
-	<div class="stage" class:bg3={is3d}>
+	<div class="stage" class:bg3={is3d} style:top={px(lay?.stage.top)} style:width={px(lay?.stage.width)} style:height={px(lay?.stage.height)} style:right={lay ? 'auto' : undefined} style:bottom={lay ? 'auto' : undefined}>
 	{#if m2 && !rev}
-			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={vs.active ? vs.pointer2 : undefined} bbox={frameBox} {frameKey} {padTop} toolbar={topH} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
+			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={vs.active ? vs.pointer2 : undefined} bbox={frameBox} {frameKey} {padTop} axisRoom={!compact} toolbar={lay?.stacked ? 0 : topH} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale && !strokes ? arrowsShown : null} {guides}
-				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={cells || live || (seqSpan && seqOn && animFixed) ? shownBox : fullBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
+				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={shownBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
 	{:else if is3d && Canvas3D && shown3d}
 		<Canvas3D surface={shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
 			showSurface={mode !== 'results' || ((!g3 || !!gv?.surface || !gBase) && (!(sliceOn || (isoOn && !isoNo)) || clipOn))} {deform} clip={clip3} cuts={gCuts.length ? [...gCuts, ...cuts] : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
@@ -1895,7 +1913,7 @@
 				<ViewBar v={vs} open={barOpen} onopen={setBar} {mode} {is3d} saved={!!vs.view?.camera} onsave={() => void saveCamera()} onreset={() => { const c = vs.view?.camera; parallelUser = null; if (is3d) { if (c) goCamera(c); } else fit++; }} />
 			{/if}
 		{#if is3d && (!compact || rev)}
-			<Tools3D {rev} results={mode === 'results'} nodal={!!nodal3} {isoNo} hasDisp={!!dispField} dispPhase={motion?.phase ?? null} {deform} {autoScale} bind:cutaway bind:clipOn bind:clipAxis bind:clipFrac bind:sliceOn bind:sliceAxis bind:sliceFrac bind:isoOn bind:isoN bind:deformOn bind:deformUser />
+			<Tools3D {rev} results={mode === 'results'} nodal={!!nodal3} {isoNo} hasDisp={!!dispField} dispPhase={motion?.phase ?? null} {deform} {autoScale} bind:cutaway bind:clipOn bind:clipAxis bind:clipFrac bind:sliceOn bind:sliceAxis bind:sliceFrac bind:isoOn bind:isoN bind:deformOn={() => deformOn, (on) => (deformPick = { of: g2?.id ?? '', on })} bind:deformUser />
 			<MoreMenu items={[
 				{ label: 'Section', tip: 'Cut away the half space beyond a plane', on: clipOn, run: () => (clipOn = !clipOn) },
 				{ label: 'Parallel', tip: 'Parallel projection: no perspective', on: parallel, run: () => (parallelUser = !parallel) },
@@ -1907,11 +1925,11 @@
 		{/if}
 	</div>
 
-	{#if mode === 'results' && wave && inset !== 'none' && !stale}
-		<DrivenInset w={wave} view={inset} step={field?.step ?? step} top={topH + 12} onclose={() => (inset = 'none')} />
+	{#if lay && wave && inset !== 'none'}
+		<DrivenInset w={wave} view={inset} step={field?.step ?? step} box={lay.panel} onclose={() => (inset = 'none')} />
 	{/if}
 	{#if mode === 'results'}
-		<GfxNotes one={gAsk.of && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={g2 ? `Choose another ${eigenSol ? 'mode in the Modes table, or another step' : 'step'} in the settings of this plot` : undefined} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
+		<GfxNotes one={gAsk.of && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={g2 ? `Choose another ${eigenSol ? 'mode in the Modes table, or another step' : 'step'} in the settings of this plot` : undefined} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale && !rev ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
 	{/if}
 	<GfxStatus {s} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8} />
 

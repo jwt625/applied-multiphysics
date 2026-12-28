@@ -198,13 +198,13 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					if (out.map || out.pattern) { fail('one map or pattern per plot group'); continue; }
 					const m = sweepMap({ ...sweep, points: quantityView(sweep.points, q) }, q.key);
 					if (typeof m === 'string') { fail(m); continue; }
-					if (it.as === 'pattern') { const t = angleTable({ ...m, unit: q.unit }); if (typeof t === 'string') fail(t); else out.pattern = { table: t, name: q.name, unit: q.unit, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` }; continue; }
-					out.map = { map: { ...m, unit: q.unit }, name: q.name, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` };
+					if (it.as === 'pattern') { const t = angleTable({ ...m, unit: q.unit }); if (typeof t === 'string') fail(t); else out.pattern = { table: t, name: q.label ?? q.name, unit: q.unit, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` }; continue; }
+					out.map = { map: { ...m, unit: q.unit }, name: q.label ?? q.name, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` };
 					continue;
 				}
 				for (const q of qs) {
 					const c = sweepSeries({ ...sweep, points: quantityView(sweep.points, q) }, q.key);
-					for (const x of c.series) out.series.push({ name: x.name === q.key ? q.name : `${q.name}, ${x.name}`, x: Float64Array.from(x.x), y: Float64Array.from(x.y), markers: true, line: true, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` });
+					for (const x of c.series) out.series.push({ name: x.name === q.key ? q.label ?? q.name : `${q.label ?? q.name}, ${x.name}`, x: Float64Array.from(x.x), y: Float64Array.from(x.y), markers: true, line: true, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` });
 					yUnits.add(unitText(q.unit)); xLabels.add(c.xLabel);
 				}
 			} else if (it.type === 'global' || it.type === 'tablegraph') {
@@ -226,7 +226,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					const ys = Float64Array.from(t.rows.map((r) => (typeof r.cells[k] === 'number' ? (r.cells[k] as number) : NaN)));
 					const errs = t.rows.map((r) => r.errors[k]).filter(Boolean);
 					if (errs.length === t.rows.length) { fail(`${c.name}: ${errs[0]}`); continue; }
-					out.series.push({ name: it.type === 'global' ? name : `${c.name}`, x: xs, y: ys, markers: true, tip: `${it.id}: ${c.tip}` });
+					out.series.push({ name: it.type === 'global' ? name : c.label ?? c.name, x: xs, y: ys, markers: true, tip: `${it.id}: ${c.tip}` });
 					yUnits.add(unitText(c.unit));
 				}
 				xLabels.add(xcol >= 0 ? `${t.columns[xcol]!.name}${t.columns[xcol]!.unit ? ` (${t.columns[xcol]!.unit})` : ''}` : 'row');

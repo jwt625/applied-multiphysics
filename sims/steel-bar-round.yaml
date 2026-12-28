@@ -55,6 +55,7 @@ results:
       steps: [1]
       items:
         - {id: us_bend, type: volume, expr: 'sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)', unit: nm}
+        - {id: us_bend_def, type: deformation, expr: solid.u, scale: auto}
 provenance:
   values:
     params.L: {basis: measured, source: 'Spinner 1960, Tables 1 and 2', date: '2026-12-26'}

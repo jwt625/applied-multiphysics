@@ -17,7 +17,7 @@ import { restrict, type Csr } from '../common/scalar.ts';
 import { tetGrads } from './index.ts';
 import { toHcurlMesh, type HcurlMesh } from './base.ts';
 import { cellDissection } from './order.ts';
-import { TwoLevel } from './twolevel.ts';
+import { TwoLevel, multiply } from './twolevel.ts';
 import { CellEval, Faces, cmul, tensorMatrices, type Cx, type Tensor } from './elements.ts';
 
 /** Above this many unknowns the size of the direct factor is not even computed. */
@@ -26,6 +26,9 @@ const DIRECT_MAX_UNKNOWNS = 150000;
 const DIRECT_MAX_BYTES = 0.75 * 2 ** 30;
 /** Cells flatter than this go into the direct block of the iterative solver: the sweeps do not reduce the error in them (microstrip on a thin board, 143 730 unknowns: no convergence in 400 steps without this, 69 steps with it). */
 const FLAT = 0.1;
+/** Relative residual of the direct path: told above the first, refused above the second. */
+export const DIRECT_WARN = 1e-6;
+const DIRECT_REFUSE = 1e-3;
 /** Largest factor the solver starts with, bytes (complex entries of 16 bytes); a run above it stops with its size. A script in Node with more memory at hand can raise it. */
 export const DRIVEN_LIMITS = { factorBytes: 2 * 2 ** 30 };
 
@@ -207,6 +210,16 @@ export class DrivenSolver {
     return { re: r.re, im: r.im };
   }
 
+  /** Relative residual of (A0 + V K V^T) x = b, kept in `residual`: the direct path checks its answer with the matrix it did not change. */
+  check(x: CVec, b: CVec, V: readonly CVec[], K: readonly Cx[][]): void {
+    const y = cvec(x.re.length); multiply(this.pat, this.re, this.im, x.re, x.im, y.re, y.im);
+    const p = V.map((v) => dotT(v, x));
+    V.forEach((v, m) => { const c: Cx = [0, 0]; p.forEach((z, l) => { const t = cmul(K[m]![l]!, z); c[0] += t[0]; c[1] += t[1]; }); axpy(y, c, v); });
+    let r = 0, s = 0; for (let i = 0; i < y.re.length; i++) { r += (y.re[i]! - b.re[i]!) ** 2 + (y.im[i]! - b.im[i]!) ** 2; s += b.re[i]! ** 2 + b.im[i]! ** 2; }
+    const rel = Math.sqrt(r / s); this.residual = Math.max(this.residual, rel);
+    if (!(rel < DIRECT_REFUSE)) throw new Error(`emw: the direct solver left a relative residual of ${rel.toExponential(1)}: the equations are nearly singular (a resonance without loss at this frequency, or cells far smaller than the wavelength). Change the frequency slightly, or add the loss of the walls`);
+  }
+
   /** Smallest height of a cell over its longest edge (0.82 for a regular tetrahedron). */
   private flatness(t: number): number {
     const P = new Float64Array(12), g = new Float64Array(12); let h = 0, m = 0;
@@ -294,7 +307,8 @@ export class LowRank {
   column(j: number): { x: CVec; p: Cx[] } {
     if (this.s.iterative) { const x = this.s.iterate(this.V[j]!, this.V, this.K); return { x, p: this.V.map((v) => dotT(v, x)) }; }
     const x: CVec = { re: Float64Array.from(this.X[j]!.re), im: Float64Array.from(this.X[j]!.im) };
-    return { x, p: this.apply(x) };
+    const p = this.apply(x); this.s.check(x, this.V[j]!, this.V, this.K);
+    return { x, p };
   }
   private small(p: Cx[]): Cx[] {
     const m = this.m, B = new CMat(m, 1, new Float64Array(m), new Float64Array(m));

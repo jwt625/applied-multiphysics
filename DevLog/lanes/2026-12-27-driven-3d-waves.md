@@ -59,6 +59,15 @@ Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E .
   - Complete suite: 1478 tests, one failure (the Mie test above, from the change of the design reflection, taken back; passes). Not repeated as a whole after that. Daily regression 11 of 11 the same, both cavity models the same bytes.
 - 2026-12-27 17:12 PST: frozen comparison runs of the launcher and the microstrip pair are complete. Finest against first mesh: launcher 60 to 110 GHz at most 0.007 dB in the transmission and 0.063 dB in the reflection; microstrip pair 0.008 dB and 0.06 dB up to 95 GHz, 0.12 dB in the transmission at 110 GHz, where it is -6.7 dB.
 - 2026-12-27 17:13 PST: level map of a layer stack built as proposed below, without the ball (left out by decision). Volumes and plate areas of a pyramid and a wedge exact to 1e-12, names and cells unchanged, a map that moves nothing changes no byte. A metal plate of tilted walls scatters like the level plate in the turned wave: cross-sections 1.1e-3 and 7e-4, forward 2.3e-3, back 7e-3. The curled horn turned out to be a flat pattern on a board and needs no map; its first user is the car.
+- 2026-12-27 17:54 PST: third audit, findings and what was done.
+  - Port in or on the outer end of a matched layer: refused by the readiness check and by the solver, with the names of both. A port across a layer beside the line is refused too, at both ports. Tried first: modes of the port section with the stretched medium. They mix with many modes of the layer, and abs(S21) stayed uncertain by 0.01 to 0.02 at every mesh, so it was not kept.
+  - Port that ends at a layer: warning from the share of the mode field along that edge. Open microstrip with the layer 0.15 or 0.25 mm beside the strip is warned about, with 0.5 and 1 mm not; a dielectric rod that guides well is silent at 0.1, 0.3 and 0.6 mm.
+  - One-cell layer: the warning now says up to about 0.1, and 0.01 with two cells.
+  - Direct solver: residual checked and reported.
+  - Memory of a whole sweep in the page: every point in a new worker. Dipole 1.95 to 1.15 GB, microstrip pair 1.98 to 1.20 GB, launcher 1.21 GB.
+  - Plots: dB on the axis, labels in the legends.
+  - Launcher, microstrip pair and dipole: fields and scalar values the same bytes as before.
+- 2026-12-27 18:11 PST: main merged. `pnpm check` without errors, daily regression 11 of 11 the same. Complete suite: 1491 tests, one failure, the record of the library pictures after the change of labels in the three models; pictures made again, same images.
 
 ## Proposal: one map of the nodes of a layer stack (horn, car body, ball). Built 2026-12-27 without the ball
 Need: walls that are neither vertical nor horizontal. A horn opens along its axis, a car body is made of tilted flat plates, a ball around an antenna saves cells against a box.

@@ -66,15 +66,15 @@ results:
     - id: ev_s
       data: sol_s
       items:
-        - {id: through, type: global, expr: em.S12_dB, unit: "1", label: "coax to guide, dB"}
-        - {id: reflection, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the coax, dB"}
+        - {id: through, type: global, expr: em.S12_dB, unit: dB, label: "coax to guide"}
+        - {id: reflection, type: global, expr: em.S22_dB, unit: dB, label: "reflection at the coax"}
         - {id: balance, type: global, expr: em.P_balance, unit: "1", label: "power not accounted for"}
     - id: ev_f
       data: sol_f
       items:
-        - {id: through_f, type: global, expr: em.S12_dB, unit: "1", label: "coax to guide, dB"}
-        - {id: reflection_f, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the coax, dB"}
-    - {id: ev_l, data: sol_l, items: [{id: through_l, type: global, expr: em.S12_dB, unit: "1", label: "coax to guide, dB"}, {id: reflection_l, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the coax, dB"}]}
+        - {id: through_f, type: global, expr: em.S12_dB, unit: dB, label: "coax to guide"}
+        - {id: reflection_f, type: global, expr: em.S22_dB, unit: dB, label: "reflection at the coax"}
+    - {id: ev_l, data: sol_l, items: [{id: through_l, type: global, expr: em.S12_dB, unit: dB, label: "coax to guide"}, {id: reflection_l, type: global, expr: em.S22_dB, unit: dB, label: "reflection at the coax"}]}
   tables:
     - {id: tbl_s, from: ev_s}
     - {id: tbl_f, from: ev_f}

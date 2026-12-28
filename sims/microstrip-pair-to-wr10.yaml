@@ -65,20 +65,20 @@ results:
     - id: ev_s
       data: sol_s
       items:
-        - {id: through, type: global, expr: em.S12_dB, unit: "1", label: "strips to guide, dB"}
-        - {id: reflection, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the strips, dB"}
+        - {id: through, type: global, expr: em.S12_dB, unit: dB, label: "strips to guide"}
+        - {id: reflection, type: global, expr: em.S22_dB, unit: dB, label: "reflection at the strips"}
         - {id: loss, type: global, expr: em.P_loss/em.P_in, unit: "1", label: "share lost in the board"}
         - {id: Zdiff, type: global, expr: 2*em.Zline_2_0_re, unit: ohm, label: "line impedance between the strips"}
-        - {id: through50, type: global, expr: "em.S12_dB+10*log10(100[ohm]*em.Zline_2_0_re/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: "1", label: "strips to guide for 50 ohm between the strips, dB"}
-        - {id: reflection50, type: global, expr: "10*log10(((em.Zline_2_0_re*(1+em.S22_re)-25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re+25[ohm])*em.S22_im)^2)/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: "1", label: "reflection for 50 ohm between the strips, dB"}
+        - {id: through50, type: global, expr: "em.S12_dB+10*log10(100[ohm]*em.Zline_2_0_re/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: dB, label: "strips to guide for 50 ohm between the strips"}
+        - {id: reflection50, type: global, expr: "10*log10(((em.Zline_2_0_re*(1+em.S22_re)-25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re+25[ohm])*em.S22_im)^2)/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: dB, label: "reflection for 50 ohm between the strips"}
     - id: ev_f
       data: sol_f
       items:
-        - {id: through_f, type: global, expr: em.S12_dB, unit: "1", label: "strips to guide, dB"}
-        - {id: reflection_f, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the strips, dB"}
-        - {id: through50_f, type: global, expr: "em.S12_dB+10*log10(100[ohm]*em.Zline_2_0_re/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: "1", label: "strips to guide for 50 ohm, dB"}
-        - {id: reflection50_f, type: global, expr: "10*log10(((em.Zline_2_0_re*(1+em.S22_re)-25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re+25[ohm])*em.S22_im)^2)/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: "1", label: "reflection for 50 ohm, dB"}
-    - {id: ev_x, data: sol_x, items: [{id: through_x, type: global, expr: em.S12_dB, unit: "1", label: "strips to guide, dB"}, {id: reflection_x, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the strips, dB"}]}
+        - {id: through_f, type: global, expr: em.S12_dB, unit: dB, label: "strips to guide"}
+        - {id: reflection_f, type: global, expr: em.S22_dB, unit: dB, label: "reflection at the strips"}
+        - {id: through50_f, type: global, expr: "em.S12_dB+10*log10(100[ohm]*em.Zline_2_0_re/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: dB, label: "strips to guide for 50 ohm"}
+        - {id: reflection50_f, type: global, expr: "10*log10(((em.Zline_2_0_re*(1+em.S22_re)-25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re+25[ohm])*em.S22_im)^2)/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: dB, label: "reflection for 50 ohm"}
+    - {id: ev_x, data: sol_x, items: [{id: through_x, type: global, expr: em.S12_dB, unit: dB, label: "strips to guide"}, {id: reflection_x, type: global, expr: em.S22_dB, unit: dB, label: "reflection at the strips"}]}
   tables:
     - {id: tbl_s, from: ev_s}
     - {id: tbl_f, from: ev_f}

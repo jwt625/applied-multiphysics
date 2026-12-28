@@ -591,8 +591,8 @@ export class Session {
 			if (this.active < 0 && L) this.showPoint(p.index);
 			last = o;
 		};
-		const workers = this.sweepWorkers ?? (onePointAtATime(base.data, par.inner) ? 1 : undefined);
-		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, evalRoom(this.evalQueue, SWEEP_EVAL_PENDING, this.post)) : [];
+		const large = onePointAtATime(base.data, par.inner), workers = this.sweepWorkers ?? (large ? 1 : undefined);
+		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, evalRoom(this.evalQueue, SWEEP_EVAL_PENDING, this.post), large || undefined) : [];
 		const stopped = tok !== this.sweepToken || outs.some((o) => o.kind === 'cancelled');
 		steps.finish(stopped);
 		if (stopped) return { kind: 'cancelled', ms: performance.now() - t0 };

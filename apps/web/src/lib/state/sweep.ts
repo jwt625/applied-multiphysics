@@ -94,7 +94,7 @@ function quantityOf(v: string, unit: string): number | string {
 	return Number.isFinite(num) && t !== '' ? `${t} ${unit}` : t;
 }
 
-/** 3D waves at given frequencies take 1 to 2 GB a point: solved one after the other unless the number of workers is chosen. */
+/** 3D waves at given frequencies take 1 to 2 GB a point: solved one after the other unless the number of workers is chosen, each in a new worker (matrices of earlier points otherwise stay until garbage is collected: 1.95 GB at the peak of a sweep whose points take 1.1 GB). */
 export function onePointAtATime(data: unknown, inner: string): boolean {
 	const d = data as { geometry?: { dim?: number }; studies?: Array<{ id?: string; type?: string; physics?: string[] }>; physics?: Array<{ id?: string; type?: string }> } | null;
 	const st = d?.studies?.find((x) => x.id === inner);

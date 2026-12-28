@@ -50,14 +50,14 @@ results:
       items:
         - {id: Rin, type: global, expr: em.Zin_1_re/2, unit: ohm, label: "input resistance of the whole antenna"}
         - {id: Xin, type: global, expr: em.Zin_1_im/2, unit: ohm, label: "input reactance of the whole antenna"}
-        - {id: refl, type: global, expr: em.S11_dB, unit: "1", label: "reflection in a 50 ohm line, dB"}
-        - {id: D, type: global, expr: em.D_max_dBi, unit: "1", label: "largest directivity, dBi"}
-        - {id: Gr, type: global, expr: em.Gr_max_dBi, unit: "1", label: "largest realized gain, dBi"}
+        - {id: refl, type: global, expr: em.S11_dB, unit: dB, label: "reflection in a 50 ohm line"}
+        - {id: D, type: global, expr: em.D_max_dBi, unit: dB, label: "largest directivity (dBi)"}
+        - {id: Gr, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
     - id: ev_f
       data: sol_f
       items:
-        - {id: refl_f, type: global, expr: em.S11_dB, unit: "1", label: "reflection in a 50 ohm line, dB"}
-        - {id: Gr_f, type: global, expr: em.Gr_max_dBi, unit: "1", label: "largest realized gain, dBi"}
+        - {id: refl_f, type: global, expr: em.S11_dB, unit: dB, label: "reflection in a 50 ohm line"}
+        - {id: Gr_f, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
     - id: ev_z
       data: sol_f
       items:
