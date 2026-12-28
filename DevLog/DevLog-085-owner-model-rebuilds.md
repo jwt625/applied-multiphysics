@@ -59,7 +59,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - [x] A line plot opened before the first Compute is replaced by the field: repaired (PR 43, merged)
 - [x] Convergence plot of mode searches, one curve per wanted mode; the wrong text "solved directly" corrected (PR 47, merged)
 - [x] Release 0.2.12 with the finished parts (live 01:27)
-- [ ] Wave 2: phononic shields in lithium niobate, gapped film resonator (lane solids-a)
+- [x] Wave 2: phononic shields in lithium niobate (PR 54, merged)
+- [ ] Wave 2: gapped film resonator (PR 61)
 - [x] Wave 2: folded bender and tilt mirror (PR 48, merged)
 - [ ] Wave 2: fibre with isolating bob (lane solids-b)
 - [ ] P11 filter with pixels and with smoothed outlines (lane rf-filter): built blind, by an agent that has the shapes and no stored result
@@ -94,6 +95,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 03:01 PST: the browser job of CI took 55 to 100 s of its 120 and was cancelled once after a slow start of the machine. Its short run now solves at the wide window only; the full run before a release still covers the phone width.
 - 03:10 PST: local comparisons of the shield cells, the fibre with a weight and the gapped film are done. Shields: no change. Film: agrees far below its stated error; one sentence on the susceptance is added. Fibre: the solver agrees when the setup is the same; the published model gets a corrected statement on its blunt taper tip and one on the near field of the shaker, after own runs. A plot fault found on the way: the metal on piezoelectric bodies was painted in potential plots after Compute with the first study (PR 59).
 - 03:10 PST: wave 3 started with the silicon crystal cell for millimetre waves (lane em-bands-3d): 3D light bands with periodic sides first, then the cell. The full cavity only if it fits the memory of a page. Filters: version A about 04:30, version B about 06:30.
+- 04:05 PST: merged PR 54 (sloped walls, bands of piezoelectric cells, two shield cells; 199 models), PR 59 (potential plots without the metal) and PR 62 (memory). The page of the horn, live since 0.2.13, took 2041 MB; solver work arrays now have their exact size and are freed: 1675 MB, scalars the same bit for bit. The browser check judges the page process against the unchanged limit. The PR of the film resonator was closed when the branch below it was deleted and is open again as PR 61. New in the script habits: no branch is deleted while a pull request uses it as its base.
+- 04:05 PST: 3D light bands: engine and closed-form proofs are done (lane em-bands-3d), the silicon cell follows.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
