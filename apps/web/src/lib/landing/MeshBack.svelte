@@ -111,6 +111,6 @@
 	canvas:global(.on) { opacity: 1; }
 	/* the same place of the body as in the drawing: STAGE in mesh-lines.ts */
 	img { object-fit: cover; object-position: 64% 50%; }
-	/* the body under the text, not enlarged to the height of the banner */
-	@media (max-width: 760px) { img { inset: auto auto 0 calc(50% - 512px); width: 800px; height: 343px; } }
+	/* the body behind the text above the picture, not enlarged to the height of the banner */
+	@media (max-width: 760px) { img { inset: 0 auto auto calc(50% - 512px); width: 800px; height: 343px; } }
 </style>
