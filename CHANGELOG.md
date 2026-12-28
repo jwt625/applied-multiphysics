@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Time left: a sweep says how long it still takes from its second finished point on, and so does one solve over several frequencies, directions, wavevectors or time steps. It is shown in the Progress tab and beside "computing". A range means that the steps differ much; solves without countable steps show nothing.
 - New model: choose the space, the physics, the couplings and the study, and start from there. No size, material or value is filled in; what is missing is listed. Also a copy of the open model, or a model file from the computer.
 - Your models are kept in this browser after every change and are listed under Yours in the model picker, with download, rename and delete. They are not sent anywhere. A dot on the download button says that there is no file of the newest state yet.
 - A link to a model of your own holds the whole model.

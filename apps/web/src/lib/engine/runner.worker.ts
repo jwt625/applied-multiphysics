@@ -45,7 +45,7 @@ async function run(id: string, specText: string, opts: RunOptions) {
 	const ac = new AbortController();
 	runs.set(id, ac);
 	let stage = 'parse';
-	const progress = (st: string, frac: number, msg?: string) => post({ type: 'progress', id, stage: st, frac, ...(msg ? { msg } : {}), ts: nowIso() });
+	const progress: RunContext['progress'] = (st, frac, msg, more) => post({ type: 'progress', id, stage: st, frac, ...(msg ? { msg } : {}), ...(more ? { more } : {}), ts: nowIso() });
 	try {
 		const t0 = performance.now();
 		const phys = await loadPhysics();

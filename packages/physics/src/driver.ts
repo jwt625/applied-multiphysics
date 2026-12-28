@@ -259,7 +259,7 @@ async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan,
     });
     const ctxOf = (pid: string): RunContext => {
       const inputs = inputsFor(pid);
-      const pr: RunContext['progress'] = (stage, frac, msg) => progress(stage, frac, `${pid}${msg ? `: ${msg}` : ''}`);
+      const pr: RunContext['progress'] = (stage, frac, msg, more) => progress(stage, frac, `${pid}${msg ? `: ${msg}` : ''}`, more);
       return { ...base(pid), progress: pr, ...(inputs.length ? { inputs } : {}) };
     };
     if (g.coupling) {

@@ -9,7 +9,7 @@
 // the slowest bending waves of a thin beam lie many decades below the other modes.
 
 import { FRESH } from '@amp/spec/fresh';
-import type { FieldData, Mesh, Solution, StudyNode } from '@amp/spec/types';
+import type { FieldData, Mesh, RunContext, Solution, StudyNode } from '@amp/spec/types';
 import { jacobiEigen } from '@amp/core/la/sparse';
 import { facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder } from '../common/scalar.ts';
@@ -37,7 +37,7 @@ export interface BlochProblem extends ElasticProblem {
   path?: SolidPath;
   shiftHz?: number | null;
   signal?: AbortSignal;
-  progress?: (stage: string, frac: number, msg?: string) => void;
+  progress?: RunContext['progress'];
 }
 
 /** Same meaning as BandsData of wave2d, wavevectors with dim components. */
@@ -174,7 +174,7 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
   };
   for (let ki = 0; ki < kVec.length; ki++) {
     checkAbort(p.signal);
-    p.progress?.('solve', ki / kVec.length, `wavevector ${ki + 1} of ${kVec.length}`);
+    p.progress?.('solve', ki / kVec.length, `wavevector ${ki + 1} of ${kVec.length}`, { of: kVec.length });
     timer.start('solve');
     const ph = pm.phases(kVec[ki]!), Kk = red.reduce(pat, K, null, ph), Mk = red.reduce(pat, M, null, ph);
     const search = (seed?: number) => hermitianEigen({ pat: red.pat, K: Kk, M: Mk, sigma, want: nb, kPsd: true, emb, ...(seed !== undefined ? { seed } : {}), ...(p.signal ? { signal: p.signal } : {}) });
