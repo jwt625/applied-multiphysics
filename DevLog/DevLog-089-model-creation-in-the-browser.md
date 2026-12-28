@@ -293,5 +293,14 @@ Two scripts are run by hand, not in CI, against a dev server:
   - **Own material values**: another value gives up the origin of the former one. Where the origin was stated for the whole material, this value becomes "Not known". "Own choice" stays.
   - **Saving with 20 models**: a record is read again only when its text in the storage changed. The index is in memory and not stored, so it cannot disagree with the records. 2.4 to 8.9 ms per save with 20 copies of model A (Node, not the browser).
   - A 3D or axisymmetric solid gets the only form of the equations that fits; the two EM cavity tiles have different names.
-- Known: changing a parameter that has a stated source keeps that source; only own material values were changed here.
 - 2026-12-27 19:19 Checked on the repaired state: type check; web tests 380 of 380, physics 501, spec 74, agent 79, geom 59, mesh 36, post 44, core 103, materials 71, rt 16, eval 152, all pass; keep-check 50 of 50 (19 new); quick smoke 4 of 4; A, B and C built again at 1440 px in 208, 288 and 155 steps with the numbers of the originals.
+
+### Derived datasets, sources of parameters, transducers
+- 2026-12-27 19:52 main merged three times (#24, 0.2.9 with #26, #25). Built on it:
+  - **Sources of parameters** (`state/origins.ts`, `OriginFields.svelte`): one rule and one wording with the own material values. It works on every edit of a value (table, slider, handle in the picture, YAML text, agent), so a new way to change a value needs nothing of its own. The same value, a text or a range keep the source. A drag is still one operation, and Undo brings value and source back; for that the log merges steps that also touch the sources (`packages/spec/src/oplog.ts`).
+  - Stating a source or a text no longer marks the result as out of date (`session.svelte.ts` `onEdit`); it did so before.
+  - **Forms**: lists of plain entries (planes of a mirror, crystal axes, photoelastic constants, moisture values, recombination) have one row per value, with the names of the materials to choose from. Points on a revolved body have three boxes. Stress components are typed as "all", "off" or names. Menu texts say what an entry makes, without file notation.
+  - **One solution dataset**: a plot and a shortcut are built from the newest state inside the edit queue, so two quick clicks share it. Tested in both orders.
+- By hand in the browser, 3D from an empty page: symmetry plane, Compute, Mirror by the toolbar, a second plane added and deleted, the mirror deleted with its plot and brought back; then repeating sides, Compute, Repeat cells, four copies without phase. One solution dataset each time.
+- Known: a plot of the displacement components of a solid cannot be evaluated any more once the sides repeat, because that study gives real and imaginary parts under other names; the plot says so and has to be added again.
+- C grew in the library by an array, a cut line and a line plot. By hand it now takes 219 steps at 390 px, above the 210 set for the earlier model; its 12 numbers are equal to the original.
