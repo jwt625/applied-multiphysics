@@ -5,6 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- 13 examples with a sweep open with the picture at the values that the model states. Before, the first Compute solved the whole sweep and showed its last point, such as a guide on a slab of 0.7 um in a model of 0.1 um. The sweep is a study of its own to press.
+- Three examples whose title names a curve open with that curve: the reflection spectrum of the Bragg mirror, the bend loss of the silicon wire over the radius, and the current of the silicon diode over the bias.
 - New model: section of three parallel wires in a metal tube at 1 THz, with the three waves on the wires and seven waves of the tube.
 - New model: the slanted, coated end of an optical guide, with the light that comes back against the thickness of the coating.
 - New model: a flat microwave guide crossed by a round tube in which waves of this frequency cannot travel; the crossing still returns 45 % of the power.

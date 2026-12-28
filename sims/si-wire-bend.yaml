@@ -86,6 +86,11 @@ results:
     - {id: tbl_te, from: ev_te}
     - {id: tbl_tm, from: ev_tm}
   plots:
+    - id: loss_te_vs_R
+      type: plot1d
+      data: sol_sweep_te
+      items:
+        - {id: loss_te_R, type: global, expr: ewg.bendLossDbPer90_0, unit: dB}
     - id: E_map_te
       type: plot2d
       data: sol_te
@@ -96,11 +101,6 @@ results:
       data: sol_tm
       items:
         - {id: E_map_tm_surf, type: surface, expr: ewg.normE, unit: V/m}
-    - id: loss_te_vs_R
-      type: plot1d
-      data: sol_sweep_te
-      items:
-        - {id: loss_te_R, type: global, expr: ewg.bendLossDbPer90_0, unit: dB}
     - id: loss_tm_vs_R
       type: plot1d
       data: sol_sweep_tm
