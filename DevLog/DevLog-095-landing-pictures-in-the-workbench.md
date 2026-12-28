@@ -23,7 +23,7 @@ Not touched: physics, mesh, materials, values.
 - [x] other heroes
 - [x] recorder and new pictures
 - [x] tests, script, release skill
-- [ ] saved plots of the other models (separate commit)
+- [x] saved plots of the other models (separate change)
 - [ ] pictures on the example cards against what Compute shows: list
 
 ## Checks on the merged state (main a114d515, 2026-12-28 00:36)
@@ -32,3 +32,14 @@ Not touched: physics, mesh, materials, values.
 - Phone, 390 px: the progress gives way to the convergence plot while it runs and to the picture when it is solved, unless the visitor picked a pane meanwhile.
 - The length of a vector written out as an expression moves with the code of main (`waveOfLength`); the own version of this branch was taken out again.
 - Hot arm, current density: 15.7 instead of 16.8 A/mm^2 at the top of the scale since main draws both sides of a material boundary; picture recorded again.
+
+## Saved plots for the solved physics without one
+Of 82 pairs of a study and a physics without a field plot (59 models), 26 models got 37 plots. The first plot of each model stays first; no physics, mesh or value changed. Every plot was drawn in the workbench and checked with `apps/web/scripts/plot-check.ts`.
+
+Left out, with the reason:
+- One uniform temperature, so the map would be one flat colour (range 0 on the solved field): bimetal-strip, chip-warpage-2d, copper-via-array-surface-stress, die-warpage-3d, glass-panel-buildup-step, hybrid-bond-pad, molded-silicon-strip-heating, silicone-layer-well-shrinkage, silicone-well-shrinkage, tsv-stress-3d, tsv-stress-axisym, graphene-heater-ring-mode, sic-ring-heater-mode. The same for the moisture of flax-laminate-curvature (saturated everywhere).
+- si-microheater-to: the heater carries a given current evenly over its section and has no potential of its own to draw.
+- si-wire-on-pillar: the potential is zero in all 20 modes of this crystal direction.
+- Studies along a path or over a band, whose result is the curve that the model already shows: beam-with-blocks-bands, slow-strip-guided-waves, surface-wave-cell, wave-machine-arms, wave-machine-meander (paths); cylinder-array-channel-pocket, cylinder-array-straight-channel, folded-channel-acoustic-cell, sound-barrier-cylinder-rows, plastic-pipe-stack-microwaves, si-nanowire-scattering, glass-disc-two-wires (bands).
+- Studies that give one number or curve to compare with the main study, which has the field plot: lvdt-voice-coil, single-layer-solenoid, microactuator-legs-in-gas (no gas), silicon-hot-strip (constant conductivity, drawn as a curve).
+- Repeats of a field that has a plot in another study of the same model: aln-on-soi-surface-waves and aln-plate-resonator-six-fingers (shorted, open, all modes).

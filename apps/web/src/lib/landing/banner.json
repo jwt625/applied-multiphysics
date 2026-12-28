@@ -2,13 +2,13 @@
  "format": "amp-banner/0",
  "models": {
   "ln-block-two-strips": {
-   "hash": "7d267a85cdd5217142737889aa9fdc616824b9420235b9b408e453b3f11983ac",
-   "date": "2026-12-27",
+   "hash": "40af3fc5b170eb4264df0765d806cb3ae42378454896e1d4d38b079b69274114",
+   "date": "2026-12-28",
    "run": {
     "study": "shorted",
     "cells": 18900,
     "unknowns": 32268,
-    "ms": 6867
+    "ms": 7115
    },
    "values": [
     {
