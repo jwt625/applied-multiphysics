@@ -65,7 +65,7 @@
 		{:else if f.widget.kind === 'string'}
 			<TextCommit value={str(f.value)} readonly={f.key === 'type'} tip={f.widget.untrusted ? `${about}\nfree text` : about} oncommit={(s) => onset(f.pointer, s === '' ? undefined : s)} />
 		{:else}
-			<TextCommit mono value={f.value === undefined ? '' : JSON.stringify(f.value)} tip={`${f.description ?? f.key}\n${isList ? list?.point ? `points such as [1 mm, 2 mm], [3 mm, 4 mm]${list.dim === 'm' ? '; a bare number is in m' : ''}` : list && !['1', '*'].includes(list.dim) ? `a list such as 1, 2, 5 ${list.dim}; bare numbers alone are in ${list.dim}` : 'a list such as 1, 2, 5 or [a, 2*a]' : 'as in the model file: {key: value} or [a, b]'}${issue ? `\n${issue}` : ''}`} invalid={!!issue} oncommit={(s) => onset(f.pointer, structureFromText(s, isList, list))} />
+			<TextCommit mono value={str(f.value)} tip={`${f.description ?? f.key}\n${isList ? list?.point ? `points such as [1 mm, 2 mm], [3 mm, 4 mm]${list.dim === 'm' ? '; a bare number is in m' : ''}` : list && !['1', '*'].includes(list.dim) ? `a list such as 1, 2, 5 ${list.dim}; bare numbers alone are in ${list.dim}` : 'a list such as 1, 2, 5 or [a, 2*a]' : isObj(f.schema.additionalProperties) && f.schema.additionalProperties.type === 'array' ? 'such as {name: [1, -1]}' : isObj(f.schema.additionalProperties) ? 'such as {name: value}' : 'a word, or a list such as [a, b]'}${issue ? `\n${issue}` : ''}`} invalid={!!issue} oncommit={(s) => onset(f.pointer, structureFromText(s, isList, list))} />
 		{/if}
 	</span>
 </div>

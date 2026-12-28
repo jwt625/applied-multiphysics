@@ -27,7 +27,7 @@
 	import MaterialForm from './MaterialForm.svelte';
 	import { fmtMs } from '../gfx/ticks';
 	import { followDataset } from '../results/follow-dataset';
-	import { chainText } from '../results/chains';
+	import { chainText, datasetShape } from '../results/chains';
 	import { refOptions, type MenuEntry } from '../results/plot-ops';
 	import { nodeActions, renamable, siblingsOf, type TreeAction } from '../state/node-actions';
 	import Tool from '../ui/Tool.svelte';
@@ -74,7 +74,8 @@
 	const data = $derived(m.data as Record<string, unknown> | null);
 	const issues = $derived(s.issues);
 	const turned = $derived(node?.section === 'evaluations' && /\bRevolution\b/.test(node.tip ?? ''));
-	const space = $derived(Number((data?.geometry as { dim?: number } | undefined)?.dim ?? 2));
+	/** coordinates of a point: those of the dataset a dataset reads (3 on a revolved body), else those of the model */
+	const space = $derived(node?.section === 'datasets' && node.kind === 'result' ? datasetShape(data, (getAt(data, node.pointer) as { data?: string } | undefined)?.data).embed : Number((data?.geometry as { dim?: number } | undefined)?.dim ?? 2));
 	const scope = $derived(scopeOf(m.parsed?.params ?? new Map()));
 
 	function resolve(v: unknown): string {
@@ -233,6 +234,16 @@
 								{#each opts as o (o.id)}<option value={o.id} disabled={!o.ok && o.id !== cur}>{o.label}{o.ok ? '' : `: ${o.why}`}</option>{/each}
 							</select>
 						</div>
+					{:else if f.widget.kind === 'rows'}
+						{@const list = Array.isArray(f.value) ? f.value : []}
+						{@const one = f.key.replace(/s$/, '')}
+						<div class="rows" role="group" aria-label={f.key} data-key={f.key} data-pointer={f.pointer}>
+							{#each list as e, i (i)}
+								<div class="rh"><span>{one} {i + 1}</span><Tool icon="delete" name={`Delete ${one} ${i + 1}`} kind="bare" no={list.length === 1 && f.required ? 'one is needed' : ''} onclick={() => set(f.pointer, list.filter((_, j) => j !== i))} /></div>
+								{#each walker.fields(data, `${f.pointer}/${i}`, e) as x (x.key)}<FieldEditor f={x} onset={set} {resolve} issue={issueAt(x.pointer)} dim={space} />{/each}
+							{/each}
+							<div class="rh"><span>{list.length ? '' : f.key}</span><Tool icon="add" name={`Add ${one}`} kind="bare" no={list.length >= (f.widget.max ?? Infinity) ? `at most ${f.widget.max}` : ''} onclick={() => set(f.pointer, [...list, {}])} /></div>
+						</div>
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
 						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
 					{:else}
@@ -325,6 +336,7 @@
 	.ref .k { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.ref.bad .k { color: var(--crit); }
 	.ref select { min-width: 0; }
+	.rh { display: flex; justify-content: space-between; align-items: center; min-height: 22px; color: var(--ink-3); font-size: 11px; }
 	.acts, .adds { display: flex; flex-wrap: wrap; gap: 3px; }
 	.acts button, .adds button { padding: 0 6px; font-size: 11px; }
 	.lst { margin: 0; font-size: 11px; white-space: pre-wrap; color: var(--ink-2); }

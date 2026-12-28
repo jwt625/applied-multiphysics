@@ -3,10 +3,15 @@
 // parameters edited in the table (state/params.ts), models as files and links (own/files.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyPatch, createOpLog, parseYaml, validateSpec } from '@amp/spec';
+import { applyPatch, createOpLog, parseYaml, specJsonSchema, validateSpec } from '@amp/spec';
 import { physicsRegistry, studyUse } from '@amp/physics';
 import { couplingsBetween, newModelPatch, newModelText, studyChoices } from '../src/lib/state/new-model.ts';
 import { ORIGINS, originMissing, originOf, setLibrary, setOrigins, setOwnValue } from '../src/lib/state/material-ops.ts';
+import { originsAfter, paramOrigin, setParamOrigin } from '../src/lib/state/origins.ts';
+import { addMenu, addPatch, cascadeRemovePatch } from '../src/lib/results/plot-ops.ts';
+import { shortcutPatch } from '../src/lib/results/shortcuts.ts';
+import { datasetsIn } from '../src/lib/results/chains.ts';
+import { SchemaWalker } from '../src/lib/schema/form.ts';
 import { paramUnit, paramWith } from '../src/lib/state/params.ts';
 import { treeOpPatch } from '../src/lib/state/edit-ops.ts';
 import { decodeText, encodeText, fileName, notAModel } from '../src/lib/own/files.ts';
@@ -116,4 +121,51 @@ test('another number gives up the source of the former one', () => {
 test('a solid in 3D has the one form that fits; in 2D it is asked', () => {
 	const add = (space: '2d' | '2d-axisym' | '3d') => (applyPatch(empty(space), newModelPatch(empty(space), reg, { physics: ['elastic'], couplings: [], study: '' })).doc as { physics: Array<{ settings: object }> }).physics[0]!.settings;
 	assert.deepEqual([add('3d'), add('2d-axisym'), add('2d')], [{ model: '3d' }, { model: 'axisym' }, {}]);
+});
+
+test('another value of a parameter opens its origin again; the same value, a text or a range keep it; a drag is one operation', async () => {
+	const paper = { basis: 'paper', source: 'p. 3' }, d: D = { params: { a: '5 mm', b: { value: 2, unit: 'um' }, c: '2*a', free: 1 }, provenance: { values: { 'params.a': paper, 'params.b': paper, 'params.c': paper, 'params.free': { basis: 'user' } } } };
+	const left = (name: string, v: unknown) => { const p = [{ op: 'replace' as const, path: `/params/${name}`, value: v }]; return paramOrigin(doc(d, [...p, ...originsAfter(d, p)]), name); };
+	assert.equal(left('a', '6 mm'), null);
+	assert.equal(left('a', '5 um'), null);
+	assert.equal(left('c', '3*a'), null);
+	assert.equal(left('b', { value: 2, unit: 'nm' }), null);
+	assert.deepEqual(left('a', { value: 5, unit: 'mm', description: 'gap', range: [1, 9] }), paper);
+	assert.deepEqual(left('b', { value: 2, unit: 'um', range: [1, 3] }), paper);
+	assert.deepEqual(left('free', 2), { basis: 'user' });
+	// one stated for all parameters counts for the changed one no longer
+	const all: D = { params: { a: 1, b: 2 }, provenance: { values: { params: paper } } }, p = [{ op: 'replace' as const, path: '/params/a', value: 3 }], after = doc(all, [...p, ...originsAfter(all, p)]);
+	assert.deepEqual([paramOrigin(after, 'a'), paramOrigin(after, 'b')], [{ basis: 'unknown' }, paper]);
+	// the new origin comes with the edit, or is stated later
+	const both = [...p, { op: 'add' as const, path: '/provenance/values/params.a', value: { basis: 'user' } }];
+	assert.deepEqual(originsAfter(all, both), []);
+	assert.deepEqual(paramOrigin(doc(d, setParamOrigin(d, 'a', { basis: 'datasheet' }, '2026-12-27')), 'a'), { basis: 'datasheet', source: 'p. 3', date: '2026-12-27' });
+	const log = await createOpLog(JSON.stringify(d)), was = log.data, step = (v: string) => [{ op: 'replace' as const, path: '/params/a', value: v }];
+	const also = originsAfter(was, step('6 mm'));
+	for (const v of ['6 mm', '7 mm', '8 mm']) await log.apply([...step(v), ...also], { actor: 'user' }, { coalesce: { windowMs: 1500 } });
+	assert.deepEqual([log.ops.length, (log.data as D).params.a, paramOrigin(log.data, 'a')], [1, '8 mm', null]);
+	await log.undo({ actor: 'user' });
+	assert.deepEqual(log.data, was);
+});
+
+test('a plot and a shortcut share one solution dataset, in any order; a removed dataset takes what reads it along', () => {
+	const model = (geometry: D, bcs: D[]): D => ({ ...empty('2d'), geometry, physics: [{ id: 'heat1', type: 'heat', select: [], bcs }], studies: [{ id: 'st1', type: 'stationary', physics: ['heat1'] }] });
+	const turned = model({ dim: 2, axisym: true, shapes: [] }, []);
+	const ctx = (data: unknown) => ({ data, mesh: null, sol: null, study: 'st1' });
+	const plot = (d: D) => { const e = addMenu(ctx(d), 'plots').find((x) => x.type === 'plot2d')!; assert.equal(e.disabled, undefined); return doc(d, addPatch(ctx(d), e)!.patch); };
+	const turn = (d: D) => { const r = shortcutPatch(ctx(d), 'revolve', null, { field: 'T', comp: 0, components: 1, axisym: true, step: 0, nSteps: 1, unit: 'K', rule: 'full', log: false, colormap: 'thermal', contours: false, levels: 5, wire: false }); assert.ok('patch' in r, JSON.stringify(r)); return doc(d, r.patch); };
+	for (const [what, d] of [['plot, shortcut', turn(plot(turned))], ['shortcut, plot', plot(turn(turned))], ['twice', plot(plot(turn(turn(turned))))]] as const) {
+		assert.deepEqual(datasetsIn(d).map((x) => x.type), ['solution', 'revolve'], what);
+		const gone = doc(d, cascadeRemovePatch(d, '/results/datasets/0').patch);
+		assert.deepEqual([gone.results.datasets ?? [], gone.results.plots ?? []], [[], []], what);
+	}
+});
+
+test('the fields of a mirror and an array: planes with boxes of their own, steps as points', () => {
+	const w = new SchemaWalker(specJsonSchema(reg) as never), d = { results: { datasets: [{ id: 'm', type: 'mirror', data: 's', planes: [{ normal: [1, 0] }] }, { id: 'a', type: 'array', data: 'm', copies: [3], phase: 'off' }] } };
+	const kinds = (at: string, v: unknown) => Object.fromEntries(w.fields(d, at, v).map((f) => [f.key, f.widget]));
+	const mirror = kinds('/results/datasets/0', d.results.datasets[0]), array = kinds('/results/datasets/1', d.results.datasets[1]), plane = kinds('/results/datasets/0/planes/0', { normal: [1, 0] });
+	assert.deepEqual(mirror.planes, { kind: 'rows', max: 3 });
+	assert.deepEqual([plane.normal!.kind, plane.point!.kind], ['vector', 'vector']);
+	assert.deepEqual(array.offsets, { kind: 'snippet', items: { dim: 'm', point: true } });
 });

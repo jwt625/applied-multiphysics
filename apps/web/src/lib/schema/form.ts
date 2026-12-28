@@ -15,6 +15,8 @@ export type Widget =
 	| { kind: 'string'; untrusted: boolean; pattern?: string }
 	| { kind: 'idlist' }
 	| { kind: 'object' }
+	/** a short list of entries made of vectors only, such as planes: each entry has its own fields */
+	| { kind: 'rows'; max?: number }
 	/** `items`: a list of quantities, or of points (`point`), in this unit */
 	| { kind: 'snippet'; items?: { dim: string; point: boolean } };
 
@@ -118,6 +120,8 @@ export class SchemaWalker {
 		if (s.type === 'array' && isObj(s.items)) {
 			const it = this.deref(s.items as JS), q = it['x-amp-quantity'], v = it['x-amp-vector'];
 			if (it.type === 'string') return { kind: 'idlist' };
+			const props = isObj(it.properties) ? Object.values(it.properties as Record<string, JS>) : [];
+			if (props.length && props.every((p) => this.widget(p).kind === 'vector')) return { kind: 'rows', ...(typeof s.maxItems === 'number' ? { max: s.maxItems } : {}) };
 			if (typeof q === 'string' || typeof v === 'string') return { kind: 'snippet', items: { dim: (q ?? v) as string, point: typeof v === 'string' } };
 		}
 		if (s.type === 'object' && isObj(s.properties)) return { kind: 'object' };

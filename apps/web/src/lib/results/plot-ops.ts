@@ -55,6 +55,14 @@ export const ITEM_LABEL: Record<string, string> = {
 	surface: 'Surface', contour: 'Contour', arrow: 'Arrow Surface', streamline: 'Streamline', line: 'Line', maxmin: 'Max/Min Marker', point: 'Point', mesh: 'Mesh',
 	deformation: 'Deformation', height: 'Height', slice: 'Slice', isosurface: 'Isosurface', volume: 'Volume'
 };
+/** What an entry of the Add menu makes, in a few words. */
+const DATASET_TIP: Record<string, string> = {
+	solution: 'the fields a study computed', cutpoint: 'values at points you give', cutline: 'values along a straight line', edge: 'values along a side of the drawing', cutplane: 'a flat cut through a 3D body',
+	revolve: 'the (r, z) section turned about the axis into a 3D body', mirror: 'the other halves of a body cut at symmetry planes', array: 'copies of a periodic cell, each with its phase', join: 'the difference of two solutions'
+};
+const EVAL_TIP: Record<string, string> = {
+	point: 'a value at each point of a Cut Point dataset', global: 'a quantity of the whole model, such as a frequency or a capacitance', integral: 'sum over domains, sides or a cut', average: 'mean over domains, sides or a cut', max: 'largest value and where it is', min: 'smallest value and where it is', measure: 'length, area or volume'
+};
 const ID_PREFIX: Record<string, string> = {
 	solution: 'sol', cutpoint: 'cpt', cutline: 'cln', edge: 'edg', cutplane: 'cpl', revolve: 'rev', mirror: 'mir', array: 'arr', join: 'join',
 	group: 'ev', table: 'tbl', plot1d: 'pg1d', plot2d: 'pg2d', plot3d: 'pg3d',
@@ -362,10 +370,10 @@ export function addMenu(ctx0: PlotCtx, sec: ResultSection, groupId?: string, on?
 		// only what fits this dataset
 		const src = section(data, 'datasets').find((d) => d.id === on), s = datasetShape(data, on), at = (section: ResultSection, type: string, label: string, b: Built, tip: string) => out.push({ section, type, label, tip, on, ...('disabled' in b ? { disabled: b.disabled } : {}) });
 		if (!src || !s.kind) return out;
-		for (const t of DATASET_TYPES) if (t !== 'solution' && t !== 'join' && !misfit(t, s, str(src.type))) at('datasets', t, DATASET_LABEL[t] ?? t, datasetOn(ctx, t, 'x', on), `${DATASET_LABEL[t]} on ${on}`);
+		for (const t of DATASET_TYPES) if (t !== 'solution' && t !== 'join' && !misfit(t, s, str(src.type))) at('datasets', t, DATASET_LABEL[t] ?? t, datasetOn(ctx, t, 'x', on), `${DATASET_TIP[t] ?? DATASET_LABEL[t]}, from ${on}`);
 		const g = s.kind === 'line' || s.kind === 'points' ? 'plot1d' : s.dim === 3 ? 'plot3d' : 'plot2d';
 		at('plots', g, GROUP_LABEL[g]!, plotGroupTemplate(ctx, g, 'x', probe, on), `plot of ${on}`);
-	} else if (sec === 'datasets') for (const t of DATASET_TYPES) push(t, DATASET_LABEL[t] ?? t, datasetTemplate(ctx, t, 'x'), `dataset type ${t}`);
+	} else if (sec === 'datasets') for (const t of DATASET_TYPES) push(t, DATASET_LABEL[t] ?? t, datasetTemplate(ctx, t, 'x'), DATASET_TIP[t] ?? '');
 	else if (sec === 'tables') {
 		const ev = section(data, 'evaluations')[0];
 		push('table', 'Table', ev ? { node: {} } : { disabled: 'add an Evaluation Group first' }, 'table of an evaluation group (values in session memory)');
@@ -373,13 +381,13 @@ export function addMenu(ctx0: PlotCtx, sec: ResultSection, groupId?: string, on?
 		push('group', 'Evaluation Group', firstSolution(ctx) ? { node: {} } : { disabled: NO_STUDY }, 'evaluation group (items evaluated on its dataset; one table row per step)');
 	} else if (sec === 'evaluations' && groupId) {
 		const g = section(data, 'evaluations').find((x) => x.id === groupId);
-		if (g) for (const t of EVAL_ITEM_TYPES) push(t, EVAL_LABEL[t] ?? t, evalItemTemplate(ctx, g, t, 'x'), `evaluation item type ${t}`, groupId);
+		if (g) for (const t of EVAL_ITEM_TYPES) push(t, EVAL_LABEL[t] ?? t, evalItemTemplate(ctx, g, t, 'x'), EVAL_TIP[t] ?? '', groupId);
 	} else if (sec === 'plots' && !groupId) {
-		for (const t of PLOT_GROUP_TYPES) push(t, GROUP_LABEL[t] ?? t, plotGroupTemplate(ctx, t, 'x', probe), `plot group type ${t}`);
+		for (const t of PLOT_GROUP_TYPES) push(t, GROUP_LABEL[t] ?? t, plotGroupTemplate(ctx, t, 'x', probe), t === 'plot1d' ? 'curves over a line, a sweep or the steps' : t === 'plot2d' ? 'fields on a 2D model or a cut' : 'fields on a 3D body');
 	} else if (sec === 'plots' && groupId) {
 		const g = section(data, 'plots').find((x) => x.id === groupId);
 		const types = g ? (PLOT_ITEM_TYPES as Record<string, readonly string[]>)[str(g.type)] ?? [] : [];
-		for (const t of types) push(t, ITEM_LABEL[t] ?? t, plotItemTemplate(ctx, g!, t, 'x'), `${str(g!.type)} item type ${t}`, groupId);
+		for (const t of types) push(t, ITEM_LABEL[t] ?? t, plotItemTemplate(ctx, g!, t, 'x'), `${(ITEM_LABEL[t] ?? t).toLowerCase()} in ${str(g!.id)}`, groupId);
 	}
 	return out;
 }

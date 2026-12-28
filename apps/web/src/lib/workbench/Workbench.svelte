@@ -410,10 +410,11 @@
 		if (!s) return;
 		if ('parent' in e) { await modelOp({ op: 'add', parent: e.parent, type: e.type, ...(e.from ? { from: e.from } : {}), ...(e.to ? { to: e.to } : {}) }, `add ${e.label}`); return; }
 		try {
-			const a = addPatch(ctxOf(), e);
-			if (!a) return;
-			const op = await s.model.apply(a.patch, `add ${e.label} ${a.id}`);
-			if (!op) return;
+			// built from the model as the edit before it left it: two quick clicks share one solution dataset
+			let made: ReturnType<typeof addPatch> = null;
+			const op = await s.model.edit((d) => (made = addPatch({ ...ctxOf(), data: d }, e))?.patch ?? null, () => `add ${e.label} ${made?.id}`);
+			const a = made as ReturnType<typeof addPatch>;
+			if (!op || !a) return;
 			treeSelect(a.pointer);
 			if (e.section === 'plots' && !e.group) show(a.id, e.type);
 		} catch (err) { appLog.error(`add ${e.label}: ${(err as Error).message}`); }

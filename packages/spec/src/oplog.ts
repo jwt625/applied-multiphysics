@@ -231,7 +231,8 @@ export async function createOpLog(text: string, opts: OpLogOptions = {}): Promis
   return wrap(newInternal(text, data, genesis.specHash, genesis.hash), genesis, opts);
 }
 
-const singleReplacePath = (p: readonly JsonPatchOp[]): string | null => (p.length === 1 && p[0]!.op === 'replace' ? p[0]!.path : null);
+/** The one value a patch replaces. What it says besides about where values come from (provenance) goes with that value. */
+const singleReplacePath = (p: readonly JsonPatchOp[]): string | null => (p[0]?.op === 'replace' && p.slice(1).every((o) => o.path === '/provenance' || o.path.startsWith('/provenance/')) ? p[0].path : null);
 
 function wrap(st: Internal, genesis: Genesis, opts: OpLogOptions): OpLog {
   const validate = makeValidator(opts);

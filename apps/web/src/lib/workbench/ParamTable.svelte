@@ -2,7 +2,7 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// The parameters of the model as one table: name, value or formula, unit, value in SI. The slider of a row stands in
 	// place of the SI value while the pointer or the focus is on the row (always on a touch screen). The last row makes a new
-	// one: Enter in it goes on to the next. Below the table: the text and the slider range of the chosen row.
+	// one: Enter in it goes on to the next. Below the table: origin, text and slider range of the chosen row.
 	import { units } from '@amp/spec';
 	import type { ParamInfo } from '@amp/spec';
 	import { tick } from 'svelte';
@@ -10,6 +10,8 @@
 	import type { TreeOp } from '../state/edit-ops';
 	import { paramFromText, paramUnit, paramValue, paramWith, type ParamView } from '../state/params';
 	import { setOp } from '../state/diff';
+	import { paramOrigin, setParamOrigin } from '../state/origins';
+	import OriginFields from './OriginFields.svelte';
 	import { fmt, fmtBox, fmtExact } from '../gfx/ticks';
 	import { unitLabel } from '../gfx/units';
 	import Slider from '../ui/Slider.svelte';
@@ -50,6 +52,7 @@
 	}
 	/** leaving the last row with a name in it keeps what was typed */
 	function leave(e: FocusEvent) { if (name.trim() && !(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) void add(); }
+	const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 	const num = (t: string) => (t.trim() === '' ? undefined : Number(t));
 	function ranged(p: ParamView, i: 0 | 1, t: string) {
 		const v = num(t), r: [number, number] = p.spanFromSpec ? [...p.span!] : [p.span?.[0] ?? NaN, p.span?.[1] ?? NaN];
@@ -60,7 +63,7 @@
 </script>
 
 <div class="pt0">
-	<div class="r head"><span>Name</span><span>Value or formula</span><span>Unit</span><span>SI<InfoPop label="About parameters">A value is a number with a unit (5 mm) or a formula of other parameters (2*a + 1[um]). Every quantity of the model can use the names. A new name follows into every formula. The slider appears on the row under the pointer; it goes from half to twice the value unless a range is given below. A parameter that is used somewhere is not deleted.</InfoPop></span><span></span></div>
+	<div class="r head"><span>Name</span><span>Value or formula</span><span>Unit</span><span>SI<InfoPop label="About parameters">A value is a number with a unit (5 mm) or a formula of other parameters (2*a + 1[um]). Every quantity of the model can use the names. A new name follows into every formula. The slider appears on the row under the pointer; it goes from half to twice the value unless a range is given below. A parameter that is used somewhere is not deleted. Another value takes away the origin and source of the former one.</InfoPop></span><span></span></div>
 	{#each params as p, i (i)}
 		{@const span = live?.name === p.name ? live.span : p.span}
 		{@const bad = !!issueAt(`/params/${p.name}`)}
@@ -82,7 +85,9 @@
 		<Tool icon="add" name="Add" key="Enter" kind="bare" no={name.trim() ? '' : 'type a name'} onclick={() => void add()} />
 	</div>
 	{#if sel}
+		{@const n = sel.name}
 		<div class="more">
+			<span>Origin</span><span class="og"><OriginFields o={paramOrigin(s.model.data, n)} name={n} onset={(o) => void s.model.edit((d) => setParamOrigin(d, n, o, today()), `origin of ${n}`)} /></span>
 			<span>Text</span><TextCommit value={sel.description} label={`Text of ${sel.name}`} tip="What the parameter is" oncommit={(t) => set(sel.name, paramWith(defs[sel.name], { description: t.trim() || undefined }))} />
 			{#if sel.value !== null}
 				<span>Range</span><span class="rg"><TextCommit mono value={sel.spanFromSpec ? String(sel.span![0]) : ''} placeholder={sel.span ? fmt(sel.span[0]) : ''} label="Smallest value of the slider" tip="Smallest value of the slider, in the unit of the parameter" oncommit={(t) => ranged(sel, 0, t)} /><TextCommit mono value={sel.spanFromSpec ? String(sel.span![1]) : ''} placeholder={sel.span ? fmt(sel.span[1]) : ''} label="Largest value of the slider" tip="Largest value of the slider, in the unit of the parameter" oncommit={(t) => ranged(sel, 1, t)} /><span class="dim mono">{unitLabel(sel.unit)}</span></span>
@@ -108,5 +113,6 @@
 	.new { margin-top: 2px; }
 	.more { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 2px 6px; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--ink-2); }
 	.more > :global(input) { width: 100%; }
+	.og { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 3px; }
 	.rg { display: flex; gap: 3px; align-items: center; }
 </style>

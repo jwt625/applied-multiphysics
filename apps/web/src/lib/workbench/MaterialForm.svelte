@@ -16,6 +16,7 @@
 	import { fmtExact } from '../gfx/ticks';
 	import { quantityLabel, unitLabel } from '../gfx/units';
 	import { own } from '../own/store.svelte';
+	import OriginFields from './OriginFields.svelte';
 	import TextCommit from '../ui/TextCommit.svelte';
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
@@ -95,12 +96,7 @@
 			<Tool icon="delete" name="Remove" kind="bare" no={set ? '' : 'has no value'} onclick={() => { opened = { at: pointer, props: extra.filter((x) => x !== p) }; setValue(p, undefined); }} />
 			{#if set}
 				<span class="orig">
-					<select value={o?.basis ?? ''} class:none={!o?.basis} aria-label={`Origin of ${p}`} data-tip={ORIGINS.find((x) => x.id === o?.basis)?.tip ?? 'Where the value comes from'} onchange={(e) => origin([p], { basis: e.currentTarget.value })}>
-						<option value="">origin...</option>
-						{#if o?.basis && !ORIGINS.some((x) => x.id === o.basis)}<option value={o.basis}>{o.basis}</option>{/if}
-						{#each ORIGINS as x (x.id)}<option value={x.id}>{x.label}</option>{/each}
-					</select>
-					<TextCommit value={o?.source ?? ''} readonly={!o?.basis} placeholder={o?.basis ? (originMissing(o) ? 'source' : '') : ''} label={`Source of ${p}`} tip={o?.source ? `${o.source}${o.date ? `\nstated ${o.date}` : ''}` : o?.basis ? 'Source: book and page, datasheet, DOI' : 'Choose the origin first'} oncommit={(t) => origin([p], { source: t })} />
+					<OriginFields {o} name={p} onset={(x) => origin([p], x)} />
 				</span>
 			{/if}
 		</div>
@@ -120,7 +116,6 @@
 	.v > .k { flex: 0 0 60px; }
 	.o { display: grid; grid-template-columns: 60px 112px minmax(0, 1fr); gap: 3px; align-items: center; }
 	.orig { flex: 0 0 100%; display: grid; grid-template-columns: 112px minmax(0, 1fr) 20px; gap: 3px; padding-left: 63px; }
-	.orig select.none { color: var(--warn); }
 	.bad .k { color: var(--crit); }
 	.add { align-self: flex-start; max-width: 100%; color: var(--ink-2); }
 	select { min-width: 0; }

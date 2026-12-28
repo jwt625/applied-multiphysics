@@ -7,6 +7,7 @@
 import { applyPatch, createOpLog, isValidActor, parseSpecText, parseYaml, replayJSONL, type OpLog, type OpMeta, type ParseResult, type Registry } from '@amp/spec';
 import type { JsonPatchOp, Operation } from '@amp/spec/types';
 import { diffPatch, encodeShare } from './diff';
+import { originsAfter } from './origins';
 
 export type EditListener = (op: Operation) => void;
 
@@ -64,6 +65,8 @@ export class ModelState {
 		this.specHash = this.#log.ops.at(-1)?.after ?? this.#log.genesis.specHash;
 	}
 
+	/** origins taken out with the first step of the present drag */
+	#also: { path: string; ops: JsonPatchOp[] } | null = null;
 	/** Edits wait for one another, and each patch is built from the text the edit before it left (DevLog-089 s.8). */
 	#tail: Promise<unknown> = Promise.resolve();
 	/** edits under way: not in the text yet */
@@ -114,7 +117,7 @@ export class ModelState {
 			get redoTarget() { return L.redoTarget; },
 			effectOf: (seq: number) => L.effectOf(seq),
 			toJSONL: () => L.toJSONL(),
-			async apply(patch, meta, opts) { check(meta); return self.#next(async () => { const op = await L.apply(patch, meta, opts); self.done(op); return op; }); },
+			async apply(patch, meta, opts) { check(meta); return self.#next(async () => { const op = await L.apply([...patch, ...originsAfter(self.data, patch)], meta, opts); self.done(op); return op; }); },
 			async undo(meta) { check(meta, true); return self.#next(async () => self.done(await L.undo(meta))); },
 			async redo(meta) { check(meta); return self.#next(async () => self.done(await L.redo(meta))); },
 			async revert(seq, meta) { check(meta, true); return self.#next(async () => { const op = await L.revert(seq, meta); self.done(op); return op; }); }
@@ -126,7 +129,7 @@ export class ModelState {
 		const actor = `agent:${session}`;
 		if (!isValidActor(actor)) throw new Error(`invalid agent session id '${session}'`);
 		if (!patch.length) return null;
-		return this.#next(async () => this.done(await this.#log.apply(patch, { actor, reason })));
+		return this.#next(async () => this.done(await this.#log.apply([...patch, ...originsAfter(this.data, patch)], { actor, reason })));
 	}
 
 	/** A drag or slider gesture is live: its steps coalesce into one op (amp-oplog/1 `coalesce`). */
@@ -139,7 +142,15 @@ export class ModelState {
 		return this.#next(() => this.#applyNow(patch, reason, opts));
 	}
 	async #applyNow(patch: JsonPatchOp[], reason?: string, opts: { coalesce?: boolean } = {}): Promise<Operation | null> {
-		const op = await this.#log.apply(patch, { actor: 'user', ...(reason ? { reason } : {}) }, opts.coalesce ? { coalesce: { windowMs: 1500 } } : undefined);
+		const go = (p: JsonPatchOp[]) => this.#log.apply(p, { actor: 'user', ...(reason ? { reason } : {}) }, opts.coalesce ? { coalesce: { windowMs: 1500 } } : undefined);
+		const also = originsAfter(this.data, patch);
+		if (!opts.coalesce) { this.#also = null; return this.done(await go([...patch, ...also])); }
+		// a later step of a drag takes the place of the first one, so it carries what went with that one; when the first one
+		// stands by itself after all (a pause), that is done already
+		const path = patch[0]!.path;
+		if (also.length || this.#also?.path !== path) this.#also = { path, ops: also };
+		const more = this.#also.ops;
+		const op = await (more.length ? go([...patch, ...more]).catch(() => go(patch)) : go(patch));
 		return this.done(op);
 	}
 

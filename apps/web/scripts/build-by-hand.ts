@@ -22,7 +22,7 @@ const CASES: Record<string, { space: string; physics: string[]; study: string; m
 	'beam-with-blocks-bands': { space: '3D', physics: ['elastic'], study: 'Eigenmodes', max: 210, basis: ['user', ''] }
 };
 const SHORT: Record<string, string> = { currents: 'Currents', heat: 'Heat', elastic: 'Solid', 'emw-2d': 'Driven EM' };
-const RESULT: Record<string, string> = { solution: 'Solution', cutpoint: 'Cut Point', cutline: 'Cut Line', group: 'Evaluation Group', table: 'Table', point: 'Point Evaluation', global: 'Global Evaluation', integral: 'Integration', plot3d: '3D Plot Group', plot2d: '2D Plot Group', plot1d: '1D Plot Group', surface: 'Surface', deformation: 'Deformation', tablegraph: 'Table Graph' };
+const RESULT: Record<string, string> = { solution: 'Solution', cutpoint: 'Cut Point', cutline: 'Cut Line', cutplane: 'Cut Plane', edge: 'Edge', revolve: 'Revolution', mirror: 'Mirror', array: 'Array', join: 'Join', group: 'Evaluation Group', table: 'Table', point: 'Point Evaluation', global: 'Global Evaluation', integral: 'Integration', plot3d: '3D Plot Group', plot2d: '2D Plot Group', plot1d: '1D Plot Group', surface: 'Surface', deformation: 'Deformation', tablegraph: 'Table Graph', linegraph: 'Line Graph', pointgraph: 'Point Graph', slice: 'Slice', contour: 'Contour' };
 const c = CASES[id];
 if (!c) { console.error(`usage: build-by-hand.ts <origin> <${Object.keys(CASES).join('|')}>`); process.exit(2); }
 const target = parseYaml(readFileSync(new URL(`../../../sims/${id}.yaml`, import.meta.url), 'utf8')).data as O;

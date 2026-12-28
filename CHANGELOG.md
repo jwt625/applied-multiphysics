@@ -24,7 +24,10 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Length and other boxes take a bare number in the unit they state, and a single point such as [1 mm, 2 mm].
 - A name in a selection that fits nothing is answered with the names that do. Unions, differences, studies and couplings list what they can use.
 - A new plot or evaluation takes the solution by itself.
-- Another number for an own material value asks for its origin again instead of keeping the former source.
+- Parameters show where their value comes from, and the source can be stated there.
+- Another value for a parameter or an own material value asks for its origin again instead of keeping the former source.
+- Each plane of a mirror has boxes of its own for point and normal.
+- Fixed: stating a source or a text marked the result as out of date.
 - Result datasets build on each other: an array, a mirror or a revolution, then cut planes, cut lines, points, plots and evaluations on the whole body.
 - One click for what usually goes together: repeat periodic cells, revolve an axisymmetric section, mirror to the full body. A second click takes it away again.
 - Cut planes through 3D and revolved bodies are drawn, and results say whose values they show where a cut lies on the border of two materials.

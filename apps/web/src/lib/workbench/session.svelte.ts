@@ -237,7 +237,7 @@ export class Session {
 		return !!this.mesh && !this.same(this.meshSpec, this.model.specHash) && this.meshDependsOnEdit;
 	}
 	/**
-	 * Spec hashes that differ only in `results` (ops that invalidate `plots` only, C7) name the same model for the mesh
+	 * Spec hashes that differ only in `results` (ops that invalidate `plots` only, C7) or in texts and sources (nothing) name the same model for the mesh
 	 * and the solution (DevLog-027 s.1.1): each such op's `after` is an alias of the root of its `before`, so adding a
 	 * plot group or dragging a cut line keeps the solution fresh (not "stale"), also for a run in flight.
 	 */
@@ -316,7 +316,7 @@ export class Session {
 		const inv = new Set(op.invalidates);
 		const before = this.prevSpec;
 		this.prevSpec = op.after;
-		if (op.invalidates.length && op.invalidates.every((a) => a === 'plots') && before) { const r = this.root(before); if (r !== op.after) this.alias.set(op.after, r); else this.alias.delete(op.after); }
+		if (op.invalidates.every((a) => a === 'plots') && before) { const r = this.root(before); if (r !== op.after) this.alias.set(op.after, r); else this.alias.delete(op.after); }
 		const geo = inv.has('geometry') || inv.has('mesh');
 		if (geo) this.meshDependsOnEdit = true;
 		this.stopRefine();
