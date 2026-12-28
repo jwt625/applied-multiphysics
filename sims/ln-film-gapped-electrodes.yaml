@@ -3,6 +3,8 @@
 # cross-section without the motion along the electrodes, at rest and without losses.
 # Mesh (own runs 2026-12-28, elements of 0.25, 0.167, 0.125 and 0.1 um in the film): the main resonance falls 6.5859, 6.5827, 6.5821,
 # 6.5819 GHz, limit 6.5818 GHz, so 0.013 % too high on this mesh; its conductance changes by 0.2 %. The side resonances are 0.012 to 0.017 % too high.
+# Air (own runs 2026-12-28, elements of 0.5 to 0.05 um at the electrodes, 3 to 1 um elsewhere): the susceptance falls by 0.3 to 0.5 % below 6.5 GHz
+# and by 0.3 % above 6.76 GHz, the main resonance rises by 0.003 to 0.005 %. The mesh of this file is the coarsest of them.
 # Way of driving: a film held at both ends, with the field along it, agrees with its closed form in the engine tests.
 schema: amp-spec/0
 id: ln-film-gapped-electrodes
@@ -127,6 +129,7 @@ assumptions:
   - {text: "The loss is one number for the whole film. It sets height and width of the resonances; their frequencies do not depend on it", paths: [params.eta]}
   - {text: "The electrodes are ideal conductors that do not touch the film; the air carries the field and no sound", paths: [physics.es]}
   - {text: "The air box ends 25 um above and below and at the ends of the film; its outer faces carry no charge. In a box of 400 x 400 um the main resonance is 1.9 MHz lower, the susceptance far from it up to 1.4 times as large, and the first side resonance moves from 6.660 to 6.647 GHz and takes in several times more power (own run 2026-12-28)", paths: [physics.es]}
+  - {text: "The mesh of the air around the electrodes makes the susceptance far from the resonances 0.3 to 0.5 percent too high and the main resonance about 0.004 percent too low; the mesh of the film makes the main resonance 0.013 percent too high", paths: [mesh]}
 missing:
   - {what: "measured loss of the film (eta is an example value)", needed_for: [solution]}
   - {what: "supports of the film: a real one is held somewhere, which moves the side resonances and takes energy away", needed_for: [solution]}
