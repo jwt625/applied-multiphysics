@@ -3,19 +3,21 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.14 - 2026-12-28
 
-- Fixed: maps of driven 3D waves showed values at the wrong corners of the mesh cells since 0.2.13. For the electric field this concerned models with two materials: the pictures of the microstrip pair to waveguide, the slot antenna, the curled horn and the star coupler. For the magnetic field it concerned the maps of all driven 3D models that have them. S-parameters, impedances, gain and radar cross sections were right. The power shares of the star coupler change by less than 0.000001.
-- Bands and modes of electromagnetic waves in 3D periodic cells: one to three pairs of sides carry the phase of the wavevector, the other sides are electric or magnetic walls. The search counts the modes below its last frequency, so that a missing one is reported. Materials without loss only.
+Corrects field pictures of driven 3D waves that were wrong in 0.2.13: the microstrip pair to waveguide, the slot antenna, the curled horn and the star coupler. Five new models: a silicon photonic crystal beam, two lithium niobate films that block vibration, a film resonator, and an optical fibre with a weight against vibration. New in the solvers: bands of light in 3D periodic cells, bands of piezoelectric cells, and sloped side walls.
+
 - New model: one cell of a silicon photonic crystal beam for millimetre waves, with its band diagram, the light line and two of its waves.
-- Sloped side walls by angle: in a layer stack, any wall of a part can lean by its own angle, as etched walls do. The sketch gives the outline at the top or at the bottom of the layer.
-- Bands of piezoelectric cells: the band study now also solves a solid and the electric field in and around it together, in 2D and 3D. Large 3D cells need much less time per wavevector than the study of a single one.
 - Two models: a row and a grid of lithium niobate blocks on thin links with sloped walls, each with a frequency range in which no wave travels through the film.
 - A model of a lithium niobate film resonator: two electrodes hang above a free film and drive its thickness vibration at 6.58 GHz, with admittance and motion over frequency.
-- Fixed: pictures of the potential of piezoelectric bodies painted the metal, where no potential is solved, in the top colour after Compute with the first study. Seen in the lithium niobate plate cells and transducers.
 - A model of an optical fibre with a silica weight that keeps vibration away: at 1 kHz 3 to 4 % of the power of a bending wave passes; near 6.5 kHz the weight itself bends and lets the wave through.
+- Bands and modes of electromagnetic waves in 3D periodic cells: one to three pairs of sides carry the phase of the wavevector, the other sides are electric or magnetic walls. The search counts the modes below its last frequency, so that a missing one is reported. Materials without loss only.
+- Sloped side walls by angle: in a layer stack, any wall of a part can lean by its own angle, as etched walls do. The sketch gives the outline at the top or at the bottom of the layer.
+- Bands of piezoelectric cells: the band study now also solves a solid and the electric field in and around it together, in 2D and 3D. Large 3D cells need much less time per wavevector than the study of a single one.
 - Vibration of very soft bodies, such as a thin fibre at 1 kHz, driven at given frequencies: the solve is no longer refused because of rounding; a note gives the error of the displacement.
 - Direct and iterative solvers need less memory, with the same numbers: the page of the horn with curled ridges takes 1.7 GB at its peak instead of 2.0 GB.
+- Fixed: maps of driven 3D waves showed values at the wrong corners of the mesh cells since 0.2.13. For the electric field this concerned models with two materials: the pictures of the microstrip pair to waveguide, the slot antenna, the curled horn and the star coupler. For the magnetic field it concerned the maps of all driven 3D models that have them. S-parameters, impedances, gain and radar cross sections were right. The power shares of the star coupler change by less than 0.000001.
+- Fixed: pictures of the potential of piezoelectric bodies painted the metal, where no potential is solved, in the top colour after Compute with the first study. Seen in the lithium niobate plate cells and transducers.
 
 ## 0.2.13 - 2026-12-28
 

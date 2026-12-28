@@ -104,6 +104,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 04:44 PST: merged PR 61 (film resonator below two hanging electrodes; 202 models). Its complete interface checks had 7 of 233 failures, all from the old rule that adds up every browser process; the same 7 pass with the rule of PR 62 (page process, limit 2048 MB; highest: truck 1867 MB, horn 1830 MB). Suite, regression and interface checks ran before the last merges of main and are repeated for the release.
 - 04:50 PST: node order fault: the open difference is the start time of the run, in the truck also the memory note of PR 62; ports, impedances, gain patterns and radar cross sections are equal in all 8 models. Previews of the strips, the horn and the star coupler are redrawn; the preview of the slot antenna is its gain pattern and stays.
 - 05:06 PST: complete browser check of main with 202 models (624d05d2, everything of 0.2.14 except the node order fix): 235 checks, 218 pass, 17 with a warning, 0 failures; 1 recorded miss (VpiL of tfln-mzm-eo, as published). After the fix the suite, the regression, the interface checks and the driven 3D models are repeated.
+- 05:18 PST: merged PR 64 (values of driven 3D waves at the right corners of the cells; a test that fails on the old code). Release 0.2.14 prepared from main 884a61e2.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -120,6 +121,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 23:36 PST | 12.3 | 8.7M | 64.6M | 1378M |
 | 00:55 PST, 2026-12-28 | 13.6 | 9.4M | 70.2M | 1507M |
 | 02:15 PST, 2026-12-28 | 15.0 | 9.9M | 74.3M | 1646M |
+| 05:18 PST, 2026-12-28 | 18.0 | 10.5M | 81.2M | 1777M |
 
 Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 
