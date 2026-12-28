@@ -26,7 +26,7 @@
 	{#each besideAccuracy(sim) as x (x)}<div class="hd dim">{x}.</div>{/each}
 	{#if n('mesh')}<div class="hd dim">{STATUS_TEXT.mesh.tip}.</div>{/if}
 	<table class="pt mono" aria-label="Reference and computed values">
-		<thead><tr><th>Quantity</th><th>Reference</th><th>Computed</th><th>Unit</th><th class="num" data-tip="(computed - reference) / |reference|; a temperature counts from the surroundings of the model. Colour: within 0.1 %, 1 %, 10 % or worse">Error (%)</th><th data-tip="Largest accepted error">Limit</th><th>Result</th></tr></thead>
+		<thead><tr><th>Quantity</th><th>Reference</th><th>Computed</th><th>Unit</th><th class="num" data-tip="(computed - reference) / |reference|; a temperature counts from the surroundings of the model, dB are compared as power. Colour: within 0.1 %, 1 %, 10 % or worse">Error (%)</th><th data-tip="Largest accepted error">Limit</th><th>Result</th></tr></thead>
 		<tbody>
 			{#each kinds as k (k.head)}
 				<tr class="sec"><td colspan="7">{k.head}</td></tr>

@@ -5,11 +5,20 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
-- Driven electromagnetic waves in 3D: frequency study with ports (rectangular, coaxial, computed on the section, lumped), S-parameters also for a stated impedance, losses, absorbing layers, incident plane waves, and the far field with directivity, gain and radar cross section.
 - Two models: a slot antenna fed by a microstrip, and a star coupler of silicon for 100 GHz.
+- Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
+
+## 0.2.10 - 2026-12-27
+
+A new examples page with moving pictures of solved models, and models built from scratch in the browser. New physics: driven electromagnetic waves in 3D with ports and far field, and transducers for surface and plate waves on lithium niobate. Long solves now say how much time is left.
+
+- Examples page: a banner with three coupled models, moving pictures of their fields and their main results, and meshes of other models drawn as fine lines behind it. In every other section one model stands large beside the cards, with its numbers and facts. The sections have large icons.
+- Every study has its own Compute button, in the model tree and in its settings. Fixed: a study chosen in the model tree was not the one that Compute solved, and the settings of a study said "solved" when another one was.
+- Model Builder and Settings: one button opens everything, and closes everything once all is open.
+- Time left: a sweep says how long it still takes from its second finished point on, and so does one solve over several frequencies, directions, wavevectors or time steps. It is shown in the Progress tab and beside "computing". A range means that the steps differ much; solves without countable steps show nothing.
+- Driven electromagnetic waves in 3D: frequency study with ports (rectangular, coaxial, computed on the section, lumped), S-parameters also for a stated impedance, losses, absorbing layers, incident plane waves, and the far field with directivity, gain and radar cross section.
 - Three models: a coaxial line and a microstrip pair, each to a WR-10 waveguide, and a half-wave dipole.
 - 3D bodies turned about an axis from a sketch.
-- Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
 - Models of 3D waves open on one frequency, with a picture of the field. The sweep is chosen in the list of studies, which states its time, and opens on its curve.
 - The check of a model says when a part of a layer sketch is used up by a difference.
 - Ports inside an absorbing layer of a 3D wave model are refused. A computed port that ends in the field of its line is named, with the size of the error.
@@ -43,6 +52,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Thin 3D slices: a pair of repeating ends can hold everything uniform between them. All three displacements stay, for 4/3 of the unknowns of a 2D model. The one-way transducer uses it, with its motion along the strips. Loads, supports and electrodes that change through the slice are refused before the run.
 - Every driven run with absorbing layers in a solid checks how far the result depends on them. A note says at which frequencies, and by how much.
 - Stress of a driven solid can be limited to chosen components, which saves memory in 3D.
+- Accuracy: values in dB are compared as the power they stand for, and a measured value smaller than its own uncertainty has no level. The table and the card say so.
 - Accuracy: a result compared twice counts once, and a zero that a model assumes has no accuracy. In the table of the open model the error of a temperature counts from its surroundings, as on the card.
 - The two thin nitride strips are checked with a second independent method.
 - Fixed: a 3D plot of a stress at one moment of a vibration was drawn on the shape of another moment, also on mirrored bodies. Mirrored and revolved bodies now keep the deformation scale that the plot states.

@@ -4,6 +4,8 @@
 	// The rows are links to that place, so the workbench can use the same tree; the examples page takes the click itself.
 	// Arrow keys: up and down between rows, right opens a section, left folds it or goes to it from an example.
 	import { resolve } from '$app/paths';
+	import Icon from '../icons/Icon.svelte';
+	import { sectionIcon } from '../icons/map';
 	import PhysicsIcons from '../icons/PhysicsIcons.svelte';
 	import { clickItem, plainClick } from '../ui/fold';
 	import { cardAnchor, sectionAnchor, type ExampleGroup } from './groups';
@@ -73,7 +75,7 @@
 		{@const open = isOpen(g.id)}
 		<div class="fam">
 			<button class="tw" tabindex="-1" aria-expanded={open} aria-label="{g.label}, examples" onclick={() => side.setOpen(g.id, !open)}>{open ? '-' : '+'}</button>
-			<a draggable="false" class="node" class:on={current === g.id} data-section={g.id} aria-expanded={open} aria-current={current === g.id ? 'location' : undefined} href="{resolve('/')}#{sectionAnchor(g.id)}" data-sveltekit-reload onclick={(e) => section(e, g.id)} data-tip={g.tip}><span class="cl">{g.label}</span><span class="num">{g.items.length}</span></a>
+			<a draggable="false" class="node" class:on={current === g.id} data-section={g.id} aria-expanded={open} aria-current={current === g.id ? 'location' : undefined} href="{resolve('/')}#{sectionAnchor(g.id)}" data-sveltekit-reload onclick={(e) => section(e, g.id)} data-tip={g.tip}><span class="si"><Icon name={sectionIcon(g.id)} /></span><span class="cl">{g.label}</span><span class="num">{g.items.length}</span></a>
 		</div>
 		{#if open}
 			{#each g.items as x (x.id)}
@@ -92,6 +94,7 @@
 	.node:hover, .tw:hover:not(:disabled) { background: var(--hover); }
 	.node.on { background: var(--sel); }
 	.sub { flex: none; padding-left: 22px; color: var(--ink-2); }
+	.si { flex: none; display: inline-flex; color: var(--ink-3); }
 	.ic { flex: none; display: inline-flex; }
 	.cl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.num { flex: none; font-variant-numeric: tabular-nums; }

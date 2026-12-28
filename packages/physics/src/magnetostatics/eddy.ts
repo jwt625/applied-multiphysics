@@ -7,7 +7,7 @@
 // conductor voltages follow from the small dense system S = Y - q^T (K + M)^-1 q.
 // Voltage of a coil: j w Lambda, so R = -w Im(Lambda / I) and L = Re(Lambda / I).
 
-import type { FieldData, Mesh, Solution } from '@amp/spec/types';
+import type { FieldData, Mesh, RunContext, Solution } from '@amp/spec/types';
 import { analyze, elementSlots } from '@amp/core/la/sparse';
 import { makeFactor } from '@amp/core/la/ldlt-select';
 import { NPC, cellMask, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
@@ -44,7 +44,7 @@ export interface EddyProblem {
   inductance?: boolean;
   spec?: unknown;
   signal?: AbortSignal;
-  progress?: (stage: string, frac: number) => void;
+  progress?: RunContext['progress'];
 }
 
 /**
@@ -307,7 +307,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
   let resMax = 0, worst = Infinity, worstAt = '';
   for (let fi = 0; fi < steps.length; fi++) {
     checkAbort(p.signal);
-    p.progress?.('solve', fi / steps.length);
+    p.progress?.('solve', fi / steps.length, `frequency ${fi + 1} of ${steps.length}`, { of: steps.length });
     const f = steps[fi]!, w = 2 * Math.PI * f, tag = multi ? `_${fi}` : '';
     const put = (name: string, value: number, unit: string): void => { scalars[name + tag] = scalar(value, unit); };
     const Aim = Ims.map((v) => w * v), fac = makeFactor(null, sym);

@@ -14,7 +14,7 @@ import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/
 import { NPC, facetNodes, facetsOn, nCells, nNodes, cellMask } from '../common/mesh.ts';
 import { assembleCells, assembleFacets, cellOrder, facetSlots, restrict, SpdSolver, type Csr, facetTable } from '../common/scalar.ts';
 import { gatherX, facetJac } from '../common/lagrange.ts';
-import { makeSolution, StageTimer, checkAbort, scalar } from '../common/solution.ts';
+import { makeSolution, StageTimer, checkAbort, scalar, TELL_MS } from '../common/solution.ts';
 import { attachMesh } from '../common/solution.ts';
 import { bcsOf, cellProps, q as qty, physicsNode } from '../common/ctx.ts';
 import { compileField, dependsOnTime, evalField, spaceOf, type FieldFn, type FieldValue } from '../common/field.ts';
@@ -71,6 +71,7 @@ export interface HeatProblem {
   solver?: 'cholesky' | 'amg-pcg';
   spec?: unknown;
   signal?: AbortSignal;
+  progress?: RunContext['progress'];
 }
 
 export interface HeatResponse {
@@ -475,9 +476,10 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     const push = (step: number, t: number) => { if (saveSteps.has(step)) { fields.push({ name: 'T', unit: 'K', space, components: 1, data: T.slice(), step: out.length }); out.push(t); } };
     push(0, tr.t0); record(tr.t0);
     const Tstart = p.balance ? T.slice() : null;
-    let Fprev = S.F(tr.t0);
+    let Fprev = S.F(tr.t0), told = -Infinity;
     for (let s = 1; s <= nSteps; s++) {
       checkAbort(p.signal);
+      if (p.progress && performance.now() - told > TELL_MS) { told = performance.now(); p.progress('solve', (s - 1) / nSteps, `time step ${s} of ${nSteps}`, { of: nSteps }); }
       const t = grid ? grid[s]! : tr.t0 + s * tr.dt, dt = grid ? t - grid[s - 1]! : tr.dt;
       const Told = p.balance && method === 'crank-nicolson' ? T.slice() : null;
       const Ft = S.F(t);
@@ -637,7 +639,7 @@ export function heatProblemFromContext(ctx: RunContext): HeatProblem {
       default: throw new Error(`heat: unsupported condition type '${b.type}'`);
     }
   }
-  const p: HeatProblem = { mesh: m, k, mask, bcs, spec, signal: ctx.signal };
+  const p: HeatProblem = { mesh: m, k, mask, bcs, spec, signal: ctx.signal, progress: (...a) => ctx.progress?.(...a) };
   if (sources.length) p.sources = sources.map((sc) => ({ mask: sc.cm, Q: sc.Q, ...(sc.sine ? { sine: sc.sine } : {}) }));
   if (more) Object.assign(p, more.fields);
   if (more?.fields.flow || driven) p.rhoCp = Float64Array.from(values.rho!, (v, c) => v * values.cp![c]!);
@@ -694,7 +696,7 @@ export const heatModule: PhysicsModule = {
     if (no.length) throw new Error(`heat: ${no.join('; ')}`);
     const p = heatProblemFromContext(ctx), sine = bcsOf(spec, ctx.physicsId).filter((b) => b.settings?.amplitude !== undefined);
     const s: Solution & { notes?: string[] } = ctx.study.type === 'frequency'
-      ? await solveHarmonic(p, (ctx.study.settings as { values: unknown[] }).values.map((v, i) => qty(spec, v, `study.values[${i}]`)), (x) => ctx.progress('solve', x)) : await solveHeat(p);
+      ? await solveHarmonic(p, (ctx.study.settings as { values: unknown[] }).values.map((v, i) => qty(spec, v, `study.values[${i}]`)), (...a) => ctx.progress(...a)) : await solveHeat(p);
     if (ctx.study.type !== 'frequency' && sine.length) s.notes = [...(s.notes ?? []), `mean state: the amplitude of ${sine.map((b) => `'${b.id}'`).join(', ')} is read by a frequency study only`];
     ctx.progress('done', 1);
     return s;

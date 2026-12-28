@@ -49,7 +49,8 @@ export default defineConfig({
 		sveltekit({
 			adapter: BASE ? subroute(staticAdapter) : staticAdapter,
 			paths: { base: BASE as '' | `/${string}`, relative: false },
-			prerender: { handleHttpError: 'fail' },
+			// a link with a view of the workbench (#v=...) names no element of the page
+			prerender: { handleHttpError: 'fail', handleMissingId: ({ id, message }) => { if (!id.startsWith('v=')) throw new Error(message); } },
 			// Content-Security-Policy (audit S10, before the BYO-key agent panel): hashes for the inline bootstrap script;
 			// connect-src limited to this origin and the LLM provider (DevLog-012 s.6.1 item 7); WASM compile allowed for the opt-in
 			// solvers and meshers ('wasm-unsafe-eval' permits WebAssembly compilation only, not eval)
@@ -62,6 +63,8 @@ export default defineConfig({
 					'img-src': ['self', 'data:', 'blob:'],
 					// LLM providers of the agent panel (BYO key): the preset hosts only, no wildcard (DevLog-053)
 					'connect-src': ['self', 'https://api.anthropic.com', 'https://api.deepseek.com'],
+					// loops of the banner play from memory (landing/Banner.svelte)
+					'media-src': ['self', 'blob:'],
 					'worker-src': ['self'],
 					'font-src': ['self'],
 					'object-src': ['none'],

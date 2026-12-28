@@ -9,7 +9,7 @@
 	// nodes list their add entries; study nodes and the Studies folder show the parametric sweep editor.
 	import { resolveQuantity, units } from '@amp/spec';
 	import type { Snippet } from 'svelte';
-	import type { Session } from './session.svelte';
+	import { studiesOf, type Session } from './session.svelte';
 	import { SchemaWalker, type Field } from '../schema/form';
 	import type { TreeNode } from '../state/tree';
 	import { changedFields, getAt, setOp } from '../state/diff';
@@ -42,7 +42,7 @@
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onshow, shown = '' }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onshow, oncompute, shown = '' }: {
 		/** any operation of the model tree */
 		onop?: (op: TreeOp, what: string) => Promise<boolean>;
 		s: Session; node: TreeNode | null; walker: SchemaWalker; folds: SettingFolds;
@@ -51,6 +51,8 @@
 		onrename?: (n: TreeNode, id: string) => void;
 		/** show a plot group in the graphics pane; `shown` = its pointer when shown */
 		onshow?: (pointer: string) => void; shown?: string;
+		/** solve one study */
+		oncompute?: (study: string) => void;
 	} = $props();
 	/** a union whose every alternative is a string (e.g. linegraph x: 'arc' or an expression) is edited as plain text */
 	const stringOnly = (f: Field): boolean => {
@@ -208,7 +210,7 @@
 			<pre class="lst mono">{JSON.stringify(listing, null, 1)}</pre>
 		{:else}
 			{#snippet box(id: string, title: string, start: boolean, sum: string, tip: string, body: Snippet)}
-				<FoldGroup {title} open={folds.isOpen(id, start)} {sum} {tip} ontoggle={(v) => folds.set([id], v)}>{@render body()}</FoldGroup>
+				<FoldGroup {title} open={folds.isOpen(id, start)} {sum} {tip} ontoggle={(v) => folds.set([id], v)} ondraw={(v) => folds.draw(id, v)}>{@render body()}</FoldGroup>
 			{/snippet}
 			{#snippet tree(list: Item[], depth: number)}
 				{#each list as i ((i.field ?? i.group!).pointer + (i.group?.id ?? ''))}
@@ -216,7 +218,7 @@
 					{:else}
 						{@const g = i.group!}
 						<FoldGroup title={g.title} open={folds.isOpen(g.id, startsOpen(g, issuePtrs))} sum={summary(g)} tip={groupTip(g)} issues={issuesIn(g, issuePtrs)}
-							ontoggle={(v, deep) => folds.set([g.id, ...(deep ? groupsOf(g.items).map((x: Group) => x.id) : [])], v)}>
+							ontoggle={(v, deep) => folds.set([g.id, ...(deep ? groupsOf(g.items).map((x: Group) => x.id) : [])], v)} ondraw={(v) => folds.draw(g.id, v)}>
 							<div class="grp" style:--lab="{Math.max(72, 112 - 15 * depth)}px">{@render tree(g.items, depth + 1)}</div>
 						</FoldGroup>
 					{/if}
@@ -252,6 +254,7 @@
 			{/snippet}
 			{#if (['meshsize', 'refine'].includes(node.kind) || modelNode) && onaction}
 				<div class="acts">
+					{#if node.kind === 'study' && oncompute}{@const id = node.label}<div class="seg icons"><Tool icon="run" name={`Compute ${id}`} word="Compute" kind="go" no={s.status === 'solving' ? 'a run is under way' : ''} onclick={() => oncompute(id)} /></div>{/if}
 					<div class="seg icons" role="group" aria-label="Actions">
 						{#each nodeActions(node, siblingsOf(data, node.pointer)).filter((a) => a.id !== 'rename' && a.id !== 'yaml') as a (a.id)}
 							<Tool icon={a.icon} name={a.name} tip={a.tip} key={a.key} no={a.no} kind={a.id === 'delete' ? 'stop' : ''} on={a.id === 'show' ? !!plotGroup && shown === plotGroup : a.id === 'toggle' ? !!node.off : undefined} onclick={() => (a.id === 'show' ? onshow?.(plotGroup) : onaction(node, a.id))} />
@@ -286,10 +289,11 @@
 				{#each matIssues as mi}<div class="crit">{mi}</div>{/each}
 			{/snippet}
 			{#if node.kind === 'study'}
-				{@render box('state', 'Run state', true, s.status === 'solved' ? 'solved' : '', '', state)}
+				{@const own = !!s.solution && (s.sweep ? s.sweep.studyId : (s.solvedStudy ?? studiesOf(data)[0]?.id)) === node.label}
+				{@render box('state', 'Run state', true, s.status === 'solved' && own ? 'solved' : '', '', state)}
 				{#snippet state()}
 					{#if s.status === 'unavailable'}{#each s.reasons as r}<div class="na">{r}</div>{/each}
-					{:else if s.status === 'solved'}<div>solved{s.staleSolution ? ' (stale)' : ''}</div>
+					{:else if s.status === 'solved' && own}<div>solved{s.staleSolution ? ' (stale)' : ''}</div>
 					{:else}<div class="dim">not run (Compute)</div>{/if}
 				{/snippet}
 			{/if}

@@ -9,6 +9,7 @@ export const ICONS = [
 	// filter lists: categories, example types, results
 	'multiphysics', 'packaging', 'rf', 'measured', 'benchmark', 'textbook', 'analytic', 'paper-sim', 'solver', 'no-reference',
 	'passed', 'missed', 'not-graded', 'pending', 'run-error', 'not-compared',
+	'fluids',
 	// property groups of the Materials pages (atlas/labels.ts)
 	'optical', 'semiconductor', 'process',
 	// hide buttons of the panels (ui/HideButton.svelte)
@@ -66,10 +67,13 @@ export const DIMENSIONS: Readonly<Record<'2D' | 'axisym' | '3D', { icon: IconNam
 
 /** Icon of each option of the example filters (library/filters.ts): category, dimension, example type, result */
 export const FILTER_ICONS: Readonly<Record<'physics' | 'dim' | 'type', Readonly<Record<string, IconName>>>> = {
-	physics: { multiphysics: 'multiphysics', packaging: 'packaging', heat: 'heat', structural: 'elastic', 'em-static': 'electrostatics', semiconductor: 'semiconductor', rf: 'rf', optics: 'em-modes', acoustics: 'acoustics', 'fluids-rt': 'physics' },
+	physics: { multiphysics: 'multiphysics', packaging: 'packaging', heat: 'heat', structural: 'elastic', 'em-static': 'electrostatics', semiconductor: 'semiconductor', rf: 'rf', optics: 'em-modes', acoustics: 'acoustics', 'fluids-rt': 'fluids' },
 	dim: { '2d': 'dim-2d', axisym: 'dim-axisym', '3d': 'dim-3d' },
 	type: { measured: 'measured', benchmark: 'benchmark', textbook: 'textbook', analytic: 'analytic', 'paper-sim': 'paper-sim', solver: 'solver', none: 'no-reference' },
 };
+
+/** Icon of a section of the library, before its name in the tree (svg/) and large before its title (sections/, same name) */
+export const sectionIcon = (section: string): IconName => { const m = FILTER_ICONS.physics; return Object.hasOwn(m, section) ? m[section]! : 'physics'; };
 
 /** Study type of the model file -> plain words */
 export const STUDIES: Readonly<Record<string, string>> = {
