@@ -1,0 +1,130 @@
+schema: amp-spec/0
+id: star-coupler-100ghz
+title: Star coupler of silicon for 100 GHz
+description: A tapered guide feeds a half disk of silicon, 0.38 mm thick, and six tapered guides on its rim collect the wave and turn it back to one direction. One quarter is solved, cut along the middle of the coupler and at half the thickness. The guides end in an absorbing layer.
+params:
+  f0: {value: 100 GHz, description: frequency}
+  t_s: {value: 0.38 mm, description: thickness of the silicon}
+  n_si: {value: 3.48, unit: "1", description: refractive index of silicon}
+  h_a: {value: 0.95 mm, description: air above the silicon}
+  r_d: {value: 4.1 mm, description: radius of the half disk}
+  r_1: {value: 4 mm, description: radius at which the output guides start}
+  r_2: {value: 8 mm, description: radius at which the tapers end}
+  r_b: {value: 5 mm, description: bend radius of the output guides}
+  w_g: {value: 1.1 mm, description: width of the guides after the tapers}
+  w_1: {value: 1.1 mm, description: width of guide 1 at the disk}
+  w_2: {value: 1.3 mm, description: width of guide 2 at the disk}
+  w_3: {value: 1.5 mm, description: width of guide 3 at the disk}
+  th_1: {value: 7.8291 deg, description: direction of guide 1}
+  th_2: {value: 24.8880 deg, description: direction of guide 2}
+  th_3: {value: 44.7376 deg, description: direction of guide 3}
+  x_l: {value: 8.1 mm, description: start of the absorbing layer}
+  h_si: {value: 0.25 mm, description: cell size in the silicon}
+geometry:
+  dim: 3
+  features:
+    - {id: wide, type: rect, settings: {size: ["10.15[mm] + 2.05[mm]", 8.1 mm], center: ["(10.15[mm] - 2.05[mm])/2", -4.05 mm]}}
+    - {id: narrow, type: rect, settings: {size: [2.95 mm, 2.2 mm], center: [-3.525 mm, -1.1 mm]}}
+    - {id: box, type: union, settings: {inputs: [wide, narrow]}}
+    - {id: input, type: polygon, settings: {points: [[-5 mm, 0 mm], [-5 mm, -0.55 mm], [0 mm, -0.75 mm], [0.5 mm, -0.75 mm], [0.5 mm, 0 mm]]}}
+    - {id: disk, type: circle, settings: {center: [0 mm, 0 mm], radius: r_d}}
+    - {id: quarter, type: rect, settings: {size: [r_d, r_d], center: ["r_d/2", "-r_d/2"]}}
+    - {id: fan, type: intersection, settings: {inputs: [disk, quarter]}}
+    - {id: taper1, type: polygon, settings: {points: [["r_1*cos(th_1) + w_1/2*sin(th_1)", "-r_1*sin(th_1) + w_1/2*cos(th_1)"], ["r_1*cos(th_1) - w_1/2*sin(th_1)", "-r_1*sin(th_1) - w_1/2*cos(th_1)"], ["r_2*cos(th_1) - w_g/2*sin(th_1)", "-r_2*sin(th_1) - w_g/2*cos(th_1)"], ["r_2*cos(th_1) + w_g/2*sin(th_1)", "-r_2*sin(th_1) + w_g/2*cos(th_1)"]]}}
+    - {id: big1, type: circle, settings: {center: ["r_2*cos(th_1) + r_b*sin(th_1)", "r_b*cos(th_1) - r_2*sin(th_1)"], radius: "r_b + w_g/2"}}
+    - {id: small1, type: circle, settings: {center: ["r_2*cos(th_1) + r_b*sin(th_1)", "r_b*cos(th_1) - r_2*sin(th_1)"], radius: "r_b - w_g/2"}}
+    - {id: ring1, type: difference, settings: {base: big1, tools: [small1]}}
+    - {id: wedge1, type: polygon, settings: {points: [["r_2*cos(th_1) + r_b*sin(th_1)", "r_b*cos(th_1) - r_2*sin(th_1)"], ["r_2*cos(th_1) + r_b*sin(th_1) - 1.4*r_b*sin(th_1)", "r_b*cos(th_1) - r_2*sin(th_1) - 1.4*r_b*cos(th_1)"], ["r_2*cos(th_1) + r_b*sin(th_1)", "r_b*cos(th_1) - r_2*sin(th_1) - 1.4*r_b"]]}}
+    - {id: bend1, type: intersection, settings: {inputs: [ring1, wedge1]}}
+    - {id: taper2, type: polygon, settings: {points: [["r_1*cos(th_2) + w_2/2*sin(th_2)", "-r_1*sin(th_2) + w_2/2*cos(th_2)"], ["r_1*cos(th_2) - w_2/2*sin(th_2)", "-r_1*sin(th_2) - w_2/2*cos(th_2)"], ["r_2*cos(th_2) - w_g/2*sin(th_2)", "-r_2*sin(th_2) - w_g/2*cos(th_2)"], ["r_2*cos(th_2) + w_g/2*sin(th_2)", "-r_2*sin(th_2) + w_g/2*cos(th_2)"]]}}
+    - {id: big2, type: circle, settings: {center: ["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2)"], radius: "r_b + w_g/2"}}
+    - {id: small2, type: circle, settings: {center: ["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2)"], radius: "r_b - w_g/2"}}
+    - {id: ring2, type: difference, settings: {base: big2, tools: [small2]}}
+    - {id: wedge2, type: polygon, settings: {points: [["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2)"], ["r_2*cos(th_2) + r_b*sin(th_2) - 1.4*r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2) - 1.4*r_b*cos(th_2)"], ["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2) - 1.4*r_b"]]}}
+    - {id: bend2, type: intersection, settings: {inputs: [ring2, wedge2]}}
+    - {id: taper3, type: polygon, settings: {points: [["r_1*cos(th_3) + w_3/2*sin(th_3)", "-r_1*sin(th_3) + w_3/2*cos(th_3)"], ["r_1*cos(th_3) - w_3/2*sin(th_3)", "-r_1*sin(th_3) - w_3/2*cos(th_3)"], ["r_2*cos(th_3) - w_g/2*sin(th_3)", "-r_2*sin(th_3) - w_g/2*cos(th_3)"], ["r_2*cos(th_3) + w_g/2*sin(th_3)", "-r_2*sin(th_3) + w_g/2*cos(th_3)"]]}}
+    - {id: big3, type: circle, settings: {center: ["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3)"], radius: "r_b + w_g/2"}}
+    - {id: small3, type: circle, settings: {center: ["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3)"], radius: "r_b - w_g/2"}}
+    - {id: ring3, type: difference, settings: {base: big3, tools: [small3]}}
+    - {id: wedge3, type: polygon, settings: {points: [["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3)"], ["r_2*cos(th_3) + r_b*sin(th_3) - 1.4*r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3) - 1.4*r_b*cos(th_3)"], ["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3) - 1.4*r_b"]]}}
+    - {id: bend3, type: intersection, settings: {inputs: [ring3, wedge3]}}
+    - {id: shape, type: union, settings: {inputs: [input, fan, taper1, bend1, taper2, bend2, taper3, bend3]}}
+    - {id: silicon, type: intersection, settings: {inputs: [shape, box]}}
+    - {id: tail, type: rect, settings: {size: ["10.15[mm] - x_l", 8.1 mm], center: ["(10.15[mm] + x_l)/2", -4.05 mm]}}
+    - {id: guide, type: difference, settings: {base: silicon, tools: [tail], keepTools: true}}
+    - {id: guide_end, type: intersection, settings: {inputs: [silicon, tail]}}
+    - {id: rest, type: difference, settings: {base: box, tools: [tail], keepTools: true}}
+    - {id: air, type: difference, settings: {base: rest, tools: [guide], keepTools: true}}
+    - {id: air_end, type: difference, settings: {base: tail, tools: [guide_end], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        layers:
+          - {id: chip, thickness: "t_s/2", sketch: [guide, guide_end, air, air_end], nz: 1}
+          - {id: near, thickness: 0.25 mm, sketch: [guide, guide_end, air, air_end], nz: 1}
+          - {id: above, thickness: "h_a - 0.25[mm]", sketch: [guide, guide_end, air, air_end], nz: 1}
+materials:
+  - {id: Si, select: ["dom:guide.chip", "dom:guide_end.chip"], override: {n: n_si, kappa: 0}}
+  - {id: vacuum, select: ["dom:air", "dom:air_end", "dom:guide.near", "dom:guide.above", "dom:guide_end.near", "dom:guide_end.above"], override: {n: 1, kappa: 0}}
+physics:
+  - {id: em, type: emw, select: ["dom:st"], bcs: [
+      {id: middle, type: pec, select: ["bnd:narrow.top", "bnd:wide.top", "bnd:tail.top"], settings: {symmetry: true}},
+      {id: half_thickness, type: pmc, select: ["bnd:st.bottom"], settings: {symmetry: true}},
+      {id: input_port, type: port, select: ["bnd:narrow.left"], settings: {mode: numeric, nModes: 3}},
+      {id: case, type: pec, select: ["bnd:st.top", "bnd:narrow.bottom", "bnd:wide.left", "bnd:wide.bottom", "bnd:tail.bottom", "bnd:tail.right"]},
+      {id: open, type: pml, select: ["dom:guide_end", "dom:air_end"]}]}
+mesh: {size: {hmax: 0.8 mm, grading: 0.5}, refine: [{select: ["dom:guide", "dom:guide_end"], h: h_si}]}
+studies:
+  - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: refl, type: global, expr: em.S11_dB, unit: dB, label: "reflection"}
+        - {id: guide1, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in", unit: "1", over: ["bnd:tail.left#1"], label: "share of the power at guide 1"}
+        - {id: guide2, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in", unit: "1", over: ["bnd:tail.left#2"], label: "share of the power at guide 2"}
+        - {id: guide3, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in", unit: "1", over: ["bnd:tail.left#3"], label: "share of the power at guide 3"}
+        - {id: total, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in", unit: "1", over: ["bnd:tail.left"], label: "share of the power that reaches the end of the tapers"}
+        - {id: neff, type: global, expr: em.neff_1_0, unit: "1", label: "effective index of the input guide"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+  plots:
+    - id: field
+      label: Electric field in the plane of the silicon
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: Ey_mid, type: slice, expr: em.E_re.y, unit: V/m, normal: z, at: [0.001 mm], range: {rule: manual, min: -45000 V/m, max: 45000 V/m}, colormap: balance}
+    - id: strength
+      label: Field strength in the plane of the silicon
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: E_mid, type: slice, expr: em.normE, unit: V/m, normal: z, at: [0.001 mm]}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.t_s: {basis: user, date: 2026-12-27, note: "design"}
+    params.n_si: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.h_a: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.r_d: {basis: user, date: 2026-12-27, note: "design"}
+    params.r_1: {basis: user, date: 2026-12-27, note: "design"}
+    params.r_2: {basis: user, date: 2026-12-27, note: "design"}
+    params.r_b: {basis: user, date: 2026-12-27, note: "design"}
+    params.w_g: {basis: user, date: 2026-12-27, note: "design"}
+    params.w_1: {basis: user, date: 2026-12-27, note: "design"}
+    params.w_2: {basis: user, date: 2026-12-27, note: "design"}
+    params.w_3: {basis: user, date: 2026-12-27, note: "design"}
+    params.th_1: {basis: user, date: 2026-12-27, note: "design"}
+    params.th_2: {basis: user, date: 2026-12-27, note: "design"}
+    params.th_3: {basis: user, date: 2026-12-27, note: "design"}
+    params.x_l: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.h_si: {basis: user, date: 2026-12-27, note: "modelling choice"}
+assumptions:
+  - {text: "Silicon has the refractive index typed in the model and no loss", paths: [materials]}
+  - {text: "One quarter is solved for a field along y that is even about both middle planes; the closed metal box around the air is the edge of the model", paths: [physics.em.bcs]}
+  - {text: "Mesh error, each direction refined alone: the shares of the power at the output guides change by at most 0.02, the amplitude of the reflection by 0.004, its phase by up to 8 degrees, the index of the input guide by 0.002", paths: [mesh]}
+missing: []
