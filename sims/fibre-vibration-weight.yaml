@@ -1,0 +1,160 @@
+# Silica fibre with a flat silica weight fused around it: how much of a bending vibration passes, against frequency.
+# Beside it stands a plain fibre with the same drive; both are solved together and the ratio of the two powers is the share that passes.
+# A force on a cross-section drives each fibre. What the weight throws back runs through that section into the absorbing end behind it.
+# Both bending waves (motion along the width and along the thickness of the weight) are absorbed at both ends.
+# STUDY
+schema: amp-spec/0
+id: fibre-vibration-weight
+title: Optical fibre with a weight against vibration
+description: >-
+  A bare silica fibre of 1 mm is shaken from the side. A flat silica weight of 15 x 30 x 2 mm with tapered ends, fused around it, throws most of the bending wave back.
+  A plain fibre next to it shows what would arrive without the weight. Near 6 to 7 kHz the weight itself bends and lets the wave through again when it is shaken across its flat side.
+params:
+  r_fibre: {value: 0.5, unit: mm, description: "radius of the fibre"}
+  L_fibre: {value: 50, unit: mm, description: "fibre on each side of the full width of the weight, taper included"}
+  w_weight: {value: 15, unit: mm, description: "width of the weight, along x"}
+  h_weight: {value: 30, unit: mm, description: "length of the weight along the fibre"}
+  L_taper: {value: 10, unit: mm, description: "length of each taper"}
+  t_weight: {value: 4*r_fibre, description: "thickness of the weight, along y"}
+  F_0: {value: 1, unit: N, description: "force on each fibre, peak value"}
+  L_abs: {value: 80, unit: mm, description: "length of the absorbing ends"}
+  R_0: {value: 0.75, unit: "1", description: "strength of the absorbing ends: what a longitudinal wave has left; bending waves are 25 to 90 times slower and leave less than 0.002"}
+  r_8: {value: 1.0539073694*r_fibre, description: "corner radius of a eight-sided rod with the area of the round fibre"}
+  x_plain: {value: -14, unit: mm, description: "place of the plain fibre"}
+  h: {value: 1.5, unit: mm, description: "largest cell in the weight"}
+geometry:
+  dim: 3
+  features:
+    - {id: fibre, type: polygon, settings: {points: [["0.923879533*r_8", "0.382683432*r_8"], ["0.382683432*r_8", "0.923879533*r_8"], ["-0.382683432*r_8", "0.923879533*r_8"], ["-0.923879533*r_8", "0.382683432*r_8"], ["-0.923879533*r_8", "-0.382683432*r_8"], ["-0.382683432*r_8", "-0.923879533*r_8"], ["0.382683432*r_8", "-0.923879533*r_8"], ["0.923879533*r_8", "-0.382683432*r_8"]]}}
+    - {id: plain, type: polygon, settings: {points: [["x_plain +0.923879533*r_8", "0.382683432*r_8"], ["x_plain +0.382683432*r_8", "0.923879533*r_8"], ["x_plain -0.382683432*r_8", "0.923879533*r_8"], ["x_plain -0.923879533*r_8", "0.382683432*r_8"], ["x_plain -0.923879533*r_8", "-0.382683432*r_8"], ["x_plain -0.382683432*r_8", "-0.923879533*r_8"], ["x_plain +0.382683432*r_8", "-0.923879533*r_8"], ["x_plain +0.923879533*r_8", "-0.382683432*r_8"]]}}
+    - {id: step_1, type: rect, settings: {size: ["0.1*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: step_2, type: rect, settings: {size: ["0.3*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: step_3, type: rect, settings: {size: ["0.5*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: step_4, type: rect, settings: {size: ["0.7*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: step_5, type: rect, settings: {size: ["0.9*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: weight, type: rect, settings: {size: [w_weight, t_weight], center: [0 mm, 0 mm]}}
+    - id: rod
+      type: extrude
+      settings:
+        z0: "-(h_weight/2 + L_fibre + L_abs)"
+        layers:
+          - {id: end_1, sketch: [fibre, plain], thickness: L_abs, nz: 40}
+          - {id: low, sketch: [fibre, plain], thickness: "L_fibre - L_taper", nz: 20}
+          - {id: rise_1, sketch: [step_1, plain], thickness: L_taper/5, nz: 1}
+          - {id: rise_2, sketch: [step_2, plain], thickness: L_taper/5, nz: 1}
+          - {id: rise_3, sketch: [step_3, plain], thickness: L_taper/5, nz: 1}
+          - {id: rise_4, sketch: [step_4, plain], thickness: L_taper/5, nz: 1}
+          - {id: rise_5, sketch: [step_5, plain], thickness: L_taper/5, nz: 1}
+          - {id: body, sketch: [weight, plain], thickness: h_weight, nz: 12}
+          - {id: fall_5, sketch: [step_5, plain], thickness: L_taper/5, nz: 1}
+          - {id: fall_4, sketch: [step_4, plain], thickness: L_taper/5, nz: 1}
+          - {id: fall_3, sketch: [step_3, plain], thickness: L_taper/5, nz: 1}
+          - {id: fall_2, sketch: [step_2, plain], thickness: L_taper/5, nz: 1}
+          - {id: fall_1, sketch: [step_1, plain], thickness: L_taper/5, nz: 1}
+          - {id: high, sketch: [fibre, plain], thickness: "L_fibre - L_taper", nz: 20}
+          - {id: end_2, sketch: [fibre, plain], thickness: L_abs, nz: 40}
+materials:
+  - {id: silica, ref: materials/fused-silica, select: ["dom:rod"]}
+physics:
+  - id: wide
+    type: elastic
+    select: ["dom:rod"]
+    settings: {model: 3d}
+    bcs:
+      - {id: before_w, type: pml, select: ["dom:fibre.end_1"], settings: {R0: R_0}}
+      - {id: passed_w, type: pml, select: ["dom:fibre.end_2"], settings: {R0: R_0}}
+      - {id: plain_before_w, type: pml, select: ["dom:plain.end_1"], settings: {R0: R_0}}
+      - {id: plain_passed_w, type: pml, select: ["dom:plain.end_2"], settings: {R0: R_0}}
+      - {id: shake_w, type: boundary-load, select: ["bnd:fibre.low.bottom", "bnd:plain.low.bottom"], settings: {traction: [F_0/(pi*r_fibre^2), 0 Pa, 0 Pa]}}
+  - id: thin
+    type: elastic
+    select: ["dom:rod"]
+    settings: {model: 3d}
+    bcs:
+      - {id: before_t, type: pml, select: ["dom:fibre.end_1"], settings: {R0: R_0}}
+      - {id: passed_t, type: pml, select: ["dom:fibre.end_2"], settings: {R0: R_0}}
+      - {id: plain_before_t, type: pml, select: ["dom:plain.end_1"], settings: {R0: R_0}}
+      - {id: plain_passed_t, type: pml, select: ["dom:plain.end_2"], settings: {R0: R_0}}
+      - {id: shake_t, type: boundary-load, select: ["bnd:fibre.low.bottom", "bnd:plain.low.bottom"], settings: {traction: [0 Pa, F_0/(pi*r_fibre^2), 0 Pa]}}
+mesh:
+  size: {hmax: h}
+studies:
+  - {id: along_width, type: frequency, physics: [wide], settings: {values: [500 Hz, 700 Hz, 1 kHz, 1.4 kHz, 2 kHz, 3 kHz, 4 kHz, 5 kHz, 6 kHz, 6.5 kHz, 7 kHz, 8 kHz]}}
+  - {id: along_thickness, type: frequency, physics: [thin], settings: {values: [500 Hz, 700 Hz, 1 kHz, 1.4 kHz, 2 kHz, 3 kHz, 4 kHz, 5 kHz, 6 kHz, 6.5 kHz, 7 kHz, 8 kHz]}}
+results:
+  datasets:
+    - {id: sol_w, type: solution, data: along_width}
+    - {id: sol_t, type: solution, data: along_thickness}
+  evaluations:
+    - id: ev_w
+      data: sol_w
+      items:
+        - {id: P_w, type: global, expr: wide.P_passed_w, unit: mW, label: power that passes the weight}
+        - {id: P_wp, type: global, expr: wide.P_plain_passed_w, unit: mW, label: power in the plain fibre}
+        - {id: T_w, type: global, expr: 100*wide.P_passed_w/wide.P_plain_passed_w, unit: '1', label: 'share that passes (%)'}
+    - id: ev_t
+      data: sol_t
+      items:
+        - {id: P_t, type: global, expr: thin.P_passed_t, unit: mW, label: power that passes the weight}
+        - {id: P_tp, type: global, expr: thin.P_plain_passed_t, unit: mW, label: power in the plain fibre}
+        - {id: T_t, type: global, expr: 100*thin.P_passed_t/thin.P_plain_passed_t, unit: '1', label: 'share that passes (%)'}
+  tables:
+    - {id: tbl_w, from: ev_w}
+    - {id: tbl_t, from: ev_t}
+  plots:
+    - id: shape_w
+      type: plot3d
+      data: sol_w
+      steps: {values: [1], unit: kHz}
+      label: 'Shaken along the width at 1 kHz, displacement along x at one instant'
+      view: {hide: ["dom:fibre.end_1", "dom:fibre.end_2", "dom:plain.end_1", "dom:plain.end_2"], camera: {from: [0.8, -0.75, 0.25], zoom: 1.2}}
+      items:
+        - {id: shape_w_s, type: surface, expr: wide.u_re.x, unit: um}
+        - {id: shape_w_d, type: deformation, expr: wide.u_re, scale: auto}
+    - id: shape_t
+      type: plot3d
+      data: sol_t
+      steps: {values: [1], unit: kHz}
+      label: 'Shaken across the flat side at 1 kHz, displacement along y at one instant'
+      view: {hide: ["dom:fibre.end_1", "dom:fibre.end_2", "dom:plain.end_1", "dom:plain.end_2"], camera: {from: [0.8, -0.75, 0.25], zoom: 1.2}}
+      items:
+        - {id: shape_t_s, type: surface, expr: thin.u_re.y, unit: um}
+        - {id: shape_t_d, type: deformation, expr: thin.u_re, scale: auto}
+    - id: shape_r
+      type: plot3d
+      data: sol_t
+      steps: {values: [6.5], unit: kHz}
+      label: 'Shaken across the flat side at 6.5 kHz: the weight bends'
+      view: {hide: ["dom:fibre.end_1", "dom:fibre.end_2", "dom:plain.end_1", "dom:plain.end_2"], camera: {from: [0.8, -0.75, 0.25], zoom: 1.2}}
+      items:
+        - {id: shape_r_s, type: surface, expr: thin.u_re.y, unit: um}
+        - {id: shape_r_d, type: deformation, expr: thin.u_re, scale: auto}
+    - id: passes
+      type: plot1d
+      label: Share of the vibration power that passes the weight
+      items:
+        - {id: ps_w, type: global, data: sol_w, expr: 10*log10(wide.P_passed_w/wide.P_plain_passed_w), unit: '1', label: 'motion along the width (dB)'}
+        - {id: ps_t, type: global, data: sol_t, expr: 10*log10(thin.P_passed_t/thin.P_plain_passed_t), unit: '1', label: 'motion across the flat side (dB)'}
+provenance:
+  values:
+    params.r_fibre: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.L_fibre: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.w_weight: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.h_weight: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.L_taper: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.t_weight: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.F_0: {basis: user, date: 2026-12-28, note: "every result is proportional to its square; the share does not depend on it"}
+    params.L_abs: {basis: user, date: 2026-12-28, note: "modelling choice; study at the head of this file"}
+    params.R_0: {basis: user, date: 2026-12-28, note: "modelling choice; study at the head of this file"}
+    params.r_8: {basis: user, date: 2026-12-28, note: "equal area: sqrt(pi/(2 sqrt 2)) times the radius; the moment of inertia is 0.2 % larger than that of the round fibre"}
+    params.x_plain: {basis: user, date: 2026-12-28, note: "modelling choice: the two fibres do not touch"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.silica.ref: {basis: handbook, source: "materials/fused-silica.yaml: rho, E, nu", date: 2026-12-28}
+assumptions:
+  - {text: "Linear motion without gravity, tension, air or loss in the glass", paths: [physics.wide, physics.thin]}
+  - {text: "Fibre and weight are one piece of silica", paths: [materials.silica]}
+  - {text: "The tapers are drawn as five steps each and the fibre as a eight-sided rod of the same area", paths: [geometry]}
+  - {text: "The fibre goes on without end on both sides; both bending waves are absorbed there. Longitudinal and torsion waves are only partly absorbed; this drive does not excite them, because fibre and weight are symmetric", paths: [physics.wide.bcs, physics.thin.bcs]}
+  - {text: "Close to the force the fibre moves also without carrying power; at the lower end of the band a part of this motion still reaches the weight (0.15 of the wave in amplitude at 500 Hz)", paths: [physics.wide.bcs, physics.thin.bcs]}
+missing:
+  - {what: "loss in the glass, coating of the fibre and tension: they decide the height of the peak where the weight bends", needed_for: [solution]}
