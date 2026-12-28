@@ -203,8 +203,8 @@
   "bonded-beams-opening-shear": {
    "hash": "89130a965d7f24bdb18486c0876644bc7a2ad2681b142e7937da69610c1803b7",
    "materials": "",
-   "engine": "5678b96fbad3",
-   "date": "2026-12-26",
+   "engine": "85d45b3fa275",
+   "date": "2026-12-27",
    "files": {
     "geom": "bonded-beams-opening-shear-geom.webp",
     "mesh": "bonded-beams-opening-shear-mesh.webp",
@@ -212,7 +212,7 @@
    },
    "status": "solved",
    "cells": 6683,
-   "solveMs": 335,
+   "solveMs": 465,
    "resultView": "default result view of the workbench"
   },
   "box-acoustics": {
@@ -1127,7 +1127,7 @@
    },
    "status": "solved",
    "cells": 3150,
-   "solveMs": 3919,
+   "solveMs": 4211,
    "resultView": "plot u_short (first 3D plot group)"
   },
   "ln-fbar-2d": {
@@ -1838,7 +1838,7 @@
   "railway-wheel-hot-rim": {
    "hash": "9abe80366c87c07fdd7042697335eac4fbdba0017dcb912639fe9c29011ab5d3",
    "materials": "",
-   "engine": "35eabf1d6969",
+   "engine": "85d45b3fa275",
    "date": "2026-12-27",
    "files": {
     "geom": "railway-wheel-hot-rim-geom.webp",
@@ -1847,7 +1847,7 @@
    },
    "status": "solved",
    "cells": 6501,
-   "solveMs": 596,
+   "solveMs": 625,
    "resultView": "default result view of the workbench"
   },
   "ring-resonator-bus": {
@@ -2723,8 +2723,8 @@
   "undercut-ring-modulator-disk-vibration": {
    "hash": "957ab503b3181782fe7abb378c944cc8c05bd34715b5a27775e33ded76b0e1f2",
    "materials": "",
-   "engine": "8e1790703771",
-   "date": "2026-12-26",
+   "engine": "85d45b3fa275",
+   "date": "2026-12-27",
    "files": {
     "geom": "undercut-ring-modulator-disk-vibration-geom.webp",
     "mesh": "undercut-ring-modulator-disk-vibration-mesh.webp",
@@ -2732,7 +2732,7 @@
    },
    "status": "solved",
    "cells": 1543,
-   "solveMs": 259,
+   "solveMs": 326,
    "resultView": "default result view of the workbench"
   },
   "visible-ln-mzm-oxide-gap": {

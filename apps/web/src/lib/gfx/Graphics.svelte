@@ -26,7 +26,7 @@
 	import { displayScale } from '../workbench/session.svelte';
 	import { perElement, withPerDomain, type RefinedDisplay, type Space } from '../post/field2d';
 	import type { LatticeOut, RangeRule } from '../post/post.worker';
-	import { autoDeformScale, bbox3 } from '../post/solid3d';
+	import { bbox3 } from '../post/solid3d';
 	import { revolvedByCell, revolvedValues, type RevolvedSurface } from '../post/revolve';
 	import { headlines } from '../post/headline';
 	import { headlineItems, resultUnits, surfaceItems } from '@amp/spec';
@@ -64,7 +64,7 @@
 	import { solvedCells } from '@amp/post/solved';
 	import { applyCamera, cameraPose, currentPreset, presetDirection, type CameraPreset } from './camera';
 	import { pickStep, plotStep, stepsIn } from './step-pick';
-	import { displacement, drawnDeformed, largest } from './motion';
+	import { displacement, drawnDeformed, largest, motionScale } from './motion';
 	import { boundComponent, componentProblem, decodeView, registerViewState, viewCodeOf, type AxesMode, type ViewState } from './view-link';
 	import { fmtEng } from './ticks';
 	import { ViewState as Entities3 } from './view-state.svelte';
@@ -629,9 +629,10 @@
 		if (!d || !f || !mesh) return 0;
 		if (typeof d.scale === 'number' && d.scale > 0) return d.scale;
 		if (seqSpan && seqOn && animFixed && seqSpan.scale > 0) return seqSpan.scale;
-		const auto = autoDeformScale(bbox3(mesh.nodes).diag, f.data), pk = dfmWave?.peak ?? 0;
-		return foldLimit(auto, () => pk);
+		return foldLimit(motionScale(mesh, cellsOf(f), dfmWave?.re.data ?? f.data, dfmWave?.im?.data ?? null, 2), () => dfmWave?.peak ?? 0);
 	});
+	/** cells where a displacement is solved (null: all) */
+	const cellsOf = (u: FieldData) => (mesh ? (solvedCells(s.model.data, mesh, s.solvedStudy ?? undefined)(u)?.cells ?? null) : null);
 	/** copies of a travelling wave: movement times wave number stays below 0.5, so that neighbouring cells do not fold over each other */
 	function foldLimit(auto: number, peak: () => number): number {
 		if (!cells?.phased) return auto;
@@ -1029,7 +1030,7 @@
 	const autoScale = $derived.by(() => {
 		if (!dispField || !mesh || !motion) return 0;
 		if (seqSpan && seqOn && animFixed && seqSpan.scale > 0) return seqSpan.scale;
-		return foldLimit(autoDeformScale(bbox3(mesh.nodes).diag, dispField.data), () => vectorPeak(motion!.re.data, motion!.im?.data ?? null, 3));
+		return foldLimit(motionScale(mesh, cellsOf(motion.re), motion.re.data, motion.im?.data ?? null, 3), () => vectorPeak(motion!.re.data, motion!.im?.data ?? null, 3));
 	});
 	const deformOn = $derived(deformPick && deformPick.of === (g2?.id ?? '') ? deformPick.on : drawnDeformed(motion?.field ?? null, field, g2 ? !!gv?.deform : null));
 	const deform = $derived(dispField && deformOn ? (deformUser ?? (typeof gv?.deform?.scale === 'number' && gv.deform.scale > 0 ? gv.deform.scale : autoScale)) : 0);
@@ -1659,7 +1660,11 @@
 	async function goFrame(i: number) { playing = false; await showFrame(i, ++seqTok); }
 	function startAnim() {
 		if (!animKind) { playing = false; return; }
-		if (!animOn) { stepHome = step; pointHome = s.active; }
+		if (!animOn) {
+			stepHome = step; pointHome = s.active;
+			// the movement goes on from the still picture, which shows the phase of the largest motion
+			if (g2 && animKind.id === 'harmonic' && motion?.im && motion.phase !== null) phase = (motion.phase - (wv?.phase0 ?? 0) + 2 * Math.PI) % (2 * Math.PI);
+		}
 		animOn = true;
 		if (pair && !g2 && part !== 'inst' && animKind.id === 'harmonic') part = 'inst';
 		seqStep = null;
@@ -1865,7 +1870,7 @@
 				...(gOver?.lineRange ? [`line ${gOver.lineRange.expr} on the boundaries: ${fmt(gOver.lineRange.min)} to ${fmt(gOver.lineRange.max)} ${unitLabel(gOver.lineRange.unit)} (own colour range)`] : []),
 				...gInfo,
 				...(gOver?.arrowNote ? [gOver.arrowNote] : []),
-				...(dfmRef && dfmScale && !rev ? [`deformation: x + s ${gv?.deform?.expr}, s = ${fmt(dfmScale)}${gv?.deform?.scale === 'auto' ? ' (auto: 10 % of the bounding-box diagonal over max |u|, less where copies would fold over each other)' : ''}; the probe, markers and guides use the undeformed positions`] : [])
+				...(dfmRef && dfmScale && !rev ? [`deformation: x + s ${gv?.deform?.expr}, s = ${fmt(dfmScale)}${gv?.deform?.scale === 'auto' ? ' (auto: the largest movement is 10 % of the diagonal of the moving bodies, less where copies would fold over each other)' : ''}; the probe, markers and guides use the undeformed positions`] : [])
 			]
 		};
 	});

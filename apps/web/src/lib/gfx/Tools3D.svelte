@@ -34,7 +34,7 @@
 {/if}
 {#if hasDisp}
 	<button class:on={deformOn} data-tip={dispPhase === null ? 'Deformation p + s u' : `Deformation p + s Re(u e^(jφ)) at the phase φ = ${fmt((dispPhase * 180) / Math.PI, 3)} deg${Math.abs(dispPhase) < 1e-9 ? '' : ', unless a part is chosen the one of the largest motion'}`} onclick={() => (deformOn = !deformOn)}>Deform</button>
-	<input class="n" type="number" value={fmt(deform, 3)} data-tip={`deformation scale s; auto = 10 % of the bounding-box diagonal over max |u| = ${fmt(autoScale)}`} onchange={(e) => { const v = Number((e.currentTarget as HTMLInputElement).value); deformUser = Number.isFinite(v) && v >= 0 ? v : null; }} />
+	<input class="n" type="number" value={fmt(deform, 3)} data-tip={`deformation scale s; auto: the largest movement of the period is 10 % of the diagonal of the moving bodies, s = ${fmt(autoScale)}`} onchange={(e) => { const v = Number((e.currentTarget as HTMLInputElement).value); deformUser = Number.isFinite(v) && v >= 0 ? v : null; }} />
 	{#if deformUser !== null}<button data-tip="Back to the automatic scale" onclick={() => (deformUser = null)}>Auto</button>{/if}
 {/if}
 

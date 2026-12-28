@@ -10,7 +10,7 @@ import { registerGeomFeatures } from '@amp/geom/spec';
 import { meshCylinder } from '@amp/mesh';
 import { buildMesh } from '../src/lib/engine/spec-adapter.ts';
 import { beside, PICTURE_MIN } from '../src/lib/gfx/beside.ts';
-import { drawnDeformed, largest } from '../src/lib/gfx/motion.ts';
+import { drawnDeformed, largest, motionScale } from '../src/lib/gfx/motion.ts';
 import { axisLabel, axisMargin, noRound } from '../src/lib/gfx/ticks.ts';
 import { revolveSurface, revolvedByCell } from '../src/lib/post/revolve.ts';
 import { exterior } from '../src/lib/post/solid3d.ts';
@@ -28,10 +28,10 @@ test('a 3D plot is bent only with a deformation item, a field without a plot onl
 
 test('every library plot of a deformed solid is bent, or says here why it is flat', () => {
 	const flat: Record<string, string> = {
-		'copper-via-array-surface-stress solid_view': 'stress on the surface, read at its place in the grid of vias',
+		'copper-via-array-surface-stress solid_view': 'stress, read at its place between the vias; the measured line, 0.2 um below the surface, is the plot line',
 		'hot-arm-actuator T_map': 'temperature; the motion is the plot u_map beside it',
 		'tsv-stress-3d stress_3d': 'stress inside and around the via, read at its true radius',
-		'pzt4-cube V_open': 'electric potential of a mode; the movement is the plot u_short'
+		'pzt4-cube V_open': 'electric potential of a mode with an open electrode; the movement of these modes has no plot of its own (u_short shows those with shorted electrodes)'
 	};
 	const seen = new Set<string>(), dir = new URL('../../../sims/', import.meta.url);
 	let bent = 0;
@@ -125,4 +125,22 @@ test('the curve panel and the picture never overlap, for any height of the toolb
 		if (stacked) assert.ok(s.top > head, at);
 		if (h > 500) assert.ok(s.width >= PICTURE_MIN && s.height >= 180, `${at}: picture ${s.width}x${s.height}`);
 	}
+});
+
+test('the automatic deformation stays within 10 % of the moving body at every phase', () => {
+	// a tetrahedron that moves, and a far one of air that does not
+	const nodes = [0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0], m = { nodes, cells: { conn: [0, 1, 2, 3, 4, 5, 6, 7], domain: [0, 1] } };
+	const RE = [0.2, 0, 0, 0, 0.1, 0, 0, 0, 0, 0.1, 0, 0, ...Array(12).fill(0)], IM = [0, 0, 2.8, 0.3, 0, -2.5, 0, 1, 0, 0.1, 0, 0, ...Array(12).fill(NaN)];
+	const s = motionScale(m, [1, 0], RE, IM, 3);
+	let mx = 0;
+	for (let d = 0; d < 360; d++) for (let n = 0; n < 4; n++) {
+		const f = (d * Math.PI) / 180;
+		mx = Math.max(mx, s * Math.hypot(...[0, 1, 2].map((k) => Math.cos(f) * RE[3 * n + k]! - Math.sin(f) * IM[3 * n + k]!)));
+	}
+	assert.ok(mx <= 0.5 * (1 + 1e-12) && mx > 0.4999, String(mx));
+	// a real field, solved everywhere
+	assert.ok(Math.abs(motionScale(m, null, [2, ...Array(23).fill(0)], null, 3) - (0.1 * Math.hypot(100, 100, 100)) / 2) < 1e-9);
+	assert.equal(motionScale(m, null, Array(24).fill(0), null, 3), 0);
+	// 2D: two numbers per node
+	assert.ok(Math.abs(motionScale({ nodes: [0, 0, 30, 0, 0, 40], cells: { conn: [0, 1, 2], domain: [0] } }, null, [0, 2, 0, 0, 0, 0], null, 2) - 2.5) < 1e-12);
 });
