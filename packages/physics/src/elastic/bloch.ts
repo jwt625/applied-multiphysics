@@ -31,7 +31,7 @@ import { assembleSolid, solidDofMap, solidLambdaScale, strainEnergies } from './
 
 export const ELASTIC_BLOCH_NORMALIZATION = 'int rho |u|^2 dV = 1 over one cell (SI numbers, kg m^2; 2D per unit thickness), the largest component real and positive; time convention exp(+j omega t), u(x + a) = u(x) exp(-j k.a)';
 
-export interface SolidPeriodic { id: string; select: string[]; /** k.a / (2 pi) along this pair */ k?: number; /** azimuthal number; the two sides are then turned about an axis */ m?: number; /** nothing varies between the two sides (coupled/periodic.ts) */ uniform?: boolean }
+export interface SolidPeriodic { id: string; select: string[]; /** k.a / (2 pi) along this pair */ k?: number; /** azimuthal number; the two sides are then turned about an axis */ m?: number; /** nothing varies between the two sides (coupled/periodic.ts) */ uniform?: boolean; /** with a piezoelectric coupling: the potential does not repeat */ openPotential?: boolean }
 /** Path of a bands study: k in units of the reciprocal vectors of the periodic conditions, in their order. */
 export interface SolidPath { kPath: Array<{ label: string; k: number[] }>; interpolate: number }
 

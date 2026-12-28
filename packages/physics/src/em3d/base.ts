@@ -66,10 +66,27 @@ export function toHcurlMesh(m: Mesh, curvedTol = 1e-9): HcurlMesh {
       }
     }
   }
+  if (geo10) refuseTurned(m.nodes, geo10, curved);
   return {
     nodes: m.nodes, nNodes: nN, tets, nTets: nT, edges: Int32Array.from(edges), nEdges: edges.length / 2, tetEdges,
     edgeIndex: (a, b) => map.get(key(a, b)), geo10, curved,
   };
+}
+
+/** The matrices take |det J|, since sorted vertices give either sign: a curved cell whose sign changes inside would pass unseen. */
+function refuseTurned(X: Float64Array, geo10: Int32Array, curved: Uint8Array): void {
+  const rule = tetRule(4), { dN } = shapeTable('tet10', rule), J = new Float64Array(9);
+  for (let t = 0; t < curved.length; t++) {
+    if (!curved[t]) continue;
+    let up = false, down = false;
+    for (let q = 0; q < rule.n; q++) {
+      J.fill(0);
+      for (let a = 0; a < 10; a++) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) J[3 * r + c]! += X[3 * geo10[10 * t + a]! + r]! * dN[(q * 10 + a) * 3 + c]!;
+      const det = J[0]! * (J[4]! * J[8]! - J[5]! * J[7]!) - J[1]! * (J[3]! * J[8]! - J[5]! * J[6]!) + J[2]! * (J[3]! * J[7]! - J[4]! * J[6]!);
+      if (det > 0) up = true; else down = true;
+    }
+    if (up && down) throw new Error(`em3d: a curved side turns a mesh cell over near (${[0, 1, 2].map((d) => Number(X[3 * geo10[10 * t]! + d]!.toPrecision(4))).join(', ')}) m; use smaller cells along the curved walls there`);
+  }
 }
 
 /**

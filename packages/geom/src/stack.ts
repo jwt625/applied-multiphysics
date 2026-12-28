@@ -43,10 +43,14 @@ export interface StackSlope {
   /** the part (2D domain or feature of the sketch) that grows away from the drawn plane */
   of: string;
   /** angle from the vertical (rad); negative: the part shrinks */
-  angle: number;
+  angle?: number;
+  /** instead of the angle: factors of x and y about `center` (default the origin) at the far plane and at the drawn one (default 1, 1) */
+  scale?: [number, number]; drawnScale?: [number, number]; center?: [number, number];
   /** its walls that lean (2D boundaries); default all */
   walls?: string[];
 }
+/** Factors of x and y about a point at the lower and the upper plane of a layer. */
+export interface WallScale { center: [number, number]; at: [[number, number], [number, number]] }
 export interface StackInput { id: string; z0?: number; layers: StackLayerInput[] }
 export interface BuildStackOptions {
   /** point entities at the layer planes from the sketches' named points (default true; DevLog-065 D2) */
@@ -80,6 +84,9 @@ export interface Stack {
   /** with leaning walls: (overlay edge e, layer k) -> tan of the angle by which the wall on e moves to the left of e per
    * height from the drawn plane, 0 for an upright wall, at e * nL + k */
   lean?: Float64Array;
+  /** walls whose outline is scaled: (overlay edge e, layer k) -> index into `scales`, or -1 */
+  scaled?: Int32Array;
+  scales?: WallScale[];
   /** (layer k, sketch boundary b2) -> 3D side boundary index or -1, at sideOff[k] + b2 */
   sideIndex: Int32Array;
   sideOff: Int32Array;
@@ -263,13 +270,13 @@ export function buildStack(inp: StackInput, opts: BuildStackOptions = {}): Stack
   if (opts.points !== false) entities.edges = stackEdges(layers, sideIndex, sideOff);
   return {
     kind: 'stack', id: S, layers, overlay, dom3, bndSrc, sideIndex, sideOff, capIndex, pointAt,
-    entities, domInfo, bndInfo, warnings: [...new Set(warnings)], ...(lean ? { lean } : {}),
+    entities, domInfo, bndInfo, warnings: [...new Set(warnings)], ...(lean ? { lean: lean.lean, ...(lean.scales.length ? { scaled: lean.scaled, scales: lean.scales } : {}) } : {}),
   };
 }
 
 /** Leaning walls (Stack.lean) from the slopes of the layers; null when every wall is upright. */
-function leaning(S: string, inp: StackInput, layers: StackLayer[], overlay: Geometry2D, dom3: Int32Array, bndSrc: Int32Array, domInfo: DomInfo[]): Float64Array | null {
-  const nL = layers.length, out = new Float64Array(overlay.edges.length * nL);
+function leaning(S: string, inp: StackInput, layers: StackLayer[], overlay: Geometry2D, dom3: Int32Array, bndSrc: Int32Array, domInfo: DomInfo[]): { lean: Float64Array; scaled: Int32Array; scales: WallScale[] } | null {
+  const nL = layers.length, out = new Float64Array(overlay.edges.length * nL), scaled = new Int32Array(overlay.edges.length * nL).fill(-1), scales: WallScale[] = [];
   let any = false;
   inp.layers.forEach((L, i) => {
     if (!L.slopes?.length) return;
@@ -277,7 +284,10 @@ function leaning(S: string, inp: StackInput, layers: StackLayer[], overlay: Geom
     if (!g) return fail(`${who}: the layer has no sketch`);
     const taken = new Map<number, string>();
     for (const s of L.slopes) {
-      if (!(Math.abs(s.angle) <= MAX_LEAN)) fail(`${who} of '${s.of}': the angle from the vertical must lie between -80 and 80 deg`);
+      if ((s.angle === undefined) === (s.scale === undefined)) fail(`${who} of '${s.of}': give either an angle or a scale`);
+      const angle = s.angle ?? 0, near = s.drawnScale ?? [1, 1];
+      if (s.scale && ![...s.scale, ...near].every((v) => v > 0 && Number.isFinite(v))) fail(`${who} of '${s.of}': the factors of scale must be above 0`);
+      if (!(Math.abs(angle) <= MAX_LEAN)) fail(`${who} of '${s.of}': the angle from the vertical must lie between -80 and 80 deg`);
       const parts = new Set(selectIndices(g.entities, 'domains', [s.of.startsWith('dom:') ? s.of : `dom:${s.of}`]));
       if (!parts.size) fail(`${who}: '${s.of}' is no part of the sketch of this layer`);
       const edges = g.edges.filter((e) => parts.has(e.left) !== parts.has(e.right)), own = new Set(edges.map((e) => e.boundary));
@@ -293,22 +303,23 @@ function leaning(S: string, inp: StackInput, layers: StackLayer[], overlay: Geom
         if (taken.has(b)) fail(`${who}: the wall '${n}' is named by the slopes of '${taken.get(b)}' and of '${s.of}'`);
         taken.set(b, s.of);
       }
-      if (s.angle === 0) continue;
-      const [sn, cs] = sinCos(s.angle), t = sn / cs;
+      if (!s.scale && angle === 0) continue;
+      const [sn, cs] = sinCos(angle), t = sn / cs;
+      if (s.scale) scales.push({ ...FRESH, center: s.center ?? [0, 0], at: (L.drawn ?? 'top') === 'top' ? [s.scale, near as [number, number]] : [near as [number, number], s.scale] });
       overlay.edges.forEach((e, q) => {
         const b2 = bndSrc[e.boundary * nL + k]!;
         if (b2 < 0 || !walls.has(b2)) return;
         const inPart = (f: number): boolean => { const d = f >= 0 ? dom3[f * nL + k]! : -1; return d >= 0 && parts.has(domInfo[d]!.d2); };
         const l = inPart(e.left), r = inPart(e.right);
         if (l === r) return;
-        if (e.curve.kind === 'earc') fail(`${who} of '${s.of}': the wall '${g.entities.boundaries[b2]!.id}' lies on an ellipse; leaning walls are straight or on circles`);
-        out[q * nL + k] = r ? t : -t;   // outwards: to the left where the part lies on the right
+        if (s.scale) scaled[q * nL + k] = scales.length - 1;
+        else out[q * nL + k] = r ? t : -t;   // outwards: to the left where the part lies on the right
         any = true;
       });
       layers[k]!.drawn = L.drawn ?? 'top';
     }
   });
-  return any ? out : null;
+  return any ? { ...FRESH, lean: out, scaled, scales } : null;
 }
 
 /** Edge entities of a stack (see the header): walls first, layer by layer, then the vertical lines. */

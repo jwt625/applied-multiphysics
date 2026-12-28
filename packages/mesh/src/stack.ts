@@ -9,10 +9,10 @@
 // (outward on exterior walls; interfaces out of the lower-index domain). Nodes are numbered plane-major (2D vertex
 // v on plane p before compaction: v + N p), mid nodes after the vertices in order of first use by the cells.
 
-import { type Curve, type Mesh, type Stack, capKey, point, project, detmath, selectIndices } from '@amp/geom';
+import { type Curve, type Mesh, type Stack, type WallScale, capKey, point, project, detmath, selectIndices } from '@amp/geom';
 import { mesh2d, type MeshOptions2D } from './mesh2d.ts';
 import { subdivideInterval, splitPrism, splitQuad } from './layered.mjs';
-import { leanShifts } from './lean.ts';
+import { ellipseNormal, leanShifts } from './lean.ts';
 import { pairPeriodicNodes } from './periodic.ts';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, tetMinDihedralDeg } from './quality.ts';
@@ -38,6 +38,44 @@ export const FLAT_TET_DEG = 5;
 export const stackProjector = (m: Mesh): Projector | undefined => projectors.get(m);
 
 const TET_E = [[0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3]] as const;
+/** Barycentric points at which the Jacobian of a curved cell is looked at: corners, middles of the sides, centre. */
+const LOOK: number[][] = [...[0, 1, 2, 3].map((i) => [0, 1, 2, 3].map((k) => (i === k ? 1 : 0))), ...TET_E.map(([a, b]) => [0, 1, 2, 3].map((k) => (k === a || k === b ? 0.5 : 0))), [0.25, 0.25, 0.25, 0.25]];
+/** Smallest determinant over the largest one of a tet10. */
+function bent(X: ArrayLike<number>, C: ArrayLike<number>, c: number): number {
+  let lo = Infinity, hi = 0;
+  const J = new Float64Array(9);
+  for (const L of LOOK) {
+    J.fill(0);
+    for (let v = 0; v < 10; v++) {
+      const g = (z: number): number => { if (v < 4) return z === v ? 4 * L[v]! - 1 : 0; const [a, b] = TET_E[v - 4]!; return 4 * ((a === z ? L[b]! : 0) + (b === z ? L[a]! : 0)); }, g0 = g(0);
+      for (let z = 0; z < 3; z++) { const w = g(z + 1) - g0; for (let d = 0; d < 3; d++) J[3 * z + d]! += w * X[3 * C[10 * c + v]! + d]!; }
+    }
+    const det = J[0]! * (J[4]! * J[8]! - J[5]! * J[7]!) - J[1]! * (J[3]! * J[8]! - J[5]! * J[6]!) + J[2]! * (J[3]! * J[7]! - J[4]! * J[6]!);
+    lo = Math.min(lo, det); hi = Math.max(hi, Math.abs(det));
+  }
+  return lo / hi;
+}
+/** Cells that a curved side turns over get straight sides (their neighbours share them); null when there are none. */
+function straighten(X: number[], C: Int32Array): { cells: number; near: number[] } | null {
+  const done = new Set<number>(), nc = C.length / 10;
+  let near: number[] = [];
+  for (let round = 0; round < 5; round++) {
+    let more = false;
+    for (let c = 0; c < nc; c++) {
+      if (done.has(c) || !(bent(X, C, c) < 0.02)) continue;
+      const off = TET_E.map(([a, b], e) => [0, 1, 2].map((d) => X[3 * C[10 * c + 4 + e]! + d]! - 0.5 * (X[3 * C[10 * c + a]! + d]! + X[3 * C[10 * c + b]! + d]!)));
+      done.add(c);
+      const size = Math.max(...TET_E.map(([a, b]) => Math.hypot(...[0, 1, 2].map((d) => X[3 * C[10 * c + a]! + d]! - X[3 * C[10 * c + b]! + d]!))));
+      if (!off.some((o) => Math.hypot(...o) > 1e-9 * size)) continue;
+      more = true;
+      if (!near.length) near = [0, 1, 2].map((d) => X[3 * C[10 * c]! + d]!);
+      TET_E.forEach((_, e) => { for (let d = 0; d < 3; d++) X[3 * C[10 * c + 4 + e]! + d]! -= off[e]![d]!; });
+    }
+    if (!more) break;
+  }
+  return near.length ? { cells: done.size, near } : null;
+}
+
 const TRI_E = [[0, 1], [1, 2], [2, 0]] as const;
 
 // sample points (barycentric) of the P2 Jacobian check: corners, edge midpoints, centroid
@@ -287,7 +325,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   for (let t = 0; t < nT; t++) for (const [i, j] of TRI_E) dirTri.set(tri[3 * t + i]! * N + tri[3 * t + j]!, t);
   const fnpe2 = order === 2 ? 3 : 2;
   const FS = m2.facets.conn, FB = m2.facets.boundary;
-  const sideCurves = new Map<number, Array<{ curve: Curve; /** leaning: growth of the radius per height, from z0 */ grow?: number; z0?: number }>>();
+  const sideCurves = new Map<number, Array<{ curve: Curve; /** leaning: way outwards per height, from z0 */ grow?: number; z0?: number; /** outline in proportion, and the layer's planes */ scale?: WallScale; z?: [number, number] }>>();
   const tmp: number[] = [];
   for (let s = 0; s < FB.length; s++) {
     const a = FS[fnpe2 * s]!, b = FS[fnpe2 * s + 1]!, bo = FB[s]!;
@@ -317,7 +355,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       const b2 = st.bndSrc[e.boundary * nL + k]!;
       const si = b2 >= 0 ? st.sideIndex[st.sideOff[k]! + b2]! : -1;
       const t = st.lean?.[i * nL + k] ?? 0, L = st.layers[k]!, c = e.curve;
-      if (si >= 0 && sideCurves.has(si)) sideCurves.get(si)!.push(t && c.kind === 'arc' ? { curve: c, grow: (c.a1 > c.a0 ? -t : t) * (L.drawn === 'bottom' ? 1 : -1), z0: L.drawn === 'bottom' ? L.z[0] : L.z[1] } : { curve: c });
+      if (si >= 0 && sideCurves.has(si)) sideCurves.get(si)!.push(st.scaled && st.scaled[i * nL + k]! >= 0 ? { curve: c, scale: st.scales![st.scaled[i * nL + k]!]!, z: L.z } : t ? { curve: c, grow: (c.a1 > c.a0 ? -t : t) * (L.drawn === 'bottom' ? 1 : -1), z0: L.drawn === 'bottom' ? L.z[0] : L.z[1] } : { curve: c });
     }
   }
   // compaction (monotone: keeps the min-index diagonals) and P2 mid nodes
@@ -397,6 +435,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       });
     }
   }
+  const straight = order === 2 && shift ? straighten(coords, C) : null;
   // a stack along x or y: the finished body is turned, which moves no cell against another
   const nodes = Float64Array.from(coords), ax = axesOf(st);
   if (st.axis) for (let i = 0; i < coords.length; i++) nodes[i - (i % 3) + ax[i % 3]!] = coords[i]!;
@@ -421,6 +460,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   mesh.quality = stackQuality(mesh);
   const md = mesh.quality.minDihedralDeg;
   const flat = md !== undefined && md < FLAT_TET_DEG ? flatLayerWarnings(st, mesh) : [];
+  if (straight) st.warnings.push(`stack ${st.id}: ${straight.cells} cells beside a round leaning wall were turned over by its curve, the first near (${straight.near.map((x) => Number(x.toPrecision(4))).join(', ')}) m; their sides are straight now, so the wall is flat there. Use smaller cells along that wall to follow it`);
   const warnings = [...new Set([...st.warnings, ...(m2.warnings ?? []), ...flat])];
   if (warnings.length) mesh.warnings = warnings;
   mesh.stats = {
@@ -434,10 +474,20 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
     if (!cs?.length) return;
     pq[0] = p[ax[0]]!; pq[1] = p[ax[1]]!;
     let best = Infinity, bx = pq[0], by = pq[1];
-    for (const { curve, grow, z0 } of cs) {
+    for (const { curve, grow, z0, scale, z } of cs) {
+      if (scale) {
+        // back to the drawn outline, onto it, and out again
+        const u = (p[ax[2]]! - z![0]) / (z![1] - z![0]), f = [0, 1].map((d) => (1 - u) * scale.at[0][d as 0 | 1] + u * scale.at[1][d as 0 | 1]) as [number, number], c = scale.center, back: [number, number] = [c[0] + (pq[0] - c[0]) / f[0], c[1] + (pq[1] - c[1]) / f[1]];
+        for (const g of [0, 0.25, 0.5, 0.75, 1]) {
+          const q = point(curve, project(curve, back, g)), x = c[0] + f[0] * (q[0] - c[0]), y = c[1] + f[1] * (q[1] - c[1]), d = detmath.hyp2(x - pq[0], y - pq[1]);
+          if (d < best) { best = d; bx = x; by = y; }
+        }
+        continue;
+      }
       const cv: Curve = grow && curve.kind === 'arc' ? { ...curve, r: curve.r + grow * (p[ax[2]]! - z0!) } : curve;
       for (const g of [0, 0.25, 0.5, 0.75, 1]) {
         const q = point(cv, project(cv, pq, g));
+        if (grow && cv.kind === 'earc') { const n = ellipseNormal(cv, q[0], q[1]), w = grow * (p[ax[2]]! - z0!); q[0] += w * n[0]; q[1] += w * n[1]; }
         const d = detmath.hyp2(q[0] - pq[0], q[1] - pq[1]);
         if (d < best) { best = d; bx = q[0]; by = q[1]; }
       }
