@@ -1,0 +1,131 @@
+schema: amp-spec/0
+id: pixel-pattern-filter
+title: Microwave filter from a pattern of pixels
+description: A metal pattern of 16 x 16 pixels of 0.125 mm on a board 0.2 mm thick, with two feeds. It passes about 10 to 14 GHz and blocks 17.3 and 22.6 GHz. Reflection and transmission from 10 to 30 GHz, and the field at one frequency.
+params:
+  f0: {value: 16 GHz, description: frequency of the single run}
+  t_b: {value: 0.2 mm, description: thickness of the board}
+  a: {value: 0.125 mm, description: side of a pixel}
+  w_f: {value: 0.35 mm, description: width of the feeds}
+  x_p: {value: 3 mm, description: ports from the middle}
+  s_o: {value: 0.25 mm, description: board behind each port}
+  h_a: {value: 2.5 mm, description: air above the board}
+  corner: {value: 0 mm, description: "pixels that touch only at a corner: 0 joined through the point, above 0 a bridge, below 0 a gap"}
+  h_s: {value: 0.09 mm, description: cell size at the outline of the pattern}
+  h_f: {value: 0.175 mm, description: cell size at the outlines of the feeds}
+geometry:
+  dim: 3
+  features:
+    - {id: all, type: rect, settings: {size: ["2*(x_p + s_o)", 6 mm], center: [0 mm, 0 mm]}}
+    - {id: mid, type: rect, settings: {size: ["2*x_p", 6 mm], center: [0 mm, 0 mm]}}
+    - id: pattern
+      type: pixels
+      settings:
+        pixel: [a, a]
+        center: [0 mm, 0 mm]
+        corner: corner
+        rows:
+          - "1011010101000101"
+          - "0011011000011101"
+          - "1101111110010011"
+          - "1011100010011110"
+          - "1101000010101111"
+          - "0110001000001111"
+          - "0011111010110101"
+          - "0101110000111010"
+          - "0001101010011011"
+          - "0011100011110101"
+          - "0001100000000101"
+          - "1001100110101010"
+          - "1110011001101101"
+          - "0110010110111101"
+          - "1101001001101001"
+          - "0101010000110000"
+    - {id: stub_2, type: rect, settings: {size: [a, a], center: [1.0625 mm, -0.6875 mm]}}
+    - {id: stub_1, type: rect, settings: {size: [a, a], center: [-1.0625 mm, -0.5625 mm]}}
+    - {id: feed_1, type: rect, settings: {size: ["x_p - 1.125[mm]", w_f], center: ["-(x_p + 1.125[mm])/2", -0.5625 mm]}}
+    - {id: feed_2, type: rect, settings: {size: ["x_p - 1.125[mm]", w_f], center: ["(x_p + 1.125[mm])/2", -0.6875 mm]}}
+    - {id: metal, type: union, settings: {inputs: [pattern, stub_2, stub_1, feed_1, feed_2]}}
+    - {id: bare, type: difference, settings: {base: mid, tools: [metal], keepTools: true}}
+    - {id: plate, type: difference, settings: {base: all, tools: [bare, metal], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        layers:
+          - {id: board_a, thickness: "0.75*t_b", sketch: [plate, bare, metal], nz: 1}
+          - {id: board_b, thickness: "0.25*t_b", sketch: [plate, bare, metal], nz: 1}
+          - {id: air_a, thickness: "0.032*h_a", sketch: [plate, bare, metal], nz: 1}
+          - {id: air_b, thickness: "0.168*h_a", sketch: [plate, bare, metal], nz: 1}
+          - {id: air_c, thickness: "0.8*h_a", sketch: [plate, bare, metal], nz: 1}
+materials:
+  - {id: air, select: ["dom:st.air_a", "dom:st.air_b", "dom:st.air_c"], override: {eps_r: {value: 1, unit: "1"}}}
+  - {id: laminate, select: ["dom:st.board_a", "dom:st.board_b"], override: {eps_r: {value: 4.5, unit: "1"}, sigma: {value: 0.004, unit: S/m}}}
+physics:
+  - {id: em, type: emw, select: ["dom:st"], settings: {farField: false, sweep: reduced, sweepFields: false}, bcs: [
+      {id: strips, type: pec, select: ["bnd:metal.board_b.top"]},
+      {id: ground, type: pec, select: ["bnd:bare.board_a.bottom", "bnd:metal.board_a.bottom", "bnd:plate.board_a.bottom"]},
+      {id: open, type: scattering, select: ["bnd:all.left.board_a", "bnd:all.right.board_a", "bnd:all.bottom.board_a", "bnd:all.top.board_a", "bnd:all.left.board_b", "bnd:all.right.board_b", "bnd:all.bottom.board_b", "bnd:all.top.board_b", "bnd:all.left.air_a", "bnd:all.right.air_a", "bnd:all.bottom.air_a", "bnd:all.top.air_a", "bnd:all.left.air_b", "bnd:all.right.air_b", "bnd:all.bottom.air_b", "bnd:all.top.air_b", "bnd:all.left.air_c", "bnd:all.right.air_c", "bnd:all.bottom.air_c", "bnd:all.top.air_c", "bnd:mid.bottom.board_a", "bnd:mid.top.board_a", "bnd:mid.bottom.board_b", "bnd:mid.top.board_b", "bnd:mid.bottom.air_a", "bnd:mid.top.air_a", "bnd:mid.bottom.air_b", "bnd:mid.top.air_b", "bnd:mid.bottom.air_c", "bnd:mid.top.air_c", "bnd:plate.air_c.top", "bnd:bare.air_c.top", "bnd:metal.air_c.top"]},
+      {id: port_1, type: port, select: ["bnd:feed_1.left.board_a", "bnd:feed_1.left.board_b"], settings: {mode: lumped, direction: z, Z0: 50 ohm, excite: true}},
+      {id: port_2, type: port, select: ["bnd:feed_2.right.board_a", "bnd:feed_2.right.board_b"], settings: {mode: lumped, direction: z, Z0: 50 ohm}}]}
+mesh: {size: {hmax: 1 mm, grading: 1}, refine: [{select: ["bnd:pattern.edge"], h: h_s}, {select: ["bnd:feed_1.bottom", "bnd:feed_1.top", "bnd:feed_1.left", "bnd:feed_1.right", "bnd:feed_2.bottom", "bnd:feed_2.top", "bnd:feed_2.left", "bnd:feed_2.right"], h: h_f}]}
+studies:
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: frequency, label: "10 to 30 GHz, 41 frequencies, 2 to 4 min", physics: [em], settings: {values: [10 GHz, 10.5 GHz, 11 GHz, 11.5 GHz, 12 GHz, 12.5 GHz, 13 GHz, 13.5 GHz, 14 GHz, 14.5 GHz, 15 GHz, 15.5 GHz, 16 GHz, 16.5 GHz, 17 GHz, 17.5 GHz, 18 GHz, 18.5 GHz, 19 GHz, 19.5 GHz, 20 GHz, 20.5 GHz, 21 GHz, 21.5 GHz, 22 GHz, 22.5 GHz, 23 GHz, 23.5 GHz, 24 GHz, 24.5 GHz, 25 GHz, 25.5 GHz, 26 GHz, 26.5 GHz, 27 GHz, 27.5 GHz, 28 GHz, 28.5 GHz, 29 GHz, 29.5 GHz, 30 GHz]}}
+views:
+  geometry: {camera: {from: [0.35, -0.9, 1], at: [0.5, 0.46, 0.07], zoom: 1.9}, base: none, show: ["bnd:metal.board_b.top", "bnd:feed_1.left.board_a", "bnd:feed_1.left.board_b", "bnd:feed_2.right.board_a", "bnd:feed_2.right.board_b"], rest: none}
+  mesh: {camera: {from: [0.35, -0.9, 1], at: [0.5, 0.46, 0.07], zoom: 1.9}, elements: {where: "z < t_b"}, color: quality}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: reflection, type: global, expr: em.S11_dB, unit: dB, label: "S11, reflection at port 1"}
+        - {id: through, type: global, expr: em.S21_dB, unit: dB, label: "S21, port 1 to port 2"}
+        - {id: loss, type: global, expr: em.P_loss/em.P_in, unit: "1", label: "share lost in the board"}
+        - {id: radiated, type: global, expr: em.P_open/em.P_in, unit: "1", label: "share that leaves through the open faces"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: reflection_f, type: global, expr: em.S11_dB, unit: dB, label: "S11, reflection"}
+        - {id: through_f, type: global, expr: em.S21_dB, unit: dB, label: "S21, transmission"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: field
+      label: Electric field in the middle of the board
+      type: plot3d
+      data: sol_s
+      view: {camera: {from: [0.35, -0.9, 1], at: [0.5, 0.46, 0.07], zoom: 1.9}}
+      items:
+        - {id: E_plane, type: slice, expr: em.normE, unit: V/m, normal: z, at: ["t_b/2"]}
+    - id: spectrum_dB
+      label: S parameters against frequency
+      type: plot1d
+      items:
+        - {id: S_f, type: tablegraph, table: tbl_f}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-28, note: "modelling input"}
+    params.t_b: {basis: user, date: 2026-12-28, note: "thickness of the board, design"}
+    params.a: {basis: user, date: 2026-12-28, note: "design"}
+    params.w_f: {basis: user, date: 2026-12-28, note: "width of the feeds, design"}
+    params.x_p: {basis: user, date: 2026-12-28, note: "design"}
+    params.s_o: {basis: user, date: 2026-12-28, note: "design"}
+    params.h_a: {basis: user, date: 2026-12-28, note: "modelling choice, open space by convergence"}
+    params.corner: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h_s: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h_f: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    materials.laminate.override.eps_r: {basis: user, date: 2026-12-28, note: "modelling input"}
+    materials.laminate.override.sigma: {basis: user, date: 2026-12-28, note: "modelling input"}
+assumptions:
+  - {text: "The metal is a perfect conductor without thickness. The board has permittivity 4.5 and a conductivity of 0.004 S/m at all frequencies, no other loss", paths: [physics.em.bcs, materials]}
+  - {text: "Ground lies under the whole board, also below the 0.25 mm behind each port. Without it there, S11 changes by up to 0.05 and S21 by up to 0.03 (complex, as all numbers here)", paths: [physics.em.bcs]}
+  - {text: "The other faces are open with a simple first-order condition, 2.5 mm above the board and 3 mm from the middle. More space all around changes S11 and S21 by less than 0.02", paths: [geometry.features, physics.em.bcs]}
+  - {text: "Each port is a sheet of 50 ohm between strip and ground at the end of a feed, 3 mm from the middle; the feeds are part of S", paths: [physics.em.bcs]}
+  - {text: "Pixels that touch only at a corner are joined through that point. With a gap there it is another device: S21 falls by more than 50 dB in the pass band. A bridge of 0.0125 mm changes S11 by up to 0.02 and S21 by up to 0.03", paths: [geometry.features]}
+  - {text: "Mesh: S11 differs by up to 0.059 and S21 by up to 0.030 from a mesh with 4 times the unknowns. With the error left there and the open space, 0.14 and 0.10. The lowest points of S21 lie at 17.29 GHz (-0.05, +0.27) and 22.60 GHz (+-0.10)", paths: [mesh]}
+missing: []
