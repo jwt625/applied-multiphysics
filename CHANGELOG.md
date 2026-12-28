@@ -5,19 +5,30 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
-- Models with a plane wave open on the total field at one moment, then show the scattered field and the size. Their maps leave out the absorbing layer, where the field has no meaning.
-- Five models: a slot antenna fed by a microstrip, a bow-tie antenna fed by a pair of strips, a horn with curled ridges on a circuit board, a star coupler of silicon for 100 GHz, and the radar echo of a pickup truck made of flat plates.
-- Lumped ports can cover a part of a face, given by its corners, for feeds with sloping sides between strips of different width.
-- 3D waves: a warning when the cells of neighbouring layers differ much in height, with what to change, and one when a material ends inside the absorbing layer.
-- Layered 3D bodies can be stacked along x or y, so that the drawing is the side view of the body.
-- Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
-- Convergence of mode searches: vibration, cavity and waveguide modes and bands now draw one curve per mode while they are searched, down to the tolerance, against the number of vectors tried. Beyond 12 modes the others share a curve.
-- Two models: a folded lithium niobate bender, 20 arms in series that move its end by 56 nm at 1 V, and a small lithium niobate mirror that two folded benders tilt.
-- Fixed: a search for modes that ended above its tolerance did not always say so. Resonances with an absorbing layer, bands, port modes and slender solids now have a note. The searches behind the spread of Q go on longer when they are not done; of the example models this concerns one, the dielectric ring in air, whose frequencies and Q stay the same.
 - Sloped side walls by angle: in a layer stack, any wall of a part can lean by its own angle, as etched walls do. The sketch gives the outline at the top or at the bottom of the layer.
 - Bands of piezoelectric cells: the band study now also solves a solid and the electric field in and around it together, in 2D and 3D. Large 3D cells need much less time per wavevector than the study of a single one.
 - Two models: a row and a grid of lithium niobate blocks on thin links with sloped walls, each with a frequency range in which no wave travels through the film.
 - A model of a lithium niobate film resonator: two electrodes hang above a free film and drive its thickness vibration at 6.58 GHz, with admittance and motion over frequency.
+- Fixed: pictures of the potential of piezoelectric bodies painted the metal, where no potential is solved, in the top colour after Compute with the first study. Seen in the lithium niobate plate cells and transducers.
+
+## 0.2.13 - 2026-12-28
+
+Seven new models: four antennas and wave parts in 3D, the radar echo of a pickup truck, and two lithium niobate parts that bend under a voltage. Searches for modes and the voltage steps of semiconductors now show their convergence while they run. Every solved physics of a model has a saved plot, except where the plot would show nothing.
+
+- Five models: a slot antenna fed by a microstrip, a bow-tie antenna fed by a pair of strips, a horn with curled ridges on a circuit board, a star coupler of silicon for 100 GHz, and the radar echo of a pickup truck made of flat plates.
+- Two models: a folded lithium niobate bender, 20 arms in series that move its end by 56 nm at 1 V, and a small lithium niobate mirror that two folded benders tilt.
+- Convergence of mode searches: vibration, cavity and waveguide modes and bands now draw one curve per mode while they are searched, down to the tolerance, against the number of vectors tried. Beyond 12 modes the others share a curve.
+- Convergence of semiconductor models: the voltage steps on the way to the bias, with a cross where one failed and was halved, and the search for start values.
+- Convergence plots end at their last point once the run is over. "Not reached" is in the legend only when it happened, and its cross is white, unlike any curve.
+- New saved plots for solved physics that had none, in 28 models: the electric potential beside the motion of piezoelectric bodies, the temperature behind the light of heated guides, further modes, and direct against alternating current.
+- Models with a plane wave open on the total field at one moment, then show the scattered field and the size. Their maps leave out the absorbing layer, where the field has no meaning.
+- Lumped ports can cover a part of a face, given by its corners, for feeds with sloping sides between strips of different width.
+- Layered 3D bodies can be stacked along x or y, so that the drawing is the side view of the body.
+- Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
+- 3D waves: a warning when the cells of neighbouring layers differ much in height, with what to change, and one when a material ends inside the absorbing layer.
+- Preview pictures on the example cards drawn again where the drawing had changed.
+- Fixed: the first view of a model after Compute follows its first plot, also when that shows the size of a movement. The lithium niobate block with two strips opened on the electric potential instead of its motion.
+- Fixed: a search for modes that ended above its tolerance did not always say so. Resonances with an absorbing layer, bands, port modes and slender solids now have a note. The searches behind the spread of Q go on longer when they are not done; of the example models this concerns one, the dielectric ring in air, whose frequencies and Q stay the same.
 
 ## 0.2.12 - 2026-12-28
 

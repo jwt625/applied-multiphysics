@@ -84,6 +84,21 @@ results:
       data: sol_open
       items:
         - {id: V_open_surf, type: surface, expr: es_oc.V, unit: V}
+    - id: V_short
+      type: plot3d
+      label: "Potential of the first breathing mode, electrodes shorted"
+      data: sol_short
+      steps: [2]
+      items:
+        - {id: V_short_surf, type: surface, expr: es_sc.V, unit: V}
+    - id: u_open
+      type: plot3d
+      label: "Motion of the first breathing mode, electrodes open"
+      data: sol_open
+      steps: [4]
+      items:
+        - {id: u_open_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
+        - {id: u_open_def, type: deformation, expr: solid.u, scale: auto}
 provenance:
   values:
     materials.pzt4.ref: {basis: paper_model_input, source: "materials/pzt-4.yaml: rho, C (tetragonal-4mm, listed C66), e_piezo, eps_r (clamped assumed) from the Ansys VM175 input listing (Boucher et al. 1981 as cited); identical to the former spec overrides", date: 2026-11-07}

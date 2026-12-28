@@ -24,6 +24,7 @@ const MIN_FACTOR = 1e-4;
 const REFACTOR_GMRES = 6;
 /** Factors are reused only after a step below this size, V_t. */
 const REUSE_STEP_VT = 1;
+const START = 'Start values', RAMP = ['Voltage step', 'size of the step', 'V'] as const;
 const GUMMEL_MAX = 12, GUMMEL_TOL = 1e-3, GUMMEL_SLOW = 0.3;
 /** Field-dependent mobility: its factors must change by less than this in the last iteration. */
 const MOBILITY_TOL = 1e-5;
@@ -327,7 +328,7 @@ export class DriftDiffusion {
   solveEquilibrium(): void {
     const { dev } = this;
     // all curves of the run are named at its start
-    track('nonlinear', 'Potential without bias', UPDATE_VT); track('nonlinear', 'Potential and carriers', UPDATE_VT); track('linear', 'GMRES', RESIDUAL);
+    track('nonlinear', 'Potential without bias', UPDATE_VT); track('nonlinear', 'Potential and carriers', UPDATE_VT); track('nonlinear', START, UPDATE_VT); track('linear', 'GMRES', RESIDUAL); track('ramp', ...RAMP);
     this.phin.fill(0); this.phip.fill(0);
     for (let i = 0; i < dev.nN; i++) this.psi[i] = dev.isSemi[i] ? Math.asinh(dev.Chat[i]! / (2 * dev.scale.niHat)) : 0;
     this.setBias(f64(this.bias.length));
@@ -357,6 +358,7 @@ export class DriftDiffusion {
   /** Poisson, electrons, holes in turn; stops when converged or slow. */
   private gummel(): void {
     const c = this.nCar, b = f64(c), t = f64(c);
+    const tr = track('nonlinear', START, UPDATE_VT)?.begin(GUMMEL_TOL);
     let prev = Infinity, best = Infinity, stall = 0;
     for (let it = 0; it < GUMMEL_MAX; it++) {
       const old = this.psi.slice();
@@ -371,11 +373,12 @@ export class DriftDiffusion {
         this.carNodes.forEach((i, q) => { const d = clamp(Math.log(Math.max(1 + t[q]!, MIN_FACTOR)), PHI_STEP_CAP); phi[i]! += s * d; if (this.counts(i, k)) mu = Math.max(mu, Math.abs(d)); });
         this.carriers();
       }
-      this.stats.gummel++;
+      this.stats.gummel++; tr?.push(mu);
       if (mu < GUMMEL_TOL || (it >= 2 && mu > GUMMEL_SLOW * prev)) break;
       prev = mu;
       if (mu < 0.9 * best) { best = mu; stall = 0; } else if (++stall >= 4) break;
     }
+    tr?.end(true);   // a guess for the next solve: slow progress ends it as well
     this.haveFactors = false;
   }
   /** Carrier counted in the convergence test: above 1e-6 of the equilibrium minority density. */
@@ -459,6 +462,7 @@ export class DriftDiffusion {
       };
       let r = attempt(!small);
       if (!r.converged && small) r = attempt(true);
+      track('ramp', ...RAMP)?.tried(far(next, from.bias), r.converged);
       if (!r.converged) {
         this.restore(from); h = Math.min(h, lim) / 2;
         if (h < MIN_STEP) throw new Error(`semiconductor: no solution found near ${dev.termIds.map((id, k) => `${id} ${next[k]!.toFixed(3)} V`).join(', ')}. Refine the mesh at the junctions, or lower the voltage`);

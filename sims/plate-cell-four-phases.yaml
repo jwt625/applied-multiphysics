@@ -106,6 +106,20 @@ results:
       items:
         - {id: sxx_s, type: surface, expr: solid.sxx_re, unit: MPa}
         - {id: sxx_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: V_driven
+      type: plot3d
+      label: "Potential at resonance, 1 V, one instant"
+      data: sol_f
+      steps: {values: [1.3879], unit: GHz}
+      items:
+        - {id: V_driven_surf, type: surface, expr: es.V_re, unit: V}
+    - id: V_mode
+      type: plot3d
+      label: "Potential of the mode that the strips drive"
+      data: sol
+      steps: {values: [1.3879], unit: GHz}
+      items:
+        - {id: V_mode_surf, type: surface, expr: es.V, unit: V}
 provenance:
   values:
     params.a: {basis: user, date: 2026-12-27, note: "design value of the author"}

@@ -26,7 +26,7 @@ const LIMIT = 5;
 /** the same for a picture of a loop, which is compressed more: up to 5.4 at the same instant, more than 7.2 at 5 degrees off (a wave in one long body changes less) */
 const LOOP = 6.5;
 type Scale = { min: number; max: number; unit: string };
-const M = (JSON.parse(readFileSync(join(app, 'src/lib/landing/banner.json'), 'utf8')) as { models: Record<string, { media: Record<string, { poster: string; video?: string; seconds?: number; scale?: Scale }> }> }).models;
+const M = (JSON.parse(readFileSync(join(app, 'src/lib/landing/banner.json'), 'utf8')) as { models: Record<string, { media: Record<string, { poster: string; video?: string; seconds?: number; scale?: Scale; range?: Scale }> }> }).models;
 
 const all = [...BANNER_MODELS, ...HERO_MODELS].flatMap((m) => m.media.map((x) => ({ m, x, size: BANNER_MODELS.includes(m) ? FRONT : HERO })));
 const jobs = all.filter((_, i) => i % n === k - 1).filter((j) => !only.length || only.includes(j.m.id));
@@ -55,8 +55,10 @@ try {
 			const s = await seen(p);
 			if (spec.studies.length > 1 && !s.study.startsWith(`${d!.data}:`) && s.study !== d!.data) no.push(`study ${s.study}, wanted ${d!.data}`);
 			if (s.plot !== (plot.label ?? plot.id)) no.push(`plot ${s.plot}, wanted ${plot.label ?? plot.id}`);
-			const b = await barOf(p), w = made.scale, near = (a: number, b: number) => Math.abs(a - b) <= 2e-3 * Math.max(Math.abs(a), Math.abs(b), 1e-300);
-			if (w && (w.unit !== b.unit || !near(w.min, b.min) || !near(w.max, b.max))) no.push(`colours ${b.min} to ${b.max} ${b.unit}, on the page ${w.min} to ${w.max} ${w.unit}`);
+			const b = await barOf(p), w = made.scale ?? made.range, near = (a: number, b: number) => Math.abs(a - b) <= 2e-3 * Math.max(Math.abs(a), Math.abs(b), 1e-300);
+			const same = (a: Scale, b: Scale) => a.unit === b.unit && near(a.min, b.min) && near(a.max, b.max);
+			if (!w) no.push('no colour range is written down for the picture');
+			else if (!same(w, b)) no.push(`colours ${b.min} to ${b.max} ${b.unit}, in the picture ${w.min} to ${w.max} ${w.unit}`);
 			if (x.anim) { const a = await p.screenshot(); await p.waitForTimeout(700); if (a.equals(await p.screenshot())) no.push('does not move by itself'); }
 			else if (s.anim) no.push('moves, the picture does not');
 			if (!!x.anim !== !!made.video) no.push('the page has a loop for one and a still for the other');
@@ -68,7 +70,12 @@ try {
 			await p.setViewportSize({ width: size.css[0], height: size.css[1] });
 			await p.waitForTimeout(400);
 			const e: number[] = [];
-			for (const [i, f] of at.entries()) e.push(await differ(tool, onPage[i]!, uri(await f(p, x), 'png')));
+			for (const [i, f] of at.entries()) {
+				e.push(await differ(tool, onPage[i]!, uri(await f(p, x), 'png')));
+				// one range for the whole loop
+				const c = await barOf(p);
+				if (!same(b, c)) no.push(`the colour range changes while it moves: ${b.min} to ${b.max}, then ${c.min} to ${c.max}`);
+			}
 			e.forEach((d, i) => { const most = i ? LOOP : LIMIT; if (d > most) no.push(`the drawing ${i ? 'later in the loop ' : ''}differs by ${d.toFixed(2)} of 255, limit ${most}`); });
 			if (out) {
 				await tool.setViewportSize({ width: 1500, height: 24 + 496 * whole.length });

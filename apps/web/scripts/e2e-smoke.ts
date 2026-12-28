@@ -564,7 +564,8 @@ async function checkControls(b: Browser) {
 			if (!(await link.isVisible()) || !(await link.locator('svg').count())) fails.push(`${route} at ${w}: no GitHub link with its mark`);
 			if (!/^Version \d+\.\d+\.\d+/.test((await page.locator('main .meta').textContent())?.trim() ?? '')) fails.push(`${route} at ${w}: no version`);
 		}
-		for (const w of [1440, 390]) {
+		// the short run of CI solves at the wide window only; the full run before a release also at phone width
+		for (const w of A.quick ? [1440] : [1440, 390]) {
 			await page.setViewportSize({ width: w, height: 900 });
 			await page.goto(`${origin}/workbench?sim=steel-bar-rectangular`, { waitUntil: 'load', timeout: 60000 * TS });
 			await page.waitForFunction(() => (window as unknown as W).__ampWorkbench?.session?.status === 'meshed', null, { timeout: 60000 * TS });
@@ -666,7 +667,7 @@ async function checkView(b: Browser) {
 		await turn(p);
 		await asFitted(p, `${id}, solved and turned`);
 		// zoomed out by the visitor: it stays so, also after the tabs
-		const box = (await p.locator('section.graphics canvas').first().boundingBox())!;
+		const box = (await p.locator('section.graphics canvas:visible').first().boundingBox())!;   // the convergence plot has canvases as well, out of sight
 		const fit = await share(p);
 		await p.mouse.move(box.x + box.width / 2, box.y + 0.6 * box.height);
 		for (let i = 0; i < 4; i++) { await p.mouse.wheel(0, 240); await p.waitForTimeout(60); }

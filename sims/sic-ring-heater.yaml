@@ -92,6 +92,13 @@ results:
       type: plot1d
       items:
         - {id: T_down, type: linegraph, data: down, x: arc, expr: ht.T, unit: K}
+    - id: T_step
+      type: plot2d
+      label: "Temperature 40 us after the heater is switched on"
+      data: sol_step
+      steps: last
+      items:
+        - {id: T_step_surf, type: surface, expr: ht.T, unit: K}
 provenance:
   values:
     params.k_sic: {basis: user, date: '2026-12-26', note: 'assumption, no value for a bonded film found; range 250 to 471 W/(m K), the upper end is bulk 4H-SiC in plane (Qian 2017)'}

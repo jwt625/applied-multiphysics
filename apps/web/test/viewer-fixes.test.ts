@@ -31,9 +31,25 @@ test('every library plot of a deformed solid is bent, or says here why it is fla
 		'copper-via-array-surface-stress solid_view': 'stress, read at its place between the vias; the measured line, 0.2 um below the surface, is the plot line',
 		'gaas-microdisk-om p_opt': 'light in the disk at rest; the motion is the plot p_breathing beside it',
 		'ln-block-two-strips V_short': 'electric potential on the block at rest, cut open; the motion is the plot u_short beside it',
+		'ln-block-two-strips V_open': 'electric potential at rest; the motion is the plot u_open beside it',
+		'ln-block-two-strips V_cap': 'electric potential at rest; the motion is the plot u_cap beside it',
+		'ln-block-two-strips V_ind': 'electric potential at rest; the motion is the plot u_ind beside it',
+		'ln-block-two-strips V_driven': 'electric potential at rest; the motion is the plot u_driven beside it',
+		'one-way-surface-wave-transducer V_driven': 'electric potential at rest; the motion is the plot u_along beside it',
+		'plate-cell-four-phases V_driven': 'electric potential at rest; the motion is the plot u_driven beside it',
+		'plate-cell-four-phases V_mode': 'electric potential at rest; the motion is the plot u_mode beside it',
+		'plate-cell-two-phases V_mode': 'electric potential at rest; the motion is the plot u_mode beside it',
+		'plate-cell-two-phases V_driven': 'electric potential at rest; the motion is the plot u_driven beside it',
+		'plate-wave-transducer V_driven': 'electric potential at rest; the motion is the plot u_wave beside it',
+		'pzt4-cube V_short': 'electric potential at rest; the motion is the plot u_short beside it',
+		'pzt5a-disc-resonances V_map': 'electric potential at rest; the motion is the plot shape beside it',
+		'pzt5a-rod-resonances V_map': 'electric potential at rest; the motion is the plot shape beside it',
+		'surface-wave-two-strips V_mode': 'electric potential at rest; the motion is the plot u_mode beside it',
+		'surface-wave-two-strips V_driven': 'electric potential at rest; the motion is the plot u_driven beside it',
 		'tsv-stress-3d stress_3d': 'stress inside and around the via, read at its true radius',
 		'ln-film-gapped-electrodes potential': 'electric potential in the air around the film at rest; the motion is the plot film_moves beside it',
 		'pzt4-cube V_open': 'electric potential of a mode with an open electrode; the movement of these modes has no plot of its own (u_short shows those with shorted electrodes)'
+		'pzt4-cube V_open': 'electric potential of a mode with an open electrode; the motion is the plot u_open beside it'
 	};
 	const seen = new Set<string>(), dir = new URL('../../../sims/', import.meta.url);
 	let bent = 0;

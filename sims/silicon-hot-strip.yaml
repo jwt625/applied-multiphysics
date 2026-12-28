@@ -79,6 +79,13 @@ results:
       items:
         - {id: T_var_line, type: linegraph, data: top, x: arc, expr: ht.T, unit: K, label: conductivity at the local temperature}
         - {id: T_const_line, type: linegraph, data: top, x: arc, expr: hc.T, unit: K, label: constant conductivity}
+    - id: T_heating
+      type: plot2d
+      label: "Temperature 10 ms after the heating starts"
+      data: sol_on
+      steps: last
+      items:
+        - {id: T_heating_surf, type: surface, expr: ht.T, unit: K}
 provenance:
   values:
     params.W: {basis: user, date: '2026-12-26', note: example value}

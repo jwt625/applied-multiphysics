@@ -121,6 +121,12 @@ results:
       data: sol_std1
       items:
         - {id: V_surf, type: surface, expr: es.V, unit: V}
+    - id: V_line
+      type: plot2d
+      label: "Potential of the electrodes alone"
+      data: sol_line
+      items:
+        - {id: V_line_surf, type: surface, expr: es.V, unit: V}
 provenance:
   values:
     params.t_film: {basis: paper_model_input, source: 'Nelan 2022, preprint p.3, p.5', date: '2026-12-26'}

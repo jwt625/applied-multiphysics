@@ -55,6 +55,12 @@ export class Track {
     s.ok = ok;
     this.sentSolves = Math.min(this.sentSolves, c.solves.length - 1);
   }
+  /** a ramp of steps: size of the step just tried; the line breaks where one failed and goes on with the smaller one */
+  tried(y: number, ok: boolean): void {
+    if (this.curve.solves.at(-1)?.ok !== null) this.begin(undefined, '');
+    this.push(y);
+    if (!ok) this.end(false);
+  }
   private thin(): void {
     const c = this.curve, n = c.solves.length, x: number[] = [], y: number[] = [], solves: ConvergenceCurve['solves'] = [];
     const many = n > 2;

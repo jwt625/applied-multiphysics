@@ -144,6 +144,14 @@ results:
       items:
         - {id: stress_driven_s, type: surface, expr: solid.sxx_re, unit: MPa}
         - {id: stress_driven_d, type: deformation, expr: solid.u_re, scale: 1000}
+    - id: V_driven
+      type: plot3d
+      label: "Potential at 2.2 GHz, 1 V, one instant"
+      data: sol_f
+      steps: {values: [2.2], unit: GHz}
+      view: {camera: {from: top, at: [0.5, 0.85, 0.5], zoom: 1.6}}
+      items:
+        - {id: V_driven_surf, type: surface, expr: es.V_re, unit: V}
 provenance:
   values:
     params.pitch: {basis: user, date: 2026-12-27, note: "design value of the author"}
