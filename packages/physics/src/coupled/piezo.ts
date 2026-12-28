@@ -401,7 +401,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     const sigma = st.shiftHz && st.shiftHz > 0 ? (2 * Math.PI * st.shiftHz) ** 2 : -0.01 * lamScale;
     const belowZero = B.inductors.length ? undefined : potentialsAlone(p, map, free, nComp);
     timer.start('solve');
-    const eig = shiftInvertEigen({ pat: B.pat, K: B.K, M: Mr, sigma, nWant: st.nModes, factor: 'ldlt', tol: 1e-10, ...(belowZero !== undefined ? { belowZero } : {}), ...(p.signal ? { signal: p.signal } : {}) });
+    const eig = shiftInvertEigen({ pat: B.pat, K: B.K, M: Mr, sigma, nWant: st.nModes, factor: 'ldlt', tol: 1e-10, ...(belowZero !== undefined ? { ...FRESH, belowZero } : {}), ...(p.signal ? { signal: p.signal } : {}) });
     timer.stop('solve');
     timer.add('factor', eig.stats.factorMs);
     timer.timing.solve = (timer.timing.solve ?? 0) - eig.stats.factorMs;

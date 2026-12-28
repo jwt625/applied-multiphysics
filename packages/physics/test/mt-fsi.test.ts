@@ -155,3 +155,12 @@ test('acoustic-structure, two closed cavities (fluid | free elastic layer | flui
   for (let i = 0; i < 3; i++) assert.ok(Math.abs(fz[i + 2]! - ref[i]!) / ref[i]! < 1e-4, `mode ${i}: ${fz[i + 2]} vs ${ref[i]} (rel ${(fz[i + 2]! - ref[i]!) / ref[i]!})`);
   assert.match(((r as unknown as { notes?: string[] }).notes ?? []).join(' '), /2 closed fluid region/);
 });
+
+test('search near 0 Hz with a closed fluid: no mode holds a share of the uniform pressure', async () => {
+  const m = layered({ x: [0, 1], y: [0, 0.6], nx: 24, ny: 12, ySplit: 0.05 });
+  const p = fsiProblem(m, 'plane-strain', { E: 1e9, nu: 0.3, rho: 1000 }, { c: 340, rho: 1.2 }, [{ type: 'fixed', select: ['bnd:rect.left', 'bnd:rect.right'] }], 4);
+  const near = await solveAcousticStructure({ ...p, shiftHz: 0.01 }), far = await solveAcousticStructure(p), f = near.steps!.values, res = near.detail.eigResidual as Float64Array;
+  assert.equal(near.warnings, undefined);
+  assert.equal(f[0], 0);
+  for (let i = 1; i < 4; i++) assert.ok(res[i]! < 1e-3 && Math.abs(f[i]! / far.steps!.values[i]! - 1) < 1e-6, `mode ${i}: ${f[i]} Hz, residual ${res[i]}`);
+});

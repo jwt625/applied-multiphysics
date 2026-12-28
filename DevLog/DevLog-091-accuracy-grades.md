@@ -38,15 +38,34 @@ By model (117 of 179 listed have stored values), worst level: 27 / 15 / 23 / 52.
 | values | 0.1 % | 1 % | 10 % | worse |
 |---|---|---|---|---|
 | measured records, with limits | 65 | 81 | 226 | 179 |
-| measured records, all | 90 | 118 | 342 | 234 |
-| formulas, benchmarks, solvers, with limits | 145 | 34 | 10 | 1 |
-| the same, without a limit | 60 | 11 | 15 | 7 |
+| measured records, all | 90 | 118 | 342 | 232 |
+| formulas, benchmarks, solvers, with limits | 141 | 34 | 10 | 1 |
+| the same, without a limit | 56 | 11 | 15 | 7 |
 
-By model, worst level: 60 / 24 / 29 / 56, and 10 without a grade (before: 27 / 15 / 23 / 52 of 117, 62 without).
+By model, worst level: 60 / 24 / 29 / 56, and 14 without a grade, four of them new models on lithium niobate (before: 27 / 15 / 23 / 52 of 117, 62 without).
 
 ### Open
-- 12 stresses of the heated flat plate are smaller than the uncertainty of their measurement (0.1 to 0.4 against 0.5 ksi) and show as 100 to 280 % off. The rule for values near zero does not reach them (they are above 1 % of the largest stress), and the uncertainty does not change a level. A rule "a reference smaller than its own uncertainty counts as near zero" would change only these and 5 values of two other models.
+- Uncertainty: 9 stresses of the heated flat plate and one drift of the titania-coated strip are smaller than the uncertainty of their measurement (stresses of 0.1 to 0.4 against 0.5 ksi) and show as 16 to 930 % off. A rule "a reference smaller than its own uncertainty is measured on the largest of its series" would change these ten and no other: six stresses move from worse than 10 % to within 10 %, no model changes its worst level.
+- dB: if values in dB were compared as the part of the power they stand for, 10^(-dB/10), 49 measured values would change, 28 of them their level. Worst level of three models: bent silicon wire 10 % to 1 %; offset in a silica bend, off 49 % to 1 %; dual grating, off 21 % to 10 %. Three others change their counts only: polymer heater (two values off to five), multimode coupler (14 off to 5) and etched grating (off 410 % to off 190 %). By model 60 / 26 / 29 / 54. The rule stays as it is until the owner decides.
 
 - 2026-12-27 19:22 Checks: `pnpm check` 0 errors; full suite passed except the README count of cases, corrected, then the web suite again 350 of 350; build and previews script exit 0 (it also drew pictures of 8 helper models that the library does not list; not kept); browser smoke: quick set, all interface checks, and 32 models with their accuracy levels, no failure. Pictures looked at in 1440 and 390 px: cards, hover card, filter, legend, model list, both tables.
-- 2026-12-27 19:31 PST: independent audit: LIB-18 (lithium niobate plate) withdrawn before the release. Its search is centred on the formula value and all 20 modes lie within 0.3 % of it, so the grade was given by the setup. The model is not graded and says why. The other references were recomputed and hold; LIB-11 and LIB-12 could not be confirmed by a third solver.
-- 2026-12-27 19:40 PST: audit, second point: a reference below 1 % of the largest of its series was measured on that largest one; small diode currents (0.28 and 0.22 % off) came out green. Now only a reference of zero is. Distribution above counted again after both corrections. Open for the next version: the workbench table shows the error of temperatures against 0 K, two assumed zeros of the pin-loaded hole are graded.
+- 2026-12-27 19:34 PST: independent audit: LIB-18 (lithium niobate plate) withdrawn before the release. Its search is centred on the formula value and all 20 modes lie within 0.3 % of it, so the grade was given by the setup. The model is not graded and says why. The other references were recomputed and hold; LIB-11 and LIB-12 could not be confirmed by a third solver.
+- 2026-12-27 19:34 PST: audit, second point: a reference below 1 % of the largest of its series was measured on that largest one; small diode currents (0.28 and 0.22 % off) came out green. Now only a reference of zero is. Distribution above counted again after both corrections. Open for the next version: the workbench table shows the error of temperatures against 0 K, two assumed zeros of the pin-loaded hole are graded.
+
+## Corrections after the audit (branch `accuracy-followups`, for the version after 0.2.9)
+Plan: (1) the comparison table prints the error the level rests on; (2) no level for a zero that a model assumes; (3) one result compared twice is one value; (4) look for other searches centred on their reference; (5) a second method for the thin nitride strips, or withdraw them; (6) numbers of the two undecided rules, no change.
+
+- 2026-12-27 19:52 PST:
+  - (1) `ComparedTab.svelte`: error from the grade, so a temperature counts from the surroundings in the column, the hover and the tag alike. Both tables say so in the tip of the column.
+  - (2) The two values of the pin-loaded hole: the computed zero is the assumption (the place lies inside the part taken as rigid), the reference is measured. No level; the table still shows both numbers. Computed zeros that are results (multimode coupler) keep their level.
+  - (3) One computed value against two references of the same standing, and T beside R = 1 - T of one case, count once, by the one further off. 8 values fewer; no model changes its worst level. The table lists every row.
+  - (4) All comparisons of eigenfrequencies and mode indices were gone through, in the comparisons with calculations and in the measured records. No other search selects by the distance from its reference. The mode is taken by its number in the ordered list, by its symmetry, or by a rule fixed before the run (electric activity, coupling, volume change). Checked closely because the start of the search is near the reference:
+    - Open ring: starts 0.2 % from the exact value; the other resonances lie 2.5 % away or more, the result is within 0.01 %, and the quality factor is compared too.
+    - Ring of angular orders 3 to 5: starts within 0.3 %; the next resonance is 0.8 % away or more, the results are within 0.01 %.
+    - Argon sphere: starts at 0.999 times the ideal value, the next resonances lie about 1 % away or more. The frequencies themselves are no independent test (the speed of sound came from them) and do not count; their ratios do.
+    - Piezoelectric cube: other modes lie 0.5 to 1.8 % from the references, but the compared ones are the only ones that move when the electrodes are opened.
+    - Piezoelectric disc: other modes lie closer than 0.1 % near the thickness mode; it is chosen by its coupling, and the start is the result of a wide scan, not the measured value.
+    - Steel shell: one mode in the band, the next ones 9 and 19 % away.
+    - Thin nitride strips: any guided mode lies between the oxide (1.4444) and 1.4521, so 1 % for the index was given by the materials; 0.1 % was not, and the loss is compared too.
+  - (5) Second method for the thin nitride strips, `validation/optics/thin_strip_modes.py`: slab modes of the layers, matched on the side wall of the strip, exact along the width; it shares neither the grid nor the formulation with the finite differences. Index within 4e-6 of them in all six cases, loss 1094.70, 261.95 and 18.17 dB/m against 1094.62, 261.91 and 18.18 dB/m. Three resolutions agree to 1e-8 in the index and 4e-5 in the loss. The comparisons stay.
+- 2026-12-27 20:05 PST: Checks on this branch: `pnpm check` 0 errors, web tests 368 of 368, tests of the evaluation package 152 of 152; the 51 values of the library comparisons solved in the browser, all in their stored level; browser smoke of the 8 models touched and of the interface, no failure. Before that, the complete browser smoke of the release state without failure (210 checks, 17 of them warnings: values outside a limit that is set for refined meshes). Table looked at in 1440 and 390 px.

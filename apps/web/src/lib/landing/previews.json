@@ -1790,6 +1790,21 @@
    "solveMs": 2161,
    "resultView": "plot u_mode (first 3D plot group)"
   },
+  "plate-wave-transducer": {
+   "hash": "d369558d61da6514b014be2a0159e8e8305278a420897edf8c8497a5fe6fd119",
+   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
+   "engine": "6f5ad5bd2ca7",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "plate-wave-transducer-geom.webp",
+    "mesh": "plate-wave-transducer-mesh.webp",
+    "result": "plate-wave-transducer-result.webp"
+   },
+   "status": "solved",
+   "cells": 1456,
+   "solveMs": 20131,
+   "resultView": "plot u_wave (first 3D plot group)"
+  },
   "pn-junction": {
    "hash": "befa35d378f03ffe48df5901f1d49706d6c014f0f7beaec0a0600d00bd88f12e",
    "materials": "",

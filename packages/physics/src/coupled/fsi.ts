@@ -176,9 +176,11 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
     for (let z = pat.rowptr[g]!; z < pat.rowptr[g + 1]!; z++) if (!isFluid[pat.colidx[z]!]) { all[j]! += Math.abs(M[z]!); still.forEach((x, i) => { flux[i]![j]! += (M[z]! * x[pat.colidx[z]!]!) / size[i]!; }); }
   }
   for (const r of flux) r.forEach((t, j) => { r[j] = Math.abs(t) > 1e-9 * all[j]! ? t / all[j]! : 0; });
+  const closed = shut.map(() => new Float64Array(n));
+  for (let v = 0; v < nn; v++) { const g = map[nComp * v + dim]!, j = hasP[v] ? reg.get(find(v)) : undefined; if (g >= 0 && j !== undefined) closed[j]![g] = 1; }
   const nZero = shut.length + flux.length - rank(flux);
   timer.start('solve');
-  const eig = shiftInvertEigenNs({ pat, K, M, fluid: isFluid, still, nZero, rowScale: (sg) => Float64Array.from(isFluid, (f) => (f ? 1 / sg : 1)), sigma, nWant: p.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
+  const eig = shiftInvertEigenNs({ ...FRESH, pat, K, M, fluid: isFluid, still, closed, nZero, rowScale: (sg) => Float64Array.from(isFluid, (f) => (f ? 1 / sg : 1)), sigma, nWant: p.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
   // no value lies below 0; one that stays there after the repeated searches belongs to a body whose stiffness is lost in rounding
   const under = eig.lambda.findIndex((l) => l < Math.min(0, sigma) / 2 - 1e-9 * lamScale);
   if (under >= 0) throw tooSlender('acoustic-structure', under + 1, eig.lambda[under]!);

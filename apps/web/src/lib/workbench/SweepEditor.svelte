@@ -61,14 +61,15 @@
 	async function apply() {
 		const r = setSweepPatch(data, def);
 		if (!r.ok) { msg = { text: r.reason, bad: true }; return; }
+		const n = count, over = def.axes.map((a) => a.param).join(' x ');
 		if (!r.patch.length) { msg = { text: 'no change', bad: false }; return; }
 		const op = await s.model.apply(r.patch, `${isNew ? 'add' : 'edit'} parametric sweep ${r.id}`);
 		if (!op) { msg = { text: 'not applied (see Messages)', bad: true }; return; }
 		s.study = r.id;
 		dirty = false;
 		if (isNew) draft = initial();
-		msg = { text: `${isNew ? 'added' : 'updated'} ${r.id}: ${count} points; Compute runs it`, bad: false };
-		appLog.info(`sweep ${r.id}: ${count} points over ${def.axes.map((a) => a.param).join(' x ')}; study picker set to ${r.id}`);
+		msg = { text: `${isNew ? 'added' : 'updated'} ${r.id}: ${n} points; Compute runs it`, bad: false };
+		appLog.info(`sweep ${r.id}: ${n} points over ${over}; study picker set to ${r.id}`);
 	}
 	async function remove() {
 		if (!id) return;

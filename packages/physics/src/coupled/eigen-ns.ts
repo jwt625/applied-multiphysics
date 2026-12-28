@@ -11,7 +11,7 @@
 //   each eigenvalue adds one, those at 0 included. The list is compared with that count (completeSearch).
 // The residual ||K x - lambda M x|| / (||K x|| + |lambda| ||M x||) of the diag(M)^-1/2-scaled pencil is reported per pair.
 
-import { analyze } from '@amp/core/la/sparse';
+import { analyze, jacobiEigen } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
 import type { Csr } from '../common/scalar.ts';
 import { csrMv, jacobiScale, scaleSym } from './assemble.ts';
@@ -31,6 +31,8 @@ export interface NsEigenInput {
   fluid: Uint8Array;
   /** motions that leave the solid without strain (unknowns of the fluid 0) */
   still: readonly Float64Array[];
+  /** 1 at the unknowns of each closed region of the fluid */
+  closed: readonly Float64Array[];
   /** number of eigenvalues 0; both sides of K x = lambda M x are then rounding, so their residual says nothing */
   nZero: number;
   sigma: number;
@@ -144,17 +146,30 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
   /**
    * Takes the shares of the other vectors out of those with a large residual. A solve near sigma returns the slow motions
    * of a slender solid with an error of 1e-16 |K| / |lambda - sigma|; the residual shows them far more exactly. Left
-   * eigenvectors: rowScale(lambda) x. The share of a motion without strain follows from the balance of forces along it.
+   * eigenvectors: rowScale(lambda) x. The share of a motion without strain follows from the balance of forces along it,
+   * that of a uniform pressure from the volume of its region, which no mode above 0 Hz changes against its pressure.
    */
-  const purify = (all: ReadonlyArray<{ lam: number; x: Float64Array }>, at: Array<{ res: number; floor: number }>): void => {
+  const purify = (all: ReadonlyArray<{ lam: number; x: Float64Array }>, at: Array<{ res: number; floor: number }>, at0: ReadonlySet<number>): void => {
+    let still: ((x: Float64Array) => void) | null = null;
+    const uniform = (): ((x: Float64Array) => void) => {
+      const Z = all.flatMap((p, i) => (at0.has(i) && p.lam !== 0 ? [p.x] : [])), Y = o.closed.map((c) => c.map((v, i) => v / Dm[i]!)), k = Z.length;
+      if (!k || !Y.length) return () => {};
+      const rows = Z.map((z) => (csrMv(pat, M, z, Mx), Y.map((y) => dot(y, Mx)))), { values, vectors } = jacobiEigen(rows.flatMap((a) => rows.map((b) => a.reduce((t, v, r) => t + v * b[r]!, 0))), k), top = Math.max(...values);
+      return (x) => {
+        csrMv(pat, M, x, Mx);
+        const b = Y.map((y) => dot(y, Mx)), g = rows.map((a) => a.reduce((t, v, r) => t + v * b[r]!, 0));
+        for (let e = 0; e < k; e++) if (values[e]! > 1e-10 * top) { let t = 0; for (let i = 0; i < k; i++) t += vectors[i * k + e]! * g[i]!; t /= values[e]!; Z.forEach((z, i) => { const c = t * vectors[i * k + e]!; for (let q = 0; q < n; q++) x[q]! -= c * z[q]!; }); }
+      };
+    };
     let left: Array<{ i: number; y: Float64Array }> | null = null, moves: Float64Array[] | null = null;
     const inertia = (x: Float64Array, y: Float64Array): number => { csrMv(pat, M, y, Mx); let t = 0; for (let i = 0; i < n; i++) if (!o.fluid[i]) t += x[i]! * Mx[i]!; return t; };
     for (let pass = 0; pass < 2; pass++) all.forEach(({ lam, x }, j) => {
-      if (lam === 0 || at[j]!.res < 1e-6) return;
-      left ??= all.flatMap((p, i) => { if (p.lam === 0) return []; const d = o.rowScale(p.lam), y = p.x.map((v, q) => d[q]! * v), t = (csrMv(pat, M, p.x, Mx), dot(y, Mx)); return t !== 0 ? [{ ...FRESH, i, y: y.map((v) => v / t) }] : []; });
+      if (lam === 0 || at0.has(j) || at[j]!.res < 1e-6) return;
+      left ??= all.flatMap((p, i) => { if (p.lam === 0 || at0.has(i)) return []; const d = o.rowScale(p.lam), y = p.x.map((v, q) => d[q]! * v), t = (csrMv(pat, M, p.x, Mx), dot(y, Mx)); return t !== 0 ? [{ ...FRESH, i, y: y.map((v) => v / t) }] : []; });
+      const old = x.slice();
+      (still ??= uniform())(x);
       csrMv(pat, K, x, Kx); csrMv(pat, M, x, Mx);
       let r = Kx.map((v, q) => v - lam * Mx[q]!);
-      const old = x.slice();
       moves ??= N.reduce<Float64Array[]>((done, u) => { const w = u.slice(); for (let k = 0; k < 2; k++) for (const v of done) { const t = inertia(v, w); for (let q = 0; q < n; q++) w[q]! -= t * v[q]!; } const l = Math.sqrt(inertia(w, w)); return l > 0 ? [...done, w.map((v) => v / l)] : done; }, []);
       if (moves.length) {
         for (const u of moves) { const c = dot(u, r) / lam; for (let q = 0; q < n; q++) x[q]! += c * u[q]!; }
@@ -179,8 +194,10 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
       return { ...FRESH, lam: sigma + 1 / mu, x };
     });
     const all = [...list, ...N.map((x) => ({ ...FRESH, lam: 0, x: x.slice() }))].sort((p, q) => Math.abs(p.lam - sigma) - Math.abs(q.lam - sigma)).slice(0, nWant);
-    const lam = all.map((p) => p.lam), at = all.map((p) => settle(p.lam, p.x)), res = (purify(all, at), at.map((p) => p.res));
-    const at0 = new Set(lam.map((_, i) => i).sort((p, q) => Math.abs(lam[p]!) - Math.abs(lam[q]!)).filter((i) => lam[i] === 0 || res[i]! > AT_ZERO).slice(0, o.nZero));
+    const lam = all.map((p) => p.lam), at = all.map((p) => settle(p.lam, p.x));
+    const at0 = new Set(lam.map((_, i) => i).sort((p, q) => Math.abs(lam[p]!) - Math.abs(lam[q]!)).filter((i) => lam[i] === 0 || at[i]!.res > AT_ZERO).slice(0, o.nZero));
+    purify(all, at, at0);
+    const res = at.map((p) => p.res);
     return { ...FRESH, lam, vecs: all.map((p) => p.x), res, floor: at.map((p) => p.floor), zero: lam.map((_, i) => at0.has(i)), restarts: L.restarts, converged: L.converged };
   };
   const basis = (nWant: number, b: number): number => Math.max(o.maxBasis ?? 30, 2 * nWant + 12, 3 * nWant * (b > 1 ? 1 : 0) + 6 * b);
