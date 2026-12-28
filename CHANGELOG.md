@@ -3,8 +3,12 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.11 - 2026-12-27
 
+While a solve iterates, the graphics panel now shows how it converges, and a finished study can be solved again on finer meshes to see how far its values are settled. Three new models show waves in rows and rings of springy arms. Lists of vibration and waveguide modes are now checked for missing modes.
+
+- Convergence: the graphics panel shows the error against the iteration of nonlinear and iterative solves while they run, then the result; the plot stays in a tab of that panel, with the tolerance and a mark where it was not reached, and the time steps of a time study. The points can be saved as a table.
+- Mesh convergence, in the same tab under Mesh: solve a finished study again on finer meshes and see how any of its values settles, against element size or unknowns, with the order, the extrapolated value and the error that is left, or the reason why there is none. Memory and time are estimated before the start; meshes that need more than 2 GB are left out.
 - Fixed: a value whose change grows as the mesh gets finer no longer gets an order of convergence and an extrapolated value; the reason is given instead.
 - Three models: two wave machines for 3D printing, with arms on a thin spine and with upright springy arms, and a ring of 24 springy arms.
 - A body that repeats around an axis can be solved as one sector, with the number of waves around the ring. The 3D view draws all sectors, also while they move.
@@ -17,8 +21,6 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Sweeps of large models need less memory: as many points at once as fit, by the size of the mesh.
 - Views of a cell drawn as several copies aim at the middle of all copies.
 - The z component of a vector can be drawn on all copies of a sector.
-- Convergence: the graphics panel shows the error against the iteration of nonlinear and iterative solves while they run, then the result; the plot stays in a tab of that panel, with the tolerance and a mark where it was not reached, and the time steps of a time study. The points can be saved as a table.
-- Mesh convergence, in the same tab under Mesh: solve a finished study again on finer meshes and see how any of its values settles, against element size or unknowns, with the order, the extrapolated value and the error that is left, or the reason why there is none. Memory and time are estimated before the start; meshes that need more than 2 GB are left out.
 
 ## 0.2.10 - 2026-12-27
 
