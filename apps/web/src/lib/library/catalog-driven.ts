@@ -7,6 +7,15 @@
 import type { CatalogEntry } from './catalog';
 
 export const CATALOG_DRIVEN: CatalogEntry[] = [
+	{ id: 'two-pads-in-cavity', title: 'Two pads on a chip in a microwave cavity', category: 'rf', physics: ['emw', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'cavity with the plate alone against the closed form of three layers; three cell sizes at the edges of the pads; no evaluation case' },
+		tags: ['microwave', 'cavity', 'chip', 'antenna pads', 'capacitance', 'silicon', 'eigenfrequency', 'author model inputs'] },
+	{ id: 'tethered-silicon-block', title: 'Metal-coated silicon block on four tethers', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'five frequencies against the same shape in two dimensions; formula of the block without tethers; decay along a tether; four meshes; no evaluation case' },
+		tags: ['silicon', 'cavity', 'tethers', '100 GHz', 'millimetre wave', 'eigenfrequency', 'cut-off', 'author model inputs'] },
+	{ id: 'drilled-cavity', title: 'Microwave cavity made by drilling', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'decay of the field along a hole against the cut-off of a round guide; three cell sizes changed one by one; two lengths of the holes; no evaluation case' },
+		tags: ['microwave', 'cavity', 'seamless', 'resonator', 'eigenfrequency', 'cut-off', 'author model inputs'] },
 	{ id: 'loop-gap-resonator', title: 'Loop-gap resonator', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'four cell sizes at the slot; no evaluation case' },
 		tags: ['microwave', 'loop-gap', 'split ring', 'resonator', 'eigenfrequency', 'spin resonance', 'author model inputs'] },
