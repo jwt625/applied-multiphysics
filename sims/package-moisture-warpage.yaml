@@ -47,11 +47,12 @@ mesh:
   size: {hmax: 0.1 mm}
 studies:
   - {id: soak, type: time, physics: [mo, solid], settings: {start: 0 ks, stop: 172.8 ks, dt: 0.9 ks, method: bdf2, output: [0 ks, 3.6 ks, 7.2 ks, 10.8 ks, 14.4 ks, 21.6 ks, 28.8 ks, 36 ks, 43.2 ks, 54 ks, 64.8 ks, 75.6 ks, 86.4 ks, 108 ks, 129.6 ks, 151.2 ks, 172.8 ks]}}
+  - {id: each_point, type: time, label: "step of the sweep", physics: [mo, solid], settings: {start: 0 ks, stop: 172.8 ks, dt: 0.9 ks, method: bdf2, output: [0 ks, 3.6 ks, 7.2 ks, 10.8 ks, 14.4 ks, 21.6 ks, 28.8 ks, 36 ks, 43.2 ks, 54 ks, 64.8 ks, 75.6 ks, 86.4 ks, 108 ks, 129.6 ks, 151.2 ks, 172.8 ks]}}
   - id: bending
     type: parametric
     physics: [mo, solid]
     settings:
-      study: soak
+      study: each_point
       sweep:
         - {param: t_show, values: [3.6 ks, 7.2 ks, 14.4 ks, 21.6 ks, 28.8 ks, 43.2 ks, 64.8 ks, 86.4 ks, 129.6 ks, 172.8 ks]}
 results:

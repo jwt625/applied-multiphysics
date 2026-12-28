@@ -50,11 +50,12 @@ mesh:
     - {select: ['dom:si', 'dom:p_si'], h: 0.12 um}
 studies:
   - {id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 1, neffShift: n_start}}
+  - {id: each_point, type: mode, label: "step of the sweep", physics: [ewg], settings: {wavelength: lambda0, nModes: 1, neffShift: n_start}}
   - id: sweep_box
     type: parametric
     physics: [ewg]
     settings:
-      study: modes
+      study: each_point
       sweep:
         - {param: t_box, values: [2 um, 3 um, 4 um, 5 um, 6 um, 8 um]}
 results:
