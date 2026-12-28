@@ -39,6 +39,8 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
 	'coax-to-wr10-launcher': 'Example dimensions: no published value and no formula for this transition',
 	'microstrip-pair-to-wr10': 'Example dimensions: no published value and no formula for this transition',
+	'ln-tilt-mirror': 'Own dimensions: no published value and no formula for the folded arms with the plate',
+	'ln-folded-bender': 'Own dimensions: no published value and no formula for the folded arms',
 	'surface-wave-two-strips': 'No published value and no formula for a surface wave cell with these strips',
 	'plate-cell-two-phases': 'No published value and no formula for a plate with these strips',
 	'plate-cell-four-phases': 'No published value and no formula for a plate with these strips and four phases',
