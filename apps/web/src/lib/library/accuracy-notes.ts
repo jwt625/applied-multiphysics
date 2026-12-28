@@ -53,6 +53,7 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'plate-cell-four-phases': 'No published value and no formula for a plate with these strips and four phases',
 	'ln-shield-cell-1d': 'No published value and no formula for a row of blocks with these walls',
 	'ln-shield-cell-2d': 'No published value and no formula for a grid of blocks with these walls',
+	'ln-film-gapped-electrodes': 'No published value; the formula for an endless film gives the cut-off of the vibration, not the resonances of a film with ends',
 	'one-way-surface-wave-transducer': 'No published value and no formula for this transducer; that its powers add up is no measure of accuracy',
 	'plate-wave-transducer': 'No published value and no formula for this transducer; the wave it sends fits the modes of the bare plate, which come from the same solver',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
