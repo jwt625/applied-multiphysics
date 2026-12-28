@@ -10,11 +10,6 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - A link to a model of your own holds the whole model.
 - Parameters are one table: name, value or formula, unit, slider, text and range. Enter in the last row goes on to the next one.
 - Materials have a form for the library material and for own values, each with where it comes from. It lists the values that the physics on the material reads.
-- New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
-- The toolbar above the view keeps every control at the same place in all modes, before and after a solve. What does not apply is grey and says why. Icons replace words; the name appears after one second, or at once with the keyboard.
-- Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.
-- Play has a list of all its views in the header.
-- Selected faces and edges are yellow between dark lines, visible on every field.
 - Model tree: every block of a model has its row, also while it is empty. Parameters, couplings, mesh size and refinements, and studies are added, copied, renamed and deleted there. A new name of a parameter follows into every formula.
 - Entries move up and down in their list. Shapes and boundary conditions can be switched off: they stay in the model and are left out of the geometry and the solve.
 - An unfinished entry stays in the model. The geometry is drawn without it, and a solve that needs it stops and lists what is missing.
@@ -22,6 +17,14 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Vectors have one box per component, lists take plain text such as 1, 2, 5 GHz, and a formula in any of them is kept.
 - Fixed: the view kept the former picture when a new geometry could not be drawn, and did not follow a new shape of another size.
 - Fixed: a sweep over several values was reported as one point; new evaluations in models with several physics had a wrong name.
+
+## 0.2.8 - 2026-12-27
+
+- New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
+- The toolbar above the view keeps every control at the same place in all modes, before and after a solve. What does not apply is grey and says why. Icons replace words; the name appears after one second, or at once with the keyboard.
+- Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.
+- Play has a list of all its views in the header.
+- Selected faces and edges are yellow between dark lines, visible on every field.
 - 3D plots and meshes are drawn undeformed unless the plot asks for the bent shape; vibration and warpage plots of the library do.
 - The automatic deformation is smaller where it was too strong: at most 10 % of the moving body, at every moment of a vibration. The animation of a driven vibration starts from the shape in the still picture.
 - Band diagrams, S-parameters and far fields stand beside or above the picture instead of on it, also on phones.
