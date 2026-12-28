@@ -39,8 +39,8 @@ export interface EmCellProblem {
   /** crystals: relative permittivity as a real symmetric 3 x 3 matrix (row by row, model axes); of: its index per cell, -1 = epsR */
   tensors?: { of: Int32Array; eps: number[][] };
   pec: string[];
-  /** k: k.a / (2 pi) along the pair, for one wavevector */
-  periodic: Array<{ id: string; select: string[]; k?: number }>;
+  /** k: k.a / (2 pi) along the pair, for one wavevector; m: half of a body that a half turn maps onto itself (alone): 0 or 1, E(R x) = (-1)^m R E(x) */
+  periodic: Array<{ id: string; select: string[]; k?: number; m?: number }>;
   nModes: number;
   /** absent: one wavevector */
   path?: { kPath: Array<{ label: string; k: number[] }>; interpolate: number };
@@ -50,6 +50,8 @@ export interface EmCellProblem {
 export interface EmBands {
   labels: Array<{ index: number; label: string }>; k: number[][]; kReduced: number[][]; distance: number[]; f: number[][];
   lattice: { a: number[][]; b: number[][] }; fieldSteps: Array<{ step: number; label: string; k: number; band: number }>;
+  /** half of a body: axis, m */
+  turn?: { centre: [number, number]; sectors: number; m: number };
 }
 export interface EmCellDetail {
   /** per wavevector: residuals, gradients taken out, static fields found beside them, and the count of the modes (common/count.ts) */
@@ -61,25 +63,36 @@ export type EmCellSolution = Solution & { detail: EmCellDetail };
 
 // ----------------------------------------------------------------------------------------------------------- images
 
+/** Half of a body: E(R x) = sign R E(x) with R the half turn about z; side of each node: 0 none, 1 and 2 the two sides, 3 the axis. */
+interface Half { sign: 1 | -1; side: Uint8Array }
 /** The mesh with its nodes numbered by (original node, translation); `old`: new number -> number in the given mesh. */
-function ordered(mesh: Mesh, pm: PeriodicNodes): { mesh: Mesh; old: Int32Array; root: Int32Array; T: Float64Array; key: (v: number, w: number) => string } {
+function ordered(mesh: Mesh, pm: PeriodicNodes): { mesh: Mesh; old: Int32Array; root: Int32Array; T: Float64Array; key: (v: number, w: number) => string; half: Half | null } {
   const nn = pm.nn, span = Math.max(0, ...pm.lattice.map((a) => Math.hypot(...a))) || 1, t = Int32Array.from(pm.T, (x) => Math.round((1e6 * x) / span));
   const old = Int32Array.from({ ...FRESH, length: nn }, (_, i) => i).sort((a, b) => pm.root[a]! - pm.root[b]! || t[3 * a]! - t[3 * b]! || t[3 * a + 1]! - t[3 * b + 1]! || t[3 * a + 2]! - t[3 * b + 2]!);
   const at = new Int32Array(nn); old.forEach((v, i) => { at[v] = i; });
   const nodes = new Float64Array(3 * nn), T = new Float64Array(3 * nn), tq = new Int32Array(3 * nn), root = new Int32Array(nn);
   old.forEach((v, i) => { for (let d = 0; d < 3; d++) { nodes[3 * i + d] = mesh.nodes[3 * v + d]!; T[3 * i + d] = pm.T[3 * v + d]!; tq[3 * i + d] = t[3 * v + d]!; } root[i] = at[pm.root[v]!]!; });
+  if (pm.turn) {
+    // sides of a half turn: 1 and 2, the axis 3. Edges and faces with all corners on one side are images of those on the other
+    const side = new Uint8Array(nn), name = (v: number, w: number): string => `${root[w]},${(side[v]! & side[w]!) ? 'side' : `${v}-${w}`}`;
+    // T counts from the original to its image: the original may lie on either side
+    for (let v = 0; v < nn; v++) if (root[v] !== v) { const back = T[3 * v]! < 0; side[v] = back ? 1 : 2; side[root[v]!] = back ? 2 : 1; }
+    for (const v of pm.turn.axis) side[at[v]!] = 3;
+    return { ...FRESH, old, root, T, half: { ...FRESH, sign: pm.turn.m % 2 ? -1 : 1, side }, mesh: { ...mesh, nodes, cells: { ...mesh.cells, conn: mesh.cells.conn.map((v) => at[v]!) }, facets: { ...mesh.facets, conn: mesh.facets.conn.map((v) => at[v]!) } }, key: name };
+  }
   return {
-    old, root, T, mesh: { ...mesh, nodes, cells: { ...mesh.cells, conn: mesh.cells.conn.map((v) => at[v]!) }, facets: { ...mesh.facets, conn: mesh.facets.conn.map((v) => at[v]!) } },
+    half: null, old, root, T, mesh: { ...mesh, nodes, cells: { ...mesh.cells, conn: mesh.cells.conn.map((v) => at[v]!) }, facets: { ...mesh.facets, conn: mesh.facets.conn.map((v) => at[v]!) } },
     // the original of w and its translation as seen from v
     key: (v, w) => `${root[w]},${tq[3 * w]! - tq[3 * v]!},${tq[3 * w + 1]! - tq[3 * v + 1]!},${tq[3 * w + 2]! - tq[3 * v + 2]!}`,
   };
 }
 
 /** Originals of unknowns that belong to edges or faces, and the node whose translation (less that of the original) an unknown has. */
-interface Images { nn: number; root: Int32Array; first: Int32Array }
+interface Images { nn: number; root: Int32Array; first: Int32Array; /** half turn: 1 for an unknown on the other side than its original; the factor is then the sign */ over?: Uint8Array; sign?: 1 | -1 }
 /** p = exp(-j k.(T of its first node - T of the first node of the original)) per unknown. */
 function factors(im: Images, T: Float64Array, k: readonly number[]): CVec {
   const re = new Float64Array(im.nn), out = new Float64Array(im.nn);
+  if (im.over) { for (let i = 0; i < im.nn; i++) re[i] = im.over[i] ? im.sign! : 1; return { re, im: out }; }
   for (let i = 0; i < im.nn; i++) {
     const a = im.first[i]!, b = im.first[im.root[i]!]!;
     let s = 0;
@@ -110,10 +123,11 @@ interface Cell {
   T: Float64Array;
   /** static shift scale (pi / size)^2 / largest eps mu */
   scale: number;
+  half: Half | null;
 }
 
 function buildCell(p: EmCellProblem, pm: PeriodicNodes): Cell {
-  const { mesh, old, root, T, key } = ordered(p.mesh, pm), { order } = p;
+  const { mesh, old, root, T, key, half } = ordered(p.mesh, pm), { order } = p;
   const hm = toHcurlMesh(mesh), space = buildSpace(hm, order) as unknown as Space, { nDof, ndt, tetDofs } = space, nE = hm.nEdges, nN = hm.nNodes, nT = hm.nTets, on = (t: number) => !p.mask || p.mask[t] === 1;
   // matrices of the whole cell
   const pat = buildElementPattern(nDof, tetDofs, ndt) as Csr, slots = elementSlots(pat, tetDofs, ndt) as Int32Array, K = new Float64Array(pat.nnz), M = new Float64Array(pat.nnz);
@@ -167,8 +181,17 @@ function buildCell(p: EmCellProblem, pm: PeriodicNodes): Cell {
     }
   }
   // every edge on a periodic side needs its image, and a wall ends on both sides alike
-  for (const f of pm.facets) { const v = corners(f); for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) if (count[edgeRoot[hm.edgeIndex(v[i]!, v[j]!)!]!]! < 2) throw new Error('emw: the triangles on two periodic sides do not match; the mesh must have the same faces on both sides'); }
+  for (const f of pm.facets) { const v = corners(f); for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) if (count[edgeRoot[hm.edgeIndex(v[i]!, v[j]!)!]!]! < 2 && !(half && half.side[v[i]!] === 3 && half.side[v[j]!] === 3)) throw new Error('emw: the triangles on two periodic sides do not match; the mesh must have the same faces on both sides'); }
   for (let d = 0; d < nDof; d++) if (held[d] !== held[im.root[d]!]) { const a = im.first[d]!; throw new Error(`emw: the electric walls differ on two periodic sides, near (${Array.from(mesh.nodes.subarray(3 * a, 3 * a + 3)).join(', ')}) m; give both sides the same conditions`); }
+  // half turn: which side an unknown lies on, and the field along the axis, which the turn leaves as it is
+  const sideOf = (...v: number[]): number => (half ? v.reduce((s, x) => s & half.side[x]!, 3) : 0), away = (i: Images, on: Uint8Array): void => { i.sign = half!.sign; i.over = Uint8Array.from(on, (s, d) => (i.root[d] !== d && s !== on[i.root[d]!] ? 1 : 0)); };
+  if (half) {
+    const on = new Uint8Array(nDof);
+    for (let e = 0; e < nE; e++) for (let c = 0; c < order; c++) on[c * nE + e] = sideOf(hm.edges[2 * e]!, hm.edges[2 * e + 1]!);
+    for (let i = 2 * nE, q = 0; order === 2 && i < nDof; i += 2, q++) on[i] = on[i + 1] = sideOf(faceVerts[3 * q]!, faceVerts[3 * q + 1]!, faceVerts[3 * q + 2]!);
+    away(im, on);
+    if (half.sign < 0) for (let d = 0; d < nDof; d++) if (on[d] === 3) held[d] = 1;
+  }
   const red = new BlochReduction(mesh, { ...FRESH, nn: nDof, root: im.root }, pat, held);
   // potentials
   const nH = order === 2 ? nN + nE : nN, hIm: Images = { ...FRESH, nn: nH, root: new Int32Array(nH), first: new Int32Array(nH) }, hHeld = new Uint8Array(nH);
@@ -176,13 +199,20 @@ function buildCell(p: EmCellProblem, pm: PeriodicNodes): Cell {
   for (let v = 0; v < nN; v++) if (hHeld[v] && nodeLive[root[v]!]) hHeld[root[v]!] = 1;
   for (let v = 0; v < nN; v++) hHeld[v] = hHeld[root[v]!]!;
   if (order === 2) for (let e = 0; e < nE; e++) { hIm.root[nN + e] = nN + edgeRoot[e]!; hIm.first[nN + e] = hm.edges[2 * e]!; hHeld[nN + e] = !edgeLive[e] || edgeFixed[e] ? 1 : 0; }
+  if (half) {
+    const on = new Uint8Array(nH);
+    for (let v = 0; v < nN; v++) on[v] = half.side[v]!;
+    if (order === 2) for (let e = 0; e < nE; e++) on[nN + e] = sideOf(hm.edges[2 * e]!, hm.edges[2 * e + 1]!);
+    away(hIm, on);
+    if (half.sign < 0) for (let i = 0; i < nH; i++) if (on[i] === 3) hHeld[i] = 1;
+  }
   const gp = new Int32Array(nDof + 1), gc: number[] = [], gv: number[] = [];
   for (let d = 0; d < nDof; d++) { if (d < nE) { gc.push(hm.edges[2 * d]!, hm.edges[2 * d + 1]!); gv.push(-1, 1); } else if (d < 2 * nE && order === 2) { gc.push(nN + d - nE); gv.push(1); } gp[d + 1] = gc.length; }
   const G = { ...FRESH, n: nDof, m: nH, rowptr: gp, colidx: Int32Array.from(gc), val: Float64Array.from(gv) }, A = csrMatMat(csrTranspose(G), csrMatMat({ ...FRESH, n: nDof, m: nDof, rowptr: pat.rowptr, colidx: pat.colidx, val: M }, G));
   const hPat: Csr = { ...FRESH, n: nH, rowptr: A.rowptr, colidx: A.colidx, nnz: A.colidx.length };
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (let v = 0; v < nN; v++) for (let d = 0; d < 3; d++) { lo[d] = Math.min(lo[d]!, mesh.nodes[3 * v + d]!); hi[d] = Math.max(hi[d]!, mesh.nodes[3 * v + d]!); }
-  return { ...FRESH, mesh, old, hm, space, curved: !!hm.geo10, pat, K, M, red, im, hPat, H: A.val, hRed: new BlochReduction(mesh, { ...FRESH, nn: nH, root: hIm.root }, hPat, hHeld), hIm, hFixed: hHeld, T, scale: (Math.PI / Math.hypot(...hi.map((v, d) => v - lo[d]!))) ** 2 / most };
+  return { ...FRESH, mesh, old, hm, space, curved: !!hm.geo10, pat, K, M, red, im, hPat, H: A.val, hRed: new BlochReduction(mesh, { ...FRESH, nn: nH, root: hIm.root }, hPat, hHeld), hIm, hFixed: hHeld, T, scale: (Math.PI / Math.hypot(...hi.map((v, d) => v - lo[d]!))) ** 2 / most, half };
 }
 
 /**
@@ -243,14 +273,26 @@ function gradients(c: Cell, k: readonly number[], M: CVec, keep: { emb: Embeddin
 /** Share of (pi / size)^2 / (eps mu) up to which an eigenvalue is a static field; a wave that slow is longer than 30 000 cells. */
 const STATIC = 1e-9;
 
+/** The condition must hold on the whole cut: a part left out would be a magnetic wall inside the body. */
+function wholeCut(m: Mesh, facets: readonly number[], T: { centre: readonly number[]; a: readonly number[] }, mask?: Uint8Array): void {
+  const kf = NPC[m.facets.type], k = NPC[m.cells.type], mine = new Set(facets), live = new Uint8Array(m.nodes.length / 3);
+  for (let i = 0; i < m.cells.conn.length; i++) if (!mask || mask[Math.floor(i / k)]) live[m.cells.conn[i]!] = 1;
+  const off = (v: number): number => Math.abs((m.nodes[3 * v + 1]! - T.centre[1]!) * T.a[0]! - (m.nodes[3 * v]! - T.centre[0]!) * T.a[1]!), size = facets.reduce((s, f) => Math.max(s, Math.hypot(m.nodes[3 * m.facets.conn[kf * f]!]! - T.centre[0]!, m.nodes[3 * m.facets.conn[kf * f]! + 1]! - T.centre[1]!)), 0);
+  for (let f = 0; f < m.facets.boundary.length; f++) if (!mine.has(f) && [0, 1, 2].every((i) => { const v = m.facets.conn[kf * f + i]!; return live[v] && off(v) < 1e-9 * size; })) throw new Error(`emw: the boundary ${m.entities.boundaries[m.facets.boundary[f]!]!.id} lies on the cut through the axis but not in the periodic condition with m; select all boundaries of the cut`);
+}
+
 export async function solveEmCell(p: EmCellProblem): Promise<EmCellSolution> {
   const timer = new StageTimer(), bands = !!p.path, bad = cellReasons(p.periodic.length, bands, p.path?.kPath);
   if (bad.length) throw new Error(bad.join('; '));
   timer.start('assemble');
-  const pm = new PeriodicNodes(p.mesh, p.periodic.map((c) => ({ id: c.id, facets: facetsOn(p.mesh, c.select), ...(c.k !== undefined ? { k: c.k } : {}) }))), c = buildCell(p, pm), { red } = c;
+  const pm = new PeriodicNodes(p.mesh, p.periodic.map((c) => ({ id: c.id, facets: facetsOn(p.mesh, c.select), ...(c.k !== undefined ? { k: c.k } : {}), ...(c.m !== undefined ? { m: c.m } : {}) }))), { turn } = pm;
+  if (turn && turn.sectors !== 2) throw new Error(`emw: the sides are turned by ${360 / turn.sectors} degrees; light is solved for a half turn only (two sides on one line through the axis)`);
+  if (turn) for (const e of p.tensors?.eps ?? []) if (Math.max(Math.abs(e[2]!), Math.abs(e[5]!)) > 1e-9 * Math.max(e[0]!, e[4]!, e[8]!)) throw new Error('emw: a half turn about z changes a crystal of this model, whose axis is neither along z nor in the plane across it; solve the whole body');
+  if (turn) wholeCut(p.mesh, pm.facets, turn, p.mask);
+  const c = buildCell(p, pm), { red } = c;
   timer.stop('assemble');
   if (!red.n) throw new Error('emw: no free unknowns (every edge lies on an electric wall)');
-  const path = p.path ? bandPath(p.path.kPath, p.path.interpolate) : { k: [pm.kSetting.map((v) => v ?? 0)], label: ['k'] as Array<string | null> }, b = pm.lattice.length ? pm.reciprocal() : [], kVec = path.k.map((k) => (b.length ? pm.kFromReduced(k) : [0, 0, 0])), nk = kVec.length;
+  const path = p.path ? bandPath(p.path.kPath, p.path.interpolate) : { k: [turn ? [] : pm.kSetting.map((v) => v ?? 0)], label: ['k'] as Array<string | null> }, b = pm.lattice.length && !turn ? pm.reciprocal() : [], kVec = path.k.map((k) => (b.length ? pm.kFromReduced(k) : [0, 0, 0])), nk = kVec.length;
   const near = !!p.shiftHz && p.shiftHz > 0, sigma = near ? (2 * Math.PI * p.shiftHz! / C0) ** 2 : -c.scale, small = STATIC * c.scale;
   const open: string[] = [], notes: string[] = [], say = (s: string | null): void => { if (s && !open.includes(s)) open.push(s); };
   const emb: { current: Embedding | null } = { current: null }, order = { perm: eliminationOrder(c, p) }, keep = { ...FRESH, emb: null, sym: null, real: null };
@@ -292,7 +334,8 @@ export async function solveEmCell(p: EmCellProblem): Promise<EmCellSolution> {
   const nb = Math.min(...f.map((r) => r.length)), scalars: Solution['scalars'] = {}, fields: FieldData[] = [], fieldSteps: EmBands['fieldSteps'] = [], stepF: number[] = [];
   for (let ki = 0; ki < nk; ki++) {
     f[ki]!.forEach((v, b) => { scalars[bands ? `f_${b}_${ki}` : `f_${b}`] = scalar(v, 'Hz'); });
-    if (!bands) ['x', 'y', 'z'].forEach((x, d) => { scalars[`k${x}`] = scalar(kVec[ki]![d]!, '1/m'); });
+    if (turn) scalars.m = scalar(turn.m, '1');
+    else if (!bands) ['x', 'y', 'z'].forEach((x, d) => { scalars[`k${x}`] = scalar(kVec[ki]![d]!, '1/m'); });
     if (!shown.has(ki)) continue;
     const ph = factors(c.im, c.T, kVec[ki]!), at = factors(c.hIm, c.T, kVec[ki]!);
     picked[ki]!.forEach((x, m) => {
@@ -309,15 +352,15 @@ export async function solveEmCell(p: EmCellProblem): Promise<EmCellSolution> {
   const sol = await makeSolution({
     mesh: p.mesh, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { ...FRESH, module: 'emw-cell', order: p.order, nModes: p.nModes, k: path.k, pec: p.pec, shiftHz: p.shiftHz ?? null, mesh: p.mesh.hash } }),
     fields, steps: { kind: 'eigen', values: Float64Array.from(stepF), unit: 'Hz' }, scalars,
-    stats: { ...FRESH, dof: red.n, nnz: red.pat.nnz, iterations: applications, residual: Math.max(0, ...residual.flatMap((r, i) => r.filter((_, b) => f[i]![b] !== 0))), solver: `Hermitian pencil of one periodic cell, shift-invert block Lanczos, ${factor} (supernodal), gradients removed by projection` }, timer,
+    stats: { ...FRESH, dof: red.n, nnz: red.pat.nnz, iterations: applications, residual: Math.max(0, ...residual.flatMap((r, i) => r.filter((_, b) => f[i]![b] !== 0))), solver: `${turn ? 'symmetric pencil of half the body' : 'Hermitian pencil of one periodic cell'}, shift-invert block Lanczos, ${factor} (supernodal), gradients removed by projection` }, timer,
   });
   attachMesh(sol, p.mesh);
-  notes.push(bands ? `bands: ${nk} wavevectors, ${nb} bands in rising frequency; fields at the named points of the path, in its order` : `eigen: ${nb} modes at the wavevector (${kVec[0]!.map((v) => v.toPrecision(6)).join(', ')}) 1/m`);
+  notes.push(bands ? `bands: ${nk} wavevectors, ${nb} bands in rising frequency; fields at the named points of the path, in its order` : turn ? `eigen: ${nb} modes that ${turn.m % 2 ? 'change sign with' : 'repeat after'} a half turn (m = ${turn.m}); m = ${turn.m % 2 ? 0 : 1} gives the others` : `eigen: ${nb} modes at the wavevector (${kVec[0]!.map((v) => v.toPrecision(6)).join(', ')}) 1/m`);
   if (left) notes.push(`emw: up to ${left} static field(s) at a wavevector are left out: no band ends in them`);
   const out = sol as Solution & { notes?: string[]; normalization?: string };
   out.notes = [...open, ...notes]; out.normalization = EM_CELL_NORMALIZATION;
   markOpen(sol, open);
-  const data: EmBands = { labels: path.label.flatMap((l, index) => (l === null ? [] : [{ index, label: l }])), k: kVec, kReduced: path.k, distance, f, lattice: { a: pm.lattice, b }, fieldSteps };
+  const data: EmBands = { labels: path.label.flatMap((l, index) => (l === null ? [] : [{ index, label: l }])), k: kVec, kReduced: path.k, distance, f, lattice: { a: pm.lattice, b }, fieldSteps, ...(turn ? { turn: { ...FRESH, centre: turn.centre, sectors: 2, m: turn.m } } : {}) };
   Object.assign(sol, { wave2d: { kind: 'emw', field: 'E', study: bands ? 'bands' : 'eigen', bands: data } });
   return Object.assign(sol, { detail: { ...FRESH, residual, gradients: grads, statics, check, divergence } });
 }
@@ -339,9 +382,12 @@ function modeFields(c: Cell, p: EmCellProblem, x: CVec, ph: CVec, at: CVec, step
   const groups = new Map<number, number>(), group = Int32Array.from({ ...FRESH, length: nT }, (_, t) => { if (p.mask && !p.mask[t]) return -1; const i = p.tensors?.of[t] ?? -1, e = i < 0 ? p.epsR[t]! : -1 - i; if (!groups.has(e)) groups.set(e, groups.size); return groups.get(e)!; }), several = groups.size > 1;
   const pair = [re, im].map((v) => { const cell = several ? new Float64Array(3 * k * nT) : undefined; return { ...FRESH, cell, nodal: nodalFields(c.hm, p.order, c.space.tetDofs, v, c.curved, p.mask, cell) }; });
   // the mean over the cells at a node on a side takes in the cells at its images, so that the values repeat exactly with the factors
-  const [R, I] = pair.map((q) => q.nodal) as [Float64Array, Float64Array], root = c.hIm.root, mean = new Float64Array(6 * nn), n = new Uint8Array(nn);
-  for (let v = 0; v < nn; v++) { const o = root[v]!, a = at.re[v]!, b = at.im[v]!; n[o]!++; for (let d = 0; d < 3; d++) { const s = R[3 * v + d]!, t = I[3 * v + d]!; mean[6 * o + d]! += a * s + b * t; mean[6 * o + 3 + d]! += a * t - b * s; } }
-  for (let v = 0; v < nn; v++) { const o = root[v]!; if (n[o]! < 2) continue; const a = at.re[v]! / n[o]!, b = at.im[v]! / n[o]!; for (let d = 0; d < 3; d++) { const s = mean[6 * o + d]!, t = mean[6 * o + 3 + d]!; R[3 * v + d] = a * s - b * t; I[3 * v + d] = a * t + b * s; } }
+  const [R, I] = pair.map((q) => q.nodal) as [Float64Array, Float64Array], root = c.hIm.root, mean = new Float64Array(6 * nn), n = new Uint8Array(nn), over = c.hIm.over;
+  // a half turn also turns the vector: x and y change sign; on the axis only the part that the turn leaves alone stays
+  const flip = (v: number, d: number): number => (over?.[v] && d < 2 ? -1 : 1);
+  if (c.half) for (let v = 0; v < nn; v++) if (c.half.side[v] === 3) for (let d = 0; d < 3; d++) if ((d < 2 ? -1 : 1) * c.half.sign < 0) { R[3 * v + d] = 0; I[3 * v + d] = 0; }
+  for (let v = 0; v < nn; v++) { const o = root[v]!, a = at.re[v]!, b = at.im[v]!; n[o]!++; for (let d = 0; d < 3; d++) { const g = flip(v, d), s = g * R[3 * v + d]!, t = g * I[3 * v + d]!; mean[6 * o + d]! += a * s + b * t; mean[6 * o + 3 + d]! += a * t - b * s; } }
+  for (let v = 0; v < nn; v++) { const o = root[v]!; if (n[o]! < 2) continue; const a = at.re[v]! / n[o]!, b = at.im[v]! / n[o]!; for (let d = 0; d < 3; d++) { const g = flip(v, d), s = g * mean[6 * o + d]!, t = g * mean[6 * o + 3 + d]!; R[3 * v + d] = a * s - b * t; I[3 * v + d] = a * t + b * s; } }
   const parts = pair.map(({ cell, nodal }) => {
     const node = new Float64Array(3 * nn), el = cell ?? null;
     c.old.forEach((o, i) => { for (let d = 0; d < 3; d++) node[3 * o + d] = nodal[3 * i + d]!; });
@@ -373,7 +419,10 @@ function cellReasons(periodic: number, bands: boolean, kPath?: unknown): string[
 export function emCellReadiness(spec: Spec, physicsId: string, study: StudyNode | undefined): string[] {
   const ph = physicsNode(spec, physicsId), bcs = ph.bcs ?? [], bad = bcs.filter((b) => !(EM_CELL_BC_TYPES as readonly string[]).includes(b.type)), out: string[] = [];
   if (bad.length) out.push(`unsupported BC types: ${bad.map((b) => b.type).join(', ')} (eigen and bands studies of emw support ${EM_CELL_BC_TYPES.join(', ')})`);
-  if (bcs.some((b) => b.type === 'periodic' && (b.settings as { m?: unknown } | undefined)?.m !== undefined)) out.push('emw: a sector with an azimuthal number m is not supported');
+  const sides = bcs.filter((b) => b.type === 'periodic'), half = sides.filter((b) => (b.settings as { m?: unknown } | undefined)?.m !== undefined);
+  for (const b of half) { const m = quantityOf(spec, (b.settings as { m: unknown }).m, `${b.id}.m`); if (m !== 0 && m !== 1) out.push(`emw: periodic condition '${b.id}': m = ${m}; for half a body m is 0 (the field repeats after a half turn) or 1 (it changes sign)`); }
+  if (half.length && sides.length > 1) out.push('emw: a half turn (periodic condition with m) takes no further periodic condition');
+  if (half.length && study?.type === 'bands') out.push('emw: a half turn (periodic condition with m) belongs to eigen studies, not to bands');
   if (spec.geometry && (spec.geometry as { dim?: number }).dim !== 3) out.push('emw needs a 3D geometry');
   return [...out, ...cellReasons(bcs.filter((b) => b.type === 'periodic').length, study?.type === 'bands', (study?.settings as { kPath?: unknown } | undefined)?.kPath)];
 }
@@ -417,7 +466,7 @@ export async function runEmCell(ctx: RunContext): Promise<Solution> {
   const order = ((physicsNode(ctx.spec, ctx.physicsId).settings as { order?: number } | undefined)?.order ?? 2) as 1 | 2, bcs = bcsOf(ctx.spec, ctx.physicsId);
   return solveEmCell({ ...FRESH,
     mesh: ctx.mesh, order, epsR: eps, muR: mu, mask, ...(tensors ? { tensors } : {}), pec: bcs.filter((b) => b.type === 'pec').flatMap((b) => b.select),
-    periodic: bcs.filter((b) => b.type === 'periodic').map((b) => ({ id: b.id, select: b.select, ...(b.settings?.k !== undefined ? { k: quantityOf(ctx.spec, b.settings.k, `${b.id}.k`) } : {}) })),
+    periodic: bcs.filter((b) => b.type === 'periodic').map((b) => ({ id: b.id, select: b.select, ...(b.settings?.k !== undefined ? { k: quantityOf(ctx.spec, b.settings.k, `${b.id}.k`) } : {}), ...(b.settings?.m !== undefined ? { m: quantityOf(ctx.spec, b.settings.m, `${b.id}.m`) } : {}) })),
     ...(bands ? { ...FRESH, path: { ...FRESH, kPath: s.kPath ?? [], interpolate: s.interpolate ?? 4 }, nModes: s.nBands ?? 8 } : eigenStudy(ctx)), spec: ctx.spec, signal: ctx.signal, progress: ctx.progress,
   });
 }

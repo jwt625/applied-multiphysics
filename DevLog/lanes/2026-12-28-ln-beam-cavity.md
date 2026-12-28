@@ -19,3 +19,19 @@ Lane started 2026-12-28 13:41 PST. Follows `2026-12-28-ln-mirror-cell.md`.
 | search from below against search at a frequency; iterative against direct | each other | under 1e-8; 1e-7 |
 - Checks: complete suite 273 files, 1843 tests, 0 failed; 506 web tests; types 0; daily regression 11 papers, 8 the same, 3 within the allowed difference, 0 moved.
 - Correction after the first checks: the closed box refused the library index of a crystal (only stated permittivities worked). It now reads both indices at the search frequency; test added.
+
+### 2026-12-28 13:59 PST, half turn about the film normal
+- Condition: `periodic` with `m` on the whole cut through the axis. Two sides on one line are a half turn about the middle of that line; the drawing needs a corner there. m = 0: the field repeats after the turn, m = 1: it changes sign.
+- Mesh: `turnedSides` takes two sectors; both sides get the same nodes and diagonals as for other sectors.
+- Light: an edge or a face and its image have one unknown up to the sign; on the axis the field along it is held for m = 1. Real matrices, direct solver.
+- Vibrations with a potential: x and y change sign with the turn. With the crystal axis X along the turn (three-fold group 3m) the turn reverses only the piezoelectric tensor, so the potential takes the opposite sign of the motion. This is read from the tensors; a crystal that the turn changes in another way is refused.
+- A plain solid with m = 1 may now reach the axis when there are two sectors.
+- Refused: other sectors for light and with a potential, bands and frequency studies, further periodic conditions, absorbing layers, terminals without a given voltage, a cut that is selected in part.
+- Drawing: an array of two copies gives the whole. The potential is refused there when its sign differs from that of the motion.
+
+| Test (beam with two unlike halves, a hole, air, crystal at 135 degrees) | Whole body | Difference |
+|---|---|---|
+| light, both classes, 8 waves each | mesh of the half and its turned copy | under 1e-8 |
+| vibrations with potential, 10 modes each, 2 + 4 motions without strain | the same | under 1e-7 |
+| plain solid | the same | under 1e-7 |
+- Checks: complete suite 275 files, 1850 tests, 1 failed (a record without `...FRESH` in `coupled/periodic.ts`, corrected, that test and those of the half turn and of periodic piezoelectric bodies pass after it); daily regression 11 papers, 0 moved.
