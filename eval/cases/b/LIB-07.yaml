@@ -1,0 +1,45 @@
+# LIB-07: Silicon cantilever, first bending frequency
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-07
+class: b
+title: Silicon cantilever, first bending frequency
+status: unvalidated
+untestable_reason: null
+physics:
+- solid-modal
+dimension: 3D
+units: SI
+references:
+- id: f_bend_1
+  quantity: First bending frequency
+  metric_id: f_bend_1
+  value: 687942.4666302594
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: Euler-Bernoulli beam, clamped at one end
+    locator: Euler-Bernoulli beam, clamped at one end
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: f_0
+reference_results: []
+spec:
+  sim: sims/silicon-cantilever-vibration.yaml
+  study: modes
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

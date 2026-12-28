@@ -3,8 +3,11 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.9 - 2026-12-27
 
+- Every compared model shows how accurate it is: how many of its values are within 0.1 % (green), 1 % (yellow) and 10 % (orange) of the reference, and by how much the others are off (red). The hover card lists the simulated value, the reference and the error; the "i" beside the filters states the rule.
+- More models are compared: with formulas, exact solutions and published values. A model that is not says why.
+- The library filter for the result is now a filter for the accuracy, by the worst value of a model.
 - Result datasets build on each other: an array, a mirror or a revolution, then cut planes, cut lines, points, plots and evaluations on the whole body.
 - One click for what usually goes together: repeat periodic cells, revolve an axisymmetric section, mirror to the full body. A second click takes it away again.
 - Cut planes through 3D and revolved bodies are drawn, and results say whose values they show where a cut lies on the border of two materials.

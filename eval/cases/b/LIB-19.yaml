@@ -1,0 +1,45 @@
+# LIB-19: Heat-spreading plate, NAFEMS T4
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-19
+class: b
+title: Heat-spreading plate, NAFEMS T4
+status: unvalidated
+untestable_reason: null
+physics:
+- heat-cond
+dimension: 2D
+units: SI
+references:
+- id: T_E
+  quantity: Temperature at point E
+  metric_id: T_E
+  value: 18.253756537134215
+  unit: degC
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: exact series for NAFEMS test T4
+    locator: exact series for NAFEMS test T4
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: T_E
+reference_results: []
+spec:
+  sim: sims/heat-plate-fin.yaml
+  study: std1
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

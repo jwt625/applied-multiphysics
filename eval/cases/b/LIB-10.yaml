@@ -1,0 +1,63 @@
+# LIB-10: Open silicon ring, order 11
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-10
+class: b
+title: Open silicon ring, order 11
+status: unvalidated
+untestable_reason: null
+physics:
+- optics-modes
+dimension: 2D
+units: SI
+references:
+- id: f
+  quantity: Resonance frequency
+  metric_id: f
+  value: 189090795908306.22
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: exact complex resonance of a ring (Bessel and Hankel functions)
+    locator: exact complex resonance of a ring (Bessel and Hankel functions)
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: f_0
+- id: Q
+  quantity: Quality factor
+  metric_id: Q
+  value: 33189.80204593147
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: exact complex resonance of a ring (Bessel and Hankel functions)
+    locator: exact complex resonance of a ring (Bessel and Hankel functions)
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: Q_0
+reference_results: []
+spec:
+  sim: sims/open-ring-resonator.yaml
+  study: s
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'
