@@ -18,7 +18,7 @@ export const LOAD_RESIDUAL = ['Heat balance', 'residual over load'] as const;
 export const MODE_RESIDUAL = 'residual over the eigenvalue';
 export const FIRST_RESIDUAL = ['Heat balance', 'residual over the first one'] as const;
 
-type Head = Pick<ConvergenceCurve, 'kind' | 'name' | 'quantity' | 'unit'>;
+type Head = Pick<ConvergenceCurve, 'kind' | 'name' | 'quantity' | 'unit' | 'along'>;
 
 export class Track {
   readonly curve: ConvergenceCurve;

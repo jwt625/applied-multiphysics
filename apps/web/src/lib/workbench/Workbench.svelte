@@ -61,7 +61,7 @@
 	import Plot1D from '../gfx/Plot1D.svelte';
 	import ConvergenceTab from './ConvergenceTab.svelte';
 	import { drawn, ended, FIRST, growing, picked, PLOT_AFTER_MS, started, type Front, type FrontView } from '../state/front';
-	import { growsWith } from '../results/plot-data';
+	import { firstGrowing, growsLive, growsWith } from '../results/plot-data';
 	import { setCameraPreset } from '../gfx/camera';
 	import { addMenu, addPatch, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch, type MenuEntry } from '../results/plot-ops';
 	import { nodeActions, nodeYaml, siblingsOf, type TreeAction } from '../state/node-actions';
@@ -317,7 +317,8 @@
 	});
 	// its convergence plot comes to the front of the graphics panel while it runs, the result when it is solved or when
 	// the shown curve over a sweep has its first point
-	const drawable = $derived(s?.status === 'solving' && s.convergence.length > 0);
+	// points of direct solves come together with the values of the study: they take the panel only when no line plot grows with those
+	const drawable = $derived(s?.status === 'solving' && (s.convergence.some((c) => c.kind !== 'direct') || (s.convergence.length > 0 && !!s.live && !!s.activeParams && !firstGrowing(s.model.data, s.live, s.activeParams))));
 	$effect(() => {
 		if (!drawable) return;
 		const t = setTimeout(() => {
@@ -327,7 +328,23 @@
 		}, Math.max(0, PLOT_AFTER_MS - (performance.now() - untrack(() => s!.runStart))));
 		return () => clearTimeout(t);
 	});
-	const grows = $derived.by(() => s?.status === 'solving' && show1d && growsWith(s.model.data, g1, s.sweep));
+	// values per frequency: when the plot in view does not grow with them, the first line plot that does takes the panel, and
+	// the one in view before comes back with the solution
+	let before: { pane: '2d' | '1d'; plot1d: string | null; ours: string } | null = null;
+	$effect(() => {
+		const l = s?.live, p = s?.activeParams;
+		if (!l || !p || s?.status !== 'solving') return;
+		const t = setTimeout(() => {
+			if (!front.follow || before || (show1d && growsLive(s!.model.data, g1, l, p))) return;
+			const id = firstGrowing(s!.model.data, l, p);
+			if (!id) return;
+			before = { pane, plot1d, ours: id };
+			place(id, 'plot1d');
+			toGraphics();
+		}, Math.max(0, PLOT_AFTER_MS - (performance.now() - untrack(() => s!.runStart))));
+		return () => clearTimeout(t);
+	});
+	const grows = $derived.by(() => s?.status === 'solving' && show1d && (growsWith(s.model.data, g1, s.sweep) || (!!s.activeParams && growsLive(s.model.data, g1, s.live, s.activeParams))));
 	$effect(() => { if (grows) front = growing(untrack(() => front)); });
 	let wasSolving = false;
 	$effect(() => {
@@ -335,6 +352,8 @@
 		if (st === 'solving') { wasSolving = true; return; }
 		if (!wasSolving) return;
 		wasSolving = false;
+		if (before && !untrack(() => s!.live) && untrack(() => plot1d === before!.ours && pane === (split ? before!.pane : '1d'))) ({ pane, plot1d } = before);
+		before = null;
 		untrack(() => { front = ended(front, s!.stopped ? 'stopped' : st === 'solved' ? 'solved' : 'failed', s!.convergence.length > 0); });
 	});
 
@@ -418,6 +437,7 @@
 	/** show a plot group: 2D drawn by Graphics (Results mode), 1D in the 1D view and 3D groups in the graphics pane */
 	function show(id: string, type: string) {
 		look('result');
+		before = null;
 		place(id, type);
 	}
 	function place(id: string, type: string) {

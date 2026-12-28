@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import type { ConvergenceCurve, ConvergencePart, RunContext, Solution } from '@amp/spec/types';
 import { parseSpecText } from '@amp/spec';
 import { physicsRegistry, prepareRun, runStudy } from '@amp/physics';
-import { countEnd, CurveFeed, curvesCsv, curveSeries, DRAW_MS, endAtData, inSlots, joinParts, missedKinds, widen, yLabelOf, type CurveView } from '../src/lib/state/convergence.ts';
+import { axesOf, CurveFeed, curvesCsv, curveSeries, DRAW_MS, inSlots, joinParts, missedKinds, yLabelOf, type CurveView } from '../src/lib/state/convergence.ts';
 import { MAX_POINTS, MODES_SHOWN, modeSearch, Recorder, recording, track } from '../../../packages/physics/src/common/convergence.ts';
 
 const sim = (id: string) => parseSpecText(readFileSync(new URL(`../../../sims/${id}.yaml`, import.meta.url), 'utf8'), physicsRegistry()).data as unknown as { studies: Array<{ id: string; type: string; physics: string[] }> };
@@ -79,7 +79,7 @@ test('mode search: further values share a curve, a new shift goes on, and only m
 	assert.deepEqual([two!.x, two!.solves[0]!.ok], [[4, 8], false]);
 	assert.deepEqual([rest!.name, rest!.x, rest!.y], ['Other modes', [8], [0.7]]);
 	const s = curveSeries(one!, (x) => x, false);
-	assert.equal(s.where(0), 'search 1 of 2, tolerance 1e-6');
+	assert.equal(s.where(0), 'search 1 of 2, threshold 1e-6');
 	await recording(rec, async () => { modeSearch({ modes: 90, tol: 1e-6 }); return {}; }, () => false);
 	assert.equal(rec.tracks.length, MODES_SHOWN + 1);
 	assert.equal(modeSearch({ modes: 1, tol: 1 }), null);
@@ -122,7 +122,7 @@ test('pieces, tolerance and the table', () => {
 	const c: ConvergenceCurve = { kind: 'linear', name: 'GMRES', physics: 'em', quantity: 'residual over right side', unit: '1', x: [1, 2, 3], y: [1, 0.1, 1], solves: [{ from: 0, tol: 0.1, ok: true, at: 'f = 1, 2 GHz' }, { from: 2, tol: 0.1, ok: false }] };
 	const s = curveSeries(c, () => 'Waves', true);
 	assert.deepEqual([s.name, s.x, s.tol.y, s.missed.x], ['Waves: GMRES', [1, 2, NaN, 3], [0.1, 0.1, 0.1, 0.1], [3]]);
-	assert.deepEqual([s.where(1), s.where(3)], ['solve 1 of 2, f = 1, 2 GHz, tolerance 0.1', 'solve 2 of 2, tolerance 0.1, not reached']);
+	assert.deepEqual([s.where(1), s.where(3)], ['solve 1 of 2, f = 1, 2 GHz, threshold 0.1', 'solve 2 of 2, threshold 0.1, not reached']);
 	assert.equal(yLabelOf([c]), 'residual over right side');
 	assert.equal(curvesCsv([c], () => 'Waves').split('\n')[1], 'Linear iterations,Waves,GMRES,residual over right side,1,1,"f = 1, 2 GHz",1,1,0.1,yes');
 });
@@ -164,21 +164,33 @@ test('feed: one point of a sweep is followed to its end, and no point comes back
 	feed.stop();
 });
 
-test('after the run the axis ends at the data, the same for every point of a sweep', () => {
-	const c = (n: number, kind: ConvergenceCurve['kind']): ConvergenceCurve => ({ kind, name: 'a', quantity: 'r', unit: '1', x: [1, n], y: [1, 0.1], solves: [] });
-	const r = { modes: { x: [0, 200] as [number, number], y: [0.1, 1] as [number, number] } }, points = new Map([[0, [c(50, 'modes')]], [1, [c(100, 'modes'), c(900, 'linear')]]]);
-	assert.deepEqual(endAtData(r, points), { modes: { x: [0, 102], y: [0.1, 1] } });
-	assert.deepEqual(endAtData(r, new Map()), r);
-	points.get(0)![0]!.solves.push({ from: 0, tol: 1, ok: false });
-	assert.deepEqual([...missedKinds(points)], ['modes']);
+test('plots of the run in which a solve missed its threshold', () => {
+	const c: ConvergenceCurve = { kind: 'modes', name: 'a', quantity: 'r', unit: '1', x: [1, 9], y: [1, 0.1], solves: [{ from: 0, tol: 1, ok: false }] };
+	assert.deepEqual([...missedKinds(new Map([[0, [c]]]))], ['modes']);
 });
 
-test('axes grow in decades and rounded counts', () => {
-	assert.deepEqual([1, 10, 11, 21, 51, 100, 101, 12000].map(countEnd), [10, 10, 20, 50, 100, 100, 200, 20000]);
-	const a = widen(undefined, 1, 30)!;
-	assert.deepEqual(a, { x: [0, 10], y: [10, 100] });
-	assert.equal(widen(a, 7, 50), a);
-	assert.deepEqual(widen(a, 12, 3e-4), { x: [0, 20], y: [1e-4, 100] });
-	assert.deepEqual(widen(undefined, 1, 100), { x: [0, 10], y: [100, 1000] });
-	assert.equal(widen(a, 3, 0), a);
+test('the axes fit the points; a threshold belongs to them only when it is near', () => {
+	const y = (lo: number, hi: number, ...tol: number[]) => axesOf({ x: [1, 9], y: [lo, hi], ...(tol.length ? { tol: [Math.min(...tol), Math.max(...tol)] as [number, number] } : {}) }).y.map((v) => Number(v.toPrecision(3)));
+	assert.deepEqual(y(1e-15, 1e-13, 1e-8), [1e-15, 1e-13], 'far above');
+	assert.deepEqual(y(1e-5, 1, 1e-8), [1e-5, 1], 'far below');
+	assert.deepEqual(y(5e-8, 1, 1e-8), [1e-8, 1], 'near: the curve comes down to it');
+	assert.deepEqual(y(5e-8, 1, 1e-14, 1e-8), [1e-8, 1], 'only the near one of two');
+	assert.deepEqual(y(1e-14, 1e-14, 1e-8), [7.08e-15, 1.41e-14], 'one value stands in the middle of a factor of two');
+	const [lo, hi] = y(1e-14, 1.001e-14);
+	assert.ok(hi! / lo! > 1.99, 'rounding does not fill the plot');
+	const x = (r: [number, number], along?: Parameters<typeof axesOf>[0]['along']) => axesOf({ x: r, y: [1, 1], ...(along ? { along } : {}) }).x;
+	assert.deepEqual([x([1, 1]), x([1, 50])], [[0, 2.04], [0, 51]], 'counts start at 0 and end at the last one');
+	const f = { name: 'frequency', unit: 'Hz', from: 100, to: 300 };
+	assert.deepEqual([x([200, 200], f), x([200, 300], f), x([200, 200], { ...f, from: 200, to: 200 })], [[190, 210], [196, 304], [190, 210]]);
+});
+
+test('during a run the axes only grow, also when the points come out of order and from several sweep points', () => {
+	let view: CurveView | null = null;
+	const feed = new CurveFeed('s', (v) => (view = v)), head = { kind: 'direct' as const, name: 'Direct solve', quantity: 'r', unit: '1', along: { name: 'frequency', unit: 'Hz', from: 100, to: 300 } };
+	const spans = [[200, 3e-15], [300, 5e-15], [100, 4e-15]].map(([x, y], k) => { feed.take([{ index: 0, head, from: k, x: [x!], y: [y!], solvesFrom: k, solves: [{ from: k, tol: 1e-8, ok: null }] }]); feed.flush(); return view!.extents.direct!; });
+	assert.deepEqual(spans.map((s) => s.x), [[200, 200], [200, 300], [100, 300]]);
+	assert.deepEqual([spans[2]!.y, spans[2]!.tol], [[3e-15, 5e-15], [1e-8, 1e-8]]);
+	const d = curveSeries(view!.points.get(-1)![0]!, (id) => id, false);
+	assert.deepEqual([d.x, d.tol, d.where(1)], [[200, 300, 100], { x: [100, 300], y: [1e-8, 1e-8] }, 'solve 2, threshold 1e-8']);
+	feed.stop();
 });

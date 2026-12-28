@@ -3,6 +3,12 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Studies at several frequencies or angles show their line plot while they solve, with a point for each frequency as soon as it is done. A field in view comes back when the run is over. The Convergence tab has a point for each direct solve: the relative residual after it.
+- The axes of a plot follow its points while they come in. Convergence plots zoom in on the values; a threshold far outside of them is an arrow at the edge.
+- Line plots over frequency have their axis in kHz, MHz, GHz or THz.
+
 ## 0.2.15 - 2026-12-28
 
 Three new models: two planar microwave filters, one of square pixels and one with rounded outlines, and a lithium niobate plate in water that turns sound into a voltage. New in the solvers: solids in a fluid at given frequencies, and frequency sweeps from a few full solutions. Sketches can take a pattern of pixels.
