@@ -28,9 +28,10 @@ let told: ((n: number, bytes: number) => void) | null = null;
 export const tellFactor = (n: number, bytes: number): void => told?.(n, bytes);
 
 /** Run `solve` (`complex`: factors of two doubles per entry, all frequency studies); `tell` hears of every larger estimate above MEMORY_NOTE_BYTES before that factor is computed. */
-export async function withMemoryEstimate<T extends { notes?: string[] }>(o: { hint: string | null; complex?: boolean; tell?: (text: string) => void; from?: number }, solve: () => Promise<T>): Promise<T> {
-  let worst = 0, note = '';
+export async function withMemoryEstimate<T extends { notes?: string[]; stats?: { factorBytes?: number } }>(o: { hint: string | null; complex?: boolean; tell?: (text: string) => void; from?: number }, solve: () => Promise<T>): Promise<T> {
+  let worst = 0, note = '', factor = 0;
   const hear = (n: number, own: number, solver?: string): void => {
+    factor = Math.max(factor, own);
     const base = resident(), total = own + (base ?? 0);
     if (total <= worst || (o.from === undefined && own < total / 4) || total < (o.from ?? MEMORY_NOTE_BYTES)) return;
     worst = total;
@@ -44,6 +45,7 @@ export async function withMemoryEstimate<T extends { notes?: string[] }>(o: { hi
   try {
     const sol = await solve();
     if (note && !(sol.notes ?? []).some((x) => x.startsWith('memory: about'))) sol.notes = [...(sol.notes ?? []), note];
+    if (factor && sol.stats) sol.stats.factorBytes = factor;
     return sol;
   } finally { onSymbolic(before); told = outer; }
 }

@@ -16,7 +16,9 @@ if [ "$v" != "$old" ]; then
   git merge-base --is-ancestor origin/main HEAD || { echo "stop: main moved; a release is built from the newest main"; exit 1; }
   git show "HEAD:CHANGELOG.md" | grep -q '^## Unreleased' && { echo "stop: move the Unreleased entries under $v first"; exit 1; }
 fi
-gh pr checks "$pr" --watch --interval 15 >/dev/null 2>&1 || { gh pr checks "$pr" | cut -f1,2; echo "stop: a check did not pass"; exit 1; }
+# the watch only waits; its exit code is 0 also for a cancelled job
+gh pr checks "$pr" --watch --interval 15 >/dev/null 2>&1
+"$(dirname "$0")/checks-passed.sh" "$pr" "$h" || exit 1
 gh pr merge "$pr" --squash --match-head-commit "$h" || exit 1
 m=$(gh pr view "$pr" --json mergeCommit -q .mergeCommit.oid); [ -n "$m" ] || { echo "stop: no merge commit"; exit 1; }
 # the merged branch goes from GitHub at once; worktree and local branch: clean-merged.sh

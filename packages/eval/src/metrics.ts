@@ -120,11 +120,23 @@ export function convergenceRateFit(h: number[], err: number[]): RateFit {
   return { ...FRESH, rate, log_c: my - rate * mx, r2, n, pairwise };
 }
 
-export interface ObservedOrder { p: number | null; reason?: 'too_few_levels' | 'oscillatory' | 'no_change' | 'not_converged'; iterations?: number }
+export interface ObservedOrder { p: number | null; reason?: 'too_few_levels' | 'oscillatory' | 'no_change' | 'growing' | 'not_converged'; iterations?: number }
+/** The reasons of observedOrder in plain words. */
+export const NO_ORDER: Readonly<Record<NonNullable<ObservedOrder['reason']>, string>> = {
+  too_few_levels: 'an order needs three meshes',
+  oscillatory: 'the value goes up and down with the mesh',
+  no_change: 'the value does not change between two meshes',
+  growing: 'the change of the value does not shrink as the mesh gets finer, so there is no limit to extrapolate to',
+  not_converged: 'no order fits the three meshes',
+};
 
 /**
  * Observed order from the three finest levels (values f and sizes h ordered coarse -> fine, any ratios).
  * Celik et al. 2008 eqs. 3a-3c, fixed-point iteration for non-constant refinement ratio.
+ * Added to the paper: a sequence whose change does not shrink has no order (`growing`). Eq. 3a takes the absolute value
+ * of the logarithm, so changes 1, 2, 4 would get the order of 4, 2, 1 and a false extrapolated value. For
+ * f = f0 + C h^p the ratio e32 / e21 rises with p and is ln r32 / ln r21 at p = 0 (f = f0 + C ln h, which has no limit);
+ * at or below that ratio no p > 0 exists. The margin 1e-9 covers round-off at p = 0.
  */
 export function observedOrder(f: number[], h: number[]): ObservedOrder {
   if (f.length < 3 || h.length !== f.length) return { p: null, reason: 'too_few_levels' };
@@ -135,6 +147,7 @@ export function observedOrder(f: number[], h: number[]): ObservedOrder {
   if (e21 === 0 || e32 === 0) return { p: null, reason: 'no_change' };
   const s = Math.sign(e32 / e21);
   if (s < 0) return { p: null, reason: 'oscillatory' };
+  if (e32 / e21 <= (Math.log(r32) / Math.log(r21)) * (1 + 1e-9)) return { p: null, reason: 'growing' };
   let p = Math.abs(Math.log(Math.abs(e32 / e21))) / Math.log(r21);
   for (let it = 1; it <= 500; it++) {
     const q = Math.log((r21 ** p - s) / (r32 ** p - s));
@@ -149,7 +162,7 @@ export function observedOrder(f: number[], h: number[]): ObservedOrder {
 export interface Richardson {
   levels: number;
   p_obs: number | null;
-  p_obs_reason?: string;
+  p_obs_reason?: NonNullable<ObservedOrder['reason']>;
   p_used: number | null;
   f_fine: number;
   f_ext: number | null;
@@ -163,13 +176,14 @@ export interface Richardson {
 /**
  * Richardson extrapolation from the two finest levels with order p: observed from three levels when available,
  * else `assumedOrder`. Safety factor default 1.25 with an observed order (3+ levels), 3.0 with an assumed order
- * (Roache 1994 two-grid recommendation), unless given.
+ * (Roache 1994 two-grid recommendation), unless given. A growing sequence is not extrapolated, not even with an
+ * assumed order.
  */
 export function richardson(f: number[], h: number[], opts: { assumedOrder?: number; fs?: number } = {}): Richardson {
   const n = f.length;
   const fFine = f[n - 1]!;
   const oo = observedOrder(f, h);
-  const p = oo.p ?? opts.assumedOrder ?? null;
+  const p = oo.p ?? (oo.reason === 'growing' ? null : opts.assumedOrder ?? null);
   const fs = opts.fs ?? (oo.p !== null ? 1.25 : 3.0);
   const base: Richardson = { levels: n, p_obs: oo.p, ...(oo.reason ? { p_obs_reason: oo.reason } : {}), p_used: p, f_fine: fFine, f_ext: null, r: null, rel_change_last: null, gci_fine: null, u_abs: null, fs };
   if (n < 2 || p === null) return base;
@@ -337,7 +351,7 @@ export interface RichardsonRuleResult extends Richardson { available: boolean; r
 /**
  * Richardson extrapolation accepted only when the observed order (three finest levels, Celik et al. 2008) lies
  * within `band` of the theoretical order: |p_obs / p_theory - 1| <= band (default 0.25, i.e. p_obs in [1.5, 2.5]
- * for p_theory = 2). Otherwise, and for oscillatory, non-converging or flat sequences, the result is
+ * for p_theory = 2). Otherwise, and for oscillatory, growing, non-converging or flat sequences, the result is
  * `available: false` with the reason, and the caller gates on the finest level instead (never on f_ext). Without a
  * theoretical order the observed order is accepted and the reason says it was not checked.
  * values f and sizes h ordered coarse -> fine.
@@ -351,7 +365,7 @@ export function richardsonRule(f: number[], h: number[], opts: RichardsonRuleOpt
       return { ...ri, available: ri.f_ext !== null, reason: `2 levels: order assumed ${opts.expectedOrder}, not observed`, order_ratio: null, band };
     }
     const ri = richardson(f, h, { ...(opts.fs !== undefined ? { fs: opts.fs } : {}) });
-    return { ...ri, available: false, reason: `order not observed (${oo.reason})`, order_ratio: null, band };
+    return { ...ri, available: false, reason: `order not observed (${oo.reason}${oo.reason === 'growing' ? `: ${NO_ORDER.growing}` : ''})`, order_ratio: null, band };
   }
   const ri = richardson(f, h, { ...(opts.fs !== undefined ? { fs: opts.fs } : {}) });
   if (opts.expectedOrder === undefined) return { ...ri, available: ri.f_ext !== null, reason: 'no theoretical order: observed order not checked', order_ratio: null, band };

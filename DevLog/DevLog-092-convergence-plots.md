@@ -51,7 +51,7 @@ Tab "Convergence" beside Progress, only when the shown run has a curve. Up to th
 ## 5. Phases
 | phase | content | what a visitor gets | state |
 |---|---|---|---|
-| 1 | nonlinear, iterative linear, time steps; live and kept | why a solve is slow or fails, and at which step | this branch |
+| 1 | nonlinear, iterative linear, time steps; live and kept | why a solve is slow or fails, and at which step | done |
 | 2 | voltage ramp, start values of the semiconductor, eigenvalue searches (residual per wanted value and restart) | the same for diodes and modes | after a go |
 | 3 | map or curve over a sweep: iterations or final residual over one or two parameters | where in the parameter range the solver struggles | after a go |
 | 4 | mesh convergence of any evaluated quantity against cell size or unknowns, with the observed order and the extrapolated value, on the rule of accuracy.ts | how far the number still is from the exact one | after a go |
@@ -59,7 +59,7 @@ Tab "Convergence" beside Progress, only when the shown run has a curve. Up to th
 ## 6. Questions, with a recommendation
 1. Count iterations through the whole run, or restart at 0 for every solve? Recommended and built: through the run, so that time steps and voltage steps follow each other; each solve is a separate piece of line.
 2. Show the inner linear solves of a nonlinear solve? Recommended and built: yes, in the plot of the linear solves.
-3. Next phase: recommended 4 (mesh convergence), since it says something about the result and not only about the solver.
+3. Next phase: decided 2026-12-27: 4 (mesh convergence), then 2, then 3.
 4. Keep the curves of all points of a sweep? Recommended and built: yes, they are small.
 
 ## 7. Progress
@@ -67,5 +67,142 @@ Tab "Convergence" beside Progress, only when the shown run has a curve. Up to th
 - 2026-12-27 21:04 phase 1 checked. In the browser at 1440 and 390 px: nafems-t2, silicon-diode (sweep, and at 40 V, where no solution is found: curves kept, cross at the failed solve), coax-to-wr10-launcher (also cancelled: curve kept), nafems-t3, microactuator-legs-in-gas; no page errors.
 - Tests: web 434, core 103, spec 74, physics 560, none failed.
 - Cost, before and after, on a busy machine: nafems-le10 153.4 and 151.4 ms (median of 200 each), microactuator-legs-in-gas 888.7 and 892.9 ms (20), silicon-diode 439.9 and 442.4 ms (40). The fields are the same bit for bit. The record itself takes 0.07 microseconds per iteration.
-- Not covered: a study solved from inside a results plot ("Solve this study") runs outside the workbench run and shows no curve.
+- Correction, 2026-12-27 21:11: "Solve this study" in a results plot was listed here as not covered. That was wrong and had not been tried: the button starts the normal run and feeds the tab. Tried with microactuator-legs-in-gas (study with_gas, from the plot after study no_gas, which is solved directly and has no curve).
 - 2026-12-27 21:07 merged with 0.2.10. Web tests 440, none failed; daily regression 11 the same, 0 moved; the browser cases above repeated on the merged build. The merge brought no change of the engine, so its tests were not run again.
+
+## 8. Phase 4, plan: mesh convergence of an evaluated value (2026-12-27 21:11)
+
+### What the visitor gets
+In the Convergence tab: a second view, "Mesh", beside "Iterations". Choose a value, see what the levels will cost, start. Two plots: the error against the extrapolated value (log-log) and the value itself, each against element size or unknowns (switch). Below: observed order, extrapolated value, estimated error of the finest level, or the reason why there is none. The model's reference value, if it has one, is a line in the plot of the value. CSV of all levels.
+
+The view must be reachable without a curve of iterations, so the tab is then also there for a solved study with a direct solver.
+
+### What exists and is used
+| part | where | use |
+|---|---|---|
+| nested levels: the model's mesh, each cell split, new boundary nodes on the exact curve | physics/prepare.ts, `hFactor` 1, 1/2, 1/4 ... | as is; no second refinement |
+| sequence of solves in a second worker, stopped by any edit | session.svelte.ts `refine` (Play views) | the loop is taken out into one function with two callers; Play keeps its behaviour |
+| level record, modes followed by nearest frequency and azimuthal order | post/accuracy.ts `LevelRecord`, `levelValues`, `series` | extended from one headline to several named values |
+| observed order, extrapolation, error of the finest level | eval metrics.ts `richardsonRule`, `observedOrder` | as is, with the checks below in front of it |
+| values of evaluation groups | results tables, as in sweep-evals.ts | every number in the table of the study |
+| reference values | paired evaluation case, `caseConvergence` | line, only where value and unit match |
+
+All values of a level are stored at once: changing the value needs no new solve.
+
+### Levels
+- 1, 1/2, 1/4 of the model's element size; 1/8 when the visitor asks and it fits. Three levels give one order; four give two, which can confirm each other.
+- Meshes that do not nest (hexahedra, some solids; layers with a fixed number of slices): prepareRun says so in its notes. The values are shown, no order.
+- Time studies: the time step has its own error, which does not shrink with the cells. The evaluation cases scale it (`dtFactor`). First version: the step stays as in the model, the page says so, and no order is printed. Scaling it is question 3.
+- A parametric study: its inner study at the shown point.
+
+### Cost, before the start
+- Unknowns: times 2^dim per level (4 in 2D, 8 in 3D), from the solved level 1.
+- Memory: size of the factor of level 1, which the solver knows but does not hand on today (memory.ts reports only above 1 GiB). It is to be added to the statistics of the solution. Growth per halving, measured 2026-12-27 on eight models: the factor grows 4.8 to 5.3 times in 2D and 18.6 to 20 times in 3D. That is more than nested dissection promises for large meshes (N log N, N^(4/3)), which was the first plan. Used: exponents 1.2 and 1.5 of the unknowns, and 3 kB (2D) or 8 kB (3D) per unknown for all else (measured 1 to 4 and 5 to 8).
+- Limit 2 GB per page, with the mesh and the results counted. A level above it is left out, with its estimate shown. The cap of 1 million unknowns of the Play views stays as a second limit.
+- While it runs: the solver states its real size before it computes a factor. If that is above the limit, the worker is ended there and the levels so far stay.
+- Time: from the measured time of the levels so far and the same growth laws, shown as a range. Below about 10 s nothing is shown.
+
+### When no order is printed
+Checked in this order; the values and the plot of the value are always shown.
+| finding | words on the page |
+|---|---|
+| fewer than 3 levels | An order needs three meshes. |
+| meshes do not nest | The meshes are not refinements of each other. |
+| no change between levels | The value does not change with the mesh: nothing to extrapolate. (Also when the changes are at the level of round-off or of the solver tolerance.) |
+| changes of both signs | The value goes up and down with the mesh. |
+| the last change is as large as the one before, or larger | The value keeps growing with a finer mesh. At a sharp corner or edge it has no limit. |
+| 4 levels, two orders that differ by more than 25 % | The order is not settled yet. |
+| a mode has no partner on another level | The mode cannot be followed through the meshes. |
+
+The fifth check is new and needed: `observedOrder` takes the absolute value of the logarithm, so a stress that grows without limit at a sharp corner (changes 1, 2, 4 ...) would be given a positive order and a false extrapolated value. A test holds this case. The function in the evaluation harness is not changed in this phase, since graded results use it; whether it should be is question 2.
+
+A corner can also leave a clean but low order, for example 4/3 for the capacitance of a line with square edges (case PK-07). That is a true order and is printed. When it is below the order of the elements the page adds that a corner or edge limits it.
+
+With three levels the two finest define the extrapolated value and the third the order: the three points lie on a line by construction. The page says "from three meshes" and does not present the straight line as evidence.
+
+### Tests
+| model | value | known answer | expected |
+|---|---|---|---|
+| nafems-t4 (heat) | temperature at E | no closed form: published 18.3 degC, case HT-01 holds 18.2538 degC with order 3 | order, reference line |
+| a rectangle with a closed series or a given exact solution (poisson-square, dealii-step7-linear) | value at a point | closed form | order of the elements |
+| lame-cylinder or kirsch-exact (elasticity) | stress at the bore | closed form | order 2 |
+| box-acoustics or cylinder-cavity (mode) | first frequency | closed form | order 4 |
+| microstrip-thick | capacitance | order 4/3, edges | low order printed with its reason |
+| a plate with a sharp inner corner, own small test model | largest stress | none, grows without limit | no order, reason |
+
+The closed forms are the judge: the error against the exact value has to fall with the printed order, and the exact value has to lie within the stated error of the extrapolated one. Reference values are read from the cases when the tests are written, not from this table. Unit tests use invented series; the solves of the first three run in the physics tests only as far as they stay small.
+
+Then: pnpm check, web, core, spec and physics tests, daily regression with 0 moved, Play views unchanged (their accuracy test, and one hero looked at), browser at 1440 and 390 px, cancel half way, an edit half way, a level left out for memory.
+
+### Order of work
+1. Factor size into the statistics; growth laws measured.
+2. The loop out of `refine`; several values per level; the checks above with their tests.
+3. The view, estimate before the start, CSV.
+4. The five models, browser, full checks.
+
+### Questions, with a recommendation
+1. A clean low order at a corner: print it? Recommended: yes, with its reason. Only values without a limit get none.
+2. Should the evaluation harness also refuse growing changes? Recommended: yes, but as a change of its own with a full regression, since it can alter graded verdicts.
+3. Time studies: scale the time step with the cells? Recommended: later. Until then values without an order.
+4. Models too large for three levels within 2 GB: start from a mesh coarser than the model's? Recommended: not in the first version, because the coarse mesh is a new one and does not nest with the model's.
+
+### Built (2026-12-27 23:07)
+- `post/mesh-study.ts`: following of the modes, order with its checks, cost, table. `Session.startMeshStudy`: levels in the second worker; only the numbers of each level are kept. `eachLevel` is the one loop of the Play views and of this study. View: `MeshTab.svelte`, as "Mesh" beside "Iterations"; the tab is there for every solved study.
+- Order and extrapolation: `richardsonRule` and `observedOrder` of the evaluation harness, as for the cases (they refuse growing changes since DevLog-093).
+- Checks added in the build: a value that changes by less than 1e-9 of itself has no order; an order above 5 means that the first meshes are too coarse.
+- Modes: the nearest frequency alone gave a wrong partner where two modes lie close (without the angular order, 0.23 was printed for one mode of the cylindrical cavity). Now modes that share a partner take the nearest ones in their order, and a mode that lies closer to another one than its own change gets no order, unless the two close up as a split pair does. With the angular order all 14 modes of the cavity give 3.8 to 4.0.
+- The reference is matched by name and kind of quantity (modes: nearest within 2 %), and only while the parameters are the model's own. Case and model can differ: for microstrip-thick the reference lies 0.12 % below the extrapolated value.
+- The estimate of the time uses the measured growth (2 to 5.4 per halving in 2D, 4 to 14 in 3D) until two levels are there. It is wide for models that solve in under a second, whose first time is mostly set-up.
+- Tests (`apps/web/test/mesh-study.test.ts`): order found and exact or published value within the stated error of the finest mesh:
+
+| model | value | order | largest expected |
+|---|---|---|---|
+| nafems-t4 | temperature at E | 2.79 | case: 3 |
+| lame-cylinder | displacement / stress at the bore | 3.79 / 2.14 | 4 / 2 |
+| cylinder-cavity-axisym | five frequencies | 3.8 to 4.0 | 4 |
+| microstrip-thick | capacitance per length | 1.27 | 4/3, edges |
+| plate with an inner corner | largest stress | none, reason given | none |
+
+- In the browser (1440 and 390 px): start, a fourth mesh, stop, edit half way, a sweep point, a time study, a level left out for memory (die-warpage-3d, si-rib-waveguide). Play views kirsch-plate and cylinder-cavity show the same text as before.
+- Not in this version: scaled time steps, meshes coarser than the model's.
+
+## 9. The plot in the graphics panel (2026-12-27 23:16)
+The owner did not find the tab in the bottom panel. His words: "the convergence plot should show up in the main visual panel by default during the run, and then becomes a tab in that panel once compute is done and main results visuals load", and later: "ok to always show it, and should be merged/ belong to the main visual panel."
+
+- The graphics panel has two tabs, Result and Convergence, always. The bottom panel has no Convergence tab any more. Iterations and Mesh, the "i" text, the study and sweep point, and the CSV moved along.
+- A run that someone started brings the plot to the front when it has a curve and has run for 0.5 s, and the result when it is solved. A sweep goes back at its end, not at its first point. After a stop or a failure the plot stays; a failed run with curves shows them.
+- A view picked during the run (tab, tree, plot group, agent, key) stays until the next Compute. Rules in `state/front.ts`, tested in `test/front.test.ts`.
+- On a phone the plot takes the place of the progress that the start opened, and only then.
+- Without curves the tab holds one line: nothing solved yet, solved directly, or ended before the first iteration.
+- Checked in the browser: silicon-diode (sweep; run, stop, another view picked, 390 px), nafems-t2 and kirsch-exact (too short or direct: no switch), graphene-heater-ring-step and folded-spiral-heater-step (time), half-wave-dipole spectrum (11 frequencies, solved directly: no switch).
+
+### The panel stays while the curves come in (2026-12-27 23:26)
+The owner: "the whole panel rerenderes as new solutions gets added, instead of just the curves and axis get updated."
+
+Cause: with several sweep points at once the view went to the newest started point as soon as it had one iteration. That point has only its first curve, so the plot of the linear iterations and the other legend entries were removed and came back moments later; axes and widths changed each time. The components themselves were not mounted anew.
+
+- `CurveFeed` (state/convergence.ts) collects the parts of a run and hands them on at most every 100 ms. A plot draws all changes of a frame once.
+- Followed point: one until it is solved, shown once more complete, then the newest one at work that was not shown yet. No point comes back; points solved meanwhile are not shown during the run, but can be chosen afterwards.
+- Every curve that appeared in the run keeps its plot, colour and legend entry; empty until the shown point has it. A solver can name a curve before its first point (`Track.told`); the semiconductor solver names all three at its start.
+- Axes hold all points of the run and grow in whole decades and in counts of 10, 20, 50, 100 ... The readout follows the pointer when data or axes change. These plots have no zoom.
+- Mesh view: table, results, both plots and all buttons are there from the start.
+
+| elements added and removed after the first drawing | before | after | sizes and places changed, before | after |
+|---|---|---|---|---|
+| silicon-diode, sweep of 15 points | 57 and 46; second run 35 and 24 | 0 | 17 to 18 times | 0 |
+| graphene-heater-ring-step, time | 0 | 0 | 0 | 0 |
+| kirsch-exact, Mesh | 88 and 42 | 3 and 1, entries of the closed list of values | 2 | 0 |
+| nafems-t4, Mesh | 94 and 42 | 5 and 1, the same | 2 | 0 |
+
+The check runs in the smoke script (`steady`) for the sweep and the time study.
+
+### A result that grows during the run comes first (2026-12-27 23:58)
+The owner: "note some examples already have results while solving (e.g. S param during a freq sweep [...]). When such config exists, the result during solver overrides the convergence plot, or show them side by side."
+
+- `growsWith` (results/plot-data.ts): the shown line plot draws a table over the running sweep, and a solved point has given it a value. Then the result takes the panel once and keeps it (`growing` in state/front.ts). This replaces "a sweep goes back at its end" above for such plots; a sweep with a field in view still goes back at its end.
+- A click on Convergence during the run now also stays after the solve, until the next Compute.
+- Time studies and frequency studies hand over their solution at the end only, so nothing grows there and the plot stays in front while they run.
+
+The check `steady` failed on the CI machine: "the plots moved 2 times". A real movement: with a wide system font the status text in the header takes two lines once the time left appears. They were 16 px high instead of the intended 12 px (a rule of the top bar won), so the header grew from 33 to 41 px and every panel moved down by 8 px, and back at the end. Reproduced with Verdana and delayed solver messages; header 33 px throughout after the fix. The check is unchanged.
+
+CI (2026-12-28 00:10): the browser job was cancelled at its 2 min limit twice, `steady` unfinished. `--quick` now runs landing, controls and `steady` for graphene-heater-ring-step, two at a time; the toolbar (with it the job took 1 min 55 s, without it 1 min 10 s), the menus at 390 px, files gone after a release and the steady sweep are left to the full run. `merge-pr.sh` merges only when every check ended with success (`checks-passed.sh`).

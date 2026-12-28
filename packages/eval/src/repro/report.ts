@@ -10,7 +10,7 @@ import { showPath, type KeyRef, type Limit, type Loaded } from './setup.ts';
 
 export interface StageFile { finished_at: string; after_key: boolean; engine: EngineVersion; solves: number; solve_seconds: number; peak_mb: number; hook_used: string[]; notes: string[] }
 export interface RunFile extends StageFile { level: number; values: Record<string, TargetValue>; residual_max: number | null }
-export interface ConvergeFile extends StageFile { limit_pct: number; targets: Array<{ id: string; unit: string; levels: number[]; unknowns: Array<number | null>; values: number[]; last_change_pct: number; last_change?: number; limit_abs?: number | null; order: number | null; extrapolated: number | null; pass: boolean }> }
+export interface ConvergeFile extends StageFile { limit_pct: number; targets: Array<{ id: string; unit: string; levels: number[]; unknowns: Array<number | null>; values: number[]; last_change_pct: number; last_change?: number; limit_abs?: number | null; order: number | null; /** why there is no order */ order_none?: string; extrapolated: number | null; pass: boolean }> }
 export interface VaryFile extends StageFile { level: number; base: Record<string, number>; rows: Array<{ change: string; target: string; unit: string; value: number; change_pct: number; clear: boolean }> }
 export interface ComparisonFile { compared_at: string; key: KeyOpening; key_map: Record<string, KeyRef>; rows: Row[] }
 
@@ -88,7 +88,7 @@ ${unc.length ? `\nUncertainty of the reference: ${unc.join('; ')}.\n` : ''}
 ${fz.known.length ? table(['Test', 'Unit', 'Exact', 'Simulated', 'Error, %', 'Limit'], fz.known.map((k) => [k.id, k.unit, f(k.exact, 7), f(k.simulated, 7), pc(k.error_pct, 4), limitText(k.limit, k.unit)])) : `None: ${fz.no_known_reason}`}
 
 ## Mesh
-${converge ? table(['Target', 'Unit', `Values at element size ${converge.targets[0]?.levels.join(', ') ?? ''}`, 'Last change', 'Accepted', 'Order', 'Extrapolated'], converge.targets.map((t) => [t.id, t.unit, t.values.map((v) => f(v, 7)).join(', '), lastChange(t), accepted(t), f(t.order, 2), f(t.extrapolated, 7)])) : 'Not run.'}
+${converge ? table(['Target', 'Unit', `Values at element size ${converge.targets[0]?.levels.join(', ') ?? ''}`, 'Last change', 'Accepted', 'Order', 'Extrapolated'], converge.targets.map((t) => [t.id, t.unit, t.values.map((v) => f(v, 7)).join(', '), lastChange(t), accepted(t), t.order === null && t.order_none ? `none: ${t.order_none}` : f(t.order, 2), f(t.extrapolated, 7)])) : 'Not run.'}
 
 ## What the result depends on
 ${vary ? table(['Change', ...Object.keys(vary.base).map((t) => `${t}, %`)], [...new Set(vary.rows.map((r) => r.change))].map((c) => [c, ...Object.keys(vary.base).map((t) => { const r = vary.rows.find((x) => x.change === c && x.target === t); return r ? pc(r.change_pct) + (r.clear ? '' : ' (mode choice not clear)') : ''; })])) : 'Not run.'}
