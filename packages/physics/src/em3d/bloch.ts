@@ -20,9 +20,12 @@ import { buildSpace } from '@amp/core/fem/space';
 import { BlochReduction, PeriodicNodes, bandPath, embedValues, embedding, hermitianEigen, hermitianMul, isRealMatrix, pathReasons, type CVec, type Embedding, type HermitianResult } from '../common/bloch.ts';
 import { bcsOf, cellProps, eigenStudy, optionalCellProp, physicsNode, q as quantityOf } from '../common/ctx.ts';
 import { eigenCheckNote, markOpen } from '../common/eigen.ts';
-import { NPC, facetsOn } from '../common/mesh.ts';
+import { NPC, facetsOn, selectEntities } from '../common/mesh.ts';
+import { orientationMatrix, type OrientationSpec } from '../elastic/crystal.ts';
+import { uniaxialEps } from '../electrostatics/aniso.ts';
 import type { Csr } from '../common/scalar.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution, scalar } from '../common/solution.ts';
+import { CellEval, tensorMatrices, type Tensor } from './elements.ts';
 import { C0, inCellOrder, toHcurlMesh, type HcurlMesh } from './base.ts';
 import { cellDissection } from './order.ts';
 import { curvedTetMatrices, nodalFields, tetGrads } from './index.ts';
@@ -33,6 +36,8 @@ export interface EmCellProblem {
   mesh: Mesh; order: 1 | 2;
   /** per cell; cells with mask 0 are left out */
   epsR: Float64Array; muR: Float64Array; mask?: Uint8Array;
+  /** crystals: relative permittivity as a real symmetric 3 x 3 matrix (row by row, model axes); of: its index per cell, -1 = epsR */
+  tensors?: { of: Int32Array; eps: number[][] };
   pec: string[];
   /** k: k.a / (2 pi) along the pair, for one wavevector */
   periodic: Array<{ id: string; select: string[]; k?: number }>;
@@ -87,6 +92,14 @@ function factors(im: Images, T: Float64Array, k: readonly number[]): CVec {
 
 // ------------------------------------------------------------------------------------------------------- the cell
 
+/** Eigenvalues of a symmetric 3 x 3 matrix in rising order (Smith 1961). */
+function symEigen3(A: readonly number[]): [number, number, number] {
+  const [a, b, c, , d, e, , , f] = A as [number, number, number, number, number, number, number, number, number], m = (a + d + f) / 3, p = Math.sqrt(((a - m) ** 2 + (d - m) ** 2 + (f - m) ** 2 + 2 * (b * b + c * c + e * e)) / 6);
+  if (p < 1e-14 * Math.abs(m)) return [m, m, m];
+  const [x, y, z] = [(a - m) / p, (d - m) / p, (f - m) / p], [u, v, w] = [b / p, c / p, e / p], t = Math.acos(Math.min(1, Math.max(-1, (x * (y * z - w * w) - u * (u * z - w * v) + v * (u * w - y * v)) / 2))) / 3, hi = m + 2 * p * Math.cos(t), lo = m + 2 * p * Math.cos(t + (2 * Math.PI) / 3);
+  return [lo, 3 * m - hi - lo, hi];
+}
+
 type Space = { nDof: number; ndt: number; tetDofs: Int32Array; faceDofs: (v: ArrayLike<number>) => Int32Array };
 interface Cell {
   mesh: Mesh; old: Int32Array; hm: HcurlMesh; space: Space; curved: boolean;
@@ -106,12 +119,14 @@ function buildCell(p: EmCellProblem, pm: PeriodicNodes): Cell {
   const pat = buildElementPattern(nDof, tetDofs, ndt) as Csr, slots = elementSlots(pat, tetDofs, ndt) as Int32Array, K = new Float64Array(pat.nnz), M = new Float64Array(pat.nnz);
   const n2 = ndt * ndt, Se = new Float64Array(n2), Me = new Float64Array(n2), zero = new Float64Array(n2), zero2 = new Float64Array(n2), g = new Float64Array(12), P = new Float64Array(12), X = new Float64Array(30), work = {};
   const live = new Uint8Array(nDof), nodeLive = new Uint8Array(nN), edgeLive = new Uint8Array(nE);
+  const crystals = (p.tensors?.eps ?? []).map((e) => ({ ...FRESH, top: symEigen3(e)[2]!, at: ((_x, _y, _z, r, i) => { r.set(e); i.fill(0); }) as Tensor })), full = crystals.length ? new CellEval(hm, order, true, 4) : null;
   let most = 0;
   for (let t = 0; t < nT; t++) {
     if (!on(t)) continue;
-    const eps = p.epsR[t]!, nu = 1 / p.muR[t]!;
-    most = Math.max(most, eps / nu);
-    if (hm.geo10 && hm.curved[t]) {
+    const eps = p.epsR[t]!, nu = 1 / p.muR[t]!, own = crystals[p.tensors?.of[t] ?? -1];
+    most = Math.max(most, (own?.top ?? eps) / nu);
+    if (own) tensorMatrices(full!.at(t), (_x, _y, _z, r, i) => { r.fill(0); i.fill(0); r[0] = r[4] = r[8] = nu; }, own.at, Se, zero, Me, zero2);
+    else if (hm.geo10 && hm.curved[t]) {
       for (let a = 0; a < 10; a++) for (let d = 0; d < 3; d++) X[3 * a + d] = mesh.nodes[3 * hm.geo10[10 * t + a]! + d]!;
       curvedTetMatrices(order, X, nu, eps, Se, Me);
     } else {
@@ -321,7 +336,7 @@ const gradientCount = (c: Cell, k: readonly number[]): number => c.hRed.n - loos
 function modeFields(c: Cell, p: EmCellProblem, x: CVec, ph: CVec, at: CVec, step: number): FieldData[] {
   const nD = c.space.nDof, re = new Float64Array(nD), im = new Float64Array(nD), nn = c.hm.nNodes, k = c.hm.geo10 ? 10 : 4, nT = c.hm.nTets;
   c.red.expand(x.re, x.im, ph, re, im);
-  const groups = new Map<number, number>(), group = Int32Array.from({ ...FRESH, length: nT }, (_, t) => { if (p.mask && !p.mask[t]) return -1; const e = p.epsR[t]!; if (!groups.has(e)) groups.set(e, groups.size); return groups.get(e)!; }), several = groups.size > 1;
+  const groups = new Map<number, number>(), group = Int32Array.from({ ...FRESH, length: nT }, (_, t) => { if (p.mask && !p.mask[t]) return -1; const i = p.tensors?.of[t] ?? -1, e = i < 0 ? p.epsR[t]! : -1 - i; if (!groups.has(e)) groups.set(e, groups.size); return groups.get(e)!; }), several = groups.size > 1;
   const pair = [re, im].map((v) => { const cell = several ? new Float64Array(3 * k * nT) : undefined; return { ...FRESH, cell, nodal: nodalFields(c.hm, p.order, c.space.tetDofs, v, c.curved, p.mask, cell) }; });
   // the mean over the cells at a node on a side takes in the cells at its images, so that the values repeat exactly with the factors
   const [R, I] = pair.map((q) => q.nodal) as [Float64Array, Float64Array], root = c.hIm.root, mean = new Float64Array(6 * nn), n = new Uint8Array(nn);
@@ -363,17 +378,45 @@ export function emCellReadiness(spec: Spec, physicsId: string, study: StudyNode 
   return [...out, ...cellReasons(bcs.filter((b) => b.type === 'periodic').length, study?.type === 'bands', (study?.settings as { kPath?: unknown } | undefined)?.kPath)];
 }
 
+/** Permittivity per cell: a number, or for a crystal with two values its matrix in the axes of the model. */
+function permittivities(ctx: RunContext): { mask: Uint8Array; eps: Float64Array; tensors?: { of: Int32Array; eps: number[][] } } {
+  const ph = physicsNode(ctx.spec, ctx.physicsId), list = (ph.settings as { crystals?: OrientationSpec[] } | undefined)?.crystals ?? [], doms = new Set(selectEntities(ctx.mesh.entities, 'domains', ph.select)), mats = ctx.spec.materials ?? [];
+  for (const [i, c] of list.entries()) {
+    if (!mats.some((m) => m.id === c.material)) throw new Error(`emw '${ctx.physicsId}': crystals names the material '${c.material}', which the model does not have (${mats.map((m) => m.id).join(', ')})`);
+    if (list.findIndex((x) => x.material === c.material) !== i) throw new Error(`emw '${ctx.physicsId}': crystals lists the material '${c.material}' twice`);
+  }
+  const eps: number[][] = [], at = new Int32Array(ctx.mesh.entities.domains.length).fill(-1), table = { ...ctx.materials };
+  for (const m of mats) {
+    const mine = selectEntities(ctx.mesh.entities, 'domains', m.select).filter((d) => doms.has(d)), rec = ctx.materials[m.id];
+    if (!mine.length || !rec) continue;
+    if (typeof rec.eps_r === 'number') { if (list.some((c) => c.material === m.id)) throw new Error(`emw '${ctx.physicsId}': crystals lists the material '${m.id}', which has one permittivity (${rec.eps_r}) for all directions; take it off the list, or give eps_r as {symmetry: uniaxial, unit: '1', components: {perp, par}}`); continue; }
+    const u = uniaxialEps(ctx.spec, rec, m.id, 'emw');
+    if (!u) continue;
+    if (!(u.perp > 0 && u.par > 0 && Number.isFinite(u.perp + u.par))) throw new Error(`emw: material '${m.id}' eps_r perp ${u.perp}, par ${u.par} must be finite and > 0`);
+    const o = list.find((c) => c.material === m.id);
+    if (!o) throw new Error(`emw: material '${m.id}' has two permittivities (perp ${u.perp}, par ${u.par} along the crystal axis z) but no orientation. List it under crystals in the settings of physics '${ctx.physicsId}', e.g. {material: ${m.id}, x: [1, 0, 0], z: [0, 0, 1]} = crystal directions along two model axes`);
+    const R = orientationMatrix(o, o.rotation !== undefined ? quantityOf(ctx.spec, o.rotation, `crystals rotation of '${m.id}'`) : 0);
+    for (const d of mine) at[d] = eps.length;
+    eps.push([0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => (i === j ? u.perp : 0) + (u.par - u.perp) * R[i]![2]! * R[j]![2]!)));
+    table[m.id] = { ...rec, eps_r: NaN };
+  }
+  if (!eps.length) { const { mask, values } = cellProps(ctx, ['eps_r']); return { ...FRESH, mask, eps: values.eps_r! }; }
+  // the numbers of the other materials; the crystals are masked in as NaN, which only their matrix replaces
+  const other = cellProps({ ...ctx, materials: Object.fromEntries(Object.entries(table).map(([k, r]) => [k, Number.isNaN(r.eps_r) ? { ...r, eps_r: 1 } : r])) }, ['eps_r']), of = ctx.mesh.cells.domain.map((d) => at[d]!) as Int32Array;
+  return { ...FRESH, mask: other.mask, eps: other.values.eps_r!.map((v, t) => (of[t]! >= 0 ? NaN : v)), tensors: { of: Int32Array.from(of), eps } };
+}
+
 export async function runEmCell(ctx: RunContext): Promise<Solution> {
   const bands = ctx.study.type === 'bands', no = emCellReadiness(ctx.spec, ctx.physicsId, ctx.study);
   if (no.length) throw new Error(no.join('; '));
-  const { mask, values } = cellProps(ctx, ['eps_r']), mu = optionalCellProp(ctx, 'mu_r', mask), eps = values.eps_r!;
+  const { mask, eps, tensors } = permittivities(ctx), mu = optionalCellProp(ctx, 'mu_r', mask);
   for (const [prop, what] of [['tan_delta', 'tan_delta'], ['kappa', 'an extinction coefficient']] as const) { const v = optionalCellProp(ctx, prop, mask); for (let t = 0; t < v.length; t++) if (mask[t] && v[t]! > 0) throw new Error(`emw: a periodic cell is solved for lossless materials only, and a material here has ${what} above 0; set it to 0 for the bands without loss`); }
-  for (let t = 0; t < eps.length; t++) if (mask[t] && !(eps[t]! > 0 && mu[t]! > 0)) throw new Error('emw: a periodic cell needs positive eps_r and mu_r on every domain (no default)');
+  for (let t = 0; t < eps.length; t++) if (mask[t] && !((tensors && tensors.of[t]! >= 0 || eps[t]! > 0) && mu[t]! > 0)) throw new Error('emw: a periodic cell needs positive eps_r and mu_r on every domain (no default)');
   const s = (ctx.study.settings ?? {}) as { kPath?: Array<{ label: string; k: number[] }>; interpolate?: number; nBands?: number; solver?: unknown };
   if (s.solver !== undefined && s.solver !== 'direct') throw new Error(`emw: a periodic cell is solved with the direct solver; solver '${String(s.solver)}' is not supported`);
   const order = ((physicsNode(ctx.spec, ctx.physicsId).settings as { order?: number } | undefined)?.order ?? 2) as 1 | 2, bcs = bcsOf(ctx.spec, ctx.physicsId);
   return solveEmCell({ ...FRESH,
-    mesh: ctx.mesh, order, epsR: eps, muR: mu, mask, pec: bcs.filter((b) => b.type === 'pec').flatMap((b) => b.select),
+    mesh: ctx.mesh, order, epsR: eps, muR: mu, mask, ...(tensors ? { tensors } : {}), pec: bcs.filter((b) => b.type === 'pec').flatMap((b) => b.select),
     periodic: bcs.filter((b) => b.type === 'periodic').map((b) => ({ id: b.id, select: b.select, ...(b.settings?.k !== undefined ? { k: quantityOf(ctx.spec, b.settings.k, `${b.id}.k`) } : {}) })),
     ...(bands ? { ...FRESH, path: { ...FRESH, kPath: s.kPath ?? [], interpolate: s.interpolate ?? 4 }, nModes: s.nBands ?? 8 } : eigenStudy(ctx)), spec: ctx.spec, signal: ctx.signal, progress: ctx.progress,
   });

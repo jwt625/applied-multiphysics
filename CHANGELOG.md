@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Bands of light in crystals with two refractive indices, such as lithium niobate, in 3D periodic cells: the crystal can be turned in any direction.
+- Sloped walls: elliptical holes can lean, and a wall can run between an outline and the same outline scaled in x and y.
+- Periodic piezoelectric cells: a choice to let only the motion repeat, with no charge on the sides of the cell.
+- 3D waves of light: a mesh cell that a curved side turns over now stops the run with its place; before, it went unseen. No published model has such a cell.
+
 ## 0.2.15 - 2026-12-28
 
 Three new models: two planar microwave filters, one of square pixels and one with rounded outlines, and a lithium niobate plate in water that turns sound into a voltage. New in the solvers: solids in a fluid at given frequencies, and frequency sweeps from a few full solutions. Sketches can take a pattern of pixels.

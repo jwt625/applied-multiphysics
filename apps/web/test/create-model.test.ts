@@ -192,7 +192,7 @@ test('conditions and settings of a piezoelectric cell are offered in the forms',
 	const kinds = (at: string) => Object.fromEntries(w.fields(d, at, {}).map((f) => [f.key, f.widget.kind]));
 	const menu = modelAddMenu(d, reg, '/physics/0');
 	for (const t of ['periodic', 'pml']) { const e = menu.find((x) => x.type === t)!; assert.ok(e && !e.disabled && !/[{}]/.test(e.tip), t); }
-	assert.deepEqual(kinds('/physics/0/bcs/0/settings'), { k: 'quantity', m: 'quantity', uniform: 'boolean' });
+	assert.deepEqual(kinds('/physics/0/bcs/0/settings'), { k: 'quantity', m: 'quantity', potential: 'enum', uniform: 'boolean' });
 	assert.equal(kinds('/physics/1/bcs/0/settings').phase, 'quantity');
 	const c = kinds('/couplings/0/settings');
 	assert.deepEqual([c.crystals, c.stress], ['rows', 'some']);

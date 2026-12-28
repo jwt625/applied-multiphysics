@@ -118,6 +118,11 @@ function piezoStudyReasons(spec: Spec, node: CouplingNode, st: StudyNode, termin
     if (pml) out.push(`${node.from}: an absorbing layer belongs to eigen and frequency studies, not to ${what}`);
     for (const t of terminals) if (t.parallel || t.series) out.push(`terminal '${t.id}': its elements are not solved in ${what}; remove them or use a frequency study`);
   }
+  if (cells.some((c) => c.openPotential)) {
+    if (cells.some((c) => !c.openPotential)) out.push(`${node.from}: give all periodic conditions the same choice of potential (repeats or open)`);
+    if (st.type !== 'bands' && st.type !== 'eigen') out.push(`${node.from}: potential: open belongs to eigen and bands studies, not to ${what}`);
+    if (pml) out.push(`${node.from}: potential: open and an absorbing layer are not solved together`);
+  }
   if (cells.some((c) => c.m !== undefined)) out.push(`${node.from}: ${SECTOR_MODES}`);
   else out.push(...shapeReasons(spec, node.from, node.to, st, cells));
   // a voltage, or an element to ground, ties a terminal to ground, and with a wavevector a constant potential cannot repeat; without any tie the potential has no reference
@@ -237,7 +242,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
     const st = strainInputs(cE, nCells(m), nNodes(m));
     const strains = [...(st.thermal ? [{ coef: Float64Array.from(st.thermal.alpha, (v) => (Number.isFinite(v) ? v : 0)), X: st.thermal.T, ref: st.thermal.Tref }] : []), ...st.strains];
     const periodic = periodicOf({ spec, physicsId: a.node.from }), layers = layersOf(spec, a.node.from, m);
-    const common = { ...(periodic.length ? { periodic } : {}), ...(layers ? { layers } : {}), mesh: m, model, solid, dielectric, matOf: Int32Array.from(matIdx, (v) => Math.max(v, 0)), mats, solidBcs: solidBcsOf(spec, a.node.from, m), ground, potentials, spec, signal: cE.signal, tags: { u: a.node.from, V: a.node.to } };
+    const common = { ...(periodic.length ? { periodic } : {}), ...(periodic.some((c) => c.openPotential) ? { openPotential: true } : {}), ...(layers ? { layers } : {}), mesh: m, model, solid, dielectric, matOf: Int32Array.from(matIdx, (v) => Math.max(v, 0)), mats, solidBcs: solidBcsOf(spec, a.node.from, m), ground, potentials, spec, signal: cE.signal, tags: { u: a.node.from, V: a.node.to } };
     if (bands) return withNotes(await solvePiezoBands({ ...common, floating, periodic, ...solidPath(cE.study), progress: (...x) => cE.progress?.(...x) }), said);
     if (driven) {
       if (strains.length) throw new Error('piezoelectric: thermal and moisture strains are constant in time and have no part in a frequency study');
