@@ -6,6 +6,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - The cell of a lithium niobate beam with its bands of light and of vibrations is rated against another solver, quantity by quantity.
+- The lithium niobate beam with light and vibrations has a second sweep: the two lowest light waves at the edge of the zone for five periods of the cell, with the gap between them that makes a mirror along a beam.
 
 ## 0.2.18 - 2026-12-28
 
