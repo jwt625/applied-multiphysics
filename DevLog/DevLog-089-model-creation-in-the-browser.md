@@ -280,3 +280,4 @@ Two scripts are run by hand, not in CI, against a dev server:
   - Web tests 370 of 370; type check without errors.
   - Found and repaired on the way: a rename was refused in an unfinished model when the new name was part of a word in a message ("si" in "missing"); the slider of a new parameter ran away during a drag, because its range followed the value; New offered a frequency study first for heat.
 - Known: a duplicate keeps all settings of its source, so a duplicated port is driven too until that is taken out. The deformation plot can be added only after a first solve. Solving the band structure of C took 40 s in the headless browser, and one of its processes reached 2 GB.
+- 2026-12-27 18:22 The finished interface branch and main with it (#22) merged; only the changelog conflicted. Repeated on the merged state: A at 1440 and 390 px, B and C at 1440 px (same steps, same numbers), keep-check, web tests 372 of 372, type check.
