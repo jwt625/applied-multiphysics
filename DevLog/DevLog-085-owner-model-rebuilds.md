@@ -52,7 +52,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - [x] Play views (PR 40, merged)
 - [x] Landing pictures that open and solve as shown, solver steps in the tree (PR 44, merged; 20 of 20 on the combined build)
 - [ ] Missing saved plots, one for every solved physics
-- [ ] 3D wave models: bow-tie, slot, horn, star coupler, own car shape
+- [x] 3D wave models: bow-tie, slot, horn, star coupler, own car shape (PR 51, merged)
 - [x] Mesh sizes of the five cases with growing changes, root finder for the order (PR 42, merged): AC-01 and WO-05 pass again, RF-62 stays a miss
 - [x] A line plot opened before the first Compute is replaced by the field: repaired (PR 43, merged)
 - [x] Convergence plot of mode searches, one curve per wanted mode; the wrong text "solved directly" corrected (PR 47, merged)
@@ -82,6 +82,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-28 01:34 PST: 0.2.12 is live since 01:27. Before: complete suite 1733 tests, 0 failed; daily regression 0 of 11 moved; full browser check 223 checks, three screenshot time-outs at a machine load near 67, all three passed alone. Live: landing 190 of 190 at 1440 and 390 px, tsv-stress-3d and gaas-microdisk-om solve; landing pictures 18 of 20 in the first pass, silicon-rib-junction-capacitance passed alone, cylinder-array-channel-pocket (screenshot time-out) being repeated.
 - Folded bender and tilt mirror are built (PR 48) and are compared locally before the merge. The error sets of horn, truck and star coupler are finished.
 - 01:47 PST: local comparisons of the second horn and star coupler sets, the tilt mirror and the folded bender are done. Horn: the reflection at 4 GHz is still a miss and its cause is not found; the model text gets an error taken from our own refinements. Star coupler: the three shares lie outside their bands, most of the gap is there on the other solver's own mesh too; the bands stay and are worded as our own refinement. Mirror and bender: resonance bands corrected to about 1.5 percent before the merge. Not checked: size of the bender's motion, its charge and the sign of its voltage. Local copies that are compared were deleted by name.
+- 01:54 PST: merged PR 50 (a search for modes that ends above its tolerance says so; two library models concerned) and PR 51 (five driven 3D wave models, 195 models now). Not yet done: checks on the two together. PR 48 has the corrected text and waits for a merge of main.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
