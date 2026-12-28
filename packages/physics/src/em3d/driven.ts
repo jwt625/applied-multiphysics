@@ -421,29 +421,60 @@ function openRegion(s: DrivenSolver, md: Media, bcs: readonly BcLike[], layer: U
   return { band, why: '', cell, mirrors, grounds, symmetric };
 }
 
-/** E at the nodes, H per cell; with a plane wave the total field and the scattered one. */
+/** Group of equal permittivity per cell, or null with one medium. The normal part of E jumps between groups. */
+function mediaGroups(md: Media, mask: Uint8Array, nT: number): Int32Array | null {
+  const of = new Map<string, number>(), g = new Int32Array(nT).fill(-1);
+  for (let t = 0; t < nT; t++) if (mask[t]) { const k = `${md.epsRe[t]} ${md.epsIm[t]}`; let i = of.get(k); if (i === undefined) of.set(k, i = of.size); g[t] = i; }
+  return of.size > 1 ? g : null;
+}
+
+/** Values at the nodes of a cell (nk x nq) of the linear function that fits values at points with vertex functions L best. */
+function nodeFit(L: Float64Array, nq: number, nk: number): Float64Array {
+  const A: number[][] = [0, 1, 2, 3].map((i) => [0, 1, 2, 3, 4, 5, 6, 7].map((j) => { if (j > 3) return +(i === j - 4); let v = 0; for (let g = 0; g < nq; g++) v += L[4 * g + i]! * L[4 * g + j]!; return v; }));
+  for (let i = 0; i < 4; i++) { const p = A[i]![i]!; A[i] = A[i]!.map((v) => v / p); for (let r = 0; r < 4; r++) if (r !== i) { const f = A[r]![i]!; A[r] = A[r]!.map((v, j) => v - f * A[i]![j]!); } }
+  const corner = (i: number, g: number): number => { let v = 0; for (let j = 0; j < 4; j++) v += A[i]![4 + j]! * L[4 * g + j]!; return v; }, ends = [[0, 0], [1, 1], [2, 2], [3, 3], [0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3]];
+  return Float64Array.from({ length: nk * nq }, (_, z) => { const [a, b] = ends[Math.floor(z / nq)]!, g = z % nq; return 0.5 * (corner(a!, g) + corner(b!, g)); });
+}
+
+/** E at the nodes, H in each cell; with a plane wave the total field and the scattered one. With several media E also comes per cell, so that each side of an interface keeps its own value. */
 function writeFields(s: DrivenSolver, x: CVec, mask: Uint8Array, md: Media, wmu: number, w: PlaneWaveSource | null, band: Band | null, step: number, out: FieldData[]): void {
-  const m: Mesh = s.mesh, nn = m.nodes.length / 3, space = s.hm.geo10 ? 'H1P2' : 'H1P1';
-  const re = nodalFields(s.hm, s.order, s.space.tetDofs, x.re, s.useCurved, mask), im = nodalFields(s.hm, s.order, s.space.tetDofs, x.im, s.useCurved, mask);
+  const m: Mesh = s.mesh, nn = m.nodes.length / 3, space = s.hm.geo10 ? 'H1P2' : 'H1P1', nk = s.hm.geo10 ? 10 : 4, conn = s.hm.geo10 ?? s.hm.tets;
+  const cellGroup = mediaGroups(md, mask, s.hm.nTets), nE = cellGroup ? nk * s.hm.nTets : 0, reE = new Float64Array(3 * nE), imE = new Float64Array(3 * nE);
+  const re = nodalFields(s.hm, s.order, s.space.tetDofs, x.re, s.useCurved, mask, cellGroup ? reE : undefined), im = nodalFields(s.hm, s.order, s.space.tetDofs, x.im, s.useCurved, mask, cellGroup ? imE : undefined);
   const norm = (a: Float64Array, b: Float64Array, n: number): Float64Array => Float64Array.from({ length: n }, (_, i) => Math.hypot(a[3 * i]!, a[3 * i + 1]!, a[3 * i + 2]!, b[3 * i]!, b[3 * i + 1]!, b[3 * i + 2]!));
+  const add = (sfx: '' | '_sc', r: Float64Array, i: Float64Array, rE: Float64Array, iE: Float64Array): void => {
+    const per = (v: () => Float64Array): Partial<FieldData> => (cellGroup ? { elementNodal: v(), cellGroup } : {}), n = sfx ? 'E_sc' : 'E';
+    out.push({ name: `${n}_re`, unit: 'V/m', space, components: 3, data: r, step, ...per(() => rE) }, { name: `${n}_im`, unit: 'V/m', space, components: 3, data: i, step, ...per(() => iE) }, { name: `norm${n}`, unit: 'V/m', space, components: 1, data: norm(r, i, nn), step, ...per(() => norm(rE, iE, nE)) });
+  };
   if (w && band) {
     // chi at the middle nodes of edges: mean of the ends
     const chi = new Float64Array(nn), seen = new Uint8Array(nn), VTK = [[0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3]];
     for (let t = 0; t < s.hm.nTets; t++) { if (!mask[t]) continue; for (let i = 0; i < 4; i++) { const v = s.hm.tets[4 * t + i]!; chi[v] = band.chi[v]!; seen[v] = 1; } if (s.hm.geo10) VTK.forEach(([a, b], e) => { const v = s.hm.geo10![10 * t + 4 + e]!; chi[v] = 0.5 * (band.chi[s.hm.tets[4 * t + a!]!]! + band.chi[s.hm.tets[4 * t + b!]!]!); seen[v] = 1; }); }
-    const sr = new Float64Array(3 * nn), si = new Float64Array(3 * nn);
-    for (let v = 0; v < nn; v++) { if (!seen[v]) continue; const i0 = incident(w, m.nodes.subarray(3 * v, 3 * v + 3)); for (let d = 0; d < 3; d++) { const o = 3 * v + d; sr[o] = re[o]! - chi[v]! * i0.re[d]!; si[o] = im[o]! - chi[v]! * i0.im[d]!; re[o] = sr[o]! + i0.re[d]!; im[o] = si[o]! + i0.im[d]!; } }
-    out.push({ name: 'E_sc_re', unit: 'V/m', space, components: 3, data: sr, step }, { name: 'E_sc_im', unit: 'V/m', space, components: 3, data: si, step }, { name: 'normE_sc', unit: 'V/m', space, components: 1, data: norm(sr, si, nn), step });
+    // the incident field is continuous: the same step at a node and at every cell value there
+    const inc = new Float64Array(6 * nn), scat = (r: Float64Array, i: Float64Array, n: number, at: (k: number) => number): [Float64Array, Float64Array] => {
+      const sr = new Float64Array(3 * n), si = new Float64Array(3 * n);
+      for (let k = 0; k < n; k++) { const v = at(k); if (!seen[v]) continue; for (let d = 0; d < 3; d++) { const o = 3 * k + d, a = inc[6 * v + d]!, b = inc[6 * v + 3 + d]!; sr[o] = r[o]! - chi[v]! * a; si[o] = i[o]! - chi[v]! * b; r[o] = sr[o]! + a; i[o] = si[o]! + b; } }
+      return [sr, si];
+    };
+    for (let v = 0; v < nn; v++) if (seen[v]) { const i0 = incident(w, m.nodes.subarray(3 * v, 3 * v + 3)); for (let d = 0; d < 3; d++) { inc[6 * v + d] = i0.re[d]!; inc[6 * v + 3 + d] = i0.im[d]!; } }
+    add('_sc', ...scat(re, im, nn, (v) => v), ...scat(reE, imE, nE, (k) => conn[k]!));
   }
-  out.push({ name: 'E_re', unit: 'V/m', space, components: 3, data: re, step }, { name: 'E_im', unit: 'V/m', space, components: 3, data: im, step }, { name: 'normE', unit: 'V/m', space, components: 1, data: norm(re, im, nn), step });
+  add('', re, im, reE, imE);
   if (w) return;   // the unknown holds only part of the incident field: H would need the same split
-  // H = j nu curl E / (omega mu0), mean over each cell
-  const nT = s.hm.nTets, hr = new Float64Array(3 * nT), hi = new Float64Array(3 * nT), E = s.cell(2), { ndt, tetDofs } = s.space;
+  // H = j nu curl E / (omega mu0) at the nodes of each cell: the curl is linear there, fitted to the points of the rule
+  const nT = s.hm.nTets, E = s.cell(2), { ndt, tetDofs } = s.space, F = nodeFit(E.L, E.nq, nk), hrE = new Float64Array(3 * nk * nT).fill(NaN), hiE = new Float64Array(3 * nk * nT).fill(NaN);
+  const hr = new Float64Array(3 * nn), hi = new Float64Array(3 * nn), count = new Uint32Array(nn), c = new Float64Array(6 * E.nq);
   for (let t = 0; t < nT; t++) {
     if (!mask[t]) continue;
-    E.at(t); let V = 0; const c = [0, 0, 0, 0, 0, 0];
-    for (let g = 0; g < E.nq; g++) { V += E.w[g]!; for (let i = 0; i < ndt; i++) { const id = tetDofs[ndt * t + i]!, a = x.re[id]! * E.w[g]!, b = x.im[id]! * E.w[g]!, o = 3 * (g * ndt + i); for (let d = 0; d < 3; d++) { c[d]! += a * E.C[o + d]!; c[3 + d]! += b * E.C[o + d]!; } } }
-    const k = 1 / (md.mu[t]! * wmu * V);
-    for (let d = 0; d < 3; d++) { hr[3 * t + d] = -k * c[3 + d]!; hi[3 * t + d] = k * c[d]!; }
+    E.at(t); c.fill(0); const k = 1 / (md.mu[t]! * wmu);
+    for (let g = 0; g < E.nq; g++) for (let i = 0; i < ndt; i++) { const id = tetDofs[ndt * t + i]!, a = x.re[id]!, b = x.im[id]!, o = 3 * (g * ndt + i); for (let d = 0; d < 3; d++) { c[6 * g + d]! -= k * b * E.C[o + d]!; c[6 * g + 3 + d]! += k * a * E.C[o + d]!; } }
+    for (let q = 0; q < nk; q++) {
+      const v = conn[nk * t + q]!, e = 3 * (nk * t + q); count[v]!++;
+      for (let d = 0; d < 3; d++) { let a = 0, b = 0; for (let g = 0; g < E.nq; g++) { const f = F[E.nq * q + g]!; a += f * c[6 * g + d]!; b += f * c[6 * g + 3 + d]!; } hrE[e + d] = a; hiE[e + d] = b; hr[3 * v + d]! += a; hi[3 * v + d]! += b; }
+    }
   }
-  out.push({ name: 'H_re', unit: 'A/m', space: 'DG0', components: 3, data: hr, step }, { name: 'H_im', unit: 'A/m', space: 'DG0', components: 3, data: hi, step }, { name: 'normH', unit: 'A/m', space: 'DG0', components: 1, data: norm(hr, hi, nT), step });
+  for (let v = 0; v < nn; v++) if (count[v]) for (let d = 0; d < 3; d++) { hr[3 * v + d]! /= count[v]!; hi[3 * v + d]! /= count[v]!; }
+  // every cell is a group of its own: H along a metal sheet differs on its two sides
+  const own = Int32Array.from({ length: nT }, (_, t) => t), H = (name: string, components: 1 | 3, data: Float64Array, elementNodal: Float64Array): FieldData => ({ name, unit: 'A/m', space, components, data, step, elementNodal, cellGroup: own });
+  out.push(H('H_re', 3, hr, hrE), H('H_im', 3, hi, hiE), H('normH', 1, norm(hr, hi, nn), norm(hrE, hiE, nk * nT)));
 }

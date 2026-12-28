@@ -204,8 +204,9 @@ export function centroidFields(hm: HcurlMesh, order: 1 | 2, tetDofs: Int32Array,
  * affine) and averaged over the tets sharing the node. Tangential E is continuous, so the average is exact for it;
  * the normal component is averaged across material interfaces (a drawing projection, not a solution).
  * Returns 3 components per mesh node (H1P1 on tet4, H1P2 on tet10 node numbering).
+ * `element`: filled with the values before the average, 3 per (cell * nodes per cell + local node); NaN where masked.
  */
-export function nodalFields(hm: HcurlMesh, order: 1 | 2, tetDofs: Int32Array, x: Float64Array, useCurved: boolean, mask?: Uint8Array): Float64Array {
+export function nodalFields(hm: HcurlMesh, order: 1 | 2, tetDofs: Int32Array, x: Float64Array, useCurved: boolean, mask?: Uint8Array, element?: Float64Array): Float64Array {
   const B = ndBasis(order, 4) as unknown[][];
   const nb = B.length, nT = hm.nTets, nN = hm.nNodes;
   const gRef = Float64Array.from([-1, -1, -1, 1, 0, 0, 0, 1, 0, 0, 0, 1]);
@@ -222,7 +223,7 @@ export function nodalFields(hm: HcurlMesh, order: 1 | 2, tetDofs: Int32Array, x:
   }
   const acc = new Float64Array(3 * nN), cnt = new Float64Array(nN);
   for (let t = 0; t < nT; t++) {
-    if (mask && !mask[t]) continue;
+    if (mask && !mask[t]) { element?.fill(NaN, 3 * np * t, 3 * np * (t + 1)); continue; }
     const curved = useCurved && !!hm.geo10 && hm.curved[t] === 1;
     for (let q = 0; q < np; q++) {
       const J = [0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -246,6 +247,7 @@ export function nodalFields(hm: HcurlMesh, order: 1 | 2, tetDofs: Int32Array, x:
       }
       const node = q < 4 ? hm.tets[4 * t + q]! : hm.geo10![10 * t + q]!;
       acc[3 * node]! += r0; acc[3 * node + 1]! += r1; acc[3 * node + 2]! += r2; cnt[node]!++;
+      if (element) { const o = 3 * (np * t + q); element[o] = r0; element[o + 1] = r1; element[o + 2] = r2; }
     }
   }
   for (let n = 0; n < nN; n++) if (cnt[n]) for (let d = 0; d < 3; d++) acc[3 * n + d]! /= cnt[n]!;

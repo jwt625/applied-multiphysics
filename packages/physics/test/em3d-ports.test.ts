@@ -4,6 +4,7 @@
 // window (mode matching in TE_m0 modes, written here).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { evalIntegral } from '../../post/src/index.ts';
 import { C0, ETA0, S, c, circle, rect, runSpec, stackSpec, type C } from './em3d-common.ts';
 
 const eps = (id: string, select: string[], v: number) => ({ id, select, override: { eps_r: { value: v, unit: '1' } } });
@@ -36,6 +37,15 @@ test('numeric port on a section of two materials: slab-loaded guide', async () =
   const S21 = S(s, 'S21'), ph = c.exp([0, -beta * L]);
   assert.ok(Math.abs(s.v('beta_1_0') / beta - 1) < 1e-4);
   assert.ok(Math.min(c.abs(c.sub(S21, ph)), c.abs(c.add(S21, ph))) < 2e-3); assert.ok(s.v('S11_abs') < 1e-3);
+});
+
+test('power through a plane that crosses two materials: read cell by cell it is the power sent in', async () => {
+  // slab on the wide wall: E stands on the interface and jumps by the ratio of the permittivities
+  const s = await runSpec(stackSpec({ features: [rect('d', [0, 2.54], [0, 0.5]), rect('v', [0, 2.54], [0.5, 1.27])], layers: [['l', 0.8, ['d', 'v']], ['m', 0.7, ['d', 'v']]], hmax: 0.35, f: 80e9, materials: [eps('di', ['dom:d'], 4), eps('air', ['dom:v'], 1)],
+    bcs: [{ id: 'w', type: 'pec', select: ['bnd:d.left', 'bnd:d.bottom', 'bnd:d.right', 'bnd:v.right', 'bnd:v.left', 'bnd:v.top'] }, ...[['l', 'bottom'], ['m', 'top']].map(([l, q], i) => ({ id: `p${i + 1}`, type: 'port', select: [`bnd:d.${l}.${q}`, `bnd:v.${l}.${q}`], settings: { mode: 'numeric' } }))] }));
+  const Pz = '0.5*(em.E_re.x*em.H_re.y + em.E_im.x*em.H_im.y - em.E_re.y*em.H_re.x - em.E_im.y*em.H_im.x)', P = (derived: 'element' | 'averaged') => evalIntegral(s, Pz, { kind: 'boundary', ids: ['bnd:d.l.top', 'bnd:v.l.top'] }, { mesh: s.mesh, derived }).value / s.v('P_in');
+  // measured: 1.017 and 1.031 (cells of 0.35 mm); 1.0086 and 1.0088 with cells of 0.2 mm
+  assert.ok(Math.abs(P('element') - 1) < 0.02 && P('averaged') - P('element') > 0.01, `${P('element')} ${P('averaged')}`);
 });
 
 /** S11 and S21 at the faces of a centred window of width d and length t in a guide of width a (TE_m0 modes, half problems with an electric and a magnetic wall in the middle). */

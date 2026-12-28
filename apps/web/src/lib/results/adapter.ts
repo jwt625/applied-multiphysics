@@ -368,7 +368,9 @@ export function evalItemAt(ctx: ItemCtx, it: EvalItem, g: EvalGroup, step: numbe
 			}
 			case 'integral': case 'average': {
 				const reg = regionOf(s.b, it.over, mesh, it.type);
-				const r = it.type === 'integral' ? evalIntegral(sol, expr, reg, o) : evalAverage(sol, expr, reg, o);
+				// driven 3D waves: E and H of each cell belong together, a mean over cells would spoil their product
+				const cells = 'wave3d' in sol ? { ...o, derived: 'element' as const } : o;
+				const r = it.type === 'integral' ? evalIntegral(sol, expr, reg, cells) : evalAverage(sol, expr, reg, cells);
 				if (r.nNaN) return [{ error: `${it.type} of ${expr}: no value at ${r.nNaN} of ${r.n} points of the region` }];
 				return [{ si: r.value, siUnit: r.unit, dim: r.dim, meta: metaOf(r, s.b) }];
 			}
