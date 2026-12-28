@@ -37,6 +37,14 @@ export function diffPatch(a: unknown, b: unknown, path = ''): JsonPatchOp[] {
 	return [{ ...FRESH, op: 'replace', path, value: b }];
 }
 
+/** Pointers of the fields under `at` that differ between two of its values: also when the value itself is a list that got
+ *  longer or shorter (a folder of the tree after an entry was added, or after Undo). A removed or added group counts with
+ *  every field in it. */
+export function changedFields(at: string, was: unknown, now: unknown): string[] {
+	const leaves = (p: string, v: unknown): string[] => (isObj(v) ? Object.entries(v).flatMap(([k, x]) => leaves(`${p}/${esc(k)}`, x)) : [p]);
+	return diffPatch({ v: was }, { v: now }).flatMap((o) => leaves(at + o.path.slice(2), o.op === 'remove' ? getAt({ v: was }, o.path) : (o as { value?: unknown }).value));
+}
+
 /** Value at a JSON Pointer, or undefined. */
 export function getAt(data: unknown, pointer: string): unknown {
 	if (pointer === '') return data;

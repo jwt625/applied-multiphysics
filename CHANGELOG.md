@@ -1,6 +1,6 @@
 # Changelog
 
-One entry per release of the site, newest first. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
+One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
 ## Unreleased
@@ -17,6 +17,10 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Vectors have one box per component, lists take plain text such as 1, 2, 5 GHz, and a formula in any of them is kept.
 - Fixed: the view kept the former picture when a new geometry could not be drawn, and did not follow a new shape of another size.
 - Fixed: a sweep over several values was reported as one point; new evaluations in models with several physics had a wrong name.
+
+## 0.2.7 - 2026-12-27
+
+- Fixed: adding a material, a physics or a dataset while its folder was selected, or undoing a deletion there, ended in an error page and lost the model.
 
 ## 0.2.6 - 2026-12-27
 
