@@ -16,6 +16,7 @@ import { pairPeriodicNodes } from './periodic.ts';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, tetMinDihedralDeg } from './quality.ts';
 import type { Projector } from './refine.ts';
+import { Warp } from './levelmap.ts';
 
 export interface StackMeshOptions {
   mesh2d?: MeshOptions2D;
@@ -215,6 +216,11 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   }
   layerStart.push(zs.length - 1);
   const nP = zs.length;
+  // leaning walls: the nodes of a level map are moved after meshing (levelmap.ts)
+  const warp = st.maps?.length ? new Warp(st, st.maps) : null;
+  if (warp && o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a level map (extrude map) and periodic sides cannot be combined`);
+  warp?.checkKinks(X2, tri, (t, k) => st.dom3[TD[t]! * nL + k]! >= 0);
+  const layerOf = (p: number): number => { let k = nL - 1; while (k > 0 && layerStart[k]! > p) k--; return k; };
   const gx = (g: number) => X2[2 * (g % N)]!, gy = (g: number) => X2[2 * (g % N) + 1]!, gz = (g: number) => zs[Math.floor(g / N)]!;
   const vol = (a: number, b: number, c: number, d: number) => {
     const ux = gx(b) - gx(a), uy = gy(b) - gy(a), uz = gz(b) - gz(a);
@@ -297,6 +303,14 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   for (let g = 0; g < used.length; g++) if (used[g]) map[g] = nv++;
   const coords: number[] = new Array(3 * nv);
   for (let g = 0; g < used.length; g++) if (map[g]! >= 0) { const i = map[g]!; coords[3 * i] = gx(g); coords[3 * i + 1] = gy(g); coords[3 * i + 2] = gz(g); }
+  if (warp) {
+    for (let g = 0; g < used.length; g++) if (map[g]! >= 0) warp.at(gx(g), gy(g), gz(g), layerOf(Math.floor(g / N))).forEach((v, d) => { coords[3 * map[g]! + d] = v; });
+    for (let c = 0; c < dom.length; c++) {
+      const v = [0, 1, 2, 3].map((i) => 3 * map[conn[4 * c + i]!]!), e = (i: number, d: number) => coords[v[i]! + d]! - coords[v[0]! + d]!;
+      const V = e(1, 0) * (e(2, 1) * e(3, 2) - e(2, 2) * e(3, 1)) - e(1, 1) * (e(2, 0) * e(3, 2) - e(2, 2) * e(3, 0)) + e(1, 2) * (e(2, 0) * e(3, 1) - e(2, 1) * e(3, 0));
+      if (!(V > 0)) warp.fail(st.domInfo[dom[c]!]!.layer, [0, 1, 2].map((d) => v.reduce((s, i) => s + coords[i + d]! / 4, 0)));
+    }
+  }
   let C: Int32Array, FC: Int32Array;
   if (order === 1) {
     C = Int32Array.from(conn, (g) => map[g]!);
@@ -321,7 +335,13 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
         x = X2[2 * m]!; y = X2[2 * m + 1]!;
       }
       id = coords.length / 3;
-      coords.push(x, y, 0.5 * (gz(u) + gz(w)));
+      const z = 0.5 * (gz(u) + gz(w));
+      if (!warp) coords.push(x, y, z);
+      else {
+        // straight edges stay straight, the bulge of a curved one moves along
+        const ax = 0.5 * (gx(u) + gx(w)), ay = 0.5 * (gy(u) + gy(w)), k = layerOf(Math.min(Math.floor(u / N), Math.floor(w / N))), P = warp.at(x, y, z, k), A = warp.at(ax, ay, z, k);
+        for (let d = 0; d < 3; d++) coords.push(0.5 * (coords[3 * map[u]! + d]! + coords[3 * map[w]! + d]!) + (x === ax && y === ay ? 0 : P[d]! - A[d]!));
+      }
       mids.set(key, id);
       return id;
     };
@@ -374,7 +394,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   };
   // projector for nested refinement: nodes on a curved wall onto its exact 2D curve (z kept)
   const pq: [number, number] = [0, 0];
-  projectors.set(mesh, (b, p) => {
+  if (!warp) projectors.set(mesh, (b, p) => {
     const cs = sideCurves.get(b);
     if (!cs?.length) return;
     pq[0] = p[0]!; pq[1] = p[1]!;

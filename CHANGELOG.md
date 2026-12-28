@@ -8,6 +8,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Driven electromagnetic waves in 3D: frequency study with ports (rectangular, coaxial, computed on the section, lumped), S-parameters also for a stated impedance, losses, absorbing layers, incident plane waves, and the far field with directivity, gain and radar cross section.
 - Three models: a coaxial line and a microstrip pair, each to a WR-10 waveguide, and a half-wave dipole.
 - 3D bodies turned about an axis from a sketch.
+- Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
 - The check of a model says when a part of a layer sketch is used up by a difference.
 
 ## 0.2.6 - 2026-12-27

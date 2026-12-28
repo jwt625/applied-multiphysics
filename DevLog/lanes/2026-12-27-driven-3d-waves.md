@@ -58,8 +58,9 @@ Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E .
   - Browser, one frequency: dipole 7 s and 1.1 GB, launcher 16 s and 1.05 GB, microstrip pair 14 s and 1.04 GB.
   - Complete suite: 1478 tests, one failure (the Mie test above, from the change of the design reflection, taken back; passes). Not repeated as a whole after that. Daily regression 11 of 11 the same, both cavity models the same bytes.
 - 2026-12-27 17:12 PST: frozen comparison runs of the launcher and the microstrip pair are complete. Finest against first mesh: launcher 60 to 110 GHz at most 0.007 dB in the transmission and 0.063 dB in the reflection; microstrip pair 0.008 dB and 0.06 dB up to 95 GHz, 0.12 dB in the transmission at 110 GHz, where it is -6.7 dB.
+- 2026-12-27 17:13 PST: level map of a layer stack built as proposed below, without the ball (left out by decision). Volumes and plate areas of a pyramid and a wedge exact to 1e-12, names and cells unchanged, a map that moves nothing changes no byte. A metal plate of tilted walls scatters like the level plate in the turned wave: cross-sections 1.1e-3 and 7e-4, forward 2.3e-3, back 7e-3. The curled horn turned out to be a flat pattern on a board and needs no map; its first user is the car.
 
-## Proposal: one map of the nodes of a layer stack (horn, car body, ball). Not built, waits for an answer
+## Proposal: one map of the nodes of a layer stack (horn, car body, ball). Built 2026-12-27 without the ball
 Need: walls that are neither vertical nor horizontal. A horn opens along its axis, a car body is made of tilted flat plates, a ball around an antenna saves cells against a box.
 
 What it is: the stack is meshed as now, then its nodes are moved. New setting of `extrude`, with an entry for each level z between two layers that needs one:

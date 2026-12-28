@@ -55,6 +55,11 @@
    "seconds": 11.3
   },
   {
+   "file": "packages/physics/test/em3d-tilted.test.ts",
+   "name": "a metal plate tilted by a level map scatters like the level plate in the turned wave",
+   "seconds": 11.2
+  },
+  {
    "file": "packages/eval/test/repro.test.ts",
    "name": "one result from two solves: arms joined by an expression, also in a curve, with changes, and as part of a combination",
    "seconds": 10.6
@@ -1146,6 +1151,7 @@
   "packages/physics/test/em3d-mie.test.ts": 0.5,
   "packages/physics/test/em3d-driven.test.ts": 0.9,
   "packages/physics/test/em3d-ports.test.ts": 1.0,
+  "packages/physics/test/em3d-tilted.test.ts": 0.3,
   "packages/physics/test/modes-guided.test.ts": 0.4
  }
 }
