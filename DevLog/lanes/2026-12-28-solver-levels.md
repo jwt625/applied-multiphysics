@@ -23,3 +23,6 @@ Branch `solver-levels`. Owner, 2026-12-28: rebuilt models listed without a refer
 
 ## Mirror cell (branch `levels-mirror-cell`)
 - 2026-12-28 13:19 PST: levels for ln-beam-light-and-motion, solved on the cell sizes and film layers of the published model. The other calculation has a round air space; its first air layers here are as thin as those of the model, since light near the film needs that. Waves are paired by order: the other calculation keeps only frequencies.
+
+## Finer cells of the slanted guide end (branch `levels-slanted-finer`)
+- 2026-12-28 13:42 PST: levels of slanted-guide-end formed again on the finer cells of the model. No rated quantity changed its worst level; the power at the top came closer. The cause now names the cells inside the guide: refining only these brings the power at the bottom close, refining any other part does not.

@@ -1243,7 +1243,7 @@
 	},
 	"slanted-guide-end": {
 		"date": "2026-12-28",
-		"setup": "Compared with the port condition of the other calculation, which sends higher modes back; the model lets them out",
+		"setup": "Compared with the port condition of the other calculation, which sends higher modes back; the model lets them out. With finer cells in the guide the power into the air is a little lower",
 		"metrics": [
 			{
 				"name": "Index of the first wave",
@@ -1262,17 +1262,16 @@
 				"level": "off",
 				"of": "planes",
 				"points": {
-					"l2": 1,
-					"l1": 1,
+					"l2": 2,
 					"off": 1
 				},
-				"cause": "Our coarse cells: with finer ones it comes close"
+				"cause": "Our cells inside the guide are too coarse for the many waves that this port sends back: with finer ones there it comes close"
 			},
 			{
 				"name": "Reflected power in the first wave",
 				"level": "off",
 				"info": true,
-				"cause": "Our coarse cells: with finer ones it comes close"
+				"cause": "Our cells inside the guide are too coarse for the many waves that this port sends back: with finer ones there it comes close"
 			},
 			{
 				"name": "With the port of the model: power into the air",
@@ -1289,7 +1288,7 @@
 				"level": "off",
 				"of": "planes",
 				"points": {
-					"l2": 1,
+					"l1": 1,
 					"off": 2
 				},
 				"info": true,
