@@ -401,6 +401,21 @@
    "solveMs": 156,
    "plot": "V_map"
   },
+  "coax-to-round-flat-guide": {
+   "hash": "f8c26e508cb8add45dd3860cdf7526125d3e0c810abcc1709be55ae5145f0e93",
+   "materials": "",
+   "engine": "88c26d4276aa",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coax-to-round-flat-guide-geom.webp",
+    "mesh": "coax-to-round-flat-guide-mesh.webp",
+    "result": "coax-to-round-flat-guide-result.webp"
+   },
+   "status": "solved",
+   "cells": 29028,
+   "solveMs": 7961,
+   "plot": "field"
+  },
   "coax-to-wr10-launcher": {
    "hash": "37f89f1ed9189aff8b804b1c491388eeb0c4ad8c909e60ba46a28ce9c0cb5b17",
    "materials": "",
@@ -763,6 +778,21 @@
    "cells": 10908,
    "solveMs": 30265,
    "plot": "shape_r"
+  },
+  "flat-guide-round-tube": {
+   "hash": "78b27f0c22bdfcafb36366e3128db5ae727788347dc8c48e5c2fe5d0fea14bcd",
+   "materials": "",
+   "engine": "88c26d4276aa",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "flat-guide-round-tube-geom.webp",
+    "mesh": "flat-guide-round-tube-mesh.webp",
+    "result": "flat-guide-round-tube-result.webp"
+   },
+   "status": "solved",
+   "cells": 15552,
+   "solveMs": 5816,
+   "plot": "field"
   },
   "flax-laminate-curvature": {
    "hash": "f3befe232a94b3debf16cdd847c3ea3755c71311aafe03478bdc6d05b1588fa4",
