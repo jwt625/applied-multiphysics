@@ -13,8 +13,8 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
-State of 0.2.15, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
-Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = levels of the rated quantities, filled in by lane solver-levels.
+State of 0.2.16, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
+Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
 
 | | Targets |
 |---|---|
@@ -25,34 +25,34 @@ Compared = checked against the stored result of the earlier simulation, on the o
 
 | # | Target | Models on the site | Since | Compared | Accuracy | Left to do |
 |---|---|---|---|---|---|---|
-| 1 | Periodic heating of an egg | egg-in-changing-water | 0.2.0 | yes | being rated | |
-| 2 | Surface wave cell, 2D | surface-wave-cell | 0.2.0 | yes | being rated | |
-| 3 | Acoustic guide between soft claddings, 2D | slow-strip-guided-waves | 0.2.0 | yes | being rated | |
-| 4 | Plastic beam with wide sections, 3D | beam-with-blocks-bands | 0.2.0 | yes | being rated | |
-| 5 | Lithium niobate block with two strips | ln-block-two-strips | 0.2.0 | yes | being rated | |
-| 6 | Same block with inductor and capacitor | ln-block-two-strips (one more study) | 0.2.0 | yes | being rated | |
-| 7 | Transducers with two and four phases | surface-wave-two-strips, plate-cell-two-phases, plate-cell-four-phases, one-way-surface-wave-transducer, plate-wave-transducer | 0.2.10 | yes | being rated | |
-| 8 | Anti-reflection layer against wedges | anti-reflection-quarter-wave-layer, anti-reflection-glass-wedges | 0.2.0 | yes | being rated | |
-| 9 | Thin nitride guide | thin-nitride-strip-top-oxide, thin-nitride-strip-substrate-leakage | 0.2.1 | first model; the second against the own finite-difference solver | being rated | |
-| 10 | Silicon splitter, both directions | silicon-splitter-both-ways | 0.2.6 | yes | being rated | |
-| 11 | Glass disc with two wires | glass-disc-two-wires | 0.2.6 | yes | being rated | |
-| 12 | Wave machine | wave-machine-arms, wave-machine-meander | 0.2.11 | yes | being rated | |
-| 13 | Mechanical ring | wave-ring | 0.2.11 | yes | being rated | |
-| 14 | Coaxial line to rectangular guide | coax-to-wr10-launcher | 0.2.10 | yes | being rated | |
-| 15 | Microstrip pair to rectangular guide | microstrip-pair-to-wr10 | 0.2.10 | yes | being rated | |
-| 16 | Star coupler at 100 GHz | star-coupler-100ghz | 0.2.13 | yes | being rated | shares of the outputs miss, cause open |
-| 17 | Bow-tie antenna | bow-tie-antenna | 0.2.13 | yes | being rated | |
-| 18 | Slot antenna | slot-antenna-board | 0.2.13 | yes | being rated | |
-| 19 | Horn and tapered-slot antennas | curled-horn-on-board | 0.2.13 | horn | being rated | tapered-slot antenna in work; horn: reflection at 4 GHz misses, cause open |
-| 20 | Filter with pixels and with smoothed shapes | pixel-pattern-filter, smooth-pattern-filter | 0.2.15 | yes | being rated | |
+| 1 | Periodic heating of an egg | egg-in-changing-water | 0.2.0 | yes | 2 within 0.1 % | |
+| 2 | Surface wave cell, 2D | surface-wave-cell | 0.2.0 | yes | 1 within 0.1 %; 1 within 10 % | |
+| 3 | Acoustic guide between soft claddings, 2D | slow-strip-guided-waves | 0.2.0 | yes | 1 within 0.1 %; 1 within 10 % | |
+| 4 | Plastic beam with wide sections, 3D | beam-with-blocks-bands | 0.2.0 | yes | 2 within 10 % | |
+| 5 | Lithium niobate block with two strips | ln-block-two-strips | 0.2.0 | yes | 3 within 0.1 % | |
+| 6 | Same block with inductor and capacitor | ln-block-two-strips (one more study) | 0.2.0 | yes | see row 5 | |
+| 7 | Transducers with two and four phases | surface-wave-two-strips, plate-cell-two-phases, plate-cell-four-phases, one-way-surface-wave-transducer, plate-wave-transducer | 0.2.10 | yes | 3 within 0.1 %; 7 within 1 %; 3 within 10 % | |
+| 8 | Anti-reflection layer against wedges | anti-reflection-quarter-wave-layer, anti-reflection-glass-wedges | 0.2.0 | yes | 3 within 0.1 %; 1 within 1 % | |
+| 9 | Thin nitride guide | thin-nitride-strip-top-oxide, thin-nitride-strip-substrate-leakage | 0.2.1 | first model; the second against the own finite-difference solver | 2 within 0.1 % | |
+| 10 | Silicon splitter, both directions | silicon-splitter-both-ways | 0.2.6 | yes | 2 within 0.1 % | |
+| 11 | Glass disc with two wires | glass-disc-two-wires | 0.2.6 | yes | 3 within 10 % | |
+| 12 | Wave machine | wave-machine-arms, wave-machine-meander | 0.2.11 | yes | 2 within 10 %; wave-machine-arms: comparison not finished | |
+| 13 | Mechanical ring | wave-ring | 0.2.11 | yes | 2 within 10 % | |
+| 14 | Coaxial line to rectangular guide | coax-to-wr10-launcher | 0.2.10 | yes | 1 within 0.1 %; 1 within 10 % | |
+| 15 | Microstrip pair to rectangular guide | microstrip-pair-to-wr10 | 0.2.10 | yes | 1 within 1 %; 1 within 10 %; 1 further off | |
+| 16 | Star coupler at 100 GHz | star-coupler-100ghz | 0.2.13 | yes | 1 within 1 %; 3 further off | shares of the outputs miss, cause open |
+| 17 | Bow-tie antenna | bow-tie-antenna | 0.2.13 | yes | 3 further off | |
+| 18 | Slot antenna | slot-antenna-board | 0.2.13 | yes | 1 within 1 %; 1 within 10 %; 1 further off | |
+| 19 | Horn and tapered-slot antennas | curled-horn-on-board | 0.2.13 | horn | 2 further off | tapered-slot antenna in work; horn: reflection at 4 GHz misses, cause open |
+| 20 | Filter with pixels and with smoothed shapes | pixel-pattern-filter, smooth-pattern-filter | 0.2.15 | yes | 2 within 1 %; 1 within 10 %; 3 further off | |
 | 21 | Radar echo of a car | car-radar-echo | 0.2.13 | no, own shape | none | |
-| 22 | Phononic shields in lithium niobate | ln-shield-cell-1d, ln-shield-cell-2d | 0.2.14 | yes | being rated | |
-| 23 | Film resonator below hanging electrodes | ln-film-gapped-electrodes | 0.2.14 | yes | being rated | |
-| 24 | Folded bender and tilt mirror | ln-folded-bender, ln-tilt-mirror | 0.2.13 | mirror; bender: resonances only | being rated | bender: movement, charge and signs not compared |
-| 25 | Fibre with a weight against vibration | fibre-vibration-weight | 0.2.14 | yes | being rated | |
-| 26 | Silicon crystal cavity for millimetre waves | silicon-beam-crystal-cell (one cell) | 0.2.14 | cell | being rated | whole cavity: about 8 GB (estimate), more than a page can use |
+| 22 | Phononic shields in lithium niobate | ln-shield-cell-1d, ln-shield-cell-2d | 0.2.14 | yes | 4 within 1 %; 3 within 10 % | |
+| 23 | Film resonator below hanging electrodes | ln-film-gapped-electrodes | 0.2.14 | yes | 2 within 0.1 %; 2 within 1 % | |
+| 24 | Folded bender and tilt mirror | ln-folded-bender, ln-tilt-mirror | 0.2.13 | mirror; bender: resonances only | 3 within 1 %; 4 within 10 % | bender: movement, charge and signs not compared |
+| 25 | Fibre with a weight against vibration | fibre-vibration-weight | 0.2.14 | yes | 1 within 0.1 %; 1 within 1 %; 2 within 10 % | |
+| 26 | Silicon crystal cavity for millimetre waves | silicon-beam-crystal-cell (one cell) | 0.2.14 | cell | 2 within 0.1 % | whole cavity: about 8 GB (estimate), more than a page can use |
 | 27 | Lithium niobate mirror cell and nanobeam | none | | no | none | mirror cell in work; nanobeam not started |
-| 28 | Lithium niobate plate in water | ln-plate-in-water | 0.2.15 | yes | being rated | |
+| 28 | Lithium niobate plate in water | ln-plate-in-water | 0.2.15 | yes | 3 within 10 %; 1 further off | |
 
 ### Targets 29 to 100 (added 2026-12-28)
 Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from the inventory: each is a device or question of its own, none exists on the site yet. None is started. Engine work was read in the code of 0.2.15, not tried; "to be checked" = not settled by reading. Effort is engine work plus model. A target moves to the table above when its model is released.
@@ -74,7 +74,7 @@ Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from 
 | 41 | Modes of an empty metal box, size of a microwave oven | RF and microwave | none expected | S | 5 |
 | 42 | Quarter-wave coaxial cavity with a sapphire rod | RF and microwave | none for a lossless cavity; graded absorber at the open end, use an absorbing layer | S | 5 |
 | 43 | Cavity made of overlapping drilled holes | RF and microwave | crossing cylinders in 3D geometry; ends closed and no wall loss in the tree | M | 5 |
-| 44 | Two antenna pads on a sapphire chip in a cavity, no inductor | RF and microwave | tiny metal in a large cavity; static capacitance of the pads | L | 5 |
+| 44 | Two antenna pads on a sapphire chip in a cavity | RF and microwave | tiny metal in a large cavity; static capacitance of the pads | L | 5 |
 | 45 | Split-tube loop-gap resonator | RF and microwave | thin gap; no wall loss in the tree | M | 5 |
 | 46 | Silicon block on four tethers between two metal plates, millimetre-wave cavity | RF and microwave | open 3D modes with quality factor (complex search) | L | 5 |
 | 47 | Silicon guide held by thin tethers, light modes at the edge of the zone | RF and microwave | none expected: 3D light bands exist | S | 5 |
@@ -103,7 +103,7 @@ Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from 
 | 70 | Line guide inside a phononic shield lattice | Piezoelectric | bands of a large cell with many folded modes | M | 7 |
 | 71 | Bender of lithium niobate on silicon with two metal films | Piezoelectric | none expected | S | 7 |
 | 72 | Lithium niobate cantilever between two aluminium films, modes and drive | Piezoelectric | none expected | S | 7 |
-| 73 | Two lithium niobate blocks joined by a wire (file to be settled) | Piezoelectric | circuit network between terminals, floating nodes | M | 7 |
+| 73 | Two lithium niobate blocks joined by a wire | Piezoelectric | circuit network between terminals, floating nodes | M | 7 |
 | 74 | Two coupled resonances as a circuit | Circuits | small circuit solver in frequency | M | 7 |
 | 75 | Transmission line between two coupling capacitors, with a source | Circuits | 1D line equation joined to a circuit | M | 7 |
 | 76 | Lithium niobate resonator in a shield with absorbing anchors | Piezoelectric | large 3D modes with an absorbing layer. Reduced: symmetry, fewer mirror cells | L | 8 |
@@ -260,6 +260,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 11:06 PST: owner: fix the example types and release as soon as possible. Release 0.2.16 is cut for it and waits for no other lane. Read-only copies of two more files approved, for targets 73 and 44.
 - 11:10 PST: Play heaters on all four edges merged (PR 74), for 0.2.16. A twentieth of each edge stays free at every corner: the smallest value tested at which the heat is right to about 1 %.
 - 11:10 PST: lead on the open miss of the horn at 4 GHz: the check of the lumped port for the tapered-slot antenna shows that coarse cells on a feed strip make the line up to 8 % too low in impedance, about 0.08 in S11 at most. The horn has such a feed. Not proven; a run with a finer feed is asked for.
+- 11:16 PST: rebuilt models rated against another solver merged (PR 75): 34 models have the example type "Another solver", 33 of them with levels; a rebuilt model has this type from its first day. Files for targets 73 and 44 settled. Release 0.2.16 prepared from main f5546617.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -279,6 +280,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 05:18 PST, 2026-12-28 | 18.0 | 10.5M | 81.2M | 1777M |
 | 09:28 PST, 2026-12-28 | 22.2 | 10.8M | 87.0M | 1833M |
 | 10:36 PST, 2026-12-28 | 23.3 | 11.2M | 90.8M | 1905M |
+| 11:16 PST, 2026-12-28 | 24.0 | 11.7M | 95.1M | 1995M |
 
 ### Estimate for all 100 targets (2026-12-28 10:36 PST)
 An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.
