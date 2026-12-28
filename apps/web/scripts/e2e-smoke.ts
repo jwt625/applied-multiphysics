@@ -44,8 +44,8 @@
 // --part i/n runs one of n parts (e2e-parts.ts): the sims files left by --only and --skip-3d are dealt out in turn, and
 // so are the interface checks (landing, controls, panels, strip, menus per window width); the Play checks run in part 1.
 // The n parts together are the full run. --skip-ui leaves out the interface checks, --skip-play --skip-sims all others.
-// --quick (CI job, 2 min on a slow machine) runs only landing, controls, toolbar and the steady convergence plot of one time
-// study. Left to the full run: the examples tree and materials menu at every width, 390 px included, files that are gone
+// --quick (CI job, 2 min on a slow machine) runs only landing, controls and the steady convergence plot of one time study.
+// Left to the full run: the view toolbar and tree, the examples tree and materials menu at every width, 390 px included, files that are gone
 // after a release, the steady plot of a sweep, panels, view and strip.
 // --cpu 4 slows the page down four times (Chromium's throttling), for faults that only slow machines show.
 // --skip-3d leaves out the sims files and Play routes whose catalog dimension is 3D.
@@ -1481,7 +1481,7 @@ try {
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
 	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkStrip, checkGone, (b) => checkSteady(b), ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
 	// the short run of CI: two at a time, each check has pages of its own; the slowest machine sets the time
-	const rows = A.quick ? [[(b: Browser) => checkSteady(b, ['graphene-heater-ring-step']), checkControls], [ui[0]!, checkToolbar]] : [inPart(ui, PART)];
+	const rows = A.quick ? [[(b: Browser) => checkSteady(b, ['graphene-heater-ring-step']), ui[0]!], [checkControls]] : [inPart(ui, PART)];
 	const b = browser;
 	if (!A['skip-ui'] && !ONLY) await Promise.all(rows.map(async (row) => { for (const f of row) await f(b); }));
 	const is3d = (id: string) => mods.catalog.find((e) => e.id === id)?.dimension === '3D';
