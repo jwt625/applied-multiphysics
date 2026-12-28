@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Models with many frequencies, times or modes need much less memory on the page once they are solved: a plot takes only the fields it shows, not a second copy of the whole solution.
 - Slices are drawn on mirrored, repeated and revolved bodies too, and move with the field.
 - Fixed: a plot of a table over a sweep showed a single point after the study was solved once. It now says that the sweep is not solved, with the button that solves it.
 - Finer cells for the slanted, coated guide end: the power that leaves at the right and the top is now 2 % below its value with ever smaller cells, before 4 %.
