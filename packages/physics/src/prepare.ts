@@ -379,7 +379,7 @@ function opticalMaterialContext(spec: Spec, study: StudyNode, nodes: Array<{ id:
   for (const n of nodes) {
     // penetration depth of superconductors; conductivity only where eddy currents or solid turns use it
     if (n.type === 'magnetostatics') {
-      opt('london_depth');
+      opt('london_depth'); opt('remanence');
       const x = n as { settings?: { netCurrent?: boolean }; bcs?: Array<{ settings?: { netCurrent?: boolean } }> };
       if (study.type === 'frequency' || x.settings?.netCurrent || x.bcs?.some((b) => b.settings?.netCurrent)) opt('sigma');
     }
