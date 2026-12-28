@@ -11,6 +11,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Copies that would overlap are refused, also where curved bodies overlap by a thin strip. If the mesh is too coarse to tell overlap from touching, a note says so.
 - A revolved model with a region of interest, such as the Helmholtz coil, is framed and coloured there, not at its air box.
 - The bar of a running animation takes one line, also on small screens.
+- 3D models are framed below the toolbar and the animation bar, so that nothing covers them in low windows.
 - Cut planes through strongly curved 3D cells are about nine times faster; a revolved body with a very fine section appears in about 2 s.
 - Three models show it: the field along five glass wedges, a cut beside the axis of an egg, a wave along five beam cells.
 

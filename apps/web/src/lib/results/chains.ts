@@ -123,15 +123,18 @@ export function bodyBox(data: unknown, id: unknown, mesh: Mesh | null | undefine
 	return b;
 }
 
-const STUDY = (data: unknown, study: string | null | undefined): O[] => {
+/** The physics that a study solves (of a sweep: those of the study it repeats; without a study: those of the first one). */
+export const physicsOf = (data: unknown, study: string | null | undefined): O[] => {
 	const all = isObj(data) ? arr(data.studies) : [], st = all.find((x) => x.id === study) ?? all[0], own = all.find((x) => x.id === (isObj(st?.settings) ? st.settings.study : undefined)) ?? st;
 	const ids = Array.isArray(own?.physics) ? own.physics.map(String) : [];
 	return (isObj(data) ? arr(data.physics) : []).filter((p) => ids.includes(str(p.id)));
 };
+/** Whether the solved physics repeats from cell to cell (before a solve: any physics of the model). */
+export const isPeriodic = (data: unknown, study: string | null | undefined): boolean => (study ? physicsOf(data, study) : isObj(data) ? arr(data.physics) : []).some((p) => arr(p.bcs).some((b) => b.type === 'periodic'));
 /** Sides of the solved body on which every physics of the study says "plane of symmetry": the normals, a point on them, and the sign of the motion. */
 export function symmetryPlanes(data: unknown, mesh: Mesh | null | undefined, study?: string | null): Array<{ axis: number; at: number; sign: 1 | -1 }> {
 	if (!mesh || mesh.dim < 2) return [];
-	const phys = STUDY(data, study), d = mesh.dim, b = bodyBox(null, null, mesh), out: Array<{ axis: number; at: number; sign: 1 | -1 }> = [];
+	const phys = physicsOf(data, study), d = mesh.dim, b = bodyBox(null, null, mesh), out: Array<{ axis: number; at: number; sign: 1 | -1 }> = [];
 	if (!phys.length || !b) return out;
 	const size = Math.max(...b.hi.map((h, k) => h - b.lo[k]!)), t = mesh.facets.type, npf = t === 'line2' ? 2 : t === 'line3' || t === 'tri3' ? 3 : t === 'quad4' ? 4 : 6, F = mesh.facets.conn, nf = F.length / npf;
 	const sets = phys.map((p) => ({ type: str(p.type), bcs: arr(p.bcs).map((c) => ({ type: str(c.type), held: isObj(c.settings) ? c.settings : {}, on: new Set(resolveEntityIds(mesh.entities, 'boundaries', Array.isArray(c.select) ? c.select.map(String) : []).indices) })) }));

@@ -8,7 +8,7 @@
 	import { resolveQuantity } from '@amp/spec';
 	import { solvedCells } from '@amp/post/solved';
 	import { resultsClient, runOf } from '../results/api';
-	import { chainText, datasetShape } from '../results/chains';
+	import { chainText, datasetShape, physicsOf } from '../results/chains';
 	import type { PlotGroup, PlotItem } from '@amp/spec';
 	import type { RangeRule } from '../post/post.worker';
 	import { token } from '../ui/palette';
@@ -22,14 +22,14 @@
 	type Map = { range: { min: number; max: number }; cm: ColormapName; scale: ScaleMode; both: boolean; logOk: boolean };
 	type Bar = { min: number; max: number; label: string; unit: string; cm: ColormapName; scale: ScaleMode; note: string; levels: number[] };
 	let { s, data, g, base, step, eigen, phase, live, span, fixed, mapping, rule, reverse, wire, domains, colors, lu, axes, topH, fitKey, clipOf, open, parallel, deformOn, deformUser, Canvas3D, onframe,
-		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false), stillPhase = $bindable(null), near = null }: {
+		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false), stillPhase = $bindable(null), near = null, padTop = 0 }: {
 		s: Session; /** the model that has the dataset and the plot */ data: unknown; g: PlotGroup; /** the item that sets the colours */ base: PlotItem; step: number | 'last' | undefined; eigen: boolean;
 		/** the instant of a running period, else null */
 		phase: number; live: boolean;
 		/** one range and one scale of a running sequence */
 		span: { lo: number; hi: number; scale: number } | null; fixed: boolean;
 		mapping: (lo: number, hi: number) => Map; rule: RangeRule; reverse: boolean; wire: boolean; domains: Array<{ id: string }>; colors: string[]; lu: { unit: string; f: number }; axes: 'axes' | 'scale' | 'none';
-		topH: number; fitKey: number; clipOf: (half: readonly number[]) => { n: [number, number, number]; d: number } | null; /** a full turn is drawn without its last quarter */ open: boolean; parallel: boolean;
+		topH: number; padTop?: number; fitKey: number; clipOf: (half: readonly number[]) => { n: [number, number, number]; d: number } | null; /** a full turn is drawn without its last quarter */ open: boolean; parallel: boolean;
 		deformOn: boolean; deformUser: number | null; Canvas3D: typeof import('./Canvas3D.svelte').default | null; onframe: (ms: number) => void;
 		cb?: Bar | null; map?: Map | null; unit?: string; nat?: { lo: number; hi: number } | null; moves?: boolean;
 		/** the step whose picture is on the screen ('' = none yet) */
@@ -56,7 +56,7 @@
 			const run = await runOf(s);
 			if (!run || t !== tok) return;
 			const at = typeof st === 'number' ? st : so.steps ? so.steps.values.length - 1 : 0;
-			const ask = pictureAsk(so, at, String(b.expr), sh, ((d as { physics?: Array<{ id?: unknown }> } | null)?.physics ?? []).map((p) => String(p.id ?? '')), eig, deform);
+			const ask = pictureAsk(so, at, String(b.expr), sh, physicsOf(d, s.solvedStudy).map((p) => String(p.id ?? '')), eig, deform);
 			const v = await resultsClient(s.post).datasetValues(d, String(grp.data), String(b.expr), run, { ...(b.unit ? { unit: String(b.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(ask.more.length ? { more: ask.more } : {}), ...(cut ? { open: true } : {}) });
 			if (t !== tok || s.solution !== so) return;
 			const p = pictureOf(v, ask, { label: String(b.label ?? b.expr), expr: String(b.expr), eigen: eig, axisym: sh.axisym });
@@ -180,7 +180,7 @@
 {#if p?.flat}
 	<Canvas2D {layers} {strokes} lines={strokes ? null : p.flat.lines} bbox={box2} frameKey={`${p.id}:${p.flat.box.map((x) => x.toPrecision(5)).join()}:${scale > 0}`} toolbar={topH} {fitKey} onhover={hover} {onframe} {axes} axesBox={box2} axisNames={p.flat.axes} {lu} />
 {:else if three && p?.body && Canvas3D && mp}
-	<Canvas3D surface={three.surface} edges={three.edges} edgeDisp={three.ed} {repeat} instant={repeat && as ? { mode: as.mode, cs: as.cs, csd } : null} colormap={mp.cm} {reverse} origin={p.body.c0} range={mp.range} logScale={mp.scale === 'log'} deform={scale} clip={clipOf(p.body.half)} {parallel} half={frame ?? p.body.half} {fitKey} {onframe} />
+	<Canvas3D toolbar={topH} {padTop} surface={three.surface} edges={three.edges} edgeDisp={three.ed} {repeat} instant={repeat && as ? { mode: as.mode, cs: as.cs, csd } : null} colormap={mp.cm} {reverse} origin={p.body.c0} range={mp.range} logScale={mp.scale === 'log'} deform={scale} clip={clipOf(p.body.half)} {parallel} half={frame ?? p.body.half} {fitKey} {onframe} />
 {:else if !err}
 	<div class="empty dim">Reading the dataset...</div>
 {/if}

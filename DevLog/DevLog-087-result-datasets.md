@@ -126,3 +126,8 @@ together (periodic faces with an array, axial symmetry with a revolution).
 - Helmholtz coil revolved: framed at the region of interest of the model (`focus`), colours over 1 to 99 % of the drawn area in
   it: 0.70 to 28.8 uT, the section shows 0.70 to 28.7. Without a region the whole body is framed, as before.
 - Animation bar in one line at 844 x 390, 1024 and 390 px (band diagram of the square rods); in Play the headline stands below it.
+- 2026-12-27 18:59 PST, recheck. Mirror took the first solid of the model for its signs, not the one the study solves (steel bar with four
+  solids). Repeat cells, the reasons on grey buttons, the quick view and the drawing of a dataset now ask the study too
+  (`physicsOf`, `isPeriodic` in chains.ts). New test: every shortcut that is not grey on all library models and all their
+  studies (103 studies with something to look at, 16 s, no solve). The 3D camera uses the free area below the toolbar, as in 2D
+  (`setRoof`); looked at with the beam, the egg and the steel bar at 844 x 390, 390 and 1440 px, still and animated.

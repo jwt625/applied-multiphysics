@@ -46,7 +46,7 @@
 	import { resultsClient, runOf } from '../results/api';
 	import { baseField, enabledItems, fieldRef, openingItem, overlay2d, plotGroup, type Overlay2D } from '../results/plot-data';
 	import DatasetView from './DatasetView.svelte';
-	import { datasetShape } from '../results/chains';
+	import { datasetShape, isPeriodic, physicsOf } from '../results/chains';
 	import { applyPatch, type PlotGroup, type PlotItem } from '@amp/spec';
 	import { SHORTCUTS, madeBy, shortcutNo, shortcutOffPatch, shortcutOn, shortcutPatch, type Made, type ShortcutId } from '../results/shortcuts';
 	import { componentExpr, derived as derivedSet, DRAWN,
@@ -448,6 +448,8 @@
 	/** the shown field has steps, but not the asked one: said in words, and nothing is drawn */
 	const stepErr = $derived(sol && mode === 'results' && (!g2 || (gRef && gDsType === 'solution')) ? gAsk.error ?? picked.missing : '');
 	const ownSteps = $derived(stepsIn(shownList));
+	/** first physics of the solved study */
+	const firstPhysics = $derived(String(physicsOf(s.model.data, s.solvedStudy)[0]?.id ?? ''));
 	/** physics of the shown values: of the field, of the names in a group's expression, or of a study of one physics */
 	const shownPhysics = $derived.by((): string[] => {
 		if (!field) return [];
@@ -968,7 +970,7 @@
 	const shownExpr = $derived.by(() => {
 		if (g2) return typeof gBase?.expr === 'string' ? gBase.expr : null;
 		if (!field || eigen || !exprName) return null;
-		const ph = field.physics ?? shownPhysics[0] ?? physIds[0] ?? '';
+		const ph = field.physics ?? shownPhysics[0] ?? firstPhysics ?? '';
 		return componentExpr(ph, exprName, field.components > 1 ? comp : -1, field.components, !!mesh?.axisym);
 	});
 	/** solution field name of the shown quantity (complex parts: Re, Im and |.| are fields; phase and Re(u e^(j phi)) are not) */
@@ -984,7 +986,7 @@
 	/** toolbar state as a plot; a phase or an instant has no expression of its own: the real part stands for it */
 	const logNow = () => scaleUser === 'log' && !!map?.logOk;
 	const quickNow = (log: boolean): QuickView | null => (!field || g2 ? null : {
-			physics: field.physics ?? shownPhysics[0] ?? physIds[0], field: exprName ?? pair!.re.name, comp, components: field.components, axisym: !!mesh?.axisym, step: field.step ?? step, nSteps,
+			physics: field.physics ?? shownPhysics[0] ?? firstPhysics, field: exprName ?? pair!.re.name, comp, components: field.components, axisym: !!mesh?.axisym, step: field.step ?? step, nSteps,
 			unit: eigen ? '' : ownDisp.unit, rule, log, colormap: cmUser, contours, levels: 14, wire: wireUser
 	});
 	async function saveQuick() {
@@ -1499,7 +1501,7 @@
 	});
 
 	// ---------------------------------------------------------------- array of the periodic cell (gfx/cells.ts)
-	const periods = $derived.by(() => (mesh && ((s.model.data as { physics?: Array<{ bcs?: Array<{ type?: unknown }> }> } | null)?.physics ?? []).some((p) => p?.bcs?.some?.((b) => b?.type === 'periodic')) ? cellPeriods(s.model.data, mesh) : []));
+	const periods = $derived.by(() => (mesh && isPeriodic(s.model.data, s.solvedStudy) ? cellPeriods(s.model.data, mesh) : []));
 	/** SI vector of a model value (params resolved), or null */
 	const siVector = (v: unknown): number[] | null => {
 		try {
@@ -1968,7 +1970,7 @@
 	<!-- the stage excludes the colorbar strip: nothing is drawn under the colorbar -->
 	<div class="stage" class:bg3={alt ? alt3 : is3d} style:top={px(lay?.stage.top)} style:width={px(lay?.stage.width)} style:height={px(lay?.stage.height)} style:right={lay ? 'auto' : undefined} style:bottom={lay ? 'auto' : undefined}>
 	{#if aG}
-		<DatasetView {s} data={aG.data} g={aG.g} base={aG.base} step={reqStep} {eigen} {phase} live={animOn && animKind?.id === 'harmonic'} span={seqSpan} fixed={seqOn && animFixed} {mapping} {rule} reverse={cmRev} {wire} {domains} colors={regionColors} {lu} {axes} topH={lay?.stacked ? 0 : head} fitKey={fitKey + fit} open={cutaway} {parallel} {deformOn} {deformUser} {Canvas3D}
+		<DatasetView {s} data={aG.data} g={aG.g} base={aG.base} step={reqStep} {eigen} {phase} live={animOn && animKind?.id === 'harmonic'} span={seqSpan} fixed={seqOn && animFixed} {mapping} {rule} reverse={cmRev} {wire} {domains} colors={regionColors} {lu} {axes} topH={lay?.stacked ? 0 : head} {padTop} fitKey={fitKey + fit} open={cutaway} {parallel} {deformOn} {deformUser} {Canvas3D}
 			clipOf={(h) => (clipOn ? { n: [0, 1, 2].map((k) => (k === clipAxis ? 1 : 0)) as [number, number, number], d: (2 * clipFrac - 1) * h[clipAxis]! } : null)} onframe={(ms) => (frameMs = ms)}
 			bind:cb={aCb} bind:map={aMap} bind:unit={aUnit} bind:nat={aNat} bind:moves={aMoves} bind:ready={aReady} bind:info={aInfo} bind:errs={aErrs} bind:probe bind:autoScale={aAuto} bind:hasDisp={aDisp} bind:stillPhase={aStill} near={focus && !frameAll ? focus : null} />
 	{:else if m2 && !rev}
@@ -1976,7 +1978,7 @@
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale && !strokes ? arrowsShown : null} {guides}
 				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={shownBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
 	{:else if is3d && Canvas3D && shown3d}
-		<Canvas3D surface={shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
+		<Canvas3D toolbar={lay?.stacked ? 0 : head} {padTop} surface={shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
 			showSurface={mode !== 'results' || ((!g3 || !!gv?.surface || !gBase) && (!(sliceOn || (isoOn && !isoNo)) || clipOn))} {deform} clip={clip3} cuts={gCuts.length ? [...gCuts, ...cuts] : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
 	{:else}
 		<div class="empty dim">{s.status === 'meshing' ? 'Meshing...' : s.status === 'error' ? 'No mesh: see Messages' : 'No mesh yet'}</div>

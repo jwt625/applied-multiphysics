@@ -3,7 +3,7 @@
 // revolution, symmetry planes and a mirror. Each is one patch that writes ordinary dataset nodes and points a plot at
 // them; what it made is opened, changed, chained and deleted like any other node. A dataset that is there already is used.
 import type { JsonPatchOp } from '@amp/spec/types';
-import { datasetsIn, datasetShape, symmetryPlanes } from './chains.ts';
+import { datasetsIn, datasetShape, isPeriodic, symmetryPlanes } from './chains.ts';
 import { allIds, appendPatch, cascadeRemovePatch, datasetOn, freshId, quickViewPatch, withSolution, type PlotCtx, type QuickView } from './plot-ops.ts';
 
 type O = Record<string, unknown>;
@@ -27,10 +27,10 @@ function sourceOf(ctx: PlotCtx, kind: ShortcutId, group: string | null): string 
 
 /** Why the model has no setup for this shortcut, in a few words ('' = it has). */
 export function shortcutNo(ctx: PlotCtx, kind: ShortcutId): string {
-	const m = ctx.data as { geometry?: { axisym?: unknown }; physics?: Array<{ bcs?: Array<{ type?: unknown }> }> } | null;
+	const m = ctx.data as { geometry?: { axisym?: unknown } } | null;
 	if (!m) return 'no model';
 	if (kind === 'revolve') return m.geometry?.axisym ? '' : 'axisymmetric only';
-	const cells = (m.physics ?? []).some((p) => p?.bcs?.some?.((b) => b?.type === 'periodic'));
+	const cells = isPeriodic(m, ctx.study);
 	if (kind === 'array') return cells ? '' : 'no periodic sides';
 	return cells ? 'periodic, repeat the cells' : symmetryPlanes(m, ctx.mesh, ctx.study).length ? '' : 'no symmetry planes';
 }
