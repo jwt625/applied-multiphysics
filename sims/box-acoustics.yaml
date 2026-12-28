@@ -6,9 +6,9 @@ id: box-acoustics
 title: Room acoustics, box modes
 description: Standing-wave modes of a rigid rectangular room.
 params:
-  Lx: {value: 1.0, unit: m}
-  Ly: {value: 0.8, unit: m}
-  Lz: {value: 0.6, unit: m}
+  Lx: {value: 1.0, unit: m, range: [0.4, 2], description: "length of the room, along x"}
+  Ly: {value: 0.8, unit: m, range: [0.4, 2], description: "depth of the room, along y"}
+  Lz: {value: 0.6, unit: m, range: [0.4, 2], description: "height of the room, along z"}
 geometry:
   dim: 3
   features:
@@ -22,9 +22,10 @@ physics:
     bcs:
       - id: walls
         type: sound-hard
+        label: "All six walls"
         select: ["bnd:room.xmin", "bnd:room.xmax", "bnd:room.ymin", "bnd:room.ymax", "bnd:room.zmin", "bnd:room.zmax"]
 mesh:
-  size: {hmax: "Lz/3"}
+  size: {hmax: "min(Lx, Ly, Lz)/3"}
 studies:
   - {id: eig, type: eigen, physics: [ac], settings: {nModes: 11}}
 results:

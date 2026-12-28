@@ -39,9 +39,10 @@ class Left {
 const STAGE: Readonly<Record<string, string>> = { model: 'setting up', assemble: 'assembling', factor: 'factorizing', solve: 'solving', done: '' };
 const words = (stage: string, rest: string) => [Object.hasOwn(STAGE, stage) ? STAGE[stage]! : stage, rest].filter(Boolean).join(', ');
 
-/** message of the runner before the solve: physics in solve order, those solved as one system together */
-export const orderMsg = (groups: string[][]): string => groups.map((g) => g.join('+')).join(' ');
-const orderOf = (msg: string | undefined): string[][] => (msg ? msg.split(' ').map((g) => g.split('+')) : [[]]);
+/** message of the runner before the solve: physics in solve order, those solved as one system together; a step with words
+ *  of its own carries them after `=` */
+export const orderMsg = (groups: string[][], labels: ReadonlyArray<string | undefined> = []): string => groups.map((g, i) => g.join('+') + (labels[i] ? `=${encodeURIComponent(labels[i])}` : '')).join(' ');
+const orderOf = (msg: string | undefined): Array<{ ids: string[]; label: string }> => (msg ? msg.split(' ').map((g) => { const [ids, l] = g.split('='); return { ids: ids!.split('+'), label: l ? decodeURIComponent(l) : '' }; }) : [{ ids: [], label: '' }]);
 
 export class RunSteps {
 	steps: Step[];
@@ -96,9 +97,10 @@ export class RunSteps {
 			s.note = this.notes.join('; ');
 			s.tip = `prepare: ${this.notes.join('\n')}`;
 		} else if (stage === 'order') {
-			this.groups = orderOf(msg);
+			const order = orderOf(msg);
+			this.groups = order.map((g) => g.ids);
 			const k = this.steps.findIndex((s) => s.key.startsWith('solve'));
-			this.steps.splice(k, this.steps.length - k, ...this.groups.map((g, i) => this.step(`solve${i}`, g.length ? `Solve: ${g.map(this.name).join(' + ')}` : 'Solve')));
+			this.steps.splice(k, this.steps.length - k, ...this.groups.map((g, i) => this.step(`solve${i}`, g.length ? `Solve: ${order[i]!.label || g.map(this.name).join(' + ')}` : 'Solve')));
 			this.run(k, ts);
 			this.steps[k]!.tip = this.groups[0]!.join(' + ');
 		} else {

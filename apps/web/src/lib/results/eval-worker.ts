@@ -61,10 +61,10 @@ export async function handleResults(m: ResultsToWorker): Promise<{ reply: Result
 		}
 		case 'results:dataset': {
 			const r = adapterRun(m.run);
-			const key = await nodeArtifactKey(m.spec, m.id, [r.key], JSON.stringify([m.expr, m.unit ?? null, m.step ?? null, m.more ?? null, extraOf([r])]));
+			const key = await nodeArtifactKey(m.spec, m.id, [r.key], JSON.stringify([m.expr, m.unit ?? null, m.step ?? null, m.more ?? null, m.bodies ? [...m.bodies] : null, extraOf([r])]));
 			const hit = key ? datasets.get(key) : undefined;
 			// copies: the cached arrays stay in the worker, the reply's arrays are transferred
-			const out = hit ?? evalDataset(m.spec, m.id, m.expr, r, { ...(m.step !== undefined ? { step: m.step } : {}), ...(m.unit ? { unit: m.unit } : {}), ...(m.more ? { more: m.more } : {}), ...(m.open ? { open: true } : {}), memo: r.held.memo });
+			const out = hit ?? evalDataset(m.spec, m.id, m.expr, r, { ...(m.step !== undefined ? { step: m.step } : {}), ...(m.unit ? { unit: m.unit } : {}), ...(m.more ? { more: m.more } : {}), ...(m.open ? { open: true } : {}), ...(m.bodies ? { bodies: m.bodies } : {}), memo: r.held.memo });
 			// pictures and surfaces are large, and their shapes are kept with the run
 			if (key && !hit && !out.picture && !out.body) datasets.set(key, out);
 			const v: DatasetValues = { ...out, points: out.points.slice(), values: out.values ? out.values.slice() : null, ...(out.s ? { s: out.s.slice() } : {}), ...(out.pieces ? { pieces: out.pieces.slice() } : {}) };

@@ -339,8 +339,8 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
     for (const r of checkResults(spec.results as ResultsBlock, { spec, scope, failed, addId, checkSel, resultDims: opts.resultDims ?? null })) issues.push(issue(r.path, r.code, r.message));
   }
 
-  const views: Array<[View | undefined, PathKey[]]> = [[spec.views?.geometry, ['views', 'geometry']], [spec.views?.mesh, ['views', 'mesh']], ...((spec.results as ResultsBlock | undefined)?.plots ?? []).map((p, i): [View | undefined, PathKey[]] => [p.view, ['results', 'plots', i, 'view']])];
-  for (const [v, path] of views) if (v) for (const r of checkView(v, { dim: spec.geometry.dim, features: featureIds, scope })) issues.push({ ...issue([...path, ...r.path], r.code, r.message), ...(r.code === 'unknown_feature' ? { severity: 'notice' as const } : {}) }); // a picture may name what an edit removed
+  const views: Array<[View | undefined, PathKey[], drawn: number | undefined]> = [[spec.views?.geometry, ['views', 'geometry'], undefined], [spec.views?.mesh, ['views', 'mesh'], undefined], ...((spec.results as ResultsBlock | undefined)?.plots ?? []).map((p, i): [View | undefined, PathKey[], number | undefined] => [p.view, ['results', 'plots', i, 'view'], p.type === 'plot3d' ? 3 : undefined])];
+  for (const [v, path, drawn] of views) if (v) for (const r of checkView(v, { dim: spec.geometry.dim, ...(drawn ? { drawn } : {}), features: featureIds, scope })) issues.push({ ...issue([...path, ...r.path], r.code, r.message), ...(r.code === 'unknown_feature' ? { severity: 'notice' as const } : {}) }); // a picture may name what an edit removed
 
   for (const key of Object.keys(spec.provenance?.values ?? {})) {
     if (!resolveDotted(data, key)) issues.push(issue(['provenance', 'values', key], 'unresolved_path', `provenance path '${key}' does not resolve`));

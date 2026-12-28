@@ -171,10 +171,10 @@
    "resultView": "1D plot of ewg.normE over a capture-only cut line along the long axis (mid-height)"
   },
   "beam-with-blocks-bands": {
-   "hash": "733b15890b7e866158c089ba8afd56854b0194d589b4d10377b3e70059b57b66",
+   "hash": "d283717b39fe06ab645a71d797fb1df1d6a9c732bce863db51fb3e058ebda8f1",
    "materials": "",
-   "engine": "4c3e960ff801",
-   "date": "2026-12-27",
+   "engine": "cc8ba2dbfe94",
+   "date": "2026-12-28",
    "files": {
     "geom": "beam-with-blocks-bands-geom.webp",
     "mesh": "beam-with-blocks-bands-mesh.webp",
@@ -182,7 +182,7 @@
    },
    "status": "solved",
    "cells": 1521,
-   "solveMs": 3496,
+   "solveMs": 3968,
    "resultView": "plot shape_1 (first 3D plot group)"
   },
   "bimetal-strip": {
@@ -231,9 +231,9 @@
    "resultView": "1D plot pattern (spec)"
   },
   "box-acoustics": {
-   "hash": "63a3f20d70b9f1608cd0d11d3b61aff7369fc703d7e9f9eb96c55db507e1ac2d",
+   "hash": "bd7b0d230fcfd0b67964312ae44fa769a366236dc1526931be54378baa470c9f",
    "materials": "",
-   "engine": "2bf03661644a",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "box-acoustics-geom.webp",
@@ -242,7 +242,7 @@
    },
    "status": "solved",
    "cells": 60,
-   "solveMs": 320,
+   "solveMs": 178,
    "resultView": "plot p_mode (first 3D plot group)"
   },
   "bragg-edge-lower": {
@@ -411,10 +411,10 @@
    "resultView": "plot field (first 3D plot group)"
   },
   "coil-current-crowding": {
-   "hash": "83a5b15879839f40875771444ba3cda66941b5b26547ae616d1eb12b99cf658f",
+   "hash": "8db8b1a676d4726784d0f1e3ec2b179b207e1e6c96a26cc4a4afd9bd333ec487",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
-   "engine": "6b6a8d33395b",
-   "date": "2026-12-27",
+   "engine": "cc8ba2dbfe94",
+   "date": "2026-12-28",
    "files": {
     "geom": "coil-current-crowding-geom.webp",
     "mesh": "coil-current-crowding-mesh.webp",
@@ -422,7 +422,7 @@
    },
    "status": "solved",
    "cells": 16564,
-   "solveMs": 5025,
+   "solveMs": 5423,
    "resultView": "default result view of the workbench"
   },
   "coplanar-rings": {
@@ -531,10 +531,10 @@
    "resultView": "plot field (first 3D plot group)"
   },
   "cylinder-array-channel-pocket": {
-   "hash": "ac8efbb471df827f939891e8133f347e2d400495f7fdbaa67f22090ef85d9a71",
+   "hash": "649e2340c9e5d23b3b917c308f7b002051d2eb9d2ff5fe07439bc04d1eba7c81",
    "materials": "",
-   "engine": "8e1790703771",
-   "date": "2026-12-26",
+   "engine": "cc8ba2dbfe94",
+   "date": "2026-12-28",
    "files": {
     "geom": "cylinder-array-channel-pocket-geom.webp",
     "mesh": "cylinder-array-channel-pocket-mesh.webp",
@@ -542,7 +542,7 @@
    },
    "status": "solved",
    "cells": 94990,
-   "solveMs": 8436,
+   "solveMs": 8806,
    "resultView": "default result view of the workbench"
   },
   "cylinder-array-straight-channel": {
@@ -561,9 +561,9 @@
    "resultView": "default result view of the workbench"
   },
   "cylinder-cavity": {
-   "hash": "7f529d464216d69282fd221592602cd6a1d42b23c93db0c0c8c430f8f180dc10",
+   "hash": "357e3801bb502bebfa9e40b10bb0197fcb4fbb51d191375b54900c174d4aa229",
    "materials": "",
-   "engine": "f5608ce72541",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "cylinder-cavity-geom.webp",
@@ -572,13 +572,13 @@
    },
    "status": "solved",
    "cells": 6240,
-   "solveMs": 4514,
+   "solveMs": 8274,
    "resultView": "plot E_mode (first 3D plot group)"
   },
   "cylinder-cavity-axisym": {
-   "hash": "0532c9b61a3f26b05bbc6c568759f8b122e6f10188f001e813145f0090a7953a",
+   "hash": "d81131d4fadd3fcb58bb9f91607230a6b93b803aaca86e9616006d6165bbc80f",
    "materials": "",
-   "engine": "f5608ce72541",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "cylinder-cavity-axisym-geom.webp",
@@ -587,7 +587,7 @@
    },
    "status": "solved",
    "cells": 169,
-   "solveMs": 318,
+   "solveMs": 322,
    "resultView": "default result view of the workbench"
   },
   "cylinder-cavity-qd": {
@@ -666,10 +666,10 @@
    "resultView": "plot warp_3d (last physics of the coupling chain: solid)"
   },
   "dielectric-disk-cavity": {
-   "hash": "11df93e789eead2373d724a068995da1fa2200807b4871348e25ac2034a294da",
+   "hash": "730dc5c922e534668f84a359c92c84b592b6e98b994c9f6f36727d5d3502343c",
    "materials": "",
-   "engine": "5b41fafca220",
-   "date": "2026-12-26",
+   "engine": "cc8ba2dbfe94",
+   "date": "2026-12-28",
    "files": {
     "geom": "dielectric-disk-cavity-geom.webp",
     "mesh": "dielectric-disk-cavity-mesh.webp",
@@ -677,7 +677,7 @@
    },
    "status": "solved",
    "cells": 978,
-   "solveMs": 356,
+   "solveMs": 586,
    "resultView": "default result view of the workbench"
   },
   "dispersion-reactor": {
@@ -726,10 +726,10 @@
    "resultView": "default result view of the workbench"
   },
   "egg-in-changing-water": {
-   "hash": "b292b1a7fea88cb4e2dad3adac75544fcf37ab2f17a9537b01a9dd771294b94e",
+   "hash": "80a3648c6032c51d0662b37b79365ef80b91703553fadea9922e0f67b4d57ad7",
    "materials": "241a52359ba6b240550f79d5bbd5177dd789cfb7a8d1f4b3d7824e7a31ce1a2d",
-   "engine": "4c3e960ff801",
-   "date": "2026-12-27",
+   "engine": "cc8ba2dbfe94",
+   "date": "2026-12-28",
    "files": {
     "geom": "egg-in-changing-water-geom.webp",
     "mesh": "egg-in-changing-water-mesh.webp",
@@ -737,7 +737,7 @@
    },
    "status": "solved",
    "cells": 5086,
-   "solveMs": 562,
+   "solveMs": 542,
    "resultView": "default result view of the workbench"
   },
   "flax-laminate-curvature": {
@@ -801,10 +801,10 @@
    "resultView": "default result view of the workbench"
   },
   "gaas-microdisk-om": {
-   "hash": "a79c72da9cb1c248d8b312d33c6e42e6bf0602c91e838cac767b079e685ee8bd",
+   "hash": "fc26104d36f32e14009e1b24f21d940d8c8707a4fba71f6c403521091ddaebf2",
    "materials": "1e72edcc6b356a981df372b72791f20a305511b9474a2c31962b90358e41268a",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "cc8ba2dbfe94",
+   "date": "2026-12-28",
    "files": {
     "geom": "gaas-microdisk-om-geom.webp",
     "mesh": "gaas-microdisk-om-mesh.webp",
@@ -812,7 +812,7 @@
    },
    "status": "solved",
    "cells": 2336,
-   "solveMs": 863,
+   "solveMs": 1431,
    "resultView": "default result view of the workbench"
   },
   "germanium-heater-length": {
@@ -936,9 +936,9 @@
    "resultView": "plot field (first 3D plot group)"
   },
   "heat-plate-fin": {
-   "hash": "7271cb556a12018f91783707fda2e912a8c30f9f28f74b2ed6be39e74ef2bfc9",
+   "hash": "b9bd408d3dc207224c6defabc627238499be8a39e4d3d0dab21c79a3435c5e9c",
    "materials": "",
-   "engine": "f5608ce72541",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "heat-plate-fin-geom.webp",
@@ -947,7 +947,7 @@
    },
    "status": "solved",
    "cells": 7573,
-   "solveMs": 229,
+   "solveMs": 238,
    "resultView": "default result view of the workbench"
   },
   "heated-plate-thermal-stress": {
@@ -981,9 +981,9 @@
    "resultView": "1D plot of ht.T over a capture-only cut line along the radius (mid-height)"
   },
   "helmholtz-coil": {
-   "hash": "23f2ddd4586476844933208458610f85b3229a381af653afa940fd8e48185d0a",
+   "hash": "2266bacfe553aa5e3ec4d8aee223d8167dc283ceee36a266c8b30e7811797212",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
-   "engine": "b41b1ce0866d",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "helmholtz-coil-geom.webp",
@@ -992,7 +992,7 @@
    },
    "status": "solved",
    "cells": 7426,
-   "solveMs": 327,
+   "solveMs": 283,
    "resultView": "default result view of the workbench"
   },
   "helmholtz-em04": {
@@ -1011,10 +1011,10 @@
    "resultView": "default result view of the workbench"
   },
   "hot-arm-actuator": {
-   "hash": "e2b72e74161c51e11e72a34740033a503b9bbccaa5a2df1967e610dc332cf142",
+   "hash": "e720c8ec52af02efacdc869d330cd15314c9b8822c2376f7167ff9fdb65be834",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "cc8ba2dbfe94",
+   "date": "2026-12-28",
    "files": {
     "geom": "hot-arm-actuator-geom.webp",
     "mesh": "hot-arm-actuator-mesh.webp",
@@ -1022,7 +1022,7 @@
    },
    "status": "solved",
    "cells": 2176,
-   "solveMs": 5527,
+   "solveMs": 3334,
    "resultView": "plot u_map (last physics of the coupling chain: solid)"
   },
   "hybrid-bond-pad": {
@@ -1071,10 +1071,10 @@
    "resultView": "default result view of the workbench"
   },
   "interposer-thermal-3d": {
-   "hash": "86dd1227c0da211773b4c2d050aa6fcc83b67fadfdf2612d5baf17ae25e4671e",
+   "hash": "0ffa5949130b34d6b2101bc17a61c0deb1c78d9f9f4bd10fc1f621871b9e1348",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
-   "engine": "b41b1ce0866d",
-   "date": "2026-12-27",
+   "engine": "cc8ba2dbfe94",
+   "date": "2026-12-28",
    "files": {
     "geom": "interposer-thermal-3d-geom.webp",
     "mesh": "interposer-thermal-3d-mesh.webp",
@@ -1082,7 +1082,7 @@
    },
    "status": "solved",
    "cells": 29676,
-   "solveMs": 1393,
+   "solveMs": 1460,
    "resultView": "plot T_3d (first 3D plot group)"
   },
   "joule-wire": {
@@ -1116,9 +1116,9 @@
    "resultView": "default result view of the workbench"
   },
   "kirsch-plate": {
-   "hash": "3958b0ad4ff584d93ce8f3e4eea3c7dcf998c28e64a8f81b59873830da787568",
+   "hash": "3683cc2eebd31aa080e3fa9aa237db00404724912bf118db36b3a83c3d2c17e4",
    "materials": "",
-   "engine": "f5608ce72541",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "kirsch-plate-geom.webp",
@@ -1127,7 +1127,7 @@
    },
    "status": "solved",
    "cells": 2647,
-   "solveMs": 216,
+   "solveMs": 289,
    "resultView": "default result view of the workbench"
   },
   "lame-cylinder": {
@@ -1191,10 +1191,10 @@
    "resultView": "default result view of the workbench"
   },
   "ln-block-two-strips": {
-   "hash": "893cc4a666798fbbb06c58fa9ddad23c3f05766eb99bc42577a2c7f4d9f06e91",
+   "hash": "7d267a85cdd5217142737889aa9fdc616824b9420235b9b408e453b3f11983ac",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "85d45b3fa275",
-   "date": "2026-12-27",
+   "engine": "cc8ba2dbfe94",
+   "date": "2026-12-28",
    "files": {
     "geom": "ln-block-two-strips-geom.webp",
     "mesh": "ln-block-two-strips-mesh.webp",
@@ -1202,7 +1202,7 @@
    },
    "status": "solved",
    "cells": 3150,
-   "solveMs": 4211,
+   "solveMs": 7417,
    "resultView": "plot u_short (first 3D plot group)"
   },
   "ln-fbar-2d": {
@@ -2121,9 +2121,9 @@
    "resultView": "default result view of the workbench"
   },
   "si-rib-waveguide": {
-   "hash": "834f9bc0211f184ce36b9d42c697bb2a559ed5fc186273159fa5194238468f64",
+   "hash": "4f8b14b6def078ec03a8a025c358a319e79a436af2186d4a92f50bad254b51ea",
    "materials": "",
-   "engine": "b41b1ce0866d",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "si-rib-waveguide-geom.webp",
@@ -2132,7 +2132,7 @@
    },
    "status": "solved",
    "cells": 47037,
-   "solveMs": 3123,
+   "solveMs": 9410,
    "resultView": "default result view of the workbench"
   },
   "si-ring-tight-bend": {
@@ -2391,10 +2391,10 @@
    "resultView": "default result view of the workbench"
   },
   "silicon-rib-junction-capacitance": {
-   "hash": "0f4d6d77a768595f7f5e83dd8ce9e3fce30ae5880eb725a711010eef88c095cc",
+   "hash": "c03e02e17d5b5bb0dabfc000976f04ef95b3ba80ec811c165a54566625053cd8",
    "materials": "b6dc5bf4c81527d329a8c705a7afbdbc1fdb7ef8393a40b1dd437ce24d1f54f9",
-   "engine": "7382af316e7a",
-   "date": "2026-12-27",
+   "engine": "cc8ba2dbfe94",
+   "date": "2026-12-28",
    "files": {
     "geom": "silicon-rib-junction-capacitance-geom.webp",
     "mesh": "silicon-rib-junction-capacitance-mesh.webp",
@@ -2402,7 +2402,7 @@
    },
    "status": "solved",
    "cells": 26587,
-   "solveMs": 1637,
+   "solveMs": 1836,
    "resultView": "1D plot capacitance (spec)"
   },
   "silicon-rib-junction-resistance": {
@@ -2451,10 +2451,10 @@
    "resultView": "default result view of the workbench"
   },
   "silicon-splitter-both-ways": {
-   "hash": "6fd11d5524c3a1ff68fa21e18f563a9210e61c4718698e9cff7b08035a968aff",
+   "hash": "4f1d79874446fd2af19f493e2ed1f585e3a86af350e3a07a8bdcbbf72eadf251",
    "materials": "",
-   "engine": "285b5e764dba",
-   "date": "2026-12-27",
+   "engine": "cc8ba2dbfe94",
+   "date": "2026-12-28",
    "files": {
     "geom": "silicon-splitter-both-ways-geom.webp",
     "mesh": "silicon-splitter-both-ways-mesh.webp",
@@ -2462,7 +2462,7 @@
    },
    "status": "solved",
    "cells": 49191,
-   "solveMs": 2335,
+   "solveMs": 2354,
    "resultView": "default result view of the workbench"
   },
   "silicon-strip-titania-coating": {
