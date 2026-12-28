@@ -206,12 +206,12 @@ export async function runStudy(prep: RunContext, opts: RunStudyOptions = {}): Pr
 function unusedLoss(prep: RunContext, plan: StudyPlan): string | null {
   const { spec, mesh } = prep, type = plan.study!.type;
   const doms = new Set<number>();
-  for (const g of plan.groups) if (!(g.coupling?.type === 'piezoelectric' && type === 'frequency')) for (const id of g.ids) if (physType(spec, id) === 'elastic') for (const d of selectEntities(mesh.entities, 'domains', physicsNode(spec, id).select)) doms.add(d);
+  for (const g of plan.groups) if (type !== 'frequency') for (const id of g.ids) if (physType(spec, id) === 'elastic') for (const d of selectEntities(mesh.entities, 'domains', physicsNode(spec, id).select)) doms.add(d);
   const lossy = (spec.materials ?? []).filter((m) => {
     const v = (m.override as Record<string, unknown> | undefined)?.loss_factor;
     return v !== undefined && q(spec, v, `${m.id}.loss_factor`) !== 0 && selectEntities(mesh.entities, 'domains', m.select).some((d) => doms.has(d));
   }).map((m) => `'${m.id}'`);
-  return lossy.length ? `loss_factor of ${lossy.join(', ')} is not used: this ${type} study is solved without mechanical losses, which only frequency studies of piezoelectric solids take into account` : null;
+  return lossy.length ? `loss_factor of ${lossy.join(', ')} is not used: this ${type} study is solved without mechanical losses, which only frequency studies take into account` : null;
 }
 async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan, enter: (ids: readonly string[]) => void): Promise<SolutionExt> {
   const spec = prep.spec;

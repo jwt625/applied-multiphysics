@@ -20,6 +20,8 @@ import { compileField, spaceOf, evalField } from '../common/field.ts';
 import { eigenStudy, q } from '../common/ctx.ts';
 import { solveElasticModes } from './modal.ts';
 import { solvedStudy } from '../studies.ts';
+import { shapeReasons } from '../coupled/cell-check.ts';
+import { drivenReasons, solveElasticDriven } from './driven.ts';
 import { periodicReasons, sectorReasons, solidPath, solveElasticBloch, type SolidPeriodic } from './bloch.ts';
 import { solveElasticAxisym } from './axisym.ts';
 import { constitutiveGroups } from './groups.ts';
@@ -38,8 +40,8 @@ export type ElasticBc =
   | { type: 'fixed'; select: string[]; id?: string }
   | { type: 'roller'; select: string[]; /** direction to hold; absent = normal of the flat boundary */ normal?: number[]; id?: string }
   | { type: 'displacement'; select: string[]; component: number; value: number | ((x: Float64Array) => number); id?: string }
-  | { type: 'traction'; select: string[]; t: number[] | VecFn }
-  | { type: 'pressure'; select: string[]; p: number | ((x: Float64Array) => number) };   // traction = -p n (p > 0 pushes inward)
+  | { type: 'traction'; select: string[]; t: number[] | VecFn; id?: string }
+  | { type: 'pressure'; select: string[]; p: number | ((x: Float64Array) => number); id?: string };   // traction = -p n (p > 0 pushes inward)
 
 export interface ElasticProblem {
   mesh: Mesh; model: Model;
@@ -543,15 +545,15 @@ export function elasticProblemFromContext(ctx: RunContext): ElasticProblem {
         for (const { name: k, component: c } of displacementComponents(s, b.id, m.dim, !!m.axisym)) { const f = compileField(spec, s[k], sp, `${b.id}.${k}`, 'space'); bcs.push({ type: 'displacement', select: b.select, component: c, value: typeof f === 'number' ? f : (x) => f(x, 0), id: b.id }); }
         break;
       }
-      case 'free': case 'periodic': break;   // periodic: elastic/bloch.ts (refused in other studies by the module)
+      case 'free': case 'periodic': case 'pml': break;   // periodic: elastic/bloch.ts, pml: coupled/layer.ts (refused in other studies by the module)
       case 'boundary-load': {
         // vector of field components ({value: [..], unit} or a list of field settings), static: t = 0
         const comps = tractionComponents(s.traction, b.id, m.dim, !!m.axisym);
         const fs = comps.map((c, i) => compileField(spec, c as never, sp, `${b.id}.traction[${i}]`, 'space'));
-        bcs.push({ type: 'traction', select: b.select, t: fs.every((v) => typeof v === 'number') ? (fs as number[]) : (x) => fs.map((f) => evalField(f, x)) });
+        bcs.push({ type: 'traction', select: b.select, id: b.id, t: fs.every((v) => typeof v === 'number') ? (fs as number[]) : (x) => fs.map((f) => evalField(f, x)) });
         break;
       }
-      case 'pressure': { const pf = compileField(spec, s.p, sp, `${b.id}.p`, 'space'); bcs.push({ type: 'pressure', select: b.select, p: typeof pf === 'number' ? pf : (x) => pf(x, 0) }); break; }
+      case 'pressure': { const pf = compileField(spec, s.p, sp, `${b.id}.p`, 'space'); bcs.push({ type: 'pressure', select: b.select, id: b.id, p: typeof pf === 'number' ? pf : (x) => pf(x, 0) }); break; }
       default: throw new Error(`elastic: unsupported condition '${b.type}'`);
     }
   }
@@ -578,10 +580,12 @@ export function refuseUnusedStiffness(ctx: RunContext): void {
 }
 
 /** Periodic conditions of the solid, with the wavevector component of each. */
-const periodicOf = (ctx: RunContext): SolidPeriodic[] => bcsOf(ctx.spec, ctx.physicsId).filter((b) => b.type === 'periodic').map((b) => {
-  const { k, m } = (b.settings ?? {}) as { k?: unknown; m?: unknown };
-  return { id: b.id, select: b.select, ...(k !== undefined ? { k: q(ctx.spec, k, `${b.id}.k`) } : {}), ...(m !== undefined ? { m: q(ctx.spec, m, `${b.id}.m`) } : {}) };
+export const periodicOf = (ctx: Pick<RunContext, 'spec' | 'physicsId'>): SolidPeriodic[] => bcsOf(ctx.spec, ctx.physicsId).filter((b) => b.type === 'periodic').map((b) => {
+  const { k, m, uniform } = (b.settings ?? {}) as { k?: unknown; m?: unknown; uniform?: boolean };
+  return { id: b.id, select: b.select, ...(k !== undefined ? { k: q(ctx.spec, k, `${b.id}.k`) } : {}), ...(m !== undefined ? { m: q(ctx.spec, m, `${b.id}.m`) } : {}), ...(uniform ? { uniform } : {}) };
 });
+
+const layerStudy = (type: string): string => `an absorbing layer (pml) of a solid belongs to frequency studies, and to eigen studies with a piezoelectric coupling; ${/^[aeiou]/.test(type) ? 'an' : 'a'} ${type} study would ignore it`;
 
 export const elasticModule: PhysicsModule = {
   type: 'elastic',
@@ -590,23 +594,25 @@ export const elasticModule: PhysicsModule = {
     const reasons: string[] = [];
     try {
       const ph = physicsNode(spec as Spec, physicsId);
-      const ok = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement', 'periodic']);
+      const ok = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement', 'periodic', 'pml']), pml = (ph.bcs ?? []).some((b) => b.type === 'pml');
       for (const b of ph.bcs ?? []) if (!ok.has(b.type)) reasons.push(`unsupported condition '${b.type}'`);
       // the study about to be solved; without one: a reason that holds for every study of the model
       const all = study ? [study] : ((spec as Spec).studies ?? []).filter((s) => !s.physics || s.physics.includes(physicsId)), sides = (ph.bcs ?? []).filter((b) => b.type === 'periodic'), periodic = sides.length, sector = sides.some((b) => (b.settings as { m?: unknown } | undefined)?.m !== undefined);
       // without a mesh only names tell which material the solid has; the run judges by the cells
       const tensor = crystalMaterials(spec as Spec, physicsId), own = new Set(ph.select ?? []), crystal = ((spec as Spec).materials ?? []).some((x) => tensor.has(x.id) && x.select.some((d) => own.has(d)));
-      const no = all.map((s) => { const t = solvedStudy(spec as Spec, s); return periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, sector, crystal, path: (t.settings as { kPath?: unknown } | undefined)?.kPath }); });
+      const no = all.map((s) => { const t = solvedStudy(spec as Spec, s); return [...(t.type === 'frequency' ? drivenReasons(spec as Spec, physicsId, t) : pml ? [layerStudy(t.type)] : []), ...periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, sector, crystal, uniform: (ph.bcs ?? []).some((b) => b.type === 'periodic' && (b.settings as { uniform?: boolean } | undefined)?.uniform), path: (t.settings as { kPath?: unknown } | undefined)?.kPath }), ...(t.type === 'frequency' ? shapeReasons(spec as Spec, physicsId, null, t, periodicOf({ spec: spec as Spec, physicsId })) : [])]; });
       if (no.every((r) => r.length)) reasons.push(...new Set(no.flat()));
       reasons.push(...sectorReasons(spec as Spec, sides));
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: !reasons.length, reasons };
   },
   async run(ctx) {
-    const cells = periodicOf(ctx), reasons = periodicReasons({ study: ctx.study.type, axisym: !!ctx.mesh.axisym, periodic: cells.length, sector: cells.some((c) => c.m !== undefined), path: (ctx.study.settings as { kPath?: unknown } | undefined)?.kPath });
+    const cells = periodicOf(ctx), reasons = periodicReasons({ study: ctx.study.type, axisym: !!ctx.mesh.axisym, periodic: cells.length, sector: cells.some((c) => c.m !== undefined), uniform: cells.some((c) => c.uniform), path: (ctx.study.settings as { kPath?: unknown } | undefined)?.kPath });
     if (reasons.length) throw new Error(`elastic: ${reasons.join('; ')}`);
     // eigen study -> solid modal analysis; axisymmetric mesh -> axisym solve (lane MT, DevLog-033); else unchanged
+    if (ctx.study.type !== 'frequency' && bcsOf(ctx.spec, ctx.physicsId).some((b) => b.type === 'pml')) throw new Error(`elastic: ${layerStudy(ctx.study.type)}`);
     const p = elasticProblemFromContext(ctx);
+    if (ctx.study.type === 'frequency') return solveElasticDriven(ctx, p, cells);
     if (cells.length) {
       const rho = cellProps(ctx, ['rho']).values.rho!, bands = ctx.study.type === 'bands';
       return solveElasticBloch({ ...p, rho, periodic: cells, ...(bands ? solidPath(ctx.study) : eigenStudy(ctx)), signal: ctx.signal, progress: ctx.progress });

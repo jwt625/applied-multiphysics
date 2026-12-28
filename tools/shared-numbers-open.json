@@ -447,6 +447,9 @@
    "step | function at line 160 | integers",
    "problemDigest.nModes, problemDigest.shiftHz | solveAcousticStructure | hashed for this run only"
   ],
+  "packages/physics/src/coupled/periodic.ts": [
+   "length | linesAlong | options of a call"
+  ],
   "packages/physics/src/coupled/piezo-driven.ts": [
    "detail.n, detail.nFree | solvePiezoDriven | integers"
   ],

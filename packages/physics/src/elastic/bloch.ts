@@ -31,7 +31,7 @@ import { assembleSolid, solidDofMap, solidLambdaScale, strainEnergies } from './
 
 export const ELASTIC_BLOCH_NORMALIZATION = 'int rho |u|^2 dV = 1 over one cell (SI numbers, kg m^2; 2D per unit thickness), the largest component real and positive; time convention exp(+j omega t), u(x + a) = u(x) exp(-j k.a)';
 
-export interface SolidPeriodic { id: string; select: string[]; /** k.a / (2 pi) along this pair */ k?: number; /** azimuthal number; the two sides are then turned about an axis */ m?: number }
+export interface SolidPeriodic { id: string; select: string[]; /** k.a / (2 pi) along this pair */ k?: number; /** azimuthal number; the two sides are then turned about an axis */ m?: number; /** nothing varies between the two sides (coupled/periodic.ts) */ uniform?: boolean }
 /** Path of a bands study: k in units of the reciprocal vectors of the periodic conditions, in their order. */
 export interface SolidPath { kPath: Array<{ label: string; k: number[] }>; interpolate: number }
 
@@ -65,14 +65,18 @@ export interface SolidBands {
 }
 export type BlochSolution = Solution & { detail: { vecs: CVec[][]; residual: number[][]; orthogonality: number; weakestShare: number } };
 
+/** Reason for a sector in a frequency study or with a potential, whose periodic sides are parallel (coupled/periodic.ts). */
+export const SECTOR_MODES = 'a sector with an azimuthal number m is solved for the modes of a solid alone; use an eigen study without a piezoelectric coupling, or the whole body';
 /** What a periodic body cannot be; the same sentences for readiness and run. */
-export function periodicReasons(o: { study: string; axisym: boolean; periodic: number; path?: unknown; sector?: boolean; crystal?: boolean }): string[] {
+export function periodicReasons(o: { study: string; axisym: boolean; periodic: number; path?: unknown; sector?: boolean; crystal?: boolean; /** a solid alone in an eigen or bands study: its solver does not tie the nodes between the sides */ uniform?: boolean }): string[] {
   const out: string[] = [];
   if (o.sector && o.periodic > 1) out.push('a sector with an azimuthal number m takes no further periodic condition');
   if (o.sector && o.study === 'bands') out.push('a sector with an azimuthal number m has whole numbers m and no path; use an eigen study and sweep m');
+  if (o.sector && o.study === 'frequency') out.push(SECTOR_MODES);
   if (o.sector && o.crystal) out.push('a material with a stiffness tensor keeps its direction from sector to sector, so the body does not repeat about the axis; use E and nu, or the whole body');
+  if (o.uniform && o.study !== 'frequency') out.push(`a periodic pair with uniform: true is solved in frequency studies, and in eigen studies with a piezoelectric coupling; the ${o.study} study of a solid alone would ignore it`);
   if (o.periodic && o.axisym) out.push('periodic conditions are not supported in an axisymmetric model');
-  if (o.periodic && o.study !== 'eigen' && o.study !== 'bands') out.push(`periodic conditions of a solid are used by eigen and bands studies; a ${o.study} study would ignore them`);
+  if (o.periodic && o.study !== 'eigen' && o.study !== 'bands' && o.study !== 'frequency') out.push(`periodic conditions of a solid are used by eigen, bands and frequency studies; a ${o.study} study would ignore them`);
   if (!o.periodic && o.study === 'bands') out.push('a bands study needs a cell with one or more periodic conditions');
   if (o.periodic && o.study === 'bands') out.push(...pathReasons(o.path, o.periodic));
   return out;

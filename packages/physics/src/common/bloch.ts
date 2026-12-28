@@ -463,13 +463,15 @@ export function hermitianEigen(o: HermitianInput): HermitianResult {
       e = shiftInvertEigen({ ...opt, ...(o.solver ? { linearSolver: (_: unknown, s: number) => ({ solveMany: o.solver!(s), label: SPLIT }), ...(o.below ? { below: twice } : {}) } : {}), ...form, K: Ke, M: Me, nWant, keep: Math.min(2 * want, nWant), blockSize: Math.min(4, 2 * n), maxBasis: Math.max(40, 3 * nWant + 8) });
       const L = e.lambda, r = e.vecs.map((v) => (emb ? rounding(emb.pat, Ke, Me, v) : realRounding(pat, K, M, v)));
       found = []; unpaired = 0;
+      // the search ends at the value farthest from sigma: only a set there, on either side, can have a partner beyond it
+      const far = (1 - 1e-6) * Math.max(...L.map((l) => Math.abs(l - sigma))), cutLow = L[0]! < sigma && sigma - L[0]! >= far, cutHigh = L.at(-1)! - sigma >= far;
       for (let i = 0; i < L.length;) {
         let j = i + 1;
         while (j < L.length && L[j]! - L[j - 1]! <= Math.max(1e-7 * Math.abs(L[i]!), 2 * matrixError(r[i]!))) j++;
         // every value comes twice, so an odd set continues with the next value when rounding explains the step between them
-        while ((j - i) % 2 && j < L.length && !(i === 0 && L[0]! < sigma) && L[j]! - L[j - 1]! <= Math.max(1e-3 * Math.abs(L[j]!), 20 * r[j]!)) { j++; while (j < L.length && L[j]! - L[j - 1]! <= Math.max(1e-7 * Math.abs(L[i]!), 2 * matrixError(r[i]!))) j++; }
-        const m = j - i, edge = i === 0 || j === L.length;
-        // an odd set: a partner lies beyond the search (at its two ends), or was missed
+        while ((j - i) % 2 && j < L.length && !(i === 0 && cutLow) && L[j]! - L[j - 1]! <= Math.max(1e-3 * Math.abs(L[j]!), 20 * r[j]!)) { j++; while (j < L.length && L[j]! - L[j - 1]! <= Math.max(1e-7 * Math.abs(L[i]!), 2 * matrixError(r[i]!))) j++; }
+        const m = j - i, edge = (i === 0 && cutLow) || (j === L.length && cutHigh);
+        // an odd set: a partner lies beyond the search, or was missed
         if (m % 2 && !edge) unpaired++;
         for (const x of clusterVectors(Array.from(e.vecs.slice(i, j)), n, pat, M, Math.floor(m / 2))) found.push({ ...FRESH, lambda: L[i]!, x, rounded: r[i]! });
         i = j;
