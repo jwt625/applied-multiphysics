@@ -1206,9 +1206,9 @@
    "resultView": "default result view of the workbench"
   },
   "ln-shield-cell-1d": {
-   "hash": "5a0189a4652889650f8b5bd61ed874e0cbfb691742f56b6f92a1ba9d3247f1e6",
+   "hash": "092bd3fc5ad4500335ecae8845e8f1e1bdeeea1b28c4ca58ffbb964b9d1971bb",
    "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "5ad53f10fe84",
+   "engine": "6d697ada7e0a",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-shield-cell-1d-geom.webp",
@@ -1217,13 +1217,13 @@
    },
    "status": "solved",
    "cells": 8475,
-   "solveMs": 7354,
+   "solveMs": 6728,
    "resultView": "plot shape_7 (first 3D plot group)"
   },
   "ln-shield-cell-2d": {
-   "hash": "e48225b253971769241483ceeb954cfa565a9c995b93c1d6ed2d943f1c2726ac",
+   "hash": "26c0d702f92e987faef205c55b05bd39ce660587b02cf18c3eaa38d6887c5018",
    "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "5ad53f10fe84",
+   "engine": "6d697ada7e0a",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-shield-cell-2d-geom.webp",
@@ -1232,7 +1232,7 @@
    },
    "status": "solved",
    "cells": 5904,
-   "solveMs": 4804,
+   "solveMs": 4205,
    "resultView": "plot shape_7 (first 3D plot group)"
   },
   "ln-strip-backward-phase-matching": {
