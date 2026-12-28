@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Mesh convergence of the values of a solved study (DevLog-092 s.8): the same study on nested meshes, every value of
 // each level kept, and for the chosen value the observed order, the extrapolated value and the error of the finest mesh,
-// or the reason why there is none. Order and extrapolation come from the evaluation harness (eval/src/metrics.ts), the
-// modes are followed through the levels by accuracy.ts. What a level will cost is estimated from the solved ones.
+// or the reason why there is none. Order and extrapolation come from the evaluation harness (eval/src/metrics.ts). What
+// a level will cost is estimated from the solved ones.
 import { NO_ORDER, observedOrder, richardsonRule } from '../../../../../packages/eval/src/metrics.ts';
 import type { Mesh, Solution } from '@amp/spec/types';
-import { series, type LevelRecord } from './accuracy.ts';
+import type { CaseRef, LevelRecord } from './accuracy.ts';
 
 /** One value of the study on one mesh. */
 export interface LevelValue { name: string; label?: string; group?: string; unit: string; value: number | null; why?: string; tip: string }
@@ -33,37 +33,74 @@ export interface MeshStudy {
 	/** a time study: its step keeps its own error */
 	time: boolean;
 	startedAt: number;
-	/** model, study and sweep point it belongs to */
-	spec: string; of: string;
+	/** start of the level being solved */
+	nextAt: number;
+	/** model and shown run it belongs to; study and sweep point in words, '' when there is only one */
+	spec: string; of: string; label: string;
 }
+
+/** element sizes that can be asked for */
+export const STUDY_SIZES = [1, 0.5, 0.25, 0.125];
+/** 0.25 -> "element size 1/4" */
+export const sizeText = (h: number): string => `element size ${h === 1 ? '1' : `1/${Math.round(1 / h)}`}`;
 
 // ---- values ----------------------------------------------------------------------------------------------------
 
-/** Value `key` on every level, coarse to fine; a mode by its frequency on the first level. `why`: it cannot be followed. */
-export function valuesOf(levels: readonly MeshLevel[], key: string): { values: Array<number | null>; unit: string; why: string } {
-	const m = /^mode:(\d+)$/.exec(key);
-	if (m) {
-		const first = levels[0], recs = levels.map((l) => ({ h: l.h, dof: l.dof, ms: l.ms, meshHash: '', cells: l.cells, ...(l.modes ?? { values: [], unit: '' }) }));
-		if (!first) return { values: [], unit: '', why: '' };
-		const s = series({ levels: recs, def: { metric: '', quantity: { eigen: true }, label: '' } }, first.h, Number(m[1]));
-		return s.reason ? { values: levels.map((l, i) => (i ? null : (l.modes?.values[Number(m[1])] ?? null))), unit: s.unit, why: /^0 Hz/.test(s.reason) ? 'a mode at zero frequency has no error of the mesh' : 'the mode cannot be followed through the meshes' } : { values: s.values, unit: s.unit, why: '' };
+type Modes = NonNullable<MeshLevel['modes']>;
+/** a mode farther away than this share of its frequency is another one (accuracy.ts) */
+const MATCH_REL = 0.05;
+const gapTo = (m: Modes, k: number): number => m.values.reduce((g, v, i) => (i !== k && m.tags?.[i] === m.tags?.[k] ? Math.min(g, Math.abs(v - m.values[k]!)) : g), Infinity);
+const nearest = (m: Modes, f: number, tag: number | undefined): number => {
+	let best = -1;
+	m.values.forEach((v, i) => { if (m.tags?.[i] === tag && (best < 0 || Math.abs(v - f) < Math.abs(m.values[best]! - f))) best = i; });
+	return best;
+};
+/** Mode k of `a` in `b`: the nearest one of the same kind. Modes of `a` that share it (a pair split by the mesh) take the nearest ones in their order. */
+function partner(a: Modes, b: Modes, k: number): number {
+	const f = a.values[k]!, tag = a.tags?.[k], j = nearest(b, f, tag);
+	if (j < 0) return -1;
+	const mine = a.values.map((_, i) => i).filter((i) => a.tags?.[i] === tag && nearest(b, a.values[i]!, tag) === j).sort((x, y) => a.values[x]! - a.values[y]! || x - y);
+	if (mine.length < 2) return j;
+	const mid = mine.reduce((n, i) => n + a.values[i]!, 0) / mine.length;
+	const theirs = b.values.map((_, i) => i).filter((i) => b.tags?.[i] === tag).sort((x, y) => Math.abs(b.values[x]! - mid) - Math.abs(b.values[y]! - mid) || x - y).slice(0, mine.length).sort((x, y) => b.values[x]! - b.values[y]! || x - y);
+	return theirs[mine.indexOf(k)] ?? -1;
+}
+/** Number of mode k of the first level on every level; `why`: it cannot be told from others. */
+function follow(ms: readonly Modes[], k: number): { at: number[]; why: string } {
+	const at = [k], f0 = ms[0]!.values[k]!;
+	if (!(Math.abs(f0) > 1e-6 * Math.max(...ms[0]!.values.map(Math.abs)))) return { at: ms.map(() => k), why: 'a mode at zero frequency has no error of the mesh' };
+	for (let l = 1; l < ms.length; l++) {
+		const j = partner(ms[l - 1]!, ms[l]!, at[l - 1]!);
+		if (j < 0 || Math.abs(ms[l]!.values[j]! - f0) > MATCH_REL * Math.abs(f0)) return { at, why: 'the mode cannot be found on every mesh' };
+		at.push(j);
 	}
-	const vs = levels.map((l) => l.values[key]);
-	const lost = levels.length > 1 && levels[0]?.modes && !sameModes(levels) ? 'the modes change their order between the meshes, so a value read by the number of its mode cannot be compared' : '';
-	return { values: vs.map((v) => v?.value ?? null), unit: vs.find((v) => v)?.unit ?? '', why: lost || vs.find((v) => v?.why)?.why || '' };
+	// closer to another mode than its own change, and the two do not grow together as a pair does: they may have changed places
+	const f = at.map((j, l) => ms[l]!.values[j]!), n = f.length;
+	if (n > 1 && gapTo(ms[n - 1]!, at[n - 1]!) > 2 * Math.abs(f[n - 1]! - f[n - 2]!)) {
+		for (let l = 1; l < n; l++) if (gapTo(ms[l - 1]!, at[l - 1]!) < 2 * Math.abs(f[l]! - f[l - 1]!)) return { at, why: 'another mode lies closer than the change between the meshes, so the two may have changed places' };
+	}
+	return { at, why: '' };
 }
 
-/** Every mode of the first level keeps its number on all the others. */
-function sameModes(levels: readonly MeshLevel[]): boolean {
-	const [a, ...rest] = levels.map((l) => l.modes?.values ?? []);
-	return rest.every((b) => a!.every((v, i) => { let best = 0; b.forEach((x, k) => { if (Math.abs(x - v) < Math.abs(b[best]! - v)) best = k; }); return best === i || Math.abs(b[best]! - (b[i] ?? NaN)) <= 1e-9 * Math.abs(v); }));
+/** Value `key` on every level, coarse to fine; a mode is followed from the first level. `why`: values that do not belong together. */
+export function valuesOf(levels: readonly MeshLevel[], key: string): { values: Array<number | null>; unit: string; why: string } {
+	const ms = levels.map((l) => l.modes).filter((x) => x !== undefined), all = ms.length > 0 && ms.length === levels.length;
+	const m = /^mode:(\d+)$/.exec(key);
+	if (m) {
+		if (!all) return { values: levels.map(() => null), unit: '', why: '' };
+		const r = follow(ms, Number(m[1]));
+		return { values: levels.map((_, l) => (r.at[l] === undefined ? null : (ms[l]!.values[r.at[l]!] ?? null))), unit: ms[0]!.unit, why: r.why };
+	}
+	const vs = levels.map((l) => l.values[key]);
+	const lost = all && ms.length > 1 && ms[0]!.values.some((_, k) => follow(ms, k).at.some((j) => j !== k)) ? 'the modes change their order between the meshes, so a value read by the number of its mode cannot be compared' : '';
+	return { values: vs.map((v) => v?.value ?? null), unit: vs.find((v) => v)?.unit ?? '', why: lost || vs.find((v) => v?.why)?.why || '' };
 }
 
 /** Values that can be chosen, in the order of the first level: modes, evaluated items, scalars of the physics. */
 export function choices(levels: readonly MeshLevel[]): Array<{ key: string; v: LevelValue }> {
 	const L = levels[0];
 	if (!L) return [];
-	const modes = (L.modes?.values ?? []).map((value, k) => ({ key: `mode:${k}`, v: { name: `mode ${k + 1}`, unit: L.modes!.unit, value, tip: 'Followed through the meshes by its nearest value' } }));
+	const modes = (L.modes?.values ?? []).map((value, k) => ({ key: `mode:${k}`, v: { name: `mode ${k + 1}`, unit: L.modes!.unit, value, tip: 'Followed through the meshes by its value' } }));
 	return [...modes, ...Object.entries(L.values).filter(([, v]) => v.value !== null).map(([key, v]) => ({ key, v }))];
 }
 
@@ -138,11 +175,14 @@ export function costOf(levels: readonly MeshLevel[], h: number, dim: number): Co
 	const last = levels.at(-1)!, prev = levels.at(-2), k = Math.log2(last.h / h), solid = dim === 3;
 	const dof = last.dof * 2 ** (dim * k);
 	const bytes = last.factor * 2 ** (dim * k * (solid ? 1.5 : 1.2)) + dof * (solid ? 8000 : 3000);
-	// time: solving grows with the unknowns at least and with the work of a factor at most
+	// time per halving, measured on the same models: 2 to 5.4 times in 2D, 4 to 14 in 3D; then from the last two levels
 	const g = prev ? Math.max(1, last.ms / prev.ms) ** (1 / Math.log2(prev.h / last.h)) : 0;
-	const [lo, hi] = g ? [g, Math.min(g * 1.8, solid ? 40 : 8)] : solid ? [4, 20] : [2, 6];
+	const [lo, hi] = g ? [g, Math.min(g * 1.8, solid ? 40 : 8)] : solid ? [4, 14] : [2, 5.4];
 	return { dof, bytes, ms: [last.ms * lo ** k, last.ms * Math.max(lo, hi) ** k] };
 }
+
+/** Size that the solver states before it computes its matrix (physics common/memory.ts), bytes; 0 without one. */
+export const toldBytes = (msg: string): number => 1e9 * Number(/memory: about ([\d.]+) GB/.exec(msg)?.[1] ?? 0);
 
 /** Why a level is left out, '' when it fits. */
 export function tooLarge(c: Cost): string {
@@ -160,4 +200,45 @@ export function planLevels(levels: readonly MeshLevel[], hs: readonly number[], 
 		fit.push({ h, cost });
 	}
 	return { fit, out: '', outH: null };
+}
+
+/** Time of the levels still to solve, ms from and to; `elapsed`: time so far of the one being solved. */
+export function timeLeft(levels: readonly MeshLevel[], hs: readonly number[], elapsed: number, dim: number): [number, number] {
+	const todo = levels.length ? hs.filter((h) => h < levels.at(-1)!.h) : [];
+	return todo.reduce<[number, number]>((n, h, k) => {
+		const [a, b] = costOf(levels, h, dim).ms, used = k ? 0 : elapsed;
+		return [n[0] + Math.max(0, a - used), n[1] + Math.max(0.1 * used, b - used)];
+	}, [0, 0]);
+}
+
+// ---- reference and table -----------------------------------------------------------------------------------------
+
+/** Reference of the paired case for a value: the same name, or for a mode the nearest frequency within 2 %; in the unit of the value. */
+export function referenceFor(refs: readonly CaseRef[], key: string, name: string, value: number, unit: string, toSI: (v: number, unit: string) => { v: number; dim: string } | null): number | null {
+	const one = toSI(1, unit || '1'), zero = toSI(0, unit || '1');
+	if (!one || !zero) return null;
+	let best: number | null = null;
+	for (const r of refs) {
+		const si = toSI(r.value, r.unit || '1');
+		if (!si || si.dim !== one.dim) continue;
+		const v = (si.v - zero.v) / (one.v - zero.v);
+		if (key.startsWith('mode:') ? Math.abs(v - value) <= 0.02 * Math.abs(v) : r.metric.toLowerCase() === name.toLowerCase()) if (best === null || Math.abs(v - value) < Math.abs(best - value)) best = v;
+	}
+	return best;
+}
+
+const cell = (v: string): string => (/[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
+/** Every value on every level, as computed. */
+export function studyCsv(m: MeshStudy): string {
+	const rows = ['value,group,unit,element size relative to the model,unknowns,elements,result,order,extrapolated,estimated error,no order because'];
+	for (const { key, v } of choices(m.levels)) {
+		const { values, unit, why } = valuesOf(m.levels, key), o = resultOf(m, key);
+		m.levels.forEach((l, i) => rows.push([v.label ?? v.name, v.group ?? '', unit, String(l.h), String(l.dof), String(l.cells), values[i] === null || values[i] === undefined ? '' : String(values[i]), ...[o.order, o.extrapolated, o.error].map((x) => (x === null ? '' : String(x))), why || o.why].map(cell).join(',')));
+	}
+	return `${rows.join('\n')}\n`;
+}
+/** Order of a chosen value, or the reason why there is none. */
+export function resultOf(m: MeshStudy, key: string): OrderResult {
+	const { values, why } = valuesOf(m.levels, key);
+	return why ? { order: null, extrapolated: null, error: null, why, note: '' } : orderOf(values, m.levels.map((l) => l.h), { nested: m.levels.every((l) => l.nested), time: m.time, element: m.element });
 }

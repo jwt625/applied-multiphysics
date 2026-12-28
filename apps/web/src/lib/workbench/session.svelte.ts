@@ -23,6 +23,7 @@ import { scopeOf } from '../engine/spec-adapter';
 import { fmt } from '../gfx/ticks';
 import { unitLabel } from '../gfx/units.ts';
 import { resultsClient, runKey, runStudies, type ResultsRun } from '../results/api.ts';
+import { costOf, MEMORY_LIMIT, sizeText, STUDY_SIZES, toldBytes, tooLarge, type LevelValue, type MeshLevel, type MeshStudy } from '../post/mesh-study.ts';
 import { evalGroups, evalsOfTable, SweepEvalQueue, evalRoom, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
 import { onePointAtATime, sweptParam } from '../state/sweep.ts';
 
@@ -131,6 +132,8 @@ export class Session {
 	reasons = $state<string[]>([]);
 	error = $state('');
 	lastOutcomeMs = $state(0);
+	/** time of the last single run, ms */
+	private solvedMs = 0;
 	/** live progress of the current run; frac null = not known */
 	runStart = $state(0);
 	progress = $state<{ stage: string; frac: number | null; msg?: string } | null>(null);
@@ -321,7 +324,8 @@ export class Session {
 		if (op.invalidates.every((a) => a === 'plots') && before) { const r = this.root(before); if (r !== op.after) this.alias.set(op.after, r); else this.alias.delete(op.after); }
 		const geo = inv.has('geometry') || inv.has('mesh');
 		if (geo) this.meshDependsOnEdit = true;
-		this.stopRefine();
+		// a change of the plots alone does not touch the solves of a mesh study
+		if (this.meshStudy?.status !== 'running' || op.invalidates.some((a) => a !== 'plots')) this.stopRefine();
 		if (this.model.dragging) this.dragT0 = performance.now();
 		const scale = this.model.dragging ? 2 : 1;
 		if (this.autoCompute && (geo || inv.has('solution'))) this.schedule(scale, true);
@@ -365,6 +369,7 @@ export class Session {
 	private handle(o: RunOutcome, what: string, spec: string, scale: number): RunOutcome {
 		if ((o.kind === 'error' || o.kind === 'unavailable') && this.same(spec, this.model.specHash)) this.dropOldMesh(scale);
 		this.lastOutcomeMs = o.ms;
+		if (what === 'compute') this.solvedMs = o.ms;
 		this.progress = null;
 		this.runStart = 0;
 		if (o.kind === 'error') {
@@ -461,6 +466,7 @@ export class Session {
 	async compute(meshScale = 1): Promise<RunOutcome> {
 		const choice = this.chosenStudy;
 		const par = choice !== null ? parametricOf(this.model.data, choice) : parametricOf(this.model.data);
+		if (meshScale === 1) this.endMeshStudy('stopped: a new run was started');
 		if (par && meshScale === 1 && this.sweepEnabled) return this.computeSweep(par);
 		this.sweepToken++;
 		this.reToken++;
@@ -470,14 +476,9 @@ export class Session {
 		this.pts = [];
 		this.active = -1;
 		const spec = this.model.specHash;
-		let text = this.model.text;
-		// an explicit choice is passed to the runner (a parametric choice runs its inner study at the base params);
-		// the default run solves the first study: a parametric study in front is taken out of the run copy
-		const studyId = choice === null ? undefined : par ? par.inner : choice;
-		if (choice === null && par && par.index === 0) {
-			try { text = await this.runText(par, {}, this.snapshot()); }
-			catch (e) { return this.handle({ kind: 'error', message: `parametric study ${par.id}: ${(e as Error).message}`, ms: 0 }, 'compute', spec, meshScale); }
-		}
+		let text: string, studyId: string | undefined;
+		try { ({ text, studyId } = await this.singleRun(choice)); }
+		catch (e) { return this.handle({ kind: 'error', message: `parametric study ${par?.id}: ${(e as Error).message}`, ms: 0 }, 'compute', spec, meshScale); }
 		this.status = 'solving';
 		this.runStart = performance.now();
 		this.progress = null;
@@ -489,6 +490,14 @@ export class Session {
 		steps?.finish(o);
 		if (o.kind === 'result') this.solvedStudy = choice;
 		return this.handle(o, 'compute', spec, meshScale);
+	}
+
+	/** What a single run gives the runner. An explicit choice is passed on (a parametric one runs its inner study at the
+	 *  base params); the default run solves the first study: a parametric study in front is taken out of the run copy. */
+	private async singleRun(choice: string | null): Promise<{ text: string; studyId?: string }> {
+		const par = choice !== null ? parametricOf(this.model.data, choice) : parametricOf(this.model.data);
+		if (choice !== null) return { text: this.model.text, studyId: par ? par.inner : choice };
+		return { text: par && par.index === 0 ? await this.runText(par, {}, this.snapshot()) : this.model.text };
 	}
 
 	/** Axes of a parametric study: values resolved against the model's params (SI) and expressed in each param's unit. */
@@ -686,31 +695,34 @@ export class Session {
 		if (this.evalQueue.push({ tok, i, sol, mesh })) this.publish();
 	}
 
+	/** Every enabled evaluation group of `data` on a run: the values by item, and why a group gave none. */
+	private async evaluate(data: unknown, run: ResultsRun): Promise<{ out: Record<string, SweepEval>; failed: Record<string, string> }> {
+		const out: Record<string, SweepEval> = {}, failed: Record<string, string> = {}, st = run.solution.steps;
+		const rc = resultsClient(this.post);
+		const stepText = (k: number) => (st ? `${k} (${st.kind} ${fmt(st.values[k] ?? NaN, 6)}${st.unit ? ` ${st.unit}` : ''})` : String(k));
+		for (const g of evalGroups(data)) {
+			try {
+				const t = await rc.table(data, g.id, [run]);
+				const why = tableFailure(t);
+				if (why) failed[g.id] = why;
+				Object.assign(out, evalsOfTable(t, g, stepText));
+			} catch (e) {
+				failed[g.id] = (e as Error).message;
+				appLog.warn(`${run.label ? `sweep ${run.label}: ` : ''}evaluation group ${g.id}: ${(e as Error).message}`);
+			}
+		}
+		return { out, failed };
+	}
+
 	/** Evaluate one queued point: every enabled evaluation group of the sweep's spec on the point's run (post worker, the
 	 *  same tables as the Table tab); only the numbers are kept (SweepPoint.evals, evalFailed). */
 	private async evalPoint(q: { tok: number; i: number; sol: Solution; mesh: Mesh }) {
 		const p = this.pts[q.i], base = this.sweepBase, par = this.sweepPar;
 		if (q.tok !== this.sweepToken || !p || !base || !par || (p.solution !== q.sol && p.solution !== null)) return;
 		this.publish();
-		const groups = evalGroups(base.data);
-		const out: Record<string, SweepEval> = {}, failed: Record<string, string> = {};
-		if (groups.length && p.params) {
-			const run: ResultsRun = { key: await runKey(q.sol), solution: q.sol, mesh: q.mesh, params: p.params, studies: runStudies(base.data, par.id), label: p.label };
-			const rc = resultsClient(this.post);
-			const st = q.sol.steps;
-			const stepText = (k: number) => (st ? `${k} (${st.kind} ${fmt(st.values[k] ?? NaN, 6)}${st.unit ? ` ${st.unit}` : ''})` : String(k));
-			for (const g of groups) {
-				try {
-					const t = await rc.table(base.data, g.id, [run]);
-					const why = tableFailure(t);
-					if (why) failed[g.id] = why;
-					Object.assign(out, evalsOfTable(t, g, stepText));
-				} catch (e) {
-					failed[g.id] = (e as Error).message;
-					appLog.warn(`sweep ${p.label}: evaluation group ${g.id}: ${(e as Error).message}`);
-				}
-			}
-		}
+		const { out, failed } = p.params
+			? await this.evaluate(base.data, { key: await runKey(q.sol), solution: q.sol, mesh: q.mesh, params: p.params, studies: runStudies(base.data, par.id), label: p.label })
+			: { out: {}, failed: {} };
 		if (q.tok !== this.sweepToken) return;
 		p.evals = out;
 		p.evalFailed = Object.keys(failed).length ? failed : null;
@@ -819,8 +831,105 @@ export class Session {
 		return this.compute();
 	}
 
+	// ---- mesh convergence of the shown run (DevLog-092 s.8) ----
+	meshStudy = $state.raw<MeshStudy | null>(null);
+	/** The shown solution as the first level, without its values; null when there is nothing to refine. */
+	get meshStart(): { level: MeshLevel; dim: number; element: number; time: boolean } | null {
+		const sol = this.solution, mesh = this.mesh;
+		if (!sol || !mesh || !this.fresh || this.solutionLevel !== 1 || this.status === 'solving') return null;
+		const pt = this.sweep && this.active >= 0 ? this.sweep.points[this.active] : null;
+		const c = mesh.cells, element = /^(line3|tri6|tet10)$/.test(c.type) ? 2 : 1;
+		return { level: { h: 1, dof: sol.stats.dof, cells: c.domain.length, ms: pt ? pt.ms : this.solvedMs, nested: true, factor: sol.stats.factorBytes ?? 0, values: {} }, dim: mesh.dim, element, time: sol.steps?.kind === 'time' };
+	}
+	/** The levels belong to the shown run of the present model. */
+	get meshStudyShown(): boolean {
+		const m = this.meshStudy;
+		return !!m && m.of === this.meshStudyKey && this.same(m.spec, this.model.specHash);
+	}
+
+	/** shown run and what is evaluated on it: with other evaluation items the levels are solved again */
+	private get meshStudyKey(): string {
+		const key = this.datasetKey, r = resultsOf(this.sweep && this.active >= 0 && this.sweepBase ? this.sweepBase.data : this.model.data);
+		return `${key}|${JSON.stringify([r.evaluations, r.datasets])}`;
+	}
+
+	private async meshValues(sol: Solution, mesh: Mesh, data: unknown, params: Map<string, ParamInfo>, study: string | null, keep: boolean): Promise<Pick<MeshLevel, 'values' | 'modes'>> {
+		const key = await runKey(sol), values: Record<string, LevelValue> = {};
+		const { out } = await this.evaluate(data, { key, solution: sol, mesh, params, studies: runStudies(data, study), label: '' });
+		if (!keep) resultsClient(this.post).release(key);
+		for (const [k, e] of Object.entries(out)) values[k] = { name: e.name, ...(e.label ? { label: e.label } : {}), group: e.groupLabel, unit: e.unit, value: e.value, ...(e.why ? { why: e.why } : {}), tip: e.tip };
+		for (const [k, v] of Object.entries(sol.scalars)) if (Number.isFinite(v.value)) values[k] = { name: k, unit: v.unit, value: v.value, tip: `${k}: value reported by the solver` };
+		if (sol.steps?.kind !== 'eigen') return { values };
+		const freq = Array.from(sol.steps.values), m = freq.map((_, k) => sol.scalars[`m_${k}`]?.value);
+		return { values, modes: { values: freq, unit: sol.steps.unit || 'Hz', ...(m.every((x) => typeof x === 'number') ? { tags: m as number[] } : {}) } };
+	}
+
+	/**
+	 * Solve the shown run again on finer meshes down to `finest` times its element size and keep every value of each. Goes on
+	 * from the levels that are there. The shown solution stays.
+	 */
+	async startMeshStudy(finest = 0.25): Promise<void> {
+		const first = this.meshStart, sol = this.solution, mesh = this.mesh, params = this.activeParams;
+		if (!first || !sol || !mesh || !params || this.meshStudy?.status === 'running') return;
+		const had = this.meshStudyShown ? this.meshStudy! : null;
+		this.stopRefine();
+		const tok = ++this.accToken, spec = this.model.specHash, of = this.meshStudyKey;
+		const pt = this.sweep && this.active >= 0 ? this.sweep.points[this.active]! : null, par = this.sweepPar, base = this.sweepBase;
+		const data = pt && base ? base.data : this.model.data, study = pt && par ? par.id : this.solvedStudy;
+		const several = studiesOf(this.model.data).length > 1;
+		const label = [several ? `study ${this.solvedStudy ?? studiesOf(this.model.data)[0]?.id ?? ''}` : '', pt?.label ?? ''].filter(Boolean).join(', ');
+		const hs = STUDY_SIZES.filter((h) => h >= finest), levels = [...(had?.levels ?? [])];
+		let state: MeshStudy = { status: 'running', levels, next: null, hs, reason: '', dim: first.dim, element: first.element, time: first.time, startedAt: performance.now(), nextAt: performance.now(), spec, of, label };
+		const live = () => tok === this.accToken;
+		const put = (st: Partial<MeshStudy>) => { if (live()) this.meshStudy = state = { ...state, levels: [...levels], ...st }; };
+		put({});
+		try {
+			if (!levels.length) levels.push({ ...first.level, ...(await this.meshValues(sol, mesh, data, params, study, true)) });
+			const { text, studyId } = pt && par && base ? { text: await this.runText(par, pt.values, base), studyId: undefined } : await this.singleRun(this.solvedStudy);
+			if (!live()) return;
+			let nested = true, out = '';
+			const why = await this.eachLevel({
+				hs: hs.filter((h) => h < levels.at(-1)!.h), text, live, ...(studyId !== undefined ? { studyId } : {}),
+				start: (h) => {
+					nested = true;
+					out = tooLarge(costOf(levels, h, first.dim));
+					if (!out) put({ next: h, nextAt: performance.now() });
+					return out;
+				},
+				progress: (h, stage, msg) => {
+					if (!live()) return;
+					if (stage === 'prepare' && msg && /not nested|slices through layer|gives the same mesh/.test(msg)) nested = false;
+					// the solver knows the size of its matrix before it is computed
+					const b = stage === 'memory' ? toldBytes(msg ?? '') : 0;
+					if (b > MEMORY_LIMIT) this.endMeshStudy(`${sizeText(h)} needs about ${(b / 1e9).toFixed(1)} GB of memory, more than the ${MEMORY_LIMIT / 1e9} GB set for this page`);
+				},
+				got: async (h, L, ms) => {
+					levels.push({ h, dof: L.solution.stats.dof, cells: L.mesh.cells.domain.length, ms, nested, factor: L.solution.stats.factorBytes ?? 0, ...(await this.meshValues(L.solution, L.mesh, data, params, study, false)) });
+					put({ next: null });
+					if (live()) appLog.info(`mesh study: ${sizeText(h)}: ${L.solution.stats.dof} unknowns in ${fmtMs(ms)}`);
+				}
+			});
+			if (why === null || !live()) return;
+			this.accEngine?.dispose();
+			this.accEngine = null;
+			const h = state.next;
+			put({ status: out || !why ? 'done' : 'stopped', next: null, reason: why && !out ? `${h ? `${sizeText(h)}: ` : ''}${why.replace(/^level h [\d.]+: /, '')}` : '' });
+		} catch (e) { put({ status: 'stopped', next: null, reason: (e as Error).message }); }
+	}
+
+	/** End a running mesh study; the solved levels stay. */
+	endMeshStudy(reason = 'stopped'): void {
+		const m = this.meshStudy;
+		if (m?.status !== 'running') return;
+		this.accToken++;
+		this.accEngine?.dispose();
+		this.accEngine = null;
+		this.meshStudy = m.levels.length ? { ...m, status: 'stopped', next: null, reason } : null;
+	}
+
 	/** Stop the accuracy sequence (any edit): its worker is terminated at once, so it never delays a drag preview. */
-	stopRefine() {
+	stopRefine(why = 'stopped: the model was changed') {
+		this.endMeshStudy(why);
 		this.accToken++;
 		this.accEngine?.dispose();
 		this.accEngine = null;
@@ -904,7 +1013,7 @@ export class Session {
 	}
 
 	cancel() {
-		this.stopRefine();
+		this.stopRefine('stopped');
 		this.sweepToken++;
 		this.reToken++;
 		this.pointLoading = -1;

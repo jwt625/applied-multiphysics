@@ -1,14 +1,18 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// Convergence tab (DevLog-092): error against iteration of the shown run, live while it solves, and the time steps of
-	// a time study. One plot per type of loop, one colour per curve, tolerance dashed, a cross where it was not reached.
+	// a time study; second view: the values of the study against the element size (MeshTab). One plot per type of loop, one colour per curve, tolerance dashed, a cross where it was not reached.
 	import LinePlot, { seriesColor, type Series } from '../results/LinePlot.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
 	import { curvesCsv, curveSeries, KIND_TITLE, KINDS, yLabelOf } from '../state/convergence';
 	import type { Session } from './session.svelte';
+	import MeshTab from './MeshTab.svelte';
 
 	let { s }: { s: Session } = $props();
 	const all = $derived(s.convergence);
+	let chosen = $state<'iterations' | 'mesh' | null>(null);
+	/** without a choice: the iterations when there are some */
+	const view = $derived(chosen ?? (all.length || s.status === 'solving' ? 'iterations' : 'mesh'));
 	const plots = $derived(KINDS.map((kind) => {
 		const cs = all.filter((c) => c.kind === kind), several = new Set(cs.map((c) => c.physics ?? '')).size > 1;
 		const series: Series[] = cs.flatMap((c, i) => {
@@ -29,11 +33,22 @@
 	}
 </script>
 
-{#if !all.length}
+{#snippet views()}
+	<div class="seg" role="group" aria-label="View">
+		<button class:on={view === 'iterations'} aria-pressed={view === 'iterations'} onclick={() => (chosen = 'iterations')} data-tip="Error against iteration, and the steps of a time study">Iterations</button>
+		<button class:on={view === 'mesh'} aria-pressed={view === 'mesh'} onclick={() => (chosen = 'mesh')} data-tip="Values of the study against the element size">Mesh</button>
+	</div>
+{/snippet}
+
+{#if view === 'mesh'}
+	<MeshTab {s} {views} />
+{:else if !all.length}
+	<div class="bar compact">{@render views()}</div>
 	<div class="m dim">{s.status === 'solving' ? 'No iteration yet.' : 'Nothing iterated in this run: a direct linear solve has no curve.'}</div>
 {:else}
 <div class="cv">
 	<div class="bar compact">
+		{@render views()}
 		{#if s.convergenceOf}<span class="dim of">{s.convergenceOf}</span>{/if}
 		<InfoPop label="About these curves">Iterations are counted through all solves of the run; each solve is a line of its own. The dashed line is its tolerance, a cross a solve that did not reach it. A nonlinear solve may also end above it when its next step is bound to fall below. A direct linear solve does not iterate and has no curve.</InfoPop>
 		<button class="csv" onclick={save} data-tip="All points as a table (CSV)">CSV</button>

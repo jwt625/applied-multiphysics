@@ -90,7 +90,7 @@ export interface Series { values: number[]; hs: number[]; reason: string; target
  * stands for it (multiplicity: degenerate partners share a partner). A 0 Hz mode (rigid / constant field) and an
  * unmatched mode have no estimate.
  */
-export function series(a: Pick<AccState, 'levels' | 'def'>, displayH: number, i: number): Series {
+export function series(a: AccState, displayH: number, i: number): Series {
 	const L = a.levels;
 	const d = L.find((l) => l.h === displayH) ?? L.at(-1);
 	const unit = d?.unit ?? '';

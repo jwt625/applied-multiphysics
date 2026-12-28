@@ -97,7 +97,7 @@ All values of a level are stored at once: changing the value needs no new solve.
 
 ### Cost, before the start
 - Unknowns: times 2^dim per level (4 in 2D, 8 in 3D), from the solved level 1.
-- Memory: size of the factor of level 1, which the solver knows but does not hand on today (memory.ts reports only above 1 GiB). It is to be added to the statistics of the solution. Growth per level by nested dissection: N log N in 2D, N^(4/3) in 3D; the constant is measured on level 1, not assumed. These two laws are to be checked on at least four models before they are trusted; the measured ratios go in this log.
+- Memory: size of the factor of level 1, which the solver knows but does not hand on today (memory.ts reports only above 1 GiB). It is to be added to the statistics of the solution. Growth per halving, measured 2026-12-27 on eight models: the factor grows 4.8 to 5.3 times in 2D and 18.6 to 20 times in 3D. That is more than nested dissection promises for large meshes (N log N, N^(4/3)), which was the first plan. Used: exponents 1.2 and 1.5 of the unknowns, and 3 kB (2D) or 8 kB (3D) per unknown for all else (measured 1 to 4 and 5 to 8).
 - Limit 2 GB per page, with the mesh and the results counted. A level above it is left out, with its estimate shown. The cap of 1 million unknowns of the Play views stays as a second limit.
 - While it runs: the solver states its real size before it computes a factor. If that is above the limit, the worker is ended there and the levels so far stay.
 - Time: from the measured time of the levels so far and the same growth laws, shown as a range. Below about 10 s nothing is shown.
@@ -145,3 +145,23 @@ Then: pnpm check, web, core, spec and physics tests, daily regression with 0 mov
 2. Should the evaluation harness also refuse growing changes? Recommended: yes, but as a change of its own with a full regression, since it can alter graded verdicts.
 3. Time studies: scale the time step with the cells? Recommended: later. Until then values without an order.
 4. Models too large for three levels within 2 GB: start from a mesh coarser than the model's? Recommended: not in the first version, because the coarse mesh is a new one and does not nest with the model's.
+
+### Built (2026-12-27 23:07)
+- `post/mesh-study.ts`: following of the modes, order with its checks, cost, table. `Session.startMeshStudy`: levels in the second worker; only the numbers of each level are kept. `eachLevel` is the one loop of the Play views and of this study. View: `MeshTab.svelte`, as "Mesh" beside "Iterations"; the tab is there for every solved study.
+- Order and extrapolation: `richardsonRule` and `observedOrder` of the evaluation harness, as for the cases (they refuse growing changes since DevLog-093).
+- Checks added in the build: a value that changes by less than 1e-9 of itself has no order; an order above 5 means that the first meshes are too coarse.
+- Modes: the nearest frequency alone gave a wrong partner where two modes lie close (without the angular order, 0.23 was printed for one mode of the cylindrical cavity). Now modes that share a partner take the nearest ones in their order, and a mode that lies closer to another one than its own change gets no order, unless the two close up as a split pair does. With the angular order all 14 modes of the cavity give 3.8 to 4.0.
+- The reference is matched by name and kind of quantity (modes: nearest within 2 %), and only while the parameters are the model's own. Case and model can differ: for microstrip-thick the reference lies 0.12 % below the extrapolated value.
+- The estimate of the time uses the measured growth (2 to 5.4 per halving in 2D, 4 to 14 in 3D) until two levels are there. It is wide for models that solve in under a second, whose first time is mostly set-up.
+- Tests (`apps/web/test/mesh-study.test.ts`): order found and exact or published value within the stated error of the finest mesh:
+
+| model | value | order | largest expected |
+|---|---|---|---|
+| nafems-t4 | temperature at E | 2.79 | case: 3 |
+| lame-cylinder | displacement / stress at the bore | 3.79 / 2.14 | 4 / 2 |
+| cylinder-cavity-axisym | five frequencies | 3.8 to 4.0 | 4 |
+| microstrip-thick | capacitance per length | 1.27 | 4/3, edges |
+| plate with an inner corner | largest stress | none, reason given | none |
+
+- In the browser (1440 and 390 px): start, a fourth mesh, stop, edit half way, a sweep point, a time study, a level left out for memory (die-warpage-3d, si-rib-waveguide). Play views kirsch-plate and cylinder-cavity show the same text as before.
+- Not in this version: scaled time steps, meshes coarser than the model's.

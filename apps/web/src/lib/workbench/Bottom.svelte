@@ -39,8 +39,8 @@
 	const compared = $derived(comparedOf(s.model.id));
 	const hasModes = $derived(s.solution?.steps?.kind === 'eigen');
 	const hasSweep = $derived(!!s.sweep);
-	/** only a run with an iterative solve or time steps has curves */
-	const hasCurves = $derived(s.convergence.length > 0);
+	/** curves of iterations or time steps, or a solution that can be refined */
+	const hasCurves = $derived(s.convergence.length > 0 || !!s.solution || !!s.meshStudy);
 	const prow = $derived(probes?.rows ?? []);
 	const pcols = $derived(columns(prow));
 	const has3 = $derived(prow.some((r) => r.dim === 3));
