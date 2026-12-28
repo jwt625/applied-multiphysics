@@ -95,7 +95,7 @@
 			{#if g.rec.known_issue}<div class="m w"><span class="dim">Known issue:</span> {g.rec.known_issue}</div>{/if}
 			{#if other}<div class="m">{other.kind === 'blind' ? `Blind result: ${other.pass} of ${other.graded} within the limit, on the model` : 'Corrected model, not blind:'}{' '}<a href={resolve(`/workbench?sim=${encodeURIComponent(other.sim)}`)} data-sveltekit-reload>{titleOf(other.sim)}</a></div>{/if}
 			<table class="mono" aria-label="Measured and simulated values">
-				<thead><tr><th>Condition</th><th class="num">{g.rows.some((t) => t.reference === 'measured') ? 'Measured' : 'Reference'}</th><th class="num">Simulated</th><th class="un">Unit</th><th class="num" data-tip="(simulated - measured) / |measured|. Colour: within 0.1 %, 1 %, 10 % or worse">Error (%)</th><th class="num" data-tip="Largest accepted error, fixed before the run">Limit</th><th>Result</th></tr></thead>
+				<thead><tr><th>Condition</th><th class="num">{g.rows.some((t) => t.reference === 'measured') ? 'Measured' : 'Reference'}</th><th class="num">Simulated</th><th class="un">Unit</th><th class="num" data-tip="(simulated - measured) / |measured|; a temperature counts from the surroundings of the model. Colour: within 0.1 %, 1 %, 10 % or worse">Error (%)</th><th class="num" data-tip="Largest accepted error, fixed before the run">Limit</th><th>Result</th></tr></thead>
 				<tbody>
 					{#each partsOf(g.rec, g.rows) as part (part.head)}
 				{#if part.head}<tr class="sec"><td colspan="7">{part.head}</td></tr>{/if}
