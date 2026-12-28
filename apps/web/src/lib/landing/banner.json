@@ -1,0 +1,171 @@
+{
+ "format": "amp-banner/0",
+ "mosaic": "back-mosaic.webp",
+ "models": {
+  "ln-block-two-strips": {
+   "hash": "57e6c7144562c0b8301514ccd4f908c71ec4a086d5a9f8f9fe52a137a48e2c38",
+   "date": "2026-12-27",
+   "run": {
+    "study": "shorted",
+    "cells": 18900,
+    "unknowns": 32268,
+    "ms": 4208
+   },
+   "values": [
+    {
+     "label": "Coupled mode, strips shorted",
+     "value": 2.155,
+     "unit": "GHz"
+    },
+    {
+     "label": "Coupled mode, strips open",
+     "value": 2.414,
+     "unit": "GHz"
+    }
+   ],
+   "media": {
+    "mode": {
+     "poster": "ln-block-two-strips-mode.webp",
+     "video": "ln-block-two-strips-mode.mp4",
+     "seconds": 3
+    },
+    "potential": {
+     "poster": "ln-block-two-strips-potential.webp",
+     "video": "ln-block-two-strips-potential.mp4",
+     "seconds": 3
+    }
+   },
+   "back": {
+    "field": {
+     "poster": "back-ln-block-two-strips-field.webp",
+     "video": "back-ln-block-two-strips-field.mp4",
+     "seconds": 10
+    },
+    "mesh": {
+     "poster": "back-ln-block-two-strips-mesh.webp",
+     "video": "back-ln-block-two-strips-mesh.mp4",
+     "seconds": 10
+    }
+   }
+  },
+  "hot-arm-actuator": {
+   "hash": "e2b72e74161c51e11e72a34740033a503b9bbccaa5a2df1967e610dc332cf142",
+   "date": "2026-12-27",
+   "run": {
+    "study": "std1",
+    "cells": 13056,
+    "unknowns": 126125,
+    "ms": 2848
+   },
+   "values": [
+    {
+     "label": "Largest movement",
+     "value": 7.72,
+     "unit": "µm"
+    },
+    {
+     "label": "Highest temperature",
+     "value": 631,
+     "unit": "K"
+    },
+    {
+     "label": "Electric power",
+     "value": 0.1482,
+     "unit": "W"
+    },
+    {
+     "label": "Highest stress (von Mises)",
+     "value": 44.76,
+     "unit": "MPa"
+    }
+   ],
+   "media": {
+    "temperature": {
+     "poster": "hot-arm-actuator-temperature.webp",
+     "scale": {
+      "label": "Temperature",
+      "unit": "K",
+      "min": 300,
+      "max": 631,
+      "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
+     },
+     "video": "hot-arm-actuator-temperature.mp4",
+     "seconds": 3
+    },
+    "current": {
+     "poster": "hot-arm-actuator-current.webp",
+     "scale": {
+      "label": "Current density",
+      "unit": "A/mm²",
+      "min": 0,
+      "max": 15.7,
+      "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
+     }
+    }
+   },
+   "back": {
+    "field": {
+     "poster": "back-hot-arm-actuator-field.webp",
+     "video": "back-hot-arm-actuator-field.mp4",
+     "seconds": 10
+    },
+    "mesh": {
+     "poster": "back-hot-arm-actuator-mesh.webp",
+     "video": "back-hot-arm-actuator-mesh.mp4",
+     "seconds": 10
+    }
+   }
+  },
+  "gaas-microdisk-om": {
+   "hash": "a79c72da9cb1c248d8b312d33c6e42e6bf0602c91e838cac767b079e685ee8bd",
+   "date": "2026-12-27",
+   "run": {
+    "study": "eig",
+    "cells": 2336,
+    "unknowns": 23789,
+    "ms": 926
+   },
+   "values": [
+    {
+     "label": "Optical mode",
+     "value": 223.9,
+     "unit": "THz"
+    },
+    {
+     "label": "Breathing mode",
+     "value": 1.375,
+     "unit": "GHz"
+    },
+    {
+     "label": "Coupling rate g0/2π",
+     "value": 374.3,
+     "unit": "kHz"
+    }
+   ],
+   "media": {
+    "light": {
+     "poster": "gaas-microdisk-om-light.webp",
+     "video": "gaas-microdisk-om-light.mp4",
+     "seconds": 3
+    },
+    "breathing": {
+     "poster": "gaas-microdisk-om-breathing.webp",
+     "video": "gaas-microdisk-om-breathing.mp4",
+     "seconds": 3
+    }
+   },
+   "back": {
+    "field": {
+     "poster": "back-gaas-microdisk-om-field.webp",
+     "video": "back-gaas-microdisk-om-field.mp4",
+     "seconds": 10
+    },
+    "mesh": {
+     "poster": "back-gaas-microdisk-om-mesh.webp",
+     "video": "back-gaas-microdisk-om-mesh.mp4",
+     "seconds": 10
+    }
+   }
+  }
+ }
+}

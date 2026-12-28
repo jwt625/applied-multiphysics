@@ -7,7 +7,9 @@
 	import { flushSync, onMount, tick } from 'svelte';
 	import Tip from '../ui/Tip.svelte';
 	import TopBar from '../ui/TopBar.svelte';
+	import Banner from './Banner.svelte';
 	import Card from './Card.svelte';
+	import SectionIcon from '../icons/SectionIcon.svelte';
 	import HoverCard from '../library/HoverCard.svelte';
 	import { afterNavigate, beforeNavigate, replaceState } from '$app/navigation';
 	import { LISTED_ENTRIES, libraryFor, listedIds, withMeasured } from '../library/catalog';
@@ -24,7 +26,7 @@
 	import { previewOf } from './previews';
 	import type { MeasuredSummary } from '../measured/record';
 
-	let { measured, studies }: { /** outcome per model from the result records (prerendered) */ measured: Record<string, MeasuredSummary>; /** study types per model (prerendered) */ studies: Record<string, string[]> } = $props();
+	let { measured, studies, banner }: { /** description of each banner model (prerendered) */ banner: Record<string, string>; /** outcome per model from the result records (prerendered) */ measured: Record<string, MeasuredSummary>; /** study types per model (prerendered) */ studies: Record<string, string[]> } = $props();
 
 	// Same listing rule as the workbench picker (library/catalog.ts HIDDEN_ANALOGS)
 	// svelte-ignore state_referenced_locally (prerendered data, never changes on the page)
@@ -172,10 +174,11 @@
 			</div>
 			<main>
 				<div class="grid" aria-hidden="true" bind:this={probe} bind:clientWidth={probeW}></div>
+				{#if !narrowed}<Banner entries={lib.entries} texts={banner} />{/if}
 				{#each groups as g, gi (g.id)}
 					{@const one = oneRow(g.id)}
 					<section id={sectionAnchor(g.id)} data-section={g.id} tabindex="-1" aria-label={g.label}>
-						<FoldTitle name={g.label} n={g.items.length} tip={g.tip} line open={!folded(g.id)} controls="cards-{g.id}" onfold={(t) => fold(g.id, t)} />
+						<FoldTitle name={g.label} n={g.items.length} tip={g.tip} line open={!folded(g.id)} controls="cards-{g.id}" onfold={(t) => fold(g.id, t)}>{#snippet lead()}<SectionIcon section={g.id} />{/snippet}</FoldTitle>
 						<div class="grid" class:one id="cards-{g.id}" hidden={folded(g.id)}>
 							{#each g.items as e, i (e.id)}<Card id={e.id} entry={e.entry} preview={previewOf(e.id)} eager={gi === 0 && i < 8} marked={marked === e.id} off={one && cols > 0 && i >= cols} />{/each}
 						</div>

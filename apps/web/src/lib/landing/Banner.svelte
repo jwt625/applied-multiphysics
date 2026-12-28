@@ -1,0 +1,251 @@
+<script lang="ts">
+	// SPDX-License-Identifier: GPL-3.0-or-later
+	// Banner of the examples page (DevLog-090): one model large, picture left and facts right, the others as small cards that
+	// bring theirs to the front. The pictures change by themselves: every loop runs for whole periods, then the next picture
+	// of the model, then the next model. That stops while the pointer or the focus is on the front card, in a hidden tab, out
+	// of view and with the pause button; with reduced motion there are only stills, changed by hand. Loops load after the page
+	// is usable, one at a time; the still, which is the first frame, holds the place. Behind it a faint picture (Backdrop).
+	import { resolve } from '$app/paths';
+	import { onMount } from 'svelte';
+	import { fade } from 'svelte/transition';
+	import { fmt } from '../gfx/ticks';
+	import Icon from '../icons/Icon.svelte';
+	import { DIMENSIONS } from '../icons/map';
+	import PhysicsChain from '../icons/PhysicsChain.svelte';
+	import PhysicsIcons from '../icons/PhysicsIcons.svelte';
+	import type { CatalogEntry } from '../library/catalog';
+	import ModelFacts from '../library/ModelFacts.svelte';
+	import { HOOKS } from '../shell/hooks';
+	import Tool from '../ui/Tool.svelte';
+	import { BANNER, bannerUrl, MOSAIC, type Backdrop, type Loop } from './banner';
+
+	let { entries, texts }: { entries: readonly CatalogEntry[]; /** description of each model from its file */ texts: Readonly<Record<string, string>> } = $props();
+	const items = $derived(BANNER.flatMap((b) => { const e = entries.find((x) => x.id === b.model.id); return e ? [{ ...b, e }] : []; }));
+
+	/** a loop runs for whole periods, about this long; a still stands this long */
+	const SHOW = 6;
+	let at = $state(0);
+	let pic = $state(0);
+	const item = $derived(items[at]);
+	const shown = $derived(item?.pictures[pic]);
+
+	// ---- when it moves
+	let paused = $state(false);
+	/** the page is usable */
+	let ready = $state(false);
+	let still = $state(true);
+	let narrow = $state(true);
+	let inView = $state(true);
+	let tab = $state(true);
+	let over = $state(false);
+	let focus = $state(false);
+	/** loops play */
+	const live = $derived(ready && !still && !paused && inView && tab);
+	/** pictures change */
+	const cycling = $derived(live && !over && !focus);
+	let box = $state<HTMLElement>();
+	/** variant of the background; the address parameter works in local builds only */
+	let backdrop = $state<Backdrop>('mesh');
+
+	onMount(() => {
+		const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width: 760px)');
+		const saves = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+		const look = () => { still = calm.matches || saves(); narrow = small.matches; };
+		look();
+		calm.addEventListener('change', look); small.addEventListener('change', look);
+		const vis = () => (tab = !document.hidden);
+		vis();
+		document.addEventListener('visibilitychange', vis);
+		const io = new IntersectionObserver((r) => (inView = r.at(-1)!.isIntersecting), { rootMargin: '-40px' });
+		io.observe(box!);
+		if (HOOKS) { const q = new URLSearchParams(location.search).get('back'); if (q && ['mesh', 'field', 'mosaic', 'none'].includes(q)) backdrop = q as Backdrop; }
+		let gone = false;
+		const go = () => { const f = () => { if (!gone) ready = true; }; if ('requestIdleCallback' in window) requestIdleCallback(f, { timeout: 2000 }); else setTimeout(f, 300); };
+		if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+		return () => { gone = true; removeEventListener('load', go); calm.removeEventListener('change', look); small.removeEventListener('change', look); document.removeEventListener('visibilitychange', vis); io.disconnect(); for (const u of Object.values(urls)) URL.revokeObjectURL(u); };
+	});
+
+	// ---- the files: each loop is fetched once and played from memory (some servers and browsers need part requests otherwise)
+	let urls = $state<Record<string, string>>({});
+	const asked = new Set<string>();
+	async function load(l: Loop | undefined) {
+		if (!l?.video || asked.has(l.video)) return;
+		const file = l.video;
+		asked.add(file);
+		try { const r = await fetch(bannerUrl(file)); if (!r.ok) throw new Error(String(r.status)); urls[file] = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); } catch { /* the still stays */ }
+	}
+	const after = $derived(!item ? null : pic + 1 < item.pictures.length ? { at, pic: pic + 1 } : { at: (at + 1) % items.length, pic: 0 });
+	const back = $derived(ready && !narrow && item && (backdrop === 'mesh' || backdrop === 'field') ? item.back[backdrop] : undefined);
+	$effect(() => {
+		if (!live) return;
+		// the shown loop first, then the background, then the next loop
+		const now = shown?.file, b = back, next = after ? items[after.at]?.pictures[after.pic]?.file : undefined;
+		void load(now).then(() => load(b)).then(() => load(next));
+	});
+
+	function show(a: number, p = 0) { at = a; pic = p; }
+	const next = () => { if (after) show(after.at, after.pic); };
+	// a still, and a loop that has not arrived: by the clock
+	$effect(() => {
+		if (!cycling || !shown || (shown.file.video && urls[shown.file.video])) return;
+		const t = setTimeout(next, SHOW * 1000);
+		return () => clearTimeout(t);
+	});
+	/** plays while `live`; tells when a period is over */
+	function play(v: HTMLVideoElement, get: () => { live: boolean; onperiod?: (n: number) => void }) {
+		let last = 0, n = 0, id = 0, stop = false;
+		const see = (t: number) => { if (t < last - 0.05) get().onperiod?.(++n); last = t; };
+		const frame = (_: number, m: { mediaTime: number }) => { if (stop) return; see(m.mediaTime); id = v.requestVideoFrameCallback(frame); };
+		const time = () => see(v.currentTime);
+		if ('requestVideoFrameCallback' in v) id = v.requestVideoFrameCallback(frame); else (v as HTMLVideoElement).addEventListener('timeupdate', time);
+		$effect(() => { if (get().live) void v.play().catch(() => {}); else v.pause(); });
+		return { destroy() { stop = true; if ('cancelVideoFrameCallback' in v) v.cancelVideoFrameCallback(id); v.removeEventListener('timeupdate', time); v.pause(); } };
+	}
+	const period = (n: number) => { if (cycling && shown && n * (shown.file.seconds ?? SHOW) >= SHOW - 0.01) next(); };
+
+	const href = $derived((id: string, view: string) => `${resolve('/workbench')}?sim=${encodeURIComponent(id)}#v=${encodeURIComponent(view)}`);
+	const others = $derived(items.map((x, i) => ({ x, i })).filter(({ i }) => i !== at));
+	const soft = $derived(still ? 0 : 350);
+	let details = $state(false);
+</script>
+
+{#if item && shown}
+	<!-- svelte-ignore a11y_no_static_element_interactions (the pointer only holds the pictures) -->
+	<div class="banner" bind:this={box} class:details>
+		{#if ready && !narrow && backdrop !== 'none'}
+			<div class="back" class:lines={backdrop === 'mesh'} aria-hidden="true">
+				{#if backdrop === 'mosaic' && MOSAIC}
+					<div class="drift" class:run={live}>{#each [0, 1] as k (k)}<img src={bannerUrl(MOSAIC)} alt="" />{/each}</div>
+				{:else if back}
+					{#key back.poster}
+						<div class="fill" transition:fade={{ duration: still ? 0 : 900 }}>
+							<img src={bannerUrl(back.poster)} alt="" />
+							{#if back.video && urls[back.video]}<video src={urls[back.video]} muted loop playsinline disablepictureinpicture tabindex="-1" use:play={() => ({ live })}></video>{/if}
+						</div>
+					{/key}
+				{/if}
+			</div>
+		{/if}
+
+		<div class="front" role="group" aria-label={item.e.title} onpointerenter={(e) => (over = e.pointerType !== 'touch')} onpointerleave={() => (over = false)} onfocusin={(e) => (focus = (e.target as Element).matches(':focus-visible'))} onfocusout={() => (focus = false)}>
+			<div class="pic">
+				<a class="shot" href={href(item.model.id, shown.view)} data-sveltekit-reload data-tip={shown.text} aria-label="{item.e.title}: {shown.label}. Open in the workbench">
+					{#key shown.file.poster}
+						<div class="fill" transition:fade={{ duration: soft }}>
+							<img src={bannerUrl(shown.file.poster)} alt={shown.text} width="1120" height="840" decoding="async" />
+							{#if live || paused || over}{#if shown.file.video && urls[shown.file.video]}<video src={urls[shown.file.video]} muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true" use:play={() => ({ live, onperiod: period })}></video>{/if}{/if}
+						</div>
+					{/key}
+				</a>
+				<div class="which" role="group" aria-label="Pictures of this model">
+					{#each item.pictures as p, i (p.key)}<button class:on={i === pic} aria-pressed={i === pic} onclick={() => (pic = i)} data-tip={p.text}>{p.label}</button>{/each}
+				</div>
+				{#if shown.file.scale}
+					{@const c = shown.file.scale}
+					<div class="scale" role="img" aria-label="{c.label}, {fmt(c.min)} to {fmt(c.max)} {c.unit}"><span>{c.label}</span><span class="mono">{fmt(c.min)}</span><i style="background: linear-gradient(to right, {c.stops})"></i><span class="mono">{fmt(c.max)} {c.unit}</span></div>
+				{/if}
+			</div>
+			<!-- the facts of all models lie in one cell, so that the banner keeps its height -->
+			<div class="info">
+				{#each items as x, i (x.model.id)}
+					<div class="facts" class:off={i !== at} inert={i !== at}>
+						<h2><a href={href(x.model.id, x.pictures[i === at ? pic : 0]!.view)} data-sveltekit-reload>{x.e.title}</a></h2>
+						<p>{texts[x.model.id]}</p>
+						{#if x.values.length}<dl class="vals">{#each x.values as v (v.label)}<div><dd><b>{fmt(v.value, 4)}</b> {v.unit}</dd><dt>{v.label}</dt></div>{/each}</dl>{/if}
+						<div class="chain"><PhysicsChain physics={x.e.physics} couplings={x.e.couplings} /></div>
+						<div class="rest">
+							<ModelFacts entry={x.e}>
+								{#snippet more()}
+									<dt>Model</dt><dd><span class="dim3"><Icon name={DIMENSIONS[x.e.dimension].icon} />{DIMENSIONS[x.e.dimension].full}</span>, {x.run.unknowns.toLocaleString('en-US')} unknowns, {x.run.cells.toLocaleString('en-US')} elements</dd>
+									<dt>Solve time</dt><dd>{fmt(x.run.ms / 1000, 2)} s <span class="dim">in the browser, on the computer that made the pictures, {x.date}</span></dd>
+								{/snippet}
+							</ModelFacts>
+						</div>
+					</div>
+				{/each}
+			</div>
+			<button class="morebtn" aria-expanded={details} onclick={() => (details = !details)}>{details ? 'Less' : 'Details'}</button>
+		</div>
+
+		<div class="side">
+			{#each others as { x, i }, k (k)}
+				<button class="small" onclick={() => show(i)} aria-label="Show {x.e.title}">
+					<img src={bannerUrl(x.pictures[0]!.file.poster)} alt="" width="1120" height="840" loading="lazy" decoding="async" />
+					<span class="st">{x.e.title}</span>
+					<span class="si"><PhysicsIcons physics={x.e.physics} couplings={x.e.couplings} /><span class="dm">{x.e.dimension}</span></span>
+				</button>
+			{/each}
+			<div class="ctl"><Tool icon={paused ? 'run' : 'pause'} name={paused ? 'Play' : 'Pause'} tip={still ? '' : paused ? 'pictures change by themselves' : 'hold the pictures'} no={still ? 'reduced motion is set: pictures change by hand' : ''} onclick={() => (paused = !paused)} /></div>
+		</div>
+	</div>
+{/if}
+
+<style>
+	.banner { position: relative; margin: 8px 0 0; padding: 12px; border: 1px solid var(--line); background: var(--bg); overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: 12px; isolation: isolate; }
+	.fill, .fill img, .fill video, .shot { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.back { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.13; }
+	.back.lines { opacity: 0.3; }
+	.back img, .back video { object-fit: cover; }
+	.drift { position: absolute; top: 0; left: 0; height: 100%; display: flex; width: max-content; animation: drift 180s linear infinite paused; will-change: transform; }
+	.drift.run { animation-play-state: running; }
+	.drift img { height: 100%; width: auto; display: block; }
+	@keyframes drift { to { transform: translateX(-50%); } }
+
+	.front { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: 16px; min-width: 0; }
+	.pic { position: relative; min-height: 100%; aspect-ratio: 4 / 3; width: 100%; background: var(--bg); border: 1px solid var(--line); }
+	.shot img, .shot video { object-fit: contain; }
+	.which { position: absolute; left: 6px; top: 6px; display: flex; }
+	.which button { height: 20px; padding: 0 7px; font-size: 11px; color: var(--ink-2); }
+	.which button + button { border-left: 0; }
+	.which button.on { color: var(--accent-ink); }
+	.scale { position: absolute; right: 8px; bottom: 7px; display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-2); pointer-events: none; }
+	.scale i { width: 96px; height: 8px; }
+
+	.info { display: grid; align-items: start; min-width: 0; }
+	.facts { grid-area: 1 / 1; min-width: 0; font-size: 12px; line-height: 1.4; }
+	.facts.off { visibility: hidden; }
+	h2 { margin: 0; font-size: var(--section-title); line-height: 24px; font-weight: 600; }
+	h2 a { color: var(--ink); }
+	h2 a:hover { text-decoration: underline; }
+	p { margin: 4px 0 0; color: var(--ink-2); }
+	.vals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 10px 0 0; padding: 8px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+	.vals div { display: flex; flex-direction: column; min-width: 0; }
+	.vals dd { margin: 0; font: 12px var(--mono); color: var(--ink-2); }
+	.vals b { font-size: 14px; color: var(--ink); }
+	.vals dt { font-size: 11px; color: var(--ink-3); }
+	.chain { margin-top: 10px; }
+	.rest { margin-top: 8px; }
+	.dim { color: var(--ink-3); }
+	.dim3 { display: inline-flex; align-items: center; gap: 5px; }
+	.morebtn { display: none; }
+
+	.side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+	.small { display: flex; flex-direction: column; flex: 0 0 auto; height: auto; padding: 0 0 5px; text-align: left; white-space: normal; background: var(--surface); border: 1px solid var(--line); }
+	.small:hover:not(:disabled) { background: var(--surface-3); border-color: var(--line-2); }
+	.small img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 1px solid var(--line); }
+	.st { padding: 4px 6px 2px; font-weight: 600; line-height: 16px; }
+	.si { padding: 0 6px; display: flex; align-items: center; }
+	.dm { margin-left: auto; font: 10px var(--mono); color: var(--ink-3); }
+	.ctl { margin-top: auto; align-self: flex-end; display: flex; }
+
+	@media (max-width: 1240px) {
+		.banner { grid-template-columns: minmax(0, 1fr); }
+		.side { flex-direction: row; }
+		.small { flex: 1 1 0; display: grid; grid-template-columns: 84px minmax(0, 1fr); padding: 0; align-content: start; }
+		.small img { grid-row: 1 / 3; height: 100%; border-bottom: 0; border-right: 1px solid var(--line); }
+		.si { padding-bottom: 5px; }
+		.ctl { margin: 0; }
+	}
+	@media (max-width: 900px) { .front { grid-template-columns: minmax(0, 1fr); } .pic { min-height: 0; aspect-ratio: 16 / 9; } }
+	@media (max-width: 760px) {
+		.banner { padding: 6px; margin-top: 4px; gap: 8px; }
+		.front { gap: 8px; }
+		.pic { aspect-ratio: 4 / 3; }
+		.which button { height: 32px; padding: 0 12px; }
+		.morebtn { display: block; width: 100%; height: 32px; color: var(--ink-2); }
+		.banner:not(.details) .rest { display: none; }
+		.small { grid-template-columns: minmax(0, 1fr); }
+		.small img { display: none; }
+		.side { flex-wrap: wrap; }
+	}
+</style>

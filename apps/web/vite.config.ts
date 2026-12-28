@@ -62,6 +62,8 @@ export default defineConfig({
 					'img-src': ['self', 'data:', 'blob:'],
 					// LLM providers of the agent panel (BYO key): the preset hosts only, no wildcard (DevLog-053)
 					'connect-src': ['self', 'https://api.anthropic.com', 'https://api.deepseek.com'],
+					// loops of the banner play from memory (landing/Banner.svelte)
+					'media-src': ['self', 'blob:'],
 					'worker-src': ['self'],
 					'font-src': ['self'],
 					'object-src': ['none'],

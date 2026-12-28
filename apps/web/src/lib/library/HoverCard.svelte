@@ -5,9 +5,10 @@
 	// arrow keys). data-card="side" puts it beside the element (list rows), else it goes under it. A touch never opens it, and it takes no pointer events, so it cannot block opening the model.
 	import { onMount } from 'svelte';
 	import Icon from '../icons/Icon.svelte';
-	import { DIMENSIONS, physicsSteps, STUDIES } from '../icons/map';
-	import { cardRows, shownRow, STATUS_TEXT, statusOf } from './compared';
-	import { referenceLines, resultTag, typesText, type CatalogEntry } from './catalog';
+	import PhysicsChain from '../icons/PhysicsChain.svelte';
+	import { DIMENSIONS } from '../icons/map';
+	import ModelFacts from './ModelFacts.svelte';
+	import type { CatalogEntry } from './catalog';
 
 	let { entries, cells, anchor = null }: {
 		entries: readonly CatalogEntry[];
@@ -21,11 +22,6 @@
 	let pos = $state('');
 	let moved = $state(0);
 	const e = $derived(host ? entries.find((x) => x.id === host!.dataset.model) ?? null : null);
-	const steps = $derived(e ? physicsSteps(e.physics, e.couplings) : []);
-	const result = $derived(e ? resultTag(e) : null);
-	const ref = $derived(e ? referenceLines(e) : null);
-	/** graded values outside their limit, with their numbers */
-	const rows = $derived(e && e.measured === undefined ? cardRows(e.id, e.ref.status) : []);
 	const n = $derived(e ? cells?.(e.id) : undefined);
 
 	$effect(() => { host = anchor; });
@@ -72,34 +68,12 @@
 	});
 </script>
 
-{#if e && result && ref}
+{#if e}
 	<div class="hc" bind:this={el} style={pos} role="tooltip">
 		<div class="t">{e.title}</div>
-		<div class="ph">
-			{#each steps as p (p.type)}
-				{#if p.link}<span class="k" class:both={p.link.icon === 'couple-both'}><Icon name={p.link.icon} /></span><span class="cp">{p.link.label}</span>{/if}
-				<Icon name={p.icon} /><span>{p.full}</span>
-			{/each}
-		</div>
+		<PhysicsChain physics={e.physics} couplings={e.couplings} />
 		<div class="ph line"><Icon name={DIMENSIONS[e.dimension].icon} /><span>{DIMENSIONS[e.dimension].full}{#if n}{' '}<span class="dim">{n} cells</span>{/if}</span></div>
-		<dl>
-			{#if e.studies?.length}<dt>Study</dt><dd>{e.studies.map((x) => STUDIES[x] ?? x).join(', ')}</dd>{/if}
-			{#if e.time}<dt>Time</dt><dd>{e.time}</dd>{/if}
-			<dt>Example type</dt><dd>{typesText(e) || 'N/A'}</dd>
-			{#if ref.reference.length}<dt>Reference</dt><dd>{#each ref.reference as r (r)}<div>{r}</div>{/each}</dd>{/if}
-			<dt>Result</dt><dd><span class="tag {result.kind}">{result.text}</span>{#if e.ref.date && !e.measured}{' '}<span class="dim">{e.ref.date}</span>{/if}<div>{result.tip}</div></dd>
-		</dl>
-		{#each rows as r, i (i)}
-			{@const v = shownRow(r)}
-			{@const st = STATUS_TEXT[statusOf(r)]}
-			<dl class="cmp">
-				<dt class="q"><span>{v.label}</span><span class="tag {st.tag}">{st.text}</span></dt>
-				<dt>Reference</dt><dt>Computed</dt><dt>Error</dt><dt>Limit</dt>
-				<dd>{v.reference} {v.unit}</dd><dd>{v.computed} {v.unit}</dd><dd>{v.error} %</dd><dd>{v.limit}</dd>
-			</dl>
-		{/each}
-		{#if rows.some((r) => statusOf(r) === 'mesh')}<div class="nt">{STATUS_TEXT.mesh.tip}.</div>{/if}
-		{#each ref.notes as x (x)}<div class="nt">{x}</div>{/each}
+		<ModelFacts entry={e} />
 	</div>
 {/if}
 
@@ -107,13 +81,6 @@
 	.hc { position: fixed; z-index: 1000; width: 336px; max-width: calc(100vw - 8px); padding: 7px 9px 8px; background: var(--pop); color: var(--ink); border: 1px solid var(--border); font-size: 11px; line-height: 1.4; pointer-events: none; box-shadow: 0 2px 8px var(--shadow); }
 	.t { font-weight: 600; font-size: 12px; margin-bottom: 5px; }
 	.ph { display: grid; grid-template-columns: 16px 1fr; column-gap: 7px; row-gap: 2px; align-items: center; }
-	.k { display: flex; justify-content: center; height: 12px; align-items: center; color: var(--ink-3); transform: rotate(90deg); }
-	.cp, .dim { color: var(--ink-3); }
+	.dim { color: var(--ink-3); }
 	.line { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
-	dl { display: grid; grid-template-columns: 74px 1fr; gap: 2px 7px; margin: 5px 0 0; }
-	dt { color: var(--ink-3); }
-	dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-	.cmp { grid-template-columns: 1.3fr 1.3fr 1fr 1fr; padding-top: 5px; border-top: 1px solid var(--line); }
-	.q { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 6px; color: var(--ink); }
-	.nt { margin-top: 4px; color: var(--ink-2); }
 </style>
