@@ -14,6 +14,7 @@ import { defaultRule } from '@amp/physics/common/lagrange';
 import { domainQuad, type LineDataset, type QuadSet } from './datasets.ts';
 import { locatorFor } from './evaluate.ts';
 import { NODE_REF } from './points.ts';
+import { refinePattern, resolutionLevel } from './refine.mjs';
 import { boxOf, imageOf, lineIn, locateIn, place, sweepRule, unplace, type MappedSet, type Space } from './space.ts';
 
 /** Triangles with their own corners (three points each), flat coordinates, material and drawn borders. */
@@ -94,6 +95,8 @@ class Out {
 type Vertex = { X: number[]; q: number[]; ref: number[]; phi: number };
 /** Pictures stop here: the browser would not draw more */
 export const MAX_TRIANGLES = 1_500_000;
+/** A cut is divided less from here on */
+const FINE_TRIANGLES = 300_000;
 
 /** Reference coordinates of q in cell c; a point of a curved cell next to its corner-only shape keeps the estimate. */
 function refIn(mesh: Mesh, c: number, q: ArrayLike<number>, guess: ArrayLike<number>): number[] {
@@ -102,11 +105,11 @@ function refIn(mesh: Mesh, c: number, q: ArrayLike<number>, guess: ArrayLike<num
 }
 
 /**
- * A convex polygon of one cell as triangles; `split`: each in four, so that quadratic fields are drawn with their curvature.
+ * A convex polygon of one cell as triangles, each divided `r` times along its sides, so that fields are drawn with their curvature.
  * `piece`: it belongs to a straight piece of a curved cell; its reference coordinates are then linear on the piece, as
  * close to the cell as the piece itself.
  */
-function addPolygon(out: Out, sp: Space, vs: Vertex[], c: number, o: number, i: number, split: boolean, piece: boolean, quad: { n: number; pts: ArrayLike<number>; wts: ArrayLike<number> } | null): void {
+function addPolygon(out: Out, sp: Space, vs: Vertex[], c: number, o: number, i: number, r: number, piece: boolean, quad: { n: number; pts: ArrayLike<number>; wts: ArrayLike<number> } | null): void {
   const mesh = sp.mesh, refOf = (q: ArrayLike<number>, guess: number[]) => (piece ? guess : refIn(mesh, c, q, guess));
   const mid = (ws: readonly (readonly [Vertex, number])[]): Vertex => {
     const sum = (f: (v: Vertex) => number[]) => ws.reduce<number[]>((s, [v, w]) => f(v).map((x, k) => (s[k] ?? 0) + w * x), []);
@@ -121,9 +124,10 @@ function addPolygon(out: Out, sp: Space, vs: Vertex[], c: number, o: number, i: 
     if (!(area > 0)) continue;
     if (quad) { for (let g = 0; g < quad.n; g++) { const a = quad.pts[2 * g]!, b = quad.pts[2 * g + 1]!; put(mid([[A, 1 - a - b], [B, a], [C, b]])); out.w.push(2 * area * quad.wts[g]!); } continue; }
     if (out.dom.length > MAX_TRIANGLES) throw new Error('the picture of this dataset has too many triangles: fewer copies or a coarser mesh');
-    if (!split) { put(A); put(B); put(C); out.dom.push(dom); continue; }
-    const ab = mid([[A, 0.5], [B, 0.5]]), bc = mid([[B, 0.5], [C, 0.5]]), ca = mid([[C, 0.5], [A, 0.5]]);
-    for (const t of [[A, ab, ca], [ab, B, bc], [ca, bc, C], [ab, bc, ca]] as const) { t.forEach(put); out.dom.push(dom); }
+    if (r === 1) { put(A); put(B); put(C); out.dom.push(dom); continue; }
+    // the corners themselves, so that the drawn borders end on points of the triangles
+    const { L, np, sub } = refinePattern(r), P = Array.from({ length: np }, (_, p) => { const w = [L[3 * p]!, L[3 * p + 1]!, L[3 * p + 2]!] as const, one = w.indexOf(1); return one >= 0 ? [A, B, C][one]! : mid([[A, w[0]], [B, w[1]], [C, w[2]]]); });
+    for (let t = 0; t < sub.length; t += 3) { for (let q = 0; q < 3; q++) put(P[sub[t + q]!]!); out.dom.push(dom); }
   }
 }
 
@@ -155,7 +159,7 @@ function crossSection(s: ArrayLike<number>, faces: readonly (readonly number[])[
 }
 
 type Rule = { n: number; pts: ArrayLike<number>; wts: ArrayLike<number> };
-interface CutArgs { split: boolean; quad: Rule | null; /** on the small pieces of a curved cell */ fine?: Rule; layers: number }
+interface CutArgs { /** division of the triangles */ r: number; quad: Rule | null; /** on the small pieces of a curved cell */ fine?: Rule; layers: number }
 
 /** Bend of each cell: largest distance of a middle node from the middle of its edge, over the length of the edge. */
 const bendMemo = new WeakMap<Mesh, Float64Array | null>();
@@ -256,7 +260,7 @@ function cutAll(out: Out, sp: Space, n: readonly number[], c: number, a: CutArgs
       if (p === nk && beside(poly.vs, -1) >= 0) return;
       if (p < nk && !a.quad) { const other = beside(poly.vs, 1); if (other >= 0 && mesh.cells.domain[other] !== mesh.cells.domain[cell]) seen.borders.add(`${mesh.cells.domain[cell]},${mesh.cells.domain[other]}`); }
     }
-    addPolygon(out, sp, poly.vs, cell, o, i, a.split && !piece, piece, (piece && a.fine) || a.quad);
+    addPolygon(out, sp, poly.vs, cell, o, i, piece ? 1 : a.r, piece, (piece && a.fine) || a.quad);
     poly.face.forEach((f, j) => { const b = border(f); if (b !== null) side(poly.vs[j]!, poly.vs[(j + 1) % poly.vs.length]!, b); });
   };
   for (const o of outers) for (let i = 0; i < sp.inner.length; i++) {
@@ -370,16 +374,19 @@ export function planeIn(sp: Space, point: readonly number[], normal: readonly nu
     for (const c of planes) f(out, c);
     return out;
   };
-  const split = isQuadratic(sp.mesh), pic = sum((out, c) => {
+  const split = isQuadratic(sp.mesh), picture = (r: number): Out => sum((out, c) => {
     if (sp.revolve) for (const o of outers) if (mode(o, c) === 'through') for (const phi of azimuths(o)) for (let i = 0; i < sp.inner.length; i++) wholeMesh(out, sp, o, i, phi, split);
-    cutAll(out, sp, n, c, { ...FRESH, split, quad: null, layers: Math.max(96, sp.revolve?.layers ?? 0) }, outers.filter((o) => mode(o, c) !== 'through'), seen);
+    cutAll(out, sp, n, c, { ...FRESH, r, quad: null, layers: Math.max(96, sp.revolve?.layers ?? 0) }, outers.filter((o) => mode(o, c) !== 'through'), seen);
   });
+  // as finely as the 2D view, less for a very large cut
+  let level = sp.revolve ? (split ? 2 : 1) : sp.mesh.cells.type === 'tet4' ? 1 : resolutionLevel('normal'), pic = picture(level);
+  while (level > 1 && pic.dom.length > FINE_TRIANGLES) pic = picture(--level);
   const tri = triangles(pic, sp, (X) => [dot(X, u), dot(X, v)]);
   let parts: { m: number; q: QuadSet[] } | null = null;
   const quads = (m: number): QuadSet[] => {
     if (parts && (parts.m === m || !sp.revolve)) return parts.q;
     const q: QuadSet[] = [], rule = defaultRule('tri3', 5), fine = defaultRule('tri3', 2);
-    const cut = sum((out, c) => cutAll(out, sp, n, c, { ...FRESH, split: false, quad: rule, fine, layers: 720 }, outers.filter((o) => mode(o, c) === 'other'), seen));
+    const cut = sum((out, c) => cutAll(out, sp, n, c, { ...FRESH, r: 1, quad: rule, fine, layers: 720 }, outers.filter((o) => mode(o, c) === 'other'), seen));
     if (cut.cell.length) q.push({ points: cut.set(sp), w: Float64Array.from(cut.w), rdim: 2 });
     if (sp.revolve) for (const c of planes) for (const o of outers) {
       const kind = mode(o, c);

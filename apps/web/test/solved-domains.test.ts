@@ -9,7 +9,7 @@ import { compileFieldExpr, edgeDataset, evalMax, evalMin, evalPoint, facetCell, 
 import { prepareRun, runStudy } from '@amp/physics';
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
 import { adhocSpec, evalDataset, evalNodal, evalTable, type AdapterRun } from '../src/lib/results/adapter.ts';
-import { exterior, marchingTets } from '../src/lib/post/solid3d.ts';
+import { cutPoints, exterior } from '../src/lib/post/solid3d.ts';
 
 interface Case { sim: string; physics: string; expr: string }
 const CASES: Record<string, Case> = {
@@ -133,8 +133,8 @@ test('3D: surface and level surfaces of the solved cells only', () => {
 	// two tetrahedra with a common face; only the first is solved
 	const m = { dim: 3, nodes: Float64Array.of(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1), cells: { type: 'tet4', conn: Int32Array.of(0, 1, 2, 3, 1, 2, 3, 4), domain: Int32Array.of(0, 1) } } as unknown as Mesh, on = Uint8Array.of(1, 0);
 	assert.equal(exterior(m).node.length / 3, 6); const s = exterior(m, on); assert.equal(s.node.length / 3, 4); assert.ok(!s.node.includes(4)); assert.ok(s.cell.every((c) => c === 0));
-	const T = Float64Array.of(300, 310, 310, 310, 0), c0: [number, number, number] = [0, 0, 0];
-	assert.ok(marchingTets(m, T, 100, null, null, c0).nTri > 0, 'the fill makes a level surface that does not exist'); assert.equal(marchingTets(m, T, 100, null, null, c0, on).nTri, 0); assert.ok(marchingTets(m, T, 305, null, null, c0, on).nTri > 0);
+	const T = { data: Float64Array.of(300, 310, 310, 310, 0), components: 1, comp: 0 };
+	assert.ok(cutPoints(m, T, 100, 1).n > 0, 'the fill makes a level surface that does not exist'); assert.equal(cutPoints(m, T, 100, 1, on).n, 0); assert.ok(cutPoints(m, T, 305, 1, on).n > 0);
 });
 
 test('stress of a driven solid: no value in its absorbing layers, the displacement has one', async () => {

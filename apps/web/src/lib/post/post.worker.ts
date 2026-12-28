@@ -7,7 +7,7 @@
 /// <reference lib="webworker" />
 import type { Mesh } from '@amp/spec/types';
 import { Locator, evalCoef, probeHit, evalElement, latticeValues, packCoef, refinedDisplay, refinePattern, smoothCoefficients, toMesh2D, withPerDomain, type ElementCoef, type Field2D, type Mesh2D } from './field2d';
-import { bbox3, exterior, marchingTets, slice } from './solid3d';
+import { bbox3, cutPoints, exterior, placesAt, slicePoints, valuesAt, type CutField, type CutPoints } from './solid3d';
 import { Scene, keptCells, type Hit, type Param, type SceneRequest, type SceneSurface, type Soup } from './scene';
 import type { GeometryLines } from './entities';
 import { fluxLines } from './flux2d';
@@ -36,8 +36,10 @@ export type ToPost =
 	| { type: 'lattice'; req: number; field: Field2D; comp: number; r: number; a: number; b: number; psi: boolean; rule: RangeRule; focus: [number, number, number, number] | null; smooth?: boolean; /** per domain index: 0 = the field is not solved there (no value, no part in the range) */ on?: Uint8Array | null }
 	| { type: 'flux'; req: number; field: Field2D; n: number }
 	| { type: 'revolve'; req: number; nPhi: number; cut: [number, number] | null }
-	| { type: 'iso'; req: number; nodal: Float64Array; levels: number[]; disp: Float64Array | null; on?: Uint8Array | null }
-	| { type: 'slice'; req: number; normal: [number, number, number]; d: number; nodal: Float64Array | null; disp: Float64Array | null; on?: Uint8Array | null }
+	/** cuts of a 3D mesh (post/solid3d.ts): `r` = level of division; `disp`, `dispIm`: 3 per node */
+	| { type: 'iso'; req: number; field: CutField; levels: number[]; r: number; disp: Float64Array | null; on?: Uint8Array | null }
+	/** every field at the same points; `where`: also the cell and the reference coordinates of each point */
+	| { type: 'slice'; req: number; normal: [number, number, number]; d: number; r: number; fields: CutField[]; disp?: Float64Array | null; dispIm?: Float64Array | null; where?: boolean; on?: Uint8Array | null }
 	| ResultsToWorker;
 
 /** Colour range rule (stated in the colorbar tooltip): full data range, or area-weighted 1st-99th percentile; both
@@ -62,7 +64,7 @@ export type FromPost =
 	| ({ type: 'soup'; req: number } & Soup)
 	| { type: 'pick'; req: number; hits: Hit[]; ms: number }
 	| { type: 'keep'; req: number; keep: Uint8Array | null; error: string }
-	| { type: 'cut'; req: number; pos: Float32Array; val: Float32Array; disp: Float32Array | null; nTri: number; ms: number }
+	| { type: 'cut'; req: number; pos: Float32Array; index: Uint32Array; vals: Float32Array[]; disp: Float32Array | null; dispIm: Float32Array | null; at: { cell: Int32Array; ref: Float64Array } | null; r: number; ms: number }
 	| { type: 'error'; req: number; message: string }
 	| ResultsFromWorker;
 
@@ -72,6 +74,8 @@ let m2: Mesh2D | null = null;
 let loc: Locator | null = null;
 let scene: Scene | null = null;
 const sceneOf = (): Scene => { if (!mesh || mesh.dim !== 3) throw new Error('no 3D mesh'); return (scene ??= new Scene(mesh)); };
+/** points of the last slices: a sequence of steps or a moving field reads new values at the same ones */
+let slices: Array<{ key: string; on: Uint8Array | null; p: CutPoints }> = [];
 let field: (Field2D & { comp: number }) | null = null;
 let pair: { key: number; re: Field2D; im: Field2D } | null = null;
 
@@ -97,6 +101,7 @@ ctx.onmessage = (ev: MessageEvent<ToPost>) => {
 			m2 = mesh.dim === 2 ? toMesh2D(mesh) : null;
 			loc = null;
 			scene = null;
+			slices = [];
 			field = null;
 			pair = null;
 		} else if (m.type === 'pair') pair = m.pair && m2 ? { key: m.key, re: withPerDomain(m2, m.pair.re), im: withPerDomain(m2, m.pair.im) } : null;
@@ -159,26 +164,38 @@ ctx.onmessage = (ev: MessageEvent<ToPost>) => {
 			// the same surface as `exterior`; the faces are kept for the next step or view
 			const s = mesh.dim === 3 ? sceneOf().surface({ dom: null, face: null, on: m.on ?? null }) : exterior(mesh, m.on);
 			ctx.postMessage({ type: 'exterior', req: m.req, ...s, ms: performance.now() - t0 } satisfies FromPost, [s.pos.buffer, s.node.buffer, s.pair.buffer, s.cell.buffer, s.face.buffer, s.nrm.buffer, s.edges.buffer, s.features.buffer]);
-		} else if (m.type === 'iso' || m.type === 'slice') {
+		} else if (m.type === 'slice') {
 			if (!mesh) throw new Error('no mesh');
-			const c0 = bbox3(mesh.nodes).c;
-			const parts = m.type === 'iso' ? m.levels.map((L) => marchingTets(mesh!, m.nodal, L, null, m.disp, c0, m.on)) : [slice(mesh, m.normal, m.d, m.nodal, m.disp, c0, m.on)];
-			const nTri = parts.reduce((a, p) => a + p.nTri, 0);
-			const pos = new Float32Array(9 * nTri), val = new Float32Array(3 * nTri), disp = m.disp ? new Float32Array(9 * nTri) : null;
-			let o = 0;
-			for (const p of parts) {
-				pos.set(p.pos, 9 * o); val.set(p.val, 3 * o);
-				if (disp && p.disp) disp.set(p.disp, 9 * o);
-				o += p.nTri;
-			}
-			const tr: Transferable[] = [pos.buffer, val.buffer];
-			if (disp) tr.push(disp.buffer);
-			ctx.postMessage({ type: 'cut', req: m.req, pos, val, disp, nTri, ms: performance.now() - t0 } satisfies FromPost, tr);
+			const M = mesh, p = sliceOf(M, m.normal, m.d, m.r, m.on ?? null), move = (u: Float64Array | null | undefined) => (u ? valuesAt(M, p, { data: u, components: 3, comp: 'all' }) : null);
+			cut({ pos: placesAt(M, p, bbox3(M.nodes).c), index: p.index.slice(), vals: m.fields.map((f) => valuesAt(M, p, f)), disp: move(m.disp), dispIm: move(m.dispIm), at: m.where ? { cell: p.cell.slice(), ref: p.ref.slice() } : null, r: p.r }, m.req, t0);
+		} else if (m.type === 'iso') {
+			if (!mesh) throw new Error('no mesh');
+			const M = mesh, c0 = bbox3(M.nodes).c, parts = m.levels.map((l) => cutPoints(M, m.field, l, m.r, m.on ?? null)), n = parts.reduce((q, p) => q + p.n, 0);
+			const pos = new Float32Array(3 * n), val = new Float32Array(n), disp = m.disp ? new Float32Array(3 * n) : null, index = new Uint32Array(parts.reduce((q, p) => q + p.index.length, 0));
+			let o = 0, k = 0;
+			parts.forEach((p, j) => {
+				pos.set(placesAt(M, p, c0), 3 * o); val.fill(m.levels[j]!, o, o + p.n);
+				if (disp) disp.set(valuesAt(M, p, { data: m.disp!, components: 3, comp: 'all' }), 3 * o);
+				for (const i of p.index) index[k++] = i + o;
+				o += p.n;
+			});
+			cut({ pos, index, vals: [val], disp, dispIm: null, at: null, r: Math.min(m.r, ...parts.map((p) => p.r)) }, m.req, t0);
 		}
 	} catch (e) {
 		ctx.postMessage({ type: 'error', req: 'req' in m ? m.req : -1, message: (e as Error).message } satisfies FromPost);
 	}
 };
+
+function cut(c: Omit<Extract<FromPost, { type: 'cut' }>, 'type' | 'req' | 'ms'>, req: number, t0: number) {
+	const tr = [c.pos, c.index, ...c.vals, c.disp, c.dispIm, c.at?.cell, c.at?.ref].flatMap((x) => (x ? [x.buffer] : []));
+	ctx.postMessage({ type: 'cut', req, ...c, ms: performance.now() - t0 } satisfies FromPost, tr);
+}
+function sliceOf(m: Mesh, n: [number, number, number], d: number, r: number, on: Uint8Array | null): CutPoints {
+	const key = [...n, d, r].join(), same = (x: Uint8Array | null) => x === on || (!!x && !!on && x.length === on.length && x.every((v, i) => v === on[i]));
+	let c = slices.find((x) => x.key === key && same(x.on));
+	if (!c) { c = { key, on, p: slicePoints(m, n, d, r, on) }; slices = [...slices.slice(-3), c]; }
+	return c.p;
+}
 
 /** Lattice values in display units (a v + b; times r for the flux function r A_phi), range by rule, peak location. */
 function lattice(m2: Mesh2D, q: Extract<ToPost, { type: 'lattice' }>): Omit<LatticeOut, 'ms'> {
