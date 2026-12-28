@@ -22,6 +22,10 @@ geometry:
       settings:
         size: [1, 2]
     - {id: b, type: circle}
+params: {w: 2}
+couplings: [{id: c, type: joule-heating, from: a, to: b}]
+mesh: {size: {hmax: 1}, refine: [{h: 1}, {h: 2}]}
+studies: [{id: s, type: stationary}]
 results:
   plots:
     - {id: p1, type: plot2d, items: [{id: s1, type: surface}]}
@@ -33,15 +37,20 @@ const free = (p: string) => acts(p).filter((a) => !a.no).map((a) => a.id).join('
 
 test('one order on every row; what does not apply says why in a few words', () => {
 	const order = 'show rename duplicate toggle up down yaml delete';
-	for (const p of ['/geometry', '/geometry/features/0', '/results/plots', '/results/plots/0', '/results/plots/0/items/0']) {
+	for (const p of ['/geometry', '/geometry/features/0', '/params', '/params/w', '/couplings/0', '/mesh/size', '/mesh/refine/0', '/studies/0', '/results/plots', '/results/plots/0', '/results/plots/0/items/0']) {
 		assert.equal(acts(p).map((a) => a.id).join(' '), order, p);
 		for (const a of acts(p)) assert.ok(a.no.split(' ').length <= 6 && a.name.split(' ').length <= 3, `${p} ${a.id}: ${a.no}`);
 	}
 	assert.equal(free('/geometry'), 'yaml');
-	assert.equal(free('/geometry/features/0'), 'rename duplicate yaml delete');
-	assert.equal(free('/results/plots/0'), 'show duplicate toggle down yaml delete');
-	assert.equal(free('/results/plots/1'), 'show duplicate toggle up yaml delete');
-	assert.equal(free('/results/plots/0/items/0'), 'show duplicate toggle yaml delete');
+	assert.equal(free('/geometry/features/0'), 'rename duplicate toggle down yaml delete');
+	assert.equal(free('/params/w'), 'rename duplicate yaml delete');
+	assert.equal(free('/couplings/0'), 'rename yaml delete');
+	assert.equal(free('/mesh/size'), 'yaml delete');
+	assert.equal(free('/mesh/refine/1'), 'duplicate up yaml delete');
+	assert.equal(free('/studies/0'), 'rename duplicate yaml delete');
+	assert.equal(free('/results/plots/0'), 'show rename duplicate toggle down yaml delete');
+	assert.equal(free('/results/plots/1'), 'show rename duplicate toggle up yaml delete');
+	assert.equal(free('/results/plots/0/items/0'), 'show rename duplicate toggle yaml delete');
 });
 
 test('a node is copied as it is written, at the left margin', () => {

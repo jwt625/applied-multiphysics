@@ -105,7 +105,9 @@ function fieldsOf(ctx: PlotCtx): { phys: string; scalarFields: string[]; vectorF
 	const p = ph.find((x) => want.has(str(x.id))) ?? ph[0];
 	const phys = str(p?.id);
 	if (ctx.sol) {
-		const f = ctx.sol.fields;
+		// the fields of the first physics by their name, those of the others as <physics>.<name>
+		const own = (x: { physics?: string }) => !x.physics || x.physics === phys;
+		const f = [...ctx.sol.fields.filter(own), ...ctx.sol.fields.filter((x) => !own(x)).map((x) => ({ ...x, name: `${x.physics}.${x.name}` }))];
 		const draw = (x: { space: string }) => x.space === 'H1P1' || x.space === 'H1P2' || x.space === 'DG0';
 		return {
 			phys,
@@ -117,7 +119,8 @@ function fieldsOf(ctx: PlotCtx): { phys: string; scalarFields: string[]; vectorF
 	const n = ctx.names?.[str(p?.type)];
 	return { phys, scalarFields: (n?.fields ?? []).filter((x) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(x)), vectorFields: [], scalars: (n?.scalars ?? []).filter((x) => !x.includes('<')) };
 }
-const exprOf = (phys: string, name: string) => (phys ? `${phys}.${name}` : name);
+/** with several physics a scalar already has the name of its physics */
+const exprOf = (phys: string, name: string) => (phys && !name.includes('.') ? `${phys}.${name}` : name);
 /** The spec's display unit for an expression, when it already has one (e.g. solid.sxx -> MPa). */
 const unitFor = (data: unknown, expr: string): string | undefined => resultUnits(results(data)).find((r) => r.expr === expr)?.unit;
 /** Expression of the default field: the spec's first surface, else the first scalar field. */
@@ -483,7 +486,8 @@ export function quickViewPatch(ctx: PlotCtx, q: QuickView): { patch: JsonPatchOp
 		shadow = { ...(isObj(data) ? data : {}), results: { ...results(data), datasets: [...section(data, 'datasets'), n] } };
 	}
 	const f = fieldsOf(ctx);
-	const expr = componentExpr(f.phys, q.field, q.comp, q.components, q.axisym);
+	const of = ctx.sol?.fields.filter((x) => x.name === q.field).map((x) => x.physics ?? f.phys) ?? [];
+	const expr = componentExpr(of.includes(f.phys) ? f.phys : (of[0] ?? f.phys), q.field, q.comp, q.components, q.axisym);
 	const unit = q.unit ? { unit: q.unit } : {};
 	const surf: O = { id: freshId(used, 'surf'), type: 'surface', expr, ...unit, ...(q.rule === 'robust' ? { range: { rule: 'p1-99' } } : {}), ...(q.colormap !== 'auto' ? { colormap: q.colormap } : {}), ...(q.log ? { log: true } : {}) };
 	const items: O[] = [surf];

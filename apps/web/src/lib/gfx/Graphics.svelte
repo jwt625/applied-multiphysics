@@ -329,7 +329,7 @@
 	const sol = $derived(s.solution && mesh && s.solution.meshHash === mesh.hash ? s.solution : null);
 	const stale = $derived(!!sol && s.staleSolution);
 	/** the model text does not validate (audit S1): its reasons, params in "name = value unit outside range" form */
-	const invalid = $derived(s.model.parsed && !s.model.parsed.ok ? friendlyIssues(s.model.parsed.issues, (s.model.data as { params?: Record<string, { unit?: string }> } | null)?.params) : []);
+	const invalid = $derived(s.model.parsed && !s.model.parsed.ok ? friendlyIssues(s.blocking(mode !== 'results'), (s.model.data as { params?: Record<string, { unit?: string }> } | null)?.params) : []);
 	const coarse = $derived(!!sol && !stale && s.solutionCoarse);
 	const domains = $derived(mesh?.entities.domains ?? []);
 	const hiSet = $derived(new Set(highlight));

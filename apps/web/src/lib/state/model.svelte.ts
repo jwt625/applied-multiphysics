@@ -4,7 +4,7 @@
 // redo and revert append operations. Nothing else writes the text.
 // Actors are bound here, not taken from callers (audit S10): `apply` is always `user`; `applyAgent` binds
 // `agent:<session>` for the agent panel (L9) and requires a reason. The log is a true private field (#log).
-import { applyPatch, createOpLog, isValidActor, parseSpecText, parseYaml, type OpLog, type OpMeta, type ParseResult, type Registry } from '@amp/spec';
+import { applyPatch, createOpLog, isValidActor, parseSpecText, parseYaml, replayJSONL, type OpLog, type OpMeta, type ParseResult, type Registry } from '@amp/spec';
 import type { JsonPatchOp, Operation } from '@amp/spec/types';
 import { diffPatch, encodeShare } from './diff';
 
@@ -41,6 +41,17 @@ export class ModelState {
 		return m;
 	}
 
+	/** A saved model with its operations. When they do not lead to its text by the rules of this version, the text is opened alone: Undo then starts here. */
+	static async reopen(id: string, text: string, log: string | undefined, reg: Registry): Promise<{ model: ModelState; undo: boolean }> {
+		const r = log ? await replayJSONL(log, { registry: reg }).catch(() => null) : null;
+		if (!r?.ok || !r.log || r.log.text !== text) return { model: await ModelState.open(id, text, reg), undo: false };
+		const start = r.log.genesis.text ?? text, m = new ModelState(id, start, reg);
+		m.#log = r.log;
+		m.originalData = parseYaml(start).data;
+		m.refresh();
+		return { model: m, undo: true };
+	}
+
 	private refresh(): void {
 		const t0 = performance.now();
 		this.text = this.#log.text;
@@ -51,6 +62,14 @@ export class ModelState {
 		this.canUndo = this.#log.canUndo;
 		this.canRedo = this.#log.canRedo;
 		this.specHash = this.#log.ops.at(-1)?.after ?? this.#log.genesis.specHash;
+	}
+
+	/** Edits wait for one another, and each patch is built from the text the edit before it left (DevLog-089 s.8). */
+	#tail: Promise<unknown> = Promise.resolve();
+	#next<T>(f: () => Promise<T>): Promise<T> {
+		const p = this.#tail.then(f, f);
+		this.#tail = p.catch(() => undefined);
+		return p;
 	}
 
 	onEdit(fn: EditListener): () => void {
@@ -92,10 +111,10 @@ export class ModelState {
 			get redoTarget() { return L.redoTarget; },
 			effectOf: (seq: number) => L.effectOf(seq),
 			toJSONL: () => L.toJSONL(),
-			async apply(patch, meta, opts) { check(meta); const op = await L.apply(patch, meta, opts); self.done(op); return op; },
-			async undo(meta) { check(meta, true); return self.done(await L.undo(meta)); },
-			async redo(meta) { check(meta); return self.done(await L.redo(meta)); },
-			async revert(seq, meta) { check(meta, true); const op = await L.revert(seq, meta); self.done(op); return op; }
+			async apply(patch, meta, opts) { check(meta); return self.#next(async () => { const op = await L.apply(patch, meta, opts); self.done(op); return op; }); },
+			async undo(meta) { check(meta, true); return self.#next(async () => self.done(await L.undo(meta))); },
+			async redo(meta) { check(meta); return self.#next(async () => self.done(await L.redo(meta))); },
+			async revert(seq, meta) { check(meta, true); return self.#next(async () => { const op = await L.revert(seq, meta); self.done(op); return op; }); }
 		} as OpLog;
 	}
 
@@ -104,7 +123,7 @@ export class ModelState {
 		const actor = `agent:${session}`;
 		if (!isValidActor(actor)) throw new Error(`invalid agent session id '${session}'`);
 		if (!patch.length) return null;
-		return this.done(await this.#log.apply(patch, { actor, reason }));
+		return this.#next(async () => this.done(await this.#log.apply(patch, { actor, reason })));
 	}
 
 	/** A drag or slider gesture is live: its steps coalesce into one op (amp-oplog/1 `coalesce`). */
@@ -114,8 +133,19 @@ export class ModelState {
 
 	async apply(patch: JsonPatchOp[], reason?: string, opts: { coalesce?: boolean } = {}): Promise<Operation | null> {
 		if (!patch.length) return null;
+		return this.#next(() => this.#applyNow(patch, reason, opts));
+	}
+	async #applyNow(patch: JsonPatchOp[], reason?: string, opts: { coalesce?: boolean } = {}): Promise<Operation | null> {
 		const op = await this.#log.apply(patch, { actor: 'user', ...(reason ? { reason } : {}) }, opts.coalesce ? { coalesce: { windowMs: 1500 } } : undefined);
 		return this.done(op);
+	}
+
+	/** An edit whose patch depends on the model: `build` gets the data as every edit before it left them; null or an empty patch = nothing to do. */
+	edit(build: (data: unknown) => JsonPatchOp[] | null, reason: string | (() => string)): Promise<Operation | null> {
+		return this.#next(async () => {
+			const patch = build(this.data);
+			return patch?.length ? this.#applyNow(patch, typeof reason === 'string' ? reason : reason()) : null;
+		});
 	}
 
 	/** One step of a drag: every step goes through the op log and merges into the gesture's op. */
@@ -135,19 +165,19 @@ export class ModelState {
 	}
 
 	async undo(): Promise<Operation | null> {
-		return this.done(await this.#log.undo({ actor: 'user' }));
+		return this.#next(async () => this.done(await this.#log.undo({ actor: 'user' })));
 	}
 
 	async redo(): Promise<Operation | null> {
-		return this.done(await this.#log.redo({ actor: 'user' }));
+		return this.#next(async () => this.done(await this.#log.redo({ actor: 'user' })));
 	}
 
 	/** Revert an op; a refusal by the guards is recorded with its reason and returns null. */
 	async revert(seq: number): Promise<Operation | null> {
 		try {
-			const op = await this.#log.revert(seq, { actor: 'user', reason: `revert #${seq}` });
+			const op = await this.#next(async () => this.done(await this.#log.revert(seq, { actor: 'user', reason: `revert #${seq}` })));
 			delete this.refused[seq];
-			return this.done(op);
+			return op;
 		} catch (e) {
 			this.refused[seq] = (e as Error).message;
 			return null;

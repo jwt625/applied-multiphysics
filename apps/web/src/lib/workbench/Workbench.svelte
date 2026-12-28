@@ -65,7 +65,7 @@
 	import InfoPop from '../ui/InfoPop.svelte';
 	import Tool from '../ui/Tool.svelte';
 	import type { TreeNode } from '../state/tree';
-	import { applyTreeOp, editTarget, modelAddMenu, ADD_PARENTS, type EditHost, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
+	import { applyTreeOp, modelAddMenu, ADD_PARENTS, type EditHost, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
 	import { firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotUnsolved, plotWaited } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
@@ -368,7 +368,7 @@
 		treeMsgT = setTimeout(() => (treeMsg = null), bad ? 9000 : 4000);
 		if (bad) appLog.warn(text); else appLog.info(text);
 	}
-	const editHost = (): EditHost => ({ get data() { return s!.model.data; }, apply: (p, reason) => s!.model.apply(p, reason) });
+	const editHost = (): EditHost => s!.model;
 	/** one model tree op (also the host hook for agent tools: state/edit-ops.ts applyTreeOp with the agent's log) */
 	async function modelOp(op: TreeOp, what: string): Promise<boolean> {
 		if (!s) return false;
@@ -385,7 +385,7 @@
 	}
 	async function addEntry(e: MenuEntry | ModelMenuEntry) {
 		if (!s) return;
-		if ('parent' in e) { await modelOp({ op: 'add', parent: e.parent, type: e.type }, `add ${e.label}`); return; }
+		if ('parent' in e) { await modelOp({ op: 'add', parent: e.parent, type: e.type, ...(e.from ? { from: e.from } : {}), ...(e.to ? { to: e.to } : {}) }, `add ${e.label}`); return; }
 		try {
 			const a = addPatch(ctxOf(), e);
 			if (!a) return;
@@ -410,24 +410,11 @@
 			try { await navigator.clipboard.writeText(text); say(`${n.label} copied as YAML`, false); } catch { say('The browser refused the clipboard', true); }
 			return;
 		}
-		if (editTarget(d, n.pointer)) {
-			if (a === 'delete') await modelOp({ op: 'delete', pointer: n.pointer }, `delete ${n.label}`);
-			else if (a === 'duplicate') await modelOp({ op: 'duplicate', pointer: n.pointer }, `duplicate ${n.label}`);
-			return;
-		}
-		if (a === 'delete') {
-			const c = cascadeRemovePatch(d, n.pointer);
-			const op = await s.model.apply(c.patch, `delete ${c.removed.join(', ')}`);
-			if (op && c.removed.length > 1) appLog.info(`deleted ${n.label} and the nodes that read it: ${c.removed.slice(1).join(', ')} (Undo restores them)`);
-			if (op) { if (plot2d && c.removed.includes(plot2d)) plot2d = null; if (plot1d && c.removed.includes(plot1d)) plot1d = null; selected = n.pointer.replace(/\/(items\/)?\d+$/, '') || '/results'; }
-		} else if (a === 'duplicate') {
-			const r = duplicatePatch(d, n.pointer);
-			if (r && (await s.model.apply(r.patch, `duplicate ${n.label} as ${r.id}`))) treeSelect(r.pointer);
-		} else if (a === 'toggle') await s.model.apply(togglePatch(d, n.pointer), `${n.off ? 'enable' : 'disable'} ${n.label}`);
-		else {
-			const r = movePatch(d, n.pointer, a === 'up' ? -1 : 1);
-			if (r && (await s.model.apply(r.patch, `move ${n.label} ${a}`))) selected = r.pointer;
-		}
+		const gone = a === 'delete' && n.kind === 'result' ? cascadeRemovePatch(d, n.pointer).removed : [];
+		const op: TreeOp = a === 'delete' || a === 'duplicate' || a === 'toggle' ? { op: a, pointer: n.pointer } : { op: 'move', pointer: n.pointer, by: a === 'up' ? -1 : 1 };
+		if (!(await modelOp(op, `${a === 'toggle' ? (n.off ? 'enable' : 'disable') : a === 'up' || a === 'down' ? 'move' : a} ${n.label}${a === 'up' || a === 'down' ? ` ${a}` : ''}`))) return;
+		if (plot2d && gone.includes(plot2d)) plot2d = null;
+		if (plot1d && gone.includes(plot1d)) plot1d = null;
 	}
 	function renameNode(n: TreeNode, id: string) { void modelOp({ op: 'rename', pointer: n.pointer, id }, `rename ${n.label} to ${id}`); }
 	/** a 1D group exists to show (selected or the first one) */

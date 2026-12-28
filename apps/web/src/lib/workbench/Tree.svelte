@@ -12,9 +12,9 @@
 	import Menu, { type MenuAt, type MenuItem } from '../ui/Menu.svelte';
 	import { treeIcons } from '../icons/map';
 	import type { MenuEntry } from '../results/plot-ops';
-	import type { ModelMenuEntry } from '../state/edit-ops';
+	import { ADD_PARENTS, type ModelMenuEntry } from '../state/edit-ops';
 	type AnyEntry = MenuEntry | ModelMenuEntry;
-	const ADDS = new Set(['geometry', 'materials', 'physics', 'phys']);
+	const ADDS = new Set<string>(ADD_PARENTS);
 	let {
 		nodes,
 		selected,
@@ -57,9 +57,11 @@
 	const focusSel = (el: HTMLInputElement) => { queueMicrotask(() => { el.focus(); el.select(); }); };
 	const canAdd = (n: TreeNode) => (n.addable || ADDS.has(n.kind)) && !!menu;
 	let closed = $state<Record<string, boolean>>({});
+	/** the names of the parameters are listed on demand, or when one is chosen */
+	const shut = (n: TreeNode) => closed[n.key] ?? (n.kind === 'params' && !selected.startsWith('/params/'));
 	const flat = $derived.by(() => {
 		const out: Array<{ n: TreeNode; depth: number }> = [];
-		const walk = (ns: TreeNode[], d: number) => { for (const n of ns) { out.push({ n, depth: d }); if (n.children.length && !closed[n.key]) walk(n.children, d + 1); } };
+		const walk = (ns: TreeNode[], d: number) => { for (const n of ns) { out.push({ n, depth: d }); if (n.children.length && !shut(n)) walk(n.children, d + 1); } };
 		walk(nodes, 0);
 		return out;
 	});
@@ -67,7 +69,7 @@
 	let pop = $state.raw<{ n: TreeNode; add: boolean; items: MenuItem[]; at: MenuAt; keys: boolean; seq: number } | null>(null);
 	let seq = 0;
 	const addItems = (n: TreeNode): MenuItem[] => (menu?.(n) ?? []).map((e, i) => ({ id: `add:${i}`, label: e.label, tip: e.tip, no: e.disabled, icon: entryIcon(n, e) }));
-	const entryIcon = (n: TreeNode, e: AnyEntry) => ('kind' in e ? treeIcons({ kind: e.kind, sub: e.type }) : treeIcons({ kind: 'result', section: n.section, sub: e.type }))[0] ?? 'material';
+	const entryIcon = (n: TreeNode, e: AnyEntry) => ('kind' in e ? treeIcons({ kind: e.kind, sub: e.type }) : treeIcons({ kind: 'result', section: n.section, sub: e.type }))[0] ?? (n.kind === 'mesh' || n.kind === 'params' ? n.kind : 'material');
 	const rowEl = (n: TreeNode) => root?.querySelector<HTMLElement>(`[data-row="${CSS.escape(n.key)}"]`);
 	/** under the text of the row, for a menu opened with a key */
 	const under = (n: TreeNode): MenuAt => { const r = rowEl(n)?.getBoundingClientRect(); return { x: (r?.left ?? 0) + 40, y: r?.bottom ?? 0 }; };
@@ -117,17 +119,17 @@
 		for (const k of ['pointermove', 'pointerup', 'pointercancel'] as const) window.addEventListener(k, end, { signal: on.signal });
 	}
 	function click(n: TreeNode) { if (held) { held = false; return; } onselect(n.pointer); }
-	function twice(n: TreeNode) { if (canRename(n)) startRename(n); else if (n.children.length) closed[n.key] = !closed[n.key]; }
-	const tipOf = (n: TreeNode) => `${n.pointer || '/'}${n.issues ? `\n${n.issues} validation issue(s)` : ''}${n.kind === 'results' && unavailable ? '\nresults unavailable (see Messages)' : ''}${n.off ? '\ndisabled: not computed' : ''}`;
+	function twice(n: TreeNode) { if (canRename(n)) startRename(n); else if (n.children.length) closed[n.key] = !shut(n); }
+	const tipOf = (n: TreeNode) => `${n.pointer || '/'}${n.issues ? `\n${n.issues} validation issue(s)` : ''}${n.kind === 'results' && unavailable ? '\nresults unavailable (see Messages)' : ''}${n.off ? (n.kind === 'result' ? '\ndisabled: not computed' : '\ndisabled: left out') : ''}`;
 </script>
 
 <div class="tree" role="tree" tabindex="0" bind:this={root} onkeydown={key}>
 	{#each flat as { n, depth } (n.key)}
 		{@const icons = treeIcons(n)}
-		<div class="row" class:sel={n.pointer === selected} class:act={!!active && n.pointer === active} class:menued={pop?.n.key === n.key} role="treeitem" aria-selected={n.pointer === selected} aria-expanded={n.children.length ? !closed[n.key] : undefined} tabindex="-1" data-row={n.key} style="padding-left: {4 + depth * 12}px" data-tip={tipOf(n)}
+		<div class="row" class:sel={n.pointer === selected} class:act={!!active && n.pointer === active} class:menued={pop?.n.key === n.key} role="treeitem" aria-selected={n.pointer === selected} aria-expanded={n.children.length ? !shut(n) : undefined} tabindex="-1" data-row={n.key} style="padding-left: {4 + depth * 12}px" data-tip={tipOf(n)}
 			onclick={() => click(n)} oncontextmenu={(e) => context(e, n)} ondblclick={() => twice(n)} onpointerdown={(e) => hold(e, n)} onkeydown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onselect(n.pointer); } }}>
 			{#if n.children.length}
-				<button class="tw" tabindex="-1" aria-label={closed[n.key] ? 'Open' : 'Close'} onclick={(e) => { e.stopPropagation(); closed[n.key] = !closed[n.key]; }} ondblclick={(e) => e.stopPropagation()}>{closed[n.key] ? '+' : '-'}</button>
+				<button class="tw" tabindex="-1" aria-label={shut(n) ? 'Open' : 'Close'} onclick={(e) => { e.stopPropagation(); closed[n.key] = !shut(n); }} ondblclick={(e) => e.stopPropagation()}>{shut(n) ? '+' : '-'}</button>
 			{:else}<span class="tw"></span>{/if}
 			{#if icons.length}<span class="ic">{#each icons as name (name)}<Icon {name} />{/each}</span>{/if}
 			{#if renaming === n.pointer}
@@ -136,7 +138,7 @@
 					onkeydown={(e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); commitRename(n, (e.currentTarget as HTMLInputElement).value); } else if (e.key === 'Escape') { e.preventDefault(); renaming = null; } }}
 					onblur={(e) => commitRename(n, (e.currentTarget as HTMLInputElement).value)} />
 			{:else}
-				<span class="lab" class:na={(n.kind === 'results' || n.kind === 'result') && unavailable} class:off={n.off}>{n.label}</span>
+				<span class="lab" class:none={n.empty} class:na={(n.kind === 'results' || n.kind === 'result') && unavailable} class:off={n.off}>{n.label}</span>
 				{#if n.sub}<span class="sub dim">{n.sub}</span>{/if}
 				{#if n.issues}<span class="iss crit">{n.issues}</span>{/if}
 				{#if canAdd(n)}<button class="rb add" tabindex="-1" aria-label={`Add to ${n.label}`} aria-haspopup="menu" data-tip={`Add to ${n.label}`} onclick={(e) => { e.stopPropagation(); openAdd(n, e.currentTarget, e.detail === 0); }} ondblclick={(e) => e.stopPropagation()}><Icon name="add" /></button>{/if}
@@ -158,6 +160,7 @@
 	.ic { flex: none; display: inline-flex; color: var(--ink-2); }
 	.ic :global(svg) { display: block; height: 14px; width: auto; }
 	.lab { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+	.lab.none { color: var(--ink-3); }
 	.lab.off { color: var(--ink-3); text-decoration: line-through; }
 	.sub { flex: 0 1000 auto; min-width: 0; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
 	.iss { flex: none; font-size: 10px; border: 1px solid var(--crit); padding: 0 3px; }

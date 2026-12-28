@@ -47,6 +47,25 @@ test('edit_tree over the workbench builders: rename follows references, delete r
 	assert.equal((log.data as { materials: unknown[] }).materials.length, 2);
 });
 
+test('edit_tree over the workbench builders: parameters, studies, mesh, order and switching off, like the tree menu', async () => {
+	const { log, s } = await setup();
+	const run = async (a: Record<string, unknown>) => { const r = await s.execute('edit_tree', { ...a, reason: 'as asked' }); assert.equal(head(r).ok, true, body(r)); };
+	const d = () => log.data as Record<string, any>;
+	await run({ op: 'rename', pointer: '/params/D', id: 'hole_d' });
+	assert.equal(d().geometry.features[1].settings.radius, 'hole_d/2');
+	await run({ op: 'add', parent: '/params', type: 'param', id: 'gap' });
+	await run({ op: 'delete', pointer: '/params/gap' });
+	await run({ op: 'add', parent: '/studies', type: 'stationary' });
+	await run({ op: 'up', pointer: '/studies/1' });
+	assert.equal(d().studies[0].id, 'stationary1');
+	await run({ op: 'toggle', pointer: '/physics/@solid/bcs/@open' });
+	assert.equal(d().physics[0].bcs[3].enabled, false);
+	await run({ op: 'add', parent: '/mesh', type: 'refine' });
+	assert.equal(d().mesh.refine.length, 2);
+	assert.equal(log.ops.length, 7);
+	assert.match(body(await s.execute('edit_tree', { op: 'add', parent: '/couplings', type: 'joule-heating', reason: 'x' })), /needs currents and heat physics/);
+});
+
 test('define_sweep over the workbench builder: stored, read back, chosen; remove; refusals', async () => {
 	const { log, s, chosen } = await setup();
 	const r = await s.execute('define_sweep', { id: 'sweepD', study: 'std1', axes: [{ param: 'D', values: ['6', '8'], unit: 'mm' }], reason: 'sweep D' });

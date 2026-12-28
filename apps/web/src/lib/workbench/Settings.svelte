@@ -24,11 +24,12 @@
 	import type { Library } from '@amp/materials';
 	import ParamSlider from '../ui/ParamSlider.svelte';
 	import { fmtMs } from '../gfx/ticks';
+	import { followDataset } from '../results/follow-dataset';
 	import { refOptions, type MenuEntry } from '../results/plot-ops';
-	import { nodeActions, siblingsOf, type TreeAction } from '../state/node-actions';
+	import { nodeActions, renamable, siblingsOf, type TreeAction } from '../state/node-actions';
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
-	import { ADD_PARENTS, EDIT_KINDS, type ModelMenuEntry } from '../state/edit-ops';
+	import { ADD_PARENTS, type ModelMenuEntry } from '../state/edit-ops';
 	import SweepEditor from './SweepEditor.svelte';
 	import { tick, untrack } from 'svelte';
 	import { fieldsOf, findField, formItems, groupsOf, groupTip, issuesIn, isSet, pathTo, startsOpen, summary, valueText, type Group, type Item } from '../schema/groups';
@@ -53,7 +54,7 @@
 	};
 	const refKind = (f: Field): string | null => (typeof f.schema['x-amp-ref'] === 'string' ? (f.schema['x-amp-ref'] as string) : null);
 	const addEntries = $derived(node && (node.kind === 'rfolder' || node.addable || (ADD_PARENTS as readonly string[]).includes(node.kind)) && menu ? menu(node) : []);
-	const modelNode = $derived(!!node && (EDIT_KINDS as readonly string[]).includes(node.kind));
+	const modelNode = $derived(!!node && renamable(node));
 	/** parametric sweep editor target: an existing parametric study, a new sweep of a study, or the Studies folder */
 	const sweepAt = $derived.by((): { id: string | null; inner: string | null } | null => {
 		if (node?.kind === 'studies') return { id: null, inner: null };
@@ -67,6 +68,7 @@
 	const m = $derived(s.model);
 	const data = $derived(m.data as Record<string, unknown> | null);
 	const issues = $derived(m.parsed?.issues ?? []);
+	const space = $derived(Number((data?.geometry as { dim?: number } | undefined)?.dim ?? 2));
 	const scope = $derived(scopeOf(m.parsed?.params ?? new Map()));
 
 	function resolve(v: unknown): string {
@@ -82,21 +84,20 @@
 	const issueAt = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).map((i) => i.message).join('\n');
 
 	/** what goes when a field is cleared: with the last value of an optional group the group itself */
-	function emptied(pointer: string): string {
+	function emptied(data: unknown, pointer: string): string {
 		const up = pointer.slice(0, pointer.lastIndexOf('/')), group = getAt(data, up);
 		if (!node || up.length <= node.pointer.length || !group || typeof group !== 'object' || Array.isArray(group) || Object.keys(group).length > 1) return pointer;
 		const over = up.slice(0, up.lastIndexOf('/')), f = walker.fields(data, over, getAt(data, over)).find((x) => x.pointer === up);
-		return f && !f.required ? emptied(up) : pointer;
+		return f && !f.required ? emptied(data, up) : pointer;
 	}
 	async function set(pointer: string, v: unknown) {
 		// the id of a model node: a rename (references updated in the same op, or refused with the reason)
 		if (node && modelNode && onrename && pointer === `${node.pointer}/id` && typeof v === 'string') { if (v !== node.label) onrename(node, v.trim()); return; }
-		const patch = setOp(m.data, v === undefined ? emptied(pointer) : pointer, v);
-		if (patch.length) await m.apply(patch, `set ${pointer}`);
+		await m.edit((d) => [...setOp(d, v === undefined ? emptied(d, pointer) : pointer, v), ...followDataset(d, pointer, v)], `set ${pointer}`);
 	}
 
 	const fields = $derived.by((): Field[] => {
-		if (!node || !data || node.kind === 'params') return [];
+		if (!node || !data || ['params', 'param'].includes(node.kind)) return [];
 		const value = getAt(data, node.pointer);
 		return walker.fields(data, node.pointer, value, new Set(node.childKeys ?? []));
 	});
@@ -191,7 +192,7 @@
 		{#if nodeIssues.length}
 			<div class="iss">{#each nodeIssues as i}<div class="crit" data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
 		{/if}
-		{#if node.kind === 'params'}
+		{#if ['params', 'param'].includes(node.kind)}
 			<div class="grp">
 				{#each params as p (p.name)}
 					{@const info = paramInfo?.get(p.name)}
@@ -230,19 +231,19 @@
 							</select>
 						</div>
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
-						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} />
+						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
 					{:else}
-						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} />
+						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
 					{/if}
 			{/snippet}
-			{#if (node.kind === 'result' || modelNode) && onaction}
+			{#if (['meshsize', 'refine'].includes(node.kind) || modelNode) && onaction}
 				<div class="acts">
 					<div class="seg icons" role="group" aria-label="Actions">
 						{#each nodeActions(node, siblingsOf(data, node.pointer)).filter((a) => a.id !== 'rename' && a.id !== 'yaml') as a (a.id)}
 							<Tool icon={a.icon} name={a.name} tip={a.tip} key={a.key} no={a.no} kind={a.id === 'delete' ? 'stop' : ''} on={a.id === 'show' ? !!plotGroup && shown === plotGroup : a.id === 'toggle' ? !!node.off : undefined} onclick={() => (a.id === 'show' ? onshow?.(plotGroup) : onaction(node, a.id))} />
 						{/each}
 					</div>
-					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if modelNode}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). A node that others refer to is not deleted.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}</InfoPop>
+					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if node.kind !== 'result'}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). A node that others refer to is not deleted. A disabled shape or condition stays in the model and is left out of the geometry and the solve.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}</InfoPop>
 				</div>
 			{/if}
 			<div class="grp">
@@ -252,10 +253,10 @@
 					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}
 				{/if}
 				{@render tree(items.slice(lead.length), 1)}
-				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'geometry', 'materials', 'physics'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : 'an item'}`, true, '', '', adds)}{/if}
+				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : 'an item'}`, true, '', '', adds)}{/if}
 				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
 			</div>
-			{#snippet adds()}<div class="adds">{#each addEntries as e (e.type)}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
+			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
 			{#snippet sweep()}{#if sweepAt}<SweepEditor {s} id={sweepAt.id} inner={sweepAt.inner} />{/if}{/snippet}
 			{#snippet valueRow(r: { prop: string; text: string; unit: string; na: boolean; tip: string; over?: boolean })}
 				<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{r.unit}</span>{#if r.over}<span class="tag">override</span>{/if}</div>

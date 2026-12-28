@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Model tree operations on geometry features, materials, physics nodes and boundary / domain conditions: add,
-// delete, duplicate, rename. Each builder is pure and returns one JSON Patch (one op-log operation, so undo / redo
+// Model tree operations: add, delete, duplicate, rename, move, switch off and on. Here those on geometry features,
+// materials, physics nodes and conditions; parameters, couplings, mesh and studies: block-ops.ts. Each builder is pure and returns one JSON Patch (one op-log operation, so undo / redo
 // and the YAML tab stay consistent) or a refusal with the reason. `applyTreeOp` applies one through a host (the
 // workbench model, or the agent's op log wrapper).
 //
@@ -18,244 +18,13 @@
 //     physics lists, coupling from / to, result expressions `<physics>.<name>`, parity keys, dotted paths). If the old
 //     id is still found anywhere outside free text afterwards, or the optional validator reports new issues, the
 //     rename is refused with the places named.
-import { ENTITY_ID, NODE_ID, resolveDotted, type PathKey, type Registry, type SpaceDim } from '@amp/spec';
+import type { PathKey, Registry, SpaceDim } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 import { diffPatch } from './diff.ts';
-
-type O = Record<string, unknown>;
-const isObj = (x: unknown): x is O => !!x && typeof x === 'object' && !Array.isArray(x);
-const arr = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
-const str = (x: unknown): string => (typeof x === 'string' ? x : '');
-const esc = (k: string | number) => String(k).replace(/~/g, '~0').replace(/\//g, '~1');
-const ptrOf = (keys: readonly PathKey[]) => keys.map((k) => `/${esc(k)}`).join('');
-const clone = <T>(x: T): T => structuredClone(x);
-
-export type EditKind = 'feature' | 'material' | 'phys' | 'bc';
-export const EDIT_KINDS: readonly EditKind[] = ['feature', 'material', 'phys', 'bc'];
-/** Tree node kinds whose "+" adds a model node: Geometry (feature), Materials, Physics, a physics node (condition). */
-export const ADD_PARENTS = ['geometry', 'materials', 'physics', 'phys'] as const;
-
-export type EditResult =
-	| { ok: true; patch: JsonPatchOp[]; id: string; pointer: string; note?: string }
-	| { ok: false; reason: string };
-
-/** One entry of a model "+" menu. */
-export interface ModelMenuEntry {
-	/** pointer of the parent: '/geometry', '/materials', '/physics' or '/physics/<i>' */
-	parent: string;
-	kind: EditKind;
-	type: string;
-	label: string;
-	tip: string;
-	disabled?: string;
-}
-
-export type TreeOp =
-	| { op: 'add'; parent: string; type: string; id?: string }
-	| { op: 'delete'; pointer: string }
-	| { op: 'duplicate'; pointer: string; id?: string }
-	| { op: 'rename'; pointer: string; id: string };
-
-/** Validation issues of a spec (for the rename guard); only `message` and `pointer` are read. */
-export type Validator = (data: unknown) => ReadonlyArray<{ pointer: string; message: string }>;
-
-// ---- locating nodes ----------------------------------------------------------------------------------------------
-
-/** Concrete keys of a pointer; `@id` tokens address array elements by id. Null when it does not resolve. */
-function keysAt(data: unknown, pointer: string): PathKey[] | null {
-	if (pointer === '') return [];
-	if (!pointer.startsWith('/')) return null;
-	const keys: PathKey[] = [];
-	let cur: unknown = data;
-	for (const raw of pointer.slice(1).split('/')) {
-		const t = raw.replace(/~1/g, '/').replace(/~0/g, '~');
-		if (Array.isArray(cur)) {
-			const i = t.startsWith('@') ? cur.findIndex((e) => isObj(e) && e.id === t.slice(1)) : /^\d+$/.test(t) ? Number(t) : -1;
-			if (i < 0 || i >= cur.length) return null;
-			keys.push(i);
-			cur = cur[i];
-		} else if (isObj(cur) && Object.hasOwn(cur, t)) {
-			keys.push(t);
-			cur = cur[t];
-		} else return null;
-	}
-	return keys;
-}
-function getKeys(data: unknown, keys: readonly PathKey[]): unknown {
-	let cur = data;
-	for (const k of keys) cur = Array.isArray(cur) ? cur[k as number] : isObj(cur) ? cur[k as string] : undefined;
-	return cur;
-}
-
-export interface EditTarget {
-	kind: EditKind;
-	/** canonical pointer (indices) of the node and of its array */
-	pointer: string;
-	list: string;
-	keys: PathKey[];
-	index: number;
-	node: O;
-	id: string;
-	/** physics type of the condition's physics (bc) or of the node (phys) */
-	physicsType?: string;
-}
-
-/** The model node at a pointer (`/geometry/features/<i>`, `/materials/<i>`, `/physics/<i>`, `/physics/<i>/bcs/<j>`; `@id` tokens accepted). */
-export function editTarget(data: unknown, pointer: string): EditTarget | null {
-	const keys = keysAt(data, pointer);
-	if (!keys) return null;
-	const node = getKeys(data, keys);
-	if (!isObj(node)) return null;
-	const k = keys.map(String).join('/');
-	let kind: EditKind | null = null;
-	if (/^geometry\/features\/\d+$/.test(k)) kind = 'feature';
-	else if (/^materials\/\d+$/.test(k)) kind = 'material';
-	else if (/^physics\/\d+$/.test(k)) kind = 'phys';
-	else if (/^physics\/\d+\/bcs\/\d+$/.test(k)) kind = 'bc';
-	if (!kind) return null;
-	const index = keys.at(-1) as number;
-	const out: EditTarget = { kind, pointer: ptrOf(keys), list: ptrOf(keys.slice(0, -1)), keys, index, node, id: str(node.id) };
-	const ph = kind === 'phys' ? node : kind === 'bc' ? getKeys(data, keys.slice(0, 2)) : null;
-	if (isObj(ph) && typeof ph.type === 'string') out.physicsType = ph.type;
-	return out;
-}
-
-/** Every string at an `id` key anywhere in the data (one id namespace). */
-export function allIds(data: unknown, out = new Set<string>()): Set<string> {
-	if (Array.isArray(data)) for (const x of data) allIds(x, out);
-	else if (isObj(data)) for (const [k, v] of Object.entries(data)) { if (k === 'id' && typeof v === 'string') out.add(v); else allIds(v, out); }
-	return out;
-}
-/** First free id `<prefix><n>` (n from 1); the prefix is reduced to id characters. */
-export function freshId(used: Set<string>, prefix: string): string {
-	let p = prefix.replace(/[^A-Za-z0-9_]/g, '_').replace(/^[^A-Za-z_]+/, '') || 'n';
-	if (p.length > 56) p = p.slice(0, 56);
-	for (let n = 1; ; n++) { const id = `${p}${n}`; if (!used.has(id)) { used.add(id); return id; } }
-}
-
-/** Why `id` cannot be a new node id ('' when it can). */
-export function idProblem(data: unknown, id: string, except?: string): string {
-	if (!NODE_ID.test(id)) return `'${id}' is not a valid id: a letter or underscore, then letters, digits, _ or - (at most 64)`;
-	if (id !== except && allIds(data).has(id)) return `id '${id}' is already used in this model (ids are unique across the whole model)`;
-	return '';
-}
-
-// ---- references --------------------------------------------------------------------------------------------------
-
-/** Keys whose string values are free text (never references). */
-const TEXT_KEYS = new Set(['label', 'description', 'title', 'text', 'note', 'source', 'what', 'date', 'basis', 'schema', 'type', 'unit', 'ref', 'mesher']);
-/** Top-level sections whose strings are dotted paths or prose, handled separately. */
-const PATH_SECTIONS = new Set(['provenance', 'assumptions', 'missing']);
-
-const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** `<id>.` as an expression prefix (not after a letter, digit, `_` or `.`); selection strings are not expressions. */
-const exprRe = (id: string) => new RegExp(`(^|[^A-Za-z0-9_.])${reEsc(id)}(?=\\.[A-Za-z_])`, 'g');
-
-function selPieces(s: string): { kind: string; pieces: string[]; rest: string } | null {
-	const m = ENTITY_ID.exec(s);
-	return m ? { kind: m[1]!, pieces: m[2]!.split('&'), rest: `${m[3] ?? ''}${m[4] ?? ''}` } : null;
-}
-
-/** Places (JSON Pointers) where `id` is referenced, outside `skip` (a pointer prefix) and the path sections. */
-export function referencesTo(data: unknown, id: string, skip = ''): string[] {
-	const out: string[] = [];
-	const re = exprRe(id);
-	const walk = (v: unknown, keys: PathKey[], key: string) => {
-		const p = ptrOf(keys);
-		if (skip && (p === skip || p.startsWith(`${skip}/`))) return;
-		if (keys.length === 1 && PATH_SECTIONS.has(String(keys[0]))) return;
-		if (typeof v === 'string') {
-			if (TEXT_KEYS.has(key)) return;
-			const sel = selPieces(v);
-			re.lastIndex = 0;
-			if (v === id || (sel ? sel.pieces.includes(id) : re.test(v))) out.push(p);
-			return;
-		}
-		if (Array.isArray(v)) { v.forEach((x, i) => walk(x, [...keys, i], key)); return; }
-		if (isObj(v)) for (const [k, x] of Object.entries(v)) {
-			if (k === 'id') continue;
-			// record keys `<physics>.<field>` (results parity)
-			if (key === 'parity' && (k === id || k.startsWith(`${id}.`))) out.push(`${p}/${esc(k)}`);
-			walk(x, [...keys, k], k);
-		}
-	};
-	walk(data, [], '');
-	return out;
-}
-
-function listRefs(refs: string[]): string {
-	return refs.length > 6 ? `${refs.slice(0, 6).join(', ')} and ${refs.length - 6} more` : refs.join(', ');
-}
-
-/** Dotted-path holders of the spec: provenance keys, assumption paths, missing paths. */
-interface DottedSite { where: 'prov' | 'assume' | 'missing'; i?: number; j?: number; path: string }
-function dottedSites(data: unknown): DottedSite[] {
-	if (!isObj(data)) return [];
-	const out: DottedSite[] = [];
-	const prov = isObj(data.provenance) && isObj(data.provenance.values) ? data.provenance.values : {};
-	for (const k of Object.keys(prov)) out.push({ where: 'prov', path: k });
-	arr(data.assumptions).forEach((a, i) => { if (isObj(a)) arr(a.paths).forEach((p, j) => { if (typeof p === 'string') out.push({ where: 'assume', i, j, path: p }); }); });
-	arr(data.missing).forEach((m, i) => { if (isObj(m) && typeof m.path === 'string') out.push({ where: 'missing', i, path: m.path }); });
-	return out;
-}
-const startsWithKeys = (a: readonly PathKey[], b: readonly PathKey[]) => a.length >= b.length && b.every((k, i) => a[i] === k);
-
-/**
- * Rewrite the dotted paths of `doc` (a clone of `data`) for a node at `keys`: `rename` replaces the id segment;
- * `remove` drops paths into the node and shifts index segments of later siblings down by one; `insertAfter` (a copy
- * inserted right after the node) shifts index segments of later siblings up by one (paths into the node stay).
- */
-function rewriteDotted(data: unknown, doc: O, keys: readonly PathKey[], act: { rename: string } | { remove: true } | { insertAfter: true }): { missingGone: number[] } {
-	const d = keys.length - 1;
-	const list = keys.slice(0, -1), idx = keys[d] as number;
-	const id = str((getKeys(data, keys) as O | undefined)?.id);
-	const missingGone: number[] = [];
-	const provOld = isObj(doc.provenance) && isObj(doc.provenance.values) ? doc.provenance.values : null;
-	const newProv: Array<[string, unknown]> = [];
-	const dropAssume = new Map<number, Set<number>>();
-	const fixAssume = new Map<string, string>();
-	for (const s of dottedSites(data)) {
-		const k = resolveDotted(data, s.path);
-		if (!k) continue;
-		const seg = s.path.split('.');
-		if (seg.length !== k.length) continue;
-		let next: string | null = s.path;
-		if (startsWithKeys(k, keys)) {
-			if ('rename' in act) { if (seg[d] === id) { seg[d] = act.rename; next = seg.join('.'); } }
-			else if ('remove' in act) next = null;
-		} else if (!('rename' in act) && startsWithKeys(k, list) && (k[d] as number) > idx && /^\d+$/.test(seg[d]!)) {
-			seg[d] = String((k[d] as number) + ('remove' in act ? -1 : 1));
-			next = seg.join('.');
-		}
-		if (next === s.path) continue;
-		if (s.where === 'prov' && provOld) newProv.push([s.path, next]);
-		else if (s.where === 'assume') {
-			if (next === null) { const set = dropAssume.get(s.i!) ?? new Set(); set.add(s.j!); dropAssume.set(s.i!, set); }
-			else fixAssume.set(`${s.i}/${s.j}`, next);
-		} else if (s.where === 'missing') {
-			if (next === null) missingGone.push(s.i!);
-			else ((doc.missing as O[])[s.i!] as O).path = next;
-		}
-	}
-	if (provOld && newProv.length) {
-		// rebuild in the original key order (renamed keys keep their place)
-		const map = new Map(newProv);
-		const rebuilt: O = {};
-		for (const [k, v] of Object.entries(provOld)) {
-			if (!map.has(k)) { rebuilt[k] = v; continue; }
-			const nk = map.get(k);
-			if (typeof nk === 'string') rebuilt[nk] = v;
-		}
-		(doc.provenance as O).values = rebuilt;
-	}
-	for (const [key, v] of fixAssume) { const [i, j] = key.split('/').map(Number); ((doc.assumptions as O[])[i!]!.paths as string[])[j!] = v; }
-	for (const [i, js] of dropAssume) {
-		const a = (doc.assumptions as O[])[i]!;
-		const kept = (a.paths as string[]).filter((_, j) => !js.has(j));
-		if (kept.length) a.paths = kept; else delete a.paths;
-	}
-	return { missingGone };
-}
+import { allIds, arr, clone, editTarget, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, referencesTo, rewriteDotted, selPieces, str, TEXT_KEYS, exprRe,
+	type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
+import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
+export { ADD_PARENTS, allIds, editTarget, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
 
 // ---- add ---------------------------------------------------------------------------------------------------------
 
@@ -288,6 +57,7 @@ export function modelAddMenu(data: unknown, reg: Registry, pointer: string): Mod
 			...(okDim(ready(r)) ? {} : { disabled: `not for ${space} models (supports ${ready(r)!.join(', ')})` })
 		}));
 	}
+	if (pointer !== '' && !pointer.startsWith('/physics')) return blockMenu(data, reg, pointer);
 	const t = editTarget(data, pointer);
 	if (t?.kind === 'phys' && t.physicsType) {
 		return reg.bcsFor(t.physicsType).map((r) => ({ parent: t.pointer, kind: 'bc' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}\nselects ${(r.select ?? []).join(' or ') || 'entities'}; choose them in the form` }));
@@ -352,14 +122,16 @@ export function addNodePatch(data: unknown, reg: Registry | null, parent: string
 			? { ok: true, patch: [{ op: 'add', path: `${t.pointer}/bcs/${n}`, value: node }], id: nid, pointer: `${t.pointer}/bcs/${n}`, note: 'choose the entities in the form' }
 			: { ok: true, patch: [{ op: 'add', path: `${t.pointer}/bcs`, value: [node] }], id: nid, pointer: `${t.pointer}/bcs/0`, note: 'choose the entities in the form' };
 	}
-	return { ok: false, reason: `nothing can be added under ${parent || '/'} (parents: /geometry, /materials, /physics, a physics node)` };
+	return { ok: false, reason: `nothing can be added under ${parent || '/'} (parents: /params, /geometry, /materials, /physics, a physics node, /couplings, /mesh, /studies)` };
 }
 
 // ---- delete ------------------------------------------------------------------------------------------------------
 
-export function deleteNodePatch(data: unknown, pointer: string): EditResult {
+export function deleteNodePatch(data: unknown, pointer: string, reg: Registry | null = null): EditResult {
+	const block = isObj(data) ? deleteBlock(data, pointer, reg) : null;
+	if (block) return block;
 	const t = editTarget(data, pointer);
-	if (!t) return { ok: false, reason: `no geometry feature, material, physics or condition at ${pointer}` };
+	if (!t) return { ok: false, reason: `no entry of the model at ${pointer}` };
 	const ids = [...allIds(t.node)];
 	const refs: string[] = [];
 	for (const id of ids) for (const r of referencesTo(data, id, t.pointer)) refs.push(id === t.id ? r : `${r} (${id})`);
@@ -374,14 +146,16 @@ export function deleteNodePatch(data: unknown, pointer: string): EditResult {
 	(getKeys(base, t.keys.slice(0, -1)) as unknown[]).splice(t.index, 1);
 	for (const i of [...missingGone].sort((a, b) => b - a)) (base.missing as unknown[]).splice(i, 1);
 	patch.push(...diffPatch(base, doc));
-	return { ok: true, patch, id: t.id, pointer: t.list, ...(patch.length > 1 ? { note: 'provenance, assumption or missing paths into the node were updated' } : {}) };
+	return { ok: true, patch, id: t.id || 'refinement', pointer: t.kind === 'refine' ? '/mesh' : t.list, ...(patch.length > 1 ? { note: 'provenance, assumption or missing paths into the node were updated' } : {}) };
 }
 
 // ---- duplicate ---------------------------------------------------------------------------------------------------
 
 export function duplicateNodePatch(data: unknown, pointer: string, id?: string): EditResult {
+	const block = isObj(data) ? duplicateBlock(data, pointer, id) : null;
+	if (block) return block;
 	const t = editTarget(data, pointer);
-	if (!t) return { ok: false, reason: `no geometry feature, material, physics or condition at ${pointer}` };
+	if (!t) return { ok: false, reason: `no entry of the model at ${pointer}` };
 	const used = allIds(data);
 	if (id !== undefined) { const why = idProblem(data, id); if (why) return { ok: false, reason: why }; used.add(id); }
 	const prefix = (x: string) => `${x.replace(/\d+$/, '') || 'n'}_copy`;
@@ -410,6 +184,9 @@ export function duplicateNodePatch(data: unknown, pointer: string, id?: string):
 
 // ---- rename ------------------------------------------------------------------------------------------------------
 
+/** keys of results nodes that hold ids of other results nodes */
+const RESULT_REFS = new Set(['data', 'a', 'b', 'from', 'table', 'columns']);
+
 /** Replace references to `from` by `to` in every non-text string of `v` (in place on a clone); returns the new value. */
 function rewriteRefs(v: unknown, from: string, to: string, kind: EditKind, key: string, featRefKey: (k: string) => boolean, inFeatureSettings: boolean): unknown {
 	if (typeof v === 'string') {
@@ -418,6 +195,8 @@ function rewriteRefs(v: unknown, from: string, to: string, kind: EditKind, key: 
 		if (sel && kind === 'feature' && sel.pieces.includes(from)) return `${sel.kind}:${sel.pieces.map((p) => (p === from ? to : p)).join('&')}${sel.rest}`;
 		if (v === from) {
 			if (kind === 'feature' && inFeatureSettings && featRefKey(key)) return to;
+			if (kind === 'study' && (key === 'study' || key === 'data')) return to;
+			if (kind === 'result' && RESULT_REFS.has(key)) return to;
 			if (kind === 'phys' && (key === 'physics' || key === 'from' || key === 'to')) return to;
 			return v;
 		}
@@ -441,8 +220,10 @@ function rewriteRefs(v: unknown, from: string, to: string, kind: EditKind, key: 
  * the old id is still referenced somewhere the rename cannot update (listed), or when `validate` reports new issues.
  */
 export function renameNodePatch(data: unknown, pointer: string, newId: string, o: { reg?: Registry | null; validate?: Validator } = {}): EditResult & { updated?: string[] } {
+	const block = isObj(data) ? renameBlock(data, pointer, newId, o) : null;
+	if (block) return block;
 	const t = editTarget(data, pointer);
-	if (!t) return { ok: false, reason: `no geometry feature, material, physics or condition at ${pointer}` };
+	if (!t) return { ok: false, reason: `no entry of the model at ${pointer}` };
 	if (newId === t.id) return { ok: false, reason: `the id is already '${newId}'` };
 	const why = idProblem(data, newId);
 	if (why) return { ok: false, reason: why };
@@ -481,10 +262,12 @@ export function renameNodePatch(data: unknown, pointer: string, newId: string, o
 
 export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } = {}): EditResult {
 	switch (op.op) {
-		case 'add': return addNodePatch(data, o.reg ?? null, op.parent, op.type, op.id);
-		case 'delete': return deleteNodePatch(data, op.pointer);
+		case 'add': return (isObj(data) ? addBlock(data, o.reg ?? null, op) : null) ?? addNodePatch(data, o.reg ?? null, op.parent, op.type, op.id);
+		case 'delete': return deleteNodePatch(data, op.pointer, o.reg ?? null);
 		case 'duplicate': return duplicateNodePatch(data, op.pointer, op.id);
 		case 'rename': return renameNodePatch(data, op.pointer, op.id, o);
+		case 'move': return isObj(data) ? moveNode(data, op.pointer, op.by) : { ok: false, reason: 'no model data' };
+		case 'toggle': return isObj(data) ? toggleNode(data, op.pointer) : { ok: false, reason: 'no model data' };
 	}
 }
 
@@ -492,13 +275,24 @@ export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | nul
 export interface EditHost {
 	readonly data: unknown;
 	apply(patch: JsonPatchOp[], reason: string): Promise<unknown>;
+	/** the same with the patch built once every edit under way is done, so that two quick edits do not work on one state */
+	edit?(build: (data: unknown) => JsonPatchOp[] | null, reason: () => string): Promise<unknown>;
 }
 
 export const describeOp = (op: TreeOp, r: { id: string }): string =>
-	op.op === 'add' ? `add ${op.type} ${r.id}` : op.op === 'delete' ? `delete ${r.id}` : op.op === 'duplicate' ? `duplicate as ${r.id}` : `rename to ${r.id}`;
+	op.op === 'add' ? `add ${op.type} ${r.id}` : op.op === 'delete' ? `delete ${r.id}` : op.op === 'duplicate' ? `duplicate as ${r.id}` : op.op === 'rename' ? `rename to ${r.id}` : op.op === 'move' ? `move ${r.id} ${op.by < 0 ? 'up' : 'down'}` : `switch ${r.id} off or on`;
 
 /** Build and apply one tree op; refusals (and a failed apply) come back with the reason, nothing is applied. */
 export async function applyTreeOp(host: EditHost, op: TreeOp, o: { reg?: Registry | null; validate?: Validator; reason?: string } = {}): Promise<EditResult> {
+	try {
+		if (host.edit) {
+			let r: EditResult = { ok: false, reason: 'the operation was not applied' };
+			const done = await host.edit((data) => { r = treeOpPatch(data, op, o); return r.ok ? r.patch : null; }, () => o.reason ?? describeOp(op, r as { id: string }));
+			return r.ok && done === null ? { ok: false, reason: 'the operation was not applied' } : r;
+		}
+	} catch (e) {
+		return { ok: false, reason: (e as Error).message };
+	}
 	const r = treeOpPatch(host.data, op, o);
 	if (!r.ok) return r;
 	try {

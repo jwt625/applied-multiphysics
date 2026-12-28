@@ -13,6 +13,7 @@ import { checkView, type View } from './view.ts';
 import type { Registry, CheckContext, PathKey, SpaceDim, Registration } from './registry.ts';
 import { checkResults, type ResultDimResolver, type ResultsBlock } from './results.ts';
 import { FRESH } from './fresh.ts';
+import { activeData, disabledIds, originalKeys } from './active.ts';
 
 export interface SpecIssue {
   /** 'notice': informational, does not make the spec invalid (absent = error). */
@@ -187,6 +188,9 @@ type RawIssue = z.core.$ZodIssue;
 
 const errorMap = (iss: { code?: string; input?: unknown; path?: PropertyKey[]; keys?: string[]; inst?: unknown; expected?: string }) => {
   if ((iss.code === 'invalid_type' || iss.code === 'invalid_value' || iss.code === 'invalid_union') && iss.input === undefined && iss.path?.length) return `missing required key '${String(iss.path.at(-1))}'`;
+  // an entry just added, or a value cleared in a form
+  if (iss.code === 'too_small' && Array.isArray(iss.input) && !iss.input.length) return (iss.inst as { _zod?: { def?: { element?: unknown } } } | undefined)?._zod?.def ? (iss.path?.at(-1) === 'select' ? 'nothing selected yet' : 'the list is empty') : undefined;
+  if (iss.code === 'too_small' && iss.input === '') return 'no value yet';
   if (iss.code === 'unrecognized_keys') {
     const shape = (iss.inst as { _zod?: { def?: { shape?: Record<string, unknown> } } } | undefined)?._zod?.def?.shape;
     const allowed = shape ? Object.keys(shape) : null;
@@ -207,7 +211,7 @@ function flattenIssues(raw: RawIssue[], prefix: PathKey[], out: SpecIssue[]): vo
       const branches = r.errors.filter((b) => !b.some((x) => x.code === 'invalid_type' && x.path.length === 0));
       const best = branches.sort((a, b) => a.length - b.length)[0];
       if (best) { flattenIssues(best, path, out); continue; }
-      out.push(issue(path, 'invalid_value', `invalid value (${describeInput(r.input)})`));
+      out.push(issue(path, 'invalid_value', `this form is not accepted here: ${expectedForms(r)}`));
       continue;
     }
     const code = (r as { params?: { amp?: string } }).params?.amp ?? (r.input === undefined && r.message.startsWith('missing required key') ? 'missing_key' : r.code);
@@ -215,7 +219,13 @@ function flattenIssues(raw: RawIssue[], prefix: PathKey[], out: SpecIssue[]): vo
   }
 }
 
-const describeInput = (x: unknown): string => (x === null ? 'null' : Array.isArray(x) ? 'array' : typeof x);
+/** what the alternatives of a union take, for a value none of them accepts */
+function expectedForms(r: RawIssue): string {
+  const errs = (r as { errors?: RawIssue[][] }).errors ?? [];
+  const kinds = [...new Set(errs.flatMap((b) => b.filter((x) => x.path.length === 0 && x.code === 'invalid_type').map((x) => (x as { expected?: string }).expected ?? '')))].filter(Boolean);
+  const word: Record<string, string> = { array: 'a list such as [1 mm, 2 mm]', object: 'an entry such as {value: 2, unit: mm}', string: 'a text or expression', number: 'a number' };
+  return kinds.length ? `it takes ${kinds.map((k) => word[k] ?? k).join(' or ')}` : 'see the description of the field';
+}
 
 // ---- cross references ------------------------------------------------------------------------------------------
 const spaceOf = (g: Spec['geometry']): SpaceDim => (g.dim === 1 ? '1d' : g.dim === 2 ? (g.axisym ? '2d-axisym' : '2d') : '3d');
@@ -371,8 +381,28 @@ const rawSpace = (data: unknown): SpaceDim | null => {
   return g.dim === 1 ? '1d' : g.dim === 2 ? (g.axisym === true ? '2d-axisym' : '2d') : g.dim === 3 ? '3d' : null;
 };
 
-/** Validate plain spec data against a registry. */
-export function validateSpec(data: unknown, reg: Registry, opts: ValidateOptions = {}): ValidationResult {
+/**
+ * Validate plain spec data against a registry. Features and conditions with `enabled: false` do not take part: they are
+ * not checked, `spec` comes without them, and a reference to one is an error that says so.
+ */
+export function validateSpec(raw: unknown, reg: Registry, opts: ValidateOptions = {}): ValidationResult {
+  const data = activeData(raw);
+  const v = validateActive(data, reg, opts);
+  if (data === raw) return v;
+  const gone = disabledIds(raw), used = new Set<string>();
+  const walk = (x: unknown): void => { if (Array.isArray(x)) x.forEach(walk); else if (isObj(x)) for (const [k, y] of Object.entries(x)) { if (k === 'id' && typeof y === 'string') used.add(y); else walk(y); } };
+  walk(data);
+  for (const i of v.issues) {
+    i.path = originalKeys(raw, i.path); i.dotted = dottedOf(i.path); i.pointer = pointerOf(i.path);
+    const m = i.code === 'unknown_feature' ? /'([^':]+)'(?= is not an earlier geometry feature|$)/.exec(i.message) : null;
+    if (m && gone.has(m[1]!)) i.message += ` (it is disabled)`;
+  }
+  for (const id of gone) if (used.has(id)) v.issues.push(issue([], 'duplicate_id', `duplicate id '${id}' (one of the two is disabled)`));
+  v.ok = v.issues.every((i) => i.severity === 'notice');
+  return v;
+}
+
+function validateActive(data: unknown, reg: Registry, opts: ValidateOptions): ValidationResult {
   const issues: SpecIssue[] = [];
   const params = resolveParams(isObj(data) ? data.params : undefined);
   issues.push(...params.issues);

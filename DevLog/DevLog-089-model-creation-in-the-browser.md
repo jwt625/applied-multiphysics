@@ -225,3 +225,20 @@ A Play icon in the workbench opens the open model as it is, saved or not. In the
 | 3 | Own models, the block with the choices, handles from the geometry | M | Phase 5; needs own models from phase 1 and handles from phase 3 |
 
 Done when: every model on the generated list opens as a Play view; a script moves each slider to both ends and none ends without a picture or a stated reason; the median of a drag step is at most 1 s for each on the computer of the test; and model A, built from New, becomes a Play view in at most 5 steps.
+
+## 8. Building phases 0 and 1
+
+Owner, 2026-12-27: "yes, start phases 0 and 1 with your recommendations". The five recommendations of section 6 hold. Gap 1 is repaired by its own change (0.2.7).
+
+### Step 1: operations and storage, below the interface
+
+- **Entries left out** (`packages/spec/src/active.ts`). `enabled: false` on geometry features and conditions. One function makes the copy of the model without them, used by the check, the mesh and the run, so that none of them can disagree. A reference to a disabled shape is an error that says so.
+- **Unfinished entries.** An entry with an error stays in the model. For a run, what the study does not read (other physics, other studies, results) is left out and named. What it does read (shapes, materials, mesh, parameters, its physics and their conditions) stops the run with the list. Leaving out a condition the visitor added would answer another question; disabling it is the way to say so. For the picture of the geometry unfinished shapes are left out and named.
+- **Tree operations** (`state/edit-ops.ts`): parameters, studies, couplings, mesh size and refinements beside features, materials, physics and conditions; move and disable; rename of results nodes. One patch each, through `applyTreeOp`; the agent tool gets the same list.
+- **Parameters in expressions** are renamed where the schema says a field is a quantity or an expression, never in names of options or texts. The values of all other parameters must be the same after a rename, else it is refused.
+- **Couplings not used**: a notice when a study solves two physics that a registered coupling could connect and none does.
+- **Edits in a row** are built from the newest state of the model, not from the one the form was drawn with (gap 27).
+- **Empty model** (`state/new-model.ts`) and **own models** (`state/own-models.ts`): one record per model in the browser storage, written at once and synchronously, since a page that closes gives no time for more. The text of the model is always readable by itself in the record. Storage full, blocked, two tabs, a record of a newer version and a damaged record each have a state and a test.
+
+### Progress
+- 2026-12-27 16:38 Plan of step 1 written.

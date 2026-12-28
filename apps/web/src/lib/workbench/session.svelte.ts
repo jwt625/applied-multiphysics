@@ -4,7 +4,7 @@
 // Freshness (audit B1): every solution is tagged with the spec hash it was computed from; it is fresh only while that
 // hash equals the model's current spec hash and it came from a full-resolution run. A run that ends unavailable or in
 // an error drops the solution (audit S1). Eval-case values are credited only when prepareRun reports using them (S2).
-import { createOpLog, parseSpecText, resolveQuantity, units, type ParamInfo, type Registry } from '@amp/spec';
+import { createOpLog, parseSpecText, runnable, resolveQuantity, units, type ParamInfo, type Registry } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 import type { Mesh, Operation, Solution } from '@amp/spec/types';
 import { EngineClient, type RunOutcome } from '../engine/client';
@@ -106,6 +106,10 @@ export function displayScale(unit: string | null | undefined): { a: number; b: n
 		return { a: 1, b: 0, unit };
 	}
 }
+
+/** notes about what a run leaves aside: physics solved without a coupling, entries that are not finished */
+const OPEN_NOTE = /without a coupling between them|^left out, not finished/;
+const tellNote = (msg: string) => { if (OPEN_NOTE.test(msg)) appLog.warn(msg); else appLog.info(`prepare: ${msg}`); };
 
 export class Session {
 	readonly model: ModelState;
@@ -311,7 +315,28 @@ export class Session {
 		this.meshDependsOnEdit = false;
 	}
 
+	/** Entries of the model that stop a run, with the reason: of the study Compute solves, or of the picture of the geometry. */
+	blocking(picture: boolean): Array<{ pointer: string; dotted?: string; message: string }> {
+		const p = this.model.parsed;
+		if (!p || p.ok) return [];
+		if (!p.data || typeof p.data !== 'object') return p.issues;
+		const st = this.runStudy;
+		const r = runnable(p.data, this.model.reg, picture ? 'geometry' : st === null ? {} : { study: st });
+		return r.data ? [] : r.needs.length ? r.needs.map((n) => ({ pointer: n.pointer, dotted: n.pointer.startsWith('/params/') ? n.pointer.slice(1).replaceAll('/', '.') : n.what, message: n.why })) : p.issues;
+	}
+
+	/** A geometry that cannot be drawn is not shown as the one before it (gap 13); during a drag the last picture stays. */
+	private dropOldMesh(scale: number) {
+		if (scale !== 1 || !this.staleMesh) return;
+		this.mesh = null;
+		this.m2 = null;
+		this.quality = null;
+		this.meshInfo = null;
+		this.solution = null;
+	}
+
 	private handle(o: RunOutcome, what: string, spec: string, scale: number): RunOutcome {
+		if ((o.kind === 'error' || o.kind === 'unavailable') && this.same(spec, this.model.specHash)) this.dropOldMesh(scale);
 		this.lastOutcomeMs = o.ms;
 		this.progress = null;
 		this.runStart = 0;
@@ -321,7 +346,7 @@ export class Session {
 			if (what === 'compute') this.solution = null;
 			appLog.error(`${what}: ${o.stage ?? ''} ${o.message}`);
 		} else if (o.kind === 'unavailable') {
-			this.status = 'unavailable';
+			this.status = o.reasons.length ? 'unavailable' : 'idle';
 			this.reasons = o.reasons;
 			this.solution = null;
 			appLog.warn(`${what}: results unavailable: ${o.reasons.join('; ')}`);
@@ -354,19 +379,15 @@ export class Session {
 				steps?.event(st, f, msg, ts);
 				const c = steps?.current;
 				this.progress = c ? { stage: c.label, frac: c.frac, ...(c.note ? { msg: c.note } : {}) } : null;
-				if (st === 'prepare' && msg) { this.notes = [...this.notes, msg]; appLog.info(`prepare: ${msg}`); }
+				if (st === 'prepare' && msg) { this.notes = [...this.notes, msg]; tellNote(msg); }
 			}
 		};
 	}
 
 	/** Mesh only (Geometry and Mesh views). */
 	async buildMesh(meshScale = 1): Promise<RunOutcome> {
-		if (!this.model.parsed?.ok) {
-			this.status = 'error';
-			this.error = 'the model does not validate; see Messages';
-			return { kind: 'error', message: this.error, ms: 0 };
-		}
 		const spec = this.model.specHash;
+		if (this.blocking(true).length) return this.handle({ kind: 'error', message: 'the model does not validate; see Messages', ms: 0 }, 'mesh', spec, meshScale);
 		// sweep (DevLog-020 s.7, audit m1): the view shows what the dataset selector says. With a dataset of a sweep
 		// computed for the current spec selected, Mesh shows that dataset's own solve mesh (the mesh its solution was
 		// computed on; a mesh-only build would be the order-1 preview mesh and orphan the solution). Otherwise the base
@@ -505,7 +526,8 @@ export class Session {
 			new RunSteps(appLog.show, this.physName).finish({ kind: 'error' });
 			return this.handle({ kind: 'error', message, ms: 0 }, 'compute', spec, 1);
 		};
-		if (!this.model.parsed?.ok) return refuse('the model does not validate; see Messages');
+		const stop = this.blocking(false);
+		if (stop.length) return refuse(`the model is not finished: ${stop.map((x) => `${x.dotted ?? ''}: ${x.message}`).join('; ')}`);
 		const base = this.snapshot();
 		let axes: SweepAxis[];
 		try { axes = this.sweepAxes(par); }
@@ -567,7 +589,7 @@ export class Session {
 						start(p);
 						const c = steps.steps[i + 1]!;
 						this.progress = { stage: c.label, frac: steps.steps[0]!.frac, ...(c.note ? { msg: c.note } : {}) };
-						if (st === 'prepare' && msg && i === idx[0]) this.notes = [...this.notes, msg];
+						if (st === 'prepare' && msg && i === idx[0]) { this.notes = [...this.notes, msg]; if (OPEN_NOTE.test(msg)) tellNote(msg); }
 					},
 					done: (o: RunOutcome) => steps.point(i, o)
 				}
