@@ -34,6 +34,7 @@
 	import { friendlyIssues } from '../state/issues';
 	import type { Layer2D, Move2D, ScaleMode, Strokes2D } from './renderer2d';
 	import type { Drawable, Instant3D, Repeat3D } from './viewer3d';
+	import { waveOfLength } from './dataset-picture';
 	import { divideFaces } from './divide';
 	import { COLORMAPS, type ColormapName } from './colormaps';
 	import { domainColors, lengthUnit, unitLabel } from './units';
@@ -1225,7 +1226,7 @@
 	const wave3On = $derived.by(() => is3d && mode === 'results' && !!wv && (isComplex(wv) || (!rev && !!motion?.im)) && ((animKind?.id === 'harmonic' && liveOn) || !!cells?.phased));
 	const wave3 = $derived.by(() => {
 		if (!wave3On || !wv || (rev ? !revSurf : !ext || ext.mesh !== mesh || ext.on !== valueOn || ext.view !== vs.request)) return null;
-		const W = wv, a = disp.a, re = interleave(W.parts.map((p) => atVerts(p.re, p.k, a, 0)))!, im = interleave(W.parts.map((p) => (p.im ? atVerts(p.im, p.k, a, 0) : null)));
+		const W = wv, a = waveA, re = interleave(W.parts.map((p) => atVerts(p.re, p.k, a, 0)))!, im = interleave(W.parts.map((p) => (p.im ? atVerts(p.im, p.k, a, 0) : null)));
 		return { re, im, nc: W.parts.length, peak: wavePeak(re, im, W.parts.length, liveMode ?? drawnAs(W, null).mode) };
 	});
 	/** colour range of a moving or repeated field: symmetric for a signed value, fixed over the period */
@@ -1267,7 +1268,7 @@
 	});
 	/** a slice of a complex field: the same plane for every component and for both parts of the displacement */
 	async function waveSlice(W: Wave, n: [number, number, number], d: number, on: Uint8Array | null): Promise<Drawable> {
-		const a = disp.a, M = motion, np = W.parts.length, cx = W.parts.some((p) => p.im), zero = { data: new Float64Array(mesh!.nodes.length / 3), components: 1, comp: 0 };
+		const a = waveA, M = motion, np = W.parts.length, cx = W.parts.some((p) => p.im), zero = { data: new Float64Array(mesh!.nodes.length / 3), components: 1, comp: 0 };
 		const fields = [...W.parts.map((p) => cutField(p.re, p.k, a, 0)), ...(cx ? W.parts.map((p) => (p.im ? cutField(p.im, p.k, a, 0) : zero)) : [])];
 		const r = await s.post.call<'cut'>({ type: 'slice', normal: n, d, r: cutR, fields, disp: M ? Float64Array.from(M.re.data) : null, dispIm: M?.im ? Float64Array.from(M.im.data) : null, on });
 		return { pos: r.pos, index: r.index, val: r.vals[0]!, disp: r.disp, dispIm: r.dispIm, wave: { re: interleave(r.vals.slice(0, np))!, im: cx ? interleave(r.vals.slice(np)) : null, nc: np } };
@@ -1280,7 +1281,7 @@
 		const W = wv, C = copies3, at = instant3, m = mesh, M = motion, out: Drawable[] = [];
 		if (!W || !C || !at || !m || C.length > ISO_COPIES) return out;
 		// at the nodes, on both sides of an interface where the field jumps
-		const np = W.parts.length, per = W.parts.some((p) => perCell3(p.re)), n = per ? m.cells.conn.length : m.nodes.length / 3, a = disp.a, P = W.parts.map((p) => ({ k: p.k, re: p.re, im: p.im, cr: perCell3(p.re), ci: p.im && perCell3(p.im) }));
+		const np = W.parts.length, per = W.parts.some((p) => perCell3(p.re)), n = per ? m.cells.conn.length : m.nodes.length / 3, a = waveA, P = W.parts.map((p) => ({ k: p.k, re: p.re, im: p.im, cr: perCell3(p.re), ci: p.im && perCell3(p.im) }));
 		const read = (f: FieldData | null, own: ArrayLike<number> | null, k: number, i: number) => (!f ? 0 : own ? own[f.components * i + k]! : f.data[f.components * (per ? m.cells.conn[i]! : i) + k]!);
 		for (const c of C) {
 			// a length is that of the interpolated vector: its components go along
@@ -1610,16 +1611,18 @@
 	const arrErr = $derived(arrBuilt && 'error' in arrBuilt ? `Array not drawn: ${arrBuilt.error}` : '');
 
 	// ---------------------------------------------------------------- the complex solution behind the plot (gfx/wave.ts)
-	const wv = $derived.by((): Wave | null => (!field || !sol || mode !== 'results' || !drawable ? null : pair && !g2 ? waveOfPair(pair, part, field.components > 1 ? comp : 0) : g2 && !gRef ? null : waveOf(sol.fields, field, field.components > 1 ? comp : 0, eigen || linearLoad)));
+	const wv = $derived.by((): Wave | null => (!field || !sol || mode !== 'results' || !drawable ? null : pair && !g2 ? waveOfPair(pair, part, field.components > 1 ? comp : 0) : g2 && !gRef ? waveOfLength(String(gBase?.expr ?? ''), sol.fields, field.step ?? step, eigen, sol.steps?.values.length ?? 0) : waveOf(sol.fields, field, field.components > 1 ? comp : 0, eigen || linearLoad)));
+	/** stored values (SI) to drawn ones: those of an expression come in its unit, the vector behind it does not */
+	const waveA = $derived(ownDisp.a * (g2 && !gRef && gNodal && !alt ? valueScale.a : 1));
 	/** the instant that is drawn, while an animation is open */
 	const live = $derived.by(() => (animOn && animKind?.id === 'harmonic' ? { phase } : animOn && animKind?.id === 'load' ? { load: (1 - Math.cos(phase)) / 2 } : null));
 	/** still value of the part Re(u e^(j phi)) chosen by hand */
 	const hold = $derived(live ?? (part === 'inst' && pair && !g2 ? { phase } : null));
 	const waveOn = $derived(!!wv && (!!live || (!!cells?.phased && isComplex(wv))));
-	const wkey = $derived(waveOn && wv && m2 ? `${m2.nT}:${sol?.run.startedAt}:${s.datasetKey}:${wv.parts.map((p) => `${keyOf(p.re)}.${p.k}`).join(',')}:${wv.parts[0]!.re.step ?? 0}:${lv}:${ownDisp.a}:${rawField}` : '');
+	const wkey = $derived(waveOn && wv && m2 ? `${m2.nT}:${sol?.run.startedAt}:${s.datasetKey}:${wv.parts.map((p) => `${keyOf(p.re)}.${p.k}`).join(',')}:${wv.parts[0]!.re.step ?? 0}:${lv}:${waveA}:${rawField}` : '');
 	let wlat = $state.raw<{ key: string; re: Float32Array; im: Float32Array | null; nc: number; peaks: Map<string, number> } | null>(null);
 	$effect(() => {
-		const w = wv, m = m2, key = wkey, r = lv, a = ownDisp.a, sm = !rawField;
+		const w = wv, m = m2, key = wkey, r = lv, a = waveA, sm = !rawField;
 		if (!key || !w || !m || wlat?.key === key) return;
 		const one = (f: FieldData, k: number) => s.post.call<'lattice'>({ type: 'lattice', field: postField(f), comp: k, r, a, b: 0, psi: false, rule: 'full', focus: null, smooth: sm && f.space === 'DG0' }).then((x) => x.values);
 		void Promise.all(w.parts.map((p) => Promise.all([one(p.re, p.k), p.im ? one(p.im, p.k) : null]))).then((x) => {
@@ -1695,7 +1698,7 @@
 		const v = await Promise.all(w.parts.flatMap((p) => [one(p.re, p.k), p.im ? one(p.im, p.k) : 0])), re = v.filter((_, i) => i % 2 === 0), im = v.filter((_, i) => i % 2 === 1);
 		if (re.some((q) => q === null) || im.some((q) => q === null)) return null;
 		const as = drawnAs(w, hold), out = waveValue(re as number[], im as number[], as.mode, as.cs, c ?? undefined);
-		return as.mode === 'arg' ? out : disp.a * out;
+		return as.mode === 'arg' ? out : waveA * out;
 	}
 
 	// ---------------------------------------------------------------- animation: what can run, and sequences of solutions

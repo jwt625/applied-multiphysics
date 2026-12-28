@@ -20,7 +20,7 @@ The owner saw straight facets, creases and star shapes on a slice of a 3D wave m
 - [x] Resolution: the existing "Smoothing r" of the Colours box (default 3), "Raw values" = undivided. At most 3e5 triangles per cut, as in 2D; the level goes down by itself.
 - [x] No averaging over cells, nodal values unchanged. Creases between cells stay; their size is measured below.
 - [x] Tests, times before and after, pictures.
-- [ ] Second task: "One period" for mode plots whose expression is a vector length written out.
+- [x] Second task: "One period" for mode plots whose expression is a vector length written out.
 
 ## 3. Progress
 
@@ -62,3 +62,12 @@ Not done:
 - A plane exactly on the lower end of a body shows nothing, as before.
 - Isosurfaces are shaded flat, per triangle.
 - Expressions on the outer surface are evaluated at the nodes and follow the quadratic basis between them; on slices they are evaluated at every drawn point.
+
+2026-12-27 23:40. Second task done. `waveOfLength` (gfx/dataset-picture.ts, with the recogniser that was there) finds the vector behind the expression; the view then treats it like normU. Expression values come in the unit of the plot item and the stored vector in SI, so the view has one more factor (`waveA`).
+
+Plots that now offer "One period" first, then "Solved modes" (read from the animation bar of every plot in sims/ with a written-out length):
+- displacement: aluminium-plate-in-plane-modes, ln-block-two-strips, plate-cell-two-phases, plate-cell-four-phases, pzt4-cube, pzt5a-disc-resonances, pzt5a-rod-resonances, silicon-cantilever-vibration, steel-bar-rectangular (4 plots), steel-bar-round, steel-shell-resonator (mode plot);
+- electric field: cylinder-cavity, cylinder-cavity-qd, cylinder-cavity-axisym, dielectric-disk-cavity (2 plots).
+Unchanged, because static: hot-arm-actuator, steel-shell-resonator (static plot).
+
+Seen in the browser at 0, 60 and 90 degrees: aluminium-plate-in-plane-modes, pzt5a-rod-resonances, cylinder-cavity-axisym. Largest value 1, 0.5 and 0 on a scale that stays 0 to 1.
