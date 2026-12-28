@@ -144,7 +144,7 @@ export function solidFrequencies(o: Pick<SolidAssemblyInput, 'mesh' | 'model' | 
   const rigid = freeMotions(o.mesh, o.mask, new Uint8Array(o.fixed.length), o.frames).map((u) => ch.solve(csrMatVec(pat, M, o.local(u), new Float64Array(n)), new Float64Array(n)));
   const run = (extra: number, seed: number): { lambda: number[]; vecs: Float64Array[] } => {
     for (let want = Math.max(0, eig.stats.nNegative ?? 0) + o.nModes + extra; ; want *= 2) {
-      const s = shiftInvertEigen({ pat, K, M, sigma: o.below, nWant: Math.min(want, n), kPsd: true, tol: 1e-10, check: 'off', seed, sym: ch.sym, ...(o.signal ? { signal: o.signal } : {}) });
+      const s = shiftInvertEigen({ pat, K, M, sigma: o.below, nWant: Math.min(want, n), kPsd: true, tol: 1e-10, check: 'off', show: { modes: o.nModes }, seed, sym: ch.sym, ...(o.signal ? { signal: o.signal } : {}) });
       const all = ritz(pat, M, free, [...rigid, ...s.vecs], (xs) => strainEnergies(o, xs.map(o.nodal)));
       const near = all.lambda.map((_, i) => i).sort((a, b) => Math.abs(all.lambda[a]! - sigma) - Math.abs(all.lambda[b]! - sigma)).slice(0, o.nModes).sort((a, b) => a - b);
       // modes above the shift: nothing nearer may lie beyond the search

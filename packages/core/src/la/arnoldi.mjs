@@ -1,7 +1,8 @@
 // Ported from eo-modulator-atlas/engine/src/vector-mode.mjs at 0546007 (GPL-3.0-or-later). Changes: lines 825-1087
 // (block Arnoldi with DGKS reorthogonalisation and thick restart, Ritz extraction) extracted verbatim into this
 // module; the physics (Lee-Sun-Cendes pencil, shift choice, inertia check, post-processing) stays in EO. `blockArnoldi`
-// is exported as before; `ritz`, `ritzBasis`, `seededRandom` and `dotv` are exported in addition (no code change).
+// is exported as before; `ritz`, `ritzBasis`, `seededRandom` and `dotv` are exported in addition (no code change);
+// `onStep` reports the residuals that the search computes anyway.
 // The caller supplies the operator, e.g. shift-invert X -> (A + sigma B)^-1 B X with an LDL^T of la/ldlt.mjs (EO
 // vector-mode.mjs solveReal: Ritz value mu gives the pencil eigenvalue theta = sigma - 1 / mu).
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -92,7 +93,10 @@ export function blockArnoldi(N, op, o) {
       opVectors += nb;
       for (let c = 0; c < nb; c++) addVec(W[c], col + c);
       col += nb;
-      if (col >= o.nWant + b && ritz(H, ld, col, V, o, false).converged) {
+      if (col < o.nWant + b) continue;
+      const now = ritz(H, ld, col, V, o, false);
+      o.onStep?.(opVectors, now.ritzRes, now.mu);
+      if (now.converged) {
         converged = true;
         break;
       }
