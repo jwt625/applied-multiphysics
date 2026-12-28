@@ -6,6 +6,7 @@
 	import { resolve } from '$app/paths';
 	import PhysicsIcons from '../icons/PhysicsIcons.svelte';
 	import { resultTag, type CatalogEntry } from '../library/catalog';
+	import LevelTags from '../library/LevelTags.svelte';
 	import { cardAnchor } from '../library/groups';
 	import { abovePlate, defaultView, previewUrl, VIEWS, type PreviewEntry, type View } from './previews';
 
@@ -33,7 +34,7 @@
 		<div class="ti">{entry?.title ?? id}</div>
 		<div class="meta">
 			{#if entry && res}
-				<span class="tag {res.kind}">{res.text}</span>
+				<LevelTags result={res} />
 				<span class="sp"></span>
 				<span class="dm">{entry.dimension}</span>
 			{/if}
@@ -62,7 +63,7 @@
 	.plate { position: absolute; right: 3px; bottom: 3px; height: 20px; padding: 0 4px; display: inline-flex; align-items: center; background: color-mix(in srgb, var(--bg) 86%, transparent); border: 1px solid var(--line); }
 	.nopv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--na); font-size: 11px; }
 	.ti { padding: 4px 6px 0; font-weight: 600; line-height: 16px; overflow: hidden; display: -webkit-box; line-clamp: 2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-	/* a long result with a long dimension (within limits, refined; axisym) goes over two lines on a narrow card */
+	/* four levels with a long dimension (axisym) go over two lines on a narrow card */
 	.meta { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-height: 24px; padding: 3px 6px 5px; min-width: 0; white-space: nowrap; }
 	.dm { font: 10px var(--mono); color: var(--ink-3); flex: 0 0 auto; margin-left: auto; }
 	.sp { flex: 1 1 auto; }
@@ -73,6 +74,4 @@
 	.tabs button:disabled { opacity: 0.35; }
 	.play { position: absolute; right: 4px; top: 4px; height: 16px; padding: 0 5px; font: 10px/14px var(--mono); background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid var(--accent); color: var(--ink); }
 	.play:hover { background: var(--active); }
-	/* two cards side by side on the smallest phones: the longest result (35/36 within limits) and the dimension on one line */
-	@media (max-width: 380px) { .tag, .dm { letter-spacing: -0.5px; } }
 </style>

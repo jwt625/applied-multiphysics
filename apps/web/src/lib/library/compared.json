@@ -1,13 +1,74 @@
 {
+ "acoustic-duct": {"date": "2026-12-27", "rows": [
+  {"case":"AC-01","metric":"p_over_rho_c","form":"closed_form","reference":1,"unit":"1","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":1.0000092586383107},
+  {"case":"AC-01","metric":"p_over_rho_c_min","form":"closed_form","reference":1,"unit":"1","limit":{"rel":0.001,"after":"finest"},"gated":true,"computed":0.9999812434408643}
+ ]},
+ "anti-reflection-glass-wedges": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-02","metric":"R","form":"solver_ref","reference":0.0008944948810234924,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Reflectance","source":"own calculation with coupled waves on a staircase of slices","computed":0.000894689229530427},
+  {"case":"LIB-02","metric":"T","form":"solver_ref","reference":0.9991055051189787,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Transmittance, straight through","source":"own calculation with coupled waves on a staircase of slices","computed":0.9991053107704726}
+ ]},
+ "anti-reflection-quarter-wave-layer": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-01","metric":"R","form":"closed_form","reference":0.0009247829315070324,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Reflectance","source":"film formula for one layer between two media","computed":0.0009248068484959897},
+  {"case":"LIB-01","metric":"T","form":"closed_form","reference":0.999075217068493,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Transmittance","source":"film formula for one layer between two media","computed":0.9990751931515048}
+ ]},
  "au-air-spp": {"date": "2026-12-26", "rows": [
   {"case":"WO-80","metric":"neff_0","form":"closed_form","reference":1.0385307417985927,"unit":"1","limit":{"rel":0.000001},"gated":true,"computed":1.0385303274857423},
   {"case":"WO-80","metric":"kappaEff_0","form":"closed_form","reference":0.0030945733342417465,"unit":"1","limit":{"rel":0.00002},"gated":true,"computed":0.003094548309282567},
   {"case":"WO-80","metric":"Lprop_0","form":"closed_form","reference":0.000016959152948111287,"unit":"m","limit":{"rel":0.00002},"gated":true,"computed":0.000016959290093202533}
  ]},
+ "bimetal-strip": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-16","metric":"rise","form":"closed_form","reference":0.0000044257956158889,"unit":"m","limit":{"rel":0.1},"gated":false,"label":"Rise a quarter of the length from the centre","source":"S. Timoshenko, J. Opt. Soc. Am. 11(3), 233 (1925), bending of a bimetal strip","computed":0.000004425795593446852}
+ ]},
+ "box-acoustics": {"date": "2026-12-27", "rows": [
+  {"case":"AC-02","metric":"f_mode1","form":"closed_form","reference":171.5,"unit":"Hz","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":171.51581259136447},
+  {"case":"AC-02","metric":"f_mode2","form":"closed_form","reference":214.375,"unit":"Hz","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":214.42316301563994},
+  {"case":"AC-02","metric":"f_mode3","form":"closed_form","reference":274.53395167993335,"unit":"Hz","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":274.80692657296237},
+  {"case":"AC-02","metric":"f_mode4","form":"closed_form","reference":285.83333333333337,"unit":"Hz","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":286.0344847097722},
+  {"case":"AC-02","metric":"f_mode5","form":"closed_form","reference":333.3360833219897,"unit":"Hz","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":333.97938709896215},
+  {"case":"AC-02","metric":"f_mode6","form":"closed_form","reference":343,"unit":"Hz","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":343.47535023970903},
+  {"case":"AC-02","metric":"f_mode7","form":"closed_form","reference":357.2916666666667,"unit":"Hz","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":358.24501313447564},
+  {"case":"AC-02","metric":"f_mode8","form":"closed_form","reference":396.3200538320569,"unit":"Hz","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":397.92372625487775},
+  {"case":"AC-02","metric":"f_mode9","form":"closed_form","reference":404.48194103692686,"unit":"Hz","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":406.098018811107},
+  {"case":"AC-02","metric":"f_mode10","form":"closed_form","reference":428.75,"unit":"Hz","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":430.14699185437337}
+ ]},
+ "bragg-mirror-ports": {"date": "2026-12-27", "rows": [
+  {"case":"WO-71","metric":"S11_abs.l1300","form":"closed_form","reference":0.03948555355634186,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.03952389305865772},
+  {"case":"WO-71","metric":"S21_abs.l1300","form":"closed_form","reference":0.9992201414404887,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.9992186256654789},
+  {"case":"WO-71","metric":"S11_11_abs.l1300","form":"closed_form","reference":0.9505092188419783,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.9505124013674364},
+  {"case":"WO-71","metric":"S21_11_abs.l1300","form":"closed_form","reference":0.3106963548167449,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.3106866183883649},
+  {"case":"WO-71","metric":"S11_abs.l1450","form":"closed_form","reference":0.9372302751219261,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.9372323709815471},
+  {"case":"WO-71","metric":"S21_abs.l1450","form":"closed_form","reference":0.34871107151175873,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.3487054384208456},
+  {"case":"WO-71","metric":"S11_11_abs.l1450","form":"closed_form","reference":0.980785968546881,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.9807859555793593},
+  {"case":"WO-71","metric":"S21_11_abs.l1450","form":"closed_form","reference":0.1950868624524896,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.19508692764572225},
+  {"case":"WO-71","metric":"S11_abs.l1550","form":"closed_form","reference":0.9596613733609889,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.9596618956496707},
+  {"case":"WO-71","metric":"S21_abs.l1550","form":"closed_form","reference":0.2811584046029936,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.28115662189970797},
+  {"case":"WO-71","metric":"S11_11_abs.l1550","form":"closed_form","reference":0.9488188074549496,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.9488178528241236},
+  {"case":"WO-71","metric":"S21_11_abs.l1550","form":"closed_form","reference":0.3158209470883264,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.3158238150649855},
+  {"case":"WO-71","metric":"S11_abs.l1700","form":"closed_form","reference":0.9159056592571065,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.9159055525488498},
+  {"case":"WO-71","metric":"S21_abs.l1700","form":"closed_form","reference":0.40139360151951214,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.4013938450078472},
+  {"case":"WO-71","metric":"S11_11_abs.l1700","form":"closed_form","reference":0.0811066902926392,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.08111921560700956},
+  {"case":"WO-71","metric":"S21_11_abs.l1700","form":"closed_form","reference":0.9967054252836058,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.9967044059595876},
+  {"case":"WO-71","metric":"S11_abs.l1850","form":"closed_form","reference":0.4956973801330801,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.49569407590158043},
+  {"case":"WO-71","metric":"S21_abs.l1850","form":"closed_form","reference":0.8684953122091108,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.868497198104907},
+  {"case":"WO-71","metric":"S11_11_abs.l1850","form":"closed_form","reference":0.47420456050757104,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.47420251996830004},
+  {"case":"WO-71","metric":"S21_11_abs.l1850","form":"closed_form","reference":0.8804146947852597,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.8804157938472604},
+  {"case":"WO-71","metric":"R_quarter_wave","form":"closed_form","reference":0.9209499515210993,"unit":"1","limit":{"abs":0.0001},"gated":true,"computed":0.9209509539619195}
+ ]},
+ "bump-array-thermal": {"date": "2026-12-27", "rows": [
+  {"case":"PK-08","metric":"R_bump","form":"closed_form","reference":230.11448819672614,"unit":"K/W","limit":{},"gated":true,"bounds":[230.11448819672614,234.77029591742894],"computed":233.65500549379303}
+ ]},
+ "chip-warpage-2d": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-17","metric":"bow_interposer","form":"closed_form","reference":0.00016283345014724668,"unit":"m","limit":{"rel":0.1},"gated":false,"label":"Bow over the interposer","source":"laminate theory, every layer as long as the interposer","computed":0.00016275053766786826},
+  {"case":"LIB-17","metric":"warpage","form":"paper_sim","reference":0.00033528,"unit":"m","limit":{"rel":0.1},"gated":false,"label":"Bow over the substrate","source":"ECTC 2011, doi 10.1109/ECTC.2011.5898527, Table 3, p.3","computed":0.0002806441352313035}
+ ]},
  "coax-line": {"date": "2026-12-26", "rows": [
   {"case":"EM-01","metric":"C_per_m","form":"closed_form","reference":9.325647296352574e-11,"unit":"F/m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":9.326575360089758e-11},
   {"case":"EM-01","metric":"L_per_m","form":"closed_form","reference":2.505525936659925e-7,"unit":"H/m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":2.5052766181583804e-7},
   {"case":"EM-01","metric":"Z0","form":"closed_form","reference":51.83343117009897,"unit":"Ohm","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":51.82827335747377}
+ ]},
+ "coil-current-crowding": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-08","metric":"Rdc","form":"closed_form","reference":0.014230013954937844,"unit":"ohm","limit":{"rel":0.1},"gated":false,"label":"Direct-current resistance","source":"exact resistance of ten rings of round wire","computed":0.014230015427864702},
+  {"case":"LIB-08","metric":"L","form":"closed_form","reference":0.00000249540820254353,"unit":"H","limit":{"rel":0.1},"gated":false,"label":"Inductance, 100 Hz","source":"Maxwell, mutual inductance of two circles, and the ring formula","computed":0.0000024936769691327264}
  ]},
  "coplanar-rings": {"date": "2026-12-26", "rows": [
   {"case":"EM-03","metric":"M_ab_filament_exact","form":"closed_form","reference":1.981369687046371e-12,"unit":"H","limit":{"rel":0.005,"after":"richardson"},"gated":true,"computed":1.9825928651892247e-12},
@@ -27,7 +88,15 @@
   {"case":"PK-04","metric":"C_per_m","form":"closed_form","reference":1.7424864125360854e-10,"unit":"F/m","limit":{"rel":0.002,"after":"richardson"},"gated":false,"computed":1.7489875422356508e-10},
   {"case":"PK-04","metric":"Z0","form":"closed_form","reference":48.025280852647896,"unit":"Ohm","limit":{"rel":0.002,"after":"richardson"},"gated":false,"computed":47.85986339301425}
  ]},
- "cylinder-cavity-axisym": {"date": "2026-12-26", "rows": [
+ "cylinder-cavity": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-22","metric":"f_TM010","form":"closed_form","reference":2903636072.3343897,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency TM010","source":"D. M. Pozar, Microwave Engineering, ch. 6, circular cavity","computed":2903628765.752348},
+  {"case":"LIB-22","metric":"f_TE111","form":"closed_form","reference":2922197191.014636,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency TE111","source":"D. M. Pozar, Microwave Engineering, ch. 6, circular cavity","computed":2922254643.1588006},
+  {"case":"LIB-22","metric":"f_TM011","form":"closed_form","reference":3468175212.9848056,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency TM011","source":"D. M. Pozar, Microwave Engineering, ch. 6, circular cavity","computed":3468175103.0904903},
+  {"case":"LIB-22","metric":"f_TE211","form":"closed_form","reference":4146881712.463177,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency TE211","source":"D. M. Pozar, Microwave Engineering, ch. 6, circular cavity","computed":4147060221.7609024},
+  {"case":"LIB-22","metric":"f_TM110","form":"closed_form","reference":4626480967.847846,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency TM110","source":"D. M. Pozar, Microwave Engineering, ch. 6, circular cavity","computed":4626328092.136085},
+  {"case":"LIB-22","metric":"Q_d","form":"closed_form","reference":2500,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Quality factor from dielectric loss","source":"D. M. Pozar, Microwave Engineering, ch. 6, circular cavity","computed":2499.999999999981}
+ ]},
+ "cylinder-cavity-axisym": {"date": "2026-12-27", "rows": [
   {"case":"RF-21","metric":"f_TM010","form":"closed_form","reference":2903636072.3343897,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":2903646292.9093084},
   {"case":"RF-21","metric":"f_TE111","form":"closed_form","reference":2922197191.014636,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":2922392957.6659765},
   {"case":"RF-21","metric":"f_TM011","form":"closed_form","reference":3468175212.9848056,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":3468173423.3063207},
@@ -35,10 +104,58 @@
   {"case":"RF-21","metric":"f_TE211","form":"closed_form","reference":4146881712.463177,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":4147055781.6593695},
   {"case":"RF-21","metric":"f_TE011","form":"closed_form","reference":5000146299.18556,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":5002059646.547783}
  ]},
+ "cylinder-cavity-qd": {"date": "2026-12-27", "rows": [
+  {"case":"RF-21","metric":"Q_dielectric","form":"closed_form","reference":2500,"unit":"1","limit":{"rel":0.001},"gated":false,"computed":2499.9999999999955}
+ ]},
+ "dealii-step7": {"date": "2026-12-27", "rows": [
+  {"case":"TR-61","metric":"H1_error_rate_Q2_global_refinement","form":"solver_ref","reference":2,"unit":"1","limit":{"min":1.9},"gated":true,"computed":1.9366333442559915}
+ ]},
+ "dealii-step7-linear": {"date": "2026-12-27", "rows": [
+  {"case":"TR-61","metric":"L2_error_rate_Q1_global_refinement","form":"solver_ref","reference":2,"unit":"1","limit":{"min":1.9},"gated":true,"computed":1.9498019274924545}
+ ]},
+ "devsim-diode-1d": {"date": "2026-12-27", "rows": [
+  {"case":"SC-02","metric":"J_0.1V","form":"solver_ref","reference":1.2058397864588948e-7,"unit":"A/cm^2","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":1.202512598797539e-7},
+  {"case":"SC-02","metric":"J_0.2V","form":"solver_ref","reference":0.0000011409262260730073,"unit":"A/cm^2","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.0000011383929228809131},
+  {"case":"SC-02","metric":"J_0.3V","form":"solver_ref","reference":0.000015926642725545277,"unit":"A/cm^2","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.00001591303400801298},
+  {"case":"SC-02","metric":"J_0.4V","form":"solver_ref","reference":0.00044873765743527424,"unit":"A/cm^2","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.0004487280334639683},
+  {"case":"SC-02","metric":"J_0.5V","form":"solver_ref","reference":0.01815474923638956,"unit":"A/cm^2","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.018157501551271542}
+ ]},
+ "die-warpage-3d": {"date": "2026-12-27", "rows": [
+  {"case":"PK-06","metric":"w_curv","form":"closed_form","reference":-2.066799464719502,"unit":"1/m","limit":{"rel":0.002},"gated":true,"computed":-2.066957365328776}
+ ]},
+ "dispersion-reactor": {"date": "2026-12-27", "rows": [
+  {"case":"TR-01","metric":"pfr.C_L_over_C0","form":"closed_form","reference":0.36787944117144233,"unit":"1","limit":{"rel":0.0001},"gated":true,"computed":0.3678794410189651},
+  {"case":"TR-01","metric":"danckwerts.C_L_over_C0_Pe1","form":"closed_form","reference":0.4676558815014362,"unit":"1","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.4676558814992193},
+  {"case":"TR-01","metric":"danckwerts.C_L_over_C0_Pe10","form":"closed_form","reference":0.39726677330612664,"unit":"1","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.3972667732794974},
+  {"case":"TR-01","metric":"danckwerts.C_L_over_C0_Pe100","form":"closed_form","reference":0.3714684754448058,"unit":"1","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.37146847541561356},
+  {"case":"TR-01","metric":"danckwerts.C_0_over_C0_Pe1","form":"closed_form","reference":0.6534539341427144,"unit":"1","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.6534539341464177},
+  {"case":"TR-01","metric":"danckwerts.C_0_over_C0_Pe10","form":"closed_form","reference":0.9160803886574499,"unit":"1","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.9160803880688059},
+  {"case":"TR-01","metric":"danckwerts.C_0_over_C0_Pe100","form":"closed_form","reference":0.9901951359278482,"unit":"1","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.9901951290877583}
+ ]},
  "eddy-hollow-cylinder": {"date": "2026-12-27", "rows": [
   {"case":"EM-05","metric":"By_center_re","form":"closed_form","reference":-0.0018439155993120807,"unit":"T","limit":{"abs":0.000042,"after":"richardson"},"gated":true,"computed":-0.0018441187165165983},
   {"case":"EM-05","metric":"By_center_im","form":"closed_form","reference":-0.021044761843139963,"unit":"T","limit":{"abs":0.000042,"after":"richardson"},"gated":true,"computed":-0.021046733782198433},
   {"case":"EM-05","metric":"loss_per_length","form":"closed_form","reference":9151.78562574126,"unit":"W/m","limit":{"rel":0.002,"after":"richardson"},"gated":true,"computed":9153.643144640459}
+ ]},
+ "egg-in-changing-water": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-06","metric":"amplitude","form":"closed_form","reference":9.11309890663521,"unit":"K","limit":{"rel":0.1},"gated":false,"label":"Temperature swing at the centre, 1 mHz","source":"exact solution of two concentric spheres","computed":9.113075537663303},
+  {"case":"LIB-06","metric":"lag","form":"closed_form","reference":0.34730336969049574,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Lag of the centre in periods, 1 mHz","source":"exact solution of two concentric spheres","computed":0.3473034684606344}
+ ]},
+ "floquet-slab-oblique": {"date": "2026-12-27", "rows": [
+  {"case":"WO-92","metric":"r_abs","form":"closed_form","reference":0.3993193462251691,"unit":"1","limit":{"rel":0.0005},"gated":true,"computed":0.39931657873074766},
+  {"case":"WO-92","metric":"tau_abs","form":"closed_form","reference":0.9168118998629454,"unit":"1","limit":{"rel":0.0005},"gated":true,"computed":0.9168139651132572}
+ ]},
+ "gaas-microdisk-om": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-13","metric":"f_rbm1","form":"paper_sim","reference":1375000000,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency of the first breathing mode","source":"C. Baker et al., Photoelastic coupling in gallium arsenide optomechanical disk resonators, Opt. Express 22, 14072 (2014), Table 3, p.11","computed":1375398741.3093708},
+  {"case":"LIB-13","metric":"g0_mb","form":"paper_sim","reference":211676.0743122208,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Vacuum coupling rate, moving boundary","source":"C. Baker et al., Photoelastic coupling in gallium arsenide optomechanical disk resonators, Opt. Express 22, 14072 (2014), Table 3, p.11","computed":206240.17494179483},
+  {"case":"LIB-13","metric":"g0_pe","form":"paper_sim","reference":192577.48114119336,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Vacuum coupling rate, photoelastic","source":"C. Baker et al., Photoelastic coupling in gallium arsenide optomechanical disk resonators, Opt. Express 22, 14072 (2014), Table 3, p.11","computed":168019.30933573813}
+ ]},
+ "glass-disc-two-wires": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-03","metric":"width_glass","form":"closed_form","reference":0.00000617515411131167,"unit":"m","limit":{"rel":0.1},"gated":false,"label":"Total scattering width, disc and wires","source":"exact series of cylinder waves about every body","computed":0.000006177911241501293},
+  {"case":"LIB-03","metric":"width_wires","form":"closed_form","reference":2.978038792534145e-7,"unit":"m","limit":{"rel":0.1},"gated":false,"label":"Total scattering width, wires alone","source":"exact series of cylinder waves about every body","computed":2.97717503821541e-7}
+ ]},
+ "hadley-rib-wo02": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-23","metric":"n_eff","form":"paper_sim","reference":3.412492,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Effective index of the first mode","source":"G. R. Hadley, J. Lightwave Technol. 20(7), 1219-1231 (2002), as tabulated in the femwell benchmarks","computed":3.4124919630180264}
  ]},
  "hadley-square-core": {"date": "2026-12-26", "rows": [
   {"case":"WO-41","metric":"n_eff_A","form":"paper_sim","reference":1.27627404,"unit":"1","limit":{"abs":1e-7,"after":"richardson"},"gated":true,"computed":1.2762799367761128}
@@ -46,19 +163,42 @@
  "hadley-square-hole": {"date": "2026-12-26", "rows": [
   {"case":"WO-41","metric":"n_eff_C","form":"paper_sim","reference":1.387926425,"unit":"1","limit":{"abs":1e-7,"after":"richardson"},"gated":true,"computed":1.3879368756312698}
  ]},
+ "heat-plate-fin": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-19","metric":"T_E","form":"closed_form","reference":18.253756537134215,"unit":"degC","limit":{"rel":0.1},"gated":false,"label":"Temperature at point E","source":"exact series for NAFEMS test T4","computed":18.254144114967687}
+ ]},
  "heated-wire": {"date": "2026-12-26", "rows": [
   {"case":"CP-03","metric":"T_center","form":"closed_form","reference":488.6719453208466,"unit":"K","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":488.67194532090963},
   {"case":"CP-03","metric":"T_surface","form":"closed_form","reference":487.5105902777777,"unit":"K","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":487.5105902777039}
+ ]},
+ "helmholtz-coil": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-21","metric":"B_center","form":"closed_form","reference":0.000008991762854544924,"unit":"T","limit":{"rel":0.1},"gated":false,"label":"Flux density at the centre","source":"Biot-Savart law for two rings","computed":0.00000898305903735815}
  ]},
  "helmholtz-em04": {"date": "2026-12-26", "rows": [
   {"case":"EM-04","metric":"B_center","form":"closed_form","reference":0.000008991762854544924,"unit":"T","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.000008991684762515104},
   {"case":"EM-04","metric":"Bz_probe","form":"closed_form","reference":0.000008997411609377491,"unit":"T","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.000008997286572097838},
   {"case":"EM-04","metric":"Br_probe","form":"closed_form","reference":-8.351160092130362e-9,"unit":"T","limit":{"abs":9e-10},"gated":true,"computed":-8.287794132570829e-9}
  ]},
+ "hot-arm-actuator": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-15","metric":"tip","form":"paper_sim","reference":0.000027,"unit":"m","limit":{"rel":0.1},"gated":false,"label":"Deflection of the tip","source":"N. D. Mankame, G. K. Ananthasuresh, J. Micromech. Microeng. 11(5), 452-462 (2001), Fig. 5, p.458, as given in the public verification problem VM223","computed":0.00000771855127083419}
+ ]},
+ "hybrid-bond-pad": {"date": "2026-12-27", "rows": [
+  {"case":"PK-09","metric":"uz_pad_wide","form":"closed_form","reference":2.9110941671925854,"unit":"nm","limit":{"rel":0.001},"gated":true,"computed":2.9104644271419473},
+  {"case":"PK-09","metric":"uz_ox_wide","form":"closed_form","reference":-0.2910705030340339,"unit":"nm","limit":{"rel":0.001},"gated":true,"computed":-0.2910726322612327}
+ ]},
+ "interposer-thermal-3d": {"date": "2026-12-27", "rows": [
+  {"case":"PK-05","metric":"dT_mean","form":"closed_form","reference":1.1331206844837498,"unit":"K","limit":{},"gated":true,"bounds":[1.1331206844837498,1.321863347389528],"computed":1.3178743759758333}
+ ]},
+ "joule-wire": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-25","metric":"T_center","form":"closed_form","reference":488.6719453208466,"unit":"K","limit":{"rel":0.1},"gated":false,"label":"Temperature at the axis","source":"exact solution of a uniformly heated wire with convection","computed":488.67194532094715},
+  {"case":"LIB-25","metric":"T_surface","form":"closed_form","reference":487.5105902777777,"unit":"K","limit":{"rel":0.1},"gated":false,"label":"Temperature at the surface","source":"exact solution of a uniformly heated wire with convection","computed":487.5105902776951}
+ ]},
  "kirsch-exact": {"date": "2026-12-26", "rows": [
   {"case":"SM-01","metric":"syy_hole_side","form":"closed_form","reference":-100000000,"unit":"Pa","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":-100182773.84861265},
   {"case":"SM-01","metric":"ux_at_L_0","form":"closed_form","reference":0.000025660875000000005,"unit":"m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.00002566080466766976},
   {"case":"SM-01","metric":"uy_at_0_L","form":"closed_form","reference":-0.000007835875,"unit":"m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":-0.00000783580580264786}
+ ]},
+ "kirsch-plate": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-20","metric":"K_t","form":"closed_form","reference":3,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Stress concentration at the hole","source":"Kirsch solution of a hole in an endless plate","computed":3.021233775361685}
  ]},
  "lame-cylinder": {"date": "2026-12-26", "rows": [
   {"case":"SM-21","metric":"DX_A","form":"closed_form","reference":0.000059000000000000004,"unit":"m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.00005899987333129687},
@@ -73,6 +213,27 @@
   {"case":"WO-81","metric":"neff_0","form":"solver_ref","reference":2.412372039,"unit":"1","limit":{"abs":0.00015},"gated":true,"computed":2.412445796606479},
   {"case":"WO-81","metric":"kappaEff_0","form":"solver_ref","reference":2.9134801e-8,"unit":"1","limit":{"rel":0.003},"gated":true,"computed":2.910299116133143e-8}
  ]},
+ "meep-ring": {"date": "2026-12-27", "rows": [
+  {"case":"WO-05","metric":"f1","form":"closed_form","reference":0.11819169373401972,"unit":"1 (c/a)","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":0.11819409452447276},
+  {"case":"WO-05","metric":"f2","form":"closed_form","reference":0.14743103286733042,"unit":"1 (c/a)","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":0.1474376192259369},
+  {"case":"WO-05","metric":"f3","form":"closed_form","reference":0.1757793737226367,"unit":"1 (c/a)","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":0.17579318795069696},
+  {"case":"WO-05","metric":"Q1","form":"closed_form","reference":77.25539747710403,"unit":"1","limit":{"rel":0.01,"after":"richardson"},"gated":true,"computed":77.24952654468014},
+  {"case":"WO-05","metric":"Q2","form":"closed_form","reference":343.9164578371421,"unit":"1","limit":{"rel":0.01,"after":"richardson"},"gated":true,"computed":343.7121549947455},
+  {"case":"WO-05","metric":"Q3","form":"closed_form","reference":1634.2055851261723,"unit":"1","limit":{"rel":0.01,"after":"richardson"},"gated":true,"computed":1632.3740617944816},
+  {"case":"WO-05","metric":"meep_f1","form":"solver_ref","reference":0.118101575043663,"unit":"1 (c/a)","limit":{"rel":0.005,"after":"richardson"},"gated":false,"computed":0.11819409452447276},
+  {"case":"WO-05","metric":"meep_f2","form":"solver_ref","reference":0.147162555528154,"unit":"1 (c/a)","limit":{"rel":0.005,"after":"richardson"},"gated":false,"computed":0.1474376192259369},
+  {"case":"WO-05","metric":"meep_f3","form":"solver_ref","reference":0.175246750722663,"unit":"1 (c/a)","limit":{"rel":0.005,"after":"richardson"},"gated":false,"computed":0.17579318795069696},
+  {"case":"WO-05","metric":"meep_Q1","form":"solver_ref","reference":80.683059081382,"unit":"1","limit":{"rel":0.2},"gated":false,"computed":77.24952654468014},
+  {"case":"WO-05","metric":"meep_Q2","form":"solver_ref","reference":316.29272471914,"unit":"1","limit":{"rel":0.2},"gated":false,"computed":343.7121549947455},
+  {"case":"WO-05","metric":"meep_Q3","form":"solver_ref","reference":1677.48461212767,"unit":"1","limit":{"rel":0.2},"gated":false,"computed":1632.3740617944816}
+ ]},
+ "micro-coax-lgeom": {"date": "2026-12-27", "rows": [
+  {"case":"EM-61","metric":"L_geom","form":"closed_form","reference":9.631782433335777e-12,"unit":"H","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":9.63082303358255e-12}
+ ]},
+ "micro-coax-superconducting": {"date": "2026-12-27", "rows": [
+  {"case":"EM-61","metric":"L_total_london","form":"closed_form","reference":3.0366972281914867e-11,"unit":"H","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":3.036603883364467e-11},
+  {"case":"EM-61","metric":"L_kin","form":"closed_form","reference":2.0735189848579086e-11,"unit":"H","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":2.0735209585779002e-11}
+ ]},
  "microstrip-rdl": {"date": "2026-12-26", "rows": [
   {"case":"PK-03","metric":"L_per_m","form":"closed_form","reference":4.217046220822712e-7,"unit":"H/m","limit":{"rel":0.0005,"after":"richardson"},"gated":true,"computed":4.2104184601385247e-7},
   {"case":"PK-03","metric":"C_per_m","form":"closed_form","reference":5.850518060257958e-11,"unit":"F/m","limit":{"rel":0.003,"after":"richardson"},"gated":true,"computed":5.867078676032603e-11},
@@ -83,6 +244,14 @@
   {"case":"PK-07","metric":"L_per_m_hj","form":"closed_form","reference":3.7943578805275754e-7,"unit":"H/m","limit":{"rel":0.003,"after":"richardson"},"gated":false,"computed":3.796821650101729e-7},
   {"case":"PK-07","metric":"C_per_m","form":"closed_form","reference":6.229108951576161e-11,"unit":"F/m","limit":{"rel":0.003,"after":"richardson"},"gated":false,"computed":6.240797979429138e-11},
   {"case":"PK-07","metric":"Z0","form":"closed_form","reference":78.04699419634427,"unit":"Ohm","limit":{"rel":0.003,"after":"richardson"},"gated":false,"computed":77.99917991048433}
+ ]},
+ "mmi-1x2-splitter": {"date": "2026-12-27", "rows": [
+  {"case":"WO-72","metric":"S11_abs.l1500","form":"solver_ref","reference":0.1616203905168214,"unit":"1","limit":{"abs":0.002},"gated":true,"computed":0.16169586330795996},
+  {"case":"WO-72","metric":"S21_abs.l1500","form":"solver_ref","reference":0.6725067206626175,"unit":"1","limit":{"abs":0.002},"gated":true,"computed":0.672558362295749},
+  {"case":"WO-72","metric":"S11_abs.l1550","form":"solver_ref","reference":0.16278204976625635,"unit":"1","limit":{"abs":0.002},"gated":true,"computed":0.16349104291524522},
+  {"case":"WO-72","metric":"S21_abs.l1550","form":"solver_ref","reference":0.6645358332834876,"unit":"1","limit":{"abs":0.002},"gated":true,"computed":0.6643323939827263},
+  {"case":"WO-72","metric":"S11_abs.l1600","form":"solver_ref","reference":0.035182329931824664,"unit":"1","limit":{"abs":0.002},"gated":true,"computed":0.03421456542238718},
+  {"case":"WO-72","metric":"S21_abs.l1600","form":"solver_ref","reference":0.6511131848576166,"unit":"1","limit":{"abs":0.002},"gated":true,"computed":0.6502447786728456}
  ]},
  "nafems-le1": {"date": "2026-12-26", "rows": [
   {"case":"SM-02","metric":"sigma_yy_D","form":"benchmark","reference":92700000,"unit":"Pa","limit":{"rel":0.01,"after":"richardson"},"gated":true,"computed":92666016.77104305}
@@ -108,8 +277,47 @@
   {"case":"HT-01","metric":"T_E","form":"closed_form","reference":18.253756537134215,"unit":"degC","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":18.258742525781088},
   {"case":"HT-01","metric":"T_E_nafems","form":"benchmark","reference":18.3,"unit":"degC","limit":{"abs":0.05},"gated":false,"computed":18.258742525781088}
  ]},
+ "open-ring-resonator": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-10","metric":"f","form":"closed_form","reference":189090795908306.22,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Resonance frequency","source":"exact complex resonance of a ring (Bessel and Hankel functions)","computed":189104471656056.28},
+  {"case":"LIB-10","metric":"Q","form":"closed_form","reference":33189.80204593147,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Quality factor","source":"exact complex resonance of a ring (Bessel and Hankel functions)","computed":33168.964290653865}
+ ]},
+ "pec-post-scattering": {"date": "2026-12-27", "rows": [
+  {"case":"RF-70","metric":"sigma2d_back","form":"closed_form","reference":0.04919482341547991,"unit":"m","limit":{"rel":0.0003},"gated":true,"computed":0.04918965214009676},
+  {"case":"RF-70","metric":"sigma2d_fwd","form":"closed_form","reference":0.3158385445243406,"unit":"m","limit":{"rel":0.0003},"gated":true,"computed":0.3158276669876061},
+  {"case":"RF-70","metric":"sigma2d_total","form":"closed_form","reference":0.07370830329756312,"unit":"m","limit":{"rel":0.0003},"gated":true,"computed":0.07370407382293405}
+ ]},
+ "phc-square-rods-bands": {"date": "2026-12-27", "rows": [
+  {"case":"WO-90","metric":"gap_lower","form":"solver_ref","reference":0.2806643916748245,"unit":"1 (c/a)","limit":{"rel":0.0001},"gated":true,"computed":0.2806622982423247},
+  {"case":"WO-90","metric":"gap_upper","form":"solver_ref","reference":0.4171623956235006,"unit":"1 (c/a)","limit":{"rel":0.0001},"gated":true,"computed":0.41716436787502137},
+  {"case":"WO-90","metric":"pwe_limit_lower","form":"solver_ref","reference":0.28066224255525063,"unit":"1 (c/a)","limit":{"rel":0.0001},"gated":false,"computed":0.2806622982423247},
+  {"case":"WO-90","metric":"pwe_limit_upper","form":"solver_ref","reference":0.4171631976452128,"unit":"1 (c/a)","limit":{"rel":0.0001},"gated":false,"computed":0.41716436787502137},
+  {"case":"WO-91","metric":"band3_X","form":"solver_ref","reference":0.5567808792658177,"unit":"1 (c/a)","limit":{"abs":0.0002},"gated":true,"computed":0.5567822505814412},
+  {"case":"WO-91","metric":"band8_X","form":"solver_ref","reference":1.026297630736537,"unit":"1 (c/a)","limit":{"abs":0.0002},"gated":true,"computed":1.0263863288784671},
+  {"case":"WO-91","metric":"band3_M","form":"solver_ref","reference":0.49587448973300735,"unit":"1 (c/a)","limit":{"abs":0.0002},"gated":true,"computed":0.4958732784158295},
+  {"case":"WO-91","metric":"band8_M","form":"solver_ref","reference":0.8798524657825496,"unit":"1 (c/a)","limit":{"abs":0.0002},"gated":true,"computed":0.8798814176813577}
+ ]},
+ "phc-triangular-rods-bands": {"date": "2026-12-27", "rows": [
+  {"case":"WO-93","metric":"gap_lower","form":"solver_ref","reference":0.27442033227152357,"unit":"1 (c/a)","limit":{"rel":0.0001},"gated":true,"computed":0.27441899241458717},
+  {"case":"WO-93","metric":"gap_upper","form":"solver_ref","reference":0.4452180074121474,"unit":"1 (c/a)","limit":{"rel":0.0001},"gated":true,"computed":0.44521889886132937}
+ ]},
  "pn-junction": {"date": "2026-12-27", "rows": [
   {"case":"SC-01","metric":"E_max_PB_0V.epsr11.7","form":"closed_form","reference":37323514.516489305,"unit":"V/m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":37490363.16766497}
+ ]},
+ "poisson-square": {"date": "2026-12-27", "rows": [
+  {"case":"HT-61","metric":"u_max","form":"closed_form","reference":0.07367135328352661,"unit":"1","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":0.07367098736068937}
+ ]},
+ "pzt4-cube": {"date": "2026-12-27", "rows": [
+  {"case":"CP-06","metric":"f1_short","form":"paper_measured","reference":66560,"unit":"Hz","limit":{"rel":0.03},"gated":true,"computed":65101.4647224059},
+  {"case":"CP-06","metric":"f2_short","form":"paper_measured","reference":88010,"unit":"Hz","limit":{"rel":0.03},"gated":true,"computed":88146.25503627997},
+  {"case":"CP-06","metric":"f1_open","form":"paper_measured","reference":81590,"unit":"Hz","limit":{"rel":0.03},"gated":true,"computed":79810.04134417075},
+  {"case":"CP-06","metric":"f2_open","form":"paper_measured","reference":93410,"unit":"Hz","limit":{"rel":0.03},"gated":true,"computed":93584.27155767096}
+ ]},
+ "ring-resonator-bus": {"date": "2026-12-27", "rows": [
+  {"case":"WO-73","metric":"lam24_iso.L0","form":"closed_form","reference":1.531026170636794,"unit":"um","limit":{"abs":0.000678},"gated":false,"computed":1.530398434114006},
+  {"case":"WO-73","metric":"drop24.L0","form":"closed_form","reference":1,"unit":"1","limit":{"abs":0.001},"gated":true,"computed":0.9999466607506257},
+  {"case":"WO-73","metric":"lam23_iso.L0","form":"closed_form","reference":1.5846399581368178,"unit":"um","limit":{"abs":0.0009384},"gated":false,"computed":1.5838415037391764},
+  {"case":"WO-73","metric":"drop23.L0","form":"closed_form","reference":1,"unit":"1","limit":{"abs":0.001},"gated":true,"computed":0.9999099284672478},
+  {"case":"WO-73","metric":"fsr.L0","form":"closed_form","reference":0.05361378750002377,"unit":"um","limit":{"rel":0.01},"gated":true,"computed":0.05344306962517029}
  ]},
  "semi-infinite-convection": {"date": "2026-12-26", "rows": [
   {"case":"HT-04","metric":"T_x0.0223_t2000","form":"closed_form","reference":140.41883083582596,"unit":"degC","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":140.4188270862398},
@@ -121,11 +329,39 @@
   {"case":"WO-84","metric":"neff_0","form":"solver_ref","reference":2.459162628532339,"unit":"1","limit":{"abs":0.005},"gated":false,"computed":2.459713645365341},
   {"case":"WO-84","metric":"neff_1","form":"solver_ref","reference":2.43821523251537,"unit":"1","limit":{"abs":0.005},"gated":false,"computed":2.439356597479018}
  ]},
+ "si-grating-coupler-2d": {"date": "2026-12-27", "rows": [
+  {"case":"WO-74","metric":"neff_1_0","form":"closed_form","reference":2.824653303065373,"unit":"1","limit":{"abs":0.00003},"gated":true,"computed":2.8246421014757233},
+  {"case":"WO-74","metric":"up_1540","form":"paper_sim","reference":0.4505658466193774,"unit":"1","limit":{"abs":0.03},"gated":false,"computed":0.46408638845937095},
+  {"case":"WO-74","metric":"up_1550","form":"paper_sim","reference":0.45775217679039204,"unit":"1","limit":{"abs":0.03},"gated":false,"computed":0.47118650949701596},
+  {"case":"WO-74","metric":"up_1570","form":"paper_sim","reference":0.4672483988020899,"unit":"1","limit":{"abs":0.03},"gated":false,"computed":0.48280132816998705},
+  {"case":"WO-74","metric":"up_1600","form":"paper_sim","reference":0.46134534187589926,"unit":"1","limit":{"abs":0.03},"gated":false,"computed":0.48727168462291454},
+  {"case":"WO-74","metric":"up_1610","form":"paper_sim","reference":0.45107915591730685,"unit":"1","limit":{"abs":0.03},"gated":false,"computed":0.4805300841387048}
+ ]},
+ "si-microheater-to": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-14","metric":"P_pi","form":"paper_measured","reference":0.0085,"unit":"W","limit":{"rel":0.1},"gated":false,"label":"Power for half a wave","source":"X. Wang et al., IEEE Photon. Technol. Lett. 32(19), 1281-1284 (2020), p.1284","computed":0.009435160252567838}
+ ]},
+ "si-nanowire-scattering": {"date": "2026-12-27", "rows": [
+  {"case":"WO-70","metric":"sigma2d_back_0","form":"closed_form","reference":0.0000023262012633818898,"unit":"m","limit":{"rel":0.003},"gated":true,"computed":0.0000023289028488018895},
+  {"case":"WO-70","metric":"sigma2d_fwd_0","form":"closed_form","reference":0.000004109946893770991,"unit":"m","limit":{"rel":0.003},"gated":true,"computed":0.000004116965533266775},
+  {"case":"WO-70","metric":"sigma2d_total_0","form":"closed_form","reference":0.0000013256057526254633,"unit":"m","limit":{"rel":0.003},"gated":true,"computed":0.0000013272802618354892},
+  {"case":"WO-70","metric":"sigma2d_back_1","form":"closed_form","reference":6.357128537461542e-7,"unit":"m","limit":{"rel":0.003},"gated":true,"computed":6.356512148552293e-7},
+  {"case":"WO-70","metric":"sigma2d_fwd_1","form":"closed_form","reference":0.0000019770254456927774,"unit":"m","limit":{"rel":0.003},"gated":true,"computed":0.0000019770692357667486},
+  {"case":"WO-70","metric":"sigma2d_total_1","form":"closed_form","reference":9.230037447158105e-7,"unit":"m","limit":{"rel":0.003},"gated":true,"computed":9.229869988013251e-7},
+  {"case":"WO-70","metric":"sigma2d_back_2","form":"closed_form","reference":0.000004798910921145984,"unit":"m","limit":{"rel":0.003},"gated":true,"computed":0.000004798072045834567},
+  {"case":"WO-70","metric":"sigma2d_fwd_2","form":"closed_form","reference":0.000009428617461141775,"unit":"m","limit":{"rel":0.003},"gated":true,"computed":0.000009425302685838201},
+  {"case":"WO-70","metric":"sigma2d_total_2","form":"closed_form","reference":0.000003231449823207996,"unit":"m","limit":{"rel":0.003},"gated":true,"computed":0.00000323089306075587}
+ ]},
+ "si-rib-waveguide": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-24","metric":"n_eff","form":"paper_sim","reference":3.412126,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Effective index of the first mode","source":"G. R. Hadley, J. Lightwave Technol. 20(7), 1219-1231 (2002), as tabulated in the femwell benchmarks","computed":3.412125347986991}
+ ]},
  "si-slab-te0": {"date": "2026-12-26", "rows": [
   {"case":"WO-01","metric":"neff_TE0","form":"closed_form","reference":2.8494894672390987,"unit":"1","limit":{"rel":0.000001,"after":"richardson"},"gated":true,"computed":2.849488278890971}
  ]},
  "si-slab-tm0": {"date": "2026-12-26", "rows": [
   {"case":"WO-01","metric":"neff_TM0","form":"closed_form","reference":2.054618547456925,"unit":"1","limit":{"rel":0.000001,"after":"richardson"},"gated":true,"computed":2.0546163093288743}
+ ]},
+ "si-slot-slab": {"date": "2026-12-27", "rows": [
+  {"case":"WO-88","metric":"neff_0","form":"closed_form","reference":2.32899031346649,"unit":"1","limit":{"abs":0.000002},"gated":true,"computed":2.328989358434143}
  ]},
  "si-strip-te0": {"date": "2026-12-26", "rows": [
   {"case":"WO-65","metric":"n_eff_TE0","form":"solver_ref","reference":2.44722338,"unit":"1","limit":{"abs":0.000002,"after":"richardson"},"gated":true,"computed":2.4472335054795806}
@@ -133,11 +369,47 @@
  "si-strip-te0-ng": {"date": "2026-12-26", "rows": [
   {"case":"WO-65","metric":"ng_energy","form":"solver_ref","reference":4.19616697,"unit":"1","limit":{"abs":0.000003},"gated":false,"computed":4.196132797611319}
  ]},
+ "si-wire-bend": {"date": "2026-12-27", "rows": [
+  {"case":"WO-85","metric":"loss90_te_R1p0","form":"paper_sim","reference":0.021349745331069613,"unit":"dB","limit":{"abs":0.0015492359932088291},"gated":false,"computed":0.023848908648913338},
+  {"case":"WO-85","metric":"loss90_te_R1p25","form":"paper_sim","reference":0.006345500848896435,"unit":"dB","limit":{"abs":0.0011884550084889642},"gated":true,"computed":0.006535389974059196},
+  {"case":"WO-85","metric":"loss90_te_R1p5","form":"paper_sim","reference":0.001825127334465195,"unit":"dB","limit":{"abs":0.0004456706281833618},"gated":true,"computed":0.0018357768022199288},
+  {"case":"WO-85","metric":"loss90_te_R2p0","form":"paper_sim","reference":0.00016977928692699492,"unit":"dB","limit":{"abs":0.00023344651952461801},"gated":false,"computed":0.00014953054235489305},
+  {"case":"WO-85","metric":"loss90_tm_R2p0","form":"paper_sim","reference":2.5304054054054053,"unit":"dB","limit":{"abs":0.10135135135135145},"gated":false,"computed":2.5619039508903536},
+  {"case":"WO-85","metric":"loss90_tm_R3p0","form":"paper_sim","reference":1.8513513513513513,"unit":"dB","limit":{"abs":0.07094594594594597},"gated":false,"computed":1.8787638378268283},
+  {"case":"WO-85","metric":"loss90_tm_R5p0","form":"paper_sim","reference":1.1013513513513513,"unit":"dB","limit":{"abs":0.050675675675675685},"gated":true,"computed":1.1155384825203833},
+  {"case":"WO-85","metric":"loss90_tm_R7p5","form":"paper_sim","reference":0.5912162162162162,"unit":"dB","limit":{"abs":0.04054054054054054},"gated":false,"computed":0.6205206258292902},
+  {"case":"WO-85","metric":"loss90_tm_R10p0","form":"paper_sim","reference":0.3277027027027027,"unit":"dB","limit":{"abs":0.04054054054054054},"gated":true,"computed":0.34534338273828613}
+ ]},
+ "silicon-cantilever-vibration": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-07","metric":"f_bend_1","form":"closed_form","reference":687942.4666302594,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"First bending frequency","source":"Euler-Bernoulli beam, clamped at one end","computed":689844.0308375721}
+ ]},
+ "silicon-hot-strip": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-09","metric":"T_const","form":"closed_form","reference":477.92080515351006,"unit":"K","limit":{"rel":0.1},"gated":false,"label":"Strip temperature, constant conductivity","source":"Fourier series of a heated strip in a slab","computed":477.91395207096906},
+  {"case":"LIB-09","metric":"T_var","form":"closed_form","reference":580.4456509032076,"unit":"K","limit":{"rel":0.1},"gated":false,"label":"Strip temperature, conductivity at the local temperature","source":"the same series with the Kirchhoff integral of the conductivity","computed":580.428347681432}
+ ]},
+ "sin-strip": {"date": "2026-12-27", "rows": [
+  {"case":"WO-89","metric":"ng_0","form":"paper_measured","reference":1.892,"unit":"1","limit":{"abs":0.03},"gated":false,"computed":1.9498062798864344}
+ ]},
+ "slow-strip-guided-waves": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-05","metric":"f_0","form":"closed_form","reference":890647247.4034781,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency, mode 1","source":"frequency equation of a layer between two layers","computed":890648513.1865267},
+  {"case":"LIB-05","metric":"f_1","form":"closed_form","reference":1115795195.4651928,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency, mode 2","source":"frequency equation of a layer between two layers","computed":1115799082.3830266},
+  {"case":"LIB-05","metric":"f_2","form":"closed_form","reference":1522774093.6572573,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency, mode 3","source":"frequency equation of a layer between two layers","computed":1522797060.40655},
+  {"case":"LIB-05","metric":"f_3","form":"closed_form","reference":1767124787.806511,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency, mode 4","source":"frequency equation of a layer between two layers","computed":1767150139.787712}
+ ]},
+ "surface-wave-cell": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-04","metric":"f_0","form":"closed_form","reference":2032862156.2805772,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency, lowest wave","source":"Rayleigh-Lamb equations of a free plate","computed":2032863197.4894269},
+  {"case":"LIB-04","metric":"f_1","form":"closed_form","reference":3809378274.317151,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency, second wave","source":"Rayleigh-Lamb equations of a free plate","computed":3809379361.6095166}
+ ]},
  "tfln-mzm-eo": {"date": "2026-12-26", "rows": [
   {"case":"CP-43","metric":"VpiL_push_pull","form":"paper_sim","reference":4.06,"unit":"V cm","limit":{"rel":0.1},"gated":true,"computed":4.764037393704366},
   {"case":"CP-43","metric":"n_g_optical","form":"paper_sim","reference":2.276,"unit":"1","limit":{"abs":0.05},"gated":true,"computed":2.2794263432655026},
   {"case":"CP-43","metric":"Z0_real","form":"paper_sim","reference":50,"unit":"ohm","limit":{"abs":2},"gated":false,"computed":48.4802934911318},
   {"case":"CP-43","metric":"VpiL_measured","form":"paper_measured","reference":3.67,"unit":"V cm","limit":{"rel":0.15},"gated":false,"computed":4.764037393704366}
+ ]},
+ "tfln-mzm-pushpull": {"date": "2026-12-27", "rows": [
+  {"case":"WO-86","metric":"VpiL_0","form":"solver_ref","reference":0.02278604396033844,"unit":"V*m","limit":{"rel":0.003},"gated":true,"computed":0.022748222166749862},
+  {"case":"WO-86","metric":"dneffdV_0","form":"solver_ref","reference":-0.000017004794706997226,"unit":"1/V","limit":{"rel":0.003},"gated":true,"computed":-0.000017034295835864225},
+  {"case":"WO-86","metric":"neff_0","form":"solver_ref","reference":1.894167067063121,"unit":"1","limit":{"abs":0.000001},"gated":true,"computed":1.8941672994420682}
  ]},
  "tfln-rib-air": {"date": "2026-12-26", "rows": [
   {"case":"WO-82","metric":"neff_0","form":"solver_ref","reference":1.894167067063121,"unit":"1","limit":{"abs":0.000001},"gated":true,"computed":1.894167367928181},
@@ -155,6 +427,27 @@
   {"case":"WO-83","metric":"ng_tidy3d","form":"solver_ref","reference":2.2649815753266545,"unit":"1","limit":{"abs":0.00023},"gated":true,"computed":2.265024731157489},
   {"case":"WO-83","metric":"teFraction_tidy3d","form":"solver_ref","reference":0.9939612903516719,"unit":"1","limit":{"abs":0.00017},"gated":false,"computed":0.9939883385007886}
  ]},
+ "thin-nitride-strip-substrate-leakage": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-12","metric":"neff_3","form":"solver_ref","reference":1.4518301,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Effective index, 3 um of oxide below","source":"own calculation with finite differences on a graded grid, extrapolated from three grids","computed":1.4518308458233076},
+  {"case":"LIB-12","metric":"loss_3","form":"solver_ref","reference":1094.619,"unit":"dB/m","limit":{"rel":0.1},"gated":false,"label":"Leakage loss, 3 um of oxide below","source":"own calculation with finite differences on a graded grid, extrapolated from three grids","computed":1094.0473731056652},
+  {"case":"LIB-12","metric":"neff_4","form":"solver_ref","reference":1.4520394,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Effective index, 4 um of oxide below","source":"own calculation with finite differences on a graded grid, extrapolated from three grids","computed":1.4520399876581085},
+  {"case":"LIB-12","metric":"loss_4","form":"solver_ref","reference":261.91,"unit":"dB/m","limit":{"rel":0.1},"gated":false,"label":"Leakage loss, 4 um of oxide below","source":"own calculation with finite differences on a graded grid, extrapolated from three grids","computed":261.76256715445214},
+  {"case":"LIB-12","metric":"neff_6","form":"solver_ref","reference":1.4521048,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Effective index, 6 um of oxide below","source":"own calculation with finite differences on a graded grid, extrapolated from three grids","computed":1.4521054795961366},
+  {"case":"LIB-12","metric":"loss_6","form":"solver_ref","reference":18.175,"unit":"dB/m","limit":{"rel":0.1},"gated":false,"label":"Leakage loss, 6 um of oxide below","source":"own calculation with finite differences on a graded grid, extrapolated from three grids","computed":18.14523974506393}
+ ]},
+ "thin-nitride-strip-top-oxide": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-11","metric":"neff_5","form":"solver_ref","reference":1.4521056,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Effective index, 5 um of oxide above","source":"own calculation with finite differences on a graded grid, extrapolated from three grids","computed":1.4521106243818767},
+  {"case":"LIB-11","metric":"neff_1","form":"solver_ref","reference":1.4476389,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Effective index, 1 um of oxide above","source":"own calculation with finite differences on a graded grid, extrapolated from three grids","computed":1.4476426958756348},
+  {"case":"LIB-11","metric":"neff_0p75","form":"solver_ref","reference":1.4452341,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Effective index, 0.75 um of oxide above","source":"own calculation with finite differences on a graded grid, extrapolated from three grids","computed":1.445238184006881}
+ ]},
+ "tsv-stress-3d": {"date": "2026-12-27", "rows": [
+  {"case":"PK-02","metric":"cu_srr","form":"closed_form","reference":170491498.50047076,"unit":"Pa","limit":{"rel":0.001},"gated":true,"computed":170499446.16377935},
+  {"case":"PK-02","metric":"cu_szz","form":"closed_form","reference":324122343.77828145,"unit":"Pa","limit":{"rel":0.001},"gated":true,"computed":324129693.76264},
+  {"case":"PK-02","metric":"si_szz","form":"closed_form","reference":38529758.52979479,"unit":"Pa","limit":{"rel":0.001},"gated":true,"computed":38535704.97591545},
+  {"case":"PK-02","metric":"rim_ur","form":"closed_form","reference":-9.918669830614547e-9,"unit":"m","limit":{"rel":0.001},"gated":true,"computed":-9.91866597848989e-9},
+  {"case":"PK-02","metric":"si_srr_2a","form":"closed_form","reference":37295015.29697798,"unit":"Pa","limit":{"rel":0.01},"gated":false,"computed":37152102.49985747},
+  {"case":"PK-02","metric":"si_sphi_2a","form":"closed_form","reference":-51502640.17201723,"unit":"Pa","limit":{"rel":0.01},"gated":false,"computed":-52606564.3511821}
+ ]},
  "tsv-stress-axisym": {"date": "2026-12-26", "rows": [
   {"case":"PK-01","metric":"cu_srr","form":"closed_form","reference":170491498.50047076,"unit":"Pa","limit":{"rel":0.001},"gated":true,"computed":170516161.08863533},
   {"case":"PK-01","metric":"cu_szz","form":"closed_form","reference":324122343.77828145,"unit":"Pa","limit":{"rel":0.001},"gated":true,"computed":324114339.5941933},
@@ -166,6 +459,12 @@
   {"case":"EM-02","metric":"C_aa","form":"closed_form","reference":1.2305175023308963e-12,"unit":"F","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":1.2305919890870234e-12},
   {"case":"EM-02","metric":"C_bb","form":"closed_form","reference":2.431543115748378e-12,"unit":"F","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":2.4316378998766026e-12},
   {"case":"EM-02","metric":"C_ab","form":"closed_form","reference":-4.945667565325716e-13,"unit":"F","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":-4.945845505711217e-13}
+ ]},
+ "waveguide-heater-3d": {"date": "2026-12-27", "rows": [
+  {"case":"PK-10","metric":"dT_heater","form":"closed_form","reference":18.160800420261946,"unit":"K","limit":{},"gated":true,"bounds":[18.160800420261946,24.51947452216738],"computed":23.8086288420119}
+ ]},
+ "waveguide-heater-to": {"date": "2026-12-27", "rows": [
+  {"case":"PK-11","metric":"dT_heater","form":"closed_form","reference":19.620987991910006,"unit":"K","limit":{},"gated":true,"bounds":[19.620987991910006,26.098264645415227],"computed":25.957819859028803}
  ]},
  "wr90-te-cutoffs": {"date": "2026-12-26", "rows": [
   {"case":"RF-02","metric":"fc_TE10","form":"closed_form","reference":6557140376.202975,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":6557151939.51308},

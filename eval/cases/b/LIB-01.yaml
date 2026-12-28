@@ -1,0 +1,63 @@
+# LIB-01: Quarter-wave layer on glass, 600 THz, 24 deg
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-01
+class: b
+title: Quarter-wave layer on glass, 600 THz, 24 deg
+status: unvalidated
+untestable_reason: null
+physics:
+- optics-scattering
+dimension: 2D-periodic
+units: SI
+references:
+- id: R
+  quantity: Reflectance
+  metric_id: R
+  value: 0.0009247829315070324
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: film formula for one layer between two media
+    locator: film formula for one layer between two media
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: R
+- id: T
+  quantity: Transmittance
+  metric_id: T
+  value: 0.999075217068493
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: film formula for one layer between two media
+    locator: film formula for one layer between two media
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: T
+reference_results: []
+spec:
+  sim: sims/anti-reflection-quarter-wave-layer.yaml
+  study: s
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

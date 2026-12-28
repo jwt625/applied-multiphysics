@@ -1,0 +1,96 @@
+# LIB-11: Thin nitride strip under oxide and air
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-11
+class: b
+title: Thin nitride strip under oxide and air
+status: unvalidated
+untestable_reason: null
+physics:
+- optics-modes
+dimension: 2D
+units: SI
+references:
+- id: neff_5
+  quantity: Effective index, 5 um of oxide above
+  metric_id: neff_5
+  value: 1.4521056
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: neff_0
+  spec:
+    sim: sims/thin-nitride-strip-top-oxide.yaml
+    study: modes
+    params:
+      t_top: 5
+- id: neff_1
+  quantity: Effective index, 1 um of oxide above
+  metric_id: neff_1
+  value: 1.4476389
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: neff_0
+  spec:
+    sim: sims/thin-nitride-strip-top-oxide.yaml
+    study: modes
+    params:
+      t_top: 1
+- id: neff_0p75
+  quantity: Effective index, 0.75 um of oxide above
+  metric_id: neff_0p75
+  value: 1.4452341
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: neff_0
+  spec:
+    sim: sims/thin-nitride-strip-top-oxide.yaml
+    study: modes
+    params:
+      t_top: 0.75
+reference_results: []
+spec:
+  sim: sims/thin-nitride-strip-top-oxide.yaml
+  study: modes
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

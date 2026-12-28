@@ -1,0 +1,44 @@
+# LIB-14: Titanium heater on a silicon guide
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-14
+class: b
+title: Titanium heater on a silicon guide
+status: unvalidated
+untestable_reason: null
+physics:
+- coupled-thermo-optic
+dimension: 2D
+units: SI
+references:
+- id: P_pi
+  quantity: Power for half a wave
+  metric_id: P_pi
+  value: 0.0085
+  unit: W
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: paper_measured
+  gate: false
+  provenance:
+    citation: X. Wang et al., IEEE Photon. Technol. Lett. 32(19), 1281-1284 (2020)
+    locator: p.1284
+    accessed: '2026-12-27'
+  extract:
+    kind: result
+    node: Ppi
+reference_results: []
+spec:
+  sim: sims/si-microheater-to.yaml
+  study: std1
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

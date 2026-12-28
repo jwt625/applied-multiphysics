@@ -11,6 +11,7 @@
 	import HoverCard from './HoverCard.svelte';
 	import { CATALOG, CATEGORIES, libraryFor, resultTag, type CatalogEntry } from './catalog';
 	import FilterBar from './FilterBar.svelte';
+	import LevelTags from './LevelTags.svelte';
 	import { anyFilter, filterEntries, noFilters, type FilterState } from './filters';
 
 	let {
@@ -149,7 +150,7 @@
 								<span class="ti">{e.title}</span>
 								<span class="ph"><PhysicsIcons physics={e.physics} couplings={e.couplings} /></span>
 								<span class="dm">{e.dimension}</span>
-								<span class="cs"><span class="tag {res.kind}">{res.text}</span></span>
+								<span class="cs"><LevelTags result={res} /></span>
 								<span class="fl">{#if e.hero}<i data-tip="Has a Play view">P</i>{/if}{#if e.analog}<i data-tip={`Analog: ${e.analog}`}>A</i>{/if}</span>
 							</button>
 						{/each}
@@ -199,7 +200,7 @@
 	.sg { width: 8px; flex: none; text-align: center; font-weight: normal; }
 	.gh.empty { color: var(--na); }
 	.gn { color: var(--ink-3); font-family: var(--mono); }
-	.it { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 44px 150px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
+	.it { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 44px 204px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
 	.it.act { background: var(--hover); }
 	.it.cur { background: var(--sel); }
 	.it > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -207,13 +208,14 @@
 	.ti { color: var(--ink-2); }
 	.ti.na, .none { color: var(--na); }
 	.ph, .dm { color: var(--ink-3); font-size: 11px; }
-	.cs { color: var(--ink-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.cs { display: flex; gap: 3px; }
 	.fl { display: flex; gap: 2px; }
 	.fl i { font-style: normal; font-size: 10px; line-height: 12px; padding: 0 2px; border: 1px solid var(--line); color: var(--ink-3); }
 	.none { padding: 8px; }
 	@media (max-width: 640px) {
 		/* title, physics, dimension, outcome: the id and the marks have no room */
-		.it { grid-template-columns: minmax(0, 1fr) auto 42px 150px; }
+		.it { grid-template-columns: minmax(0, 1fr) auto 42px 118px; height: auto; min-height: var(--row, 20px); }
+		.it > .cs { flex-wrap: wrap; justify-content: flex-end; }
 		.it[data-model] > .id, .it > .fl { display: none; }
 	}
 </style>

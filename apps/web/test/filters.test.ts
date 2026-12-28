@@ -11,6 +11,7 @@ registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s
 const cat = await import('../src/lib/library/catalog.ts');
 const F = await import('../src/lib/library/filters.ts');
 const T = await import('../src/lib/library/example-types.ts');
+const { comparedOf } = await import('../src/lib/library/compared.ts');
 
 const repo = new URL('../../../', import.meta.url);
 interface Ref { form?: string; gate?: boolean; provenance?: { citation?: string } }
@@ -27,13 +28,16 @@ test('every listed model states its example type, in agreement with its eval cas
 		for (const t of types) if (!known.has(t)) bad.push(`${e.id}: unknown type ${t}`);
 		if (types.includes('none') && types.length > 1) bad.push(`${e.id}: 'none' next to another type`);
 		if (e.measured !== undefined) { if (!types.includes('measured') && !types.includes('none')) bad.push(`${e.id}: checked against measured data, type missing`); continue; }
+		// what the accuracy of the model is counted from
+		const rows = comparedOf(e.id)?.rows ?? [];
+		for (const t of new Set(rows.map((r) => T.TYPE_OF_FORM[r.form]!))) if (!types.includes(t)) bad.push(`${e.id}: its comparisons also state '${t}'`);
 		if (types.includes('none') || !e.evalCases.length) continue;
-		// measured values count only when graded; a value scanned on the same model is a consistency check, not another solver;
+		// a value scanned on the same model is a consistency check, not another solver;
 		// the formulas of the splitter case are balances of its own result (reciprocity, energy, symmetry)
 		const form = (r: Ref) => (e.id === 'mmi-1x2-splitter' && r.form === 'closed_form' ? '' : r.form ?? '');
 		const want = new Set(e.evalCases.flatMap(refsOf).filter((r) => !/of the same model/.test(r.provenance?.citation ?? '') && !(r.form === 'paper_measured' && r.gate === false)).map((r) => T.TYPE_OF_FORM[form(r)]).filter(Boolean));
 		for (const t of want) if (!types.includes(t!)) bad.push(`${e.id}: its cases also state '${t}'`);
-		for (const t of types) if (t !== 'benchmark' && t !== 'textbook' && !want.has(t)) bad.push(`${e.id}: '${t}' is not stated by its cases`);
+		for (const t of types) if (t !== 'benchmark' && t !== 'textbook' && !want.has(t) && !rows.some((r) => T.TYPE_OF_FORM[r.form] === t)) bad.push(`${e.id}: '${t}' is not stated by its cases`);
 	}
 	const listed = new Set(cat.LISTED_ENTRIES.map((e) => e.id));
 	for (const id of Object.keys(T.EXAMPLE_TYPES)) if (!listed.has(id)) bad.push(`${id}: typed but not listed`);

@@ -4,6 +4,7 @@
 	// move in an open list, Escape and a click outside close it. Without `defs` and `counts` it is the filter row of the
 	// example library (filters.ts; landing page and workbench picker); the Materials pages pass their own.
 	import Icon from '../icons/Icon.svelte';
+	import AccuracyInfo from './AccuracyInfo.svelte';
 	import type { CatalogEntry } from './catalog';
 	import { FILTERS, filterCounts, type FilterKey, type FilterOption, type FilterState } from './filters';
 
@@ -73,12 +74,13 @@
 			{#if open === d.key}
 				<div class="menu" role="group" aria-label={d.label} style:left={`${-shift}px`}>
 					{#each counts[d.key] as o (o.id)}
-						<label class:none={!o.n && !filters[d.key].includes(o.id)} data-tip={o.tip}><input type="checkbox" checked={filters[d.key].includes(o.id)} onchange={() => toggle(d.key, o.id)} />{#if o.icon}<Icon name={o.icon} />{/if}<span class="l">{o.label}</span><span class="n">{o.n}</span></label>
+						<label class:none={!o.n && !filters[d.key].includes(o.id)} data-tip={o.tip}><input type="checkbox" checked={filters[d.key].includes(o.id)} onchange={() => toggle(d.key, o.id)} />{#if o.icon}<Icon name={o.icon} />{/if}<span class="l">{#if o.tag}<span class="tag {o.tag}">{o.label}</span>{:else}{o.label}{/if}</span><span class="n">{o.n}</span></label>
 					{/each}
 				</div>
 			{/if}
 		</div>
 	{/each}
+	{#if !given}<AccuracyInfo />{/if}
 	<button class="f clr" disabled={!query && !defs.some((d) => filters[d.key].length)} onclick={clear} data-tip="Clear the search and every filter">Clear</button>
 	<span class="cnt" data-tip={countTip}>{shown} / {total}</span>
 </div>
