@@ -10,6 +10,7 @@
 
 import type { Mesh } from '@amp/spec/types';
 import { FRESH } from '@amp/spec/fresh';
+import { analyze, type SymbolicAnalysis } from '@amp/core/la/sparse';
 import { pairPeriodicNodes, pairPeriodicFaces, pairTurnedFaces, type SideTurn } from '@amp/mesh';
 import { shiftInvertEigen, type EigenCheck, type EigenResult } from './eigen.ts';
 import { matrixError, rounding } from './rigid.ts';
@@ -157,7 +158,7 @@ export class BlochReduction {
   /** reduced unknown -> its unknown at the root node */
   readonly at: Int32Array;
 
-  constructor(mesh: Mesh, pm: PeriodicNodes, full: Csr, excluded: Uint8Array, nComp = 1) {
+  constructor(mesh: Mesh, pm: Pick<PeriodicNodes, 'nn' | 'root'>, full: Csr, excluded: Uint8Array, nComp = 1) {
     const N = pm.nn * nComp, rootOf = nComp === 1 ? pm.root : Int32Array.from({ length: N }, (_, i) => { const c = i % nComp; return pm.root[(i - c) / nComp]! * nComp + c; });
     this.nComp = nComp;
     // a class is either wholly excluded or wholly free
@@ -409,6 +410,10 @@ export interface HermitianInput {
   emb?: { current: Embedding | null };
   /** solve with K - sigma M (bloch-split.ts) at a shift, in place of a factor of the whole pencil */
   solver?: (sigma: number) => (b: Float64Array, m: number) => Float64Array;
+  /** an elimination order of the unknowns (new -> old) in place of minimum degree; the analyses are kept here over many wavevectors */
+  order?: { perm: Int32Array; real?: SymbolicAnalysis; twice?: SymbolicAnalysis };
+  /** a null space of K taken out of every search vector (static fields of edge elements), and its dimension */
+  without?: { dim: number; remove: (x: CVec) => void };
   /** with `solver`: number of eigenvalues below a value, null when not certain; sigma lies below all of them */
   below?: (theta: number) => number | null;
   signal?: AbortSignal;
@@ -429,7 +434,7 @@ export interface HermitianResult {
 
 const SPLIT = 'Cholesky of the inside of the cell, dense on its periodic sides';
 /** Imaginary part zero to rounding: the pencil is solved as a real one. */
-const isRealMatrix = (A: CVec): boolean => { for (let t = 0; t < A.im.length; t++) if (Math.abs(A.im[t]!) > 1e-13 * Math.abs(A.re[t]!) + 1e-300) return false; return true; };
+export const isRealMatrix = (A: CVec): boolean => { for (let t = 0; t < A.im.length; t++) if (Math.abs(A.im[t]!) > 1e-13 * Math.abs(A.re[t]!) + 1e-300) return false; return true; };
 
 /**
  * Eigenpairs of a Hermitian pencil K x = lambda M x nearest to a shift, in rising order. A complex pencil is solved as
@@ -439,6 +444,7 @@ const isRealMatrix = (A: CVec): boolean => { for (let t = 0; t < A.im.length; t+
 export function hermitianEigen(o: HermitianInput): HermitianResult {
   const { pat, K, M, sigma } = o, n = pat.n, want = Math.min(o.want, n);
   const opt = { sigma, kPsd: !!o.kPsd, tol: o.tol ?? 1e-11, ...(o.seed !== undefined ? { seed: o.seed } : {}), ...(o.signal ? { signal: o.signal } : {}) };
+  const none = new Float64Array(o.without ? n : 0), { without, order } = o;
   let found: Array<{ lambda: number; x: CVec; rounded: number }> = [], unpaired = 0, e: EigenResult;
   if (isRealMatrix(K) && isRealMatrix(M)) {
     const nWant = Math.min(want + 2, n);
@@ -449,7 +455,7 @@ export function hermitianEigen(o: HermitianInput): HermitianResult {
       for (let c = 0; c < m; c++) out.set(x.subarray(2 * c * n, (2 * c + 1) * n), c * n);
       return out;
     }; });
-    e = shiftInvertEigen({ ...opt, ...(real ? { linearSolver: (_: unknown, s: number) => ({ solveMany: real(s), label: SPLIT }), ...(o.below ? { below: o.below } : {}) } : {}), pat, K: K.re, M: M.re, nWant, keep: want, blockSize: Math.min(4, n), maxBasis: Math.max(40, 3 * nWant + 8) });
+    e = shiftInvertEigen({ ...opt, ...(real ? { linearSolver: (_: unknown, s: number) => ({ solveMany: real(s), label: SPLIT }), ...(o.below ? { below: o.below } : {}) } : {}), ...(without ? { project: (x: Float64Array) => { none.fill(0); without.remove({ re: x, im: none }); }, nullDim: without.dim } : {}), ...(order ? { sym: (order.real ??= analyze(pat, { perm: order.perm })) } : {}), pat, K: K.re, M: M.re, nWant, keep: want, blockSize: Math.min(4, n), maxBasis: Math.max(40, 3 * nWant + 8) });
     found = e.vecs.map((v, i) => ({ ...FRESH, lambda: e.lambda[i]!, x: { re: v, im: new Float64Array(n) }, rounded: rounding(pat, K.re, M.re, v) }));
   } else {
     // with a solver and a count of its own the search only multiplies: no matrices of twice the size
@@ -460,7 +466,7 @@ export function hermitianEigen(o: HermitianInput): HermitianResult {
     const form = emb ? { pat: emb.pat } : { pat: { ...FRESH, n: 2 * n, nnz: 4 * pat.nnz, rowptr: new Int32Array(0), colidx: new Int32Array(0) }, times: { K: realMul(pat, K), M: realMul(pat, M) } };
     for (let extra = 2; ; extra += 6) {
       const nWant = Math.min(2 * want + extra, 2 * n);
-      e = shiftInvertEigen({ ...opt, ...(o.solver ? { linearSolver: (_: unknown, s: number) => ({ solveMany: o.solver!(s), label: SPLIT }), ...(o.below ? { below: twice } : {}) } : {}), ...form, K: Ke, M: Me, nWant, keep: Math.min(2 * want, nWant), show: { modes: want, per: 2 }, blockSize: Math.min(4, 2 * n), maxBasis: Math.max(40, 3 * nWant + 8) });
+      e = shiftInvertEigen({ ...opt, ...(o.solver ? { linearSolver: (_: unknown, s: number) => ({ solveMany: o.solver!(s), label: SPLIT }), ...(o.below ? { below: twice } : {}) } : {}), ...(without ? { project: (x: Float64Array) => without.remove({ re: x.subarray(0, n), im: x.subarray(n) }), nullDim: 2 * without.dim } : {}), ...(order && emb ? { sym: (order.twice ??= analyze(emb.pat, { perm: Int32Array.from({ ...FRESH, length: 2 * n }, (_, i) => order.perm[i >> 1]! + (i & 1) * n) })) } : {}), ...form, K: Ke, M: Me, nWant, keep: Math.min(2 * want, nWant), show: { modes: want, per: 2 }, blockSize: Math.min(4, 2 * n), maxBasis: Math.max(40, 3 * nWant + 8) });
       const L = e.lambda, r = e.vecs.map((v) => (emb ? rounding(emb.pat, Ke, Me, v) : realRounding(pat, K, M, v)));
       found = []; unpaired = 0;
       // the search ends at the value farthest from sigma: only a set there, on either side, can have a partner beyond it
