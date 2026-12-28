@@ -35,6 +35,11 @@
    "seconds": 18.5
   },
   {
+   "file": "packages/physics/test/em3d-lines.test.ts",
+   "name": "a port that ends in the field of its line is told, whatever lies beyond its edge; ports closed by walls and wide ones are not",
+   "seconds": 17.0
+  },
+  {
    "file": "packages/physics/test/em3d-open.test.ts",
    "name": "short dipole: a box with a matched layer and a cylinder with one give the same antenna",
    "seconds": 16.4
@@ -110,11 +115,6 @@
    "seconds": 6.6
   },
   {
-   "file": "packages/physics/test/em3d-lines.test.ts",
-   "name": "ports at a matched layer: faces in it are refused before and during a run, a line cut off by it is told, a confined mode is not",
-   "seconds": 6.6
-  },
-  {
    "file": "packages/physics/test/em3d-mie.test.ts",
    "name": "scattering, extinction, absorption and backscatter of a sphere against the Mie series",
    "seconds": 6.5
@@ -153,6 +153,11 @@
    "file": "packages/eval/test/repro.test.ts",
    "name": "a derived value: difference and ratio of key rows, one-sided limits, estimate of a combination",
    "seconds": 5.1
+  },
+  {
+   "file": "packages/physics/test/em3d-lines.test.ts",
+   "name": "ports at a matched layer: faces in it are refused before and during a run, a line that a layer cuts off is told",
+   "seconds": 4.9
   },
   {
    "file": "packages/post/test/r1-gates.test.ts",
@@ -892,6 +897,11 @@
   {
    "file": "apps/web/test/e8-pool.test.ts",
    "name": "pool: cancel ends in-flight and pending points as cancelled, sends C6 cancel, terminates the busy workers",
+   "seconds": 0.6
+  },
+  {
+   "file": "packages/physics/test/em3d-lines.test.ts",
+   "name": "a lumped port may touch a matched layer: the layer goes on as the space beside it",
    "seconds": 0.6
   },
   {

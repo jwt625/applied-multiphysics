@@ -104,6 +104,20 @@ export function farFieldTable(sol: unknown, quantity: string, step: number | 'la
 	return v ? { theta: ff.theta, phi: ff.phi, v } : `${FAR_FIELD_NAMES[quantity] ?? quantity} is not in this far field; it has ${Object.keys(FAR_FIELD_NAMES).filter((k) => ff[k]).map((k) => FAR_FIELD_NAMES[k]).join(', ')}`;
 }
 
+/** Longest name of a curve in the legend, characters. */
+const NAME_MAX = 36;
+/** Names for the legend: a long one ends at a pause or a space, or starts later where two would read the same. */
+export function legendNames(names: readonly string[]): string[] {
+	const head = (n: string): string => {
+		if (n.length <= NAME_MAX) return n;
+		const s = n.slice(0, NAME_MAX), pause = Math.max(...[', ', '; ', '. ', ': ', ' ('].map((c) => s.lastIndexOf(c)));
+		return `${s.slice(0, pause >= 12 ? pause : Math.max(s.lastIndexOf(' '), 12)).trimEnd()}\u2026`;
+	};
+	const tail = (n: string): string => { const s = n.slice(-(NAME_MAX - 1)); return `\u2026${s.slice(s.indexOf(' ') + 1)}`; };
+	const first = names.map(head);
+	return names.map((n, i) => (n.length > NAME_MAX && names.some((m, j) => m !== n && first[j] === first[i]) ? tail(n) : first[i]!));
+}
+
 /** Series of a 1D plot group on one run; a table over a parametric study is drawn over the swept parameter (`sweep`). */
 export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup, run: ResultsRun, sweep: SweepValues | null = null): Promise<Plot1DData> {
 	const t0 = performance.now();
@@ -243,6 +257,8 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 		xLabels.clear();
 		for (const l of labels) xLabels.add(l);
 	}
+	const full = out.series.map((x) => x.name);
+	legendNames(full).forEach((n, k) => { const x = out.series[k]!; if (n === full[k]) return; x.name = n; if (!x.tip?.includes(full[k]!)) x.tip = `${full[k]}${x.tip ? `\n${x.tip}` : ''}`; });
 	out.xLabel = [...xLabels].join(' | ') || 'x';
 	out.yLabel = yUnits.size === 1 ? `${[...new Set(out.series.map((s) => s.name))].length === 1 ? `${out.series[0]!.name} ` : ''}(${[...yUnits][0]})` : [...yUnits].map((u) => `(${u})`).join(' | ');
 	out.ms = performance.now() - t0;

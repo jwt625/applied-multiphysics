@@ -95,7 +95,7 @@ test('a model is told before it runs what it lacks', async () => {
 });
 
 const pml = (select: string[]) => ({ id: 'o', type: 'pml', select });
-test('ports at a matched layer: faces in it are refused before and during a run, a line cut off by it is told, a confined mode is not', async () => {
+test('ports at a matched layer: faces in it are refused before and during a run, a line that a layer cuts off is told', async () => {
   const walls = { id: 'w', type: 'pec', select: ['bottom', 'right', 'top', 'left'].map((x) => `bnd:g.${x}`) };
   // the outer end of the layer that ends a guide
   for (const mode of ['rectangular', 'numeric']) {
@@ -105,7 +105,7 @@ test('ports at a matched layer: faces in it are refused before and during a run,
     assert.ok(!r.ready && why.test(r.reasons.join()) && !/'p1'/.test(r.reasons.join())); assert.deepEqual(studyReadiness(end(false) as never, 'fd').reasons, []);
     // the solver itself, without the check before it: a fixture mesh has no geometry to read
     const { mesh } = await prepareRun(end(true)) as unknown as { mesh: Mesh }; await assert.rejects(drive({ mesh, f: 95e9, bcs: end(true).physics[0].bcs }), why);
-    const s = await runSpec(end(false)); assert.ok(s.v('S11_abs') < 0.02 && !s.notes!.some((x) => /matched layer 'o' begins/.test(x)));
+    const s = await runSpec(end(false)); assert.ok(s.v('S11_abs') < 0.02 && !s.notes!.some((x) => /cuts off/.test(x)));
   }
   // open microstrip, 60 GHz: strip 0.24 mm, substrate 0.1 mm; the layer at `side` from the strip, the port up to it or across it
   const line = (side: number, across: boolean) => {
@@ -116,10 +116,49 @@ test('ports at a matched layer: faces in it are refused before and during a run,
         ...['bottom', 'top'].map((e, i) => ({ id: `p${i + 1}`, type: 'port', settings: { mode: 'numeric' }, select: own.flatMap((d) => (across ? ['b', 'u', 't'] : ['b', 'u']).map((l) => `bnd:${d}.${e}.${l}`)) }))] });
   };
   const both = studyReadiness(line(0.15, true) as never, 'fd').reasons.join(); assert.ok(/port 'p1': its faces lie in/.test(both) && /port 'p2': its faces lie in/.test(both));
-  const told = (s: { notes?: string[] }) => s.notes!.filter((x) => /^warning: port 'p[12]': the matched layer 'o' begins where the field of the mode is still strong/.test(x)).length;
-  const near = await runSpec(line(0.15, false)), wide = await runSpec(line(0.5, false));
-  assert.equal(told(near), 2); assert.equal(told(wide), 0);
-  assert.ok(near.v('S11_abs') > 0.02 && wide.v('S11_abs') < 0.01 && near.v('Zline_1_0_re') > 1.04 * wide.v('Zline_1_0_re'), 'the case told is really off');
+  const near = await runSpec(line(0.15, false)); assert.equal(cutOff(near).length, 2); assert.ok(cutOff(near).every((x) => /matched layer 'o'/.test(x)));
+  assert.ok(near.v('S11_abs') > 0.05, 'the case told is really off');
+});
+
+const cutOff = (s: { notes?: string[] }): string[] => s.notes!.filter((x) => /^warning: port '\w+' cuts off the field of the line/.test(x));
+const addsUpTo = (s: { notes?: string[] }): number => Math.max(0, ...cutOff(s).map((x) => Number(/up to about ([\d.]+)/.exec(x)![1])));
+
+test('a port that ends in the field of its line is told, whatever lies beyond its edge; ports closed by walls and wide ones are not', async () => {
+  // open microstrip as above; the port ends `gap` before the layer, the space between has no condition on the end plane
+  const line = (side: number, gap: number, L: number, more: object = {}) => {
+    const x = 0.12 + side, p = x - gap, all = ['s', 'l', 'r', ...(gap ? ['gl', 'gr'] : []), 'pl', 'pr'], on = (l: string) => all.map((d) => `dom:${d}.${l}`), v = (value: number) => ({ eps_r: { value, unit: '1' } });
+    return stackSpec({ features: [rect('s', [-0.12, 0.12], [0, L]), rect('l', [-p, -0.12], [0, L]), rect('r', [0.12, p], [0, L]), ...(gap ? [rect('gl', [-x, -p], [0, L]), rect('gr', [p, x], [0, L])] : []), rect('pl', [-x - 0.5, -x], [0, L]), rect('pr', [x, x + 0.5], [0, L])],
+      layers: [['b', 0.1, all, 2], ['u', side, all], ['t', 0.5, all, 2]], hmax: 0.3, refine: [[['dom:s'], 0.1]], f: 60e9, ...more,
+      materials: [{ id: 'd', select: on('b'), override: v(4.5) }, { id: 'v', select: [...on('u'), ...on('t')], override: v(1) }],
+      bcs: [{ id: 'w', type: 'pec', select: [...all.map((d) => `bnd:${d}.b.bottom`), 'bnd:s.b.top'] }, pml(['pl.b', 'pl.u', 'pr.b', 'pr.u', ...all.map((d) => `${d}.t`)].map((d) => `dom:${d}`)),
+        ...['bottom', 'top'].map((e, i) => ({ id: `p${i + 1}`, type: 'port', settings: { mode: 'numeric' }, select: ['s', 'l', 'r'].flatMap((d) => ['b', 'u'].map((l) => `bnd:${d}.${e}.${l}`)) }))] });
+  };
+  const S: number[] = [];
+  for (const [side, gap] of [[0.15, 0.03], [0.25, 0.1], [0.35, 0.2]] as const) { const s = await runSpec(line(side, gap, 1)); S.push(s.v('S11_abs')); assert.equal(cutOff(s).length, 2, `${side} ${gap}`); assert.ok(S.at(-1)! > 0.06 && addsUpTo(s) >= 0.8 * S.at(-1)! && addsUpTo(s) < 2 * S.at(-1)!, `${side} ${gap}: ${S.at(-1)}, told ${addsUpTo(s)}`); }
+  // the estimate comes from the mode: the same for a short piece, another mesh and another frequency nearby
+  for (const more of [{}, { refine: [[['dom:s'], 0.07]], hmax: 0.25 }, { f: 50e9 }]) { const t = addsUpTo(await runSpec(line(0.25, 0.1, 0.2, more))); assert.ok(t >= 0.09 && t <= 0.1, String(t)); }
+  const wide = await runSpec(line(0.7, 0, 1)); assert.deepEqual(cutOff(wide), []); assert.ok(wide.v('S11_abs') < 0.01);
+  // guide with walls; half of it with its symmetry plane stated, and with that plane forgotten
+  const half = (plane: object[]) => stackSpec({ features: [rect('g', [0, 1.27], [0, 1.27])], layers: [['a', 0.6, ['g']]], hmax: 0.6, f: 95e9, bcs: [{ id: 'w', type: 'pec', select: ['bottom', 'top', 'left'].map((x) => `bnd:g.${x}`) }, ...plane, ...['bottom', 'top'].map((e, i) => ({ id: `p${i + 1}`, type: 'port', select: [`bnd:g.a.${e}`], settings: { mode: 'numeric' } }))] });
+  assert.deepEqual(cutOff(await runSpec(boxed({ f: 95e9, hmax: 0.6, port: { mode: 'numeric' } }))), []);
+  assert.deepEqual(cutOff(await runSpec(half([{ id: 'm', type: 'pmc', select: ['bnd:g.right'], settings: { symmetry: true } }]))), []);
+  const open = cutOff(await runSpec(half([]))); assert.ok(open.length === 2 && /state a symmetry plane/.test(open[0]!) && !/matched layer/.test(open[0]!));
+  // quarter of a rod of eps 11.9, 0.5 mm wide, whose mode has decayed at the layer
+  const rod = stackSpec({ features: [rect('c', [0, 0.25], [0, 0.25]), rect('i', [0, 0.55], [0, 0.55]), { id: 'air', type: 'difference', settings: { base: 'i', tools: ['c'], keepTools: true } }, rect('z', [0, 1.05], [0, 1.05]), { id: 'p', type: 'difference', settings: { base: 'z', tools: ['i'] } }], layers: [['a', 0.4, ['c', 'air', 'p']]], hmax: 0.12, refine: [[['dom:c'], 0.08]], f: 190e9,
+    materials: [{ id: 'r', select: ['dom:c'], override: { eps_r: { value: 11.9, unit: '1' } } }, { id: 'v', select: ['dom:air', 'dom:p'], override: { eps_r: { value: 1, unit: '1' } } }],
+    bcs: [{ id: 'e', type: 'pec', select: ['c', 'i', 'z'].map((d) => `bnd:${d}.left`) }, { id: 'm', type: 'pmc', select: ['c', 'i', 'z'].map((d) => `bnd:${d}.bottom`) }, pml(['dom:p']), ...['bottom', 'top'].map((e, i) => ({ id: `p${i + 1}`, type: 'port', settings: { mode: 'numeric' }, select: [`bnd:c.a.${e}`, `bnd:air.a.${e}`] }))] });
+  const r = await runSpec(rod); assert.deepEqual(cutOff(r), []); assert.ok(r.v('S11_abs') < 0.002, String(r.v('S11_abs')));
+});
+
+test('a lumped port may touch a matched layer: the layer goes on as the space beside it', async () => {
+  const plates = (d: number) => {
+    const x = 0.5 + d, own = d ? ['p', 'l', 'r'] : ['p'], all = [...own, 'a', 'b', 'e'];
+    return stackSpec({ features: [rect('p', [-0.5, 0.5], [0, 2]), ...(d ? [rect('l', [-x, -0.5], [0, 2]), rect('r', [0.5, x], [0, 2])] : []), rect('a', [-x - 1.5, -x], [0, 2]), rect('b', [x, x + 1.5], [0, 2]), rect('e', [-x - 1.5, x + 1.5], [2, 3.5])], layers: [['g', 0.4, all]], hmax: 0.6, f: 40e9,
+      bcs: [{ id: 'm', type: 'pec', select: all.flatMap((n) => [`bnd:${n}.g.bottom`, `bnd:${n}.g.top`]) }, pml(['a.g', 'b.g', 'e.g'].map((n) => `dom:${n}`)), { id: 'p1', type: 'port', select: ['bnd:p.bottom.g'], settings: { mode: 'lumped', direction: 'z', Z0: '50 ohm' } },
+        ...(d ? [{ id: 's', type: 'pmc', select: ['bnd:l.bottom.g', 'bnd:r.bottom.g'] }] : [])] });
+  };
+  const [at, away] = [await runSpec(plates(0)), await runSpec(plates(1))];
+  assert.ok(Math.hypot(at.v('S11_re') - away.v('S11_re'), at.v('S11_im') - away.v('S11_im')) < 0.003);
 });
 
 test('the direct solver checks its answer with the matrix and reports the residual', async () => {

@@ -2,8 +2,11 @@
 // Ports at a matched layer. The modes of a port are those of its section without damping, so none of its faces may lie in
 // the layer: refused with the same sentence from the geometry, before a run, and from the mesh. (Modes of a section with
 // damped parts were tried: in an open microstrip the damped parts bring in many modes of their own and |S21| stays
-// uncertain by 0.01 to 0.02, 2026-12-27.) A port may end where the layer begins; how much of a mode is cut off there is
-// estimated from its field at that edge.
+// uncertain by 0.01 to 0.02, 2026-12-27.) A computed port that ends in open space cuts off the field of its line, whatever
+// lies beyond the edge: how much is estimated from the mode there. A lumped port has no such check: it is a sheet in the
+// field that is solved and assumes no mode, and the layer goes on as the medium beside it. Measured with the layer 0 to 1 mm
+// beside its side edge: between two plates (20 to 80 GHz) S11 the same within 0.001; at the end of an open strip 0.24 mm
+// wide (60, 110 GHz) within 0.015, no more than between two positions farther away.
 
 import type { Spec } from '@amp/spec/types';
 import { makeResolver, geometryFromSpec } from '@amp/geom/spec';
@@ -38,15 +41,30 @@ export function portsInLayer(spec: Spec, bcs: readonly BcLike[]): string[] {
   } catch { return []; }
 }
 
-/** Outline edges of a port without a wall where the matched layer begins, with the facet of the port and their length. */
-export function edgesAtLayer(s: DrivenSolver, facets: readonly number[], layer: Uint8Array, wall: (e: number) => boolean): Array<{ facet: number; length: number }> {
-  const hm = s.hm, seen = new Map<number, { n: number; facet: number; a: number; b: number }>();
-  for (const facet of facets) { const v = s.faces.vertices(facet); for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) { const e = hm.edgeIndex(v[i], v[j])!, h = seen.get(e); if (h) h.n++; else seen.set(e, { n: 1, facet, a: v[i], b: v[j] }); } }
-  const open = new Map([...seen].filter(([e, x]) => x.n === 1 && !wall(e))), touch = new Set<number>();
-  if (open.size) for (let t = 0; t < hm.nTets; t++) if (s.mask[t] && layer[t]) for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const p = hm.tets[4 * t + i]!, q = hm.tets[4 * t + j]!, e = hm.edgeIndex(Math.min(p, q), Math.max(p, q))!; if (open.has(e)) touch.add(e); }
-  const nd = s.mesh.nodes;
-  return [...touch].map((e) => { const x = open.get(e)!; return { facet: x.facet, length: Math.hypot(...[0, 1, 2].map((d) => nd[3 * x.a + d]! - nd[3 * x.b + d]!)) }; });
+/** Edge of the outline of a port that nothing closes: neither a conductor nor a stated magnetic wall that meets the port there. */
+export interface OpenEdge { facet: number; a: number; b: number; length: number }
+
+/** `magnetic`: unit normals of the stated magnetic walls at an edge. One in the plane of the port does not close it. */
+export function openEdges(s: DrivenSolver, facets: readonly number[], wall: (e: number) => boolean, magnetic: ReadonlyMap<number, number[][]>): OpenEdge[] {
+  const nd = s.mesh.nodes, seen = new Map<number, OpenEdge & { n: number }>();
+  for (const facet of facets) {
+    const v = s.faces.vertices(facet);
+    for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) {
+      const a = v[i], b = v[j], e = s.hm.edgeIndex(a, b)!, h = seen.get(e);
+      if (h) h.n++; else seen.set(e, { n: 1, facet, a, b, length: Math.hypot(...[0, 1, 2].map((d) => nd[3 * a + d]! - nd[3 * b + d]!)) });
+    }
+  }
+  return [...seen].filter(([e, x]) => {
+    if (x.n !== 1 || wall(e)) return false;
+    const m = magnetic.get(e); if (!m) return true;
+    const u = s.faces.at(x.facet).n.slice(0, 3);
+    return !m.some((w) => Math.abs(w[0]! * u[0]! + w[1]! * u[1]! + w[2]! * u[2]!) < 0.99);
+  }).map(([, x]) => x);
 }
 
-/** Part of a mode beyond the edge of its port above which a run tells it. Open microstrip, 60 GHz: 0.02 with the layer 0.5 mm beside the strip (line impedance within 0.5 %), 0.08 at 0.25 mm (2.7 % off), 0.29 at 0.15 mm (6 % off, |S11| 0.029 in place of 0). */
-export const CUT_WARN = 0.05;
+/** What a cut-off mode adds to S11 at most, about: `share` = part of the electric energy of the mode beyond the open edges.
+ *  Fitted above 65 open microstrips between two ports whose true S11 is 0 (strip 0.24 mm, board 0.1 mm, eps 4.5; port edge
+ *  0.12 to 1 mm beside the strip, layer there or up to 0.4 mm behind it; 30, 60, 90 GHz; 1 and 2 mm long; two meshes). */
+export const cutError = (share: number): number => (1.8 * share) / (1 + 14 * share);
+/** Estimated part of S11 above which a run tells it. */
+export const CUT_WARN = 0.01;

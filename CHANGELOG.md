@@ -9,8 +9,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Three models: a coaxial line and a microstrip pair, each to a WR-10 waveguide, and a half-wave dipole.
 - 3D bodies turned about an axis from a sketch.
 - The check of a model says when a part of a layer sketch is used up by a difference.
-- Ports inside an absorbing layer of a 3D wave model are refused, and a line that an absorbing layer cuts off is named.
-- Curves of evaluated values carry their label in the legend.
+- Ports inside an absorbing layer of a 3D wave model are refused. A computed port that ends in the field of its line is named, with the size of the error.
+- Curves of evaluated values carry their label in the legend; a long one is shortened, the whole text shows on hover.
 - New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
 - The toolbar above the view keeps every control at the same place in all modes, before and after a solve. What does not apply is grey and says why. Icons replace words; the name appears after one second, or at once with the keyboard.
 - Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.

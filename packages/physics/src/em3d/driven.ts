@@ -14,7 +14,7 @@ import { C0 } from './base.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
 import { DIRECT_WARN, DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
 import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, propagating, rectangularPort, toReference, type LinePath, type PortModel } from './ports.ts';
-import { portInLayer, portsInLayer } from './layer-ports.ts';
+import { openEdges, portInLayer, portsInLayer } from './layer-ports.ts';
 import { FarField, incident, layerGeometry, layerTensors, oneCellThick, pattern, planeWaveSource, tooLarge, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
 
 export const DRIVEN_BC_TYPES = ['pec', 'pmc', 'impedance', 'port', 'scattering', 'pml', 'plane-wave'] as const;
@@ -119,6 +119,10 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   for (const b of of('impedance')) for (const f of facetsOf(b)) { const v = s.faces.vertices(f); for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) wallEdge[hm.edgeIndex(v[i], v[j])!] = 1; }
   const wall = (e: number): boolean => wallEdge[e] === 1;
 
+  // normals of the stated magnetic walls at their edges
+  const magnetic = new Map<number, number[][]>();
+  for (const b of of('pmc')) for (const f of facetsOf(b)) { const v = s.faces.vertices(f), n = Array.from(s.faces.at(f).n.subarray(0, 3)); for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) { const e = hm.edgeIndex(v[i], v[j])!, h = magnetic.get(e); if (h) h.push(n); else magnetic.set(e, [n]); } }
+
   // matched layer
   let layerSpec: LayerSpec | null = null, layerGeo: LayerGeometry | null = null;
   if (pmls[0]) {
@@ -151,7 +155,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       const x = ps(b), fc = facetsOf(b), mode = x.mode ?? 'rectangular';
       if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu, wall);
       const F = portFrame(s, b.id, fc);
-      if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal, x.voltagePath !== undefined ? voltagePath(qVec(spec, x.voltagePath, `${b.id}.voltagePath`)) : undefined, pmls[0] ? { id: pmls[0].id, cell: layerCell } : undefined);
+      if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal, x.voltagePath !== undefined ? voltagePath(qVec(spec, x.voltagePath, `${b.id}.voltagePath`)) : undefined, openEdges(s, fc, wall, magnetic), pmls[0]?.id);
       const m = portMedium(s, b.id, fc, md, mode);
       return mode === 'coaxial' ? coaxialPort(s, b.id, F, m, k0, wmu, wall) : rectangularPort(s, b.id, F, m, k0, wmu, x.nModes ?? 1, wall);
     });
