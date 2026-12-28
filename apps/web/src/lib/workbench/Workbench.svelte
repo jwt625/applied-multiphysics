@@ -95,6 +95,7 @@
 	let settingsTab = $state<'form' | 'yaml'>('form');
 	/** open and closed groups of the Settings panel; a jump to a field opens the groups around it */
 	const folds = new SettingFolds();
+	let treeView = $state.raw<Tree | null>(null);
 	let mode = $state<Mode>('mesh');
 	let bottomTab = $state<BottomTab>('messages');
 	let mobilePane = $state<'tree' | 'settings' | 'graphics' | 'bottom'>('graphics');
@@ -512,6 +513,9 @@
 	const statusText = $derived(!s ? '' : s.status === 'solving' ? ['computing', tally?.count].filter(Boolean).join(', ') : s.status === 'meshing' ? 'meshing' : s.status === 'unavailable' ? 'results unavailable' : s.status === 'error' ? 'error' : s.status === 'solved' ? `solved ${fmtMs(s.lastOutcomeMs)}` : s.meshInfo ? `meshed ${fmtMs(s.meshInfo.roundTripMs)}` : '');
 </script>
 
+<!-- one button: opens all while anything is closed, then closes all -->
+{#snippet foldAll(all: boolean, no: string, set: (open: boolean) => void)}<span class="folds"><Tool icon={all ? 'collapse' : 'expand'} name={all ? 'Collapse all' : 'Expand all'} kind="bare" {no} onclick={() => set(!all)} /></span>{/snippet}
+
 <Tip />
 {#if gone}
 	<OwnGone {...gone} />
@@ -557,8 +561,10 @@
 			<PanelStrip items={hiddenPanels} />
 			<SidePanel name="Examples" side={examples} visit beside={exBeside} room={exBeside ? exRoom : undefined}><ExampleTree groups={exampleGroups(libraryFor(LIB_IDS, LIB_ENTRIES))} start={LIB_ENTRIES.find((e) => e.id === simId)?.category} model={simId} /></SidePanel>
 			<section class="pane tree" class:shut={shut.tree} class:mshow={mobilePane === 'tree'} aria-label="Model Builder">
-				<PaneHead name="Model Builder" ontoggle={() => flip('tree', 'Model Builder')} />
-					<div class="pb">{#if s}<Tree nodes={tree} oncompute={compute} busy={s.status === 'solving'} selected={node?.pointer ?? ''} onselect={treeSelect} unavailable={s.status === 'unavailable'} menu={menuFor} actions={actionsFor} onadd={addEntry} onaction={treeAction} active={activePtr} onrename={renameNode} />{/if}</div>
+				<PaneHead name="Model Builder" ontoggle={() => flip('tree', 'Model Builder')}>
+					{#snippet tools()}{@render foldAll(!!treeView?.allOpen(), treeView ? '' : 'model is loading', (v) => treeView?.setAll(v))}{/snippet}
+				</PaneHead>
+					<div class="pb">{#if s}<Tree bind:this={treeView} nodes={tree} oncompute={compute} busy={s.status === 'solving'} selected={node?.pointer ?? ''} onselect={treeSelect} unavailable={s.status === 'unavailable'} menu={menuFor} actions={actionsFor} onadd={addEntry} onaction={treeAction} active={activePtr} onrename={renameNode} />{/if}</div>
 				{#if treeMsg}<div class="tmsg" class:crit={treeMsg.bad} role={treeMsg.bad ? 'alert' : 'status'} data-tip={treeMsg.text}>{treeMsg.text}</div>{/if}
 			</section>
 			{#if !shut.tree}<PaneSplitter dir="col" label="Resize Model Builder" size={eff.tree} min={MIN.tree} max={maxOf('tree')} onsize={(px) => panes.set('tree', px, maxOf('tree'))} onreset={() => panes.reset('tree')} onend={panes.save} />{/if}
@@ -566,7 +572,7 @@
 				<PaneHead name="Settings" ontoggle={() => flip('settings', 'Settings')}>
 					<button class:on={settingsTab === 'form'} onclick={() => (settingsTab = 'form')}>Settings</button>
 					<button class:on={settingsTab === 'yaml'} onclick={() => (settingsTab = 'yaml')} data-tip={drafts.yaml ? 'Model file as text; a typed text is not applied yet' : 'Model file as text'}>YAML{drafts.yaml ? ' (draft)' : ''}</button>
-					<span class="folds"><Tool icon="expand" name="Expand all" kind="bare" no={settingsTab === 'form' ? '' : 'Settings tab only'} onclick={() => folds.setAll(true)} /><Tool icon="collapse" name="Collapse all" kind="bare" no={settingsTab === 'form' ? '' : 'Settings tab only'} onclick={() => folds.setAll(false)} /></span>
+					{@render foldAll(folds.allOpen, settingsTab !== 'form' ? 'Settings tab only' : folds.any ? '' : 'no groups here', (v) => folds.setAll(v))}
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}

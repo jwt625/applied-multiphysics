@@ -210,7 +210,7 @@
 			<pre class="lst mono">{JSON.stringify(listing, null, 1)}</pre>
 		{:else}
 			{#snippet box(id: string, title: string, start: boolean, sum: string, tip: string, body: Snippet)}
-				<FoldGroup {title} open={folds.isOpen(id, start)} {sum} {tip} ontoggle={(v) => folds.set([id], v)}>{@render body()}</FoldGroup>
+				<FoldGroup {title} open={folds.isOpen(id, start)} {sum} {tip} ontoggle={(v) => folds.set([id], v)} ondraw={(v) => folds.draw(id, v)}>{@render body()}</FoldGroup>
 			{/snippet}
 			{#snippet tree(list: Item[], depth: number)}
 				{#each list as i ((i.field ?? i.group!).pointer + (i.group?.id ?? ''))}
@@ -218,7 +218,7 @@
 					{:else}
 						{@const g = i.group!}
 						<FoldGroup title={g.title} open={folds.isOpen(g.id, startsOpen(g, issuePtrs))} sum={summary(g)} tip={groupTip(g)} issues={issuesIn(g, issuePtrs)}
-							ontoggle={(v, deep) => folds.set([g.id, ...(deep ? groupsOf(g.items).map((x: Group) => x.id) : [])], v)}>
+							ontoggle={(v, deep) => folds.set([g.id, ...(deep ? groupsOf(g.items).map((x: Group) => x.id) : [])], v)} ondraw={(v) => folds.draw(g.id, v)}>
 							<div class="grp" style:--lab="{Math.max(72, 112 - 15 * depth)}px">{@render tree(g.items, depth + 1)}</div>
 						</FoldGroup>
 					{/if}

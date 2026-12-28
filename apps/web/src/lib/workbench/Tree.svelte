@@ -70,6 +70,10 @@
 		walk(nodes, 0);
 		return out;
 	});
+	const parents = $derived.by(() => { const out: TreeNode[] = [], walk = (ns: TreeNode[]) => { for (const n of ns) if (n.children.length) { out.push(n); walk(n.children); } }; walk(nodes); return out; });
+	/** every row with rows below it is open */
+	export function allOpen(): boolean { return parents.length > 0 && parents.every((n) => !shut(n)); }
+	export function setAll(open: boolean) { for (const n of parents) closed[n.key] = !open; }
 	/** the open menu: the entries to add, or the actions of a row */
 	let pop = $state.raw<{ n: TreeNode; add: boolean; items: MenuItem[]; at: MenuAt; keys: boolean; seq: number } | null>(null);
 	let seq = 0;

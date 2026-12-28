@@ -2,7 +2,7 @@
 // Which groups of the Settings panel are open (their start state: schema/groups.ts). What the visitor folds or unfolds
 // is kept per type of node and between visits. A group that opened by itself stays open while the node is selected,
 // so clearing its last value does not close it, and a jump to a field opens the groups around it.
-import { SvelteSet } from 'svelte/reactivity';
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 
 const KEY = 'amp-web-settings-groups';
 export class SettingFolds {
@@ -16,6 +16,11 @@ export class SettingFolds {
 	target = $state<{ node: string; pointer?: string; key?: string } | null>(null);
 	/** groups of the panel as drawn */
 	groups: string[] = [];
+	/** the groups on the screen: open or not. A closed one hides those inside it, so all open here means all open */
+	private readonly drawn = new SvelteMap<string, boolean>();
+	draw(group: string, open: boolean | null): void { if (open === null) this.drawn.delete(group); else this.drawn.set(group, open); }
+	get any(): boolean { return this.drawn.size > 0; }
+	get allOpen(): boolean { return this.any && [...this.drawn.values()].every((x) => x); }
 	/** after mount: the built pages have no storage */
 	restore(): void {
 		try {
