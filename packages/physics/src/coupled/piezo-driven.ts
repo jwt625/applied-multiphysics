@@ -102,7 +102,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   const space = cellOrder(m) === 2 ? 'H1P2' : 'H1P1', tagU = p.tags ? { physics: p.tags.u } : {}, tagV = p.tags ? { physics: p.tags.V } : {};
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, notes: string[] = [];
   const matrices: Array<{ f: number; Y: Cx[][]; V: Cx[] }> = [];
-  let worst = 0, near = 0;
+  let worst = 0, near = 0, soft = 0;
   const back = new Map<string, number[]>(), loose: Array<{ f: number; u: number; P: number }> = [], few = new Set<string>(), body = L ? bodyWeight(p, L) : null;   // layers that let power in; that shape the result
   // work arrays of all frequencies: the matrix, the share of the layers in it, the factor
   const Ar = new Float64Array(Ks.length), Ai = Is || L ? new Float64Array(Ks.length) : null, sum = L ? { ...FRESH, re: new Float64Array(pat.nnz), im: new Float64Array(pat.nnz) } : null;
@@ -136,10 +136,20 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       const y0 = load && valI ? valI : zero;
       for (let j = 0; j < nf; j++) { const i = R.inv[j]!, a = row(i, x0, y0); br[j] = ((load ? F[i]! : 0) - a[0]) * dsc[j]!; bi[j] = ((load && FI ? FI[i]! : 0) - a[1]) * dsc[j]!; }
       const x = Float64Array.from(x0), y = Float64Array.from(y0);
-      let res: number;
-      if (real) { const r = real.solveRefined(R.pat, Ar, br, {}); res = r.relResidual; for (let j = 0; j < nf; j++) x[R.inv[j]!] = r.x[j]! * dsc[j]!; }
-      else { const r = lu ? lu.solveRefined(Ar, Ai!, br, bi) : cplx!.solveRefined(R.pat, Ar, Ai!, br, bi, {}); res = r.relResidual; for (let j = 0; j < nf; j++) { x[R.inv[j]!] = r.re[j]! * dsc[j]!; y[R.inv[j]!] = r.im[j]! * dsc[j]!; } }
-      if (!(res < 1e-8)) throw new Error(`${who}: the solve at ${f} Hz left a residual of ${res.toExponential(1)}. Without losses this happens on a resonance; add a loss factor or move the frequency`);
+      let res: number, zr: Float64Array, zi: Float64Array | null = null;
+      if (real) { const r = real.solveRefined(R.pat, Ar, br, {}); res = r.relResidual; zr = r.x; for (let j = 0; j < nf; j++) x[R.inv[j]!] = r.x[j]! * dsc[j]!; }
+      else { const r = lu ? lu.solveRefined(Ar, Ai!, br, bi) : cplx!.solveRefined(R.pat, Ar, Ai!, br, bi, {}); res = r.relResidual; zr = r.re; zi = r.im; for (let j = 0; j < nf; j++) { x[R.inv[j]!] = r.re[j]! * dsc[j]!; y[R.inv[j]!] = r.im[j]! * dsc[j]!; } }
+      // a soft body (a thin fibre at 1 kHz) moves so much under its load that rounding alone leaves more than 1e-8 of the load.
+      // Then the error of the displacement itself decides: the answer to what is left of the load, against the displacement
+      const error = (): number => {
+        const qr = br.slice(), qi = bi.slice();
+        let d = 0, z = 0;
+        for (let i = 0; i < nf; i++) for (let e = R.pat.rowptr[i]!; e < R.pat.rowptr[i + 1]!; e++) { const c = R.pat.colidx[e]!, a = Ar[e]!, b = Ai ? Ai[e]! : 0, u = zr[c]!, v = zi ? zi[c]! : 0; qr[i]! -= a * u - b * v; qi[i]! -= a * v + b * u; }
+        const r = lu ? lu.solveRefined(Ar, Ai!, qr, qi) : real ? { ...FRESH, re: real.solveRefined(R.pat, Ar, qr, {}).x, im: null } : cplx!.solveRefined(R.pat, Ar, Ai!, qr, qi, {});
+        for (let i = 0; i < nf; i++) { d += r.re[i]! ** 2 + (r.im ? r.im[i]! ** 2 : 0); z += zr[i]! ** 2 + (zi ? zi[i]! ** 2 : 0); }
+        return Math.sqrt(d / z);
+      };
+      if (!(res < 1e-8)) { const e = res < 1e-4 ? error() : Infinity; if (e < 1e-5) soft = Math.max(soft, e); else throw new Error(`${who}: the solve at ${f} Hz left a residual of ${res.toExponential(1)}. Without losses this happens on a resonance; add a loss factor or move the frequency`); }
       worst = Math.max(worst, res);
       return { ...FRESH, x, y };
     });
@@ -231,6 +241,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
     if (p.dielectric.some((c) => c === 1)) { field('V_re', 'V', 1, Vr, tagV); field('V_im', 'V', 1, Vi, tagV); field('V_abs', 'V', 1, Va, tagV); }
     if (p.stress) for (const c of drivenStress(p, ur, ui, Vr, Vi, Array.isArray(p.stress) ? p.stress : undefined)) fields.push({ ...FRESH, name: c.name, unit: 'Pa', space, components: 1, data: c.data, elementNodal: c.element, cellGroup: c.group, step: fi, ...tagU });
   }
+  if (soft) notes.push(`${who}: the body is so soft that rounding limits its displacement to a relative error of about ${soft.toExponential(0)}`);
   if (near) notes.push(`${who}: at ${near} of ${steps.length} frequencies the matrix is nearly singular; without losses the response has no bound on a resonance`);
   for (const [id, at] of back) notes.push(`${who}: the absorbing layer '${id}' does not stand for an open body at ${places(at)}: more than 0.1 % of the power runs from it back into the body. A wave there carries its energy against its phase, and no layer of this kind absorbs it, however thick`);
   if (loose.length) {
