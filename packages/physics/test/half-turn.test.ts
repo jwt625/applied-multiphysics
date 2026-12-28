@@ -79,14 +79,30 @@ test('vibrations of a plain solid: the two classes are the modes of the whole, a
   a.forEach((v, i) => assert.ok(v === b[i] || Math.abs(v / b[i]! - 1) < 1e-7, `${a}\n${b}`));
 });
 
+test('without an electrode: the potential is held only where a constant is free, with the signs of the cut', async () => {
+  // material on the axis; a hole there, both sides joined around it; two pieces that the cut ties to each other
+  const holes = [['0.25 um', '0.15 um', '0.2 um', '0.15 um'], ['0 um', '0 um', '0.3 um', '0.3 um'], ['0 um', '0.1 um', '0.3 um', '1 um']], free = [[1, 0], [1, 0], [1, 1]]; let tops = 0;
+  for (const [c, [x, y, w, h]] of holes.entries()) {
+    const bare = (m?: number, n = 14): Any => { const s = model({ study: 'motion', n, ...(m === undefined ? {} : { m }) }); s.physics[1].bcs = []; s.physics[1].select = ['dom:beam']; s.geometry.features[2].settings = { size: [w, h], center: [x, y] }; return s; };
+    const ps = await Promise.all([0, 1].map((m) => prepareRun(bare(m)))), half = [await runStudy(ps[0]!), await runStudy(ps[1]!)], full = await runStudy({ ...(await prepareRun(bare(undefined, 22))), mesh: whole(ps[0]!.mesh) } as Any);
+    const hi = Math.min(...half.map((s) => f(s).at(-1)!), f(full).at(-1)!) * (1 + 1e-9), a = half.flatMap(f).filter((v) => v < hi).sort((p, q) => p - q), b = f(full).filter((v) => v < hi);
+    assert.ok(a.filter((v) => v > 0).length >= 6 && a.length === b.length, `case ${c}\n${a}\n${b}`);
+    a.forEach((v, i) => assert.ok(v === b[i] || Math.abs(v / b[i]! - 1) < 1e-7, `case ${c}\n${a}\n${b}`));
+    // m = 0 gives a potential that changes sign, m = 1 one that repeats: only that one is free in one body, both are in two
+    assert.deepEqual(half.map((s) => ((s as Any).notes ?? []).some((q: string) => /no electrode holds the potential/.test(q)) ? 1 : 0), free[c]!.slice().reverse(), `case ${c}`);
+    // the largest potential of a mode is the same in the half and in the whole
+    const top = (s: Solution, i: number) => Math.max(...Array.from(s.fields.find((q) => q.name === 'V' && q.step === i)!.data, Math.abs).filter((v) => v === v));
+    half.forEach((s) => f(s).forEach((v, i) => { const j = f(full).findIndex((q) => Math.abs(q / v - 1) < 1e-7), alone = f(full).every((q, l) => l === j || Math.abs(q / v - 1) > 1e-4); if (v > 0 && v < hi && alone && ++tops) assert.ok(Math.abs(top(s, i) / (Math.SQRT2 * top(full, j)) - 1) < 1e-5, `case ${c}, ${v} Hz: ${top(s, i)} ${top(full, j)}`); }));
+  }
+  assert.ok(tops >= 12, `${tops}`);
+});
+
 test('what a half turn does not leave alone is refused', async () => {
   const run = async (o: Partial<Opt>) => runStudy(await prepareRun(model({ n: 2, m: 0, study: 'light', ...o })));
   await assert.rejects(run({ light: { crystals: [{ material: 'LN', x: [1, 0, 0], z: [0, 1, 1] }] } }), /half turn about z changes a crystal/);
   await assert.rejects(run({ study: 'motion', piezo: { euler: ['0 deg', '30 deg', '0 deg'] } }), /half turn about z changes a crystal/);
   // crystal Z along the turn: three-fold about z, so a half turn makes another crystal of it
   await assert.rejects(run({ study: 'motion', piezo: { euler: ['0 deg', '0 deg', '0 deg'] } }), /half turn about z changes a crystal/);
-  const bare = model({ n: 2, m: 0, study: 'motion' }); bare.physics[1].bcs = [];
-  await assert.rejects(async () => runStudy(await prepareRun(bare)), /without an electrode are not solved in half a body/);
   for (const study of ['light', 'motion'] as const) {
     await assert.rejects(run({ study, m: 2 }), /m is 0 .* or 1|whole number/);
     await assert.rejects(run({ study, sides: ['bnd:cell.e0', 'bnd:cell.e1'] }), /select all|no partner|walls differ|outside|do not match|lies on a side/);
