@@ -326,6 +326,8 @@ export class DriftDiffusion {
   /** All terminals at 0 V: Poisson-Boltzmann from the charge-neutral guess. */
   solveEquilibrium(): void {
     const { dev } = this;
+    // all curves of the run are named at its start
+    track('nonlinear', 'Potential without bias', UPDATE_VT); track('nonlinear', 'Potential and carriers', UPDATE_VT); track('linear', 'GMRES', RESIDUAL);
     this.phin.fill(0); this.phip.fill(0);
     for (let i = 0; i < dev.nN; i++) this.psi[i] = dev.isSemi[i] ? Math.asinh(dev.Chat[i]! / (2 * dev.scale.niHat)) : 0;
     this.setBias(f64(this.bias.length));

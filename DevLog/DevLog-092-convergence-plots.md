@@ -175,3 +175,23 @@ The owner did not find the tab in the bottom panel. His words: "the convergence 
 - On a phone the plot takes the place of the progress that the start opened, and only then.
 - Without curves the tab holds one line: nothing solved yet, solved directly, or ended before the first iteration.
 - Checked in the browser: silicon-diode (sweep; run, stop, another view picked, 390 px), nafems-t2 and kirsch-exact (too short or direct: no switch), graphene-heater-ring-step and folded-spiral-heater-step (time), half-wave-dipole spectrum (11 frequencies, solved directly: no switch).
+
+### The panel stays while the curves come in (2026-12-27 23:26)
+The owner: "the whole panel rerenderes as new solutions gets added, instead of just the curves and axis get updated."
+
+Cause: with several sweep points at once the view went to the newest started point as soon as it had one iteration. That point has only its first curve, so the plot of the linear iterations and the other legend entries were removed and came back moments later; axes and widths changed each time. The components themselves were not mounted anew.
+
+- `CurveFeed` (state/convergence.ts) collects the parts of a run and hands them on at most every 100 ms. A plot draws all changes of a frame once.
+- Followed point: one until it is solved, shown once more complete, then the newest one at work that was not shown yet. No point comes back; points solved meanwhile are not shown during the run, but can be chosen afterwards.
+- Every curve that appeared in the run keeps its plot, colour and legend entry; empty until the shown point has it. A solver can name a curve before its first point (`Track.told`); the semiconductor solver names all three at its start.
+- Axes hold all points of the run and grow in whole decades and in counts of 10, 20, 50, 100 ... The readout follows the pointer when data or axes change. These plots have no zoom.
+- Mesh view: table, results, both plots and all buttons are there from the start.
+
+| elements added and removed after the first drawing | before | after | sizes and places changed, before | after |
+|---|---|---|---|---|
+| silicon-diode, sweep of 15 points | 57 and 46; second run 35 and 24 | 0 | 17 to 18 times | 0 |
+| graphene-heater-ring-step, time | 0 | 0 | 0 | 0 |
+| kirsch-exact, Mesh | 88 and 42 | 3 and 1, entries of the closed list of values | 2 | 0 |
+| nafems-t4, Mesh | 94 and 42 | 5 and 1, the same | 2 | 0 |
+
+The check runs in the smoke script (`steady`) for the sweep and the time study.

@@ -110,6 +110,10 @@
 		legend?: boolean;
 		/** labelled vertical lines at x values (e.g. the symmetry points of a band path) */
 		xMarks?: Array<{ x: number; label: string }>;
+		/** axis ranges in place of those of the data */
+		range?: { x: readonly [number, number]; y: readonly [number, number] };
+		/** said in an empty frame */
+		empty?: string;
 		/** ticks of the x axis in place of the computed ones */
 		xTicks?: Array<{ x: number; label: string }>;
 		/** x counts something: ticks at whole numbers only */
@@ -117,7 +121,7 @@
 		/** y label in the legend row instead of along the axis, for plots too low for it */
 		yTop?: boolean;
 	}
-	let { series, xLabel, yLabel, logX = $bindable(false), logY = $bindable(false), ariaLabel, toggles = true, y2Label = '', note = '', legend = false, xMarks = [], xTicks, intX = false, yTop = false }: Props = $props();
+	let { series, xLabel, yLabel, logX = $bindable(false), logY = $bindable(false), ariaLabel, toggles = true, y2Label = '', note = '', legend = false, xMarks = [], xTicks, range, empty = 'No data', intX = false, yTop = false }: Props = $props();
 	const hasY2 = $derived(series.some((s) => s.y2));
 
 	let wrap: HTMLDivElement;
@@ -148,6 +152,9 @@
 		};
 		for (const s of series) for (let i = 0; i < s.x.length; i++) add(s.x[i]!, s.y[i]!, !!s.y2);
 		if (!Number.isFinite(x0)) return null;
+		// a little more than the range, so that a point on its end is drawn whole
+		const room = range ? (ty(range.y[1]) - ty(range.y[0])) * 0.012 : 0;
+		if (range) return { ...FRESH, x0: tx(range.x[0]), x1: tx(range.x[1]), y0: ty(range.y[0]) - room, y1: ty(range.y[1]) + room, z0: Number.isFinite(z0) ? z0 : 0, z1: Number.isFinite(z1) ? z1 : 1 };
 		const pad = (a: number, b: number) => (a === b ? [a - (Math.abs(a) || 1) * 0.05, b + (Math.abs(b) || 1) * 0.05] : [a - (b - a) * 0.04, b + (b - a) * 0.04]);
 		if (!Number.isFinite(y0)) { y0 = 0; y1 = 1; }
 		if (!Number.isFinite(z0)) { z0 = y0; z1 = y1; }
@@ -198,10 +205,12 @@
 		ctx.strokeRect(left + 0.5, top + 0.5, w, h);
 		if (!e) {
 			frame = null;
-			ctx.fillText('No data', left + w / 2, top + h / 2);
+			read();
+			ctx.fillText(empty, left + w / 2, top + h / 2);
 			return;
 		}
 		frame = { ...e, left, top, w, h };
+		read();
 		const X = (v: number) => left + ((v - e.x0) / (e.x1 - e.x0)) * w;
 		const Y = (v: number) => top + h - ((v - e.y0) / (e.y1 - e.y0)) * h;
 		const Z = (v: number) => top + h - ((v - e.z0) / (e.z1 - e.z0)) * h;
@@ -295,13 +304,19 @@
 
 	/** the readout came from a finger: it stays after the finger is lifted, until a tap elsewhere or Escape (ui/popover.ts) */
 	let held = $state(false);
-	const leave = () => { hover = null; held = false; };
+	const leave = () => { at = null; held = false; plan(); };
 	$effect(() => { if (held) return keepOpen(() => [canvas], leave); });
+	/** where the pointer is: the readout follows new data and new axes */
+	let at: { x: number; y: number } | null = null;
 	function onMove(ev: PointerEvent) {
-		if (!frame) return;
 		held = ev.pointerType === 'touch';
 		const r = canvas.getBoundingClientRect();
-		const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+		at = { x: ev.clientX - r.left, y: ev.clientY - r.top };
+		plan();
+	}
+	function read() {
+		if (!frame || !at) { hover = null; return; }
+		const mx = at.x, my = at.y;
 		const f = frame;
 		if (mx < f.left || mx > f.left + f.w || my < f.top || my > f.top + f.h) { hover = null; return; }
 		const X = (v: number) => f.left + ((v - f.x0) / (f.x1 - f.x0)) * f.w;
@@ -335,12 +350,15 @@
 		ro.observe(cv);
 		width = Math.max(60, cv.clientWidth);
 		height = Math.max(60, cv.clientHeight);
-		return () => ro.disconnect();
+		return () => { ro.disconnect(); cancelAnimationFrame(due); };
 	});
 
+	/** all changes of one frame are drawn together */
+	let due = 0;
+	function plan() { if (!due) due = requestAnimationFrame(() => { due = 0; draw(); }); }
 	$effect(() => {
-		void [series, logX, logY, width, height, hover, xLabel, yLabel, y2Label, xMarks, xTicks];
-		draw();
+		void [series, logX, logY, width, height, xLabel, yLabel, y2Label, xMarks, xTicks, range, empty];
+		plan();
 	});
 </script>
 
