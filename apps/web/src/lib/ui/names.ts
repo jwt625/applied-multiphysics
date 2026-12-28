@@ -16,6 +16,7 @@ export function nameChoices(data: unknown, reg: Registry, pointer: string): Name
 		if (!reg.get('feature', String(all[i]?.type))?.refs?.includes(m[2]!)) return null;
 		return all.slice(0, i).map((f) => ({ id: String(f.id), label: `${String(f.id)}, ${String(f.type)}` }));
 	}
+	if (/^\/(physics|couplings)\/\d+\/settings\/\w+\/\d+\/material$/.test(pointer)) return list(data.materials).map((m) => ({ id: String(m.id), label: String(m.id) }));
 	if (/^\/studies\/\d+\/physics$|^\/couplings\/\d+\/(from|to)$/.test(pointer)) return list(data.physics).map((p) => ({ id: String(p.id), label: `${String(p.id)}, ${String(p.type)}` }));
 	return null;
 }

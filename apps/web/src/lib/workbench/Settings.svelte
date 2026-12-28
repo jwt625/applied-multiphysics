@@ -236,13 +236,13 @@
 						</div>
 					{:else if f.widget.kind === 'rows'}
 						{@const list = Array.isArray(f.value) ? f.value : []}
-						{@const one = f.key.replace(/s$/, '')}
+						{@const one = /[^s]s$/.test(f.key) ? f.key.slice(0, -1) : f.key}
 						<div class="rows" role="group" aria-label={f.key} data-key={f.key} data-pointer={f.pointer}>
 							{#each list as e, i (i)}
-								<div class="rh"><span>{one} {i + 1}</span><Tool icon="delete" name={`Delete ${one} ${i + 1}`} kind="bare" no={list.length === 1 && f.required ? 'one is needed' : ''} onclick={() => set(f.pointer, list.filter((_, j) => j !== i))} /></div>
-								{#each walker.fields(data, `${f.pointer}/${i}`, e) as x (x.key)}<FieldEditor f={x} onset={set} {resolve} issue={issueAt(x.pointer)} dim={space} />{/each}
+								<div class="rh"><span data-tip={f.description ?? f.key}>{one} {i + 1}</span><Tool icon="delete" name={`Delete ${one} ${i + 1}`} kind="bare" no={list.length === 1 && f.required ? 'one is needed' : ''} onclick={() => set(f.pointer, list.length === 1 ? undefined : list.filter((_, j) => j !== i))} /></div>
+								{#each walker.fields(data, `${f.pointer}/${i}`, e) as x (x.key)}<FieldEditor f={x} onset={set} {resolve} issue={issueAt(x.pointer)} dim={space} choices={nameChoices(data, m.reg, x.pointer)} />{/each}
 							{/each}
-							<div class="rh"><span>{list.length ? '' : f.key}</span><Tool icon="add" name={`Add ${one}`} kind="bare" no={list.length >= (f.widget.max ?? Infinity) ? `at most ${f.widget.max}` : ''} onclick={() => set(f.pointer, [...list, {}])} /></div>
+							<div class="rh"><span data-tip={f.description ?? f.key}>{list.length ? '' : `${f.key}${f.required ? '' : '?'}`}</span><Tool icon="add" name={`Add ${one}`} kind="bare" no={list.length >= (f.widget.max ?? Infinity) ? `at most ${f.widget.max}` : ''} onclick={() => set(f.pointer, [...list, {}])} /></div>
 						</div>
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
 						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />

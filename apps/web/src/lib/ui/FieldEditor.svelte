@@ -7,7 +7,7 @@
 	import TextCommit from './TextCommit.svelte';
 	import NameBox from './NameBox.svelte';
 	import type { NameChoice } from './names';
-	import { quantityFromText, setComponent, structureFromText, text as str, vectorBoxes } from './field-values';
+	import { quantityFromText, setComponent, someFromText, someText, structureFromText, text as str, vectorBoxes } from './field-values';
 
 	let { f, onset, resolve, issue = '', dim = 2, choices, parts }: { f: Field; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
 
@@ -20,9 +20,11 @@
 	const list = $derived(f.widget.kind === 'snippet' && f.widget.items ? { ...f.widget.items, n: dim } : undefined);
 	const KINDS: Record<string, string> = { dom: 'dom: a body', bnd: 'bnd: a side', edg: 'edg: an edge', pnt: 'pnt: a point' };
 	const isList = $derived(f.schema.type === 'array');
-	const about = $derived(`${f.description ?? f.key}${f.required ? ' (required)' : ''}${issue ? `\n${issue}` : ''}`);
+	/** the words of the form in place of those of the file */
+	const said = $derived((f.description ?? f.key).replace(/\btrue: /g, f.widget.kind === 'boolean' ? 'on: ' : 'all: '));
+	const about = $derived(`${said}${f.required ? ' (required)' : ''}${issue ? `\n${issue}` : ''}`);
 	const valued = $derived(f.widget.kind === 'quantity' || f.widget.kind === 'vector');
-	const tipOf = (v: unknown) => { const is = valued ? resolve(v) : ''; return is ? `${f.description ?? f.key}${f.required ? ' (required)' : ''}\n${is}${issue ? `\n${issue}` : ''}` : about; };
+	const tipOf = (v: unknown) => { const is = valued ? resolve(v) : ''; return is ? `${said}${f.required ? ' (required)' : ''}\n${is}${issue ? `\n${issue}` : ''}` : about; };
 </script>
 
 <div class="row" class:bad={!!issue} data-key={f.key} data-pointer={f.pointer}>
@@ -50,6 +52,8 @@
 		{:else if f.widget.kind === 'idlist'}
 			<TextCommit mono value={Array.isArray(f.value) ? f.value.join(' ') : ''} tip={`${about}\nnames with spaces between them`} invalid={!!issue}
 				oncommit={(s) => { const a = s.split(/[\s,]+/).filter(Boolean); onset(f.pointer, a.length ? a : undefined); }} />
+		{:else if f.widget.kind === 'some'}
+			<TextCommit mono value={someText(f.value)} tip={`${about}\nall, off, or some of ${f.widget.options.join(', ')}`} placeholder="all or names" invalid={!!issue} oncommit={(s) => onset(f.pointer, someFromText(s))} />
 		{:else if f.widget.kind === 'enum'}
 			<select value={str(f.value)} data-tip={tipOf(f.value)} onchange={(e) => onset(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
 				{#if !f.required}<option value="">(not set)</option>{/if}

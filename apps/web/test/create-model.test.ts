@@ -13,7 +13,9 @@ import { shortcutPatch } from '../src/lib/results/shortcuts.ts';
 import { datasetsIn } from '../src/lib/results/chains.ts';
 import { SchemaWalker } from '../src/lib/schema/form.ts';
 import { paramUnit, paramWith } from '../src/lib/state/params.ts';
-import { treeOpPatch } from '../src/lib/state/edit-ops.ts';
+import { modelAddMenu, treeOpPatch } from '../src/lib/state/edit-ops.ts';
+import { nameChoices } from '../src/lib/ui/names.ts';
+import { someFromText, someText } from '../src/lib/ui/field-values.ts';
 import { decodeText, encodeText, fileName, notAModel } from '../src/lib/own/files.ts';
 
 type D = Record<string, any>;
@@ -168,4 +170,19 @@ test('the fields of a mirror and an array: planes with boxes of their own, steps
 	assert.deepEqual(mirror.planes, { kind: 'rows', max: 3 });
 	assert.deepEqual([plane.normal!.kind, plane.point!.kind], ['vector', 'vector']);
 	assert.deepEqual(array.offsets, { kind: 'snippet', items: { dim: 'm', point: true } });
+});
+
+test('conditions and settings of a piezoelectric cell are offered in the forms', () => {
+	const w = new SchemaWalker(specJsonSchema(reg) as never), d: D = { ...empty(), materials: [{ id: 'ln', select: [] }], physics: [{ id: 'e', type: 'elastic', select: [], bcs: [{ id: 'p', type: 'periodic', select: [], settings: {} }] }, { id: 'v', type: 'electrostatics', select: [], bcs: [{ id: 't', type: 'terminal', select: [], settings: {} }] }], couplings: [{ id: 'c', type: 'piezoelectric', from: 'e', to: 'v', settings: { crystals: [{}] } }] };
+	const kinds = (at: string) => Object.fromEntries(w.fields(d, at, {}).map((f) => [f.key, f.widget.kind]));
+	const menu = modelAddMenu(d, reg, '/physics/0');
+	for (const t of ['periodic', 'pml']) { const e = menu.find((x) => x.type === t)!; assert.ok(e && !e.disabled && !/[{}]/.test(e.tip), t); }
+	assert.deepEqual(kinds('/physics/0/bcs/0/settings'), { k: 'quantity', uniform: 'boolean' });
+	assert.equal(kinds('/physics/1/bcs/0/settings').phase, 'quantity');
+	const c = kinds('/couplings/0/settings');
+	assert.deepEqual([c.crystals, c.stress], ['rows', 'some']);
+	assert.deepEqual(kinds('/couplings/0/settings/crystals/0'), { material: 'string', cut: 'enum', propagation: 'enum', rotation: 'quantity' });
+	assert.deepEqual(nameChoices(d, reg, '/couplings/0/settings/crystals/0/material')!.map((x) => x.id), ['ln']);
+	assert.deepEqual(['', 'all', 'off', 'sxx, syy', '[sxx]'].map(someFromText), [undefined, true, false, ['sxx', 'syy'], ['sxx']]);
+	for (const v of [true, false, ['sxx', 'syy']]) assert.deepEqual(someFromText(someText(v)), v);
 });

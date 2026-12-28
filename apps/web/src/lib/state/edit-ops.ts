@@ -33,6 +33,7 @@ const spaceOf = (data: unknown): SpaceDim | null => {
 	if (!g) return null;
 	return g.dim === 1 ? '1d' : g.dim === 2 ? (g.axisym ? '2d-axisym' : '2d') : g.dim === 3 ? '3d' : null;
 };
+const KIND_WORD: Record<string, string> = { dom: 'domains', bnd: 'sides', edg: 'edges', pnt: 'points' };
 const firstLine = (s: string | undefined) => (s ?? '').split(/(?<=\.)\s|\n/)[0] ?? '';
 /** settings `{}` is accepted (the key may be left out) */
 const settingsOptional = (r: { settings?: { safeParse(x: unknown): { success: boolean } } }) => !r.settings || r.settings.safeParse({}).success;
@@ -46,21 +47,21 @@ export function modelAddMenu(data: unknown, reg: Registry, pointer: string): Mod
 	const okDim = (dims: readonly SpaceDim[] | undefined) => !dims || !space || dims.includes(space);
 	if (pointer === '/geometry') {
 		return reg.list('feature').map((r) => ({
-			parent: pointer, kind: 'feature' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}\nadds {id, type}${settingsOptional(r) ? '' : ' and empty settings to fill in the form'}`,
+			parent: pointer, kind: 'feature' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}${settingsOptional(r) ? '' : '\nits values are filled in the form'}`,
 			...(okDim(ready(r)) ? {} : { disabled: `not for ${space} models (supports ${ready(r)!.join(', ')})` })
 		}));
 	}
 	if (pointer === '/materials') return [{ parent: pointer, kind: 'material', type: 'material', label: 'Material', tip: 'a material with an empty selection; choose a library ref or override values in the form' }];
 	if (pointer === '/physics') {
 		return reg.list('physics').filter((r) => !r.planned).map((r) => ({
-			parent: pointer, kind: 'phys' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}\nadds {id, type, select: []}; choose the domains in the form`,
+			parent: pointer, kind: 'phys' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}\nchoose its domains in the form`,
 			...(okDim(ready(r)) ? {} : { disabled: `not for ${space} models (supports ${ready(r)!.join(', ')})` })
 		}));
 	}
 	if (pointer !== '' && !pointer.startsWith('/physics')) return blockMenu(data, reg, pointer);
 	const t = editTarget(data, pointer);
 	if (t?.kind === 'phys' && t.physicsType) {
-		return reg.bcsFor(t.physicsType).map((r) => ({ parent: t.pointer, kind: 'bc' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}\nselects ${(r.select ?? []).join(' or ') || 'entities'}; choose them in the form` }));
+		return reg.bcsFor(t.physicsType).map((r) => ({ parent: t.pointer, kind: 'bc' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}\nfor ${(r.select ?? []).map((k) => KIND_WORD[k] ?? k).join(' or ') || 'parts'}; choose them in the form` }));
 	}
 	return [];
 }

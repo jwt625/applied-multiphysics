@@ -69,6 +69,13 @@ function sharedUnit(list: string[]): { value: number[]; unit: string } | null {
 	return { value: [...list.slice(0, -1).map(Number), last.value], unit: last.unit };
 }
 
+/** "all", "off" or names: true, false or a list; and back. */
+export function someFromText(s: string): unknown {
+	const t = s.trim(), l = t.toLowerCase();
+	return t === '' ? undefined : ['all', 'on', 'true', 'yes'].includes(l) ? true : ['off', 'none', 'false', 'no'].includes(l) ? false : t.replace(/[[\]"']/g, ' ').split(/[\s,;]+/).filter(Boolean);
+}
+export const someText = (v: unknown): string => (v === true ? 'all' : v === false ? 'off' : Array.isArray(v) ? v.join(', ') : text(v));
+
 const one = (s: string): unknown => (s === '' ? '' : quantityFromText(s, undefined));
 
 /** A whole vector typed in one box; null when the text is a single component. */
