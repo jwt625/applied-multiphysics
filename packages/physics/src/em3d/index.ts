@@ -15,122 +15,20 @@ import type { Mesh, PhysicsModule, RunContext, Solution, FieldData } from '@amp/
 import { buildElementPattern, elementSlots, SparseCholesky, analyze } from '@amp/core/la/sparse';
 import { buildAMSReal, buildPMGReal, leadingBlock, pcgCsr } from '@amp/core/la/ams-real';
 import { csrMatMat, csrTranspose } from '@amp/core/la/amg';
-import { ndBasis, curlOf, pairIndex, evalVector, tetMatricesP, TET_EDGES } from '@amp/core/fem/hcurl';
+import { ndBasis, evalVector, tetMatricesP } from '@amp/core/fem/hcurl';
 import { buildSpace } from '@amp/core/fem/space';
-import { NPC, nCells, facetsOn } from '../common/mesh.ts';
-import { tetRule } from '../common/quad.ts';
-import { shapeTable } from '../common/lagrange.ts';
+import { NPC, facetsOn } from '../common/mesh.ts';
 import { restrict, type Csr } from '../common/scalar.ts';
 import { eigenCheckNote, shiftInvertEigen, csrMatVec, dotVec } from '../common/eigen.ts';
 import { StageTimer, makeSolution, checkAbort, attachMesh } from '../common/solution.ts';
 import { cellProps, optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from './ctx.ts';
 import { FRESH } from '@amp/spec/fresh';
-
-/** Speed of light in vacuum, exact by the SI definition of the metre (CODATA 2018). */
-export const C0 = 299792458;
-
-// ------------------------------------------------------------------------------------------------- mesh adapter
-
-export interface HcurlMesh {
-  nodes: Float64Array; nNodes: number; tets: Int32Array; nTets: number; edges: Int32Array; nEdges: number;
-  tetEdges: Int32Array; edgeIndex: (a: number, b: number) => number | undefined;
-  /** tet10 geometry nodes per tet in VTK order of the sorted vertices (null for tet4 meshes) */
-  geo10: Int32Array | null;
-  /** cell index of every tet (same order as the C2 mesh) */
-  curved: Uint8Array;
-}
-
-/** APA em3d mesh shape (DevLog-002 contract request 3) from a C2 tet4 / tet10 mesh: vertices sorted per tet. */
-export function toHcurlMesh(m: Mesh, curvedTol = 1e-9): HcurlMesh {
-  if (m.dim !== 3 || (m.cells.type !== 'tet4' && m.cells.type !== 'tet10')) throw new Error(`em3d: needs a tet4 / tet10 mesh, got ${m.cells.type}`);
-  const k = NPC[m.cells.type], nT = nCells(m), nN = m.nodes.length / 3;
-  const tets = new Int32Array(4 * nT);
-  const geo10 = m.cells.type === 'tet10' ? new Int32Array(10 * nT) : null;
-  const curved = new Uint8Array(nT);
-  const map = new Map<number, number>();
-  const edges: number[] = [];
-  const tetEdges = new Int32Array(6 * nT);
-  const key = (a: number, b: number) => (a < b ? a * nN + b : b * nN + a);
-  const VTK_E: Array<[number, number]> = [[0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3]];
-  const perm = [0, 1, 2, 3];
-  for (let t = 0; t < nT; t++) {
-    const v = [0, 1, 2, 3].map((i) => m.cells.conn[k * t + i]!);
-    perm.sort((i, j) => v[i]! - v[j]!);
-    for (let i = 0; i < 4; i++) tets[4 * t + i] = v[perm[i]!]!;
-    for (let e = 0; e < 6; e++) {
-      const [i, j] = TET_EDGES[e] as [number, number];
-      const a = tets[4 * t + i]!, b = tets[4 * t + j]!;
-      const kk = key(a, b);
-      let id = map.get(kk);
-      if (id === undefined) { id = edges.length / 2; map.set(kk, id); edges.push(a, b); }
-      tetEdges[6 * t + e] = id;
-    }
-    if (geo10) {
-      // original mid node of the original local edge (p, q)
-      const midOrig = (p: number, q: number) => {
-        const e = VTK_E.findIndex(([x, y]) => (x === p && y === q) || (x === q && y === p));
-        return m.cells.conn[k * t + 4 + e]!;
-      };
-      for (let i = 0; i < 4; i++) geo10[10 * t + i] = tets[4 * t + i]!;
-      VTK_E.forEach(([i, j], e) => { geo10[10 * t + 4 + e] = midOrig(perm[i]!, perm[j]!); });
-      for (let e = 0; e < 6; e++) {
-        const [i, j] = VTK_E[e]!;
-        const a = geo10[10 * t + i]!, b = geo10[10 * t + j]!, c = geo10[10 * t + 4 + e]!;
-        let dev = 0, len = 0;
-        for (let d = 0; d < 3; d++) {
-          dev += (m.nodes[3 * c + d]! - 0.5 * (m.nodes[3 * a + d]! + m.nodes[3 * b + d]!)) ** 2;
-          len += (m.nodes[3 * a + d]! - m.nodes[3 * b + d]!) ** 2;
-        }
-        if (Math.sqrt(dev) > curvedTol * Math.sqrt(len)) curved[t] = 1;
-      }
-    }
-  }
-  return {
-    nodes: m.nodes, nNodes: nN, tets, nTets: nT, edges: Int32Array.from(edges), nEdges: edges.length / 2, tetEdges,
-    edgeIndex: (a, b) => map.get(key(a, b)), geo10, curved,
-  };
-}
+import { solveDriven, drivenReadiness } from './driven.ts';
+import { solvedStudy } from '../studies.ts';
+import { C0, refTables, toHcurlMesh, type HcurlMesh } from './base.ts';
+export { C0, toHcurlMesh, type HcurlMesh } from './base.ts';
 
 // ------------------------------------------------------------------------------------------ curved element tables
-
-interface RefTables { nq: number; nb: number; w: Float64Array; Nref: Float64Array; Cref: Float64Array; dN: Float64Array }
-const refCache = new Map<string, RefTables>();
-
-/** Reference ND basis values and curls (nq x nb x 3) and tet10 shape derivatives (nq x 10 x 3) on a tet rule. */
-function refTables(order: 1 | 2, nGauss: number): RefTables {
-  const key = `${order}:${nGauss}`;
-  const hit = refCache.get(key);
-  if (hit) return hit;
-  const rule = tetRule(nGauss);
-  const B = ndBasis(order, 4) as unknown[][];
-  const C = B.map((f) => curlOf(f, 4) as Array<[number, number[], number]>);
-  const gRef = Float64Array.from([-1, -1, -1, 1, 0, 0, 0, 1, 0, 0, 0, 1]);
-  const { pairs } = pairIndex(4) as unknown as { pairs: Array<[number, number]> };
-  const cr = (a: number[], b: number[]) => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
-  const X = pairs.map(([k, m]) => cr(Array.from(gRef.subarray(3 * k, 3 * k + 3)), Array.from(gRef.subarray(3 * m, 3 * m + 3))));
-  const nq = rule.n, nb = B.length;
-  const Nref = new Float64Array(nq * nb * 3), Cref = new Float64Array(nq * nb * 3);
-  const out = new Float64Array(3);
-  for (let q = 0; q < nq; q++) {
-    const x = rule.pts[3 * q]!, y = rule.pts[3 * q + 1]!, z = rule.pts[3 * q + 2]!;
-    const l = [1 - x - y - z, x, y, z];
-    for (let a = 0; a < nb; a++) {
-      evalVector(B[a], l, gRef, 3, out);
-      Nref.set(out, 3 * (q * nb + a));
-      let c0 = 0, c1 = 0, c2 = 0;
-      for (const [c, al, p] of C[a]!) {
-        let v = c;
-        al.forEach((ak, kk) => { if (ak) v *= l[kk]! ** ak; });
-        c0 += v * X[p]![0]!; c1 += v * X[p]![1]!; c2 += v * X[p]![2]!;
-      }
-      Cref[3 * (q * nb + a)] = c0; Cref[3 * (q * nb + a) + 1] = c1; Cref[3 * (q * nb + a) + 2] = c2;
-    }
-  }
-  const t10 = shapeTable('tet10', rule);
-  const r = { nq, nb, w: rule.wts, Nref, Cref, dN: t10.dN };
-  refCache.set(key, r);
-  return r;
-}
 
 /** Element curl-curl S and mass M (nb x nb, row-major, full) of a curved tet10 (geometry node coords X, 10 x 3). */
 export function curvedTetMatrices(order: 1 | 2, X: Float64Array, nu: number, eps: number, S: Float64Array, M: Float64Array, nGauss = 4): void {
@@ -638,10 +536,13 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
 export const emwModule: PhysicsModule = {
   type: 'emw',
   dims: ['3d'],
-  readiness(spec, physicsId) {
+  readiness(spec, physicsId, study) {
     const reasons: string[] = [];
     try {
       const p = physicsNode(spec, physicsId);
+      // without a stated study: driven when every study of this physics is a frequency study
+      const own = (spec.studies ?? []).filter((x) => !(x as { physics?: string[] }).physics?.length || (x as { physics?: string[] }).physics!.includes(physicsId)).map((x) => solvedStudy(spec, x));
+      if (study ? solvedStudy(spec, study).type === 'frequency' : own.length > 0 && own.every((x) => x.type === 'frequency')) { const r = drivenReadiness(spec, physicsId); return { ready: r.length === 0, reasons: r }; }
       const bad = (p.bcs ?? []).filter((b) => b.type !== 'pec' && b.type !== 'pmc');
       if (bad.length) reasons.push(`unsupported BC types: ${bad.map((b) => b.type).join(', ')} (eigen supports pec, pmc)`);
       if (spec.geometry && (spec.geometry as { dim?: number }).dim !== 3) reasons.push('emw needs a 3D geometry');
@@ -649,6 +550,7 @@ export const emwModule: PhysicsModule = {
     return { ready: reasons.length === 0, reasons };
   },
   async run(ctx: RunContext) {
+    if (ctx.study.type === 'frequency') return solveDriven(ctx);
     const { mask, values } = cellProps(ctx, ['eps_r']);
     const mu = optionalCellProp(ctx, 'mu_r', mask);
     for (let c = 0; c < mu.length; c++) if (mask[c] && !Number.isFinite(mu[c]!)) throw new Error('material without mu_r: emw needs mu_r on every domain (no default)');

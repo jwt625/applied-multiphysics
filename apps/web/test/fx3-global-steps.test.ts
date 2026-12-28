@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { rectTriMesh } from '@amp/physics/common/mesh';
 import type { Solution } from '@amp/spec/types';
 import { evalTable } from '../src/lib/results/adapter.ts';
+import { legendNames, plot1dData } from '../src/lib/results/plot-data.ts';
+import { localClient } from '../scripts/plot-check.ts';
 
 const spec = {
 	studies: [{ id: 's', type: 'frequency', physics: ['w'] }],
@@ -34,4 +36,20 @@ test('global items on a single-frequency solution: one row, no step column (unch
 	const t = evalTable(spec, 'ev_g', [run(sol([2.0e14], { S21_abs: { value: 0.5, unit: '1' } }))]);
 	assert.deepEqual(t.errors, []); assert.deepEqual(t.columns.map((c) => c.key), ['#', 'T']);
 	assert.deepEqual(t.rows.map((r) => r.cells), [[1, 0.25]]);
+});
+
+test('the label of an evaluation item names its curve; without one its id does', async () => {
+	const labelled = structuredClone(spec) as any, s = run(sol([1, 2], { S21_abs_0: { value: 0.5, unit: '1' }, S21_abs_1: { value: 0.25, unit: '1' } }));
+	labelled.results.evaluations[0].items[0].label = 'transmitted power';
+	labelled.results.tables = [{ id: 't', from: 'ev_g' }];
+	const name = async (x: any) => (await plot1dData(localClient(), x, { id: 'p', type: 'plot1d', items: [{ id: 'i', type: 'tablegraph', table: 't', x: 'step', y: ['T'] }] } as never, s)).series.map((c) => c.name);
+	assert.deepEqual(await name(labelled), ['transmitted power']);
+	const long = 'power through the second port, in parts of the power that the first port sends';
+	labelled.results.evaluations[0].items[0].label = long;
+	const p = await plot1dData(localClient(), labelled, { id: 'p', type: 'plot1d', items: [{ id: 'i', type: 'tablegraph', table: 't', x: 'step', y: ['T'] }] } as never, s);
+	assert.equal(p.series[0]!.name, 'power through the second port\u2026'); assert.ok(p.series[0]!.tip!.includes(long), 'the whole text on hover');
+	const two = legendNames(['net power per unit depth along the x axis at the input', 'net power per unit depth along the x axis at the output', 'gain']);
+	assert.ok(two[0] !== two[1] && two.every((x) => x.length <= 37) && two[2] === 'gain', two.join(' | '));
+	delete labelled.results.evaluations[0].items[0].label;
+	assert.deepEqual(await name(labelled), ['T']);
 });

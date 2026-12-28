@@ -64,12 +64,16 @@ export function firstPlotForStudy(data: unknown, solved: string | null | undefin
 	return plots.find((p) => p.studies.includes(String(me?.id))) ?? plots.find((p) => p.studies.includes(String(inner))) ?? null;
 }
 
-/** Study to solve first in a model checked against measured data: the one its first plot reads; null when there
- *  is only one (Compute would otherwise take a parametric study, which can mean many solves). */
+/** Study to solve first in a model checked against measured data or driven by 3D waves (`drivenWave3d`): the one its
+ *  first plot reads; null when there is only one (Compute would otherwise take a parametric study: many solves). */
 export function openingStudy(data: unknown): string | null {
 	const st = plotStudies(data)[0]?.studies[0], all = arr(isObj(data) ? data.studies : undefined);
 	return st && all.length > 1 ? st : null;
 }
+
+/** 3D electromagnetic waves at given frequencies: every point of a sweep takes many seconds, and the plots are the result. */
+export const drivenWave3d = (data: unknown): boolean => isObj(data) && isObj(data.geometry) && data.geometry.dim === 3
+	&& arr(data.studies).some((s) => s.type === 'frequency') && arr(data.physics).some((p) => p.type === 'emw');
 
 /** Enabled plot groups with the studies they read (a table plot reads the study of its evaluation). */
 function plotStudies(data: unknown, enabledItems = false): Array<{ id: string; type: string; studies: string[] }> {

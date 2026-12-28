@@ -16,6 +16,7 @@
 import * as z from 'zod';
 import { quantity, vector, nodeId, resolveQuantity, POS, type Registration, type Registry, type ScopeValue, type CheckIssue } from '@amp/spec';
 import { buildGeometry2D, type Feature, type Geometry2D } from './model.ts';
+import { revolve } from './extrude.ts';
 import { buildStack, stackFromSolids, MIXED_STACK_ID, type Stack } from './stack.ts';
 import type { Vec2 } from './curves.ts';
 import { FRESH } from '@amp/spec/fresh';
@@ -51,6 +52,14 @@ function checkExtrude(n: Record<string, unknown>, ctx: { spec: Record<string, un
       if (t === undefined) out.push({ path: ['settings', 'layers', k, 'sketch', j], code: 'unknown_feature', message: `'${x}' is not an earlier geometry feature` });
       else if (!SKETCH_TYPES.has(t)) out.push({ path: ['settings', 'layers', k, 'sketch', j], message: `'${x}' is a ${t}; a layer sketch takes 2D features` });
     });
+    // a part that a later boolean of the same sketch uses up leaves no domain of its own (model.ts)
+    const list = (L.sketch ?? []).filter((x) => before.has(x)), need = new Set<string>(), nodes = feats as unknown as FeatureNodeLike[], at = (id: string) => nodes.findIndex((f) => f.id === id);
+    const walk = (id: string): void => { const i = at(id); if (i < 0 || need.has(id) || !SKETCH_TYPES.has(nodes[i]!.type)) return; need.add(id); for (const x of inputsOf(nodes[i]!)) walk(x); };
+    list.forEach(walk);
+    for (const x of list) {
+      const by = nodes.filter((f) => need.has(f.id) && inputsOf(f).includes(x)).at(-1), s = by?.settings as { base?: string; tools?: string[]; keepTools?: boolean } | undefined;
+      if (by && !(by.type === 'difference' && s?.keepTools && s.base !== x)) out.push({ path: ['settings', 'layers', k, 'sketch', (L.sketch ?? []).indexOf(x)], code: 'consumed_feature', severity: 'notice', message: `'${x}' is used up by the ${by.type} '${by.id}' and is no part of layer '${lid}'${by.type === 'difference' && s?.base !== x ? `; set keepTools: true in '${by.id}' to keep it` : ''}` });
+    }
   });
   return out;
 }
@@ -86,6 +95,9 @@ export const GEOM_FEATURES: Registration[] = [
   { kind: 'feature', type: 'extrude', owner, dims: ['3d'], check: checkExtrude,
     description: 'Layer stack along z: each layer (id, thickness, optional z0, nz or dz) extrudes its own sketch of earlier 2D features; domains <2D domain>.<layer>, walls <2D boundary>.<layer>, caps <2D domain>.<layer>.top / .bottom',
     settings: z.strictObject({ z0: quantity('m').optional(), layers: z.array(layerSchema).min(1) }) },
+  { kind: 'feature', type: 'revolve', owner, dims: ['3d'], refs: ['sketch'],
+    description: 'Sketch of earlier 2D features (x = distance from the axis, y = z) turned about the z axis: spheres in shells, cones, stepped round lines. Domains <2D domain>.<id>, walls <2D boundary>.<id>; with an angle below a full turn the cut faces <2D domain>.<id>.start (y = 0) and .end',
+    settings: z.strictObject({ sketch: ids, angle: quantity('1', POS).optional().meta({ description: 'Default a full turn; 90 deg with two symmetry planes solves a quarter' }), sectors: z.number().int().min(3).max(720).optional().meta({ description: 'Cells around the axis; default: arcs no longer than mesh.size.hmax' }) }) },
   { kind: 'feature', type: 'box', owner, dims: ['3d'], check: checkSolid, description: 'Axis-aligned box; boundaries xmin/xmax/ymin/ymax/zmin/zmax',
     settings: z.strictObject({ size: vector('m', 3), center: vector('m', 3) }) },
   { kind: 'feature', type: 'cylinder', owner, dims: ['3d'], check: checkSolid, description: 'Circular cylinder from base centre along axis; boundaries side/bottom/top',
@@ -160,23 +172,27 @@ const inputsOf = (n: FeatureNodeLike): string[] => {
   return [];
 };
 
+/** The listed 2D features and their transitive inputs, in spec order. */
+function sketchFeatures(features: FeatureNodeLike[], ids: readonly string[], who: string, R: Resolver): Feature[] {
+  const pos = new Map(features.map((f, i) => [f.id, i])), need = new Set<string>();
+  const walk = (id: string) => {
+    if (need.has(id)) return;
+    const i = pos.get(id);
+    if (i === undefined) throw new Error(`geom: ${who}: sketch feature '${id}' not found`);
+    const n = features[i]!;
+    if (!SKETCH_TYPES.has(n.type)) throw new Error(`geom: ${who}: '${id}' is a ${n.type}; a sketch takes 2D features`);
+    need.add(id);
+    for (const x of inputsOf(n)) walk(x);
+  };
+  for (const x of ids) walk(x);
+  return features.filter((f) => need.has(f.id)).map((f) => featureFromSpec(f, R));
+}
+
 /** extrude node -> Stack: each layer's sketch = the listed 2D features and their transitive inputs, in spec order. */
 export function stackFromSpec(features: FeatureNodeLike[], ext: FeatureNodeLike, R: Resolver): Stack {
-  const pos = new Map(features.map((f, i) => [f.id, i]));
-  const set = (ext.settings ?? {}) as { z0?: unknown; layers: Array<{ id?: string; z0?: unknown; thickness: unknown; sketch: string[]; nz?: number; dz?: unknown }> };
+    const set = (ext.settings ?? {}) as { z0?: unknown; layers: Array<{ id?: string; z0?: unknown; thickness: unknown; sketch: string[]; nz?: number; dz?: unknown }> };
   const layers = set.layers.map((L) => {
-    const need = new Set<string>();
-    const walk = (id: string) => {
-      if (need.has(id)) return;
-      const i = pos.get(id);
-      if (i === undefined) throw new Error(`geom: extrude ${ext.id}: sketch feature '${id}' not found`);
-      const n = features[i]!;
-      if (!SKETCH_TYPES.has(n.type)) throw new Error(`geom: extrude ${ext.id}: '${id}' is a ${n.type}; a layer sketch takes 2D features`);
-      need.add(id);
-      for (const x of inputsOf(n)) walk(x);
-    };
-    for (const x of L.sketch) walk(x);
-    const sk = features.filter((f) => need.has(f.id)).map((f) => featureFromSpec(f, R));
+    const sk = sketchFeatures(features, L.sketch, `extrude ${ext.id}`, R);
     const out: Parameters<typeof buildStack>[0]['layers'][number] = { ...FRESH, thickness: R.q(L.thickness), features: sk };
     if (L.id !== undefined) out.id = L.id;
     if (L.z0 !== undefined) out.z0 = R.q(L.z0);
@@ -193,6 +209,7 @@ export function isStack3D(geo: { dim: number; features: Array<{ type: string }> 
   if (geo.dim !== 3) return false;
   const f = geo.features;
   if (f.some((x) => x.type === 'extrude')) return true;
+  if (f.some((x) => x.type === 'revolve')) return false;
   return f.length > 0 && !f.every((x) => x.type === 'box') && !(f.length === 1 && f[0]!.type === 'cylinder');
 }
 
@@ -201,9 +218,18 @@ export function isStack3D(geo: { dim: number; features: Array<{ type: string }> 
  * feature or mixed boxes / z cylinders, the layer stack (true 3D CSG is tier 2, DevLog-001 A6).
  */
 export function geometryFromSpec(geo: { dim: number; axisym?: boolean; features: FeatureNodeLike[] }, R: Resolver):
-  { dim: 2; geometry: Geometry2D } | { dim: 3; solids: Solid3D[]; stack?: Stack } {
+  { dim: 2; geometry: Geometry2D } | { dim: 3; solids: Solid3D[]; stack?: Stack; revolve?: { geometry: Geometry2D; id: string; angle: number; sectors?: number } } {
   if (geo.dim === 2) return { dim: 2, geometry: buildGeometry2D({ axisym: !!geo.axisym, features: geo.features.map((f) => featureFromSpec(f, R)) }) };
   if (geo.dim !== 3) throw new Error(`geom: dim ${geo.dim} not supported`);
+  const turned = geo.features.filter((f) => f.type === 'revolve');
+  if (turned.length) {
+    const other = geo.features.filter((f) => !SKETCH_TYPES.has(f.type) && f !== turned[0]);
+    if (other.length) throw new Error(`geom: ${other.map((f) => f.id).join(', ')}: a revolve feature is the only solid of its geometry; draw the other parts in its sketch`);
+    const r = turned[0]!, s = (r.settings ?? {}) as { sketch: string[]; angle?: unknown; sectors?: number };
+    const geometry = buildGeometry2D({ axisym: true, features: sketchFeatures(geo.features, s.sketch, `revolve ${r.id}`, R) }), angle = s.angle !== undefined ? R.q(s.angle) : 2 * Math.PI;
+    revolve(geometry, r.id, angle);   // checks the angle and the side of the axis
+    return { dim: 3, solids: [], revolve: { ...FRESH, geometry, id: r.id, angle, ...(s.sectors !== undefined ? { sectors: s.sectors } : {}) } };
+  }
   const ext = geo.features.filter((f) => f.type === 'extrude');
   if (ext.length > 1) throw new Error(`geom: one extrude feature per geometry (found ${ext.map((f) => f.id).join(', ')}); put every layer in one stack`);
   if (ext.length === 1) {

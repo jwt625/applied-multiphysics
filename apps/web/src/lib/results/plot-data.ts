@@ -93,6 +93,31 @@ export function sweepGroupOf(spec: unknown, it: PlotItem, sweep: SweepValues | n
 	return ev && datasetStudy(spec, ev.data) === sweep.studyId ? ev.id : null;
 }
 
+const FAR_FIELD_NAMES: Record<string, string> = { directivity: 'directivity', gain: 'gain', realizedGain: 'realized gain', rcs: 'radar cross section' };
+/** Far field of a driven 3D wave (`sol.wave3d`, contracts C5) as a table of directions, or why there is none. */
+export function farFieldTable(sol: unknown, quantity: string, step: number | 'last' = 'last'): AngleTable | string {
+	const w = (sol as { wave3d?: { perFrequency: Array<{ farField?: { theta: number[]; phi: number[] } & Record<string, ArrayLike<number> | undefined> }> } }).wave3d;
+	if (!w) return 'a far field needs a solved frequency study of the 3D waves (emw)';
+	const ff = w.perFrequency[step === 'last' ? w.perFrequency.length - 1 : step]?.farField;
+	if (!ff) return 'this run has no far field: the model needs an open boundary (matched layer or absorbing boundary)';
+	const v = ff[quantity];
+	return v ? { theta: ff.theta, phi: ff.phi, v } : `${FAR_FIELD_NAMES[quantity] ?? quantity} is not in this far field; it has ${Object.keys(FAR_FIELD_NAMES).filter((k) => ff[k]).map((k) => FAR_FIELD_NAMES[k]).join(', ')}`;
+}
+
+/** Longest name of a curve in the legend, characters. */
+const NAME_MAX = 36;
+/** Names for the legend: a long one ends at a pause or a space, or starts later where two would read the same. */
+export function legendNames(names: readonly string[]): string[] {
+	const head = (n: string): string => {
+		if (n.length <= NAME_MAX) return n;
+		const s = n.slice(0, NAME_MAX), pause = Math.max(...[', ', '; ', '. ', ': ', ' ('].map((c) => s.lastIndexOf(c)));
+		return `${s.slice(0, pause >= 12 ? pause : Math.max(s.lastIndexOf(' '), 12)).trimEnd()}\u2026`;
+	};
+	const tail = (n: string): string => { const s = n.slice(-(NAME_MAX - 1)); return `\u2026${s.slice(s.indexOf(' ') + 1)}`; };
+	const first = names.map(head);
+	return names.map((n, i) => (n.length > NAME_MAX && names.some((m, j) => m !== n && first[j] === first[i]) ? tail(n) : first[i]!));
+}
+
 /** Series of a 1D plot group on one run; a table over a parametric study is drawn over the swept parameter (`sweep`). */
 export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup, run: ResultsRun, sweep: SweepValues | null = null): Promise<Plot1DData> {
 	const t0 = performance.now();
@@ -173,6 +198,12 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				if (!pts) continue;
 				pts.forEach((y, j) => out.series.push({ name: pts!.length > 1 ? `${name} #${j + 1}` : name, x: xs, y, markers: true, tip: `${it.id}: ${it.expr} [${unitText(unit)}] at point ${j + 1} of ${ds}` }));
 				yUnits.add(unitText(unit)); xLabels.add(st ? `${st.kind} (${unitText(st.unit)})` : 'step');
+			} else if (it.type === 'farfield') {
+				if (out.pattern) { fail('one pattern per plot group'); continue; }
+				const picks = stepsOf(it) ?? ['last'], step = picks[picks.length - 1]!, t = farFieldTable(run.solution, str(it.quantity), step);
+				if (typeof t === 'string') { fail(t); continue; }
+				if (picks.length > 1) out.notes.push(`pattern at ${stepName(step)}, the last of ${picks.length} steps`);
+				out.pattern = { table: t, name: `${it.label ?? FAR_FIELD_NAMES[str(it.quantity)] ?? str(it.quantity)}, ${stepName(step)}`, unit: it.quantity === 'rcs' ? 'm^2' : '1', tip: `${it.id}: ${str(it.quantity)} at ${stepName(step)}, ${t.theta.length} x ${t.phi.length} directions` };
 			} else if (sweep && sweepGroupOf(spec, it, sweep)) {
 				const group = sweepGroupOf(spec, it, sweep)!;
 				const qs = sweepQuantities(sweep).filter((q) => q.kind === 'eval' && q.group === group && (!Array.isArray(it.columns) || it.columns.includes(q.name)));
@@ -183,13 +214,13 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					if (out.map || out.pattern) { fail('one map or pattern per plot group'); continue; }
 					const m = sweepMap({ ...sweep, points: quantityView(sweep.points, q) }, q.key);
 					if (typeof m === 'string') { fail(m); continue; }
-					if (it.as === 'pattern') { const t = angleTable({ ...m, unit: q.unit }); if (typeof t === 'string') fail(t); else out.pattern = { table: t, name: q.name, unit: q.unit, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` }; continue; }
-					out.map = { map: { ...m, unit: q.unit }, name: q.name, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` };
+					if (it.as === 'pattern') { const t = angleTable({ ...m, unit: q.unit }); if (typeof t === 'string') fail(t); else out.pattern = { table: t, name: q.label ?? q.name, unit: q.unit, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` }; continue; }
+					out.map = { map: { ...m, unit: q.unit }, name: q.label ?? q.name, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` };
 					continue;
 				}
 				for (const q of qs) {
 					const c = sweepSeries({ ...sweep, points: quantityView(sweep.points, q) }, q.key);
-					for (const x of c.series) out.series.push({ name: x.name === q.key ? q.name : `${q.name}, ${x.name}`, x: Float64Array.from(x.x), y: Float64Array.from(x.y), markers: true, line: true, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` });
+					for (const x of c.series) out.series.push({ name: x.name === q.key ? q.label ?? q.name : `${q.label ?? q.name}, ${x.name}`, x: Float64Array.from(x.x), y: Float64Array.from(x.y), markers: true, line: true, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` });
 					yUnits.add(unitText(q.unit)); xLabels.add(c.xLabel);
 				}
 			} else if (it.type === 'global' || it.type === 'tablegraph') {
@@ -211,7 +242,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					const ys = Float64Array.from(t.rows.map((r) => (typeof r.cells[k] === 'number' ? (r.cells[k] as number) : NaN)));
 					const errs = t.rows.map((r) => r.errors[k]).filter(Boolean);
 					if (errs.length === t.rows.length) { fail(`${c.name}: ${errs[0]}`); continue; }
-					out.series.push({ name: it.type === 'global' ? name : `${c.name}`, x: xs, y: ys, markers: true, tip: `${it.id}: ${c.tip}` });
+					out.series.push({ name: it.type === 'global' ? name : c.label ?? c.name, x: xs, y: ys, markers: true, tip: `${it.id}: ${c.tip}` });
 					yUnits.add(unitText(c.unit));
 				}
 				xLabels.add(xcol >= 0 ? `${t.columns[xcol]!.name}${t.columns[xcol]!.unit ? ` (${t.columns[xcol]!.unit})` : ''}` : 'row');
@@ -228,6 +259,8 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 		xLabels.clear();
 		for (const l of labels) xLabels.add(l);
 	}
+	const full = out.series.map((x) => x.name);
+	legendNames(full).forEach((n, k) => { const x = out.series[k]!; if (n === full[k]) return; x.name = n; if (!x.tip?.includes(full[k]!)) x.tip = `${full[k]}${x.tip ? `\n${x.tip}` : ''}`; });
 	out.xLabel = [...xLabels].join(' | ') || 'x';
 	out.yLabel = yUnits.size === 1 ? `${[...new Set(out.series.map((s) => s.name))].length === 1 ? `${out.series[0]!.name} ` : ''}(${[...yUnits][0]})` : [...yUnits].map((u) => `(${u})`).join(' | ');
 	out.ms = performance.now() - t0;

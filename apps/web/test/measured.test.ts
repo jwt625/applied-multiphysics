@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { applyPatch, parseYaml } from '@amp/spec';
 import { checkRecord, conditionEdit, counterpart, countLabel, doiUrl, modelAssumptions, notBlind, outcome, parseRecord, pointsOf, rowsOf, shown, stepOfTarget, summarize, type MeasuredRecord, type MeasuredTarget } from '../src/lib/measured/record.ts';
 import { isCurrent } from '../scripts/measured-models.ts';
-import { firstPlotForStudy, openingStudy } from '../src/lib/state/study-results.ts';
+import { drivenWave3d, firstPlotForStudy, openingStudy } from '../src/lib/state/study-results.ts';
 
 registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
 const cat = await import('../src/lib/library/catalog.ts');
@@ -95,6 +95,8 @@ test('the opening plot of a model reads through tables, and names the study to s
 	assert.equal(firstPlotForStudy(m, 'std')?.id, 'map');
 	assert.equal(openingStudy({ ...m, results: { ...m.results, plots: [m.results.plots[1]] } }), 'std');
 	assert.equal(openingStudy({ ...m, studies: [m.studies[0]], results: { ...m.results, plots: [m.results.plots[1]] } }), null);
+	const wave = (dim: number, type: string) => drivenWave3d({ geometry: { dim }, physics: [{ id: 'em', type }], studies: [{ id: 's', type: 'frequency' }] });
+	assert.deepEqual([wave(3, 'emw'), wave(2, 'emw-2d'), wave(3, 'acoustics')], [true, false, false]);
 	const t = { unit: '1', limit: '0.7', label: 'Stress (number in ksi)' } as MeasuredTarget;
 	assert.deepEqual([shown(t), shown({ ...t, label: 'Departure at 4 mm, percent', limit: '0.2' }), shown({ ...t, label: 'Index', limit: '0.35' })].map((x) => [x.label, x.unit, x.limit]), [['Stress', 'ksi', '0.7 ksi'], ['Departure at 4 mm', '%', '0.2 points'], ['Index', '1', '0.35 abs.']]);
 });

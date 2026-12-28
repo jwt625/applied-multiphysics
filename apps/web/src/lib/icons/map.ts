@@ -40,7 +40,7 @@ export const PHYSICS: Readonly<Record<string, PhysicsInfo>> = {
 	acoustics: { icon: 'acoustics', short: 'Acoustics', full: 'Pressure acoustics' },
 	'em-modes': { icon: 'em-modes', short: 'EM modes', full: 'Waveguide modes' },
 	'emw-2d': { icon: 'emw-2d', short: 'Driven EM', full: 'Electromagnetic waves, 2D' },
-	emw: { icon: 'emw', short: 'EM cavity 3D', full: 'Electromagnetic eigenmodes, 3D' },
+	emw: { icon: 'emw', short: 'EM waves 3D', full: 'Electromagnetic waves, 3D' },
 	'emw-axisym': { icon: 'emw-axisym', short: 'EM cavity r, z', full: 'Electromagnetic eigenmodes, axisymmetric' },
 	moisture: { icon: 'moisture', short: 'Moisture', full: 'Moisture diffusion' },
 };
@@ -102,13 +102,13 @@ type TreeIcons = readonly IconName[];
 export const TREE_HEADS: Readonly<Record<string, IconName>> = { params: 'params', geometry: 'polygon', materials: 'material', physics: 'multiphysics', couplings: 'couple-to', mesh: 'mesh', studies: 'run', results: 'surface', datasets: 'solution', evaluations: 'evaluate', tables: 'table', plots: 'surface' };
 /** Type in the model file -> icons of its row in the model tree; a type not listed here gets the one of TREE_OTHER */
 export const TREE_TYPES = {
-	feature: { rect: ['rect'], circle: ['circle'], ellipse: ['ellipse'], arc: ['polyline'], polygon: ['polygon'], polyline: ['polyline'], box: ['box'], cylinder: ['cylinder'], extrude: ['extrude'], union: ['union'], difference: ['difference'], intersection: ['intersection'], fragment: ['fragment'] },
+	feature: { rect: ['rect'], circle: ['circle'], ellipse: ['ellipse'], arc: ['polyline'], polygon: ['polygon'], polyline: ['polyline'], box: ['box'], cylinder: ['cylinder'], extrude: ['extrude'], revolve: ['cylinder'], union: ['union'], difference: ['difference'], intersection: ['intersection'], fragment: ['fragment'] },
 	bc: { fixed: ['fixed'], roller: ['roller'], displacement: ['displacement'], free: ['free'], 'boundary-load': ['boundary-load'], pressure: ['pressure'], temperature: ['temperature'], 'heat-flux': ['heat-flux'], 'heat-source': ['heat-source'], convection: ['convection'], 'surface-radiation': ['surface-radiation'], insulation: ['no-flux'], 'heat-exchange': ['convection'], flow: ['convection'], inlet: ['port'], 'zero-charge': ['no-flux'], 'magnetic-insulation': ['no-flux'], ground: ['ground'], potential: ['potential'], terminal: ['terminal'], contact: ['terminal'], gate: ['potential'], 'coil-current': ['coil-current'], pec: ['pec'], pml: ['pml'], port: ['port'], 'plane-wave': ['plane-wave'], periodic: ['periodic'], impedance: ['impedance'], 'sound-hard': ['sound-hard'], saturation: ['moisture'], sealed: ['no-flux'], 'surface-transfer': ['convection'] },
 	coupling: { 'thermal-expansion': ['heat', 'couple-to', 'elastic'], 'moisture-swelling': ['moisture', 'couple-to', 'elastic'], 'thermo-optic': ['heat', 'couple-to', 'em-modes'], 'joule-heating': ['currents', 'couple-to', 'heat'], 'electro-optic': ['electrostatics', 'couple-to', 'em-modes'], optomechanical: ['elastic', 'couple-to', 'emw-axisym'], piezoelectric: ['elastic', 'couple-both', 'electrostatics'], 'acoustic-structure': ['elastic', 'couple-both', 'acoustics'] },
 	study: { stationary: ['stationary'], time: ['time'], eigen: ['eigen'], mode: ['em-modes'], frequency: ['frequency'], parametric: ['parametric'], bands: ['bands'] },
 	dataset: { solution: ['solution'], cutline: ['cutline'], edge: ['cutline'], cutpoint: ['cutpoint'], cutplane: ['slice'], revolve: ['dim-axisym'], array: ['copies'], mirror: ['mirror'] },
 	evaluation: { point: ['cutpoint'], global: ['evaluate'], integral: ['integral'], average: ['average'], max: ['max'], min: ['min'], group: ['evaluate'] },
-	plot: { plot1d: ['linegraph'], plot2d: ['surface'], plot3d: ['volume'], linegraph: ['linegraph'], tablegraph: ['linegraph'], pointgraph: ['linegraph'], global: ['linegraph'], surface: ['surface'], contour: ['contour'], isosurface: ['contour'], slice: ['slice'], volume: ['volume'], deformation: ['deformation'], line: ['cutline'], point: ['cutpoint'], maxmin: ['max'], mesh: ['mesh'] },
+	plot: { plot1d: ['linegraph'], plot2d: ['surface'], plot3d: ['volume'], linegraph: ['linegraph'], tablegraph: ['linegraph'], farfield: ['volume'], pointgraph: ['linegraph'], global: ['linegraph'], surface: ['surface'], contour: ['contour'], isosurface: ['contour'], slice: ['slice'], volume: ['volume'], deformation: ['deformation'], line: ['cutline'], point: ['cutpoint'], maxmin: ['max'], mesh: ['mesh'] },
 } satisfies Record<string, Readonly<Record<string, TreeIcons>>>;
 export const TREE_OTHER: Readonly<Record<keyof typeof TREE_TYPES, IconName>> = { feature: 'polygon', bc: 'physics', coupling: 'couple-to', study: 'run', dataset: 'solution', evaluation: 'evaluate', plot: 'surface' };
 const SECTION_TYPES: Readonly<Record<string, keyof typeof TREE_TYPES>> = { datasets: 'dataset', evaluations: 'evaluation', plots: 'plot' };

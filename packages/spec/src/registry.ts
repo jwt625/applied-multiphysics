@@ -13,7 +13,7 @@ export const REG_KINDS: readonly RegKind[] = ['feature', 'physics', 'bc', 'coupl
 export type SpaceDim = '1d' | '2d' | '2d-axisym' | '3d';
 export type PathKey = string | number;
 
-export interface CheckIssue { path: PathKey[]; message: string; code?: string }
+export interface CheckIssue { path: PathKey[]; message: string; code?: string; /** 'notice': a hint, the model stays valid */ severity?: 'notice' }
 
 export interface CheckContext {
   /** The structurally valid spec (plain data). */

@@ -14,6 +14,7 @@ import importlib.util
 import json
 import math
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +30,9 @@ UNIT = {"um": 1e-6, "nm": 1e-9, "mm": 1e-3, "GHz": 1e9, "THz": 1e12, "mHz": 1e-3
 def sim(name: str) -> dict:
     """Numeric parameters of a model in SI units (expressions are left out)."""
     p = yaml.safe_load((REPO / f"sims/{name}.yaml").read_text())["params"]
-    return {k: v["value"] * UNIT[v.get("unit", "1")] for k, v in p.items() if isinstance(v["value"], (int, float))}
+    out = {k: v["value"] * UNIT[v.get("unit", "1")] for k, v in p.items() if isinstance(v["value"], (int, float))}
+    written = {k: re.fullmatch(r"([-+.\de]+) (\S+)", v["value"]) for k, v in p.items() if isinstance(v["value"], str)}  # "46 mm"
+    return out | {k: float(m[1]) * UNIT[m[2]] for k, m in written.items() if m and m[2] in UNIT}
 
 
 def module(path: str):
@@ -270,6 +273,23 @@ def disc_and_wires() -> dict:
     return out
 
 
+def dipole() -> dict:
+    """Tube dipole with an even field over the gap: Hallen's integral equation (validation/a/gen_em.py). Open tube ends,
+    the model has flat ones. The error falls as 1/N, so the last two steps are extrapolated."""
+    sys.path.insert(0, str(REPO / "validation/a"))  # gen_em.py imports its neighbour
+    p, solve = sim("half-wave-dipole"), module("a/gen_em.py").hallen_dipole
+    (z1, d1), (z2, d2) = (solve(p["l"] / 2, p["r_w"], n, C0 / p["f0"], gap=p["g"]) for n in (184, 368))
+    z = 2 * z2 - z1
+
+    def at(f: float) -> tuple[complex, float]:
+        (a, _), (b, d) = (solve(p["l"] / 2, p["r_w"], n, C0 / f, gap=p["g"]) for n in (184, 368))
+        return 2 * b - a, d
+
+    f_res = optimize.brentq(lambda f: at(f)[0].imag, 0.95 * p["f0"], p["f0"], xtol=1e4)
+    return {"R": z.real, "X": z.imag, "D": 2 * d2 - d1, "change": abs(z2 - z1) / abs(z), "f_res": f_res, "R_res": at(f_res)[0].real,
+            **{f"{q}_{x}": getattr(at(x * 1e9)[0], s) for x in (2.9, 3.1) for q, s in (("R", "real"), ("X", "imag"))}}
+
+
 def main() -> None:
     mp = json.loads((REPO / "validation/mp/references.json").read_text())
     roots = json.loads((REPO / "validation/optics/ring_roots.json").read_text())["roots"]
@@ -282,6 +302,7 @@ def main() -> None:
         "bimetal-strip": {"dw": mp["bimetal-strip"]["dw_centre_to_quarter_m"]},
         "chip-warpage-2d": {"kappa": mp["chip-warpage-2d"]["kappa_1_per_m"], "bow_interposer": mp["chip-warpage-2d"]["bow_over_interposer_length_m"]},
         "ln-fbar-2d": {"f_te1": mp["ln-fbar-2d"]["2d_plane_strain"][1]["f1_Hz"]},
+        "half-wave-dipole": dipole(),
         "open-ring-resonator": {"f": ring["f_Hz"], "Q": ring["Q"], "m": ring["m"]},
     }
     Path(__file__).with_name("references.json").write_text(json.dumps(out, indent=1) + "\n")

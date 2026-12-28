@@ -7,7 +7,7 @@
 // others are not left out silently: `info` holds their levels, and the hover card states them.
 import { fmt } from '../gfx/ticks.ts';
 import { unitLabel } from '../gfx/units.ts';
-import { countLevels, errorOf, isTemperature, LEVELS, levelOf, totalOf, type Counts, type Level, type Pair } from './accuracy.ts';
+import { countLevels, errorOf, isBelowUncertainty, isTemperature, LEVELS, levelOf, totalOf, type Counts, type Level, type Pair } from './accuracy.ts';
 import { comparedOf, kindOf, shownRow, type ComparedRow } from './compared.ts';
 import { isAssumed, isVariation, notBlind, pointsOf, rowsOf, shown, type MeasuredRecord, type MeasuredTarget } from '../measured/record.ts';
 import TEMPERATURES from './temperatures.json' with { type: 'json' };
@@ -29,7 +29,7 @@ export interface Grade {
 	counts: boolean;
 }
 /** Outcome for one model: the values that count, the levels of the others, and the values furthest off. */
-export interface Grades { /** the counted values have a limit */ limited: boolean; counts: Counts; info: Counts; /** largest error of the counted values */ max: number; /** worst first, at most `KEEP` */ worst: Grade[] }
+export interface Grades { /** the counted values have a limit */ limited: boolean; counts: Counts; info: Counts; /** largest error of the counted values */ max: number; /** worst first, at most `KEEP` */ worst: Grade[]; /** values without a level because of their uncertainty: how many, and why; absent without any */ small?: string }
 export const KEEP = 6;
 
 const BY: Readonly<Record<string, string>> = { measured: 'measured', simulated_by_authors: 'published simulation', computed: 'calculated', paper_measured: 'measured', paper_sim: 'published simulation', closed_form: 'formula', benchmark: 'benchmark', solver_ref: 'another solver' };
@@ -38,14 +38,14 @@ export const pct = (error: number): string => `${error > 0 ? '+' : ''}${fmt(100 
 function noteOf(p: Pair, all: readonly Pair[], error: number, unit: string, sim: string | null, more: string): string {
 	const out: string[] = [];
 	if (isTemperature(p)) { const b = sim ? BASES[sim] : undefined, z = b?.K ?? 273.15; out.push(`counted from ${fmt(p.unit === 'degC' ? z - 273.15 : z, 5)} ${unitLabel(p.unit)}${b ? `, the ${b.what} of the model` : ''}`); }
-	else if (Math.abs(error - errorOf({ ...p, series: '' }, [])!) > 1e-12 || p.reference === 0) out.push('the reference is zero: error relative to the largest one of the series');
-	if (unit === 'dB') out.push(`${fmt(Math.abs(p.simulated! - p.reference!), 2)} dB apart`);
+	else if (unit !== 'dB' && (Math.abs(error - errorOf({ ...p, series: '' }, [])!) > 1e-12 || p.reference === 0)) out.push('the reference is zero: error relative to the largest one of the series');
+	if (unit === 'dB') out.push(`${fmt(Math.abs(p.simulated! - p.reference!), 2)} dB apart, compared as power`);
 	if (more) out.push(more);
 	return out.join('; ');
 }
 
 // ------------------------------------------------------------------------------------- comparisons with calculations
-const pairOf = (sim: string, r: ComparedRow): Pair => ({ simulated: r.computed, reference: r.reference, unit: r.unit, metric: r.metric, series: `${r.case} ${r.metric.replace(/[\d.]+/g, '')}`, base: BASES[sim]?.K ?? null });
+const pairOf = (sim: string, r: ComparedRow): Pair => ({ simulated: r.computed, reference: r.reference, unit: r.unit, metric: r.metric, series: `${r.case} ${r.metric.replace(/[\d.]+/g, '')}`, base: BASES[sim]?.K ?? null, label: r.unit === 'dB' ? shownRow(r).label : '' });
 const loose = (r: ComparedRow): boolean => !!r.bounds && r.computed >= r.bounds[0] && r.computed <= r.bounds[1];
 /** Why a model whose reference is a pair of bounds has no accuracy; null for any other. */
 export function boundsReason(sim: string): string | null {
@@ -62,15 +62,26 @@ export function gradeRow(sim: string, r: ComparedRow, rows: readonly ComparedRow
 }
 
 // ------------------------------------------------------------------------------------------------- measured records
-const pairOfTarget = (t: MeasuredTarget): Pair => { const v = shown(t); return { simulated: t.simulated, reference: t.measured, unit: v.unit, metric: t.id, series: `${v.label.split(/[,(]/)[0]}`, base: (t.sim && BASES[t.sim]?.K) || null }; };
+const pairOfTarget = (t: MeasuredTarget): Pair => { const v = shown(t); return { simulated: t.simulated, reference: t.measured, unit: v.unit, metric: t.id, series: `${v.label.split(/[,(]/)[0]}`, base: (t.sim && BASES[t.sim]?.K) || null, uncertainty: t.measured_unc, label: v.label }; };
+const withUnc = (t: MeasuredTarget): string => `${fmt(t.measured!, 5)}${t.measured_unc !== null ? ` ± ${fmt(t.measured_unc, 2)}` : ''}`;
+/** Why a value has no level although both numbers are there: its reference is smaller than its uncertainty. Null for any other. */
+export function smallReason(t: MeasuredTarget): string | null {
+	return !isVariation(t) && !isAssumed(t) && t.simulated !== null && isBelowUncertainty(pairOfTarget(t)) ? `the reference is smaller than its uncertainty (${withUnc(t)} ${unitLabel(shown(t).unit)})` : null;
+}
+/** The same for all values of a table in one sentence; empty without any. */
+export function smallText(ts: readonly MeasuredTarget[]): string {
+	const why = ts.map(smallReason).filter((x) => x !== null), n = why.length;
+	return n === 1 ? `1 value has no level: ${why[0]}` : n ? `${n} values have no level: ${why[0]!.replace('(', '(for example ')}` : '';
+}
 /** A measured (or calculated) value of a record with its accuracy; null without two numbers, for another set of
- *  inputs, and for a zero that the model assumes (a place inside a part taken as rigid). */
+ *  inputs, and for a zero that the model assumes (a place inside a part taken as rigid); also for a
+ *  reference smaller than its uncertainty (`smallReason`). */
 export function gradeTarget(t: MeasuredTarget, all: readonly MeasuredTarget[]): Grade | null {
-	if (isVariation(t) || isAssumed(t)) return null;
+	if (isVariation(t) || isAssumed(t) || smallReason(t)) return null;
 	const p = pairOfTarget(t), ps = all.map(pairOfTarget), error = errorOf(p, ps);
 	if (error === null) return null;
-	const v = shown(t), unc = t.measured_unc !== null ? ` ± ${fmt(t.measured_unc, 2)}` : '';
-	return { label: v.label, simulated: fmt(t.simulated!, 5), reference: `${fmt(t.measured!, 5)}${unc}`, unit: unitLabel(v.unit), error, level: levelOf(error), kind: BY[t.reference]!, counts: t.gated, note: noteOf(p, ps, error, v.unit, t.sim, notBlind(t) ? 'not blind' : '') };
+	const v = shown(t);
+	return { label: v.label, simulated: fmt(t.simulated!, 5), reference: withUnc(t), unit: unitLabel(v.unit), error, level: levelOf(error), kind: BY[t.reference]!, counts: t.gated, note: noteOf(p, ps, error, v.unit, t.sim, notBlind(t) ? 'not blind' : '') };
 }
 
 const size = (g: Grade) => Math.abs(g.error);
@@ -84,9 +95,10 @@ export function collect(all: readonly Grade[]): Grades | null {
 /** Two sources of one model: values without a limit do not count beside values with one. */
 export function merge(a: Grades | null, b: Grades | null): Grades | null {
 	if (!a || !b) return a ?? b;
+	const small = [a.small, b.small].filter(Boolean).join('. ');
 	const add = (x: Counts, y: Counts): Counts => ({ l3: x.l3 + y.l3, l2: x.l2 + y.l2, l1: x.l1 + y.l1, off: x.off + y.off });
-	if (a.limited !== b.limited) { const [x, y] = a.limited ? [a, b] : [b, a]; return { ...x, info: add(x.info, add(y.counts, y.info)) }; }
-	return { limited: a.limited, counts: add(a.counts, b.counts), info: add(a.info, b.info), max: Math.max(a.max, b.max), worst: [...a.worst, ...b.worst].sort((x, y) => size(y) - size(x)).slice(0, KEEP) };
+	if (a.limited !== b.limited) { const [x, y] = a.limited ? [a, b] : [b, a]; return { ...x, info: add(x.info, add(y.counts, y.info)), ...(small ? { small } : {}) }; }
+	return { limited: a.limited, counts: add(a.counts, b.counts), info: add(a.info, b.info), max: Math.max(a.max, b.max), worst: [...a.worst, ...b.worst].sort((x, y) => size(y) - size(x)).slice(0, KEEP), ...(small ? { small } : {}) };
 }
 /** The same result twice: one computed value against two references, or a transmittance that is 1 - R of the same case. */
 const sameResult = (a: ComparedRow, b: ComparedRow): boolean => a.gated === b.gated && ((a.computed === b.computed && a.unit === b.unit)
@@ -116,9 +128,9 @@ export function gradesOfRecord(r: MeasuredRecord, sim: string): Grade[] {
 }
 /** For the pages, which carry the outcome of the records and not the records. */
 export function gradeRecords(records: readonly MeasuredRecord[]): Record<string, Grades> {
-	const by = new Map<string, Grade[]>();
-	for (const r of records) for (const sim of r.sims) by.set(sim, [...(by.get(sim) ?? []), ...gradesOfRecord(r, sim)]);
-	return Object.fromEntries([...by].flatMap(([sim, g]) => { const c = collect(g); return c ? [[sim, c]] : []; }));
+	const by = new Map<string, { g: Grade[]; t: MeasuredTarget[] }>();
+	for (const r of records) for (const sim of r.sims) { const b = by.get(sim) ?? { g: [], t: [] }; b.g.push(...gradesOfRecord(r, sim)); b.t.push(...rowsOf(r, sim)); by.set(sim, b); }
+	return Object.fromEntries([...by].flatMap(([sim, { g, t }]) => { const c = collect(g), small = smallText(t); return c ? [[sim, small ? { ...c, small } : c]] : []; }));
 }
 
 // -------------------------------------------------------------------------------------------------------------- texts

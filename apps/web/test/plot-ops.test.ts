@@ -11,6 +11,7 @@ import { createOpLog, parseSpecText, type OpLog, type Registry } from '@amp/spec
 import type { Mesh, Solution } from '@amp/spec/types';
 import { physicsRegistry, prepareRun, registry as modules, RESULT_NAMES } from '@amp/physics';
 import { AgentSession, MemoryStore, memoryBackend, RecordingNavHost } from '@amp/agent';
+import { farFieldTable } from '../src/lib/results/plot-data.ts';
 import { addMenu, addPatch, cascadeRemovePatch, cutLineEndPatch, cutLinePatch, cutPointPatch, duplicatePatch, movePatch, quickViewPatch, removePatch, togglePatch, type PlotCtx } from '../src/lib/results/plot-ops.ts';
 
 const simText = (id: string) => readFileSync(new URL(`../../../sims/${id}.yaml`, import.meta.url), 'utf8');
@@ -68,6 +69,21 @@ async function everyEntry(text: string, mesh: Mesh, sol: Solution | null, tag: s
 	await tryEntries(addMenu(ctx(), 'tables'));
 	return { added, disabled };
 }
+
+test('far field pattern: offered for a 3D wave model only, valid in the model, and read from the solution', async () => {
+	const log = await createOpLog(simText('half-wave-dipole'), { registry: reg }), g = 'reflection';
+	const entry = (data: unknown, group: string) => addMenu({ data, mesh: null, sol: null, names: RESULT_NAMES } as PlotCtx, 'plots', group).find((e) => e.type === 'farfield')!;
+	const e = entry(log.data, g);
+	assert.ok(e && !e.disabled, e?.disabled);
+	assert.ok((await log.apply(addPatch({ data: log.data, mesh: null, sol: null, names: RESULT_NAMES } as PlotCtx, e)!.patch, { actor: 'user' })).validation.ok);
+	const other = await createOpLog(simText('pec-post-scattering'), { registry: reg }), p1 = (other.data as { results: { plots: Array<{ id: string; type: string }> } }).results.plots.find((p) => p.type === 'plot1d')!;
+	assert.match(entry(other.data, p1.id).disabled ?? '', /3D waves/);
+	const ff = { theta: [0, 1, 2], phi: [0, 3], gain: [1, 2, 3, 4, 5, 6] }, sol = { wave3d: { perFrequency: [{ farField: ff }, {}] } };
+	assert.deepEqual(farFieldTable(sol, 'gain', 0), { theta: ff.theta, phi: ff.phi, v: ff.gain });
+	assert.match(String(farFieldTable(sol, 'rcs', 0)), /radar cross section is not in this far field; it has gain/);
+	assert.match(String(farFieldTable(sol, 'gain')), /open boundary/);
+	assert.match(String(farFieldTable({}, 'gain')), /frequency study/);
+});
 
 test('kirsch-exact: every enabled menu entry adds a valid node; undo / redo byte-exact', async () => {
 	const { text, mesh, sol } = await solved('kirsch-exact');

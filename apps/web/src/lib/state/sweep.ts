@@ -94,6 +94,19 @@ function quantityOf(v: string, unit: string): number | string {
 	return Number.isFinite(num) && t !== '' ? `${t} ${unit}` : t;
 }
 
+/** 3D waves at given frequencies take 1 to 2 GB a point: solved one after the other unless the number of workers is chosen, each in a new worker (matrices of earlier points otherwise stay until garbage is collected: 1.95 GB at the peak of a sweep whose points take 1.1 GB). */
+export function onePointAtATime(data: unknown, inner: string): boolean {
+	const d = data as { geometry?: { dim?: number }; studies?: Array<{ id?: string; type?: string; physics?: string[] }>; physics?: Array<{ id?: string; type?: string }> } | null;
+	const st = d?.studies?.find((x) => x.id === inner);
+	return d?.geometry?.dim === 3 && st?.type === 'frequency' && !!d.physics?.some((p) => p.type === 'emw' && (st.physics ?? []).includes(p.id ?? ''));
+}
+
+/** Edit that sets a swept param: a number beside its `unit`, else the unit goes with the value ({value: 3 GHz} and plain 3 GHz). */
+export function sweptParam(path: string, def: unknown, v: number, unit: string): JsonPatchOp {
+	if (def && typeof def === 'object' && 'value' in def) return { op: 'replace', path: `${path}/value`, value: 'unit' in def || !unit ? v : `${v} ${unit}` };
+	return { op: 'replace', path, value: unit ? { value: v, unit } : v };
+}
+
 /**
  * Design limit on the number of sweep points (product over the axes). Every point is a full solve kept in the session
  * (scalars of every point, fields of the recent ones), so a larger sweep belongs in a batch run, not the browser.
