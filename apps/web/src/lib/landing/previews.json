@@ -444,7 +444,7 @@
    },
    "status": "solved",
    "cells": 104550,
-   "solveMs": 5697,
+   "solveMs": 5948,
    "plot": "potential"
   },
   "coax-to-round-flat-guide": {
@@ -2054,7 +2054,7 @@
    },
    "status": "solved",
    "cells": 70920,
-   "solveMs": 5230,
+   "solveMs": 5402,
    "plot": "potential"
   },
   "pancake-absorber-stack": {
@@ -2337,7 +2337,7 @@
    },
    "status": "solved",
    "cells": 83424,
-   "solveMs": 4796,
+   "solveMs": 4807,
    "plot": "potential"
   },
   "pzt4-cube": {
