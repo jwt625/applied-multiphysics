@@ -7,6 +7,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - Fixed: the list of vibration modes could lack one when several modes have nearly the same frequency, mostly in soft periodic bodies. The search now finds them all.
 - The list of modes is checked by an independent count, now also for large models and for periodic solids. Where the count fails or cannot be made, the graphics view and the table of modes say that a mode may be missing.
+- The same for vibrations of solids together with fluids and for waveguide modes, where equal modes (two equal guides, a square guide) could be missing. Square guides with losses no longer stop with an error.
+- Sweeps of large models need less memory: as many points at once as fit, by the size of the mesh.
 - Views of a cell drawn as several copies aim at the middle of all copies.
 - The z component of a vector can be drawn on all copies of a sector.
 

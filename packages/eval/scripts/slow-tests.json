@@ -755,6 +755,11 @@
    "seconds": 0.7
   },
   {
+   "file": "packages/physics/test/eigen-equal.test.ts",
+   "name": "equal guides side by side, with losses: every mode as often as there are guides",
+   "seconds": 0.7
+  },
+  {
    "file": "packages/eval/test/repro.test.ts",
    "name": "points of probe and reduce follow the model parameters",
    "seconds": 0.6

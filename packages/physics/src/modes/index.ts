@@ -31,6 +31,7 @@ import type { FieldData, Mesh, PhysicsModule, RunContext, Solution, Spec, StudyN
 import { resolveParams, resolveQuantity } from '@amp/spec';
 import { buildVectorModel, solveVectorModes } from './vector-mode.mjs';
 import { NPC, nCells, nNodes, selectEntities } from '../common/mesh.ts';
+import { eigenCheckNote } from '../common/eigen.ts';
 import { StageTimer, checkAbort, makeSolution, scalar, attachMesh } from '../common/solution.ts';
 import { runCoupledModes, photonicInputs, crystalsOf, materialOptics, kernelTensor, type Crystal } from './coupled.ts';
 import { modeTransform, type LayerChange, type PmlRegion, type BendOptions } from './transform.ts';
@@ -229,7 +230,7 @@ export async function solveModes(p: ModesProblem, meta: { spec?: unknown; physic
     timer,
   });
   attachMesh(solution, p.mesh);
-  const notes = [...(p.notes ?? []), ...(res.warnings as string[]).map((w) => `em-modes: ${w}`), ...(picked?.notes ?? [])];
+  const notes = [...(p.notes ?? []), ...(res.warnings as string[]).map((w) => `em-modes: ${w}`), ...[eigenCheckNote(res.complete ?? undefined)].filter((x) => x !== null), ...(picked?.notes ?? [])];
   // DevLog-083, B8: an absorbing layer that is too close, too thin or too coarse adds loss of its own
   if (p.pmlDomains?.length && res.modes.length && !p.layersChecked) {
     const nPml = Math.sqrt(Math.max(...p.pmlDomains.flatMap((d) => tensorOf(p.eps[d]!))));

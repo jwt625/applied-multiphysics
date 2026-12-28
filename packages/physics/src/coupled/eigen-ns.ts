@@ -5,6 +5,8 @@
 // op(x) = (K - sigma M)^-1 M x = S^-1 diag(s) M x is not symmetric, so the eigenvalues come from block Arnoldi
 // (la/arnoldi.mjs, real Ritz values: the coupled spectrum is real), lambda = sigma + 1 / mu (Ritz value). Each Ritz
 // vector gets one inverse-iteration step (repeated steps would drift towards the eigenvector nearest sigma); the
+// The number of eigenvalues below a value theta > 0 is the number of negative pivots of S(theta): S falls as theta rises, so
+// each eigenvalue adds one, those at 0 included. A search that lacks one is repeated with wider blocks (completeSearch).
 // residual ||K x - lambda M x|| / (||K x|| + |lambda| ||M x||) of the diag(M)^-1/2-scaled pencil is reported per pair.
 
 import { analyze } from '@amp/core/la/sparse';
@@ -13,6 +15,8 @@ import { blockArnoldi } from '@amp/core/la/arnoldi';
 import type { Csr } from '../common/scalar.ts';
 import { csrMv, jacobiScale, scaleSym } from './assemble.ts';
 import { FRESH } from '@amp/spec/fresh';
+import { completeSearch } from '../common/count.ts';
+import { INERTIA_PIVOT, steady, type EigenCheck } from '../common/eigen.ts';
 
 export interface NsEigenInput {
   pat: Csr;
@@ -34,7 +38,7 @@ export interface NsEigenResult {
   lambda: Float64Array;
   vecs: Float64Array[];
   residual: Float64Array;
-  stats: { n: number; nnz: number; nnzL: number; nNegative: number | null; nPerturbed: number; asymmetry: number; factorMs: number; arnoldiMs: number; refineMs: number; opApplications: number; restarts: number; converged: boolean };
+  stats: { n: number; nnz: number; nnzL: number; nNegative: number | null; nPerturbed: number; asymmetry: number; factorMs: number; arnoldiMs: number; refineMs: number; opApplications: number; restarts: number; converged: boolean; check: EigenCheck };
 }
 
 export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
@@ -53,8 +57,8 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
   }
   const K = scaleSym(pat, o.K, Dm), M = scaleSym(pat, o.M, Dm);
   const s = o.rowScale(sigma);
-  const S = new Float64Array(pat.nnz);
-  for (let i = 0; i < n; i++) for (let q = pat.rowptr[i]!; q < pat.rowptr[i + 1]!; q++) S[q] = s[i]! * (K[q]! - sigma * M[q]!);
+  const shifted = (t: number): Float64Array => { const S = new Float64Array(pat.nnz), d = o.rowScale(t); for (let i = 0; i < n; i++) for (let q = pat.rowptr[i]!; q < pat.rowptr[i + 1]!; q++) S[q] = d[i]! * (K[q]! - t * M[q]!); return S; };
+  const S = shifted(sigma);
   // symmetry check of the scaled matrix (max |S_ij - S_ji| / max |S|)
   let asym = 0, smax = 0;
   for (let i = 0; i < n; i++) for (let q = pat.rowptr[i]!; q < pat.rowptr[i + 1]!; q++) {
@@ -70,7 +74,7 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
   // Jacobi scaling S' = D S D (solid and fluid blocks differ by many orders of magnitude in SI)
   const dsc = jacobiScale(pat, S), Ss = scaleSym(pat, S, dsc);
   const t0 = performance.now();
-  const f = new SupernodalLDLT(analyze(pat));
+  const sym = analyze(pat), f = new SupernodalLDLT(sym);
   const r = f.factor(Ss);
   if (!r.ok) throw new Error('eigen-ns: LDL^T of the scaled K - sigma M failed (sigma on an eigenvalue?)');
   const factorMs = performance.now() - t0;
@@ -89,9 +93,17 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
     return X.map(op1);
   };
   const t1 = performance.now();
-  const ar = blockArnoldi(n, op, {
-    nWant: o.nWant, blockSize: 1, maxBasis: o.maxBasis ?? Math.max(30, 2 * o.nWant + 12), tol: o.tol ?? 1e-10,
-    X0: null, maxRestarts: o.maxRestarts ?? 60, seed: o.seed ?? 20261107, realOnly: true,
+  const base = { nWant: o.nWant, tol: o.tol ?? 1e-10, X0: null, maxRestarts: o.maxRestarts ?? 60, realOnly: true }, seed = o.seed ?? 20261107;
+  let other: SupernodalLDLT | null = null;
+  const { result: ar, check } = completeSearch({
+    first: blockArnoldi(n, op, { ...base, blockSize: 1, maxBasis: o.maxBasis ?? Math.max(30, 2 * o.nWant + 12), seed }),
+    look: (a) => ({ lambda: a.mu.map((u) => sigma + 1 / u.re), settled: a.converged }), sigma,
+    count: (t) => {
+      if (t <= 0) return 0;   // no eigenvalue lies below 0
+      const B = shifted(t), Bs = scaleSym(pat, B, jacobiScale(pat, B)), g = (other ??= new SupernodalLDLT(sym)), c = g.factor(Bs, { pivotTol: INERTIA_PIVOT });
+      return c.ok && !c.nPerturbed && steady(pat, Bs, g.D, sym.pinv) ? Number(c.nNeg) : null;
+    },
+    again: (k, lacking) => { const blockSize = Math.min(8, 1 + Math.max(k, lacking)); return blockArnoldi(n, op, { ...base, blockSize, pairs: true, maxBasis: Math.max(o.maxBasis ?? 0, 3 * o.nWant + 6 * blockSize), seed: seed + k }); },
   });
   const arnoldiMs = performance.now() - t1;
   const t2 = performance.now();
@@ -110,6 +122,6 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
   const refineMs = performance.now() - t2;
   return {
     lambda: Float64Array.from(pairs, (p) => p.lam), vecs: pairs.map((p) => Float64Array.from(p.x, (v, i) => v * Dm[i]!)), residual: Float64Array.from(pairs, (p) => p.res),
-    stats: { ...FRESH, n, nnz: pat.nnz, nnzL: Number(f.sym.nnzL), nNegative: r.nNeg ?? null, nPerturbed: r.nPerturbed ?? 0, asymmetry, factorMs, arnoldiMs, refineMs, opApplications: opApps, restarts: ar.restarts, converged: ar.converged },
+    stats: { ...FRESH, n, nnz: pat.nnz, nnzL: Number(f.sym.nnzL), nNegative: r.nNeg ?? null, nPerturbed: r.nPerturbed ?? 0, asymmetry, factorMs, arnoldiMs, refineMs, opApplications: opApps, restarts: ar.restarts, converged: ar.converged, check },
   };
 }

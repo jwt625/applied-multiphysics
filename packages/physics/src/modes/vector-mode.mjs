@@ -38,8 +38,13 @@ import { blockArnoldi, dotv } from '@amp/core/la/arnoldi';
 import { triangleGeometry } from '@amp/core/fem/tri';
 import { TRI_Q4 } from '@amp/core/fem/quadrature';
 import { FRESH } from '@amp/spec/fresh';
+import { completeSearch } from '../common/count.ts';
+import { INERTIA_PIVOT, steady } from '../common/eigen.ts';
 
 const Q4 = TRI_Q4;
+/** Limit of `steady` here: close above a material index the gradient fields give small pivots, so later ones grow. 16000 counts
+ *  in 40 guides at levels between the modes were right, with a growth up to 3e6. */
+const PIVOT_GROWTH = 1e6;
 /** Labels carried by every vector result (element order label added per model). */
 export const VECTOR_LABELS = Object.freeze(['full_vector_optical']);
 /** PML fraction above which a mode counts as a PML / radiation mode (numerical modelling choice, not a physical value). */
@@ -817,6 +822,29 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
       ar = blockArnoldi(n, op, { ...arOpts, X0: ar1.vecs.map((v) => v.re) });
     }
   } else ar = blockArnoldi(n, op, { ...arOpts, X0 });
+  // Is a mode missing? Modes of equal index (a square guide, two equal guides) can lack one: a search with one start
+  // vector meets each value once, and rounding splits a double value into a complex pair. The eigenvalues above a level
+  // t > 0 are counted by the negative pivots of A' + t B' less N_z; lambda = -theta. Values at theta <= 0 (modes that do
+  // not propagate) have no such count: they stand for one bound at 0.
+  const levels = (a) => { const l = a.mu.map((m) => 1 / m.re - cur.sigma), up = l.filter((v) => v < 0); return up.length < l.length ? [...up, 0] : l; };
+  let other = null;
+  const { result, check: complete } = completeSearch({
+    first: ar, look: (a) => ({ ...FRESH, lambda: levels(a), settled: a.converged }), sigma: -cur.sigma,
+    count: (l) => {
+      if (l === -cur.sigma && cur.r.nPerturbed === 0) return cur.r.nNeg - nZ;
+      if (!(l < 0)) return null;
+      const Kt = new Float64Array(pat.nnz), sup = model.factorization === 'supernodal';
+      for (let q = 0; q < Kt.length; q++) Kt[q] = A[q] - l * B[q];
+      other ??= sup ? new SupernodalLDLT(model.sym) : new LDLT(model.sym);
+      const c = other.factor(Kt, sup ? { ...FRESH, pivotTol: INERTIA_PIVOT } : {});
+      return c.ok && c.nPerturbed === 0 && (!sup || steady(pat, Kt, other.D, model.sym.pinv, PIVOT_GROWTH)) ? c.nNeg - nZ : null;
+    },
+    again: (k, lacking) => {
+      const wide = Math.min(8, blockSize + Math.max(k, lacking));
+      return blockArnoldi(n, op, { ...arOpts, X0: null, blockSize: wide, pairs: true, maxBasis: Math.max(maxBasis, 3 * numModes + 6 * wide), seed: arOpts.seed + k });
+    },
+  });
+  ar = result;
   const fr = cur.r;
   const modesAboveShift = fr.nNeg - nZ;
   // refinement: inverse-iteration step(s) per Ritz vector (x <- C x), then the pencil Rayleigh quotient
@@ -867,7 +895,7 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
   return finishResult({ model, k0, lambdaUm, nTarget, sigma, modes, ar, solves, warnings, staticPivots: fr.nPerturbed,
     inertia: { negativePivots: fr.nNeg, zDofs: model.dof.nZDof, eigenvaluesAboveShift: modesAboveShift, reliable: fr.nPerturbed === 0, check },
     timing: { assembleMs: tAsm - t0, factorMs: tFac - tAsm, eigenMs: tEig - tFac, postMs: tPost - tEig, solveTotalMs: tPost - t0 },
-    shift: { nTarget, source: warmShift ? (shiftFallback ? 'warm_rejected_default' : 'warm') : opts.nTarget != null ? 'user' : adaptive?.accepted ? 'adaptive' : 'default', adaptive, factorizations: nFactor },
+    complete, shift: { nTarget, source: warmShift ? (shiftFallback ? 'warm_rejected_default' : 'warm') : opts.nTarget != null ? 'user' : adaptive?.accepted ? 'adaptive' : 'default', adaptive, factorizations: nFactor },
     warm: { X: raw.map((m) => m.xr), n, neffMax: modes.length ? Math.max(...modes.map((m) => m.neff)) : null } });
 }
 
@@ -922,9 +950,7 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
   // the realified operator carries each eigenvalue of C together with eigenvalues of conj(C): ask for twice the
   // modes, recover the physical pairs, remove duplicates, keep numModes
   const ar = blockArnoldi(2 * n, op, { nWant: 2 * nCand, blockSize, maxBasis, tol, X0: null, maxRestarts: opts.maxRestarts ?? 30, seed: 20261015, realOnly: false });
-  const raw = [];
-  for (let k = 0; k < ar.vecs.length; k++) {
-    const { re, im } = ar.vecs[k];
+  const physical = ({ re, im }, ritzResidual) => {
     const imv = im ?? new Float64Array(2 * n);
     const pr = new Float64Array(n), pi = new Float64Array(n), mr = new Float64Array(n), mi = new Float64Array(n);
     let np = 0, nm = 0;
@@ -960,8 +986,9 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
       rn += rr * rr + ri * ri;
       an += Az.re[i] * Az.re[i] + Az.im[i] * Az.im[i];
     }
-    raw.push({ theta, xr: zr, xi: zi, xBx: zBz, residual: Math.sqrt(rn / an), ritzResidual: ar.ritzRes[k] });
-  }
+    return { ...FRESH, theta, xr: zr, xi: zi, xBx: zBz, residual: Math.sqrt(rn / an), ritzResidual };
+  };
+  const raw = ar.vecs.map((v, k) => physical(v, ar.ritzRes[k]));
   // the realified operator can return the same physical eigenvalue twice (nearly real values): keep one
   raw.sort((a, b) => b.theta[0] - a.theta[0]);
   const uniq = [];
@@ -976,7 +1003,25 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
     }
     return Math.hypot(re, im) / Math.sqrt(na * nb);
   };
-  for (const r of raw) if (!uniq.some((u) => Math.hypot(u.theta[0] - r.theta[0], u.theta[1] - r.theta[1]) <= 1e-8 * Math.hypot(...r.theta) && herm(u, r) > 0.99)) uniq.push(r);
+  const isNew = (r) => !uniq.some((u) => Math.hypot(u.theta[0] - r.theta[0], u.theta[1] - r.theta[1]) <= 1e-8 * Math.hypot(...r.theta) && herm(u, r) > 0.99);
+  for (const r of raw) if (isNew(r)) uniq.push(r);
+  // Is a mode missing? One start vector meets each of several equal values once, and with losses no count from pivots
+  // exists. So search again in what remains without the modes found (x - Z (Z^T B Z)^-1 Z^T B x): a value there that is
+  // nearer to the shift than the last mode asked for was missed. A rough search is enough to see that there is none.
+  const near = (r) => 1 / Math.hypot(sigma - r.theta[0], r.theta[1]);
+  const wanted = () => uniq.map(near).sort((a, b) => b - a)[Math.min(nCand, uniq.length) - 1];
+  let extra = 0;
+  for (; uniq.length && extra < 2 * nCand; extra++) {
+    const without = deflation(uniq, (r) => cmv(B, Bi, r.xr, r.xi), n), rest = (X) => op(X.map(without)).map(without);
+    const seek = (o) => blockArnoldi(2 * n, rest, { ...FRESH, nWant: 2, blockSize, X0: null, seed: 20261227 + extra, realOnly: false, ...o });
+    const size = (a) => Math.max(...a.mu.map((m) => Math.hypot(m.re, m.im)));
+    if (size(seek({ maxBasis: 24, tol: 1e-2, maxRestarts: 2 })) < 0.98 * wanted()) break;
+    const a = seek({ maxBasis: 40, tol, maxRestarts: opts.maxRestarts ?? 30 });
+    const more = a.vecs.map((v, k) => physical(v, a.ritzRes[k])).filter((r) => near(r) > (1 + 1e-6) * wanted() && isNew(r));
+    if (!more.length) break;
+    uniq.push(more[0]);
+  }
+  uniq.sort((a, b) => b.theta[0] - a.theta[0]);
   // with a coordinate transform (PML) the spectrum holds many strongly damped PML / radiation modes: keep the numModes
   // eigenvalues nearest the shift (shift-invert ranking), then list them by Re n_eff descending. With PML cells every
   // candidate gets its PML fraction; with the default shift, modes at or below PML_FRACTION_MAX rank first
@@ -1005,8 +1050,47 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
   const res = finishResult({ model, k0, lambdaUm, nTarget, sigma, modes, ar, solves, warnings, staticPivots: fr.nPerturbed, inertia: null, spp: mt.pairs,
     timing: { assembleMs: tAsm - t0, factorMs: tFac - tAsm, eigenMs: tEig - tFac, postMs: tPost - tEig, solveTotalMs: tPost - t0 },
     warm: null });
+  res.stats.added = extra;
   if (transform) res.transform = { model: transform.model, pml: transform.pml, bend: transform.bend, hMax: transform.hMax };
   return res;
+}
+
+/** x -> x - Z (Z^T B Z)^-1 Z^T B x for vectors [re, im] of length 2 n: takes the modes Z out (B symmetric, not conjugated). */
+function deflation(modes, timesB, n) {
+  const k = modes.length, BZ = modes.map(timesB), w = 2 * k, G = new Float64Array(k * w);
+  const prod = (b, xr, xi) => { let re = 0, im = 0; for (let i = 0; i < n; i++) { re += b.re[i] * xr[i] - b.im[i] * xi[i]; im += b.re[i] * xi[i] + b.im[i] * xr[i]; } return [re, im]; };
+  for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) [G[i * w + 2 * j], G[i * w + 2 * j + 1]] = prod(BZ[i], modes[j].xr, modes[j].xi);
+  return (X) => {
+    const xr = X.subarray(0, n), xi = X.subarray(n), y = X.slice(), c = solveComplexDense(G, BZ.map((b) => prod(b, xr, xi)), k);
+    for (let j = 0; j < k; j++) {
+      const [a, b] = c[j], { xr: zr, xi: zi } = modes[j];
+      for (let i = 0; i < n; i++) { y[i] -= a * zr[i] - b * zi[i]; y[n + i] -= a * zi[i] + b * zr[i]; }
+    }
+    return y;
+  };
+}
+
+/** Small dense complex system G c = r (rows of G: re, im in turn), Gauss with row exchange. */
+function solveComplexDense(G0, r0, k) {
+  const G = G0.slice(), r = r0.map((v) => [...v]), w = 2 * k, row = Array.from({ length: k }, (_, i) => i), at = (i, j) => [G[i * w + 2 * j], G[i * w + 2 * j + 1]];
+  const minus = (a, f, b) => [a[0] - f[0] * b[0] + f[1] * b[1], a[1] - f[0] * b[1] - f[1] * b[0]];
+  for (let p = 0; p < k; p++) {
+    let best = p;
+    for (let i = p + 1; i < k; i++) if (Math.hypot(...at(row[i], p)) > Math.hypot(...at(row[best], p))) best = i;
+    [row[p], row[best]] = [row[best], row[p]];
+    for (let i = p + 1; i < k; i++) {
+      const f = cdiv(...at(row[i], p), ...at(row[p], p));
+      for (let j = p; j < k; j++) [G[row[i] * w + 2 * j], G[row[i] * w + 2 * j + 1]] = minus(at(row[i], j), f, at(row[p], j));
+      r[row[i]] = minus(r[row[i]], f, r[row[p]]);
+    }
+  }
+  const c = new Array(k);
+  for (let p = k - 1; p >= 0; p--) {
+    let v = r[row[p]];
+    for (let j = p + 1; j < k; j++) v = minus(v, c[j], at(row[p], j));
+    c[p] = cdiv(...v, ...at(row[p], p));
+  }
+  return c;
 }
 
 /** Share of int |E|^2 dA (computational coordinates, |e_t|^2 / |beta|^2 + |e_z|^2) in the cells flagged by pmlTri. */
@@ -1034,7 +1118,7 @@ function pmlFractionOf(model, md, pmlTri) {
   return tot > 0 ? inPml / tot : NaN;
 }
 
-function finishResult({ model, k0, lambdaUm, nTarget, sigma, modes, ar, solves, warnings, staticPivots, inertia, timing, warm, spp = null, shift = null }) {
+function finishResult({ model, k0, lambdaUm, nTarget, sigma, modes, ar, solves, warnings, staticPivots, inertia, timing, warm, spp = null, shift = null, complete = null }) {
   const pat = model.pattern.pat, n = pat.n;
   return {
     lambdaUm,
@@ -1047,6 +1131,8 @@ function finishResult({ model, k0, lambdaUm, nTarget, sigma, modes, ar, solves, 
     labels: [...VECTOR_LABELS, ORDER_LABELS[model.order]],
     warnings,
     inertia,
+    /** is a mode missing (common/count.ts); null: not checked */
+    complete,
     spp,
     shift,
     stats: { dof: n, transverseDofs: model.dof.nTDof, longitudinalDofs: model.dof.nZDof, edges: model.edges.nE, nodes: model.mesh.nNodes, triangles: model.mesh.nTris,

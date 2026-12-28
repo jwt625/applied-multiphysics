@@ -33,7 +33,8 @@ export function dotv(a, b) {
  * @param {number} N vector length
  * @param {(X:Float64Array[]) => Float64Array[]} op
  * @param {{nWant:number, blockSize:number, maxBasis:number, tol:number, X0:Float64Array[]|null, maxRestarts:number,
- *   seed:number, realOnly:boolean, nKeep?:number}} o
+ *   seed:number, realOnly:boolean, pairs?:boolean, nKeep?:number}} o  pairs (with realOnly): the spectrum is known to be
+ *   real, so a complex pair is a double value split by rounding; it counts as two values, its two parts as two vectors
  * @returns {{mu:{re:number,im:number}[], vecs:{re:Float64Array, im:Float64Array|null}[], ritzRes:number[], basis:number, opVectors:number, restarts:number, converged:boolean}}
  */
 export function blockArnoldi(N, op, o) {
@@ -111,7 +112,7 @@ export function blockArnoldi(N, op, o) {
     // thick restart
     restarts++;
     const m = col;
-    const keep = ritzBasis(H, ld, m, nKeep, o.realOnly);
+    const keep = ritzBasis(H, ld, m, nKeep, o.realOnly && !o.pairs);
     const k = keep.k, Q = keep.Q; // Q: m x k row-major, orthonormal columns
     const Hm = keep.Hm;
     const U = [];
@@ -211,6 +212,8 @@ export function ritzBasis(H, ld, m, nKeep, realOnly) {
   return { k, Q, Hm };
 }
 
+const unit = (y, m) => { let s = 0; for (let i = 0; i < m; i++) s += y[i] * y[i]; s = 1 / Math.sqrt(s || 1); return Float64Array.from(y, (v) => v * s); };
+
 /** Ritz pairs of the leading m x m block of H; residual norms from the rows below m. */
 export function ritz(H, ld, m, V, o, formVectors) {
   const Hm = new Float64Array(m * m);
@@ -219,12 +222,13 @@ export function ritz(H, ld, m, V, o, formVectors) {
   const idx = [];
   for (let i = 0; i < m; i++) {
     const real = Math.abs(im[i]) <= 1e-9 * Math.hypot(re[i], im[i]);
-    if (o.realOnly && !real) continue;
-    if (!o.realOnly && im[i] < 0) continue; // take one of each conjugate pair (the operator is realified)
+    if (o.realOnly && !o.pairs && !real) continue;
+    if (!real && !o.realOnly && im[i] < 0) continue; // take one of each conjugate pair (the operator is realified)
     idx.push(i);
   }
   idx.sort((a, b) => Math.hypot(re[b], im[b]) - Math.hypot(re[a], im[a]));
   const want = idx.slice(0, o.nWant);
+  const split = o.realOnly && o.pairs;   // the first of a pair gets the real part of the eigenvector, the other the imaginary part
   const mus = want.map((i) => ({ re: re[i], im: Math.abs(im[i]) <= 1e-9 * Math.hypot(re[i], im[i]) ? 0 : im[i] }));
   const rows = V.length - m; // rows below the leading block
   const vecs = [], ritzRes = [];
@@ -238,10 +242,13 @@ export function ritz(H, ld, m, V, o, formVectors) {
     let yr, yi = null;
     if (mu.im === 0) yr = realVecs[ri++];
     else {
-      const prev = cplx.filter((c) => Math.hypot(c.mu.re - mu.re, c.mu.im - mu.im) <= 1e-7 * Math.hypot(mu.re, mu.im)).map((c) => c.v);
-      const v = complexEigenvectors(Hm, m, mu.re, mu.im, { prev });
-      cplx.push({ mu, v });
+      const at = split ? Math.abs(mu.im) : mu.im, twin = split ? cplx.find((c) => c.re === mu.re && c.im === at && c.sign * mu.im < 0) : null;
+      const prev = cplx.filter((c) => Math.hypot(c.re - mu.re, c.im - at) <= 1e-7 * Math.hypot(mu.re, at)).map((c) => c.v);
+      const v = twin ? twin.v : complexEigenvectors(Hm, m, mu.re, at, { prev });
+      if (twin) twin.sign = 0;
+      else cplx.push({ re: mu.re, im: at, sign: Math.sign(mu.im), v });
       ({ re: yr, im: yi } = v);
+      if (split) { yr = unit(twin ? yi : yr, m); yi = null; }
     }
     // residual || H[m:, :m] y ||
     let rs = 0;
@@ -258,6 +265,7 @@ export function ritz(H, ld, m, V, o, formVectors) {
     const rel = Math.sqrt(rs) / Math.hypot(mu.re, mu.im);
     ritzRes.push(rel);
     if (!(rel < o.tol)) converged = false;
+    if (split) mu.im = 0;
     if (!formVectors) continue;
     const N = V[0].length;
     const ur = new Float64Array(N), ui = yi ? new Float64Array(N) : null;

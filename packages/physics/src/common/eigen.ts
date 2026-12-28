@@ -12,6 +12,7 @@ import { FRESH } from '@amp/spec/fresh';
 import { analyze, SparseCholesky } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
 import { symmetricLanczos } from './lanczos.ts';
+import { UNSETTLED, checkWindow, type WindowCheck } from './count.ts';
 import type { Csr } from './scalar.ts';
 
 export interface EigenInput {
@@ -139,19 +140,14 @@ const ONE_FACTOR = 8e6;
  */
 export const INERTIA_PIVOT = 1e-22;
 /** Signs of the pivots D count when no pivot has grown far beyond its diagonal entry (a pivot near 0 came before it). Empty rows do not matter. */
-export function steady(pat: Csr, A: Float64Array, D: Float64Array, pinv: Int32Array): boolean {
+export function steady(pat: Csr, A: Float64Array, D: Float64Array, pinv: Int32Array, growth = 1e3): boolean {
   for (let i = 0; i < pat.n; i++) {
     let d = 0, any = false;
     for (let q = pat.rowptr[i]!; q < pat.rowptr[i + 1]!; q++) { if (A[q] !== 0) any = true; if (pat.colidx[q] === i) d = A[q]!; }
-    if (any && Math.abs(D[pinv[i]!]!) > 1e3 * Math.abs(d)) return false;
+    if (any && Math.abs(D[pinv[i]!]!) > growth * Math.abs(d)) return false;
   }
   return true;
 }
-/** Window check margins (DevLog-066): the window ends at (1 - WINDOW_EPS) D, and at least WINDOW_ABS max |lambda| inside D,
- *  so round-off in the outermost computed eigenvalue cannot put it inside its own window. */
-export const WINDOW_EPS = 1e-6;
-export const WINDOW_ABS = 1e-9;
-const UNSETTLED = 'the search did not settle';
 /** Retries of the Krylov search after a missed eigenvalue. */
 export const EIGEN_CHECK_RETRIES = 3;
 
@@ -192,13 +188,16 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   const t0 = performance.now();
   let solveMany: ((b: Float64Array, m: number) => Float64Array) | null = null;
   let nnzL = 0, nNegative: number | null = null, nPerturbed = 0;
+  // one analysis of the pattern for every factor, also those of the check
+  let symbolic: ReturnType<typeof analyze> | null = o.sym ?? null;
+  const analysis = (): ReturnType<typeof analyze> => (symbolic ??= analyze(pat));
   const factorize = (): void => {
     solveMany = null;   // the factor of an earlier shift is let go first
     const values = (): Float64Array => { const A = new Float64Array(pat.nnz); for (let q = 0; q < A.length; q++) A[q] = K[q]! - sigma * M[q]!; return A; };
     if (kind === 'iterative') {
       solveMany = o.linearSolver!(values, sigma).solveMany;
     } else if (kind === 'cholesky') {
-      const ch = o.sym ? new SparseCholesky(pat, null, { sym: o.sym }) : new SparseCholesky(pat);
+      const ch = new SparseCholesky(pat, null, { sym: analysis() });
       if (!ch.factor(values())) throw new Error('eigen: K - sigma M is not positive definite (sigma not below the spectrum?)');
       nnzL = Number(ch.nnzL);
       solveMany = (b, m) => {
@@ -211,7 +210,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
       };
       nNegative = 0;
     } else {
-      const sym = o.sym ?? analyze(pat);
+      const sym = analysis();
       const f = new SupernodalLDLT(sym);
       const r = f.factor(values());
       if (!r.ok) throw new Error('eigen: LDL^T of K - sigma M failed (sigma on an eigenvalue?)');
@@ -300,7 +299,6 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   if (mode === 'auto' && nnzL > EIGEN_CHECK_MAX_NNZL) return skip(`factor ${nnzL} stored entries > ${EIGEN_CHECK_MAX_NNZL} (auto)`);
   const tc = performance.now();
   // inertia (number of eigenvalues below theta) by LDL^T of K - theta M; null when pivots were perturbed
-  let symC: ReturnType<typeof analyze> | null = o.sym ?? null;
   const counts = new Map<number, number | null>();
   // unknowns that no element uses: empty rows, whose pivot 0 is replaced by a small positive one and counts nowhere
   let empty = 0;
@@ -312,7 +310,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   const inertia = (theta: number): number | null => {
     if (counts.has(theta)) return counts.get(theta)!;
     if (o.below) { const c = o.below(theta); counts.set(theta, c); return c; }
-    if (!symC) symC = analyze(pat);
+    const symC = analysis();
     const B = new Float64Array(pat.nnz);
     for (let q = 0; q < pat.nnz; q++) B[q] = K[q]! - theta * M[q]!;
     const f = new SupernodalLDLT(symC);
@@ -322,45 +320,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
     return c;
   };
   const nullDim = o.project ? o.nullDim ?? 0 : 0;
-  /**
-   * Window check (DevLog-066): D = the largest |lambda - sigma| over the computed eigenvalues. Every eigenvalue strictly
-   * nearer to sigma than D must be among the computed ones, so the inertia counts in (sigma, sigma + (1 - eps) D) and
-   * (sigma - (1 - eps) D, sigma) must equal the computed eigenvalues there (plus nullDim when the interval contains 0,
-   * the eigenvalue of the projected null space). A hidden k-th nearest eigenvalue (k <= nWant) is caught on either side
-   * of the shift, up to the outermost computed one; eigenvalues at the outermost distance itself (degenerate partners
-   * that were not requested) lie outside the window and are not counted. The lower side is skipped when the inertia at
-   * sigma is 0 (nothing lies below).
-   */
-  const verify = (e: EigenResult): { ok: boolean; intervals: EigenCheck['intervals']; reason?: string } => {
-    const L = Array.from(e.lambda);
-    const intervals: EigenCheck['intervals'] = [];
-    const cs = inertia(sigma);
-    if (cs === null) return { ok: true, intervals, reason: 'inertia at the shift not available (perturbed pivots)' };
-    if (!L.length) return { ok: true, intervals, reason: 'no computed eigenvalues' };
-    let D = 0, lmax = 0;
-    for (const l of L) { D = Math.max(D, Math.abs(l - sigma)); lmax = Math.max(lmax, Math.abs(l)); }
-    const w = D - Math.max(WINDOW_EPS * D, WINDOW_ABS * lmax);
-    if (!(w > 0)) return { ok: true, intervals, reason: 'computed eigenvalues at the shift only (no window)' };
-    // half-widths to try: the middle of the widest gaps between the last kept eigenvalue and the outermost one, then the edge
-    const far = L.map((l) => Math.abs(l - sigma)).sort((a, b) => a - b), gaps: Array<[number, number]> = [];
-    for (let i = Math.max(1, o.keep ?? far.length); i < far.length; i++) gaps.push([(far[i]! + far[i - 1]!) / 2, far[i]! - far[i - 1]!]);
-    const widths = [...gaps.filter((g) => g[1] > 2 * (D - w)).sort((a, b) => b[1] - a[1]).map((g) => g[0]), w, D - 4 * (D - w)].filter((h) => h > 0).slice(0, 2);
-    /** One side of the shift; a missing eigenvalue counts when a second width shows it too, or gives no certain count. */
-    const side = (up: boolean): string | null => {
-      let bad: string | null = null;
-      for (const h of widths) {
-        const t = up ? sigma + h : sigma - h, c = inertia(t);
-        if (c === null) continue;
-        const lo = up ? sigma : t, hi = up ? t : sigma, found = L.filter((l) => l > lo && l < hi).length, count = up ? c - cs : cs - c;
-        intervals.push({ ...FRESH, lo, hi, count, found });
-        if (count === found + (lo <= 0 && hi > 0 ? nullDim : 0)) return null;
-        bad ??= `${count} eigenvalues in (${lo.toPrecision(6)}, ${hi.toPrecision(6)}), ${found} found`;
-      }
-      return bad;
-    };
-    const reason = [e.stats.converged ? null : UNSETTLED, side(true), cs > 0 ? side(false) : null].filter((x) => x).join('; ');
-    return { ok: !reason, intervals, ...(reason ? { reason } : {}) };
-  };
+  const verify = (e: EigenResult): WindowCheck => checkWindow({ lambda: e.lambda, sigma, count: inertia, keep: o.keep, nullDim, settled: e.stats.converged });
   let v = verify(first);
   if (v.ok) { first.stats.check = { status: v.intervals.length ? 'pass' : 'skipped', ...(v.intervals.length ? {} : { reason: v.reason ?? 'no interval checked' }), intervals: v.intervals, attempts: 1, checkMs: performance.now() - tc }; return first; }
   // retries: larger search, the requested number closest to sigma kept

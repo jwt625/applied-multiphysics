@@ -107,6 +107,11 @@ test('what a sector does not take is refused', async () => {
   t.materials[0]!.override = { C: { symmetry: 'cubic', unit: 'Pa', components: C }, rho: q(A.rho, 'kg/m^3') };
   const r = studyReadiness(t as never, 'st');
   assert.ok(!r.ready && /tensor/.test(r.reasons.join(' ')), `${r.reasons}`);
+  await assert.rejects(run(t), /stiffness tensor/);
+  // of a body that the solid does not contain: no reason to refuse
+  const other = sector(o) as { materials: unknown[] };
+  other.materials.push({ ...t.materials[0]!, id: 'other', select: ['dom:elsewhere'] });
+  assert.deepEqual(studyReadiness(other as never, 'st').reasons.filter((x) => /tensor/.test(x)), []);
 });
 
 test('large cells: the inside factored once gives the modes of the whole factor', async () => {
