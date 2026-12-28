@@ -516,9 +516,9 @@
    "resultView": "1D plot V_axis (spec)"
   },
   "curled-horn-on-board": {
-   "hash": "c8a2489042bcdb4ede0e0b989ea6673f3d1a80247607aef2cfd1efc058945a71",
+   "hash": "a1c38009ceebc94113d7fa5c4c8b2e1de024139580542da211533e281c726b39",
    "materials": "",
-   "engine": "263c96c74a97",
+   "engine": "47b617d382bf",
    "date": "2026-12-28",
    "files": {
     "geom": "curled-horn-on-board-geom.webp",
@@ -527,7 +527,7 @@
    },
    "status": "solved",
    "cells": 42363,
-   "solveMs": 24152,
+   "solveMs": 23504,
    "resultView": "plot field (first 3D plot group)"
   },
   "cylinder-array-channel-pocket": {
@@ -2616,9 +2616,9 @@
    "resultView": "default result view of the workbench"
   },
   "star-coupler-100ghz": {
-   "hash": "0ffd0e5018d2f6b8048570728d2054cd04e61ce0dc04d83d1609277c5bd1bd48",
+   "hash": "dbbd67fb4bd445316dea479170b1acd5f06af25413dccc91e13f738950cbc83e",
    "materials": "",
-   "engine": "263c96c74a97",
+   "engine": "47b617d382bf",
    "date": "2026-12-28",
    "files": {
     "geom": "star-coupler-100ghz-geom.webp",
@@ -2627,7 +2627,7 @@
    },
    "status": "solved",
    "cells": 44262,
-   "solveMs": 78340,
+   "solveMs": 66789,
    "resultView": "plot field (first 3D plot group)"
   },
   "steel-bar-lengthwise": {
