@@ -67,7 +67,7 @@
 	{:else if out?.pattern}
 		<div class="mp"><PatternPlot table={out.pattern.table} name={out.pattern.name} unit={out.pattern.unit} tip={out.pattern.tip} /></div>
 	{:else if out && out.series.length}
-		<LinePlot series={out.series} xLabel={out.xLabel} yLabel={out.yLabel} bind:logX bind:logY live={growing || s.status === 'solving'} ariaLabel={`1D plot group ${group}`} {note} />
+		<LinePlot series={out.series} xLabel={out.xLabel} yLabel={out.yLabel} bind:logX bind:logY viewKey={`${s.startSeq} ${s.model.id} ${group}`} live={growing || s.status === 'solving'} ariaLabel={`1D plot group ${group}`} {note} />
 	{:else}
 		<div class="msg dim">{err || (busy ? 'evaluating...' : out?.errors.length ? '' : 'no enabled items: add a Line Graph, Point Graph, Global or Table Graph (+ on the group)')}</div>
 	{/if}

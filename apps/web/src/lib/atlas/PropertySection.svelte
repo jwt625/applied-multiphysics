@@ -4,6 +4,7 @@
 	import FoldTitle from '../ui/FoldTitle.svelte';
 	import { SERIES } from '../ui/palette';
 	import { unitLabel } from '../gfx/units';
+	import { ZOOM_TIP } from '../results/plot-zoom';
 	import AtlasPlot from './AtlasPlot.svelte';
 	import Swatch from './Swatch.svelte';
 	import { toCsv, toYaml } from './export';
@@ -96,7 +97,7 @@
 					<label><input type="checkbox" checked={logY} onchange={(e) => (userY = e.currentTarget.checked)} /> log y</label>
 					{#if shared}<span class="dim same" >All points: {shared}</span>{/if}
 					<span class="gap"></span>
-					<button class="reset" class:off={!zoomed} disabled={!zoomed} onclick={() => plot?.reset()} data-tip={'Show all values again, same as a double click\nDrag: zoom to a box, or along one axis\nWheel over an axis, or Ctrl and wheel: zoom\nShift and drag: move'}>Reset</button>
+					<button class="reset" class:off={!zoomed} disabled={!zoomed} onclick={() => plot?.reset()} data-tip={ZOOM_TIP}>Reset</button>
 					{#if inPlot.size < listed.length}<span class="dim" data-tip="The other rows state no {a.name.toLowerCase()} and are only in the table">{inPlot.size} of {listed.length} drawn</span>{/if}
 				</div>
 				<div class="cv"><AtlasPlot bind:this={plot} bind:zoomed {series} {mark} {tip} viewKey="{d.id} {p.id} {comp} {axis}" xLabel="{a.name} ({unitLabel(a.unit)})" yLabel="{p.name}{u ? ` (${u})` : ''}" {logX} {logY} {focus} active={over ?? open} label="{p.name} of {d.name} against {a.name.toLowerCase()}, {inPlot.size} values" onpick={pick} /></div>

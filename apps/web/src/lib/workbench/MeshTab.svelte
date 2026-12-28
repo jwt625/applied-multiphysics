@@ -2,7 +2,7 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// Mesh convergence of the shown run (DevLog-092 s.8): the levels with their cost, started by the visitor; the chosen
 	// value and its error against element size or unknowns; order and extrapolated value, or why there is none.
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import LinePlot, { seriesColor, type Series } from '../results/LinePlot.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
 	import { units } from '@amp/spec';
@@ -17,6 +17,9 @@
 	const m = $derived(s.meshStudy);
 	const first = $derived(s.meshStart);
 	const running = $derived(m?.status === 'running');
+	/** every study of meshes starts with the whole plots */
+	let runs = $state(0);
+	$effect(() => { if (running) untrack(() => runs++); });
 	const short = (h: number): string => sizeText(h).replace('element size ', '');
 	/** the solved levels, or the shown run alone */
 	const levels = $derived(m?.levels.length && (running || s.meshStudyShown) ? m.levels : first ? [first.level] : (m?.levels ?? []));
@@ -129,8 +132,8 @@
 				</div>
 				<div class="w">{said}</div>
 			</section>
-			<section class="p" aria-label="Value"><LinePlot series={valueSeries} {xLabel} {xTicks} yLabel={label ? (u ? `${label} (${u})` : label) : 'value'} logX yTop toggles={false} legend empty="Not solved yet" ariaLabel={`${label || 'Value'} against ${xLabel}`} /></section>
-			<section class="p" aria-label="Error"><LinePlot series={errSeries} {xLabel} {xTicks} yLabel={u ? `error (${u})` : 'error'} logX logY yTop toggles={false} legend empty={fin && !fin.order ? 'No order' : 'Not solved yet'} ariaLabel={`Error of ${label} against ${xLabel}`} /></section>
+			<section class="p" aria-label="Value"><LinePlot viewKey={String(runs)} series={valueSeries} {xLabel} {xTicks} yLabel={label ? (u ? `${label} (${u})` : label) : 'value'} logX yTop toggles={false} legend empty="Not solved yet" ariaLabel={`${label || 'Value'} against ${xLabel}`} /></section>
+			<section class="p" aria-label="Error"><LinePlot viewKey={String(runs)} series={errSeries} {xLabel} {xTicks} yLabel={u ? `error (${u})` : 'error'} logX logY yTop toggles={false} legend empty={fin && !fin.order ? 'No order' : 'Not solved yet'} ariaLabel={`Error of ${label} against ${xLabel}`} /></section>
 		</div>
 	{/if}
 </div>
