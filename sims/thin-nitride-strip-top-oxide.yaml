@@ -42,11 +42,12 @@ mesh:
     - {select: ['bnd:strip.left', 'bnd:strip.right'], h: 0.01 um}
 studies:
   - {id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 3}}
+  - {id: each_point, type: mode, label: "step of the sweep", physics: [ewg], settings: {wavelength: lambda0, nModes: 3}}
   - id: sweep_top
     type: parametric
     physics: [ewg]
     settings:
-      study: modes
+      study: each_point
       sweep:
         - {param: t_top, values: [0.2 um, 0.5 um, 0.7 um, 0.75 um, 0.85 um, 1 um, 1.5 um, 2 um, 3 um, 4 um, 6 um]}
 results:

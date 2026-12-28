@@ -7,15 +7,25 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - New model: aluminium strips on sapphire that a force pushes up and down in turn, with the motion from 4.5 to 6 GHz and the two waves that the strips hold at the surface.
 - New model: a lithium niobate plate on two thin tethers that one microwatt warms by 37 K, in steady state and after a heat pulse.
-- The six new models that were rebuilt from earlier calculations (chaotic billiard, two unlike silicon guides, crossed guides, coaxial feed, slanted guide end, three wires) are rated against another solver, quantity by quantity.
+- The cell of a lithium niobate beam with its bands of light and of vibrations is rated against another solver, quantity by quantity.
+
+## 0.2.18 - 2026-12-28
+
+Seven new models: a chaotic microwave billiard, two unlike silicon guides that exchange light, a flat microwave guide crossed by a tube, a coaxial line into a round flat guide, a slanted and coated guide end, three wires in a tube, and one cell of a lithium niobate beam with its bands of light and of vibrations. Examples with a sweep now open at the values that the model states.
+
 - New model: section of three parallel wires in a metal tube at 1 THz, with the three waves on the wires and seven waves of the tube.
 - New model: the slanted, coated end of an optical guide, with the light that comes back against the thickness of the coating.
+- New model: one cell of a hanging lithium niobate beam with wavy sides, elliptical holes and leaning walls, solved twice: bands of light with the light line, and 16 bands of its vibrations with the piezoelectric effect.
 - New model: a flat microwave guide crossed by a round tube in which waves of this frequency cannot travel; the crossing still returns 45 % of the power.
 - New model: a coaxial line that feeds a flat round guide through a pin with two steps, with the power sent back from 90 to 110 GHz.
 - New model: a chaotic microwave billiard, a flat metal box in the shape of a triangle with a round cut. Its 300 lowest modes keep apart from each other as the levels of random matrices do.
 - New model: two silicon guides of different width that exchange light at one width of the narrow one, with the index and the share of the power over the width.
+- The six new models that were rebuilt from earlier calculations (chaotic billiard, two unlike silicon guides, crossed guides, coaxial feed, slanted guide end, three wires) are rated against another solver, quantity by quantity.
+- 13 examples with a sweep open with the picture at the values that the model states. Before, the first Compute solved the whole sweep and showed its last point, such as a guide on a slab of 0.7 um in a model of 0.1 um. The sweep is a study of its own to press.
+- Three examples whose title names a curve open with that curve: the reflection spectrum of the Bragg mirror, the bend loss of the silicon wire over the radius, and the current of the silicon diode over the bias.
 - New plot "Mode Spacings": histogram of the distances between neighbouring frequencies of an eigen study, next to the curves for independent levels and for random matrices.
 - Searches for more than 100 modes take less time.
+- Fixed: the two curves of bend loss over the radius in the silicon wire bend showed a single point; they now show the whole sweep.
 - Fixed: the first picture of the coil with current crowding is named "100 kHz" and now shows 100 kHz; it showed 1000 kHz, the last point of the sweep.
 
 ## 0.2.17 - 2026-12-28

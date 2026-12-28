@@ -36,11 +36,12 @@ mesh:
   size: {hmax: "h0"}
 studies:
   - {id: s, type: frequency, physics: [w], settings: {values: ["f"]}}
+  - {id: each_point, type: frequency, label: "step of the sweep", physics: [w], settings: {values: ["f"]}}
   - id: sweep
     type: parametric
     physics: [w]
     settings:
-      study: s
+      study: each_point
       sweep:
         - {param: f, values: ["6 GHz", "7 GHz", "8 GHz", "9 GHz", "10 GHz", "11 GHz", "12 GHz", "13 GHz", "14 GHz"]}
 results:

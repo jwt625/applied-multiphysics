@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildStack, type Feature, type Mesh, type StackSlope } from '@amp/geom';
 import { meshFromSpec } from '../src/spec.ts';
-import { meshStack, refineUniform, stackProjector, stackQuality } from '../src/index.ts';
+import { meshStack, pairPeriodicFaces, refineUniform, stackProjector, stackQuality } from '../src/index.ts';
 
 const DEG = Math.PI / 180, um = 1e-6;
 /** Volumes per domain and areas per boundary, straight or curved cells (quadrature of the second-order map). */
@@ -189,4 +189,26 @@ test('a hole that closes to a narrow slit: cells turned over by its curve get st
   measure(m);   // asserts that no cell is turned over
   assert.ok(m.warnings?.some((w) => w.includes('turned over by its curve')), `${m.warnings}`);
   assert.ok(rel(measure(m).V['dom:hole.f']!, 1e-18 * Math.PI * 0.22 * 0.5 * 0.3 * (1 / 3 + 0.8 / 6 + 0.12 / 3)) < 2e-2);
+});
+
+test('turned cells that touch a periodic side: the sides still pair node by node, and a side node that moves alone is refused', () => {
+  // the tip of the slit ends 0.012 um before the sides that repeat
+  const u = (v: number) => `${v} um`, sel = ['bnd:cell.bottom', 'bnd:cell.top'], m = meshFromSpec({ schema: 'amp-spec/0', id: 't', geometry: { dim: 3, features: [
+    { id: 'cell', type: 'rect', settings: { size: [u(1), u(1.024)], center: [u(0), u(0)] } }, { id: 'hole', type: 'ellipse', settings: { center: [u(0), u(0)], semiAxes: [u(0.22), u(0.5)] } }, { id: 'film', type: 'difference', settings: { base: 'cell', tools: ['hole'], keepTools: true } },
+    { id: 's', type: 'extrude', settings: { layers: [{ id: 'low', thickness: u(0.3), sketch: ['cell'], nz: 1 }, { id: 'f', thickness: u(0.3), sketch: ['film', 'hole'], nz: 1, slopes: [{ of: 'film', walls: ['bnd:hole.edge'], scale: [0.2, 0.98] }] }] } },
+  ] }, physics: [{ id: 'e', type: 'elastic', select: ['dom:s'], bcs: [{ id: 'p', type: 'periodic', select: sel }] }], mesh: { size: { hmax: u(0.4) } } }, { order: 2 });
+  const C = m.cells.conn, X = m.nodes, on = (v: number) => Math.abs(Math.abs(X[3 * v + 1]! / um) - 0.512) < 1e-9;
+  assert.ok(m.warnings?.some((w) => w.includes('turned over by its curve')), `${m.warnings}`);
+  const facets = Array.from(m.facets.boundary, (b, f) => (sel.some((s) => m.entities.boundaries[b]!.id.startsWith(s)) ? f : -1)).filter((f) => f >= 0);
+  const pairs = pairPeriodicFaces(m, facets);
+  assert.ok(pairs.a.length > 20);
+  // a straightened cell does touch a side: it holds an edge of the curved wall, between nodes of one height, that is straight
+  const wall = new Set<number>(); m.facets.boundary.forEach((b, f) => { if (m.entities.boundaries[b]!.id.startsWith('bnd:hole.edge')) for (let i = 0; i < 6; i++) wall.add(m.facets.conn[6 * f + i]!); });
+  const at = (n: number) => [X[3 * n]!, X[3 * n + 1]!, X[3 * n + 2]!], flat = (p: number, q: number, k: number) => Math.hypot(...at(k).map((x, d) => x - 0.5 * (at(p)[d]! + at(q)[d]!))) < 1e-9 * um;
+  const E = [[0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3]], hits = Array.from({ length: C.length / 10 }, (_, c) => Array.from(C.subarray(10 * c, 10 * c + 10))).filter((c) => c.slice(0, 4).some(on) && E.some(([i, j], e) => wall.has(c[4 + e]!) && Math.abs(at(c[i!]!)[2]! - at(c[j!]!)[2]!) < 1e-9 * um && Math.abs(at(c[i!]!)[1]! - at(c[j!]!)[1]!) > 1e-4 * um && flat(c[i!]!, c[j!]!, c[4 + e]!)));
+  assert.ok(hits.length > 0);
+  // sides are flat and their edges straight, so no straightened edge lies in one; a middle node moved by hand is refused
+  const v = Array.from(pairs.a).find((n) => !m.facets.conn.some((k, i) => k === n && i % 6 < 3))!;
+  X[3 * v]! += 1e-3 * um;
+  assert.throws(() => pairPeriodicFaces(m, facets), /periodic/);
 });
