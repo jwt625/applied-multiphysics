@@ -106,6 +106,7 @@ Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E .
 - 2026-12-28 00:24 Pickup truck, first set of runs, not published. Range 100 to 200 MHz. Two reasons to repeat it: the absorbing layer (450 mm) was only one cell thick in places after the far cells had been made larger, and the solver had said so in a warning that was not read before the freeze; and at 100 MHz the echo back is close to a minimum. Its numbers, echo back / forward / scattering cross section in m^2: 0.466 / 71.6 / 14.64 at 100 MHz, 6.608 / 110.1 / 10.88 at 160 MHz, 12.32 / 154.7 / 10.36 at 200 MHz; sums of the eight single changes: 115 / 4.8 / 5.4 %, 5.2 / 1.8 / 1.4 %, 5.2 / 2.4 / 1.4 %. The range for the second set was first moved to 140 to 200 MHz with a layer of 550 mm; five solves in the page then peaked at 1.33 to 2.06 GB, above the limit of 2 GB. Now 140 to 180 MHz, cells of 275 mm near the body (6 per wavelength at 180 MHz), layer 600 mm, no warning about the layer, 1.83 to 1.88 GB in four solves.
 - 2026-12-28 00:24 Star coupler, third set, recorded as a miss: total of the shares 0.974 against 0.993 through the open boundary, limit 0.01. The script had read the mean over the cells at a node; the page reads each cell's own field for driven 3D waves. The set is repeated with the reading of the page, because that is what visitors get, not because its total is closer.
 - 2026-12-28 00:24 The frozen scripts now stop when the published mesh gives a warning that the script does not name.
+- 2026-12-28 00:32 Inputs file of the filter also held results, seen by accident, filter handed over.
 
 ## Proposal: one map of the nodes of a layer stack (horn, car body, ball). Built 2026-12-27 without the ball
 Need: walls that are neither vertical nor horizontal. A horn opens along its axis, a car body is made of tilted flat plates, a ball around an antenna saves cells against a box.
@@ -132,3 +133,25 @@ Ball: I propose not to build it. Turning the outside of a cylinder into a sphere
 Not covered: undercuts, curved leaning walls (they become facets between levels; more levels approximate them), parts that touch along a line only.
 
 Work: map and checks about 150 lines in the stack mesher, one setting, tests (volume of a pyramid and a leaning prism exact, cavity frequency of a tapered guide against a fine reference, plate area and names of a car shape, unchanged bytes without `map`). Two questions: is `x` / `y` / `z` by pairs enough for the car you have in mind, and may the ball be left out?
+
+## Notes for whoever builds the next driven 3D model
+Memory and time
+- The number of unknowns decides both: order 2 has two per edge and two per face of the mesh, about 6 per cell. Small models use a direct factor. Above 150 000 unknowns, or a factor of 0.75 GB, `solver: auto` changes to the iterative solver. Measured in Node: 187 000 unknowns 24 s and 1.5 GB, 304 000 about 35 s and 2.6 GB. The page may use 2 GB; the peak of the same model varies by up to 0.3 GB between repeats, so aim at 1.7 GB.
+- In the iterative solver the matched layer and all flat cells (height below a tenth of the longest edge) go into the direct part. A thin board with wide cells and a thick matched layer are therefore expensive; the simple open boundary (`type: scattering`) is cheaper but needs more open space. Neither is right by default: move it and look at the change.
+- Cells: at least 6 per wavelength in the material, finer at metal edges. The far cells may be larger, but heights of neighbouring layers in the same material should grow in steps of 3 at most.
+- Use symmetry first (`pec`, `pmc`): half the unknowns. Each frequency of a sweep runs in a new worker, so a sweep costs time, not memory. If the iterative solver stops without converging, its message names the cells that are too large for the wave, if there are any; seen here with long outer cells on the horn at 6 GHz. Use smaller cells there; do not loosen the tolerance.
+- Error: refine every direction and every metal edge alone, then state the sum of the changes. Refining all together does not fit.
+
+Ports
+- `lumped` and `uniform` ports are small against the wavelength and span the whole gap: both ends of the voltage lie on metal over their full width, all faces in one plane, current along one direction. Give `outline` when cells do not follow the true shape. The strip behind the port must be metal, and no port face may lie in the matched layer. With a symmetry plane through the port give the impedance of the part that is solved (100 ohm for half of 50 ohm).
+- The cells at the port count: two or more across the gap and the width. The power in the uneven part of the field is reported as P_rest; if it is not small, S11 describes the port more than the device.
+- Mode ports lie on the outer boundary, wide enough that the field has decayed at the edges without a wall, and away from the next change of the section.
+
+Warnings that mean a wrong result, not a remark
+- Matched layer one cell thick in places: S wrong by up to 0.1.
+- Material that ends inside the matched layer: the guided wave comes back. Run it through to the outer side.
+- Port cuts off the field of the line, or power passes a port outside the reported modes: S wrong by about the stated amount.
+- Too few cells per wavelength; jump of the layer heights: a few hundredths in S.
+- Far-field power differs from the power through the open boundary: gain is uncertain by that much. State it when it cannot be removed.
+- Shares of power from a cut through several materials: read each cell's own field (`derived: 'element'`, as the page does). Means over the cells at a node mix the materials.
+Read the warnings of the published mesh before freezing; the frozen script should stop at one that nobody has named.
