@@ -257,7 +257,7 @@
 	.ti { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 600; }
 	.row { display: flex; gap: 4px; align-items: center; }
 	.wrap { flex-wrap: wrap; }
-	.pr { display: grid; grid-template-columns: 84px minmax(0, 1fr) 60px 40px; gap: 4px; align-items: center; }
+	.pr { display: grid; grid-template-columns: 96px minmax(0, 1fr) 60px 40px; gap: 4px; align-items: center; }
 	.pr input[type='number'] { width: 60px; }
 	.pr > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.u { font-size: 10px; }

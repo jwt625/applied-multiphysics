@@ -21,13 +21,17 @@ Started 2026-12-27 23:34. Branch `play-views`.
 - [x] `play/conditions.ts`: conditions in words, marks in the picture
 - [x] `play/setup.ts`: per model: groups, presets, results, reference, short text
 - [x] Play page: description, choices, mode chart, field on the axis, headline outside the picture
-- [ ] Tests, measurements, screenshots, regression, changelog
+- [x] Tests, measurements, screenshots, regression, changelog
 
 ## Progress
 - 2026-12-28 00:05: thermal plate and cavity ready. Results of all seven model files at their default settings are bit for bit those of before (mesh hash, fields, scalars; the plate has three more scalars from its heat balance).
 - Checks in `apps/web/test/play-setup.test.ts`: heat in = heat out for every preset (below 1e-9 of the heat), three cold edges and a hot one against the series (1e-3 K, outside 15 cm around the two singular corners), all 18 cavity modes named and within 1e-3 of the closed formula at eight heights (mesh of half size), presets and choices as valid patches and through a link.
 - Drag, input to result, headless browser on this machine: plate about 30 ms (95 % below 50 ms), cavity about 30 ms.
 - Daily regression: 11 repeated, 8 the same, 3 within the allowed difference, 0 moved.
+- 2026-12-28 00:13: all six views and the three live ones done. Web tests 453 of 453. Everyday suite: 1523 run, 1 failed (`packages/geom/test/spec.test.ts`, whose provisional heat type does not know the setting `balance`); that test now leaves unknown physics settings to the test with the full registry, and all test files that name one of the changed models pass (180 of 180, slow ones included). The 175 slow tests of the complete suite were not run as a whole.
+- One preset per view opened from Play in the workbench gives the same mesh and the same numbers. The rib waveguide opens there with its sweep over the slab thickness; the same answer comes from its study `modes`.
 
 ## Open
+- Hovering a condition marks its edge in 2D only; in 3D the conditions stand as one line under the picture.
+- The heated part is on the bottom edge only.
 - Engine: at some long cavities the note "a mode may be missing" appears, because the count that proves the list complete found no reliable factorization near the end of the list. Seen at a height of 8.5 cm (order 1) and 10 cm (order 2) on the finest mesh of the sequence, a = 2.74 cm; not at 8, 9 or 9.5 cm. At 10 cm the solved frequencies fit the closed formula. Not changed here; the preset "Long" uses 9 cm.

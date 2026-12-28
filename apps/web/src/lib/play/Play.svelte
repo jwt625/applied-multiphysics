@@ -434,6 +434,7 @@
 	.case { margin-top: 6px; display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-2); }
 	.grab { display: none; }
 	@media (max-width: 760px) {
+		.walls { bottom: 92px; }
 		.main > :global(.sp), aside > :global(.phead) { display: none; }
 		.cv { margin-bottom: 46px; }
 		/* bottom sheet: a 46 px peek row with the grab bar; open, it covers the lower 62 % of the canvas */

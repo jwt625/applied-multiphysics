@@ -72,7 +72,7 @@ export const RT_DEFS: Record<RtKernelId, RtDef> = {
 			{ id: 'pml', label: 'Absorber', unit: 'cells', min: 0, max: 30, step: 1, value: 12, reinit: true, tip: 'CPML thickness (PEC-backed); 0 = PEC box' },
 			{ id: 'spf', label: 'Steps a frame', unit: '1', min: 1, max: 40, step: 1, value: 4, tip: 'Time steps per displayed frame (S = c0 dt / dx = 0.5)' }
 		],
-		tools: [['pec', 'PEC', 'Perfect electric conductor'], ['dielectric', 'dielectric', 'Lossless dielectric, eps_r 4'], ['erase', 'erase', 'Back to vacuum']],
+		tools: [['pec', 'metal', 'Perfect electric conductor'], ['dielectric', 'dielectric', 'Lossless dielectric, eps_r 4'], ['erase', 'erase', 'Back to vacuum']],
 		presets: [['point source', { scene: 0 }, 'Point source in free space']],
 		about: 'Radio waves in a flat vacuum, sent out by a point source that runs at one frequency. Colour is the electric field, which points out of the picture. Metal and dielectric can be drawn into their way.',
 		conditions: [{ id: 'rim', where: 'All four edges', text: 'an absorbing layer takes up the waves as if the space went on; with a thickness of 0 the edges are metal and reflect them' }, { id: 'src', where: 'Source', text: 'a point that radiates evenly in all directions' }, { id: 'pec', where: 'Drawn metal', text: 'perfect conductor, reflects the wave' }],

@@ -38,7 +38,7 @@ export const HANDLES: Record<string, HandleDef[]> = {
 	],
 	'si-rib-waveguide': [
 		{ id: 'height', tip: 'Drag: height of the rib', at: (p) => ({ x: 0, y: si(p, 'H'), axis: 'y' }), set: (_x, y) => ({ H: y }) },
-		{ id: 'width', tip: 'Drag: width of the rib', at: (p) => ({ x: si(p, 'w_rib') / 2, y: si(p, 'H') / 2, axis: 'x' }), set: (x) => ({ w_rib: 2 * x }) },
+		{ id: 'width', tip: 'Drag: width of the rib', at: (p) => ({ x: si(p, 'w_rib') / 2, y: (si(p, 'H') + si(p, 't_slab')) / 2, axis: 'x' }), set: (x) => ({ w_rib: 2 * x }) },
 		{ id: 'slab', tip: 'Drag: thickness of the slab', at: (p) => ({ x: 0.75 * si(p, 'w_rib'), y: si(p, 't_slab'), axis: 'y' }), set: (_x, y) => ({ t_slab: y }) }
 	],
 	'heat-plate-fin': [
@@ -179,7 +179,7 @@ export const FIELD_WORDS: Record<string, Record<string, string>> = {
 	'kirsch-plate': { u: 'Displacement', sxx: 'Stress along x', syy: 'Stress along y', sxy: 'Shear stress', szz: 'Stress through', mises: 'Von Mises stress', s1: 'Largest stress', s2: 'Smallest stress' },
 	'helmholtz-coil': { A_phi: 'Vector potential', Br: 'Field outwards', Bz: 'Field along axis', normB: 'Field strength' },
 	'si-rib-waveguide': { Ex: 'E sideways', Ey: 'E upwards', Ez: 'E along guide', Hx: 'H sideways', Hy: 'H upwards', Hz: 'H along guide', normE: 'E strength' },
-	'cylinder-cavity': { E_rphiz: 'Electric field', E: 'Electric field' },
+	'cylinder-cavity': { E_rphiz: 'Electric field', E_nodal: 'Electric field' },
 	'box-acoustics': { p: 'Sound pressure' }
 };
 

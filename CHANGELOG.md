@@ -18,6 +18,11 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Views of a cell drawn as several copies aim at the middle of all copies.
 - The z component of a vector can be drawn on all copies of a sector.
 - Convergence: a tab beside Progress shows the error against the iteration of nonlinear and iterative solves while they run and afterwards, with the tolerance and a mark where it was not reached, and the time steps of a time study. The points can be saved as a table.
+- Play views: an "i" beside the title says what is modelled: sizes, every boundary condition with its present value, material, where the main number is read and what it is compared with. A condition under the pointer is marked in flat models. The conditions also stand beside their edges and can be switched off.
+- Heat-spreading plate: each edge can be held at a temperature, cooled by air or insulated, and a part of the bottom edge can be heated on its own, with both ends draggable. The heat through every edge is listed. Six settings to start from.
+- Cylindrical cavity: radius and height change independently. Modes have their names, the chosen one is followed when their order changes, and a chart shows all of them over the height. The full section is drawn.
+- Plate with a hole: elliptical holes and a second load. Helmholtz coil: free distance, unequal or opposite currents, and the field along the axis as a curve. Room: named modes. Rib waveguide: free width, height and wavelength.
+- Play views: plain names for settings, fields and results; the main number stands in the side panel and no longer covers the picture. A reference is shown only while it holds for the present settings.
 
 ## 0.2.10 - 2026-12-27
 

@@ -358,7 +358,7 @@
 		const p = toPx(t.x, t.y), tw = 6.1 * t.text.length + 8, up = t.side === 'l' || t.side === 'r', body = t.id.startsWith('body:');
 		const bw = up && !body ? 15 : tw, bh = up && !body ? tw : 15;
 		let x = t.side === 'l' ? p.px - 4 - bw : t.side === 'r' ? p.px + (body ? 14 : 4) : p.px - bw / 2, y = t.side === 't' ? p.py - 4 - bh : t.side === 'b' ? p.py + 4 : p.py - bh / 2;
-		const top = roof - 22, x1 = w - 4 - bw, y1 = h - 26 - bh;
+		const top = roof - 22 + padTop, x1 = w - 4 - bw, y1 = h - 26 - bh;
 		if (t.far) { x = Math.min(x1, Math.max(4, x)); y = Math.min(y1, Math.max(top, y)); }
 		else if (p.px < 0 || p.px > w || p.py < 0 || p.py > h) return [];
 		// no room outside: the label moves onto the edge's own side of the picture instead of being cut

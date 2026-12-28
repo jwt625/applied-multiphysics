@@ -67,7 +67,7 @@ function words(b: Bc, physics: string, q: (v: unknown) => { si: number; text: st
 		}
 		case 'magnetic-insulation': return { text: 'no field line crosses it; it stands for the far surroundings and is put far enough away', short: '' };
 		case 'pec': if (physics === 'em-modes') return { text: 'metal, put far enough away not to matter; the solved window needs an end', short: '' };
-			return { text: 'perfect conductor: the electric field along it is zero, and nothing is lost', short: 'metal wall' };
+			return { text: 'perfect conductor: the electric field along it is zero, and nothing is lost', short: 'metal' };
 		case 'sound-hard': return { text: 'rigid, the air cannot move through it', short: 'rigid' };
 		default: return { text: b.type, short: b.type };
 	}
