@@ -254,6 +254,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 10:49 PST: wave 4: settings of ten of the twelve targets written down for the builders, without results. The titles of 34 and 37 did not fit their files and are corrected; the titles of 41 to 100 are being checked in the same way. Lane wave4-waves started (40, 38, 30, 29, 31, 37); the second lane (39, 35, 36, 33, 34, 32) follows when another one ends.
 - 10:49 PST: owner: zoom along x, y and in a box for the convergence plot and all other point and line plots. Today only the plots of the Materials page have it. Given to lane frequency-progress.
 - 10:53 PST: titles of targets 41 to 100 checked against their settings: 29 corrected, among them some that promised more than the file holds (no teeth on the saw blade, no light in the sound cell under the silicon strip, no radiation at the copper rod). Target 73 waits for the right file.
+- 11:02 PST: engine part of the mirror cell merged (PR 73), no release. Suite 1818 tests with 0 failed, web tests 488, regression 0 of 11 moved (builder); 18 interface checks passed, one of them at the second try, alone, after a time-out on the loaded machine.
+- 11:02 PST: convergence plot of direct solves and growing result plots: axes fit the points and grow with them, a far threshold is an arrow; shown to the owner on a local build. Zoom for all plots follows as a change of its own.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
