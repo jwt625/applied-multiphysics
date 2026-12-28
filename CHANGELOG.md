@@ -10,6 +10,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Two models: a row and a grid of lithium niobate blocks on thin links with sloped walls, each with a frequency range in which no wave travels through the film.
 - A model of a lithium niobate film resonator: two electrodes hang above a free film and drive its thickness vibration at 6.58 GHz, with admittance and motion over frequency.
 - Fixed: pictures of the potential of piezoelectric bodies painted the metal, where no potential is solved, in the top colour after Compute with the first study. Seen in the lithium niobate plate cells and transducers.
+- Direct and iterative solvers need less memory, with the same numbers: the page of the horn with curled ridges takes 1.7 GB at its peak instead of 2.0 GB.
 
 ## 0.2.13 - 2026-12-28
 

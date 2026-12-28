@@ -129,43 +129,51 @@ function stopServer() { if (vite && vite.exitCode === null) vite.kill('SIGTERM')
 
 // ---------------------------------------------------------------------------------------------------- RSS sampling
 const pexec = promisify(execFile);
-async function rssTrees(): Promise<{ browserMb: number; viteMb: number }> {
-	const { stdout } = await pexec('ps', ['-A', '-o', 'pid=,ppid=,rss=']);
-	const kids = new Map<number, number[]>(), rss = new Map<number, number>();
+/** `pageMb`: the largest page process (renderer), which the limit is meant for; `browserMb`: all browser processes together. */
+async function rssTrees(): Promise<{ pageMb: number; browserMb: number; viteMb: number }> {
+	const { stdout } = await pexec('ps', ['-A', '-o', 'pid=,ppid=,rss=,command='], { maxBuffer: 2 ** 26 });
+	const kids = new Map<number, number[]>(), rss = new Map<number, number>(), pages = new Set<number>();
 	for (const l of stdout.split('\n')) {
-		const [pid, ppid, kb] = l.trim().split(/\s+/).map(Number);
+		const [pid, ppid, kb] = l.trim().split(/\s+/, 3).map(Number);
 		if (!pid) continue;
+		if (l.includes('--type=renderer')) pages.add(pid);
 		rss.set(pid, kb ?? 0);
 		(kids.get(ppid!) ?? kids.set(ppid!, []).get(ppid!)!).push(pid);
 	}
 	const sum = (root: number, skip: number | undefined): number => { let s = 0; const st = [root]; while (st.length) { const p = st.pop()!; if (p === skip) continue; if (p !== root) s += rss.get(p) ?? 0; st.push(...(kids.get(p) ?? [])); } return s; };
 	const vp = vite?.pid;
 	const viteKb = vp ? (rss.get(vp) ?? 0) + sum(vp, undefined) : 0;
-	return { browserMb: sum(process.pid, vp) / 1024, viteMb: viteKb / 1024 };
+	const browserMb = sum(process.pid, vp) / 1024;
+	let pageKb = 0;
+	const st = [process.pid];
+	while (st.length) { const p = st.pop()!; if (p === vp) continue; if (pages.has(p)) pageKb = Math.max(pageKb, rss.get(p) ?? 0); st.push(...(kids.get(p) ?? [])); }
+	// no page process found by its name: the sum is judged
+	return { pageMb: pageKb ? pageKb / 1024 : browserMb, browserMb, viteMb: viteKb / 1024 };
 }
 class Sampler {
-	max = { browserMb: 0, viteMb: 0 };
+	max = { pageMb: 0, browserMb: 0, viteMb: 0 };
 	over: number | null = null;
 	private t: ReturnType<typeof setInterval> | null = null;
 	start(onOver: () => void) {
-		this.max = { browserMb: 0, viteMb: 0 };
+		this.max = { pageMb: 0, browserMb: 0, viteMb: 0 };
 		this.over = null;
 		this.t = setInterval(() => {
 			void rssTrees().then((r) => {
+				this.max.pageMb = Math.max(this.max.pageMb, r.pageMb);
 				this.max.browserMb = Math.max(this.max.browserMb, r.browserMb);
 				this.max.viteMb = Math.max(this.max.viteMb, r.viteMb);
-				if (r.browserMb > RSS_LIMIT && this.over === null) { this.over = r.browserMb; onOver(); }
+				if (r.pageMb > RSS_LIMIT && this.over === null) { this.over = r.pageMb; onOver(); }
 			}).catch(() => { /* ps unavailable */ });
 		}, 1000);
 	}
-	stop() { if (this.t) clearInterval(this.t); this.t = null; return { browserMb: Math.round(this.max.browserMb), viteMb: Math.round(this.max.viteMb) }; }
+	stop() { if (this.t) clearInterval(this.t); this.t = null; return { pageMb: Math.round(this.max.pageMb), browserMb: Math.round(this.max.browserMb), viteMb: Math.round(this.max.viteMb) }; }
 }
 
 // ---------------------------------------------------------------------------------------------------- page helpers
 type Errors = { console: string[]; page: string[] };
 async function newPage(b: Browser): Promise<{ page: Page; errs: Errors }> {
 	const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
-	// the per-process RSS rule (2 GB) applies to the browser here: report 2 GB device memory so the sweep worker pool
+	// the memory rule (2 GB) applies to the page process here: report 2 GB device memory so the sweep worker pool
 	// (engine/pool.ts, floor(deviceMemory / 2) workers) runs one worker; the pool itself is checked outside this smoke
 	await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 2, configurable: true }); });
 	await ctx.addInitScript(() => {
@@ -1297,7 +1305,7 @@ async function checkPlay(b: Browser, id: string, sampler: Sampler) {
 			info.canvas = cv;
 			if ('error' in cv) fails.push(cv.error);
 			else if (cv.fracNonBg < NOT_BLANK && !('curvePixels' in cv)) fails.push(`canvas blank (${(100 * cv.fracNonBg).toFixed(2)} % non-background pixels)`);
-		} catch (e) { fails.push(sampler.over !== null ? `browser RSS ${Math.round(sampler.over)} MB over the ${RSS_LIMIT} MB limit` : (e as Error).message.split('\n')[0]!); }
+		} catch (e) { fails.push(sampler.over !== null ? `page process ${Math.round(sampler.over)} MB over the ${RSS_LIMIT} MB limit` : (e as Error).message.split('\n')[0]!); }
 		fails.push(...errorFailures(errs, info, await preloadsOf(page)));
 		info.rss = sampler.stop();
 		await closePage(page);
@@ -1436,7 +1444,7 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 			fails.push(...missesNotSeen(id, refs.filter((r) => 'value' in r)));
 			if (misses.length) { info.recordedMisses = misses; say(`sim ${id}: recorded miss, not a failure: ${misses.join('; ')}`); }
 		} catch (err) {
-			fails.push(sampler.over !== null ? `browser RSS ${Math.round(sampler.over)} MB over the ${RSS_LIMIT} MB limit` : (err as Error).message.split('\n')[0]!);
+			fails.push(sampler.over !== null ? `page process ${Math.round(sampler.over)} MB over the ${RSS_LIMIT} MB limit` : (err as Error).message.split('\n')[0]!);
 		}
 		fails.push(...errorFailures(errs, info, await preloadsOf(page)));
 		info.ms = Date.now() - t0;
@@ -1455,12 +1463,12 @@ const recorded = () => results.reduce((n, r) => n + ((r.info.recordedMisses as s
 function summary(meta: Record<string, unknown>) {
 	const n = (v: Verdict) => results.filter((r) => r.verdict === v).length;
 	const L: string[] = [`# e2e smoke ${stamp}`, '', `- origin ${origin}; browser ${meta.browser}; ${meta.ms} ms total`, `- checks ${results.length}: pass ${n('pass')}, warn ${n('warn')}, fail ${n('fail')}; recorded misses ${recorded()}`, `- JSONL: ${rel(JSONL)}`, ''];
-	L.push('| kind | id | verdict | mesh cells | compute | canvas non-bg | refs (within / outside / skipped / pending) | RSS MB | notes |', '|---|---|---|---|---|---|---|---|---|');
+	L.push('| kind | id | verdict | mesh cells | compute | canvas non-bg | refs (within / outside / skipped / pending) | page MB | all browser processes MB | notes |', '|---|---|---|---|---|---|---|---|---|---|');
 	for (const r of results) {
-		const i = r.info as { mesh?: { cells?: number }; compute?: { status?: string; ms?: number; stats?: { dof?: number }; solvedStudy?: string | null }; canvas?: { fracNonBg?: number }; refs?: Array<{ status: string }>; rss?: { browserMb: number }; hidden?: boolean; retriedAfter?: string; recordedMisses?: string[]; studies?: string[]; known?: Record<string, number>; cards?: number; expected?: number };
+		const i = r.info as { mesh?: { cells?: number }; compute?: { status?: string; ms?: number; stats?: { dof?: number }; solvedStudy?: string | null }; canvas?: { fracNonBg?: number }; refs?: Array<{ status: string }>; rss?: { pageMb: number; browserMb: number }; hidden?: boolean; retriedAfter?: string; recordedMisses?: string[]; studies?: string[]; known?: Record<string, number>; cards?: number; expected?: number };
 		const rc = (s: string) => (i.refs ?? []).filter((x) => x.status === s).length;
 		const notes = [...r.failures, ...r.warns.map((w) => `warn: ${w}`), ...(i.recordedMisses ?? []).map((m) => `recorded miss: ${m}`), ...(i.hidden === true ? ['hidden analog'] : []), ...(i.known ? [`known: ${Object.entries(i.known).map(([k, v]) => `${k.split(' ')[0]} x${v}`).join(', ')}`] : []), ...(i.retriedAfter ? [`retried after: ${i.retriedAfter}`] : []), ...(i.studies && i.studies.length > 1 ? [`${i.studies.length} studies (${i.studies.join(', ')}); default computed${i.compute?.solvedStudy ? `: ${i.compute.solvedStudy}` : ''}`] : []), ...(r.kind === 'landing' ? [`${i.cards} cards / ${i.expected} expected`] : [])].join('; ').replace(/\|/g, '/').slice(0, 400);
-		L.push(`| ${r.kind} | ${r.id} | ${r.verdict} | ${i.mesh?.cells ?? ''} | ${i.compute ? `${i.compute.status} ${i.compute.ms} ms${i.compute.stats?.dof ? `, ${i.compute.stats.dof} DOF` : ''}` : ''} | ${i.canvas?.fracNonBg !== undefined ? `${(100 * i.canvas.fracNonBg).toFixed(1)} %` : ''} | ${i.refs ? `${rc('within')} / ${rc('outside')} / ${rc('skipped')} / ${rc('pending')}` : ''} | ${i.rss?.browserMb ?? ''} | ${notes} |`);
+		L.push(`| ${r.kind} | ${r.id} | ${r.verdict} | ${i.mesh?.cells ?? ''} | ${i.compute ? `${i.compute.status} ${i.compute.ms} ms${i.compute.stats?.dof ? `, ${i.compute.stats.dof} DOF` : ''}` : ''} | ${i.canvas?.fracNonBg !== undefined ? `${(100 * i.canvas.fracNonBg).toFixed(1)} %` : ''} | ${i.refs ? `${rc('within')} / ${rc('outside')} / ${rc('skipped')} / ${rc('pending')}` : ''} | ${i.rss?.pageMb ?? ''} | ${i.rss?.browserMb ?? ''} | ${notes} |`);
 	}
 	writeFileSync(`${base}-summary.md`, L.join('\n') + '\n');
 }

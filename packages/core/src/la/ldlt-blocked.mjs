@@ -7,7 +7,7 @@
 // Arithmetic per entry is the same sum in the same column order grouped by 4, so results agree with the base class to
 // rounding. Proposed upstream to lane L1 (la/ldlt.mjs is outside L7's write scope). License: GPL-3.0-or-later.
 
-import { ComplexSupernodalLDLT } from './ldlt.mjs';
+import { ComplexSupernodalLDLT, updateStackSize } from './ldlt.mjs';
 
 function diagScaleC(sym, re, im) {
   const { n, lowerP, lowerI, lowerSrc } = sym;
@@ -21,8 +21,7 @@ export class BlockedComplexLDLT extends ComplexSupernodalLDLT {
     const t0 = performance.now();
     const { nsuper, superStart, Sp, Si, Lxp, lowerP, lowerI, lowerSrc, childHead, childNext } = this.sym;
     const { Lr, Li, Dr, Di, Fr, Fi, rel, stackDim } = this;
-    let sr = this.sr,
-      si = this.si;
+    const size = updateStackSize(this.sym), sr = new Float64Array(size), si = new Float64Array(size);
     const tau = pivotTol * diagScaleC(this.sym, re, im);
     let nPert = 0,
       top = 0;
@@ -127,15 +126,6 @@ export class BlockedComplexLDLT extends ComplexSupernodalLDLT {
       stackDim[s] = mu;
       if (mu > 0) {
         const need = top + mu * mu;
-        if (need > sr.length) {
-          const len = Math.max(need, 2 * sr.length);
-          const br = new Float64Array(len),
-            bi = new Float64Array(len);
-          br.set(sr.subarray(0, top));
-          bi.set(si.subarray(0, top));
-          sr = this.sr = br;
-          si = this.si = bi;
-        }
         for (let b = 0; b < mu; b++) {
           const src = (nc + b) * m + nc,
             dst = top + b * mu;
