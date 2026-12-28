@@ -41,8 +41,11 @@ export async function compute(p: Page, x: Pick<BannerMedia, 'anim'>): Promise<st
 	if (/^not solved/.test(text)) throw new Error(text.slice(0, 300));
 	if (x.anim) await p.waitForFunction(() => !!document.querySelector('.gfx .anim'), null, { timeout: 60000 }).catch(() => { throw new Error('nothing moves after the solve'); });
 	await p.waitForFunction(() => !!document.querySelector('.gfx .cb'), null, { timeout: 60000 });
+	await drawn(p);
 	return text;
 }
+/** the view shows what was asked for. A picture that moves is first drawn as the still it starts from, with the range of that still, until the data of the movement is there */
+export const drawn = async (p: Page): Promise<void> => { await p.waitForFunction(() => document.querySelector<HTMLElement>('.gfx')?.dataset.drawn !== 'false', null, { timeout: 60000 }); };
 
 export interface Seen { study: string; plot: string; field: string; step: string; /** colour bar, words of its tooltip */ bar: string; /** what runs */ anim: string }
 /** what the workbench says about its picture */
@@ -84,6 +87,7 @@ export async function shoot(p: Page, other: Buffer | null = null): Promise<Buffe
 /** the still of a picture: the start of its period, or its first point */
 export async function still(p: Page, x: BannerMedia): Promise<Buffer> {
 	if (x.anim?.includes(':')) await pointTo(p, 0); else if (x.anim) await phaseTo(p, x.start ?? 0);
+	await drawn(p);
 	return shoot(p);
 }
 
@@ -93,6 +97,7 @@ export const HOLD = 3;
 export const laterFrame = (x: BannerMedia, n: number): number => (x.anim?.includes(':') ? HOLD : n / 6);
 export async function later(p: Page, x: BannerMedia): Promise<Buffer> {
 	if (x.anim?.includes(':')) await pointTo(p, 1); else await phaseTo(p, 60 + (x.start ?? 0));
+	await drawn(p);
 	return shoot(p);
 }
 
