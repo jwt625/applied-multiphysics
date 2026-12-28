@@ -1566,9 +1566,9 @@
    "resultView": "default result view of the workbench"
   },
   "one-way-surface-wave-transducer": {
-   "hash": "735d0e85a8a55b0bb178bef812d6c6aeafee0e136c481e5f451a0a0a07a43d5a",
+   "hash": "23f1f4fabc74e226213d7b8ba58ee4efc13ef5219dfeebeecb2a4652341c867c",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "0185e23c4286",
+   "engine": "126043641b6b",
    "date": "2026-12-27",
    "files": {
     "geom": "one-way-surface-wave-transducer-geom.webp",
@@ -1576,9 +1576,9 @@
     "result": "one-way-surface-wave-transducer-result.webp"
    },
    "status": "solved",
-   "cells": 16753,
-   "solveMs": 12822,
-   "resultView": "default result view of the workbench"
+   "cells": 50259,
+   "solveMs": 42154,
+   "resultView": "plot u_along (first 3D plot group)"
   },
   "open-ring-resonator": {
    "hash": "7ea8aa8b8a14d54c1bbd0be103986ed73d2621f08c9dc90c732fb3d31d26a7e1",

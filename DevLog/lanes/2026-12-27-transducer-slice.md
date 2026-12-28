@@ -27,3 +27,9 @@ Absorbing layers (second audit)
 - Static field: the same derivative shows in the power. Ground on the side walls of the layer: note (a stronger layer by 10 % changes the power by 43 %). Strip pair without coupling two wavelengths away: note. All electrodes at one potential: a grounded outer side is allowed.
 - Own models: no notes; the strips of the two-strip cell are 4 wavelengths from the layer, those of the transducer about 2.5 below and 2 beside.
 - Frequencies in notes are written as 2.85 MHz.
+
+Checks and state (16:22 PST), after a clean rebase on main
+- Browser page with the layer check: 40 s for 9 frequencies (4.4 s each, machine load about 22), peak 1.65 GB. Preview pictures made anew.
+- 65 studies of older solid models: identical in every bit to the state before the transducer work. Daily regression: 11 of 11 papers the same.
+- Type check clean. Tests: physics 520, spec 71, post 44, geom 59, eval 152, web 328, all pass. New ones on this branch about 7 s in total without load.
+- Open: the note is a doubt, not an error bound; it does not see a mesh that is too coarse for the slowest wave. Eigen studies with a layer are not checked this way. The mesher warns about flat cells at the strip edges of the slice; two layers of cells or a slice twice as long give the same result. A list of stress components is a text field in the Settings panel.

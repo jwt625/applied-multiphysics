@@ -5,7 +5,7 @@
 # the strips: the two ends are tied and the nodes between them follow (uniform: true), so the length of the slice is free.
 # Mesh and box at 2.2 GHz (own runs 2026-12-27): power and admittance are 0.4 % high against cells of 3 nm at the strip
 # edges, where the field is singular; the shares of the power move by less than 1e-4. Finer cells in the crystal, a deeper
-# crystal and thicker layers change the total power by less than 4e-4. The share that arrives at the side falls, and the
+# crystal, 8 um beside the strips and thicker layers change the total power by less than 4e-4. The share that arrives at the side falls, and the
 # share downwards grows, with the way the waves run: the wave along the strips leaks into the crystal.
 schema: amp-spec/0
 id: one-way-surface-wave-transducer
