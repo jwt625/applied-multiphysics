@@ -21,6 +21,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Mode plots whose colour is a vector length written out, such as sqrt(u.x^2 + u.y^2 + u.z^2), can play one period, as the first choice of the animation bar. The colour follows the instant and is zero at the neutral position.
 - Fixed: a line plot opened before the first Compute of a study stays in view when the study is solved. The field took its place.
 - Convergence of mode searches: vibration, cavity and waveguide modes and bands now draw one curve per mode while they are searched, down to the tolerance, against the number of vectors tried. Beyond 12 modes the others share a curve.
+- Fixed: a search for modes that ended above its tolerance did not always say so. Resonances with an absorbing layer, bands, port modes and slender solids now have a note. The searches behind the spread of Q go on longer when they are not done; of the example models this concerns one, the dielectric ring in air, whose frequencies and Q stay the same.
 
 ## 0.2.11 - 2026-12-28
 

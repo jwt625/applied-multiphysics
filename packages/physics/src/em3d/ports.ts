@@ -266,6 +266,7 @@ export function numericPort(s: DrivenSolver, id: string, F: PortFrame, md: { eps
   if (!listed.length) throw new Error(k0 * Math.sqrt(Math.abs(emax)) * span < 2e-3
     ? `port '${id}': its section is less than 1/3000 of a wavelength wide, too small for modes computed on it; use a coaxial or a lumped port at this frequency`
     : `port '${id}': no propagating mode was found on its section at this frequency`);
+  if (!r.converged) notes.push(`port '${id}': the search for the modes of its section ended at a residual of ${r.worst.toExponential(0)}, above its tolerance of 1e-10; the decaying modes beyond those listed may be inexact. A finer mesh on the port can help`);
   if (listed.length < nModes) notes.push(`port '${id}': ${listed.length} of the ${nModes} modes asked for propagate`);
   if (running.length > nModes) notes.push(`port '${id}': ${running.length - nModes} more mode${running.length > nModes + 1 ? 's' : ''} also propagate${running.length > nModes + 1 ? '' : 's'} at this frequency (index ${running.slice(nModes).map((m) => (m.beta[0] / k0).toPrecision(4)).join(', ')}); absorbed and not reported (raise nModes to see ${running.length > nModes + 1 ? 'them' : 'it'})`);
   if (ends.length) {
