@@ -260,7 +260,7 @@ references:
 reference_results:
 - {solver: Meep v1.35.1 unit-test gold, f1: 0.118101315147, decay: -0.000731513241623, tolerance_in_test: 1e-3 relative, locator: meep
     python/tests/test_ring.py L67-68}
-convergence: {levels_min: 3, ratio_min: 1.5, method: richardson_gci, safety_factor: 1.25}
+convergence: {levels_min: 3, ratio_min: 1.5, method: richardson_gci, safety_factor: 1.25, h_factors: [1, 0.5, 0.25]}
 speed:
   budget_s: {browser: 10.0, native: null}
   budget_basis: 'R3: FDTD 2-10 s, FEM eig < 2 s; est.'
