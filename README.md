@@ -54,6 +54,7 @@ The model and its limits are fixed before the run, without looking at the measur
 **Where things are**
 
 - Plans, decisions and progress: [`DevLog/`](DevLog/); start with the [plan](DevLog/DevLog-001-plan-poc-and-eval.md) and the [roadmap](DevLog/DevLog-037-roadmap-chunks.md).
+- What is new in each release: [`CHANGELOG.md`](CHANGELOG.md).
 - Interfaces between packages, with changelog: [contracts](DevLog/contracts/CONTRACTS-v0.md).
 - Add a measured example: [write the case](eval/README.md#writing-a-case), then [add the model to the library](DevLog/lanes/2026-12-26-measured-dashboard.md#adding-a-model).
 - Material tables: [format](materials/observations/FORMAT.md) and [source licences](materials/observations/LICENSES.md).
