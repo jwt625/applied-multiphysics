@@ -464,7 +464,7 @@
 		if (!field) return [];
 		if (field.physics) return [field.physics];
 		if (gBase) return physIds.filter((id) => typeof gBase.expr === 'string' && new RegExp(`(^|[^A-Za-z0-9_.])${id}\\.`).test(gBase.expr));
-		const all = (s.model.data as { studies?: Array<{ id?: unknown; physics?: unknown; settings?: { study?: unknown } }> } | null)?.studies ?? [], own = all.find((x) => x.id === s.solvedStudy);
+		const all = (s.model.data as { studies?: Array<{ id?: unknown; physics?: unknown; settings?: { study?: unknown } }> } | null)?.studies ?? [], own = s.solvedStudy ? all.find((x) => x.id === s.solvedStudy) : all[0];   // no name kept: the study solved without a choice
 		// a sweep repeats another study
 		const st = (all.find((x) => x.id === own?.settings?.study) ?? own)?.physics;
 		return Array.isArray(st) && st.length === 1 ? st.map(String) : [];
