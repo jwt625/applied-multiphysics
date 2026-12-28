@@ -1,0 +1,107 @@
+# An air coaxial line opens through the ceiling into a flat round metal guide. The centre conductor goes down to the floor and grows in
+# two steps. The wave runs outward and leaves over the open rim. Shape is the author's own design; sizes were set in inch.
+schema: amp-spec/0
+id: coax-to-round-flat-guide
+title: Coaxial line that feeds a round flat guide
+description: "A thin coaxial line enters a flat round guide of 10 mm diameter and 1.3 mm height through its ceiling. Its centre pin stands on the floor and has two steps that widen it. The wave spreads evenly to all sides and leaves over the open rim. At 100 GHz about 10 % of the power comes back into the line; it is less at 90 and more at 110 GHz."
+params:
+  f0: {value: 100, unit: GHz, range: [85, 115], description: "frequency"}
+  R: {value: 5.08, unit: mm, description: "radius of the flat guide"}
+  h: {value: 1.27, unit: mm, description: "height of the flat guide"}
+  r_line: {value: 0.508, unit: mm, description: "inner radius of the outer conductor of the line"}
+  l_line: {value: 2.54, unit: mm, description: "length of the line"}
+  r_pin: {value: 0.254, unit: mm, description: "radius of the pin"}
+  r_foot: {value: 0.762, unit: mm, range: [0.6, 1.2], description: "radius of the foot of the pin"}
+  h_foot: {value: 0.508, unit: mm, range: [0.2, 0.8], description: "height of the foot"}
+  h_step: {value: 0.889, unit: mm, range: [0.85, 1.1], description: "height of the second step, as wide as the line"}
+geometry:
+  dim: 3
+  features:
+    - {id: disk, type: circle, settings: {center: [0 mm, 0 mm], radius: R}}
+    - {id: foot, type: circle, settings: {center: [0 mm, 0 mm], radius: r_foot}}
+    - {id: step, type: circle, settings: {center: [0 mm, 0 mm], radius: r_line}}
+    - {id: pin, type: circle, settings: {center: [0 mm, 0 mm], radius: r_pin}}
+    - {id: far, type: difference, settings: {base: disk, tools: [foot], keepTools: true}}
+    - {id: ring, type: difference, settings: {base: foot, tools: [step], keepTools: true}}
+    - {id: line, type: difference, settings: {base: step, tools: [pin], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        z0: "-h"
+        layers:
+          - {id: a, thickness: h_foot, sketch: [far], nz: 2}
+          - {id: b, thickness: "h_step - h_foot", sketch: [far, ring], nz: 2}
+          - {id: c, thickness: "h - h_step", sketch: [far, ring, line], nz: 2}
+          - {id: d, thickness: 0.254 mm, sketch: [line], nz: 1}
+          - {id: e, thickness: "l_line - 0.254[mm]", sketch: [line], nz: 9}
+materials:
+  - {id: inside, label: "Vacuum", select: ['dom:far.a', 'dom:far.b', 'dom:ring.b', 'dom:far.c', 'dom:ring.c', 'dom:line.c', 'dom:line.d', 'dom:line.e'], override: {eps_r: {value: 1, unit: "1"}}}
+physics:
+  - id: em
+    type: emw
+    select: ['dom:far.a', 'dom:far.b', 'dom:ring.b', 'dom:far.c', 'dom:ring.c', 'dom:line.c', 'dom:line.d', 'dom:line.e']
+    bcs:
+      - {id: feed, type: port, label: "Coaxial line", select: ['bnd:line.e.top'], settings: {mode: coaxial, excite: true}}
+      - {id: rim, type: scattering, label: "Open rim", select: ['bnd:disk.edge.a', 'bnd:disk.edge.b', 'bnd:disk.edge.c']}
+      - {id: metal, type: pec, label: "Metal", select: ['bnd:far.a.bottom', 'bnd:far.c.top', 'bnd:ring.c.top', 'bnd:foot.edge.a', 'bnd:foot.a.top#2', 'bnd:step.edge.b', 'bnd:step.b.top#2', 'bnd:pin.edge.c', 'bnd:pin.edge.d', 'bnd:pin.edge.e', 'bnd:step.edge.d', 'bnd:step.edge.e']}
+mesh: {size: {hmax: 0.75 mm, grading: 0.5}, refine: [{select: ['bnd:pin.edge', 'bnd:step.edge', 'bnd:foot.edge'], h: 0.25 mm}]}
+studies:
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: [f0]}}
+  - {id: spectrum, type: parametric, label: "9 frequencies, about 1 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 90 GHz, stop: 110 GHz, n: 9}}]}}
+views:
+  geometry: {camera: {from: [1, -1.4, 0.8]}, rest: outline}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: back, type: global, expr: "em.S11_abs^2", unit: "1", label: "share of the power sent back into the line"}
+        - {id: open, type: global, expr: "em.P_open/em.P_in", unit: "1", label: "share that leaves over the rim"}
+        - {id: balance, type: global, expr: em.P_balance, unit: "1", label: "power not accounted for"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: back_f, type: global, expr: "em.S11_abs^2", unit: "1", label: "sent back into the line"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: field
+      label: Vertical electric field
+      type: plot3d
+      data: sol_s
+      view: {camera: {from: [0.55, -1.2, 0.95], zoom: 1.2}}
+      items:
+        - {id: Ez_flat, type: slice, expr: em.E_re.z, unit: V/m, normal: z, at: ["-h + 0.05[mm]"], range: {rule: manual, min: -12000 V/m, max: 12000 V/m}, colormap: balance}
+        - {id: Ez_up, type: slice, expr: em.E_re.z, unit: V/m, normal: y, at: [0 mm], range: {rule: manual, min: -12000 V/m, max: 12000 V/m}, colormap: balance}
+    - id: strength
+      label: Electric field in the cut through the pin
+      type: plot3d
+      data: sol_s
+      view: {camera: {from: [0, -1, 0]}}
+      items:
+        - {id: E_up, type: slice, expr: em.normE, unit: V/m, normal: y, at: [0 mm], range: {rule: manual, min: 0 V/m, max: 60000 V/m}}
+    - id: reflection
+      label: Power sent back against frequency
+      type: plot1d
+      items:
+        - {id: back_t, type: tablegraph, table: tbl_f}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.R: {basis: user, date: 2026-12-28, note: "design value of the author, 0.2 inch"}
+    params.h: {basis: user, date: 2026-12-28, note: "design value of the author, 0.05 inch"}
+    params.r_line: {basis: user, date: 2026-12-28, note: "design value of the author, 0.02 inch"}
+    params.l_line: {basis: user, date: 2026-12-28, note: "design value of the author, 0.1 inch"}
+    params.r_pin: {basis: user, date: 2026-12-28, note: "design value of the author, 0.01 inch"}
+    params.r_foot: {basis: user, date: 2026-12-28, note: "design value of the author, 0.03 inch"}
+    params.h_foot: {basis: user, date: 2026-12-28, note: "design value of the author, 0.02 inch"}
+    params.h_step: {basis: user, date: 2026-12-28, note: "design value of the author, 0.035 inch"}
+assumptions:
+  - {text: "All metal is a perfect conductor, the inside is empty; no loss", paths: [physics.em.bcs]}
+  - {text: "The rim lets waves out that hit it head-on, as they do here; a real rim in open air would send a part back", paths: [physics.em.bcs]}
+  - {text: "The edges of the pin are sharp, which the mesh meets slowly: at 100 GHz 0.103 of the power comes back here, 0.0985 with three times as many unknowns, 0.0954 in an own axisymmetric calculation converged to 0.00001", paths: [mesh]}
+missing: []

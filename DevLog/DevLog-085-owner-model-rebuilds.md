@@ -267,6 +267,10 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 11:54 PST: mirror cell compared locally before its model is published: five rated quantities, two within 0.1 % and three within 1 %. Levels are formed again on the mesh a visitor opens.
 - 11:55 PST: owner: release 0.2.17 as soon as results per frequency and zoom are merged, with checks limited to the interface. One model for each frequency solver touched by it is solved as well; the long runs follow after the release.
 - 12:00 PST: results per frequency (PR 78) merged; zoom in line plots (PR 82) goes in with the release. Release 0.2.17 prepared.
+- 12:11 PST: released 0.2.17 (531ec3e4), live 12:11. Before the merge: CI, types, build with private check, web tests 501, interface and Play checks 19 of 19, six models with a study over frequency solved.
+- 12:35 PST: long checks of 0.2.17 after the release: suite 1833 tests with 0 failed, regression 11 repeated with 0 moved, 20 of 20 landing pictures come out of their link, 220 models in the browser: 200 pass, 17 with a warning, 3 failed. Two of the three open on a colour map since 0.2.17, which the check did not know; the pages are right, the check is extended. The film resonator took 2324 MB on the loaded machine, 1626 MB alone (1322 and 1706 MB in the releases before): watched.
+- 12:18 PST: merged PR 79: two models of wave 4, chaotic billiard (target 40) and two unlike silicon guides (target 38), with a plot of mode spacings.
+- 12:34 PST: targets 29, 30, 31, 37, 38 and 40 compared locally, before levels are published. No rated quantity is further off than 10 %. For the slanted guide end the port of the other calculation sends higher modes back; it is rated with that port condition. Six files were copied read-only and their copies deleted by name.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
