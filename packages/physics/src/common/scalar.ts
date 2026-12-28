@@ -9,6 +9,7 @@ import type { Mesh, SolverRecord } from '@amp/spec/types';
 import { analyze, blockElementSlots, blockPattern, buildElementPattern, elementSlots, entryIndex, SparseCholesky } from '@amp/core/la/sparse';
 import { buildAMG } from '@amp/core/la/amg';
 import { NPC, nCells, nNodes } from './mesh.ts';
+import { RESIDUAL, track } from './convergence.ts';
 import { defaultRule, facetJac, gatherX, physGrad, shapeTable, type ShapeTable } from './lagrange.ts';
 
 export interface Csr { n: number; rowptr: Int32Array; colidx: Int32Array; nnz: number }
@@ -434,9 +435,11 @@ export class SpdSolver {
     p.set(z);
     let rz = 0; for (let i = 0; i < n; i++) rz += r[i]! * z[i]!;
     let it = 0, rn = 0;
+    const tr = track('linear', 'Conjugate gradients', RESIDUAL)?.begin(this.rtol);
     for (; it < 2000; it++) {
       rn = 0; for (let i = 0; i < n; i++) rn += r[i]! * r[i]!;
       rn = Math.sqrt(rn);
+      tr?.push(rn / bn);
       if (rn <= this.rtol * bn) break;
       matVec(this.pat, A, p, q);
       let pq = 0; for (let i = 0; i < n; i++) pq += p[i]! * q[i]!;
@@ -447,6 +450,7 @@ export class SpdSolver {
       const be = rz2 / rz; rz = rz2;
       for (let i = 0; i < n; i++) p[i] = z[i]! + be * p[i]!;
     }
+    tr?.end(rn <= this.rtol * bn);
     this.lastIterations = it; this.lastResidual = rn / bn;
     this.maxIterations = Math.max(this.maxIterations, it); this.maxResidual = Math.max(this.maxResidual, rn / bn);
     if (this.rec) { this.rec.iterations = Math.max(this.rec.iterations ?? 0, it); this.rec.residual = Math.max(this.rec.residual ?? 0, rn / bn); }

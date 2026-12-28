@@ -28,7 +28,7 @@ export function bernoulli(x) {
  * @param {(v:Float64Array, out:Float64Array)=>void} matvec A
  * @param {(v:Float64Array, out:Float64Array)=>void} precond M
  */
-export function gmres(matvec, precond, b, { tol = 1e-10, restart = 40, maxIter = 400, x0 = null, work = null } = {}) {
+export function gmres(matvec, precond, b, { tol = 1e-10, restart = 40, maxIter = 400, x0 = null, work = null, onIter = null } = {}) {
   const n = b.length;
   const x = x0 ? Float64Array.from(x0) : new Float64Array(n);
   const m = restart;
@@ -82,6 +82,7 @@ export function gmres(matvec, precond, b, { tol = 1e-10, restart = 40, maxIter =
       g[k + 1] = -sn[k] * g[k];
       g[k] = cs[k] * g[k];
       relres = Math.abs(g[k + 1]) / bnorm;
+      onIter?.(iters, relres);
       if (relres <= tol || hn === 0) { k++; break; }
     }
     // back substitution and update x += Z y

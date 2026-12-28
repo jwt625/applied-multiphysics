@@ -20,3 +20,24 @@ Show the time left for a sweep after its first two points, updated as it goes, a
 - Top bar: at 1440 px the full sentence would push the buttons aside, so the time left goes to a second small line where the bar is full. No control moves when a run starts, counts or ends.
 - Measured in the browser (machine shared with other sessions), frequency study with 9 frequencies, one-way surface wave transducer: after 2, 5 and 8 frequencies shown 20, 10 and 5 s, real 18.7, 10.7 and 2.8 s.
 - Daily regression: 11 the same, 0 moved.
+- 2026-12-27 20:29: real sweeps (finer mesh than the library model, to have a longer run). Ring resonator with 21 wavelengths, 4 at a time, 38 s: after 5, 8, 11 and 16 points shown 25, 25, 20 and 10 s, real 25.5, 22.6, 17.7 and 9.6 s. Guided waves of a slow strip with 10 widths, cost grows with the width, 14 s: after 5, 6 and 8 points shown "10 to 30 s", "10 to 20 s" and "a few seconds", real 9.1, 8.5 and 5.0 s. No control or row moved.
+- 2026-12-27 20:34: with the driven 3D waves of main. Half-wave dipole, 11 frequencies one after the other, 76 s: after 2, 5 and 8 points shown 1 min, 40 s and 20 s, real 62.2, 40.8 and 20.0 s.
+
+### Loops and whether they give a time
+| loop | time left |
+|---|---|
+| points of a parametric sweep | yes |
+| frequencies, wavelengths, directions: 2D waves, acoustics | yes |
+| frequencies: driven 3D waves | yes |
+| wavevectors: bands of 2D waves, of solids | yes |
+| frequencies: driven solid, piezoelectric solid, eddy currents, periodic heating | yes |
+| time steps: heat, moisture | yes, message at most every 250 ms |
+| azimuthal orders: axisymmetric waves | yes |
+| terminals: electric currents; voltages: electrostatics | yes (rarely 10 s) |
+| azimuthal orders inside an optomechanical solve | count only: other work follows in the same step |
+| one physics that others follow | in its row, not in the top bar |
+| voltage steps of the semiconductor solver | no: the solver chooses their size while it runs |
+| iterations of a nonlinear or iterative solve, eigenvalue searches, one factorization | no basis |
+| repeated solves with changed absorbing layers (resonances, waveguide modes) | no: two or three unlike solves |
+| directions of the far field | no: part of a second at the end of a step |
+| mesh levels of the accuracy check | no: each level costs several times the one before |

@@ -8,6 +8,7 @@
 // Scharfetter and Gummel, IEEE Trans. Electron Devices 16, 64 (1969), box method on triangles.
 
 import { bernoulli, gmres, ScaledSpdBlock } from '@amp/core/la/gmres-real';
+import { RESIDUAL, recorder, track, UPDATE_VT, type Track } from '../common/convergence.ts';
 import { MU_REF, type Device } from './device.ts';
 import { FixedLU } from './lu.ts';
 import { FRESH } from '@amp/spec/fresh';
@@ -310,9 +311,12 @@ export class DriftDiffusion {
     const N = this.dof, tmp = f64(N);
     const mv = (x: Float64Array, y: Float64Array) => { this.apply(x, y); for (let k = 0; k < N; k++) y[k]! *= d[k]!; };
     const pc = (x: Float64Array, y: Float64Array) => { for (let k = 0; k < N; k++) tmp[k] = x[k]! / d[k]!; this.precond(tmp, y); };
-    let lin = gmres(mv, pc, b, { tol, restart: 30, maxIter: fresh ? 150 : 3 * REFACTOR_GMRES, work: this.work });
+    const tr = track('linear', 'GMRES', RESIDUAL), onIter = tr ? (_: number, e: number) => tr.push(e) : null;
+    tr?.begin(tol);
+    let lin = gmres(mv, pc, b, { tol, restart: 30, maxIter: fresh ? 150 : 3 * REFACTOR_GMRES, work: this.work, onIter });
+    tr?.end(lin.converged);
     this.stats.gmres += lin.iterations;
-    if (!lin.converged && !fresh) { this.factorAll(); lin = gmres(mv, pc, b, { tol, restart: 30, maxIter: 150, work: this.work }); this.stats.gmres += lin.iterations; }
+    if (!lin.converged && !fresh) { this.factorAll(); tr?.begin(tol); lin = gmres(mv, pc, b, { tol, restart: 30, maxIter: 150, work: this.work, onIter }); tr?.end(lin.converged); this.stats.gmres += lin.iterations; }
     if (!lin.converged) this.stats.gmresFailures++;
     return lin;
   }
@@ -325,11 +329,11 @@ export class DriftDiffusion {
     this.phin.fill(0); this.phip.fill(0);
     for (let i = 0; i < dev.nN; i++) this.psi[i] = dev.isSemi[i] ? Math.asinh(dev.Chat[i]! / (2 * dev.scale.niHat)) : 0;
     this.setBias(f64(this.bias.length));
-    if (!this.poisson(200, 1e-12)) throw new Error('semiconductor: the state without bias did not converge. Use a finer mesh where the doping changes');
+    if (!this.poisson(200, 1e-12, false, track('nonlinear', 'Potential without bias', UPDATE_VT)?.begin(1e-12))) throw new Error('semiconductor: the state without bias did not converge. Use a finer mesh where the doping changes');
     this.fieldMobility();
   }
   /** Nonlinear Poisson at fixed quasi-Fermi levels. `chord`: keep the factors while the update shrinks. */
-  private poisson(maxIt: number, tol: number, chord = false): boolean {
+  private poisson(maxIt: number, tol: number, chord = false, tr?: Track | null): boolean {
     const b = f64(this.nPsi), z = f64(this.nPsi);
     let upd = Infinity, prev = Infinity;
     for (let it = 0; it < maxIt; it++) {
@@ -342,7 +346,8 @@ export class DriftDiffusion {
       upd = 0;
       this.psiNodes.forEach((i, k) => { const d = z[k]!; this.psi[i]! += Math.abs(d) > 1 ? Math.sign(d) * (1 + Math.log(Math.abs(d))) : d; upd = Math.max(upd, Math.abs(d)); });
       this.carriers();
-      if (upd < tol) return true;
+      tr?.push(upd);
+      if (upd < tol) { tr?.end(true); return true; }
       if (!fresh && upd > prev) prev = Infinity;
     }
     return false;
@@ -390,6 +395,7 @@ export class DriftDiffusion {
     this.carNodes.forEach((i, k) => { this.phin[i]! -= f(1 - t * z[a + k]!); this.phip[i]! += f(1 + t * z[a + c + k]!); });
   }
   private newton(maxIt: number): NewtonResult {
+    const tr = track('nonlinear', 'Potential and carriers', UPDATE_VT)?.begin(UPDATE_TOL);
     let it = 0, done = false, lastGm = Infinity, lastStep = Infinity, prev = Infinity;
     const norm = (v: Float64Array) => { let s = 0; for (const x of v) s += x * x; return Math.sqrt(s); };
     while (it < maxIt && !done) {
@@ -400,7 +406,7 @@ export class DriftDiffusion {
       const lin = this.solveLinear(b, d, it < 2 ? 1e-4 : 1e-10, fresh), z = lin.x;
       lastGm = lin.iterations;
       const s = this.sizes(z);
-      it++; this.stats.newton++;
+      it++; this.stats.newton++; tr?.push(s.all);
       if (s.all < UPDATE_TOL) {
         this.step(z, 1); this.carriers();
         if (this.fieldMobility() < MOBILITY_TOL) done = true; else lastStep = Infinity;
@@ -427,6 +433,7 @@ export class DriftDiffusion {
       this.assemble(true);
       residual = this.sizes(this.residual(this.rowScale())).all;
     }
+    tr?.end(residual <= RESIDUAL_TOL);
     return { ...FRESH, converged: residual <= RESIDUAL_TOL, iterations: it, residual };
   }
 
@@ -442,9 +449,11 @@ export class DriftDiffusion {
       const from = this.snapshot(), left = far(from.bias, tgt), lim = this.forward(tgt) > Math.max(0, this.forward(from.bias)) ? Math.min(h, FORWARD_STEP) : h;
       const f = left > lim ? lim / left : 1, next = from.bias.map((v, k) => (f === 1 ? tgt[k]! : v + f * (tgt[k]! - v)));
       const small = far(next, from.bias) <= SMALL_STEP_VT * dev.scale.Vt;
+      const rec = recorder();
+      if (rec) rec.at = dev.termIds.map((id, k) => `${id} ${Number(next[k]!.toPrecision(4))} V`).join(', ');
       const attempt = (warm: boolean): NewtonResult => {
         try { this.restore(from); this.haveFactors = false; this.shift(from.bias, next); this.setBias(next); if (warm) this.gummel(); return this.newton(warm ? MAX_NEWTON : FAST_NEWTON); }
-        catch { return { converged: false, iterations: 0, residual: Infinity }; }
+        catch { track('nonlinear', 'Potential and carriers', UPDATE_VT)?.end(false); return { converged: false, iterations: 0, residual: Infinity }; }
       };
       let r = attempt(!small);
       if (!r.converged && small) r = attempt(true);
@@ -471,7 +480,7 @@ export class DriftDiffusion {
     this.phin.fill(v); this.phip.fill(v);
     for (let i = 0; i < dev.nN; i++) this.psi[i] = v + (dev.isSemi[i] ? Math.asinh(dev.Chat[i]! / (2 * dev.scale.niHat)) : 0);
     this.setBias(tgt); this.haveFactors = false;
-    if (!this.poisson(200, 1e-12)) throw new Error('semiconductor: the state without current did not converge. Use a finer mesh at the junctions and below the gate');
+    if (!this.poisson(200, 1e-12, false, track('nonlinear', 'Potential without current', UPDATE_VT)?.begin(1e-12))) throw new Error('semiconductor: the state without current did not converge. Use a finer mesh at the junctions and below the gate');
     this.fieldMobility(); this.assemble(true); this.stats.steps++; this.onStep(this.bias);
     return this.sizes(this.residual(this.rowScale())).all;
   }

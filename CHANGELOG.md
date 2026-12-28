@@ -3,6 +3,10 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Convergence: a tab beside Progress shows the error against the iteration of nonlinear and iterative solves while they run and afterwards, with the tolerance and a mark where it was not reached, and the time steps of a time study. The points can be saved as a table.
+
 ## 0.2.10 - 2026-12-27
 
 A new examples page with moving pictures of solved models, and models built from scratch in the browser. New physics: driven electromagnetic waves in 3D with ports and far field, and transducers for surface and plate waves on lithium niobate. Long solves now say how much time is left.

@@ -19,6 +19,7 @@ import { ndBasis, evalVector, tetMatricesP } from '@amp/core/fem/hcurl';
 import { buildSpace } from '@amp/core/fem/space';
 import { NPC, facetsOn } from '../common/mesh.ts';
 import { restrict, type Csr } from '../common/scalar.ts';
+import { RESIDUAL, track } from '../common/convergence.ts';
 import { eigenCheckNote, shiftInvertEigen, csrMatVec, dotVec } from '../common/eigen.ts';
 import { StageTimer, makeSolution, checkAbort, attachMesh } from '../common/solution.ts';
 import { cellProps, optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from './ctx.ts';
@@ -448,7 +449,9 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
         for (let c = 0; c < m; c++) {
           checkAbort(p.signal);
           const x = out.subarray(c * nf, (c + 1) * nf);
-          const r = pcgCsr(R.pat, A, pre.apply, b.subarray(c * nf, (c + 1) * nf), x, { rtol: amsRtol, maxIter: 2000 });
+          const tr = track('linear', 'Conjugate gradients in the search for modes', RESIDUAL)?.begin(amsRtol);
+          const r = pcgCsr(R.pat, A, pre.apply, b.subarray(c * nf, (c + 1) * nf), x, { rtol: amsRtol, maxIter: 2000, onIter: tr ? (_, e) => tr.push(e) : null });
+          tr?.end(r.converged);
           if (!r.converged) throw new Error(`em3d ams: PCG did not converge (relative residual ${r.relres.toExponential(2)} after ${r.iterations} iterations)`);
           amsStats.solves++; amsStats.itSum += r.iterations; amsStats.itMin = Math.min(amsStats.itMin, r.iterations); amsStats.itMax = Math.max(amsStats.itMax, r.iterations);
           amsStats.relresMax = Math.max(amsStats.relresMax, r.relres);

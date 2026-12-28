@@ -12,4 +12,4 @@ export function buildPMGReal(o: { pat: CsrPattern; val: Float64Array; nc: number
 /** Leading principal block A[0:nc, 0:nc]. */
 export function leadingBlock(pat: CsrPattern, val: Float64Array, nc: number): { pat: CsrPattern; val: Float64Array };
 /** Preconditioned CG to ||b - A x|| <= rtol ||b|| (x: initial guess, overwritten). */
-export function pcgCsr(pat: CsrPattern, val: Float64Array, precond: (r: Float64Array, z: Float64Array) => void, b: Float64Array, x: Float64Array, o?: { rtol?: number; maxIter?: number }): { iterations: number; relres: number; converged: boolean };
+export function pcgCsr(pat: CsrPattern, val: Float64Array, precond: (r: Float64Array, z: Float64Array) => void, b: Float64Array, x: Float64Array, o?: { rtol?: number; maxIter?: number; onIter?: ((it: number, relres: number) => void) | null }): { iterations: number; relres: number; converged: boolean };

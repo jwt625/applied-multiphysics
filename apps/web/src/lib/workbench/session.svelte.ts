@@ -6,7 +6,7 @@
 // an error drops the solution (audit S1). Eval-case values are credited only when prepareRun reports using them (S2).
 import { createOpLog, parseSpecText, resolveQuantity, resultsOf, runnable, units, type ParamInfo, type Registry, type SpecIssue } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
-import type { Mesh, Operation, ProgressMore, Solution } from '@amp/spec/types';
+import type { ConvergenceCurve, ConvergencePart, Mesh, Operation, ProgressMore, Solution } from '@amp/spec/types';
 import { EngineClient, type RunOutcome } from '../engine/client';
 import { poolSize } from '../engine/pool';
 import { PostClient } from '../post/client';
@@ -14,6 +14,7 @@ import { toMesh2D, type Mesh2D } from '../post/field2d';
 import { ModelState } from '../state/model.svelte';
 import { appLog } from '../state/log.svelte';
 import { RunSteps, SweepSteps } from '../state/steps.ts';
+import { joinParts } from '../state/convergence.ts';
 import { physicsInfo } from '../icons/map.ts';
 import { fmtMs } from '../gfx/ticks';
 import { loadCaseFor, type CaseInfo } from '../cases';
@@ -392,7 +393,7 @@ export class Session {
 	}
 
 	/** plain name of a physics of the model; its id is added when the model has several of that type */
-	private physName = (pid: string): string => {
+	physName = (pid: string): string => {
 		const all = (this.model.data as { physics?: Array<{ id?: string; type?: string }> } | null)?.physics;
 		const p = Array.isArray(all) ? all.find((x) => x?.id === pid) : undefined;
 		if (!p?.type) return pid;
@@ -400,10 +401,27 @@ export class Session {
 		return (all as Array<{ type?: string }>).filter((x) => x?.type === p.type).length > 1 ? `${full} (${pid})` : full;
 	};
 
+	/** iterations of the newest run, as they come in; per point in a sweep (`live` = -1: a single run) */
+	private curves = $state.raw<{ run: ConvergenceCurve[]; points: Map<number, ConvergenceCurve[]>; live: number; study: string }>({ run: [], points: new Map(), live: -1, study: '' });
+	private takeCurves(parts: ConvergencePart[], point = -1): void {
+		const c = this.curves;
+		if (point < 0) { this.curves = { ...c, run: joinParts(c.run, parts), live: -1 }; return; }
+		this.curves = { ...c, points: new Map(c.points).set(point, joinParts(c.points.get(point) ?? [], parts)), live: Math.max(c.live, point) };
+	}
+	/** the sweep point whose iterations are shown: the newest one at work, then the displayed one */
+	private get curvePoint(): number { return !this.sweep ? -1 : this.status === 'solving' ? this.curves.live : this.active >= 0 ? this.active : this.curves.live; }
+	get convergence(): ConvergenceCurve[] { return (this.sweep ? this.curves.points.get(this.curvePoint) : this.curves.run)?.filter(Boolean) ?? []; }
+	/** the study they belong to, when the model has several, and the sweep point */
+	get convergenceOf(): string {
+		const { study } = this.curves, several = studiesOf(this.model.data).length > 1;
+		return [several && study ? `study ${study}` : '', this.sweep?.points[this.curvePoint]?.label ?? ''].filter(Boolean).join(', ');
+	}
+
 	private handlers(t0: number, spec: string, steps: RunSteps | null) {
 		return {
 			mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => this.setMesh(m, q, ms, src, t0, spec),
 			progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {
+				if (more?.curves) { if (steps) this.takeCurves(more.curves); return; }
 				steps?.event(st, f, msg, ts, more);
 				const c = steps?.current;
 				this.progress = c ? { stage: c.label, frac: c.frac, ...(c.note ? { msg: c.note } : {}) } : null;
@@ -464,7 +482,7 @@ export class Session {
 		this.runStart = performance.now();
 		this.progress = null;
 		this.notes = [];
-		if (meshScale === 1) appLog.newRun();
+		if (meshScale === 1) { appLog.newRun(); this.curves = { run: [], points: new Map(), live: -1, study: studyId ?? par?.inner ?? studiesOf(this.model.data)[0]?.id ?? '' }; }
 		const steps = meshScale === 1 ? new RunSteps(appLog.show, this.physName) : null;
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
 		const o = await this.engine.run(text, { meshScale, ...kase, ...(studyId !== undefined ? { studyId } : {}) }, this.handlers(this.runStart, spec, steps));
@@ -583,6 +601,7 @@ export class Session {
 		this.progress = null;
 		this.notes = [];
 		appLog.newRun();
+		this.curves = { run: [], points: new Map(), live: -1, study: par.id };
 		const steps = new SweepSteps(appLog.show, this.physName, points.map((p) => p.label), axes.at(-1)?.values.length);
 		appLog.info(`sweep ${par.id}: ${total} points over ${axes.map((a) => `${a.param} (${a.values.length})`).join(' x ')}`);
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
@@ -608,6 +627,7 @@ export class Session {
 				handlers: {
 					mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => { lms[i] = { m, q, ms, src }; },
 					progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {
+						if (more?.curves) { if (tok === this.sweepToken) this.takeCurves(more.curves, i); return; }
 						steps.event(i, st, f, msg, ts, more);
 						if (tok !== this.sweepToken) return;
 						start(p);
