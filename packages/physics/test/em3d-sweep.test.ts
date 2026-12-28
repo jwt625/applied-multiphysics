@@ -24,6 +24,10 @@ test('a sweep from a few full solutions gives S, powers and fields of the full o
     assert.ok(Math.abs(few.v(`P_balance_${i}`)) < 1e-3);
   });
   assert.ok(worst < 1e-6, `largest difference of S ${worst}`);
+  // without the fields: the same numbers
+  const bare = await runSpec(line({ sweep: 'reduced', sweepFields: false }));
+  assert.ok(few.fields.length > 0); assert.equal(bare.fields.length, 0);
+  assert.deepEqual(bare.scalars, few.scalars);
 });
 
 test('a sweep from a few full solutions is refused for ports with modes', async () => {

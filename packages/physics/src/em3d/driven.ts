@@ -92,7 +92,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   const note = (t: string): void => { if (!notes.includes(t)) notes.push(t); };
   const why = drivenReadiness(spec, ctx.physicsId);
   if (why.length) throw new Error(why.join('; '));
-  const phys = physicsNode(spec, ctx.physicsId), set = (phys.settings ?? {}) as { order?: 1 | 2; farField?: boolean; solver?: 'auto' | 'direct' | 'iterative'; sweep?: 'each' | 'reduced'; sweepTolerance?: number }, order = set.order ?? 2;
+  const phys = physicsNode(spec, ctx.physicsId), set = (phys.settings ?? {}) as { order?: 1 | 2; farField?: boolean; solver?: 'auto' | 'direct' | 'iterative'; sweep?: 'each' | 'reduced'; sweepTolerance?: number; sweepFields?: boolean }, order = set.order ?? 2;
   const freqs = frequencies(spec, ctx.study), multi = freqs.length > 1, bcs = bcsOf(spec, ctx.physicsId), nc = nCells(mesh);
   const atLambda = (ctx as RunContext & { materialsAt?: (lambda: number, notes?: string[]) => RunContext['materials'] }).materialsAt;
   const mediaAt = (f: number): Media => {
@@ -291,10 +291,11 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     if (region.band && set.farField !== false) radiation(s, region, md, k0, full, wave, { pIn, pBack, absorbed: loss + walls, open }, note, put, rec);
     else if (region.why && set.farField !== false) note(`far field: not computed: ${region.why}`);
     // fields for drawing and probes
-    writeFields(s, full, mask, md, wmu, wave, region.band, fi, fields);
+    if (!multi || set.sweepFields !== false) writeFields(s, full, mask, md, wmu, wave, region.band, fi, fields);
     extra.push(rec);
     timer.stop('post');
   }
+  if (multi && set.sweepFields === false) note('sweepFields: false: the fields at these frequencies are not kept; S, powers and other single values are');
   const bare = bareBoundaries(s, owner, layerCell);
   if (bare.length) note(`no condition on ${bare.slice(0, 6).map((b) => `'${b}'`).join(', ')}${bare.length > 6 ? ` and ${bare.length - 6} more` : ''}: these faces act as perfect magnetic conductors`);
   if (ports.length) note('P_rest_<port> is power that leaves through the faces of a port outside its reported waves: other modes and the mesh error of a wave port, or, on the resistive sheet of a lumped port, the loss by the part of the field that is not even across the gap. It counts as accepted (P_accepted = P_in - P_ports), so gain = 4 pi U / P_accepted includes it as a loss; realized gain = 4 pi U / P_in');
