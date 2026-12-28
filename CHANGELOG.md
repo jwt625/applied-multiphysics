@@ -3,7 +3,9 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.16 - 2026-12-28
+
+Models rebuilt from earlier calculations now show how well they agree with another solver, quantity by quantity. The thermal plate in Play takes a heater on each of its four edges. The solvers for bands of light and of piezoelectric cells take turned crystals and cells without charge on their sides.
 
 - 33 models that were rebuilt from earlier calculations are now rated against another solver. The library shows for each compared quantity whether it lies within 0.1 %, 1 % or 10 % or is further off, and how many of its points lie in each level. The values of the other solver are not published. Quantities that are further off state the cause where it is known. These models now have the example type "Another solver" instead of "No reference"; a rebuilt model whose comparison is not finished says so.
 - Play, thermal plate: an optional heater on each of the four edges, each with its own temperature, start and length. A part of every edge next to each corner (5 %) stays free, so two heaters never meet. Links made before still open; a heated part that came nearer than 5 % to a corner now ends there.
