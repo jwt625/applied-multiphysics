@@ -1253,7 +1253,7 @@
    "plot": "E_map"
   },
   "ln-beam-light-and-motion": {
-   "hash": "9d1e31bb7a807442ff86aedc059b23f78d8fe02016703aaec63efb1b027b91b0",
+   "hash": "1b8e5bdc67d3521715b1d84d864dea0aa2d058f895203d91e42ce3db23cfcf5a",
    "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
    "engine": "88c26d4276aa",
    "date": "2026-12-28",
@@ -1264,7 +1264,7 @@
    },
    "status": "solved",
    "cells": 5076,
-   "solveMs": 71424,
+   "solveMs": 77798,
    "plot": "light_bands",
    "line": true
   },
