@@ -162,3 +162,21 @@ Warnings that mean a wrong result, not a remark
 - Far-field power differs from the power through the open boundary: gain is uncertain by that much. State it when it cannot be removed.
 - Shares of power from a cut through several materials: read each cell's own field (`derived: 'element'`, as the page does). Means over the cells at a node mix the materials.
 Read the warnings of the published mesh before freezing; the frozen script should stop at one that nobody has named.
+
+## Correction: order of the values per cell (2026-12-28 04:49 PST)
+The edge-element mesh sorts the four corners of every tetrahedron. The driven solver wrote `elementNodal` in that sorted order, while readers expect the order of `mesh.cells.conn`. Values were therefore attached to the wrong corner of the right cell. Since 0.2.13. Found while building the periodic cell.
+- Fix: `inCellOrder` in `em3d/base.ts`, used by the driven solver and by the modes of the periodic cell. Test `em3d-cell-values.test.ts` (tet4, tet10) fails on the old code.
+- Measured on all eight driven 3D models, old against new code, full mesh, default study. Field plots changed in four:
+
+| Model, plot | Points that move by more than 1 % of the largest value | Largest move | Largest value before, after |
+|---|---|---|---|
+| microstrip-pair-to-wr10, Ey between the strips | 8.6 % | 85 % | 1.95e5, 1.37e5 V/m |
+| microstrip-pair-to-wr10, Ey in the board | 17.7 % | 36 % | 1.764e5, 1.774e5 V/m |
+| slot-antenna-board, E | 15.5 % | 24 % | 7169, 8613 V/m |
+| curled-horn-on-board, Ey | 4.2 % | 39 % | 19683, 19725 V/m |
+| star-coupler-100ghz, Ey | 2.4 % | 28 % | N/A |
+| star-coupler-100ghz, E | 1.5 % | 21 % | 1.414e5, 1.512e5 V/m |
+
+- The same plots of coax-to-wr10-launcher, half-wave-dipole, bow-tie-antenna and car-radar-echo are bit for bit equal. H per cell was wrong wherever it exists (6 to 34 % of the points in the seven models sampled); no saved plot shows it.
+- Compared entry by entry, ports, impedances, gain patterns, radar cross sections and nodal fields are equal in all eight. Shares of power read from cuts moved only in the star coupler, by less than 1e-6 (total 0.98893500 to 0.98893481).
+- Fixed color ranges still fit. Three previews redrawn; that of the slot antenna shows the gain pattern and did not change.
