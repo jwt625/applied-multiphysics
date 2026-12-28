@@ -73,6 +73,10 @@ results:
     - {id: tbl, from: ev}
     - {id: tbl_deep, from: ev_deep}
   plots:
+    - id: speed_depth
+      type: plot1d
+      label: Wave speed over depth
+      items: [{id: sd, type: tablegraph, table: tbl_deep}]
     - id: shape_1
       type: plot2d
       label: Lowest wave, movement
@@ -89,10 +93,6 @@ results:
       items:
         - {id: s2, type: surface, expr: solid.normU, unit: nm}
         - {id: d2, type: deformation, expr: solid.u_re, scale: auto}
-    - id: speed_depth
-      type: plot1d
-      label: Wave speed over depth
-      items: [{id: sd, type: tablegraph, table: tbl_deep}]
 provenance:
   values:
     params.a: {basis: user, date: '2026-12-27', note: modelling choice}

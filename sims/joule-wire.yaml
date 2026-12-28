@@ -46,6 +46,7 @@ studies:
 results:
   datasets:
     - {id: sol_std1, type: solution, data: std1}
+    - {id: middle, type: cutline, data: sol_std1, from: ["0 m", "Lz/2"], to: ["r0", "Lz/2"], n: 200}
   evaluations:
     - id: ev_std1
       data: sol_std1
@@ -57,6 +58,11 @@ results:
   tables:
     - {id: tbl_std1, from: ev_std1}
   plots:
+    - id: middle_line
+      type: plot1d
+      label: Temperature from the axis to the surface
+      items:
+        - {id: middle_curve, type: linegraph, data: middle, x: arc, expr: ht.T, unit: K}
     - id: V_map
       type: plot2d
       data: sol_std1

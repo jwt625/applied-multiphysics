@@ -94,6 +94,12 @@ results:
     - {id: tbl_turn, from: ev_turn}
     - {id: tbl_cmp, from: ev_cmp}
   plots:
+    - id: total_one
+      type: plot2d
+      label: total field, one direction
+      data: sol_one
+      items:
+        - {id: Eo, type: surface, expr: one.Ez_re, unit: V/m, colormap: balance}
     - id: total
       type: plot2d
       label: total field, by direction

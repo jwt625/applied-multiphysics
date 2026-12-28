@@ -6,6 +6,7 @@
 	// long press: the same entries in the same order on every row (state/node-actions.ts). F2 or a double click renames in
 	// place (Enter commits, Escape cancels), a double click on another row opens or closes it. The caller applies each
 	// action as one operation (DevLog-027, 051, 088).
+	import { tick } from 'svelte';
 	import type { TreeNode } from '../state/tree';
 	import { renamable, type NodeAction, type TreeAction } from '../state/node-actions';
 	import Icon from '../icons/Icon.svelte';
@@ -74,6 +75,20 @@
 	/** every row with rows below it is open */
 	export function allOpen(): boolean { return parents.length > 0 && parents.every((n) => !shut(n)); }
 	export function setAll(open: boolean) { for (const n of parents) closed[n.key] = !open; }
+	/** open the rows above a node and scroll it into view, the tree alone: the page stays */
+	export async function reveal(pointer: string) {
+		const way = (ns: TreeNode[]): TreeNode[] | null => { for (const n of ns) { if (n.pointer === pointer) return [n]; const below = way(n.children); if (below) return [n, ...below]; } return null; };
+		const path = way(nodes);
+		if (!path) return;
+		for (const n of path.slice(0, -1)) if (shut(n)) closed[n.key] = false;
+		await tick();
+		const el = rowEl(path.at(-1)!);
+		let box = root?.parentElement ?? null;
+		while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+		if (!el || !box) return;
+		const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+		if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - (b.height - a.height) / 2;
+	}
 	/** the open menu: the entries to add, or the actions of a row */
 	let pop = $state.raw<{ n: TreeNode; add: boolean; items: MenuItem[]; at: MenuAt; keys: boolean; seq: number } | null>(null);
 	let seq = 0;

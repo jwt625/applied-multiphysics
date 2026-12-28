@@ -9,6 +9,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: two silicon guides of different width that exchange light at one width of the narrow one, with the index and the share of the power over the width.
 - New plot "Mode Spacings": histogram of the distances between neighbouring frequencies of an eigen study, next to the curves for independent levels and for random matrices.
 - Searches for more than 100 modes take less time.
+- The first Compute opens the plot shown on the card of the example, with the same study, step, view and parts. A plot or study picked before, and a plot named by a link, still win.
+- The model tree selects the plot that a solve brings into view, opens the rows above it and scrolls to it. A row picked during the run stays, and nothing changes while you type.
+- Six examples got the picture of their card as a saved plot, such as the temperature across a heated wire and the potential along a pn junction.
 
 ## 0.2.16 - 2026-12-28
 

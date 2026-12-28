@@ -60,16 +60,16 @@ results:
   tables:
     - {id: tbl_std1, from: ev_std1}
   plots:
+    - id: uy_line
+      type: plot1d
+      items:
+        - {id: uy_curve, type: linegraph, data: interface, x: arc, expr: solid.u.y, unit: um}
     - id: sxx_map
       type: plot2d
       data: sol_std1
       items:
         - {id: sxx_surf, type: surface, expr: solid.sxx, unit: MPa}
         - {id: sxx_def, type: deformation, expr: solid.u, scale: auto}
-    - id: uy_line
-      type: plot1d
-      items:
-        - {id: uy_curve, type: linegraph, data: interface, x: arc, expr: solid.u.y, unit: um}
 provenance:
   values:
     params.t1: {basis: user, source: "Author's own inputs from an earlier model: Parameters t1 = 1[mm]", date: 2026-11-07}
