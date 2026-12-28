@@ -21,7 +21,7 @@ import { NPC, nCells, facetsOn } from '../common/mesh.ts';
 import { tetRule } from '../common/quad.ts';
 import { shapeTable } from '../common/lagrange.ts';
 import { restrict, type Csr } from '../common/scalar.ts';
-import { eigenCheckNote, shiftInvertEigen, csrMatVec, dotVec } from '../common/eigen.ts';
+import { eigenCheckNote, markOpen, shiftInvertEigen, csrMatVec, dotVec } from '../common/eigen.ts';
 import { StageTimer, makeSolution, checkAbort, attachMesh } from '../common/solution.ts';
 import { cellProps, optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from './ctx.ts';
 import { FRESH } from '@amp/spec/fresh';
@@ -619,6 +619,7 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   });
   const chkNote = eigenCheckNote(eig.stats.check);
   if (chkNote) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), chkNote];
+  markOpen(sol, [chkNote]);
   // machine-readable linear solver of the run (C5 RunRecord.solver, DevLog-060)
   sol.run.solver = useAms ? { ...FRESH, kind: 'ams-pcg', rtol: amsRtol, iterations: amsStats.itMax, residual: amsStats.relresMax } : { kind: 'direct', rtol: null, iterations: null, residual: null };
   if (useAms || solverReason) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), `linear solver${solverReason ? ` (${solverReason})` : ''}: ${useAms ? `${amsLine}; setup ${amsStats.setupMs.toFixed(0)} ms, ${amsStats.itSum} PCG iterations in total; eigenvalues found below the negative shift (lowest modes), no inertia count` : 'direct'}`];

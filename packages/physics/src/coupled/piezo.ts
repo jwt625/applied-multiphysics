@@ -23,7 +23,7 @@ import { SupernodalLDLT } from '@amp/core/la/ldlt';
 import { NPC, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
-import { eigenCheckNote, rigidModeResiduals, shiftInvertEigen } from '../common/eigen.ts';
+import { eigenCheckNote, markOpen, rigidModeResiduals, shiftInvertEigen } from '../common/eigen.ts';
 import { freeMotions, hertz, lossNote, matrixError, rounding, strainless } from '../common/rigid.ts';
 import { StageTimer, makeSolution, attachMesh, scalar } from '../common/solution.ts';
 import { lineModeNotes, lineSupports, loadedLineNotes } from '../elastic/line-supports.ts';
@@ -284,6 +284,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   let stats: Solution['stats'];
   let steps: Solution['steps'] | undefined;
   const runNotes: string[] = eigen ? lineModeNotes(m, p.solidBcs) : [];
+  let open: string | null = null;
   if (eigen) {
     const st = p.study as { nModes: number; shiftHz?: number | null };
     // lumped elements: further unknowns behind those of the mesh (none: the same arrays)
@@ -318,7 +319,8 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     steps = { kind: 'eigen', values: freqs, unit: 'Hz' };
     const rr = rigidModeResiduals(freqs, eig.residual);
     stats = { dof: B.pat.n, nnz: B.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Lanczos, ${eig.stats.factor} (supernodal)` };
-    for (const x of [eigenCheckNote(eig.stats.check), rr.note, lost]) if (x) runNotes.push(x);
+    open = eigenCheckNote(eig.stats.check);
+    for (const x of [open, rr.note, lost]) if (x) runNotes.push(x);
     Object.assign(detail, { eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, eig: { ...eig.stats, sigma, lamScale } });
   } else {
     const b = new Float64Array(R.pat.n);
@@ -370,5 +372,5 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   attachMesh(solOut, m);
   if (eigen) (solOut as Solution & { normalization?: string }).normalization = PIEZO_NORMALIZATION;
   if (runNotes.length) (solOut as Solution & { notes?: string[] }).notes = [...((solOut as Solution & { notes?: string[] }).notes ?? []), ...runNotes];
-  return Object.assign(solOut, { detail });
+  return Object.assign(markOpen(solOut, [open]), { detail });
 }

@@ -8,7 +8,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Three models: two wave machines for 3D printing, with arms on a thin spine and with upright springy arms, and a ring of 24 springy arms.
 - A body that repeats around an axis can be solved as one sector, with the number of waves around the ring. The 3D view draws all sectors, also while they move.
 - Fixed: a list of vibration or waveguide modes could lack a mode when others had nearly the same frequency or index, for example in soft periodic bodies, square guides or two equal guides. The next mode then stood in its place, so a band or mode number could be wrong.
-- An independent count now checks most lists of modes. Where it fails or cannot be made, the graphics view and the table of modes say that a mode may be missing.
+- Lists of modes of solids, closed cavities and guides without losses are now checked by an independent count. Where it fails or cannot be made, the graphics view and the table of modes say that a mode may be missing. Guides with losses have no such count; a second search checks them.
 - Fixed: square guides with losses could stop with an error.
 - Sweeps of large models need less memory: as many points at once as fit, by the size of the mesh.
 - Views of a cell drawn as several copies aim at the middle of all copies.

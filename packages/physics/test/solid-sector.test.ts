@@ -94,6 +94,11 @@ test('what a sector does not take is refused', async () => {
   const o = { N: 5, r0: 0.6, r1: 1, h: 0.4 };
   await assert.rejects(run(sector({ ...o, m: 3 })), /m is a whole number from 0 to 2/);
   await assert.rejects(run(sector({ ...o, m: 0.5 })), /m is a whole number/);
+  const told = (x: object) => studyReadiness(sector({ ...o, ...x }) as never, 'st').reasons.join(' ');
+  assert.equal(told({ m: 2 }), '');
+  assert.match(told({ m: 0.5 }), /m is a whole number/);
+  assert.match(told({ m: -3 }), /with 5 sectors .* from 0 to 2/);
+  assert.match(told({ settings: { m: 1, k: 0.2 } }), /not both/);
   await assert.rejects(run(sector({ ...o, N: 5.5 })), /360 degrees divided by a whole number/);
   await assert.rejects(run(sector({ ...o, settings: {} })), /not parallel/);
   await assert.rejects(run(sector({ ...o, bcs: [{ id: 'f', type: 'roller', select: ['bnd:wedge.e0'] }] })), /supports on the two sides of the sector differ/);

@@ -18,7 +18,7 @@ import { ndBasis, h1Basis } from '@amp/core/fem/hcurl';
 import { NPC, nCells, facetsOn } from '../common/mesh.ts';
 import { triRule } from '../common/quad.ts';
 import { restrict, type Csr } from '../common/scalar.ts';
-import { shiftInvertEigen, csrMatVec, eigenCheckNote } from '../common/eigen.ts';
+import { shiftInvertEigen, csrMatVec, eigenCheckNote, markOpen } from '../common/eigen.ts';
 import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solution.ts';
 import { cellProps, optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from '../common/ctx.ts';
 import { FRESH } from '@amp/spec/fresh';
@@ -280,7 +280,7 @@ export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { d
   attachMesh(sol, mesh);
   const chkNote = eigenCheckNote(eig.stats.check);
   if (chkNote) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), chkNote];
-  return Object.assign(sol, { detail: { m, ezFraction, ...(Q ? { Q } : {}), eigResidual: Float64Array.from(keep, (i) => eig.residual[i]!), nNull: nH, stats: { ...eig.stats } }, x: xs, space: sp });
+  return Object.assign(markOpen(sol, [chkNote]), { detail: { m, ezFraction, ...(Q ? { Q } : {}), eigResidual: Float64Array.from(keep, (i) => eig.residual[i]!), nNull: nH, stats: { ...eig.stats } }, x: xs, space: sp });
 }
 
 /**
@@ -400,6 +400,8 @@ export const emwAxisymModule: PhysicsModule = {
     // notes of every azimuthal order (the merged solution starts from the first one)
     const many = runs.length > 1;
     const notes = [...new Set(runs.flatMap((r) => ((r as Solution & { notes?: string[] }).notes ?? []).map((x) => (many ? `azimuthal order ${r.detail.m}: ${x}` : x))))];
+    delete out.warnings;
+    markOpen(out, runs.flatMap((r) => (r.warnings ?? []).map((w) => (many ? `azimuthal order ${r.detail.m}: ${w.text}` : w.text))));
     const walls = unnamedWallsNote(orig, mask, bcSelections(ctx.spec, ctx.physicsId, 'pec'));
     if (walls) notes.unshift(walls);
     if (notes.length) (out as Solution & { notes?: string[] }).notes = notes;

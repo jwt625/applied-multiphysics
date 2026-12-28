@@ -146,10 +146,10 @@ test('pool with room: a sweep that solves faster than its points are evaluated w
 
 test('pool: large meshes: fewer points at once, each on a worker of its own; small ones as many as the pool takes', async () => {
 	for (const [nodes, most, workers] of [[11262, 2, 6], [30000, 1, 6], [1000, 4, 4]] as const) {
-		let busy = 0, max = 0, alone = true;
+		let busy = 0, max = 0, alone = true, ended = 0;
 		const mk: WorkerLike[] = [];
 		const pool = new WorkerPool(() => {
-			const w: WorkerLike = { onmessage: null, onerror: null, terminate: () => {}, postMessage: (m) => {
+			const w: WorkerLike = { onmessage: null, onerror: null, terminate: () => { ended++; }, postMessage: (m) => {
 				const id = (m as Msg).id, say = (data: unknown) => w.onmessage?.({ data } as MessageEvent);
 				max = Math.max(max, ++busy);
 				setTimeout(() => { if (mk[0] === w && busy > 1 && id === first) alone = false; first ??= id; say({ type: 'mesh', id, mesh: { dim: 3, nodes: { length: 3 * nodes } } }); }, 2);
@@ -164,6 +164,8 @@ test('pool: large meshes: fewer points at once, each on a worker of its own; sma
 		assert.equal(out.filter((o) => o.kind === 'result').length, 6);
 		assert.equal(max, most, `${nodes} nodes`);
 		assert.ok(alone && mk.length >= workers, `${mk.length} workers`);
+		// none that solved a large mesh stays with its memory after the sweep
+		assert.equal(ended, workers === 6 ? 6 : 0);
 	}
 	assert.equal(pointsAtOnce(1e10), 1);
 });

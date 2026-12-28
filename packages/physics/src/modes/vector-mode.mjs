@@ -826,10 +826,18 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
   // vector meets each value once, and rounding splits a double value into a complex pair. The eigenvalues above a level
   // t > 0 are counted by the negative pivots of A' + t B' less N_z; lambda = -theta. Values at theta <= 0 (modes that do
   // not propagate) have no such count: they stand for one bound at 0.
-  const levels = (a) => { const l = a.mu.map((m) => 1 / m.re - cur.sigma), up = l.filter((v) => v < 0); return up.length < l.length ? [...up, 0] : l; };
+  const levels = (a) => {
+    const lambda = [], error = [];
+    a.vecs.forEach(({ re: x }, k) => {
+      const t = -dotv(x, csrMatVec(pat, A, x)) / dotv(x, csrMatVec(pat, B, x));   // Rayleigh quotient; its error is well below its distance to the value of the search
+      if (t > 0) { lambda.push(-t); error.push(Math.abs(t - (cur.sigma - 1 / a.mu[k].re))); }
+    });
+    if (lambda.length < a.mu.length) { lambda.push(0); error.push(0); }
+    return { ...FRESH, lambda, error, settled: a.converged };
+  };
   let other = null;
   const { result, check: complete } = completeSearch({
-    ...FRESH, first: ar, look: (a) => ({ ...FRESH, lambda: levels(a), settled: a.converged }), sigma: -cur.sigma,
+    ...FRESH, first: ar, look: levels, keep: numModes, sigma: -cur.sigma,
     count: (l) => {
       if (l === -cur.sigma && cur.r.nPerturbed === 0) return cur.r.nNeg - nZ;
       if (!(l < 0)) return null;
@@ -839,12 +847,12 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
       const c = other.factor(Kt, sup ? { ...FRESH, pivotTol: INERTIA_PIVOT } : {});
       return c.ok && c.nPerturbed === 0 && (!sup || steady(pat, Kt, other.D, model.sym.pinv, PIVOT_GROWTH)) ? c.nNeg - nZ : null;
     },
-    again: (k, lacking) => {
-      const wide = Math.min(8, blockSize + Math.max(k, lacking));
-      return blockArnoldi(n, op, { ...arOpts, X0: null, blockSize: wide, pairs: true, maxBasis: Math.max(maxBasis, 3 * numModes + 6 * wide), seed: arOpts.seed + k });
+    again: (k, lacking, more) => {
+      const wide = Math.min(16, blockSize + Math.max(k, lacking)), nWant = numModes + more;
+      return blockArnoldi(n, op, { ...arOpts, nWant, X0: null, blockSize: wide, pairs: true, maxBasis: Math.max(maxBasis, 3 * nWant + 6 * wide), seed: arOpts.seed + k });
     },
   });
-  ar = result;
+  ar = { ...result, vecs: result.vecs.slice(0, numModes), ritzRes: result.ritzRes.slice(0, numModes) };   // in order of their distance to the shift
   const fr = cur.r;
   const modesAboveShift = fr.nNeg - nZ;
   // refinement: inverse-iteration step(s) per Ritz vector (x <- C x), then the pencil Rayleigh quotient
@@ -1010,15 +1018,15 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
   // nearer to the shift than the last mode asked for was missed. A rough search is enough to see that there is none.
   const near = (r) => 1 / Math.hypot(sigma - r.theta[0], r.theta[1]);
   const wanted = () => uniq.map(near).sort((a, b) => b - a)[Math.min(nCand, uniq.length) - 1];
-  let extra = 0;
+  let extra = 0, settled = false;
   for (; uniq.length && extra < 2 * nCand; extra++) {
     const without = deflation(uniq, (r) => cmv(B, Bi, r.xr, r.xi), n), rest = (X) => op(X.map(without)).map(without);
     const seek = (o) => blockArnoldi(2 * n, rest, { ...FRESH, nWant: 2, blockSize, X0: null, seed: 20261227 + extra, realOnly: false, ...o });
     const size = (a) => Math.max(...a.mu.map((m) => Math.hypot(m.re, m.im)));
-    if (size(seek({ maxBasis: 24, tol: 1e-2, maxRestarts: 2 })) < 0.98 * wanted()) break;
+    if (size(seek({ maxBasis: 24, tol: 1e-2, maxRestarts: 2 })) < 0.98 * wanted()) { settled = true; break; }
     const a = seek({ maxBasis: 40, tol, maxRestarts: opts.maxRestarts ?? 30 });
     const more = a.vecs.map((v, k) => physical(v, a.ritzRes[k])).filter((r) => near(r) > (1 + 1e-6) * wanted() && isNew(r));
-    if (!more.length) break;
+    if (!more.length) { settled = a.converged; break; }
     uniq.push(more[0]);
   }
   uniq.sort((a, b) => b.theta[0] - a.theta[0]);
@@ -1051,6 +1059,7 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
     timing: { assembleMs: tAsm - t0, factorMs: tFac - tAsm, eigenMs: tEig - tFac, postMs: tPost - tEig, solveTotalMs: tPost - t0 },
     warm: null });
   res.stats.added = extra;
+  res.searchedTwice = settled;
   if (transform) res.transform = { model: transform.model, pml: transform.pml, bend: transform.bend, hMax: transform.hMax };
   return res;
 }

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { blockArnoldi } from '@amp/core/la/arnoldi';
 import type { Mesh } from '@amp/spec/types';
 import { checkWindow, completeSearch } from '../src/common/count.ts';
+import { markOpen } from '../src/common/eigen.ts';
 import { makeMesh, nCells, rectTriMesh } from '../src/common/mesh.ts';
 import { solveAcousticStructure } from '../src/coupled/fsi.ts';
 import { kernelMesh } from '../src/modes/index.ts';
@@ -37,7 +38,14 @@ test('window count: a missing value is seen, and the search repeats until none i
   assert.equal(checkWindow({ lambda: [1, 2, 4], sigma: 0.5, count, settled: true }).lacking, 1);
   assert.ok(checkWindow({ lambda: all, sigma: 0.5, count, settled: true }).ok);
   assert.ok(checkWindow({ lambda: all, sigma: 0.5, count: () => null, settled: true }).reason);
-  const r = completeSearch({ first: [1, 2, 4], look: (l) => ({ lambda: l, settled: true }), sigma: 0.5, count, again: (k) => (k > 1 ? all : [1, 2, 4]) });
+  // the count keeps clear of a value by its error: 4 found as 3.9999 counts no value as missing
+  assert.ok(checkWindow({ lambda: [1, 2, 2, 3.9999], error: [0, 0, 0, 2e-5], sigma: 0.5, count, settled: true }).ok);
+  assert.ok(checkWindow({ lambda: [1, 2, 2, 3.9], error: [0, 0, 0, 0.1], sigma: 0.5, count, settled: true }).reason, 'a value with a large error is not passed');
+  // a count ends in the gap behind the values asked for
+  assert.ok(checkWindow({ lambda: all, sigma: 0.5, count, keep: 3, settled: true }).intervals.every((i) => i.hi > 2.5 && i.hi < 4));
+  // no eigenvalue lies below the shift, so a value there is wrong
+  assert.ok(checkWindow({ lambda: [0.1, 1, 2, 2, 4], sigma: 0.5, count, settled: true }).reason);
+  const r = completeSearch({ first: [1, 2, 4], look: (l) => ({ lambda: l, settled: true }), keep: 3, sigma: 0.5, count, again: (k) => (k > 1 ? all : [1, 2, 4]) });
   assert.deepEqual([r.result, r.check.status], [all, 'retried']);
 });
 
@@ -67,4 +75,23 @@ test('equal cells of a membrane under a closed fluid: every frequency as often a
   };
   const one = (await run(1, 5)).filter((v) => v > 1e-3), two = (await run(2, 8)).filter((v) => v > 1e-3);
   same(two, one.flatMap((v) => [v, v]).slice(0, two.length), 1e-6);
+});
+
+test('four equal plates under closed water: eighteen modes, each of a plate four times', async () => {
+  const box = rectTriMesh({ x: [0, 1], y: [0, 1], nx: 3, ny: 3 });
+  const run = async (k: number, nModes: number) => {
+    const m = copies(box, k, 1.5, (y) => (y < 1 / 3 ? 0 : 1), ['dom:solid', 'dom:fluid']), solid = Uint8Array.from(m.cells.domain, (d) => (d === 0 ? 1 : 0)), fluid = solid.map((v) => 1 - v), of = (on: Uint8Array, v: number) => Float64Array.from(on, (x) => (x ? v : NaN));
+    const r = await solveAcousticStructure({ mesh: m, model: 'plane-strain', solid, fluid, E: of(solid, 1.9e9), nu: of(solid, 0.3), rhoS: of(solid, 1000), c: of(fluid, 1500), rhoF: of(fluid, 1000), solidBcs: [{ type: 'fixed', select: ['bnd:rect.left', 'bnd:rect.right'] }], nModes } as never);
+    assert.equal(r.warnings, undefined);
+    return Array.from(r.steps!.values).filter((v) => v > 1e-3);
+  };
+  const one = await run(1, 6), four = await run(4, 18);
+  assert.ok(four.length >= 14, `${four}`);
+  same(four, one.flatMap((v) => [v, v, v, v]).slice(0, four.length), 1e-6);
+});
+
+test('a list that is not proved complete carries a code', () => {
+  const sol: { warnings?: Array<{ code: 'modes-open'; text: string }> } = {};
+  assert.equal(markOpen(sol, [null]).warnings, undefined);
+  assert.deepEqual(markOpen(sol, [null, 'why']).warnings, [{ code: 'modes-open', text: 'why' }]);
 });

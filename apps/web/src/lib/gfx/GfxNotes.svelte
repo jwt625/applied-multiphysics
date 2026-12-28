@@ -3,8 +3,7 @@
 	// Note chips of the graphics view (split from Graphics.svelte, DevLog-052): plot-group items not evaluated or not
 	// drawn, group info, solver notes of the solution; the details are in the tooltips. Bottom right, above the footer:
 	// the headline box of the workbench sits bottom left (DevLog-040 s.5).
-	let { one = '', missing = '', missingTip = 'Choose one of its steps in the list of the toolbar, or another field', errs = [], notes = [], info = [], infoLabel = 'info', solver = [] }: { /** the step drawn of a plot that names several */ one?: string; /** why nothing is drawn, shown in full */ missing?: string; /** what to do about it */ missingTip?: string; errs?: string[]; notes?: string[]; info?: string[]; infoLabel?: string; solver?: string[] } = $props();
-	const lacking = $derived(solver.filter((n) => /mode may be missing/.test(n)));
+	let { one = '', missing = '', missingTip = 'Choose one of its steps in the list of the toolbar, or another field', errs = [], notes = [], info = [], infoLabel = 'info', solver = [], lacking = [] }: { /** the step drawn of a plot that names several */ one?: string; /** why nothing is drawn, shown in full */ missing?: string; /** what to do about it */ missingTip?: string; errs?: string[]; notes?: string[]; info?: string[]; infoLabel?: string; solver?: string[]; /** why the list of modes is not proved complete */ lacking?: string[] } = $props();
 </script>
 
 {#if one || missing || errs.length || notes.length || info.length || solver.length}

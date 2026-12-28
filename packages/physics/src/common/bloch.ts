@@ -466,13 +466,15 @@ export function hermitianEigen(o: HermitianInput): HermitianResult {
       for (let i = 0; i < L.length;) {
         let j = i + 1;
         while (j < L.length && L[j]! - L[j - 1]! <= Math.max(1e-7 * Math.abs(L[i]!), 2 * matrixError(r[i]!))) j++;
+        // every value comes twice, so an odd set continues with the next value when rounding explains the step between them
+        while ((j - i) % 2 && j < L.length && !(i === 0 && L[0]! < sigma) && L[j]! - L[j - 1]! <= Math.max(1e-3 * Math.abs(L[j]!), 20 * r[j]!)) { j++; while (j < L.length && L[j]! - L[j - 1]! <= Math.max(1e-7 * Math.abs(L[i]!), 2 * matrixError(r[i]!))) j++; }
         const m = j - i, edge = i === 0 || j === L.length;
         // an odd set: a partner lies beyond the search (at its two ends), or was missed
         if (m % 2 && !edge) unpaired++;
         for (const x of clusterVectors(Array.from(e.vecs.slice(i, j)), n, pat, M, Math.floor(m / 2))) found.push({ ...FRESH, lambda: L[i]!, x, rounded: r[i]! });
         i = j;
       }
-      if (found.length >= want || nWant >= 2 * n) break;
+      if ((found.length >= want && (!unpaired || extra > 8)) || nWant >= 2 * n) break;
     }
   }
   found = found.map((f) => {

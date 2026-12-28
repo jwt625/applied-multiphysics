@@ -8,7 +8,8 @@
 // load on the solid is the traction -p n_s = p n_f; the fluid boundary condition is (1/rho_f) dp/dn_f = omega^2 u . n_f.
 // Solved in (u, q = -p): K' = [[K_s, C], [0, K_f]], M' = [[M_s, 0], [-C^T, M_f]], whose shifted matrix scaled by
 // 1 / sigma on the fluid rows is symmetric [[K_s - sigma M_s, C], [C^T, (K_f - sigma M_f) / sigma]] (quasi-definite
-// for sigma < 0), factored by LDL^T; eigenvalues by block Arnoldi on the unsymmetric operator (coupled/eigen-ns.ts).
+// for sigma < 0), factored by LDL^T; eigenvalues by block Lanczos in the product of strain and pressure energy
+// (coupled/eigen-ns.ts).
 // Solid: plane stress / plane strain / 3D / axisym (fluid then axisymmetric too, weight r). Fluid walls off the
 // interface: sound-hard (natural) or p = 0. Each closed fluid region (no p = 0) gives one f = 0 mode: at lambda = 0
 // the pencil only asks K_f p = 0 (p uniform per region) and K_s u = C p (static deformation); for lambda != 0 the
@@ -25,7 +26,7 @@ import { StageTimer, makeSolution, attachMesh, scalar } from '../common/solution
 import { lineModeNotes } from '../elastic/line-supports.ts';
 import { dofPattern, isoD, slotOf, solidConstraints, sharedFaces, csrMv, voigtSize, type SolidModel, type SolidBc } from './assemble.ts';
 import { assembleSolid, solidLambdaScale } from '../elastic/modal.ts';
-import { eigenCheckNote } from '../common/eigen.ts';
+import { eigenCheckNote, markOpen } from '../common/eigen.ts';
 import { shiftInvertEigenNs } from './eigen-ns.ts';
 
 export const FSI_NORMALIZATION =
@@ -162,8 +163,10 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
   for (let d = 0; d < dim; d++) { let lo = Infinity, hi = -Infinity; for (let v = 0; v < nn; v++) { const x = m.nodes[dim * v + d]!; lo = Math.min(lo, x); hi = Math.max(hi, x); } diag2 += (hi - lo) ** 2; }
   const lamScale = Math.max(lamS, (Math.PI * cmax) ** 2 / diag2);
   const sigma = p.shiftHz && p.shiftHz > 0 ? (2 * Math.PI * p.shiftHz) ** 2 : -0.01 * lamScale;
+  // motions that the supports leave free
+  const still = freeMotions(m, p.solid, sc.fixed).map((u) => { const x = new Float64Array(n); for (let v = 0; v < nn; v++) for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0) x[g] = u[dim * v + d]!; } return x; });
   timer.start('solve');
-  const eig = shiftInvertEigenNs({ pat, K, M, rowScale: (sg) => Float64Array.from(isFluid, (f) => (f ? 1 / sg : 1)), sigma, nWant: p.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
+  const eig = shiftInvertEigenNs({ pat, K, M, fluid: isFluid, still, rowScale: (sg) => Float64Array.from(isFluid, (f) => (f ? 1 / sg : 1)), sigma, nWant: p.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
   timer.stop('solve');
   timer.add('factor', eig.stats.factorMs);
   timer.timing.solve = (timer.timing.solve ?? 0) - eig.stats.factorMs;
@@ -171,9 +174,8 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
   // number of modes at 0 Hz of the u-p form: one per closed region and per free motion of the solid, less the motions that
   // change the volume of closed regions (pairs of both: springs)
   const shut = [...roots].filter((r) => !open.has(r)), reg = new Map(shut.map((r, j) => [r, j]));
-  const flux = freeMotions(m, p.solid, sc.fixed).map((u) => {
-    const net = new Array<number>(shut.length).fill(0), all = new Array<number>(shut.length).fill(0), x = new Float64Array(n);
-    for (let v = 0; v < nn; v++) for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0) x[g] = u[dim * v + d]!; }
+  const flux = still.map((x) => {
+    const net = new Array<number>(shut.length).fill(0), all = new Array<number>(shut.length).fill(0);
     for (let v = 0; v < nn; v++) {
       const g = map[nComp * v + dim]!, j = hasP[v] ? reg.get(find(v)) : undefined; if (g < 0 || j === undefined) continue;
       for (let z = pat.rowptr[g]!; z < pat.rowptr[g + 1]!; z++) if (!isFluid[pat.colidx[z]!]) { const t = M[z]! * x[pat.colidx[z]!]!; net[j]! += t; all[j]! += Math.abs(t); }
@@ -216,7 +218,7 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'acoustic-structure', model: p.model, nModes: p.nModes, shiftHz: p.shiftHz ?? null, mesh: m.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
-    stats: { ...FRESH, dof: n, nnz: pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...eig.residual), solver: 'shift-invert block Arnoldi (unsymmetric u-p), LDL^T of the row-scaled shifted matrix (supernodal)' },
+    stats: { ...FRESH, dof: n, nnz: pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...eig.residual), solver: 'shift-invert block Lanczos (unsymmetric u-p), LDL^T of the row-scaled shifted matrix (supernodal)' },
     timer,
   });
   attachMesh(sol, m);
@@ -227,5 +229,5 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
   const missing = eigenCheckNote(eig.stats.check);
   if (missing) notes.push(missing);
   if (notes.length) (sol as Solution & { notes?: string[] }).notes = notes;
-  return Object.assign(sol, { detail: { ...FRESH, eigResidual: eig.residual, solidEnergyShare: uShare, interfaceFaces: nFaces, closedRegions, wetMeasure: wetArea, eig: { ...eig.stats, sigma, lamScale } } });
+  return Object.assign(markOpen(sol, [missing]), { detail: { ...FRESH, eigResidual: eig.residual, solidEnergyShare: uShare, interfaceFaces: nFaces, closedRegions, wetMeasure: wetArea, eig: { ...eig.stats, sigma, lamScale } } });
 }

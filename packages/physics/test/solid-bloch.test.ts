@@ -145,3 +145,12 @@ test('what cannot be solved is said before the run, in the words of the run', as
   said(light(spec(bands([0.1])), false), 'st', /needs periodic conditions/);
   for (const s of [spec(bands([0.1])), light(spec(bands([0.1]))), spec({ type: 'eigen', settings: {} })]) assert.deepEqual(studyReadiness(s, 'st').reasons, []);
 });
+
+test('three equal loose blocks at a very long wave: every mode three times', async () => {
+  const m = boxMesh({ x: [0, 5], y: [0, 1], z: [0, 1], nx: 5, ny: 1, nz: 1, cell: 'tet4' }), mask = Uint8Array.from({ length: nCells(m) }, (_, e) => (Math.floor([0, 1, 2, 3].reduce((x, a) => x + m.nodes[3 * m.cells.conn[4 * e + a]!]! / 4, 0)) % 2 ? 0 : 1)), on = (v: number) => Float64Array.from(mask, (x) => (x ? v : NaN));
+  for (const [nModes, split] of [[6, true], [18, false]] as const) {
+    const r = await solveElasticBloch({ mesh: m, model: '3d', E: on(1e11), nu: on(0.3), rho: on(5000), mask, bcs: [], nModes, split, periodic: [{ id: 'y', select: ['bnd:box.ymin', 'bnd:box.ymax'] }], path: { kPath: [{ label: 'a', k: [1e-3] }], interpolate: 0 } } as never), f = (r as unknown as { wave2d: { bands: { f: number[][] } } }).wave2d.bands.f[0]!;
+    for (let i = 0; i < nModes; i += 3) assert.ok(Math.abs(f[i + 2]! / f[i]! - 1) < 1e-4, `${f}`);
+    assert.equal(r.warnings, undefined);
+  }
+});

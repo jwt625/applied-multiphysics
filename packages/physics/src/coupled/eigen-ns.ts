@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Shift-invert eigen driver for an unsymmetric pencil K x = lambda M x whose shifted matrix becomes symmetric after a
-// row scaling: S = diag(s(sigma)) (K - sigma M) symmetric (lane MT, DevLog-033; the u-p acoustic-structure pencil,
-// rows of the fluid block scaled by 1 / sigma). S is factored once by supernodal LDL^T; the operator
-// op(x) = (K - sigma M)^-1 M x = S^-1 diag(s) M x is not symmetric, so the eigenvalues come from block Arnoldi
-// (la/arnoldi.mjs, real Ritz values: the coupled spectrum is real), lambda = sigma + 1 / mu (Ritz value). Each Ritz
-// vector gets one inverse-iteration step (repeated steps would drift towards the eigenvector nearest sigma); the
-// The number of eigenvalues below a value theta > 0 is the number of negative pivots of S(theta): S falls as theta rises, so
-// each eigenvalue adds one, those at 0 included. A search that lacks one is repeated with wider blocks (completeSearch).
-// residual ||K x - lambda M x|| / (||K x|| + |lambda| ||M x||) of the diag(M)^-1/2-scaled pencil is reported per pair.
+// Shift-invert eigen driver for the u-p acoustic-structure pencil K x = lambda M x with
+//   K = [[K_s, C], [0, K_f]],  M = [[M_s, 0], [-C^T, M_f]]   (coupled/fsi.ts; s: solid, f: fluid unknowns).
+// - S = diag(s(sigma)) (K - sigma M) is symmetric (fluid rows over sigma): factored once by supernodal LDL^T, so the
+//   operator is op(x) = (K - sigma M)^-1 M x = S^-1 diag(s) M x.
+// - M^-1 K, and so op, is symmetric in the product x^T G y with G = diag(K_s, M_f): G M^-1 K = [[K_s M_s^-1 K_s,
+//   K_s M_s^-1 C], [C^T M_s^-1 K_s, K_f + C^T M_s^-1 C]]. Block Lanczos in G (common/lanczos.ts) therefore finds real
+//   values, and equal ones with independent vectors. G is 0 for the motions that leave the solid without strain. Those
+//   are eigenvectors at lambda = 0 themselves (K x = 0): they are kept out of the search and added to its list.
+// - The number of eigenvalues below theta > 0 is the number of negative pivots of S(theta): S falls as theta rises, so
+//   each eigenvalue adds one, those at 0 included. The list is compared with that count (completeSearch).
+// The residual ||K x - lambda M x|| / (||K x|| + |lambda| ||M x||) of the diag(M)^-1/2-scaled pencil is reported per pair.
 
 import { analyze } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
-import { blockArnoldi } from '@amp/core/la/arnoldi';
 import type { Csr } from '../common/scalar.ts';
 import { csrMv, jacobiScale, scaleSym } from './assemble.ts';
 import { FRESH } from '@amp/spec/fresh';
+import { symmetricLanczos } from '../common/lanczos.ts';
 import { completeSearch } from '../common/count.ts';
 import { INERTIA_PIVOT, steady, type EigenCheck } from '../common/eigen.ts';
 
@@ -25,6 +27,10 @@ export interface NsEigenInput {
   M: Float64Array;
   /** row scale of K - sigma M that makes it symmetric */
   rowScale: (sigma: number) => Float64Array;
+  /** 1 at the unknowns of the fluid */
+  fluid: Uint8Array;
+  /** motions that leave the solid without strain (unknowns of the fluid 0) */
+  still: readonly Float64Array[];
   sigma: number;
   nWant: number;
   tol?: number;
@@ -93,25 +99,45 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
     return X.map(op1);
   };
   const t1 = performance.now();
-  const base = { ...FRESH, nWant: o.nWant, tol: o.tol ?? 1e-10, X0: null, maxRestarts: o.maxRestarts ?? 60, realOnly: true }, seed = o.seed ?? 20261107;
+  // G = diag(K_s, M_f), and an orthonormal basis of the motions without strain
+  const G = new Float64Array(pat.nnz), N: Float64Array[] = [];
+  for (let i = 0; i < n; i++) for (let q = pat.rowptr[i]!; q < pat.rowptr[i + 1]!; q++) { const j = pat.colidx[q]!; if (o.fluid[i] === o.fluid[j]) G[q] = o.fluid[i] ? M[q]! : K[q]!; }
+  const dot = (x: Float64Array, y: Float64Array): number => { let t = 0; for (let i = 0; i < n; i++) t += x[i]! * y[i]!; return t; };
+  const project = (x: Float64Array, of: readonly Float64Array[] = N): void => { for (const r of of) { const t = dot(r, x); for (let i = 0; i < n; i++) x[i]! -= t * r[i]!; } };
+  for (const u of o.still) { const x = u.map((v, i) => v / Dm[i]!); project(x); project(x); const l = Math.sqrt(dot(x, x)); if (l > 0) N.push(x.map((v) => v / l)); }
+  const product = (x: Float64Array, out?: Float64Array): Float64Array => { const y = out ?? new Float64Array(n); csrMv(pat, G, x, y); return y; };
+  const nMax = n - N.length, seed = o.seed ?? 20261107;
   let other: SupernodalLDLT | null = null;
+  interface List { lam: number[]; vecs: Float64Array[]; restarts: number; converged: boolean }
+  /** The nWant nearest to sigma, the motions without strain among them. */
+  const search = (nWant: number, blockSize: number, maxBasis: number, start: number): List => {
+    const want = Math.min(nWant, nMax);
+    const L = symmetricLanczos(n, (_, X) => op(X).map((x) => { project(x); return x; }), product, { nWant: want, blockSize, maxBasis: Math.min(maxBasis, nMax), tol: o.tol ?? 1e-10, maxRestarts: o.maxRestarts ?? 60, seed: start, project });
+    const list = L.mu.map((mu, j) => {
+      // one step of the operator; it also brings in the share of the motions without strain (their value of op is -1 / sigma)
+      const x = op1(L.vecs[j]!);
+      if (Math.abs(mu + 1 / sigma) > 1e-9 * Math.abs(mu)) for (const r of N) { const t = dot(r, x) / (mu + 1 / sigma) - dot(r, x) / mu; for (let i = 0; i < n; i++) x[i]! += t * mu * r[i]!; }
+      return { ...FRESH, lam: sigma + 1 / mu, x };
+    });
+    const all = [...list, ...N.map((x) => ({ ...FRESH, lam: 0, x: x.slice() }))].sort((p, q) => Math.abs(p.lam - sigma) - Math.abs(q.lam - sigma)).slice(0, nWant);
+    return { ...FRESH, lam: all.map((p) => p.lam), vecs: all.map((p) => p.x), restarts: L.restarts, converged: L.converged };
+  };
+  const basis = (nWant: number, b: number): number => Math.max(o.maxBasis ?? 30, 2 * nWant + 12, 3 * nWant * (b > 1 ? 1 : 0) + 6 * b);
   const { result: ar, check } = completeSearch({
-    ...FRESH, first: blockArnoldi(n, op, { ...base, blockSize: 1, maxBasis: o.maxBasis ?? Math.max(30, 2 * o.nWant + 12), seed }),
-    look: (a) => ({ lambda: a.mu.map((u) => sigma + 1 / u.re), settled: a.converged }), sigma,
+    ...FRESH, first: search(o.nWant, 1, basis(o.nWant, 1), seed), keep: Math.min(o.nWant, n), sigma,
+    look: (a) => ({ lambda: a.lam, settled: a.converged }),
     count: (t) => {
       if (t <= 0) return 0;   // no eigenvalue lies below 0
-      const B = shifted(t), Bs = scaleSym(pat, B, jacobiScale(pat, B)), g = (other ??= new SupernodalLDLT(sym)), c = g.factor(Bs, { pivotTol: INERTIA_PIVOT });
+      const B = shifted(t), Bs = scaleSym(pat, B, jacobiScale(pat, B)), g = (other ??= new SupernodalLDLT(sym)), c = g.factor(Bs, { ...FRESH, pivotTol: INERTIA_PIVOT });
       return c.ok && !c.nPerturbed && steady(pat, Bs, g.D, sym.pinv) ? Number(c.nNeg) : null;
     },
-    again: (k, lacking) => { const blockSize = Math.min(8, 1 + Math.max(k, lacking)); return blockArnoldi(n, op, { ...base, blockSize, pairs: true, maxBasis: Math.max(o.maxBasis ?? 0, 3 * o.nWant + 6 * blockSize), seed: seed + k }); },
+    again: (k, lacking, more) => { const b = Math.min(16, 1 + Math.max(k, lacking)), nWant = o.nWant + more; return search(nWant, b, basis(nWant, b), seed + k); },
   });
   const arnoldiMs = performance.now() - t1;
   const t2 = performance.now();
   const Kx = new Float64Array(n), Mx = new Float64Array(n);
-  const pairs = ar.vecs.map((v, j) => {
-    // Ritz value of the converged Arnoldi pair; the vector gets one inverse-iteration step (op x = mu x for the pair)
-    const mu = ar.mu[j]!.re, lam = sigma + 1 / mu;
-    const x = op1(v.re);
+  const pairs = ar.vecs.slice(0, o.nWant).map((x, j) => {
+    const lam = ar.lam[j]!;
     let nm = 0; for (let i = 0; i < n; i++) nm += x[i]! * x[i]!;
     nm = Math.sqrt(nm);
     for (let i = 0; i < n; i++) x[i]! /= nm;

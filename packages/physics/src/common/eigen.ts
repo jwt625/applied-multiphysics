@@ -12,8 +12,9 @@ import { FRESH } from '@amp/spec/fresh';
 import { analyze, SparseCholesky } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
 import { symmetricLanczos } from './lanczos.ts';
-import { UNSETTLED, checkWindow, type WindowCheck } from './count.ts';
+import { MARGIN, UNSETTLED, checkWindow, type WindowCheck } from './count.ts';
 import type { Csr } from './scalar.ts';
+import type { Solution } from '@amp/spec/types';
 
 export interface EigenInput {
   pat: Csr;
@@ -94,7 +95,7 @@ function skipReason(c: EigenCheck): string | null {
   if (r === 'check off' || r === 'no computed eigenvalues') return null;
   if (r.startsWith('factor ')) return 'the model is too large for it';
   if (r.startsWith('iterative')) return 'it needs the direct solver, and this run used an iterative one';
-  if (r.startsWith('inertia at the shift')) return 'the factorization at the search frequency was numerically unreliable';
+  if (r.startsWith('no level')) return 'no factorization near the end of the list was numerically reliable';
   return r || 'no reason recorded';
 }
 
@@ -111,6 +112,13 @@ export function eigenCheckNote(c: EigenCheck | undefined): string | null {
   if (c.status !== 'missed') return null;
   const gap = c.intervals.find((i) => i.count > i.found);
   return `${MODE_MAY_BE_MISSING}: ${gap ? `${gap.count - gap.found} more must lie among those listed, by an independent count` : 'the search did not settle or its count is not certain'} (searches: ${c.attempts}). Try another search frequency, more modes or a coarser mesh`;
+}
+
+/** Marks a solution whose list of modes is not proved complete (code 'modes-open'); null texts are left out. */
+export function markOpen<T extends Pick<Solution, 'warnings'>>(sol: T, texts: ReadonlyArray<string | null>): T {
+  const add = texts.filter((x) => x !== null).map((text) => ({ ...FRESH, code: 'modes-open' as const, text }));
+  if (add.length) sol.warnings = [...(sol.warnings ?? []), ...add];
+  return sol;
 }
 
 /**
@@ -246,9 +254,9 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
     try { factorize(); return true; } catch { sigma = old; factorize(); return false; }   // rounding of K reaches the new shift
   };
   const movable = sigma < 0 && !!o.kPsd && (kind === 'cholesky' || !!o.below);
-  const search = (nWant: number, maxBasis: number, seed: number): EigenResult => {
+  const search = (nWant: number, maxBasis: number, seed: number, blockSize = b): EigenResult => {
     const t1 = performance.now();
-    const ar = symmetricLanczos(n, apply, mass, { nWant, blockSize: b, maxBasis, tol: o.tol ?? 1e-10, maxRestarts: o.maxRestarts ?? 60, seed, ...(o.project ? { project: o.project } : {}), ...(movable ? { onRestart: nearer } : {}) });
+    const ar = symmetricLanczos(n, apply, mass, { nWant, blockSize, maxBasis, tol: o.tol ?? 1e-10, maxRestarts: o.maxRestarts ?? 60, seed, ...(o.project ? { project: o.project } : {}), ...(movable ? { onRestart: nearer } : {}) });
     const arnoldiMs = performance.now() - t1;
     // refine: one inverse-iteration step, Rayleigh quotients, M-orthonormalise clusters
     const t2 = performance.now();
@@ -324,24 +332,28 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
     return c;
   };
   const nullDim = o.project ? o.nullDim ?? 0 : 0;
-  const verify = (e: EigenResult): WindowCheck => checkWindow({ lambda: e.lambda, sigma, count: inertia, keep: o.keep, nullDim, settled: e.stats.converged });
+  const keep = o.keep ?? o.nWant;
+  // the values belong to a symmetric pencil: the residual of the search bounds their error; the rest is rounding (level margins)
+  const verify = (e: EigenResult): WindowCheck => checkWindow({ ...FRESH, lambda: e.lambda, sigma, count: inertia, keep, nullDim, settled: e.stats.converged });
   let v = verify(first);
-  if (v.ok) { first.stats.check = { status: v.intervals.length ? 'pass' : 'skipped', ...(v.intervals.length ? {} : { reason: v.reason ?? 'no interval checked' }), intervals: v.intervals, attempts: 1, checkMs: performance.now() - tc }; return first; }
-  // retries: larger search, the requested number closest to sigma kept
-  let best = first, attempts = 1, lastReason = v.reason;
+  const made = (status: EigenCheck['status'], attempts: number): EigenCheck => ({ status, ...(v.reason && status !== 'pass' && status !== 'retried' ? { reason: v.reason } : {}), intervals: v.intervals, attempts, checkMs: performance.now() - tc });
+  if (v.ok && !v.open) { first.stats.check = made(v.intervals.length ? 'pass' : 'skipped', 1); return first; }
+  // further searches for more eigenvalues: a missing one is found, or the count ends in a gap behind the wanted ones.
+  // The requested number closest to sigma is kept
+  let best = first, attempts = 1, lacking = 0;
   for (let a = 1; a <= EIGEN_CHECK_RETRIES; a++) {
-    const nW = Math.min(o.nWant + 4 * a, n);
-    const e = search(nW, Math.max(o.maxBasis ?? 0, 30, 3 * nW + 2 * b), seed0 + a);
+    // a value of higher multiplicity than the block needs a wider one
+    lacking = Math.max(lacking, v.lacking);
+    const nW = Math.min(o.nWant + MARGIN * a, n), wide = Math.min(16, n, b + lacking);
+    const e = search(nW, Math.max(o.maxBasis ?? 0, 30, 3 * nW + 2 * wide), seed0 + a, wide);
     attempts++;
     const idx = Array.from(e.lambda, (_, i) => i).sort((i, j) => Math.abs(e.lambda[i]! - sigma) - Math.abs(e.lambda[j]! - sigma)).slice(0, o.nWant).sort((i, j) => e.lambda[i]! - e.lambda[j]!);
-    const sub: EigenResult = { lambda: Float64Array.from(idx, (i) => e.lambda[i]!), vecs: idx.map((i) => e.vecs[i]!), residual: Float64Array.from(idx, (i) => e.residual[i]!), stats: { ...e.stats } };
-    // check the kept subset (the window check concerns the nearest nWant)
-    v = verify(sub);
-    best = sub;
-    if (v.ok) { lastReason = undefined; break; }
-    lastReason = v.reason;
+    best = { lambda: Float64Array.from(idx, (i) => e.lambda[i]!), vecs: idx.map((i) => e.vecs[i]!), residual: Float64Array.from(idx, (i) => e.residual[i]!), stats: { ...e.stats } };
+    v = verify(e);
+    if (v.ok && !v.open) break;
+    if (nW === n) break;
   }
-  best.stats.check = { status: lastReason ? 'missed' : 'retried', ...(lastReason ? { reason: lastReason } : {}), intervals: v.intervals, attempts, checkMs: performance.now() - tc };
+  best.stats.check = made(v.ok ? (v.open ? 'skipped' : 'retried') : 'missed', attempts);
   return best;
 }
 

@@ -16,7 +16,9 @@ import type { FieldData, Mesh, Solution, StudyNode } from '@amp/spec/types';
 import { jacobiEigen } from '@amp/core/la/sparse';
 import { facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder } from '../common/scalar.ts';
-import { eigenCheckNote, rigidModeResiduals } from '../common/eigen.ts';
+import { eigenCheckNote, markOpen, rigidModeResiduals } from '../common/eigen.ts';
+import { q, qVec } from '../common/ctx.ts';
+import type { Spec } from '@amp/spec';
 import { LOSSY, freeMotions, hertz, ritz, roundUp } from '../common/rigid.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution } from '../common/solution.ts';
 import { BlochReduction, ModeFollower, PeriodicNodes, bandPath, pathReasons, cdotc, clusterVectors, embedValues, embedding, hermitianEigen, hermitianMul, type CVec, type Embedding } from '../common/bloch.ts';
@@ -73,6 +75,28 @@ export function periodicReasons(o: { study: string; axisym: boolean; periodic: n
   if (o.periodic && o.study !== 'eigen' && o.study !== 'bands') out.push(`periodic conditions of a solid are used by eigen and bands studies; a ${o.study} study would ignore them`);
   if (!o.periodic && o.study === 'bands') out.push('a bands study needs a cell with one or more periodic conditions');
   if (o.periodic && o.study === 'bands') out.push(...pathReasons(o.path, o.periodic));
+  return out;
+}
+
+/**
+ * Why the numbers of a sector cannot be used, seen from the model alone. The number of sectors is read when both sides
+ * are edges of one polygon; for any other shape the run judges it by the mesh.
+ */
+export function sectorReasons(spec: Spec, sides: ReadonlyArray<{ id: string; select?: readonly string[]; settings?: unknown }>): string[] {
+  const out: string[] = [], features = ((spec.geometry as { features?: Array<{ id: string; type: string; settings?: { points?: unknown[] } }> } | undefined)?.features ?? []);
+  for (const b of sides) {
+    const s = (b.settings ?? {}) as { k?: unknown; m?: unknown };
+    if (s.m === undefined) continue;
+    if (s.k !== undefined) out.push(`periodic condition '${b.id}': give k (cells along a line) or m (sectors about an axis), not both`);
+    const m = q(spec, s.m, `${b.id}.m`);
+    if (!Number.isInteger(m)) { out.push(`periodic condition '${b.id}': m = ${m}: the azimuthal number m is a whole number`); continue; }
+    const edges = (b.select ?? []).map((x) => /^bnd:(.+)\.e(\d+)$/.exec(x)), pts = features.find((x) => x.type === 'polygon' && x.id === edges[0]?.[1])?.settings?.points;
+    if (edges.length !== 2 || edges[1]?.[1] !== edges[0]?.[1] || !Array.isArray(pts)) continue;
+    const dir = edges.map((e) => { const i = Number(e![2]), a = qVec(spec, pts[i % pts.length], 'point'), c = qVec(spec, pts[(i + 1) % pts.length], 'point'); return [c[0]! - a[0]!, c[1]! - a[1]!]; }) as [number[], number[]];
+    // the smaller angle between the two lines: never fewer sectors than there are
+    const angle = Math.atan2(Math.abs(dir[0][0]! * dir[1][1]! - dir[0][1]! * dir[1][0]!), Math.abs(dir[0][0]! * dir[1][0]! + dir[0][1]! * dir[1][1]!)), N = Math.round((2 * Math.PI) / angle);
+    if (angle > 1e-6 && 2 * Math.abs(m) > N) out.push(`periodic condition '${b.id}': m = ${m}: with ${N} sectors the azimuthal number m is a whole number from 0 to ${Math.floor(N / 2)}`);
+  }
   return out;
 }
 
@@ -180,7 +204,9 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
   const f: number[][] = [], residual: number[][] = [], all: CVec[][] = [], fields: FieldData[] = [], fieldSteps: SolidBands['fieldSteps'] = [], stepF: number[] = [];
   const notes: string[] = [...(p.notes ?? [])], scalars: Solution['scalars'] = {}, said = new Set<string>(), emb: { current: Embedding | null } = { current: null };
   const space = cellOrder(m) === 2 ? 'H1P2' as const : 'H1P1' as const, axes = ['x', 'y', 'z'].slice(0, dim);
-  const say = (s: string | null) => { if (s && !said.has(s)) { said.add(s); notes.push(s); } };
+  const say = (s: string | null) => { if (s && !said.has(s)) { said.add(s); notes.push(s); } }, open: string[] = [];
+  /** A sentence that also marks the list as not proved complete. */
+  const doubt = (s: string | null) => { if (s && !said.has(s)) open.push(s); say(s); };
   const M0 = kVec.length === 1 ? null : red.reduce(pat, M, null, pm.phases(new Array<number>(dim).fill(0)));
   const rootX = new Float64Array(dim * red.n).map((_, i) => m.nodes[dim * Math.floor(red.at[Math.floor(i / dim)]! / dim) + i % dim]!);
   const follower = new ModeFollower(red.pat, M0, rootX, dim);
@@ -248,9 +274,9 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
     }
     timer.stop('solve');
     timer.start('post');
-    say(eigenCheckNote(e.check));
-    if (!near && zero.filter((z) => z).length < Math.min(still.length, nb)) say(`elastic: at wavevector ${ki + 1} fewer modes at 0 Hz were found than the ${still.length} motions without strain of the cell; the lowest frequencies there may be mixtures`);
-    if (e.unpaired) say(`elastic: ${e.unpaired} mode(s) at wavevector ${ki + 1} were found without their partner in the solver; one of several modes of equal frequency may be missing`);
+    doubt(eigenCheckNote(e.check));
+    if (!near && zero.filter((z) => z).length < Math.min(still.length, nb)) doubt(`elastic: at wavevector ${ki + 1} fewer modes at 0 Hz were found than the ${still.length} motions without strain of the cell; the lowest frequencies there may be mixtures`);
+    if (e.unpaired) doubt(`elastic: ${e.unpaired} mode(s) at wavevector ${ki + 1} were found without their partner in the solver; one of several modes of equal frequency may be missing`);
     const fk = lam.map((l) => (l === 0 ? 0 : hertz(l))), rr = rigidModeResiduals(fk, e.residual);
     zeroRes = Math.max(zeroRes, rr.elastic ?? 0);
     f.push(fk); residual.push(e.residual); all.push(e.vecs);
@@ -305,7 +331,7 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
   notes.push(p.path ? `bands: ${kVec.length} wavevectors, ${nb} bands in rising frequency; shapes at the named points of the path, in its order` : turn ? `eigen: ${nb} modes with azimuthal number ${turn.m} of a body of ${turn.sectors} sectors about the axis through (${at(turn.centre)}) m` : `eigen: ${nb} modes at the wavevector (${at(kVec[0]!)}) 1/m`);
   const lost = p.path ? follower.at.at(-1)!.filter((j) => j < 0).length : 0;
   if (lost) notes.push(`bands: ${lost} of the ${nb} modes of the first wavevector could not be followed to the end of the path (they leave the ${nb} lowest, or change shape by more than half between two points); more bands or more points follow them further`);
-  withNotes(sol, notes);
+  markOpen(withNotes(sol, notes), open);
   (sol as Solution & { normalization?: string }).normalization = ELASTIC_BLOCH_NORMALIZATION;
   Object.assign(sol, { wave2d: { kind: 'elastic', field: 'u', study: what, bands } });
   return Object.assign(sol, { detail: { ...FRESH, vecs: all, residual, orthogonality: ortho, weakestShare: follower.weakest } });

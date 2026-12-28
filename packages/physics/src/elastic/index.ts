@@ -20,7 +20,7 @@ import { compileField, spaceOf, evalField } from '../common/field.ts';
 import { eigenStudy, q } from '../common/ctx.ts';
 import { solveElasticModes } from './modal.ts';
 import { solvedStudy } from '../studies.ts';
-import { periodicReasons, solidPath, solveElasticBloch, type SolidPeriodic } from './bloch.ts';
+import { periodicReasons, sectorReasons, solidPath, solveElasticBloch, type SolidPeriodic } from './bloch.ts';
 import { solveElasticAxisym } from './axisym.ts';
 import { constitutiveGroups } from './groups.ts';
 import { freeStrainAt, strainInputs, type StressFreeStrain } from './strain.ts';
@@ -598,6 +598,7 @@ export const elasticModule: PhysicsModule = {
       const tensor = crystalMaterials(spec as Spec, physicsId), own = new Set(ph.select ?? []), crystal = ((spec as Spec).materials ?? []).some((x) => tensor.has(x.id) && x.select.some((d) => own.has(d)));
       const no = all.map((s) => { const t = solvedStudy(spec as Spec, s); return periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, sector, crystal, path: (t.settings as { kPath?: unknown } | undefined)?.kPath }); });
       if (no.every((r) => r.length)) reasons.push(...new Set(no.flat()));
+      reasons.push(...sectorReasons(spec as Spec, sides));
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: !reasons.length, reasons };
   },

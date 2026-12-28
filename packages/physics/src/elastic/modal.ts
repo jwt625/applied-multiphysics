@@ -13,7 +13,7 @@ import { NPC, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
 import { SparseCholesky } from '@amp/core/la/sparse';
-import { csrMatVec, eigenCheckNote, rigidModeResiduals, shiftInvertEigen, type EigenResult } from '../common/eigen.ts';
+import { csrMatVec, eigenCheckNote, markOpen, rigidModeResiduals, shiftInvertEigen, type EigenResult } from '../common/eigen.ts';
 import { LOSSY, freeMotions, hertz, ritz, rounding, searchNote, strainless } from '../common/rigid.ts';
 import { StageTimer, makeSolution, attachMesh } from '../common/solution.ts';
 import { dofPattern, isoD, scatterPair, solidKernel, solidKernelWork, solidConstraints, strainB, voigtSize, type DofMap, type SolidModel } from '../coupled/assemble.ts';
@@ -248,6 +248,7 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
     loads ? `elastic: ${loads} load condition(s) have no effect on the eigenfrequencies (loads do not prestress the body in this study)` : null,
   ].filter((x): x is string => !!x);
   if (add.length) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), ...add];
+  if (!refined) markOpen(sol, [eigenCheckNote(eig.stats.check)]);
   const names = modeNames(m, mask, (e, g) => p.rho[e] === p.rho[g] && (p.crystal?.of[e] ?? -1) === (p.crystal?.of[g] ?? -1) && Object.is(p.E[e], p.E[g]) && Object.is(p.nu[e], p.nu[g]), held, freqs, fields.map((f) => f.data as Float64Array));
   if (names) sol.modeNames = names;
   withNotes(sol, [...(p.notes ?? []), ...lineModeNotes(m, p.bcs), ...(names ? [shapeNote(names)] : [])]);

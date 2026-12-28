@@ -9,7 +9,7 @@
 
 import type { FieldData, RunContext, Solution } from '@amp/spec/types';
 import { assembleCells } from '../common/scalar.ts';
-import { shiftInvertEigen, type EigenResult } from '../common/eigen.ts';
+import { markOpen, shiftInvertEigen, type EigenResult } from '../common/eigen.ts';
 import { analyze } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
 import { facetsOn, nCells, nNodes } from '../common/mesh.ts';
@@ -53,7 +53,7 @@ function inertiaBelow(pat: Csr, K: Float64Array, M: Float64Array, theta: number)
  * at a point inside the first gap after the wanted ones must equal the number of computed eigenvalues below it; a
  * missed eigenvalue (possible with Krylov methods on clustered spectra) triggers a retry with a larger search space.
  */
-function checkedEigen(pat: Csr, K: Float64Array, M: Float64Array, sigma: number, want: number, block: number, signal: AbortSignal | undefined, notes: string[]): EigenResult {
+function checkedEigen(pat: Csr, K: Float64Array, M: Float64Array, sigma: number, want: number, block: number, signal: AbortSignal | undefined, open: string[]): EigenResult {
   let e: EigenResult | null = null;
   for (let attempt = 0; attempt < 4; attempt++) {
     const nWant = Math.min(want + 2 + 6 * attempt, pat.n);
@@ -67,7 +67,7 @@ function checkedEigen(pat: Csr, K: Float64Array, M: Float64Array, sigma: number,
     const theta = 0.5 * (L[g]! + L[g + 1]!);
     const cnt = inertiaBelow(pat, K, M, theta);
     if (cnt === null || cnt === g + 1) return e;
-    if (attempt === 3) notes.push(`eigen: ${cnt} eigenvalues lie below ${theta.toPrecision(6)} but ${g + 1} were found after 4 attempts; some bands may be missing`);
+    if (attempt === 3) open.push(`eigen: ${cnt} eigenvalues lie below ${theta.toPrecision(6)} but ${g + 1} were found after 4 attempts; some bands may be missing`);
   }
   return e!;
 }
@@ -83,7 +83,7 @@ export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2
   // an eigen study with a search frequency has its materials at that wavelength; without one no wavelength is bound
   const sh = isBands ? undefined : (study.settings as { shift?: unknown } | undefined)?.shift;
   const md = media(ctx, 'emw', { wavelength: sh !== undefined && q(spec, sh, `study ${study.id} shift`) > 0 });
-  const notes = [...md.notes];
+  const notes = [...md.notes], open: string[] = [];
   const nc = nCells(mesh), nn = nNodes(mesh);
   const bcs = bcsOf(spec, ctx.physicsId);
   const bad = bcs.filter((b) => !EIGEN_BC_TYPES.includes(b.type));
@@ -156,13 +156,13 @@ export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2
     timer.start('solve');
     let lam: number[], vecs: Array<{ re: Float64Array; im: Float64Array }>;
     if (isReal) {
-      const e = checkedEigen(red.pat, Kc.re, Mc.re, sigma, nb, 4, ctx.signal, notes);
+      const e = checkedEigen(red.pat, Kc.re, Mc.re, sigma, nb, 4, ctx.signal, open);
       resMax = Math.max(resMax, ...e.residual);
       lam = Array.from(e.lambda); vecs = e.vecs.map((v) => ({ re: v, im: new Float64Array(v.length) }));
     } else {
       emb ??= embedding(red.pat);
       const Ke = embedValues(emb, Kc), Me = embedValues(emb, Mc);
-      const e = checkedEigen(emb.pat, Ke, Me, sigma, 2 * nb, 8, ctx.signal, notes);
+      const e = checkedEigen(emb.pat, Ke, Me, sigma, 2 * nb, 8, ctx.signal, open);
       resMax = Math.max(resMax, ...e.residual);
       // every eigenvalue of the embedding is doubled: clusters of multiplicity 2 m hold m complex eigenvectors
       lam = []; vecs = [];
@@ -235,7 +235,8 @@ export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2
   };
   out.wave2d = { kind: 'emw', polarization: pol, field: U, study: isBands ? 'bands' : 'eigen', bands };
   notes.push(isBands ? `bands: ${kRed.length} k points, ${nb} bands; fields of every band at the labelled points (steps in path order)` : `eigen: ${nb} modes${pm.lattice.length ? ` at the Bloch wave vector (${kVec[0]![0].toPrecision(6)}, ${kVec[0]![1].toPrecision(6)}) 1/m` : ''}`);
-  out.notes = notes;
+  out.notes = [...notes, ...open];
+  markOpen(out, open);
   out.normalization = 'eigenmodes scaled to a largest modulus of 1 (V/m for E_z, A/m for H_z), real and positive there; time convention exp(+j omega t), Bloch phase u(x + a) = u(x) exp(-j k.a)';
   return out;
 }

@@ -15,6 +15,7 @@ import { COUPLINGS, COUPLING_NEEDS, couplingImpl, type CouplingImpl } from './co
 import { requireOneTemperature } from './moisture/index.ts';
 import { physicsNode, q, specReadiness } from './common/ctx.ts';
 import { selectEntities } from './common/mesh.ts';
+import { markOpen } from './common/eigen.ts';
 import { attachMesh, checkAbort } from './common/solution.ts';
 import { iterativeChoice, withMemoryEstimate } from './common/memory.ts';
 import { mergeSolverRecords, withStudySolver } from './common/scalar.ts';
@@ -344,6 +345,7 @@ function mergeSolutions(plan: StudyPlan, sols: Map<string, { sol: SolutionExt; g
   for (const d of distinct) if (d.sol.meshHash !== out.meshHash) throw new Error(`physics ${d.ids.join('+')} solved on a different mesh (${d.sol.meshHash.slice(0, 12)})`);
   const notes = [...new Set(distinct.flatMap((d) => d.sol.notes ?? []))];
   if (notes.length) out.notes = notes;
+  markOpen(out, [...new Set(distinct.flatMap((d) => (d.sol.warnings ?? []).map((w) => w.text)))]);
   const norm = distinct.filter((d) => d.sol.normalization).map((d) => `${d.ids.join('+')}: ${d.sol.normalization}`);
   if (norm.length) out.normalization = norm.join('; ');
   attachMesh(out, prep.mesh);
