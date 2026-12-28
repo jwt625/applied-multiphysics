@@ -11,6 +11,7 @@
 	import { chainText, datasetShape } from '../results/chains';
 	import type { PlotGroup, PlotItem } from '@amp/spec';
 	import type { RangeRule } from '../post/post.worker';
+	import { token } from '../ui/palette';
 	import Canvas2D from './Canvas2D.svelte';
 	import type { ColormapName } from './colormaps';
 	import { move4, pictureAsk, pictureOf, valueAt, type Picture } from './dataset-picture';
@@ -20,9 +21,9 @@
 
 	type Map = { range: { min: number; max: number }; cm: ColormapName; scale: ScaleMode; both: boolean; logOk: boolean };
 	type Bar = { min: number; max: number; label: string; unit: string; cm: ColormapName; scale: ScaleMode; note: string; levels: number[] };
-	let { s, g, base, step, eigen, phase, live, span, fixed, mapping, rule, reverse, wire, domains, colors, lu, axes, topH, fitKey, clipOf, open, parallel, deformOn, deformUser, Canvas3D, onframe,
+	let { s, data, g, base, step, eigen, phase, live, span, fixed, mapping, rule, reverse, wire, domains, colors, lu, axes, topH, fitKey, clipOf, open, parallel, deformOn, deformUser, Canvas3D, onframe,
 		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false) }: {
-		s: Session; g: PlotGroup; /** the item that sets the colours */ base: PlotItem; step: number | 'last' | undefined; eigen: boolean;
+		s: Session; /** the model that has the dataset and the plot */ data: unknown; g: PlotGroup; /** the item that sets the colours */ base: PlotItem; step: number | 'last' | undefined; eigen: boolean;
 		/** the instant of a running period, else null */
 		phase: number; live: boolean;
 		/** one range and one scale of a running sequence */
@@ -35,7 +36,6 @@
 		ready?: string; info?: string[]; errs?: string[]; probe?: { x: number; y: number; v: number | null; dom: string } | null; autoScale?: number; hasDisp?: boolean;
 	} = $props();
 
-	const data = $derived(s.model.data);
 	const shape = $derived(datasetShape(data, g.data));
 	const items = $derived((g.items ?? []).filter((i) => i.enabled !== false));
 	const dfm = $derived(items.find((i) => i.type === 'deformation') ?? null);
@@ -105,8 +105,8 @@
 		const f = p?.flat;
 		if (!f || !p || !mp) return [];
 		const u = p.disp && scale ? { u: move4(p)!, s: scale, cs: csd } : null, w = as && p.wave ? { ...p.wave, mode: as.mode, cs: as.cs } : null;
-		const common = { disp: f.d, values: p.values, range: mp.range, scale: mp.scale, colormap: mp.cm, reverse, move: u, wave: w }, dark = domains.map(() => '#262624');
-		const color = contour && (contour.color === 'colormap' || !surface) ? null : '#0d0d0d';
+		const common = { disp: f.d, values: p.values, range: mp.range, scale: mp.scale, colormap: mp.cm, reverse, move: u, wave: w }, dark = domains.map(() => token('--surface-3'));
+		const color = contour && (contour.color === 'colormap' || !surface) ? null : token('--bg');
 		return [
 			...(f.none.length ? [{ kind: 'region', disp: { ...f.d, sub: f.none }, regionColors: dark, move: u } as Layer2D] : []),
 			surface ? { kind: 'surface', ...common, wire } : ({ kind: 'region', disp: f.d, regionColors: dark, move: u, wire } as Layer2D),
@@ -118,7 +118,7 @@
 		if (!f || !u) return null;
 		const ok: number[] = [];
 		for (let i = 0; i < f.ends.length; i += 2) if (f.ends[i]! >= 0 && f.ends[i + 1]! >= 0) ok.push(f.ends[i]!, f.ends[i + 1]!);
-		return [{ kind: 'lines', seg: Float32Array.from({ length: 2 * ok.length }, (_, i) => f.d.pos[2 * ok[i >> 1]! + (i % 2)]!), u: Float32Array.from({ length: 4 * ok.length }, (_, i) => u[4 * ok[i >> 2]! + (i % 4)]!), c0: f.d.c0, copies: null, s: scale, cs: csd, color: '#e8e8e8', alpha: 0.85, width: 1 }];
+		return [{ kind: 'lines', seg: Float32Array.from({ length: 2 * ok.length }, (_, i) => f.d.pos[2 * ok[i >> 1]! + (i % 2)]!), u: Float32Array.from({ length: 4 * ok.length }, (_, i) => u[4 * ok[i >> 2]! + (i % 4)]!), c0: f.d.c0, copies: null, s: scale, cs: csd, color: token('--draw'), alpha: 0.85, width: 1 }];
 	});
 	const box2 = $derived.by((): [number, number, number, number] | null => {
 		const f = p?.flat;

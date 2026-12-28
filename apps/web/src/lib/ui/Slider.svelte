@@ -10,7 +10,7 @@
 <input type="range" {min} {max} {step} {value} style:--p="calc({f} * (100% - 8px) + 4px)" aria-label={label} data-tip={tip} oninput={(e) => oninput?.(num(e))} onchange={(e) => onchange?.(num(e))} />
 
 <style>
-	input { appearance: none; width: 100%; min-width: 0; height: 16px; margin: 0; padding: 0; border: 0; cursor: pointer; background: linear-gradient(var(--accent), var(--accent)) 0 50% / var(--p) 4px no-repeat, linear-gradient(#3a3a37, #3a3a37) 0 50% / 100% 4px no-repeat; }
+	input { appearance: none; width: 100%; min-width: 0; height: 16px; margin: 0; padding: 0; border: 0; cursor: pointer; background: linear-gradient(var(--accent), var(--accent)) 0 50% / var(--p) 4px no-repeat, linear-gradient(var(--track), var(--track)) 0 50% / 100% 4px no-repeat; }
 	input::-webkit-slider-runnable-track { height: 16px; background: transparent; }
 	input::-webkit-slider-thumb { appearance: none; width: 8px; height: 16px; border: 0; border-radius: 0; background: var(--ink); }
 	input::-moz-range-track { height: 16px; background: transparent; }

@@ -127,6 +127,12 @@ test('several physics: a shortcut plots the shown field under its own physics, a
       const p = picture(log.data, run, r.dataset, g.items[0]!.expr, 0, false); assert.ok(p.values.some(Number.isFinite), `${id} ${g.items[0]!.expr}: empty`);
       const off = shortcutOffPatch(ctx(), r.group!, madeBy(was, log.data, null)); assert.equal(off.group, null);
       await log.apply(off.patch, { actor: 'user' }); assert.deepEqual(log.data, was);
+      if (seen.size > 1) continue;
+      // off, Undo and on again: the plot that came back is used
+      await log.undo({ actor: 'user' });
+      const again = shortcutPatch(ctx(), kind, null, quickOf(run, f, 'ht')); assert.ok('patch' in again);
+      assert.deepEqual([again.patch, again.group], [[], r.group]);
+      await log.redo({ actor: 'user' }); assert.deepEqual(log.data, was);
     }
     assert.ok(seen.size > 5 && new Set([...seen].map((x) => x.split('.')[0])).size === 2);
     // what the button wrote stays when it was changed, or when something else reads it

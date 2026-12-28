@@ -61,7 +61,9 @@
 	import Plot1D from '../gfx/Plot1D.svelte';
 	import { setCameraPreset } from '../gfx/camera';
 	import { addMenu, addPatch, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch, type MenuEntry } from '../results/plot-ops';
-	import type { TreeAction } from './Tree.svelte';
+	import { nodeActions, nodeYaml, siblingsOf, type TreeAction } from '../state/node-actions';
+	import InfoPop from '../ui/InfoPop.svelte';
+	import Tool from '../ui/Tool.svelte';
 	import type { TreeNode } from '../state/tree';
 	import { applyTreeOp, editTarget, modelAddMenu, ADD_PARENTS, type EditHost, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
 	import { firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotUnsolved, plotWaited } from '../state/study-results';
@@ -319,6 +321,7 @@
 	function treeSelect(p: string) {
 		selected = p;
 		mobilePane = 'settings';
+		highlight = [];
 		const n = findNode(tree, p);
 		const v = viewFor(n, s?.model.data ?? null, s?.mesh ?? null);
 		if (v.mode) mode = v.mode;
@@ -393,8 +396,8 @@
 			if (e.section === 'plots' && !e.group) show(a.id, e.type);
 		} catch (err) { appLog.error(`add ${e.label}: ${(err as Error).message}`); }
 	}
-	/** nodes a delete removes with the node (it and everything that reads it), for the menu label */
-	const deleteSet = (n: TreeNode): string[] => (s ? cascadeRemovePatch(s.model.data, n.pointer).removed : []);
+	/** the menu of a tree row; Delete says how many nodes that read a results node go with it */
+	const actionsFor = (n: TreeNode) => (s ? nodeActions(n, siblingsOf(s.model.data, n.pointer), n.kind === 'result' ? cascadeRemovePatch(s.model.data, n.pointer).removed.length - 1 : 0) : []);
 	async function treeAction(n: TreeNode, a: TreeAction) {
 		if (!s) return;
 		try { await treeAction0(n, a); } catch (err) { appLog.error(`${a} ${n.label}: ${(err as Error).message}`); }
@@ -402,6 +405,12 @@
 	async function treeAction0(n: TreeNode, a: TreeAction) {
 		if (!s) return;
 		const d = s.model.data;
+		if (a === 'show') { treeSelect(n.pointer); mobilePane = 'graphics'; return; }
+		if (a === 'yaml') {
+			const text = nodeYaml(s.model.text, n.pointer);
+			try { await navigator.clipboard.writeText(text); say(`${n.label} copied as YAML`, false); } catch { say('The browser refused the clipboard', true); }
+			return;
+		}
 		if (editTarget(d, n.pointer)) {
 			if (a === 'delete') await modelOp({ op: 'delete', pointer: n.pointer }, `delete ${n.label}`);
 			else if (a === 'duplicate') await modelOp({ op: 'duplicate', pointer: n.pointer }, `duplicate ${n.label}`);
@@ -475,25 +484,28 @@
 			<LibraryPicker current={simId} onpick={goModel} available={LIB_IDS} entries={LIB_ENTRIES} />
 			{#if studyPhys.length > 1}<span class="phys" data-tip="Physics solved by the chosen study (couplings set the solve order)">{studyPhys.join(' + ')}</span>{/if}
 			{#if s && studies.length > 1}
-				<select class="study" value={runStudyId ?? ''} onchange={(e) => { if (s) s.study = (e.currentTarget as HTMLSelectElement).value; }} data-tip={`Study that Compute solves (results of the other studies show as not evaluated):\n${studies.map((x) => `${x.id === runStudyId ? '> ' : '  '}${studyTip(x)}`).join('\n')}${s.solution ? `\nshown solution: ${s.solvedStudy ?? studies[0]?.id ?? 'N/A'}` : ''}`}>
+				<select class="study" value={runStudyId ?? ''} onchange={(e) => { if (s) s.study = (e.currentTarget as HTMLSelectElement).value; }} data-tip={`Study that Compute solves\n${studies.map((x) => `${x.id === runStudyId ? '> ' : '  '}${studyTip(x)}`).join('\n')}`}>
 					{#each studies as x (x.id)}<option value={x.id} title={x.label}>{x.id}: {brief(x.label ?? x.type)}</option>{/each}
 				</select>
 			{/if}
 			<span class="brk"></span>
-			<button disabled={!s || s.status === 'solving'} onclick={() => s?.buildMesh()} data-tip="Build the mesh (geometry and mesh edits re-mesh automatically)">Mesh</button>
-			<button disabled={!s || s.status === 'solving'} onclick={() => { if (phone()) agentOpen = false; s?.requestCompute(); }} data-tip={`Mesh and run the physics of study ${runStudyId ?? 'N/A'}${solveTime ? `\n${solveTime}` : ''}`}>Compute</button>
-			<button disabled={!s || (s.status !== 'solving' && s.status !== 'meshing')} onclick={() => s?.cancel()} data-tip="Cancel the run">Cancel</button>
+			<div class="seg icons" role="group" aria-label="Run">
+				<Tool icon="mesh" name="Mesh" tip="build it again" no={!s ? 'model is loading' : s.status === 'solving' ? 'a run is under way' : ''} onclick={() => s?.buildMesh()} />
+				<Tool icon="run" name="Compute" word="Compute" kind="go" tip={`${runStudyId ? `study ${runStudyId}` : 'mesh and solve'}${solveTime ? `\n${solveTime}` : ''}`} no={!s ? 'model is loading' : s.status === 'solving' ? 'a run is under way' : ''} onclick={() => { if (phone()) agentOpen = false; s?.requestCompute(); }} />
+				<Tool icon="cancel" name="Cancel" kind="stop" no={!s || (s.status !== 'solving' && s.status !== 'meshing') ? 'nothing runs' : ''} onclick={() => s?.cancel()} />
+			</div>
 			{#if records !== undefined}<button class="skip" onclick={goMeasured}>Go to the measured results</button>{/if}
 			{#if s?.caseInfo && records === undefined}
-				<label class="case" data-tip={`Fill missing values from the reference case, with their sources:\n${s.caseInfo.materials}\n${s.caseFilled.length ? `last run used: ${s.caseFilled.join(', ')}` : 'last run used none of them (materials from the model)'}`}><input type="checkbox" bind:checked={s.useCase} /> Fill missing values{s.caseFilled.length ? ` (${s.caseFilled.length} used)` : ''}</label>
+				<span class="case"><label><input type="checkbox" bind:checked={s.useCase} /> Fill missing values</label><InfoPop label="About missing values">Values that the model does not give come from the reference case, with their sources: {s.caseInfo.materials}. {s.caseFilled.length ? `The last run used ${s.caseFilled.join(', ')}.` : 'The last run used none of them.'}</InfoPop></span>
 			{/if}
 			<span class="gap"></span>
-			<button disabled={!s?.model.canUndo} onclick={() => s?.model.undo()} data-tip="Undo (Ctrl/Cmd+Z)">Undo</button>
-			<button disabled={!s?.model.canRedo} onclick={() => s?.model.redo()} data-tip="Redo (Shift+Ctrl/Cmd+Z)">Redo</button>
+			<div class="seg icons" role="group" aria-label="Edits">
+				<Tool icon="undo" name="Undo" key="Ctrl/Cmd+Z" no={s?.model.canUndo ? '' : 'no edit yet'} onclick={() => s?.model.undo()} />
+				<Tool icon="redo" name="Redo" key="Shift+Ctrl/Cmd+Z" no={s?.model.canRedo ? '' : 'nothing undone'} onclick={() => s?.model.redo()} />
+			</div>
 			<ShareButton disabled={!s} link={shareLink} oncopied={(u, ok) => appLog.info(ok ? `link copied (${u.length} chars)` : `link: ${u}`)} />
-			<button class="agentb" class:on={agentOpen} onclick={() => (agentOpen = !agentOpen)} data-tip="Agent panel (bring your own key; edits land in the Timeline as agent ops with a reason)">Agent</button>
-			{#if highlight.length}<button onclick={() => (highlight = [])} data-tip={`Clear the highlight: ${highlight.join(' ')}`}>Clear highlight</button>{/if}
-			<span class="st" class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'} data-tip={statusText}>{statusText}</span>
+			<Tool icon="agent" name="Agent" tip="edit the model by chat" on={agentOpen} onclick={() => (agentOpen = !agentOpen)} />
+			<span class="st" class:run={s?.status === 'solving' || s?.status === 'meshing'} class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'} data-tip={statusText}>{statusText}</span>
 			<div class="mob">
 				{#each [['tree', 'Model'], ['settings', 'Settings'], ['graphics', 'Graphics'], ['bottom', bottomTab === 'progress' ? 'Progress' : records !== undefined ? 'Measured' : comparedOf(simId) ? 'Compared' : 'Messages']] as const as [p, l] (p)}<button class:on={mobilePane === p && !agentOpen} aria-pressed={mobilePane === p && !agentOpen} onclick={() => { mobilePane = p; agentOpen = false; }}>{l}</button>{/each}
 			</div>
@@ -503,18 +515,15 @@
 			<SidePanel name="Examples" side={examples} visit beside={exBeside} room={exBeside ? exRoom : undefined}><ExampleTree groups={exampleGroups(libraryFor(LIB_IDS, LIB_ENTRIES))} start={LIB_ENTRIES.find((e) => e.id === simId)?.category} model={simId} /></SidePanel>
 			<section class="pane tree" class:shut={shut.tree} class:mshow={mobilePane === 'tree'} aria-label="Model Builder">
 				<PaneHead name="Model Builder" ontoggle={() => flip('tree', 'Model Builder')} />
-					<div class="pb">{#if s}<Tree nodes={tree} selected={node?.pointer ?? ''} onselect={treeSelect} unavailable={s.status === 'unavailable'} menu={menuFor} onadd={addEntry} onaction={treeAction} active={activePtr} deletes={deleteSet} onrename={renameNode} />{/if}</div>
+					<div class="pb">{#if s}<Tree nodes={tree} selected={node?.pointer ?? ''} onselect={treeSelect} unavailable={s.status === 'unavailable'} menu={menuFor} actions={actionsFor} onadd={addEntry} onaction={treeAction} active={activePtr} onrename={renameNode} />{/if}</div>
 				{#if treeMsg}<div class="tmsg" class:crit={treeMsg.bad} role={treeMsg.bad ? 'alert' : 'status'} data-tip={treeMsg.text}>{treeMsg.text}</div>{/if}
 			</section>
 			{#if !shut.tree}<PaneSplitter dir="col" label="Resize Model Builder" size={eff.tree} min={MIN.tree} max={maxOf('tree')} onsize={(px) => panes.set('tree', px, maxOf('tree'))} onreset={() => panes.reset('tree')} onend={panes.save} />{/if}
 			<section class="pane settings" class:shut={shut.settings} class:mshow={mobilePane === 'settings'} aria-label="Settings">
 				<PaneHead name="Settings" ontoggle={() => flip('settings', 'Settings')}>
 					<button class:on={settingsTab === 'form'} onclick={() => (settingsTab = 'form')}>Settings</button>
-					<button class:on={settingsTab === 'yaml'} onclick={() => (settingsTab = 'yaml')} data-tip="Edit the YAML text; applied as one operation by splice">YAML</button>
-					{#if settingsTab === 'form'}
-						<button class="fold first" aria-label="Expand all" data-tip="Expand all groups" onclick={() => folds.setAll(true)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 1.5 9 4.5M3 7.5 6 10.5 9 7.5" /></svg></button>
-						<button class="fold" aria-label="Collapse all" data-tip="Collapse all groups" onclick={() => folds.setAll(false)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 6 4.5 9 1.5M3 10.5 6 7.5 9 10.5" /></svg></button>
-					{/if}
+					<button class:on={settingsTab === 'yaml'} onclick={() => (settingsTab = 'yaml')} data-tip="Model file as text">YAML</button>
+					<span class="folds"><Tool icon="expand" name="Expand all" kind="bare" no={settingsTab === 'form' ? '' : 'Settings tab only'} onclick={() => folds.setAll(true)} /><Tool icon="collapse" name="Collapse all" kind="bare" no={settingsTab === 'form' ? '' : 'Settings tab only'} onclick={() => folds.setAll(false)} /></span>
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}
@@ -540,9 +549,9 @@
 									<div class="g1h compact">
 										<span class="mono g1n" data-tip={`${g1label} (1D plot group ${g1})`}>{g1label}</span>
 										<span class="gap"></span>
-										<button class:on={split} data-tip="Split: the field view above, this graph below" onclick={() => { split = !split; if (!split) pane = '1d'; }}>Split</button>
-										{#if !split}<button data-tip="Show the field view (2D)" onclick={() => (pane = '2d')}>Field</button>{/if}
-										<button data-tip="Close the 1D view" onclick={() => { pane = '2d'; split = false; }}>Close</button>
+										<Tool icon="split" name="Split" tip="field above, graph below" on={split} onclick={() => { split = !split; if (!split) pane = '1d'; }} />
+										<Tool icon="surface" name="Field" tip="show the 2D view" no={split ? 'already above' : ''} onclick={() => (pane = '2d')} />
+										<Tool icon="close" name="Close" tip="back to the field" onclick={() => { pane = '2d'; split = false; }} />
 									</div>
 									<div class="g1b"><Plot1D {s} group={g1} onms={(ms) => { plotMs = ms; plotSeq++; }} /></div>
 								</div>
@@ -552,7 +561,10 @@
 			</section>
 			{#if agentOpen}<PaneSplitter dir="col" label="Resize Agent panel" sign={-1} size={eff.agent} min={MIN.agent} max={maxOf('agent')} onsize={(px) => panes.set('agent', px, maxOf('agent'))} onreset={() => panes.reset('agent')} onend={panes.save} />{/if}
 			<section class="pane agent" class:hidden={!agentOpen} aria-label="Agent">
-				<PaneHead name="Agent" at="right" ontoggle={() => (agentOpen = false)} />
+				<PaneHead name="Agent" at="right" ontoggle={() => (agentOpen = false)}>
+					<span class="anm">Agent</span>
+					<span class="folds"><Tool icon="select" name="Clear highlight" kind="bare" no={highlight.length ? '' : 'nothing highlighted'} onclick={() => (highlight = [])} /></span>
+				</PaneHead>
 				<div class="pb">{#if s && agentMounted}<AgentPanel {s} nav={navHost} />{/if}</div>
 			</section>
 		</div>
@@ -574,9 +586,13 @@
 	/* shown while it has the keyboard focus */
 	.skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 	.case { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+	.case label { display: inline-flex; align-items: center; gap: 3px; }
 	/* room for the longest state in any font (the unseen text below it); in a narrow window the model name gives way */
 	.st::after { content: 'results unavailable'; display: block; height: 0; visibility: hidden; }
 	.st { flex: 1 0 auto; min-width: max-content; margin-left: 8px; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.st.run { color: var(--info); }
+	.st.warn { color: var(--warn); }
+	.st.crit { color: var(--crit); }
 	.mob { display: none; margin-left: auto; }
 	.main { position: relative; display: flex; min-height: 0; }
 	.tree { flex: 0 0 var(--tw); }
@@ -587,9 +603,8 @@
 	.edge { height: 1px; background: var(--line); }
 	.tmsg { font-size: 11px; padding: 2px 6px; border-top: 1px solid var(--line); color: var(--ink-2); max-height: 64px; overflow: auto; }
 	.tmsg.crit { color: var(--crit); }
-	.fold { width: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-	.fold.first { margin-left: auto; border-left: 1px solid var(--line); }
-	.fold svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.2; }
+	.anm { padding: 0 8px; }
+	.folds { display: inline-flex; margin-left: auto; }
 	.scroll { position: absolute; inset: 0; overflow: auto; }
 	.graphics { flex: 1 1 0; min-width: 0; position: relative; }
 	.gview { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr); }

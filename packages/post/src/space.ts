@@ -46,6 +46,8 @@ export interface Space {
   arrays: ArrayOp[];
   mirrors: MirrorOp[];
   periods: CellPeriod[];
+  /** what the reader of a value should know about this body */
+  notes: string[];
 }
 
 /** Where the points of a set lie in the body: outer coordinates, images, azimuth. */
@@ -103,7 +105,7 @@ export function spaceBox(sp: Space): { lo: number[]; hi: number[]; size: number 
 }
 
 const one = (d: number): Image => ({ R: eye(d), t: new Array<number>(d).fill(0), det: 1, n: [], bits: [] });
-export const solutionSpace = (mesh: Mesh, periods: CellPeriod[] = []): Space => ({ mesh, dim: mesh.dim as 2 | 3, axisym: !!mesh.axisym, inner: [one(mesh.dim)], outer: [one(3)], revolve: null, arrays: [], mirrors: [], periods });
+export const solutionSpace = (mesh: Mesh, periods: CellPeriod[] = []): Space => ({ mesh, dim: mesh.dim as 2 | 3, axisym: !!mesh.axisym, inner: [one(mesh.dim)], outer: [one(3)], revolve: null, arrays: [], mirrors: [], periods, notes: [] });
 
 /** Body of a chain of operations on the solution, the first applied first. An error is a sentence for the user. */
 export function buildSpace(mesh: Mesh, ops: readonly SpaceOp[], periods: CellPeriod[] = []): Space {
@@ -131,12 +133,13 @@ function addArray(sp: Space, op: Extract<SpaceOp, { type: 'array' }>): Space {
   const counts = D.map((_, i) => Math.max(1, Math.round(op.copies[i] ?? 1)));
   // periods of the solved cell stay periods of a mirrored body only along the mirror planes
   if (!own) for (const m of sp.mirrors) for (const n of m.normals) if (D.some((v, i) => counts[i]! > 1 && Math.abs(dot(v, n)) > 1e-6 * Math.hypot(...v))) throw new Error('the body is mirrored across the direction of its periodic faces: state the offsets of the array');
-  if (own) { const why = overlapReason(sp, D, counts); if (why) throw new Error(why); }
+  const notes = [...sp.notes];
+  if (own) { const why = overlapReason(sp, D, counts, notes); if (why) throw new Error(why); }
   const zero = D.map(() => ({ ...FRESH, re: 1, im: 0 }));
   const add = (gs: Image[], dd: number) => cellCopies(counts, D, zero).flatMap((c) => gs.map((g): Image => ({ ...g, t: g.t.map((x, k) => (k < dd ? x + c.off[k]! : x)), n: [...g.n, c.n] })));
   const phase = op.phase === undefined || op.phase === 'floquet' || op.phase === 'off' ? (op.phase ?? 'floquet') : [...op.phase];
   const arrays = [...sp.arrays, { ...FRESH, counts, d: D, own, phase, inner: !sp.revolve }];
-  return sp.revolve ? { ...sp, arrays, outer: add(sp.outer, 3) } : { ...sp, arrays, inner: add(sp.inner, d) };
+  return sp.revolve ? { ...sp, notes, arrays, outer: add(sp.outer, 3) } : { ...sp, notes, arrays, inner: add(sp.inner, d) };
 }
 
 function addMirror(sp: Space, op: Extract<SpaceOp, { type: 'mirror' }>): Space {

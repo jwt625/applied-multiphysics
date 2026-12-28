@@ -30,6 +30,9 @@ export function fmt(v: number, sig = 3): string {
 	return Number(v.toPrecision(sig)).toString();
 }
 
+/** A value that is only rounding noise of numbers of the size `range` (1e-17 on a scale to 1) is 0. */
+export const noRound = (v: number, range: number): number => (Math.abs(v) < 1e-12 * Math.abs(range) ? 0 : v);
+
 /** Significant figures for the labels of a scale: 3, or as many more as neighbouring ticks need to read differently. */
 export function tickSig(ticks: readonly number[], max = 8): number {
 	for (let sig = 3; sig <= max; sig++) if (ticks.every((t, i) => !i || t === ticks[i - 1] || fmt(t, sig) !== fmt(ticks[i - 1]!, sig))) return sig;
@@ -44,6 +47,11 @@ export function fmtExact(v: number): string {
 	const a = Math.abs(v), plain = noPlus(String(v)), exp = noPlus(v.toExponential());
 	return (a >= 1e5 || (a > 0 && a < 1e-3)) && exp.length < plain.length ? exp : plain;
 }
+
+/** Label of an axis tick: 4 figures in the shorter of the two forms (5e-4, not 5.000e-4). */
+export const axisLabel = (v: number): string => fmtExact(Number(v.toPrecision(4)));
+/** px left of the y axis that its labels need (10 px mono font: 6.1 px per character, tick and gap) */
+export const axisMargin = (labels: readonly string[]): number => Math.max(46, ...labels.map((t) => Math.ceil(6.1 * t.length) + 10));
 
 /** A number for a narrow box: the exact value where it fits in `max` characters, else rounded until it does (the box
  *  then shows the exact value on hover). */

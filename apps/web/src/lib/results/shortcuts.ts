@@ -25,15 +25,17 @@ function sourceOf(ctx: PlotCtx, kind: ShortcutId, group: string | null): string 
 	return fits ? String(g.data) : null;
 }
 
-/** Shortcuts the model has the setup for. */
-export function shortcutsOf(ctx: PlotCtx): ShortcutId[] {
-	const m = ctx.data as { geometry?: { axisym?: unknown; dim?: unknown }; physics?: Array<{ bcs?: Array<{ type?: unknown }> }> } | null, out: ShortcutId[] = [];
-	if (!m) return out;
-	if ((m.physics ?? []).some((p) => p?.bcs?.some?.((b) => b?.type === 'periodic'))) out.push('array');
-	if (m.geometry?.axisym) out.push('revolve');
-	if (!out.includes('array') && symmetryPlanes(m, ctx.mesh, ctx.study).length) out.push('mirror');
-	return out;
+/** Why the model has no setup for this shortcut, in a few words ('' = it has). */
+export function shortcutNo(ctx: PlotCtx, kind: ShortcutId): string {
+	const m = ctx.data as { geometry?: { axisym?: unknown }; physics?: Array<{ bcs?: Array<{ type?: unknown }> }> } | null;
+	if (!m) return 'no model';
+	if (kind === 'revolve') return m.geometry?.axisym ? '' : 'axisymmetric only';
+	const cells = (m.physics ?? []).some((p) => p?.bcs?.some?.((b) => b?.type === 'periodic'));
+	if (kind === 'array') return cells ? '' : 'no periodic sides';
+	return cells ? 'periodic, repeat the cells' : symmetryPlanes(m, ctx.mesh, ctx.study).length ? '' : 'no symmetry planes';
 }
+/** Shortcuts the model has the setup for. */
+export const shortcutsOf = (ctx: PlotCtx): ShortcutId[] => (['array', 'revolve', 'mirror'] as const).filter((k) => !shortcutNo(ctx, k));
 
 /** The dataset of this kind that the shown plot reads, when there is one (the shortcut is "on"). */
 export function shortcutOn(ctx: PlotCtx, kind: ShortcutId, group: string | null): O | null {
@@ -75,13 +77,17 @@ export function shortcutPatch(ctx: PlotCtx, kind: ShortcutId, group: string | nu
 	const have = plotsIn(data).find((p) => p.data === id && p.enabled !== false && (!base || itemsOf(p).some((it) => it.expr === base.expr)) && (base || !quick));
 	if (have) return done(String(have.id));
 	if (base && shown) {
-		const used = allIds(data), gid = freshId(used, 'pg3d'), { data: _d, levels: _l, color: _c, ...rest } = base;
-		patch.push(...appendPatch(data, 'plots', { id: gid, type: 'plot3d', data: id, ...(shown.steps !== undefined ? { steps: shown.steps } : {}), items: [{ ...rest, id: freshId(used, 'surf'), type: 'surface' }] }));
+		// a section drawn on its bent shape stays bent as a body
+		const bent = itemsOf(shown).filter((it) => it.type === 'deformation' && it.enabled !== false).slice(0, 1), used = allIds(data), gid = freshId(used, 'pg3d'), { data: _d, levels: _l, color: _c, ...rest } = base;
+		patch.push(...appendPatch(data, 'plots', { id: gid, type: 'plot3d', data: id, ...(shown.steps !== undefined ? { steps: shown.steps } : {}), items: [{ ...rest, id: freshId(used, 'surf'), type: 'surface' }, ...bent.map((it) => { const { data: _s, ...own } = it; return { ...own, id: freshId(used, 'dfm') }; })] }));
 		return done(gid);
 	}
 	if (!quick) return done(null);
 	const q = quickViewPatch({ ...ctx, data }, quick, id);
 	if (!q) return { error: 'the shown values have no expression' };
+	// the same plot is there already, for example after Undo
+	const bare = (p: O) => { const { id: _i, ...own } = p; return JSON.stringify({ ...own, items: itemsOf(p).map(({ id: _j, ...it }) => it) }); }, node = q.patch.map((o) => (o as { value?: O }).value).find((v) => v?.id === q.id), twin = node && plotsIn(data).find((p) => p.enabled !== false && bare(p) === bare(node));
+	if (twin) return done(String(twin.id));
 	patch.push(...q.patch);
 	return done(q.id);
 }

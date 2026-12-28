@@ -65,6 +65,23 @@ test('copies that overlap are refused whichever two they are, and however little
 /** Shell of radii 0.8 and 1 as a section with `n` curved elements from pole to pole. */
 const shell = (n: number): Mesh => { const m = rectTriMesh({ x: [0.8, 1], y: [0, Math.PI], nx: 1, ny: n, order: 2, axisym: true }), X = Float64Array.from(m.nodes); for (let i = 0; i < X.length; i += 2) { const r = m.nodes[i]!, a = m.nodes[i + 1]!; X[i] = Math.abs(r * Math.sin(a)) < 1e-15 ? 0 : r * Math.sin(a); X[i + 1] = -r * Math.cos(a); } return { ...m, hash: `shell${n}`, nodes: X }; };
 
+/** Half a ring of radii 0.3 and 1, x > 0, with `n` curved elements along it. */
+const halfRing = (n: number): Mesh => { const m = rectTriMesh({ x: [0.3, 1], y: [0, 1], nx: 3, ny: n, order: 2 }), X = Float64Array.from(m.nodes); for (let i = 0; i < X.length; i += 2) { const r = m.nodes[i]!, a = Math.PI * (m.nodes[i + 1]! - 0.5); X[i] = Math.abs(Math.abs(a) - Math.PI / 2) < 1e-12 ? 0 : r * Math.cos(a); X[i + 1] = r * Math.sin(a); } return { ...m, hash: `halfRing${n}`, nodes: X }; };
+test('curved bodies may touch, and overlap no more than straight ones, however coarse the mesh', () => {
+  const M: SpaceOp = { type: 'mirror', planes: [{ normal: [1, 0] }] };
+  for (const n of [4, 24]) {
+    const h = halfRing(n), one = area(h, M);
+    near(area(h, M, arr([[2, 0], [1, Math.sqrt(3) + 1e-9]], [3, 3])), 9 * one, 1e-12, `${n}: rings that touch`);
+    for (const d of [1.9, 1.99, 1.9999]) assert.throws(() => area(h, M, arr([[d, 0]], [2])), /overlap/, `${n}: rings at the distance ${d}`);
+    const s = shell(n), ball = area(s, TURN);
+    near(area(s, TURN, arr([[2, 0, 0], [0, 0, 2]], [2, 2])), 4 * ball, 1e-9, `${n}: spheres that touch`);
+    for (const D of [[1.99, 0, 0], [0, 0, 1.99], [1.4, 0, 1.4]]) assert.throws(() => area(s, TURN, arr([D], [2])), /overlap/, `${n}: spheres at ${D}`);
+  }
+  // sides that fit into each other along a wave
+  const w = rectTriMesh({ x: [0, 1], y: [0, 1], nx: 3, ny: 4, order: 2 }), X = Float64Array.from(w.nodes, (x, i) => (i % 2 ? x : x + 0.15 * Math.sin(2 * Math.PI * w.nodes[i + 1]!))), wave = { ...w, hash: 'wave', nodes: X };
+  near(area(wave, arr([[1, 0]], [4])), 4 * area(wave), 1e-12); assert.throws(() => area(wave, arr([[0.999, 0]], [4])), /overlap/);
+});
+
 test('cuts follow curved cells: shell of a sphere, a tube of curved tetrahedra', () => {
   const m = shell(6), sp = buildSpace(m, [TURN]), exact = Math.PI * (1 - 0.64), s = sol(m, [field(m, 'T', () => 1)]);
   // the body itself, whose sides are parabolas, is off by less than 1e-3

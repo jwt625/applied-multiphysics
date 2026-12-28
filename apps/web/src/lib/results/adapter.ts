@@ -16,7 +16,7 @@ import {
 	sideNotes, bodySurface, buildSpace, spaceBox, cellPeriods, flatBody, lineIn, locateIn, planeIn,
 	facetSides, facetsOfBoundaries, notDefinedText, solvedCells,
 	type CutPointsDataset, type EdgeDataset, type LineDataset, type PointSet, type Region, type EvalResult, type SolvedOf,
-	type BodySurface, type CellPeriod, type PlaneDataset, type Space, type SpaceOp, type Triangles,
+	type BodySurface, type CellPeriod, type MappedSet, type PlaneDataset, type Space, type SpaceOp, type Triangles,
 } from '@amp/post';
 import { NPC, nCells } from '@amp/physics/common/mesh';
 import { NOT_SELECTED, type AdhocRequest, type CellMeta, type DatasetValues, type NodalValues, type ParamMap, type ResultTable, type TableColumn, type TableRow } from './api.ts';
@@ -314,12 +314,13 @@ const metaOf = (r: EvalResult, b: Built): Omit<CellMeta, 'si' | 'siUnit'> => ({
 });
 
 const sides = new WeakMap<object, string[]>();
-/** Whose values a cut on the border of two domains reads. */
+/** Whose values a cut on the border of two domains reads, and copies that may overlap a little. */
 function notesOf(b: Built): string[] {
-	if (b.kind === 'plane') return b.notes;
+	if (b.kind === 'space') return b.space.notes;
+	if (b.kind === 'plane') return [...b.space.notes, ...b.notes];
 	if (b.kind !== 'line' && b.kind !== 'points') return [];
 	let n = sides.get(b);
-	if (!n) sides.set(b, (n = sideNotes(b)));
+	if (!n) sides.set(b, (n = [...((b.kind === 'line' ? b.quad.points : b.points) as Partial<MappedSet>).map?.space.notes ?? [], ...sideNotes(b)]));
 	return n;
 }
 const noted = (b: Built): { notes?: string[] } => { const n = notesOf(b); return n.length ? { notes: n } : {}; };

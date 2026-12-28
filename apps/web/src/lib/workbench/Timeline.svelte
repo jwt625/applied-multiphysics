@@ -33,9 +33,9 @@
 
 <div class="tl">
 	<div class="bar compact">
-		<button disabled={!m.canUndo} onclick={() => m.undo()} data-tip="Undo (Ctrl/Cmd+Z): appends the inverse of the newest operation">Undo</button>
+		<button disabled={!m.canUndo} onclick={() => m.undo()} data-tip="Undo (Ctrl/Cmd+Z)">Undo</button>
 		<button disabled={!m.canRedo} onclick={() => m.redo()} data-tip="Redo (Shift+Ctrl/Cmd+Z)">Redo</button>
-		<button onclick={download} data-tip="Download the list of edits (JSON lines, each with the hash of the one before)">JSONL</button>
+		<button onclick={download} data-tip="Download the edits as JSON lines">JSONL</button>
 		<select bind:value={filter} data-tip="Filter by actor">
 			<option value="all">all actors</option><option value="user">user</option><option value="agent">agent ({nAgent})</option>
 		</select>
@@ -55,7 +55,7 @@
 					<span class="eff eff-{effects[op.seq]}" data-tip={`effect: ${effects[op.seq] ?? 'n/a (redo record)'}${op.coalesced ? `; ${op.coalesced} drag steps merged` : ''}`}>{effects[op.seq] ?? ''}{op.coalesced ? ` x${op.coalesced}` : ''}</span>
 					{#if op.kind === 'redo'}<span class="dim rv0" data-tip="A redo cannot be reverted; undo instead">-</span>
 					{:else}
-						<button class="rv" onclick={(e) => { e.stopPropagation(); void revert(op); }} data-tip="Revert: append the inverse of this operation (refused, with the reason, when a later edit conflicts)">revert</button>
+						<button class="rv" onclick={(e) => { e.stopPropagation(); void revert(op); }} data-tip="Undo this one edit">revert</button>
 					{/if}
 				</div>
 				{#if m.refused[op.seq]}<div class="ref crit mono">revert refused: {m.refused[op.seq]}</div>{/if}
@@ -87,7 +87,7 @@
 	.inv { font-size: 10px; white-space: nowrap; }
 	.k-undo, .k-redo, .k-revert { color: var(--warn); }
 	.invalid .why { color: var(--crit); }
-	.agent { background: rgba(192, 138, 42, 0.14); }
+	.agent { background: color-mix(in srgb, var(--warn) 14%, transparent); }
 	.rv0 { width: 46px; text-align: center; }
 	.eff { font-size: 10px; color: var(--ink-3); white-space: nowrap; }
 	.eff-undone, .eff-reverted { color: var(--warn); }

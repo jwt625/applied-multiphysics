@@ -90,6 +90,7 @@ results:
       steps: [1]
       items:
         - {id: uz_mode2, type: volume, expr: solid.u.z, unit: nm}
+        - {id: uz_mode2_def, type: deformation, expr: solid.u, scale: auto}
 provenance:
   values:
     params.L: {basis: paper_model_input, source: 'Liu 2021, Table 2', date: '2026-12-26'}

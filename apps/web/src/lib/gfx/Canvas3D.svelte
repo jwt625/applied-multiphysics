@@ -3,6 +3,7 @@
 	// 3D canvas around Viewer3D: the canvas fills its container absolutely; props map onto uniforms and drawables.
 	// Click pick (DevLog-020): a press released within 4 px (not an orbit) reports the camera ray through the cursor in
 	// the viewer frame (relative to the mesh centre); the owner intersects it with what it drew (post/probe.ts rayHit).
+	import { AXES } from '../ui/palette';
 	import { onMount, untrack } from 'svelte';
 	import { Viewer3D, type Drawable, type Instant3D, type Repeat3D } from './viewer3d';
 	import { registerCapture } from './capture';
@@ -224,7 +225,7 @@
 	});
 	let unregCam: (() => void) | null = null;
 	onMount(() => () => { unregCam?.(); unregCam = null; });
-	const TRIAD = [{ n: 'x', c: '#e06c5a' }, { n: 'y', c: '#6cbf6c' }, { n: 'z', c: '#6c9ee0' }];
+	const TRIAD = ['x', 'y', 'z'].map((n, i) => ({ n, c: AXES[i]! }));
 	/** triad arm length in px (a model axis seen end-on shrinks toward 0) */
 	const TRIAD_ARM = 32;
 </script>
@@ -268,16 +269,17 @@
 	.host { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
 	canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 	.ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-	.gt { fill: #b9bdc4; font: 11px var(--mono); text-anchor: middle; paint-order: stroke; stroke: rgba(13, 13, 13, 0.8); stroke-width: 3px; }
-	.dot { stroke: #0d0d0d; stroke-width: 1; pointer-events: all; }
-	.box { fill: rgba(57, 135, 229, 0.14); stroke: var(--accent); stroke-width: 1; shape-rendering: crispEdges; }
+	.gt { fill: var(--ink-2); font: 11px var(--mono); text-anchor: middle; paint-order: stroke; stroke: color-mix(in srgb, var(--bg) 80%, transparent); stroke-width: 3px; }
+	.dot { stroke: var(--bg); stroke-width: 1; pointer-events: all; }
+	.box { fill: color-mix(in srgb, var(--pick) 14%, transparent); stroke: var(--pick); stroke-width: 1; shape-rendering: crispEdges; }
 	.boxing { cursor: crosshair; }
 	.mk { pointer-events: all; shape-rendering: crispEdges; }
-	.mk path, .mk rect { fill: none; stroke: #e0a526; stroke-width: 1; }
-	.mk rect.b { fill: rgba(13, 13, 13, 0.82); stroke: rgba(224, 165, 38, 0.6); }
-	.mk text { fill: #f0c76a; font: 11px var(--mono); shape-rendering: auto; }
+	.mk path, .mk rect { fill: none; stroke: var(--pick); stroke-width: 1; }
+	.mk path { filter: drop-shadow(0 0 0.8px var(--pick-edge)) drop-shadow(0 0 0.8px var(--pick-edge)); }
+	.mk rect.b { fill: color-mix(in srgb, var(--bg) 82%, transparent); stroke: color-mix(in srgb, var(--pick) 60%, transparent); }
+	.mk text { fill: var(--pick); font: 11px var(--mono); shape-rendering: auto; }
 	.triad { position: absolute; right: 6px; bottom: 44px; pointer-events: auto; overflow: visible; }
 	.triad line { stroke-width: 2.5; stroke-linecap: square; }
-	.triad text { font: 600 12px var(--mono); text-anchor: middle; paint-order: stroke; stroke: rgba(13, 13, 13, 0.85); stroke-width: 3px; }
+	.triad text { font: 600 12px var(--mono); text-anchor: middle; paint-order: stroke; stroke: color-mix(in srgb, var(--bg) 85%, transparent); stroke-width: 3px; }
 	.fail { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); }
 </style>

@@ -2,7 +2,8 @@
 // Do the copies of an array overlap? A doubled place would count twice in every integral, so all pairs of copies are tested
 // (DevLog-087). Two copies differ by a sum of whole numbers of offsets; only differences that let the boxes meet are looked
 // at, nearest first. Then cell against cell: two convex cells overlap when no edge (2D) or face normal and edge product (3D)
-// separates them by more than rounding. Curved cells count by their corners, with their bend as the tolerance.
+// separates them by more than rounding. Curved cells whose corners cannot tell are halved, both of a pair, until the bend of
+// their pieces is below rounding or the work is spent; what is still open then is said in a note.
 // Revolved bodies on parallel axes: at one height two cells are rings of radii [a1, a2] and [b1, b2] at the distance D of the
 // axes; they overlap when a2 + b2 > D and the radii can differ by less than D.
 import type { CellType, Mesh } from '@amp/spec/types';
@@ -21,28 +22,62 @@ FACES.tet10 = FACES.tet4!;
 const EDGE_MID: Partial<Record<CellType, number[][]>> = { tri6: [[0, 1, 3], [1, 2, 4], [2, 0, 5]], tet10: [[0, 1, 4], [1, 2, 5], [0, 2, 6], [0, 3, 7], [1, 3, 8], [2, 3, 9]] };
 const cornersOf = (t: CellType) => (t === 'tri6' ? 3 : t === 'tet10' ? 4 : NPC[t]);
 
-/** Cells of one image as convex shapes. */
-interface Body { d: number; k: number; n: number; /** corners, d each */ P: Float64Array; lo: Float64Array; hi: Float64Array; bend: Float64Array; faces: number[][] | null; edges: number[][]; box: { lo: number[]; hi: number[] } }
-function body(mesh: Mesh, g: Pick<Image, 'R' | 't'>): Body {
-  const d = mesh.dim, t = mesh.cells.type, k = cornersOf(t), np = NPC[t], n = nCells(mesh), C = mesh.cells.conn, N = mesh.nodes, P = new Float64Array(n * k * d), lo = new Float64Array(n * d).fill(Infinity), hi = new Float64Array(n * d).fill(-Infinity), bend = new Float64Array(n);
+/** Cells as convex shapes. */
+interface Body { type: CellType; d: number; k: number; n: number; /** corners, d each */ P: Float64Array; /** all nodes of curved cells */ X: Float64Array | null; /** box of each cell with its bend */ lo: Float64Array; hi: Float64Array; /** farthest a point of the cell lies from the straight cell of its corners */ bend: Float64Array; faces: number[][] | null; edges: number[][]; box: { lo: number[]; hi: number[] } }
+/** `X`: all nodes of n cells, one after the other. */
+function shapes(t: CellType, d: number, n: number, X: Float64Array): Body {
+  const k = cornersOf(t), np = NPC[t], P = np === k ? X : new Float64Array(n * k * d), lo = new Float64Array(n * d).fill(Infinity), hi = new Float64Array(n * d).fill(-Infinity), bend = new Float64Array(n), mids = EDGE_MID[t];
   const box = { lo: new Array<number>(d).fill(Infinity), hi: new Array<number>(d).fill(-Infinity) }, faces = d === 3 ? FACES[t] ?? null : null;
   if (d === 3 && !faces) throw new Error(`copies of ${t} cells are not tested for overlap`);
   for (let c = 0; c < n; c++) {
-    for (let a = 0; a < k; a++) for (let q = 0; q < d; q++) {
-      let v = g.t[q]!;
-      for (let e = 0; e < d; e++) v += g.R[d * q + e]! * N[d * C[np * c + a]! + e]!;
-      P[d * (k * c + a) + q] = v;
-      if (v < lo[d * c + q]!) lo[d * c + q] = v;
-      if (v > hi[d * c + q]!) hi[d * c + q] = v;
+    const at = np * d * c;
+    if (mids) for (let i = 0; i < k * d; i++) P[k * d * c + i] = X[at + i]!;
+    let far = 0;
+    for (const [a, b, m] of mids ?? []) { let s = 0; for (let e = 0; e < d; e++) s += (X[at + d * m! + e]! - (X[at + d * a! + e]! + X[at + d * b! + e]!) / 2) ** 2; far = Math.max(far, s); }
+    // the sum of 4 La Lb over the edges is at most 4/3 in a triangle, 3/2 in a tetrahedron
+    bend[c] = (d === 2 ? 4 / 3 : 1.5) * Math.sqrt(far);
+    for (let q = 0; q < d; q++) {
+      for (let a = 0; a < k; a++) { const v = X[at + d * a + q]!; if (v < lo[d * c + q]!) lo[d * c + q] = v; if (v > hi[d * c + q]!) hi[d * c + q] = v; }
+      lo[d * c + q]! -= bend[c]!; hi[d * c + q]! += bend[c]!;
+      if (lo[d * c + q]! < box.lo[q]!) box.lo[q] = lo[d * c + q]!;
+      if (hi[d * c + q]! > box.hi[q]!) box.hi[q] = hi[d * c + q]!;
     }
-    for (const [a, b, m] of EDGE_MID[t] ?? []) { let s = 0; for (let e = 0; e < d; e++) s += (N[d * C[np * c + m!]! + e]! - (N[d * C[np * c + a!]! + e]! + N[d * C[np * c + b!]! + e]!) / 2) ** 2; bend[c] = Math.max(bend[c]!, Math.sqrt(s)); }
-    for (let q = 0; q < d; q++) { box.lo[q] = Math.min(box.lo[q]!, lo[d * c + q]! - bend[c]!); box.hi[q] = Math.max(box.hi[q]!, hi[d * c + q]! + bend[c]!); }
   }
   const edges = faces ? [...new Set(faces.flatMap((F) => F.map((a, i) => [a, F[(i + 1) % F.length]!].sort((x, y) => x - y).join())))].map((s) => s.split(',').map(Number)) : [...Array(k).keys()].map((a) => [a, (a + 1) % k]);
-  return { ...FRESH, d, k, n, P, lo, hi, bend, faces, edges, box };
+  return { ...FRESH, type: t, d, k, n, P, X: mids ? X : null, lo, hi, bend, faces, edges, box };
+}
+/** Cells of one image. */
+function body(mesh: Mesh, g: Pick<Image, 'R' | 't'>): Body {
+  const d = mesh.dim, C = mesh.cells.conn, N = mesh.nodes, X = new Float64Array(C.length * d);
+  for (let a = 0; a < C.length; a++) for (let q = 0; q < d; q++) { let v = g.t[q]!; for (let e = 0; e < d; e++) v += g.R[d * q + e]! * N[d * C[a]! + e]!; X[d * a + q] = v; }
+  return shapes(mesh.cells.type, d, nCells(mesh), X);
+}
+/** The halves of a curved cell: which nodes of it are the corners of each. */
+const PARTS: Partial<Record<CellType, number[][]>> = { tri6: [[0, 3, 5], [3, 1, 4], [5, 4, 2], [3, 4, 5]], tet10: [[0, 4, 6, 7], [4, 1, 5, 8], [6, 5, 2, 9], [7, 8, 9, 3], [4, 9, 5, 6], [4, 9, 6, 7], [4, 9, 7, 8], [4, 9, 8, 5]] };
+const weights = new Map<CellType, Float64Array>();
+/** Weights of the nodes of a cell at every node of its halves. */
+function halving(t: CellType): Float64Array {
+  let W = weights.get(t);
+  if (W) return W;
+  const E = EDGE_MID[t]!, k = cornersOf(t), np = NPC[t], L = Array.from({ length: np }, (_, a) => { const l = new Array<number>(k).fill(0), e = E.find((x) => x[2] === a); if (e) l[e[0]!] = l[e[1]!] = 0.5; else l[a] = 1; return l; });
+  W = new Float64Array(PARTS[t]!.length * np * np);
+  PARTS[t]!.forEach((v, p) => {
+    for (let a = 0; a < np; a++) {
+      const e = E.find((x) => x[2] === a), l = e ? L[v[e[0]!]!]!.map((x, i) => (x + L[v[e[1]!]!]![i]!) / 2) : L[v[a]!]!, o = np * (np * p + a);
+      for (let b = 0; b < k; b++) W![o + b] = l[b]! * (2 * l[b]! - 1);
+      for (const [x, y, m] of E) W![o + m!] = 4 * l[x!]! * l[y!]!;
+    }
+  });
+  weights.set(t, W);
+  return W;
+}
+function split(B: Body, c: number): Body {
+  const np = NPC[B.type], W = halving(B.type), n = PARTS[B.type]!.length, X = new Float64Array(n * np * B.d);
+  for (let a = 0; a < n * np; a++) for (let b = 0; b < np; b++) { const w = W[np * a + b]!; if (w) for (let q = 0; q < B.d; q++) X[B.d * a + q]! += w * B.X![B.d * (np * c + b) + q]!; }
+  return shapes(B.type, B.d, n, X);
 }
 
-/** Smallest overlap of two convex cells over all directions that could separate them; `s` moves the second. */
+/** Smallest overlap of the corners of two cells over all directions that could separate them (negative: the gap); `s` moves the second. */
 function depth(A: Body, a: number, B: Body, b: number, s: readonly number[], enough: number): number {
   const { d, k } = A, K = d * k;
   let best = Infinity;
@@ -69,7 +104,36 @@ function depth(A: Body, a: number, B: Body, b: number, s: readonly number[], eno
   return best;
 }
 
-interface Budget { pairs: number }
+interface Budget { pairs: number; /** left open: the largest size of what could lie in two copies */ open: number }
+/** Pairs of pieces kept at a time while curved cells are halved, and the halvings */
+const MOST_OPEN = 20_000, HALVINGS = 12;
+type Pair = [Body, number, Body, number];
+/**
+ * Do any of these cells overlap by more than `tol`? `judge`: the overlap of two straight cells, or -Infinity when they lie
+ * apart also with their bends. A pair that its bends leave open is halved.
+ */
+function decide(pairs: Pair[], judge: (p: Pair, enough: number) => number, tol: number, budget: Budget): boolean {
+  let left: Pair[] = [];
+  const look = (p: Pair): boolean => {
+    const b = p[0].bend[p[1]]! + p[2].bend[p[3]]!, v = judge(p, tol - b);
+    if (v > tol + b) return true;
+    // with bends below rounding nothing is left to ask
+    if (v > tol - b && b > tol) left.push(p);
+    return false;
+  };
+  for (const p of pairs) if (look(p)) return true;
+  for (let l = 0; left.length && l < HALVINGS && left.length <= MOST_OPEN; l++) {
+    const now = left;
+    left = [];
+    for (const [A, a, B, b] of now) {
+      const X = A.bend[a]! > tol / 4 ? split(A, a) : null, Y = B.bend[b]! > tol / 4 ? split(B, b) : null;
+      for (let i = 0; i < (X?.n ?? 1); i++) for (let j = 0; j < (Y?.n ?? 1); j++) if (look([X ?? A, X ? i : a, Y ?? B, Y ? j : b])) return true;
+      if (left.length > 4 * MOST_OPEN) break;
+    }
+  }
+  for (const [A, a, B, b] of left) budget.open = Math.max(budget.open, A.bend[a]! + B.bend[b]!);
+  return false;
+}
 const spend = (b: Budget) => { if (++b.pairs > MAX_PAIRS) throw new Error('the copies lie so close that they could not be tested for overlap: fewer copies, larger offsets or a coarser mesh'); };
 
 /** Two sets of cells overlap somewhere by more than `tol`, the second moved by s. */
@@ -89,18 +153,22 @@ function meet(A: Body, B: Body, s: readonly number[], tol: number, budget: Budge
     return false;
   };
   for (const c of ca) each(A, c, [0, 0, 0], (key) => { const g = grid.get(key); if (g) g.push(c); else grid.set(key, [c]); return false; });
+  const judge = ([X, a, Y, b]: Pair, enough: number): number => {
+    for (let q = 0; q < d; q++) if (Math.min(X.hi[d * a + q]!, Y.hi[d * b + q]! + s[q]!) - Math.max(X.lo[d * a + q]!, Y.lo[d * b + q]! + s[q]!) <= tol) return -Infinity;
+    return depth(X, a, Y, b, s, enough);
+  };
+  const curved: Pair[] = [];
   for (const c of cb) {
     const done = new Set<number>();
     if (each(B, c, s, (key) => (grid.get(key) ?? []).some((a) => {
       if (done.has(a)) return false;
-      done.add(a);
-      const t = tol + A.bend[a]! + B.bend[c]!;
-      for (let q = 0; q < d; q++) if (Math.min(A.hi[d * a + q]!, B.hi[d * c + q]! + s[q]!) - Math.max(A.lo[d * a + q]!, B.lo[d * c + q]! + s[q]!) <= t) return false;
-      spend(budget);
-      return depth(A, a, B, c, s, t) > t;
+      done.add(a); spend(budget);
+      if (A.bend[a]! + B.bend[c]! <= tol / 4) return judge([A, a, B, c], tol) > tol;
+      curved.push([A, a, B, c]);
+      return false;
     }))) return true;
   }
-  return false;
+  return decide(curved, judge, tol, budget);
 }
 
 /** Smallest and largest radius of a cell of a section at height z. */
@@ -117,23 +185,37 @@ function radii(X: Body, c: number, z: number): [number, number] {
 function ringsMeet(A: Body, B: Body, dz: number, D: number, tol: number, budget: Budget): boolean {
   const z0 = Math.max(A.box.lo[1]!, B.box.lo[1]! + dz), z1 = Math.min(A.box.hi[1]!, B.box.hi[1]! + dz), rA = A.box.hi[0]!, rB = B.box.hi[0]!;
   if (z1 - z0 <= tol || rA + rB <= D + tol) return false;
-  const pick = (X: Body, at: number, other: number) => { const out: number[] = []; for (let c = 0; c < X.n; c++) if (X.hi[2 * c]! + X.bend[c]! + other > D && X.lo[2 * c + 1]! + at < z1 && X.hi[2 * c + 1]! + at > z0) out.push(c); return out.sort((p, q) => X.lo[2 * p + 1]! - X.lo[2 * q + 1]!); };
+  const pick = (X: Body, at: number, other: number) => { const out: number[] = []; for (let c = 0; c < X.n; c++) if (X.hi[2 * c]! + other > D && X.lo[2 * c + 1]! + at < z1 && X.hi[2 * c + 1]! + at > z0) out.push(c); return out.sort((p, q) => X.lo[2 * p + 1]! - X.lo[2 * q + 1]!); };
   const ca = pick(A, 0, rB), cb = pick(B, dz, rA);
+  /** overlap of the rings of two cells: along the radius at the best height, or their common height when that is less */
+  const judge = ([X, a, Y, b]: Pair): number => {
+    const [r0, r1, s0, s1] = [X.lo[2 * a]!, X.hi[2 * a]!, Y.lo[2 * b]!, Y.hi[2 * b]!], u0 = Math.max(X.lo[2 * a + 1]!, Y.lo[2 * b + 1]! + dz), v0 = Math.min(X.hi[2 * a + 1]!, Y.hi[2 * b + 1]! + dz);
+    if (v0 - u0 <= tol || r1 + s1 - D <= tol || D - Math.max(0, r0 - s1, s0 - r1) <= tol) return -Infinity;
+    // between the corners alone, without the bends
+    let u = Math.max(X.lo[2 * a + 1]! + X.bend[a]!, Y.lo[2 * b + 1]! + Y.bend[b]! + dz), v = Math.min(X.hi[2 * a + 1]! - X.bend[a]!, Y.hi[2 * b + 1]! - Y.bend[b]! + dz);
+    // side by side, or one just above the other: the bends may still close the gap
+    if (v - u <= tol) return 0;
+    const bend = X.bend[a]! + Y.bend[b]!, tall = v - u, t = tol + bend;
+    // concave in z: narrowed down to its largest value
+    const h = (z: number) => { const [a1, a2] = radii(X, a, z), [b1, b2] = radii(Y, b, z - dz); return Math.min(tall, a2 + b2 - D, D - Math.max(0, a1 - b2, b1 - a2)); };
+    let best = -Infinity;
+    for (let i = 0; i < 40 && v - u > 1e-3 * t && best <= t; i++) { const p = u + (v - u) / 3, q = v - (v - u) / 3, x = h(p), y = h(q); best = Math.max(best, x, y); if (x < y) u = p; else v = q; }
+    // apart along the radius says nothing about a neighbour height reached by a bend
+    return bend > tol / 4 ? Math.max(best, 0) : best;
+  };
+  const curved: Pair[] = [];
   for (const a of ca) for (const b of cb) {
     if (B.lo[2 * b + 1]! + dz >= A.hi[2 * a + 1]!) break;
-    const t = tol + A.bend[a]! + B.bend[b]!;
-    let u = Math.max(A.lo[2 * a + 1]!, B.lo[2 * b + 1]! + dz), v = Math.min(A.hi[2 * a + 1]!, B.hi[2 * b + 1]! + dz);
-    if (v - u <= t || A.hi[2 * a]! + B.hi[2 * b]! - D <= t) continue;
+    if (A.hi[2 * a]! + B.hi[2 * b]! - D <= tol || B.hi[2 * b + 1]! + dz <= A.lo[2 * a + 1]!) continue;
     spend(budget);
-    // concave in z: narrowed down to its largest value
-    const h = (z: number) => { const [a1, a2] = radii(A, a, z), [b1, b2] = radii(B, b, z - dz); return Math.min(a2 + b2 - D, D - Math.max(0, a1 - b2, b1 - a2)); };
-    for (let i = 0; i < 40 && v - u > 1e-3 * t; i++) { const p = u + (v - u) / 3, q = v - (v - u) / 3, x = h(p), y = h(q); if (x > t || y > t) return true; if (x < y) u = p; else v = q; }
+    if (A.bend[a]! + B.bend[b]! > tol / 4) curved.push([A, a, B, b]);
+    else if (judge([A, a, B, b]) > tol) return true;
   }
-  return false;
+  return decide(curved, judge, tol, budget);
 }
 
-/** Reason why the copies of `sp` at whole numbers of the offsets D overlap; '' when none do. `sp`: the body that is repeated. */
-export function overlapReason(sp: Space, D: readonly (readonly number[])[], counts: readonly number[]): string {
+/** Reason why the copies of `sp` at whole numbers of the offsets D overlap; '' when none do. `sp`: the body that is repeated. `notes`: gets a sentence where touching and overlapping could not be told apart. */
+export function overlapReason(sp: Space, D: readonly (readonly number[])[], counts: readonly number[], notes: string[] = []): string {
   const d = sp.dim, box = spaceBox(sp), size = boxOf(sp.mesh).size, tol = 1e-6 * size, wide = box.hi.map((h, q) => h - box.lo[q]!), cand: Array<{ n: number[]; s: number[]; l: number }> = [];
   // differences of two copies, one of each opposite pair
   const walk = (i: number, n: number[], s: number[], sign: boolean): boolean => {
@@ -152,11 +234,12 @@ export function overlapReason(sp: Space, D: readonly (readonly number[])[], coun
   cand.sort((a, b) => a.l - b.l);
   const say = (c: { n: number[] }) => { const k = c.n.findIndex((x) => x !== 0), one = c.n.filter((x) => x !== 0).length === 1 && Math.abs(c.n[k]!) === 1; return one ? `the copies overlap: the offset of direction ${k + 1} is shorter than the body` : `copies overlap: the one ${c.n.map((x, i) => `${x} x direction ${i + 1}`).filter((_, i) => c.n[i] !== 0).join(' and ')} away lies partly in the same place`; };
   if (cand[0]!.l <= tol) return `two copies stand at the same place: the offsets of the array are not independent (${cand[0]!.n.map((x, i) => `${x} x direction ${i + 1}`).join(' and ')} is no move)`;
-  const budget: Budget = { pairs: 0 }, made = new Map<number, Body>();
+  const told = () => { if (budget.open) notes.push(`the copies touch along curved sides: on this mesh an overlap of up to ${Number((1e6 * budget.open).toPrecision(2))} um cannot be told from touching, and would count twice`); return ''; };
+  const budget: Budget = { pairs: 0, open: 0 }, made = new Map<number, Body>();
   if (!sp.revolve) {
     const of = (i: number) => { let b = made.get(i); if (!b) { b = body(sp.mesh, sp.inner[i]!); made.set(i, b); } return b; };
     for (const c of cand) for (let a = 0; a < sp.inner.length; a++) for (let b = 0; b < sp.inner.length; b++) if (meet(of(a), of(b), c.s, tol, budget)) return say(c);
-    return '';
+    return told();
   }
   // the axis of each outer image: upright or turned over, at (x, y), from the height t on
   const G = sp.outer.map((g) => ({ up: g.R[8]!, x: g.t[0]!, y: g.t[1]!, z: g.t[2]!, turn: g.R }));
@@ -173,5 +256,5 @@ export function overlapReason(sp: Space, D: readonly (readonly number[])[], coun
       if (far <= tol ? meet(X, Y, [0, dz], tol, budget) : ringsMeet(X, Y, dz, far, tol, budget)) return part && far > tol ? 'copies of a part of a turn can stand beside each other only where their full turns would not overlap: larger offsets' : say(c);
     }
   }
-  return '';
+  return told();
 }

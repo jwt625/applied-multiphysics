@@ -87,7 +87,7 @@
 </div>
 
 <style>
-	.inset { position: absolute; right: 90px; top: 34px; width: min(48%, 520px); height: min(52%, 320px); min-width: 260px; min-height: 200px; background: #0d0d0d; border: 1px solid var(--border); display: flex; flex-direction: column; z-index: 2; }
+	.inset { position: absolute; right: 90px; top: 34px; width: min(48%, 520px); height: min(52%, 320px); min-width: 260px; min-height: 200px; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; z-index: 2; }
 	.hd { display: flex; gap: 3px; align-items: center; padding: 2px 4px; border-bottom: 1px solid var(--line); font-size: 11px; flex-wrap: wrap; }
 	.t { color: var(--ink); margin-right: 4px; }
 	.sp { flex: 1; }

@@ -11,6 +11,7 @@
 	import { cssGradient } from '../gfx/colormaps';
 	import Tip from '../ui/Tip.svelte';
 	import TopBar from '../ui/TopBar.svelte';
+	import PlayPicker from './PlayPicker.svelte';
 	import PaneHead from '../ui/PaneHead.svelte';
 	import PaneSplitter from '../ui/PaneSplitter.svelte';
 	import Slider from '../ui/Slider.svelte';
@@ -172,10 +173,8 @@
 <Tip />
 <div class="rt">
 	<TopBar page="play">
-		<span class="t">{def.title}</span>
+		<PlayPicker current={id} />
 		<span class="tag warn" data-tip={def.caveat}>realtime fidelity</span>
-		<span class="gap"></span>
-		<div class="seg">{#each RT_KERNELS as kid}<a class="btn" class:on={kid === id} href={resolve('/play/rt/[kernel]', { kernel: kid })} aria-current={kid === id ? 'page' : undefined} data-sveltekit-reload>{kid}</a>{/each}</div>
 	</TopBar>
 	<div class="main" bind:clientWidth={mainW}>
 	<div class="cv" bind:this={box}>
@@ -234,11 +233,11 @@
 	.t { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.gap { width: 8px; flex: none; }
 	.foot .sp { flex: 1; }
-	.cv { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding-right: 84px; background: #0d0d0d; overflow: hidden; }
+	.cv { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding-right: 84px; background: var(--bg); overflow: hidden; }
 	canvas { display: block; touch-action: none; cursor: crosshair; }
 	.hide { visibility: hidden; }
 	.abs { position: absolute; }
-	.hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(13, 13, 13, 0.85); border: 1px solid var(--border); padding: 6px 10px; font-size: 12px; pointer-events: none; }
+	.hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px solid var(--border); padding: 6px 10px; font-size: 12px; pointer-events: none; }
 	.unav { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; padding: 20px; text-align: center; font-size: 11px; overflow-wrap: anywhere; }
 	.cb { position: absolute; right: 0; top: 0; bottom: 0; width: 84px; padding: 10px 6px 26px 12px; border-left: 1px solid var(--line); display: flex; flex-direction: column; font-size: 10px; color: var(--ink-2); }
 	.cb .un { font-size: 12px; color: var(--ink); margin-bottom: 10px; }

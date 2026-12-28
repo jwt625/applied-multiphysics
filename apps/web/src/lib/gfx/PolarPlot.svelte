@@ -9,7 +9,7 @@
 	import { sigmaDb } from './driven';
 	import { unitLabel } from './units';
 
-	let { phiDeg, r, unit, db = false, floorDb = 40, label, color = '#3987e5' }: {
+	let { phiDeg, r, unit, db = false, floorDb = 40, label, color = 'var(--series-1)' }: {
 		phiDeg: number[];
 		/** radial values (SI, >= 0) */
 		r: number[];
@@ -89,11 +89,11 @@
 <style>
 	.pp { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
 	svg { display: block; }
-	.g { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; }
-	.g.o { stroke: rgba(255, 255, 255, 0.22); }
-	.c { fill: rgba(57, 135, 229, 0.12); stroke-width: 1.5; }
+	.g { fill: none; stroke: var(--border); stroke-width: 1; }
+	.g.o { stroke: var(--guide); }
+	.c { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke-width: 1.5; }
 	.tl { font: 10px var(--mono); fill: var(--ink-3); }
 	.al { font: 10px var(--mono); fill: var(--ink-3); text-anchor: middle; }
-	.h { fill: none; stroke: #f2f1ec; stroke-width: 1; }
-	.tip { position: absolute; left: 4px; top: 2px; font-size: 10px; color: var(--ink); background: rgba(13, 13, 13, 0.85); padding: 0 4px; pointer-events: none; }
+	.h { fill: none; stroke: var(--ink); stroke-width: 1; }
+	.tip { position: absolute; left: 4px; top: 2px; font-size: 10px; color: var(--ink); background: color-mix(in srgb, var(--bg) 85%, transparent); padding: 0 4px; pointer-events: none; }
 </style>

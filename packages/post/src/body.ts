@@ -35,6 +35,23 @@ function sides(t: CellType): { key: number[]; parts: number[][] }[] {
 }
 const wholeCell = (t: CellType): number[][] => (t === 'tri6' ? [[0, 3, 5], [3, 1, 4], [5, 4, 2], [3, 4, 5]] : t === 'quad4' ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 2]]);
 
+/** Number of each triple of whole numbers in order of first appearance: equal triples get the same number. */
+function numbered(K: Int32Array): { id: Int32Array; n: number } {
+  const n = K.length / 3, size = 2 ** Math.ceil(Math.log2(2 * n + 2)), slot = new Int32Array(size).fill(-1), first: number[] = [], id = new Int32Array(n);
+  for (let v = 0; v < n; v++) {
+    const a = K[3 * v]!, b = K[3 * v + 1]!, c = K[3 * v + 2]!;
+    let h = Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791);
+    h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = (h ^ (h >>> 13)) & (size - 1);
+    for (;; h = (h + 1) & (size - 1)) {
+      const g = slot[h]!;
+      if (g < 0) { slot[h] = id[v] = first.length; first.push(3 * v); break; }
+      const w = first[g]!;
+      if (K[w] === a && K[w + 1] === b && K[w + 2] === c) { id[v] = g; break; }
+    }
+  }
+  return { id, n: first.length };
+}
+
 /** `on`: 1 per cell that belongs to the body (absent = all); `open`: leave out the last quarter of a full turn, to see the section. */
 export function bodySurface(sp: Space, o: { on?: Uint8Array | null; open?: boolean } = {}): BodySurface {
   if (sp.dim !== 3) throw new Error('a surface needs a 3D body');
@@ -58,19 +75,22 @@ export function bodySurface(sp: Space, o: { on?: Uint8Array | null; open?: boole
     for (let q = 0; q < 3; q++) [X[3 * n + 3 + q], X[3 * n + 6 + q]] = [X[3 * n + 6 + q]!, X[3 * n + 3 + q]!];
   };
   const middle = (c: number) => { const m = new Array<number>(d).fill(0); for (let a = 0; a < corners; a++) for (let q = 0; q < d; q++) m[q]! += N[d * C[k * c + a]! + q]! / corners; return m; };
+  const { lo, size } = spaceBox(sp), tiny = 1e-12 * size;
   const rv = sp.revolve, full = !!rv && rv.sweep > 2 * Math.PI * (1 - 1e-9), sweep = rv ? (full && o.open ? 1.5 * Math.PI : rv.sweep) : 0, closed = full && !o.open;
   const count = sp.inner.length * (rv ? sp.outer.length : 1), sidesN = seen.size * S[0]!.parts.length;
   // a section with very many sides (a thin membrane) is turned in fewer steps, down to 24 a turn; the values at the corners stay exact
   const steps = rv ? Math.max(24, Math.min(Math.max(96, rv.layers), Math.floor((MAX_BODY / (2 * count * sidesN)) * ((2 * Math.PI) / sweep)))) : 0;
   const K = rv ? Math.max(3, Math.ceil((steps * sweep) / (2 * Math.PI))) : 0, ang = (q: number) => rv!.start + (sweep * (closed && q === K ? 0 : q)) / K;
   const each = rv ? 2 * K * sidesN : sidesN;
+  // both ends of the sweep show the section: a very fine one with one triangle per cell instead of four
+  const body = on ? on.reduce((n, x) => n + (x ? 1 : 0), 0) : nc, whole = wholeCell(t), face = 2 * count * body * whole.length > MAX_BODY / 2 && t === 'tri6' ? [[0, 1, 2]] : whole;
   if (count * each > MAX_BODY * (1 + 1 / 24)) throw new Error(`the surface of this body has more than ${MAX_BODY} triangles: fewer copies or a coarser mesh. Cut planes and lines through it work`);
   for (let O = 0; O < (rv ? sp.outer.length : 1); O++) for (let I = 0; I < sp.inner.length; I++) {
     for (const [c, j] of seen.values()) {
       const m = middle(c);
       if (!rv) { const M = place(sp, O, I, m, 0); for (const T of S[j]!.parts) { for (const a of T) vert(c, a, O, I, 0); outward(M); } continue; }
       for (const [a, b] of S[j]!.parts as [number, number][]) {
-        const ra = N[2 * C[k * c + a]!]!, rb = N[2 * C[k * c + b]!]!, tiny = 1e-12 * spaceBox(sp).size;
+        const ra = N[2 * C[k * c + a]!]!, rb = N[2 * C[k * c + b]!]!;
         if (ra <= tiny && rb <= tiny) continue;   // on the axis
         for (let q = 0; q < K; q++) {
           const p0 = ang(q), p1 = ang(q + 1), M = place(sp, O, I, m, rv.start + (sweep * (q + 0.5)) / K);
@@ -82,36 +102,46 @@ export function bodySurface(sp: Space, o: { on?: Uint8Array | null; open?: boole
     // the section itself at both ends of the sweep
     if (rv && !closed) for (const [e, inside] of [[0, 0.5], [K, K - 0.5]] as const) for (let c = 0; c < nc; c++) if (!on || on[c]) {
       const M = place(sp, O, I, middle(c), rv.start + (sweep * inside) / K);
-      for (const T of wholeCell(t)) { for (const a of T) vert(c, a, O, I, ang(e)); outward(M); }
+      for (const T of face) { for (const a of T) vert(c, a, O, I, ang(e)); outward(M); }
     }
   }
   // corners that lie at one place; the shift keeps round coordinates away from the borders of the grid
-  const { lo, size } = spaceBox(sp), h = 1e-7 * size, ids = new Map<string, number>(), n = cell.length, id = new Int32Array(n);
-  for (let v = 0; v < n; v++) { const key = [0, 1, 2].map((q) => Math.floor((X[3 * v + q]! - lo[q]!) / h + 0.3183)).join(); let g = ids.get(key); if (g === undefined) ids.set(key, (g = ids.size)); id[v] = g; }
+  const h = 1e-7 * size, n = cell.length;
+  const { id, n: nId } = numbered(Int32Array.from({ length: 3 * n }, (_, i) => Math.floor((X[i]! - lo[i % 3]!) / h + 0.3183)));
   // a triangle that is there twice lies between two images
-  const twice = new Map<string, number>(), tkey = (v: number) => [id[v]!, id[v + 1]!, id[v + 2]!].sort((a, b) => a - b).join();
-  if (count > 1) for (let v = 0; v < n; v += 3) { const q = tkey(v); twice.set(q, (twice.get(q) ?? 0) + 1); }
+  const tri = count > 1 ? numbered(Int32Array.from({ length: n }, (_, v) => id[v]!)
+    .map((_, v) => { const q = v - (v % 3), a = id[q]!, b = id[q + 1]!, c = id[q + 2]!, p = Math.min(a, b, c), r = Math.max(a, b, c); return v % 3 === 0 ? p : v % 3 === 1 ? a + b + c - p - r : r; })) : null;
+  const twice = tri && new Int32Array(tri.n);
+  if (tri) for (const g of tri.id) twice![g]!++;
   const keep: number[] = [];
-  for (let v = 0; v < n; v += 3) if (count === 1 || twice.get(tkey(v)) === 1) keep.push(v);
+  for (let v = 0; v < n; v += 3) if (!tri || twice![tri.id[v / 3]!] === 1) keep.push(v);
   const nT = keep.length, V = Int32Array.from({ length: 3 * nT }, (_, i) => keep[Math.floor(i / 3)]! + (i % 3)), tn = new Float64Array(3 * nT), domain = new Int32Array(nT), len = new Float64Array(nT);
-  const uses = new Map<number, number[]>();
+  // the triangles at each place: from[p] to from[p + 1] in `uses`
+  const from = new Int32Array(nId + 1), uses = new Int32Array(3 * nT);
+  for (const v of V) from[id[v]! + 1]!++;
+  for (let p = 0; p < nId; p++) from[p + 1]! += from[p]!;
+  const next = from.slice();
   keep.forEach((v, j) => {
     const g = cross3(at(v), at(v + 1), at(v + 2));
     tn.set(g, 3 * j); len[j] = Math.hypot(...g) || 1; domain[j] = mesh.cells.domain[cell[v]!]!;
-    for (let q = 0; q < 3; q++) { const l = uses.get(id[v + q]!); if (l) l.push(j); else uses.set(id[v + q]!, [j]); }
+    for (let q = 0; q < 3; q++) uses[next[id[v + q]!]!++] = j;
   });
   const cosC = Math.cos((35 * Math.PI) / 180), cosOf = (a: number, b: number) => (tn[3 * a]! * tn[3 * b]! + tn[3 * a + 1]! * tn[3 * b + 1]! + tn[3 * a + 2]! * tn[3 * b + 2]!) / (len[a]! * len[b]!);
-  const normal = new Float32Array(9 * nT), rim = new Map<string, number[]>();
+  const normal = new Float32Array(9 * nT), ends = new Int32Array(9 * nT);
   for (let j = 0; j < nT; j++) for (let q = 0; q < 3; q++) {
-    const s = [0, 0, 0], v = V[3 * j + q]!, w = V[3 * j + ((q + 1) % 3)]!;
-    for (const m of uses.get(id[v]!)!) if (cosOf(j, m) >= cosC) for (let a = 0; a < 3; a++) s[a]! += tn[3 * m + a]!;
+    const s = [0, 0, 0], v = id[V[3 * j + q]!]!, w = id[V[3 * j + ((q + 1) % 3)]!]!, e = from[v + 1]!;
+    for (let u = from[v]!, m = uses[u]!; u < e; m = uses[++u]!) if (cosOf(j, m) >= cosC) for (let a = 0; a < 3; a++) s[a]! += tn[3 * m + a]!;
     const l = Math.hypot(...s) || 1;
     for (let a = 0; a < 3; a++) normal[9 * j + 3 * q + a] = s[a]! / l;
-    const key = id[v]! < id[w]! ? `${id[v]},${id[w]}` : `${id[w]},${id[v]}`, e = rim.get(key);
-    if (e) e.push(j); else rim.set(key, [3 * j + q, 3 * j + ((q + 1) % 3), j]);
+    ends[9 * j + 3 * q] = Math.min(v, w); ends[9 * j + 3 * q + 1] = Math.max(v, w);
   }
-  const edges: number[] = [];
-  for (const [a, b, ...T] of rim.values()) if (T.length !== 2 || domain[T[0]!] !== domain[T[1]!] || cosOf(T[0]!, T[1]!) < cosC) edges.push(a!, b!);
+  // sides of the drawn triangles: the first one, the second one, and how many share it
+  const rim = numbered(ends), R0 = new Int32Array(rim.n).fill(-1), R1 = new Int32Array(rim.n), RN = new Int32Array(rim.n), edges: number[] = [];
+  rim.id.forEach((g, i) => { if (!RN[g]!++) R0[g] = i; else if (RN[g] === 2) R1[g] = i; });
+  for (let g = 0; g < rim.n; g++) {
+    const i = R0[g]!, a = Math.floor(i / 3), b = Math.floor(R1[g]! / 3);
+    if (RN[g] !== 2 || domain[a] !== domain[b] || cosOf(a, b) < cosC) edges.push(i, 3 * a + ((i + 1) % 3));
+  }
   const m = V.length, x = new Float64Array(d * m), Xo = new Float64Array(3 * m), ref = new Float64Array(3 * m), pick = (L: number[]) => Int32Array.from(V, (v) => L[v]!);
   for (let i = 0; i < m; i++) {
     const v = V[i]!, c = cell[v]!, a = node[v]!, g = C[k * c + a]!;

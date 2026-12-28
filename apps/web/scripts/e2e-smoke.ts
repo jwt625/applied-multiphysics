@@ -17,6 +17,8 @@
 //             have no result, and one that cannot start leaves no finished steps.
 //   view      the model is drawn as large as after Fit when the graphics pane was hidden by the phone tabs, after a turn of the
 //             phone and beside a hidden panel, before and after a solve; a zoom of the visitor stays.
+//   toolbar   no control of the view toolbar moves, comes or goes with the mode, a solve or the model (2D, axisymmetric, 3D);
+//             in a long tree no add button stands at the scroll bar; the row menu adds, deletes and one Undo takes it back.
 //   strip     hidden panels share one strip in every mix; the model list folds and does not load the open model again
 //   menus     the panel stays as the visitor left it, sections of a page fold in place; one row of cards per section with Expand and Collapse; the examples tree beside the cards: a click scrolls and stays on the page, the section in view is marked,
 //             the filter applies to both; folded in the workbench, as left on return, with the old scroll position. The
@@ -41,7 +43,7 @@
 // --part i/n runs one of n parts (e2e-parts.ts): the sims files left by --only and --skip-3d are dealt out in turn, and
 // so are the interface checks (landing, controls, panels, strip, menus per window width); the Play checks run in part 1.
 // The n parts together are the full run. --skip-ui leaves out the interface checks, --skip-play --skip-sims all others.
-// --quick runs only landing, controls and the menus at 390 px (CI job).
+// --quick runs only landing, controls, toolbar and the menus at 390 px (CI job).
 // --cpu 4 slows the page down four times (Chromium's throttling), for faults that only slow machines show.
 // --skip-3d leaves out the sims files and Play routes whose catalog dimension is 3D.
 // Browser: AMP_CHROME, else the newest chromium_headless_shell-* under PLAYWRIGHT_BROWSERS_PATH or the ms-playwright
@@ -539,7 +541,7 @@ async function checkView(b: Browser) {
 	const { fails, info, on, need, open, compute } = panelKit(b);
 	/** share of the canvas that is drawn on, once an eased fit (380 ms) is over */
 	const share = async (p: Page) => { await p.waitForTimeout(900); await drawn(p); const c = await canvasStats(p); if ('error' in c) throw new Error(c.error); return c.fracNonBg; };
-	const press = (p: Page, name: string) => p.locator('section.graphics button').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) }).first().click({ timeout: 10000 });
+	const press = (p: Page, name: string) => p.locator(`section.graphics button[aria-label="${name}"]`).first().click({ timeout: 10000 });
 	const tab = (p: Page, name: string) => p.locator('.mob button').filter({ hasText: name }).click({ timeout: 10000 });
 	const away = async (p: Page) => { await tab(p, 'Settings'); await drawn(p); await p.waitForTimeout(500); await tab(p, 'Graphics'); };
 	const turn = async (p: Page) => { await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(1300); await p.setViewportSize({ width: 390, height: 844 }); };
@@ -548,7 +550,7 @@ async function checkView(b: Browser) {
 	/** the share now, and after Fit */
 	const asFitted = async (p: Page, what: string) => {
 		const got = await share(p);
-		await press(p, 'Fit');
+		await press(p, 'Zoom to fit');
 		const want = await share(p);
 		(seen[what] = [got, want]).forEach((x, i, a) => (a[i] = Number(x.toFixed(4))));
 		need(want > 0.01 && near(got, want), `${what}: ${(100 * got).toFixed(2)} % of the canvas is drawn on, after Fit ${(100 * want).toFixed(2)} %`);
@@ -588,6 +590,68 @@ async function checkView(b: Browser) {
 		await asFitted(p, 'kirsch-plate, Settings shown at 1440');
 	});
 	record('view', 'graphics pane hidden and shown', fails, [], { ...info, seen });
+}
+
+/** The toolbar of the view is the same everywhere, and the tree can be worked by hand (DevLog-088). */
+async function checkToolbar(b: Browser) {
+	const { fails, info, on, need, open, compute } = panelKit(b);
+	const places = (p: Page) => p.locator('.bars').evaluate((bar) => [...bar.querySelectorAll('button, select, input')].map((e, i) => { const q = e.getBoundingClientRect(); return `${i} ${(e.getAttribute('aria-label') ?? e.tagName).split(':')[0]!.replace(/^(Heat flux|Magnetic field) lines$/, 'Field lines')} ${[q.x, q.y, q.width, q.height].map(Math.round)}`; }));
+	let first: string[] | null = null;
+	const same = async (p: Page, what: string) => {
+		await drawn(p); await p.waitForTimeout(150);
+		const now = await places(p), was = (first ??= now);
+		const moved = now.length === was.length ? now.filter((x, i) => x !== was[i]) : [`${was.length} controls, now ${now.length}`];
+		need(now.length > 20 && !moved.length, `toolbar of ${what}: ${moved.slice(0, 3).join('; ')}`);
+	};
+	/** a plot on a derived dataset is on the screen */
+	const derived = async (p: Page, id: string, dataset: string) => {
+		await p.waitForFunction((d) => { const w = (window as unknown as { __ampWorkbench: { session: { model: { data: { results: { plots: Array<{ id: string; data: string }> } } } } } }).__ampWorkbench; const shown = (document.querySelector('.bars select[aria-label="Plot"]') as HTMLSelectElement | null)?.value; return w.session.model.data.results.plots.find((g) => g.id === shown)?.data === d && !!document.querySelector('.gfx canvas') && !document.querySelector('.gfx .err'); }, dataset, { timeout: 15000 * TS }).catch(() => need(false, `toolbar of ${id}: no plot on the dataset ${dataset}`));
+		await same(p, `${id}, plot on ${dataset}`);
+	};
+	const button = (p: Page, name: string) => p.locator('.bars').getByRole('button', { name, exact: true });
+	for (const id of ['kirsch-plate', 'cylinder-cavity-axisym', 'layered-cantilever-bending']) await on(1440, `toolbar of ${id}`, async (p) => {
+		await open(p, id);
+		for (const solved of [false, true]) {
+			if (solved) await compute(p);
+			for (const m of ['geometry', 'mesh', 'results']) {
+				await p.evaluate((x) => (window as unknown as W).__ampWorkbench.setMode(x), m);
+				await same(p, `${id}, ${m}${solved ? ', solved' : ''}`);
+			}
+		}
+		// plots on datasets of the model: a revolved body made by its button, a mirrored and a repeated one
+		if (id === 'cylinder-cavity-axisym') {
+			const press = async () => { await button(p, 'Revolve').click(); await p.keyboard.press('Escape'); }, pressed = () => button(p, 'Revolve').getAttribute('aria-pressed'), sets = () => p.evaluate(() => JSON.stringify((window as unknown as W).__ampWorkbench.session.model.data.results));
+			const was = await sets();
+			await press();
+			await derived(p, id, 'rev1');
+			need((await pressed()) === 'true', `${id}: Revolve is not shown as pressed`);
+			await press();
+			await same(p, `${id}, Revolve off`);
+			need((await pressed()) === 'false' && (await sets()) === was, `${id}: Revolve off does not bring the results back`);
+		}
+		if (id === 'kirsch-plate') {
+			await p.evaluate(() => { const m = (window as unknown as W).__ampWorkbench.session.model, data = m.data.results.datasets[0].id, plot = (n: string) => ({ op: 'add', path: '/results/plots/-', value: { id: `${n}_map`, type: 'plot2d', data: n, items: [{ id: `s_${n}`, type: 'surface', expr: 'solid.mises' }] } }); return m.apply([{ op: 'add', path: '/results/datasets/-', value: { id: 'all', type: 'mirror', data, planes: [{ normal: [1, 0] }, { normal: [0, 1] }] } }, plot('all'), { op: 'add', path: '/results/datasets/-', value: { id: 'row', type: 'array', data, copies: [2], offsets: [['1 m', '0 m']] } }, plot('row')], 'test'); });
+			for (const n of ['all', 'row']) { await p.locator('.bars select[aria-label="Plot"]').selectOption(`${n}_map`); await derived(p, id, n); }
+			need((await button(p, 'Repeat cells').getAttribute('aria-pressed')) === 'true', `${id}: Repeat cells is not shown as pressed`);
+		}
+	});
+	await on(1440, 'tree', async (p) => {
+		await p.setViewportSize({ width: 1440, height: 560 });
+		await open(p, 'layered-cantilever-bending');
+		const g = await p.locator('[role=tree]').evaluate((tree) => { const box = tree.parentElement!, q = box.getBoundingClientRect(); return { long: box.scrollHeight > box.clientHeight + 40, left: q.right - Math.max(...[...tree.querySelectorAll('button.add')].map((e) => e.getBoundingClientRect().right)), small: Math.min(...[...tree.querySelectorAll('button.add')].map((e) => Math.min(e.clientWidth, e.clientHeight))) }; });
+		need(g.long && g.left >= 15 && g.small >= 20, `tree: ${JSON.stringify(g)} (an add button is at the scroll bar or under 20 px)`);
+		const row = (x: string) => p.locator(`[role=treeitem][data-row="${x}"]`), n = () => p.locator('[role=treeitem][data-row^="/geometry/features/"]').count(), was = await n();
+		await row('/geometry').click({ button: 'right' });
+		await p.getByRole('menuitem', { name: 'Add', exact: true }).click();
+		await p.getByRole('menuitem', { name: 'rect', exact: true }).click();
+		await p.waitForFunction((k) => document.querySelectorAll('[role=treeitem][data-row^="/geometry/features/"]').length === k, was + 1, { timeout: 5000 });
+		await p.locator('[role=tree]').focus();
+		await p.keyboard.press('Shift+F10'); await p.keyboard.press('End'); await p.keyboard.press('Enter');
+		await p.waitForFunction((k) => document.querySelectorAll('[role=treeitem][data-row^="/geometry/features/"]').length === k, was, { timeout: 5000 });
+		await p.getByRole('button', { name: 'Undo', exact: true }).click();
+		await p.waitForFunction((k) => document.querySelectorAll('[role=treeitem][data-row^="/geometry/features/"]').length === k, was + 1, { timeout: 5000 });
+	});
+	record('toolbar', 'view toolbar and tree', fails, [], info);
 }
 
 async function checkPanels(b: Browser) {
@@ -1315,8 +1379,8 @@ try {
 	const sampler = new Sampler();
 	const first = PART.i === 1;
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
-	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkPanels, checkView, checkStrip, ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
-	if (!A['skip-ui'] && !ONLY) for (const f of A.quick ? [ui[0]!, ui[1]!, ui.at(-1)!] : inPart(ui, PART)) await f(browser);
+	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkStrip, ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
+	if (!A['skip-ui'] && !ONLY) for (const f of A.quick ? [ui[0]!, ui[1]!, ui[2]!, ui.at(-1)!] : inPart(ui, PART)) await f(browser);
 	const is3d = (id: string) => mods.catalog.find((e) => e.id === id)?.dimension === '3D';
 	const keep = (id: string) => (!ONLY || ONLY.includes(id)) && !(A['skip-3d'] && is3d(id));
 	if (first && !A['skip-play'] && !A.quick) for (const id of [...mods.heroes].sort()) if (keep(id)) await checkPlay(browser, id, sampler);

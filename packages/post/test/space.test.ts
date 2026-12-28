@@ -174,6 +174,9 @@ test('surface of a body: closed, turned outward, encloses the volume; the faces 
   // many copies are turned in fewer steps, down to 24 a turn; what is still too much is refused
   const many = bodySurface(buildSpace(rz(), [TURN, { type: 'array', copies: [90], offsets: [[3, 0, 0]] }])), nT = many.domain.length;
   assert.ok(nT > 100_000 && nT <= MAX_BODY, `${nT}`);
+  // a very fine section: one triangle per cell where the sweep starts and ends, and the body is still closed
+  const fine = flux(buildSpace(rz(40, 40), [TURN, { type: 'array', copies: [8], offsets: [[3, 0, 0]] }]), { open: true });
+  near(fine.v, 8 * 0.75 * 0.5 * 96 * Math.sin((2 * Math.PI) / 96) * 2, 1e-12); assert.ok(fine.b.domain.length <= MAX_BODY);
   assert.throws(() => bodySurface(buildSpace(rz(), [TURN, { type: 'array', copies: [30, 30], offsets: [[3, 0, 0], [0, 3, 0]] }])), /triangles/);
 });
 

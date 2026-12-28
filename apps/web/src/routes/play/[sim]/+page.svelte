@@ -31,7 +31,7 @@
 	.shell { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto minmax(0, 1fr); background: var(--bg); }
 	.hd { grid-column: 1 / 3; }
 	.tb { height: var(--ctl); }
-	.cv { background: #0d0d0d; display: flex; align-items: center; justify-content: center; }
+	.cv { background: var(--bg); display: flex; align-items: center; justify-content: center; }
 	.side { background: var(--surface); border-left: 1px solid var(--line); }
 	.spin { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: r 0.8s linear infinite; }
 	@keyframes r { to { transform: rotate(360deg); } }

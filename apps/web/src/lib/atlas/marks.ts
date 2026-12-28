@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Colour and mark of a category: the eight series colours of the app in their order; from the ninth category on the
 // colours repeat with another mark shape. Status is the fill (filled, hollow, crossed) and the line pattern.
+import { token } from '../ui/palette.ts';
 import type { Row, Status } from './types.ts';
 
 export type Shape = 0 | 1 | 2 | 3;
 export interface Mark { key: string; color: string; shape: Shape }
-export const SIM_COLOR = '#f2f1ec';
+export const SIM_COLOR = 'var(--ink)';
 export const DASH: Record<Status, number[]> = { measured: [], calculated: [7, 4], quoted: [1.5, 3] };
 
 /** Categories by number of rows, most first. */
@@ -22,7 +23,7 @@ export function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number, sh
 	else if (shape === 2) { ctx.moveTo(x, y - r * 1.2); ctx.lineTo(x + r * 1.15, y + r * 0.85); ctx.lineTo(x - r * 1.15, y + r * 0.85); ctx.closePath(); }
 	else { ctx.moveTo(x, y - r * 1.3); ctx.lineTo(x + r * 1.3, y); ctx.lineTo(x, y + r * 1.3); ctx.lineTo(x - r * 1.3, y); ctx.closePath(); }
 	ctx.lineWidth = 1.4;
-	ctx.fillStyle = status === 'measured' ? color : '#0d0d0d';
+	ctx.fillStyle = status === 'measured' ? color : token('--bg');
 	ctx.strokeStyle = color;
 	ctx.fill();
 	ctx.stroke();

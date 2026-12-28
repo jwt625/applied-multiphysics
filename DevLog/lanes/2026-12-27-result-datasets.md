@@ -43,3 +43,5 @@ cut plane and of a revolved body, width 390 px, sweep animation.
 
 The meshes of the compared models differ. The port of three cells sends the same power as that of one, so its field is lower by the
 square root of three; the comparison takes that out.
+
+2026-12-27 17:03 PST: merged with the new toolbar and the four points of the second audit; list and times in DevLog-087, last section.

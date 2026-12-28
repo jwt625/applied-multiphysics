@@ -95,6 +95,9 @@ together (periodic faces with an array, axial symmetry with a revolution).
 - On derived datasets: arrows, streamlines, lines, markers, points, slices and isosurfaces are refused; no probe by a click on a
   3D body, no selection or hiding of parts, no saved camera.
 - Faces of curved 3D elements are drawn as 4 flat triangles each; values at the corners are exact, between them linear.
+- A section with more than 25,000 quadratic triangles (all copies together) is drawn with one flat triangle per cell on its two
+  cut faces instead of four.
+- Overlap of curved bodies that the mesh cannot tell from touching is allowed with a note.
 - Values on a `join` and on anything built on one.
 - Copies of a revolved body whose axis is turned by a slanted mirror plane are refused: their overlap is not tested.
 - A cut line exactly along a border may read one side on one stretch and the other side on the next; the note says so.
@@ -103,3 +106,16 @@ together (periodic faces with an array, axial symmetry with a revolution).
 
 - Pictures (time shown in the graphics corner, per frame): 0.2 to 7.6 ms.
 - Work on the branch: 14:30 to about 15:20 PST by one agent. Tokens: N/A (not visible to the agent).
+
+## With the new toolbar, 2026-12-27 17:03 PST
+
+- The three shortcuts are fixed controls of the group Copies (DevLog-088): always there, grey with a reason, pressed when active.
+- One way to revolve: the dataset. Play uses it on a copy of the model, nothing is written to the model. The revolution that lived
+  in the viewer only is gone; its cases (values per cell, jumps between cells, unsolved parts) are tests of the dataset now.
+- Second audit, four points: thin overlaps of curved bodies refused by halving the cells, or a note when undecided; a second
+  click after Undo uses the plot that is there; a plane through 8 copies of 3072 strongly bent cells: integral 8.3 s to 0.9 s, picture
+  0.6 s to 0.12 s, same accuracy; one sentence about |u.x| over a full turn in the "i" text of evaluations.
+- Found while looking at Play: the body of a section with 115,200 cells took 25 s to build, now 1.6 s (box of the mesh taken once,
+  number keys instead of text; same geometry). Values of the section were scaled for another unit while the worker was busy after
+  switching Revolve off; the section now always asks in its own unit.
+- Looked at: animation on the revolved egg, the mirrored bar and the second study of the steel shell at 1440 and 390 px.
