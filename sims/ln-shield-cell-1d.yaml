@@ -4,10 +4,13 @@
 # two to six layers over the film, elements in the block 0.12 to 0.065 um, added up; the sum is good to about 0.3 %, for the second wave to 2 %. On the
 # mesh of this file the 14 frequencies are 0 to 3.5 % above that limit, half of them less than 1 %, the second wave at the zone
 # edge 5 %: the lowest waves bend and twist the thin link. Edges of the gap: 0.9 % and 0.5 % too high.
+# Zone centre (own runs 2026-12-28, this mesh): from wavevector 0 to 0.004 pi/a along the row 0.959 moves to 0.980 GHz and 3.466 to 3.641 GHz.
+# Constants: with the sets of Warner 1967 and Smith and Welsh 1971 (alternatives in the material file, C and e together) for Ogi 2002
+# the frequencies at both ends of the path move by 0.2 to 1.8 % and by -0.1 to 1.1 %; permittivity and density kept.
 schema: amp-spec/0
 id: ln-shield-cell-1d
 title: Lithium niobate shield tether, bands along the row
-description: "One period of a row of 0.65 um lithium niobate blocks on 50 nm links, etched from a 300 nm film: the walls lean by 11 and 14 degrees, so everything is wider at the bottom. Between 1.58 and 2.31 GHz (limit of fine meshes; 1.60 and 2.32 GHz on this one) no wave travels along the row, which keeps vibrations of a device from leaking through its tethers. Bands from the zone centre to its edge, and the shapes above and below the gap over five periods."
+description: "One period of a row of 0.65 um lithium niobate blocks on 50 nm links, etched from a 300 nm film: the walls lean by 11 and 14 degrees, so everything is wider at the bottom. Between 1.58 and 2.31 GHz (limit of fine meshes; 1.60 and 2.32 GHz on this one) no wave travels along the row, which keeps vibrations of a device from leaking through its tethers. Bands from the zone centre to its edge, and the shapes above and below the gap over five periods. The electric potential repeats from cell to cell, as in an endless crystal, so no mean electric field builds up at zero wavevector. In a long wave such a field can exist, and the bands that carry it then lie higher: two of the 14, by 2 and 5 percent. Published sets of lithium niobate constants differ, which moves the frequencies by up to 2 percent, most of them by about 1 percent or less."
 params:
   a: {value: 1, unit: um, description: period along y}
   w_block: {value: 0.65, unit: um, description: width of the block at the upper face}
@@ -135,4 +138,4 @@ assumptions:
   - {text: "Endless row of equal cells; no loss, the air carries the electric field and no sound", paths: [physics.solid]}
   - {text: "The walls are plane and meet in sharp edges; etching leaves small radii, which this cell does not have", paths: [geometry]}
   - {text: "The outer faces of the air box carry no charge", paths: [physics.es]}
-  - {text: "At the zone centre the field has no mean value along the periodic directions; bands whose motion polarises the whole cell can jump there", paths: [studies]}
+  - {text: "The electric potential repeats from cell to cell; at the zone centre the field has no mean value along the periodic directions, and the bands whose motion polarises the whole cell jump there", paths: [studies]}
