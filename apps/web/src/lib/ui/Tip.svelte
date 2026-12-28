@@ -1,12 +1,18 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
-	// One tooltip for the page: any element with data-tip shows it after 250 ms under the pointer, and at once when the
-	// keyboard moves the focus to it (details live in tooltips, s.6). Escape, a click or the next key hides it.
-	// On plain text, where a press does nothing else, a tap or click pins it (popover.ts): a finger has no hover.
+	// One tooltip for the page: any element with data-tip shows it after 1 s under the pointer when it is a control (a name
+	// is no help to someone who is already pressing it), after 250 ms on plain text, and at once when the keyboard moves
+	// the focus to it. From one control straight to the next while a tip is open: no wait. Escape, a click or the next key
+	// hides it; after a click it stays away until the pointer has left the control. On plain text, where a press does nothing else, a tap or click pins it (popover.ts): a finger has no
+	// hover. On a control a long press shows it and does not press the control.
 	import { onMount } from 'svelte';
 	import { follow, keepOpen, onTap } from './popover.ts';
 	/** a press on these does something of its own, so it opens no tip; data-acts marks what the page makes clickable without a role */
 	const ACTS = 'button, a, input, select, textarea, label, summary, tr[tabindex], [data-acts], [role=button], [role=option], [role=treeitem], [role=tab], [role=slider], [role=separator], [role^=menuitem]';
+	const ENDS = ['pointerup', 'pointercancel', 'pointermove'] as const;
+	const WAIT = 1000, WAIT_TEXT = 250, NEXT = 300, HOLD = 500;
+	/** a tip on a control: its own data-tip, or that of the frame around a button or a list (Tool.svelte, GfxToolbar.svelte) */
+	const control = (a: Element) => !!a.closest(ACTS) || !!a.querySelector(':scope > :is(button, select, input)');
 	let text = $state('');
 	let pinned = $state(false);
 	let anchor = $state.raw<Element | null>(null);
@@ -30,8 +36,12 @@
 			if (described?.getAttribute('aria-describedby') === 'amp-tip') described.removeAttribute('aria-describedby');
 			described = null;
 		};
+		/** when a tip was last open under the pointer */
+		let lastOpen = -Infinity;
 		/** tips shown so far */
 		let shown = 0;
+		/** just pressed: silent until the pointer has left it and come back */
+		let pressed: Element | null = null;
 		const show = (a: Element) => {
 			const t = a.getAttribute('data-tip') ?? '';
 			if (!t) return;
@@ -42,10 +52,14 @@
 		const over = (e: PointerEvent) => {
 			if (e.pointerType === 'touch') return;
 			const a = (e.target as Element | null)?.closest?.('[data-tip]') ?? null;
+			if (a && a === pressed) return;
+			pressed = null;
 			if (a === cur || (pinned && (!a || a === anchor))) return;
 			cur = a;
+			if (text) lastOpen = e.timeStamp;
+			const next = e.timeStamp - lastOpen < NEXT;
 			clear();
-			if (a) timer = window.setTimeout(() => show(a), 250);
+			if (a) { const c = control(a); if (c && next) show(a); else timer = window.setTimeout(() => show(a), c ? WAIT : WAIT_TEXT); }
 		};
 		const focus = (e: FocusEvent) => {
 			if (!keyboard) return;
@@ -60,7 +74,21 @@
 		// the focus also leaves an element while the page removes it; no state may change at that moment
 		const out = () => { const n = shown; queueMicrotask(() => { if (n === shown && !pinned) hide(); }); };
 		// a pinned tip closes by the rules of popover.ts
-		const down = () => { keyboard = false; if (!pinned) hide(); };
+		const down = (e: PointerEvent) => {
+			keyboard = false;
+			lastOpen = -Infinity;
+			if (!pinned) hide();
+			const on = (e.target as Element | null)?.closest?.('[data-tip]') ?? null;
+			pressed = on && control(on) ? on : null;
+			const a = e.pointerType === 'mouse' ? null : ((e.target as Element | null)?.closest?.('[data-tip]') ?? null);
+			if (!a || !control(a) || a.closest('[role=treeitem], input, select, textarea')) return;
+			const x = e.clientX, y = e.clientY;
+			// the click that ends a long press does not press the control
+			const swallow = (q: Event) => { q.preventDefault(); q.stopPropagation(); };
+			const hold = window.setTimeout(() => { show(a); document.addEventListener('click', swallow, { capture: true, once: true }); }, HOLD);
+			const end = (q: PointerEvent) => { if (q.type === 'pointermove' && Math.hypot(q.clientX - x, q.clientY - y) < 10) return; clearTimeout(hold); if (q.type !== 'pointermove') setTimeout(() => document.removeEventListener('click', swallow, true), 50); for (const k of ENDS) document.removeEventListener(k, end, true); };
+			for (const k of ENDS) document.addEventListener(k, end, true);
+		};
 		const key = () => { keyboard = true; if (!pinned) hide(); };
 		const offTap = onTap((_, from) => {
 			const a = from?.closest('[data-tip]') ?? null;
@@ -81,6 +109,6 @@
 {#if text}<div class="tip" class:pinned id="amp-tip" role="tooltip" bind:this={el} style={pos}>{text}</div>{/if}
 
 <style>
-	.tip { position: fixed; z-index: 1000; max-width: min(336px, calc(100vw - 8px)); padding: 4px 6px; background: var(--pop); color: var(--ink); border: 1px solid var(--border); font-size: 11px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+	.tip { position: fixed; z-index: 1100; max-width: min(336px, calc(100vw - 8px)); padding: 4px 6px; background: var(--pop); color: var(--ink); border: 1px solid var(--border); font-size: 11px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; box-shadow: 0 2px 8px var(--shadow); }
 	.tip.pinned { overflow: auto; pointer-events: auto; user-select: text; }
 </style>

@@ -7,9 +7,9 @@ export function lengthUnit(size: number): { unit: string; f: number } {
 	return { unit: 'm', f: 1 };
 }
 
-const PALETTE = ['#5b7fa6', '#8a6e9e', '#5f9a7f', '#a68b5b', '#9e6e6e', '#6e8f9e', '#7f8a5b', '#9e7f6e', '#6e6e9e', '#5b9a9a'];
+const BODIES = 10;
 export function domainColors(n: number): string[] {
-	return Array.from({ length: n }, (_, i) => PALETTE[i % PALETTE.length]!);
+	return Array.from({ length: n }, (_, i) => token(`--body-${(i % BODIES) + 1}`));
 }
 
 const SUP: Record<string, string> = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
@@ -28,4 +28,5 @@ export function unitLabel(u: string | null | undefined): string {
 export function quantityLabel(text: string): string {
 	const m = /^([-+]?[\d.]+(?:[eE][-+]?\d+)?)\s+([A-Za-z][^\s]*)$/.exec(text.trim());
 	return m ? `${m[1]} ${unitLabel(m[2])}` : text;
-}
+}import { token } from '../ui/palette.ts';
+

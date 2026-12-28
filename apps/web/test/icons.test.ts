@@ -71,7 +71,7 @@ test('model tree: every type of the model format has its icon, or is named here 
 		for (const t of new Set(list)) if (!Object.hasOwn(I.TREE_TYPES[g as keyof typeof groups], t)) without.push(`${g} ${t}`);
 	}
 	for (const t of types('physics')) if (!Object.hasOwn(I.PHYSICS, t)) without.push(`physics ${t}`);
-	assert.deepEqual(without.sort(), ['bc external-field', 'bc normal-velocity', 'bc pmc', 'bc return-conductor', 'bc scattering', 'bc superconducting-film', 'dataset array', 'dataset join', 'dataset mirror', 'evaluation measure', 'plot arrow', 'plot height', 'plot streamline']);
+	assert.deepEqual(without.sort(), ['bc external-field', 'bc normal-velocity', 'bc pmc', 'bc return-conductor', 'bc scattering', 'bc superconducting-film', 'dataset join', 'evaluation measure', 'plot arrow', 'plot height', 'plot streamline']);
 	for (const n of [...Object.values(I.TREE_TYPES).flatMap((g) => Object.values(g).flat()), ...Object.values(I.TREE_HEADS), ...Object.values(I.TREE_OTHER)]) assert.ok(I.ICONS.includes(n), n);
 });
 

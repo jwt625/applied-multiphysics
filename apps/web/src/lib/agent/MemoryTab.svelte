@@ -71,6 +71,6 @@
 	.f.sel { background: var(--sel); color: var(--ink); }
 	textarea { flex: 1; min-height: 0; resize: none; border: 0; font-size: 11px; padding: 6px; }
 	.l { padding: 0 6px; white-space: pre-wrap; }
-	.ag { color: #e0b05a; }
+	.ag { color: var(--ink); }
 	@media (max-width: 760px) { .mt { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(80px, auto); overflow: auto; } }
 </style>

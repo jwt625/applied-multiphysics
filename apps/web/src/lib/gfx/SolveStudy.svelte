@@ -10,4 +10,4 @@
 </script>
 
 {#if text}<div class="na" data-tip={label}>{notSolvedText(study)}</div>{/if}
-<button disabled={busy} onclick={() => { s.study = study; s.requestCompute(); }} data-tip={`Chooses study '${study}' and computes it; the results shown now are replaced`}>{busy ? 'computing...' : 'Solve this study'}</button>
+<button disabled={busy} onclick={() => { s.study = study; s.requestCompute(); }} data-tip={`Compute study ${study}`}>{busy ? 'computing...' : 'Solve this study'}</button>

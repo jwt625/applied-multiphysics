@@ -4,6 +4,7 @@
 	// the value the simulations use is white and on top. Colours as in the line plots of the workbench.
 	// Zoom: drag a box or along one axis, wheel over an axis (with Ctrl or Cmd in the drawing), pinch; Shift and drag
 	// moves; double click shows all. A drag is not a click. The rules are in results/plot-zoom.ts.
+	import { paint, token } from '../ui/palette';
 	import { onMount } from 'svelte';
 	import { atPixel, axisTicks, clipLine, dragBox, dragMode, limit, regionAt, shift, toPixel, toScale, wheelFactor, zoomAt, type Mode, type Range } from '../results/plot-zoom';
 	import { DASH, drawMark, SIM_COLOR, type Mark } from './marks';
@@ -79,7 +80,7 @@
 
 	function draw() {
 		if (!canvas) return;
-		const dpr = devicePixelRatio || 1, css = (n: string) => getComputedStyle(box).getPropertyValue(n).trim() || '#888';
+		const dpr = devicePixelRatio || 1, css = (n: string) => getComputedStyle(box).getPropertyValue(n).trim() || token(n);
 		canvas.width = Math.round(width * dpr);
 		canvas.height = Math.round(height * dpr);
 		const ctx = canvas.getContext('2d')!;
@@ -100,7 +101,7 @@
 		if (!viewX || !viewY) { frame = null; ctx.fillText('No positive values', LEFT + w / 2, TOP + h / 2); return; }
 		const f = (frame = { x0: viewX[0], x1: viewX[1], y0: viewY[0], y1: viewY[1], left: LEFT, top: TOP, w, h });
 		const xt = axisTicks(viewX, logX, Math.max(2, Math.floor(w / 70)));
-		const ink = css('--ink-2'), grid = 'rgba(255, 255, 255, 0.07)';
+		const ink = css('--ink-2'), grid = css('--hover');
 		ctx.fillStyle = ink;
 		let lastX = -Infinity;
 		for (const t of xt) {
@@ -118,7 +119,7 @@
 		ctx.save(); ctx.beginPath(); ctx.rect(LEFT, TOP, w, h); ctx.clip();
 		const on = (hover ? (hover.s.row.twin ?? hover.s.row.id) : null) ?? active;
 		const one = (s: Series) => {
-			const r = s.row, sim = r.lib === 'default', m = mark(r), color = sim ? SIM_COLOR : m.color, strong = r.id === on;
+			const r = s.row, sim = r.lib === 'default', m = mark(r), color = paint(sim ? SIM_COLOR : m.color), strong = r.id === on;
 			ctx.globalAlpha = focus !== null && !sim && m.key !== focus ? 0.12 : 1;
 			ctx.strokeStyle = color;
 			// bars run along an axis: far ends are drawn just outside the frame
@@ -165,10 +166,10 @@
 		const rank = (s: Series) => (s.row.lib === 'default' ? 2 : (s.row.twin ?? s.row.id) === on ? 3 : s.line ? 0 : 1);
 		[...series].sort((a, b) => rank(a) - rank(b)).forEach(one);
 		ctx.globalAlpha = 1;
-		if (hover?.at && inside(f, hover.at[0], hover.at[1])) { ctx.strokeStyle = SIM_COLOR; ctx.lineWidth = 1; ctx.strokeRect(hover.x - 4, hover.y - 4, 8, 8); }
+		if (hover?.at && inside(f, hover.at[0], hover.at[1])) { ctx.strokeStyle = paint(SIM_COLOR); ctx.lineWidth = 1; ctx.strokeRect(hover.x - 4, hover.y - 4, 8, 8); }
 		if (drag && selecting) {
 			const q = dragBox(f, selecting, drag.from, drag.to);
-			ctx.fillStyle = 'rgba(255, 255, 255, 0.1)'; ctx.fillRect(q.left, q.top, q.w, q.h);
+			ctx.fillStyle = css('--border'); ctx.fillRect(q.left, q.top, q.w, q.h);
 			ctx.strokeStyle = css('--ink'); ctx.lineWidth = 1; ctx.strokeRect(Math.round(q.left) + 0.5, Math.round(q.top) + 0.5, Math.max(1, Math.round(q.w) - 1), Math.max(1, Math.round(q.h) - 1));
 		}
 		ctx.restore();
@@ -300,7 +301,7 @@
 <style>
 	.plot { position: relative; width: 100%; height: 100%; min-width: 0; }
 	canvas { display: block; position: absolute; left: 0; top: 0; touch-action: pan-y; }
-	.tip { position: absolute; z-index: 20; pointer-events: none; display: grid; grid-template-columns: max-content 1fr; gap: 1px 8px; width: max-content; white-space: nowrap; padding: 5px 7px; background: var(--pop); border: 1px solid var(--border); font-size: 11px; line-height: 1.35; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+	.tip { position: absolute; z-index: 20; pointer-events: none; display: grid; grid-template-columns: max-content 1fr; gap: 1px 8px; width: max-content; white-space: nowrap; padding: 5px 7px; background: var(--pop); border: 1px solid var(--border); font-size: 11px; line-height: 1.35; box-shadow: 0 2px 8px var(--shadow); }
 	.k { color: var(--ink-3); }
 	.v { color: var(--ink); font-weight: 600; }
 	.src { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; color: var(--ink-2); }
