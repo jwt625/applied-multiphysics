@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boxMesh, nNodes, rectTriMesh } from '@amp/physics/common/mesh';
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
-import { attachMesh, bodySurface, buildSpace, evalAverage, evalIntegral, evalMax, evalMeasure, evalPoint, flatBody, lineIn, locateIn, planeIn, type Space, type SpaceOp } from '../src/index.ts';
+import { attachMesh, bodySurface, MAX_BODY, buildSpace, evalAverage, evalIntegral, evalMax, evalMeasure, evalPoint, flatBody, lineIn, locateIn, planeIn, type Space, type SpaceOp } from '../src/index.ts';
 
 type P = ArrayLike<number>;
 const sol = (m: Mesh, fields: FieldData[], scalars: Record<string, { value: number; unit: string }> = {}): Solution => attachMesh({ meshHash: m.hash, fields, scalars, run: { engine: 'test', specHash: '0'.repeat(64), meshHash: m.hash, startedAt: '2026-12-27T00:00:00.000-08:00', platform: { runtime: 'node' }, fidelity: 'rigorous' } } as unknown as Solution, m);
@@ -171,7 +171,10 @@ test('surface of a body: closed, turned outward, encloses the volume; the faces 
   const pris = (TWO: number) => 0.5 * 96 * Math.sin((2 * Math.PI) / 96) * TWO, cyl = buildSpace(rz(), [TURN]);
   near(flux(cyl).v, pris(2), 1e-12); near(flux(cyl, { open: true }).v, 0.75 * pris(2), 1e-12);
   near(flux(buildSpace(rz(), [TURN, { type: 'array', copies: [2], offsets: [[3, 0, 0]] }])).v, 2 * pris(2), 1e-12);
-  assert.throws(() => bodySurface(buildSpace(rz(), [TURN, { type: 'array', copies: [90], offsets: [[3, 0, 0]] }])), /triangles/);
+  // many copies are turned in fewer steps, down to 24 a turn; what is still too much is refused
+  const many = bodySurface(buildSpace(rz(), [TURN, { type: 'array', copies: [90], offsets: [[3, 0, 0]] }])), nT = many.domain.length;
+  assert.ok(nT > 100_000 && nT <= MAX_BODY, `${nT}`);
+  assert.throws(() => bodySurface(buildSpace(rz(), [TURN, { type: 'array', copies: [30, 30], offsets: [[3, 0, 0], [0, 3, 0]] }])), /triangles/);
 });
 
 test('refused, with a sentence', () => {
