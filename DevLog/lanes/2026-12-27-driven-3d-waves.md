@@ -66,6 +66,7 @@ Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E .
   - Memory of a whole sweep in the page: every point in a new worker. Dipole 1.95 to 1.15 GB, microstrip pair 1.98 to 1.20 GB, launcher 1.21 GB.
   - Plots: dB on the axis, labels in the legends.
   - Launcher, microstrip pair and dipole: fields and scalar values the same bytes as before.
+- 2026-12-27 18:11 PST: main merged. `pnpm check` without errors, daily regression 11 of 11 the same. Complete suite: 1491 tests, one failure, the record of the library pictures after the change of labels in the three models; pictures made again, same images.
 
 ## Proposal: one map of the nodes of a layer stack (horn, car body, ball). Not built, waits for an answer
 Need: walls that are neither vertical nor horizontal. A horn opens along its axis, a car body is made of tilted flat plates, a ball around an antenna saves cells against a box.

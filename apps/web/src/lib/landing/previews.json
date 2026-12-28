@@ -366,9 +366,9 @@
    "resultView": "default result view of the workbench"
   },
   "coax-to-wr10-launcher": {
-   "hash": "6fdfdb2dddcb60838bb324393aa441e0f4cfcc59187f5e53e8fa143269909cda",
+   "hash": "6fc4a24b5919e6ca1242ecf8b638b1327de44ea12d0f2287479884293f2f10a6",
    "materials": "",
-   "engine": "79539f999240",
+   "engine": "2638bb935680",
    "date": "2026-12-27",
    "files": {
     "geom": "coax-to-wr10-launcher-geom.webp",
@@ -377,7 +377,7 @@
    },
    "status": "solved",
    "cells": 22986,
-   "solveMs": 148438,
+   "solveMs": 140767,
    "resultView": "plot field (first 3D plot group)"
   },
   "coil-current-crowding": {
@@ -876,9 +876,9 @@
    "resultView": "default plot"
   },
   "half-wave-dipole": {
-   "hash": "2b7e5430720789f49bed737b4a32f7aeaf5cd879e904480ed3033382163607ba",
+   "hash": "20a7160bab30d36c2e2bc3add9f37eeb51f02c3c7051a94020ae6a2253c4ec56",
    "materials": "",
-   "engine": "79539f999240",
+   "engine": "2638bb935680",
    "date": "2026-12-27",
    "files": {
     "geom": "half-wave-dipole-geom.webp",
@@ -887,7 +887,7 @@
    },
    "status": "solved",
    "cells": 6800,
-   "solveMs": 74942,
+   "solveMs": 72124,
    "resultView": "plot field (first 3D plot group)"
   },
   "heat-plate-fin": {
@@ -1311,9 +1311,9 @@
    "resultView": "1D plot T_leg (spec)"
   },
   "microstrip-pair-to-wr10": {
-   "hash": "1b2b4b678d25cdacc573914a832911d23ef12948c0719c326ae6fa9e52cd274d",
+   "hash": "4422a02113a5b6e43ef703165e96a4c87662716e9cc0f9297d5457420741e0f4",
    "materials": "",
-   "engine": "79539f999240",
+   "engine": "2638bb935680",
    "date": "2026-12-27",
    "files": {
     "geom": "microstrip-pair-to-wr10-geom.webp",
@@ -1322,7 +1322,7 @@
    },
    "status": "solved",
    "cells": 25962,
-   "solveMs": 91547,
+   "solveMs": 92452,
    "resultView": "plot field (first 3D plot group)"
   },
   "microstrip-rdl": {
