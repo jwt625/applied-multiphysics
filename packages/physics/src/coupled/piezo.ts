@@ -74,6 +74,8 @@ export interface PiezoProblem {
   /** absorbing cells (layer.ts); they are left out of the matrices of assemblePiezo */
   layers?: AbsorbingLayers;
   study: { kind: 'eigen'; nModes: number; shiftHz?: number | null } | { kind: 'stationary' } | { kind: 'frequency' };
+  /** the caller fixes a potential that no electrode holds (piezo-bands.ts) */
+  freePotential?: boolean;
   spec?: unknown;
   signal?: AbortSignal;
   /** physics ids for field tags (C11) */
@@ -301,7 +303,7 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   if (p.ground.length) fixV(p.ground, 0, 'ground');
   for (const x of p.potentials) fixV(x.select, x.V, x.id);
   // frequency: solvePiezoDriven checks it, as terminals with a voltage count there; eigen: an element leads to ground
-  if (!elect.length && !turn && hasV.includes(1) && p.study.kind !== 'frequency' && !(eigen && p.floating.some((f) => f.branches?.length))) throw new Error('piezo: nothing fixes the potential: give a ground, a potential, or a terminal with a voltage');
+  if (!elect.length && !turn && !p.freePotential && hasV.includes(1) && p.study.kind !== 'frequency' && !(eigen && p.floating.some((f) => f.branches?.length))) throw new Error('piezo: nothing fixes the potential: give a ground, a potential, or a terminal with a voltage');
   p.floating.forEach((f, j) => { if (!eigen && f.Q) F[floatDof[j]!]! -= f.Q; });
   if (p.study.kind === 'stationary') {
     requireSupports(m, p.solid, sc.fixed, 'piezo');

@@ -19,9 +19,9 @@
 // A split suffix of a 2D id moves to the end of the 3D id (`si#2` in layer sub -> `dom:si.sub#2`), as the C2 grammar
 // requires. Layer ids are sub-entities (default `L<k>`, the DevLog-004 grammar); `top` and `bottom` are reserved.
 
-import { buildGeometry2D, combine, mergeEdgePieces, toGeometry, type Feature, type Geometry2D, type Obj, type EdgeRec } from './model.ts';
+import { buildGeometry2D, combine, mergeEdgePieces, selectIndices, toGeometry, type Feature, type Geometry2D, type Obj, type EdgeRec } from './model.ts';
 import type { EntityRef, EntityTable } from './types.ts';
-import { hyp2 } from './detmath.ts';
+import { hyp2, sinCos } from './detmath.ts';
 import { FRESH } from '@amp/spec/fresh';
 
 export interface StackLayerInput {
@@ -34,6 +34,18 @@ export interface StackLayerInput {
   /** cells along z, or cell size along z (m) */
   nz?: number;
   dz?: number;
+  /** walls that lean: at the height s from the plane where the sketch is drawn, they stand s tan(angle) further out of the part */
+  slopes?: StackSlope[];
+  /** plane of the layer at which the sketch is drawn (default top); used by slopes only */
+  drawn?: 'top' | 'bottom';
+}
+export interface StackSlope {
+  /** the part (2D domain or feature of the sketch) that grows away from the drawn plane */
+  of: string;
+  /** angle from the vertical (rad); negative: the part shrinks */
+  angle: number;
+  /** its walls that lean (2D boundaries); default all */
+  walls?: string[];
 }
 export interface StackInput { id: string; z0?: number; layers: StackLayerInput[] }
 export interface BuildStackOptions {
@@ -41,7 +53,7 @@ export interface BuildStackOptions {
   points?: boolean;
 }
 
-export interface StackLayer { id: string; z: [number, number]; nz?: number; dz?: number; sketch: Geometry2D | null; gap: boolean }
+export interface StackLayer { id: string; z: [number, number]; nz?: number; dz?: number; sketch: Geometry2D | null; gap: boolean; /** with leaning walls: the plane at which the sketch is drawn */ drawn?: 'top' | 'bottom' }
 export interface DomInfo { layer: number; d2: number }
 export type BndInfo =
   | { kind: 'side'; layer: number; b2: number }
@@ -65,6 +77,9 @@ export interface Stack {
   dom3: Int32Array;
   /** (overlay boundary b, layer k) -> boundary index in layer k's sketch on which b lies, or -1, at b * nL + k */
   bndSrc: Int32Array;
+  /** with leaning walls: (overlay edge e, layer k) -> tan of the angle by which the wall on e moves to the left of e per
+   * height from the drawn plane, 0 for an upright wall, at e * nL + k */
+  lean?: Float64Array;
   /** (layer k, sketch boundary b2) -> 3D side boundary index or -1, at sideOff[k] + b2 */
   sideIndex: Int32Array;
   sideOff: Int32Array;
@@ -82,6 +97,8 @@ export const capKey = (j: number, below: number, above: number) => `${j}|${below
 
 const ID_RE = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 const RESERVED = new Set(['top', 'bottom']);
+/** largest angle of a wall from the vertical, rad */
+const MAX_LEAN = (80 * Math.PI) / 180;
 const fail = (m: string): never => { throw new Error(`geom: ${m}`); };
 const strip = (id: string) => id.replace(/^(dom|bnd|pnt|edg):/, '');
 /** a is x or a split piece of x (the resolver's piece rule) */
@@ -239,14 +256,59 @@ export function buildStack(inp: StackInput, opts: BuildStackOptions = {}): Stack
   }
   const warnings = [...overlay.warnings];
   for (const g of sketches) if (g) warnings.push(...g.warnings);
+  const lean = leaning(S, inp, layers, overlay, dom3, bndSrc, domInfo);
   const entities: EntityTable = { domains, boundaries };
   const pointAt: Array<{ plane: number; v: number }> = [];
   if (opts.points !== false) entities.points = stackPoints(layers, overlay, 1e-9 * xy, pointAt);
   if (opts.points !== false) entities.edges = stackEdges(layers, sideIndex, sideOff);
   return {
     kind: 'stack', id: S, layers, overlay, dom3, bndSrc, sideIndex, sideOff, capIndex, pointAt,
-    entities, domInfo, bndInfo, warnings: [...new Set(warnings)],
+    entities, domInfo, bndInfo, warnings: [...new Set(warnings)], ...(lean ? { lean } : {}),
   };
+}
+
+/** Leaning walls (Stack.lean) from the slopes of the layers; null when every wall is upright. */
+function leaning(S: string, inp: StackInput, layers: StackLayer[], overlay: Geometry2D, dom3: Int32Array, bndSrc: Int32Array, domInfo: DomInfo[]): Float64Array | null {
+  const nL = layers.length, out = new Float64Array(overlay.edges.length * nL);
+  let any = false;
+  inp.layers.forEach((L, i) => {
+    if (!L.slopes?.length) return;
+    const id = L.id ?? `L${i}`, k = layers.findIndex((x) => x.id === id), g = layers[k]!.sketch, who = `${S}: layer ${id}: slope`;
+    if (!g) return fail(`${who}: the layer has no sketch`);
+    const taken = new Map<number, string>();
+    for (const s of L.slopes) {
+      if (!(Math.abs(s.angle) <= MAX_LEAN)) fail(`${who} of '${s.of}': the angle from the vertical must lie between -80 and 80 deg`);
+      const parts = new Set(selectIndices(g.entities, 'domains', [s.of.startsWith('dom:') ? s.of : `dom:${s.of}`]));
+      if (!parts.size) fail(`${who}: '${s.of}' is no part of the sketch of this layer`);
+      const edges = g.edges.filter((e) => parts.has(e.left) !== parts.has(e.right)), own = new Set(edges.map((e) => e.boundary));
+      const walls = new Set<number>();
+      for (const w of s.walls ?? []) {
+        const hit = selectIndices(g.entities, 'boundaries', [w.startsWith('bnd:') ? w : `bnd:${w}`]).filter((b) => own.has(b));
+        if (!hit.length) fail(`${who} of '${s.of}': '${w}' is no wall of this part`);
+        hit.forEach((b) => walls.add(b));
+      }
+      if (!s.walls) own.forEach((b) => walls.add(b));
+      for (const b of walls) {
+        const n = g.entities.boundaries[b]!.id;
+        if (taken.has(b)) fail(`${who}: the wall '${n}' is named by the slopes of '${taken.get(b)}' and of '${s.of}'`);
+        taken.set(b, s.of);
+      }
+      if (s.angle === 0) continue;
+      const [sn, cs] = sinCos(s.angle), t = sn / cs;
+      overlay.edges.forEach((e, q) => {
+        const b2 = bndSrc[e.boundary * nL + k]!;
+        if (b2 < 0 || !walls.has(b2)) return;
+        const inPart = (f: number): boolean => { const d = f >= 0 ? dom3[f * nL + k]! : -1; return d >= 0 && parts.has(domInfo[d]!.d2); };
+        const l = inPart(e.left), r = inPart(e.right);
+        if (l === r) return;
+        if (e.curve.kind === 'earc') fail(`${who} of '${s.of}': the wall '${g.entities.boundaries[b2]!.id}' lies on an ellipse; leaning walls are straight or on circles`);
+        out[q * nL + k] = r ? t : -t;   // outwards: to the left where the part lies on the right
+        any = true;
+      });
+      layers[k]!.drawn = L.drawn ?? 'top';
+    }
+  });
+  return any ? out : null;
 }
 
 /** Edge entities of a stack (see the header): walls first, layer by layer, then the vertical lines. */
