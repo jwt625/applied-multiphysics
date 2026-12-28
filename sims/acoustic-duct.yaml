@@ -37,6 +37,7 @@ results:
   datasets:
     - {id: sol_s, type: solution, data: s}
     - {id: axis, type: cutline, data: sol_s, from: ["0 m", "Hd/2"], to: ["Ld", "Hd/2"], n: 200}
+    - {id: sol_s3, type: solution, data: s3}
   evaluations:
     - id: ev_s
       data: sol_s
@@ -57,6 +58,12 @@ results:
       items:
         - {id: p_re_line, type: linegraph, data: axis, x: arc, expr: ac.p_re, unit: Pa}
         - {id: p_abs_line, type: linegraph, data: axis, x: arc, expr: ac.p_abs, unit: Pa}
+    - id: p_three
+      type: plot2d
+      label: "Sound pressure at 100, 250 and 500 Hz"
+      data: sol_s3
+      items:
+        - {id: p_three_surf, type: surface, expr: ac.p_re, unit: Pa, colormap: balance}
 provenance:
   values:
     params.Ld: {basis: paper, source: "Hornikx, Kaltenbacher, Marburg 2015 sec. 4.1 via eval/cases/b/AC-01.yaml geometry (3.4 m)", date: 2026-11-18}

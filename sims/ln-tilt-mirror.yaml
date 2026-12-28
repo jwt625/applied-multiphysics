@@ -202,6 +202,23 @@ results:
       items:
         - {id: mo_surf, type: surface, expr: solid.u.z, unit: m}
         - {id: mo_def, type: deformation, expr: solid.u, scale: auto}
+    - id: opp_potential
+      type: plot3d
+      data: sol_o
+      label: 'Benders against each other at 1 V, colour = potential in the crystal, aluminium lines hidden'
+      view: {hide: ["dom:line_1a.metal", "dom:line_1b.metal", "dom:line_2a.metal", "dom:line_2b.metal"]}
+      items:
+        - {id: opp_potential_surf, type: surface, expr: es_opp.V, unit: V}
+        - {id: opp_potential_def, type: deformation, expr: solid.u, scale: auto}
+    - id: mode_potential
+      type: plot3d
+      data: sol_f
+      steps: first
+      label: 'Lowest resonance, colour = potential in the crystal, aluminium lines hidden'
+      view: {hide: ["dom:line_1a.metal", "dom:line_1b.metal", "dom:line_2a.metal", "dom:line_2b.metal"]}
+      items:
+        - {id: mode_potential_surf, type: surface, expr: es_tilt.V, unit: V}
+        - {id: mode_potential_def, type: deformation, expr: solid.u, scale: auto}
 provenance:
   values:
     params.L: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}

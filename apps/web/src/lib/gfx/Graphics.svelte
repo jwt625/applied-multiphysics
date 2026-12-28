@@ -34,7 +34,7 @@
 	import { friendlyIssues } from '../state/issues';
 	import type { Layer2D, Move2D, ScaleMode, Strokes2D } from './renderer2d';
 	import type { Drawable, Instant3D, Repeat3D } from './viewer3d';
-	import { waveOfLength } from './dataset-picture';
+	import { lengthOf, waveOfLength } from './dataset-picture';
 	import { divideFaces } from './divide';
 	import { COLORMAPS, type ColormapName } from './colormaps';
 	import { domainColors, lengthUnit, unitLabel } from './units';
@@ -374,10 +374,10 @@
 	const exprIs = (expr: string | undefined, name: string | undefined) => !!expr && !!name && (expr === name || expr.endsWith(`.${name}`));
 	/** the spec's results block (CONTRACTS C10) */
 	const resultsSpec = $derived((s.model.data as { results?: unknown } | null)?.results ?? null);
-	/** field key a plot expression names: the field itself (`ht.T`) or a component of it (`solid.u.z`) */
+	/** field key a plot expression names: the field itself (`ht.T`), a component of it (`solid.u.z`) or its length */
 	const plotKeyOf = (expr: string | undefined): string | undefined => {
 		if (!expr) return undefined;
-		const n = names.find((x) => exprIs(expr, x));
+		const n = names.find((x) => exprIs(lengthOf(expr)?.of ?? expr, x));
 		if (n) return n;
 		const r = sol ? fieldRef(expr, sol.fields, physIds, !!mesh?.axisym) : null;
 		const k = r ? (r.physics ? `${r.physics}.${r.name}` : r.name) : '';
@@ -2088,7 +2088,7 @@
 	<div class="ents" style:width="{listPane.size.list}px"><EntityList v={vs} /></div>
 	<div class="entsp" style:right="{listPane.size.list}px"><PaneSplitter dir="col" label="Resize the entity list" sign={-1} size={listPane.size.list} min={150} max={480} onsize={(px) => listPane.set('list', px, 480)} onreset={() => listPane.reset('list')} onend={listPane.save} /></div>
 {/if}
-<div class="gfx" bind:this={gfxEl} bind:clientWidth={paneW} bind:clientHeight={paneH} style:right={listOn ? `${listPane.size.list + 3}px` : undefined} class:stale={stale || invalid.length > 0} role="presentation" onpointerdown={firstTouch}>
+<div class="gfx" data-drawn={settled} bind:this={gfxEl} bind:clientWidth={paneW} bind:clientHeight={paneH} style:right={listOn ? `${listPane.size.list + 3}px` : undefined} class:stale={stale || invalid.length > 0} role="presentation" onpointerdown={firstTouch}>
 	<!-- the stage excludes the colorbar strip: nothing is drawn under the colorbar -->
 	<div class="stage" class:bg3={alt ? alt3 : is3d} style:top={px(lay?.stage.top)} style:width={px(lay?.stage.width)} style:height={px(lay?.stage.height)} style:right={lay ? 'auto' : undefined} style:bottom={lay ? 'auto' : undefined}>
 	{#if aG}
