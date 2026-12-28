@@ -19,6 +19,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: a coplanar line between two ports that span both of its gaps, with the reflection against the impedance of the ports.
 - New model: the open end of a coaxial line with a longer pin, a capacitor at 1 GHz and an antenna that sends out almost half of the power at 40 GHz.
 - Force of a magnetic or electric field on a body, as a condition that only adds a result: in the plane per metre, along the axis of round models, and in 3D for electric fields. Checked against closed forms and against the change of energy with a small shift.
+- Eight new microwave models are rated against another solver, quantity by quantity. Two quantities are further off than 10 %: the reflection of the coplanar line, where the other calculation has one cell across the gaps, and the power that the open coaxial end does not reflect, where its open wall stands too close. All others lie within 10 %.
 
 ## 0.2.20 - 2026-12-28
 
