@@ -4,6 +4,7 @@
 // power budget and the far field. Time convention exp(+j omega t), peak amplitudes.
 
 import type { FieldData, Mesh, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
+import { FRESH } from '@amp/spec/fresh';
 import { nCells, facetsOn, selectEntities } from '../common/mesh.ts';
 import { physicsNode, optionalCellProp, bcsOf, q, qVec, specReadiness, type BcLike } from '../common/ctx.ts';
 import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solution.ts';
@@ -173,7 +174,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     const K: Cx[][] = V.map(() => V.map(() => [0, 0] as Cx));
     models.forEach((m, p) => m.K.forEach((row, i) => row.forEach((v, j) => { K[base[p]! + i]![base[p]! + j] = v; })));
     const chans = models.flatMap((m, p) => m.channels.map((c, k) => ({ port: p, mode: k, c, at: base[p]! + c.col })));
-    return { f, omega, k0, wmu, md, models, sheets, layer, V, K, base, chans };
+    return { ...FRESH, f, omega, k0, wmu, md, models, sheets, layer, V, K, base, chans };
   };
   type Frame = ReturnType<typeof frameAt>;
   /** assemble and factor at one frequency; the solver of its sources */
@@ -192,7 +193,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       const fr = frameAt(i), one = frames[0]?.fr;
       // the port vectors are the same at every frequency: keep them once
       if (one) { fr.V = one.V; fr.models.forEach((m, p) => { m.V = one.models[p]!.V; }); }
-      frames.push({ fr, k0: fr.k0, md: fr.md, sheets: fr.sheets.map((x) => x.sheet), V: fr.V, read: fr.chans.map((c) => c.c.read), src: fr.chans.map((c) => c.c.src) });
+      frames.push({ ...FRESH, fr, k0: fr.k0, md: fr.md, sheets: fr.sheets.map((x) => x.sheet), V: fr.V, read: fr.chans.map((c) => c.c.read), src: fr.chans.map((c) => c.c.src) });
     });
     let done = 0; const tol = set.sweepTolerance ?? 1e-4;
     sweep = ReducedSweep.build(s, frames, tol, (i) => {
