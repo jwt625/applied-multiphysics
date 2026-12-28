@@ -6,7 +6,7 @@
 	import { REFERENCES } from './example-types';
 	import { kindOf, shownRow, STATUS_TEXT, statusOf, type ComparedModel } from './compared';
 	import { collect, gradeRow, levelTags } from './grades';
-	import { SETUP } from './accuracy-notes';
+	import { besideAccuracy } from './accuracy-notes';
 	import AccuracyInfo from './AccuracyInfo.svelte';
 	let { sim, model }: { sim: string; model: ComparedModel } = $props();
 	const kinds = $derived([...new Set(model.rows.map(kindOf))].map((k) => ({ head: k, rows: model.rows.filter((r) => kindOf(r) === k) })));
@@ -20,7 +20,7 @@
 
 <div class="box">
 	<div class="hd">{#if all}{#each levelTags(all) as t (t.kind)}<span class="tag {t.kind}" data-tip={t.tip}>{t.text}</span>{/each}{/if}<AccuracyInfo /><span>{source ?? title}</span>{#if graded.length}<span class="dim">{n('pass')} of {graded.length} within limits{n('mesh') ? ' on this mesh' : ''}</span>{/if}<span class="dim">run {model.date}</span></div>
-	{#if SETUP[sim]}<div class="hd dim">{SETUP[sim]}.</div>{/if}
+	{#each besideAccuracy(sim) as x (x)}<div class="hd dim">{x}.</div>{/each}
 	{#if n('mesh')}<div class="hd dim">{STATUS_TEXT.mesh.tip}.</div>{/if}
 	<table class="pt mono" aria-label="Reference and computed values">
 		<thead><tr><th>Quantity</th><th>Reference</th><th>Computed</th><th>Unit</th><th class="num" data-tip="(computed - reference) / |reference|. Colour: within 0.1 %, 1 %, 10 % or worse">Error (%)</th><th data-tip="Largest accepted error">Limit</th><th>Result</th></tr></thead>

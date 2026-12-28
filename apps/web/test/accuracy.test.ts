@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { errorOf, levelOf, noCounts, worstOf, type Pair } from '../src/lib/library/accuracy.ts';
 import { COMPARED_IDS, comparedOf, type ComparedRow } from '../src/lib/library/compared.ts';
 import { boundsReason, collect, gradeRecords, gradeRow, gradesOfCompared, gradesOfRecord, gradeTarget, infoText, KEEP, levelMoved, levelTags, merge } from '../src/lib/library/grades.ts';
-import { SETUP, UNGRADED } from '../src/lib/library/accuracy-notes.ts';
+import { besideAccuracy, SETUP, UNGRADED } from '../src/lib/library/accuracy-notes.ts';
 import { parseRecord, summarize } from '../src/lib/measured/record.ts';
 import { FILE as TEMPERATURES, text } from '../scripts/temperatures.ts';
 
@@ -92,7 +92,7 @@ test('every listed model has an accuracy, or a reason of its own why not', () =>
 		} else if (!UNGRADED[e.id] && !boundsReason(e.id)) bad.push(`${e.id}: no accuracy and no reason (library/accuracy-notes.ts)`);
 	}
 	for (const id of [...Object.keys(SETUP), ...Object.keys(UNGRADED)]) if (!listed.has(id)) bad.push(`${id}: noted but not listed`);
-	for (const x of [...Object.values(SETUP), ...Object.values(UNGRADED)]) if (/\b[A-Z]{2,4}-\d{2}|DevLog|\.$/.test(x)) bad.push(`text: ${x}`);
+	for (const x of [...LISTED.flatMap((e) => besideAccuracy(e.id)), ...Object.values(UNGRADED)]) if (/\b[A-Z]{2,4}-\d{2}|DevLog|\.$/.test(x)) bad.push(`text: ${x}`);
 	assert.deepEqual(bad, []);
 });
 

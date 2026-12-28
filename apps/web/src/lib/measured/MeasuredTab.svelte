@@ -12,7 +12,7 @@
 	import { resolve } from '$app/paths';
 	import { CATALOG } from '../library/catalog';
 	import { collect, gradesOfRecord, gradeTarget, levelTags } from '../library/grades';
-	import { SETUP } from '../library/accuracy-notes';
+	import { besideAccuracy } from '../library/accuracy-notes';
 	import AccuracyInfo from '../library/AccuracyInfo.svelte';
 	import { conditionEdit, counterpart, countLabel, doiUrl, isVariation, modelAssumptions, notBlind, PAIR_RULE, paramsText, rowsOf, shown, summarize, type MeasuredRecord, type MeasuredTarget } from './record';
 
@@ -91,7 +91,7 @@
 				{#if g.rec.later_findings?.length}<span class="tag info" data-tip={g.rec.later_findings.map((l) => `${l.date}: ${l.text}`).join('\n\n')}>{g.rec.later_findings.at(-1)!.date}: found later, not blind</span>{/if}
 			</div>
 			{#if sum.pairs}<div class="m w">{sum.pass} of {sum.graded} points within limits: {PAIR_RULE}.</div>{/if}
-			{#if SETUP[simId]}<div class="m w">{SETUP[simId]}.</div>{/if}
+			{#each besideAccuracy(simId) as x (x)}<div class="m w">{x}.</div>{/each}
 			{#if g.rec.known_issue}<div class="m w"><span class="dim">Known issue:</span> {g.rec.known_issue}</div>{/if}
 			{#if other}<div class="m">{other.kind === 'blind' ? `Blind result: ${other.pass} of ${other.graded} within the limit, on the model` : 'Corrected model, not blind:'}{' '}<a href={resolve(`/workbench?sim=${encodeURIComponent(other.sim)}`)} data-sveltekit-reload>{titleOf(other.sim)}</a></div>{/if}
 			<table class="mono" aria-label="Measured and simulated values">

@@ -19,6 +19,15 @@ export const SETUP: Readonly<Record<string, string>> = {
 	'helmholtz-coil': 'The formula holds for thin rings in free space; the coils are 1 mm wide and the space ends at 1 m',
 };
 
+/** What the record or the evaluation case says about the cause of a large difference where it names none. */
+const OPEN_CAUSE: Readonly<Record<string, string>> = {
+	'tfln-mzm-eo': 'Cause of the difference in the half-wave voltage not known: the paper does not state its Pockels coefficients',
+	'glass-panel-buildup-step': 'Cause of the difference after the first two layers not known. There is no copper under the first one, so film, glass or measurement is behind it',
+	'cu-tsv-rc': 'No cause on record for the lower resistance of the 7 um via',
+};
+/** What stands beside the accuracy of a model, on the card and above the table. */
+export const besideAccuracy = (sim: string): string[] => [SETUP[sim], OPEN_CAUSE[sim]].filter((x) => x !== undefined);
+
 const PRIVATE = 'Compared privately, no published reference';
 /** Why a model has no accuracy. */
 export const UNGRADED: Readonly<Record<string, string>> = {

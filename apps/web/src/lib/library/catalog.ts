@@ -21,7 +21,7 @@ import { EXAMPLE_NOTES, EXAMPLE_TYPE_INFO, EXAMPLE_TYPES, REFERENCES, type Examp
 import { HELPER_OF } from './helpers';
 import { meshTip } from './compared';
 import { totalOf, worstOf, type Level } from './accuracy';
-import { SETUP, UNGRADED } from './accuracy-notes';
+import { besideAccuracy, UNGRADED } from './accuracy-notes';
 import { boundsReason, collect, gradesOfCompared, infoText, levelTags, merge, type Grades } from './grades';
 import { countLabel, outcome, type MeasuredSummary } from '../measured/record';
 
@@ -200,7 +200,7 @@ export function gradeNotes(e: CatalogEntry): string[] {
 	return [
 		...(hidden > 0 ? [`${hidden} more value${hidden > 1 ? 's' : ''}, all closer, in the table of the open model`] : []),
 		...(g && infoText(g.info) ? [infoText(g.info)] : []),
-		...(SETUP[e.id] ? [SETUP[e.id]!] : []),
+		...besideAccuracy(e.id),
 		...((e.measured === undefined ? meshTip(e.id, e.ref.status) : null)?.split('\n') ?? []),
 	];
 }
