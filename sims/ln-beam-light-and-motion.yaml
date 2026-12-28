@@ -1,10 +1,11 @@
 # One period of a hanging lithium niobate beam: wavy sides, an elliptical hole, leaning walls. Light and vibrations on one mesh.
-# Mesh of this file: 36 726 unknowns for light, 14 825 for motion. Errors below: own runs of 2026-12-28 on finer meshes.
+# Mesh of this file: 30 622 unknowns for light, 12 409 for motion. Errors below: own runs of 2026-12-28 on finer meshes.
 # Light at the zone edge, against 186 648 unknowns: bands 1, 2, 3 and 6 within 0.2 %, bands 4 and 5 (field mostly along z) 0.7 % too low.
 # Light at 0.6 and 0.9 of the zone, against 84 534 and 62 334 unknowns: band 1 within 0.1 %, the others up to 0.5 % too low.
-# Box: 0.5 um more air sideways or above moves the seven lowest bands at the edge by at most 0.1 %. Bands above the light line belong
+# Box: 0.5 um more air sideways or above moves the six lowest bands at the edge by at most 0.1 %. Bands above the light line belong
 # to the air in the box and move with its size.
-# Motion: elements of 0.07 um lower the frequencies by up to 0.9 %, four layers over the film instead of two by up to 1.1 %; together 0.3 to 2 %.
+# Motion, against elements of 0.1 um and four layers over the film (30 625 unknowns): 0.2 to 2.3 % too high at the zone centre and edge.
+# Elements of 0.07 um lower the reference by up to 0.3 % more.
 # Outline: each side is drawn with ten straight pieces per period. With fourteen the light moves by up to 0.1 %, the motion by up to 0.8 %.
 # Search frequency of light: 153 THz at 0.6 of the zone to 195 THz at its edge, near the lowest bands; the refractive index is taken there.
 schema: amp-spec/0
@@ -24,7 +25,7 @@ params:
   k_rel: {value: 1, unit: '1', description: 'wavevector along the beam over pi/a, 1 = edge of the zone'}
   f_s: {value: 195, unit: THz, description: search frequency for light at the edge of the zone}
   c_0: {value: 299792458, unit: m/s, description: speed of light}
-  h_LN: {value: 0.14, unit: um, description: largest mesh element in the beam}
+  h_LN: {value: 0.2, unit: um, description: largest mesh element in the beam}
   h_air: {value: 0.6, unit: um, description: largest mesh element in the air}
 geometry:
   dim: 3
@@ -176,7 +177,7 @@ provenance:
     materials.air.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum'}
 assumptions:
   - {text: "Mesh error of light: band 1 within 0.2 percent, the others up to 0.7 percent, mostly too low", paths: [mesh]}
-  - {text: "Mesh error of the vibrations 0.3 to 2 percent, always too high", paths: [mesh]}
+  - {text: "The mesh makes the vibrations 0.2 to 2.5 percent too high", paths: [mesh]}
   - {text: "Endless row of equal cells, no loss; the air carries the electric field and no sound", paths: [physics]}
   - {text: "Metal box around the air. Bands of light above the light line are waves of the air in this box and move with its size", paths: [physics.em.bcs.box]}
   - {text: "Light is solved from 0.6 of the zone on: closer to the centre nearly all waves belong to the air", paths: [studies]}

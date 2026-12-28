@@ -1221,6 +1221,22 @@
    "solveMs": 2419,
    "plot": "E_map"
   },
+  "ln-beam-light-and-motion": {
+   "hash": "9d1e31bb7a807442ff86aedc059b23f78d8fe02016703aaec63efb1b027b91b0",
+   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
+   "engine": "88c26d4276aa",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-beam-light-and-motion-geom.webp",
+    "mesh": "ln-beam-light-and-motion-mesh.webp",
+    "result": "ln-beam-light-and-motion-result.webp"
+   },
+   "status": "solved",
+   "cells": 5076,
+   "solveMs": 71424,
+   "plot": "light_bands",
+   "line": true
+  },
   "ln-block-two-strips": {
    "hash": "86e8f40d643394bf1297c8c56a15dd84da5c51113062524842b676f0c4137461",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
