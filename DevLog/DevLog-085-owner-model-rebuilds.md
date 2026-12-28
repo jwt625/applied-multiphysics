@@ -37,11 +37,11 @@ Simulations the owner has shown in public come first (owner, 2026-12-27):
 |---|---|---|---|
 | P1, P2 | Silicon splitter in both directions; glass disc with two wires | ports driven together, plane-wave directions, absorbing circle | live since 0.2.6 |
 | P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | live since 0.2.11 |
-| P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | both built; port faults and mesh repaired now, then compared again |
-| P7 | Star coupler | shares by averaged flux | built, compared locally; last error set running |
-| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie and slot done, horn error set running; not merged |
-| P11 | Filter with pixel and smoothed shapes | shape import, about 1M unknowns | not started |
-| P12 | Radar cross-section of an own car shape | scattering in 3D | shape approved by the owner; second error set queued |
+| P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | live since 0.2.10 |
+| P7 | Star coupler | shares by averaged flux | live since 0.2.13; compared locally, shares miss (see below) |
+| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie, slot and horn live since 0.2.13; the tapered-slot antenna is not built |
+| P11 | Filter with pixel and smoothed shapes | shape import, about 1M unknowns | merged (PR 66), compared locally; release 0.2.15 |
+| P12 | Radar cross-section of an own car shape | scattering in 3D | live since 0.2.13 |
 
 Later waves: sloped walls and booleans in 3D, driven 3D electromagnetics with ports, point sources, static piezoelectric benders, elastic ports; then open 3D cavities, optics with mechanics in 3D, piezoelectric solids in a fluid, layout import.
 
@@ -60,11 +60,12 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - [x] Convergence plot of mode searches, one curve per wanted mode; the wrong text "solved directly" corrected (PR 47, merged)
 - [x] Release 0.2.12 with the finished parts (live 01:27)
 - [x] Wave 2: phononic shields in lithium niobate (PR 54, merged)
-- [ ] Wave 2: gapped film resonator (PR 61)
+- [x] Wave 2: gapped film resonator (PR 61, live since 0.2.14)
 - [x] Wave 2: folded bender and tilt mirror (PR 48, merged)
-- [ ] Wave 2: fibre with isolating bob (lane solids-b)
-- [ ] P11 filter with pixels and with smoothed outlines (lane rf-filter): built blind, by an agent that has the shapes and no stored result
-- [ ] Wave 3 as far as time and the 2 GB page limit allow
+- [x] Wave 2: fibre with isolating bob (PR 56, live since 0.2.14)
+- [x] P11 filter with pixels and with smoothed outlines (PR 66, merged): built blind, by an agent that has the shapes and no stored result
+- [x] Release 0.2.14 (live 05:42)
+- [ ] Wave 3 as far as time and the 2 GB page limit allow: silicon beam cell done (PR 63, live since 0.2.14); plate in water done (PR 67, release 0.2.15); mirror cell and nanobeam not started; the full millimetre-wave cavity does not fit a page (about 8 GB, estimate)
 
 ## Gaps found by reading the code (abf7d38)
 - elastic, electrostatics, currents, heat: a frequency study is accepted and the static result returned without a note (packages/physics/src/elastic/index.ts:593).
@@ -105,6 +106,15 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 04:50 PST: node order fault: the open difference is the start time of the run, in the truck also the memory note of PR 62; ports, impedances, gain patterns and radar cross sections are equal in all 8 models. Previews of the strips, the horn and the star coupler are redrawn; the preview of the slot antenna is its gain pattern and stays.
 - 05:06 PST: complete browser check of main with 202 models (624d05d2, everything of 0.2.14 except the node order fix): 235 checks, 218 pass, 17 with a warning, 0 failures; 1 recorded miss (VpiL of tfln-mzm-eo, as published). After the fix the suite, the regression, the interface checks and the driven 3D models are repeated.
 - 05:18 PST: merged PR 64 (values of driven 3D waves at the right corners of the cells; a test that fails on the old code). Release 0.2.14 prepared from main 884a61e2.
+- 05:40 PST: released 0.2.14 (038c1f10), live since 05:42 PST at the latest. On the release commit: type check, build and private check clean, web tests 488, suite 1790 tests with 0 failed, regression 11 repeated with 0 moved, interface and Play checks 18 of 18, 13 models in the browser (all driven 3D ones and the five new ones; highest page 1904 MB, silicon beam). Not repeated on this commit: the browser run of the other 189 models, which passed on main without the node order fix (235 checks, 0 failures).
+- 05:49 PST: live check: 202 of 202 models at 1440 and 390 px, five models solve on the site (strips 12 s, silicon beam 68 s, shield grid 6 s, fibre 30 s, film 23 s), 20 of 20 landing pictures come out of their link. Looked at on the site: the corrected fields of the strips and the star coupler. The live check now waits 2 s before each picture, because slices are drawn after the solve ends.
+- 07:47 PST: version B of the two filters (more air, ground under the whole board, finer mesh) frozen blind at 07:45; its local comparison runs. No build work ran between 05:52 and 07:45 except the filter runs. Started: small piezoelectric plate in water, driven, 3D (lane plate-in-water); first the coupling of solid, electric field and fluid in one frequency study with closed-form proofs, then the model from an input sheet written by another agent.
+- 07:52 PST: filters version B compared locally: the change of setup explains 90 and 98 % of the squared difference to the original in S21 (pixels, smoothed) and 50 and 88 % in S11; the rest is the coarser mesh of B. With the setup part added, everything lies inside the uncertainty stated beforehand; this test uses our own calculation of the setup part. Largest field of the smoothed filter: closed as not comparable, the field at a sharp metal corner grows with a finer mesh, and the two numbers that differ both belong to the original. The input sheet of the plate in water is written.
+- 08:11 PST: plate in water: solid, electric field and fluid now solve in one frequency study (branch plate-in-water, a3d2f4c9, not merged). Against closed forms: plate between two half spaces of water, admittance within 1.7e-5, radiated power within 2e-4; rigid sphere 0.1 %, elastic sphere 0.3 %; a softer sphere near a resonance 15 % off on a coarse mesh and 1.8 % on a finer one; charge received against pressure sent below 1e-6. Next: frozen comparison run with a mesh study, then the model.
+- 08:33 PST: filters: the published version is B2 (one layer of cells less in the air, because the page took 2194 MB with B); frozen blind, compared again: inside the stated ranges with the setup part added. New setting sweepFields.
+- 08:33 PST: plate in water, frozen blind, compared locally. With the mesh of the original our solver gives the same displacement, scattered power and levels within 0.6 % and 0.06 dB, the size of the voltage within 1.3 %, its phase 3.5 degrees apart: the original carries the incident wave through its coarse water mesh, ours puts the exact wave on the body. The estimate for a fine mesh misses the original outside its stated range in both parts of the voltage, the displacement, the power and one of two levels; its size of the voltage and the other level hold. The mesh of the original is too coarse to decide about that estimate.
+- 09:12 PST: merged PR 66: two microwave filter models (204 models), sketch part for pixel patterns, sweep from a few full solutions. On its head: CI green, suite 1794 tests with 0 failed, interface and Play checks 18 of 18, four driven 3D models in the browser (pages 1672 and 1840 MB for the filters), regression 11 repeated with 0 moved (run by the builder). Next release 0.2.15 with the plate in water.
+- 09:28 PST: merged PR 67: solids in a fluid at given frequencies, model of the lithium niobate plate in water (205 models). The published box model gives an open voltage 1.0 % smaller and 3.2 degrees apart from the frozen ball model at 2.37 GHz. Release 0.2.15 prepared from main bd3c8ac0.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -122,6 +132,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 00:55 PST, 2026-12-28 | 13.6 | 9.4M | 70.2M | 1507M |
 | 02:15 PST, 2026-12-28 | 15.0 | 9.9M | 74.3M | 1646M |
 | 05:18 PST, 2026-12-28 | 18.0 | 10.5M | 81.2M | 1777M |
+| 09:28 PST, 2026-12-28 | 22.2 | 10.8M | 87.0M | 1833M |
 
 Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 
