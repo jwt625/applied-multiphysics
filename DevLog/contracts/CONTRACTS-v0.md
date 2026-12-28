@@ -509,3 +509,4 @@ results: {plots: [ {type: plot2d | plot3d, ..., view: <view>} ]}
 - 2026-12-27 23:07 PST, mesh convergence (DevLog-092 s.8): C5: `Solution.stats.factorBytes?`: bytes of the largest direct factor of the run with the work space of its solve (estimate of common/memory.ts); absent when no direct factor was made.
 - 2026-12-27 23:26 PST, convergence curves: a `ConvergencePart` without points and solves names a curve that will come, so that the page keeps room for it.
 - 2026-12-28 00:50 PST, convergence curves of mode searches (DevLog-092 s.10): C5: `ConvergenceCurve.kind` gains `modes`; x is then the number of vectors tried and does not rise by 1. `blockArnoldi` takes an optional `onStep(vectors, residuals, values)`, `shiftInvertEigen` an optional `show`.
+- 2026-12-28 01:52 PST, convergence curves of voltage ramps (DevLog-092 s.11): C5: `ConvergenceCurve.kind` gains `ramp`: size of each voltage step tried, unit V; a solve with `ok: false` ends at a step that failed.

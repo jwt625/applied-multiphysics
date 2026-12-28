@@ -45,6 +45,13 @@ export function widen(r: Range | undefined, x: number, y: number): Range | undef
 	return { x: [0, Math.max(r?.x[1] ?? 0, countEnd(x))], y: [Math.min(r?.y[0] ?? lo, lo), Math.max(r?.y[1] ?? hi, hi === lo ? 10 * hi : hi)] };
 }
 
+/** The axes of a run that is over: x ends just behind its longest point, the same for all points of a sweep. */
+export function endAtData(ranges: CurveView['ranges'], points: CurveView['points']): CurveView['ranges'] {
+	const end: Partial<Record<Kind, number>> = {};
+	for (const cs of points.values()) for (const c of cs) if (c?.x.length) end[c.kind] = Math.max(end[c.kind] ?? 0, c.x.at(-1)!);
+	return Object.fromEntries(Object.entries(ranges).map(([k, r]) => [k, end[k as Kind] ? { ...r, x: [0, 1.02 * end[k as Kind]!] } : r]));
+}
+
 /** Shortest time between two updates of the plots, ms. */
 export const DRAW_MS = 100;
 
