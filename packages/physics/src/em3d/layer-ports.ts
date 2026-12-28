@@ -8,7 +8,7 @@
 // beside its side edge: between two plates (20 to 80 GHz) S11 the same within 0.001; at the end of an open strip 0.24 mm
 // wide (60, 110 GHz) within 0.015, no more than between two positions farther away.
 
-import type { Spec } from '@amp/spec/types';
+import type { Mesh, Spec } from '@amp/spec/types';
 import { makeResolver, geometryFromSpec } from '@amp/geom/spec';
 import type { Stack } from '@amp/geom';
 import { specScope, type BcLike } from '../common/ctx.ts';
@@ -26,6 +26,31 @@ function stackOf(spec: Spec): Stack | null {
     last = { key, st: G.dim === 3 ? G.stack ?? null : null };
   }
   return last.st;
+}
+
+/** Ratio of cell heights in two layers on top of each other above which a run tells it. A jump of 24 (3 to 73 mm, 0.25
+ *  of a wavelength) beside an antenna on a thin gap moved S11 by 0.02 to 0.034, 2026-12-27; steps up to 5 are usual. */
+export const HEIGHT_JUMP = 5;
+/** Neighbouring layers of a stack whose cells differ in height by more than HEIGHT_JUMP although one material fills both. */
+export function heightJumps(spec: Spec, mesh: Mesh, mask: Uint8Array, same: (t: number, u: number) => boolean): Array<{ thick: string; thin: string; hThick: number; hThin: number }> {
+  let st: Stack | null = null;
+  try { st = stackOf(spec); } catch { return []; }
+  if (!st || st.entities.domains.length !== mesh.entities.domains.length) return [];
+  const up = mesh.stackAxis ?? 2, kc = mesh.cells.conn.length / mesh.cells.domain.length, first = new Int32Array(st.domInfo.length).fill(-1), n = new Float64Array(st.layers.length), sum = new Float64Array(st.layers.length);
+  mesh.cells.domain.forEach((d, t) => {
+    if (!mask[t]) return;
+    if (first[d]! < 0) first[d] = t;
+    let lo = Infinity, hi = -Infinity;   // each tetrahedron of a split prism reaches from its floor to its lid
+    for (let i = 0; i < 4; i++) { const z = mesh.nodes[3 * mesh.cells.conn[kc * t + i]! + up]!; lo = Math.min(lo, z); hi = Math.max(hi, z); }
+    const k = st.domInfo[d]!.layer; n[k]!++; sum[k]! += hi - lo;
+  });
+  const out = new Map<string, { thick: string; thin: string; hThick: number; hThin: number }>();
+  for (const b of st.bndInfo) {
+    if (b.kind !== 'cap' || b.below < 0 || b.above < 0 || first[b.below]! < 0 || first[b.above]! < 0 || !same(first[b.below]!, first[b.above]!)) continue;
+    const [i, j] = [st.domInfo[b.below]!.layer, st.domInfo[b.above]!.layer], hi = sum[i]! / n[i]!, hj = sum[j]! / n[j]!, [A, B, hA, hB] = hi > hj ? [i, j, hi, hj] : [j, i, hj, hi];
+    if (hA > HEIGHT_JUMP * hB * (1 + 1e-9)) out.set(`${A} ${B}`, { thick: st.layers[A]!.id, thin: st.layers[B]!.id, hThick: hA, hThin: hB });
+  }
+  return [...out.values()];
 }
 
 /** Ports with faces in the matched layer, from the geometry of a layer stack. */

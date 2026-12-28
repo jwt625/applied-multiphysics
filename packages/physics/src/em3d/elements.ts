@@ -6,7 +6,7 @@
 import type { Mesh } from '@amp/spec/types';
 import { ndBasis, evalVector } from '@amp/core/fem/hcurl';
 import { NPC, nCells } from '../common/mesh.ts';
-import { tetRule, triRule } from '../common/quad.ts';
+import { tetRule, triRule, type Rule } from '../common/quad.ts';
 import { shapeTable } from '../common/lagrange.ts';
 import { refTables, type HcurlMesh } from './base.ts';
 
@@ -123,9 +123,10 @@ export class Faces {
   private mesh: Mesh; private k: number;
   private Nref: Float64Array; private S: Float64Array; private dS: Float64Array; private wref: Float64Array;
   private cells: Map<string, number[]> | null = null;
-  constructor(mesh: Mesh, order: 1 | 2, nGauss = 4) {
-    this.mesh = mesh; this.k = NPC[mesh.facets.type];
-    const rule = triRule(nGauss), B = ndBasis(order, 3) as unknown[][], nq = rule.n, nb = B.length;
+  private order: 1 | 2; private part = new Map<number, Faces>();
+  constructor(mesh: Mesh, order: 1 | 2, rule: Rule = triRule(4)) {
+    this.mesh = mesh; this.k = NPC[mesh.facets.type]; this.order = order;
+    const B = ndBasis(order, 3) as unknown[][], nq = rule.n, nb = B.length;
     this.nq = nq; this.nb = nb; this.wref = rule.wts;
     const T = shapeTable(this.k === 6 ? 'tri6' : 'tri3', rule);
     this.S = T.N; this.dS = T.dN;
@@ -143,7 +144,18 @@ export class Faces {
     const c = this.mesh.facets.conn, o = this.k * f;
     return [c[o]!, c[o + 1]!, c[o + 2]!].sort((a, b) => a - b) as [number, number, number];
   }
-  at(f: number): this {
+  /** From now on `at(f)` integrates over a convex part of the flat facet f only: `poly` = its corners as the two coordinates of vertices 2 and 3. */
+  cut(f: number, poly: readonly (readonly number[])[]): void {
+    const r = triRule(4), pts: number[] = [], wts: number[] = [], [p] = poly as [readonly number[]];
+    for (let i = 1; i + 1 < poly.length; i++) {
+      const a = [0, 1].map((d) => poly[i]![d]! - p[d]!), b = [0, 1].map((d) => poly[i + 1]![d]! - p[d]!), J = Math.abs(a[0]! * b[1]! - a[1]! * b[0]!);
+      if (J > 0) for (let q = 0; q < r.n; q++) { for (let d = 0; d < 2; d++) pts.push(p[d]! + a[d]! * r.pts[2 * q]! + b[d]! * r.pts[2 * q + 1]!); wts.push(r.wts[q]! * J); }
+    }
+    this.part.set(f, new Faces(this.mesh, this.order, { dim: 2, n: wts.length, pts: Float64Array.from(pts), wts: Float64Array.from(wts) }));
+  }
+  at(f: number): Faces {
+    const own = this.part.get(f);
+    if (own) return own.at(f);
     const { mesh, k, nq, nb, w, x, N, n, G, S, dS, Nref } = this, c = mesh.facets.conn, o = k * f, nd = mesh.nodes;
     const v = this.vertices(f), geo: number[] = [...v];
     if (k === 6) {

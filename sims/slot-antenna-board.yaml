@@ -1,0 +1,131 @@
+schema: amp-spec/0
+id: slot-antenna-board
+title: Slot antenna in a board, fed by a microstrip
+description: A slot of 90 x 5 mm in the metal on top of a board. A microstrip of 50 ohm on the lower side crosses it and ends in a wall to the far edge of the slot. Reflection from 1 to 4 GHz and the realized gain in all directions. One half is solved.
+params:
+  f0: {value: 2 GHz, description: frequency of the single run}
+  l_s: {value: 90 mm, description: length of the slot}
+  w_s: {value: 5 mm, description: width of the slot}
+  t_b: {value: 1.524 mm, description: thickness of the board}
+  eps_b: {value: 3.38, unit: "1", description: permittivity of the board}
+  w_f: {value: 3.2 mm, description: width of the microstrip}
+  l_b: {value: 110 mm, description: length of the board}
+  w_b: {value: 80 mm, description: width of the board}
+  d_xy: {value: 40 mm, description: open space beside the board}
+  d_z: {value: 60 mm, description: open space above and below the board}
+  t_pml: {value: 30 mm, description: thickness of the absorbing layer}
+  h_m: {value: 4 mm, description: cell size at the microstrip and the slot}
+geometry:
+  dim: 3
+  features:
+    - {id: outer, type: rect, settings: {size: ["l_b/2 + d_xy + t_pml", "w_b + 2*(d_xy + t_pml)"], center: ["(l_b/2 + d_xy + t_pml)/2", 0 mm]}}
+    - {id: inner, type: rect, settings: {size: ["l_b/2 + d_xy", "w_b + 2*d_xy"], center: ["(l_b/2 + d_xy)/2", 0 mm]}}
+    - {id: hollow, type: rect, settings: {size: ["l_b/2 + d_xy", "w_b + 2*d_xy"], center: ["(l_b/2 + d_xy)/2", 0 mm]}}
+    - {id: side, type: difference, settings: {base: outer, tools: [hollow]}}
+    - {id: plate, type: rect, settings: {size: ["l_b/2", w_b], center: ["l_b/4", 0 mm]}}
+    - {id: slot, type: rect, settings: {size: ["l_s/2", w_s], center: ["l_s/4", 0 mm]}}
+    - {id: feed, type: rect, settings: {size: ["w_f/2", "w_b/2 + w_s/2"], center: ["w_f/4", "(w_s/2 - w_b/2)/2"]}}
+    - {id: beside, type: difference, settings: {base: inner, tools: [plate]}}
+    - {id: ground, type: difference, settings: {base: plate, tools: [slot], keepTools: true}}
+    - {id: body, type: difference, settings: {base: plate, tools: [feed], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        z0: "-t_b/2 - d_z - t_pml"
+        layers:
+          - {id: low, thickness: t_pml, sketch: [outer], nz: 2}
+          - {id: under3, thickness: "d_z - 14[mm]", sketch: [side, inner], nz: 2}
+          - {id: under2, thickness: 10.5 mm, sketch: [side, inner], nz: 1}
+          - {id: under, thickness: 3.5 mm, sketch: [side, beside, body], nz: 1}
+          - {id: board, thickness: t_b, sketch: [side, beside, body], nz: 2}
+          - {id: over, thickness: 3.5 mm, sketch: [side, beside, ground], nz: 1}
+          - {id: over2, thickness: 10.5 mm, sketch: [side, inner], nz: 1}
+          - {id: over3, thickness: "d_z - 14[mm]", sketch: [side, inner], nz: 2}
+          - {id: high, thickness: t_pml, sketch: [outer], nz: 2}
+materials:
+  - {id: vacuum, select: ["dom:outer", "dom:side", "dom:inner", "dom:beside", "dom:ground", "dom:slot", "dom:body.under", "dom:feed.under"], override: {eps_r: {value: 1, unit: "1"}}}
+  - {id: laminate, select: ["dom:body.board", "dom:feed.board"], override: {eps_r: eps_b}}
+physics:
+  - {id: em, type: emw, select: ["dom:st"], bcs: [
+      {id: cut, type: pmc, select: ["bnd:outer.left", "bnd:inner.left", "bnd:plate.left", "bnd:slot.left", "bnd:feed.left"], settings: {symmetry: true}},
+      {id: ground_metal, type: pec, select: ["bnd:ground.over.bottom"]},
+      {id: strip, type: pec, select: ["bnd:feed.under.top"]},
+      {id: end_wall, type: pec, select: ["bnd:feed.top.board"]},
+      {id: gap, type: port, select: ["bnd:feed.bottom.board"], settings: {mode: lumped, direction: z, Z0: 100 ohm}},
+      {id: open, type: pml, select: ["dom:outer.low", "dom:outer.high", "dom:side"]}]}
+mesh: {size: {hmax: 25 mm, grading: 0.9}, refine: [{select: ["dom:slot", "dom:feed"], h: h_m}]}
+studies:
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: parametric, label: "13 frequencies, 3 to 4 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 1 GHz, stop: 4 GHz, n: 13}}]}}
+views:
+  geometry: {camera: {from: iso, zoom: 1.8}, base: none, show: ["bnd:ground.over.bottom", "bnd:feed.under.top", "bnd:feed.top.board", "bnd:feed.bottom.board"], rest: none}
+  mesh: {elements: {where: "fz < 0.5"}, color: quality}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: refl, type: global, expr: em.S11_dB, unit: dB, label: "reflection"}
+        - {id: Rin, type: global, expr: em.Zin_1_re/2, unit: ohm, label: "input resistance"}
+        - {id: Xin, type: global, expr: em.Zin_1_im/2, unit: ohm, label: "input reactance"}
+        - {id: D, type: global, expr: em.D_max_dBi, unit: dB, label: "largest directivity (dBi)"}
+        - {id: Gr, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: refl_f, type: global, expr: em.S11_dB, unit: dB, label: "reflection"}
+        - {id: Gr_f, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
+    - id: ev_z
+      data: sol_f
+      items:
+        - {id: R_f, type: global, expr: em.Zin_1_re/2, unit: ohm, label: "input resistance"}
+        - {id: X_f, type: global, expr: em.Zin_1_im/2, unit: ohm, label: "input reactance"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+    - {id: tbl_z, from: ev_z}
+  plots:
+    - id: pattern
+      label: Realized gain
+      type: plot1d
+      data: sol_s
+      items:
+        - {id: Gr_dir, type: farfield, quantity: realizedGain}
+    - id: field
+      label: Electric field in the plane of the slot
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: E_slot, type: slice, expr: em.normE, unit: V/m, normal: z, at: ["t_b/2 + 0.5[mm]"], range: {rule: manual, min: 0 V/m, max: 2000 V/m}}
+    - id: reflection
+      label: Reflection and realized gain
+      type: plot1d
+      items:
+        - {id: S_f, type: tablegraph, table: tbl_f}
+    - id: impedance
+      label: Input impedance
+      type: plot1d
+      items:
+        - {id: Z_f, type: tablegraph, table: tbl_z}
+provenance:
+  values:
+    params.l_s: {basis: user, date: 2026-12-27, note: "design"}
+    params.w_s: {basis: user, date: 2026-12-27, note: "design"}
+    params.t_b: {basis: user, date: 2026-12-27, note: "design"}
+    params.w_f: {basis: user, date: 2026-12-27, note: "design"}
+    params.l_b: {basis: user, date: 2026-12-27, note: "design"}
+    params.w_b: {basis: user, date: 2026-12-27, note: "design"}
+    params.f0: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.eps_b: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.d_xy: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.d_z: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.t_pml: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.h_m: {basis: user, date: 2026-12-27, note: "modelling choice"}
+assumptions:
+  - {text: "All metal is a perfect conductor without thickness; the board has no loss", paths: [physics.em.bcs, materials]}
+  - {text: "One half is solved, cut along the microstrip. The port of this half has twice the impedance of the whole, so its 100 ohm stand for a 50 ohm line", paths: [physics.em.bcs]}
+  - {text: "Mesh error, sum of the changes with each direction refined alone and the open space enlarged: 0.03 in the complex reflection up to 2.2 GHz, 0.04 at 2.4 and 2.6 GHz, 0.06 at 3 GHz and 0.10 at 4 GHz. In dB 0.7 at 2.2 and 2.6 GHz and 3 at the minimum near 2.4 GHz, where the reflection is about -20 dB. In the realized gain 0.1 dB at 2.2 GHz and 0.2 dB at 2.4 and 2.6 GHz. All directions refined together need more memory than available", paths: [mesh]}
+missing: []

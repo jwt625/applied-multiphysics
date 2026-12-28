@@ -4,6 +4,8 @@
 import { test } from 'node:test';
 type Any = any;
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseYaml } from '@amp/spec';
 import { boxMesh } from '../src/common/mesh.ts';
 import { C0, ETA0, S, c, circle, drive, rect, runSpec, stackSpec, type C } from './em3d-common.ts';
 
@@ -130,6 +132,23 @@ test('a dielectric that runs into the matched layer: no reflection, far field re
     bcs: [{ id: 'w', type: 'pec', select: ['d.left', 'd.right', 'd.bottom', 'v.left', 'v.right', 'v.top'].map((x) => `bnd:${x}`) }, { id: 'p1', type: 'port', select: ['bnd:d.a.bottom', 'bnd:v.a.bottom'], settings: { mode: 'numeric' } }, { id: 'o', type: 'pml', select: ['dom:d.p', 'dom:v.p'], settings: {} }] }));
   assert.ok(s.v('S11_abs') < 5e-3 && Math.abs(s.v('P_open') - 1) < 1e-3, `${s.v('S11_abs')} ${s.v('P_open')}`);
   assert.equal(s.scalars.D_max, undefined); assert.match(s.notes!.join(' '), /far field: not computed: the open boundary touches more than one material/);
+});
+
+test('a dielectric that ends inside the matched layer is named; one that runs through it is not', async () => {
+  // strip of permittivity 6 on the floor of a guide; the layer is 1 mm thick, the strip goes 0.5 or 1 mm into it
+  const run = (end: number) => runSpec(stackSpec({ features: [rect('d', [0, 2.54], [0, 0.5]), rect('v', [0, 2.54], [0.5, 1.27])], layers: [['a', 1, ['d', 'v']], ['p', 0.5, ['d', 'v'], 1], ['q', 0.5, ['d', 'v'], 1]], hmax: 0.5, f: 80e9,
+    materials: [{ id: 'di', select: ['dom:d.a', 'dom:d.p', ...(end > 0.5 ? ['dom:d.q'] : [])], override: { eps_r: { value: 6, unit: '1' } } }, { id: 'air', select: ['dom:v', ...(end > 0.5 ? [] : ['dom:d.q'])], override: { eps_r: { value: 1, unit: '1' } } }],
+    bcs: [{ id: 'w', type: 'pec', select: ['d.left', 'd.right', 'd.bottom', 'v.left', 'v.right', 'v.top'].map((x) => `bnd:${x}`) }, { id: 'p1', type: 'port', select: ['bnd:d.a.bottom', 'bnd:v.a.bottom'], settings: { mode: 'numeric' } }, { id: 'o', type: 'pml', select: ['dom:d.p', 'dom:v.p', 'dom:d.q', 'dom:v.q'], settings: {} }] }));
+  const cut = await run(0.5), through = await run(1), said = (s: { notes?: string[] }) => (s.notes ?? []).filter((n) => /inside it; a wave guided there/.test(n));
+  assert.equal(said(cut).length, 1); assert.match(said(cut)[0]!, /^warning: 'dom:d\.p' goes on from the model into the matched layer 'o' but ends inside it/);
+  assert.deepEqual(said(through), []); assert.ok(cut.v('S11_abs') > 3 * through.v('S11_abs'), `${cut.v('S11_abs')} ${through.v('S11_abs')}`);
+});
+
+test('no such warning for the dipole of the library: a quarter of a spherical layer around the stated centre', async () => {
+  const d = parseYaml(readFileSync(new URL('../../../sims/half-wave-dipole.yaml', import.meta.url), 'utf8')).data as any;
+  d.studies = [d.studies.find((x: any) => x.type === 'frequency')]; delete d.results; delete d.views; d.mesh.size.hmax = '25 mm';
+  const s = await runSpec(d);
+  assert.ok(s.v('P_open') > 0); assert.ok(!s.notes!.some((n) => /ends? inside it/.test(n)), s.notes!.join(' '));
 });
 
 test('short dipole: a box with a matched layer and a cylinder with one give the same antenna', async () => {

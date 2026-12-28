@@ -112,3 +112,12 @@ test('refused: walls that cross, a layer above with the same wall, unknown names
   assert.ok(rel(ok.V['dom:part.metal']!, 0.1 * um ** 3) < 1e-12);
   assert.throws(() => meshStack(two('bottom'), { mesh2d: { hmax: 0.3 * um } }), /share the wall/);
 });
+
+test('a stack along y with leaning walls: same body turned, also after refinement; with level maps refused', () => {
+  const r = 0.3 * um, h = 0.4 * um, cone = (axis?: 'x' | 'y') => { const st = buildStack({ id: 's', layers: [{ id: 'film', thickness: h, nz: 2, slopes: [{ of: 'disc', angle: 20 * DEG }], features: [{ id: 'disc', type: 'circle', c: [0, 0], r }] }] }); if (axis) st.axis = axis; return st; };
+  const fine = (axis?: 'x' | 'y') => { const m = meshStack(cone(axis), { mesh2d: { hmax: 0.3 * um }, order: 1 }); return measure(refineUniform(m, { project: stackProjector(m)!, quality: stackQuality })).V['dom:disc.film']!; };
+  const z = fine();
+  for (const axis of ['x', 'y'] as const) assert.ok(rel(fine(axis), z) < 1e-12, axis);
+  const st = cone(); st.maps = [{ plane: 1, label: 'film.top', x: [[0, 0.1 * um]] }];
+  assert.throws(() => meshStack(st, { mesh2d: { hmax: 0.3 * um } }), /cannot be combined/);
+});

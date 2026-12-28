@@ -95,6 +95,10 @@ test('every part of the model schema that an agent edits fits one schema_at answ
   at('mesh', '/mesh', {});
   assert.deepEqual(over, [], 'shorten the descriptions or split the settings');
   assert.ok(n > 90, String(n));
+  // the part asked for stands at the top only, not again in the list of definitions, and every reference still has its target
+  const port = schemaAt(reg, '/physics/0/bcs/0', { physics: [{ type: 'emw', bcs: [{ type: 'port' }] }] })!.json, defs = Object.keys(port.$defs as object);
+  assert.ok(!defs.includes('Bc_emw_port') && defs.includes('Selection_bnd'));
+  for (const m of JSON.stringify(port).matchAll(/#\/\$defs\/(\w+)/g)) assert.ok(defs.includes(m[1]!), m[1]);
 });
 
 test('navigation tools change UI state only and go to the trail', async () => {

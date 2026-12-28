@@ -59,7 +59,14 @@ export type BndInfo =
   | { kind: 'side'; layer: number; b2: number }
   | { kind: 'cap'; plane: number; below: number; above: number };
 
+/** Shift of one level of a stack (packages/mesh/src/levelmap.ts): pairs [drawn, moved] for x and y, [x, rise] for z; plane 0 = bottom of the first layer, j = top of layer j - 1. */
+export interface LevelMap { plane: number; label: string; x?: Array<readonly [number, number]>; y?: Array<readonly [number, number]>; z?: Array<readonly [number, number]> }
+
 export interface Stack {
+  /** absent = every level stays where it is drawn */
+  maps?: LevelMap[];
+  /** direction of the stack in the model (absent = z): x: sketch x, y are the model's y, z; y: sketch x, y are the model's z, x */
+  axis?: 'x' | 'y';
   kind: 'stack';
   id: string;
   /** layers in z order, including internal gap layers (no cells) */

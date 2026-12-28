@@ -60,14 +60,14 @@ export const cabs = (z: Cx) => Math.hypot(z[0], z[1]);
 const normOf = (x: CVec) => Math.sqrt(hdot(x, x)[0]);
 
 export interface CArnoldiOptions {
-  sigma: number; nWant: number; block?: number; tol?: number; maxBasis?: number; seed?: number;
+  sigma: number; nWant: number; block?: number; tol?: number; maxBasis?: number; /** vectors beyond maxBasis for a search that has not reached its tolerance there */ limit?: number; seed?: number;
   start?: CVec[]; factor?: FactorKind | null; signal?: AbortSignal;
   /** 1 = unknown whose row of K is zero: M x is held at zero there, which keeps the null vectors of K (lambda = 0) out of the search */
   noNull?: Uint8Array;
   /** record of the residuals */
   record?: ModeSearch | null;
 }
-export interface CArnoldiResult { pairs: CEigenPair[]; converged: boolean; basis: number; nPerturbed: number }
+export interface CArnoldiResult { pairs: CEigenPair[]; converged: boolean; /** largest residual of the search over the size of its value */ worst: number; basis: number; nPerturbed: number }
 
 /** The nWant eigenpairs nearest sigma, sorted by distance to it. */
 export function complexShiftInvert(p: Pencil, o: CArnoldiOptions): CArnoldiResult {
@@ -107,10 +107,12 @@ export function complexShiftInvert(p: Pencil, o: CArnoldiOptions): CArnoldiResul
     add(op(w));
   }
   const nw = Math.min(o.nWant, n), cap = Math.min(n - b, o.maxBasis ?? Math.max(60, 6 * nw + 40));
-  let m = 0, Y: CMat | null = null, mu: Cx[] = [], ord: number[] = [], converged = false;
-  while (m < cap) {
+  // a search that is not done at the usual size goes on to half as much again
+  const most = Math.max(cap, Math.min(n - b, o.limit ?? cap));
+  let m = 0, Y: CMat | null = null, mu: Cx[] = [], ord: number[] = [], converged = false, worst = Infinity;
+  while (m < most) {
     for (let c = 0; c < b; c++) { H.push(add(op(V[m]!))); m++; }
-    if (m < nw + 2 * b || (m % (4 * b) !== 0 && m < cap)) continue;
+    if (m < nw + 2 * b || (m % (4 * b) !== 0 && m !== cap && m < most)) continue;
     const S = new CMat(m, m, new Float64Array(m * m), new Float64Array(m * m));
     for (let c = 0; c < m; c++) for (let r = 0; r < Math.min(m, H[c]!.length); r++) { S.re[r * m + c] = H[c]![r]![0]; S.im[r * m + c] = H[c]![r]![1]; }
     const e = cmatEig(S, { tolCluster: 1e-13 });
@@ -127,7 +129,8 @@ export function complexShiftInvert(p: Pencil, o: CArnoldiOptions): CArnoldiResul
       }
       return Math.sqrt(r2);
     };
-    o.record?.step(m, ord.map((k) => left(k) / cabs(mu[k]!)));
+    const res = ord.map((k) => left(k) / cabs(mu[k]!));
+    worst = Math.max(...res); o.record?.step(m, res);
     converged = ord.every((k) => left(k) <= tol * cabs(mu[k]!));
     if (converged) break;
   }
@@ -148,7 +151,7 @@ export function complexShiftInvert(p: Pencil, o: CArnoldiOptions): CArnoldiResul
   }
   const d = (z: Cx) => Math.hypot(z[0] - o.sigma, z[1]);
   pairs.sort((x, y) => d(x.lambda) - d(y.lambda));
-  return { ...FRESH, pairs, converged, basis: m, nPerturbed: fr.nPerturbed };
+  return { ...FRESH, pairs, converged, worst, basis: m, nPerturbed: fr.nPerturbed };
 }
 
 /** Rayleigh-Ritz of one cluster in the unconjugated product: x^T M x = 1, x_i^T M x_j = 0. */

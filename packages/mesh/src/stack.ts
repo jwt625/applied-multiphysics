@@ -17,6 +17,7 @@ import { pairPeriodicNodes } from './periodic.ts';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, tetMinDihedralDeg } from './quality.ts';
 import type { Projector } from './refine.ts';
+import { Warp } from './levelmap.ts';
 
 export interface StackMeshOptions {
   mesh2d?: MeshOptions2D;
@@ -96,8 +97,11 @@ const layerDomains = (L: Stack['layers'][number]) => [...new Set((L.sketch?.enti
  * than tall (a thin layer under coarse in-plane cells), taller than wide (in-plane cells refined below the layer's z
  * cells, also by refinement meant for another layer: the 2D mesh is shared by every layer), or a thin 2D triangle.
  */
+/** Model axis of sketch x, sketch y and the stack: a turn without mirroring. */
+export const axesOf = (st: Pick<Stack, 'axis'>): readonly [number, number, number] => (st.axis === 'x' ? [1, 2, 0] : st.axis === 'y' ? [2, 0, 1] : [0, 1, 2]);
+
 function flatLayerWarnings(st: Stack, m: Mesh): string[] {
-  const npe = m.cells.type === 'tet10' ? 10 : 4, C = m.cells.conn, D = m.cells.domain, X = m.nodes;
+  const npe = m.cells.type === 'tet10' ? 10 : 4, C = m.cells.conn, D = m.cells.domain, X = m.nodes, [ia, ib, ic] = axesOf(st);
   const worst = st.layers.map(() => ({ deg: Infinity, c: -1 }));
   const one = new Int32Array(4), buf = new Float64Array(24);
   for (let c = 0; c < D.length; c++) {
@@ -114,7 +118,7 @@ function flatLayerWarnings(st: Stack, m: Mesh): string[] {
     const xy: Array<[number, number]> = [];
     let z0 = Infinity, z1 = -Infinity;
     for (let a = 0; a < 4; a++) {
-      const v = C[npe * c + a]!, x = X[3 * v]!, y = X[3 * v + 1]!, z = X[3 * v + 2]!;
+      const v = C[npe * c + a]!, x = X[3 * v + ia]!, y = X[3 * v + ib]!, z = X[3 * v + ic]!;
       z0 = Math.min(z0, z); z1 = Math.max(z1, z);
       if (!xy.some((p) => p[0] === x && p[1] === y)) xy.push([x, y]);
     }
@@ -225,6 +229,13 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
     if (t === 0 || t === 1) return t ? b : a;
     return a || b ? X2.map((_, i) => (1 - t) * (a ? a[i]! : 0) + t * (b ? b[i]! : 0)) : null;
   });
+  // the nodes of a level map are moved after meshing (levelmap.ts)
+  const warp = st.maps?.length ? new Warp(st, st.maps) : null;
+  if (warp && moved) throw new Error(`mesh: stack ${st.id}: level maps and sloped walls cannot be combined`);
+  if (warp && o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a level map (extrude map) and periodic sides cannot be combined`);
+  if (st.axis && o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a stack along ${st.axis} and periodic sides cannot be combined; stack along z`);
+  warp?.checkKinks(X2, tri, (t, k) => st.dom3[TD[t]! * nL + k]! >= 0);
+  const layerOf = (p: number): number => { let k = nL - 1; while (k > 0 && layerStart[k]! > p) k--; return k; };
   const gx = (g: number) => X2[2 * (g % N)]! + (shift?.[Math.floor(g / N)]?.[2 * (g % N)] ?? 0), gy = (g: number) => X2[2 * (g % N) + 1]! + (shift?.[Math.floor(g / N)]?.[2 * (g % N) + 1] ?? 0), gz = (g: number) => zs[Math.floor(g / N)]!;
   const vol = (a: number, b: number, c: number, d: number) => {
     const ux = gx(b) - gx(a), uy = gy(b) - gy(a), uz = gz(b) - gz(a);
@@ -315,6 +326,14 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   for (let g = 0; g < used.length; g++) if (used[g]) map[g] = nv++;
   const coords: number[] = new Array(3 * nv);
   for (let g = 0; g < used.length; g++) if (map[g]! >= 0) { const i = map[g]!; coords[3 * i] = gx(g); coords[3 * i + 1] = gy(g); coords[3 * i + 2] = gz(g); }
+  if (warp) {
+    for (let g = 0; g < used.length; g++) if (map[g]! >= 0) warp.at(gx(g), gy(g), gz(g), layerOf(Math.floor(g / N))).forEach((v, d) => { coords[3 * map[g]! + d] = v; });
+    for (let c = 0; c < dom.length; c++) {
+      const v = [0, 1, 2, 3].map((i) => 3 * map[conn[4 * c + i]!]!), e = (i: number, d: number) => coords[v[i]! + d]! - coords[v[0]! + d]!;
+      const V = e(1, 0) * (e(2, 1) * e(3, 2) - e(2, 2) * e(3, 1)) - e(1, 1) * (e(2, 0) * e(3, 2) - e(2, 2) * e(3, 0)) + e(1, 2) * (e(2, 0) * e(3, 1) - e(2, 1) * e(3, 0));
+      if (!(V > 0)) warp.fail(st.domInfo[dom[c]!]!.layer, [0, 1, 2].map((d) => v.reduce((s, i) => s + coords[i + d]! / 4, 0)));
+    }
+  }
   let C: Int32Array, FC: Int32Array;
   if (order === 1) {
     C = Int32Array.from(conn, (g) => map[g]!);
@@ -348,7 +367,13 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       }
       if (v1 === v2 && shift) { x = 0.5 * (gx(u) + gx(w)); y = 0.5 * (gy(u) + gy(w)); }
       id = coords.length / 3;
-      coords.push(x, y, 0.5 * (gz(u) + gz(w)));
+      const z = 0.5 * (gz(u) + gz(w));
+      if (!warp) coords.push(x, y, z);
+      else {
+        // straight edges stay straight, the bulge of a curved one moves along
+        const ax = 0.5 * (gx(u) + gx(w)), ay = 0.5 * (gy(u) + gy(w)), k = layerOf(Math.min(Math.floor(u / N), Math.floor(w / N))), P = warp.at(x, y, z, k), A = warp.at(ax, ay, z, k);
+        for (let d = 0; d < 3; d++) coords.push(0.5 * (coords[3 * map[u]! + d]! + coords[3 * map[w]! + d]!) + (x === ax && y === ay ? 0 : P[d]! - A[d]!));
+      }
       mids.set(key, id);
       return id;
     };
@@ -372,7 +397,9 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       });
     }
   }
-  const nodes = Float64Array.from(coords);
+  // a stack along x or y: the finished body is turned, which moves no cell against another
+  const nodes = Float64Array.from(coords), ax = axesOf(st);
+  if (st.axis) for (let i = 0; i < coords.length; i++) nodes[i - (i % 3) + ax[i % 3]!] = coords[i]!;
   const D = Int32Array.from(dom), FBo = Int32Array.from(fb);
   const mesh: Mesh = {
     dim: 3, nodes, cells: { type: order === 2 ? 'tet10' : 'tet4', conn: C, domain: D },
@@ -390,6 +417,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       return v2 === undefined ? -1 : map[v2 + N * layerStart[plane]!]!;
     });
   }
+  if (st.axis) mesh.stackAxis = ax[2] as 0 | 1;
   mesh.quality = stackQuality(mesh);
   const md = mesh.quality.minDihedralDeg;
   const flat = md !== undefined && md < FLAT_TET_DEG ? flatLayerWarnings(st, mesh) : [];
@@ -401,20 +429,20 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   };
   // projector for nested refinement: nodes on a curved wall onto its exact 2D curve (z kept)
   const pq: [number, number] = [0, 0];
-  projectors.set(mesh, (b, p) => {
+  if (!warp) projectors.set(mesh, (b, p) => {
     const cs = sideCurves.get(b);
     if (!cs?.length) return;
-    pq[0] = p[0]!; pq[1] = p[1]!;
-    let best = Infinity, bx = p[0]!, by = p[1]!;
+    pq[0] = p[ax[0]]!; pq[1] = p[ax[1]]!;
+    let best = Infinity, bx = pq[0], by = pq[1];
     for (const { curve, grow, z0 } of cs) {
-      const cv: Curve = grow && curve.kind === 'arc' ? { ...curve, r: curve.r + grow * (p[2]! - z0!) } : curve;
+      const cv: Curve = grow && curve.kind === 'arc' ? { ...curve, r: curve.r + grow * (p[ax[2]]! - z0!) } : curve;
       for (const g of [0, 0.25, 0.5, 0.75, 1]) {
         const q = point(cv, project(cv, pq, g));
         const d = detmath.hyp2(q[0] - pq[0], q[1] - pq[1]);
         if (d < best) { best = d; bx = q[0]; by = q[1]; }
       }
     }
-    p[0] = bx; p[1] = by;
+    p[ax[0]] = bx; p[ax[1]] = by;
   });
   return mesh;
 }
