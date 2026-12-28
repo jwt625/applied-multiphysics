@@ -239,7 +239,7 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
   const hook = (r: Registration | undefined, node: Record<string, unknown>, path: PathKey[]) => {
     if (!r?.check) return;
     try {
-      for (const h of r.check(node, ctx)) issues.push(issue([...path, ...h.path], h.code ?? 'check', h.message));
+      for (const h of r.check(node, ctx)) issues.push({ ...issue([...path, ...h.path], h.code ?? 'check', h.message), ...(h.severity ? { severity: h.severity } : {}) });
     } catch (e) {
       issues.push(issue(path, e instanceof QuantityError ? 'quantity' : 'check', (e as Error).message));
     }

@@ -52,6 +52,14 @@ function checkExtrude(n: Record<string, unknown>, ctx: { spec: Record<string, un
       if (t === undefined) out.push({ path: ['settings', 'layers', k, 'sketch', j], code: 'unknown_feature', message: `'${x}' is not an earlier geometry feature` });
       else if (!SKETCH_TYPES.has(t)) out.push({ path: ['settings', 'layers', k, 'sketch', j], message: `'${x}' is a ${t}; a layer sketch takes 2D features` });
     });
+    // a part that a later boolean of the same sketch uses up leaves no domain of its own (model.ts)
+    const list = (L.sketch ?? []).filter((x) => before.has(x)), need = new Set<string>(), nodes = feats as unknown as FeatureNodeLike[], at = (id: string) => nodes.findIndex((f) => f.id === id);
+    const walk = (id: string): void => { const i = at(id); if (i < 0 || need.has(id) || !SKETCH_TYPES.has(nodes[i]!.type)) return; need.add(id); for (const x of inputsOf(nodes[i]!)) walk(x); };
+    list.forEach(walk);
+    for (const x of list) {
+      const by = nodes.filter((f) => need.has(f.id) && inputsOf(f).includes(x)).at(-1), s = by?.settings as { base?: string; tools?: string[]; keepTools?: boolean } | undefined;
+      if (by && !(by.type === 'difference' && s?.keepTools && s.base !== x)) out.push({ path: ['settings', 'layers', k, 'sketch', (L.sketch ?? []).indexOf(x)], code: 'consumed_feature', severity: 'notice', message: `'${x}' is used up by the ${by.type} '${by.id}' and is no part of layer '${lid}'${by.type === 'difference' && s?.base !== x ? `; set keepTools: true in '${by.id}' to keep it` : ''}` });
+    }
   });
   return out;
 }

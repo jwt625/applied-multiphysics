@@ -35,3 +35,22 @@ test('3D primitives: box and cylinder resolve to SI', () => {
   const G = geometryFromSpec({ dim: 3, features: [{ id: 'room', type: 'box', settings: { size: ['1 m', '0.8 m', '0.6 m'], center: ['0.5 m', '0.4 m', '0.3 m'] } }] }, R);
   assert.deepEqual(G, { dim: 3, solids: [{ type: 'box', id: 'room', x: [0, 1], y: [0, 0.8], z: [0, 0.6] }] });
 });
+
+test('a sketch part used up by a difference of the same layer gets a hint, with keepTools none', () => {
+  const issues = (keep: string) => parseSpecText(`schema: amp-spec/0
+id: hint
+title: hint
+geometry:
+  dim: 3
+  features:
+    - {id: box, type: rect, settings: {center: [0 mm, 0 mm], size: [4 mm, 4 mm]}}
+    - {id: post, type: circle, settings: {center: [0 mm, 0 mm], radius: 1 mm}}
+    - {id: rest, type: difference, settings: {base: box, tools: [post]${keep}}}
+    - {id: st, type: extrude, settings: {layers: [{id: a, thickness: 1 mm, sketch: [post, rest]}]}}
+materials: []
+physics: []
+studies: []
+`, registerGeomFeatures(wave1Registry())).issues.filter((i) => i.code === 'consumed_feature');
+  const [h] = issues(''); assert.equal(h?.severity, 'notice'); assert.match(h!.message, /^'post' is used up by the difference 'rest' and is no part of layer 'a'; set keepTools: true in 'rest'/);
+  assert.equal(issues(', keepTools: true').length, 0);
+});
