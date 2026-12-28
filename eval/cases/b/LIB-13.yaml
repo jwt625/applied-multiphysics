@@ -1,0 +1,86 @@
+# LIB-13: GaAs disk, breathing mode and optomechanical coupling
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-13
+class: b
+title: GaAs disk, breathing mode and optomechanical coupling
+status: unvalidated
+untestable_reason: null
+physics:
+- coupled-optomechanics
+dimension: 2D-axisym
+units: SI
+references:
+- id: f_rbm1
+  quantity: Frequency of the first breathing mode
+  metric_id: f_rbm1
+  value: 1375000000.0
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: paper_sim
+  gate: false
+  provenance:
+    citation: C. Baker et al., Photoelastic coupling in gallium arsenide optomechanical disk resonators, Opt. Express 22, 14072 (2014)
+    locator: Table 3, p.11
+    accessed: '2026-12-27'
+  extract:
+    kind: result
+    node: fm
+- id: g0_mb
+  quantity: Vacuum coupling rate, moving boundary
+  metric_id: g0_mb
+  value: 211676.0743122208
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: paper_sim
+  gate: false
+  provenance:
+    citation: C. Baker et al., Photoelastic coupling in gallium arsenide optomechanical disk resonators, Opt. Express 22, 14072 (2014)
+    locator: Table 3, p.11
+    accessed: '2026-12-27'
+  extract:
+    kind: expr
+    expr: abs(g)
+    terms:
+      g:
+        kind: result
+        node: g0mb
+- id: g0_pe
+  quantity: Vacuum coupling rate, photoelastic
+  metric_id: g0_pe
+  value: 192577.48114119336
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: paper_sim
+  gate: false
+  provenance:
+    citation: C. Baker et al., Photoelastic coupling in gallium arsenide optomechanical disk resonators, Opt. Express 22, 14072 (2014)
+    locator: Table 3, p.11
+    accessed: '2026-12-27'
+  extract:
+    kind: expr
+    expr: abs(g)
+    terms:
+      g:
+        kind: result
+        node: g0pe
+reference_results: []
+spec:
+  sim: sims/gaas-microdisk-om.yaml
+  study: eig
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

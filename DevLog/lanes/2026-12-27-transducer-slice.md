@@ -65,3 +65,7 @@ Checks and state (16:22 PST), after a clean rebase on main
 - Checked with the breathing mode at 1.375 GHz of the GaAs disk, revolved by 270 degrees: length, radial and axial displacement, automatic and stated scale and no deformation item, still and at 0, 90 and 180 degrees. Shape and colour go together, the stated scale is kept.
 - The displacement there is real, so the repair of the imaginary part does not act. A driven axisymmetric solid is refused by the solver, and the modes of this model carry no stress; neither can be checked.
 - Fault found, older than this branch: the phase of an animation was kept from the previous plot, so a real mode could begin at the opposite shape (180 degrees). Animate now begins at phase 0 for every real mode and for every plot without a complex displacement; a complex field without a plot keeps the phase that was set by hand. Repaired in startAnim of Graphics.svelte.
+
+## Merge of 0.2.9 (19:38 PST)
+- Accuracy of the four models: none, with the reason. No published value and no formula holds for a cell with its strips. The checks they do have (finer mesh, thicker layers, sum of the powers) show convergence, not accuracy against a reference.
+- Checks: type check clean; web 366 of 366, materials 71 of 71; 190 previews, none out of date; 183 listed models and 213 cases in the README.
