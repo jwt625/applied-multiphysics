@@ -462,6 +462,21 @@
    "solveMs": 1229,
    "plot": "current"
   },
+  "coplanar-line-two-ports": {
+   "hash": "fed5e1db20020bbf6e4fe8f0d9d7321735075621821471e13f19300dad08838a",
+   "materials": "",
+   "engine": "f96ed3314d44",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coplanar-line-two-ports-geom.webp",
+    "mesh": "coplanar-line-two-ports-mesh.webp",
+    "result": "coplanar-line-two-ports-result.webp"
+   },
+   "status": "solved",
+   "cells": 13650,
+   "solveMs": 5464,
+   "plot": "field"
+  },
   "coplanar-rings": {
    "hash": "2c86c9d13e0e9b6401fff579806d52f62ee525685ca8d7f0e4995edf36574b5c",
    "materials": "",
@@ -1875,6 +1890,21 @@
    "cells": 27600,
    "solveMs": 31492,
    "plot": "u_along"
+  },
+  "open-coax-end-with-pin": {
+   "hash": "7a99c1470105f447aa24aa2159c1b1b9d5bd7ca939b2dd47fa3e2014e916be53",
+   "materials": "",
+   "engine": "f96ed3314d44",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "open-coax-end-with-pin-geom.webp",
+    "mesh": "open-coax-end-with-pin-mesh.webp",
+    "result": "open-coax-end-with-pin-result.webp"
+   },
+   "status": "solved",
+   "cells": 9400,
+   "solveMs": 6152,
+   "plot": "field"
   },
   "open-ring-resonator": {
    "hash": "7ea8aa8b8a14d54c1bbd0be103986ed73d2621f08c9dc90c732fb3d31d26a7e1",

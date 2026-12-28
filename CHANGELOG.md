@@ -5,6 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: a coplanar line between two ports that span both of its gaps, with the reflection against the impedance of the ports.
+- New model: the open end of a coaxial line with a longer pin, a capacitor at 1 GHz and an antenna that sends out almost half of the power at 40 GHz.
 - Lumped ports for coplanar lines: one port can span the two gaps on both sides of a strip (setting `gaps: 2`), with one voltage and the sum of the two currents.
 - A lumped port whose faces lie apart along its voltage is now refused, with the setting that makes it a port of two gaps.
 
