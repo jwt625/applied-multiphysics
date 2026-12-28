@@ -42,11 +42,12 @@ mesh:
     - {select: ["dom:guide"], h: "t_slab/4"}
 studies:
   - {id: modes, type: mode, physics: [ewg], settings: {wavelength: "lambda0", nModes: 2}}
+  - {id: each_point, type: mode, label: "step of the sweep", physics: [ewg], settings: {wavelength: "lambda0", nModes: 2}}
   - id: sweep_t
     type: parametric
     physics: [ewg]
     settings:
-      study: modes
+      study: each_point
       sweep:
         - {param: t_slab, values: ["0.1 um", "0.2 um", "0.3 um", "0.4 um", "0.5 um", "0.6 um", "0.7 um"]}
 results:

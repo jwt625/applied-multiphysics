@@ -1,0 +1,209 @@
+# One period of a hanging lithium niobate beam: wavy sides, an elliptical hole, leaning walls. Light and vibrations on one mesh.
+# Mesh of this file: 30 622 unknowns for light, 12 409 for motion. Errors below: own runs of 2026-12-28 on finer meshes.
+# Light at the zone edge, against 186 648 unknowns: bands 1, 2, 3 and 6 within 0.2 %, bands 4 and 5 (field mostly along z) 0.7 % too low.
+# Light at 0.6 and 0.9 of the zone, against 84 534 and 62 334 unknowns: band 1 within 0.1 %, the others up to 0.5 % too low.
+# Box: 0.5 um more air sideways or above moves the six lowest bands at the edge by at most 0.1 %. Bands above the light line belong
+# to the air in the box and move with its size.
+# Motion, against elements of 0.1 um and four layers over the film (30 625 unknowns): 0.2 to 2.3 % too high at the zone centre and edge.
+# Elements of 0.07 um lower the reference by up to 0.3 % more.
+# Outline: each side is drawn with ten straight pieces per period. With fourteen the light moves by up to 0.1 %, the motion by up to 0.8 %.
+# Periods from 0.5 to 0.7 um: bands 1 and 2 at the zone edge within 0.2 % of a mesh of 53 552 to 65 294 unknowns. A search for 14 waves
+# at the shortest and the longest period finds no wave below band 1 and none between bands 1 and 2.
+# Search frequency of light: 153 THz at 0.6 of the zone to 195 THz at its edge, near the lowest bands; the refractive index is taken there.
+schema: amp-spec/0
+id: ln-beam-light-and-motion
+title: Lithium niobate beam with holes, light and vibrations of one cell
+description: "One period of a freely hanging lithium niobate beam of 250 nm with wavy sides and elliptical holes; all etched walls lean by 12 degrees. The same cell is solved twice. Light: bands from 0.6 of the zone to its edge with the light line. Below that line a wave stays in the beam. At the edge the two lowest waves, both with their field across the beam, lie at 186 and 219 THz, and no other wave lies between them. This gap moves with the period of the cells: a second sweep goes from 0.5 to 0.7 um with the same hole. Vibrations with the piezoelectric effect: 16 bands from the zone centre to its edge, up to about 4.6 GHz. A row of such cells can act as a mirror for light in the gap, and beams of this kind couple light to vibrations."
+params:
+  a: {value: 0.6, unit: um, description: period along the beam}
+  w: {value: 1, unit: um, description: mean width of the beam at the upper face}
+  wave: {value: 0.1, unit: um, description: height of the waves on each side}
+  hx: {value: 0.38, unit: um, description: hole along the beam at the upper face}
+  hy: {value: 0.62, unit: um, description: hole across the beam at the upper face}
+  t_LN: {value: 0.25, unit: um, description: film thickness}
+  tilt: {value: 12, unit: deg, description: angle of all etched walls from the vertical}
+  y_air: {value: 1.5, unit: um, description: metal wall from the middle of the beam}
+  z_air: {value: 1.2, unit: um, description: air above and below the film}
+  k_rel: {value: 1, unit: '1', description: 'wavevector along the beam over pi/a, 1 = edge of the zone'}
+  f_s: {value: 195, unit: THz, description: search frequency for light at the edge of the zone and period a_s}
+  a_s: {value: 0.6, unit: um, description: period that the search frequency belongs to}
+  c_0: {value: 299792458, unit: m/s, description: speed of light}
+  h_LN: {value: 0.2, unit: um, description: largest mesh element in the beam}
+  h_air: {value: 0.6, unit: um, description: largest mesh element in the air}
+geometry:
+  dim: 3
+  features:
+    - {id: cell, type: rect, settings: {size: [a, 2*y_air], center: [0 um, 0 um]}}
+    - id: out
+      type: polygon
+      settings:
+        points: [
+            ['a*(0/10 - 0.5)', 'w/2 - wave*cos(2*pi*0/10)'], ['a*(1/10 - 0.5)', 'w/2 - wave*cos(2*pi*1/10)'],
+            ['a*(2/10 - 0.5)', 'w/2 - wave*cos(2*pi*2/10)'], ['a*(3/10 - 0.5)', 'w/2 - wave*cos(2*pi*3/10)'],
+            ['a*(4/10 - 0.5)', 'w/2 - wave*cos(2*pi*4/10)'], ['a*(5/10 - 0.5)', 'w/2 - wave*cos(2*pi*5/10)'],
+            ['a*(6/10 - 0.5)', 'w/2 - wave*cos(2*pi*6/10)'], ['a*(7/10 - 0.5)', 'w/2 - wave*cos(2*pi*7/10)'],
+            ['a*(8/10 - 0.5)', 'w/2 - wave*cos(2*pi*8/10)'], ['a*(9/10 - 0.5)', 'w/2 - wave*cos(2*pi*9/10)'],
+            ['a*(10/10 - 0.5)', 'w/2 - wave*cos(2*pi*10/10)'], ['a*(10/10 - 0.5)', '-w/2 + wave*cos(2*pi*10/10)'],
+            ['a*(9/10 - 0.5)', '-w/2 + wave*cos(2*pi*9/10)'], ['a*(8/10 - 0.5)', '-w/2 + wave*cos(2*pi*8/10)'],
+            ['a*(7/10 - 0.5)', '-w/2 + wave*cos(2*pi*7/10)'], ['a*(6/10 - 0.5)', '-w/2 + wave*cos(2*pi*6/10)'],
+            ['a*(5/10 - 0.5)', '-w/2 + wave*cos(2*pi*5/10)'], ['a*(4/10 - 0.5)', '-w/2 + wave*cos(2*pi*4/10)'],
+            ['a*(3/10 - 0.5)', '-w/2 + wave*cos(2*pi*3/10)'], ['a*(2/10 - 0.5)', '-w/2 + wave*cos(2*pi*2/10)'],
+            ['a*(1/10 - 0.5)', '-w/2 + wave*cos(2*pi*1/10)'], ['a*(0/10 - 0.5)', '-w/2 + wave*cos(2*pi*0/10)']]
+    - {id: hole, type: ellipse, settings: {center: [0 um, 0 um], semiAxes: [hx/2, hy/2]}}
+    - {id: beam, type: difference, settings: {base: out, tools: [hole]}}
+    - {id: gap, type: difference, settings: {base: cell, tools: [beam], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -t_LN/2 - z_air
+        layers:
+          - {id: below_2, thickness: 0.7*z_air, sketch: [cell], nz: 1}
+          - {id: below_1, thickness: 0.3*z_air, sketch: [cell], nz: 1}
+          - id: ln
+            thickness: t_LN
+            sketch: [beam, gap]
+            nz: 2
+            slopes:
+              - {of: beam, angle: tilt, walls: ['bnd:hole.edge', 'bnd:out.e0', 'bnd:out.e1', 'bnd:out.e2', 'bnd:out.e3', 'bnd:out.e4', 'bnd:out.e5', 'bnd:out.e6', 'bnd:out.e7', 'bnd:out.e8', 'bnd:out.e9', 'bnd:out.e11', 'bnd:out.e12', 'bnd:out.e13', 'bnd:out.e14', 'bnd:out.e15', 'bnd:out.e16', 'bnd:out.e17', 'bnd:out.e18', 'bnd:out.e19', 'bnd:out.e20']}
+          - {id: above_1, thickness: 0.3*z_air, sketch: [cell], nz: 1}
+          - {id: above_2, thickness: 0.7*z_air, sketch: [cell], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, T: {value: 300, unit: K}, override: {mu_r: 1}, select: ['dom:beam']}
+  - {id: air, override: {eps_r: 1, mu_r: 1}, select: ['dom:gap', 'dom:cell']}
+physics:
+  - id: em
+    type: emw
+    select: ['dom:s']
+    settings: {crystals: [{material: LN, x: [0, -1, 0], z: [1, 0, 0]}]}
+    bcs:
+      - {id: along, type: periodic, select: ['bnd:cell.left', 'bnd:cell.right', 'bnd:out.e10', 'bnd:out.e21'], settings: {k: k_rel/2}}
+      - {id: box, type: pec, select: ['bnd:cell.top', 'bnd:cell.bottom', 'bnd:s.top', 'bnd:s.bottom']}
+  - id: solid
+    type: elastic
+    select: ['dom:beam']
+    settings: {model: 3d}
+    bcs:
+      - {id: ends, type: periodic, select: ['bnd:cell.left', 'bnd:cell.right', 'bnd:out.e10', 'bnd:out.e21'], settings: {k: k_rel/2}}
+  - {id: es, type: electrostatics, select: ['dom:beam', 'dom:gap', 'dom:cell']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [180 deg, -90 deg, -90 deg]}}
+mesh:
+  size: {hmax: h_air, grading: 0.6}
+  refine:
+    - {select: ['dom:beam'], h: h_LN}
+studies:
+  - {id: light_edge, type: eigen, physics: [em], settings: {nModes: 7, shift: f_s*(0.46+0.54*k_rel)*a_s/a}}
+  - id: light_path
+    type: parametric
+    physics: [em]
+    settings:
+      study: light_edge
+      sweep:
+        - {param: k_rel, values: [0.6, 0.7, 0.8, 0.9, 1]}
+  - id: light_period
+    type: parametric
+    label: light at the edge for five periods
+    physics: [em]
+    settings:
+      study: light_edge
+      sweep:
+        - {param: a, values: [0.5 um, 0.55 um, 0.6 um, 0.65 um, 0.7 um]}
+  - {id: motion_edge, type: eigen, physics: [solid, es], settings: {nModes: 16}}
+  - id: motion_path
+    type: bands
+    physics: [solid, es]
+    settings: {kPath: [{label: '0', k: [0]}, {label: pi/a, k: [0.5]}], interpolate: 7, nBands: 16}
+results:
+  datasets:
+    - {id: light_k, type: solution, data: light_path}
+    - {id: light_one, type: solution, data: light_edge}
+    - {id: light_a, type: solution, data: light_period}
+    - {id: motion_k, type: solution, data: motion_path}
+    - {id: motion_one, type: solution, data: motion_edge}
+    - {id: light_row, type: array, label: five periods with light, data: light_one, copies: [5]}
+    - {id: motion_row, type: array, label: five periods in motion, data: motion_one, copies: [5]}
+  evaluations:
+    - id: ev_light
+      data: light_k
+      steps: all
+      items:
+        - {id: l_1, type: global, expr: em.f_0, unit: THz, label: band 1}
+        - {id: l_2, type: global, expr: em.f_1, unit: THz, label: band 2}
+        - {id: l_3, type: global, expr: em.f_2, unit: THz, label: band 3}
+        - {id: l_4, type: global, expr: em.f_3, unit: THz, label: band 4}
+        - {id: l_5, type: global, expr: em.f_4, unit: THz, label: band 5}
+        - {id: l_6, type: global, expr: em.f_5, unit: THz, label: band 6}
+        - {id: l_7, type: global, expr: em.f_6, unit: THz, label: band 7}
+        - {id: line, type: global, expr: c_0*em.kx/(2*pi), unit: THz, label: light line}
+    - id: ev_gap
+      data: light_a
+      steps: all
+      items:
+        - {id: g_1, type: global, expr: em.f_0, unit: THz, label: band 1}
+        - {id: g_2, type: global, expr: em.f_1, unit: THz, label: band 2}
+        - {id: g_line, type: global, expr: c_0*em.kx/(2*pi), unit: THz, label: light line}
+  tables:
+    - {id: tbl_light, from: ev_light}
+    - {id: tbl_gap, from: ev_gap}
+  plots:
+    - id: light_bands
+      type: plot1d
+      label: Bands of light along the beam, and the light line
+      items: [{id: b, type: tablegraph, table: tbl_light}]
+    - id: light_gap
+      type: plot1d
+      label: Gap for light at the edge of the zone over the period
+      items: [{id: g, type: tablegraph, table: tbl_gap}]
+    - id: light_1
+      type: plot3d
+      label: Light, band 1 at the edge of the zone
+      data: light_row
+      steps: 0
+      view: {hide: ['dom:gap', 'dom:cell']}
+      items: [{id: e1, type: surface, expr: em.E_re.y, unit: V/m, colormap: balance}]
+    - id: light_2
+      type: plot3d
+      label: Light, band 2 at the edge of the zone
+      data: light_row
+      steps: 1
+      view: {hide: ['dom:gap', 'dom:cell']}
+      items: [{id: e2, type: surface, expr: em.E_re.y, unit: V/m, colormap: balance}]
+    - id: motion_1
+      type: plot3d
+      label: Motion, band 1 at the edge of the zone
+      data: motion_row
+      steps: 0
+      view: {hide: ['dom:gap', 'dom:cell']}
+      items:
+        - {id: s1, type: surface, expr: solid.normu, unit: nm}
+        - {id: d1, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.w: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.wave: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.hx: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.hy: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.t_LN: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.tilt: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.y_air: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.z_air: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.k_rel: {basis: user, date: '2026-12-28', note: 'modelling choice; 1 = zone edge'}
+    params.f_s: {basis: user, date: '2026-12-28', note: 'modelling choice; only waves near it are searched, and the index is read there'}
+    params.a_s: {basis: user, date: '2026-12-28', note: 'modelling choice; the search frequency goes with a_s/a'}
+    params.c_0: {basis: user, date: '2026-12-28', note: 'speed of light in vacuum, exact by definition'}
+    params.h_LN: {basis: user, date: '2026-12-28', note: 'mesh choice; mesh study at the head of this file'}
+    params.h_air: {basis: user, date: '2026-12-28', note: 'mesh choice; mesh study at the head of this file'}
+    couplings.pz.settings.euler: {basis: user, date: '2026-12-28', note: 'crystal x normal to the film, z across the beam (against model y)'}
+    materials.LN.ref: {basis: measured, source: 'materials/linbo3-congruent.yaml: n (Zelmon 1997 fits), C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)', date: '2026-12-28'}
+    materials.LN.T: {basis: user, date: '2026-12-28', note: 'room temperature'}
+    materials.LN.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: lithium niobate is not magnetic'}
+    materials.air.override.eps_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum (materials/air.yaml eps_r is N/A)'}
+    materials.air.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum'}
+assumptions:
+  - {text: "Mesh error of light: band 1 within 0.2 percent, the others up to 0.7 percent, mostly too low", paths: [mesh]}
+  - {text: "The mesh makes the vibrations 0.2 to 2.5 percent too high", paths: [mesh]}
+  - {text: "Endless row of equal cells, no loss; the air carries the electric field and no sound", paths: [physics]}
+  - {text: "Metal box around the air. Bands of light above the light line are waves of the air in this box and move with its size", paths: [physics.em.bcs.box]}
+  - {text: "Light is solved from 0.6 of the zone on: closer to the centre nearly all waves belong to the air", paths: [studies]}
+  - {text: "The electric potential repeats from cell to cell; at the zone centre the field has no mean value along the beam", paths: [physics.es]}

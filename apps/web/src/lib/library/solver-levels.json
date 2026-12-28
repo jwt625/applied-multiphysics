@@ -1006,5 +1006,340 @@
 		"left_out": [
 			"Field on the board: not compared for the present mesh"
 		]
+	},
+	"ln-beam-light-and-motion": {
+		"date": "2026-12-28",
+		"setup": "Compared in a round air space and with a potential that is free at the two ends of the cell, as in the other calculation; the model has a box and a potential that repeats",
+		"metrics": [
+			{
+				"name": "Lowest vibration",
+				"level": "l1"
+			},
+			{
+				"name": "Vibration across the beam",
+				"level": "l3"
+			},
+			{
+				"name": "Root mean square over all vibrations",
+				"level": "l1"
+			},
+			{
+				"name": "Lowest light wave at the zone edge",
+				"level": "l2"
+			},
+			{
+				"name": "Distance between the two lowest light waves",
+				"level": "l1"
+			},
+			{
+				"name": "Every vibration by order",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l3": 1,
+					"l2": 2,
+					"l1": 13
+				},
+				"info": true
+			},
+			{
+				"name": "Light waves of the beam",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l3": 1,
+					"l2": 4,
+					"l1": 4
+				},
+				"info": true
+			},
+			{
+				"name": "Air waves in rising order",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l1": 6
+				},
+				"info": true
+			},
+			{
+				"name": "Wider hole, every vibration by order",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l3": 1,
+					"l2": 2,
+					"l1": 13
+				},
+				"info": true
+			},
+			{
+				"name": "Wider hole, light waves of the beam",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l2": 6,
+					"l1": 3
+				},
+				"info": true
+			},
+			{
+				"name": "Wider hole, air waves in rising order",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l1": 6
+				},
+				"info": true
+			},
+			{
+				"name": "Wider hole, distance between the two lowest light waves",
+				"level": "l1",
+				"info": true
+			}
+		],
+		"left_out": [
+			"Shapes and symmetry: the reference stores only frequencies"
+		]
+	},
+	"wave-billiard-triangle": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Lowest level",
+				"level": "l3"
+			},
+			{
+				"name": "Ten lowest levels",
+				"level": "l3",
+				"of": "shapes",
+				"points": {
+					"l3": 10
+				}
+			},
+			{
+				"name": "Three high levels",
+				"level": "l2",
+				"of": "shapes",
+				"points": {
+					"l3": 1,
+					"l2": 2
+				}
+			},
+			{
+				"name": "Mean spacing of the levels",
+				"level": "l2"
+			},
+			{
+				"name": "Every level",
+				"level": "l2",
+				"of": "shapes",
+				"points": {
+					"l3": 183,
+					"l2": 117
+				},
+				"info": true
+			},
+			{
+				"name": "Share of spacings below half of the mean",
+				"level": "l1",
+				"info": true
+			},
+			{
+				"name": "Every level with a smaller round cut",
+				"level": "l3",
+				"of": "shapes",
+				"points": {
+					"l3": 200
+				},
+				"info": true
+			}
+		]
+	},
+	"silicon-unlike-guides": {
+		"date": "2026-12-28",
+		"setup": "Compared with one fixed index of silicon, as in the other calculation; the model takes it from the materials table",
+		"metrics": [
+			{
+				"name": "Index of the three lowest waves, every width",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 123
+				}
+			},
+			{
+				"name": "Width of closest approach",
+				"level": "l3"
+			},
+			{
+				"name": "Smallest difference of the indices",
+				"level": "l1"
+			},
+			{
+				"name": "Shares of the power in the guides at one width",
+				"level": "l2",
+				"of": "parts",
+				"points": {
+					"l3": 1,
+					"l2": 3
+				}
+			}
+		],
+		"left_out": [
+			"Higher waves: the model computes three"
+		]
+	},
+	"flat-guide-round-tube": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Reflected power",
+				"level": "l1"
+			},
+			{
+				"name": "Transmitted power",
+				"level": "l1"
+			},
+			{
+				"name": "Phase of both waves, as a share of a turn",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l2": 2
+				}
+			},
+			{
+				"name": "Largest field at the crossing centre",
+				"level": "l2"
+			}
+		],
+		"left_out": [
+			"Resonances of the closed box"
+		]
+	},
+	"coax-to-round-flat-guide": {
+		"date": "2026-12-28",
+		"setup": "Both calculations have cells of similar size at the metal edges; with finer ones the reflected power falls",
+		"metrics": [
+			{
+				"name": "Reflected power",
+				"level": "l3"
+			},
+			{
+				"name": "Power through the open rim",
+				"level": "l3"
+			},
+			{
+				"name": "Field round the rim at three heights",
+				"level": "l1",
+				"of": "points",
+				"points": {
+					"l2": 2,
+					"l1": 1
+				}
+			}
+		]
+	},
+	"slanted-guide-end": {
+		"date": "2026-12-28",
+		"setup": "Compared with the port condition of the other calculation, which sends higher modes back; the model lets them out. With finer cells in the guide the power into the air is a little lower",
+		"metrics": [
+			{
+				"name": "Index of the first wave",
+				"level": "l3"
+			},
+			{
+				"name": "Power into the air",
+				"level": "l3"
+			},
+			{
+				"name": "Direction of the beam",
+				"level": "l2"
+			},
+			{
+				"name": "Power leaving at the right, the top and the bottom",
+				"level": "off",
+				"of": "planes",
+				"points": {
+					"l2": 2,
+					"off": 1
+				},
+				"cause": "Our cells inside the guide are too coarse for the many waves that this port sends back: with finer ones there it comes close"
+			},
+			{
+				"name": "Reflected power in the first wave",
+				"level": "off",
+				"info": true,
+				"cause": "Our cells inside the guide are too coarse for the many waves that this port sends back: with finer ones there it comes close"
+			},
+			{
+				"name": "With the port of the model: power into the air",
+				"level": "l1",
+				"info": true
+			},
+			{
+				"name": "With the port of the model: direction of the beam",
+				"level": "l1",
+				"info": true
+			},
+			{
+				"name": "With the port of the model: power leaving at the right, the top and the bottom",
+				"level": "off",
+				"of": "planes",
+				"points": {
+					"l1": 1,
+					"off": 2
+				},
+				"info": true,
+				"cause": "The port of the other calculation sends the higher waves of the guide back, ours lets them out"
+			},
+			{
+				"name": "With the port of the model: reflected power in the first wave",
+				"level": "off",
+				"info": true,
+				"cause": "The port of the other calculation sends the higher waves of the guide back, ours lets them out"
+			}
+		]
+	},
+	"three-wires-in-tube": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Index of the three waves without cutoff",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 3
+				}
+			},
+			{
+				"name": "Lowest cutoff wavenumber above zero",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l3": 1,
+					"l2": 1
+				}
+			},
+			{
+				"name": "Other cutoff wavenumbers",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l3": 3,
+					"l2": 2
+				}
+			},
+			{
+				"name": "Index of the other waves",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 7
+				},
+				"info": true
+			}
+		]
 	}
 }

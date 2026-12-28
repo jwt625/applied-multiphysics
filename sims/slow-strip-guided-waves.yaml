@@ -37,6 +37,7 @@ mesh:
   size: {hmax: a}
 studies:
   - {id: modes, type: eigen, physics: [solid], settings: {nModes: 10}}
+  - {id: each_point, type: eigen, label: "step of the sweep", physics: [solid], settings: {nModes: 10}}
   - id: path
     type: bands
     physics: [solid]
@@ -51,7 +52,7 @@ studies:
     type: parametric
     physics: [solid]
     settings:
-      study: modes
+      study: each_point
       sweep:
         - {param: w_strip, values: [0.5 um, 1 um, 1.5 um, 2 um, 2.5 um, 3 um, 3.5 um, 4 um, 4.5 um, 5 um]}
 results:

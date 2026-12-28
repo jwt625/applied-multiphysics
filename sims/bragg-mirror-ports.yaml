@@ -73,6 +73,10 @@ results:
     - {id: tbl_s, from: ev_s}
     - {id: tbl_sweep, from: ev_sweep}
   plots:
+    - id: reflection_spectrum
+      type: plot1d
+      items:
+        - {id: R_curve, type: tablegraph, table: tbl_sweep}
     - id: Ez_field
       type: plot2d
       data: sol_s
@@ -83,10 +87,6 @@ results:
       data: sol_s
       items:
         - {id: Ez_abs_surf, type: surface, expr: w.Ez_abs, unit: V/m}
-    - id: reflection_spectrum
-      type: plot1d
-      items:
-        - {id: R_curve, type: tablegraph, table: tbl_sweep}
 provenance:
   values:
     params.nH: {basis: derived, source: "materials/si3n4-lpcvd.yaml n at 1.55 um: 1.996280, rounded to 4 decimals", date: 2026-11-18}

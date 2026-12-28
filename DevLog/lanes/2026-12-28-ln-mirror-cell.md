@@ -55,3 +55,37 @@ Size and time on a trial cell of the kind to be modelled (Node; its dimensions a
 
 ### 2026-12-28 10:54 PST, checks of the engine part
 - Types and lint 0; web tests 488 pass; whole suite 268 files, 1818 tests, 0 failed; daily regression 11 papers: 8 the same, 3 within the allowed difference, 0 moved.
+
+### 2026-12-28 12:37 PST, model `sims/ln-beam-light-and-motion.yaml`
+- One cell for two studies: crystal x normal to the film, z across the beam; own round dimensions; materials from `materials/linbo3-congruent.yaml`. Type "another solver", comparison not finished.
+- Light: seven waves nearest a search frequency that rises with the wavevector (153 THz at 0.6 of the zone, 195 THz at its edge), so that the lowest band is always in the list. A second search for 14 waves at 0.6 found nothing lower. The library index is read at the search frequency.
+- Light only from 0.6 of the zone on, five wavevectors: a general wavevector needs a complex matrix, and closer to the centre nearly all waves belong to the air box.
+
+Mesh study, light at the zone edge (THz, bands 1 to 6)
+| Mesh | Unknowns | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| elements 0.14 um, one cell per air layer | 36 726 | 185.939 | 218.471 | 226.434 | 227.877 | 231.313 | 240.471 |
+| air layers near the film halved | 49 530 | 185.766 | 218.703 | 226.681 | 228.332 | 231.871 | 240.563 |
+| all air layers halved | 62 334 | 185.674 | 218.640 | 226.695 | 229.118 | 232.676 | 240.538 |
+| finest: 0.08 um, three layers in the film, 14 in the air | 186 648 | 185.617 | 218.701 | 226.838 | 229.342 | 232.940 | 240.590 |
+
+- Bands 4 and 5 have much of their field along z. They need thin air layers; finer elements in the beam do not show this error.
+- Mesh of the file: 0.2 um in the beam, 30 622 unknowns; within 0.1 % of the first row. On 0.14 um the page reached 2092 MB in the light sweep, above the limit of 2048.
+- Motion on the mesh of the file (12 409 unknowns): 0.2 to 2.3 % above 0.1 um with four layers over the film (30 625 unknowns).
+- A turned cell at a periodic side: straightening moves no node of the side, since sides are flat and their edges straight; the pairing refuses a node without a partner. Test in `packages/mesh/test/lean.test.ts`.
+- Not solved here: a light band diagram down to the zone centre, and a potential that does not repeat (the model uses the repeating one).
+- Browser (headless Chromium, machine under load): light sweep 67 s, 1740 MB; light at the edge 6 s, 774 MB; motion at the edge 8 s, 985 MB; motion along the path 42 s, 1014 MB. The first Compute opens the plot of the light bands.
+
+### 2026-12-28 13:16 PST, sweep over the period of the cell
+- New study `light_period` in the same model: light at the zone edge for periods 0.5, 0.55, 0.6, 0.65 and 0.7 um; hole, width and film stay. New plot: bands 1 and 2 with the light line. The first plot stays the bands of light.
+- The search frequency now goes with 0.6 um over the period, so that band 1 stays in the list; at 0.6 um nothing changes.
+
+| Period, um | Band 1, THz | Band 2, THz | Finer mesh, bands 1 and 2 | Unknowns, finer |
+|---|---|---|---|---|
+| 0.5 | 214.661 | 252.622 | 214.258, 252.923 | 53 552 |
+| 0.6 | 186.033 | 218.490 | 185.754, 218.692 | 62 334 |
+| 0.7 | 167.149 | 191.542 | 166.930, 191.650 | 65 294 |
+
+- Both waves have their field across the beam and keep their symmetry at all five periods. A search for 14 waves at 0.5 and 0.7 um finds none below band 1 and none between the two.
+- The gaps of periods 0.5 and 0.6 um have 215 to 218 THz in common.
+- Browser (headless Chromium): sweep over the period 29 s, 973 MB; the light sweep over the wavevector 81 s, 1184 MB, still the one that the first Compute runs.

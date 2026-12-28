@@ -34,13 +34,7 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'ln-fbar-2d': 'The plate has many modes close together around the value of the formula, so agreement with it would prove nothing',
 	'membrane-air': 'No published value and no formula for the membrane with its weight and the air together',
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
-	'wave-billiard-triangle': 'The comparison with another solver is not finished; there is no formula for the single modes, only for their number',
-	'silicon-unlike-guides': 'The comparison with another solver is not finished',
 	'tapered-slot-antenna': 'The comparison with another solver is not finished',
-	'three-wires-in-tube': 'The comparison with another solver is not finished',
-	'slanted-guide-end': 'The comparison with another solver is not finished',
-	'flat-guide-round-tube': 'The comparison with another solver is not finished',
-	'coax-to-round-flat-guide': 'The comparison with another solver is not finished',
 	'car-radar-echo': 'Own shape, not rebuilt from an earlier calculation: no other solver, no published value and no formula for this truck',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
 };

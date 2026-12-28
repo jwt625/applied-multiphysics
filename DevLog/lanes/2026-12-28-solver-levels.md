@@ -17,3 +17,12 @@ Branch `solver-levels`. Owner, 2026-12-28: rebuilt models listed without a refer
 - Checks: `pnpm check` 0 errors, web tests 490 of 490, private check of the build clean, card, hover and table looked at in 1440 and 390 px. Browser smoke of the interface: see below.
 - New rule of the owner: a rebuilt model is "Another solver" from its first day; without a finished comparison its tag says "comparison not finished".
 - To add a model: one entry in the local file, then `node scripts/solver-levels.ts <local file>` in `apps/web`; set the type in `example-types.ts` and drop its reason in `accuracy-notes.ts`.
+
+## Wave 4 models (branch `levels-wave4`)
+- 2026-12-28 12:56 PST: levels for wave-billiard-triangle, silicon-unlike-guides, flat-guide-round-tube, coax-to-round-flat-guide, slanted-guide-end and three-wires-in-tube, solved on the cells of the published models. slanted-guide-end is rated with the port condition of the other calculation; its rows with the port of the model are for information. The quantities were chosen before the other results were opened; the matched port of slanted-guide-end came after.
+
+## Mirror cell (branch `levels-mirror-cell`)
+- 2026-12-28 13:19 PST: levels for ln-beam-light-and-motion, solved on the cell sizes and film layers of the published model. The other calculation has a round air space; its first air layers here are as thin as those of the model, since light near the film needs that. Waves are paired by order: the other calculation keeps only frequencies.
+
+## Finer cells of the slanted guide end (branch `levels-slanted-finer`)
+- 2026-12-28 13:42 PST: levels of slanted-guide-end formed again on the finer cells of the model. No rated quantity changed its worst level; the power at the top came closer. The cause now names the cells inside the guide: refining only these brings the power at the bottom close, refining any other part does not.

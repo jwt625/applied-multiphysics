@@ -32,7 +32,16 @@ export function unsolvedStudy(data: unknown, datasetId: unknown, solved: string 
 /** The studies a plot group reads that the run of `solved` does not answer for; its enabled items only. */
 export function plotUnsolved(data: unknown, plot: string | null | undefined, solved: string | null | undefined): string[] {
 	const own = plotStudies(data, true).find((g) => g.id === plot)?.studies ?? [], ok = runStudies(data, solved);
-	return [...new Set(own)].filter((x) => !ok.includes(x));
+	const g = arr(isObj(data) && isObj(data.results) ? data.results.plots : undefined).find((x) => x.id === plot);
+	const sweeps = g?.type === 'plot1d' ? arr(g.items).filter((i) => i.enabled !== false).map((i) => sweepOfTable(data, i)).filter((x) => x !== null && x !== ok[0]) : [];
+	return [...new Set([...own.filter((x) => !ok.includes(x)), ...(sweeps as string[])])];
+}
+
+/** The sweep a table graph is drawn over, else null. One solved point of it is no curve: only the solved sweep answers. */
+export function sweepOfTable(data: unknown, item: { type?: unknown; table?: unknown }): string | null {
+	const res = isObj(data) && isObj(data.results) ? data.results : {}, t = item.type === 'tablegraph' ? arr(res.tables).find((x) => x.id === item.table) : undefined;
+	const st = t ? datasetStudy(data, arr(res.evaluations).find((x) => x.id === t.from)?.data) : null;
+	return st !== null && arr(isObj(data) ? data.studies : undefined).some((x) => x.id === st && x.type === 'parametric') ? st : null;
 }
 
 /** The open plot read a study that was not solved, and the run of `now` answers for all it reads. */
