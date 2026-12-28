@@ -71,6 +71,9 @@ export function openingStudy(data: unknown): string | null {
 	return st && all.length > 1 ? st : null;
 }
 
+/** The study a plot group reads: the one to solve for it. */
+export const studyOfPlot = (data: unknown, plot: string): string | null => plotStudies(data).find((g) => g.id === plot)?.studies[0] ?? null;
+
 /** 3D electromagnetic waves at given frequencies: every point of a sweep takes many seconds, and the plots are the result. */
 export const drivenWave3d = (data: unknown): boolean => isObj(data) && isObj(data.geometry) && data.geometry.dim === 3
 	&& arr(data.studies).some((s) => s.type === 'frequency') && arr(data.physics).some((p) => p.type === 'emw');

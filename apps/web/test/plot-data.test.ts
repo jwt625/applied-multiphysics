@@ -62,6 +62,11 @@ test('fieldRef: <physics>.<field>[.<comp>] with component names per geometry and
 	assert.deepEqual(fieldRef('es.E.phi', fields, ph, true), { name: 'E', comp: 1, physics: 'es' });
 	assert.equal(fieldRef('foo.T', fields, ph, false), null);
 	assert.equal(fieldRef('ht.T + 1', fields, ph, false), null);
+	// the length of a vector, over all its components, is that field too: it can move with its phase
+	assert.deepEqual(fieldRef('sqrt(solid.u.x^2 + solid.u.y^2)', fields, ph, false), { name: 'u', comp: -1 });
+	assert.deepEqual(fieldRef('sqrt(es.E.x^2+es.E.y^2+es.E.z^2)', fields, ph, false), { name: 'E', comp: -1, physics: 'es' });
+	assert.equal(fieldRef('sqrt(es.E.x^2 + es.E.y^2)', fields, ph, false), null, 'a part of the components is another quantity');
+	assert.equal(fieldRef('sqrt(solid.u.x^2 + es.E.y^2)', fields, ph, false), null);
 	assert.equal(fieldRef(undefined, fields, ph, false), null);
 });
 

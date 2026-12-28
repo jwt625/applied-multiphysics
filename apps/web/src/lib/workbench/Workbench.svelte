@@ -18,7 +18,8 @@
 	import { parseEntityId, specJsonSchema, validateSpec } from '@amp/spec';
 	import { parseMeet } from '@amp/spec/view-elements';
 	import { SIM_IDS, loadSimText } from '../sims';
-	import { loadPhysics } from '../engine/physics';
+	import { decodeView, viewCodeOf } from '../gfx/view-link';
+	import { loadPhysics, type PhysicsExports } from '../engine/physics';
 	import { appRegistry } from '../engine/registry';
 	import { Session, studiesOf } from './session.svelte';
 	import { SchemaWalker } from '../schema/form';
@@ -74,7 +75,7 @@
 	import { drafts, shortHash } from '../own/drafts.svelte';
 	import { followLinks } from '../own/follow-link';
 	import OwnGone from '../own/OwnGone.svelte';
-	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotUnsolved, plotWaited } from '../state/study-results';
+	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, studyOfPlot, plotUnsolved, plotWaited } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
@@ -221,6 +222,7 @@
 				const [text0, phys] = await Promise.all([mine ? '' : loadSimText(simId), loadPhysics()]);
 					const { reg, source } = appRegistry(phys);
 					resultNames = phys?.RESULT_NAMES;
+					solveSteps = phys?.solveSteps;
 				const o = ownId ? await openOwn(ownId, reg) : carried ? await openCarried(carried, reg) : null;
 				if (o && 'reason' in o) { gone = o; return; }
 				if (o) stopOwn = o.stop;
@@ -244,6 +246,9 @@
 				else if (comparedOf(simId)) bottomTab = 'compared';
 				// 3D waves open with one frequency; the sweep is one click away in the list of studies
 				if (drivenWave3d(sess.model.data)) sess.study ??= openingStudy(sess.model.data);
+				// a link to a plot: Compute solves the study it reads
+				const linked = decodeView(viewCodeOf(location.hash) ?? '').plot;
+				if (linked && studiesOf(sess.model.data).length > 1) sess.study = studyOfPlot(sess.model.data, linked) ?? sess.study;
 				s = sess;
 				void sess.buildMesh();
 			} catch (e) {
@@ -267,7 +272,10 @@
 		return () => { alive = false; window.removeEventListener('keydown', key); removeEventListener('beforeunload', ask); stopLinks(); stopOwn(); s?.dispose(); };
 	});
 
-	const tree = $derived(s ? buildTree(s.model.data, s.issues) : []);
+	/** steps of each study in solve order, once the engine is loaded */
+	let solveSteps = $state.raw<PhysicsExports['solveSteps']>(undefined);
+	const stepsOf = (study: string) => { try { return solveSteps?.(s!.model.data as never, study) ?? []; } catch { return []; } };
+	const tree = $derived(s ? buildTree(s.model.data, s.issues, solveSteps && stepsOf) : []);
 	/** studies of the model (study picker, DevLog-040) and the one Compute solves */
 	const studies = $derived(s ? studiesOf(s.model.data) : []);
 	const runStudyId = $derived(s?.runStudy ?? null);
@@ -309,9 +317,11 @@
 		mode = 'results';
 		const st = s.solvedStudy, data = s.model.data;
 		untrack(() => {
+			// a phone left on the progress that the run opened goes on to the picture; another tab picked meanwhile stays
+			if (mobilePane === 'bottom' && bottomTab === 'progress') mobilePane = 'graphics';
 			// checked against measured data, or 3D waves: the first solve of a study opens the study's first plot, a line plot included
 			// a plot opened before its study was solved is what the visitor waits for: it stays
-			const waited = solvedOnce && plotWaited(data, pane === '1d' ? plot1d : plot2d, lastSolved, st);
+			const open = pane === '1d' ? plot1d : plot2d, waited = solvedOnce ? plotWaited(data, open, lastSolved, st) : !!open && !plotUnsolved(data, open, st).length;
 			const g0 = !waited && (records !== undefined || drivenWave3d(data)) && (!solvedOnce || st !== lastSolved) ? firstPlotForStudy(data, st) : null;
 			solvedOnce = true;
 			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); show(g0.id, g0.type); }
@@ -359,6 +369,7 @@
 		const n = findNode(tree, p);
 		// the study chosen in the tree is the one Compute solves, as in the list of the bar
 		if (s && n?.kind === 'study') s.study = n.label;
+		else if (s && n?.study) s.study = n.study;
 		const v = viewFor(n, s?.model.data ?? null, s?.mesh ?? null);
 		if (v.mode) mode = v.mode;
 		treeHi = v.ids;
@@ -378,6 +389,12 @@
 	function show(id: string, type: string) {
 		if (type === 'plot1d') { plot1d = id; if (!split) pane = '1d'; }
 		else { plot2d = id; pane = '2d'; mode = 'results'; }
+	}
+	/** a line plot asked for by a link: it has the pane */
+	function show1dOf(id: string): boolean {
+		const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown; type?: unknown }> } } | null)?.results?.plots ?? [], i = ps.findIndex((g) => g?.id === id && g.type === 'plot1d');
+		if (i >= 0) { selected = `/results/plots/${i}`; show(id, 'plot1d'); }
+		return i >= 0;
 	}
 	const opener = { dropMode: () => { modeAsk = null; }, select: (p: string) => { selected = p; }, show };
 	/** agent host hook (`show_plot`, lane R3): select the group in the tree and show it */
@@ -588,7 +605,7 @@
 							<div class="g2" class:hide={!show2d}>
 								<div class="gv">
 								<Graphics {s} bind:mode bind:step={gstep} {stepPick} bind:stepDrawn {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
-									plot={g2id} onplot={(id) => { plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } }}
+									plot={g2id} onplot={(id) => { if (id && show1dOf(id)) return; plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } }}
 									{editLine} tools onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} onshortcut={(r) => { if (r.group) show(r.group, 'plot2d'); editId = null; selected = r.pointer; settingsTab = 'form'; }} ondragms={(ms) => (dragMs = ms)} />
 								{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => (pane = '1d')}>1D: {g1}</button>{/if}
 								</div>

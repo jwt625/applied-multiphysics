@@ -18,6 +18,13 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Views of a cell drawn as several copies aim at the middle of all copies.
 - The z component of a vector can be drawn on all copies of a sector.
 - Convergence: a tab beside Progress shows the error against the iteration of nonlinear and iterative solves while they run and afterwards, with the tolerance and a mark where it was not reached, and the time steps of a time study. The points can be saved as a table.
+- Examples page: a click on one of the large pictures and one press on Compute now lead to that picture in the workbench: the same study, field, bodies, view and colours, and it moves as the picture does. Each large picture is a saved plot of its model with a plain name.
+- A study that solves several physics shows its solver steps in the model tree, such as optical modes, mechanical modes and coupling rates of the GaAs microdisk. Each step opens its own settings, and the progress list has the same names.
+- New saved plots: the mechanical breathing mode of the GaAs microdisk and its light on the whole disk, the potential of the lithium niobate block, the current in the hot-arm actuator, the temperature under the dies of the package, and coil, egg, disk cavity and beam as whole bodies.
+- On a phone the picture opens by itself once a solve is done.
+- Animation: "Turn the view" swings the camera around any 3D picture. A link remembers what was playing.
+- 3D plots of a revolved cross-section can keep a camera and show only some of the bodies.
+- Fixed: the length of a vector, such as the size of a movement, could not be animated in some saved plots.
 
 ## 0.2.10 - 2026-12-27
 

@@ -145,15 +145,26 @@ results:
   plots:
     - id: p_field
       type: plot2d
+      label: Amplitude of the sound pressure
       data: sol_s
+      view: {camera: {zoom: 1.5}}
       items:
         - {id: p_abs_surf, type: surface, expr: ac.p_abs, unit: Pa}
+    - id: p_wave
+      type: plot2d
+      label: Sound pressure
+      data: sol_s
+      view: {camera: {zoom: 1.5}}
+      items:
+        - {id: p_wave_surf, type: surface, expr: ac.p_re, unit: Pa, colormap: balance}
     - id: end_pressure
       type: plot1d
+      label: Pressure at the end of the channel against frequency
       items:
         - {id: end_curve, type: tablegraph, table: tbl_band}
     - id: p_axis
       type: plot1d
+      label: Pressure along the channel
       items:
         - {id: p_line, type: linegraph, data: axis, x: arc, expr: ac.p_abs, unit: Pa}
 provenance:

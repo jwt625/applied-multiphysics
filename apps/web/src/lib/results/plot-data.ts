@@ -368,14 +368,22 @@ export async function overlay2d(rc: ResultsClient, spec: unknown, g: PlotGroup, 
 	return out;
 }
 
-/** A field reference `<physics>.<field>[.<comp>]` of an expression: the field name and component index (-1: scalar). */
+/** `id.u` and the number of components when the expression is the length of a vector, sqrt(id.u.x^2 + id.u.y^2 + ...), as the shortcuts write it. */
+export function lengthOf(expr: string): { of: string; n: number } | null {
+	const m = /^\s*sqrt\(([^()]*)\)\s*$/.exec(expr), t = m?.[1]!.split('+').map((x) => /^\s*((?:[A-Za-z_]\w*\.)?[A-Za-z_]\w*)\.(x|y|z|r|phi)\^2\s*$/.exec(x));
+	return t?.length && t.every((x) => x && x[1] === t[0]![1]) && new Set(t.map((x) => x![2])).size === t.length ? { of: t[0]![1]!, n: t.length } : null;
+}
+
+/** A field reference `<physics>.<field>[.<comp>]` of an expression, or the length of such a vector over all its components:
+ *  the field name and component index (-1: scalar, or the length). */
 export function fieldRef(expr: string | undefined, fields: ReadonlyArray<{ name: string; components: number; physics?: string }>, physics: string[], axisym: boolean): { name: string; comp: number; physics?: string } | null {
-	const m = /^([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)(?:\.(x|y|z|r|phi))?$/.exec((expr ?? '').trim());
+	const len = lengthOf(expr ?? ''), m = /^([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)(?:\.(x|y|z|r|phi))?$/.exec(len?.of ?? (expr ?? '').trim());
 	if (!m || !physics.includes(m[1]!)) return null;
 	// merged multiphysics solutions (C11): a field tagged with another physics is not this one
 	const f = fields.find((x) => x.name === m[2] && (x.physics === undefined || x.physics === m[1]));
 	if (!f) return null;
 	const ph = f.physics !== undefined ? { physics: f.physics } : {};
+	if (len) return f.components === len.n && len.n > 1 ? { name: f.name, comp: -1, ...ph } : null;
 	if (!m[3]) return f.components === 1 ? { name: f.name, comp: -1, ...ph } : null;
 	const names = axisym ? (f.components === 3 ? ['r', 'phi', 'z'] : ['r', 'z']) : ['x', 'y', 'z'];
 	const c = names.indexOf(m[3]);
