@@ -52,6 +52,13 @@ export function endAtData(ranges: CurveView['ranges'], points: CurveView['points
 	return Object.fromEntries(Object.entries(ranges).map(([k, r]) => [k, end[k as Kind] ? { ...r, x: [0, 1.02 * end[k as Kind]!] } : r]));
 }
 
+/** Plots of the run in which some solve did not reach its tolerance, or a step failed. */
+export function missedKinds(points: CurveView['points']): Set<Kind> {
+	const out = new Set<Kind>();
+	for (const cs of points.values()) for (const c of cs) if (c?.solves.some((s) => s.ok === false)) out.add(c.kind);
+	return out;
+}
+
 /** Shortest time between two updates of the plots, ms. */
 export const DRAW_MS = 100;
 
