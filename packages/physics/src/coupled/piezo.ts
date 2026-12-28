@@ -12,7 +12,7 @@
 // Lumped elements on a floating electrode (terminals.ts): a capacitor to ground adds -C to the diagonal of the electrode;
 // an inductor adds one unknown, the charge q that has flowed through it: V + q / C = omega^2 L q (C in series, optional).
 // Driven response over frequency: piezo-driven.ts, on the same assembly (assemblePiezo).
-// Eigen: shift-invert block Arnoldi (common/eigen.ts) on the LDL^T of K - sigma M (the singular M of the V block maps
+// Eigen: shift-invert block Lanczos (common/eigen.ts) on the LDL^T of K - sigma M (the singular M of the V block maps
 // to infinite eigenvalues, mu = 0, never selected). Stationary: LDL^T with iterative refinement.
 
 import { FRESH } from '@amp/spec/fresh';
@@ -317,7 +317,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     });
     steps = { kind: 'eigen', values: freqs, unit: 'Hz' };
     const rr = rigidModeResiduals(freqs, eig.residual);
-    stats = { dof: B.pat.n, nnz: B.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` };
+    stats = { dof: B.pat.n, nnz: B.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Lanczos, ${eig.stats.factor} (supernodal)` };
     for (const x of [eigenCheckNote(eig.stats.check), rr.note, lost]) if (x) runNotes.push(x);
     Object.assign(detail, { eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, eig: { ...eig.stats, sigma, lamScale } });
   } else {

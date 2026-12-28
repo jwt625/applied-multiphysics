@@ -82,7 +82,7 @@ export async function solveAcousticModes(p: AcousticProblem): Promise<Solution &
   const sol = await makeSolution({
     mesh, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'acoustics', nModes: p.nModes, shiftHz: p.shiftHz ?? null, pressureZero: p.pressureZero ?? [], mesh: mesh.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
-    stats: { ...FRESH, dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...eig.residual), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` },
+    stats: { ...FRESH, dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...eig.residual), solver: `shift-invert block Lanczos, ${eig.stats.factor} (supernodal)` },
     timer,
   });
   attachMesh(sol, mesh);

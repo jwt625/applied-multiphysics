@@ -4,7 +4,7 @@
 // conditions' k). TM (u = E_z): K = int (1/mu_r) grad u . grad v, M = int eps_r u v; TE (u = H_z): K = int (1/eps_r)
 // grad u . grad v, M = int mu_r u v; K u = k0^2 M u, f = c0 k0 / (2 pi). Lossless real media only (the pencil is then
 // Hermitian). Bloch reduction R = P^H A P (bloch.ts); a complex Hermitian pencil is solved through its real symmetric
-// embedding [[Hr, -Hi], [Hi, Hr]] (every eigenvalue doubled) with the shift-invert block Arnoldi of common/eigen.ts;
+// embedding [[Hr, -Hi], [Hi, Hr]] (every eigenvalue doubled) with the shift-invert block Lanczos of common/eigen.ts;
 // when every Bloch phase is real (e.g. Gamma, X, M of a rectangular lattice) the n x n real pencil is solved directly.
 
 import type { FieldData, RunContext, Solution } from '@amp/spec/types';
@@ -224,7 +224,7 @@ export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2
   for (let i = 1; i < kVec.length; i++) dist.push(dist[i - 1]! + Math.hypot(kVec[i]![0] - kVec[i - 1]![0], kVec[i]![1] - kVec[i - 1]![1]));
   const sol = await makeSolution({
     mesh, spec, fields, steps: { kind: 'eigen', values: Float64Array.from(stepVals), unit: 'Hz' }, scalars,
-    stats: { dof: red.n, nnz: red.pat.nnz, residual: resMax, solver: `Bloch-reduced Hermitian pencil, shift-invert block Arnoldi (real embedding at complex phases)` },
+    stats: { dof: red.n, nnz: red.pat.nnz, residual: resMax, solver: `Bloch-reduced Hermitian pencil, shift-invert block Lanczos (real embedding at complex phases)` },
     timer,
   });
   attachMesh(sol, mesh);

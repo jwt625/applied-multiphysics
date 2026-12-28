@@ -1,7 +1,8 @@
 # Wave machine that stands on a table: a row of flat arms cut into a meander, so that each bends easily, with a weight at the top. A
 # thin rod joins neighbouring arms. One period, wavevector along the row; the base runs through and is free, no gravity.
 # Drawn lying down: x along the row, y the height, z the thickness of the arms, the depth of the base and the length of the weights.
-# On this mesh the three slowest waves are up to 2.2 percent too high at phi = 0.2 and 1, compared with meshes of twice the unknowns and more.
+# On this mesh the three slowest waves are up to 2.3 percent too high at phi = 0.2 and 1, compared with a mesh of three times the unknowns.
+# The slowest one is about 2.6 percent too high: estimate from finer slot ends and more layers in the thickness, each refined on its own.
 schema: amp-spec/0
 id: wave-machine-meander
 title: Wave machine, upright meander arms

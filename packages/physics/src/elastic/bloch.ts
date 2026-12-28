@@ -186,13 +186,13 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
   const follower = new ModeFollower(red.pat, M0, rootX, dim);
   let ortho = 0, applications = 0, factor = '', zeroRes = 0;
   const seen = new Set<string>();
-  let split: SideSplit | null = null;
+  /** the split solver and the shift it was made for; a shift that a search has moved serves the next wavevectors too */
+  let split: SideSplit | null = null, splitAt = sigma;
+  const shifted = (t: number): Float64Array => K.map((v, q) => v - t * M[q]!);
   if (p.split ?? (dim === 3 && !near && red.n > SPLIT_FROM && SideSplit.sides(red) <= SPLIT_SIDES)) {
     if (near) throw new Error('elastic: internal: the split solver needs a shift below the spectrum');
     timer.start('factor');
-    const A = K.slice();
-    for (let q = 0; q < A.length; q++) A[q] = A[q]! - sigma * M[q]!;
-    split = new SideSplit(red, pat, A);
+    split = new SideSplit(red, pat, shifted(sigma));
     timer.stop('factor');
   }
   /** Modes in the span of `xs` without the motions `still`, eigenvalues from the strain energy, in rising order. */
@@ -222,8 +222,9 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
     checkAbort(p.signal);
     p.progress?.('solve', ki / kVec.length, `wavevector ${ki + 1} of ${kVec.length}`);
     timer.start('solve');
-    const ph = pm.phases(kVec[ki]!), Kk = red.reduce(pat, K, null, ph), Mk = red.reduce(pat, M, null, ph), solve = split?.at(ph);
-    const search = (seed?: number) => hermitianEigen({ pat: red.pat, K: Kk, M: Mk, sigma, want: nb, kPsd: true, emb, ...(solve ? { solve } : {}), ...(seed !== undefined ? { seed } : {}), ...(p.signal ? { signal: p.signal } : {}) });
+    const ph = pm.phases(kVec[ki]!), Kk = red.reduce(pat, K, null, ph), Mk = red.reduce(pat, M, null, ph);
+    const solver = (s: number) => { if (!split || s !== splitAt) { split = null; split = new SideSplit(red, pat, shifted(s)); splitAt = s; } return split!.at(ph); };
+    const search = (seed?: number) => hermitianEigen({ pat: red.pat, K: Kk, M: Mk, sigma: split ? splitAt : sigma, want: nb, kPsd: true, emb, ...(split ? { solver, below: (t: number) => split!.below(shifted(t), ph) } : {}), ...(seed !== undefined ? { seed } : {}), ...(p.signal ? { signal: p.signal } : {}) });
     let e = search();
     applications += e.applications; factor = e.factor;
     // at 0 Hz: modes whose energy lies in the motions without strain
@@ -294,7 +295,7 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { ...FRESH, module: 'elastic-bloch', model, nModes: p.nModes, shiftHz: p.shiftHz ?? null, k: path.k, bcs: p.bcs.map((b) => b.type), mesh: m.hash } }),
     fields, steps: { kind: 'eigen', values: Float64Array.from(stepF), unit: 'Hz' }, scalars,
-    stats: { ...FRESH, dof: red.n, nnz: red.pat.nnz, iterations: applications, residual: zeroRes, solver: `Hermitian pencil of one periodic cell, shift-invert block Arnoldi, ${factor}${split ? '' : ' (supernodal)'}` },
+    stats: { ...FRESH, dof: red.n, nnz: red.pat.nnz, iterations: applications, residual: zeroRes, solver: `Hermitian pencil of one periodic cell, shift-invert block Lanczos, ${factor}${split ? '' : ' (supernodal)'}` },
     timer,
   });
   attachMesh(sol, m);

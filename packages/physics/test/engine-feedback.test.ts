@@ -105,7 +105,7 @@ test('optical eigenmodes: n^2 is the default from 3 THz on; permittivity: low-fr
 
 test('eigen notes: a skipped missed-mode check is stated; a residual that belongs to 0 Hz modes is explained', () => {
   const c = (reason: string): Any => ({ status: 'skipped', reason, intervals: [], attempts: 1, checkMs: 0 });
-  assert.match(eigenCheckNote(c('factor 9000000 stored entries > 8000000 (auto)'))!, /did not run: the model is too large/);
+  assert.match(eigenCheckNote(c('factor 9000000 stored entries > 8000000 (auto)'))!, /^eigen: a mode may be missing from the list: .*was not made, because the model is too large for it/);
   assert.match(eigenCheckNote(c('iterative linear solver (no factor for the inertia)'))!, /direct solver/);
   assert.equal(eigenCheckNote(c('check off')), null);
   assert.equal(eigenCheckNote({ status: 'pass', intervals: [], attempts: 1, checkMs: 0 }), null);

@@ -399,8 +399,10 @@ export interface HermitianInput {
   seed?: number;
   /** real embedding of `pat`, kept by the caller over many wavevectors */
   emb?: { current: Embedding | null };
-  /** solve with K - sigma M (bloch-split.ts) in place of a factor of the whole pencil */
-  solve?: (b: Float64Array, m: number) => Float64Array;
+  /** solve with K - sigma M (bloch-split.ts) at a shift, in place of a factor of the whole pencil */
+  solver?: (sigma: number) => (b: Float64Array, m: number) => Float64Array;
+  /** with `solver`: number of eigenvalues below a value, null when not certain; sigma lies below all of them */
+  below?: (theta: number) => number | null;
   signal?: AbortSignal;
 }
 export interface HermitianResult {
@@ -432,22 +434,23 @@ export function hermitianEigen(o: HermitianInput): HermitianResult {
   let found: Array<{ lambda: number; x: CVec; rounded: number }> = [], unpaired = 0, e: EigenResult;
   if (isRealMatrix(K) && isRealMatrix(M)) {
     const nWant = Math.min(want + 2, n);
-    const real = o.solve && ((b: Float64Array, m: number): Float64Array => {   // imaginary parts are zero
+    const real = o.solver && ((s: number) => { const solve = o.solver!(s); return (b: Float64Array, m: number): Float64Array => {   // imaginary parts are zero
       const B = new Float64Array(2 * n * m), out = new Float64Array(n * m);
       for (let c = 0; c < m; c++) B.set(b.subarray(c * n, (c + 1) * n), 2 * c * n);
-      const x = o.solve!(B, m);
+      const x = solve(B, m);
       for (let c = 0; c < m; c++) out.set(x.subarray(2 * c * n, (2 * c + 1) * n), c * n);
       return out;
-    });
-    e = shiftInvertEigen({ ...opt, ...(real ? { linearSolver: () => ({ solveMany: real, label: SPLIT }) } : {}), pat, K: K.re, M: M.re, nWant, blockSize: Math.min(4, n), maxBasis: Math.max(40, 3 * nWant + 8) });
+    }; });
+    e = shiftInvertEigen({ ...opt, ...(real ? { linearSolver: (_: Float64Array, s: number) => ({ solveMany: real(s), label: SPLIT }), ...(o.below ? { below: o.below } : {}) } : {}), pat, K: K.re, M: M.re, nWant, keep: want, blockSize: Math.min(4, n), maxBasis: Math.max(40, 3 * nWant + 8) });
     found = e.vecs.map((v, i) => ({ ...FRESH, lambda: e.lambda[i]!, x: { re: v, im: new Float64Array(n) }, rounded: rounding(pat, K.re, M.re, v) }));
   } else {
     const emb = o.emb?.current ?? embedding(pat);
     if (o.emb) o.emb.current = emb;
+    const twice = (t: number): number | null => { const c = o.below!(t); return c === null ? null : 2 * c; };
     const Ke = embedValues(emb, K), Me = embedValues(emb, M);
     for (let extra = 2; ; extra += 6) {
       const nWant = Math.min(2 * want + extra, 2 * n);
-      e = shiftInvertEigen({ ...opt, ...(o.solve ? { linearSolver: () => ({ solveMany: o.solve!, label: SPLIT }) } : {}), pat: emb.pat, K: Ke, M: Me, nWant, blockSize: Math.min(4, 2 * n), maxBasis: Math.max(40, 3 * nWant + 8) });
+      e = shiftInvertEigen({ ...opt, ...(o.solver ? { linearSolver: (_: Float64Array, s: number) => ({ solveMany: o.solver!(s), label: SPLIT }), ...(o.below ? { below: twice } : {}) } : {}), pat: emb.pat, K: Ke, M: Me, nWant, keep: Math.min(2 * want, nWant), blockSize: Math.min(4, 2 * n), maxBasis: Math.max(40, 3 * nWant + 8) });
       const L = e.lambda, r = e.vecs.map((v) => rounding(emb.pat, Ke, Me, v));
       found = []; unpaired = 0;
       for (let i = 0; i < L.length;) {
@@ -473,7 +476,7 @@ export function hermitianEigen(o: HermitianInput): HermitianResult {
     for (let k = 0; k < n; k++) { Kx.re[k]! -= lambda * Mx.re[k]!; Kx.im[k]! -= lambda * Mx.im[k]!; }
     return norm(Kx) / (size || 1);
   });
-  return { ...FRESH, lambda: found.map((f) => f.lambda), vecs: found.map((f) => f.x), residual, rounded: found.map((f) => f.rounded), check: o.solve ? { ...FRESH, status: 'skipped', reason: 'factor of the whole pencil not formed', intervals: [], attempts: 1, checkMs: 0 } : e.stats.check, unpaired, factor: o.solve ? SPLIT : e.stats.factor, applications: e.stats.opApplications };
+  return { ...FRESH, lambda: found.map((f) => f.lambda), vecs: found.map((f) => f.x), residual, rounded: found.map((f) => f.rounded), check: e.stats.check, unpaired, factor: o.solver ? SPLIT : e.stats.factor, applications: e.stats.opApplications };
 }
 
 // --------------------------------------------------------------------------------------------------- mode following

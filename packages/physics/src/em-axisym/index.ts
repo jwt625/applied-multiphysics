@@ -7,7 +7,7 @@
 //   a = int (1/mu_r) [ (curl_t e_t)^2 r + |q|^2 / r ] dr dz,   b = int eps_r [ |e_t|^2 r + w^2 / r ] dr dz,
 // K x = k0^2 M x (the azimuthal factor pi or 2 pi is common to both forms). The kernel {e_t = -grad(phi)/m, w = phi}
 // (m >= 1) or {e_t = grad(psi), w = 0} (m = 0), i.e. the 3D gradients, is removed by an M-orthogonal projector
-// built from the discrete gradient, so no spurious mode reaches the shift-invert Arnoldi. Constraints: PEC: tangential
+// built from the discrete gradient, so no spurious mode reaches the shift-invert Lanczos. Constraints: PEC: tangential
 // e_t and w = 0; axis r = 0: w = 0, and for m >= 1 also tangential e_t (E_z) = 0. Straight-sided triangles: exact for
 // polygonal meridional sections (e.g. a cylinder cavity is a rectangle).
 
@@ -274,7 +274,7 @@ export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { d
   const sol = await makeSolution({
     mesh, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'emw-axisym', m, order, nModes: p.nModes, shiftHz: p.shiftHz, mesh: mesh.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
-    stats: { ...FRESH, dof: nf, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...keep.map((i) => eig.residual[i]!)), solver: `axisym m=${m}: shift-invert block Arnoldi, ${eig.stats.factor}, gradient projection` },
+    stats: { ...FRESH, dof: nf, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...keep.map((i) => eig.residual[i]!)), solver: `axisym m=${m}: shift-invert block Lanczos, ${eig.stats.factor}, gradient projection` },
     timer,
   });
   attachMesh(sol, mesh);

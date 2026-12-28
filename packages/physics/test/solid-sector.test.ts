@@ -102,6 +102,11 @@ test('what a sector does not take is refused', async () => {
     assert.ok(!r.ready && why.test(r.reasons.join(' ')), `${study}: ${r.reasons}`);
     await assert.rejects(run(s), why);
   }
+  // a stiffness tensor given with the material itself, without a list of crystals in the physics
+  const t = sector(o) as { materials: Array<{ override: Record<string, unknown> }> }, C = { C11: 2e11, C12: 6e10, C44: 8e10 };
+  t.materials[0]!.override = { C: { symmetry: 'cubic', unit: 'Pa', components: C }, rho: q(A.rho, 'kg/m^3') };
+  const r = studyReadiness(t as never, 'st');
+  assert.ok(!r.ready && /tensor/.test(r.reasons.join(' ')), `${r.reasons}`);
 });
 
 test('large cells: the inside factored once gives the modes of the whole factor', async () => {

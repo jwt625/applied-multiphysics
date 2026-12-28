@@ -27,7 +27,7 @@ export interface Cells {
 /** no more copies than this are drawn at once */
 export const MAX_COPIES = 400;
 
-export function arrayCells(ask: ArrayAsk, periods: CellPeriod[], mesh: Mesh, sol: Solution | null, field: FieldData | null, wave: Wave | null): Cells | { error: string } | null {
+export function arrayCells(ask: ArrayAsk, periods: CellPeriod[], mesh: Mesh, sol: Solution | null, field: FieldData | null, wave: Wave | null, comp = -1): Cells | { error: string } | null {
 	const own = ask.offsets?.length ? ask.offsets : null;
 	const D = own ?? periods.map((p) => p.d);
 	const counts = D.map((_, i) => Math.max(1, Math.round(ask.copies[i] ?? 1)));
@@ -36,7 +36,8 @@ export function arrayCells(ask: ArrayAsk, periods: CellPeriod[], mesh: Mesh, sol
 	const T = own ? undefined : periods.find((p) => p.turn)?.turn;
 	if (T && mesh.dim !== 3) return { error: 'a sector is repeated around its axis in 3D models only' };
 	if (T && periods.length > 1) return { error: 'a sector is repeated around its axis only' };
-	if (T && sol && field && (wave ? wave.kind !== 'mises' && wave.parts.length === 1 && wave.parts[0]!.re.components > 1 : field.components > 1)) return { error: 'a component points in another direction in every sector. Plot the length of the vector' };
+	// the component along the axis (z) is the same in every sector
+	if (T && sol && field && (wave ? wave.kind !== 'mises' && wave.parts.length === 1 && wave.parts[0]!.re.components > 1 && wave.parts[0]!.k !== 2 : field.components > 1 && comp !== 2)) return { error: 'the x and y components point in another direction in every sector. Plot the length of the vector or its z component' };
 	if (total > MAX_COPIES) return { error: `${total} copies are more than the ${MAX_COPIES} that are drawn` };
 	const per: CellPeriod[] = own ? own.map((d, i) => ({ id: `direction ${i + 1}`, d, a: new Int32Array(0), b: new Int32Array(0) })) : periods;
 	let factors: Factor[] = D.map(() => ({ re: 1, im: 0 })), source: FactorSource = 'off', k: number[] | null = null;

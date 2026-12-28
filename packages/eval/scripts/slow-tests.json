@@ -175,6 +175,11 @@
    "seconds": 4.3
   },
   {
+   "file": "packages/physics/test/solid-sector.test.ts",
+   "name": "3D: the modes of a sector for all m are those of the whole ring on the same mesh; the field turns with the sector",
+   "seconds": 4.3
+  },
+  {
    "file": "packages/physics/test/mom-coupling.test.ts",
    "name": "GaAs microdisk (Baker 2014): frequencies, x_zpf, g_MB, g_PE vs Table 3; finite-difference gates",
    "seconds": 4.2
@@ -825,6 +830,21 @@
    "seconds": 0.6
   },
   {
+   "file": "packages/physics/test/solid-sector.test.ts",
+   "name": "2D: the modes of a sector for all m are those of the whole ring on the same mesh; the field turns with the sector",
+   "seconds": 0.6
+  },
+  {
+   "file": "packages/physics/test/solid-sector.test.ts",
+   "name": "large cells: the inside factored once gives the modes of the whole factor",
+   "seconds": 0.6
+  },
+  {
+   "file": "packages/physics/test/eigen-complete.test.ts",
+   "name": "equal posts on a plate: every one of many equal modes is there, in both solvers, over the wavevector",
+   "seconds": 0.6
+  },
+  {
    "file": "packages/physics/test/prepare-materials.test.ts",
    "name": "em-modes dispersion: library dn/dlambda with provenance notes (tfln-mzm-eo); settings overrides keep precedence",
    "seconds": 0.5
@@ -1077,6 +1097,8 @@
   "apps/web/test/tree.test.ts": 0.1,
   "packages/eval/test/regress.test.ts": 0.4,
   "packages/physics/test/wave2d-resonance.test.ts": 0.3,
-  "packages/physics/test/modes-guided.test.ts": 0.4
+  "packages/physics/test/modes-guided.test.ts": 0.4,
+  "packages/physics/test/solid-sector.test.ts": 0.4,
+  "packages/physics/test/eigen-complete.test.ts": 0.5
  }
 }

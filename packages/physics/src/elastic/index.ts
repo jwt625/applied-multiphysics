@@ -594,7 +594,7 @@ export const elasticModule: PhysicsModule = {
       for (const b of ph.bcs ?? []) if (!ok.has(b.type)) reasons.push(`unsupported condition '${b.type}'`);
       // the study about to be solved; without one: a reason that holds for every study of the model
       const all = study ? [study] : ((spec as Spec).studies ?? []).filter((s) => !s.physics || s.physics.includes(physicsId)), sides = (ph.bcs ?? []).filter((b) => b.type === 'periodic'), periodic = sides.length, sector = sides.some((b) => (b.settings as { m?: unknown } | undefined)?.m !== undefined);
-      const crystal = !!(ph.settings as { crystals?: unknown[] } | undefined)?.crystals?.length;
+      const crystal = crystalMaterials(spec as Spec, physicsId).size > 0;
       const no = all.map((s) => { const t = solvedStudy(spec as Spec, s); return periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, sector, crystal, path: (t.settings as { kPath?: unknown } | undefined)?.kPath }); });
       if (no.every((r) => r.length)) reasons.push(...new Set(no.flat()));
     } catch (e) { reasons.push((e as Error).message); }

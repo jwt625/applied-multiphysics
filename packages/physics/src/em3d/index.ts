@@ -196,7 +196,7 @@ export interface CavityProblem {
   /** use curved geometry on tet10 cells off the chord (default true) */
   curved?: boolean;
   nGauss?: number;
-  /** Arnoldi block size and Ritz tolerance (defaults 4 and 1e-9) */
+  /** Lanczos block size and Ritz tolerance (defaults 4 and 1e-9) */
   blockSize?: number;
   eigTol?: number;
   /** compute E_z fraction and azimuthal order per mode about the z axis through `axis` (x, y) (default true, (0, 0)) */
@@ -614,7 +614,7 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   const sol = await makeSolution({
     mesh, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'emw', order, nModes: p.nModes, pec: p.pec, shiftHz: p.shiftHz ?? null, mesh: mesh.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
-    stats: { ...FRESH, dof: nf, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...keep.map((i) => eig.residual[i]!)), solver: `shift-invert block Arnoldi, ${useAms ? amsLine : `${eig.stats.factor} (supernodal)`}, gradient projection ${doProject ? 'on' : 'off'}` },
+    stats: { ...FRESH, dof: nf, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...keep.map((i) => eig.residual[i]!)), solver: `shift-invert block Lanczos, ${useAms ? amsLine : `${eig.stats.factor} (supernodal)`}, gradient projection ${doProject ? 'on' : 'off'}` },
     timer,
   });
   const chkNote = eigenCheckNote(eig.stats.check);

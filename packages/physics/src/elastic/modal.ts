@@ -5,7 +5,7 @@
 // default). Constraints: fixed, roller, displacement (homogeneous in eigen); loads and thermal strain do not enter
 // the eigenproblem (no prestress stiffening). Free bodies keep their rigid-body modes, f = 0 for the motions that the
 // supports leave free (common/rigid.ts); a positive study `shift` (Hz) selects the modes closest to it instead.
-// Shift-invert block Arnoldi on common/eigen.ts (Cholesky of K - sigma M below the spectrum, LDL^T for a shift).
+// Shift-invert block Lanczos on common/eigen.ts (Cholesky of K - sigma M below the spectrum, LDL^T for a shift).
 
 import { freeStrainAt, type StressFreeStrain } from './strain.ts';
 import type { Mesh, Solution, FieldData } from '@amp/spec/types';
@@ -235,7 +235,7 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'elastic-modal', model, nModes: p.nModes, shiftHz: p.shiftHz ?? null, bcs: p.bcs.map((b) => b.type), mesh: m.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
-    stats: { dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` },
+    stats: { dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Lanczos, ${eig.stats.factor} (supernodal)` },
     timer,
   });
   attachMesh(sol, m);

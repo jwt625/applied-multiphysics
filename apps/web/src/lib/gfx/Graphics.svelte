@@ -981,10 +981,26 @@
 	const box = $derived.by(() => { if (!mesh) return null; const d = mesh.dim, lo = Array<number>(d).fill(Infinity), hi = Array<number>(d).fill(-Infinity); for (let i = 0; i < mesh.nodes.length; i++) { const v = mesh.nodes[i]!, k = i % d; if (v < lo[k]!) lo[k] = v; if (v > hi[k]!) hi[k] = v; } return { lo, hi }; });
 	const pictureKey = $derived.by(() => { const p = vs.picture; return p ? (p.kind === 'plot' ? `plot ${p.id}` : p.kind) : ''; });
 	const camKey = $derived(JSON.stringify(vs.view?.camera ?? null));
+	type Vec3 = [number, number, number];
+	/** where a camera without a point of its own aims (model coordinates): the middle of the model, or of all its copies */
+	const middle = $derived(box && mesh?.dim === 3 ? ([0, 1, 2].map((k) => (box.lo[k]! + box.hi[k]!) / 2 + (cells?.mid[k] ?? 0)) as Vec3) : null);
+	/** the middle a saved view was aimed at; null: it has its own point */
+	let aimed: Vec3 | null = null;
+	// the copies come with the result, after the view was opened: the camera goes along unless it was moved away
+	$effect(() => {
+		const to = middle, was = aimed;
+		if (!to || !was || to.every((x, k) => x === was[k])) return;
+		untrack(() => {
+			const l = cameraLook(), c = vs.view?.camera, size = Math.hypot(...box!.hi.map((x, k) => x - box!.lo[k]!));
+			aimed = to;
+			if (!l) { if (c) goCamera(c); } else if (Math.hypot(...l.at.map((x, k) => x - was[k]!)) < 1e-3 * size) applyCamera({ ...l, at: to });
+		});
+	});
 	function goCamera(c: NonNullable<View['camera']>) {
 		if (!box || mesh?.dim !== 3) return;
-		const f = c.from ?? 'iso', at = c.at ?? [0.5, 0.5, 0.5];
-		applyCamera({ dir: typeof f === 'string' ? presetDirection(f) : [f[0], f[1], f[2]], at: [0, 1, 2].map((k) => box.lo[k]! + (at[k] ?? 0.5) * (box.hi[k]! - box.lo[k]!)) as [number, number, number], zoom: c.zoom ?? 1 });
+		const f = c.from ?? 'iso', at = c.at;
+		aimed = at ? null : middle;
+		applyCamera({ dir: typeof f === 'string' ? presetDirection(f) : [f[0], f[1], f[2]], at: at ? ([0, 1, 2].map((k) => box.lo[k]! + (at[k] ?? 0.5) * (box.hi[k]! - box.lo[k]!)) as Vec3) : middle!, zoom: c.zoom ?? 1 });
 	}
 	// a picture opens with its camera; going on to one without, the camera is again where it was before
 	let camWas = '', freeCam: ReturnType<typeof cameraLook> = null, linkCam = false;
@@ -1007,8 +1023,8 @@
 		if (mesh?.dim === 2) { const q = fullBox && c2?.look(fullBox); if (q) await vs.set({ camera: { at: q.at.map(r3), zoom: r3(q.zoom) } }, 'save camera'); return; }
 		const l = cameraLook();
 		if (!l) return;
-		const name = currentPreset(), at = l.at.map((x, k) => { const w = box.hi[k]! - box.lo[k]!; return w > 0 ? r3((x - box.lo[k]!) / w) : 0.5; });
-		await vs.set({ camera: { from: name ?? (l.dir.map(r3) as [number, number, number]), ...(at.some((x) => Math.abs(x - 0.5) > 1e-3) ? { at } : {}), ...(Math.abs(l.zoom - 1) > 1e-3 ? { zoom: r3(l.zoom) } : {}), ...(parallel ? { projection: 'parallel' as const } : {}) } }, 'save camera');
+		const name = currentPreset(), part3 = (p: readonly number[]) => p.map((x, k) => { const w = box.hi[k]! - box.lo[k]!; return w > 0 ? r3((x - box.lo[k]!) / w) : 0.5; }), at = part3(l.at), mid = part3(middle ?? l.at);
+		await vs.set({ camera: { from: name ?? (l.dir.map(r3) as [number, number, number]), ...(at.some((x, k) => Math.abs(x - mid[k]!) > 1e-3) ? { at } : {}), ...(Math.abs(l.zoom - 1) > 1e-3 ? { zoom: r3(l.zoom) } : {}), ...(parallel ? { projection: 'parallel' as const } : {}) } }, 'save camera');
 		parallelUser = null;
 	}
 	const half = $derived.by((): [number, number, number] => {
@@ -1465,7 +1481,7 @@
 	const arrBuilt = $derived.by((): Cells | { error: string } | null => {
 		if (!arrAsk || !mesh || rev) return null;
 		const res = mode === 'results' && sol && field && drawable;
-		return arrayCells(arrAsk, periods, mesh, res ? sol : null, res ? field : null, res ? wv : null);
+		return arrayCells(arrAsk, periods, mesh, res ? sol : null, res ? field : null, res ? wv : null, comp);
 	});
 	const cells = $derived(arrBuilt && 'copies' in arrBuilt ? arrBuilt : null);
 	const arrErr = $derived(arrBuilt && 'error' in arrBuilt ? `Array not drawn: ${arrBuilt.error}` : '');

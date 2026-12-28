@@ -292,7 +292,7 @@ export function solidModesAxisym(p: SolidModesInput): SolidModes {
   const { freqs, vecs, residual, note: lost, refined } = solidFrequencies({ who: 'optomechanical', mesh: m, model: 'axisym', mask: p.mask, D: p.D, pat: R.pat, K: R.val, M: Mr, sigma, below: -0.01 * lamScale, eig, nModes: p.nModes, fixed, nodal, local: (v) => Float64Array.from({ length: R.pat.n }, (_, r) => v[R.inv[r]!]!), ...(p.signal ? { signal: p.signal } : {}) });
   const u = vecs.map(nodal);
   const chk = [refined ? null : eigenCheckNote(eig.stats.check), lost].filter((x) => x).join('. ') || null;
-  return { ...FRESH, freqs, u, dof: R.pat.n, nnz: R.pat.nnz, residual: rigidModeResiduals(freqs, residual).elastic ?? 0, solver: `axisym solid (MOM): shift-invert block Arnoldi, ${eig.stats.factor}`, ms: { ...FRESH, assemble: t1 - t0, solve: t2 - t1 }, ...(chk ? { checkNote: chk } : {}) };
+  return { ...FRESH, freqs, u, dof: R.pat.n, nnz: R.pat.nnz, residual: rigidModeResiduals(freqs, residual).elastic ?? 0, solver: `axisym solid (MOM): shift-invert block Lanczos, ${eig.stats.factor}`, ms: { ...FRESH, assemble: t1 - t0, solve: t2 - t1 }, ...(chk ? { checkNote: chk } : {}) };
 }
 
 /** Fix the arbitrary sign of a mode: the dominant component of u at the max-|u| node is made positive (in place). */

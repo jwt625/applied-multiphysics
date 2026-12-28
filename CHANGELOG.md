@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Fixed: the list of vibration modes could lack one when several modes have nearly the same frequency, mostly in soft periodic bodies. The search now finds them all.
+- The list of modes is checked by an independent count, now also for large models and for periodic solids. Where the count fails or cannot be made, the graphics view and the table of modes say that a mode may be missing.
+- Views of a cell drawn as several copies aim at the middle of all copies.
+- The z component of a vector can be drawn on all copies of a sector.
+
 ## 0.2.7 - 2026-12-27
 
 - Fixed: adding a material, a physics or a dataset while its folder was selected, or undoing a deletion there, ended in an error page and lost the model.
