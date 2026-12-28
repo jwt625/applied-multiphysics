@@ -58,7 +58,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - [x] Convergence plot of mode searches, one curve per wanted mode; the wrong text "solved directly" corrected (PR 47, merged)
 - [x] Release 0.2.12 with the finished parts (live 01:27)
 - [ ] Wave 2: phononic shields in lithium niobate, gapped film resonator (lane solids-a)
-- [ ] Wave 2: bender and tilt mirror, fibre with isolating bob (lane solids-b)
+- [x] Wave 2: folded bender and tilt mirror (PR 48, merged)
+- [ ] Wave 2: fibre with isolating bob (lane solids-b)
 - [ ] P11 filter with pixels and with smoothed outlines (lane rf-filter): built blind, by an agent that has the shapes and no stored result
 - [ ] Wave 3 as far as time and the 2 GB page limit allow
 
@@ -83,6 +84,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - Folded bender and tilt mirror are built (PR 48) and are compared locally before the merge. The error sets of horn, truck and star coupler are finished.
 - 01:47 PST: local comparisons of the second horn and star coupler sets, the tilt mirror and the folded bender are done. Horn: the reflection at 4 GHz is still a miss and its cause is not found; the model text gets an error taken from our own refinements. Star coupler: the three shares lie outside their bands, most of the gap is there on the other solver's own mesh too; the bands stay and are worded as our own refinement. Mirror and bender: resonance bands corrected to about 1.5 percent before the merge. Not checked: size of the bender's motion, its charge and the sign of its voltage. Local copies that are compared were deleted by name.
 - 01:54 PST: merged PR 50 (a search for modes that ends above its tolerance says so; two library models concerned) and PR 51 (five driven 3D wave models, 195 models now). Not yet done: checks on the two together. PR 48 has the corrected text and waits for a merge of main.
+- 01:59 PST: PRs 50 and 51 checked together (type check, 27 port and mode-search tests, 222 wave and mode tests by the lane: 0 failed). PR 48 merged, 197 models. The 3D wave lane is closed, its worktrees are removed and its logs are kept locally. Filters: version A expected about 04:00, version B about 05:45.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
