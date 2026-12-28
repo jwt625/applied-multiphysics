@@ -16,6 +16,7 @@ import { SupernodalLDLT } from '@amp/core/la/ldlt';
 import type { Csr } from '../common/scalar.ts';
 import { csrMv, jacobiScale, scaleSym } from './assemble.ts';
 import { FRESH } from '@amp/spec/fresh';
+import { AGAIN, modeSearch } from '../common/convergence.ts';
 import { symmetricLanczos } from '../common/lanczos.ts';
 import { completeSearch } from '../common/count.ts';
 import { INERTIA_PIVOT, steady, type EigenCheck } from '../common/eigen.ts';
@@ -183,9 +184,9 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
   };
   interface List { lam: number[]; vecs: Float64Array[]; res: number[]; floor: number[]; zero: boolean[]; restarts: number; converged: boolean }
   /** The nWant nearest to sigma, the motions without strain among them. */
-  const search = (nWant: number, blockSize: number, maxBasis: number, start: number): List => {
-    const want = Math.min(nWant, nMax);
-    const L = symmetricLanczos(n, (_, X) => op(X).map((x) => { project(x); return x; }), product, { nWant: want, blockSize, maxBasis: Math.min(maxBasis, nMax), tol: o.tol ?? 1e-10, maxRestarts: o.maxRestarts ?? 60, seed: start, project });
+  const search = (nWant: number, blockSize: number, maxBasis: number, start: number, note = ''): List => {
+    const want = Math.min(nWant, nMax), tol = o.tol ?? 1e-10, record = modeSearch({ modes: Math.min(o.nWant, want), tol, note });
+    const L = symmetricLanczos(n, (_, X) => op(X).map((x) => { project(x); return x; }), product, { nWant: want, blockSize, maxBasis: Math.min(maxBasis, nMax), tol, record, maxRestarts: o.maxRestarts ?? 60, seed: start, project });
     const list = L.mu.map((mu, j) => {
       // one step of the operator; it also brings in the share of the motions without strain (their value of op is -1 / sigma)
       project(L.vecs[j]!);
@@ -209,7 +210,7 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
       const B = shifted(t), Bs = scaleSym(pat, B, jacobiScale(pat, B)), g = (other ??= new SupernodalLDLT(sym)), c = g.factor(Bs, { ...FRESH, pivotTol: INERTIA_PIVOT });
       return c.ok && !c.nPerturbed && steady(pat, Bs, g.D, sym.pinv) ? Number(c.nNeg) : null;
     },
-    again: (k, lacking, more) => { const b = Math.min(16, 1 + Math.max(k, lacking)), nWant = o.nWant + more; return search(nWant, b, basis(nWant, b), seed + k); },
+    again: (k, lacking, more) => { const b = Math.min(16, 1 + Math.max(k, lacking)), nWant = o.nWant + more; return search(nWant, b, basis(nWant, b), seed + k, AGAIN); },
   });
   const arnoldiMs = performance.now() - t1;
   const t2 = performance.now(), pairs = ar.vecs.slice(0, o.nWant).map((x, j) => ({ ...FRESH, lam: ar.lam[j]!, x, res: ar.res[j]!, zero: ar.zero[j]! })).sort((p, q) => p.lam - q.lam);

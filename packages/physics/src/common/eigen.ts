@@ -11,6 +11,7 @@
 import { FRESH } from '@amp/spec/fresh';
 import { analyze, SparseCholesky } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
+import { AGAIN, modeSearch } from './convergence.ts';
 import { symmetricLanczos } from './lanczos.ts';
 import { MARGIN, UNSETTLED, checkWindow, type WindowCheck } from './count.ts';
 import type { Csr } from './scalar.ts';
@@ -53,6 +54,8 @@ export interface EigenInput {
   times?: { K: (x: Float64Array, out: Float64Array) => void; M: (x: Float64Array, out: Float64Array) => void };
   /** The caller uses the `keep` eigenvalues nearest to sigma; the rest of `nWant` is a margin, in which the check ends. */
   keep?: number;
+  /** Curves of the search in the record of the run: modes asked for (default `keep`), and eigenvalues per mode. */
+  show?: { modes: number; per?: number };
   /**
    * Completeness check (DevLog-060; window form DevLog-066): Sylvester inertia of K - theta M (LDL^T, same symbolic
    * analysis) at theta = sigma +- (1 - eps) D, D the largest distance of a computed eigenvalue from sigma: the count on
@@ -258,9 +261,9 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   const movable = sigma < 0 && !!o.kPsd && (kind === 'cholesky' || !!o.below);
   /** Values behind those of a search and their errors: the count can end in a gap between them without a longer search. */
   let behind: Array<{ lambda: number; error: number }> = [];
-  const search = (nWant: number, maxBasis: number, seed: number, blockSize = b): EigenResult => {
-    const t1 = performance.now();
-    const ar = symmetricLanczos(n, apply, mass, { nWant, blockSize, maxBasis, tol: o.tol ?? 1e-10, maxRestarts: o.maxRestarts ?? 60, seed, ...(o.project ? { project: o.project } : {}), ...(movable ? { onRestart: nearer } : {}) });
+  const search = (nWant: number, maxBasis: number, seed: number, blockSize = b, note = ''): EigenResult => {
+    const t1 = performance.now(), tol = o.tol ?? 1e-10, record = modeSearch({ modes: o.keep ?? o.nWant, ...o.show, tol, note });
+    const ar = symmetricLanczos(n, apply, mass, { nWant, blockSize, maxBasis, tol, record, maxRestarts: o.maxRestarts ?? 60, seed, ...(o.project ? { project: o.project } : {}), ...(movable ? { onRestart: nearer } : {}) });
     behind = ar.next.map((x) => ({ lambda: sigma + 1 / x.mu, error: x.error / Math.abs(x.mu) }));
     const arnoldiMs = performance.now() - t1;
     // refine: one inverse-iteration step, Rayleigh quotients, M-orthonormalise clusters
@@ -358,7 +361,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
     // a value of higher multiplicity than the block needs a wider one
     lacking = Math.max(lacking, v.lacking);
     const nW = Math.min(o.nWant + MARGIN * a, n), wide = Math.min(16, n, b + lacking);
-    const e = search(nW, Math.max(o.maxBasis ?? 0, 30, 3 * nW + 2 * wide), seed0 + a, wide);
+    const e = search(nW, Math.max(o.maxBasis ?? 0, 30, 3 * nW + 2 * wide), seed0 + a, wide, AGAIN);
     attempts++;
     const idx = Array.from(e.lambda, (_, i) => i).sort((i, j) => Math.abs(e.lambda[i]! - sigma) - Math.abs(e.lambda[j]! - sigma)).slice(0, o.nWant).sort((i, j) => e.lambda[i]! - e.lambda[j]!);
     best = { lambda: Float64Array.from(idx, (i) => e.lambda[i]!), vecs: idx.map((i) => e.vecs[i]!), residual: Float64Array.from(idx, (i) => e.residual[i]!), stats: { ...e.stats } };

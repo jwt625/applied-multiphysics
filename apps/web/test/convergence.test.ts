@@ -8,7 +8,7 @@ import type { ConvergenceCurve, ConvergencePart, RunContext, Solution } from '@a
 import { parseSpecText } from '@amp/spec';
 import { physicsRegistry, prepareRun, runStudy } from '@amp/physics';
 import { countEnd, CurveFeed, curvesCsv, curveSeries, DRAW_MS, inSlots, joinParts, widen, yLabelOf, type CurveView } from '../src/lib/state/convergence.ts';
-import { MAX_POINTS, Recorder, recording, track } from '../../../packages/physics/src/common/convergence.ts';
+import { MAX_POINTS, MODES_SHOWN, modeSearch, Recorder, recording, track } from '../../../packages/physics/src/common/convergence.ts';
 
 const sim = (id: string) => parseSpecText(readFileSync(new URL(`../../../sims/${id}.yaml`, import.meta.url), 'utf8'), physicsRegistry()).data as unknown as { studies: Array<{ id: string; type: string; physics: string[] }> };
 async function solve(id: string) {
@@ -32,6 +32,50 @@ test('nonlinear, iterative linear and time-dependent models have their curves, l
 			if (x.kind === 'linear') x.solves.forEach((s, k) => assert.ok(x.y[(x.solves[k + 1]?.from ?? x.y.length) - 1]! <= s.tol!, `${id}: ends at its tolerance`));
 		}
 	}
+});
+
+async function modeCurves(list: ReadonlyArray<readonly [id: string, modes: number, more: boolean]>) {
+	for (const [id, modes, more] of list) {
+		const { sol, live, prep, st } = await solve(id), c = sol.convergence!.filter((x) => x.kind === 'modes');
+		assert.deepEqual(live, structuredClone(sol.convergence), id);
+		assert.deepEqual(c.map((x) => x.name), [...Array.from({ length: modes }, (_, k) => `Mode ${k + 1}`), ...(more ? ['Other modes'] : [])], id);
+		for (const x of c) {
+			assert.ok(x.x.length > 1 && x.x.every((v, i) => !i || v > x.x[i - 1]!), `${id}: no line goes back`);
+			x.solves.forEach((s, k) => { assert.equal(s.ok, true); assert.ok(x.y[(x.solves[k + 1]?.from ?? x.y.length) - 1]! <= s.tol!, `${id} ${x.name}: ends at its tolerance`); });
+		}
+		if (more) continue;   // slow ones: the same loops
+		const { registry } = await import('@amp/physics');
+		const type = (prep.spec as unknown as { physics: Array<{ id: string; type: string }> }).physics.find((x) => x.id === st.physics[0])!.type;
+		const plain = await registry[type]!.run({ ...prep, physicsId: st.physics[0]!, progress: () => {} });
+		assert.equal(plain.convergence, undefined);
+		assert.deepEqual([...(plain.steps?.values ?? [])], [...(sol.steps?.values ?? [])], id);
+		assert.deepEqual([...plain.fields[0]!.data], [...sol.fields[0]!.data], id);
+		assert.equal(plain.stats.iterations, sol.stats.iterations, id);
+	}
+}
+
+test('a mode search has a curve per mode against the vectors tried, and the record changes no number', () => modeCurves([['cylinder-cavity-axisym', 6, false], ['si-strip-te0', 2, false], ['pancake-absorber-stack', 3, false]]));
+// three searches one after the other in the second model
+test('mode search with losses and with an absorbing layer: the values beyond those asked for share a curve', () => modeCurves([['leaky-si-wire', 2, true], ['open-ring-resonator', 2, true]]));
+
+test('mode search: further values share a curve, a new shift goes on, and only modes above the tolerance are missed', async () => {
+	const rec = new Recorder();
+	await recording(rec, async () => {
+		const a = modeSearch({ modes: 2, tol: 1e-6 })!;
+		a.step(4, [1e-3, 1]); a.resume(); a.step(4, [1e-7, 1e-2, 0.5, 0.7]); a.end(false);
+		const b = modeSearch({ modes: 1, tol: 1e-6, per: 2 })!;
+		b.step(6, [0, 1e-9]); b.end(true);
+		return {};
+	}, () => false);
+	const [one, two, rest] = rec.curves();
+	assert.deepEqual([one!.x, one!.y, one!.solves.map((s) => s.ok)], [[4, 8, 14], [1e-3, 1e-7, 1e-9], [true, true]]);
+	assert.deepEqual([two!.x, two!.solves[0]!.ok], [[4, 8], false]);
+	assert.deepEqual([rest!.name, rest!.x, rest!.y], ['Other modes', [8], [0.7]]);
+	const s = curveSeries(one!, (x) => x, false);
+	assert.equal(s.where(0), 'search 1 of 2, tolerance 1e-6');
+	await recording(rec, async () => { modeSearch({ modes: 90, tol: 1e-6 }); return {}; }, () => false);
+	assert.equal(rec.tracks.length, MODES_SHOWN + 1);
+	assert.equal(modeSearch({ modes: 1, tol: 1 }), null);
 });
 
 test('a direct solve has no curve, and a module run without the driver gives the same numbers', async () => {

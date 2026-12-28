@@ -39,6 +39,7 @@ import { triangleGeometry } from '@amp/core/fem/tri';
 import { TRI_Q4 } from '@amp/core/fem/quadrature';
 import { FRESH } from '@amp/spec/fresh';
 import { completeSearch } from '../common/count.ts';
+import { AGAIN, modeSearch } from '../common/convergence.ts';
 import { INERTIA_PIVOT, steady } from '../common/eigen.ts';
 
 const Q4 = TRI_Q4;
@@ -786,6 +787,9 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
   const maxBasis = opts.maxBasis ?? Math.max(20, 3 * numModes + 8);
   const X0 = opts.warm?.X && opts.warm.n === n ? opts.warm.X : null;
   const arOpts = { nWant: numModes, blockSize, maxBasis, tol, maxRestarts: opts.maxRestarts ?? 30, seed: 20261014, realOnly: true };
+  const record = (note) => { const r = modeSearch({ modes: numModes, tol, note }); return r && { r, onStep: (n, res) => r.step(n, res) }; };
+  const rec = record();
+  if (rec) arOpts.onStep = rec.onStep;
   let ar;
   let adaptive = null;
   if (!warmShift && opts.nTarget == null && opts.adaptiveShift !== false && !X0) {
@@ -819,9 +823,11 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
         }
         adaptive.rejectedNTarget.push(nNew);
       }
+      rec?.r.resume();
       ar = blockArnoldi(n, op, { ...arOpts, X0: ar1.vecs.map((v) => v.re) });
     }
   } else ar = blockArnoldi(n, op, { ...arOpts, X0 });
+  rec?.r.end(ar.converged);
   // Is a mode missing? Modes of equal index (a square guide, two equal guides) can lack one: a search with one start
   // vector meets each value once, and rounding splits a double value into a complex pair. The eigenvalues above a level
   // t > 0 are counted by the negative pivots of A' + t B' less N_z; lambda = -theta. Values at theta <= 0 (modes that do
@@ -849,7 +855,10 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
     },
     again: (k, lacking, more) => {
       const wide = Math.min(16, blockSize + Math.max(k, lacking)), nWant = numModes + more;
-      return blockArnoldi(n, op, { ...arOpts, nWant, X0: null, blockSize: wide, pairs: true, maxBasis: Math.max(maxBasis, 3 * nWant + 6 * wide), seed: arOpts.seed + k });
+      const again = record(AGAIN);
+      const a = blockArnoldi(n, op, { ...arOpts, ...(again && { onStep: again.onStep }), nWant, X0: null, blockSize: wide, pairs: true, maxBasis: Math.max(maxBasis, 3 * nWant + 6 * wide), seed: arOpts.seed + k });
+      again?.r.end(a.converged);
+      return a;
     },
   });
   ar = { ...result, vecs: result.vecs.slice(0, numModes), ritzRes: result.ritzRes.slice(0, numModes) };   // in order of their distance to the shift
@@ -957,7 +966,11 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
   const maxBasis = opts.maxBasis ?? Math.max(30, 8 * nCand + 10);
   // the realified operator carries each eigenvalue of C together with eigenvalues of conj(C): ask for twice the
   // modes, recover the physical pairs, remove duplicates, keep numModes
-  const ar = blockArnoldi(2 * n, op, { nWant: 2 * nCand, blockSize, maxBasis, tol, X0: null, maxRestarts: opts.maxRestarts ?? 30, seed: 20261015, realOnly: false });
+  // a real value of the realified operator comes twice, a complex one once with its conjugate left out
+  const rec = modeSearch({ modes: numModes, tol });
+  const onStep = rec && ((k, res, mu) => { const one = []; for (let i = 0; i < res.length; i++) one.push(mu[i].im === 0 && i + 1 < res.length && mu[i + 1].im === 0 ? Math.max(res[i], res[++i]) : res[i]); rec.step(k, one); });
+  const ar = blockArnoldi(2 * n, op, { ...(onStep && { onStep }), nWant: 2 * nCand, blockSize, maxBasis, tol, X0: null, maxRestarts: opts.maxRestarts ?? 30, seed: 20261015, realOnly: false });
+  rec?.end(ar.converged);
   const physical = ({ re, im }, ritzResidual) => {
     const imv = im ?? new Float64Array(2 * n);
     const pr = new Float64Array(n), pi = new Float64Array(n), mr = new Float64Array(n), mi = new Float64Array(n);

@@ -9,6 +9,7 @@
 import type { FieldData, RunContext, Solution } from '@amp/spec/types';
 import { FRESH } from '@amp/spec/fresh';
 import { NPC, ORDER_OF, nCells, nFacets, nNodes, facetsOn, selectEntities } from '../common/mesh.ts';
+import { modeSearch } from '../common/convergence.ts';
 import { bcsOf, physicsNode, q } from '../common/ctx.ts';
 import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solution.ts';
 import { gatherX, physGrad } from '../common/lagrange.ts';
@@ -214,7 +215,7 @@ export function resonances(o: ResonanceProblem): ResonanceSet {
   for (let round = 0; ; round++) {
     const say = (i: number, t: string) => o.progress?.((i + 3 * round) / (3 * round + 3), t);
     checkAbort(o.signal); say(0, `${nCand} modes near the search frequency`);
-    const solve = (p: PmlModel, n: number, start?: CVec[]) => complexShiftInvert(assemble(s, p, C, fixed), { sigma, nWant: Math.min(n, dof - 2), tol: 1e-9, maxBasis: maxBasis(n), ...(start ? { start } : {}), ...(o.signal ? { signal: o.signal } : {}) });
+    const solve = (p: PmlModel, n: number, start?: CVec[]) => complexShiftInvert(assemble(s, p, C, fixed), { sigma, nWant: Math.min(n, dof - 2), tol: 1e-9, record: modeSearch({ modes: Math.min(o.nModes, n), tol: 1e-9, note: start ? 'absorbing layer changed' : '' }), maxBasis: maxBasis(n), ...(start ? { start } : {}), ...(o.signal ? { signal: o.signal } : {}) });
     const base = solve(pml, nCand);
     const ch = layers.map((l, i) => { checkAbort(o.signal); say(i + 1, 'the same with the absorbing layer changed'); return solve(l, nCand + 8, base.pairs.map((p) => p.x)).pairs; });
     // modes at the edge of what the changed problems were searched for cannot be compared: they stay out of the list

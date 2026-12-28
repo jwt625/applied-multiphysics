@@ -145,6 +145,11 @@
    "seconds": 6.0
   },
   {
+   "file": "apps/web/test/convergence.test.ts",
+   "name": "mode search with losses and with an absorbing layer: the values beyond those asked for share a curve",
+   "seconds": 5.8
+  },
+  {
    "file": "packages/physics/test/em3d-lines.test.ts",
    "name": "step in a coaxial line: a numeric mode has the sign of the coaxial one on every mesh",
    "seconds": 5.2
