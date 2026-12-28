@@ -55,6 +55,13 @@ async function modeCurves(list: ReadonlyArray<readonly [id: string, modes: numbe
 }
 
 test('a mode search has a curve per mode against the vectors tried, and the record changes no number', () => modeCurves([['cylinder-cavity-axisym', 6, false], ['si-strip-te0', 2, false], ['pancake-absorber-stack', 3, false]]));
+test('bands: as many curves as bands, also where the solver holds every value twice', async () => {
+	const data = sim('phc-triangular-rods-bands'), st = data.studies[0]! as unknown as { id: string; physics: string[]; settings: { kPath: unknown[]; interpolate: number; nBands: number } };
+	Object.assign(st.settings, { kPath: st.settings.kPath.slice(0, 2), interpolate: 1, nBands: 3 });
+	const c = ((await runStudy(await prepareRun({ spec: data as unknown as Record<string, unknown>, physicsId: st.physics[0]!, studyId: st.id }), {})) as Solution).convergence!;
+	assert.deepEqual(c.map((x) => x.name), ['Mode 1', 'Mode 2', 'Mode 3', 'Other modes']);
+	assert.ok(c.every((x) => x.solves.length === c[0]!.solves.length && x.solves.length > 1));
+});
 // three searches one after the other in the second model
 test('mode search with losses and with an absorbing layer: the values beyond those asked for share a curve', () => modeCurves([['leaky-si-wire', 2, true], ['open-ring-resonator', 2, true]]));
 
