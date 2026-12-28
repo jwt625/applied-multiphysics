@@ -32,7 +32,7 @@
 	import About from './About.svelte';
 	import MiniPlot, { type Line } from './MiniPlot.svelte';
 	import { conditionsOf, edgeTags, materialsOf, outlineOf } from './conditions';
-	import { axisField, cancels, changedOf, choicesOf, editPatch, loopsOf, nameFull, nameOf, paramsInUse, presetPatch, SETUP, type Choice, type Data, type Now, type Preset } from './setup';
+	import { axisField, cancels, changedOf, choicesOf, editPatch, full, heatersOn, loopsOf, nameFull, nameOf, paramsInUse, presetPatch, SETUP, type Choice, type Data, type Now, type Preset } from './setup';
 	import { cavityChart } from './closed';
 	import { friendlyIssues } from '../state/issues';
 	import { unitLabel } from '../gfx/units';
@@ -116,7 +116,7 @@
 	const setup = $derived(SETUP[simId]!);
 	const D = $derived(data as unknown as Data | null);
 	const choices = $derived(setup && D ? new Map(choicesOf(setup).map((c) => [c.id, c.get(D)])) : new Map<string, string>());
-	const chosen = (id: string) => (id === 'patch' ? choices.get('patch') === 'on' : [...choices.values()].includes(id));
+	const chosen = (id: string) => choices.get(id) === 'on' || [...choices.values()].includes(id);
 	const inUse = $derived(setup && D ? paramsInUse(setup, D) : []);
 	const conditions = $derived(D && P ? conditionsOf(D, P) : []);
 	const problem = $derived(D && P ? (setup.problem?.({ data: D, params: P }) ?? '') : '');
@@ -166,13 +166,17 @@
 	// B1 (audit): every drag step goes through the op log; the gesture ends only after its last op has landed, and the
 	// exact field commits one op that re-solves through the session (autoCompute on every op that invalidates results)
 	let lastStep: Promise<unknown> = Promise.resolve();
+	/** a start or a length is limited by the free part near the corners: the panel shows and writes what is used */
+	const used = $derived(P && setup.used ? setup.used(P) : {});
+	const view = (k: string): ParamView | undefined => { const p = all.get(k), u = used[k]; return p && u && p.value !== null ? { ...p, value: u.value, span: u.span, description: `${p.description}; ${fmt(100 * (P?.get('free')?.si ?? 0))} % of the edge next to each corner stay free` } : p; };
 	function patchFor(p: ParamView, v: number) {
+		if (used[p.name] && p.span) v = Math.min(p.span[1], Math.max(p.span[0], v));
 		const pi = info?.get(p.name);
 		return pi ? paramPatchSI(data?.params as Record<string, unknown>, p.name, toSI(v, p.unit), pi.dim) : [];
 	}
 	function stepParam(p: ParamView, v: number) {
 		if (!s) return;
-		lastStep = s.model.dragStep(patchFor(p, v), `drag ${label(p.name)}`);
+		lastStep = s.model.dragStep(patchFor(p, v), `drag ${D ? full(D, p.name) : p.name}`);
 	}
 	async function endDrag() {
 		await lastStep;
@@ -181,7 +185,7 @@
 	}
 	async function commitParam(p: ParamView, v: number) {
 		if (!s) return;
-		await s.model.apply(patchFor(p, v), `set ${label(p.name)}`);
+		await s.model.apply(patchFor(p, v), `set ${D ? full(D, p.name) : p.name}`);
 		reframe();
 	}
 
@@ -286,9 +290,9 @@
 	const TAGS = 'amp.play.conditions';
 	const setTags = (on: boolean) => { tagsOn = on; try { localStorage.setItem(TAGS, on ? '1' : '0'); } catch { /* private window */ } };
 	const tags = $derived(tagsOn && s?.mesh && mode !== 'mesh' ? edgeTags(s.mesh, conditions) : []);
-	const valueText = (k: string) => { const p = all.get(k), pi = P?.get(k); if (!p) return ''; if (p.value !== null) return `${fmt(p.value, 4)} ${unitLabel(p.unit)}`.trim(); if (!pi) return ''; const e = fmtEng(pi.si, units.formatUnit(pi.dim), 4); return `${e.num} ${unitLabel(e.unit)}`.trim(); };
+	const valueText = (k: string) => { const p = view(k), pi = P?.get(k); if (!p) return ''; if (p.value !== null) return `${fmt(p.value, 4)} ${unitLabel(p.unit)}`.trim(); if (!pi) return ''; const e = fmtEng(pi.si, units.formatUnit(pi.dim), 4); return `${e.num} ${unitLabel(e.unit)}`.trim(); };
 	const edgeOf = (k: string) => /_(bottom|right|top|left)$/.exec(k)?.[1];
-	const sizes = $derived([...inUse, ...(setup?.advanced ?? [])].filter((k) => !edgeOf(k)).map((k) => ({ name: `${label(k)}${setup.symbols[k] ? `, ${setup.symbols[k]}` : ''}`, text: valueText(k) })));
+	const sizes = $derived([...inUse, ...(setup?.advanced ?? [])].filter((k) => used[k] || !(edgeOf(k) || k === 'T_hot')).map((k) => ({ name: `${D ? full(D, k) : k}${setup.symbols[k] ? `, ${setup.symbols[k]}` : ''}`, text: valueText(k) })));
 	const bad = $derived(s?.status === 'error' ? (s.model.parsed && !s.model.parsed.ok ? `These settings do not work: ${friendlyIssues(s.model.parsed.issues, data?.params as never).join('; ')}` : `The run failed: ${s.error.split('\n').filter(Boolean).slice(-1)[0] ?? ''}`) : s?.status === 'unavailable' ? `Not available: ${s.reasons[0] ?? ''}` : '');
 	const accNote = $derived(solver3d ? 'No estimate for the 3D solver: it has no sequence of finer meshes here. The section solver has one' : '');
 	let phone = $state(false);
@@ -300,10 +304,10 @@
 {#snippet about()}
 	{#if D && P}<About about={setup.about} {sizes} {conditions} materials={materialsOf(D, P)} read={setup.headline ? `${setup.headline}: ${setup.read}` : setup.read} symmetry={solver3d ? '' : setup.symmetry} source={setup.source} note={problem || note} onmark={s?.mesh?.dim === 2 ? (id) => (mark = id) : undefined} />{/if}
 {/snippet}
-{#snippet slider(k: string)}
-	{@const p = all.get(k)}
+{#snippet slider(k: string, tight = false)}
+	{@const p = view(k)}
 	{@const pi = P?.get(k)}
-	{#if p && p.value !== null}<ParamSlider {p} label={label(k)} symbol={setup.symbols[k]} resolved={pi ? `= ${fmt(pi.si, 6)} ${units.formatUnit(pi.dim)} (SI)` : ''} onpreview={(v) => stepParam(p, v)} ondragend={() => void endDrag()} oncommit={(v) => void commitParam(p, v)} />
+	{#if p && p.value !== null}<ParamSlider {p} {tight} label={label(k)} symbol={setup.symbols[k]} resolved={pi ? `= ${fmt(pi.si, 6)} ${units.formatUnit(pi.dim)} (SI)` : ''} onpreview={(v) => stepParam(p, v)} ondragend={() => void endDrag()} oncommit={(v) => void commitParam(p, v)} />
 	{:else if p}<div class="kv" data-tip={`${p.description}\n${k} = ${p.expr}: follows the other settings`}><span>{label(k)}</span><span class="mono">{valueText(k)}</span></div>{/if}
 {/snippet}
 <Tip />
@@ -324,7 +328,7 @@
 		</TopBar>
 		<div class="main" bind:clientWidth={mainW}>
 		<div class="cv">
-			{#if s}<Graphics {s} bind:headH bind:mode bind:step bind:playing {handles} {onhandle} {focus} compact {highlight} {tags} words={FIELD_WORDS[simId]} rangeDefault={ranges[simId] ?? 'full'} contoursDefault={simId !== 'helmholtz-coil'} fieldLinesDefault autoAnimate mirror={specId === 'cylinder-cavity-axisym' ? cavityMirror(now?.sol?.scalars[`m_${step}`]?.value ?? 0) : (MIRROR[simId] ?? null)} band={now && simId === 'helmholtz-coil' && cancels(now.params) ? null : (BAND[simId] ?? null)} padTop={phone ? 100 : 0} />{/if}
+			{#if s}<Graphics {s} bind:headH bind:mode bind:step bind:playing {handles} {onhandle} {focus} compact {highlight} {tags} bars={heatersOn(conditions).flatMap((c) => c.select)} words={FIELD_WORDS[simId]} rangeDefault={ranges[simId] ?? 'full'} contoursDefault={simId !== 'helmholtz-coil'} fieldLinesDefault autoAnimate mirror={specId === 'cylinder-cavity-axisym' ? cavityMirror(now?.sol?.scalars[`m_${step}`]?.value ?? 0) : (MIRROR[simId] ?? null)} band={now && simId === 'helmholtz-coil' && cancels(now.params) ? null : (BAND[simId] ?? null)} padTop={phone ? 100 : 0} />{/if}
 			{#if phone && s && shown && mode === 'results' && !problem}<div class="fl" style:top="{headH + 6}px"><HeroHead {s} {step} {setup} now={shown} {accNote} info={about} float /></div>{/if}
 			{#if problem}<div class="no" role="status"><div>{problem}</div></div>{/if}
 			{#if tagsOn && s?.mesh?.dim === 3 && mode !== 'mesh' && conditions.some((c) => c.short)}<div class="walls">{conditions.filter((c) => c.short).map((c) => `${c.where}: ${c.short}`).join('; ')}</div>{/if}
@@ -361,10 +365,12 @@
 			<div class="pre">{#each setup.presets as pr (pr.name)}<button class:on={isPreset(pr)} data-tip={pr.tip} onclick={() => void preset(pr)}>{pr.name}</button>{/each}</div>
 			{#each setup.groups as g (g.title)}
 				{@const c = g.choice}
-				<div class="gr" role="group" aria-label={g.title} onpointerenter={() => (mark = !c || c.id === 'shape' ? null : c.id === 'patch' ? 'patch_fixed' : `${c.id}_`)} onpointerleave={() => (mark = null)}>
-					<div class="gh"><h2 class="ghead">{g.title}</h2>{#if c}<div class="seg" role="group" aria-label={c.name}>{#each c.options as o (o.id)}<button class:on={choices.get(c.id) === o.id} aria-pressed={choices.get(c.id) === o.id} data-tip={o.tip} onclick={() => void choose(c, o.id)}>{o.label}</button>{/each}</div>{/if}</div>
+				{@const h = g.heater}
+				<div class="gr" role="group" aria-label={g.title} onpointerenter={() => (mark = !c || c.id === 'shape' ? null : `${c.id}_`)} onpointerleave={() => (mark = null)}>
+					<div class="gh"><h2 class="ghead">{g.title}</h2>{#if c}<div class="seg" role="group" aria-label={c.name}>{#each c.options as o (o.id)}<button class:on={choices.get(c.id) === o.id} aria-pressed={choices.get(c.id) === o.id} data-tip={o.tip} onclick={() => void choose(c, o.id)}>{o.label}</button>{/each}</div>{/if}{#if h}<button class="ht" class:on={choices.get(h.id) === 'on'} aria-pressed={choices.get(h.id) === 'on'} data-tip={h.options[1]!.tip} onclick={() => void choose(h, choices.get(h.id) === 'on' ? 'off' : 'on')}>Heater</button>{/if}</div>
 					{#each g.params ?? [] as k (k)}{@render slider(k)}{/each}
 					{#each c?.options.find((o) => o.id === choices.get(c.id))?.params ?? [] as k (k)}{@render slider(k)}{/each}
+					{#if h && choices.get(h.id) === 'on'}<div class="hs" role="group" aria-label={h.name}>{#each h.options[1]!.params as k (k)}{@render slider(k, true)}{/each}</div>{/if}
 				</div>
 			{/each}
 			{#if setup.advanced.length}<details><summary data-tip="Settings that only scale the result or belong to the numerical window">Advanced</summary>{#each setup.advanced as k (k)}{@render slider(k)}{/each}</details>{/if}
@@ -423,7 +429,9 @@
 	.gr { display: flex; flex-direction: column; gap: 3px; }
 	.gh { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; min-height: 20px; }
 	.gh .ghead { margin: 0; }
-	.gh .seg button { padding: 0 6px; font-size: 11px; }
+	.gh .seg button, .ht { padding: 0 6px; font-size: 11px; }
+	.gh .ghead { flex: 1; white-space: nowrap; }
+	.hs { padding: 1px 0 1px 8px; background: var(--surface-2); }
 	details { margin-top: 6px; }
 	summary { cursor: pointer; font-size: 11px; font-weight: 600; color: var(--ink-2); }
 	.fl { position: absolute; left: 0; right: 0; z-index: 1; }
