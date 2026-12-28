@@ -34,24 +34,28 @@ geometry:
       settings:
         z0: "-d_c"
         layers:
-          - {id: cavity, thickness: "d_c - t_b", sketch: [g2]}
-          - {id: board, thickness: t_b, sketch: [inside, outside]}
-          - {id: low, thickness: h_c, sketch: [inside, outside]}
-          - {id: up, thickness: "l_g - h_c", sketch: [g2]}
+          - {id: cavity, thickness: "d_c - t_b", sketch: [g2], nz: 4}
+          - {id: board_b, thickness: "0.7*t_b", sketch: [inside, outside], nz: 1}
+          - {id: board_a, thickness: "0.3*t_b", sketch: [inside, outside], nz: 1}
+          - {id: low_a, thickness: "0.3*h_c", sketch: [inside, outside], nz: 1}
+          - {id: low_b, thickness: "0.7*h_c", sketch: [inside, outside], nz: 1}
+          - {id: up, thickness: "l_g - h_c", sketch: [g2], nz: 9}
 materials:
-  - {id: vacuum, select: ["dom:g2.cavity", "dom:strip_out.low", "dom:outside.low", "dom:probe.low", "dom:inside.low", "dom:g2.up"], override: {eps_r: {value: 1, unit: "1"}}}
-  - {id: laminate, select: ["dom:strip_out.board", "dom:outside.board", "dom:probe.board", "dom:inside.board"], override: {eps_r: {value: 4.5, unit: "1"}, sigma: {value: 0.004, unit: S/m}}}
+  - {id: vacuum, select: ["dom:g2.cavity", "dom:strip_out.low_b", "dom:strip_out.low_a", "dom:outside.low_b", "dom:outside.low_a", "dom:probe.low_b", "dom:probe.low_a", "dom:inside.low_b", "dom:inside.low_a", "dom:g2.up"], override: {eps_r: {value: 1, unit: "1"}}}
+  - {id: laminate, select: ["dom:strip_out.board_b", "dom:strip_out.board_a", "dom:outside.board_b", "dom:outside.board_a", "dom:probe.board_b", "dom:probe.board_a", "dom:inside.board_b", "dom:inside.board_a"], override: {eps_r: {value: 4.5, unit: "1"}, sigma: {value: 0.004, unit: S/m}}}
 physics:
   - {id: em, type: emw, select: ["dom:st"], bcs: [
-      {id: walls, type: pec, select: ["bnd:g2.cavity.bottom", "bnd:g2.bottom.cavity", "bnd:g2.bottom.up", "bnd:g2.right.cavity", "bnd:g2.right.up", "bnd:g2.top.cavity", "bnd:g2.top.up", "bnd:g2.left.cavity", "bnd:g2.left.up", "bnd:strip_out.board.bottom", "bnd:outside.board.bottom", "bnd:strip_out.low.top", "bnd:outside.low.top", "bnd:guide.bottom.board", "bnd:guide.bottom.low", "bnd:guide.top.board", "bnd:guide.top.low", "bnd:guide.left.board", "bnd:guide.left.low", "bnd:tri.e0.board", "bnd:tri.e0.low", "bnd:channel.bottom.board", "bnd:channel.bottom.low", "bnd:channel.top.board", "bnd:channel.top.low"]},
-      {id: strips, type: pec, select: ["bnd:strip_out.board.top", "bnd:probe.board.top"]},
+      {id: walls, type: pec, select: ["bnd:g2.cavity.bottom", "bnd:g2.bottom.cavity", "bnd:g2.bottom.up", "bnd:g2.right.cavity", "bnd:g2.right.up", "bnd:g2.top.cavity", "bnd:g2.top.up", "bnd:g2.left.cavity", "bnd:g2.left.up", "bnd:strip_out.board_b.bottom", "bnd:outside.board_b.bottom", "bnd:strip_out.low_b.top", "bnd:outside.low_b.top", "bnd:guide.bottom.board_b", "bnd:guide.bottom.board_a", "bnd:guide.bottom.low_b", "bnd:guide.bottom.low_a", "bnd:guide.top.board_b", "bnd:guide.top.board_a", "bnd:guide.top.low_b", "bnd:guide.top.low_a", "bnd:guide.left.board_b", "bnd:guide.left.board_a", "bnd:guide.left.low_b", "bnd:guide.left.low_a", "bnd:tri.e0.board_b", "bnd:tri.e0.board_a", "bnd:tri.e0.low_b", "bnd:tri.e0.low_a", "bnd:channel.bottom.board_b", "bnd:channel.bottom.board_a", "bnd:channel.bottom.low_b", "bnd:channel.bottom.low_a", "bnd:channel.top.board_b", "bnd:channel.top.board_a", "bnd:channel.top.low_b", "bnd:channel.top.low_a"]},
+      {id: strips, type: pec, select: ["bnd:strip_out.board_a.top", "bnd:probe.board_a.top"]},
       {id: guide_port, type: port, select: ["bnd:g2.up.top"], settings: {mode: rectangular}},
-      {id: line_port, type: port, select: ["bnd:channel.right.board", "bnd:channel.right.low", "bnd:strip_out.right.board", "bnd:strip_out.right.low"], settings: {mode: numeric, excite: true}}]}
-mesh: {size: {hmax: 0.25 mm, grading: 0.6}, refine: [{select: ["dom:probe", "dom:strip_out"], h: h_s}]}
+      {id: line_port, type: port, select: ["bnd:channel.right.board_b", "bnd:channel.right.board_a", "bnd:channel.right.low_b", "bnd:channel.right.low_a", "bnd:strip_out.right.board_b", "bnd:strip_out.right.board_a", "bnd:strip_out.right.low_b", "bnd:strip_out.right.low_a"], settings: {mode: numeric, excite: true}}]}
+mesh: {size: {hmax: 0.18 mm, grading: 0.6}, refine: [{select: ["dom:probe", "dom:strip_out"], h: h_s}]}
 studies:
   - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
   - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 76 GHz, stop: 110 GHz, n: 18}}]}}
   - {id: position, type: parametric, physics: [em], settings: {study: s, sweep: [{param: x_p, range: {start: 0.5 mm, stop: 0.9 mm, n: 9}}]}}
+views:
+  mesh: {elements: {where: "z < 0.001[mm]"}, color: quality}
 results:
   datasets:
     - {id: sol_s, type: solution, data: s}
@@ -64,11 +68,16 @@ results:
         - {id: through, type: global, expr: em.S12_dB, unit: "1", label: "strips to guide, dB"}
         - {id: reflection, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the strips, dB"}
         - {id: loss, type: global, expr: em.P_loss/em.P_in, unit: "1", label: "share lost in the board"}
+        - {id: Zdiff, type: global, expr: 2*em.Zline_2_0_re, unit: ohm, label: "line impedance between the strips"}
+        - {id: through50, type: global, expr: "em.S12_dB+10*log10(100[ohm]*em.Zline_2_0_re/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: "1", label: "strips to guide for 50 ohm between the strips, dB"}
+        - {id: reflection50, type: global, expr: "10*log10(((em.Zline_2_0_re*(1+em.S22_re)-25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re+25[ohm])*em.S22_im)^2)/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: "1", label: "reflection for 50 ohm between the strips, dB"}
     - id: ev_f
       data: sol_f
       items:
         - {id: through_f, type: global, expr: em.S12_dB, unit: "1", label: "strips to guide, dB"}
         - {id: reflection_f, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the strips, dB"}
+        - {id: through50_f, type: global, expr: "em.S12_dB+10*log10(100[ohm]*em.Zline_2_0_re/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: "1", label: "strips to guide for 50 ohm, dB"}
+        - {id: reflection50_f, type: global, expr: "10*log10(((em.Zline_2_0_re*(1+em.S22_re)-25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re+25[ohm])*em.S22_im)^2)/((em.Zline_2_0_re*(1+em.S22_re)+25[ohm]*(1-em.S22_re))^2+((em.Zline_2_0_re-25[ohm])*em.S22_im)^2))", unit: "1", label: "reflection for 50 ohm, dB"}
     - {id: ev_x, data: sol_x, items: [{id: through_x, type: global, expr: em.S12_dB, unit: "1", label: "strips to guide, dB"}, {id: reflection_x, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the strips, dB"}]}
   tables:
     - {id: tbl_s, from: ev_s}
@@ -104,7 +113,7 @@ provenance:
     params.l_p: {basis: user, date: 2026-12-27, note: "design"}
     params.x_p: {basis: user, date: 2026-12-27, note: "design"}
     params.x_e: {basis: user, date: 2026-12-27, note: "modelling choice"}
-    params.h_s: {basis: user, date: 2026-12-27, note: "modelling choice; at 95 GHz the reflection (amplitude) changes by 2e-3 and the transmission by 4e-4 with cells of 0.08 mm"}
+    params.h_s: {basis: user, date: 2026-12-27, note: "modelling choice"}
     materials.laminate.override.eps_r: {basis: user, date: 2026-12-27, note: "modelling input"}
     materials.laminate.override.sigma: {basis: user, date: 2026-12-27, note: "modelling input"}
 assumptions:
