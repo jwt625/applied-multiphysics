@@ -2,10 +2,13 @@
 # Beside it stands a plain fibre with the same drive; both are solved together and the ratio of the two powers is the share that passes.
 # A force on a cross-section drives each fibre. What the weight throws back runs through that section into the absorbing end behind it.
 # Both bending waves (motion along the width and along the thickness of the weight) are absorbed at both ends.
-# Checks (own runs 2026-12-28, one change at a time, share that passes for motion across the flat side at 1 kHz and at 6 kHz):
-# weight with half the cells along the fibre 0.03 and 4 percent, cells of 1 mm across it 0.05 and 0.4 percent, fibre with cells of 1.25 instead of 2.5 mm 0.1 and 0.5 percent.
-# Tapers with leaning walls instead of five steps: 1 percent more at 1 kHz; the peak near 6.5 kHz lies about 1 percent higher in frequency.
-# Absorbing ends of 40 instead of 80 mm: 0.1 percent at 1 kHz. A layer 10 percent stronger changes nothing above the limit of the solver's own check in this band.
+# Checks (own runs 2026-12-28, one change at a time, share that passes at 1 kHz and at 6 kHz):
+# Tapers with smooth leaning walls instead of eight steps (152000 unknowns; finer still, 221000, moves it by 0.1 percent): at 1 kHz 0.1 percent less for motion along the width and
+# 0.3 percent more across the flat side; at 6 kHz, on the slope of the peak, 4 percent less across the flat side; the peak at 6.55 instead of 6.53 kHz.
+# Distance of the force: 40 mm before the taper it is near enough that motion without travelling power reaches the weight. From 120 mm away (160 mm the same within 0.6 percent) the share is
+# 17 percent smaller at 500 Hz (9.8 and 12.7 percent pass), 8 percent smaller at 1 kHz (2.7 and 4.0 percent pass) and the same within 0.2 percent at 6 kHz.
+# With the first, coarser steps: half the cells along the weight 0.03 and 4 percent, cells of 1 mm across it 0.05 and 0.4 percent, fibre with cells of 1.25 instead of 2.5 mm 0.1 and 0.5 percent;
+# absorbing ends of 40 instead of 80 mm 0.1 percent at 1 kHz.
 # The band ends at 500 Hz and 8 kHz, where the ends begin to reflect.
 # Checks of the solver against rod and beam theory: packages/physics/test/rod-transmission.test.ts.
 schema: amp-spec/0
@@ -13,7 +16,7 @@ id: fibre-vibration-weight
 title: Optical fibre with a weight against vibration
 description: >-
   A bare silica fibre of 1 mm is shaken from the side. A flat silica weight of 15 x 30 x 2 mm with tapered ends, fused around it, throws most of the bending wave back.
-  A plain fibre next to it shows what would arrive without the weight. Near 6 to 7 kHz the weight itself bends and lets the wave through again when it is shaken across its flat side.
+  A plain fibre next to it shows what would arrive without the weight. Near 6 to 7 kHz the weight itself bends and lets the wave through again when it is shaken across its flat side. The shaker is 40 mm away; its near field raises the share that passes by 9 percent of its value at 1 kHz.
 params:
   r_fibre: {value: 0.5, unit: mm, description: "radius of the fibre"}
   L_fibre: {value: 50, unit: mm, description: "fibre on each side of the full width of the weight, taper included"}
@@ -32,11 +35,15 @@ geometry:
   features:
     - {id: fibre, type: polygon, settings: {points: [["0.951056516*r_10", "0.309016994*r_10"], ["0.587785252*r_10", "0.809016994*r_10"], ["0*r_10", "1.000000000*r_10"], ["-0.587785252*r_10", "0.809016994*r_10"], ["-0.951056516*r_10", "0.309016994*r_10"], ["-0.951056516*r_10", "-0.309016994*r_10"], ["-0.587785252*r_10", "-0.809016994*r_10"], ["0*r_10", "-1.000000000*r_10"], ["0.587785252*r_10", "-0.809016994*r_10"], ["0.951056516*r_10", "-0.309016994*r_10"]]}}
     - {id: plain, type: polygon, settings: {points: [["x_plain +0.951056516*r_10", "0.309016994*r_10"], ["x_plain +0.587785252*r_10", "0.809016994*r_10"], ["x_plain +0*r_10", "1.000000000*r_10"], ["x_plain -0.587785252*r_10", "0.809016994*r_10"], ["x_plain -0.951056516*r_10", "0.309016994*r_10"], ["x_plain -0.951056516*r_10", "-0.309016994*r_10"], ["x_plain -0.587785252*r_10", "-0.809016994*r_10"], ["x_plain +0*r_10", "-1.000000000*r_10"], ["x_plain +0.587785252*r_10", "-0.809016994*r_10"], ["x_plain +0.951056516*r_10", "-0.309016994*r_10"]]}}
-    - {id: step_1, type: rect, settings: {size: ["0.1*w_weight", t_weight], center: [0 mm, 0 mm]}}
-    - {id: step_2, type: rect, settings: {size: ["0.3*w_weight", t_weight], center: [0 mm, 0 mm]}}
-    - {id: step_3, type: rect, settings: {size: ["0.5*w_weight", t_weight], center: [0 mm, 0 mm]}}
-    - {id: step_4, type: rect, settings: {size: ["0.7*w_weight", t_weight], center: [0 mm, 0 mm]}}
-    - {id: step_5, type: rect, settings: {size: ["0.9*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: step_1, type: rect, settings: {size: ["1.175570504*r_10", t_weight], center: [0 mm, 0 mm]}}
+    - {id: tip, type: union, settings: {inputs: [step_1, fibre]}}
+    - {id: step_2, type: rect, settings: {size: ["0.13*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: step_3, type: rect, settings: {size: ["0.235*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: step_4, type: rect, settings: {size: ["0.35*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: step_5, type: rect, settings: {size: ["0.475*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: step_6, type: rect, settings: {size: ["0.61*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: step_7, type: rect, settings: {size: ["0.76*w_weight", t_weight], center: [0 mm, 0 mm]}}
+    - {id: step_8, type: rect, settings: {size: ["0.92*w_weight", t_weight], center: [0 mm, 0 mm]}}
     - {id: weight, type: rect, settings: {size: [w_weight, t_weight], center: [0 mm, 0 mm]}}
     - id: rod
       type: extrude
@@ -45,17 +52,23 @@ geometry:
         layers:
           - {id: end_1, sketch: [fibre, plain], thickness: L_abs, nz: 32}
           - {id: low, sketch: [fibre, plain], thickness: "L_fibre - L_taper", nz: 16}
-          - {id: rise_1, sketch: [step_1, plain], thickness: L_taper/5, nz: 1}
-          - {id: rise_2, sketch: [step_2, plain], thickness: L_taper/5, nz: 1}
-          - {id: rise_3, sketch: [step_3, plain], thickness: L_taper/5, nz: 1}
-          - {id: rise_4, sketch: [step_4, plain], thickness: L_taper/5, nz: 1}
-          - {id: rise_5, sketch: [step_5, plain], thickness: L_taper/5, nz: 1}
+          - {id: rise_1, sketch: [tip, plain], thickness: 0.08*L_taper, nz: 1}
+          - {id: rise_2, sketch: [step_2, plain], thickness: 0.1*L_taper, nz: 1}
+          - {id: rise_3, sketch: [step_3, plain], thickness: 0.11*L_taper, nz: 1}
+          - {id: rise_4, sketch: [step_4, plain], thickness: 0.12*L_taper, nz: 1}
+          - {id: rise_5, sketch: [step_5, plain], thickness: 0.13*L_taper, nz: 1}
+          - {id: rise_6, sketch: [step_6, plain], thickness: 0.14*L_taper, nz: 1}
+          - {id: rise_7, sketch: [step_7, plain], thickness: 0.16*L_taper, nz: 1}
+          - {id: rise_8, sketch: [step_8, plain], thickness: 0.16*L_taper, nz: 1}
           - {id: body, sketch: [weight, plain], thickness: h_weight, nz: 12}
-          - {id: fall_5, sketch: [step_5, plain], thickness: L_taper/5, nz: 1}
-          - {id: fall_4, sketch: [step_4, plain], thickness: L_taper/5, nz: 1}
-          - {id: fall_3, sketch: [step_3, plain], thickness: L_taper/5, nz: 1}
-          - {id: fall_2, sketch: [step_2, plain], thickness: L_taper/5, nz: 1}
-          - {id: fall_1, sketch: [step_1, plain], thickness: L_taper/5, nz: 1}
+          - {id: fall_8, sketch: [step_8, plain], thickness: 0.16*L_taper, nz: 1}
+          - {id: fall_7, sketch: [step_7, plain], thickness: 0.16*L_taper, nz: 1}
+          - {id: fall_6, sketch: [step_6, plain], thickness: 0.14*L_taper, nz: 1}
+          - {id: fall_5, sketch: [step_5, plain], thickness: 0.13*L_taper, nz: 1}
+          - {id: fall_4, sketch: [step_4, plain], thickness: 0.12*L_taper, nz: 1}
+          - {id: fall_3, sketch: [step_3, plain], thickness: 0.11*L_taper, nz: 1}
+          - {id: fall_2, sketch: [step_2, plain], thickness: 0.1*L_taper, nz: 1}
+          - {id: fall_1, sketch: [tip, plain], thickness: 0.08*L_taper, nz: 1}
           - {id: high, sketch: [fibre, plain], thickness: "L_fibre - L_taper", nz: 16}
           - {id: end_2, sketch: [fibre, plain], thickness: L_abs, nz: 32}
 materials:
@@ -158,8 +171,8 @@ provenance:
 assumptions:
   - {text: "Linear motion without gravity, tension, air or loss in the glass", paths: [physics.wide, physics.thin]}
   - {text: "Fibre and weight are one piece of silica", paths: [materials.silica]}
-  - {text: "The tapers are drawn as five steps each and the fibre as a ten-sided rod of the same area", paths: [geometry]}
+  - {text: "The tapers are drawn as eight steps each and the fibre as a ten-sided rod of the same area", paths: [geometry]}
   - {text: "The fibre goes on without end on both sides; both bending waves are absorbed there. Longitudinal and torsion waves are only partly absorbed; this drive does not excite them, because fibre and weight are symmetric", paths: [physics.wide.bcs, physics.thin.bcs]}
-  - {text: "Close to the force the fibre moves also without carrying power; at the lower end of the band a part of this motion still reaches the weight (0.15 of the wave in amplitude at 500 Hz)", paths: [physics.wide.bcs, physics.thin.bcs]}
+  - {text: "The shaker stands 40 mm before the weight. Close to a force the fibre also moves without carrying power, and part of this motion reaches the weight: the share that passes is about 20 percent larger at 500 Hz and 9 percent larger at 1 kHz than for a wave from far away; at 6 kHz the difference is below 0.2 percent", paths: [physics.wide.bcs, physics.thin.bcs]}
 missing:
   - {what: "loss in the glass, coating of the fibre and tension: they decide the height of the peak where the weight bends", needed_for: [solution]}
