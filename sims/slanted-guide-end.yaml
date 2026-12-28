@@ -110,4 +110,5 @@ assumptions:
   - {text: "Seen from above as a 2D model: the guide goes on without end out of the plane", paths: [physics]}
   - {text: "The indices are plain numbers of the author's design, no named materials", paths: [materials]}
   - {text: "Mesh error: the share in the first mode is 0.00014 here and 0.00012 with cells made ever smaller; the share in all modes, 0.019, stays the same", paths: [mesh]}
+  - {text: "The guide carries ten modes at this width. Light that comes back in any of them leaves through the port on the left and is counted; nothing is reflected there. A port for the first mode alone would throw the light in the higher modes back at the end of the guide", paths: [physics.em.bcs]}
 missing: []
