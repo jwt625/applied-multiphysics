@@ -144,3 +144,20 @@ test('stress of a driven solid: no value in its absorbing layers, the displaceme
 	for (const name of ['sxx_re', 'solid.sxx_im', 'sqrt(solid.syy_re^2 + solid.syy_im^2)']) { const r = of({ name, physics: 'solid' } as FieldData)!; assert.ok(r.cells.every((x, c) => x === (layer(c) ? 0 : 1)), name); assert.ok(r.select.includes('dom:ln.s') && !r.select.some((x) => x.startsWith('dom:abs_'))); }
 	assert.equal(of({ name: 'u_re', physics: 'solid' } as FieldData), null);
 });
+
+test('absorbing layer of a plane wave: a map leaves it out, numbers and lines keep their values', async () => {
+	const { spec, study, mesh, run } = await solve({ sim: 'pec-post-scattering', physics: 'w', expr: 'w.Ez_re' }, 2);
+	const layer = mesh.entities.domains.findIndex((d) => d.id === 'dom:pml'), k = npe(mesh), inner = new Set<number>(), all = mesh.entities.domains.map((d) => d.id);
+	mesh.cells.domain.forEach((d, q) => { if (d !== layer) for (let i = 0; i < k; i++) inner.add(mesh.cells.conn[k * q + i]!); });
+	for (const expr of ['w.Ez_re', 'w.Ez_sc_abs']) {
+		// the inner face of the layer keeps its value, read from inside
+		const N = evalNodal(spec, expr, run, { dataset: 'sol_s' }); assert.equal(N.error, undefined);
+		N.values!.forEach((v, i) => assert.equal(Number.isFinite(v), inner.has(i)));
+		const ask = (q: object) => { const a = adhocSpec(spec, { data: 'sol_s', expr, ...q } as Parameters<typeof adhocSpec>[1]), t = evalTable(a.spec, a.group, [run]); return t.rows[0]?.cells.at(-1) as number | null; };
+		const whole = ask({ kind: 'integral', over: all })!, sum = all.reduce((s, id) => s + ask({ kind: 'integral', over: [id] })!, 0);
+		assert.ok(Number.isFinite(whole)); assert.ok(Math.abs(whole - sum) <= 1e-9 * Math.max(Math.abs(whole), 1e-12));
+		const c = mesh.cells.domain.indexOf(layer); assert.ok(Number.isFinite(ask({ kind: 'point', points: [mid(mesh, c).map((x) => ({ value: x, unit: 'm' }))] })));
+	}
+	const f = run.solution.fields.find((x) => x.name === 'Ez_re')!;
+	assert.equal(solvedCells(spec, mesh, study, 'values')(f), null); assert.equal(solvedCells(spec, mesh, study)(f)!.cells.includes(0), true);
+});

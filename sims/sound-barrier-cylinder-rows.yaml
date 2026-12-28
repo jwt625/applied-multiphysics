@@ -111,8 +111,21 @@ results:
   tables:
     - {id: tbl_band, from: ev_band}
   plots:
+    - id: p_total
+      type: plot2d
+      label: Total pressure, one moment
+      data: sol_s
+      items:
+        - {id: p_re_surf, type: surface, expr: ac.p_re, unit: Pa, colormap: balance}
+    - id: p_scattered
+      type: plot2d
+      label: Scattered pressure, one moment
+      data: sol_s
+      items:
+        - {id: p_sc_surf, type: surface, expr: ac.p_sc_re, unit: Pa, colormap: balance}
     - id: p_field
       type: plot2d
+      label: Total pressure, magnitude
       data: sol_s
       items:
         - {id: p_abs_surf, type: surface, expr: ac.p_abs, unit: Pa}
