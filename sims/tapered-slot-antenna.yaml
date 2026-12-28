@@ -1,0 +1,139 @@
+schema: amp-spec/0
+id: tapered-slot-antenna
+title: Tapered slot antenna on a circuit board
+description: A narrow slot in the copper of a circuit board opens exponentially to a wide mouth and sends the wave out along the board. A strip on the other side crosses the slot, ends on a wall to the copper and feeds it; a round opening closes the slot behind the feed. Reflection from 2 to 6.5 GHz, the field in the plane of the copper and the gain over all directions.
+params:
+  f0: {value: 5 GHz, description: frequency of the single run}
+  l_b: {value: 105 mm, description: length of the board}
+  w_b: {value: 70 mm, description: width of the board}
+  t_b: {value: 1.5 mm, description: thickness of the board}
+  L_t: {value: 60 mm, description: length over which the slot opens}
+  w_s: {value: 0.5 mm, description: width of the narrow slot}
+  w_m: {value: 40 mm, description: width of the mouth}
+  l_s: {value: 20 mm, description: length of the narrow slot}
+  r_h: {value: 10 mm, description: radius of the round opening}
+  x_f: {value: -26.5 mm, description: "place of the feed strip, from the middle of the board"}
+  w_f: {value: 2.8 mm, description: width of the feed strip}
+  d_xy: {value: 40 mm, description: open space beside the board}
+  d_z: {value: 40 mm, description: open space above and below the board}
+  t_n: {value: 2 mm, description: height of the first cells above and below}
+  h_f: {value: 1.2 mm, description: cell size at the feed strip}
+  h_s: {value: 2.5 mm, description: cell size along the slot}
+  x_t: {value: "l_b/2 - L_t", description: "start of the opening, from the middle of the board"}
+geometry:
+  dim: 3
+  features:
+    - {id: inner, type: rect, settings: {size: ["l_b + 2*d_xy", "w_b + 2*d_xy"], center: [0 mm, 0 mm]}}
+    - {id: board, type: rect, settings: {size: [l_b, w_b], center: [0 mm, 0 mm]}}
+    - {id: beside, type: difference, settings: {base: inner, tools: [board], keepTools: true}}
+    - {id: flare, type: polygon, settings: {points: [["x_t + L_t*0/14", "-w_s/2*(w_m/w_s)^(0/14)"], ["x_t + L_t*1/14", "-w_s/2*(w_m/w_s)^(1/14)"], ["x_t + L_t*2/14", "-w_s/2*(w_m/w_s)^(2/14)"], ["x_t + L_t*3/14", "-w_s/2*(w_m/w_s)^(3/14)"], ["x_t + L_t*4/14", "-w_s/2*(w_m/w_s)^(4/14)"], ["x_t + L_t*5/14", "-w_s/2*(w_m/w_s)^(5/14)"], ["x_t + L_t*6/14", "-w_s/2*(w_m/w_s)^(6/14)"], ["x_t + L_t*7/14", "-w_s/2*(w_m/w_s)^(7/14)"], ["x_t + L_t*8/14", "-w_s/2*(w_m/w_s)^(8/14)"], ["x_t + L_t*9/14", "-w_s/2*(w_m/w_s)^(9/14)"], ["x_t + L_t*10/14", "-w_s/2*(w_m/w_s)^(10/14)"], ["x_t + L_t*11/14", "-w_s/2*(w_m/w_s)^(11/14)"], ["x_t + L_t*12/14", "-w_s/2*(w_m/w_s)^(12/14)"], ["x_t + L_t*13/14", "-w_s/2*(w_m/w_s)^(13/14)"], ["x_t + L_t*14/14", "-w_s/2*(w_m/w_s)^(14/14)"], ["x_t + L_t*14/14", "w_s/2*(w_m/w_s)^(14/14)"], ["x_t + L_t*13/14", "w_s/2*(w_m/w_s)^(13/14)"], ["x_t + L_t*12/14", "w_s/2*(w_m/w_s)^(12/14)"], ["x_t + L_t*11/14", "w_s/2*(w_m/w_s)^(11/14)"], ["x_t + L_t*10/14", "w_s/2*(w_m/w_s)^(10/14)"], ["x_t + L_t*9/14", "w_s/2*(w_m/w_s)^(9/14)"], ["x_t + L_t*8/14", "w_s/2*(w_m/w_s)^(8/14)"], ["x_t + L_t*7/14", "w_s/2*(w_m/w_s)^(7/14)"], ["x_t + L_t*6/14", "w_s/2*(w_m/w_s)^(6/14)"], ["x_t + L_t*5/14", "w_s/2*(w_m/w_s)^(5/14)"], ["x_t + L_t*4/14", "w_s/2*(w_m/w_s)^(4/14)"], ["x_t + L_t*3/14", "w_s/2*(w_m/w_s)^(3/14)"], ["x_t + L_t*2/14", "w_s/2*(w_m/w_s)^(2/14)"], ["x_t + L_t*1/14", "w_s/2*(w_m/w_s)^(1/14)"], ["x_t + L_t*0/14", "w_s/2*(w_m/w_s)^(0/14)"]]}}
+    - {id: slot, type: rect, settings: {size: [l_s, w_s], center: ["x_t - l_s/2", 0 mm]}}
+    - {id: hole, type: circle, settings: {center: ["x_t - l_s - r_h + 0.5[mm]", 0 mm], radius: r_h}}
+    - {id: opening, type: union, settings: {inputs: [flare, slot, hole]}}
+    - {id: metal, type: difference, settings: {base: board, tools: [opening], keepTools: true}}
+    - {id: strip, type: rect, settings: {size: [w_f, "w_b/2 + w_s/2"], center: [x_f, "w_s/4 - w_b/4"]}}
+    - {id: body, type: difference, settings: {base: board, tools: [strip], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        z0: "-t_b/2 - d_z"
+        layers:
+          - {id: under3, thickness: "d_z - 9*t_n", sketch: [inner], nz: 1}
+          - {id: under2, thickness: "8*t_n", sketch: [inner], nz: 1}
+          - {id: under, thickness: t_n, sketch: [beside, body, strip], nz: 1}
+          - {id: plate, thickness: t_b, sketch: [beside, body, strip], nz: 2}
+          - {id: over, thickness: t_n, sketch: [beside, opening, metal], nz: 1}
+          - {id: over2, thickness: "8*t_n", sketch: [inner], nz: 1}
+          - {id: over3, thickness: "d_z - 9*t_n", sketch: [inner], nz: 1}
+materials:
+  - {id: vacuum, select: ["dom:inner", "dom:beside", "dom:opening", "dom:metal", "dom:body.under", "dom:strip.under"], override: {eps_r: {value: 1, unit: "1"}}}
+  - {id: laminate, ref: materials/bt-hl832nx, override: {eps_r: {value: 4.8, unit: "1"}, tan_delta: {value: 0.011, unit: "1"}}, select: ["dom:body.plate", "dom:strip.plate"]}
+physics:
+  - {id: em, type: emw, select: ["dom:st"], settings: {sweep: reduced, sweepFields: false}, bcs: [
+      {id: copper, type: pec, select: ["bnd:metal.over.bottom"]},
+      {id: strip_metal, type: pec, select: ["bnd:strip.under.top"]},
+      {id: end_wall, type: pec, select: ["bnd:strip.top.plate"]},
+      {id: feed, type: port, select: ["bnd:strip.bottom.plate"], settings: {mode: lumped, direction: z, Z0: 50 ohm}},
+      {id: open, type: scattering, select: ["bnd:st.bottom", "bnd:st.top", "bnd:inner.left", "bnd:inner.right", "bnd:inner.top", "bnd:inner.bottom"]}]}
+mesh: {size: {hmax: 18 mm, grading: 0.95}, refine: [{select: ["dom:strip"], h: h_f}, {select: ["bnd:flare.e0", "bnd:flare.e28", "bnd:flare.e1", "bnd:flare.e27", "bnd:flare.e2", "bnd:flare.e26", "bnd:flare.e3", "bnd:flare.e25", "bnd:flare.e4", "bnd:flare.e24", "bnd:flare.e5", "bnd:flare.e23", "bnd:flare.e6", "bnd:flare.e22", "bnd:flare.e7", "bnd:flare.e21", "bnd:slot.top", "bnd:slot.bottom"], h: h_s}]}
+studies:
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: frequency, label: "2 to 6.5 GHz, 46 frequencies, 4 to 8 min", physics: [em], settings: {values: [2.0 GHz, 2.1 GHz, 2.2 GHz, 2.3 GHz, 2.4 GHz, 2.5 GHz, 2.6 GHz, 2.7 GHz, 2.8 GHz, 2.9 GHz, 3.0 GHz, 3.1 GHz, 3.2 GHz, 3.3 GHz, 3.4 GHz, 3.5 GHz, 3.6 GHz, 3.7 GHz, 3.8 GHz, 3.9 GHz, 4.0 GHz, 4.1 GHz, 4.2 GHz, 4.3 GHz, 4.4 GHz, 4.5 GHz, 4.6 GHz, 4.7 GHz, 4.8 GHz, 4.9 GHz, 5.0 GHz, 5.1 GHz, 5.2 GHz, 5.3 GHz, 5.4 GHz, 5.5 GHz, 5.6 GHz, 5.7 GHz, 5.8 GHz, 5.9 GHz, 6.0 GHz, 6.1 GHz, 6.2 GHz, 6.3 GHz, 6.4 GHz, 6.5 GHz]}}
+views:
+  geometry: {camera: {from: [0.4, -1, 1.1], zoom: 1.8}, base: none, show: ["bnd:metal.over.bottom", "bnd:strip.under.top", "bnd:strip.top.plate", "bnd:strip.bottom.plate", "bnd:board.edge.plate"], rest: none}
+  mesh: {elements: {where: "fz < 0.5"}, color: quality}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: refl, type: global, expr: em.S11_dB, unit: dB, label: "reflection"}
+        - {id: Rin, type: global, expr: em.Zin_1_re, unit: ohm, label: "input resistance"}
+        - {id: Xin, type: global, expr: em.Zin_1_im, unit: ohm, label: "input reactance"}
+        - {id: D, type: global, expr: em.D_max_dBi, unit: dB, label: "largest directivity (dBi)"}
+        - {id: Gr, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: refl_f, type: global, expr: em.S11_dB, unit: dB, label: "reflection"}
+        - {id: Gr_f, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
+    - id: ev_z
+      data: sol_f
+      items:
+        - {id: R_f, type: global, expr: em.Zin_1_re, unit: ohm, label: "input resistance"}
+        - {id: X_f, type: global, expr: em.Zin_1_im, unit: ohm, label: "input reactance"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+    - {id: tbl_z, from: ev_z}
+  plots:
+    - id: field
+      label: Electric field across the slot, one moment
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: Ey_top, type: slice, expr: em.E_re.y, unit: V/m, normal: z, at: ["t_b/2 + 0.1[mm]"], colormap: balance, range: {rule: manual, min: -1500 V/m, max: 1500 V/m}}
+    - id: pattern
+      label: Realized gain
+      type: plot1d
+      data: sol_s
+      items:
+        - {id: Gr_dir, type: farfield, quantity: realizedGain}
+    - id: reflection
+      label: Reflection and realized gain
+      type: plot1d
+      items:
+        - {id: S_f, type: tablegraph, table: tbl_f}
+    - id: impedance
+      label: Input impedance
+      type: plot1d
+      items:
+        - {id: Z_f, type: tablegraph, table: tbl_z}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-28, note: "modelling input"}
+    params.l_b: {basis: user, date: 2026-12-28, note: "design"}
+    params.w_b: {basis: user, date: 2026-12-28, note: "design"}
+    params.t_b: {basis: user, date: 2026-12-28, note: "design"}
+    params.L_t: {basis: user, date: 2026-12-28, note: "design"}
+    params.w_s: {basis: user, date: 2026-12-28, note: "design"}
+    params.w_m: {basis: user, date: 2026-12-28, note: "design"}
+    params.l_s: {basis: user, date: 2026-12-28, note: "design"}
+    params.r_h: {basis: user, date: 2026-12-28, note: "design"}
+    params.x_f: {basis: user, date: 2026-12-28, note: "design"}
+    params.w_f: {basis: user, date: 2026-12-28, note: "design"}
+    params.d_xy: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.d_z: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.t_n: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h_f: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h_s: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    materials.laminate.override.eps_r: {basis: datasheet, source: materials/bt-hl832nx.yaml, date: 2026-12-28, note: "value of the library material at 5 GHz, used at all frequencies; the table there has 4.9 at 1 GHz and 4.7 at 10 GHz"}
+    materials.laminate.override.tan_delta: {basis: datasheet, source: materials/bt-hl832nx.yaml, date: 2026-12-28, note: "value of the library material at 5 GHz, used at all frequencies; 0.012 at 10 GHz"}
+assumptions:
+  - {text: "All metal is a perfect conductor without thickness", paths: [physics.em.bcs]}
+  - {text: "The board has the permittivity 4.8 and the loss factor 0.011 at all frequencies. Its data sheet gives 4.9, 4.8 and 4.7 at 1, 5 and 10 GHz", paths: [materials]}
+  - {text: "The curve of the opening is made of 14 straight pieces on each side", paths: [geometry]}
+missing: []
