@@ -10,6 +10,7 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Archive: read only, one-shot read commands. Local copies are listed in an ignored file and removed by name at the end.
 - Results are read from the packaged files directly; the original program is not started.
 - Models by colleagues: for local validation.
+- Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
 State of 0.2.15, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
@@ -256,6 +257,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 10:53 PST: titles of targets 41 to 100 checked against their settings: 29 corrected, among them some that promised more than the file holds (no teeth on the saw blade, no light in the sound cell under the silicon strip, no radiation at the copper rod). Target 73 waits for the right file.
 - 11:02 PST: engine part of the mirror cell merged (PR 73), no release. Suite 1818 tests with 0 failed, web tests 488, regression 0 of 11 moved (builder); 18 interface checks passed, one of them at the second try, alone, after a time-out on the loaded machine.
 - 11:02 PST: convergence plot of direct solves and growing result plots: axes fit the points and grow with them, a far threshold is an arrow; shown to the owner on a local build. Zoom for all plots follows as a change of its own.
+- 11:06 PST: owner: fix the example types and release as soon as possible. Release 0.2.16 is cut for it and waits for no other lane. Read-only copies of two more files approved, for targets 73 and 44.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
