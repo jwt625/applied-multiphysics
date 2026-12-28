@@ -16,6 +16,12 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: the standing waves of an empty box of the size of a microwave oven, 25 of them near 2.4 GHz.
 - Lumped ports for coplanar lines: one port can span the two gaps on both sides of a strip (setting `gaps: 2`), with one voltage and the sum of the two currents.
 - A lumped port whose faces lie apart along its voltage is now refused, with the setting that makes it a port of two gaps.
+- New model: two probe pads side by side on silicon, with the capacitance between them against their distance.
+- New model: two small pads that hang 3 um above a silicon chip; the chip carries the field from one to the other and triples their stray capacitance.
+- New model: the bare pin of a coax connector in front of two pads, with the capacitance against the distance.
+- Capacitances can be shown and typed in femtofarad (fF).
+- New model: three lithium niobate strips of which only the ends of the outer two carry electrodes, with the field that reaches the middle of the one between them.
+- New model: two silicon combs with aluminium on top, and the force with which a voltage pulls their fingers together.
 - New model: a hanging lithium niobate beam of seven cells that get shorter towards the middle, with one wave of light and one vibration held there. Half the beam is solved, the pictures show all of it.
 - Fixed: the turned copy of half a body shows x and y components, and moves the right way for waves that change sign with the half turn.
 - Vibrations of half a piezoelectric body are solved without an electrode too. The potential is held only where a constant is free.

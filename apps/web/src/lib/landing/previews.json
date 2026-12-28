@@ -432,6 +432,21 @@
    "solveMs": 156,
    "plot": "V_map"
   },
+  "coax-pin-before-pads": {
+   "hash": "597dba51024de81eafbb060e35d0b2b0b5d94f20958f97bfc3ea6b80b265b392",
+   "materials": "",
+   "engine": "c97af969cf19",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coax-pin-before-pads-geom.webp",
+    "mesh": "coax-pin-before-pads-mesh.webp",
+    "result": "coax-pin-before-pads-result.webp"
+   },
+   "status": "solved",
+   "cells": 104550,
+   "solveMs": 5948,
+   "plot": "potential"
+  },
   "coax-to-round-flat-guide": {
    "hash": "f8c26e508cb8add45dd3860cdf7526125d3e0c810abcc1709be55ae5145f0e93",
    "materials": "",
@@ -1523,6 +1538,21 @@
    "solveMs": 500,
    "plot": "E_map"
   },
+  "ln-strips-end-electrodes": {
+   "hash": "37f8c880f2ee3c9957088871237b83f871fb6000773bab53eaaae79fabdc377a",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "c97af969cf19",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-strips-end-electrodes-geom.webp",
+    "mesh": "ln-strips-end-electrodes-mesh.webp",
+    "result": "ln-strips-end-electrodes-result.webp"
+   },
+   "status": "solved",
+   "cells": 86697,
+   "solveMs": 4431,
+   "plot": "potential"
+  },
   "ln-tilt-mirror": {
    "hash": "42b289a3a213e82834b90b7e6a843616af62e973d870cd77b3316bebb1f056a7",
    "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
@@ -2027,6 +2057,21 @@
    "plot": "uptake",
    "line": true
   },
+  "pads-above-silicon-chip": {
+   "hash": "6ca57e0f6fb8e4b61b8ea6ee46578c1bfed0b0e3b4085f284bf4663abf635cda",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "c97af969cf19",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "pads-above-silicon-chip-geom.webp",
+    "mesh": "pads-above-silicon-chip-mesh.webp",
+    "result": "pads-above-silicon-chip-result.webp"
+   },
+   "status": "solved",
+   "cells": 70920,
+   "solveMs": 5402,
+   "plot": "potential"
+  },
   "pancake-absorber-stack": {
    "hash": "07a1561cf09c4af11da20aa2119dcb94c7f3fcefdd201d5614ea3c559af9e74a",
    "materials": "",
@@ -2294,6 +2339,21 @@
    "cells": 925,
    "solveMs": 1600,
    "plot": "T_map"
+  },
+  "probe-pads-on-silicon": {
+   "hash": "3a9818dbd199c8754bf9e7bec95e01e7bb949406a52fa960dc7c35d5636af840",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "c97af969cf19",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "probe-pads-on-silicon-geom.webp",
+    "mesh": "probe-pads-on-silicon-mesh.webp",
+    "result": "probe-pads-on-silicon-result.webp"
+   },
+   "status": "solved",
+   "cells": 83424,
+   "solveMs": 4807,
+   "plot": "potential"
   },
   "pzt4-cube": {
    "hash": "0076455e8743778069d5b4305964e976a4b29a955dfaf80e47fdfe434e40586a",
@@ -2750,6 +2810,21 @@
    "cells": 112,
    "solveMs": 330,
    "plot": "shape"
+  },
+  "silicon-comb-pull": {
+   "hash": "9a232ff6f5f9ebd35a4f87b28ef701d42839f65dc927f4aeaafe9301466c75ce",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "c97af969cf19",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-comb-pull-geom.webp",
+    "mesh": "silicon-comb-pull-mesh.webp",
+    "result": "silicon-comb-pull-result.webp"
+   },
+   "status": "solved",
+   "cells": 104832,
+   "solveMs": 4608,
+   "plot": "potential"
   },
   "silicon-diode": {
    "hash": "90ec6d6e97f2d9267d5a5076985e4766b0b167f07aa68f6c5a9acf642741f96a",
