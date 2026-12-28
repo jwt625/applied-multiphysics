@@ -93,6 +93,14 @@ results:
       steps: first
       items:
         - {id: uz_surf, type: surface, expr: solid.u.z, unit: m}
+    - id: u_vac
+      type: plot2d
+      label: "Membrane without air, vertical movement of the first mode"
+      data: sol_vac
+      steps: first
+      items:
+        - {id: u_vac_surf, type: surface, expr: solid.u.z, unit: m}
+        - {id: u_vac_def, type: deformation, expr: solid.u, scale: auto}
 provenance:
   values:
     params.h_M: {basis: user, source: "Author's own inputs from an earlier model: h_M = 0.025[mm] 'membrane thickness'", date: 2026-11-07}

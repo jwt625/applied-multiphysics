@@ -165,6 +165,20 @@ results:
       type: plot1d
       items:
         - {id: T_line, type: linegraph, data: wire_line, x: arc, expr: ht.T, unit: K}
+    - id: E_map
+      type: plot2d
+      label: "Light in the heated guide, size of the electric field"
+      data: sol_mode
+      steps: first
+      view: {camera: {at: [0.5, 0.9951], zoom: 25}}
+      items:
+        - {id: E_map_surf, type: surface, expr: ewg.normE, unit: V/m}
+    - id: T_mode
+      type: plot2d
+      label: "Temperature that the light sees"
+      data: sol_mode
+      items:
+        - {id: T_mode_surf, type: surface, expr: ht.T, unit: K}
 provenance:
   values:
     params.W: {basis: user, date: '2026-12-26', note: 'assumption, not stated in the paper'}

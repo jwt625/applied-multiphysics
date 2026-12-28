@@ -138,6 +138,7 @@ results:
   datasets:
     - {id: sol, type: solution, data: std}
     - {id: across, type: cutline, data: sol, from: [D/2 - 0.999*d/2, p/2], to: [D/2 + 0.999*d/2, p/2], n: 200}
+    - {id: sol_dc, type: solution, data: dc}
   evaluations:
     - id: ev
       data: sol
@@ -160,6 +161,12 @@ results:
       data: sol
       items:
         - {id: J_surf, type: surface, expr: mf.normJ, unit: A/mm^2}
+    - id: current_dc
+      type: plot2d
+      label: "Direct current density in the wires"
+      data: sol_dc
+      items:
+        - {id: current_dc_surf, type: surface, expr: mf.normJ, unit: A/mm^2}
 provenance:
   values:
     params.d: {basis: measured, date: '2026-12-27', note: 'Hickman 1922, p.94; possible error 1 % or more, p.96'}

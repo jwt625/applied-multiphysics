@@ -83,6 +83,13 @@ results:
       data: sol_v
       steps: 2
       items: [{id: ux_surf, type: surface, expr: solid.u.x, unit: nm}]
+    - id: V_map
+      type: plot2d
+      label: "Potential of the same mode"
+      data: sol_v
+      steps: 2
+      items:
+        - {id: V_map_surf, type: surface, expr: es.V, unit: V}
 provenance:
   values:
     params.margin: {basis: paper_model_input, source: 'Sun 2022, p.2-3 (3, 6 and 12 um)', date: '2026-12-26'}
