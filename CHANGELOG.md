@@ -3,21 +3,23 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.13 - 2026-12-28
 
-- New saved plots for solved physics that had none, in 28 models: the electric potential beside the motion of piezoelectric bodies, the temperature behind the light of heated guides, further modes, and direct against alternating current.
-- Fixed: the first view of a model after Compute follows its first plot, also when that shows the size of a movement. The lithium niobate block with two strips opened on the electric potential instead of its motion.
-- Preview pictures on the example cards drawn again where the drawing had changed.
-- Models with a plane wave open on the total field at one moment, then show the scattered field and the size. Their maps leave out the absorbing layer, where the field has no meaning.
+Seven new models: four antennas and wave parts in 3D, the radar echo of a pickup truck, and two lithium niobate parts that bend under a voltage. Searches for modes and the voltage steps of semiconductors now show their convergence while they run. Every solved physics of a model has a saved plot, except where the plot would show nothing.
+
 - Five models: a slot antenna fed by a microstrip, a bow-tie antenna fed by a pair of strips, a horn with curled ridges on a circuit board, a star coupler of silicon for 100 GHz, and the radar echo of a pickup truck made of flat plates.
-- Lumped ports can cover a part of a face, given by its corners, for feeds with sloping sides between strips of different width.
-- 3D waves: a warning when the cells of neighbouring layers differ much in height, with what to change, and one when a material ends inside the absorbing layer.
-- Layered 3D bodies can be stacked along x or y, so that the drawing is the side view of the body.
-- Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
+- Two models: a folded lithium niobate bender, 20 arms in series that move its end by 56 nm at 1 V, and a small lithium niobate mirror that two folded benders tilt.
 - Convergence of mode searches: vibration, cavity and waveguide modes and bands now draw one curve per mode while they are searched, down to the tolerance, against the number of vectors tried. Beyond 12 modes the others share a curve.
 - Convergence of semiconductor models: the voltage steps on the way to the bias, with a cross where one failed and was halved, and the search for start values.
 - Convergence plots end at their last point once the run is over. "Not reached" is in the legend only when it happened, and its cross is white, unlike any curve.
-- Two models: a folded lithium niobate bender, 20 arms in series that move its end by 56 nm at 1 V, and a small lithium niobate mirror that two folded benders tilt.
+- New saved plots for solved physics that had none, in 28 models: the electric potential beside the motion of piezoelectric bodies, the temperature behind the light of heated guides, further modes, and direct against alternating current.
+- Models with a plane wave open on the total field at one moment, then show the scattered field and the size. Their maps leave out the absorbing layer, where the field has no meaning.
+- Lumped ports can cover a part of a face, given by its corners, for feeds with sloping sides between strips of different width.
+- Layered 3D bodies can be stacked along x or y, so that the drawing is the side view of the body.
+- Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
+- 3D waves: a warning when the cells of neighbouring layers differ much in height, with what to change, and one when a material ends inside the absorbing layer.
+- Preview pictures on the example cards drawn again where the drawing had changed.
+- Fixed: the first view of a model after Compute follows its first plot, also when that shows the size of a movement. The lithium niobate block with two strips opened on the electric potential instead of its motion.
 - Fixed: a search for modes that ended above its tolerance did not always say so. Resonances with an absorbing layer, bands, port modes and slender solids now have a note. The searches behind the spread of Q go on longer when they are not done; of the example models this concerns one, the dielectric ring in air, whose frequencies and Q stay the same.
 
 ## 0.2.12 - 2026-12-28
