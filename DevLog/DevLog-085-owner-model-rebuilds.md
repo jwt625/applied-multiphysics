@@ -11,7 +11,50 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Results are read from the packaged files directly; the original program is not started.
 - Models by colleagues: for local validation.
 
+## Progress of the rebuilds
+State of 0.2.15, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
+Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = levels of the rated quantities, filled in by lane solver-levels.
+
+| | Targets |
+|---|---|
+| All targets | 28 |
+| Released in full | 25, as 34 models |
+| Released in part | 2 (rows 19 and 26), as 2 models |
+| In work, nothing released | 1 (row 27) |
+
+| # | Target | Models on the site | Since | Compared | Accuracy | Left to do |
+|---|---|---|---|---|---|---|
+| 1 | Periodic heating of an egg | egg-in-changing-water | 0.2.0 | yes | being rated | |
+| 2 | Surface wave cell, 2D | surface-wave-cell | 0.2.0 | yes | being rated | |
+| 3 | Acoustic guide between soft claddings, 2D | slow-strip-guided-waves | 0.2.0 | yes | being rated | |
+| 4 | Plastic beam with wide sections, 3D | beam-with-blocks-bands | 0.2.0 | yes | being rated | |
+| 5 | Lithium niobate block with two strips | ln-block-two-strips | 0.2.0 | yes | being rated | |
+| 6 | Same block with inductor and capacitor | ln-block-two-strips (one more study) | 0.2.0 | yes | being rated | |
+| 7 | Transducers with two and four phases | surface-wave-two-strips, plate-cell-two-phases, plate-cell-four-phases, one-way-surface-wave-transducer, plate-wave-transducer | 0.2.10 | yes | being rated | |
+| 8 | Anti-reflection layer against wedges | anti-reflection-quarter-wave-layer, anti-reflection-glass-wedges | 0.2.0 | yes | being rated | |
+| 9 | Thin nitride guide | thin-nitride-strip-top-oxide, thin-nitride-strip-substrate-leakage | 0.2.1 | yes | being rated | |
+| 10 | Silicon splitter, both directions | silicon-splitter-both-ways | 0.2.6 | yes | being rated | |
+| 11 | Glass disc with two wires | glass-disc-two-wires | 0.2.6 | yes | being rated | |
+| 12 | Wave machine | wave-machine-arms, wave-machine-meander | 0.2.11 | yes | being rated | |
+| 13 | Mechanical ring | wave-ring | 0.2.11 | yes | being rated | |
+| 14 | Coaxial line to rectangular guide | coax-to-wr10-launcher | 0.2.10 | yes | being rated | |
+| 15 | Microstrip pair to rectangular guide | microstrip-pair-to-wr10 | 0.2.10 | yes | being rated | |
+| 16 | Star coupler at 100 GHz | star-coupler-100ghz | 0.2.13 | yes | being rated | shares of the outputs miss, cause open |
+| 17 | Bow-tie antenna | bow-tie-antenna | 0.2.13 | yes | being rated | |
+| 18 | Slot antenna | slot-antenna-board | 0.2.13 | yes | being rated | |
+| 19 | Horn and tapered-slot antennas | curled-horn-on-board | 0.2.13 | horn | being rated | tapered-slot antenna in work; horn: reflection at 4 GHz misses, cause open |
+| 20 | Filter with pixels and with smoothed shapes | pixel-pattern-filter, smooth-pattern-filter | 0.2.15 | yes | being rated | |
+| 21 | Radar echo of a car | car-radar-echo | 0.2.13 | no, own shape | none | |
+| 22 | Phononic shields in lithium niobate | ln-shield-cell-1d, ln-shield-cell-2d | 0.2.14 | yes | being rated | |
+| 23 | Film resonator below hanging electrodes | ln-film-gapped-electrodes | 0.2.14 | yes | being rated | |
+| 24 | Folded bender and tilt mirror | ln-folded-bender, ln-tilt-mirror | 0.2.13 | mirror; bender: resonances only | being rated | bender: movement, charge and signs not compared |
+| 25 | Fibre with a weight against vibration | fibre-vibration-weight | 0.2.14 | yes | being rated | |
+| 26 | Silicon crystal cavity for millimetre waves | silicon-beam-crystal-cell (one cell) | 0.2.14 | cell | being rated | whole cavity: about 8 GB (estimate), more than a page can use |
+| 27 | Lithium niobate mirror cell and nanobeam | none | | no | none | mirror cell in work; nanobeam not started |
+| 28 | Lithium niobate plate in water | ln-plate-in-water | 0.2.15 | yes | being rated | |
+
 ## Tasks
+Engine and interface work behind the models. For the state of a model see the table above.
 | # | Task | Engine work | State |
 |---|---|---|---|
 | 0 | Inventory and ranked list (local file) | none | done 2026-12-27 |
@@ -22,7 +65,7 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 | 5 | Plastic beam with wide sections, 3D | periodic faces in 3D | live |
 | 6 | Piezoelectric block with two electrodes | response over frequency, terminal admittance | live |
 | 7 | Same block with inductor and capacitor | circuit elements on a terminal | live |
-| 8 | Transducer cells with two and four phases | periodic faces and absorbing layer for piezoelectric models | compared locally; audit faults fixed, second audit running; the one-way transducer is rebuilt as a thin 3D slice in the original cut (owner, 2026-12-27) |
+| 8 | Transducer cells with two and four phases | periodic faces and absorbing layer for piezoelectric models | live since 0.2.10; the one-way transducer is rebuilt as a thin 3D slice in the original cut (owner, 2026-12-27) |
 | 9 | Anti-reflection layer against cones, 2D | ports in a periodic cell, map over angle and frequency | live |
 | 10 | Thin nitride guide | picking the guided mode among box modes | live |
 | 11 | Reader for stored results (local tool) | none | done 2026-12-27 |
