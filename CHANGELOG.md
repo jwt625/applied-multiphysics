@@ -3,7 +3,7 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## 0.2.8 - 2026-12-27
+## Unreleased
 
 - Driven electromagnetic waves in 3D: frequency study with ports (rectangular, coaxial, computed on the section, lumped), S-parameters also for a stated impedance, losses, absorbing layers, incident plane waves, and the far field with directivity, gain and radar cross section.
 - Three models: a coaxial line and a microstrip pair, each to a WR-10 waveguide, and a half-wave dipole.
@@ -11,6 +11,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - The check of a model says when a part of a layer sketch is used up by a difference.
 - Ports inside an absorbing layer of a 3D wave model are refused. A computed port that ends in the field of its line is named, with the size of the error.
 - Curves of evaluated values carry their label in the legend; a long one is shortened, the whole text shows on hover.
+
+## 0.2.8 - 2026-12-27
+
 - New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
 - The toolbar above the view keeps every control at the same place in all modes, before and after a solve. What does not apply is grey and says why. Icons replace words; the name appears after one second, or at once with the keyboard.
 - Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.
