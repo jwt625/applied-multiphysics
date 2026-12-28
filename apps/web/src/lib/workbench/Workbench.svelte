@@ -59,7 +59,8 @@
 	import { stepOfTarget, type MeasuredSummary, type MeasuredTarget } from '../measured/record';
 	import Plot1D from '../gfx/Plot1D.svelte';
 	import ConvergenceTab from './ConvergenceTab.svelte';
-	import { drawn, ended, FIRST, picked, PLOT_AFTER_MS, started, type Front, type FrontView } from '../state/front';
+	import { drawn, ended, FIRST, growing, picked, PLOT_AFTER_MS, started, type Front, type FrontView } from '../state/front';
+	import { growsWith } from '../results/plot-data';
 	import { setCameraPreset } from '../gfx/camera';
 	import { addMenu, addPatch, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch, type MenuEntry } from '../results/plot-ops';
 	import { nodeActions, nodeYaml, siblingsOf, type TreeAction } from '../state/node-actions';
@@ -302,7 +303,8 @@
 		mobilePane = 'bottom';
 		front = started(untrack(() => front));
 	});
-	// its convergence plot comes to the front of the graphics panel while it runs, the result when it is solved
+	// its convergence plot comes to the front of the graphics panel while it runs, the result when it is solved or when
+	// the shown curve over a sweep has its first point
 	const drawable = $derived(s?.status === 'solving' && s.convergence.length > 0);
 	$effect(() => {
 		if (!drawable) return;
@@ -314,6 +316,8 @@
 		}, Math.max(0, PLOT_AFTER_MS - (performance.now() - untrack(() => s!.runStart))));
 		return () => clearTimeout(t);
 	});
+	const grows = $derived.by(() => s?.status === 'solving' && show1d && growsWith(s.model.data, g1, s.sweep));
+	$effect(() => { if (grows) front = growing(untrack(() => front)); });
 	let wasSolving = false;
 	$effect(() => {
 		const st = s?.status;
@@ -673,7 +677,9 @@
 	.case label { display: inline-flex; align-items: center; gap: 3px; }
 	/* room for the longest state in any font (the unseen text below it); in a narrow window the model name gives way */
 	.st::after { content: 'about 10 min 30 s left'; display: block; height: 0; visibility: hidden; white-space: nowrap; }
-	.st { flex: 1 0 0; min-width: min-content; margin-left: 8px; font-size: 11px; line-height: 12px; color: var(--ink-3); overflow: hidden; }
+	.st { flex: 1 0 0; min-width: min-content; margin-left: 8px; font-size: 11px; color: var(--ink-3); overflow: hidden; }
+	/* two lines (a wide font) are as high as the buttons: the panels stay in place when the time left appears */
+	.st.st { line-height: 12px; }
 	.st > span { display: inline-block; white-space: nowrap; }
 	.st.run { color: var(--info); }
 	.st.warn { color: var(--warn); }

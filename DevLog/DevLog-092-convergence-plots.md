@@ -195,3 +195,12 @@ Cause: with several sweep points at once the view went to the newest started poi
 | nafems-t4, Mesh | 94 and 42 | 5 and 1, the same | 2 | 0 |
 
 The check runs in the smoke script (`steady`) for the sweep and the time study.
+
+### A result that grows during the run comes first (2026-12-27 23:58)
+The owner: "note some examples already have results while solving (e.g. S param during a freq sweep [...]). When such config exists, the result during solver overrides the convergence plot, or show them side by side."
+
+- `growsWith` (results/plot-data.ts): the shown line plot draws a table over the running sweep, and a solved point has given it a value. Then the result takes the panel once and keeps it (`growing` in state/front.ts). This replaces "a sweep goes back at its end" above for such plots; a sweep with a field in view still goes back at its end.
+- A click on Convergence during the run now also stays after the solve, until the next Compute.
+- Time studies and frequency studies hand over their solution at the end only, so nothing grows there and the plot stays in front while they run.
+
+The check `steady` failed on the CI machine: "the plots moved 2 times". A real movement: with a wide system font the status text in the header takes two lines once the time left appears. They were 16 px high instead of the intended 12 px (a rule of the top bar won), so the header grew from 33 to 41 px and every panel moved down by 8 px, and back at the end. Reproduced with Verdana and delayed solver messages; header 33 px throughout after the fix. The check is unchanged.
