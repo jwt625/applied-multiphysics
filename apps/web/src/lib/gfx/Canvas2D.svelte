@@ -10,7 +10,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { Renderer2D, type Layer2D, type Strokes2D, type View2D } from './renderer2d';
 	import { grabCanvas, registerCapture } from './capture';
-	import { niceTicks, fmt, fmtEng } from './ticks';
+	import { axisLabel, axisMargin, niceTicks, fmtEng } from './ticks';
 	import { unitLabel } from './units';
 	import { placeLabels } from './labels';
 
@@ -44,6 +44,7 @@
 		markers = [],
 		padRight = 0,
 		padTop = 0,
+		axisRoom = false,
 		toolbar = 24,
 		flow = null,
 		frameKey = '',
@@ -92,6 +93,8 @@
 		flow?: { segs: Float64Array; arrows: Float64Array } | null;
 		/** extra px kept free at the top on phones (an overlay such as the Play headline) when fitting */
 		padTop?: number;
+		/** keep room for the y axis left of the model when fitting */
+		axisRoom?: boolean;
 		/** height of the toolbar over the top of the canvas (it wraps in narrow windows), px */
 		toolbar?: number;
 		/** a change re-frames the view to `bbox` with an eased camera move (ROI / All, ROI after a drag) */
@@ -151,11 +154,11 @@
 		// room for the axis names above and below the model (the same in every view, so a change of view does not move it);
 		// desktop: colorbar on the right; phones (<= 760 px): horizontal colorbar at the bottom
 		const narrow = typeof window !== 'undefined' && window.innerWidth <= 760;
-		const pr = !narrow && w > 2 * padRight ? padRight : 0, pt = Math.min(0.4 * h, narrow ? Math.max(64 + padTop, roof) : roof), pb = 62;
-		const aw = Math.max(1, w - pr - 8), ah = Math.max(1, h - pt - pb);
+		const pr = !narrow && w > 2 * padRight ? padRight : 0, pl = axisRoom && w > 240 ? 46 : 0, pt = Math.min(0.4 * h, narrow && toolbar ? Math.max(64 + padTop, roof) : roof), pb = 62;
+		const aw = Math.max(1, w - pr - pl - 8), ah = Math.max(1, h - pt - pb);
 		const scale = Math.min((0.94 * aw) / Math.max(1e-30, x1 - x0), (0.94 * ah) / Math.max(1e-30, y1 - y0));
 		// centre of the free area (left of the colorbar, below the toolbar)
-		const dx = (pr - 8) / 2 / scale, dy = (pt - pb) / 2 / scale;
+		const dx = (pr - pl - 8) / 2 / scale, dy = (pt - pb) / 2 / scale;
 		return { cx: (x0 + x1) / 2 + dx, cy: (y0 + y1) / 2 + dy, scale };
 	}
 	function fit(ease = false) {
@@ -317,13 +320,14 @@
 		if (axes !== 'axes' || !axesBox || w < 80 || h < 80) return null;
 		const [x0, y0, x1, y1] = axesBox;
 		const a = toPx(x0, y0), b = toPx(x1, y1);
-		const top = Math.min(0.4 * h, roof), bot = h - 56, lft = 46, rgt = w - 10;
-		const ya = Math.min(bot, Math.max(top + 20, a.py + 6)), xa = Math.max(lft, Math.min(rgt - 20, a.px - 6));
-		const px0 = Math.max(xa, a.px), px1 = Math.min(rgt, b.px), py0 = Math.min(ya, a.py), py1 = Math.max(top, b.py);
+		const top = Math.min(0.4 * h, roof), bot = h - 56, rgt = w - 10;
+		const ya = Math.min(bot, Math.max(top + 20, a.py + 6)), py0 = Math.min(ya, a.py), py1 = Math.max(top, b.py);
+		const wy0 = toWorld(0, py0).y, wy1 = toWorld(0, py1).y;
+		const ty = niceTicks(wy0 * lu.f, wy1 * lu.f, Math.max(2, Math.floor((py0 - py1) / 50))).map((v) => ({ v: axisLabel(v), p: toPx(0, v / lu.f).py }));
+		const xa = Math.max(axisMargin(ty.map((t) => t.v)), Math.min(rgt - 20, a.px - 6)), px0 = Math.max(xa, a.px), px1 = Math.min(rgt, b.px);
 		if (px1 - px0 < 20 || py0 - py1 < 20) return null;
-		const wx0 = toWorld(px0, 0).x, wx1 = toWorld(px1, 0).x, wy0 = toWorld(0, py0).y, wy1 = toWorld(0, py1).y;
-		const tx = niceTicks(wx0 * lu.f, wx1 * lu.f, Math.max(2, Math.floor((px1 - px0) / 80))).map((v) => ({ v, p: toPx(v / lu.f, 0).px }));
-		const ty = niceTicks(wy0 * lu.f, wy1 * lu.f, Math.max(2, Math.floor((py0 - py1) / 50))).map((v) => ({ v, p: toPx(0, v / lu.f).py }));
+		const wx0 = toWorld(px0, 0).x, wx1 = toWorld(px1, 0).x;
+		const tx = niceTicks(wx0 * lu.f, wx1 * lu.f, Math.max(2, Math.floor((px1 - px0) / 80))).map((v) => ({ v: axisLabel(v), p: toPx(v / lu.f, 0).px }));
 		return { ya, xa, px0, px1, py0, py1, tx, ty };
 	});
 	/** scale bar: a 1-2-5 length near 100 px, bottom right */
@@ -416,8 +420,8 @@
 			{@const A = axisDraw}
 			<g class="ax">
 				<path d="M{A.px0} {A.ya + 0.5}H{A.px1}M{A.xa + 0.5} {A.py0}V{A.py1}" />
-				{#each A.tx as t}<path d="M{t.p} {A.ya}v4" /><text x={t.p} y={A.ya + 14} text-anchor="middle">{fmt(t.v, 4)}</text>{/each}
-				{#each A.ty as t}<path d="M{A.xa} {t.p}h-4" /><text x={A.xa - 6} y={t.p + 3} text-anchor="end">{fmt(t.v, 4)}</text>{/each}
+				{#each A.tx as t}<path d="M{t.p} {A.ya}v4" /><text x={t.p} y={A.ya + 14} text-anchor="middle">{t.v}</text>{/each}
+				{#each A.ty as t}<path d="M{A.xa} {t.p}h-4" /><text x={A.xa - 6} y={t.p + 3} text-anchor="end">{t.v}</text>{/each}
 				<text class="an" x={(A.px0 + A.px1) / 2} y={A.ya + 30} text-anchor="middle">{axisNames[0]} ({unitLabel(lu.unit)})</text>
 				<text class="an" x={A.xa} y={A.py1 - 13} text-anchor="middle">{axisNames[1]} ({unitLabel(lu.unit)})</text>
 			</g>

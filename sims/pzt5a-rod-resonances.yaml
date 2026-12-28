@@ -71,6 +71,7 @@ results:
       steps: [0]
       items:
         - {id: u_vol, type: volume, expr: 'sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)', unit: nm}
+        - {id: u_vol_def, type: deformation, expr: solid.u, scale: auto}
 provenance:
   values:
     params.R: {basis: measured, source: 'Guo 1989, p.117: half of 5.0 mm', date: '2026-12-26'}

@@ -5,12 +5,22 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
-- Fixed: the list of vibration modes could lack one when several modes have nearly the same frequency, mostly in soft periodic bodies. The search now finds them all.
-- The list of modes is checked by an independent count, now also for large models and for periodic solids. Where the count fails or cannot be made, the graphics view and the table of modes say that a mode may be missing.
-- The same for vibrations of solids together with fluids and for waveguide modes, where equal modes (two equal guides, a square guide) could be missing. Square guides with losses no longer stop with an error.
+- Three models: two wave machines for 3D printing, with arms on a thin spine and with upright springy arms, and a ring of 24 springy arms.
+- A body that repeats around an axis can be solved as one sector, with the number of waves around the ring. The 3D view draws all sectors, also while they move.
+- Fixed: a list of vibration or waveguide modes could lack a mode when others had nearly the same frequency or index, for example in soft periodic bodies, square guides or two equal guides. The next mode then stood in its place, so a band or mode number could be wrong.
+- An independent count now checks most lists of modes. Where it fails or cannot be made, the graphics view and the table of modes say that a mode may be missing.
+- Fixed: square guides with losses could stop with an error.
 - Sweeps of large models need less memory: as many points at once as fit, by the size of the mesh.
 - Views of a cell drawn as several copies aim at the middle of all copies.
 - The z component of a vector can be drawn on all copies of a sector.
+- 3D plots and meshes are drawn undeformed unless the plot asks for the bent shape; vibration and warpage plots of the library do.
+- The automatic deformation is smaller where it was too strong: at most 10 % of the moving body, at every moment of a vibration. The animation of a driven vibration starts from the shape in the still picture.
+- Band diagrams, S-parameters and far fields stand beside or above the picture instead of on it, also on phones.
+- Outlines and mesh lines follow curved shapes.
+- Revolve is offered for more results of axisymmetric models, and keeps jumps between materials sharp.
+- Axis labels are shorter and no longer cut off or drawn over the model.
+- Eigenmodes keep their sign from one solve to the next on the same mesh.
+- Fixed: some modes scaled to 1 showed very large numbers on the colour bar; rounding noise now reads 0.
 
 ## 0.2.7 - 2026-12-27
 

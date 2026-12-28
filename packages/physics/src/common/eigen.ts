@@ -270,7 +270,11 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
       }
       mulM(x, Mx);
       const nm = Math.sqrt(dot(x, Mx));
-      for (let q = 0; q < n; q++) x[q]! /= nm;
+      // sign: the first entry within 1 % of the largest one is positive, the same for every solve on one mesh; on another mesh a symmetric shape can come out with the other sign
+      let mx = 0;
+      for (let q = 0; q < n; q++) mx = Math.max(mx, Math.abs(x[q]!));
+      const s = x[x.findIndex((v) => Math.abs(v) >= 0.99 * mx)]! < 0 ? -nm : nm;
+      for (let q = 0; q < n; q++) x[q]! /= s;
       done.push(x);
     }
     const residual = new Float64Array(done.length);
