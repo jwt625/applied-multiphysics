@@ -62,9 +62,9 @@
 	.slot.gone { display: none; }
 	.side { flex: 0 0 var(--w); width: var(--w); }
 	.side.shut { border-right: 1px solid var(--line); }
-	.side.over { position: absolute; inset: 0 auto 0 var(--left, 0); z-index: 80; width: min(var(--w), 85vw); border-right: 1px solid var(--border); box-shadow: 6px 0 18px rgba(0, 0, 0, 0.55); }
+	.side.over { position: absolute; inset: 0 auto 0 var(--left, 0); z-index: 80; width: min(var(--w), 85vw); border-right: 1px solid var(--border); box-shadow: 6px 0 18px var(--shadow); }
 	.slot :global(button.hide) { display: inline-flex; }
-	.back, .back:hover:not(:disabled) { position: absolute; inset: 0; z-index: 79; width: 100%; height: auto; padding: 0; border: 0; background: rgba(0, 0, 0, 0.5); }
+	.back, .back:hover:not(:disabled) { position: absolute; inset: 0; z-index: 79; width: 100%; height: auto; padding: 0; border: 0; background: var(--shadow); }
 	@media (max-width: 999px) { .slot.wait:not(.late) { width: 24px; overflow: hidden; } .slot.wait:not(.late) .side { visibility: hidden; } }
 	@media (max-width: 760px) { .slot.wait { width: 24px; overflow: hidden; } .slot.wait .side { visibility: hidden; } }
 	/* the strip of app.css, which starts at 761 px: the panels of the workbench have none below that */

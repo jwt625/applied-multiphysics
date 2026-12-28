@@ -68,6 +68,13 @@ Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E .
   - Plots: dB on the axis, labels in the legends.
   - Launcher, microstrip pair and dipole: fields and scalar values the same bytes as before.
 - 2026-12-27 18:11 PST: main merged. `pnpm check` without errors, daily regression 11 of 11 the same. Complete suite: 1491 tests, one failure, the record of the library pictures after the change of labels in the three models; pictures made again, same images.
+- 2026-12-27 18:36 PST: main with the new interface merged. The three models looked at in it at 1440 and 390 px (fields; for the dipole also gain pattern and reflection): labels, dB axis and colour bars in place. Web tests 344, all pass; quick smoke 4 of 4; pictures of the three models made again.
+- 2026-12-27 19:03 PST: recheck, five findings.
+  - The warning about a line cut off by a layer looked only at edges that touch the layer; a thin gap hid it. Now every open edge of a computed port counts. The energy of the mode beyond the edge gives the addition to the reflection. Open microstrips, 60 GHz, true S11 = 0: gap 0.03 / 0.10 / 0.20 mm gave 0.104 / 0.081 / 0.084 without a word, now told as 0.1 / 0.09 / 0.09. Over 65 cases (30, 60, 90 GHz, 1 and 2 mm, two meshes) silent ones reach 0.009; one at 90 GHz with 0.012 is the coarse mesh (0.005 with finer cells).
+  - The same line with the layer 0.15 mm beside the strip: S11 0.029 at 3 mm length, 0.084 at 1 mm, because the two ports add up or cancel.
+  - Lumped port beside a layer: harmless, no warning. It assumes no mode. Plates, layer at 0 to 4 mm: S11 the same within 0.001; open strip end: within 0.015, as between two far positions.
+  - A sweep of large 3D waves ends the worker of the single run first.
+  - Long labels: shortened in the legend, whole on hover.
 
 ## Proposal: one map of the nodes of a layer stack (horn, car body, ball). Built 2026-12-27 without the ball
 Need: walls that are neither vertical nor horizontal. A horn opens along its axis, a car body is made of tilted flat plates, a ball around an antenna saves cells against a box.

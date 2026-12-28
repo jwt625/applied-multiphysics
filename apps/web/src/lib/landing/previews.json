@@ -377,7 +377,7 @@
    },
    "status": "solved",
    "cells": 22986,
-   "solveMs": 140767,
+   "solveMs": 185732,
    "resultView": "plot field (first 3D plot group)"
   },
   "coil-current-crowding": {
@@ -887,7 +887,7 @@
    },
    "status": "solved",
    "cells": 6800,
-   "solveMs": 72124,
+   "solveMs": 83557,
    "resultView": "plot field (first 3D plot group)"
   },
   "heat-plate-fin": {
@@ -1322,7 +1322,7 @@
    },
    "status": "solved",
    "cells": 25962,
-   "solveMs": 92452,
+   "solveMs": 108834,
    "resultView": "plot field (first 3D plot group)"
   },
   "microstrip-rdl": {

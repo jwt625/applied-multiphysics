@@ -9,6 +9,8 @@ export type RtKernelId = (typeof RT_KERNELS)[number];
 export interface RtParam { id: string; label: string; unit: string; min: number; max: number; step: number; value: number; tip: string; reinit?: boolean }
 export interface RtDef {
 	title: string;
+	/** name of the numerical method */
+	method: string;
 	style: 'lbm' | 'fdtd' | 'none';
 	view: string;
 	autoRange: boolean;
@@ -24,7 +26,8 @@ export interface RtDef {
 
 export const RT_DEFS: Record<RtKernelId, RtDef> = {
 	'lbm-d2q9': {
-		title: 'LBM D2Q9: flow past a cylinder',
+		title: 'Flow past a cylinder',
+		method: 'lattice Boltzmann, D2Q9',
 		style: 'lbm',
 		view: 'vorticity',
 		autoRange: false,
@@ -52,7 +55,8 @@ export const RT_DEFS: Record<RtKernelId, RtDef> = {
 		phys: (k, i, j) => [i * k.grid.dx, (j - 0.5) * k.grid.dx, 'm']
 	},
 	'fdtd-tmz': {
-		title: 'FDTD TMz: 2D waves',
+		title: '2D waves',
+		method: 'finite differences in time (FDTD), TMz',
 		style: 'fdtd',
 		view: 'ez',
 		autoRange: true,
@@ -75,7 +79,8 @@ export const RT_DEFS: Record<RtKernelId, RtDef> = {
 		phys: (k, i, j) => [i * k.grid.dx, j * k.grid.dx, 'm']
 	},
 	'gray-scott': {
-		title: 'Gray-Scott reaction-diffusion',
+		title: 'Reaction-diffusion',
+		method: 'Gray-Scott model',
 		style: 'none',
 		view: 'v',
 		autoRange: false,

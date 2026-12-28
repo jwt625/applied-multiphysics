@@ -19,7 +19,7 @@
 	.shell { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto minmax(0, 1fr); }
 	.hd { grid-column: 1 / 3; }
 	.tb { height: var(--ctl); }
-	.cv { background: #0d0d0d; }
+	.cv { background: var(--bg); }
 	.side { background: var(--surface); border-left: 1px solid var(--line); }
 	@media (max-width: 760px) { .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 240px; } .hd { grid-column: 1; } }
 </style>

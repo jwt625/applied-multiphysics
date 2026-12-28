@@ -18,7 +18,7 @@ import { TRI_EDGES, h1Basis, evalVector, gradOf, ndBasis, curlOf, pairIndex } fr
 import { cabs, cdiv, cmul, cscale, csqrtOut, type Cx, type Faces } from './elements.ts';
 import { CMat, cluFactor, cluSolve } from '@amp/core/la/dense';
 import { cvec, dotT, type CVec, type DrivenSolver, type Sheet } from './solver.ts';
-import { CUT_WARN, edgesAtLayer } from './layer-ports.ts';
+import { CUT_WARN, cutError, type OpenEdge } from './layer-ports.ts';
 
 export interface Channel {
   /** index into the columns of the port; source strength per unit power wave; reading b = read (v^T x) - a */
@@ -212,7 +212,7 @@ export function lumpedPort(s: DrivenSolver, id: string, facets: readonly number[
 export interface LinePath { from: number[]; to: number[] }
 
 /** Port with modes computed on its own triangles. */
-export function numericPort(s: DrivenSolver, id: string, F: PortFrame, md: { epsRe: Float64Array; epsIm: Float64Array; mu: Float64Array }, k0: number, wmu: number, nModes: number, wall: (e: number) => boolean, neff?: number, signal?: AbortSignal, path?: LinePath, layer?: { id: string; cell: Uint8Array }): PortModel {
+export function numericPort(s: DrivenSolver, id: string, F: PortFrame, md: { epsRe: Float64Array; epsIm: Float64Array; mu: Float64Array }, k0: number, wmu: number, nModes: number, wall: (e: number) => boolean, neff?: number, signal?: AbortSignal, path?: LinePath, ends: readonly OpenEdge[] = [], layer?: string): PortModel {
   const E = s.faces, order = s.order, cellOf = new Map<number, number>();
   for (const f of F.facets) { const c = E.cellsOf(f, s.mask); if (c.length !== 1) throw new Error(`port '${id}': a wave port lies on the outer boundary of the solved domains; this selection has faces ${c.length ? 'inside them' : 'away from them'}`); cellOf.set(f, c[0]!); }
   // local numbering: edge unknowns, then nodal ones (vertices, and edge bubbles at order 2)
@@ -268,16 +268,25 @@ export function numericPort(s: DrivenSolver, id: string, F: PortFrame, md: { eps
     : `port '${id}': no propagating mode was found on its section at this frequency`);
   if (listed.length < nModes) notes.push(`port '${id}': ${listed.length} of the ${nModes} modes asked for propagate`);
   if (running.length > nModes) notes.push(`port '${id}': ${running.length - nModes} more mode${running.length > nModes + 1 ? 's' : ''} also propagate${running.length > nModes + 1 ? '' : 's'} at this frequency (index ${running.slice(nModes).map((m) => (m.beta[0] / k0).toPrecision(4)).join(', ')}); absorbed and not reported (raise nModes to see ${running.length > nModes + 1 ? 'them' : 'it'})`);
-  const ends = layer ? edgesAtLayer(s, F.facets, layer.cell, wall) : [];
   if (ends.length) {
-    // part of a mode beyond the edge where the layer begins: |e|^2 there times the length over which its field decays
-    const place = new Map(F.facets.map((f, c) => [f, c])), square = (f: number, x: CVec): [number, number] => {
-      const c = place.get(f)!; let sum = 0, area = 0; E.at(f);
-      for (let q = 0; q < E.nq; q++) { const v = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < nb; i++) { const a = el[k * c + i]!; if (a) for (let d = 0; d < 3; d++) { const N = E.N[3 * (q * nb + i) + d]!; v[d]! += N * x.re[a]!; v[3 + d]! += N * x.im[a]!; } } sum += E.w[q]! * v.reduce((a, b) => a + b * b, 0); area += E.w[q]!; }
-      return [sum, area];
+    const place = new Map(F.facets.map((f, c) => [f, c])), basis = ndBasis(order, 3) as unknown[], o3 = new Float64Array(3);
+    // eps |e|^2 of a mode at the point L of facet f, after E.at(f)
+    const energy = (f: number, x: CVec, L: ArrayLike<number>): number => {
+      const c = place.get(f)!, G = E.G.subarray(0, 9), v = [0, 0, 0, 0, 0, 0];
+      for (let i = 0; i < nb; i++) { const a = el[k * c + i]!; if (!a) continue; evalVector(basis[i], L, G, 3, o3); for (let d = 0; d < 3; d++) { v[d]! += o3[d]! * x.re[a]!; v[3 + d]! += o3[d]! * x.im[a]!; } }
+      return Math.abs(md.epsRe[cellOf.get(f)!]!) * v.reduce((p, q) => p + q * q, 0);
     };
-    const cut = Math.max(...listed.map((m) => ends.reduce((a, z) => { const t = cellOf.get(z.facet)!, d2 = m.beta[0] ** 2 - k0 * k0 * md.epsRe[t]! * md.mu[t]!, [sum, area] = square(z.facet, m.x); return a + (sum / area) * z.length * (d2 > 0 ? Math.min(span, 0.5 / Math.sqrt(d2)) : span); }, 0) / F.facets.reduce((a, f) => a + square(f, m.x)[0], 0)));
-    if (cut > CUT_WARN) notes.push(`warning: port '${id}': the matched layer '${layer!.id}' begins where the field of the mode is still strong; the impedance of the line and S are off by several percent. Move the layer farther from the line`);
+    // beyond an edge: the density on it times the length over which the energy decays there
+    const share = Math.max(...listed.map((m) => {
+      let all = 0, out = 0;
+      for (const f of F.facets) { E.at(f); for (let q = 0; q < E.nq; q++) all += E.w[q]! * energy(f, m.x, E.L.subarray(3 * q, 3 * q + 3)); }
+      for (const z of ends) {
+        E.at(z.facet); const v = E.vertices(z.facet), ia = v.indexOf(z.a), ib = v.indexOf(z.b), t = cellOf.get(z.facet)!, d2 = m.beta[0] ** 2 - k0 * k0 * md.epsRe[t]! * md.mu[t]!;
+        for (const [p, w] of [[0.1127016653792583, 5 / 18], [0.5, 4 / 9], [0.8872983346207417, 5 / 18]] as const) { const L = [0, 0, 0]; L[ia] = 1 - p; L[ib] = p; out += w * z.length * energy(z.facet, m.x, L) * (d2 > 0 ? Math.min(span, 0.5 / Math.sqrt(d2)) : span); }
+      }
+      return out / all;
+    })), add = cutError(share);
+    if (add > CUT_WARN) notes.push(`warning: port '${id}' cuts off the field of the line: at an edge of the port without a wall the mode is still strong, which may add up to about ${Number(add.toPrecision(1))} to the reflection at this port. Make the port wider, or move ${layer ? `the matched layer '${layer}' and ` : ''}the outer faces farther from the line; state a symmetry plane at that edge as pmc or pec`);
   }
   // the reported modes, then every other one that was found, decaying ones included: each gets its own admittance
   const modes = [...listed, ...found.filter((m) => !listed.includes(m) && cabs(m.beta) > 1e-6 * k0)];

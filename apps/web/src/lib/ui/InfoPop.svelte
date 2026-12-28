@@ -40,5 +40,5 @@
 
 <style>
 	.i { width: 16px; height: 16px; padding: 0; font: italic 600 11px/14px Georgia, serif; color: var(--ink-2); flex: 0 0 auto; }
-	.pop { position: fixed; z-index: 1000; width: min(440px, calc(100vw - 8px)); overflow: auto; padding: 6px 8px; background: var(--pop); color: var(--ink); border: 1px solid var(--border); font: 11px/1.4 var(--sans); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); user-select: text; }
+	.pop { position: fixed; z-index: 1000; width: min(440px, calc(100vw - 8px)); overflow: auto; padding: 6px 8px; background: var(--pop); color: var(--ink); border: 1px solid var(--border); font: 11px/1.4 var(--sans); box-shadow: 0 2px 8px var(--shadow); user-select: text; }
 </style>
