@@ -129,5 +129,5 @@ provenance:
 assumptions:
   - {text: "Silicon has the refractive index typed in the model and no loss", paths: [materials]}
   - {text: "One quarter is solved for a field along y that is even about both middle planes; the closed metal box around the air is the edge of the model", paths: [physics.em.bcs]}
-  - {text: "Error from the mesh and the absorbing layer, sum of the changes with each direction refined alone and the layer made thicker, stronger and moved behind the bends: 0.07, 0.06 and 0.01 in the shares of the power at guides 1, 2 and 3, 0.07 in their total, 0.04 in the complex reflection, 0.004 in the index of the input guide. All directions refined together need more memory than available", paths: [mesh]}
+  - {text: "Error from the mesh and the absorbing layer, sum of the changes with each direction refined alone and the layer made thicker, stronger and moved behind the bends: 0.07, 0.06 and 0.01 in the shares of the power at guides 1, 2 and 3, 0.07 in their total, 0.035 in the complex reflection, 0.004 in the index of the input guide. All directions refined together need more memory than available", paths: [mesh]}
 missing: []

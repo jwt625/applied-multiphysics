@@ -36,32 +36,34 @@ geometry:
     - {id: below, type: difference, settings: {base: inner, tools: [lower], keepTools: true}}
     - {id: feed0, type: rect, settings: {size: [4 mm, w2], center: ["r_a - 2[mm]", 0 mm]}}
     - {id: gap0, type: difference, settings: {base: inner, tools: [feed0], keepTools: true}}
-    - {id: feed1, type: rect, settings: {size: [4 mm, w1], center: ["r_a - 2[mm]", 0 mm]}}
-    - {id: gap1, type: difference, settings: {base: inner, tools: [feed1], keepTools: true}}
     - id: st
       type: extrude
       settings:
         z0: "-t_g/2 - d_z"
         layers:
-          - {id: under2, thickness: "d_z - t_n", sketch: [inner], nz: 2}
+          - {id: under4, thickness: "d_z - 13*t_n", sketch: [inner], nz: 1}
+          - {id: under3, thickness: "9*t_n", sketch: [inner], nz: 1}
+          - {id: under2, thickness: "3*t_n", sketch: [inner], nz: 1}
           - {id: under, thickness: t_n, sketch: [below], nz: 1}
           - {id: g0, thickness: "t_g/2", sketch: [gap0], nz: 1}
-          - {id: g1, thickness: "t_g/2", sketch: [gap1], nz: 1}
+          - {id: g1, thickness: "t_g/2", sketch: [gap0], nz: 1}
           - {id: over, thickness: t_n, sketch: [above], nz: 1}
-          - {id: over2, thickness: "d_z - t_n", sketch: [inner], nz: 2}
+          - {id: over2, thickness: "3*t_n", sketch: [inner], nz: 1}
+          - {id: over3, thickness: "9*t_n", sketch: [inner], nz: 1}
+          - {id: over4, thickness: "d_z - 13*t_n", sketch: [inner], nz: 1}
 materials:
   - {id: vacuum, select: ["dom:st"], override: {eps_r: {value: 1, unit: "1"}}}
 physics:
   - {id: em, type: emw, select: ["dom:st"], bcs: [
       {id: metal, type: pec, select: ["bnd:upper.over.bottom", "bnd:lower.under.top"]},
-      {id: feed, type: port, select: ["bnd:feed0.right.g0", "bnd:feed1.right.g1"], settings: {mode: lumped, direction: z, Z0: 50 ohm}},
-      {id: open, type: scattering, select: ["bnd:inner.under2.bottom", "bnd:inner.over2.top", "bnd:inner.edge"]}]}
+      {id: feed, type: port, select: ["bnd:feed0.right.g0", "bnd:feed0.right.g1"], settings: {mode: lumped, direction: z, Z0: 50 ohm, outline: [[r_a, "-w2/2", "-t_g/2"], [r_a, "w2/2", "-t_g/2"], [r_a, "w1/2", "t_g/2"], [r_a, "-w1/2", "t_g/2"]]}},
+      {id: open, type: scattering, select: ["bnd:inner.under4.bottom", "bnd:inner.over4.top", "bnd:inner.edge"]}]}
 mesh: {size: {hmax: 80 mm, grading: 0.95}, refine: [{select: ["dom:upper", "dom:lower"], h: h_a}, {select: ["bnd:strip1.bottom", "bnd:strip1.top", "bnd:strip2.bottom", "bnd:strip2.top"], h: h_m}, {select: ["dom:feed0"], h: 2 mm}]}
 studies:
   - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
   - {id: spectrum, type: parametric, label: "11 frequencies, 3 to 4 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 0.5 GHz, stop: 1.5 GHz, n: 11}}]}}
 views:
-  geometry: {camera: {from: iso, zoom: 2.2}, base: none, show: ["bnd:upper.over.bottom", "bnd:lower.under.top", "bnd:feed0.right.g0", "bnd:feed1.right.g1"]}
+  geometry: {camera: {from: iso, zoom: 2.2}, base: none, show: ["bnd:upper.over.bottom", "bnd:lower.under.top", "bnd:feed0.right.g0", "bnd:feed0.right.g1"]}
   mesh: {elements: {where: "fz < 0.5"}, color: quality}
 results:
   datasets:
@@ -127,6 +129,6 @@ provenance:
     params.h_m: {basis: user, date: 2026-12-27, note: "modelling choice"}
 assumptions:
   - {text: "All metal is a perfect conductor without thickness, in empty space", paths: [physics.em.bcs]}
-  - {text: "The feed is an even field across the gap at the end of the strips; its sheet narrows from the lower to the upper strip in one step (5 and 3 mm for a straight slope from 6 to 2 mm), so its mean width is 4 mm", paths: [physics.em.bcs]}
-  - {text: "Mesh error, each direction refined alone and the open space enlarged: the complex reflection changes by at most 0.022 at 0.5 GHz and 0.014 at 1 and 1.5 GHz. In dB that is at most 0.7 at 0.5 GHz, where the reflection is near -14 dB, and 0.2 at 1 and 1.5 GHz; in the gain 0.2 at 0.5 GHz and 0.1 above", paths: [mesh]}
+  - {text: "The feed is an even resistive sheet across the gap at the end of the strips; its sides slope straight from the 6 mm of the lower to the 2 mm of the upper strip. The current in it is not even, so it also takes up power that no wave carries (about half of the power sent in at 0.5 GHz, 3 % at 1.5 GHz); the realized gain counts this as a loss", paths: [physics.em.bcs]}
+  - {text: "Error, sum of the changes with each direction refined alone and the open space widened to 210 mm: 0.08, 0.07, 0.07, 0.06 and 0.02 in the complex reflection at 0.5, 0.8, 0.9, 1 and 1.5 GHz; in the realized gain 0.4, 0.4, 0.3, 0.2 and 0.5 dB. The open space counts most at 0.8 to 1 GHz. A still wider one, or all directions refined together, need more memory than available. The power in the far field reads up to 8 % above the power through the open boundary between 0.55 and 0.8 GHz and up to 5 % below it above 1 GHz, which is up to 0.3 dB in the gain", paths: [mesh]}
 missing: []
