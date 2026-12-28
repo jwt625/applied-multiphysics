@@ -22,10 +22,12 @@ import { restrict, type Csr } from '../common/scalar.ts';
 import { RESIDUAL, track } from '../common/convergence.ts';
 import { eigenCheckNote, markOpen, shiftInvertEigen, csrMatVec, dotVec } from '../common/eigen.ts';
 import { StageTimer, makeSolution, checkAbort, attachMesh } from '../common/solution.ts';
-import { cellProps, optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from './ctx.ts';
+import { optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from './ctx.ts';
 import { FRESH } from '@amp/spec/fresh';
 import { solveDriven, drivenReadiness } from './driven.ts';
-import { emCellReadiness, runEmCell } from './bloch.ts';
+import { emCellReadiness, permittivities, runEmCell, symEigen3 } from './bloch.ts';
+import { CellEval, tensorMatrices } from './elements.ts';
+import { cellDissection } from './order.ts';
 import { solvedStudy } from '../studies.ts';
 import { C0, refTables, toHcurlMesh, type HcurlMesh } from './base.ts';
 export { C0, toHcurlMesh, type HcurlMesh } from './base.ts';
@@ -87,6 +89,8 @@ export interface CavityProblem {
   order: 1 | 2;
   /** per cell; cells with mask 0 are not assembled */
   epsR: Float64Array; muR: Float64Array; tanDelta?: Float64Array; mask?: Uint8Array;
+  /** crystals: relative permittivity as a real symmetric 3 x 3 matrix (row by row, model axes); of: its index per cell, -1 = epsR */
+  tensors?: { of: Int32Array; eps: number[][] };
   /** PEC boundary selections (entity ids) */
   pec: string[];
   nModes: number;
@@ -310,11 +314,15 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   const useCurved = (p.curved ?? true) && !!hm.geo10;
   const work = {};
   const active = new Uint8Array(nDof);
+  const crystal = (t: number): number[] | undefined => p.tensors?.eps[p.tensors.of[t]!], full = p.tensors ? new CellEval(hm, order, useCurved, p.nGauss ?? 4) : null;
   let nCurved = 0;
   for (let t = 0; t < nT; t++) {
     if (p.mask && !p.mask[t]) continue;
-    const eps = p.epsR[t]!, nu = 1 / p.muR[t]!;
-    if (useCurved && hm.curved[t]) {
+    const eps = p.epsR[t]!, nu = 1 / p.muR[t]!, own = crystal(t);
+    if (own) {
+      tensorMatrices(full!.at(t), (_x, _y, _z, re, im) => { re.fill(0); im.fill(0); re[0] = re[4] = re[8] = nu; }, (_x, _y, _z, re, im) => { re.set(own); im.fill(0); }, Se, Si, Me, Mi);
+      if (useCurved && hm.curved[t]) nCurved++;
+    } else if (useCurved && hm.curved[t]) {
       for (let a = 0; a < 10; a++) for (let d = 0; d < 3; d++) X10[3 * a + d] = mesh.nodes[3 * hm.geo10![10 * t + a]! + d]!;
       curvedTetMatrices(order, X10, nu, eps, Se, Me, p.nGauss ?? 4);
       nCurved++;
@@ -406,8 +414,9 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
     for (let n = 0; n < hm.nNodes; n++) for (let d = 0; d < 3; d++) { const x = mesh.nodes[3 * n + d]!; lo[d] = Math.min(lo[d]!, x); hi[d] = Math.max(hi[d]!, x); }
     return Math.hypot(hi[0]! - lo[0]!, hi[1]! - lo[1]!, hi[2]! - lo[2]!);
   })();
+  const top = (p.tensors?.eps ?? []).map((e) => symEigen3(e)[2]);
   let epsMuMax = 0;
-  for (let t = 0; t < nT; t++) if (!p.mask || p.mask[t]) epsMuMax = Math.max(epsMuMax, p.epsR[t]! * p.muR[t]!);
+  for (let t = 0; t < nT; t++) if (!p.mask || p.mask[t]) { const own = p.tensors?.of[t] ?? -1; epsMuMax = Math.max(epsMuMax, (own < 0 ? p.epsR[t]! : top[own]!) * p.muR[t]!); }
   const sigmaBelow = -((Math.PI / diag) ** 2) / epsMuMax;
   const sigmaShift = p.shiftHz ? (2 * Math.PI * p.shiftHz / C0) ** 2 : sigmaBelow;
   const doProject = p.project ?? true;
@@ -422,6 +431,18 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
     const bytes = 8 * Number(sym.nnzL);
     useAms = bytes > EM3D_DIRECT_MAX_BYTES;
     solverReason = `auto: direct factor ${(bytes / 2 ** 20).toFixed(0)} MiB ${useAms ? '>' : '<='} ${EM3D_DIRECT_MAX_BYTES / 2 ** 20} MiB`;
+  }
+  if (p.tensors && !useAms) {
+    // cut through the cells: far less fill than minimum degree on a long body
+    const cells: number[] = [], centre = new Float64Array(3 * nT), dofs = new Int32Array(ndt * nT).fill(-1), at = new Int32Array(nDof).fill(-1);
+    for (let i = 0; i < nf; i++) at[R.inv[i]!] = i;
+    for (let t = 0; t < nT; t++) {
+      if (p.mask && !p.mask[t]) continue;
+      cells.push(t);
+      for (let i = 0; i < 4; i++) for (let d = 0; d < 3; d++) centre[3 * t + d]! += hm.nodes[3 * hm.tets[4 * t + i]! + d]! / 4;
+      for (let i = 0; i < ndt; i++) dofs[ndt * t + i] = at[space.tetDofs[ndt * t + i]!]!;
+    }
+    sym = analyze(R.pat, { perm: cellDissection(R.pat, cells, dofs, ndt, centre) });
   }
   const sigma = useAms ? sigmaBelow : sigmaShift;
   const amsRtol = p.solverRtol ?? EM3D_AMS_RTOL;
@@ -550,8 +571,9 @@ export const emwModule: PhysicsModule = {
       // without a stated study: driven when every study of this physics is a frequency study
       const own = (spec.studies ?? []).filter((x) => !(x as { physics?: string[] }).physics?.length || (x as { physics?: string[] }).physics!.includes(physicsId)).map((x) => solvedStudy(spec, x));
       const cell = (p.bcs ?? []).some((b) => b.type === 'periodic');
-      if (!cell && (p.settings as { crystals?: unknown } | undefined)?.crystals !== undefined) return { ready: false, reasons: [`emw: crystals in the settings of '${physicsId}' are read for periodic cells only; closed cavities and driven waves take one permittivity per material`] };
-      if (study ? solvedStudy(spec, study).type === 'frequency' : own.length > 0 && own.every((x) => x.type === 'frequency')) { const r = drivenReadiness(spec, physicsId); return { ready: r.length === 0, reasons: r }; }
+      const driven = study ? solvedStudy(spec, study).type === 'frequency' : own.length > 0 && own.every((x) => x.type === 'frequency');
+      if (driven && (p.settings as { crystals?: unknown } | undefined)?.crystals !== undefined) return { ready: false, reasons: [`emw: crystals in the settings of '${physicsId}' are read for eigen and bands studies only; driven waves take one permittivity per material`] };
+      if (driven) { const r = drivenReadiness(spec, physicsId); return { ready: r.length === 0, reasons: r }; }
       const at = study ? solvedStudy(spec, study) : own[0];
       if (at?.type === 'bands' || cell) { const r = emCellReadiness(spec, physicsId, at); return { ready: r.length === 0, reasons: r }; }
       const bad = (p.bcs ?? []).filter((b) => b.type !== 'pec' && b.type !== 'pmc');
@@ -563,7 +585,7 @@ export const emwModule: PhysicsModule = {
   async run(ctx: RunContext) {
     if (ctx.study.type === 'frequency') return solveDriven(ctx);
     if (ctx.study.type === 'bands' || bcTypes(ctx.spec, ctx.physicsId).includes('periodic')) return runEmCell(ctx);
-    const { mask, values } = cellProps(ctx, ['eps_r']);
+    const { mask, eps, tensors } = permittivities(ctx);
     const mu = optionalCellProp(ctx, 'mu_r', mask);
     for (let c = 0; c < mu.length; c++) if (mask[c] && !Number.isFinite(mu[c]!)) throw new Error('material without mu_r: emw needs mu_r on every domain (no default)');
     const td = optionalCellProp(ctx, 'tan_delta', mask);
@@ -580,7 +602,7 @@ export const emwModule: PhysicsModule = {
     if (ss.rtol !== undefined && !(Number(ss.rtol) > 0 && Number(ss.rtol) < 1)) throw new Error(`eigen study rtol ${String(ss.rtol)}: expected 0 < rtol < 1`);
     return solveCavity({
       ...(ss.solver !== undefined ? { solver: ss.solver as 'direct' | 'ams' | 'auto' } : {}), ...(ss.rtol !== undefined ? { solverRtol: Number(ss.rtol) } : {}),
-      mesh: ctx.mesh, order, epsR: values.eps_r!, muR: mu, ...(lossy ? { tanDelta: td } : {}), mask, pec: bcSelections(ctx.spec, ctx.physicsId, 'pec'),
+      mesh: ctx.mesh, order, epsR: eps, ...(tensors ? { tensors } : {}), muR: mu, ...(lossy ? { tanDelta: td } : {}), mask, pec: bcSelections(ctx.spec, ctx.physicsId, 'pec'),
       nModes, shiftHz, spec: ctx.spec, signal: ctx.signal, progress: ctx.progress,
     });
   },

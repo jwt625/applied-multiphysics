@@ -26,3 +26,6 @@ Branch `solver-levels`. Owner, 2026-12-28: rebuilt models listed without a refer
 
 ## Finer cells of the slanted guide end (branch `levels-slanted-finer`)
 - 2026-12-28 13:42 PST: levels of slanted-guide-end formed again on the finer cells of the model. No rated quantity changed its worst level; the power at the top came closer. The cause now names the cells inside the guide: refining only these brings the power at the bottom close, refining any other part does not.
+
+## Second half of wave 4 (branch `levels-0220`)
+- 2026-12-28 14:24 PST: levels for tethered-ln-plate-heat, strips-on-sapphire-normal-drive, clamped-ln-drum, poled-ln-beam-cell, flexure-gripper and sapphire-lens-in-water, solved with the setup of the comparison on the cell sizes (and, for the heat pulse, the time step) of the published models. The quantities were chosen before the other results were opened. The rise and the time constant of the heat pulse miss: the other calculation took large first-order time steps; an estimate of one mode with the same steps comes close to its values.

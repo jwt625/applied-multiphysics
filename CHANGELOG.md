@@ -3,6 +3,22 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.2.20 - 2026-12-28
+
+Six new models: a heated lithium niobate plate on thin tethers, aluminium strips on sapphire, a lithium niobate drum, a beam with a crystal turned over in half of each period, a gripper cut from one sheet, and a sapphire lens for sound in water. Half a body can now stand for the whole when a half turn maps it onto itself, and the material library has values for sapphire and the heat capacity of lithium niobate.
+
+- New model: a sapphire lens that focuses sound of 100 MHz in water to a spot 7 um wide.
+- New model: a gripper cut from one acrylic sheet, whose thin necks bend instead of hinges: a pull of 1 N on the ring closes the jaws by 0.8 mm.
+- New model: a lithium niobate beam whose crystal is turned over in half of every period, against the same beam of one crystal.
+- New model: a lithium niobate drum, 4 um wide and 100 nm thick, whose tones the piezoelectric effect raises and whose threefold crystal splits one pair of tones.
+- New model: aluminium strips on sapphire that a force pushes up and down in turn, with the motion from 4.5 to 6 GHz and the two waves that the strips hold at the surface.
+- New model: a lithium niobate plate on two thin tethers that one microwatt warms by 37 K, in steady state and after a heat pulse.
+- The six new models are rated against another solver, quantity by quantity. Two quantities of the heat pulse are further off than 10 %, because the other calculation took large time steps; all others lie within 10 %.
+- Materials: heat capacity of lithium niobate, density of sapphire and its full elastic stiffness with the sign of C14 explained, each with source and place.
+- Light in a closed box may hold a crystal with two refractive indices, turned in any direction. Before, this worked in periodic cells only.
+- Half a body can stand for the whole when a half turn maps the body onto itself, for light and for vibrations with or without the piezoelectric effect: the periodic condition with m = 0 or 1 on the cut through the axis. An array of two copies draws the whole.
+- Piezoelectric bodies without any electrode can now be solved for their free vibrations; until now this was refused.
+
 ## 0.2.19 - 2026-12-28
 
 Models with many frequencies, times or modes need less memory on the page once they are solved: 1.4 to 1.7 GB instead of 2.3 to 2.5 GB for the lithium niobate film over 64 frequencies. Slices are also drawn on mirrored, repeated and revolved bodies.

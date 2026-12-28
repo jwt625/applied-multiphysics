@@ -66,7 +66,7 @@ export interface SolidBands {
 export type BlochSolution = Solution & { detail: { vecs: CVec[][]; residual: number[][]; orthogonality: number; weakestShare: number } };
 
 /** Reason for a sector in a frequency study or with a potential, whose periodic sides are parallel (coupled/periodic.ts). */
-export const SECTOR_MODES = 'a sector with an azimuthal number m is solved for the modes of a solid alone; use an eigen study without a piezoelectric coupling, or the whole body';
+export const SECTOR_MODES = 'a sector with an azimuthal number m is solved for the modes of a solid alone. With a piezoelectric coupling only half a body is solved, two sides on one line through the axis, in an eigen study; use that, or the whole body';
 /** What a periodic body cannot be; the same sentences for readiness and run. */
 export function periodicReasons(o: { study: string; axisym: boolean; periodic: number; path?: unknown; sector?: boolean; crystal?: boolean; /** a solid alone in an eigen or bands study: its solver does not tie the nodes between the sides */ uniform?: boolean }): string[] {
   const out: string[] = [];
@@ -152,9 +152,10 @@ function sectorFrames(pm: PeriodicNodes, pairs: ReadonlyArray<readonly [number, 
     frames.set(b, Q);
   }
   if (!T.axis.length) return;
-  if (Math.abs(T.m) === 1) throw new Error('elastic: a sector that reaches the axis is not supported for m = 1 and -1, where the axis moves on a circle; leave a small hole at the axis, or solve the whole body');
+  if (Math.abs(T.m) === 1 && T.sectors > 2) throw new Error('elastic: a sector that reaches the axis is not supported for m = 1 and -1, where the axis moves on a circle; leave a small hole at the axis, or solve the whole body');
   for (const v of T.axis) {
     if (frames.has(v)) throw new Error('elastic: a roller at an angle on the axis of a sector is not supported');
+    if (T.sectors === 2 && T.m) { for (let d = 2; d < dim; d++) fixed[dim * v + d] = 1; continue; }   // half a turn: u = -R u keeps x and y
     fixed[dim * v] = 1; fixed[dim * v + 1] = 1; if (T.m) for (let d = 2; d < dim; d++) fixed[dim * v + d] = 1;
   }
 }

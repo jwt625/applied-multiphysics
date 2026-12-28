@@ -58,6 +58,12 @@ sources:
     access: open
     read: "version of record, pp.2-3: methods, Table 1, Fig. 1; Fig. 1 checked on a page render 2026-12-26; supplement not read"
     licence: "CC BY 4.0"
+  zhang2018:
+    citation: "N. Zhang, X. Tai, X. Pan, M. Song, J. Wang, Growth and thermal properties of Mg-doped lithium isotope niobate (Mg:7LiNbO3) crystal, Crystals 8, 313 (2018)"
+    doi: 10.3390/cryst8080313
+    access: open
+    read: "article read 2026-12-28: p.5 Fig. 5 and p.8 Table 1 on page images"
+    licence: "CC BY 4.0"
 properties:
   n:
     tensor:
@@ -454,10 +460,38 @@ properties:
         uncertainty: {na: "not stated"}
         conditions: {text: "Ogi et al. specimen"}
         valid: {T: {na: "temperature not stated"}}
+  cp:
+    value: 600
+    unit: J/(kg*K)
+    basis: measured
+    reading: {kind: second_hand, status: quoted, note: "Value of Yao and co-workers 2008 as listed by Zhang and co-workers 2018 with two digits; the paper of 2008 was not read.", checked: 2026-12-28}
+    source: zhang2018
+    locator: "p.8 Table 1, column CLN (congruent, 48.53 mol% Li): 0.60 J/(g K) at 328 K, from Yao 2008 (10.1016/j.jallcom.2007.02.001)"
+    accessed: 2026-12-28
+    uncertainty: {na: "not stated; the other values found near room temperature lie 3 to 17 % higher (see note)"}
+    conditions: {text: "congruent undoped crystal, differential scanning calorimetry. The abstract of the 2008 paper, as we recorded it, has 0.6010 J/(g K) at 30 degC"}
+    valid: {T: {na: "328 K in this table, 303 K in our record of the abstract; use near room temperature only"}}
+    note: "single measurement of the natural congruent crystal. Others: 620 at 328 K (congruent, lithium-7), 628 at 300 K (calculated, stoichiometric), 634 at 300 K (alternative mg7ln_2018), 700 (near-stoichiometric, Yao 2008)"
+    alternatives:
+      - id: mg7ln_2018
+        use: "change with temperature, 295 to 565 K; another crystal: doped with magnesium, lithium-7"
+        table:
+          x: T
+          x_unit: K
+          xs: [295, 300, 325, 350, 375, 400, 425, 450, 475, 500, 525, 550, 565]
+          ys: [628, 634, 669, 690, 707, 718, 732, 750, 766, 785, 806, 824, 841]
+        unit: J/(kg*K)
+        basis: measured
+        source: zhang2018
+        locator: "p.5 Fig. 5, figure reading; text p.5: 0.63 at 293 K, 0.67 at 328 K, 0.85 J/(g K) at 573 K"
+        accessed: 2026-12-28
+        uncertainty: {abs: 5, unit: J/(kg*K), note: "figure reading only; error of the measurement not stated"}
+        conditions: {text: "Mg:7LiNbO3, 49.29 mol% Li; differential scanning calorimetry, 10 K/min, 23.2 mg"}
 missing:
   - {property: r_eo, what: "a direct clamped measurement near 1550 nm on bulk, and any value near 1957 nm; to settle r51 read Kaminow 1980 (J. Appl. Phys. 51, 4379) and Jazbinsek and Zgonik 2002 (10.1007/s003400200818)"}
   - {property: tan_delta, what: "no default on purpose: 0.004 and 0.008 are both quoted from Lee 2001 (10.1063/1.1399305, 90 to 147 GHz), which was not read"}
   - {property: n, what: "a single n(lambda, T) fit: Zelmon 1997 holds at 21 C only; use dndT (1500-1600 nm or 632 nm) for small temperature changes"}
   - {property: k, what: "k(T) above 300 K as a table (Bashir 2024 Fig. 1, not digitized); thin-film k"}
-  - {what: "cp and alpha not authored"}
+  - {property: cp, what: "a second measurement of the undoped congruent crystal and its change with temperature; closed: Yao 2008 (10.1016/j.jallcom.2007.02.001); open but not reachable by script: Bashir 2024 (10.1007/s10853-024-09932-7)"}
+  - {what: "alpha not authored"}
   - {what: "photoelastic tensor not authored"}
