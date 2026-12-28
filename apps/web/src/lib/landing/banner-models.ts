@@ -38,6 +38,8 @@ export interface Shot {
 	scale?: string;
 	/** unit on the scale where the drawn expression is a plain number */
 	scaleUnit?: string;
+	/** factor from the unit of the view to `scaleUnit` */
+	scaleBy?: number;
 }
 export interface BannerMedia {
 	key: string;

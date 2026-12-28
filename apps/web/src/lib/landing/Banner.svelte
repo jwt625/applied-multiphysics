@@ -117,7 +117,6 @@
 		{/if}
 
 		<div class="front" role="group" aria-label={item.e.title} onpointerenter={(e) => (over = e.pointerType !== 'touch')} onpointerleave={() => (over = false)} onfocusin={(e) => (focus = (e.target as Element).matches(':focus-visible'))} onfocusout={() => (focus = false)}>
-			<div class="pic" bind:this={box}><Pictures title={item.e.title} id={item.model.id} pictures={item.pictures} at={pic} onpick={(p) => void show(at, p)} {live} hold={over || focus} onend={next} then={[narrow ? undefined : back, after ? items[after.at]?.pictures[after.pic]?.file : undefined]} /></div>
 			<!-- the facts of all models lie in one cell, so that the banner keeps its height -->
 			<div class="info">
 				{#each items as x, i (x.model.id)}
@@ -133,6 +132,7 @@
 				{/each}
 			</div>
 			<button class="morebtn" aria-expanded={details} onclick={() => (details = !details)}>{details ? 'Less' : 'Details'}</button>
+			<div class="pic" bind:this={box}><Pictures entry={item.e} pictures={item.pictures} at={pic} onpick={(p) => void show(at, p)} {live} hold={over || focus} onend={next} then={[narrow ? undefined : back, after ? items[after.at]?.pictures[after.pic]?.file : undefined]} /></div>
 		</div>
 
 		<div class="side">
@@ -155,7 +155,8 @@
 	.back canvas { object-fit: cover; object-position: 64% 50%; }
 
 	.front { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: 16px; min-width: 0; }
-	.pic { position: relative; min-height: 100%; aspect-ratio: 4 / 3; width: 100%; background: var(--bg); border: 1px solid var(--line); }
+	/* wide: at the left; where the two are stacked the text comes first */
+	.pic { order: -1; position: relative; min-height: 100%; aspect-ratio: 4 / 3; width: 100%; background: var(--bg); border: 1px solid var(--line); }
 
 	.info { display: grid; align-items: start; min-width: 0; }
 	.facts { grid-area: 1 / 1; min-width: 0; font-size: 12px; line-height: 1.4; }
@@ -191,7 +192,7 @@
 		.si { padding-bottom: 5px; }
 		.ctl { margin: 0; }
 	}
-	@media (max-width: 900px) { .front { grid-template-columns: minmax(0, 1fr); } .pic { min-height: 0; aspect-ratio: 16 / 9; } }
+	@media (max-width: 900px) { .front { grid-template-columns: minmax(0, 1fr); } .pic { order: 0; min-height: 0; aspect-ratio: 16 / 9; } }
 	@media (max-width: 760px) {
 		.banner { padding: 6px; margin-top: 4px; gap: 8px; }
 		/* the body under the text, not enlarged to the height of the banner */

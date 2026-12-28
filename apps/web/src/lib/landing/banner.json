@@ -297,7 +297,7 @@
     "study": "s",
     "cells": 26587,
     "unknowns": 21771,
-    "ms": 682
+    "ms": 747
    },
    "values": [
     {
@@ -317,28 +317,6 @@
     }
    ],
    "media": {
-    "carriers": {
-     "poster": "silicon-rib-junction-capacitance-carriers.webp",
-     "scale": {
-      "label": "Holes minus electrons",
-      "unit": "10¹⁷/cm³",
-      "min": -6,
-      "max": 6,
-      "stops": "rgb(24, 28, 67) 0%, rgb(38, 50, 118) 6.25%, rgb(37, 72, 176) 12.5%, rgb(15, 106, 189) 18.75%, rgb(56, 136, 186) 25%, rgb(101, 162, 188) 31.25%, rgb(152, 186, 197) 37.5%, rgb(199, 210, 215) 43.75%, rgb(241, 236, 235) 50%, rgb(227, 201, 193) 56.25%, rgb(216, 164, 147) 62.5%, rgb(205, 127, 101) 68.75%, rgb(192, 90, 60) 75%, rgb(175, 48, 36) 81.25%, rgb(144, 16, 41) 87.5%, rgb(101, 15, 36) 93.75%, rgb(60, 9, 18) 100%"
-     },
-     "video": "silicon-rib-junction-capacitance-carriers.mp4",
-     "seconds": 6,
-     "marks": [
-      "Reverse bias 0 V",
-      "Reverse bias 0.5 V",
-      "Reverse bias 1 V",
-      "Reverse bias 2 V",
-      "Reverse bias 3 V",
-      "Reverse bias 2 V",
-      "Reverse bias 1 V",
-      "Reverse bias 0.5 V"
-     ]
-    },
     "field": {
      "poster": "silicon-rib-junction-capacitance-field.webp",
      "scale": {
@@ -433,7 +411,7 @@
     "study": "from_one",
     "cells": 49191,
     "unknowns": 98874,
-    "ms": 2225
+    "ms": 2441
    },
    "values": [
     {
@@ -477,7 +455,7 @@
     "study": "s",
     "cells": 94990,
     "unknowns": 199903,
-    "ms": 8714
+    "ms": 8360
    },
    "values": [
     {
@@ -509,7 +487,7 @@
     "study": "std",
     "cells": 16564,
     "unknowns": 33033,
-    "ms": 1137
+    "ms": 1420
    },
    "values": [
     {
@@ -533,9 +511,9 @@
      "poster": "coil-current-crowding-current.webp",
      "scale": {
       "label": "Current density",
-      "unit": "A/m²",
-      "min": -9280000,
-      "max": 9280000,
+      "unit": "A/mm²",
+      "min": -9.28,
+      "max": 9.28,
       "stops": "rgb(24, 28, 67) 0%, rgb(38, 50, 118) 6.25%, rgb(37, 72, 176) 12.5%, rgb(15, 106, 189) 18.75%, rgb(56, 136, 186) 25%, rgb(101, 162, 188) 31.25%, rgb(152, 186, 197) 37.5%, rgb(199, 210, 215) 43.75%, rgb(241, 236, 235) 50%, rgb(227, 201, 193) 56.25%, rgb(216, 164, 147) 62.5%, rgb(205, 127, 101) 68.75%, rgb(192, 90, 60) 75%, rgb(175, 48, 36) 81.25%, rgb(144, 16, 41) 87.5%, rgb(101, 15, 36) 93.75%, rgb(60, 9, 18) 100%"
      },
      "video": "coil-current-crowding-current.mp4",
@@ -550,7 +528,7 @@
    "date": "2026-12-27",
    "poster": "mesh-cylinder-cavity.webp",
    "video": "mesh-cylinder-cavity.mp4",
-   "seconds": 16,
+   "seconds": 12,
    "cells": 6240
   },
   "nafems-le10": {
@@ -558,7 +536,7 @@
    "date": "2026-12-27",
    "poster": "mesh-nafems-le10.webp",
    "video": "mesh-nafems-le10.mp4",
-   "seconds": 16,
+   "seconds": 12,
    "cells": 1269
   },
   "clustered-hole-resonator": {
@@ -566,7 +544,7 @@
    "date": "2026-12-27",
    "poster": "mesh-clustered-hole-resonator.webp",
    "video": "mesh-clustered-hole-resonator.mp4",
-   "seconds": 16,
+   "seconds": 12,
    "cells": 29130
   },
   "tsv-stress-3d": {
@@ -574,7 +552,7 @@
    "date": "2026-12-27",
    "poster": "mesh-tsv-stress-3d.webp",
    "video": "mesh-tsv-stress-3d.mp4",
-   "seconds": 16,
+   "seconds": 12,
    "cells": 2658
   },
   "die-warpage-3d": {
@@ -582,7 +560,7 @@
    "date": "2026-12-27",
    "poster": "mesh-die-warpage-3d.webp",
    "video": "mesh-die-warpage-3d.mp4",
-   "seconds": 16,
+   "seconds": 12,
    "cells": 960
   },
   "waveguide-heater-3d": {
@@ -590,7 +568,7 @@
    "date": "2026-12-27",
    "poster": "mesh-waveguide-heater-3d.webp",
    "video": "mesh-waveguide-heater-3d.mp4",
-   "seconds": 16,
+   "seconds": 12,
    "cells": 28644
   }
  }

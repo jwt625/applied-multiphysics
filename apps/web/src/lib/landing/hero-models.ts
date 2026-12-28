@@ -53,7 +53,7 @@ export const HERO_MODELS: readonly BannerModel[] = [
 		id: 'coil-current-crowding',
 		media: [
 			{ key: 'current', label: 'Current', view: 'm:results~f:J~p:inst', text: 'Current density in the ten turns at 100 kHz over one period, a quarter cut out, the air not drawn. The current crowds at the inner side of the coil. Solved in the cross-section and turned about the axis.',
-				shot: { study: 'std', data: 'sol', revolve: { field: 'J', step: 0, part: 'inst', body: ['w11', 'w12', 'w13', 'w14', 'w15', 'w21', 'w22', 'w23', 'w24', 'w25'] }, motion: 'phase', scale: 'Current density', camera: { from: [0.62, -0.55, 0.5], zoom: 1.75 } } },
+				shot: { study: 'std', data: 'sol', revolve: { field: 'J', step: 0, part: 'inst', body: ['w11', 'w12', 'w13', 'w14', 'w15', 'w21', 'w22', 'w23', 'w24', 'w25'] }, motion: 'phase', scale: 'Current density', scaleUnit: 'A/mm²', scaleBy: 1e-6, camera: { from: [0.62, -0.55, 0.5], zoom: 1.65 } } },
 		],
 		values: [
 			{ of: 'R_coil', study: 'std', label: 'Resistance at 100 kHz', unit: 'mohm' },
@@ -64,7 +64,7 @@ export const HERO_MODELS: readonly BannerModel[] = [
 	{
 		id: 'silicon-rib-junction-capacitance',
 		media: [
-			{ key: 'field', label: 'Electric field', view: 'm:results~f:E', text: 'Size of the electric field in the silicon at the five solved bias points, 0 to 3 V reverse and back. The bright band is the junction: the carriers leave it, and it widens and brightens with the voltage.',
+			{ key: 'field', label: 'Electric field', view: 'm:results~g:electrons', text: 'Size of the electric field in the silicon at the five solved bias points, 0 to 3 V reverse and back. The bright band is the junction: the carriers leave it, and it widens and brightens with the voltage.',
 				shot: { study: 's', data: 'sol', expr: 'sqrt(sd.E.x^2 + sd.E.y^2)', unit: 'kV/cm', motion: 'points', points: { param: 'Vr', values: [0, 0.5, 1, 2, 3], unit: 'V', label: 'Reverse bias' }, span: [0, 600], scale: 'Electric field', show: ['dom:ribn', 'dom:ribp', 'dom:sln', 'dom:slp', 'dom:np', 'dom:pp', 'dom:nppt', 'dom:pppt', 'dom:nppf', 'dom:pppf'], camera: { from: [0, 0, 1], zoom: 60, at: [0.5, 0.594] } } },
 		],
 		values: [
@@ -90,9 +90,9 @@ export const HERO_MODELS: readonly BannerModel[] = [
 	{
 		id: 'silicon-splitter-both-ways',
 		media: [
-			{ key: 'split', label: 'Splitting', view: 'm:results~f:fwd.Hz~p:inst', text: 'Magnetic field of light fed into the single guide, over one period of the wave: it leaves through both guides. Red and blue: opposite signs.',
+			{ key: 'split', label: 'Splitting', view: 'm:results~g:field_fwd', text: 'Magnetic field of light fed into the single guide, over one period of the wave: it leaves through both guides. Red and blue: opposite signs.',
 				shot: { study: 'from_one', data: 'sol_fwd', expr: 'fwd.Hz_re', unit: 'A/m', map: 'balance', motion: 'phase', camera: { from: [0, 0, 1], zoom: 1.4 } } },
-			{ key: 'back', label: 'Backwards, out of phase', view: 'm:results~f:odd.Hz~p:inst', text: 'Magnetic field of light fed backwards into both guides, out of phase, over one period of the wave: most of the power is radiated. Red and blue: opposite signs.',
+			{ key: 'back', label: 'Backwards, out of phase', view: 'm:results~g:field_odd', text: 'Magnetic field of light fed backwards into both guides, out of phase, over one period of the wave: most of the power is radiated. Red and blue: opposite signs.',
 				shot: { study: 'out_of_phase', data: 'sol_odd', expr: 'odd.Hz_re', unit: 'A/m', map: 'balance', motion: 'phase', camera: { from: [0, 0, 1], zoom: 1.4 } } },
 		],
 		values: [

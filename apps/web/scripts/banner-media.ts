@@ -259,7 +259,7 @@ async function capture(m: BannerModel, S: Shot, name: string, base: Size): Promi
 		const r = /range (\S+) to (\S+)(?: ([^\s,;]+))?/.exec(cb.t);
 		if (!r) throw new Error('no colour scale');
 		const mode = S.motion === 'period' || R?.mode || S.relative, zero = (x: number) => (Math.abs(x) < 1e-9 * Math.abs(Number(r[2])) ? 0 : x);
-		scale = { label: S.scale, unit: mode ? '' : S.scaleUnit ?? (S.unit ?? r[3] ?? '').replace('^2', '²'), min: mode ? (S.relative ? 0 : -1) : zero(Number(r[1])), max: mode ? 1 : Number(r[2]), stops: cb.stops.replace(/^linear-gradient\(to right,\s*|\)$/g, '') };
+		scale = { label: S.scale, unit: mode ? '' : S.scaleUnit ?? (S.unit ?? r[3] ?? '').replace('^2', '²'), min: mode ? (S.relative ? 0 : -1) : zero(Number(r[1])) * (S.scaleBy ?? 1), max: mode ? 1 : Number(r[2]) * (S.scaleBy ?? 1), stops: cb.stops.replace(/^linear-gradient\(to right,\s*|\)$/g, '') };
 	}
 	await p.close();
 	return { ...(await encode(name, shots, size, t0, scale, `step ${step}, shape factor ${factor.toPrecision(3)}`, S.crf)), ...(marks.length ? { marks } : {}) };
