@@ -11,6 +11,13 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - The check of a model says when a part of a layer sketch is used up by a difference.
 - Ports inside an absorbing layer of a 3D wave model are refused. A computed port that ends in the field of its line is named, with the size of the error.
 - Curves of evaluated values carry their label in the legend; a long one is shortened, the whole text shows on hover.
+- Piezoelectric solids: sides of a cell that repeat, with a wavevector; absorbing layers; terminals with a phase; stress of a driven solid.
+- Four models on lithium niobate: a surface wave cell with two strips, plate wave cells with two and four phases, and a transducer that sends surface waves one way.
+- Thin 3D slices: a pair of repeating ends can hold everything uniform between them. All three displacements stay, for 4/3 of the unknowns of a 2D model. The one-way transducer uses it, with its motion along the strips. Loads, supports and electrodes that change through the slice are refused before the run.
+- Every driven run with absorbing layers in a solid checks how far the result depends on them. A note says at which frequencies, and by how much.
+- Stress of a driven solid can be limited to chosen components, which saves memory in 3D.
+- Fixed: a 3D plot of a stress at one moment of a vibration was drawn on the shape of another moment, also on mirrored bodies. Mirrored and revolved bodies now keep the deformation scale that the plot states.
+- Fixed: the animation of a vibration mode began where the previous animation had ended. It now begins at the still picture.
 
 ## 0.2.9 - 2026-12-27
 

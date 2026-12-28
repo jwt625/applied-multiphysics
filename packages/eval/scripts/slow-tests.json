@@ -210,6 +210,11 @@
    "seconds": 4.4
   },
   {
+   "file": "packages/physics/test/piezo-layer.test.ts",
+   "name": "shipped transducer, coarse mesh: more than 90 % of the power leaves to one side, to the other with the phases reversed",
+   "seconds": 4.4
+  },
+  {
    "file": "packages/physics/test/photonic-tfln.test.ts",
    "name": "G-EO3 CP-44 Arab Juneghani 2022 device 2: VpiL and n_eff vs the atlas vector solver; measured VpiL informative",
    "seconds": 4.3
@@ -370,6 +375,11 @@
    "seconds": 2.3
   },
   {
+   "file": "packages/physics/test/piezo-layer-faults.test.ts",
+   "name": "a plate near a thickness resonance and an oblique cubic cut, whose layers shape the field while no power runs back: reported; a thicker or milder case is not",
+   "seconds": 2.3
+  },
+  {
    "file": "packages/physics/test/solids-mode-names.test.ts",
    "name": "thin held beam: named after its motion, not a rigid one; oblique rollers leave their free motions at 0 Hz",
    "seconds": 2.2
@@ -410,6 +420,11 @@
    "seconds": 1.9
   },
   {
+   "file": "packages/physics/test/piezo-slice.test.ts",
+   "name": "slice with motion along the strips: the free slice comes to the same, whatever its length and number of cells",
+   "seconds": 1.9
+  },
+  {
    "file": "packages/rt/test/gpu.test.ts",
    "name": "LBM Strouhal DFG 2D-2 at D = 20 cells in 0.295-0.305",
    "seconds": 1.8
@@ -447,6 +462,16 @@
   {
    "file": "packages/spec/test/results.test.ts",
    "name": "op round trip per node type: add, edit, remove, revert, replay; schema_at resolves the type",
+   "seconds": 1.7
+  },
+  {
+   "file": "packages/physics/test/piezo-layer.test.ts",
+   "name": "four phases launch waves to one side, the reversed order to the other; power in = losses + layers",
+   "seconds": 1.7
+  },
+  {
+   "file": "packages/physics/test/piezo-slice.test.ts",
+   "name": "modes of a slice, also with a phase between the sides across it",
    "seconds": 1.7
   },
   {
@@ -615,6 +640,11 @@
    "seconds": 1.1
   },
   {
+   "file": "packages/physics/test/piezo-layer-faults.test.ts",
+   "name": "a layer that leaves the field of an open plate says nothing, one that does not says so",
+   "seconds": 1.1
+  },
+  {
    "file": "packages/physics/test/moisture.test.ts",
    "name": "plate uptake, 2D and 3D, both faces at saturation",
    "seconds": 1
@@ -672,6 +702,16 @@
   {
    "file": "packages/physics/test/em3d-open.test.ts",
    "name": "a dielectric that runs into the matched layer: no reflection, far field refused in a sentence",
+   "seconds": 0.9
+  },
+  {
+   "file": "packages/physics/test/piezo-periodic.test.ts",
+   "name": "plate waves, free and shorted faces: partial waves, both signs of k, doubled cell",
+   "seconds": 0.9
+  },
+  {
+   "file": "packages/physics/test/piezo-layer-faults.test.ts",
+   "name": "a cut whose power runs back into the body is reported, the same crystal turned is not",
    "seconds": 0.9
   },
   {
@@ -822,6 +862,11 @@
   {
    "file": "packages/physics/test/em3d-ports.test.ts",
    "name": "thick inductive window in a guide against mode matching",
+   "seconds": 0.7
+  },
+  {
+   "file": "packages/physics/test/piezo-layer-faults.test.ts",
+   "name": "static field that reaches a layer: reported through the power, on its side walls too; one potential on all electrodes does no harm",
    "seconds": 0.7
   },
   {

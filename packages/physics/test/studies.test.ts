@@ -13,7 +13,7 @@ type Any = any;
 const TYPES = ['stationary', 'time', 'frequency', 'eigen', 'mode', 'bands'];
 // written out here, not read from the code
 const EXPECT: Record<string, string[]> = {
-  heat: ['stationary', 'time', 'frequency'], moisture: ['stationary', 'time'], elastic: ['stationary', 'eigen', 'bands'], electrostatics: ['stationary'],
+  heat: ['stationary', 'time', 'frequency'], moisture: ['stationary', 'time'], elastic: ['stationary', 'eigen', 'bands', 'frequency'], electrostatics: ['stationary'],
   currents: ['stationary'], magnetostatics: ['stationary', 'frequency'], semiconductor: ['stationary'], 'em-modes': ['mode'], emw: ['frequency', 'eigen'],
   'emw-axisym': ['eigen'], 'emw-2d': ['frequency', 'eigen', 'bands'], acoustics: ['frequency', 'eigen'],
 };
@@ -68,9 +68,9 @@ test('one-way couplings: a steady physics is carried by a time or mode study onl
   assert.match(studyUse(s, s.studies[0], 'p1').reason!, /the model has a mode study/); s.studies.push({ id: 'm', type: 'mode', physics: ['p1'] }); assert.equal(studyUse(s, s.studies[0], 'p1').as, 'modes');
 });
 
-test('solved for real: the same bar at rest and refused when driven; a sweep given as the study solves its inner study', async () => {
+test('solved for real: the same bar at rest, driven slowly, and refused in time; a sweep given as the study solves its inner study', async () => {
   const spec: Any = { schema: 'amp-spec/0', id: 's', title: 's', params: { F: { value: 1, unit: 'MPa' } }, geometry: { dim: 2, features: [{ id: 'p', type: 'rect', settings: { size: ['2 m', '1 m'], center: ['1 m', '0.5 m'] } }] },
-    materials: [{ id: 'm', override: { E: '100 GPa', nu: '0', eps_r: '1', sigma: '1 S/m' }, select: ['dom:p'] }],
+    materials: [{ id: 'm', override: { E: '100 GPa', nu: '0', rho: '7800 kg/m^3', eps_r: '1', sigma: '1 S/m' }, select: ['dom:p'] }],
     physics: [{ id: 'a', type: 'elastic', select: ['dom:p'], settings: { model: 'plane-stress' }, bcs: [{ id: 'f', type: 'fixed', select: ['bnd:p.left'] }, { id: 'l', type: 'boundary-load', select: ['bnd:p.right'], settings: { traction: ['F', '0 Pa'] } }] }],
     mesh: { size: { hmax: '0.5 m' } }, studies: [{ id: 'rest', type: 'stationary', physics: ['a'] }, { id: 'sw', type: 'parametric', physics: ['a'], settings: { study: 'rest', sweep: [{ param: 'F', values: ['1 MPa'] }] } },
       { id: 'hz', type: 'frequency', physics: ['a'], settings: { values: ['100 Hz'] } }, { id: 'tr', type: 'time', physics: ['a'], settings: { start: '0 s', stop: '1 s', dt: '0.5 s', method: 'bdf1' } }] };
@@ -78,7 +78,9 @@ test('solved for real: the same bar at rest and refused when driven; a sweep giv
   const at = await run('rest'), sw = await run('sw');
   assert.ok(Math.abs(at.scalars.u_max.value / 2e-5 - 1) < 1e-9, `${at.scalars.u_max.value}`);   // F L / E
   assert.equal(sw.scalars.u_max.value, at.scalars.u_max.value); assert.ok(sw.notes.some((n: string) => /'sw' is a parametric study: this run solves/.test(n)));
-  for (const id of ['hz', 'tr']) { assert.equal(studyReadiness(spec, id).ready, false); await assert.rejects(run(id), /elasticity is solved in stationary, eigen and bands studies/); }
+  const k = 2 * Math.PI * 100 * Math.sqrt(7800 / 1e11), hz = await run('hz');   // a bar driven at its end: u = F tan(k L) / (E k)
+  assert.ok(Math.abs(hz.scalars.u_max.value / ((1e6 * Math.tan(2 * k)) / (1e11 * k)) - 1) < 1e-5, `${hz.scalars.u_max.value}`);
+  assert.equal(studyReadiness(spec, 'tr').ready, false); await assert.rejects(run('tr'), /elasticity is solved in stationary, eigen, bands and frequency studies/);
 });
 
 test('modes inside a stationary study are allowed as before', () => {

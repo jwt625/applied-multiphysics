@@ -69,7 +69,9 @@
 	const W = $derived(p?.wave && p.ask.wave && (isComplex(p.ask.wave) || eigen) ? p.ask.wave : null);
 	const as = $derived(W && live ? drawnAs(W, { phase }) : null);
 	const auto = $derived.by(() => { const m = s.mesh, u = p?.ask.move; return p?.disp && u && m ? bentScale(p, m, solvedCells(s.model.data, m, s.solvedStudy ?? undefined)(u.re)?.cells ?? null) : 0; });
-	const scale = $derived(!p?.disp ? 0 : p.flat ? (typeof dfm?.scale === 'number' && dfm.scale > 0 ? dfm.scale : fixed && span?.scale ? span.scale : auto) : !deformOn ? 0 : (deformUser ?? (fixed && span?.scale ? span.scale : auto)));
+	/** scale stated by the deformation item, else the automatic one */
+	const wanted = $derived(typeof dfm?.scale === 'number' && dfm.scale > 0 ? dfm.scale : fixed && span?.scale ? span.scale : auto);
+	const scale = $derived(!p?.disp ? 0 : p.flat ? wanted : !deformOn ? 0 : (deformUser ?? wanted));
 	/** cos and sin of the instant of the displacement: with the value while it moves, else where it stands still */
 	const csd = $derived.by((): [number, number] => { const t = live && W ? phase + W.phase0 : (p?.ask.move?.phase ?? 0); return [Math.cos(t), Math.sin(t)]; });
 
@@ -165,7 +167,7 @@
 	$effect(() => { stillPhase = p?.disp && p.dispIm && p.ask.move ? p.ask.move.phase - (W?.phase0 ?? 0) : null; });
 	$effect(() => { ready = pic?.key === key ? key : ''; });
 	$effect(() => { errs = err ? [err] : []; });
-	$effect(() => { autoScale = auto; hasDisp = !!p?.disp && !!p.body; });
+	$effect(() => { autoScale = p?.flat ? auto : wanted; hasDisp = !!p?.disp && !!p.body; });
 	$effect(() => { info = [...(p?.notes ?? []), ...(p?.flat && p.disp && scale ? [`deformation x + s ${dfm?.expr ?? ''}, s = ${fmt(scale)}`] : [])]; });
 
 	function hover(q: { x: number; y: number } | null) {

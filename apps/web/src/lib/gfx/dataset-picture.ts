@@ -45,11 +45,13 @@ export function pictureAsk(sol: Solution, step: number, expr: string, shape: Cha
 			}
 		}
 	}
-	const d = deform !== null ? /^\s*(?:([A-Za-z_]\w*)\.)?([A-Za-z_]\w*?)(_re)?\s*$/.exec(deform) : null;
+	const d = deform !== null ? /^\s*(?:([A-Za-z_]\w*)\.)?([A-Za-z_]\w*?)(_re|_im)?\s*$/.exec(deform) : null;
 	let re: FieldData | null = null, im: FieldData | null = null, id: string | undefined, still = 0;
 	if (d) {
-		re = pickStep(all.filter((x) => x.name === d[2]! + (d[3] ?? '') && own(x, d[1]) && x.components > 1), step).field;
+		// the real or the imaginary part of a complex movement: both parts are needed to move it, the still picture shows the one asked for
+		re = pickStep(all.filter((x) => x.name === d[2]! + (d[3] ? '_re' : '') && own(x, d[1]) && x.components > 1), step).field;
 		if (re && d[3]) im = all.find((x) => x.name === `${d[2]}_im` && x.physics === re!.physics && (x.step ?? 0) === (re!.step ?? 0)) ?? null;
+		if (im && d[3] === '_im') still = -Math.PI / 2;
 		if (re) id = pre(re, d[1]);
 	} else if (deform === null && shape.dim === 3) {
 		// a solid body is drawn in its deformed shape, as the solution itself is; a revolved one from the displacement (r, z)
