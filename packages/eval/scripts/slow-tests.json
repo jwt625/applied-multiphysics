@@ -165,6 +165,11 @@
    "seconds": 6
   },
   {
+   "file": "apps/web/test/convergence.test.ts",
+   "name": "mode search with losses and with an absorbing layer: the values beyond those asked for share a curve",
+   "seconds": 5.8
+  },
+  {
    "file": "apps/web/test/mesh-study.test.ts",
    "name": "elasticity: displacement and stress of a pipe under pressure",
    "seconds": 5.2

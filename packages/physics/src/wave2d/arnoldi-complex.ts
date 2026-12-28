@@ -9,6 +9,7 @@ import { FRESH } from '@amp/spec/fresh';
 import { CMat, cmatEig } from '@amp/core/la/dense';
 import { makeFactor, type FactorKind } from '@amp/core/la/ldlt-select';
 import type { SymbolicAnalysis } from '@amp/core/la/types';
+import type { ModeSearch } from '../common/convergence.ts';
 import type { Csr, Cx } from './kernel.ts';
 
 export interface CVec { re: Float64Array; im: Float64Array }
@@ -63,6 +64,8 @@ export interface CArnoldiOptions {
   start?: CVec[]; factor?: FactorKind | null; signal?: AbortSignal;
   /** 1 = unknown whose row of K is zero: M x is held at zero there, which keeps the null vectors of K (lambda = 0) out of the search */
   noNull?: Uint8Array;
+  /** record of the residuals */
+  record?: ModeSearch | null;
 }
 export interface CArnoldiResult { pairs: CEigenPair[]; converged: boolean; basis: number; nPerturbed: number }
 
@@ -115,17 +118,20 @@ export function complexShiftInvert(p: Pencil, o: CArnoldiOptions): CArnoldiResul
     ord = mu.map((_, i) => i).sort((i, j) => cabs(mu[j]!) - cabs(mu[i]!)).slice(0, nw);
     Y = e.vectors as CMat;
     // residual of a Ritz pair: the rows of H below m applied to y
-    converged = ord.every((k) => {
+    const left = (k: number): number => {
       let r2 = 0;
       for (let r = m; r < m + b; r++) {
         const t: Cx = [0, 0];
         for (let c = Math.max(0, m - b); c < m; c++) { const h = H[c]![r]; if (!h) continue; const z = cmul(h, [Y!.re[c * m + k]!, Y!.im[c * m + k]!]); t[0] += z[0]; t[1] += z[1]; }
         r2 += t[0] ** 2 + t[1] ** 2;
       }
-      return Math.sqrt(r2) <= tol * cabs(mu[k]!);
-    });
+      return Math.sqrt(r2);
+    };
+    o.record?.step(m, ord.map((k) => left(k) / cabs(mu[k]!)));
+    converged = ord.every((k) => left(k) <= tol * cabs(mu[k]!));
     if (converged) break;
   }
+  o.record?.end(converged);
   // Ritz vectors, one inverse iteration
   let X = ord.map((k) => { const x: CVec = { re: new Float64Array(n), im: new Float64Array(n) }; for (let c = 0; c < m; c++) caxpy(x, [Y!.re[c * m + k]!, Y!.im[c * m + k]!], V[c]!); return x; });
   V.length = 0;

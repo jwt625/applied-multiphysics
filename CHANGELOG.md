@@ -11,6 +11,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - 3D waves: a warning when the cells of neighbouring layers differ much in height, with what to change, and one when a material ends inside the absorbing layer.
 - Layered 3D bodies can be stacked along x or y, so that the drawing is the side view of the body.
 - Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
+- Convergence of mode searches: vibration, cavity and waveguide modes and bands now draw one curve per mode while they are searched, down to the tolerance, against the number of vectors tried. Beyond 12 modes the others share a curve.
 
 ## 0.2.12 - 2026-12-28
 
