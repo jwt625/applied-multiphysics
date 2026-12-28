@@ -151,7 +151,7 @@
 	const repeat = $derived.by(() => {
 		const b = p?.body, w = p?.wave;
 		if (!three || !b || !w || !live || !W) return null;
-		return { inst: Float32Array.of(0, 0, 0, 1, 0), region: false, edges: three.edges, cuts: [], wave: true, edgeDisp: p!.disp && at3(p!.disp, b.edges), edgeDispIm: p!.dispIm && at3(p!.dispIm, b.edges), surface: { pos: b.pos, val: p!.values, disp: p!.disp, dispIm: p!.dispIm, nrm: b.nrm, wave: w } };
+		return { inst: Float32Array.of(0, 0, 0, 1, 0, 1, 0), region: false, edges: three.edges, cuts: [], wave: true, edgeDisp: p!.disp && at3(p!.disp, b.edges), edgeDispIm: p!.dispIm && at3(p!.dispIm, b.edges), surface: { pos: b.pos, val: p!.values, disp: p!.disp, dispIm: p!.dispIm, nrm: b.nrm, wave: w } };
 	});
 
 	const bar = $derived.by((): Bar | null => {

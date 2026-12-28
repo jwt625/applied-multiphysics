@@ -23,6 +23,8 @@ export class Track {
   readonly curve: ConvergenceCurve;
   /** first point and solve that were not sent yet, or changed since */
   sentPoints = 0; sentSolves = 0;
+  /** the page knows that this curve exists, so that it can keep room for it */
+  told = false;
   private count = 0;
   private rec: Recorder;
   constructor(rec: Recorder, head: Head) {
@@ -87,7 +89,8 @@ export class Recorder {
     const parts: ConvergencePart[] = [];
     this.tracks.forEach((k, index) => {
       const c = k.curve;
-      if (k.sentPoints === c.x.length && k.sentSolves === c.solves.length) return;
+      if (k.told && k.sentPoints === c.x.length && k.sentSolves === c.solves.length) return;
+      k.told = true;
       const { x, y, solves, ...head } = c;
       parts.push({ index, head, from: k.sentPoints, x: x.slice(k.sentPoints), y: y.slice(k.sentPoints), solvesFrom: k.sentSolves, solves: solves.slice(k.sentSolves).map((s) => ({ ...s })) });
       k.sentPoints = c.x.length; k.sentSolves = c.solves.length;
