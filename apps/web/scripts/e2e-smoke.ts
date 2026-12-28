@@ -58,7 +58,8 @@ import { parseArgs, promisify } from 'node:util';
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { parseYaml, units } from '@amp/spec';
 import { inPart, parsePart, type Part } from './e2e-parts.ts';
-import { cardRows, comparedOf, judgeMiss, missesNotSeen, nameOf, shownRow } from '../src/lib/library/compared.ts';
+import { comparedOf, judgeMiss, missesNotSeen, shownRow } from '../src/lib/library/compared.ts';
+import { collect, gradesOfCompared, levelMoved, pct } from '../src/lib/library/grades.ts';
 import { selectEigen } from '../../../packages/eval/src/metrics.ts';
 
 const WEB = new URL('..', import.meta.url).pathname;
@@ -819,14 +820,14 @@ async function checkPanels(b: Browser) {
 			need(gap <= 8, `status text at ${w}, ${id}: ${gap} px between the model name and the next control`);
 		}
 	});
-	// compared with something else than a measurement: every number in the workbench, those outside a limit in the card too
+	// compared with something else than a measurement: every number in the workbench, those furthest off in the card too
 	for (const w of [1440, 390]) await on(w, 'compared', async (p) => {
 		const id = 'tfln-mzm-eo', rows = comparedOf(id)!.rows;
 		await open(p, id);
 		if (w === 390) await p.locator('.mob button').filter({ hasText: 'Compared' }).click();
 		const text = async (sel: string) => (await p.locator(sel).first().innerText({ timeout: 10000 * TS })).replace(/\s+/g, ' ');
 		const tab = await text('table[aria-label="Reference and computed values"]');
-		for (const v of rows.map(shownRow)) for (const x of [v.label, v.reference, v.computed, v.error, v.limit]) need(tab.includes(x), `compared at ${w}: ${x} (${v.label}) is not in the table`);
+		for (const v of rows.map((r) => ({ ...shownRow(r), limit: r.gated ? shownRow(r).limit : '' }))) for (const x of [v.label, v.reference, v.computed, v.error, v.limit]) need(tab.includes(x), `compared at ${w}: ${x} (${v.label}) is not in the table`);
 		const wide = await p.locator('table[aria-label="Reference and computed values"]').evaluate((e) => e.getBoundingClientRect().right - innerWidth);
 		need(wide <= 0.5, `compared at ${w}: the table is ${wide} px wider than the window`);
 		if (w !== 1440) return;
@@ -837,7 +838,7 @@ async function checkPanels(b: Browser) {
 		await p.waitForSelector('.slot:not(.wait)', { state: 'attached', timeout: 60000 * TS });
 		await card.locator('[data-model]').first().hover();
 		const pop = await text('.hc');
-		for (const x of cardRows(id, 'fail')) { const v = shownRow(x); for (const t of [nameOf(x)!, `${v.reference} ${v.unit}`, `${v.computed} ${v.unit}`, `${v.error} %`, v.limit, 'outside limit']) need(pop.includes(t), `compared: ${t} is not in the card`); }
+		for (const g of collect(gradesOfCompared(id))!.worst) { for (const t of [g.label, `${g.reference} ${g.unit}`, `${g.simulated} ${g.unit}`, pct(g.error)]) need(pop.includes(t), `compared: ${t} is not in the card`); }
 	});
 	await on(1440, 'sweep', async (p) => {
 		await open(p, 'kirsch-plate');
@@ -1374,6 +1375,8 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 			const refs = plan.map((p) => compare(p, bs));
 			info.refs = refs;
 			for (const r of refs) {
+				const level = 'value' in r ? levelMoved(id, { case: r.case, metric: r.metric, reference: r.ref, value: r.value }) : null;
+				if (level) fails.push(level);
 				if (!r.gate || r.status === 'skipped') continue;
 				const tag = `${r.case} ${r.metric}`;
 				const oneMesh = r.tol?.after === 'richardson' || r.tol?.after === 'finest' || r.casePending;

@@ -6,7 +6,8 @@
 	import { onMount } from 'svelte';
 	import { fmt } from '../gfx/ticks';
 	import PhysicsChain from '../icons/PhysicsChain.svelte';
-	import type { CatalogEntry } from '../library/catalog';
+	import { resultTag, type CatalogEntry } from '../library/catalog';
+	import LevelTags from '../library/LevelTags.svelte';
 	import { cardAnchor } from '../library/groups';
 	import Tool from '../ui/Tool.svelte';
 	import { modelHref, type BannerItem } from './banner';
@@ -44,7 +45,7 @@
 	<div class="info">
 		<div class="head"><a class="hit" href={modelHref(id, item.pictures[at]!.view)} data-sveltekit-reload>{entry.title}</a><button aria-expanded={details} aria-controls="facts-{id}" onclick={() => (details = !details)}>{details ? 'Picture' : 'Details'}</button></div>
 		<dl>{#each item.values as v (v.label)}<div><dd><b>{fmt(v.value, 4)}</b> {v.unit}</dd><dt>{v.label}</dt></div>{/each}</dl>
-		<div class="ph"><PhysicsChain physics={entry.physics} couplings={entry.couplings} /><span class="dim">{entry.dimension}, {item.run.unknowns.toLocaleString('en-US')} unknowns</span></div>
+		<div class="ph"><PhysicsChain physics={entry.physics} couplings={entry.couplings} /><span class="tags" data-model={id}><LevelTags result={resultTag(entry)} /></span><span class="dim">{entry.dimension}, {item.run.unknowns.toLocaleString('en-US')} unknowns</span></div>
 	</div>
 </div>
 
@@ -71,7 +72,8 @@
 	dd { margin: 0; font: 12px var(--mono); color: var(--ink-2); }
 	b { font-size: 14px; color: var(--ink); }
 	dt { font-size: 11px; line-height: 14px; color: var(--ink-3); }
-	.ph { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 6px 8px; color: var(--ink-2); }
+	.ph { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 6px 8px; color: var(--ink-2); }
+	.tags { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-left: auto; }
 	.dim { color: var(--ink-3); }
 	@media (prefers-reduced-motion: reduce) { .hero { transition: none; } }
 	@media (max-width: 760px) { .head button { height: 32px; padding: 0 12px; } }

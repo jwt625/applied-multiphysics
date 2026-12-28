@@ -52,9 +52,9 @@ test('physics in coupling order; two-way arrows; uncoupled physics side by side;
 	assert.equal(I.physicsInfo('constructor').icon, 'physics');
 });
 
-test('every option of the example filters has an icon', async () => {
+test('every option of the example filters has an icon, or shows its accuracy tag', async () => {
 	const { FILTERS } = await import('../src/lib/library/filters.ts');
-	for (const d of FILTERS) for (const o of d.options) assert.ok(o.icon && I.ICONS.includes(o.icon), `${d.key} ${o.id}`);
+	for (const d of FILTERS) for (const o of d.options) assert.ok(o.icon ? I.ICONS.includes(o.icon) : d.key === 'result' && o.tag, `${d.key} ${o.id}`);
 });
 
 test('every section of the library has a small and a large icon of its own', () => {

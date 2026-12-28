@@ -1,0 +1,99 @@
+# LIB-05: Guided waves of a heavy strip
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-05
+class: b
+title: Guided waves of a heavy strip
+status: unvalidated
+untestable_reason: null
+physics:
+- solid-modal
+dimension: 2D-periodic
+units: SI
+references:
+- id: f_0
+  quantity: Frequency, mode 1
+  metric_id: f_0
+  value: 890647247.4034781
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: frequency equation of a layer between two layers
+    locator: frequency equation of a layer between two layers
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: f_0
+- id: f_1
+  quantity: Frequency, mode 2
+  metric_id: f_1
+  value: 1115795195.4651928
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: frequency equation of a layer between two layers
+    locator: frequency equation of a layer between two layers
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: f_1
+- id: f_2
+  quantity: Frequency, mode 3
+  metric_id: f_2
+  value: 1522774093.6572573
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: frequency equation of a layer between two layers
+    locator: frequency equation of a layer between two layers
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: f_2
+- id: f_3
+  quantity: Frequency, mode 4
+  metric_id: f_3
+  value: 1767124787.806511
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: frequency equation of a layer between two layers
+    locator: frequency equation of a layer between two layers
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: f_3
+reference_results: []
+spec:
+  sim: sims/slow-strip-guided-waves.yaml
+  study: modes
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

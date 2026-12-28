@@ -33,7 +33,7 @@ test('README: number of models, cases, papers and measured values', () => {
 	has(`| ${cat.LISTED_ENTRIES.filter((e) => inRecords.has(e.id)).length} models compared with measurements from ${new Set(records.map((r) => r.citation)).size} published papers |`);
 	const n = Object.fromEntries((['a', 'b', 'c'] as const).map((k) => [k, files(`eval/cases/${k}/`, '.yaml').length])) as Record<'a' | 'b' | 'c', number>;
 	has(`: ${n.a + n.b + n.c} cases.`);
-	has(`| a | ${n.a} |`); has(`| b | ${n.b} | published papers, ${records.length} of them the measured examples |`); has(`| c | ${n.c} |`);
+	has(`| a | ${n.a} |`); has(`| b | ${n.b} | published papers, ${records.length} of them the measured examples; ${files('eval/cases/b/', '.yaml').filter((f) => /(^|\/)LIB-/.test(f)).length} comparisons made for library models, mostly with formulas |`); has(`| c | ${n.c} |`);
 	// one value solved with two sets of crystal constants counts once, as on the dashboard
 	const count: Record<string, number> = {};
 	for (const r of records) for (const p of pointsOf(r.targets)) if (p[0]!.gated) {

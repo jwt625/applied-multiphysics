@@ -66,11 +66,10 @@ export const DIMENSIONS: Readonly<Record<'2D' | 'axisym' | '3D', { icon: IconNam
 };
 
 /** Icon of each option of the example filters (library/filters.ts): category, dimension, example type, result */
-export const FILTER_ICONS: Readonly<Record<'physics' | 'dim' | 'type' | 'result', Readonly<Record<string, IconName>>>> = {
+export const FILTER_ICONS: Readonly<Record<'physics' | 'dim' | 'type', Readonly<Record<string, IconName>>>> = {
 	physics: { multiphysics: 'multiphysics', packaging: 'packaging', heat: 'heat', structural: 'elastic', 'em-static': 'electrostatics', semiconductor: 'semiconductor', rf: 'rf', optics: 'em-modes', acoustics: 'acoustics', 'fluids-rt': 'fluids' },
 	dim: { '2d': 'dim-2d', axisym: 'dim-axisym', '3d': 'dim-3d' },
 	type: { measured: 'measured', benchmark: 'benchmark', textbook: 'textbook', analytic: 'analytic', 'paper-sim': 'paper-sim', solver: 'solver', none: 'no-reference' },
-	result: { pass: 'passed', fail: 'missed', info: 'not-graded', pending: 'pending', error: 'run-error', 'not-run': 'not-compared' },
 };
 
 /** Icon of a section of the library, before its name in the tree (svg/) and large before its title (sections/, same name) */
