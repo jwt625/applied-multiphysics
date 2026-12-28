@@ -22,7 +22,7 @@
 	type Map = { range: { min: number; max: number }; cm: ColormapName; scale: ScaleMode; both: boolean; logOk: boolean };
 	type Bar = { min: number; max: number; label: string; unit: string; cm: ColormapName; scale: ScaleMode; note: string; levels: number[] };
 	let { s, data, g, base, step, eigen, phase, live, span, fixed, mapping, rule, reverse, wire, domains, colors, lu, axes, topH, fitKey, clipOf, open, parallel, deformOn, deformUser, Canvas3D, onframe,
-		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false), stillPhase = $bindable(null), near = null, padTop = 0 }: {
+		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false), stillPhase = $bindable(null), solid = $bindable(null), near = null, padTop = 0, bodies = null, triad = true }: {
 		s: Session; /** the model that has the dataset and the plot */ data: unknown; g: PlotGroup; /** the item that sets the colours */ base: PlotItem; step: number | 'last' | undefined; eigen: boolean;
 		/** the instant of a running period, else null */
 		phase: number; live: boolean;
@@ -31,6 +31,7 @@
 		mapping: (lo: number, hi: number) => Map; rule: RangeRule; reverse: boolean; wire: boolean; domains: Array<{ id: string }>; colors: string[]; lu: { unit: string; f: number }; axes: 'axes' | 'scale' | 'none';
 		topH: number; padTop?: number; fitKey: number; clipOf: (half: readonly number[]) => { n: [number, number, number]; d: number } | null; /** a full turn is drawn without its last quarter */ open: boolean; parallel: boolean;
 		deformOn: boolean; deformUser: number | null; Canvas3D: typeof import('./Canvas3D.svelte').default | null; onframe: (ms: number) => void;
+		/** 1 per domain that is drawn; null: all, undefined: not known yet */ bodies?: Uint8Array | null | undefined; triad?: boolean; /** middle and half size of the body on the screen, of plot `id` */ solid?: { id: string; c0: readonly number[]; half: readonly number[] } | null;
 		cb?: Bar | null; map?: Map | null; unit?: string; nat?: { lo: number; hi: number } | null; moves?: boolean;
 		/** the step whose picture is on the screen ('' = none yet) */
 		ready?: string; info?: string[]; errs?: string[]; probe?: { x: number; y: number; v: number | null; dom: string } | null; autoScale?: number; hasDisp?: boolean;
@@ -44,20 +45,20 @@
 	const contour = $derived(items.find((i) => i.type === 'contour' && (i === base || i.expr === base.expr)) ?? null);
 	const surface = $derived(base.type !== 'contour');
 	const params = $derived([...(s.activeParams ?? new Map())].map(([k, v]) => `${k}=${(v as { si?: number }).si}`).join(','));
-	const key = $derived(JSON.stringify([s.solution?.run.startedAt, s.solution?.meshHash, g.id, g.data, base.expr, base.unit, dfm?.expr ?? null, step ?? null, open && shape.revolved, params, (data as { results?: { datasets?: unknown } } | null)?.results?.datasets]));
+	const key = $derived(JSON.stringify([s.solution?.run.startedAt, s.solution?.meshHash, g.id, g.data, base.expr, base.unit, dfm?.expr ?? null, step ?? null, open && shape.revolved, bodies ? [...bodies] : null, params, (data as { results?: { datasets?: unknown } } | null)?.results?.datasets]));
 	let pic = $state.raw<{ key: string; group: string; p: Picture } | null>(null);
 	let err = $state('');
 	let tok = 0;
 	$effect(() => {
-		const k = key, so = s.solution, d = data, b = base, grp = g, sh = shape, st = step, cut = open && shape.revolved, deform = typeof dfm?.expr === 'string' ? dfm.expr : null, eig = eigen;
-		if (!so || pic?.key === k) return;
+		const k = key, so = s.solution, d = data, b = base, grp = g, sh = shape, st = step, cut = open && shape.revolved, deform = typeof dfm?.expr === 'string' ? dfm.expr : null, eig = eigen, doms = bodies;
+		if (!so || doms === undefined || pic?.key === k) return;
 		const t = ++tok;
 		void (async () => {
 			const run = await runOf(s);
 			if (!run || t !== tok) return;
 			const at = typeof st === 'number' ? st : so.steps ? so.steps.values.length - 1 : 0;
 			const ask = pictureAsk(so, at, String(b.expr), sh, physicsOf(d, s.solvedStudy).map((p) => String(p.id ?? '')), eig, deform);
-			const v = await resultsClient(s.post).datasetValues(d, String(grp.data), String(b.expr), run, { ...(b.unit ? { unit: String(b.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(ask.more.length ? { more: ask.more } : {}), ...(cut ? { open: true } : {}) });
+			const v = await resultsClient(s.post).datasetValues(d, String(grp.data), String(b.expr), run, { ...(b.unit ? { unit: String(b.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(ask.more.length ? { more: ask.more } : {}), ...(cut ? { open: true } : {}), ...(doms ? { bodies: doms } : {}) });
 			if (t !== tok || s.solution !== so) return;
 			const p = pictureOf(v, ask, { label: String(b.label ?? b.expr), expr: String(b.expr), eigen: eig, axisym: sh.axisym });
 			if ('error' in p) { pic = null; err = `${b.id}: ${p.error}`; return; }
@@ -160,6 +161,7 @@
 		return { ...mp.range, label: live && W ? waveLabel(W) : p.label, unit: p.unit, cm: mp.cm, scale: mp.scale, note, levels };
 	});
 	$effect(() => { cb = bar; });
+	$effect(() => { solid = p?.body ? { id: g.id, c0: p.body.c0, half: p.body.half } : null; });
 	$effect(() => { map = mp; });
 	$effect(() => { unit = p?.unit ?? ''; });
 	$effect(() => { nat = range; });
@@ -182,7 +184,7 @@
 {#if p?.flat}
 	<Canvas2D {layers} {strokes} lines={strokes ? null : p.flat.lines} bbox={box2} frameKey={`${p.id}:${p.flat.box.map((x) => x.toPrecision(5)).join()}:${scale > 0}`} toolbar={topH} {fitKey} onhover={hover} {onframe} {axes} axesBox={box2} axisNames={p.flat.axes} {lu} />
 {:else if three && p?.body && Canvas3D && mp}
-	<Canvas3D toolbar={topH} {padTop} surface={three.surface} edges={three.edges} edgeDisp={three.ed} {repeat} instant={repeat && as ? { mode: as.mode, cs: as.cs, csd } : null} colormap={mp.cm} {reverse} origin={p.body.c0} range={mp.range} logScale={mp.scale === 'log'} deform={scale} clip={clipOf(p.body.half)} {parallel} half={frame ?? p.body.half} {fitKey} {onframe} />
+	<Canvas3D toolbar={topH} {padTop} surface={three.surface} edges={three.edges} edgeDisp={three.ed} {repeat} instant={repeat && as ? { mode: as.mode, cs: as.cs, csd } : null} colormap={mp.cm} {reverse} origin={p.body.c0} range={mp.range} logScale={mp.scale === 'log'} deform={scale} clip={clipOf(p.body.half)} {parallel} {triad} half={frame ?? p.body.half} {fitKey} {onframe} />
 {:else if !err}
 	<div class="empty dim">Reading the dataset...</div>
 {/if}

@@ -13,6 +13,7 @@ import { cellMask, nCells, nNodes } from '../src/common/mesh.ts';
 import { cubicT4, azimuthalAverage, axisymD, asym, rotateZ, t4 } from '../src/optomech/tensors.ts';
 import { toTri3, interfaceEdges, movingBoundaryIntegral, opticalEnergy, traceStrainCellMean, HBAR } from '../src/optomech/axisym.ts';
 import { loadSim, prepare, run, sv } from './mom-common.ts';
+import { solveSteps } from '../src/index.ts';
 
 const rel = (a: number, b: number) => Math.abs(a / b - 1);
 
@@ -156,4 +157,15 @@ test('optomechanical readiness and output layout', async () => {
   assert.ok(sol.fields.filter((f) => f.name === 'E_rphiz').every((f) => f.physics === 'opt' && f.step! < 4));
   assert.ok(sol.fields.filter((f) => f.name === 'u').every((f) => f.physics === 'mech' && f.step! >= 4));
   assert.ok(sol.normalization?.includes('max |u|'));
+});
+
+test('the solver steps of the study: two mode searches and the rates, each with the settings it uses', () => {
+  const s = solveSteps(loadSim('gaas-microdisk-om') as Spec, 'eig');
+  assert.deepEqual(s.map((x) => [x.id, x.label, x.physics]), [['opt', 'Optical modes', ['opt']], ['mech', 'Mechanical modes', ['mech']], ['om', 'Coupling rates', ['mech', 'opt']]]);
+  assert.deepEqual(s[0]!.settings, [{ kind: 'coupling', id: 'om', keys: ['optical'] }, { kind: 'physics', id: 'opt' }]);
+  assert.deepEqual(s[2]!.settings, [{ kind: 'coupling', id: 'om', keys: ['photoelastic'] }]);
+  // one after the other, with the coupling that feeds it; a single physics is one step
+  const heat = solveSteps(loadSim('hot-arm-actuator') as Spec, 'std1');
+  assert.deepEqual(heat.map((x) => x.id), ['ec', 'ht', 'solid']);
+  assert.deepEqual(heat[2]!.settings.map((x) => [x.kind, x.id]), [['physics', 'solid'], ['coupling', 'th2sm']]);
 });

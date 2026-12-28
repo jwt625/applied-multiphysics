@@ -87,11 +87,23 @@ results:
   plots:
     - id: T_map
       type: plot3d
+      label: "Temperature, on the bent shape (movement drawn 35 times larger)"
       data: sol_std1
+      view: {camera: {from: [-0.5, -0.8, 1.1], zoom: 1.32, at: [0.51, 0.5, 0.5]}, axes: false}
       items:
         - {id: T_surf, type: surface, expr: ht.T, unit: K}
+        - {id: T_bend, type: deformation, expr: solid.u, scale: 35}
+    - id: J_map
+      type: plot3d
+      label: "Current density, on the bent shape (movement drawn 35 times larger)"
+      data: sol_std1
+      view: {camera: {from: [-0.5, -0.8, 1.1], zoom: 1.32, at: [0.51, 0.5, 0.5]}, axes: false}
+      items:
+        - {id: J_surf, type: surface, expr: "sqrt(ec.J.x^2 + ec.J.y^2 + ec.J.z^2)", unit: A/mm^2}
+        - {id: J_bend, type: deformation, expr: solid.u, scale: 35}
     - id: u_map
       type: plot3d
+      label: Movement
       data: sol_std1
       items:
         - {id: u_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: um}

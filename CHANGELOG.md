@@ -5,6 +5,12 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Examples page: a click on one of the large pictures and one press on Compute now lead to that picture in the workbench: the same study, field, bodies, view and colours, and it moves as the picture does. Each large picture is a saved plot of its model with a plain name.
+- A study that solves several physics shows its solver steps in the model tree, such as optical modes, mechanical modes and coupling rates of the GaAs microdisk. Each step opens its own settings, and the progress list has the same names.
+- New saved plots: the mechanical breathing mode of the GaAs microdisk and its light on the whole disk, the potential of the lithium niobate block, the current in the hot-arm actuator, the temperature under the dies of the package, and coil, egg, disk cavity and beam as whole bodies.
+- On a phone the picture opens by itself once a solve is done.
+- Animation: "Turn the view" swings the camera around any 3D picture. A link remembers what was playing.
+- 3D plots of a revolved cross-section can keep a camera and show only some of the bodies.
 - Play views: an "i" beside the title says what is modelled: sizes, every boundary condition with its present value, material, where the main number is read and what it is compared with. A condition under the pointer is marked in flat models. The conditions also stand beside their edges and can be switched off.
 - Heat-spreading plate: each edge can be held at a temperature, cooled by air or insulated, and a part of the bottom edge can be heated on its own, with both ends draggable. The heat through every edge is listed. Six settings to start from.
 - Cylindrical cavity: radius and height change independently. Modes have their names, the chosen one is followed when their order changes, and a chart shows all of them over the height. The full section is drawn.

@@ -27,7 +27,7 @@
 		<span class="sl"><Slider min={0} max={Math.max(1, n - 1)} step={1} value={frame} label="Frame" tip="Frame of the sequence" oninput={(v) => onframe(Math.round(v))} /></span>
 		<span class="v mono">{kind.frames[frame]?.label ?? ''} ({frame + 1}/{n})</span>
 	{:else}
-		<span class="sl"><Slider min={0} max={360} step={1} value={deg} label="Phase" tip={kind.id === 'load' ? 'Load: 0 at 0°, full at 180°' : 'Phase φ = ωt, degrees'} oninput={(v) => onphase((v * Math.PI) / 180)} /></span>
+		<span class="sl"><Slider min={0} max={360} step={1} value={deg} label="Phase" tip={kind.id === 'load' ? 'Load: 0 at 0°, full at 180°' : kind.id === 'turn' ? 'Place in the swing: the saved view at 0° and 180°' : 'Phase φ = ωt, degrees'} oninput={(v) => onphase((v * Math.PI) / 180)} /></span>
 		<span class="v mono" class:ph={true}>{kind.id === 'load' ? `${Math.round(50 * (1 - Math.cos(phase)))} %` : `${deg}°`}</span>
 	{/if}
 	<select value={speed} disabled={busy} aria-label="Speed" data-tip={kind.frames ? 'Speed: x1 is 4 frames per second' : 'Speed: x1 is a period in 2 s'} onchange={(e) => onspeed(Number((e.currentTarget as HTMLSelectElement).value))}>

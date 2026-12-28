@@ -37,7 +37,7 @@
 
 <div class="hero card" id={cardAnchor(id)} class:marked class:top={shape === 'top'} class:flat={shape === 'flat'} style:grid-column={shape === 'top' ? '1 / -1' : `span ${span}`} style:grid-row="span {rows}" bind:this={box} role="group" aria-label={entry.title} onpointerenter={(e) => (over = e.pointerType !== 'touch')} onpointerleave={() => (over = false)} onfocusin={(e) => (focus = (e.target as Element).matches(':focus-visible'))} onfocusout={() => (focus = false)}>
 	<div class="info">
-		<div class="head"><a class="hit" href={modelHref(id, item.pictures[at]!.view)} data-sveltekit-reload>{entry.title}</a><button aria-expanded={details} aria-controls="facts-{id}" onclick={() => (details = !details)}>{details ? 'Picture' : 'Details'}</button></div>
+		<div class="head"><a class="hit" href={modelHref(id, item.pictures[at]!)} data-sveltekit-reload>{entry.title}</a><button aria-expanded={details} aria-controls="facts-{id}" onclick={() => (details = !details)}>{details ? 'Picture' : 'Details'}</button></div>
 		<dl>{#each item.values as v (v.label)}<div><dd><b>{fmt(v.value, 4)}</b> {v.unit}</dd><dt>{v.label}</dt></div>{/each}</dl>
 		<div class="ph"><PhysicsChain names physics={entry.physics} couplings={entry.couplings} /><span class="tags" data-model={id}><LevelTags result={resultTag(entry)} /></span><span class="dim">{entry.dimension}, {item.run.unknowns.toLocaleString('en-US')} unknowns</span></div>
 	</div>
