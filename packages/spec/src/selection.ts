@@ -43,7 +43,7 @@ export function checkSelections(spec: Spec, geometry?: BuiltGeometry | null): Sp
   for (const { path, ids } of selectionsOf(spec)) {
     ids.forEach((id, j) => {
       const p = parseEntityId(id);
-      if (!p) { out.push(issue([...path, j], 'invalid_format', `not an entity id: '${id}'`)); return; }
+      if (!p) { out.push(issue([...path, j], 'invalid_format', `'${id}' names no part of the geometry; names look like bnd:rect1.top`)); return; }
       const r = geometry.resolve(geometry.table, ENTITY_LIST[p.kind], [id]);
       if (r.unknown.length || !r.indices.length) out.push(issue([...path, j], 'unknown_entity', `geometry has no entity '${id}'`));
     });

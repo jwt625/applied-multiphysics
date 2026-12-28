@@ -1,6 +1,6 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
-	// COMSOL-grade workbench (DevLog-011 s.1.4): toolbar / [Model Builder | Settings (Form, YAML) | Graphics] / bottom
+	// The workbench (DevLog-011 s.1.4): toolbar / [Model Builder | Settings (Form, YAML) | Graphics] / bottom
 	// tabs. Pane sizes persist (try/catch). Grid tracks use minmax(0, ...) so panels scroll inside and the canvas only
 	// changes size when a splitter or the window does.
 	// DevLog-020: every pane edge is a splitter (tree, settings, agent, bottom; graphics takes the rest), clamped to
@@ -23,7 +23,6 @@
 	import { Session, studiesOf } from './session.svelte';
 	import { SchemaWalker } from '../schema/form';
 	import { buildTree, findNode } from '../state/tree';
-	import { decodeShare } from '../state/diff';
 	import { appLog } from '../state/log.svelte';
 	import { fmtMs } from '../gfx/ticks';
 	import { withViewCode } from '../gfx/view-link';
@@ -72,6 +71,8 @@
 	import NewTool from '../own/NewTool.svelte';
 	import OwnList from '../own/OwnList.svelte';
 	import OwnBar from '../own/OwnBar.svelte';
+	import { drafts, shortHash } from '../own/drafts.svelte';
+	import { followLinks } from '../own/follow-link';
 	import OwnGone from '../own/OwnGone.svelte';
 	import { firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotUnsolved, plotWaited } from '../state/study-results';
 
@@ -208,6 +209,9 @@
 		panes.restore(window.innerWidth < SETTINGS_FROM ? ['settings'] : []);
 		folds.restore();
 		let alive = true, stopOwn = () => {};
+		const stopLinks = followLinks({ carried, share }, () => s?.model);
+		const ask = (e: BeforeUnloadEvent) => { if (drafts.unkept && !own.leaving) e.preventDefault(); };
+		addEventListener('beforeunload', ask);
 		void (async () => {
 			try {
 				const t0 = performance.now();
@@ -225,10 +229,13 @@
 				if (!alive) { stopOwn(); return sess.dispose(); }
 				walker = new SchemaWalker(specJsonSchema(reg) as Record<string, unknown>);
 				appLog.info(`opened ${simId || 'your model'} (${text.length} B) with ${source} in ${fmtMs(performance.now() - t0)}`);
-				if (share) {
-					try { await sess.model.apply(decodeShare(share), 'from share URL'); appLog.info('applied the shared spec diff'); }
-					catch (e) { appLog.error(`share URL: ${(e as Error).message}`); }
+				if (!mine) {
+					const again = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+					const r = await drafts.follow(sess.model, `${simId}${share ? `#${shortHash(share)}` : ''}`, share, again === 'reload' || again === 'back_forward');
+					stopOwn = r.stop;
+					if (r.error) appLog.error(`the edits in the address or of before the reload: ${r.error}`);
 				}
+				if (!alive) { stopOwn(); return sess.dispose(); }
 				// checked against measured data: the comparison is the first bottom tab, records load after the model shows
 				const cases = [...new Set([...pairedCases(text), ...(CATALOG.find((e) => e.id === simId)?.evalCases ?? [])])].filter(isMeasuredCase);
 				if (cases.length) { sess.study ??= openingStudy(sess.model.data); records = null; bottomTab = 'measured'; void Promise.all(cases.map(loadRecord)).then((r) => (records = r)); }
@@ -251,7 +258,7 @@
 				get plots() { return { plot2d, plot1d, pane, split, editLine, dragMs, plotMs, plotSeq }; }, showPlot, setSplit: (v: boolean) => (split = v), select: (p: string) => treeSelect(p),
 				gate7: () => new Promise((res) => { const w = new Worker(new URL('../results/plot-gate7.worker.ts', import.meta.url), { type: 'module', name: 'amp-gate7' }); w.onmessage = (e) => { res(e.data); w.terminate(); }; w.onerror = (e) => { res({ ok: false, error: e.message }); w.terminate(); }; w.postMessage('run'); })
 			};
-		return () => { alive = false; window.removeEventListener('keydown', key); stopOwn(); s?.dispose(); };
+		return () => { alive = false; window.removeEventListener('keydown', key); removeEventListener('beforeunload', ask); stopLinks(); stopOwn(); s?.dispose(); };
 	});
 
 	const tree = $derived(s ? buildTree(s.model.data, s.model.parsed?.issues ?? []) : []);
@@ -469,6 +476,7 @@
 		if (!own.mine && s?.model.sharePatch().length) history.replaceState(history.state, '', shareLink());
 		location.href = 'id' in at ? `?own=${encodeURIComponent(at.id)}` : `?new=${Date.now()}#m=${encodeText(at.text)}`;
 	}
+	$effect(() => { const at = own.id ? `own:${own.id}` : carried ? `m:${shortHash(carried)}` : simId; if (s) untrack(() => drafts.open(at)); });
 	const ownTitle = $derived.by(() => {
 		const d = own.mine ? (s?.model.data as { title?: string; physics?: Array<{ id: string; type: string }>; couplings?: Array<{ type: string; from: string; to: string }> } | null) : null;
 		if (!d) return null;
@@ -540,7 +548,7 @@
 			<section class="pane settings" class:shut={shut.settings} class:mshow={mobilePane === 'settings'} aria-label="Settings">
 				<PaneHead name="Settings" ontoggle={() => flip('settings', 'Settings')}>
 					<button class:on={settingsTab === 'form'} onclick={() => (settingsTab = 'form')}>Settings</button>
-					<button class:on={settingsTab === 'yaml'} onclick={() => (settingsTab = 'yaml')} data-tip="Model file as text">YAML</button>
+					<button class:on={settingsTab === 'yaml'} onclick={() => (settingsTab = 'yaml')} data-tip={drafts.yaml ? 'Model file as text; a typed text is not applied yet' : 'Model file as text'}>YAML{drafts.yaml ? ' (draft)' : ''}</button>
 					<span class="folds"><Tool icon="expand" name="Expand all" kind="bare" no={settingsTab === 'form' ? '' : 'Settings tab only'} onclick={() => folds.setAll(true)} /><Tool icon="collapse" name="Collapse all" kind="bare" no={settingsTab === 'form' ? '' : 'Settings tab only'} onclick={() => folds.setAll(false)} /></span>
 				</PaneHead>
 				<div class="pb">

@@ -222,7 +222,7 @@ export function selection(kinds: readonly EntityKind[] = ENTITY_KINDS): z.ZodTyp
   const key = kinds.join(',');
   const hit = selCache.get(key);
   if (hit) return hit;
-  const s = z.array(z.string().regex(ENTITY_ID, { message: 'entity id: <dom|bnd|edg|pnt>:<feature>(.<sub>)*(#k), e.g. bnd:rect1.top' }))
+  const s = z.array(z.string().regex(ENTITY_ID, { error: (i) => `'${String(i.input)}' names no part of the geometry; names look like bnd:rect1.top (dom: body, bnd: side, edg: edge, pnt: point)` }))
     .min(1)
     .superRefine((ids, ctx) => {
       const seen = new Set<string>();

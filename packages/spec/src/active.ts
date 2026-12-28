@@ -73,6 +73,18 @@ export function disabledIds(data: unknown): Set<string> {
   return out;
 }
 
+/** Features, and conditions of the physics that study `id` solves (none: the first), that are switched off: the visitor's choice, to be said beside the result. */
+export function switchedOff(data: unknown, id?: string): string[] {
+  if (!isObj(data)) return [];
+  const { physics } = readBy(data, id);
+  return disabled(data).flatMap((d) => {
+    const at = (n: number) => d.at.slice(0, n).reduce<unknown>((v, k) => (v as Record<PathKey, unknown>)[k], data);
+    const e = (at(d.at.length) as unknown[])[d.index], p = d.at[0] === 'physics' ? at(2) : null;
+    if (!isObj(p)) return [`shape ${name(e, d.index)}`];
+    return typeof p.id === 'string' && physics.has(p.id) ? [`condition ${name(e, d.index)} of ${p.id}`] : [];
+  });
+}
+
 /** Keys in `activeData(data)` -> keys in `data`. */
 export function originalKeys(data: unknown, keys: readonly PathKey[]): PathKey[] {
   const drops = disabled(data);

@@ -24,9 +24,13 @@ const val = (t: string, name: string) => new RegExp(`${name}: ([^,}\\n]+)`).exec
 const idOf = (p: Page) => new URL(p.url()).searchParams.get('own') ?? '';
 const shot = (p: Page, n: string) => (out ? p.screenshot({ path: `${out}/keep-${n}.png` }) : null);
 const asked: string[] = [];
+/** answer the next questions with no */
+let stay = false;
+const bar = (p: Page) => p.locator('.bar[role]').innerText({ timeout: 4000 }).then((x) => x.replace(/\n+/g, ' | '), () => '');
+const link = (t: string) => `?shared#m=${Buffer.from(t).toString('base64url')}`;
 async function page(ctx: BrowserContext, path: string, wait = true): Promise<Page> {
 	const p = await ctx.newPage();
-	p.on('dialog', (d) => { asked.push(d.type()); void d.accept().catch(() => {}); });
+	p.on('dialog', (d) => { asked.push(d.type()); void (stay ? d.dismiss() : d.accept()).catch(() => {}); });
 	p.on('pageerror', (e) => say(false, 'page error', String(e.stack).slice(0, 300)));
 	await p.goto(`${origin}/workbench${path}`);
 	if (wait) await ready(p);
@@ -141,9 +145,9 @@ const context = () => browser.newContext({ viewport: { width: 1440, height: 900 
 	say(idOf(f) !== '' && (await text(f)) === saved, 'a downloaded file opens as a model of its own');
 	await f.close();
 	const g = await page(ctx, `?own=${id}`);
-	const link = await g.evaluate(async () => { let u = ''; navigator.clipboard.writeText = async (x: string) => { u = x; }; (document.querySelector('button[aria-label^="Share"]') as HTMLElement).click(); await new Promise((r) => setTimeout(r, 300)); return u; });
-	const other = await context(), h = await page(other, link.slice(link.indexOf('?')));
-	say((await text(h)) === (await text(g)) && idOf(h) === '', 'a link opens the model in another browser and is not kept yet', `${link.length} characters`);
+	const shared = await g.evaluate(async () => { let u = ''; navigator.clipboard.writeText = async (x: string) => { u = x; }; (document.querySelector('button[aria-label^="Share"]') as HTMLElement).click(); await new Promise((r) => setTimeout(r, 300)); return u; });
+	const other = await context(), h = await page(other, shared.slice(shared.indexOf('?')));
+	say((await text(h)) === (await text(g)) && idOf(h) === '', 'a link opens the model in another browser and is not kept yet', `${shared.length} characters`);
 	await h.locator('[role=tree] [data-row="/params"] .lab').click(); await param(h, 'mine', '1 mm'); await h.waitForTimeout(400);
 	say(idOf(h) !== '' && /mine/.test(await again(other, idOf(h))), 'from the first change on it is kept');
 	await other.close(); await ctx.close();
@@ -187,6 +191,98 @@ const context = () => browser.newContext({ viewport: { width: 1440, height: 900 
 	const s = await q.locator('.bar[role]').innerText().catch(() => ''); await shot(q, 'blocked');
 	say(/^Not saved/.test(s) && (await q.locator('[role=tree]').count()) > 0, 'storage blocked: the new model opens and the page says it is not saved', s.replace(/\n+/g, ' | '));
 	await no.close();
+}
+{ // ---- deleted in another tab: what is open is the last copy
+	const ctx = await context(), p = await fresh(ctx, 'Last'), id = idOf(p), t = await text(p), q = await page(ctx, '?sim=kirsch-plate');
+	await q.locator('button').filter({ hasText: /Kirsch|hole/i }).first().click(); await q.waitForTimeout(400);
+	const r = q.locator('.own .r').first(); await r.getByRole('button', { name: /^Delete/ }).click(); await r.getByRole('button', { name: 'Delete', exact: true }).click(); await p.waitForTimeout(400);
+	const m = await bar(p); await shot(p, 'deleted-elsewhere');
+	say(/deleted in another tab/.test(m) && /Keep it/.test(m), 'deleted in another tab: said, and offered to keep', m);
+	const n = asked.length; stay = true;
+	await p.evaluate(() => location.reload()); await p.waitForTimeout(1000); stay = false;
+	say(asked.length > n && (await text(p)) === t, 'a reload of the last copy asks first, and No keeps it');
+	await p.getByRole('button', { name: 'Keep it' }).click(); await p.waitForTimeout(300);
+	say(idOf(p) !== '' && idOf(p) !== id && (await again(ctx, idOf(p))) === t, 'kept again', await bar(p));
+	// changed in one tab, deleted right before the other state is asked for
+	const w = await page(ctx, `?own=${idOf(p)}`); await w.locator('[role=tree] [data-row="/params"] .lab').click(); await param(w, 'two', '1 mm'); await p.waitForTimeout(300);
+	await p.evaluate((k) => localStorage.removeItem(`amp-own:${k}`), idOf(p));
+	await p.getByRole('button', { name: 'Show the other state' }).click(); await p.waitForTimeout(500);
+	say((await text(p)) === t && /last copy/.test(await bar(p)), 'the open state is never replaced by nothing', await bar(p));
+	await ctx.close();
+}
+
+{ // ---- a second link in the same tab
+	const T = (id: string, k = '') => `schema: amp-spec/0\nid: ${id}\ntitle: ${id}\n${k}geometry:\n  dim: 2\n  features: []\nmaterials: []\nphysics: []\n`;
+	const ctx = await context(), p = await page(ctx, link(T('one')));
+	const go = async (h: string, title: string, q = p) => { await q.evaluate((x) => { location.href = x; }, h); await q.waitForFunction((x) => (window as any).__ampWorkbench?.session?.model.data?.title === x, title, { timeout: 15000 }).catch(() => {}); return q.evaluate(() => (window as any).__ampWorkbench.session.model.data.title); };
+	say((await go(link(T('two')), 'two')) === 'two', 'a second link in the same tab opens its model');
+	await p.locator('[role=tree] [data-row="/params"] .lab').click(); await param(p, 'mine', '1 mm'); await p.waitForTimeout(300);
+	const id = idOf(p); say((await go(link(T('three')), 'three')) === 'three' && /mine/.test(await again(ctx, id)), 'an edited model stays under Yours when the next link opens');
+	await ctx.close();
+	const no = await context(); await no.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }); });
+	const q = await page(no, link(T('one'))); await q.locator('[role=tree] [data-row="/params"] .lab').click(); await param(q, 'mine', '1 mm');
+	const n = asked.length; stay = true; await go(link(T('two')), 'two', q); stay = false;
+	say(asked.length === n + 1 && /mine/.test(await text(q)) && q.url().endsWith(link(T('one'))), 'edits that are kept nowhere: asked, No keeps the model and its address');
+	say((await go(link(T('two')), 'two', q)) === 'two', 'and Yes opens the link');
+	await no.close();
+}
+
+{ // ---- a typed YAML text and the edits of a library model over a reload
+	const ctx = await context(), p = await page(ctx, '?sim=kirsch-plate'), yaml = p.locator('.settings button', { hasText: 'YAML' });
+	await yaml.click(); const area = p.locator('.y textarea'), was = await area.inputValue(); await area.fill(`${was}# typed\n`);
+	await p.reload(); await ready(p); say(/draft/.test(await yaml.innerText()), 'the YAML tab says that it holds a draft after a reload', await yaml.innerText());
+	await yaml.click(); say((await area.inputValue()) === `${was}# typed\n`, 'a text typed in the YAML tab and not applied is there after a reload'); await shot(p, 'yaml-draft');
+	await p.getByRole('button', { name: 'Revert draft' }).click();
+	await p.locator('.settings button', { hasText: 'Settings' }).click(); await p.locator('[role=tree] [data-row="/params"] .lab').click(); await param(p, 'mine', '1 mm');
+	await p.reload(); await ready(p); await p.waitForTimeout(300);
+	say(/mine/.test(await text(p)), 'edits of a library model are there after a reload', await bar(p)); await shot(p, 'library-edits');
+	await p.getByRole('button', { name: 'Show the original' }).click(); await p.waitForTimeout(300); say(!/mine/.test(await text(p)), 'and the original one click away');
+	await p.getByRole('button', { name: /^Undo/ }).first().click(); await p.waitForTimeout(300);
+	await p.goto(`${origin}/workbench?sim=kirsch-plate`); await ready(p); await p.waitForTimeout(300);
+	const b = await bar(p); say(!/mine/.test(await text(p)) && /Bring/.test(b), 'opened anew the original shows, the edits are offered', b);
+	await p.getByRole('button', { name: 'Bring the changes back' }).click(); await p.waitForTimeout(300); say(/mine/.test(await text(p)), 'brought back');
+	await ctx.close();
+}
+
+{ // ---- a bar between two fixed temperatures: names offered, bare numbers, one of them switched off
+	const ctx = await context(), p = await page(ctx, link(`schema: amp-spec/0
+id: bar
+title: Bar
+geometry:
+  dim: 2
+  features:
+    - {id: wall, type: rect, settings: {center: [5 mm, 0 mm], size: [10 mm, 1 mm]}}
+materials:
+  - {id: m, select: ["dom:wall"], override: {k: 1 W/(m*K)}}
+physics:
+  - id: ht
+    type: heat
+    select: ["dom:wall"]
+    bcs:
+      - {id: warm, type: temperature, select: ["bnd:wall.left"], settings: {T: 400 K}}
+      - {id: cold, type: temperature, select: ["bnd:wall.right"], settings: {T: 250 K}}
+mesh: {size: {hmax: 0.5 mm}}
+studies:
+  - {id: s, type: stationary, physics: [ht]}
+`));
+	const row = (x: string) => p.locator(`[role=tree] [data-row="${x}"] .lab`), box = (x: string) => p.locator(`.settings [data-pointer="${x}"]`);
+	await row('/geometry').click().catch(() => {}); await p.locator('[role=tree] [data-row="/geometry"] button.tw').click().catch(() => {});
+	const mean = async () => { await p.getByRole('button', { name: 'Compute', exact: true }).click(); await p.waitForFunction(() => { const s = (window as any).__ampWorkbench.session; return s.status === 'solved' && !s.staleSolution; }, null, { timeout: 60000 }); return p.evaluate(() => { const f = (window as any).__ampWorkbench.session.solution.fields.find((x: any) => x.name === 'T').data as Float64Array; let a = Infinity, b = -Infinity; for (const v of f) { a = Math.min(a, v); b = Math.max(b, v); } return (a + b) / 2; }); };
+	const said = async () => { await p.locator('.bottom [role=tab]', { hasText: /^Messages/ }).click(); return (await p.locator('.bottom .body').innerText()).replace(/\n+/g, ' | '); };
+	say(Math.abs((await mean()) - 325) < 1e-6 && !/switched off/.test(await said()), 'both temperatures: 325 K in the middle, nothing to say');
+	await p.evaluate(() => (window as any).__ampWorkbench.session.model.apply([{ op: 'add', path: '/physics/0/bcs/1/enabled', value: false }], 'off'));
+	const t = await mean(), m = await said(); await shot(p, 'switched-off');
+	say(Math.abs(t - 400) < 1e-6 && /switched off in this result: condition cold of ht/.test(m), 'one switched off: 400 K, and the messages name it', m);
+	await p.evaluate(() => (window as any).__ampWorkbench.select('/physics/0/bcs/0')); await p.waitForTimeout(300);
+	const sel = box('/physics/0/bcs/0/select').locator('input').first(); await sel.fill('wall'); await sel.press('Enter'); await p.waitForTimeout(500);
+	const near = (await box('/physics/0/bcs/0/select').innerText()).replace(/\n+/g, ' '); await shot(p, 'names');
+	say(/bnd:wall\.left/.test(near) && /bnd:wall\.top/.test(near), '"wall" in a selection: the names that fit are offered', near);
+	await box('/physics/0/bcs/0/select').getByRole('button', { name: 'bnd:wall.left', exact: true }).click(); await p.waitForTimeout(300);
+	say(/select: \["?bnd:wall\.left"?\]/.test(await text(p)), 'one click takes a name');
+	await p.evaluate(() => (window as any).__ampWorkbench.select('/geometry/features/0')); await p.waitForTimeout(300);
+	const size = box('/geometry/features/0/settings/size').locator('input'); await size.nth(0).fill('0'); await size.nth(0).press('Enter'); await p.waitForTimeout(300);
+	say(!(await p.locator('.set .iss').innerText().catch(() => '')).match(/unit/i), 'a bare 0 in a length box', await p.evaluate(() => JSON.stringify((window as any).__ampWorkbench.session.model.data.geometry.features[0].settings.size)));
+	await ctx.close();
 }
 console.log(asked.length ? `the browser asked before leaving ${asked.length} times` : 'the browser never had to ask before leaving');
 if (!cdp) await browser.close();

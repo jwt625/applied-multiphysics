@@ -109,6 +109,8 @@ export function displayScale(unit: string | null | undefined): { a: number; b: n
 
 /** notes about what a run leaves aside: physics solved without a coupling, entries that are not finished; also under Messages */
 export const OPEN_NOTE = /without a coupling between them|^left out, not finished/;
+/** what the visitor switched off: said beside the result, no fault */
+export const OFF_NOTE = /^switched off in this result/;
 const tellNote = (msg: string) => { if (OPEN_NOTE.test(msg)) appLog.warn(msg); else appLog.info(`prepare: ${msg}`); };
 
 export class Session {
@@ -594,7 +596,7 @@ export class Session {
 						start(p);
 						const c = steps.steps[i + 1]!;
 						this.progress = { stage: c.label, frac: steps.steps[0]!.frac, ...(c.note ? { msg: c.note } : {}) };
-						if (st === 'prepare' && msg && i === idx[0]) { this.notes = [...this.notes, msg]; if (OPEN_NOTE.test(msg)) tellNote(msg); }
+						if (st === 'prepare' && msg && i === idx[0]) { this.notes = [...this.notes, msg]; if (OPEN_NOTE.test(msg) || OFF_NOTE.test(msg)) tellNote(msg); }
 					},
 					done: (o: RunOutcome) => steps.point(i, o)
 				}

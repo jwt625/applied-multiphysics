@@ -6,7 +6,7 @@
 // module run when the driver is not exported. Without a registered module or coupling implementation the run ends
 // with `unavailable` and its reasons; nothing is computed in its place.
 /// <reference lib="webworker" />
-import { activeData, couplingHints, formatIssues, parseSpecText, runnable } from '@amp/spec';
+import { activeData, couplingHints, formatIssues, parseSpecText, runnable, switchedOff } from '@amp/spec';
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { buildMesh } from './spec-adapter';
 import { preloadMaterials, defaultLibrary } from './materials-node-shim';
@@ -54,6 +54,8 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		// unfinished entries (DevLog-089 s.8): left out and named when this run does not read them, else it stops with the list
 		const said: string[] = [];
 		if (parsed.data && !opts.meshOnly) for (const h of couplingHints(activeData(parsed.data), reg)) if (h.study === (opts.studyId ?? firstStudy(parsed.data))) said.push(h.message);
+		const offs = opts.meshOnly ? [] : switchedOff(parsed.data, opts.studyId);
+		if (offs.length) said.push(`switched off in this result: ${offs.join(', ')}`);
 		if (!parsed.ok && parsed.data && typeof parsed.data === 'object') {
 			const r = runnable(parsed.data, reg, opts.meshOnly ? 'geometry' : opts.studyId === undefined ? {} : { study: opts.studyId });
 			if (r.data) { said.push(...r.left.map((l) => `left out, not finished: ${l.what} (${l.why})`)); parsed = { ...parsed, ...r.check, data: r.data }; }

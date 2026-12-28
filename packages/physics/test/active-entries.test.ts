@@ -2,7 +2,7 @@
 // Entries that are switched off or not finished (@amp/spec active.ts, DevLog-089 s.8), up to the solved values.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activeData, couplingHints, runnable, validateSpec } from '@amp/spec';
+import { activeData, couplingHints, runnable, switchedOff, validateSpec } from '@amp/spec';
 import { physicsRegistry, prepareRun, runStudy } from '../src/index.ts';
 
 const reg = physicsRegistry();
@@ -114,4 +114,13 @@ test('a run with switched-off entries gives the values of the model without them
   assert.equal(a.length, b.length);
   assert.ok(a.every((v, i) => Math.abs(v - b[i]!) < 1e-9));
   assert.ok(Math.abs(Math.max(...a) - 350) < 1e-9);
+});
+
+test('what is switched off in the solved study is named, in other physics not', () => {
+  const d = model();
+  assert.deepEqual(switchedOff(d, 's1'), []);
+  d.physics[0].bcs[0].enabled = false; d.geometry.features[1].enabled = false;
+  d.physics.push({ id: 'zz', type: 'heat', select: [], bcs: [{ id: 'far', type: 'temperature', enabled: false, select: [] }] });
+  assert.deepEqual(switchedOff(d, 's1'), [`shape ${d.geometry.features[1].id}`, `condition ${d.physics[0].bcs[0].id} of ${d.physics[0].id}`]);
+  assert.deepEqual(switchedOff(d), switchedOff(d, 's1'), 'no study named: the first');
 });

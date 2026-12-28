@@ -14,7 +14,7 @@ import { decodeText, encodeText, fileName, notAModel } from '../src/lib/own/file
 type D = Record<string, any>;
 const reg = physicsRegistry();
 const validate = (d: unknown) => validateSpec(d, reg).issues;
-const empty = (space: '2d' | '3d' = '3d') => parseYaml(newModelText(space, 'Test')).data as D;
+const empty = (space: '2d' | '2d-axisym' | '3d' = '3d') => parseYaml(newModelText(space, 'Test')).data as D;
 const doc = (d: unknown, p: Parameters<typeof applyPatch>[1]) => applyPatch(d, p).doc as D;
 
 test('New: physics, couplings and a study without one value; everything open is listed; one undo leaves the empty model', async () => {
@@ -25,7 +25,7 @@ test('New: physics, couplings and a study without one value; everything open is 
 	assert.deepEqual(d.couplings.map((x: D) => [x.type, x.from, x.to]), [['joule-heating', 'currents1', 'heat1'], ['thermal-expansion', 'heat1', 'elastic1']]);
 	assert.deepEqual(d.studies[0].physics, ['currents1', 'heat1', 'elastic1']);
 	assert.deepEqual(d.mesh, { size: {} });
-	assert.deepEqual(validate(d).map((i) => i.pointer).sort(), ['/couplings/1/settings/Tref', '/mesh/size/hmax', '/physics/0/select', '/physics/1/select', '/physics/2/select', '/physics/2/settings/model']);
+	assert.deepEqual(validate(d).map((i) => i.pointer).sort(), ['/couplings/1/settings/Tref', '/mesh/size/hmax', '/physics/0/select', '/physics/1/select', '/physics/2/select']);
 	await log.undo({ actor: 'user' });
 	assert.equal(log.text, was);
 });
@@ -94,4 +94,26 @@ test('files and links: a model comes back byte for byte; what is not a model say
 	assert.match(notAModel('- [1'), /^line \d+/);
 	assert.match(notAModel(t.replace('amp-spec/0', 'amp-spec/7')), /amp-spec\/7.*amp-spec\/0/);
 	assert.equal(fileName('../a b'), 'a-b.yaml');
+});
+
+test('another number gives up the source of the former one', () => {
+	const at = '/materials/0';
+	const own = (basis: string, source?: string) => ({ basis, ...(source ? { source } : {}) });
+	const m = (values: object) => ({ materials: [{ id: 'si', select: [], override: { k: '1 W/(m*K)', rho: '2 kg/m^3' } }], provenance: { values } });
+	let d: unknown = doc(m({ 'materials.si.override.k': own('paper', 'A 2001'), 'materials.si.override.rho': own('paper', 'B 2002') }), []);
+	assert.deepEqual(setOwnValue(d, at, 'k', '1 W/(m*K)'), [], 'the same value: nothing changes');
+	d = doc(d, setOwnValue(d, at, 'k', '3 W/(m*K)'));
+	assert.deepEqual([originMissing(originOf(d, 'si', 'k')), originOf(d, 'si', 'rho')], ['origin not stated', own('paper', 'B 2002')]);
+	// stated for the whole material: it stays for the others only
+	d = doc(m({ 'materials.si.override': own('datasheet', 'C') }), []);
+	d = doc(d, setOwnValue(d, at, 'k', '3 W/(m*K)'));
+	assert.deepEqual([originOf(d, 'si', 'k'), originOf(d, 'si', 'rho')], [own('unknown'), own('datasheet', 'C')]);
+	d = doc(m({ 'materials.si.override.k': own('user') }), []);
+	d = doc(d, setOwnValue(d, at, 'k', '3 W/(m*K)'));
+	assert.deepEqual(originOf(d, 'si', 'k'), own('user'), 'an own choice claims no source');
+});
+
+test('a solid in 3D has the one form that fits; in 2D it is asked', () => {
+	const add = (space: '2d' | '2d-axisym' | '3d') => (applyPatch(empty(space), newModelPatch(empty(space), reg, { physics: ['elastic'], couplings: [], study: '' })).doc as { physics: Array<{ settings: object }> }).physics[0]!.settings;
+	assert.deepEqual([add('3d'), add('2d-axisym'), add('2d')], [{ model: '3d' }, { model: 'axisym' }, {}]);
 });

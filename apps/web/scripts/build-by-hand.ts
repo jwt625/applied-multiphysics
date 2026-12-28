@@ -97,7 +97,7 @@ const plain = (v: unknown): string => (v && typeof v === 'object' && 'value' in 
 async function set(ptr: string, v: unknown, was?: unknown): Promise<void> {
 	if (JSON.stringify(v) === JSON.stringify(was)) return;
 	const f = await reach(ptr), what = ptr.split('/').slice(-2).join('.');
-	if (await f.locator('select').count()) { await act('click', `${what} -> ${v}`, () => f.locator('select').first().selectOption(String(v))); return; }
+	if (!Array.isArray(v) && (await f.locator('select').count())) { await act('click', `${what} -> ${v}`, () => f.locator('select').first().selectOption(String(v))); return; }
 	const boxes = f.locator('input'), n = await boxes.count(), deep = JSON.stringify(v).includes('[[') || (Array.isArray(v) ? v.some((x) => typeof x === 'object') : typeof v === 'object' && !('value' in (v as O)));
 	if (Array.isArray(v) && !deep && n >= v.length && n > 1) { for (const [i, x] of v.entries()) if (JSON.stringify(x) !== JSON.stringify((was as unknown[] | undefined)?.[i])) await type(boxes.nth(i), plain(x), `${what}[${i}]`); return; }
 	await type(boxes.first(), deep ? JSON.stringify(v) : Array.isArray(v) ? v.join(' ') : plain(v), what, deep);

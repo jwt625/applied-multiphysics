@@ -101,9 +101,9 @@ test('two tabs on one model: neither overwrites the other; the later one goes on
 	let ta = text('One'), tb = text('One');
 	const sa = new OwnSaver(a, m, () => ({ text: ta })), sb = new OwnSaver(b, m, () => ({ text: tb }));
 	ta = text('From A'); sa.changed();
-	assert.equal(sb.changedElsewhere(OWN_PREFIX + m.id), true);
-	assert.equal(sa.changedElsewhere(OWN_PREFIX + m.id), false);
-	assert.equal(sb.changedElsewhere('other'), false);
+	assert.equal(sb.elsewhere(OWN_PREFIX + m.id), 'changed');
+	assert.equal(sa.elsewhere(OWN_PREFIX + m.id), '');
+	assert.equal(sb.elsewhere('other'), '');
 	tb = text('From B'); sb.changed();
 	assert.equal(sb.last.state, 'copied');
 	assert.notEqual(sb.id, m.id);
@@ -163,3 +163,31 @@ test('a model saved in the first form still opens', () => {
 });
 
 function yaml(t: string): unknown { return parseYaml(t).data; }
+
+test('deleted or unreadable in another tab is not "changed", and what is open can be kept', () => {
+	const store = memory(), a = tab(store, 'A'), b = tab(store, 'B'), m = made(a, 'One');
+	const s = new OwnSaver(a, m, () => ({ text: text('One') }));
+	assert.equal(s.elsewhere(), '');
+	b.remove(m.id);
+	assert.equal(s.elsewhere(OWN_PREFIX + m.id), 'deleted');
+	assert.equal(s.elsewhere(null), 'deleted', 'the whole storage was cleared');
+	assert.equal(s.keep().state, 'copied');
+	assert.deepEqual([s.elsewhere(), a.list().models.map((x) => [x.title, !!x.copy])], ['', [['One', false]]]);
+	store.setItem(OWN_PREFIX + s.id, '{"schema":"amp-own/1","te');
+	assert.equal(s.elsewhere(), 'unreadable');
+});
+
+test('a save reads none of the other models again', () => {
+	const store = memory(), a = tab(store), ids = Array.from({ length: 20 }, (_, i) => made(a, `M${i}`));
+	const b = tab(store); b.list();
+	assert.equal(b.reads, 20);
+	const one = b.open(ids[3]!.id); assert.equal(one.state, 'ok');
+	b.save(ids[3]!.id, 1, { text: text('Other') });
+	assert.deepEqual([b.list().models.length, b.reads], [20, 20]);
+	// what another tab wrote is read, and only that
+	a.save(ids[5]!.id, 1, { text: text('From A') });
+	assert.ok(b.list().models.some((x) => x.title === 'From A'));
+	assert.equal(b.reads, 21);
+	a.remove(ids[6]!.id);
+	assert.equal(b.list().models.length, 19);
+});

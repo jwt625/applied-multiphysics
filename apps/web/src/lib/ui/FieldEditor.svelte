@@ -5,39 +5,50 @@
 	import type { Field } from '../schema/form';
 	import { quantityLabel, unitLabel } from '../gfx/units';
 	import TextCommit from './TextCommit.svelte';
+	import NameBox from './NameBox.svelte';
+	import type { NameChoice } from './names';
 	import { quantityFromText, setComponent, structureFromText, text as str, vectorBoxes } from './field-values';
 
-	let { f, onset, resolve, issue = '', dim = 2 }: { f: Field; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
+	let { f, onset, resolve, issue = '', dim = 2, choices, parts }: { f: Field; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
 
 	const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 	const num = (s: string) => (s.trim() === '' ? undefined : Number(s));
 
 	/** a vector without a fixed length has the components of the space */
 	const n = $derived(f.widget.kind === 'vector' ? (f.widget.n ?? dim) : 0);
+	const dimOf = $derived('dim' in f.widget ? f.widget.dim : undefined);
+	const list = $derived(f.widget.kind === 'snippet' && f.widget.items ? { ...f.widget.items, n: dim } : undefined);
+	const KINDS: Record<string, string> = { dom: 'dom: a body', bnd: 'bnd: a side', edg: 'edg: an edge', pnt: 'pnt: a point' };
 	const isList = $derived(f.schema.type === 'array');
-	const tipOf = (v: unknown) => `${f.description ?? f.key}${f.required ? ' (required)' : ''}\n${resolve(v)}${issue ? `\n${issue}` : ''}`;
+	const about = $derived(`${f.description ?? f.key}${f.required ? ' (required)' : ''}${issue ? `\n${issue}` : ''}`);
+	const valued = $derived(f.widget.kind === 'quantity' || f.widget.kind === 'vector');
+	const tipOf = (v: unknown) => { const is = valued ? resolve(v) : ''; return is ? `${f.description ?? f.key}${f.required ? ' (required)' : ''}\n${is}${issue ? `\n${issue}` : ''}` : about; };
 </script>
 
 <div class="row" class:bad={!!issue} data-key={f.key} data-pointer={f.pointer}>
 	<span class="k" data-tip={tipOf(f.value)}>{f.key}{f.required ? '' : '?'}</span>
 	<span class="v">
-		{#if f.widget.kind === 'quantity'}
+		{#if choices}
+			<NameBox value={f.value} single={f.widget.kind === 'string'} {choices} tip={about} invalid={!!issue} required={f.required} onset={(v) => onset(f.pointer, v)} />
+		{:else if f.widget.kind === 'quantity'}
 			{#if isObj(f.value) && typeof f.value.value === 'number'}
 				{@const q = f.value as { value: number; unit: string }}
 				<TextCommit mono value={String(q.value)} tip={tipOf(q)} invalid={!!issue} oncommit={(s) => onset(f.pointer, quantityFromText(s, q))} />
 				<TextCommit mono width="64px" value={q.unit} show={unitLabel(q.unit) || q.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: q.value, unit: u })} />
 			{:else}
-				<TextCommit mono value={str(f.value)} show={quantityLabel(str(f.value))} tip={tipOf(f.value)} invalid={!!issue} placeholder={`quantity [${f.widget.dim}]`} oncommit={(s) => onset(f.pointer, quantityFromText(s, f.value))} />
+				<TextCommit mono value={str(f.value)} show={quantityLabel(str(f.value))} tip={tipOf(f.value)} invalid={!!issue} placeholder={`quantity [${f.widget.dim}]`} oncommit={(s) => onset(f.pointer, quantityFromText(s, f.value, dimOf))} />
 				<span class="dim u">[{f.widget.dim === '*' ? 'any' : f.widget.dim}]</span>
 			{/if}
 		{:else if f.widget.kind === 'vector'}
 			{@const v = vectorBoxes(f.value, n)}
 			{#each v.parts as c, i (i)}
-				<TextCommit mono value={str(c)} show={quantityLabel(str(c))} tip={`${tipOf(v.unit === null ? c || undefined : f.value)}\ncomponent ${i + 1}; a whole vector such as 1, 2, 3 mm fills all`} placeholder={`${f.widget.dim === '1' ? '' : f.widget.dim}`} oncommit={(s) => onset(f.pointer, setComponent(f.value, i, s, n))} />
+				<TextCommit mono value={str(c)} show={quantityLabel(str(c))} tip={`${tipOf(v.unit === null ? c || undefined : f.value)}\ncomponent ${i + 1}; a whole vector such as 1, 2, 3 mm fills all`} placeholder={`${f.widget.dim === '1' ? '' : f.widget.dim}`} oncommit={(s) => onset(f.pointer, setComponent(f.value, i, s, n, dimOf))} />
 			{/each}
 			{#if v.unit !== null}<TextCommit mono width="52px" value={v.unit} show={unitLabel(v.unit) || v.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: v.parts, unit: u })} />{/if}
-		{:else if f.widget.kind === 'selection' || f.widget.kind === 'idlist'}
-			<TextCommit mono value={Array.isArray(f.value) ? f.value.join(' ') : ''} tip={`${f.widget.kind === 'selection' ? `entity ids (${f.widget.kinds.join(', ')}), space-separated` : 'ids, space-separated'}`} invalid={!!issue}
+		{:else if f.widget.kind === 'selection'}
+			<NameBox value={f.value} {parts} kinds={f.widget.kinds} tip={`Names with spaces between them, or pick them in the picture\n${f.widget.kinds.map((k) => KINDS[k] ?? k).join(', ')}${issue ? `\n${issue}` : ''}`} invalid={!!issue} onset={(v) => onset(f.pointer, v)} />
+		{:else if f.widget.kind === 'idlist'}
+			<TextCommit mono value={Array.isArray(f.value) ? f.value.join(' ') : ''} tip={`${about}\nnames with spaces between them`} invalid={!!issue}
 				oncommit={(s) => { const a = s.split(/[\s,]+/).filter(Boolean); onset(f.pointer, a.length ? a : undefined); }} />
 		{:else if f.widget.kind === 'enum'}
 			<select value={str(f.value)} data-tip={tipOf(f.value)} onchange={(e) => onset(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
@@ -52,9 +63,9 @@
 		{:else if f.widget.kind === 'number'}
 			<TextCommit mono value={f.value === undefined ? '' : String(f.value)} tip={tipOf(f.value)} oncommit={(s) => onset(f.pointer, num(s))} />
 		{:else if f.widget.kind === 'string'}
-			<TextCommit value={str(f.value)} readonly={f.key === 'type'} tip={`${f.widget.untrusted ? 'free text (untrusted for agents)' : (f.widget.pattern ?? '')}`} oncommit={(s) => onset(f.pointer, s === '' ? undefined : s)} />
+			<TextCommit value={str(f.value)} readonly={f.key === 'type'} tip={f.widget.untrusted ? `${about}\nfree text` : about} oncommit={(s) => onset(f.pointer, s === '' ? undefined : s)} />
 		{:else}
-			<TextCommit mono value={f.value === undefined ? '' : JSON.stringify(f.value)} tip={`${f.description ?? f.key}\n${isList ? 'a list such as 1, 2, 5 mm or [a, 2*a]' : 'as in the model file: {key: value} or [a, b]'}${issue ? `\n${issue}` : ''}`} invalid={!!issue} oncommit={(s) => onset(f.pointer, structureFromText(s, isList))} />
+			<TextCommit mono value={f.value === undefined ? '' : JSON.stringify(f.value)} tip={`${f.description ?? f.key}\n${isList ? list?.point ? `points such as [1 mm, 2 mm], [3 mm, 4 mm]${list.dim === 'm' ? '; a bare number is in m' : ''}` : list && !['1', '*'].includes(list.dim) ? `a list such as 1, 2, 5 ${list.dim}; bare numbers alone are in ${list.dim}` : 'a list such as 1, 2, 5 or [a, 2*a]' : 'as in the model file: {key: value} or [a, b]'}${issue ? `\n${issue}` : ''}`} invalid={!!issue} oncommit={(s) => onset(f.pointer, structureFromText(s, isList, list))} />
 		{/if}
 	</span>
 </div>

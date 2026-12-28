@@ -17,6 +17,14 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Vectors have one box per component, lists take plain text such as 1, 2, 5 GHz, and a formula in any of them is kept.
 - Fixed: the view kept the former picture when a new geometry could not be drawn, and did not follow a new shape of another size.
 - Fixed: a sweep over several values was reported as one point; new evaluations in models with several physics had a wrong name.
+- A model that was deleted in another tab stays open where it is still shown, says so and can be kept again.
+- A second link to a model, pasted into the same tab, opens. Changes that are saved nowhere are asked about first.
+- Messages name what is switched off in the solved study.
+- A reload keeps text typed in the YAML tab and changes of an example.
+- Length and other boxes take a bare number in the unit they state, and a single point such as [1 mm, 2 mm].
+- A name in a selection that fits nothing is answered with the names that do. Unions, differences, studies and couplings list what they can use.
+- A new plot or evaluation takes the solution by itself.
+- Another number for an own material value asks for its origin again instead of keeping the former source.
 
 ## 0.2.8 - 2026-12-27
 

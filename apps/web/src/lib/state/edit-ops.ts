@@ -104,7 +104,9 @@ export function addNodePatch(data: unknown, reg: Registry | null, parent: string
 		if (r?.dims && spaceOf(data) && !ready(r)!.includes(spaceOf(data)!)) return { ok: false, reason: `physics type '${type}' does not support ${spaceOf(data)} models` };
 		const nid = pick(type);
 		if (typeof nid !== 'string') return { ok: false, ...nid };
-		const node = { id: nid, type, select: [] as string[], ...settingsFor(r) };
+		// the form of the equations where the space leaves one only; in 2D plane stress or plane strain is the visitor's choice
+		const only = type === 'elastic' ? ({ '3d': '3d', '2d-axisym': 'axisym' } as Record<string, string>)[spaceOf(data) ?? ''] : undefined;
+		const node = { id: nid, type, select: [] as string[], ...(only ? { settings: { model: only } } : settingsFor(r)) };
 		const n = arr(data.physics).length;
 		return Array.isArray(data.physics)
 			? { ok: true, patch: [{ op: 'add', path: `/physics/${n}`, value: node }], id: nid, pointer: `/physics/${n}`, note: 'choose the domains; a study must list it to be solved' }

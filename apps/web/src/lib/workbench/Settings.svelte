@@ -17,6 +17,7 @@
 	import { scopeOf } from '../engine/spec-adapter';
 	import { fmt } from '../gfx/ticks';
 	import FieldEditor from '../ui/FieldEditor.svelte';
+	import { nameChoices } from '../ui/names';
 	import { loadMaterials, materialRows } from '../materials';
 	import { unitLabel } from '../gfx/units';
 	import { resolve as href } from '$app/paths';
@@ -80,10 +81,13 @@
 			const r = resolveQuantity(v, scope);
 			if (r.na) return 'N/A';
 			return `= ${fmt(r.si, 6)} ${units.formatUnit(r.dim)} (SI)`;
-		} catch (e) {
-			return typeof v === 'object' ? '' : `${(e as Error).message}`;
+		} catch {
+			// a formula of fields or coordinates has no single value; what is wrong with one is said by the check of the model
+			return '';
 		}
 	}
+	/** names of the drawn bodies, sides, edges and points, for the selections */
+	const parts = $derived(s.mesh ? Object.values(s.mesh.entities).flatMap((l) => (l ?? []).flatMap((e: { id: string; parent?: string[] }) => [e.id, ...(e.parent ?? [])])) : []);
 	const issueAt = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).map((i) => i.message).join('\n');
 
 	/** what goes when a field is cleared: with the last value of an optional group the group itself */
@@ -230,7 +234,7 @@
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
 						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
 					{:else}
-						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
+						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} choices={nameChoices(data, m.reg, f.pointer)} {parts} />
 					{/if}
 			{/snippet}
 			{#if (['meshsize', 'refine'].includes(node.kind) || modelNode) && onaction}

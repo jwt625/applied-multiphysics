@@ -60,11 +60,20 @@ function setOrigin(doc: O, path: string, o: Origin | null) {
 export const setLibrary = (data: unknown, pointer: string, id: string): JsonPatchOp[] =>
 	edit(data, pointer, (_, m) => { if (id) m.ref = `materials/${id}`; else { delete m.ref; delete m.alternative; } });
 
-/** An own value; undefined takes it away together with its origin. */
+/** An own value; undefined takes it away together with its origin. Another value is no longer what the source says: its origin is open again, unless none was claimed. */
 export const setOwnValue = (data: unknown, pointer: string, prop: string, value: unknown): JsonPatchOp[] =>
 	edit(data, pointer, (doc, m, id) => {
 		const o = { ...(isObj(m.override) ? m.override : {}) };
-		if (value === undefined) { delete o[prop]; if (valuesOf(doc)[pathOf(id, prop)] !== undefined) setOrigin(doc, pathOf(id, prop), null); } else o[prop] = value;
+		if (value === undefined) { delete o[prop]; if (valuesOf(doc)[pathOf(id, prop)] !== undefined) setOrigin(doc, pathOf(id, prop), null); }
+		else {
+			const at = pathOf(id, prop), was = originOf(doc, id, prop);
+			if (o[prop] !== undefined && diffPatch({ v: o[prop] }, { v: value }).length && was && (was.source || !['user', 'unknown'].includes(String(was.basis)))) {
+				setOrigin(doc, at, null);
+				// one stated for the whole material would count for it still
+				if (originOf(doc, id, prop)) setOrigin(doc, at, { basis: 'unknown' });
+			}
+			o[prop] = value;
+		}
 		if (Object.keys(o).length) m.override = o; else delete m.override;
 	});
 

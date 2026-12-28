@@ -15,7 +15,8 @@ export type Widget =
 	| { kind: 'string'; untrusted: boolean; pattern?: string }
 	| { kind: 'idlist' }
 	| { kind: 'object' }
-	| { kind: 'snippet' };
+	/** `items`: a list of quantities, or of points (`point`), in this unit */
+	| { kind: 'snippet'; items?: { dim: string; point: boolean } };
 
 export interface Field {
 	key: string;
@@ -114,7 +115,11 @@ export class SchemaWalker {
 			return w;
 		}
 		if (s.type === 'string') return { kind: 'string', untrusted: !!s['x-amp-untrusted'], ...(typeof s.pattern === 'string' ? { pattern: s.pattern } : {}) };
-		if (s.type === 'array' && isObj(s.items) && this.deref(s.items as JS).type === 'string') return { kind: 'idlist' };
+		if (s.type === 'array' && isObj(s.items)) {
+			const it = this.deref(s.items as JS), q = it['x-amp-quantity'], v = it['x-amp-vector'];
+			if (it.type === 'string') return { kind: 'idlist' };
+			if (typeof q === 'string' || typeof v === 'string') return { kind: 'snippet', items: { dim: (q ?? v) as string, point: typeof v === 'string' } };
+		}
 		if (s.type === 'object' && isObj(s.properties)) return { kind: 'object' };
 		return { kind: 'snippet' };
 	}

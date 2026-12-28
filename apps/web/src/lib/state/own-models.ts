@@ -32,6 +32,8 @@ export type OwnSaved =
 
 /** The part of localStorage that is used. */
 export type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
+/** What another tab did to the open model: gone and unreadable leave nothing to load, so the open state is the last one. */
+export type Elsewhere = '' | 'changed' | 'deleted' | 'unreadable';
 export interface OwnContent { text: string; log?: string }
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -69,6 +71,10 @@ export function readRecord(id: string, raw: string | null): OwnOpen {
 export class OwnModels {
 	private store: Store | null;
 	private o: { tab: string; site: string; now: () => string; newId: () => string };
+	/** records as last read, by id: one is read again only when its text in the storage is another */
+	private seen = new Map<string, { raw: string; open: OwnOpen }>();
+	/** models read from their text so far (tests) */
+	reads = 0;
 	constructor(store: Store | null, o: { tab: string; site: string; now: () => string; newId: () => string }) { this.store = store; this.o = o; }
 
 	get blocked(): boolean { return !this.store; }
@@ -83,12 +89,19 @@ export class OwnModels {
 			if (r.state === 'ok') { const { id, title, space, created, changed, rev, file, copy } = r.record; models.push({ id, title, space, created, changed, rev, ...(copy ? { copy } : {}), unfiled: file !== rev }); }
 			else if (r.state !== 'missing') bad.push({ id: r.id, state: r.state, reason: r.reason, raw: r.raw });
 		}
+		for (const id of [...this.seen.keys()]) if (!keys.includes(OWN_PREFIX + id)) this.seen.delete(id);
 		models.sort((a, b) => (a.changed < b.changed ? 1 : a.changed > b.changed ? -1 : 0));
 		return { models, bad };
 	}
 
 	open(id: string): OwnOpen {
-		try { return readRecord(id, this.store?.getItem(OWN_PREFIX + id) ?? null); } catch { return { state: 'missing' }; }
+		const raw = this.raw(id), was = this.seen.get(id);
+		if (raw === null) return { state: 'missing' };
+		if (was?.raw === raw) return was.open;
+		this.reads++;
+		const open = readRecord(id, raw);
+		this.seen.set(id, { raw, open });
+		return open;
 	}
 
 	/** Keep a new model; `copied` with its id, or why it could not be kept. */
@@ -116,7 +129,7 @@ export class OwnModels {
 	}
 
 	/** Only at the visitor's word. */
-	remove(id: string): void { try { this.store?.removeItem(OWN_PREFIX + id); } catch { /* blocked */ } }
+	remove(id: string): void { this.seen.delete(id); try { this.store?.removeItem(OWN_PREFIX + id); } catch { /* blocked */ } }
 
 	private raw(id: string): string | null { try { return this.store?.getItem(OWN_PREFIX + id) ?? null; } catch { return null; } }
 
@@ -128,7 +141,8 @@ export class OwnModels {
 			const s = JSON.stringify(x);
 			try {
 				this.store.setItem(key, s);
-				if (this.store.getItem(key) === s) return { state: 'saved', rev: r.rev, ...('log' in x || log === undefined ? {} : { short: true }) };
+				if (this.store.getItem(key) === s) this.seen.set(r.id, { raw: s, open: { state: 'ok', record: x } });
+				if (this.seen.get(r.id)?.raw === s) return { state: 'saved', rev: r.rev, ...('log' in x || log === undefined ? {} : { short: true }) };
 			} catch (e) { err = e; }
 		}
 		// a browser that keeps nothing at all, or a full one: what was there is still there
@@ -179,10 +193,15 @@ export class OwnSaver {
 	/** The newest state is not in the storage (full or blocked): the page should ask before it closes. */
 	get unsaved(): boolean { return this.open; }
 
-	/** Another tab wrote this model (a `storage` event): true when what is shown here is no longer the saved one. */
-	changedElsewhere(key: string | null): boolean {
-		if (key !== null && key !== OWN_PREFIX + this.id) return false;
+	/** Another tab wrote or deleted this model (a `storage` event; key null: any): what became of the saved one. */
+	elsewhere(key: string | null = null): Elsewhere {
+		if (!this.id || (key !== null && key !== OWN_PREFIX + this.id)) return '';
 		const r = this.own.open(this.id);
-		return r.state !== 'ok' || r.record.rev !== this.rev;
+		if (r.state === 'missing') return 'deleted';
+		if (r.state !== 'ok') return r.state === 'damaged' ? 'unreadable' : 'changed';
+		return r.record.rev !== this.rev ? 'changed' : '';
 	}
+
+	/** Write what is open even without a change: the saved one is gone. */
+	keep(): SaveState { this.open = true; return this.flush(); }
 }

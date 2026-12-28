@@ -5,7 +5,7 @@ import type { Registry } from '@amp/spec';
 import { version } from '../../../package.json';
 import { nowIso } from '../engine/protocol';
 import { ModelState } from '../state/model.svelte';
-import { browserStore, OwnModels, OwnSaver, type OwnBad, type OwnContent, type OwnInfo, type SaveState } from '../state/own-models';
+import { browserStore, OwnModels, OwnSaver, type Elsewhere, type OwnBad, type OwnContent, type OwnInfo, type SaveState } from '../state/own-models';
 import { setOp } from '../state/diff';
 import { modelIdOf } from '../state/new-model';
 import { fileName, notAModel, saveFile } from './files';
@@ -20,10 +20,12 @@ class Own {
 	/** the open model is the visitor's, kept or not */
 	mine = $state(false);
 	state = $state.raw<SaveState>({ state: 'idle' });
-	/** the model went on under a new id because another tab had changed it */
-	copied = $state(false);
-	/** another tab changed the open model */
-	elsewhere = $state(false);
+	/** the model went on under a new id because another tab had changed or deleted it */
+	copied = $state<Elsewhere>('');
+	/** what another tab did to the open model */
+	elsewhere = $state<Elsewhere>('');
+	/** the page goes on to another model by the visitor's word: the browser does not ask again */
+	leaving = false;
 	/** its operations could not be read, so Undo starts here */
 	noUndo = $state(false);
 	/** the open model has no file with its newest changes */
@@ -44,20 +46,24 @@ class Own {
 		this.id = at.id; this.mine = true; this.noUndo = at.undo === false;
 		const saver = (this.#saver = new OwnSaver(this.models, { id: at.id, rev: at.rev }, this.content, (s, id) => {
 			this.state = s;
-			if (s.state === 'copied') { if (at.id) this.copied = true; this.elsewhere = false; at = { ...at, id }; }
+			if (s.state === 'copied') { if (at.id) this.copied = this.elsewhere || 'changed'; this.elsewhere = ''; at = { ...at, id }; }
 			if (id !== this.id) { this.id = id; history.replaceState(history.state, '', `?own=${encodeURIComponent(id)}`); }
 			this.refresh();
 		}));
 		const off = model.onEdit(() => { if (this.#saver === saver) saver.changed(model.dragging); });
 		const leave = () => { if (this.#saver === saver) saver.flush(); };
-		const hidden = () => { if (document.visibilityState === 'hidden') leave(); };
-		const other = (e: StorageEvent) => { if (this.id && saver.changedElsewhere(e.key)) this.elsewhere = true; };
+		const look = (key: string | null = null) => { if (this.#saver === saver) this.elsewhere = saver.elsewhere(key) || this.elsewhere; };
+		// a page that was frozen in the background got no storage event
+		const hidden = () => { if (document.visibilityState === 'hidden') leave(); else look(); };
+		const other = (e: StorageEvent) => { look(e.key); this.refresh(); };
 		// a value still being typed is taken over first; the browser then asks while it is being written
 		const ask = (e: BeforeUnloadEvent) => {
+			if (this.leaving || this.#saver !== saver) return;
 			const el = document.activeElement;
 			if (el instanceof HTMLInputElement && el.type !== 'range') el.blur();
 			leave();
-			if (saver.unsaved || model.waiting) e.preventDefault();
+			look();
+			if (saver.unsaved || model.waiting || this.last) e.preventDefault();
 		};
 		addEventListener('pagehide', leave);
 		document.addEventListener('visibilitychange', hidden);
@@ -68,6 +74,29 @@ class Own {
 			leave(); off();
 			removeEventListener('pagehide', leave); document.removeEventListener('visibilitychange', hidden); removeEventListener('storage', other); removeEventListener('beforeunload', ask);
 		};
+	}
+
+	/** what is open here is saved nowhere else: another tab deleted it */
+	get last(): boolean { return this.elsewhere === 'deleted' || this.elsewhere === 'unreadable'; }
+
+	/** The open model under Yours again, after another tab deleted it. */
+	keepOpen(): void { this.#saver?.keep(); }
+
+	/** Load what another tab made of the model; when there is nothing to load any more, the open one stays. */
+	showOther(): void {
+		this.elsewhere = this.#saver?.elsewhere() || this.elsewhere;
+		if (!this.last) location.reload();
+	}
+
+	/** Every edit under way is in the model and written as far as it can be; true when nothing would be lost by leaving. */
+	async settled(): Promise<boolean> {
+		if (!this.mine || !this.#model || !this.#saver) return true;
+		const el = document.activeElement;
+		if (el instanceof HTMLInputElement && el.type !== 'range') el.blur();
+		await this.#model.edit(() => null, '');
+		this.#saver.flush();
+		this.elsewhere = this.#saver.elsewhere() || this.elsewhere;
+		return !this.#saver.unsaved && !this.last;
 	}
 
 	/** A new record; its id, or why it was not kept. */

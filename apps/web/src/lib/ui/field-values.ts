@@ -10,12 +10,35 @@ const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 
 const NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 export const text = (v: unknown): string => (v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v));
 
-/** One quantity; a bare number keeps the unit of `prev` when that is {value, unit}. */
-export function quantityFromText(s: string, prev: unknown): unknown {
+/** unit of a literal such as "5 mm" ('' = none, or no literal) */
+function unitOf(v: unknown, zeroToo = true): string {
+	const c = typeof v === 'string' && v ? classifyString(v) : null;
+	return c?.kind === 'literal' && c.unit !== '1' && (zeroToo || c.value !== 0) ? c.unit : '';
+}
+/** the unit a box states: '' for a pure number or any quantity */
+const stated = (dim: string | undefined): string => (!dim || dim === '1' || dim === '*' ? '' : dim);
+
+/** One quantity; a bare number keeps the unit of `prev`, else it is in the unit the box states (`dim`). */
+export function quantityFromText(s: string, prev: unknown, dim?: string): unknown {
 	const t = s.trim();
 	if (t === '') return undefined;
-	if (NUMBER.test(t)) return isObj(prev) && typeof prev.unit === 'string' ? { value: Number(t), unit: prev.unit } : Number(t);
-	return t;
+	if (!NUMBER.test(t)) return t;
+	if (isObj(prev) && typeof prev.unit === 'string') return { value: Number(t), unit: prev.unit };
+	const was = unitOf(prev);
+	if (was) return `${t} ${was}`;
+	return stated(dim) ? { value: Number(t), unit: stated(dim) } : Number(t);
+}
+
+/** Bare numbers of a list: in the unit of the others when they share one, in the stated one when none has any; 0 always. */
+function withUnits(list: unknown[], dim: string | undefined): unknown[] {
+	const u = stated(dim);
+	if (!u) return list;
+	const found = new Set<string>();
+	const look = (v: unknown): void => { if (Array.isArray(v)) v.forEach(look); else { const x = unitOf(v, false); if (x) found.add(x); } };
+	look(list);
+	const unit = found.size > 1 ? '' : ([...found][0] ?? u);
+	const put = (v: unknown): unknown => (Array.isArray(v) ? v.map(put) : typeof v === 'number' && (unit || v === 0) ? `${v} ${unit || u}` : v);
+	return list.map(put);
 }
 
 /** Pieces between the commas (or semicolons) at the outer level; null when there is only one. */
@@ -49,9 +72,11 @@ function sharedUnit(list: string[]): { value: number[]; unit: string } | null {
 const one = (s: string): unknown => (s === '' ? '' : quantityFromText(s, undefined));
 
 /** A whole vector typed in one box; null when the text is a single component. */
-export function vectorFromText(s: string): unknown[] | { value: number[]; unit: string } | null {
+export function vectorFromText(s: string, dim?: string): unknown[] | { value: number[]; unit: string } | null {
 	const list = pieces(s);
-	return list && (sharedUnit(list) ?? list.map(one));
+	if (!list) return null;
+	if (stated(dim) && list.every((x) => NUMBER.test(x))) return { value: list.map(Number), unit: stated(dim) };
+	return sharedUnit(list) ?? withUnits(list.map(one), dim);
 }
 
 /** What the boxes of a vector show: at least `n` of them. `unit`: the common unit of the form {value: [..], unit}. */
@@ -63,20 +88,32 @@ export function vectorBoxes(value: unknown, n: number): { parts: unknown[]; unit
 }
 
 /** The vector after component `i` was typed. */
-export function setComponent(value: unknown, i: number, s: string, n: number): unknown {
-	const whole = vectorFromText(s);
+export function setComponent(value: unknown, i: number, s: string, n: number, dim?: string): unknown {
+	const whole = vectorFromText(s, dim);
 	if (whole) return whole;
 	const t = s.trim(), { parts, unit } = vectorBoxes(value, n);
 	if (unit !== null && NUMBER.test(t) && parts.every((p, k) => k === i || typeof p === 'number')) return { value: parts.map((p, k) => (k === i ? Number(t) : p)), unit };
 	const own = unit === null ? parts : parts.map((p) => (typeof p === 'number' ? (unit === '1' ? p : `${p} ${unit}`) : p));
-	const units = [...new Set(own.flatMap((p, k) => { const c = k !== i && typeof p === 'string' && p ? classifyString(p) : null; return c?.kind === 'literal' && c.unit !== '1' ? [c.unit] : []; }))];
-	// a bare number beside components in one unit is in that unit, as written into the box
-	own[i] = NUMBER.test(t) && units.length === 1 ? `${t} ${units[0]}` : one(t);
+	const units = (zeroToo: boolean) => [...new Set(own.flatMap((p, k) => (k === i ? [] : unitOf(p, zeroToo) || [])))];
+	// a bare number is in the unit it had, else in the one the other components share (that of a 0 counts last), else in
+	// the one the empty box states; it is written into the box
+	const near = units(false), all = units(true), was = unitOf(own[i], false);
+	const u = was || (near.length === 1 ? near[0]! : near.length ? '' : all.length === 1 && !stated(dim) ? all[0]! : stated(dim));
+	own[i] = !NUMBER.test(t) ? one(t) : u ? `${t} ${u}` : Number(t) === 0 && stated(dim) ? `0 ${stated(dim)}` : one(t);
 	return own.every((p) => p === '') ? undefined : own;
 }
 
-/** A list or another structure as written in the model file. `list`: the field takes a list, brackets may be left out. */
-export function structureFromText(s: string, list: boolean): unknown {
+/**
+ * A list or another structure as written in the model file. `list`: the field takes a list, brackets may be left out.
+ * `items`: what its elements are; a single point may be typed without the outer brackets.
+ */
+export function structureFromText(s: string, list: boolean, items?: { dim: string; point: boolean; n: number }): unknown {
+	const v = readStructure(s, list);
+	if (!items || !Array.isArray(v)) return v;
+	const leaf = (x: unknown) => typeof x === 'number' || typeof x === 'string';
+	return withUnits(items.point && v.length === items.n && v.every(leaf) ? [v] : v, items.dim);
+}
+function readStructure(s: string, list: boolean): unknown {
 	const t = s.trim();
 	if (t === '') return undefined;
 	const flat = list && !(/^\[[\s\S]*\]$/.test(t) && balanced(t.slice(1, -1))) ? `[${t}]` : t;

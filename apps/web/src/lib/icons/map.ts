@@ -39,8 +39,8 @@ export const PHYSICS: Readonly<Record<string, PhysicsInfo>> = {
 	acoustics: { icon: 'acoustics', short: 'Acoustics', full: 'Pressure acoustics' },
 	'em-modes': { icon: 'em-modes', short: 'EM modes', full: 'Waveguide modes' },
 	'emw-2d': { icon: 'emw-2d', short: 'Driven EM', full: 'Electromagnetic waves, 2D' },
-	emw: { icon: 'emw', short: 'EM cavity', full: 'Electromagnetic eigenmodes, 3D' },
-	'emw-axisym': { icon: 'emw-axisym', short: 'EM cavity', full: 'Electromagnetic eigenmodes, axisymmetric' },
+	emw: { icon: 'emw', short: 'EM cavity 3D', full: 'Electromagnetic eigenmodes, 3D' },
+	'emw-axisym': { icon: 'emw-axisym', short: 'EM cavity r, z', full: 'Electromagnetic eigenmodes, axisymmetric' },
 	moisture: { icon: 'moisture', short: 'Moisture', full: 'Moisture diffusion' },
 };
 /** A physics without an own icon gets the general one and its id as the name. */
