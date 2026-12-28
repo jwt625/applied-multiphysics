@@ -249,6 +249,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 10:33 PST: 72 more targets chosen, 100 in total: 32 small, 27 medium, 12 large, 1 very large. About 28 further distinct ones stay in reserve. First local build of results point by point over frequency shown to the owner.
 - 10:34 PST: mirror cell, engine part reported: crystals with turned permittivity in 3D light, leaning ellipses and wavy walls, potential that does not repeat; own tests pass, full suite and regression still running. Fault found: round leaning walls could turn a few cells over and the wave solver took them silently; models on main are being checked for it. Memory limit for the comparison runs raised to 4 GB, one at a time.
 - 10:36 PST: owner: read-only copies of the files of targets 29 to 100 approved, a few at a time. A copy is made when its model is ready to be compared, logged with its hash, and removed by name after the comparison. Estimate of time and tokens extended to 100 targets.
+- 10:38 PST: turned cells: no published model has one. All 51 models in 3D were meshed at their stated size; the smallest cell determinant relative to the straight cell is 0.42 (a turned cell is below 0). The finer meshes of convergence studies were not scanned. The wave solver now stops at such a cell, as the other 3D solvers did; one test covers eleven 3D settings.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
