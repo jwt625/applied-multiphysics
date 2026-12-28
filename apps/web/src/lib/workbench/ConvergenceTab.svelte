@@ -28,7 +28,9 @@
 				...(kind === 'modes' && i ? [] : [{ name: 'tolerance', x: d.tol.x, y: d.tol.y, color: kind === 'modes' ? 'var(--ink-2)' : color, dash: true, quiet: true }])
 			];
 		});
-		if (missed.x.length) series.push({ name: kind === 'ramp' ? 'failed' : 'not reached', ...missed, color: 'var(--ink)', line: false, cross: true, tip: kind === 'ramp' ? 'No solution with this step; the next one is half as large' : 'The solve ended here above its tolerance' });
+		// while the run goes on the legend keeps its room for this entry, so that the plots stay where they are
+		const had = plot.missed.has(kind);
+		if (had || (kind !== 'time' && s.status === 'solving')) series.push({ unseen: !had, name: kind === 'ramp' ? 'failed' : 'not reached', ...missed, color: 'var(--ink)', line: false, cross: true, tip: kind === 'ramp' ? 'No solution with this step; the next one is half as large' : 'The solve ended here above its tolerance' });
 		return { kind, series, y: yLabelOf(cs), n: cs.length, range: plot.ranges[kind] };
 	}).filter((p) => p.n));
 	/** Up to 12 modes in colours of their own: the theme's six, then six between them. */

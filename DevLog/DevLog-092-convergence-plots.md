@@ -261,4 +261,4 @@ Every library model with a mode or band study was solved once at its base parame
 - Start values: a curve "Start values" beside the other two, the largest update per round of potential and carriers in turn, tolerance 1e-3. This guess also ends by slow progress; that is no failure and gets no cross.
 - Fields, values and counts of silicon-diode, devsim-diode-1d, silicon-rib-junction-capacitance and pn-junction have the same hash before and after.
 - After a run the x axis ends just behind the longest curve of the run, for all points of a sweep alike; while it runs it still grows in steps of 10, 20, 50.
-- "not reached" stands in the legend only when there is a cross. The cross is larger and white, which no curve is.
+- "not reached" stands in the legend only when some solve of the run ended so; until the end of the run its place there is kept free, so that nothing moves. The cross is larger and white, which no curve is.
