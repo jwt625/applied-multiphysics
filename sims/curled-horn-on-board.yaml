@@ -1,0 +1,126 @@
+schema: amp-spec/0
+id: curled-horn-on-board
+title: Horn with curled ridges on a circuit board
+description: Two curled arms of copper on a round board open into a flat horn. A microstrip on the other side crosses the slot between the arms and feeds it; a round opening closes the slot behind the feed. Reflection from 2 to 6 GHz, fields and the gain over all directions.
+params:
+  f0: {value: 4 GHz, description: frequency of the single run}
+  r_b: {value: 75 mm, description: radius of the board}
+  t_b: {value: 1.524 mm, description: thickness of the board}
+  eps_b: {value: 3.38, unit: "1", description: permittivity of the board}
+  d_xy: {value: 45 mm, description: open space beside the board}
+  d_z: {value: 45 mm, description: open space above and below the board}
+  t_n: {value: 3 mm, description: height of the first cells above and below}
+  h_m: {value: 3 mm, description: cell size at the slot and the feed}
+geometry:
+  dim: 3
+  features:
+    - {id: inner, type: circle, settings: {center: [0 mm, 0 mm], radius: "r_b + d_xy"}}
+    - {id: board, type: circle, settings: {center: [0 mm, 0 mm], radius: r_b}}
+    - {id: beside, type: difference, settings: {base: inner, tools: [board], keepTools: true}}
+    - {id: arm1, type: polygon, settings: {points: [[-35.2 mm, -19.8 mm], [-25.08 mm, -14.96 mm], [-16.28 mm, -14.52 mm], [-2.2 mm, -17.16 mm], [12.32 mm, -22.88 mm], [24.64 mm, -30.8 mm], [29.92 mm, -36.08 mm], [33.44 mm, -43.12 mm], [33.44 mm, -45.76 mm], [30.36 mm, -49.72 mm], [21.12 mm, -51.92 mm], [20.68 mm, -53.24 mm], [29.92 mm, -57.2 mm], [38.72 mm, -57.2 mm], [49.28 mm, -51.92 mm], [52.8 mm, -47.96 mm], [55.88 mm, -40.48 mm], [56.32 mm, -31.24 mm], [54.56 mm, -26.4 mm], [47.08 mm, -17.16 mm], [46.2 mm, -16.72 mm], [44.88 mm, -15.84 mm], [44 mm, -14.96 mm], [42.68 mm, -14.08 mm], [41.8 mm, -13.2 mm], [40.04 mm, -12.32 mm], [39.16 mm, -11.44 mm], [37.84 mm, -11 mm], [36.08 mm, -10.12 mm], [34.76 mm, -9.24 mm], [33.44 mm, -8.8 mm], [32.12 mm, -7.92 mm], [30.36 mm, -7.48 mm], [25.08 mm, -5.72 mm], [24.2 mm, -5.28 mm], [22 mm, -4.84 mm], [20.68 mm, -4.4 mm], [18.92 mm, -3.96 mm], [17.16 mm, -3.96 mm], [15.84 mm, -3.08 mm], [13.2 mm, -3.08 mm], [11.88 mm, -2.64 mm], [9.24 mm, -2.64 mm], [7.04 mm, -2.2 mm], [5.72 mm, -2.2 mm], [4.4 mm, -1.76 mm], [3.08 mm, -1.76 mm], [1.32 mm, -1.32 mm], [-2.64 mm, -1.32 mm], [-4.84 mm, -0.88 mm], [-7.48 mm, -0.88 mm], [-9.68 mm, -0.44 mm], [-12.32 mm, -0.44 mm], [-14.52 mm, 0 mm], [-35.2 mm, 0 mm]]}}
+    - {id: arm2, type: polygon, settings: {points: [[-35.2 mm, 19.8 mm], [-25.08 mm, 14.96 mm], [-16.28 mm, 14.52 mm], [-2.2 mm, 17.16 mm], [12.32 mm, 22.88 mm], [24.64 mm, 30.8 mm], [29.92 mm, 36.08 mm], [33.44 mm, 43.12 mm], [33.44 mm, 45.76 mm], [30.36 mm, 49.72 mm], [21.12 mm, 51.92 mm], [20.68 mm, 53.24 mm], [29.92 mm, 57.2 mm], [38.72 mm, 57.2 mm], [49.28 mm, 51.92 mm], [52.8 mm, 47.96 mm], [55.88 mm, 40.48 mm], [56.32 mm, 31.24 mm], [54.56 mm, 26.4 mm], [47.08 mm, 17.16 mm], [46.2 mm, 16.72 mm], [44.88 mm, 15.84 mm], [44 mm, 14.96 mm], [42.68 mm, 14.08 mm], [41.8 mm, 13.2 mm], [40.04 mm, 12.32 mm], [39.16 mm, 11.44 mm], [37.84 mm, 11 mm], [36.08 mm, 10.12 mm], [34.76 mm, 9.24 mm], [33.44 mm, 8.8 mm], [32.12 mm, 7.92 mm], [30.36 mm, 7.48 mm], [25.08 mm, 5.72 mm], [24.2 mm, 5.28 mm], [22 mm, 4.84 mm], [20.68 mm, 4.4 mm], [18.92 mm, 3.96 mm], [17.16 mm, 3.96 mm], [15.84 mm, 3.08 mm], [13.2 mm, 3.08 mm], [11.88 mm, 2.64 mm], [9.24 mm, 2.64 mm], [7.04 mm, 2.2 mm], [5.72 mm, 2.2 mm], [4.4 mm, 1.76 mm], [3.08 mm, 1.76 mm], [1.32 mm, 1.32 mm], [-2.64 mm, 1.32 mm], [-4.84 mm, 0.88 mm], [-7.48 mm, 0.88 mm], [-9.68 mm, 0.44 mm], [-12.32 mm, 0.44 mm], [-14.52 mm, 0 mm], [-35.2 mm, 0 mm]]}}
+    - {id: ring, type: circle, settings: {center: [-40.5 mm, 0 mm], radius: 20 mm}}
+    - {id: tab, type: rect, settings: {size: [15 mm, 26.25 mm], center: [-26 mm, -26.875 mm]}}
+    - {id: sheet, type: union, settings: {inputs: [arm1, arm2, ring, tab]}}
+    - {id: cavity, type: circle, settings: {center: [-40.5 mm, 0 mm], radius: 12 mm}}
+    - {id: slot, type: rect, settings: {size: [25 mm, 0.5 mm], center: [-22.5 mm, 0 mm]}}
+    - {id: metal, type: difference, settings: {base: sheet, tools: [cavity, slot]}}
+    - {id: bare, type: difference, settings: {base: board, tools: [metal], keepTools: true}}
+    - {id: strip, type: rect, settings: {size: [3.2 mm, 40.25 mm], center: [-26 mm, -19.875 mm]}}
+    - {id: body, type: difference, settings: {base: board, tools: [strip], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        z0: "-t_b/2 - d_z"
+        layers:
+          - {id: under3, thickness: "d_z - 4*t_n", sketch: [inner], nz: 2}
+          - {id: under2, thickness: "3*t_n", sketch: [inner], nz: 1}
+          - {id: under, thickness: t_n, sketch: [beside, body, strip], nz: 1}
+          - {id: plate, thickness: t_b, sketch: [beside, body, strip], nz: 1}
+          - {id: over, thickness: t_n, sketch: [beside, bare, metal], nz: 1}
+          - {id: over2, thickness: "3*t_n", sketch: [inner], nz: 1}
+          - {id: over3, thickness: "d_z - 4*t_n", sketch: [inner], nz: 2}
+materials:
+  - {id: vacuum, select: ["dom:inner", "dom:beside", "dom:bare", "dom:metal", "dom:body.under", "dom:strip.under"], override: {eps_r: {value: 1, unit: "1"}}}
+  - {id: laminate, select: ["dom:body.plate", "dom:strip.plate"], override: {eps_r: eps_b}}
+physics:
+  - {id: em, type: emw, select: ["dom:st"], bcs: [
+      {id: copper, type: pec, select: ["bnd:metal.over.bottom"]},
+      {id: strip_metal, type: pec, select: ["bnd:strip.under.top"]},
+      {id: end_wall, type: pec, select: ["bnd:strip.top.plate"]},
+      {id: feed, type: port, select: ["bnd:strip.bottom.plate"], settings: {mode: lumped, direction: z, Z0: 50 ohm}},
+      {id: open, type: scattering, select: ["bnd:inner.under3.bottom", "bnd:inner.over3.top", "bnd:inner.edge"]}]}
+mesh: {size: {hmax: 22 mm, grading: 0.95}, refine: [{select: ["dom:strip"], h: h_m}]}
+studies:
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: parametric, label: "9 frequencies, 4 to 6 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 2 GHz, stop: 6 GHz, n: 9}}]}}
+views:
+  geometry: {camera: {from: [0.4, -1, 1.1], zoom: 1.8}, base: none, show: ["bnd:metal.over.bottom", "bnd:strip.under.top", "bnd:strip.top.plate", "bnd:strip.bottom.plate", "bnd:board.edge.plate"], rest: none}
+  mesh: {elements: {where: "fz < 0.5"}, color: quality}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: refl, type: global, expr: em.S11_dB, unit: dB, label: "reflection"}
+        - {id: Rin, type: global, expr: em.Zin_1_re, unit: ohm, label: "input resistance"}
+        - {id: Xin, type: global, expr: em.Zin_1_im, unit: ohm, label: "input reactance"}
+        - {id: D, type: global, expr: em.D_max_dBi, unit: dB, label: "largest directivity (dBi)"}
+        - {id: Gr, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: refl_f, type: global, expr: em.S11_dB, unit: dB, label: "reflection"}
+        - {id: Gr_f, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
+    - id: ev_z
+      data: sol_f
+      items:
+        - {id: R_f, type: global, expr: em.Zin_1_re, unit: ohm, label: "input resistance"}
+        - {id: X_f, type: global, expr: em.Zin_1_im, unit: ohm, label: "input reactance"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+    - {id: tbl_z, from: ev_z}
+  plots:
+    - id: field
+      label: Electric field across the slot, one moment
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: Ey_top, type: slice, expr: em.E_re.y, unit: V/m, normal: z, at: ["t_b/2 + 0.2[mm]"], colormap: balance, range: {rule: manual, min: -1500 V/m, max: 1500 V/m}}
+    - id: pattern
+      label: Realized gain
+      type: plot1d
+      data: sol_s
+      items:
+        - {id: Gr_dir, type: farfield, quantity: realizedGain}
+    - id: reflection
+      label: Reflection and realized gain
+      type: plot1d
+      items:
+        - {id: S_f, type: tablegraph, table: tbl_f}
+    - id: impedance
+      label: Input impedance
+      type: plot1d
+      items:
+        - {id: Z_f, type: tablegraph, table: tbl_z}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.r_b: {basis: user, date: 2026-12-27, note: "design"}
+    params.t_b: {basis: user, date: 2026-12-27, note: "design"}
+    params.eps_b: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.d_xy: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.d_z: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.t_n: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.h_m: {basis: user, date: 2026-12-27, note: "modelling choice"}
+assumptions:
+  - {text: "All metal is a perfect conductor without thickness; the board has no loss", paths: [physics.em.bcs, materials]}
+  - {text: "The outline of the arms follows the design at every corner along the slot, and within 1 mm elsewhere", paths: [geometry]}
+  - {text: "Error, as the sum of the changes under refinements of this model itself (each direction refined alone, the open space widened to 65 mm), not a distance to an outside result: 0.10, 0.12, 0.14, 0.10 and 0.08 in the complex reflection at 2, 3, 4, 5 and 6 GHz, and 0.4, 0.3, 0.4, 0.3 and 0.3 dB in the realized gain. The reflection itself is only 0.06 to 0.24, so the curve shows its level; the depth of its dips is not reliable, nor is their exact place. All directions refined together need more memory than available", paths: [mesh]}
+  - {text: "A better mesh (two cells through the board and 65 mm of open space beside it) was run from 2 to 5 GHz in steps of 0.5 GHz; a web page has too little memory for it. Reflection in dB there: -16.2, -12.3, -16.5, -23.3, -17.2, -19.0, -13.3; in this model: -17.1, -12.3, -16.6, -25.2, -19.8, -22.2, -12.6. Difference of the complex reflection: 0.04, 0.03, 0.05, 0.02, 0.04, 0.03, 0.02; of the realized gain at most 0.2 dB", paths: [mesh]}
+  - {text: "The power in the far field reads 8 % above the power through the open boundary at 2 GHz, 5 % at 2.5 GHz, 3 % at 3 GHz and less than 2 % above that, which is up to 0.4 dB in the gain", paths: [mesh]}
+missing: []

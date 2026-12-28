@@ -143,6 +143,35 @@ export const incident = (w: PlaneWaveSource, x: ArrayLike<number>) => {
 
 const cross = (a: ArrayLike<number>, b: ArrayLike<number>): number[] => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
 
+/**
+ * Domains whose medium goes from the model into the matched layer but does not reach the outer side of the layer: a
+ * guide or substrate cut off there sends its wave back before the layer has taken it up. `same`: equal media in two cells.
+ */
+export function endsInLayer(mesh: Mesh, s: DrivenSolver, L: LayerSpec, g: LayerGeometry, same: (t: number, u: number) => boolean): string[] {
+  const { hm, mask } = s, nd = mesh.nodes, c = L.center, size = Math.max(...g.outer.map(Math.abs), ...g.inner.map(Math.abs)), at = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-6 * size;
+  const outside = (v: readonly number[]): boolean => {
+    const P = v.map((n) => [nd[3 * n]!, nd[3 * n + 1]!, nd[3 * n + 2]!] as const), all = (f: (p: readonly [number, number, number]) => number, to: number, from: number): boolean => !at(to, from) && P.every((p) => at(f(p), to));
+    if (g.shape === 'box') return [0, 1, 2, 3, 4, 5].some((k) => all((p) => p[k >> 1]!, g.outer[k]!, g.inner[k]!));
+    if (g.shape === 'cylinder') return all((p) => Math.hypot(p[0] - c[0], p[1] - c[1]), g.outer[0]!, g.inner[0]!) || all((p) => p[2], g.outer[1]!, g.inner[1]!) || all((p) => p[2], g.outer[2]!, g.inner[2]!);
+    return all((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]), g.outer[0]!, g.inner[0]!);
+  };
+  const faces = new Map<string, number[]>();
+  for (let t = 0; t < hm.nTets; t++) if (mask[t]) for (let o = 0; o < 4; o++) {
+    const k = [0, 1, 2, 3].filter((i) => i !== o).map((i) => hm.tets[4 * t + i]!).sort((a, b) => a - b).join(), h = faces.get(k); if (h) h.push(t); else faces.set(k, [t]);
+  }
+  // connected pieces of one medium in the layer
+  const up = Int32Array.from({ length: hm.nTets }, (_, t) => t), root = (t: number): number => { while (up[t] !== t) t = up[t] = up[up[t]!]!; return t; };
+  for (const [t, u] of faces.values()) if (u !== undefined && L.cell[t!] && L.cell[u] && same(t!, u)) up[root(t!)] = root(u);
+  const enters = new Set<number>(), leaves = new Set<number>();
+  for (const [k, [t, u]] of faces) {
+    if (u !== undefined) { if (L.cell[t!] !== L.cell[u] && same(t!, u)) enters.add(root(L.cell[t!] ? t! : u)); }
+    else if (L.cell[t!] && outside(k.split(',').map(Number))) leaves.add(root(t!));
+  }
+  const names = new Set<string>();
+  for (let t = 0; t < hm.nTets; t++) if (mask[t] && L.cell[t]) { const r = root(t); if (enters.has(r) && !leaves.has(r)) names.add(mesh.entities.domains[mesh.cells.domain[t]!]!.id); }
+  return [...names];
+}
+
 /** Right-hand side of a plane wave (scattered-field source in the band); nu = 1 / mu_r of the background. */
 export function planeWaveSource(s: DrivenSolver, band: Band, w: PlaneWaveSource, nu: number): CVec {
   const b = cvec(s.pat.n), E = s.cell(4), { nb, nq } = E, { ndt, tetDofs } = s.space;

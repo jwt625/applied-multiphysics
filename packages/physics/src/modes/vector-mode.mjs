@@ -907,7 +907,7 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
   if (modesAboveShift !== 0) warnings.push(`inertia: ${modesAboveShift} eigenvalue(s) above the shift n_target = ${nTarget}; modes with n_eff > n_target may be missing`);
   if (fr.nPerturbed) warnings.push(`LDL^T: ${fr.nPerturbed} static pivot perturbation(s); solves used iterative refinement; inertia count at the shift is not reliable`);
   if (check && !check.reliable) warnings.push(`inertia check at n = ${check.nCheckUsed}: ${check.nPerturbed} static pivot perturbation(s); eigenvaluesAbove is not reliable`);
-  if (!ar.converged) warnings.push('Arnoldi did not reach the requested tolerance; see ritzResidual per mode');
+  if (!ar.converged) warnings.push(unsettled(ar, tol));
   if (mt.ngValid === false) warnings.push('epsDelta without epsDeltaGroup: ng is not defined for this perturbed solve (NaN)');
   return finishResult({ model, k0, lambdaUm, nTarget, sigma, modes, ar, solves, warnings, staticPivots: fr.nPerturbed,
     inertia: { negativePivots: fr.nNeg, zDofs: model.dof.nZDof, eigenvaluesAboveShift: modesAboveShift, reliable: fr.nPerturbed === 0, check },
@@ -915,6 +915,9 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
     complete, shift: { nTarget, source: warmShift ? (shiftFallback ? 'warm_rejected_default' : 'warm') : opts.nTarget != null ? 'user' : adaptive?.accepted ? 'adaptive' : 'default', adaptive, factorizations: nFactor },
     warm: { X: raw.map((m) => m.xr), n, neffMax: modes.length ? Math.max(...modes.map((m) => m.neff)) : null } });
 }
+
+/** Text for a search that ended above its tolerance. */
+const unsettled = (ar, tol) => `the search for modes ended at a residual of ${Math.max(...ar.ritzRes).toExponential(0)}, above its tolerance of ${tol}. The modes farthest from the search index may be inexact; ask for fewer modes or set the search index closer to the wanted one`;
 
 /**
  * Lossy (complex-symmetric) solve: K = (A_r + j A_i) + sigma (B_r + j B_i) factorised by ComplexLDLT; block Arnoldi on
@@ -1058,7 +1061,7 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
   const tPost = performance.now();
   const warnings = [];
   if (fr.nPerturbed) warnings.push(`complex LDL^T: ${fr.nPerturbed} static pivot perturbation(s); solves used iterative refinement`);
-  if (!ar.converged) warnings.push('Arnoldi did not reach the requested tolerance; see ritzResidual per mode');
+  if (!ar.converged) warnings.push(unsettled(ar, tol));
   if (mt.ngValid === false) warnings.push('epsDelta without epsDeltaGroup: ng is not defined for this perturbed solve (NaN)');
   if (mt.pairs.nSppMax > nTarget) warnings.push(`n_target = ${nTarget} lies below the planar surface-plasmon index ${mt.pairs.nSppMax} of a metal/dielectric pair in the window; plasmonic modes above the shift may be missing from the returned set`);
   const above = modes.filter((m) => m.neff > nTarget);

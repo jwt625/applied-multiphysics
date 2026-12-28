@@ -28,6 +28,7 @@ export const EM3D_REGISTRATIONS: Registration[] = [
       shift: quantity('m').optional().meta({ description: 'Reference plane of S, moved into the model (not lumped)' }),
       neff: z.number().positive().optional().meta({ description: 'numeric: effective index near which modes are searched; absent = the modes of largest index' }),
       direction: z.enum(['x', 'y', 'z', 'radial']).optional().meta({ description: 'lumped: direction of the voltage across the gap' }),
+      outline: z.array(vector('m', 3)).min(3).optional().meta({ description: 'lumped: corners x, y, z of a flat convex sheet inside the selected faces, for a port with sloping sides between metals of different width; absent: the whole faces' }),
       Z0: quantity('ohm', { gt: 0 }).optional().meta({ description: 'lumped: impedance of the solved part. coaxial, numeric: S of the first mode is stated for this impedance; absent: for the line itself' }),
       voltagePath: vector('m', 6).optional().meta({ description: 'numeric: x, y, z of two points on two conductors; the field points from the first to the second' }),
     }) },
