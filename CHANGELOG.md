@@ -5,6 +5,12 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Models with a plane wave open on the total field at one moment, then show the scattered field and the size. Their maps leave out the absorbing layer, where the field has no meaning.
+- Five models: a slot antenna fed by a microstrip, a bow-tie antenna fed by a pair of strips, a horn with curled ridges on a circuit board, a star coupler of silicon for 100 GHz, and the radar echo of a pickup truck made of flat plates.
+- Lumped ports can cover a part of a face, given by its corners, for feeds with sloping sides between strips of different width.
+- 3D waves: a warning when the cells of neighbouring layers differ much in height, with what to change, and one when a material ends inside the absorbing layer.
+- Layered 3D bodies can be stacked along x or y, so that the drawing is the side view of the body.
+- Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
 - Convergence of mode searches: vibration, cavity and waveguide modes and bands now draw one curve per mode while they are searched, down to the tolerance, against the number of vectors tried. Beyond 12 modes the others share a curve.
 - Fixed: a search for modes that ended above its tolerance did not always say so. Resonances with an absorbing layer, bands, port modes and slender solids now have a note. The searches behind the spread of Q go on longer when they are not done; of the example models this concerns one, the dielectric ring in air, whose frequencies and Q stay the same.
 

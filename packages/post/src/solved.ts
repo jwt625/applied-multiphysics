@@ -10,15 +10,25 @@ export interface SolvedCells { cells: Uint8Array; select: readonly string[] }
 /** The cells of a field, or null when it has values in every cell. */
 export type SolvedOf = (f: FieldData) => SolvedCells | null;
 
+/** `map`: drawn on surfaces, slices and bodies; `values`: evaluations, tables, points and lines */
+export type SolvedUse = 'map' | 'values';
+
 interface Phys { id?: unknown; type?: unknown; select?: unknown; bcs?: Array<{ type?: unknown; select?: unknown; enabled?: unknown }> }
 /** a stress, by its name or in an expression: it has no values in the absorbing layers of a driven solid */
 const STRESS = /(^|[^A-Za-z0-9_])s(xx|yy|zz|yz|xz|xy)(_re|_im)?(?![A-Za-z0-9_])/;
+
+/** Waves that a plane wave falls on: in the absorbing layer the solver damps the scattered part and the incident one is
+ *  absent or goes on undamped, so neither the total nor the scattered field means anything there. Maps leave the layer
+ *  out; numbers and lines are read there as before, so that an integral over the whole model stays one. */
+const PLANE_WAVE_TYPES = ['emw', 'emw-2d', 'acoustics'];
+const on = (b: { type?: unknown; enabled?: unknown } | undefined, type: string): boolean => b?.type === type && b.enabled !== false;
+const layerHidden = (p: Phys, stress: boolean, use: SolvedUse): boolean => (stress && p.type === 'elastic') || (use === 'map' && PLANE_WAVE_TYPES.includes(String(p.type)) && Array.isArray(p.bcs) && p.bcs.some((b) => on(b, 'plane-wave')));
 
 /**
  * Solved cells per field, from the model. `study` names the study of the solution, whose single physics owns fields
  * without a physics tag. A selection that this mesh does not have gives null: then nothing is known, and all is read.
  */
-export function solvedCells(spec: unknown, mesh: Mesh, study?: string): SolvedOf {
+export function solvedCells(spec: unknown, mesh: Mesh, study?: string, use: SolvedUse = 'map'): SolvedOf {
   const s = (spec ?? {}) as { physics?: Phys[]; studies?: Array<{ id?: unknown; physics?: unknown; settings?: { study?: unknown } }>; couplings?: Array<{ type?: unknown; from?: unknown; to?: unknown }> };
   const phys = Array.isArray(s.physics) ? s.physics : [];
   // a sweep names the study it repeats
@@ -33,7 +43,7 @@ export function solvedCells(spec: unknown, mesh: Mesh, study?: string): SolvedOf
     // solved together with a piezoelectric solid it does not
     if (p.type === 'electrostatics' && !(Array.isArray(s.couplings) ? s.couplings : []).some((c) => c?.type === 'piezoelectric' && c.to === id && inStudy.includes(String(c.from)) && inStudy.includes(id))) return null;
     let cells: Uint8Array;
-    const layers = stress && p.type === 'elastic' && Array.isArray(p.bcs) ? p.bcs.filter((b) => b?.type === 'pml' && b.enabled !== false && Array.isArray(b.select)).flatMap((b) => b.select as string[]) : [];
+    const layers = Array.isArray(p.bcs) && layerHidden(p, stress, use) ? p.bcs.filter((b) => on(b, 'pml') && Array.isArray(b.select)).flatMap((b) => b.select as string[]) : [];
     try {
       cells = cellMask(mesh, sel as string[]);
       if (layers.length) {
