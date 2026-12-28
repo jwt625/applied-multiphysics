@@ -61,6 +61,8 @@
 	/* yellow: picked or measured in the view (selected or hovered entity, cut line, probe, marker), between dark lines */
 	--pick: #fcdf25;
 	--pick-edge: #0d0d0d;
+	/* accuracy of a value: green within 0.1 %, yellow within 1 %, this orange within 10 %, red beyond */
+	--orange: #ff8a2b;
 	/* bodies of the geometry view, muted: they carry no value */
 	--body-1: #5b7fa6; --body-2: #8a6e9e; --body-3: #5f9a7f; --body-4: #a68b5b; --body-5: #9e6e6e;
 	--body-6: #6e8f9e; --body-7: #7f8a5b; --body-8: #9e7f6e; --body-9: #6e6e9e; --body-10: #5b9a9a;
@@ -216,5 +218,9 @@ kbd { font: 10px var(--mono); border: 1px solid var(--border); padding: 0 3px; c
 .tag { display: inline-block; flex: none; font: 10px/14px var(--mono); padding: 0 4px; background: color-mix(in srgb, var(--na) 22%, transparent); color: var(--ink-2); white-space: nowrap; }
 .tag.pass { background: color-mix(in srgb, var(--good) 20%, transparent); color: var(--good-ink); }
 .tag.fail, .tag.error { background: color-mix(in srgb, var(--crit) 20%, transparent); color: var(--crit-ink); }
+.tag.l3 { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good-ink); }
+.tag.l2 { background: color-mix(in srgb, var(--yellow) 20%, transparent); color: var(--yellow); }
+.tag.l1 { background: color-mix(in srgb, var(--orange) 24%, transparent); color: var(--orange); }
+.tag.off { background: color-mix(in srgb, var(--crit) 24%, transparent); color: var(--crit-ink); }
 .tag.used { background: color-mix(in srgb, var(--ink) 20%, transparent); color: var(--ink); }
 .tag.warn { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }

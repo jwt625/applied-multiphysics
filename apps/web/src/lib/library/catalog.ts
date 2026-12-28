@@ -19,8 +19,11 @@ import { CATALOG_MEASURED } from './catalog-measured';
 import { CATALOG_SEMI } from './catalog-semi';
 import { EXAMPLE_NOTES, EXAMPLE_TYPE_INFO, EXAMPLE_TYPES, REFERENCES, type ExampleType } from './example-types';
 import { HELPER_OF } from './helpers';
-import { meshTip, needsRefined } from './compared';
-import { countLabel, countTip, outcome, type MeasuredSummary } from '../measured/record';
+import { meshTip } from './compared';
+import { totalOf, worstOf, type Level } from './accuracy';
+import { SETUP, UNGRADED } from './accuracy-notes';
+import { boundsReason, collect, gradesOfCompared, infoText, levelTags, merge, type Grades } from './grades';
+import { countLabel, outcome, type MeasuredSummary } from '../measured/record';
 
 export type Category = 'multiphysics' | 'packaging' | 'heat' | 'structural' | 'em-static' | 'semiconductor' | 'rf' | 'optics' | 'acoustics' | 'fluids-rt';
 export type Dim = '2D' | 'axisym' | '3D';
@@ -65,6 +68,8 @@ export interface CatalogEntry {
 	couplings?: Array<{ type: string; from: string; to: string }>;
 	/** checked against measured data from a publication: the outcome from eval/measured (withMeasured), null = no result record */
 	measured?: MeasuredSummary | null;
+	/** accuracy of every compared value, from compared.json and the measured records; null = none */
+	grades?: Grades | null;
 	/** what the result is compared with (example-types.ts; measured models: from the record) */
 	types?: readonly ExampleType[];
 	/** said before the visitor starts a long solve: seconds, measured */
@@ -153,7 +158,7 @@ export const CATALOG_A: CatalogEntry[] = [
 /** Every catalog entry (class a + existing sims here, W4 class b / c in catalog-bc.ts, MX multiphysics in catalog-mp.ts); first entry per id wins. */
 export const CATALOG: CatalogEntry[] = (() => {
 	const seen = new Set<string>();
-	return [...CATALOG_A, ...CATALOG_BC, ...CATALOG_MP, ...CATALOG_DRIVEN, ...CATALOG_MODES, ...CATALOG_PKG, ...CATALOG_SOLIDS, ...CATALOG_MAGNETICS, ...CATALOG_HEAT, ...CATALOG_MOISTURE, ...CATALOG_OPTICS, ...CATALOG_MEASURED, ...CATALOG_SEMI].filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true))).map((e) => ({ ...e, types: e.types ?? EXAMPLE_TYPES[e.id] ?? [] }));
+	return [...CATALOG_A, ...CATALOG_BC, ...CATALOG_MP, ...CATALOG_DRIVEN, ...CATALOG_MODES, ...CATALOG_PKG, ...CATALOG_SOLIDS, ...CATALOG_MAGNETICS, ...CATALOG_HEAT, ...CATALOG_MOISTURE, ...CATALOG_OPTICS, ...CATALOG_MEASURED, ...CATALOG_SEMI].filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true))).map((e) => ({ ...e, types: e.types ?? EXAMPLE_TYPES[e.id] ?? [], grades: collect(gradesOfCompared(e.id)) }));
 })();
 
 /**
@@ -175,26 +180,29 @@ export function withMeasured(entries: readonly CatalogEntry[], sums: Readonly<Re
 		const m = sums[e.id];
 		if (!m) return e;
 		// a model with its own harness run against another reference keeps that run in `ref`
-		return { ...e, measured: m, ref: e.measured === undefined ? e.ref : { status: outcome(m), targets: countLabel(m), date: m.date, via: 'harness' } };
+		return { ...e, measured: m, grades: merge(e.grades ?? null, m.grades ?? null), ref: e.measured === undefined ? e.ref : { status: outcome(m), targets: countLabel(m), date: m.date, via: 'harness' } };
 	});
 }
 
-/** Outcome of the recorded comparison in one word (tag on cards and picker rows) and what it means (on hover). */
-const RESULTS: Readonly<Record<RefStatus, { word: string; tip: string }>> = {
-	pass: { word: 'within limits', tip: 'Every graded value is within its limit' },
-	fail: { word: 'outside limits', tip: 'At least one graded value is outside its limit' },
-	info: { word: 'not graded', tip: 'Compared, but without a pass limit' },
-	pending: { word: 'pending', tip: 'The comparison has not been completed' },
-	error: { word: 'run error', tip: 'The recorded run stopped with an error' },
-	'not-run': { word: 'not compared', tip: 'No recorded comparison for this model' },
-};
-export interface ResultTag { text: string; kind: RefStatus; tip: string }
+/** Accuracy of a model in small tags (LevelTags.svelte), as one text and as one kind (the level of its worst value). */
+export interface ResultTag { text: string; kind: Level | 'none'; tip: string; tags: Array<{ kind: Level | 'none'; text: string }> }
 export function resultTag(e: CatalogEntry): ResultTag {
-	const m = e.measured, r = RESULTS[e.ref.status];
-	// with values still to compute the tag says so: the filter counts the model as pending
-	if (m?.graded) return { text: outcome(m) === 'pending' ? countLabel(m) : `${m.pass}/${m.graded - m.pending} within limits`, kind: outcome(m), tip: countTip(m) };
-	const refined = e.measured === undefined && e.ref.status === 'pass' && needsRefined(e.id);
-	return { text: refined ? `${r.word}, refined` : r.word, kind: e.ref.status, tip: m ? countTip(m) : (e.measured === undefined ? meshTip(e.id, e.ref.status) : null) ?? r.tip };
+	const g = e.grades;
+	if (!g) return { text: 'not graded', kind: 'none', tip: reasonOf(e), tags: [{ kind: 'none', text: 'not graded' }] };
+	const tags = levelTags(g), more = infoText(g.info);
+	return { text: tags.map((t) => t.text).join(', '), kind: worstOf(g.counts)!, tip: `${tags.map((t) => t.tip).join(', ')}${more ? `. ${more}` : ''}`, tags };
+}
+/** Why a model has no accuracy. */
+export const reasonOf = (e: CatalogEntry): string => UNGRADED[e.id] ?? boundsReason(e.id) ?? (e.measured !== undefined ? 'The values to compare have not been computed yet' : 'No published value and no formula to compare with');
+/** What the hover card says beside the values: a different setup, the mesh, values not shown. */
+export function gradeNotes(e: CatalogEntry): string[] {
+	const g = e.grades, hidden = g ? totalOf(g.counts) - g.worst.length : 0;
+	return [
+		...(hidden > 0 ? [`${hidden} more value${hidden > 1 ? 's' : ''}, all closer, in the table of the open model`] : []),
+		...(g && infoText(g.info) ? [infoText(g.info)] : []),
+		...(SETUP[e.id] ? [SETUP[e.id]!] : []),
+		...((e.measured === undefined ? meshTip(e.id, e.ref.status) : null)?.split('\n') ?? []),
+	];
 }
 
 /** Case-insensitive match of every whitespace-separated word against id, title, physics, case ids, tags, category, example type. */

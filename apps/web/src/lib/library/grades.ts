@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Accuracy of every compared value of a model, from both sources (DevLog-091): the comparisons with published values and
+// formulas (./compared.json) and the measured records (../measured/record.ts). Pure. The levels are computed here from
+// the numbers (./accuracy.ts); nothing of them is stored.
+//
+// Values that count for the model: those with a limit set beforehand; if it has none, its informational values. The
+// others are not left out silently: `info` holds their levels, and the hover card states them.
+import { fmt } from '../gfx/ticks.ts';
+import { unitLabel } from '../gfx/units.ts';
+import { countLevels, errorOf, isTemperature, LEVELS, levelOf, totalOf, type Counts, type Level, type Pair } from './accuracy.ts';
+import { comparedOf, kindOf, shownRow, type ComparedRow } from './compared.ts';
+import { isVariation, notBlind, pointsOf, rowsOf, shown, type MeasuredRecord, type MeasuredTarget } from '../measured/record.ts';
+import TEMPERATURES from './temperatures.json' with { type: 'json' };
+
+const BASES = TEMPERATURES as Record<string, { K: number; what: string }>;
+export interface Grade {
+	label: string;
+	simulated: string;
+	/** with the uncertainty of the measurement where the source states one; it does not soften the level */
+	reference: string;
+	unit: string;
+	/** (simulated - reference) / scale */
+	error: number;
+	level: Level;
+	/** what the reference is: measured, published simulation, formula, benchmark, another solver */
+	kind: string;
+	/** what else the error needs: the zero of a temperature, the scale of a small value, the difference in dB, not blind */
+	note: string;
+	counts: boolean;
+}
+/** Outcome for one model: the values that count, the levels of the others, and the values furthest off. */
+export interface Grades { /** the counted values have a limit */ limited: boolean; counts: Counts; info: Counts; /** largest error of the counted values */ max: number; /** worst first, at most `KEEP` */ worst: Grade[] }
+export const KEEP = 6;
+
+const BY: Readonly<Record<string, string>> = { measured: 'measured', simulated_by_authors: 'published simulation', computed: 'calculated', paper_measured: 'measured', paper_sim: 'published simulation', closed_form: 'formula', benchmark: 'benchmark', solver_ref: 'another solver' };
+export const pct = (error: number): string => `${error > 0 ? '+' : ''}${fmt(100 * error, 2)} %`;
+
+function noteOf(p: Pair, all: readonly Pair[], error: number, unit: string, sim: string | null, more: string): string {
+	const out: string[] = [];
+	if (isTemperature(p)) { const b = sim ? BASES[sim] : undefined, z = b?.K ?? 273.15; out.push(`counted from ${fmt(p.unit === 'degC' ? z - 273.15 : z, 5)} ${unitLabel(p.unit)}${b ? `, the ${b.what} of the model` : ''}`); }
+	else if (Math.abs(error - errorOf({ ...p, series: '' }, [])!) > 1e-12 || p.reference === 0) out.push(`relative to the largest value of the series, ${fmt(Math.max(...all.filter((q) => q.series === p.series && q.unit === p.unit).map((q) => Math.abs(q.reference ?? 0))), 3)} ${unit}`);
+	if (unit === 'dB') out.push(`${fmt(Math.abs(p.simulated! - p.reference!), 2)} dB apart`);
+	if (more) out.push(more);
+	return out.join('; ');
+}
+
+// ------------------------------------------------------------------------------------- comparisons with calculations
+const pairOf = (sim: string, r: ComparedRow): Pair => ({ simulated: r.computed, reference: r.reference, unit: r.unit, metric: r.metric, series: `${r.case} ${r.metric.replace(/[\d.]+/g, '')}`, base: BASES[sim]?.K ?? null });
+const loose = (r: ComparedRow): boolean => !!r.bounds && r.computed >= r.bounds[0] && r.computed <= r.bounds[1];
+/** Why a model whose reference is a pair of bounds has no accuracy; null for any other. */
+export function boundsReason(sim: string): string | null {
+	const r = comparedOf(sim)?.rows.find(loose);
+	return r ? `The calculation gives two bounds, ${fmt(100 * (r.bounds![1] / r.bounds![0] - 1), 2)} % apart. The value lies between them; its error is not known better` : null;
+}
+/** Row with its accuracy; null for a value without a scale (a balance that should be zero). */
+export function gradeRow(sim: string, r: ComparedRow, rows: readonly ComparedRow[]): Grade | null {
+	const p = pairOf(sim, r), all = rows.map((x) => pairOf(sim, x)), error = errorOf(p, all);
+	// bounds too far apart say only that the value is possible, not how far off it is
+	if (error === null || (loose(r) && levelOf(error) === 'off')) return null;
+	const v = shownRow(r);
+	return { label: v.label, simulated: v.computed, reference: v.reference, unit: v.unit, error, level: levelOf(error), kind: BY[r.form] ?? kindOf(r), counts: r.gated, note: noteOf(p, all, error, v.unit, sim, loose(r) ? 'the exact value lies between two bounds; error against the farther one' : '') };
+}
+
+// ------------------------------------------------------------------------------------------------- measured records
+const pairOfTarget = (t: MeasuredTarget): Pair => { const v = shown(t); return { simulated: t.simulated, reference: t.measured, unit: v.unit, metric: t.id, series: `${v.label.split(/[,(]/)[0]}`, base: (t.sim && BASES[t.sim]?.K) || null }; };
+/** A measured (or calculated) value of a record with its accuracy; null without two numbers, and for another set of inputs. */
+export function gradeTarget(t: MeasuredTarget, all: readonly MeasuredTarget[]): Grade | null {
+	if (isVariation(t)) return null;
+	const p = pairOfTarget(t), ps = all.map(pairOfTarget), error = errorOf(p, ps);
+	if (error === null) return null;
+	const v = shown(t), unc = t.measured_unc !== null ? ` ± ${fmt(t.measured_unc, 2)}` : '';
+	return { label: v.label, simulated: fmt(t.simulated!, 5), reference: `${fmt(t.measured!, 5)}${unc}`, unit: unitLabel(v.unit), error, level: levelOf(error), kind: BY[t.reference]!, counts: t.gated, note: noteOf(p, ps, error, v.unit, t.sim, notBlind(t) ? 'not blind' : '') };
+}
+
+const size = (g: Grade) => Math.abs(g.error);
+/** Values of one model, however many sources; null when none has an accuracy. */
+export function collect(all: readonly Grade[]): Grades | null {
+	if (!all.length) return null;
+	const limited = all.some((g) => g.counts), counted = all.filter((g) => g.counts || !limited), rest = all.filter((g) => !counted.includes(g));
+	const worst = [...counted].sort((a, b) => size(b) - size(a));
+	return { limited, counts: countLevels(counted.map((g) => g.level)), info: countLevels(rest.map((g) => g.level)), max: size(worst[0]!), worst: worst.slice(0, KEEP) };
+}
+/** Two sources of one model: values without a limit do not count beside values with one. */
+export function merge(a: Grades | null, b: Grades | null): Grades | null {
+	if (!a || !b) return a ?? b;
+	const add = (x: Counts, y: Counts): Counts => ({ l3: x.l3 + y.l3, l2: x.l2 + y.l2, l1: x.l1 + y.l1, off: x.off + y.off });
+	if (a.limited !== b.limited) { const [x, y] = a.limited ? [a, b] : [b, a]; return { ...x, info: add(x.info, add(y.counts, y.info)) }; }
+	return { limited: a.limited, counts: add(a.counts, b.counts), info: add(a.info, b.info), max: Math.max(a.max, b.max), worst: [...a.worst, ...b.worst].sort((x, y) => size(y) - size(x)).slice(0, KEEP) };
+}
+export const gradesOfCompared = (sim: string): Grade[] => { const rows = comparedOf(sim)?.rows ?? []; return rows.map((r) => gradeRow(sim, r, rows)).filter((g) => g !== null); };
+/** A fresh value of a stored comparison that falls into another level than the stored one: what moved; null if none did.
+ *  For the browser smoke and `scripts/compared-models.ts --levels`, after a change of the engine. */
+export function levelMoved(sim: string, x: { case: string; metric: string; reference: number; value: number }): string | null {
+	const rows = comparedOf(sim)?.rows ?? [], r = rows.find((y) => y.case === x.case && y.metric === x.metric && (y.reference === x.reference || !!y.bounds?.includes(x.reference)));
+	if (!r) return null;
+	const was = gradeRow(sim, r, rows), now = gradeRow(sim, { ...r, computed: x.value }, rows), text = (g: Grade | null) => (g ? `${pct(g.error)} (${LEVELS.find((l) => l.id === g.level)!.text})` : 'none');
+	return was?.level === now?.level ? null : `${x.case} ${x.metric}: accuracy ${text(now)}, recorded ${text(was)}; run scripts/compared-models.ts if the change is wanted`;
+}
+/** A point solved with the clamped and the unclamped crystal is one value: the result further off counts. */
+export function gradesOfRecord(r: MeasuredRecord, sim: string): Grade[] {
+	return pointsOf(rowsOf(r, sim)).flatMap((p) => { const g = p.map((t) => gradeTarget(t, r.targets)).filter((x) => x !== null).sort((a, b) => size(b) - size(a))[0]; return g ? [g] : []; });
+}
+/** For the pages, which carry the outcome of the records and not the records. */
+export function gradeRecords(records: readonly MeasuredRecord[]): Record<string, Grades> {
+	const by = new Map<string, Grade[]>();
+	for (const r of records) for (const sim of r.sims) by.set(sim, [...(by.get(sim) ?? []), ...gradesOfRecord(r, sim)]);
+	return Object.fromEntries([...by].flatMap(([sim, g]) => { const c = collect(g); return c ? [[sim, c]] : []; }));
+}
+
+// -------------------------------------------------------------------------------------------------------------- texts
+/** "0.1 % ×2": one small tag per level that has a value; the last one states the largest error. */
+export interface LevelTag { kind: Level; text: string; tip: string }
+export function levelTags(g: Pick<Grades, 'counts' | 'max'>): LevelTag[] {
+	return LEVELS.flatMap(({ id, text, tip }) => {
+		const n = g.counts[id];
+		if (!n) return [];
+		const off = fmt(100 * g.max, 2);
+		return [{ kind: id, text: `${id === 'off' ? `off ${off} %` : text}${n > 1 ? ` ×${n}` : ''}`, tip: `${n === 1 ? '1 value' : `${n} values`} ${tip}${id === 'off' ? `, ${n > 1 ? 'up to ' : ''}${off} %` : ''}` }];
+	});
+}
+/** "5 more for information: 2 within 10 %, 3 worse"; empty without such values. */
+export function infoText(c: Counts): string {
+	const n = totalOf(c);
+	return n ? `${n} more for information: ${LEVELS.filter((l) => c[l.id]).map((l) => `${c[l.id]} ${l.id === 'off' ? 'worse than 10 %' : `within ${l.text}`}`).join(', ')}` : '';
+}

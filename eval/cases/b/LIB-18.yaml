@@ -1,0 +1,63 @@
+# LIB-18: Lithium niobate plate, thickness mode
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-18
+class: b
+title: Lithium niobate plate, thickness mode
+status: unvalidated
+untestable_reason: null
+physics:
+- coupled-piezo
+dimension: 2D
+units: SI
+references:
+- id: f_te_active
+  quantity: Thickness mode with the largest voltage
+  metric_id: f_te_active
+  value: 6565605358.620883
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: thickness mode of a plate without edges
+    locator: thickness mode of a plate without edges
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: f_te_active
+- id: f_te_piston
+  quantity: Thickness mode most like a piston
+  metric_id: f_te_piston
+  value: 6565605358.620883
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: thickness mode of a plate without edges
+    locator: thickness mode of a plate without edges
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: f_te_piston
+reference_results: []
+spec:
+  sim: sims/ln-fbar-2d.yaml
+  study: eig
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

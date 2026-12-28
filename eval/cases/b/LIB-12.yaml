@@ -1,0 +1,165 @@
+# LIB-12: Thin nitride strip over silicon
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-12
+class: b
+title: Thin nitride strip over silicon
+status: unvalidated
+untestable_reason: null
+physics:
+- optics-modes
+dimension: 2D
+units: SI
+references:
+- id: neff_3
+  quantity: Effective index, 3 um of oxide below
+  metric_id: neff_3
+  value: 1.4518301
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: neff_0
+  spec:
+    sim: sims/thin-nitride-strip-substrate-leakage.yaml
+    study: modes
+    params:
+      t_box: 3
+- id: loss_3
+  quantity: Leakage loss, 3 um of oxide below
+  metric_id: loss_3
+  value: 1094.619
+  unit: dB/m
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: lossDbPerM_0
+  spec:
+    sim: sims/thin-nitride-strip-substrate-leakage.yaml
+    study: modes
+    params:
+      t_box: 3
+- id: neff_4
+  quantity: Effective index, 4 um of oxide below
+  metric_id: neff_4
+  value: 1.4520394
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: neff_0
+  spec:
+    sim: sims/thin-nitride-strip-substrate-leakage.yaml
+    study: modes
+    params:
+      t_box: 4
+- id: loss_4
+  quantity: Leakage loss, 4 um of oxide below
+  metric_id: loss_4
+  value: 261.91
+  unit: dB/m
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: lossDbPerM_0
+  spec:
+    sim: sims/thin-nitride-strip-substrate-leakage.yaml
+    study: modes
+    params:
+      t_box: 4
+- id: neff_6
+  quantity: Effective index, 6 um of oxide below
+  metric_id: neff_6
+  value: 1.4521048
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: neff_0
+  spec:
+    sim: sims/thin-nitride-strip-substrate-leakage.yaml
+    study: modes
+    params:
+      t_box: 6
+- id: loss_6
+  quantity: Leakage loss, 6 um of oxide below
+  metric_id: loss_6
+  value: 18.175
+  unit: dB/m
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: lossDbPerM_0
+  spec:
+    sim: sims/thin-nitride-strip-substrate-leakage.yaml
+    study: modes
+    params:
+      t_box: 6
+reference_results: []
+spec:
+  sim: sims/thin-nitride-strip-substrate-leakage.yaml
+  study: modes
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

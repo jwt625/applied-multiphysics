@@ -11,7 +11,10 @@
 	import type { Loaded } from './files';
 	import { resolve } from '$app/paths';
 	import { CATALOG } from '../library/catalog';
-	import { conditionEdit, counterpart, countLabel, doiUrl, isVariation, modelAssumptions, notBlind, outcome, PAIR_RULE, paramsText, rowsOf, shown, summarize, type MeasuredRecord, type MeasuredTarget } from './record';
+	import { collect, gradesOfRecord, gradeTarget, levelTags } from '../library/grades';
+	import { SETUP } from '../library/accuracy-notes';
+	import AccuracyInfo from '../library/AccuracyInfo.svelte';
+	import { conditionEdit, counterpart, countLabel, doiUrl, isVariation, modelAssumptions, notBlind, PAIR_RULE, paramsText, rowsOf, shown, summarize, type MeasuredRecord, type MeasuredTarget } from './record';
 
 	let { s, loaded, onrow }: { s: Session; loaded: Loaded[] | null; onrow?: (t: MeasuredTarget) => void } = $props();
 
@@ -20,15 +23,15 @@
 		const two = rec.targets.some(notBlind), of = (ref: MeasuredTarget['reference'], late = false) => rows.filter((t) => t.reference === ref && notBlind(t) === late);
 		return [
 			{ head: two ? 'Blind: solved before the measured values were known' : '', rows: of('measured').filter((t) => !isVariation(t)) },
-			{ head: 'Variation with other inputs, not the result. Not graded', rows: of('measured').filter(isVariation) },
-			{ head: 'Not blind: corrected model, solved with the measured values known. Not graded', rows: of('measured', true) },
+			{ head: 'Variation with other inputs, not the result', rows: of('measured').filter(isVariation) },
+			{ head: 'Not blind: corrected model, solved with the measured values known', rows: of('measured', true) },
 			{ head: "Not measured: compared with the authors' own simulation", rows: of('simulated_by_authors') },
 			{ head: 'Not measured: compared with a calculated value', rows: of('computed') },
 		].filter((p) => p.rows.length);
 	}
 	const time = $derived(CATALOG.find((e) => e.id === simId)?.time);
 	const titleOf = (id: string) => CATALOG.find((e) => e.id === id)?.title ?? id;
-	const RESULT: Record<MeasuredTarget['status'], string> = { pass: 'within limit', fail: 'outside limit', info: 'not graded', pending: 'pending' };
+	const RESULT: Record<MeasuredTarget['status'], string> = { pass: 'within limit', fail: 'outside limit', info: 'no limit', pending: 'pending' };
 	const simId = $derived(s.model.id);
 	/** a run that was not strictly blind says so in its known issue: that record comes first, so it is seen without scrolling */
 	const caveat = (r: MeasuredRecord) => (/not strictly blind/i.test(r.known_issue ?? '') ? 0 : 1);
@@ -69,10 +72,12 @@
 		{#if warns}<div class="m"><span class="tag warn">Before you click a row</span> It changes the model: the shown result is then out of date until the next Compute.</div>{/if}
 		{#each good as g (g.rec.case)}
 			{@const sum = summarize([g.rec])[simId]!}
+			{@const acc = collect(gradesOfRecord(g.rec, simId))}
 			{@const url = doiUrl(g.rec.doi)}
 			{@const other = counterpart(g.rec, simId)}
 			<div class="hd">
-				<span class="tag {outcome(sum)}">{sum.graded ? countLabel(sum).replace(/^[^,]+/, '$& within limits') : countLabel(sum)}</span>
+				{#each acc ? levelTags(acc) : [] as t (t.kind)}<span class="tag {t.kind}" data-tip={t.tip}>{t.text}</span>{/each}<AccuracyInfo />
+				<span class="dim">{sum.graded ? countLabel(sum).replace(/^[^,]+/, '$& within limits') : 'no limit set'}</span>
 				<span class="t">{g.rec.title}</span>
 				<InfoPop label="Source, assumptions and later findings">
 					<h4>Measured values</h4>
@@ -86,22 +91,24 @@
 				{#if g.rec.later_findings?.length}<span class="tag info" data-tip={g.rec.later_findings.map((l) => `${l.date}: ${l.text}`).join('\n\n')}>{g.rec.later_findings.at(-1)!.date}: found later, not blind</span>{/if}
 			</div>
 			{#if sum.pairs}<div class="m w">{sum.pass} of {sum.graded} points within limits: {PAIR_RULE}.</div>{/if}
+			{#if SETUP[simId]}<div class="m w">{SETUP[simId]}.</div>{/if}
 			{#if g.rec.known_issue}<div class="m w"><span class="dim">Known issue:</span> {g.rec.known_issue}</div>{/if}
 			{#if other}<div class="m">{other.kind === 'blind' ? `Blind result: ${other.pass} of ${other.graded} within the limit, on the model` : 'Corrected model, not blind:'}{' '}<a href={resolve(`/workbench?sim=${encodeURIComponent(other.sim)}`)} data-sveltekit-reload>{titleOf(other.sim)}</a></div>{/if}
 			<table class="mono" aria-label="Measured and simulated values">
-				<thead><tr><th>Condition</th><th class="num">{g.rows.some((t) => t.reference === 'measured') ? 'Measured' : 'Reference'}</th><th class="num">Simulated</th><th class="un">Unit</th><th class="num" data-tip="(simulated - measured) / |measured|">Error (%)</th><th class="num" data-tip="Largest accepted error, fixed before the run">Limit</th><th>Result</th></tr></thead>
+				<thead><tr><th>Condition</th><th class="num">{g.rows.some((t) => t.reference === 'measured') ? 'Measured' : 'Reference'}</th><th class="num">Simulated</th><th class="un">Unit</th><th class="num" data-tip="(simulated - measured) / |measured|. Colour: within 0.1 %, 1 %, 10 % or worse">Error (%)</th><th class="num" data-tip="Largest accepted error, fixed before the run">Limit</th><th>Result</th></tr></thead>
 				<tbody>
 					{#each partsOf(g.rec, g.rows) as part (part.head)}
 				{#if part.head}<tr class="sec"><td colspan="7">{part.head}</td></tr>{/if}
 				{#each part.rows as t (t.id)}
 						{@const no = edits.get(t)?.reason}
 						{@const v = shown(t)}
+						{@const a = gradeTarget(t, g.rec.targets)}
 						<tr class:on={isAt(t)} class:no={!!no} tabindex="0" data-tip={rowTip(t)} aria-current={isAt(t) ? 'true' : undefined} onclick={() => setRow(t)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void setRow(t); } }}>
 							<td class="c">{v.label}{#if unitLabel(v.unit)}{" "}<span class="pu dim">({unitLabel(v.unit)})</span>{/if}{#if t.sim && t.sim !== simId}{' '}<a class="tag info" href={resolve(`/workbench?sim=${encodeURIComponent(t.sim)}`)} data-sveltekit-reload data-tip={`Solved on another model: ${titleOf(t.sim)}. Click opens it`}>own model</a>{:else if no}{' '}<span class="tag info">{no.includes('several') ? `${no.slice(no.indexOf('several'))}, no setting` : no.startsWith('no model') ? 'no model' : 'no setting'}</span>{/if}</td>
 							<td class="num">{t.measured === null ? 'N/A' : fmt(t.measured, 5)}{#if t.measured_unc !== null}{' '}<span class="dim unc">± {fmt(t.measured_unc, 2)}</span>{/if}</td>
 							<td class="num" class:na={t.simulated === null}>{t.simulated === null ? 'N/A' : fmt(t.simulated, 5)}</td>
 							<td class="un">{unitLabel(v.unit)}</td>
-							<td class="num" class:na={t.error_rel === null}>{pct(t.error_rel)}</td>
+							<td class="num" class:na={!a && t.error_rel === null}>{#if a}<span class="tag {a.level}">{pct(a.error)}</span>{:else}{pct(t.error_rel)}{/if}</td>
 							<td class="num" data-tip={v.limit.endsWith(" abs.") ? "Limit on the absolute difference, in the unit of the value" : undefined}>{v.limit}</td>
 							<td><span class="tag {t.status}">{RESULT[t.status]}</span></td>
 						</tr>

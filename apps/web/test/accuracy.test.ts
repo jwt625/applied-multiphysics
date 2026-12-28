@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Accuracy of the models (src/lib/library/accuracy.ts, grades.ts): the rule and its scales, bounds, what counts, and
+// that every listed model has an accuracy or a stated reason why not.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { errorOf, levelOf, noCounts, worstOf, type Pair } from '../src/lib/library/accuracy.ts';
+import { COMPARED_IDS, comparedOf, type ComparedRow } from '../src/lib/library/compared.ts';
+import { boundsReason, collect, gradeRecords, gradeRow, gradesOfCompared, gradesOfRecord, gradeTarget, infoText, KEEP, levelMoved, levelTags, merge } from '../src/lib/library/grades.ts';
+import { SETUP, UNGRADED } from '../src/lib/library/accuracy-notes.ts';
+import { parseRecord, summarize } from '../src/lib/measured/record.ts';
+import { FILE as TEMPERATURES, text } from '../scripts/temperatures.ts';
+
+registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
+const cat = await import('../src/lib/library/catalog.ts');
+const repo = new URL('../../../', import.meta.url), dir = new URL('eval/measured/', repo);
+const records = readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => parseRecord(readFileSync(new URL(f, dir), 'utf8')).record!);
+const grades = gradeRecords(records), sums = Object.fromEntries(Object.entries(summarize(records)).map(([k, s]) => [k, { ...s, grades: grades[k] ?? null }]));
+const LISTED = cat.withMeasured(cat.LISTED_ENTRIES, sums);
+
+const pair = (simulated: number | null, reference: number | null, o: Partial<Pair> = {}): Pair => ({ simulated, reference, unit: 'V', metric: 'x', series: 's', ...o });
+const near = (a: number | null, b: number) => assert.ok(a !== null && Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
+
+test('levels: the limits belong to the better level', () => {
+	assert.deepEqual([0, 0.001, 0.0011, -0.01, 0.011, 0.1, -0.11, 5].map(levelOf), ['l3', 'l3', 'l2', 'l2', 'l1', 'l1', 'off', 'off']);
+	assert.equal(levelOf(errorOf(pair(1.1, 1))!), 'l1');
+	near(errorOf(pair(-1.1, -1)), -0.1);
+	assert.equal(errorOf(pair(null, 1)), null);
+	assert.equal(errorOf(pair(1, null)), null);
+});
+
+test('scales: temperatures count from the surroundings of the model, values near zero from the largest of their series', () => {
+	near(errorOf(pair(31, 30, { unit: 'degC', base: 293.15 })), 0.1);
+	near(errorOf(pair(31, 30, { unit: 'degC' })), 1 / 30);
+	near(errorOf(pair(304.15, 303.15, { unit: 'K', metric: 'T_max', base: 293.15 })), 0.1);
+	// a difference of temperatures is a value like any other
+	near(errorOf(pair(11, 10, { unit: 'K', metric: 'dT' })), 0.1);
+	const curve = [pair(0.1, 0), pair(0.3, 0.05), pair(9, 10), pair(1, 0, { series: 'alone' })];
+	near(errorOf(curve[0]!, curve), 0.01);
+	near(errorOf(curve[1]!, curve), 0.025);
+	near(errorOf(curve[2]!, curve), -0.1);
+	assert.equal(errorOf(curve[3]!, curve), null);
+});
+
+test('bounds: the farther one inside, the nearer one outside, no level when they are far apart', () => {
+	const row = (computed: number, bounds: [number, number], reference: number): ComparedRow => ({ case: 'x', metric: 'R', form: 'closed_form', reference, unit: 'K/W', limit: {}, gated: true, computed, bounds, label: 'R' });
+	const at = (r: ComparedRow) => gradeRow('no-such-model', r, [r]);
+	assert.equal(at(row(1.01, [1, 1.05], 1.05))?.level, 'l1');
+	assert.equal(at(row(1.2, [1, 1.05], 1.05))?.level, 'off');
+	assert.equal(at(row(1.2, [1, 1.5], 1.5)), null);
+	for (const id of COMPARED_IDS) for (const r of comparedOf(id)!.rows) if (r.bounds) {
+		const [lo, hi] = r.bounds, inside = r.computed >= lo && r.computed <= hi, d = (b: number) => Math.abs(r.computed - b);
+		assert.equal(r.reference, (inside ? d(lo) > d(hi) : d(lo) < d(hi)) ? lo : hi, `${id} ${r.metric}`);
+	}
+});
+
+test('values with a limit count, the others are stated; no level is hidden behind another', () => {
+	const r = comparedOf('tfln-mzm-eo')!.rows, all = gradesOfCompared('tfln-mzm-eo'), g = collect(all)!;
+	assert.equal(g.limited, true);
+	const n = (c: typeof g.counts) => Object.values(c).reduce((a, b) => a + b, 0);
+	assert.equal(n(g.counts), r.filter((x) => x.gated).length);
+	assert.equal(n(g.info), r.filter((x) => !x.gated).length);
+	assert.match(infoText(g.info), /^\d+ more for information: /);
+	assert.equal(infoText(noCounts()), '');
+	const free = collect(all.map((x) => ({ ...x, counts: false })))!;
+	assert.deepEqual([free.limited, n(free.counts), n(free.info)], [false, r.length, 0]);
+	// two sources: the one without limits does not count beside the other
+	assert.deepEqual(merge(g, free)!.counts, g.counts);
+	assert.equal(n(merge(free, g)!.info), n(g.info) + r.length);
+	const tags = levelTags({ counts: { l3: 2, l2: 0, l1: 1, off: 3 }, max: 0.714 });
+	assert.deepEqual(tags.map((t) => [t.kind, t.text]), [['l3', '0.1 % ×2'], ['l1', '10 %'], ['off', 'off 71 % ×3']]);
+});
+
+test('a point solved with clamped and unclamped constants is one value, the worse', () => {
+	const r = records.find((x) => x.sims.includes('visible-ln-mzm-oxide-gap'))!, g = gradesOfRecord(r, 'visible-ln-mzm-oxide-gap');
+	assert.equal(g.length, r.targets.length / 2);
+	for (const x of g) {
+		const two = r.targets.map((t) => gradeTarget(t, r.targets)!).filter((y) => y.label === x.label && y.reference === x.reference);
+		assert.ok(two.every((y) => Math.abs(y.error) <= Math.abs(x.error)), x.label);
+	}
+});
+
+test('every listed model has an accuracy, or a reason of its own why not', () => {
+	const bad: string[] = [], listed = new Set(LISTED.map((e) => e.id));
+	for (const e of LISTED) {
+		const t = cat.resultTag(e);
+		if (e.grades) {
+			if (UNGRADED[e.id]) bad.push(`${e.id}: graded, but a reason why not is stated`);
+			if (t.kind !== worstOf(e.grades.counts) || t.tags.length !== Object.values(e.grades.counts).filter(Boolean).length) bad.push(`${e.id}: ${t.text} does not show every level`);
+			if (!e.grades.worst.length || e.grades.worst.length > KEEP || Math.abs(e.grades.worst[0]!.error) !== e.grades.max) bad.push(`${e.id}: values furthest off`);
+		} else if (!UNGRADED[e.id] && !boundsReason(e.id)) bad.push(`${e.id}: no accuracy and no reason (library/accuracy-notes.ts)`);
+	}
+	for (const id of [...Object.keys(SETUP), ...Object.keys(UNGRADED)]) if (!listed.has(id)) bad.push(`${id}: noted but not listed`);
+	for (const x of [...Object.values(SETUP), ...Object.values(UNGRADED)]) if (/\b[A-Z]{2,4}-\d{2}|DevLog|\.$/.test(x)) bad.push(`text: ${x}`);
+	assert.deepEqual(bad, []);
+});
+
+test('models that were only compared privately show nothing of it', () => {
+	const own = Object.keys(UNGRADED).filter((id) => /privately/.test(UNGRADED[id]!));
+	assert.ok(own.length > 0);
+	for (const id of own) assert.equal(comparedOf(id), null, id);
+});
+
+test('a value that moves into another level is noticed', () => {
+	const r = comparedOf('coax-line')!.rows[0]!, x = { case: r.case, metric: r.metric, reference: r.reference };
+	assert.equal(levelMoved('coax-line', { ...x, value: r.computed }), null);
+	assert.match(levelMoved('coax-line', { ...x, value: 1.5 * r.reference })!, /accuracy \+50 % \(> 10 %\), recorded/);
+});
+
+test('the surrounding temperatures are those of the model files', () => assert.equal(readFileSync(TEMPERATURES, 'utf8'), text(), 'run: node scripts/temperatures.ts'));
+
+test('comparisons written for the library: a source each, no limit, the model exists', () => {
+	for (const id of COMPARED_IDS) for (const r of comparedOf(id)!.rows) if (r.case.startsWith('LIB-')) {
+		assert.ok(r.label && r.source && !r.gated, `${id} ${r.metric}`);
+		assert.ok(existsSync(new URL(`sims/${id}.yaml`, repo)), id);
+	}
+});

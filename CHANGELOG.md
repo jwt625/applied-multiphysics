@@ -5,6 +5,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Every compared model shows how accurate it is: how many of its values are within 0.1 % (green), 1 % (yellow) and 10 % (orange) of the reference, and by how much the others are off (red). The hover card lists the simulated value, the reference and the error; the "i" beside the filters states the rule.
+- More models are compared: with formulas, exact solutions and published values. A model that is not says why.
+- The library filter for the result is now a filter for the accuracy, by the worst value of a model.
 - New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
 - The toolbar above the view keeps every control at the same place in all modes, before and after a solve. What does not apply is grey and says why. Icons replace words; the name appears after one second, or at once with the keyboard.
 - Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.
