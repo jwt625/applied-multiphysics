@@ -21,7 +21,7 @@
 import type { PathKey, Registry, SpaceDim } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 import { diffPatch } from './diff.ts';
-import { allIds, arr, clone, editTarget, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, referencesTo, rewriteDotted, selPieces, str, TEXT_KEYS, exprRe,
+import { allIds, arr, clone, editTarget, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, referencesTo, renameProblem, rewriteDotted, selPieces, str, TEXT_KEYS, exprRe,
 	type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
 import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
 export { ADD_PARENTS, allIds, editTarget, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
@@ -248,11 +248,8 @@ export function renameNodePatch(data: unknown, pointer: string, newId: string, o
 	// residual scan: the old id must be gone (outside free text and the path sections)
 	const left = referencesTo(doc, from);
 	if (left.length) return { ok: false, reason: `'${from}' is also used at ${listRefs(left)}, which a rename does not update; edit those in the YAML tab, or rename there` };
-	if (o.validate) {
-		const before = new Set(o.validate(data).map((i) => i.message));
-		const added = o.validate(doc).filter((i) => !before.has(i.message.split(newId).join(from)));
-		if (added.length) return { ok: false, reason: `renaming '${from}' to '${newId}' would add ${added.length} validation issue(s): ${added.slice(0, 3).map((i) => `${i.pointer}: ${i.message}`).join('; ')}` };
-	}
+	const worse = o.validate ? renameProblem(o.validate, data, doc, from, newId) : '';
+	if (worse) return { ok: false, reason: worse };
 	const patch = diffPatch(data, doc);
 	const updated = patch.map((p) => p.path).filter((p) => p !== `${t.pointer}/id`);
 	return { ok: true, patch, id: newId, pointer: t.pointer, updated, ...(updated.length ? { note: `${updated.length} reference(s) updated` } : {}) };

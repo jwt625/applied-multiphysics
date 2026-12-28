@@ -15,7 +15,7 @@ export const ICONS = [
 	'panel-left', 'panel-bottom',
 	// buttons (ui/Tool.svelte)
 	'fit', 'camera', 'wireframe', 'sel-body', 'sel-face', 'sel-edge', 'sel-point', 'select', 'show', 'hide', 'only', 'cut-mesh', 'field-lines', 'section', 'isosurface', 'copies', 'mirror', 'save-plot',
-	'colour', 'animate', 'pause', 'more', 'axes', 'cancel', 'undo', 'redo', 'link', 'agent', 'duplicate', 'disable', 'up', 'down', 'delete', 'rename', 'add', 'close', 'expand', 'collapse', 'download', 'split', 'chevron', 'yaml',
+	'colour', 'animate', 'pause', 'more', 'axes', 'cancel', 'undo', 'redo', 'link', 'agent', 'duplicate', 'disable', 'up', 'down', 'delete', 'rename', 'add', 'close', 'expand', 'collapse', 'download', 'split', 'chevron', 'yaml', 'open-file',
 	// states: tick and cross are 'passed' and 'missed'
 	'running', 'attention',
 	// model tree (treeIcons below)

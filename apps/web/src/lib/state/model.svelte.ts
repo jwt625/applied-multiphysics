@@ -66,8 +66,11 @@ export class ModelState {
 
 	/** Edits wait for one another, and each patch is built from the text the edit before it left (DevLog-089 s.8). */
 	#tail: Promise<unknown> = Promise.resolve();
+	/** edits under way: not in the text yet */
+	waiting = 0;
 	#next<T>(f: () => Promise<T>): Promise<T> {
-		const p = this.#tail.then(f, f);
+		this.waiting++;
+		const p = this.#tail.then(f, f).finally(() => { this.waiting--; });
 		this.#tail = p.catch(() => undefined);
 		return p;
 	}

@@ -13,7 +13,7 @@
 	import { SchemaWalker, type Field } from '../schema/form';
 	import type { TreeNode } from '../state/tree';
 	import { changedFields, getAt, setOp } from '../state/diff';
-	import { paramFromText, paramValue, paramViews } from '../state/params';
+	import { paramViews } from '../state/params';
 	import { scopeOf } from '../engine/spec-adapter';
 	import { fmt } from '../gfx/ticks';
 	import FieldEditor from '../ui/FieldEditor.svelte';
@@ -22,14 +22,15 @@
 	import { resolve as href } from '$app/paths';
 	import { pageOfLib } from '../atlas/pages';
 	import type { Library } from '@amp/materials';
-	import ParamSlider from '../ui/ParamSlider.svelte';
+	import ParamTable from './ParamTable.svelte';
+	import MaterialForm from './MaterialForm.svelte';
 	import { fmtMs } from '../gfx/ticks';
 	import { followDataset } from '../results/follow-dataset';
 	import { refOptions, type MenuEntry } from '../results/plot-ops';
 	import { nodeActions, renamable, siblingsOf, type TreeAction } from '../state/node-actions';
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
-	import { ADD_PARENTS, type ModelMenuEntry } from '../state/edit-ops';
+	import { ADD_PARENTS, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
 	import SweepEditor from './SweepEditor.svelte';
 	import { tick, untrack } from 'svelte';
 	import { fieldsOf, findField, formItems, groupsOf, groupTip, issuesIn, isSet, pathTo, startsOpen, summary, valueText, type Group, type Item } from '../schema/groups';
@@ -39,7 +40,9 @@
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onshow, shown = '' }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onshow, shown = '' }: {
+		/** any operation of the model tree */
+		onop?: (op: TreeOp, what: string) => Promise<boolean>;
 		s: Session; node: TreeNode | null; walker: SchemaWalker; folds: SettingFolds;
 		menu?: (n: TreeNode) => Array<MenuEntry | ModelMenuEntry>; onadd?: (e: MenuEntry | ModelMenuEntry) => void; onaction?: (n: TreeNode, a: TreeAction) => void;
 		/** rename a model node (its id field) */
@@ -99,7 +102,7 @@
 	const fields = $derived.by((): Field[] => {
 		if (!node || !data || ['params', 'param'].includes(node.kind)) return [];
 		const value = getAt(data, node.pointer);
-		return walker.fields(data, node.pointer, value, new Set(node.childKeys ?? []));
+		return walker.fields(data, node.pointer, value, new Set([...(node.childKeys ?? []), ...(node.kind === 'material' ? ['ref', 'override'] : [])]));
 	});
 	// the form as a tree of groups (schema/groups.ts); which are open: setting-folds.svelte.ts
 	const items = $derived(node ? formItems(walker, data, node.pointer, fields, node.kind === 'material') : []);
@@ -131,6 +134,7 @@
 			void tick().then(() => {
 				const f = fieldsOf(items).find((x) => at === x.pointer || at.startsWith(`${x.pointer}/`)), row = f && document.querySelector<HTMLElement>(`[data-pointer="${CSS.escape(f.pointer)}"]`);
 				row?.scrollIntoView({ block: 'nearest' });
+				if (!row) document.querySelector(`[data-pointer="${CSS.escape(at)}"]`)?.scrollIntoView({ block: 'nearest' });
 				if (go.key) row?.querySelector<HTMLElement>('input, select')?.focus();
 			});
 		});
@@ -192,13 +196,7 @@
 			<div class="iss">{#each nodeIssues as i}<div class="crit" data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
 		{/if}
 		{#if ['params', 'param'].includes(node.kind)}
-			<div class="grp">
-				{#each params as p (p.name)}
-					{@const info = paramInfo?.get(p.name)}
-					<ParamSlider {p} resolved={info ? `= ${fmt(info.si, 6)} ${units.formatUnit(info.dim)} (SI)` : ''} oncommit={(v) => set(p.pointer, paramValue(p, v))} ontext={(t) => set(`/params/${p.name}`, paramFromText((data?.params as Record<string, unknown>)[p.name], t))}
-						onpreview={(v) => void m.dragStep(setOp(m.data, p.pointer, paramValue(p, v)), `drag ${p.name}`)} ondragend={() => s.finishDrag()} />
-				{/each}
-			</div>
+			<ParamTable {s} {params} info={paramInfo} at={node.kind === 'param' ? node.label : ''} {issueAt} onset={set} {onop} />
 		{:else if listing !== null}
 			<pre class="lst mono">{JSON.stringify(listing, null, 1)}</pre>
 		{:else}
@@ -247,6 +245,7 @@
 			{/if}
 			<div class="grp">
 				{@render tree(lead, 1)}
+				{#if node.kind === 'material'}<MaterialForm {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
 				{#if mat && values}
 					{#if values.known}{@render box('in-use', 'In use', true, values.now.map((r) => r.prop).join(', ') || 'none', 'Values that the physics on this material reads', inUseRows)}{/if}
 					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}
@@ -322,6 +321,5 @@
 	.ref select { min-width: 0; }
 	.acts, .adds { display: flex; flex-wrap: wrap; gap: 3px; }
 	.acts button, .adds button { padding: 0 6px; font-size: 11px; }
-	.hint { font-size: 10px; align-self: center; margin-left: 4px; }
 	.lst { margin: 0; font-size: 11px; white-space: pre-wrap; color: var(--ink-2); }
 </style>

@@ -63,6 +63,24 @@ export function paramFromText(def: unknown, text: string): unknown {
 	return { value: t, ...rest };
 }
 
+/** The definition after another unit was typed: the number stays, "5 mm" becomes "5 um". A formula has no unit of its own. */
+export function paramUnit(def: unknown, unit: string): unknown {
+	const u = unit.trim(), c = typeof def === 'string' ? classifyString(def) : null;
+	if (typeof def === 'number') return u ? `${def} ${u}` : def;
+	if (c?.kind === 'literal') return u ? `${c.value} ${u}` : c.value;
+	if (typeof def !== 'object' || def === null || typeof (def as { value?: unknown }).value !== 'number') return def;
+	const { unit: _u, ...rest } = def as { unit?: string };
+	return u ? { ...rest, unit: u } : rest;
+}
+
+/** The definition with a text or a range; undefined takes it away. A short form such as "5 mm" is written out. */
+export function paramWith(def: unknown, more: { description?: string; range?: [number, number] }): unknown {
+	const c = typeof def === 'string' ? classifyString(def) : null;
+	const o: Record<string, unknown> = typeof def === 'object' && def !== null ? { ...def } : c?.kind === 'literal' ? { value: c.value, ...(c.unit !== '1' ? { unit: c.unit } : {}) } : { value: def };
+	for (const [k, v] of Object.entries(more)) if (v === undefined || v === '') delete o[k]; else o[k] = v;
+	return o;
+}
+
 /**
  * Patch setting param `name` to an SI value, written in the param's own unit (handles and Play sliders). The pointer
  * is the same for every step of a gesture (object params are written whole), so the steps coalesce into one op. A

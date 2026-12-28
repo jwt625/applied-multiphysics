@@ -66,12 +66,19 @@
 	import Tool from '../ui/Tool.svelte';
 	import type { TreeNode } from '../state/tree';
 	import { applyTreeOp, modelAddMenu, ADD_PARENTS, type EditHost, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
+	import { openCarried, openOwn } from '../own/open';
+	import { own } from '../own/store.svelte';
+	import { encodeText } from '../own/files';
+	import NewTool from '../own/NewTool.svelte';
+	import OwnList from '../own/OwnList.svelte';
+	import OwnBar from '../own/OwnBar.svelte';
+	import OwnGone from '../own/OwnGone.svelte';
 	import { firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotUnsolved, plotWaited } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
 
-	let { simId, share = '', measured = {}, studies: studyTypes = {} }: { /** study types per model (prerendered) */ studies?: Record<string, string[]>; simId: string; share?: string; /** outcome per model from the result records (prerendered) */ measured?: Record<string, MeasuredSummary> } = $props();
+	let { simId, ownId = '', carried = '', share = '', measured = {}, studies: studyTypes = {} }: { /** a model of the visitor: its id, or the code of a link that carries one; simId is '' then */ ownId?: string; carried?: string; /** study types per model (prerendered) */ studies?: Record<string, string[]>; simId: string; share?: string; /** outcome per model from the result records (prerendered) */ measured?: Record<string, MeasuredSummary> } = $props();
 	/** said before a long solve (library/catalog-measured.ts `time`) */
 	const solveTime = $derived(CATALOG.find((e) => e.id === simId)?.time);
 	const LIB_ENTRIES = $derived(withMeasured(LISTED_ENTRIES, measured).map((e) => ({ ...e, studies: studyTypes[e.id] })));
@@ -81,6 +88,8 @@
 	let s = $state.raw<Session | null>(null);
 	let walker = $state.raw<SchemaWalker | null>(null);
 	let failed = $state('');
+	let gone = $state.raw<{ reason: string; raw?: string } | null>(null);
+	let newOpen = $state(false);
 	let selected = $state('/params');
 	let settingsTab = $state<'form' | 'yaml'>('form');
 	/** open and closed groups of the Settings panel; a jump to a field opens the groups around it */
@@ -198,18 +207,24 @@
 		examples.restore();
 		panes.restore(window.innerWidth < SETTINGS_FROM ? ['settings'] : []);
 		folds.restore();
-		let alive = true;
+		let alive = true, stopOwn = () => {};
 		void (async () => {
 			try {
 				const t0 = performance.now();
-				const [text, phys] = await Promise.all([loadSimText(simId), loadPhysics()]);
+				const mine = !!ownId || !!carried;
+				const [text0, phys] = await Promise.all([mine ? '' : loadSimText(simId), loadPhysics()]);
 					const { reg, source } = appRegistry(phys);
 					resultNames = phys?.RESULT_NAMES;
-				const sess = await Session.open(simId, text, reg);
+				const o = ownId ? await openOwn(ownId, reg) : carried ? await openCarried(carried, reg) : null;
+				if (o && 'reason' in o) { gone = o; return; }
+				if (o) stopOwn = o.stop;
+				// nothing to look at yet: on a phone the tree comes first
+				if (o && !((o.session.model.data as { geometry?: { features?: unknown[] } } | null)?.geometry?.features ?? []).length) mobilePane = 'tree';
+				const sess = o ? o.session : await Session.open(simId, text0, reg), text = sess.model.text;
 				sess.sweepEnabled = true;
-				if (!alive) return sess.dispose();
+				if (!alive) { stopOwn(); return sess.dispose(); }
 				walker = new SchemaWalker(specJsonSchema(reg) as Record<string, unknown>);
-				appLog.info(`opened ${simId} (${text.length} B) with ${source} in ${fmtMs(performance.now() - t0)}`);
+				appLog.info(`opened ${simId || 'your model'} (${text.length} B) with ${source} in ${fmtMs(performance.now() - t0)}`);
 				if (share) {
 					try { await sess.model.apply(decodeShare(share), 'from share URL'); appLog.info('applied the shared spec diff'); }
 					catch (e) { appLog.error(`share URL: ${(e as Error).message}`); }
@@ -236,7 +251,7 @@
 				get plots() { return { plot2d, plot1d, pane, split, editLine, dragMs, plotMs, plotSeq }; }, showPlot, setSplit: (v: boolean) => (split = v), select: (p: string) => treeSelect(p),
 				gate7: () => new Promise((res) => { const w = new Worker(new URL('../results/plot-gate7.worker.ts', import.meta.url), { type: 'module', name: 'amp-gate7' }); w.onmessage = (e) => { res(e.data); w.terminate(); }; w.onerror = (e) => { res({ ok: false, error: e.message }); w.terminate(); }; w.postMessage('run'); })
 			};
-		return () => { alive = false; window.removeEventListener('keydown', key); s?.dispose(); };
+		return () => { alive = false; window.removeEventListener('keydown', key); stopOwn(); s?.dispose(); };
 	});
 
 	const tree = $derived(s ? buildTree(s.model.data, s.model.parsed?.issues ?? []) : []);
@@ -449,7 +464,18 @@
 	});
 
 	function goModel(id: string) { location.href = `?sim=${encodeURIComponent(id)}`; }
-	const shareLink = () => withViewCode(`${location.origin}${location.pathname}?sim=${encodeURIComponent(simId)}${s?.model.sharePatch().length ? `#d=${s.model.shareCode()}` : ''}`);
+	/** a model of the visitor, or a text that could not be kept; Back finds the changes of the example that was open */
+	function goOwn(at: { id: string } | { text: string }) {
+		if (!own.mine && s?.model.sharePatch().length) history.replaceState(history.state, '', shareLink());
+		location.href = 'id' in at ? `?own=${encodeURIComponent(at.id)}` : `?new=${Date.now()}#m=${encodeText(at.text)}`;
+	}
+	const ownTitle = $derived.by(() => {
+		const d = own.mine ? (s?.model.data as { title?: string; physics?: Array<{ id: string; type: string }>; couplings?: Array<{ type: string; from: string; to: string }> } | null) : null;
+		if (!d) return null;
+		const type = (id: string) => d.physics?.find((p) => p.id === id)?.type ?? id;
+		return { title: d.title ?? '', physics: [...new Set((d.physics ?? []).map((p) => p.type))], couplings: (d.couplings ?? []).map((c) => ({ type: c.type, from: type(c.from), to: type(c.to) })) };
+	});
+	const shareLink = () => withViewCode(own.mine ? `${location.origin}${location.pathname}?shared#m=${encodeText(s?.model.text ?? '')}` : `${location.origin}${location.pathname}?sim=${encodeURIComponent(simId)}${s?.model.sharePatch().length ? `#d=${s.model.shareCode()}` : ''}`);
 	function jump(pointer: string) {
 		let p = pointer;
 		while (p && !findNode(tree, p)) p = p.slice(0, p.lastIndexOf('/'));
@@ -462,12 +488,17 @@
 </script>
 
 <Tip />
-{#if failed}
-	<div class="fail">Failed to open {simId}: {failed}</div>
+{#if gone}
+	<OwnGone {...gone} />
+{:else if failed}
+	<div class="fail">Failed to open {simId || 'the model'}: {failed}</div>
 {:else}
 	<div class="wb" class:chat={agentOpen} bind:clientHeight={wbH} style="--tw: {eff.tree}px; --sw: {eff.settings}px; --bh: {eff.bottom}px; --cw: {eff.agent}px">
-		<div bind:clientHeight={topH}><TopBar page="workbench" sim={simId} edits={() => ({ code: s?.model.sharePatch().length ? s.model.shareCode() : '', self: shareLink() })}>
-			<LibraryPicker current={simId} onpick={goModel} available={LIB_IDS} entries={LIB_ENTRIES} />
+		<div bind:clientHeight={topH}><TopBar page="workbench" sim={simId || undefined} edits={() => ({ code: !own.mine && s?.model.sharePatch().length ? s.model.shareCode() : '', self: own.mine ? location.href : shareLink() })}>
+			<LibraryPicker current={simId} onpick={goModel} available={LIB_IDS} entries={LIB_ENTRIES} own={ownTitle}>
+				{#snippet top(query, close)}<OwnList {query} reg={s?.model.reg ?? null} onopen={(id) => goOwn({ id })} onnew={() => { close(); newOpen = true; }} ongone={() => (location.href = location.pathname)} />{/snippet}
+			</LibraryPicker>
+			<NewTool model={s?.model ?? null} bind:open={newOpen} onopen={goOwn} />
 			{#if studyPhys.length > 1}<span class="phys" data-tip="Physics solved by the chosen study (couplings set the solve order)">{studyPhys.join(' + ')}</span>{/if}
 			{#if s && studies.length > 1}
 				<select class="study" value={runStudyId ?? ''} onchange={(e) => { if (s) s.study = (e.currentTarget as HTMLSelectElement).value; }} data-tip={`Study that Compute solves\n${studies.map((x) => `${x.id === runStudyId ? '> ' : '  '}${studyTip(x)}`).join('\n')}`}>
@@ -489,13 +520,14 @@
 				<Tool icon="undo" name="Undo" key="Ctrl/Cmd+Z" no={s?.model.canUndo ? '' : 'no edit yet'} onclick={() => s?.model.undo()} />
 				<Tool icon="redo" name="Redo" key="Shift+Ctrl/Cmd+Z" no={s?.model.canRedo ? '' : 'nothing undone'} onclick={() => s?.model.redo()} />
 			</div>
-			<ShareButton disabled={!s} link={shareLink} oncopied={(u, ok) => appLog.info(ok ? `link copied (${u.length} chars)` : `link: ${u}`)} />
+			<Tool icon="download" name="Download" tip={own.mine && own.unfiled ? 'the model as a file; there is none of its newest state' : 'the model as a file'} mark={own.mine && own.unfiled} no={s ? '' : 'model is loading'} onclick={() => s && own.downloadOpen(s.model)} />
+			<ShareButton disabled={!s} stay={own.mine} link={shareLink} oncopied={(u, ok) => appLog.info(ok ? `link copied (${u.length} chars)` : `link: ${u}`)} />
 			<Tool icon="agent" name="Agent" tip="edit the model by chat" on={agentOpen} onclick={() => (agentOpen = !agentOpen)} />
 			<span class="st" class:run={s?.status === 'solving' || s?.status === 'meshing'} class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'} data-tip={statusText}>{statusText}</span>
 			<div class="mob">
 				{#each [['tree', 'Model'], ['settings', 'Settings'], ['graphics', 'Graphics'], ['bottom', bottomTab === 'progress' ? 'Progress' : records !== undefined ? 'Measured' : comparedOf(simId) ? 'Compared' : 'Messages']] as const as [p, l] (p)}<button class:on={mobilePane === p && !agentOpen} aria-pressed={mobilePane === p && !agentOpen} onclick={() => { mobilePane = p; agentOpen = false; }}>{l}</button>{/each}
 			</div>
-		</TopBar></div>
+		</TopBar><OwnBar ondownload={() => s && own.downloadOpen(s.model)} /></div>
 		<div class="main" bind:clientWidth={mainW} style:--left="{stripW}px">
 			<PanelStrip items={hiddenPanels} />
 			<SidePanel name="Examples" side={examples} visit beside={exBeside} room={exBeside ? exRoom : undefined}><ExampleTree groups={exampleGroups(libraryFor(LIB_IDS, LIB_ENTRIES))} start={LIB_ENTRIES.find((e) => e.id === simId)?.category} model={simId} /></SidePanel>
@@ -513,9 +545,10 @@
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}
-							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
+							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
 					{/if}
 				</div>
+				{#if treeMsg?.bad}<div class="tmsg crit here" class:alone={shut.tree} role="alert">{treeMsg.text}</div>{/if}
 			</section>
 			{#if !shut.settings}<PaneSplitter dir="col" label="Resize Settings" size={eff.settings} min={MIN.settings} max={maxOf('settings')} onsize={(px) => panes.set('settings', px, maxOf('settings'))} onreset={() => panes.reset('settings')} onend={panes.save} />{/if}
 			<section class="graphics" class:mshow={mobilePane === 'graphics'}>
@@ -589,6 +622,8 @@
 	.edge { height: 1px; background: var(--line); }
 	.tmsg { font-size: 11px; padding: 2px 6px; border-top: 1px solid var(--line); color: var(--ink-2); max-height: 64px; overflow: auto; }
 	.tmsg.crit { color: var(--crit); }
+	/* a refusal is said beside the form where the tree does not show */
+	.tmsg.here:not(.alone) { display: none; }
 	.anm { padding: 0 8px; }
 	.folds { display: inline-flex; margin-left: auto; }
 	.scroll { position: absolute; inset: 0; overflow: auto; }
@@ -609,6 +644,7 @@
 	.bottom { position: relative; min-height: 0; }
 	/* the icons of the model picker say it too */
 	@media (max-width: 1100px) { .phys, .gap { display: none; } }
+	@media (max-width: 760px) { .tmsg.here:not(.alone) { display: block; } }
 	@media (max-width: 760px) {
 		.wb { grid-template-rows: auto minmax(0, 1fr) 0 0; }
 		.case { display: none; }

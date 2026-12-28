@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// What New puts into a model (state/new-model.ts), the values of a material with their origin (state/material-ops.ts),
+// parameters edited in the table (state/params.ts), models as files and links (own/files.ts).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { applyPatch, createOpLog, parseYaml, validateSpec } from '@amp/spec';
+import { physicsRegistry, studyUse } from '@amp/physics';
+import { couplingsBetween, newModelPatch, newModelText, studyChoices } from '../src/lib/state/new-model.ts';
+import { ORIGINS, originMissing, originOf, setLibrary, setOrigins, setOwnValue } from '../src/lib/state/material-ops.ts';
+import { paramUnit, paramWith } from '../src/lib/state/params.ts';
+import { treeOpPatch } from '../src/lib/state/edit-ops.ts';
+import { decodeText, encodeText, fileName, notAModel } from '../src/lib/own/files.ts';
+
+type D = Record<string, any>;
+const reg = physicsRegistry();
+const validate = (d: unknown) => validateSpec(d, reg).issues;
+const empty = (space: '2d' | '3d' = '3d') => parseYaml(newModelText(space, 'Test')).data as D;
+const doc = (d: unknown, p: Parameters<typeof applyPatch>[1]) => applyPatch(d, p).doc as D;
+
+test('New: physics, couplings and a study without one value; everything open is listed; one undo leaves the empty model', async () => {
+	const log = await createOpLog(newModelText('3d', 'Test'), { registry: reg }), was = log.text;
+	await log.apply(newModelPatch(log.data, reg, { physics: ['currents', 'heat', 'elastic'], couplings: ['joule-heating', 'thermal-expansion'], study: 'stationary' }), { actor: 'user', reason: 'new' });
+	const d = log.data as D;
+	assert.deepEqual(d.physics.map((x: D) => [x.id, x.select]), [['currents1', []], ['heat1', []], ['elastic1', []]]);
+	assert.deepEqual(d.couplings.map((x: D) => [x.type, x.from, x.to]), [['joule-heating', 'currents1', 'heat1'], ['thermal-expansion', 'heat1', 'elastic1']]);
+	assert.deepEqual(d.studies[0].physics, ['currents1', 'heat1', 'elastic1']);
+	assert.deepEqual(d.mesh, { size: {} });
+	assert.deepEqual(validate(d).map((i) => i.pointer).sort(), ['/couplings/1/settings/Tref', '/mesh/size/hmax', '/physics/0/select', '/physics/1/select', '/physics/2/select', '/physics/2/settings/model']);
+	await log.undo({ actor: 'user' });
+	assert.equal(log.text, was);
+});
+
+test('New offers the couplings between the chosen physics, and only studies that solve all of them', () => {
+	assert.deepEqual(couplingsBetween(reg, '3d', ['heat']), []);
+	assert.ok(couplingsBetween(reg, '3d', ['currents', 'heat']).includes('joule-heating'));
+	const free = (physics: string[]) => studyChoices(empty('2d'), reg, { physics, couplings: [] }, studyUse as never).filter((x) => !x.no).map((x) => x.type);
+	assert.ok(free(['heat']).includes('stationary') && !free(['heat']).includes('bands'));
+	assert.ok(free(['elastic']).includes('eigen') && free(['elastic']).includes('bands'));
+	assert.deepEqual([free(['heat'])[0], free(['elastic'])[0], free(['emw-2d'])[0]], ['stationary', 'stationary', 'frequency']);
+	assert.ok(!free(['heat', 'elastic']).includes('eigen'));
+	for (const x of studyChoices(empty(), reg, { physics: ['heat'], couplings: [] }, studyUse as never)) assert.ok(!x.no || x.no.length > 10, `${x.type} says why not`);
+});
+
+test('a rename in an unfinished model is not refused for a name that is part of another word', () => {
+	let d = doc(empty(), newModelPatch(empty(), reg, { physics: ['elastic'], couplings: [], study: 'stationary' }));
+	d = { ...d, materials: [{ id: 'mat1', override: { E: '1 GPa' }, select: [] }], params: { a: '1 mm' } };
+	assert.ok(validate(d).some((i) => /missing/.test(i.message)));
+	for (const [pointer, id] of [['/materials/0', 'si'], ['/physics/0', 'miss'], ['/params/a', 'key']] as const) assert.ok(treeOpPatch(d, { op: 'rename', pointer, id }, { reg, validate }).ok, id);
+});
+
+test('values of a material: library, own value, origin; taken away together', () => {
+	let d: D = { materials: [{ id: 'si', select: [] }] };
+	const at = '/materials/0';
+	d = doc(d, setLibrary(d, at, 'silicon'));
+	d = doc(d, setOwnValue(d, at, 'k', '146.4 W/(m*K)'));
+	d = doc(d, setOwnValue(d, at, 'nu', 0.3));
+	assert.deepEqual(d.materials[0], { id: 'si', select: [], ref: 'materials/silicon', override: { k: '146.4 W/(m*K)', nu: 0.3 } });
+	assert.equal(originMissing(originOf(d, 'si', 'k')), 'origin not stated');
+	// a source alone is no origin
+	assert.deepEqual(setOrigins(d, at, ['k'], { source: 'p. 3' }, '2026-12-27'), []);
+	d = doc(d, setOrigins(d, at, ['k', 'nu'], { basis: 'paper' }, '2026-12-27'));
+	assert.equal(originMissing(originOf(d, 'si', 'k')), 'source not stated');
+	d = doc(d, setOrigins(d, at, ['k'], { source: 'Table 2' }, '2026-12-27'));
+	assert.deepEqual(d.provenance.values['materials.si.override.k'], { basis: 'paper', source: 'Table 2', date: '2026-12-27' });
+	assert.equal(originMissing(originOf(d, 'si', 'k')), '');
+	d = doc(d, setOwnValue(d, at, 'k', undefined));
+	d = doc(d, setOwnValue(d, at, 'nu', undefined));
+	d = doc(d, setLibrary(d, at, ''));
+	assert.deepEqual(d, { materials: [{ id: 'si', select: [] }] });
+});
+
+test('every origin the form offers is one of the model file', () => {
+	for (const o of ORIGINS) {
+		const d = { ...empty(), provenance: { values: { geometry: { basis: o.id, ...(o.source ? { source: 'x' } : {}), date: '2026-12-27' } } } };
+		assert.deepEqual(validate(d).filter((i) => i.pointer.startsWith('/provenance')), [], o.id);
+	}
+});
+
+test('parameter table: another unit keeps the number; text and range write a short form out', () => {
+	assert.equal(paramUnit('5 mm', 'um'), '5 um');
+	assert.deepEqual(paramUnit({ value: 5, unit: 'mm', description: 'x' }, 'um'), { value: 5, unit: 'um', description: 'x' });
+	assert.equal(paramUnit('2*a', 'um'), '2*a');
+	assert.deepEqual(paramWith('5 mm', { range: [1, 9] }), { value: 5, unit: 'mm', range: [1, 9] });
+	assert.deepEqual(paramWith('2*a', { description: 'twice' }), { value: '2*a', description: 'twice' });
+	assert.deepEqual(paramWith({ value: 5, unit: 'mm', description: 'x' }, { description: undefined }), { value: 5, unit: 'mm' });
+});
+
+test('files and links: a model comes back byte for byte; what is not a model says why', () => {
+	const t = `# Grüße, 5 µm\n${newModelText('2d', 'Träger')}`;
+	assert.equal(decodeText(encodeText(t)), t);
+	assert.match(encodeText(t), /^[A-Za-z0-9_-]+$/);
+	assert.equal(notAModel(t), '');
+	assert.match(notAModel('a: 1'), /not a model file/);
+	assert.match(notAModel('- [1'), /^line \d+/);
+	assert.match(notAModel(t.replace('amp-spec/0', 'amp-spec/7')), /amp-spec\/7.*amp-spec\/0/);
+	assert.equal(fileName('../a b'), 'a-b.yaml');
+});

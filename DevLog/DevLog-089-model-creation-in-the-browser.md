@@ -250,3 +250,33 @@ Owner, 2026-12-27: "yes, start phases 0 and 1 with your recommendations". The fi
   - The form showed an error page when a parameter without a value got one. The cause is gap 1; its repair (0.2.7) covers this case too. It is not on this branch yet and was put in only for the check.
 - Not done, known: an entry added to a list written as `[]` is written on one line of the model file; to be laid out anew at the download (step 2). A renamed parameter moves to the end of its block. The library of a material, its values and the choice of places on the picture still need the YAML text or typed names (phases 2 and 3).
 - 2026-12-27 17:13 Full physics test suite run once: 500 of 500 pass.
+
+### Step 2: the interface
+
+Owner's decision passed on by the coordinator, 2026-12-27: the form for material values moves from phase 2 into this step, so that models A, B and C need no YAML at all. Places are still typed by name; choosing them in the picture stays in its later phase.
+
+- **New** (`own/NewTool.svelte`, `state/new-model.ts`): name, space, physics, couplings between them, one study, all without values. Study types that cannot solve the chosen physics are grey with the reason. New also adds an empty mesh size, because the engine has no size of its own; it is listed as missing. Copy of the open model and model file are in the same panel.
+- **Yours** (`own/OwnList.svelte`, `own/store.svelte.ts`): in the model picker, with date, file or no file, download, rename, delete after a question. Address `?own=<id>`; a link to send holds the whole text (`#m=`).
+- **Saving**: after each operation; during a drag at intervals; at `pagehide`. Leaving the page takes over a value that is still being typed, and the browser asks while that is being written.
+- **Parameter table** (`workbench/ParamTable.svelte`). The slider keeps the range it had at the start of a drag.
+- **Material form** (`workbench/MaterialForm.svelte`, `state/material-ops.ts`): library material, own values, origin and source of each, stated once for all or one by one. The origin is stored where the materials of the examples have it (`provenance.values`). Without an origin the value is used and marked. Rows without a value are those that the physics reads (`engine/props-in-use.ts`).
+- **Messages** also lists what a solved answer leaves out, such as a missing coupling.
+
+Two scripts are run by hand, not in CI, against a dev server:
+- `apps/web/scripts/build-by-hand.ts <origin> <model>` builds A, B or C from New by clicks and typing, reloads the page in the middle, compares the model and all numbers of its tables with the original, and counts the steps.
+- `apps/web/scripts/keep-check.ts <origin>` closes, reloads and kills the page in the middle of a drag, a solve, a rename and a typed value; two tabs; storage full and blocked; records that are damaged or newer; files and links.
+
+### Progress of step 2
+- 2026-12-27 18:12 Step 2 built. main (0.2.7) merged first; a parameter without a value that is given one while it is selected works in the browser.
+
+| Built from New, no YAML | Steps at 1440 px | Steps at 390 px | At most | Numbers compared with the original |
+|---|---|---|---|---|
+| A, hot arm | 209 | 235 | 300 | 5, all equal as shown (tip -7.718551 um, 630.9636 K) |
+| B, grating coupler with sweep | 288 | 321 | 340 | 26, all equal as shown |
+| C, beam with blocks | 156 | 180 | 210 | 12, all equal as shown (613.6911 Hz; 21,105.36 and 45,704.18 Hz) |
+
+  A step is one click, one choice or one typed value. Lists typed as code: A 1, B 1 (the outline, 3,845 characters), C 3. The page was reloaded once in the middle of each build and the model was the same. Not rebuilt: texts of parameters, sources of the parameters, assumptions, and the outline of the undeformed shape, which is set in the picture. A without its couplings says so under Messages and Progress.
+  - keep-check: all checks pass, among them the page closed 0, 5, 20 and 60 ms after a rename, and killed 1.2 s after the last step of a drag. A page killed sooner can lose the last moment of a drag; that was not measured.
+  - Web tests 370 of 370; type check without errors.
+  - Found and repaired on the way: a rename was refused in an unfinished model when the new name was part of a word in a message ("si" in "missing"); the slider of a new parameter ran away during a drag, because its range followed the value; New offered a frequency study first for heat.
+- Known: a duplicate keeps all settings of its source, so a duplicated port is driven too until that is taken out. The deformation plot can be added only after a first solve. Solving the band structure of C took 40 s in the headless browser, and one of its processes reached 2 GB.

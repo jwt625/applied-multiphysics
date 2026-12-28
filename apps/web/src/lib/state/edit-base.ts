@@ -48,6 +48,14 @@ export type TreeOp =
 /** Validation issues of a spec (for the rename guard); only `message` and `pointer` are read. */
 export type Validator = (data: unknown) => ReadonlyArray<{ pointer: string; message: string }>;
 
+/** What a rename would add to the open points of a model. Both names count as the same word, and only as whole words. */
+export function renameProblem(validate: Validator, data: unknown, doc: unknown, from: string, to: string): string {
+	const name = new RegExp(`(?<![A-Za-z0-9_-])(${reEsc(from)}|${reEsc(to)})(?![A-Za-z0-9_-])`, 'g');
+	const key = (i: { pointer: string; message: string }) => `${i.pointer} ${i.message}`.replace(name, '*');
+	const before = new Set(validate(data).map(key)), added = validate(doc).filter((i) => !before.has(key(i)));
+	return added.length ? `renaming '${from}' to '${to}' would add ${added.length} validation issue(s): ${added.slice(0, 3).map((i) => `${i.pointer}: ${i.message}`).join('; ')}` : '';
+}
+
 // ---- locating nodes ----------------------------------------------------------------------------------------------
 
 /** Concrete keys of a pointer; `@id` tokens address array elements by id. Null when it does not resolve. */

@@ -12,7 +12,7 @@ import { classifyString, PARAM_NAME, resolveParams, schemaAt, type PathKey, type
 import type { JsonPatchOp } from '@amp/spec/types';
 import { cascadeRemovePatch, duplicatePatch, movePatch, togglePatch } from '../results/plot-ops.ts';
 import { diffPatch } from './diff.ts';
-import { allIds, arr, clone, editTarget, esc, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, ptrOf, referencesTo, rewriteDotted, selPieces, str, TEXT_KEYS,
+import { allIds, arr, clone, editTarget, esc, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, ptrOf, referencesTo, renameProblem, rewriteDotted, selPieces, str, TEXT_KEYS,
 	type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
 
 type No = { ok: false; reason: string };
@@ -93,11 +93,8 @@ function renameParam(data: O, from: string, to: string, o: { reg?: Registry | nu
 	rewriteDotted(data, doc, ['params', from], { rename: to });
 	const was = resolveParams(data.params).scope, now = resolveParams(doc.params).scope;
 	for (const [k, v] of was) { const n = now.get(k === from ? to : k); if (n?.si !== v.si) return no(`renaming '${from}' to '${to}' would change the value of parameter '${k}'`); }
-	if (o.validate) {
-		const key = (i: { pointer: string; message: string }) => `${i.pointer} ${i.message}`.split(to).join(from), before = new Set(o.validate(data).map(key));
-		const added = o.validate(doc).filter((i) => !before.has(key(i)));
-		if (added.length) return no(`renaming '${from}' to '${to}' would add ${added.length} validation issue(s): ${added.slice(0, 3).map((i) => `${i.pointer}: ${i.message}`).join('; ')}`);
-	}
+	const worse = o.validate ? renameProblem(o.validate, data, doc, from, to) : '';
+	if (worse) return no(worse);
 	// a move keeps the place of the parameter in its block; the rest is compared with the model after it
 	const moved = clone(data);
 	moved.params = Object.fromEntries(Object.entries(data.params as O).map(([k, v]) => [k === from ? to : k, v]));

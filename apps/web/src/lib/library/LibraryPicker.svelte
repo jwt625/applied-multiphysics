@@ -4,7 +4,7 @@
 	// landing page (FilterBar.svelte) and the hover card per row (HoverCard.svelte). Popover mode: a
 	// trigger button that opens the panel under it; inline mode: the panel only. Picking calls `onpick(id)`; the host
 	// loads the model (e.g. Workbench goModel). Not mounted by this lane.
-	import { tick, untrack } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import { SIM_IDS } from '../sims';
 	import { foldInPlace } from '../ui/hold';
 	import PhysicsIcons from '../icons/PhysicsIcons.svelte';
@@ -20,7 +20,13 @@
 		entries = CATALOG,
 		inline = false,
 		open = $bindable(false),
+		own = null,
+		top,
 	}: {
+		/** the open model is one of the visitor: shown on the trigger */
+		own?: Pick<CatalogEntry, 'title' | 'physics' | 'couplings'> | null;
+		/** rows above the list; gets the words of the search and what closes the panel */
+		top?: Snippet<[string, () => void]>;
 		/** id of the open model (marked in the list, shown on the trigger) */
 		current?: string;
 		/** called with the picked sims id unless it is the open model; the popover closes itself */
@@ -117,13 +123,14 @@
 
 <div class="lib" class:inline bind:this={root}>
 	{#if !inline}
-		<button class="trig" class:on={open} onclick={() => (open = !open)} data-model={cur && !open ? cur.id : undefined} data-tip={cur ? undefined : `${current || 'no model'}\nClick: example library`} aria-haspopup="listbox" aria-expanded={open}>
-			{#if cur}<PhysicsIcons physics={cur.physics} couplings={cur.couplings} /><span class="tt">{cur.title}</span>{:else}<span class="tt mono">{current || 'Library'}</span>{/if}
+		<button class="trig" class:on={open} onclick={() => (open = !open)} data-model={cur && !open ? cur.id : undefined} data-tip={cur ? undefined : own ? 'Your model' : `${current || 'no model'}\nClick: example library`} aria-haspopup="listbox" aria-expanded={open}>
+			{#if own ?? cur}{@const c = (own ?? cur)!}<PhysicsIcons physics={c.physics} couplings={c.couplings} /><span class="tt">{c.title}</span>{:else}<span class="tt mono">{current || 'Library'}</span>{/if}
 			<span class="caret"></span>
 		</button>
 	{/if}
 	{#if isOpen}
 		<div class="panel" style={inline ? undefined : pos} role="dialog" aria-label="Example library" tabindex="-1" onkeydown={onkey}>
+			{@render top?.(query, () => (open = false))}
 			<div class="row1">
 				<input bind:this={search} bind:value={query} placeholder="Search" aria-label="Search examples" spellcheck="false" data-tip="Search: every word must match (arrows, Enter)" />
 			</div>

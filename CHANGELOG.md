@@ -5,6 +5,11 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: choose the space, the physics, the couplings and the study, and start from there. No size, material or value is filled in; what is missing is listed. Also a copy of the open model, or a model file from the computer.
+- Your models are kept in this browser after every change and are listed under Yours in the model picker, with download, rename and delete. They are not sent anywhere. A dot on the download button says that there is no file of the newest state yet.
+- A link to a model of your own holds the whole model.
+- Parameters are one table: name, value or formula, unit, slider, text and range. Enter in the last row goes on to the next one.
+- Materials have a form for the library material and for own values, each with where it comes from. It lists the values that the physics on the material reads.
 - New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
 - The toolbar above the view keeps every control at the same place in all modes, before and after a solve. What does not apply is grey and says why. Icons replace words; the name appears after one second, or at once with the keyboard.
 - Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.

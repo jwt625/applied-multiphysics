@@ -107,8 +107,8 @@ export function displayScale(unit: string | null | undefined): { a: number; b: n
 	}
 }
 
-/** notes about what a run leaves aside: physics solved without a coupling, entries that are not finished */
-const OPEN_NOTE = /without a coupling between them|^left out, not finished/;
+/** notes about what a run leaves aside: physics solved without a coupling, entries that are not finished; also under Messages */
+export const OPEN_NOTE = /without a coupling between them|^left out, not finished/;
 const tellNote = (msg: string) => { if (OPEN_NOTE.test(msg)) appLog.warn(msg); else appLog.info(`prepare: ${msg}`); };
 
 export class Session {
@@ -202,6 +202,9 @@ export class Session {
 		s.caseInfo = await loadCaseFor(id, text).catch(() => null);
 		return s;
 	}
+
+	/** A session over a model that is open already (a model of the visitor). */
+	static of(model: ModelState): Session { return new Session(model); }
 
 	/** The explicit study choice when it is a study of the current spec, else null (default run). */
 	get chosenStudy(): string | null {

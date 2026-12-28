@@ -118,7 +118,13 @@
 		const end = (q: PointerEvent) => { if (q.type === 'pointermove' && Math.hypot(q.clientX - x, q.clientY - y) < 10) return; clearTimeout(t); on.abort(); };
 		for (const k of ['pointermove', 'pointerup', 'pointercancel'] as const) window.addEventListener(k, end, { signal: on.signal });
 	}
-	function click(n: TreeNode) { if (held) { held = false; return; } onselect(n.pointer); }
+	/** an empty block has nothing to show but its add menu; parameters are typed into their table */
+	function click(n: TreeNode) {
+		if (held) { held = false; return; }
+		onselect(n.pointer);
+		const el = n.empty && n.kind !== 'params' && canAdd(n) ? rowEl(n)?.querySelector<HTMLElement>('.add') : null;
+		if (el) openAdd(n, el, false);
+	}
 	function twice(n: TreeNode) { if (canRename(n)) startRename(n); else if (n.children.length) closed[n.key] = !shut(n); }
 	const tipOf = (n: TreeNode) => `${n.pointer || '/'}${n.issues ? `\n${n.issues} validation issue(s)` : ''}${n.kind === 'results' && unavailable ? '\nresults unavailable (see Messages)' : ''}${n.off ? (n.kind === 'result' ? '\ndisabled: not computed' : '\ndisabled: left out') : ''}`;
 </script>
