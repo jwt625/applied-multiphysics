@@ -120,6 +120,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 10:10 PST: started: mirror cell of a lithium niobate nanobeam, light bands and piezoelectric bands of one 3D cell (lane ln-mirror-cell). The engine parts exist since 0.2.14.
 - 10:14 PST: the settings of the original mirror cell are handed to the builder (settings only, checked for results first). Comparison at one wavevector per physics; full band diagrams for the published model.
 - 10:16 PST: started: tapered-slot antenna on a board, the last antenna of the publicly posted simulations (lane tapered-slot-antenna).
+- 10:20 PST: decisions of the owner: (1) the first Compute opens the plot of the preview card; (2) Play: optional heaters on all four edges of the thermal plate, with a free part near each corner; heater sizes as shares and the place of the main number stay; first view of the cavity explained, still flat; (3) rebuilt models that were compared with another solver get that example type and rated quantities, not "No reference". Published are the quantity and its level only, no value of the other solver and no error in percent.
+- 10:22 PST: three lanes started for them: first-compute, play-heaters, solver-levels. Each is shown on a local server before the release.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
