@@ -12,6 +12,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Vibrations of half a piezoelectric body are solved without an electrode too. The potential is held only where a constant is free.
 - New model: a coplanar line between two ports that span both of its gaps, with the reflection against the impedance of the ports.
 - New model: the open end of a coaxial line with a longer pin, a capacitor at 1 GHz and an antenna that sends out almost half of the power at 40 GHz.
+- Force of a magnetic or electric field on a body, as a condition that only adds a result: in the plane per metre, along the axis of round models, and in 3D for electric fields. Checked against closed forms and against the change of energy with a small shift.
 
 ## 0.2.20 - 2026-12-28
 
