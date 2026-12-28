@@ -110,6 +110,7 @@ Then one dated line in the DevLog with the commit, what was checked live, and wh
 | `.gitignore` itself named a private record | content scan covers every listed file |
 | a test process stood still for 11 min with 1.5 s of CPU time (JIT compiler of Node 23.7); the file alone passed in 1 s | write test output to a log, not through a filter; compare CPU with wall time (`ps -o etime,time`); stop it, run that file alone, then run the package tests in separate commands |
 | the old version came from the service worker | the live check blocks service workers; returning visitors: step 3.8 |
+| a release was merged although CI had cancelled its browser job at the time limit: `gh pr checks` exits 0 then | `checks-passed.sh`, called by `merge-pr.sh`: at least one check, and every one ended with success |
 | a remembered value that was graded stood only in a tooltip | step 3.2 |
 
 ## Brief for the auditor
