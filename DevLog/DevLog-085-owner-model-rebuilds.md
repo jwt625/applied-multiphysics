@@ -53,7 +53,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - [x] Landing pictures that open and solve as shown, solver steps in the tree (PR 44, merged; 20 of 20 on the combined build)
 - [x] Missing saved plots, one for every solved physics (PR 52, merged)
 - [x] Voltage steps and start values of semiconductors in the convergence plot (PR 53, merged)
-- [ ] Release 0.2.13: seven models, saved plots, convergence of mode searches and voltage steps
+- [x] Release 0.2.13 (live 02:52): seven models, saved plots, convergence of mode searches and voltage steps
 - [x] 3D wave models: bow-tie, slot, horn, star coupler, own car shape (PR 51, merged)
 - [x] Mesh sizes of the five cases with growing changes, root finder for the order (PR 42, merged): AC-01 and WO-05 pass again, RF-62 stays a miss
 - [x] A line plot opened before the first Compute is replaced by the field: repaired (PR 43, merged)
@@ -90,6 +90,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 02:40 PST: checks of 0.2.13: type check and build pass, complete suite 1758 tests with 0 failed, daily regression 11 repeated and 0 moved. The full browser check found two faults, both repaired in PR 58: the legend of the convergence plot came and went during a sweep (from PR 53, merged before its own full browser check had ended), and the view check took a hidden canvas. Rule from now on: a change of the interface is merged only after its complete interface checks. PR 54 (shield cells) and PR 56 (fibre) wait for their local comparison.
 - 02:48 PST: correction to the entry above: the full browser check of 0.2.13 also stopped three models at its limit of 2048 MB for all browser processes together: plate-wave-transducer 2092, hadley-rib-wo02 2079, slot-antenna-board 2066 MB. Measured without the limit, two runs each: 0.2.12 needs as much (1996 and 2077 MB; 1937 and 2006 MB) as this version (2077 and 2090; 1963 and 1969), so it is not new; the slot antenna, new here, took 2213 and 1952. Split by process, the page alone peaks at 1.56 to 1.72 GB (slot antenna and plate; the rib was not split), the rest belongs to the browser itself. Released with that. Open: let the check judge the page alone, and lighten these models.
 - Repeated with PR 58 in: type check, 488 web tests, the interface checks. Not repeated: the solves of all models, because PR 58 changes the web page only.
+- 03:01 PST: 0.2.13 is live since 02:52 (PR 55). Live checks: 197 of 197 models at 1440 and 390 px; bender, slot antenna and diode solve. Local comparison of the two shield cells is done, their stated mesh errors hold (PR 54, waits for its checks after the merge of main). Built and waiting for their comparison: fibre with a weight (PR 56), gapped film resonator (PR 57).
+- 03:01 PST: the browser job of CI took 55 to 100 s of its 120 and was cancelled once after a slow start of the machine. Its short run now solves at the wide window only; the full run before a release still covers the phone width.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
