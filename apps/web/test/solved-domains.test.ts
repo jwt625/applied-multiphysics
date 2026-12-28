@@ -124,9 +124,12 @@ test('shared border: a point in the border of an unsolved cell is read from the 
 test('which cells: from the model, for a sweep from the study it repeats; the electrostatic solver speaks for itself', () => {
 	const mesh = { dim: 2, nodes: new Float64Array(8), cells: { type: 'tri3', conn: Int32Array.of(0, 1, 2, 1, 2, 3), domain: Int32Array.of(0, 1) }, facets: { type: 'line2', conn: new Int32Array(0), boundary: new Int32Array(0) }, entities: { domains: [{ id: 'dom:a' }, { id: 'dom:b' }], boundaries: [], points: [] }, hash: 'h' } as unknown as Mesh;
 	const spec = { physics: [{ id: 'ht', type: 'heat', select: ['dom:a'] }, { id: 'es', type: 'electrostatics', select: ['dom:a'] }, { id: 'all', type: 'heat', select: ['dom:a', 'dom:b'] }, { id: 'solid', type: 'elastic', select: ['dom:b'] }], studies: [{ id: 's', physics: ['ht'] }, { id: 'sweep', type: 'parametric', physics: ['es'], settings: { study: 's' } }, { id: 'pz', physics: ['solid', 'es'] }], couplings: [{ type: 'piezoelectric', from: 'solid', to: 'es' }] };
-	const f = (physics?: string) => ({ name: 'x', ...(physics ? { physics } : {}) }) as unknown as FieldData, cells = (study: string, p?: string) => { const r = solvedCells(spec, mesh, study)(f(p)); return r && [...r.cells]; };
+	const f = (physics?: string) => ({ name: 'x', ...(physics ? { physics } : {}) }) as unknown as FieldData, cells = (study: string | undefined, p?: string) => { const r = solvedCells(spec, mesh, study)(f(p)); return r && [...r.cells]; };
 	assert.deepEqual(cells('s'), [1, 0]); assert.deepEqual(cells('sweep'), [1, 0]); assert.equal(cells('pz'), null, 'no tag and two physics: not known');
 	assert.equal(cells('s', 'es'), null); assert.deepEqual(cells('pz', 'es'), [1, 0], 'with a piezoelectric solid it is'); assert.equal(cells('s', 'all'), null); assert.equal(cells('s', 'gone'), null);
+	// Compute without a choice solves the first study and names none
+	assert.deepEqual(cells(undefined), [1, 0]); assert.equal(cells(undefined, 'es'), null);
+	const own = solvedCells({ ...spec, studies: spec.studies.toReversed() }, mesh)(f('es')); assert.deepEqual(own && [...own.cells], [1, 0], 'the metal on a piezoelectric solid has no potential');
 });
 
 test('3D: surface and level surfaces of the solved cells only', () => {
