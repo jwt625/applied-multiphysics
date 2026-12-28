@@ -5,6 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: a lithium niobate beam whose crystal is turned over in half of every period, against the same beam of one crystal.
+- New model: a lithium niobate drum, 4 um wide and 100 nm thick, whose tones the piezoelectric effect raises and whose threefold crystal splits one pair of tones.
 - New model: aluminium strips on sapphire that a force pushes up and down in turn, with the motion from 4.5 to 6 GHz and the two waves that the strips hold at the surface.
 - New model: a lithium niobate plate on two thin tethers that one microwatt warms by 37 K, in steady state and after a heat pulse.
 - The six new models that were rebuilt from earlier calculations (chaotic billiard, two unlike silicon guides, crossed guides, coaxial feed, slanted guide end, three wires) are rated against another solver, quantity by quantity.
@@ -16,6 +18,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: two silicon guides of different width that exchange light at one width of the narrow one, with the index and the share of the power over the width.
 - New plot "Mode Spacings": histogram of the distances between neighbouring frequencies of an eigen study, next to the curves for independent levels and for random matrices.
 - Searches for more than 100 modes take less time.
+- Piezoelectric bodies without any electrode can now be solved for their free vibrations; until now this was refused.
 - Fixed: the first picture of the coil with current crowding is named "100 kHz" and now shows 100 kHz; it showed 1000 kHz, the last point of the sweep.
 
 ## 0.2.17 - 2026-12-28
