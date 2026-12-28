@@ -10,6 +10,10 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Thin 3D slices: a pair of repeating ends can hold everything uniform between them. All three displacements stay, for 4/3 of the unknowns of a 2D model. The one-way transducer uses it, with its motion along the strips. Loads, supports and electrodes that change through the slice are refused before the run.
 - Every driven run with absorbing layers in a solid checks how far the result depends on them. A note says at which frequencies, and by how much.
 - Stress of a driven solid can be limited to chosen components, which saves memory in 3D.
+- Fixed: a 3D plot of a stress at one moment of a vibration was drawn on the shape of another moment.
+
+## 0.2.8 - 2026-12-27
+
 - New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
 - The toolbar above the view keeps every control at the same place in all modes, before and after a solve. What does not apply is grey and says why. Icons replace words; the name appears after one second, or at once with the keyboard.
 - Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.

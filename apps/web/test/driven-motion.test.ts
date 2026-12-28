@@ -29,6 +29,8 @@ test('driven solid: the shape is taken at the phase of the largest motion, not f
 test('a plot of one part of the displacement deforms by that part; real fields stay as they are', () => {
 	const fs = [vec('u_re', RE, 0), vec('u_im', IM, 0)];
 	assert.equal(displacement(fs, 0, 'u_re')!.field.data, fs[0]!.data); assert.equal(displacement(fs, 0, 'u_im')!.field.data, fs[1]!.data);
+	// a stress at one moment is drawn on the shape of that moment
+	assert.equal(displacement(fs, 0, 'sxx_re')!.field.data, fs[0]!.data); assert.equal(displacement(fs, 0, 'sxx_im')!.field.data, fs[1]!.data); assert.equal(displacement(fs, 0, 'sxx_im')!.phase, -Math.PI / 2);
 	assert.deepEqual([...displacement(fs, 0, 'u', 0)!.field.data], RE);
 	for (const f of [vec('u', RE), vec('u', RE, 0)]) { const d = displacement([f], 0, 'u')!; assert.equal(d.field, f); assert.equal(d.phase, null); }
 	assert.equal(displacement([{ ...vec('E', RE), unit: 'V/m' }], 0), null);
