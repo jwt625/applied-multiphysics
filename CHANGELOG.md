@@ -8,6 +8,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New saved plots for solved physics that had none, in 26 models: the electric potential beside the motion of piezoelectric bodies, the temperature behind the light of heated guides, further modes, and direct against alternating current.
 - Fixed: the first view of a model after Compute follows its first plot, also when that shows the size of a movement. The lithium niobate block with two strips opened on the electric potential instead of its motion.
 - Preview pictures on the example cards drawn again where the drawing had changed.
+- Convergence of mode searches: vibration, cavity and waveguide modes and bands now draw one curve per mode while they are searched, down to the tolerance, against the number of vectors tried. Beyond 12 modes the others share a curve.
 
 ## 0.2.12 - 2026-12-28
 
