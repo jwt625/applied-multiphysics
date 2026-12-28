@@ -7,14 +7,16 @@
 	import { scopeOf } from '../engine/spec-adapter';
 	import { resolveQuantity } from '@amp/spec';
 	import { solvedCells } from '@amp/post/solved';
-	import { resultsClient, runOf } from '../results/api';
-	import { chainText, datasetShape, physicsOf } from '../results/chains';
+	import { resultsClient, runOf, type ResultsClient } from '../results/api';
+	import { unitLabel } from './units';
+	import { chainText, datasetShape, physicsOf, siVec } from '../results/chains';
 	import type { PlotGroup, PlotItem } from '@amp/spec';
 	import type { RangeRule } from '../post/post.worker';
 	import { token } from '../ui/palette';
 	import Canvas2D from './Canvas2D.svelte';
 	import type { ColormapName } from './colormaps';
-	import { bentScale, move4, pictureAsk, pictureOf, regionShare, valueAt, type Picture } from './dataset-picture';
+	import { bentScale, move4, pictureAsk, pictureOf, regionShare, sliceOf, topOf, valueAt, withSlices, type Picture } from './dataset-picture';
+	import type { Drawable } from './viewer3d';
 	import type { Layer2D, ScaleMode, Strokes2D } from './renderer2d';
 	import { fmt, niceTicks } from './ticks';
 	import { drawnAs, isComplex, waveLabel, wavePeak, waveValue } from './wave';
@@ -44,13 +46,18 @@
 	const dfm = $derived(items.find((i) => i.type === 'deformation') ?? null);
 	const contour = $derived(items.find((i) => i.type === 'contour' && (i === base || i.expr === base.expr)) ?? null);
 	const surface = $derived(base.type !== 'contour');
+	/** slices through a 3D body; without a surface or a volume beside them the body is not covered */
+	const slices = $derived(shape.dim === 3 ? items.filter((i) => i.type === 'slice') : []);
+	const bare = $derived(slices.length > 0 && !items.some((i) => i.type === 'surface' || i.type === 'volume'));
 	const params = $derived([...(s.activeParams ?? new Map())].map(([k, v]) => `${k}=${(v as { si?: number }).si}`).join(','));
-	const key = $derived(JSON.stringify([s.solution?.run.startedAt, s.solution?.meshHash, g.id, g.data, base.expr, base.unit, dfm?.expr ?? null, step ?? null, open && shape.revolved, bodies ? [...bodies] : null, params, (data as { results?: { datasets?: unknown } } | null)?.results?.datasets]));
-	let pic = $state.raw<{ key: string; group: string; p: Picture } | null>(null);
+	const key = $derived(JSON.stringify([s.solution?.run.startedAt, s.solution?.meshHash, g.id, g.data, base.expr, base.unit, dfm?.expr ?? null, slices.map((i) => [i.id, i.expr, i.unit, i.normal, i.at]), step ?? null, open && shape.revolved, bodies ? [...bodies] : null, params, (data as { results?: { datasets?: unknown } } | null)?.results?.datasets]));
+	/** slices of the plotted quantity (`own`) or of another one, in its own range over the same colours */
+	type Cut = { own: boolean; d: Drawable; lo: number; hi: number };
+	let pic = $state.raw<{ key: string; group: string; p: Picture; cuts: Cut[]; notes: string[] } | null>(null);
 	let err = $state('');
 	let tok = 0;
 	$effect(() => {
-		const k = key, so = s.solution, d = data, b = base, grp = g, sh = shape, st = step, cut = open && shape.revolved, deform = typeof dfm?.expr === 'string' ? dfm.expr : null, eig = eigen, doms = bodies;
+		const k = key, so = s.solution, d = data, b = base, grp = g, sh = shape, st = step, cut = open && shape.revolved, deform = typeof dfm?.expr === 'string' ? dfm.expr : null, eig = eigen, doms = bodies, flat = slices;
 		if (!so || doms === undefined || pic?.key === k) return;
 		const t = ++tok;
 		void (async () => {
@@ -60,13 +67,31 @@
 			const ask = pictureAsk(so, at, String(b.expr), sh, physicsOf(d, s.solvedStudy).map((p) => String(p.id ?? '')), eig, deform);
 			const v = await resultsClient(s.post).datasetValues(d, String(grp.data), String(b.expr), run, { ...(b.unit ? { unit: String(b.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(ask.more.length ? { more: ask.more } : {}), ...(cut ? { open: true } : {}), ...(doms ? { bodies: doms } : {}) });
 			if (t !== tok || s.solution !== so) return;
-			const p = pictureOf(v, ask, { label: String(b.label ?? b.expr), expr: String(b.expr), eigen: eig, axisym: sh.axisym });
+			// each slice item is a cut plane on the same dataset
+			const S: Array<{ it: PlotItem; v: Awaited<ReturnType<ResultsClient['datasetValues']>> }> = [], cuts: Cut[] = [], notes: string[] = [], sc = scopeOf(s.activeParams ?? new Map());
+			for (const it of flat) {
+				const n = it.normal === 'x' ? [1, 0, 0] : it.normal === 'y' ? [0, 1, 0] : it.normal === 'z' ? [0, 0, 1] : siVec(it.normal, sc), at = Array.isArray(it.at) ? it.at.flatMap((q) => { try { const r = resolveQuantity(q as never, sc); return !r.na && Number.isFinite(r.si) ? [r.si] : []; } catch { return []; } }) : [];
+				if (n?.length !== 3 || !(Math.hypot(...n) > 0) || !at.length) { notes.push(`${it.id}: a slice needs a normal and a place`); continue; }
+				const m = withSlices(d, String(grp.data), n, at), own = it.expr === b.expr;
+				S.push({ it, v: await resultsClient(s.post).datasetValues(m.data, m.id, String(it.expr), run, { ...((own ? b.unit : it.unit) ? { unit: String(own ? b.unit : it.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(own && ask.more.length ? { more: ask.more } : {}) }) });
+				if (t !== tok || s.solution !== so) return;
+			}
+			const p = pictureOf(v, ask, { label: String(b.label ?? b.expr), expr: String(b.expr), eigen: eig, axisym: sh.axisym, peak: Math.max(0, ...S.map((x) => (x.it.expr === b.expr ? topOf(x.v.values) : 0))) });
 			if ('error' in p) { pic = null; err = `${b.id}: ${p.error}`; return; }
-			err = ''; pic = { key: k, group: grp.id, p };
+			for (const { it, v } of S) {
+				const own = it.expr === b.expr, c = v.error ? null : sliceOf(v, p, own ? ask : null, doms);
+				if (!c?.pos.length) { notes.push(`${it.id}: ${v.error ?? 'the slice does not meet the drawn bodies'}`); continue; }
+				let lo = Infinity, hi = -Infinity;
+				for (const x of c.val) { if (x < lo) lo = x; if (x > hi) hi = x; }
+				cuts.push({ own, d: c, lo, hi });
+				if (!own) notes.push(`${it.label ?? it.expr}: ${fmt(lo)} to ${fmt(hi)} ${unitLabel(v.unit)} over the same colours`);
+			}
+			err = ''; pic = { key: k, group: grp.id, p, cuts, notes };
 		})().catch((e: unknown) => { if (t === tok) { pic = null; err = `${b.id}: ${e instanceof Error ? e.message : String(e)}`; } });
 	});
 	/** of this group only; a new step or parameter keeps the picture until its successor is there */
 	const p = $derived(pic && pic.group === g.id ? pic.p : null);
+	const cutsOf = $derived(p ? pic!.cuts : []);
 	const W = $derived(p?.wave && p.ask.wave && (isComplex(p.ask.wave) || eigen) ? p.ask.wave : null);
 	const as = $derived(W && live ? drawnAs(W, { phase }) : null);
 	const auto = $derived.by(() => { const m = s.mesh, u = p?.ask.move; return p?.disp && u && m ? bentScale(p, m, solvedCells(s.model.data, m, s.solvedStudy ?? undefined)(u.re)?.cells ?? null) : 0; });
@@ -97,8 +122,11 @@
 				x.sort((a, b) => a - b); lo = x[Math.floor(0.01 * (x.length - 1))] ?? 0; hi = x[Math.ceil(0.99 * (x.length - 1))] ?? 1;
 			}
 		} else for (const v of V) { if (v < lo) lo = v; if (v > hi) hi = v; }
+		// the inside of the body can hold more than its surface
+		const inside = cutsOf.filter((c) => c.own);
+		if (inside.length && rule !== 'robust') { if (bare) { lo = Infinity; hi = -Infinity; } for (const c of inside) { lo = Math.min(lo, c.lo); hi = Math.max(hi, c.hi); } }
 		if (!(hi >= lo)) return null;
-		if (live && W && p.wave) { const mode = drawnAs(W, { phase: 0 }).mode, k = wavePeak(p.wave.re, p.wave.im, p.wave.nc, mode); return mode === 'signed' ? { lo: -k, hi: k } : { lo: 0, hi: k }; }
+		if (live && W && p.wave) { const mode = drawnAs(W, { phase: 0 }).mode, k = Math.max(wavePeak(p.wave.re, p.wave.im, p.wave.nc, mode), ...inside.map((c) => (c.d.wave ? wavePeak(c.d.wave.re, c.d.wave.im, c.d.wave.nc, mode) : 0))); return mode === 'signed' ? { lo: -k, hi: k } : { lo: 0, hi: k }; }
 		return { lo, hi };
 	});
 	const mp = $derived(range ? (fixed && span ? mapping(Math.min(range.lo, span.lo), Math.max(range.hi, span.hi)) : mapping(range.lo, range.hi)) : null);
@@ -152,7 +180,14 @@
 	const repeat = $derived.by(() => {
 		const b = p?.body, w = p?.wave;
 		if (!three || !b || !w || !live || !W) return null;
-		return { inst: Float32Array.of(0, 0, 0, 1, 0, 1, 0), region: false, edges: three.edges, cuts: [], wave: true, edgeDisp: p!.disp && at3(p!.disp, b.edges), edgeDispIm: p!.dispIm && at3(p!.dispIm, b.edges), surface: { pos: b.pos, val: p!.values, disp: p!.disp, dispIm: p!.dispIm, nrm: b.nrm, wave: w } };
+		return { inst: Float32Array.of(0, 0, 0, 1, 0, 1, 0), region: false, edges: three.edges, cuts: cutsOf.filter((c) => c.own && c.d.wave).map((c) => c.d), wave: true, edgeDisp: p!.disp && at3(p!.disp, b.edges), edgeDispIm: p!.dispIm && at3(p!.dispIm, b.edges), surface: { pos: b.pos, val: p!.values, disp: p!.disp, dispIm: p!.dispIm, nrm: b.nrm, wave: w } };
+	});
+
+	/** slices that stand still: at the phase of the still picture, another quantity stretched over the colours */
+	const cuts = $derived.by((): Drawable[] => {
+		if (!mp || !cutsOf.length) return [];
+		const r = mp.range, t = p?.ask.move?.phase ?? 0, c = Math.cos(t), n = Math.sin(t);
+		return cutsOf.map(({ own, d, lo, hi }) => ({ pos: d.pos, val: own || !(hi > lo) ? d.val : d.val.map((x) => r.min + ((x - lo) / (hi - lo)) * (r.max - r.min)), disp: d.disp && d.dispIm ? d.disp.map((x, i) => c * x - n * d.dispIm![i]!) : d.disp }));
 	});
 
 	const bar = $derived.by((): Bar | null => {
@@ -170,7 +205,7 @@
 	$effect(() => { ready = pic?.key === key ? key : ''; });
 	$effect(() => { errs = err ? [err] : []; });
 	$effect(() => { autoScale = p?.flat ? auto : wanted; hasDisp = !!p?.disp && !!p.body; });
-	$effect(() => { info = [...(p?.notes ?? []), ...(p?.flat && p.disp && scale ? [`deformation x + s ${dfm?.expr ?? ''}, s = ${fmt(scale)}`] : [])]; });
+	$effect(() => { info = [...(p?.notes ?? []), ...(p ? pic!.notes : []), ...(live && W && cutsOf.some((c) => !c.own) ? ['slices of another quantity are drawn while the field stands still'] : []), ...(p?.flat && p.disp && scale ? [`deformation x + s ${dfm?.expr ?? ''}, s = ${fmt(scale)}`] : [])]; });
 
 	function hover(q: { x: number; y: number } | null) {
 		const h = q && p ? valueAt(p, q.x, q.y) : null;
@@ -184,7 +219,7 @@
 {#if p?.flat}
 	<Canvas2D {layers} {strokes} lines={strokes ? null : p.flat.lines} bbox={box2} frameKey={`${p.id}:${p.flat.box.map((x) => x.toPrecision(5)).join()}:${scale > 0}`} toolbar={topH} {fitKey} onhover={hover} {onframe} {axes} axesBox={box2} axisNames={p.flat.axes} {lu} />
 {:else if three && p?.body && Canvas3D && mp}
-	<Canvas3D toolbar={topH} {padTop} surface={three.surface} edges={three.edges} edgeDisp={three.ed} {repeat} instant={repeat && as ? { mode: as.mode, cs: as.cs, csd } : null} colormap={mp.cm} {reverse} origin={p.body.c0} range={mp.range} logScale={mp.scale === 'log'} deform={scale} clip={clipOf(p.body.half)} {parallel} {triad} half={frame ?? p.body.half} {fitKey} {onframe} />
+	<Canvas3D toolbar={topH} {padTop} surface={three.surface} edges={three.edges} edgeDisp={three.ed} {cuts} showSurface={!bare || !!clipOf(p.body.half)} {repeat} instant={repeat && as ? { mode: as.mode, cs: as.cs, csd } : null} colormap={mp.cm} {reverse} origin={p.body.c0} range={mp.range} logScale={mp.scale === 'log'} deform={scale} clip={clipOf(p.body.half)} {parallel} {triad} half={frame ?? p.body.half} {fitKey} {onframe} />
 {:else if !err}
 	<div class="empty dim">Reading the dataset...</div>
 {/if}

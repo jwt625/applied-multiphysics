@@ -287,7 +287,9 @@ function plotGroupTemplate(ctx: PlotCtx, type: string, id: string, used: Set<str
 }
 
 /** Plot items that are drawn on cut planes, mirrored, revolved and chained bodies. */
-export const DRAWN = new Set(['surface', 'volume', 'contour', 'deformation']);
+const DRAWN = new Set(['surface', 'volume', 'contour', 'deformation']);
+/** Whether a plot item of this type is drawn on a derived dataset (cut plane, mirrored, repeated or revolved body). */
+export const drawnOn = (data: unknown, dataset: unknown, type: string): boolean => DRAWN.has(type) || (type === 'slice' && datasetShape(data, str(dataset)).dim === 3);
 /** The plot of this dataset is made from its own points (gfx/DatasetView.svelte); a solution and its plain array are drawn on the mesh. */
 export function derived(data: unknown, d: O): boolean {
 	if (d.type === 'solution' || d.type === 'join') return false;
@@ -304,7 +306,7 @@ function plotItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 	const vecE = f.vector;
 	const needV = (): Built | null => (vecE ? null : { disabled: 'the solution has no vector field (Compute first)' });
 	const box = meshBox(ctx.mesh), u = coordUnit(ctx.mesh), src = section(data, 'datasets').find((d) => d.id === group.data);
-	if (group.type !== 'plot1d' && src && derived(data, src) && !DRAWN.has(type)) return { disabled: `not drawn on a ${DATASET_LABEL[str(src.type)]?.toLowerCase()} yet` };
+	if (group.type !== 'plot1d' && src && derived(data, src) && !drawnOn(data, src.id, type)) return { disabled: `not drawn on a ${DATASET_LABEL[str(src.type)]?.toLowerCase()} yet` };
 	switch (type) {
 		case 'linegraph': {
 			const ln = bestOf(ctx, datasetsOf(data, (s) => s.kind === 'line'));

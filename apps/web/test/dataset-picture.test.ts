@@ -10,10 +10,10 @@ import { createOpLog, parseYaml, resolveParams } from '@amp/spec';
 import { physicsRegistry, prepareRun, registry, runStudy } from '@amp/physics';
 import { datasetProblems, evalDataset, evalNodal, type AdapterRun } from '../src/lib/results/adapter.ts';
 import { datasetsIn, datasetShape, symmetryPlanes } from '../src/lib/results/chains.ts';
-import { cascadeRemovePatch, type PlotCtx, type QuickView } from '../src/lib/results/plot-ops.ts';
+import { cascadeRemovePatch, drawnOn, type PlotCtx, type QuickView } from '../src/lib/results/plot-ops.ts';
 import { changedFields, getAt } from '../src/lib/state/diff.ts';
 import { madeBy, shortcutOffPatch, shortcutPatch, shortcutsOf, type ShortcutId } from '../src/lib/results/shortcuts.ts';
-import { bentScale, pictureAsk, pictureOf, regionShare, waveOfLength, type Picture } from '../src/lib/gfx/dataset-picture.ts';
+import { bentScale, pictureAsk, pictureOf, regionShare, sliceOf, waveOfLength, withSlices, type Picture } from '../src/lib/gfx/dataset-picture.ts';
 import { motionScale } from '../src/lib/gfx/motion.ts';
 import { drawnAs, waveValue } from '../src/lib/gfx/wave.ts';
 
@@ -230,4 +230,28 @@ test('a vector length written out moves over one period: the length of the real 
   // complex vector: both parts go along
   const re = { ...F.find((f) => f.name === 'u' && f.step === 0)!, name: 'u_re' }, im = { ...re, name: 'u_im', data: re.data.map((x) => 2 * x) }, c = waveOfLength('sqrt(solid.u_re.x^2 + solid.u_re.y^2 + solid.u_re.z^2)', [re, im], 0, false, n)!;
   assert.ok(c.parts.every((p) => p.im === im));
+});
+
+test('slices through a mirrored body: on their planes, in both halves, hidden bodies left out', async () => {
+  const big = 'flat-guide-round-tube';
+  const spec = parseYaml(read(big)).data as Record<string, any>;
+  // coarse cells: the check is on the drawing, not on the field
+  const ctx = await prepareRun({ spec, physicsId: 'em', studyId: 's', hFactor: 2.5 } as Parameters<typeof prepareRun>[0]), sol = await runStudy(ctx, { studyId: 's' }) as AdapterRun['solution'];
+  const run: AdapterRun = { key: 'cut', solution: sol, mesh: ctx.mesh, params: resolveParams(spec.params).scope, studies: ['s'], label: '' };
+  const g = spec.results.plots.find((p: G) => p.data === 'whole'), expr = 'em.E_re.z', p0 = picture(spec, run, 'whole', expr, 0, false), sh = datasetShape(spec, 'whole');
+  assert.ok(drawnOn(spec, g.data, 'slice') && !drawnOn(spec, g.data, 'arrow'));
+  const c = p0.body!.c0, h = p0.body!.half, mirror = spec.results.datasets.find((d: { id: string }) => d.id === 'whole').planes[0].normal.findIndex((x: unknown) => Math.abs(Number(x)) > 0.5), k = (mirror + 1) % 3, n = [0, 0, 0].map((_, i) => (i === k ? 2 : 0));
+  const at = [c[k]! + 0.13 * h[k]!, c[k]! - 0.21 * h[k]!], m = withSlices(spec, 'whole', n, at), ask = pictureAsk(sol, 0, expr, sh, [], false, null);
+  const v = evalDataset(m.data, m.id, expr, run, { step: 0, more: ask.more }) as never as Parameters<typeof sliceOf>[0], cut = sliceOf(v, p0, ask, null)!;
+  assert.ok(cut.pos.length > 900);
+  let near = 0, far = 0;
+  for (let i = 0; i < cut.val.length; i++) {
+    const x = cut.pos[3 * i + k]! + c[k]!;
+    assert.ok(Math.min(...at.map((d) => Math.abs(x - d))) < 1e-5 * h[k]!, 'on a plane that was asked for');
+    if (cut.pos[3 * i + mirror]! > 0.05 * h[mirror]!) near++; else if (cut.pos[3 * i + mirror]! < -0.05 * h[mirror]!) far++;
+    assert.ok(Math.abs(cut.val[i]! - cut.wave!.re[cut.wave!.nc * i]!) <= 1e-5 * top(cut.val), 'the still picture is the real part of the wave');
+  }
+  assert.ok(near > 100 && far > 100 && Math.abs(near - far) < 0.2 * near, 'both halves');
+  assert.equal(sliceOf(v, p0, ask, new Uint8Array(ctx.mesh.entities.domains.length))!.pos.length, 0);
+  const other = sliceOf(v, p0, null, null)!; assert.equal(other.disp, null); assert.equal(other.wave, undefined);
 });

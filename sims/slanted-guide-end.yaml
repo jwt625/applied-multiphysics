@@ -48,15 +48,15 @@ physics:
       - {id: open_em, type: pml, select: ["dom:pml_up_left", "dom:pml_low_left", "dom:pml_up_right", "dom:pml_low_right", "dom:pml_right", "dom:pml_corner_up", "dom:pml_corner_low"]}
       - {id: in_em, type: port, label: "Guide", select: ["bnd:clad_up.e3", "bnd:core.e3", "bnd:clad_low.e3"], settings: {nModes: 10, excite: true, power: 1 W/m}}
 mesh:
-  size: {hmax: 0.18 um}
+  size: {hmax: 0.13 um}
   refine:
-    - {select: ["dom:core"], h: 0.055 um}
+    - {select: ["dom:core"], h: 0.05 um}
     - {select: ["dom:clad_up", "dom:clad_low", "dom:pml_up_left", "dom:pml_low_left"], h: 0.13 um}
-    - {select: ["dom:coating"], h: 0.07 um}
+    - {select: ["dom:coating"], h: 0.05 um}
 studies:
   - {id: one, type: frequency, label: "one wavelength", physics: [em], settings: {wavelengths: [lam]}}
   - {id: each_coat, type: frequency, label: "step of the sweep", physics: [em], settings: {wavelengths: [lam]}}
-  - {id: coats, type: parametric, label: "9 thicknesses of the coating", physics: [em], settings: {study: each_coat, sweep: [{param: t_x, range: {start: 0.04 um, stop: 0.24 um, n: 9}}]}}
+  - {id: coats, type: parametric, label: "7 thicknesses of the coating", physics: [em], settings: {study: each_coat, sweep: [{param: t_x, range: {start: 0.04 um, stop: 0.24 um, n: 7}}]}}
 results:
   datasets:
     - {id: sol, type: solution, data: one}
@@ -109,6 +109,6 @@ provenance:
 assumptions:
   - {text: "Seen from above as a 2D model: the guide goes on without end out of the plane", paths: [physics]}
   - {text: "The indices are plain numbers of the author's design, no named materials", paths: [materials]}
-  - {text: "Mesh error: the share in the first mode is 0.00014 here and 0.00012 with cells made ever smaller; the share in all modes, 0.019, stays the same", paths: [mesh]}
+  - {text: "Mesh error: the share in the first mode is 0.00012, as with smaller cells; the share in all modes, 0.019, stays the same. The power that flows out through the right side, the top and the bottom of the drawn air is about 2 % below its value with cells made ever smaller", paths: [mesh]}
   - {text: "The guide carries ten modes at this width. Light that comes back in any of them leaves through the port on the left and is counted; nothing is reflected there. A port for the first mode alone would throw the light in the higher modes back at the end of the guide", paths: [physics.em.bcs]}
 missing: []
