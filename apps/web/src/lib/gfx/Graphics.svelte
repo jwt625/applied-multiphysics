@@ -2109,11 +2109,7 @@
 	{#if longRun}<div class="prog" data-tip={[s.progress?.stage ?? 'Computing', s.progress?.msg].filter(Boolean).join(': ')}><span style="width: {Math.round(100 * (s.progress?.frac ?? 0))}%" class:ind={!s.progress?.frac}></span></div>{/if}
 
 	<div class="top" bind:clientHeight={topH}>
-<<<<<<< HEAD
-		<GfxToolbar {s} v={vs} m2={alt ? !alt3 : m2} {rev} {compact} low={paneH > 0 && paneH < LOW} is3d={alt ? alt3 : is3d} {other} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} mirrored={mirrored || bodyOn} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : tools ? 'Mirror: the other halves across the symmetry planes of the model, as a Mirror dataset.' : ''} {wire} onmirror={() => (mirror ? (mirrorOn = !mirrorOn) : press('mirror', bodyOn))}
-=======
 		<GfxToolbar {s} {words} v={vs} m2={alt ? !alt3 : m2} {rev} {compact} low={paneH > 0 && paneH < LOW} is3d={alt ? alt3 : is3d} {other} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} mirrored={mirrored || bodyOn} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : tools ? 'Mirror: the other halves across the symmetry planes of the model, as a Mirror dataset.' : ''} {wire} onmirror={() => (mirror ? (mirrorOn = !mirrorOn) : press('mirror', bodyOn))}
->>>>>>> origin/main
 			active={barOpen} {onlevel} onlist={() => { if (!vs.list && !barOpen) { vs.level = 'off'; setBar(true); } vs.list = !vs.list; }} saved={!!vs.view?.camera} onsavecam={() => void saveCamera()} onresetcam={() => { const c = vs.view?.camera; parallelUser = null; if (alt ? alt3 : is3d) { if (c) goCamera(c); } else fit++; }}
 			{cb} {g2} grp={grp ? { id: grp.id, type: grp.type, ...(grp.label ? { label: grp.label } : {}) } : null} {plots} plotText={gBase?.expr ? String(gBase.expr) : 'none'} {onplot} {cmUser} {map} {shownExpr} {sol} {field} drawable={drawable || alt} {exprName} {fieldLabel} {saveQuick} {names} {cx} {entryKey} {pair} onpart={() => (partUser = true)}
 			{nSteps} {ownSteps} stepShown={g2 && alt ? (typeof reqStep === 'number' ? reqStep : nSteps - 1) : g2 ? (field?.step ?? step) : step} {stepLabel} {scaleUser} ruleShown={rule} compShown={comp} {canAnimate} {animOn} ontoggle={() => (animOn ? endAnim() : (playing = true, startAnim()))} {contours} {band} {bandNo} {lines} {hasS} {hasBands} {hasFF} {rawNo} {rawHelp}
