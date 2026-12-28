@@ -2786,7 +2786,7 @@
    "line": true
   },
   "slanted-guide-end": {
-   "hash": "52bd447c3bd51bbf8c96def8dd08e8e75e8cd9659c2a9d79e5d6813e69e914b8",
+   "hash": "236ee0bceae803abd66965ca46035942facf7961cae05003eeeaad5221bfae8c",
    "materials": "",
    "engine": "88c26d4276aa",
    "date": "2026-12-28",
@@ -2797,7 +2797,7 @@
    },
    "status": "solved",
    "cells": 64473,
-   "solveMs": 2670,
+   "solveMs": 3014,
    "plot": "wave"
   },
   "slot-antenna-board": {
