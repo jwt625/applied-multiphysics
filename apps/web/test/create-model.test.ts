@@ -50,7 +50,7 @@ test('New offers the couplings between the chosen physics, and only studies that
 
 test('New: 3D electromagnetic waves driven at a frequency, with every condition and every one of its boxes explained', () => {
 	const e = empty(), picks = { physics: ['emw'], couplings: [] };
-	assert.deepEqual(studyChoices(e, reg, picks, studyUse as never).filter((x) => !x.no).map((x) => x.type), ['frequency', 'eigen']);
+	assert.deepEqual(studyChoices(e, reg, picks, studyUse as never).filter((x) => !x.no).map((x) => x.type), ['frequency', 'eigen', 'bands']);
 	let d = doc(e, newModelPatch(e, reg, { ...picks, study: 'frequency' }));
 	const menu = modelAddMenu(d, reg, '/physics/0'), want = ['pec', 'pmc', 'impedance', 'scattering', 'pml', 'plane-wave', 'port'];
 	assert.deepEqual(menu.filter((x) => !x.disabled).map((x) => x.type).filter((x) => want.includes(x)).sort(), [...want].sort());

@@ -740,6 +740,21 @@
    "solveMs": 542,
    "resultView": "default result view of the workbench"
   },
+  "fibre-vibration-weight": {
+   "hash": "1f18d7e97f6cd9ffbbee9e75ecd187ffcb822ce5991984fdab1a4910336b8951",
+   "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
+   "engine": "29d2f5dbd614",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "fibre-vibration-weight-geom.webp",
+    "mesh": "fibre-vibration-weight-mesh.webp",
+    "result": "fibre-vibration-weight-result.webp"
+   },
+   "status": "solved",
+   "cells": 10908,
+   "solveMs": 30265,
+   "resultView": "plot shape_r (first 3D plot group)"
+  },
   "flax-laminate-curvature": {
    "hash": "f3befe232a94b3debf16cdd847c3ea3755c71311aafe03478bdc6d05b1588fa4",
    "materials": "",
@@ -2389,6 +2404,21 @@
    "cells": 1767,
    "solveMs": 1217,
    "resultView": "default result view of the workbench"
+  },
+  "silicon-beam-crystal-cell": {
+   "hash": "5bcc4b9dbb3a07fd6eddf459734d8cff280ec369ca900b9dd91e4cf1cdfd8ea8",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "143726031d39",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-beam-crystal-cell-geom.webp",
+    "mesh": "silicon-beam-crystal-cell-mesh.webp",
+    "result": "silicon-beam-crystal-cell-result.webp"
+   },
+   "status": "solved",
+   "cells": 4644,
+   "solveMs": 71813,
+   "resultView": "plot mode_1 (first 3D plot group)"
   },
   "silicon-blazed-vertical-grating": {
    "hash": "21187e9a7f9f928cf691be93b43c1ae7a36ee91ca8629b3171f9d1f46352cf4c",

@@ -94,11 +94,11 @@ function quantityOf(v: string, unit: string): number | string {
 	return Number.isFinite(num) && t !== '' ? `${t} ${unit}` : t;
 }
 
-/** 3D waves at given frequencies take 1 to 2 GB a point: solved one after the other unless the number of workers is chosen, each in a new worker (matrices of earlier points otherwise stay until garbage is collected: 1.95 GB at the peak of a sweep whose points take 1.1 GB). */
+/** 3D waves at given frequencies, and those of a periodic cell, take 1 to 2 GB a point: solved one after the other unless the number of workers is chosen, each in a new worker (matrices of earlier points otherwise stay until garbage is collected: 1.95 GB at the peak of a sweep whose points take 1.1 GB). */
 export function onePointAtATime(data: unknown, inner: string): boolean {
-	const d = data as { geometry?: { dim?: number }; studies?: Array<{ id?: string; type?: string; physics?: string[] }>; physics?: Array<{ id?: string; type?: string }> } | null;
+	const d = data as { geometry?: { dim?: number }; studies?: Array<{ id?: string; type?: string; physics?: string[] }>; physics?: Array<{ id?: string; type?: string; bcs?: Array<{ type?: string }> }> } | null;
 	const st = d?.studies?.find((x) => x.id === inner);
-	return d?.geometry?.dim === 3 && st?.type === 'frequency' && !!d.physics?.some((p) => p.type === 'emw' && (st.physics ?? []).includes(p.id ?? ''));
+	return d?.geometry?.dim === 3 && !!d.physics?.some((p) => p.type === 'emw' && (st?.physics ?? []).includes(p.id ?? '') && (st!.type === 'frequency' || (st!.type === 'eigen' && !!p.bcs?.some((b) => b.type === 'periodic'))));
 }
 
 /** Edit that sets a swept param: a number beside its `unit`, else the unit goes with the value ({value: 3 GHz} and plain 3 GHz). */
