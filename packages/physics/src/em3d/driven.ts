@@ -12,8 +12,9 @@ import { media, type Media } from '../wave2d/media.ts';
 import { nodalFields } from './index.ts';
 import { C0 } from './base.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
-import { DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
+import { DIRECT_WARN, DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
 import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, propagating, rectangularPort, toReference, type LinePath, type PortModel } from './ports.ts';
+import { portInLayer, portsInLayer } from './layer-ports.ts';
 import { FarField, incident, layerGeometry, layerTensors, oneCellThick, pattern, planeWaveSource, tooLarge, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
 
 export const DRIVEN_BC_TYPES = ['pec', 'pmc', 'impedance', 'port', 'scattering', 'pml', 'plane-wave'] as const;
@@ -46,6 +47,7 @@ export function drivenReadiness(spec: Spec, physicsId: string): string[] {
   }
   if (bcs.filter((b) => b.type === 'pml').length > 1) out.push('put all domains of the matched layer in one pml condition');
   for (const b of waves) try { waveVectors(spec, b); } catch (e) { out.push((e as Error).message); }
+  if (!out.length) out.push(...portsInLayer(spec, bcs));
   out.push(...specReadiness(spec, physicsId, { props: [] }));
   return out;
 }
@@ -123,8 +125,9 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     const b = pmls[0], x = (b.settings ?? {}) as { R0?: unknown; order?: number; shape?: 'box' | 'cylinder' | 'sphere'; center?: unknown };
     layerSpec = { cell: layerCell, shape: x.shape ?? 'box', center: (x.center !== undefined ? qVec(spec, x.center, `${b.id}.center`) : [0, 0, 0]) as [number, number, number], R0: x.R0 !== undefined ? q(spec, x.R0, `${b.id}.R0`) : 1e-6, order: x.order ?? 2 };
     layerGeo = layerGeometry(mesh, s, layerSpec);
-    if (oneCellThick(mesh, s, layerSpec, layerGeo)) note(`warning: the matched layer '${b.id}' is only one cell thick in places; the wave that comes back changes S by up to about 0.05 and the radiated power by several percent. Use at least two cells across it (nz of its layers, a smaller hmax, or a thicker layer)`);
+    if (oneCellThick(mesh, s, layerSpec, layerGeo)) note(`warning: the matched layer '${b.id}' is only one cell thick in places; the wave that comes back changes S by up to about 0.1 (0.01 with two cells, measured in a guide) and the radiated power by several percent. Use at least two cells across it (nz of its layers, a smaller hmax, or a thicker layer)`);
   }
+  for (const b of of('port')) if (pmls[0] && facetsOf(b).some((f) => s.faces.cellsOf(f, mask).some((t) => layerCell[t]))) throw new Error(portInLayer(b.id, pmls[0].id));
   const waveBc = of('plane-wave')[0];
   const region = openRegion(s, md0, bcs, layerCell, facetsOf, owner);
   if (waveBc) {
@@ -148,7 +151,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       const x = ps(b), fc = facetsOf(b), mode = x.mode ?? 'rectangular';
       if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu, wall);
       const F = portFrame(s, b.id, fc);
-      if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal, x.voltagePath !== undefined ? voltagePath(qVec(spec, x.voltagePath, `${b.id}.voltagePath`)) : undefined);
+      if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal, x.voltagePath !== undefined ? voltagePath(qVec(spec, x.voltagePath, `${b.id}.voltagePath`)) : undefined, pmls[0] ? { id: pmls[0].id, cell: layerCell } : undefined);
       const m = portMedium(s, b.id, fc, md, mode);
       return mode === 'coaxial' ? coaxialPort(s, b.id, F, m, k0, wmu, wall) : rectangularPort(s, b.id, F, m, k0, wmu, x.nModes ?? 1, wall);
     });
@@ -191,9 +194,10 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       });
     } else if (waveBc) {
       wave = readWave(spec, waveBc, md, region, k0);
-      axpy(x, [1, 0], s.solve(planeWaveSource(s, region.band!, wave, 1 / md.mu[region.cell]!)));
+      const b = planeWaveSource(s, region.band!, wave, 1 / md.mu[region.cell]!); axpy(x, [1, 0], s.solve(b)); if (!s.iterative) s.check(x, b, [], []);
     }
     timer.stop('solve');
+    if (!s.iterative && s.residual > DIRECT_WARN) note(`warning: the direct solver left a relative residual of ${s.residual.toExponential(1)} at ${f.toPrecision(6)} Hz; S and fields may be off by as much or more`);
     residual = Math.max(residual, s.residual); iterations = Math.max(iterations, s.iterations);
 
     timer.start('post');
@@ -212,7 +216,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       const zr = chans.map(({ port, mode, c }) => { const b = ports[port]!; if (!c.beta || mode || ps(b).Z0 === undefined) return null; if (!c.Zc) throw new Error(`port '${b.id}': Z0 needs a mode with a voltage between two conductors of its section; this one has none`); return { Zc: c.Zc, Zr: q(spec, ps(b).Z0, `${b.id}.Z0`) }; });
       const said = zr.some((z) => z) ? toReference(ref, zr) : ref;
       zr.forEach((z, i) => { if (z) put(`Z0_${chans[i]!.port + 1}`, z.Zr, 'ohm'); });
-      said.forEach((row, i) => row.forEach((v, j) => { const n = name(i, j); put(`${n}_re`, v[0], '1'); put(`${n}_im`, v[1], '1'); put(`${n}_abs`, cabs(v), '1'); put(`${n}_dB`, 20 * Math.log10(cabs(v)), '1'); put(`${n}_phase`, Math.atan2(v[1], v[0]), 'rad'); }));
+      said.forEach((row, i) => row.forEach((v, j) => { const n = name(i, j); put(`${n}_re`, v[0], '1'); put(`${n}_im`, v[1], '1'); put(`${n}_abs`, cabs(v), '1'); put(`${n}_dB`, 20 * Math.log10(cabs(v)), 'dB'); put(`${n}_phase`, Math.atan2(v[1], v[0]), 'rad'); }));
       models.forEach((m, p) => { if (m.channels[0]!.beta) return; const i = chans.findIndex((c) => c.port === p), Z = cscale(cdiv(cadd([1, 0], S[i]![i]!), [1 - S[i]![i]![0], -S[i]![i]![1]]), m.Z0!); put(`Zin_${p + 1}_re`, Z[0], 'ohm'); put(`Zin_${p + 1}_im`, Z[1], 'ohm'); });
       rec.S = { keys: chans.map((c) => ({ port: ports[c.port]!.id, mode: c.mode, label: c.c.label })), re: said.flat().map((v) => v[0]), im: said.flat().map((v) => v[1]) };
       put('P_in', pIn, 'W'); put('P_ports', pBack, 'W');
@@ -248,7 +252,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   if (ports.length) note('P_rest_<port> is power that leaves through the faces of a port outside its reported waves: other modes and the mesh error of a wave port, or, on the resistive sheet of a lumped port, the loss by the part of the field that is not even across the gap. It counts as accepted (P_accepted = P_in - P_ports), so gain = 4 pi U / P_accepted includes it as a loss; realized gain = 4 pi U / P_in');
   const sol = await makeSolution({ mesh, spec, fields, steps: { kind: 'freq', values: Float64Array.from(freqs), unit: 'Hz' }, scalars,
     stats: { dof: s.pat.n, nnz: s.pat.nnz, residual, solver: s.iterative ? `GMRES, at most ${iterations} steps; direct solve of order 1 between Gauss-Seidel sweeps` : 'complex supernodal LDL^T (nested dissection, iterative refinement), modal port terms by low-rank update' }, timer });
-  sol.run.solver = s.iterative ? { kind: 'gmres', rtol: 1e-6, iterations, residual } : { kind: 'direct', rtol: null, iterations: null, residual: null };
+  sol.run.solver = s.iterative ? { kind: 'gmres', rtol: 1e-6, iterations, residual } : { kind: 'direct', rtol: null, iterations: null, residual };
   attachMesh(sol, mesh);
   return Object.assign(sol, { wave3d: { freqs, perFrequency: extra }, normalization: DRIVEN_NORMALIZATION, ...(notes.length ? { notes } : {}) });
 }
@@ -302,7 +306,7 @@ function radiation(s: DrivenSolver, region: OpenRegion, md: Media, k0: number, f
   put('P_rad', whole / parts, 'W');
   const off = whole / parts / p.open - 1;
   if (Math.abs(off) > 0.02) note(`warning: the radiated power from the far field is ${(100 * Math.abs(off)).toPrecision(2)} % ${off > 0 ? 'above' : 'below'} the power that leaves through the open boundary; gain and directivity are uncertain by about that much. Move the open boundary farther out, use a matched layer in place of an absorbing boundary, or use smaller cells`);
-  put('D_max', D(P.max), '1'); put('D_max_dBi', dB(D(P.max)), '1'); put('G_max', G(P.max), '1'); put('G_max_dBi', dB(G(P.max)), '1'); put('Gr_max', R(P.max), '1'); put('Gr_max_dBi', dB(R(P.max)), '1');
+  put('D_max', D(P.max), '1'); put('D_max_dBi', dB(D(P.max)), 'dB'); put('G_max', G(P.max), '1'); put('G_max_dBi', dB(G(P.max)), 'dB'); put('Gr_max', R(P.max), '1'); put('Gr_max_dBi', dB(R(P.max)), 'dB');
   put('theta_max', P.thetaMax, 'rad'); put('phi_max', P.phiMax, 'rad');
   rec.farField = { ...grid, directivity: table(D), gain: table(G), realizedGain: table(R) };
 }

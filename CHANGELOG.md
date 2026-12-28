@@ -9,6 +9,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Three models: a coaxial line and a microstrip pair, each to a WR-10 waveguide, and a half-wave dipole.
 - 3D bodies turned about an axis from a sketch.
 - The check of a model says when a part of a layer sketch is used up by a difference.
+- Ports inside an absorbing layer of a 3D wave model are refused, and a line that an absorbing layer cuts off is named.
+- Sweeps of 3D wave models need less memory: 1.2 GB instead of 2 GB.
+- Curves of evaluated values carry their label in the legend.
 
 ## 0.2.6 - 2026-12-27
 

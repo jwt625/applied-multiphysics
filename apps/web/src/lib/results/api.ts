@@ -60,6 +60,8 @@ export interface TableColumn {
 	key: string;
 	/** header without the unit, e.g. 'kt', 'T_E', 'freq' */
 	name: string;
+	/** item columns with a label: its text, for legends (`[k]` added for the k-th point) */
+	label?: string;
 	/** display unit of the values ('' for dimensionless and text columns) */
 	unit: string;
 	kind: ColumnKind;

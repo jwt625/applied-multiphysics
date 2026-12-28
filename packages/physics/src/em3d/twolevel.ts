@@ -36,7 +36,7 @@ function sweep(p: Csr, re: Float64Array, im: Float64Array, diag: Int32Array, br:
     yr[i]! += (sr * a + si * b) / d; yi[i]! += (si * a - sr * b) / d;
   }
 }
-function multiply(p: Csr, re: Float64Array, im: Float64Array, xr: Float64Array, xi: Float64Array, yr: Float64Array, yi: Float64Array): void {
+export function multiply(p: Csr, re: Float64Array, im: Float64Array, xr: Float64Array, xi: Float64Array, yr: Float64Array, yi: Float64Array): void {
   const { rowptr, colidx } = p;
   for (let i = 0; i < p.n; i++) { let sr = 0, si = 0; for (let q = rowptr[i]!, e = rowptr[i + 1]!; q < e; q++) { const j = colidx[q]!, a = re[q]!, b = im[q]!; sr += a * xr[j]! - b * xi[j]!; si += a * xi[j]! + b * xr[j]!; } yr[i] = sr; yi[i] = si; }
 }
