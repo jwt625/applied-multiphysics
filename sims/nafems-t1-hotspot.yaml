@@ -59,16 +59,16 @@ results:
   tables:
     - {id: tbl_std1, from: ev_std1}
   plots:
-    - id: T_map
-      type: plot2d
-      data: sol_std1
-      items:
-        - {id: T_map_surf, type: surface, expr: ht.T, unit: degC}
     - id: syy_map
       type: plot2d
       data: sol_std1
       items:
         - {id: syy_surf, type: surface, expr: solid.syy, unit: MPa}
+    - id: T_map
+      type: plot2d
+      data: sol_std1
+      items:
+        - {id: T_map_surf, type: surface, expr: ht.T, unit: degC}
 provenance:
   values:
     params.Lq: {basis: benchmark, source: "eval/cases/a/CP-21.yaml geometry.spec.quarter_membrane [10, 10] (Abaqus deck nt1xxf8x.inp via advanced-packaging-atlas validation/cases/B/nafems-T1.yaml); length unit cancels for plane-stress stresses", date: 2026-11-07}

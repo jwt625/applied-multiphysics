@@ -66,16 +66,16 @@ results:
   tables:
     - {id: tbl_std1, from: ev_std1}
   plots:
+    - id: warp_line
+      type: plot1d
+      items:
+        - {id: warp_curve, type: linegraph, data: bottom, x: arc, expr: solid.u.y, unit: um}
     - id: mises_map
       type: plot2d
       data: sol_std1
       items:
         - {id: mises_surf, type: surface, expr: solid.mises, unit: MPa}
         - {id: warp_def, type: deformation, expr: solid.u, scale: auto}
-    - id: warp_line
-      type: plot1d
-      items:
-        - {id: warp_curve, type: linegraph, data: bottom, x: arc, expr: solid.u.y, unit: um}
 provenance:
   values:
     params.W_sub: {basis: paper_exact, source: "ECTC 2011 doi 10.1109/ECTC.2011.5898527 via advanced-packaging-atlas", locator: "paper p.2 Table 1 (substrate 42.5 x 42.5 mm); atlas components.csv ectc.2011.5898527-a-c3", date: 2026-11-07}

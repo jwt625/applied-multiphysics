@@ -75,6 +75,15 @@ results:
   tables:
     - {id: tbl_Y, from: ev_Y}
   plots:
+    - id: u_mode
+      type: plot3d
+      data: sol
+      steps: {values: [1.8817], unit: GHz}
+      label: Surface wave that the strips drive
+      view: {camera: {from: top, at: [0.5, 0.84, 0.5], zoom: 2.2}}
+      items:
+        - {id: u_mode_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: u_mode_d, type: deformation, expr: solid.u_re, scale: 2.0e-15}
     - id: Y_magnitude
       type: plot1d
       data: sol_f
@@ -87,15 +96,6 @@ results:
       label: Admittance, phase
       items:
         - {id: Y_ph, type: global, expr: solid.Y_sig_phase, unit: deg, label: phase of Y}
-    - id: u_mode
-      type: plot3d
-      data: sol
-      steps: {values: [1.8817], unit: GHz}
-      label: Surface wave that the strips drive
-      view: {camera: {from: top, at: [0.5, 0.84, 0.5], zoom: 2.2}}
-      items:
-        - {id: u_mode_s, type: surface, expr: solid.normu, unit: nm}
-        - {id: u_mode_d, type: deformation, expr: solid.u_re, scale: 2.0e-15}
     - id: u_driven
       type: plot3d
       data: sol_f
