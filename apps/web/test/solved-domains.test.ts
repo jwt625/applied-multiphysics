@@ -136,3 +136,11 @@ test('3D: surface and level surfaces of the solved cells only', () => {
 	const T = Float64Array.of(300, 310, 310, 310, 0), c0: [number, number, number] = [0, 0, 0];
 	assert.ok(marchingTets(m, T, 100, null, null, c0).nTri > 0, 'the fill makes a level surface that does not exist'); assert.equal(marchingTets(m, T, 100, null, null, c0, on).nTri, 0); assert.ok(marchingTets(m, T, 305, null, null, c0, on).nTri > 0);
 });
+
+test('stress of a driven solid: no value in its absorbing layers, the displacement has one', async () => {
+	const spec = parseYaml(readFileSync(new URL('../../../sims/one-way-surface-wave-transducer.yaml', import.meta.url), 'utf8')).data as any;
+	const ctx = await prepareRun({ spec, physicsId: 'solid', studyId: 'driven', hFactor: 3, level: 0 } as Parameters<typeof prepareRun>[0]) as any, mesh = ctx.mesh as Mesh, of = solvedCells(spec, mesh, 'driven');
+	const layer = (c: number) => mesh.entities.domains[mesh.cells.domain[c]!]!.id.startsWith('dom:abs_');
+	for (const name of ['sxx_re', 'solid.sxx_im', 'sqrt(solid.syy_re^2 + solid.syy_im^2)']) { const r = of({ name, physics: 'solid' } as FieldData)!; assert.ok(r.cells.every((x, c) => x === (layer(c) ? 0 : 1)), name); assert.ok(r.select.includes('dom:ln.s') && !r.select.some((x) => x.startsWith('dom:abs_'))); }
+	assert.equal(of({ name: 'u_re', physics: 'solid' } as FieldData), null);
+});
