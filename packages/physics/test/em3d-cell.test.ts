@@ -111,7 +111,7 @@ test('a whole model on a triangular lattice: three waves of equal frequency at K
   let seen = 0;
   for (let v = 0; v < nn; v++) if (Math.abs(x[3 * v + 1]!) < 1e-9) for (let w = 0; w < nn; w++) if (Math.abs(x[3 * w]! - x[3 * v]! - 0.5e-3) + Math.abs(x[3 * w + 1]! - Math.sqrt(0.75) * 1e-3) + Math.abs(x[3 * w + 2]! - x[3 * v + 2]!) < 1e-9) {
     const c = Math.cos(2 * Math.PI * 0.35), d = -Math.sin(2 * Math.PI * 0.35); seen++;
-    for (let a = 0; a < 3; a++) assert.ok(Math.hypot(re[3 * w + a]! - c * re[3 * v + a]! + d * im[3 * v + a]!, im[3 * w + a]! - c * im[3 * v + a]! - d * re[3 * v + a]!) < 0.15, `node ${v}`);
+    for (let a = 0; a < 3; a++) assert.ok(Math.hypot(re[3 * w + a]! - c * re[3 * v + a]! + d * im[3 * v + a]!, im[3 * w + a]! - c * im[3 * v + a]! - d * re[3 * v + a]!) < 1e-9, `node ${v}`);
   }
   assert.ok(seen > 5);
 });

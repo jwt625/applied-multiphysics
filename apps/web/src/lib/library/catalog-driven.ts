@@ -76,4 +76,8 @@ export const CATALOG_DRIVEN: CatalogEntry[] = [
 		evalCases: ['WO-74'], evalClass: ['c'], caseStatus: 'unvalidated',
 		ref: { status: 'pass', date: '2026-11-18', targets: '4/4 gated (2 mesh levels) + 10 info', via: 'harness', log: 'logs/G5-cli-final-20261118T190421.log', note: 'input-mode index vs the exact slab, Poynting balance; upward fraction vs Taillaert et al. 2006 Fig. 3 informative (number of periods not given in the paper)' },
 		tags: ['grating coupler', 'SOI', 'fiber coupling', 'directionality', 'Poynting flux', 'PML', 'ports', 'Taillaert 2006'] },
+	// waves in a periodic cell
+	{ id: 'silicon-beam-crystal-cell', title: 'Silicon photonic crystal beam for millimetre waves, one cell', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [],
+		ref: { status: 'not-run', note: 'no evaluation case; bands of an empty cell, a metal box, a filled guide and a stack of layers are checked against exact results in the solver tests (packages/physics/test/em3d-cell.test.ts)' },
+		tags: ['photonic crystal', 'band diagram', 'Bloch', 'light line', 'silicon', 'dielectric waveguide', 'millimetre wave', 'eigenmodes', 'symmetry', 'sweep', 'author model inputs'] },
 ];
