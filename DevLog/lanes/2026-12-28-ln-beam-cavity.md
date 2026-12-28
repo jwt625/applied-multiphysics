@@ -51,3 +51,4 @@ Lane started 2026-12-28 13:41 PST. Follows `2026-12-28-ln-mirror-cell.md`.
 ### 2026-12-28 14:52 PST, half a body without an electrode
 - Per connected dielectric the ties are joined with their signs (`holdPotentials`). A body that the cut ties to its own negative has no free constant and is not held. Two pieces tied to each other are free by one constant, with opposite signs when the tie has them; the mean is taken with these signs.
 - Test, both classes against the whole body, frequencies within 1e-7 and the largest potential of single modes within 1e-5: material on the axis, a hole there, and two pieces that the cut ties to each other. With the signs left out the test fails.
+- Checks on the base of 0.2.20: complete suite 1856 tests passed, 1 failed (the preview was older than the new material values; made again, then all web tests pass); daily regression 11 papers, 0 moved; types 0; model solved in the browser.
