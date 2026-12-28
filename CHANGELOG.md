@@ -1,6 +1,6 @@
 # Changelog
 
-One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
+One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
 ## Unreleased
@@ -16,6 +16,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## 0.2.9 - 2026-12-27
 
+Accuracy at a glance: every compared example shows how close it is to its reference, in four colours. Results can be repeated, revolved or mirrored to the whole body and then cut, plotted and evaluated.
+
 - Every compared model shows how accurate it is: how many of its values are within 0.1 % (green), 1 % (yellow) and 10 % (orange) of the reference, and by how much the others are off (red). The hover card lists the simulated value, the reference and the error; the "i" beside the filters states the rule.
 - More models are compared: with formulas, exact solutions and published values. A model that is not says why.
 - The library filter for the result is now a filter for the accuracy, by the worst value of a model.
@@ -30,6 +32,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Three models show it: the field along five glass wedges, a cut beside the axis of an egg, a wave along five beam cells.
 
 ## 0.2.8 - 2026-12-27
+
+A clearer interface: one colour per meaning, a toolbar whose controls stay in place, and a menu on every row of the model tree. Shapes are drawn undeformed unless a plot asks for the bend.
 
 - New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
 - The toolbar above the view keeps every control at the same place in all modes, before and after a solve. What does not apply is grey and says why. Icons replace words; the name appears after one second, or at once with the keyboard.
@@ -47,9 +51,13 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## 0.2.7 - 2026-12-27
 
+Repair of an error page that could lose a model being edited.
+
 - Fixed: adding a material, a physics or a dataset while its folder was selected, or undoing a deletion there, ended in an error page and lost the model.
 
 ## 0.2.6 - 2026-12-27
+
+More for 2D waves: ports driven together, several directions of a plane wave in one study, and two new models.
 
 - 2D waves: ports driven together, each with its power and phase; one study over several directions of a plane wave; scattering through an absorbing circle, with its accuracy stated.
 - Two models: a silicon splitter used in both directions, and two thin wires under a glass disc.
@@ -57,6 +65,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Fixed: two copies of one curved side could leave a very thin mesh cell at their common corner.
 
 ## 0.2.5 - 2026-12-27
+
+A new 3D viewer: select and hide parts, cut meshes open, save views, and draw slices, isosurfaces and arrows.
 
 - Viewer: select bodies, faces, edges and points, one by one or with a box; hide them, show only them, or keep the rest as an outline; a list of all entities.
 - Meshes can be cut open by whole elements, along an axis or by a condition.
@@ -68,6 +78,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## 0.2.4 - 2026-12-27
 
+Results that move and repeat: periodic cells side by side, animations of waves and sweeps, axisymmetric results as 3D bodies, and GIF export.
+
 - Periodic results can be drawn as several cells side by side, in 2D and 3D, each with the phase of the wave that was solved.
 - Animation: oscillation of any field driven at a frequency, solved steps, wave vectors of a band, points of a sweep, and a load raised from zero.
 - Axisymmetric results can be revolved with a quarter cut out, also while they move.
@@ -75,9 +87,13 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## 0.2.3 - 2026-12-27
 
+Examples compared with another solver get their own type.
+
 - Models compared with another solver are now found under the example type "Another solver".
 
 ## 0.2.2 - 2026-12-27
+
+The settings panel becomes a tree with named groups, so that only what is set takes up space.
 
 - The Settings panel is a tree: named groups that fold with one click or the keyboard, closed groups say what is set, and the panel remembers what was open.
 - Material settings start with the values the model uses; overrides are grouped by kind.
@@ -86,10 +102,14 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## 0.2.1 - 2026-12-27
 
+Waveguide studies can keep guided modes only; two thin silicon nitride models show it.
+
 - Waveguide mode studies can keep guided modes only, and stop with a clear message when the guide has none.
 - Two models of a thin silicon nitride strip in oxide, one with the thickness of the top oxide as a parameter.
 
 ## 0.2.0 - 2026-12-27
+
+New kinds of study: models driven at a frequency, band diagrams of elastic solids and plane waves on periodic cells, with seven example models. First release with a version number, a tag and this changelog.
 
 - Models driven at a frequency: temperature under a periodic heat source, and piezoelectric solids with voltage, charge, current and admittance per electrode, resistors, capacitors and inductors attached.
 - Periodic faces and band diagrams for elastic solids, in 2D and 3D.
