@@ -461,10 +461,25 @@ async function checkControls(b: Browser) {
 	const tab = () => page.locator('.bottom [role=tab][aria-selected=true]').first().textContent({ timeout: 5000 });
 	const solved = () => page.waitForFunction(() => { const s = (window as unknown as W).__ampWorkbench.session; return s.status === 'solved' && s.fresh; }, null, { timeout: 60000 * TS });
 	const compute = () => page.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
+	/** the page gets the answers of the solver only when they are let go: a run lasts as long as its check, on any machine */
+	const hold = (on: boolean) => page.evaluate((x) => (window as unknown as { __hold(x: boolean): void }).__hold(x), on);
+	await page.addInitScript(() => {
+		let held = false, kept: Array<() => void> = [];
+		(window as unknown as { __hold(x: boolean): void }).__hold = (x) => { held = x; if (!x) { const k = kept; kept = []; for (const f of k) f(); } };
+		const own = Object.getOwnPropertyDescriptor(Worker.prototype, 'onmessage')!;
+		window.Worker = class extends Worker {
+			constructor(url: string | URL, o?: WorkerOptions) {
+				super(url, o);
+				if (o?.name === 'amp-runner') Object.defineProperty(this, 'onmessage', { configurable: true, get: () => own.get!.call(this), set: (f: ((e: MessageEvent) => void) | null) => own.set!.call(this, f && ((e: MessageEvent) => { if (held) kept.push(() => f(e)); else f(e); })) });
+			}
+		};
+	});
 	try {
-		for (const w of [1440, 390, 360]) for (const route of ['/', '/materials', '/about']) {
+		// one start per page; the header follows the width of the window by its styles alone
+		for (const route of ['/', '/materials', '/about']) for (const w of [1440, 390, 360]) {
 			await page.setViewportSize({ width: w, height: 900 });
-			await page.goto(origin + route, { waitUntil: 'load', timeout: 60000 * TS });
+			if (w === 1440) await page.goto(origin + route, { waitUntil: 'load', timeout: 60000 * TS });
+			await drawn(page);
 			const nav = page.locator('header nav a'), box = await nav.filter({ hasText: /^About$/ }).boundingBox(), next = await nav.first().boundingBox();
 			if (!box || !next || box.y !== next.y || box.x + box.width > w) fails.push(`${route} at ${w}: About link ${JSON.stringify(box)}, first link ${JSON.stringify(next)}`);
 			if (route !== '/about') continue;
@@ -489,20 +504,24 @@ async function checkControls(b: Browser) {
 				const open = await h();
 				await page.getByRole('button', { name: 'Hide bottom panel' }).click();
 				if ((await h()) >= open) fails.push('the bottom panel did not hide');
+				await hold(true);
 				await compute();
 				await page.waitForTimeout(100);
 				if ((await h()) !== open || (await tab()) !== 'Progress') fails.push(`Compute with a hidden panel: ${await h()} px, '${await tab()}'; before ${open} px`);
 				await page.getByRole('button', { name: 'Hide bottom panel' }).click();
 				if ((await page.evaluate(() => (window as unknown as W).__ampWorkbench.session.status)) !== 'solving') fails.push('the run ended before the panel was hidden');
+				await hold(false);
 				await solved();
 				await page.waitForTimeout(500);
 				if ((await h()) >= open) fails.push('the panel hidden during the run came back');
 			}
+			await hold(true);
 			await compute();
 			await page.waitForTimeout(100);
 			await page.locator('.bottom [role=tab]').filter({ hasText: /^Log$/ }).click();
 			const running = await page.evaluate(() => (window as unknown as W).__ampWorkbench.session.status);
 			if (running !== 'solving') fails.push(`${w}: the run ended before the tab was picked (${running})`);
+			await hold(false);
 			await solved();
 			await page.waitForTimeout(500);
 			if ((await tab()) !== 'Log') fails.push(`${w}: the picked tab did not stay: '${await tab()}'`);
@@ -596,23 +615,8 @@ async function checkView(b: Browser) {
 async function checkToolbar(b: Browser) {
 	const { fails, info, on, need, open, compute } = panelKit(b);
 	const places = (p: Page) => p.locator('.bars').evaluate((bar) => [...bar.querySelectorAll('button, select, input')].map((e, i) => { const q = e.getBoundingClientRect(); return `${i} ${(e.getAttribute('aria-label') ?? e.tagName).split(':')[0]} ${[q.x, q.y, q.width, q.height].map(Math.round)}`; }));
-	let first: string[] | null = null;
-	for (const id of ['kirsch-plate', 'cylinder-cavity-axisym', 'layered-cantilever-bending']) await on(1440, `toolbar of ${id}`, async (p) => {
-		await open(p, id);
-		for (const solved of [false, true]) {
-			if (solved) await compute(p);
-			for (const m of ['geometry', 'mesh', 'results']) {
-				await p.evaluate((x) => (window as unknown as W).__ampWorkbench.setMode(x), m);
-				await drawn(p); await p.waitForTimeout(150);
-				const now = await places(p), was = (first ??= now);
-				const moved = now.length === was.length ? now.filter((x, i) => x !== was[i]) : [`${was.length} controls, now ${now.length}`];
-				need(now.length > 20 && !moved.length, `toolbar of ${id}, ${m}${solved ? ', solved' : ''}: ${moved.slice(0, 3).join('; ')}`);
-			}
-		}
-	});
-	await on(1440, 'tree', async (p) => {
-		await p.setViewportSize({ width: 1440, height: 560 });
-		await open(p, 'layered-cantilever-bending');
+	/** the tree, on the page of the last model: one start less */
+	const tree = async (p: Page) => {
 		const g = await p.locator('[role=tree]').evaluate((tree) => { const box = tree.parentElement!, q = box.getBoundingClientRect(); return { long: box.scrollHeight > box.clientHeight + 40, left: q.right - Math.max(...[...tree.querySelectorAll('button.add')].map((e) => e.getBoundingClientRect().right)), small: Math.min(...[...tree.querySelectorAll('button.add')].map((e) => Math.min(e.clientWidth, e.clientHeight))) }; });
 		need(g.long && g.left >= 15 && g.small >= 20, `tree: ${JSON.stringify(g)} (an add button is at the scroll bar or under 20 px)`);
 		const row = (x: string) => p.locator(`[role=treeitem][data-row="${x}"]`), n = () => p.locator('[role=treeitem][data-row^="/geometry/features/"]').count(), was = await n();
@@ -625,7 +629,24 @@ async function checkToolbar(b: Browser) {
 		await p.waitForFunction((k) => document.querySelectorAll('[role=treeitem][data-row^="/geometry/features/"]').length === k, was, { timeout: 5000 });
 		await p.getByRole('button', { name: 'Undo', exact: true }).click();
 		await p.waitForFunction((k) => document.querySelectorAll('[role=treeitem][data-row^="/geometry/features/"]').length === k, was + 1, { timeout: 5000 });
-	});
+	};
+	let first: string[] | null = null;
+	// one visitor for the three models: the scripts of the page come from its cache. A low window: the tree is longer than
+	// its panel, and the picture, drawn without a graphics card here, is small
+	await on(1440, 'toolbar', async (p) => { await p.setViewportSize({ width: 1440, height: 560 }); for (const id of ['kirsch-plate', 'cylinder-cavity-axisym', 'layered-cantilever-bending']) {
+		await open(p, id);
+		for (const solved of [false, true]) {
+			if (solved) await compute(p);
+			for (const m of ['geometry', 'mesh', 'results']) {
+				await p.evaluate((x) => (window as unknown as W).__ampWorkbench.setMode(x), m);
+				await drawn(p); await p.waitForTimeout(150);
+				const now = await places(p), was = (first ??= now);
+				const moved = now.length === was.length ? now.filter((x, i) => x !== was[i]) : [`${was.length} controls, now ${now.length}`];
+				need(now.length > 20 && !moved.length, `toolbar of ${id}, ${m}${solved ? ', solved' : ''}: ${moved.slice(0, 3).join('; ')}`);
+			}
+		}
+		if (id === 'layered-cantilever-bending') await tree(p);
+	} });
 	record('toolbar', 'view toolbar and tree', fails, [], info);
 }
 
@@ -1355,7 +1376,10 @@ try {
 	const first = PART.i === 1;
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
 	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkStrip, ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
-	if (!A['skip-ui'] && !ONLY) for (const f of A.quick ? [ui[0]!, ui[1]!, ui[2]!, ui.at(-1)!] : inPart(ui, PART)) await f(browser);
+	// the short run of CI: three at a time, each check has pages of its own; the rows take about the same time
+	const rows = A.quick ? [[ui[1]!], [ui[2]!], [ui[0]!, ui.at(-1)!]] : [inPart(ui, PART)];
+	const b = browser;
+	if (!A['skip-ui'] && !ONLY) await Promise.all(rows.map(async (row) => { for (const f of row) await f(b); }));
 	const is3d = (id: string) => mods.catalog.find((e) => e.id === id)?.dimension === '3D';
 	const keep = (id: string) => (!ONLY || ONLY.includes(id)) && !(A['skip-3d'] && is3d(id));
 	if (first && !A['skip-play'] && !A.quick) for (const id of [...mods.heroes].sort()) if (keep(id)) await checkPlay(browser, id, sampler);
