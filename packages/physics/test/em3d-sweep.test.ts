@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Sweep of the driven 3D waves from a few full solutions (em3d/reduced.ts) against a full solution at every frequency.
+// Sweep of the driven 3D waves from a few full solutions (em3d/reduced.ts) against a full solution at every frequency;
+// what a sheet pattern does where two cells touch only at a corner.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { c, rect, runSpec, stackSpec } from './em3d-common.ts';
@@ -13,7 +14,7 @@ const line = (settings: object, port: object = { mode: 'lumped', direction: 'z',
 
 test('a sweep from a few full solutions gives S, powers and fields of the full one', async () => {
   const all = await runSpec(line({})), few = await runSpec(line({ sweep: 'reduced' }));
-  const n = few.stats.solvedFrequencies as number, swing = f.map((_, i) => all.v(`S21_abs_${i}`));
+  const n = few.stats.solvedFrequencies!, swing = f.map((_, i) => all.v(`S21_abs_${i}`));
   assert.ok(n < f.length - 4, `${n} full solutions`); assert.ok(Math.max(...swing) - Math.min(...swing) > 0.3);
   assert.match((few.notes ?? []).join(' '), new RegExp(`sweep: ${n} of 21 frequencies solved in full`));
   let worst = 0;
@@ -27,4 +28,15 @@ test('a sweep from a few full solutions gives S, powers and fields of the full o
 
 test('a sweep from a few full solutions is refused for ports with modes', async () => {
   await assert.rejects(runSpec(line({ sweep: 'reduced' }, { mode: 'numeric' })), /sweep: reduced works with lumped ports.*'p1' is a port with modes/);
+});
+
+test('metal cells that touch only at a corner are joined through that point; a gap there is another device', async () => {
+  // two pads of 0.5 mm over a floor, a port at the outer side of each
+  const port = { mode: 'lumped', direction: 'z', Z0: '50 ohm' };
+  const s21 = async (corner: number, h: number) => (await runSpec(stackSpec({ features: [rect('all', [-0.6, 0.6], [-0.8, 0.8]), rect('l', [-0.6, -0.5], [-0.5, 0]), rect('r', [0.5, 0.6], [0, 0.5]), { id: 'm', type: 'pixels', settings: { rows: ['01', '10'], pixel: { value: [0.5, 0.5], unit: 'mm' }, center: { value: [0, 0], unit: 'mm' }, corner: `${corner} mm` } },
+    { id: 'metal', type: 'union', settings: { inputs: ['l', 'r', 'm'] } }, { id: 'bare', type: 'difference', settings: { base: 'all', tools: ['metal'], keepTools: true } }], layers: [['g', 0.2, ['bare', 'metal']], ['a', 0.3, ['bare', 'metal']]], hmax: 0.4, f: 10e9, refine: [[['dom:metal'], h]],
+    bcs: [{ id: 'floor', type: 'pec', select: ['bnd:metal.g.bottom', 'bnd:bare.g.bottom'] }, { id: 'pads', type: 'pec', select: ['bnd:metal.g.top'] }, { id: 'p1', type: 'port', select: ['bnd:l.left.g'], settings: port }, { id: 'p2', type: 'port', select: ['bnd:r.right.g'], settings: port }] }))).v('S21_abs');
+  const point = await s21(0, 0.25), finer = await s21(0, 0.12), bridge = await s21(0.05, 0.25), gap = await s21(-0.05, 0.25);
+  assert.ok(point > 0.95 && Math.abs(point - finer) < 0.003 && Math.abs(point - bridge) < 0.003, `${point} ${finer} ${bridge}`);
+  assert.ok(gap < 0.05, String(gap));
 });

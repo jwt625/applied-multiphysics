@@ -49,6 +49,7 @@ export function drivenReadiness(spec: Spec, physicsId: string): string[] {
   if (bcs.filter((b) => b.type === 'pml').length > 1) out.push('put all domains of the matched layer in one pml condition');
   for (const b of waves) try { waveVectors(spec, b); } catch (e) { out.push((e as Error).message); }
   if (!out.length) out.push(...portsInLayer(spec, bcs));
+  if ((p.settings as { sweep?: string } | undefined)?.sweep === 'reduced') for (const b of bcs) if (b.type === 'pml' || b.type === 'plane-wave' || (b.type === 'port' && ps(b).mode !== 'lumped')) out.push(`emw: sweep: reduced works with lumped ports, walls and scattering faces; '${b.id}' is ${b.type === 'pml' ? 'a matched layer' : b.type === 'port' ? 'a port with modes' : 'a plane wave'}. Use sweep: each`);
   out.push(...specReadiness(spec, physicsId, { props: [] }));
   return out;
 }
@@ -186,8 +187,6 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   // sweep from a few full solutions (reduced.ts)
   let sweep: ReducedSweep | null = null; const frames: Array<SweepFrame & { fr: Frame }> = [];
   if (set.sweep === 'reduced' && freqs.length > REDUCED_FROM) {
-    const other = bcs.find((b) => b.type === 'pml' || b.type === 'plane-wave' || (b.type === 'port' && ps(b).mode !== 'lumped'));
-    if (other) throw new Error(`emw: sweep: reduced works with lumped ports, walls and scattering faces; '${other.id}' is ${other.type === 'pml' ? 'a matched layer' : other.type === 'port' ? 'a port with modes' : 'a plane wave'}. Use sweep: each`);
     if (freqs.some((f, i) => i > 0 && !(f > freqs[i - 1]!))) throw new Error('emw: sweep: reduced needs the frequencies in rising order');
     freqs.forEach((_, i) => {
       const fr = frameAt(i), one = frames[0]?.fr;
@@ -199,7 +198,9 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     sweep = ReducedSweep.build(s, frames, tol, (i) => {
       checkAbort(ctx.signal);
       const { fr } = frames[i]!;
-      ctx.progress?.('solve', Math.min(0.9, done / 12), `f = ${fr.f.toPrecision(6)} Hz, ${s.pat.n} unknowns, full solution ${++done} for a sweep of ${freqs.length} frequencies`, { of: freqs.length });
+      // the number of full solutions is not known before: about ten
+      const of = Math.max(10, done + 2);
+      ctx.progress?.('solve', done / of, `f = ${fr.f.toPrecision(6)} Hz, ${s.pat.n} unknowns, full solution ${++done} for a sweep of ${freqs.length} frequencies`, { of });
       const low = full1(fr), cols = timer.time('solve', () => fr.chans.map((c) => low.column(c.at)));
       residual = Math.max(residual, s.residual); iterations = Math.max(iterations, s.iterations);
       if (!s.iterative && s.residual > DIRECT_WARN) note(`warning: the direct solver left a relative residual of ${s.residual.toExponential(1)} at ${fr.f.toPrecision(6)} Hz; S and fields may be off by as much or more`);
