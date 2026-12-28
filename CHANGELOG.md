@@ -9,10 +9,17 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - A body that repeats around an axis can be solved as one sector, with the number of waves around the ring. The 3D view draws all sectors, also while they move.
 - Fixed: a list of vibration or waveguide modes could lack a mode when others had nearly the same frequency or index, for example in soft periodic bodies, square guides or two equal guides. The next mode then stood in its place, so a band or mode number could be wrong.
 - Lists of modes of solids, closed cavities and guides without losses are now checked by an independent count. Where it fails or cannot be made, the graphics view and the table of modes say that a mode may be missing. Guides with losses have no such count; a second search checks them.
+- Mode searches with this complete count take longer, most of all for large models.
 - Fixed: square guides with losses could stop with an error.
 - Sweeps of large models need less memory: as many points at once as fit, by the size of the mesh.
 - Views of a cell drawn as several copies aim at the middle of all copies.
 - The z component of a vector can be drawn on all copies of a sector.
+
+## 0.2.9 - 2026-12-27
+
+- Every compared model shows how accurate it is: how many of its values are within 0.1 % (green), 1 % (yellow) and 10 % (orange) of the reference, and by how much the others are off (red). The hover card lists the simulated value, the reference and the error; the "i" beside the filters states the rule.
+- More models are compared: with formulas, exact solutions and published values. A model that is not says why.
+- The library filter for the result is now a filter for the accuracy, by the worst value of a model.
 - Result datasets build on each other: an array, a mirror or a revolution, then cut planes, cut lines, points, plots and evaluations on the whole body.
 - One click for what usually goes together: repeat periodic cells, revolve an axisymmetric section, mirror to the full body. A second click takes it away again.
 - Cut planes through 3D and revolved bodies are drawn, and results say whose values they show where a cut lies on the border of two materials.

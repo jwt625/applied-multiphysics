@@ -1,0 +1,44 @@
+# LIB-24: Rib waveguide, slab 0.1 um
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-24
+class: b
+title: Rib waveguide, slab 0.1 um
+status: unvalidated
+untestable_reason: null
+physics:
+- optics-modes
+dimension: 2D
+units: SI
+references:
+- id: n_eff
+  quantity: Effective index of the first mode
+  metric_id: n_eff
+  value: 3.412126
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: paper_sim
+  gate: false
+  provenance:
+    citation: G. R. Hadley, J. Lightwave Technol. 20(7), 1219-1231 (2002)
+    locator: as tabulated in the femwell benchmarks
+    accessed: '2026-12-27'
+  extract:
+    kind: scalar
+    name: neff_0
+reference_results: []
+spec:
+  sim: sims/si-rib-waveguide.yaml
+  study: modes
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'
