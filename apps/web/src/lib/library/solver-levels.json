@@ -1567,7 +1567,7 @@
 			{
 				"name": "Magnetic field along the axis, loop-gap wave",
 				"level": "l1",
-				"of": "places",
+				"of": "points",
 				"points": {
 					"l1": 3
 				}
@@ -1635,7 +1635,7 @@
 			{
 				"name": "Reflected power",
 				"level": "off",
-				"of": "impedances of the ports",
+				"of": "points",
 				"points": {
 					"off": 5
 				},
@@ -1644,7 +1644,7 @@
 			{
 				"name": "Transmitted power",
 				"level": "l1",
-				"of": "impedances of the ports",
+				"of": "points",
 				"points": {
 					"l2": 2,
 					"l1": 3
@@ -1653,7 +1653,7 @@
 			{
 				"name": "Reflected wave, difference over the incoming wave",
 				"level": "l1",
-				"of": "impedances of the ports",
+				"of": "points",
 				"points": {
 					"l1": 5
 				},
