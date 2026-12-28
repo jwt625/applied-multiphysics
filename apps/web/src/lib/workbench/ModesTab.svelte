@@ -4,12 +4,14 @@
 	// every per-mode scalar the physics module reports (state/modes.ts); a click (or Enter) shows that mode in the
 	// graphics view. Values as reported, absolute units in the headers.
 	import type { Session } from './session.svelte';
+	import { openModesOf } from '../engine/protocol';
 	import { modeTable } from '../state/modes';
 	import { fmt } from '../gfx/ticks';
 	import { unitLabel } from '../gfx/units';
 
 	let { s, step = 0, onstep }: { s: Session; step?: number; onstep?: (k: number) => void } = $props();
 	const t = $derived(modeTable(s.solution));
+	const lacking = $derived(openModesOf(s.solution));
 	const head = (name: string, unit: string) => (unitLabel(unit) ? `${name} (${unitLabel(unit)})` : name);
 </script>
 
@@ -17,6 +19,7 @@
 	<div class="m dim">No eigen solution shown. Compute an eigenfrequency or mode study to list its modes here.</div>
 {:else}
 	<div class="list">
+		{#each lacking as n (n)}<div class="m warn">{n.replace(/^eigen: a/, 'A')}</div>{/each}
 		<table class="pt mono" aria-label="eigenmodes">
 			<thead><tr>
 				<th data-tip="mode index (solution step)">#</th>

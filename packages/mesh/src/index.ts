@@ -13,4 +13,4 @@ export { toHcurlMesh, LOCAL_EDGES, type HcurlTetMesh } from './hcurl.ts';
 export { subdivideInterval, splitPrism, splitQuad } from './layered.mjs';
 export { refineUniform, toP2, cylinderProjector, curvedQuality, boundaryMeasure, simplexRule, type RefineOptions, type Projector } from './refine.ts';
 export { meshStack, stackProjector, stackQuality, type StackMeshOptions } from './stack.ts';
-export { periodicSides, pairPeriodicNodes, pairPeriodicFaces, periodicSelections, type PeriodicSides, type PeriodicPairs } from './periodic.ts';
+export { periodicSides, turnedSides, pairPeriodicNodes, pairPeriodicFaces, pairTurnedFaces, periodicSelections, type PeriodicSides, type PeriodicPairs, type SideTurn } from './periodic.ts';

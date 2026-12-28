@@ -45,4 +45,7 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'one-way-surface-wave-transducer': 'No published value and no formula for this transducer; that its powers add up is no measure of accuracy',
 	'plate-wave-transducer': 'No published value and no formula for this transducer; the wave it sends fits the modes of the bare plate, which come from the same solver',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
+	'wave-machine-arms': 'Example dimensions: no published value and no formula for arms on a thin spine',
+	'wave-machine-meander': 'Example dimensions: no published value and no formula for these springy arms',
+	'wave-ring': 'Example dimensions: no published value and no formula for this ring of arms',
 };

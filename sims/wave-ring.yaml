@@ -1,0 +1,205 @@
+# Ring of 24 springy arms around a hub, with a weight at the end of each and thin rods between neighbours: a wave machine closed into a
+# circle. One sector of 15 degrees stands for the ring: its two sides are turned against each other, and the movement turns with them.
+# A wave of m periods around the ring has the phase 360 m / 24 degrees from arm to arm. The ring is free in space, no gravity.
+# On this mesh the slowest waves are about 2 percent too high at m = 0 and 3, compared with meshes of twice the unknowns and more.
+schema: amp-spec/0
+id: wave-ring
+title: Ring of springy arms, one sector
+description: A wave machine closed into a circle of 24 arms, 18 cm across, for 3D printing. One arm is solved; a whole number of waves fits around the ring. On this small mesh the frequencies are up to 3 percent too high.
+params:
+  arms: {value: 24, unit: '1', description: 'number of arms, one per sector'}
+  reach: {value: 200, unit: mm, description: 'length of the two lines that cut out the sector, beyond every part'}
+  thick: {value: 1.2, unit: mm, description: 'thickness of an arm'}
+  t_bar: {value: 1, unit: mm, description: 'width and thickness of the rod between arms'}
+  r_bar: {value: 37.5, unit: mm, description: 'distance of the rod from the centre'}
+  h_hub: {value: 8, unit: mm, description: 'height of the hub'}
+  h_w: {value: 12, unit: mm, description: 'height of a weight'}
+  E: {value: 3.5, unit: GPa, description: "Young's modulus of the plastic"}
+  nu: {value: 0.35, unit: '1', description: 'Poisson ratio of the plastic'}
+  rho: {value: 1250, unit: kg/m^3, description: 'density of the plastic'}
+  m: {value: 3, unit: '1', description: 'waves around the ring'}
+geometry:
+  dim: 3
+  features:
+    # seen along the axis: the arm points along y
+    - {id: sector, type: polygon, settings: {points: [[0 mm, 0 mm], [reach*sin(pi/arms), reach*cos(pi/arms)], [-reach*sin(pi/arms), reach*cos(pi/arms)]]}}
+    - {id: rim, type: circle, settings: {center: [0 mm, 0 mm], radius: 20 mm}}
+    - {id: hole, type: circle, settings: {center: [0 mm, 0 mm], radius: 10 mm}}
+    - {id: hub_ring, type: difference, settings: {base: rim, tools: [hole]}}
+    - {id: hub, type: intersection, settings: {inputs: [hub_ring, sector]}}
+    - {id: band, type: rect, settings: {size: [12 mm, t_bar], center: [0 mm, r_bar]}}
+    - {id: rod, type: intersection, settings: {inputs: [band, sector]}}
+    # outline of the arm with its 18 slots, cut from the right and from the left in turn
+    - id: arm
+      type: polygon
+      settings:
+        points:
+          - [-1.2 mm, 19 mm]
+          - [1.2 mm, 19 mm]
+          - [1.5172 mm, 23.5 mm]
+          - [-0.5525 mm, 23.5 mm]
+          - [-0.5525 mm, 24.5 mm]
+          - [1.5877 mm, 24.5 mm]
+          - [1.9402 mm, 29.5 mm]
+          - [-0.8454 mm, 29.5 mm]
+          - [-0.8454 mm, 30.5 mm]
+          - [2.0107 mm, 30.5 mm]
+          - [2.3631 mm, 35.5 mm]
+          - [-1.1384 mm, 35.5 mm]
+          - [-1.1384 mm, 36.5 mm]
+          - [2.4336 mm, 36.5 mm]
+          - [2.7861 mm, 41.5 mm]
+          - [-1.4313 mm, 41.5 mm]
+          - [-1.4313 mm, 42.5 mm]
+          - [2.8566 mm, 42.5 mm]
+          - [3.209 mm, 47.5 mm]
+          - [-1.7243 mm, 47.5 mm]
+          - [-1.7243 mm, 48.5 mm]
+          - [3.2795 mm, 48.5 mm]
+          - [3.632 mm, 53.5 mm]
+          - [-2.0172 mm, 53.5 mm]
+          - [-2.0172 mm, 54.5 mm]
+          - [3.7025 mm, 54.5 mm]
+          - [4.0549 mm, 59.5 mm]
+          - [-2.3102 mm, 59.5 mm]
+          - [-2.3102 mm, 60.5 mm]
+          - [4.1254 mm, 60.5 mm]
+          - [4.4779 mm, 65.5 mm]
+          - [-2.6031 mm, 65.5 mm]
+          - [-2.6031 mm, 66.5 mm]
+          - [4.5484 mm, 66.5 mm]
+          - [4.9008 mm, 71.5 mm]
+          - [-2.8961 mm, 71.5 mm]
+          - [-2.8961 mm, 72.5 mm]
+          - [4.9713 mm, 72.5 mm]
+          - [5.5 mm, 80 mm]
+          - [-5.5 mm, 80 mm]
+          - [-5.1828 mm, 75.5 mm]
+          - [3.1075 mm, 75.5 mm]
+          - [3.1075 mm, 74.5 mm]
+          - [-5.1123 mm, 74.5 mm]
+          - [-4.7598 mm, 69.5 mm]
+          - [2.8146 mm, 69.5 mm]
+          - [2.8146 mm, 68.5 mm]
+          - [-4.6893 mm, 68.5 mm]
+          - [-4.3369 mm, 63.5 mm]
+          - [2.5216 mm, 63.5 mm]
+          - [2.5216 mm, 62.5 mm]
+          - [-4.2664 mm, 62.5 mm]
+          - [-3.9139 mm, 57.5 mm]
+          - [2.2287 mm, 57.5 mm]
+          - [2.2287 mm, 56.5 mm]
+          - [-3.8434 mm, 56.5 mm]
+          - [-3.491 mm, 51.5 mm]
+          - [1.9357 mm, 51.5 mm]
+          - [1.9357 mm, 50.5 mm]
+          - [-3.4205 mm, 50.5 mm]
+          - [-3.068 mm, 45.5 mm]
+          - [1.6428 mm, 45.5 mm]
+          - [1.6428 mm, 44.5 mm]
+          - [-2.9975 mm, 44.5 mm]
+          - [-2.6451 mm, 39.5 mm]
+          - [1.3498 mm, 39.5 mm]
+          - [1.3498 mm, 38.5 mm]
+          - [-2.5746 mm, 38.5 mm]
+          - [-2.2221 mm, 33.5 mm]
+          - [1.0569 mm, 33.5 mm]
+          - [1.0569 mm, 32.5 mm]
+          - [-2.1516 mm, 32.5 mm]
+          - [-1.7992 mm, 27.5 mm]
+          - [0.7639 mm, 27.5 mm]
+          - [0.7639 mm, 26.5 mm]
+          - [-1.7287 mm, 26.5 mm]
+    - {id: weight, type: rect, settings: {size: [12 mm, 10 mm], center: [0 mm, 85 mm]}}
+    - {id: all, type: union, settings: {inputs: [hub, arm, rod, weight]}}
+    - {id: arms, type: union, settings: {inputs: [hub, arm, weight]}}
+    - {id: body, type: extrude, settings: {layers: [{id: rods, thickness: t_bar, nz: 2, sketch: [all]}, {id: plate, thickness: thick - t_bar, nz: 1, sketch: [arms]}, {id: hubs, thickness: h_hub - thick, nz: 1, sketch: [hub, weight]}, {id: weights, thickness: h_w - h_hub, nz: 1, sketch: [weight]}]}}
+materials:
+  - {id: plastic, override: {E: E, nu: nu, rho: rho}, select: ['dom:body']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:body']
+    settings: {model: 3d}
+    bcs:
+      - {id: around, type: periodic, select: ['bnd:sector.e0', 'bnd:sector.e2'], settings: {m: m}}
+mesh:
+  size: {hmax: 10 mm, grading: 0.9}
+  refine:
+    - {select: ['bnd:band.bottom', 'bnd:band.top'], h: 0.8 mm}
+    - {select: ['bnd:sector.e0', 'bnd:sector.e2'], h: 2 mm}
+    - {select: ['bnd:arm.e3', 'bnd:arm.e7', 'bnd:arm.e11', 'bnd:arm.e15', 'bnd:arm.e19', 'bnd:arm.e23', 'bnd:arm.e27', 'bnd:arm.e31', 'bnd:arm.e35', 'bnd:arm.e41', 'bnd:arm.e45', 'bnd:arm.e49', 'bnd:arm.e53', 'bnd:arm.e57', 'bnd:arm.e61', 'bnd:arm.e65', 'bnd:arm.e69', 'bnd:arm.e73'], h: 0.8 mm}
+studies:
+  - {id: one, type: eigen, physics: [solid], settings: {nModes: 6}}
+  - id: numbers
+    type: parametric
+    physics: [solid]
+    settings: {study: one, sweep: [{param: m, values: [12, 10, 8, 6, 5, 4, 3]}]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: one}
+    - {id: ring, type: array, data: sol, copies: [24]}
+    - {id: sol_m, type: solution, data: numbers}
+  evaluations:
+    - id: ev
+      data: sol
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: solid.f_0, unit: Hz, label: 'wave 1, frequency'}
+        - {id: f_1, type: global, expr: solid.f_1, unit: Hz, label: 'wave 2, frequency'}
+        - {id: f_2, type: global, expr: solid.f_2, unit: Hz, label: 'wave 3, frequency'}
+        - {id: step, type: global, expr: 360*m/arms, unit: '1', label: 'phase from arm to arm (degrees)'}
+    - id: ev_m
+      data: sol_m
+      steps: all
+      items:
+        - {id: g_0, type: global, expr: solid.f_0, unit: Hz, label: 'wave 1'}
+        - {id: g_1, type: global, expr: solid.f_1, unit: Hz, label: 'wave 2'}
+        - {id: g_2, type: global, expr: solid.f_2, unit: Hz, label: 'wave 3'}
+        - {id: g_3, type: global, expr: solid.f_3, unit: Hz, label: 'wave 4'}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_m, from: ev_m}
+  plots:
+    - id: shape_1
+      type: plot3d
+      label: Wave 1, movement
+      data: ring
+      steps: 0
+      view: {camera: {from: [0.3, -0.8, 0.9]}}
+      items:
+        - {id: s1, type: surface, expr: solid.normU, unit: mm}
+        - {id: d1, type: deformation, expr: solid.u_re, scale: auto}
+    - id: shape_2
+      type: plot3d
+      label: Wave 2, movement
+      data: ring
+      steps: 1
+      view: {camera: {from: [0.3, -0.8, 0.9]}}
+      items:
+        - {id: s2, type: surface, expr: solid.normU, unit: mm}
+        - {id: d2, type: deformation, expr: solid.u_re, scale: auto}
+    - id: over_m
+      type: plot1d
+      label: Frequencies over the number of waves around the ring
+      items: [{id: gm, type: tablegraph, table: tbl_m}]
+provenance:
+  values:
+    params.arms: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.reach: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.thick: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.t_bar: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.r_bar: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.h_hub: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.h_w: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.E: {basis: user, date: '2026-12-27', note: 'round number of the model for a printed plastic, not a measured material'}
+    params.nu: {basis: user, date: '2026-12-27', note: 'number of the model, not a measured material'}
+    params.rho: {basis: user, date: '2026-12-27', note: 'round number of the model for a printed plastic, not a measured material'}
+    params.m: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    mesh.size.hmax: {basis: user, date: '2026-12-27', note: modelling choice}
+    mesh.refine.0.h: {basis: user, date: '2026-12-27', note: modelling choice}
+    mesh.refine.1.h: {basis: user, date: '2026-12-27', note: modelling choice}
+    mesh.refine.2.h: {basis: user, date: '2026-12-27', note: modelling choice}
+assumptions:
+  - {text: "Identical arms around the ring; no gravity, no loss, no air", paths: [physics.solid]}
+  - {text: "Frequencies of the slowest waves up to 3 percent too high from the mesh, compared with finer meshes at m = 0 and 3", paths: [mesh]}

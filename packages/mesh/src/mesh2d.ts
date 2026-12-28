@@ -11,7 +11,7 @@ const hyp2 = detmath.hyp2;
 import { meshDomain, createSizeField } from './cdt2d.mjs';
 import { meshHash, tagHash } from './sha256.ts';
 import { triQuality } from './quality.ts';
-import { periodicSides, type PeriodicSides } from './periodic.ts';
+import { periodicSides, turnedSides, type PeriodicSides } from './periodic.ts';
 import { FRESH } from '@amp/spec/fresh';
 
 /** Default P1 vertex budget (audit S4), measured in Node v23.7 on an M4 Pro (logs/l3-budget-20261106T161945.jsonl):
@@ -48,8 +48,9 @@ export interface MeshOptions2D {
   /** warn when the minimum angle falls below this (deg); default 5 */
   warnAngleDeg?: number;
   /** periodic conditions (DevLog-050): each selection holds both opposite sides of one pair (straight, parallel);
-   *  both sides get the same boundary nodes (side B = side A + lattice translation) */
-  periodic?: Array<{ id?: string; select: string[] }>;
+   *  both sides get the same boundary nodes (side B = side A + lattice translation, or with `turn` side A turned about
+   *  the point where the two lines meet) */
+  periodic?: Array<{ id?: string; select: string[]; turn?: boolean }>;
 }
 
 /** Ray-cast classifier on a segment set with per-segment left / right domains (horizontal bands). */
@@ -340,7 +341,7 @@ export function mesh2d(g: Geometry2D, opts: MeshOptions2D = {}): Mesh {
 
 interface PeriodicEdgeSet { what: string; S: PeriodicSides; edges: number[]; bset: Set<number> }
 
-function periodicEdgeSet(g: Geometry2D, p: { id?: string; select: string[] }, i: number): PeriodicEdgeSet {
+function periodicEdgeSet(g: Geometry2D, p: { id?: string; select: string[]; turn?: boolean }, i: number): PeriodicEdgeSet {
   const what = `periodic condition '${p.id ?? `#${i}`}'`;
   const ids = p.select.filter((x) => x.startsWith('bnd:'));
   if (!ids.length) throw new Error(`${what}: select the two opposite boundaries (bnd:...)`);
@@ -354,12 +355,16 @@ function periodicEdgeSet(g: Geometry2D, p: { id?: string; select: string[] }, i:
     segs.push(g.vertices[2 * e.v0]!, g.vertices[2 * e.v0 + 1]!, g.vertices[2 * e.v1]!, g.vertices[2 * e.v1 + 1]!);
   });
   if (!edges.length) throw new Error(`${what}: the selection holds no boundary of the geometry`);
-  return { what, S: periodicSides(Float64Array.from(segs), what), edges, bset };
+  return { what, S: (p.turn ? turnedSides : periodicSides)(Float64Array.from(segs), what), edges, bset };
 }
 
 /** Side coordinate on side A's line: s = t . x (side A) or t . (x - d) (side B); side from the offset along n. */
 function sideCoord(ps: PeriodicEdgeSet, x: number, y: number): { side: 0 | 1; s: number } {
-  const { n, t, d, offA, offB } = ps.S;
+  const { n, t, d, offA, offB, turn } = ps.S;
+  if (turn) {   // distance from the centre
+    const u = x - turn.centre[0], v = y - turn.centre[1], a = turn.a[0] * u + turn.a[1] * v, b = turn.b[0] * u + turn.b[1] * v;
+    return { side: a >= b ? 0 : 1, s: Math.hypot(u, v) };
+  }
   const o = n[0] * x + n[1] * y;
   const side: 0 | 1 = Math.abs(o - offA) <= Math.abs(o - offB) ? 0 : 1;
   return { side, s: side ? t[0] * (x - d[0]) + t[1] * (y - d[1]) : t[0] * x + t[1] * y };
@@ -386,7 +391,7 @@ const uniqSorted = (v: number[], tol: number): number[] => {
 
 function sidesMatch(ps: PeriodicEdgeSet, pts: Array<[number, number]>): boolean {
   const A: number[] = [], B: number[] = [];
-  for (const [x, y] of pts) { const c = sideCoord(ps, x, y); (c.side ? B : A).push(c.s); }
+  for (const [x, y] of pts) { const c = sideCoord(ps, x, y); if (ps.S.turn && c.s <= ps.S.tol) continue; (c.side ? B : A).push(c.s); }   // the centre of a turn lies on both sides
   const a = uniqSorted(A, ps.S.tol), b = uniqSorted(B, ps.S.tol);
   return a.length === b.length && a.every((v, i) => Math.abs(v - b[i]!) <= ps.S.tol);
 }

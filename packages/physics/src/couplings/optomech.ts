@@ -23,6 +23,7 @@ import * as z from 'zod';
 import { quantity, resolveQuantity, type Registration } from '@amp/spec';
 import type { CouplingNode, FieldData, Mesh, Solution, Spec } from '@amp/spec/types';
 import type { CouplingImpl } from './core.ts';
+import { markOpen } from '../common/eigen.ts';
 import { nCells, selectEntities } from '../common/mesh.ts';
 import { bcSelections, cellProps, eigenStudy, optionalCellProp, physicsNode, specScope } from '../common/ctx.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution } from '../common/solution.ts';
@@ -107,7 +108,7 @@ const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode)
     if (bad.length) throw new Error(`optomechanical '${node.id}' not ready: ${bad.join('; ')}`);
     const set = optomechSettings.parse(node.settings ?? {}) as Settings;
     const timer = new StageTimer();
-    const notes: string[] = [];
+    const notes: string[] = [], unproved: string[] = [];
 
     // ---- optical modes (emw-axisym, per azimuthal order)
     timer.start('optical');
@@ -129,6 +130,7 @@ const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode)
       const r = await solveAxisymModes({ mesh: mesh3, m, order, epsR, muR: mu, mask: oMask, pec, nModes: oOpt.nModes, shiftHz: oOpt.shiftHz, signal: cO.signal });
       oDof += r.stats.dof;
       for (const n of (r as { notes?: string[] }).notes ?? []) if (n.startsWith('eigen:') && !notes.includes(`optical m = ${m}: ${n}`)) notes.push(`optical m = ${m}: ${n}`);
+      unproved.push(...(r.warnings ?? []).map((w) => `optical m = ${m}: ${w.text}`));
       r.steps!.values.forEach((f, k) => optical.push({ mesh: mesh3, space: r.space, order, x: r.x[k]!, omega: 2 * Math.PI * f, m, f, ez: r.detail.ezFraction[k]! }));
     }
     optical.sort((p, q) => p.f - q.f);
@@ -163,6 +165,7 @@ const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode)
     const sm = solidModesAxisym({ mesh, mask: sMask, D, rho: sVals.rho!, bcs: solidBcsOf(spec, node.from, mesh), nModes: mOpt.nModes, shiftHz: mOpt.shiftHz, signal: cM.signal });
     notes.push(...stiffNote);
     if (sm.checkNote) notes.push(`mechanical: ${sm.checkNote}`);
+    if (sm.open) unproved.push(`mechanical: ${sm.open}`);
     timer.stop('mechanical');
     checkAbort(cM.signal);
 
@@ -236,7 +239,7 @@ const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode)
       ...notes,
     ];
     attachMesh(out, mesh);
-    return out;
+    return markOpen(out, unproved);
   },
 };
 

@@ -12,10 +12,11 @@
 // Lumped elements on a floating electrode (terminals.ts): a capacitor to ground adds -C to the diagonal of the electrode;
 // an inductor adds one unknown, the charge q that has flowed through it: V + q / C = omega^2 L q (C in series, optional).
 // Driven response over frequency: piezo-driven.ts, on the same assembly (assemblePiezo).
-// Eigen: shift-invert block Arnoldi (common/eigen.ts) on the LDL^T of K - sigma M (the singular M of the V block maps
+// Eigen: shift-invert block Lanczos (common/eigen.ts) on the LDL^T of K - sigma M (the singular M of the V block maps
 // to infinite eigenvalues, mu = 0, never selected). Stationary: LDL^T with iterative refinement.
 
 import { FRESH } from '@amp/spec/fresh';
+import { jacobiEigen } from '@amp/core/la/sparse';
 import { requireHeld, requireSupports } from '../common/determined.ts';
 import type { Mesh, Solution, FieldData } from '@amp/spec/types';
 import { analyze } from '@amp/core/la/sparse';
@@ -23,7 +24,7 @@ import { SupernodalLDLT } from '@amp/core/la/ldlt';
 import { NPC, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
-import { eigenCheckNote, rigidModeResiduals, shiftInvertEigen } from '../common/eigen.ts';
+import { eigenCheckNote, markOpen, rigidModeResiduals, shiftInvertEigen } from '../common/eigen.ts';
 import { freeMotions, hertz, lossNote, matrixError, rounding, strainless } from '../common/rigid.ts';
 import { StageTimer, makeSolution, attachMesh, scalar } from '../common/solution.ts';
 import { lineModeNotes, lineSupports, loadedLineNotes } from '../elastic/line-supports.ts';
@@ -316,6 +317,22 @@ export const acrossSides = (id: string): string => `piezo: the electrode '${id}'
 /** Two electrodes on nodes that share one potential. */
 export const twoPotentials = (a: string, b: string): string => `piezo: the electrodes '${a}' and '${b}' have different potentials but meet, at one place or across the periodic sides, where the potential repeats; give them the same potential, or keep them apart`;
 
+/**
+ * Negative pivots of K - theta M at theta < 0: as many as there are free potentials. K_uu - theta M_uu is positive definite when
+ * every stiffness is positive definite, and -K_VV then falls below 0 with every permittivity positive definite: the
+ * matrix is quasi-definite, whatever the coupling. Capacitors only lower the potential block; an inductor adds an
+ * unknown of its own. Undefined when a tensor is not positive definite.
+ */
+export function potentialsAlone(p: PiezoProblem, map: Int32Array, free: Uint8Array, nComp: number): number | undefined {
+  const stiff = (A: Mat | undefined): boolean => { if (!A) return false; const { values } = jacobiEigen(A.flat(), A.length); return Math.min(...values) > 1e-9 * Math.max(...values); };
+  const used = new Map<number, { u: boolean; V: boolean }>();
+  for (let e = 0; e < p.matOf.length; e++) { const w = used.get(p.matOf[e]!) ?? { u: false, V: false }; if (p.solid[e]) w.u = true; if (p.dielectric[e]) w.V = true; used.set(p.matOf[e]!, w); }
+  for (const [i, w] of used) if ((w.u && !stiff(p.mats[i]!.C)) || (w.V && !stiff(p.mats[i]!.eps))) return undefined;
+  const at = new Set<number>();
+  for (let i = nComp - 1; i < map.length; i += nComp) if (map[i]! >= 0 && free[map[i]!]) at.add(map[i]!);
+  return at.size;
+}
+
 /** Factors conj(p_a) p_b of one element: displacements first (node by node), then the potentials. */
 export class ElementTurn {
   readonly nd: number;
@@ -370,6 +387,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   let stats: Solution['stats'];
   let steps: Solution['steps'] | undefined;
   const runNotes: string[] = eigen ? lineModeNotes(m, p.solidBcs) : [];
+  let open: string | null = null;
   if (eigen) {
     const st = p.study as { nModes: number; shiftHz?: number | null };
     // lumped elements: further unknowns behind those of the mesh (none: the same arrays)
@@ -381,8 +399,9 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     for (let d = 0; d < dim; d++) { let lo = Infinity, hi = -Infinity; for (let v = 0; v < nn; v++) { const x = m.nodes[dim * v + d]!; lo = Math.min(lo, x); hi = Math.max(hi, x); } diag2 += (hi - lo) ** 2; }
     const lamScale = (Math.PI ** 2 * c2) / diag2;
     const sigma = st.shiftHz && st.shiftHz > 0 ? (2 * Math.PI * st.shiftHz) ** 2 : -0.01 * lamScale;
+    const belowZero = B.inductors.length ? undefined : potentialsAlone(p, map, free, nComp);
     timer.start('solve');
-    const eig = shiftInvertEigen({ pat: B.pat, K: B.K, M: Mr, sigma, nWant: st.nModes, factor: 'ldlt', tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
+    const eig = shiftInvertEigen({ pat: B.pat, K: B.K, M: Mr, sigma, nWant: st.nModes, factor: 'ldlt', tol: 1e-10, ...(belowZero !== undefined ? { ...FRESH, belowZero } : {}), ...(p.signal ? { signal: p.signal } : {}) });
     timer.stop('solve');
     timer.add('factor', eig.stats.factorMs);
     timer.timing.solve = (timer.timing.solve ?? 0) - eig.stats.factorMs;
@@ -403,8 +422,9 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     });
     steps = { kind: 'eigen', values: freqs, unit: 'Hz' };
     const rr = rigidModeResiduals(freqs, eig.residual);
-    stats = { dof: B.pat.n, nnz: B.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` };
-    for (const x of [eigenCheckNote(eig.stats.check), rr.note, lost]) if (x) runNotes.push(x);
+    stats = { dof: B.pat.n, nnz: B.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Lanczos, ${eig.stats.factor} (supernodal)` };
+    open = eigenCheckNote(eig.stats.check);
+    for (const x of [open, rr.note, lost]) if (x) runNotes.push(x);
     Object.assign(detail, { eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, eig: { ...eig.stats, sigma, lamScale } });
   } else {
     const b = new Float64Array(R.pat.n);
@@ -456,5 +476,5 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   attachMesh(solOut, m);
   if (eigen) (solOut as Solution & { normalization?: string }).normalization = PIEZO_NORMALIZATION;
   if (runNotes.length) (solOut as Solution & { notes?: string[] }).notes = [...((solOut as Solution & { notes?: string[] }).notes ?? []), ...runNotes];
-  return Object.assign(solOut, { detail });
+  return Object.assign(markOpen(solOut, [open]), { detail });
 }

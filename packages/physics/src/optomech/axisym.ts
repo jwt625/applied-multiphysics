@@ -264,7 +264,7 @@ export interface SolidModesInput {
 }
 export interface SolidModes { freqs: Float64Array; u: Float64Array[]; dof: number; nnz: number; residual: number; solver: string; ms: Record<string, number>;
   /** completeness-check note of the eigen search (eigenCheckNote; absent when it passed or was skipped) */
-  checkNote?: string }
+  checkNote?: string; /** why the list of modes is not proved complete */ open?: string }
 
 /**
  * Torsion-free axisymmetric solid modes K u = omega^2 M u with an arbitrary constitutive matrix per cell (MT's
@@ -291,8 +291,8 @@ export function solidModesAxisym(p: SolidModesInput): SolidModes {
   const nodal = (x: Float64Array): Float64Array => { const out = new Float64Array(nn * 2); for (let r = 0; r < R.pat.n; r++) out[R.inv[r]!] = x[r]!; return out; };
   const { freqs, vecs, residual, note: lost, refined } = solidFrequencies({ who: 'optomechanical', mesh: m, model: 'axisym', mask: p.mask, D: p.D, pat: R.pat, K: R.val, M: Mr, sigma, below: -0.01 * lamScale, eig, nModes: p.nModes, fixed, nodal, local: (v) => Float64Array.from({ length: R.pat.n }, (_, r) => v[R.inv[r]!]!), ...(p.signal ? { signal: p.signal } : {}) });
   const u = vecs.map(nodal);
-  const chk = [refined ? null : eigenCheckNote(eig.stats.check), lost].filter((x) => x).join('. ') || null;
-  return { ...FRESH, freqs, u, dof: R.pat.n, nnz: R.pat.nnz, residual: rigidModeResiduals(freqs, residual).elastic ?? 0, solver: `axisym solid (MOM): shift-invert block Arnoldi, ${eig.stats.factor}`, ms: { ...FRESH, assemble: t1 - t0, solve: t2 - t1 }, ...(chk ? { checkNote: chk } : {}) };
+  const open = refined ? null : eigenCheckNote(eig.stats.check), chk = [open, lost].filter((x) => x).join('. ') || null;
+  return { ...FRESH, freqs, u, dof: R.pat.n, nnz: R.pat.nnz, residual: rigidModeResiduals(freqs, residual).elastic ?? 0, solver: `axisym solid (MOM): shift-invert block Lanczos, ${eig.stats.factor}`, ms: { ...FRESH, assemble: t1 - t0, solve: t2 - t1 }, ...(chk ? { checkNote: chk } : {}), ...(open ? { open } : {}) };
 }
 
 /** Fix the arbitrary sign of a mode: the dominant component of u at the max-|u| node is made positive (in place). */

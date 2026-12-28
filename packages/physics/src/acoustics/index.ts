@@ -11,7 +11,7 @@
 import type { Mesh, PhysicsModule, RunContext, Solution, FieldData } from '@amp/spec/types';
 import { assembleCells, restrict } from '../common/scalar.ts';
 import { facetsOn, facetNodes, nNodes } from '../common/mesh.ts';
-import { shiftInvertEigen, eigenCheckNote } from '../common/eigen.ts';
+import { shiftInvertEigen, eigenCheckNote, markOpen } from '../common/eigen.ts';
 import { StageTimer, makeSolution, attachMesh } from '../common/solution.ts';
 import { cellProps, bcSelections, bcTypes, eigenStudy, physicsNode, optionalCellProp, q } from '../common/ctx.ts';
 import { solveAcousticsFrequency, wave2dReadiness } from '../wave2d/index.ts';
@@ -82,13 +82,13 @@ export async function solveAcousticModes(p: AcousticProblem): Promise<Solution &
   const sol = await makeSolution({
     mesh, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'acoustics', nModes: p.nModes, shiftHz: p.shiftHz ?? null, pressureZero: p.pressureZero ?? [], mesh: mesh.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
-    stats: { ...FRESH, dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...eig.residual), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` },
+    stats: { ...FRESH, dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...eig.residual), solver: `shift-invert block Lanczos, ${eig.stats.factor} (supernodal)` },
     timer,
   });
   attachMesh(sol, mesh);
   const chkNote = eigenCheckNote(eig.stats.check);
   if (chkNote) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), chkNote];
-  return Object.assign(sol, { detail: { eigResidual: eig.residual, stats: { ...eig.stats, sigma } } });
+  return Object.assign(markOpen(sol, [chkNote]), { detail: { eigResidual: eig.residual, stats: { ...eig.stats, sigma } } });
 }
 
 export const acousticsModule: PhysicsModule = {

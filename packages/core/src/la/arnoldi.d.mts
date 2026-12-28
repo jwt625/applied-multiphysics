@@ -10,6 +10,8 @@ export interface BlockArnoldiOptions {
   maxRestarts: number; seed: number;
   /** true: real Ritz values only (symmetric-type problems) */
   realOnly: boolean;
+  /** with `realOnly`, for a spectrum known to be real: a complex pair is a double value split by rounding and counts as two */
+  pairs?: boolean;
   nKeep?: number;
   /** basis size of the first cycle (EO adaptive shift) */
   firstCycleBasis?: number;

@@ -79,7 +79,8 @@ export function hqr(a, n) {
       for (l = nn; l >= 2; l--) {
         s = Math.abs(g(l - 1, l - 1)) + Math.abs(g(l, l));
         if (s === 0) s = anorm;
-        if (Math.abs(g(l, l - 1)) + s === s) {
+        // after 60 steps without a split: measured by the whole matrix, as rounding inside a cluster of small values can keep this entry up
+        if (Math.abs(g(l, l - 1)) + (its < 60 ? s : anorm) === (its < 60 ? s : anorm)) {
           s_(l, l - 1, 0);
           break;
         }
@@ -109,8 +110,8 @@ export function hqr(a, n) {
           }
           nn -= 2;
         } else {
-          if (its === 60) throw new Error('vector-dense: QR iteration did not converge');
-          if (its === 10 || its === 20 || its === 40) {
+          if (its === 120) throw new Error('vector-dense: QR iteration did not converge');
+          if (its === 10 || its === 20 || its === 40 || its === 70 || its === 90) {
             t += x;
             for (let i = 1; i <= nn; i++) s_(i, i, g(i, i) - x);
             s = Math.abs(g(nn, nn - 1)) + Math.abs(g(nn - 1, nn - 2));

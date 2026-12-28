@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Array of periodic cells (src/array.ts): across every cell border the arrayed field is continuous for each solver
 // with periodic conditions, the opposite sign of the phase is not, and the drawn wave runs the way the drive points.
+import { buildSpace, evalMeasure, evalPoint, locateIn, planeIn } from '../src/index.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validateSpec } from '@amp/spec';
 import { parseStrict } from '../../spec/src/yaml-edit.mjs';
 import type { Mesh, Solution } from '@amp/spec/types';
-import { cellCopies, cellFactors, cellPeriods, copiesAt, misfit, modeOverlap, primaryPair, realRepeat, sideFactor, solvedWavevector, FIT_TOL, type CellPeriod, type Factor } from '../src/array.ts';
+import { cellCopies, cellFactors, cellPeriods, copiesAt, misfit, modeOverlap, primaryPair, realRepeat, sideFactor, solvedWavevector, turnedCopies, turnZ, FIT_TOL, type CellPeriod, type Factor } from '../src/array.ts';
 import { physicsRegistry, prepareRun, runStudy } from '../../physics/src/index.ts';
 import { cell2d } from '../../physics/test/solid-bloch-common.ts';
 import { cellSpec, C0 } from '../../physics/test/bloch-common.ts';
@@ -153,4 +154,43 @@ test('array dataset on a model with a periodic condition: one count per conditio
   assert.deepEqual(at({ copies: [5] }), []);
   assert.deepEqual(at({ copies: [5], phase: 'floquet' }), []);
   assert.deepEqual(at({ copies: [2, 2] }), ['vector_length']);
+});
+
+test('copies of a sector turn the field with them: continuous at every border and closed around the ring', async () => {
+  const N = 6, w = (2 * Math.PI) / N, p = (t: number) => q([3 * Math.cos(t), 3 * Math.sin(t)], 'm'), circle = (id: string, r: number) => ({ id, type: 'circle', settings: { center: q([0, 0], 'm'), radius: q(r, 'm') } });
+  const spec = (m: number) => ({ schema: 'amp-spec/0', id: 'c', title: 'c', geometry: { dim: 3, features: [circle('out', 1), circle('in', 0.6), { id: 'ring', type: 'difference', settings: { base: 'out', tools: ['in'] } },
+    { id: 'wedge', type: 'polygon', settings: { points: [q([0, 0], 'm'), p(0.2), p(0.2 + w)] } }, { id: 'part', type: 'intersection', settings: { inputs: ['ring', 'wedge'] } },
+    { id: 'body', type: 'extrude', settings: { layers: [{ id: 'l', thickness: q(0.2, 'm'), nz: 1, sketch: ['part'] }] } }] },
+  materials: [{ id: 'm', override: { E: q(1e11, 'Pa'), nu: 0.25, rho: q(5000, 'kg/m^3') }, select: ['dom:body'] }],
+  physics: [{ id: 's', type: 'elastic', select: ['dom:body'], settings: { model: '3d' }, bcs: [{ id: 'turn', type: 'periodic', select: ['bnd:wedge.e0', 'bnd:wedge.e2'], settings: { m } }] }],
+  mesh: { size: { hmax: q(0.6, 'm') } }, studies: [{ id: 'st', physics: ['s'], type: 'eigen', settings: { nModes: 3 } }] });
+  const r = await solve(spec(2)), T = r.periods[0]!, X = r.mesh.nodes;
+  assert.equal(r.periods.length, 1); assert.equal(T.turn!.sectors, N);
+  const f = cellFactors(r.sol, 2, r.mesh, r.periods, 'floquet') as { factors: Factor[]; source: string }, P = primaryPair(r.sol, 2, r.mesh)!;
+  assert.equal(f.source, 'bands'); assert.ok(Math.abs(f.factors[0]!.re - Math.cos(2 * w)) < 1e-12 && Math.abs(f.factors[0]!.im + Math.sin(2 * w)) < 1e-12);
+  const side = sideFactor(T, P)!; assert.ok(side.misfit < FIT_TOL && Math.abs(side.im - f.factors[0]!.im) < 1e-6);
+  const x0 = [0.7, 0.4, 0.1], C = turnedCopies(N, T.turn!, f.factors[0]!, x0), peak = Math.max(...Array.from(P.re, Math.abs));
+  assert.equal(C.length, N);
+  const at = (c: (typeof C)[0], n: number) => turnZ([0, 1, 2].map((k) => X[3 * n + k]! - x0[k]!), c.rot).map((x, k) => x + x0[k]! + c.off[k]!);
+  const part = (c: (typeof C)[0], n: number, im: boolean) => turnZ([0, 1, 2].map((k) => { const a = P.re[3 * n + k]!, b = P.im![3 * n + k]!; return im ? c.re * b + c.im * a : c.re * a - c.im * b; }), c.rot);
+  for (let i = 0; i < N; i++) { const A = C[i]!, B = C[(i + 1) % N]!;
+    for (let s = 0; s < T.a.length; s++) {
+      at(A, T.b[s]!).forEach((x, k) => assert.ok(Math.abs(x - at(B, T.a[s]!)[k]!) < 1e-9));
+      for (const im of [false, true]) part(A, T.b[s]!, im).forEach((x, k) => assert.ok(Math.abs(x - part(B, T.a[s]!, im)[k]!) < 1e-6 * peak));
+    } }
+  // cuts, points and integrals on the whole ring read the same copies
+  const ring = buildSpace(r.mesh, [{ type: 'array', copies: [N] }], r.periods), reg = { kind: 'space' as const, space: ring }, value = (x: number[], e: string) => evalPoint(r.sol, e, locateIn(ring, x), { step: 2 }).values[0]!;
+  const p0 = [0.8 * Math.cos(0.5), 0.8 * Math.sin(0.5), 0.07], [u0, v0] = ['re', 'im'].map((i) => ['x', 'y', 'z'].map((c) => value(p0, `s.u_${i}.${c}`)));
+  for (let k = 1; k < N; k++) {
+    const t: [number, number] = [Math.cos(k * w), Math.sin(k * w)], a = -2 * k * w, ref = turnZ([0, 1, 2].map((c) => Math.cos(a) * u0![c]! - Math.sin(a) * v0![c]!), t);
+    ['x', 'y', 'z'].forEach((c, i) => assert.ok(Math.abs(value(turnZ(p0, t), `s.u_re.${c}`) - ref[i]!) < 1e-6 * peak, `copy ${k}, ${c}`));
+  }
+  const one = evalMeasure(r.mesh, { kind: 'domain' }).value;
+  assert.ok(Math.abs(evalMeasure(r.mesh, reg).value / (N * one) - 1) < 1e-9);
+  const area = (body: typeof ring) => evalMeasure(r.mesh, planeIn(body, [0, 0, 0.1], [0, 0, 1])).value;
+  assert.ok(Math.abs(area(ring) / (N * area(buildSpace(r.mesh, []))) - 1) < 1e-9);
+  assert.throws(() => buildSpace(r.mesh, [{ type: 'array', copies: [N + 1] }], r.periods), /more than the 6 sectors/);
+  assert.match((cellFactors(r.sol, 2, r.mesh, r.periods, [1, 0, 0]) as { error: string }).error, /does not apply/);
+  (r.sol as unknown as { wave2d: { bands: { turn: { m: number } } } }).wave2d.bands.turn.m = 1;
+  assert.match((cellFactors(r.sol, 2, r.mesh, r.periods, 'floquet') as { error: string }).error, /does not repeat with the azimuthal number 1/);
 });

@@ -18,6 +18,7 @@ import { materialOfCell, shapeReasons } from '../coupled/cell-check.ts';
 import { periodicOf, refuseUnusedStiffness, withNotes } from '../elastic/index.ts';
 import { layersOf } from '../coupled/layer.ts';
 import { isTurned } from '../coupled/periodic.ts';
+import { SECTOR_MODES } from '../elastic/bloch.ts';
 import { solidBcsOf } from '../elastic/components.ts';
 import { stiffnessOf, unreadElasticSettings, unusedModuli } from '../elastic/crystal.ts';
 import { strainInputs } from '../elastic/strain.ts';
@@ -108,7 +109,8 @@ function piezoStudyReasons(spec: Spec, node: CouplingNode, st: StudyNode, termin
     if (pml && !(eigenShift(spec, st) > 0)) out.push(`${what}: with an absorbing layer it needs the frequency to search near (settings.shift), to which the strength of the layer belongs`);
     if (pml || turned) for (const t of terminals) if (t.parallel || t.series) out.push(`terminal '${t.id}': its elements are not solved in ${what} with ${pml ? 'an absorbing layer' : 'a wavevector other than 0'}; remove them or use a frequency study`);
   }
-  out.push(...shapeReasons(spec, node.from, node.to, st, cells));
+  if (cells.some((c) => c.m !== undefined)) out.push(`${node.from}: ${SECTOR_MODES}`);
+  else out.push(...shapeReasons(spec, node.from, node.to, st, cells));
   // a voltage, or an element to ground, ties a terminal to ground, and with a wavevector a constant potential cannot repeat; without any tie the potential has no reference
   const tied = bcs.some((b) => b.type === 'ground' || b.type === 'potential') || terminals.some((t) => t.V !== undefined || (st.type !== 'stationary' && !!t.parallel)) || (turned && st.type !== 'stationary');
   if (!tied) out.push(`${node.to}: nothing fixes the potential in ${what}: give a ground, a potential, or a terminal with a voltage${st.type === 'stationary' ? '' : ' or a parallel element (it leads to ground)'}`);

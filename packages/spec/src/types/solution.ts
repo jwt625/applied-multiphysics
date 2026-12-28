@@ -62,6 +62,8 @@ export interface Solution {
   angularOrders?: number[];
   /** eigen steps of a solid: plain name of the motion per mode, e.g. 'twisting'; '' = no simple name (absent: none) */
   modeNames?: string[];
+  /** Doubts about the result, by code; each text is also among the notes. 'modes-open': the list of modes is not proved complete */
+  warnings?: Array<{ code: 'modes-open'; text: string }>;
   /** Derived values, e.g. 'K_t', 'f_TM010'. */
   scalars: Record<string, { value: number; unit: string }>;
   stats: {
