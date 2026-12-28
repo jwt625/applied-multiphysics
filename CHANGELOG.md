@@ -5,6 +5,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: a fan-shaped metal sheet takes the wave out of a metal guide at 100 GHz and hands it to a coplanar line.
+- New model: a wave goes from a metal guide through a silicon tip into a silicon guide on thin side arms, and back into a metal guide, 80 to 110 GHz.
+- New model: one cell of a silicon guide for millimeter waves on thin side arms, with its bands along the guide.
 - Lumped ports for coplanar lines: one port can span the two gaps on both sides of a strip (setting `gaps: 2`), with one voltage and the sum of the two currents.
 - A lumped port whose faces lie apart along its voltage is now refused, with the setting that makes it a port of two gaps.
 - New model: a hanging lithium niobate beam of seven cells that get shorter towards the middle, with one wave of light and one vibration held there. Half the beam is solved, the pictures show all of it.
