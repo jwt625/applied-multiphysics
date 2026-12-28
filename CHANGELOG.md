@@ -17,6 +17,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: two small pads that hang 3 um above a silicon chip; the chip carries the field from one to the other and triples their stray capacitance.
 - New model: the bare pin of a coax connector in front of two pads, with the capacitance against the distance.
 - Capacitances can be shown and typed in femtofarad (fF).
+- New model: three lithium niobate strips of which only the ends of the outer two carry electrodes, with the field that reaches the middle of the one between them.
+- New model: two silicon combs with aluminium on top, and the force with which a voltage pulls their fingers together.
 - New model: a hanging lithium niobate beam of seven cells that get shorter towards the middle, with one wave of light and one vibration held there. Half the beam is solved, the pictures show all of it.
 - Fixed: the turned copy of half a body shows x and y components, and moves the right way for waves that change sign with the half turn.
 - Vibrations of half a piezoelectric body are solved without an electrode too. The potential is held only where a constant is free.

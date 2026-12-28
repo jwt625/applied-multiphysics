@@ -110,7 +110,6 @@ results:
       view: {camera: {from: [-0.45, -1, 0.4], zoom: 1.5}, axes: false}
       items:
         - {id: V_side, type: slice, expr: up.V, unit: V, normal: y, at: [0 mm]}
-        - {id: V_pads, type: slice, expr: up.V, unit: V, normal: x, at: [-gap]}
     - id: potential_low
       label: "Potential with the lower pad grounded instead"
       type: plot3d
@@ -118,7 +117,6 @@ results:
       view: {camera: {from: [-0.45, -1, 0.4], zoom: 1.5}, axes: false}
       items:
         - {id: V_side_l, type: slice, expr: low.V, unit: V, normal: y, at: [0 mm]}
-        - {id: V_pads_l, type: slice, expr: low.V, unit: V, normal: x, at: [-gap]}
     - id: against_gap
       label: "Capacitance against the distance of the pin, upper pad grounded"
       type: plot1d
