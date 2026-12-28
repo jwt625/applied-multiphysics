@@ -11,7 +11,50 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Results are read from the packaged files directly; the original program is not started.
 - Models by colleagues: for local validation.
 
+## Progress of the rebuilds
+State of 0.2.15, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
+Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = levels of the rated quantities, filled in by lane solver-levels.
+
+| | Targets |
+|---|---|
+| All targets | 28 |
+| Released in full | 25, as 34 models |
+| Released in part | 2 (rows 19 and 26), as 2 models |
+| In work, nothing released | 1 (row 27) |
+
+| # | Target | Models on the site | Since | Compared | Accuracy | Left to do |
+|---|---|---|---|---|---|---|
+| 1 | Periodic heating of an egg | egg-in-changing-water | 0.2.0 | yes | being rated | |
+| 2 | Surface wave cell, 2D | surface-wave-cell | 0.2.0 | yes | being rated | |
+| 3 | Acoustic guide between soft claddings, 2D | slow-strip-guided-waves | 0.2.0 | yes | being rated | |
+| 4 | Plastic beam with wide sections, 3D | beam-with-blocks-bands | 0.2.0 | yes | being rated | |
+| 5 | Lithium niobate block with two strips | ln-block-two-strips | 0.2.0 | yes | being rated | |
+| 6 | Same block with inductor and capacitor | ln-block-two-strips (one more study) | 0.2.0 | yes | being rated | |
+| 7 | Transducers with two and four phases | surface-wave-two-strips, plate-cell-two-phases, plate-cell-four-phases, one-way-surface-wave-transducer, plate-wave-transducer | 0.2.10 | yes | being rated | |
+| 8 | Anti-reflection layer against wedges | anti-reflection-quarter-wave-layer, anti-reflection-glass-wedges | 0.2.0 | yes | being rated | |
+| 9 | Thin nitride guide | thin-nitride-strip-top-oxide, thin-nitride-strip-substrate-leakage | 0.2.1 | yes | being rated | |
+| 10 | Silicon splitter, both directions | silicon-splitter-both-ways | 0.2.6 | yes | being rated | |
+| 11 | Glass disc with two wires | glass-disc-two-wires | 0.2.6 | yes | being rated | |
+| 12 | Wave machine | wave-machine-arms, wave-machine-meander | 0.2.11 | yes | being rated | |
+| 13 | Mechanical ring | wave-ring | 0.2.11 | yes | being rated | |
+| 14 | Coaxial line to rectangular guide | coax-to-wr10-launcher | 0.2.10 | yes | being rated | |
+| 15 | Microstrip pair to rectangular guide | microstrip-pair-to-wr10 | 0.2.10 | yes | being rated | |
+| 16 | Star coupler at 100 GHz | star-coupler-100ghz | 0.2.13 | yes | being rated | shares of the outputs miss, cause open |
+| 17 | Bow-tie antenna | bow-tie-antenna | 0.2.13 | yes | being rated | |
+| 18 | Slot antenna | slot-antenna-board | 0.2.13 | yes | being rated | |
+| 19 | Horn and tapered-slot antennas | curled-horn-on-board | 0.2.13 | horn | being rated | tapered-slot antenna in work; horn: reflection at 4 GHz misses, cause open |
+| 20 | Filter with pixels and with smoothed shapes | pixel-pattern-filter, smooth-pattern-filter | 0.2.15 | yes | being rated | |
+| 21 | Radar echo of a car | car-radar-echo | 0.2.13 | no, own shape | none | |
+| 22 | Phononic shields in lithium niobate | ln-shield-cell-1d, ln-shield-cell-2d | 0.2.14 | yes | being rated | |
+| 23 | Film resonator below hanging electrodes | ln-film-gapped-electrodes | 0.2.14 | yes | being rated | |
+| 24 | Folded bender and tilt mirror | ln-folded-bender, ln-tilt-mirror | 0.2.13 | mirror; bender: resonances only | being rated | bender: movement, charge and signs not compared |
+| 25 | Fibre with a weight against vibration | fibre-vibration-weight | 0.2.14 | yes | being rated | |
+| 26 | Silicon crystal cavity for millimetre waves | silicon-beam-crystal-cell (one cell) | 0.2.14 | cell | being rated | whole cavity: about 8 GB (estimate), more than a page can use |
+| 27 | Lithium niobate mirror cell and nanobeam | none | | no | none | mirror cell in work; nanobeam not started |
+| 28 | Lithium niobate plate in water | ln-plate-in-water | 0.2.15 | yes | being rated | |
+
 ## Tasks
+Engine and interface work behind the models. For the state of a model see the table above.
 | # | Task | Engine work | State |
 |---|---|---|---|
 | 0 | Inventory and ranked list (local file) | none | done 2026-12-27 |
@@ -22,7 +65,7 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 | 5 | Plastic beam with wide sections, 3D | periodic faces in 3D | live |
 | 6 | Piezoelectric block with two electrodes | response over frequency, terminal admittance | live |
 | 7 | Same block with inductor and capacitor | circuit elements on a terminal | live |
-| 8 | Transducer cells with two and four phases | periodic faces and absorbing layer for piezoelectric models | compared locally; audit faults fixed, second audit running; the one-way transducer is rebuilt as a thin 3D slice in the original cut (owner, 2026-12-27) |
+| 8 | Transducer cells with two and four phases | periodic faces and absorbing layer for piezoelectric models | live since 0.2.10; the one-way transducer is rebuilt as a thin 3D slice in the original cut (owner, 2026-12-27) |
 | 9 | Anti-reflection layer against cones, 2D | ports in a periodic cell, map over angle and frequency | live |
 | 10 | Thin nitride guide | picking the guided mode among box modes | live |
 | 11 | Reader for stored results (local tool) | none | done 2026-12-27 |
@@ -39,7 +82,7 @@ Simulations the owner has shown in public come first (owner, 2026-12-27):
 | P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | live since 0.2.11 |
 | P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | live since 0.2.10 |
 | P7 | Star coupler | shares by averaged flux | live since 0.2.13; compared locally, shares miss (see below) |
-| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie, slot and horn live since 0.2.13; the tapered-slot antenna is not built |
+| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie, slot and horn live since 0.2.13; the tapered-slot antenna is in work since 2026-12-28 |
 | P11 | Filter with pixel and smoothed shapes | shape import, about 1M unknowns | merged (PR 66), compared locally; release 0.2.15 |
 | P12 | Radar cross-section of an own car shape | scattering in 3D | live since 0.2.13 |
 
@@ -115,6 +158,15 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 08:33 PST: plate in water, frozen blind, compared locally. With the mesh of the original our solver gives the same displacement, scattered power and levels within 0.6 % and 0.06 dB, the size of the voltage within 1.3 %, its phase 3.5 degrees apart: the original carries the incident wave through its coarse water mesh, ours puts the exact wave on the body. The estimate for a fine mesh misses the original outside its stated range in both parts of the voltage, the displacement, the power and one of two levels; its size of the voltage and the other level hold. The mesh of the original is too coarse to decide about that estimate.
 - 09:12 PST: merged PR 66: two microwave filter models (204 models), sketch part for pixel patterns, sweep from a few full solutions. On its head: CI green, suite 1794 tests with 0 failed, interface and Play checks 18 of 18, four driven 3D models in the browser (pages 1672 and 1840 MB for the filters), regression 11 repeated with 0 moved (run by the builder). Next release 0.2.15 with the plate in water.
 - 09:28 PST: merged PR 67: solids in a fluid at given frequencies, model of the lithium niobate plate in water (205 models). The published box model gives an open voltage 1.0 % smaller and 3.2 degrees apart from the frozen ball model at 2.37 GHz. Release 0.2.15 prepared from main bd3c8ac0.
+- 09:59 PST: released 0.2.15 (5e01aa2b). On the release commit: type check, build and private check clean, web tests 488, suite 1799 tests with 0 failed, regression 11 repeated with 0 moved, complete browser run 238 checks with 0 failed and 17 with a warning; highest page 1936 MB (horn), close to the limit of 2048 MB.
+- 10:08 PST: 0.2.15 is live (seen 10:01). Live check: five models solve on the site, 20 of 20 landing pictures come out of their link; 205 models at 1440 px. The page at 390 px still listed 202 in the first minutes after the deploy; three repeats at 10:09 show 205 at both widths.
+- 10:10 PST: started: mirror cell of a lithium niobate nanobeam, light bands and piezoelectric bands of one 3D cell (lane ln-mirror-cell). The engine parts exist since 0.2.14.
+- 10:14 PST: the settings of the original mirror cell are handed to the builder (settings only, checked for results first). Comparison at one wavevector per physics; full band diagrams for the published model.
+- 10:16 PST: started: tapered-slot antenna on a board, the last antenna of the publicly posted simulations (lane tapered-slot-antenna).
+- 10:20 PST: decisions of the owner: (1) the first Compute opens the plot of the preview card; (2) Play: optional heaters on all four edges of the thermal plate, with a free part near each corner; heater sizes as shares and the place of the main number stay; first view of the cavity explained, still flat; (3) rebuilt models that were compared with another solver get that example type and rated quantities, not "No reference". Published are the quantity and its level only, no value of the other solver and no error in percent.
+- 10:22 PST: three lanes started for them: first-compute, play-heaters, solver-levels. Each is shown on a local server before the release.
+- 10:24 PST: report of the owner: plate-wave-transducer shows neither a curve nor results while it solves. Cause: driven solids are solved directly at each frequency, without iterations, and a frequency study hands over its results only at the end. Lane frequency-progress started: results point by point, and the residual of the direct solve per frequency.
+- 10:24 PST: owner: when a solve ends, the model tree selects the node of the plot that comes into view. Added to lane first-compute.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
