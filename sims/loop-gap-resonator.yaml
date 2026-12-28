@@ -5,7 +5,7 @@
 schema: amp-spec/0
 id: loop-gap-resonator
 title: Loop-gap resonator
-description: "A metal tube, 20 mm long, with a 2 mm slot along its whole length, hangs in a round metal can. The current runs around the tube and the slot stores the charge, as a coil of one turn and a capacitor. At 4.37 GHz a quarter of all electric energy sits in the slot, and the magnetic field along the axis stays even to 5 percent over the middle 14 mm of the tube: the place for a sample. The wave below it, at 3.47 GHz, belongs to the can, with little field in the slot."
+description: "A metal tube, 20 mm long, with a 2 mm slot along its whole length, hangs in a round metal can. The current runs around the tube and the slot stores the charge, as a coil of one turn and a capacitor. At 4.37 GHz a quarter of all electric energy sits in the slot, and the magnetic field along the axis stays even to 5 percent over the middle 14 mm of the tube: the place for a sample. The wave below it, at 3.47 GHz, belongs to the can: only 4 percent of its electric energy sits in the slot, although the field is strongest there."
 params:
   r_dom: {value: 30, unit: mm, description: "radius of the can"}
   l_dom: {value: 60, unit: mm, description: "length of the can"}
@@ -98,7 +98,7 @@ results:
         - {id: gap_top_s, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 3500 V/m}, normal: z, at: [0.2 mm]}
     - id: can_cut
       type: plot3d
-      label: "Electric field of the wave of the can, cut through the slot"
+      label: "Electric field of the wave of the can, cut through the slot; colours end at 1000 V/m"
       data: sol
       steps: 0
       view: {camera: {from: [0.8, -1.5, 0.75]}}
@@ -106,7 +106,7 @@ results:
         - {id: can_cut_s, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 1000 V/m}, normal: y, at: [0.2 mm]}
     - id: can_top
       type: plot3d
-      label: "Electric field of the wave of the can at half height, seen from above"
+      label: "Electric field of the wave of the can at half height, seen from above; colours end at 1000 V/m"
       data: sol
       steps: 0
       view: {camera: {from: [0.2, -0.7, 1.6]}}
