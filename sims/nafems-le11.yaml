@@ -70,16 +70,16 @@ results:
   tables:
     - {id: tbl_std1, from: ev_std1}
   plots:
-    - id: T_map
-      type: plot2d
-      data: sol_std1
-      items:
-        - {id: T_map_surf, type: surface, expr: ht.T, unit: degC}
     - id: szz_map
       type: plot2d
       data: sol_std1
       items:
         - {id: szz_surf, type: surface, expr: solid.szz, unit: MPa}
+    - id: T_map
+      type: plot2d
+      data: sol_std1
+      items:
+        - {id: T_map_surf, type: surface, expr: ht.T, unit: degC}
 provenance:
   values:
     geometry.features.1.settings.size: {basis: benchmark, source: "FeenoX nafems-le11.geo via advanced-packaging-atlas validation/cases/B/nafems-LE11.yaml profile_points_xz_m (sphere part below z = z4 = 1/sqrt(2) m, atlas 0.70711); x extent 1.5 m is a construction size > 1.4 m", date: 2026-11-07}

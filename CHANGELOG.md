@@ -3,6 +3,12 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- The first Compute opens the plot shown on the card of the example, with the same study, step, view and parts. A plot or study picked before, and a plot named by a link, still win.
+- The model tree selects the plot that a solve brings into view, opens the rows above it and scrolls to it. A row picked during the run stays, and nothing changes while you type.
+- Six examples got the picture of their card as a saved plot, such as the temperature across a heated wire and the potential along a pn junction.
+
 ## 0.2.16 - 2026-12-28
 
 Models rebuilt from earlier calculations now show how well they agree with another solver, quantity by quantity. The thermal plate in Play takes a heater on each of its four edges. The solvers for bands of light and of piezoelectric cells take turned crystals and cells without charge on their sides.

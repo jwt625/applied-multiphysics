@@ -76,8 +76,23 @@ export function firstPlotForStudy(data: unknown, solved: string | null | undefin
 	return plots.find((p) => p.studies.includes(String(me?.id))) ?? plots.find((p) => p.studies.includes(String(inner))) ?? null;
 }
 
-/** Study to solve first in a model checked against measured data or driven by 3D waves (`drivenWave3d`): the one its
- *  first plot reads; null when there is only one (Compute would otherwise take a parametric study: many solves). */
+/** The first enabled plot group of the model: the picture on its card, which the first Compute opens. */
+export function firstPlot(data: unknown): { id: string; type: string } | null {
+	const p = plotStudies(data)[0];
+	return p ? { id: p.id, type: p.type } : null;
+}
+
+/** The plot that the first solve opens: the first of the model, or, for a study that was chosen, the first that reads it. */
+export const openingPlot = (data: unknown, chosen: string | null): { id: string; type: string } | null => (chosen === null ? firstPlot(data) : firstPlotForStudy(data, chosen));
+
+/** The study to choose when a model opens, null for the default run (`run`: the study it solves). With measured data, and
+ *  for driven 3D waves, the one its first plot reads; in other models only where the default run leaves out that plot. */
+export function studyAtOpen(data: unknown, run: string | null, measured: boolean): string | null {
+	const p = firstPlot(data);
+	return p && (measured || drivenWave3d(data) || plotUnsolved(data, p.id, run).length) ? openingStudy(data) : null;
+}
+
+/** The study that the first plot reads; null when there is only one (Compute would otherwise take a parametric study: many solves). */
 export function openingStudy(data: unknown): string | null {
 	const st = plotStudies(data)[0]?.studies[0], all = arr(isObj(data) ? data.studies : undefined);
 	return st && all.length > 1 ? st : null;

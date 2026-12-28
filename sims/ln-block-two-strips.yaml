@@ -110,6 +110,15 @@ results:
   tables:
     - {id: tbl_Y, from: ev_Y}
   plots:
+    - id: u_short
+      type: plot3d
+      data: sol_short
+      steps: {values: [2.155], unit: GHz}
+      label: "Motion: coupled mode, strips shorted, 2.155 GHz"
+      view: {camera: {from: [-0.9, -0.92, 1], zoom: 3.3, at: [0.5, 0.5, 0.48]}, axes: false}
+      items:
+        - {id: u_short_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
+        - {id: u_short_def, type: deformation, expr: solid.u, scale: auto}
     - id: Y_magnitude
       type: plot1d
       data: sol_f
@@ -122,15 +131,6 @@ results:
       label: Admittance, phase
       items:
         - {id: Y_ph, type: global, expr: solid.Y_sig_phase, unit: deg, label: phase of Y}
-    - id: u_short
-      type: plot3d
-      data: sol_short
-      steps: {values: [2.155], unit: GHz}
-      label: "Motion: coupled mode, strips shorted, 2.155 GHz"
-      view: {camera: {from: [-0.9, -0.92, 1], zoom: 3.3, at: [0.5, 0.5, 0.48]}, axes: false}
-      items:
-        - {id: u_short_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
-        - {id: u_short_def, type: deformation, expr: solid.u, scale: auto}
     - id: V_short
       type: plot3d
       data: sol_short

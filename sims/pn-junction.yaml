@@ -41,6 +41,7 @@ studies:
 results:
   datasets:
     - {id: sol, type: solution, data: s}
+    - {id: middle, type: cutline, data: sol, from: ["0 um", "H/2"], to: ["L", "H/2"], n: 200}
   evaluations:
     - id: ev
       data: sol
@@ -50,6 +51,11 @@ results:
   tables:
     - {id: tbl, from: ev}
   plots:
+    - id: middle_line
+      type: plot1d
+      label: Potential along the strip
+      items:
+        - {id: middle_curve, type: linegraph, data: middle, x: arc, expr: sd.psi, unit: V}
     - id: potential
       type: plot2d
       data: sol
