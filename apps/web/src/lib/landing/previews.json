@@ -1220,6 +1220,21 @@
    "solveMs": 5935,
    "resultView": "default result view of the workbench"
   },
+  "ln-folded-bender": {
+   "hash": "3342b7738bdbc26062f173fd1eb5480e2f86b33b90737aed426192cb9fca9a9d",
+   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
+   "engine": "6fe4f331ba23",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-folded-bender-geom.webp",
+    "mesh": "ln-folded-bender-mesh.webp",
+    "result": "ln-folded-bender-result.webp"
+   },
+   "status": "solved",
+   "cells": 20493,
+   "solveMs": 4046,
+   "resultView": "plot shape_potential (first 3D plot group)"
+  },
   "ln-on-sapphire-mzm-4um": {
    "hash": "2e4042d9765959c0de2d30afe065d01fc7e88e5f353285571934905dbef57037",
    "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
@@ -1264,6 +1279,21 @@
    "cells": 1714,
    "solveMs": 276,
    "resultView": "default result view of the workbench"
+  },
+  "ln-tilt-mirror": {
+   "hash": "25ad29ca69505a4113b8bac8cd2288b16a00906c55e17e54d17a164586a7dbf8",
+   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
+   "engine": "6fe4f331ba23",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-tilt-mirror-geom.webp",
+    "mesh": "ln-tilt-mirror-mesh.webp",
+    "result": "ln-tilt-mirror-result.webp"
+   },
+   "status": "solved",
+   "cells": 11430,
+   "solveMs": 2776,
+   "resultView": "plot tilt_height (first 3D plot group)"
   },
   "lvdt-voice-coil": {
    "hash": "b5e31897970c3d1e89024eb32dd26d9d16ef708fe12bf3d8b9302cc645a58853",
