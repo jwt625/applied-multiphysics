@@ -65,15 +65,6 @@
 		}
 		return String(Number(v.toPrecision(6)));
 	}
-	/** Labels of the ticks of one axis: more digits when the short ones would read alike. */
-	export function tickLabels(ts: readonly number[]): string[] {
-		const short = ts.map(tickLabel);
-		for (let n = 7; new Set(short).size < ts.length && n <= 13; n++) {
-			const big = Math.max(...ts.map(Math.abs)), far = big < 1e-3 || big >= 1e7;
-			ts.forEach((t, i) => { short[i] = far ? t.toExponential(n - 4).replace('e+', 'e') : String(Number(t.toPrecision(n))); });
-		}
-		return short;
-	}
 </script>
 
 <script lang="ts">
@@ -81,7 +72,9 @@
 	import { onMount } from 'svelte';
 	import { keepOpen } from '../ui/popover.ts';
 	import { FRESH } from '@amp/spec/fresh';
-	import { axisTicks } from './plot-zoom.ts';
+	import { untrack } from 'svelte';
+	import { axisTicks, traceLine, ZOOM_TIP } from './plot-zoom.ts';
+	import { PlotZoom } from './zoom.svelte.ts';
 
 	interface Props {
 		series: Series[];
@@ -111,8 +104,10 @@
 		yTop?: boolean;
 		/** points come in: the axes go to their new range in a short move */
 		live?: boolean;
+		/** what is drawn: another text shows all values again after a zoom */
+		viewKey?: string;
 	}
-	let { series, xLabel, yLabel, logX = $bindable(false), logY = $bindable(false), ariaLabel, toggles = true, y2Label = '', note = '', legend = false, xMarks = [], xTicks, range, empty = 'No data', intX = false, yTop = false, live = false }: Props = $props();
+	let { series, xLabel, yLabel, logX = $bindable(false), logY = $bindable(false), ariaLabel, toggles = true, y2Label = '', note = '', legend = false, xMarks = [], xTicks, range, empty = 'No data', intX = false, yTop = false, live = false, viewKey = '' }: Props = $props();
 	const hasY2 = $derived(series.some((s) => s.y2));
 
 	let wrap: HTMLDivElement;
@@ -156,6 +151,26 @@
 		return { ...FRESH, x0, x1, y0, y1, z0, z1 };
 	}
 
+	const TOP = 8, BOTTOM = 32;
+	/** the ranges that show all values */
+	const home = $derived.by((): Box | null => {
+		const e = extent();
+		if (!e) return null;
+		// the text of an arrow keeps clear of the curves
+		const out = far(e.y0, e.y1), free = (18 * (e.y1 - e.y0)) / Math.max(40, height - TOP - BOTTOM - 36);
+		if (out.above) e.y1 += free;
+		if (out.below) e.y0 -= free;
+		return e;
+	});
+	const zoom = new PlotZoom(() => home && { x: [home.x0, home.x1], y: [home.y0, home.y1] }, () => frame && { left: frame.left, top: frame.top, w: frame.w, h: frame.h, x: [frame.x0, frame.x1], y: [frame.y0, frame.y1] },
+		(p, e) => { at = p && { ...FRESH, x: p[0], y: p[1] }; if (e || !p) held = e?.pointerType === 'touch'; plan(); });
+	/** the ranges to draw: the right axis follows the left one */
+	const shows = $derived.by((): Box | null => {
+		const h = home, v = zoom.view;
+		if (!h || !v || !zoom.zoomed) return h;
+		const [y0, y1] = v.y, z = (y: number) => h.z0 + ((y - h.y0) / (h.y1 - h.y0)) * (h.z1 - h.z0);
+		return { ...FRESH, x0: v.x[0], x1: v.x[1], y0, y1, z0: z(y0), z1: z(y1) };
+	});
 	/** thresholds outside of y0 to y1 (drawing units), lowest and highest */
 	function far(y0: number, y1: number) {
 		const out = { above: [] as number[], below: [] as number[] };
@@ -200,23 +215,19 @@
 		ctx.clearRect(0, 0, W, H);
 		const ink = css('--ink-2'), ink3 = css('--ink-3'), grid = css('--hover'), line = css('--line');
 		ctx.font = '10px system-ui, sans-serif';
-		const to = extent();
-		const right = hasY2 ? 58 : 10, top = 8, bottom = 32, h = Math.max(10, H - top - bottom);
-		// the text of an arrow keeps clear of the curves
-		let out = to ? far(to.y0, to.y1) : { above: '', below: '' };
-		const free = to ? (18 * (to.y1 - to.y0)) / Math.max(40, h - 36) : 0;
-		if (to && out.above) to.y1 += free;
-		if (to && out.below) to.y0 -= free;
-		if (to && free) out = far(to.y0, to.y1);
-		const e = to && moving(to, [xLabel, yLabel, logX, logY].join('|'));
+		const to = shows;
+		const right = hasY2 ? 58 : 10, top = TOP, h = Math.max(10, H - TOP - BOTTOM);
+		const out = to ? far(to.y0, to.y1) : { above: '', below: '' };
+		// a zoom or a move by the visitor shows at once
+		const e = to && moving(to, [viewKey, xLabel, yLabel, logX, logY, zoom.x, zoom.y].join('|'));
 		canvas.dataset.x = to ? `${to.x0} ${to.x1}` : '';
+		canvas.dataset.y = to ? `${to.y0} ${to.y1}` : '';
 		// ticks of the range the axes go to
-		const yn = Math.max(2, Math.floor(h / 40)), yLog = to && logY ? axisTicks([to.y0, to.y1], true, yn) : [], thin = Math.ceil((yLog.length * 13) / h);
-		const yShown = yLog.filter((_, i) => i % thin === 0), yt = !to ? [] : logY ? yShown.map((t) => t.v) : linearTicks(to.y0, to.y1, yn);
-		const yl = logY ? yShown.map((t) => t.text) : tickLabels(yt);
+		const yn = Math.max(2, Math.floor(h / 40)), yAll = to ? axisTicks([to.y0, to.y1], logY, yn) : [], thin = Math.ceil((yAll.length * 13) / h);
+		const yt = yAll.filter((_, i) => i % thin === 0);
 		// wider only for labels with many digits
 		if (room.of !== yLabel) room = { ...FRESH, left: 58, of: yLabel };
-		const left = room.left = Math.max(room.left, ...yl.filter((l) => l.length > 8).map((l) => Math.ceil(ctx.measureText(l).width) + (yTop ? 8 : 22)));
+		const left = room.left = Math.max(room.left, ...yt.map((t) => t.text).filter((l) => l.length > 8).map((l) => Math.ceil(ctx.measureText(l).width) + (yTop ? 8 : 22)));
 		const w = Math.max(10, W - left - right);
 		ctx.fillStyle = ink3;
 		ctx.textAlign = 'center';
@@ -246,15 +257,16 @@
 		const X = (v: number) => left + ((v - e.x0) / (e.x1 - e.x0)) * w;
 		const Y = (v: number) => top + h - ((v - e.y0) / (e.y1 - e.y0)) * h;
 		const Z = (v: number) => top + h - ((v - e.z0) / (e.z1 - e.z0)) * h;
-		const xt = xTicks ? xTicks.map((t) => t.x).filter(okX) : logX ? axisTicks([to.x0, to.x1], true, Math.max(2, Math.floor(w / 70))).map((t) => t.v) : linearTicks(to.x0, to.x1, Math.max(2, Math.floor(w / 70))).filter((t) => !intX || Number.isInteger(t));
+		const xt = xTicks ? xTicks.filter((t) => okX(t.x)).map((t) => ({ v: t.x, text: t.label })) : axisTicks([to.x0, to.x1], logX, Math.max(2, Math.floor(w / 70))).filter((t) => !intX || Number.isInteger(t.v));
+		let lastX = -Infinity;
 		ctx.lineWidth = 1;
 		for (const t of xt) {
-			const px = Math.round(X(tx(t))) + 0.5;
+			const px = Math.round(X(tx(t.v))) + 0.5, tw = ctx.measureText(t.text).width / 2 + 3;
 			if (px < left - 1 || px > left + w + 1) continue;
 			ctx.strokeStyle = grid;
 			ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, top + h); ctx.stroke();
 			ctx.fillStyle = ink;
-			ctx.fillText(xTicks?.find((q) => q.x === t)?.label ?? tickLabel(t), px, top + h + 12);
+			if (px - tw > lastX) { ctx.fillText(t.text, px, top + h + 12); lastX = px + tw; }
 		}
 		// labelled x marks (band path symmetry points): a line and the label at the top, right of it
 		for (const m of xMarks) {
@@ -269,24 +281,24 @@
 			ctx.fillText(m.label, right ? px - 3 : px + 3, top + 10);
 		}
 		ctx.textAlign = 'right';
-		for (const [i, t] of yt.entries()) {
-			const py = Math.round(Y(ty(t))) + 0.5;
+		for (const t of yt) {
+			const py = Math.round(Y(ty(t.v))) + 0.5;
 			if (py < top - 1 || py > top + h + 1) continue;
 			ctx.strokeStyle = grid;
 			ctx.beginPath(); ctx.moveTo(left, py); ctx.lineTo(left + w, py); ctx.stroke();
 			ctx.fillStyle = ink;
-			ctx.fillText(yl[i]!, left - 4, py + 3);
+			ctx.fillText(t.text, left - 4, py + 3);
 		}
 		if (hasY2) {
 			ctx.textAlign = 'left';
-			const zt = logY ? axisTicks([to.z0, to.z1], true, yn).map((t) => t.v) : linearTicks(to.z0, to.z1, Math.max(2, Math.floor(h / 40)));
+			const zt = axisTicks([to.z0, to.z1], logY, yn);
 			for (const t of zt) {
-				const py = Math.round(Z(ty(t))) + 0.5;
+				const py = Math.round(Z(ty(t.v))) + 0.5;
 				if (py < top - 1 || py > top + h + 1) continue;
 				ctx.strokeStyle = line;
 				ctx.beginPath(); ctx.moveTo(left + w, py); ctx.lineTo(left + w + 4, py); ctx.stroke();
 				ctx.fillStyle = ink;
-				ctx.fillText(tickLabel(t), left + w + 6, py + 3);
+				ctx.fillText(t.text, left + w + 6, py + 3);
 			}
 		}
 		ctx.save();
@@ -302,13 +314,7 @@
 			if (s.y2 || dashOf(s, k)) ctx.setLineDash(s.y2 ? [6, 3] : [7, 4]);
 			if (s.line !== false) {
 				ctx.beginPath();
-				let pen = false;
-				for (let i = 0; i < s.x.length; i++) {
-					if (!okX(s.x[i]!) || !okY(s.y[i]!)) { pen = false; continue; }
-					const px = X(tx(s.x[i]!)), py = YY(ty(s.y[i]!));
-					if (pen) ctx.lineTo(px, py); else ctx.moveTo(px, py);
-					pen = true;
-				}
+				traceLine(ctx, frame!, s.x.length, (i) => (okX(s.x[i]!) && okY(s.y[i]!) ? [X(tx(s.x[i]!)), YY(ty(s.y[i]!))] : null));
 				ctx.stroke();
 			}
 			ctx.setLineDash([]);
@@ -338,6 +344,11 @@
 			ctx.textAlign = 'left';
 			ctx.fillText(text, ax + 8, (tip + from) / 2 + 3.5);
 		}
+		const q = zoom.box;
+		if (q) {
+			ctx.fillStyle = css('--border'); ctx.fillRect(q.left, q.top, q.w, q.h);
+			ctx.strokeStyle = css('--ink'); ctx.lineWidth = 1; ctx.strokeRect(Math.round(q.left) + 0.5, Math.round(q.top) + 0.5, Math.max(1, Math.round(q.w) - 1), Math.max(1, Math.round(q.h) - 1));
+		}
 		if (hover) {
 			ctx.strokeStyle = ink3;
 			ctx.setLineDash([3, 3]);
@@ -354,12 +365,6 @@
 	$effect(() => { if (held) return keepOpen(() => [canvas], leave); });
 	/** where the pointer is: the readout follows new data and new axes */
 	let at: { x: number; y: number } | null = null;
-	function onMove(ev: PointerEvent) {
-		held = ev.pointerType === 'touch';
-		const r = canvas.getBoundingClientRect();
-		at = { x: ev.clientX - r.left, y: ev.clientY - r.top };
-		plan();
-	}
 	function read() {
 		if (!frame || !at) { hover = null; return; }
 		const mx = at.x, my = at.y;
@@ -376,16 +381,19 @@
 			let best = -1, bd = Infinity;
 			for (let i = 0; i < s.x.length; i++) {
 				if (!okX(s.x[i]!) || !okY(s.y[i]!)) continue;
-				const d = Math.abs(X(tx(s.x[i]!)) - mx);
+				const px = X(tx(s.x[i]!)), d = Math.abs(px - mx);
+				if (px < f.left - 1 || px > f.left + f.w + 1) continue;
 				if (d < bd) { bd = d; best = i; }
 			}
 			if (best >= 0 && bd < 40) {
 				const px = X(tx(s.x[best]!)), py = (s.y2 ? Z : Y)(ty(s.y[best]!));
-				if (!lines.length) { lines.push(`${xLabel}: ${tickLabel(Number(s.x[best]!.toPrecision(6)))}`); snap = px; sy = py; }
+				if (!lines.length) { lines.push(`${xLabel}: ${tickLabel(Number(s.x[best]!.toPrecision(6)))}`); snap = px; sy = my; }
+				const seen = py >= f.top - 1 && py <= f.top + f.h + 1;
+				if (seen && !marks.length) sy = py;
 				lines.push(`${s.name}: ${tickLabel(Number(s.y[best]!.toPrecision(6)))}`);
 				const more = s.info?.(best);
 				if (more) lines.push(more);
-				marks.push({ ...FRESH, x: px, y: py, c: colorOf(s, k) });
+				if (seen) marks.push({ ...FRESH, x: px, y: py, c: colorOf(s, k) });
 			}
 		});
 		hover = lines.length ? { px: snap, py: sy, lines, marks } : null;
@@ -403,9 +411,13 @@
 	let due = 0;
 	function plan() { if (!due) due = requestAnimationFrame(() => { due = 0; draw(); }); }
 	$effect(() => {
-		void [series, logX, logY, width, height, xLabel, yLabel, y2Label, xMarks, xTicks, range, empty, live];
+		void [series, logX, logY, width, height, xLabel, yLabel, y2Label, xMarks, xTicks, range, empty, live, shows, zoom.box];
 		plan();
 	});
+	// another scale resets its axis, another content both; texts, so that new points alone reset nothing
+	const ofX = $derived([viewKey, xLabel, logX].join('|')), ofY = $derived([viewKey, yLabel, logY].join('|'));
+	$effect.pre(() => { void ofX; untrack(() => zoom.reset('x')); });
+	$effect.pre(() => { void ofY; untrack(() => zoom.reset('y')); });
 </script>
 
 <div class="lp" bind:this={wrap} data-series={series.length}>
@@ -422,7 +434,9 @@
 		</div>
 	{/if}
 	<div class="cv" bind:this={cv} role="img" aria-label={ariaLabel}>
-		<canvas bind:this={canvas} style:width="{width}px" style:height="{height}px" onpointermove={onMove} onpointerdown={onMove} onpointerleave={(e) => { if (e.pointerType !== 'touch') leave(); }}></canvas>
+		<canvas bind:this={canvas} style:width="{width}px" style:height="{height}px" style:cursor={zoom.cursor} {@attach zoom.on}></canvas>
+		<!-- over the plot: it moves nothing when it comes -->
+		{#if zoom.zoomed}<button class="reset" style:right="{(hasY2 ? 58 : 10) + 4}px" onclick={() => zoom.reset()} data-tip={ZOOM_TIP}>Reset</button>{/if}
 		{#if hover}
 			<div class="tip" bind:offsetWidth={tipW} style:left="{Math.max(0, Math.min(hover.px + 12, width - Math.max(190, tipW)))}px" style:top="{Math.max(0, Math.min(hover.py - 10, height - 16 * hover.lines.length - 10))}px">
 				{#each hover.lines as l}<div>{l}</div>{/each}
@@ -443,6 +457,7 @@
 	.key b { font-size: 14px; line-height: 10px; }
 	.key i.dash { width: 4px; box-shadow: 6px 0 0 0 currentColor; }
 	.cv { position: relative; flex: 1; min-height: 0; }
-	canvas { display: block; touch-action: none; }
+	canvas { display: block; touch-action: pan-y; }
+	.reset { position: absolute; top: 12px; height: 18px; padding: 0 6px; font-size: 11px; z-index: 1; }
 	.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); padding: 4px 6px; font-size: 11px; font-family: var(--mono); white-space: nowrap; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
 </style>
