@@ -82,15 +82,25 @@ results:
       items:
         - {id: neff_tm, type: global, expr: ewg.neff_0, unit: "1"}
         - {id: loss90_tm, type: global, expr: ewg.bendLossDbPer90_0, unit: dB}
+    - id: ev_sweep_te
+      data: sol_sweep_te
+      items:
+        - {id: log_loss_te, type: global, expr: "log10(ewg.bendLossDbPer90_0/1[dB])", unit: "1", label: "log10 of the loss in dB, TE mode"}
+    - id: ev_sweep_tm
+      data: sol_sweep_tm
+      items:
+        - {id: log_loss_tm, type: global, expr: "log10(ewg.bendLossDbPer90_0/1[dB])", unit: "1", label: "log10 of the loss in dB, TM mode"}
   tables:
     - {id: tbl_te, from: ev_te}
     - {id: tbl_tm, from: ev_tm}
+    - {id: tbl_sweep_te, from: ev_sweep_te}
+    - {id: tbl_sweep_tm, from: ev_sweep_tm}
   plots:
     - id: loss_te_vs_R
       type: plot1d
-      data: sol_sweep_te
+      label: "Loss of a bend of 90 degrees against its radius, TE mode"
       items:
-        - {id: loss_te_R, type: global, expr: ewg.bendLossDbPer90_0, unit: dB}
+        - {id: loss_te_R, type: tablegraph, table: tbl_sweep_te}
     - id: E_map_te
       type: plot2d
       data: sol_te
@@ -103,9 +113,9 @@ results:
         - {id: E_map_tm_surf, type: surface, expr: ewg.normE, unit: V/m}
     - id: loss_tm_vs_R
       type: plot1d
-      data: sol_sweep_tm
+      label: "Loss of a bend of 90 degrees against its radius, TM mode"
       items:
-        - {id: loss_tm_R, type: global, expr: ewg.bendLossDbPer90_0, unit: dB}
+        - {id: loss_tm_R, type: tablegraph, table: tbl_sweep_tm}
 provenance:
   values:
     params.w_core: {basis: paper, source: "Kakihara et al. 2006, s.3 and Fig. 1 (W = 445 nm)", date: 2026-11-18}

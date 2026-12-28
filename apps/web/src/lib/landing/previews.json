@@ -2420,7 +2420,7 @@
    "plot": "E_map"
   },
   "si-wire-bend": {
-   "hash": "5e674efe9d68146939fcf20186a7ef55ba5aca3e346e9f5079318f75299f4893",
+   "hash": "31e62399a9ff8e5c727218352d268e385e9a945d2ad6d27c1e460dbafe7ac336",
    "materials": "",
    "engine": "88c26d4276aa",
    "date": "2026-12-28",
@@ -2431,7 +2431,7 @@
    },
    "status": "solved",
    "cells": 5004,
-   "solveMs": 3801,
+   "solveMs": 3643,
    "plot": "loss_te_vs_R",
    "line": true
   },
