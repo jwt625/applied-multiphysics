@@ -3,7 +3,9 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.19 - 2026-12-28
+
+Models with many frequencies, times or modes need less memory on the page once they are solved: 1.4 to 1.7 GB instead of 2.3 to 2.5 GB for the lithium niobate film over 64 frequencies. Slices are also drawn on mirrored, repeated and revolved bodies.
 
 - Models with many frequencies, times or modes need much less memory on the page once they are solved: a plot takes only the fields it shows, not a second copy of the whole solution.
 - Slices are drawn on mirrored, repeated and revolved bodies too, and move with the field.
