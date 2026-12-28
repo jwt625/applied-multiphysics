@@ -75,3 +75,17 @@ Mesh study, light at the zone edge (THz, bands 1 to 6)
 - A turned cell at a periodic side: straightening moves no node of the side, since sides are flat and their edges straight; the pairing refuses a node without a partner. Test in `packages/mesh/test/lean.test.ts`.
 - Not solved here: a light band diagram down to the zone centre, and a potential that does not repeat (the model uses the repeating one).
 - Browser (headless Chromium, machine under load): light sweep 67 s, 1740 MB; light at the edge 6 s, 774 MB; motion at the edge 8 s, 985 MB; motion along the path 42 s, 1014 MB. The first Compute opens the plot of the light bands.
+
+### 2026-12-28 13:16 PST, sweep over the period of the cell
+- New study `light_period` in the same model: light at the zone edge for periods 0.5, 0.55, 0.6, 0.65 and 0.7 um; hole, width and film stay. New plot: bands 1 and 2 with the light line. The first plot stays the bands of light.
+- The search frequency now goes with 0.6 um over the period, so that band 1 stays in the list; at 0.6 um nothing changes.
+
+| Period, um | Band 1, THz | Band 2, THz | Finer mesh, bands 1 and 2 | Unknowns, finer |
+|---|---|---|---|---|
+| 0.5 | 214.661 | 252.622 | 214.258, 252.923 | 53 552 |
+| 0.6 | 186.033 | 218.490 | 185.754, 218.692 | 62 334 |
+| 0.7 | 167.149 | 191.542 | 166.930, 191.650 | 65 294 |
+
+- Both waves have their field across the beam and keep their symmetry at all five periods. A search for 14 waves at 0.5 and 0.7 um finds none below band 1 and none between the two.
+- The gaps of periods 0.5 and 0.6 um have 215 to 218 THz in common.
+- Browser (headless Chromium): sweep over the period 29 s, 973 MB; the light sweep over the wavevector 81 s, 1184 MB, still the one that the first Compute runs.

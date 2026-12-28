@@ -10,6 +10,7 @@ import type { ChainShape } from '../results/chains.ts';
 import { displacement, motionScale } from './motion.ts';
 import { driven, interleave, vectorPeak, waveOf, type Wave } from './wave.ts';
 import { pickStep } from './step-pick.ts';
+import type { Drawable } from './viewer3d.ts';
 
 export interface PictureAsk {
 	/** the plotted quantity as a complex field, when the expression names one: it can move */
@@ -127,14 +128,36 @@ export function regionShare(b: NonNullable<Picture['body']>, V: ArrayLike<number
 	return { lo: upTo(0.01), hi: upTo(0.99) };
 }
 
-/** The answer of the adapter as something to draw. `eigen`: a mode, drawn with its largest value at 1. */
-export function pictureOf(v: DatasetValues, ask: PictureAsk, o: { label: string; expr: string; eigen: boolean; axisym: boolean }): Picture | { error: string } {
+/** The model with one more dataset, a cut plane on the body `on` at the distances `at` from the origin along `normal`, and its name. */
+export function withSlices(data: unknown, on: string, normal: readonly number[], at: readonly number[]): { data: unknown; id: string } {
+	const d = data as { results: { datasets: Array<{ id: string }> } }, id = 'slices_of_the_plot', l = Math.hypot(...normal), n = normal.map((x) => x / l);
+	const plane = { id, type: 'cutplane', data: on, point: { value: n.map((x) => x * at[0]!), unit: 'm' }, normal: n, ...(at.length > 1 ? { offsets: at.slice(1).map((x) => ({ value: x - at[0]!, unit: 'm' })) } : {}) };
+	return { data: { ...d, results: { ...d.results, datasets: [...d.results.datasets.filter((x) => x.id !== id), plane] } }, id };
+}
+
+/** Largest size of the finite values. */
+export const topOf = (V: ArrayLike<number> | null | undefined): number => { let m = 0; for (let i = 0; V && i < V.length; i++) if (Math.abs(V[i]!) > m && Number.isFinite(V[i]!)) m = Math.abs(V[i]!); return m; };
+
+/** Slices through a 3D body, beside its picture `p`: triangles with a value of the body in every corner, without hidden domains.
+ *  `ask`: null when the slices show another quantity than the surface; they stand still then. */
+export function sliceOf(v: DatasetValues, p: Picture, ask: PictureAsk | null, bodies: Uint8Array | null): Drawable | null {
+	if (!v.values || !v.picture || !p.body) return null;
+	const keep: number[] = [], V = v.values, a = ask ? p.a : 1, c0 = p.body.c0;
+	for (let t = 0; 3 * t < V.length; t++) { const i = 3 * t; if (Number.isFinite(V[i]! + V[i + 1]! + V[i + 2]!) && (!bodies || bodies[v.picture.domain[t]!])) keep.push(i, i + 1, i + 2); }
+	const at = (L: ReadonlyArray<ArrayLike<number> | null>, s = 1): Float32Array | null => (L.length && L.every((x) => x) ? Float32Array.from({ length: L.length * keep.length }, (_, k) => s * L[k % L.length]![keep[Math.floor(k / L.length)]!]!) : null);
+	const pos = Float32Array.from({ length: 3 * keep.length }, (_, k) => v.points[3 * keep[Math.floor(k / 3)]! + (k % 3)]! - c0[k % 3]!), val = at([V], a)!;
+	if (!ask) return { pos, val, disp: null };
+	const more = (v.more ?? []).map((x) => ('error' in x ? null : x.values)), np = ask.wave?.parts.length ?? 0, U = more.slice(np * (ask.waveIm ? 2 : 1)), C = ask.comps, sc = a * (v.factor ?? 1);
+	const re = p.wave ? at(more.slice(0, np), sc) : null;
+	return { pos, val, disp: ask.move ? at(U.slice(0, C)) : null, dispIm: ask.move && ask.moveIm ? at(U.slice(C, 2 * C)) : null, wave: re ? { re, im: ask.waveIm ? at(more.slice(np, 2 * np), sc) : null, nc: np } : null };
+}
+
+/** The answer of the adapter as something to draw. `eigen`: a mode, drawn with its largest value at 1; `peak`: the largest value beside it (slices). */
+export function pictureOf(v: DatasetValues, ask: PictureAsk, o: { label: string; expr: string; eigen: boolean; axisym: boolean; peak?: number }): Picture | { error: string } {
 	if (v.error || !v.values) return { error: v.error ?? 'no values' };
 	if (!v.picture && !v.body) return { error: `dataset ${v.id} is not a surface` };
 	const n = v.values.length, notes: string[] = [...(v.notes ?? [])], extra = (v.more ?? []).map((x) => { if ('error' in x) { notes.push(x.error); return null; } return x.values; });
-	let mx = 0;
-	for (const x of v.values) if (Math.abs(x) > mx) mx = Math.abs(x);
-	const normalized = o.eigen && mx > 0, a = normalized ? 1 / mx : 1, values = Float32Array.from(v.values, (x) => a * x);
+	const mx = Math.max(topOf(v.values), o.peak ?? 0), normalized = o.eigen && mx > 0, a = normalized ? 1 / mx : 1, values = Float32Array.from(v.values, (x) => a * x);
 	const np = ask.wave?.parts.length ?? 0, W = extra.slice(0, np), WI = ask.waveIm ? extra.slice(np, 2 * np) : [], U = extra.slice(np * (ask.waveIm ? 2 : 1)), at = ask.wave && np && W.every((x) => x) && (!ask.waveIm || WI.every((x) => x));
 	const sc = a * (v.factor ?? 1);
 	const wave = at ? { re: interleave(W, sc)!, im: ask.waveIm ? interleave(WI, sc) : null, nc: np } : null;

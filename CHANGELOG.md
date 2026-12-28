@@ -9,7 +9,11 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: a lithium niobate drum, 4 um wide and 100 nm thick, whose tones the piezoelectric effect raises and whose threefold crystal splits one pair of tones.
 - New model: aluminium strips on sapphire that a force pushes up and down in turn, with the motion from 4.5 to 6 GHz and the two waves that the strips hold at the surface.
 - New model: a lithium niobate plate on two thin tethers that one microwatt warms by 37 K, in steady state and after a heat pulse.
+- Slices are drawn on mirrored, repeated and revolved bodies too, and move with the field.
+- Fixed: a plot of a table over a sweep showed a single point after the study was solved once. It now says that the sweep is not solved, with the button that solves it.
+- Finer cells for the slanted, coated guide end: the power that leaves at the right and the top is now 2 % below its value with ever smaller cells, before 4 %.
 - The cell of a lithium niobate beam with its bands of light and of vibrations is rated against another solver, quantity by quantity.
+- The lithium niobate beam with light and vibrations has a second sweep: the two lowest light waves at the edge of the zone for five periods of the cell, with the gap between them that makes a mirror along a beam.
 - Piezoelectric bodies without any electrode can now be solved for their free vibrations; until now this was refused.
 
 ## 0.2.18 - 2026-12-28
