@@ -53,15 +53,15 @@ results:
   tables:
     - {id: tbl_modes, from: ev_modes}
   plots:
+    - id: E_line
+      type: plot1d
+      items:
+        - {id: E_curve, type: linegraph, data: across, x: arc, expr: ewg.normE, unit: V/m}
     - id: E_map
       type: plot2d
       data: sol_modes
       items:
         - {id: E_map_surf, type: surface, expr: ewg.normE, unit: V/m}
-    - id: E_line
-      type: plot1d
-      items:
-        - {id: E_curve, type: linegraph, data: across, x: arc, expr: ewg.normE, unit: V/m}
 provenance:
   values:
     params.w_rail: {basis: paper_exact, source: "M. Lipson, C. Angulo Barrios, V. R. Almeida, R. R. Panepucci, Q. Xu, US patent 7,519,257 B2 (2009-04-14), FIG. 1 embodiment", locator: "description: width of high refractive index regions wh = 220 +- 10 nm", date: 2026-11-18, note: "rail width of the 2D example used as the rail thickness of the 1D slot (modelling choice)"}

@@ -9,6 +9,14 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - The axes of a plot follow its points while they come in. Convergence plots zoom in on the values; a threshold far outside of them is an arrow at the edge.
 - Line plots over frequency have their axis in kHz, MHz, GHz or THz.
 - Fixed: a crystal solved with its full stiffness no longer gets a note that Young's modulus and Poisson's ratio are missing.
+- The first Compute opens the plot shown on the card of the example, with the same study, step, view and parts. A plot or study picked before, and a plot named by a link, still win.
+- The model tree selects the plot that a solve brings into view, opens the rows above it and scrolls to it. A row picked during the run stays, and nothing changes while you type.
+- Six examples got the picture of their card as a saved plot, such as the temperature across a heated wire and the potential along a pn junction.
+
+## 0.2.16 - 2026-12-28
+
+Models rebuilt from earlier calculations now show how well they agree with another solver, quantity by quantity. The thermal plate in Play takes a heater on each of its four edges. The solvers for bands of light and of piezoelectric cells take turned crystals and cells without charge on their sides.
+
 - 33 models that were rebuilt from earlier calculations are now rated against another solver. The library shows for each compared quantity whether it lies within 0.1 %, 1 % or 10 % or is further off, and how many of its points lie in each level. The values of the other solver are not published. Quantities that are further off state the cause where it is known. These models now have the example type "Another solver" instead of "No reference"; a rebuilt model whose comparison is not finished says so.
 - Play, thermal plate: an optional heater on each of the four edges, each with its own temperature, start and length. A part of every edge next to each corner (5 %) stays free, so two heaters never meet. Links made before still open; a heated part that came nearer than 5 % to a corner now ends there.
 - Fixed: dragging a handle that sets two values at once (the marked point or the start of a heater) is one step for Undo, not one for every position on the way.

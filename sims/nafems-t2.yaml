@@ -36,15 +36,15 @@ results:
       items:
         - {id: T_B, type: point, data: T_B_pt, expr: ht.T, unit: K}
   plots:
+    - id: T_line
+      type: plot1d
+      items:
+        - {id: T_curve, type: linegraph, data: axis, x: arc, expr: ht.T, unit: K}
     - id: T_map
       type: plot2d
       data: sol_std1
       items:
         - {id: T_map_surf, type: surface, expr: ht.T, unit: K}
-    - id: T_line
-      type: plot1d
-      items:
-        - {id: T_curve, type: linegraph, data: axis, x: arc, expr: ht.T, unit: K}
 provenance:
   values:
     params.L: {basis: benchmark, source: "eval/cases/a/HT-03.yaml geometry.spec.rod_m (NAFEMS T2 via Abaqus/CalculiX forum)", date: 2026-11-06}

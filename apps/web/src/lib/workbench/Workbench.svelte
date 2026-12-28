@@ -75,10 +75,11 @@
 	import NewTool from '../own/NewTool.svelte';
 	import OwnList from '../own/OwnList.svelte';
 	import OwnBar from '../own/OwnBar.svelte';
+	import { isTyping, nodeInView, treeFollows } from '../state/tree-follow';
 	import { drafts, shortHash } from '../own/drafts.svelte';
 	import { followLinks } from '../own/follow-link';
 	import OwnGone from '../own/OwnGone.svelte';
-	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotReads, plotStays, plotUnsolved, studyOfPlot } from '../state/study-results';
+	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingPlot, plotGroupForStudy, plotReads, plotStays, plotUnsolved, studyOfPlot, studyAtOpen } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
@@ -248,12 +249,13 @@
 				if (!alive) { stopOwn(); return sess.dispose(); }
 				// checked against measured data: the comparison is the first bottom tab, records load after the model shows
 				const cases = [...new Set([...pairedCases(text), ...(CATALOG.find((e) => e.id === simId)?.evalCases ?? [])])].filter(isMeasuredCase);
-				if (cases.length) { sess.study ??= openingStudy(sess.model.data); records = null; bottomTab = 'measured'; void Promise.all(cases.map(loadRecord)).then((r) => (records = r)); }
+				if (cases.length) { records = null; bottomTab = 'measured'; void Promise.all(cases.map(loadRecord)).then((r) => (records = r)); }
 				else if (comparedOf(simId)) bottomTab = 'compared';
-				// 3D waves open with one frequency; the sweep is one click away in the list of studies
-				if (drivenWave3d(sess.model.data)) sess.study ??= openingStudy(sess.model.data);
-				// a link to a plot: Compute solves the study it reads
-				const linked = decodeView(viewCodeOf(location.hash) ?? '').plot;
+				// the first plot, the one on the card of the model, is what the first Compute opens; 3D waves open with one frequency, the sweep is one click away in the list of studies
+				sess.study ??= studyAtOpen(sess.model.data, sess.runStudy, cases.length > 0);
+				// a link to a plot: Compute solves the study it reads; a link to a field in the quick view keeps that view
+				const v0 = decodeView(viewCodeOf(location.hash) ?? ''), linked = v0.plot;
+				quickLink = !linked && !!v0.field;
 				if (linked && studiesOf(sess.model.data).length > 1) sess.study = studyOfPlot(sess.model.data, linked) ?? sess.study;
 				s = sess;
 				void sess.buildMesh();
@@ -270,7 +272,7 @@
 			if (HOOKS) (window as unknown as { __ampWorkbench?: unknown }).__ampWorkbench = {
 				get session() { return s; }, setTab: (t: BottomTab) => (bottomTab = t), setMode: (m: Mode) => { mode = m; look('result'); }, look, get front() { return front.view; }, get mode() { return mode; }, get sizes() { return { ...panes.size }; }, get eff() { return { ...eff }; }, get probes() { return probes.rows; }, nav: navHost,
 				// DevLog-027 gates: plot state, timings, the browser half of gate 7 (R1 fixture hash in a module worker)
-				get plots() { return { plot2d, plot1d, pane, split, editLine, dragMs, plotMs, plotSeq }; }, showPlot, setSplit: (v: boolean) => (split = v), select: (p: string) => treeSelect(p),
+				get plots() { return { plot2d, plot1d, pane, shown: activePtr, node: node?.pointer ?? '', split, editLine, dragMs, plotMs, plotSeq }; }, showPlot, setSplit: (v: boolean) => (split = v), select: (p: string) => treeSelect(p),
 				// a table of the model on the shown solution (scripts/banner-media.ts)
 				table: async (id: string) => { const { resultsClient, runOf } = await import('../results/api'), run = await runOf(s!); if (!run) throw new Error('no solution'); return resultsClient(s!.post).table(s!.model.data, id, [run]); },
 				gate7: () => new Promise((res) => { const w = new Worker(new URL('../results/plot-gate7.worker.ts', import.meta.url), { type: 'module', name: 'amp-gate7' }); w.onmessage = (e) => { res(e.data); w.terminate(); }; w.onerror = (e) => { res({ ok: false, error: e.message }); w.terminate(); }; w.postMessage('run'); })
@@ -305,6 +307,19 @@
 	/** a phone still shows the progress that the start of the run opened: nobody picked a pane since */
 	let runPane = false;
 	/** on a phone, in place of that progress: the convergence plot while it runs, the picture when it is solved */
+	/** study chosen for the run, null: the default run; the visitor picked a node of the tree since it started */
+	let ranChoice: string | null = null, nodePicked = false;
+	const nodePick = () => { if (s?.status === 'solving') nodePicked = true; };
+	/** A plot came into view by itself: the tree selects its node, opens the rows above it and scrolls to it, and the
+	 *  settings follow. No pane opens on a phone. Call it after the plot is placed (state/tree-follow.ts has the rule);
+	 *  `asked`: the visitor brought the plot into view, so a row picked in the run before does not count. */
+	function treeToPlot(asked = false) {
+		if (!s) return;
+		const to = treeFollows(node?.pointer ?? '', nodeInView(s.model.data, show1d && !split ? g1 : g2id, s.solvedStudy), { picked: nodePicked && !asked, typing: isTyping(document.activeElement) });
+		if (to === null || !findNode(tree, to)) return;
+		selected = to; treeHi = []; editId = null;
+		treeView?.reveal(to);
+	}
 	const toGraphics = () => { if (runPane && mobilePane === 'bottom' && bottomTab === 'progress') mobilePane = 'graphics'; };
 	$effect(() => {
 		const n = s?.startSeq ?? 0;
@@ -313,6 +328,7 @@
 		bottomTab = 'progress';
 		if (panes.shut.bottom) panes.toggle('bottom', false);
 		mobilePane = 'bottom'; runPane = true;
+		ranChoice = untrack(() => s!.chosenStudy); nodePicked = false;
 		front = started(untrack(() => front));
 	});
 	// its convergence plot comes to the front of the graphics panel while it runs, the result when it is solved or when
@@ -345,7 +361,7 @@
 		return () => clearTimeout(t);
 	});
 	const grows = $derived.by(() => s?.status === 'solving' && show1d && (growsWith(s.model.data, g1, s.sweep) || (!!s.activeParams && growsLive(s.model.data, g1, s.live, s.activeParams))));
-	$effect(() => { if (grows) front = growing(untrack(() => front)); });
+	$effect(() => { if (grows) untrack(() => { front = growing(front); treeToPlot(); }); });
 	let wasSolving = false;
 	$effect(() => {
 		const st = s?.status;
@@ -361,6 +377,8 @@
 	let seenSolved = 0;
 	/** study of the previous solve (null = the default run, undefined = nothing solved yet): a solve of another study shows a plot group of that study */
 	let lastSolved: string | null | undefined;
+	/** the link names a field of the quick view, not a plot */
+	let quickLink = false;
 	$effect(() => {
 		const n = s?.solvedSeq ?? 0;
 		if (n <= seenSolved || !s) return;
@@ -369,14 +387,15 @@
 		const st = s.solvedStudy, data = s.model.data;
 		untrack(() => {
 			toGraphics();
-			// checked against measured data, or 3D waves: the first solve of a study opens the study's first plot, a line plot included
+			// the first solve opens the study's first plot, a line plot included; in models checked against measured data and for 3D waves so does the first of any study
 			// a plot opened before its study was solved is what the visitor waits for: it stays; so does an open line plot of the solved study
 			const waited = plotStays(data, pane === '1d' ? plot1d : plot2d, lastSolved, st);
-			const g0 = !waited && (records !== undefined || drivenWave3d(data)) && st !== lastSolved ? firstPlotForStudy(data, st) : null;
+			const g0 = waited ? null : lastSolved === undefined ? (quickLink ? null : openingPlot(data, ranChoice)) : (records !== undefined || drivenWave3d(data)) && st !== lastSolved ? firstPlotForStudy(data, st) : null;
 			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); place(g0.id, g0.type); }
 			else if (g0) place(g0.id, g0.type);
 			else if (st !== (lastSolved ?? null) || plot2d) { const g = plotGroupForStudy(data, st, plot2d); if (g !== plot2d) { plot2d = g; if (pane !== '1d' || !(waited || plotReads(data, plot1d, st))) pane = '2d'; } }
 			lastSolved = st;
+			treeToPlot();
 		});
 	});
 	/** solution step shown by Graphics (eigen mode, time, frequency); the Modes table sets it */
@@ -412,6 +431,7 @@
 		s.requestCompute();
 	}
 	function treeSelect(p: string) {
+		nodePick();
 		selected = p;
 		mobilePane = 'settings';
 		highlight = [];
@@ -432,10 +452,12 @@
 	/** an entity selected in the picture: its geometry feature is the selected node of the tree, the picture stays */
 	function fromView(id: string) {
 		const f = parseEntityId(parseMeet(id)?.faces[0] ?? id)?.features[0], fs = (s?.model.data as { geometry?: { features?: Array<{ id?: unknown }> } } | null)?.geometry?.features ?? [], i = fs.findIndex((x) => x?.id === f);
-		if (i >= 0 && findNode(tree, `/geometry/features/${i}`)) { selected = `/geometry/features/${i}`; treeHi = []; }
+		if (i >= 0 && findNode(tree, `/geometry/features/${i}`)) { nodePick(); selected = `/geometry/features/${i}`; treeHi = []; }
 	}
 	/** show a plot group: 2D drawn by Graphics (Results mode), 1D in the 1D view and 3D groups in the graphics pane */
 	function show(id: string, type: string) {
+		// picked before anything is solved: Compute solves the study it reads
+		if (s && lastSolved === undefined && s.status !== 'solving' && plotUnsolved(s.model.data, id, s.runStudy).length) s.study = studyOfPlot(s.model.data, id) ?? s.study;
 		look('result');
 		before = null;
 		place(id, type);
@@ -574,6 +596,7 @@
 	function jump(pointer: string) {
 		let p = pointer;
 		while (p && !findNode(tree, p)) p = p.slice(0, p.lastIndexOf('/'));
+		nodePick();
 		selected = p || '';
 		settingsTab = 'form';
 		mobilePane = 'settings';
@@ -663,9 +686,9 @@
 							<div class="g2" class:hide={!show2d}>
 								<div class="gv">
 								<Graphics {s} bind:mode={() => mode, (m) => { mode = m; look('result'); }} bind:step={gstep} {stepPick} bind:stepDrawn {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
-									plot={g2id} onplot={(id) => { if (id && show1dOf(id)) return; plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } }}
+									plot={g2id} onplot={(id) => { if (id && show1dOf(id)) return; plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } else treeToPlot(true); }}
 									{editLine} tools onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} onshortcut={(r) => { if (r.group) show(r.group, 'plot2d'); editId = null; selected = r.pointer; settingsTab = 'form'; }} ondragms={(ms) => (dragMs = ms)} />
-								{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => (pane = '1d')}>1D: {g1}</button>{/if}
+								{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => { pane = '1d'; treeToPlot(true); }}>1D: {g1}</button>{/if}
 								</div>
 								{#if hv}<Headlines s={hv} />{/if}
 							</div>
