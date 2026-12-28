@@ -142,9 +142,11 @@ export function solidFrequencies(o: Pick<SolidAssemblyInput, 'mesh' | 'model' | 
   const ch = new SparseCholesky(pat), n = pat.n;
   if (!ch.factor(K.map((v, q) => v - o.below * M[q]!))) throw new Error(`${o.who}: the stiffness of this slender solid is lost in rounding`);
   const rigid = freeMotions(o.mesh, o.mask, new Uint8Array(o.fixed.length), o.frames).map((u) => ch.solve(csrMatVec(pat, M, o.local(u), new Float64Array(n)), new Float64Array(n)));
+  let above = false;
   const run = (extra: number, seed: number): { lambda: number[]; vecs: Float64Array[] } => {
     for (let want = Math.max(0, eig.stats.nNegative ?? 0) + o.nModes + extra; ; want *= 2) {
-      const s = shiftInvertEigen({ pat, K, M, sigma: o.below, nWant: Math.min(want, n), kPsd: true, tol: 1e-10, check: 'off', seed, sym: ch.sym, ...(o.signal ? { signal: o.signal } : {}) });
+      const s = shiftInvertEigen({ pat, K, M, sigma: o.below, nWant: Math.min(want, n), kPsd: true, tol: 1e-10, check: 'off', show: { modes: o.nModes }, seed, sym: ch.sym, ...(o.signal ? { signal: o.signal } : {}) });
+      if (!s.stats.converged) above = true;
       const all = ritz(pat, M, free, [...rigid, ...s.vecs], (xs) => strainEnergies(o, xs.map(o.nodal)));
       const near = all.lambda.map((_, i) => i).sort((a, b) => Math.abs(all.lambda[a]! - sigma) - Math.abs(all.lambda[b]! - sigma)).slice(0, o.nModes).sort((a, b) => a - b);
       // modes above the shift: nothing nearer may lie beyond the search
@@ -153,13 +155,14 @@ export function solidFrequencies(o: Pick<SolidAssemblyInput, 'mesh' | 'model' | 
     }
   };
   const a = run(8, 7), b = run(12, 20261227), Kx = new Float64Array(n), Mx = new Float64Array(n);
+  const open = above ? `${o.who}: a search for modes ended above its tolerance; the highest frequencies may be inexact. Ask for fewer modes or use a finer mesh` : null;
   const residual = Float64Array.from(b.vecs, (x, i) => {
     csrMatVec(pat, K, x, Kx); csrMatVec(pat, M, x, Mx);
     let r = 0, s = 0, t = 0; const l = b.lambda[i]!;
     for (let j = 0; j < n; j++) { r += (Kx[j]! - l * Mx[j]!) ** 2; s += Kx[j]! ** 2; t += Mx[j]! ** 2; }
     return Math.sqrt(r) / (Math.sqrt(s) + Math.abs(l) * Math.sqrt(t) || 1);
   });
-  return { freqs: Float64Array.from(b.lambda, hertz), vecs: b.vecs, residual, note: searchNote(o.who, a.lambda, b.lambda, b.vecs.map((x, i) => (b.lambda[i] === 0 ? 0 : rounding(pat, K, M, x)))), refined: true };
+  return { freqs: Float64Array.from(b.lambda, hertz), vecs: b.vecs, residual, note: [searchNote(o.who, a.lambda, b.lambda, b.vecs.map((x, i) => (b.lambda[i] === 0 ? 0 : rounding(pat, K, M, x)))), open].filter((x) => x !== null).join('. ') || null, refined: true };
 }
 
 /** Identity DOF map over the nodes of the masked cells (node * dim + c), and the active-node flags. */

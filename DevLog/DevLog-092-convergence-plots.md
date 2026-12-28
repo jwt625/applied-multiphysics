@@ -52,7 +52,7 @@ Tab "Convergence" beside Progress, only when the shown run has a curve. Up to th
 | phase | content | what a visitor gets | state |
 |---|---|---|---|
 | 1 | nonlinear, iterative linear, time steps; live and kept | why a solve is slow or fails, and at which step | done |
-| 2 | voltage ramp, start values of the semiconductor, eigenvalue searches (residual per wanted value and restart) | the same for diodes and modes | after a go |
+| 2 | voltage ramp, start values of the semiconductor; eigenvalue searches (residual per wanted value) | the same for diodes and modes | searches done (section 10) |
 | 3 | map or curve over a sweep: iterations or final residual over one or two parameters | where in the parameter range the solver struggles | after a go |
 | 4 | mesh convergence of any evaluated quantity against cell size or unknowns, with the observed order and the extrapolated value, on the rule of accuracy.ts | how far the number still is from the exact one | after a go |
 
@@ -211,3 +211,47 @@ Live check of 0.2.11 (2026-12-28 00:13, by the coordinator): microstrip-pair-to-
 
 ### A line plot opened before the first Compute (2026-12-28 00:33)
 Found with package-moisture-warpage, study soak, plot uptake: after the solve the field was in view. The rule for a plot that waits for its study held only from the second solve on, and the choice of a 2D plot always brought the 2D view. Now a plot that was opened before anything was solved stays when the run answers for it (`plotStays`), and an open line plot of the solved study stays (`plotReads`). A sweep curve still gives way to the field when only one of its points is solved again. Rules in state/study-results.ts, tested in test/unsolved-study.test.ts.
+
+## 10. Mode searches (2026-12-28 00:55)
+The owner: "eigen mode solver does not generate convergence plot?" Built during the night without questions; the choices and their reasons:
+
+- One curve per mode asked for, "Mode 1" the one nearest to the search value; places can swap while the search goes on, so a line can jump. y is what the search compares with its tolerance: the residual of the value in the projected problem over the size of the value, in the norm of that search (mass norm for the symmetric search, 2-norm for the others). Tolerance dashed, one line for all.
+- x: vectors tried. This is the size of the search space until the first restart; a restart shortens the space, and with its size on the axis the lines would run back. With the count they go on. A further search (next wavevector, repeated search, absorbing layer changed) is a new piece of line, named in the readout.
+- "Other modes": the largest residual of the values that the search must settle beyond those asked for (margin of the count, candidates with an absorbing layer, everything beyond 12 modes). Without it the search seems to go on after all its modes are done.
+- Residuals below 1.1e-16 are kept as 1.1e-16: the projected problem gives numbers down to 1e-41, which rounding does not allow.
+- A search that ends above its tolerance marks only the modes that are above it.
+- Values that come twice in the real form of a complex problem are shown as one mode with the larger residual.
+- When the shift moves after the first vectors the same solve goes on.
+- The line without a plot reads "this run kept no record of iterations. A direct solve has none; what is not drawn stands under i.": the old one ("solved directly") was wrong for mode studies and for models that iterate without a record.
+
+Covered: common/lanczos.ts (elastic, piezoelectric, acoustic, 3D and axisymmetric cavities, bands, periodic cells, solid with fluid), core la/arnoldi.mjs (guides with and without losses), wave2d/arnoldi-complex.ts (2D resonances, piezoelectric body with an absorbing layer).
+Left out: the search for the modes of a port section inside a driven 3D wave run (em3d/ports.ts; its plot is that of the driven solve), and the second look for missed modes of a guide with losses (modes/vector-mode.mjs `seek`: mostly a rough search to 1e-2 that is meant to find nothing).
+
+Same numbers: fields, values, iteration counts, residuals and notes of 16 models have the same SHA-256 with the code before and after.
+Cost: residuals of all wanted values are now computed after each block, before it stopped at the first unsettled one. Share of the search in a CPU profile (wall times differ by up to 40 % between equal runs on the shared machine and show nothing):
+
+| model | search, ms | record, ms | share |
+|---|---|---|---|
+| wr90-te-cutoffs | 11 | 0.7 | 6 % |
+| cylinder-cavity-axisym | 77 | below 0.1 | 0 |
+| surface-wave-cell | 101 | 1.9 | 1.9 % |
+| open-ring-resonator | 3126 | below 0.1 | 0 |
+| meep-ring | 3003 | 1.5 | 0.05 % |
+| phc-triangular-rods-bands | 10436 | 22 | 0.2 % |
+| wave-machine-meander | 7259 | 8 | 0.1 % |
+| wave-ring | 6667 | 1.3 | 0.02 % |
+
+So nothing is thinned. Found on the way, not changed: in meep-ring one of the two searches with a changed layer ends at 5e-8 instead of 1e-9 (largest search space reached); the run says so only for the first search.
+
+### Searches that end above their tolerance (2026-12-28 01:25)
+Every library model with a mode or band study was solved once at its base parameters (96 models, 122 studies; points of sweeps are not covered) and the end of each search compared with its tolerance:
+
+| model | search | residual | tolerance | note before |
+|---|---|---|---|---|
+| meep-ring | second one with the absorbing layer changed | 5.1e-8 | 1e-9 | none |
+| silicon-strip-titania-coating, te_modes | the only one, values beyond the modes with a curve | 4.7e-7 | 1e-7 | yes, in solver words |
+| silicon-strip-titania-coating, tm_modes | the same | 7.3e-5 | 1e-7 | yes, in solver words |
+
+- Notes added where a search could end so without a word: resonances with a changed layer, port modes of driven 3D waves, bands, the second search of slender solids. The note of guides now uses plain words. The other searches report it through the completeness check.
+- The complex search stopped at 6 n + 40 vectors. For resonances one that is not done there now goes on to 9 n + 60, within the same memory limit. meep-ring needs 16 more vectors; f and Q keep every bit, QSpread changes by 4e-12 of its value.
+- The guide search of silicon-strip-titania-coating (30 restarts, 34 and 23 s) is not made longer: not cheap.

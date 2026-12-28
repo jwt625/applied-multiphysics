@@ -1,13 +1,15 @@
 # Folded bender: one arm of lithium niobate, 0.45 um wide and 0.3 um thick, folded into 20 pieces of 4 um, with two aluminium lines on top.
 # A voltage between the lines makes one side of each arm longer and the other shorter: every arm turns a little in the plane, and the turns add.
 # The lines cross to the other side at each fold, so that all arms turn the same way round. Geometry and crystal cut are the author's own design.
-# Mesh: 145000 unknowns. With cells of 150 nm (452000 unknowns): free end -52.34 / 18.34 nm instead of -52.64 / 18.44 nm, resonances within 1 percent.
+# Mesh: 145000 unknowns. With cells of 150 nm (452000 unknowns): free end -52.34 / 18.34 nm instead of -52.64 / 18.44 nm.
+# Resonances are those with the piezoelectric coupling and both lines at 0 V. They still fall as the cells get smaller (lowest: 0.2175 and 0.2155 MHz with cells of 250 and 150 nm); extrapolated from finer meshes, the listed ones lie about 1.5 percent above the converged ones.
+# Other published constants of lithium niobate (sets warner1967 and smith_welsh1971 of materials/linbo3-congruent.yaml) make the displacement 1.5 and 2.1 percent smaller and the resonances up to 0.9 percent higher.
 # One arm of 4 um, 150 nm and two cells in the thickness against 75 nm and four: displacement 0.5 percent, resonances 0.4 percent.
 # Checks of the solver on beams with closed form: packages/physics/test/piezo-bending.test.ts.
 schema: amp-spec/0
 id: ln-folded-bender
 title: Folded lithium niobate bender
-description: Twenty short arms in series, driven at 1 V. Each arm bends sideways by a fraction of a nanometre; together they move the free end by 56 nm. Shown are the bent shape, the potential and the lowest resonances with both lines at ground. Small motions only; the air, the stress of a real film and sloped side walls are left out.
+description: Twenty short arms in series, driven at 1 V. Each arm bends sideways by a fraction of a nanometre; together they move the free end by 56 nm. Shown are the bent shape, the potential and the lowest resonances with both lines at 0 V and the piezoelectric coupling included; they lie about 1.5 percent too high on this mesh. Other published constants of lithium niobate change the displacement by up to 2 percent. Small motions only; the air, the stress of a real film and sloped side walls are left out.
 params:
   L: {value: 4, unit: um, description: length of an arm between its corners}
   gap: {value: 200, unit: nm, description: gap between neighbouring arms}

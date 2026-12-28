@@ -460,7 +460,7 @@ export function hermitianEigen(o: HermitianInput): HermitianResult {
     const form = emb ? { pat: emb.pat } : { pat: { ...FRESH, n: 2 * n, nnz: 4 * pat.nnz, rowptr: new Int32Array(0), colidx: new Int32Array(0) }, times: { K: realMul(pat, K), M: realMul(pat, M) } };
     for (let extra = 2; ; extra += 6) {
       const nWant = Math.min(2 * want + extra, 2 * n);
-      e = shiftInvertEigen({ ...opt, ...(o.solver ? { linearSolver: (_: unknown, s: number) => ({ solveMany: o.solver!(s), label: SPLIT }), ...(o.below ? { below: twice } : {}) } : {}), ...form, K: Ke, M: Me, nWant, keep: Math.min(2 * want, nWant), blockSize: Math.min(4, 2 * n), maxBasis: Math.max(40, 3 * nWant + 8) });
+      e = shiftInvertEigen({ ...opt, ...(o.solver ? { linearSolver: (_: unknown, s: number) => ({ solveMany: o.solver!(s), label: SPLIT }), ...(o.below ? { below: twice } : {}) } : {}), ...form, K: Ke, M: Me, nWant, keep: Math.min(2 * want, nWant), show: { modes: want, per: 2 }, blockSize: Math.min(4, 2 * n), maxBasis: Math.max(40, 3 * nWant + 8) });
       const L = e.lambda, r = e.vecs.map((v) => (emb ? rounding(emb.pat, Ke, Me, v) : realRounding(pat, K, M, v)));
       found = []; unpaired = 0;
       // the search ends at the value farthest from sigma: only a set there, on either side, can have a partner beyond it

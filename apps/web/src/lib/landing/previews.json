@@ -215,6 +215,21 @@
    "solveMs": 465,
    "resultView": "default result view of the workbench"
   },
+  "bow-tie-antenna": {
+   "hash": "b962716e94469363ee5048db8b115aa402c5bdbdeacf023e64d507dfa2912801",
+   "materials": "",
+   "engine": "03976beb0227",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "bow-tie-antenna-geom.webp",
+    "mesh": "bow-tie-antenna-mesh.webp",
+    "result": "bow-tie-antenna-result.webp"
+   },
+   "status": "solved",
+   "cells": 22680,
+   "solveMs": 22265,
+   "resultView": "1D plot pattern (spec)"
+  },
   "box-acoustics": {
    "hash": "bd7b0d230fcfd0b67964312ae44fa769a366236dc1526931be54378baa470c9f",
    "materials": "",
@@ -289,6 +304,21 @@
    "cells": 2179,
    "solveMs": 158,
    "resultView": "default result view of the workbench"
+  },
+  "car-radar-echo": {
+   "hash": "2cba7e8514ba92c9a34c6c042c5af227d37e0c7558dc74155d50a30731e3b4fe",
+   "materials": "",
+   "engine": "263c96c74a97",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "car-radar-echo-geom.webp",
+    "mesh": "car-radar-echo-mesh.webp",
+    "result": "car-radar-echo-result.webp"
+   },
+   "status": "solved",
+   "cells": 29283,
+   "solveMs": 18512,
+   "resultView": "plot total (first 3D plot group)"
   },
   "chip-heater-maps-full-face-cooling": {
    "hash": "5ca957ff305cc6a75a87836bf3efe3846813d50e2404a9ff65100c6b1aa2a06c",
@@ -484,6 +514,21 @@
    "cells": 7338,
    "solveMs": 314,
    "resultView": "1D plot V_axis (spec)"
+  },
+  "curled-horn-on-board": {
+   "hash": "a1c38009ceebc94113d7fa5c4c8b2e1de024139580542da211533e281c726b39",
+   "materials": "",
+   "engine": "47b617d382bf",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "curled-horn-on-board-geom.webp",
+    "mesh": "curled-horn-on-board-mesh.webp",
+    "result": "curled-horn-on-board-result.webp"
+   },
+   "status": "solved",
+   "cells": 42363,
+   "solveMs": 23504,
+   "resultView": "plot field (first 3D plot group)"
   },
   "cylinder-array-channel-pocket": {
    "hash": "649e2340c9e5d23b3b917c308f7b002051d2eb9d2ff5fe07439bc04d1eba7c81",
@@ -711,10 +756,10 @@
    "resultView": "1D plot line (spec)"
   },
   "floquet-slab-oblique": {
-   "hash": "98c7ce5835a38d121d5cf0d4e72603596138607084e6c73e9dc4027055cfd0fd",
+   "hash": "79b1f6e6ada3db6c91c84dce889b23fff1b955e661e321cdb70589603e55a33e",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "03976beb0227",
+   "date": "2026-12-27",
    "files": {
     "geom": "floquet-slab-oblique-geom.webp",
     "mesh": "floquet-slab-oblique-mesh.webp",
@@ -722,7 +767,7 @@
    },
    "status": "solved",
    "cells": 5530,
-   "solveMs": 198,
+   "solveMs": 429,
    "resultView": "1D plot of w.Ez_re over a capture-only cut line along the long axis (mid-height)"
   },
   "folded-channel-acoustic-cell": {
@@ -786,9 +831,9 @@
    "resultView": "1D plot T_line (spec)"
   },
   "glass-disc-two-wires": {
-   "hash": "452debcdfb58882003007f6d175f5d2f443393904a2fd5b736bb9e786e0c752c",
+   "hash": "abf870baa4cdf0c0f5bd97cd9bc112152275c9ace04eafb4b701f68377f0d8e1",
    "materials": "",
-   "engine": "285b5e764dba",
+   "engine": "03976beb0227",
    "date": "2026-12-27",
    "files": {
     "geom": "glass-disc-two-wires-geom.webp",
@@ -797,7 +842,7 @@
    },
    "status": "solved",
    "cells": 67073,
-   "solveMs": 3327,
+   "solveMs": 5767,
    "resultView": "default result view of the workbench"
   },
   "glass-panel-buildup-step": {
@@ -878,7 +923,7 @@
   "half-wave-dipole": {
    "hash": "22cbd17d601ff9efd7f6e24d3c0328eeedd721a7167706e268327f25ce991758",
    "materials": "",
-   "engine": "3d9dad0141d6",
+   "engine": "03976beb0227",
    "date": "2026-12-27",
    "files": {
     "geom": "half-wave-dipole-geom.webp",
@@ -887,7 +932,7 @@
    },
    "status": "solved",
    "cells": 6800,
-   "solveMs": 7233,
+   "solveMs": 7057,
    "resultView": "plot field (first 3D plot group)"
   },
   "heat-plate-fin": {
@@ -1176,9 +1221,9 @@
    "resultView": "default result view of the workbench"
   },
   "ln-folded-bender": {
-   "hash": "7cfa15d5d86918ad0bdac3984d8f21fb2d87b2f1d6ed31c8cf68023f0093f9fa",
+   "hash": "3342b7738bdbc26062f173fd1eb5480e2f86b33b90737aed426192cb9fca9a9d",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "c8492613eaef",
+   "engine": "6fe4f331ba23",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-folded-bender-geom.webp",
@@ -1187,7 +1232,7 @@
    },
    "status": "solved",
    "cells": 20493,
-   "solveMs": 5200,
+   "solveMs": 4046,
    "resultView": "plot shape_potential (first 3D plot group)"
   },
   "ln-on-sapphire-mzm-4um": {
@@ -1236,9 +1281,9 @@
    "resultView": "default result view of the workbench"
   },
   "ln-tilt-mirror": {
-   "hash": "25450436fa0377fc8031e13dca4034ea6dbe309aa09b136565b353fcd476faad",
+   "hash": "25ad29ca69505a4113b8bac8cd2288b16a00906c55e17e54d17a164586a7dbf8",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "c8492613eaef",
+   "engine": "6fe4f331ba23",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-tilt-mirror-geom.webp",
@@ -1247,7 +1292,7 @@
    },
    "status": "solved",
    "cells": 11430,
-   "solveMs": 2861,
+   "solveMs": 2776,
    "resultView": "plot tilt_height (first 3D plot group)"
   },
   "lvdt-voice-coil": {
@@ -1701,10 +1746,10 @@
    "resultView": "default result view of the workbench"
   },
   "pec-post-scattering": {
-   "hash": "f77dcc933d27ded0fd7b4892a94532c12dd8c3fa250d3d6251ace68adedabd08",
+   "hash": "cc2a9b3f84de47b4d433adae6f4e0ecea51ee74d5d00573f5476e375d59d8598",
    "materials": "",
-   "engine": "4e7b689be5a1",
-   "date": "2026-11-18",
+   "engine": "03976beb0227",
+   "date": "2026-12-27",
    "files": {
     "geom": "pec-post-scattering-geom.webp",
     "mesh": "pec-post-scattering-mesh.webp",
@@ -1712,8 +1757,8 @@
    },
    "status": "solved",
    "cells": 11028,
-   "solveMs": 955,
-   "resultView": "default plot"
+   "solveMs": 1577,
+   "resultView": "default result view of the workbench"
   },
   "perforated-column-plate": {
    "hash": "8bcb6f2ba5dd93c79beb7bd5cb776f668da08af22a36fe14dac0d0108c4bcb79",
@@ -1821,9 +1866,9 @@
    "resultView": "default result view of the workbench"
   },
   "plastic-pipe-stack-microwaves": {
-   "hash": "d40500c057bccc698ce1223036a89808951a352889fdf7a4678db7780eca1d69",
+   "hash": "4b8a659f0d5b0a9b21edfb963a711804b012bbafec865ee0d4e092b5fc18a2dd",
    "materials": "",
-   "engine": "35eabf1d6969",
+   "engine": "03976beb0227",
    "date": "2026-12-27",
    "files": {
     "geom": "plastic-pipe-stack-microwaves-geom.webp",
@@ -1832,7 +1877,7 @@
    },
    "status": "solved",
    "cells": 5952,
-   "solveMs": 992,
+   "solveMs": 849,
    "resultView": "default result view of the workbench"
   },
   "plate-cell-four-phases": {
@@ -2091,10 +2136,10 @@
    "resultView": "plot E_map (last physics of the coupling chain: ewg)"
   },
   "si-nanowire-scattering": {
-   "hash": "ac98ec8f1b19c26146efd562acac9cb9aa15a56af07d45200997329799466d49",
+   "hash": "62001f136f0d5d90ee036123849f99c35756632da7b3c16c375bf53333957e21",
    "materials": "",
-   "engine": "3dfbc218f3a3",
-   "date": "2026-12-26",
+   "engine": "03976beb0227",
+   "date": "2026-12-27",
    "files": {
     "geom": "si-nanowire-scattering-geom.webp",
     "mesh": "si-nanowire-scattering-mesh.webp",
@@ -2102,7 +2147,7 @@
    },
    "status": "solved",
    "cells": 15841,
-   "solveMs": 3199,
+   "solveMs": 6663,
    "resultView": "default result view of the workbench"
   },
   "si-rib-waveguide": {
@@ -2555,6 +2600,21 @@
    "solveMs": 767,
    "resultView": "1D plot B_axis (spec)"
   },
+  "slot-antenna-board": {
+   "hash": "644b38b4aac7d8873ca638eb5e74160deacf48741215828eab4958cbe6645055",
+   "materials": "",
+   "engine": "263c96c74a97",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "slot-antenna-board-geom.webp",
+    "mesh": "slot-antenna-board-mesh.webp",
+    "result": "slot-antenna-board-result.webp"
+   },
+   "status": "solved",
+   "cells": 19950,
+   "solveMs": 16585,
+   "resultView": "1D plot pattern (spec)"
+  },
   "slow-strip-guided-waves": {
    "hash": "763dbf156036fcb187c6877f35c55bc77037e16491e6df4ffbb30d0acb1df1d7",
    "materials": "",
@@ -2571,10 +2631,10 @@
    "resultView": "1D plot profile (spec)"
   },
   "sound-barrier-cylinder-rows": {
-   "hash": "3ea775749e37aa73718e8245df19ef8e493b3806b8013a7a132d354dc8be0fcb",
+   "hash": "d99b7639801623c793d888523bf2a3b68ea3a3c017b82120ec5c0821947f48a0",
    "materials": "",
-   "engine": "8e1790703771",
-   "date": "2026-12-26",
+   "engine": "03976beb0227",
+   "date": "2026-12-27",
    "files": {
     "geom": "sound-barrier-cylinder-rows-geom.webp",
     "mesh": "sound-barrier-cylinder-rows-mesh.webp",
@@ -2582,8 +2642,23 @@
    },
    "status": "solved",
    "cells": 84601,
-   "solveMs": 4344,
+   "solveMs": 4137,
    "resultView": "default result view of the workbench"
+  },
+  "star-coupler-100ghz": {
+   "hash": "dbbd67fb4bd445316dea479170b1acd5f06af25413dccc91e13f738950cbc83e",
+   "materials": "",
+   "engine": "47b617d382bf",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "star-coupler-100ghz-geom.webp",
+    "mesh": "star-coupler-100ghz-mesh.webp",
+    "result": "star-coupler-100ghz-result.webp"
+   },
+   "status": "solved",
+   "cells": 44262,
+   "solveMs": 66789,
+   "resultView": "plot field (first 3D plot group)"
   },
   "steel-bar-lengthwise": {
    "hash": "37931a64b12daa0335b273da65c50e71ed22d5cd4c566cc2edd6f441b9bd7512",

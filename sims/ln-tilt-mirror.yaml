@@ -3,12 +3,14 @@
 # Study tilt: the voltage of bender 2 is reversed against its mirror image, so both benders bend upwards; the slope at the end of their arms tilts the plate about y.
 # Study opposed: mirrored voltages. Bender 2 then bends down while bender 1 bends up (the crystal has no mirror plane across y), and the plate hardly moves.
 # Geometry and crystal cut are the author's own design.
-# Mesh: 81000 unknowns. With cells of 150 nm in the benders (217000 unknowns): height of the outer edge 5.76 instead of 5.80 nm, tilt 1.434 instead of 1.445 thousandths of a radian from edge to edge, resonances within 0.8 percent.
+# Mesh: 81000 unknowns. With cells of 150 nm in the benders (217000 unknowns): height of the outer edge 5.76 instead of 5.80 nm, tilt 1.434 instead of 1.445 thousandths of a radian from edge to edge.
+# Resonances are those with the piezoelectric coupling and all lines at 0 V. They still fall as the cells get smaller (lowest: 1.756, 1.748, 1.746 MHz with cells of 250, 150, 100 nm in the benders); extrapolated from finer meshes, the listed ones lie up to about 1.5 percent above the converged ones.
+# Other published constants of lithium niobate (sets warner1967 and smith_welsh1971 of materials/linbo3-congruent.yaml) move tilt and height of the outer edge by up to 1.0 percent and the resonances by up to 0.9 percent.
 # Checks of the solver on beams with closed form: packages/physics/test/piezo-bending.test.ts.
 schema: amp-spec/0
 id: ln-tilt-mirror
 title: Lithium niobate tilt mirror
-description: A 4 um plate held by two folded benders of 4 arms. At 1 V on both benders it tilts by 1.4 thousandths of a radian, its outer edge rises by 5.8 nm. With the voltage of one bender reversed they work against each other and the plate hardly moves. The lowest resonance is near 1.8 MHz. Small motions only; the plate has no reflecting layer, and the air, the stress of a real film and sloped side walls are left out.
+description: A 4 um plate held by two folded benders of 4 arms. At 1 V on both benders it tilts by 1.4 thousandths of a radian, its outer edge rises by 5.8 nm. With the voltage of one bender reversed they work against each other and the plate hardly moves. The lowest resonance, with all lines at 0 V and the piezoelectric coupling included, is near 1.75 MHz; the listed resonances lie up to about 1.5 percent too high on this mesh. Other published constants of lithium niobate change the tilt by 1 percent. Small motions only; the plate has no reflecting layer, and the air, the stress of a real film and sloped side walls are left out.
 params:
   L: {value: 4, unit: um, description: length of an arm between its corners}
   gap: {value: 150, unit: nm, description: gap between neighbouring arms}

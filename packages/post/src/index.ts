@@ -2,7 +2,7 @@
 // @amp/post: solution store, derived values, field evaluation at points, sampling for plots, CSV export (DevLog-010);
 // results kernels (DevLog-026): field expressions, datasets (steps, cut points, cut lines, 2D edges), evaluations.
 export { Locator, locatorFor, evaluateField, type Located } from './evaluate.ts';
-export { solvedCells, type SolvedCells, type SolvedOf } from './solved.ts';
+export { solvedCells, type SolvedCells, type SolvedOf, type SolvedUse } from './solved.ts';
 export { onSolvedSide, facetSides, notDefinedText } from './defined.ts';
 export { SolutionStore, rememberMesh, attachMesh, meshOf, fieldOf } from './store.ts';
 export { integrate, extrema } from './derived.ts';

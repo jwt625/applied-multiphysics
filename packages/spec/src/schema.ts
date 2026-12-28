@@ -563,6 +563,11 @@ export function schemaAt(reg: Registry, pointer: string, data?: unknown): { sche
   const json = z.toJSONSchema(s, { target: 'draft-2020-12', unrepresentable: 'any' }) as Record<string, unknown> & { $ref?: string; $defs?: Record<string, Record<string, unknown>> };
   // a sub-schema with its own id comes back as {$ref, $defs}: inline the referenced definition at the top
   const ref = typeof json.$ref === 'string' && json.$ref.startsWith('#/$defs/') ? json.$defs?.[json.$ref.slice(8)] : undefined;
-  if (ref) { const { $ref: _r, ...rest } = json; return { schema: s, json: { ...rest, ...ref } }; }
+  if (ref) {
+    const { $ref: at, $defs: defs = {}, ...rest } = json, name = at!.slice(8), { [name]: _own, ...others } = defs;
+    // its definition stays in the list only if something still points to it, so that no part is sent twice
+    const used = JSON.stringify([rest, others, ref]).includes(`"${at}"`);
+    return { schema: s, json: { ...rest, ...(used ? { $defs: defs } : Object.keys(others).length ? { $defs: others } : {}), ...ref } };
+  }
   return { schema: s, json };
 }
