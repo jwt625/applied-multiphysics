@@ -24,6 +24,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Force of a magnetic or electric field on a body, as a condition that only adds a result: in the plane per metre, along the axis of round models, and in 3D for electric fields. Checked against closed forms and against the change of energy with a small shift.
 - Permanent magnets: a condition with remanence and direction, for flat and round models, together with the permeability of the material. Checked against closed forms and against a current sheet with the same effect.
 - Fixed: the inductance matrix of round coils is also given when one of the coils carries no current.
+- New model: a round current loop beside a straight line, and their mutual inductance against the radius of the loop.
+- New model: six tubes inside each other, in turn permeable and field-expelling, that carry the field of a ring from one end to the other.
+- New model: a can of high permeability in three current rings: how much field comes in through its open end, and against the permeability of the metal.
 - Electrostatics: a crystal with two permittivities may lie in any direction in 3D bodies too; before, in 2D sections only.
 - Electrostatics: the potential can repeat between two opposite sides, so that one cell stands for an endless row, in 2D sections and in 3D. The force on a body counts across such a side.
 

@@ -1,0 +1,135 @@
+# Can of high permeability, closed at the top and open at the bottom, inside three current rings: how much field is left inside.
+# Dimensions, currents and permeability are the author's own design values; no alloy is named.
+# Mesh (own runs 2026-12-28): the field in the middle of the can is 3.242 uT on the mesh of this file, 3.228 uT on cells of half the size and 3.225 uT on a quarter.
+# Without the can the rings give 28.5 uT there. With the outer wall ten times further away they give 31.77 uT; the formula for rings in free space gives 31.78 uT.
+schema: amp-spec/0
+id: shield-can-three-rings
+title: Magnetic shield can
+description: "A can with walls of 1 mm and a permeability of 70000, open at the bottom, stands inside three rings that carry 1 A each. Field lines take the way through the wall, and what is left inside comes in through the open end: in the middle of the can the field is 3.2 instead of 28 uT, one ninth. Above a permeability of about 3000 a better metal hardly helps, because the opening sets the limit. Further in, the field falls by a factor of 2.7 every 12 mm."
+params:
+  a: {value: 30, unit: mm, description: "outer radius of the can"}
+  h: {value: 60, unit: mm, description: "height of the can"}
+  w: {value: 1, unit: mm, description: "thickness of wall and lid"}
+  mu: {value: 70000, range: [1, 100000], description: "relative permeability of the can"}
+  rl: {value: 40, unit: mm, description: "radius of the rings"}
+  rc: {value: 3, unit: mm, description: "radius of the wire of a ring"}
+  I: {value: 1, unit: A, description: "current in each ring"}
+  Rb: {value: 90, unit: mm, description: "radius of the outer wall"}
+  hb: {value: 180, unit: mm, description: "height of the space inside the outer wall"}
+  hc: {value: 0.5, unit: mm, description: "cell size in the can"}
+  ha: {value: 3, unit: mm, description: "largest cell size in the air"}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: box, type: rect, settings: {size: [Rb, hb], center: [Rb/2, h/2]}}
+    - {id: can, type: polygon, settings: {points: [[0 mm, h], [0 mm, h - w], [a - w, h - w], [a - w, 0 mm], [a, 0 mm], [a, h]]}}
+    - {id: ring1, type: circle, settings: {center: [rl, 0 mm], radius: rc}}
+    - {id: ring2, type: circle, settings: {center: [rl, h/2], radius: rc}}
+    - {id: ring3, type: circle, settings: {center: [rl, h], radius: rc}}
+    - {id: air, type: difference, settings: {base: box, tools: [can, ring1, ring2, ring3], keepTools: true}}
+materials:
+  - {id: air_mat, ref: materials/air, override: {mu_r: 1}, select: ['dom:air']}
+  - {id: metal, override: {mu_r: mu}, select: ['dom:can']}
+  - {id: copper, ref: materials/copper, T: 293.15 K, override: {mu_r: 1}, select: ['dom:ring1', 'dom:ring2', 'dom:ring3']}
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ['dom:air', 'dom:can', 'dom:ring1', 'dom:ring2', 'dom:ring3']
+    settings: {netCurrent: true}
+    bcs:
+      - {id: low, type: coil-current, label: "Ring at the open end", select: ['dom:ring1'], settings: {turns: 1, current: I}}
+      - {id: mid, type: coil-current, label: "Ring at half height", select: ['dom:ring2'], settings: {turns: 1, current: I}}
+      - {id: top, type: coil-current, label: "Ring at the lid", select: ['dom:ring3'], settings: {turns: 1, current: I}}
+      - {id: outer, type: magnetic-insulation, label: "Outer wall", select: ['bnd:box.right', 'bnd:box.top', 'bnd:box.bottom']}
+mesh:
+  size: {hmax: ha, grading: 0.25}
+  refine:
+    - {select: ['dom:can'], h: hc}
+    - {select: ['dom:ring1', 'dom:ring2', 'dom:ring3'], h: rc/3}
+studies:
+  - {id: std, type: stationary, label: "With the can", physics: [mf]}
+  - {id: point, type: stationary, label: "One point of the sweep", physics: [mf]}
+  - id: metals
+    type: parametric
+    label: "Permeability of the can"
+    physics: [mf]
+    settings:
+      study: point
+      sweep:
+        - {param: mu, values: [1, 3, 10, 30, 100, 300, 1000, 3000, 10000, 70000]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: sol_mu, type: solution, data: metals}
+    - {id: turned, type: revolve, label: "Can and rings, cut open", data: sol, start: 0 deg, sweep: 250 deg, layers: 72}
+    - {id: axis, type: cutline, label: "Axis", data: sol, from: [0 mm, h/2 - hb/2], to: [0 mm, h/2 + hb/2], n: 400}
+    - {id: axis_mu, type: cutline, label: "Axis", data: sol_mu, from: [0 mm, h/2 - hb/2], to: [0 mm, h/2 + hb/2], n: 400}
+    - {id: middle, type: cutpoint, label: "Middle and open end", data: sol, points: [[0 mm, h/2], [0 mm, 0 mm]]}
+    - {id: middle_mu, type: cutpoint, label: "Middle of the can", data: sol_mu, points: [[0 mm, h/2]]}
+  evaluations:
+    - id: ev
+      data: middle
+      items:
+        - {id: B_in, type: point, expr: mf.Bz, unit: uT, label: "field on the axis"}
+    - id: ev_mu
+      data: middle_mu
+      items:
+        - {id: B_mu, type: point, expr: mf.Bz, unit: uT, label: "field in the middle of the can"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_mu, from: ev_mu}
+  plots:
+    - id: map
+      type: plot2d
+      label: "Flux density"
+      data: sol
+      items:
+        - {id: map_b, type: surface, expr: mf.normB, unit: uT, log: true, range: {rule: manual, min: 0.3 uT, max: 3000 uT}}
+    - id: lines
+      type: plot2d
+      label: "Field lines"
+      data: sol
+      items:
+        - {id: lines_c, type: contour, expr: mf.A_phi*r, unit: nWb, levels: {count: 24}}
+    - id: on_axis
+      type: plot1d
+      label: "Field on the axis"
+      items:
+        - {id: on_axis_c, type: linegraph, data: axis, x: z, xunit: mm, expr: mf.Bz, unit: uT}
+    - id: on_axis_mu
+      type: plot1d
+      label: "Field on the axis for each permeability"
+      items:
+        - {id: on_axis_mu_c, type: linegraph, data: axis_mu, x: z, xunit: mm, expr: mf.Bz, unit: uT}
+    - id: against_mu
+      type: plot1d
+      label: "Field in the middle against permeability"
+      items:
+        - {id: against_mu_c, type: tablegraph, table: tbl_mu}
+    - id: body
+      type: plot3d
+      label: "Flux density in the metal"
+      data: turned
+      view: {show: ['dom:can', 'dom:ring1', 'dom:ring2', 'dom:ring3'], axes: false}
+      items:
+        - {id: body_b, type: surface, expr: mf.normB, unit: mT}
+provenance:
+  values:
+    params.a: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.mu: {basis: user, date: 2026-12-28, note: "design value of the author for a metal of very high permeability; constant, no named alloy"}
+    params.rl: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.rc: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.I: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.Rb: {basis: user, date: 2026-12-28, note: "modelling choice: the outer wall is close and lowers the field of the rings by about 10 %"}
+    params.hb: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.hc: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.ha: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.air_mat.override.mu_r: {basis: user, date: 2026-12-28, note: "value of vacuum"}
+    materials.copper.override.mu_r: {basis: user, date: 2026-12-28, note: "copper is taken as not magnetic"}
+assumptions:
+  - {text: "The permeability is constant: no saturation and no dependence on small fields. In the metal the flux density stays far below 1 T at these currents", paths: [materials.metal]}
+  - {text: "Each ring is one solid turn with direct current, so the current is a little denser on its inner side; a uniform current changes the field in the middle by 0.14 %", paths: [physics.mf.settings.netCurrent]}
+  - {text: "No field passes the outer wall, 90 mm from the axis", paths: [physics.mf.bcs.outer]}

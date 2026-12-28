@@ -1,0 +1,132 @@
+# Six thin tubes inside each other, in turn strongly permeable and almost without permeability, carry the field of a small ring from one end to the other.
+# Dimensions, current and permeabilities are the author's own design values.
+# Mesh (own runs 2026-12-28): the field at the far end is 71.08 uT on the mesh of this file and 71.06 uT on cells of half the size, at the near end 146.5 and 146.7 uT.
+# Without tubes and with the outer wall at 100 mm the field on the axis agrees with the formula for rings in free space to 0.01 %.
+schema: amp-spec/0
+id: magnetic-hose
+title: Magnetic hose
+description: "Six tubes, each 0.1 mm thick and 5 mm long, stand inside each other around an open bore. Three let field lines in easily (permeability 10000), three keep them out (0.0001), in turn. A ring with 1 A sits below one end. Along the tubes the field cannot spread sideways: at the far end of the bore 48 percent of the field at the near end is left, without the tubes 0.15 percent. Both kinds are needed: with the permeable tubes alone it is 4 percent, and with permeabilities of only 10 and 0.1 it is 3 percent."
+params:
+  p: {value: 4, range: [0, 6], description: "strength of the tubes: permeability 10^p and 10^-p in turn; 0 = no tubes"}
+  mu_f: {value: "10^p", description: "relative permeability of the tubes that let the field in"}
+  mu_s: {value: "10^(-p)", description: "relative permeability of the tubes that keep it out"}
+  tw: {value: 0.1, unit: mm, description: "thickness of a tube, and gap between two"}
+  len: {value: 5, unit: mm, description: "length of the tubes"}
+  r1: {value: 0.5, unit: mm, description: "middle radius of the first tube"}
+  ext: {value: 1, unit: mm, description: "length by which the fine cells of the bore go beyond the tubes"}
+  I: {value: 1, unit: A, description: "current in the ring"}
+  Rb: {value: 3, unit: mm, description: "radius of the outer wall"}
+  hb: {value: 10, unit: mm, description: "height of the space inside the outer wall"}
+  hw: {value: 0.05, unit: mm, description: "cell size in the tubes and the bore"}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: box, type: rect, settings: {size: [Rb, hb], center: [Rb/2, 0 mm]}}
+    - {id: t1, type: rect, settings: {size: [tw, len], center: [r1, 0 mm]}}
+    - {id: t2, type: rect, settings: {size: [tw, len], center: [r1 + 2*tw, 0 mm]}}
+    - {id: t3, type: rect, settings: {size: [tw, len], center: [r1 + 4*tw, 0 mm]}}
+    - {id: t4, type: rect, settings: {size: [tw, len], center: [r1 + 6*tw, 0 mm]}}
+    - {id: t5, type: rect, settings: {size: [tw, len], center: [r1 + 8*tw, 0 mm]}}
+    - {id: t6, type: rect, settings: {size: [tw, len], center: [r1 + 10*tw, 0 mm]}}
+    - {id: wall, type: rect, settings: {size: [11*tw, len], center: [r1 + 5*tw, 0 mm]}}
+    - {id: gaps, type: difference, settings: {base: wall, tools: [t1, t2, t3, t4, t5, t6], keepTools: true}}
+    - {id: bore, type: rect, settings: {size: [r1 - tw/2, len + 2*ext], center: [(r1 - tw/2)/2, 0 mm]}}
+    - {id: ring, type: rect, settings: {size: [0.5 mm, 0.5 mm], center: [1.25 mm, -len/2 - 0.45*ext]}}
+    - {id: air, type: difference, settings: {base: box, tools: [bore, gaps, t1, t2, t3, t4, t5, t6, ring], keepTools: true}}
+materials:
+  - {id: air_mat, ref: materials/air, override: {mu_r: 1}, select: ['dom:air', 'dom:bore', 'dom:gaps']}
+  - {id: copper, ref: materials/copper, T: 293.15 K, override: {mu_r: 1}, select: ['dom:ring']}
+  - {id: lets_in, override: {mu_r: mu_f}, select: ['dom:t2', 'dom:t4', 'dom:t6']}
+  - {id: keeps_out, override: {mu_r: mu_s}, select: ['dom:t1', 'dom:t3', 'dom:t5']}
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ['dom:air', 'dom:bore', 'dom:gaps', 'dom:ring', 'dom:t1', 'dom:t2', 'dom:t3', 'dom:t4', 'dom:t5', 'dom:t6']
+    settings: {netCurrent: true}
+    bcs:
+      - {id: source, type: coil-current, label: "Ring with current", select: ['dom:ring'], settings: {turns: 1, current: I}}
+      - {id: outer, type: magnetic-insulation, label: "Outer wall", select: ['bnd:box.right', 'bnd:box.top', 'bnd:box.bottom']}
+mesh:
+  size: {hmax: 0.4 mm, grading: 0.25}
+  refine:
+    - {select: ['dom:t1', 'dom:t2', 'dom:t3', 'dom:t4', 'dom:t5', 'dom:t6', 'dom:gaps', 'dom:bore'], h: hw}
+    - {select: ['dom:ring'], h: 0.1 mm}
+studies:
+  - {id: std, type: stationary, label: "With the tubes", physics: [mf]}
+  - {id: point, type: stationary, label: "One point of the sweep", physics: [mf]}
+  - id: strengths
+    type: parametric
+    label: "Strength of the tubes"
+    physics: [mf]
+    settings:
+      study: point
+      sweep:
+        - {param: p, values: [0, 1, 2, 3, 4]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: sol_p, type: solution, data: strengths}
+    - {id: turned, type: revolve, label: "Tubes and ring, cut open", data: sol, start: 0 deg, sweep: 250 deg, layers: 72}
+    - {id: axis_p, type: cutline, label: "Axis", data: sol_p, from: [0 mm, -hb/2], to: [0 mm, hb/2], n: 400}
+    - {id: ends, type: cutpoint, label: "Near end, middle and far end", data: sol, points: [[0 mm, -len/2], [0 mm, 0 mm], [0 mm, len/2]]}
+    - {id: far_p, type: cutpoint, label: "Far end", data: sol_p, points: [[0 mm, len/2]]}
+  evaluations:
+    - id: ev
+      data: ends
+      items:
+        - {id: B_axis, type: point, expr: mf.Bz, unit: uT, label: "field on the axis"}
+    - id: ev_p
+      data: far_p
+      items:
+        - {id: B_far, type: point, expr: mf.Bz, unit: uT, label: "field at the far end"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_p, from: ev_p}
+  plots:
+    - id: map
+      type: plot2d
+      label: "Flux density"
+      data: sol
+      items:
+        - {id: map_b, type: surface, expr: mf.normB, unit: uT, log: true, range: {rule: manual, min: 1 uT, max: 2000 uT}}
+    - id: lines
+      type: plot2d
+      label: "Field lines"
+      data: sol
+      items:
+        - {id: lines_c, type: contour, expr: mf.A_phi*r, unit: pWb, levels: {count: 24}}
+    - id: along
+      type: plot1d
+      label: "Field on the axis for each strength"
+      items:
+        - {id: along_c, type: linegraph, data: axis_p, x: z, xunit: mm, expr: mf.Bz, unit: uT}
+    - id: far_end
+      type: plot1d
+      label: "Field at the far end against the strength"
+      items:
+        - {id: far_end_c, type: tablegraph, table: tbl_p}
+    - id: body
+      type: plot3d
+      label: "Flux density in the tubes"
+      data: turned
+      view: {show: ['dom:t1', 'dom:t2', 'dom:t3', 'dom:t4', 'dom:t5', 'dom:t6', 'dom:ring'], axes: false}
+      items:
+        - {id: body_b, type: surface, expr: mf.normB, unit: mT}
+provenance:
+  values:
+    params.p: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.tw: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.len: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.ext: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.r1: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.I: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.Rb: {basis: user, date: 2026-12-28, note: "modelling choice: the outer wall is close to the tubes"}
+    params.hb: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.hw: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.air_mat.override.mu_r: {basis: user, date: 2026-12-28, note: "value of vacuum"}
+    materials.copper.override.mu_r: {basis: user, date: 2026-12-28, note: "copper is taken as not magnetic"}
+assumptions:
+  - {text: "The tubes that keep the field out stand for a superconductor, as a material of very small permeability. Lines through the bore may close outside; a real superconducting tube, cooled without field, would also keep the total flux in its bore at zero", paths: [materials.keeps_out]}
+  - {text: "Constant permeability, no saturation", paths: [materials.lets_in]}
+  - {text: "No field passes the outer wall, 3 mm from the axis", paths: [physics.mf.bcs.outer]}
