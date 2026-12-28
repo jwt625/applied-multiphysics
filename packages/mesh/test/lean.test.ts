@@ -121,3 +121,72 @@ test('a stack along y with leaning walls: same body turned, also after refinemen
   const st = cone(); st.maps = [{ plane: 1, label: 'film.top', x: [[0, 0.1 * um]] }];
   assert.throws(() => meshStack(st, { mesh2d: { hmax: 0.3 * um } }), /cannot be combined/);
 });
+
+test('elliptical hole in a beam with a wavy edge, periodic along the beam: volume of the parallel curves, wall places, partners, refinement', () => {
+  // half width w0 - A cos(2 pi x), hole of half axes a, b (um); every wall moves outwards by z tan(angle) below the upper face
+  const w0 = 0.45, A = 0.1, a = 0.3, b = 0.2, H = 0.3, t = Math.tan(11 * DEG), n = 32, last = 2 * n + 1, u = (v: number) => `${v} um`;
+  const top = Array.from({ length: n + 1 }, (_, i) => [u(-0.5 + i / n), u(w0 - A * Math.cos(2 * Math.PI * (-0.5 + i / n)))]), low = [...top].reverse().map(([x, y]) => [x, `-${y}`]);
+  const spec = (half: number[], rot = 0) => ({ schema: 'amp-spec/0', id: 't', geometry: { dim: 3, features: [
+    { id: 'cell', type: 'rect', settings: { size: [u(1), u(2)], center: [u(0), u(0)] } }, { id: 'out', type: 'polygon', settings: { points: [...top, ...low] } },
+    { id: 'hole', type: 'ellipse', settings: { center: [u(0), u(0)], semiAxes: half.map(u), rotation: `${rot} deg` } }, { id: 'beam', type: 'difference', settings: { base: 'out', tools: ['hole'] } },
+    { id: 'gap', type: 'difference', settings: { base: 'cell', tools: ['beam'], keepTools: true } },
+    { id: 's', type: 'extrude', settings: { layers: [{ id: 'low', thickness: u(0.2), sketch: ['cell'], nz: 1 }, { id: 'f', thickness: u(H), sketch: ['beam', 'gap'], nz: 2, slopes: [{ of: 'beam', angle: '11 deg', walls: ['bnd:hole.edge', ...Array.from({ length: last + 1 }, (_, i) => i).filter((i) => i !== n && i !== last).map((i) => `bnd:out.e${i}`)] }] }, { id: 'high', thickness: u(0.2), sketch: ['cell'], nz: 1 }] } },
+  ] }, physics: [{ id: 'e', type: 'elastic', select: ['dom:beam'], bcs: [{ id: 'px', type: 'periodic', select: [`bnd:out.e${n}`, `bnd:out.e${last}`, 'bnd:cell.left', 'bnd:cell.right'] }] }], mesh: { size: { hmax: u(0.2) } } });
+  // Steiner: a parallel curve at distance d adds (length) d + (total turning) d^2 / 2; the wavy edge turns by 0, the hole by -2 pi
+  let P = 0, L = 0; const N = 20000;
+  for (let i = 0; i < N; i++) { const f = (2 * Math.PI * (i + 0.5)) / N; P += (Math.hypot(a * Math.sin(f), b * Math.cos(f)) * 2 * Math.PI) / N; L += Math.hypot(1, 2 * Math.PI * A * Math.sin(f)) / N; }
+  const area = (d: number) => 2 * w0 + 2 * L * d - (Math.PI * a * b - P * d + Math.PI * d * d), vol = (1e-18 * H * (area(0) + 4 * area((H * t) / 2) + area(H * t))) / 6;
+  /** largest distance of the nodes of the hole's wall from where the slope puts them */
+  const miss = (m: Mesh, mids: boolean): number => {
+    let worst = 0; const nf = m.cells.type === 'tet10' ? 6 : 3;
+    m.facets.boundary.forEach((q, f) => { if (!m.entities.boundaries[q]!.id.startsWith('bnd:hole.edge')) return; for (let i = 0; i < (mids ? nf : 3); i++) {
+      const [x, y, z] = [0, 1, 2].map((d) => m.nodes[3 * m.facets.conn[nf * f + i]! + d]! / um) as [number, number, number];
+      let g = Math.atan2(y / b, x / a); // foot on the ellipse: (x - q) along the curve = 0
+      for (let k = 0; k < 40; k++) { const [s, c] = [Math.sin(g), Math.cos(g)], X = x - a * c, Y = y - b * s, F = -X * a * s + Y * b * c, D = -a * a * s * s - b * b * c * c - X * a * c - Y * b * s; g -= F / D; }
+      worst = Math.max(worst, Math.abs(Math.hypot(x - a * Math.cos(g), y - b * Math.sin(g)) - (0.2 + H - z) * t));
+    } });
+    return worst;
+  };
+  const m = meshFromSpec(spec([a, b]), { order: 2 }), { V } = measure(m);
+  assert.ok(rel(V['dom:beam.f']!, vol) < 5e-5, `volume ${rel(V['dom:beam.f']!, vol)}`);
+  assert.ok(miss(m, false) < 1e-9, `corners ${miss(m, false)} um`);
+  assert.ok(miss(m, true) < 1e-3, `middle nodes ${miss(m, true)} um`);
+  const side = (x: number) => { const l: number[][] = []; for (let v = 0; v < m.nodes.length / 3; v++) if (Math.abs(m.nodes[3 * v]! / um - x) < 1e-9) l.push([m.nodes[3 * v + 1]! / um, m.nodes[3 * v + 2]! / um]); return l.sort((p, q) => Math.round((p[1]! - q[1]!) * 1e7) || p[0]! - q[0]!); }, l = side(-0.5), r = side(0.5);
+  assert.ok(l.length > 20 && l.length === r.length); l.forEach((p, i) => assert.ok(Math.hypot(p[0]! - r[i]![0]!, p[1]! - r[i]![1]!) < 1e-9));
+  const one = meshFromSpec(spec([a, b]), { order: 1 }), fine = refineUniform(one, { project: stackProjector(one)!, quality: stackQuality });
+  assert.ok(miss(fine, false) < 1e-9, `refined ${miss(fine, false)} um`);
+  // turned by 90 degrees with the half axes exchanged: the same body
+  assert.ok(rel(measure(meshFromSpec(spec([b, a], 90), { order: 2 })).V['dom:beam.f']!, vol) < 5e-5);
+  assert.throws(() => meshFromSpec(spec([0.3, 0.1]), { order: 2 }), /smallest radius of curvature/);
+});
+
+test('walls between an outline and the same in proportion: volumes, straight lines between equal points, a round body from layers, refinement, refusals', () => {
+  // hole from half axes a, b above to p a, q b below; around it a cell whose sides follow a cylinder about x in four layers
+  const u = (v: number) => `${v} um`, a = 0.25, b = 0.4, p = 0.5, q = 0.7, H = 0.3, Y = 1, f = [1, 0.8, 0.45], z = [0.15, 0.6, 0.9], side = ['bnd:cell.top', 'bnd:cell.bottom'];
+  const spec = (o: { far?: number[]; layer?: object; slope?: object } = {}) => { const up = [0, 1].map((i) => ({ id: `u${i}`, thickness: u(z[i + 1]! - z[i]!), sketch: ['cell'], nz: 1, drawn: 'bottom', slopes: [{ of: 'cell', walls: side, scale: [1, f[i + 1]], drawnScale: [1, f[i]], ...(i ? o.layer : {}) }] }));
+    return { schema: 'amp-spec/0', id: 't', geometry: { dim: 3, features: [
+      { id: 'cell', type: 'rect', settings: { size: [u(1), u(2 * Y)], center: [u(0), u(0)] } }, { id: 'hole', type: 'ellipse', settings: { center: [u(0), u(0)], semiAxes: [u(a), u(b)] } }, { id: 'film', type: 'difference', settings: { base: 'cell', tools: ['hole'], keepTools: true } },
+      { id: 's', type: 'extrude', settings: { z0: u(-0.9), layers: [...up.map((L, i) => ({ ...L, id: `d${i}`, drawn: 'top' })).reverse(), { id: 'f', thickness: u(H), sketch: ['film', 'hole'], nz: 2, slopes: [{ of: 'film', walls: ['bnd:hole.edge'], scale: o.far ?? [p, q], ...o.slope }] }, ...up] } },
+    ] }, physics: [{ id: 'e', type: 'elastic', select: ['dom:s'], bcs: [{ id: 'px', type: 'periodic', select: ['bnd:cell.left', 'bnd:cell.right'] }] }], mesh: { size: { hmax: u(0.25) } } }; };
+  const m = meshFromSpec(spec(), { order: 2 }), { V } = measure(m), exact = 1e-18 * Math.PI * a * b * H * (1 / 3 + (p + q) / 6 + (p * q) / 3);
+  assert.ok(rel(V['dom:hole.f']!, exact) < 2e-4, `hole ${rel(V['dom:hole.f']!, exact)}`);
+  for (const i of [0, 1]) for (const s of ['u', 'd']) { const want = 1e-18 * (z[i + 1]! - z[i]!) * Y * (f[i]! + f[i + 1]!); assert.ok(rel(V[`dom:cell.${s}${i}`]!, want) < 1e-9, `${s}${i} ${V[`dom:cell.${s}${i}`]} ${want}`); }
+  /** corners of the wall: distance of ((x / (a s)), (y / (b t))) from the unit circle, s and t linear in the depth */
+  const miss = (g: Mesh): number => { let w = 0; const nf = g.cells.type === 'tet10' ? 6 : 3; g.facets.boundary.forEach((e, k) => { if (!g.entities.boundaries[e]!.id.startsWith('bnd:hole.edge')) return; for (let i = 0; i < 3; i++) { const [x, y, h] = [0, 1, 2].map((d) => g.nodes[3 * g.facets.conn[nf * k + i]! + d]! / um) as [number, number, number], r = (0.15 - h) / H; w = Math.max(w, Math.abs(Math.hypot(x / (a * (1 + r * (p - 1))), y / (b * (1 + r * (q - 1)))) - 1)); } }); return w; };
+  assert.ok(miss(m) < 1e-9, `${miss(m)}`);
+  const one = meshFromSpec(spec(), { order: 1 });
+  assert.ok(miss(refineUniform(one, { project: stackProjector(one)!, quality: stackQuality })) < 1e-9);
+  assert.throws(() => meshFromSpec(spec({ layer: { drawnScale: [1, 0.7] } }), { order: 2 }), /hold it at different places/);
+  assert.throws(() => meshFromSpec(spec({ slope: { angle: '10 deg' } }), { order: 2 }), /either angle or scale|either an angle or a scale/);
+  assert.throws(() => meshFromSpec(spec({ far: [0, 1] }), { order: 2 }), /above 0/);
+});
+
+test('a hole that closes to a narrow slit: cells turned over by its curve get straight sides, and the run is told', () => {
+  const um1 = (v: number) => `${v} um`, m = meshFromSpec({ schema: 'amp-spec/0', id: 't', geometry: { dim: 3, features: [
+    { id: 'cell', type: 'rect', settings: { size: [um1(1), um1(1.6)], center: [um1(0), um1(0)] } }, { id: 'hole', type: 'ellipse', settings: { center: [um1(0), um1(0)], semiAxes: [um1(0.22), um1(0.5)] } }, { id: 'film', type: 'difference', settings: { base: 'cell', tools: ['hole'], keepTools: true } },
+    { id: 's', type: 'extrude', settings: { layers: [{ id: 'low', thickness: um1(0.3), sketch: ['cell'], nz: 1 }, { id: 'f', thickness: um1(0.3), sketch: ['film', 'hole'], nz: 1, slopes: [{ of: 'film', walls: ['bnd:hole.edge'], scale: [0.2, 0.6] }] }] } },
+  ] }, physics: [{ id: 'e', type: 'elastic', select: ['dom:s'] }], mesh: { size: { hmax: um1(0.4) } } }, { order: 2 });
+  measure(m);   // asserts that no cell is turned over
+  assert.ok(m.warnings?.some((w) => w.includes('turned over by its curve')), `${m.warnings}`);
+  assert.ok(rel(measure(m).V['dom:hole.f']!, 1e-18 * Math.PI * 0.22 * 0.5 * 0.3 * (1 / 3 + 0.8 / 6 + 0.12 / 3)) < 2e-2);
+});

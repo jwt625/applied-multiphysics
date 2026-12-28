@@ -65,7 +65,7 @@ export interface OpMeta { actor: Actor; reason?: string; ts?: string }
 export type Effect = 'applied' | 'undone' | 'reverted';
 
 export interface ApplyOptions {
-  /** Merge into the head op when it is an edit by the same actor replacing the same single path within windowMs. */
+  /** Merge into the head op when it is an edit by the same actor replacing the values at the same paths within windowMs. */
   coalesce?: { windowMs: number };
 }
 
@@ -231,8 +231,12 @@ export async function createOpLog(text: string, opts: OpLogOptions = {}): Promis
   return wrap(newInternal(text, data, genesis.specHash, genesis.hash), genesis, opts);
 }
 
-/** The one value a patch replaces. What it says besides about where values come from (provenance) goes with that value. */
-const singleReplacePath = (p: readonly JsonPatchOp[]): string | null => (p[0]?.op === 'replace' && p.slice(1).every((o) => o.path === '/provenance' || o.path.startsWith('/provenance/')) ? p[0].path : null);
+/** The values a patch replaces, as one key: one for a slider, two for a handle that moves in the plane or keeps the other
+ *  end in place. What the patch says besides about where values come from (provenance) goes with those values. */
+const replacedPaths = (p: readonly JsonPatchOp[]): string | null => {
+  const rest = p.filter((o) => !(o.path === '/provenance' || o.path.startsWith('/provenance/')));
+  return rest.length && p[0]!.op === 'replace' && rest.every((o) => o.op === 'replace') ? rest.map((o) => o.path).join('\n') : null;
+};
 
 function wrap(st: Internal, genesis: Genesis, opts: OpLogOptions): OpLog {
   const validate = makeValidator(opts);
@@ -286,8 +290,8 @@ function wrap(st: Internal, genesis: Genesis, opts: OpLogOptions): OpLog {
   function coalescible(patch: JsonPatchOp[], meta: OpMeta, windowMs: number, ts: string): Operation | null {
     const last = st.ops.at(-1);
     if (!last || last.kind !== 'edit' || last.actor !== meta.actor || st.undo.at(-1) !== last.seq) return null;
-    const p = singleReplacePath(patch);
-    if (!p || p !== singleReplacePath(last.patch)) return null;
+    const p = replacedPaths(patch);
+    if (!p || p !== replacedPaths(last.patch)) return null;
     const dt = Date.parse(ts) - Date.parse(last.ts);
     return Number.isFinite(dt) && dt >= 0 && dt <= windowMs ? last : null;
   }

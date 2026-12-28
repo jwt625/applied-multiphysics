@@ -252,6 +252,18 @@ test('v1 coalescing: a slider drag becomes one op; other paths, actors or a paus
   assert.ok((await replayJSONL(log.toJSONL())).ok);
 });
 
+test('coalescing: a handle that sets two values is one op and one undo; another set of values starts a new op', async () => {
+  const log = await createOpLog(KIRSCH, { clock: () => '2026-11-06T15:00:00.000-08:00' }), step = (D: number, W: number) => [{ op: 'replace' as const, path: '/params/D/value', value: D }, { op: 'replace' as const, path: '/params/W/value', value: W }];
+  for (let i = 0; i < 20; i++) await log.apply(step(2 + i * 0.1, 210 + i), user, { coalesce: { windowMs: 60000 } });
+  assert.equal(log.ops.length, 1);
+  assert.equal(log.ops[0]!.coalesced, 20);
+  await log.apply(step(3, 200).slice(0, 1), user, { coalesce: { windowMs: 60000 } });
+  assert.equal(log.ops.length, 2);
+  await log.undo(user); await log.undo(user);
+  assert.equal(log.text, KIRSCH);
+  assert.ok((await replayJSONL(log.toJSONL())).ok);
+});
+
 test('malformed patches get readable errors; forbidden keys are refused in pointers and values', async () => {
   const log = await createOpLog(KIRSCH, { clock });
   await assert.rejects(log.apply([{ op: 'add', path: '/x' } as never], user), /malformed patch: op 0: missing required key 'value'/);

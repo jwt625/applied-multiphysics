@@ -35,9 +35,12 @@ const layerSchema = z.strictObject({
   dz: quantity('m', POS).optional(),
   slopes: z.array(z.strictObject({
     of: nodeId.meta({ description: 'The part of this layer whose walls lean: a 2D feature of the sketch' }),
-    angle: quantity('1').meta({ description: 'Angle of the walls from the vertical, for example 15 deg; the part grows away from the plane where the sketch is drawn, with a negative angle it shrinks' }),
+    angle: quantity('1').optional().meta({ description: 'Angle of the walls from the vertical, for example 15 deg; the part grows away from the plane where the sketch is drawn, with a negative angle it shrinks. Or give scale' }),
+    scale: vector('1', 2).optional().meta({ description: 'Instead of an angle: the outline at the far side of the layer is the drawn one with x and y multiplied by these factors about center, and straight lines join equal points of the two outlines. A mask that shrinks in proportion, or a hole whose two ellipses are both known' }),
+    drawnScale: vector('1', 2).optional().meta({ description: 'With scale: factors of the outline at the drawn side of the layer itself, default 1 and 1. Lets several layers with one sketch follow a curved wall' }),
+    center: vector('m', 2).optional().meta({ description: 'With scale: the point that stays in place, default the origin' }),
     walls: z.array(z.string()).min(1).optional().meta({ description: 'Walls of the part that lean, as boundaries of the sketch; default all of them' }),
-  })).min(1).optional().meta({ description: 'Walls that lean, as etching leaves them; without it every wall is upright' }),
+  }).superRefine((s, c) => { if ((s.angle === undefined) === (s.scale === undefined)) c.addIssue({ code: 'custom', message: 'give either angle or scale' }); if (s.scale === undefined && (s.center !== undefined || s.drawnScale !== undefined)) c.addIssue({ code: 'custom', message: 'center and drawnScale belong to scale' }); })).min(1).optional().meta({ description: 'Walls that lean, as etching leaves them; without it every wall is upright' }),
   drawn: z.enum(['top', 'bottom']).optional().meta({ description: 'Side of the layer at which the sketch is the outline, for layers with leaning walls; default top' }),
 });
 const pairs = z.array(vector('m', 2)).min(1);
@@ -221,7 +224,8 @@ function sketchFeatures(features: FeatureNodeLike[], ids: readonly string[], who
 
 /** extrude node -> Stack: each layer's sketch = the listed 2D features and their transitive inputs, in spec order. */
 export function stackFromSpec(features: FeatureNodeLike[], ext: FeatureNodeLike, R: Resolver): Stack {
-  const set = (ext.settings ?? {}) as { z0?: unknown; axis?: 'x' | 'y' | 'z'; map?: Array<{ at: string; x?: unknown[]; y?: unknown[]; z?: unknown[] }>; layers: Array<{ id?: string; z0?: unknown; thickness: unknown; sketch: string[]; nz?: number; dz?: unknown; slopes?: Array<{ of: string; angle: unknown; walls?: string[] }>; drawn?: 'top' | 'bottom' }> };
+  const set = (ext.settings ?? {}) as { z0?: unknown; axis?: 'x' | 'y' | 'z'; map?: Array<{ at: string; x?: unknown[]; y?: unknown[]; z?: unknown[] }>; layers: Array<{ id?: string; z0?: unknown; thickness: unknown; sketch: string[]; nz?: number; dz?: unknown; slopes?: Array<{ of: string; angle?: unknown; scale?: unknown[]; drawnScale?: unknown[]; center?: unknown[]; walls?: string[] }>; drawn?: 'top' | 'bottom' }> };
+  const two = (v: unknown[]): [number, number] => [R.q(v[0]), R.q(v[1])];
   const layers = set.layers.map((L) => {
     const sk = sketchFeatures(features, L.sketch, `extrude ${ext.id}`, R);
     const out: Parameters<typeof buildStack>[0]['layers'][number] = { ...FRESH, thickness: R.q(L.thickness), features: sk };
@@ -229,7 +233,7 @@ export function stackFromSpec(features: FeatureNodeLike[], ext: FeatureNodeLike,
     if (L.z0 !== undefined) out.z0 = R.q(L.z0);
     if (L.nz !== undefined) out.nz = L.nz;
     if (L.dz !== undefined) out.dz = R.q(L.dz);
-    if (L.slopes) out.slopes = L.slopes.map((s) => ({ ...FRESH, of: s.of, angle: R.q(s.angle), ...(s.walls ? { walls: s.walls } : {}) }));
+    if (L.slopes) out.slopes = L.slopes.map((s) => ({ ...FRESH, of: s.of, ...(s.scale ? { scale: two(s.scale), ...(s.drawnScale ? { drawnScale: two(s.drawnScale) } : {}), ...(s.center ? { center: two(s.center) } : {}) } : {}), ...(s.angle !== undefined ? { angle: R.q(s.angle) } : {}), ...(s.walls ? { walls: s.walls } : {}) }));
     if (L.drawn !== undefined) out.drawn = L.drawn;
     return out;
   });

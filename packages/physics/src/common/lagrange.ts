@@ -156,7 +156,7 @@ export function physGrad(t: ShapeTable, q: number, X: Float64Array, dim: number,
       a += X[2 * i]! * gx; b += X[2 * i]! * gy; c += X[2 * i + 1]! * gx; d += X[2 * i + 1]! * gy;
     }
     const det = a * d - b * c;
-    if (!(det > 0)) throw new Error(`physGrad: non-positive Jacobian ${det}`);
+    if (!(det > 0)) throw new Error(`physGrad: non-positive Jacobian ${det}: a mesh cell is turned over`);
     // grad N = J^-T dN/dxi
     for (let i = 0; i < nn; i++) {
       const gx = t.dN[off + 2 * i]!, gy = t.dN[off + 2 * i + 1]!;
@@ -171,7 +171,7 @@ export function physGrad(t: ShapeTable, q: number, X: Float64Array, dim: number,
     const [a, b, c, d, e, f, g, h, k] = J as [number, number, number, number, number, number, number, number, number];
     const A = e * k - f * h, B = -(d * k - f * g), C = d * h - e * g;
     const det = a * A + b * B + c * C;
-    if (!(det > 0)) throw new Error(`physGrad: non-positive Jacobian ${det}`);
+    if (!(det > 0)) throw new Error(`physGrad: non-positive Jacobian ${det}: a mesh cell is turned over`);
     // inverse of J (row-major) ; grad N = J^-T dN
     const inv = [A / det, -(b * k - c * h) / det, (b * f - c * e) / det, B / det, (a * k - c * g) / det, -(a * f - c * d) / det, C / det, -(a * h - b * g) / det, (a * e - b * d) / det];
     for (let i = 0; i < nn; i++) {

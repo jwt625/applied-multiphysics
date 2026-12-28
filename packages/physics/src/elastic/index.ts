@@ -581,8 +581,8 @@ export function refuseUnusedStiffness(ctx: RunContext): void {
 
 /** Periodic conditions of the solid, with the wavevector component of each. */
 export const periodicOf = (ctx: Pick<RunContext, 'spec' | 'physicsId'>): SolidPeriodic[] => bcsOf(ctx.spec, ctx.physicsId).filter((b) => b.type === 'periodic').map((b) => {
-  const { k, m, uniform } = (b.settings ?? {}) as { k?: unknown; m?: unknown; uniform?: boolean };
-  return { id: b.id, select: b.select, ...(k !== undefined ? { k: q(ctx.spec, k, `${b.id}.k`) } : {}), ...(m !== undefined ? { m: q(ctx.spec, m, `${b.id}.m`) } : {}), ...(uniform ? { uniform } : {}) };
+  const { k, m, uniform, potential } = (b.settings ?? {}) as { k?: unknown; m?: unknown; uniform?: boolean; potential?: string };
+  return { id: b.id, select: b.select, ...(k !== undefined ? { k: q(ctx.spec, k, `${b.id}.k`) } : {}), ...(m !== undefined ? { m: q(ctx.spec, m, `${b.id}.m`) } : {}), ...(uniform ? { uniform } : {}), ...(potential === 'open' ? { openPotential: true } : {}) };
 });
 
 const layerStudy = (type: string): string => `an absorbing layer (pml) of a solid belongs to frequency studies, and to eigen studies with a piezoelectric coupling; ${/^[aeiou]/.test(type) ? 'an' : 'a'} ${type} study would ignore it`;
