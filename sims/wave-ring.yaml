@@ -131,10 +131,11 @@ mesh:
     - {select: ['bnd:arm.e3', 'bnd:arm.e7', 'bnd:arm.e11', 'bnd:arm.e15', 'bnd:arm.e19', 'bnd:arm.e23', 'bnd:arm.e27', 'bnd:arm.e31', 'bnd:arm.e35', 'bnd:arm.e41', 'bnd:arm.e45', 'bnd:arm.e49', 'bnd:arm.e53', 'bnd:arm.e57', 'bnd:arm.e61', 'bnd:arm.e65', 'bnd:arm.e69', 'bnd:arm.e73'], h: 0.8 mm}
 studies:
   - {id: one, type: eigen, physics: [solid], settings: {nModes: 6}}
+  - {id: each_point, type: eigen, label: "step of the sweep", physics: [solid], settings: {nModes: 6}}
   - id: numbers
     type: parametric
     physics: [solid]
-    settings: {study: one, sweep: [{param: m, values: [12, 10, 8, 6, 5, 4, 3]}]}
+    settings: {study: each_point, sweep: [{param: m, values: [12, 10, 8, 6, 5, 4, 3]}]}
 results:
   datasets:
     - {id: sol, type: solution, data: one}

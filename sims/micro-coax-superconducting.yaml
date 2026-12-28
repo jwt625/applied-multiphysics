@@ -31,11 +31,12 @@ mesh:
   size: {hmax: (b - a)/3}
 studies:
   - {id: std, type: stationary, physics: [mf]}
+  - {id: each_point, type: stationary, label: "step of the sweep", physics: [mf]}
   - id: depths
     type: parametric
     physics: [mf]
     settings:
-      study: std
+      study: each_point
       sweep:
         - {param: lam, values: [0.025 um, 0.05 um, 0.1 um, 0.2 um, 0.4 um, 0.8 um, 1.6 um]}
 results:

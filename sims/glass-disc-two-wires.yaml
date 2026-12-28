@@ -62,12 +62,13 @@ mesh:
 studies:
   - {id: directions, type: frequency, label: 13 directions, physics: [turn], settings: {wavelengths: ["lam"]}}
   - {id: straight, type: frequency, label: one direction, physics: [one], settings: {wavelengths: ["lam"]}}
+  - {id: each_point, type: frequency, label: "step of the sweep", physics: [one], settings: {wavelengths: ["lam"]}}
   - id: glass_or_not
     type: parametric
     label: without and with the disc
     physics: [one]
     settings:
-      study: straight
+      study: each_point
       sweep:
         - {param: nd, values: [1, "n_glass"]}
 results:

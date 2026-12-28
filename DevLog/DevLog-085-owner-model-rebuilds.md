@@ -13,15 +13,15 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
-State of 0.2.17, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
+State of 0.2.18, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
 Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
 
 | | Targets |
 |---|---|
-| All targets | 100: rows 1 to 28 here, 29 to 100 below |
-| Released in full | 25, as 34 models |
-| Released in part | 2 (rows 19 and 26), as 2 models |
-| In work, nothing released | 1 (row 27) |
+| All targets | 100: 1 to 28 and the released ones of 29 to 100 here, the others below |
+| Released in full | 31, as 40 models |
+| Released in part | 3 (rows 19, 26 and 27), as 3 models |
+| In work, nothing released | 6 (32 to 36 and 39) |
 
 | # | Target | Models on the site | Since | Compared | Accuracy | Left to do |
 |---|---|---|---|---|---|---|
@@ -51,26 +51,26 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 24 | Folded bender and tilt mirror | ln-folded-bender, ln-tilt-mirror | 0.2.13 | mirror; bender: resonances only | 3 within 1 %; 4 within 10 % | bender: movement, charge and signs not compared |
 | 25 | Fibre with a weight against vibration | fibre-vibration-weight | 0.2.14 | yes | 1 within 0.1 %; 1 within 1 %; 2 within 10 % | |
 | 26 | Silicon crystal cavity for millimetre waves | silicon-beam-crystal-cell (one cell) | 0.2.14 | cell | 2 within 0.1 % | whole cavity: about 8 GB (estimate), more than a page can use |
-| 27 | Lithium niobate mirror cell and nanobeam | none | | mirror cell, before its release | none | mirror cell: model in work; nanobeam not started |
+| 27 | Lithium niobate mirror cell and nanobeam | ln-beam-light-and-motion (one cell) | 0.2.18 | cell | comparison done, levels follow | nanobeam not started |
 | 28 | Lithium niobate plate in water | ln-plate-in-water | 0.2.15 | yes | 3 within 10 %; 1 further off | |
+| 29 | Coaxial post that feeds a flat round guide | coax-to-round-flat-guide | 0.2.18 | yes | 2 within 0.1 %; 1 within 10 % | |
+| 30 | Flat microwave guide with a tube through it | flat-guide-round-tube | 0.2.18 | yes | 2 within 1 %; 2 within 10 % | |
+| 31 | Slanted, coated end of a waveguide | slanted-guide-end | 0.2.18 | yes | 2 within 0.1 %; 1 within 1 %; 1 further off | finer cells in the published model |
+| 37 | Three parallel wires as a guide at very high frequency | three-wires-in-tube | 0.2.18 | yes | 1 within 0.1 %; 2 within 1 % | |
+| 38 | Two unlike silicon guides side by side, avoided crossing | silicon-unlike-guides | 0.2.18 | yes | 2 within 0.1 %; 1 within 1 %; 1 within 10 % | |
+| 40 | Wave billiard: polygon with a round hole, many modes | wave-billiard-triangle | 0.2.18 | yes | 2 within 0.1 %; 2 within 1 % | |
 
 ### Targets 29 to 100 (added 2026-12-28)
-Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from the inventory: each is a device or question of its own, none exists on the site yet. None is started. Engine work was read in the code of 0.2.15, not tried; "to be checked" = not settled by reading. Effort is engine work plus model. A target moves to the table above when its model is released.
+Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from the inventory: each is a device or question of its own, none existed on the site then. Targets that are released stand in the table above. Engine work was read in the code of 0.2.15, not tried; "to be checked" = not settled by reading. Effort is engine work plus model. A target moves to the table above when its model is released.
 
 | # | Target | Physics | Engine work | Effort | Wave |
 |---|---|---|---|---|---|
-| 29 | Coaxial post that feeds a flat round guide | RF and microwave | none expected: coaxial port and open rim exist | S | 4 |
-| 30 | Flat microwave guide with a tube through it | RF and microwave | none expected | S | 4 |
-| 31 | Slanted, coated end of a waveguide | Optics | none for the main file; far field behind a port-driven guide only for the variant with a round air side | S | 4 |
 | 32 | Acoustic lens from sapphire into water | Acoustics | round open face next to a solid in 2D and graded complex density are missing: use absorbing layers | S | 4 |
 | 33 | Flexure gripper cut from acrylic sheet | Solids | none expected | S | 4 |
 | 34 | Aluminium strips on sapphire driven along the normal, sound waves | Solids | none expected | S | 4 |
 | 35 | Clamped lithium niobate drum | Piezoelectric | none expected | S | 4 |
 | 36 | Periodically poled lithium niobate sound guide | Piezoelectric | none expected: signed crystal axes per material exist | S | 4 |
-| 37 | Three parallel wires as a guide at very high frequency | RF and microwave | none expected; three waves of equal index must be compared as a set | S | 4 |
-| 38 | Two unlike silicon guides side by side, avoided crossing | Optics | following a mode through a sweep (to be checked) | S | 4 |
 | 39 | Lithium niobate plate on thin tethers, heated | Heat | none expected | S | 4 |
-| 40 | Wave billiard: polygon with a round hole, many modes | Quantum and free equations | plot of level spacings; the equation itself is the same as closed sound with zero pressure | S | 4 |
 | 41 | Modes of an empty metal box, size of a microwave oven | RF and microwave | none expected | S | 5 |
 | 42 | Quarter-wave coaxial cavity with a sapphire rod | RF and microwave | none for a lossless cavity; graded absorber at the open end, use an absorbing layer | S | 5 |
 | 43 | Cavity made of overlapping drilled holes | RF and microwave | crossing cylinders in 3D geometry; ends closed and no wall loss in the tree | M | 5 |
@@ -271,6 +271,11 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 12:35 PST: long checks of 0.2.17 after the release: suite 1833 tests with 0 failed, regression 11 repeated with 0 moved, 20 of 20 landing pictures come out of their link, 220 models in the browser: 200 pass, 17 with a warning, 3 failed. Two of the three open on a colour map since 0.2.17, which the check did not know; the pages are right, the check is extended. The film resonator took 2324 MB on the loaded machine, 1626 MB alone (1322 and 1706 MB in the releases before): watched.
 - 12:18 PST: merged PR 79: two models of wave 4, chaotic billiard (target 40) and two unlike silicon guides (target 38), with a plot of mode spacings.
 - 12:34 PST: targets 29, 30, 31, 37, 38 and 40 compared locally, before levels are published. No rated quantity is further off than 10 %. For the slanted guide end the port of the other calculation sends higher modes back; it is rated with that port condition. Six files were copied read-only and their copies deleted by name.
+- 12:53 PST: merged PR 84 and 86: four models of wave 4 (coaxial feed, crossed guides, slanted guide end, three wires). The second lane of wave 4 (39, 34, 35, 36, 33, 32) runs since 12:39.
+- 13:01 PST: horn at 4 GHz with finer cells at the feed and two layers of cells in the board: the reflection moves towards the earlier calculation and closes about a quarter of the gap; the rest is open. Slot and bow-tie antennas are tested the same way.
+- 13:01 PST: comparison build of the tapered-slot antenna frozen.
+- 13:02 PST: levels of the six wave 4 models merged (PR 88). One is further off than 10 %: the shares of power at the slanted end, because of the coarse cells of the published model; finer cells follow.
+- 13:03 PST: release 0.2.18 prepared. It carries the examples that open at their own values (PR 89) and the lithium niobate beam cell (PR 87).
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -292,6 +297,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 10:36 PST, 2026-12-28 | 23.3 | 11.2M | 90.8M | 1905M |
 | 11:16 PST, 2026-12-28 | 24.0 | 11.7M | 95.1M | 1995M |
 | 12:00 PST, 2026-12-28 | 24.7 | 11.9M | 97.2M | 2029M |
+| 13:03 PST, 2026-12-28 | 25.8 | 12.1M | 101.2M | 2101M |
 
 ### Estimate for all 100 targets (2026-12-28 10:36 PST)
 An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.

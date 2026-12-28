@@ -65,11 +65,12 @@ mesh:
     - {select: ["dom:core", "dom:bus_l", "dom:bus_r", "dom:drop_l", "dom:drop_r"], h: "hc"}
 studies:
   - {id: s, type: frequency, physics: [w], settings: {wavelengths: ["lam"]}}
+  - {id: each_point, type: frequency, label: "step of the sweep", physics: [w], settings: {wavelengths: ["lam"]}}
   - id: sweep
     type: parametric
     physics: [w]
     settings:
-      study: s
+      study: each_point
       sweep:
         - {param: lam, values: ["1.52900 um", "1.52914 um", "1.52928 um", "1.52942 um", "1.52956 um", "1.52970 um", "1.52984 um", "1.52998 um", "1.53012 um", "1.53026 um", "1.53040 um", "1.53054 um", "1.53068 um", "1.53082 um", "1.53096 um", "1.53110 um", "1.53124 um", "1.53138 um", "1.53152 um", "1.53166 um", "1.53180 um"]}
 results:
