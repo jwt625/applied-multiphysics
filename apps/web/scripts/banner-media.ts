@@ -14,7 +14,7 @@
 //   phase: one period of a complex field, by the phase slider of the view; points: solved points of a sweep; turn: a steady
 //     field, the camera swings and comes back.
 //   mesh: the mesh a model was solved on, hidden lines removed, the camera swings and comes back.
-// Usage: nice -n 10 node --max-old-space-size=1536 scripts/banner-media.ts [--only id1,id2] [--part values,mode,...,mesh] [--port 47873]
+// Usage: nice -n 10 node --max-old-space-size=1536 scripts/banner-media.ts [--only id1,id2] [--part values,mode,...,mesh] [--port 47873] [--build dir]
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, readdir, stat, unlink, writeFile, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -61,7 +61,7 @@ type Sess = { status: string; error: string; reasons: string[]; study: string | 
 type Win = { __ampWorkbench: { session: Sess; showPlot(id: string): { ok: boolean; message?: string }; setMode(m: string): void }; keep: { mesh: Mesh; quality: Float64Array; sol: Sess['solution'] } };
 
 const browser = await chromium.launch({ executablePath: SHELL, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const server = spawn(process.execPath, [join(app, 'scripts/serve.ts'), join(app, 'build'), String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
+const server = spawn(process.execPath, [join(app, 'scripts/serve.ts'), arg('--build') ?? join(app, 'build'), String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((r) => server.stdout.once('data', r));
 
 // WebP is written by the browser: not every ffmpeg has it

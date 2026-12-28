@@ -60,7 +60,7 @@
 {#if shown.file.marks}<div class="mark mono">{shown.file.marks[part]}</div>{/if}
 {#if shown.file.scale}
 	{@const c = shown.file.scale}
-	<div class="scale" role="img" aria-label="{c.label}, {fmt(c.min)} to {fmt(c.max)} {c.unit}"><span>{c.label}</span><span class="mono">{fmt(c.min)}</span><i style="background: linear-gradient(to right, {c.stops})"></i><span class="mono">{fmt(c.max)} {c.unit}</span></div>
+	<div class="scale" role="img" aria-label="{c.label}, {fmt(c.min, 4)} to {fmt(c.max, 4)} {c.unit}"><span>{c.label}</span><span class="mono">{fmt(c.min, 4)}</span><i style="background: linear-gradient(to right, {c.stops})"></i><span class="mono">{fmt(c.max, 4)} {c.unit}</span></div>
 {/if}
 
 <style>
