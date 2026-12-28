@@ -1515,6 +1515,9 @@
 	const arrAsk = $derived(!dirs || (arrUser ? !arrUser.on : !arrModel || mode === 'mesh') ? null : { copies: arrUser?.counts ?? arrModel!.copies, phase: arrUser?.phase ?? arrModel!.phase, k: arrModel?.k ?? null, offsets: arrModel?.offsets ?? null });
 	const arrBuilt = $derived.by((): Cells | { error: string } | null => {
 		if (!arrAsk || !mesh || rev || alt) return null;
+		// copies that overlap on this mesh are listed under Messages and not drawn
+		const no = arrNode && arrAsk.offsets ? s.issues.find((i) => i.code === 'dataset_mesh' && i.pointer === `/results/datasets/${datasets.indexOf(arrNode)}`) : undefined;
+		if (no) return { error: no.message };
 		const res = mode === 'results' && sol && field && drawable;
 		return arrayCells(arrAsk, periods, mesh, res ? sol : null, res ? field : null, res ? wv : null);
 	});
