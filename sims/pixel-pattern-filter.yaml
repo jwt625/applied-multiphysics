@@ -127,5 +127,5 @@ assumptions:
   - {text: "The other faces are open with a simple first-order condition, 2.5 mm above the board and 3 mm from the middle. More space all around changes S11 and S21 by less than 0.02", paths: [geometry.features, physics.em.bcs]}
   - {text: "Each port is a sheet of 50 ohm between strip and ground at the end of a feed, 3 mm from the middle; the feeds are part of S", paths: [physics.em.bcs]}
   - {text: "Pixels that touch only at a corner are joined through that point. With a gap there it is another device: S21 falls by more than 50 dB in the pass band. A bridge of 0.0125 mm changes S11 by up to 0.02 and S21 by up to 0.03", paths: [geometry.features]}
-  - {text: "Mesh: S11 differs by up to 0.059 and S21 by up to 0.030 from a mesh with 4 times the unknowns. With the error left there and the open space, 0.14 and 0.10. The lowest points of S21 lie at 17.29 GHz (-0.05, +0.27) and 22.60 GHz (+-0.10)", paths: [mesh]}
+  - {text: "Mesh: S11 differs by up to 0.059 and S21 by up to 0.030 from a mesh with 4 times the unknowns. With the error left there and the open space, 0.14 and 0.10. The lowest points of S21 lie at 17.29 GHz (-0.05, +0.27) and 22.60 GHz (+-0.10). The run warns of a step in the height of the air cells; its effect is part of these numbers", paths: [mesh]}
 missing: []

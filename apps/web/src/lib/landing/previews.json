@@ -1926,9 +1926,9 @@
    "resultView": "default result view of the workbench"
   },
   "pixel-pattern-filter": {
-   "hash": "e41f3816d2c440af3ce7d96d6ed7ca311f9fc038ff3809b6b64c524cd4fae093",
+   "hash": "f630871bfa8f6de5f60b6de0638510d3abd07aa3c90ef42041a85b5e2429d05c",
    "materials": "",
-   "engine": "5c8bfaba4bab",
+   "engine": "02fbe78caf0c",
    "date": "2026-12-28",
    "files": {
     "geom": "pixel-pattern-filter-geom.webp",
@@ -1937,7 +1937,7 @@
    },
    "status": "solved",
    "cells": 35580,
-   "solveMs": 21065,
+   "solveMs": 20642,
    "resultView": "plot field (first 3D plot group)"
   },
   "plastic-pipe-stack-microwaves": {

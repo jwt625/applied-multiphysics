@@ -540,6 +540,12 @@
    "problemDigest.m, problemDigest.order, problemDigest.nModes, problemDigest.shiftHz | solveAxisymModes | hashed for this run only",
    "detail.m | solveAxisymModes | integers"
   ],
+  "packages/physics/src/em3d/driven.ts": [
+   "solvedFrequencies | solveDriven | integers",
+   "cell, grounds, symmetric | openRegion | integers",
+   "length | nodeFit | integers",
+   "length | writeFields | integers"
+  ],
   "packages/physics/src/em3d/index.ts": [
    "nNodes, nTets, nEdges | toHcurlMesh | integers",
    "nq, nb | refTables | integers",

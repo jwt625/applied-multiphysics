@@ -79,7 +79,7 @@ function flatPlane(s: DrivenSolver, facets: readonly number[]): { axis: 0 | 1 | 
   const nd = s.mesh.nodes, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (const f of facets) for (const v of s.faces.vertices(f)) for (let d = 0; d < 3; d++) { lo[d] = Math.min(lo[d]!, nd[3 * v + d]!); hi[d] = Math.max(hi[d]!, nd[3 * v + d]!); }
   const ext = hi.map((x, d) => x - lo[d]!), span = Math.max(...ext), axis = ext.findIndex((x) => x <= 1e-9 * span);
-  return axis < 0 ? null : { axis: axis as 0 | 1 | 2, at: lo[axis]! };
+  return axis < 0 ? null : { ...FRESH, axis: axis as 0 | 1 | 2, at: lo[axis]! };
 }
 
 /** Up to this many frequencies each one is solved, also with sweep: reduced. */
@@ -137,7 +137,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   let layerSpec: LayerSpec | null = null, layerGeo: LayerGeometry | null = null;
   if (pmls[0]) {
     const b = pmls[0], x = (b.settings ?? {}) as { R0?: unknown; order?: number; shape?: 'box' | 'cylinder' | 'sphere'; center?: unknown };
-    layerSpec = { cell: layerCell, shape: x.shape ?? 'box', center: (x.center !== undefined ? qVec(spec, x.center, `${b.id}.center`) : [0, 0, 0]) as [number, number, number], R0: x.R0 !== undefined ? q(spec, x.R0, `${b.id}.R0`) : 1e-6, order: x.order ?? 2 };
+    layerSpec = { ...FRESH, cell: layerCell, shape: x.shape ?? 'box', center: (x.center !== undefined ? qVec(spec, x.center, `${b.id}.center`) : [0, 0, 0]) as [number, number, number], R0: x.R0 !== undefined ? q(spec, x.R0, `${b.id}.R0`) : 1e-6, order: x.order ?? 2 };
     layerGeo = layerGeometry(mesh, s, layerSpec);
     const cut = endsInLayer(mesh, s, layerSpec, layerGeo, (t, u) => md0.epsRe[t] === md0.epsRe[u] && md0.epsIm[t] === md0.epsIm[u] && md0.mu[t] === md0.mu[u]);
     if (cut.length) note(`warning: ${cut.map((d) => `'${d}'`).join(', ')} ${cut.length > 1 ? 'go' : 'goes'} on from the model into the matched layer '${b.id}' but ${cut.length > 1 ? 'end' : 'ends'} inside it; a wave guided there comes back from the end. Let the material run to the outer side of the layer`);
@@ -300,8 +300,8 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   if (bare.length) note(`no condition on ${bare.slice(0, 6).map((b) => `'${b}'`).join(', ')}${bare.length > 6 ? ` and ${bare.length - 6} more` : ''}: these faces act as perfect magnetic conductors`);
   if (ports.length) note('P_rest_<port> is power that leaves through the faces of a port outside its reported waves: other modes and the mesh error of a wave port, or, on the resistive sheet of a lumped port, the loss by the part of the field that is not even across the gap. It counts as accepted (P_accepted = P_in - P_ports), so gain = 4 pi U / P_accepted includes it as a loss; realized gain = 4 pi U / P_in');
   const sol = await makeSolution({ mesh, spec, fields, steps: { kind: 'freq', values: Float64Array.from(freqs), unit: 'Hz' }, scalars,
-    stats: { dof: s.pat.n, nnz: s.pat.nnz, residual, solver: s.iterative ? `GMRES, at most ${iterations} steps; direct solve of order 1 between Gauss-Seidel sweeps` : 'complex supernodal LDL^T (nested dissection, iterative refinement), modal port terms by low-rank update', ...(sweep ? { solvedFrequencies: sweep.solved.length } : {}) }, timer });
-  sol.run.solver = s.iterative ? { kind: 'gmres', rtol: 1e-6, iterations, residual } : { kind: 'direct', rtol: null, iterations: null, residual };
+    stats: { ...FRESH, dof: s.pat.n, nnz: s.pat.nnz, residual, solver: s.iterative ? `GMRES, at most ${iterations} steps; direct solve of order 1 between Gauss-Seidel sweeps` : 'complex supernodal LDL^T (nested dissection, iterative refinement), modal port terms by low-rank update', ...(sweep ? { solvedFrequencies: sweep.solved.length } : {}) }, timer });
+  sol.run.solver = s.iterative ? { ...FRESH, kind: 'gmres', rtol: 1e-6, iterations, residual } : { ...FRESH, kind: 'direct', rtol: null, iterations: null, residual };
   attachMesh(sol, mesh);
   return Object.assign(sol, { wave3d: { freqs, perFrequency: extra }, normalization: DRIVEN_NORMALIZATION, ...(notes.length ? { notes } : {}) });
 }
@@ -322,7 +322,7 @@ function readWave(spec: Spec, b: BcLike, md: Media, region: OpenRegion, k0: numb
   const w = b.settings as { amplitude: unknown }, { dir, pol } = waveVectors(spec, b);
   const h = crossOf(dir, pol);
   for (const M of region.mirrors) if (Math.abs(Math.abs((M.kind === 'pec' ? pol : h)[M.axis]!) - 1) > 1e-6) throw new Error(`plane wave '${b.id}': the ${M.kind} plane normal to ${'xyz'[M.axis]} is no symmetry plane of this wave: the incident ${M.kind === 'pec' ? 'electric' : 'magnetic'} field must be normal to it`);
-  return { dir, pol, amp: q(spec, w.amplitude, `${b.id}.amplitude`), k: k0 * Math.sqrt(md.epsRe[region.cell]! * md.mu[region.cell]!) };
+  return { ...FRESH, dir, pol, amp: q(spec, w.amplitude, `${b.id}.amplitude`), k: k0 * Math.sqrt(md.epsRe[region.cell]! * md.mu[region.cell]!) };
 }
 
 /** Far field: pattern over directions; cross-sections of a plane wave, or directivity and gain of an antenna. */
