@@ -6,6 +6,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - 33 models that were rebuilt from earlier calculations are now rated against another solver. The library shows for each compared quantity whether it lies within 0.1 %, 1 % or 10 % or is further off, and how many of its points lie in each level. The values of the other solver are not published. Quantities that are further off state the cause where it is known. These models now have the example type "Another solver" instead of "No reference"; a rebuilt model whose comparison is not finished says so.
+- Play, thermal plate: an optional heater on each of the four edges, each with its own temperature, start and length. A part of every edge next to each corner (5 %) stays free, so two heaters never meet. Links made before still open; a heated part that came nearer than 5 % to a corner now ends there.
+- Fixed: dragging a handle that sets two values at once (the marked point or the start of a heater) is one step for Undo, not one for every position on the way.
 - Bands of light in crystals with two refractive indices, such as lithium niobate, in 3D periodic cells: the crystal can be turned in any direction.
 - Sloped walls: elliptical holes can lean, and a wall can run between an outline and the same outline scaled in x and y.
 - Periodic piezoelectric cells: a choice to let only the motion repeat, with no charge on the sides of the cell.
