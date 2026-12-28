@@ -3,6 +3,11 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Lumped ports for coplanar lines: one port can span the two gaps on both sides of a strip (setting `gaps: 2`), with one voltage and the sum of the two currents.
+- A lumped port whose faces lie apart along its voltage is now refused, with the setting that makes it a port of two gaps.
+
 ## 0.2.20 - 2026-12-28
 
 Six new models: a heated lithium niobate plate on thin tethers, aluminium strips on sapphire, a lithium niobate drum, a beam with a crystal turned over in half of each period, a gripper cut from one sheet, and a sapphire lens for sound in water. Half a body can now stand for the whole when a half turn maps it onto itself, and the material library has values for sapphire and the heat capacity of lithium niobate.
