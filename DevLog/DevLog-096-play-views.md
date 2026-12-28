@@ -32,9 +32,16 @@ Started 2026-12-27 23:34. Branch `play-views`.
 - One preset per view opened from Play in the workbench gives the same mesh and the same numbers. The rib waveguide opens there with its sweep over the slab thickness; the same answer comes from its study `modes`.
 - 2026-12-28 00:21: merged main (0.2.11). Drags of the other views, input to result, headless browser, while the complete test suite was running beside it: hole 45 ms (95 % below 60), height of an elliptical hole 71 ms (155), distance of the coils 55 ms (91), room 16 to 19 ms (33). Rib waveguide: 301 ms for the slab thickness (10 previews in a drag of about 3.5 s) and over 1 s for the width (2 previews).
 - The three live views run at 60 frames a second at 1440 and 390 px, take a drawn wall, and show their description.
+- 2026-12-28 00:32: complete suite with the slow tests, before the second merge of main: 252 of 252 files, 1715 tests, 0 failed, 0 skipped. Merged main again (smooth 3D cuts, one period; in the packages it changes only `packages/post`): type check and web tests (478 of 478) pass, all six views and the 3D body of the cavity looked at again at 1440 and 390 px, main numbers unchanged.
 
 ## Open
 - Rib waveguide: a preview cannot keep up with the drag. The shape follows the pointer in plain colours with "computing" over it, the last index stays in grey, and the field comes back after the release (0.7 s and 4.9 s in the two drags measured).
 - Hovering a condition marks its edge in 2D only; in 3D the conditions stand as one line under the picture.
 - The heated part is on the bottom edge only.
 - Engine: at some long cavities the note "a mode may be missing" appears, because the count that proves the list complete found no reliable factorization near the end of the list. Seen at a height of 8.5 cm (order 1) and 10 cm (order 2) on the finest mesh of the sequence, a = 2.74 cm; not at 8, 9 or 9.5 cm. At 10 cm the solved frequencies fit the closed formula. Not changed here; the preset "Long" uses 9 cm.
+
+### For Wentao (taste; built as recommended)
+1. The heated part exists on the bottom edge only. Recommendation: leave it.
+2. Start and length of the heated part are shares of the width, not metres.
+3. The main number stands in the side panel; on a phone it stays above the picture.
+4. The cavity opens as a flat full section, not as a turned 3D body; "3D body" switches to the slower 3D solver.
