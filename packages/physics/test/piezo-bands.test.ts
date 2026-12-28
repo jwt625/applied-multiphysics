@@ -3,7 +3,7 @@
 // the eigen study at every point, the zone centre without an electrode, and what is refused (lane solids-a, 2026-12-28).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nCells, rectTriMesh } from '../src/common/mesh.ts';
+import { boxMesh, nCells, rectTriMesh } from '../src/common/mesh.ts';
 import { solvePiezo } from '../src/coupled/piezo.ts';
 import { solvePiezoBands } from '../src/coupled/piezo-bands.ts';
 import { solveElasticBloch } from '../src/elastic/bloch.ts';
@@ -56,6 +56,20 @@ test('zone centre without an electrode: two shifts at 0 Hz, thickness modes of t
   assert.ok((s as { notes?: string[] }).notes!.some((n) => n.includes('no mean value')));
   const V = s.fields.find((x) => x.name === 'V_abs' && x.step === 3)!.data;
   assert.ok(V.every(Number.isFinite) && Math.max(...V) > 0);
+});
+
+test('3D cell with a hole and air: the inside factored once gives the same modes as a factor at every wavevector', async () => {
+  const mesh = boxMesh({ x: [0, a], y: [0, a], z: [0, 0.9 * a], nx: 3, ny: 3, nz: 3, cell: 'tet4' }), nc = nCells(mesh), solid = new Uint8Array(nc);
+  // a bar along x and one along y in the middle layer
+  for (let e = 0; e < nc; e++) { const c = [0, 1, 2].map((d) => { let t = 0; for (let i = 0; i < 4; i++) t += mesh.nodes[3 * mesh.cells.conn[4 * e + i]! + d]! / 4; return Math.floor(t / ((d === 2 ? 0.3 : 1 / 3) * a)); }); if (c[2] === 1 && (c[0] === 1 || c[1] === 1)) solid[e] = 1; }
+  const air = { rho: NaN, eps: [[8.854e-12, 0, 0], [0, 8.854e-12, 0], [0, 0, 8.854e-12]] }, side = (d: string) => ({ id: d, select: [`bnd:box.${d}min`, `bnd:box.${d}max`] });
+  const c = { mesh, model: '3d' as const, solid, dielectric: new Uint8Array(nc).fill(1), matOf: Int32Array.from(solid, (v) => 1 - v), mats: [m0, air] as Array<typeof m0>, solidBcs: [], ground: [], potentials: [], floating: [], periodic: [side('x'), side('y')], nModes: 8,
+    path: { kPath: [[0.2, 0], [0.5, 0], [0.5, 0.31]].map((k, i) => ({ label: `P${i}`, k })), interpolate: 0 } };
+  const x = await solvePiezoBands({ ...c, split: false }), y = await solvePiezoBands({ ...c, split: true }), p = bandsOf(x), q = bandsOf(y);
+  p.f.forEach((r, i) => r.forEach((f, j) => assert.ok(Math.abs(q.f[i]![j]! / f - 1) < 1e-8, `${i} ${j}: ${f} ${q.f[i]![j]}`)));
+  assert.match(y.stats.solver, /inside of the cell/);
+  for (const n of ['normu', 'V_abs']) { const g = (s: typeof x) => s.fields.find((v) => v.name === n && v.step === 0)!.data, u = g(x), v = g(y), top = u.reduce((t, z) => (z > t ? z : t), 0); u.forEach((z, i) => assert.ok(Number.isNaN(z) ? Number.isNaN(v[i]!) : Math.abs(z - v[i]!) < 1e-5 * top)); }
+  assert.ok([...(x as { notes?: string[] }).notes!, ...(y as { notes?: string[] }).notes!].every((n) => n.startsWith('bands: ')));
 });
 
 test('refused: no path along a direction that does not repeat, terminals with elements, a stationary study with sides', async () => {

@@ -1,0 +1,63 @@
+schema: amp-spec/0
+id: ln-shield-cell-2d
+title: Lithium niobate shield cell with sloped walls, bands in the plane
+params:
+  a: {value: 0.95, unit: um, description: period along x and y}
+  w_block: {value: 0.65, unit: um, description: width of the block at the upper face}
+  w_link: {value: 0.05, unit: um, description: width of the links at the upper face}
+  t_LN: {value: 0.3, unit: um, description: film thickness}
+  tilt: {value: 15, unit: deg, description: angle of the etched walls from the vertical}
+  t_air: {value: 0.35, unit: um, description: air above and below the film}
+  kx: {value: 1, unit: '1', description: 'wavevector along x over pi/a, for the study at one wavevector'}
+  ky: {value: 0, unit: '1', description: 'wavevector along y over pi/a, for the study at one wavevector'}
+  h: {value: 0.1, unit: um, description: largest mesh element}
+  h_link: {value: 0.05, unit: um, description: mesh element at the links}
+geometry:
+  dim: 3
+  features:
+    - {id: cell, type: rect, settings: {size: [a, a], center: [0 um, 0 um]}}
+    - {id: block, type: rect, settings: {size: [w_block, w_block], center: [0 um, 0 um]}}
+    - {id: link_x, type: rect, settings: {size: [a, w_link], center: [0 um, 0 um]}}
+    - {id: link_y, type: rect, settings: {size: [w_link, a], center: [0 um, 0 um]}}
+    - {id: film, type: union, settings: {inputs: [block, link_x, link_y]}}
+    - {id: gap, type: difference, settings: {base: cell, tools: [film], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -t_LN/2 - t_air
+        layers:
+          - {id: below, thickness: t_air, sketch: [cell], nz: 1}
+          - {id: ln, thickness: t_LN, sketch: [film, gap], nz: 3, slopes: [{of: film, angle: tilt, walls: ['bnd:block.left', 'bnd:block.right', 'bnd:block.top', 'bnd:block.bottom', 'bnd:link_x.top', 'bnd:link_x.bottom', 'bnd:link_y.left', 'bnd:link_y.right']}]}
+          - {id: above, thickness: t_air, sketch: [cell], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:film']}
+  - {id: air, override: {eps_r: 1}, select: ['dom:gap', 'dom:cell']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:film']
+    settings: {model: 3d}
+    bcs:
+      - {id: px, type: periodic, select: ['bnd:cell.left', 'bnd:cell.right', 'bnd:link_x.left', 'bnd:link_x.right'], settings: {k: kx/2}}
+      - {id: py, type: periodic, select: ['bnd:cell.bottom', 'bnd:cell.top', 'bnd:link_y.bottom', 'bnd:link_y.top'], settings: {k: ky/2}}
+  - {id: es, type: electrostatics, select: ['dom:film', 'dom:gap', 'dom:cell']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, -90 deg, -90 deg]}}
+mesh:
+  size: {hmax: h, grading: 0.6}
+  refine:
+    - {select: ['bnd:link_x.top', 'bnd:link_x.bottom', 'bnd:link_y.left', 'bnd:link_y.right'], h: h_link}
+studies:
+  - {id: x_point, type: eigen, physics: [solid, es], settings: {nModes: 15}}
+  - id: path
+    type: bands
+    physics: [solid, es]
+    settings:
+      kPath:
+        - {label: G, k: [0, 0]}
+        - {label: X, k: [0.5, 0]}
+        - {label: M, k: [0.5, 0.5]}
+        - {label: Y, k: [0, 0.5]}
+        - {label: G, k: [0, 0]}
+      interpolate: 4
+      nBands: 15
