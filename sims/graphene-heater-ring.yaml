@@ -99,6 +99,13 @@ results:
       type: plot1d
       items:
         - {id: T_down, type: linegraph, data: down, x: arc, expr: ht.T, unit: K}
+    - id: T_step
+      type: plot2d
+      label: "Temperature 20 us after the heater is switched on"
+      data: sol_step
+      steps: last
+      items:
+        - {id: T_step_surf, type: surface, expr: ht.T, unit: K}
 provenance:
   values:
     params.R0: {basis: paper_model_input, source: 'Schall 2016 p.7874, 18 um taken as the diameter of the guide centre', date: '2026-12-26'}

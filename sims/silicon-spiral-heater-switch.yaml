@@ -112,6 +112,12 @@ results:
       data: sol_mode
       items:
         - {id: E_surf, type: surface, expr: ewg.normE, unit: V/m}
+    - id: T_mode
+      type: plot2d
+      label: "Temperature that the light sees"
+      data: sol_mode
+      items:
+        - {id: T_mode_surf, type: surface, expr: ht.T, unit: K}
 provenance:
   values:
     params.W: {basis: user, date: '2026-12-26', note: 'assumption, not stated in the paper'}

@@ -18,7 +18,7 @@ registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s
 const { CATEGORIES, LISTED_ENTRIES } = await import('../src/lib/library/catalog.ts');
 
 const at = (p: string) => new URL(p, import.meta.url);
-interface Made { poster: string; video?: string; seconds?: number; marks?: string[]; scale?: { unit: string } }
+interface Made { poster: string; video?: string; seconds?: number; marks?: string[]; scale?: { unit: string }; range?: { min: number; max: number } }
 const M = JSON.parse(readFileSync(at('../src/lib/landing/banner.json'), 'utf8')) as { back: Record<string, { hash: string; poster: string; lines: string }>; models: Record<string, { hash: string; values: Array<{ label: string }>; media: Record<string, Made> }> };
 
 test('banner: every picture is there, made from the model file as it stands', () => {
@@ -60,6 +60,7 @@ test('pictures: each is a saved plot of its model with a plain name, and its lin
 			// the scale of the picture has the unit of the workbench; a mode has no absolute size
 			const unit = p.items[0]!.unit as string | undefined;
 			if (x.scale) assert.ok(made.scale && (made.scale.unit === '' || made.scale.unit === unit?.replace('^2', '\u00b2')), `${name}: ${made.scale?.unit}, the plot has ${unit}`);
+			assert.ok(made.scale || made.range, `${name}: no colour range, scripts/landing-links.ts compares it`);
 			const v = decodeView(viewCodeOf(new URL(linkOf(m, x), 'http://x').hash)!);
 			assert.deepEqual([v.mode, v.plot, v.anim], ['results', x.plot, x.anim], name);
 			assert.ok(Math.abs((v.phase ?? 0) - ((x.start ?? 0) * Math.PI) / 180) < 1e-5, name);

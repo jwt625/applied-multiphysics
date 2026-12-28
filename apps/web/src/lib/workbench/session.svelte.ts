@@ -14,7 +14,7 @@ import { toMesh2D, type Mesh2D } from '../post/field2d';
 import { ModelState } from '../state/model.svelte';
 import { appLog } from '../state/log.svelte';
 import { RunSteps, SweepSteps } from '../state/steps.ts';
-import { CurveFeed, inSlots, NO_CURVES, type CurveView } from '../state/convergence.ts';
+import { CurveFeed, endAtData, inSlots, NO_CURVES, type CurveView } from '../state/convergence.ts';
 import { physicsInfo } from '../icons/map.ts';
 import { fmtMs } from '../gfx/ticks';
 import { loadCaseFor, type CaseInfo } from '../cases';
@@ -418,7 +418,7 @@ export class Session {
 	private shownCurves = $derived.by((): ConvergenceCurve[] => this.curves.points.get(this.curvePoint)?.filter(Boolean) ?? []);
 	convergence = $derived.by((): ConvergenceCurve[] => this.shownCurves.filter((c) => c.x.length));
 	/** the same with every curve of the run in its place, and the axis ranges of the run */
-	convergencePlot = $derived.by((): { curves: ConvergenceCurve[]; ranges: CurveView['ranges'] } => ({ curves: inSlots(this.curves.slots, this.shownCurves), ranges: this.curves.ranges }));
+	convergencePlot = $derived.by((): { curves: ConvergenceCurve[]; ranges: CurveView['ranges'] } => ({ curves: inSlots(this.curves.slots, this.shownCurves), ranges: this.status === 'solving' ? this.curves.ranges : endAtData(this.curves.ranges, this.curves.points) }));
 	/** the study they belong to, when the model has several, and the sweep point */
 	get convergenceOf(): string {
 		const { study } = this.curves, several = studiesOf(this.model.data).length > 1;

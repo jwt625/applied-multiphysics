@@ -2,13 +2,13 @@
  "format": "amp-banner/0",
  "models": {
   "ln-block-two-strips": {
-   "hash": "7d267a85cdd5217142737889aa9fdc616824b9420235b9b408e453b3f11983ac",
-   "date": "2026-12-27",
+   "hash": "40af3fc5b170eb4264df0765d806cb3ae42378454896e1d4d38b079b69274114",
+   "date": "2026-12-28",
    "run": {
     "study": "shorted",
     "cells": 18900,
     "unknowns": 32268,
-    "ms": 6867
+    "ms": 7115
    },
    "values": [
     {
@@ -26,7 +26,12 @@
     "mode": {
      "poster": "ln-block-two-strips-mode.webp",
      "video": "ln-block-two-strips-mode.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "",
+      "min": 0,
+      "max": 1
+     }
     },
     "potential": {
      "poster": "ln-block-two-strips-potential.webp",
@@ -128,12 +133,22 @@
     "light": {
      "poster": "gaas-microdisk-om-light.webp",
      "video": "gaas-microdisk-om-light.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "",
+      "min": -1,
+      "max": 1
+     }
     },
     "breathing": {
      "poster": "gaas-microdisk-om-breathing.webp",
      "video": "gaas-microdisk-om-breathing.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "",
+      "min": 0,
+      "max": 1
+     }
     }
    }
   },
@@ -228,12 +243,22 @@
     "bend": {
      "poster": "beam-with-blocks-bands-bend.webp",
      "video": "beam-with-blocks-bands-bend.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "",
+      "min": 0,
+      "max": 1
+     }
     },
     "twist": {
      "poster": "beam-with-blocks-bands-twist.webp",
      "video": "beam-with-blocks-bands-twist.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "",
+      "min": 0,
+      "max": 1.02
+     }
     }
    }
   },
@@ -427,12 +452,22 @@
     "split": {
      "poster": "silicon-splitter-both-ways-split.webp",
      "video": "silicon-splitter-both-ways-split.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "A/m",
+      "min": -326,
+      "max": 326
+     }
     },
     "back": {
      "poster": "silicon-splitter-both-ways-back.webp",
      "video": "silicon-splitter-both-ways-back.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "A/m",
+      "min": -337,
+      "max": 337
+     }
     }
    }
   },
@@ -461,10 +496,20 @@
     "pressure": {
      "poster": "cylinder-array-channel-pocket-pressure.webp",
      "video": "cylinder-array-channel-pocket-pressure.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "Pa",
+      "min": -170,
+      "max": 170
+     }
     },
     "size": {
-     "poster": "cylinder-array-channel-pocket-size.webp"
+     "poster": "cylinder-array-channel-pocket-size.webp",
+     "range": {
+      "unit": "Pa",
+      "min": 0.00151,
+      "max": 170
+     }
     }
    }
   },
