@@ -549,9 +549,11 @@ export const emwModule: PhysicsModule = {
       const p = physicsNode(spec, physicsId);
       // without a stated study: driven when every study of this physics is a frequency study
       const own = (spec.studies ?? []).filter((x) => !(x as { physics?: string[] }).physics?.length || (x as { physics?: string[] }).physics!.includes(physicsId)).map((x) => solvedStudy(spec, x));
+      const cell = (p.bcs ?? []).some((b) => b.type === 'periodic');
+      if (!cell && (p.settings as { crystals?: unknown } | undefined)?.crystals !== undefined) return { ready: false, reasons: [`emw: crystals in the settings of '${physicsId}' are read for periodic cells only; closed cavities and driven waves take one permittivity per material`] };
       if (study ? solvedStudy(spec, study).type === 'frequency' : own.length > 0 && own.every((x) => x.type === 'frequency')) { const r = drivenReadiness(spec, physicsId); return { ready: r.length === 0, reasons: r }; }
       const at = study ? solvedStudy(spec, study) : own[0];
-      if (at?.type === 'bands' || (p.bcs ?? []).some((b) => b.type === 'periodic')) { const r = emCellReadiness(spec, physicsId, at); return { ready: r.length === 0, reasons: r }; }
+      if (at?.type === 'bands' || cell) { const r = emCellReadiness(spec, physicsId, at); return { ready: r.length === 0, reasons: r }; }
       const bad = (p.bcs ?? []).filter((b) => b.type !== 'pec' && b.type !== 'pmc');
       if (bad.length) reasons.push(`unsupported BC types: ${bad.map((b) => b.type).join(', ')} (eigen supports pec, pmc)`);
       if (spec.geometry && (spec.geometry as { dim?: number }).dim !== 3) reasons.push('emw needs a 3D geometry');

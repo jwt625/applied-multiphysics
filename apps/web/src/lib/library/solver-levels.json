@@ -1,0 +1,1010 @@
+{
+	"anti-reflection-quarter-wave-layer": {
+		"date": "2026-12-27",
+		"metrics": [
+			{
+				"name": "Reflected power",
+				"level": "l2",
+				"of": "angles and wavelengths",
+				"points": {
+					"l3": 47,
+					"l2": 2
+				}
+			},
+			{
+				"name": "Reflected power, where it is below a hundredth of the incident",
+				"level": "l2",
+				"of": "angles and wavelengths",
+				"points": {
+					"l3": 49,
+					"l2": 7
+				},
+				"info": true
+			},
+			{
+				"name": "Transmitted power",
+				"level": "l3",
+				"of": "angles and wavelengths",
+				"points": {
+					"l3": 105
+				}
+			}
+		]
+	},
+	"anti-reflection-glass-wedges": {
+		"date": "2026-12-27",
+		"metrics": [
+			{
+				"name": "Reflected power",
+				"level": "l3",
+				"of": "angles and wavelengths",
+				"points": {
+					"l3": 16
+				}
+			},
+			{
+				"name": "Reflected power, where it is below a hundredth of the incident",
+				"level": "l1",
+				"of": "angles and wavelengths",
+				"points": {
+					"l3": 51,
+					"l2": 17,
+					"l1": 1
+				},
+				"info": true
+			},
+			{
+				"name": "Transmitted power",
+				"level": "l3",
+				"of": "angles and wavelengths",
+				"points": {
+					"l3": 85
+				}
+			}
+		],
+		"left_out": [
+			"Angles and wavelengths at which a second order travels in the glass: the other calculation does not contain it"
+		]
+	},
+	"thin-nitride-strip-top-oxide": {
+		"date": "2026-12-28",
+		"setup": "One reading of the drawing, where the top oxide starts, was corrected after the first comparison",
+		"metrics": [
+			{
+				"name": "Effective index",
+				"level": "l3",
+				"of": "oxide thicknesses",
+				"points": {
+					"l3": 14
+				}
+			},
+			{
+				"name": "Effective index of the second guided wave",
+				"level": "l3",
+				"of": "oxide thicknesses",
+				"points": {
+					"l3": 6
+				}
+			}
+		]
+	},
+	"silicon-splitter-both-ways": {
+		"date": "2026-12-28",
+		"setup": "One guide driven and both arms driven in phase. The case out of phase is not compared",
+		"metrics": [
+			{
+				"name": "Power to each arm, one guide driven",
+				"level": "l3",
+				"of": "arms",
+				"points": {
+					"l3": 2
+				}
+			},
+			{
+				"name": "Power to the single guide, both arms driven in phase",
+				"level": "l3"
+			},
+			{
+				"name": "Reflected power, one guide driven",
+				"level": "off",
+				"info": true,
+				"cause": "Our ports let every wave out, those of the other calculation only the guided one"
+			}
+		],
+		"left_out": [
+			"Power back into the arms: the other calculation counts the guided wave only, ours all waves"
+		]
+	},
+	"glass-disc-two-wires": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Total scattered power",
+				"level": "l1",
+				"of": "directions of the wave",
+				"points": {
+					"l1": 27
+				}
+			},
+			{
+				"name": "Scattered power over angle, largest difference over the peak",
+				"level": "l1",
+				"of": "directions of the wave",
+				"points": {
+					"l1": 27
+				}
+			},
+			{
+				"name": "Scattered field, largest difference over the peak",
+				"level": "l1",
+				"of": "directions of the wave",
+				"points": {
+					"l2": 2,
+					"l1": 25
+				}
+			}
+		]
+	},
+	"egg-in-changing-water": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Temperature swing at the centre, size and lag",
+				"level": "l3",
+				"of": "frequencies",
+				"points": {
+					"l3": 3
+				}
+			},
+			{
+				"name": "Temperature swing at the yolk edge, size and lag",
+				"level": "l3",
+				"of": "frequencies",
+				"points": {
+					"l3": 4
+				}
+			},
+			{
+				"name": "Swing at the centre, where it is below a hundredth of that of the water",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 1,
+					"l2": 2,
+					"l1": 1
+				},
+				"info": true
+			},
+			{
+				"name": "Swing at the yolk edge, where it is below a hundredth of that of the water",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 2,
+					"l1": 2
+				},
+				"info": true
+			}
+		],
+		"left_out": [
+			"Swings that are zero but for the arithmetic"
+		]
+	},
+	"surface-wave-cell": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l3"
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 4,
+					"l2": 4,
+					"l1": 1
+				}
+			}
+		]
+	},
+	"slow-strip-guided-waves": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l3",
+				"of": "shapes and wavelengths",
+				"points": {
+					"l3": 41
+				}
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 361,
+					"l2": 7,
+					"l1": 1
+				}
+			}
+		]
+	},
+	"beam-with-blocks-bands": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l1",
+				"of": "shapes and wavelengths",
+				"points": {
+					"l1": 21
+				}
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 12,
+					"l2": 115,
+					"l1": 58
+				}
+			}
+		]
+	},
+	"ln-block-two-strips": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l3"
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l3",
+				"of": "frequencies",
+				"points": {
+					"l3": 13
+				}
+			},
+			{
+				"name": "Resonance with the strips driven",
+				"level": "l3"
+			},
+			{
+				"name": "Charge per volt at the drive frequency, almost on a resonance",
+				"level": "off",
+				"info": true,
+				"cause": "Without loss a value next to a resonance depends only on the distance to it, and the cells move the resonance a little"
+			}
+		]
+	},
+	"surface-wave-two-strips": {
+		"date": "2026-12-28",
+		"setup": "Compared without motion along the strips, which the other calculation leaves out and this model contains; it changes frequencies and drive noticeably",
+		"metrics": [
+			{
+				"name": "Frequencies of the two surface waves",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 2
+				}
+			},
+			{
+				"name": "Charge on the strips, at the same distance from the resonance",
+				"level": "l1"
+			},
+			{
+				"name": "Charge on the strips at the drive frequency, almost on a resonance",
+				"level": "off",
+				"info": true,
+				"cause": "Without loss a value next to a resonance depends only on the distance to it, and the cells move the resonance a little"
+			}
+		],
+		"left_out": [
+			"Waves in the absorbing layer at the bottom: they belong to the layer"
+		]
+	},
+	"plate-cell-two-phases": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l3"
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l2",
+				"of": "frequencies",
+				"points": {
+					"l3": 5,
+					"l2": 10
+				}
+			},
+			{
+				"name": "Charge on the strips, at the same distance from the resonance",
+				"level": "l2"
+			},
+			{
+				"name": "Charge on the strips at the drive frequency, close to a resonance",
+				"level": "off",
+				"info": true,
+				"cause": "Without loss a value next to a resonance depends only on the distance to it, and the cells move the resonance a little"
+			}
+		]
+	},
+	"plate-cell-four-phases": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Resonance next to the drive frequency",
+				"level": "l2"
+			},
+			{
+				"name": "Charge on the strips, at the same distance from the resonance",
+				"level": "l2"
+			},
+			{
+				"name": "Charge on the strips at the drive frequency, close to a resonance",
+				"level": "off",
+				"info": true,
+				"cause": "Without loss a value next to a resonance depends only on the distance to it, and the cells move the resonance a little"
+			}
+		],
+		"left_out": [
+			"Other frequencies: those of the other calculation belong to a cell of another size"
+		]
+	},
+	"one-way-surface-wave-transducer": {
+		"date": "2026-12-28",
+		"setup": "Compared with more strips and without motion along the strips, which the other calculation leaves out and this model contains; the model itself sends out other powers",
+		"metrics": [
+			{
+				"name": "Electrical power taken in",
+				"level": "l1"
+			},
+			{
+				"name": "Share of the power sent to the left",
+				"level": "l2"
+			},
+			{
+				"name": "Share of the power sent to the right",
+				"level": "off",
+				"info": true,
+				"cause": "Cause not known"
+			},
+			{
+				"name": "Share of the power sent into the depth",
+				"level": "off",
+				"info": true,
+				"cause": "Cause not known; the layers that absorb the wave differ"
+			}
+		]
+	},
+	"plate-wave-transducer": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Electrical power taken in",
+				"level": "l2"
+			},
+			{
+				"name": "Share of the power sent to the left",
+				"level": "l3"
+			},
+			{
+				"name": "Share of the power sent to the right",
+				"level": "l1"
+			},
+			{
+				"name": "Currents of the four phases",
+				"level": "l2",
+				"of": "phases",
+				"points": {
+					"l2": 4
+				}
+			}
+		]
+	},
+	"fibre-vibration-weight": {
+		"date": "2026-12-28",
+		"setup": "Compared with the fibre held at its ends as in the other calculation; here both ends let the waves pass. The directions of the motion were corrected after the first comparison",
+		"metrics": [
+			{
+				"name": "Power that passes the weight",
+				"level": "l1"
+			},
+			{
+				"name": "Power that comes back from the weight",
+				"level": "l2"
+			},
+			{
+				"name": "Power that passes the bare fibre",
+				"level": "l3"
+			},
+			{
+				"name": "Movement along the fibre, mean difference over the peak",
+				"level": "l1"
+			}
+		]
+	},
+	"ln-tilt-mirror": {
+		"date": "2026-12-28",
+		"setup": "Resonances compared without the piezoelectric effect, which the other calculation leaves out there; the model contains it, which raises them noticeably",
+		"metrics": [
+			{
+				"name": "Height of the outer edge",
+				"level": "l2"
+			},
+			{
+				"name": "Tilt of the plate",
+				"level": "l1"
+			},
+			{
+				"name": "Largest displacement",
+				"level": "l2"
+			},
+			{
+				"name": "Lowest frequency",
+				"level": "l2"
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 5,
+					"l1": 4
+				}
+			},
+			{
+				"name": "Height of the edge above the arms, which hardly moves",
+				"level": "off",
+				"info": true,
+				"cause": "Our cells are too coarse for this small remainder of two large movements; finer ones bring it close"
+			}
+		]
+	},
+	"ln-folded-bender": {
+		"date": "2026-12-28",
+		"setup": "Compared without the piezoelectric effect: that the other calculation leaves it out is inferred from its frequencies, not read from its settings. The model contains it, which raises the frequencies noticeably",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l1"
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 7,
+					"l1": 2
+				}
+			}
+		],
+		"left_out": [
+			"Movement of the free end: the other calculation holds only the frequencies"
+		]
+	},
+	"ln-shield-cell-1d": {
+		"date": "2026-12-28",
+		"setup": "Compared with the sides of the cell free of charge, as in the other calculation; here the potential repeats from cell to cell, which moves a few of the bands. At the centre and at the edge of the zone",
+		"metrics": [
+			{
+				"name": "Lower edge of the gap",
+				"level": "l2"
+			},
+			{
+				"name": "Upper edge of the gap",
+				"level": "l2"
+			},
+			{
+				"name": "Lowest frequency, edge of the zone",
+				"level": "l2"
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 10,
+					"l2": 9,
+					"l1": 2
+				}
+			}
+		]
+	},
+	"ln-shield-cell-2d": {
+		"date": "2026-12-28",
+		"setup": "Compared with the sides of the cell free of charge, as in the other calculation; here the potential repeats from cell to cell, which moves a few of the bands. Zone centre only",
+		"metrics": [
+			{
+				"name": "Upper edge of the gap",
+				"level": "l2"
+			},
+			{
+				"name": "Lowest frequency",
+				"level": "l1"
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 1,
+					"l2": 4,
+					"l1": 5
+				}
+			}
+		],
+		"left_out": [
+			"Lower edge of the gap: it lies away from the zone centre, where the other calculation has no value"
+		]
+	},
+	"ln-film-gapped-electrodes": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Main resonance",
+				"level": "l3"
+			},
+			{
+				"name": "Strength of the main resonance",
+				"level": "l2"
+			},
+			{
+				"name": "Next four resonances by strength",
+				"level": "l3",
+				"of": "resonances",
+				"points": {
+					"l3": 4
+				}
+			},
+			{
+				"name": "Charge per volt away from the resonances",
+				"level": "l2",
+				"of": "frequencies",
+				"points": {
+					"l2": 4
+				}
+			}
+		],
+		"left_out": [
+			"Charge per volt between the resonances: without loss it depends only on the distance to the next one, so it was not compared"
+		]
+	},
+	"wave-machine-arms": {
+		"date": "2026-12-28",
+		"setup": "Only the equations were compared, on the mesh of the other calculation: it holds three points, which the app cannot do in a cell that repeats",
+		"metrics": []
+	},
+	"wave-machine-meander": {
+		"date": "2026-12-28",
+		"setup": "At the shortest wavelength, where the points held by the other calculation matter least; the model holds none",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l1",
+				"of": "shapes",
+				"points": {
+					"l3": 1,
+					"l1": 1
+				}
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 4,
+					"l1": 6
+				}
+			}
+		],
+		"left_out": [
+			"Long waves: there the held points decide the frequencies"
+		]
+	},
+	"wave-ring": {
+		"date": "2026-12-28",
+		"setup": "Compared with a ring of more arms than the model has",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l1"
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l1": 5
+				}
+			}
+		]
+	},
+	"ln-plate-in-water": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Open voltage between the strips",
+				"level": "l1"
+			},
+			{
+				"name": "Largest displacement",
+				"level": "l1"
+			},
+			{
+				"name": "Scattered power",
+				"level": "l1"
+			},
+			{
+				"name": "Strongest scattered sound in two planes, as power",
+				"level": "off",
+				"of": "planes",
+				"points": {
+					"l1": 1,
+					"off": 1
+				},
+				"cause": "The cells of both calculations: on the mesh of the other one our solver comes close to its value"
+			},
+			{
+				"name": "The two parts of the voltage, in step with the sound and a quarter period later",
+				"level": "l1",
+				"of": "parts",
+				"points": {
+					"l1": 2
+				},
+				"info": true
+			}
+		]
+	},
+	"coax-to-wr10-launcher": {
+		"date": "2026-12-27",
+		"metrics": [
+			{
+				"name": "Transmitted power",
+				"level": "l3",
+				"of": "frequencies",
+				"points": {
+					"l3": 26
+				}
+			},
+			{
+				"name": "Reflected power",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 3,
+					"l2": 18,
+					"l1": 5
+				}
+			}
+		]
+	},
+	"microstrip-pair-to-wr10": {
+		"date": "2026-12-27",
+		"setup": "Compared with both referred to the same impedance, which is not that of the line; the model refers to the line",
+		"metrics": [
+			{
+				"name": "Transmitted power",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 6,
+					"l2": 7,
+					"l1": 22
+				}
+			},
+			{
+				"name": "Reflected power",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l2": 9,
+					"l1": 12,
+					"off": 12
+				},
+				"cause": "The other calculation has coarse cells at the metal edges and takes another impedance of the line at its port"
+			},
+			{
+				"name": "Reflected power, where it is below a hundredth of the incident",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"off": 2
+				},
+				"info": true,
+				"cause": "The other calculation has coarse cells at the metal edges and takes another impedance of the line at its port"
+			},
+			{
+				"name": "Frequency of the notch",
+				"level": "l2"
+			},
+			{
+				"name": "Depth of the notch",
+				"level": "off",
+				"info": true,
+				"cause": "The other calculation has coarse cells at the metal edges and takes another impedance of the line at its port"
+			}
+		]
+	},
+	"pixel-pattern-filter": {
+		"date": "2026-12-28",
+		"setup": "Compared with less air and a shorter ground plate, as in the other calculation; the model has more of both and other notches",
+		"metrics": [
+			{
+				"name": "Transmitted power",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 2,
+					"l1": 23
+				}
+			},
+			{
+				"name": "Transmitted power, where it is below a hundredth of the incident",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l2": 1,
+					"l1": 8,
+					"off": 7
+				},
+				"info": true,
+				"cause": "The cells move the notch, and the power changes fast beside it"
+			},
+			{
+				"name": "Reflected power",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l3": 4,
+					"l2": 21,
+					"l1": 14,
+					"off": 2
+				},
+				"cause": "Our coarse cells at the outlines: with finer ones it is clearly closer"
+			},
+			{
+				"name": "Frequencies of the two notches",
+				"level": "l2",
+				"of": "notches",
+				"points": {
+					"l2": 2
+				}
+			},
+			{
+				"name": "Depth of the two notches",
+				"level": "off",
+				"of": "notches",
+				"points": {
+					"l1": 1,
+					"off": 1
+				},
+				"info": true,
+				"cause": "A small shift of the notch changes it by a large factor"
+			}
+		]
+	},
+	"smooth-pattern-filter": {
+		"date": "2026-12-28",
+		"setup": "Compared with less air and a shorter ground plate, as in the other calculation; the model has more of both and other notches",
+		"metrics": [
+			{
+				"name": "Transmitted power",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l2": 10,
+					"l1": 6,
+					"off": 7
+				},
+				"cause": "Our coarse cells and the simplified outlines: with finer ones it is clearly closer"
+			},
+			{
+				"name": "Transmitted power, where it is below a hundredth of the incident",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l2": 1,
+					"l1": 6,
+					"off": 11
+				},
+				"info": true,
+				"cause": "The cells move the notch, and the power changes fast beside it"
+			},
+			{
+				"name": "Reflected power",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l3": 8,
+					"l2": 19,
+					"l1": 10,
+					"off": 4
+				},
+				"cause": "Our coarse cells and the simplified outlines: with finer ones it is clearly closer"
+			},
+			{
+				"name": "Frequencies of the two notches",
+				"level": "l2",
+				"of": "notches",
+				"points": {
+					"l2": 2
+				}
+			},
+			{
+				"name": "Depth of the two notches",
+				"level": "off",
+				"of": "notches",
+				"points": {
+					"off": 2
+				},
+				"info": true,
+				"cause": "A small shift of the notch changes it by a large factor"
+			},
+			{
+				"name": "Largest field at one frequency",
+				"level": "off",
+				"info": true,
+				"cause": "It grows without limit at a sharp metal corner, so it depends on the cells"
+			}
+		]
+	},
+	"silicon-beam-crystal-cell": {
+		"date": "2026-12-28",
+		"setup": "At the edge of the zone, the only wavevector of the other calculation",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l3"
+			},
+			{
+				"name": "Other frequencies",
+				"level": "l3",
+				"of": "frequencies",
+				"points": {
+					"l3": 6
+				}
+			}
+		]
+	},
+	"star-coupler-100ghz": {
+		"date": "2026-12-28",
+		"setup": "The absorbing ends of the guides differ",
+		"metrics": [
+			{
+				"name": "Share of the power in the guide next to the middle",
+				"level": "off",
+				"cause": "Cause not known: most of the difference stays when our solver runs on the mesh of the other calculation"
+			},
+			{
+				"name": "Share of the power in the second guide",
+				"level": "off",
+				"cause": "Cause not known: most of the difference stays when our solver runs on the mesh of the other calculation"
+			},
+			{
+				"name": "Share of the power in the outer guide",
+				"level": "off",
+				"cause": "Cause not known: about half of the difference stays when our solver runs on the mesh of the other calculation"
+			},
+			{
+				"name": "Effective index of the input guide",
+				"level": "l2"
+			},
+			{
+				"name": "Reflected power",
+				"level": "off",
+				"info": true,
+				"cause": "Cause not known"
+			}
+		]
+	},
+	"slot-antenna-board": {
+		"date": "2026-12-27",
+		"metrics": [
+			{
+				"name": "Reflected power",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l3": 1,
+					"l2": 2,
+					"l1": 4,
+					"off": 1
+				},
+				"cause": "Cause not known"
+			},
+			{
+				"name": "Reflected power, where it is below a hundredth of the incident",
+				"level": "off",
+				"info": true,
+				"cause": "The cells of both calculations: with the changes of finer ones added up, ours comes close to the same depth"
+			},
+			{
+				"name": "Frequency of the notch",
+				"level": "l2"
+			},
+			{
+				"name": "Largest gain, as power",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 1,
+					"l1": 8
+				}
+			}
+		]
+	},
+	"bow-tie-antenna": {
+		"date": "2026-12-27",
+		"metrics": [
+			{
+				"name": "Reflected power",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l2": 2,
+					"l1": 6,
+					"off": 3
+				},
+				"cause": "Cause not known"
+			},
+			{
+				"name": "Radiated power",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l1": 10,
+					"off": 1
+				},
+				"cause": "Cause not known"
+			},
+			{
+				"name": "Largest gain, as power",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l2": 1,
+					"l1": 9,
+					"off": 1
+				},
+				"cause": "Cause not known"
+			}
+		]
+	},
+	"curled-horn-on-board": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Reflected power",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l3": 1,
+					"off": 8
+				},
+				"cause": "Cause not known"
+			},
+			{
+				"name": "Largest gain, as power",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l1": 7,
+					"off": 2
+				},
+				"cause": "Cause not known"
+			}
+		],
+		"left_out": [
+			"Field on the board: not compared for the present mesh"
+		]
+	}
+}

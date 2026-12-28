@@ -11,6 +11,7 @@ registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s
 const cat = await import('../src/lib/library/catalog.ts');
 const F = await import('../src/lib/library/filters.ts');
 const T = await import('../src/lib/library/example-types.ts');
+const { solverLevelsOf, SOLVER_LEVEL_IDS } = await import('../src/lib/library/solver-levels.ts');
 const { comparedOf } = await import('../src/lib/library/compared.ts');
 
 const repo = new URL('../../../', import.meta.url);
@@ -31,16 +32,18 @@ test('every listed model states its example type, in agreement with its eval cas
 		// what the accuracy of the model is counted from
 		const rows = comparedOf(e.id)?.rows ?? [];
 		for (const t of new Set(rows.map((r) => T.TYPE_OF_FORM[r.form]!))) if (!types.includes(t)) bad.push(`${e.id}: its comparisons also state '${t}'`);
+		if (solverLevelsOf(e.id) && !types.includes('solver')) bad.push(`${e.id}: compared with another solver (solver-levels.json), type missing`);
 		if (types.includes('none') || !e.evalCases.length) continue;
 		// a value scanned on the same model is a consistency check, not another solver;
 		// the formulas of the splitter case are balances of its own result (reciprocity, energy, symmetry)
 		const form = (r: Ref) => (e.id === 'mmi-1x2-splitter' && r.form === 'closed_form' ? '' : r.form ?? '');
 		const want = new Set(e.evalCases.flatMap(refsOf).filter((r) => !/of the same model/.test(r.provenance?.citation ?? '') && !(r.form === 'paper_measured' && r.gate === false)).map((r) => T.TYPE_OF_FORM[form(r)]).filter(Boolean));
 		for (const t of want) if (!types.includes(t!)) bad.push(`${e.id}: its cases also state '${t}'`);
-		for (const t of types) if (t !== 'benchmark' && t !== 'textbook' && !want.has(t) && !rows.some((r) => T.TYPE_OF_FORM[r.form] === t)) bad.push(`${e.id}: '${t}' is not stated by its cases`);
+		for (const t of types) if (t !== 'benchmark' && t !== 'textbook' && !want.has(t) && !rows.some((r) => T.TYPE_OF_FORM[r.form] === t) && !(t === 'solver' && solverLevelsOf(e.id))) bad.push(`${e.id}: '${t}' is not stated by its cases`);
 	}
 	const listed = new Set(cat.LISTED_ENTRIES.map((e) => e.id));
 	for (const id of Object.keys(T.EXAMPLE_TYPES)) if (!listed.has(id)) bad.push(`${id}: typed but not listed`);
+	for (const id of SOLVER_LEVEL_IDS) if (!listed.has(id)) bad.push(`${id}: levels of another solver, but not listed`);
 	for (const [id, n] of Object.entries(T.EXAMPLE_NOTES)) if (!listed.has(id) || (n.see && !listed.has(n.see))) bad.push(`${id}: note names a model that is not listed`);
 	assert.deepEqual(bad, []);
 });

@@ -152,6 +152,8 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   // the stiffness tensor of a library crystal, where elasticity is asked to use it (settings.crystals, DevLog-072)
   if (solvedNodes.some((n) => n.type === 'elastic' && (n as { settings?: { crystals?: unknown } }).settings?.crystals !== undefined) && !mctx.optional.includes('C')) mctx.optional.push('C');
   mctx.nodes = solvedNodes;
+  const piezo = new Set(((spec as { couplings?: Array<{ type: string; from: string; to: string }> }).couplings ?? []).filter((c) => c.type === 'piezoelectric' && solvedNodes.some((n) => n.id === c.to)).map((c) => c.from));
+  mctx.fullStiffness = new Set(solvedNodes.filter((n) => n.type === 'elastic').flatMap((n) => { const own = crystalMaterials(spec, n.id); return (spec.materials ?? []).filter((m) => piezo.has(n.id) || own.has(m.id)).map((m) => `${n.id} ${m.id}`); }));
   mctx.pockelsNote = args.pockelsOutsideRange === 'note';
   const materials = resolveMaterials(spec, types, args.case, args.T, lib, notes, mctx);
   if (study.type === 'frequency') for (const m of spec.materials ?? []) if (materials[m.id]!.eps_r === undefined && materials[m.id]!.n === undefined && opticalUser(m, mctx, ['emw-2d'])) {
@@ -355,7 +357,9 @@ interface MatContext {
     /** settings.loss of that physics (library dkappa/dlambda is bound only then) and its dkappadlambda overrides */
     loss?: boolean; kOverrides?: Set<string> }>;
   /** physics nodes the study solves (a missing property is reported only where a solved physics uses it) */
-  nodes?: Array<{ type: string; select?: unknown }>;
+  nodes?: Array<{ id?: string; type: string; select?: unknown }>;
+  /** '<solid> <material>': solved with the stiffness tensor of the material when it has one */
+  fullStiffness?: Set<string>;
   /** library Pockels coefficients outside their stated wavelength give a note instead of a stop */
   pockelsNote?: boolean;
   /** domain indices of a material selection on the prepared mesh */
@@ -599,7 +603,7 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
           // an extinction coefficient that the library holds but cannot give here (range, temperature): not a silent zero
           if (p === 'kappa' && !('eps_r' in ov) && mc.lambda !== undefined && C0 / mc.lambda >= OPTICAL_HZ && !/no property|N\/A/.test((e as Error).message) && opticalUser(m, mc, ['em-modes', 'emw-2d']))
             notes.push(`warning: the absorption of material '${m.id}' (${ref}) at ${Number((mc.lambda * 1e6).toPrecision(6))} um could not be read and is taken as zero: ${(e as Error).message.slice(0, 160)}`);
-          if (!optional.has(p) && !irrelevant(m, p, mc)) notes.push(`materials.${m.id} (${ref}).${p}: ${(e as Error).message.slice(0, 160)}`);
+          if (!optional.has(p) && !irrelevant(m, p, mc, () => typeof libraryValue(lib!, id, 'C', {}, Tm).value === 'object')) notes.push(`materials.${m.id} (${ref}).${p}: ${(e as Error).message.slice(0, 160)}`);
         }
       }
       if (wrongLight) {
@@ -722,14 +726,15 @@ function unusedLaws(lib: MaterialLibrary, id: string, types: readonly string[]):
  * True when no solved physics uses property p on this material: alpha without a thermal-expansion coupling, or a
  * property of a physics that is not solved on the material's domains (e.g. eps_r of an equipotential metal).
  */
-function irrelevant(m: { select: readonly string[] }, p: string, mc: MatContext): boolean {
+function irrelevant(m: { id: string; select: readonly string[] }, p: string, mc: MatContext, hasTensor: () => boolean): boolean {
   // swelling counts only where a moisture physics is solved (a sealed domain needs no coefficient)
   const swelling = p === 'beta_moisture';
   if (mc.props.includes(p) && !swelling) return false;
   if (p === 'alpha') return true;
   if (!mc.nodes || !mc.domainsOf) return false;
-  const doms = mc.domainsOf(m.select);
-  return doms.length > 0 && !mc.nodes.some((n) => (swelling ? n.type === 'moisture' : (NEEDS[n.type] ?? []).includes(p)) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
+  const doms = mc.domainsOf(m.select), tensor = (p === 'E' || p === 'nu') && hasTensor();
+  // a solid solved with the stiffness tensor of the material reads no E and nu
+  return doms.length > 0 && !mc.nodes.some((n) => !(tensor && mc.fullStiffness?.has(`${n.id} ${m.id}`)) && (swelling ? n.type === 'moisture' : (NEEDS[n.type] ?? []).includes(p)) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
 }
 
 /** Mesh settings a 3D box list or single cylinder does not read. */
@@ -802,12 +807,23 @@ function opticalPermittivity(spec: Spec, study: StudyNode, nodes: Array<{ id: st
       // absorption: these solvers take one real permittivity, so n^2 stands only where the extinction coefficient is small
       const kv: { value?: number | Record<string, number>; error?: string } = 'kappa' in ov ? { value: rec.kappa } : id && lib ? libraryValue(lib, id, 'kappa', { lambda }, T) : {};
       const kMax = kv.value === undefined ? 0 : typeof kv.value === 'number' ? kv.value : Math.max(...Object.values(kv.value));
+      // a crystal with two indices: the periodic cell takes them as a tensor (em3d/bloch.ts)
+      const two = ph.type === 'emw' && optical && n !== null && typeof n === 'object' && 'perp' in n && 'par' in n && ((ph as { bcs?: Array<{ type: string }> }).bcs ?? []).some((b) => b.type === 'periodic') ? n as { perp: number; par: number } : null;
       const absorbs = typeof n === 'number' && kMax > MAX_KAPPA_RATIO * n;
       const kUnknown = kv.value === undefined && kv.error !== undefined && !/has no property|no property/.test(kv.error);
       if (absorbs) {
         const text = `material '${m.id}' absorbs at ${um} (index n = ${n}, extinction coefficient k = ${Number(kMax.toPrecision(5))}, above ${MAX_KAPPA_RATIO} n), and this eigenmode solver takes only a real, lossless permittivity: n^2 = ${Number((n * n).toPrecision(5))} would be wrong (n^2 - k^2 = ${Number((n * n - kMax * kMax).toPrecision(5))})`;
         if (optical) throw new Error(`${ph.id}: ${text}. Leave the material out and set its surface to a conducting wall, or override eps_r${auto ? `; permittivity: low-frequency in the settings of '${ph.id}' takes the library permittivity` : ''}`);
         if (rec.eps_r !== undefined) notes.push(`warning: ${text}; the library permittivity ${rec.eps_r} used here is a low-frequency value`);
+        continue;
+      }
+      if (two) {
+        if (kMax > MAX_KAPPA_RATIO * Math.min(two.perp, two.par)) throw new Error(`${ph.id}: material '${m.id}' absorbs at ${um} (extinction coefficient k = ${Number(kMax.toPrecision(5))}), and a periodic cell takes only a lossless permittivity; override eps_r`);
+        for (const k of Object.keys(rec)) if (k === 'eps_r' || k.startsWith('eps_r.')) delete rec[k];
+        rec['eps_r.perp'] = two.perp ** 2; rec['eps_r.par'] = two.par ** 2;
+        if (v.combined) notes.push(`warning: material '${m.id}': refractive index at ${T} K: ${v.combined}`);
+        notes.push(`material '${m.id}': permittivity ${two.perp ** 2} across and ${two.par ** 2} along the crystal axis = n^2 with n = ${two.perp} and ${two.par} at ${um}, the wavelength of the search frequency`);
+        if (kUnknown) notes.push(`warning: the absorption of material '${m.id}' at ${um} could not be checked and is taken as zero: ${kv.error!.slice(0, 160)}`);
         continue;
       }
       if (optical) {
