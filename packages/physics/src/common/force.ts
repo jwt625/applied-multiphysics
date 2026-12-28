@@ -30,9 +30,10 @@ export interface Layer { body: ForceBody; /** 1 on the corners that belong to th
 
 /**
  * The cells around a body, with everything that forbids a force. `source(cell)`: what in a cell the field acts on (a
- * current, a magnet), or null; `value(cell)`: its relative permittivity or permeability.
+ * current, a magnet), or null; `value(cell)`: its relative permittivity or permeability. `repeat`: nodes that are one node of
+ * the repeating field, and the facets of those sides; the body then goes on across them, and the force is that on one period.
  */
-export function layerAround(m: Mesh, mask: Uint8Array, body: ForceBody, source: (cell: number) => string | null, value: (cell: number) => number): Layer {
+export function layerAround(m: Mesh, mask: Uint8Array, body: ForceBody, source: (cell: number) => string | null, value: (cell: number) => number, repeat?: { classes: number[][]; facets: Set<number> }): Layer {
   const k = NPC[m.cells.type], nv = CORNERS[m.cells.type], nc = nCells(m), dim = m.dim, conn = m.cells.conn, X = m.nodes;
   if (!nv) throw new Error(`${body.id}: a force is not available on cells of type ${m.cells.type}`);
   const doms = body.select.filter((s) => s.startsWith('dom:')), bnds = body.select.filter((s) => s.startsWith('bnd:'));
@@ -42,6 +43,7 @@ export function layerAround(m: Mesh, mask: Uint8Array, body: ForceBody, source: 
   const cf = dim === 2 ? 2 : m.facets.type === 'quad4' ? 4 : 3;
   const skin = bnds.length ? facetsOn(m, bnds) : [];
   for (const f of skin) for (let a = 0; a < cf; a++) on[m.facets.conn[kf * f + a]!] = 1;
+  for (const l of repeat?.classes ?? []) if (l.some((v) => on[v])) for (const v of l) on[v] = 1;
   const domain = (e: number): string => m.entities.domains[m.cells.domain[e]!]!.id;
   const cells: number[] = [], values = new Map<number, string>();
   for (let e = 0; e < nc; e++) {
@@ -59,6 +61,7 @@ export function layerAround(m: Mesh, mask: Uint8Array, body: ForceBody, source: 
   // outer faces of the solved region next to the body: there its surface is cut, and what acts across the cut is not known
   const key = (v: number[]): string => v.sort((a, b) => a - b).join(' '), near = new Map<string, { v: number[]; n: number }>();
   for (let f = 0; f < m.facets.boundary.length; f++) {
+    if (repeat?.facets.has(f)) continue;
     const v = Array.from(m.facets.conn.subarray(kf * f, kf * f + cf));
     if (v.some((x) => on[x])) near.set(key([...v]), { v, n: 0 });
   }
