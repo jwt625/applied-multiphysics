@@ -1,0 +1,208 @@
+schema: amp-spec/0
+id: silicon-guide-between-metal-guides
+title: Metal guide to a silicon guide on side arms and back
+description: "Light at 90 GHz leaves a metal guide through a silicon tip, runs along 20 cells of a silicon strip that hangs in open air on thin side arms, and enters a second metal guide in the same way. 93 percent of the power arrives; most of the rest leaves into the air. Near 104 GHz, where each cell is half a wavelength long, the arms throw 12 percent back."
+params:
+  f0: {value: 90, unit: GHz, description: frequency}
+  a: {value: 0.6, unit: mm, description: "period along the guide, one pair of arms in each"}
+  w: {value: 1.1, unit: mm, description: width of the silicon guide}
+  t_si: {value: 0.38, unit: mm, description: thickness of the silicon}
+  w_t: {value: 0.12, unit: mm, description: width of the arms along the guide}
+  l_t: {value: 4, unit: mm, description: end of the arms from the middle of the guide}
+  r_air: {value: 5, unit: mm, description: radius of the open space}
+  w_wg: {value: 2.54, unit: mm, description: broad side of the metal guides}
+  h_wg: {value: 1.27, unit: mm, description: narrow side of the metal guides}
+  l_wg: {value: 3, unit: mm, description: length of the metal guides}
+  l_tp: {value: 2.5, unit: mm, description: length of the silicon tips inside the metal guides}
+  eps_si: {value: 11.665, unit: '1', description: relative permittivity of the silicon}
+  h_si: {value: 0.4, unit: mm, description: largest mesh element in the silicon}
+  h_air: {value: 1.2, unit: mm, description: largest mesh element in the air}
+geometry:
+  dim: 3
+  features:
+    - {id: disc, type: circle, settings: {center: [0 mm, 0 mm], radius: r_air}}
+    - {id: corner, type: rect, settings: {size: [r_air, r_air], center: [r_air/2, r_air/2]}}
+    - {id: quarter, type: intersection, settings: {inputs: [disc, corner]}}
+    - {id: strip, type: rect, settings: {size: [w/2, t_si/2], center: [w/4, t_si/4]}}
+    - {id: lip, type: rect, settings: {size: [(h_wg - w)/2, t_si/2], center: [(h_wg + w)/4, t_si/4]}}
+    - {id: arm, type: rect, settings: {size: [l_t - h_wg/2, t_si/2], center: [(l_t + h_wg/2)/2, t_si/4]}}
+    - {id: over, type: rect, settings: {size: [w/2, (w_wg - t_si)/2], center: [w/4, (w_wg + t_si)/4]}}
+    - {id: beside, type: rect, settings: {size: [(h_wg - w)/2, (w_wg - t_si)/2], center: [(h_wg + w)/4, (w_wg + t_si)/4]}}
+    - {id: air, type: difference, settings: {base: quarter, tools: [strip, lip, over, beside, arm], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        axis: x
+        z0: -l_wg
+        layers:
+          - {id: in1, thickness: 0.4*(l_wg - (1 - 0.06)*l_tp), sketch: [strip, lip, over, beside], nz: 1}
+          - {id: in2, thickness: 0.2*(l_wg - (1 - 0.06)*l_tp), sketch: [strip, lip, over, beside], nz: 1}
+          - {id: in3, thickness: 0.2*(l_wg - (1 - 0.06)*l_tp), sketch: [strip, lip, over, beside], nz: 1}
+          - {id: in4, thickness: 0.2*(l_wg - (1 - 0.06)*l_tp), sketch: [strip, lip, over, beside], nz: 1}
+          - {id: tip1, thickness: 0.08*l_tp, sketch: [strip, lip, over, beside], nz: 1}
+          - {id: tip2, thickness: 0.18*l_tp, sketch: [strip, lip, over, beside], nz: 2}
+          - {id: tip3, thickness: 0.68*l_tp, sketch: [strip, lip, over, beside], nz: 7}
+          - {id: c1a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c1t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c1b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c2a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c2t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c2b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c3a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c3t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c3b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c4a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c4t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c4b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c5a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c5t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c5b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c6a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c6t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c6b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c7a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c7t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c7b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c8a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c8t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c8b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c9a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c9t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c9b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c10a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c10t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c10b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c11a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c11t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c11b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c12a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c12t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c12b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c13a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c13t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c13b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c14a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c14t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c14b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c15a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c15t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c15b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c16a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c16t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c16b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c17a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c17t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c17b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c18a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c18t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c18b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c19a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c19t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c19b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c20a, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c20t, thickness: w_t, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: c20b, thickness: (a - w_t)/2, sketch: [strip, lip, over, beside, arm, air], nz: 1}
+          - {id: end3, thickness: 0.68*l_tp, sketch: [strip, lip, over, beside], nz: 7}
+          - {id: end2, thickness: 0.18*l_tp, sketch: [strip, lip, over, beside], nz: 2}
+          - {id: end1, thickness: 0.08*l_tp, sketch: [strip, lip, over, beside], nz: 1}
+          - {id: out4, thickness: 0.2*(l_wg - (1 - 0.06)*l_tp), sketch: [strip, lip, over, beside], nz: 1}
+          - {id: out3, thickness: 0.2*(l_wg - (1 - 0.06)*l_tp), sketch: [strip, lip, over, beside], nz: 1}
+          - {id: out2, thickness: 0.2*(l_wg - (1 - 0.06)*l_tp), sketch: [strip, lip, over, beside], nz: 1}
+          - {id: out1, thickness: 0.4*(l_wg - (1 - 0.06)*l_tp), sketch: [strip, lip, over, beside], nz: 1}
+        map:
+          - {at: in2.top, x: [[0 mm, 0 mm], [w/2, 0.35*w/2], [h_wg/2, h_wg/2], [r_air, r_air]]}
+          - {at: in3.top, x: [[0 mm, 0 mm], [w/2, 0.14*w/2], [h_wg/2, h_wg/2], [r_air, r_air]]}
+          - {at: in4.top, x: [[0 mm, 0 mm], [w/2, 0.06*w/2], [h_wg/2, h_wg/2], [r_air, r_air]]}
+          - {at: tip1.top, x: [[0 mm, 0 mm], [w/2, 0.14*w/2], [h_wg/2, h_wg/2], [r_air, r_air]]}
+          - {at: tip2.top, x: [[0 mm, 0 mm], [w/2, 0.32*w/2], [h_wg/2, h_wg/2], [r_air, r_air]]}
+          - {at: end3.top, x: [[0 mm, 0 mm], [w/2, 0.32*w/2], [h_wg/2, h_wg/2], [r_air, r_air]]}
+          - {at: end2.top, x: [[0 mm, 0 mm], [w/2, 0.14*w/2], [h_wg/2, h_wg/2], [r_air, r_air]]}
+          - {at: end1.top, x: [[0 mm, 0 mm], [w/2, 0.06*w/2], [h_wg/2, h_wg/2], [r_air, r_air]]}
+          - {at: out4.top, x: [[0 mm, 0 mm], [w/2, 0.14*w/2], [h_wg/2, h_wg/2], [r_air, r_air]]}
+          - {at: out3.top, x: [[0 mm, 0 mm], [w/2, 0.35*w/2], [h_wg/2, h_wg/2], [r_air, r_air]]}
+materials:
+  - {id: silicon, override: {eps_r: eps_si, mu_r: 1}, select: ['dom:strip.tip1', 'dom:strip.tip2', 'dom:strip.tip3', 'dom:strip.end3', 'dom:strip.end2', 'dom:strip.end1', 'dom:strip.c1t', 'dom:strip.c2t', 'dom:strip.c3t', 'dom:strip.c4t', 'dom:strip.c5t', 'dom:strip.c6t', 'dom:strip.c7t', 'dom:strip.c8t', 'dom:strip.c9t', 'dom:strip.c10t', 'dom:strip.c11t', 'dom:strip.c12t', 'dom:strip.c13t', 'dom:strip.c14t', 'dom:strip.c15t', 'dom:strip.c16t', 'dom:strip.c17t', 'dom:strip.c18t', 'dom:strip.c19t', 'dom:strip.c20t', 'dom:strip.c1a', 'dom:strip.c1b', 'dom:strip.c2a', 'dom:strip.c2b', 'dom:strip.c3a', 'dom:strip.c3b', 'dom:strip.c4a', 'dom:strip.c4b', 'dom:strip.c5a', 'dom:strip.c5b', 'dom:strip.c6a', 'dom:strip.c6b', 'dom:strip.c7a', 'dom:strip.c7b', 'dom:strip.c8a', 'dom:strip.c8b', 'dom:strip.c9a', 'dom:strip.c9b', 'dom:strip.c10a', 'dom:strip.c10b', 'dom:strip.c11a', 'dom:strip.c11b', 'dom:strip.c12a', 'dom:strip.c12b', 'dom:strip.c13a', 'dom:strip.c13b', 'dom:strip.c14a', 'dom:strip.c14b', 'dom:strip.c15a', 'dom:strip.c15b', 'dom:strip.c16a', 'dom:strip.c16b', 'dom:strip.c17a', 'dom:strip.c17b', 'dom:strip.c18a', 'dom:strip.c18b', 'dom:strip.c19a', 'dom:strip.c19b', 'dom:strip.c20a', 'dom:strip.c20b', 'dom:lip.c1t', 'dom:lip.c2t', 'dom:lip.c3t', 'dom:lip.c4t', 'dom:lip.c5t', 'dom:lip.c6t', 'dom:lip.c7t', 'dom:lip.c8t', 'dom:lip.c9t', 'dom:lip.c10t', 'dom:lip.c11t', 'dom:lip.c12t', 'dom:lip.c13t', 'dom:lip.c14t', 'dom:lip.c15t', 'dom:lip.c16t', 'dom:lip.c17t', 'dom:lip.c18t', 'dom:lip.c19t', 'dom:lip.c20t', 'dom:arm.c1t', 'dom:arm.c2t', 'dom:arm.c3t', 'dom:arm.c4t', 'dom:arm.c5t', 'dom:arm.c6t', 'dom:arm.c7t', 'dom:arm.c8t', 'dom:arm.c9t', 'dom:arm.c10t', 'dom:arm.c11t', 'dom:arm.c12t', 'dom:arm.c13t', 'dom:arm.c14t', 'dom:arm.c15t', 'dom:arm.c16t', 'dom:arm.c17t', 'dom:arm.c18t', 'dom:arm.c19t', 'dom:arm.c20t']}
+  - {id: vacuum, override: {eps_r: 1, mu_r: 1}, select: ['dom:strip.in1', 'dom:strip.in2', 'dom:strip.in3', 'dom:strip.in4', 'dom:strip.out4', 'dom:strip.out3', 'dom:strip.out2', 'dom:strip.out1', 'dom:over', 'dom:beside', 'dom:air', 'dom:lip.in1', 'dom:lip.in2', 'dom:lip.in3', 'dom:lip.in4', 'dom:lip.tip1', 'dom:lip.tip2', 'dom:lip.tip3', 'dom:lip.end3', 'dom:lip.end2', 'dom:lip.end1', 'dom:lip.out4', 'dom:lip.out3', 'dom:lip.out2', 'dom:lip.out1', 'dom:lip.c1a', 'dom:lip.c1b', 'dom:lip.c2a', 'dom:lip.c2b', 'dom:lip.c3a', 'dom:lip.c3b', 'dom:lip.c4a', 'dom:lip.c4b', 'dom:lip.c5a', 'dom:lip.c5b', 'dom:lip.c6a', 'dom:lip.c6b', 'dom:lip.c7a', 'dom:lip.c7b', 'dom:lip.c8a', 'dom:lip.c8b', 'dom:lip.c9a', 'dom:lip.c9b', 'dom:lip.c10a', 'dom:lip.c10b', 'dom:lip.c11a', 'dom:lip.c11b', 'dom:lip.c12a', 'dom:lip.c12b', 'dom:lip.c13a', 'dom:lip.c13b', 'dom:lip.c14a', 'dom:lip.c14b', 'dom:lip.c15a', 'dom:lip.c15b', 'dom:lip.c16a', 'dom:lip.c16b', 'dom:lip.c17a', 'dom:lip.c17b', 'dom:lip.c18a', 'dom:lip.c18b', 'dom:lip.c19a', 'dom:lip.c19b', 'dom:lip.c20a', 'dom:lip.c20b', 'dom:arm.c1a', 'dom:arm.c1b', 'dom:arm.c2a', 'dom:arm.c2b', 'dom:arm.c3a', 'dom:arm.c3b', 'dom:arm.c4a', 'dom:arm.c4b', 'dom:arm.c5a', 'dom:arm.c5b', 'dom:arm.c6a', 'dom:arm.c6b', 'dom:arm.c7a', 'dom:arm.c7b', 'dom:arm.c8a', 'dom:arm.c8b', 'dom:arm.c9a', 'dom:arm.c9b', 'dom:arm.c10a', 'dom:arm.c10b', 'dom:arm.c11a', 'dom:arm.c11b', 'dom:arm.c12a', 'dom:arm.c12b', 'dom:arm.c13a', 'dom:arm.c13b', 'dom:arm.c14a', 'dom:arm.c14b', 'dom:arm.c15a', 'dom:arm.c15b', 'dom:arm.c16a', 'dom:arm.c16b', 'dom:arm.c17a', 'dom:arm.c17b', 'dom:arm.c18a', 'dom:arm.c18b', 'dom:arm.c19a', 'dom:arm.c19b', 'dom:arm.c20a', 'dom:arm.c20b']}
+physics:
+  - id: em
+    type: emw
+    select: ['dom:s']
+    bcs:
+      - {id: middle, type: pec, select: ['bnd:corner.left', 'bnd:strip.left', 'bnd:over.left']}
+      - {id: half, type: pmc, select: ['bnd:corner.bottom', 'bnd:strip.bottom', 'bnd:lip.bottom', 'bnd:arm.bottom'], settings: {symmetry: true}}
+      - {id: walls, type: pec, select: ['bnd:over.top.in1', 'bnd:over.top.in2', 'bnd:over.top.in3', 'bnd:over.top.in4', 'bnd:over.top.tip1', 'bnd:over.top.tip2', 'bnd:over.top.tip3', 'bnd:over.top.end3', 'bnd:over.top.end2', 'bnd:over.top.end1', 'bnd:over.top.out4', 'bnd:over.top.out3', 'bnd:over.top.out2', 'bnd:over.top.out1', 'bnd:beside.top.in1', 'bnd:beside.top.in2', 'bnd:beside.top.in3', 'bnd:beside.top.in4', 'bnd:beside.top.tip1', 'bnd:beside.top.tip2', 'bnd:beside.top.tip3', 'bnd:beside.top.end3', 'bnd:beside.top.end2', 'bnd:beside.top.end1', 'bnd:beside.top.out4', 'bnd:beside.top.out3', 'bnd:beside.top.out2', 'bnd:beside.top.out1', 'bnd:beside.right.in1', 'bnd:beside.right.in2', 'bnd:beside.right.in3', 'bnd:beside.right.in4', 'bnd:beside.right.tip1', 'bnd:beside.right.tip2', 'bnd:beside.right.tip3', 'bnd:beside.right.end3', 'bnd:beside.right.end2', 'bnd:beside.right.end1', 'bnd:beside.right.out4', 'bnd:beside.right.out3', 'bnd:beside.right.out2', 'bnd:beside.right.out1', 'bnd:lip.right.in1', 'bnd:lip.right.in2', 'bnd:lip.right.in3', 'bnd:lip.right.in4', 'bnd:lip.right.tip1', 'bnd:lip.right.tip2', 'bnd:lip.right.tip3', 'bnd:lip.right.end3', 'bnd:lip.right.end2', 'bnd:lip.right.end1', 'bnd:lip.right.out4', 'bnd:lip.right.out3', 'bnd:lip.right.out2', 'bnd:lip.right.out1']}
+      - {id: port1, type: port, select: ['bnd:s.bottom'], settings: {mode: numeric}}
+      - {id: port2, type: port, select: ['bnd:s.top'], settings: {mode: numeric, excite: false}}
+      - {id: open, type: scattering, select: ['bnd:disc.edge', 'bnd:air.c1a.bottom', 'bnd:arm.c1a.bottom', 'bnd:air.c20b.top', 'bnd:arm.c20b.top']}
+    settings: {farField: false}
+mesh:
+  size: {hmax: h_air, grading: 0.8}
+  refine:
+    - {select: ['dom:strip', 'dom:lip', 'dom:arm'], h: h_si}
+studies:
+  - {id: one, type: frequency, label: "one frequency", physics: [em], settings: {values: [f0]}}
+  - {id: spectrum, type: frequency, label: "6 frequencies, 80 to 110 GHz, about 4 min", physics: [em], settings: {values: [80 GHz, 86 GHz, 92 GHz, 98 GHz, 104 GHz, 110 GHz]}}
+views:
+  geometry: {camera: {from: [0.45, -0.8, 0.75], zoom: 1.15}, hide: ['dom:over', 'dom:beside', 'dom:air', 'dom:strip.in1', 'dom:strip.in2', 'dom:strip.in3', 'dom:strip.in4', 'dom:strip.out4', 'dom:strip.out3', 'dom:strip.out2', 'dom:strip.out1', 'dom:lip.in1', 'dom:lip.in2', 'dom:lip.in3', 'dom:lip.in4', 'dom:lip.tip1', 'dom:lip.tip2', 'dom:lip.tip3', 'dom:lip.end3', 'dom:lip.end2', 'dom:lip.end1', 'dom:lip.out4', 'dom:lip.out3', 'dom:lip.out2', 'dom:lip.out1', 'dom:lip.c1a', 'dom:lip.c1b', 'dom:lip.c2a', 'dom:lip.c2b', 'dom:lip.c3a', 'dom:lip.c3b', 'dom:lip.c4a', 'dom:lip.c4b', 'dom:lip.c5a', 'dom:lip.c5b', 'dom:lip.c6a', 'dom:lip.c6b', 'dom:lip.c7a', 'dom:lip.c7b', 'dom:lip.c8a', 'dom:lip.c8b', 'dom:lip.c9a', 'dom:lip.c9b', 'dom:lip.c10a', 'dom:lip.c10b', 'dom:lip.c11a', 'dom:lip.c11b', 'dom:lip.c12a', 'dom:lip.c12b', 'dom:lip.c13a', 'dom:lip.c13b', 'dom:lip.c14a', 'dom:lip.c14b', 'dom:lip.c15a', 'dom:lip.c15b', 'dom:lip.c16a', 'dom:lip.c16b', 'dom:lip.c17a', 'dom:lip.c17b', 'dom:lip.c18a', 'dom:lip.c18b', 'dom:lip.c19a', 'dom:lip.c19b', 'dom:lip.c20a', 'dom:lip.c20b', 'dom:arm.c1a', 'dom:arm.c1b', 'dom:arm.c2a', 'dom:arm.c2b', 'dom:arm.c3a', 'dom:arm.c3b', 'dom:arm.c4a', 'dom:arm.c4b', 'dom:arm.c5a', 'dom:arm.c5b', 'dom:arm.c6a', 'dom:arm.c6b', 'dom:arm.c7a', 'dom:arm.c7b', 'dom:arm.c8a', 'dom:arm.c8b', 'dom:arm.c9a', 'dom:arm.c9b', 'dom:arm.c10a', 'dom:arm.c10b', 'dom:arm.c11a', 'dom:arm.c11b', 'dom:arm.c12a', 'dom:arm.c12b', 'dom:arm.c13a', 'dom:arm.c13b', 'dom:arm.c14a', 'dom:arm.c14b', 'dom:arm.c15a', 'dom:arm.c15b', 'dom:arm.c16a', 'dom:arm.c16b', 'dom:arm.c17a', 'dom:arm.c17b', 'dom:arm.c18a', 'dom:arm.c18b', 'dom:arm.c19a', 'dom:arm.c19b', 'dom:arm.c20a', 'dom:arm.c20b']}
+  mesh: {camera: {from: [0.45, -0.8, 0.75], zoom: 1.15}, hide: ['dom:air', 'dom:over', 'dom:beside'], color: quality}
+results:
+  datasets:
+    - {id: sol_1, type: solution, data: one}
+    - {id: whole, type: mirror, label: upper half of the model, data: sol_1, planes: [{normal: [0, 1, 0]}], parity: {em: [-1]}}
+    - {id: sol_f, type: solution, data: spectrum}
+  evaluations:
+    - id: ev_1
+      data: sol_1
+      items:
+        - {id: refl, type: global, expr: em.S11_dB, unit: dB, label: "S11, reflection"}
+        - {id: through, type: global, expr: em.S21_abs^2, unit: '1', label: share of the power that arrives}
+        - {id: out, type: global, expr: em.P_open/em.P_in, unit: '1', label: share that leaves into the air}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: back_f, type: global, expr: em.S11_abs^2, unit: '1', label: comes back}
+        - {id: through_f, type: global, expr: em.S21_abs^2, unit: '1', label: arrives}
+        - {id: out_f, type: global, expr: em.P_open/em.P_in, unit: '1', label: leaves into the air}
+  tables:
+    - {id: tbl_1, from: ev_1}
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: wave
+      type: plot3d
+      label: Electric field across the guide, on the silicon
+      data: whole
+      view: {hide: ['dom:over', 'dom:beside', 'dom:air', 'dom:strip.in1', 'dom:strip.in2', 'dom:strip.in3', 'dom:strip.in4', 'dom:strip.out4', 'dom:strip.out3', 'dom:strip.out2', 'dom:strip.out1', 'dom:lip.in1', 'dom:lip.in2', 'dom:lip.in3', 'dom:lip.in4', 'dom:lip.tip1', 'dom:lip.tip2', 'dom:lip.tip3', 'dom:lip.end3', 'dom:lip.end2', 'dom:lip.end1', 'dom:lip.out4', 'dom:lip.out3', 'dom:lip.out2', 'dom:lip.out1', 'dom:lip.c1a', 'dom:lip.c1b', 'dom:lip.c2a', 'dom:lip.c2b', 'dom:lip.c3a', 'dom:lip.c3b', 'dom:lip.c4a', 'dom:lip.c4b', 'dom:lip.c5a', 'dom:lip.c5b', 'dom:lip.c6a', 'dom:lip.c6b', 'dom:lip.c7a', 'dom:lip.c7b', 'dom:lip.c8a', 'dom:lip.c8b', 'dom:lip.c9a', 'dom:lip.c9b', 'dom:lip.c10a', 'dom:lip.c10b', 'dom:lip.c11a', 'dom:lip.c11b', 'dom:lip.c12a', 'dom:lip.c12b', 'dom:lip.c13a', 'dom:lip.c13b', 'dom:lip.c14a', 'dom:lip.c14b', 'dom:lip.c15a', 'dom:lip.c15b', 'dom:lip.c16a', 'dom:lip.c16b', 'dom:lip.c17a', 'dom:lip.c17b', 'dom:lip.c18a', 'dom:lip.c18b', 'dom:lip.c19a', 'dom:lip.c19b', 'dom:lip.c20a', 'dom:lip.c20b', 'dom:arm.c1a', 'dom:arm.c1b', 'dom:arm.c2a', 'dom:arm.c2b', 'dom:arm.c3a', 'dom:arm.c3b', 'dom:arm.c4a', 'dom:arm.c4b', 'dom:arm.c5a', 'dom:arm.c5b', 'dom:arm.c6a', 'dom:arm.c6b', 'dom:arm.c7a', 'dom:arm.c7b', 'dom:arm.c8a', 'dom:arm.c8b', 'dom:arm.c9a', 'dom:arm.c9b', 'dom:arm.c10a', 'dom:arm.c10b', 'dom:arm.c11a', 'dom:arm.c11b', 'dom:arm.c12a', 'dom:arm.c12b', 'dom:arm.c13a', 'dom:arm.c13b', 'dom:arm.c14a', 'dom:arm.c14b', 'dom:arm.c15a', 'dom:arm.c15b', 'dom:arm.c16a', 'dom:arm.c16b', 'dom:arm.c17a', 'dom:arm.c17b', 'dom:arm.c18a', 'dom:arm.c18b', 'dom:arm.c19a', 'dom:arm.c19b', 'dom:arm.c20a', 'dom:arm.c20b'], camera: {from: [0.45, -0.8, 0.75], zoom: 1.15}}
+      items: [{id: Ey, type: surface, expr: em.E_re.y, unit: V/m, colormap: balance}]
+    - id: power
+      type: plot1d
+      label: Share of the power that arrives, comes back and leaves into the air
+      items: [{id: P_f, type: tablegraph, table: tbl_f}]
+provenance:
+  values:
+    params.f0: {basis: user, date: '2026-12-28', note: 'modelling input'}
+    params.a: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w: {basis: user, date: '2026-12-28', note: 'design'}
+    params.t_si: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w_t: {basis: user, date: '2026-12-28', note: 'design'}
+    params.l_t: {basis: user, date: '2026-12-28', note: 'design; the arms end free in air'}
+    params.r_air: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.w_wg: {basis: user, date: '2026-12-28', note: 'inside of a WR-10 guide'}
+    params.h_wg: {basis: user, date: '2026-12-28', note: 'inside of a WR-10 guide'}
+    params.l_wg: {basis: user, date: '2026-12-28', note: 'design'}
+    params.l_tp: {basis: user, date: '2026-12-28', note: 'design'}
+    params.eps_si: {basis: user, date: '2026-12-28', note: 'relative permittivity 11.665 at room temperature, measured by Krupka et al. 2006 (materials/silicon.yaml)'}
+    params.h_si: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.h_air: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    materials.silicon.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: silicon is not magnetic'}
+    materials.vacuum.override.eps_r: {basis: user, date: '2026-12-28', note: 'assumption: air as empty space'}
+    materials.vacuum.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: air as empty space'}
+    mesh.size.hmax: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    mesh.refine.0.h: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+assumptions:
+  - {text: "Mesh: at 90 GHz finer cells move S11 by 0.003 and S21 by 0.02 dB, at 107 GHz by 0.01 and 0.02 dB. The phase of S21 is about 10 degrees too large", paths: [mesh]}
+  - {text: "Check (own runs 2026-12-28): one more cell turns the phase of S21 by the wavevector of a single cell with periodic sides, within 0.2 degrees at 80, 90 and 98 GHz", paths: [physics.em]}
+  - {text: "Only waves with the electric field across the guide in both middle planes; a quarter is solved", paths: [physics.em.bcs.middle, physics.em.bcs.half]}
+  - {text: "The open space is a tube of 5 mm radius whose walls let waves out that arrive straight at them; slanted ones are partly sent back", paths: [physics.em.bcs.open]}
+  - {text: "The silicon tips end 0.066 mm wide instead of in a point; a tip twice as wide moves S11 by 0.003", paths: [geometry.features.s]}
+  - {text: "Silicon without loss; its permittivity was measured from 6.6 to 11.5 GHz and is used here up to 110 GHz. All metal is a perfect conductor", paths: [materials.silicon, physics.em.bcs.walls]}
+missing: []

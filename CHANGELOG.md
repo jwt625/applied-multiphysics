@@ -5,6 +5,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: a fan-shaped metal sheet takes the wave out of a metal guide at 100 GHz and hands it to a coplanar line.
+- New model: a wave goes from a metal guide through a silicon tip into a silicon guide on thin side arms, and back into a metal guide, 80 to 110 GHz.
+- New model: one cell of a silicon guide for millimeter waves on thin side arms, with its bands along the guide.
 - New model: a flat microwave cavity with a silicon plate and a chip that carries two metal pads, with its waves and the capacitance between the pads.
 - New model: a metal-coated silicon block that rings above 100 GHz and is held by four thin tethers, which its waves cannot enter.
 - New model: a microwave cavity made with a drill only, from two rows of blind holes that overlap in one block of metal.
@@ -21,6 +24,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Force of a magnetic or electric field on a body, as a condition that only adds a result: in the plane per metre, along the axis of round models, and in 3D for electric fields. Checked against closed forms and against the change of energy with a small shift.
 - Permanent magnets: a condition with remanence and direction, for flat and round models, together with the permeability of the material. Checked against closed forms and against a current sheet with the same effect.
 - Fixed: the inductance matrix of round coils is also given when one of the coils carries no current.
+- Electrostatics: a crystal with two permittivities may lie in any direction in 3D bodies too; before, in 2D sections only.
+- Electrostatics: the potential can repeat between two opposite sides, so that one cell stands for an endless row, in 2D sections and in 3D. The force on a body counts across such a side.
 
 ## 0.2.20 - 2026-12-28
 
