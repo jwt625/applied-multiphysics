@@ -13,6 +13,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - The bar of a running animation takes one line, also on small screens.
 - Cut planes through strongly curved 3D cells are about nine times faster; a revolved body with a very fine section appears in about 2 s.
 - Three models show it: the field along five glass wedges, a cut beside the axis of an egg, a wave along five beam cells.
+
+## 0.2.8 - 2026-12-27
+
 - New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
 - The toolbar above the view keeps every control at the same place in all modes, before and after a solve. What does not apply is grey and says why. Icons replace words; the name appears after one second, or at once with the keyboard.
 - Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.
