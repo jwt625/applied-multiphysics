@@ -63,7 +63,7 @@ Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E .
   - Port that ends at a layer: warning from the share of the mode field along that edge. Open microstrip with the layer 0.15 or 0.25 mm beside the strip is warned about, with 0.5 and 1 mm not; a dielectric rod that guides well is silent at 0.1, 0.3 and 0.6 mm.
   - One-cell layer: the warning now says up to about 0.1, and 0.01 with two cells.
   - Direct solver: residual checked and reported.
-  - Memory of a whole sweep in the page: every point in a new worker. Dipole 1.95 to 1.15 GB, microstrip pair 1.98 to 1.20 GB.
+  - Memory of a whole sweep in the page: every point in a new worker. Dipole 1.95 to 1.15 GB, microstrip pair 1.98 to 1.20 GB, launcher 1.21 GB.
   - Plots: dB on the axis, labels in the legends.
   - Launcher, microstrip pair and dipole: fields and scalar values the same bytes as before.
 
