@@ -7,6 +7,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - Bands and modes of electromagnetic waves in 3D periodic cells: one to three pairs of sides carry the phase of the wavevector, the other sides are electric or magnetic walls. The search counts the modes below its last frequency, so that a missing one is reported. Materials without loss only.
 - New model: one cell of a silicon photonic crystal beam for millimetre waves, with its band diagram, the light line and two of its waves.
+- Sloped side walls by angle: in a layer stack, any wall of a part can lean by its own angle, as etched walls do. The sketch gives the outline at the top or at the bottom of the layer.
+- Bands of piezoelectric cells: the band study now also solves a solid and the electric field in and around it together, in 2D and 3D. Large 3D cells need much less time per wavevector than the study of a single one.
+- Two models: a row and a grid of lithium niobate blocks on thin links with sloped walls, each with a frequency range in which no wave travels through the film.
 - Fixed: pictures of the potential of piezoelectric bodies painted the metal, where no potential is solved, in the top colour after Compute with the first study. Seen in the lithium niobate plate cells and transducers.
 
 ## 0.2.13 - 2026-12-28
