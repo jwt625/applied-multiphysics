@@ -1116,9 +1116,9 @@
    "resultView": "default result view of the workbench"
   },
   "ln-block-two-strips": {
-   "hash": "57e6c7144562c0b8301514ccd4f908c71ec4a086d5a9f8f9fe52a137a48e2c38",
+   "hash": "893cc4a666798fbbb06c58fa9ddad23c3f05766eb99bc42577a2c7f4d9f06e91",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "2bf03661644a",
+   "engine": "85d45b3fa275",
    "date": "2026-12-27",
    "files": {
     "geom": "ln-block-two-strips-geom.webp",
@@ -1127,7 +1127,7 @@
    },
    "status": "solved",
    "cells": 3150,
-   "solveMs": 3728,
+   "solveMs": 3919,
    "resultView": "plot u_short (first 3D plot group)"
   },
   "ln-fbar-2d": {
