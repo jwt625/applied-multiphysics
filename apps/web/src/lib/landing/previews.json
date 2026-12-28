@@ -825,6 +825,21 @@
    "solveMs": 520,
    "plot": "amplitude_map"
   },
+  "fan-probe-guide-to-chip-line": {
+   "hash": "f33d3900d4157a60632fc81fdc2c67a2e24bd1a22bfc4fedcc920d53f110d902",
+   "materials": "",
+   "engine": "bf13bc31fb98",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "fan-probe-guide-to-chip-line-geom.webp",
+    "mesh": "fan-probe-guide-to-chip-line-mesh.webp",
+    "result": "fan-probe-guide-to-chip-line-result.webp"
+   },
+   "status": "solved",
+   "cells": 19344,
+   "solveMs": 5796,
+   "plot": "field"
+  },
   "fibre-vibration-weight": {
    "hash": "1f18d7e97f6cd9ffbbee9e75ecd187ffcb822ce5991984fdab1a4910336b8951",
    "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
@@ -2752,6 +2767,21 @@
    "plot": "current_voltage",
    "line": true
   },
+  "silicon-guide-between-metal-guides": {
+   "hash": "d0e4afbb5d8a2b6bc92c278a11e9423c6d2bf393a847785f5f8a1c660f64370a",
+   "materials": "",
+   "engine": "bf13bc31fb98",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-guide-between-metal-guides-geom.webp",
+    "mesh": "silicon-guide-between-metal-guides-mesh.webp",
+    "result": "silicon-guide-between-metal-guides-result.webp"
+   },
+   "status": "solved",
+   "cells": 43368,
+   "solveMs": 25609,
+   "plot": "wave"
+  },
   "silicon-hot-strip": {
    "hash": "f0e1d4107f17fda56e566a3e155d39435b629e834bcc9e977937f2f5c246d7b5",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
@@ -3196,6 +3226,21 @@
    "cells": 7632,
    "solveMs": 2614,
    "plot": "wave_4"
+  },
+  "tethered-silicon-guide-cell": {
+   "hash": "d1af4f458010cae5d1c06a9896730228ff903487e73b40ec39fd72baaf629388",
+   "materials": "",
+   "engine": "bf13bc31fb98",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "tethered-silicon-guide-cell-geom.webp",
+    "mesh": "tethered-silicon-guide-cell-mesh.webp",
+    "result": "tethered-silicon-guide-cell-result.webp"
+   },
+   "status": "solved",
+   "cells": 3540,
+   "solveMs": 1901,
+   "plot": "mode_1"
   },
   "tfln-etched-grating-guide": {
    "hash": "665e0e7e91cd7c1da3e42f5d8401d96019f0ddd5110f9ff3b70f9d35b3e2e0de",
