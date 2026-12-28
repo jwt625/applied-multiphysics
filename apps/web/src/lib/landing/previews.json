@@ -2892,6 +2892,21 @@
    "solveMs": 212,
    "plot": "u_stat"
   },
+  "strips-on-sapphire-normal-drive": {
+   "hash": "fd2c8914d892e79672428fb6be0ef5dd4694590db361f3f4b182c5b67332286f",
+   "materials": "562b64f51cf6eb665b72101476367fabc94600fe31d2dfb2b1c0bf2d88074044",
+   "engine": "88c26d4276aa",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "strips-on-sapphire-normal-drive-geom.webp",
+    "mesh": "strips-on-sapphire-normal-drive-mesh.webp",
+    "result": "strips-on-sapphire-normal-drive-result.webp"
+   },
+   "status": "solved",
+   "cells": 536,
+   "solveMs": 469,
+   "plot": "motion"
+  },
   "surface-wave-cell": {
    "hash": "a3c250418ebb763b94968b8e466903bdc4ad32f877e706c417ac7d92c896fb3f",
    "materials": "",
@@ -2922,6 +2937,21 @@
    "cells": 8052,
    "solveMs": 4025,
    "plot": "u_mode"
+  },
+  "tethered-ln-plate-heat": {
+   "hash": "c7e30532ac6a19f26b73ef3cd4167469511d778646b196148ef0f4366a4ef56f",
+   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
+   "engine": "88c26d4276aa",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "tethered-ln-plate-heat-geom.webp",
+    "mesh": "tethered-ln-plate-heat-mesh.webp",
+    "result": "tethered-ln-plate-heat-result.webp"
+   },
+   "status": "solved",
+   "cells": 2625,
+   "solveMs": 603,
+   "plot": "T_steady"
   },
   "tfln-etched-grating-guide": {
    "hash": "665e0e7e91cd7c1da3e42f5d8401d96019f0ddd5110f9ff3b70f9d35b3e2e0de",

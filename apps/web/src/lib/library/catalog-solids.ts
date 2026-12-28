@@ -4,6 +4,9 @@
 import type { CatalogEntry } from './catalog';
 
 export const CATALOG_SOLIDS: CatalogEntry[] = [
+	{ id: 'strips-on-sapphire-normal-drive', title: 'Aluminium strips on sapphire, driven along the normal', category: 'structural', physics: ['elastic'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'bare surface against the Rayleigh equation; four meshes; three depths of the sapphire; no evaluation case' },
+		tags: ['surface acoustic wave', 'sapphire', 'Floquet', 'zone edge', 'GHz', 'driven vibration', 'author model inputs'] },
 	{ id: 'nafems-le10', title: 'NAFEMS LE10 thick plate under pressure', category: 'structural', physics: ['elastic'], dimension: '3D',
 		evalCases: ['SM-22'], evalClass: ['a'], caseStatus: 'unvalidated', ref: { date: '2026-12-27', status: 'pass', targets: '1/1 gated', via: 'harness', note: '3 mesh levels, extrapolated' },
 		tags: ['NAFEMS', 'thick plate', 'pressure', 'layer stack'] },

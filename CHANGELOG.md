@@ -5,6 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: aluminium strips on sapphire that a force pushes up and down in turn, with the motion from 4.5 to 6 GHz and the two waves that the strips hold at the surface.
+- New model: a lithium niobate plate on two thin tethers that one microwatt warms by 37 K, in steady state and after a heat pulse.
 - New model: a chaotic microwave billiard, a flat metal box in the shape of a triangle with a round cut. Its 300 lowest modes keep apart from each other as the levels of random matrices do.
 - New model: two silicon guides of different width that exchange light at one width of the narrow one, with the index and the share of the power over the width.
 - New plot "Mode Spacings": histogram of the distances between neighbouring frequencies of an eigen study, next to the curves for independent levels and for random matrices.
