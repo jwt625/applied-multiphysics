@@ -1,6 +1,6 @@
-# Sources and licences of the material observations (2026-12-26)
+# Sources and licences of the material observations (2026-12-28)
 
-The tables in this folder hold 1969 published rows: numbers with their conditions, and the citation and place in the source for each. Text and figures of the sources are not copied. Points marked as figure readings are our own readings.
+The tables in this folder hold 2020 published rows: numbers with their conditions, and the citation and place in the source for each. Text and figures of the sources are not copied. Points marked as figure readings are our own readings.
 
 The practice follows refractiveindex.info: numbers are taken from published articles, theses, reports and manufacturers' data sheets, entered in our own table format with unit, conditions and place, and every row cites its original publication. Values quoted by a compilation also name the original paper where the compilation does. This includes Weis and Gaylord 1985, the Corning sheet, NSRDS-NBS 16, the NIST reference data, the Rogers sheet and the points read from the curves of the Delft thesis. The Heraeus sheet and Bertholds and Dandliker 1988 are listed without values.
 
@@ -9,11 +9,11 @@ Our own compilation and table format, meaning the collected tables and the value
 | Group | Sources | Rows | What a reuser must do |
 |---|---|---|---|
 | refractiveindex.info database | 45 | 137 | CC0 1.0: no duty; cite the original paper, and the database as below |
-| CC BY | 25 | 312 | name the authors, link the source and the licence, say that values were extracted or converted |
+| CC BY | 26 | 315 | name the authors, link the source and the licence, say that values were extracted or converted |
 | CC BY-NC-ND | 2 | 23 | only single numbers are given here; the article may not be reused commercially or in changed form |
-| US government work | 10 | 76 | no US copyright; cite the report |
-| Other papers, theses and data sheets | 145 | 1421 | cite the original; numbers only, the documents keep their own notices |
-| Values used in simulations | 104 | 0 | see the terms of each source below; 47 of these sources also stand in the groups above |
+| US government work | 14 | 110 | no US copyright; cite the report |
+| Other papers, theses and data sheets | 147 | 1435 | cite the original; numbers only, the documents keep their own notices |
+| Values used in simulations | 109 | 0 | see the terms of each source below; 52 of these sources also stand in the groups above |
 | Listed, values not published here | 2 | 0 | read the values in the source |
 
 ## refractiveindex.info (CC0 1.0)
@@ -99,6 +99,7 @@ Licence text: https://creativecommons.org/licenses/by/4.0/ for version 4.0. Chan
 | Y.-J. Li, K.-N. Tu, C. Chen, Tensile properties and thermal stability of unidirectionally <111>-oriented nanotwinned and <110>-oriented microtwinned copper, Materials 13, 1211 (2020) | https://doi.org/10.3390/ma13051211 | copper-plated | 12 | CC BY 4.0 |
 | Y.-J. Li, K.-N. Tu, C. Chen, Tensile properties of <111>-oriented nanotwinned Cu with different columnar grain structures, Materials 13, 1310 (2020) | https://doi.org/10.3390/ma13061310 | copper-plated | 1 | CC BY 4.0 |
 | Z. Gan, C. Wang, Z. Chen, Material structure and mechanical properties of silicon nitride and silicon oxynitride thin films deposited by plasma enhanced chemical vapor deposition, Surfaces 1 (2018) | https://doi.org/10.3390/surfaces1010006 | si3n4-film | 3 | CC BY |
+| N. Zhang, X. Tai, X. Pan, M. Song, J. Wang, Growth and thermal properties of Mg-doped lithium isotope niobate (Mg:7LiNbO3) crystal, Crystals 8, 313 (2018) | https://doi.org/10.3390/cryst8080313 | linbo3-congruent | 3 | CC BY 4.0 |
 
 ## CC BY-NC-ND
 
@@ -118,11 +119,15 @@ Licence text: https://creativecommons.org/licenses/by-nc-nd/4.0/
 | D. T. Read, Y.-W. Cheng, R. Geiss, Mechanical behavior of electrodeposited copper film at elevated temperatures, Proc. ASME IMECE 2004, IMECE2004-61320 | https://doi.org/10.1115/imece2004-61320 | copper-plated | 11 | US government work, not subject to copyright in the USA |
 | Measuring the permittivity of fused silica with planar on-wafer structures up to 325 GHz, Appl. Phys. Lett. (2024) | https://doi.org/10.1063/5.0188240 | fused-silica | 2 | public domain (OpenAlex); NIST data, not Standard Reference Data |
 | P. Hidnert, W. B. Gero, Thermal expansion of molybdenum, Scientific Papers of the Bureau of Standards 19, 429, No. 488 (1924) | https://doi.org/10.6028/nbsscipaper.212 | molybdenum | 18 | US government work |
-| R. A. Robie, B. S. Hemingway, Thermodynamic properties of minerals and related substances at 298.15 K and 1 bar and at higher temperatures, U.S. Geological Survey Bulletin 2131 (1995) | https://pubs.usgs.gov/bul/2131/report.pdf | fused-silica | 2 | US government work |
+| R. A. Robie, B. S. Hemingway, Thermodynamic properties of minerals and related substances at 298.15 K and 1 bar and at higher temperatures, U.S. Geological Survey Bulletin 2131 (1995) | https://pubs.usgs.gov/bul/2131/report.pdf | fused-silica, sapphire | 3 | US government work |
 | R. J. Corruccini, J. J. Gniewek, Thermal expansion of technical solids at low temperatures, NBS Monograph 29 (1961) | https://doi.org/10.6028/nbs.mono.29 | molybdenum | 1 | US government work |
 | R. M. Waxler, G. W. Cleek, Refractive indices of fused silica at low temperatures, J. Res. Natl. Bur. Stand. 75A, 279 (1971) | https://nvlpubs.nist.gov/nistpubs/jres/75A/jresv75An4p279_A1b.pdf | fused-silica | 2 | US government work; not Standard Reference Data |
 | USDA Agricultural Research Service, Egg pasteurization manual, ARS 74-48 (1969) | https://archive.org/details/eggpasteurizatio7448poul | egg-white, egg-yolk | 2 | US government work |
 | W. R. Thurber, R. L. Mattis, Y. M. Liu, J. J. Filliben, The relationship between resistivity and dopant density for phosphorus- and boron-doped silicon, NBS Special Publication 400-64 (1981) | N/A | silicon | 24 | US government work, not subject to copyright in the USA |
+| J. B. Wachtman, W. E. Tefft, D. G. Lam, R. P. Stinchfield, Elastic constants of synthetic single crystal corundum at room temperature, J. Res. Natl. Bur. Stand. 64A, 213-228 (1960) | https://doi.org/10.6028/jres.064a.022 | sapphire | 7 | US government work |
+| W. E. Tefft, Elastic constants of synthetic single crystal corundum, J. Res. Natl. Bur. Stand. 70A, 277-280 (1966) | https://doi.org/10.6028/jres.070a.024 | sapphire | 24 | US government work |
+| H. E. Swanson, M. I. Cook, T. Isaacs, E. H. Evans, Standard X-ray diffraction powder patterns, NBS Circular 539, Vol. 9 (1960) | https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular539v9.pdf | sapphire | 1 | US government work |
+| National Institute of Standards and Technology, Certificate of analysis, Standard Reference Material 676a, alumina powder (2015) | https://tsapps.nist.gov/srmext/certificates/676a.pdf | sapphire | 1 | US government work |
 
 ## Other papers, theses and data sheets
 
@@ -263,7 +268,7 @@ Factual values with citation. "None recorded" means that no licence was noted wh
 | V. Palankovski, Simulation of heterojunction bipolar transistors, doctoral thesis, TU Wien (2000) | https://www.iue.tuwien.ac.at/phd/palankovski/ | silicon | 32 | none recorded |
 | W. Bludau, A. Onton, W. Heinke, Temperature dependence of the band gap of silicon, J. Appl. Phys. 45, 1846-1848 (1974) | https://doi.org/10.1063/1.1663501 | silicon | 6 | none recorded |
 | W. Liu, Q. Liu, M. Whitaker, Y. Zhao, B. Li, Experimental and Theoretical Studies on the Elasticity of Molybdenum, J. Appl. Phys. 106 (2009) | https://doi.org/10.1063/1.3197135 | molybdenum | 2 | none recorded |
-| W. Zhou, F. Yang, Y. Wang, W. Li, W. Yan, K. Zhang, B. Song, Intrinsically low thermal conductivity of stoichiometric lithium niobate: Experimental measurement and microscopic origin, arXiv 2607.01673 (2026); journal version ... | https://arxiv.org/abs/2607.01673 | linbo3-congruent | 5 | none recorded |
+| W. Zhou, F. Yang, Y. Wang, W. Li, W. Yan, K. Zhang, B. Song, Intrinsically low thermal conductivity of stoichiometric lithium niobate: Experimental measurement and microscopic origin, arXiv 2607.01673 (2026); journal version ... | https://arxiv.org/abs/2607.01673 | linbo3-congruent | 6 | none recorded |
 | Wolfram Language documentation, How do you like your boiled eggs? (heat transfer model collection) | https://reference.wolfram.com/language/PDEModels/tutorial/HeatTransfer/ModelCollection/EggBoiling.html | egg-white, egg-yolk | 2 | not stated in our record |
 | X. Gong, A. Dal Corso, Ab initio quasi-harmonic thermoelasticity of molybdenum at high temperature and pressure (2024) | https://doi.org/10.1063/5.0212162 | molybdenum | 23 | none recorded |
 | X. Guo et al., High thermal conductivity in back-end-of-line compatible AlN thin films (2026) | https://doi.org/10.48550/arXiv.2603.07115 | aln | 2 | none recorded |
@@ -275,6 +280,8 @@ Factual values with citation. "None recorded" means that no licence was noted wh
 | Y. Song et al., Growth-microstructure-thermal property relations in AlN thin films, J. Appl. Phys. (2022) | https://doi.org/10.1063/5.0106916 | aln | 19 | none recorded |
 | Y. Zhang et al., Systematic Investigation of Millimeter-Wave Optic Modulation Performance in Thin-Film Lithium Niobate, arXiv 2206.13835 (2022) | https://arxiv.org/abs/2206.13835 | linbo3-congruent | 1 | none recorded |
 | Z. Cheng et al., Experimental observation of high intrinsic thermal conductivity of AlN | https://doi.org/10.1103/physrevmaterials.4.044602 | aln | 1 | none recorded |
+| B. T. Bernstein, Elastic constants of synthetic sapphire at 27 C, J. Appl. Phys. 34, 169-172 (1963) | https://doi.org/10.1063/1.1729059 | sapphire | 12 | none recorded |
+| D. B. Hovis, A. Reddy, A. H. Heuer, X-ray elastic constants for alpha-Al2O3, Appl. Phys. Lett. 88, 131910 (2006) | https://doi.org/10.1063/1.2189071 | sapphire | 1 | none recorded |
 
 ## Values used in simulations
 
@@ -386,6 +393,11 @@ Sources of the default and alternative values of the simulation library. Rows co
 | Wolfram Language documentation, How do you like your boiled eggs? (heat transfer model collection) | https://reference.wolfram.com/language/PDEModels/tutorial/HeatTransfer/ModelCollection/EggBoiling.html | egg-white, egg-yolk | 2 | not stated in our record |
 | Y. Okada, Y. Tokumaru, Precise determination of lattice parameter and thermal expansion coefficient of silicon between 300 and 1500 K, J. Appl. Phys. 56, 314-320 (1984) | https://doi.org/10.1063/1.333965 | silicon | 1 | not stated in our record |
 | Z. Deng, J. Ma, P. Jiang, Experimental assessment of the Wiedemann-Franz law in thin metal films using thermoreflectance and electrical measurements, J. Appl. Phys. 140, 115101 (2026); arXiv:2609.17990 | https://doi.org/10.1063/5.0341686 | tantalum-film | 1 | not stated in our record (arXiv) |
+| J. B. Wachtman, W. E. Tefft, D. G. Lam, R. P. Stinchfield, Elastic constants of synthetic single crystal corundum at room temperature, J. Res. Natl. Bur. Stand. 64A, 213-228 (1960) | https://doi.org/10.6028/jres.064a.022 | sapphire | 2 | US government work |
+| W. E. Tefft, Elastic constants of synthetic single crystal corundum, J. Res. Natl. Bur. Stand. 70A, 277-280 (1966) | https://doi.org/10.6028/jres.070a.024 | sapphire | 1 | US government work |
+| B. T. Bernstein, Elastic constants of synthetic sapphire at 27 C, J. Appl. Phys. 34, 169-172 (1963) | https://doi.org/10.1063/1.1729059 | sapphire | 1 | none recorded |
+| National Institute of Standards and Technology, Certificate of analysis, Standard Reference Material 676a, alumina powder (2015) | https://tsapps.nist.gov/srmext/certificates/676a.pdf | sapphire | 1 | US government work |
+| N. Zhang, X. Tai, X. Pan, M. Song, J. Wang, Growth and thermal properties of Mg-doped lithium isotope niobate (Mg:7LiNbO3) crystal, Crystals 8, 313 (2018) | https://doi.org/10.3390/cryst8080313 | linbo3-congruent | 2 | CC BY 4.0 |
 
 ## Listed, values not published here
 
