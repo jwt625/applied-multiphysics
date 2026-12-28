@@ -36,12 +36,12 @@ export function heightJumps(spec: Spec, mesh: Mesh, mask: Uint8Array, same: (t: 
   let st: Stack | null = null;
   try { st = stackOf(spec); } catch { return []; }
   if (!st || st.entities.domains.length !== mesh.entities.domains.length) return [];
-  const kc = mesh.cells.conn.length / mesh.cells.domain.length, first = new Int32Array(st.domInfo.length).fill(-1), n = new Float64Array(st.layers.length), sum = new Float64Array(st.layers.length);
+  const up = mesh.stackAxis ?? 2, kc = mesh.cells.conn.length / mesh.cells.domain.length, first = new Int32Array(st.domInfo.length).fill(-1), n = new Float64Array(st.layers.length), sum = new Float64Array(st.layers.length);
   mesh.cells.domain.forEach((d, t) => {
     if (!mask[t]) return;
     if (first[d]! < 0) first[d] = t;
     let lo = Infinity, hi = -Infinity;   // each tetrahedron of a split prism reaches from its floor to its lid
-    for (let i = 0; i < 4; i++) { const z = mesh.nodes[3 * mesh.cells.conn[kc * t + i]! + 2]!; lo = Math.min(lo, z); hi = Math.max(hi, z); }
+    for (let i = 0; i < 4; i++) { const z = mesh.nodes[3 * mesh.cells.conn[kc * t + i]! + up]!; lo = Math.min(lo, z); hi = Math.max(hi, z); }
     const k = st.domInfo[d]!.layer; n[k]!++; sum[k]! += hi - lo;
   });
   const out = new Map<string, { thick: string; thin: string; hThick: number; hThin: number }>();

@@ -53,6 +53,8 @@ export interface LevelMap { plane: number; label: string; x?: Array<readonly [nu
 export interface Stack {
   /** absent = every level stays where it is drawn */
   maps?: LevelMap[];
+  /** direction of the stack in the model (absent = z): x: sketch x, y are the model's y, z; y: sketch x, y are the model's z, x */
+  axis?: 'x' | 'y';
   kind: 'stack';
   id: string;
   /** layers in z order, including internal gap layers (no cells) */

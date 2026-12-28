@@ -113,7 +113,7 @@ export const GEOM_FEATURES: Registration[] = [
     settings: z.strictObject({ inputs: ids }) },
   { kind: 'feature', type: 'extrude', owner, dims: ['3d'], check: (n, ctx) => [...checkExtrude(n, ctx), ...checkLevels(n)],
     description: 'Layer stack along z: each layer (id, thickness, optional z0, nz or dz) extrudes its own sketch of earlier 2D features; domains <2D domain>.<layer>, walls <2D boundary>.<layer>, caps <2D domain>.<layer>.top / .bottom',
-    settings: z.strictObject({ z0: quantity('m').optional(), layers: z.array(layerSchema).min(1), map: z.array(levelSchema).min(1).optional().meta({ description: 'Leaning walls: shifts the levels between layers after meshing. Straight walls stay flat plates; every pair lies on a line of the sketches' }) }) },
+    settings: z.strictObject({ z0: quantity('m').optional(), axis: z.enum(['x', 'y', 'z']).optional().meta({ description: 'Direction of the stack, default z. The body is drawn as along z and then turned: with y, sketch x is the height z of the model and sketch y its x; with x, sketch x is y and sketch y is z. For bodies whose side view is the sketch' }), layers: z.array(layerSchema).min(1), map: z.array(levelSchema).min(1).optional().meta({ description: 'Leaning walls: shifts the levels between layers after meshing. Straight walls stay flat plates; every pair lies on a line of the sketches' }) }) },
   { kind: 'feature', type: 'revolve', owner, dims: ['3d'], refs: ['sketch'],
     description: 'Sketch of earlier 2D features (x = distance from the axis, y = z) turned about the z axis: spheres in shells, cones, stepped round lines. Domains <2D domain>.<id>, walls <2D boundary>.<id>; with an angle below a full turn the cut faces <2D domain>.<id>.start (y = 0) and .end',
     settings: z.strictObject({ sketch: ids, angle: quantity('1', POS).optional().meta({ description: 'Default a full turn; 90 deg with two symmetry planes solves a quarter' }), sectors: z.number().int().min(3).max(720).optional().meta({ description: 'Cells around the axis; default: arcs no longer than mesh.size.hmax' }) }) },
@@ -209,7 +209,7 @@ function sketchFeatures(features: FeatureNodeLike[], ids: readonly string[], who
 
 /** extrude node -> Stack: each layer's sketch = the listed 2D features and their transitive inputs, in spec order. */
 export function stackFromSpec(features: FeatureNodeLike[], ext: FeatureNodeLike, R: Resolver): Stack {
-  const set = (ext.settings ?? {}) as { z0?: unknown; map?: Array<{ at: string; x?: unknown[]; y?: unknown[]; z?: unknown[] }>; layers: Array<{ id?: string; z0?: unknown; thickness: unknown; sketch: string[]; nz?: number; dz?: unknown }> };
+  const set = (ext.settings ?? {}) as { z0?: unknown; axis?: 'x' | 'y' | 'z'; map?: Array<{ at: string; x?: unknown[]; y?: unknown[]; z?: unknown[] }>; layers: Array<{ id?: string; z0?: unknown; thickness: unknown; sketch: string[]; nz?: number; dz?: unknown }> };
   const layers = set.layers.map((L) => {
     const sk = sketchFeatures(features, L.sketch, `extrude ${ext.id}`, R);
     const out: Parameters<typeof buildStack>[0]['layers'][number] = { ...FRESH, thickness: R.q(L.thickness), features: sk };
@@ -220,6 +220,7 @@ export function stackFromSpec(features: FeatureNodeLike[], ext: FeatureNodeLike,
     return out;
   });
   const st = buildStack({ id: ext.id, z0: set.z0 !== undefined ? R.q(set.z0) : 0, layers });
+  if (set.axis === 'x' || set.axis === 'y') st.axis = set.axis;
   if (set.map?.length) st.maps = set.map.map((m): LevelMap => {
     const [id, side] = m.at.split('.') as [string, string], k = st.layers.findIndex((L) => L.id === id);
     if (k < 0) throw new Error(`geom: extrude ${ext.id}: map: there is no layer '${id}'`);

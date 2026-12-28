@@ -9,6 +9,8 @@ export interface EntityRef { id: string; label?: string; parent?: string[] }
 export interface EntityTable { domains: EntityRef[]; boundaries: EntityRef[]; edges?: EntityRef[]; points?: EntityRef[] }
 
 export interface Mesh {
+  /** direction of a layer stack that does not run along z (0: x, 1: y); absent = z or no stack */
+  stackAxis?: 0 | 1;
   dim: 1 | 2 | 3;
   /** 2D meridional (r, z) mesh. */
   axisym?: boolean;

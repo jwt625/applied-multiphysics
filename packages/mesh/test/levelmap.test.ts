@@ -66,3 +66,19 @@ test('refusals name the level and the place', () => {
   assert.throws(() => mesh([{ at: 'horn.top', z: [['-1 mm', '0 mm'], ['1 mm', '-4 mm']] }]), /layer 'horn' is turned inside out near \(.*\) by the level map of 'horn\.top'/);
   assert.throws(() => mesh([{ at: 'roof.top', z: [['0 mm', '1 mm']] }]), /there is no layer 'roof'/);
 });
+
+test('a stack along x or y is the stack along z, turned: volumes, names, cells and a leaning wall', () => {
+  const map = [{ at: 'horn.top', x: [['-1 mm', '-3 mm'], ['1 mm', '3 mm']], y: [['-0.5 mm', '-2 mm'], ['0.5 mm', '2 mm']] }];
+  const turned = (axis: string, order: 1 | 2) => { const s = spec(map) as any; s.geometry.features.at(-1).settings.axis = axis; return meshFromSpec(s, { order }); };
+  for (const order of [1, 2] as const) {
+    const z = mesh(map, {}, order);
+    // sketch x, sketch y and the stack along these axes of the model; a turn, no mirror image: volumes stay positive
+    for (const [axis, to] of [['x', [1, 2, 0]], ['y', [2, 0, 1]]] as const) {
+      const m = turned(axis, order);
+      assert.ok(m.nodes.every((_, i) => m.nodes[i - (i % 3) + to[i % 3]!] === z.nodes[i]));
+      assert.deepEqual([...m.cells.conn], [...z.cells.conn]); assert.deepEqual(m.entities, z.entities); assert.notEqual(m.hash, z.hash);
+      assert.ok(Math.abs(volume(m, 'dom:box.horn') / 33 - 1) < 1e-12); assert.ok(wall(m, 'bnd:box.right.horn').off < 1e-12);
+    }
+    assert.equal(turned('z', order).hash, z.hash);
+  }
+});

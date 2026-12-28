@@ -96,8 +96,11 @@ const layerDomains = (L: Stack['layers'][number]) => [...new Set((L.sketch?.enti
  * than tall (a thin layer under coarse in-plane cells), taller than wide (in-plane cells refined below the layer's z
  * cells, also by refinement meant for another layer: the 2D mesh is shared by every layer), or a thin 2D triangle.
  */
+/** Model axis of sketch x, sketch y and the stack: a turn without mirroring. */
+export const axesOf = (st: Pick<Stack, 'axis'>): readonly [number, number, number] => (st.axis === 'x' ? [1, 2, 0] : st.axis === 'y' ? [2, 0, 1] : [0, 1, 2]);
+
 function flatLayerWarnings(st: Stack, m: Mesh): string[] {
-  const npe = m.cells.type === 'tet10' ? 10 : 4, C = m.cells.conn, D = m.cells.domain, X = m.nodes;
+  const npe = m.cells.type === 'tet10' ? 10 : 4, C = m.cells.conn, D = m.cells.domain, X = m.nodes, [ia, ib, ic] = axesOf(st);
   const worst = st.layers.map(() => ({ deg: Infinity, c: -1 }));
   const one = new Int32Array(4), buf = new Float64Array(24);
   for (let c = 0; c < D.length; c++) {
@@ -114,7 +117,7 @@ function flatLayerWarnings(st: Stack, m: Mesh): string[] {
     const xy: Array<[number, number]> = [];
     let z0 = Infinity, z1 = -Infinity;
     for (let a = 0; a < 4; a++) {
-      const v = C[npe * c + a]!, x = X[3 * v]!, y = X[3 * v + 1]!, z = X[3 * v + 2]!;
+      const v = C[npe * c + a]!, x = X[3 * v + ia]!, y = X[3 * v + ib]!, z = X[3 * v + ic]!;
       z0 = Math.min(z0, z); z1 = Math.max(z1, z);
       if (!xy.some((p) => p[0] === x && p[1] === y)) xy.push([x, y]);
     }
@@ -219,6 +222,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   // leaning walls: the nodes of a level map are moved after meshing (levelmap.ts)
   const warp = st.maps?.length ? new Warp(st, st.maps) : null;
   if (warp && o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a level map (extrude map) and periodic sides cannot be combined`);
+  if (st.axis && o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a stack along ${st.axis} and periodic sides cannot be combined; stack along z`);
   warp?.checkKinks(X2, tri, (t, k) => st.dom3[TD[t]! * nL + k]! >= 0);
   const layerOf = (p: number): number => { let k = nL - 1; while (k > 0 && layerStart[k]! > p) k--; return k; };
   const gx = (g: number) => X2[2 * (g % N)]!, gy = (g: number) => X2[2 * (g % N) + 1]!, gz = (g: number) => zs[Math.floor(g / N)]!;
@@ -365,7 +369,9 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       });
     }
   }
-  const nodes = Float64Array.from(coords);
+  // a stack along x or y: the finished body is turned, which moves no cell against another
+  const nodes = Float64Array.from(coords), ax = axesOf(st);
+  if (st.axis) for (let i = 0; i < coords.length; i++) nodes[i - (i % 3) + ax[i % 3]!] = coords[i]!;
   const D = Int32Array.from(dom), FBo = Int32Array.from(fb);
   const mesh: Mesh = {
     dim: 3, nodes, cells: { type: order === 2 ? 'tet10' : 'tet4', conn: C, domain: D },
@@ -383,6 +389,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       return v2 === undefined ? -1 : map[v2 + N * layerStart[plane]!]!;
     });
   }
+  if (st.axis) mesh.stackAxis = ax[2] as 0 | 1;
   mesh.quality = stackQuality(mesh);
   const md = mesh.quality.minDihedralDeg;
   const flat = md !== undefined && md < FLAT_TET_DEG ? flatLayerWarnings(st, mesh) : [];
@@ -397,15 +404,15 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   if (!warp) projectors.set(mesh, (b, p) => {
     const cs = sideCurves.get(b);
     if (!cs?.length) return;
-    pq[0] = p[0]!; pq[1] = p[1]!;
-    let best = Infinity, bx = p[0]!, by = p[1]!;
+    pq[0] = p[ax[0]]!; pq[1] = p[ax[1]]!;
+    let best = Infinity, bx = pq[0], by = pq[1];
     for (const cv of cs)
       for (const g of [0, 0.25, 0.5, 0.75, 1]) {
         const q = point(cv, project(cv, pq, g));
         const d = detmath.hyp2(q[0] - pq[0], q[1] - pq[1]);
         if (d < best) { best = d; bx = q[0]; by = q[1]; }
       }
-    p[0] = bx; p[1] = by;
+    p[ax[0]] = bx; p[ax[1]] = by;
   });
   return mesh;
 }
