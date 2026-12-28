@@ -281,3 +281,17 @@ Two scripts are run by hand, not in CI, against a dev server:
   - Found and repaired on the way: a rename was refused in an unfinished model when the new name was part of a word in a message ("si" in "missing"); the slider of a new parameter ran away during a drag, because its range followed the value; New offered a frequency study first for heat.
 - Known: a duplicate keeps all settings of its source, so a duplicated port is driven too until that is taken out. The deformation plot can be added only after a first solve. Solving the band structure of C took 40 s in the headless browser, and one of its processes reached 2 GB.
 - 2026-12-27 18:22 The finished interface branch and main with it (#22) merged; only the changelog conflicted. Repeated on the merged state: A at 1440 and 390 px, B and C at 1440 px (same steps, same numbers), keep-check, web tests 372 of 372, type check.
+
+### Repairs after the audit of step 2
+- 2026-12-27 19:08 main (0.2.8) merged; the lines of this change stand under "Unreleased" again. Repaired:
+  - **Deleted in another tab** (`state/own-models.ts` `elsewhere`, `own/store.svelte.ts`, `own/OwnBar.svelte`): said as such, with "Keep it". "Show the other state" looks again before it loads anything, and a reload of a last copy asks first.
+  - **Second link in one tab** (`own/follow-link.ts`): an address that differs only after the "#" opens its model. A question only when the open model is saved nowhere; "No" gives the former address back.
+  - **Switched off** (`switchedOff` in `packages/spec/src/active.ts`): shapes, and conditions of the physics the study solves, are a quiet note beside the result. Bar with 400 K and 250 K: 325 K in the middle; one switched off: 400 K and the note.
+  - **Forms**: a bare number takes the unit it had, else that of the other components, else the one the box states; a 0 always. One point without the outer brackets. Names in selections are offered (`ui/names.ts`, `ui/NameBox.svelte`); shapes and physics are lists to choose from. No patterns and no "unknown variable" in tooltips.
+  - **Results**: a new entry that reads a solution dataset adds one when there is none for the solved study, in the same operation.
+  - **Drafts** (`own/drafts.svelte.ts`): text of the YAML tab and edits of a library model are kept for the tab of the browser. After a reload they are in place; when the example is opened anew the original shows and the edits are offered. Closing the tab drops them. Where the browser keeps nothing, it asks.
+  - **Own material values**: another value gives up the origin of the former one. Where the origin was stated for the whole material, this value becomes "Not known". "Own choice" stays.
+  - **Saving with 20 models**: a record is read again only when its text in the storage changed. The index is in memory and not stored, so it cannot disagree with the records. 2.4 to 8.9 ms per save with 20 copies of model A (Node, not the browser).
+  - A 3D or axisymmetric solid gets the only form of the equations that fits; the two EM cavity tiles have different names.
+- Known: changing a parameter that has a stated source keeps that source; only own material values were changed here.
+- 2026-12-27 19:19 Checked on the repaired state: type check; web tests 380 of 380, physics 501, spec 74, agent 79, geom 59, mesh 36, post 44, core 103, materials 71, rt 16, eval 152, all pass; keep-check 50 of 50 (19 new); quick smoke 4 of 4; A, B and C built again at 1440 px in 208, 288 and 155 steps with the numbers of the originals.
