@@ -3,6 +3,18 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Result datasets build on each other: an array, a mirror or a revolution, then cut planes, cut lines, points, plots and evaluations on the whole body.
+- One click for what usually goes together: repeat periodic cells, revolve an axisymmetric section, mirror to the full body. A second click takes it away again.
+- Cut planes through 3D and revolved bodies are drawn, and results say whose values they show where a cut lies on the border of two materials.
+- Copies that would overlap are refused, also where curved bodies overlap by a thin strip. If the mesh is too coarse to tell overlap from touching, a note says so.
+- A revolved model with a region of interest, such as the Helmholtz coil, is framed and coloured there, not at its air box.
+- The bar of a running animation takes one line, also on small screens.
+- 3D models are framed below the toolbar and the animation bar, so that nothing covers them in low windows.
+- Cut planes through strongly curved 3D cells are about nine times faster; a revolved body with a very fine section appears in about 2 s.
+- Three models show it: the field along five glass wedges, a cut beside the axis of an egg, a wave along five beam cells.
+
 ## 0.2.8 - 2026-12-27
 
 - New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.

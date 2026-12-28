@@ -49,6 +49,7 @@ results:
     - {id: sol_s, type: solution, data: s}
     - {id: sol_sweep, type: solution, data: sweep}
     - {id: cells, type: array, data: sol_s, copies: [5]}
+    - {id: across, type: cutline, label: "through the middle of five wedges", data: cells, from: ["-2.5*a", "H/2"], to: ["2.5*a", "H/2"], n: 401}
   evaluations:
     - id: ev_s
       data: sol_s
@@ -81,6 +82,13 @@ results:
       data: cells
       items:
         - {id: Ez_re_surf, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
+    - id: Ez_across
+      label: Field along a line through five wedges
+      type: plot1d
+      data: across
+      items:
+        - {id: Ez_re_line, type: linegraph, label: real part, x: x, expr: w.Ez_re, unit: V/m, xunit: nm}
+        - {id: Ez_abs_line, type: linegraph, label: magnitude, x: x, expr: w.Ez_abs, unit: V/m, xunit: nm}
 provenance:
   values:
     params.f0: {basis: user, date: 2026-12-27, note: "modelling input"}
