@@ -31,7 +31,7 @@ import { dofPattern, scatterPair, solidConstraints, solidLoads, strainB, csrMv, 
 import { freeStrainAt, type StressFreeStrain } from '../elastic/strain.ts';
 import type { Mat } from './tensors.ts';
 import { addBranches, type Branch } from './terminals.ts';
-import { isTurned, repeating, tiesOf, type Ties } from './periodic.ts';
+import { isTurned, repeating, requireEven, tiesOf, type Ties } from './periodic.ts';
 import type { AbsorbingLayers } from './layer.ts';
 import { solvePiezoWaves } from './piezo-modes.ts';
 import type { SolidPeriodic } from '../elastic/bloch.ts';
@@ -113,6 +113,7 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   p.floating.forEach((f, i) => { for (const v of facetNodes(m, facetsOn(m, f.select))) { if (floatOf[v]! >= 0 && floatOf[v] !== i) throw new Error(`piezo: node ${v} on two floating electrodes`); floatOf[v] = i; } });
   if (p.periodic?.length && p.study.kind === 'stationary') throw new Error('piezo: periodic conditions belong to eigen and frequency studies');
   const ties = p.periodic?.length ? tiesOf(m, p.periodic, hasU, hasV, p.matOf) : null;
+  if (ties) requireEven(m, p.periodic!, p.solidBcs, [{ id: 'ground', select: p.ground, key: '0' }, ...p.potentials.map((x) => ({ id: x.id, select: x.select, key: String(p.study.kind === 'eigen' ? 0 : x.V) })), ...p.floating.map((x) => ({ id: x.id, select: x.select, key: `terminal ${x.id}` }))].filter((x) => x.select.length), p.solid, p.study.kind === 'eigen');
   const turn = ties?.turned ? { re: new Float64Array(nn * nComp).fill(1), im: new Float64Array(nn * nComp) } : null;
   if (turn) for (let v = 0; v < nn; v++) for (let d = 0; d < nComp; d++) { turn.re[nComp * v + d] = ties!.re[v]!; turn.im[nComp * v + d] = ties!.im[v]!; }
   if (ties) {
@@ -280,6 +281,7 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   }
   const elect: PiezoSystem['elect'] = [];
   const by = ties ? new Int32Array(n).fill(-1) : null;   // node that gave the potential of an unknown
+  const from: string[] = [];   // and its electrode
   const fixV = (sel: string[], V: number, id: string) => {
     const at = new Map<number, number>();   // unknown: its lowest node on the electrode
     for (const v of facetNodes(m, facetsOn(m, sel))) {
@@ -288,8 +290,8 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
       if (floatOf[v]! >= 0) throw new Error(`piezo: electrode '${id}' touches floating electrode '${p.floating[floatOf[v]!]!.id}'`);
       if (by) {
         const x = eigen ? [0, 0] : back(nComp * v + dim, V), w = by[g]!;
-        if (w >= 0 && w !== v && Math.hypot(x[0]! - val[g]!, x[1]! - (valI?.[g] ?? 0)) > 1e-9 * Math.abs(V)) throw new Error(acrossSides(id));
-        by[g] = v; if (valI) { fixed[g] = 1; val[g] = x[0]!; valI[g] = x[1]!; if (!at.has(g)) at.set(g, v); continue; }
+        if (w >= 0 && w !== v && Math.hypot(x[0]! - val[g]!, x[1]! - (valI?.[g] ?? 0)) > 1e-9 * Math.max(Math.abs(V), Math.abs(val[g]!), Math.abs(valI?.[g] ?? 0))) throw new Error(from[g] === id ? acrossSides(id) : twoPotentials(from[g]!, id));
+        by[g] = v; from[g] = id; if (valI) { fixed[g] = 1; val[g] = x[0]!; valI[g] = x[1]!; if (!at.has(g)) at.set(g, v); continue; }
       }
       fixed[g] = 1; val[g] = eigen ? 0 : V; if (!at.has(g)) at.set(g, v);
     }
@@ -310,6 +312,9 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
 }
 
 export const acrossSides = (id: string): string => `piezo: the electrode '${id}' reaches both periodic sides, so it has one voltage in all cells, which a wavevector other than 0 does not allow; make it ground, or set k = 0`;
+
+/** Two electrodes on nodes that share one potential. */
+export const twoPotentials = (a: string, b: string): string => `piezo: the electrodes '${a}' and '${b}' have different potentials but meet, at one place or across the periodic sides, where the potential repeats; give them the same potential, or keep them apart`;
 
 /** Factors conj(p_a) p_b of one element: displacements first (node by node), then the potentials. */
 export class ElementTurn {

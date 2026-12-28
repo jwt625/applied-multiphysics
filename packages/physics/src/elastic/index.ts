@@ -40,8 +40,8 @@ export type ElasticBc =
   | { type: 'fixed'; select: string[]; id?: string }
   | { type: 'roller'; select: string[]; /** direction to hold; absent = normal of the flat boundary */ normal?: number[]; id?: string }
   | { type: 'displacement'; select: string[]; component: number; value: number | ((x: Float64Array) => number); id?: string }
-  | { type: 'traction'; select: string[]; t: number[] | VecFn }
-  | { type: 'pressure'; select: string[]; p: number | ((x: Float64Array) => number) };   // traction = -p n (p > 0 pushes inward)
+  | { type: 'traction'; select: string[]; t: number[] | VecFn; id?: string }
+  | { type: 'pressure'; select: string[]; p: number | ((x: Float64Array) => number); id?: string };   // traction = -p n (p > 0 pushes inward)
 
 export interface ElasticProblem {
   mesh: Mesh; model: Model;
@@ -550,10 +550,10 @@ export function elasticProblemFromContext(ctx: RunContext): ElasticProblem {
         // vector of field components ({value: [..], unit} or a list of field settings), static: t = 0
         const comps = tractionComponents(s.traction, b.id, m.dim, !!m.axisym);
         const fs = comps.map((c, i) => compileField(spec, c as never, sp, `${b.id}.traction[${i}]`, 'space'));
-        bcs.push({ type: 'traction', select: b.select, t: fs.every((v) => typeof v === 'number') ? (fs as number[]) : (x) => fs.map((f) => evalField(f, x)) });
+        bcs.push({ type: 'traction', select: b.select, id: b.id, t: fs.every((v) => typeof v === 'number') ? (fs as number[]) : (x) => fs.map((f) => evalField(f, x)) });
         break;
       }
-      case 'pressure': { const pf = compileField(spec, s.p, sp, `${b.id}.p`, 'space'); bcs.push({ type: 'pressure', select: b.select, p: typeof pf === 'number' ? pf : (x) => pf(x, 0) }); break; }
+      case 'pressure': { const pf = compileField(spec, s.p, sp, `${b.id}.p`, 'space'); bcs.push({ type: 'pressure', select: b.select, id: b.id, p: typeof pf === 'number' ? pf : (x) => pf(x, 0) }); break; }
       default: throw new Error(`elastic: unsupported condition '${b.type}'`);
     }
   }

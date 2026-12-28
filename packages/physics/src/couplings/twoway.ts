@@ -18,14 +18,13 @@ import { materialOfCell, shapeReasons } from '../coupled/cell-check.ts';
 import { periodicOf, refuseUnusedStiffness, withNotes } from '../elastic/index.ts';
 import { layersOf } from '../coupled/layer.ts';
 import { isTurned } from '../coupled/periodic.ts';
-import { displacementComponents, tractionComponents } from '../elastic/components.ts';
+import { solidBcsOf } from '../elastic/components.ts';
 import { stiffnessOf, unreadElasticSettings, unusedModuli } from '../elastic/crystal.ts';
 import { strainInputs } from '../elastic/strain.ts';
-import { compileField, evalField, spaceOf } from '../common/field.ts';
 import { EPS0 } from '../electrostatics/index.ts';
 import { electrostaticsCrystals } from '../electrostatics/aniso.ts';
 import { crystalsSchema } from './photonic.ts';
-import type { SolidBc, SolidModel } from '../coupled/assemble.ts';
+import type { SolidModel } from '../coupled/assemble.ts';
 import { solvePiezo, PIEZO_NORMALIZATION, type PiezoCellMaterial, type PiezoProblem } from '../coupled/piezo.ts';
 import { solvePiezoDriven, type DrivenTerminal } from '../coupled/piezo-driven.ts';
 import { branchesOf, type Rlc } from '../coupled/terminals.ts';
@@ -39,28 +38,7 @@ export { PIEZO_NORMALIZATION, FSI_NORMALIZATION, materialTensor };
 
 // ------------------------------------------------------------------------------------------------ spec helpers
 
-/** Elastic BCs of the spec as solver BCs (fixed, roller, free, pressure, boundary-load), as elastic/index.ts reads them. */
-export function solidBcsOf(spec: Spec, physicsId: string, mesh: Mesh): SolidBc[] {
-  const out: SolidBc[] = [], sp = spaceOf(mesh);
-  for (const b of bcsOf(spec, physicsId)) {
-    const s = b.settings ?? {};
-    switch (b.type) {
-      case 'fixed': out.push({ type: 'fixed', select: b.select, id: b.id }); break;
-      case 'roller': out.push({ type: 'roller', select: b.select, id: b.id, ...(s.normal !== undefined ? { normal: qVec(spec, s.normal, `${b.id}.normal`) } : {}) }); break;
-      case 'displacement': for (const { name: k, component: c } of displacementComponents(s, b.id, mesh.dim, !!mesh.axisym)) { const f = compileField(spec, s[k], sp, `${b.id}.${k}`, 'space'); out.push({ type: 'displacement', select: b.select, id: b.id, component: c, value: typeof f === 'number' ? f : (x) => f(x, 0) }); } break;
-      case 'free': case 'periodic': case 'pml': break;   // read by the piezoelectric run; the other coupled runs refuse them before
-      case 'pressure': { const pf = compileField(spec, s.p, sp, `${b.id}.p`, 'space'); out.push({ type: 'pressure', select: b.select, p: typeof pf === 'number' ? pf : (x) => pf(x, 0) }); break; }
-      case 'boundary-load': {
-        const comps = tractionComponents(s.traction, b.id, mesh.dim, !!mesh.axisym);
-        const fs = comps.map((c, i) => compileField(spec, c as never, sp, `${b.id}.traction[${i}]`, 'space'));
-        out.push({ type: 'traction', select: b.select, t: fs.every((v) => typeof v === 'number') ? (fs as number[]) : (x) => fs.map((f) => evalField(f, x)) });
-        break;
-      }
-      default: throw new Error(`elastic: unsupported condition '${b.type}' in a coupled run`);
-    }
-  }
-  return out;
-}
+export { solidBcsOf };
 
 function solidModel(spec: Spec, physicsId: string, mesh: Mesh): SolidModel {
   const s = (physicsNode(spec, physicsId) as { settings?: { model?: SolidModel } }).settings ?? {};

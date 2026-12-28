@@ -7,9 +7,12 @@
 
 import type { Mesh } from '@amp/spec/types';
 import { jacobiEigen } from '@amp/core/la/sparse';
+import { FRESH } from '@amp/spec/fresh';
 import { NPC, facetNodes, facetsOn } from '../common/mesh.ts';
 import { PeriodicNodes } from '../common/bloch.ts';
 import type { SolidPeriodic } from '../elastic/bloch.ts';
+import { bcNodes, type SolidBc } from './assemble.ts';
+import { rollerDirection } from './frames.ts';
 
 export interface Ties {
   /** class of a node: its lowest node */
@@ -41,15 +44,10 @@ export function tiesOf(m: Mesh, conds: readonly SolidPeriodic[], hasU: Uint8Arra
   return { root, re: p.re, im: p.im, turned, k, lattice: pm.lattice };
 }
 
-/**
- * Nothing varies between the two sides: every node takes the unknowns of the node on the first side that lies on the same
- * line along the translation d. On a mesh of prisms (split or not) the functions left are exactly those of the section.
- */
-function evenAlong(m: Mesh, c: SolidPeriodic, facets: readonly number[], d: readonly number[], root: Int32Array, p: { re: Float64Array; im: Float64Array }, matOf?: ArrayLike<number>): void {
-  const what = `piezo: periodic condition '${c.id}' with uniform: true`, nn = root.length, k = NPC[m.cells.type], len = Math.hypot(...d);
-  if (m.dim !== 3) throw new Error(`${what}: it belongs to a 3D slice; a 2D model has no direction along which nothing varies`);
-  if (Math.abs((c.k ?? 0) - Math.round(c.k ?? 0)) > 1e-12) throw new Error(`${what}: a wavevector along this pair is a variation between the sides; remove k or uniform`);
-  // two coordinates across d
+const evenName = (c: SolidPeriodic): string => `piezo: periodic condition '${c.id}' with uniform: true`;
+/** For every node the node of the sides that lies on the same line along the translation d. */
+function linesAlong(m: Mesh, what: string, facets: readonly number[], d: readonly number[]): Int32Array {
+  const nn = m.nodes.length / 3, len = Math.hypot(...d);
   const n = d.map((x) => x / len), a0 = Math.abs(n[0]!) < 0.6 ? [1, 0, 0] : [0, 1, 0], cross = (u: number[], v: number[]): number[] => [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!];
   const e1 = cross(n, a0), l1 = Math.hypot(...e1), s = e1.map((x) => x / l1), t = cross(n, s), dot = (v: number, e: readonly number[]): number => m.nodes[3 * v]! * e[0]! + m.nodes[3 * v + 1]! * e[1]! + m.nodes[3 * v + 2]! * e[2]!;
   let size = 0;
@@ -62,8 +60,114 @@ function evenAlong(m: Mesh, c: SolidPeriodic, facets: readonly number[], d: read
   };
   // one node for each line, of either side
   for (const v of facetNodes(m, facets)) if (near(v) < 0) { const h = at(v).join(','), l = grid.get(h); if (l) l.push(v); else grid.set(h, [v]); }
+  return Int32Array.from({ length: nn }, (_, v) => { const u = near(v); if (u < 0) throw new Error(`${what}: the node at (${place(m, v)}) m has no partner on the sides. The body must be the same all the way between them, on an extruded mesh`); return u; });
+}
+
+/** Electrode of the check below; key: what makes two of them the same (a given potential, or the terminal). */
+export interface EvenElectrode { id: string; select: string[]; key: string }
+/**
+ * Loads, supports and electrodes of a slice in which nothing varies between the sides. Each must be the same at every
+ * depth: on every line through the slice, whichever conditions cover its parts. Decided on the boundary facets and the
+ * values there, at depths that do not repeat, so that no wave through the slice looks constant.
+ */
+export function requireEven(m: Mesh, conds: readonly SolidPeriodic[], bcs: readonly SolidBc[], electrodes: readonly EvenElectrode[], solid: Uint8Array, eigen: boolean): void {
+  for (const c of conds) if (c.uniform && m.dim === 3) {
+    const what = evenName(c), sides = facetsOn(m, c.select), d = new PeriodicNodes(m, [{ id: c.id, facets: sides }]).lattice[0]!, of = linesAlong(m, what, sides, d), d2 = d.reduce((a, x) => a + x * x, 0);
+    const depth = (v: number): number => (m.nodes[3 * v]! * d[0]! + m.nodes[3 * v + 1]! * d[1]! + m.nodes[3 * v + 2]! * d[2]!) / d2, kf = NPC[m.facets.type], corners = m.facets.type.startsWith('tri') ? 3 : 4;
+    let base = Infinity;
+    for (const f of sides) base = Math.min(base, depth(m.facets.conn[kf * f]!));
+    const at = Array.from({ length: 17 }, (_, i) => (0.137 + i * 0.6180339887) % 1);
+    const stops = (id: string): Error => new Error(`${what}: '${id}' does not reach all the way through the slice, between the two sides. Nothing may vary there: put it on all of the boundary from side to side, or remove uniform`), varies = (id: string): Error => new Error(`${what}: the value of '${id}' varies through the slice, between the two sides. Nothing may vary there: give a value that does not, or remove uniform`);
+    const differ = (ids: string[]): Error => new Error(`${what}: ${ids.map((i) => `'${i}'`).join(' and ')} follow one another through the slice, between the two sides, with different values. Nothing may vary there: give them the same value, or remove uniform`);
+    type Item = { id: string; what: 'load' | 'support' | 'electrode'; value: (x: Float64Array, n: readonly number[]) => string | number[] };
+    const items: Array<Item & { select: string[] }> = [], load = (id: string, select: string[], value: (x: Float64Array, n: readonly number[]) => number[]): void => { if (!eigen) items.push({ id, select, what: 'load', value }); };
+    /** held and value of each component; NaN: not held here */
+    const hold = (id: string, select: string[], axes: readonly number[], v: (x: Float64Array) => number): void => {
+      const value = (x: Float64Array): number[] => [0, 1, 2].map((a) => (axes.includes(a) ? (eigen ? 0 : v(x)) : NaN)), isLine = (s: string): boolean => /^(pnt|edg):/.test(s), lone = select.filter(isLine), rest = select.filter((s) => !isLine(s));
+      if (rest.length) items.push({ id, select: rest, what: 'support', value });
+      if (!lone.length) return;
+      // points and edges: whole lines through the slice
+      const on = new Set(bcNodes(m, lone)), lines = new Set([...on].map((n) => of[n]!));
+      for (let n = 0; n < of.length; n++) if (lines.has(of[n]!) && !on.has(n)) throw stops(id);
+      for (const n of lines) { const h0 = depth(n) - base, y = at.map((h) => v(Float64Array.from(d, (t, j) => m.nodes[3 * n + j]! + (h - h0) * t))), big = Math.max(...y.map(Math.abs)); if (!eigen && y.some((t) => Math.abs(t - y[0]!) > 1e-9 * big)) throw varies(id); }
+    };
+    bcs.forEach((b, i) => {
+      const id = b.id ?? `${b.type} ${i + 1}`;
+      if (b.type === 'traction') load(id, b.select, (x, n) => (typeof b.t === 'function' ? b.t(x, Float64Array.from(n)) : b.t));
+      else if (b.type === 'pressure') load(id, b.select, (x, n) => { const p = typeof b.p === 'function' ? b.p(x) : b.p; return n.map((t) => -p * t); });
+      else if (b.type === 'fixed') hold(id, b.select, [0, 1, 2], () => 0);
+      else if (b.type === 'displacement') { const { value } = b; hold(id, b.select, [b.component], (x) => (typeof value === 'function' ? value(x) : value)); }
+      else { const r = rollerDirection(m, b.select, b.normal); if ('axis' in r) hold(id, b.select, [r.axis], () => 0); else items.push({ id, select: b.select, what: 'support', value: () => r.n }); }
+    });
+    for (const e of electrodes) items.push({ id: e.id, select: e.select, what: 'electrode', value: () => e.key });
+    // facets that stand on the same edge of the section
+    const feet = new Map<string, { a: number; b: number; list: Array<{ item: number; f: number }> }>();
+    items.forEach((it, item) => { for (const f of facetsOn(m, it.select)) {
+      const foot = [...new Set(Array.from({ length: corners }, (_, a) => of[m.facets.conn[kf * f + a]!]!))].sort((x, y) => x - y);
+      if (foot.length !== 2) throw new Error(`${what}: '${it.id}' lies on a face across the slice, where a condition would hold at one depth only. Remove it, or remove uniform`);
+      const key = foot.join(','), t = feet.get(key);
+      if (t) t.list.push({ item, f }); else feet.set(key, { a: foot[0]!, b: foot[1]!, list: [{ item, f }] });
+    } });
+    // the solid cell at a facet of a load, on any type of mesh: it has all nodes of the facet
+    const k = NPC[m.cells.type], touch = new Map<number, number[]>(), loaded = [...feet.values()].flatMap((t) => t.list.filter((q) => items[q.item]!.what === 'load').map((q) => q.f));
+    for (const f of loaded) for (let q = 0; q < corners; q++) touch.set(m.facets.conn[kf * f + q]!, []);
+    if (loaded.length) for (let i = 0; i < m.cells.conn.length; i++) { const e = Math.floor(i / k); if (solid[e]) touch.get(m.cells.conn[i]!)?.push(e); }
+    const cells = new Map(loaded.map((f) => { const l = Array.from({ length: corners }, (_, q) => touch.get(m.facets.conn[kf * f + q]!)!); return [f, l[0]!.find((e) => l.every((t) => t.includes(e)))]; }));
+    const found: Array<{ on: string; one: Item[]; same: boolean; x: number[]; y: number[] }> = [];
+    let big = 0;
+    for (const { a, b, list } of feet.values()) {
+      const X = (v: number, j: number): number => m.nodes[3 * v + j]!, ab = [0, 1, 2].map((j) => X(b, j) - X(a, j)), ad = ab.reduce((s, t, j) => s + t * d[j]!, 0) / d2, e = ab.map((t, j) => t - ad * d[j]!), e2 = e.reduce((s, t) => s + t * t, 0), a0 = depth(a) - base;
+      /** place of a node on the foot: along the edge 0 or 1, depth from 0 to 1 */
+      const flat = list.map(({ item, f }) => ({ item, f, p: Array.from({ length: corners }, (_, q) => { const v = m.facets.conn[kf * f + q]!; return [of[v] === a ? 0 : 1, depth(v) - base] as const; }) }));
+      const n0 = [e[1]! * d[2]! - e[2]! * d[1]!, e[2]! * d[0]! - e[0]! * d[2]!, e[0]! * d[1]! - e[1]! * d[0]!], n1 = Math.hypot(...n0);
+      // also between any two depths where a facet begins or ends, however thin
+      const cuts = [...new Set([0, 1, ...flat.flatMap((t) => t.p.map((y) => y[1]))])].sort((x, y) => x - y), depths = [...at, ...cuts.slice(1).map((h, i) => (h + cuts[i]!) / 2).filter((h) => h > 1e-9 && h < 1 - 1e-9)];
+      for (const u of [0.31, 0.77]) {
+        let first: { loads: number[]; hold: number[]; el: string; on: Record<Item['what'], Set<number>> } | null = null;
+        for (const h of depths) {
+          const x = Float64Array.from(d, (t, j) => X(a, j) + u * e[j]! + (h - a0) * t), hit = new Map<number, number>();
+          for (const { item, f, p } of flat) {
+            const area = (i: number, j: number): number => (p[j]![0] - p[i]![0]) * (h - p[i]![1]) - (p[j]![1] - p[i]![1]) * (u - p[i]![0]), s = p.map((_, i) => area(i, (i + 1) % corners));
+            if (s.every((t) => t >= -1e-12) || s.every((t) => t <= 1e-12)) hit.set(item, f);
+          }
+          const now = { loads: [0, 0, 0], hold: [NaN, NaN, NaN], el: '', on: { load: new Set<number>(), support: new Set<number>(), electrode: new Set<number>() } };
+          for (const i of [...hit.keys()].sort((p, q) => p - q)) {
+            const it = items[i]!, f = hit.get(i)!;
+            now.on[it.what].add(i);
+            if (it.what === 'electrode') { const key = it.value(x, []) as string; if (!now.el.split('|').includes(key)) now.el += `|${key}`; continue; }
+            // outward normal of the solid
+            let n = n0.map((t) => t / n1);
+            if (it.what === 'load') { const g = cells.get(f); if (g === undefined) continue; let s = 0; for (let j = 0; j < 3; j++) { let y = 0; for (let q = 0; q < k; q++) y += X(m.cells.conn[k * g + q]!, j) / k; s += n[j]! * (x[j]! - y); } if (s < 0) n = n.map((t) => -t); }
+            const y = it.value(x, n) as number[];
+            if (it.what === 'load') y.forEach((t, j) => { now.loads[j]! += t; big = Math.max(big, Math.abs(t)); }); else y.forEach((t, j) => { if (t === t) now.hold[j] = t; });
+          }
+          if (!first) { first = now; continue; }
+          for (const kind of ['load', 'support', 'electrode'] as const) {
+            const p = first.on[kind], q = now.on[kind], same = p.size === q.size && [...p].every((i) => q.has(i)), all = [...new Set([...p, ...q])], part = all.filter((i) => p.has(i) !== q.has(i)), one = (part.length ? part : all).map((i) => items[i]!);   // those that begin or end between the two depths
+            if (kind === 'electrode') { if (first.el !== now.el) throw one.length > 1 ? new Error(`${what}: the electrodes ${one.map((i) => `'${i.id}'`).join(' and ')} follow one another through the slice with different potentials. Nothing may vary there: one electrode must reach from side to side, or remove uniform`) : stops(one[0]!.id); continue; }
+            const [y, z] = kind === 'load' ? [first.loads, now.loads] : [first.hold, now.hold];
+            if (y.some((t, j) => !(Object.is(t, z[j]) || t === z[j]))) found.push({ ...FRESH, on: kind, one, same, x: y, y: z });
+          }
+        }
+      }
+    }
+    for (const g of found) {
+      const scale = g.on === 'load' ? big : Math.max(...[...g.x, ...g.y].map((t) => (t === t ? Math.abs(t) : 0)));
+      if (g.x.some((t, j) => (t !== t) !== (g.y[j] !== g.y[j]) || Math.abs(t - g.y[j]!) > 1e-9 * scale)) { const ids = [...new Set(g.one.map((i) => i.id))]; throw g.same ? varies(ids.join("', '")) : ids.length > 1 ? differ(ids) : stops(ids[0]!); }
+    }
+  }
+}
+
+/**
+ * Nothing varies between the two sides: every node takes the unknowns of the node on the first side that lies on the same
+ * line along the translation d. On a mesh of prisms (split or not) the functions left are exactly those of the section.
+ */
+function evenAlong(m: Mesh, c: SolidPeriodic, facets: readonly number[], d: readonly number[], root: Int32Array, p: { re: Float64Array; im: Float64Array }, matOf?: ArrayLike<number>): void {
+  const what = evenName(c), nn = root.length, k = NPC[m.cells.type];
+  if (m.dim !== 3) throw new Error(`${what}: it belongs to a 3D slice; a 2D model has no direction along which nothing varies`);
+  if (Math.abs((c.k ?? 0) - Math.round(c.k ?? 0)) > 1e-12) throw new Error(`${what}: a wavevector along this pair is a variation between the sides; remove k or uniform`);
+  const of = linesAlong(m, what, facets, d), low = new Map<number, number>(), re = Float64Array.from(p.re), im = Float64Array.from(p.im), old = Int32Array.from(root);
   // class of a node = that of its node on the side; the class keeps its lowest node, to which the factors refer
-  const of = Int32Array.from(root, (_, v) => { const u = near(v); if (u < 0) throw new Error(`${what}: the node at (${place(m, v)}) m has no partner on the sides. The body must be the same all the way between them, on an extruded mesh`); return u; }), low = new Map<number, number>(), re = Float64Array.from(p.re), im = Float64Array.from(p.im), old = Int32Array.from(root);
   for (let v = 0; v < nn; v++) { const r = old[of[v]!]!; if (!low.has(r)) low.set(r, v); }
   for (let v = 0; v < nn; v++) { const u = of[v]!, w = low.get(old[u]!)!, z = of[w]!; root[v] = w; p.re[v] = re[u]! * re[z]! + im[u]! * im[z]!; p.im[v] = im[u]! * re[z]! - re[u]! * im[z]!; }
   // cells stand on one another, and in the same material

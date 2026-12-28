@@ -161,7 +161,7 @@ provenance:
     materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-27}
     materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-27}
 assumptions:
-  - {text: "Nothing changes along the strips, but the displacement along them is part of the waves: this crystal cut couples it to the field and to the motion in the plane of the cross-section. The model is therefore a thin slice, not a 2D model", paths: [physics.solid]}
+  - {text: "Nothing changes along the strips, but the displacement along them is part of the waves: this crystal cut couples it to the field and to the motion in the plane of the cross-section. The model is therefore a thin slice. A 2D cut of it leaves out the motion along the strips: it takes in 1.4 W/m instead of 16.3 W/m at 2.2 GHz, and most power near 1.9 GHz instead of 2.2 GHz", paths: [physics.solid]}
   - {text: "The strips are ideal conductors: their lower faces are the electrodes; the field in the air above is left out", paths: [physics.es]}
   - {text: "Each absorbing layer takes up the waves that enter it; its power is the power that leaves on that side, less the losses on the way", paths: [physics.solid.bcs]}
 missing:

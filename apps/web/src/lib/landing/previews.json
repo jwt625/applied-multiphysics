@@ -1566,9 +1566,9 @@
    "resultView": "default result view of the workbench"
   },
   "one-way-surface-wave-transducer": {
-   "hash": "23f1f4fabc74e226213d7b8ba58ee4efc13ef5219dfeebeecb2a4652341c867c",
+   "hash": "3c63ca1acf20d88ad1124f7ed437cfd91d27349ff672bf3030ab05392a60753c",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "126043641b6b",
+   "engine": "eb7f03054bf2",
    "date": "2026-12-27",
    "files": {
     "geom": "one-way-surface-wave-transducer-geom.webp",
@@ -1577,7 +1577,7 @@
    },
    "status": "solved",
    "cells": 50259,
-   "solveMs": 42154,
+   "solveMs": 37669,
    "resultView": "plot u_along (first 3D plot group)"
   },
   "open-ring-resonator": {
@@ -2571,9 +2571,9 @@
    "resultView": "1D plot speed_depth (spec)"
   },
   "surface-wave-two-strips": {
-   "hash": "7c16859e3333fe1946e86b7f6cad0d975ed816c8d5a49c6e47df4b0ca73e62fb",
+   "hash": "05c086cee07c79e95c539649e59695270961c4cfa08600439412c553833a6cb3",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "0185e23c4286",
+   "engine": "eb7f03054bf2",
    "date": "2026-12-27",
    "files": {
     "geom": "surface-wave-two-strips-geom.webp",
@@ -2582,7 +2582,7 @@
    },
    "status": "solved",
    "cells": 9078,
-   "solveMs": 4138,
+   "solveMs": 4300,
    "resultView": "plot u_mode (first 3D plot group)"
   },
   "tfln-etched-grating-guide": {
