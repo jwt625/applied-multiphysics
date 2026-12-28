@@ -30,8 +30,12 @@ export function fmt(v: number, sig = 3): string {
 	return Number(v.toPrecision(sig)).toString();
 }
 
-/** A value that is only rounding noise of numbers of the size `range` (1e-17 on a scale to 1) is 0. */
-export const noRound = (v: number, range: number): number => (Math.abs(v) < 1e-12 * Math.abs(range) ? 0 : v);
+/** 0 for a value that is only rounding noise of its own field, whose values run from lo to hi. That is known in two cases:
+ *  the field has both signs (-1e-17 to 1), or it is a solved mode scaled to 1 (`scaled`), whose entries are not exact to
+ *  1e-12. A small end of a field of one sign is a real value: carriers from 1e8 to 1e24 per m^3. */
+export function noRound(v: number, lo: number, hi: number, scaled = false): number {
+	return Math.abs(v) < 1e-12 * Math.max(Math.abs(lo), Math.abs(hi)) && (scaled || (lo < 0 && hi > 0)) ? 0 : v;
+}
 
 /** Significant figures for the labels of a scale: 3, or as many more as neighbouring ticks need to read differently. */
 export function tickSig(ticks: readonly number[], max = 8): number {

@@ -10,8 +10,9 @@
 
 	let { colormap, reverse = false, min, max, scale = 'linear', label, unit, note = '', rule = 'full', scoped = false, levels = [] }: { colormap: ColormapName; reverse?: boolean; min: number; max: number; scale?: ScaleMode; label: string; unit: string; note?: string; rule?: 'full' | 'robust' | 'manual'; scoped?: boolean; levels?: number[] } = $props();
 
-	/** round-off of the range reads 0 */
-	const fmt = (v: number, sig = 3) => plain(scale === 'log' ? v : noRound(v, max - min), sig);
+	/** a mode scaled to 1: its label is 'norm.' */
+	const scaled = $derived(/^normalized/.test(note));
+	const fmt = (v: number, sig = 3) => plain(scale === 'log' ? v : noRound(v, min, max, scaled), sig);
 	const pos = (v: number) => 100 * Math.min(1, Math.max(0, scaleT(v, scale, { min, max })));
 	// contour levels drawn on the canvas, marked inside the bar
 	const marks = $derived(levels.map(pos).filter((p) => p > 0.5 && p < 99.5));
@@ -46,7 +47,7 @@
 
 <div class="cb" data-tip={tip}>
 	<!-- 'norm.' only for normalized fields (eigenmodes); a dimensionless quantity shows 1 (DevLog-027) -->
-	<div class="lab mono">{u || (/^normalized/.test(note) ? 'norm.' : unit === '1' ? '1' : '')}{rule === 'robust' ? ' p1-99' : ''}</div>
+	<div class="lab mono">{u || (scaled ? 'norm.' : unit === '1' ? '1' : '')}{rule === 'robust' ? ' p1-99' : ''}</div>
 	<div class="bar v" bind:clientHeight={barHeight} style="background: {cssGradient(colormap, reverse)}">
 		{#each marks as m}<div class="lvl" style="bottom: {m}%"></div>{/each}
 		{#each ticksV as t}<div class="tick" style="bottom: {pos(t)}%"><span class="mono">{fmt(t, sig)}</span></div>{/each}
