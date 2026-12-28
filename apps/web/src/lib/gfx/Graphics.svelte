@@ -1726,8 +1726,9 @@
 		if (!animKind) { playing = false; return; }
 		if (!animOn) {
 			stepHome = step; pointHome = s.active;
-			// the movement goes on from the still picture, which shows the phase of the largest motion
-			const still = alt ? aStill : g2 && motion?.im && motion.phase !== null ? motion.phase - (wv?.phase0 ?? 0) : null;
+			// the movement goes on from the still picture: a driven solid at the phase of the largest motion, any other plot and
+			// every real mode at phase 0, not where the previous animation ended; a complex field without a plot keeps its phase
+			const still = alt ? (aStill ?? 0) : g2 && motion?.im && motion.phase !== null ? motion.phase - (wv?.phase0 ?? 0) : g2 || !isComplex(wv) ? 0 : null;
 			if (animKind.id === 'harmonic' && still !== null) phase = (still + 2 * Math.PI) % (2 * Math.PI);
 		}
 		animOn = true;
