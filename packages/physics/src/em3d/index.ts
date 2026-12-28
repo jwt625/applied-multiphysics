@@ -25,6 +25,7 @@ import { StageTimer, makeSolution, checkAbort, attachMesh } from '../common/solu
 import { cellProps, optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from './ctx.ts';
 import { FRESH } from '@amp/spec/fresh';
 import { solveDriven, drivenReadiness } from './driven.ts';
+import { emCellReadiness, runEmCell } from './bloch.ts';
 import { solvedStudy } from '../studies.ts';
 import { C0, refTables, toHcurlMesh, type HcurlMesh } from './base.ts';
 export { C0, toHcurlMesh, type HcurlMesh } from './base.ts';
@@ -549,6 +550,8 @@ export const emwModule: PhysicsModule = {
       // without a stated study: driven when every study of this physics is a frequency study
       const own = (spec.studies ?? []).filter((x) => !(x as { physics?: string[] }).physics?.length || (x as { physics?: string[] }).physics!.includes(physicsId)).map((x) => solvedStudy(spec, x));
       if (study ? solvedStudy(spec, study).type === 'frequency' : own.length > 0 && own.every((x) => x.type === 'frequency')) { const r = drivenReadiness(spec, physicsId); return { ready: r.length === 0, reasons: r }; }
+      const at = study ? solvedStudy(spec, study) : own[0];
+      if (at?.type === 'bands' || (p.bcs ?? []).some((b) => b.type === 'periodic')) { const r = emCellReadiness(spec, physicsId, at); return { ready: r.length === 0, reasons: r }; }
       const bad = (p.bcs ?? []).filter((b) => b.type !== 'pec' && b.type !== 'pmc');
       if (bad.length) reasons.push(`unsupported BC types: ${bad.map((b) => b.type).join(', ')} (eigen supports pec, pmc)`);
       if (spec.geometry && (spec.geometry as { dim?: number }).dim !== 3) reasons.push('emw needs a 3D geometry');
@@ -557,6 +560,7 @@ export const emwModule: PhysicsModule = {
   },
   async run(ctx: RunContext) {
     if (ctx.study.type === 'frequency') return solveDriven(ctx);
+    if (ctx.study.type === 'bands' || bcTypes(ctx.spec, ctx.physicsId).includes('periodic')) return runEmCell(ctx);
     const { mask, values } = cellProps(ctx, ['eps_r']);
     const mu = optionalCellProp(ctx, 'mu_r', mask);
     for (let c = 0; c < mu.length; c++) if (mask[c] && !Number.isFinite(mu[c]!)) throw new Error('material without mu_r: emw needs mu_r on every domain (no default)');

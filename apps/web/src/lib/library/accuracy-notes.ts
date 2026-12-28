@@ -38,6 +38,7 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'membrane-air': 'No published value and no formula for the membrane with its weight and the air together',
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
 	'slot-antenna-board': 'Example dimensions: no published value and no formula for this antenna',
+	'silicon-beam-crystal-cell': 'Example dimensions: no published value and no formula for this beam',
 	'star-coupler-100ghz': 'Example dimensions: no published value and no formula for this coupler',
 	'bow-tie-antenna': 'Example dimensions: no published value and no formula for this antenna',
 	'car-radar-echo': 'Own shape: no published value and no formula for this truck',
