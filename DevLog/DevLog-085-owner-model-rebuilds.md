@@ -55,7 +55,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - [ ] 3D wave models: bow-tie, slot, horn, star coupler, own car shape
 - [x] Mesh sizes of the five cases with growing changes, root finder for the order (PR 42, merged): AC-01 and WO-05 pass again, RF-62 stays a miss
 - [x] A line plot opened before the first Compute is replaced by the field: repaired (PR 43, merged)
-- [ ] Convergence plot of mode searches, one curve per wanted mode; the text "solved directly" after a mode search is wrong
+- [x] Convergence plot of mode searches, one curve per wanted mode; the wrong text "solved directly" corrected (PR 47, merged)
 - [x] Release 0.2.12 with the finished parts (live 01:27)
 - [ ] Wave 2: phononic shields in lithium niobate, gapped film resonator (lane solids-a)
 - [ ] Wave 2: bender and tilt mirror, fibre with isolating bob (lane solids-b)
