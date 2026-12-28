@@ -12,6 +12,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Layered 3D bodies can be stacked along x or y, so that the drawing is the side view of the body.
 - Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
 - Convergence of mode searches: vibration, cavity and waveguide modes and bands now draw one curve per mode while they are searched, down to the tolerance, against the number of vectors tried. Beyond 12 modes the others share a curve.
+- A model of an optical fibre with a silica weight that keeps vibration away: at 1 kHz 3 to 4 % of the power of a bending wave passes; near 6.5 kHz the weight itself bends and lets the wave through.
+- Vibration of very soft bodies, such as a thin fibre at 1 kHz, driven at given frequencies: the solve is no longer refused because of rounding; a note gives the error of the displacement.
 - Two models: a folded lithium niobate bender, 20 arms in series that move its end by 56 nm at 1 V, and a small lithium niobate mirror that two folded benders tilt.
 - Fixed: a search for modes that ended above its tolerance did not always say so. Resonances with an absorbing layer, bands, port modes and slender solids now have a note. The searches behind the spread of Q go on longer when they are not done; of the example models this concerns one, the dielectric ring in air, whose frequencies and Q stay the same.
 

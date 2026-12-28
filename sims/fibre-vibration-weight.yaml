@@ -2,7 +2,12 @@
 # Beside it stands a plain fibre with the same drive; both are solved together and the ratio of the two powers is the share that passes.
 # A force on a cross-section drives each fibre. What the weight throws back runs through that section into the absorbing end behind it.
 # Both bending waves (motion along the width and along the thickness of the weight) are absorbed at both ends.
-# STUDY
+# Checks (own runs 2026-12-28, one change at a time, share that passes for motion across the flat side at 1 kHz and at 6 kHz):
+# weight with half the cells along the fibre 0.03 and 4 percent, cells of 1 mm across it 0.05 and 0.4 percent, fibre with cells of 1.25 instead of 2 mm 0.1 and 0.3 percent.
+# Tapers with leaning walls instead of five steps: 1 percent more at 1 kHz; the peak near 6.5 kHz lies about 1 percent higher in frequency.
+# Absorbing ends of 40 instead of 80 mm: 0.1 percent at 1 kHz. A layer 10 percent stronger changes nothing above the limit of the solver's own check in this band.
+# The band ends at 500 Hz and 8 kHz, where the ends begin to reflect.
+# Checks of the solver against rod and beam theory: packages/physics/test/rod-transmission.test.ts.
 schema: amp-spec/0
 id: fibre-vibration-weight
 title: Optical fibre with a weight against vibration
@@ -18,15 +23,15 @@ params:
   t_weight: {value: 4*r_fibre, description: "thickness of the weight, along y"}
   F_0: {value: 1, unit: N, description: "force on each fibre, peak value"}
   L_abs: {value: 80, unit: mm, description: "length of the absorbing ends"}
-  R_0: {value: 0.75, unit: "1", description: "strength of the absorbing ends: what a longitudinal wave has left; bending waves are 25 to 90 times slower and leave less than 0.002"}
-  r_8: {value: 1.0539073694*r_fibre, description: "corner radius of a eight-sided rod with the area of the round fibre"}
+  R_0: {value: 0.75, unit: "1", description: "strength of the absorbing ends: what a longitudinal wave has left; bending waves are 22 to 90 times slower and leave less than 0.002"}
+  r_10: {value: 1.0339048951*r_fibre, description: "corner radius of a ten-sided rod with the area of the round fibre"}
   x_plain: {value: -14, unit: mm, description: "place of the plain fibre"}
   h: {value: 1.5, unit: mm, description: "largest cell in the weight"}
 geometry:
   dim: 3
   features:
-    - {id: fibre, type: polygon, settings: {points: [["0.923879533*r_8", "0.382683432*r_8"], ["0.382683432*r_8", "0.923879533*r_8"], ["-0.382683432*r_8", "0.923879533*r_8"], ["-0.923879533*r_8", "0.382683432*r_8"], ["-0.923879533*r_8", "-0.382683432*r_8"], ["-0.382683432*r_8", "-0.923879533*r_8"], ["0.382683432*r_8", "-0.923879533*r_8"], ["0.923879533*r_8", "-0.382683432*r_8"]]}}
-    - {id: plain, type: polygon, settings: {points: [["x_plain +0.923879533*r_8", "0.382683432*r_8"], ["x_plain +0.382683432*r_8", "0.923879533*r_8"], ["x_plain -0.382683432*r_8", "0.923879533*r_8"], ["x_plain -0.923879533*r_8", "0.382683432*r_8"], ["x_plain -0.923879533*r_8", "-0.382683432*r_8"], ["x_plain -0.382683432*r_8", "-0.923879533*r_8"], ["x_plain +0.382683432*r_8", "-0.923879533*r_8"], ["x_plain +0.923879533*r_8", "-0.382683432*r_8"]]}}
+    - {id: fibre, type: polygon, settings: {points: [["0.951056516*r_10", "0.309016994*r_10"], ["0.587785252*r_10", "0.809016994*r_10"], ["0*r_10", "1.000000000*r_10"], ["-0.587785252*r_10", "0.809016994*r_10"], ["-0.951056516*r_10", "0.309016994*r_10"], ["-0.951056516*r_10", "-0.309016994*r_10"], ["-0.587785252*r_10", "-0.809016994*r_10"], ["0*r_10", "-1.000000000*r_10"], ["0.587785252*r_10", "-0.809016994*r_10"], ["0.951056516*r_10", "-0.309016994*r_10"]]}}
+    - {id: plain, type: polygon, settings: {points: [["x_plain +0.951056516*r_10", "0.309016994*r_10"], ["x_plain +0.587785252*r_10", "0.809016994*r_10"], ["x_plain +0*r_10", "1.000000000*r_10"], ["x_plain -0.587785252*r_10", "0.809016994*r_10"], ["x_plain -0.951056516*r_10", "0.309016994*r_10"], ["x_plain -0.951056516*r_10", "-0.309016994*r_10"], ["x_plain -0.587785252*r_10", "-0.809016994*r_10"], ["x_plain +0*r_10", "-1.000000000*r_10"], ["x_plain +0.587785252*r_10", "-0.809016994*r_10"], ["x_plain +0.951056516*r_10", "-0.309016994*r_10"]]}}
     - {id: step_1, type: rect, settings: {size: ["0.1*w_weight", t_weight], center: [0 mm, 0 mm]}}
     - {id: step_2, type: rect, settings: {size: ["0.3*w_weight", t_weight], center: [0 mm, 0 mm]}}
     - {id: step_3, type: rect, settings: {size: ["0.5*w_weight", t_weight], center: [0 mm, 0 mm]}}
@@ -146,14 +151,14 @@ provenance:
     params.F_0: {basis: user, date: 2026-12-28, note: "every result is proportional to its square; the share does not depend on it"}
     params.L_abs: {basis: user, date: 2026-12-28, note: "modelling choice; study at the head of this file"}
     params.R_0: {basis: user, date: 2026-12-28, note: "modelling choice; study at the head of this file"}
-    params.r_8: {basis: user, date: 2026-12-28, note: "equal area: sqrt(pi/(2 sqrt 2)) times the radius; the moment of inertia is 0.2 % larger than that of the round fibre"}
+    params.r_10: {basis: user, date: 2026-12-28, note: "equal area: sqrt(pi/(5 sin 36 deg)) times the radius; the moment of inertia is 0.09 % larger than that of the round fibre"}
     params.x_plain: {basis: user, date: 2026-12-28, note: "modelling choice: the two fibres do not touch"}
     params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
     materials.silica.ref: {basis: handbook, source: "materials/fused-silica.yaml: rho, E, nu", date: 2026-12-28}
 assumptions:
   - {text: "Linear motion without gravity, tension, air or loss in the glass", paths: [physics.wide, physics.thin]}
   - {text: "Fibre and weight are one piece of silica", paths: [materials.silica]}
-  - {text: "The tapers are drawn as five steps each and the fibre as a eight-sided rod of the same area", paths: [geometry]}
+  - {text: "The tapers are drawn as five steps each and the fibre as a ten-sided rod of the same area", paths: [geometry]}
   - {text: "The fibre goes on without end on both sides; both bending waves are absorbed there. Longitudinal and torsion waves are only partly absorbed; this drive does not excite them, because fibre and weight are symmetric", paths: [physics.wide.bcs, physics.thin.bcs]}
   - {text: "Close to the force the fibre moves also without carrying power; at the lower end of the band a part of this motion still reaches the weight (0.15 of the wave in amplitude at 500 Hz)", paths: [physics.wide.bcs, physics.thin.bcs]}
 missing:

@@ -54,17 +54,24 @@ test('rod: a force along it sends F^2 / (8 Z) to each side; a step of the sectio
   assert.deepEqual(one.notes, []);
   // area 1 to 2.25
   const two = await rod({ ...o, sketches: [square('thin', 1), square('thick', 1.5)], layers: layers('thick') }), q = 2.25;
-  console.log('step', two.far[0]! / one.far[0]!, (4 * q) / (1 + q) ** 2, one.far[0]! * 8 * Z - 1);
-  near(two.far[0]! / one.far[0]!, (4 * q) / (1 + q) ** 2, 2e-3, 'step');
+  near(two.far[0]! / one.far[0]!, (4 * q) / (1 + q) ** 2, 1e-4, 'step');
 });
 
 test('round fibre: the bending wave of a force across it, the same in both directions', async () => {
   const r = 0.5e-3, A = Math.PI * r * r, I = 1.00043 * (Math.PI * r ** 4) / 4, freqs = [1000, 4000];
   for (const dir of [0, 1]) {
     const g = await rod({ sketches: [round('fib', 0.5)], layers: [{ id: 'a0', L: 40, sketch: 'fib', nz: 20 }, { id: 'a', L: 20, sketch: 'fib', nz: 10 }, { id: 'b', L: 20, sketch: 'fib', nz: 10 }, { id: 'b0', L: 40, sketch: 'fib', nz: 20 }], push: 'b', area: A, dir, nu: 0.16, R0: 0.7, freqs, h: 0.5 });
-    freqs.forEach((f, i) => { const w = 2 * Math.PI * f, k = ((rho * A * w * w) / (E * I)) ** 0.25; console.log(dir, f, g.far[i]! / (w / (16 * E * I * k ** 3)) - 1, g.near[i]! / g.far[i]! - 1); near(g.far[i]!, w / (16 * E * I * k ** 3), 0.02, `bending ${f} Hz`); });
-    console.log(g.notes, g.s.stats.dof);
+    freqs.forEach((f, i) => { const w = 2 * Math.PI * f, k = ((rho * A * w * w) / (E * I)) ** 0.25; near(g.far[i]!, w / (16 * E * I * k ** 3), 2e-3, `bending ${f} Hz`); near(g.near[i]!, g.far[i]!, 1e-4, `both sides ${f} Hz`); });
+    assert.deepEqual(g.notes, []);
+
   }
+});
+
+test('round fibre at 200 Hz: rounding leaves more than 1e-8 of the load, the displacement is right all the same and its error is told', async () => {
+  const g = await rod({ sketches: [round('fib', 0.5)], layers: [{ id: 'a0', L: 80, sketch: 'fib', nz: 40 }, { id: 'a', L: 80, sketch: 'fib', nz: 40 }, { id: 'b', L: 80, sketch: 'fib', nz: 40 }, { id: 'b0', L: 80, sketch: 'fib', nz: 40 }], push: 'b', area: Math.PI * 0.25e-6, dir: 0, nu: 0.16, R0: 0.9, freqs: [200], h: 0.7 });
+  const w = 400 * Math.PI, EI = (E * 1.00043 * Math.PI * 0.5e-3 ** 4) / 4, k = ((rho * Math.PI * 0.25e-6 * w * w) / EI) ** 0.25;
+  near(g.far[0]!, w / (16 * EI * k ** 3), 5e-3, 'bending 200 Hz');
+  assert.ok((g.s.notes ?? []).some((x) => /so soft that rounding/.test(x)));
 });
 
 /** Share of the power of a bending wave that passes a rigid body (mass m, moment of inertia J, half length a) in an endless beam; force at the distance d before it. */
@@ -86,13 +93,13 @@ function weightPasses(EI: number, k: number, w: number, m: number, J: number, a:
 }
 
 test('round fibre with a rigid weight: the share of the bending wave that passes, against beam theory', async () => {
-  const r = 0.5e-3, A = Math.PI * r * r, I = 1.00043 * (Math.PI * r ** 4) / 4, freqs = [300, 1000, 3000];
+  const r = 0.5e-3, A = Math.PI * r * r, I = 1.00043 * (Math.PI * r ** 4) / 4, freqs = [1000, 3000];
   assert.ok(Math.abs(weightPasses(E * I, 66, 6283, 0, 0, 1e-12, 0.04) - 1) < 1e-6, 'no weight: everything passes');
   const layers = (mid: string): Layer[] => [{ id: 'a0', L: 40, sketch: 'fib', nz: 20 }, { id: 'a', L: 20, sketch: 'fib', nz: 10 }, { id: 'b', L: 20, sketch: 'fib', nz: 10 }, { id: 'c', L: 4, sketch: mid, nz: 4 }, { id: 'd', L: 40, sketch: 'fib', nz: 20 }, { id: 'e', L: 40, sketch: 'fib', nz: 20 }];
   const o = { push: 'b', area: A, dir: 0, nu: 0.16, R0: 0.7, freqs, h: 0.7 };
   const bare = await rod({ ...o, sketches: [round('fib', 0.5)], layers: layers('fib') });
   const w = await rod({ ...o, sketches: [round('fib', 0.5), square('bob', 3)], layers: layers('bob'), heavy: { sel: ['dom:s.c'], E: 300 * E, rho } });
   const V = 9e-6 * 4e-3, m = rho * V, J = (m * (3e-3 ** 2 + 4e-3 ** 2)) / 12;
-  freqs.forEach((f, i) => { const om = 2 * Math.PI * f, k = ((rho * A * om * om) / (E * I)) ** 0.25; console.log(f, w.far[i]! / bare.far[i]!, weightPasses(E * I, k, om, m, J, 2e-3, 0.02)); });
-  console.log(w.notes, bare.notes, w.s.stats.dof);
+  freqs.forEach((f, i) => { const om = 2 * Math.PI * f, k = ((rho * A * om * om) / (E * I)) ** 0.25; near(w.far[i]! / bare.far[i]!, weightPasses(E * I, k, om, m, J, 2e-3, 0.02), 3e-3, `share that passes at ${f} Hz`); });
+  assert.deepEqual([...w.notes, ...bare.notes], []);
 });
