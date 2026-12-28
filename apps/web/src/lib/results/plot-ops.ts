@@ -290,10 +290,14 @@ function plotGroupTemplate(ctx: PlotCtx, type: string, id: string, used: Set<str
 const DRAWN = new Set(['surface', 'volume', 'contour', 'deformation']);
 /** Whether a plot item of this type is drawn on a derived dataset (cut plane, mirrored, repeated or revolved body). */
 export const drawnOn = (data: unknown, dataset: unknown, type: string): boolean => DRAWN.has(type) || (type === 'slice' && datasetShape(data, str(dataset)).dim === 3);
+/** Two copies of a body that a turn about z maps onto itself (periodic condition with m): x and y components and a real
+ *  solution that changes sign are right in the copy only when they are evaluated there. */
+const halfTurn = (data: unknown, d: O): boolean => Array.isArray(d.copies) && d.copies.length === 1 && Number(d.copies[0]) === 2
+	&& arr(isObj(data) ? data.physics : null).some((p) => Array.isArray(p.bcs) && (p.bcs as O[]).some((b) => b.type === 'periodic' && (b.settings as O | undefined)?.m !== undefined));
 /** The plot of this dataset is made from its own points (gfx/DatasetView.svelte); a solution and its plain array are drawn on the mesh. */
 export function derived(data: unknown, d: O): boolean {
 	if (d.type === 'solution' || d.type === 'join') return false;
-	return d.type !== 'array' || section(data, 'datasets').find((x) => x.id === d.data)?.type !== 'solution';
+	return d.type !== 'array' || halfTurn(data, d) || section(data, 'datasets').find((x) => x.id === d.data)?.type !== 'solution';
 }
 
 /** The dataset is the solution of an eigen study. */

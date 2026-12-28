@@ -48,6 +48,12 @@ export const CATALOG_DRIVEN: CatalogEntry[] = [
 		ref: { status: 'pass', date: '2026-11-18', targets: '8/8 gated (2 mesh levels): reciprocity and energy', via: 'harness', log: 'logs/eval-20261118T141734.jsonl', note: 'resonances, free spectral range and loaded Q vs the exact isolated-ring modes: scripted scan on two mesh levels (not a harness gate)' },
 		tags: ['ring resonator', 'add-drop', 'microring', 'free spectral range', 'Q factor', 'whispering gallery', 'silicon photonics', 'S-parameters', 'author model inputs'] },
 	// 3D, ports and antennas
+	{ id: 'coplanar-line-two-ports', title: 'Coplanar line between two ports', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'against the half model with a magnetic wall; line impedance from a static section and a formula; five cell sizes; no evaluation case' },
+		tags: ['coplanar waveguide', 'CPW', 'lumped port', 'matching', 'S-parameters', 'open boundary', 'sweep', 'author model inputs'] },
+	{ id: 'open-coax-end-with-pin', title: 'Open end of a coaxial line with a longer pin', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'end capacitance from the phase of the reflection against a static model; four meshes, seven sizes of the open space; no evaluation case' },
+		tags: ['coax', 'open end', 'probe', 'radiation', 'S-parameters', 'PML', 'symmetry', 'sweep', 'author model inputs'] },
 	{ id: 'coax-to-wr10-launcher', title: 'Coaxial line to WR-10 waveguide, 90 degrees', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [],
 		ref: { status: 'not-run', note: 'no evaluation case; coaxial and guide ports agree with line theory in the solver tests (packages/physics/test/em3d-ports.test.ts)' },
 		tags: ['waveguide', 'WR-10', 'coax', 'launcher', 'transition', 'S-parameters', 'ports', 'millimetre wave', 'sweep', 'author model inputs'] },
