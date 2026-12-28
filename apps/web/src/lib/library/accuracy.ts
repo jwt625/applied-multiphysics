@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Accuracy levels (DevLog-091): how far a simulated value is from its reference, in four steps. Pure, and computed from
-// the two numbers every time it is shown, never stored: a value that moves takes its level with it.
+// the two numbers every time it is shown, never stored: a value that moves takes its level with it. One exception:
+// comparisons with another solver whose values are not published, of which only the levels are kept (./solver-levels.ts).
 //
 // The rule, the same for every value: error = |simulated - reference| / scale.
 //   scale = |reference|, with two exceptions, both read from the data:
