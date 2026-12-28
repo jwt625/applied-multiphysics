@@ -1,0 +1,224 @@
+# Folded bender: one arm of lithium niobate, 0.45 um wide and 0.3 um thick, folded into 20 pieces of 4 um, with two aluminium lines on top.
+# A voltage between the lines makes one side of each arm longer and the other shorter: every arm turns a little in the plane, and the turns add.
+# The lines cross to the other side at each fold, so that all arms turn the same way round. Geometry and crystal cut are the author's own design.
+# Mesh: 145000 unknowns. With cells of 150 nm (452000 unknowns): free end -52.34 / 18.34 nm instead of -52.64 / 18.44 nm.
+# Resonances are those with the piezoelectric coupling and both lines at 0 V. They still fall as the cells get smaller (lowest: 0.2175 and 0.2155 MHz with cells of 250 and 150 nm); extrapolated from finer meshes, the listed ones lie about 1.5 percent above the converged ones.
+# Other published constants of lithium niobate (sets warner1967 and smith_welsh1971 of materials/linbo3-congruent.yaml) make the displacement 1.5 and 2.1 percent smaller and the resonances up to 0.9 percent higher.
+# One arm of 4 um, 150 nm and two cells in the thickness against 75 nm and four: displacement 0.5 percent, resonances 0.4 percent.
+# Checks of the solver on beams with closed form: packages/physics/test/piezo-bending.test.ts.
+schema: amp-spec/0
+id: ln-folded-bender
+title: Folded lithium niobate bender
+description: Twenty short arms in series, driven at 1 V. Each arm bends sideways by a fraction of a nanometre; together they move the free end by 56 nm. Shown are the bent shape, the potential and the lowest resonances with both lines at 0 V and the piezoelectric coupling included; they lie about 1.5 percent too high on this mesh. Other published constants of lithium niobate change the displacement by up to 2 percent. Small motions only; the air, the stress of a real film and sloped side walls are left out.
+params:
+  L: {value: 4, unit: um, description: length of an arm between its corners}
+  gap: {value: 200, unit: nm, description: gap between neighbouring arms}
+  w_metal: {value: 150, unit: nm, description: width of an aluminium line}
+  d_metal: {value: 150, unit: nm, description: distance between the two lines}
+  t_LN: {value: 300, unit: nm, description: thickness of the lithium niobate}
+  t_metal: {value: 50, unit: nm, description: thickness of the aluminium}
+  w_beam: {value: 2*w_metal + d_metal, description: width of an arm}
+  pitch: {value: w_beam + gap, description: distance from arm to arm}
+  V_1: {value: 1, unit: V, description: voltage between the lines}
+  h: {value: 250, unit: nm, description: mesh cell size}
+geometry:
+  dim: 3
+  features:
+    # one crystal line folded into 20 arms, and the two aluminium lines on it that follow all its turns
+    - id: ln
+      type: polygon
+      settings:
+        points: [
+          [L + w_beam, 0 um], [L + w_beam, 0.5*pitch + w_beam/2], [0 um, 0.5*pitch + w_beam/2],
+          [0 um, 1.5*pitch - w_beam/2], [L + w_beam, 1.5*pitch - w_beam/2], [L + w_beam, 2.5*pitch + w_beam/2],
+          [0 um, 2.5*pitch + w_beam/2], [0 um, 3.5*pitch - w_beam/2], [L + w_beam, 3.5*pitch - w_beam/2],
+          [L + w_beam, 4.5*pitch + w_beam/2], [0 um, 4.5*pitch + w_beam/2], [0 um, 5.5*pitch - w_beam/2],
+          [L + w_beam, 5.5*pitch - w_beam/2], [L + w_beam, 6.5*pitch + w_beam/2], [0 um, 6.5*pitch + w_beam/2],
+          [0 um, 7.5*pitch - w_beam/2], [L + w_beam, 7.5*pitch - w_beam/2], [L + w_beam, 8.5*pitch + w_beam/2],
+          [0 um, 8.5*pitch + w_beam/2], [0 um, 9.5*pitch - w_beam/2], [L + w_beam, 9.5*pitch - w_beam/2],
+          [L + w_beam, 10.5*pitch + w_beam/2], [0 um, 10.5*pitch + w_beam/2], [0 um, 11.5*pitch - w_beam/2],
+          [L + w_beam, 11.5*pitch - w_beam/2], [L + w_beam, 12.5*pitch + w_beam/2], [0 um, 12.5*pitch + w_beam/2],
+          [0 um, 13.5*pitch - w_beam/2], [L + w_beam, 13.5*pitch - w_beam/2], [L + w_beam, 14.5*pitch + w_beam/2],
+          [0 um, 14.5*pitch + w_beam/2], [0 um, 15.5*pitch - w_beam/2], [L + w_beam, 15.5*pitch - w_beam/2],
+          [L + w_beam, 16.5*pitch + w_beam/2], [0 um, 16.5*pitch + w_beam/2], [0 um, 17.5*pitch - w_beam/2],
+          [L + w_beam, 17.5*pitch - w_beam/2], [L + w_beam, 18.5*pitch + w_beam/2], [0 um, 18.5*pitch + w_beam/2],
+          [0 um, 19.5*pitch - w_beam/2], [L + w_beam, 19.5*pitch - w_beam/2], [L + w_beam, 20*pitch],
+          [L, 20*pitch], [L, 19.5*pitch + w_beam/2], [-w_beam, 19.5*pitch + w_beam/2],
+          [-w_beam, 18.5*pitch - w_beam/2], [L, 18.5*pitch - w_beam/2], [L, 17.5*pitch + w_beam/2],
+          [-w_beam, 17.5*pitch + w_beam/2], [-w_beam, 16.5*pitch - w_beam/2], [L, 16.5*pitch - w_beam/2],
+          [L, 15.5*pitch + w_beam/2], [-w_beam, 15.5*pitch + w_beam/2], [-w_beam, 14.5*pitch - w_beam/2],
+          [L, 14.5*pitch - w_beam/2], [L, 13.5*pitch + w_beam/2], [-w_beam, 13.5*pitch + w_beam/2],
+          [-w_beam, 12.5*pitch - w_beam/2], [L, 12.5*pitch - w_beam/2], [L, 11.5*pitch + w_beam/2],
+          [-w_beam, 11.5*pitch + w_beam/2], [-w_beam, 10.5*pitch - w_beam/2], [L, 10.5*pitch - w_beam/2],
+          [L, 9.5*pitch + w_beam/2], [-w_beam, 9.5*pitch + w_beam/2], [-w_beam, 8.5*pitch - w_beam/2],
+          [L, 8.5*pitch - w_beam/2], [L, 7.5*pitch + w_beam/2], [-w_beam, 7.5*pitch + w_beam/2],
+          [-w_beam, 6.5*pitch - w_beam/2], [L, 6.5*pitch - w_beam/2], [L, 5.5*pitch + w_beam/2],
+          [-w_beam, 5.5*pitch + w_beam/2], [-w_beam, 4.5*pitch - w_beam/2], [L, 4.5*pitch - w_beam/2],
+          [L, 3.5*pitch + w_beam/2], [-w_beam, 3.5*pitch + w_beam/2], [-w_beam, 2.5*pitch - w_beam/2],
+          [L, 2.5*pitch - w_beam/2], [L, 1.5*pitch + w_beam/2], [-w_beam, 1.5*pitch + w_beam/2],
+          [-w_beam, 0.5*pitch - w_beam/2], [L, 0.5*pitch - w_beam/2], [L, 0 um]]
+    - id: line_a
+      type: polygon
+      settings:
+        points: [
+          [L + w_beam/2 - d_metal/2, 0 um], [L + w_beam/2 - d_metal/2, 0.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 0.5*pitch - d_metal/2],
+          [-w_beam/2 - d_metal/2, 1.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 1.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 2.5*pitch - d_metal/2],
+          [-w_beam/2 - d_metal/2, 2.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 3.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 3.5*pitch + d_metal/2],
+          [L + w_beam/2 - d_metal/2, 4.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 4.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 5.5*pitch + d_metal/2],
+          [L + w_beam/2 - d_metal/2, 5.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 6.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 6.5*pitch - d_metal/2],
+          [-w_beam/2 - d_metal/2, 7.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 7.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 8.5*pitch - d_metal/2],
+          [-w_beam/2 - d_metal/2, 8.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 9.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 9.5*pitch + d_metal/2],
+          [L + w_beam/2 - d_metal/2, 10.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 10.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 11.5*pitch + d_metal/2],
+          [L + w_beam/2 - d_metal/2, 11.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 12.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 12.5*pitch - d_metal/2],
+          [-w_beam/2 - d_metal/2, 13.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 13.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 14.5*pitch - d_metal/2],
+          [-w_beam/2 - d_metal/2, 14.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 15.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 15.5*pitch + d_metal/2],
+          [L + w_beam/2 - d_metal/2, 16.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 16.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 17.5*pitch + d_metal/2],
+          [L + w_beam/2 - d_metal/2, 17.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 18.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 18.5*pitch - d_metal/2],
+          [-w_beam/2 - d_metal/2, 19.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 19.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 20*pitch],
+          [L, 20*pitch], [L, 19.5*pitch + w_beam/2], [-w_beam, 19.5*pitch + w_beam/2],
+          [-w_beam, 18.5*pitch - w_beam/2], [L, 18.5*pitch - w_beam/2], [L, 17.5*pitch + w_beam/2],
+          [-w_beam, 17.5*pitch + w_beam/2], [-w_beam, 16.5*pitch - w_beam/2], [L, 16.5*pitch - w_beam/2],
+          [L, 15.5*pitch + w_beam/2], [-w_beam, 15.5*pitch + w_beam/2], [-w_beam, 14.5*pitch - w_beam/2],
+          [L, 14.5*pitch - w_beam/2], [L, 13.5*pitch + w_beam/2], [-w_beam, 13.5*pitch + w_beam/2],
+          [-w_beam, 12.5*pitch - w_beam/2], [L, 12.5*pitch - w_beam/2], [L, 11.5*pitch + w_beam/2],
+          [-w_beam, 11.5*pitch + w_beam/2], [-w_beam, 10.5*pitch - w_beam/2], [L, 10.5*pitch - w_beam/2],
+          [L, 9.5*pitch + w_beam/2], [-w_beam, 9.5*pitch + w_beam/2], [-w_beam, 8.5*pitch - w_beam/2],
+          [L, 8.5*pitch - w_beam/2], [L, 7.5*pitch + w_beam/2], [-w_beam, 7.5*pitch + w_beam/2],
+          [-w_beam, 6.5*pitch - w_beam/2], [L, 6.5*pitch - w_beam/2], [L, 5.5*pitch + w_beam/2],
+          [-w_beam, 5.5*pitch + w_beam/2], [-w_beam, 4.5*pitch - w_beam/2], [L, 4.5*pitch - w_beam/2],
+          [L, 3.5*pitch + w_beam/2], [-w_beam, 3.5*pitch + w_beam/2], [-w_beam, 2.5*pitch - w_beam/2],
+          [L, 2.5*pitch - w_beam/2], [L, 1.5*pitch + w_beam/2], [-w_beam, 1.5*pitch + w_beam/2],
+          [-w_beam, 0.5*pitch - w_beam/2], [L, 0.5*pitch - w_beam/2], [L, 0 um]]
+    - id: line_b
+      type: polygon
+      settings:
+        points: [
+          [L + w_beam, 0 um], [L + w_beam, 0.5*pitch + w_beam/2], [0 um, 0.5*pitch + w_beam/2],
+          [0 um, 1.5*pitch - w_beam/2], [L + w_beam, 1.5*pitch - w_beam/2], [L + w_beam, 2.5*pitch + w_beam/2],
+          [0 um, 2.5*pitch + w_beam/2], [0 um, 3.5*pitch - w_beam/2], [L + w_beam, 3.5*pitch - w_beam/2],
+          [L + w_beam, 4.5*pitch + w_beam/2], [0 um, 4.5*pitch + w_beam/2], [0 um, 5.5*pitch - w_beam/2],
+          [L + w_beam, 5.5*pitch - w_beam/2], [L + w_beam, 6.5*pitch + w_beam/2], [0 um, 6.5*pitch + w_beam/2],
+          [0 um, 7.5*pitch - w_beam/2], [L + w_beam, 7.5*pitch - w_beam/2], [L + w_beam, 8.5*pitch + w_beam/2],
+          [0 um, 8.5*pitch + w_beam/2], [0 um, 9.5*pitch - w_beam/2], [L + w_beam, 9.5*pitch - w_beam/2],
+          [L + w_beam, 10.5*pitch + w_beam/2], [0 um, 10.5*pitch + w_beam/2], [0 um, 11.5*pitch - w_beam/2],
+          [L + w_beam, 11.5*pitch - w_beam/2], [L + w_beam, 12.5*pitch + w_beam/2], [0 um, 12.5*pitch + w_beam/2],
+          [0 um, 13.5*pitch - w_beam/2], [L + w_beam, 13.5*pitch - w_beam/2], [L + w_beam, 14.5*pitch + w_beam/2],
+          [0 um, 14.5*pitch + w_beam/2], [0 um, 15.5*pitch - w_beam/2], [L + w_beam, 15.5*pitch - w_beam/2],
+          [L + w_beam, 16.5*pitch + w_beam/2], [0 um, 16.5*pitch + w_beam/2], [0 um, 17.5*pitch - w_beam/2],
+          [L + w_beam, 17.5*pitch - w_beam/2], [L + w_beam, 18.5*pitch + w_beam/2], [0 um, 18.5*pitch + w_beam/2],
+          [0 um, 19.5*pitch - w_beam/2], [L + w_beam, 19.5*pitch - w_beam/2], [L + w_beam, 20*pitch],
+          [L + w_beam/2 + d_metal/2, 20*pitch], [L + w_beam/2 + d_metal/2, 19.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 19.5*pitch - d_metal/2],
+          [-w_beam/2 + d_metal/2, 18.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 18.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 17.5*pitch - d_metal/2],
+          [-w_beam/2 + d_metal/2, 17.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 16.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 16.5*pitch + d_metal/2],
+          [L + w_beam/2 + d_metal/2, 15.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 15.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 14.5*pitch + d_metal/2],
+          [L + w_beam/2 + d_metal/2, 14.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 13.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 13.5*pitch - d_metal/2],
+          [-w_beam/2 + d_metal/2, 12.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 12.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 11.5*pitch - d_metal/2],
+          [-w_beam/2 + d_metal/2, 11.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 10.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 10.5*pitch + d_metal/2],
+          [L + w_beam/2 + d_metal/2, 9.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 9.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 8.5*pitch + d_metal/2],
+          [L + w_beam/2 + d_metal/2, 8.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 7.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 7.5*pitch - d_metal/2],
+          [-w_beam/2 + d_metal/2, 6.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 6.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 5.5*pitch - d_metal/2],
+          [-w_beam/2 + d_metal/2, 5.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 4.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 4.5*pitch + d_metal/2],
+          [L + w_beam/2 + d_metal/2, 3.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 3.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 2.5*pitch + d_metal/2],
+          [L + w_beam/2 + d_metal/2, 2.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 1.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 1.5*pitch - d_metal/2],
+          [-w_beam/2 + d_metal/2, 0.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 0.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 0 um]]
+    - id: film
+      type: extrude
+      settings:
+        layers:
+          - {id: crystal, sketch: [ln], thickness: t_LN, nz: 2}
+          - {id: metal, sketch: [line_a, line_b], thickness: t_metal, nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ["dom:ln.crystal"]}
+  - {id: Al, ref: materials/aluminum, select: ["dom:line_a.metal", "dom:line_b.metal"]}
+physics:
+  - id: solid
+    type: elastic
+    select: ["dom:ln.crystal", "dom:line_a.metal", "dom:line_b.metal"]
+    settings: {model: 3d}
+    bcs:
+      - {id: clamp, type: fixed, select: ["bnd:ln.e83.crystal", "bnd:line_a.e83.metal", "bnd:line_b.e83.metal"]}
+  - id: es
+    type: electrostatics
+    select: ["dom:ln.crystal"]
+    bcs:
+      - {id: gnd, type: ground, select: ["bnd:line_a.metal.bottom"]}
+      - {id: live, type: potential, select: ["bnd:line_b.metal.bottom"], settings: {V: V_1}}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: ["0 deg", "90 deg", "0 deg"]}}
+mesh:
+  size: {hmax: h}
+studies:
+  - {id: voltage, type: stationary, physics: [solid, es]}
+  - {id: vibration, type: eigen, physics: [solid, es], settings: {nModes: 10}}
+results:
+  datasets:
+    - {id: sol_v, type: solution, data: voltage}
+    - {id: sol_f, type: solution, data: vibration}
+    - {id: end, type: cutpoint, data: sol_v, points: [[L + w_beam/2, 20*pitch, t_LN/2]]}
+    - {id: end_l, type: cutpoint, data: sol_v, points: [[L, 20*pitch, t_LN/2]]}
+    - {id: end_r, type: cutpoint, data: sol_v, points: [[L + w_beam, 20*pitch, t_LN/2]]}
+    - {id: spine, type: cutline, data: sol_v, from: [L/2, 0.5*pitch, t_LN/2], to: [L/2, 19.5*pitch, t_LN/2], n: 201}
+  evaluations:
+    - id: ev_end
+      data: sol_v
+      items:
+        - {id: ux_end, type: point, data: end, expr: solid.u.x, unit: nm, label: 'free end, sideways (x)'}
+        - {id: uy_end, type: point, data: end, expr: solid.u.y, unit: nm, label: 'free end, along the row of arms (y)'}
+        - {id: uz_end, type: point, data: end, expr: solid.u.z, unit: nm, label: 'free end, upwards (z)'}
+        - {id: uy_l, type: point, data: end_l, expr: solid.u.y, unit: nm, label: 'free end, inner corner (y)'}
+        - {id: uy_r, type: point, data: end_r, expr: solid.u.y, unit: nm, label: 'free end, outer corner (y)'}
+        - {id: umax, type: global, expr: solid.u_max, unit: nm, label: largest displacement}
+        - {id: charge, type: global, expr: abs(solid.Q_live), unit: pC, label: charge on a line}
+  tables:
+    - {id: tbl_end, from: ev_end}
+  plots:
+    - id: shape_potential
+      type: plot3d
+      data: sol_v
+      label: 'Bent shape at 1 V, colour = potential in the crystal, aluminium lines hidden'
+      view: {camera: {from: [0.7, -0.45, 1.1]}, hide: ["dom:line_a.metal", "dom:line_b.metal"]}
+      items:
+        - {id: sp_surf, type: surface, expr: es.V, unit: V}
+        - {id: sp_def, type: deformation, expr: solid.u, scale: auto}
+    - id: shape_displacement
+      type: plot3d
+      data: sol_v
+      label: 'Bent shape at 1 V, colour = displacement'
+      view: {camera: {from: [0.7, -0.45, 1.1]}}
+      items:
+        - {id: sd_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: sd_def, type: deformation, expr: solid.u, scale: auto}
+    - id: along
+      type: plot1d
+      data: sol_v
+      label: Sideways displacement at the middle of each arm, from the clamp to the free end
+      items:
+        - {id: al_x, type: linegraph, data: spine, x: arc, expr: solid.u.x, unit: nm, label: sideways (x)}
+    - id: mode
+      type: plot3d
+      data: sol_f
+      steps: first
+      label: Lowest resonance
+      items:
+        - {id: mo_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
+        - {id: mo_def, type: deformation, expr: solid.u, scale: auto}
+provenance:
+  values:
+    params.L: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.gap: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.w_metal: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.d_metal: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.t_LN: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.t_metal: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.V_1: {basis: user, date: 2026-12-28, note: "the result is linear in the voltage"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "crystal turned by 90 degrees about model x: crystal x along the arms, the c axis in the plane across them (model -y), crystal y upwards"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
+assumptions:
+  - {text: "Linear and small motions: displacements are proportional to the voltage; no stress left from fabrication and no bending of the released film", paths: [physics.solid]}
+  - {text: "No field outside the crystal: the free faces carry no charge, the air is left out", paths: [physics.es]}
+  - {text: "The aluminium lines are ideal conductors with mass and stiffness; they meet the crystal without a layer between", paths: [physics.solid]}
+  - {text: "Vertical side walls and sharp corners", paths: [geometry]}
+missing:
+  - {what: "stress of the released film and the slope of etched side walls", needed_for: [solution]}
