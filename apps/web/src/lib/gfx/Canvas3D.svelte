@@ -32,6 +32,7 @@
 		animValue = false,
 		animAbs = false,
 		half,
+		toolbar = 0, padTop = 0,
 		fitKey = 0,
 		onframe,
 		onerror,
@@ -95,6 +96,8 @@
 		/** the drawn value is a magnitude: animate |cos(phase)| */
 		animAbs?: boolean;
 		half: [number, number, number];
+		/** height of the toolbar over the top of the canvas and, on phones, of the headline below it, px (as in Canvas2D) */
+		toolbar?: number; padTop?: number;
 		fitKey?: number;
 		onframe?: (ms: number) => void;
 		onerror?: (msg: string) => void;
@@ -177,6 +180,7 @@
 		const ro = new ResizeObserver(() => {
 			const b = host.getBoundingClientRect();
 			v?.resize(b.width, b.height, devicePixelRatio || 1);
+			high = b.height;
 		});
 		ro.observe(host);
 		const unreg = registerCapture(() => v?.grab() ?? null, (use) => { if (!v) return false; v.redraw(); use(canvas); return true; });
@@ -203,6 +207,10 @@
 	$effect(() => { if (v) v.setRepeat(repeat); });
 	$effect(() => { if (v && instant) { void repeat; v.setInstant(instant); } });
 	$effect(() => { if (v) { if (phase === null) v.resetPhase(); else v.setPhase(phase, animValue, animAbs); } });
+	/** the free area starts here, the same as in 2D */
+	let high = $state(0);
+	const roof = $derived(toolbar && high ? Math.round(Math.min(0.4 * high, window.innerWidth <= 760 ? Math.max(64 + padTop, toolbar + 12) : toolbar + 12)) : 0);
+	$effect(() => { if (v) v.setRoof(roof); });
 	// refit on request, and when the model size changes by more than 5 % (a parameter drag), not on every new mesh
 	let fittedHalf: [number, number, number] | null = null;
 	$effect(() => {

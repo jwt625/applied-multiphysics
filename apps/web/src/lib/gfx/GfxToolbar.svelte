@@ -25,16 +25,16 @@
 
 	type Mode = 'geometry' | 'mesh' | 'results';
 	let {
-		s, v, m2, rev, compact, low, tools, is3d, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam,
+		s, v, m2, rev, compact, low, is3d, other, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam,
 		cb, g2, grp, plots, plotText, onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, nSteps, ownSteps, stepShown, stepLabel,
 		scaleUser, ruleShown, compShown, canAnimate, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo, rawHelp,
-		revNo, dirs, arr, onarr, nodal, isoNo, hasDisp, dispPhase, deform, autoScale, parallel, onparallel, grid, ongrid, undeformed, onundeformed,
+		turn, onturn, dirs, arr, onarr, nodal, isoNo, hasDisp, dispPhase, deform, autoScale, parallel, onparallel, grid, ongrid, undeformed, onundeformed,
 		mode = $bindable(), frameAll = $bindable(), wireUser = $bindable(), fit = $bindable(), cmPick = $bindable(), cmRev = $bindable(), axes = $bindable(), tool = $bindable(),
 		fieldKey = $bindable(), part = $bindable(), phase = $bindable(), playing = $bindable(), compUser = $bindable(), step = $bindable(), ruleUser = $bindable(), scalePick = $bindable(),
-		contoursUser = $bindable(), rawField = $bindable(), bandOn = $bindable(), revUser = $bindable(), fieldLines = $bindable(), level = $bindable(), inset = $bindable(),
+		contoursUser = $bindable(), rawField = $bindable(), bandOn = $bindable(), fieldLines = $bindable(), level = $bindable(), inset = $bindable(),
 		cutaway = $bindable(), clipOn = $bindable(), clipAxis = $bindable(), clipFrac = $bindable(), sliceOn = $bindable(), sliceAxis = $bindable(), sliceFrac = $bindable(), isoOn = $bindable(), isoN = $bindable(), deformOn = $bindable(), deformUser = $bindable()
 	}: {
-		s: Session; v: ViewState; /** the picture is a 2D one */ m2: unknown; /** a revolved body is shown */ rev: boolean; compact: boolean; /** the pane is so low that the toolbar takes one line, which scrolls sideways */ low: boolean; /** workbench */ tools: boolean; is3d: boolean;
+		s: Session; v: ViewState; /** the picture is a 2D one */ m2: unknown; /** a revolved body is shown */ rev: boolean; compact: boolean; /** the pane is so low that the toolbar takes one line, which scrolls sideways */ low: boolean; is3d: boolean; /** why what works on the solved body alone does nothing: the plot is on another dataset ('' = it is not) */ other: string;
 		/** the 3D viewer is loaded */ has3d: boolean; /** preset the camera looks along; null after a free orbit */ camNow: CameraPreset | null;
 		/** the view has a region of interest smaller than the model */ roi: boolean; mirrorNo: string; mirrored: boolean; mirrorTip: string; wire: boolean; onmirror: () => void;
 		/** clicks select entities */ active: boolean; onlevel: (l: Level | 'off') => void; onlist: () => void; /** the picture has a camera of its own */ saved: boolean; onsavecam: () => void; onresetcam: () => void;
@@ -44,17 +44,18 @@
 		nSteps: number; ownSteps: number[]; /** step that is drawn */ stepShown: number; stepLabel: (i: number) => string; scaleUser: ScaleMode; ruleShown: RangeRule; compShown: number;
 		canAnimate: boolean; animOn: boolean; ontoggle: () => void; contours: boolean; band: { rel: number; tip: string } | null; bandNo: string; /** field lines the shown field has */ lines: { name: string; help: string } | null;
 		hasS: boolean; hasBands: boolean; hasFF: boolean; rawNo: string; rawHelp: string;
-		/** why the result is not turned about the axis ('' = possible, null = no axis or always turned) */ revNo: string | null;
+		/** the section turned about the axis, and why it is not possible */ turn: { on: boolean; no: string }; onturn: () => void;
 		/** periodic directions of the model, and the copies that are drawn */ dirs: number; arr: { on: boolean; counts: number[]; phase: ArrayPhase; stated: boolean; tip: string; error: string }; onarr: (v: { on: boolean; counts: number[]; phase: ArrayPhase }) => void;
 		nodal: boolean; isoNo: string; hasDisp: boolean; dispPhase: number | null; deform: number; autoScale: number;
 		parallel: boolean; onparallel: () => void; grid: boolean; ongrid: () => void; undeformed: boolean; onundeformed: () => void;
 		mode: Mode; frameAll: boolean; wireUser: boolean; fit: number; cmPick: 'auto' | ColormapName; cmRev: boolean; axes: AxesMode; tool: 'none' | 'line' | 'point'; fieldKey: string; part: ComplexPart; phase: number; playing: boolean;
-		compUser: number; step: number; ruleUser: RangeRule; scalePick: ScaleMode; contoursUser: boolean; rawField: boolean; bandOn: boolean; revUser: boolean; fieldLines: boolean; level: number; inset: 'none' | 'sparams' | 'farfield' | 'bands';
+		compUser: number; step: number; ruleUser: RangeRule; scalePick: ScaleMode; contoursUser: boolean; rawField: boolean; bandOn: boolean; fieldLines: boolean; level: number; inset: 'none' | 'sparams' | 'farfield' | 'bands';
 		cutaway: boolean; clipOn: boolean; clipAxis: 0 | 1 | 2; clipFrac: number; sliceOn: boolean; sliceAxis: 0 | 1 | 2; sliceFrac: number; isoOn: boolean; isoN: number; deformOn: boolean; deformUser: number | null;
 	} = $props();
 
 	/** px of the bar: the only thing the layout depends on */
 	let w = $state(900);
+	const KEPT = 'In the results it is a dataset of the model (tree: Results, Datasets): other plots, cuts and curves can read it. Switched off, what this button added goes again, unless it was changed or is used elsewhere.';
 	const AXIS3 = ['x', 'y', 'z'] as const;
 	const inResults = $derived(mode === 'results');
 	/** why a control of the results does nothing */
@@ -62,8 +63,9 @@
 	const drawn = $derived(none || (drawable ? '' : 'this field is not drawn'));
 	const quick = $derived(drawn || (g2 ? 'set by the plot' : ''));
 	const only3 = $derived(!s.mesh ? 'no mesh' : !is3d ? '3D only' : '');
-	const cut3 = $derived(only3 || (rev ? 'not on a revolved body' : ''));
-	const flat = $derived(m2 && !rev ? '' : s.mesh ? '2D only' : 'no mesh');
+	const cut3 = $derived(only3 || (rev ? 'not on a revolved body' : other));
+	const flat2 = $derived(m2 && !rev ? '' : s.mesh ? '2D only' : 'no mesh');
+	const flat = $derived(flat2 || other);
 	const curves = $derived([['sparams', 'S-parameters', hasS], ['bands', 'Band diagram', hasBands], ['farfield', 'Far field', hasFF]] as const);
 	const sw = $derived(s.sweep);
 	const TURNED = 'The result in (r, z) turned about the axis.\nCut out: a quarter of the body (phi 270 to 360 deg) is removed, and the two section planes show the field inside. A field stored on element edges is drawn from averages at the nodes of the mesh, times its azimuthal factor: an approximation, for the picture only.';
@@ -95,13 +97,13 @@
 				help={`A direction looks at the middle of the model from the distance where it fits. The region of interest also sets the colour range. A saved camera belongs to this picture, and it opens like that.${v.picture ? '' : ' This plot is not saved in the model: its view lasts until the page closes.'}`}>
 				<div class="pr" class:off={!!only3}><span>Direction</span><div class="cams">{#each CAMERA_PRESETS as p (p)}<button disabled={!!only3 || !has3d} class:on={!only3 && camNow === p} title={PRESET_TIP[p]} onclick={() => setCameraPreset(p)}>{p}</button>{/each}</div></div>
 				<div class="pr" class:off={!roi}><span>Frame</span><div class="seg"><button disabled={!roi} class:on={roi && !frameAll} onclick={() => (frameAll = false)}>Region</button><button disabled={!roi} class:on={!roi || frameAll} onclick={() => (frameAll = true)}>Whole model</button></div></div>
-				{#if !compact}<div class="pr"><span>Saved view</span><div class="seg"><button disabled={rev} onclick={onsavecam}>Save</button><button disabled={!saved || rev} onclick={onresetcam}>Go back to it</button></div></div>{/if}
+				{#if !compact}<div class="pr"><span>Saved view</span><div class="seg"><button disabled={rev || !!other} onclick={onsavecam}>Save</button><button disabled={!saved || rev || !!other} onclick={onresetcam}>Go back to it</button></div></div>{/if}
 			</PopTool>
 			<Tool icon="wireframe" name="Wireframe" key="W" no={mode === 'mesh' ? 'always on for a mesh' : ''} on={wire} onclick={() => (wireUser = !wireUser)} />
 		</ToolGroup>
 		{#if !compact}
 			<ToolGroup name="Select, hide and cut" icon="select" fold={w < 680} on={!!v.view?.elements || !!(v.shown && !v.shown.all)}>
-				<SelectTools {v} no={rev ? 'not on a revolved body' : s.mesh ? '' : 'no mesh'} {active} {onlevel} {mode} {is3d} {onlist} />
+				<SelectTools {v} no={rev ? 'not on a revolved body' : other || (s.mesh ? '' : 'no mesh')} {active} {onlevel} {mode} {is3d} {onlist} />
 			</ToolGroup>
 		{/if}
 		<ToolGroup name="Shape of the plot" icon="slice" fold={w < 480} on={sliceOn || clipOn || (isoOn && !isoNo)}>
@@ -122,16 +124,16 @@
 				<div class="pr"><span></span><button class:on={deformUser === null} onclick={() => (deformUser = null)}>Automatic</button></div>
 			</PopTool>
 		</ToolGroup>
-		<ToolGroup name="Copies and full body" icon="copies" fold={w < 770} on={arr.on || rev || mirrored}>
+		<ToolGroup name="Copies and full body" icon="copies" fold={w < 746} on={arr.on || rev || turn.on || mirrored}>
 			<PopTool icon="copies" name="Repeat cells" no={rev ? 'not on a revolved body' : !dirs ? 'no periodic sides' : inResults ? drawn : ''} on={arr.on} ontoggle={() => onarr({ ...arr, on: !arr.on })}
-				help={`Copies of the periodic cell side by side. Floquet: from cell to cell the phase of the wave vector the solution was computed with. ${arr.error || arr.tip}`}>
+				help={`Copies of the periodic cell side by side. Floquet: from cell to cell the phase of the wave vector the solution was computed with. ${compact ? '' : `${KEPT} `}${arr.error || arr.tip}`}>
 				{#each arr.counts as c, i (i)}<div class="pr"><span>{arr.counts.length > 1 ? ['First', 'Second', 'Third'][i] : 'Cells'}</span><input type="number" min="1" max="100" value={c} aria-label={`Copies, direction ${i + 1}`} onchange={(e) => { const x = Math.round(Number((e.currentTarget as HTMLInputElement).value)); if (x >= 1 && x <= 100) onarr({ on: true, phase: arr.phase, counts: arr.counts.map((y, j) => (j === i ? x : y)) }); }} /></div>{/each}
 				<div class="pr"><span>Phase</span><select value={arr.phase} aria-label="Phase of the copies" onchange={(e) => onarr({ on: true, counts: arr.counts, phase: (e.currentTarget as HTMLSelectElement).value as ArrayPhase })}><option value="floquet">Floquet</option><option value="off">none</option><option value="stated" disabled={!arr.stated}>stated wave vector</option></select></div>
 			</PopTool>
-			{#if revNo === null && rev}
+			{#if rev}
 				<PopTool icon="dim-axisym" name="Revolve" on={true} help={TURNED}>{@render quarter()}</PopTool>
 			{:else}
-				<PopTool icon="dim-axisym" name="Revolve" tip="section turned about the axis" no={none || (revNo === null ? 'axisymmetric only' : revNo)} on={rev} ontoggle={() => (revUser = !revUser)} help={TURNED}>{@render quarter()}</PopTool>
+				<PopTool icon="dim-axisym" name="Revolve" tip="section turned about the axis" no={none || turn.no} on={turn.on} ontoggle={onturn} help={`The solved (r, z) section turned about the axis; per-cell values and jumps between materials stay as they are.\nCut out: a quarter of the body (phi 270 to 360 deg) is removed, and the two section planes show the field inside.\n${compact ? '' : KEPT}`}>{@render quarter()}</PopTool>
 			{/if}
 			<Tool icon="mirror" name="Mirror" tip="full body from the symmetric part" no={mirrorNo} on={mirrored} onclick={onmirror} />
 		</ToolGroup>
@@ -143,7 +145,7 @@
 		{/if}
 		<ToolGroup name="More" icon="more">
 			<PopTool icon="more" name="More" tip="axes, grid, projection" help={about}>
-				<div class="pr" class:off={!!flat}><span>Axes</span><div class="seg">{#each [['axes', 'Ticks'], ['scale', 'Bar'], ['none', 'None']] as const as [k, t] (k)}<button disabled={!!flat} class:on={!flat && axes === k} onclick={() => (axes = k)}>{t}</button>{/each}</div></div>
+				<div class="pr" class:off={!!flat2}><span>Axes</span><div class="seg">{#each [['axes', 'Ticks'], ['scale', 'Bar'], ['none', 'None']] as const as [k, t] (k)}<button disabled={!!flat2} class:on={!flat2 && axes === k} onclick={() => (axes = k)}>{t}</button>{/each}</div></div>
 				<div class="pr" class:off={!!cut3 || compact}><span>Grid</span><button disabled={!!cut3 || compact} class:on={grid} onclick={ongrid}>Lengths behind the model</button></div>
 				<div class="pr" class:off={!!only3}><span>Projection</span><div class="seg"><button disabled={!!only3} class:on={!only3 && !parallel} onclick={() => parallel && onparallel()}>Perspective</button><button disabled={!!only3} class:on={!only3 && parallel} onclick={() => !parallel && onparallel()}>Parallel</button></div></div>
 				<div class="pr" class:off={!!cut3 || !hasDisp || compact}><span>Undeformed</span><button disabled={!!cut3 || !hasDisp || compact} class:on={undeformed} onclick={onundeformed}>Outline</button></div>
