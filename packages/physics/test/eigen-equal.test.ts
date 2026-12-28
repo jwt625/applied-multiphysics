@@ -14,11 +14,11 @@ import { kernelMesh } from '../src/modes/index.ts';
 import { buildVectorModel, solveVectorModes } from '../src/modes/vector-mode.mjs';
 
 /** The mesh k times side by side. */
-function copies(m: Mesh, k: number, pitch: number, domain: (y: number) => number, domains: string[]): Mesh {
+function copies(m: Mesh, k: number, pitch: number, domain: (y: number, x: number) => number, domains: string[]): Mesh {
   const nn = m.nodes.length / 2, nc = nCells(m), per = m.cells.conn.length / nc, times = (a: ArrayLike<number>, shift: number) => Int32Array.from({ length: k * a.length }, (_, i) => a[i % a.length]! + shift * Math.floor(i / a.length));
-  const y = (e: number) => [0, 1, 2].reduce((s, a) => s + m.nodes[2 * m.cells.conn[per * e + a]! + 1]! / 3, 0);
+  const at = (e: number, d: number) => [0, 1, 2].reduce((s, a) => s + m.nodes[2 * m.cells.conn[per * e + a]! + d]! / 3, 0);
   return makeMesh({ ...m, nodes: Float64Array.from({ length: 2 * k * nn }, (_, i) => m.nodes[i % (2 * nn)]! + (i % 2 ? 0 : pitch * Math.floor(i / (2 * nn)))),
-    cells: { ...m.cells, conn: times(m.cells.conn, nn), domain: Int32Array.from({ length: k * nc }, (_, e) => domain(y(e % nc))) },
+    cells: { ...m.cells, conn: times(m.cells.conn, nn), domain: Int32Array.from({ length: k * nc }, (_, e) => domain(at(e % nc, 1), at(e % nc, 0))) },
     facets: { ...m.facets, conn: times(m.facets.conn, nn), boundary: times(m.facets.boundary, 0) }, entities: { ...m.entities, domains: domains.map((id) => ({ id })) } } as never);
 }
 const same = (got: ArrayLike<number>, ref: number[], tol: number) => assert.ok(got.length >= ref.length && ref.every((v, i) => Math.abs(got[i]! / v - 1) < tol), `${Array.from(got)} | ${ref}`);
@@ -88,6 +88,31 @@ test('four equal plates under closed water: eighteen modes, each of a plate four
   const one = await run(1, 6), four = await run(4, 18);
   assert.ok(four.length >= 14, `${four}`);
   same(four, one.flatMap((v) => [v, v, v, v]).slice(0, four.length), 1e-6);
+});
+
+/** Loose bodies and closed fluid on a coarse mesh, k times: `rows` from the bottom, S solid, F fluid. */
+async function loose(rows: string[], k: number, order: 1 | 2, nModes: number, s: { E: number; rho: number }, f: { c: number; rho: number }) {
+  const nx = rows[0]!.length, ny = rows.length, box = rectTriMesh({ x: [0, nx], y: [0, ny], nx, ny, order });
+  const m = copies(box, k, nx + 1, (y, x) => 'SF.'.indexOf(rows[Math.floor(y)]![Math.floor(x)]!), ['dom:solid', 'dom:fluid', 'dom:none']), on = (d: number) => Uint8Array.from(m.cells.domain, (v) => (v === d ? 1 : 0)), solid = on(0), fluid = on(1), of = (q: Uint8Array, v: number) => Float64Array.from(q, (x) => (x ? v : NaN));
+  const r = await solveAcousticStructure({ mesh: m, model: 'plane-strain', solid, fluid, E: of(solid, s.E), nu: of(solid, 0.3), rhoS: of(solid, s.rho), c: of(fluid, f.c), rhoF: of(fluid, f.rho), solidBcs: [], nModes });
+  assert.equal(r.warnings, undefined);
+  return { f: Array.from(r.steps!.values), res: Array.from(r.detail.eigResidual as Float64Array) };
+}
+
+test('a search that reaches all of a small mesh: every mode is one, three equal bodies have it three times', async () => {
+  const run = (k: number, n: number) => loose(['SSF', 'SSS', '.SS'], k, 1, n, { E: 5.14e5, rho: 19300 }, { c: 1480, rho: 1.2 });
+  const one = await run(1, 7), three = await run(3, 19);
+  three.f.forEach((v, i) => assert.ok(v === 0 || (v > 0 && three.res[i]! < 1e-6), `mode ${i}: ${v} Hz, residual ${three.res[i]}`));
+  assert.equal(one.f.filter((v) => v === 0).length, 3);
+  assert.equal(three.f.filter((v) => v === 0).length, 9);
+  same(three.f.slice(9), one.f.slice(3).flatMap((v) => [v, v, v]).slice(0, 10), 1e-8);
+});
+
+test('thick loose body between two closed fluids: modes at 0 Hz, and not called slender', async () => {
+  // each: two pressures and three motions, less the one that changes both volumes
+  const r = await loose(['FF', 'SS', 'FF'], 2, 2, 12, { E: 7.1e6, rho: 1000 }, { c: 5000, rho: 13600 });
+  assert.equal(r.f.filter((v) => v === 0).length, 8, `${r.f}`);
+  assert.ok(r.f[8]! > 1, `${r.f}`);
 });
 
 test('a list that is not proved complete carries a code', () => {

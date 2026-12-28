@@ -165,8 +165,20 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
   const sigma = p.shiftHz && p.shiftHz > 0 ? (2 * Math.PI * p.shiftHz) ** 2 : -0.01 * lamScale;
   // motions that the supports leave free
   const still = freeMotions(m, p.solid, sc.fixed).map((u) => { const x = new Float64Array(n); for (let v = 0; v < nn; v++) for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0) x[g] = u[dim * v + d]!; } return x; });
+  // number of modes at 0 Hz of the u-p form: one per closed region and per free motion of the solid, less the motions that
+  // change the volume of closed regions (pairs of both: springs)
+  const shut = [...roots].filter((r) => !open.has(r)), reg = new Map(shut.map((r, j) => [r, j]));
+  // flux of a motion against the largest one that motions of its size could have: a body that slides along the fluid leaves
+  // rounding only. One scale per region for all motions, since another one for each motion would change the rank
+  const all = new Array<number>(shut.length).fill(0), size = still.map((x) => x.reduce((t, v) => Math.max(t, Math.abs(v)), 0) || 1), flux = still.map(() => new Array<number>(shut.length).fill(0));
+  for (let v = 0; v < nn; v++) {
+    const g = map[nComp * v + dim]!, j = hasP[v] ? reg.get(find(v)) : undefined; if (g < 0 || j === undefined) continue;
+    for (let z = pat.rowptr[g]!; z < pat.rowptr[g + 1]!; z++) if (!isFluid[pat.colidx[z]!]) { all[j]! += Math.abs(M[z]!); still.forEach((x, i) => { flux[i]![j]! += (M[z]! * x[pat.colidx[z]!]!) / size[i]!; }); }
+  }
+  for (const r of flux) r.forEach((t, j) => { r[j] = Math.abs(t) > 1e-9 * all[j]! ? t / all[j]! : 0; });
+  const nZero = shut.length + flux.length - rank(flux);
   timer.start('solve');
-  const eig = shiftInvertEigenNs({ pat, K, M, fluid: isFluid, still, rowScale: (sg) => Float64Array.from(isFluid, (f) => (f ? 1 / sg : 1)), sigma, nWant: p.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
+  const eig = shiftInvertEigenNs({ pat, K, M, fluid: isFluid, still, nZero, rowScale: (sg) => Float64Array.from(isFluid, (f) => (f ? 1 / sg : 1)), sigma, nWant: p.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
   // no value lies below 0; one that stays there after the repeated searches belongs to a body whose stiffness is lost in rounding
   const under = eig.lambda.findIndex((l) => l < Math.min(0, sigma) / 2 - 1e-9 * lamScale);
   if (under >= 0) throw tooSlender('acoustic-structure', under + 1, eig.lambda[under]!);
@@ -174,21 +186,7 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
   timer.add('factor', eig.stats.factorMs);
   timer.timing.solve = (timer.timing.solve ?? 0) - eig.stats.factorMs;
   timer.start('post');
-  // number of modes at 0 Hz of the u-p form: one per closed region and per free motion of the solid, less the motions that
-  // change the volume of closed regions (pairs of both: springs)
-  const shut = [...roots].filter((r) => !open.has(r)), reg = new Map(shut.map((r, j) => [r, j]));
-  const flux = still.map((x) => {
-    const net = new Array<number>(shut.length).fill(0), all = new Array<number>(shut.length).fill(0);
-    for (let v = 0; v < nn; v++) {
-      const g = map[nComp * v + dim]!, j = hasP[v] ? reg.get(find(v)) : undefined; if (g < 0 || j === undefined) continue;
-      for (let z = pat.rowptr[g]!; z < pat.rowptr[g + 1]!; z++) if (!isFluid[pat.colidx[z]!]) { const t = M[z]! * x[pat.colidx[z]!]!; net[j]! += t; all[j]! += Math.abs(t); }
-    }
-    return net.map((t, j) => (Math.abs(t) > 1e-9 * all[j]! ? t / all[j]! : 0));
-  });
-  const nZero = shut.length + flux.length - rank(flux);
-  // the search may return fewer of these repeated modes: a mode is one of them when both sides of K x = lambda M x are
-  // nothing but rounding, so that they differ by as much as their size
-  const zero = new Set(Array.from(eig.lambda, (_, i) => i).sort((a, b) => Math.abs(eig.lambda[a]!) - Math.abs(eig.lambda[b]!)).filter((i) => eig.residual[i]! > 0.02).slice(0, nZero));
+  const zero = new Set(Array.from(eig.zero, (_, i) => i).filter((i) => eig.zero[i]));
   const freqs = Float64Array.from(eig.lambda, (l, i) => (zero.has(i) ? 0 : hertz(l)));
   const space = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {};

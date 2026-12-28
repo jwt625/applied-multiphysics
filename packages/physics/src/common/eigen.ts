@@ -67,6 +67,8 @@ export interface EigenInput {
   check?: 'auto' | 'inertia' | 'off';
   /** dimension of the null space removed by `project` (eigenvalue 0, counted by the inertia when theta > 0) */
   nullDim?: number;
+  /** Number of negative pivots of K - theta M at every theta < 0, when it follows from the form of the matrices; saves the factor of the check there. Not used when the factor at a shift below 0 has another number. */
+  belowZero?: number;
 }
 
 /** Result of the completeness check (stats.check). */
@@ -254,9 +256,12 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
     try { factorize(); return true; } catch { sigma = old; factorize(); return false; }   // rounding of K reaches the new shift
   };
   const movable = sigma < 0 && !!o.kPsd && (kind === 'cholesky' || !!o.below);
+  /** Values behind those of a search and their errors: the count can end in a gap between them without a longer search. */
+  let behind: Array<{ lambda: number; error: number }> = [];
   const search = (nWant: number, maxBasis: number, seed: number, blockSize = b): EigenResult => {
     const t1 = performance.now();
     const ar = symmetricLanczos(n, apply, mass, { nWant, blockSize, maxBasis, tol: o.tol ?? 1e-10, maxRestarts: o.maxRestarts ?? 60, seed, ...(o.project ? { project: o.project } : {}), ...(movable ? { onRestart: nearer } : {}) });
+    behind = ar.next.map((x) => ({ lambda: sigma + 1 / x.mu, error: x.error / Math.abs(x.mu) }));
     const arnoldiMs = performance.now() - t1;
     // refine: one inverse-iteration step, Rayleigh quotients, M-orthonormalise clusters
     const t2 = performance.now();
@@ -322,6 +327,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   const inertia = (theta: number): number | null => {
     if (counts.has(theta)) return counts.get(theta)!;
     if (o.below) { const c = o.below(theta); counts.set(theta, c); return c; }
+    if (theta < 0 && o.belowZero !== undefined && !(sigma < 0 && counts.get(sigma) !== o.belowZero)) return o.belowZero;
     const symC = analysis();
     const B = new Float64Array(pat.nnz);
     for (let q = 0; q < pat.nnz; q++) B[q] = K[q]! - theta * M[q]!;
@@ -334,7 +340,14 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   const nullDim = o.project ? o.nullDim ?? 0 : 0;
   const keep = o.keep ?? o.nWant;
   // the values belong to a symmetric pencil: the residual of the search bounds their error; the rest is rounding (level margins)
-  const verify = (e: EigenResult): WindowCheck => checkWindow({ ...FRESH, lambda: e.lambda, sigma, count: inertia, keep, nullDim, settled: e.stats.converged });
+  const window = (e: EigenResult, next: typeof behind): WindowCheck => checkWindow({ ...FRESH, lambda: [...e.lambda, ...next.map((x) => x.lambda)], error: [...new Float64Array(e.lambda.length), ...next.map((x) => x.error)], sigma, count: inertia, keep, nullDim, settled: e.stats.converged });
+  const verify = (e: EigenResult): WindowCheck => {
+    const w = window(e, behind);
+    if (!behind.length || (w.ok && !w.open)) return w;
+    // one of several equal values may lack behind the list: that says nothing about the list itself
+    const own = window(e, []);
+    return own;
+  };
   let v = verify(first);
   const made = (status: EigenCheck['status'], attempts: number): EigenCheck => ({ status, ...(v.reason && status !== 'pass' && status !== 'retried' ? { reason: v.reason } : {}), intervals: v.intervals, attempts, checkMs: performance.now() - tc });
   if (v.ok && !v.open) { first.stats.check = made(v.intervals.length ? 'pass' : 'skipped', 1); return first; }

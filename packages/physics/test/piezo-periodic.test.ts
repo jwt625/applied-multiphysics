@@ -4,9 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boxMesh, rectTriMesh, nCells } from '../src/common/mesh.ts';
-import { solvePiezo, type PiezoProblem } from '../src/coupled/piezo.ts';
+import { assemblePiezo, potentialsAlone, solvePiezo, type PiezoProblem } from '../src/coupled/piezo.ts';
 import { solvePiezoDriven, type PiezoDrivenProblem } from '../src/coupled/piezo-driven.ts';
 import { periodicReasons } from '../src/elastic/bloch.ts';
+import { SupernodalLDLT } from '@amp/core/la/ldlt';
+import { analyze } from '@amp/core/la/sparse';
+import { restrict } from '../src/common/scalar.ts';
 import { ceramic, plateWaves, surfaceWave } from './piezo-waves-common.ts';
 import type { Mesh } from '@amp/spec/types';
 
@@ -119,4 +122,22 @@ test('a sector of a ring has no potential and no driving: refused, not ignored',
   await assert.rejects(solvePiezo({ ...c, ground, periodic, study: { kind: 'eigen', nModes: 2 } }), /azimuthal number m is solved for the modes of a solid alone/);
   await assert.rejects(solvePiezoDriven({ ...c, ground, terminals: [], periodic, freqs: [1e6] }), /azimuthal number m/);
   assert.match(periodicReasons({ study: 'frequency', axisym: false, periodic: 1, sector: true }).join(), /azimuthal number m is solved for the modes/);
+});
+
+test('below 0 the factor has as many negative pivots as there are potentials; not claimed for a stiffness that is not positive', () => {
+  const c = cell(a, 0.4 * a, 4, 2, { cuts: [0.25, 0.75] }), base = { ...c, study: { kind: 'eigen' as const, nModes: 2 } };
+  for (const p of [{ ...base, ground: ['bnd:rect.bottom'] }, { ...base, ground: ['bnd:rect.bottom'], floating: [{ id: 's', select: ['bnd:t1'] }], solidBcs: [{ type: 'fixed' as const, select: ['bnd:rect.bottom'] }] }] as PiezoProblem[]) {
+    const s = assemblePiezo(p), free = Uint8Array.from(s.fixed, (f) => (f ? 0 : 1)), K = restrict(s.pat, s.K, free), M = restrict(s.pat, s.M, free), n = potentialsAlone(p, s.map, free, 3);
+    assert.ok(n! > 0 && n! < K.pat.n);
+    // values of the same size: V in units of 1e10 V/m
+    const d = Float64Array.from({ length: K.pat.n }, (_, i) => { for (let q = K.pat.rowptr[i]!; q < K.pat.rowptr[i + 1]!; q++) if (K.pat.colidx[q] === i) return 1 / Math.sqrt(Math.abs(K.val[q]!)); return 1; });
+    for (const theta of [-1e10, -1e13, -1e16]) {
+      const A = new Float64Array(K.pat.nnz);
+      for (let i = 0; i < K.pat.n; i++) for (let q = K.pat.rowptr[i]!; q < K.pat.rowptr[i + 1]!; q++) A[q] = d[i]! * d[K.pat.colidx[q]!]! * (K.val[q]! - theta * M.val[q]!);
+      const r = new SupernodalLDLT(analyze(K.pat)).factor(A);
+      assert.equal(Number(r.nNeg), n, `theta ${theta}`);
+    }
+  }
+  const odd = { ...m0, C: m0.C.map((r, i) => r.map((v, j) => (i === 3 && j === 3 ? -v : v))) }, p = { ...base, mats: [odd], ground: ['bnd:rect.bottom'] } as PiezoProblem, s = assemblePiezo(p);
+  assert.equal(potentialsAlone(p, s.map, Uint8Array.from(s.fixed, (f) => (f ? 0 : 1)), 3), undefined);
 });

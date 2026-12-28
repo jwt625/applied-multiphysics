@@ -16,6 +16,7 @@
 // to infinite eigenvalues, mu = 0, never selected). Stationary: LDL^T with iterative refinement.
 
 import { FRESH } from '@amp/spec/fresh';
+import { jacobiEigen } from '@amp/core/la/sparse';
 import { requireHeld, requireSupports } from '../common/determined.ts';
 import type { Mesh, Solution, FieldData } from '@amp/spec/types';
 import { analyze } from '@amp/core/la/sparse';
@@ -316,6 +317,22 @@ export const acrossSides = (id: string): string => `piezo: the electrode '${id}'
 /** Two electrodes on nodes that share one potential. */
 export const twoPotentials = (a: string, b: string): string => `piezo: the electrodes '${a}' and '${b}' have different potentials but meet, at one place or across the periodic sides, where the potential repeats; give them the same potential, or keep them apart`;
 
+/**
+ * Negative pivots of K - theta M at theta < 0: as many as there are free potentials. K_uu - theta M_uu is positive definite when
+ * every stiffness is positive definite, and -K_VV then falls below 0 with every permittivity positive definite: the
+ * matrix is quasi-definite, whatever the coupling. Capacitors only lower the potential block; an inductor adds an
+ * unknown of its own. Undefined when a tensor is not positive definite.
+ */
+export function potentialsAlone(p: PiezoProblem, map: Int32Array, free: Uint8Array, nComp: number): number | undefined {
+  const stiff = (A: Mat | undefined): boolean => { if (!A) return false; const { values } = jacobiEigen(A.flat(), A.length); return Math.min(...values) > 1e-9 * Math.max(...values); };
+  const used = new Map<number, { u: boolean; V: boolean }>();
+  for (let e = 0; e < p.matOf.length; e++) { const w = used.get(p.matOf[e]!) ?? { u: false, V: false }; if (p.solid[e]) w.u = true; if (p.dielectric[e]) w.V = true; used.set(p.matOf[e]!, w); }
+  for (const [i, w] of used) if ((w.u && !stiff(p.mats[i]!.C)) || (w.V && !stiff(p.mats[i]!.eps))) return undefined;
+  const at = new Set<number>();
+  for (let i = nComp - 1; i < map.length; i += nComp) if (map[i]! >= 0 && free[map[i]!]) at.add(map[i]!);
+  return at.size;
+}
+
 /** Factors conj(p_a) p_b of one element: displacements first (node by node), then the potentials. */
 export class ElementTurn {
   readonly nd: number;
@@ -382,8 +399,9 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     for (let d = 0; d < dim; d++) { let lo = Infinity, hi = -Infinity; for (let v = 0; v < nn; v++) { const x = m.nodes[dim * v + d]!; lo = Math.min(lo, x); hi = Math.max(hi, x); } diag2 += (hi - lo) ** 2; }
     const lamScale = (Math.PI ** 2 * c2) / diag2;
     const sigma = st.shiftHz && st.shiftHz > 0 ? (2 * Math.PI * st.shiftHz) ** 2 : -0.01 * lamScale;
+    const belowZero = B.inductors.length ? undefined : potentialsAlone(p, map, free, nComp);
     timer.start('solve');
-    const eig = shiftInvertEigen({ pat: B.pat, K: B.K, M: Mr, sigma, nWant: st.nModes, factor: 'ldlt', tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
+    const eig = shiftInvertEigen({ pat: B.pat, K: B.K, M: Mr, sigma, nWant: st.nModes, factor: 'ldlt', tol: 1e-10, ...(belowZero !== undefined ? { belowZero } : {}), ...(p.signal ? { signal: p.signal } : {}) });
     timer.stop('solve');
     timer.add('factor', eig.stats.factorMs);
     timer.timing.solve = (timer.timing.solve ?? 0) - eig.stats.factorMs;

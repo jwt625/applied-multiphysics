@@ -18,7 +18,9 @@ export interface LanczosOptions {
   /** Called at a restart with the wanted eigenvalues as known so far; true: the operator was changed, the search starts anew from the vectors found. */
   onRestart?: (mu: number[]) => boolean;
 }
-export interface LanczosResult { mu: number[]; vecs: Float64Array[]; restarts: number; converged: boolean }
+export interface LanczosResult { mu: number[]; vecs: Float64Array[]; restarts: number; converged: boolean; /** the eigenvalues that follow, as far as the search has them within NEXT_TOL; `error`: bound, share of the value */ next: Array<{ mu: number; error: number }> }
+/** Following eigenvalues given along with the wanted ones, and their largest residual (over the modulus of the value). */
+const NEXT = 4, NEXT_TOL = 1e-6;
 
 const dot = (a: Float64Array, b: Float64Array): number => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]! * b[i]!; return s; };
 
@@ -38,8 +40,8 @@ export function symmetricLanczos(n: number, apply: (Mx: Float64Array[], x: Float
           if (!tries && c >= 0) T[i * ld + c]! += h;
           for (let q = 0; q < n; q++) w[q]! -= h * v[q]!;
         }
-        // of a vector that has all but vanished, rounding is a large part: the null space comes in again
-        if (pass && size < 1e-3 * first) o.project?.(w);
+        // the rounding of what was taken off can hold the null space, which the product does not see: it would grow with every step
+        if (pass) o.project?.(w);
         Mw = mass(w, Mw); size = Math.sqrt(Math.max(0, dot(w, Mw)));
         if (size > 0.7 * before) break;
         before = size;
@@ -92,15 +94,21 @@ export function symmetricLanczos(n: number, apply: (Mx: Float64Array[], x: Float
     const m = col, H = new Float64Array(m * m);
     for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) H[i * m + j] = 0.5 * (T[i * ld + j]! + T[j * ld + i]!);
     const { d, V: Y } = symEig(H, m), at = Array.from({ ...FRESH, length: m }, (_, i) => i).sort((p, q) => Math.abs(d[q]!) - Math.abs(d[p]!)).slice(0, want);
-    const converged = at.length === want && at.every((c) => {
-      let r2 = 0;
-      for (let r = m; r < V.length; r++) { let s = 0; for (let j = 0; j < m; j++) s += T[r * ld + j]! * Y[j * m + c]!; r2 += s * s; }
-      return Math.sqrt(r2) < o.tol * Math.abs(d[c]!);
-    });
+    const converged = at.length === want && at.every((c) => left(d, Y, c) < o.tol);
     return { d, Y, at, converged };
+  }
+  /** Residual of a value of the projected matrix over its modulus. */
+  function left(d: Float64Array, Y: Float64Array, c: number): number {
+    const m = d.length; let r2 = 0;
+    for (let r = m; r < V.length; r++) { let s = 0; for (let j = 0; j < m; j++) s += T[r * ld + j]! * Y[j * m + c]!; r2 += s * s; }
+    return Math.sqrt(r2) / Math.abs(d[c]!);
+  }
+  function next(): LanczosResult['next'] {
+    const { d, Y, at } = ritz(o.nWant + NEXT), out = at.slice(o.nWant).map((c) => ({ ...FRESH, mu: d[c]!, error: left(d, Y, c) })), end = out.findIndex((x) => !(x.error < NEXT_TOL));
+    return end < 0 ? out : out.slice(0, end);
   }
   function combine(B: Float64Array[], r: { Y: Float64Array; at: number[] }, m: number): Float64Array[] {
     return r.at.map((c) => { const x = new Float64Array(n); for (let j = 0; j < m; j++) { const t = r.Y[j * m + c]!, v = B[j]!; if (t) for (let q = 0; q < n; q++) x[q]! += t * v[q]!; } return x; });
   }
-  function done(r: ReturnType<typeof ritz>, converged: boolean): LanczosResult { return { ...FRESH, mu: r.at.map((c) => r.d[c]!), vecs: combine(V, r, col), restarts, converged }; }
+  function done(r: ReturnType<typeof ritz>, converged: boolean): LanczosResult { return { ...FRESH, mu: r.at.map((c) => r.d[c]!), vecs: combine(V, r, col), restarts, converged, next: next() }; }
 }
