@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Fixed: maps of driven 3D waves showed values at the wrong corners of the mesh cells since 0.2.13. For the electric field this concerned models with two materials: the pictures of the microstrip pair to waveguide, the slot antenna, the curled horn and the star coupler. For the magnetic field it concerned the maps of all driven 3D models that have them. S-parameters, impedances, gain and radar cross sections were right. The power shares of the star coupler change by less than 0.000001.
 - Bands and modes of electromagnetic waves in 3D periodic cells: one to three pairs of sides carry the phase of the wavevector, the other sides are electric or magnetic walls. The search counts the modes below its last frequency, so that a missing one is reported. Materials without loss only.
 - New model: one cell of a silicon photonic crystal beam for millimetre waves, with its band diagram, the light line and two of its waves.
 - Sloped side walls by angle: in a layer stack, any wall of a part can lean by its own angle, as etched walls do. The sketch gives the outline at the top or at the bottom of the layer.

@@ -23,7 +23,7 @@ import { eigenCheckNote, markOpen } from '../common/eigen.ts';
 import { NPC, facetsOn } from '../common/mesh.ts';
 import type { Csr } from '../common/scalar.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution, scalar } from '../common/solution.ts';
-import { C0, toHcurlMesh, type HcurlMesh } from './base.ts';
+import { C0, inCellOrder, toHcurlMesh, type HcurlMesh } from './base.ts';
 import { cellDissection } from './order.ts';
 import { curvedTetMatrices, nodalFields, tetGrads } from './index.ts';
 
@@ -319,7 +319,7 @@ const gradientCount = (c: Cell, k: readonly number[]): number => c.hRed.n - loos
 
 /** E at the nodes of the given mesh; with several materials also per cell, so that each side of an interface keeps its value. */
 function modeFields(c: Cell, p: EmCellProblem, x: CVec, ph: CVec, at: CVec, step: number): FieldData[] {
-  const nD = c.space.nDof, re = new Float64Array(nD), im = new Float64Array(nD), nn = c.hm.nNodes, k = c.hm.geo10 ? 10 : 4, nT = c.hm.nTets, conn = p.mesh.cells.conn, own = c.hm.geo10 ?? c.hm.tets;
+  const nD = c.space.nDof, re = new Float64Array(nD), im = new Float64Array(nD), nn = c.hm.nNodes, k = c.hm.geo10 ? 10 : 4, nT = c.hm.nTets;
   c.red.expand(x.re, x.im, ph, re, im);
   const groups = new Map<number, number>(), group = Int32Array.from({ ...FRESH, length: nT }, (_, t) => { if (p.mask && !p.mask[t]) return -1; const e = p.epsR[t]!; if (!groups.has(e)) groups.set(e, groups.size); return groups.get(e)!; }), several = groups.size > 1;
   const pair = [re, im].map((v) => { const cell = several ? new Float64Array(3 * k * nT) : undefined; return { ...FRESH, cell, nodal: nodalFields(c.hm, p.order, c.space.tetDofs, v, c.curved, p.mask, cell) }; });
@@ -328,10 +328,9 @@ function modeFields(c: Cell, p: EmCellProblem, x: CVec, ph: CVec, at: CVec, step
   for (let v = 0; v < nn; v++) { const o = root[v]!, a = at.re[v]!, b = at.im[v]!; n[o]!++; for (let d = 0; d < 3; d++) { const s = R[3 * v + d]!, t = I[3 * v + d]!; mean[6 * o + d]! += a * s + b * t; mean[6 * o + 3 + d]! += a * t - b * s; } }
   for (let v = 0; v < nn; v++) { const o = root[v]!; if (n[o]! < 2) continue; const a = at.re[v]! / n[o]!, b = at.im[v]! / n[o]!; for (let d = 0; d < 3; d++) { const s = mean[6 * o + d]!, t = mean[6 * o + 3 + d]!; R[3 * v + d] = a * s - b * t; I[3 * v + d] = a * t + b * s; } }
   const parts = pair.map(({ cell, nodal }) => {
-    const node = new Float64Array(3 * nn), el = several ? new Float64Array(3 * k * nT) : null;
+    const node = new Float64Array(3 * nn), el = cell ?? null;
     c.old.forEach((o, i) => { for (let d = 0; d < 3; d++) node[3 * o + d] = nodal[3 * i + d]!; });
-    // values per cell in the order of the nodes of the given cell
-    if (el) for (let t = 0; t < nT; t++) for (let a = 0; a < k; a++) { const v0 = conn[k * t + a]!; let b = 0; while (c.old[own[k * t + b]!] !== v0) b++; for (let d = 0; d < 3; d++) el[3 * (k * t + a) + d] = cell![3 * (k * t + b) + d]!; }
+    if (el) inCellOrder(c.mesh, c.hm, el);   // the cells of c.mesh list their nodes as those of the given mesh
     return { node, el };
   }) as [{ node: Float64Array; el: Float64Array | null }, { node: Float64Array; el: Float64Array | null }];
   const norm = (a: Float64Array, b: Float64Array): Float64Array => Float64Array.from({ ...FRESH, length: a.length / 3 }, (_, i) => Math.hypot(a[3 * i]!, a[3 * i + 1]!, a[3 * i + 2]!, b[3 * i]!, b[3 * i + 1]!, b[3 * i + 2]!));
