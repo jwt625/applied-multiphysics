@@ -48,6 +48,21 @@ test('New offers the couplings between the chosen physics, and only studies that
 	for (const x of studyChoices(empty(), reg, { physics: ['heat'], couplings: [] }, studyUse as never)) assert.ok(!x.no || x.no.length > 10, `${x.type} says why not`);
 });
 
+test('New: 3D electromagnetic waves driven at a frequency, with every condition and every one of its boxes explained', () => {
+	const e = empty(), picks = { physics: ['emw'], couplings: [] };
+	assert.deepEqual(studyChoices(e, reg, picks, studyUse as never).filter((x) => !x.no).map((x) => x.type), ['frequency', 'eigen']);
+	let d = doc(e, newModelPatch(e, reg, { ...picks, study: 'frequency' }));
+	const menu = modelAddMenu(d, reg, '/physics/0'), want = ['pec', 'pmc', 'impedance', 'scattering', 'pml', 'plane-wave', 'port'];
+	assert.deepEqual(menu.filter((x) => !x.disabled).map((x) => x.type).filter((x) => want.includes(x)).sort(), [...want].sort());
+	for (const type of want) {
+		const r = treeOpPatch(d, { op: 'add', parent: '/physics/0', type }, { reg }); assert.ok(r.ok, type);
+		if (r.ok) d = doc(d, r.patch);
+	}
+	const boxes = reg.bcsFor('emw').flatMap((r) => Object.entries((r.settings as unknown as { shape?: Record<string, { meta?: () => { description?: string } | undefined }> })?.shape ?? {}).map(([k, s]) => ({ name: `${r.type}.${k}`, text: s.meta?.()?.description })));
+	assert.ok(boxes.length > 20);
+	assert.deepEqual(boxes.filter((x) => !x.text), []);
+});
+
 test('a rename in an unfinished model is not refused for a name that is part of another word', () => {
 	let d = doc(empty(), newModelPatch(empty(), reg, { physics: ['elastic'], couplings: [], study: 'stationary' }));
 	d = { ...d, materials: [{ id: 'mat1', override: { E: '1 GPa' }, select: [] }], params: { a: '1 mm' } };

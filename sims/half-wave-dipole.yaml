@@ -1,0 +1,107 @@
+schema: amp-spec/0
+id: half-wave-dipole
+title: Half-wave dipole antenna
+description: A round wire half a wavelength long, fed across a small gap in its middle, in open space. Input impedance, reflection over frequency, and the gain pattern. An eighth is solved, two cuts through the axis and the plane between the arms.
+params:
+  f0: {value: 3 GHz, description: frequency of the single run}
+  l: {value: 46 mm, description: length of the antenna}
+  r_w: {value: 1 mm, description: radius of the wire}
+  g: {value: 2 mm, description: gap between the arms}
+  r_air: {value: 45 mm, description: radius of the open space around it}
+  t_pml: {value: 25 mm, description: thickness of the absorbing layer}
+  h_w: {value: 1 mm, description: cell size at the wire}
+geometry:
+  dim: 3
+  features:
+    - {id: ball, type: circle, settings: {center: [0 mm, 0 mm], radius: "r_air + t_pml"}}
+    - {id: upper, type: rect, settings: {size: ["r_air + t_pml", "r_air + t_pml"], center: ["(r_air + t_pml)/2", "(r_air + t_pml)/2"]}}
+    - {id: all, type: intersection, settings: {inputs: [ball, upper]}}
+    - {id: ball_in, type: circle, settings: {center: [0 mm, 0 mm], radius: r_air}}
+    - {id: upper_in, type: rect, settings: {size: [r_air, r_air], center: ["r_air/2", "r_air/2"]}}
+    - {id: inner, type: intersection, settings: {inputs: [ball_in, upper_in]}}
+    - {id: feed, type: rect, settings: {size: [r_w, "g/2"], center: ["r_w/2", "g/4"]}}
+    - {id: arm, type: rect, settings: {size: [r_w, "l/2 - g/2"], center: ["r_w/2", "l/4 + g/4"]}}
+    - {id: space, type: difference, settings: {base: inner, tools: [feed, arm]}}
+    - {id: layer, type: difference, settings: {base: all, tools: [inner]}}
+    - {id: turn, type: revolve, settings: {sketch: [space, layer], angle: 90 deg}}
+materials:
+  - {id: vacuum, select: ["dom:space.turn", "dom:layer.turn"], override: {eps_r: {value: 1, unit: "1"}}}
+physics:
+  - {id: em, type: emw, select: ["dom:space.turn", "dom:layer.turn"], bcs: [
+      {id: midplane, type: pec, select: ["bnd:upper_in.bottom.turn", "bnd:upper.bottom.turn"], settings: {symmetry: true}},
+      {id: cut_y, type: pmc, select: ["bnd:space.turn.start", "bnd:layer.turn.start"], settings: {symmetry: true}},
+      {id: cut_x, type: pmc, select: ["bnd:space.turn.end", "bnd:layer.turn.end"], settings: {symmetry: true}},
+      {id: wire, type: pec, select: ["bnd:arm.right.turn", "bnd:arm.top.turn"]},
+      {id: gap, type: port, select: ["bnd:feed.right.turn"], settings: {mode: lumped, direction: z, Z0: 100 ohm}},
+      {id: open, type: pml, select: ["dom:layer.turn"], settings: {shape: sphere}}]}
+mesh: {size: {hmax: 15 mm, grading: 0.6}, refine: [{select: ["bnd:arm.right"], h: h_w}]}
+studies:
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: parametric, label: "11 frequencies, 1 to 2 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 2.6 GHz, stop: 3.6 GHz, n: 11}}]}}
+views:
+  mesh: {elements: {where: "x < 45[mm] && z < 45[mm]", of: ["dom:space.turn"]}, color: quality}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: Rin, type: global, expr: em.Zin_1_re/2, unit: ohm, label: "input resistance of the whole antenna"}
+        - {id: Xin, type: global, expr: em.Zin_1_im/2, unit: ohm, label: "input reactance of the whole antenna"}
+        - {id: refl, type: global, expr: em.S11_dB, unit: dB, label: "reflection in a 50 ohm line"}
+        - {id: D, type: global, expr: em.D_max_dBi, unit: dB, label: "largest directivity (dBi)"}
+        - {id: Gr, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: refl_f, type: global, expr: em.S11_dB, unit: dB, label: "reflection in a 50 ohm line"}
+        - {id: Gr_f, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
+    - id: ev_z
+      data: sol_f
+      items:
+        - {id: R_f, type: global, expr: em.Zin_1_re/2, unit: ohm, label: "input resistance"}
+        - {id: X_f, type: global, expr: em.Zin_1_im/2, unit: ohm, label: "input reactance"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+    - {id: tbl_z, from: ev_z}
+  plots:
+    - id: field
+      label: Vertical electric field, one moment
+      type: plot3d
+      data: sol_s
+      view: {hide: ["dom:layer.turn"], camera: {from: [0.35, -1, 0.2]}}
+      items:
+        - {id: Ez, type: surface, expr: em.E_re.z, unit: V/m, range: {rule: manual, min: -1000 V/m, max: 1000 V/m}, colormap: balance}
+    - id: pattern
+      label: Realized gain
+      type: plot1d
+      data: sol_s
+      items:
+        - {id: Gr_dir, type: farfield, quantity: realizedGain}
+    - id: reflection
+      label: Reflection and realized gain
+      type: plot1d
+      items:
+        - {id: S_f, type: tablegraph, table: tbl_f}
+    - id: impedance
+      label: Input impedance
+      type: plot1d
+      items:
+        - {id: Z_f, type: tablegraph, table: tbl_z}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.l: {basis: user, date: 2026-12-27, note: "design; a little under half of the 100 mm wavelength"}
+    params.r_w: {basis: user, date: 2026-12-27, note: "design"}
+    params.g: {basis: user, date: 2026-12-27, note: "design"}
+    params.r_air: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.t_pml: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.h_w: {basis: user, date: 2026-12-27, note: "modelling choice"}
+assumptions:
+  - {text: "The wire is a perfect conductor with flat ends; the feed is an even field across the gap", paths: [physics.em.bcs]}
+  - {text: "One eighth is solved: a quarter of the turn of the upper arm. The port of this part has twice the impedance of the whole antenna, so its 100 ohm stand for a 50 ohm line", paths: [physics.em.bcs]}
+  - {text: "Mesh error at 3 GHz: smaller cells at the wire change the input impedance by 0.4 ohm (resistance) and 0.7 ohm (reactance), smaller cells in the open space by 0.2 ohm, a larger open space by 0.3 and 0.6 ohm, a thicker absorbing layer by 0.2 ohm; together about 1 ohm in the resistance of 78.8 ohm and 1.5 ohm in the reactance of 8.5 ohm. The directivity changes by less than 0.001 of 1.640", paths: [mesh]}
+missing: []

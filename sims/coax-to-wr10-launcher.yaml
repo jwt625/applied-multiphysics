@@ -1,0 +1,113 @@
+schema: amp-spec/0
+id: coax-to-wr10-launcher
+title: Coaxial line to WR-10 waveguide, 90 degrees
+description: The pin of an air coaxial line stands in the broad wall of a WR-10 guide, 0.75 mm in front of its closed end. The length of the pin in the guide and its distance from the closed end set the match.
+params:
+  f0: {value: 90 GHz, description: frequency of the single run}
+  a: {value: 2.54 mm, description: broad side of the guide}
+  b: {value: 1.27 mm, description: narrow side of the guide}
+  l_g: {value: 5 mm, description: guide from the closed end to port 2}
+  d_s: {value: 0.75 mm, description: pin axis to the closed end}
+  l_p: {value: 0.6 mm, description: length of the pin in the guide}
+  r_p: {value: 0.2 mm, description: radius of the pin}
+  r_o: {value: 0.4 mm, description: inner radius of the outer conductor}
+  l_c: {value: 1 mm, description: length of the coaxial line}
+geometry:
+  dim: 3
+  features:
+    - {id: g, type: rect, settings: {size: [l_g, a], center: ["l_g/2 - d_s", 0 mm]}}
+    - {id: o, type: circle, settings: {center: [0 mm, 0 mm], radius: r_o}}
+    - {id: pin, type: circle, settings: {center: [0 mm, 0 mm], radius: r_p}}
+    - {id: ring, type: difference, settings: {base: o, tools: [pin], keepTools: true}}
+    - {id: air, type: difference, settings: {base: g, tools: [ring, pin], keepTools: true}}
+    - {id: line, type: difference, settings: {base: o, tools: [pin]}}
+    - id: st
+      type: extrude
+      settings:
+        z0: "-b"
+        layers:
+          - {id: floor, thickness: "b - l_p - 0.12[mm]", sketch: [air], nz: 2}
+          - {id: tip_b, thickness: 0.09 mm, sketch: [air], nz: 1}
+          - {id: tip_a, thickness: 0.03 mm, sketch: [air], nz: 1}
+          - {id: end_a, thickness: 0.03 mm, sketch: [air], nz: 1}
+          - {id: end_b, thickness: 0.09 mm, sketch: [air], nz: 1}
+          - {id: shaft, thickness: "l_p - 0.24[mm]", sketch: [air], nz: 2}
+          - {id: mouth_b, thickness: 0.09 mm, sketch: [air], nz: 1}
+          - {id: mouth_a, thickness: 0.03 mm, sketch: [air], nz: 1}
+          - {id: neck_a, thickness: 0.03 mm, sketch: [line], nz: 1}
+          - {id: neck_b, thickness: 0.09 mm, sketch: [line], nz: 1}
+          - {id: coax, thickness: "l_c - 0.12[mm]", sketch: [line], nz: 2}
+materials:
+  - {id: vacuum, select: ["dom:st"], override: {eps_r: {value: 1, unit: "1"}}}
+physics:
+  - id: em
+    type: emw
+    select: ["dom:air.floor", "dom:ring.floor", "dom:pin.floor", "dom:air.tip_b", "dom:ring.tip_b", "dom:pin.tip_b", "dom:air.tip_a", "dom:ring.tip_a", "dom:pin.tip_a", "dom:air.end_a", "dom:ring.end_a", "dom:air.end_b", "dom:ring.end_b", "dom:air.shaft", "dom:ring.shaft", "dom:air.mouth_b", "dom:ring.mouth_b", "dom:air.mouth_a", "dom:ring.mouth_a", "dom:line.neck_a", "dom:line.neck_b", "dom:line.coax"]
+    bcs:
+      - {id: guide_walls, type: pec, select: ["bnd:air.floor.bottom", "bnd:ring.floor.bottom", "bnd:pin.floor.bottom", "bnd:air.mouth_a.top", "bnd:g.bottom.floor", "bnd:g.top.floor", "bnd:g.left.floor", "bnd:g.bottom.tip_b", "bnd:g.top.tip_b", "bnd:g.left.tip_b", "bnd:g.bottom.tip_a", "bnd:g.top.tip_a", "bnd:g.left.tip_a", "bnd:g.bottom.end_a", "bnd:g.top.end_a", "bnd:g.left.end_a", "bnd:g.bottom.end_b", "bnd:g.top.end_b", "bnd:g.left.end_b", "bnd:g.bottom.shaft", "bnd:g.top.shaft", "bnd:g.left.shaft", "bnd:g.bottom.mouth_b", "bnd:g.top.mouth_b", "bnd:g.left.mouth_b", "bnd:g.bottom.mouth_a", "bnd:g.top.mouth_a", "bnd:g.left.mouth_a"]}
+      - {id: outer_conductor, type: pec, select: ["bnd:o.edge.neck_a", "bnd:o.edge.neck_b", "bnd:o.edge.coax"]}
+      - {id: centre_pin, type: pec, select: ["bnd:pin.tip_a.top", "bnd:pin.edge.end_a", "bnd:pin.edge.end_b", "bnd:pin.edge.shaft", "bnd:pin.edge.mouth_b", "bnd:pin.edge.mouth_a", "bnd:pin.edge.neck_a", "bnd:pin.edge.neck_b", "bnd:pin.edge.coax"]}
+      - {id: guide_port, type: port, select: ["bnd:g.right.floor", "bnd:g.right.tip_b", "bnd:g.right.tip_a", "bnd:g.right.end_a", "bnd:g.right.end_b", "bnd:g.right.shaft", "bnd:g.right.mouth_b", "bnd:g.right.mouth_a"], settings: {mode: rectangular}}
+      - {id: coax_port, type: port, select: ["bnd:line.coax.top"], settings: {mode: coaxial, excite: true}}
+mesh: {size: {hmax: 0.6 mm, grading: 0.6}, refine: [{select: ["bnd:pin.edge", "bnd:o.edge"], h: 0.1 mm}]}
+studies:
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: parametric, label: "11 frequencies, 2 to 3 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 60 GHz, stop: 110 GHz, n: 11}}]}}
+  - {id: pin_length, type: parametric, label: "5 pin lengths, 1 to 2 min", physics: [em], settings: {study: s, sweep: [{param: l_p, range: {start: 0.5 mm, stop: 0.7 mm, n: 5}}]}}
+views:
+  geometry: {camera: {from: [1, -1.4, 0.8]}, hide: ["bnd:g.bottom.floor"], rest: outline}
+  mesh: {elements: {where: "fy > 0.5"}, color: quality}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+    - {id: sol_l, type: solution, data: pin_length}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: through, type: global, expr: em.S12_dB, unit: dB, label: "coax to guide"}
+        - {id: reflection, type: global, expr: em.S22_dB, unit: dB, label: "reflection at the coax"}
+        - {id: balance, type: global, expr: em.P_balance, unit: "1", label: "power not accounted for"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: through_f, type: global, expr: em.S12_dB, unit: dB, label: "coax to guide"}
+        - {id: reflection_f, type: global, expr: em.S22_dB, unit: dB, label: "reflection at the coax"}
+    - {id: ev_l, data: sol_l, items: [{id: through_l, type: global, expr: em.S12_dB, unit: dB, label: "coax to guide"}, {id: reflection_l, type: global, expr: em.S22_dB, unit: dB, label: "reflection at the coax"}]}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+    - {id: tbl_l, from: ev_l}
+  plots:
+    - id: field
+      label: Vertical electric field
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: Ez_mid, type: slice, expr: em.E_re.z, unit: V/m, normal: y, at: [0 mm], range: {rule: manual, min: -45000 V/m, max: 45000 V/m}, colormap: balance}
+    - id: spectrum_dB
+      label: S parameters against frequency
+      type: plot1d
+      items:
+        - {id: S_f, type: tablegraph, table: tbl_f}
+    - id: pin_dB
+      label: S parameters against pin length
+      type: plot1d
+      items:
+        - {id: S_l, type: tablegraph, table: tbl_l}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.a: {basis: user, date: 2026-12-27, note: "standard size of WR-10"}
+    params.b: {basis: user, date: 2026-12-27, note: "standard size of WR-10"}
+    params.l_g: {basis: user, date: 2026-12-27, note: "modelling choice; the port is exact at any distance where other modes have died out"}
+    params.d_s: {basis: user, date: 2026-12-27, note: "design"}
+    params.l_p: {basis: user, date: 2026-12-27, note: "design"}
+    params.r_p: {basis: user, date: 2026-12-27, note: "design"}
+    params.r_o: {basis: user, date: 2026-12-27, note: "design; the line has eta0 / (2 pi) ln 2 = 41.56 ohm, and S refers to it"}
+    params.l_c: {basis: user, date: 2026-12-27, note: "modelling choice"}
+assumptions:
+  - {text: "All metal is a perfect conductor, the inside is empty; no loss", paths: [physics.em.bcs]}
+  - {text: "Mesh error, measured with smaller cells in every direction and at the rims of the pin and of the coax opening (498 000 against 130 000 unknowns, 75 GHz): the reflection at the coax goes from -16.63 to -16.53 dB, the transmission changes by 0.002 dB. Fields at sharp metal rims converge slowly, so about as much again remains", paths: [mesh]}
+missing: []

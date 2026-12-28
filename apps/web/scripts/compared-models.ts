@@ -62,8 +62,8 @@ function fromHarness(o: HarnessOut): Array<[string, ComparedRow]> {
 	return o.results.flatMap((c) => refsOf(c.case).filter(opening).flatMap((r, i, all): Array<[string, ComparedRow]> => {
 		const t = c.targets.find((x) => x.target === (r.id ?? r.metric_id)), v = t?.levels?.[0]?.value ?? t?.value, spec = r.spec ?? simOf.get(c.case);
 		const sim = /^sims\/(.+)\.yaml$/.exec((typeof spec === 'string' ? spec : spec?.sim) ?? '')?.[1];
-		// a balance that should be zero, a value of the model against itself, the error norm of another code on its own mesh, one bound of a value, and a second evaluation of the same quantity are no comparison
-		if (!sim || typeof v !== 'number' || r.value === 0 || (typeof r.value === 'number' && r.bounds?.includes(r.value)) || /_error_(?!rate)/.test(r.metric_id ?? '') || /of the same model/.test(r.provenance?.citation ?? '') || all.findIndex((q) => q.metric_id === r.metric_id && q.value === r.value) !== i) return [];
+		// a balance that should be zero, a value of the model against itself, the error norm of another code on its own mesh, one bound of a value, a step to another value, and a second evaluation of the same quantity are no comparison
+		if (!sim || typeof v !== 'number' || r.value === 0 || (typeof r.value === 'number' && r.bounds?.includes(r.value)) || /_error_(?!rate)/.test(r.metric_id ?? '') || /of the same model|^step to /.test(r.provenance?.citation ?? '') || all.findIndex((q) => q.metric_id === r.metric_id && q.value === r.value) !== i) return [];
 		return [[sim, { ...rowOf(c.case, r, v), computed: v }]];
 	}));
 }

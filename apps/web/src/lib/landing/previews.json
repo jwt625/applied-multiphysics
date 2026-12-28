@@ -365,6 +365,21 @@
    "solveMs": 106,
    "resultView": "default result view of the workbench"
   },
+  "coax-to-wr10-launcher": {
+   "hash": "37f89f1ed9189aff8b804b1c491388eeb0c4ad8c909e60ba46a28ce9c0cb5b17",
+   "materials": "",
+   "engine": "3d9dad0141d6",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "coax-to-wr10-launcher-geom.webp",
+    "mesh": "coax-to-wr10-launcher-mesh.webp",
+    "result": "coax-to-wr10-launcher-result.webp"
+   },
+   "status": "solved",
+   "cells": 22986,
+   "solveMs": 12434,
+   "resultView": "plot field (first 3D plot group)"
+  },
   "coil-current-crowding": {
    "hash": "83a5b15879839f40875771444ba3cda66941b5b26547ae616d1eb12b99cf658f",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
@@ -860,6 +875,21 @@
    "solveMs": 172,
    "resultView": "default plot"
   },
+  "half-wave-dipole": {
+   "hash": "22cbd17d601ff9efd7f6e24d3c0328eeedd721a7167706e268327f25ce991758",
+   "materials": "",
+   "engine": "3d9dad0141d6",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "half-wave-dipole-geom.webp",
+    "mesh": "half-wave-dipole-mesh.webp",
+    "result": "half-wave-dipole-result.webp"
+   },
+   "status": "solved",
+   "cells": 6800,
+   "solveMs": 7233,
+   "resultView": "plot field (first 3D plot group)"
+  },
   "heat-plate-fin": {
    "hash": "7271cb556a12018f91783707fda2e912a8c30f9f28f74b2ed6be39e74ef2bfc9",
    "materials": "",
@@ -1279,6 +1309,21 @@
    "cells": 16926,
    "solveMs": 1448,
    "resultView": "1D plot T_leg (spec)"
+  },
+  "microstrip-pair-to-wr10": {
+   "hash": "7eb50983c0ecf53a8d24d50dd69e31878f28dc4d345db9dcce83354da28300cc",
+   "materials": "",
+   "engine": "3d9dad0141d6",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "microstrip-pair-to-wr10-geom.webp",
+    "mesh": "microstrip-pair-to-wr10-mesh.webp",
+    "result": "microstrip-pair-to-wr10-result.webp"
+   },
+   "status": "solved",
+   "cells": 25962,
+   "solveMs": 12043,
+   "resultView": "plot field (first 3D plot group)"
   },
   "microstrip-rdl": {
    "hash": "2f72ea114b77ed498c192b4acf4cb4648cc2c59c249d60a8d1176fde3b4b6501",

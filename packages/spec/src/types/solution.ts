@@ -34,8 +34,8 @@ export interface RunRecord {
   solver?: SolverRecord & { byPhysics?: Record<string, SolverRecord> };
 }
 
-/** kind: 'direct' (sparse Cholesky / LDL^T), 'amg-pcg', 'ams-pcg'; rtol, iterations (max over the run's linear solves), residual (max achieved relative residual) are null for direct solves. */
-export interface SolverRecord { kind: 'direct' | 'amg-pcg' | 'ams-pcg'; rtol: number | null; iterations: number | null; residual: number | null }
+/** kind: 'direct' (sparse Cholesky / LDL^T), 'amg-pcg', 'ams-pcg', 'gmres' (driven 3D waves); rtol, iterations (max over the run's linear solves), residual (max achieved relative residual) are null for direct solves. */
+export interface SolverRecord { kind: 'direct' | 'amg-pcg' | 'ams-pcg' | 'gmres'; rtol: number | null; iterations: number | null; residual: number | null }
 
 export interface Solution {
   meshHash: string;

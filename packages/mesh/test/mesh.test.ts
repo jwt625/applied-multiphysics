@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { buildGeometry2D, domainAreas, type Feature, type Mesh } from '@amp/geom';
 import {
-  mesh2d, meshBoxes, meshExtruded, meshRevolved, toHcurlMesh, meshHash, Sha256, triQuality, tetQuality,
+  mesh2d, meshBoxes, meshExtruded, meshRevolved, revolveProjector, toHcurlMesh, meshHash, Sha256, triQuality, tetQuality,
   refineUniform, meshCylinder, cylinderSideProjector, curvedQuality, boundaryMeasure,
 } from '../src/index.ts';
 
@@ -287,4 +287,20 @@ test('refineUniform 3D: tet4 and curved tet10 cylinder, conforming, volume / are
     }
     assert.ok(Math.abs(Math.log2(ev[1]! / ev[2]!) - want) < 0.2 && Math.abs(Math.log2(ea[1]! / ea[2]!) - want) < 0.2, `order ${order}: ${ev} ${ea}`);
   }
+});
+
+test('meshRevolved order 2: curved sphere and shell, volume and conforming quarter; nested refinement stays on the sphere', () => {
+  const half = (id: string, r: number) => [{ id: `${id}c`, type: 'circle' as const, c: [0, 0] as [number, number], r }, { id: `${id}h`, type: 'rect' as const, x: [0, 2 * r] as [number, number], y: [-2 * r, 2 * r] as [number, number] }, { id, type: 'intersection' as const, inputs: [`${id}h`, `${id}c`] }];
+  const g = buildGeometry2D({ axisym: true, features: [...half('o', 2), ...half('i', 1), { id: 'sh', type: 'difference', target: 'o', tools: ['i'], keepTools: true }] });
+  const m = meshRevolved(g, { id: 's', sectors: 4, angle: Math.PI / 2, order: 2, mesh2d: { hmax: 0.8 } });
+  assert.equal(m.cells.type, 'tet10'); assert.ok(m.quality!.nInverted === 0 && !m.warnings?.length);
+  // three sectors of a full turn lose 3.5 % of the area of a disk, and long sectors make thin cells
+  const few = meshRevolved(g, { id: 's', sectors: 3, order: 2, mesh2d: { hmax: 0.3 } }).warnings!.join(' ');
+  assert.match(few, /3 sectors of 120 degrees lose 3\.5 % of the volume/); assert.match(few, /cells are thin/);
+  const k = m.entities.boundaries.findIndex((b) => b.id === 'bnd:ic.edge.s'); let n = 0;
+  const onSphere = (x: typeof m, tol: number) => x.facets.boundary.forEach((b, f) => { if (b === k) for (let i = 0; i < 6; i++) { const v = 3 * x.facets.conn[6 * f + i]!; assert.ok(Math.abs(Math.hypot(x.nodes[v]!, x.nodes[v + 1]!, x.nodes[v + 2]!) - 1) < tol); n++; } });
+  onSphere(m, 1e-12); assert.ok(n > 50);
+  // nodes shared with a cut face stay on the quadratic edge there
+  onSphere(refineUniform(m, { project: revolveProjector(m)! }), 1e-3);
+  assert.ok(m.entities.boundaries.some((b) => b.id === 'bnd:sh.s.start') && m.entities.boundaries.some((b) => b.id === 'bnd:i.s.end'));
 });

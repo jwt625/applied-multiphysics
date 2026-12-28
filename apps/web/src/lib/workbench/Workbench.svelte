@@ -74,7 +74,7 @@
 	import { drafts, shortHash } from '../own/drafts.svelte';
 	import { followLinks } from '../own/follow-link';
 	import OwnGone from '../own/OwnGone.svelte';
-	import { firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotUnsolved, plotWaited } from '../state/study-results';
+	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotUnsolved, plotWaited } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
@@ -241,6 +241,8 @@
 				const cases = [...new Set([...pairedCases(text), ...(CATALOG.find((e) => e.id === simId)?.evalCases ?? [])])].filter(isMeasuredCase);
 				if (cases.length) { sess.study ??= openingStudy(sess.model.data); records = null; bottomTab = 'measured'; void Promise.all(cases.map(loadRecord)).then((r) => (records = r)); }
 				else if (comparedOf(simId)) bottomTab = 'compared';
+				// 3D waves open with one frequency; the sweep is one click away in the list of studies
+				if (drivenWave3d(sess.model.data)) sess.study ??= openingStudy(sess.model.data);
 				s = sess;
 				void sess.buildMesh();
 			} catch (e) {
@@ -304,10 +306,10 @@
 		mode = 'results';
 		const st = s.solvedStudy, data = s.model.data;
 		untrack(() => {
-			// checked against measured data: the first solve of a study opens the study's first plot, a line plot included
+			// checked against measured data, or 3D waves: the first solve of a study opens the study's first plot, a line plot included
 			// a plot opened before its study was solved is what the visitor waits for: it stays
 			const waited = solvedOnce && plotWaited(data, pane === '1d' ? plot1d : plot2d, lastSolved, st);
-			const g0 = !waited && records !== undefined && (!solvedOnce || st !== lastSolved) ? firstPlotForStudy(data, st) : null;
+			const g0 = !waited && (records !== undefined || drivenWave3d(data)) && (!solvedOnce || st !== lastSolved) ? firstPlotForStudy(data, st) : null;
 			solvedOnce = true;
 			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); show(g0.id, g0.type); }
 			else if (g0) show(g0.id, g0.type);

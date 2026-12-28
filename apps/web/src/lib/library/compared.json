@@ -163,6 +163,13 @@
  "hadley-square-hole": {"date": "2026-12-26", "rows": [
   {"case":"WO-41","metric":"n_eff_C","form":"paper_sim","reference":1.387926425,"unit":"1","limit":{"abs":1e-7,"after":"richardson"},"gated":true,"computed":1.3879368756312698}
  ]},
+ "half-wave-dipole": {"date": "2026-12-27", "rows": [
+  {"case":"LIB-26","metric":"R","form":"solver_ref","reference":77.0668277614347,"unit":"ohm","limit":{"rel":0.1},"gated":false,"label":"Input resistance","source":"own calculation with the integral equation of a thin-walled tube (Hallen)","computed":78.80120676857034},
+  {"case":"LIB-26","metric":"X","form":"solver_ref","reference":4.358574705450002,"unit":"ohm","limit":{"rel":0.1},"gated":false,"label":"Input reactance","source":"own calculation with the integral equation of a thin-walled tube (Hallen)","computed":8.482929395185836},
+  {"case":"LIB-26","metric":"D","form":"solver_ref","reference":1.6387870942991278,"unit":"1","limit":{"rel":0.1},"gated":false,"label":"Directivity","source":"own calculation with the integral equation of a thin-walled tube (Hallen)","computed":1.640427234263139},
+  {"case":"LIB-26","metric":"f_res","form":"solver_ref","reference":2969277436.428028,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency without reactance","source":"own calculation with the integral equation of a thin-walled tube (Hallen)","computed":2941688831.4010053},
+  {"case":"LIB-26","metric":"R_res","form":"solver_ref","reference":74.21992472089693,"unit":"ohm","limit":{"rel":0.1},"gated":false,"label":"Input resistance at that frequency","source":"own calculation with the integral equation of a thin-walled tube (Hallen)","computed":73.56582272509291}
+ ]},
  "heat-plate-fin": {"date": "2026-12-27", "rows": [
   {"case":"LIB-19","metric":"T_E","form":"closed_form","reference":18.253756537134215,"unit":"degC","limit":{"rel":0.1},"gated":false,"label":"Temperature at point E","source":"exact series for NAFEMS test T4","computed":18.254144114967687}
  ]},

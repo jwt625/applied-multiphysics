@@ -16,6 +16,7 @@ export const SETUP: Readonly<Record<string, string>> = {
 	'si-rib-waveguide': 'Window 10 um wide; the public benchmark with these values uses 18 um',
 	'kirsch-plate': 'The formula holds for an endless plate; the model is 20 hole diameters wide',
 	'helmholtz-coil': 'The formula holds for thin rings in free space; the coils are 1 mm wide and the space ends at 1 m',
+	'half-wave-dipole': 'Calculated for an open thin-walled tube; the wire of the model has closed flat ends. Near the resonance the reactance is small, so the few ohm that the ends and the cells at the wire edges change are a large part of it. The frequency of the resonance shows the same difference better',
 };
 
 /** What the record or the evaluation case says about the cause of a large difference where it names none. */
@@ -36,6 +37,8 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'ln-fbar-2d': 'The plate has many modes close together around the value of the formula, so agreement with it would prove nothing',
 	'membrane-air': 'No published value and no formula for the membrane with its weight and the air together',
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
+	'coax-to-wr10-launcher': 'Example dimensions: no published value and no formula for this transition',
+	'microstrip-pair-to-wr10': 'Example dimensions: no published value and no formula for this transition',
 	'surface-wave-two-strips': 'No published value and no formula for a surface wave cell with these strips',
 	'plate-cell-two-phases': 'No published value and no formula for a plate with these strips',
 	'plate-cell-four-phases': 'No published value and no formula for a plate with these strips and four phases',

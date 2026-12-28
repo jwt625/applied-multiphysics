@@ -5,6 +5,13 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Driven electromagnetic waves in 3D: frequency study with ports (rectangular, coaxial, computed on the section, lumped), S-parameters also for a stated impedance, losses, absorbing layers, incident plane waves, and the far field with directivity, gain and radar cross section.
+- Three models: a coaxial line and a microstrip pair, each to a WR-10 waveguide, and a half-wave dipole.
+- 3D bodies turned about an axis from a sketch.
+- Models of 3D waves open on one frequency, with a picture of the field. The sweep is chosen in the list of studies, which states its time, and opens on its curve.
+- The check of a model says when a part of a layer sketch is used up by a difference.
+- Ports inside an absorbing layer of a 3D wave model are refused. A computed port that ends in the field of its line is named, with the size of the error.
+- Curves of evaluated values carry their label in the legend; a long one is shortened, the whole text shows on hover.
 - New model: choose the space, the physics, the couplings and the study, and start from there. No size, material or value is filled in; what is missing is listed. Also a copy of the open model, or a model file from the computer.
 - Your models are kept in this browser after every change and are listed under Yours in the model picker, with download, rename and delete. They are not sent anywhere. A dot on the download button says that there is no file of the newest state yet.
 - A link to a model of your own holds the whole model.

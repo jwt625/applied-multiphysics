@@ -1,0 +1,263 @@
+# LIB-26: Half-wave dipole, 3 GHz
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-26
+class: b
+title: Half-wave dipole, 3 GHz
+status: unvalidated
+untestable_reason: null
+physics:
+- rf-antenna
+dimension: 3D
+units: SI
+references:
+- id: R
+  quantity: Input resistance
+  metric_id: R
+  value: 77.0668277614347
+  unit: ohm
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with the integral equation of a thin-walled tube (Hallen)
+    locator: own calculation with the integral equation of a thin-walled tube (Hallen)
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: expr
+    expr: a/2
+    terms:
+      a:
+        kind: scalar
+        name: Zin_1_re
+- id: X
+  quantity: Input reactance
+  metric_id: X
+  value: 4.358574705450002
+  unit: ohm
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with the integral equation of a thin-walled tube (Hallen)
+    locator: own calculation with the integral equation of a thin-walled tube (Hallen)
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: expr
+    expr: a/2
+    terms:
+      a:
+        kind: scalar
+        name: Zin_1_im
+- id: D
+  quantity: Directivity
+  metric_id: D
+  value: 1.6387870942991278
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with the integral equation of a thin-walled tube (Hallen)
+    locator: own calculation with the integral equation of a thin-walled tube (Hallen)
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: D_max
+- id: f
+  quantity: Frequency of the run
+  metric_id: f
+  value: 3000000000.0
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: 'step to the resonance, not shown: own calculation with the integral equation of a thin-walled tube (Hallen)'
+    locator: 'step to the resonance, not shown: own calculation with the integral equation of a thin-walled tube (Hallen)'
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: freq
+- id: X_2.9
+  quantity: Input reactance at 2.9 GHz
+  metric_id: X_2.9
+  value: -9.946657811102966
+  unit: ohm
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: 'step to the resonance, not shown: own calculation with the integral equation of a thin-walled tube (Hallen)'
+    locator: 'step to the resonance, not shown: own calculation with the integral equation of a thin-walled tube (Hallen)'
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: expr
+    expr: a/2
+    terms:
+      a:
+        kind: scalar
+        name: Zin_1_im
+  spec:
+    sim: sims/half-wave-dipole.yaml
+    study: s
+    params:
+      f0: 2.9 GHz
+- id: R_2.9
+  quantity: Input resistance at 2.9 GHz
+  metric_id: R_2.9
+  value: 68.17703280775238
+  unit: ohm
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: 'step to the resonance, not shown: own calculation with the integral equation of a thin-walled tube (Hallen)'
+    locator: 'step to the resonance, not shown: own calculation with the integral equation of a thin-walled tube (Hallen)'
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: expr
+    expr: a/2
+    terms:
+      a:
+        kind: scalar
+        name: Zin_1_re
+  spec:
+    sim: sims/half-wave-dipole.yaml
+    study: s
+    params:
+      f0: 2.9 GHz
+- id: X_3.1
+  quantity: Input reactance at 3.1 GHz
+  metric_id: X_3.1
+  value: 18.303264597216508
+  unit: ohm
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: 'step to the resonance, not shown: own calculation with the integral equation of a thin-walled tube (Hallen)'
+    locator: 'step to the resonance, not shown: own calculation with the integral equation of a thin-walled tube (Hallen)'
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: expr
+    expr: a/2
+    terms:
+      a:
+        kind: scalar
+        name: Zin_1_im
+  spec:
+    sim: sims/half-wave-dipole.yaml
+    study: s
+    params:
+      f0: 3.1 GHz
+- id: R_3.1
+  quantity: Input resistance at 3.1 GHz
+  metric_id: R_3.1
+  value: 87.1061210640505
+  unit: ohm
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: 'step to the resonance, not shown: own calculation with the integral equation of a thin-walled tube (Hallen)'
+    locator: 'step to the resonance, not shown: own calculation with the integral equation of a thin-walled tube (Hallen)'
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: expr
+    expr: a/2
+    terms:
+      a:
+        kind: scalar
+        name: Zin_1_re
+  spec:
+    sim: sims/half-wave-dipole.yaml
+    study: s
+    params:
+      f0: 3.1 GHz
+- id: f_res
+  quantity: Frequency without reactance
+  metric_id: f_res
+  value: 2969277436.428028
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with the integral equation of a thin-walled tube (Hallen)
+    locator: own calculation with the integral equation of a thin-walled tube (Hallen)
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: combine
+    expr: (f*2.9/3)*xb*xc/((xa-xb)*(xa-xc)) + (f)*xa*xc/((xb-xa)*(xb-xc)) + (f*3.1/3)*xa*xb/((xc-xa)*(xc-xb))
+    targets:
+      xa: X_2.9
+      xb: X
+      xc: X_3.1
+      f: f
+- id: R_res
+  quantity: Input resistance at that frequency
+  metric_id: R_res
+  value: 74.21992472089693
+  unit: ohm
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with the integral equation of a thin-walled tube (Hallen)
+    locator: own calculation with the integral equation of a thin-walled tube (Hallen)
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: combine
+    expr: (ra)*xb*xc/((xa-xb)*(xa-xc)) + (rb)*xa*xc/((xb-xa)*(xb-xc)) + (rc)*xa*xb/((xc-xa)*(xc-xb))
+    targets:
+      xa: X_2.9
+      xb: X
+      xc: X_3.1
+      ra: R_2.9
+      rb: R
+      rc: R_3.1
+reference_results: []
+spec:
+  sim: sims/half-wave-dipole.yaml
+  study: s
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'
