@@ -12,10 +12,10 @@ const RUN = { date: '2026-11-07', via: 'engine', log: 'logs/MX-run-all-20261107T
 const RUN_FC = { ...RUN, log: 'logs/FC-run-20261107T101942.jsonl' } as const;
 
 export const CATALOG_MP: CatalogEntry[] = [
-	{ id: 'poled-ln-beam-cell', title: 'Lithium niobate beam with turned halves', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+	{ id: 'poled-ln-beam-cell', title: 'Lithium niobate beam with turned halves', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'five pairs of equal frequency, as the symmetry of the turned halves asks; four meshes; the same beam of one crystal; no evaluation case' },
 		tags: ['lithium niobate', 'periodically poled', 'piezoelectric', 'Floquet', 'zone edge', 'GHz', 'author model inputs'] },
-	{ id: 'clamped-ln-drum', title: 'Lithium niobate drum', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+	{ id: 'clamped-ln-drum', title: 'Lithium niobate drum', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'thin-plate formula for the first tone; four meshes; pairs of equal pitch from the threefold axis; no evaluation case' },
 		tags: ['lithium niobate', 'plate', 'piezoelectric', 'drum', 'threefold crystal', 'MHz', 'author model inputs'] },
 	// thermal stress
