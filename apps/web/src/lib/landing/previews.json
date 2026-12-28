@@ -1206,10 +1206,10 @@
    "resultView": "plot u_short (first 3D plot group)"
   },
   "ln-fbar-2d": {
-   "hash": "a9a651773bed76060e87aa9b7d93999cd589dc61f2455fb4f9c9bf4e61e7e988",
+   "hash": "a649568186a86088cbc6a1fc5a13098c13b858e4086c537b2b4821d6f67cf68f",
    "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "f2a784f37454",
-   "date": "2026-12-27",
+   "engine": "29b2ece5eb31",
+   "date": "2026-12-28",
    "files": {
     "geom": "ln-fbar-2d-geom.webp",
     "mesh": "ln-fbar-2d-mesh.webp",
@@ -1217,8 +1217,23 @@
    },
    "status": "solved",
    "cells": 60838,
-   "solveMs": 5935,
+   "solveMs": 8591,
    "resultView": "default result view of the workbench"
+  },
+  "ln-film-gapped-electrodes": {
+   "hash": "99b55b530aaa80ce2113f60fbb63b2b512c7211a62a1a528a8b14744deb13435",
+   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
+   "engine": "29b2ece5eb31",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-film-gapped-electrodes-geom.webp",
+    "mesh": "ln-film-gapped-electrodes-mesh.webp",
+    "result": "ln-film-gapped-electrodes-result.webp"
+   },
+   "status": "solved",
+   "cells": 48795,
+   "solveMs": 24593,
+   "resultView": "plot film_moves (first 3D plot group)"
   },
   "ln-folded-bender": {
    "hash": "3342b7738bdbc26062f173fd1eb5480e2f86b33b90737aed426192cb9fca9a9d",
