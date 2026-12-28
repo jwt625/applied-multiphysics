@@ -39,7 +39,7 @@ Simulations the owner has shown in public come first (owner, 2026-12-27):
 | P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | live since 0.2.11 |
 | P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | live since 0.2.10 |
 | P7 | Star coupler | shares by averaged flux | live since 0.2.13; compared locally, shares miss (see below) |
-| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie, slot and horn live since 0.2.13; the tapered-slot antenna is not built |
+| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie, slot and horn live since 0.2.13; the tapered-slot antenna is in work since 2026-12-28 |
 | P11 | Filter with pixel and smoothed shapes | shape import, about 1M unknowns | merged (PR 66), compared locally; release 0.2.15 |
 | P12 | Radar cross-section of an own car shape | scattering in 3D | live since 0.2.13 |
 
@@ -118,6 +118,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 09:59 PST: released 0.2.15 (5e01aa2b). On the release commit: type check, build and private check clean, web tests 488, suite 1799 tests with 0 failed, regression 11 repeated with 0 moved, complete browser run 238 checks with 0 failed and 17 with a warning; highest page 1936 MB (horn), close to the limit of 2048 MB.
 - 10:08 PST: 0.2.15 is live (seen 10:01). Live check: five models solve on the site, 20 of 20 landing pictures come out of their link; 205 models at 1440 px. The page at 390 px still listed 202 in the first minutes after the deploy; three repeats at 10:09 show 205 at both widths.
 - 10:10 PST: started: mirror cell of a lithium niobate nanobeam, light bands and piezoelectric bands of one 3D cell (lane ln-mirror-cell). The engine parts exist since 0.2.14.
+- 10:14 PST: the settings of the original mirror cell are handed to the builder (settings only, checked for results first). Comparison at one wavevector per physics; full band diagrams for the published model.
+- 10:16 PST: started: tapered-slot antenna on a board, the last antenna of the publicly posted simulations (lane tapered-slot-antenna).
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
