@@ -10,6 +10,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: a hanging lithium niobate beam of seven cells that get shorter towards the middle, with one wave of light and one vibration held there. Half the beam is solved, the pictures show all of it.
 - Fixed: the turned copy of half a body shows x and y components, and moves the right way for waves that change sign with the half turn.
 - Vibrations of half a piezoelectric body are solved without an electrode too. The potential is held only where a constant is free.
+- New model: a coplanar line between two ports that span both of its gaps, with the reflection against the impedance of the ports.
+- New model: the open end of a coaxial line with a longer pin, a capacitor at 1 GHz and an antenna that sends out almost half of the power at 40 GHz.
 
 ## 0.2.20 - 2026-12-28
 
