@@ -1282,6 +1282,21 @@
    "solveMs": 2419,
    "plot": "E_map"
   },
+  "ln-beam-cavity": {
+   "hash": "c964cb940ffb2d1e4ab00bda6df76715114c11dc3812ddcb48ba9636d415e70f",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "32a957d4e601",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-beam-cavity-geom.webp",
+    "mesh": "ln-beam-cavity-mesh.webp",
+    "result": "ln-beam-cavity-result.webp"
+   },
+   "status": "solved",
+   "cells": 14472,
+   "solveMs": 14769,
+   "plot": "light_confined"
+  },
   "ln-beam-light-and-motion": {
    "hash": "1b8e5bdc67d3521715b1d84d864dea0aa2d058f895203d91e42ce3db23cfcf5a",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",

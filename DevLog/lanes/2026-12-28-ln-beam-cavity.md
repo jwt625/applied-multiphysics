@@ -35,3 +35,20 @@ Lane started 2026-12-28 13:41 PST. Follows `2026-12-28-ln-mirror-cell.md`.
 | vibrations with potential, 10 modes each, 2 + 4 motions without strain | the same | under 1e-7 |
 | plain solid | the same | under 1e-7 |
 - Checks: complete suite 275 files, 1850 tests, 1 failed (a record without `...FRESH` in `coupled/periodic.ts`, corrected, that test and those of the half turn and of periodic piezoelectric bodies pass after it); daily regression 11 papers, 0 moved.
+
+### 2026-12-28 14:40 PST, small beam with a cavity
+- Model `ln-beam-cavity`: seven cells, periods 0.6, 0.6, 0.55, 0.5, 0.55, 0.6, 0.6 um, holes 0.38 x 0.8 um, crystal Z in the film at 45 degrees to the beam. Half the beam with the half turn: light with m = 0, vibrations with m = 1.
+- Page: light 16 s and up to 1564 MB, vibrations 5 s and up to 745 MB.
+
+| Confined wave | Model | Finer mesh | Larger box | Two more cells |
+|---|---|---|---|---|
+| light | 190.07 THz | 190.07 (168 086 unknowns) | 189.66 | 191.51 |
+| vibration | 2.772 GHz | 2.723 (67 209 unknowns) | 2.777 | 2.775 |
+
+- Search among vibrations: many are near the middle with seven cells but spread with nine (such as 2.16 GHz, m = 0); the one at 2.77 GHz, m = 1, keeps 96 % of its motion in the three middle cells in both.
+- Drawing: two turned copies are now drawn from values evaluated in the copy. The fast way for rows of cells refused x and y components and moved the copy of a wave that changes sign the wrong way.
+
+### 2026-12-28 14:52 PST, half a body without an electrode
+- Per connected dielectric the ties are joined with their signs (`holdPotentials`). A body that the cut ties to its own negative has no free constant and is not held. Two pieces tied to each other are free by one constant, with opposite signs when the tie has them; the mean is taken with these signs.
+- Test, both classes against the whole body, frequencies within 1e-7 and the largest potential of single modes within 1e-5: material on the axis, a hole there, and two pieces that the cut ties to each other. With the signs left out the test fails.
+- Checks on the base of 0.2.20: complete suite 1856 tests passed, 1 failed (the preview was older than the new material values; made again, then all web tests pass); daily regression 11 papers, 0 moved; types 0; model solved in the browser.
