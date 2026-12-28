@@ -127,6 +127,12 @@ export const CATALOG_A: CatalogEntry[] = [
 		ref: { status: 'not-run', note: 'showcase model; the check against the exact field runs on the other Helmholtz coil model' }, tags: ['showcase', 'coil', 'B field'] },
 	{ id: 'coplanar-rings', title: 'Coplanar current rings', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: ['EM-03'], evalClass: ['c'], caseStatus: 'unvalidated',
 		ref: { ...BASE, status: 'pass', targets: '3/3 gated (+1 info)', via: 'harness', log: CLI_C }, tags: ['Palace', 'inductance matrix'] },
+	{ id: 'probe-pads-on-silicon', title: 'Probe pads on silicon', category: 'em-static', physics: ['electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'charge panels over a silicon half space give the same capacitance within 0.6 %; five meshes; no evaluation case' }, tags: ['capacitance', 'silicon', 'probe pads', 'chip', 'author model inputs'] },
+	{ id: 'pads-above-silicon-chip', title: 'Two pads above a silicon chip', category: 'em-static', physics: ['electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'charge panels above a silicon half space give the same capacitance within 1 %; four meshes; no evaluation case' }, tags: ['capacitance', 'stray capacitance', 'silicon', 'chip', 'author model inputs'] },
+	{ id: 'coax-pin-before-pads', title: 'Coax pin in front of two pads', category: 'em-static', physics: ['electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'three meshes; both pads as the grounded one; no evaluation case' }, tags: ['capacitance', 'coax connector', 'pin', 'sweep', 'author model inputs'] },
 	// RF / microwave
 	{ id: 'cylinder-cavity-axisym', title: 'Cylindrical cavity eigenmodes (axisymmetric)', category: 'rf', physics: ['emw-axisym'], dimension: 'axisym', evalCases: ['RF-21', 'RF-01'], evalClass: ['a', 'c'], caseStatus: 'unvalidated',
 		ref: { ...BASE, status: 'pass', targets: '6/6 gated', via: 'harness', log: CLI_A, note: 'RF-01 (class c): frequencies info only, 2 Q targets pending (no conductor-loss Q)' }, tags: ['cavity', 'eigenmodes', 'Palace'] },

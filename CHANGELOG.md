@@ -7,6 +7,10 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - Lumped ports for coplanar lines: one port can span the two gaps on both sides of a strip (setting `gaps: 2`), with one voltage and the sum of the two currents.
 - A lumped port whose faces lie apart along its voltage is now refused, with the setting that makes it a port of two gaps.
+- New model: two probe pads side by side on silicon, with the capacitance between them against their distance.
+- New model: two small pads that hang 3 um above a silicon chip; the chip carries the field from one to the other and triples their stray capacitance.
+- New model: the bare pin of a coax connector in front of two pads, with the capacitance against the distance.
+- Capacitances can be shown and typed in femtofarad (fF).
 
 ## 0.2.20 - 2026-12-28
 

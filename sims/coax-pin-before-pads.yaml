@@ -1,0 +1,146 @@
+# The bare centre pin of a coax connector, 0.54 mm thick, pointing at one of two metal pads of 0.5 x 0.5 mm: capacitance against the distance.
+# Shape and sizes are the author's own design. Half is solved (the plane through the pin and both pads is a mirror); the capacitance is twice that of the half.
+# Mesh (own runs 2026-12-28): with ever smaller cells at the rims the capacitance at 1 mm falls to 17.5 fF; this file gives 17.8 fF, 1.7 % more, and about as much more
+# at the other distances. Limits at 0.5, 1, 2 and 3.5 mm: 20.1, 17.5, 15.6, 14.1 fF to the upper pad and 16.8, 16.3, 15.2, 14.0 fF to the lower one.
+schema: amp-spec/0
+id: coax-pin-before-pads
+title: Coax pin in front of two pads
+description: "The bare centre pin of a coax connector, 0.54 mm thick, points at one of two square pads, 0.5 mm wide, in air. The capacitance between pin and pad is 20 fF at a distance of 0.5 mm and still 14 fF at 3.5 mm: beyond about 1 mm it is set by the size of the two pieces of metal and of the air around them, not by the gap. With the lower pad grounded instead, 1.5 mm to the side, it is 16 % smaller at 0.5 mm and nearly the same at 3.5 mm."
+params:
+  gap: {value: 1, unit: mm, range: [0.3, 3.5], description: "distance from the end of the pin to the plane of the pads"}
+  r_pin: {value: 0.27, unit: mm, description: "radius of the pin"}
+  L_pin: {value: 2, unit: mm, description: "length of the pin"}
+  z_pin: {value: 0.65, unit: mm, description: "height of the axis of the pin above the middle between the pads"}
+  w: {value: 0.5, unit: mm, description: "side of a square pad"}
+  d: {value: 1.2, unit: mm, description: "clear distance between the pads"}
+  R: {value: 3, unit: mm, description: "radius of the air"}
+  L_back: {value: 6, unit: mm, description: "from the end of the pin to the back of the air"}
+  h_r: {value: 0.03, unit: mm, description: "cell size at the rims of the pads"}
+geometry:
+  dim: 3
+  features:
+    - {id: circle_a, type: circle, settings: {center: [0 mm, 0 mm], radius: R}}
+    - {id: half, type: rect, settings: {size: [R, 2*R], center: [R/2, 0 mm]}}
+    - {id: air, type: intersection, settings: {inputs: [circle_a, half]}}
+    - {id: circle_p, type: circle, settings: {center: [0 mm, z_pin], radius: r_pin}}
+    - {id: pin, type: intersection, settings: {inputs: [circle_p, half]}}
+    - {id: upper, type: rect, settings: {size: [w/2, w], center: [w/4, (d + w)/2]}}
+    - {id: lower, type: rect, settings: {size: [w/2, w], center: [w/4, -(d + w)/2]}}
+    - {id: around_pads, type: difference, settings: {base: air, tools: [upper, lower], keepTools: true}}
+    - {id: around_pin, type: difference, settings: {base: air, tools: [pin], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        axis: x
+        z0: -L_back
+        layers:
+          - {id: b3, thickness: "L_back - gap - 0.8[mm]", sketch: [upper, lower, around_pads], nz: 3}
+          - {id: b2, thickness: 0.6 mm, sketch: [upper, lower, around_pads], nz: 2}
+          - {id: b1, thickness: 0.2 mm, sketch: [upper, lower, around_pads], nz: 3}
+          - {id: g1, thickness: 0.15*gap, sketch: [upper, lower, around_pads], nz: 3}
+          - {id: g2, thickness: 0.7*gap, sketch: [upper, lower, around_pads], nz: 4}
+          - {id: g3, thickness: 0.15*gap, sketch: [upper, lower, around_pads], nz: 3}
+          - {id: p1, thickness: 0.2 mm, sketch: [pin, around_pin], nz: 3}
+          - {id: p2, thickness: "L_pin - 0.2[mm]", sketch: [pin, around_pin], nz: 4}
+materials:
+  - {id: gas, label: Air, override: {eps_r: 1}, select: ['dom:upper', 'dom:lower', 'dom:around_pads', 'dom:around_pin']}
+physics:
+  - id: up
+    type: electrostatics
+    select: ['dom:upper', 'dom:lower', 'dom:around_pads', 'dom:around_pin']
+    bcs:
+      - {id: pin_1, type: terminal, label: "Pin", select: ['bnd:circle_p.edge.p1', 'bnd:circle_p.edge.p2', 'bnd:pin.p1.bottom']}
+      - {id: near, type: ground, label: "Upper pad, in front of the pin", select: ['bnd:upper.b1.top']}
+  - id: low
+    type: electrostatics
+    select: ['dom:upper', 'dom:lower', 'dom:around_pads', 'dom:around_pin']
+    bcs:
+      - {id: pin_2, type: terminal, label: "Pin", select: ['bnd:circle_p.edge.p1', 'bnd:circle_p.edge.p2', 'bnd:pin.p1.bottom']}
+      - {id: far, type: ground, label: "Lower pad, beside the pin", select: ['bnd:lower.b1.top']}
+mesh:
+  size: {hmax: 0.6 mm, grading: 0.6}
+  refine:
+    - {select: ['dom:upper', 'dom:lower'], h: 0.1 mm}
+    - {select: ['bnd:circle_p.edge'], h: 2*h_r}
+    - {select: ['bnd:upper.top', 'bnd:upper.right', 'bnd:upper.bottom', 'bnd:lower.top', 'bnd:lower.right', 'bnd:lower.bottom'], h: h_r}
+studies:
+  - {id: s, type: stationary, label: "one distance, upper pad grounded", physics: [up], settings: {solver: auto}}
+  - {id: s_low, type: stationary, label: "one distance, lower pad grounded", physics: [low], settings: {solver: auto}}
+  - {id: over_gap, type: parametric, label: "7 distances, upper pad", physics: [up], settings: {study: s, sweep: [{param: gap, range: {start: 0.5 mm, stop: 3.5 mm, n: 7}}]}}
+  - {id: over_gap_low, type: parametric, label: "7 distances, lower pad", physics: [low], settings: {study: s_low, sweep: [{param: gap, range: {start: 0.5 mm, stop: 3.5 mm, n: 7}}]}}
+views:
+  geometry: {camera: {from: [-1, -1, 0.6]}, show: ['dom:pin.p1', 'dom:pin.p2'], rest: outline}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+    - {id: sol_low, type: solution, data: s_low}
+    - {id: sol_g, type: solution, data: over_gap}
+    - {id: sol_gl, type: solution, data: over_gap_low}
+    - {id: whole, type: mirror, label: "both halves", data: sol, planes: [{normal: [0, 1, 0]}]}
+    - {id: whole_low, type: mirror, label: "both halves, lower pad", data: sol_low, planes: [{normal: [0, 1, 0]}]}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: C, type: global, expr: 2*up.C_pin_1_pin_1, unit: fF, label: "capacitance, pin to upper pad"}
+    - id: ev_low
+      data: sol_low
+      items:
+        - {id: C_l, type: global, expr: 2*low.C_pin_2_pin_2, unit: fF, label: "capacitance, pin to lower pad"}
+    - id: ev_g
+      data: sol_g
+      items:
+        - {id: C_g, type: global, expr: 2*up.C_pin_1_pin_1, unit: fF, label: "pin to upper pad"}
+    - id: ev_gl
+      data: sol_gl
+      items:
+        - {id: C_gl, type: global, expr: 2*low.C_pin_2_pin_2, unit: fF, label: "pin to lower pad"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_low, from: ev_low}
+    - {id: tbl_g, from: ev_g}
+    - {id: tbl_gl, from: ev_gl}
+  plots:
+    - id: potential
+      label: "Potential with 1 V on the pin and the upper pad grounded"
+      type: plot3d
+      data: whole
+      view: {camera: {from: [-0.45, -1, 0.4], zoom: 1.5}, axes: false}
+      items:
+        - {id: V_side, type: slice, expr: up.V, unit: V, normal: y, at: [0 mm]}
+        - {id: V_pads, type: slice, expr: up.V, unit: V, normal: x, at: [-gap]}
+    - id: potential_low
+      label: "Potential with the lower pad grounded instead"
+      type: plot3d
+      data: whole_low
+      view: {camera: {from: [-0.45, -1, 0.4], zoom: 1.5}, axes: false}
+      items:
+        - {id: V_side_l, type: slice, expr: low.V, unit: V, normal: y, at: [0 mm]}
+        - {id: V_pads_l, type: slice, expr: low.V, unit: V, normal: x, at: [-gap]}
+    - id: against_gap
+      label: "Capacitance against the distance of the pin, upper pad grounded"
+      type: plot1d
+      items:
+        - {id: C_curve, type: tablegraph, table: tbl_g}
+    - id: against_gap_low
+      label: "Capacitance against the distance of the pin, lower pad grounded"
+      type: plot1d
+      items:
+        - {id: C_curve_low, type: tablegraph, table: tbl_gl}
+provenance:
+  values:
+    params.gap: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_pin: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.L_pin: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.z_pin: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.d: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.R: {basis: user, date: 2026-12-28, note: "modelling choice: size of the air"}
+    params.L_back: {basis: user, date: 2026-12-28, note: "modelling choice: size of the air"}
+    params.h_r: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.gas.override.eps_r: {basis: user, date: 2026-12-28, note: "assumption: air as vacuum"}
+assumptions:
+  - {text: "Only the pin and one pad are electrodes. The other pad has no connection and, as a sheet without thickness, is left out; the outer conductor of the connector and its plastic are left out too", paths: [physics.up.bcs, physics.low.bcs]}
+  - {text: "Air everywhere: no chip carries the pads", paths: [materials.gas]}
+  - {text: "No charge on the outer faces of the air. Because so little else is there, the capacitance falls slowly with the distance and depends on the size of the air", paths: [params.R]}
+missing: []
