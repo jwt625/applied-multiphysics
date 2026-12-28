@@ -37,11 +37,11 @@ Simulations the owner has shown in public come first (owner, 2026-12-27):
 |---|---|---|---|
 | P1, P2 | Silicon splitter in both directions; glass disc with two wires | ports driven together, plane-wave directions, absorbing circle | live since 0.2.6 |
 | P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | live since 0.2.11 |
-| P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | both built; port faults and mesh repaired now, then compared again |
-| P7 | Star coupler | shares by averaged flux | built, compared locally; last error set running |
-| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie and slot done, horn error set running; not merged |
-| P11 | Filter with pixel and smoothed shapes | shape import, about 1M unknowns | not started |
-| P12 | Radar cross-section of an own car shape | scattering in 3D | shape approved by the owner; second error set queued |
+| P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | live since 0.2.10 |
+| P7 | Star coupler | shares by averaged flux | live since 0.2.13; compared locally, shares miss (see below) |
+| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie, slot and horn live since 0.2.13; the tapered-slot antenna is not built |
+| P11 | Filter with pixel and smoothed shapes | shape import, about 1M unknowns | merged (PR 66), compared locally; release 0.2.15 |
+| P12 | Radar cross-section of an own car shape | scattering in 3D | live since 0.2.13 |
 
 Later waves: sloped walls and booleans in 3D, driven 3D electromagnetics with ports, point sources, static piezoelectric benders, elastic ports; then open 3D cavities, optics with mechanics in 3D, piezoelectric solids in a fluid, layout import.
 
@@ -60,11 +60,12 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - [x] Convergence plot of mode searches, one curve per wanted mode; the wrong text "solved directly" corrected (PR 47, merged)
 - [x] Release 0.2.12 with the finished parts (live 01:27)
 - [x] Wave 2: phononic shields in lithium niobate (PR 54, merged)
-- [ ] Wave 2: gapped film resonator (PR 61)
+- [x] Wave 2: gapped film resonator (PR 61, live since 0.2.14)
 - [x] Wave 2: folded bender and tilt mirror (PR 48, merged)
-- [ ] Wave 2: fibre with isolating bob (lane solids-b)
-- [ ] P11 filter with pixels and with smoothed outlines (lane rf-filter): built blind, by an agent that has the shapes and no stored result
-- [ ] Wave 3 as far as time and the 2 GB page limit allow
+- [x] Wave 2: fibre with isolating bob (PR 56, live since 0.2.14)
+- [x] P11 filter with pixels and with smoothed outlines (PR 66, merged): built blind, by an agent that has the shapes and no stored result
+- [x] Release 0.2.14 (live 05:42)
+- [ ] Wave 3 as far as time and the 2 GB page limit allow: silicon beam cell done (PR 63, live since 0.2.14); plate in water in its final checks; mirror cell and nanobeam not started; the full millimetre-wave cavity does not fit a page (about 8 GB, estimate)
 
 ## Gaps found by reading the code (abf7d38)
 - elastic, electrostatics, currents, heat: a frequency study is accepted and the static result returned without a note (packages/physics/src/elastic/index.ts:593).
