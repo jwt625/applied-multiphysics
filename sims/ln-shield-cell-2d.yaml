@@ -1,0 +1,139 @@
+# One cell of a grid of lithium niobate blocks on thin links, etched from a 300 nm film with sloped side walls: elastic bands in the
+# plane with the electric field in the crystal and in the air around it. Geometry, crystal cut and wall angle are the author's
+# own design. In the film plane the crystal is not the same along x and y, so the path visits both.
+# Mesh error (own runs 2026-12-28, points G, X, M, Y): limits of three series, element size at the links 0.05 to 0.013 um, two to
+# four layers over the film, elements in the block 0.12 to 0.065 um, added up; the sum is good to about 0.7 %, at worst 2 %. On the mesh of this
+# file the 15 frequencies are 0 to 7 % above that limit, half of them less than 2.1 %, the two lowest waves at M most: they bend
+# the thin links. Edges of the gap: 2.0 % (M) and 1.2 % (G) too high. Three layers and 0.033 um at the links take away about a third of it.
+# Zone centre (own runs 2026-12-28, this mesh): from wavevector 0 to 0.004 pi/a along x 1.641 moves to 1.653 GHz and 3.388 to 3.569 GHz;
+# along y no frequency moves by more than 0.1 %. Constants: with the sets of Warner 1967 and Smith and Welsh 1971 (alternatives in the
+# material file, C and e together) for Ogi 2002 the frequencies at G, X, M and Y move by -0.6 to 1.7 % and by -1.0 to 1.1 %; permittivity and density kept.
+schema: amp-spec/0
+id: ln-shield-cell-2d
+title: Lithium niobate shield cell, bands in the plane
+description: "One period of a square grid of 0.65 um lithium niobate blocks on 50 nm links, etched from a 300 nm film: the walls lean by 15 degrees, so everything is wider at the bottom. Between 1.68 and 2.31 GHz (limit of fine meshes; 1.71 and 2.34 GHz on this one) no wave travels through the film along the path G, X, M, Y, G. Bands along the edge of the zone, and the shapes above and below the gap over three by three cells. The electric potential repeats from cell to cell, as in an endless crystal, so no mean electric field builds up at zero wavevector. In a long wave such a field can exist, and the bands that carry it then lie higher: two of the 15 for waves along x, by 1 and 5 percent. Published sets of lithium niobate constants differ, which moves the frequencies by up to 2 percent, most of them by about 1 percent or less."
+params:
+  a: {value: 0.95, unit: um, description: period along x and y}
+  w_block: {value: 0.65, unit: um, description: width of the block at the upper face}
+  w_link: {value: 0.05, unit: um, description: width of the links at the upper face}
+  t_LN: {value: 0.3, unit: um, description: film thickness}
+  tilt: {value: 15, unit: deg, description: angle of the etched walls from the vertical}
+  t_air: {value: 0.35, unit: um, description: air above and below the film}
+  kx: {value: 1, unit: '1', description: 'wavevector along x over pi/a, for the study at one wavevector'}
+  ky: {value: 0, unit: '1', description: 'wavevector along y over pi/a, for the study at one wavevector'}
+  h: {value: 0.12, unit: um, description: largest mesh element}
+  h_link: {value: 0.05, unit: um, description: mesh element at the links}
+geometry:
+  dim: 3
+  features:
+    - {id: cell, type: rect, settings: {size: [a, a], center: [0 um, 0 um]}}
+    - {id: block, type: rect, settings: {size: [w_block, w_block], center: [0 um, 0 um]}}
+    - {id: link_x, type: rect, settings: {size: [a, w_link], center: [0 um, 0 um]}}
+    - {id: link_y, type: rect, settings: {size: [w_link, a], center: [0 um, 0 um]}}
+    - {id: film, type: union, settings: {inputs: [block, link_x, link_y]}}
+    - {id: gap, type: difference, settings: {base: cell, tools: [film], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -t_LN/2 - t_air
+        layers:
+          - {id: below, thickness: t_air, sketch: [cell], nz: 1}
+          - {id: ln, thickness: t_LN, sketch: [film, gap], nz: 2, slopes: [{of: film, angle: tilt, walls: ['bnd:block.left', 'bnd:block.right', 'bnd:block.top', 'bnd:block.bottom', 'bnd:link_x.top', 'bnd:link_x.bottom', 'bnd:link_y.left', 'bnd:link_y.right']}]}
+          - {id: above, thickness: t_air, sketch: [cell], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:film']}
+  - {id: air, override: {eps_r: 1}, select: ['dom:gap', 'dom:cell']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:film']
+    settings: {model: 3d}
+    bcs:
+      - {id: px, type: periodic, select: ['bnd:cell.left', 'bnd:cell.right', 'bnd:link_x.left', 'bnd:link_x.right'], settings: {k: kx/2}}
+      - {id: py, type: periodic, select: ['bnd:cell.bottom', 'bnd:cell.top', 'bnd:link_y.bottom', 'bnd:link_y.top'], settings: {k: ky/2}}
+  - {id: es, type: electrostatics, select: ['dom:film', 'dom:gap', 'dom:cell']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, -90 deg, -90 deg]}}
+mesh:
+  size: {hmax: h, grading: 0.6}
+  refine:
+    - {select: ['bnd:link_x.top', 'bnd:link_x.bottom', 'bnd:link_y.left', 'bnd:link_y.right'], h: h_link}
+studies:
+  - {id: x_point, type: eigen, physics: [solid, es], settings: {nModes: 15}}
+  - id: path
+    type: bands
+    physics: [solid, es]
+    settings:
+      kPath:
+        - {label: G, k: [0, 0]}
+        - {label: X, k: [0.5, 0]}
+        - {label: M, k: [0.5, 0.5]}
+        - {label: Y, k: [0, 0.5]}
+        - {label: G, k: [0, 0]}
+      interpolate: 4
+      nBands: 15
+results:
+  datasets:
+    - {id: sol_one, type: solution, data: x_point}
+    - {id: sol_path, type: solution, data: path}
+    - {id: cells, type: array, label: three by three cells, data: sol_one, copies: [3, 3]}
+  evaluations:
+    - id: ev_gap
+      data: sol_path
+      steps: first
+      items:
+        - {id: top_7, type: global, expr: solid.fmax_6, unit: GHz, label: highest frequency of band 7}
+        - {id: low_8, type: global, expr: solid.fmin_7, unit: GHz, label: lowest frequency of band 8}
+        - {id: width, type: global, expr: solid.fmin_7 - solid.fmax_6, unit: GHz, label: gap without waves in the film}
+        - {id: ratio, type: global, expr: 2*(solid.fmin_7 - solid.fmax_6)/(solid.fmin_7 + solid.fmax_6), unit: "1", label: width of the gap over its middle}
+  tables:
+    - {id: tbl_gap, from: ev_gap}
+  plots:
+    - id: shape_7
+      type: plot3d
+      label: Band 7 at the X point, movement
+      data: cells
+      steps: 6
+      view: {hide: ['dom:cell', 'dom:gap']}
+      items:
+        - {id: s7, type: surface, expr: solid.normu, unit: nm}
+        - {id: d7, type: deformation, expr: solid.u_re, scale: auto}
+    - id: shape_8
+      type: plot3d
+      label: Band 8 at the X point, movement
+      data: cells
+      steps: 7
+      view: {hide: ['dom:cell', 'dom:gap']}
+      items:
+        - {id: s8, type: surface, expr: solid.normu, unit: nm}
+        - {id: d8, type: deformation, expr: solid.u_re, scale: auto}
+    - id: shape_1
+      type: plot3d
+      label: Band 1 at the X point, movement
+      data: cells
+      steps: 0
+      view: {hide: ['dom:cell', 'dom:gap']}
+      items:
+        - {id: s1, type: surface, expr: solid.normu, unit: nm}
+        - {id: d1, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-28', note: design value of the author}
+    params.w_block: {basis: user, date: '2026-12-28', note: design value of the author}
+    params.w_link: {basis: user, date: '2026-12-28', note: design value of the author}
+    params.t_LN: {basis: user, date: '2026-12-28', note: design value of the author}
+    params.tilt: {basis: user, date: '2026-12-28', note: design value of the author}
+    params.t_air: {basis: user, date: '2026-12-28', note: modelling choice}
+    params.kx: {basis: user, date: '2026-12-28', note: modelling choice}
+    params.ky: {basis: user, date: '2026-12-28', note: modelling choice}
+    params.h: {basis: user, date: '2026-12-28', note: modelling choice; mesh study at the head of this file}
+    params.h_link: {basis: user, date: '2026-12-28', note: modelling choice; mesh study at the head of this file}
+    couplings.pz.settings.euler: {basis: user, date: '2026-12-28', note: "crystal x normal to the film, y along model x, z along model y"}
+    materials.air.override.eps_r: {basis: user, date: '2026-12-28', note: "assumption: air as vacuum (materials/air.yaml eps_r is N/A)"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: '2026-12-28'}
+assumptions:
+  - {text: "Frequencies 0 to 7 percent too high from the mesh, most the lowest waves, against the limit of three series of finer meshes; edges of the gap 2.0 and 1.2 percent", paths: [mesh]}
+  - {text: "Endless plane of equal cells; no loss, the air carries the electric field and no sound", paths: [physics.solid]}
+  - {text: "The walls are plane and meet in sharp edges; etching leaves small radii, which this cell does not have", paths: [geometry]}
+  - {text: "The outer faces of the air box carry no charge", paths: [physics.es]}
+  - {text: "The electric potential repeats from cell to cell; at the zone centre the field has no mean value along the periodic directions, and the bands whose motion polarises the whole cell jump there", paths: [studies]}

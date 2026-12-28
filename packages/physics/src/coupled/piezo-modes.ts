@@ -9,7 +9,7 @@
 import { FRESH } from '@amp/spec/fresh';
 import type { FieldData, Solution } from '@amp/spec/types';
 import { analyze } from '@amp/core/la/sparse';
-import { hermitianEigen, hermitianMul, cdotc, type CVec } from '../common/bloch.ts';
+import { hermitianEigen, hermitianMul, cdotc, type CVec, type HermitianResult } from '../common/bloch.ts';
 import { MODE_MAY_BE_MISSING, eigenCheckNote, markOpen } from '../common/eigen.ts';
 import { modeSearch } from '../common/convergence.ts';
 import { nNodes } from '../common/mesh.ts';
@@ -19,23 +19,70 @@ import { StageTimer, attachMesh, makeSolution, scalar } from '../common/solution
 import { complexShiftInvert, csqrt } from '../wave2d/arnoldi-complex.ts';
 import { jacobiScale, scaleSym } from './assemble.ts';
 import { assembleLayers, layerFrame, layerPatterns } from './layer.ts';
-import { assemblePiezo, type PiezoProblem } from './piezo.ts';
+import { assemblePiezo, type PiezoProblem, type PiezoSystem } from './piezo.ts';
 
 export const PIEZO_WAVES_NORMALIZATION = 'int rho |u|^2 dV = 1 outside absorbing layers (SI numbers, kg m^2; 2D per unit thickness), the largest component real and positive; V scaled with u; time factor exp(+i omega t), u(x + a) = u(x) exp(-i k.a)';
 
+/** The free unknowns of an assembled cell, scaled to a unit diagonal. */
+export function freeSystem(s: PiezoSystem, K: CVec, M: CVec): { free: Uint8Array; R: ReturnType<typeof restrict>; d: Float64Array; cut(A: Float64Array): Float64Array; K: CVec; M: CVec } {
+  const free = Uint8Array.from(s.fixed, (f) => (f ? 0 : 1)), R = restrict(s.pat, K.re, free), d = jacobiScale(R.pat, R.val);
+  const cut = (A: Float64Array): Float64Array => scaleSym(R.pat, restrict(s.pat, A, free).val, d);
+  return { free, R, d, cut, K: { re: cut(K.re), im: cut(K.im) }, M: { re: cut(M.re), im: cut(M.im) } };
+}
+
+/** Shift for a search of the lowest modes, below all of them: fastest wave over the bounding box, as in piezo.ts. */
+export function belowSpectrum(p: PiezoProblem): number {
+  const m = p.mesh, dim = m.dim, nn = nNodes(m);
+  let c2 = 0, diag2 = 0;
+  for (let e = 0; e < p.solid.length; e++) if (p.solid[e]) { const mt = p.mats[p.matOf[e]!]!; for (let i = 0; i < 6; i++) c2 = Math.max(c2, mt.C![i]![i]! / mt.rho); }
+  for (let c = 0; c < dim; c++) { let lo = Infinity, hi = -Infinity; for (let v = 0; v < nn; v++) { const x = m.nodes[dim * v + c]!; lo = Math.min(lo, x); hi = Math.max(hi, x); } diag2 += (hi - lo) ** 2; }
+  return (-0.01 * Math.PI ** 2 * c2) / diag2;
+}
+
+/** Reasons why the list of modes of a Hermitian search is not proved complete. */
+export function openReasons(r: HermitianResult): string[] {
+  const c = eigenCheckNote(r.check);
+  return [...(c ? [c] : []), ...(r.unpaired ? [`${MODE_MAY_BE_MISSING}: ${r.unpaired} of the listed modes came without the partner that every mode has in the solver, so one of several modes of equal frequency may be missing. Try another search frequency or more modes`] : [])];
+}
+
+/** Displacement and potential of one mode in SI units, `energy` = x^H M x of the body. `factor`: what each unknown was multiplied with. */
+export function modeFields(p: PiezoProblem, s: PiezoSystem, of: { free: Uint8Array; index: ArrayLike<number>; d: Float64Array }, x: CVec, energy: number, step: number): { fields: FieldData[]; factor: [number, number] } {
+  const m = p.mesh, dim = m.dim, nn = nNodes(m), nComp = dim + 1, { map, turn } = s, { free, d } = of, fields: FieldData[] = [];
+  const space = cellOrder(m) === 2 ? 'H1P2' as const : 'H1P1' as const, tagU = p.tags ? { physics: p.tags.u } : {}, tagV = p.tags ? { physics: p.tags.V } : {};
+  const at = (v: number, c: number): [number, number] => {
+    const q = map[nComp * v + c]!;
+    if (q < 0 || !free[q]) return [0, 0];
+    const j = of.index[q]!, a = x.re[j]! * d[j]!, b = x.im[j]! * d[j]!, pr = turn ? turn.re[nComp * v + c]! : 1, pi = turn ? turn.im[nComp * v + c]! : 0;
+    return [pr * a - pi * b, pr * b + pi * a];
+  };
+  let big = -1, br = 1, bi = 0;
+  for (let v = 0; v < nn; v++) for (let c = 0; c < dim; c++) { const [a, b] = at(v, c), t = a * a + b * b; if (t > big * (1 + 1e-9)) { big = t; br = a; bi = b; } }
+  const h = Math.hypot(br, bi) || 1, s1 = 1 / Math.sqrt(energy > 0 ? energy : 1), cr = (br / h) * s1, ci = (-bi / h) * s1;
+  const ur = new Float64Array(nn * dim), ui = new Float64Array(nn * dim), un = new Float64Array(nn), Vr = new Float64Array(nn).fill(NaN), Vi = new Float64Array(nn).fill(NaN), Va = new Float64Array(nn).fill(NaN);
+  for (let v = 0; v < nn; v++) {
+    let t = 0;
+    for (let c = 0; c < dim; c++) { const [a, b] = at(v, c), y = a * cr - b * ci, z = a * ci + b * cr; ur[dim * v + c] = y; ui[dim * v + c] = z; t += y * y + z * z; }
+    un[v] = Math.sqrt(t);
+    if (map[nComp * v + dim]! >= 0) { const [a, b] = at(v, dim); Vr[v] = a * cr - b * ci; Vi[v] = a * ci + b * cr; Va[v] = Math.hypot(Vr[v]!, Vi[v]!); }
+  }
+  const put = (name: string, unit: string, components: 1 | 2 | 3, data: Float64Array, tag: object): void => { fields.push({ ...FRESH, name, unit, space, components, data, step, ...tag }); };
+  put('u_re', 'm', dim as 2 | 3, ur, tagU); put('u_im', 'm', dim as 2 | 3, ui, tagU); put('normu', 'm', 1, un, tagU);
+  put('V_re', 'V', 1, Vr, tagV); put('V_im', 'V', 1, Vi, tagV); put('V_abs', 'V', 1, Va, tagV);
+  return { fields, factor: [cr, ci] };
+}
+
 export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { detail: Record<string, unknown> }> {
-  const timer = new StageTimer(), m = p.mesh, dim = m.dim, nn = nNodes(m), nComp = dim + 1, st = p.study as { nModes: number; shiftHz?: number | null };
+  const timer = new StageTimer(), m = p.mesh, dim = m.dim, st = p.study as { nModes: number; shiftHz?: number | null };
   if (p.floating.some((f) => f.branches?.length)) throw new Error('piezo: capacitors and inductors on a terminal are not solved in an eigen study with a wavevector or an absorbing layer; remove them or use a frequency study');
   const L = p.layers;
   if (L && !(st.shiftHz && st.shiftHz > 0)) throw new Error('piezo: an eigen study with an absorbing layer needs the frequency to search near (settings.shift): the strength of the layer belongs to it');
   timer.start('assemble');
-  const s = assemblePiezo(p), { map, pat, K, KI, M, MI, floatDof, ties, turn } = s;
+  const s = assemblePiezo(p), { pat, K, KI, M, MI, floatDof, ties, turn } = s;
   if (L && turn) throw new Error('piezo: an eigen study with an absorbing layer and a wavevector other than 0 is not solved: its matrix is neither symmetric nor Hermitian. Use k = 0, or a frequency study');
   const w = 2 * Math.PI * (st.shiftHz ?? 0), Kr = K.slice(), Ki = KI ? KI.slice() : new Float64Array(pat.nnz), Mr = M.slice(), Mi = MI ? MI.slice() : new Float64Array(pat.nnz), M0 = new Float64Array(pat.nnz);
   if (L) for (const l of assembleLayers(p, turn, layerPatterns(p, s, L), L, layerFrame(p, L, ties?.lattice ?? [], [{ id: 'ground', select: p.ground, V: 0 }, ...p.potentials.map((x) => ({ ...x, V: 0 })), ...p.floating.map((x) => ({ id: x.id, select: x.select }))]), w)) l.on.src.forEach((g, z) => { Kr[g]! += l.Kr[z]!; Ki[g]! += l.Ki[z]!; Mr[g]! += l.Mr[z]!; Mi[g]! += l.Mi[z]!; M0[g]! += l.M0[z]!; });
-  const free = Uint8Array.from(s.fixed, (f) => (f ? 0 : 1)), R = restrict(pat, Kr, free), n = R.pat.n, d = jacobiScale(R.pat, R.val);
-  const cut = (A: Float64Array): Float64Array => scaleSym(R.pat, restrict(pat, A, free).val, d);
-  const A = { re: cut(Kr), im: cut(Ki) }, B = { re: cut(Mr), im: cut(Mi) }, body = { re: cut(M), im: MI ? cut(MI) : new Float64Array(R.pat.nnz) }, inLayer = L ? { re: cut(M0), im: new Float64Array(R.pat.nnz) } : null;
+  const { free, R, d, cut, K: A, M: B } = freeSystem(s, { re: Kr, im: Ki }, { re: Mr, im: Mi }), n = R.pat.n;
+  const body = { re: cut(M), im: MI ? cut(MI) : new Float64Array(R.pat.nnz) }, inLayer = L ? { re: cut(M0), im: new Float64Array(R.pat.nnz) } : null;
   timer.stop('assemble');
   timer.start('solve');
   const notes: string[] = [], open: string[] = [];
@@ -48,21 +95,14 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
     if (r.converged) notes.push('piezo: the list of modes near the search frequency is not proved complete: no count of modes exists with an absorbing layer');
     else { open.push(`${MODE_MAY_BE_MISSING}: the search near the frequency did not converge fully. Ask for fewer modes or search at another frequency`); notes.push(...open); }
   } else {
-    // spectral scale as in piezo.ts
-    let c2 = 0, diag2 = 0;
-    for (let e = 0; e < p.solid.length; e++) if (p.solid[e]) { const mt = p.mats[p.matOf[e]!]!; for (let i = 0; i < 6; i++) c2 = Math.max(c2, mt.C![i]![i]! / mt.rho); }
-    for (let c = 0; c < dim; c++) { let lo = Infinity, hi = -Infinity; for (let v = 0; v < nn; v++) { const x = m.nodes[dim * v + c]!; lo = Math.min(lo, x); hi = Math.max(hi, x); } diag2 += (hi - lo) ** 2; }
-    const r = hermitianEigen({ ...FRESH, pat: R.pat, K: A, M: B, sigma: w > 0 ? w * w : (-0.01 * Math.PI ** 2 * c2) / diag2, want: st.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
+    const r = hermitianEigen({ ...FRESH, pat: R.pat, K: A, M: B, sigma: w > 0 ? w * w : belowSpectrum(p), want: st.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
     lam = r.lambda.map((l) => [l, 0]); vecs = r.vecs; residual = r.residual; iterations = r.applications;
     solver = `Hermitian pencil of one periodic cell, shift-invert block Arnoldi, ${r.factor} (supernodal)`;
-    const c = eigenCheckNote(r.check);
-    if (c) open.push(c);
-    if (r.unpaired) open.push(`${MODE_MAY_BE_MISSING}: ${r.unpaired} of the listed modes came without the partner that every mode has in the solver, so one of several modes of equal frequency may be missing. Try another search frequency or more modes`);
+    open.push(...openReasons(r));
     notes.push(...open);
     r.rounded.forEach((x, i) => { if (x > 1e-2 * Math.abs(r.lambda[i]!)) notes.push(`piezo: rounding limits the frequency of mode ${i + 1}; use a larger wavevector`); });
   }
   timer.stop('solve');
-  const space = cellOrder(m) === 2 ? 'H1P2' as const : 'H1P1' as const, tagU = p.tags ? { physics: p.tags.u } : {}, tagV = p.tags ? { physics: p.tags.V } : {};
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, freqs = new Float64Array(vecs.length);
   vecs.forEach((x, i) => {
     const om = csqrt([lam[i]![0], lam[i]![1]]), f = L ? om[0] / (2 * Math.PI) : hertz(lam[i]![0]);
@@ -70,25 +110,8 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
     scalars[`f_${i}`] = scalar(f, 'Hz');
     const e = cdotc(x, hermitianMul(R.pat, body, x))[0], g = inLayer ? cdotc(x, hermitianMul(R.pat, inLayer, x))[0] : 0;
     if (L) { scalars[`Q_${i}`] = scalar(om[0] / (2 * om[1]), '1'); scalars[`layer_${i}`] = scalar(g / (e + g), '1'); }
-    const at = (v: number, c: number): [number, number] => {
-      const q = map[nComp * v + c]!;
-      if (q < 0 || !free[q]) return [0, 0];
-      const j = R.map[q]!, a = x.re[j]! * d[j]!, b = x.im[j]! * d[j]!, pr = turn ? turn.re[nComp * v + c]! : 1, pi = turn ? turn.im[nComp * v + c]! : 0;
-      return [pr * a - pi * b, pr * b + pi * a];
-    };
-    let big = -1, br = 1, bi = 0;
-    for (let v = 0; v < nn; v++) for (let c = 0; c < dim; c++) { const [a, b] = at(v, c), t = a * a + b * b; if (t > big * (1 + 1e-9)) { big = t; br = a; bi = b; } }
-    const h = Math.hypot(br, bi) || 1, s1 = 1 / Math.sqrt(e > 0 ? e : 1), cr = (br / h) * s1, ci = (-bi / h) * s1;
-    const ur = new Float64Array(nn * dim), ui = new Float64Array(nn * dim), un = new Float64Array(nn), Vr = new Float64Array(nn).fill(NaN), Vi = new Float64Array(nn).fill(NaN), Va = new Float64Array(nn).fill(NaN);
-    for (let v = 0; v < nn; v++) {
-      let t = 0;
-      for (let c = 0; c < dim; c++) { const [a, b] = at(v, c), y = a * cr - b * ci, z = a * ci + b * cr; ur[dim * v + c] = y; ui[dim * v + c] = z; t += y * y + z * z; }
-      un[v] = Math.sqrt(t);
-      if (map[nComp * v + dim]! >= 0) { const [a, b] = at(v, dim); Vr[v] = a * cr - b * ci; Vi[v] = a * ci + b * cr; Va[v] = Math.hypot(Vr[v]!, Vi[v]!); }
-    }
-    const put = (name: string, unit: string, components: 1 | 2 | 3, data: Float64Array, tag: object): void => { fields.push({ ...FRESH, name, unit, space, components, data, step: i, ...tag }); };
-    put('u_re', 'm', dim as 2 | 3, ur, tagU); put('u_im', 'm', dim as 2 | 3, ui, tagU); put('normu', 'm', 1, un, tagU);
-    put('V_re', 'V', 1, Vr, tagV); put('V_im', 'V', 1, Vi, tagV); put('V_abs', 'V', 1, Va, tagV);
+    const shape = modeFields(p, s, { free, index: R.map, d }, x, e, i), [cr, ci] = shape.factor;
+    fields.push(...shape.fields);
     p.floating.forEach((q, j) => { const a = x.re[R.map[floatDof[j]!]!]! * d[R.map[floatDof[j]!]!]!, b = x.im[R.map[floatDof[j]!]!]! * d[R.map[floatDof[j]!]!]!; scalars[`V_${q.id}_re_${i}`] = scalar(a * cr - b * ci, 'V'); scalars[`V_${q.id}_im_${i}`] = scalar(a * ci + b * cr, 'V'); });
   });
   if (ties) ['x', 'y', 'z'].slice(0, dim).forEach((c, i) => { scalars[`k${c}`] = scalar(ties.k[i]!, '1/m'); });
