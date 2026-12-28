@@ -36,17 +36,15 @@ export function gmres(op, pc, br, bi, { rtol = 1e-10, maxIter = 300, restart = 4
   const history = [];
   if (bn === 0) return { re: xr, im: xi, iterations: 0, relres: 0, converged: true, history };
   const m = restart;
-  // Krylov basis (m + 1 complex vectors): reused from work when the sizes match
+  // Krylov basis (up to m + 1 complex vectors, made when they are reached): reused from work when the sizes match
   if (work && !(work.n === n && work.m === m)) Object.assign(work, { n, m, Vr: null, Vi: null });
   let Vr = work?.Vr,
     Vi = work?.Vi;
   if (!Vr) {
     Vr = [];
     Vi = [];
-    for (let j = 0; j <= m; j++) {
-      Vr.push(new Float64Array(n));
-      Vi.push(new Float64Array(n));
-    }
+    Vr.push(new Float64Array(n));
+    Vi.push(new Float64Array(n));
     if (work) Object.assign(work, { Vr, Vi });
   }
   const Hr = new Float64Array((m + 1) * m),
@@ -109,6 +107,8 @@ export function gmres(op, pc, br, bi, { rtol = 1e-10, maxIter = 300, restart = 4
       const h = norm2(wr, wi);
       Hr[(j + 1) * m + j] = h;
       Hi[(j + 1) * m + j] = 0;
+      Vr[j + 1] ??= new Float64Array(n);
+      Vi[j + 1] ??= new Float64Array(n);
       if (h > 0)
         for (let k = 0; k < n; k++) {
           Vr[j + 1][k] = wr[k] / h;

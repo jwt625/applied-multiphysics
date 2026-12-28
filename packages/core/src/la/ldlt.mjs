@@ -439,7 +439,6 @@ export class SupernodalLDLT {
     this.D = new Float64Array(sym.n);
     this.F = null;
     this.rel = new Int32Array(sym.n);
-    this.stack = new Float64Array(1024);
     this.stackDim = new Int32Array(sym.nsuper);
     this.nnzL = sym.nnzL;
     this.nNeg = 0;
@@ -454,7 +453,7 @@ export class SupernodalLDLT {
     const wk = resolveRealKernel(this.factorKind, this.sym.maxFront);
     this.kernel = wk ? 'wasm' : 'blocked';
     const F = wk ? wk.H : (this.F ??= new Float64Array(this.sym.maxFront * this.sym.maxFront));
-    let stack = this.stack;
+    const stack = new Float64Array(updateStackSize(this.sym));
     const tau = pivotTol * diagScale(this.sym, (p) => Math.abs(values[p]));
     let nNeg = 0, nPert = 0, top = 0;
     const stackPos = [];
@@ -539,12 +538,6 @@ export class SupernodalLDLT {
       stackDim[s] = mu;
       if (mu > 0) {
         const need = top + mu * mu;
-        if (need > stack.length) {
-          const bigger = new Float64Array(Math.max(need, 2 * stack.length));
-          bigger.set(stack.subarray(0, top));
-          stack = bigger;
-          this.stack = stack;
-        }
         for (let b = 0; b < mu; b++) {
           const src = (nc + b) * m + nc, dst = top + b * mu;
           for (let a = b; a < mu; a++) stack[dst + a] = F[src + a];
@@ -644,6 +637,23 @@ export class SupernodalLDLT {
 }
 SupernodalLDLT.prototype.solveRefined = LDLT.prototype.solveRefined;
 
+/**
+ * Doubles the stack of update matrices holds at most during a factorisation (mu x mu per supernode, those of its children
+ * taken off before): allocated once at its size, and only while the factor is computed.
+ */
+export function updateStackSize(sym) {
+  const { nsuper, superStart, Sp, childHead, childNext } = sym, at = new Float64Array(nsuper);
+  let top = 0, max = 0;
+  for (let s = 0; s < nsuper; s++) {
+    for (let ch = childHead[s]; ch !== -1; ch = childNext[ch]) top = at[ch];
+    at[s] = top;
+    const mu = Sp[s + 1] - Sp[s] - (superStart[s + 1] - superStart[s]);
+    top += mu * mu;
+    if (top > max) max = top;
+  }
+  return max;
+}
+
 /** Complex-symmetric multifrontal LDL^T (A = A^T, complex, no conjugation) on a sparse.mjs `analyze` structure. */
 export class ComplexSupernodalLDLT {
   constructor(sym) {
@@ -659,8 +669,6 @@ export class ComplexSupernodalLDLT {
     this.Fr = new Float64Array(sym.maxFront * sym.maxFront);
     this.Fi = new Float64Array(sym.maxFront * sym.maxFront);
     this.rel = new Int32Array(sym.n);
-    this.sr = new Float64Array(1024);
-    this.si = new Float64Array(1024);
     this.stackDim = new Int32Array(sym.nsuper);
     this.nPerturbed = 0;
   }
@@ -669,7 +677,7 @@ export class ComplexSupernodalLDLT {
     const t0 = performance.now();
     const { nsuper, superStart, Sp, Si, Lxp, lowerP, lowerI, lowerSrc, childHead, childNext } = this.sym;
     const { Lr, Li, Dr, Di, Fr, Fi, rel, stackDim } = this;
-    let sr = this.sr, si = this.si;
+    const size = updateStackSize(this.sym), sr = new Float64Array(size), si = new Float64Array(size);
     const tau = pivotTol * diagScale(this.sym, (p) => Math.hypot(re[p], im[p]));
     let nPert = 0, top = 0;
     const stackPos = [];
@@ -752,14 +760,6 @@ export class ComplexSupernodalLDLT {
       stackDim[s] = mu;
       if (mu > 0) {
         const need = top + mu * mu;
-        if (need > sr.length) {
-          const len = Math.max(need, 2 * sr.length);
-          const br = new Float64Array(len), bi = new Float64Array(len);
-          br.set(sr.subarray(0, top));
-          bi.set(si.subarray(0, top));
-          sr = this.sr = br;
-          si = this.si = bi;
-        }
         for (let b = 0; b < mu; b++) {
           const src = (nc + b) * m + nc, dst = top + b * mu;
           for (let a = b; a < mu; a++) {
