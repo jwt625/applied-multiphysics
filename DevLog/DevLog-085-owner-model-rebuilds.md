@@ -49,16 +49,16 @@ Later waves: sloped walls and booleans in 3D, driven 3D electromagnetics with po
 The owner asked to carry the scoped work as far as possible, to merge when CI is green, and to release when enough has gathered. No access to the network drive: the inputs of all remaining models are in the local inventory; a comparison that needs a result file from the drive waits.
 
 - [x] Smooth 3D slices, both values at material boundaries, One period (PR 41, merged)
-- [ ] Play views (PR 40): slow tests, main merged in, then merge
+- [x] Play views (PR 40, merged)
 - [ ] Landing pictures that open and solve as shown, solver steps in the tree, missing saved plots
 - [ ] 3D wave models: bow-tie, slot, horn, star coupler, own car shape
-- [ ] Mesh sizes of the five cases with growing changes, root finder for the order
-- [ ] A line plot opened before the first Compute is replaced by the field: repair
+- [x] Mesh sizes of the five cases with growing changes, root finder for the order (PR 42, merged): AC-01 and WO-05 pass again, RF-62 stays a miss
+- [x] A line plot opened before the first Compute is replaced by the field: repaired (PR 43, merged)
 - [ ] Convergence plot of mode searches, one curve per wanted mode; the text "solved directly" after a mode search is wrong
 - [ ] Release 0.2.12 with the finished parts
 - [ ] Wave 2: phononic shields in lithium niobate, gapped film resonator (lane solids-a)
 - [ ] Wave 2: bender and tilt mirror, fibre with isolating bob (lane solids-b)
-- [ ] P11 filter with pixels, after the 3D wave models are merged: engine part and scoping only. The exact pixel pattern is not in the local inventory, only on the network drive; needs the owner's yes. Built by an agent that has not seen the stored spectrum
+- [ ] P11 filter with pixels and with smoothed outlines (lane rf-filter): built blind, by an agent that has the shapes and no stored result
 - [ ] Wave 3 as far as time and the 2 GB page limit allow
 
 ## Gaps found by reading the code (abf7d38)
@@ -77,6 +77,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-27 15:31 PST: releases are bundled from now on. The site is built from the branch `release` only, which moves when a merge raises the version; merges to `main` wait under "Unreleased" in the changelog. Cloudflare is set accordingly (production branch `release`, no previews).
 - 2026-12-28 00:08 PST: 0.2.11 is live. Live check by the coordinator: landing 190 of 190 at 1440 and 390 px; wave-machine-meander and nafems-t2 solve; microstrip-pair-to-wr10, spectrum, has the S parameters in front from its first point; egg-in-changing-water animates; the header stays 33 px high; no page errors. It was merged before CI had finished the check `steady`, which passed afterwards in PR 39.
 - 2026-12-28 00:31 PST: work of the night started with six lanes. The inputs file of the filter also held stored results and one build agent read them; results and inputs are now in separate files, and the filter goes to another agent.
+- 2026-12-28 00:42 PST: the owner approved a read-only copy of 66 model files and the exported pictures for the remaining comparisons, a few at a time, local copies removed by explicit name afterwards. First batch copied, all hashes equal.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
