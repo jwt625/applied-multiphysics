@@ -83,7 +83,7 @@
 	<div class="ps">
 		{#each plots as p (p.kind)}
 			<section aria-label={KIND_TITLE[p.kind]}>
-				<LinePlot series={p.series} xLabel={p.x} yLabel={p.y} range={p.range} live={s.status === 'solving'} empty="No iteration yet" logY intX={p.count} yTop toggles={false} legend ariaLabel={`${KIND_TITLE[p.kind]}: ${p.y}`} />
+				<LinePlot series={p.series} xLabel={p.x} yLabel={p.y} range={p.range} live={s.status === 'solving'} viewKey={String(s.startSeq)} empty="No iteration yet" logY intX={p.count} yTop toggles={false} legend ariaLabel={`${KIND_TITLE[p.kind]}: ${p.y}`} />
 			</section>
 		{/each}
 	</div>
