@@ -72,6 +72,20 @@ export function toHcurlMesh(m: Mesh, curvedTol = 1e-9): HcurlMesh {
   };
 }
 
+/**
+ * Values at the nodes of each cell, 3 per node, brought in place from the order of the solver (sorted vertices) to that of
+ * `mesh.cells.conn`, in which `FieldData.elementNodal` is read. Once per array: a second call would mix them up.
+ */
+export function inCellOrder(m: Mesh, hm: HcurlMesh, ...arrays: Float64Array[]): void {
+  const k = NPC[m.cells.type], own = hm.geo10 ?? hm.tets, conn = m.cells.conn, from = new Int32Array(k), was = new Float64Array(3 * k);
+  for (let t = 0; t < hm.nTets; t++) {
+    let same = true;
+    for (let a = 0; a < k; a++) { const v = conn[k * t + a]!; let b = 0; while (own[k * t + b] !== v) b++; from[a] = b; if (a !== b) same = false; }
+    if (same) continue;
+    for (const x of arrays) { was.set(x.subarray(3 * k * t, 3 * k * (t + 1))); for (let a = 0; a < k; a++) for (let d = 0; d < 3; d++) x[3 * (k * t + a) + d] = was[3 * from[a]! + d]!; }
+  }
+}
+
 // ------------------------------------------------------------------------------------------ curved element tables
 
 export interface RefTables { nq: number; nb: number; w: Float64Array; Nref: Float64Array; Cref: Float64Array; dN: Float64Array }
