@@ -58,9 +58,10 @@ mesh:
     - {select: ['bnd:pad.left', 'bnd:pad.right', 'bnd:pad.top'], h: h_r}
 studies:
   - {id: s, type: stationary, label: "one distance", physics: [es], settings: {solver: auto}}
-  - {id: over_p, type: parametric, label: "6 distances", physics: [es], settings: {study: s, sweep: [{param: p, values: [70 um, 100 um, 150 um, 200 um, 400 um, 800 um]}]}}
+  - {id: s_p, type: stationary, label: "one point of the 6 distances", physics: [es], settings: {solver: auto}}
+  - {id: over_p, type: parametric, label: "6 distances", physics: [es], settings: {study: s_p, sweep: [{param: p, values: [70 um, 100 um, 150 um, 200 um, 400 um, 800 um]}]}}
 views:
-  geometry: {camera: {from: [0.7, -1.2, 0.9]}, rest: outline}
+  geometry: {camera: {from: [0.7, -1.2, 0.9], zoom: 1.8}, base: none, show: ['dom:st.s1', 'dom:st.s2', 'dom:st.s3', 'dom:st.s4', 'dom:st.s5', 'bnd:pad.gap.top'], rest: outline}
 results:
   datasets:
     - {id: sol, type: solution, data: s}
@@ -85,7 +86,7 @@ results:
       label: "Potential at 1 V between the pads: surface of the silicon and a cut through both pads"
       type: plot3d
       data: whole
-      view: {camera: {from: [0.35, -1, 0.75], zoom: 2.4}, axes: false}
+      view: {camera: {from: [0.35, -1, 0.75], zoom: 4.5, at: [0.5, 0.5, 0.35]}, axes: false}
       items:
         - {id: V_top, type: slice, expr: es.V/2, unit: V, normal: z, at: [0 um], colormap: balance}
         - {id: V_cut, type: slice, expr: es.V/2, unit: V, normal: y, at: [0 um], colormap: balance}

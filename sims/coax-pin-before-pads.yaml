@@ -66,10 +66,12 @@ mesh:
 studies:
   - {id: s, type: stationary, label: "one distance, upper pad grounded", physics: [up], settings: {solver: auto}}
   - {id: s_low, type: stationary, label: "one distance, lower pad grounded", physics: [low], settings: {solver: auto}}
-  - {id: over_gap, type: parametric, label: "7 distances, upper pad", physics: [up], settings: {study: s, sweep: [{param: gap, range: {start: 0.5 mm, stop: 3.5 mm, n: 7}}]}}
-  - {id: over_gap_low, type: parametric, label: "7 distances, lower pad", physics: [low], settings: {study: s_low, sweep: [{param: gap, range: {start: 0.5 mm, stop: 3.5 mm, n: 7}}]}}
+  - {id: s_g, type: stationary, label: "one point of the 7 distances, upper pad", physics: [up], settings: {solver: auto}}
+  - {id: over_gap, type: parametric, label: "7 distances, upper pad", physics: [up], settings: {study: s_g, sweep: [{param: gap, range: {start: 0.5 mm, stop: 3.5 mm, n: 7}}]}}
+  - {id: s_gl, type: stationary, label: "one point of the 7 distances, lower pad", physics: [low], settings: {solver: auto}}
+  - {id: over_gap_low, type: parametric, label: "7 distances, lower pad", physics: [low], settings: {study: s_gl, sweep: [{param: gap, range: {start: 0.5 mm, stop: 3.5 mm, n: 7}}]}}
 views:
-  geometry: {camera: {from: [-1, -1, 0.6]}, show: ['dom:pin.p1', 'dom:pin.p2'], rest: outline}
+  geometry: {camera: {from: [-1, -1, 0.6], zoom: 2}, base: none, show: ['dom:pin.p1', 'dom:pin.p2', 'bnd:upper.b1.top', 'bnd:lower.b1.top'], rest: outline}
 results:
   datasets:
     - {id: sol, type: solution, data: s}

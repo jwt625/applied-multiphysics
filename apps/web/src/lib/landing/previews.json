@@ -417,6 +417,21 @@
    "solveMs": 156,
    "plot": "V_map"
   },
+  "coax-pin-before-pads": {
+   "hash": "037ee7f581971ed0a4cd41aed68b5489e80e88ef7b1cc784892ecdb48f93dbf6",
+   "materials": "",
+   "engine": "0c5d93c0f46c",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coax-pin-before-pads-geom.webp",
+    "mesh": "coax-pin-before-pads-mesh.webp",
+    "result": "coax-pin-before-pads-result.webp"
+   },
+   "status": "solved",
+   "cells": 104550,
+   "solveMs": 42704,
+   "plot": "potential"
+  },
   "coax-to-round-flat-guide": {
    "hash": "f8c26e508cb8add45dd3860cdf7526125d3e0c810abcc1709be55ae5145f0e93",
    "materials": "",
@@ -1952,6 +1967,21 @@
    "plot": "uptake",
    "line": true
   },
+  "pads-above-silicon-chip": {
+   "hash": "0e54ddbc6050a2cb1de01d2e528d52db10f3e8a50b0c2baebf5c079ea708f8e8",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "0c5d93c0f46c",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "pads-above-silicon-chip-geom.webp",
+    "mesh": "pads-above-silicon-chip-mesh.webp",
+    "result": "pads-above-silicon-chip-result.webp"
+   },
+   "status": "solved",
+   "cells": 70920,
+   "solveMs": 34297,
+   "plot": "potential"
+  },
   "pancake-absorber-stack": {
    "hash": "07a1561cf09c4af11da20aa2119dcb94c7f3fcefdd201d5614ea3c559af9e74a",
    "materials": "",
@@ -2219,6 +2249,21 @@
    "cells": 925,
    "solveMs": 1600,
    "plot": "T_map"
+  },
+  "probe-pads-on-silicon": {
+   "hash": "c872013381ae5e0164dfc037e0535799c9dec720e6635fd31d946d02bbb656bc",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "0c5d93c0f46c",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "probe-pads-on-silicon-geom.webp",
+    "mesh": "probe-pads-on-silicon-mesh.webp",
+    "result": "probe-pads-on-silicon-result.webp"
+   },
+   "status": "solved",
+   "cells": 83424,
+   "solveMs": 33915,
+   "plot": "potential"
   },
   "pzt4-cube": {
    "hash": "0076455e8743778069d5b4305964e976a4b29a955dfaf80e47fdfe434e40586a",
