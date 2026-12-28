@@ -1,0 +1,93 @@
+# Round current loop beside a straight line of 0.7 mm in the same plane: mutual inductance against the radius of the loop, by the field of the loop alone.
+# Dimensions are the author's own design values. The loop is axisymmetric; the line is laid through the field of the turned solution afterwards.
+# Check (own runs 2026-12-28): on radii of 50 to 150 um the result agrees with the integral of the closed formula for a circle to 0.02 %.
+schema: amp-spec/0
+id: loop-beside-line
+title: Current loop beside a line
+description: "A round loop carries 1 A; a straight line of 0.7 mm runs past it in the same plane, 20 um from its rim. The flux that the loop gives to the line, counted along its length, is the mutual inductance: 26 pH for a loop of 50 um radius, 65 pH for 100 um and 104 pH for 150 um. Only the loop is solved, as a body of revolution; the line is laid through the turned field."
+params:
+  rl: {value: 100, unit: um, range: [50, 150], description: "radius of the loop"}
+  g: {value: 20, unit: um, description: "gap between loop and line"}
+  len: {value: 700, unit: um, description: "length of the line"}
+  s: {value: "rl + g", description: "distance of the line from the centre of the loop"}
+  I: {value: 1, unit: A, description: "current of the loop"}
+  rw: {value: 1, unit: um, description: "radius of the wire of the loop"}
+  Rb: {value: 20, unit: mm, description: "distance to the end of the space"}
+  hn: {value: 5, unit: um, description: "cell size around loop and line"}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: bx, type: rect, settings: {size: [Rb, 2*Rb], center: [Rb/2, 0 um]}}
+    - {id: far, type: circle, settings: {center: [0 um, 0 um], radius: Rb}}
+    - {id: half, type: intersection, settings: {inputs: [bx, far]}}
+    - {id: near, type: rect, settings: {size: [400 um, 40 um], center: [200 um, 0 um]}}
+    - {id: wire, type: circle, settings: {center: [rl, 0 um], radius: rw}}
+    - {id: strip, type: difference, settings: {base: near, tools: [wire], keepTools: true}}
+    - {id: space, type: difference, settings: {base: half, tools: [strip, wire], keepTools: true}}
+materials:
+  - {id: vacuum, override: {mu_r: 1}, select: ['dom:space', 'dom:strip', 'dom:wire']}
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ['dom:space', 'dom:strip', 'dom:wire']
+    bcs:
+      - {id: loop, type: coil-current, label: "Loop", select: ['dom:wire'], settings: {turns: 1, current: I}}
+      - {id: outer, type: magnetic-insulation, label: "End of the space", select: ['bnd:far.edge']}
+mesh:
+  size: {hmax: Rb/6, grading: 0.25}
+  refine:
+    - {select: ['dom:strip'], h: hn}
+    - {select: ['dom:wire'], h: rw/3}
+studies:
+  - {id: std, type: stationary, label: "One radius", physics: [mf]}
+  - id: radii
+    type: parametric
+    label: "Radius of the loop"
+    physics: [mf]
+    settings:
+      study: std
+      sweep:
+        - {param: rl, values: [50 um, 60 um, 70 um, 80 um, 90 um, 100 um, 110 um, 120 um, 130 um, 140 um, 150 um]}
+views:
+  geometry: {camera: {at: [0.0055, 0.5], zoom: 90}}
+  mesh: {camera: {at: [0.0055, 0.5], zoom: 90}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: sol_r, type: solution, data: radii}
+    - {id: turned, type: revolve, label: "Field around the loop", data: sol, sweep: 360 deg, layers: 96}
+    - {id: turned_r, type: revolve, label: "Field around the loop", data: sol_r, sweep: 360 deg, layers: 96}
+    - {id: line, type: cutline, label: "The line", data: turned, from: [s, -len/2, 0 um], to: [s, len/2, 0 um], n: 401}
+    - {id: line_r, type: cutline, label: "The line", data: turned_r, from: [s, -len/2, 0 um], to: [s, len/2, 0 um], n: 401}
+  evaluations:
+    - id: ev
+      data: line
+      items:
+        - {id: M, type: integral, expr: "mf.A_phi*x/sqrt(x^2 + y^2)/I", unit: pH, label: "mutual inductance"}
+    - id: ev_r
+      data: line_r
+      items:
+        - {id: M_r, type: integral, expr: "mf.A_phi*x/sqrt(x^2 + y^2)/I", unit: pH, label: "mutual inductance"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_r, from: ev_r}
+  plots:
+    - id: M_plot
+      type: plot1d
+      label: "Mutual inductance against radius"
+      items:
+        - {id: M_curve, type: tablegraph, table: tbl_r}
+provenance:
+  values:
+    params.rl: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.g: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.len: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.I: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.rw: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.Rb: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.hn: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    materials.vacuum.override.mu_r: {basis: user, date: 2026-12-28, note: "vacuum"}
+assumptions:
+  - {text: "The line is open, so its share of a closed circuit depends on how the potential is counted. Here the potential has no divergence and vanishes far away; the current that closes the circuit elsewhere is left out", paths: [results.evaluations.ev]}
+  - {text: "Loop and line lie in free space: no substrate and no other metal", paths: [materials.vacuum]}

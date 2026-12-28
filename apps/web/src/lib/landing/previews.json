@@ -1523,6 +1523,22 @@
    "solveMs": 2794,
    "plot": "tilt_height"
   },
+  "loop-beside-line": {
+   "hash": "20ecadb42a4f1b2bbaed04eb9099da52e93682cdd37065268afbdb5e3fbd8e07",
+   "materials": "",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "loop-beside-line-geom.webp",
+    "mesh": "loop-beside-line-mesh.webp",
+    "result": "loop-beside-line-result.webp"
+   },
+   "status": "solved",
+   "cells": 9602,
+   "solveMs": 1373,
+   "plot": "M_plot",
+   "line": true
+  },
   "loop-gap-resonator": {
    "hash": "b968beac12d9247650da6e10446ac6ab57d1b1b57f0cbba46cfe81d6341c9e42",
    "materials": "",
@@ -1553,6 +1569,21 @@
    "solveMs": 1337,
    "plot": "output",
    "line": true
+  },
+  "magnetic-hose": {
+   "hash": "049c3585b5adf7973b563faf686f39b07be50f14e0b838960a6aa8a370c87ed8",
+   "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "magnetic-hose-geom.webp",
+    "mesh": "magnetic-hose-mesh.webp",
+    "result": "magnetic-hose-result.webp"
+   },
+   "status": "solved",
+   "cells": 23632,
+   "solveMs": 783,
+   "plot": "map"
   },
   "meep-ring": {
    "hash": "2125d822d9aab8bbde7b6d86329a180cb6dfae59cffc9a1165c5c6e0b3a65eaf",
@@ -2415,6 +2446,21 @@
    "solveMs": 385,
    "plot": "T_line",
    "line": true
+  },
+  "shield-can-three-rings": {
+   "hash": "e6c5a8971d4f8a1c6c0f6108fafee14bf4eb912c8506e23664781c74901f7ba8",
+   "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "shield-can-three-rings-geom.webp",
+    "mesh": "shield-can-three-rings-mesh.webp",
+    "result": "shield-can-three-rings-result.webp"
+   },
+   "status": "solved",
+   "cells": 17582,
+   "solveMs": 745,
+   "plot": "map"
   },
   "si-dc-supermodes": {
    "hash": "c5bb72e618593b7c5f07808ac41158b7df2dd4c1427712e05a2823e7263bcd3f",

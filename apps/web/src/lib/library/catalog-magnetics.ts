@@ -6,6 +6,15 @@ import type { CatalogEntry } from './catalog';
 const RUN = { date: '2026-12-26', via: 'harness' } as const;
 
 export const CATALOG_MAGNETICS: CatalogEntry[] = [
+	{ id: 'loop-beside-line', title: 'Current loop beside a line', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'mutual inductance against the formula for the field of a circle; two meshes; no evaluation case' },
+		tags: ['mutual inductance', 'vector potential', 'loop', 'flux line', 'author model inputs'] },
+	{ id: 'magnetic-hose', title: 'Magnetic hose', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'ring without tubes against Biot-Savart; flux through the bore constant for ideal walls; four meshes; no evaluation case' },
+		tags: ['magnetic hose', 'superconductor', 'permeability', 'field guide', 'metamaterial', 'author model inputs'] },
+	{ id: 'shield-can-three-rings', title: 'Magnetic shield can', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'rings in free space against Biot-Savart; decay inside the can against the lowest wave of a tube; four meshes; no evaluation case' },
+		tags: ['magnetic shielding', 'permeability', 'coil', 'field lines', 'author model inputs'] },
 	{ id: 'coil-current-crowding', title: 'Copper coil, current crowding against frequency', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: [], evalClass: [],
 		ref: { status: 'not-run', note: 'example with example dimensions; the solver is checked against exact solutions of a round wire, two parallel wires and foil turns' },
 		tags: ['skin effect', 'proximity effect', 'eddy currents', 'coil', 'AC resistance'] },
