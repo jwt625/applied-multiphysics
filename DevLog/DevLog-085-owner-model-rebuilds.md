@@ -36,14 +36,30 @@ Simulations the owner has shown in public come first (owner, 2026-12-27):
 | # | Model | Engine work | State |
 |---|---|---|---|
 | P1, P2 | Silicon splitter in both directions; glass disc with two wires | ports driven together, plane-wave directions, absorbing circle | live since 0.2.6 |
-| P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | built, compared locally; the mode search can drop modes, repair running; stays free, without a tie to ground (owner, 2026-12-27) |
+| P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | live since 0.2.11 |
 | P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | both built; port faults and mesh repaired now, then compared again |
-| P7 | Star coupler | none expected | not started |
-| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | engine audited, faults being repaired; models follow |
+| P7 | Star coupler | shares by averaged flux | built, compared locally; last error set running |
+| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie and slot done, horn error set running; not merged |
 | P11 | Filter with pixel and smoothed shapes | shape import, about 1M unknowns | not started |
-| P12 | Radar cross-section of an own car shape | scattering in 3D | not started |
+| P12 | Radar cross-section of an own car shape | scattering in 3D | shape approved by the owner; second error set queued |
 
 Later waves: sloped walls and booleans in 3D, driven 3D electromagnetics with ports, point sources, static piezoelectric benders, elastic ports; then open 3D cavities, optics with mechanics in 3D, piezoelectric solids in a fluid, layout import.
+
+## Night plan, 2026-12-28 (written 2026-12-28 00:29 PST)
+The owner asked to carry the scoped work as far as possible, to merge when CI is green, and to release when enough has gathered. No access to the network drive: the inputs of all remaining models are in the local inventory; a comparison that needs a result file from the drive waits.
+
+- [x] Smooth 3D slices, both values at material boundaries, One period (PR 41, merged)
+- [ ] Play views (PR 40): slow tests, main merged in, then merge
+- [ ] Landing pictures that open and solve as shown, solver steps in the tree, missing saved plots
+- [ ] 3D wave models: bow-tie, slot, horn, star coupler, own car shape
+- [ ] Mesh sizes of the five cases with growing changes, root finder for the order
+- [ ] A line plot opened before the first Compute is replaced by the field: repair
+- [ ] Convergence plot of mode searches, one curve per wanted mode; the text "solved directly" after a mode search is wrong
+- [ ] Release 0.2.12 with the finished parts
+- [ ] Wave 2: phononic shields in lithium niobate, gapped film resonator (lane solids-a)
+- [ ] Wave 2: bender and tilt mirror, fibre with isolating bob (lane solids-b)
+- [ ] P11 filter with pixels, after the 3D wave models are merged
+- [ ] Wave 3 as far as time and the 2 GB page limit allow
 
 ## Gaps found by reading the code (abf7d38)
 - elastic, electrostatics, currents, heat: a frequency study is accepted and the static result returned without a note (packages/physics/src/elastic/index.ts:593).
