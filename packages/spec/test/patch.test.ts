@@ -67,3 +67,13 @@ test('inverse of a move into an earlier array slot is RFC-legal (gate regression
   assert.deepEqual(next, { f: [[1, 2], {}, { s: [3] }] });
   assert.deepEqual(applyPatch(next, invertPatch(d, p)).doc, d);
 });
+
+test('a member moved to a free name of the same object keeps its place, and back', () => {
+  const d = { params: { a: 1, b: 2, c: 3 } }, p: JsonPatchOp[] = [{ op: 'move', from: '/params/b', path: '/params/w' }];
+  const next = applyPatch(d, p).doc as typeof d;
+  assert.deepEqual(Object.keys(next.params), ['a', 'w', 'c']);
+  const inv = invertPatch(d, p);
+  assert.deepEqual(Object.keys((applyPatch(next, inv).doc as typeof d).params), ['a', 'b', 'c']);
+  // the old name was taken again in the meantime
+  assert.throws(() => applyPatch({ params: { ...next.params, b: 9 } }, inv), /absent/);
+});

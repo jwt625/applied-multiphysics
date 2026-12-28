@@ -20,5 +20,7 @@ export function setIn(text: string, path: string | PathKey[], value: unknown): s
 export function deleteIn(text: string, path: string | PathKey[], opts?: { prune?: boolean }): string;
 export function insertIn(text: string, path: string | PathKey[], index: number, value: unknown): string;
 export function applyOverrides(text: string, overrides: [string | PathKey[], unknown][]): string;
+/** The key at `path` gets the name `to` and keeps its place. */
+export function renameIn(text: string, path: string | PathKey[], to: string): string;
 /** Counters: verified source splices vs document-printer fallbacks. */
 export const stats: { splice: number; fallback: number };

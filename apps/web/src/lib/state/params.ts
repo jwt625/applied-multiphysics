@@ -16,7 +16,7 @@ export interface ParamView {
 	description: string;
 }
 
-type Def = number | string | { value: number | string; unit?: string; range?: [number, number]; description?: string };
+type Def = number | string | { value?: number | string; unit?: string; range?: [number, number]; description?: string };
 
 function numeric(d: Def): { value: number | null; unit: string; expr: string | null; pointer: (k: string) => string } {
 	if (typeof d === 'number') return { value: d, unit: '', expr: null, pointer: (k) => `/params/${k}` };
@@ -26,7 +26,7 @@ function numeric(d: Def): { value: number | null; unit: string; expr: string | n
 		return { value: null, unit: '', expr: d, pointer: (k) => `/params/${k}` };
 	}
 	if (typeof d.value === 'number') return { value: d.value, unit: d.unit ?? '', expr: null, pointer: (k) => `/params/${k}/value` };
-	return { value: null, unit: d.unit ?? '', expr: String(d.value), pointer: (k) => `/params/${k}/value` };
+	return { value: null, unit: d.unit ?? '', expr: d.value === undefined ? null : d.value, pointer: (k) => `/params/${k}/value` };
 }
 
 export function paramViews(params: Record<string, Def> | undefined, original: Record<string, Def> | undefined): ParamView[] {
@@ -46,6 +46,39 @@ export function paramValue(p: ParamView, v: number): unknown {
 	if (p.pointer.endsWith('/value')) return v;
 	if (p.unit === '1') return String(v);
 	return p.unit ? `${v} ${p.unit}` : v;
+}
+
+/** The whole definition of a param after `text` was typed for its value: a number in its unit, "5 mm", or a formula. */
+export function paramFromText(def: unknown, text: string): unknown {
+	const t = text.trim(), o = typeof def === 'object' && def !== null ? (def as { value?: unknown; unit?: string; range?: unknown }) : null;
+	const c = classifyString(t), n = Number(t);
+	const own = o ? o.unit : typeof def === 'string' ? ((x) => (x.kind === 'literal' && x.unit !== '1' ? x.unit : undefined))(classifyString(def)) : undefined;
+	const bare = t !== '' && Number.isFinite(n);
+	if (!o || !Object.keys(o).length) return bare ? (own ? `${t} ${own}` : typeof def === 'string' ? t : n) : t;
+	const { value: _v, unit: _u, range, ...rest } = o;
+	if (t === '') return rest;
+	if (bare) return { ...o, value: n };
+	// a range is in the unit of the value, and a formula has none
+	if (c.kind === 'literal') return { value: c.value, unit: c.unit, ...(range !== undefined && c.unit === own ? { range } : {}), ...rest };
+	return { value: t, ...rest };
+}
+
+/** The definition after another unit was typed: the number stays, "5 mm" becomes "5 um". A formula has no unit of its own. */
+export function paramUnit(def: unknown, unit: string): unknown {
+	const u = unit.trim(), c = typeof def === 'string' ? classifyString(def) : null;
+	if (typeof def === 'number') return u ? `${def} ${u}` : def;
+	if (c?.kind === 'literal') return u ? `${c.value} ${u}` : c.value;
+	if (typeof def !== 'object' || def === null || typeof (def as { value?: unknown }).value !== 'number') return def;
+	const { unit: _u, ...rest } = def as { unit?: string };
+	return u ? { ...rest, unit: u } : rest;
+}
+
+/** The definition with a text or a range; undefined takes it away. A short form such as "5 mm" is written out. */
+export function paramWith(def: unknown, more: { description?: string; range?: [number, number] }): unknown {
+	const c = typeof def === 'string' ? classifyString(def) : null;
+	const o: Record<string, unknown> = typeof def === 'object' && def !== null ? { ...def } : c?.kind === 'literal' ? { value: c.value, ...(c.unit !== '1' ? { unit: c.unit } : {}) } : { value: def };
+	for (const [k, v] of Object.entries(more)) if (v === undefined || v === '') delete o[k]; else o[k] = v;
+	return o;
 }
 
 /**

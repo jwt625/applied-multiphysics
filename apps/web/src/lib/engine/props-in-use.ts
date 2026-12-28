@@ -35,23 +35,26 @@ function standIn(data: O, mat: O, study: Node, physics: Node[], couplings: Node[
 	};
 }
 
-/** Properties read on this material, whether their values come from the library file or from an override. */
-export async function propsInUse(engine: Pick<PhysicsExports, 'prepareRun'> | null, data: O, mat: O, mesh: Pick<Mesh, 'entities'> | null, file: (id: string) => unknown): Promise<Set<string> | null> {
+
+/** Properties read on this material, whether their values come from the library file or from an override. `names`: without a
+ *  mesh the domains are compared by their names, which misses the pieces of a cut domain. */
+export async function propsInUse(engine: Pick<PhysicsExports, 'prepareRun'> | null, data: O, mat: O, mesh: Pick<Mesh, 'entities'> | null, file: (id: string) => unknown, names = false): Promise<Set<string> | null> {
 	const prepare = engine?.prepareRun;
-	if (!prepare || !mesh || typeof mat.ref !== 'string') return null;
+	if (!prepare || (!mesh && !names) || typeof mat.ref !== 'string') return null;
 	const reads = async (study: Node, physics: Node[], couplings: Node[]): Promise<Set<string>> => {
 		const asked = new Set<string>();
 		const library = { getProperty: (_: string, p: string) => { asked.add(p); return { value: 0 }; }, get: file };
 		if (physics.length) await prepare({ spec: standIn(data, mat, study, physics, couplings), physicsId: physics[0]!.id, studyId: study.id, library });
 		return asked;
 	};
+	const shares = (a: string[], b: string[]) => (mesh ? sharesDomain(a, b, mesh) : a.some((x) => b.includes(x)));
 	const out = new Set<string>();
 	const studies = list(data.studies).filter((s) => s.type !== 'parametric');
 	if (!studies.length) return null;
 	try {
 		for (const study of studies) {
 			const inStudy = list(data.physics).filter((p) => !study.physics || study.physics.includes(p.id));
-			const here = inStudy.filter((p) => sharesDomain(strings(p.select), strings(mat.select), mesh));
+			const here = inStudy.filter((p) => shares(strings(p.select), strings(mat.select)));
 			if (!here.length) continue;
 			const has = (ps: Node[], id: unknown) => ps.some((p) => p.id === id);
 			const couplings = list(data.couplings).filter((c) => has(inStudy, c.from) && has(inStudy, c.to) && (has(here, c.from) || has(here, c.to)));

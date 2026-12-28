@@ -19,7 +19,7 @@
 	]);
 	/** the link of the open page does nothing on a plain click: a reload would drop the visitor's changes. Without an open
 	 *  model (a real-time panel, a page of the materials) it leads to another page and works as a link */
-	const here = (e: MouseEvent, id: string) => !!sim && id === page && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+	const here = (e: MouseEvent, id: string) => (!!sim || !!edits) && id === page && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 	/** the address is set when the link is used: a share code per change of a slider would cost a comparison of the model each */
 	function take(e: Event, id: string, href: string) {
 		if (!edits) return;
