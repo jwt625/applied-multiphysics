@@ -3,7 +3,7 @@
 // hero-models.ts joined with what scripts/banner-media.ts wrote about its
 // pictures and runs (banner.json).
 import { asset, resolve } from '$app/paths';
-import { BACK_MESHES, BANNER_MODELS, type BackMesh, type BannerMedia, type BannerModel } from './banner-models';
+import { BACK_MESHES, BANNER_MODELS, pictureView, type BackMesh, type BannerMedia, type BannerModel } from './banner-models';
 import manifest from './banner.json';
 import { HERO_MODELS } from './hero-models';
 
@@ -25,5 +25,5 @@ export const HEROES: ReadonlyMap<string, BannerItem> = new Map(join(HERO_MODELS)
 /** meshes behind the banner, in their order */
 export const BACKS: ReadonlyArray<BackMesh & { /** still */ poster: string; /** outer surface, see mesh-lines.ts */ lines: string }> = BACK_MESHES.flatMap((b) => (M.back[b.id] ? [{ ...b, ...M.back[b.id]! }] : []));
 export const bannerUrl = (file: string): string => asset(`previews/banner/${file}` as Parameters<typeof asset>[0]);
-/** a model in the workbench with a view of its results */
-export const modelHref = (id: string, view: string): string => `${resolve('/workbench')}?sim=${encodeURIComponent(id)}#v=${encodeURIComponent(view)}`;
+/** a model in the workbench with the picture's plot, moving as the picture does */
+export const modelHref = (id: string, x: BannerMedia): string => `${resolve('/workbench')}?sim=${encodeURIComponent(id)}#v=${pictureView(x)}`;

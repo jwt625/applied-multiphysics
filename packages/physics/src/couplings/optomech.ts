@@ -100,6 +100,11 @@ const modeOpts = (spec: Spec, base: { nModes: number; shiftHz: number | null }, 
 const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode): string[] } = {
   type: 'optomechanical', from: 'elastic', to: 'emw-axisym', kind: 'monolithic',
   readiness: optomechReadiness,
+  steps: [
+    { label: 'Optical modes', of: 'to', keys: ['optical'] },
+    { label: 'Mechanical modes', of: 'from', keys: ['mechanical'] },
+    { label: 'Coupling rates', of: 'coupling', keys: ['photoelastic'] },
+  ],
   async run(a) {
     const cM = a.ctx[a.node.from], cO = a.ctx[a.node.to];
     if (!cM || !cO) throw new Error(`coupling '${a.node.id}': run contexts of '${a.node.from}' and '${a.node.to}' required`);
@@ -139,6 +144,7 @@ const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode)
 
     // ---- mechanical modes (axisym, azimuthal order 0)
     timer.start('mechanical');
+    cM.progress?.('solve', 0, 'mechanical modes');
     const { mask: sMask, values: sVals } = cellProps(cM, ['rho']);
     const matOf = materialIds(spec, mesh);
     const Dof = new Map<string, Float64Array>();
@@ -181,6 +187,7 @@ const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode)
 
     // ---- pairs
     timer.start('overlap');
+    a.progress?.('solve', 0, 'moving boundary and photoelastic part of each pair of modes');
     const { edges, open } = interfaceEdges(mesh3, oMask, sMask, epsR);
     if (open) notes.push(`optomechanical: ${open} solid boundary edges lie on the edge of the optical domain; they are not part of the moving-boundary integral`);
     const W = optical.map((o) => opticalEnergy(o, epsR, oMask));

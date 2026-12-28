@@ -59,6 +59,7 @@ studies:
 results:
   datasets:
     - {id: sol_eig, type: solution, data: eig}
+    - {id: disk_turned, type: revolve, data: sol_eig, sweep: "360 deg", layers: 96}
   evaluations:
     - id: ev_om
       data: sol_eig
@@ -72,11 +73,37 @@ results:
     - {id: tbl_om, from: ev_om}
   plots:
     - id: p_opt
-      type: plot2d
-      data: sol_eig
+      type: plot3d
+      label: "Light: radial electric field, 223.9 THz"
+      data: disk_turned
       steps: first
       items:
         - {id: e_surf, type: surface, expr: opt.E_rphiz.r, unit: V/m}
+      view:
+        camera: {from: [0.62, -0.55, 0.62], zoom: 1.5}
+        base: none
+        show: ["dom:disk"]
+        axes: false
+    - id: p_breathing
+      type: plot3d
+      label: "Motion: breathing mode, 1.375 GHz"
+      data: disk_turned
+      steps: {values: [1.375], unit: GHz}
+      items:
+        - {id: u_surf, type: surface, expr: "sqrt(mech.u.r^2 + mech.u.z^2)", unit: m}
+        - {id: u_bend, type: deformation, expr: mech.u, scale: 4.5e-8}
+      view:
+        camera: {from: [0.62, -0.55, 0.62], zoom: 1.5}
+        base: none
+        show: ["dom:disk"]
+        axes: false
+    - id: p_opt_section
+      type: plot2d
+      label: "Light in the cross-section, radial electric field"
+      data: sol_eig
+      steps: first
+      items:
+        - {id: e_section, type: surface, expr: opt.E_rphiz.r, unit: V/m}
 provenance:
   values:
     materials.GaAs.ref: {basis: paper_model_input, source: "materials/gaas.yaml: rho 5317 kg/m^3, E 85.9 GPa, nu 0.31 (Baker et al. 2014 arXiv v1 Table 4), identical to the former overrides; eps_r stays an override (n_GaAs^2 at 1.32 um; materials/gaas.yaml n gives 3.40212 there, Skauli)", date: 2026-11-07}

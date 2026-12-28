@@ -71,6 +71,7 @@ results:
     - {id: sol_one, type: solution, data: one}
     - {id: sol_path, type: solution, data: path}
     - {id: five, type: array, label: five periods, data: sol_one, copies: [5]}
+    - {id: eight, type: array, label: eight periods, data: sol_one, copies: [8]}
     - {id: along, type: cutline, label: middle line of the beam, data: five, from: ['-2.5*a', '0 mm', height/2], to: ['2.5*a', '0 mm', height/2]}
   evaluations:
     - id: ev_one
@@ -111,6 +112,24 @@ results:
       items:
         - {id: s5, type: surface, expr: solid.normU, unit: mm}
         - {id: d5, type: deformation, expr: solid.u_re, scale: auto}
+    - id: row_2
+      type: plot3d
+      label: "Wave 2 over eight periods, 2.94 kHz"
+      data: eight
+      steps: 1
+      view: {camera: {from: [0.014, -0.114, 0.068], zoom: 1.25}, axes: false}
+      items:
+        - {id: row_2_surf, type: surface, expr: "sqrt(solid.u_re.x^2 + solid.u_re.y^2 + solid.u_re.z^2)", unit: mm}
+        - {id: row_2_bend, type: deformation, expr: solid.u_re, scale: auto}
+    - id: row_4
+      type: plot3d
+      label: "Wave 4 over eight periods, 7.1 kHz"
+      data: eight
+      steps: 3
+      view: {camera: {from: [0.014, -0.114, 0.068], zoom: 1.25}, axes: false}
+      items:
+        - {id: row_4_surf, type: surface, expr: "sqrt(solid.u_re.x^2 + solid.u_re.y^2 + solid.u_re.z^2)", unit: mm}
+        - {id: row_4_bend, type: deformation, expr: solid.u_re, scale: auto}
     - id: line_1
       type: plot1d
       label: Wave 1, movement along five periods

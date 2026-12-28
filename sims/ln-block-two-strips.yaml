@@ -126,11 +126,19 @@ results:
       type: plot3d
       data: sol_short
       steps: {values: [2.155], unit: GHz}
-      label: Coupled mode, strips shorted
-      view: {camera: {from: [-0.9, -0.92, 1], zoom: 2}}
+      label: "Motion: coupled mode, strips shorted, 2.155 GHz"
+      view: {camera: {from: [-0.9, -0.92, 1], zoom: 3.3, at: [0.5, 0.5, 0.48]}, axes: false}
       items:
         - {id: u_short_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
         - {id: u_short_def, type: deformation, expr: solid.u, scale: auto}
+    - id: V_short
+      type: plot3d
+      data: sol_short
+      steps: {values: [2.155], unit: GHz}
+      label: "Potential of the same mode, block cut open at half its length"
+      view: {camera: {from: [-0.45, -1, 0.55], zoom: 5, at: [0.5, 0.58, 0.45]}, base: none, show: ["dom:ln", "dom:strip_l", "dom:strip_r"], elements: {where: "fy > 0.5"}, axes: false}
+      items:
+        - {id: V_short_surf, type: surface, expr: es.V, unit: V}
     - id: u_driven
       type: plot3d
       data: sol_f

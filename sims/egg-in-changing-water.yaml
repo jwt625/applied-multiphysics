@@ -86,6 +86,20 @@ results:
       data: whole
       steps: [6]
       items: [{id: amp_body, type: surface, expr: ht.T_abs, unit: K}]
+    - id: swing_fast
+      type: plot3d
+      label: "Temperature swing at 1 mHz, whole egg"
+      data: whole
+      steps: [6]
+      view: {camera: {from: [0.62, -0.55, 0.3], zoom: 1.25}, axes: false}
+      items: [{id: swing_fast_surf, type: surface, expr: ht.T_re, unit: K}]
+    - id: swing_slow
+      type: plot3d
+      label: "Temperature swing at 0.1 mHz, whole egg"
+      data: whole
+      steps: [3]
+      view: {camera: {from: [0.62, -0.55, 0.3], zoom: 1.25}, axes: false}
+      items: [{id: swing_slow_surf, type: surface, expr: ht.T_re, unit: K}]
     - id: amplitude_slice
       type: plot2d
       label: "Amplitude at 1 mHz, cut 6 mm beside the axis"

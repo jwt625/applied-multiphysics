@@ -56,6 +56,8 @@ results:
   datasets:
     - {id: sol_1, type: solution, data: order1}
     - {id: sol_0, type: solution, data: order0}
+    - {id: turned_1, type: revolve, data: sol_1, sweep: 360 deg, layers: 96}
+    - {id: turned_0, type: revolve, data: sol_0, sweep: 360 deg, layers: 96}
   evaluations:
     - id: ev_1
       data: sol_1
@@ -78,12 +80,30 @@ results:
   plots:
     - id: E_order1
       type: plot2d
+      label: "Lowest mode in the cross-section, one wave around the axis"
       data: sol_1
       steps: 0
       items:
         - {id: E1_surf, type: surface, expr: "sqrt(hyb.E_rphiz.r^2 + hyb.E_rphiz.phi^2 + hyb.E_rphiz.z^2)", unit: V/m}
+    - id: E_lowest
+      type: plot3d
+      label: "Lowest mode, 6.78 GHz: size of the electric field"
+      data: turned_1
+      steps: 0
+      view: {camera: {from: [0.62, -0.55, 0.5], zoom: 1.5}, axes: false}
+      items:
+        - {id: E1_body, type: surface, expr: "sqrt(hyb.E_rphiz.r^2 + hyb.E_rphiz.phi^2 + hyb.E_rphiz.z^2)", unit: V/m}
+    - id: E_axial
+      type: plot3d
+      label: "Same all around the axis, 6.63 GHz: axial electric field"
+      data: turned_0
+      steps: 0
+      view: {camera: {from: [0.62, -0.55, 0.5], zoom: 1.5}, axes: false}
+      items:
+        - {id: E0_body, type: surface, expr: sym.E_rphiz.z, unit: V/m}
     - id: E_order0
       type: plot2d
+      label: "Same all around the axis, lowest mode in the cross-section"
       data: sol_0
       steps: 0
       items:

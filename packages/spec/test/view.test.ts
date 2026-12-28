@@ -7,7 +7,7 @@ import { wave1Registry } from '../src/provisional/wave1.ts';
 import { createOpLog } from '../src/oplog.ts';
 import { parseStrict } from '../src/yaml-edit.mjs';
 import { resultNodeHash } from '../src/results.ts';
-import { elementCondition, parseMeet, viewLevel } from '../src/view.ts';
+import { checkView, elementCondition, parseMeet, viewLevel } from '../src/view.ts';
 import { units } from '../src/units.ts';
 import { readHero } from './heroes.ts';
 
@@ -27,6 +27,12 @@ test('a full view validates; every wrong part is named', () => {
   assert.deepEqual(codes(box({ mesh: { camera: { at: [0.5, 0.5] } } })), ['space_dim views.mesh.camera.at']);
   assert.equal(codes(box({ mesh: { hide: ['room.xmin'] } })).length, 1);
   assert.equal(codes(box({ mesh: { colour: 'plain' } })).length, 1, 'unknown key');
+});
+
+test('a 3D plot of a revolved section takes a 3D camera, a 2D plot of it does not', () => {
+  const v = { camera: { from: [1, -1, 0.3] as [number, number, number], at: [0.5, 0.5, 0.5] } }, o = { dim: 2, features: new Set<string>(), scope: new Map() };
+  assert.deepEqual(checkView(v, { ...o, drawn: 3 }), []);
+  assert.deepEqual(checkView(v, o).map((x) => x.path.join('.')), ['camera.at', 'camera.from']);
 });
 
 test('names of edges and points', () => {

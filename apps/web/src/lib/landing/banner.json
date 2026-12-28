@@ -2,13 +2,13 @@
  "format": "amp-banner/0",
  "models": {
   "ln-block-two-strips": {
-   "hash": "893cc4a666798fbbb06c58fa9ddad23c3f05766eb99bc42577a2c7f4d9f06e91",
+   "hash": "7d267a85cdd5217142737889aa9fdc616824b9420235b9b408e453b3f11983ac",
    "date": "2026-12-27",
    "run": {
     "study": "shorted",
     "cells": 18900,
     "unknowns": 32268,
-    "ms": 3951
+    "ms": 6867
    },
    "values": [
     {
@@ -43,13 +43,13 @@
    }
   },
   "hot-arm-actuator": {
-   "hash": "e2b72e74161c51e11e72a34740033a503b9bbccaa5a2df1967e610dc332cf142",
-   "date": "2026-12-27",
+   "hash": "e720c8ec52af02efacdc869d330cd15314c9b8822c2376f7167ff9fdb65be834",
+   "date": "2026-12-28",
    "run": {
     "study": "std1",
     "cells": 13056,
     "unknowns": 126125,
-    "ms": 3448
+    "ms": 3025
    },
    "values": [
     {
@@ -84,7 +84,7 @@
       "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
      },
      "video": "hot-arm-actuator-temperature.mp4",
-     "seconds": 3
+     "seconds": 7.5
     },
     "current": {
      "poster": "hot-arm-actuator-current.webp",
@@ -99,13 +99,13 @@
    }
   },
   "gaas-microdisk-om": {
-   "hash": "a79c72da9cb1c248d8b312d33c6e42e6bf0602c91e838cac767b079e685ee8bd",
+   "hash": "fc26104d36f32e14009e1b24f21d940d8c8707a4fba71f6c403521091ddaebf2",
    "date": "2026-12-27",
    "run": {
     "study": "eig",
     "cells": 2336,
     "unknowns": 23789,
-    "ms": 976
+    "ms": 1324
    },
    "values": [
     {
@@ -138,13 +138,13 @@
    }
   },
   "interposer-thermal-3d": {
-   "hash": "86dd1227c0da211773b4c2d050aa6fcc83b67fadfdf2612d5baf17ae25e4671e",
-   "date": "2026-12-27",
+   "hash": "0ffa5949130b34d6b2101bc17a61c0deb1c78d9f9f4bd10fc1f621871b9e1348",
+   "date": "2026-12-28",
    "run": {
     "study": "std1",
     "cells": 29676,
     "unknowns": 43716,
-    "ms": 1380
+    "ms": 1478
    },
    "values": [
     {
@@ -179,7 +179,7 @@
       "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
      },
      "video": "interposer-thermal-3d-active.mp4",
-     "seconds": 8
+     "seconds": 7.5
     },
     "whole": {
      "poster": "interposer-thermal-3d-whole.webp",
@@ -194,13 +194,13 @@
    }
   },
   "beam-with-blocks-bands": {
-   "hash": "733b15890b7e866158c089ba8afd56854b0194d589b4d10377b3e70059b57b66",
+   "hash": "d283717b39fe06ab645a71d797fb1df1d6a9c732bce863db51fb3e058ebda8f1",
    "date": "2026-12-27",
    "run": {
     "study": "one",
     "cells": 1521,
     "unknowns": 7959,
-    "ms": 3909
+    "ms": 3841
    },
    "values": [
     {
@@ -238,13 +238,13 @@
    }
   },
   "egg-in-changing-water": {
-   "hash": "b292b1a7fea88cb4e2dad3adac75544fcf37ab2f17a9537b01a9dd771294b94e",
+   "hash": "80a3648c6032c51d0662b37b79365ef80b91703553fadea9922e0f67b4d57ad7",
    "date": "2026-12-27",
    "run": {
     "study": "periodic",
     "cells": 5086,
     "unknowns": 10108,
-    "ms": 649
+    "ms": 520
    },
    "values": [
     {
@@ -291,13 +291,13 @@
    }
   },
   "silicon-rib-junction-capacitance": {
-   "hash": "0f4d6d77a768595f7f5e83dd8ce9e3fce30ae5880eb725a711010eef88c095cc",
-   "date": "2026-12-27",
+   "hash": "c03e02e17d5b5bb0dabfc000976f04ef95b3ba80ec811c165a54566625053cd8",
+   "date": "2026-12-28",
    "run": {
     "study": "s",
     "cells": 26587,
     "unknowns": 21771,
-    "ms": 747
+    "ms": 1029
    },
    "values": [
     {
@@ -342,13 +342,13 @@
    }
   },
   "dielectric-disk-cavity": {
-   "hash": "11df93e789eead2373d724a068995da1fa2200807b4871348e25ac2034a294da",
-   "date": "2026-12-27",
+   "hash": "730dc5c922e534668f84a359c92c84b592b6e98b994c9f6f36727d5d3502343c",
+   "date": "2026-12-28",
    "run": {
     "study": "order0",
     "cells": 978,
     "unknowns": 8213,
-    "ms": 873
+    "ms": 489
    },
    "values": [
     {
@@ -393,13 +393,13 @@
    }
   },
   "silicon-splitter-both-ways": {
-   "hash": "6fd11d5524c3a1ff68fa21e18f563a9210e61c4718698e9cff7b08035a968aff",
-   "date": "2026-12-27",
+   "hash": "4f1d79874446fd2af19f493e2ed1f585e3a86af350e3a07a8bdcbbf72eadf251",
+   "date": "2026-12-28",
    "run": {
     "study": "from_one",
     "cells": 49191,
     "unknowns": 98874,
-    "ms": 2441
+    "ms": 2504
    },
    "values": [
     {
@@ -437,13 +437,13 @@
    }
   },
   "cylinder-array-channel-pocket": {
-   "hash": "ac8efbb471df827f939891e8133f347e2d400495f7fdbaa67f22090ef85d9a71",
-   "date": "2026-12-27",
+   "hash": "649e2340c9e5d23b3b917c308f7b002051d2eb9d2ff5fe07439bc04d1eba7c81",
+   "date": "2026-12-28",
    "run": {
     "study": "s",
     "cells": 94990,
     "unknowns": 199903,
-    "ms": 8360
+    "ms": 8217
    },
    "values": [
     {
@@ -469,13 +469,13 @@
    }
   },
   "coil-current-crowding": {
-   "hash": "83a5b15879839f40875771444ba3cda66941b5b26547ae616d1eb12b99cf658f",
+   "hash": "8db8b1a676d4726784d0f1e3ec2b179b207e1e6c96a26cc4a4afd9bd333ec487",
    "date": "2026-12-27",
    "run": {
     "study": "std",
     "cells": 16564,
     "unknowns": 33033,
-    "ms": 1420
+    "ms": 1124
    },
    "values": [
     {
