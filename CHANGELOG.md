@@ -5,6 +5,12 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: a flat microwave cavity with a silicon plate and a chip that carries two metal pads, with its waves and the capacitance between the pads.
+- New model: a metal-coated silicon block that rings above 100 GHz and is held by four thin tethers, which its waves cannot enter.
+- New model: a microwave cavity made with a drill only, from two rows of blind holes that overlap in one block of metal.
+- New model: a loop-gap resonator, a slotted metal tube in a can, that keeps a quarter of its electric energy in the slot.
+- New model: a quarter-wave coaxial cavity whose frequency a thin dielectric rod lowers, with the frequency over the depth of the rod.
+- New model: the standing waves of an empty box of the size of a microwave oven, 25 of them near 2.4 GHz.
 - Lumped ports for coplanar lines: one port can span the two gaps on both sides of a strip (setting `gaps: 2`), with one voltage and the sum of the two currents.
 - A lumped port whose faces lie apart along its voltage is now refused, with the setting that makes it a port of two gaps.
 - New model: two probe pads side by side on silicon, with the capacitance between them against their distance.

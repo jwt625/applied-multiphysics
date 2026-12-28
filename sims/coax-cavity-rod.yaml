@@ -1,0 +1,142 @@
+# Quarter-wave coaxial cavity whose frequency a dielectric rod lowers: a post in a round bore that stays open above it. Sizes are the author's own design.
+# Half of the cavity, y > 0; the plane through the rod is a magnetic wall, so waves whose electric field crosses this plane are left out (the lowest of them, 13.88 GHz).
+# Checks (own runs 2026-12-28): without the rod (eps_rod = 1) the section through the axis, solved in two dimensions with cells down to 5 um at the rim of the
+# post, gives 3.4528 and 10.3206 GHz; the cells of this file lie 0.1 % below. The rim is what costs accuracy. The shift by the rod changes by
+# 0.1 % of itself between meshes. The rod holds 0.57 % of the electric energy (change of the frequency with its permittivity).
+schema: amp-spec/0
+id: coax-cavity-rod
+title: Coaxial cavity tuned by a dielectric rod
+description: "A metal post, 20 mm high, stands in a round bore of 10 mm diameter that goes on above it. A quarter of a wave fits along the post, so the cavity rings at 3.45 GHz, although the bore stays open: its field dies out there within a few millimetres. A thin dielectric rod, pushed down beside the post, lowers the frequency by 34 MHz. The deeper it goes, the lower the frequency."
+params:
+  r1: {value: 5, unit: mm, description: "radius of the bore"}
+  r2: {value: 2.5, unit: mm, description: "radius of the post"}
+  l: {value: 20, unit: mm, description: "height of the post"}
+  l_ext: {value: 20, unit: mm, description: "height of the bore above the post"}
+  r_rod: {value: 0.5, unit: mm, description: "radius of the rod"}
+  z_rod: {value: 10, unit: mm, range: [2, 17], description: "height of the lower end of the rod above the floor"}
+  eps_rod: {value: 10, unit: "1", range: [1, 12], description: "relative permittivity of the rod"}
+  h: {value: 2, unit: mm, description: "largest cell"}
+  h_rod: {value: 0.7, unit: mm, description: "cell size at the rod"}
+  h_post: {value: 1.2, unit: mm, description: "cell size at the post"}
+  h_z: {value: 2.4, unit: mm, description: "height of the cells along the post"}
+  h_tip: {value: 0.15, unit: mm, description: "height of the cells at the rim of the post"}
+geometry:
+  dim: 3
+  features:
+    - {id: bore, type: circle, settings: {center: [0 mm, 0 mm], radius: r1}}
+    - {id: post, type: circle, settings: {center: [0 mm, 0 mm], radius: r2}}
+    - {id: round, type: circle, settings: {center: ["(r1 + r2)/2", 0 mm], radius: r_rod}}
+    - {id: half, type: rect, settings: {size: ["3*r1", "2*r1"], center: [0 mm, r1]}}
+    - {id: rod, type: intersection, settings: {inputs: [round, half]}}
+    - {id: core, type: intersection, settings: {inputs: [post, half]}}
+    - {id: full, type: intersection, settings: {inputs: [bore, half]}}
+    - {id: ring, type: difference, settings: {base: full, tools: [core, rod], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: 0 mm
+        layers:
+          - {id: low, thickness: "z_rod - 1[mm]", sketch: [ring, rod, core], dz: "h_z"}
+          - {id: end1, thickness: "1[mm]", sketch: [ring, rod, core], dz: "0.5*h_z"}
+          - {id: end2, thickness: "1[mm]", sketch: [ring, rod, core], dz: "0.5*h_z"}
+          - {id: mid, thickness: "l - z_rod - 2.6[mm]", sketch: [ring, rod, core], dz: "h_z"}
+          - {id: ra, thickness: "1.1[mm]", sketch: [ring, rod, core], dz: "4*h_tip"}
+          - {id: rb, thickness: "0.35[mm]", sketch: [ring, rod, core], dz: "2*h_tip"}
+          - {id: rc, thickness: "0.15[mm]", sketch: [ring, rod, core], dz: "h_tip"}
+          - {id: sa, thickness: "0.15[mm]", sketch: [ring, rod, core], dz: "h_tip"}
+          - {id: sb, thickness: "0.35[mm]", sketch: [ring, rod, core], dz: "2*h_tip"}
+          - {id: sc, thickness: "1.1[mm]", sketch: [ring, rod, core], dz: "4*h_tip"}
+          - {id: up, thickness: "l_ext - 1.6[mm]", sketch: [ring, rod, core], dz: "2*h_z"}
+materials:
+  - {id: air, label: "Vacuum", override: {eps_r: 1, mu_r: 1}, select: ['dom:ring', 'dom:core.sa', 'dom:core.sb', 'dom:core.sc', 'dom:core.up', 'dom:rod.low', 'dom:rod.end1']}
+  - {id: dielectric, label: "Rod", override: {eps_r: eps_rod, mu_r: 1}, select: ['dom:rod.end2', 'dom:rod.mid', 'dom:rod.ra', 'dom:rod.rb', 'dom:rod.rc', 'dom:rod.sa', 'dom:rod.sb', 'dom:rod.sc', 'dom:rod.up']}
+physics:
+  - id: w
+    type: emw
+    select: ['dom:ring', 'dom:core.sa', 'dom:core.sb', 'dom:core.sc', 'dom:core.up', 'dom:rod.low', 'dom:rod.end1', 'dom:rod.end2', 'dom:rod.mid', 'dom:rod.ra', 'dom:rod.rb', 'dom:rod.rc', 'dom:rod.sa', 'dom:rod.sb', 'dom:rod.sc', 'dom:rod.up']
+    bcs:
+      - {id: metal, type: pec, label: "Metal: bore, post, floor and lid", select: ['bnd:bore.edge', 'bnd:post.edge.low', 'bnd:post.edge.end1', 'bnd:post.edge.end2', 'bnd:post.edge.mid', 'bnd:post.edge.ra', 'bnd:post.edge.rb', 'bnd:post.edge.rc', 'bnd:ring.low.bottom', 'bnd:rod.low.bottom', 'bnd:core.rc.top', 'bnd:ring.up.top', 'bnd:rod.up.top', 'bnd:core.up.top']}
+      - {id: plane, type: pmc, label: "Mirror plane through the rod", select: ['bnd:half.bottom']}
+mesh:
+  size: {hmax: h, grading: 0.4}
+  refine:
+    - {select: ['bnd:round.edge'], h: h_rod}
+    - {select: ['bnd:post.edge'], h: h_post}
+studies:
+  - {id: modes, type: eigen, label: "three lowest waves", physics: [w], settings: {nModes: 3}}
+  - {id: one_depth, type: eigen, label: "step of the sweep", physics: [w], settings: {nModes: 1}}
+  - {id: tuning, type: parametric, label: "6 depths of the rod, about 1 min", physics: [w], settings: {study: one_depth, sweep: [{param: z_rod, values: [2 mm, 5 mm, 8 mm, 11 mm, 14 mm, 17 mm]}]}}
+views:
+  geometry: {camera: {from: [0.35, -1.6, 0.35]}, rest: outline}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+    - {id: sol_t, type: solution, data: tuning}
+  evaluations:
+    - id: ev_f
+      data: sol
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: w.f_0, unit: GHz, label: "quarter wave along the post"}
+        - {id: f_1, type: global, expr: w.f_1, unit: GHz, label: "three quarters of a wave"}
+        - {id: f_2, type: global, expr: w.f_2, unit: GHz, label: "first wave that changes around the post"}
+    - id: ev_t
+      data: sol_t
+      items:
+        - {id: f_t, type: global, expr: w.f_0, unit: GHz, label: "lowest frequency"}
+  tables:
+    - {id: tbl_f, from: ev_f}
+    - {id: tbl_t, from: ev_t}
+  plots:
+    - id: quarter
+      type: plot3d
+      label: "Electric field of the lowest wave, cut through the rod"
+      data: sol
+      steps: 0
+      view: {camera: {from: [0.35, -1.6, 0.35]}}
+      items:
+        - {id: quarter_s, type: surface, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m}
+    - id: three
+      type: plot3d
+      label: "Electric field of the second wave"
+      data: sol
+      steps: 1
+      view: {camera: {from: [0.35, -1.6, 0.35]}}
+      items:
+        - {id: three_s, type: surface, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m}
+    - id: turn
+      type: plot3d
+      label: "Electric field of the third wave"
+      data: sol
+      steps: 2
+      view: {camera: {from: [0.35, -1.6, 0.35]}}
+      items:
+        - {id: turn_s, type: surface, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m}
+    - id: tune
+      type: plot1d
+      label: "Lowest frequency over the height of the rod's end"
+      items:
+        - {id: tune_t, type: tablegraph, table: tbl_t}
+provenance:
+  values:
+    params.r1: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r2: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.l: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.l_ext: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_rod: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.z_rod: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.eps_rod: {basis: user, date: 2026-12-28, note: "round number of the author for a sapphire rod, equal in all directions; not a measured value"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; checks at the head of this file"}
+    params.h_rod: {basis: user, date: 2026-12-28, note: "modelling choice; checks at the head of this file"}
+    params.h_post: {basis: user, date: 2026-12-28, note: "modelling choice; checks at the head of this file"}
+    params.h_z: {basis: user, date: 2026-12-28, note: "modelling choice; checks at the head of this file"}
+    params.h_tip: {basis: user, date: 2026-12-28, note: "modelling choice; checks at the head of this file"}
+    materials.air.override.eps_r: {basis: user, date: 2026-12-28, note: "empty cavity: vacuum"}
+    materials.air.override.mu_r: {basis: user, date: 2026-12-28, note: "empty cavity: vacuum"}
+    materials.dielectric.override.mu_r: {basis: user, date: 2026-12-28, note: "not magnetic"}
+assumptions:
+  - {text: "Metal and rod have no loss", paths: [physics.w.bcs, materials.dielectric]}
+  - {text: "The bore is closed by metal 20 mm above the post. The lowest wave has died out there: with 15 mm instead its frequency changes by 0.002 %", paths: [params.l_ext]}
+  - {text: "Real sapphire has two permittivities, along and across its axis; the rod here has one", paths: [params.eps_rod]}
+missing:
+  - {what: "sourced permittivity of sapphire along and across its axis", needed_for: [solution]}
