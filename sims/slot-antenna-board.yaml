@@ -127,5 +127,5 @@ provenance:
 assumptions:
   - {text: "All metal is a perfect conductor without thickness; the board has no loss", paths: [physics.em.bcs, materials]}
   - {text: "One half is solved, cut along the microstrip. The port of this half has twice the impedance of the whole, so its 100 ohm stand for a 50 ohm line", paths: [physics.em.bcs]}
-  - {text: "Mesh error, sum of the changes with each direction refined alone and the open space enlarged: 0.03 in the complex reflection up to 2.2 GHz, 0.04 at 2.4 and 2.6 GHz, 0.06 at 3 GHz and 0.10 at 4 GHz. In dB 0.7 at 2.2 and 2.6 GHz and 3 at the minimum near 2.4 GHz, where the reflection is about -20 dB; in the gain 0.2 there. All directions refined together need more memory than available", paths: [mesh]}
+  - {text: "Mesh error, sum of the changes with each direction refined alone and the open space enlarged: 0.03 in the complex reflection up to 2.2 GHz, 0.04 at 2.4 and 2.6 GHz, 0.06 at 3 GHz and 0.10 at 4 GHz. In dB 0.7 at 2.2 and 2.6 GHz and 3 at the minimum near 2.4 GHz, where the reflection is about -20 dB. In the realized gain 0.1 dB at 2.2 GHz and 0.2 dB at 2.4 and 2.6 GHz. All directions refined together need more memory than available", paths: [mesh]}
 missing: []
