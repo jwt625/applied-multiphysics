@@ -154,7 +154,7 @@
 		// room for the axis names above and below the model (the same in every view, so a change of view does not move it);
 		// desktop: colorbar on the right; phones (<= 760 px): horizontal colorbar at the bottom
 		const narrow = typeof window !== 'undefined' && window.innerWidth <= 760;
-		const pr = !narrow && w > 2 * padRight ? padRight : 0, pl = axisRoom && !narrow && w > 400 ? 46 : 0, pt = Math.min(0.4 * h, narrow ? Math.max(64 + padTop, roof) : roof), pb = 62;
+		const pr = !narrow && w > 2 * padRight ? padRight : 0, pl = axisRoom && w > 240 ? 46 : 0, pt = Math.min(0.4 * h, narrow && toolbar ? Math.max(64 + padTop, roof) : roof), pb = 62;
 		const aw = Math.max(1, w - pr - pl - 8), ah = Math.max(1, h - pt - pb);
 		const scale = Math.min((0.94 * aw) / Math.max(1e-30, x1 - x0), (0.94 * ah) / Math.max(1e-30, y1 - y0));
 		// centre of the free area (left of the colorbar, below the toolbar)
