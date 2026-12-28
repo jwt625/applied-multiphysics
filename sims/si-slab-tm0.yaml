@@ -44,15 +44,15 @@ results:
   tables:
     - {id: tbl_modes, from: ev_modes}
   plots:
+    - id: E_line
+      type: plot1d
+      items:
+        - {id: E_curve, type: linegraph, data: across, x: arc, expr: ewg.normE, unit: V/m}
     - id: E_map
       type: plot2d
       data: sol_modes
       items:
         - {id: E_map_surf, type: surface, expr: ewg.normE, unit: V/m}
-    - id: E_line
-      type: plot1d
-      items:
-        - {id: E_curve, type: linegraph, data: across, x: arc, expr: ewg.normE, unit: V/m}
 provenance:
   values:
     params.t_core: {basis: benchmark, source: "eval/cases/a/WO-01.yaml geometry.spec.core_thickness_m", date: 2026-11-06}

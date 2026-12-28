@@ -2,11 +2,11 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// All values of one property on one axis: each stored row is its own mark or line, with its ranges and uncertainty;
 	// the value the simulations use is white and on top. Colours as in the line plots of the workbench.
-	// Zoom: drag a box or along one axis, wheel over an axis (with Ctrl or Cmd in the drawing), pinch; Shift and drag
-	// moves; double click shows all. A drag is not a click. The rules are in results/plot-zoom.ts.
+	// Zoom: results/zoom.svelte.ts.
 	import { paint, token } from '../ui/palette';
 	import { onMount } from 'svelte';
-	import { atPixel, axisTicks, clipLine, dragBox, dragMode, limit, regionAt, shift, toPixel, toScale, wheelFactor, zoomAt, type Mode, type Range } from '../results/plot-zoom';
+	import { axisTicks, toPixel, toScale, traceLine, type Mode, type Range } from '../results/plot-zoom';
+	import { PlotZoom } from '../results/zoom.svelte';
 	import { DASH, drawMark, SIM_COLOR, type Mark } from './marks';
 	import type { Series, Tip } from './view';
 	import type { Row } from './types';
@@ -61,22 +61,13 @@
 		return { x: pad(x0, x1), y: pad(y0, y1) };
 	});
 
-	/** the part of each axis that is shown; null = all */
-	let zx = $state.raw<Range | null>(null);
-	let zy = $state.raw<Range | null>(null);
-	const viewX = $derived(home && ((zx && limit(zx, home.x)) ?? home.x));
-	const viewY = $derived(home && ((zy && limit(zy, home.y)) ?? home.y));
+	const zoom = new PlotZoom(() => home, () => frame && { left: frame.left, top: frame.top, w: frame.w, h: frame.h, x: [frame.x0, frame.x1], y: [frame.y0, frame.y1] }, (at) => { if (at) point(...at); else hover = null; });
+	const viewX = $derived(zoom.view?.x), viewY = $derived(zoom.view?.y);
 	// another scale resets its axis, another content both
-	$effect.pre(() => { void [viewKey, logX]; zx = null; hover = null; });
-	$effect.pre(() => { void [viewKey, logY]; zy = null; hover = null; });
-	$effect(() => { zoomed = !!home && (viewX !== home.x || viewY !== home.y); });
-	export function reset(which: Mode = 'both') { if (which !== 'y') zx = null; if (which !== 'x') zy = null; hover = null; }
-
-	let drag = $state.raw<{ id: number; region: Mode; from: [number, number]; to: [number, number]; pan: { x: Range; y: Range } | null } | null>(null);
-	const selecting = $derived(drag && !drag.pan ? dragMode(drag.region, drag.to[0] - drag.from[0], drag.to[1] - drag.from[1]) : null);
-	/** where the pointer moved to last; a strip that scrolls under a resting pointer does not catch the wheel */
-	let over = $state<Mode | null>(null);
-	let dragged = false;
+	$effect.pre(() => { void [viewKey, logX]; zoom.reset('x'); });
+	$effect.pre(() => { void [viewKey, logY]; zoom.reset('y'); });
+	$effect(() => { zoomed = zoom.zoomed; });
+	export function reset(which: Mode = 'both') { zoom.reset(which); }
 
 	function draw() {
 		if (!canvas) return;
@@ -140,15 +131,7 @@
 				ctx.lineWidth = strong ? 3 : sim ? 2 : 1.5;
 				ctx.setLineDash(sim ? [] : DASH[r.status]);
 				ctx.beginPath();
-				// each piece is cut at the frame, so a curve without a stored point in view is still drawn
-				let a = NaN, b = NaN, pen = false;
-				s.x.forEach((v, i) => {
-					if (!ok(v, logX) || !ok(s.y[i]!, logY)) { a = NaN; pen = false; return; }
-					const x = px(f, v), y = py(f, s.y[i]!), c = Number.isNaN(a) ? null : clipLine(f, a, b, x, y);
-					if (c) { if (!pen || c[0] !== a || c[1] !== b) ctx.moveTo(c[0], c[1]); ctx.lineTo(c[2], c[3]); }
-					pen = !!c && c[2] === x && c[3] === y;
-					a = x; b = y;
-				});
+				traceLine(ctx, f, s.x.length, (i) => (ok(s.x[i]!, logX) && ok(s.y[i]!, logY) ? [px(f, s.x[i]!), py(f, s.y[i]!)] : null));
 				ctx.stroke();
 				ctx.setLineDash([]);
 				// the stored points of a long curve too, once a zoom sets them apart
@@ -167,8 +150,8 @@
 		[...series].sort((a, b) => rank(a) - rank(b)).forEach(one);
 		ctx.globalAlpha = 1;
 		if (hover?.at && inside(f, hover.at[0], hover.at[1])) { ctx.strokeStyle = paint(SIM_COLOR); ctx.lineWidth = 1; ctx.strokeRect(hover.x - 4, hover.y - 4, 8, 8); }
-		if (drag && selecting) {
-			const q = dragBox(f, selecting, drag.from, drag.to);
+		const q = zoom.box;
+		if (q) {
 			ctx.fillStyle = css('--border'); ctx.fillRect(q.left, q.top, q.w, q.h);
 			ctx.strokeStyle = css('--ink'); ctx.lineWidth = 1; ctx.strokeRect(Math.round(q.left) + 0.5, Math.round(q.top) + 0.5, Math.max(1, Math.round(q.w) - 1), Math.max(1, Math.round(q.h) - 1));
 		}
@@ -202,7 +185,6 @@
 		}
 		return best.s ? { s: best.s, i: best.i, d: best.d } : null;
 	}
-	const place = (e: { clientX: number; clientY: number }): [number, number] => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 	function point(mx: number, my: number) {
 		const n = nearest(mx, my);
 		if (!n || !frame) { hover = null; return; }
@@ -211,85 +193,19 @@
 		const seen = at && inside(frame, at[0], at[1]);
 		hover = { s: n.s, at, x: seen ? px(frame, at[0]) : mx, y: seen ? py(frame, at[1]) : at ? my : py(frame, n.s.y[0]!), tip: tip(n.s, at) };
 	}
-	function down(e: PointerEvent) {
-		const at = place(e), region = frame && regionAt(frame, ...at);
-		dragged = false;
-		if (e.pointerType !== 'touch' && e.button === 0 && region && viewX && viewY) {
-			canvas.setPointerCapture(e.pointerId);
-			drag = { id: e.pointerId, region, from: at, to: at, pan: e.shiftKey ? { x: viewX, y: viewY } : null };
-		}
-		point(...at);
-	}
-	function move(e: PointerEvent) {
-		const at = place(e);
-		if (e.movementX || e.movementY) over = frame && regionAt(frame, ...at);
-		if (!drag || drag.id !== e.pointerId || !frame || !home) { if (!pinch) point(...at); return; }
-		drag = { ...drag, to: at };
-		if (dragMode(drag.region, at[0] - drag.from[0], at[1] - drag.from[1])) dragged = true;
-		if (!dragged) return;
-		hover = null;
-		if (!drag.pan) return;
-		const { x, y } = drag.pan;
-		if (drag.region !== 'y') zx = shift(x, ((drag.from[0] - at[0]) / frame.w) * (x[1] - x[0]), home.x);
-		if (drag.region !== 'x') zy = shift(y, ((at[1] - drag.from[1]) / frame.h) * (y[1] - y[0]), home.y);
-	}
-	function up(e: PointerEvent) {
-		if (!drag || drag.id !== e.pointerId) return;
-		if (selecting && frame && home) {
-			const f = frame, q = dragBox(f, selecting, drag.from, drag.to), x: Range = [f.x0, f.x1], y: Range = [f.y0, f.y1];
-			if (selecting !== 'y') zx = limit([atPixel(x, q.left, f.left, f.w), atPixel(x, q.left + q.w, f.left, f.w)], home.x);
-			if (selecting !== 'x') zy = limit([atPixel(y, q.top + q.h, f.top, f.h, true), atPixel(y, q.top, f.top, f.h, true)], home.y);
-		}
-		drag = null;
-	}
-	/** both axes about a place in px, or one of them */
-	function zoom(which: Mode, at: [number, number], k: number) {
-		const f = frame;
-		if (!f || !home) return;
-		if (which !== 'y') zx = zoomAt([f.x0, f.x1], atPixel([f.x0, f.x1], at[0], f.left, f.w), k, home.x);
-		if (which !== 'x') zy = zoomAt([f.y0, f.y1], atPixel([f.y0, f.y1], at[1], f.top, f.h, true), k, home.y);
-		hover = null;
-	}
-	function wheel(e: WheelEvent) {
-		const at = place(e), region = frame && regionAt(frame, ...at), keys = e.ctrlKey || e.metaKey;
-		// the wheel in the drawing scrolls the page, and so does one that began elsewhere
-		if (!region || !e.cancelable || drag || (region === 'both' ? !keys : region !== over && !keys)) return;
-		const k = wheelFactor(e.deltaY, e.deltaMode, e.ctrlKey);
-		if (k > 1 && !zoomed && !keys) return;
-		e.preventDefault();
-		zoom(region, at, k);
-	}
-	// two fingers: zoom about their middle. One finger scrolls the page (touch-action) or shows the values
-	let pinch: { d: number; at: [number, number] } | null = null;
-	function touch(e: TouchEvent) {
-		if (e.touches.length !== 2) { pinch = null; return; }
-		if (e.cancelable) e.preventDefault();
-		const [a, b] = [place(e.touches[0]!), place(e.touches[1]!)], now = { d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as [number, number] };
-		if (pinch) zoom('both', now.at, pinch.d / now.d);
-		pinch = now;
-		dragged = true;
-	}
-	const cursor = $derived(drag?.pan ? 'grabbing' : (drag?.region ?? over) === 'x' ? 'ew-resize' : (drag?.region ?? over) === 'y' ? 'ns-resize' : hover ? 'pointer' : 'crosshair');
-
 	onMount(() => {
 		const size = () => { width = Math.max(60, box.clientWidth); height = Math.max(60, box.clientHeight); };
 		const ro = new ResizeObserver(size);
 		ro.observe(box);
 		size();
-		// not passive: these stop the page from moving while the plot zooms
-		canvas.addEventListener('wheel', wheel, { passive: false });
-		canvas.addEventListener('touchstart', touch, { passive: false });
-		canvas.addEventListener('touchmove', touch, { passive: false });
 		return () => ro.disconnect();
 	});
-	$effect(() => { void [series, mark, xLabel, yLabel, logX, logY, focus, active, width, height, hover, viewX, viewY, drag, selecting]; draw(); });
+	$effect(() => { void [series, mark, xLabel, yLabel, logX, logY, focus, active, width, height, hover, viewX, viewY, zoom.box]; draw(); });
 </script>
 
 <svelte:window onpointerdown={(e) => { if (hover && !box.contains(e.target as Node)) hover = null; }} />
 <div class="plot" bind:this={box} role="img" aria-label={label}>
-	<canvas bind:this={canvas} style:cursor style:width="{width}px" style:height="{height}px" onpointermove={move} onpointerdown={down} onpointerup={up}
-		onpointercancel={() => { drag = null; hover = null; }} onpointerleave={(e) => { if (e.pointerType !== 'touch') { hover = null; over = null; } }} ontouchend={() => (pinch = null)} ontouchcancel={() => (pinch = null)}
-		onclick={() => { if (hover && !dragged) onpick?.(hover.s.row); }} ondblclick={(e) => { const at = frame && regionAt(frame, ...place(e)); if (at && !dragged) reset(at); }}></canvas>
+	<canvas bind:this={canvas} {@attach zoom.on} style:cursor={hover && zoom.cursor === 'crosshair' ? 'pointer' : zoom.cursor} style:width="{width}px" style:height="{height}px" onclick={() => { if (hover && !zoom.dragged) onpick?.(hover.s.row); }}></canvas>
 	{#if hover}
 		<div class="tip" bind:clientHeight={tipH} bind:clientWidth={tipW} style:left="{Math.max(4, hover.x + 14 + tipW + 2 > width ? hover.x - tipW - 16 : hover.x + 14)}px" style:top="{Math.min(Math.max(4, hover.y - tipH / 2), height - tipH - 4)}px">
 			{#each hover.tip.lines as [k, v], i (i)}<div class="k">{k}</div><div class:v={i === 0}>{v}</div>{/each}

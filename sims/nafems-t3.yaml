@@ -39,17 +39,17 @@ results:
       items:
         - {id: T_probe, type: point, data: T_probe_pt, expr: ht.T, unit: degC}
   plots:
+    - id: T_line
+      type: plot1d
+      steps: last
+      items:
+        - {id: T_curve, type: linegraph, data: axis, x: arc, expr: ht.T, unit: degC}
     - id: T_map
       type: plot2d
       data: sol_tr
       steps: last
       items:
         - {id: T_map_surf, type: surface, expr: ht.T, unit: degC}
-    - id: T_line
-      type: plot1d
-      steps: last
-      items:
-        - {id: T_curve, type: linegraph, data: axis, x: arc, expr: ht.T, unit: degC}
 provenance:
   values:
     params.L: {basis: benchmark, source: "eval/cases/a/HT-02.yaml geometry.spec.bar_m (NAFEMS T3 via Altair OS-V 0110)", date: 2026-11-06}

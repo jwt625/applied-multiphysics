@@ -283,6 +283,11 @@ async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan,
   }
   for (const g of plan.groups) {
     checkAbort(signal);
+    // the values of a finished step under the names of the merged solution
+    const tell: RunContext['progress'] = (stage, frac, msg, more) => {
+      const st = more?.step;
+      progress(stage, frac, msg, st ? { ...more, step: { ...st, scalars: { ...st.scalars, ...Object.fromEntries(Object.entries(st.scalars).map(([k, v]) => [scalarKey(g, k), v])) } } } : more);
+    };
     enter(g.ids);
     const inputsFor = (pid: string): CoupledInput[] => plan.edges.filter((e) => e.to === pid).map((e) => {
       const up = sols.get(e.from);
@@ -296,13 +301,13 @@ async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan,
     });
     const ctxOf = (pid: string): RunContext => {
       const inputs = inputsFor(pid);
-      const pr: RunContext['progress'] = (stage, frac, msg, more) => progress(stage, frac, `${pid}${msg ? `: ${msg}` : ''}`, more);
+      const pr: RunContext['progress'] = (stage, frac, msg, more) => tell(stage, frac, `${pid}${msg ? `: ${msg}` : ''}`, more);
       return { ...base(pid), progress: pr, ...(inputs.length ? { inputs } : {}) };
     };
     if (g.coupling) {
       const ctx: Record<string, RunContext> = {};
       for (const pid of g.ids) ctx[pid] = ctxOf(pid);
-      const sol = (await couplingImpl(g.coupling.type, impls)!.run!({ ctx, node: g.coupling, ...(g.fluid ? { fluid: g.fluid } : {}), progress: (stage, frac, msg, more) => progress(stage, frac, `${g.coupling!.id}${msg ? `: ${msg}` : ''}`, more) })) as SolutionExt;
+      const sol = (await couplingImpl(g.coupling.type, impls)!.run!({ ctx, node: g.coupling, ...(g.fluid ? { fluid: g.fluid } : {}), progress: (stage, frac, msg, more) => tell(stage, frac, `${g.coupling!.id}${msg ? `: ${msg}` : ''}`, more) })) as SolutionExt;
       for (const pid of g.ids) sols.set(pid, { sol, group: g });
     } else {
       const pid = g.ids[0]!;
@@ -316,6 +321,9 @@ async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan,
   if (notes.length) merged.notes = [...new Set([...(merged.notes ?? []), ...notes])];
   return merged;
 }
+
+/** `<physics id>.<name>` of a single value in a merged solution. */
+const scalarKey = (g: StudyGroup, k: string): string => (k.includes('.') && g.ids.includes(k.split('.')[0]!) ? k : `${g.coupling ? g.coupling.from : g.ids[0]!}.${k}`);
 
 function mergeSolutions(plan: StudyPlan, sols: Map<string, { sol: SolutionExt; group: StudyGroup }>, prep: RunContext, startedAt: string, coupleMs: Record<string, number>): SolutionExt {
   const distinct: Array<{ sol: SolutionExt; group: StudyGroup; ids: string[] }> = [];
@@ -340,8 +348,7 @@ function mergeSolutions(plan: StudyPlan, sols: Map<string, { sol: SolutionExt; g
   const bare = new Map<string, Array<{ value: number; unit: string }>>();
   for (const d of distinct) {
     for (const [k, v] of Object.entries(d.sol.scalars)) {
-      const pre = k.split('.')[0]!;
-      const key = d.ids.includes(pre) && k.includes('.') ? k : `${d.group.coupling ? d.group.coupling.from : d.ids[0]!}.${k}`;
+      const key = scalarKey(d.group, k);
       scalars[key] = v;
       const name = key.slice(key.indexOf('.') + 1);
       bare.set(name, [...(bare.get(name) ?? []), v]);

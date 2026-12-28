@@ -18,6 +18,8 @@
 //             have no result, and one that cannot start leaves no finished steps.
 //   view      the model is drawn as large as after Fit when the graphics pane was hidden by the phone tabs, after a turn of the
 //             phone and beside a hidden panel, before and after a solve; a zoom of the visitor stays.
+//   opens     the first Compute opens the plot of the card, and the tree selects its node, in view; the plot in view stays at the next;
+//             a plot or a row that the visitor picked, and text being typed, stay; on a phone no panel covers the picture.
 //   toolbar   no control of the view toolbar moves, comes or goes with the mode, a solve or the model (2D, axisymmetric, 3D);
 //             in a long tree no add button stands at the scroll bar; the row menu adds, deletes and one Undo takes it back.
 //   strip     hidden panels share one strip in every mix; the model list folds and does not load the open model again
@@ -495,7 +497,7 @@ async function checkGone(b: Browser) {
 	record('gone', '/', fails, [], info);
 }
 
-/** the convergence plot during a sweep and a time study: once drawn, only curves, ticks and the title of the point change */
+/** the convergence plot during a sweep and a time study: once drawn, only curves, axes, ticks and the title of the point change; an x axis only grows */
 async function checkSteady(b: Browser, sims = ['silicon-diode', 'graphene-heater-ring-step']) {
 	const { page, errs } = await newPage(b);
 	const fails: string[] = [], info: Record<string, unknown> = {};
@@ -505,7 +507,7 @@ async function checkSteady(b: Browser, sims = ['silicon-diode', 'graphene-heater
 			await page.goto(`${origin}/workbench?sim=${sim}`, { waitUntil: 'load', timeout: 60000 * TS });
 			await page.waitForFunction(() => (window as unknown as W).__ampWorkbench?.session?.status === 'meshed', null, { timeout: 60000 * TS });
 			await page.evaluate(() => {
-				const root = document.querySelector('.graphics .cvp') as HTMLElement, seen = { on: false, changed: [] as string[], moved: 0, titles: [] as string[], box: '' };
+				const root = document.querySelector('.graphics .cvp') as HTMLElement, seen = { on: false, changed: [] as string[], moved: 0, titles: [] as string[], box: '', ends: new Map<string, number>(), grew: 0, back: 0 };
 				(window as unknown as { __steady: typeof seen }).__steady = seen;
 				new MutationObserver((ms) => { if (seen.on && root.offsetWidth) for (const m of ms) for (const n of [...m.addedNodes, ...m.removedNodes]) if (n instanceof Element) seen.changed.push(`${n.tagName.toLowerCase()} ${n.textContent?.slice(0, 30)}`); }).observe(root, { subtree: true, childList: true });
 				const look = () => {
@@ -514,6 +516,12 @@ async function checkSteady(b: Browser, sims = ['silicon-diode', 'graphene-heater
 						if (seen.on && box !== seen.box) seen.moved++;
 						// the first frame gives the plots their size
 						seen.on = seen.box !== ''; seen.box = box;
+						for (const q of root.querySelectorAll('section')) {
+							const name = q.getAttribute('aria-label') ?? '', end = Number(q.querySelector('canvas')?.dataset.x?.split(' ')[1] || NaN), was = seen.ends.get(name);
+							if (was !== undefined && end > was) seen.grew++;
+							if (was !== undefined && end < was) seen.back++;
+							if (Number.isFinite(end)) seen.ends.set(name, end);
+						}
 						const t = root.querySelector('.of')?.textContent ?? '';
 						if (t !== seen.titles.at(-1)) seen.titles.push(t);
 					}
@@ -523,11 +531,12 @@ async function checkSteady(b: Browser, sims = ['silicon-diode', 'graphene-heater
 			});
 			await page.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
 			await page.waitForFunction(() => { const s = (window as unknown as W).__ampWorkbench.session; return s.status === 'solved' && s.fresh; }, null, { timeout: 120000 * TS });
-			const r = await page.evaluate(() => (window as unknown as { __steady: { on: boolean; changed: string[]; moved: number; titles: string[] } }).__steady);
-			info[sim] = { changed: r.changed.length, moved: r.moved, titles: r.titles.length };
+			const r = await page.evaluate(() => (window as unknown as { __steady: { on: boolean; changed: string[]; moved: number; titles: string[]; grew: number; back: number } }).__steady);
+			info[sim] = { changed: r.changed.length, moved: r.moved, titles: r.titles.length, grew: r.grew, back: r.back };
 			if (!r.on) fails.push(`${sim}: the plot did not show during the run`);
 			if (r.changed.length) fails.push(`${sim}: ${r.changed.length} elements came or went while the plot was drawn: ${r.changed.slice(0, 4).join('; ')}`);
 			if (r.moved) fails.push(`${sim}: the plots moved ${r.moved} times`);
+			if (!r.grew || r.back) fails.push(`${sim}: the x axes grew ${r.grew} times and went back ${r.back} times`);
 			if (new Set(r.titles).size !== r.titles.length) fails.push(`${sim}: a sweep point came back: ${r.titles.join(' | ')}`);
 			await page.waitForTimeout(300);
 			if ((await page.locator('.gtabs [aria-selected=true]').textContent()) !== 'Result') fails.push(`${sim}: the result did not come to the front`);
@@ -536,6 +545,57 @@ async function checkSteady(b: Browser, sims = ['silicon-diode', 'graphene-heater
 	fails.push(...errorFailures(errs, info, await preloadsOf(page)));
 	await closePage(page);
 	record('steady', sims.join(', '), fails, [], info);
+}
+
+/** what a solve opens: the plot of the card with its node in the tree; what the visitor picked, solved again or types stays */
+async function checkOpens(b: Browser) {
+	const sim = 'hot-arm-actuator', plots = ['/results/plots/0', '/results/plots/1'] as const;
+	const { page, errs } = await newPage(b);
+	const fails: string[] = [], info: Record<string, unknown> = {};
+	const open = async (hash = '', size = { width: 1440, height: 900 }) => {
+		await page.setViewportSize(size);
+		await page.goto('about:blank');
+		await page.goto(`${origin}/workbench?sim=${sim}${hash}`, { waitUntil: 'load', timeout: 60000 * TS });
+		await page.waitForFunction(() => (window as unknown as W).__ampWorkbench?.session?.status === 'meshed', null, { timeout: 60000 * TS });
+	};
+	const solve = async (during?: () => Promise<unknown>) => {
+		const n = await page.evaluate(() => (window as unknown as W).__ampWorkbench.session.solvedSeq as number);
+		await page.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
+		if (during) { await during(); if (await page.evaluate((k) => (window as unknown as W).__ampWorkbench.session.solvedSeq !== k, n)) fails.push('the solve was over before the visitor acted'); }
+		await page.waitForFunction((k) => (window as unknown as W).__ampWorkbench.session.solvedSeq > k, n, { timeout: 120000 * TS });
+		await page.waitForTimeout(400);
+	};
+	const row = (p: string) => page.evaluate((q) => { const e = [...document.querySelectorAll<HTMLElement>('.tree [role=treeitem]')].find((x) => x.dataset.tip?.split('\n')[0] === q); e?.click(); return !!e; }, p);
+	const at = () => page.evaluate(() => {
+		const w = (window as unknown as W).__ampWorkbench.plots, e = document.querySelector<HTMLElement>('.tree [aria-selected=true]'), box = e?.closest('.pb')?.getBoundingClientRect(), y = e?.getBoundingClientRect();
+		return { view: w.shown as string, node: e?.dataset.tip?.split('\n')[0] ?? '', seen: !!box && !!y && y.top >= box.top - 1 && y.bottom <= box.bottom + 1, page: scrollY, fill: e ? getComputedStyle(e).backgroundColor : '', pane: [...document.querySelectorAll('.mshow')].map((x) => x.className).join('; ') };
+	});
+	const want = async (what: string, view: string, node: string, scrolled = true) => {
+		const a = await at(); info[what] = a;
+		if (a.view !== view || a.node !== node) fails.push(`${what}: in view is ${a.view}, the tree selects ${a.node}; wanted ${view} and ${node}`);
+		if (scrolled && !a.seen) fails.push(`${what}: the selected row is out of view`);
+		if (a.page) fails.push(`${what}: the page scrolled by ${a.page}`);
+	};
+	try {
+		// a low window: the plots are below the edge of the tree
+		await open('', { width: 1440, height: 560 });
+		await solve(); await want('first Compute', plots[0], plots[0]);
+		await row(plots[1]); await row('/params');
+		await solve(); await want('Compute again', plots[1], plots[1]);
+		await solve(() => row('/params')); await want('a row picked during the run', plots[1], '/params', false);
+		await page.locator('.settings input').first().click();
+		await solve(async () => { await page.locator('.settings input').first().click(); await page.keyboard.type('7'); });
+		await want('typing during the run', plots[1], '/params', false);
+		if (!(await page.evaluate(() => !!document.activeElement?.matches('.settings input') && (document.activeElement as HTMLInputElement).value.includes('7')))) fails.push('typing during the run: the field lost the focus or its text');
+		await open(); await row(plots[1]); await row('/params');
+		await solve(); await want('a plot picked before', plots[1], plots[1]);
+		await open('', { width: 390, height: 780 });
+		await solve(); await want('phone', plots[0], plots[0], false);
+		if (!/graphics/.test((await at()).pane) || /settings|tree/.test((await at()).pane)) fails.push(`phone: open is ${(await at()).pane}`);
+	} catch (e) { fails.push(`opens: ${(e as Error).message.split('\n')[0]}`); }
+	fails.push(...errorFailures(errs, info, await preloadsOf(page)));
+	await closePage(page);
+	record('opens', sim, fails, [], info);
 }
 
 const statusOf = (page: Page, hook: string) => page.evaluate((h) => { const s = (window as unknown as W)[h]?.session; return s ? { status: s.status as string, fresh: !!s.fresh, error: String(s.error ?? '').slice(0, 500), reasons: (s.reasons ?? []) as string[], ms: s.lastOutcomeMs as number, stats: s.solution?.stats ?? null, mesh: s.meshInfo ? { cells: s.meshInfo.cells, nodes: s.meshInfo.nodes, type: s.meshInfo.type, qmin: s.meshInfo.qmin } : null, sweep: s.sweep ? { points: s.sweep.points.length, done: s.sweep.points.filter((p: { status: string }) => p.status === 'solved').length } : null } : null; }, hook);
@@ -1488,7 +1548,7 @@ try {
 	const sampler = new Sampler();
 	const first = PART.i === 1;
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
-	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkStrip, checkGone, (b) => checkSteady(b), ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
+	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkOpens, checkStrip, checkGone, (b) => checkSteady(b), ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
 	// the short run of CI: two at a time, each check has pages of its own; the slowest machine sets the time
 	const rows = A.quick ? [[(b: Browser) => checkSteady(b, ['graphene-heater-ring-step']), ui[0]!], [checkControls]] : [inPart(ui, PART)];
 	const b = browser;

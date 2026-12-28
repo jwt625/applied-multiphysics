@@ -93,6 +93,22 @@ export function clipLine(f: Frame, ax: number, ay: number, bx: number, by: numbe
 	return [t0 === 0 ? ax : ax + t0 * dx, t0 === 0 ? ay : ay + t0 * dy, t1 === 1 ? bx : ax + t1 * dx, t1 === 1 ? by : ay + t1 * dy];
 }
 
+/** Draws a line through n points, each piece cut at the frame, so that one without a point in view is still drawn; `at`
+ *  gives px, null leaves a gap. */
+export function traceLine(ctx: Pick<CanvasRenderingContext2D, 'moveTo' | 'lineTo'>, f: Frame, n: number, at: (i: number) => readonly [number, number] | null): void {
+	let a = NaN, b = NaN, pen = false;
+	for (let i = 0; i < n; i++) {
+		const p = at(i);
+		if (!p) { a = NaN; pen = false; continue; }
+		const c = Number.isNaN(a) ? null : clipLine(f, a, b, p[0], p[1]);
+		if (c) { if (!pen || c[0] !== a || c[1] !== b) ctx.moveTo(c[0], c[1]); ctx.lineTo(c[2], c[3]); }
+		pen = !!c && c[2] === p[0] && c[3] === p[1];
+		a = p[0]; b = p[1];
+	}
+}
+/** what the button that undoes a zoom says */
+export const ZOOM_TIP = 'Show all values again, same as a double click\nDrag: zoom to a box, or along one axis\nWheel over an axis, or Ctrl and wheel: zoom\nShift and drag: move';
+
 export interface Tick { v: number; text: string }
 /** 1, 2 or 5 times a power of ten between two values, each label with the digits its step needs. */
 function evenTicks(a: number, b: number, target: number): Tick[] {

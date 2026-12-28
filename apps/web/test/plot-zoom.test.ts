@@ -2,7 +2,7 @@
 // Zoom rules of a plot: pixel and value, what a drag selects, limits, ticks at strong zoom, lines cut at the frame.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { atPixel, axisTicks, clipLine, dragBox, dragMode, fromScale, limit, regionAt, shift, toPixel, toScale, wheelFactor, zoomAt, type Range } from '../src/lib/results/plot-zoom.ts';
+import { atPixel, axisTicks, clipLine, dragBox, dragMode, fromScale, limit, regionAt, shift, toPixel, toScale, traceLine, wheelFactor, zoomAt, type Range } from '../src/lib/results/plot-zoom.ts';
 
 const f = { left: 58, top: 8, w: 400, h: 260 };
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${a} is not ${b}`);
@@ -75,4 +75,12 @@ test('a line is cut at the frame: untouched inside, kept when it only crosses, d
 	assert.equal(clipLine(f, -500, 100, -10, 100), null);
 	assert.equal(clipLine(f, 0, -400, 1000, -30), null);
 	assert.deepEqual(clipLine(f, 100, 100, 100, 100), [100, 100, 100, 100]);
+});
+
+test('a line at strong zoom: a piece without a point in view is drawn, cut near the frame; a gap stays a gap', () => {
+	const frame = { left: 0, top: 0, w: 100, h: 100 }, draw = (p: Array<[number, number] | null>) => { const out: string[] = []; traceLine({ moveTo: (x, y) => out.push(`M${x},${y}`), lineTo: (x, y) => out.push(`L${Number(x.toFixed(6))},${Number(y.toFixed(6))}`) }, frame, p.length, (i) => p[i]!); return out.join(' '); };
+	assert.equal(draw([[10, 10], [50, 50], [90, 10]]), 'M10,10 L50,50 L90,10', 'in view: as given');
+	assert.equal(draw([[-1e6, 50], [1e6, 50]]), 'M-20,50 L120,50');
+	assert.equal(draw([[10, 10], null, [50, 50], [60, 60]]), 'M50,50 L60,60');
+	assert.match(draw([[0, 500], [100, 500], [50, 50]]), /^M57\.7\d*,120 L50,50$/, 'the piece below the frame is left out');
 });

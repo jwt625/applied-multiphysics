@@ -8,6 +8,7 @@
 // background domains), port (modal, S-parameters), scattering (first-order absorbing), pec / pmc (EM), sound-hard /
 // pressure / normal-velocity (acoustics), impedance (both).
 
+import { endDirect, freqSteps, tellDirect, tellStep } from '../common/step-results.ts';
 import { dimOf } from '@amp/spec';
 import type { FieldData, Mesh, PhysicsModule, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
 import { NPC, nCells, nNodes, facetsOn, selectEntities } from '../common/mesh.ts';
@@ -237,6 +238,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   const noWave: string[] = []; let noWaveSteps = 0;
   let dofMax = 0, resMax = 0;
   const statsSolver = `complex supernodal LDL^T (${opts.factor ?? 'default'} front kernel, nested dissection, iterative refinement)`;
+  const steps = turns ? { kind: 'param' as const, name: 'direction', values: Float64Array.from(pwDirs, (d) => (d * 180) / Math.PI), unit: 'deg' } : freqSteps(freqs);
   for (let fi = 0; fi < nSteps; fi++) {
     checkAbort(ctx.signal);
     const pwDir = pwDirs[turns ? fi : 0]!, f = freqs[turns ? 0 : fi]!;
@@ -316,6 +318,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     // a sweep across a cutoff keeps the steps that guide a wave; a study without any is refused
     if (r.noWave) { noWave.push(...r.noWave); if (++noWaveSteps === nSteps) throw new Error(noWave[0]!); }
     dofMax = Math.max(dofMax, nn); resMax = Math.max(resMax, r.relResidual);
+    tellDirect(steps, fi, r.relResidual);
     if (r.nPerturbed > 0) notes.push(`f = ${f} Hz: ${r.nPerturbed} pivots perturbed in the ${periodic ? 'envelope LU' : 'LDL^T'} factor (refined residual ${r.relResidual.toExponential(2)})`);
     timer.start('post');
     const push = (name: string, unit: string, data: Float64Array, sp: FieldData['space'] = space, comps: 1 | 2 = 1) => fields.push({ name, unit, space: sp, components: comps, data, step: fi });
@@ -408,9 +411,11 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     }
     extra.push(rec);
     timer.stop('post');
+    tellStep(ctx.progress, steps, fi, scalars);
   }
+  endDirect();
   const sol = await makeSolution({
-    mesh, spec, fields, steps: turns ? { kind: 'param', name: 'direction', values: Float64Array.from(pwDirs, (d) => (d * 180) / Math.PI), unit: 'deg' } : { kind: 'freq', values: Float64Array.from(freqs), unit: 'Hz' }, scalars,
+    mesh, spec, fields, steps, scalars,
     stats: { dof: dofMax, nnz: solver.pat.nnz, residual: resMax, solver: statsSolver },
     timer,
   });

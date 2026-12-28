@@ -5,6 +5,10 @@
 import type { CatalogEntry } from './catalog';
 
 export const CATALOG_OPTICS: CatalogEntry[] = [
+	{ id: 'wave-billiard-triangle', title: 'Chaotic microwave billiard in a triangle', category: 'rf', physics: ['emw-2d'], dimension: '2D',
+		evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'number of modes below a frequency against the formula from area, rim and corners; plain triangle against its closed form; spacings against random matrices; no evaluation case' },
+		tags: ['microwave cavity', 'quantum billiard', 'wave chaos', 'level spacing', 'random matrix', 'eigenmodes', 'statistics', 'author model inputs'] },
 	{ id: 'open-ring-resonator', title: 'Open ring resonator: resonance and Q (silicon, 2D in-plane model)', category: 'optics', physics: ['emw-2d'], dimension: '2D',
 		evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-27', via: 'engine', log: 'logs/open-ring-20261227T0027.log', note: 'frequency and Q against the exact complex roots of the ring, two mesh levels; example dimensions, no evaluation case' },

@@ -1,7 +1,7 @@
 # One period of a hanging lithium niobate beam: wavy sides, an elliptical hole, leaning walls. Light and vibrations on one mesh.
 # Mesh of this file: 36 726 unknowns for light, 14 825 for motion. Errors below: own runs of 2026-12-28 on finer meshes.
 # Light at the zone edge, against 186 648 unknowns: bands 1, 2, 3 and 6 within 0.2 %, bands 4 and 5 (field mostly along z) 0.7 % too low.
-# Light inside the zone, against the element size 0.1 um and air layers half as thick: @LIGHT@.
+# Light at 0.6 and 0.9 of the zone, against 84 534 and 62 334 unknowns: band 1 within 0.1 %, the others up to 0.5 % too low.
 # Box: 0.5 um more air sideways or above moves the seven lowest bands at the edge by at most 0.1 %. Bands above the light line belong
 # to the air in the box and move with its size.
 # Motion: elements of 0.07 um lower the frequencies by up to 0.9 %, four layers over the film instead of two by up to 1.1 %; together 0.3 to 2 %.
@@ -175,7 +175,7 @@ provenance:
     materials.air.override.eps_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum (materials/air.yaml eps_r is N/A)'}
     materials.air.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum'}
 assumptions:
-  - {text: "Mesh error of light at the zone edge below 0.2 percent for bands 1, 2, 3 and 6; bands 4 and 5 are 0.7 percent too low", paths: [mesh]}
+  - {text: "Mesh error of light: band 1 within 0.2 percent, the others up to 0.7 percent, mostly too low", paths: [mesh]}
   - {text: "Mesh error of the vibrations 0.3 to 2 percent, always too high", paths: [mesh]}
   - {text: "Endless row of equal cells, no loss; the air carries the electric field and no sound", paths: [physics]}
   - {text: "Metal box around the air. Bands of light above the light line are waves of the air in this box and move with its size", paths: [physics.em.bcs.box]}
