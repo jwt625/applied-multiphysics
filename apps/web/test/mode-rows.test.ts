@@ -60,7 +60,7 @@ test('opening a plot forgets the mode clicked before, from the tree and by the a
 test('far field: the one of the shown frequency, or the reason why there is none', () => {
 	const ff = (s: number) => ({ phi: [0, 1], sigma2d: [s, 2 * s] }), w = { kind: 'emw', perFrequency: [{ f: 1e8, farField: ff(1) }, { f: 2e8 }, { f: 3e8, farField: ff(3) }] } as unknown as Wave2DExtras;
 	assert.deepEqual([0, 2].map((k) => [farFieldAt(w, k).ff!.f, farFieldAt(w, k).ff!.max, farFieldAt(w, k).missing]), [[1e8, 2, ''], [3e8, 6, '']]);
-	assert.deepEqual(farFieldAt(w, 1), { ff: null, missing: 'no far field at this frequency' });
+	assert.deepEqual(farFieldAt(w, 1), { ff: null, missing: 'no far field at this step' });
 	assert.deepEqual(farFieldAt(w, 7), { ff: null, missing: 'no step 7 (the solve has 3)' });
 });
 

@@ -22,24 +22,24 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 | 5 | Plastic beam with wide sections, 3D | periodic faces in 3D | live |
 | 6 | Piezoelectric block with two electrodes | response over frequency, terminal admittance | live |
 | 7 | Same block with inductor and capacitor | circuit elements on a terminal | live |
-| 8 | Transducer cells with two and four phases | periodic faces and absorbing layer for piezoelectric models | built; audit and local comparison running |
+| 8 | Transducer cells with two and four phases | periodic faces and absorbing layer for piezoelectric models | compared locally; audit faults fixed, second audit running; the one-way transducer is rebuilt as a thin 3D slice in the original cut (owner, 2026-12-27) |
 | 9 | Anti-reflection layer against cones, 2D | ports in a periodic cell, map over angle and frequency | live |
 | 10 | Thin nitride guide | picking the guided mode among box modes | live |
 | 11 | Reader for stored results (local tool) | none | done 2026-12-27 |
 | 12 | Settings panel: fold empty and default values | none | live (tree, approved by the owner) |
-| 13 | Repeat cells in the results, animation, saving a loop as GIF | array dataset with the phase of the wavevector | approved by the owner, in 0.2.4 |
+| 13 | Repeat cells in the results, animation, saving a loop as GIF | array dataset with the phase of the wavevector | live since 0.2.4 |
 | 14 | Make the owner's exported pictures again | views of 13, stress of driven solids (8) | after 8 and 13; pictures compared locally only |
-| 15 | Select, hide and cut open entities; mesh views; saved views (DevLog-086) | none | approved by the owner, in 0.2.5 |
-| 16 | Copies, revolved bodies and mirrors as datasets that cut lines, cut planes, evaluations and plots can use, with shortcuts for common setups (DevLog-087) | none | planned 2026-12-27 |
+| 15 | Select, hide and cut open entities; mesh views; saved views (DevLog-086) | none | live since 0.2.5 |
+| 16 | Copies, revolved bodies and mirrors as datasets that cut lines, cut planes, evaluations and plots can use, with shortcuts for common setups (DevLog-087) | none | built, approved by the owner; audit running |
 
 Simulations the owner has shown in public come first (owner, 2026-12-27):
 | # | Model | Engine work | State |
 |---|---|---|---|
-| P1, P2 | Silicon splitter in both directions; glass disc with two wires | ports driven together, plane-wave directions, absorbing circle | built; audit and local comparison running |
-| P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | running |
-| P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | first model built, second running |
+| P1, P2 | Silicon splitter in both directions; glass disc with two wires | ports driven together, plane-wave directions, absorbing circle | live since 0.2.6 |
+| P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | built, compared locally; the mode search can drop modes, repair running; stays free, without a tie to ground (owner, 2026-12-27) |
+| P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | both built; port faults and mesh repaired now, then compared again |
 | P7 | Star coupler | none expected | not started |
-| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | engine built, models not started |
+| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | engine audited, faults being repaired; models follow |
 | P11 | Filter with pixel and smoothed shapes | shape import, about 1M unknowns | not started |
 | P12 | Radar cross-section of an own car shape | scattering in 3D | not started |
 
@@ -58,6 +58,7 @@ Later waves: sloped walls and booleans in 3D, driven 3D electromagnetics with po
 - Open, older than this work: complex factors in resonances with absorbing layers and in lossy modes still get the memory estimate of real ones, periodic 2D cells get none; acoustics reads ready for some frequency setups that then stop.
 - 2026-12-27 13:26 PST: owner's additions: numbers need 1e-4 to 1e-5 agreement when mesh or materials differ, better than 1e-6 only for the same setup; rebuilt models should also reproduce the pictures and animations exported earlier. Tasks 1 to 5 and 9 are live.
 - 2026-12-27 14:30 PST: tasks 6, 7, 10 and 12 are live (0.2.0 to 0.2.3). The owner approved the copies and animations and asked for a general way next to the shortcuts: a dataset is built first (array, revolve), further datasets and plots then use it. Planned as task 16.
+- 2026-12-27 15:31 PST: releases are bundled from now on. The site is built from the branch `release` only, which moves when a merge raises the version; merges to `main` wait under "Unreleased" in the changelog. Cloudflare is set accordingly (production branch `release`, no previews).
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -66,6 +67,8 @@ Measured from the session records: the coordinating session and all its agents, 
 |---|---|---|---|---|
 | 13:49 PST | 2.5 | 2.1M | 13.4M | 261M |
 | 14:25 PST | 3.1 | 2.8M | 16.7M | 370M |
+| 14:57 PST | 3.6 | 3.6M | 21.6M | 455M |
+| 15:21 PST | 4.1 | 3.9M | 24.8M | 514M |
 
 Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 

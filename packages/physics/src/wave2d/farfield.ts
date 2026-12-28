@@ -31,10 +31,21 @@ export interface FarFieldResult { sigma: Float64Array; bandQ: [number, number]; 
 
 const P = 6;
 
+/** Rounded-box distance from the centre: 1 at the middle of the box sides, more towards the corners. */
+export function boxDistance(b: Box, x: number, y: number): number {
+  const xc = (b.x0 + b.x1) / 2, yc = (b.y0 + b.y1) / 2;
+  return Math.pow(Math.pow(Math.abs(x - xc) / ((b.x1 - b.x0) / 2), P) + Math.pow(Math.abs(y - yc) / ((b.y1 - b.y0) / 2), P), 1 / P);
+}
+/** The box scaled about its centre. */
+export function shrink(b: Box, t: number): Box {
+  const xc = (b.x0 + b.x1) / 2, yc = (b.y0 + b.y1) / 2, hx = (t * (b.x1 - b.x0)) / 2, hy = (t * (b.y1 - b.y0)) / 2;
+  return { x0: xc - hx, x1: xc + hx, y0: yc - hy, y1: yc + hy };
+}
+
 export function farField(o: FarFieldInput): FarFieldResult {
   const { mesh, inner: I } = o;
   const xc = (I.x0 + I.x1) / 2, yc = (I.y0 + I.y1) / 2, Hx = (I.x1 - I.x0) / 2, Hy = (I.y1 - I.y0) / 2;
-  const qOf = (x: number, y: number) => Math.pow(Math.pow(Math.abs(x - xc) / Hx, P) + Math.pow(Math.abs(y - yc) / Hy, P), 1 / P);
+  const qOf = (x: number, y: number) => boxDistance(I, x, y);
   let qs = 0;
   for (let i = 0; i < o.scatPts.length / 2; i++) qs = Math.max(qs, qOf(o.scatPts[2 * i]!, o.scatPts[2 * i + 1]!));
   if (!(qs < 0.9)) throw new Error(`scattering width: the scatterers reach q = ${qs.toFixed(3)} of the non-PML box (need < 0.9 to fit a band of background medium)`);

@@ -40,6 +40,8 @@ export interface Wave2DFrequency {
 	beta?: Array<Array<[number, number]>>;
 	/** outgoing power of the sources per port (W/m) */
 	srcPower?: number[];
+	/** propagation angle of the incident wave (rad), when several were solved */
+	direction?: number;
 	/** 2D scattering width over the angle phi (rad, from +x), m */
 	farField?: { phi: number[]; sigma2d: number[]; band?: unknown; bandCells?: number };
 }

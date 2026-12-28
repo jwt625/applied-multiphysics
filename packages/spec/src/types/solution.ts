@@ -40,7 +40,7 @@ export interface SolverRecord { kind: 'direct' | 'amg-pcg' | 'ams-pcg' | 'gmres'
 export interface Solution {
   meshHash: string;
   fields: FieldData[];
-  steps?: { kind: 'time' | 'eigen' | 'freq' | 'param'; values: Float64Array; unit: string; /** imaginary part of complex eigenvalues, same unit */ imag?: Float64Array };
+  steps?: { kind: 'time' | 'eigen' | 'freq' | 'param'; values: Float64Array; unit: string; /** imaginary part of complex eigenvalues, same unit */ imag?: Float64Array; /** plain name of what is stepped, kind 'param', e.g. 'direction' */ name?: string };
   /** numbers of full periods around the axis that a list of modes covers, e.g. [0]: the list is not complete beyond them */
   angularOrders?: number[];
   /** eigen steps of a solid: plain name of the motion per mode, e.g. 'twisting'; '' = no simple name (absent: none) */
