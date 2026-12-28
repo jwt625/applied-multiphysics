@@ -123,10 +123,19 @@ function piezoStudyReasons(spec: Spec, node: CouplingNode, st: StudyNode, termin
     if (st.type !== 'bands' && st.type !== 'eigen') out.push(`${node.from}: potential: open belongs to eigen and bands studies, not to ${what}`);
     if (pml) out.push(`${node.from}: potential: open and an absorbing layer are not solved together`);
   }
-  if (cells.some((c) => c.m !== undefined)) out.push(`${node.from}: ${SECTOR_MODES}`);
+  if (cells.some((c) => c.m !== undefined)) {
+    if (st.type !== 'eigen') out.push(`${node.from}: ${SECTOR_MODES}`);
+    if (cells.length > 1) out.push(`${node.from}: a half turn (periodic condition with m) takes no further periodic condition`);
+    for (const c of cells) if (c.m !== undefined && c.m !== 0 && c.m !== 1) out.push(`${node.from}: periodic condition '${c.id}': m = ${c.m}; for half a body m is 0 (the motion repeats after a half turn) or 1 (it changes sign)`);
+    if (pml) out.push(`${node.from}: an absorbing layer is not solved together with half a body (periodic condition with m)`);
+    if (cells.some((c) => c.openPotential || c.uniform)) out.push(`${node.from}: half a body (periodic condition with m) takes neither potential: open nor uniform`);
+    if (terminals.some((t) => t.V === undefined || t.series)) out.push(`${node.to}: a terminal without a given voltage is not solved in half a body (periodic condition with m)`);
+    if (cells.length === 1 && st.type === 'eigen') out.push(...shapeReasons(spec, node.from, node.to, st, cells));
+  }
   else out.push(...shapeReasons(spec, node.from, node.to, st, cells));
-  // a voltage, or an element to ground, ties a terminal to ground, and with a wavevector a constant potential cannot repeat; without any tie the potential has no reference
-  const tied = bcs.some((b) => b.type === 'ground' || b.type === 'potential') || terminals.some((t) => t.V !== undefined || (st.type !== 'stationary' && !!t.parallel)) || (turned && st.type !== 'stationary') || st.type === 'bands';
+  // a voltage, or an element to ground, ties a terminal to ground, and with a wavevector a constant potential cannot repeat; without any tie the potential has no reference.
+  // Modes of a body without any electrode do not depend on it
+  const tied = bcs.some((b) => b.type === 'ground' || b.type === 'potential') || terminals.some((t) => t.V !== undefined || (st.type !== 'stationary' && !!t.parallel)) || (turned && st.type !== 'stationary') || st.type === 'bands' || (st.type === 'eigen' && !pml && !bcs.some((b) => b.type === 'terminal'));
   if (!tied) out.push(`${node.to}: nothing fixes the potential in ${what}: give a ground, a potential, or a terminal with a voltage${st.type === 'stationary' ? '' : ' or a parallel element (it leads to ground)'}`);
   if (st.type === 'frequency') {
     const values = (st.settings as { values?: unknown[] } | undefined)?.values;

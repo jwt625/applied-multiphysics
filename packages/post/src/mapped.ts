@@ -113,8 +113,15 @@ const refuse = (f: FieldData, ph: Phases) => {
 /** Values (n x nc) of a field times the factor of each point's copy. */
 function phased(r: MappedRead, f: FieldData, grad: boolean): { values: Float64Array; grad?: Float64Array } {
   const { map } = r.ps, sp = map.space, ph = phasesAt(sp, r.sol, f.step ?? r.step), a = r.read(f, grad);
+  // half of a body: a real solution whose copy has the factor 1 or -1; the potential may have the other sign (coupled/piezo.ts)
+  const turn = (r.sol as { wave2d?: { bands?: { turn?: { real?: string[]; other?: string[] } } } }).wave2d?.bands?.turn;
+  if (turn?.other?.includes(f.name) && ph.arrays.length) throw new Error(`${f.name} changes its sign with the half turn where the motion does not, or the other way round; draw it on the solved half`);
   if (ph.unity) return a;
   const p = partner(r.sol, f);
+  if (!p && turn?.real?.includes(f.name)) {
+    const n = map.outer.length, by = (x: Float64Array) => { const c = x.length / n; return x.map((v, j) => { const i = Math.floor(j / c); return v * ph.inner[map.inner[i]!]!.re * ph.outer[map.outer[i]!]!.re; }); };
+    return { values: by(a.values), ...(grad ? { grad: by(a.grad!) } : {}) };
+  }
   if (!p) { refuse(f, ph); return a; }
   const b = r.read(p.f, grad), n = map.outer.length, mix = (x: Float64Array, y: Float64Array) => {
     const c = x.length / n, out = new Float64Array(x.length);

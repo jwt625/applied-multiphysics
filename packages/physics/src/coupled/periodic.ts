@@ -23,7 +23,10 @@ export interface Ties {
   turned: boolean;
   /** wavevector (1/m) and lattice vectors */
   k: number[]; lattice: number[][];
+  /** half of a body, R the half turn about z: u(R x) = sign R u(x) */
+  half?: HalfTurn;
 }
+export interface HalfTurn { m: number; sign: 1 | -1; centre: [number, number]; /** nodes on the axis */ axis: number[]; /** V(R x) = potential V(x) */ potential?: 1 | -1 }
 
 /** Whole numbers of k.a / (2 pi) are the same as none: the factor is then exactly 1. */
 export const isTurned = (conds: readonly SolidPeriodic[] | undefined): boolean => !!conds?.some((c) => Math.abs((c.k ?? 0) - Math.round(c.k ?? 0)) > 1e-12);
@@ -32,17 +35,20 @@ const place = (m: Mesh, v: number): string => Array.from({ length: m.dim }, (_, 
 
 /** Node classes and factors; `hasU`, `hasV`: nodes that carry a displacement and a potential. */
 export function tiesOf(m: Mesh, conds: readonly SolidPeriodic[], hasU: Uint8Array, hasV: Uint8Array, matOf?: ArrayLike<number>): Ties {
-  if (conds.some((c) => c.m !== undefined)) throw new Error(`piezo: ${SECTOR_MODES}`);
+  const half = conds.some((c) => c.m !== undefined);
   const sel = conds.map((c) => facetsOn(m, c.select));
-  const pm = new PeriodicNodes(m, conds.map((c, i) => ({ id: c.id, facets: sel[i]!, ...(c.k !== undefined ? { k: c.k } : {}) })));
-  const turned = isTurned(conds), k = pm.kFromReduced(conds.map((c) => (turned ? c.k ?? 0 : 0))), p = pm.phases(k), root = Int32Array.from(pm.root);
+  const pairs = (): PeriodicNodes => new PeriodicNodes(m, conds.map((c, i) => ({ id: c.id, facets: sel[i]!, ...(c.k !== undefined ? { k: c.k } : {}), ...(c.m !== undefined ? { m: c.m } : {}) })));
+  let pm: PeriodicNodes;
+  try { pm = pairs(); } catch (e) { if (half) throw new Error(`piezo: ${SECTOR_MODES}. ${(e as Error).message}`); throw e; }
+  if (half && pm.turn!.sectors !== 2) throw new Error(`piezo: ${SECTOR_MODES}`);
+  const turned = isTurned(conds), k = half ? [0, 0, 0].slice(0, m.dim) : pm.kFromReduced(conds.map((c) => (turned ? c.k ?? 0 : 0))), p = pm.phases(k), root = Int32Array.from(pm.root);
   conds.forEach((c, i) => { if (c.uniform) evenAlong(m, c, sel[i]!, pm.lattice[i]!, root, p, matOf); });
   for (let v = 0; v < pm.nn; v++) {
     const r = root[v]!;
     if (hasU[v] !== hasU[r] || hasV[v] !== hasV[r]) throw new Error(`piezo: periodic condition: at (${place(m, v)}) m and its partner at (${place(m, r)}) m the two sides belong to different physics; both sides of the cell must be alike`);
   }
   conds.forEach((c, i) => wholeSides(m, c.id, sel[i]!, hasU, hasV));
-  return { root, re: p.re, im: p.im, turned, k, lattice: pm.lattice };
+  return { root, re: p.re, im: p.im, turned, k, lattice: half ? [] : pm.lattice, ...(half ? { half: { ...FRESH, m: pm.turn!.m, sign: pm.turn!.m % 2 ? -1 as const : 1 as const, centre: pm.turn!.centre, axis: pm.turn!.axis } } : {}) };
 }
 
 const evenName = (c: SolidPeriodic): string => `piezo: periodic condition '${c.id}' with uniform: true`;
@@ -189,7 +195,8 @@ function wholeSides(m: Mesh, id: string, facets: number[], hasU: Uint8Array, has
   const len = Math.hypot(...n), at = (f: number, a: number): number => { let s = 0; for (let d = 0; d < dim; d++) s += (n[d]! / len) * x(f, a, d); return s; };
   let lo = Infinity, hi = -Infinity;
   for (const f of facets) { const t = at(f, 0); lo = Math.min(lo, t); hi = Math.max(hi, t); }
-  const tol = 1e-7 * (hi - lo), mine = new Set(facets);
+  if (hi - lo < 1e-9 * Math.abs(lo) || hi === lo) hi = lo;   // both sides of a half turn lie in one plane
+  const tol = 1e-7 * (hi > lo ? hi - lo : Math.max(...Array.from({ ...FRESH, length: dim }, (_, d) => { let a = Infinity, b = -Infinity; for (let v = d; v < m.nodes.length; v += dim) { a = Math.min(a, m.nodes[v]!); b = Math.max(b, m.nodes[v]!); } return b - a; }))), mine = new Set(facets);
   for (let f = 0; f < nf; f++) {
     if (mine.has(f)) continue;
     let on = true;
@@ -200,17 +207,19 @@ function wholeSides(m: Mesh, id: string, facets: number[], hasU: Uint8Array, has
   }
 }
 
-/** Combinations of motions without strain (nodal displacements) that are the same on both sides of every pair (k = 0). */
-export function repeating(free: readonly Float64Array[], dim: number, root: Int32Array): Float64Array[] {
+/** Combinations of motions without strain (nodal displacements) that are the same on both sides of every pair (k = 0), or go over into one another by a half turn. */
+export function repeating(free: readonly Float64Array[], dim: number, root: Int32Array, half?: HalfTurn): Float64Array[] {
   const m = free.length;
   if (!m) return [];
   const H = new Float64Array(m * m), d = new Float64Array(m);
   let size = 0;
+  const axis = new Set(half?.axis);
   for (let v = 0; v < root.length; v++) {
     const r = root[v]!;
-    if (r === v) continue;
+    if (r === v && !axis.has(v)) continue;
     for (let c = 0; c < dim; c++) {
-      for (let i = 0; i < m; i++) { const a = free[i]![dim * v + c]!, b = free[i]![dim * r + c]!; d[i] = a - b; size += a * a + b * b; }
+      const g = half ? half.sign * (c < 2 ? -1 : 1) : 1;
+      for (let i = 0; i < m; i++) { const a = free[i]![dim * v + c]!, b = g * free[i]![dim * r + c]!; d[i] = a - b; size += a * a + b * b; }
       for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) H[m * i + j]! += d[i]! * d[j]!;
     }
   }
