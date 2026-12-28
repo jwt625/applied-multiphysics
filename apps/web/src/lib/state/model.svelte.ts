@@ -148,9 +148,10 @@ export class ModelState {
 		// a later step of a drag takes the place of the first one, so it carries what went with that one; when the first one
 		// stands by itself after all (a pause), that is done already
 		const path = patch[0]!.path;
-		if (also.length || this.#also?.path !== path) this.#also = { path, ops: also };
+		if (this.#also?.path !== path) this.#also = { path, ops: also };
+		else if (also.length) this.#also = { path, ops: [...this.#also.ops, ...also] };
 		const more = this.#also.ops;
-		const op = await (more.length ? go([...patch, ...more]).catch(() => go(patch)) : go(patch));
+		const op = await (more.length ? go([...patch, ...more]).catch(() => go([...patch, ...also])) : go(patch));
 		return this.done(op);
 	}
 

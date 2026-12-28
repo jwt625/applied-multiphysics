@@ -89,3 +89,20 @@ test('run from a model file, and refused: no path along a direction that does no
   assert.match(say(spec([])), /needs a cell/);
   assert.match(say(spec([sides], [{ id: 't', type: 'terminal', select: ['bnd:r.top'], settings: { parallel: { C: '1 pF' } } }])), /length|not solved in the bands study/);
 });
+
+test('potential that does not repeat: a short cell without charge on any side is stiffened by both components of the field', async () => {
+  const L = h / 16, mesh = rectTriMesh({ x: [0, L], y: [-h, 0], nx: 1, ny: 12, order: 2 }), nc = nCells(mesh), ones = new Uint8Array(nc).fill(1);
+  const c = { mesh, model: 'plane-strain' as const, solid: ones, dielectric: ones, matOf: new Int32Array(nc), mats: [m0], solidBcs: [], ground: [], potentials: [], floating: [], periodic: [{ id: 'px', select: ['bnd:rect.left', 'bnd:rect.right'] }], path: way([0]), nModes: 4 };
+  const first = async (openPotential: boolean): Promise<{ f: number; notes: string[] }> => { const s = await solvePiezoBands({ ...c, openPotential }); return { f: bandsOf(s).f[0]!.find((v) => v > 0)!, notes: (s as { notes?: string[] }).notes! }; };
+  /** lowest thickness mode; e D / eps e with the whole permittivity where no charge moves in either direction, or with E along the plate 0 */
+  const ref = (both: boolean): number => {
+    const [[p, q], [, r]] = m0.eps as [[number, number], [number, number]], det = p * r - q * q, inv = both ? [[r / det, -q / det], [-q / det, p / det]] : [[0, 0], [0, 1 / r]];
+    const k = (I: number, J: number) => m0.C[I]![J]! + [0, 1].reduce((t, c) => t + [0, 1].reduce((s, d) => s + m0.e[c]![I]! * inv[c]![d]! * m0.e[d]![J]!, 0), 0), [A, B, D] = [k(1, 1), k(1, 5), k(5, 5)];
+    return Math.sqrt(((A + D) / 2 - Math.hypot((A - D) / 2, B)) / m0.rho) / (2 * h);
+  };
+  const open = await first(true), tied = await first(false);
+  assert.ok(ref(true) / ref(false) > 1.02, 'the two cases differ');
+  assert.ok(Math.abs(open.f / ref(true) - 1) < 3e-3, `${open.f} ${ref(true)}`);
+  assert.ok(Math.abs(tied.f / ref(false) - 1) < 1e-3, `${tied.f} ${ref(false)}`);
+  assert.ok(open.notes.some((n) => n.includes('does not repeat')) && !open.notes.some((n) => n.includes('no mean value')));
+});

@@ -25,7 +25,7 @@ const turn = (n: Node | undefined, on: boolean) => { if (!n) return; if (on) del
 export interface Option { id: string; label: string; tip: string; params: string[] }
 /** One of several conditions or shapes; `set` changes a copy of the model. */
 export interface Choice { id: string; name: string; options: Option[]; get(d: Data): string; set(d: Data, option: string): void }
-export interface Group { title: string; params?: string[]; choice?: Choice }
+export interface Group { title: string; params?: string[]; choice?: Choice; /** a part of the edge with a temperature of its own, on or off */ heater?: Choice }
 export interface Preset { name: string; tip: string; values?: Record<string, number>; choices?: Record<string, string>; /** mode to show */ mode?: string }
 export interface Row { label: string; num: string; unit: string; tip?: string }
 /** What a number is compared with now: a value (SI) and where it comes from, or why there is none. */
@@ -42,10 +42,13 @@ export interface Now {
 	/** paired evaluation case */
 	kase: Record<string, unknown> | null;
 }
+export interface Used { value: number; span: [number, number] }
 export interface ModeName { name: string; /** closed formula, Hz; null = none */ f: number | null }
 export interface Setup {
 	groups: Group[];
 	advanced: string[];
+	/** values in use and their limits (SI), where they are not simply those of the model file */
+	used?(p: P): Record<string, Used>;
 	/** letters of the parameters, shown after their names */
 	symbols: Record<string, string>;
 	presets: Preset[];
@@ -87,18 +90,29 @@ const edgeChoice = (e: string): Choice => ({
 	get: (d) => KINDS.find(([k]) => isOn(node(bcs(d), `${e}_${k}`)))?.[0] ?? 'none',
 	set: (d, o) => { for (const [k] of KINDS) turn(node(bcs(d), `${e}_${k}`), k === o); }
 });
-/** The heated part splits the bottom edge in three; the conditions of the edge then hold on the outer two. */
-const heatedPart: Choice = {
-	id: 'patch', name: 'Heated part of the bottom edge',
-	options: [{ id: 'off', label: 'Off', tip: 'The whole bottom edge has one condition', params: [] }, { id: 'on', label: 'On', tip: 'A part of the bottom edge has a temperature of its own; drag its ends in the picture', params: ['T_hot', 'x_hot', 'w_hot'] }],
-	get: (d) => (isOn(node(bcs(d), 'patch_fixed')) ? 'on' : 'off'),
+/** Names in the model file. Those of the bottom edge are older than the other three heaters; links hold them. */
+const HEATERS = EDGES.map((e) => { const s = e === 'bottom' ? '' : `_${e}`; return { e, line: s ? `heater${s}` : 'patch', T: `T_hot${s}`, start: `x_hot${s}`, length: `w_hot${s}`, from: `x_from${s}`, end: `x_end${s}` }; });
+/** shortest heater, as a share of its edge (lower end of the range of w_hot) */
+export const SHORTEST = 0.05;
+/** Condition of every heater that is on. */
+export const heatersOn = (list: readonly { id: string; select: string[] }[]) => list.filter((c) => HEATERS.some((h) => c.id === `${h.line}_fixed`));
+/** A heater splits its edge in three; the conditions of the edge then hold on the outer two. */
+const heater = ({ e, line, T, start, length }: (typeof HEATERS)[number]): Choice => ({
+	id: `heater_${e}`, name: `${cap(e)} heater`,
+	options: [{ id: 'off', label: 'Off', tip: 'The whole edge has one condition', params: [] }, { id: 'on', label: 'On', tip: 'A part of this edge has a temperature of its own, the rest keeps its condition. Drag its ends in the picture; near the corners the edge stays free', params: [T, start, length] }],
+	get: (d) => (isOn(node(bcs(d), `${line}_fixed`)) ? 'on' : 'off'),
 	set: (d, o) => {
 		const on = o === 'on';
-		turn(node(bcs(d), 'patch_fixed'), on);
-		turn(node(d.geometry.features, 'patch'), on);
-		for (const [k] of KINDS) { const b = node(bcs(d), `bottom_${k}`); if (b) b.select = on ? ['bnd:plate.bottom#1', 'bnd:plate.bottom#3'] : ['bnd:plate.bottom']; }
+		turn(node(bcs(d), `${line}_fixed`), on);
+		turn(node(d.geometry.features, line), on);
+		for (const [k] of KINDS) { const b = node(bcs(d), `${e}_${k}`); if (b) b.select = on ? [`bnd:plate.${e}#1`, `bnd:plate.${e}#3`] : [`bnd:plate.${e}`]; }
 	}
-};
+});
+/** Start and length as the model uses them: a part of the edge next to each corner stays free. */
+const usedHeaters = (p: P): Record<string, Used> => Object.fromEntries(HEATERS.flatMap((h) => {
+	const free = si(p, 'free'), a = si(p, h.from), r = (v: number) => Math.round(1e6 * v) / 1e6;
+	return [[h.start, { value: a, span: [free, r(1 - free - SHORTEST)] }], [h.length, { value: r(si(p, h.end) - a), span: [SHORTEST, r(1 - free - a)] }]] as Array<[string, Used]>;
+}));
 /** Heat into the plate through each condition (W per m of depth): convection from its own integral, a fixed edge from the solver's balance. */
 export function heatByCondition(n: Pick<Now, 'data' | 'params' | 'mesh' | 'sol'>): Array<{ id: string; where: string; P: number }> {
 	const T = n.sol?.fields.find((f) => f.name === 'T')?.data, m = n.mesh;
@@ -132,7 +146,7 @@ export function jumps(n: Pick<Now, 'data' | 'params' | 'mesh'>): Array<[string, 
 	const held = conditionsOf(n.data, n.params).filter((c) => c.type === 'temperature').map((c) => {
 		const on = sides(m, c.select), v = new Set<number>();
 		m.facets.boundary.forEach((b, i) => { if (on.has(b)) { v.add(m.facets.conn[k * i]!); v.add(m.facets.conn[k * i + 1]!); } });
-		return { c, v, T: c.short };
+		return { c, v, T: c.text };
 	});
 	const out: Array<[string, string]> = [];
 	held.forEach((a, i) => held.slice(i + 1).forEach((b) => { if (a.T !== b.T && [...a.v].some((x) => b.v.has(x))) out.push([a.c.where, b.c.where]); }));
@@ -155,14 +169,16 @@ const plateResults = (n: Now): Row[] => {
 };
 const COLD = { right: 'fixed', top: 'fixed', left: 'fixed' }, AIR = { right: 'air', top: 'air', left: 'air' };
 const plate: Setup = {
-	groups: [{ title: 'Plate', params: ['Lx', 'Ly', 'k_plate'] }, { title: 'Bottom edge', choice: edgeChoice('bottom') }, { title: 'Heated part of the bottom edge', choice: heatedPart }, ...EDGES.slice(1).map((e) => ({ title: `${cap(e)} edge`, choice: edgeChoice(e) }))],
+	groups: [{ title: 'Plate', params: ['Lx', 'Ly', 'k_plate'] }, ...HEATERS.map((h) => ({ title: `${cap(h.e)} edge`, choice: edgeChoice(h.e), heater: heater(h) }))],
 	advanced: ['x_mark', 'y_mark'],
-	symbols: { k_plate: 'k', ...Object.fromEntries(EDGES.flatMap((e) => [[`T_${e}`, 'T'], [`h_${e}`, 'h'], [`Tair_${e}`, 'T']])), T_hot: 'T', x_mark: 'x/Lx', y_mark: 'y/Ly' },
+	used: usedHeaters,
+	symbols: { k_plate: 'k', ...Object.fromEntries(EDGES.flatMap((e) => [[`T_${e}`, 'T'], [`h_${e}`, 'h'], [`Tair_${e}`, 'T']])), x_mark: 'x/Lx', y_mark: 'y/Ly' },
 	presets: [
 		{ name: 'Published case', tip: 'Bottom held at 100 °C, left insulated, right and top cooled by air' },
 		{ name: 'Hot and cold side', tip: 'Left 100 °C, right 0 °C, top and bottom insulated: straight lines of equal temperature, the same heat through every section', values: { T_left: 100, T_right: 0, x_mark: 0.5, y_mark: 0.5 }, choices: { left: 'fixed', right: 'fixed', bottom: 'none', top: 'none' } },
-		{ name: 'Hot patch', tip: 'A heated part of the bottom edge, the rest of that edge and both sides insulated, the top cooled by air', values: { T_hot: 150, x_mark: 0.5, y_mark: 0.5 }, choices: { patch: 'on', bottom: 'none', right: 'none', left: 'none', top: 'air' } },
-		{ name: 'Air all round, hot patch', tip: 'All edges cooled by air of 20 °C, a heated part at the bottom: how far the heat gets', values: { T_hot: 150, h_bottom: 100, h_right: 100, h_top: 100, h_left: 100, Tair_bottom: 20, Tair_right: 20, Tair_top: 20, Tair_left: 20, x_mark: 0.5, y_mark: 0.5 }, choices: { patch: 'on', bottom: 'air', ...AIR } },
+		{ name: 'Hot patch', tip: 'A heated part of the bottom edge, the rest of that edge and both sides insulated, the top cooled by air', values: { T_hot: 150, x_mark: 0.5, y_mark: 0.5 }, choices: { heater_bottom: 'on', bottom: 'none', right: 'none', left: 'none', top: 'air' } },
+		{ name: 'Air all round, hot patch', tip: 'All edges cooled by air of 20 °C, a heated part at the bottom: how far the heat gets', values: { T_hot: 150, h_bottom: 100, h_right: 100, h_top: 100, h_left: 100, Tair_bottom: 20, Tair_right: 20, Tair_top: 20, Tair_left: 20, x_mark: 0.5, y_mark: 0.5 }, choices: { heater_bottom: 'on', bottom: 'air', ...AIR } },
+		{ name: 'Four heaters', tip: 'A heater on every edge, 150 °C at the bottom and the top, 50 °C at the sides; the rest of each edge insulated', values: { T_hot: 150, T_hot_top: 150, T_hot_right: 50, T_hot_left: 50, x_mark: 0.5, y_mark: 0.5 }, choices: { ...Object.fromEntries(EDGES.flatMap((e) => [[e, 'none'], [`heater_${e}`, 'on']])) } },
 		{ name: 'Three cold, one hot', tip: 'Bottom 100 °C, the other three edges 0 °C. The corners at the bottom are singular', values: { x_mark: 0.5, y_mark: 0.5 }, choices: { bottom: 'fixed', ...COLD } },
 		{ name: 'Poor conductor', tip: 'The published case with a conductivity of 2 W/(m·K): the heat stays near the hot edge', values: { k_plate: 2 } }
 	],
@@ -373,7 +389,7 @@ const room: Setup = {
 export const SETUP: Readonly<Record<string, Setup>> = { 'heat-plate-fin': plate, 'kirsch-plate': hole, 'helmholtz-coil': coil, 'si-rib-waveguide': rib, 'cylinder-cavity': cavity, 'box-acoustics': room };
 
 // ---------------------------------------------------------------- edits and names
-export const choicesOf = (s: Setup): Choice[] => s.groups.flatMap((g) => (g.choice ? [g.choice] : []));
+export const choicesOf = (s: Setup): Choice[] => s.groups.flatMap((g) => [...(g.choice ? [g.choice] : []), ...(g.heater ? [g.heater] : [])]);
 /** Patch from the present model to itself with `f` applied. */
 export function editPatch(data: unknown, f: (d: Data) => void): JsonPatchOp[] { const d = copy(data) as Data; f(d); return diffPatch(data, d); }
 /** Patch from the present model to a preset, which always starts from the model file. */
@@ -390,15 +406,16 @@ export function nameOf(data: Data, k: string): string {
 	const d = data.params[k] as { description?: string } | undefined, t = (typeof d === 'object' && d.description ? d.description : k).split(/[,;]/)[0]!;
 	return cap(t.replace(/ of the (bottom|right|top|left) edge$/, '').trim());
 }
-const full = (data: Data, k: string): string => { const d = data.params[k] as { description?: string }; return EDGES.some((e) => k.endsWith(`_${e}`)) ? `${nameOf(data, k)} (${k.split('_').at(-1)} edge)` : nameOf(data, k) || (d?.description ?? k); };
+/** Name of a parameter outside its group. */
+export const full = (data: Data, k: string): string => { const h = HEATERS.find((x) => [x.T, x.start, x.length].includes(k)); if (h) return `${cap(h.e)} heater, ${nameOf(data, k).toLowerCase()}`; const d = data.params[k] as { description?: string }; return EDGES.some((e) => k.endsWith(`_${e}`)) ? `${nameOf(data, k)} (${k.split('_').at(-1)} edge)` : nameOf(data, k) || (d?.description ?? k); };
 /** Settings that differ from the model file and are in use, by name. */
 export function changedOf(s: Setup, data: Data, original: Data): string[] {
 	const out: string[] = [], shown = new Set(paramsInUse(s, data));
-	for (const c of choicesOf(s)) if (c.get(data) !== c.get(original)) out.push(c.id === 'patch' ? c.name : c.name);
+	for (const c of choicesOf(s)) if (c.get(data) !== c.get(original)) out.push(c.name);
 	for (const k of [...shown, ...s.advanced]) if (diffPatch({ v: (original.params[k] as { value?: unknown })?.value }, { v: (data.params[k] as { value?: unknown })?.value }).length) out.push(full(data, k));
 	return out;
 }
 /** Parameters that act now: those of the groups and of the chosen options. */
 export function paramsInUse(s: Setup, data: Data): string[] {
-	return s.groups.flatMap((g) => [...(g.params ?? []), ...(g.choice ? (g.choice.options.find((o) => o.id === g.choice!.get(data))?.params ?? []) : [])]);
+	return s.groups.flatMap((g) => [...(g.params ?? []), ...[g.choice, g.heater].flatMap((c) => c?.options.find((o) => o.id === c.get(data))?.params ?? [])]);
 }

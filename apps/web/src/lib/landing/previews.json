@@ -963,9 +963,9 @@
    "plot": "field"
   },
   "heat-plate-fin": {
-   "hash": "b9bd408d3dc207224c6defabc627238499be8a39e4d3d0dab21c79a3435c5e9c",
+   "hash": "5c2a23c0d7c15dcdcdc15b4bbdd67f639fb4338875faba04680bceeec448206e",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "28ff5c244cc4",
    "date": "2026-12-28",
    "files": {
     "geom": "heat-plate-fin-geom.webp",
@@ -974,7 +974,7 @@
    },
    "status": "solved",
    "cells": 7573,
-   "solveMs": 265,
+   "solveMs": 255,
    "plot": "T_map"
   },
   "heated-plate-thermal-stress": {

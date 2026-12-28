@@ -44,7 +44,7 @@ type Words = Pick<Condition, 'text' | 'short'> & { far?: boolean };
 function words(b: Bc, physics: string, q: (v: unknown) => { si: number; text: string } | null): Words {
 	const s = b.settings ?? {}, na = 'N/A';
 	switch (b.type) {
-		case 'temperature': { const T = q(s.T)?.text ?? na; return { text: `held at ${T}`, short: T }; }
+		case 'temperature': { const T = q(s.T)?.text ?? na; return { text: `held at ${T}`, short: /heater$/.test(b.label ?? '') ? `heater ${T}` : T }; }
 		case 'convection': {
 			const h = q(s.h), T = q(s.T_ext)?.text ?? na;
 			if (h && h.si === 0) return { text: `air at ${T}, but with h = 0 no heat passes: the same as insulated`, short: 'insulated (h = 0)' };
