@@ -223,7 +223,7 @@ export function ritz(H, ld, m, V, o, formVectors) {
   for (let i = 0; i < m; i++) {
     const real = Math.abs(im[i]) <= 1e-9 * Math.hypot(re[i], im[i]);
     if (o.realOnly && !o.pairs && !real) continue;
-    if (!real && !o.realOnly && im[i] < 0) continue; // take one of each conjugate pair (the operator is realified)
+    if (!o.realOnly && im[i] < 0) continue; // take one of each conjugate pair (the operator is realified)
     idx.push(i);
   }
   idx.sort((a, b) => Math.hypot(re[b], im[b]) - Math.hypot(re[a], im[a]));
