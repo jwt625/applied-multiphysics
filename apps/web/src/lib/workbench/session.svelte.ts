@@ -76,8 +76,8 @@ const heldBytes = (p: { mesh: Mesh | null; solution: Solution | null }): number 
 /** solutions waiting for their evaluation (queued in order); beyond this the oldest waiting point is skipped and is
  *  evaluated when it is shown. Memory bound (design limit): the queue references at most SWEEP_EVAL_PENDING waiting
  *  solutions and meshes plus the one being evaluated, on top of the SWEEP_HELD points (a held point's entries are the
- *  same objects); the evaluation copies each run into the post worker, and the results client keeps up to
- *  ResultsClient.MAX_RUNS (4) of those runs, worker copy plus a main-thread reference, LRU (results/api.ts). */
+ *  same objects); the evaluation copies the mesh and the fields it reads into the post worker (results/run-fields.ts),
+ *  and the results client keeps a reference to up to ResultsClient.MAX_RUNS (4) of those runs, LRU (results/api.ts). */
 export const SWEEP_EVAL_PENDING = 8;
 export interface SweepState { studyId: string; innerId: string; axes: SweepAxis[]; points: SweepPoint[]; spec: string; done: number; startedAt: number }
 

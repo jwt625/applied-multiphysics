@@ -5,9 +5,10 @@ name: Sapphire (single-crystal alpha-Al2O3)
 class: crystal
 description: >-
   Uniaxial crystal, c axis = frame z. Microwave permittivity and loss tangent are the model inputs of the Palace CPW
-  example (no measurement source named there); RF-03 carries the same numbers as case inputs.
-verified_on: 2026-11-06
-frame: "z = c axis (optic axis); perp = in the basal plane"
+  example (no measurement source named there); RF-03 carries the same numbers as case inputs. Density and elastic
+  stiffness since 2026-12-28; the sign of C14 depends on the direction of the axes, see the conditions there.
+verified_on: 2026-12-28
+frame: "z = c axis (optic axis); perp = in the basal plane; for C also x = a axis (two-fold axis), y-z mirror plane, and +y is the direction in which the normal of the r plane (0 1 -1 2) leans away from +z"
 sources:
   palace_cpw:
     citation: "AWS Palace documentation, examples/cpw.md 'Crosstalk Between Coplanar Waveguides' (Apache-2.0), github.com/awslabs/palace, branch main"
@@ -21,6 +22,32 @@ sources:
     access: open
     read: "web page fetched and read 2026-11-06 (expansion coefficient 5-80 K and linear expansion 15-300 K fits; crystal direction not stated)"
     licence: "not stated on the NIST page read"
+  wachtman1960:
+    citation: "J. B. Wachtman, W. E. Tefft, D. G. Lam, R. P. Stinchfield, Elastic constants of synthetic single crystal corundum at room temperature, J. Res. Natl. Bur. Stand. 64A, 213-228 (1960)"
+    doi: 10.6028/jres.064a.022
+    url: https://nvlpubs.nist.gov/nistpubs/jres/64A/jresv64An3p213_A1b.pdf
+    access: open
+    read: "journal copy read 2026-12-28: pp. 214-215 (axes), 220-221 and 223-225 on page images"
+    licence: "US government work"
+  tefft1966:
+    citation: "W. E. Tefft, Elastic constants of synthetic single crystal corundum, J. Res. Natl. Bur. Stand. 70A, 277-280 (1966)"
+    doi: 10.6028/jres.070a.024
+    url: https://nvlpubs.nist.gov/nistpubs/jres/70A/jresv70An4p277_A1b.pdf
+    access: open
+    read: "journal copy read 2026-12-28: pp. 278-280 on page images"
+    licence: "US government work"
+  bernstein1963:
+    citation: "B. T. Bernstein, Elastic constants of synthetic sapphire at 27 C, J. Appl. Phys. 34, 169-172 (1963)"
+    doi: 10.1063/1.1729059
+    access: paywalled
+    read: "abstract only, in the Crossref record, 2026-12-28"
+    licence: "not stated in our record"
+  nist676a:
+    citation: "National Institute of Standards and Technology, Certificate of analysis, Standard Reference Material 676a, alumina powder (2015)"
+    url: https://tsapps.nist.gov/srmext/certificates/676a.pdf
+    access: open
+    read: "certificate read 2026-12-28, pp. 1-4"
+    licence: "US government work"
 properties:
   eps_r:
     tensor:
@@ -66,10 +93,80 @@ properties:
     conditions: {text: "crystal direction not stated by the source; anisotropy not represented"}
     alternatives: []
   rho:
-    value: N/A
+    value: 3986
     unit: kg/m^3
-    missing: "not read from a source for this library"
-    alternatives: []
+    basis: measured
+    source: wachtman1960
+    locator: "p.221 note to Table 2: 3.9860 +- 0.0010 g/cm3; p.225: 3.986 g/cm3 obtained on single crystals"
+    accessed: 2026-12-28
+    uncertainty: {abs: 1, unit: kg/m^3}
+    conditions: {text: "synthetic single crystal, room temperature; the way of weighing is not described"}
+    valid: {T: {na: "room temperature, number not stated"}}
+    note: "agrees with the density of the perfect lattice: 3987 kg/m3 at 26 degC (NBS Circular 539, Vol. 9, p.3) and 3985.9 kg/m3 at 22.5 degC (alternative xray_nist676a)"
+    alternatives:
+      - id: xray_nist676a
+        use: "check of the default by another method"
+        value: 3985.9
+        unit: kg/m^3
+        basis: derived
+        source: nist676a
+        locator: "p.4 Table 1: a = 0.4759355 +- 0.0000080 nm, c = 1.299231 +- 0.000015 nm (k = 2)"
+        accessed: 2026-12-28
+        derivation: "6 formula units of 101.961 g/mol in the hexagonal cell of volume sqrt(3)/2 a^2 c"
+        uncertainty: {abs: 0.2, unit: kg/m^3, note: "from the stated errors of a and c only"}
+        conditions: {T: "22.5 degC", text: "lattice constants of a calcined powder; density of the perfect lattice"}
+        valid: {T: {na: "lattice constants adjusted to 22.5 degC"}}
+  C:
+    tensor:
+      symmetry: trigonal-3m
+      components:
+        C11: {value: 496.8, uncertainty: {abs: 1.8, unit: GPa}}
+        C12: {value: 163.6, uncertainty: {abs: 1.8, unit: GPa}}
+        C13: {value: 110.9, uncertainty: {abs: 2.2, unit: GPa}}
+        C14: {value: 23.5, uncertainty: {abs: 0.3, unit: GPa}}
+        C33: {value: 498.1, uncertainty: {abs: 1.4, unit: GPa}}
+        C44: {value: 147.4, uncertainty: {abs: 0.2, unit: GPa}}
+    unit: GPa
+    basis: derived
+    reading: {kind: original, status: measured, note: "Measured values as printed; only the sign of C14 is changed, because the paper uses axes turned by half a turn about z.", checked: 2026-12-28}
+    source: wachtman1960
+    locator: "p.224 Table 7, column Present work: c11 4.968, c33 4.981, c44 1.474, c12 1.636, c13 1.109, c14 -0.235 in 1e12 dyn/cm2; axes pp.214-215 Figs. 1-4"
+    accessed: 2026-12-28
+    derivation: "1e12 dyn/cm2 = 100 GPa. Sign of C14: the paper takes x along its +a direction, for which the r pole lies between -y and +z (Fig. 2) and C14 = -23.5; half a turn about z gives the setting used here and +23.5. Test: either form gives the smallest Young's modulus, 336 GPa, 54 degrees from z on the side of the r normal, as Fig. 11 of the paper (3357 kbar). C66 = (C11 - C12)/2 by symmetry"
+    uncertainty: {na: "per component, as stated"}
+    conditions: {text: "x = a axis (two-fold axis), y in a mirror plane, z = c, C14 as in the matrix [C11 C12 C13 C14 0 0], the form used here for lithium niobate. Setting: present hexagonal cell (a 0.476 nm, c 1.299 nm), in which the r plane is (0 1 -1 2) and its normal lies between +y and +z, 57.6 degrees from z; there C14 is positive. If the normal lies between -y and +z (half a turn about z), C14 is negative. The sign + is also stated by Hovis, Reddy, Heuer 2006 (10.1063/1.2189071, abstract)"}
+    valid: {T: {na: "room temperature, number not stated"}}
+    note: "the point group of sapphire is -3m; its stiffness has the same form as class 3m, which is why that label is used. Sapphire is not piezoelectric"
+    alternatives:
+      - id: tefft1966
+        use: "new fit of the same rods at 25 degC; not an independent sample"
+        tensor:
+          symmetry: trigonal-3m
+          components: {C11: 497.4, C12: 164.0, C13: 112.3, C14: 23.6, C33: 499.4, C44: 147.4}
+        unit: GPa
+        basis: derived
+        source: tefft1966
+        locator: "p.279 Table 1, first row: s11 2.353, s33 2.168, s44 6.940, s12 -0.716, s13 -0.368, s14 0.491 in 1e-12 m2/N"
+        accessed: 2026-12-28
+        derivation: "inverse of the compliance matrix, then the sign of C14 changed as for the default"
+        uncertainty: {na: "stated for the compliances only: 0.1 to 1.6 %"}
+        conditions: {T: "25 degC", text: "axes and sign of C14 as for the default; the row is printed 273.2 K, the text says 25 degC"}
+        valid: {T: {na: "values for 0 to 900 K are in the observation table"}}
+      - id: bernstein1963_pulse
+        use: "independent crystals and method (pulse echo, 15 MHz)"
+        tensor:
+          symmetry: trigonal-3m
+          components: {C11: 490.2, C12: 165.4, C13: 113.0, C14: 23.2, C33: 490.2, C44: 145.4}
+        unit: GPa
+        basis: derived
+        reading: {kind: abstract, status: quoted, note: "Quoted from the abstract, paper not read; sign of C14 changed.", checked: 2026-12-28}
+        source: bernstein1963
+        locator: "abstract: C11 4.902, C33 4.902, C44 1.454, C12 1.654, C13 1.130, C14 -0.232 in 1e12 dyn/cm2"
+        accessed: 2026-12-28
+        derivation: "1e12 dyn/cm2 = 100 GPa. The abstract does not state the direction of x; its negative C14 is taken to mean the axes of Wachtman 1960, so the sign is changed here (our assumption)"
+        uncertainty: {na: "not stated in the abstract; its second method, continuous-wave resonance, differs by up to 3 % (C13)"}
+        conditions: {T: "27 degC", text: "axes and sign of C14 as for the default"}
+        valid: {T: {na: "measured at 27 degC"}}
   k:
     value: N/A
     unit: W/(m*K)
@@ -77,3 +174,4 @@ properties:
     alternatives: []
 missing:
   - {property: eps_r, what: "measured microwave permittivity tensor of sapphire vs temperature (e.g. whispering-gallery-mode resonator data) not read; candidates are paywalled"}
+  - {property: C, what: "papers with a positive C14 not read, closed: Winey, Gupta, Hare 2001 (10.1063/1.1391420) and Hovis, Reddy, Heuer 2006 (10.1063/1.2189071); above 900 K Goto 1989 (10.1029/JB094iB06p07588)"}

@@ -7,6 +7,9 @@ import type { CatalogEntry } from './catalog';
 const RUN = { date: '2026-12-26', via: 'harness', status: 'pass' } as const;
 
 export const CATALOG_HEAT: CatalogEntry[] = [
+	{ id: 'tethered-ln-plate-heat', title: 'Heated lithium niobate plate on two tethers', category: 'heat', physics: ['heat'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'rise against two bars side by side (closed form); three to four meshes and three time steps; no evaluation case' },
+		tags: ['lithium niobate', 'suspended', 'tethers', 'thermal resistance', 'time constant', 'heat pulse', 'author model inputs'] },
 	{ id: 'silicon-hot-strip', title: 'Hot strip in silicon, conductivity against temperature', category: 'heat', physics: ['heat'], dimension: '2D', evalCases: [], evalClass: [],
 		ref: { status: 'not-run', note: 'example without a harness case; the engine tests compare both results through the integral of the conductivity over temperature' },
 		tags: ['silicon', 'nonlinear', 'conductivity against temperature', 'rise time', 'growing time steps'] },

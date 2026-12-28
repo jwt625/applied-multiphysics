@@ -93,7 +93,8 @@ export function periodicSides(segs: ArrayLike<number>, what: string, tolRel = 1e
 
 /**
  * Split straight segments (as in periodicSides) into two sides that a turn maps onto each other. Each side lies on one
- * ray from the common centre; the angle must be a full turn divided by a whole number of three or more.
+ * ray from the common centre; the angle must be a full turn divided by a whole number. Pieces that all lie on one line are
+ * the two sides of a half turn about the middle of that line.
  */
 export function turnedSides(segs: ArrayLike<number>, what: string, tolRel = 1e-9): PeriodicSides {
   const ns = Math.floor(segs.length / 4), need = 'with an azimuthal number m a periodic condition needs two straight sides that a turn about one point (3D: about an axis along z) maps onto each other';
@@ -106,7 +107,14 @@ export function turnedSides(segs: ArrayLike<number>, what: string, tolRel = 1e-9
   const line = (from: number[]) => { let best = from[0]!, bl = -1; for (const s of from) { const p = P[s]!, l = Math.hypot(p[2] - p[0], p[3] - p[1]); if (l > bl * (1 + 1e-12)) { bl = l; best = s; } } const p = P[best]!; return { p, u: [(p[2] - p[0]) / bl, (p[3] - p[1]) / bl] as [number, number] }; };
   const off = (l: { p: number[]; u: [number, number] }, x: number, y: number) => Math.abs(l.u[0] * (y - l.p[1]!) - l.u[1] * (x - l.p[0]!));
   const all = P.map((_, i) => i), l1 = line(all), rest = all.filter((s) => Math.max(off(l1, P[s]![0], P[s]![1]), off(l1, P[s]![2], P[s]![3])) > tol);
-  if (!rest.length) throw new Error(`${what}: ${need}; the selected boundaries lie on one line`);
+  if (!rest.length) {
+    const u = l1.u, at = (x: number, y: number) => u[0] * (x - l1.p[0]!) + u[1] * (y - l1.p[1]!), r = P.map((p) => [at(p[0], p[1]), at(p[2], p[3])] as const), lo = Math.min(...r.flat()), hi = Math.max(...r.flat()), mid = (lo + hi) / 2;
+    const c: [number, number] = [l1.p[0]! + mid * u[0], l1.p[1]! + mid * u[1]];
+    for (const d of [0, 1] as const) if (Math.abs(c[d]) <= tol) c[d] = 0;
+    if (r.some(([a, b]) => Math.min(a, b) < mid - tol && Math.max(a, b) > mid + tol)) throw new Error(`${what}: ${need}; the selected boundaries lie on one line, which stands for a half turn about its middle at ${pt(c[0], c[1])}. Put a corner of the drawing there`);
+    const side = Uint8Array.from(r, ([a, b]) => (a + b > 2 * mid ? 0 : 1));
+    return { ...FRESH, n: [-u[1], u[0]], t: u, offA: 0, offB: 0, d: [0, 0], side, tol, turn: { ...FRESH, centre: c, sectors: 2, cos: -1, sin: 0, a: u, b: [-u[0], -u[1]] } };
+  }
   const l2 = line(rest), odd = rest.find((s) => Math.max(off(l2, P[s]![0], P[s]![1]), off(l2, P[s]![2], P[s]![3])) > tol);
   if (odd !== undefined) throw new Error(`${what}: ${need}; the boundary piece from ${pt(P[odd]![0], P[odd]![1])} to ${pt(P[odd]![2], P[odd]![3])} lies on neither of the two lines of the others`);
   const det = l1.u[0] * l2.u[1] - l1.u[1] * l2.u[0];

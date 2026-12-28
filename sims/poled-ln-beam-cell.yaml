@@ -1,0 +1,141 @@
+# One period of a lithium niobate beam whose crystal is turned over in half of each period: free vibration at the edge of the zone, against the same
+# beam of one crystal. Size, cut and period are the author's own design.
+# Mesh (own runs 2026-12-28): cells of 0.14, 0.12 and 0.1 um with two layers and 0.12 um with three; on the finest the ten frequencies lie up to 0.3 % lower
+# than on the mesh of this file. The two frequencies of a pair differ by the mesh only, by at most 0.02 %.
+schema: amp-spec/0
+id: poled-ln-beam-cell
+title: Lithium niobate beam with turned halves
+description: "A lithium niobate beam, 1 um wide and 300 nm thick, cut normal to the crystal axis X. In half of every 1 um period the crystal is turned over, so that its axes Y and Z point the other way. The stiffness hardly notices, but the electric field that the wave makes changes sign from half to half. At the edge of the zone, where neighbouring periods move oppositely, this raises one wave by 4 percent and moves the others by 0.1 to 2 percent. All waves come in pairs of equal frequency: moved on by half a period and turned over, the beam is the same as before, so the turned halves open no gap here."
+params:
+  a: {value: 1, unit: um, description: "period along the beam"}
+  w: {value: 1, unit: um, description: "width of the beam"}
+  t_b: {value: 300, unit: nm, description: "thickness of the beam"}
+  kr: {value: 1, unit: '1', description: "wavevector along the beam over pi/a; 1 = neighbouring periods move oppositely"}
+  h: {value: 0.14, unit: um, description: "cell size in the plane"}
+geometry:
+  dim: 3
+  features:
+    - {id: turned, type: rect, settings: {size: [a/2, w], center: [0 um, 0 um]}}
+    - {id: left, type: rect, settings: {size: [a/4, w], center: [-3*a/8, 0 um]}}
+    - {id: right, type: rect, settings: {size: [a/4, w], center: [3*a/8, 0 um]}}
+    - {id: s, type: extrude, settings: {z0: -t_b/2, layers: [{id: ln, thickness: t_b, sketch: [turned, left, right], nz: 2}]}}
+materials:
+  - {id: LN_down, ref: materials/linbo3-congruent, select: ['dom:turned']}
+  - {id: LN_up, ref: materials/linbo3-congruent, select: ['dom:left', 'dom:right']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:s']
+    settings: {model: 3d}
+    bcs:
+      - {id: ends, type: periodic, select: ['bnd:left.left', 'bnd:right.right'], settings: {k: kr/2}}
+  - {id: es, type: electrostatics, select: ['dom:s']}
+  - {id: es_one, type: electrostatics, select: ['dom:s']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {crystals: [{material: LN_down, cut: -z, propagation: x}, {material: LN_up, cut: z, propagation: x}]}}
+  - {id: pz_one, type: piezoelectric, from: solid, to: es_one, settings: {crystals: [{material: LN_down, cut: z, propagation: x}, {material: LN_up, cut: z, propagation: x}]}}
+mesh:
+  size: {hmax: h}
+studies:
+  - {id: poled, type: eigen, physics: [solid, es], settings: {nModes: 10}}
+  - {id: one_crystal, type: eigen, physics: [solid, es_one], settings: {nModes: 10}}
+results:
+  datasets:
+    - {id: sol_p, type: solution, data: poled}
+    - {id: sol_1, type: solution, data: one_crystal}
+    - {id: row, type: array, label: "four periods", data: sol_p, copies: [4]}
+    - {id: row_1, type: array, label: "four periods", data: sol_1, copies: [4]}
+  evaluations:
+    - id: ev_p
+      data: sol_p
+      steps: first
+      items:
+        - {id: f1, type: global, expr: (solid.f_0 + solid.f_1)/2, unit: GHz, label: "pair 1, halves turned"}
+        - {id: f2, type: global, expr: (solid.f_2 + solid.f_3)/2, unit: GHz, label: "pair 2, halves turned"}
+        - {id: f3, type: global, expr: (solid.f_4 + solid.f_5)/2, unit: GHz, label: "pair 3, halves turned"}
+        - {id: f4, type: global, expr: (solid.f_6 + solid.f_7)/2, unit: GHz, label: "pair 4, halves turned"}
+        - {id: f5, type: global, expr: (solid.f_8 + solid.f_9)/2, unit: GHz, label: "pair 5, halves turned"}
+    - id: ev_1
+      data: sol_1
+      steps: first
+      items:
+        - {id: g1, type: global, expr: (solid.f_0 + solid.f_1)/2, unit: GHz, label: "pair 1, one crystal"}
+        - {id: g2, type: global, expr: (solid.f_2 + solid.f_3)/2, unit: GHz, label: "pair 2, one crystal"}
+        - {id: g3, type: global, expr: (solid.f_4 + solid.f_5)/2, unit: GHz, label: "pair 3, one crystal"}
+        - {id: g4, type: global, expr: (solid.f_6 + solid.f_7)/2, unit: GHz, label: "pair 4, one crystal"}
+        - {id: g5, type: global, expr: (solid.f_8 + solid.f_9)/2, unit: GHz, label: "pair 5, one crystal"}
+  tables:
+    - {id: tbl_p, from: ev_p}
+    - {id: tbl_1, from: ev_1}
+  plots:
+    - id: volt_3
+      type: plot3d
+      label: "Pair 3, electric potential"
+      data: row
+      steps: 4
+      items:
+        - {id: volt_3_s, type: surface, expr: es.V_re, unit: mV}
+        - {id: volt_3_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: volt_1
+      type: plot3d
+      label: "Pair 1, electric potential"
+      data: row
+      steps: 0
+      items:
+        - {id: volt_1_s, type: surface, expr: es.V_re, unit: mV}
+        - {id: volt_1_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: volt_2
+      type: plot3d
+      label: "Pair 2, electric potential"
+      data: row
+      steps: 2
+      items:
+        - {id: volt_2_s, type: surface, expr: es.V_re, unit: mV}
+        - {id: volt_2_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: volt_4
+      type: plot3d
+      label: "Pair 4, electric potential"
+      data: row
+      steps: 6
+      items:
+        - {id: volt_4_s, type: surface, expr: es.V_re, unit: mV}
+        - {id: volt_4_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: volt_5
+      type: plot3d
+      label: "Pair 5, electric potential"
+      data: row
+      steps: 8
+      items:
+        - {id: volt_5_s, type: surface, expr: es.V_re, unit: mV}
+        - {id: volt_5_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: move_3
+      type: plot3d
+      label: "Pair 3, movement"
+      data: row
+      steps: 4
+      items:
+        - {id: move_3_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: move_3_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: one_3
+      type: plot3d
+      label: "Pair 3 of one crystal, electric potential"
+      data: row_1
+      steps: 4
+      items:
+        - {id: one_3_s, type: surface, expr: es_one.V_re, unit: mV}
+        - {id: one_3_d, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_b: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.kr: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    couplings.pz.settings.crystals: {basis: user, date: 2026-12-28, note: "design choice of the author: X normal to the film (model z), Z across the beam, turned by 180 degrees about X from half to half"}
+    couplings.pz_one.settings.crystals: {basis: user, date: 2026-12-28, note: "the same crystal in both halves, for comparison"}
+    materials.LN_down.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.LN_up.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+assumptions:
+  - {text: "Endless beam in vacuum, without loss; the walls between the halves are plane and have no thickness", paths: [physics.solid]}
+  - {text: "No electrodes, and the electric field is solved in the crystal only, not in the air around it", paths: [physics.es, physics.es_one]}
+  - {text: "Within a pair of equal frequency any mixture of the two waves is as good as another; the pictures show one of them", paths: [studies]}

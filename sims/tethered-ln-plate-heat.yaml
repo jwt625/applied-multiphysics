@@ -1,0 +1,116 @@
+# Thin lithium niobate plate held by two narrow tethers, heated on its upper face: steady temperature and the answer to a heat pulse.
+# Shape and power are the author's own design. In vacuum the heat can leave through the tethers only, so the plate warms evenly and
+# nearly all of the temperature falls along the tethers.
+# Check: two bars side by side with the length and the section of the tethers have the resistance L/(2 k w t) = 35.7 K/uW at k = 2.24 W/(m K); the
+# model has 36.8 K/uW, the rest is the way through the plate into its narrow ends.
+schema: amp-spec/0
+id: tethered-ln-plate-heat
+title: Heated lithium niobate plate on two tethers
+description: "A lithium niobate plate of 10 x 10 um, 250 nm thick, hangs on two tethers of 10 um length and 250 nm width in vacuum. One microwatt on its upper face warms it by about 37 K, because all heat has to leave through the thin tethers. After a pulse of 1 ms it cools down again with a time constant of about 2.9 ms."
+params:
+  w_plate: {value: 10, unit: um, description: "side of the square plate"}
+  t_LN: {value: 250, unit: nm, description: "thickness of plate and tethers"}
+  L_t: {value: 10, unit: um, description: "length of a tether"}
+  w_t: {value: 250, unit: nm, description: "width of a tether"}
+  P: {value: 1, unit: uW, description: "power on the upper face of the plate"}
+  t_on: {value: 1, unit: ms, description: "length of the heat pulse"}
+  T_end: {value: 293.15, unit: K, description: "temperature at the far ends of the tethers"}
+  cp_LN: {value: 650, unit: J/(kg*K), description: "heat capacity"}
+  h_plate: {value: 1.2, unit: um, description: "cell size in the plate"}
+geometry:
+  dim: 3
+  features:
+    - {id: plate, type: rect, settings: {size: [w_plate, w_plate], center: [0 um, 0 um]}}
+    - {id: tether_l, type: rect, settings: {size: [L_t, w_t], center: ["-(w_plate + L_t)/2", 0 um]}}
+    - {id: tether_r, type: rect, settings: {size: [L_t, w_t], center: ["(w_plate + L_t)/2", 0 um]}}
+    - {id: film, type: extrude, settings: {z0: "-t_LN/2", layers: [{id: f, thickness: t_LN, sketch: [plate, tether_l, tether_r], nz: 1}]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, override: {cp: cp_LN}, select: ['dom:film']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:film']
+    settings: {T0: T_end, balance: true, conductivity: [{select: ['dom:film'], axis: [0, 0, 1]}]}
+    bcs:
+      - {id: ends, type: temperature, select: ['bnd:tether_l.left.f', 'bnd:tether_r.right.f'], settings: {T: T_end}}
+      - {id: light, type: heat-flux, select: ['bnd:plate.f.top'], settings: {q: P/(w_plate^2)}}
+  - id: pulse
+    type: heat
+    select: ['dom:film']
+    settings: {T0: T_end, conductivity: [{select: ['dom:film'], axis: [0, 0, 1]}]}
+    bcs:
+      - {id: ends_p, type: temperature, select: ['bnd:tether_l.left.f', 'bnd:tether_r.right.f'], settings: {T: T_end}}
+      - {id: light_p, type: heat-flux, select: ['bnd:plate.f.top'], settings: {q: "if(t <= t_on, P/(w_plate^2), 0[W/m^2])"}}
+mesh:
+  size: {hmax: h_plate, grading: 0.4}
+  refine:
+    - {select: ['dom:tether_l', 'dom:tether_r'], h: w_t}
+studies:
+  - {id: steady, type: stationary, physics: [ht]}
+  - {id: heat_pulse, type: time, physics: [pulse], settings: {start: 0 s, stop: 8 ms, dt: 50 us, method: bdf2, output: [0 ms, 0.1 ms, 0.2 ms, 0.4 ms, 0.6 ms, 0.8 ms, 1 ms, 1.2 ms, 1.5 ms, 2 ms, 2.5 ms, 3 ms, 4 ms, 5 ms, 6 ms, 7 ms, 8 ms]}}
+views:
+  geometry: {camera: {from: [-0.6, -1, 0.9], zoom: 1.3}}
+  mesh: {camera: {from: [-0.6, -1, 0.9], zoom: 1.3}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: steady}
+    - {id: sol_t, type: solution, data: heat_pulse}
+    - {id: along, type: cutline, label: "along the tethers, through the middle", data: sol, from: ["-(w_plate/2 + L_t)", 0 um, 0 um], to: ["w_plate/2 + L_t", 0 um, 0 um], n: 241}
+  evaluations:
+    - id: ev
+      label: "Steady state"
+      data: sol
+      items:
+        - {id: rise, type: average, expr: ht.T - T_end, unit: K, over: ['dom:plate'], label: "mean rise of the plate"}
+        - {id: R_th, type: average, expr: (ht.T - T_end)/P, unit: K/uW, over: ['dom:plate'], label: "thermal resistance"}
+        - {id: hottest, type: max, method: nodal, expr: ht.T - T_end, unit: K, over: ['dom:plate'], label: "highest rise"}
+    - id: ev_t
+      label: "Heat pulse"
+      data: sol_t
+      steps: all
+      items:
+        - {id: rise_t, type: average, expr: pulse.T - T_end, unit: K, over: ['dom:plate'], label: "mean rise of the plate"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_t, from: ev_t}
+  plots:
+    - id: T_steady
+      type: plot3d
+      label: "Rise of the temperature, steady state"
+      data: sol
+      view: {camera: {from: [-0.6, -1, 0.9], zoom: 1.3}, axes: false}
+      items: [{id: T_s, type: surface, expr: ht.T - T_end, unit: K}]
+    - id: T_line
+      type: plot1d
+      label: "Rise along the tethers and the plate, steady state"
+      items: [{id: T_l, type: linegraph, data: along, x: x, expr: ht.T - T_end, unit: K}]
+    - id: T_time
+      type: plot1d
+      label: "Mean rise of the plate, heat pulse of 1 ms"
+      items: [{id: T_tb, type: tablegraph, table: tbl_t}]
+    - id: T_pulse
+      type: plot3d
+      label: "Rise of the temperature at the end of the pulse"
+      data: sol_t
+      steps: {values: [0.001], unit: s}
+      view: {camera: {from: [-0.6, -1, 0.9], zoom: 1.3}, axes: false}
+      items: [{id: T_p, type: surface, expr: pulse.T - T_end, unit: K}]
+provenance:
+  values:
+    params.w_plate: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.L_t: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_t: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.P: {basis: user, date: 2026-12-28, note: "design value of the author; the rise is proportional to it"}
+    params.t_on: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.T_end: {basis: user, date: 2026-12-28, note: "room temperature"}
+    params.cp_LN: {basis: user, date: 2026-12-28, note: "round number of the model, not a measured value: the material library gives 600 J/(kg K), other sources 620 to 700. It changes only how fast the plate warms and cools"}
+    params.h_plate: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    physics.ht.settings.conductivity.0.axis: {basis: user, date: 2026-12-28, note: "Z-cut film: the special axis of the crystal lies along the normal"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: k (Bashir 2024 Table 1, bulk crystal at 300 K), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+assumptions:
+  - {text: "Vacuum and no radiation: heat leaves through the ends of the tethers only", paths: [physics.ht, physics.pulse]}
+  - {text: "Heat conductivity of the bulk crystal at 300 K. Thin films conduct less, so a real plate gets warmer", paths: [materials.LN]}
+  - {text: "The whole power is taken up evenly in the upper face of the plate; the tethers take up none", paths: [physics.ht.bcs, physics.pulse.bcs]}
+missing:
+  - {what: "heat conductivity of thin lithium niobate films", needed_for: [solution]}

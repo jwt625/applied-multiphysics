@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boxMesh, rectTriMesh, nCells } from '../src/common/mesh.ts';
-import { solvePiezo, type PiezoProblem } from '../src/coupled/piezo.ts';
+import { assemblePiezo, solvePiezo, type PiezoProblem } from '../src/coupled/piezo.ts';
 import { stiffnessMatrix, piezoMatrix, eulerZXZ, rotateStiffness, rotatePiezo, rotate2, isotropicStiffness, type Mat } from '../src/coupled/tensors.ts';
 import type { Mesh } from '@amp/spec/types';
 
@@ -127,4 +127,24 @@ test('piezo stationary: a floating electrode does not fix the potential of a bod
   const run = (o: object) => solvePiezo({ ...p, ...o } as unknown as PiezoProblem);
   await assert.rejects(run({ ground: ['bnd:box.xmin'], floating: [{ id: 'f', select: ['bnd:box.xmax'] }] }), /piezo: nothing fixes the potential/);
   await run({ ground: ['bnd:box.xmin', 'bnd:box.xmax'], floating: [] });
+});
+
+test('piezo modes of a body without any electrode: no charge flows into the reference of the potential', async () => {
+  const m = boxMesh({ x: [0, 3e-3], y: [0, 1e-3], z: [0, 1e-3], nx: 3, ny: 2, nz: 2, cell: 'hex8' }), nc = nCells(m), k = m.cells.conn.length / nc, nn = m.nodes.length / 3;
+  const on = Uint8Array.from({ length: nc }, (_, c) => { let x = 0; for (let a = 0; a < k; a++) x += m.nodes[3 * m.cells.conn[k * c + a]!]! / k; return x < 1e-3 || x > 2e-3 ? 1 : 0; });
+  const p = { mesh: m, model: '3d', solid: on, dielectric: on, matOf: new Int32Array(nc), mats: [{ C, e, eps, rho }], solidBcs: [{ type: 'fixed', select: ['bnd:box.zmin'] }], ground: [], potentials: [], floating: [], study: { kind: 'eigen', nModes: 6 } } as unknown as PiezoProblem;
+  const a = await solvePiezo(p);
+  const s = assemblePiezo({ ...p, freePotential: true });
+  const f = a.steps!.values;
+  for (let i = 0; i < 6; i += 2) assert.ok(Math.abs(f[i + 1]! / f[i]! - 1) < 1e-8, `two equal blocks: ${f[i]} ${f[i + 1]}`);
+  // residual of every mode over all unknowns, the held ones too: no charge flows into the reference
+  for (let i = 0; i < 6; i++) {
+    const u = a.fields.find((x) => x.name === 'u' && x.step === i)!.data, V = a.fields.find((x) => x.name === 'V' && x.step === i)!.data, x = new Float64Array(s.n);
+    for (let v = 0; v < nn; v++) for (let d = 0; d < 4; d++) { const g = s.map[4 * v + d]!; if (g >= 0) x[g] = d < 3 ? u[3 * v + d]! : V[v]!; }
+    let big = 0; const charge: number[] = [];
+    for (let v = 0; v < nn; v++) { const g = s.map[4 * v + 3]!; if (g < 0) continue; let q = 0; for (let j = s.pat.rowptr[g]!; j < s.pat.rowptr[g + 1]!; j++) { const c = s.K[j]! * x[s.pat.colidx[j]!]!; q += c; big = Math.max(big, Math.abs(c)); } charge.push(q); }
+    assert.ok(Math.max(...charge.map(Math.abs)) < 1e-8 * big, `mode ${i + 1}: charge ${Math.max(...charge.map(Math.abs))} of ${big}`);
+    for (const left of [true, false]) { let sum = 0, top = 0; for (let c = 0; c < nc; c++) if (on[c]) { const q = [...m.cells.conn.slice(k * c, k * c + k)]; if ((m.nodes[3 * q[0]!]! < 1.5e-3) === left) for (const v of q) { sum += V[v]!; top = Math.max(top, Math.abs(V[v]!)); } } assert.ok(Math.abs(sum) < 1e-9 * top, `mean ${sum} of ${top}`); }
+  }
+  assert.ok(((a as { notes?: string[] }).notes ?? []).some((x) => /mean of zero/.test(x)));
 });

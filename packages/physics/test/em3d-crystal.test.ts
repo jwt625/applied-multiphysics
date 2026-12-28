@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boxMesh, nCells } from '../src/common/mesh.ts';
+import { solveCavity } from '../src/em3d/index.ts';
 import { solveEmCell, type EmBands, type EmCellProblem, type EmCellSolution } from '../src/em3d/bloch.ts';
 import { prepareRun, runStudy } from '../src/index.ts';
 import { worst } from './solid-bloch-common.ts';
@@ -95,13 +96,35 @@ test('a tensor with three equal values is the number, and a cell turned with its
   assert.ok(worst(c.bands.f[0]!, d.bands.f[0]!) < 2e-3, `${c.bands.f[0]} ${d.bands.f[0]}`);
 });
 
+test('closed metal box of a crystal: exact waves, box and crystal turned together, any axis as in the periodic solver', async () => {
+  const S: V3 = [1, 0.8, 0.7], perp = 5, par = 3, walls = ['x', 'y', 'z'].flatMap(pair), ref: number[] = [];
+  // axis along the third side: E across the axis (ordinary), or H across it (extraordinary)
+  for (let m = 0; m < 5; m++) for (let n = 0; n < 5; n++) for (let q = 0; q < 5; q++) { const t = (m / S[0]) ** 2 + (n / S[1]) ** 2, l = (q / S[2]) ** 2; if (m + n > 0 && q > 0) ref.push((C0 / 2) * Math.sqrt((t + l) / perp)); if (m > 0 && n > 0) ref.push((C0 / 2) * Math.sqrt(l / perp + t / par)); }
+  ref.sort((a, b) => a - b);
+  const a = 0.7, b = 0.4, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), R = [[ca, -sa * cb, sa * sb], [sa, ca * cb, -ca * sb], [0, sb, cb]];
+  const solve = async (n: number, eps: number[], turn: boolean) => {
+    const mesh = boxMesh({ x: [0, S[0]], y: [0, S[1]], z: [0, S[2]], nx: n, ny: n, nz: n, cell: 'tet4' }), nT = nCells(mesh);
+    if (turn) for (let v = 0; v < mesh.nodes.length; v += 3) { const x = mesh.nodes.slice(v, v + 3); R.forEach((r, i) => { mesh.nodes[v + i] = r[0]! * x[0]! + r[1]! * x[1]! + r[2]! * x[2]!; }); }
+    const p = { mesh, order: 2 as const, epsR: new Float64Array(nT).fill(NaN), muR: new Float64Array(nT).fill(1), tensors: { of: new Int32Array(nT), eps: [eps] }, pec: walls, nModes: 6 };
+    const s = await solveCavity(p); assert.equal(s.detail.stats.eigenCheck, 'pass'); assert.ok(Math.max(...s.detail.divResidual) < 1e-8);
+    return { p, f: Array.from(s.steps!.values), near: async () => Array.from((await solveCavity({ ...p, shiftHz: 1.02 * s.steps!.values[2]! })).steps!.values), ams: async () => Array.from((await solveCavity({ ...p, solver: 'ams' })).steps!.values) };
+  };
+  const c3: V3 = [R[0]![2]!, R[1]![2]!, R[2]![2]!], err: number[] = [];
+  for (const n of [3, 6]) err.push(worst((await solve(n, uni(perp, par, c3), true)).f, ref.slice(0, 6)));
+  assert.ok(err[1]! < 6e-4 && err[0]! / err[1]! > 9, `errors ${err}`);
+  const o = await solve(3, uni(perp, par, [0.3, 0.8, 0.52]), false), e = await solveEmCell({ ...o.p, periodic: [] });
+  assert.ok(worst(o.f, Array.from(e.steps!.values)) < 1e-8);
+  const near = await o.near(); assert.ok(near.every((f) => o.f.some((g) => Math.abs(f / g - 1) < 1e-8) || f > o.f[5]!));
+  assert.ok(worst(await o.ams(), o.f) < 1e-7);
+});
+
 test('in a model: stated values or the library index, its orientation, and what is refused', async () => {
   const um = (v: number) => ({ value: v, unit: 'um' }), size = 0.5, k = 0.3;
   const model = (o: { mat?: object; crystals?: object[]; settings?: object; bcs?: object[] }) => ({ schema: 'amp-spec/0', id: 't', title: 't', geometry: { dim: 3, features: [{ id: 'cell', type: 'rect', settings: { size: [um(size), um(size)], center: [um(0), um(0)] } }, { id: 's', type: 'extrude', settings: { z0: um(0), layers: [{ id: 'l', thickness: um(size), sketch: ['cell'], nz: 3 }] } }] },
     materials: [{ id: 'LN', select: ['dom:cell'], ...(o.mat ?? { override: { mu_r: 1, eps_r: { symmetry: 'uniaxial', unit: '1', components: { perp: 5, par: 3 } } } }) }],
     physics: [{ id: 'em', type: 'emw', select: ['dom:s'], settings: { ...(o.crystals ? { crystals: o.crystals } : {}) }, bcs: o.bcs ?? [{ id: 'x', type: 'periodic', select: ['bnd:cell.left', 'bnd:cell.right'], settings: { k } }, { id: 'y', type: 'periodic', select: ['bnd:cell.bottom', 'bnd:cell.top'] }, { id: 'z', type: 'periodic', select: ['bnd:s.bottom', 'bnd:s.top'] }] }],
     mesh: { size: { hmax: um(0.2) } }, studies: [{ id: 'st', type: 'eigen', physics: ['em'], settings: { nModes: 2, ...o.settings } }] });
-  const run = async (o: Parameters<typeof model>[0]) => { const s = await runStudy(await prepareRun(model(o) as never)); return [0, 1].map((i) => s.scalars[`f_${i}`]!.value); };
+  const run = async (o: Parameters<typeof model>[0], n = 2) => { const s = await runStudy(await prepareRun(model(o) as never)); return Array.from({ length: n }, (_, i) => s.scalars[`f_${i}`]!.value); };
   const wave = (n: number) => (C0 * k) / (size * 1e-6 * n);
   // crystal axis along model y: a wave along x has the field along z (ordinary) or y (extraordinary)
   const y = [{ material: 'LN', y: [0, 0, 1], x: [1, 0, 0] }];
@@ -113,5 +136,15 @@ test('in a model: stated values or the library index, its orientation, and what 
   await assert.rejects(run({}), /two permittivities .* no orientation/);
   await assert.rejects(run({ crystals: [...y, { material: 'x', y: [0, 0, 1], x: [1, 0, 0] }] }), /does not have/);
   await assert.rejects(run({ crystals: y, mat: { override: { mu_r: 1, eps_r: 4 } } }), /one permittivity/);
-  await assert.rejects(run({ crystals: y, bcs: [] }), /periodic cells only/);
+  // the same block in metal: three ordinary waves (one half period along the axis), then the extraordinary one across it
+  const box = { crystals: y, settings: { nModes: 4 }, bcs: [{ id: 'w', type: 'pec', select: ['bnd:cell.left', 'bnd:cell.right', 'bnd:cell.top', 'bnd:cell.bottom', 'bnd:s.top', 'bnd:s.bottom'] }] }, half = C0 / (2 * size * 1e-6);
+  assert.ok(worst(await run(box, 4), [2 / 5, 2 / 5, 3 / 5, 2 / 3].map((v) => half * Math.sqrt(v))) < 5e-3);
+  await assert.rejects(run({ ...box, crystals: undefined as never }), /no orientation/);
+  // the library index in the closed box, read at the search frequency
+  const no2 = rec['eps_r.perp']!, ne2 = rec['eps_r.par']!, near = await run({ ...box, mat: lib, settings: { nModes: 4, shift: { value: 200, unit: 'THz' } } }, 4);
+  for (const v of [2 / no2, 3 / no2, 2 / ne2]) assert.ok(near.some((g) => Math.abs(g / (half * Math.sqrt(v)) - 1) < 5e-3), `${near}`);
+  await assert.rejects(run({ ...box, crystals: undefined as never, mat: lib, settings: { nModes: 4, shift: { value: 200, unit: 'THz' } } }), /its index depends on direction/);
+  const driven = model(box) as unknown as { studies: object[] };
+  driven.studies = [{ id: 'st', type: 'frequency', physics: ['em'], settings: { values: ['200 THz'] } }];
+  await assert.rejects(prepareRun(driven as never).then(runStudy), /eigen and bands studies only/);
 });

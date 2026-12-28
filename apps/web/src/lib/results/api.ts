@@ -14,6 +14,7 @@
 // an edit recomputes only the nodes whose hash changed (changedResultNodes) and their dependents. No export.
 import type { Mesh, Solution } from '@amp/spec/types';
 import { runId } from '@amp/spec';
+import { headOf, valuesOf, type FieldValues, type SolutionHead } from './run-fields.ts';
 
 // ---- shared shapes (adapter, worker, client) -------------------------------------------------------------------
 
@@ -213,10 +214,14 @@ export type StepPick = number | 'last' | 'first';
 /** Error text of a table cell whose step is outside its item's own step selection (headlines skip such rows). */
 export const NOT_SELECTED = 'step not selected by the item';
 
+/** fields of a held run (`id`: that very sending of it) by their places in the solution */
+export interface FieldsWanted { key: string; id: number; at: number[] }
+
 // ---- worker messages (C6 results set; the post worker answers them through the adapter) ------------------------
 
 export type ResultsToWorker =
-	| { type: 'results:run'; req: number; key: string; solution: Solution; mesh: Mesh; params: ParamMap }
+	| { type: 'results:run'; req: number; key: string; /** the fields without their values */ solution: SolutionHead; mesh: Mesh; params: ParamMap }
+	| { type: 'results:fields'; req: number; key: string; id: number; values: FieldValues[] }
 	| { type: 'results:drop'; req: number; key: string }
 	| { type: 'results:table'; req: number; spec: unknown; id: string; runs: RunRef[] }
 	| { type: 'results:dataset'; req: number; spec: unknown; id: string; expr: string | null; unit?: string; run: RunRef; step?: StepPick; more?: string[]; open?: boolean; bodies?: Uint8Array }
@@ -225,6 +230,8 @@ export type ResultsToWorker =
 
 export type ResultsFromWorker =
 	| { type: 'results:ok'; req: number }
+	/** instead of an answer: the evaluation reads these fields of the runs; send them and ask again */
+	| { type: 'results:need'; req: number; runs: FieldsWanted[] }
 	| { type: 'results:table'; req: number; table: ResultTable }
 	| { type: 'results:dataset'; req: number; values: DatasetValues }
 	| { type: 'results:nodal'; req: number; values: NodalValues };
@@ -248,15 +255,20 @@ export class ResultsClient {
 		this.call = typeof post === 'function' ? post : (m) => (post.call as unknown as WorkerCall).call(post, m);
 	}
 
+	/** solutions that were released: not sent again for a request that still runs */
+	private gone = new WeakSet<Solution>();
+
 	/** The run is not needed again: free it at once instead of with the next ones. */
 	release(key: string): void {
+		const sol = this.held.get(key);
+		if (sol) this.gone.add(sol);
 		if (this.held.delete(key)) this.call({ type: 'results:drop', key }).catch(() => {});
 	}
 
-	/** Make the worker hold a run (copies the solution and mesh once per run key; LRU of MAX_RUNS). */
+	/** Make the worker hold a run (copies the mesh and the solution without its field values once per run key; LRU of MAX_RUNS). */
 	async hold(run: ResultsRun): Promise<RunRef> {
 		if (this.held.get(run.key) !== run.solution) {
-			await this.call({ type: 'results:run', key: run.key, solution: run.solution, mesh: run.mesh, params: new Map(run.params) });
+			await this.call({ type: 'results:run', key: run.key, solution: headOf(run.solution), mesh: run.mesh, params: new Map(run.params) });
 			this.held.delete(run.key);
 			this.held.set(run.key, run.solution);
 			while (this.held.size > ResultsClient.MAX_RUNS) {
@@ -272,37 +284,48 @@ export class ResultsClient {
 	 *  again and retry once (audit 6). */
 	private async withRuns<T>(runs: ResultsRun[], send: (refs: RunRef[]) => Promise<T>): Promise<T> {
 		const refs: RunRef[] = [];
-		for (const r of runs) refs.push(await this.hold(r));
+		for (const r of runs) { this.gone.delete(r.solution); refs.push(await this.hold(r)); }
 		try { return await send(refs); }
 		catch (e) {
 			if (!(e instanceof Error) || !/is not held/.test(e.message)) throw e;
+			if (runs.some((r) => this.gone.has(r.solution))) throw new Error('the solution was released while it was read');
 			for (const r of runs) { this.held.delete(r.key); await this.hold(r); }
 			return send(refs);
 		}
 	}
 
+	/** One request: as long as the worker names fields that it has to read, send them and ask again. */
+	private async ask<T extends ResultsFromWorker['type']>(runs: ResultsRun[], m: Record<string, unknown> & { type: string }): Promise<Extract<ResultsFromWorker, { type: T }>> {
+		for (let k = 0; k < 1000; k++) {
+			const r = (await this.call(m)) as ResultsFromWorker;
+			if (r.type !== 'results:need') return r as Extract<ResultsFromWorker, { type: T }>;
+			for (const w of r.runs) await this.call({ type: 'results:fields', key: w.key, id: w.id, values: valuesOf(runs.find((x) => x.key === w.key)!.solution, w.at) });
+		}
+		throw new Error('the evaluation asks for fields without end');
+	}
+
 	/** An evaluation group or a table (by id) over one or more runs: one row per step per run. */
 	table(spec: unknown, id: string, runs: ResultsRun[]): Promise<ResultTable> {
 		const sp = plain(spec);
-		return this.withRuns(runs, async (refs) => ((await this.call({ type: 'results:table', spec: sp, id, runs: refs })) as Extract<ResultsFromWorker, { type: 'results:table' }>).table);
+		return this.withRuns(runs, async (refs) => (await this.ask<'results:table'>(runs, { type: 'results:table', spec: sp, id, runs: refs })).table);
 	}
 
 	/** Points (and arc length) of a dataset, with an expression at them (null: points only). */
 	datasetValues(spec: unknown, id: string, expr: string | null, run: ResultsRun, o: { step?: StepPick; unit?: string; /** further expressions at the same points */ more?: string[]; /** a full turn is drawn without its last quarter */ open?: boolean; /** 1 per domain that a 3D body is drawn with (absent = all) */ bodies?: Uint8Array } = {}): Promise<DatasetValues> {
 		const sp = plain(spec);
-		return this.withRuns([run], async ([ref]) => ((await this.call({ type: 'results:dataset', spec: sp, id, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.more?.length ? { more: o.more } : {}), ...(o.open ? { open: true } : {}), ...(o.bodies ? { bodies: Uint8Array.from(o.bodies) } : {}) })) as Extract<ResultsFromWorker, { type: 'results:dataset' }>).values);
+		return this.withRuns([run], async ([ref]) => (await this.ask<'results:dataset'>([run], { type: 'results:dataset', spec: sp, id, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.more?.length ? { more: o.more } : {}), ...(o.open ? { open: true } : {}), ...(o.bodies ? { bodies: Uint8Array.from(o.bodies) } : {}) })).values);
 	}
 
 	/** An expression at every mesh node (colour plots of expressions; `dataset` = the solution dataset whose root study must match). */
 	nodalValues(spec: unknown, expr: string, run: ResultsRun, o: { step?: StepPick; unit?: string; dataset?: string; /** at these points, each read in its own cell, instead of the nodes; 'cells': at the nodes of every cell */ at?: CellPoints | 'cells' } = {}): Promise<NodalValues> {
 		const sp = plain(spec);
-		return this.withRuns([run], async ([ref]) => ((await this.call({ type: 'results:nodal', spec: sp, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.dataset ? { dataset: o.dataset } : {}), ...(o.at ? { at: o.at } : {}) })) as Extract<ResultsFromWorker, { type: 'results:nodal' }>).values);
+		return this.withRuns([run], async ([ref]) => (await this.ask<'results:nodal'>([run], { type: 'results:nodal', spec: sp, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.dataset ? { dataset: o.dataset } : {}), ...(o.at ? { at: o.at } : {}) })).values);
 	}
 
 	/** Ad hoc evaluation through a temporary item (and cut line / points): a one-column table; nothing is stored. */
 	evaluate(spec: unknown, q: AdhocRequest, runs: ResultsRun[]): Promise<ResultTable> {
 		const sp = plain(spec);
-		return this.withRuns(runs, async (refs) => ((await this.call({ type: 'results:adhoc', spec: sp, q, runs: refs })) as Extract<ResultsFromWorker, { type: 'results:table' }>).table);
+		return this.withRuns(runs, async (refs) => (await this.ask<'results:table'>(runs, { type: 'results:adhoc', spec: sp, q, runs: refs })).table);
 	}
 }
 

@@ -1,0 +1,140 @@
+# Sapphire block with a round hollow, a lens for sound of 100 MHz in water, 2D. Shape, frequency and drive are the author's own design.
+# Checks (own runs 2026-12-28): cells of 3 and of 2.4 instead of 4 um in the water, 8 and 6 instead of 12 um in the sapphire, change the pressure at the focus by up to 0.5 %; wider
+# absorbing layers farther out by 1.2 %. For rays near the axis the focus lies R/(1 - c_water/c_sapphire) below the top of the hollow, 15 um below the lower face; the
+# steeper rays cross nearer to the hollow, and the largest pressure is at 10.5 um. The width of the focus, 6.7 um where the intensity is half, is near half a wavelength.
+schema: amp-spec/0
+id: sapphire-lens-in-water
+title: Sapphire lens for sound in water
+description: "Sound of 100 MHz runs down through a sapphire block and leaves through a round hollow of 100 um radius filled with water. Sound is almost eight times faster in sapphire than in water, so the hollow bends almost every ray towards its centre, as a strong lens does. The waves meet about 10 um below the lower face, in a spot 7 um wide, half a wavelength in water. Little gets that far: more than nine tenths of the power stay in the sapphire, which is much stiffer and denser than water, and run off sideways."
+params:
+  R_l: {value: 100, unit: um, description: "radius of the hollow"}
+  t_s: {value: 250, unit: um, description: "thickness of the sapphire"}
+  w_d: {value: 300, unit: um, description: "width of the driven part of the upper face"}
+  f0: {value: 100, unit: MHz, description: "frequency"}
+  p_d: {value: 1, unit: MPa, description: "amplitude of the pull on the driven part"}
+  x_s: {value: 230, unit: um, description: "half width of the sapphire before its absorbing layer"}
+  l_s: {value: 170, unit: um, description: "width of the absorbing layer in the sapphire"}
+  w_w: {value: 150, unit: um, description: "half width and depth of the water before its absorbing layer"}
+  l_w: {value: 45, unit: um, description: "thickness of the absorbing layer in the water"}
+  g_s: {value: 1, unit: um, description: "the sapphire ends this far above the absorbing layer of the water"}
+  E_s: {value: 400, unit: GPa, description: "Young's modulus of sapphire"}
+  nu_s: {value: 0.29, unit: '1', description: "Poisson ratio of sapphire"}
+  rho_s: {value: 4000, unit: kg/m^3, description: "density of sapphire"}
+  c_w: {value: 1482.1, unit: m/s, description: "speed of sound in water at 20 degC"}
+  rho_w: {value: 998.18, unit: kg/m^3, description: "density of water at 20 degC"}
+  h_w: {value: 4, unit: um, description: "cell size in the water"}
+  h_s: {value: 12, unit: um, description: "cell size in the sapphire"}
+geometry:
+  dim: 2
+  features:
+    - {id: hole, type: circle, settings: {center: [0 um, 0 um], radius: R_l}}
+    - {id: half, type: rect, settings: {size: [x_s, t_s], center: [x_s/2, t_s/2]}}
+    - {id: notch, type: rect, settings: {size: [l_w, g_s], center: [w_w + l_w/2, g_s/2]}}
+    - {id: sapphire, type: difference, settings: {base: half, tools: [hole, notch]}}
+    - {id: ball, type: circle, settings: {center: [0 um, 0 um], radius: R_l}}
+    - {id: corner, type: rect, settings: {size: [R_l, R_l], center: [R_l/2, R_l/2]}}
+    - {id: hollow, type: intersection, settings: {inputs: [ball, corner]}}
+    - {id: driven, type: polyline, settings: {points: [[0 um, t_s], [w_d/2, t_s]]}}
+    - {id: sapphire_end, type: rect, settings: {size: [l_s, t_s], center: [x_s + l_s/2, t_s/2]}}
+    - {id: water, type: rect, settings: {size: [w_w, w_w], center: [w_w/2, -w_w/2]}}
+    - {id: water_side, type: rect, settings: {size: [l_w, w_w], center: [w_w + l_w/2, -w_w/2]}}
+    - {id: water_low, type: rect, settings: {size: [w_w + l_w, l_w], center: [(w_w + l_w)/2, -w_w - l_w/2]}}
+materials:
+  - {id: Sapphire, override: {E: E_s, nu: nu_s, rho: rho_s}, select: ['dom:sapphire', 'dom:sapphire_end']}
+  - {id: Water, override: {c: c_w, rho: rho_w}, select: ['dom:hollow', 'dom:water', 'dom:water_side', 'dom:water_low']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:sapphire', 'dom:sapphire_end']
+    settings: {model: plane-strain}
+    bcs:
+      - {id: middle, type: roller, select: ['bnd:half.left']}
+      - {id: side_open, type: pml, select: ['dom:sapphire_end']}
+      - {id: drive, type: boundary-load, select: ['bnd:driven.e0'], settings: {traction: [0 Pa, p_d]}}
+  - id: ac
+    type: acoustics
+    select: ['dom:hollow', 'dom:water', 'dom:water_side', 'dom:water_low']
+    bcs:
+      - {id: open, type: pml, select: ['dom:water_side', 'dom:water_low']}
+couplings:
+  - {id: wet, type: acoustic-structure, from: solid, to: ac}
+mesh:
+  size: {hmax: h_s, grading: 0.3}
+  refine:
+    - {select: ['dom:hollow', 'dom:water', 'dom:water_side', 'dom:water_low'], h: h_w}
+studies:
+  - {id: sound, type: frequency, physics: [solid, ac], settings: {values: [f0]}}
+views:
+  mesh: {color: domain}
+results:
+  datasets:
+    - {id: sol, type: solution, data: sound}
+    - {id: whole, type: mirror, label: "both halves", data: sol, planes: [{normal: [1, 0]}]}
+    - {id: axis, type: cutline, data: sol, from: [0 um, -w_w], to: [0 um, "0.999*R_l"], n: 500}
+    - {id: across, type: cutline, data: sol, from: [0 um, -10.5 um], to: [60 um, -10.5 um], n: 300}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: p_top, type: max, method: nodal, expr: ac.p_abs, unit: MPa, over: ['dom:hollow', 'dom:water'], label: "largest pressure in the water"}
+        - {id: P_in, type: global, expr: 2*solid.P_in, unit: W/m, label: "power taken in, per metre of depth, both halves"}
+        - {id: P_w, type: global, expr: 2*solid.P_open, unit: W/m, label: "of this, into the water"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: strength
+      type: plot2d
+      label: "Pressure in the water, amplitude"
+      data: whole
+      items:
+        - {id: strength_s, type: surface, expr: ac.p_abs, unit: MPa}
+    - id: pressure
+      type: plot2d
+      label: "Pressure in the water at one instant (Animate shows the sound run into the focus)"
+      data: whole
+      items:
+        - {id: pressure_s, type: surface, expr: ac.p_re, unit: MPa, colormap: balance}
+    - id: along
+      type: plot1d
+      label: "Pressure on the axis; 0 is the lower face of the sapphire"
+      items:
+        - {id: along_l, type: linegraph, data: axis, x: y, expr: ac.p_abs, unit: MPa, label: "amplitude"}
+    - id: cross
+      type: plot1d
+      label: "Pressure across the focus, 10.5 um below the sapphire"
+      items:
+        - {id: cross_l, type: linegraph, data: across, x: x, expr: ac.p_abs, unit: MPa, label: "amplitude"}
+    - id: block
+      type: plot2d
+      label: "Pressure in the sapphire at one instant (mean of the three normal stresses)"
+      data: whole
+      items:
+        - {id: block_s, type: surface, expr: -(solid.sxx_re + solid.syy_re + solid.szz_re)/3, unit: MPa, colormap: balance}
+provenance:
+  values:
+    params.R_l: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_s: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_d: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.f0: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.p_d: {basis: user, date: 2026-12-28, note: "example value; pressure and motion are proportional to it, the power to its square"}
+    params.x_s: {basis: user, date: 2026-12-28, note: "modelling choice; study at the head of this file"}
+    params.l_s: {basis: user, date: 2026-12-28, note: "modelling choice; study at the head of this file"}
+    params.w_w: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.l_w: {basis: user, date: 2026-12-28, note: "modelling choice; study at the head of this file"}
+    params.g_s: {basis: user, date: 2026-12-28, note: "modelling choice: a solid may not touch an absorbing layer of the water. 0.5 um instead changes the pressure at the focus by 0.7 %"}
+    params.E_s: {basis: paper_model_input, source: "B. Bracco et al. 2026, doi 10.1103/fmrf-dys9, arXiv 2605.06282, appendix on the film modulus: sapphire substrate 400 GPa, Poisson ratio 0.29", date: 2026-12-28}
+    params.nu_s: {basis: paper_model_input, source: "B. Bracco et al. 2026, doi 10.1103/fmrf-dys9, arXiv 2605.06282, appendix on the film modulus: sapphire substrate 400 GPa, Poisson ratio 0.29", date: 2026-12-28}
+    params.rho_s: {basis: user, date: 2026-12-28, note: "round number of the model; the material library gives 3986 kg/m^3"}
+    params.c_w: {basis: reference_correlation, source: "materials/water.yaml c (NIST WebBook, IAPWS-95) at 293.15 K, straight line between 290 and 295 K", date: 2026-12-28}
+    params.rho_w: {basis: reference_correlation, source: "materials/water.yaml rho (NIST WebBook, IAPWS-95) at 293.15 K, straight line between 290 and 295 K", date: 2026-12-28}
+    params.h_w: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_s: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+assumptions:
+  - {text: "A long trough, not a round cup: the model is a section, the same all along its depth. A cup would focus in both directions and give a higher pressure", paths: [geometry]}
+  - {text: "Sapphire is treated as equal in all directions; the real crystal is not", paths: [materials.Sapphire]}
+  - {text: "Water and sapphire absorb nothing. Shear viscosity alone would take about 1 % of the pressure over the 110 um from hollow to focus, and real water absorbs more", paths: [materials.Water, materials.Sapphire]}
+  - {text: "The driver is an even pull on the upper face; its own mass and stiffness are left out", paths: [physics.solid.bcs.drive]}
+  - {text: "Without a coating on the hollow. The upper face sends the sound back down, so the pressure at the focus depends on the thickness of the block", paths: [physics.solid]}
+  - {text: "Block and water go on without end to the sides: absorbing layers take up what leaves", paths: [physics.solid.bcs.side_open, physics.ac.bcs]}
+missing:
+  - {what: "absorption of sound in water at 100 MHz (no source read for this library)", needed_for: [solution]}

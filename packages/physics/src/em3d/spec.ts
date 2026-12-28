@@ -32,8 +32,9 @@ export const EM3D_REGISTRATIONS: Registration[] = [
       Z0: quantity('ohm', { gt: 0 }).optional().meta({ description: 'lumped: impedance of the solved part. coaxial, numeric: S of the first mode is stated for this impedance; absent: for the line itself' }),
       voltagePath: vector('m', 6).optional().meta({ description: 'numeric: x, y, z of two points on two conductors; the field points from the first to the second' }),
     }) },
-  { kind: 'bc', type: 'periodic', ...own, select: ['bnd'], description: 'The model is one cell of a crystal: select two opposite, flat, parallel sides. The wave on the second side is that on the first times a factor of size 1. For eigen and bands studies, up to three pairs. E(x + a) = E(x) exp(-j k.a), a = the translation between the sides',
-    settings: z.strictObject({ k: quantity('1').optional().meta({ description: 'Wavevector along this pair, k.a / (2 pi): 0 = equal on both sides, 0.5 = opposite sign. For eigen studies; a bands study takes it from its path' }) }) },
+  { kind: 'bc', type: 'periodic', ...own, select: ['bnd'], description: 'The model is one cell of a crystal: select two opposite, flat, parallel sides. The wave on the second side is that on the first times a factor of size 1. For eigen and bands studies, up to three pairs. E(x + a) = E(x) exp(-j k.a), a = the translation between the sides. With m: half of a body that a half turn about an axis along z maps onto itself. Select the whole cut through the axis, which needs a corner of the drawing in its middle',
+    settings: z.strictObject({ k: quantity('1').optional().meta({ description: 'Wavevector along this pair, k.a / (2 pi): 0 = equal on both sides, 0.5 = opposite sign. For eigen studies; a bands study takes it from its path' }), m: quantity('1').optional().meta({ description: 'Half a body: 0 = the field repeats after a half turn, 1 = it changes sign. Both together are all modes of the body. In place of k; for eigen studies' }) })
+      .superRefine((s, c) => { if (s.k !== undefined && s.m !== undefined) c.addIssue({ code: 'custom', path: ['m'], message: 'give k (cells along a line) or m (half a body), not both' }); }) },
 ];
 
 const S = ['re', 'im', 'abs', 'dB', 'phase'].flatMap((x) => [`S<i><j>_${x}`, `S<i><j>_<p><q>_${x}`]);

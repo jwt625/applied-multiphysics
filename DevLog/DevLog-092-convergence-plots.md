@@ -312,3 +312,22 @@ The plots of the Materials page had it (results/plot-zoom.ts: rules without a DO
 - While points come in, an axis follows them until the visitor zooms it; then the part chosen stays. Double click and Reset follow again. A new run, another plot or another scale of an axis starts with everything.
 - Reset shows only while zoomed, over the corner of the plot, so nothing moves. Curves are cut at the frame, also a piece without a point in view. The table (CSV) holds all points. The arrow of a far threshold goes by the visible range; the right axis follows the left one.
 - In a low plot (the sweep table at the bottom, about 60 px) a wide drag chooses x only, by the rule for flat drags.
+
+## 14. Memory of the page: no second copy of the solution (2026-12-28 13:51)
+
+Cause, measured on `ln-film-gapped-electrodes` (64 frequencies, 6 fields each, 478 MB), buffers after a garbage collection:
+
+| | page | evaluation worker | runner | largest page process |
+|---|---|---|---|---|
+| 0.2.16, first Compute shows the quick view | 548 MB | 11 MB | 30 MB | 1094 MB |
+| 0.2.18, first Compute opens the saved plot | 548 MB | 499 MB | 30 MB | 1851 MB |
+
+- A saved plot is evaluated in the worker, and the worker got the whole solution with its first request. While it was sent, the page's copy, the copy in the message and the copy of the worker existed together. The plot reads one frequency, 7 MB.
+- The values per frequency of a run that goes on (s.12) carry no fields and are not the cause: the worker stays at 16 MB during the run.
+- `single-layer-coil-round-wire` holds the same memory in both versions; its largest process comes from the matrix factor (456 MB) and garbage during the solve and scatters between 894 and 1010 MB.
+
+Repair (`results/run-fields.ts`): the worker holds the mesh and the list of the fields. An evaluation that reads the values of a field that is not there stops; the worker names the field, the page sends it, the evaluation starts again. The real and the imaginary part come together. A run with more than 128 MB of values in the worker gives them back after the answer. The evaluation code is the same, so are the numbers. Values for a solution that was replaced or released since are refused with a sentence.
+
+- [x] every kind of evaluation equals the one with the full solution: 11 models, stationary, over frequency, over time and modes, with mirrored, repeated, revolved and cut bodies, bit by bit
+- [x] test: no field that nobody reads, none twice; given back; replaced or released during a request
+- [x] smoke of the affected models

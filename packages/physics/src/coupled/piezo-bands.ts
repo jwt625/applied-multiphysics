@@ -10,13 +10,13 @@ import type { FieldData, RunContext, Solution } from '@amp/spec/types';
 import { BlochReduction, ModeFollower, PeriodicNodes, bandPath, hermitianEigen, pathReasons, type CVec, type Embedding, type HermitianResult } from '../common/bloch.ts';
 import { SideSplit } from '../common/bloch-split.ts';
 import { markOpen } from '../common/eigen.ts';
-import { NPC, facetsOn, nCells, nNodes } from '../common/mesh.ts';
+import { facetsOn, nNodes } from '../common/mesh.ts';
 import { freeMotions, hertz, strainless } from '../common/rigid.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution, scalar } from '../common/solution.ts';
 import type { SolidBands, SolidPath } from '../elastic/bloch.ts';
 import { isTurned, repeating } from './periodic.ts';
 import { jacobiScale } from './assemble.ts';
-import { assemblePiezo, type PiezoProblem, type PiezoSystem } from './piezo.ts';
+import { assemblePiezo, holdPotentials, type PiezoProblem, type PiezoSystem } from './piezo.ts';
 import { PIEZO_WAVES_NORMALIZATION, belowSpectrum, freeSystem, modeFields, openReasons } from './piezo-modes.ts';
 
 export interface PiezoBandsProblem extends Omit<PiezoProblem, 'study' | 'layers' | 'strains'> {
@@ -26,20 +26,6 @@ export interface PiezoBandsProblem extends Omit<PiezoProblem, 'study' | 'layers'
   /** factor the inside of the cell once for all wavevectors; absent: large 3D cells */
   split?: boolean;
   progress?: RunContext['progress'];
-}
-
-/** Holds the potential of one node in every connected dielectric that no electrode touches. */
-function holdPotentials(p: PiezoProblem, s: PiezoSystem): boolean {
-  const m = p.mesh, k = NPC[m.cells.type], nComp = m.dim + 1, up = Int32Array.from({ length: s.n }, (_, i) => i);
-  const find = (i: number): number => { while (up[i] !== i) { up[i] = up[up[i]!]!; i = up[i]!; } return i; };
-  const at = (e: number, a: number): number => s.map[nComp * m.cells.conn[k * e + a]! + m.dim]!;
-  const cells = Array.from({ length: nCells(m) }, (_, e) => e).filter((e) => p.dielectric[e]);
-  for (const e of cells) for (let a = 1; a < k; a++) { const i = find(at(e, 0)), j = find(at(e, a)); if (i !== j) up[Math.max(i, j)] = Math.min(i, j); }
-  const held = new Set<number>();
-  let any = false;
-  for (const e of cells) for (let a = 0; a < k; a++) if (s.fixed[at(e, a)]) held.add(find(at(e, a)));
-  for (const e of cells) { const r = find(at(e, 0)); if (!held.has(r)) { held.add(r); s.fixed[r] = 1; any = true; } }
-  return any;
 }
 
 /** Unknowns of a 3D cell above which its inside is factored once, and of its periodic sides up to which that pays. */
