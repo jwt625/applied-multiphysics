@@ -1,0 +1,107 @@
+# A flat rectangular guide crossed at a right angle by a round tube that is closed at both ends. The tube is too narrow for waves at this
+# frequency: the field enters it and dies out, but the crossing still sends almost half of the power back. Shape is the author's own design.
+# Upper half only: the field is symmetric about the middle plane of the guide.
+schema: amp-spec/0
+id: flat-guide-round-tube
+title: Flat microwave guide crossed by a round tube
+description: "A flat metal guide of 100 x 15 mm carries a wave of 2.44 GHz through a round tube of 50 mm diameter that crosses it. Waves of this frequency cannot travel along the tube; the field in it falls to about 1/3 every 20 mm. Even so the crossing returns 45 % of the power. Between 1.7 and 2.9 GHz this share lies between 40 and 46 %."
+params:
+  f0: {value: 2.44, unit: GHz, range: [1.7, 2.9], description: "frequency"}
+  Wg: {value: 100, unit: mm, description: "width of the guide"}
+  Hg: {value: 15, unit: mm, range: [12, 40], description: "height of the guide"}
+  Lg: {value: 240, unit: mm, description: "length of the guide"}
+  rt: {value: 25, unit: mm, range: [10, 34], description: "radius of the tube"}
+  Lt: {value: 240, unit: mm, description: "length of the tube, end to end"}
+geometry:
+  dim: 3
+  features:
+    - {id: guide, type: rect, settings: {size: [Lg, Wg], center: [0 mm, 0 mm]}}
+    - {id: tube, type: circle, settings: {center: [0 mm, 0 mm], radius: rt}}
+    - {id: outside, type: difference, settings: {base: guide, tools: [tube], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        z0: 0 mm
+        layers:
+          - {id: mid, thickness: "Hg/2 - 2[mm]", sketch: [outside, tube], nz: 1}
+          - {id: below_rim, thickness: 2 mm, sketch: [outside, tube], nz: 1}
+          - {id: above_rim, thickness: 2 mm, sketch: [tube], nz: 1}
+          - {id: near, thickness: 6 mm, sketch: [tube], nz: 1}
+          - {id: up, thickness: 16 mm, sketch: [tube], nz: 2}
+          - {id: far, thickness: "(Lt - Hg)/2 - 24[mm]", sketch: [tube], nz: 8}
+materials:
+  - {id: inside, label: "Vacuum", select: ['dom:st'], override: {eps_r: {value: 1, unit: "1"}}}
+physics:
+  - id: em
+    type: emw
+    select: ['dom:st']
+    bcs:
+      - {id: in, type: port, label: "Wave comes in", select: ['bnd:guide.left.mid', 'bnd:guide.left.below_rim'], settings: {mode: rectangular, excite: true, power: 0.5 W}}
+      - {id: out, type: port, label: "Wave goes out", select: ['bnd:guide.right.mid', 'bnd:guide.right.below_rim'], settings: {mode: rectangular}}
+      - {id: metal, type: pec, label: "Walls of the guide and the tube", select: ['bnd:guide.bottom.mid', 'bnd:guide.top.mid', 'bnd:guide.bottom.below_rim', 'bnd:guide.top.below_rim', 'bnd:outside.below_rim.top', 'bnd:tube.edge.above_rim', 'bnd:tube.edge.near', 'bnd:tube.edge.up', 'bnd:tube.edge.far', 'bnd:tube.far.top']}
+      - {id: middle, type: pec, label: "Middle plane of the guide", select: ['bnd:outside.mid.bottom', 'bnd:tube.mid.bottom'], settings: {symmetry: true}}
+mesh: {size: {hmax: 11 mm, grading: 0.5}, refine: [{select: ['bnd:tube.edge'], h: 4 mm}]}
+studies:
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: [f0]}}
+  - {id: spectrum, type: parametric, label: "13 frequencies, about 1 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 1.7 GHz, stop: 2.9 GHz, n: 13}}]}}
+views:
+  geometry: {camera: {from: [1, -1.6, 0.9]}, rest: outline}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+    - {id: whole, type: mirror, data: sol_s, planes: [{normal: [0, 0, 1]}], parity: {em: [-1]}}
+    - {id: axis, type: cutline, data: sol_s, from: [12 mm, 0 mm, 0 mm], to: [12 mm, 0 mm, "Lt/2"], n: 200}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: back, type: global, expr: "em.S11_abs^2", unit: "1", label: "share of the power sent back"}
+        - {id: through, type: global, expr: "em.S21_abs^2", unit: "1", label: "share of the power let through"}
+        - {id: balance, type: global, expr: em.P_balance, unit: "1", label: "power not accounted for"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: back_f, type: global, expr: "em.S11_abs^2", unit: "1", label: "sent back"}
+        - {id: through_f, type: global, expr: "em.S21_abs^2", unit: "1", label: "let through"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: field
+      label: Electric field across the guide, at the walls
+      type: plot3d
+      data: whole
+      view: {camera: {from: [0.7, -1.5, 0.75]}}
+      items:
+        - {id: Ez_walls, type: surface, expr: em.E_re.z, unit: V/m, colormap: balance}
+    - id: inside_field
+      label: Electric field inside, upper half
+      type: plot3d
+      data: sol_s
+      view: {camera: {from: [0.7, -1.5, 0.75]}}
+      items:
+        - {id: Ez_long, type: slice, expr: em.E_re.z, unit: V/m, normal: y, at: [0 mm], range: {rule: manual, min: -1700 V/m, max: 1700 V/m}, colormap: balance}
+        - {id: Ez_flat, type: slice, expr: em.E_re.z, unit: V/m, normal: z, at: [0.5 mm], range: {rule: manual, min: -1700 V/m, max: 1700 V/m}, colormap: balance}
+    - id: decay
+      label: Field along the tube
+      type: plot1d
+      items:
+        - {id: along, type: linegraph, data: axis, x: z, expr: em.normE, unit: V/m, label: "12 mm beside the axis"}
+    - id: powers
+      label: Share of the power against frequency
+      type: plot1d
+      items:
+        - {id: powers_t, type: tablegraph, table: tbl_f}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.Wg: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.Hg: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.Lg: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.rt: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.Lt: {basis: user, date: 2026-12-28, note: "design value of the author"}
+assumptions:
+  - {text: "All metal is a perfect conductor, the inside is empty; no loss", paths: [physics.em.bcs]}
+  - {text: "The rims where the tube meets the guide are sharp, which the mesh meets slowly: here 0.452 of the power comes back, with ever smaller cells it tends to 0.455", paths: [mesh]}
+missing: []
