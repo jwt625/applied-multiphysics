@@ -113,8 +113,8 @@ Plan
 
 - [x] models
 - [x] workbench
-- [ ] card script, cards
-- [ ] tests and browser check
+- [x] card script, cards
+- [x] tests and browser check
 
 Added by the owner on 2026-12-28: the tree selects the node of the plot that a solve brings into view.
 - Rule in `state/tree-follow.ts`, applied by `treeToPlot()` in Workbench.svelte: after a solve has placed its plot, when a growing curve comes forward, and when the plot is set to none (then the solution of the solved study is selected, else the study). The rows above open, only the tree scrolls, no pane opens on a phone.
@@ -124,3 +124,9 @@ Added by the owner on 2026-12-28: the tree selects the node of the plot that a s
 Findings (2026-12-28 10:29)
 - No model without measured data needs another study than the default run. Among the measured ones, nitride-loaded-ln-mzm (std1) and silica-offset-bend (tm_bend) open with the study of their first plot chosen, as before.
 - glass-disc-two-wires: its card showed the wave straight from the source, its first plot the directions one by one. The straight wave is now a saved plot and comes first.
+- Cards now take the saved plot with its range, shape and part of the field, no longer the quick view. The picture changed in kind for gaas-microdisk-om (the disk turned around, before the cross-section), phc-square-rods-bands (the signed field), silicon-diode (the logarithm of the electron density); silicon-splitter-both-ways is closer and nafems-le1 bent.
+
+Checks (2026-12-28 11:12)
+- `test/first-plot.test.ts`: for every listed model the card was made from the first plot and Compute opens it. `scripts/previews.ts --check` solves models again and compares plot, drawing and the selected row of the tree.
+- `e2e-smoke.ts`, check "opens": first Compute, Compute again, a row picked and text typed during the run, a plot picked before, 390 px.
+- Landing pictures 20 of 20; the pictures of the two landing models whose plots changed order (lithium niobate block, hot-arm actuator) were compared, not recorded again.

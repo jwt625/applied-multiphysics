@@ -79,7 +79,7 @@ const CSS = `
 .gfx > :not(.stage) { display: none !important; }
 .gfx .stage .mk, .gfx .stage .gd, .gfx .stage .hd, .gfx .stage .ring, .gfx .stage svg text, .gfx .stage .triad { display: none !important; }
 .g1 { position: fixed !important; inset: 0 !important; z-index: 2147483001 !important; display: block !important; }
-.g1 .g1h, .g1 .lp .bar, .g1 .p1 .badge, .g1 .p1 .errs { display: none !important; }
+.g1 .g1h, .g1 .lp .bar, .g1 .p1 .badge, .g1 .p1 .errs, .g1 [data-tip^="Compute study"] { display: none !important; }
 .g1 .g1b { position: absolute !important; inset: 50px 0 0 0 !important; }
 `;
 type View = 'geom' | 'mesh' | 'result';

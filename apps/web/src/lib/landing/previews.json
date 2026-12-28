@@ -869,8 +869,8 @@
    },
    "status": "solved",
    "cells": 67073,
-   "solveMs": 10348,
-   "plot": "total"
+   "solveMs": 6689,
+   "plot": "total_one"
   },
   "glass-panel-buildup-step": {
    "hash": "6160b80d30f2f99a9df5ca9a9138b68499a8f0243ee52a29de72969d4742663e",
@@ -1465,7 +1465,7 @@
   "microactuator-legs-in-gas": {
    "hash": "dc562321b72dd8487b7a2f6a7a6f1e467430997fb89588e2ee13fbbb84b33850",
    "materials": "07bd2ee3c9891efc4c09f82bdb19fa9f50bdf4abf74a04c15e6adac762402a57",
-   "engine": "47c0a8fb2ffa",
+   "engine": "f4895e3dc29a",
    "date": "2026-12-28",
    "files": {
     "geom": "microactuator-legs-in-gas-geom.webp",
@@ -1474,7 +1474,7 @@
    },
    "status": "solved",
    "cells": 16926,
-   "solveMs": 1571,
+   "solveMs": 1252,
    "plot": "T_leg",
    "line": true
   },
