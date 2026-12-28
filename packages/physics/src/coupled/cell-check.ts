@@ -21,7 +21,7 @@ export function materialOfCell(spec: Spec, m: Mesh): Int32Array {
 
 const meshes = new Map<string, Mesh | null>();
 /** Coarsest mesh; null when the geometry cannot be meshed (the run says why). */
-function coarse(spec: Spec, sides: unknown): Mesh | null {
+export function coarseMesh(spec: Spec, sides: unknown): Mesh | null {
   const key = JSON.stringify([spec.geometry, spec.params, sides]);
   let m = meshes.get(key);
   if (m === undefined) {
@@ -36,7 +36,7 @@ function coarse(spec: Spec, sides: unknown): Mesh | null {
 export function shapeReasons(spec: Spec, solidId: string, dielectricId: string | null, study: StudyNode, periodic: readonly SolidPeriodic[]): string[] {
   const own = bcsOf(spec, solidId), pml = own.some((b) => b.type === 'pml');
   if ((!pml && !periodic.length) || (study.type !== 'frequency' && study.type !== 'eigen')) return [];
-  const m = coarse(spec, own.filter((b) => b.type === 'periodic'));
+  const m = coarseMesh(spec, own.filter((b) => b.type === 'periodic'));
   if (!m) return [];
   const out: string[] = [], say = (f: () => void): void => { try { f(); } catch (e) { const t = (e as Error).message; if (!out.includes(t)) out.push(t); } };
   const solid = cellMask(m, physicsNode(spec, solidId).select), dielectric = dielectricId ? cellMask(m, physicsNode(spec, dielectricId).select) : new Uint8Array(nCells(m));

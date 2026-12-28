@@ -23,7 +23,7 @@ export const PHYSICS_STUDIES: Record<string, { name: string; solves: readonly st
 /** Two-way couplings solve their two physics as one system, with study types of their own. */
 export const COUPLING_STUDIES: Record<string, readonly string[]> = {
   piezoelectric: ['stationary', 'eigen', 'bands', 'frequency'],
-  'acoustic-structure': ['eigen'],
+  'acoustic-structure': ['eigen', 'frequency'],
   optomechanical: ['eigen'],
 };
 /** Studies in which a steady physics may take part next to the one that solves them (heater under a mode, stress at a stored temperature). */

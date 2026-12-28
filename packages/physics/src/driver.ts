@@ -41,7 +41,8 @@ export interface RunStudyOptions extends StudyOptions {
   signal?: AbortSignal;
 }
 
-export interface StudyGroup { ids: string[]; coupling?: CouplingNode }
+/** `fluid`: coupling of the solid of a piezoelectric group to a fluid, part of the same system */
+export interface StudyGroup { ids: string[]; coupling?: CouplingNode; fluid?: CouplingNode }
 export interface StudyPlan {
   /** the study that is solved (for a parametric study: the one it sweeps) */
   study: StudyNode | null;
@@ -89,10 +90,15 @@ export function planStudy(spec: Spec, studyId?: string, o: StudyOptions & { phys
     const same = edges.slice(0, i).find((b) => b.type === c.type && b.from === c.from && b.to === c.to);
     if (same) reasons.push(`couplings '${same.id}' and '${c.id}' (moisture-swelling) both take '${c.from}' to '${c.to}', which would count its swelling twice. Keep one`);
   }
-  // groups: monolithic couplings join their two physics
+  // groups: monolithic couplings join their two physics; a piezoelectric solid in a fluid joins three in a frequency study
   const groupOf = new Map<string, StudyGroup>();
   const groups: StudyGroup[] = [];
-  for (const c of mono) {
+  for (const c of [...mono].sort((a, b) => Number(b.type === 'piezoelectric') - Number(a.type === 'piezoelectric'))) {
+    const with3 = groupOf.get(c.from);
+    if (c.type === 'acoustic-structure' && with3?.coupling?.type === 'piezoelectric' && !with3.fluid && !groupOf.has(c.to)) {
+      if (study.type !== 'frequency') { reasons.push(`coupling '${c.id}': a piezoelectric solid in a fluid is solved in frequency studies, not in the ${study.type} study '${study.id}'`); continue; }
+      with3.fluid = c; with3.ids.push(c.to); groupOf.set(c.to, with3); continue;
+    }
     if (groupOf.has(c.from) || groupOf.has(c.to)) { reasons.push(`coupling '${c.id}': a physics in more than one monolithic coupling is not supported`); continue; }
     const g: StudyGroup = { ids: [c.from, c.to], coupling: c };
     groupOf.set(c.from, g); groupOf.set(c.to, g); groups.push(g);
@@ -139,7 +145,7 @@ export function solveSteps(spec: Spec, studyId?: string, o: StudyOptions = {}): 
   return plan.groups.flatMap((g): SolveStep[] => {
     const c = g.coupling, parts = c && couplingImpl(c.type, o.couplings ?? COUPLINGS)?.steps;
     if (!c) return [{ id: g.ids[0]!, physics: g.ids, settings: [{ kind: 'physics', id: g.ids[0]! }, ...feeds(g.ids[0]!)] }];
-    if (!parts) return [{ id: g.ids.join('+'), physics: g.ids, settings: [{ kind: 'coupling', id: c.id }, ...g.ids.flatMap((id): SolveStep['settings'] => [{ kind: 'physics', id }, ...feeds(id)])] }];
+    if (!parts) return [{ id: g.ids.join('+'), physics: g.ids, settings: [{ kind: 'coupling', id: c.id }, ...(g.fluid ? [{ kind: 'coupling' as const, id: g.fluid.id }] : []), ...g.ids.flatMap((id): SolveStep['settings'] => [{ kind: 'physics', id }, ...feeds(id)])] }];
     return parts.map((p) => { const pid = p.of === 'coupling' ? null : c[p.of]; return { id: pid ?? c.id, label: p.label, physics: pid ? [pid] : g.ids, settings: [{ kind: 'coupling', id: c.id, keys: p.keys }, ...(pid ? [{ kind: 'physics' as const, id: pid }, ...feeds(pid)] : [])] }; });
   });
 }
@@ -188,7 +194,7 @@ export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & {
   // monolithic groups: the coupling's own readiness (MT, DevLog-033 R3)
   const impls = o.couplings ?? COUPLINGS;
   for (const g of plan.groups) if (g.coupling) {
-    try { reasons.push(...(couplingImpl(g.coupling.type, impls)?.readiness?.(spec, g.coupling, plan.study ?? undefined) ?? []).map((x) => `coupling '${g.coupling!.id}': ${x}`)); }
+    try { reasons.push(...(couplingImpl(g.coupling.type, impls)?.readiness?.(spec, g.coupling, plan.study ?? undefined, g.fluid) ?? []).map((x) => `coupling '${g.coupling!.id}': ${x}`)); }
     catch (e) { reasons.push(`coupling '${g.coupling.id}': ${(e as Error).message}`); }
   }
   const uniq = [...new Set(reasons)];
@@ -296,7 +302,7 @@ async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan,
     if (g.coupling) {
       const ctx: Record<string, RunContext> = {};
       for (const pid of g.ids) ctx[pid] = ctxOf(pid);
-      const sol = (await couplingImpl(g.coupling.type, impls)!.run!({ ctx, node: g.coupling, progress: (stage, frac, msg, more) => progress(stage, frac, `${g.coupling!.id}${msg ? `: ${msg}` : ''}`, more) })) as SolutionExt;
+      const sol = (await couplingImpl(g.coupling.type, impls)!.run!({ ctx, node: g.coupling, ...(g.fluid ? { fluid: g.fluid } : {}), progress: (stage, frac, msg, more) => progress(stage, frac, `${g.coupling!.id}${msg ? `: ${msg}` : ''}`, more) })) as SolutionExt;
       for (const pid of g.ids) sols.set(pid, { sol, group: g });
     } else {
       const pid = g.ids[0]!;

@@ -84,6 +84,7 @@ export function wave2dReadiness(spec: Spec, physicsId: string, kind: Kind, study
   const bcs = (p.bcs ?? []) as BcLike[];
   if (bcs.filter((b) => b.type === 'plane-wave').length > 1) reasons.push('at most one plane-wave condition');
   if (bcs.some((b) => b.type === 'plane-wave') && bcs.some((b) => b.type === 'port')) reasons.push('plane-wave and port in one physics are not supported');
+  for (const b of bcs) if ((b.settings as { vector?: unknown } | undefined)?.vector !== undefined || (b.type === 'scattering' && ((b.settings as { center?: unknown[] } | undefined)?.center?.length ?? 2) !== 2)) reasons.push(`BC '${b.id}': a direction or centre with three components belongs to 3D models of a solid in a fluid`);
   reasons.push(...driveProblems(bcs, st));
   reasons.push(...cellPortProblems(bcs));
   reasons.push(...sideProblems(spec, physicsId, kind).reasons);

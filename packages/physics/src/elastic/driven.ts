@@ -8,6 +8,7 @@ import { bcsOf, cellProps, q } from '../common/ctx.ts';
 import { nCells, selectEntities } from '../common/mesh.ts';
 import { solvePiezoDriven } from '../coupled/piezo-driven.ts';
 import { layersOf } from '../coupled/layer.ts';
+import type { DrivenFluid } from '../coupled/fluid.ts';
 import { isotropicStiffness, type Mat } from '../coupled/tensors.ts';
 import type { PiezoCellMaterial } from '../coupled/piezo.ts';
 import { crystalLaw } from './crystal.ts';
@@ -21,7 +22,7 @@ function planeStress(C: Mat, name: string): Mat {
   return out;
 }
 
-export async function solveElasticDriven(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPeriodic[]): Promise<Solution> {
+export async function solveElasticDriven(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPeriodic[], fluid?: DrivenFluid): Promise<Solution> {
   const spec = ctx.spec, m = ctx.mesh, nc = nCells(m);
   if (p.model === 'axisym') throw new Error('elastic: a frequency study of an axisymmetric solid is not solved; use a 3D model');
   if (p.thermal || p.strains) throw new Error('elastic: thermal and moisture strains are constant in time and have no part in a frequency study');
@@ -48,17 +49,17 @@ export async function solveElasticDriven(ctx: RunContext, p: ElasticProblem, per
   const sol = await solvePiezoDriven({
     mesh: m, model: p.model === '3d' ? '3d' : 'plane-strain', solid: Uint8Array.from(p.mask), dielectric: new Uint8Array(nc), matOf, mats, solidBcs: p.bcs as never,
     ground: [], potentials: [], terminals: [], freqs, spec, signal: ctx.signal, stress: true, who: 'elastic', progress: (...a) => ctx.progress?.(...a),
-    ...(periodic.length ? { periodic } : {}), ...(layers ? { layers } : {}),
+    ...(periodic.length ? { periodic } : {}), ...(layers ? { layers } : {}), ...(fluid ? { fluid, tags: { u: ctx.physicsId, V: ctx.physicsId } } : {}),
   });
   return withNotes(sol as Solution, p.notes ?? []);
 }
 
 /** Reasons why a frequency study of a solid cannot run. */
-export function drivenReasons(spec: RunContext['spec'], physicsId: string, study: RunContext['study']): string[] {
+export function drivenReasons(spec: RunContext['spec'], physicsId: string, study: RunContext['study'], fluidId?: string): string[] {
   const out: string[] = [], values = (study.settings as { values?: unknown[] } | undefined)?.values;
   if (!values?.length) out.push(`study '${study.id}': the response of a solid needs frequencies (settings.values)`);
   else if (values.some((v, i) => !(q(spec, v, `${study.id}.values[${i}]`) > 0))) out.push(`study '${study.id}': the response of a solid needs frequencies above zero; use a stationary study for the static response`);
-  const force = bcsOf(spec, physicsId).some((b) => ['boundary-load', 'pressure', 'displacement'].includes(b.type));
-  if (!force) out.push(`'${physicsId}': nothing drives the solid in the frequency study '${study.id}'; give a load or a displacement`);
+  const force = bcsOf(spec, physicsId).some((b) => ['boundary-load', 'pressure', 'displacement'].includes(b.type)) || (fluidId !== undefined && bcsOf(spec, fluidId).some((b) => ['plane-wave', 'pressure'].includes(b.type)));
+  if (!force) out.push(`'${physicsId}': nothing drives the solid in the frequency study '${study.id}'; give a load or a displacement${fluidId !== undefined ? ', or a plane wave in the fluid' : ''}`);
   return out;
 }
