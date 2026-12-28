@@ -81,6 +81,23 @@ test('a point solved with clamped and unclamped constants is one value, the wors
 	}
 });
 
+const gradesOfRows = (id: string) => { const rows = comparedOf(id)!.rows; return rows.map((r) => gradeRow(id, r, rows)).filter((g) => g !== null); };
+test('one result compared twice is one value, the one further off', () => {
+	for (const [id, n] of [['tfln-rib-air', 3], ['tfln-rib-oxide', 3], ['anti-reflection-quarter-wave-layer', 1], ['anti-reflection-glass-wedges', 1]] as const) {
+		const g = gradesOfCompared(id);
+		assert.equal(g.length, n, id);
+		assert.equal(Math.max(...g.map((x) => Math.abs(x.error))), Math.max(...gradesOfRows(id).map((x) => Math.abs(x.error))), id);
+	}
+	for (const id of COMPARED_IDS) { const all = gradesOfRows(id), g = gradesOfCompared(id); if (all.length) assert.equal(collect(g)!.max, collect(all)!.max, `${id}: the largest error stays`); }
+});
+
+test('a zero that the model assumes has no accuracy, a computed zero has one', () => {
+	const of = (sim: string) => { const r = records.find((x) => x.sims.includes(sim))!; return r.targets.filter((t) => t.simulated === 0).map((t) => gradeTarget(t, r.targets)); };
+	assert.deepEqual(of('pin-loaded-reinforced-hole'), [null, null]);
+	const zero = of('inp-multimode-coupler-overlap');
+	assert.ok(zero.length > 0 && zero.every((g) => g !== null));
+});
+
 test('every listed model has an accuracy, or a reason of its own why not', () => {
 	const bad: string[] = [], listed = new Set(LISTED.map((e) => e.id));
 	for (const e of LISTED) {
