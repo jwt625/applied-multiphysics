@@ -1,6 +1,6 @@
 # DevLog-089: creating a model from nothing in the browser
 
-Date: 2026-12-27. Branch `model-creation-scope`. Scope only: nothing is built here and no code is changed. Read and measured on version 0.2.6 (commit 2c3f646).
+Date: 2026-12-27. Branch `model-creation`. Sections 1 to 7 are the scope, written before any code; progress of the build stands at the end. Read and measured on version 0.2.6 (commit 2c3f646).
 
 ## Result
 
@@ -147,6 +147,8 @@ Phases 2 and 3 can run side by side after phase 1; both change `gfx/Graphics.sve
 
 ## 6. Decisions for the owner
 
+**Decided 2026-12-27: all five as recommended; phases 0 and 1 start now.** Gap 1 is repaired and live since 0.2.7.
+
 1. **Where own models are kept.** Recommendation: in the browser, plus a file to download and open. No account and no server; clearing the browser data deletes them, so the picker says when a model has no downloaded copy.
 2. **May an unfinished entry be part of a model?** Recommendation: yes. It is kept, left out of picture and solve, and listed as missing. The alternative, a form that adds the entry only when complete, forbids picking faces for it in the view.
 3. **Array as a shape in the model file, or as copies written out.** Recommendation: a shape of its own, although it changes the model file and the naming rules. Written-out copies would give B its 124 points again and no count to change.
@@ -155,7 +157,7 @@ Phases 2 and 3 can run side by side after phase 1; both change `gfx/Graphics.sve
 
 Status 2026-12-27 16:19: scope written. Next: answers to section 6, and the repair of gap 1 as a change of its own.
 
-- [ ] Phase 0 repair
+- [ ] Phase 0 repair (gap 1 done, 0.2.7)
 - [ ] Phase 1 start, save, add everything
 - [ ] Phase 2 pick and see
 - [ ] Phase 3 draw and repeat
