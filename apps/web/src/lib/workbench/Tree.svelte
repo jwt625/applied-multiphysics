@@ -176,8 +176,11 @@
 	.rb :global(svg) { width: 12px; height: 12px; }
 	.rb:hover:not(:disabled) { background: var(--hover-solid); color: var(--ink); }
 	.add { color: var(--ink-2); }
-	.dots { margin-left: -4px; opacity: 0; }
-	.row:hover .dots, .sel .dots, .menued .dots, .dots:focus-visible { opacity: 1; }
+	/* not to be pressed while it does not show: a tap beside a name selects the row */
+	.dots { margin-left: -4px; opacity: 0; pointer-events: none; }
+	.sel .dots, .menued .dots, .dots:focus-visible { opacity: 1; pointer-events: auto; }
+	/* a finger has no hover, yet the browser reports one in the middle of a tap */
+	@media (hover: hover) { .row:hover .dots { opacity: 1; pointer-events: auto; } }
 	.sel .sub, .sel .tw, .sel .dots { color: var(--ink-2); }
 	.row:not(.sel).menued { background: var(--hover); }
 	.ren { flex: 1; min-width: 60px; height: 20px; padding: 0 3px; }

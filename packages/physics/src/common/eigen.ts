@@ -233,7 +233,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
     }
     mv(pat, M, x, Mx);
     const nm = Math.sqrt(dot(x, Mx));
-    // sign: the first entry within 1 % of the largest one is positive, so that a mode looks the same in every solve
+    // sign: the first entry within 1 % of the largest one is positive, the same for every solve on one mesh; on another mesh a symmetric shape can come out with the other sign
     let mx = 0;
     for (let q = 0; q < n; q++) mx = Math.max(mx, Math.abs(x[q]!));
     const s = x[x.findIndex((v) => Math.abs(v) >= 0.99 * mx)]! < 0 ? -nm : nm;

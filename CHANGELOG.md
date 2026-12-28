@@ -22,6 +22,14 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Vectors have one box per component, lists take plain text such as 1, 2, 5 GHz, and a formula in any of them is kept.
 - Fixed: the view kept the former picture when a new geometry could not be drawn, and did not follow a new shape of another size.
 - Fixed: a sweep over several values was reported as one point; new evaluations in models with several physics had a wrong name.
+- 3D plots and meshes are drawn undeformed unless the plot asks for the bent shape; vibration and warpage plots of the library do.
+- The automatic deformation is smaller where it was too strong: at most 10 % of the moving body, at every moment of a vibration. The animation of a driven vibration starts from the shape in the still picture.
+- Band diagrams, S-parameters and far fields stand beside or above the picture instead of on it, also on phones.
+- Outlines and mesh lines follow curved shapes.
+- Revolve is offered for more results of axisymmetric models, and keeps jumps between materials sharp.
+- Axis labels are shorter and no longer cut off or drawn over the model.
+- Eigenmodes keep their sign from one solve to the next on the same mesh.
+- Fixed: some modes scaled to 1 showed very large numbers on the colour bar; rounding noise now reads 0.
 
 ## 0.2.7 - 2026-12-27
 

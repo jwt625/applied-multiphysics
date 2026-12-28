@@ -69,7 +69,7 @@
 	.tabs { position: absolute; left: 4px; top: 4px; display: flex; }
 	.tabs button { height: 16px; width: 18px; padding: 0; font: 10px var(--mono); background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid var(--border); color: var(--ink-2); }
 	.tabs button + button { border-left: 0; }
-	.tabs button.on { background: var(--active); }
+	.tabs button.on { background: var(--active); color: var(--accent-ink); }
 	.tabs button:disabled { opacity: 0.35; }
 	.play { position: absolute; right: 4px; top: 4px; height: 16px; padding: 0 5px; font: 10px/14px var(--mono); background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid var(--accent); color: var(--ink); }
 	.play:hover { background: var(--active); }
