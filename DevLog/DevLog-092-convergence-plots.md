@@ -165,3 +165,13 @@ Then: pnpm check, web, core, spec and physics tests, daily regression with 0 mov
 
 - In the browser (1440 and 390 px): start, a fourth mesh, stop, edit half way, a sweep point, a time study, a level left out for memory (die-warpage-3d, si-rib-waveguide). Play views kirsch-plate and cylinder-cavity show the same text as before.
 - Not in this version: scaled time steps, meshes coarser than the model's.
+
+## 9. The plot in the graphics panel (2026-12-27 23:16)
+The owner did not find the tab in the bottom panel. His words: "the convergence plot should show up in the main visual panel by default during the run, and then becomes a tab in that panel once compute is done and main results visuals load", and later: "ok to always show it, and should be merged/ belong to the main visual panel."
+
+- The graphics panel has two tabs, Result and Convergence, always. The bottom panel has no Convergence tab any more. Iterations and Mesh, the "i" text, the study and sweep point, and the CSV moved along.
+- A run that someone started brings the plot to the front when it has a curve and has run for 0.5 s, and the result when it is solved. A sweep goes back at its end, not at its first point. After a stop or a failure the plot stays; a failed run with curves shows them.
+- A view picked during the run (tab, tree, plot group, agent, key) stays until the next Compute. Rules in `state/front.ts`, tested in `test/front.test.ts`.
+- On a phone the plot takes the place of the progress that the start opened, and only then.
+- Without curves the tab holds one line: nothing solved yet, solved directly, or ended before the first iteration.
+- Checked in the browser: silicon-diode (sweep; run, stop, another view picked, 390 px), nafems-t2 and kirsch-exact (too short or direct: no switch), graphene-heater-ring-step and folded-spiral-heater-step (time), half-wave-dipole spectrum (11 frequencies, solved directly: no switch).

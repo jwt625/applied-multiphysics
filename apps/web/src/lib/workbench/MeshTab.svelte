@@ -152,24 +152,26 @@
 	.bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 3px 6px; border-bottom: 1px solid var(--line); flex: none; }
 	.bar select { max-width: 220px; }
 	.csv { margin-left: auto; height: 18px; padding: 0 6px; font-size: 11px; }
-	.ps { display: flex; flex: 1; min-height: 0; }
-	.side { flex: 0 0 auto; max-width: 50%; overflow: auto; padding: 4px 8px; display: flex; gap: 4px 18px; }
-	.r { width: 210px; display: flex; flex-direction: column; gap: 6px; }
+	.ps { display: grid; grid-template: auto minmax(120px, 1fr) / 1fr 1fr; flex: 1; min-height: 0; overflow: auto; }
+	.side { grid-column: 1 / -1; overflow: auto; padding: 6px 8px; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+	.r { width: 260px; display: flex; flex-direction: column; gap: 6px; }
 	.r:empty { display: none; }
-	.p { flex: 1 1 0; min-width: 0; min-height: 120px; border-left: 1px solid var(--line); }
+	.p { min-width: 0; min-height: 120px; border-top: 1px solid var(--line); }
+	.p + .p { border-left: 1px solid var(--line); }
+	.p:last-child:nth-child(2) { grid-column: 1 / -1; }
 	table { border-collapse: collapse; }
 	th, td { text-align: right; padding: 1px 6px; white-space: nowrap; font-weight: normal; }
 	th { color: var(--ink-3); border-bottom: 1px solid var(--line); }
 	td { font-family: var(--mono); }
+	th:last-child { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 	th:first-child, td:first-child { text-align: left; padding-left: 0; }
 	dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin: 0; }
 	dt { color: var(--ink-3); }
 	dd { margin: 0; font-family: var(--mono); }
 	.w { color: var(--ink-2); }
-	@media (max-width: 760px) {
-		.ps { flex-direction: column; overflow: auto; }
-		.side { max-width: none; overflow: visible; flex-wrap: wrap; }
-		.r { width: auto; }
-		.p { flex: 0 0 220px; border-left: 0; border-top: 1px solid var(--line); }
+	.mt { container-type: inline-size; }
+	@container (max-width: 640px) {
+		.ps { grid-template: auto / 1fr; grid-auto-rows: minmax(220px, 1fr); }
+		.p + .p { border-left: 0; }
 	}
 </style>

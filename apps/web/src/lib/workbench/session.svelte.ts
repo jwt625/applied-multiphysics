@@ -134,6 +134,8 @@ export class Session {
 	lastOutcomeMs = $state(0);
 	/** time of the last single run, ms */
 	private solvedMs = 0;
+	/** the last run was stopped by the visitor */
+	stopped = $state(false);
 	/** live progress of the current run; frac null = not known */
 	runStart = $state(0);
 	progress = $state<{ stage: string; frac: number | null; msg?: string } | null>(null);
@@ -480,6 +482,7 @@ export class Session {
 		try { ({ text, studyId } = await this.singleRun(choice)); }
 		catch (e) { return this.handle({ kind: 'error', message: `parametric study ${par?.id}: ${(e as Error).message}`, ms: 0 }, 'compute', spec, meshScale); }
 		this.status = 'solving';
+		this.stopped = false;
 		this.runStart = performance.now();
 		this.progress = null;
 		this.notes = [];
@@ -606,6 +609,7 @@ export class Session {
 		this.solvedStudy = this.chosenStudy ?? (par.inner === studiesOf(this.model.data)[0]?.id ? null : par.id);
 		this.sweep = { studyId: par.id, innerId: par.inner, axes, points, spec, done: 0, startedAt: t0 };
 		this.status = 'solving';
+		this.stopped = false;
 		this.runStart = t0;
 		this.progress = null;
 		this.notes = [];
@@ -1025,6 +1029,7 @@ export class Session {
 		}
 		this.engine.cancel();
 		appLog.warn('run cancelled');
+		this.stopped = true;
 		this.progress = null;
 		this.runStart = 0;
 		this.status = this.solution ? 'solved' : this.mesh ? 'meshed' : 'idle';
