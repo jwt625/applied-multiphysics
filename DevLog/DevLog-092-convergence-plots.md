@@ -68,3 +68,4 @@ Tab "Convergence" beside Progress, only when the shown run has a curve. Up to th
 - Tests: web 434, core 103, spec 74, physics 560, none failed.
 - Cost, before and after, on a busy machine: nafems-le10 153.4 and 151.4 ms (median of 200 each), microactuator-legs-in-gas 888.7 and 892.9 ms (20), silicon-diode 439.9 and 442.4 ms (40). The fields are the same bit for bit. The record itself takes 0.07 microseconds per iteration.
 - Not covered: a study solved from inside a results plot ("Solve this study") runs outside the workbench run and shows no curve.
+- 2026-12-27 21:07 merged with 0.2.10. Web tests 440, none failed; daily regression 11 the same, 0 moved; the browser cases above repeated on the merged build. The merge brought no change of the engine, so its tests were not run again.
