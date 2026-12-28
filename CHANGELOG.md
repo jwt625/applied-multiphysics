@@ -11,6 +11,10 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
 - The check of a model says when a part of a layer sketch is used up by a difference.
 
+## 0.2.7 - 2026-12-27
+
+- Fixed: adding a material, a physics or a dataset while its folder was selected, or undoing a deletion there, ended in an error page and lost the model.
+
 ## 0.2.6 - 2026-12-27
 
 - 2D waves: ports driven together, each with its power and phase; one study over several directions of a plane wave; scattering through an absorbing circle, with its accuracy stated.

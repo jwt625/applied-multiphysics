@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyPatch, createOpLog, parseSpecText } from '@amp/spec';
 import { wave1Registry } from '@amp/spec/provisional';
-import { diffPatch, jsonEq, encodeShare, decodeShare, setOp } from '../src/lib/state/diff.ts';
+import { changedFields, diffPatch, jsonEq, encodeShare, decodeShare, setOp } from '../src/lib/state/diff.ts';
 
 const text = readFileSync(new URL('../../../sims/kirsch-plate.yaml', import.meta.url), 'utf8');
 
@@ -32,4 +32,13 @@ test('diffPatch reproduces the target and round-trips through the op log and the
   assert.equal(setOp(a, '/params/D/value', 4)[0]!.op, 'replace');
   assert.deepEqual(setOp({ m: [{ id: 'x' }] }, '/m/0/override/C/components/C11', 1), [{ op: 'add', path: '/m/0/override', value: { C: { components: { C11: 1 } } } }]);
   void applyPatch;
+});
+
+test('changedFields: a list that got longer or shorter is a change of the whole list, not an error', () => {
+  const a = [{ id: 'x', k: 1 }], b = [{ id: 'x', k: 1 }, { id: 'y', k: 2 }];
+  assert.deepEqual(changedFields('/materials', a, b), ['/materials']);
+  assert.deepEqual(changedFields('/materials', b, a), ['/materials']);
+  assert.deepEqual(changedFields('/materials', a, [{ id: 'x', k: 3 }]), ['/materials/0/k']);
+  assert.deepEqual(changedFields('/materials/0', { id: 'x', s: { u: 1, v: 2 } }, { id: 'x' }), ['/materials/0/s/u', '/materials/0/s/v']);
+  assert.deepEqual(changedFields('/materials', a, a), []);
 });
