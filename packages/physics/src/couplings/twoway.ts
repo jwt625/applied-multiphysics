@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Monolithic two-way couplings of lane MT (C11, DevLog-033):
 //   piezoelectric       elastic -> electrostatics   coupled u-V, eigen (short / open circuit), stationary and frequency
-//   acoustic-structure  elastic -> acoustics        coupled u-p eigenfrequencies (unsymmetric u-p form)
+//   acoustic-structure  elastic -> acoustics        coupled u-p eigenfrequencies (unsymmetric u-p form);
+//                       driven at given frequencies, also together with piezoelectric (u-V-p, coupled/fluid.ts)
 // and their spec registrations (couplings; provisional tensor material properties C and e_piezo, uniaxial eps_r).
 // Material tensors are read from the spec materials (override tensor objects {symmetry, unit, components}) or from
 // flattened keys '<prop>.<component>' in RunContext.materials (if the material resolver provides them); a solid
@@ -15,7 +16,9 @@ import type { CouplingImpl } from './core.ts';
 import { cellMask, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { bcsOf, cellProps, eigenStudy, physicsNode, q, qVec, specScope } from '../common/ctx.ts';
 import { materialOfCell, shapeReasons } from '../coupled/cell-check.ts';
-import { periodicOf, refuseUnusedStiffness, withNotes } from '../elastic/index.ts';
+import { elasticProblemFromContext, periodicOf, refuseUnusedStiffness, withNotes } from '../elastic/index.ts';
+import { drivenReasons, solveElasticDriven } from '../elastic/driven.ts';
+import { fluidOf, fluidReasons } from '../coupled/fluid-spec.ts';
 import { layersOf } from '../coupled/layer.ts';
 import { isTurned } from '../coupled/periodic.ts';
 import { SECTOR_MODES, periodicReasons, solidPath } from '../elastic/bloch.ts';
@@ -135,8 +138,8 @@ const isDirectional = (v: unknown): boolean => !!v && typeof v === 'object' && '
 const directionalLoss = (id: string): string => `material '${id}': its loss tangent depends on the direction, which is not solved; override tan_delta with one number`;
 
 /** Reasons why the coupling cannot run: of the study asked for; without one, of a model none of whose studies can run. */
-export function piezoReadiness(spec: Spec, node: CouplingNode, study?: StudyNode): string[] {
-  const out: string[] = [];
+export function piezoReadiness(spec: Spec, node: CouplingNode, study?: StudyNode, fluid?: CouplingNode): string[] {
+  const out: string[] = fluid ? fluidReasons(spec, fluid.to, fluid.from).map((x) => `${fluid.to}: ${x}`) : [];
   try {
     const el = physicsNode(spec, node.from), es = physicsNode(spec, node.to);
     const okE = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement', 'periodic', 'pml']), okV = new Set(['ground', 'potential', 'terminal', 'zero-charge']);
@@ -152,13 +155,13 @@ export function piezoReadiness(spec: Spec, node: CouplingNode, study?: StudyNode
   return out;
 }
 
-const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, study?: StudyNode): string[] } = {
+const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, study?: StudyNode, fluid?: CouplingNode): string[] } = {
   type: 'piezoelectric', from: 'elastic', to: 'electrostatics', kind: 'monolithic',
   readiness: piezoReadiness,
   async run(a) {
     const { E: cE, V: cV } = piezoContexts(a);
     const spec = cE.spec, m = cE.mesh, nc = nCells(m);
-    const bad = piezoReadiness(spec, a.node, cE.study);
+    const bad = piezoReadiness(spec, a.node, cE.study, a.fluid);
     if (bad.length) throw new Error(`piezoelectric '${a.node.id}' not ready: ${bad.join('; ')}`);
     const model = solidModel(spec, a.node.from, m);
     if (model !== '3d' && model !== 'plane-strain') throw new Error(`piezoelectric: model ${model} not supported`);
@@ -240,7 +243,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
       if (strains.length) throw new Error('piezoelectric: thermal and moisture strains are constant in time and have no part in a frequency study');
       const freqs = ((cE.study.settings as { values?: unknown[] }).values ?? []).map((v, i) => q(spec, v, `${cE.study.id}.values[${i}]`));
       const stress = (a.node.settings as { stress?: boolean | string[] } | undefined)?.stress;
-      const r = await solvePiezoDriven({ ...common, terminals, freqs, ...(length !== undefined ? { length } : {}), ...(stress ? { stress } : {}), progress: (...x) => cE.progress?.(...x) });
+      const r = await solvePiezoDriven({ ...common, ...(a.fluid ? { fluid: fluidOf(a.ctx[a.fluid.to]!, a.node.from) } : {}), terminals, freqs, ...(length !== undefined ? { length } : {}), ...(stress ? { stress } : {}), progress: (...x) => cE.progress?.(...x) });
       return withNotes(r as Solution, said);
     }
     const sol = await solvePiezo({ ...common, floating, study, ...(strains.length ? { strains } : {}) });
@@ -250,9 +253,10 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
 
 // ------------------------------------------------------------------------------------------------ acoustic-structure
 
-export function fsiReadiness(spec: Spec, node: CouplingNode): string[] {
+export function fsiReadiness(spec: Spec, node: CouplingNode, study?: StudyNode): string[] {
   const out: string[] = [];
   try {
+    if (study?.type === 'frequency') return [...fluidReasons(spec, node.to, node.from).map((x) => `${node.to}: ${x}`), ...drivenReasons(spec, node.from, study, node.to)];
     const el = physicsNode(spec, node.from), ac = physicsNode(spec, node.to);
     const okE = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement']);
     for (const b of el.bcs ?? []) if (!okE.has(b.type)) out.push(`${node.from}: condition '${b.type}' not supported in an acoustic-structure run`);
@@ -262,15 +266,16 @@ export function fsiReadiness(spec: Spec, node: CouplingNode): string[] {
   return out;
 }
 
-const acousticStructure: CouplingImpl & { readiness(spec: Spec, node: CouplingNode): string[] } = {
+const acousticStructure: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, study?: StudyNode): string[] } = {
   type: 'acoustic-structure', from: 'elastic', to: 'acoustics', kind: 'monolithic',
   readiness: fsiReadiness,
   async run(a) {
     const cE = a.ctx[a.node.from], cA = a.ctx[a.node.to];
     if (!cE || !cA) throw new Error(`coupling '${a.node.id}': run contexts of '${a.node.from}' and '${a.node.to}' required`);
     const spec = cE.spec, m = cE.mesh;
-    const bad = fsiReadiness(spec, a.node);
+    const bad = fsiReadiness(spec, a.node, cE.study);
     if (bad.length) throw new Error(`acoustic-structure '${a.node.id}' not ready: ${bad.join('; ')}`);
+    if (cE.study.type === 'frequency') return solveElasticDriven(cE, elasticProblemFromContext(cE), [], fluidOf(cA, a.node.from));
     const model = solidModel(spec, a.node.from, m);
     refuseUnusedStiffness(cE);
     const s = cellProps(cE, ['E', 'nu', 'rho']), f = cellProps(cA, ['c', 'rho']);
@@ -303,7 +308,7 @@ export const TWOWAY_REGISTRATIONS: Registration[] = [
     }),
     check: (n) => { const st = (n.settings ?? {}) as { euler?: unknown; crystals?: unknown }; return st.euler !== undefined && st.crystals !== undefined ? [{ path: ['settings'], message: 'give crystals or euler, not both' }] : []; } },
   { kind: 'coupling', type: 'acoustic-structure', owner: '@amp/physics', for: ['elastic', 'acoustics'],
-    description: 'Monolithic acoustic-structure eigenfrequencies, unsymmetric u-p form; wet interface = faces shared by elastic and acoustics domains' },
+    description: 'Monolithic acoustic-structure eigenfrequencies, unsymmetric u-p form; wet interface = faces shared by elastic and acoustics domains. Frequency study: solid and fluid driven at given frequencies, in 2D and 3D, by forces, by an incident plane wave or, together with a piezoelectric coupling of the same solid, by voltages; the fluid is open through absorbing layers (pml) or, in 3D, a sphere (scattering with center). P_<condition> = power that leaves there; with an incident wave P_in is the power taken out of it' },
   // elastic prescribed displacement components (lane MT, DevLog-033 E1; kept here so it reaches L4_REGISTRATIONS through
   // COUPLING_REGISTRATIONS; MC may move it to registrations.ts). Point selections (pnt:) also work for 'fixed'.
   { kind: 'bc', type: 'displacement', owner: '@amp/physics', for: ['elastic'], select: ['bnd', 'edg', 'pnt'],

@@ -17,7 +17,7 @@ const EXPECT: Record<string, string[]> = {
   currents: ['stationary'], magnetostatics: ['stationary', 'frequency'], semiconductor: ['stationary'], 'em-modes': ['mode'], emw: ['frequency', 'eigen', 'bands'],
   'emw-axisym': ['eigen'], 'emw-2d': ['frequency', 'eigen', 'bands'], acoustics: ['frequency', 'eigen'],
 };
-const PAIRS: Record<string, string[]> = { piezoelectric: ['stationary', 'eigen', 'bands', 'frequency'], 'acoustic-structure': ['eigen'], optomechanical: ['eigen'] };
+const PAIRS: Record<string, string[]> = { piezoelectric: ['stationary', 'eigen', 'bands', 'frequency'], 'acoustic-structure': ['eigen', 'frequency'], optomechanical: ['eigen'] };
 const sketch = (physics: string[], type: string, couplings: Any[] = []): Any => ({ schema: 'amp-spec/0', id: 's', title: 's', geometry: { dim: 2, features: [] }, materials: [],
   physics: physics.map((t, i) => ({ id: `p${i}`, type: t, select: [], bcs: [] })), couplings, studies: [{ id: 'st', type, physics: physics.map((_, i) => `p${i}`), settings: {} }] });
 
