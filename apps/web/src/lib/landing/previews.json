@@ -1254,7 +1254,7 @@
   },
   "ln-beam-light-and-motion": {
    "hash": "1b8e5bdc67d3521715b1d84d864dea0aa2d058f895203d91e42ce3db23cfcf5a",
-   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
    "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
@@ -1264,14 +1264,14 @@
    },
    "status": "solved",
    "cells": 5076,
-   "solveMs": 77798,
+   "solveMs": 71615,
    "plot": "light_bands",
    "line": true
   },
   "ln-block-two-strips": {
    "hash": "86e8f40d643394bf1297c8c56a15dd84da5c51113062524842b676f0c4137461",
-   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "f4895e3dc29a",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-block-two-strips-geom.webp",
@@ -1280,13 +1280,13 @@
    },
    "status": "solved",
    "cells": 3150,
-   "solveMs": 6548,
+   "solveMs": 6642,
    "plot": "u_short"
   },
   "ln-fbar-2d": {
    "hash": "a649568186a86088cbc6a1fc5a13098c13b858e4086c537b2b4821d6f67cf68f",
-   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "f4895e3dc29a",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-fbar-2d-geom.webp",
@@ -1295,13 +1295,13 @@
    },
    "status": "solved",
    "cells": 60838,
-   "solveMs": 8634,
+   "solveMs": 7182,
    "plot": "u_mode"
   },
   "ln-film-gapped-electrodes": {
    "hash": "c0da7dc9c6c7e0b18ecf2b7183dced557f37e3545f3299bd8da20b8f9ef29654",
-   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "f4895e3dc29a",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-film-gapped-electrodes-geom.webp",
@@ -1310,13 +1310,13 @@
    },
    "status": "solved",
    "cells": 48795,
-   "solveMs": 24369,
+   "solveMs": 22311,
    "plot": "film_moves"
   },
   "ln-folded-bender": {
    "hash": "a04898d3600a21a3e0b66972fa6d4ddaf6f6516da26bee2ac582a24e42f67b10",
-   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "36e6bfd746a5",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-folded-bender-geom.webp",
@@ -1325,13 +1325,13 @@
    },
    "status": "solved",
    "cells": 20493,
-   "solveMs": 4168,
+   "solveMs": 3790,
    "plot": "shape_potential"
   },
   "ln-on-sapphire-mzm-4um": {
    "hash": "2e4042d9765959c0de2d30afe065d01fc7e88e5f353285571934905dbef57037",
-   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "f4895e3dc29a",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-on-sapphire-mzm-4um-geom.webp",
@@ -1340,13 +1340,13 @@
    },
    "status": "solved",
    "cells": 36892,
-   "solveMs": 3533,
+   "solveMs": 3623,
    "plot": "V_map"
   },
   "ln-plate-in-water": {
    "hash": "df8a85a0e55d456a896e7b45277e1ae746df56e05bbba161dd6b8dc04aac28c7",
-   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "694903b016cc",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-plate-in-water-geom.webp",
@@ -1355,7 +1355,7 @@
    },
    "status": "solved",
    "cells": 16863,
-   "solveMs": 40180,
+   "solveMs": 45518,
    "plot": "p_total"
   },
   "ln-rib-substrate-leakage": {
@@ -1375,8 +1375,8 @@
   },
   "ln-shield-cell-1d": {
    "hash": "e6a6f5c82126e40f8c220f73d02592534ff6fc31c7fea4b477970d81cdd6e792",
-   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "26f7256c8da1",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-shield-cell-1d-geom.webp",
@@ -1385,13 +1385,13 @@
    },
    "status": "solved",
    "cells": 8475,
-   "solveMs": 6610,
+   "solveMs": 6976,
    "plot": "shape_7"
   },
   "ln-shield-cell-2d": {
    "hash": "2068ccf2f0423f58ee70ecf4d999e55d868640b9b1d35047cfc3440f822c7bb9",
-   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "26f7256c8da1",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-shield-cell-2d-geom.webp",
@@ -1400,13 +1400,13 @@
    },
    "status": "solved",
    "cells": 5904,
-   "solveMs": 4104,
+   "solveMs": 4329,
    "plot": "shape_7"
   },
   "ln-strip-backward-phase-matching": {
    "hash": "521e71d4a4ee1fb2f782e5a875d43525f44bea3d461b9d17e29c09f1515f5600",
-   "materials": "430a845d7a1994f8e93c8707df62e29ab9f8165847a729323ca9209b18a51765",
-   "engine": "f4895e3dc29a",
+   "materials": "5b0ea6ac95d98d2022d31159a9fe98fe2aa1db540d4660bcc4f1cdba30db0133",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-strip-backward-phase-matching-geom.webp",
@@ -1415,13 +1415,13 @@
    },
    "status": "solved",
    "cells": 1714,
-   "solveMs": 397,
+   "solveMs": 500,
    "plot": "E_map"
   },
   "ln-tilt-mirror": {
    "hash": "42b289a3a213e82834b90b7e6a843616af62e973d870cd77b3316bebb1f056a7",
-   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "36e6bfd746a5",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-tilt-mirror-geom.webp",
@@ -1430,7 +1430,7 @@
    },
    "status": "solved",
    "cells": 11430,
-   "solveMs": 2637,
+   "solveMs": 2794,
    "plot": "tilt_height"
   },
   "lvdt-voice-coil": {
@@ -1773,8 +1773,8 @@
   },
   "nitride-loaded-ln-leakage": {
    "hash": "4e0c4391ffdb17591fbd7d62753d2e23894e6f8fcd082afb3e7341ab1cdb1cf5",
-   "materials": "430a845d7a1994f8e93c8707df62e29ab9f8165847a729323ca9209b18a51765",
-   "engine": "f4895e3dc29a",
+   "materials": "5b0ea6ac95d98d2022d31159a9fe98fe2aa1db540d4660bcc4f1cdba30db0133",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "nitride-loaded-ln-leakage-geom.webp",
@@ -1783,13 +1783,13 @@
    },
    "status": "solved",
    "cells": 7232,
-   "solveMs": 5237,
+   "solveMs": 5138,
    "plot": "E_te"
   },
   "nitride-loaded-ln-mzm": {
    "hash": "83bc52e26552a799c8b8f5844d170d8722c61e1eb777b47f2457005a6524c8cf",
-   "materials": "a7fcaa7c36bd2bed9fdf238092027d7382e7ae5b0ffcdc3a6467a678bcfdfcbe",
-   "engine": "f4895e3dc29a",
+   "materials": "12f540a255d67d2f9f79763fd1e3a18d251a6ad455124084ee44be9113570e77",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "nitride-loaded-ln-mzm-geom.webp",
@@ -1798,7 +1798,7 @@
    },
    "status": "solved",
    "cells": 49083,
-   "solveMs": 5251,
+   "solveMs": 5419,
    "plot": "E_map"
   },
   "nitride-on-silicon-dual-grating": {
@@ -1833,8 +1833,8 @@
   },
   "one-way-surface-wave-transducer": {
    "hash": "597abe66a7a738dc6d4bb9a2e968c9b62e00755d1eb58377ade52ff4f39d8861",
-   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "47c0a8fb2ffa",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "one-way-surface-wave-transducer-geom.webp",
@@ -1843,7 +1843,7 @@
    },
    "status": "solved",
    "cells": 27600,
-   "solveMs": 33512,
+   "solveMs": 31492,
    "plot": "u_along"
   },
   "open-ring-resonator": {
@@ -2041,8 +2041,8 @@
   },
   "plate-cell-four-phases": {
    "hash": "2a4dd856ce71339a6b7dade6c956b433b989f606542327fda2bb31dd4eeba509",
-   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "47c0a8fb2ffa",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "plate-cell-four-phases-geom.webp",
@@ -2051,13 +2051,13 @@
    },
    "status": "solved",
    "cells": 544,
-   "solveMs": 26051,
+   "solveMs": 23959,
    "plot": "u_driven"
   },
   "plate-cell-two-phases": {
    "hash": "44f7699d20e65e4524023eeb5c2c54f1c5b2b0256c30f4b274d78a94e8cd5379",
-   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "f4895e3dc29a",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "plate-cell-two-phases-geom.webp",
@@ -2066,13 +2066,13 @@
    },
    "status": "solved",
    "cells": 460,
-   "solveMs": 6118,
+   "solveMs": 5158,
    "plot": "u_mode"
   },
   "plate-wave-transducer": {
    "hash": "53a21b8b16cab8fc08aab1af24ae8476db9997dee682e38e8569d2b1ade3cf5e",
-   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "47c0a8fb2ffa",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "plate-wave-transducer-geom.webp",
@@ -2081,7 +2081,7 @@
    },
    "status": "solved",
    "cells": 1456,
-   "solveMs": 19828,
+   "solveMs": 18737,
    "plot": "u_wave"
   },
   "pn-junction": {
@@ -2974,8 +2974,8 @@
   },
   "surface-wave-two-strips": {
    "hash": "536bb9c24c137f0b24e500fa02d137861fda23e3f2010d646655ea82d8c3e714",
-   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "f4895e3dc29a",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "surface-wave-two-strips-geom.webp",
@@ -2984,13 +2984,13 @@
    },
    "status": "solved",
    "cells": 8052,
-   "solveMs": 4025,
+   "solveMs": 3559,
    "plot": "u_mode"
   },
   "tfln-etched-grating-guide": {
    "hash": "665e0e7e91cd7c1da3e42f5d8401d96019f0ddd5110f9ff3b70f9d35b3e2e0de",
-   "materials": "430a845d7a1994f8e93c8707df62e29ab9f8165847a729323ca9209b18a51765",
-   "engine": "f4895e3dc29a",
+   "materials": "5b0ea6ac95d98d2022d31159a9fe98fe2aa1db540d4660bcc4f1cdba30db0133",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "tfln-etched-grating-guide-geom.webp",
@@ -2999,13 +2999,13 @@
    },
    "status": "solved",
    "cells": 1452,
-   "solveMs": 317,
+   "solveMs": 276,
    "plot": "E_map"
   },
   "tfln-mzm-7um-gap": {
    "hash": "a64d3b601078dc6e813f411da82ee59868e49df87f002781e282ab6c8baffe83",
-   "materials": "a7fcaa7c36bd2bed9fdf238092027d7382e7ae5b0ffcdc3a6467a678bcfdfcbe",
-   "engine": "f4895e3dc29a",
+   "materials": "12f540a255d67d2f9f79763fd1e3a18d251a6ad455124084ee44be9113570e77",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "tfln-mzm-7um-gap-geom.webp",
@@ -3014,13 +3014,13 @@
    },
    "status": "solved",
    "cells": 43551,
-   "solveMs": 4548,
+   "solveMs": 3967,
    "plot": "V_map"
   },
   "tfln-mzm-eo": {
    "hash": "3d04fd22887b44904898e13be9d1e91fdde7fb780238aa39d1df2456e921b822",
-   "materials": "5b09b1c9e9371bd8ac2cad49388e44747dc21cdebbff0455f508eebbd7108c47",
-   "engine": "f4895e3dc29a",
+   "materials": "284fce43fd5df3bdd40aa0a6c3e9cdc9fca5292b2f870b3410e73efa8c86d6e0",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "tfln-mzm-eo-geom.webp",
@@ -3029,13 +3029,13 @@
    },
    "status": "solved",
    "cells": 140368,
-   "solveMs": 6041,
+   "solveMs": 4717,
    "plot": "E_map"
   },
   "tfln-mzm-pushpull": {
    "hash": "914a83d88cc62f5cf3d69e7a802d52ba832f033e8662c90c437108ede6e0c4a8",
-   "materials": "430a845d7a1994f8e93c8707df62e29ab9f8165847a729323ca9209b18a51765",
-   "engine": "f4895e3dc29a",
+   "materials": "5b0ea6ac95d98d2022d31159a9fe98fe2aa1db540d4660bcc4f1cdba30db0133",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "tfln-mzm-pushpull-geom.webp",
@@ -3044,13 +3044,13 @@
    },
    "status": "solved",
    "cells": 50852,
-   "solveMs": 8640,
+   "solveMs": 7712,
    "plot": "E_map"
   },
   "tfln-rib-air": {
    "hash": "cbb57a34f9b847406b1eda60cfb71419fa4a77591cc44f7cfcba22ebe9cbdac9",
-   "materials": "430a845d7a1994f8e93c8707df62e29ab9f8165847a729323ca9209b18a51765",
-   "engine": "f4895e3dc29a",
+   "materials": "5b0ea6ac95d98d2022d31159a9fe98fe2aa1db540d4660bcc4f1cdba30db0133",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "tfln-rib-air-geom.webp",
@@ -3059,13 +3059,13 @@
    },
    "status": "solved",
    "cells": 9036,
-   "solveMs": 851,
+   "solveMs": 725,
    "plot": "E_map"
   },
   "tfln-rib-oxide": {
    "hash": "87e41282e0991a95fa4f2986ebbf45e89e1d1023abb89d2b0fe5c4205d8cc66b",
-   "materials": "430a845d7a1994f8e93c8707df62e29ab9f8165847a729323ca9209b18a51765",
-   "engine": "f4895e3dc29a",
+   "materials": "5b0ea6ac95d98d2022d31159a9fe98fe2aa1db540d4660bcc4f1cdba30db0133",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "tfln-rib-oxide-geom.webp",
@@ -3074,7 +3074,7 @@
    },
    "status": "solved",
    "cells": 9036,
-   "solveMs": 894,
+   "solveMs": 740,
    "plot": "E_map"
   },
   "thick-silicon-rib-heater": {
@@ -3214,8 +3214,8 @@
   },
   "visible-ln-mzm-oxide-gap": {
    "hash": "2899573288b6d2bda8846ce04a171f35082d73c241004cdf9a27481e8d735841",
-   "materials": "ec0c4a3852df338270f9bf1321e613a5460d5497b1cbb1cbc0575895c80a5790",
-   "engine": "f4895e3dc29a",
+   "materials": "45fd5d34d328e1d3defe401c54a440634515c7e10da48cf4c2f4b0d7005e3732",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "visible-ln-mzm-oxide-gap-geom.webp",
@@ -3224,7 +3224,7 @@
    },
    "status": "solved",
    "cells": 75354,
-   "solveMs": 5584,
+   "solveMs": 5015,
    "plot": "E_map"
   },
   "wave-billiard-triangle": {
