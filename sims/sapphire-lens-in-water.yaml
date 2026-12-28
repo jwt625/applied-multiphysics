@@ -124,7 +124,7 @@ provenance:
     params.g_s: {basis: user, date: 2026-12-28, note: "modelling choice: a solid may not touch an absorbing layer of the water. 0.5 um instead changes the pressure at the focus by 0.7 %"}
     params.E_s: {basis: paper_model_input, source: "B. Bracco et al. 2026, doi 10.1103/fmrf-dys9, arXiv 2605.06282, appendix on the film modulus: sapphire substrate 400 GPa, Poisson ratio 0.29", date: 2026-12-28}
     params.nu_s: {basis: paper_model_input, source: "B. Bracco et al. 2026, doi 10.1103/fmrf-dys9, arXiv 2605.06282, appendix on the film modulus: sapphire substrate 400 GPa, Poisson ratio 0.29", date: 2026-12-28}
-    params.rho_s: {basis: user, date: 2026-12-28, note: "round number of the model, close to sapphire: the material library has no sourced density"}
+    params.rho_s: {basis: user, date: 2026-12-28, note: "round number of the model; the material library gives 3986 kg/m^3"}
     params.c_w: {basis: reference_correlation, source: "materials/water.yaml c (NIST WebBook, IAPWS-95) at 293.15 K, straight line between 290 and 295 K", date: 2026-12-28}
     params.rho_w: {basis: reference_correlation, source: "materials/water.yaml rho (NIST WebBook, IAPWS-95) at 293.15 K, straight line between 290 and 295 K", date: 2026-12-28}
     params.h_w: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
@@ -137,5 +137,4 @@ assumptions:
   - {text: "Without a coating on the hollow. The upper face sends the sound back down, so the pressure at the focus depends on the thickness of the block", paths: [physics.solid]}
   - {text: "Block and water go on without end to the sides: absorbing layers take up what leaves", paths: [physics.solid.bcs.side_open, physics.ac.bcs]}
 missing:
-  - {what: "sourced stiffness tensor and density of sapphire", needed_for: [solution]}
   - {what: "absorption of sound in water at 100 MHz (no source read for this library)", needed_for: [solution]}

@@ -106,7 +106,7 @@ provenance:
     params.eta: {basis: user, date: 2026-12-28, note: "example value, not measured: it makes the peak finite"}
     params.E_s: {basis: paper_model_input, source: "B. Bracco et al. 2026, doi 10.1103/fmrf-dys9, arXiv 2605.06282, appendix on the film modulus: sapphire substrate 400 GPa, Poisson ratio 0.29", date: 2026-12-28}
     params.nu_s: {basis: paper_model_input, source: "B. Bracco et al. 2026, doi 10.1103/fmrf-dys9, arXiv 2605.06282, appendix on the film modulus: sapphire substrate 400 GPa, Poisson ratio 0.29", date: 2026-12-28}
-    params.rho_s: {basis: user, date: 2026-12-28, note: "round number of the model, close to sapphire: the material library has no sourced density"}
+    params.rho_s: {basis: user, date: 2026-12-28, note: "round number of the model; the material library gives 3986 kg/m^3"}
     params.h_m: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
     materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
 assumptions:
@@ -115,5 +115,4 @@ assumptions:
   - {text: "Endless row of endless strips, plane strain", paths: [physics.solid]}
   - {text: "The force is spread evenly over the outline of the strip. What produces it is not modelled", paths: [physics.solid.bcs.push]}
 missing:
-  - {what: "sourced stiffness tensor and density of sapphire", needed_for: [solution]}
   - {what: "measured loss of the strips and the surface", needed_for: [solution]}

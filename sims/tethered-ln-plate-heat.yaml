@@ -104,7 +104,7 @@ provenance:
     params.P: {basis: user, date: 2026-12-28, note: "design value of the author; the rise is proportional to it"}
     params.t_on: {basis: user, date: 2026-12-28, note: "design value of the author"}
     params.T_end: {basis: user, date: 2026-12-28, note: "room temperature"}
-    params.cp_LN: {basis: user, date: 2026-12-28, note: "round number of the model, not a measured value: the material library has no sourced heat capacity of lithium niobate. It changes only how fast the plate warms and cools"}
+    params.cp_LN: {basis: user, date: 2026-12-28, note: "round number of the model, not a measured value: the material library gives 600 J/(kg K), other sources 620 to 700. It changes only how fast the plate warms and cools"}
     params.h_plate: {basis: user, date: 2026-12-28, note: "modelling choice"}
     physics.ht.settings.conductivity.0.axis: {basis: user, date: 2026-12-28, note: "Z-cut film: the special axis of the crystal lies along the normal"}
     materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: k (Bashir 2024 Table 1, bulk crystal at 300 K), rho (Weis-Gaylord p.194)", date: 2026-12-28}
@@ -113,5 +113,4 @@ assumptions:
   - {text: "Heat conductivity of the bulk crystal at 300 K. Thin films conduct less, so a real plate gets warmer", paths: [materials.LN]}
   - {text: "The whole power is taken up evenly in the upper face of the plate; the tethers take up none", paths: [physics.ht.bcs, physics.pulse.bcs]}
 missing:
-  - {what: "sourced heat capacity of lithium niobate", needed_for: [solution]}
   - {what: "heat conductivity of thin lithium niobate films", needed_for: [solution]}

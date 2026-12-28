@@ -374,8 +374,8 @@
   },
   "clamped-ln-drum": {
    "hash": "0111ab4eae812f9d7e7acc151f63308093879aa60617aa888529c62dad248c7a",
-   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "aee3f43de73a",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "f93b763cc5d9",
    "date": "2026-12-28",
    "files": {
     "geom": "clamped-ln-drum-geom.webp",
@@ -384,7 +384,7 @@
    },
    "status": "solved",
    "cells": 6870,
-   "solveMs": 4648,
+   "solveMs": 4374,
    "plot": "tone_7"
   },
   "clustered-hole-resonator": {
@@ -2147,8 +2147,8 @@
   },
   "poled-ln-beam-cell": {
    "hash": "dfd49c899a462c8a4b88761b647d71127d02c168bd76b82a18eda171d606b058",
-   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "aee3f43de73a",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "f93b763cc5d9",
    "date": "2026-12-28",
    "files": {
     "geom": "poled-ln-beam-cell-geom.webp",
@@ -2157,7 +2157,7 @@
    },
    "status": "solved",
    "cells": 1512,
-   "solveMs": 1813,
+   "solveMs": 1863,
    "plot": "volt_3"
   },
   "polymer-heater-sinusoidal": {
@@ -2266,9 +2266,9 @@
    "plot": "V_map"
   },
   "sapphire-lens-in-water": {
-   "hash": "bf494ac9a77c86f0b07215e5194d260f51ea038554b412215d523d24ca0f47d2",
+   "hash": "dcf2dddc938533267952da0efd6c42eac666bb4e5cb5bacc8b6797cf813128b2",
    "materials": "",
-   "engine": "2cdac3e8081a",
+   "engine": "f93b763cc5d9",
    "date": "2026-12-28",
    "files": {
     "geom": "sapphire-lens-in-water-geom.webp",
@@ -2277,7 +2277,7 @@
    },
    "status": "solved",
    "cells": 17930,
-   "solveMs": 980,
+   "solveMs": 1131,
    "plot": "strength"
   },
   "sc-cpw-resonator-line": {
@@ -3017,9 +3017,9 @@
    "plot": "u_stat"
   },
   "strips-on-sapphire-normal-drive": {
-   "hash": "fd2c8914d892e79672428fb6be0ef5dd4694590db361f3f4b182c5b67332286f",
+   "hash": "822ee82d5e5a692adb484eafd72f593461bfe77a8e15b3242bb680b33d7bb3dc",
    "materials": "562b64f51cf6eb665b72101476367fabc94600fe31d2dfb2b1c0bf2d88074044",
-   "engine": "88c26d4276aa",
+   "engine": "f93b763cc5d9",
    "date": "2026-12-28",
    "files": {
     "geom": "strips-on-sapphire-normal-drive-geom.webp",
@@ -3028,7 +3028,7 @@
    },
    "status": "solved",
    "cells": 536,
-   "solveMs": 469,
+   "solveMs": 466,
    "plot": "motion"
   },
   "surface-wave-cell": {
@@ -3063,9 +3063,9 @@
    "plot": "u_mode"
   },
   "tethered-ln-plate-heat": {
-   "hash": "c7e30532ac6a19f26b73ef3cd4167469511d778646b196148ef0f4366a4ef56f",
-   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
-   "engine": "88c26d4276aa",
+   "hash": "5c28da6115d00c1700f00d973c01b9aa5113ccb0e207c6df330736567858690b",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "f93b763cc5d9",
    "date": "2026-12-28",
    "files": {
     "geom": "tethered-ln-plate-heat-geom.webp",
@@ -3074,7 +3074,7 @@
    },
    "status": "solved",
    "cells": 2625,
-   "solveMs": 603,
+   "solveMs": 728,
    "plot": "T_steady"
   },
   "tfln-etched-grating-guide": {
