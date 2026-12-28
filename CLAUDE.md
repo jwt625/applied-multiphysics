@@ -24,4 +24,5 @@ Browser-native, agent-native multiphysics simulation (GPL-3.0-or-later). Plan an
 - While blind runs are active: no edits in `materials/*.yaml` or `packages/{core,geom,materials,mesh,physics,post,spec}/src`; the runs check these files by hash.
 - Blind runners never open `*.key.yaml`, files with `LEAKS` in the name, paper-pool records or `references/`: they hold the measured answers.
 - Blind runners never open `validation/paper-regression/`.
+- When the owner asks for something ASAP, it comes before all other work until it is live: see "ASAP release" in `.claude/skills/release-site/SKILL.md`.
 - UI: dark by default, sharp corners, dense, minimal text with details in tooltips; plots show data only, in absolute units.
