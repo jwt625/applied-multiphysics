@@ -52,8 +52,8 @@ physics:
 mesh: {size: {hmax: 0.6 mm, grading: 0.6}, refine: [{select: ["bnd:pin.edge", "bnd:o.edge"], h: 0.1 mm}]}
 studies:
   - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
-  - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 60 GHz, stop: 110 GHz, n: 26}}]}}
-  - {id: pin_length, type: parametric, physics: [em], settings: {study: s, sweep: [{param: l_p, range: {start: 0.5 mm, stop: 0.7 mm, n: 11}}]}}
+  - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 60 GHz, stop: 110 GHz, n: 11}}]}}
+  - {id: pin_length, type: parametric, physics: [em], settings: {study: s, sweep: [{param: l_p, range: {start: 0.5 mm, stop: 0.7 mm, n: 5}}]}}
 views:
   geometry: {camera: {from: [1, -1.4, 0.8]}, hide: ["bnd:g.bottom.floor"], rest: outline}
   mesh: {elements: {where: "fy > 0.5"}, color: quality}
@@ -85,7 +85,7 @@ results:
       type: plot3d
       data: sol_s
       items:
-        - {id: Ez_mid, type: slice, expr: em.E_re.z, unit: V/m, normal: y, at: [0 mm], colormap: balance}
+        - {id: Ez_mid, type: slice, expr: em.E_re.z, unit: V/m, normal: y, at: [0 mm], range: {rule: manual, min: -45000 V/m, max: 45000 V/m}, colormap: balance}
     - id: spectrum_dB
       label: S parameters against frequency
       type: plot1d

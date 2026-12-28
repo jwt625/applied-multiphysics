@@ -121,7 +121,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   let layerSpec: LayerSpec | null = null, layerGeo: LayerGeometry | null = null;
   if (pmls[0]) {
     const b = pmls[0], x = (b.settings ?? {}) as { R0?: unknown; order?: number; shape?: 'box' | 'cylinder' | 'sphere'; center?: unknown };
-    layerSpec = { cell: layerCell, shape: x.shape ?? 'box', center: (x.center !== undefined ? qVec(spec, x.center, `${b.id}.center`) : [0, 0, 0]) as [number, number, number], R0: x.R0 !== undefined ? q(spec, x.R0, `${b.id}.R0`) : 1e-4, order: x.order ?? 2 };
+    layerSpec = { cell: layerCell, shape: x.shape ?? 'box', center: (x.center !== undefined ? qVec(spec, x.center, `${b.id}.center`) : [0, 0, 0]) as [number, number, number], R0: x.R0 !== undefined ? q(spec, x.R0, `${b.id}.R0`) : 1e-6, order: x.order ?? 2 };
     layerGeo = layerGeometry(mesh, s, layerSpec);
     if (oneCellThick(mesh, s, layerSpec, layerGeo)) note(`warning: the matched layer '${b.id}' is only one cell thick in places; the wave that comes back changes S by up to about 0.05 and the radiated power by several percent. Use at least two cells across it (nz of its layers, a smaller hmax, or a thicker layer)`);
   }

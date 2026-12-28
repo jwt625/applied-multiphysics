@@ -52,8 +52,8 @@ physics:
 mesh: {size: {hmax: 0.18 mm, grading: 0.6}, refine: [{select: ["dom:probe", "dom:strip_out"], h: h_s}]}
 studies:
   - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
-  - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 76 GHz, stop: 110 GHz, n: 18}}]}}
-  - {id: position, type: parametric, physics: [em], settings: {study: s, sweep: [{param: x_p, range: {start: 0.5 mm, stop: 0.9 mm, n: 9}}]}}
+  - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 75 GHz, stop: 110 GHz, n: 8}}]}}
+  - {id: position, type: parametric, physics: [em], settings: {study: s, sweep: [{param: x_p, range: {start: 0.5 mm, stop: 0.9 mm, n: 5}}]}}
 views:
   mesh: {elements: {where: "z < 0.001[mm]"}, color: quality}
 results:
