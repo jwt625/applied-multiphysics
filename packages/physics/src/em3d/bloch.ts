@@ -93,7 +93,7 @@ function factors(im: Images, T: Float64Array, k: readonly number[]): CVec {
 // ------------------------------------------------------------------------------------------------------- the cell
 
 /** Eigenvalues of a symmetric 3 x 3 matrix in rising order (Smith 1961). */
-function symEigen3(A: readonly number[]): [number, number, number] {
+export function symEigen3(A: readonly number[]): [number, number, number] {
   const [a, b, c, , d, e, , , f] = A as [number, number, number, number, number, number, number, number, number], m = (a + d + f) / 3, p = Math.sqrt(((a - m) ** 2 + (d - m) ** 2 + (f - m) ** 2 + 2 * (b * b + c * c + e * e)) / 6);
   if (p < 1e-14 * Math.abs(m)) return [m, m, m];
   const [x, y, z] = [(a - m) / p, (d - m) / p, (f - m) / p], [u, v, w] = [b / p, c / p, e / p], t = Math.acos(Math.min(1, Math.max(-1, (x * (y * z - w * w) - u * (u * z - w * v) + v * (u * w - y * v)) / 2))) / 3, hi = m + 2 * p * Math.cos(t), lo = m + 2 * p * Math.cos(t + (2 * Math.PI) / 3);
@@ -379,7 +379,7 @@ export function emCellReadiness(spec: Spec, physicsId: string, study: StudyNode 
 }
 
 /** Permittivity per cell: a number, or for a crystal with two values its matrix in the axes of the model. */
-function permittivities(ctx: RunContext): { mask: Uint8Array; eps: Float64Array; tensors?: { of: Int32Array; eps: number[][] } } {
+export function permittivities(ctx: RunContext): { mask: Uint8Array; eps: Float64Array; tensors?: { of: Int32Array; eps: number[][] } } {
   const ph = physicsNode(ctx.spec, ctx.physicsId), list = (ph.settings as { crystals?: OrientationSpec[] } | undefined)?.crystals ?? [], doms = new Set(selectEntities(ctx.mesh.entities, 'domains', ph.select)), mats = ctx.spec.materials ?? [];
   for (const [i, c] of list.entries()) {
     if (!mats.some((m) => m.id === c.material)) throw new Error(`emw '${ctx.physicsId}': crystals names the material '${c.material}', which the model does not have (${mats.map((m) => m.id).join(', ')})`);
