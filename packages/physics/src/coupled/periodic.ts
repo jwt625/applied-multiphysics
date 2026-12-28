@@ -188,7 +188,7 @@ function evenAlong(m: Mesh, c: SolidPeriodic, facets: readonly number[], d: read
   }
 }
 /** The condition must hold on all of both sides: a part left out would be a free, charge-free surface inside the crystal. */
-function wholeSides(m: Mesh, id: string, facets: number[], hasU: Uint8Array, hasV: Uint8Array): void {
+export function wholeSides(m: Mesh, id: string, facets: number[], hasU: Uint8Array, hasV: Uint8Array, who = 'piezo'): void {
   const dim = m.dim, kf = NPC[m.facets.type], nf = m.facets.conn.length / kf, x = (f: number, a: number, d: number): number => m.nodes[dim * m.facets.conn[kf * f + a]! + d]!;
   const f0 = facets[0]!, e = [1, 2].map((a) => Array.from({ length: dim }, (_, d) => x(f0, a, d) - x(f0, 0, d)));
   const n = dim === 2 ? [-e[0]![1]!, e[0]![0]!] : [e[0]![1]! * e[1]![2]! - e[0]![2]! * e[1]![1]!, e[0]![2]! * e[1]![0]! - e[0]![0]! * e[1]![2]!, e[0]![0]! * e[1]![1]! - e[0]![1]! * e[1]![0]!];
@@ -203,7 +203,7 @@ function wholeSides(m: Mesh, id: string, facets: number[], hasU: Uint8Array, has
     const t0 = at(f, 0);
     if (Math.abs(t0 - lo) > tol && Math.abs(t0 - hi) > tol) continue;
     for (let a = 0; a < dim && on; a++) { const t = at(f, a), v = m.facets.conn[kf * f + a]!; on = Math.abs(t - t0) < tol && (hasU[v] === 1 || hasV[v] === 1); }
-    if (on) throw new Error(`piezo: the boundary ${m.entities.boundaries[m.facets.boundary[f]!]!.id} lies on a side of the periodic cell but not in the condition '${id}'; select all boundaries of both sides`);
+    if (on) throw new Error(`${who}: the boundary ${m.entities.boundaries[m.facets.boundary[f]!]!.id} lies on a side of the periodic cell but not in the condition '${id}'; select all boundaries of both sides`);
   }
 }
 
