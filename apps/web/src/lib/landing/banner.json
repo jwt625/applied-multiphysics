@@ -512,8 +512,8 @@
  },
  "back": {
   "cylinder-cavity": {
-   "hash": "7f529d464216d69282fd221592602cd6a1d42b23c93db0c0c8c430f8f180dc10",
-   "date": "2026-12-27",
+   "hash": "357e3801bb502bebfa9e40b10bb0197fcb4fbb51d191375b54900c174d4aa229",
+   "date": "2026-12-28",
    "poster": "mesh-cylinder-cavity.svg",
    "lines": "mesh-cylinder-cavity.bin",
    "cells": 6240
