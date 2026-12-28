@@ -827,7 +827,7 @@
    "line": true
   },
   "flexure-gripper": {
-   "hash": "2034fba6187e1b007a83314d9ef788ee1d95fdfdbd42293da71bf6e104a06f10",
+   "hash": "9ff4d9ce7ea7bc3f3dae02400a640adecb9efaa88a873e3bc29261ffd0ef819f",
    "materials": "",
    "engine": "2cdac3e8081a",
    "date": "2026-12-28",
@@ -838,7 +838,7 @@
    },
    "status": "solved",
    "cells": 17790,
-   "solveMs": 2079,
+   "solveMs": 2172,
    "plot": "grip"
   },
   "floquet-slab-oblique": {
@@ -2266,7 +2266,7 @@
    "plot": "V_map"
   },
   "sapphire-lens-in-water": {
-   "hash": "813b80bfb8ce20fdf285ad956afc54c73526176eead99e787bd7e09309f58ed5",
+   "hash": "bf494ac9a77c86f0b07215e5194d260f51ea038554b412215d523d24ca0f47d2",
    "materials": "",
    "engine": "2cdac3e8081a",
    "date": "2026-12-28",
@@ -2276,8 +2276,8 @@
     "result": "sapphire-lens-in-water-result.webp"
    },
    "status": "solved",
-   "cells": 27521,
-   "solveMs": 1839,
+   "cells": 17930,
+   "solveMs": 980,
    "plot": "strength"
   },
   "sc-cpw-resonator-line": {

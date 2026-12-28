@@ -80,7 +80,7 @@ results:
       data: sol_m
       steps: first
       items:
-        - {id: f1, type: global, expr: solid.f_0, unit: Hz, label: "jaws sway in the plane"}
+        - {id: f1, type: global, expr: solid.f_0, unit: Hz, label: "jaws open and close"}
         - {id: f2, type: global, expr: solid.f_1, unit: Hz, label: "second mode, out of the plane"}
         - {id: f3, type: global, expr: solid.f_2, unit: Hz, label: "third mode, out of the plane"}
         - {id: f4, type: global, expr: solid.f_3, unit: Hz, label: "fourth mode, out of the plane"}
@@ -106,7 +106,7 @@ results:
         - {id: stress_d, type: deformation, expr: solid.u, scale: auto}
     - id: mode_1
       type: plot3d
-      label: "First mode: jaws sway in the plane"
+      label: "First mode: the jaws open and close"
       data: sol_m
       steps: 0
       items:
