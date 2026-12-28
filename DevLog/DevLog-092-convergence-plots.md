@@ -222,7 +222,7 @@ The owner: "eigen mode solver does not generate convergence plot?" Built during 
 - A search that ends above its tolerance marks only the modes that are above it.
 - Values that come twice in the real form of a complex problem are shown as one mode with the larger residual.
 - When the shift moves after the first vectors the same solve goes on.
-- The line without a plot reads "this run recorded no iterations. A direct solve has none.": the old one ("solved directly") was wrong for mode studies and for models that iterate without a record.
+- The line without a plot reads "this run kept no record of iterations. A direct solve has none; what is not drawn stands under i.": the old one ("solved directly") was wrong for mode studies and for models that iterate without a record.
 
 Covered: common/lanczos.ts (elastic, piezoelectric, acoustic, 3D and axisymmetric cavities, bands, periodic cells, solid with fluid), core la/arnoldi.mjs (guides with and without losses), wave2d/arnoldi-complex.ts (2D resonances, piezoelectric body with an absorbing layer).
 Left out: the search for the modes of a port section inside a driven 3D wave run (em3d/ports.ts; its plot is that of the driven solve), and the second look for missed modes of a guide with losses (modes/vector-mode.mjs `seek`: mostly a rough search to 1e-2 that is meant to find nothing).

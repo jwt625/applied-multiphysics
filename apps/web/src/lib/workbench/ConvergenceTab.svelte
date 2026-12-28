@@ -13,7 +13,7 @@
 	let chosen = $state<'iterations' | 'mesh' | null>(null);
 	$effect(() => { void s.startSeq; chosen = null; });
 	const view = $derived(chosen ?? 'iterations');
-	const none = $derived(s.status === 'solving' ? 'No iteration yet.' : s.status === 'error' ? 'No plot: the run ended before its first iteration.' : !s.solution ? 'No plot yet: it is drawn while a study is solved.' : 'No plot: this run recorded no iterations. A direct solve has none.');
+	const none = $derived(s.status === 'solving' ? 'No iteration yet.' : s.status === 'error' ? 'No plot: the run ended before its first iteration.' : !s.solution ? 'No plot yet: it is drawn while a study is solved.' : 'No plot: this run kept no record of iterations. A direct solve has none; what is not drawn stands under "i".');
 	const plot = $derived(s.convergencePlot);
 	// each plot, curve and legend entry of the run keeps its place while points and curves come in
 	const plots = $derived(KINDS.map((kind) => {
@@ -52,18 +52,22 @@
 	</div>
 {/snippet}
 
+{#snippet about()}
+	<InfoPop label="About these curves">Iterations are counted through all solves of the run; each solve is a line of its own. The dashed line is its tolerance, a cross a solve that did not reach it. A nonlinear solve may also end above it when its next step is bound to fall below. A direct linear solve does not iterate and has no curve. A mode search has a line per mode, the one nearest to the search value first, against the vectors it has tried. Not drawn: the search for the modes of a port in a driven 3D wave run, and the second look for missed modes of a guide with losses.</InfoPop>
+{/snippet}
+
 {#snippet failed()}{#if s.status === 'error'}<span class="crit of" data-tip={s.error}>{s.error}</span>{/if}{/snippet}
 
 {#if view === 'mesh'}
 	<MeshTab {s} {views} />
 {:else if !all.length}
-	<div class="bar compact">{@render views()}{@render failed()}</div>
+	<div class="bar compact">{@render views()}{@render about()}{@render failed()}</div>
 	<div class="m dim">{none}</div>
 {:else}
 <div class="cv">
 	<div class="bar compact">
 		{@render views()}
-		<InfoPop label="About these curves">Iterations are counted through all solves of the run; each solve is a line of its own. The dashed line is its tolerance, a cross a solve that did not reach it. A nonlinear solve may also end above it when its next step is bound to fall below. A direct linear solve does not iterate and has no curve. A mode search has a line per mode, the one nearest to the search value first, against the vectors it has tried.</InfoPop>
+		{@render about()}
 		<span class="dim of">{s.convergenceOf}</span>
 		{@render failed()}
 		<button class="csv" onclick={save} data-tip="All points as a table (CSV)">CSV</button>
