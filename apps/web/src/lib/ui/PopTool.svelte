@@ -2,7 +2,7 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// An icon button with options (DevLog-088). With `ontoggle` a press switches it, and switching on opens the options; the
 	// narrow button beside it opens them at any time. Without it a press opens the options. The box closes like every
-	// opened box of the page (popover.ts). `help`: the longer explanation, behind the "i" of the box.
+	// opened box of the page (popover.ts). `help`: the longer explanation, behind the "i" of the box; one paragraph per line.
 	import type { Snippet } from 'svelte';
 	import type { IconName } from '../icons/map';
 	import Tool from './Tool.svelte';
@@ -41,7 +41,12 @@
 </span>
 {#if open}
 	<div class="popbox" bind:this={box} style={pos} role="dialog" aria-label={name} tabindex="-1">
-		<div class="ph"><span>{name}</span>{#if help}<InfoPop label={`About: ${name}`}>{help}</InfoPop>{/if}</div>
+		<div class="ph"><span>{name}</span>{#if help}<InfoPop label={`About: ${name}`}>{#each help.split('\n').filter(Boolean) as t (t)}<p>{t}</p>{/each}</InfoPop>{/if}</div>
 		{@render children(close)}
 	</div>
 {/if}
+
+<style>
+	p { margin: 0; }
+	p + p { margin-top: 5px; }
+</style>

@@ -322,8 +322,8 @@
 	// stable across remeshes during a drag (the canvas must not switch between 2D and 3D: a new WebGL context each time)
 	const revMode = $derived(revolve && !!s.mesh?.axisym && mode === 'results' && !!s.solution && s.solution.fields.some((f) => f.name === 'E_rphiz' && f.space === 'H1P1' && f.components === 3));
 	/** why the shown (r, z) field is not turned about the axis ('' = it can be; null: not an (r, z) model) */
-	const revNo = $derived.by((): string | null => (revolve || !s.mesh?.axisym ? null : !field ? 'Nothing is drawn to turn about the axis' : drawable ? '' : 'The field is stored on element edges: choose one with values at nodes or cells'));
-	const rev = $derived.by(() => revMode || (revUser && !revolve && !!s.mesh?.axisym && mode === 'results' && !!s.solution && !revNo));
+	const revNo = $derived.by((): string | null => (revMode || !s.mesh?.axisym ? null : !field ? 'Nothing is drawn to turn about the axis' : drawable ? '' : 'The field is stored on element edges: choose one with values at nodes or cells'));
+	const rev = $derived.by(() => revMode || (revUser && !!s.mesh?.axisym && mode === 'results' && !!s.solution && !revNo));
 	const is3d = $derived((!!mesh && mesh.dim === 3) || rev);
 	/** the solution is drawn only on the mesh it was computed on */
 	const sol = $derived(s.solution && mesh && s.solution.meshHash === mesh.hash ? s.solution : null);
@@ -1845,9 +1845,11 @@
 	/** curves of a driven or a band solve stand beside the picture, not on it */
 	/** what the toolbar says about its controls (GfxToolbar.svelte) */
 	const hasRoi = $derived.by(() => !!m2 && !rev && !!focus && !!fullBox && (focus[2] - focus[0] < 0.9 * (fullBox[2] - fullBox[0]) || focus[3] - focus[1] < 0.9 * (fullBox[3] - fullBox[1])));
-	const mirrorNo = $derived(!mirror ? 'no symmetry planes' : !m2 || rev ? '2D only' : mode === 'mesh' ? 'not on the mesh' : mirrorOn && !mirrored ? 'this field has no stated parity' : '');
+	const mirrorNo = $derived(!mesh ? 'no mesh' : rev ? 'not on a revolved body' : !m2 ? '2D only' : !mirror ? 'not set up for this model' : mode === 'mesh' ? 'not on the mesh' : mirrorOn && !mirrored ? 'this field has no stated parity' : '');
 	const plots = $derived(resultsOf(s.model.data).plots.filter((p) => p.type === 'plot2d' || p.type === 'plot3d').map((p) => ({ id: p.id, label: typeof p.label === 'string' && p.label ? p.label : p.id })));
 	const lines = $derived(fluxField ? { name: 'Heat flux lines', help: `Heat flux lines: tangent to q = -k grad T, traced from the boundary where heat enters, seeded at equal inflow, so each line carries the same heat; arrows point downstream${flux ? `. ${flux.n} lines` : ''}.` } : aphi ? { name: 'Magnetic field lines', help: 'Magnetic field lines: contours of the flux function r A_phi at equal flux steps; they are denser where |B| is larger.' } : null);
+	/** the full account of a control, behind the "i" of its box */
+	const rawHelp = $derived(is3d && !rev ? 'Raw values: linear between the 6 nodes of each face of a tet10 element (4 triangles). Off: the quadratic basis of the face is evaluated in every pixel. The colour range is taken over the values at the nodes.' : `Raw values: values per cell flat, values at nodes linear between the points. Off: the basis of the element is evaluated in every pixel${field?.space === 'DG0' ? '; values per cell are recovered to the corners of the elements (area-weighted mean within each body)' : ''}.`);
 	const bandNo = $derived(!band ? 'none' : !m2 || rev || g2 || mode !== 'results' || !drawable || field?.name !== band.field || !probePts.some((q) => q.id === band.probe) ? 'not for this field' : '');
 	const rawNo = $derived(m2 && !rev ? '' : is3d && !rev && mesh?.cells.type === 'tet10' ? '' : 'linear elements');
 	const insetOn = $derived(mode === 'results' && !!wave && inset !== 'none' && !stale);
@@ -1896,7 +1898,7 @@
 		<GfxToolbar {s} v={vs} {m2} {rev} {compact} {tools} {is3d} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} {mirrored} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : ''} {wire} onmirror={() => (mirrorOn = !mirrorOn)}
 			active={barOpen} {onlevel} onlist={() => { if (!vs.list && !barOpen) { vs.level = 'off'; setBar(true); } vs.list = !vs.list; }} saved={!!vs.view?.camera} onsavecam={() => void saveCamera()} onresetcam={() => { const c = vs.view?.camera; parallelUser = null; if (is3d) { if (c) goCamera(c); } else fit++; }}
 			{cb} {g2} grp={grp ? { id: grp.id, type: grp.type, ...(grp.label ? { label: grp.label } : {}) } : null} {plots} plotText={gBase?.expr ? String(gBase.expr) : 'none'} {onplot} {cmUser} {map} {shownExpr} {sol} {field} {drawable} {exprName} {fieldLabel} {saveQuick} {names} {cx} {entryKey} {pair} onpart={() => (partUser = true)}
-			{nSteps} {ownSteps} stepShown={g2 ? (field?.step ?? step) : step} {stepLabel} {scaleUser} ruleShown={rule} compShown={comp} {canAnimate} {animOn} ontoggle={() => (animOn ? endAnim() : (playing = true, startAnim()))} {contours} {band} {bandNo} {lines} {hasS} {hasBands} {hasFF} {rawNo}
+			{nSteps} {ownSteps} stepShown={g2 ? (field?.step ?? step) : step} {stepLabel} {scaleUser} ruleShown={rule} compShown={comp} {canAnimate} {animOn} ontoggle={() => (animOn ? endAnim() : (playing = true, startAnim()))} {contours} {band} {bandNo} {lines} {hasS} {hasBands} {hasFF} {rawNo} {rawHelp}
 			{revNo} {dirs} arr={{ on: !!arrAsk, counts: arrAsk?.copies ?? arrDefault, phase: arrAsk?.phase ?? 'floquet', stated: !!arrModel?.k, tip: cells ? phaseText(cells) : '', error: arrErr }} onarr={(v) => (arrUser = { on: v.on, counts: v.counts, phase: v.phase })}
 			nodal={!!nodal3} {isoNo} hasDisp={!!dispField} dispPhase={motion?.phase ?? null} {deform} {autoScale} {parallel} onparallel={() => (parallelUser = !parallel)} grid={!!vs.view?.grid} ongrid={() => void vs.set({ grid: vs.view?.grid ? undefined : true } as never, vs.view?.grid ? 'grid off' : 'grid on')}
 			undeformed={!!vs.view?.undeformed} onundeformed={() => void vs.set({ undeformed: vs.view?.undeformed ? undefined : true } as never, vs.view?.undeformed ? 'undeformed outline off' : 'undeformed outline on')}

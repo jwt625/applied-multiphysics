@@ -11,8 +11,8 @@
 	const ACTS = 'button, a, input, select, textarea, label, summary, tr[tabindex], [data-acts], [role=button], [role=option], [role=treeitem], [role=tab], [role=slider], [role=separator], [role^=menuitem]';
 	const ENDS = ['pointerup', 'pointercancel', 'pointermove'] as const;
 	const WAIT = 1000, WAIT_TEXT = 250, NEXT = 300, HOLD = 500;
-	/** a tip on a control: its own data-tip, or that of the frame around a button (Tool.svelte) */
-	const control = (a: Element) => !!a.closest(ACTS) || !!a.querySelector(':scope > button');
+	/** a tip on a control: its own data-tip, or that of the frame around a button or a list (Tool.svelte, GfxToolbar.svelte) */
+	const control = (a: Element) => !!a.closest(ACTS) || !!a.querySelector(':scope > :is(button, select, input)');
 	let text = $state('');
 	let pinned = $state(false);
 	let anchor = $state.raw<Element | null>(null);
