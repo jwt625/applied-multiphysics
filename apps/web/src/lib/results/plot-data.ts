@@ -9,7 +9,7 @@
 // discontinuous expressions (d(), DG0) stay visible.
 import { resultsOf, units, type PlotGroup, type PlotItem } from '@amp/spec';
 import { lengthUnit, unitLabel } from '../gfx/units.ts';
-import { datasetStudy, unsolvedStudy } from '../state/study-results.ts';
+import { datasetStudy, notSolvedText, sweepOfTable, unsolvedStudy } from '../state/study-results.ts';
 import { sweepMap, sweepSeries, type SweepLike, type SweepMap } from '../state/sweep.ts';
 import { quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
 import type { Mesh } from '@amp/spec/types';
@@ -119,7 +119,8 @@ export function growsLive(spec: unknown, group: string | null, live: LiveSteps |
 	return enabledItems(g).some((it) => {
 		if (one(it.steps ?? g.steps)) return false;
 		if (it.type === 'global') return here(it.data ?? g.data, it.expr);
-		const ev = it.type === 'tablegraph' ? r.evaluations.find((x) => x.id === r.tables.find((t) => t.id === it.table)?.from) : undefined;
+		// a table over a sweep grows with its points (growsWith), not with the steps of one of them
+		const ev = it.type === 'tablegraph' && !sweepOfTable(spec, it) ? r.evaluations.find((x) => x.id === r.tables.find((t) => t.id === it.table)?.from) : undefined;
 		return !!ev && (ev.items ?? []).some((e) => e.type === 'global' && (!Array.isArray(it.columns) || it.columns.includes(e.id)) && here(ev.data, e.expr));
 	});
 }
@@ -275,6 +276,9 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					for (const x of c.series) out.series.push({ name: x.name === q.key ? q.label ?? q.name : `${q.label ?? q.name}, ${x.name}`, x: Float64Array.from(x.x), y: Float64Array.from(x.y), markers: true, line: true, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` });
 					yUnits.add(unitText(q.unit)); xLabels.add(c.xLabel);
 				}
+			} else if (sweepOfTable(spec, it)) {
+				// a single run is one point of the sweep
+				fail(notSolvedText(sweepOfTable(spec, it)!));
 			} else if (it.type === 'global' || it.type === 'tablegraph') {
 				const whole = it.type === 'global'
 					? await rc.evaluate(spec, { data: str(it.data ?? g.data), kind: 'global', expr: str(it.expr), ...(it.unit ? { unit: it.unit } : {}) }, [run])

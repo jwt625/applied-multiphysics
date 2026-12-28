@@ -52,7 +52,7 @@
 	import { datasetShape, isPeriodic, physicsOf } from '../results/chains';
 	import { applyPatch, type PlotGroup, type PlotItem } from '@amp/spec';
 	import { SHORTCUTS, madeBy, shortcutNo, shortcutOffPatch, shortcutOn, shortcutPatch, type Made, type ShortcutId } from '../results/shortcuts';
-	import { componentExpr, derived as derivedSet, DRAWN,
+	import { componentExpr, derived as derivedSet, drawnOn,
 		cutLineEndPatch, cutLinePatch, cutPointPatch, nodeAt, quickViewPatch, type PlotCtx, type QuickView } from '../results/plot-ops';
 	import { colormapLut, CYCLIC } from './colormaps';
 	import { COMPLEX_PARTS, PART_LABEL, PART_TIP, complexPart, complexVectorValue, groupComplex, instNorm, latticeStats, partLabel, peakAbs, peakAbsVector, wrapPhase, type ComplexPart } from './complex';
@@ -2073,7 +2073,7 @@
 	const meshChanged = $derived(!!s.solution && !!mesh && s.solution.meshHash !== mesh.hash);
 	/** plot-group chips: items not evaluated, not drawn, and group info */
 	const groupChips = $derived.by(() => {
-		if (aG) return { errs: [...shortErr, ...aErrs], notes: enabledItems(aG.g).filter((i) => !DRAWN.has(i.type)).map((i) => `${i.id}: ${i.type} is not drawn on this dataset yet`), info: aInfo };
+		if (aG) return { errs: [...shortErr, ...aErrs], notes: enabledItems(aG.g).filter((i) => !drawnOn(aG.data, aG.g.data, i.type)).map((i) => `${i.id}: ${i.type} is not drawn on this dataset yet`), info: aInfo };
 		if (!g2) return { errs: [...shortErr, ...(arrErr ? [arrErr] : [])], notes: [] as string[], info: [] as string[] };
 		return {
 			errs: [...shortErr, ...(arrErr ? [arrErr] : []), ...(gErr ? [gErr] : []), ...(gOver?.errors ?? []).map((e) => `${e.id}: ${e.message}`)],
