@@ -1,0 +1,20 @@
+# Lane: tapered-slot antenna on a board
+
+Started 2026-12-28 10:16 PST. Branch `tapered-slot-antenna`, from 0.2.15.
+
+## Two builds
+- A, for a local comparison: the exact shape and board of an input sheet without results. Not published. Whoever compares gets it frozen; this lane does not compare.
+- B, the published model: same kind of antenna, own round dimensions, board from `materials/`.
+
+## Plan
+- [ ] Check of the lumped port against known answers: line between two plates, matched and mismatched (exact), and a microstrip of the width of the feed.
+- [ ] A: a slot that opens exponentially in the top metal, a round opening at its closed end, a feed strip on the other side that crosses the slot and ends on a wall to the top metal. 2 to 6.5 GHz. The matched layer of a sphere is replaced by a box: simple open faces for the sweep, their distance varied, one check with a matched layer.
+- [ ] A: at least three meshes, every direction and the open space alone, uncertainty stated. Frozen: S11 at 10 frequencies (complex), Ey on the plane of the top metal on a grid of points.
+- [ ] B: dimensions, mesh for a page well below 2048 MB, S11 over frequency, Ey with animation, far field.
+- [ ] Saved plots, library entries, README count, changelog, tests, browser checks, PR.
+
+## Progress
+- 2026-12-28 10:26 PST. Lumped port against known answers.
+  - Line between two plates of the size of the feed (3.2 x 1.524 mm, permittivity 3.38, 20 mm long; exact TEM solution): 97.6 ohm at both ends (matched), 50 ohm at both ends (mismatched) and 50 ohm with a short at the end. Largest error of the complex S11 and S21 from 2 to 6.5 GHz: 9e-6 with cells of 2 mm.
+  - Microstrip of the same section, 20 mm, ports at the edges of the board: S11 for ports of 100 ohm agrees with the 50 ohm result converted by hand to 1e-3 or better, S21 to 2e-3 (5e-4 on the finer mesh). The port is a pure 50 ohm at the terminals it stands on.
+  - The feed line itself is not that accurate on common meshes. Its impedance at 2 GHz from computed modes: 49.1 ohm with cells of 3.2 mm, one layer in the board and 2 mm of air beside it; 50.3 with 2 mm; 52.3 with 1 mm and two layers; 53.1 with 0.5 mm and four layers; 53.3 with 0.3 mm and six. Closed formula (Hammerstad and Jensen 1980, static) 53.1. The index moves by 0.7 % only. An impedance 4 ohm too low is 0.04 in the reflection of one end, up to 0.08 in S11 of a line. So the edges of a feed strip need cells of about a third of its width and two layers in the board; the curled horn has cells of 3 mm on a strip of 3.2 mm and one layer.

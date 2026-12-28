@@ -42,6 +42,7 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'star-coupler-100ghz': 'Example dimensions: no published value and no formula for this coupler',
 	'bow-tie-antenna': 'Example dimensions: no published value and no formula for this antenna',
 	'car-radar-echo': 'Own shape: no published value and no formula for this truck',
+	'tapered-slot-antenna': 'Example dimensions: no published value and no formula for this antenna',
 	'curled-horn-on-board': 'Example dimensions: no published value and no formula for this antenna',
 	'coax-to-wr10-launcher': 'Example dimensions: no published value and no formula for this transition',
 	'microstrip-pair-to-wr10': 'Example dimensions: no published value and no formula for this transition',
