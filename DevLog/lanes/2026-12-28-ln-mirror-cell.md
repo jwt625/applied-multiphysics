@@ -52,3 +52,6 @@ Size and time on a trial cell of the kind to be modelled (Node; its dimensions a
 - The wave solver now refuses a curved cell whose determinant changes sign at its integration points (`refuseTurned` in `em3d/base.ts`, the entry of cavities, periodic cells and driven waves). The other 3D solvers already stopped.
 - `packages/physics/test/turned-cells.test.ts`: one cell turned over by hand in eleven 3D settings (heat, electrostatics, currents, elastic at rest / modes / cell, piezoelectric cell, acoustics, light in a cavity / driven / in a cell); each stops.
 - Published models: the 3D ones in `sims/` meshed at their stated size, 51 in all. Smallest determinant over that of the straight cell at corners, side middles and centre: 0.42 (`half-wave-dipole`), 0.79 next, none turned. Four on box grids have straight cells only. The two models with leaning walls (`ln-shield-cell-1d`, `ln-shield-cell-2d`) have straight walls, and their mesh is the same bit for bit as before this change, so their results do not move. Finer nested meshes of a convergence study were not scanned.
+
+### 2026-12-28 10:54 PST, checks of the engine part
+- Types and lint 0; web tests 488 pass; whole suite 268 files, 1818 tests, 0 failed; daily regression 11 papers: 8 the same, 3 within the allowed difference, 0 moved.
