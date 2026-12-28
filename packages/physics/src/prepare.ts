@@ -20,7 +20,7 @@ import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
 import { activeData, validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
 import { meshFromSpec } from '@amp/mesh/spec';
-import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, periodicSelections } from '@amp/mesh';
+import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, revolveProjector, periodicSelections } from '@amp/mesh';
 import { makeResolver, geometryFromSpec, isStack3D } from '@amp/geom/spec';
 import { physicsRegistry } from './registrations.ts';
 import { boxMesh } from './common/mesh.ts';
@@ -125,21 +125,24 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   if (study !== picked) notes.push(`study '${picked.id}' is a parametric study: this run solves the study it sweeps, '${study.id}', once at the parameter values of the model`);
   // hex8 -> tet10 split only when the selected study solves an elastic physics (audit FE item 8, DevLog-031 s.9)
   const listed = (study as { physics?: string[] }).physics;
-  const elasticInStudy = listed?.length ? listed.some((pid) => phys.find((p) => p.id === pid)?.type === 'elastic') : ph.type === 'elastic';
+  // edge elements need tetrahedra as well
+  const elasticInStudy = ph.type === 'emw' || (listed?.length ? listed.some((pid) => phys.find((p) => p.id === pid)?.type === 'elastic') : ph.type === 'elastic');
   const mesh = tick('geometry_mesh', () => levelMesh(raw, spec, ph.type, f, notes, elasticInStudy, args.scaleSlices));
   for (const w of (mesh as Mesh & { warnings?: string[] }).warnings ?? []) notes.push(`mesh warning: ${w}`);
   const lib = args.library !== undefined ? args.library : await defaultLibrary();
   // materials for every physics the study solves (multiphysics, C11). The property list of a single physics without
   // couplings is unchanged, but a mode study evaluates library n and dndT at its wavelength (MatContext.lambda), so
   // wavelength-dependent library values can differ from the earlier lambda-free evaluation
-  const types = [ph.type];
+  // a driven 3D wave (emw, frequency study) reads its materials exactly like the 2D one: eps_r or n, kappa, tan_delta at the frequency
+  const driven = study.type === 'frequency' ? (t: string): string => (t === 'emw' ? 'emw-2d' : t) : (t: string): string => t;
+  const types = [driven(ph.type)];
   for (const pid of (study as { physics?: string[] }).physics ?? []) {
-    const t = phys.find((p) => p.id === pid)?.type;
+    const t0 = phys.find((p) => p.id === pid)?.type, t = t0 && driven(t0);
     if (t && !types.includes(t)) types.push(t);
   }
   const t0 = performance.now();
   const mctx = couplingMaterialContext(spec, study, scopeOf(spec));
-  const solvedNodes = [ph, ...((study as { physics?: string[] }).physics ?? []).map((pid) => phys.find((p) => p.id === pid)).filter((p): p is NonNullable<typeof p> => !!p && p !== ph)];
+  const solvedNodes = [ph, ...((study as { physics?: string[] }).physics ?? []).map((pid) => phys.find((p) => p.id === pid)).filter((p): p is NonNullable<typeof p> => !!p && p !== ph)].map((n) => (driven(n.type) === n.type ? n : { ...n, type: driven(n.type) }));
   opticalMaterialContext(spec, study, solvedNodes, mesh, mctx);
   // elastic mass density only where a mass matrix is assembled (eigen study, acoustic-structure group; DevLog-031 MT R4b):
   // a stationary single-physics elastic run resolves exactly as before
@@ -151,6 +154,10 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   mctx.nodes = solvedNodes;
   mctx.pockelsNote = args.pockelsOutsideRange === 'note';
   const materials = resolveMaterials(spec, types, args.case, args.T, lib, notes, mctx);
+  if (study.type === 'frequency') for (const m of spec.materials ?? []) if (materials[m.id]!.eps_r === undefined && materials[m.id]!.n === undefined && opticalUser(m, mctx, ['emw-2d'])) {
+    const no = waveMaterialReasons({ ...spec, materials: [m] }, ph.id, study, lib, args.T, true);
+    if (no.length) throw new Error(no.join('; '));
+  }
   opticalPermittivity(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
   lossTangents(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
   isotropicNotes(spec, solvedNodes, types, lib, args.T, mctx, materials, notes);
@@ -160,6 +167,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   const semi = types.includes('semiconductor')
     ? semiMaterials(spec.materials ?? [], lib, (id) => materialT((spec.materials ?? []).find((m) => m.id === id)!, scopeOf(spec), args.T, undefined, false, [])) : undefined;
   if (semi) for (let i = notes.length - 1; i >= 0; i--) if (/^materials\.[^ ]+\.T: .* has no effect \(no library reference/.test(notes[i]!)) notes.splice(i, 1);
+  if (study.type === 'frequency' && ph.type === 'emw') for (let i = 0; i < notes.length; i++) notes[i] = notes[i]!.replaceAll('emw-2d', 'emw').replace('the driven 2D wave solver', 'the driven wave solver');
   timing.materials = performance.now() - t0;
   // per-wavelength tables (B7): same spec, types and context with lambda replaced; the spec's overrides already hold
   // any value filled from the eval case, so a re-evaluation reads them as overrides
@@ -235,7 +243,7 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
   const R = makeResolver(scope);
   const G = geometryFromSpec(spec.geometry as Parameters<typeof geometryFromSpec>[0], R);
   const ms = (raw.mesh ?? {}) as { size?: { hmax?: unknown; hmaxZ?: unknown; grading?: unknown }; refine?: unknown[] };
-  if (G.dim === 3 && !G.stack && ms.refine?.length && G.solids.every((s) => s.type === 'box')) {
+  if (G.dim === 3 && !G.stack && !G.revolve && ms.refine?.length && G.solids.every((s) => s.type === 'box')) {
     // graded box grid (DevLog-072): hex8, or its split into P2 tetrahedra where the uniform grid gives them too; the
     // split of the halved grid is a nested refinement, as for the uniform box
     const tets = elastic || (G.solids.length === 1 && order === 2);
@@ -266,6 +274,11 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
     const m = meshCylinder(c, { mesh2d: { hmax }, dz: hmax, cell: 'tet4', order });
     return { m, refine: (x) => refineUniform(x, { project: cylinderSideProjector(x, c) }) };
   }
+  if (G.dim === 3 && G.revolve) {
+    const m = meshFromSpec(raw, { order }), project = revolveProjector(m)!;
+    notes.push(`mesh: sketch turned about z in ${m.stats!.sectors} sectors, ${m.cells.type}${order === 2 ? ' with curved walls' : ''}`);
+    return { m, refine: (x) => refineUniform(x, { project, quality: stackQuality }) };
+  }
   if (G.dim === 3 && G.stack) {
     // layer stack (extrude feature or mixed boxes / z cylinders; DevLog-044): tet4 / tet10, nested levels by uniform
     // refinement with new wall nodes on the exact 2D curves
@@ -278,7 +291,7 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
   // elasticity on box-union grids: hex8 split into conforming tet10 (trilinear hexes lock in bending; lane MT R7, DevLog-033)
   const toTets = G.dim === 3 && m0.cells.type === 'hex8' && elastic;
   const m = toTets ? hexToTet10(m0) : m0;
-  if (toTets) notes.push('mesh: hex8 box grid split into tet10 for elasticity (elastic/hex2tet.ts; trilinear hexes lock in bending)');
+  if (toTets) notes.push(type === 'emw' ? 'mesh: hex8 box grid split into tet10 for edge elements' : 'mesh: hex8 box grid split into tet10 for elasticity (elastic/hex2tet.ts; trilinear hexes lock in bending)');
   if (G.dim === 2) return { m, refine: (x) => refineUniform(x, { geometry: G.geometry }) };
   notes.push(`mesh: ${m.cells.type} levels are re-meshed (refineUniform supports simplices only)`);
   return { m, refine: () => { throw new Error('no nested refinement for this cell type'); } };
@@ -290,7 +303,7 @@ function levelMesh(raw: Record<string, unknown>, spec: Spec, type: string, f: nu
   const feats = (spec.geometry as { features: Array<{ type: string }> }).features;
   const ord = ((spec.physics ?? []).find((p) => p.type === type) as { settings?: { order?: number } } | undefined)?.settings?.order ?? 2;
   const simplexOk = (spec.geometry as { dim: number }).dim === 2 || (feats.length === 1 && (feats[0]!.type === 'cylinder' || (feats[0]!.type === 'box' && ord === 2)))
-    || isStack3D(spec.geometry as { dim: number; features: Array<{ type: string }> })
+    || isStack3D(spec.geometry as { dim: number; features: Array<{ type: string }> }) || feats.some((q) => q.type === 'revolve')
     || (feats.every((q) => q.type === 'box') && !!((raw.mesh ?? {}) as { refine?: unknown[] }).refine?.length);
   if (nested && simplexOk) {
     const key = JSON.stringify({ g: raw.geometry, m: raw.mesh, p: raw.params, type, ord, elastic, per: periodicSelections(raw) });
@@ -624,6 +637,33 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
 }
 
 /**
+ * Library materials of a wave physics in a frequency study that give neither eps_r nor n at a frequency of the study, one
+ * sentence each with what the library says. `all`: the materials are known to be used by the physics.
+ */
+export function waveMaterialReasons(spec: Spec, physicsId: string, study: StudyNode, lib: MaterialLibrary | null, T?: number, all = false): string[] {
+  const out: string[] = [], ph = (spec.physics ?? []).find((p) => p.id === physicsId);
+  if (!lib || !ph || (ph.type !== 'emw' && ph.type !== 'emw-2d') || study.type !== 'frequency') return out;
+  const mine = (ph.select ?? []) as readonly string[], used = (s: string): boolean => mine.some((p) => s === p || s.startsWith(`${p}#`) || p.startsWith(`${s}#`) || s.startsWith(`${p}.`) || p.startsWith(`${s}.`));
+  let fs: number[] = []; try { fs = studyFrequenciesOf(spec, study); } catch { /* reported by the solver */ }
+  for (const m of spec.materials ?? []) {
+    const ref = (m as { ref?: string }).ref, ov = (m as { override?: Record<string, unknown> }).override ?? {};
+    if (!ref || 'eps_r' in ov || 'n' in ov || (!all && !m.select.some(used))) continue;
+    const L = libraryOf(lib, m as { id: string }), id = ref.replace(/^materials\//, ''), Tm = materialT(m as { id: string }, scopeOf(spec), T, ref, false, []), t = Tm !== undefined ? { T: Tm } : {};
+    if (!L) continue;
+    const says = (p: string, o: { T?: number; lambda?: number }): string | null => { try { L.getProperty(id, p, o); return null; } catch (e) { return (e as Error).message.replace(/ \(have [^)]*\)/, '').replace(/; pass \{extrapolate: true\} to use it anyway/, '').replace(/: pass \{T\} in SI \(K\)/, ': state a temperature T of the material')
+      .replace(/\d+\.\d{5,}/g, (x) => String(Number(Number(x).toPrecision(6)))).slice(0, 200); } };
+    const eps = says('eps_r', t); if (eps === null) continue;
+    // at optical frequencies the index of the file is asked for with its own message
+    const low = fs.filter((x) => x < OPTICAL_HZ);
+    for (const f of low.length ? [Math.min(...low), Math.max(...low)] : []) {
+      const n = says('n', { ...t, lambda: C0 / f }); if (n === null) continue;
+      out.push(`material '${m.id}' (${ref}) has no permittivity at ${Number((f / 1e9).toPrecision(6))} GHz: ${eps}; ${n}. Override eps_r (or n) with its source`); break;
+    }
+  }
+  return out;
+}
+
+/**
  * An optical solver never replaces an index that the library holds but cannot give here by the library permittivity, a
  * low-frequency value: message to stop with, or undefined when that does not apply (an n or eps_r stated in the model, a
  * wavelength beyond the optical range, or a material that no optical physics uses). A material whose library file lists
@@ -695,7 +735,7 @@ function irrelevant(m: { select: readonly string[] }, p: string, mc: MatContext)
 /** Mesh settings a 3D box list or single cylinder does not read. */
 function unusedMeshSettings(raw: Record<string, unknown>): string[] {
   const g = raw.geometry as { dim: number; features: Array<{ type: string }> };
-  if (g.dim !== 3 || isStack3D(g)) return [];
+  if (g.dim !== 3 || isStack3D(g) || g.features.some((f) => f.type === 'revolve')) return [];
   const mb = (raw.mesh ?? {}) as { size?: Record<string, unknown>; refine?: unknown[] };
   const graded = g.features.every((q) => q.type === 'box') && !!mb.refine?.length;
   return [...(mb.refine?.length && !graded ? ['mesh.refine'] : []), ...[...(graded ? [] : ['hmin', 'grading']), 'maxLayerAspect'].filter((k) => mb.size?.[k] !== undefined).map((k) => `mesh.size.${k}`)];

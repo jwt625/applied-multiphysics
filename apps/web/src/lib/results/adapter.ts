@@ -478,7 +478,7 @@ export function evalTable(spec: unknown, id: string, runs: AdapterRun[], memo?: 
 		for (let k = 0; k < n; k++) {
 			const p = pts?.[k];
 			const col: TableColumn = {
-				key: n > 1 ? `${it.id}[${k}]` : it.id, name: n > 1 ? `${it.id}[${k + 1}]` : it.id, unit: it.unit !== undefined && !DIMLESS.has(it.unit.trim()) ? it.unit : '', kind: 'item', item: it.id, type: it.type,
+				key: n > 1 ? `${it.id}[${k}]` : it.id, name: n > 1 ? `${it.id}[${k + 1}]` : it.id, unit: it.unit !== undefined && !DIMLESS.has(it.unit.trim()) ? it.unit : '', kind: 'item', item: it.id, type: it.type, ...(it.label ? { label: n > 1 ? `${it.label} [${k + 1}]` : it.label } : {}),
 				...(typeof it.expr === 'string' ? { expr: it.expr } : {}), ...(p ? { point: p } : {}),
 				tip: `${it.label ? `${it.label}: ` : ''}${it.type}${it.expr ? ` of ${it.expr}` : ''}${where} on ${ds}${p ? ` at (${p.map((x) => x.toPrecision(4)).join(', ')}) m` : ''}${it.method ? `, method ${it.method}` : ''}${eigenNote(it)}`,
 			};

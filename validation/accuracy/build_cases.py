@@ -65,6 +65,16 @@ WANG = ("X. Wang et al., IEEE Photon. Technol. Lett. 32(19), 1281-1284 (2020)", 
 VM = ("N. D. Mankame, G. K. Ananthasuresh, J. Micromech. Microeng. 11(5), 452-462 (2001)", "Fig. 5, p.458, as given in the public verification problem VM223")
 ECTC = ("ECTC 2011, doi 10.1109/ECTC.2011.5898527", "Table 3, p.3")
 HADLEY = ("G. R. Hadley, J. Lightwave Technol. 20(7), 1219-1231 (2002)", "as tabulated in the femwell benchmarks")
+TUBE = ("own calculation with the integral equation of a thin-walled tube (Hallen)", "")
+STEP = ("step to the resonance, not shown: own calculation with the integral equation of a thin-walled tube (Hallen)", "")
+
+
+def crossing(a: str, b: str, c: str, **more: str) -> dict:
+    """Value where the reactance is zero: Lagrange polynomial over the reactances at 2.9, 3.0 and 3.1 GHz."""
+    e = f"({a})*xb*xc/((xa-xb)*(xa-xc)) + ({b})*xa*xc/((xb-xa)*(xb-xc)) + ({c})*xa*xb/((xc-xa)*(xc-xb))"
+    return {"kind": "combine", "expr": e, "targets": {"xa": "X_2.9", "xb": "X", "xc": "X_3.1", **more}}
+
+
 POZAR = ("D. M. Pozar, Microwave Engineering", "ch. 6, circular cavity")
 r = REF
 slow, plate, egg, coil = r["slow-strip-guided-waves"], r["surface-wave-cell"], r["egg-in-changing-water"], r["coil-current-crowding"]
@@ -128,6 +138,14 @@ CASES = [
     ("joule-wire", "Joule-heated wire", ["heat-cond"], "2D-axisym", "std1", [
         ("T_center", "Temperature at the axis", expected("CP-03", "T_center"), "K", node("T_center"), FORMULA, "exact solution of a uniformly heated wire with convection", "", {}),
         ("T_surface", "Temperature at the surface", expected("CP-03", "T_surface"), "K", node("T_surface"), FORMULA, "exact solution of a uniformly heated wire with convection", "", {})]),
+    ("half-wave-dipole", "Half-wave dipole, 3 GHz", ["rf-antenna"], "3D", "s", [
+        ("R", "Input resistance", r["half-wave-dipole"]["R"], "ohm", expr("a/2", a=scalar("Zin_1_re")), SOLVER, *TUBE, {}),
+        ("X", "Input reactance", r["half-wave-dipole"]["X"], "ohm", expr("a/2", a=scalar("Zin_1_im")), SOLVER, *TUBE, {}),
+        ("D", "Directivity", r["half-wave-dipole"]["D"], "1", scalar("D_max"), SOLVER, *TUBE, {}),
+        ("f", "Frequency of the run", 3e9, "Hz", scalar("freq"), SOLVER, *STEP, {}),
+        *[(f"{q}_{x}", f"Input {n} at {x} GHz", r["half-wave-dipole"][f"{q}_{x}"], "ohm", expr("a/2", a=scalar(f"Zin_1_{s}")), SOLVER, *STEP, {"f0": f"{x} GHz"}) for x in (2.9, 3.1) for q, n, s in (("X", "reactance", "im"), ("R", "resistance", "re"))],
+        ("f_res", "Frequency without reactance", r["half-wave-dipole"]["f_res"], "Hz", crossing("f*2.9/3", "f", "f*3.1/3", f="f"), SOLVER, *TUBE, {}),
+        ("R_res", "Input resistance at that frequency", r["half-wave-dipole"]["R_res"], "ohm", crossing("ra", "rb", "rc", ra="R_2.9", rb="R", rc="R_3.1"), SOLVER, *TUBE, {})]),
 ]
 
 

@@ -4,11 +4,12 @@
 // entity tables of @amp/geom (extrudeLayered / revolve). Facet orientation: normal pointing out of the domain on the
 // left of the 2D boundary segment (extrude sides, revolve sides), +z on interfaces and tops, -z on bottoms.
 
-import { type Geometry2D, type Layer, type Mesh, buildGeometry2D, extrudeLayered, revolve, detmath } from '@amp/geom';
+import { type Geometry2D, type Layer, type Mesh, buildGeometry2D, extrudeLayered, revolve, detmath, point, project } from '@amp/geom';
 import { mesh2d, type MeshOptions2D } from './mesh2d.ts';
 import { subdivideInterval, splitPrism, splitQuad } from './layered.mjs';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, solidQuality } from './quality.ts';
+import { stackQuality } from './stack.ts';
 import { toP2, cylinderProjector, type Projector } from './refine.ts';
 import { FRESH } from '@amp/spec/fresh';
 
@@ -130,18 +131,25 @@ export function meshExtruded(g: Geometry2D, layers: LayerMesh[], o: ExtrudeOptio
   return mesh;
 }
 
-export interface RevolveOptions { id: string; angle?: number; sectors: number; mesh2d?: MeshOptions2D }
+export interface RevolveOptions { id: string; angle?: number; sectors: number; mesh2d?: MeshOptions2D; /** 2: tet10 with mid nodes at the middle angle on the revolved 2D mid nodes, so every wall is curved */ order?: 1 | 2 }
+
+const revolved = new WeakMap<Mesh, Projector>();
+/** Projector of a meshRevolved mesh: new nodes on revolved curves onto the exact 2D curve at their own angle. */
+export const revolveProjector = (m: Mesh): Projector | undefined => revolved.get(m);
 
 export function meshRevolved(g: Geometry2D, o: RevolveOptions): Mesh {
   const t0 = performance.now();
   const angle = o.angle ?? 2 * Math.PI;
   const R = revolve(g, o.id, angle);
   const full = Math.abs(angle - 2 * Math.PI) <= 1e-12;
-  const m2 = mesh2d(g, { ...o.mesh2d, order: 1 });
+  const order = o.order ?? 1, k2 = order === 2 ? 6 : 3, f2 = order === 2 ? 3 : 2;
+  const m2 = mesh2d(g, { ...o.mesh2d, order });
   const t2d = performance.now();
   const nS = o.sectors;
   if (!(Number.isInteger(nS) && nS >= 3)) throw new Error('mesh: revolve needs >= 3 sectors');
-  const nV2 = m2.nodes.length / 2, nPl = full ? nS : nS + 1;
+  let nV2 = m2.nodes.length / 2;
+  if (order === 2) { nV2 = 0; for (let t = 0; t < m2.cells.domain.length; t++) for (let i = 0; i < 3; i++) nV2 = Math.max(nV2, m2.cells.conn[6 * t + i]! + 1); }
+  const nPl = full ? nS : nS + 1;
   const tol = 1e-12 * Math.max(g.bbox[2] - g.bbox[0], g.bbox[3] - g.bbox[1]);
   const onAxis = new Uint8Array(nV2);
   for (let v = 0; v < nV2; v++) if (Math.abs(m2.nodes[2 * v]!) <= tol) onAxis[v] = 1;
@@ -158,14 +166,28 @@ export function meshRevolved(g: Geometry2D, o: RevolveOptions): Mesh {
   const conn: number[] = [], dom: number[] = [];
   const T = m2.cells.conn, TD = m2.cells.domain, nT = TD.length;
   const G = new Int32Array(6);
+  // order 2: 2D mid nodes by vertex pair, and the position of every used edge's mid node
+  const mid2 = new Map<number, number>(), mids = new Map<number, [number, number, number]>(), nAll = nV2 * nPl, pair = (a: number, b: number): number => (a < b ? a * nAll + b : b * nAll + a);
+  if (order === 2) for (let t = 0; t < nT; t++) for (const [e, [i, j]] of [[0, 1], [1, 2], [2, 0]].entries()) mid2.set(pair(T[6 * t + i!]!, T[6 * t + j!]!), T[6 * t + 3 + e]!);
+  const addMids = (s: number, c: readonly number[]): void => {
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+      const key = pair(c[i]!, c[j]!); if (mids.has(key)) continue;
+      const a = c[i]! % nV2, b = c[j]! % nV2, m = a === b ? a : mid2.get(pair(a, b))!;
+      // angle in units of the sector; a vertex on the axis has the angle of the other end
+      const at = (g: number): number | null => { const v = g % nV2; return onAxis[v] ? null : Math.floor(g / nV2) === s ? s : s + 1; };
+      const p = at(c[i]!), q = at(c[j]!), [sn, cs] = detmath.sinCos((angle * ((p ?? q ?? s) + (q ?? p ?? s))) / 2 / nS), r = p === null && q === null ? 0 : m2.nodes[2 * m]!;
+      mids.set(key, [r * cs, r * sn, m2.nodes[2 * m + 1]!]);
+    }
+  };
   let dropped = 0;
   for (let s = 0; s < nS; s++)
     for (let t = 0; t < nT; t++) {
-      for (let i = 0; i < 3; i++) { G[i] = id(T[3 * t + i]!, s); G[i + 3] = id(T[3 * t + i]!, s + 1); }
+      for (let i = 0; i < 3; i++) { G[i] = id(T[k2 * t + i]!, s); G[i + 3] = id(T[k2 * t + i]!, s + 1); }
       splitPrism(G, (a, b, c, d) => {
         if (a === b || a === c || a === d || b === c || b === d || c === d) { dropped++; return; }
         used[a] = used[b] = used[c] = used[d] = 1;
         if (tetVol(N, a, b, c, d) < 0) conn.push(a, c, b, d); else conn.push(a, b, c, d);
+        if (order === 2) addMids(s, [a, b, c, d]);
         dom.push(TD[t]!);
       });
     }
@@ -175,7 +197,7 @@ export function meshRevolved(g: Geometry2D, o: RevolveOptions): Mesh {
   for (let k = 0; k < FBd.length; k++) {
     const si = R.sideIndex[FBd[k]!]!;
     if (si < 0) continue;
-    const a = FS[2 * k]!, b = FS[2 * k + 1]!;
+    const a = FS[f2 * k]!, b = FS[f2 * k + 1]!;
     for (let s = 0; s < nS; s++) {
       tmp.length = 0;
       splitQuad([id(a, s), id(a, s + 1), id(b, s + 1), id(b, s)], tmp);
@@ -190,15 +212,43 @@ export function meshRevolved(g: Geometry2D, o: RevolveOptions): Mesh {
   if (!full)
     for (let t = 0; t < nT; t++) {
       const d = TD[t]!;
-      const a = T[3 * t]!, b = T[3 * t + 1]!, c = T[3 * t + 2]!;
+      const a = T[k2 * t]!, b = T[k2 * t + 1]!, c = T[k2 * t + 2]!;
       fconn.push(id(a, 0), id(b, 0), id(c, 0));
       fb.push(R.startIndex[d]!);
       fconn.push(id(a, nS), id(c, nS), id(b, nS));
       fb.push(R.endIndex[d]!);
     }
-  const mesh = finish(N, used, 'tet4', conn, dom, 'tri3', fconn, fb, null, R.entities);
+  const flat = finish(N, used, 'tet4', conn, dom, 'tri3', fconn, fb, null, R.entities);
+  const mesh = order === 2 ? withMids(flat, conn, fconn, (a, b) => mids.get(pair(a, b))!) : flat;
+  const curves = new Map<number, Array<Geometry2D['edges'][number]['curve']>>();
+  for (const e of g.edges) { const si = R.sideIndex[e.boundary]!; if (si >= 0) curves.set(si, [...(curves.get(si) ?? []), e.curve]); }
+  revolved.set(mesh, (b, p) => {
+    const cs = curves.get(b), r = detmath.hyp2(p[0]!, p[1]!); if (!cs || !(r > 0)) return;
+    let best = Infinity, x = r, z = p[2]!;
+    for (const c of cs) for (const t of [0, 0.25, 0.5, 0.75, 1]) { const q = point(c, project(c, [r, p[2]!], t)), d = detmath.hyp2(q[0] - r, q[1] - p[2]!); if (d < best) { best = d; x = q[0]; z = q[1]; } }
+    p[0] = (p[0]! * x) / r; p[1] = (p[1]! * x) / r; p[2] = z;
+  });
+  // area between chord (order 1) or parabola (order 2) and the arc of one sector, as a share of the sector
+  const al = angle / nS, [sa, ca] = detmath.sinCos(al), [sh, ch] = detmath.sinCos(al / 2), lost = 1 - (order === 2 ? sa / 2 + (4 / 3) * sh * (1 - ch) : sa / 2) / (al / 2), warnings: string[] = [];
+  if (order === 2 ? lost > 0.002 : al > Math.PI / 3 + 1e-9) warnings.push(`revolve '${o.id}': ${nS} sectors of ${((al * 180) / Math.PI).toPrecision(3)} degrees lose ${(100 * lost).toPrecision(2)} % of the volume of round parts; use more sectors (absent: at most 45 degrees each)`);
+  const poor = mesh.quality?.nPoor ?? 0;
+  if (poor) warnings.push(`revolve '${o.id}': ${poor} of ${dom.length} cells are thin (shape below 0.1): the cell size in the sketch and the length of the sector differ much; change mesh.size.hmax or the number of sectors`);
+  if (warnings.length) mesh.warnings = warnings;
   mesh.stats = { nodes: mesh.nodes.length / 3, cells: dom.length, facets: fb.length, tris2d: nT, sectors: nS, droppedDegenerate: dropped, mesh2d_ms: t2d - t0, total_ms: performance.now() - t0 };
   return mesh;
+}
+
+/** Straight mesh -> tet10 / tri6 with given mid nodes; conn and fconn are the vertex numbers before compaction. */
+function withMids(m: Mesh, conn: readonly number[], fconn: readonly number[], at: (a: number, b: number) => [number, number, number]): Mesh {
+  const C = m.cells.conn, F = m.facets.conn, coords = Array.from(m.nodes), ids = new Map<number, number>(), nv = m.nodes.length / 3;
+  const id = (a: number, b: number, ga: number, gb: number): number => { const key = a < b ? a * nv + b : b * nv + a; let i = ids.get(key); if (i === undefined) { i = coords.length / 3; coords.push(...at(ga, gb)); ids.set(key, i); } return i; };
+  const nT = C.length / 4, nF = F.length / 3, C2 = new Int32Array(10 * nT), F2 = new Int32Array(6 * nF);
+  for (let t = 0; t < nT; t++) { for (let i = 0; i < 4; i++) C2[10 * t + i] = C[4 * t + i]!; [[0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3]].forEach(([i, j], e) => { C2[10 * t + 4 + e] = id(C[4 * t + i!]!, C[4 * t + j!]!, conn[4 * t + i!]!, conn[4 * t + j!]!); }); }
+  for (let f = 0; f < nF; f++) { for (let i = 0; i < 3; i++) F2[6 * f + i] = F[3 * f + i]!; [[0, 1], [1, 2], [2, 0]].forEach(([i, j], e) => { F2[6 * f + 3 + e] = id(F[3 * f + i!]!, F[3 * f + j!]!, fconn[3 * f + i!]!, fconn[3 * f + j!]!); }); }
+  const nodes = Float64Array.from(coords), out: Mesh = { ...m, nodes, cells: { type: 'tet10', conn: C2, domain: m.cells.domain }, facets: { type: 'tri6', conn: F2, boundary: m.facets.boundary }, hash: meshHash(nodes, C2) };
+  out.tagHash = tagHash(m.cells.domain, F2, m.facets.boundary, [...m.entities.domains, ...m.entities.boundaries].map((e) => e.id));
+  out.quality = stackQuality(out);
+  return out;
 }
 
 export interface CylinderSpec { id: string; radius: number; height: number; base: [number, number, number]; axis: 'x' | 'y' | 'z' }

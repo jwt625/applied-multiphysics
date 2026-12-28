@@ -23,6 +23,7 @@ import { fmt } from '../gfx/ticks';
 import { unitLabel } from '../gfx/units.ts';
 import { resultsClient, runKey, runStudies, type ResultsRun } from '../results/api.ts';
 import { evalGroups, evalsOfTable, SweepEvalQueue, evalRoom, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
+import { onePointAtATime, sweptParam } from '../state/sweep.ts';
 
 /** largest nested level the full-accuracy sequence solves in the browser (DOF) */
 export const ACC_DOF_CAP = 1_000_000;
@@ -511,12 +512,8 @@ export class Session {
 		const patch: JsonPatchOp[] = [];
 		for (const [k, v] of Object.entries(values)) {
 			const def = data.params?.[k];
-			if (def && typeof def === 'object' && 'value' in def) patch.push({ op: 'replace', path: `/params/${esc(k)}/value`, value: v });
-			else {
-				const info = base.params?.get(k);
-				const unit = info?.unit ?? (info && info.dim.some((d) => d !== 0) ? units.formatUnit(info.dim) : '');
-				patch.push({ op: 'replace', path: `/params/${esc(k)}`, value: unit ? { value: v, unit } : v });
-			}
+			const info = base.params?.get(k), unit = info?.unit ?? (info && info.dim.some((d) => d !== 0) ? units.formatUnit(info.dim) : '');
+			patch.push(sweptParam(`/params/${esc(k)}`, def, v, unit));
 		}
 		// solution datasets of the parametric study read its inner study in the single run (results C10)
 		(Array.isArray(data.results?.datasets) ? data.results.datasets : []).forEach((d, i) => { if (d?.type === 'solution' && d.data === par.id) patch.push({ op: 'replace', path: `/results/datasets/${i}/data`, value: par.inner }); });
@@ -643,8 +640,8 @@ export class Session {
 			if (this.active < 0 && L) this.showPoint(p.index);
 			last = o;
 		};
-		const workers = this.sweepWorkers ?? undefined;
-		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, evalRoom(this.evalQueue, SWEEP_EVAL_PENDING, this.post)) : [];
+		const large = onePointAtATime(base.data, par.inner), workers = this.sweepWorkers ?? (large ? 1 : undefined);
+		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, evalRoom(this.evalQueue, SWEEP_EVAL_PENDING, this.post), large || undefined) : [];
 		const stopped = tok !== this.sweepToken || outs.some((o) => o.kind === 'cancelled');
 		steps.finish(stopped);
 		if (stopped) return { kind: 'cancelled', ms: performance.now() - t0 };

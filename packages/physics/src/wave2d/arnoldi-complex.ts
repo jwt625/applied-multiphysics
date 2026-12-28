@@ -61,6 +61,8 @@ const normOf = (x: CVec) => Math.sqrt(hdot(x, x)[0]);
 export interface CArnoldiOptions {
   sigma: number; nWant: number; block?: number; tol?: number; maxBasis?: number; seed?: number;
   start?: CVec[]; factor?: FactorKind | null; signal?: AbortSignal;
+  /** 1 = unknown whose row of K is zero: M x is held at zero there, which keeps the null vectors of K (lambda = 0) out of the search */
+  noNull?: Uint8Array;
 }
 export interface CArnoldiResult { pairs: CEigenPair[]; converged: boolean; basis: number; nPerturbed: number }
 
@@ -73,7 +75,8 @@ export function complexShiftInvert(p: Pencil, o: CArnoldiOptions): CArnoldiResul
   if (!fr.ok) throw new Error('resonances: the factorisation at the search frequency failed; change the search frequency slightly');
   const op = (x: CVec): CVec => {
     if (o.signal?.aborted) throw new Error('run cancelled');
-    const y = cspmv(pat, M, x);
+    const y = cspmv(pat, M, x), z = o.noNull;
+    if (z) for (let i = 0; i < n; i++) if (z[i]) { y.re[i] = 0; y.im[i] = 0; }
     return (fr.nPerturbed > 0 ? fac.solveRefined(pat, Ar, Ai, y.re, y.im, { maxSteps: 3, tol: 1e-13 }) : fac.solve(y.re, y.im)) as CVec;
   };
   let s = (o.seed ?? 20261226) >>> 0;

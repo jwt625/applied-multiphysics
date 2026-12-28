@@ -97,17 +97,19 @@ export class EngineClient {
 	 * Parametric sweep on a pool of runner workers (DevLog-054): every job is one run (as `run`), up to poolSize(jobs)
 	 * runs in parallel; resolves with the outcomes in job order and calls onPoint(i, outcome) in job order (the same
 	 * sequence as a serial loop over `run`, identical solutions). A running single run or sweep is cancelled first;
-	 * `cancel` stops the sweep (unfinished points end 'cancelled'). `workers` overrides the pool size (1 = serial).
+	 * `cancel` stops the sweep (unfinished points end 'cancelled'). `workers` overrides the pool size (1 = serial);
+	 * `fresh` gives every point a new worker, which returns the memory of the last one, and ends the worker of the single runs.
 	 */
-	runSweep(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void, workers?: number, room: ((ahead: number) => boolean) | null = null): Promise<Ended[]> {
+	runSweep(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void, workers?: number, room: ((ahead: number) => boolean) | null = null, fresh = freshPerPoint()): Promise<Ended[]> {
 		this.cancel();
 		this.clearPoolIdle();
+		if (fresh) { this.worker?.terminate(); this.worker = null; }
 		// the pool size follows the device rule (or the workers toggle), not the job count: WorkerPool.run starts at most
 		// min(size, jobs) workers, so a sweep with fewer points reuses the pool instead of recreating it
 		const n = workers ?? poolSize(POOL_MAX);
-		if (!this.pool || this.pool.size !== n) {
+		if (!this.pool || this.pool.size !== n || this.pool.fresh !== fresh) {
 			this.pool?.dispose();
-			this.pool = new WorkerPool(() => new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module', name: 'amp-runner-pool' }), n, nowIso, freshPerPoint());
+			this.pool = new WorkerPool(() => new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module', name: 'amp-runner-pool' }), n, nowIso, fresh);
 		}
 		const pool = this.pool;
 		pool.room = room;
