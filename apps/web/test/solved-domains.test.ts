@@ -124,9 +124,12 @@ test('shared border: a point in the border of an unsolved cell is read from the 
 test('which cells: from the model, for a sweep from the study it repeats; the electrostatic solver speaks for itself', () => {
 	const mesh = { dim: 2, nodes: new Float64Array(8), cells: { type: 'tri3', conn: Int32Array.of(0, 1, 2, 1, 2, 3), domain: Int32Array.of(0, 1) }, facets: { type: 'line2', conn: new Int32Array(0), boundary: new Int32Array(0) }, entities: { domains: [{ id: 'dom:a' }, { id: 'dom:b' }], boundaries: [], points: [] }, hash: 'h' } as unknown as Mesh;
 	const spec = { physics: [{ id: 'ht', type: 'heat', select: ['dom:a'] }, { id: 'es', type: 'electrostatics', select: ['dom:a'] }, { id: 'all', type: 'heat', select: ['dom:a', 'dom:b'] }, { id: 'solid', type: 'elastic', select: ['dom:b'] }], studies: [{ id: 's', physics: ['ht'] }, { id: 'sweep', type: 'parametric', physics: ['es'], settings: { study: 's' } }, { id: 'pz', physics: ['solid', 'es'] }], couplings: [{ type: 'piezoelectric', from: 'solid', to: 'es' }] };
-	const f = (physics?: string) => ({ name: 'x', ...(physics ? { physics } : {}) }) as unknown as FieldData, cells = (study: string, p?: string) => { const r = solvedCells(spec, mesh, study)(f(p)); return r && [...r.cells]; };
+	const f = (physics?: string) => ({ name: 'x', ...(physics ? { physics } : {}) }) as unknown as FieldData, cells = (study: string | undefined, p?: string) => { const r = solvedCells(spec, mesh, study)(f(p)); return r && [...r.cells]; };
 	assert.deepEqual(cells('s'), [1, 0]); assert.deepEqual(cells('sweep'), [1, 0]); assert.equal(cells('pz'), null, 'no tag and two physics: not known');
 	assert.equal(cells('s', 'es'), null); assert.deepEqual(cells('pz', 'es'), [1, 0], 'with a piezoelectric solid it is'); assert.equal(cells('s', 'all'), null); assert.equal(cells('s', 'gone'), null);
+	// Compute without a choice solves the first study and names none
+	assert.deepEqual(cells(undefined), [1, 0]); assert.equal(cells(undefined, 'es'), null);
+	const own = solvedCells({ ...spec, studies: spec.studies.toReversed() }, mesh)(f('es')); assert.deepEqual(own && [...own.cells], [1, 0], 'the metal on a piezoelectric solid has no potential');
 });
 
 test('3D: surface and level surfaces of the solved cells only', () => {
@@ -143,4 +146,21 @@ test('stress of a driven solid: no value in its absorbing layers, the displaceme
 	const layer = (c: number) => mesh.entities.domains[mesh.cells.domain[c]!]!.id.startsWith('dom:abs_');
 	for (const name of ['sxx_re', 'solid.sxx_im', 'sqrt(solid.syy_re^2 + solid.syy_im^2)']) { const r = of({ name, physics: 'solid' } as FieldData)!; assert.ok(r.cells.every((x, c) => x === (layer(c) ? 0 : 1)), name); assert.ok(r.select.includes('dom:ln.s') && !r.select.some((x) => x.startsWith('dom:abs_'))); }
 	assert.equal(of({ name: 'u_re', physics: 'solid' } as FieldData), null);
+});
+
+test('absorbing layer of a plane wave: a map leaves it out, numbers and lines keep their values', async () => {
+	const { spec, study, mesh, run } = await solve({ sim: 'pec-post-scattering', physics: 'w', expr: 'w.Ez_re' }, 2);
+	const layer = mesh.entities.domains.findIndex((d) => d.id === 'dom:pml'), k = npe(mesh), inner = new Set<number>(), all = mesh.entities.domains.map((d) => d.id);
+	mesh.cells.domain.forEach((d, q) => { if (d !== layer) for (let i = 0; i < k; i++) inner.add(mesh.cells.conn[k * q + i]!); });
+	for (const expr of ['w.Ez_re', 'w.Ez_sc_abs']) {
+		// the inner face of the layer keeps its value, read from inside
+		const N = evalNodal(spec, expr, run, { dataset: 'sol_s' }); assert.equal(N.error, undefined);
+		N.values!.forEach((v, i) => assert.equal(Number.isFinite(v), inner.has(i)));
+		const ask = (q: object) => { const a = adhocSpec(spec, { data: 'sol_s', expr, ...q } as Parameters<typeof adhocSpec>[1]), t = evalTable(a.spec, a.group, [run]); return t.rows[0]?.cells.at(-1) as number | null; };
+		const whole = ask({ kind: 'integral', over: all })!, sum = all.reduce((s, id) => s + ask({ kind: 'integral', over: [id] })!, 0);
+		assert.ok(Number.isFinite(whole)); assert.ok(Math.abs(whole - sum) <= 1e-9 * Math.max(Math.abs(whole), 1e-12));
+		const c = mesh.cells.domain.indexOf(layer); assert.ok(Number.isFinite(ask({ kind: 'point', points: [mid(mesh, c).map((x) => ({ value: x, unit: 'm' }))] })));
+	}
+	const f = run.solution.fields.find((x) => x.name === 'Ez_re')!;
+	assert.equal(solvedCells(spec, mesh, study, 'values')(f), null); assert.equal(solvedCells(spec, mesh, study)(f)!.cells.includes(0), true);
 });

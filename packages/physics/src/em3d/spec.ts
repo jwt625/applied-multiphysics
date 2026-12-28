@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Registrations and result names of the driven 3D waves (`emw` with a frequency study).
+// Registrations and result names of the driven 3D waves (`emw` with a frequency study) and of periodic cells.
 
 import * as z from 'zod';
 import { quantity, vector, type Registration } from '@amp/spec';
@@ -28,12 +28,17 @@ export const EM3D_REGISTRATIONS: Registration[] = [
       shift: quantity('m').optional().meta({ description: 'Reference plane of S, moved into the model (not lumped)' }),
       neff: z.number().positive().optional().meta({ description: 'numeric: effective index near which modes are searched; absent = the modes of largest index' }),
       direction: z.enum(['x', 'y', 'z', 'radial']).optional().meta({ description: 'lumped: direction of the voltage across the gap' }),
+      outline: z.array(vector('m', 3)).min(3).optional().meta({ description: 'lumped: corners x, y, z of a flat convex sheet inside the selected faces, for a port with sloping sides between metals of different width; absent: the whole faces' }),
       Z0: quantity('ohm', { gt: 0 }).optional().meta({ description: 'lumped: impedance of the solved part. coaxial, numeric: S of the first mode is stated for this impedance; absent: for the line itself' }),
       voltagePath: vector('m', 6).optional().meta({ description: 'numeric: x, y, z of two points on two conductors; the field points from the first to the second' }),
     }) },
+  { kind: 'bc', type: 'periodic', ...own, select: ['bnd'], description: 'The model is one cell of a crystal: select two opposite, flat, parallel sides. The wave on the second side is that on the first times a factor of size 1. For eigen and bands studies, up to three pairs. E(x + a) = E(x) exp(-j k.a), a = the translation between the sides',
+    settings: z.strictObject({ k: quantity('1').optional().meta({ description: 'Wavevector along this pair, k.a / (2 pi): 0 = equal on both sides, 0.5 = opposite sign. For eigen studies; a bands study takes it from its path' }) }) },
 ];
 
 const S = ['re', 'im', 'abs', 'dB', 'phase'].flatMap((x) => [`S<i><j>_${x}`, `S<i><j>_<p><q>_${x}`]);
 const SCALARS = ['freq', ...S, 'beta_<i>_<k>', 'neff_<i>_<k>', 'alpha_<i>_<k>', 'Z0_<i>', 'Zline_<i>_<k>_re', 'Zline_<i>_<k>_im', 'Zin_<i>_re', 'Zin_<i>_im', 'P_in', 'P_ports', 'P_accepted', 'P_rest_<i>', 'P_loss', 'P_wall', 'P_open', 'P_balance', 'P_rad',
   'D_max', 'D_max_dBi', 'G_max', 'G_max_dBi', 'Gr_max', 'Gr_max_dBi', 'theta_max', 'phi_max', 'rcs_back', 'rcs_fwd', 'sigma_sca', 'sigma_abs', 'sigma_ext'];
-export const RESULT_NAMES_EM3D = { fields: ['E_re', 'E_im', 'normE', 'H_re', 'H_im', 'normH', 'E_sc_re', 'E_sc_im', 'normE_sc'], scalars: [...SCALARS, ...SCALARS.map((n) => `${n}_<s>`)] };
+/** periodic cell: per band and wavevector, over the path, wavevector */
+const CELL = ['f_<b>_<k>', 'fmax_<b>', 'fmin_<b>', 'kx', 'ky', 'kz', 'kx_<k>', 'ky_<k>', 'kz_<k>'];
+export const RESULT_NAMES_EM3D = { fields: ['E_re', 'E_im', 'normE', 'H_re', 'H_im', 'normH', 'E_sc_re', 'E_sc_im', 'normE_sc'], scalars: [...SCALARS, ...SCALARS.map((n) => `${n}_<s>`), ...CELL] };

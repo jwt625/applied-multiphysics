@@ -9,6 +9,7 @@
 import type { FieldData, RunContext, Solution } from '@amp/spec/types';
 import { FRESH } from '@amp/spec/fresh';
 import { NPC, ORDER_OF, nCells, nFacets, nNodes, facetsOn, selectEntities } from '../common/mesh.ts';
+import { modeSearch } from '../common/convergence.ts';
 import { bcsOf, physicsNode, q } from '../common/ctx.ts';
 import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solution.ts';
 import { gatherX, physGrad } from '../common/lagrange.ts';
@@ -198,8 +199,10 @@ function overlap(x: CVec, ys: CVec[], inside: Uint8Array): number {
   return s;
 }
 
+/** Residual over the eigenvalue at which a search ends. */
+const SEARCH_TOL = 1e-9;
 export interface ResonanceProblem { solver: Wave2DSolver; pml: PmlModel; C: Coef; fixed: Uint8Array; kSearch: number; nModes: number; signal?: AbortSignal; progress?: (frac: number, text: string) => void }
-export interface ResonanceSet { modes: Resonance[]; dropped: Resonance[]; searched: number; reach: number; dof: number; converged: boolean }
+export interface ResonanceSet { modes: Resonance[]; dropped: Resonance[]; searched: number; reach: number; dof: number; converged: boolean; /** largest residual among the searches with the layer changed, when one ended above the tolerance */ layerLeft: number | null }
 
 /** Modes nearest the search wavenumber, sorted from the layer's own modes by changing the layer. */
 export function resonances(o: ResonanceProblem): ResonanceSet {
@@ -208,15 +211,16 @@ export function resonances(o: ResonanceProblem): ResonanceSet {
   const inside = new Uint8Array(nn);
   for (let i = 0; i < nn; i++) if (s.activeNode[i] && !fixed[i]) dof++;
   for (let c = 0; c < nCells(s.mesh); c++) if (s.active[c] && !pml.cell[c]) for (let a = 0; a < s.k; a++) inside[s.mesh.cells.conn[s.k * c + a]!] = 1;
-  const maxBasis = (n: number) => Math.max(40, Math.min(6 * n + 40, Math.floor(6e8 / (16 * nn))));
+  const fits = Math.floor(6e8 / (16 * nn)), maxBasis = (n: number) => Math.max(40, Math.min(6 * n + 40, fits));
   const layers = LAYER_CHANGES.map((ch) => changedLayer(pml, ch));
   let nCand = Math.min(2 * o.nModes + 8, Math.max(1, dof - 2));
   for (let round = 0; ; round++) {
     const say = (i: number, t: string) => o.progress?.((i + 3 * round) / (3 * round + 3), t);
     checkAbort(o.signal); say(0, `${nCand} modes near the search frequency`);
-    const solve = (p: PmlModel, n: number, start?: CVec[]) => complexShiftInvert(assemble(s, p, C, fixed), { sigma, nWant: Math.min(n, dof - 2), tol: 1e-9, maxBasis: maxBasis(n), ...(start ? { start } : {}), ...(o.signal ? { signal: o.signal } : {}) });
+    const solve = (p: PmlModel, n: number, start?: CVec[]) => complexShiftInvert(assemble(s, p, C, fixed), { sigma, nWant: Math.min(n, dof - 2), tol: SEARCH_TOL, limit: Math.max(40, Math.min(9 * n + 60, fits)), record: modeSearch({ ...FRESH, modes: Math.min(o.nModes, n), tol: SEARCH_TOL, note: start ? 'absorbing layer changed' : '' }), maxBasis: maxBasis(n), ...(start ? { start } : {}), ...(o.signal ? { signal: o.signal } : {}) });
     const base = solve(pml, nCand);
-    const ch = layers.map((l, i) => { checkAbort(o.signal); say(i + 1, 'the same with the absorbing layer changed'); return solve(l, nCand + 8, base.pairs.map((p) => p.x)).pairs; });
+    let layerLeft: number | null = null;
+    const ch = layers.map((l, i) => { checkAbort(o.signal); say(i + 1, 'the same with the absorbing layer changed'); const r = solve(l, nCand + 8, base.pairs.map((p) => p.x)); if (!r.converged) layerLeft = Math.max(layerLeft ?? 0, r.worst); return r.pairs; });
     // modes at the edge of what the changed problems were searched for cannot be compared: they stay out of the list
     const far = (ps: CEigenPair[]) => Math.max(...ps.map((p) => Math.hypot(p.lambda[0] - sigma, p.lambda[1])));
     const seen = nCand >= dof - 2 ? Infinity : 0.9 * Math.min(...ch.map(far));
@@ -224,7 +228,7 @@ export function resonances(o: ResonanceProblem): ResonanceSet {
     const good = all.filter((m) => !isFalse(m)), dropped = all.filter(isFalse);
     const d = (m: { k: Cx }) => { const l = cmul(m.k, m.k); return Math.hypot(l[0] - sigma, l[1]); };
     const n = Math.min(o.nModes, good.length);
-    if (good.length >= o.nModes || round === 2 || nCand >= dof - 2) return { modes: good.slice(0, n), dropped, searched: all.length, reach: all.length ? Math.sqrt(Math.max(...all.map(d))) : 0, dof, converged: base.converged };
+    if (good.length >= o.nModes || round === 2 || nCand >= dof - 2) return { modes: good.slice(0, n), dropped, searched: all.length, reach: all.length ? Math.sqrt(Math.max(...all.map(d))) : 0, dof, converged: base.converged, layerLeft };
     nCand = Math.min(2 * nCand, dof - 2);
   }
 }
@@ -338,6 +342,7 @@ export async function solveResonances(ctx: RunContext): Promise<Solution & { wav
   if (!r.modes.length) throw new Error(!r.searched ? `no eigenvalue found near ${hertz(fs)}: the search frequency does not fit the size of the model. Check its value and unit` : `no resonance found near ${hertz(fs)}: the ${r.searched} modes nearest to it all belong to the absorbing layer (they move when the layer is changed). Move the search frequency closer to the expected resonance, ask for more modes, or place the absorbing layer nearer: a larger window holds more modes of the layer`);
   if (r.modes.length < want) notes.push(`resonances: ${r.modes.length} of ${want} found`);
   if (!r.converged) notes.push('resonances: the eigenvalue search did not reach its tolerance; look at the residual, move the search frequency closer or ask for fewer modes');
+  if (r.layerLeft !== null) notes.push(`resonances: a search with the absorbing layer changed ended at a residual of ${r.layerLeft.toExponential(0)}, above its tolerance of ${SEARCH_TOL}, so QSpread and the test for modes of the layer are less certain. Move the search frequency closer or ask for fewer modes`);
   const modes = r.modes.slice().sort((a, b) => a.f - b.f);
   const top = modes.at(-1)!, atModes = counts(top.k[0], true);
   if (atModes[0]!.n < lim.warn) notes.push(`resonances: the mesh is coarse, so frequency and Q are uncertain and QSpread does not show it. Elements per local wavelength at ${hertz(top.f)}: ${few(atModes, lim.warn)}; ${lim.warn} or more are advised. Refine the mesh until Q no longer changes${surfaceHint(atModes.filter((x) => x.n < lim.warn))}`);

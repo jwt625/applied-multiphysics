@@ -111,10 +111,19 @@
 	const fields = $derived.by((): Field[] => {
 		if (!node || !data || ['params', 'param'].includes(node.kind)) return [];
 		const value = getAt(data, node.pointer);
+		if (node.forms) return [];
 		return walker.fields(data, node.pointer, value, new Set([...(node.childKeys ?? []), ...(node.kind === 'material' ? ['ref', 'override'] : [])]));
 	});
 	// the form as a tree of groups (schema/groups.ts); which are open: setting-folds.svelte.ts
-	const items = $derived(node ? formItems(walker, data, node.pointer, fields, node.kind === 'material') : []);
+	const items = $derived.by((): Item[] => {
+		if (!node) return [];
+		if (!node.forms) return formItems(walker, data, node.pointer, fields, node.kind === 'material');
+		// a solver step: the settings of its physics and couplings, each at its own place in the model
+		return node.forms.flatMap((f): Item[] => {
+			const inner = formItems(walker, data, f.pointer, walker.fields(data, f.pointer, getAt(data, f.pointer) ?? {}).filter((x) => !f.keys || f.keys.includes(x.key)));
+			return inner.length ? [{ group: { id: f.pointer, title: f.title, tip: 'The same settings stand at the physics or coupling itself', items: inner, pointer: f.pointer, required: true } }] : [];
+		});
+	});
 	/** fields above the first group */
 	const lead = $derived(items.findIndex((i) => i.group) < 0 ? items : items.slice(0, items.findIndex((i) => i.group)));
 	const issuePtrs = $derived(issues.map((i) => i.pointer));
@@ -200,7 +209,7 @@
 	{#if !node}
 		<div class="dim pad">Select a node in the Model Builder.</div>
 	{:else}
-		<div class="hdr"><span class="t">{node.label}</span><span class="dim mono">{node.sub ?? ''}</span><span class="dim mono ptr" data-tip="JSON Pointer of this node">{node.pointer || '/'}</span></div>
+		<div class="hdr"><span class="t">{node.label}</span><span class="dim mono">{node.sub ?? ''}</span><span class="dim mono ptr" data-tip={node.forms ? 'Solver step' : 'JSON Pointer of this node'}>{node.forms ? node.study : node.pointer || '/'}</span></div>
 		{#if nodeIssues.length}
 			<div class="iss">{#each nodeIssues as i}<div class="crit" data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
 		{/if}

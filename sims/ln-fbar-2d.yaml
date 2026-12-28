@@ -111,5 +111,5 @@ assumptions:
   - {text: "LN stiffness and piezoelectric constants measured by Ogi 2002 on a congruent crystal, permittivity from the review of Weis and Gaylord 1985", paths: [materials.LN]}
   - {text: "Laterally infinite plate closed form vs a 100 um wide plate with free ends: the finite plate has a dense set of lateral overtones near TE1 (20 modes in 6.546-6.583 GHz). Comparison modes by index on the default mesh (own run 2026-12-26): largest |V_term| of the 20 (criterion of the piezoelectric verification), index 18; piston-like = largest centre |uy|, index 13. With the search at 6.632 GHz a mode there has a voltage about 500 times larger, so index 18 is not the mode that couples best to the electrodes. Indices are mesh-dependent: re-identify after a mesh change", paths: [results.evaluations.ev_eig]}
 missing:
-  - {what: "loss (no damping in the source inputs: eta = 0) and the frequency-domain admittance study of the source model (Frequency Domain step; not in the engine)", needed_for: [solution]}
+  - {what: "loss and the driven response over frequency; both are in the model ln-film-gapped-electrodes", needed_for: [solution]}
 # eval: []   (reference: closed-form thickness modes, validation/mp/references.py ln_fbar)

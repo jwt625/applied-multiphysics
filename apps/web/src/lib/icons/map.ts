@@ -117,6 +117,7 @@ export function treeIcons(n: { kind: string; sub?: string; section?: string }): 
 	const head = n.kind === 'rfolder' ? n.section ?? '' : n.kind;
 	if (Object.hasOwn(TREE_HEADS, head)) return [TREE_HEADS[head]!];
 	if (n.kind === 'phys') return [physicsInfo(n.sub ?? '').icon];
+	if (n.kind === 'step') return (n.sub ?? '').split(' + ').map((t) => physicsInfo(t).icon);
 	if (n.kind === 'result' && n.section === 'tables') return ['table'];
 	const group = n.kind === 'result' ? SECTION_TYPES[n.section ?? ''] : Object.hasOwn(TREE_TYPES, n.kind) ? (n.kind as keyof typeof TREE_TYPES) : undefined;
 	if (!group) return [];

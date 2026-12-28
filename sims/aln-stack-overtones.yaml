@@ -82,6 +82,13 @@ results:
       steps: [3]
       items:
         - {id: uy_surf, type: surface, expr: solid.u.y, unit: nm}
+    - id: V_depth
+      type: plot1d
+      label: "Potential of the same mode through the layers"
+      data: sol_eig
+      steps: [3]
+      items:
+        - {id: V_curve, type: linegraph, data: film_line, x: y, expr: es.V, unit: V}
 provenance:
   values:
     params.t_aln: {basis: paper_model_input, source: 'Tian 2020, p.5, Fig. 1b', date: '2026-12-26'}

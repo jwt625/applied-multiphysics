@@ -11,18 +11,18 @@ import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solu
 import { EPS0, MU0 } from '../electrostatics/index.ts';
 import { media, type Media } from '../wave2d/media.ts';
 import { nodalFields } from './index.ts';
-import { C0 } from './base.ts';
+import { C0, inCellOrder } from './base.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
 import { ReducedSweep, type SweepFrame } from './reduced.ts';
 import { DIRECT_WARN, DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
 import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, propagating, rectangularPort, toReference, type LinePath, type PortModel } from './ports.ts';
-import { openEdges, portInLayer, portsInLayer } from './layer-ports.ts';
-import { FarField, incident, layerGeometry, layerTensors, oneCellThick, pattern, planeWaveSource, tooLarge, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
+import { heightJumps, openEdges, portInLayer, portsInLayer } from './layer-ports.ts';
+import { endsInLayer, FarField, incident, layerGeometry, layerTensors, oneCellThick, pattern, planeWaveSource, tooLarge, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
 
 export const DRIVEN_BC_TYPES = ['pec', 'pmc', 'impedance', 'port', 'scattering', 'pml', 'plane-wave'] as const;
 export const DRIVEN_NORMALIZATION = 'peak amplitudes, time convention exp(+j omega t) (instantaneous field = Re(E exp(j omega t))); an excited port sends its power (default 1 W) into the model, a plane wave has its stated amplitude';
 
-type PortSettings = { mode?: 'rectangular' | 'coaxial' | 'numeric' | 'lumped'; nModes?: number; excite?: boolean; excitedMode?: number; power?: unknown; phase?: unknown; shift?: unknown; neff?: number; direction?: 'x' | 'y' | 'z' | 'radial'; Z0?: unknown; voltagePath?: unknown };
+type PortSettings = { mode?: 'rectangular' | 'coaxial' | 'numeric' | 'lumped'; nModes?: number; excite?: boolean; excitedMode?: number; power?: unknown; phase?: unknown; shift?: unknown; neff?: number; direction?: 'x' | 'y' | 'z' | 'radial'; outline?: unknown[]; Z0?: unknown; voltagePath?: unknown };
 const ps = (b: BcLike): PortSettings => (b.settings ?? {}) as PortSettings;
 
 /** Reasons why a model cannot be solved in a frequency study, as sentences. */
@@ -39,6 +39,7 @@ export function drivenReadiness(spec: Spec, physicsId: string): string[] {
     const s = ps(b);
     if (s.mode === 'lumped' && s.Z0 === undefined) out.push(`port '${b.id}': a lumped port needs its reference impedance Z0`);
     if (s.mode === 'lumped' && s.direction === undefined) out.push(`port '${b.id}': a lumped port needs the direction of its voltage (x, y, z or radial)`);
+    if (s.outline !== undefined && (s.mode !== 'lumped' || s.direction === 'radial')) out.push(`port '${b.id}': an outline belongs to a lumped port with its voltage along x, y or z`);
     if (s.mode !== 'lumped' && s.direction !== undefined) out.push(`port '${b.id}': direction belongs to a lumped port`);
     if ((s.mode ?? 'rectangular') === 'rectangular' && s.Z0 !== undefined) out.push(`port '${b.id}': a rectangular guide has no line impedance; Z0 belongs to a coaxial, numeric or lumped port`);
     if (s.voltagePath !== undefined && s.mode !== 'numeric') out.push(`port '${b.id}': voltagePath belongs to a numeric port`);
@@ -129,12 +130,17 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   const magnetic = new Map<number, number[][]>();
   for (const b of of('pmc')) for (const f of facetsOf(b)) { const v = s.faces.vertices(f), n = Array.from(s.faces.at(f).n.subarray(0, 3)); for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) { const e = hm.edgeIndex(v[i], v[j])!, h = magnetic.get(e); if (h) h.push(n); else magnetic.set(e, [n]); } }
 
+  for (const j of heightJumps(spec, mesh, mask, (t, u) => md0.epsRe[t] === md0.epsRe[u] && md0.epsIm[t] === md0.epsIm[u] && md0.mu[t] === md0.mu[u]))
+    note(`warning: the cells of layer '${j.thick}' are ${(j.hThick / j.hThin).toPrecision(2)} times as high as those of layer '${j.thin}' beside it (${(j.hThick * 1e3).toPrecision(2)} and ${(j.hThin * 1e3).toPrecision(2)} mm) in the same material; such a jump can change S by a few hundredths. Let the heights grow in steps of about 3: split '${j.thick}' into layers of rising thickness, or give it more cells (nz)`);
+
   // matched layer
   let layerSpec: LayerSpec | null = null, layerGeo: LayerGeometry | null = null;
   if (pmls[0]) {
     const b = pmls[0], x = (b.settings ?? {}) as { R0?: unknown; order?: number; shape?: 'box' | 'cylinder' | 'sphere'; center?: unknown };
     layerSpec = { cell: layerCell, shape: x.shape ?? 'box', center: (x.center !== undefined ? qVec(spec, x.center, `${b.id}.center`) : [0, 0, 0]) as [number, number, number], R0: x.R0 !== undefined ? q(spec, x.R0, `${b.id}.R0`) : 1e-6, order: x.order ?? 2 };
     layerGeo = layerGeometry(mesh, s, layerSpec);
+    const cut = endsInLayer(mesh, s, layerSpec, layerGeo, (t, u) => md0.epsRe[t] === md0.epsRe[u] && md0.epsIm[t] === md0.epsIm[u] && md0.mu[t] === md0.mu[u]);
+    if (cut.length) note(`warning: ${cut.map((d) => `'${d}'`).join(', ')} ${cut.length > 1 ? 'go' : 'goes'} on from the model into the matched layer '${b.id}' but ${cut.length > 1 ? 'end' : 'ends'} inside it; a wave guided there comes back from the end. Let the material run to the outer side of the layer`);
     if (oneCellThick(mesh, s, layerSpec, layerGeo)) note(`warning: the matched layer '${b.id}' is only one cell thick in places; the wave that comes back changes S by up to about 0.1 (0.01 with two cells, measured in a guide) and the radiated power by several percent. Use at least two cells across it (nz of its layers, a smaller hmax, or a thicker layer)`);
   }
   for (const b of of('port')) if (pmls[0] && facetsOf(b).some((f) => s.faces.cellsOf(f, mask).some((t) => layerCell[t]))) throw new Error(portInLayer(b.id, pmls[0].id));
@@ -157,7 +163,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     timer.start('ports');
     const models: PortModel[] = ports.map((b): PortModel => {
       const x = ps(b), fc = facetsOf(b), mode = x.mode ?? 'rectangular';
-      if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu, wall);
+      if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu, wall, x.outline?.map((p, i) => qVec(spec, p, `${b.id}.outline[${i}]`)));
       const F = portFrame(s, b.id, fc);
       if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal, x.voltagePath !== undefined ? voltagePath(qVec(spec, x.voltagePath, `${b.id}.voltagePath`)) : undefined, openEdges(s, fc, wall, magnetic), pmls[0]?.id);
       const m = portMedium(s, b.id, fc, md, mode);
@@ -459,29 +465,62 @@ function openRegion(s: DrivenSolver, md: Media, bcs: readonly BcLike[], layer: U
   return { band, why: '', cell, mirrors, grounds, symmetric };
 }
 
-/** E at the nodes, H per cell; with a plane wave the total field and the scattered one. */
+/** Group of equal permittivity per cell, or null with one medium. The normal part of E jumps between groups. */
+function mediaGroups(md: Media, mask: Uint8Array, nT: number): Int32Array | null {
+  const of = new Map<string, number>(), g = new Int32Array(nT).fill(-1);
+  for (let t = 0; t < nT; t++) if (mask[t]) { const k = `${md.epsRe[t]} ${md.epsIm[t]}`; let i = of.get(k); if (i === undefined) of.set(k, i = of.size); g[t] = i; }
+  return of.size > 1 ? g : null;
+}
+
+/** Values at the nodes of a cell (nk x nq) of the linear function that fits values at points with vertex functions L best. */
+function nodeFit(L: Float64Array, nq: number, nk: number): Float64Array {
+  const A: number[][] = [0, 1, 2, 3].map((i) => [0, 1, 2, 3, 4, 5, 6, 7].map((j) => { if (j > 3) return +(i === j - 4); let v = 0; for (let g = 0; g < nq; g++) v += L[4 * g + i]! * L[4 * g + j]!; return v; }));
+  for (let i = 0; i < 4; i++) { const p = A[i]![i]!; A[i] = A[i]!.map((v) => v / p); for (let r = 0; r < 4; r++) if (r !== i) { const f = A[r]![i]!; A[r] = A[r]!.map((v, j) => v - f * A[i]![j]!); } }
+  const corner = (i: number, g: number): number => { let v = 0; for (let j = 0; j < 4; j++) v += A[i]![4 + j]! * L[4 * g + j]!; return v; }, ends = [[0, 0], [1, 1], [2, 2], [3, 3], [0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3]];
+  return Float64Array.from({ length: nk * nq }, (_, z) => { const [a, b] = ends[Math.floor(z / nq)]!, g = z % nq; return 0.5 * (corner(a!, g) + corner(b!, g)); });
+}
+
+/** E at the nodes, H in each cell; with a plane wave the total field and the scattered one. With several media E also comes per cell, so that each side of an interface keeps its own value. */
 function writeFields(s: DrivenSolver, x: CVec, mask: Uint8Array, md: Media, wmu: number, w: PlaneWaveSource | null, band: Band | null, step: number, out: FieldData[]): void {
-  const m: Mesh = s.mesh, nn = m.nodes.length / 3, space = s.hm.geo10 ? 'H1P2' : 'H1P1';
-  const re = nodalFields(s.hm, s.order, s.space.tetDofs, x.re, s.useCurved, mask), im = nodalFields(s.hm, s.order, s.space.tetDofs, x.im, s.useCurved, mask);
+  const m: Mesh = s.mesh, nn = m.nodes.length / 3, space = s.hm.geo10 ? 'H1P2' : 'H1P1', nk = s.hm.geo10 ? 10 : 4, conn = s.hm.geo10 ?? s.hm.tets;
+  const cellGroup = mediaGroups(md, mask, s.hm.nTets), nE = cellGroup ? nk * s.hm.nTets : 0, reE = new Float64Array(3 * nE), imE = new Float64Array(3 * nE);
+  const re = nodalFields(s.hm, s.order, s.space.tetDofs, x.re, s.useCurved, mask, cellGroup ? reE : undefined), im = nodalFields(s.hm, s.order, s.space.tetDofs, x.im, s.useCurved, mask, cellGroup ? imE : undefined);
   const norm = (a: Float64Array, b: Float64Array, n: number): Float64Array => Float64Array.from({ length: n }, (_, i) => Math.hypot(a[3 * i]!, a[3 * i + 1]!, a[3 * i + 2]!, b[3 * i]!, b[3 * i + 1]!, b[3 * i + 2]!));
+  const add = (sfx: '' | '_sc', r: Float64Array, i: Float64Array, rE: Float64Array, iE: Float64Array): void => {
+    if (cellGroup) inCellOrder(m, s.hm, rE, iE);
+    const per = (v: () => Float64Array): Partial<FieldData> => (cellGroup ? { elementNodal: v(), cellGroup } : {}), n = sfx ? 'E_sc' : 'E';
+    out.push({ name: `${n}_re`, unit: 'V/m', space, components: 3, data: r, step, ...per(() => rE) }, { name: `${n}_im`, unit: 'V/m', space, components: 3, data: i, step, ...per(() => iE) }, { name: `norm${n}`, unit: 'V/m', space, components: 1, data: norm(r, i, nn), step, ...per(() => norm(rE, iE, nE)) });
+  };
   if (w && band) {
     // chi at the middle nodes of edges: mean of the ends
     const chi = new Float64Array(nn), seen = new Uint8Array(nn), VTK = [[0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3]];
     for (let t = 0; t < s.hm.nTets; t++) { if (!mask[t]) continue; for (let i = 0; i < 4; i++) { const v = s.hm.tets[4 * t + i]!; chi[v] = band.chi[v]!; seen[v] = 1; } if (s.hm.geo10) VTK.forEach(([a, b], e) => { const v = s.hm.geo10![10 * t + 4 + e]!; chi[v] = 0.5 * (band.chi[s.hm.tets[4 * t + a!]!]! + band.chi[s.hm.tets[4 * t + b!]!]!); seen[v] = 1; }); }
-    const sr = new Float64Array(3 * nn), si = new Float64Array(3 * nn);
-    for (let v = 0; v < nn; v++) { if (!seen[v]) continue; const i0 = incident(w, m.nodes.subarray(3 * v, 3 * v + 3)); for (let d = 0; d < 3; d++) { const o = 3 * v + d; sr[o] = re[o]! - chi[v]! * i0.re[d]!; si[o] = im[o]! - chi[v]! * i0.im[d]!; re[o] = sr[o]! + i0.re[d]!; im[o] = si[o]! + i0.im[d]!; } }
-    out.push({ name: 'E_sc_re', unit: 'V/m', space, components: 3, data: sr, step }, { name: 'E_sc_im', unit: 'V/m', space, components: 3, data: si, step }, { name: 'normE_sc', unit: 'V/m', space, components: 1, data: norm(sr, si, nn), step });
+    // the incident field is continuous: the same step at a node and at every cell value there
+    const inc = new Float64Array(6 * nn), scat = (r: Float64Array, i: Float64Array, n: number, at: (k: number) => number): [Float64Array, Float64Array] => {
+      const sr = new Float64Array(3 * n), si = new Float64Array(3 * n);
+      for (let k = 0; k < n; k++) { const v = at(k); if (!seen[v]) continue; for (let d = 0; d < 3; d++) { const o = 3 * k + d, a = inc[6 * v + d]!, b = inc[6 * v + 3 + d]!; sr[o] = r[o]! - chi[v]! * a; si[o] = i[o]! - chi[v]! * b; r[o] = sr[o]! + a; i[o] = si[o]! + b; } }
+      return [sr, si];
+    };
+    for (let v = 0; v < nn; v++) if (seen[v]) { const i0 = incident(w, m.nodes.subarray(3 * v, 3 * v + 3)); for (let d = 0; d < 3; d++) { inc[6 * v + d] = i0.re[d]!; inc[6 * v + 3 + d] = i0.im[d]!; } }
+    add('_sc', ...scat(re, im, nn, (v) => v), ...scat(reE, imE, nE, (k) => conn[k]!));
   }
-  out.push({ name: 'E_re', unit: 'V/m', space, components: 3, data: re, step }, { name: 'E_im', unit: 'V/m', space, components: 3, data: im, step }, { name: 'normE', unit: 'V/m', space, components: 1, data: norm(re, im, nn), step });
+  add('', re, im, reE, imE);
   if (w) return;   // the unknown holds only part of the incident field: H would need the same split
-  // H = j nu curl E / (omega mu0), mean over each cell
-  const nT = s.hm.nTets, hr = new Float64Array(3 * nT), hi = new Float64Array(3 * nT), E = s.cell(2), { ndt, tetDofs } = s.space;
+  // H = j nu curl E / (omega mu0) at the nodes of each cell: the curl is linear there, fitted to the points of the rule
+  const nT = s.hm.nTets, E = s.cell(2), { ndt, tetDofs } = s.space, F = nodeFit(E.L, E.nq, nk), hrE = new Float64Array(3 * nk * nT).fill(NaN), hiE = new Float64Array(3 * nk * nT).fill(NaN);
+  const hr = new Float64Array(3 * nn), hi = new Float64Array(3 * nn), count = new Uint32Array(nn), c = new Float64Array(6 * E.nq);
   for (let t = 0; t < nT; t++) {
     if (!mask[t]) continue;
-    E.at(t); let V = 0; const c = [0, 0, 0, 0, 0, 0];
-    for (let g = 0; g < E.nq; g++) { V += E.w[g]!; for (let i = 0; i < ndt; i++) { const id = tetDofs[ndt * t + i]!, a = x.re[id]! * E.w[g]!, b = x.im[id]! * E.w[g]!, o = 3 * (g * ndt + i); for (let d = 0; d < 3; d++) { c[d]! += a * E.C[o + d]!; c[3 + d]! += b * E.C[o + d]!; } } }
-    const k = 1 / (md.mu[t]! * wmu * V);
-    for (let d = 0; d < 3; d++) { hr[3 * t + d] = -k * c[3 + d]!; hi[3 * t + d] = k * c[d]!; }
+    E.at(t); c.fill(0); const k = 1 / (md.mu[t]! * wmu);
+    for (let g = 0; g < E.nq; g++) for (let i = 0; i < ndt; i++) { const id = tetDofs[ndt * t + i]!, a = x.re[id]!, b = x.im[id]!, o = 3 * (g * ndt + i); for (let d = 0; d < 3; d++) { c[6 * g + d]! -= k * b * E.C[o + d]!; c[6 * g + 3 + d]! += k * a * E.C[o + d]!; } }
+    for (let q = 0; q < nk; q++) {
+      const v = conn[nk * t + q]!, e = 3 * (nk * t + q); count[v]!++;
+      for (let d = 0; d < 3; d++) { let a = 0, b = 0; for (let g = 0; g < E.nq; g++) { const f = F[E.nq * q + g]!; a += f * c[6 * g + d]!; b += f * c[6 * g + 3 + d]!; } hrE[e + d] = a; hiE[e + d] = b; hr[3 * v + d]! += a; hi[3 * v + d]! += b; }
+    }
   }
-  out.push({ name: 'H_re', unit: 'A/m', space: 'DG0', components: 3, data: hr, step }, { name: 'H_im', unit: 'A/m', space: 'DG0', components: 3, data: hi, step }, { name: 'normH', unit: 'A/m', space: 'DG0', components: 1, data: norm(hr, hi, nT), step });
+  for (let v = 0; v < nn; v++) if (count[v]) for (let d = 0; d < 3; d++) { hr[3 * v + d]! /= count[v]!; hi[3 * v + d]! /= count[v]!; }
+  inCellOrder(m, s.hm, hrE, hiE);
+  // every cell is a group of its own: H along a metal sheet differs on its two sides
+  const own = Int32Array.from({ length: nT }, (_, t) => t), H = (name: string, components: 1 | 3, data: Float64Array, elementNodal: Float64Array): FieldData => ({ name, unit: 'A/m', space, components, data, step, elementNodal, cellGroup: own });
+  out.push(H('H_re', 3, hr, hrE), H('H_im', 3, hi, hiE), H('normH', 1, norm(hr, hi, nn), norm(hrE, hiE, nk * nT)));
 }

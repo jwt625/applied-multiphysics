@@ -3,8 +3,51 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.14 - 2026-12-28
 
+Corrects field pictures of driven 3D waves that were wrong in 0.2.13: the microstrip pair to waveguide, the slot antenna, the curled horn and the star coupler. Five new models: a silicon photonic crystal beam, two lithium niobate films that block vibration, a film resonator, and an optical fibre with a weight against vibration. New in the solvers: bands of light in 3D periodic cells, bands of piezoelectric cells, and sloped side walls.
+
+- New model: one cell of a silicon photonic crystal beam for millimetre waves, with its band diagram, the light line and two of its waves.
+- Two models: a row and a grid of lithium niobate blocks on thin links with sloped walls, each with a frequency range in which no wave travels through the film.
+- A model of a lithium niobate film resonator: two electrodes hang above a free film and drive its thickness vibration at 6.58 GHz, with admittance and motion over frequency.
+- A model of an optical fibre with a silica weight that keeps vibration away: at 1 kHz 3 to 4 % of the power of a bending wave passes; near 6.5 kHz the weight itself bends and lets the wave through.
+- Bands and modes of electromagnetic waves in 3D periodic cells: one to three pairs of sides carry the phase of the wavevector, the other sides are electric or magnetic walls. The search counts the modes below its last frequency, so that a missing one is reported. Materials without loss only.
+- Sloped side walls by angle: in a layer stack, any wall of a part can lean by its own angle, as etched walls do. The sketch gives the outline at the top or at the bottom of the layer.
+- Bands of piezoelectric cells: the band study now also solves a solid and the electric field in and around it together, in 2D and 3D. Large 3D cells need much less time per wavevector than the study of a single one.
+- Vibration of very soft bodies, such as a thin fibre at 1 kHz, driven at given frequencies: the solve is no longer refused because of rounding; a note gives the error of the displacement.
+- Direct and iterative solvers need less memory, with the same numbers: the page of the horn with curled ridges takes 1.7 GB at its peak instead of 2.0 GB.
+- Fixed: maps of driven 3D waves showed values at the wrong corners of the mesh cells since 0.2.13. For the electric field this concerned models with two materials: the pictures of the microstrip pair to waveguide, the slot antenna, the curled horn and the star coupler. For the magnetic field it concerned the maps of all driven 3D models that have them. S-parameters, impedances, gain and radar cross sections were right. The power shares of the star coupler change by less than 0.000001.
+- Fixed: pictures of the potential of piezoelectric bodies painted the metal, where no potential is solved, in the top colour after Compute with the first study. Seen in the lithium niobate plate cells and transducers.
+
+## 0.2.13 - 2026-12-28
+
+Seven new models: four antennas and wave parts in 3D, the radar echo of a pickup truck, and two lithium niobate parts that bend under a voltage. Searches for modes and the voltage steps of semiconductors now show their convergence while they run. Every solved physics of a model has a saved plot, except where the plot would show nothing.
+
+- Five models: a slot antenna fed by a microstrip, a bow-tie antenna fed by a pair of strips, a horn with curled ridges on a circuit board, a star coupler of silicon for 100 GHz, and the radar echo of a pickup truck made of flat plates.
+- Two models: a folded lithium niobate bender, 20 arms in series that move its end by 56 nm at 1 V, and a small lithium niobate mirror that two folded benders tilt.
+- Convergence of mode searches: vibration, cavity and waveguide modes and bands now draw one curve per mode while they are searched, down to the tolerance, against the number of vectors tried. Beyond 12 modes the others share a curve.
+- Convergence of semiconductor models: the voltage steps on the way to the bias, with a cross where one failed and was halved, and the search for start values.
+- Convergence plots end at their last point once the run is over. "Not reached" is in the legend only when it happened, and its cross is white, unlike any curve.
+- New saved plots for solved physics that had none, in 28 models: the electric potential beside the motion of piezoelectric bodies, the temperature behind the light of heated guides, further modes, and direct against alternating current.
+- Models with a plane wave open on the total field at one moment, then show the scattered field and the size. Their maps leave out the absorbing layer, where the field has no meaning.
+- Lumped ports can cover a part of a face, given by its corners, for feeds with sloping sides between strips of different width.
+- Layered 3D bodies can be stacked along x or y, so that the drawing is the side view of the body.
+- Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
+- 3D waves: a warning when the cells of neighbouring layers differ much in height, with what to change, and one when a material ends inside the absorbing layer.
+- Preview pictures on the example cards drawn again where the drawing had changed.
+- Fixed: the first view of a model after Compute follows its first plot, also when that shows the size of a movement. The lithium niobate block with two strips opened on the electric potential instead of its motion.
+- Fixed: a search for modes that ended above its tolerance did not always say so. Resonances with an absorbing layer, bands, port modes and slender solids now have a note. The searches behind the spread of Q go on longer when they are not done; of the example models this concerns one, the dielectric ring in air, whose frequencies and Q stay the same.
+
+## 0.2.12 - 2026-12-28
+
+A click on a large picture of the examples page and one press on Compute now lead to exactly that picture. The Play views explain what they model and let you choose edge conditions and shapes freely. Slices through 3D fields are smooth, and stress at a boundary between two materials shows its real value on both sides.
+
+- Examples page: a click on one of the large pictures and one press on Compute now lead to that picture in the workbench: the same study, field, bodies, view and colours, and it moves as the picture does. Each large picture is a saved plot of its model with a plain name.
+- A study that solves several physics shows its solver steps in the model tree, such as optical modes, mechanical modes and coupling rates of the GaAs microdisk. Each step opens its own settings, and the progress list has the same names.
+- New saved plots: the mechanical breathing mode of the GaAs microdisk and its light on the whole disk, the potential of the lithium niobate block, the current in the hot-arm actuator, the temperature under the dies of the package, and coil, egg, disk cavity and beam as whole bodies.
+- On a phone the picture opens by itself once a solve is done.
+- Animation: "Turn the view" swings the camera around any 3D picture. A link remembers what was playing.
+- 3D plots of a revolved cross-section can keep a camera and show only some of the bodies.
 - Play views: an "i" beside the title says what is modelled: sizes, every boundary condition with its present value, material, where the main number is read and what it is compared with. A condition under the pointer is marked in flat models. The conditions also stand beside their edges and can be switched off.
 - Heat-spreading plate: each edge can be held at a temperature, cooled by air or insulated, and a part of the bottom edge can be heated on its own, with both ends draggable. The heat through every edge is listed. Six settings to start from.
 - Cylindrical cavity: radius and height change independently. Modes have their names, the chosen one is followed when their order changes, and a chart shows all of them over the height. The full section is drawn.
@@ -13,6 +56,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Slices and isosurfaces of 3D fields follow the solution inside each cell, instead of going straight from corner to corner. Facets and star shapes are gone; creases that remain between cells belong to the mesh. The same holds for moving surfaces and for cut planes of datasets. "Smoothing r" in the colour settings now also acts in 3D, and "Raw values" shows the undivided cells.
 - Fixed: at the boundary between two materials, a stress or another value that jumps kept only the mean of both sides on 3D surfaces and slices. Both sides are now drawn with their own value, so the colour range of such plots can change.
 - Mode plots whose colour is a vector length written out, such as sqrt(u.x^2 + u.y^2 + u.z^2), can play one period, as the first choice of the animation bar. The colour follows the instant and is zero at the neutral position.
+- Fixed: a line plot opened before the first Compute of a study stays in view when the study is solved. The field took its place.
 
 ## 0.2.11 - 2026-12-28
 

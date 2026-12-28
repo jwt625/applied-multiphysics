@@ -24,7 +24,7 @@ const ctx = self as unknown as DedicatedWorkerGlobalScope;
 interface StudyDriver {
 	runStudy?: (prep: RunContext, o?: { progress?: RunContext['progress']; signal?: AbortSignal }) => Promise<Solution>;
 	studyReadiness?: (spec: Spec, studyId?: string, o?: { library?: unknown }) => { ready: boolean; reasons: string[]; order: string[] };
-	planStudy?: (spec: Spec, studyId?: string) => { groups: Array<{ ids: string[] }> };
+	solveSteps?: (spec: Spec, studyId?: string) => Array<{ id: string; label?: string }>;
 }
 const runs = new Map<string, AbortController>();
 
@@ -135,7 +135,8 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		stage = 'solve';
 		for (const n of prep.notes ?? []) progress('prepare', 1, n);
 		const { mod, pid } = ready[0]!;
-		progress('order', 0, orderMsg(drv?.planStudy ? drv.planStudy(parsed.spec, study!.id).groups.map((g) => g.ids) : ready.map((r) => [r.pid])));
+		const steps = drv?.solveSteps?.(parsed.spec, study!.id) ?? [];
+		progress('order', 0, steps.length ? orderMsg(steps.map((x) => x.id.split('+')), steps.map((x) => x.label)) : orderMsg(ready.map((r) => [r.pid])));
 		let sol;
 		try {
 			// all physics of the study in coupling order (one physics without couplings = the plain module run)

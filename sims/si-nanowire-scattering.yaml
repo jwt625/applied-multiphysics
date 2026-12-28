@@ -67,16 +67,24 @@ results:
     - {id: tbl_s, from: ev_s}
     - {id: tbl_sweep, from: ev_sweep}
   plots:
-    - id: Ez_total
+    - id: Ez_real
       type: plot2d
+      label: Total electric field, one moment
       data: sol_s
       items:
-        - {id: Ez_abs_surf, type: surface, expr: w.Ez_abs, unit: V/m}
+        - {id: Ez_re_surf, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
     - id: Ez_scattered
       type: plot2d
+      label: Scattered electric field, one moment
       data: sol_s
       items:
         - {id: Ez_sc_re_surf, type: surface, expr: w.Ez_sc_re, unit: V/m, colormap: balance}
+    - id: Ez_total
+      type: plot2d
+      label: Total electric field, magnitude
+      data: sol_s
+      items:
+        - {id: Ez_abs_surf, type: surface, expr: w.Ez_abs, unit: V/m}
     - id: width_spectrum
       type: plot1d
       items:

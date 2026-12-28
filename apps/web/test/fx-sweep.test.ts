@@ -64,4 +64,6 @@ test('a swept param keeps its unit, however the unit is written', () => {
 test('driven 3D waves are swept one point at a time, other models on several workers', () => {
 	const m = (dim: number, type: string, study: string) => ({ geometry: { dim }, physics: [{ id: 'p', type }], studies: [{ id: 's', type: study, physics: ['p'] }] });
 	assert.deepEqual([m(3, 'emw', 'frequency'), m(3, 'emw', 'eigen'), m(3, 'elastic', 'frequency'), m(2, 'emw-2d', 'frequency')].map((x) => onePointAtATime(x, 's')), [true, false, false, false]);
+	const cell = m(3, 'emw', 'eigen') as { physics: Array<Record<string, unknown>> }; cell.physics[0]!.bcs = [{ type: 'periodic' }];
+	assert.equal(onePointAtATime(cell, 's'), true);
 });

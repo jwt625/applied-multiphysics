@@ -126,11 +126,19 @@ results:
       type: plot3d
       data: sol_short
       steps: {values: [2.155], unit: GHz}
-      label: Coupled mode, strips shorted
-      view: {camera: {from: [-0.9, -0.92, 1], zoom: 2}}
+      label: "Motion: coupled mode, strips shorted, 2.155 GHz"
+      view: {camera: {from: [-0.9, -0.92, 1], zoom: 3.3, at: [0.5, 0.5, 0.48]}, axes: false}
       items:
         - {id: u_short_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
         - {id: u_short_def, type: deformation, expr: solid.u, scale: auto}
+    - id: V_short
+      type: plot3d
+      data: sol_short
+      steps: {values: [2.155], unit: GHz}
+      label: "Potential of the same mode, block cut open at half its length"
+      view: {camera: {from: [-0.45, -1, 0.55], zoom: 5, at: [0.5, 0.58, 0.45]}, base: none, show: ["dom:ln", "dom:strip_l", "dom:strip_r"], elements: {where: "fy > 0.5"}, axes: false}
+      items:
+        - {id: V_short_surf, type: surface, expr: es.V, unit: V}
     - id: u_driven
       type: plot3d
       data: sol_f
@@ -140,6 +148,65 @@ results:
       items:
         - {id: u_driven_surf, type: surface, expr: solid.normu, unit: pm}
         - {id: u_driven_def, type: deformation, expr: solid.u_re, scale: auto}
+    - id: u_open
+      type: plot3d
+      label: "Motion: coupled mode, strips open, 2.414 GHz"
+      data: sol_open
+      steps: {values: [2.414], unit: GHz}
+      view: {camera: {from: [-0.9, -0.92, 1], zoom: 3.3, at: [0.5, 0.5, 0.48]}, axes: false}
+      items:
+        - {id: u_open_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
+        - {id: u_open_def, type: deformation, expr: solid.u, scale: auto}
+    - id: V_open
+      type: plot3d
+      label: "Potential of the mode with open strips, block cut open"
+      data: sol_open
+      steps: {values: [2.414], unit: GHz}
+      view: {camera: {from: [-0.45, -1, 0.55], zoom: 5, at: [0.5, 0.58, 0.45]}, base: none, show: ["dom:ln", "dom:strip_l", "dom:strip_r"], elements: {where: "fy > 0.5"}, axes: false}
+      items:
+        - {id: V_open_surf, type: surface, expr: es_open.V, unit: V}
+    - id: u_cap
+      type: plot3d
+      label: "Motion with a capacitor between the strips, 2.315 GHz"
+      data: sol_cap
+      steps: {values: [2.315], unit: GHz}
+      view: {camera: {from: [-0.9, -0.92, 1], zoom: 3.3, at: [0.5, 0.5, 0.48]}, axes: false}
+      items:
+        - {id: u_cap_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
+        - {id: u_cap_def, type: deformation, expr: solid.u, scale: auto}
+    - id: V_cap
+      type: plot3d
+      label: "Potential with a capacitor between the strips, block cut open"
+      data: sol_cap
+      steps: {values: [2.315], unit: GHz}
+      view: {camera: {from: [-0.45, -1, 0.55], zoom: 5, at: [0.5, 0.58, 0.45]}, base: none, show: ["dom:ln", "dom:strip_l", "dom:strip_r"], elements: {where: "fy > 0.5"}, axes: false}
+      items:
+        - {id: V_cap_surf, type: surface, expr: es_cap.V, unit: V}
+    - id: u_ind
+      type: plot3d
+      label: "Motion with an inductor between the strips, 1.931 GHz"
+      data: sol_ind
+      steps: {values: [1.931], unit: GHz}
+      view: {camera: {from: [-0.9, -0.92, 1], zoom: 3.3, at: [0.5, 0.5, 0.48]}, axes: false}
+      items:
+        - {id: u_ind_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
+        - {id: u_ind_def, type: deformation, expr: solid.u, scale: auto}
+    - id: V_ind
+      type: plot3d
+      label: "Potential with an inductor between the strips, block cut open"
+      data: sol_ind
+      steps: {values: [1.931], unit: GHz}
+      view: {camera: {from: [-0.45, -1, 0.55], zoom: 5, at: [0.5, 0.58, 0.45]}, base: none, show: ["dom:ln", "dom:strip_l", "dom:strip_r"], elements: {where: "fy > 0.5"}, axes: false}
+      items:
+        - {id: V_ind_surf, type: surface, expr: es_ind.V, unit: V}
+    - id: V_driven
+      type: plot3d
+      label: "Potential at resonance, driven at 1 V, block cut open"
+      data: sol_f
+      steps: {values: [2.155], unit: GHz}
+      view: {camera: {from: [-0.45, -1, 0.55], zoom: 5, at: [0.5, 0.58, 0.45]}, base: none, show: ["dom:ln", "dom:strip_l", "dom:strip_r"], elements: {where: "fy > 0.5"}, axes: false}
+      items:
+        - {id: V_driven_surf, type: surface, expr: es.V_re, unit: V}
 provenance:
   values:
     params.w_x: {basis: user, date: 2026-12-27, note: "design value of the author"}

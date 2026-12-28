@@ -17,6 +17,8 @@ export interface BlockArnoldiOptions {
   firstCycleBasis?: number;
   /** called once at the first restart with the Ritz values; return true to stop there (switched = true) */
   onFirstRestart?: (mu: Complex[]) => boolean;
+  /** after each block: vectors applied so far, residual over the modulus of each wanted value, the values; largest modulus first */
+  onStep?: (vectors: number, ritzRes: number[], mu: Complex[]) => void;
 }
 export interface RitzVector { re: Float64Array; im: Float64Array | null }
 export interface BlockArnoldiResult {

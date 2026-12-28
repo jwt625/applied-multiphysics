@@ -25,6 +25,7 @@ import { StageTimer, makeSolution, checkAbort, attachMesh } from '../common/solu
 import { cellProps, optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from './ctx.ts';
 import { FRESH } from '@amp/spec/fresh';
 import { solveDriven, drivenReadiness } from './driven.ts';
+import { emCellReadiness, runEmCell } from './bloch.ts';
 import { solvedStudy } from '../studies.ts';
 import { C0, refTables, toHcurlMesh, type HcurlMesh } from './base.ts';
 export { C0, toHcurlMesh, type HcurlMesh } from './base.ts';
@@ -204,8 +205,9 @@ export function centroidFields(hm: HcurlMesh, order: 1 | 2, tetDofs: Int32Array,
  * affine) and averaged over the tets sharing the node. Tangential E is continuous, so the average is exact for it;
  * the normal component is averaged across material interfaces (a drawing projection, not a solution).
  * Returns 3 components per mesh node (H1P1 on tet4, H1P2 on tet10 node numbering).
+ * `element`: filled with the values before the average, 3 per (cell * nodes per cell + local node); NaN where masked.
  */
-export function nodalFields(hm: HcurlMesh, order: 1 | 2, tetDofs: Int32Array, x: Float64Array, useCurved: boolean, mask?: Uint8Array): Float64Array {
+export function nodalFields(hm: HcurlMesh, order: 1 | 2, tetDofs: Int32Array, x: Float64Array, useCurved: boolean, mask?: Uint8Array, element?: Float64Array): Float64Array {
   const B = ndBasis(order, 4) as unknown[][];
   const nb = B.length, nT = hm.nTets, nN = hm.nNodes;
   const gRef = Float64Array.from([-1, -1, -1, 1, 0, 0, 0, 1, 0, 0, 0, 1]);
@@ -222,7 +224,7 @@ export function nodalFields(hm: HcurlMesh, order: 1 | 2, tetDofs: Int32Array, x:
   }
   const acc = new Float64Array(3 * nN), cnt = new Float64Array(nN);
   for (let t = 0; t < nT; t++) {
-    if (mask && !mask[t]) continue;
+    if (mask && !mask[t]) { element?.fill(NaN, 3 * np * t, 3 * np * (t + 1)); continue; }
     const curved = useCurved && !!hm.geo10 && hm.curved[t] === 1;
     for (let q = 0; q < np; q++) {
       const J = [0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -246,6 +248,7 @@ export function nodalFields(hm: HcurlMesh, order: 1 | 2, tetDofs: Int32Array, x:
       }
       const node = q < 4 ? hm.tets[4 * t + q]! : hm.geo10![10 * t + q]!;
       acc[3 * node]! += r0; acc[3 * node + 1]! += r1; acc[3 * node + 2]! += r2; cnt[node]!++;
+      if (element) { const o = 3 * (np * t + q); element[o] = r0; element[o + 1] = r1; element[o + 2] = r2; }
     }
   }
   for (let n = 0; n < nN; n++) if (cnt[n]) for (let d = 0; d < 3; d++) acc[3 * n + d]! /= cnt[n]!;
@@ -547,6 +550,8 @@ export const emwModule: PhysicsModule = {
       // without a stated study: driven when every study of this physics is a frequency study
       const own = (spec.studies ?? []).filter((x) => !(x as { physics?: string[] }).physics?.length || (x as { physics?: string[] }).physics!.includes(physicsId)).map((x) => solvedStudy(spec, x));
       if (study ? solvedStudy(spec, study).type === 'frequency' : own.length > 0 && own.every((x) => x.type === 'frequency')) { const r = drivenReadiness(spec, physicsId); return { ready: r.length === 0, reasons: r }; }
+      const at = study ? solvedStudy(spec, study) : own[0];
+      if (at?.type === 'bands' || (p.bcs ?? []).some((b) => b.type === 'periodic')) { const r = emCellReadiness(spec, physicsId, at); return { ready: r.length === 0, reasons: r }; }
       const bad = (p.bcs ?? []).filter((b) => b.type !== 'pec' && b.type !== 'pmc');
       if (bad.length) reasons.push(`unsupported BC types: ${bad.map((b) => b.type).join(', ')} (eigen supports pec, pmc)`);
       if (spec.geometry && (spec.geometry as { dim?: number }).dim !== 3) reasons.push('emw needs a 3D geometry');
@@ -555,6 +560,7 @@ export const emwModule: PhysicsModule = {
   },
   async run(ctx: RunContext) {
     if (ctx.study.type === 'frequency') return solveDriven(ctx);
+    if (ctx.study.type === 'bands' || bcTypes(ctx.spec, ctx.physicsId).includes('periodic')) return runEmCell(ctx);
     const { mask, values } = cellProps(ctx, ['eps_r']);
     const mu = optionalCellProp(ctx, 'mu_r', mask);
     for (let c = 0; c < mu.length; c++) if (mask[c] && !Number.isFinite(mu[c]!)) throw new Error('material without mu_r: emw needs mu_r on every domain (no default)');

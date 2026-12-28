@@ -15,14 +15,14 @@ export const PHYSICS_STUDIES: Record<string, { name: string; solves: readonly st
   magnetostatics: { name: 'magnetic fields', solves: ['stationary', 'frequency'] },
   semiconductor: { name: 'a semiconductor', solves: ['stationary'] },
   'em-modes': { name: 'waveguide modes', solves: ['mode'] },
-  emw: { name: '3D electromagnetic waves', solves: ['frequency', 'eigen'] },
+  emw: { name: '3D electromagnetic waves', solves: ['frequency', 'eigen', 'bands'] },
   'emw-axisym': { name: 'axisymmetric electromagnetic waves', solves: ['eigen'] },
   'emw-2d': { name: '2D electromagnetic waves', solves: ['frequency', 'eigen', 'bands'] },
   acoustics: { name: 'acoustics', solves: ['frequency', 'eigen'] },
 };
 /** Two-way couplings solve their two physics as one system, with study types of their own. */
 export const COUPLING_STUDIES: Record<string, readonly string[]> = {
-  piezoelectric: ['stationary', 'eigen', 'frequency'],
+  piezoelectric: ['stationary', 'eigen', 'bands', 'frequency'],
   'acoustic-structure': ['eigen'],
   optomechanical: ['eigen'],
 };

@@ -5,7 +5,10 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
+import { parseYaml, resultsOf } from '@amp/spec';
+import { linkOf } from '../scripts/landing-view.ts';
 import { simHash } from '../scripts/preview-inputs.ts';
+import { decodeView, viewCodeOf } from '../src/lib/gfx/view-link.ts';
 import { BACK_MESHES, BANNER_MODELS } from '../src/lib/landing/banner-models.ts';
 import { heroPlace } from '../src/lib/landing/hero-layout.ts';
 import { decode, encode, outer } from '../src/lib/landing/mesh-lines.ts';
@@ -15,7 +18,7 @@ registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s
 const { CATEGORIES, LISTED_ENTRIES } = await import('../src/lib/library/catalog.ts');
 
 const at = (p: string) => new URL(p, import.meta.url);
-interface Made { poster: string; video?: string; seconds?: number }
+interface Made { poster: string; video?: string; seconds?: number; marks?: string[]; scale?: { unit: string }; range?: { min: number; max: number } }
 const M = JSON.parse(readFileSync(at('../src/lib/landing/banner.json'), 'utf8')) as { back: Record<string, { hash: string; poster: string; lines: string }>; models: Record<string, { hash: string; values: Array<{ label: string }>; media: Record<string, Made> }> };
 
 test('banner: every picture is there, made from the model file as it stands', () => {
@@ -29,6 +32,41 @@ test('banner: every picture is there, made from the model file as it stands', ()
 	for (const m of BACK_MESHES) {
 		assert.ok(![...BANNER_MODELS, ...HERO_MODELS].some((x) => x.id === m.id), `${m.id}: shown large and behind the banner`);
 		assert.equal(M.back[m.id]?.hash, simHash(readFileSync(at(`../../../sims/${m.id}.yaml`), 'utf8')), `${m.id}: the model changed, run scripts/banner-media.ts --part mesh --only ${m.id}`);
+	}
+});
+
+test('pictures: each is a saved plot of its model with a plain name, and its link opens exactly that', () => {
+	for (const m of [...BANNER_MODELS, ...HERO_MODELS]) {
+		const spec = parseYaml(readFileSync(at(`../../../sims/${m.id}.yaml`), 'utf8')).data as { studies: Array<{ id: string; type: string; settings?: { sweep?: Array<{ param: string; values?: unknown[] }> } }> };
+		const R = resultsOf(spec), study = (id: string) => spec.studies.find((s) => s.id === id);
+		assert.ok(study(m.study), `${m.id}: study ${m.study}`);
+		for (const v of m.values) assert.ok(study(v.study), `${m.id}: study ${v.study} of ${v.label}`);
+		assert.equal(new Set(m.media.map((x) => x.plot)).size, m.media.length, `${m.id}: two pictures of one plot`);
+		for (const x of m.media) {
+			const name = `${m.id} ${x.key}`, p = R.plots.find((q) => q.id === x.plot), made = M.models[m.id]!.media[x.key]!;
+			assert.ok(p && p.enabled !== false, `${name}: no plot ${x.plot}`);
+			assert.ok(p.type === 'plot2d' || p.type === 'plot3d', `${name}: ${p.type}`);
+			assert.ok(p.label && !/_/.test(p.label), `${name}: a name in plain words for ${x.plot}`);
+			let d = R.datasets.find((q) => q.id === p.data) as { type: string; data?: string } | undefined;
+			for (let k = 0; d && d.type !== 'solution' && k < 8; k++) d = R.datasets.find((q) => q.id === d!.data) as typeof d;
+			const st = d && study(d.data!);
+			assert.ok(st, `${name}: no study behind ${p.data}`);
+			// what moves: a period, the camera, or the points of the sweep behind the plot
+			const swept = /^sweep:(.+)$/.exec(x.anim ?? '')?.[1];
+			if (swept) assert.ok(st.settings?.sweep?.some((q) => q.param === swept), `${name}: ${st.id} does not sweep ${swept}`);
+			else assert.ok(x.anim === undefined || x.anim === 'harmonic' || x.anim === 'turn', `${name}: ${x.anim}`);
+			assert.equal(!!made.video, !!x.anim, `${name}: a loop moves, a still does not`);
+			assert.equal(!!made.marks, !!swept, name);
+			// the scale of the picture has the unit of the workbench; a mode has no absolute size
+			const unit = p.items[0]!.unit as string | undefined;
+			if (x.scale) assert.ok(made.scale && (made.scale.unit === '' || made.scale.unit === unit?.replace('^2', '\u00b2')), `${name}: ${made.scale?.unit}, the plot has ${unit}`);
+			assert.ok(made.scale || made.range, `${name}: no colour range, scripts/landing-links.ts compares it`);
+			const v = decodeView(viewCodeOf(new URL(linkOf(m, x), 'http://x').hash)!);
+			assert.deepEqual([v.mode, v.plot, v.anim], ['results', x.plot, x.anim], name);
+			assert.ok(Math.abs((v.phase ?? 0) - ((x.start ?? 0) * Math.PI) / 180) < 1e-5, name);
+			// nothing about the picture stands in the link that the model file does not say
+			assert.deepEqual(Object.keys(v).filter((k) => !['mode', 'plot', 'anim', 'phase'].includes(k)), [], name);
+		}
 	}
 });
 

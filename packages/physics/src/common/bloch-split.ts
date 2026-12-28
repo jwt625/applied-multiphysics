@@ -8,6 +8,9 @@
 // The result is the solution of the same reduced system, without the factor of a real matrix of twice the size.
 // Sigma comes from one L D L^T of the whole cell with F last. The signs of its pivots and of the reduced Sigma also count
 // the eigenvalues below any shift (E. V. Haynsworth, Linear Algebra Appl. 1, 73 (1968)): the check that no mode is missing.
+// A piezoelectric cell (lane solids-a, 2026-12-28) has potentials without mass, whose block is negative definite. Below the
+// spectrum the matrix is then quasi-definite, and so are its inside and Sigma: L D L^T without a change of order exists for
+// each (R. J. Vanderbei, SIAM J. Optim. 5, 100 (1995)). The potentials are taken off the count.
 
 import { FRESH } from '@amp/spec/fresh';
 import { analyze, SparseCholesky, type SymbolicAnalysis } from '@amp/core/la/sparse';
@@ -34,6 +37,42 @@ function denseCholesky(A: Float64Array, n: number): boolean {
 function denseSolve(L: Float64Array, n: number, x: Float64Array): void {
   for (let i = 0; i < n; i++) { let s = x[i]!; for (let k = 0; k < i; k++) s -= L[i * n + k]! * x[k]!; x[i] = s / L[i * n + i]!; }
   for (let i = n - 1; i >= 0; i--) { const t = x[i]! / L[i * n + i]!; x[i] = t; for (let k = 0; k < i; k++) x[k]! -= L[i * n + k]! * t; }
+}
+
+/** L D L^T of a dense symmetric quasi-definite matrix (row-major, n x n), in place: unit L below, D on the diagonal. */
+function denseLdlt(A: Float64Array, n: number): boolean {
+  const w = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = i * n;
+    for (let j = 0; j < i; j++) { let s = A[a + j]!; const b = j * n; for (let k = 0; k < j; k++) s -= w[k]! * A[b + k]!; w[j] = s; }
+    let d = A[a + i]!;
+    for (let j = 0; j < i; j++) { const l = w[j]! / A[j * n + j]!; d -= l * w[j]!; A[a + j] = l; }
+    if (!d || !Number.isFinite(d)) return false;
+    A[a + i] = d;
+  }
+  return true;
+}
+function denseLdltSolve(L: Float64Array, n: number, x: Float64Array): void {
+  for (let i = 0; i < n; i++) { let s = x[i]!; for (let k = 0; k < i; k++) s -= L[i * n + k]! * x[k]!; x[i] = s; }
+  for (let i = 0; i < n; i++) x[i]! /= L[i * n + i]!;
+  for (let i = n - 1; i >= 0; i--) { const t = x[i]!; for (let k = 0; k < i; k++) x[k]! -= L[i * n + k]! * t; }
+}
+
+/** Factor of the inside: `solveMany` takes and gives lists of vectors. */
+interface Inner { factor(v: Float64Array): boolean; solveMany(b: Float64Array[], out: Float64Array[]): Float64Array[]; perm: Int32Array; nnzL: number }
+function quasiInner(own: Csr): Inner {
+  const sym = analyze(own), f = new SupernodalLDLT(sym);
+  let b = new Float64Array(0), x = b;
+  return {
+    perm: sym.perm, nnzL: Number(sym.nnzL),
+    factor: (v) => { const r = f.factor(v, { ...FRESH, pivotTol: INERTIA_PIVOT }); return r.ok && !r.nPerturbed; },
+    solveMany: (bs, outs) => {
+      const n = own.n, m = bs.length;
+      if (b.length !== n * m) { b = new Float64Array(n * m); x = new Float64Array(n * m); }
+      bs.forEach((v, c) => b.set(v, c * n)); f.solveMany(b, m, x); outs.forEach((v, c) => v.set(x.subarray(c * n, (c + 1) * n)));
+      return outs;
+    },
+  };
 }
 
 /** Number of negative eigenvalues of the Hermitian matrix Sr + j Si (row-major, n x n, destroyed), by L D L^H with the largest diagonal entry as pivot; null when no safe pivot is left. */
@@ -76,7 +115,9 @@ export class SideSplit {
   private readonly cell: SupernodalLDLT;
   /** values of the inside */
   private readonly inVal: Float64Array;
-  private readonly chol: SparseCholesky;
+  private readonly chol: Inner | SparseCholesky;
+  /** potentials of a piezoelectric cell: inside, and in all; null: a positive definite matrix */
+  private readonly minus: { inner: number; all: number } | null;
   /** pattern of the inner unknowns, then those on the sides; `src`: place of each entry in the full pattern */
   private readonly both: Csr;
   private readonly src: Int32Array;
@@ -86,13 +127,14 @@ export class SideSplit {
   static sides(red: BlochReduction): number { let n = 0; for (const c of SideSplit.members(red)) if (c > 1) n += c; return n; }
   private static members(red: BlochReduction): Int32Array { const c = new Int32Array(red.n); for (const r of red.red) if (r >= 0) c[r]!++; return c; }
 
-  /** `A`: values of the shifted matrix on the pattern before the reduction; positive definite. */
-  constructor(red: BlochReduction, full: Csr, A: Float64Array) {
+  /** `A`: values of the shifted matrix on the pattern before the reduction; positive definite, or quasi-definite with the reduced unknowns `minus` as its negative part. */
+  constructor(red: BlochReduction, full: Csr, A: Float64Array, minus?: Uint8Array) {
     this.red = red;
     const N = full.n, count = SideSplit.members(red), at = new Int32Array(red.n).fill(-1);
     const inner: number[] = [], side: number[] = [];
     for (let r = 0; r < red.n; r++) { if (count[r] === 1) { at[r] = inner.length; inner.push(r); } else { at[r] = side.length; side.push(r); } }
     this.inner = Int32Array.from(inner); this.sideRed = Int32Array.from(side);
+    this.minus = minus ? { ...FRESH, inner: inner.filter((q) => minus[q]).length, all: minus.reduce((t, v) => t + v, 0) } : null;
     const nI = inner.length, place = new Int32Array(N).fill(-1), fr: number[] = [], fn: number[] = [], who: number[] = inner.map((r) => red.at[r]!);
     for (let i = 0; i < N; i++) { const r = red.red[i]!; if (r < 0) continue; if (count[r]! > 1) { place[i] = nI + fr.length; fr.push(at[r]!); fn.push(Math.floor(i / red.nComp)); who.push(i); } else place[i] = at[r]!; }
     this.faceRed = Int32Array.from(fr); this.faceNode = Int32Array.from(fn);
@@ -116,7 +158,7 @@ export class SideSplit {
     for (let i = 0; i < nI; i++) { let a = ptr[i]!, b = pf[i]!; for (let q = P.rowptr[i]!; q < P.rowptr[i + 1]!; q++) { const c = P.colidx[q]!; if (c < nI) col[a++] = c; else cf[b++] = c - nI; } }
     this.IF = { ptr: pf, col: cf, val: vf };
     const own: Csr = { ...FRESH, n: nI, rowptr: ptr, colidx: col, nnz: col.length };
-    this.chol = new SparseCholesky(own); this.inVal = new Float64Array(col.length);
+    this.chol = minus ? quasiInner(own) : new SparseCholesky(own); this.inVal = new Float64Array(col.length);
     this.nnzL = Number(this.chol.nnzL);
     const order = new Int32Array(n);
     order.set(this.chol.perm);
@@ -126,12 +168,12 @@ export class SideSplit {
     this.shift(A);
   }
 
-  /** Takes another shifted matrix, positive definite, on the same pattern; solvers made before are void. */
+  /** Takes another shifted matrix, definite in the same way, on the same pattern; solvers made before are void. */
   shift(A: Float64Array): void {
     const nI = this.inner.length, P = this.both, { val } = this.IF;
     for (let i = 0, a = 0, b = 0; i < nI; i++) for (let q = P.rowptr[i]!; q < P.rowptr[i + 1]!; q++) { const v = A[this.src[q]!]!; if (P.colidx[q]! < nI) this.inVal[a++] = v; else val[b++] = v; }
     const c = this.chol.factor(this.inVal) ? this.condensed(A) : null;
-    if (!c || c.negatives) throw new Error('periodic cell: the shifted matrix is not positive definite');
+    if (!c || c.negatives !== (this.minus?.inner ?? 0)) throw new Error(`periodic cell: the shifted matrix is not ${this.minus ? 'quasi-definite' : 'positive definite'}`);
     this.sigma = c.sigma;
   }
 
@@ -173,7 +215,7 @@ export class SideSplit {
       for (let g = 0; g < nF; g++) { const v = c.sigma[f * nF + g]!, x = p.re[faceNode[g]!]!, y = p.im[faceNode[g]!]!, s = faceRed[g]!; Sr[r * nR + s]! += v * (a * x + b * y); Si[r * nR + s]! += v * (a * y - b * x); }
     }
     const k = hermitianNegatives(Sr, Si, nR);
-    return k === null ? null : c.negatives + k;
+    return k === null ? null : c.negatives + k - (this.minus?.all ?? 0);
   }
 
   /** The solver at the phases `p` (per node). */
@@ -189,7 +231,8 @@ export class SideSplit {
         S[r * d + s]! += re; S[(nR + r) * d + nR + s]! += re; S[r * d + nR + s]! -= im; S[(nR + r) * d + s]! += im;
       }
     }
-    if (!denseCholesky(S, d)) throw new Error('periodic cell: the shifted matrix of the sides is not positive definite');
+    const quasi = !!this.minus, solveSide = quasi ? denseLdltSolve : denseSolve;
+    if (!(quasi ? denseLdlt : denseCholesky)(S, d)) throw new Error('periodic cell: the shifted matrix of the sides is not definite');
     // work vectors, kept from call to call: thousands of solves would otherwise leave them to the garbage collection
     const room = (k: number, size: number): ((m: number) => Float64Array[]) => { const list: Float64Array[] = []; return (m) => { while (list.length < k * m) list.push(new Float64Array(size)); return list.slice(0, k * m); }; };
     const right = room(2, nI), first = room(2, nI), third = room(2, nI);
@@ -204,7 +247,7 @@ export class SideSplit {
         for (let i = 0; i < nI; i++) for (let q = IF.ptr[i]!; q < IF.ptr[i + 1]!; q++) { const f = IF.col[q]!, v = IF.val[q]!; tr[f]! += v * yr[i]!; ti[f]! += v * yi[i]!; }
         for (let r = 0; r < nR; r++) { x[r] = b[o + sideRed[r]!]!; x[nR + r] = b[o + n + sideRed[r]!]!; }
         for (let f = 0; f < nF; f++) { const r = faceRed[f]!, a = p.re[faceNode[f]!]!, e = p.im[faceNode[f]!]!; x[r]! -= a * tr[f]! + e * ti[f]!; x[nR + r]! -= a * ti[f]! - e * tr[f]!; }
-        denseSolve(S, d, x);
+        solveSide(S, d, x);
         for (let r = 0; r < nR; r++) { out[o + sideRed[r]!] = x[r]!; out[o + n + sideRed[r]!] = x[nR + r]!; }
         for (let f = 0; f < nF; f++) { const r = faceRed[f]!, a = p.re[faceNode[f]!]!, e = p.im[faceNode[f]!]!; tr[f] = a * x[r]! - e * x[nR + r]!; ti[f] = a * x[nR + r]! + e * x[r]!; }
         const zr = rhs[2 * c]!, zi = rhs[2 * c + 1]!;

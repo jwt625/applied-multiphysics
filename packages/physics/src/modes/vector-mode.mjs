@@ -39,6 +39,7 @@ import { triangleGeometry } from '@amp/core/fem/tri';
 import { TRI_Q4 } from '@amp/core/fem/quadrature';
 import { FRESH } from '@amp/spec/fresh';
 import { completeSearch } from '../common/count.ts';
+import { AGAIN, modeSearch } from '../common/convergence.ts';
 import { INERTIA_PIVOT, steady } from '../common/eigen.ts';
 
 const Q4 = TRI_Q4;
@@ -786,6 +787,9 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
   const maxBasis = opts.maxBasis ?? Math.max(20, 3 * numModes + 8);
   const X0 = opts.warm?.X && opts.warm.n === n ? opts.warm.X : null;
   const arOpts = { nWant: numModes, blockSize, maxBasis, tol, maxRestarts: opts.maxRestarts ?? 30, seed: 20261014, realOnly: true };
+  const record = (note) => { const r = modeSearch({ ...FRESH, modes: numModes, tol, note }); return r && { r, onStep: (n, res) => r.step(n, res) }; };
+  const rec = record();
+  if (rec) arOpts.onStep = rec.onStep;
   let ar;
   let adaptive = null;
   if (!warmShift && opts.nTarget == null && opts.adaptiveShift !== false && !X0) {
@@ -819,9 +823,11 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
         }
         adaptive.rejectedNTarget.push(nNew);
       }
+      rec?.r.resume();
       ar = blockArnoldi(n, op, { ...arOpts, X0: ar1.vecs.map((v) => v.re) });
     }
   } else ar = blockArnoldi(n, op, { ...arOpts, X0 });
+  rec?.r.end(ar.converged);
   // Is a mode missing? Modes of equal index (a square guide, two equal guides) can lack one: a search with one start
   // vector meets each value once, and rounding splits a double value into a complex pair. The eigenvalues above a level
   // t > 0 are counted by the negative pivots of A' + t B' less N_z; lambda = -theta. Values at theta <= 0 (modes that do
@@ -849,7 +855,10 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
     },
     again: (k, lacking, more) => {
       const wide = Math.min(16, blockSize + Math.max(k, lacking)), nWant = numModes + more;
-      return blockArnoldi(n, op, { ...arOpts, nWant, X0: null, blockSize: wide, pairs: true, maxBasis: Math.max(maxBasis, 3 * nWant + 6 * wide), seed: arOpts.seed + k });
+      const again = record(AGAIN);
+      const a = blockArnoldi(n, op, { ...arOpts, ...(again && { onStep: again.onStep }), nWant, X0: null, blockSize: wide, pairs: true, maxBasis: Math.max(maxBasis, 3 * nWant + 6 * wide), seed: arOpts.seed + k });
+      again?.r.end(a.converged);
+      return a;
     },
   });
   ar = { ...result, vecs: result.vecs.slice(0, numModes), ritzRes: result.ritzRes.slice(0, numModes) };   // in order of their distance to the shift
@@ -898,7 +907,7 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
   if (modesAboveShift !== 0) warnings.push(`inertia: ${modesAboveShift} eigenvalue(s) above the shift n_target = ${nTarget}; modes with n_eff > n_target may be missing`);
   if (fr.nPerturbed) warnings.push(`LDL^T: ${fr.nPerturbed} static pivot perturbation(s); solves used iterative refinement; inertia count at the shift is not reliable`);
   if (check && !check.reliable) warnings.push(`inertia check at n = ${check.nCheckUsed}: ${check.nPerturbed} static pivot perturbation(s); eigenvaluesAbove is not reliable`);
-  if (!ar.converged) warnings.push('Arnoldi did not reach the requested tolerance; see ritzResidual per mode');
+  if (!ar.converged) warnings.push(unsettled(ar, tol));
   if (mt.ngValid === false) warnings.push('epsDelta without epsDeltaGroup: ng is not defined for this perturbed solve (NaN)');
   return finishResult({ model, k0, lambdaUm, nTarget, sigma, modes, ar, solves, warnings, staticPivots: fr.nPerturbed,
     inertia: { negativePivots: fr.nNeg, zDofs: model.dof.nZDof, eigenvaluesAboveShift: modesAboveShift, reliable: fr.nPerturbed === 0, check },
@@ -906,6 +915,9 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
     complete, shift: { nTarget, source: warmShift ? (shiftFallback ? 'warm_rejected_default' : 'warm') : opts.nTarget != null ? 'user' : adaptive?.accepted ? 'adaptive' : 'default', adaptive, factorizations: nFactor },
     warm: { X: raw.map((m) => m.xr), n, neffMax: modes.length ? Math.max(...modes.map((m) => m.neff)) : null } });
 }
+
+/** Text for a search that ended above its tolerance. */
+const unsettled = (ar, tol) => `the search for modes ended at a residual of ${Math.max(...ar.ritzRes).toExponential(0)}, above its tolerance of ${tol}. The modes farthest from the search index may be inexact; ask for fewer modes or set the search index closer to the wanted one`;
 
 /**
  * Lossy (complex-symmetric) solve: K = (A_r + j A_i) + sigma (B_r + j B_i) factorised by ComplexLDLT; block Arnoldi on
@@ -957,7 +969,11 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
   const maxBasis = opts.maxBasis ?? Math.max(30, 8 * nCand + 10);
   // the realified operator carries each eigenvalue of C together with eigenvalues of conj(C): ask for twice the
   // modes, recover the physical pairs, remove duplicates, keep numModes
-  const ar = blockArnoldi(2 * n, op, { nWant: 2 * nCand, blockSize, maxBasis, tol, X0: null, maxRestarts: opts.maxRestarts ?? 30, seed: 20261015, realOnly: false });
+  // a real value of the realified operator comes twice, a complex one once with its conjugate left out
+  const rec = modeSearch({ ...FRESH, modes: numModes, tol });
+  const onStep = rec && ((k, res, mu) => { const one = []; for (let i = 0; i < res.length; i++) one.push(mu[i].im === 0 && i + 1 < res.length && mu[i + 1].im === 0 ? Math.max(res[i], res[++i]) : res[i]); rec.step(k, one); });
+  const ar = blockArnoldi(2 * n, op, { ...(onStep && { onStep }), nWant: 2 * nCand, blockSize, maxBasis, tol, X0: null, maxRestarts: opts.maxRestarts ?? 30, seed: 20261015, realOnly: false });
+  rec?.end(ar.converged);
   const physical = ({ re, im }, ritzResidual) => {
     const imv = im ?? new Float64Array(2 * n);
     const pr = new Float64Array(n), pi = new Float64Array(n), mr = new Float64Array(n), mi = new Float64Array(n);
@@ -1045,7 +1061,7 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
   const tPost = performance.now();
   const warnings = [];
   if (fr.nPerturbed) warnings.push(`complex LDL^T: ${fr.nPerturbed} static pivot perturbation(s); solves used iterative refinement`);
-  if (!ar.converged) warnings.push('Arnoldi did not reach the requested tolerance; see ritzResidual per mode');
+  if (!ar.converged) warnings.push(unsettled(ar, tol));
   if (mt.ngValid === false) warnings.push('epsDelta without epsDeltaGroup: ng is not defined for this perturbed solve (NaN)');
   if (mt.pairs.nSppMax > nTarget) warnings.push(`n_target = ${nTarget} lies below the planar surface-plasmon index ${mt.pairs.nSppMax} of a metal/dielectric pair in the window; plasmonic modes above the shift may be missing from the returned set`);
   const above = modes.filter((m) => m.neff > nTarget);

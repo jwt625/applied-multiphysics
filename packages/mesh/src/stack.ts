@@ -12,10 +12,12 @@
 import { type Curve, type Mesh, type Stack, capKey, point, project, detmath, selectIndices } from '@amp/geom';
 import { mesh2d, type MeshOptions2D } from './mesh2d.ts';
 import { subdivideInterval, splitPrism, splitQuad } from './layered.mjs';
+import { leanShifts } from './lean.ts';
 import { pairPeriodicNodes } from './periodic.ts';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, tetMinDihedralDeg } from './quality.ts';
 import type { Projector } from './refine.ts';
+import { Warp } from './levelmap.ts';
 
 export interface StackMeshOptions {
   mesh2d?: MeshOptions2D;
@@ -95,8 +97,11 @@ const layerDomains = (L: Stack['layers'][number]) => [...new Set((L.sketch?.enti
  * than tall (a thin layer under coarse in-plane cells), taller than wide (in-plane cells refined below the layer's z
  * cells, also by refinement meant for another layer: the 2D mesh is shared by every layer), or a thin 2D triangle.
  */
+/** Model axis of sketch x, sketch y and the stack: a turn without mirroring. */
+export const axesOf = (st: Pick<Stack, 'axis'>): readonly [number, number, number] => (st.axis === 'x' ? [1, 2, 0] : st.axis === 'y' ? [2, 0, 1] : [0, 1, 2]);
+
 function flatLayerWarnings(st: Stack, m: Mesh): string[] {
-  const npe = m.cells.type === 'tet10' ? 10 : 4, C = m.cells.conn, D = m.cells.domain, X = m.nodes;
+  const npe = m.cells.type === 'tet10' ? 10 : 4, C = m.cells.conn, D = m.cells.domain, X = m.nodes, [ia, ib, ic] = axesOf(st);
   const worst = st.layers.map(() => ({ deg: Infinity, c: -1 }));
   const one = new Int32Array(4), buf = new Float64Array(24);
   for (let c = 0; c < D.length; c++) {
@@ -113,7 +118,7 @@ function flatLayerWarnings(st: Stack, m: Mesh): string[] {
     const xy: Array<[number, number]> = [];
     let z0 = Infinity, z1 = -Infinity;
     for (let a = 0; a < 4; a++) {
-      const v = C[npe * c + a]!, x = X[3 * v]!, y = X[3 * v + 1]!, z = X[3 * v + 2]!;
+      const v = C[npe * c + a]!, x = X[3 * v + ia]!, y = X[3 * v + ib]!, z = X[3 * v + ic]!;
       z0 = Math.min(z0, z); z1 = Math.max(z1, z);
       if (!xy.some((p) => p[0] === x && p[1] === y)) xy.push([x, y]);
     }
@@ -215,13 +220,36 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   }
   layerStart.push(zs.length - 1);
   const nP = zs.length;
-  const gx = (g: number) => X2[2 * (g % N)]!, gy = (g: number) => X2[2 * (g % N) + 1]!, gz = (g: number) => zs[Math.floor(g / N)]!;
+  // leaning walls: movement of the 2D nodes at every z plane, linear between the planes of a layer
+  const moved = st.lean ? leanShifts(st, m2, N) : null;
+  const shift: Array<Float64Array | null> | null = moved && zs.map((z, p) => {
+    let k = 0;
+    while (k < nL - 1 && layerStart[k + 1]! <= p) k++;
+    const a = moved[k]!, b = moved[k + 1]!, L = st.layers[k]!, t = p === layerStart[k] ? 0 : p === layerStart[k + 1] ? 1 : (z - L.z[0]) / (L.z[1] - L.z[0]);
+    if (t === 0 || t === 1) return t ? b : a;
+    return a || b ? X2.map((_, i) => (1 - t) * (a ? a[i]! : 0) + t * (b ? b[i]! : 0)) : null;
+  });
+  // the nodes of a level map are moved after meshing (levelmap.ts)
+  const warp = st.maps?.length ? new Warp(st, st.maps) : null;
+  if (warp && moved) throw new Error(`mesh: stack ${st.id}: level maps and sloped walls cannot be combined`);
+  if (warp && o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a level map (extrude map) and periodic sides cannot be combined`);
+  if (st.axis && o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a stack along ${st.axis} and periodic sides cannot be combined; stack along z`);
+  warp?.checkKinks(X2, tri, (t, k) => st.dom3[TD[t]! * nL + k]! >= 0);
+  const layerOf = (p: number): number => { let k = nL - 1; while (k > 0 && layerStart[k]! > p) k--; return k; };
+  const gx = (g: number) => X2[2 * (g % N)]! + (shift?.[Math.floor(g / N)]?.[2 * (g % N)] ?? 0), gy = (g: number) => X2[2 * (g % N) + 1]! + (shift?.[Math.floor(g / N)]?.[2 * (g % N) + 1] ?? 0), gz = (g: number) => zs[Math.floor(g / N)]!;
   const vol = (a: number, b: number, c: number, d: number) => {
     const ux = gx(b) - gx(a), uy = gy(b) - gy(a), uz = gz(b) - gz(a);
     const vx = gx(c) - gx(a), vy = gy(c) - gy(a), vz = gz(c) - gz(a);
     const wx = gx(d) - gx(a), wy = gy(d) - gy(a), wz = gz(d) - gz(a);
     return ux * (vy * wz - vz * wy) - uy * (vx * wz - vz * wx) + uz * (vx * wy - vy * wx);
   };
+  // a prism that turns over: the walls have moved through each other
+  if (shift) for (let k = 0; k < nL; k++) for (let t = 0; t < nT; t++) {
+    if (st.dom3[TD[t]! * nL + k]! < 0) continue;
+    const [a, b, c] = [tri[3 * t]!, tri[3 * t + 1]!, tri[3 * t + 2]!], at = (p: number) => { const o = N * p; return (gx(b + o) - gx(a + o)) * (gy(c + o) - gy(a + o)) - (gx(c + o) - gx(a + o)) * (gy(b + o) - gy(a + o)); };
+    const whole = (X2[2 * b]! - X2[2 * a]!) * (X2[2 * c + 1]! - X2[2 * a + 1]!) - (X2[2 * c]! - X2[2 * a]!) * (X2[2 * b + 1]! - X2[2 * a + 1]!);
+    for (let p = layerStart[k]!; p <= layerStart[k + 1]!; p++) if (!(at(p) > 1e-3 * whole)) throw new Error(`mesh: stack ${st.id}: the leaning walls of layer '${st.layers[k]!.id}' or of a layer beside it cross each other or another wall near (${Number(gx(a + N * p).toPrecision(4))}, ${Number(gy(a + N * p).toPrecision(4))}, ${Number(zs[p]!.toPrecision(4))}) m; use a smaller angle, a thinner layer or more room between the walls`);
+  }
   // cells (global ids before compaction)
   const used = new Uint8Array(N * nP);
   const conn: number[] = [], dom: number[] = [];
@@ -259,7 +287,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   for (let t = 0; t < nT; t++) for (const [i, j] of TRI_E) dirTri.set(tri[3 * t + i]! * N + tri[3 * t + j]!, t);
   const fnpe2 = order === 2 ? 3 : 2;
   const FS = m2.facets.conn, FB = m2.facets.boundary;
-  const sideCurves = new Map<number, Curve[]>();
+  const sideCurves = new Map<number, Array<{ curve: Curve; /** leaning: growth of the radius per height, from z0 */ grow?: number; z0?: number }>>();
   const tmp: number[] = [];
   for (let s = 0; s < FB.length; s++) {
     const a = FS[fnpe2 * s]!, b = FS[fnpe2 * s + 1]!, bo = FB[s]!;
@@ -283,12 +311,13 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
     }
   }
   // exact curves of the curved walls (projector)
-  for (const e of ov.edges) {
+  for (const [i, e] of ov.edges.entries()) {
     if (e.curve.kind === 'line') continue;
     for (let k = 0; k < nL; k++) {
       const b2 = st.bndSrc[e.boundary * nL + k]!;
       const si = b2 >= 0 ? st.sideIndex[st.sideOff[k]! + b2]! : -1;
-      if (si >= 0 && sideCurves.has(si)) sideCurves.get(si)!.push(e.curve);
+      const t = st.lean?.[i * nL + k] ?? 0, L = st.layers[k]!, c = e.curve;
+      if (si >= 0 && sideCurves.has(si)) sideCurves.get(si)!.push(t && c.kind === 'arc' ? { curve: c, grow: (c.a1 > c.a0 ? -t : t) * (L.drawn === 'bottom' ? 1 : -1), z0: L.drawn === 'bottom' ? L.z[0] : L.z[1] } : { curve: c });
     }
   }
   // compaction (monotone: keeps the min-index diagonals) and P2 mid nodes
@@ -297,6 +326,14 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   for (let g = 0; g < used.length; g++) if (used[g]) map[g] = nv++;
   const coords: number[] = new Array(3 * nv);
   for (let g = 0; g < used.length; g++) if (map[g]! >= 0) { const i = map[g]!; coords[3 * i] = gx(g); coords[3 * i + 1] = gy(g); coords[3 * i + 2] = gz(g); }
+  if (warp) {
+    for (let g = 0; g < used.length; g++) if (map[g]! >= 0) warp.at(gx(g), gy(g), gz(g), layerOf(Math.floor(g / N))).forEach((v, d) => { coords[3 * map[g]! + d] = v; });
+    for (let c = 0; c < dom.length; c++) {
+      const v = [0, 1, 2, 3].map((i) => 3 * map[conn[4 * c + i]!]!), e = (i: number, d: number) => coords[v[i]! + d]! - coords[v[0]! + d]!;
+      const V = e(1, 0) * (e(2, 1) * e(3, 2) - e(2, 2) * e(3, 1)) - e(1, 1) * (e(2, 0) * e(3, 2) - e(2, 2) * e(3, 0)) + e(1, 2) * (e(2, 0) * e(3, 1) - e(2, 1) * e(3, 0));
+      if (!(V > 0)) warp.fail(st.domInfo[dom[c]!]!.layer, [0, 1, 2].map((d) => v.reduce((s, i) => s + coords[i + d]! / 4, 0)));
+    }
+  }
   let C: Int32Array, FC: Int32Array;
   if (order === 1) {
     C = Int32Array.from(conn, (g) => map[g]!);
@@ -308,6 +345,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       mid2.set(a < b ? a * N + b : b * N + a, T[6 * t + 3 + e]!);
     }
     const mids = new Map<string, number>();
+    const off = (v: number, p: number, i: 0 | 1) => shift?.[p]?.[2 * v + i] ?? 0;
     const mid = (u: number, w: number) => {
       const key = u < w ? `${u},${w}` : `${w},${u}`;
       let id = mids.get(key);
@@ -319,9 +357,23 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
         const m = mid2.get(v1 < v2 ? v1 * N + v2 : v2 * N + v1);
         if (m === undefined) throw new Error('mesh: stack P2 lift: 3D edge without a 2D edge');
         x = X2[2 * m]!; y = X2[2 * m + 1]!;
+        const pu = Math.floor(u / N), pw = Math.floor(w / N);
+        if (shift && (shift[pu] || shift[pw])) {
+          // a straight side stays straight; a side on a circle takes the mean of its places at the two planes
+          const sx = 0.5 * (X2[2 * v1]! + X2[2 * v2]!), sy = 0.5 * (X2[2 * v1 + 1]! + X2[2 * v2 + 1]!), len = detmath.hyp2(X2[2 * v1]! - X2[2 * v2]!, X2[2 * v1 + 1]! - X2[2 * v2 + 1]!);
+          if (detmath.hyp2(x - sx, y - sy) > 1e-9 * len) { x += 0.5 * (off(m, pu, 0) + off(m, pw, 0)); y += 0.5 * (off(m, pu, 1) + off(m, pw, 1)); }
+          else { x = 0.5 * (gx(u) + gx(w)); y = 0.5 * (gy(u) + gy(w)); }
+        }
       }
+      if (v1 === v2 && shift) { x = 0.5 * (gx(u) + gx(w)); y = 0.5 * (gy(u) + gy(w)); }
       id = coords.length / 3;
-      coords.push(x, y, 0.5 * (gz(u) + gz(w)));
+      const z = 0.5 * (gz(u) + gz(w));
+      if (!warp) coords.push(x, y, z);
+      else {
+        // straight edges stay straight, the bulge of a curved one moves along
+        const ax = 0.5 * (gx(u) + gx(w)), ay = 0.5 * (gy(u) + gy(w)), k = layerOf(Math.min(Math.floor(u / N), Math.floor(w / N))), P = warp.at(x, y, z, k), A = warp.at(ax, ay, z, k);
+        for (let d = 0; d < 3; d++) coords.push(0.5 * (coords[3 * map[u]! + d]! + coords[3 * map[w]! + d]!) + (x === ax && y === ay ? 0 : P[d]! - A[d]!));
+      }
       mids.set(key, id);
       return id;
     };
@@ -345,7 +397,9 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       });
     }
   }
-  const nodes = Float64Array.from(coords);
+  // a stack along x or y: the finished body is turned, which moves no cell against another
+  const nodes = Float64Array.from(coords), ax = axesOf(st);
+  if (st.axis) for (let i = 0; i < coords.length; i++) nodes[i - (i % 3) + ax[i % 3]!] = coords[i]!;
   const D = Int32Array.from(dom), FBo = Int32Array.from(fb);
   const mesh: Mesh = {
     dim: 3, nodes, cells: { type: order === 2 ? 'tet10' : 'tet4', conn: C, domain: D },
@@ -363,6 +417,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       return v2 === undefined ? -1 : map[v2 + N * layerStart[plane]!]!;
     });
   }
+  if (st.axis) mesh.stackAxis = ax[2] as 0 | 1;
   mesh.quality = stackQuality(mesh);
   const md = mesh.quality.minDihedralDeg;
   const flat = md !== undefined && md < FLAT_TET_DEG ? flatLayerWarnings(st, mesh) : [];
@@ -374,18 +429,20 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   };
   // projector for nested refinement: nodes on a curved wall onto its exact 2D curve (z kept)
   const pq: [number, number] = [0, 0];
-  projectors.set(mesh, (b, p) => {
+  if (!warp) projectors.set(mesh, (b, p) => {
     const cs = sideCurves.get(b);
     if (!cs?.length) return;
-    pq[0] = p[0]!; pq[1] = p[1]!;
-    let best = Infinity, bx = p[0]!, by = p[1]!;
-    for (const cv of cs)
+    pq[0] = p[ax[0]]!; pq[1] = p[ax[1]]!;
+    let best = Infinity, bx = pq[0], by = pq[1];
+    for (const { curve, grow, z0 } of cs) {
+      const cv: Curve = grow && curve.kind === 'arc' ? { ...curve, r: curve.r + grow * (p[ax[2]]! - z0!) } : curve;
       for (const g of [0, 0.25, 0.5, 0.75, 1]) {
         const q = point(cv, project(cv, pq, g));
         const d = detmath.hyp2(q[0] - pq[0], q[1] - pq[1]);
         if (d < best) { best = d; bx = q[0]; by = q[1]; }
       }
-    p[0] = bx; p[1] = by;
+    }
+    p[ax[0]] = bx; p[ax[1]] = by;
   });
   return mesh;
 }

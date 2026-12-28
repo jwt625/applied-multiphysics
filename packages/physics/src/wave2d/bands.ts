@@ -53,23 +53,24 @@ function inertiaBelow(pat: Csr, K: Float64Array, M: Float64Array, theta: number)
  * at a point inside the first gap after the wanted ones must equal the number of computed eigenvalues below it; a
  * missed eigenvalue (possible with Krylov methods on clustered spectra) triggers a retry with a larger search space.
  */
-function checkedEigen(pat: Csr, K: Float64Array, M: Float64Array, sigma: number, want: number, block: number, signal: AbortSignal | undefined, open: string[]): EigenResult {
+function checkedEigen(pat: Csr, K: Float64Array, M: Float64Array, sigma: number, want: number, block: number, signal: AbortSignal | undefined, open: string[], per = 1): EigenResult {
   let e: EigenResult | null = null;
+  const settled = (r: EigenResult): EigenResult => { if (!r.stats.converged) open.push('eigen: a search for bands ended above its tolerance; the highest values may be inexact or one may be missing. Ask for fewer bands or use a finer mesh'); return r; };
   for (let attempt = 0; attempt < 4; attempt++) {
     const nWant = Math.min(want + 2 + 6 * attempt, pat.n);
-    e = shiftInvertEigen({ pat, K, M, sigma, nWant, kPsd: sigma < 0, tol: 1e-11, blockSize: block, maxBasis: Math.max(40, 3 * nWant + 2 * block), seed: 20261118 + attempt, check: 'off', ...(signal ? { signal } : {}) });
-    if (sigma > 0) return e;   // shifted search: no lower-end completeness claim
+    e = shiftInvertEigen({ pat, K, M, sigma, nWant, kPsd: sigma < 0, tol: 1e-11, blockSize: block, maxBasis: Math.max(40, 3 * nWant + 2 * block), seed: 20261118 + attempt, check: 'off', show: { modes: want / per, per }, ...(signal ? { signal } : {}) });
+    if (sigma > 0) return settled(e);   // shifted search: no lower-end completeness claim
     const L = Array.from(e.lambda);
     // first gap at or after index want - 1
     let g = -1;
     for (let i = Math.max(0, want - 1); i + 1 < L.length; i++) if (L[i + 1]! - L[i]! > 1e-6 * Math.max(Math.abs(L[i + 1]!), 1e-300)) { g = i; break; }
-    if (g < 0) { if (nWant >= pat.n) return e; continue; }
+    if (g < 0) { if (nWant >= pat.n) return settled(e); continue; }
     const theta = 0.5 * (L[g]! + L[g + 1]!);
     const cnt = inertiaBelow(pat, K, M, theta);
-    if (cnt === null || cnt === g + 1) return e;
+    if (cnt === null || cnt === g + 1) return settled(e);
     if (attempt === 3) open.push(`eigen: ${cnt} eigenvalues lie below ${theta.toPrecision(6)} but ${g + 1} were found after 4 attempts; some bands may be missing`);
   }
-  return e!;
+  return settled(e!);
 }
 
 export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2d: unknown; notes?: string[]; normalization?: string }> {
@@ -162,7 +163,7 @@ export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2
     } else {
       emb ??= embedding(red.pat);
       const Ke = embedValues(emb, Kc), Me = embedValues(emb, Mc);
-      const e = checkedEigen(emb.pat, Ke, Me, sigma, 2 * nb, 8, ctx.signal, open);
+      const e = checkedEigen(emb.pat, Ke, Me, sigma, 2 * nb, 8, ctx.signal, open, 2);
       resMax = Math.max(resMax, ...e.residual);
       // every eigenvalue of the embedding is doubled: clusters of multiplicity 2 m hold m complex eigenvectors
       lam = []; vecs = [];
@@ -235,8 +236,8 @@ export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2
   };
   out.wave2d = { kind: 'emw', polarization: pol, field: U, study: isBands ? 'bands' : 'eigen', bands };
   notes.push(isBands ? `bands: ${kRed.length} k points, ${nb} bands; fields of every band at the labelled points (steps in path order)` : `eigen: ${nb} modes${pm.lattice.length ? ` at the Bloch wave vector (${kVec[0]![0].toPrecision(6)}, ${kVec[0]![1].toPrecision(6)}) 1/m` : ''}`);
-  out.notes = [...notes, ...open];
-  markOpen(out, open);
+  out.notes = [...notes, ...new Set(open)];
+  markOpen(out, [...new Set(open)]);
   out.normalization = 'eigenmodes scaled to a largest modulus of 1 (V/m for E_z, A/m for H_z), real and positive there; time convention exp(+j omega t), Bloch phase u(x + a) = u(x) exp(-j k.a)';
   return out;
 }

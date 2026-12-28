@@ -82,11 +82,21 @@ results:
   plots:
     - id: T_3d
       type: plot3d
+      label: Temperature of the whole package
       data: sol_std1
+      view: {camera: {from: [0.45, -0.8, 0.75], zoom: 1.25}, axes: false}
       items:
         - {id: T_vol, type: volume, expr: ht.T, unit: K}
+    - id: T_under
+      type: plot3d
+      label: "Temperature under the dies: interposer, bumps and active layers"
+      data: sol_std1
+      view: {camera: {from: [0.45, -0.8, 0.75], zoom: 1.3}, base: none, show: ["dom:pkg.interposer", "dom:pkg.bumps", "dom:pkg.active"], axes: false}
+      items:
+        - {id: T_under_surf, type: surface, expr: ht.T, unit: K}
     - id: T_line
       type: plot1d
+      label: Temperature along the middle of the active layers
       items:
         - {id: T_curve, type: linegraph, data: midline, x: arc, expr: ht.T, unit: K}
 provenance:

@@ -60,7 +60,8 @@ export class DrivenSolver {
   readonly pat: Csr; readonly inv: Int32Array; readonly map: Int32Array;
   readonly sym!: ReturnType<typeof analyze>;
   readonly re: Float64Array; readonly im: Float64Array;
-  private slots: Int32Array; private to: Int32Array; private full: Csr;
+  /** entry of the free pattern per element and pair of its functions, -1: held at zero */
+  private slots: Int32Array;
   private fac!: ReturnType<typeof makeFactor>;
   private cells = new Map<number, CellEval>();
   nPerturbed = 0; residual = 0;
@@ -85,13 +86,14 @@ export class DrivenSolver {
       for (const a of v) this.fixedNode[a] = 1;
       for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) this.fixedEdge[hm.edgeIndex(v[i], v[j])!] = 1;
     }
-    this.full = buildElementPattern(nDof, tetDofs, ndt) as Csr;
-    this.slots = elementSlots(this.full, tetDofs, ndt) as Int32Array;
-    const R = restrict(this.full, new Float64Array(this.full.nnz), free);
+    const full = buildElementPattern(nDof, tetDofs, ndt) as Csr;
+    this.slots = elementSlots(full, tetDofs, ndt) as Int32Array;
+    const R = restrict(full, new Float64Array(full.nnz), free);
     this.pat = R.pat; this.inv = R.inv; this.map = R.map;
     // slot of the full pattern -> slot of the free one
-    this.to = new Int32Array(this.full.nnz).fill(-1);
-    for (let q = 0; q < R.src.length; q++) this.to[R.src[q]!] = q;
+    const to = new Int32Array(full.nnz).fill(-1), slots = this.slots;
+    for (let q = 0; q < R.src.length; q++) to[R.src[q]!] = q;
+    for (let i = 0; i < slots.length; i++) slots[i] = to[slots[i]!]!;
     const n = R.pat.n, centre = new Float64Array(3 * hm.nTets), dofs = new Int32Array(ndt * hm.nTets), cells: number[] = [];
     for (let t = 0; t < hm.nTets; t++) {
       if (!mask[t]) continue;
@@ -172,13 +174,13 @@ export class DrivenSolver {
 
   assemble(k0: number, md: CellMedia, sheets: readonly Sheet[], layer: Layer | null): void {
     const { ndt, tetDofs } = this.space, n2 = ndt * ndt, B = [0, 1, 2, 3].map(() => new Float64Array(n2)), work = {};
-    const { re, im, slots, to, hm, mask } = this, k2 = k0 * k0;
+    const { re, im, slots, hm, mask } = this, k2 = k0 * k0;
     re.fill(0); im.fill(0);
     for (let t = 0; t < hm.nTets; t++) {
       if (!mask[t]) continue;
       this.element(t, md, layer, B, work);
       const [Sr, Si, Mr, Mi] = B as [Float64Array, Float64Array, Float64Array, Float64Array], base = n2 * t;
-      for (let i = 0; i < n2; i++) { const s = to[slots[base + i]!]!; if (s >= 0) { re[s]! += Sr[i]! - k2 * Mr[i]!; im[s]! += Si[i]! - k2 * Mi[i]!; } }
+      for (let i = 0; i < n2; i++) { const s = slots[base + i]!; if (s >= 0) { re[s]! += Sr[i]! - k2 * Mr[i]!; im[s]! += Si[i]! - k2 * Mi[i]!; } }
     }
     for (const sh of sheets) for (const f of sh.facets) {
       const [gr, gi] = sh.gamma(f), { T, dofs } = this.faceMass(f), nb = dofs.length;

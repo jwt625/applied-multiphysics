@@ -71,6 +71,12 @@ results:
       items:
         - {id: sxx_centre, type: linegraph, data: centre, x: arc, expr: solid.sxx, unit: MPa, label: middle of the plate}
         - {id: sxx_end, type: linegraph, data: near_end, x: arc, expr: solid.sxx, unit: MPa, label: near the end}
+    - id: T_map
+      type: plot2d
+      label: "Temperature"
+      data: sol_std1
+      items:
+        - {id: T_map_surf, type: surface, expr: ht.T, unit: K}
 provenance:
   values:
     params.half_len: {basis: measured, source: "NACA TN 2769, printed p.6: length 36 in", date: 2026-12-26}
