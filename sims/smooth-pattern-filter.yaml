@@ -1,0 +1,111 @@
+schema: amp-spec/0
+id: smooth-pattern-filter
+title: Microwave filter from a pattern with rounded outlines
+description: A metal pattern with rounded outlines, 2 x 2 mm, on a board 0.2 mm thick, with two feeds. It passes about 10 to 15 GHz and blocks 19.6 and 23.7 GHz. Reflection and transmission from 10 to 30 GHz, and the field at one frequency.
+params:
+  f0: {value: 16 GHz, description: frequency of the single run}
+  t_b: {value: 0.2 mm, description: thickness of the board}
+  a: {value: 0.125 mm, description: width of the short pieces between feeds and pattern}
+  w_f: {value: 0.35 mm, description: width of the feeds}
+  x_p: {value: 3 mm, description: ports from the middle}
+  s_o: {value: 0.25 mm, description: board behind each port}
+  h_a: {value: 2.5 mm, description: air above the board}
+  h_s: {value: 0.1 mm, description: cell size at the outline of the pattern}
+  h_f: {value: 0.175 mm, description: cell size at the outlines of the feeds}
+geometry:
+  dim: 3
+  features:
+    - {id: all, type: rect, settings: {size: ["2*(x_p + s_o)", 6 mm], center: [0 mm, 0 mm]}}
+    - {id: mid, type: rect, settings: {size: ["2*x_p", 6 mm], center: [0 mm, 0 mm]}}
+    - {id: shape_1, type: polygon, settings: {points: [[-0.125 mm, 1 mm], [-0.15 mm, 0.925 mm], [-0.2125 mm, 0.9375 mm], [-0.2375 mm, 1 mm], [-0.375 mm, 1 mm], [-0.3875 mm, 0.8875 mm], [-0.4375 mm, 0.825 mm], [-0.4875 mm, 0.8625 mm], [-0.5 mm, 1 mm], [-0.7625 mm, 1 mm], [-0.7625 mm, 0.7875 mm], [-0.8 mm, 0.75 mm], [-1 mm, 0.7625 mm], [-1 mm, 0.375 mm], [-0.925 mm, 0.3625 mm], [-0.8125 mm, 0.25 mm], [-0.7625 mm, 0.1375 mm], [-0.65 mm, 0.05 mm], [-0.6375 mm, -0.0125 mm], [-0.7 mm, -0.1375 mm], [-0.7 mm, -0.225 mm], [-0.65 mm, -0.2875 mm], [-0.625 mm, -0.3875 mm], [-0.625 mm, -0.45 mm], [-0.675 mm, -0.5 mm], [-0.8 mm, -0.4875 mm], [-0.95 mm, -0.3875 mm], [-1 mm, -0.3875 mm], [-1 mm, -0.65 mm], [-0.975 mm, -0.65 mm], [-0.95 mm, -0.6875 mm], [-1 mm, -0.725 mm], [-1 mm, -0.8625 mm], [-0.95 mm, -0.875 mm], [-0.8875 mm, -0.9375 mm], [-0.875 mm, -0.9875 mm], [-0.7625 mm, -0.9875 mm], [-0.7375 mm, -0.8375 mm], [-0.6875 mm, -0.7875 mm], [-0.65 mm, -0.7875 mm], [-0.625 mm, -0.8375 mm], [-0.625 mm, -0.9875 mm], [-0.5125 mm, -0.9875 mm], [-0.525 mm, -0.85 mm], [-0.6375 mm, -0.725 mm], [-0.6375 mm, -0.5375 mm], [-0.5875 mm, -0.4875 mm], [-0.4125 mm, -0.4875 mm], [-0.375 mm, -0.525 mm], [-0.35 mm, -0.675 mm], [-0.2625 mm, -0.7375 mm], [-0.2125 mm, -0.8 mm], [-0.15 mm, -0.725 mm], [0.1125 mm, -0.7375 mm], [0.225 mm, -0.9125 mm], [0.2375 mm, -0.9875 mm], [0.4875 mm, -0.9875 mm], [0.5 mm, -0.875 mm], [0.5875 mm, -0.825 mm], [0.7125 mm, -0.7125 mm], [0.75 mm, -0.6375 mm], [0.7625 mm, -0.525 mm], [0.8125 mm, -0.4875 mm], [0.85 mm, -0.5125 mm], [0.8625 mm, -0.55 mm], [0.875 mm, -0.775 mm], [0.925 mm, -0.8375 mm], [0.9875 mm, -0.85 mm], [0.9875 mm, -0.4875 mm], [0.925 mm, -0.4875 mm], [0.8625 mm, -0.45 mm], [0.8625 mm, -0.4125 mm], [0.8875 mm, -0.3875 mm], [0.9875 mm, -0.375 mm], [0.9875 mm, 0.025 mm], [0.9125 mm, 0.075 mm], [0.9375 mm, 0.1125 mm], [0.9875 mm, 0.1125 mm], [0.9875 mm, 0.5375 mm], [0.95 mm, 0.5625 mm], [0.9875 mm, 0.6 mm], [0.9875 mm, 1 mm], [0.8625 mm, 1 mm], [0.85 mm, 0.8625 mm], [0.8 mm, 0.8 mm], [0.75 mm, 0.85 mm], [0.7375 mm, 1 mm], [0.625 mm, 1 mm], [0.6125 mm, 0.95 mm], [0.55 mm, 0.8875 mm], [0.45 mm, 0.8625 mm], [0.4 mm, 0.825 mm], [0.375 mm, 0.7375 mm], [0.375 mm, 0.5125 mm], [0.475 mm, 0.425 mm], [0.4875 mm, 0.3 mm], [0.45 mm, 0.2625 mm], [0.3375 mm, 0.25 mm], [0.2875 mm, 0.225 mm], [0.2625 mm, 0.1875 mm], [0.25 mm, 0.1 mm], [0.3125 mm, -0.0125 mm], [0.3125 mm, -0.075 mm], [0.2875 mm, -0.1 mm], [0.1875 mm, -0.1125 mm], [0.0875 mm, -0.05 mm], [0.05 mm, -0.05 mm], [0.0125 mm, -0.0875 mm], [0.025 mm, -0.1875 mm], [0.1 mm, -0.2375 mm], [0.3875 mm, -0.2375 mm], [0.55 mm, -0.15 mm], [0.5875 mm, -0.15 mm], [0.625 mm, -0.1875 mm], [0.625 mm, -0.3625 mm], [0.525 mm, -0.425 mm], [0.475 mm, -0.525 mm], [0.45 mm, -0.55 mm], [0.4125 mm, -0.55 mm], [0.325 mm, -0.425 mm], [0.2625 mm, -0.425 mm], [0.125 mm, -0.4875 mm], [0.05 mm, -0.4 mm], [-0.0125 mm, -0.3875 mm], [-0.05 mm, -0.4 mm], [-0.1 mm, -0.475 mm], [0.075 mm, -0.4875 mm], [0.1125 mm, -0.5625 mm], [0.075 mm, -0.6125 mm], [-0.0375 mm, -0.625 mm], [-0.0875 mm, -0.6125 mm], [-0.125 mm, -0.575 mm], [-0.1375 mm, -0.5125 mm], [-0.35 mm, -0.5 mm], [-0.3875 mm, -0.4625 mm], [-0.375 mm, -0.1 mm], [-0.3125 mm, -0.025 mm], [-0.25 mm, 0.0125 mm], [-0.225 mm, 0.0875 mm], [-0.15 mm, 0.2 mm], [-0.15 mm, 0.2875 mm], [-0.1875 mm, 0.325 mm], [-0.225 mm, 0.325 mm], [-0.325 mm, 0.2625 mm], [-0.525 mm, 0.2625 mm], [-0.6 mm, 0.325 mm], [-0.6 mm, 0.375 mm], [-0.35 mm, 0.6 mm], [-0.25 mm, 0.6375 mm], [-0.075 mm, 0.625 mm], [-0.0125 mm, 0.5625 mm], [0.0125 mm, 0.4875 mm], [0.05 mm, 0.45 mm], [0.0875 mm, 0.4625 mm], [0.1125 mm, 0.5625 mm], [0.0875 mm, 0.7 mm], [-0.0625 mm, 0.775 mm], [-0.1125 mm, 0.85 mm], [-0.1125 mm, 0.875 mm], [-0.0375 mm, 0.95 mm], [-0.025 mm, 1 mm]]}}
+    - {id: shape_2, type: polygon, settings: {points: [[-1 mm, 0.8875 mm], [-0.9375 mm, 0.9 mm], [-0.8875 mm, 0.9625 mm], [-0.8875 mm, 1 mm], [-1 mm, 1 mm]]}}
+    - {id: shape_3, type: polygon, settings: {points: [[-0.35 mm, -0.95 mm], [-0.3625 mm, -0.9875 mm], [-0.275 mm, -0.9875 mm], [-0.2875 mm, -0.9125 mm], [-0.3375 mm, -0.925 mm]]}}
+    - {id: shape_4, type: polygon, settings: {points: [[0.15 mm, 0.9625 mm], [0.1875 mm, 0.95 mm], [0.2125 mm, 1 mm], [0.1375 mm, 1 mm]]}}
+    - {id: stub_2, type: rect, settings: {size: [0.1875 mm, a], center: [1.0625 mm, -0.6875 mm]}}
+    - {id: stub_1, type: rect, settings: {size: [a, a], center: [-1.0625 mm, -0.5625 mm]}}
+    - {id: feed_1, type: rect, settings: {size: ["x_p - 1.125[mm]", w_f], center: ["-(x_p + 1.125[mm])/2", -0.5625 mm]}}
+    - {id: feed_2, type: rect, settings: {size: ["x_p - 1.125[mm]", w_f], center: ["(x_p + 1.125[mm])/2", -0.6875 mm]}}
+    - {id: metal, type: union, settings: {inputs: [shape_1, shape_2, shape_3, shape_4, stub_2, stub_1, feed_1, feed_2]}}
+    - {id: bare, type: difference, settings: {base: mid, tools: [metal], keepTools: true}}
+    - {id: plate, type: difference, settings: {base: all, tools: [bare, metal], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        layers:
+          - {id: board_a, thickness: "0.75*t_b", sketch: [plate, bare, metal], nz: 1}
+          - {id: board_b, thickness: "0.25*t_b", sketch: [plate, bare, metal], nz: 1}
+          - {id: air_a, thickness: "0.024*h_a", sketch: [plate, bare, metal], nz: 1}
+          - {id: air_b, thickness: "0.08*h_a", sketch: [plate, bare, metal], nz: 1}
+          - {id: air_c, thickness: "0.256*h_a", sketch: [plate, bare, metal], nz: 1}
+          - {id: air_d, thickness: "0.64*h_a", sketch: [plate, bare, metal], nz: 1}
+materials:
+  - {id: air, select: ["dom:st.air_a", "dom:st.air_b", "dom:st.air_c", "dom:st.air_d"], override: {eps_r: {value: 1, unit: "1"}}}
+  - {id: laminate, select: ["dom:st.board_a", "dom:st.board_b"], override: {eps_r: {value: 4.5, unit: "1"}, sigma: {value: 0.004, unit: S/m}}}
+physics:
+  - {id: em, type: emw, select: ["dom:st"], settings: {farField: false, sweep: reduced, sweepFields: false}, bcs: [
+      {id: strips, type: pec, select: ["bnd:metal.board_b.top"]},
+      {id: ground, type: pec, select: ["bnd:bare.board_a.bottom", "bnd:metal.board_a.bottom", "bnd:plate.board_a.bottom"]},
+      {id: open, type: scattering, select: ["bnd:all.left.board_a", "bnd:all.right.board_a", "bnd:all.bottom.board_a", "bnd:all.top.board_a", "bnd:all.left.board_b", "bnd:all.right.board_b", "bnd:all.bottom.board_b", "bnd:all.top.board_b", "bnd:all.left.air_a", "bnd:all.right.air_a", "bnd:all.bottom.air_a", "bnd:all.top.air_a", "bnd:all.left.air_b", "bnd:all.right.air_b", "bnd:all.bottom.air_b", "bnd:all.top.air_b", "bnd:all.left.air_c", "bnd:all.right.air_c", "bnd:all.bottom.air_c", "bnd:all.top.air_c", "bnd:all.left.air_d", "bnd:all.right.air_d", "bnd:all.bottom.air_d", "bnd:all.top.air_d", "bnd:mid.bottom.board_a", "bnd:mid.top.board_a", "bnd:mid.bottom.board_b", "bnd:mid.top.board_b", "bnd:mid.bottom.air_a", "bnd:mid.top.air_a", "bnd:mid.bottom.air_b", "bnd:mid.top.air_b", "bnd:mid.bottom.air_c", "bnd:mid.top.air_c", "bnd:mid.bottom.air_d", "bnd:mid.top.air_d", "bnd:plate.air_d.top", "bnd:bare.air_d.top", "bnd:metal.air_d.top"]},
+      {id: port_1, type: port, select: ["bnd:feed_1.left.board_a", "bnd:feed_1.left.board_b"], settings: {mode: lumped, direction: z, Z0: 50 ohm, excite: true}},
+      {id: port_2, type: port, select: ["bnd:feed_2.right.board_a", "bnd:feed_2.right.board_b"], settings: {mode: lumped, direction: z, Z0: 50 ohm}}]}
+mesh: {size: {hmax: 1 mm, grading: 1}, refine: [{select: ["bnd:shape_1.e0", "bnd:shape_1.e1", "bnd:shape_1.e2", "bnd:shape_1.e3", "bnd:shape_1.e4", "bnd:shape_1.e5", "bnd:shape_1.e6", "bnd:shape_1.e7", "bnd:shape_1.e8", "bnd:shape_1.e9", "bnd:shape_1.e10", "bnd:shape_1.e11", "bnd:shape_1.e12", "bnd:shape_1.e13", "bnd:shape_1.e14", "bnd:shape_1.e15", "bnd:shape_1.e16", "bnd:shape_1.e17", "bnd:shape_1.e18", "bnd:shape_1.e19", "bnd:shape_1.e20", "bnd:shape_1.e21", "bnd:shape_1.e22", "bnd:shape_1.e23", "bnd:shape_1.e24", "bnd:shape_1.e25", "bnd:shape_1.e26", "bnd:shape_1.e27", "bnd:shape_1.e28", "bnd:shape_1.e29", "bnd:shape_1.e30", "bnd:shape_1.e31", "bnd:shape_1.e32", "bnd:shape_1.e33", "bnd:shape_1.e34", "bnd:shape_1.e35", "bnd:shape_1.e36", "bnd:shape_1.e37", "bnd:shape_1.e38", "bnd:shape_1.e39", "bnd:shape_1.e40", "bnd:shape_1.e41", "bnd:shape_1.e42", "bnd:shape_1.e43", "bnd:shape_1.e44", "bnd:shape_1.e45", "bnd:shape_1.e46", "bnd:shape_1.e47", "bnd:shape_1.e48", "bnd:shape_1.e49", "bnd:shape_1.e50", "bnd:shape_1.e51", "bnd:shape_1.e52", "bnd:shape_1.e53", "bnd:shape_1.e54", "bnd:shape_1.e55", "bnd:shape_1.e56", "bnd:shape_1.e57", "bnd:shape_1.e58", "bnd:shape_1.e59", "bnd:shape_1.e60", "bnd:shape_1.e61", "bnd:shape_1.e62", "bnd:shape_1.e63", "bnd:shape_1.e64", "bnd:shape_1.e65", "bnd:shape_1.e66", "bnd:shape_1.e67", "bnd:shape_1.e68", "bnd:shape_1.e69", "bnd:shape_1.e70", "bnd:shape_1.e71", "bnd:shape_1.e72", "bnd:shape_1.e73", "bnd:shape_1.e74", "bnd:shape_1.e75", "bnd:shape_1.e76", "bnd:shape_1.e77", "bnd:shape_1.e78", "bnd:shape_1.e79", "bnd:shape_1.e80", "bnd:shape_1.e81", "bnd:shape_1.e82", "bnd:shape_1.e83", "bnd:shape_1.e84", "bnd:shape_1.e85", "bnd:shape_1.e86", "bnd:shape_1.e87", "bnd:shape_1.e88", "bnd:shape_1.e89", "bnd:shape_1.e90", "bnd:shape_1.e91", "bnd:shape_1.e92", "bnd:shape_1.e93", "bnd:shape_1.e94", "bnd:shape_1.e95", "bnd:shape_1.e96", "bnd:shape_1.e97", "bnd:shape_1.e98", "bnd:shape_1.e99", "bnd:shape_1.e100", "bnd:shape_1.e101", "bnd:shape_1.e102", "bnd:shape_1.e103", "bnd:shape_1.e104", "bnd:shape_1.e105", "bnd:shape_1.e106", "bnd:shape_1.e107", "bnd:shape_1.e108", "bnd:shape_1.e109", "bnd:shape_1.e110", "bnd:shape_1.e111", "bnd:shape_1.e112", "bnd:shape_1.e113", "bnd:shape_1.e114", "bnd:shape_1.e115", "bnd:shape_1.e116", "bnd:shape_1.e117", "bnd:shape_1.e118", "bnd:shape_1.e119", "bnd:shape_1.e120", "bnd:shape_1.e121", "bnd:shape_1.e122", "bnd:shape_1.e123", "bnd:shape_1.e124", "bnd:shape_1.e125", "bnd:shape_1.e126", "bnd:shape_1.e127", "bnd:shape_1.e128", "bnd:shape_1.e129", "bnd:shape_1.e130", "bnd:shape_1.e131", "bnd:shape_1.e132", "bnd:shape_1.e133", "bnd:shape_1.e134", "bnd:shape_1.e135", "bnd:shape_1.e136", "bnd:shape_1.e137", "bnd:shape_1.e138", "bnd:shape_1.e139", "bnd:shape_1.e140", "bnd:shape_1.e141", "bnd:shape_1.e142", "bnd:shape_1.e143", "bnd:shape_1.e144", "bnd:shape_1.e145", "bnd:shape_1.e146", "bnd:shape_1.e147", "bnd:shape_1.e148", "bnd:shape_1.e149", "bnd:shape_1.e150", "bnd:shape_1.e151", "bnd:shape_1.e152", "bnd:shape_1.e153", "bnd:shape_1.e154", "bnd:shape_1.e155", "bnd:shape_1.e156", "bnd:shape_1.e157", "bnd:shape_1.e158", "bnd:shape_1.e159", "bnd:shape_1.e160", "bnd:shape_2.e0", "bnd:shape_2.e1", "bnd:shape_2.e2", "bnd:shape_2.e3", "bnd:shape_2.e4", "bnd:shape_3.e0", "bnd:shape_3.e1", "bnd:shape_3.e2", "bnd:shape_3.e3", "bnd:shape_3.e4", "bnd:shape_4.e0", "bnd:shape_4.e1", "bnd:shape_4.e2", "bnd:shape_4.e3"], h: h_s}, {select: ["bnd:feed_1.bottom", "bnd:feed_1.top", "bnd:feed_1.left", "bnd:feed_1.right", "bnd:feed_2.bottom", "bnd:feed_2.top", "bnd:feed_2.left", "bnd:feed_2.right"], h: h_f}]}
+studies:
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: frequency, label: "10 to 30 GHz, 41 frequencies, 2 to 4 min", physics: [em], settings: {values: [10 GHz, 10.5 GHz, 11 GHz, 11.5 GHz, 12 GHz, 12.5 GHz, 13 GHz, 13.5 GHz, 14 GHz, 14.5 GHz, 15 GHz, 15.5 GHz, 16 GHz, 16.5 GHz, 17 GHz, 17.5 GHz, 18 GHz, 18.5 GHz, 19 GHz, 19.5 GHz, 20 GHz, 20.5 GHz, 21 GHz, 21.5 GHz, 22 GHz, 22.5 GHz, 23 GHz, 23.5 GHz, 24 GHz, 24.5 GHz, 25 GHz, 25.5 GHz, 26 GHz, 26.5 GHz, 27 GHz, 27.5 GHz, 28 GHz, 28.5 GHz, 29 GHz, 29.5 GHz, 30 GHz]}}
+views:
+  geometry: {camera: {from: [0.35, -0.9, 1], at: [0.5, 0.46, 0.07], zoom: 1.9}, base: none, show: ["bnd:metal.board_b.top", "bnd:feed_1.left.board_a", "bnd:feed_1.left.board_b", "bnd:feed_2.right.board_a", "bnd:feed_2.right.board_b"], rest: none}
+  mesh: {camera: {from: [0.35, -0.9, 1], at: [0.5, 0.46, 0.07], zoom: 1.9}, elements: {where: "z < t_b"}, color: quality}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: reflection, type: global, expr: em.S11_dB, unit: dB, label: "S11, reflection at port 1"}
+        - {id: through, type: global, expr: em.S21_dB, unit: dB, label: "S21, port 1 to port 2"}
+        - {id: loss, type: global, expr: em.P_loss/em.P_in, unit: "1", label: "share lost in the board"}
+        - {id: radiated, type: global, expr: em.P_open/em.P_in, unit: "1", label: "share that leaves through the open faces"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: reflection_f, type: global, expr: em.S11_dB, unit: dB, label: "S11, reflection"}
+        - {id: through_f, type: global, expr: em.S21_dB, unit: dB, label: "S21, transmission"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: field
+      label: Electric field in the middle of the board
+      type: plot3d
+      data: sol_s
+      view: {camera: {from: [0.35, -0.9, 1], at: [0.5, 0.46, 0.07], zoom: 1.9}}
+      items:
+        - {id: E_plane, type: slice, expr: em.normE, unit: V/m, normal: z, at: ["t_b/2"]}
+    - id: spectrum_dB
+      label: S parameters against frequency
+      type: plot1d
+      items:
+        - {id: S_f, type: tablegraph, table: tbl_f}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-28, note: "modelling input"}
+    params.t_b: {basis: user, date: 2026-12-28, note: "thickness of the board, design"}
+    params.a: {basis: user, date: 2026-12-28, note: "design"}
+    params.w_f: {basis: user, date: 2026-12-28, note: "width of the feeds, design"}
+    params.x_p: {basis: user, date: 2026-12-28, note: "design"}
+    params.s_o: {basis: user, date: 2026-12-28, note: "design"}
+    params.h_a: {basis: user, date: 2026-12-28, note: "modelling choice, open space by convergence"}
+    params.h_s: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h_f: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    materials.laminate.override.eps_r: {basis: user, date: 2026-12-28, note: "modelling input"}
+    materials.laminate.override.sigma: {basis: user, date: 2026-12-28, note: "modelling input"}
+assumptions:
+  - {text: "The metal is a perfect conductor without thickness. The board has permittivity 4.5 and a conductivity of 0.004 S/m at all frequencies, no other loss", paths: [physics.em.bcs, materials]}
+  - {text: "Ground lies under the whole board, also below the 0.25 mm behind each port. Without it there, S11 changes by up to 0.05 and S21 by up to 0.03 (complex, as all numbers here)", paths: [physics.em.bcs]}
+  - {text: "The other faces are open with a simple first-order condition, 2.5 mm above the board and 3 mm from the middle. More space all around changes S11 and S21 by less than 0.02", paths: [geometry.features, physics.em.bcs]}
+  - {text: "Each port is a sheet of 50 ohm between strip and ground at the end of a feed, 3 mm from the middle; the feeds are part of S", paths: [physics.em.bcs]}
+  - {text: "The outlines are drawn with fewer corners, moved by at most 0.0126 mm; that changes S11 by up to 0.03 and S21 by up to 0.01", paths: [geometry.features]}
+  - {text: "Mesh: S11 differs by up to 0.039 and S21 by up to 0.023 from a mesh with 4.6 times the unknowns. With the error left there, the outlines and the open space, 0.14 and 0.07. The lowest points of S21 lie at 19.65 GHz (+-0.15) and 23.72 GHz (-0.10, +0.20)", paths: [mesh]}
+missing: []

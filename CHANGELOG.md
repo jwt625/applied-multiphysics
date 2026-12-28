@@ -3,6 +3,12 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Two models of a planar microwave filter with two ports, 10 to 30 GHz: a metal pattern of 16 x 16 pixels, and one with rounded outlines. Each has reflection and transmission over frequency and the field at one frequency.
+- New sketch part "pixels": a pattern drawn as rows of 0 and 1, with a rule for pixels that touch only at a corner: joined through the point, bridged, or cut apart.
+- Frequency sweep of driven 3D waves from a few full solutions (setting "sweep: reduced"): in the two filters 6 to 8 of 41 frequencies are solved, the others are combined from them and checked. For models with lumped ports, walls and simple open faces.
+
 ## 0.2.14 - 2026-12-28
 
 Corrects field pictures of driven 3D waves that were wrong in 0.2.13: the microstrip pair to waveguide, the slot antenna, the curled horn and the star coupler. Five new models: a silicon photonic crystal beam, two lithium niobate films that block vibration, a film resonator, and an optical fibre with a weight against vibration. New in the solvers: bands of light in 3D periodic cells, bands of piezoelectric cells, and sloped side walls.

@@ -1925,6 +1925,21 @@
    "solveMs": 1122,
    "resultView": "default result view of the workbench"
   },
+  "pixel-pattern-filter": {
+   "hash": "f630871bfa8f6de5f60b6de0638510d3abd07aa3c90ef42041a85b5e2429d05c",
+   "materials": "",
+   "engine": "02fbe78caf0c",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "pixel-pattern-filter-geom.webp",
+    "mesh": "pixel-pattern-filter-mesh.webp",
+    "result": "pixel-pattern-filter-result.webp"
+   },
+   "status": "solved",
+   "cells": 35580,
+   "solveMs": 20642,
+   "resultView": "plot field (first 3D plot group)"
+  },
   "plastic-pipe-stack-microwaves": {
    "hash": "4b8a659f0d5b0a9b21edfb963a711804b012bbafec865ee0d4e092b5fc18a2dd",
    "materials": "",
@@ -2704,6 +2719,21 @@
    "cells": 617,
    "solveMs": 6264,
    "resultView": "1D plot profile (spec)"
+  },
+  "smooth-pattern-filter": {
+   "hash": "8c0110c82a86230b74049554feb520e6f1ab4cd0ad3b8e50018d43a4c0b458f3",
+   "materials": "",
+   "engine": "5c8bfaba4bab",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "smooth-pattern-filter-geom.webp",
+    "mesh": "smooth-pattern-filter-mesh.webp",
+    "result": "smooth-pattern-filter-result.webp"
+   },
+   "status": "solved",
+   "cells": 34002,
+   "solveMs": 20538,
+   "resultView": "plot field (first 3D plot group)"
   },
   "sound-barrier-cylinder-rows": {
    "hash": "d99b7639801623c793d888523bf2a3b68ea3a3c017b82120ec5c0821947f48a0",
