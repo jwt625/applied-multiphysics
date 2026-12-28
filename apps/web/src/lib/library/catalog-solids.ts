@@ -4,6 +4,9 @@
 import type { CatalogEntry } from './catalog';
 
 export const CATALOG_SOLIDS: CatalogEntry[] = [
+	{ id: 'flexure-gripper', title: 'Gripper cut from one acrylic sheet', category: 'structural', physics: ['elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'force on the hand against the pull; between plane stress and plane strain; three meshes; no evaluation case' },
+		tags: ['flexure', 'compliant mechanism', 'acrylic', 'gripper', 'vibration', 'author model inputs'] },
 	{ id: 'strips-on-sapphire-normal-drive', title: 'Aluminium strips on sapphire, driven along the normal', category: 'structural', physics: ['elastic'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'bare surface against the Rayleigh equation; four meshes; three depths of the sapphire; no evaluation case' },
 		tags: ['surface acoustic wave', 'sapphire', 'Floquet', 'zone edge', 'GHz', 'driven vibration', 'author model inputs'] },

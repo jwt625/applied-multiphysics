@@ -1,0 +1,171 @@
+# Gripper cut from one acrylic sheet, with thin necks as hinges: the pull of a finger, and the free vibrations. Shape and load are the author's own design.
+# Checks (own runs 2026-12-28): the force on the hand equals the pull to 1e-9. The necks are wide strips (10 mm) that bend about their thin side (1 mm), so the 3D
+# result must lie between plane stress and plane strain, close to plane strain: tip of the right jaw 0.378 mm, plane strain 0.377, plane stress 0.429 mm;
+# first frequency 45.7 Hz, plane strain 45.8, plane stress 42.9 Hz.
+# Mesh: with three layers, or with cells of 5 mm and 0.3 mm at the necks, the tips move 1 % more and the six frequencies are 0.1 to 1.1 % lower than on the mesh of this file.
+schema: amp-spec/0
+id: flexure-gripper
+title: Gripper cut from one acrylic sheet
+description: "A hand-held gripper cut in one piece from a 10 mm acrylic sheet. It has no hinges: thin necks, 1 mm wide, bend instead. A finger pulls the ring towards the handle, the linkage pushes the frame aside, and the two jaws close evenly, each kept upright by a pair of parallel arms. A pull of 1 N closes the 5 mm gap by 0.78 mm. The lowest free vibration, near 46 Hz, is the same movement of the jaws; the next three bend the sheet out of its plane."
+params:
+  th: {value: 10, unit: mm, description: "thickness of the sheet"}
+  F: {value: 1, unit: N, description: "pull of the finger on the ring, towards the handle"}
+  E_a: {value: 3, unit: GPa, description: "Young's modulus of the acrylic"}
+  nu_a: {value: 0.35, unit: '1', description: "Poisson ratio of the acrylic"}
+  rho_a: {value: 1200, unit: kg/m^3, description: "density of the acrylic"}
+  h: {value: 9, unit: mm, description: "largest cell in the plane"}
+  h_n: {value: 0.6, unit: mm, description: "cell size along the necks"}
+geometry:
+  dim: 3
+  features:
+    - {id: a1, type: polygon, settings: {points: [[-37.5 mm, -25 mm], [-32.5 mm, -25 mm], [-32.5 mm, 25 mm], [-37.5 mm, 25 mm]]}}
+    - {id: a1n, type: polygon, settings: {points: [[-35.5 mm, -30 mm], [-34.5 mm, -30 mm], [-34.5 mm, 30 mm], [-35.5 mm, 30 mm]]}}
+    - {id: a2, type: polygon, settings: {points: [[32.5 mm, -25 mm], [37.5 mm, -25 mm], [37.5 mm, 25 mm], [32.5 mm, 25 mm]]}}
+    - {id: a2n, type: polygon, settings: {points: [[34.5 mm, -30 mm], [35.5 mm, -30 mm], [35.5 mm, 30 mm], [34.5 mm, 30 mm]]}}
+    - {id: a4, type: polygon, settings: {points: [[42.5 mm, -25 mm], [47.5 mm, -25 mm], [47.5 mm, 25 mm], [42.5 mm, 25 mm]]}}
+    - {id: a4n, type: polygon, settings: {points: [[44.5 mm, -30 mm], [45.5 mm, -30 mm], [45.5 mm, 30 mm], [44.5 mm, 30 mm]]}}
+    - {id: a5, type: polygon, settings: {points: [[-47.5 mm, -25 mm], [-42.5 mm, -25 mm], [-42.5 mm, 25 mm], [-47.5 mm, 25 mm]]}}
+    - {id: a5n, type: polygon, settings: {points: [[-45.5 mm, -30 mm], [-44.5 mm, -30 mm], [-44.5 mm, 30 mm], [-45.5 mm, 30 mm]]}}
+    - {id: b1, type: polygon, settings: {points: [[-4.3 mm, -15.7 mm], [-0.5 mm, -12.5 mm], [-31.65 mm, 24.8 mm], [-35.5 mm, 21.5 mm]]}}
+    - {id: gus, type: polygon, settings: {points: [[31.4 mm, 14 mm], [33 mm, 14 mm], [33 mm, 17 mm], [32 mm, 17 mm]]}}
+    - {id: b2, type: polygon, settings: {points: [[-0.9493 mm, -15.3855 mm], [-2.2433 mm, -10.5559 mm], [-36.0507 mm, -19.6145 mm], [-34.7567 mm, -24.4441 mm]]}}
+    - {id: b3, type: polygon, settings: {points: [[35.5 mm, -25 mm], [35.5 mm, -20 mm], [10.5 mm, -20 mm], [10.5 mm, -25 mm]]}}
+    - {id: b4, type: polygon, settings: {points: [[-0.614 mm, -42.93 mm], [3.9176 mm, -45.0431 mm], [35.614 mm, 22.93 mm], [31.0824 mm, 25.0431 mm]]}}
+    - {id: b5, type: polygon, settings: {points: [[-2.3767 mm, -33.5892 mm], [2.5473 mm, -32.7209 mm], [0.3767 mm, -20.4108 mm], [-4.5473 mm, -21.2791 mm]]}}
+    - {id: b5n, type: polygon, settings: {points: [[0.4611 mm, -38.1659 mm], [1.4459 mm, -37.9923 mm], [-2.63 mm, -14.85 mm], [-3.62 mm, -15.02 mm]]}}
+    - {id: sq, type: polygon, settings: {points: [[-2.5 mm, -42.5 mm], [2.5 mm, -42.5 mm], [2.5 mm, -37.5 mm], [-2.5 mm, -37.5 mm]]}}
+    - {id: rol, type: circle, settings: {center: [0 mm, -55 mm], radius: 15 mm}}
+    - {id: ril, type: circle, settings: {center: [0 mm, -55 mm], radius: 10 mm}}
+    - {id: rou, type: circle, settings: {center: [0 mm, -55 mm], radius: 15 mm}}
+    - {id: riu, type: circle, settings: {center: [0 mm, -55 mm], radius: 10 mm}}
+    - {id: cutu, type: rect, settings: {size: [40 mm, 20 mm], center: [0 mm, -45 mm]}}
+    - {id: cutl, type: rect, settings: {size: [40 mm, 20 mm], center: [0 mm, -65 mm]}}
+    - {id: ringl, type: difference, settings: {base: rol, tools: [ril, cutu]}}
+    - {id: ringu, type: difference, settings: {base: rou, tools: [riu, cutl]}}
+    - {id: bar, type: polygon, settings: {points: [[-47.5 mm, 30 mm], [-2.5 mm, 30 mm], [-2.5 mm, 60 mm], [-3.5 mm, 60 mm], [-12.5 mm, 35 mm], [-47.5 mm, 35 mm]]}}
+    - {id: bar2, type: polygon, settings: {points: [[2.5 mm, 30 mm], [47.5 mm, 30 mm], [47.5 mm, 35 mm], [12.5 mm, 35 mm], [3.5 mm, 60 mm], [2.5 mm, 60 mm]]}}
+    - {id: handle, type: polygon, settings: {points: [[-52.5 mm, -105 mm], [52.5 mm, -105 mm], [52.5 mm, -30 mm], [26.25 mm, -30 mm], [26.25 mm, -82.5 mm], [-26.25 mm, -82.5 mm], [-26.25 mm, -30 mm], [-52.5 mm, -30 mm]]}}
+    - {id: body, type: union, settings: {inputs: [gus, a1, a1n, a2, a2n, a4, a4n, a5, a5n, b1, b2, b3, b4, b5, b5n, sq, ringl, ringu, bar, bar2, handle]}}
+    - {id: s, type: extrude, settings: {layers: [{id: sheet, thickness: th, sketch: [body], nz: 2}]}}
+materials:
+  - {id: Acrylic, override: {E: E_a, nu: nu_a, rho: rho_a}, select: ['dom:body']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:body']
+    settings: {model: 3d, reactions: true}
+    bcs:
+      - {id: hand, type: fixed, select: ['bnd:handle.e0.sheet']}
+      - {id: finger, type: boundary-load, select: ['bnd:ril.edge.sheet'], settings: {traction: [0 Pa, "-F/(pi*10[mm]*th)", 0 Pa]}}
+mesh:
+  size: {hmax: h, grading: 0.4}
+  refine:
+    - {select: ['bnd:a1n.e1', 'bnd:a1n.e3', 'bnd:a2n.e1', 'bnd:a2n.e3', 'bnd:a4n.e1', 'bnd:a4n.e3', 'bnd:a5n.e1', 'bnd:a5n.e3', 'bnd:b5n.e1', 'bnd:b5n.e3'], h: h_n}
+studies:
+  - {id: pull, type: stationary, physics: [solid]}
+  - {id: modes, type: eigen, physics: [solid], settings: {nModes: 6}}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: pull}
+    - {id: sol_m, type: solution, data: modes}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: right, type: average, expr: solid.u.x, unit: um, over: ['bnd:bar2.e4.sheet'], label: "tip of the right jaw, sideways"}
+        - {id: left, type: average, expr: solid.u.x, unit: um, over: ['bnd:bar.e2.sheet'], label: "tip of the left jaw, sideways"}
+        - {id: ring, type: average, expr: solid.u.y, unit: um, over: ['bnd:ril.edge.sheet'], label: "ring, along the pull"}
+        - {id: hold, type: global, expr: solid.Ry_hand, unit: N, label: "force on the hand"}
+    - id: ev_m
+      data: sol_m
+      steps: first
+      items:
+        - {id: f1, type: global, expr: solid.f_0, unit: Hz, label: "jaws sway in the plane"}
+        - {id: f2, type: global, expr: solid.f_1, unit: Hz, label: "second mode, out of the plane"}
+        - {id: f3, type: global, expr: solid.f_2, unit: Hz, label: "third mode, out of the plane"}
+        - {id: f4, type: global, expr: solid.f_3, unit: Hz, label: "fourth mode, out of the plane"}
+        - {id: f5, type: global, expr: solid.f_4, unit: Hz, label: "fifth mode"}
+        - {id: f6, type: global, expr: solid.f_5, unit: Hz, label: "sixth mode"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_m, from: ev_m}
+  plots:
+    - id: grip
+      type: plot3d
+      label: "Movement when the ring is pulled"
+      data: sol_s
+      items:
+        - {id: grip_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: mm}
+        - {id: grip_d, type: deformation, expr: solid.u, scale: auto}
+    - id: stress
+      type: plot3d
+      label: "Stress; the thin necks bend"
+      data: sol_s
+      items:
+        - {id: stress_s, type: surface, expr: solid.mises, unit: MPa}
+        - {id: stress_d, type: deformation, expr: solid.u, scale: auto}
+    - id: mode_1
+      type: plot3d
+      label: "First mode: jaws sway in the plane"
+      data: sol_m
+      steps: 0
+      items:
+        - {id: mode_1_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: mm}
+        - {id: mode_1_d, type: deformation, expr: solid.u, scale: auto}
+    - id: mode_2
+      type: plot3d
+      label: "Second mode, out of the plane"
+      data: sol_m
+      steps: 1
+      items:
+        - {id: mode_2_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: mm}
+        - {id: mode_2_d, type: deformation, expr: solid.u, scale: auto}
+    - id: mode_3
+      type: plot3d
+      label: "Third mode, out of the plane"
+      data: sol_m
+      steps: 2
+      items:
+        - {id: mode_3_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: mm}
+        - {id: mode_3_d, type: deformation, expr: solid.u, scale: auto}
+    - id: mode_4
+      type: plot3d
+      label: "Fourth mode, out of the plane"
+      data: sol_m
+      steps: 3
+      items:
+        - {id: mode_4_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: mm}
+        - {id: mode_4_d, type: deformation, expr: solid.u, scale: auto}
+    - id: mode_5
+      type: plot3d
+      label: "Fifth mode"
+      data: sol_m
+      steps: 4
+      items:
+        - {id: mode_5_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: mm}
+        - {id: mode_5_d, type: deformation, expr: solid.u, scale: auto}
+    - id: mode_6
+      type: plot3d
+      label: "Sixth mode"
+      data: sol_m
+      steps: 5
+      items:
+        - {id: mode_6_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: mm}
+        - {id: mode_6_d, type: deformation, expr: solid.u, scale: auto}
+provenance:
+  values:
+    params.th: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.F: {basis: user, date: 2026-12-28, note: "example value; movement and stress are proportional to it"}
+    params.E_a: {basis: user, date: 2026-12-28, note: "round number of the model for a stiff clear plastic, not a measured value: the material library has no acrylic"}
+    params.nu_a: {basis: user, date: 2026-12-28, note: "round number of the model, not a measured value"}
+    params.rho_a: {basis: user, date: 2026-12-28, note: "round number of the model, not a measured value"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_n: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+assumptions:
+  - {text: "Small movement: the shape does not change the stiffness, and the jaws do not touch", paths: [physics.solid]}
+  - {text: "The hand holds the end face of the handle without any give", paths: [physics.solid.bcs.hand]}
+  - {text: "Inner corners are sharp; the stress there grows with a finer mesh and is not a design value", paths: [geometry]}
+  - {text: "The plastic is elastic; real acrylic creeps under a lasting load and damps vibration", paths: [materials.Acrylic]}
+missing:
+  - {what: "sourced stiffness, Poisson ratio and density of cast acrylic", needed_for: [solution]}
+  - {what: "damping of acrylic", needed_for: [solution]}

@@ -31,6 +31,8 @@ export const besideAccuracy = (sim: string): string[] => [SETUP[sim], OPEN_CAUSE
 /** Why a model has no accuracy. */
 export const UNGRADED: Readonly<Record<string, string>> = {
 	'wave-machine-arms': 'Only the equations were compared with another solver, on its mesh and with the points it holds, which the app cannot hold in a cell that repeats',
+	'sapphire-lens-in-water': 'The comparison with another solver is not finished',
+	'flexure-gripper': 'The comparison with another solver is not finished',
 	'poled-ln-beam-cell': 'The comparison with another solver is not finished',
 	'clamped-ln-drum': 'The comparison with another solver is not finished',
 	'strips-on-sapphire-normal-drive': 'The comparison with another solver is not finished',

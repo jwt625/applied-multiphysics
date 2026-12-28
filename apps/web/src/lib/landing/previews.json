@@ -826,6 +826,21 @@
    "plot": "line",
    "line": true
   },
+  "flexure-gripper": {
+   "hash": "2034fba6187e1b007a83314d9ef788ee1d95fdfdbd42293da71bf6e104a06f10",
+   "materials": "",
+   "engine": "2cdac3e8081a",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "flexure-gripper-geom.webp",
+    "mesh": "flexure-gripper-mesh.webp",
+    "result": "flexure-gripper-result.webp"
+   },
+   "status": "solved",
+   "cells": 17790,
+   "solveMs": 2079,
+   "plot": "grip"
+  },
   "floquet-slab-oblique": {
    "hash": "89462a102ce41a28a8d82ff96abe107a3b39e64afd9cbaab8ebfd136822e1156",
    "materials": "",
@@ -2249,6 +2264,21 @@
    "cells": 15042,
    "solveMs": 387,
    "plot": "V_map"
+  },
+  "sapphire-lens-in-water": {
+   "hash": "813b80bfb8ce20fdf285ad956afc54c73526176eead99e787bd7e09309f58ed5",
+   "materials": "",
+   "engine": "2cdac3e8081a",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "sapphire-lens-in-water-geom.webp",
+    "mesh": "sapphire-lens-in-water-mesh.webp",
+    "result": "sapphire-lens-in-water-result.webp"
+   },
+   "status": "solved",
+   "cells": 27521,
+   "solveMs": 1839,
+   "plot": "strength"
   },
   "sc-cpw-resonator-line": {
    "hash": "db3fa74517301fc427e95215bd81a4ee365c690949c66c8872c50943997ec7a8",

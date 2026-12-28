@@ -5,6 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: a sapphire lens that focuses sound of 100 MHz in water to a spot 7 um wide.
+- New model: a gripper cut from one acrylic sheet, whose thin necks bend instead of hinges: a pull of 1 N on the ring closes the jaws by 0.8 mm.
 - New model: a lithium niobate beam whose crystal is turned over in half of every period, against the same beam of one crystal.
 - New model: a lithium niobate drum, 4 um wide and 100 nm thick, whose tones the piezoelectric effect raises and whose threefold crystal splits one pair of tones.
 - New model: aluminium strips on sapphire that a force pushes up and down in turn, with the motion from 4.5 to 6 GHz and the two waves that the strips hold at the surface.

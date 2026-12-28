@@ -12,6 +12,9 @@ const RUN = { date: '2026-11-07', via: 'engine', log: 'logs/MX-run-all-20261107T
 const RUN_FC = { ...RUN, log: 'logs/FC-run-20261107T101942.jsonl' } as const;
 
 export const CATALOG_MP: CatalogEntry[] = [
+	{ id: 'sapphire-lens-in-water', title: 'Sapphire lens for sound in water', category: 'multiphysics', physics: ['elastic', 'acoustics'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'acoustic-structure', from: 'elastic', to: 'acoustics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'place of the focus against rays, width against half a wavelength; three meshes, three sets of absorbing layers; no evaluation case' },
+		tags: ['ultrasound', 'acoustic lens', 'focus', 'sapphire', 'water', '100 MHz', 'author model inputs'] },
 	{ id: 'poled-ln-beam-cell', title: 'Lithium niobate beam with turned halves', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'five pairs of equal frequency, as the symmetry of the turned halves asks; four meshes; the same beam of one crystal; no evaluation case' },
 		tags: ['lithium niobate', 'periodically poled', 'piezoelectric', 'Floquet', 'zone edge', 'GHz', 'author model inputs'] },
