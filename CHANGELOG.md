@@ -3,6 +3,11 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New model: a lithium niobate plate of 1 um in water that a sound wave hits; the voltage between its two strips, its motion and the scattered sound from 2.2 to 2.6 GHz.
+- Vibration at given frequencies of a solid in a fluid, with or without the piezoelectric effect, in 2D and 3D: all fields in one solve, a plane sound wave as drive, electrodes that are open or connected, absorbing layers or, in 3D, an open sphere around the fluid, and the power that leaves. Checked against a plate between two half spaces of water, spheres in a sound wave and reciprocity.
+
 ## 0.2.14 - 2026-12-28
 
 Corrects field pictures of driven 3D waves that were wrong in 0.2.13: the microstrip pair to waveguide, the slot antenna, the curled horn and the star coupler. Five new models: a silicon photonic crystal beam, two lithium niobate films that block vibration, a film resonator, and an optical fibre with a weight against vibration. New in the solvers: bands of light in 3D periodic cells, bands of piezoelectric cells, and sloped side walls.

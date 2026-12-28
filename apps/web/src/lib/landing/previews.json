@@ -1280,6 +1280,21 @@
    "solveMs": 4125,
    "resultView": "default result view of the workbench"
   },
+  "ln-plate-in-water": {
+   "hash": "df8a85a0e55d456a896e7b45277e1ae746df56e05bbba161dd6b8dc04aac28c7",
+   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
+   "engine": "694903b016cc",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-plate-in-water-geom.webp",
+    "mesh": "ln-plate-in-water-mesh.webp",
+    "result": "ln-plate-in-water-result.webp"
+   },
+   "status": "solved",
+   "cells": 16863,
+   "solveMs": 40180,
+   "resultView": "plot p_total (first 3D plot group)"
+  },
   "ln-rib-substrate-leakage": {
    "hash": "bf9c9c3222bd5123d959a14a8cfaa60fb2e66edc0a45b3594df922cc50820947",
    "materials": "",

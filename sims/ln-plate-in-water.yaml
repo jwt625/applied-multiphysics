@@ -1,0 +1,168 @@
+# Small free plate of lithium niobate with two aluminium strips, all in water, hit by a plane sound wave that travels in the
+# plane of the plate at 45 degrees to the strips; the open voltage between the strips is read. Shape and drive are the author's own design.
+# Mesh (own runs 2026-12-28): with twice as many unknowns (60,314) the voltage is 0.2 to 2.7 % higher at the nine frequencies, the scattered
+# power up to 8 %, the largest motion up to 7 %. At 2.37 GHz, runs refined one direction at a time point to a limit 4 % above this mesh
+# for the voltage, about 14 % for the scattered power and 12 % for the largest motion.
+# Box: 0.6 instead of 0.4 um of water changes the voltage by up to 0.8 %, the scattered power by up to 4 %; absorbing layers of 0.8 instead
+# of 0.5 um up to 0.9 % and 0.6 %.
+# Box against ball: a ball of water of 2 um radius whose surface lets waves from its centre pass, without layers, gives an open
+# voltage 0.5 % larger and turned by 3 degrees at 2.37 GHz, with cells of similar size (own runs, same materials in both).
+schema: amp-spec/0
+id: ln-plate-in-water
+title: Lithium niobate plate in water as a receiver of sound
+description: "A free lithium niobate plate of 1 x 1 x 0.3 um with two aluminium strips lies in water; a sound wave of 100 kPa hits it from the side, at 45 degrees to the strips. The piezoelectric plate turns the sound into a voltage between the strips, highest near 2.37 GHz at 38 mV; the motion is largest near 2.49 GHz. Water, plate and electric field are solved together in 3D."
+params:
+  L: {value: 1, unit: um, description: "side of the square plate"}
+  t_LN: {value: 0.3, unit: um, description: "plate thickness"}
+  w_metal: {value: 0.35, unit: um, description: "strip width"}
+  t_metal: {value: 0.1, unit: um, description: "strip thickness"}
+  gap: {value: 0.4, unit: um, description: "water between the plate and the absorbing layers"}
+  t_abs: {value: 0.5, unit: um, description: "thickness of the absorbing layers"}
+  p_in: {value: 100, unit: kPa, description: "amplitude of the incident sound wave (peak)"}
+  c_w: {value: 1482.1, unit: m/s, description: "speed of sound in water, 20 degC"}
+  rho_w: {value: 998.18, unit: kg/m^3, description: "density of water, 20 degC"}
+  phi: {value: 45, unit: deg, description: "direction in which the wave travels, in the plane of the plate, from across the strips"}
+  h_w: {value: 0.3, unit: um, description: "largest cell"}
+  h_s: {value: 0.2, unit: um, description: "cell size in plate and strips"}
+geometry:
+  dim: 3
+  features:
+    - {id: all, type: rect, settings: {size: ["L + 2*gap + 2*t_abs", "L + 2*gap + 2*t_abs"], center: [0 um, 0 um]}}
+    - {id: water, type: rect, settings: {size: ["L + 2*gap", "L + 2*gap"], center: [0 um, 0 um]}}
+    - {id: ln, type: rect, settings: {size: [L, L], center: [0 um, 0 um]}}
+    - {id: s1, type: rect, settings: {size: [w_metal, L], center: ["-(L - w_metal)/2", 0 um]}}
+    - {id: s2, type: rect, settings: {size: [w_metal, L], center: ["(L - w_metal)/2", 0 um]}}
+    - {id: rim, type: difference, settings: {base: all, tools: [water], keepTools: true}}
+    - {id: beside, type: difference, settings: {base: water, tools: [ln], keepTools: true}}
+    - {id: between, type: difference, settings: {base: water, tools: [s1, s2], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        z0: "-t_LN/2 - gap - t_abs"
+        layers:
+          - {id: low, thickness: t_abs, sketch: [all], nz: 2}
+          - {id: below, thickness: gap, sketch: [rim, water], nz: 2}
+          - {id: plate, thickness: t_LN, sketch: [rim, beside, ln], nz: 2}
+          - {id: strips, thickness: t_metal, sketch: [rim, between, s1, s2], nz: 1}
+          - {id: above, thickness: gap, sketch: [rim, water], nz: 2}
+          - {id: high, thickness: t_abs, sketch: [all], nz: 2}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:ln']}
+  - {id: Al, ref: materials/aluminum, select: ['dom:s1', 'dom:s2']}
+  - {id: Water, override: {c: c_w, rho: rho_w}, select: ['dom:all', 'dom:rim', 'dom:water', 'dom:beside', 'dom:between']}
+physics:
+  - {id: solid, type: elastic, select: ['dom:ln', 'dom:s1', 'dom:s2'], settings: {model: 3d}}
+  - id: es
+    type: electrostatics
+    select: ['dom:ln']
+    bcs:
+      - {id: ref, type: ground, select: ['bnd:ln.plate.top#1']}
+      - {id: strip, type: terminal, select: ['bnd:ln.plate.top#3']}
+  - id: ac
+    type: acoustics
+    select: ['dom:all', 'dom:rim', 'dom:water', 'dom:beside', 'dom:between']
+    bcs:
+      - {id: open, type: pml, select: ['dom:all', 'dom:rim']}
+      - {id: sound, type: plane-wave, select: ['dom:all', 'dom:rim', 'dom:water', 'dom:beside', 'dom:between'], settings: {vector: ["cos(phi)", "sin(phi)", 0], amplitude: p_in}}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, 90 deg, 90 deg]}}
+  - {id: wet, type: acoustic-structure, from: solid, to: ac}
+mesh:
+  size: {hmax: h_w, grading: 0.5}
+  refine:
+    - {select: ['dom:ln', 'dom:s1', 'dom:s2'], h: h_s}
+studies:
+  - {id: driven, type: frequency, physics: [solid, es, ac], settings: {values: [2.2 GHz, 2.26 GHz, 2.32 GHz, 2.37 GHz, 2.41 GHz, 2.45 GHz, 2.49 GHz, 2.53 GHz, 2.6 GHz]}}
+views:
+  geometry: {hide: ["dom:all.low", "dom:water.below", "dom:rim.below", "dom:beside.plate", "dom:rim.plate", "dom:between.strips", "dom:rim.strips", "dom:water.above", "dom:rim.above", "dom:all.high"], camera: {from: [-0.7, -1, 0.9], zoom: 2.6}}
+  mesh: {elements: {where: "fy > 0.5"}, color: quality, camera: {from: [-0.7, -1, 0.9], zoom: 1.3}}
+results:
+  datasets:
+    - {id: sol_f, type: solution, data: driven}
+  evaluations:
+    - id: ev_V
+      data: sol_f
+      items:
+        - {id: V_re, type: global, expr: solid.V_strip_re, unit: mV, label: "voltage of the open strip, real part"}
+        - {id: V_im, type: global, expr: solid.V_strip_im, unit: mV, label: "voltage of the open strip, imaginary part"}
+        - {id: V_abs, type: global, expr: solid.V_strip_abs, unit: mV, label: "voltage of the open strip, amplitude"}
+        - {id: u_big, type: global, expr: solid.u_max, unit: pm, label: "largest motion"}
+        - {id: P_sc, type: global, expr: solid.P_open, unit: nW, label: "scattered power"}
+  tables:
+    - {id: tbl_V, from: ev_V}
+  plots:
+    - id: p_total
+      type: plot3d
+      data: sol_f
+      steps: {values: [2.37], unit: GHz}
+      label: "Total pressure at 2.37 GHz at one instant, plane through the middle of the plate (Animate shows the wave run)"
+      view: {camera: {from: [-0.25, -0.75, 1.3], zoom: 1.8}}
+      items:
+        - {id: p_total_z, type: slice, expr: ac.p_re, unit: kPa, normal: z, at: [0 um], colormap: balance}
+    - id: motion
+      type: plot3d
+      data: sol_f
+      steps: {values: [2.49], unit: GHz}
+      label: "Motion of plate and strips at 2.49 GHz, at one instant"
+      view: {hide: ["dom:all.low", "dom:water.below", "dom:rim.below", "dom:beside.plate", "dom:rim.plate", "dom:between.strips", "dom:rim.strips", "dom:water.above", "dom:rim.above", "dom:all.high"], camera: {from: [-0.7, -1, 0.9], zoom: 2.6}}
+      items:
+        - {id: motion_s, type: surface, expr: solid.normu, unit: pm}
+        - {id: motion_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: voltage
+      type: plot1d
+      data: sol_f
+      label: Voltage between the strips, open circuit
+      items:
+        - {id: V_line, type: global, expr: solid.V_strip_abs, unit: mV, label: "|V|"}
+    - id: potential
+      type: plot3d
+      data: sol_f
+      steps: {values: [2.37], unit: GHz}
+      label: "Potential in the plate at 2.37 GHz at one instant"
+      view: {hide: ["dom:all.low", "dom:water.below", "dom:rim.below", "dom:beside.plate", "dom:rim.plate", "dom:between.strips", "dom:rim.strips", "dom:water.above", "dom:rim.above", "dom:all.high"], camera: {from: [-0.7, -1, 0.9], zoom: 2.6}}
+      items:
+        - {id: potential_s, type: surface, expr: es.V_re, unit: mV}
+    - id: p_scattered
+      type: plot3d
+      data: sol_f
+      steps: {values: [2.37], unit: GHz}
+      label: "Scattered pressure at 2.37 GHz, amplitude, across the plate and through its middle"
+      view: {camera: {from: [-0.6, -1, 0.8], zoom: 1.3}}
+      items:
+        - {id: p_sc_y, type: slice, expr: ac.p_sc_abs, unit: kPa, normal: y, at: [0 um]}
+        - {id: p_sc_z, type: slice, expr: ac.p_sc_abs, unit: kPa, normal: z, at: [0 um]}
+    - id: power
+      type: plot1d
+      data: sol_f
+      label: Power that plate and strips scatter
+      items:
+        - {id: P_line, type: global, expr: solid.P_open, unit: nW, label: scattered power}
+provenance:
+  values:
+    params.L: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.gap: {basis: user, date: 2026-12-28, note: "modelling choice; box study at the head of this file"}
+    params.t_abs: {basis: user, date: 2026-12-28, note: "modelling choice; box study at the head of this file"}
+    params.p_in: {basis: user, date: 2026-12-28, note: "example value; voltage and motion are proportional to it, the scattered power to its square"}
+    params.phi: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h_w: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_s: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.c_w: {basis: reference_correlation, source: "materials/water.yaml c (NIST WebBook, IAPWS-95) at 293.15 K, straight line between 290 and 295 K", date: 2026-12-28}
+    params.rho_w: {basis: reference_correlation, source: "materials/water.yaml rho (NIST WebBook, IAPWS-95) at 293.15 K, straight line between 290 and 295 K", date: 2026-12-28}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "Euler angles 0, 90, 90 degrees: the plate is normal to crystal x, the strips lie along -z, the direction from strip to strip is -y"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
+assumptions:
+  - {text: "The electric field is solved in the plate only: water and the slit between the strips are left out. Water has a high permittivity and would load the electrodes, so the voltage of a real plate is different", paths: [physics.es]}
+  - {text: "The water absorbs nothing. Its shear viscosity alone would take about 4.5 % of the pressure amplitude per um at 2.37 GHz (computed from materials/water.yaml), and real water absorbs more", paths: [physics.ac, materials.Water]}
+  - {text: "Plate and strips have no loss either, so the peaks are limited only by the sound that they send out", paths: [materials.LN, materials.Al]}
+  - {text: "The water goes on without end: absorbing layers around a box take up the scattered sound. A ball of water of 2 um radius with an open surface instead gives an open voltage 0.5 % larger and turned by 3 degrees at 2.37 GHz, with cells of similar size", paths: [physics.ac.bcs]}
+  - {text: "The strip at +x is open: it carries no charge and takes the voltage that the plate gives it; the strip at -x is at 0 V. No cable or amplifier is connected", paths: [physics.es.bcs]}
+  - {text: "The plate floats freely; nothing holds it", paths: [physics.solid]}
+  - {text: "Cells of 0.2 to 0.3 um keep the solve small. With twice as many unknowns the voltage is up to 3 % higher, the scattered power up to 8 %; finer cells still would add more: about 4 % in the voltage and 14 % in the power at 2.37 GHz in all", paths: [mesh]}
+missing:
+  - {what: "absorption of sound in water at 2 to 3 GHz (no source read for this library)", needed_for: [solution]}
+  - {what: "permittivity of water at 2 to 3 GHz and the field in the water", needed_for: [solution]}
+  - {what: "supports and leads of a real plate", needed_for: [solution]}

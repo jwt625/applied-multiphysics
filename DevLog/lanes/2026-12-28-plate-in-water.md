@@ -40,3 +40,14 @@ A softer elastic sphere (10 GPa) near a resonance is 15 % off on the coarse grid
 
 **08:12 PST: checks.** Type check, web tests 488, daily regression 0 moved of 11, physics 627 with the slow ones, spec 75, evaluation hygiene 29. In that run two expectations failed and were corrected: the table of study types of the couplings (the fluid coupling now has frequency studies) and the rule for records behind loops; both tests and the proofs pass after it, the full run was not repeated.
 Size: a ball of water of 2 um around a plate of 1 um at 2.4 GHz has 65,000 unknowns, 15 s, 1.7 GB in Node with cells of 0.22 um; 48,000 unknowns, 9 s, 1.3 GB with 0.25 um. Page memory not measured yet.
+
+## Model `ln-plate-in-water` (08:48 PST)
+A free lithium niobate plate of 1 x 1 x 0.3 um with two aluminium strips in water; a plane wave of 100 kPa travels in its plane at 45 degrees to the strips. Box of water as a layer stack with absorbing layers, because the geometry features have no ball around a plate. Materials from `materials/`; one strip at 0 V, the other open.
+
+- Default: 31,198 unknowns, 9 frequencies from 2.2 to 2.6 GHz, 41 s in the browser, page peak 1554 MB after six solves in one page.
+- Open voltage 38 mV at 2.37 GHz (highest of the nine), largest motion 15.7 pm at 2.49 GHz, scattered power 3.9 nW at 2.37 GHz.
+- Mesh: 60,314 unknowns give 0.2 to 2.7 % more voltage, up to 8 % more scattered power, up to 7 % more motion. Refining one direction at a time points to a limit 4 % above the default in the voltage at 2.37 GHz, 14 % in the power and 12 % in the motion. The phase of the voltage moves more, because the plate stands on the slope of a resonance.
+- Box: 0.2 um more water changes the voltage by up to 0.8 % and the power by up to 4 %; thicker layers by up to 0.9 % and 0.6 %.
+- Box against ball: a ball of 2 um with the open sphere gives an open voltage 0.5 % larger and turned by 3 degrees at 2.37 GHz, with cells of similar size (52,710 and 40,972 unknowns).
+- Named in the model: the field in the water and the slit is left out, the water absorbs nothing.
+- Cells with fewer unknowns (28,000, thinner water or layers) bring the note that the layers may not stand for an open body (0.2 % change of the pressure with 10 % stronger layers); the default does not.
