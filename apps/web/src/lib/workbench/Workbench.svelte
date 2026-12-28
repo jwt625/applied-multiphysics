@@ -77,7 +77,7 @@
 	import { drafts, shortHash } from '../own/drafts.svelte';
 	import { followLinks } from '../own/follow-link';
 	import OwnGone from '../own/OwnGone.svelte';
-	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotUnsolved, plotWaited } from '../state/study-results';
+	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotReads, plotStays, plotUnsolved } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
@@ -329,9 +329,8 @@
 
 	// Compute delivered a full-resolution solution: show it (a later manual mode click is not undone)
 	let seenSolved = 0;
-	/** study of the previous solve (null = the default run): a solve of another study shows a plot group of that study */
-	let lastSolved: string | null = null;
-	let solvedOnce = false;
+	/** study of the previous solve (null = the default run, undefined = nothing solved yet): a solve of another study shows a plot group of that study */
+	let lastSolved: string | null | undefined;
 	$effect(() => {
 		const n = s?.solvedSeq ?? 0;
 		if (n <= seenSolved || !s) return;
@@ -340,13 +339,12 @@
 		const st = s.solvedStudy, data = s.model.data;
 		untrack(() => {
 			// checked against measured data, or 3D waves: the first solve of a study opens the study's first plot, a line plot included
-			// a plot opened before its study was solved is what the visitor waits for: it stays
-			const waited = solvedOnce && plotWaited(data, pane === '1d' ? plot1d : plot2d, lastSolved, st);
-			const g0 = !waited && (records !== undefined || drivenWave3d(data)) && (!solvedOnce || st !== lastSolved) ? firstPlotForStudy(data, st) : null;
-			solvedOnce = true;
+			// a plot opened before its study was solved is what the visitor waits for: it stays; so does an open line plot of the solved study
+			const waited = plotStays(data, pane === '1d' ? plot1d : plot2d, lastSolved, st);
+			const g0 = !waited && (records !== undefined || drivenWave3d(data)) && st !== lastSolved ? firstPlotForStudy(data, st) : null;
 			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); place(g0.id, g0.type); }
 			else if (g0) place(g0.id, g0.type);
-			else if (st !== lastSolved || plot2d) { const g = plotGroupForStudy(data, st, plot2d); if (g !== plot2d) { plot2d = g; pane = '2d'; } }
+			else if (st !== (lastSolved ?? null) || plot2d) { const g = plotGroupForStudy(data, st, plot2d); if (g !== plot2d) { plot2d = g; if (pane !== '1d' || !(waited || plotReads(data, plot1d, st))) pane = '2d'; } }
 			lastSolved = st;
 		});
 	});
