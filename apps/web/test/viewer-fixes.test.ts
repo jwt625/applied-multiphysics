@@ -48,7 +48,6 @@ test('every library plot of a deformed solid is bent, or says here why it is fla
 		'surface-wave-two-strips V_driven': 'electric potential at rest; the motion is the plot u_driven beside it',
 		'tsv-stress-3d stress_3d': 'stress inside and around the via, read at its true radius',
 		'ln-film-gapped-electrodes potential': 'electric potential in the air around the film at rest; the motion is the plot film_moves beside it',
-		'pzt4-cube V_open': 'electric potential of a mode with an open electrode; the movement of these modes has no plot of its own (u_short shows those with shorted electrodes)'
 		'pzt4-cube V_open': 'electric potential of a mode with an open electrode; the motion is the plot u_open beside it'
 	};
 	const seen = new Set<string>(), dir = new URL('../../../sims/', import.meta.url);
