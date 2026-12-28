@@ -10,7 +10,7 @@ import type { FieldData, RunContext, Solution } from '@amp/spec/types';
 import { BlochReduction, ModeFollower, PeriodicNodes, bandPath, hermitianEigen, pathReasons, type CVec, type Embedding, type HermitianResult } from '../common/bloch.ts';
 import { SideSplit } from '../common/bloch-split.ts';
 import { markOpen } from '../common/eigen.ts';
-import { NPC, facetsOn, nCells, nNodes } from '../common/mesh.ts';
+import { facetsOn, nNodes } from '../common/mesh.ts';
 import { freeMotions, hertz, strainless } from '../common/rigid.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution, scalar } from '../common/solution.ts';
 import type { SolidBands, SolidPath } from '../elastic/bloch.ts';
