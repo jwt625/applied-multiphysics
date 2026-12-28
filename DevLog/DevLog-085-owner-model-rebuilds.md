@@ -59,7 +59,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - [x] A line plot opened before the first Compute is replaced by the field: repaired (PR 43, merged)
 - [x] Convergence plot of mode searches, one curve per wanted mode; the wrong text "solved directly" corrected (PR 47, merged)
 - [x] Release 0.2.12 with the finished parts (live 01:27)
-- [ ] Wave 2: phononic shields in lithium niobate, gapped film resonator (lane solids-a)
+- [x] Wave 2: phononic shields in lithium niobate (PR 54, merged)
+- [ ] Wave 2: gapped film resonator (PR 61)
 - [x] Wave 2: folded bender and tilt mirror (PR 48, merged)
 - [ ] Wave 2: fibre with isolating bob (lane solids-b)
 - [ ] P11 filter with pixels and with smoothed outlines (lane rf-filter): built blind, by an agent that has the shapes and no stored result
@@ -92,6 +93,18 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - Repeated with PR 58 in: type check, 488 web tests, the interface checks. Not repeated: the solves of all models, because PR 58 changes the web page only.
 - 03:01 PST: 0.2.13 is live since 02:52 (PR 55). Live checks: 197 of 197 models at 1440 and 390 px; bender, slot antenna and diode solve. Local comparison of the two shield cells is done, their stated mesh errors hold (PR 54, waits for its checks after the merge of main). Built and waiting for their comparison: fibre with a weight (PR 56), gapped film resonator (PR 57).
 - 03:01 PST: the browser job of CI took 55 to 100 s of its 120 and was cancelled once after a slow start of the machine. Its short run now solves at the wide window only; the full run before a release still covers the phone width.
+- 03:10 PST: local comparisons of the shield cells, the fibre with a weight and the gapped film are done. Shields: no change. Film: agrees far below its stated error; one sentence on the susceptance is added. Fibre: the solver agrees when the setup is the same; the published model gets a corrected statement on its blunt taper tip and one on the near field of the shaker, after own runs. A plot fault found on the way: the metal on piezoelectric bodies was painted in potential plots after Compute with the first study (PR 59).
+- 03:10 PST: wave 3 started with the silicon crystal cell for millimetre waves (lane em-bands-3d): 3D light bands with periodic sides first, then the cell. The full cavity only if it fits the memory of a page. Filters: version A about 04:30, version B about 06:30.
+- 04:05 PST: merged PR 54 (sloped walls, bands of piezoelectric cells, two shield cells; 199 models), PR 59 (potential plots without the metal) and PR 62 (memory). The page of the horn, live since 0.2.13, took 2041 MB; solver work arrays now have their exact size and are freed: 1675 MB, scalars the same bit for bit. The browser check judges the page process against the unchanged limit. The PR of the film resonator was closed when the branch below it was deleted and is open again as PR 61. New in the script habits: no branch is deleted while a pull request uses it as its base.
+- 04:05 PST: 3D light bands: engine and closed-form proofs are done (lane em-bands-3d), the silicon cell follows.
+- 04:24 PST: the two filters with the given inputs (built blind, frozen 04:20) are compared locally: S11 and S21 agree within the stated bounds at all 41 frequencies, for both. One of the four lowest points lies just outside its stated range, because our mesh is finer at the metal outlines. The version to publish follows, with more open space around the board.
+- 04:36 PST: fault confirmed by reading the code, reported by the builder of the 3D bands: the driven 3D wave solver stores the fields of each cell in its own node order, the plots read them in the order of the mesh. H is affected in every such model, E at nodes between media; maps and integrals of these fields on the live site may be wrong. S-parameters, gain and radar cross section are expected to be unaffected, not yet proved. The size of the effect is being measured; the fix gets its own pull request with a test and goes into 0.2.14.
+- 04:41 PST: merged PR 56 (fibre with a weight; tapers in eight steps, page 1.9 GB after three solves in a row) and PR 63 (bands of 3D light waves, silicon beam cell; 201 models). Local comparison of the silicon cell: ten modes at the zone edge within 0.09 %; six of them lie outside the error stated beforehand, most likely because of the coarser mesh of the original (not proved). The band solver of PR 63 is free of the node order fault.
+- 04:41 PST: node order fault measured on all 8 driven 3D models, first in 0.2.13 (0.2.12 had no cell values of E and one mean of H per cell). Saved plots that change by more than 1 % of the largest value: strips to waveguide 8.6 and 17.7 % of the drawn points, slot antenna 15.5 %, horn 4.2 %, star coupler 2.4 and 1.5 %; coax, dipole, bow-tie and truck are the same bit for bit. H is in no saved plot; chosen by a visitor it is wrong at 6 to 34 % of the points. Numbers: the three shares of the star coupler and their sum change by at most 1e-6. S-parameters, impedance, gain and cross sections are identical. Open: one difference in the rest of the solution (far-field patterns, port data, text) whose entry is not found yet.
+- 04:44 PST: merged PR 61 (film resonator below two hanging electrodes; 202 models). Its complete interface checks had 7 of 233 failures, all from the old rule that adds up every browser process; the same 7 pass with the rule of PR 62 (page process, limit 2048 MB; highest: truck 1867 MB, horn 1830 MB). Suite, regression and interface checks ran before the last merges of main and are repeated for the release.
+- 04:50 PST: node order fault: the open difference is the start time of the run, in the truck also the memory note of PR 62; ports, impedances, gain patterns and radar cross sections are equal in all 8 models. Previews of the strips, the horn and the star coupler are redrawn; the preview of the slot antenna is its gain pattern and stays.
+- 05:06 PST: complete browser check of main with 202 models (624d05d2, everything of 0.2.14 except the node order fix): 235 checks, 218 pass, 17 with a warning, 0 failures; 1 recorded miss (VpiL of tfln-mzm-eo, as published). After the fix the suite, the regression, the interface checks and the driven 3D models are repeated.
+- 05:18 PST: merged PR 64 (values of driven 3D waves at the right corners of the cells; a test that fails on the old code). Release 0.2.14 prepared from main 884a61e2.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -108,6 +121,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 23:36 PST | 12.3 | 8.7M | 64.6M | 1378M |
 | 00:55 PST, 2026-12-28 | 13.6 | 9.4M | 70.2M | 1507M |
 | 02:15 PST, 2026-12-28 | 15.0 | 9.9M | 74.3M | 1646M |
+| 05:18 PST, 2026-12-28 | 18.0 | 10.5M | 81.2M | 1777M |
 
 Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 
