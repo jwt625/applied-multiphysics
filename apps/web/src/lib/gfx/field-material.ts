@@ -10,7 +10,7 @@
 // reduces to linear interpolation), then the LUT per fragment.
 import * as THREE from 'three';
 import { LineBasicNodeMaterial, MeshBasicNodeMaterial } from 'three/webgpu';
-import { Discard, Fn, If, abs, atan, attribute, clamp, cross, dFdx, dFdy, dot, float, log, max, mix, normalView, normalize, pow, sqrt, positionLocal, positionView, positionWorld, select, texture, uniform, vec2, vec3 } from 'three/tsl';
+import { Discard, Fn, If, abs, atan, attribute, clamp, cross, dFdx, dFdy, dot, float, log, max, mix, normalView, normalize, pow, sqrt, positionLocal, positionView, positionWorld, select, texture, uniform, vec2, vec3, vec4, modelViewProjection, screenSize } from 'three/tsl';
 
 export interface FieldUniforms {
 	vmin: { value: number };
@@ -131,7 +131,7 @@ export function waveMaterial(lut: THREE.Texture, u: FieldUniforms, w: WaveUnifor
 }
 
 /** Wireframe material with the same deformation and clip. */
-export function lineMaterial(u: FieldUniforms, color: number, opacity = 0.35, inst: { wave?: WaveUniforms } | null = null): LineBasicNodeMaterial {
+export function lineMaterial(u: FieldUniforms, color: number, opacity = 0.35, inst: { wave?: WaveUniforms; /** px of the canvas the line is moved by on the screen */ shift?: readonly [number, number] } | null = null): LineBasicNodeMaterial {
 	const U = u as unknown as Record<keyof FieldUniforms, N>;
 	const lm = new LineBasicNodeMaterial({ transparent: true, depthWrite: false });
 	const col = uniform(new THREE.Color(color)), op = uniform(opacity);
@@ -143,6 +143,10 @@ export function lineMaterial(u: FieldUniforms, color: number, opacity = 0.35, in
 	lm.opacityNode = op as never;
 	const at = positionLocal.add(attribute('disp', 'vec3').mul(U.dscale).mul(U.amp));
 	lm.positionNode = inst?.wave ? (wavePosition(U, inst.wave) as never) : inst ? at.add(attribute('ioff', 'vec3')) : at;
+	if (inst?.shift) {
+		const clip = modelViewProjection as unknown as ReturnType<typeof vec4>, px = vec2(inst.shift[0] * 2, inst.shift[1] * 2).div(screenSize);
+		lm.vertexNode = vec4(clip.xy.add(px.mul(clip.w)), clip.z, clip.w) as never;
+	}
 	return lm;
 }
 

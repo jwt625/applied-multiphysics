@@ -2,7 +2,7 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// One property: the plot (when enough values state a position on an axis), the same rows as a table, downloads.
 	import FoldTitle from '../ui/FoldTitle.svelte';
-	import { SERIES_COLORS } from '../results/LinePlot.svelte';
+	import { SERIES } from '../ui/palette';
 	import { unitLabel } from '../gfx/units';
 	import AtlasPlot from './AtlasPlot.svelte';
 	import Swatch from './Swatch.svelte';
@@ -31,7 +31,7 @@
 
 	const short = (r: Row) => r.source.map((s) => d.sources[s]?.short ?? '').join(', ') || 'no source stated';
 	const keyOf = $derived(colorBy === 'source' ? short : (r: Row) => r.kind);
-	const marks = $derived(marksFor(mine, keyOf, SERIES_COLORS));
+	const marks = $derived(marksFor(mine, keyOf, SERIES));
 	const SIM: Mark = { key: '', color: SIM_COLOR, shape: 3 };
 	const mark = $derived((r: Row): Mark => (r.lib === 'default' ? SIM : (marks.get(keyOf(r)) ?? SIM)));
 	const inPlot = $derived(new Set(series.map((s) => s.row.twin ?? s.row.id)));
@@ -156,12 +156,12 @@
 	.tbl { container-type: inline-size; position: relative; overflow: auto; max-height: 400px; min-width: 0; }
 	table { border-collapse: collapse; width: 100%; font-size: 11px; }
 	th { position: sticky; top: 0; z-index: 1; background: var(--surface-3); color: var(--ink-2); font-weight: normal; text-align: left; padding: 2px 6px 2px 3px; white-space: nowrap; }
-	td { padding: 1px 6px 1px 3px; height: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+	td { padding: 1px 6px 1px 3px; height: 20px; border-bottom: 1px solid var(--hover); }
 	.num { text-align: right; white-space: nowrap; }
 	td.num { font-family: var(--mono); }
 	.row { all: unset; cursor: pointer; }
 	tbody tr { cursor: pointer; }
-	tr.sim td { background: rgba(255, 255, 255, 0.05); }
+	tr.sim td { background: var(--hover); }
 	tbody tr:not(.more):hover td { background: var(--hover); }
 	tr.sel td { background: var(--sel); }
 	tr.more { cursor: default; }

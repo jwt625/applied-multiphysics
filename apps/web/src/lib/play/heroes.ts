@@ -197,5 +197,5 @@ export function presetsFor(original: Record<string, unknown> | null): Preset[] {
 
 /** Probe-relative contour band per hero (display only): field contours at probe value x (1 -/+ rel). */
 export const BAND: Record<string, { probe: string; field: string; rel: number; tip: string }> = {
-	'helmholtz-coil': { probe: 'B_center', field: 'normB', rel: 0.01, tip: 'Uniform region: amber contours where |B| = B_center x (1 -/+ 1 %); |B| stays within 1 % of the centre value between them around the centre (B_center is the probe result at r = z = 0)' }
+	'helmholtz-coil': { probe: 'B_center', field: 'normB', rel: 0.01, tip: 'Uniform region: yellow contours where |B| = B_center x (1 -/+ 1 %); |B| stays within 1 % of the centre value between them around the centre (B_center is the probe result at r = z = 0)' }
 };

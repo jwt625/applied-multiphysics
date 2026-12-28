@@ -63,7 +63,7 @@
 	.ph { height: 24px; display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
 	.strip { border-right: 1px solid var(--line); }
 	.sp { background: var(--line); }
-	.g { background: #0d0d0d; display: flex; align-items: center; justify-content: center; }
+	.g { background: var(--bg); display: flex; align-items: center; justify-content: center; }
 	.spin { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: r 0.8s linear infinite; }
 	/* Settings start hidden (Workbench.svelte SETTINGS_FROM) */
 	@media (max-width: 999px) { .main { grid-template-columns: 24px 220px 3px minmax(0, 1fr); } .main > :nth-child(4), .main > :nth-child(5) { display: none; } }

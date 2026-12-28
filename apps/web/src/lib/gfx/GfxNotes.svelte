@@ -19,7 +19,7 @@
 
 <style>
 	.gnotes { position: absolute; right: 90px; bottom: 22px; display: flex; gap: 3px; font-size: 11px; pointer-events: auto; }
-	.gnotes > span { background: rgba(13, 13, 13, 0.85); border: 1px solid var(--border); padding: 0 5px; white-space: nowrap; color: var(--ink-2); }
+	.gnotes > span { background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px solid var(--border); padding: 0 5px; white-space: nowrap; color: var(--ink-2); }
 	.gnotes > span.crit { border-color: var(--crit); color: var(--crit); }
 	@media (max-width: 760px) { .gnotes { bottom: 74px; right: 6px; } }
 </style>

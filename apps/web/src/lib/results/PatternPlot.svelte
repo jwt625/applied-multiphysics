@@ -50,10 +50,10 @@
 </div>
 
 <style>
-	.pt { position: absolute; inset: 0; background: #0d0d0d; overflow: hidden; }
-	.stage { position: absolute; inset: 0 84px 0 0; background: radial-gradient(ellipse at 50% 42%, #1d1e20 0%, #131314 55%, #0d0d0d 100%); }
+	.pt { position: absolute; inset: 0; background: var(--bg); overflow: hidden; }
+	.stage { position: absolute; inset: 0 84px 0 0; background: var(--stage3); }
 	.top { position: absolute; left: 6px; top: 6px; right: 90px; display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
 	.nm { font-size: 11px; color: var(--ink-2); padding-left: 6px; }
-	.ft { position: absolute; left: 6px; bottom: 4px; font-size: 11px; color: var(--ink-2); background: rgba(13, 13, 13, 0.75); padding: 0 3px; }
+	.ft { position: absolute; left: 6px; bottom: 4px; font-size: 11px; color: var(--ink-2); background: color-mix(in srgb, var(--bg) 75%, transparent); padding: 0 3px; }
 	@media (max-width: 760px) { .stage { inset: 0 0 52px 0; } .top { right: 6px; } .ft { bottom: 54px; } }
 </style>
