@@ -4,6 +4,7 @@
 import type { ParamInfo } from '@amp/spec';
 import type { Handle } from '../gfx/Canvas2D.svelte';
 import type { AccuracyDef } from '../post/accuracy';
+import { SHORTEST } from './setup.ts';
 
 type P = Map<string, ParamInfo>;
 
@@ -18,10 +19,22 @@ export interface HandleDef {
 
 const si = (p: P, k: string) => p.get(k)?.si ?? NaN;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-/** shortest heated part, as a share of the width (lower end of the range of w_hot) */
-const SHORT = 0.05;
 /** shares of a side in steps of a thousandth */
 const r3 = (v: number) => Math.round(1000 * v) / 1000;
+
+/** Both ends of a heater. `end` is the end in use; a part of the edge next to each corner stays free (setup.ts). */
+function heaterEnds(e: 'bottom' | 'right' | 'top' | 'left'): HandleDef[] {
+	const s = e === 'bottom' ? '' : `_${e}`, flat = e === 'bottom' || e === 'top', L = flat ? 'Lx' : 'Ly', from = `x_from${s}`, end = `x_end${s}`;
+	const at = (k: string): HandleDef['at'] => (p, on) => { if (!on(`heater_${e}`)) return null; const v = si(p, k) * si(p, L); return flat ? { x: v, y: e === 'top' ? si(p, 'Ly') : 0, axis: 'x' } : { x: e === 'right' ? si(p, 'Lx') : 0, y: v, axis: 'y' }; };
+	const share = (x: number, y: number, p: P) => (flat ? x : y) / si(p, L);
+	return [
+		// the start moves and the end stays
+		{ id: `start_${e}`, tip: `Drag: start of the ${e} heater`, at: at(from), set: (x, y, p) => { const b = si(p, end), a = r3(clamp(share(x, y, p), si(p, 'free'), b - SHORTEST)); return { [`x_hot${s}`]: a, [`w_hot${s}`]: r3(b - a) }; } },
+		{ id: `end_${e}`, tip: `Drag: end of the ${e} heater`, at: at(end), set: (x, y, p) => { const a = si(p, from); return { [`w_hot${s}`]: r3(clamp(share(x, y, p), a + SHORTEST, 1 - si(p, 'free')) - a) }; } }
+	];
+}
+/** the middle of an edge, or of its heater, whose two handles then stand on both sides */
+const middle = (p: P, on: (id: string) => boolean, e: 'right' | 'top') => (on(`heater_${e}`) ? (si(p, `x_from_${e}`) + si(p, `x_end_${e}`)) / 2 : 0.5);
 
 export const HANDLES: Record<string, HandleDef[]> = {
 	'kirsch-plate': [
@@ -42,11 +55,9 @@ export const HANDLES: Record<string, HandleDef[]> = {
 		{ id: 'slab', tip: 'Drag: thickness of the slab', at: (p) => ({ x: 0.75 * si(p, 'w_rib'), y: si(p, 't_slab'), axis: 'y' }), set: (_x, y) => ({ t_slab: y }) }
 	],
 	'heat-plate-fin': [
-		{ id: 'width', tip: 'Drag: width of the plate', at: (p) => ({ x: si(p, 'Lx'), y: si(p, 'Ly') / 2, axis: 'x' }), set: (x) => ({ Lx: x }) },
-		{ id: 'height', tip: 'Drag: height of the plate', at: (p) => ({ x: si(p, 'Lx') / 2, y: si(p, 'Ly'), axis: 'y' }), set: (_x, y) => ({ Ly: y }) },
-		// the start moves and the end stays
-		{ id: 'start', tip: 'Drag: start of the heated part', at: (p, on) => (on('patch') ? { x: si(p, 'x_hot') * si(p, 'Lx'), y: 0, axis: 'x' } : null), set: (x, _y, p) => { const end = si(p, 'x_end'), a = r3(clamp(x / si(p, 'Lx'), 0.01, end - SHORT)); return { x_hot: a, w_hot: r3(end - a) }; } },
-		{ id: 'end', tip: 'Drag: end of the heated part', at: (p, on) => (on('patch') ? { x: si(p, 'x_end') * si(p, 'Lx'), y: 0, axis: 'x' } : null), set: (x, _y, p) => ({ w_hot: r3(clamp(x / si(p, 'Lx'), si(p, 'x_hot') + SHORT, 0.99) - si(p, 'x_hot')) }) },
+		{ id: 'width', tip: 'Drag: width of the plate', at: (p, on) => ({ x: si(p, 'Lx'), y: middle(p, on, 'right') * si(p, 'Ly'), axis: 'x' }), set: (x) => ({ Lx: x }) },
+		{ id: 'height', tip: 'Drag: height of the plate', at: (p, on) => ({ x: middle(p, on, 'top') * si(p, 'Lx'), y: si(p, 'Ly'), axis: 'y' }), set: (_x, y) => ({ Ly: y }) },
+		...(['bottom', 'right', 'top', 'left'] as const).flatMap(heaterEnds),
 		{ id: 'mark', tip: 'Drag: point whose temperature is the headline', at: (p) => ({ x: si(p, 'x_mark') * si(p, 'Lx'), y: si(p, 'y_mark') * si(p, 'Ly'), axis: 'xy' }), set: (x, y, p) => ({ x_mark: r3(clamp(x / si(p, 'Lx'), 0, 1)), y_mark: r3(clamp(y / si(p, 'Ly'), 0, 1)) }) }
 	],
 	'cylinder-cavity': [

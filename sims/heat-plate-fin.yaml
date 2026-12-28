@@ -4,7 +4,7 @@
 schema: amp-spec/0
 id: heat-plate-fin
 title: Heat-spreading plate
-description: Steady heat conduction in a plate. Each edge is held at a temperature, cooled by air or insulated; a part of the bottom edge can be heated on its own.
+description: Steady heat conduction in a plate. Each edge is held at a temperature, cooled by air or insulated; a part of each edge can be a heater with a temperature of its own.
 params:
   Lx: {value: 0.6, unit: m, range: [0.2, 2], description: "width of the plate"}
   Ly: {value: 1.0, unit: m, range: [0.2, 2], description: "height of the plate"}
@@ -21,17 +21,39 @@ params:
   T_left: {value: 0, unit: degC, range: [0, 200], description: "temperature of the left edge"}
   h_left: {value: 750, unit: W/(m^2*K), range: [0, 2000], description: "heat transfer coefficient, left edge"}
   Tair_left: {value: 0, unit: degC, range: [0, 200], description: "air temperature, left edge"}
-  x_hot: {value: 0.3, range: [0.01, 0.94], description: "start of the heated part, as a share of the width"}
-  w_hot: {value: 0.4, range: [0.05, 0.98], description: "length of the heated part, as a share of the width"}
-  x_end: {value: "min(x_hot + w_hot, 0.99)", description: "end of the heated part; 1 % of the edge stays free on each side"}
-  T_hot: {value: 100, unit: degC, range: [0, 200], description: "temperature, heated part"}
+  # A heater holds a part of an edge at a temperature. "free" of the edge next to each corner always stays without it,
+  # whatever start and length say; x_from* and x_end* are the start and the end that are used
+  free: {value: "0.05", description: "share of an edge next to each corner that no heater covers"}
+  x_hot: {value: 0.3, range: [0.01, 0.94], description: "start, heater at the bottom edge, as a share of the width from the left"}
+  w_hot: {value: 0.4, range: [0.05, 0.98], description: "length, heater at the bottom edge, as a share of the width"}
+  x_from: {value: "min(max(x_hot, free), 0.95 - free)", description: "start in use, heater at the bottom edge"}
+  x_end: {value: "min(x_from + w_hot, 1 - free)", description: "end in use, heater at the bottom edge"}
+  T_hot: {value: 100, unit: degC, range: [0, 200], description: "temperature, heater at the bottom edge"}
+  x_hot_right: {value: 0.3, range: [0.01, 0.94], description: "start, heater at the right edge, as a share of the height from the bottom"}
+  w_hot_right: {value: 0.4, range: [0.05, 0.98], description: "length, heater at the right edge, as a share of the height"}
+  x_from_right: {value: "min(max(x_hot_right, free), 0.95 - free)", description: "start in use, heater at the right edge"}
+  x_end_right: {value: "min(x_from_right + w_hot_right, 1 - free)", description: "end in use, heater at the right edge"}
+  T_hot_right: {value: 100, unit: degC, range: [0, 200], description: "temperature, heater at the right edge"}
+  x_hot_top: {value: 0.3, range: [0.01, 0.94], description: "start, heater at the top edge, as a share of the width from the left"}
+  w_hot_top: {value: 0.4, range: [0.05, 0.98], description: "length, heater at the top edge, as a share of the width"}
+  x_from_top: {value: "min(max(x_hot_top, free), 0.95 - free)", description: "start in use, heater at the top edge"}
+  x_end_top: {value: "min(x_from_top + w_hot_top, 1 - free)", description: "end in use, heater at the top edge"}
+  T_hot_top: {value: 100, unit: degC, range: [0, 200], description: "temperature, heater at the top edge"}
+  x_hot_left: {value: 0.3, range: [0.01, 0.94], description: "start, heater at the left edge, as a share of the height from the bottom"}
+  w_hot_left: {value: 0.4, range: [0.05, 0.98], description: "length, heater at the left edge, as a share of the height"}
+  x_from_left: {value: "min(max(x_hot_left, free), 0.95 - free)", description: "start in use, heater at the left edge"}
+  x_end_left: {value: "min(x_from_left + w_hot_left, 1 - free)", description: "end in use, heater at the left edge"}
+  T_hot_left: {value: 100, unit: degC, range: [0, 200], description: "temperature, heater at the left edge"}
   x_mark: {value: 1, range: [0, 1], description: "marked point across, as a share of the width"}
   y_mark: {value: 0.2, range: [0, 1], description: "marked point up, as a share of the height"}
 geometry:
   dim: 2
   features:
     - {id: plate, type: rect, settings: {size: ["Lx", "Ly"], center: ["Lx/2", "Ly/2"]}}
-    - {id: patch, type: polyline, label: "Heated part of the bottom edge", enabled: false, settings: {points: [["x_hot*Lx", "0 m"], ["x_end*Lx", "0 m"]]}}
+    - {id: patch, type: polyline, label: "Bottom heater", enabled: false, settings: {points: [["x_from*Lx", "0 m"], ["x_end*Lx", "0 m"]]}}
+    - {id: heater_right, type: polyline, label: "Right heater", enabled: false, settings: {points: [["Lx", "x_from_right*Ly"], ["Lx", "x_end_right*Ly"]]}}
+    - {id: heater_top, type: polyline, label: "Top heater", enabled: false, settings: {points: [["x_from_top*Lx", "Ly"], ["x_end_top*Lx", "Ly"]]}}
+    - {id: heater_left, type: polyline, label: "Left heater", enabled: false, settings: {points: [["0 m", "x_from_left*Ly"], ["0 m", "x_end_left*Ly"]]}}
 materials:
   - {id: solid, override: {k: "k_plate"}, select: ["dom:plate"]}
 physics:
@@ -53,9 +75,12 @@ physics:
       - {id: left_fixed, type: temperature, label: "Left edge", select: ["bnd:plate.left"], enabled: false, settings: {T: "T_left"}}
       - {id: left_air, type: convection, label: "Left edge", select: ["bnd:plate.left"], enabled: false, settings: {h: "h_left", T_ext: "Tair_left"}}
       - {id: left_none, type: insulation, label: "Left edge", select: ["bnd:plate.left"]}
-      # last in the list: at its two ends its temperature counts, not that of the edge. While it is on, the conditions of
-      # the bottom edge select the other two pieces only (bnd:plate.bottom#1 and #3)
-      - {id: patch_fixed, type: temperature, label: "Heated part", enabled: false, select: ["bnd:patch.e0"], settings: {T: "T_hot"}}
+      # last in the list: at the two ends of a heater its temperature counts, not that of the edge. While a heater is on,
+      # the conditions of its edge select the other two pieces only (bnd:plate.<edge>#1 and #3)
+      - {id: patch_fixed, type: temperature, label: "Bottom heater", enabled: false, select: ["bnd:patch.e0"], settings: {T: "T_hot"}}
+      - {id: heater_right_fixed, type: temperature, label: "Right heater", enabled: false, select: ["bnd:heater_right.e0"], settings: {T: "T_hot_right"}}
+      - {id: heater_top_fixed, type: temperature, label: "Top heater", enabled: false, select: ["bnd:heater_top.e0"], settings: {T: "T_hot_top"}}
+      - {id: heater_left_fixed, type: temperature, label: "Left heater", enabled: false, select: ["bnd:heater_left.e0"], settings: {T: "T_hot_left"}}
 mesh:
   size: {hmax: "sqrt(Lx*Ly/0.6)/50"}
 studies:
@@ -97,6 +122,15 @@ provenance:
     params.x_hot: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
     params.w_hot: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
     params.T_hot: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
+    params.x_hot_right: {basis: user, date: 2026-12-28, note: "free choice; not used by the published case"}
+    params.w_hot_right: {basis: user, date: 2026-12-28, note: "free choice; not used by the published case"}
+    params.T_hot_right: {basis: user, date: 2026-12-28, note: "free choice; not used by the published case"}
+    params.x_hot_top: {basis: user, date: 2026-12-28, note: "free choice; not used by the published case"}
+    params.w_hot_top: {basis: user, date: 2026-12-28, note: "free choice; not used by the published case"}
+    params.T_hot_top: {basis: user, date: 2026-12-28, note: "free choice; not used by the published case"}
+    params.x_hot_left: {basis: user, date: 2026-12-28, note: "free choice; not used by the published case"}
+    params.w_hot_left: {basis: user, date: 2026-12-28, note: "free choice; not used by the published case"}
+    params.T_hot_left: {basis: user, date: 2026-12-28, note: "free choice; not used by the published case"}
     mesh.size.hmax: {basis: user, date: 2026-11-06, note: "modelling choice: 1/50 of the height at the published size, and about the same number of cells at every other size"}
 assumptions:
   - {text: "2D conduction per unit depth; no internal heat source", paths: [physics.ht]}
