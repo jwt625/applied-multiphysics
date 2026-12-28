@@ -87,6 +87,7 @@ Test: a heater on every edge as long as it can be, 200 °C and 0 °C in turn, th
 - One drag step in Node (check, mesh, solve; processor time, median of 60): 32 ms before and now for the published case, 27 ms before and 33 ms now with the bottom heater, 31 ms with four. In the browser, input to result, with the machine busy with other runs (load 26 to 33), median of two rounds each: published case 189 and 91 ms before, 135 and 109 ms now; end of the bottom heater 109 and 89 ms before, 154 and 94 ms now; four heaters 121 to 206 ms. The 30 ms of a quiet machine was not measured again.
 
 - 2026-12-28 10:59: type check passes; web tests 492 of 493, the last one asked for a new preview picture, because the model file changed; made again, the picture is the same and the test passes. Interface checks 17 of 18; the coil view timed out on its screenshot under load and passed when repeated.
+- 2026-12-28 11:05: daily regression: 11 repeated, 8 the same, 3 within the allowed difference, 0 moved. Merged main (#73) after it; the default case is still the same bit by bit.
 
 ### Open
 - Phone: the label of a heater on the top edge lies partly under its handles, because the headline leaves no room above the plate.
