@@ -15,4 +15,4 @@
 	<title>applied-multiphysics</title>
 	<meta name="description" content="Browser-native multiphysics examples: geometry, mesh and result of each model, opened in the workbench." />
 </svelte:head>
-{#if !forward}<Landing measured={data.measured} studies={data.studies} />{/if}
+{#if !forward}<Landing measured={data.measured} studies={data.studies} banner={data.banner} />{/if}

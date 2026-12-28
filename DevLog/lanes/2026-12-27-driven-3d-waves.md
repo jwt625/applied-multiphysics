@@ -1,0 +1,109 @@
+# Lane: driven 3D electromagnetic waves (ports, open boundaries, scattering)
+
+Started 2026-12-27 13:33 PST. Branch `em3d-driven`.
+
+## Plan
+- [x] 1 `emw` with a `frequency` study: curl(nu curl E) - k0^2 eps E = 0, complex eps (loss tangent, conductivity, n and kappa), PEC, PMC, impedance wall; Nedelec order 1 or 2 (order 2 default) on straight and curved tetrahedra; complex symmetric LDL^T of the engine, size stated before the factor.
+- [x] 2 Ports: rectangular guide (TE and TM modes, analytic), coaxial TEM (analytic), numeric modes on a flat section, lumped port. S parameters at a stated reference plane, power balance, amplitudes and phases for several ports.
+- [x] 3 Open boundaries: first-order absorbing boundary, matched layer (box and spherical shell); far field, directivity, radiated power.
+- [x] 4 Plane wave (scattered field) and radar cross section.
+- [ ] 5 Geometry: `revolve` done; next one map of the nodes of a layer stack (horn, car body, ball around a board), proposal first.
+- [ ] 6 Models: launcher and dipole done; next microstrip pair to guide, bow-tie, slot, star coupler, horn and Vivaldi boards, scattering.
+- [ ] Contract lines, study table, registrations, readiness, material binding, daily regression.
+
+## Method
+Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E . curl W - k0^2 int eps E . W + boundary terms = sources.
+
+- Port. The field on the port is a sum of modes, E_t = sum (a + b) e_m, n x H = sum (a - b) beta_m / (omega mu0) nu q_m with
+  q = e_t + grad_t e_z (e for TE and TEM, k^2 / beta^2 e for TM). Each listed mode, decaying ones included, gets its exact admittance; what is
+  left of the field sees an absorbing sheet with the constant of the first mode. The modal terms are a low-rank change of the
+  sparse matrix: they are applied through a small dense system (Sherman-Morrison-Woodbury), not written into the matrix. The
+  matrix stays sparse and never becomes singular, and the same triangular solves give every column of S.
+- Plane wave and far field use one functional. With a function chi that is 1 at the scatterer and 0 at the open boundary, the unknown is
+  the scattered field plus chi times the incident field: walls keep their homogeneous condition, and the source
+  int (grad chi x Ei) . curl W - curl Ei . (grad chi x W) lives in the background only. The same integral with the solution in
+  the place of Ei and a plane wave in the place of W is the far field (reciprocity); it averages over all background cells instead of
+  reading the field on one surface.
+- Matched layer: complex stretching as in 2D, tensors evaluated at the quadrature points; for a sphere the radial stretching with the
+  matching tangential factor.
+
+## Progress
+
+- 2026-12-27 13:54 PST: step 1 runs through the whole model path. WR-10 guide 3 mm long at 95 GHz, order 2: error of S21 2.6e-2, 1.5e-3, 4.9e-4 with 3, 6, 8 cells across (rate about 4); dielectric slab against line theory 7e-4 to 1.5e-3; wall loss against Pozar eq. (3.96) within 0.03 %. The cavity models of sims/ give the same bytes as on main (fields and scalars). Own nested dissection on cells: 70 000 unknowns 32 M entries of L and 5 s, 163 000 unknowns 91 M entries, 20 s and 3.0 GB; under 2 GB that is about 100 000 unknowns (estimate).
+- 2026-12-27 13:57 PST: step 2, ports. Coaxial line with a bead of eps 4 against line theory: 5e-5 to 1.4e-4 with coaxial, numeric and lumped ports. Guide half filled with eps 4, numeric port: index 1.479906 against 1.479909 from the transcendental equation, S21 1.2e-3. Thick inductive window against mode matching: 4.7e-3, 1.9e-3, 9.1e-4 with edge cells of 0.1, 0.05, 0.025 mm; sharp metal edges converge at first order, so they need local refinement. The metal cap around an opening has a name of its own only if the sketch is cut there (difference with keepTools).
+- 2026-12-27 14:30 PST, summary of the work since the last entry:
+  - Open boundaries. Reflection of the absorbing sheet for TE10 as in theory to 1e-4; matched layer at the end of a guide 2e-4. Half-wave dipole (thin tube, box layer) 77.4 + j4.5 ohm against 76.8 + j4.0 ohm of an own integral equation, directivity 1.6385 against 1.641; moving the box from a quarter to an eighth of a wavelength changes about 0.3 ohm.
+  - Scattering against the Mie series: cross-sections 2e-4 to 8e-4, backscatter 5e-4 (metal) and 7e-3 to 9e-3 (dielectric).
+  - Far field on a grid of directions: sources are moved to a regular grid and transformed there; same values as the direct sum to 2e-6.
+  - `revolve` with curved cells and named faces.
+  - Powers. A lumped port also takes power from the uneven part of the field, so the accepted power is P_in - P_ports and that part is reported (P_rest). The balance closes to 1e-14 (direct) and about 1e-8 (iterative).
+  - Iterative solver for large meshes: GMRES with a direct factor of the order-1 part, of the matched layer and of flat cells (height below a tenth of the longest edge). Without the last two it does not converge in the layer and in thin boards. Same S as the direct solver to 1e-7. Launcher 187 000 unknowns 24 s, 1.5 GB; dipole 373 000 unknowns 70 s, 2.8 GB.
+  - Launcher: between two meshes at most about 0.002 dB in the transmission and 0.03 dB in the reflection from 60 to 110 GHz.
+  - Microstrip pair to guide: draft runs (144 000 unknowns, 95 GHz). Two finer meshes were refused by the 2.1 GB limit of the factor, so its mesh error is not known yet; the model is not in sims/.
+- 2026-12-27 14:41 PST: checks before the engine audit. `pnpm check` 0; all 214 test files, 1392 tests, one failure: the copper-wall task of the agent suite took the missing impedance condition as given; it now checks that a mode study refuses such a wall, and passes. Daily regression: 11 repeated, 11 the same. The two cavity models give the same bytes as on main; the launcher repeats to 6e-6 dB.
+- 2026-12-27 14:41 PST: microstrip pair, 95 GHz, meshes of 77 000 to 225 000 unknowns (scripts may raise the factor limit): abs(S11) 0.234 to 0.248 and abs(S12) 0.968 to 0.971. Large cells of 0.35 and 0.25 mm differ by 5e-4 in abs(S11) and 1e-4 in abs(S12); cells of 0.12 and 0.08 mm at the strips by 2e-3 and 4e-4. The draft used 0.45 mm, which is too coarse; 0.25 and 0.08 mm need 230 000 unknowns, 17 s and 1.7 GB.
+- 2026-12-27 15:26 PST: two audits of the engine, corrections. The core (equations, S, Mie, dipole) held; these did not:
+  - The mesh error stated above for the launcher (0.002 dB, 0.03 dB) is wrong: both meshes had three cells through the height. The microstrip numbers above have the same fault. A stated mesh error needs a refinement in every direction and at every metal edge; both are measured again below.
+  - Far field: the phase centre was the origin of the coordinates, a metal face that only touched the open boundary was mirrored as an endless plane, a hole without a condition was left out of the scatterer, cross-sections over a ground counted both halves. The largest directivity was read from the table and is now refined between its directions.
+  - Numeric ports: the sign of a mode on a symmetric line was round-off (coaxial step off by pi on two of three meshes); now a fixed rule, checked against the coaxial port. Decaying modes were not taken up: the search stopped at the null vectors of the pencil (e_z alone, beta = 0), which are now kept out of it. Port 1 mm behind a step: power in unreported modes 2.3e-2 before, 2e-5 now; |S11| 0.2166, 0.2167, 0.2168 with the port 1, 2, 4 mm away (0.204, 0.216, 0.217 before). Propagating modes that are not listed are named, and a port that takes more than 1 % of the input power outside its modes is named.
+  - Matched layer with several media: one stretching per medium made the surface between them reflect (0.043 for a guide with a filling of eps 6; 0.004 with one stretching).
+  - S for a stated impedance: converted from the waves of the line with its own impedance V^2 / (2 P) at each frequency. This is exact for lossy and dispersive lines; ending the port with the stated impedance would excite other modes at a face that is not the end of the real line. Coaxial line with eps 2.2 and loss tangent 0.1 at 50 ohm against line theory: below 1e-3 in S11 and S21. Boxed microstrip (eps 9.8) at 0.05 GHz: 47.8, 48.0, 48.2 ohm with finer cells, static finite differences 48.0 on their finest grid and 48.5 extrapolated.
+  - Matched layer around a vertical cylinder: a short dipole has the radiation resistance of the box layer within 0.2 %, directivity 1.51 in both.
+  - Said before or instead of a run: library materials without a permittivity at the frequency, cells far below the wavelength (phase error 0.4 at k h = 7e-7), lumped ports that end in the air, fillings below zero.
+- 2026-12-27 16:57 PST: models finished and checked again after the merge of main.
+  - Matched layer: one cell across is not enough. S off by 0.03 to 0.05 and the far-field power off by 7 % (slot antenna, two cells against one); a run with such a layer now warns. The design reflection stays 1e-6: 1e-4 is better for thin layers but fails the Mie test (3.3e-3 against the limit 2e-3).
+  - Fault found in the workbench: a sweep over a parameter written as `{value: 3 GHz}` failed ("expected a quantity in Hz, got 1"). Repaired; driven 3D waves are swept one point at a time, so the memory stays that of one solve.
+  - Check of a model: hint when a difference uses up a part of a layer sketch.
+  - Mesh errors, each direction and each metal edge refined alone. Launcher, 75 GHz: -16.63 dB published, -16.53 dB finest. Microstrip pair: 0.002 to 0.003 in abs(S) measured, 0.005 stated. Dipole: at most 0.7 ohm.
+  - Browser, one frequency: dipole 7 s and 1.1 GB, launcher 16 s and 1.05 GB, microstrip pair 14 s and 1.04 GB.
+  - Complete suite: 1478 tests, one failure (the Mie test above, from the change of the design reflection, taken back; passes). Not repeated as a whole after that. Daily regression 11 of 11 the same, both cavity models the same bytes.
+- 2026-12-27 17:12 PST: frozen comparison runs of the launcher and the microstrip pair are complete. Finest against first mesh: launcher 60 to 110 GHz at most 0.007 dB in the transmission and 0.063 dB in the reflection; microstrip pair 0.008 dB and 0.06 dB up to 95 GHz, 0.12 dB in the transmission at 110 GHz, where it is -6.7 dB.
+- 2026-12-27 17:54 PST: third audit, findings and what was done.
+  - Port in or on the outer end of a matched layer: refused by the readiness check and by the solver, with the names of both. A port across a layer beside the line is refused too, at both ports. Tried first: modes of the port section with the stretched medium. They mix with many modes of the layer, and abs(S21) stayed uncertain by 0.01 to 0.02 at every mesh, so it was not kept.
+  - Port that ends at a layer: warning from the share of the mode field along that edge. Open microstrip with the layer 0.15 or 0.25 mm beside the strip is warned about, with 0.5 and 1 mm not; a dielectric rod that guides well is silent at 0.1, 0.3 and 0.6 mm.
+  - One-cell layer: the warning now says up to about 0.1, and 0.01 with two cells.
+  - Direct solver: residual checked and reported.
+  - Memory of a whole sweep in the page: every point in a new worker. Dipole 1.95 to 1.15 GB, microstrip pair 1.98 to 1.20 GB, launcher 1.21 GB.
+  - Plots: dB on the axis, labels in the legends.
+  - Launcher, microstrip pair and dipole: fields and scalar values the same bytes as before.
+- 2026-12-27 18:11 PST: main merged. `pnpm check` without errors, daily regression 11 of 11 the same. Complete suite: 1491 tests, one failure, the record of the library pictures after the change of labels in the three models; pictures made again, same images.
+- 2026-12-27 18:36 PST: main with the new interface merged. The three models looked at in it at 1440 and 390 px (fields; for the dipole also gain pattern and reflection): labels, dB axis and colour bars in place. Web tests 344, all pass; quick smoke 4 of 4; pictures of the three models made again.
+- 2026-12-27 19:03 PST: recheck, five findings.
+  - The warning about a line cut off by a layer looked only at edges that touch the layer; a thin gap hid it. Now every open edge of a computed port counts. The energy of the mode beyond the edge gives the addition to the reflection. Open microstrips, 60 GHz, true S11 = 0: gap 0.03 / 0.10 / 0.20 mm gave 0.104 / 0.081 / 0.084 without a word, now told as 0.1 / 0.09 / 0.09. Over 65 cases (30, 60, 90 GHz, 1 and 2 mm, two meshes) silent ones reach 0.009; one at 90 GHz with 0.012 is the coarse mesh (0.005 with finer cells).
+  - The same line with the layer 0.15 mm beside the strip: S11 0.029 at 3 mm length, 0.084 at 1 mm, because the two ports add up or cancel.
+  - Lumped port beside a layer: harmless, no warning. It assumes no mode. Plates, layer at 0 to 4 mm: S11 the same within 0.001; open strip end: within 0.015, as between two far positions.
+  - A sweep of large 3D waves ends the worker of the single run first.
+  - Long labels: shortened in the legend, whole on hover.
+- 2026-12-27 19:46 PST: 0.2.9 merged. Accuracy of the three models. Dipole: case LIB-26, compared without a limit with an own integral equation (Hallen, tube, even field over the gap; `validation/a/gen_em.py`), 77.07 + j4.36 ohm, directivity 1.6388. The model gives 78.80 + j8.48 ohm and 1.6404: resistance 2.3 %, reactance 95 % (4 ohm near the resonance), directivity 0.10 % off. The same model with an open tube instead of the closed wire: 78.26 + j7.49 ohm, with cells of half the size at the wire 77.46 + j6.47 ohm. So the ends and the cells explain about half of the 4 ohm; the rest is not separated (open space, layer). The solver test with a finer mesh has 77.4 + j4.5 against 76.8 + j4.0. Launcher and microstrip pair: no published value and no formula for these dimensions, stated as the reason.
+- 2026-12-27 20:02 PST: main with the transducers (03c07e4) merged. Memory estimate: both routes, the symbolic analysis and the factor of the transducers, name the solver that runs. Complete suites of all packages without a failure after two corrections in the web app (example type of the dipole, counts in the README); `pnpm check` without errors; daily regression 11 of 11 the same.
+- 2026-12-27 20:15 PST: main with the models from scratch (092ed12) merged.
+  - The three models open on the study of one frequency and its field plot (`drivenWave3d` in state/study-results.ts, the same rule as for models with measured data); a sweep opens on its curve. Seen in a fresh page with one click on Compute: dipole 7 s, launcher 16 s, pair 12 s; sweeps 76 s (11 points) and 89 s (8 points). The labels of the studies state the time.
+  - Forms: a new 3D model offers the wave physics with a frequency study, and every condition; all descriptions begin in plain words, every box has one.
+  - Dipole against the integral equation: resonance 2.942 against 2.969 GHz (0.9 %), resistance there 73.6 against 74.2 ohm (0.9 %). The harness solves 2.9, 3.0 and 3.1 GHz; the zero of the reactance comes from the parabola through them (checked on the integral equation: 0.02 MHz).
+  - The 4 ohm of the reactance at 3 GHz, each part alone. Open space 60 or 80 mm in place of 45: -0.6 and +0.1 ohm. Layer 40 in place of 25 mm: -0.1. Air cells 9 in place of 15 mm: -0.1. Wire cells 0.5 and 0.3 mm in place of 1: -0.7 and -0.8. Open tube in place of the closed wire: -1.0 with cells of 1 mm, -1.3 with 0.5 mm, -1.7 with 0.3 mm; its values 7.5, 6.5, 6.0 ohm still fall with the cell size (4.4 ohm for the integral equation). So it is the closed ends and the cells at the edges, not the open space or the layer.
+
+## Proposal: one map of the nodes of a layer stack (horn, car body, ball). Not built, waits for an answer
+Need: walls that are neither vertical nor horizontal. A horn opens along its axis, a car body is made of tilted flat plates, a ball around an antenna saves cells against a box.
+
+What it is: the stack is meshed as now, then its nodes are moved. New setting of `extrude`, with an entry for each level z between two layers that needs one:
+
+    map:
+      - {at: roof, x: [[-3, -3], [-1.2, -0.4], [1.0, 0.3], [3, 3]], y: [[-1, -0.8], [1, 0.8]], z: 0}
+
+- `x`, `y`: pairs [drawn position, position at this level], linear in between, unchanged beyond the ends. Within a layer the positions run linearly from the level below to the one above. A vertical wall drawn at x = 1.0 so becomes a plate that leans to 0.3 at the roof; all names of domains and faces stay.
+- Horn: pairs [-a/2, -A/2], [a/2, A/2] at the mouth. Straight sides are exact. Pyramids and tapered guides come with it.
+- Car: body as three or four layers (sill, belt line, roof), hood, windscreen and tail as leaning plates; the air around it follows because the pairs end at the outer box, whose ends stay fixed.
+- `z`: optional shift of the level, linear in x by pairs in the same form: a roof with a ridge (folded plate).
+
+Rules, each checked with a sentence that names the layer:
+- the pairs must rise (no folding), and every moved cell must keep a positive volume and its smallest angle above the present limit;
+- a wall is flat only if its two ends move by straight lines: plates that would twist are named;
+- kinks of the map (the drawn positions of the pairs) must lie on sketch lines, otherwise cells cross them: named, not repaired;
+- periodic sides, ports and matched layers must lie where nothing moves (ports may be scaled, not leaned).
+Meshes of models without `map` do not change: the step is skipped.
+
+Ball: I propose not to build it. Turning the outside of a cylinder into a sphere flattens the cells along its rim (90 degrees between wall and lid become 180), so it needs its own cell pattern there. The matched layer around a vertical cylinder, added with the audit fixes, already saves 21 % of the region of a box; a ball would save another third of the cylinder. If it is needed later, the outer shell should be meshed as its own part.
+
+Not covered: undercuts, curved leaning walls (they become facets between levels; more levels approximate them), parts that touch along a line only.
+
+Work: map and checks about 150 lines in the stack mesher, one setting, tests (volume of a pyramid and a leaning prism exact, cavity frequency of a tapered guide against a fine reference, plate area and names of a car shape, unchanged bytes without `map`). Two questions: is `x` / `y` / `z` by pairs enough for the car you have in mind, and may the ball be left out?

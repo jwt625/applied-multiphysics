@@ -82,7 +82,7 @@ export class WorkerPool {
 	private batch: { jobs: PoolJob[]; out: (RunOutcome | Ended | undefined)[]; keep: boolean; next: number; emitted: number; onPoint?: (i: number, o: RunOutcome) => void; done: (o: Ended[]) => void; t0: number } | null = null;
 	readonly size: number;
 	/** each point gets a new worker (freshPerPoint) */
-	private readonly fresh: boolean;
+	readonly fresh: boolean;
 	/** false: no further point starts for now (the argument counts the points started and not yet handed over); the
 	 *  caller calls wake() when that may have changed. A sweep that solves faster than its points are read waits here. */
 	room: ((ahead: number) => boolean) | null = null;
@@ -190,7 +190,7 @@ export class WorkerPool {
 		if (!s || !b) return;
 		const h = b.jobs[s.job]!.handlers ?? {};
 		const ms = performance.now() - s.t0;
-		if (m.type === 'progress') h.progress?.(m.stage, m.frac, m.msg, m.ts);
+		if (m.type === 'progress') h.progress?.(m.stage, m.frac, m.msg, m.ts, m.more);
 		else if (m.type === 'mesh') {
 			s.meshed = true;
 			if (this.measured) { this.bytes = Math.max(this.bytes ?? 0, pointBytes(m.mesh)); this.wake(); }

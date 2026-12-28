@@ -30,17 +30,17 @@ export const tellFactor = (n: number, bytes: number): void => told?.(n, bytes);
 /** Run `solve` (`complex`: factors of two doubles per entry, all frequency studies); `tell` hears of every larger estimate above MEMORY_NOTE_BYTES before that factor is computed. */
 export async function withMemoryEstimate<T extends { notes?: string[] }>(o: { hint: string | null; complex?: boolean; tell?: (text: string) => void; from?: number }, solve: () => Promise<T>): Promise<T> {
   let worst = 0, note = '';
-  const hear = (n: number, own: number): void => {
+  const hear = (n: number, own: number, solver?: string): void => {
     const base = resident(), total = own + (base ?? 0);
     if (total <= worst || (o.from === undefined && own < total / 4) || total < (o.from ?? MEMORY_NOTE_BYTES)) return;
     worst = total;
-    note = `memory: about ${text(total)} (estimate made before the solve) for the direct solver with ${n} unknowns${base === null ? ', besides the mesh and the results' : ''}`
+    note = `memory: about ${text(total)} (estimate made before the solve) for ${solver ?? `the direct solver with ${n} unknowns`}${base === null ? ', besides the mesh and the results' : ''}`
       + (o.hint ? `. solver: ${o.hint} in the study settings usually needs less` : '');
     o.tell?.(note);
   };
   const outer = told;
   told = (n, bytes) => { outer?.(n, bytes); hear(n, bytes); };
-  const before = onSymbolic((s) => { before?.(s); hear(s.n, FACTOR_OVERHEAD * (o.complex ? 16 : 8) * (s.nnzLStored + s.maxFront ** 2)); });
+  const before = onSymbolic((s) => { before?.(s); hear(s.n, FACTOR_OVERHEAD * (o.complex ? 16 : 8) * (s.nnzLStored + s.maxFront ** 2), (s as { solver?: string }).solver); });
   try {
     const sol = await solve();
     if (note && !(sol.notes ?? []).some((x) => x.startsWith('memory: about'))) sol.notes = [...(sol.notes ?? []), note];

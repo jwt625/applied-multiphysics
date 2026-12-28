@@ -57,6 +57,17 @@ test('every option of the example filters has an icon, or shows its accuracy tag
 	for (const d of FILTERS) for (const o of d.options) assert.ok(o.icon ? I.ICONS.includes(o.icon) : d.key === 'result' && o.tag, `${d.key} ${o.id}`);
 });
 
+test('every section of the library has a small and a large icon of its own', () => {
+	const big = new URL('../src/lib/icons/sections/', import.meta.url), files = readdirSync(big).map((f) => f.replace(/\.svg$/, ''));
+	const ids = [...cat.CATEGORIES.map((c) => c.id), 'other'], names = ids.map((id) => I.sectionIcon(id));
+	assert.deepEqual(ids.filter((id, i) => id !== 'other' && names[i] === 'physics'), [], 'sections without an icon (FILTER_ICONS.physics)');
+	assert.equal(new Set(names).size, ids.length, `two sections alike: ${names}`);
+	assert.deepEqual([...names].sort(), [...files].sort());
+	const drawn = files.map((n) => readFileSync(new URL(`${n}.svg`, big), 'utf8'));
+	assert.equal(new Set(drawn.map((t) => t.replace(/<title>.*?<\/title>/, ''))).size, files.length);
+	for (const t of drawn) { assert.match(t, /^<svg [^>]*viewBox="0 0 36 36"[^>]*stroke="currentColor"/); assert.doesNotMatch(t, /<script|href|style=|url\(|#[0-9a-f]{3}/i); }
+});
+
 test('model tree: every type of the model format has its icon, or is named here as one without', async () => {
 	const { physicsRegistry } = await import('@amp/physics');
 	const { DATASET_TYPES, EVAL_ITEM_TYPES, PLOT_GROUP_TYPES, PLOT_ITEM_TYPES } = await import('@amp/spec');

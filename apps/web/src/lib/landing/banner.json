@@ -1,0 +1,557 @@
+{
+ "format": "amp-banner/0",
+ "models": {
+  "ln-block-two-strips": {
+   "hash": "893cc4a666798fbbb06c58fa9ddad23c3f05766eb99bc42577a2c7f4d9f06e91",
+   "date": "2026-12-27",
+   "run": {
+    "study": "shorted",
+    "cells": 18900,
+    "unknowns": 32268,
+    "ms": 3951
+   },
+   "values": [
+    {
+     "label": "Coupled mode, strips shorted",
+     "value": 2.155,
+     "unit": "GHz"
+    },
+    {
+     "label": "Coupled mode, strips open",
+     "value": 2.414,
+     "unit": "GHz"
+    }
+   ],
+   "media": {
+    "mode": {
+     "poster": "ln-block-two-strips-mode.webp",
+     "video": "ln-block-two-strips-mode.mp4",
+     "seconds": 3
+    },
+    "potential": {
+     "poster": "ln-block-two-strips-potential.webp",
+     "scale": {
+      "label": "Potential",
+      "unit": "",
+      "min": -1,
+      "max": 1,
+      "stops": "rgb(24, 28, 67) 0%, rgb(38, 50, 118) 6.25%, rgb(37, 72, 176) 12.5%, rgb(15, 106, 189) 18.75%, rgb(56, 136, 186) 25%, rgb(101, 162, 188) 31.25%, rgb(152, 186, 197) 37.5%, rgb(199, 210, 215) 43.75%, rgb(241, 236, 235) 50%, rgb(227, 201, 193) 56.25%, rgb(216, 164, 147) 62.5%, rgb(205, 127, 101) 68.75%, rgb(192, 90, 60) 75%, rgb(175, 48, 36) 81.25%, rgb(144, 16, 41) 87.5%, rgb(101, 15, 36) 93.75%, rgb(60, 9, 18) 100%"
+     },
+     "video": "ln-block-two-strips-potential.mp4",
+     "seconds": 3
+    }
+   }
+  },
+  "hot-arm-actuator": {
+   "hash": "e2b72e74161c51e11e72a34740033a503b9bbccaa5a2df1967e610dc332cf142",
+   "date": "2026-12-27",
+   "run": {
+    "study": "std1",
+    "cells": 13056,
+    "unknowns": 126125,
+    "ms": 3448
+   },
+   "values": [
+    {
+     "label": "Largest movement",
+     "value": 7.72,
+     "unit": "µm"
+    },
+    {
+     "label": "Highest temperature",
+     "value": 631,
+     "unit": "K"
+    },
+    {
+     "label": "Electric power",
+     "value": 0.1482,
+     "unit": "W"
+    },
+    {
+     "label": "Highest stress (von Mises)",
+     "value": 44.76,
+     "unit": "MPa"
+    }
+   ],
+   "media": {
+    "temperature": {
+     "poster": "hot-arm-actuator-temperature.webp",
+     "scale": {
+      "label": "Temperature",
+      "unit": "K",
+      "min": 300,
+      "max": 631,
+      "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
+     },
+     "video": "hot-arm-actuator-temperature.mp4",
+     "seconds": 3
+    },
+    "current": {
+     "poster": "hot-arm-actuator-current.webp",
+     "scale": {
+      "label": "Current density",
+      "unit": "A/mm²",
+      "min": 0,
+      "max": 15.7,
+      "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
+     }
+    }
+   }
+  },
+  "gaas-microdisk-om": {
+   "hash": "a79c72da9cb1c248d8b312d33c6e42e6bf0602c91e838cac767b079e685ee8bd",
+   "date": "2026-12-27",
+   "run": {
+    "study": "eig",
+    "cells": 2336,
+    "unknowns": 23789,
+    "ms": 976
+   },
+   "values": [
+    {
+     "label": "Optical mode",
+     "value": 223.9,
+     "unit": "THz"
+    },
+    {
+     "label": "Breathing mode",
+     "value": 1.375,
+     "unit": "GHz"
+    },
+    {
+     "label": "Coupling rate g0/2π",
+     "value": 374.3,
+     "unit": "kHz"
+    }
+   ],
+   "media": {
+    "light": {
+     "poster": "gaas-microdisk-om-light.webp",
+     "video": "gaas-microdisk-om-light.mp4",
+     "seconds": 3
+    },
+    "breathing": {
+     "poster": "gaas-microdisk-om-breathing.webp",
+     "video": "gaas-microdisk-om-breathing.mp4",
+     "seconds": 3
+    }
+   }
+  },
+  "interposer-thermal-3d": {
+   "hash": "86dd1227c0da211773b4c2d050aa6fcc83b67fadfdf2612d5baf17ae25e4671e",
+   "date": "2026-12-27",
+   "run": {
+    "study": "std1",
+    "cells": 29676,
+    "unknowns": 43716,
+    "ms": 1380
+   },
+   "values": [
+    {
+     "label": "Mean temperature, logic die",
+     "value": 299.7,
+     "unit": "K"
+    },
+    {
+     "label": "Mean temperature, memory die",
+     "value": 298.8,
+     "unit": "K"
+    },
+    {
+     "label": "Heat of the three dies",
+     "value": 40,
+     "unit": "W"
+    },
+    {
+     "label": "Junction to case, logic die",
+     "value": 0.05213,
+     "unit": "K/W"
+    }
+   ],
+   "media": {
+    "active": {
+     "poster": "interposer-thermal-3d-active.webp",
+     "scale": {
+      "label": "Temperature",
+      "unit": "K",
+      "min": 298.8,
+      "max": 299.7,
+      "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
+     },
+     "video": "interposer-thermal-3d-active.mp4",
+     "seconds": 8
+    },
+    "whole": {
+     "poster": "interposer-thermal-3d-whole.webp",
+     "scale": {
+      "label": "Temperature",
+      "unit": "K",
+      "min": 298.1,
+      "max": 299.7,
+      "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
+     }
+    }
+   }
+  },
+  "beam-with-blocks-bands": {
+   "hash": "733b15890b7e866158c089ba8afd56854b0194d589b4d10377b3e70059b57b66",
+   "date": "2026-12-27",
+   "run": {
+    "study": "one",
+    "cells": 1521,
+    "unknowns": 7959,
+    "ms": 3909
+   },
+   "values": [
+    {
+     "label": "Wave 2",
+     "value": 2.939,
+     "unit": "kHz"
+    },
+    {
+     "label": "Wave 4",
+     "value": 7.095,
+     "unit": "kHz"
+    },
+    {
+     "label": "Gap without waves from",
+     "value": 21.11,
+     "unit": "kHz"
+    },
+    {
+     "label": "Gap without waves to",
+     "value": 45.7,
+     "unit": "kHz"
+    }
+   ],
+   "media": {
+    "bend": {
+     "poster": "beam-with-blocks-bands-bend.webp",
+     "video": "beam-with-blocks-bands-bend.mp4",
+     "seconds": 3
+    },
+    "twist": {
+     "poster": "beam-with-blocks-bands-twist.webp",
+     "video": "beam-with-blocks-bands-twist.mp4",
+     "seconds": 3
+    }
+   }
+  },
+  "egg-in-changing-water": {
+   "hash": "b292b1a7fea88cb4e2dad3adac75544fcf37ab2f17a9537b01a9dd771294b94e",
+   "date": "2026-12-27",
+   "run": {
+    "study": "periodic",
+    "cells": 5086,
+    "unknowns": 10108,
+    "ms": 649
+   },
+   "values": [
+    {
+     "label": "Swing at the centre, 1 mHz",
+     "value": 7.1,
+     "unit": "K"
+    },
+    {
+     "label": "Swing at the edge of the yolk, 1 mHz",
+     "value": 12.63,
+     "unit": "K"
+    },
+    {
+     "label": "Lag at the centre, 1 mHz",
+     "value": 0.3936,
+     "unit": "periods"
+    }
+   ],
+   "media": {
+    "fast": {
+     "poster": "egg-in-changing-water-fast.webp",
+     "scale": {
+      "label": "Change of temperature",
+      "unit": "K",
+      "min": -20,
+      "max": 20,
+      "stops": "rgb(24, 28, 67) 0%, rgb(38, 50, 118) 6.25%, rgb(37, 72, 176) 12.5%, rgb(15, 106, 189) 18.75%, rgb(56, 136, 186) 25%, rgb(101, 162, 188) 31.25%, rgb(152, 186, 197) 37.5%, rgb(199, 210, 215) 43.75%, rgb(241, 236, 235) 50%, rgb(227, 201, 193) 56.25%, rgb(216, 164, 147) 62.5%, rgb(205, 127, 101) 68.75%, rgb(192, 90, 60) 75%, rgb(175, 48, 36) 81.25%, rgb(144, 16, 41) 87.5%, rgb(101, 15, 36) 93.75%, rgb(60, 9, 18) 100%"
+     },
+     "video": "egg-in-changing-water-fast.mp4",
+     "seconds": 3
+    },
+    "slow": {
+     "poster": "egg-in-changing-water-slow.webp",
+     "scale": {
+      "label": "Change of temperature",
+      "unit": "K",
+      "min": -20,
+      "max": 20,
+      "stops": "rgb(24, 28, 67) 0%, rgb(38, 50, 118) 6.25%, rgb(37, 72, 176) 12.5%, rgb(15, 106, 189) 18.75%, rgb(56, 136, 186) 25%, rgb(101, 162, 188) 31.25%, rgb(152, 186, 197) 37.5%, rgb(199, 210, 215) 43.75%, rgb(241, 236, 235) 50%, rgb(227, 201, 193) 56.25%, rgb(216, 164, 147) 62.5%, rgb(205, 127, 101) 68.75%, rgb(192, 90, 60) 75%, rgb(175, 48, 36) 81.25%, rgb(144, 16, 41) 87.5%, rgb(101, 15, 36) 93.75%, rgb(60, 9, 18) 100%"
+     },
+     "video": "egg-in-changing-water-slow.mp4",
+     "seconds": 3
+    }
+   }
+  },
+  "silicon-rib-junction-capacitance": {
+   "hash": "0f4d6d77a768595f7f5e83dd8ce9e3fce30ae5880eb725a711010eef88c095cc",
+   "date": "2026-12-27",
+   "run": {
+    "study": "s",
+    "cells": 26587,
+    "unknowns": 21771,
+    "ms": 747
+   },
+   "values": [
+    {
+     "label": "Capacitance at 0 V",
+     "value": 0.4583,
+     "unit": "nF/m"
+    },
+    {
+     "label": "Capacitance at 3 V reverse",
+     "value": 0.2555,
+     "unit": "nF/m"
+    },
+    {
+     "label": "Highest field at 3 V",
+     "value": 573.5,
+     "unit": "kV/cm"
+    }
+   ],
+   "media": {
+    "field": {
+     "poster": "silicon-rib-junction-capacitance-field.webp",
+     "scale": {
+      "label": "Electric field",
+      "unit": "kV/cm",
+      "min": 0,
+      "max": 600,
+      "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
+     },
+     "video": "silicon-rib-junction-capacitance-field.mp4",
+     "seconds": 6,
+     "marks": [
+      "Reverse bias 0 V",
+      "Reverse bias 0.5 V",
+      "Reverse bias 1 V",
+      "Reverse bias 2 V",
+      "Reverse bias 3 V",
+      "Reverse bias 2 V",
+      "Reverse bias 1 V",
+      "Reverse bias 0.5 V"
+     ]
+    }
+   }
+  },
+  "dielectric-disk-cavity": {
+   "hash": "11df93e789eead2373d724a068995da1fa2200807b4871348e25ac2034a294da",
+   "date": "2026-12-27",
+   "run": {
+    "study": "order0",
+    "cells": 978,
+    "unknowns": 8213,
+    "ms": 873
+   },
+   "values": [
+    {
+     "label": "Lowest mode",
+     "value": 6.781,
+     "unit": "GHz"
+    },
+    {
+     "label": "Second mode",
+     "value": 8.531,
+     "unit": "GHz"
+    },
+    {
+     "label": "Lowest mode, same all around the axis",
+     "value": 6.629,
+     "unit": "GHz"
+    }
+   ],
+   "media": {
+    "axial": {
+     "poster": "dielectric-disk-cavity-axial.webp",
+     "scale": {
+      "label": "Axial field",
+      "unit": "",
+      "min": -1,
+      "max": 1,
+      "stops": "rgb(24, 28, 67) 0%, rgb(38, 50, 118) 6.25%, rgb(37, 72, 176) 12.5%, rgb(15, 106, 189) 18.75%, rgb(56, 136, 186) 25%, rgb(101, 162, 188) 31.25%, rgb(152, 186, 197) 37.5%, rgb(199, 210, 215) 43.75%, rgb(241, 236, 235) 50%, rgb(227, 201, 193) 56.25%, rgb(216, 164, 147) 62.5%, rgb(205, 127, 101) 68.75%, rgb(192, 90, 60) 75%, rgb(175, 48, 36) 81.25%, rgb(144, 16, 41) 87.5%, rgb(101, 15, 36) 93.75%, rgb(60, 9, 18) 100%"
+     },
+     "video": "dielectric-disk-cavity-axial.mp4",
+     "seconds": 3
+    },
+    "lowest": {
+     "poster": "dielectric-disk-cavity-lowest.webp",
+     "scale": {
+      "label": "Electric field",
+      "unit": "",
+      "min": 0,
+      "max": 1,
+      "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
+     }
+    }
+   }
+  },
+  "silicon-splitter-both-ways": {
+   "hash": "6fd11d5524c3a1ff68fa21e18f563a9210e61c4718698e9cff7b08035a968aff",
+   "date": "2026-12-27",
+   "run": {
+    "study": "from_one",
+    "cells": 49191,
+    "unknowns": 98874,
+    "ms": 2441
+   },
+   "values": [
+    {
+     "label": "Splitting: into the upper guide",
+     "value": 48.69,
+     "unit": "%"
+    },
+    {
+     "label": "Splitting: into the lower guide",
+     "value": 48.69,
+     "unit": "%"
+    },
+    {
+     "label": "Backwards, in phase: into the single guide",
+     "value": 97.08,
+     "unit": "%"
+    },
+    {
+     "label": "Backwards, out of phase: radiated",
+     "value": 76.6,
+     "unit": "%"
+    }
+   ],
+   "media": {
+    "split": {
+     "poster": "silicon-splitter-both-ways-split.webp",
+     "video": "silicon-splitter-both-ways-split.mp4",
+     "seconds": 3
+    },
+    "back": {
+     "poster": "silicon-splitter-both-ways-back.webp",
+     "video": "silicon-splitter-both-ways-back.mp4",
+     "seconds": 3
+    }
+   }
+  },
+  "cylinder-array-channel-pocket": {
+   "hash": "ac8efbb471df827f939891e8133f347e2d400495f7fdbaa67f22090ef85d9a71",
+   "date": "2026-12-27",
+   "run": {
+    "study": "s",
+    "cells": 94990,
+    "unknowns": 199903,
+    "ms": 8360
+   },
+   "values": [
+    {
+     "label": "Frequency",
+     "value": 866.1,
+     "unit": "Hz"
+    },
+    {
+     "label": "Amplitude at the end of the channel",
+     "value": 7.234,
+     "unit": "Pa"
+    }
+   ],
+   "media": {
+    "pressure": {
+     "poster": "cylinder-array-channel-pocket-pressure.webp",
+     "video": "cylinder-array-channel-pocket-pressure.mp4",
+     "seconds": 3
+    },
+    "size": {
+     "poster": "cylinder-array-channel-pocket-size.webp"
+    }
+   }
+  },
+  "coil-current-crowding": {
+   "hash": "83a5b15879839f40875771444ba3cda66941b5b26547ae616d1eb12b99cf658f",
+   "date": "2026-12-27",
+   "run": {
+    "study": "std",
+    "cells": 16564,
+    "unknowns": 33033,
+    "ms": 1420
+   },
+   "values": [
+    {
+     "label": "Resistance at 100 kHz",
+     "value": 63.65,
+     "unit": "mΩ"
+    },
+    {
+     "label": "Resistance, direct current",
+     "value": 14.23,
+     "unit": "mΩ"
+    },
+    {
+     "label": "Inductance at 100 kHz",
+     "value": 2.341,
+     "unit": "µH"
+    }
+   ],
+   "media": {
+    "current": {
+     "poster": "coil-current-crowding-current.webp",
+     "scale": {
+      "label": "Current density",
+      "unit": "A/mm²",
+      "min": -9.28,
+      "max": 9.28,
+      "stops": "rgb(24, 28, 67) 0%, rgb(38, 50, 118) 6.25%, rgb(37, 72, 176) 12.5%, rgb(15, 106, 189) 18.75%, rgb(56, 136, 186) 25%, rgb(101, 162, 188) 31.25%, rgb(152, 186, 197) 37.5%, rgb(199, 210, 215) 43.75%, rgb(241, 236, 235) 50%, rgb(227, 201, 193) 56.25%, rgb(216, 164, 147) 62.5%, rgb(205, 127, 101) 68.75%, rgb(192, 90, 60) 75%, rgb(175, 48, 36) 81.25%, rgb(144, 16, 41) 87.5%, rgb(101, 15, 36) 93.75%, rgb(60, 9, 18) 100%"
+     },
+     "video": "coil-current-crowding-current.mp4",
+     "seconds": 3
+    }
+   }
+  }
+ },
+ "back": {
+  "cylinder-cavity": {
+   "hash": "7f529d464216d69282fd221592602cd6a1d42b23c93db0c0c8c430f8f180dc10",
+   "date": "2026-12-27",
+   "poster": "mesh-cylinder-cavity.svg",
+   "lines": "mesh-cylinder-cavity.bin",
+   "cells": 6240
+  },
+  "nafems-le10": {
+   "hash": "262c960f440c4537c01038fefde6761ec92d0950e056cd7f2e9edcebbd2a5932",
+   "date": "2026-12-27",
+   "poster": "mesh-nafems-le10.svg",
+   "lines": "mesh-nafems-le10.bin",
+   "cells": 1269
+  },
+  "clustered-hole-resonator": {
+   "hash": "2fc160925e7c7196e59d3074458a08d7923b7d25f25d070b887f012f727b3fdd",
+   "date": "2026-12-27",
+   "poster": "mesh-clustered-hole-resonator.svg",
+   "lines": "mesh-clustered-hole-resonator.bin",
+   "cells": 29130
+  },
+  "tsv-stress-3d": {
+   "hash": "a5880fbf42dac73c554114ab659886c0548e37bf53f752f044365a4b2dd94187",
+   "date": "2026-12-27",
+   "poster": "mesh-tsv-stress-3d.svg",
+   "lines": "mesh-tsv-stress-3d.bin",
+   "cells": 2658
+  },
+  "die-warpage-3d": {
+   "hash": "03d7006b1b292642129d5989b6c1130b3da76f46a6df2ad4d69df0c9a765cf88",
+   "date": "2026-12-27",
+   "poster": "mesh-die-warpage-3d.svg",
+   "lines": "mesh-die-warpage-3d.bin",
+   "cells": 960
+  },
+  "waveguide-heater-3d": {
+   "hash": "81bb8a0b54bb215db109cfcbd6195eb0ca05faf2682dbdb41df7bbe79f6b4208",
+   "date": "2026-12-27",
+   "poster": "mesh-waveguide-heater-3d.svg",
+   "lines": "mesh-waveguide-heater-3d.bin",
+   "cells": 28644
+  }
+ }
+}

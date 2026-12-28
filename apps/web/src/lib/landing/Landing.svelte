@@ -7,13 +7,19 @@
 	import { flushSync, onMount, tick } from 'svelte';
 	import Tip from '../ui/Tip.svelte';
 	import TopBar from '../ui/TopBar.svelte';
+	import { HEROES } from './banner';
+	import Banner from './Banner.svelte';
+	import Hero from './Hero.svelte';
+	import { heroPlace } from './hero-layout';
+	import { moving } from './moving.svelte';
 	import Card from './Card.svelte';
+	import SectionIcon from '../icons/SectionIcon.svelte';
 	import HoverCard from '../library/HoverCard.svelte';
 	import { afterNavigate, beforeNavigate, replaceState } from '$app/navigation';
 	import { LISTED_ENTRIES, libraryFor, listedIds, withMeasured } from '../library/catalog';
 	import FilterBar from '../library/FilterBar.svelte';
 	import { anyFilter, fromParams, noFilters, toParams, type FilterState } from '../library/filters';
-	import { cardAnchor, exampleGroups, sectionAnchor } from '../library/groups';
+	import { cardAnchor, exampleGroups, sectionAnchor, type ExampleGroup } from '../library/groups';
 	import { examples as side } from '../library/side.svelte';
 	import ExampleTree from '../library/ExampleTree.svelte';
 	import FoldTitle from '../ui/FoldTitle.svelte';
@@ -24,7 +30,7 @@
 	import { previewOf } from './previews';
 	import type { MeasuredSummary } from '../measured/record';
 
-	let { measured, studies }: { /** outcome per model from the result records (prerendered) */ measured: Record<string, MeasuredSummary>; /** study types per model (prerendered) */ studies: Record<string, string[]> } = $props();
+	let { measured, studies, banner }: { /** description of each model shown large (prerendered) */ banner: Record<string, string>; /** outcome per model from the result records (prerendered) */ measured: Record<string, MeasuredSummary>; /** study types per model (prerendered) */ studies: Record<string, string[]> } = $props();
 
 	// Same listing rule as the workbench picker (library/catalog.ts HIDDEN_ANALOGS)
 	// svelte-ignore state_referenced_locally (prerendered data, never changes on the page)
@@ -51,8 +57,15 @@
 	let cols = $state(0);
 	let probe = $state<HTMLElement>();
 	let probeW = $state(0);
-	$effect(() => { void probeW; if (probe) cols = getComputedStyle(probe).gridTemplateColumns.split(' ').length; });
+	const count = () => { if (probe) cols = getComputedStyle(probe).gridTemplateColumns.split(' ').length; };
+	$effect(() => { void probeW; count(); });
 	const oneRow = $derived((id: string) => !narrowed && !side.all.is(id));
+	/** the model shown large, its place, and the cards in their order; a search or a filter shows plain cards */
+	const parts = $derived((g: ExampleGroup) => {
+		const hero = narrowed ? undefined : g.items.find((e) => HEROES.has(e.id)), cards = hero ? g.items.filter((e) => e !== hero) : g.items;
+		const place = hero ? heroPlace(cols, cards.length) : null;
+		return { hero, place, cards, /** cards shown until the section is expanded */ first: place ? place.cards : cols };
+	});
 	function expand(id: string, section: HTMLElement) {
 		const more = oneRow(id), title = section.querySelector<HTMLElement>('h2')!;
 		foldInPlace(view!, title, () => side.all.set(id, more));
@@ -99,7 +112,8 @@
 	/** scrolls to the heading of a section or to a card, which is marked for a moment; a folded section opens, one with the card beyond its row expands */
 	function go(section: string, example?: string, jump = false) {
 		if (folded(section)) flushSync(() => side.folds.set(section, false, narrowed));
-		if (example && oneRow(section) && (groups.find((g) => g.id === section)?.items.findIndex((e) => e.id === example) ?? 0) >= cols) flushSync(() => side.all.set(section, true));
+		const g = groups.find((x) => x.id === section), p = g && parts(g);
+		if (example && oneRow(section) && p && p.cards.findIndex((e) => e.id === example) >= p.first) flushSync(() => side.all.set(section, true));
 		const el = document.getElementById(example ? cardAnchor(example) : sectionAnchor(section));
 		if (!view || !el) return;
 		const r = el.getBoundingClientRect(), v = view.getBoundingClientRect(), room = v.height - barH - r.height;
@@ -116,6 +130,9 @@
 	const save = () => { try { if (view) sessionStorage.setItem(AT, JSON.stringify({ top: view.scrollTop, search: location.search })); } catch { /* storage unavailable */ } };
 	beforeNavigate(save);
 	afterNavigate(async (nav) => {
+		await tick();
+		// the panel has just got the width of the last visit: the rows are laid out for it before the page is scrolled
+		count();
 		await tick();
 		const hash = location.hash.slice(1), g = groups.find((x) => sectionAnchor(x.id) === hash || x.items.some((e) => cardAnchor(e.id) === hash));
 		if (g) {
@@ -136,6 +153,7 @@
 
 	onMount(() => {
 		side.restore();
+		const still = moving.watch();
 		// text typed before the page started counts, also over the one of the link
 		const typed = search?.value ?? '';
 		({ query, filters } = fromParams(new URLSearchParams(location.search)));
@@ -149,7 +167,7 @@
 		};
 		window.addEventListener('keydown', key);
 		window.addEventListener('pagehide', save);
-		return () => { clearTimeout(unmark); window.removeEventListener('keydown', key); window.removeEventListener('pagehide', save); };
+		return () => { still(); clearTimeout(unmark); window.removeEventListener('keydown', key); window.removeEventListener('pagehide', save); };
 	});
 </script>
 
@@ -172,14 +190,17 @@
 			</div>
 			<main>
 				<div class="grid" aria-hidden="true" bind:this={probe} bind:clientWidth={probeW}></div>
+				{#if !narrowed}<Banner entries={lib.entries} texts={banner} />{/if}
 				{#each groups as g, gi (g.id)}
 					{@const one = oneRow(g.id)}
+					{@const { hero, place, cards, first } = parts(g)}
 					<section id={sectionAnchor(g.id)} data-section={g.id} tabindex="-1" aria-label={g.label}>
-						<FoldTitle name={g.label} n={g.items.length} tip={g.tip} line open={!folded(g.id)} controls="cards-{g.id}" onfold={(t) => fold(g.id, t)} />
-						<div class="grid" class:one id="cards-{g.id}" hidden={folded(g.id)}>
-							{#each g.items as e, i (e.id)}<Card id={e.id} entry={e.entry} preview={previewOf(e.id)} eager={gi === 0 && i < 8} marked={marked === e.id} off={one && cols > 0 && i >= cols} />{/each}
+						<FoldTitle name={g.label} n={g.items.length} tip={g.tip} line open={!folded(g.id)} controls="cards-{g.id}" onfold={(t) => fold(g.id, t)}>{#snippet lead()}<SectionIcon section={g.id} />{/snippet}</FoldTitle>
+						<div class="grid" class:one={one && (!hero || !cols)} id="cards-{g.id}" hidden={folded(g.id)}>
+							{#if hero && place}<Hero item={HEROES.get(hero.id)!} entry={hero.entry!} text={banner[hero.id] ?? ''} span={place.span} rows={place.rows} shape={place.shape} marked={marked === hero.id} />{/if}
+							{#each cards as e, i (e.id)}<Card id={e.id} entry={e.entry} preview={previewOf(e.id)} eager={gi === 0 && i < 8} marked={marked === e.id} off={one && cols > 0 && i >= first} />{/each}
 						</div>
-						{#if !narrowed && !folded(g.id) && g.items.length > (cols || 6)}<button class="more" aria-expanded={!one} aria-controls="cards-{g.id}" onclick={(ev) => expand(g.id, ev.currentTarget.closest('section')!)}>{one ? `Expand${cols ? ` (${g.items.length - cols} more)` : ''}` : 'Collapse'}</button>{/if}
+						{#if !narrowed && !folded(g.id) && cards.length > (cols ? first : 6)}<button class="more" aria-expanded={!one} aria-controls="cards-{g.id}" onclick={(ev) => expand(g.id, ev.currentTarget.closest('section')!)}>{one ? `Expand${cols ? ` (${cards.length - first} more)` : ''}` : 'Collapse'}</button>{/if}
 					</section>
 				{/each}
 				{#if !shown}<div class="none dim">No example matches. <button onclick={clear}>Clear</button></div>{/if}

@@ -381,7 +381,10 @@ export const emwAxisymModule: PhysicsModule = {
     const orig = ctx.mesh;
     const mesh = orig.cells.type === 'tri6' ? toTri3(orig) : orig;
     const runs: Array<Awaited<ReturnType<typeof solveAxisymModes>>> = [];
-    for (const m of s.azimuthal) runs.push(await solveAxisymModes({ mesh, m, order: s.order ?? 2, epsR: values.eps_r!, muR: mu, ...(lossy ? { tanDelta: td } : {}), mask, pec: bcSelections(ctx.spec, ctx.physicsId, 'pec'), nModes, shiftHz, spec: ctx.spec, signal: ctx.signal }));
+    for (const [i, m] of s.azimuthal.entries()) {
+      ctx.progress?.('solve', i / s.azimuthal.length, `azimuthal order ${i + 1} of ${s.azimuthal.length}`, { of: s.azimuthal.length });
+      runs.push(await solveAxisymModes({ mesh, m, order: s.order ?? 2, epsR: values.eps_r!, muR: mu, ...(lossy ? { tanDelta: td } : {}), mask, pec: bcSelections(ctx.spec, ctx.physicsId, 'pec'), nModes, shiftHz, spec: ctx.spec, signal: ctx.signal }));
+    }
     // merge: steps sorted over all m, scalars f_<k>, m_<k>, ezFraction_<k>
     // nodal fields on the caller's mesh: on tri6 also at the mid nodes (H1P2 interpolant of the ND2 + P2 field)
     const six = orig.cells.type === 'tri6';

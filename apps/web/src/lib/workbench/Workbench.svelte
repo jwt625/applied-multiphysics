@@ -74,7 +74,7 @@
 	import { drafts, shortHash } from '../own/drafts.svelte';
 	import { followLinks } from '../own/follow-link';
 	import OwnGone from '../own/OwnGone.svelte';
-	import { firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotUnsolved, plotWaited } from '../state/study-results';
+	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingStudy, plotGroupForStudy, plotUnsolved, plotWaited } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
@@ -95,6 +95,7 @@
 	let settingsTab = $state<'form' | 'yaml'>('form');
 	/** open and closed groups of the Settings panel; a jump to a field opens the groups around it */
 	const folds = new SettingFolds();
+	let treeView = $state.raw<Tree | null>(null);
 	let mode = $state<Mode>('mesh');
 	let bottomTab = $state<BottomTab>('messages');
 	let mobilePane = $state<'tree' | 'settings' | 'graphics' | 'bottom'>('graphics');
@@ -241,6 +242,8 @@
 				const cases = [...new Set([...pairedCases(text), ...(CATALOG.find((e) => e.id === simId)?.evalCases ?? [])])].filter(isMeasuredCase);
 				if (cases.length) { sess.study ??= openingStudy(sess.model.data); records = null; bottomTab = 'measured'; void Promise.all(cases.map(loadRecord)).then((r) => (records = r)); }
 				else if (comparedOf(simId)) bottomTab = 'compared';
+				// 3D waves open with one frequency; the sweep is one click away in the list of studies
+				if (drivenWave3d(sess.model.data)) sess.study ??= openingStudy(sess.model.data);
 				s = sess;
 				void sess.buildMesh();
 			} catch (e) {
@@ -257,6 +260,8 @@
 				get session() { return s; }, setTab: (t: BottomTab) => (bottomTab = t), setMode: (m: Mode) => (mode = m), get mode() { return mode; }, get sizes() { return { ...panes.size }; }, get eff() { return { ...eff }; }, get probes() { return probes.rows; }, nav: navHost,
 				// DevLog-027 gates: plot state, timings, the browser half of gate 7 (R1 fixture hash in a module worker)
 				get plots() { return { plot2d, plot1d, pane, split, editLine, dragMs, plotMs, plotSeq }; }, showPlot, setSplit: (v: boolean) => (split = v), select: (p: string) => treeSelect(p),
+				// a table of the model on the shown solution (scripts/banner-media.ts)
+				table: async (id: string) => { const { resultsClient, runOf } = await import('../results/api'), run = await runOf(s!); if (!run) throw new Error('no solution'); return resultsClient(s!.post).table(s!.model.data, id, [run]); },
 				gate7: () => new Promise((res) => { const w = new Worker(new URL('../results/plot-gate7.worker.ts', import.meta.url), { type: 'module', name: 'amp-gate7' }); w.onmessage = (e) => { res(e.data); w.terminate(); }; w.onerror = (e) => { res({ ok: false, error: e.message }); w.terminate(); }; w.postMessage('run'); })
 			};
 		return () => { alive = false; window.removeEventListener('keydown', key); removeEventListener('beforeunload', ask); stopLinks(); stopOwn(); s?.dispose(); };
@@ -304,10 +309,10 @@
 		mode = 'results';
 		const st = s.solvedStudy, data = s.model.data;
 		untrack(() => {
-			// checked against measured data: the first solve of a study opens the study's first plot, a line plot included
+			// checked against measured data, or 3D waves: the first solve of a study opens the study's first plot, a line plot included
 			// a plot opened before its study was solved is what the visitor waits for: it stays
 			const waited = solvedOnce && plotWaited(data, pane === '1d' ? plot1d : plot2d, lastSolved, st);
-			const g0 = !waited && records !== undefined && (!solvedOnce || st !== lastSolved) ? firstPlotForStudy(data, st) : null;
+			const g0 = !waited && (records !== undefined || drivenWave3d(data)) && (!solvedOnce || st !== lastSolved) ? firstPlotForStudy(data, st) : null;
 			solvedOnce = true;
 			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); show(g0.id, g0.type); }
 			else if (g0) show(g0.id, g0.type);
@@ -340,11 +345,20 @@
 
 	/** tree selection: settings of the node, and the view mode / highlight it implies (state/tree-view.ts); a plot group
 	 *  (or item) is shown in the graphics pane; a cut-line dataset gets its end handles */
+	/** solve one study: from its row, its settings, or the bar (the chosen one) */
+	function compute(study?: string) {
+		if (!s) return;
+		if (study !== undefined) s.study = study;
+		if (phone()) agentOpen = false;
+		s.requestCompute();
+	}
 	function treeSelect(p: string) {
 		selected = p;
 		mobilePane = 'settings';
 		highlight = [];
 		const n = findNode(tree, p);
+		// the study chosen in the tree is the one Compute solves, as in the list of the bar
+		if (s && n?.kind === 'study') s.study = n.label;
 		const v = viewFor(n, s?.model.data ?? null, s?.mesh ?? null);
 		if (v.mode) mode = v.mode;
 		treeHi = v.ids;
@@ -494,8 +508,13 @@
 		mobilePane = 'settings';
 		folds.target = pointer === p ? null : { node: p, pointer };
 	}
-	const statusText = $derived(!s ? '' : s.status === 'solving' ? 'computing' : s.status === 'meshing' ? 'meshing' : s.status === 'unavailable' ? 'results unavailable' : s.status === 'error' ? 'error' : s.status === 'solved' ? `solved ${fmtMs(s.lastOutcomeMs)}` : s.meshInfo ? `meshed ${fmtMs(s.meshInfo.roundTripMs)}` : '');
+	/** counted steps of the run and the time left (on a second line where the bar is full) */
+	const tally = $derived(s?.status === 'solving' ? appLog.brief : null);
+	const statusText = $derived(!s ? '' : s.status === 'solving' ? ['computing', tally?.count].filter(Boolean).join(', ') : s.status === 'meshing' ? 'meshing' : s.status === 'unavailable' ? 'results unavailable' : s.status === 'error' ? 'error' : s.status === 'solved' ? `solved ${fmtMs(s.lastOutcomeMs)}` : s.meshInfo ? `meshed ${fmtMs(s.meshInfo.roundTripMs)}` : '');
 </script>
+
+<!-- one button: opens all while anything is closed, then closes all -->
+{#snippet foldAll(all: boolean, no: string, set: (open: boolean) => void)}<span class="folds"><Tool icon={all ? 'collapse' : 'expand'} name={all ? 'Collapse all' : 'Expand all'} kind="bare" {no} onclick={() => set(!all)} /></span>{/snippet}
 
 <Tip />
 {#if gone}
@@ -518,7 +537,7 @@
 			<span class="brk"></span>
 			<div class="seg icons" role="group" aria-label="Run">
 				<Tool icon="mesh" name="Mesh" tip="build it again" no={!s ? 'model is loading' : s.status === 'solving' ? 'a run is under way' : ''} onclick={() => s?.buildMesh()} />
-				<Tool icon="run" name="Compute" word="Compute" kind="go" tip={`${runStudyId ? `study ${runStudyId}` : 'mesh and solve'}${solveTime ? `\n${solveTime}` : ''}`} no={!s ? 'model is loading' : s.status === 'solving' ? 'a run is under way' : ''} onclick={() => { if (phone()) agentOpen = false; s?.requestCompute(); }} />
+				<Tool icon="run" name="Compute" word="Compute" kind="go" tip={`${runStudyId ? `study ${runStudyId}` : 'mesh and solve'}${solveTime ? `\n${solveTime}` : ''}`} no={!s ? 'model is loading' : s.status === 'solving' ? 'a run is under way' : ''} onclick={() => compute()} />
 				<Tool icon="cancel" name="Cancel" kind="stop" no={!s || (s.status !== 'solving' && s.status !== 'meshing') ? 'nothing runs' : ''} onclick={() => s?.cancel()} />
 			</div>
 			{#if records !== undefined}<button class="skip" onclick={goMeasured}>Go to the measured results</button>{/if}
@@ -533,7 +552,7 @@
 			<Tool icon="download" name="Download" tip={own.mine && own.unfiled ? 'the model as a file; there is none of its newest state' : 'the model as a file'} mark={own.mine && own.unfiled} no={s ? '' : 'model is loading'} onclick={() => s && own.downloadOpen(s.model)} />
 			<ShareButton disabled={!s} stay={own.mine} link={shareLink} oncopied={(u, ok) => appLog.info(ok ? `link copied (${u.length} chars)` : `link: ${u}`)} />
 			<Tool icon="agent" name="Agent" tip="edit the model by chat" on={agentOpen} onclick={() => (agentOpen = !agentOpen)} />
-			<span class="st" class:run={s?.status === 'solving' || s?.status === 'meshing'} class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'} data-tip={statusText}>{statusText}</span>
+			<span class="st" class:run={s?.status === 'solving' || s?.status === 'meshing'} class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'} data-tip={[[statusText, tally?.left].filter(Boolean).join(', '), tally?.tip].filter(Boolean).join('\n')}><span>{statusText}{tally?.left ? ',' : ''}</span>{#if tally?.left}{' '}<span>{tally.left}</span>{/if}</span>
 			<div class="mob">
 				{#each [['tree', 'Model'], ['settings', 'Settings'], ['graphics', 'Graphics'], ['bottom', bottomTab === 'progress' ? 'Progress' : records !== undefined ? 'Measured' : comparedOf(simId) ? 'Compared' : 'Messages']] as const as [p, l] (p)}<button class:on={mobilePane === p && !agentOpen} aria-pressed={mobilePane === p && !agentOpen} onclick={() => { mobilePane = p; agentOpen = false; }}>{l}</button>{/each}
 			</div>
@@ -542,8 +561,10 @@
 			<PanelStrip items={hiddenPanels} />
 			<SidePanel name="Examples" side={examples} visit beside={exBeside} room={exBeside ? exRoom : undefined}><ExampleTree groups={exampleGroups(libraryFor(LIB_IDS, LIB_ENTRIES))} start={LIB_ENTRIES.find((e) => e.id === simId)?.category} model={simId} /></SidePanel>
 			<section class="pane tree" class:shut={shut.tree} class:mshow={mobilePane === 'tree'} aria-label="Model Builder">
-				<PaneHead name="Model Builder" ontoggle={() => flip('tree', 'Model Builder')} />
-					<div class="pb">{#if s}<Tree nodes={tree} selected={node?.pointer ?? ''} onselect={treeSelect} unavailable={s.status === 'unavailable'} menu={menuFor} actions={actionsFor} onadd={addEntry} onaction={treeAction} active={activePtr} onrename={renameNode} />{/if}</div>
+				<PaneHead name="Model Builder" ontoggle={() => flip('tree', 'Model Builder')}>
+					{#snippet tools()}{@render foldAll(!!treeView?.allOpen(), treeView ? '' : 'model is loading', (v) => treeView?.setAll(v))}{/snippet}
+				</PaneHead>
+					<div class="pb">{#if s}<Tree bind:this={treeView} nodes={tree} oncompute={compute} busy={s.status === 'solving'} selected={node?.pointer ?? ''} onselect={treeSelect} unavailable={s.status === 'unavailable'} menu={menuFor} actions={actionsFor} onadd={addEntry} onaction={treeAction} active={activePtr} onrename={renameNode} />{/if}</div>
 				{#if treeMsg}<div class="tmsg" class:crit={treeMsg.bad} role={treeMsg.bad ? 'alert' : 'status'} data-tip={treeMsg.text}>{treeMsg.text}</div>{/if}
 			</section>
 			{#if !shut.tree}<PaneSplitter dir="col" label="Resize Model Builder" size={eff.tree} min={MIN.tree} max={maxOf('tree')} onsize={(px) => panes.set('tree', px, maxOf('tree'))} onreset={() => panes.reset('tree')} onend={panes.save} />{/if}
@@ -551,11 +572,11 @@
 				<PaneHead name="Settings" ontoggle={() => flip('settings', 'Settings')}>
 					<button class:on={settingsTab === 'form'} onclick={() => (settingsTab = 'form')}>Settings</button>
 					<button class:on={settingsTab === 'yaml'} onclick={() => (settingsTab = 'yaml')} data-tip={drafts.yaml ? 'Model file as text; a typed text is not applied yet' : 'Model file as text'}>YAML{drafts.yaml ? ' (draft)' : ''}</button>
-					<span class="folds"><Tool icon="expand" name="Expand all" kind="bare" no={settingsTab === 'form' ? '' : 'Settings tab only'} onclick={() => folds.setAll(true)} /><Tool icon="collapse" name="Collapse all" kind="bare" no={settingsTab === 'form' ? '' : 'Settings tab only'} onclick={() => folds.setAll(false)} /></span>
+					{@render foldAll(folds.allOpen, settingsTab !== 'form' ? 'Settings tab only' : folds.any ? '' : 'no groups here', (v) => folds.setAll(v))}
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}
-							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
+							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
 					{/if}
 				</div>
 				{#if treeMsg?.bad}<div class="tmsg crit here" class:alone={shut.tree} role="alert">{treeMsg.text}</div>{/if}
@@ -617,8 +638,9 @@
 	.case { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
 	.case label { display: inline-flex; align-items: center; gap: 3px; }
 	/* room for the longest state in any font (the unseen text below it); in a narrow window the model name gives way */
-	.st::after { content: 'results unavailable'; display: block; height: 0; visibility: hidden; }
-	.st { flex: 1 0 auto; min-width: max-content; margin-left: 8px; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.st::after { content: 'about 10 min 30 s left'; display: block; height: 0; visibility: hidden; white-space: nowrap; }
+	.st { flex: 1 0 0; min-width: min-content; margin-left: 8px; font-size: 11px; line-height: 12px; color: var(--ink-3); overflow: hidden; }
+	.st > span { display: inline-block; white-space: nowrap; }
 	.st.run { color: var(--info); }
 	.st.warn { color: var(--warn); }
 	.st.crit { color: var(--crit); }

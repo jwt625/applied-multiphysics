@@ -200,6 +200,7 @@ export function gradeNotes(e: CatalogEntry): string[] {
 	return [
 		...(hidden > 0 ? [`${hidden} more value${hidden > 1 ? 's' : ''}, all closer, in the table of the open model`] : []),
 		...(g && infoText(g.info) ? [infoText(g.info)] : []),
+		...(g?.small ? [g.small] : []),
 		...besideAccuracy(e.id),
 		...((e.measured === undefined ? meshTip(e.id, e.ref.status) : null)?.split('\n') ?? []),
 	];

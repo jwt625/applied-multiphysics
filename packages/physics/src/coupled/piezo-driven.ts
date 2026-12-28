@@ -17,7 +17,7 @@ import { analyze } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
 import { makeFactor } from '@amp/core/la/ldlt-select';
 import { FRESH } from '@amp/spec/fresh';
-import type { FieldData, Solution } from '@amp/spec/types';
+import type { FieldData, RunContext, Solution } from '@amp/spec/types';
 import { requireHeld } from '../common/determined.ts';
 import { facetNodes, facetsOn, nNodes } from '../common/mesh.ts';
 import { tellFactor } from '../common/memory.ts';
@@ -43,7 +43,7 @@ export interface PiezoDrivenProblem extends Omit<PiezoProblem, 'floating' | 'stu
   stress?: boolean | string[];
   /** name in messages (default piezo) */
   who?: string;
-  progress?: (stage: string, frac: number) => void;
+  progress?: RunContext['progress'];
 }
 
 /** Voltages of the terminals from the charges of the body, Q = C V + Q0, and what is connected to them. */
@@ -109,7 +109,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   const real = complex ? null : new SupernodalLDLT(sym!), cplx = complex && !lu ? makeFactor('wasm', sym!) : null;
   for (let fi = 0; fi < steps.length; fi++) {
     checkAbort(p.signal);
-    p.progress?.('solve', fi / steps.length);
+    p.progress?.('solve', fi / steps.length, `frequency ${fi + 1} of ${steps.length}`, { of: steps.length });
     const f = steps[fi]!, w = 2 * Math.PI * f, w2 = w * w;
     for (let z = 0; z < Ar.length; z++) { Ar[z] = Ks[z]! - w2 * Ms[z]!; if (Ai) Ai[z] = Is ? (Js ? Is[z]! - w2 * Js[z]! : Is[z]!) : 0; }
     // share of the layers in the matrix: each condition and their sum

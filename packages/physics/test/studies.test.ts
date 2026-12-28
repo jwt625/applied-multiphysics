@@ -14,7 +14,7 @@ const TYPES = ['stationary', 'time', 'frequency', 'eigen', 'mode', 'bands'];
 // written out here, not read from the code
 const EXPECT: Record<string, string[]> = {
   heat: ['stationary', 'time', 'frequency'], moisture: ['stationary', 'time'], elastic: ['stationary', 'eigen', 'bands', 'frequency'], electrostatics: ['stationary'],
-  currents: ['stationary'], magnetostatics: ['stationary', 'frequency'], semiconductor: ['stationary'], 'em-modes': ['mode'], emw: ['eigen'],
+  currents: ['stationary'], magnetostatics: ['stationary', 'frequency'], semiconductor: ['stationary'], 'em-modes': ['mode'], emw: ['frequency', 'eigen'],
   'emw-axisym': ['eigen'], 'emw-2d': ['frequency', 'eigen', 'bands'], acoustics: ['frequency', 'eigen'],
 };
 const PAIRS: Record<string, string[]> = { piezoelectric: ['stationary', 'eigen', 'frequency'], 'acoustic-structure': ['eigen'], optomechanical: ['eigen'] };

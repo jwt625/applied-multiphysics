@@ -5,11 +5,12 @@
 	// Phones show one panel at a time: no hide button, no strip.
 	import type { Snippet } from 'svelte';
 	import HideButton from './HideButton.svelte';
-	let { name, at = 'left', shut = false, ontoggle, children }: { name: string; /** side of the window the panel is on */ at?: 'left' | 'right'; shut?: boolean; ontoggle?: () => void; /** tabs in place of the name */ children?: Snippet } = $props();
+	let { name, at = 'left', shut = false, ontoggle, tools, children }: { name: string; /** side of the window the panel is on */ at?: 'left' | 'right'; shut?: boolean; ontoggle?: () => void; /** small buttons beside the hide button */ tools?: Snippet; /** tabs in place of the name */ children?: Snippet } = $props();
 </script>
 
 <div class="phead tabrow" class:up={shut}>
 	<span class="nm" class:alt={!!children}>{name}</span>
 	{@render children?.()}
+	{@render tools?.()}
 	{#if ontoggle}<HideButton {name} {at} {shut} {ontoggle} />{/if}
 </div>

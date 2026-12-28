@@ -85,3 +85,9 @@ Started 2026-12-27 15:31 PST. Branch `wave-machine-modes`, from 1aa0a8b.
 - Browser at 1440 px: `wave-machine-arms`, `wave-machine-meander` and `wave-ring` solve without errors; the chip "a mode may be missing" and its line in the Modes tab appear when the served build is given a false count (engine files untouched).
 - The count can end between values behind the list, which the search has almost for free (up to four, error known). `ln-fbar-2d` passes with the first search: 7.8 s instead of 18 (main: 7.9).
 - Below 0 the count of a piezoelectric body is the number of its free potentials: the matrix is quasi-definite when every stiffness and permittivity is positive definite, which is checked per material; not used with inductors. `pzt4-cube` 14.0 to 8.0 s on the machine as loaded then.
+
+## Fifth part, 0.2.10 merged, 2026-12-27 21:11
+- Conflicts in the changelog, the contracts, the log of the first lane and the list of slow tests: both sides kept. README: 190 models (both sides had written 187, each with its own three).
+- Paper regression: `m0_ez_2` of krupka2006 went from 5.3e-21 to 2.2e-29. It is the axial share of the electric energy of the TE011 mode, which has no axial field: only rounding, its frequency agrees to 1e-14. Shares between 0 and 1 (`ezFraction`, `teFraction`, `pmlFraction`) now count as the same when both values are at most 1e-12, in runs with a setup file. No other quantity and no older script run has this floor; test in `regress.test.ts`, one line in the skill check-regression. No number was accepted anew.
+- Results: `pnpm check` 0; complete tests 1681 of 248 files, 0 failed; daily regression ends with 0 (8 same, 3 within, 0 moved); previews 0 of 197 out of date.
+- Browser at 1440 px on this engine: the three wave models and `membrane-air` solve without page errors; the chip "a mode may be missing" and its line in the Modes tab appear when the served build is given a false count limit.

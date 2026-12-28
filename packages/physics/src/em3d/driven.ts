@@ -1,0 +1,449 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// `emw` with a frequency study: driven electromagnetic waves in 3D. Reads the model, sets up ports (ports.ts), sheets,
+// matched layers and the plane wave (open.ts), solves every frequency (solver.ts) and returns fields, S parameters, a
+// power budget and the far field. Time convention exp(+j omega t), peak amplitudes.
+
+import type { FieldData, Mesh, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
+import { nCells, facetsOn, selectEntities } from '../common/mesh.ts';
+import { physicsNode, optionalCellProp, bcsOf, q, qVec, specReadiness, type BcLike } from '../common/ctx.ts';
+import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solution.ts';
+import { EPS0, MU0 } from '../electrostatics/index.ts';
+import { media, type Media } from '../wave2d/media.ts';
+import { nodalFields } from './index.ts';
+import { C0 } from './base.ts';
+import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
+import { DIRECT_WARN, DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
+import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, propagating, rectangularPort, toReference, type LinePath, type PortModel } from './ports.ts';
+import { openEdges, portInLayer, portsInLayer } from './layer-ports.ts';
+import { FarField, incident, layerGeometry, layerTensors, oneCellThick, pattern, planeWaveSource, tooLarge, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
+
+export const DRIVEN_BC_TYPES = ['pec', 'pmc', 'impedance', 'port', 'scattering', 'pml', 'plane-wave'] as const;
+export const DRIVEN_NORMALIZATION = 'peak amplitudes, time convention exp(+j omega t) (instantaneous field = Re(E exp(j omega t))); an excited port sends its power (default 1 W) into the model, a plane wave has its stated amplitude';
+
+type PortSettings = { mode?: 'rectangular' | 'coaxial' | 'numeric' | 'lumped'; nModes?: number; excite?: boolean; excitedMode?: number; power?: unknown; phase?: unknown; shift?: unknown; neff?: number; direction?: 'x' | 'y' | 'z' | 'radial'; Z0?: unknown; voltagePath?: unknown };
+const ps = (b: BcLike): PortSettings => (b.settings ?? {}) as PortSettings;
+
+/** Reasons why a model cannot be solved in a frequency study, as sentences. */
+export function drivenReadiness(spec: Spec, physicsId: string): string[] {
+  const out: string[] = [], p = physicsNode(spec, physicsId), bcs = (p.bcs ?? []) as BcLike[];
+  if ((spec.geometry as { dim?: number } | undefined)?.dim !== 3) out.push('emw needs a 3D geometry');
+  for (const b of bcs) if (!(DRIVEN_BC_TYPES as readonly string[]).includes(b.type)) out.push(`condition '${b.id}': type '${b.type}' is not supported by the frequency study of emw (${DRIVEN_BC_TYPES.join(', ')})`);
+  const waves = bcs.filter((b) => b.type === 'plane-wave'), ports = bcs.filter((b) => b.type === 'port');
+  if (!waves.length && !ports.length) out.push(`'${physicsId}' has no source: a frequency study needs a port or a plane wave`);
+  if (waves.length > 1) out.push('at most one plane-wave condition');
+  if (waves.length && ports.length) out.push('a plane wave and ports in one physics are not supported');
+  if (waves.length && !bcs.some((b) => b.type === 'pml' || b.type === 'scattering')) out.push('a plane wave needs an open boundary around the scatterer (condition pml or scattering)');
+  for (const b of ports) {
+    const s = ps(b);
+    if (s.mode === 'lumped' && s.Z0 === undefined) out.push(`port '${b.id}': a lumped port needs its reference impedance Z0`);
+    if (s.mode === 'lumped' && s.direction === undefined) out.push(`port '${b.id}': a lumped port needs the direction of its voltage (x, y, z or radial)`);
+    if (s.mode !== 'lumped' && s.direction !== undefined) out.push(`port '${b.id}': direction belongs to a lumped port`);
+    if ((s.mode ?? 'rectangular') === 'rectangular' && s.Z0 !== undefined) out.push(`port '${b.id}': a rectangular guide has no line impedance; Z0 belongs to a coaxial, numeric or lumped port`);
+    if (s.voltagePath !== undefined && s.mode !== 'numeric') out.push(`port '${b.id}': voltagePath belongs to a numeric port`);
+    if (s.mode === 'lumped' && (s.nModes !== undefined || s.shift !== undefined)) out.push(`port '${b.id}': nModes and shift do not apply to a lumped port`);
+    if (s.mode === 'coaxial' && (s.nModes ?? 1) > 1) out.push(`port '${b.id}': a coaxial port has the TEM mode only; use mode: numeric for more`);
+    if ((s.excitedMode ?? 0) >= (s.nModes ?? 1)) out.push(`port '${b.id}': excitedMode ${s.excitedMode} is not among its ${s.nModes ?? 1} mode(s) (counted from 0)`);
+    if (s.neff !== undefined && s.mode !== 'numeric') out.push(`port '${b.id}': neff belongs to a numeric port`);
+  }
+  if (bcs.filter((b) => b.type === 'pml').length > 1) out.push('put all domains of the matched layer in one pml condition');
+  for (const b of waves) try { waveVectors(spec, b); } catch (e) { out.push((e as Error).message); }
+  if (!out.length) out.push(...portsInLayer(spec, bcs));
+  out.push(...specReadiness(spec, physicsId, { props: [] }));
+  return out;
+}
+
+const voltagePath = (v: number[]): LinePath => ({ from: v.slice(0, 3), to: v.slice(3) });
+
+/** Frequencies of the study, Hz. */
+function frequencies(spec: Spec, study: StudyNode): number[] {
+  const s = (study.settings ?? {}) as { values?: unknown[]; wavelengths?: unknown[] };
+  const f = s.values ? s.values.map((v, i) => q(spec, v, `study ${study.id} values[${i}]`)) : (s.wavelengths ?? []).map((v, i) => C0 / q(spec, v, `study ${study.id} wavelengths[${i}]`));
+  if (!f.length || f.some((x) => !(x > 0))) throw new Error(`frequency study '${study.id}' needs values (Hz) or wavelengths (m) above zero`);
+  return f;
+}
+
+/** Longest edge of a cell, m. */
+function cellSize(s: DrivenSolver, t: number): number {
+  const nd = s.mesh.nodes, v = [0, 1, 2, 3].map((i) => s.hm.tets[4 * t + i]!);
+  let h = 0;
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) h = Math.max(h, Math.hypot(nd[3 * v[i]!]! - nd[3 * v[j]!]!, nd[3 * v[i]! + 1]! - nd[3 * v[j]! + 1]!, nd[3 * v[i]! + 2]! - nd[3 * v[j]! + 2]!));
+  return h;
+}
+
+/** A flat boundary normal to a coordinate axis, or null. */
+function flatPlane(s: DrivenSolver, facets: readonly number[]): { axis: 0 | 1 | 2; at: number } | null {
+  const nd = s.mesh.nodes, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const f of facets) for (const v of s.faces.vertices(f)) for (let d = 0; d < 3; d++) { lo[d] = Math.min(lo[d]!, nd[3 * v + d]!); hi[d] = Math.max(hi[d]!, nd[3 * v + d]!); }
+  const ext = hi.map((x, d) => x - lo[d]!), span = Math.max(...ext), axis = ext.findIndex((x) => x <= 1e-9 * span);
+  return axis < 0 ? null : { axis: axis as 0 | 1 | 2, at: lo[axis]! };
+}
+
+interface OpenRegion { band: Band | null; why: string; cell: number; mirrors: Mirror[]; grounds: number; symmetric: number }
+
+export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?: string[]; normalization?: string; wave3d: unknown }> {
+  const timer = new StageTimer(), { spec, mesh } = ctx, notes: string[] = [];
+  const note = (t: string): void => { if (!notes.includes(t)) notes.push(t); };
+  const why = drivenReadiness(spec, ctx.physicsId);
+  if (why.length) throw new Error(why.join('; '));
+  const phys = physicsNode(spec, ctx.physicsId), set = (phys.settings ?? {}) as { order?: 1 | 2; farField?: boolean; solver?: 'auto' | 'direct' | 'iterative' }, order = set.order ?? 2;
+  const freqs = frequencies(spec, ctx.study), multi = freqs.length > 1, bcs = bcsOf(spec, ctx.physicsId), nc = nCells(mesh);
+  const atLambda = (ctx as RunContext & { materialsAt?: (lambda: number, notes?: string[]) => RunContext['materials'] }).materialsAt;
+  const mediaAt = (f: number): Media => {
+    const own: string[] = [], c = multi && atLambda ? { ...ctx, materials: atLambda(C0 / f, own) } : ctx, m = media(c, 'emw', { wavelength: !multi || !!atLambda });
+    const sig = optionalCellProp(c, 'sigma', m.mask);
+    for (let t = 0; t < nc; t++) if (m.mask[t] && Number.isFinite(sig[t]!)) m.epsIm[t]! -= sig[t]! / (2 * Math.PI * f * EPS0);
+    for (const n of [...own, ...m.notes]) note(n.replaceAll('emw-2d', 'emw'));
+    return m;
+  };
+  const md0 = mediaAt(freqs[0]!), mask = md0.mask;
+
+  timer.start('assemble');
+  const facetsOf = (b: BcLike): number[] => facetsOn(mesh, b.select), of = (type: string): BcLike[] => bcs.filter((b) => b.type === type);
+  // cells of the matched layer
+  const layerCell = new Uint8Array(nc), pmls = of('pml');
+  if (pmls.length > 1) throw new Error('emw: put all domains of the matched layer in one pml condition');
+  if (pmls[0]) { const doms = new Set(selectEntities(mesh.entities, 'domains', pmls[0].select)); for (let t = 0; t < nc; t++) if (mask[t] && doms.has(mesh.cells.domain[t]!)) layerCell[t] = 1; }
+  const s = new DrivenSolver(mesh, order, mask, of('pec').flatMap(facetsOf), set.solver ?? 'auto', layerCell);
+  timer.stop('assemble');
+  const { hm } = s;
+  // condition of every facet, for what is left without one
+  const owner = new Map<number, string>();
+  for (const b of bcs) if (b.type !== 'pml' && b.type !== 'plane-wave') for (const f of facetsOf(b)) {
+    const had = owner.get(f);
+    if (had) throw new Error(`conditions '${had}' and '${b.id}' hold the same face; give each face one condition`);
+    owner.set(f, b.id);
+  }
+  const sheetBcs = [...of('impedance'), ...of('scattering')];
+  for (const b of sheetBcs) for (const f of facetsOf(b)) if (s.faces.cellsOf(f, mask).length !== 1) throw new Error(`condition '${b.id}': ${b.type} acts on the outer surface of the solved domains; this selection has faces ${s.faces.cellsOf(f, mask).length ? 'inside them (for a metal, leave its domain out of the physics)' : 'away from them'}`);
+  const wallEdge = new Uint8Array(hm.nEdges); wallEdge.set(s.fixedEdge);
+  for (const b of of('impedance')) for (const f of facetsOf(b)) { const v = s.faces.vertices(f); for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) wallEdge[hm.edgeIndex(v[i], v[j])!] = 1; }
+  const wall = (e: number): boolean => wallEdge[e] === 1;
+
+  // normals of the stated magnetic walls at their edges
+  const magnetic = new Map<number, number[][]>();
+  for (const b of of('pmc')) for (const f of facetsOf(b)) { const v = s.faces.vertices(f), n = Array.from(s.faces.at(f).n.subarray(0, 3)); for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) { const e = hm.edgeIndex(v[i], v[j])!, h = magnetic.get(e); if (h) h.push(n); else magnetic.set(e, [n]); } }
+
+  // matched layer
+  let layerSpec: LayerSpec | null = null, layerGeo: LayerGeometry | null = null;
+  if (pmls[0]) {
+    const b = pmls[0], x = (b.settings ?? {}) as { R0?: unknown; order?: number; shape?: 'box' | 'cylinder' | 'sphere'; center?: unknown };
+    layerSpec = { cell: layerCell, shape: x.shape ?? 'box', center: (x.center !== undefined ? qVec(spec, x.center, `${b.id}.center`) : [0, 0, 0]) as [number, number, number], R0: x.R0 !== undefined ? q(spec, x.R0, `${b.id}.R0`) : 1e-6, order: x.order ?? 2 };
+    layerGeo = layerGeometry(mesh, s, layerSpec);
+    if (oneCellThick(mesh, s, layerSpec, layerGeo)) note(`warning: the matched layer '${b.id}' is only one cell thick in places; the wave that comes back changes S by up to about 0.1 (0.01 with two cells, measured in a guide) and the radiated power by several percent. Use at least two cells across it (nz of its layers, a smaller hmax, or a thicker layer)`);
+  }
+  for (const b of of('port')) if (pmls[0] && facetsOf(b).some((f) => s.faces.cellsOf(f, mask).some((t) => layerCell[t]))) throw new Error(portInLayer(b.id, pmls[0].id));
+  const waveBc = of('plane-wave')[0];
+  const region = openRegion(s, md0, bcs, layerCell, facetsOf, owner);
+  if (waveBc) {
+    if (!region.band) throw new Error(`plane wave '${waveBc.id}': ${region.why}`);
+    const doms = new Set(selectEntities(mesh.entities, 'domains', waveBc.select));
+    if (!doms.has(mesh.cells.domain[region.cell]!)) throw new Error(`plane wave '${waveBc.id}': its selection must be the background domains around the scatterer; the medium at the open boundary is in '${mesh.entities.domains[mesh.cells.domain[region.cell]!]!.id}'`);
+  }
+
+  const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, extra: Array<Record<string, unknown>> = [];
+  const ports = of('port');
+  let residual = 0, iterations = 0;
+  for (let fi = 0; fi < freqs.length; fi++) {
+    checkAbort(ctx.signal);
+    const f = freqs[fi]!, omega = 2 * Math.PI * f, k0 = omega / C0, wmu = omega * MU0, sfx = multi ? `_${fi}` : '';
+    ctx.progress?.('solve', fi / freqs.length, `f = ${f.toPrecision(6)} Hz, ${s.pat.n} unknowns${multi ? `, frequency ${fi + 1} of ${freqs.length}` : ''}`, { of: freqs.length });
+    const md = fi ? mediaAt(f) : md0;
+    const put = (name: string, value: number, unit: string): void => { scalars[`${name}${sfx}`] = { value, unit }; };
+    checkCells(s, md, layerCell, omega, k0, order, note);
+    timer.start('ports');
+    const models: PortModel[] = ports.map((b): PortModel => {
+      const x = ps(b), fc = facetsOf(b), mode = x.mode ?? 'rectangular';
+      if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu, wall);
+      const F = portFrame(s, b.id, fc);
+      if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal, x.voltagePath !== undefined ? voltagePath(qVec(spec, x.voltagePath, `${b.id}.voltagePath`)) : undefined, openEdges(s, fc, wall, magnetic), pmls[0]?.id);
+      const m = portMedium(s, b.id, fc, md, mode);
+      return mode === 'coaxial' ? coaxialPort(s, b.id, F, m, k0, wmu, wall) : rectangularPort(s, b.id, F, m, k0, wmu, x.nModes ?? 1, wall);
+    });
+    for (const m of models) m.notes.forEach(note);
+    timer.stop('ports');
+    timer.start('assemble');
+    const sheets: Array<{ kind: 'wall' | 'open' | 'port'; sheet: Sheet }> = sheetBcs.map((b) => ({ kind: b.type === 'impedance' ? 'wall' : 'open', sheet: { facets: facetsOf(b), gamma: sheetGamma(spec, b, s, md, k0, omega, wmu, note) } }));
+    for (const m of models) sheets.push({ kind: 'port', sheet: m.sheet });
+    const layer: Layer | null = layerSpec && layerGeo ? layerTensors(layerSpec, layerGeo, layerWavenumber(md, layerCell, mask, k0)) : null;
+    s.assemble(k0, md, sheets.map((x) => x.sheet), layer);
+    timer.stop('assemble');
+    checkAbort(ctx.signal);
+    timer.time('factor', () => s.factor());
+    timer.start('solve');
+    if (s.nPerturbed) note(`f = ${f} Hz: ${s.nPerturbed} pivots were changed in the factor; the solution was refined against the unchanged matrix`);
+    // modal terms of all ports, block diagonal
+    const V = models.flatMap((m) => m.V), base: number[] = []; let at = 0;
+    for (const m of models) { base.push(at); at += m.V.length; }
+    const K: Cx[][] = V.map(() => V.map(() => [0, 0] as Cx));
+    models.forEach((m, p) => m.K.forEach((row, i) => row.forEach((v, j) => { K[base[p]! + i]![base[p]! + j] = v; })));
+    const low = new LowRank(s, V, K);
+    const chans = models.flatMap((m, p) => m.channels.map((c, k) => ({ port: p, mode: k, c, at: base[p]! + c.col })));
+    const rec: Record<string, unknown> = { f };
+    const x = cvec(s.pat.n), waves: Cx[] = chans.map(() => [0, 0]);
+    let S: Cx[][] = [], wave: PlaneWaveSource | null = null;
+    if (chans.length) {
+      // drive of each channel: power wave a with |a|^2 = power
+      const listed = ports.map((b, i) => ({ b, i })).filter(({ b }) => ps(b).excite === true), driven = listed.length ? listed : [{ b: ports[0]!, i: 0 }];
+      for (const { b, i } of driven) {
+        const c = chans.findIndex((z) => z.port === i && z.mode === (ps(b).excitedMode ?? 0));
+        if (c < 0) throw new Error(`port '${b.id}': the mode to excite does not propagate at ${f.toPrecision(6)} Hz`);
+        const A = Math.sqrt(ps(b).power !== undefined ? q(spec, ps(b).power, `${b.id}.power`) : 1), ph = ps(b).phase !== undefined ? q(spec, ps(b).phase, `${b.id}.phase`) : 0;
+        waves[c] = [A * Math.cos(ph), A * Math.sin(ph)];
+      }
+      S = chans.map(() => []);
+      chans.forEach((j, cj) => {
+        const { x: col, p } = low.column(j.at);
+        chans.forEach((i, ci) => { const b = cmul(cmul(i.c.read, p[i.at]!), j.c.src); S[ci]![cj] = ci === cj ? [b[0] - 1, b[1]] : b; });
+        if (cabs(waves[cj]!) > 0) axpy(x, cmul(j.c.src, waves[cj]!), col);
+      });
+    } else if (waveBc) {
+      wave = readWave(spec, waveBc, md, region, k0);
+      const b = planeWaveSource(s, region.band!, wave, 1 / md.mu[region.cell]!); axpy(x, [1, 0], s.solve(b)); if (!s.iterative) s.check(x, b, [], []);
+    }
+    timer.stop('solve');
+    if (!s.iterative && s.residual > DIRECT_WARN) note(`warning: the direct solver left a relative residual of ${s.residual.toExponential(1)} at ${f.toPrecision(6)} Hz; S and fields may be off by as much or more`);
+    residual = Math.max(residual, s.residual); iterations = Math.max(iterations, s.iterations);
+
+    timer.start('post');
+    put('freq', f, 'Hz');
+    const full = s.expand(x);
+    models.forEach((m, p) => { m.channels.forEach((c, k) => { if (c.beta) { put(`beta_${p + 1}_${k}`, c.beta[0], '1/m'); put(`neff_${p + 1}_${k}`, c.beta[0] / k0, '1'); if (c.beta[1]) put(`alpha_${p + 1}_${k}`, -c.beta[1], '1/m'); } if (c.Zc) { put(`Zline_${p + 1}_${k}_re`, c.Zc[0], 'ohm'); put(`Zline_${p + 1}_${k}_im`, c.Zc[1], 'ohm'); } }); if (m.Z0 !== undefined) put(`Z0_${p + 1}`, m.Z0, 'ohm'); });
+    let pIn = 0, pBack = 0;
+    if (chans.length) {
+      // reference planes: shift > 0 moves the plane of a port into the model
+      const turn = chans.map(({ port, c }): Cx => { const d = ps(ports[port]!).shift; if (d === undefined || !c.beta) return [1, 0]; const L = q(spec, d, `${ports[port]!.id}.shift`), e = Math.exp(-c.beta[1] * L); return [e * Math.cos(c.beta[0] * L), e * Math.sin(c.beta[0] * L)]; });
+      const out = chans.map((_, i) => chans.reduce((a: Cx, __, j) => cadd(a, cmul(S[i]![j]!, waves[j]!)), [0, 0]));
+      waves.forEach((a) => { pIn += cabs(a) ** 2; }); out.forEach((b) => { pBack += cabs(b) ** 2; });
+      const name = (i: number, j: number): string => { const a = chans[i]!, b = chans[j]!; return `S${a.port + 1}${b.port + 1}${a.mode || b.mode ? `_${a.mode}${b.mode}` : ''}`; };
+      const ref = S.map((row, i) => row.map((v, j) => cmul(v, cmul(turn[i]!, turn[j]!))));
+      // stated impedances of line ports: S at the reference planes from the waves of the lines
+      const zr = chans.map(({ port, mode, c }) => { const b = ports[port]!; if (!c.beta || mode || ps(b).Z0 === undefined) return null; if (!c.Zc) throw new Error(`port '${b.id}': Z0 needs a mode with a voltage between two conductors of its section; this one has none`); return { Zc: c.Zc, Zr: q(spec, ps(b).Z0, `${b.id}.Z0`) }; });
+      const said = zr.some((z) => z) ? toReference(ref, zr) : ref;
+      zr.forEach((z, i) => { if (z) put(`Z0_${chans[i]!.port + 1}`, z.Zr, 'ohm'); });
+      said.forEach((row, i) => row.forEach((v, j) => { const n = name(i, j); put(`${n}_re`, v[0], '1'); put(`${n}_im`, v[1], '1'); put(`${n}_abs`, cabs(v), '1'); put(`${n}_dB`, 20 * Math.log10(cabs(v)), 'dB'); put(`${n}_phase`, Math.atan2(v[1], v[0]), 'rad'); }));
+      models.forEach((m, p) => { if (m.channels[0]!.beta) return; const i = chans.findIndex((c) => c.port === p), Z = cscale(cdiv(cadd([1, 0], S[i]![i]!), [1 - S[i]![i]![0], -S[i]![i]![1]]), m.Z0!); put(`Zin_${p + 1}_re`, Z[0], 'ohm'); put(`Zin_${p + 1}_im`, Z[1], 'ohm'); });
+      rec.S = { keys: chans.map((c) => ({ port: ports[c.port]!.id, mode: c.mode, label: c.c.label })), re: said.flat().map((v) => v[0]), im: said.flat().map((v) => v[1]) };
+      put('P_in', pIn, 'W'); put('P_ports', pBack, 'W');
+    }
+    // power budget of the unknown: media and walls (their field is the total one), then what leaves through the open boundary
+    const loss = s.cellPower(full, k0, wmu, md, layer, (t) => !layerCell[t]), walls = sheets.filter((z) => z.kind === 'wall').reduce((a, z) => a + s.sheetPower(full, wmu, z.sheet), 0);
+    const open = sheets.filter((z) => z.kind === 'open').reduce((a, z) => a + s.sheetPower(full, wmu, z.sheet), 0) + (layer ? s.cellPower(full, k0, wmu, md, layer, (t) => layerCell[t] === 1) : 0);
+    // each port: what goes out through its faces apart from the reported waves. It is the power that the sheet of a lumped
+    // port loses to the uneven part of the field, or that leaves a wave port in modes that are not reported.
+    let rest = 0;
+    models.forEach((m, p) => {
+      const conj: CVec = { re: x.re, im: x.im.map((v) => -v) }, a = m.V.map((v) => dotT(v, x)), b = m.V.map((v) => dotT(v, conj));
+      let q = 2 * wmu * s.sheetPower(full, wmu, m.sheet);
+      m.K.forEach((row, i) => row.forEach((k, j) => { q += cmul(cmul(b[i]!, k), a[j]!)[1]; }));
+      let into = 0, back = 0;
+      chans.forEach((c, i) => { if (c.port !== p) return; const w = waves[i]!; q -= cmul(b[c.c.col]!, cmul(c.c.src, w))[1]; into += cabs(w) ** 2; const o = chans.reduce((z: Cx, _, j) => cadd(z, cmul(S[i]![j]!, waves[j]!)), [0, 0]); back += cabs(o) ** 2; });
+      const own = into - back + q / (2 * wmu); rest += own; put(`P_rest_${p + 1}`, own, 'W');
+      if (m.channels[0]!.beta && Math.abs(own) > 0.01 * pIn) note(`warning: port '${m.id}': ${((100 * Math.abs(own)) / pIn).toPrecision(2)} % of the input power passes its faces outside the reported modes; S is uncertain by about that much. Put the port farther from the next change of the section${m.notes.length ? ' or raise nModes' : ''}, or use smaller cells`);
+    });
+    if (chans.length) put('P_accepted', pIn - pBack, 'W');
+    put('P_loss', loss, 'W'); put('P_wall', walls, 'W');
+    if (region.cell >= 0 || open) put('P_open', open, 'W');
+    if (chans.length) put('P_balance', (pIn - pBack - rest - loss - walls - open) / pIn, '1');
+    if (region.band && set.farField !== false) radiation(s, region, md, k0, full, wave, { pIn, pBack, absorbed: loss + walls, open }, note, put, rec);
+    else if (region.why && set.farField !== false) note(`far field: not computed: ${region.why}`);
+    // fields for drawing and probes
+    writeFields(s, full, mask, md, wmu, wave, region.band, fi, fields);
+    extra.push(rec);
+    timer.stop('post');
+  }
+  const bare = bareBoundaries(s, owner, layerCell);
+  if (bare.length) note(`no condition on ${bare.slice(0, 6).map((b) => `'${b}'`).join(', ')}${bare.length > 6 ? ` and ${bare.length - 6} more` : ''}: these faces act as perfect magnetic conductors`);
+  if (ports.length) note('P_rest_<port> is power that leaves through the faces of a port outside its reported waves: other modes and the mesh error of a wave port, or, on the resistive sheet of a lumped port, the loss by the part of the field that is not even across the gap. It counts as accepted (P_accepted = P_in - P_ports), so gain = 4 pi U / P_accepted includes it as a loss; realized gain = 4 pi U / P_in');
+  const sol = await makeSolution({ mesh, spec, fields, steps: { kind: 'freq', values: Float64Array.from(freqs), unit: 'Hz' }, scalars,
+    stats: { dof: s.pat.n, nnz: s.pat.nnz, residual, solver: s.iterative ? `GMRES, at most ${iterations} steps; direct solve of order 1 between Gauss-Seidel sweeps` : 'complex supernodal LDL^T (nested dissection, iterative refinement), modal port terms by low-rank update' }, timer });
+  sol.run.solver = s.iterative ? { kind: 'gmres', rtol: 1e-6, iterations, residual } : { kind: 'direct', rtol: null, iterations: null, residual };
+  attachMesh(sol, mesh);
+  return Object.assign(sol, { wave3d: { freqs, perFrequency: extra }, normalization: DRIVEN_NORMALIZATION, ...(notes.length ? { notes } : {}) });
+}
+
+const crossOf = (a: readonly number[], b: readonly number[]): number[] => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
+const dotOf = (a: readonly number[], b: readonly number[]): number => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
+
+/** Unit vectors of a plane wave: direction of travel and electric field. */
+function waveVectors(spec: Spec, b: BcLike): { dir: number[]; pol: number[] } {
+  const w = b.settings as { direction: unknown; polarization?: unknown };
+  const unit = (v: number[], what: string): number[] => { const l = Math.hypot(...v); if (v.length !== 3 || !(l > 0)) throw new Error(`plane wave '${b.id}': ${what} must be a vector of three numbers, not all zero`); return v.map((c) => c / l); };
+  const dir = unit(qVec(spec, w.direction, `${b.id}.direction`), 'direction'), pol = unit(qVec(spec, w.polarization, `${b.id}.polarization`), 'polarization');
+  if (Math.abs(dotOf(dir, pol)) > 1e-6) throw new Error(`plane wave '${b.id}': the polarization must be normal to the direction`);
+  return { dir, pol };
+}
+
+function readWave(spec: Spec, b: BcLike, md: Media, region: OpenRegion, k0: number): PlaneWaveSource {
+  const w = b.settings as { amplitude: unknown }, { dir, pol } = waveVectors(spec, b);
+  const h = crossOf(dir, pol);
+  for (const M of region.mirrors) if (Math.abs(Math.abs((M.kind === 'pec' ? pol : h)[M.axis]!) - 1) > 1e-6) throw new Error(`plane wave '${b.id}': the ${M.kind} plane normal to ${'xyz'[M.axis]} is no symmetry plane of this wave: the incident ${M.kind === 'pec' ? 'electric' : 'magnetic'} field must be normal to it`);
+  return { dir, pol, amp: q(spec, w.amplitude, `${b.id}.amplitude`), k: k0 * Math.sqrt(md.epsRe[region.cell]! * md.mu[region.cell]!) };
+}
+
+/** Far field: pattern over directions; cross-sections of a plane wave, or directivity and gain of an antenna. */
+function radiation(s: DrivenSolver, region: OpenRegion, md: Media, k0: number, full: CVec, wave: PlaneWaveSource | null, p: { pIn: number; pBack: number; absorbed: number; open: number }, note: (t: string) => void, put: (n: string, v: number, u: string) => void, rec: Record<string, unknown>): void {
+  const er = md.epsRe[region.cell]!, mu = md.mu[region.cell]!, k = k0 * Math.sqrt(er * mu), eta = Math.sqrt((MU0 * mu) / (EPS0 * er));
+  const far = new FarField(s, region.band!, full, k, region.mirrors, wave), large = tooLarge(far);
+  if (large) { note(`far field: not computed: ${large}`); return; }
+  // behind a ground plane there is no field: the pattern is that of the image there and is set to zero
+  const above = (t: number, f: number): boolean => region.mirrors.every((m) => m.ground === undefined || m.ground * [Math.sin(t) * Math.cos(f), Math.sin(t) * Math.sin(f), Math.cos(t)][m.axis]! > -1e-9);
+  const P = pattern(far, above), parts = 2 ** region.mirrors.length, sym = 2 ** region.symmetric, grounds = 2 ** region.grounds;
+  const grid = { theta: P.theta, phi: P.phi };
+  const table = (g: (v: number) => number): number[] => Array.from(P.F2, (v, o) => (above(P.theta[Math.floor(o / P.phi.length)]!, P.phi[o % P.phi.length]!) ? g(v) : 0));
+  if (wave) {
+    const A2 = wave.amp ** 2, dirOf = (d: readonly number[]) => far.at(Math.acos(Math.max(-1, Math.min(1, d[2]!))), Math.atan2(d[1]!, d[0]!));
+    const sigma = (d: readonly number[]): number => { const F = dirOf(d); return (4 * Math.PI * (cabs(F.th) ** 2 + cabs(F.ph) ** 2)) / A2; };
+    const fw = dirOf(wave.dir), th = Math.acos(Math.max(-1, Math.min(1, wave.dir[2]!))), ph = Math.atan2(wave.dir[1]!, wave.dir[0]!);
+    const ct = dotOf([Math.cos(th) * Math.cos(ph), Math.cos(th) * Math.sin(ph), -Math.sin(th)], wave.pol), cp = dotOf([-Math.sin(ph), Math.cos(ph), 0], wave.pol);
+    put('rcs_back', sigma(wave.dir.map((v) => -v)), 'm^2'); put('rcs_fwd', sigma(wave.dir), 'm^2');
+    
+    // over a ground plane only the half above it is real, for the scattered power as for the optical theorem
+    put('sigma_sca', P.total / A2 / grounds, 'm^2'); put('sigma_abs', (p.absorbed * sym * 2 * eta) / A2, 'm^2');
+    // optical theorem for exp(+j omega t)
+    put('sigma_ext', (-(4 * Math.PI) / k / grounds) * ((fw.th[1] * ct + fw.ph[1] * cp) / wave.amp), 'm^2');
+    rec.farField = { ...grid, rcs: table((v) => (4 * Math.PI * v) / A2) };
+    return;
+  }
+  // P.total counts the mirrored copies: all of space for symmetry planes, one half per ground plane
+  const whole = P.total / (2 * eta), per = (total: number) => (v: number): number => (4 * Math.PI * v) / (2 * eta) / total;
+  const D = per(whole / grounds), G = per((p.pIn - p.pBack) * sym), R = per(p.pIn * sym), dB = (v: number): number => 10 * Math.log10(v);
+  put('P_rad', whole / parts, 'W');
+  const off = whole / parts / p.open - 1;
+  if (Math.abs(off) > 0.02) note(`warning: the radiated power from the far field is ${(100 * Math.abs(off)).toPrecision(2)} % ${off > 0 ? 'above' : 'below'} the power that leaves through the open boundary; gain and directivity are uncertain by about that much. Move the open boundary farther out, use a matched layer in place of an absorbing boundary, or use smaller cells`);
+  put('D_max', D(P.max), '1'); put('D_max_dBi', dB(D(P.max)), 'dB'); put('G_max', G(P.max), '1'); put('G_max_dBi', dB(G(P.max)), 'dB'); put('Gr_max', R(P.max), '1'); put('Gr_max_dBi', dB(R(P.max)), 'dB');
+  put('theta_max', P.thetaMax, 'rad'); put('phi_max', P.phiMax, 'rad');
+  rec.farField = { ...grid, directivity: table(D), gain: table(G), realizedGain: table(R) };
+}
+
+/** gamma of an impedance wall or an absorbing boundary. */
+function sheetGamma(spec: Spec, b: BcLike, s: DrivenSolver, md: Media, k0: number, omega: number, wmu: number, note: (t: string) => void): (f: number) => Cx {
+  if (b.type === 'scattering') return (f) => { const t = s.faces.cellsOf(f, s.mask)[0]!; return cmul([0, k0], csqrtOut(cscale([md.epsRe[t]!, md.epsIm[t]!], 1 / md.mu[t]!))); };
+  const x = (b.settings ?? {}) as { R?: unknown; X?: unknown; sigma?: unknown };
+  let Z: Cx;
+  if (x.sigma !== undefined) {
+    const sg = q(spec, x.sigma, `${b.id}.sigma`), r = Math.sqrt(wmu / (2 * sg)); Z = [r, r];
+    note(`condition '${b.id}': surface resistance ${r.toPrecision(4)} ohm, skin depth ${(Math.sqrt(2 / (wmu * sg)) * 1e6).toPrecision(4)} um at ${(omega / (2 * Math.PI * 1e9)).toPrecision(6)} GHz; the metal must be several skin depths thick`);
+  } else Z = [x.R !== undefined ? q(spec, x.R, `${b.id}.R`) : 0, x.X !== undefined ? q(spec, x.X, `${b.id}.X`) : 0];
+  if (cabs(Z) === 0) throw new Error(`condition '${b.id}': a surface impedance of zero is a perfect conductor; use pec`);
+  if (Z[0] < 0) throw new Error(`condition '${b.id}': a negative surface resistance would create power`);
+  const g = cdiv([0, wmu], Z);
+  return () => g;
+}
+
+/** Smallest wavenumber of the media in the matched layer. */
+function layerWavenumber(md: Media, layer: Uint8Array, mask: Uint8Array, k0: number): number {
+  let k = Infinity;
+  for (let t = 0; t < layer.length; t++) if (layer[t] && mask[t]) { const n2 = md.epsRe[t]! * md.mu[t]!; k = Math.min(k, n2 > 0 ? k0 * Math.sqrt(n2) : k0); }
+  return k;
+}
+/** Electrical size k h of the largest cell below which a run is refused, and below which it is told (numerical limits of double precision). */
+const LOW_REFUSE = 3e-6, LOW_WARN = 2e-5;
+/** Metals solved as volumes, and cells too large for the wave in them. */
+function checkCells(s: DrivenSolver, md: Media, layer: Uint8Array, omega: number, k0: number, order: 1 | 2, note: (t: string) => void): void {
+  const m = s.mesh, worst = new Map<number, number>(), want = order === 2 ? 2.5 : 8; let large = 0;
+  for (let t = 0; t < s.hm.nTets; t++) {
+    if (!s.mask[t] || layer[t]) continue;
+    if (!(md.mu[t]! > 0)) throw new Error(`domain '${m.entities.domains[m.cells.domain[t]!]!.id}': mu_r = ${md.mu[t]} is not above zero`);
+    const n = csqrtOut(cscale([md.epsRe[t]!, md.epsIm[t]!], md.mu[t]!)), h = cellSize(s, t), d = m.cells.domain[t]!;
+    if (-n[1] > 0.5 * n[0] && -n[1] * k0 * h > 3) throw new Error(`domain '${m.entities.domains[d]!.id}': the field decays within ${(1e6 / (-n[1] * k0)).toPrecision(3)} um in it, much less than its cells (${(h * 1e6).toPrecision(3)} um). Leave a metal out of the physics and give its surface a pec or impedance condition`);
+    large = Math.max(large, k0 * cabs(n) * h);
+    const per = (2 * Math.PI) / (k0 * cabs(n) * h); if (per < (worst.get(d) ?? Infinity)) worst.set(d, per);
+  }
+  // the electric part of the equation falls with (k h)^2 against the curl part. Measured on a coaxial line (cells 0.35 mm,
+  // direct solver): phase error 3e-4 at k h = 7e-6, 6e-3 at 2e-6, 0.4 at 7e-7
+  const GHz = (omega / (2 * Math.PI * 1e9)).toPrecision(4), tiny = `cells at ${GHz} GHz are far smaller than the wavelength (1/${Number(((2 * Math.PI) / large).toPrecision(1))} of it at most)`;
+  if (large < LOW_REFUSE) throw new Error(`emw: the ${tiny}; the electric field cannot be computed to a useful accuracy with this method. Use a higher frequency, or an electrostatic and a magnetostatic model`);
+  if (large < LOW_WARN) note(`warning: the ${tiny}; phases and small reflections lose accuracy at so low a frequency (error of the phase up to about ${Number(((1.6e-12 / large ** 2)).toPrecision(1))} %)`);
+  const low = [...worst].filter(([, per]) => per < want); s.coarse = low.map(([d, per]) => `${per.toPrecision(2)} per wavelength in '${m.entities.domains[d]!.id}', about ${want} are needed`).join(', ');
+  for (const [d, per] of low) note(`warning: '${m.entities.domains[d]!.id}' has only ${per.toPrecision(2)} cells per wavelength at ${(omega / (2 * Math.PI * 1e9)).toPrecision(6)} GHz; order ${order} needs about ${want} or more`);
+}
+
+/** Outer faces of the solved domains without a condition, by boundary id (the outside of a matched layer is expected). */
+function bareBoundaries(s: DrivenSolver, owner: ReadonlyMap<number, string>, layer: Uint8Array): string[] {
+  const m = s.mesh, out = new Set<string>();
+  for (let f = 0; f < m.facets.boundary.length; f++) { if (owner.has(f)) continue; const c = s.faces.cellsOf(f, s.mask); if (c.length === 1 && !layer[c[0]!]) out.add(m.entities.boundaries[m.facets.boundary[f]!]!.id); }
+  return [...out];
+}
+
+/** Why a wall that touches the open boundary cannot stand for an endless plane, or null: its faces must be outer faces that close one whole side of the model. */
+function openSide(s: DrivenSolver, b: BcLike, fc: readonly number[], pl: { axis: 0 | 1 | 2; at: number }, far: Uint8Array, near: Uint8Array, owner: ReadonlyMap<number, string>, bcs: readonly BcLike[]): string | null {
+  const hm = s.hm, nd = s.mesh.nodes, sym = (b.settings as { symmetry?: boolean } | undefined)?.symmetry === true, what = sym ? 'symmetry plane' : 'metal or magnetic wall';
+  const lead = `the ${what} '${b.id}' touches the open boundary`, end = `Let it end at least one layer of cells before the open boundary, or let it close that whole side of the model`;
+  let lo = Infinity, hi = -Infinity;
+  for (let t = 0; t < hm.nTets; t++) if (s.mask[t]) for (let i = 0; i < 4; i++) { const x = nd[3 * hm.tets[4 * t + i]! + pl.axis]!; lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  const tol = 1e-9 * (hi - lo);
+  if (fc.some((f) => s.faces.cellsOf(f, s.mask).length !== 1) || (pl.at > lo + tol && pl.at < hi - tol)) return `${lead} but does not end the model: there is space on both sides of it. ${end}`;
+  const kind = new Map(bcs.map((x) => [x.id, x.type]));
+  for (let f = 0; f < s.mesh.facets.boundary.length; f++) {
+    const id = owner.get(f); if (id === b.id || (id !== undefined && kind.get(id) === b.type)) continue;
+    const v = s.faces.vertices(f); if (!v.every((n) => Math.abs(nd[3 * n + pl.axis]! - pl.at) <= tol) || s.faces.cellsOf(f, s.mask).length !== 1) continue;
+    // another face in the same plane: an opening in the wall, which belongs to the antenna
+    if (v.some((n) => far[n])) return `${lead} but covers only a part of its side of the model. ${end}`;
+    for (const n of v) near[n] = 1;
+  }
+  return null;
+}
+
+/** Background around the model: transition band between scatterer or antenna and the open boundary, mirror planes. */
+function openRegion(s: DrivenSolver, md: Media, bcs: readonly BcLike[], layer: Uint8Array, facetsOf: (b: BcLike) => number[], owner: ReadonlyMap<number, string>): OpenRegion {
+  const hm = s.hm, far = new Uint8Array(hm.nNodes), near = new Uint8Array(hm.nNodes), none = (why: string, cell = -1): OpenRegion => ({ band: null, why, cell, mirrors: [], grounds: 0, symmetric: 0 });
+  const same = (a: number, b: number): boolean => md.epsRe[a] === md.epsRe[b] && md.epsIm[a] === md.epsIm[b] && md.mu[a] === md.mu[b];
+  const mixed = 'the open boundary touches more than one material';
+  let cell = -1;
+  for (let t = 0; t < hm.nTets; t++) if (s.mask[t] && layer[t]) { if (cell < 0) cell = t; else if (!same(t, cell)) return none(mixed, cell); for (let i = 0; i < 4; i++) far[hm.tets[4 * t + i]!] = 1; }
+  for (const b of bcs) if (b.type === 'scattering') for (const f of facetsOf(b)) { const t = s.faces.cellsOf(f, s.mask)[0]!; if (layer[t]) continue; if (cell < 0) cell = t; else if (!same(t, cell)) return none(mixed, cell); for (const v of s.faces.vertices(f)) far[v] = 1; }
+  if (cell < 0) return none('');
+  if (md.epsIm[cell] !== 0 || !(md.epsRe[cell]! * md.mu[cell]! > 0)) return none('the medium at the open boundary has loss', cell);
+  for (let t = 0; t < hm.nTets; t++) if (s.mask[t] && !layer[t] && !same(t, cell)) for (let i = 0; i < 4; i++) near[hm.tets[4 * t + i]!] = 1;
+  const mirrors: Mirror[] = []; let grounds = 0, symmetric = 0;
+  for (const b of bcs) {
+    if (b.type === 'pml' || b.type === 'plane-wave' || b.type === 'scattering') continue;
+    const fc = facetsOf(b), wall = b.type === 'pec' || b.type === 'pmc', sym = wall && (b.settings as { symmetry?: boolean } | undefined)?.symmetry === true;
+    // faces that only close the outside of a matched layer
+    if (wall && !sym && fc.every((f) => { const c = s.faces.cellsOf(f, s.mask); return c.length === 1 && layer[c[0]!]; })) continue;
+    if (wall && (sym || fc.some((f) => s.faces.vertices(f).some((v) => far[v])))) {
+      const pl = flatPlane(s, fc);
+      if (!pl) return none(`'${b.id}' touches the open boundary and is not one plane normal to x, y or z; give every plane its own condition`, cell);
+      const gap = openSide(s, b, fc, pl, far, near, owner, bcs);
+      if (gap) return none(gap, cell);
+      let side = 0; const c = s.faces.cellsOf(fc[0]!, s.mask)[0]; if (c !== undefined) for (let i = 0; i < 4; i++) side += s.mesh.nodes[3 * hm.tets[4 * c + i]! + pl.axis]! - pl.at;
+      mirrors.push({ axis: pl.axis, at: pl.at, kind: b.type as 'pec' | 'pmc', ...(sym ? {} : { ground: Math.sign(side) }) }); if (sym) symmetric++; else grounds++;
+      continue;
+    }
+    for (const f of fc) for (const v of s.faces.vertices(f)) near[v] = 1;
+  }
+  // an outer face of the background without any condition closes it like a magnetic wall: refused at the open boundary, part of the scatterer inside
+  for (let f = 0; f < s.mesh.facets.boundary.length; f++) if (!owner.has(f)) { const c = s.faces.cellsOf(f, s.mask); if (c.length !== 1 || layer[c[0]!]) continue; if (!s.faces.vertices(f).some((v) => far[v])) for (const v of s.faces.vertices(f)) near[v] = 1; else return none(`the outer boundary '${s.mesh.entities.boundaries[s.mesh.facets.boundary[f]!]!.id}' has no condition and touches the open boundary; use pml, scattering, or pec / pmc with symmetry: true`, cell); }
+  if (new Set(mirrors.map((m) => m.axis)).size !== mirrors.length) return none('two walls or symmetry planes with the same normal touch the open boundary', cell);
+  if (!near.some((v) => v)) return none('there is no scatterer, wall or port inside the open boundary', cell);
+  const band = transition(s, near, far);
+  if (!band || !band.cells.length) return none('the scatterer or antenna touches the open boundary; leave at least one layer of background cells between them', cell);
+  return { band, why: '', cell, mirrors, grounds, symmetric };
+}
+
+/** E at the nodes, H per cell; with a plane wave the total field and the scattered one. */
+function writeFields(s: DrivenSolver, x: CVec, mask: Uint8Array, md: Media, wmu: number, w: PlaneWaveSource | null, band: Band | null, step: number, out: FieldData[]): void {
+  const m: Mesh = s.mesh, nn = m.nodes.length / 3, space = s.hm.geo10 ? 'H1P2' : 'H1P1';
+  const re = nodalFields(s.hm, s.order, s.space.tetDofs, x.re, s.useCurved, mask), im = nodalFields(s.hm, s.order, s.space.tetDofs, x.im, s.useCurved, mask);
+  const norm = (a: Float64Array, b: Float64Array, n: number): Float64Array => Float64Array.from({ length: n }, (_, i) => Math.hypot(a[3 * i]!, a[3 * i + 1]!, a[3 * i + 2]!, b[3 * i]!, b[3 * i + 1]!, b[3 * i + 2]!));
+  if (w && band) {
+    // chi at the middle nodes of edges: mean of the ends
+    const chi = new Float64Array(nn), seen = new Uint8Array(nn), VTK = [[0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3]];
+    for (let t = 0; t < s.hm.nTets; t++) { if (!mask[t]) continue; for (let i = 0; i < 4; i++) { const v = s.hm.tets[4 * t + i]!; chi[v] = band.chi[v]!; seen[v] = 1; } if (s.hm.geo10) VTK.forEach(([a, b], e) => { const v = s.hm.geo10![10 * t + 4 + e]!; chi[v] = 0.5 * (band.chi[s.hm.tets[4 * t + a!]!]! + band.chi[s.hm.tets[4 * t + b!]!]!); seen[v] = 1; }); }
+    const sr = new Float64Array(3 * nn), si = new Float64Array(3 * nn);
+    for (let v = 0; v < nn; v++) { if (!seen[v]) continue; const i0 = incident(w, m.nodes.subarray(3 * v, 3 * v + 3)); for (let d = 0; d < 3; d++) { const o = 3 * v + d; sr[o] = re[o]! - chi[v]! * i0.re[d]!; si[o] = im[o]! - chi[v]! * i0.im[d]!; re[o] = sr[o]! + i0.re[d]!; im[o] = si[o]! + i0.im[d]!; } }
+    out.push({ name: 'E_sc_re', unit: 'V/m', space, components: 3, data: sr, step }, { name: 'E_sc_im', unit: 'V/m', space, components: 3, data: si, step }, { name: 'normE_sc', unit: 'V/m', space, components: 1, data: norm(sr, si, nn), step });
+  }
+  out.push({ name: 'E_re', unit: 'V/m', space, components: 3, data: re, step }, { name: 'E_im', unit: 'V/m', space, components: 3, data: im, step }, { name: 'normE', unit: 'V/m', space, components: 1, data: norm(re, im, nn), step });
+  if (w) return;   // the unknown holds only part of the incident field: H would need the same split
+  // H = j nu curl E / (omega mu0), mean over each cell
+  const nT = s.hm.nTets, hr = new Float64Array(3 * nT), hi = new Float64Array(3 * nT), E = s.cell(2), { ndt, tetDofs } = s.space;
+  for (let t = 0; t < nT; t++) {
+    if (!mask[t]) continue;
+    E.at(t); let V = 0; const c = [0, 0, 0, 0, 0, 0];
+    for (let g = 0; g < E.nq; g++) { V += E.w[g]!; for (let i = 0; i < ndt; i++) { const id = tetDofs[ndt * t + i]!, a = x.re[id]! * E.w[g]!, b = x.im[id]! * E.w[g]!, o = 3 * (g * ndt + i); for (let d = 0; d < 3; d++) { c[d]! += a * E.C[o + d]!; c[3 + d]! += b * E.C[o + d]!; } } }
+    const k = 1 / (md.mu[t]! * wmu * V);
+    for (let d = 0; d < 3; d++) { hr[3 * t + d] = -k * c[3 + d]!; hi[3 * t + d] = k * c[d]!; }
+  }
+  out.push({ name: 'H_re', unit: 'A/m', space: 'DG0', components: 3, data: hr, step }, { name: 'H_im', unit: 'A/m', space: 'DG0', components: 3, data: hi, step }, { name: 'normH', unit: 'A/m', space: 'DG0', components: 1, data: norm(hr, hi, nT), step });
+}

@@ -201,7 +201,7 @@ function resultPlan(p: Page, measured: boolean): Promise<Plan> {
 		const m = s.mesh;
 		const three = !!m && m.dim === 3;
 		// 2D: the first surface item; 3D: the first surface or volume item (the 3D view colours a volume's exterior)
-		const surf = (g: O) => ((g.items as O[] | undefined) ?? []).find((i) => i.enabled !== false && (i.type === 'surface' || (three && i.type === 'volume'))) ?? null;
+		const surf = (g: O) => ((g.items as O[] | undefined) ?? []).find((i) => i.enabled !== false && (i.type === 'surface' || (three && (i.type === 'volume' || i.type === 'slice')))) ?? null;
 		const p2 = plots.filter((g) => g.type === (three ? 'plot3d' : 'plot2d') && g.enabled !== false && surf(g));
 		const pick = last ? (p2.find((g) => String(surf(g)!.expr).includes(`${last}.`)) ?? null) : null;
 		const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
@@ -214,8 +214,8 @@ function resultPlan(p: Page, measured: boolean): Promise<Plan> {
 		const ph = f0?.physics ?? String((d.physics ?? [])[0]?.id ?? '');
 		const expr = shown ? String(surf(shown)!.expr) : f0 && ph ? `${ph}.${f0.name}` : null;
 		const unit = shown && surf(shown)!.unit ? String(surf(shown)!.unit) : null;
-		// a map over two swept parameters as the first plot is what the model is about
-		const map = plots[0]?.type === 'plot1d' && ((plots[0].items as O[] | undefined) ?? []).some((i) => i.type === 'tablegraph' && i.as === 'map' && i.enabled !== false);
+		// a map over two swept parameters or a radiation pattern as the first plot is what the model is about
+		const map = plots[0]?.type === 'plot1d' && ((plots[0].items as O[] | undefined) ?? []).some((i) => ((i.type === 'tablegraph' && i.as === 'map') || i.type === 'farfield') && i.enabled !== false);
 		return {
 			last, pick: pick ? String(pick.id) : three && p2[0] ? String(p2[0].id) : null, why: (pick ? 'last' : three && p2[0] ? 'first3d' : null) as 'last' | 'first3d' | null, thin: a.measured ? plots[0]?.type === 'plot1d' : map || aspect > a.thin, aspect,
 			plot1d: String(plots.find((g) => g.type === 'plot1d' && g.enabled !== false)?.id ?? '') || null,

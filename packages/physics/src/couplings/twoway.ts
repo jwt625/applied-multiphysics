@@ -233,7 +233,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
       if (strains.length) throw new Error('piezoelectric: thermal and moisture strains are constant in time and have no part in a frequency study');
       const freqs = ((cE.study.settings as { values?: unknown[] }).values ?? []).map((v, i) => q(spec, v, `${cE.study.id}.values[${i}]`));
       const stress = (a.node.settings as { stress?: boolean | string[] } | undefined)?.stress;
-      const r = await solvePiezoDriven({ ...common, terminals, freqs, ...(length !== undefined ? { length } : {}), ...(stress ? { stress } : {}), progress: (st, f) => cE.progress?.(st, f) });
+      const r = await solvePiezoDriven({ ...common, terminals, freqs, ...(length !== undefined ? { length } : {}), ...(stress ? { stress } : {}), progress: (...x) => cE.progress?.(...x) });
       return withNotes(r as Solution, said);
     }
     const sol = await solvePiezo({ ...common, floating, study, ...(strains.length ? { strains } : {}) });

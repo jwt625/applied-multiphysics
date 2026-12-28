@@ -3,7 +3,7 @@
 // Cancel = C6 `cancel` (AbortSignal in the worker), then terminate and restart the worker after 500 ms without an
 // answer (a module that does not poll its signal cannot block the UI). Parametric sweeps can run on a pool of workers
 // (runSweep, pool.ts; DevLog-054).
-import type { Mesh, Solution } from '@amp/spec/types';
+import type { Mesh, ProgressMore, Solution } from '@amp/spec/types';
 import { nowIso, type FromRunner, type RunOptions } from './protocol.ts';
 import { freshPerPoint, POOL_MAX, WorkerPool, poolSize, type Ended, type PoolJob } from './pool.ts';
 
@@ -14,7 +14,7 @@ import { freshPerPoint, POOL_MAX, WorkerPool, poolSize, type Ended, type PoolJob
 export const POOL_IDLE_MS = 10_000;
 
 export interface RunHandlers {
-	progress?: (stage: string, frac: number, msg: string | undefined, ts: string) => void;
+	progress?: (stage: string, frac: number, msg: string | undefined, ts: string, more?: ProgressMore) => void;
 	mesh?: (mesh: Mesh, quality: Float64Array, ms: { parse: number; geometry: number; mesh: number }, source: string) => void;
 	/** a sweep point ended (at once; the sweep hands its outcomes over in point order) */
 	done?: (o: RunOutcome) => void;
@@ -49,7 +49,7 @@ export class EngineClient {
 		const c = this.current;
 		if (!c || m.id !== c.id) return;
 		const ms = performance.now() - c.t0;
-		if (m.type === 'progress') c.h.progress?.(m.stage, m.frac, m.msg, m.ts);
+		if (m.type === 'progress') c.h.progress?.(m.stage, m.frac, m.msg, m.ts, m.more);
 		else if (m.type === 'mesh') {
 			c.meshed = true;
 			c.h.mesh?.(m.mesh, m.quality, m.ms, m.source);
@@ -97,17 +97,19 @@ export class EngineClient {
 	 * Parametric sweep on a pool of runner workers (DevLog-054): every job is one run (as `run`), up to poolSize(jobs)
 	 * runs in parallel; resolves with the outcomes in job order and calls onPoint(i, outcome) in job order (the same
 	 * sequence as a serial loop over `run`, identical solutions). A running single run or sweep is cancelled first;
-	 * `cancel` stops the sweep (unfinished points end 'cancelled'). `workers` overrides the pool size (1 = serial).
+	 * `cancel` stops the sweep (unfinished points end 'cancelled'). `workers` overrides the pool size (1 = serial);
+	 * `fresh` gives every point a new worker, which returns the memory of the last one, and ends the worker of the single runs.
 	 */
-	runSweep(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void, workers?: number, room: ((ahead: number) => boolean) | null = null): Promise<Ended[]> {
+	runSweep(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void, workers?: number, room: ((ahead: number) => boolean) | null = null, fresh = freshPerPoint()): Promise<Ended[]> {
 		this.cancel();
 		this.clearPoolIdle();
+		if (fresh) { this.worker?.terminate(); this.worker = null; }
 		// the pool size follows the device rule (or the workers toggle), not the job count: WorkerPool.run starts at most
 		// min(size, jobs) workers, so a sweep with fewer points reuses the pool instead of recreating it
 		const n = workers ?? poolSize(POOL_MAX);
-		if (!this.pool || this.pool.size !== n) {
+		if (!this.pool || this.pool.size !== n || this.pool.fresh !== fresh) {
 			this.pool?.dispose();
-			this.pool = new WorkerPool(() => new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module', name: 'amp-runner-pool' }), n, nowIso, freshPerPoint());
+			this.pool = new WorkerPool(() => new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module', name: 'amp-runner-pool' }), n, nowIso, fresh);
 		}
 		const pool = this.pool;
 		pool.room = room;

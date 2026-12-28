@@ -12,7 +12,7 @@
 // two sides differ by the phase alone, and the rest is the reduction of a cell repeated along a line.
 
 import { FRESH } from '@amp/spec/fresh';
-import type { FieldData, Mesh, Solution, StudyNode } from '@amp/spec/types';
+import type { FieldData, Mesh, RunContext, Solution, StudyNode } from '@amp/spec/types';
 import { jacobiEigen } from '@amp/core/la/sparse';
 import { facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder } from '../common/scalar.ts';
@@ -45,7 +45,7 @@ export interface BlochProblem extends ElasticProblem {
   /** factor the inside of the cell once for all wavevectors (bloch-split.ts); absent: large 3D cells */
   split?: boolean;
   signal?: AbortSignal;
-  progress?: (stage: string, frac: number, msg?: string) => void;
+  progress?: RunContext['progress'];
 }
 
 /** Same meaning as BandsData of wave2d, wavevectors with dim components. */
@@ -250,7 +250,7 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
   };
   for (let ki = 0; ki < kVec.length; ki++) {
     checkAbort(p.signal);
-    p.progress?.('solve', ki / kVec.length, `wavevector ${ki + 1} of ${kVec.length}`);
+    p.progress?.('solve', ki / kVec.length, `wavevector ${ki + 1} of ${kVec.length}`, { of: kVec.length });
     timer.start('solve');
     const ph = pm.phases(kVec[ki]!), Kk = red.reduce(pat, K, null, ph), Mk = red.reduce(pat, M, null, ph);
     const solver = (s: number) => { if (s !== splitAt) { splitAt = NaN; split!.shift(shifted(s)); splitAt = s; } return split!.at(ph); };

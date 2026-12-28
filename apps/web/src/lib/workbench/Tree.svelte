@@ -25,7 +25,9 @@
 		onadd,
 		onaction,
 		active = '',
-		onrename
+		onrename,
+		oncompute,
+		busy = false
 	}: {
 		nodes: TreeNode[];
 		selected: string;
@@ -41,6 +43,9 @@
 		active?: string;
 		/** rename a model node (inline edit committed) */
 		onrename?: (n: TreeNode, id: string) => void;
+		/** solve a study from its row; `busy`: a run is under way */
+		oncompute?: (study: string) => void;
+		busy?: boolean;
 	} = $props();
 	let root = $state<HTMLDivElement>();
 	/** pointer of the node being renamed in place */
@@ -65,6 +70,10 @@
 		walk(nodes, 0);
 		return out;
 	});
+	const parents = $derived.by(() => { const out: TreeNode[] = [], walk = (ns: TreeNode[]) => { for (const n of ns) if (n.children.length) { out.push(n); walk(n.children); } }; walk(nodes); return out; });
+	/** every row with rows below it is open */
+	export function allOpen(): boolean { return parents.length > 0 && parents.every((n) => !shut(n)); }
+	export function setAll(open: boolean) { for (const n of parents) closed[n.key] = !open; }
 	/** the open menu: the entries to add, or the actions of a row */
 	let pop = $state.raw<{ n: TreeNode; add: boolean; items: MenuItem[]; at: MenuAt; keys: boolean; seq: number } | null>(null);
 	let seq = 0;
@@ -148,6 +157,7 @@
 				{#if n.sub}<span class="sub dim">{n.sub}</span>{/if}
 				{#if n.issues}<span class="iss crit">{n.issues}</span>{/if}
 				{#if canAdd(n)}<button class="rb add" tabindex="-1" aria-label={`Add to ${n.label}`} aria-haspopup="menu" data-tip={`Add to ${n.label}`} onclick={(e) => { e.stopPropagation(); openAdd(n, e.currentTarget, e.detail === 0); }} ondblclick={(e) => e.stopPropagation()}><Icon name="add" /></button>{/if}
+				{#if n.kind === 'study' && oncompute}<button class="rb go" tabindex="-1" disabled={busy} aria-label={`Compute ${n.label}`} data-tip={busy ? `Compute ${n.label}: a run is under way` : `Compute ${n.label}`} onclick={(e) => { e.stopPropagation(); oncompute(n.label); }} ondblclick={(e) => e.stopPropagation()}><Icon name="run" /></button>{/if}
 				{#if actions}<button class="rb dots" tabindex="-1" aria-label={`Menu of ${n.label}`} aria-haspopup="menu" data-tip="Menu (Shift+F10)" onclick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); openMenu(n, { x: r.left, y: r.bottom + 2 }, e.detail === 0); }} ondblclick={(e) => e.stopPropagation()}><Icon name="more" /></button>{/if}
 			{/if}
 		</div>
@@ -175,7 +185,8 @@
 	.rb { flex: none; width: 20px; height: 20px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ink-3); }
 	.rb :global(svg) { width: 12px; height: 12px; }
 	.rb:hover:not(:disabled) { background: var(--hover-solid); color: var(--ink); }
-	.add { color: var(--ink-2); }
+	.add, .go { color: var(--ink-2); }
+	.go:disabled { opacity: 0.4; }
 	/* not to be pressed while it does not show: a tap beside a name selects the row */
 	.dots { margin-left: -4px; opacity: 0; pointer-events: none; }
 	.sel .dots, .menued .dots, .dots:focus-visible { opacity: 1; pointer-events: auto; }

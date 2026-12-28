@@ -11,11 +11,11 @@
 	<ul>{#each LEVELS as l (l.id)}<li><span class="tag {l.id}">{l.id === 'off' ? 'off 15 %' : l.text}</span> {l.tip}</li>{/each}</ul>
 	<p>×3 means three values. The reference is a measurement, a published simulation, a formula, a benchmark or another solver; the card of a model names it.</p>
 	<h4>Which values count</h4>
-	<p>Those with a limit set beforehand. A model without any counts its other values. Values left out are stated on the card with their accuracy. An uncertainty of the measurement is shown and does not change the level.</p>
+	<p>Those with a limit set beforehand. A model without any counts its other values. Values left out are stated on the card with their accuracy. An uncertainty of the measurement is shown and does not change the level. Only a reference smaller than its own uncertainty has no level; it stays in the table.</p>
 	<h4>Special cases</h4>
-	<p>A temperature counts from the coldest temperature the model states, from 0 °C if it states none. The error of a reference of zero is taken relative to the largest one of its series. Values in dB are taken as printed, with the difference in dB beside them.</p>
+	<p>A temperature counts from the coldest temperature the model states, from 0 °C if it states none. The error of a reference of zero is taken relative to the largest one of its series. A value in dB is compared as the power ratio it stands for: 10^(-dB/10) for a loss, 10^(dB/10) for a gain or a transmission. The difference in dB stands beside it. Losses per length are compared as they are.</p>
 	<h4>Limits</h4>
-	<p>The limits of the evaluation are wider or narrower than these levels, from case to case. They stand in the table of the open model.</p>
+	<p>The limits of the evaluation are wider or narrower than these levels, from case to case. They stand in the table of the open model. For a value in dB the limit is on the number of dB, not on the power.</p>
 </InfoPop>
 
 <style>

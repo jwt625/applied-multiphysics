@@ -5,11 +5,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { errorOf, levelOf, noCounts, worstOf, type Pair } from '../src/lib/library/accuracy.ts';
-import { COMPARED_IDS, comparedOf, type ComparedRow } from '../src/lib/library/compared.ts';
-import { boundsReason, collect, gradeRecords, gradeRow, gradesOfCompared, gradesOfRecord, gradeTarget, infoText, KEEP, levelMoved, levelTags, merge } from '../src/lib/library/grades.ts';
+import { dbSign, errorOf, isBelowUncertainty, levelOf, noCounts, worstOf, type Pair } from '../src/lib/library/accuracy.ts';
+import { COMPARED_IDS, comparedOf, shownRow, type ComparedRow } from '../src/lib/library/compared.ts';
+import { boundsReason, collect, gradeRecords, gradeRow, gradesOfCompared, gradesOfRecord, gradeTarget, infoText, KEEP, levelMoved, levelTags, merge, smallReason, smallText } from '../src/lib/library/grades.ts';
 import { besideAccuracy, SETUP, UNGRADED } from '../src/lib/library/accuracy-notes.ts';
-import { parseRecord, summarize } from '../src/lib/measured/record.ts';
+import { parseRecord, shown, summarize } from '../src/lib/measured/record.ts';
 import { FILE as TEMPERATURES, text } from '../scripts/temperatures.ts';
 
 registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
@@ -41,6 +41,41 @@ test('scales: temperatures count from the surroundings of the model, a reference
 	near(errorOf(curve[1]!, curve), 5);
 	near(errorOf(curve[2]!, curve), -0.1);
 	assert.equal(errorOf(curve[3]!, curve), null);
+});
+
+test('dB: compared as power, the direction from the name of the quantity', () => {
+	const db = (s: number, r: number, label: string) => errorOf(pair(s, r, { unit: 'dB', label }));
+	near(db(3, 0, 'Excess loss'), 10 ** -0.3 - 1);
+	near(db(3, 0, 'Coupling'), 10 ** 0.3 - 1);
+	near(db(-3, -2, 'Transmission'), 10 ** -0.1 - 1);
+	near(db(0.05, 0.1, 'Loss of a bend'), 10 ** 0.005 - 1);
+	assert.equal(db(1, 2, 'Phase'), null);
+	// a loss per length is a value like any other
+	near(errorOf(pair(1.1, 1, { unit: 'dB/cm', label: 'Loss' })), 0.1);
+	const seen = [...records.flatMap((r) => r.targets.map(shown)), ...COMPARED_IDS.flatMap((id) => comparedOf(id)!.rows.map(shownRow))].filter((v) => v.unit === 'dB');
+	assert.ok(seen.length > 0);
+	assert.deepEqual(seen.filter((v) => dbSign(v.label) === null).map((v) => v.label), []);
+	const g = gradesOfCompared('si-wire-bend')[0]!;
+	assert.match(g.note, /dB apart, compared as power/);
+});
+
+test('a reference smaller than its uncertainty has no level and says why; no other uncertainty changes one', () => {
+	assert.equal(isBelowUncertainty(pair(1, 0.2, { uncertainty: 0.5 })), true);
+	assert.equal(isBelowUncertainty(pair(1, -0.5, { uncertainty: 0.5 })), false);
+	assert.equal(isBelowUncertainty(pair(1, 0.2)), false);
+	// from the zero of the error: 21 degC is 1 K above the surroundings
+	assert.equal(isBelowUncertainty(pair(22, 21, { unit: 'degC', base: 293.15, uncertainty: 2 })), true);
+	// 0 dB is all of the power, not a small value
+	assert.equal(isBelowUncertainty(pair(0.1, 0, { unit: 'dB', uncertainty: 0.1 })), false);
+	const r = records.find((x) => x.sims.includes('heated-plate-thermal-stress'))!, small = r.targets.filter(smallReason);
+	assert.equal(small.length, 12);
+	for (const t of r.targets) assert.equal(gradeTarget(t, r.targets) === null, small.includes(t), t.id);
+	assert.match(smallReason(small[0]!)!, /^the reference is smaller than its uncertainty \(-0\.1 ± 0\.5 ksi\)$/);
+	assert.match(smallText(r.targets), /^12 values have no level: .*\(for example -0\.1 ± 0\.5 ksi\)$/);
+	assert.equal(grades['heated-plate-thermal-stress']!.small, smallText(r.targets));
+	assert.ok(cat.gradeNotes(LISTED.find((e) => e.id === 'heated-plate-thermal-stress')!).includes(smallText(r.targets)));
+	assert.equal(smallText([]), '');
+	for (const t of records.flatMap((x) => x.targets)) if (t.measured_unc !== null && !smallReason(t)) assert.equal(gradeTarget({ ...t, measured_unc: null }, [t])?.error, gradeTarget(t, [t])?.error, t.id);
 });
 
 test('bounds: the farther one inside, the nearer one outside, no level when they are far apart', () => {

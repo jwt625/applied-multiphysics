@@ -23,7 +23,7 @@ const ctx = self as unknown as DedicatedWorkerGlobalScope;
 /** @amp/physics study driver (C11), when exported. */
 interface StudyDriver {
 	runStudy?: (prep: RunContext, o?: { progress?: RunContext['progress']; signal?: AbortSignal }) => Promise<Solution>;
-	studyReadiness?: (spec: Spec, studyId?: string) => { ready: boolean; reasons: string[]; order: string[] };
+	studyReadiness?: (spec: Spec, studyId?: string, o?: { library?: unknown }) => { ready: boolean; reasons: string[]; order: string[] };
 	planStudy?: (spec: Spec, studyId?: string) => { groups: Array<{ ids: string[] }> };
 }
 const runs = new Map<string, AbortController>();
@@ -45,7 +45,7 @@ async function run(id: string, specText: string, opts: RunOptions) {
 	const ac = new AbortController();
 	runs.set(id, ac);
 	let stage = 'parse';
-	const progress = (st: string, frac: number, msg?: string) => post({ type: 'progress', id, stage: st, frac, ...(msg ? { msg } : {}), ts: nowIso() });
+	const progress: RunContext['progress'] = (st, frac, msg, more) => post({ type: 'progress', id, stage: st, frac, ...(msg ? { msg } : {}), ...(more ? { more } : {}), ts: nowIso() });
 	try {
 		const t0 = performance.now();
 		const phys = await loadPhysics();
@@ -72,7 +72,10 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		if (opts.studyId !== undefined && !study) reasons.push(`no study '${opts.studyId}' in the spec`);
 		const ready: Array<{ mod: PhysicsModule; pid: string }> = [];
 		const drv = phys as (PhysicsExports & StudyDriver) | null;
-		const sr = study && drv?.studyReadiness ? drv.studyReadiness(parsed.spec, study.id) : null;
+		// a wave study needs the permittivity of its library materials at its frequencies: said before the mesh
+		const refs = study?.type === 'frequency' && parsed.spec.materials?.some((m) => (m as { ref?: string }).ref);
+		if (refs) await preloadMaterials();
+		const sr = study && drv?.studyReadiness ? drv.studyReadiness(parsed.spec, study.id, refs ? { library: defaultLibrary() } : {}) : null;
 		const order: string[] = sr ? sr.order : ((study as { physics?: string[] } | undefined)?.physics ?? []);
 		if (sr) reasons.push(...sr.reasons);
 		for (const pid of order) {

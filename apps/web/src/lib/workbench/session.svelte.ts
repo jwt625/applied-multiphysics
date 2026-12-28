@@ -6,7 +6,7 @@
 // an error drops the solution (audit S1). Eval-case values are credited only when prepareRun reports using them (S2).
 import { createOpLog, parseSpecText, resolveQuantity, resultsOf, runnable, units, type ParamInfo, type Registry, type SpecIssue } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
-import type { Mesh, Operation, Solution } from '@amp/spec/types';
+import type { Mesh, Operation, ProgressMore, Solution } from '@amp/spec/types';
 import { EngineClient, type RunOutcome } from '../engine/client';
 import { poolSize } from '../engine/pool';
 import { PostClient } from '../post/client';
@@ -23,6 +23,7 @@ import { fmt } from '../gfx/ticks';
 import { unitLabel } from '../gfx/units.ts';
 import { resultsClient, runKey, runStudies, type ResultsRun } from '../results/api.ts';
 import { evalGroups, evalsOfTable, SweepEvalQueue, evalRoom, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
+import { onePointAtATime, sweptParam } from '../state/sweep.ts';
 
 /** largest nested level the full-accuracy sequence solves in the browser (DOF) */
 export const ACC_DOF_CAP = 1_000_000;
@@ -402,8 +403,8 @@ export class Session {
 	private handlers(t0: number, spec: string, steps: RunSteps | null) {
 		return {
 			mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => this.setMesh(m, q, ms, src, t0, spec),
-			progress: (st: string, f: number, msg: string | undefined, ts: string) => {
-				steps?.event(st, f, msg, ts);
+			progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {
+				steps?.event(st, f, msg, ts, more);
 				const c = steps?.current;
 				this.progress = c ? { stage: c.label, frac: c.frac, ...(c.note ? { msg: c.note } : {}) } : null;
 				if (st === 'prepare' && msg) { this.notes = [...this.notes, msg]; tellNote(msg); }
@@ -511,12 +512,8 @@ export class Session {
 		const patch: JsonPatchOp[] = [];
 		for (const [k, v] of Object.entries(values)) {
 			const def = data.params?.[k];
-			if (def && typeof def === 'object' && 'value' in def) patch.push({ op: 'replace', path: `/params/${esc(k)}/value`, value: v });
-			else {
-				const info = base.params?.get(k);
-				const unit = info?.unit ?? (info && info.dim.some((d) => d !== 0) ? units.formatUnit(info.dim) : '');
-				patch.push({ op: 'replace', path: `/params/${esc(k)}`, value: unit ? { value: v, unit } : v });
-			}
+			const info = base.params?.get(k), unit = info?.unit ?? (info && info.dim.some((d) => d !== 0) ? units.formatUnit(info.dim) : '');
+			patch.push(sweptParam(`/params/${esc(k)}`, def, v, unit));
 		}
 		// solution datasets of the parametric study read its inner study in the single run (results C10)
 		(Array.isArray(data.results?.datasets) ? data.results.datasets : []).forEach((d, i) => { if (d?.type === 'solution' && d.data === par.id) patch.push({ op: 'replace', path: `/results/datasets/${i}/data`, value: par.inner }); });
@@ -586,7 +583,7 @@ export class Session {
 		this.progress = null;
 		this.notes = [];
 		appLog.newRun();
-		const steps = new SweepSteps(appLog.show, this.physName, points.map((p) => p.label));
+		const steps = new SweepSteps(appLog.show, this.physName, points.map((p) => p.label), axes.at(-1)?.values.length);
 		appLog.info(`sweep ${par.id}: ${total} points over ${axes.map((a) => `${a.param} (${a.values.length})`).join(' x ')}`);
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
 		let solved = 0, last = { kind: 'cancelled', ms: 0 } as RunOutcome;
@@ -610,8 +607,8 @@ export class Session {
 				specText: texts[i]!, options: { meshScale: 1, ...kase },
 				handlers: {
 					mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => { lms[i] = { m, q, ms, src }; },
-					progress: (st: string, f: number, msg: string | undefined, ts: string) => {
-						steps.event(i, st, f, msg, ts);
+					progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {
+						steps.event(i, st, f, msg, ts, more);
 						if (tok !== this.sweepToken) return;
 						start(p);
 						const c = steps.steps[i + 1]!;
@@ -643,8 +640,8 @@ export class Session {
 			if (this.active < 0 && L) this.showPoint(p.index);
 			last = o;
 		};
-		const workers = this.sweepWorkers ?? undefined;
-		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, evalRoom(this.evalQueue, SWEEP_EVAL_PENDING, this.post)) : [];
+		const large = onePointAtATime(base.data, par.inner), workers = this.sweepWorkers ?? (large ? 1 : undefined);
+		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, evalRoom(this.evalQueue, SWEEP_EVAL_PENDING, this.post), large || undefined) : [];
 		const stopped = tok !== this.sweepToken || outs.some((o) => o.kind === 'cancelled');
 		steps.finish(stopped);
 		if (stopped) return { kind: 'cancelled', ms: performance.now() - t0 };
