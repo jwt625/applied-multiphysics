@@ -262,3 +262,36 @@ Every library model with a mode or band study was solved once at its base parame
 - Fields, values and counts of silicon-diode, devsim-diode-1d, silicon-rib-junction-capacitance and pn-junction have the same hash before and after.
 - After a run the x axis ends just behind the longest curve of the run, for all points of a sweep alike; while it runs it still grows in steps of 10, 20, 50.
 - "not reached" stands in the legend only when some solve of the run ended so; until the end of the run its place there is kept free, so that nothing moves. The cross is larger and white, which no curve is.
+
+## 12. Results per frequency, and direct solves (plan, 2026-12-28 10:27)
+Report on 0.2.15: plate-wave-transducer shows neither a curve of iterations nor a value per frequency while it solves. Its solver factors the matrix once per frequency and does not iterate; 43 models have a frequency study.
+
+- Each loop over frequencies or angles hands on the values of a finished step (`<name>_<k>`), no fields. `ProgressMore.step`: all step values, the number of the step, its values.
+- The page joins them to a solution without fields (`session.live`). Line plots of global values and tables read it by the same path as the finished solution, so units, labels and tables are the same.
+- A field in view gives way to the first line plot of the study that has a value; the plot in view before the run comes back when it is solved. After a stop the unfinished curve stays.
+- Convergence: one point per solved frequency, the residual left after the direct solve, with the limit it is checked against. Curve kind `direct`.
+- Reduced frequency sweeps: see below. Other loops (wavevectors, voltages, time steps): checked one by one.
+- All 43 models once: do the values sent equal those of the end result, and which line plots grow.
+
+### Axes follow the points (2026-12-28 10:52)
+Feedback on the first version: the threshold of 1e-8 pressed the residuals of 1e-14 into a line at the bottom, and the x axis stood still. New rule; it replaces "axes hold all points of the run" of section 9. Panel, legend, plot area and the room for tick labels still do not change.
+- y: the range of the points of the whole run so far, at least a factor of two. A threshold within a decade of them belongs to the range and is the dashed line; one further away is an arrow at the edge with its value. `axesOf` in state/convergence.ts, for every type of solve.
+- x: from the first to the last point so far (counts start at 0), the same for the result plots. One point alone stands in the middle of a small range. It never gets shorter, also when points come out of order.
+- A new range is reached in 200 ms, at once with reduced motion. Ticks are those of the new range.
+- Points of a sweep in one direction are joined; those of a reduced sweep, which solves in another order, are not.
+- The check `steady` now asks that the x axes grow and never go back.
+
+### What a visitor sees during each kind of study (browser and Node, 2026-12-28)
+| Study | During the run |
+|---|---|
+| Frequencies or angles: solids, piezoelectric, 2D waves, 3D driven waves, eddy currents, periodic heat, sound | line plot of global values grows by a point per frequency; direct solves give a residual each |
+| Reduced frequency sweep (3D waves) | the fully solved frequencies come one by one, in the order of the method; the values between them only at the end, because the model that gives them is not finished before |
+| Mode search, also per wavevector of a band diagram | curve per mode; the band diagram itself at the end |
+| Time steps | step size against step; point graphs need the fields and come at the end |
+| Bias and voltage steps | nonlinear, linear and voltage step curves; a sweep grows by the older path |
+
+Shown only at the end:
+- line plots over frequency that read a field at a point: cylinder-array-channel-pocket, cylinder-array-straight-channel, sound-barrier-cylinder-rows, egg-in-changing-water. The Convergence tab has their points.
+- spectra in the inset of a field view: plastic-pipe-stack-microwaves, folded-channel-acoustic-cell.
+- one static direct solve (for example ln-tilt-mirror, hot-arm-actuator, 3.4 s each): progress text only. It has one residual and no loop.
+- argon-sphere-resonances, dielectric-disk-cavity and nafems-t3 finish before a plot comes forward (under 0.5 s); layered-cantilever-bending has its curve in the tab only (1.8 s).

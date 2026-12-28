@@ -497,7 +497,7 @@ async function checkGone(b: Browser) {
 	record('gone', '/', fails, [], info);
 }
 
-/** the convergence plot during a sweep and a time study: once drawn, only curves, ticks and the title of the point change */
+/** the convergence plot during a sweep and a time study: once drawn, only curves, axes, ticks and the title of the point change; an x axis only grows */
 async function checkSteady(b: Browser, sims = ['silicon-diode', 'graphene-heater-ring-step']) {
 	const { page, errs } = await newPage(b);
 	const fails: string[] = [], info: Record<string, unknown> = {};
@@ -507,7 +507,7 @@ async function checkSteady(b: Browser, sims = ['silicon-diode', 'graphene-heater
 			await page.goto(`${origin}/workbench?sim=${sim}`, { waitUntil: 'load', timeout: 60000 * TS });
 			await page.waitForFunction(() => (window as unknown as W).__ampWorkbench?.session?.status === 'meshed', null, { timeout: 60000 * TS });
 			await page.evaluate(() => {
-				const root = document.querySelector('.graphics .cvp') as HTMLElement, seen = { on: false, changed: [] as string[], moved: 0, titles: [] as string[], box: '' };
+				const root = document.querySelector('.graphics .cvp') as HTMLElement, seen = { on: false, changed: [] as string[], moved: 0, titles: [] as string[], box: '', ends: new Map<string, number>(), grew: 0, back: 0 };
 				(window as unknown as { __steady: typeof seen }).__steady = seen;
 				new MutationObserver((ms) => { if (seen.on && root.offsetWidth) for (const m of ms) for (const n of [...m.addedNodes, ...m.removedNodes]) if (n instanceof Element) seen.changed.push(`${n.tagName.toLowerCase()} ${n.textContent?.slice(0, 30)}`); }).observe(root, { subtree: true, childList: true });
 				const look = () => {
@@ -516,6 +516,12 @@ async function checkSteady(b: Browser, sims = ['silicon-diode', 'graphene-heater
 						if (seen.on && box !== seen.box) seen.moved++;
 						// the first frame gives the plots their size
 						seen.on = seen.box !== ''; seen.box = box;
+						for (const q of root.querySelectorAll('section')) {
+							const name = q.getAttribute('aria-label') ?? '', end = Number(q.querySelector('canvas')?.dataset.x?.split(' ')[1] || NaN), was = seen.ends.get(name);
+							if (was !== undefined && end > was) seen.grew++;
+							if (was !== undefined && end < was) seen.back++;
+							if (Number.isFinite(end)) seen.ends.set(name, end);
+						}
 						const t = root.querySelector('.of')?.textContent ?? '';
 						if (t !== seen.titles.at(-1)) seen.titles.push(t);
 					}
@@ -525,11 +531,12 @@ async function checkSteady(b: Browser, sims = ['silicon-diode', 'graphene-heater
 			});
 			await page.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
 			await page.waitForFunction(() => { const s = (window as unknown as W).__ampWorkbench.session; return s.status === 'solved' && s.fresh; }, null, { timeout: 120000 * TS });
-			const r = await page.evaluate(() => (window as unknown as { __steady: { on: boolean; changed: string[]; moved: number; titles: string[] } }).__steady);
-			info[sim] = { changed: r.changed.length, moved: r.moved, titles: r.titles.length };
+			const r = await page.evaluate(() => (window as unknown as { __steady: { on: boolean; changed: string[]; moved: number; titles: string[]; grew: number; back: number } }).__steady);
+			info[sim] = { changed: r.changed.length, moved: r.moved, titles: r.titles.length, grew: r.grew, back: r.back };
 			if (!r.on) fails.push(`${sim}: the plot did not show during the run`);
 			if (r.changed.length) fails.push(`${sim}: ${r.changed.length} elements came or went while the plot was drawn: ${r.changed.slice(0, 4).join('; ')}`);
 			if (r.moved) fails.push(`${sim}: the plots moved ${r.moved} times`);
+			if (!r.grew || r.back) fails.push(`${sim}: the x axes grew ${r.grew} times and went back ${r.back} times`);
 			if (new Set(r.titles).size !== r.titles.length) fails.push(`${sim}: a sweep point came back: ${r.titles.join(' | ')}`);
 			await page.waitForTimeout(300);
 			if ((await page.locator('.gtabs [aria-selected=true]').textContent()) !== 'Result') fails.push(`${sim}: the result did not come to the front`);

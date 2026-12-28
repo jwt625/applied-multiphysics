@@ -23,6 +23,7 @@ import { facetNodes, facetsOn, nNodes } from '../common/mesh.ts';
 import { tellFactor } from '../common/memory.ts';
 import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution, scalar } from '../common/solution.ts';
+import { endDirect, freqSteps, tellDirect, tellStep } from '../common/step-results.ts';
 import { jacobiScale, scaleSym } from './assemble.ts';
 import { EnvelopeLU } from '../wave2d/lu.ts';
 import { addFluid, requireDryLayers, type DrivenFluid } from './fluid.ts';
@@ -31,6 +32,8 @@ import { assemblePiezo, type PiezoProblem } from './piezo.ts';
 import { drivenStress } from './stress.ts';
 import { cadd, cmul, parallelY, seriesZ, solveDense, type Cx, type Rlc } from './terminals.ts';
 
+/** Largest residual, relative to the load, that a solve may leave. */
+const LIMIT = 1e-8;
 export const PIEZO_DRIVEN_NORMALIZATION = 'peak amplitudes of the time factor exp(+i omega t); terminal currents flow into the electrode';
 
 /** Terminal of a driven run. Exactly one of V, Q, I, or none (no source); `phase` (rad): the source is V exp(i phase). 2D: charges, currents and elements per metre. */
@@ -108,6 +111,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, notes: string[] = [];
   const matrices: Array<{ f: number; Y: Cx[][]; V: Cx[] }> = [];
   let worst = 0, near = 0, soft = 0;
+  const grid = freqSteps(steps);
   const back = new Map<string, number[]>(), loose: Array<{ f: number; u: number; P: number; p: number }> = [], few = new Set<string>(), layerIds = [...(L ? L.ids : []), ...(W ? W.ids : [])], body = layerIds.length ? bodyWeight(p, L ?? { of: new Int32Array(p.solid.length).fill(-1) }) : null;   // layers that let power in; that shape the result
   // work arrays of all frequencies: the matrix, the share of the layers in it, the factor
   const Ar = new Float64Array(Ks.length), Ai = complex ? new Float64Array(Ks.length) : null, sum = L || W ? { ...FRESH, re: new Float64Array(pat.nnz), im: new Float64Array(pat.nnz) } : null;
@@ -137,6 +141,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
     if (fr.nPerturbed) near++;
     timer.add('factor', performance.now() - t0);
     const t1 = performance.now(), zero = new Float64Array(n);
+    let left = 0;
     const sols = given.map((x0, k) => {
       const load = k === nt, br = new Float64Array(nf), bi = new Float64Array(nf);
       const y0 = load && valI ? valI : zero;
@@ -155,11 +160,12 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
         for (let i = 0; i < nf; i++) { d += r.re[i]! ** 2 + (r.im ? r.im[i]! ** 2 : 0); z += zr[i]! ** 2 + (zi ? zi[i]! ** 2 : 0); }
         return Math.sqrt(d / z);
       };
-      if (!(res < 1e-8)) { const e = res < 1e-4 ? error() : Infinity; if (e < 1e-5) soft = Math.max(soft, e); else throw new Error(`${who}: the solve at ${f} Hz left a residual of ${res.toExponential(1)}. Without losses this happens on a resonance; add a loss factor or move the frequency`); }
-      worst = Math.max(worst, res);
+      if (!(res < LIMIT)) { const e = res < 1e-4 ? error() : Infinity; if (e < 1e-5) soft = Math.max(soft, e); else { tellDirect(grid, fi, res, LIMIT); throw new Error(`${who}: the solve at ${f} Hz left a residual of ${res.toExponential(1)}. Without losses this happens on a resonance; add a loss factor or move the frequency`); } }
+      worst = Math.max(worst, res); left = Math.max(left, res);
       return { ...FRESH, x, y };
     });
     timer.add('solve', performance.now() - t1);
+    tellDirect(grid, fi, left, LIMIT);
     /** size of the power that sources and forces exchange with the body, in or out */
     const apparent = (x: Float64Array, y: Float64Array): number => { let a = 0; for (let i = 0; i < n; i++) { const r = fixed[i] ? row(i, x, y) : [Fr[i]!, Fi ? Fi[i]! : 0]; a += Math.hypot(x[i]!, y[i]!) * Math.hypot(r[0]!, r[1]!); } return 0.5 * w * a; };
     const charge = (dofs: readonly number[], x: Float64Array, y: Float64Array): Cx => { let a = 0, b = 0; for (const g of dofs) { const q = row(g, x, y); a -= q[0]; b -= q[1]; } return [a, b]; };
@@ -255,7 +261,9 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       else put('p', pr!, pi!);
     }
     if (p.stress) for (const c of drivenStress(p, ur, ui, Vr, Vi, Array.isArray(p.stress) ? p.stress : undefined)) fields.push({ ...FRESH, name: c.name, unit: 'Pa', space, components: 1, data: c.data, elementNodal: c.element, cellGroup: c.group, step: fi, ...tagU });
+    tellStep(p.progress, grid, fi, scalars);
   }
+  endDirect();
   if (soft) notes.push(`${who}: the body is so soft that rounding limits its displacement to a relative error of about ${soft.toExponential(0)}`);
   if (near) notes.push(`${who}: at ${near} of ${steps.length} frequencies the matrix is nearly singular; without losses the response has no bound on a resonance`);
   for (const [id, at] of back) notes.push(`${who}: the absorbing layer '${id}' does not stand for an open body at ${places(at)}: more than 0.1 % of the power runs from it back into the body. A wave there carries its energy against its phase, and no layer of this kind absorbs it, however thick`);
@@ -266,7 +274,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   if (!KI && !layerIds.length && !W?.open.length) notes.push(`${who}: no losses are given, so the response has no bound on a resonance; state loss_factor${p.dielectric.some((c) => c === 1) ? ' or tan_delta' : ''} of a material for finite peaks`);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'piezoelectric-driven', model: p.model, freqs: p.freqs, mesh: m.hash } }),
-    fields, steps: { kind: 'freq', values: Float64Array.from(steps), unit: 'Hz' }, scalars,
+    fields, steps: grid, scalars,
     stats: { ...FRESH, dof: nf, nnz: R.pat.nnz, residual: worst, solver: `${lu ? 'complex LU of a periodic cell' : `${complex ? 'complex ' : ''}LDL^T (supernodal)`} + refinement, one factorization per frequency` }, timer,
   });
   attachMesh(sol, m);

@@ -152,6 +152,8 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   // the stiffness tensor of a library crystal, where elasticity is asked to use it (settings.crystals, DevLog-072)
   if (solvedNodes.some((n) => n.type === 'elastic' && (n as { settings?: { crystals?: unknown } }).settings?.crystals !== undefined) && !mctx.optional.includes('C')) mctx.optional.push('C');
   mctx.nodes = solvedNodes;
+  const piezo = new Set(((spec as { couplings?: Array<{ type: string; from: string; to: string }> }).couplings ?? []).filter((c) => c.type === 'piezoelectric' && solvedNodes.some((n) => n.id === c.to)).map((c) => c.from));
+  mctx.fullStiffness = new Set(solvedNodes.filter((n) => n.type === 'elastic').flatMap((n) => { const own = crystalMaterials(spec, n.id); return (spec.materials ?? []).filter((m) => piezo.has(n.id) || own.has(m.id)).map((m) => `${n.id} ${m.id}`); }));
   mctx.pockelsNote = args.pockelsOutsideRange === 'note';
   const materials = resolveMaterials(spec, types, args.case, args.T, lib, notes, mctx);
   if (study.type === 'frequency') for (const m of spec.materials ?? []) if (materials[m.id]!.eps_r === undefined && materials[m.id]!.n === undefined && opticalUser(m, mctx, ['emw-2d'])) {
@@ -355,7 +357,9 @@ interface MatContext {
     /** settings.loss of that physics (library dkappa/dlambda is bound only then) and its dkappadlambda overrides */
     loss?: boolean; kOverrides?: Set<string> }>;
   /** physics nodes the study solves (a missing property is reported only where a solved physics uses it) */
-  nodes?: Array<{ type: string; select?: unknown }>;
+  nodes?: Array<{ id?: string; type: string; select?: unknown }>;
+  /** '<solid> <material>': solved with the stiffness tensor of the material when it has one */
+  fullStiffness?: Set<string>;
   /** library Pockels coefficients outside their stated wavelength give a note instead of a stop */
   pockelsNote?: boolean;
   /** domain indices of a material selection on the prepared mesh */
@@ -599,7 +603,7 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
           // an extinction coefficient that the library holds but cannot give here (range, temperature): not a silent zero
           if (p === 'kappa' && !('eps_r' in ov) && mc.lambda !== undefined && C0 / mc.lambda >= OPTICAL_HZ && !/no property|N\/A/.test((e as Error).message) && opticalUser(m, mc, ['em-modes', 'emw-2d']))
             notes.push(`warning: the absorption of material '${m.id}' (${ref}) at ${Number((mc.lambda * 1e6).toPrecision(6))} um could not be read and is taken as zero: ${(e as Error).message.slice(0, 160)}`);
-          if (!optional.has(p) && !irrelevant(m, p, mc)) notes.push(`materials.${m.id} (${ref}).${p}: ${(e as Error).message.slice(0, 160)}`);
+          if (!optional.has(p) && !irrelevant(m, p, mc, () => typeof libraryValue(lib!, id, 'C', {}, Tm).value === 'object')) notes.push(`materials.${m.id} (${ref}).${p}: ${(e as Error).message.slice(0, 160)}`);
         }
       }
       if (wrongLight) {
@@ -722,14 +726,15 @@ function unusedLaws(lib: MaterialLibrary, id: string, types: readonly string[]):
  * True when no solved physics uses property p on this material: alpha without a thermal-expansion coupling, or a
  * property of a physics that is not solved on the material's domains (e.g. eps_r of an equipotential metal).
  */
-function irrelevant(m: { select: readonly string[] }, p: string, mc: MatContext): boolean {
+function irrelevant(m: { id: string; select: readonly string[] }, p: string, mc: MatContext, hasTensor: () => boolean): boolean {
   // swelling counts only where a moisture physics is solved (a sealed domain needs no coefficient)
   const swelling = p === 'beta_moisture';
   if (mc.props.includes(p) && !swelling) return false;
   if (p === 'alpha') return true;
   if (!mc.nodes || !mc.domainsOf) return false;
-  const doms = mc.domainsOf(m.select);
-  return doms.length > 0 && !mc.nodes.some((n) => (swelling ? n.type === 'moisture' : (NEEDS[n.type] ?? []).includes(p)) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
+  const doms = mc.domainsOf(m.select), tensor = (p === 'E' || p === 'nu') && hasTensor();
+  // a solid solved with the stiffness tensor of the material reads no E and nu
+  return doms.length > 0 && !mc.nodes.some((n) => !(tensor && mc.fullStiffness?.has(`${n.id} ${m.id}`)) && (swelling ? n.type === 'moisture' : (NEEDS[n.type] ?? []).includes(p)) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
 }
 
 /** Mesh settings a 3D box list or single cylinder does not read. */
