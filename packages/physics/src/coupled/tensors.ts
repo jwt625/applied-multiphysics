@@ -165,3 +165,17 @@ export function materialTensor(spec: Spec, materials: RunContext['materials'], m
   if (!hit) throw new Error(`material '${matId}': ${prop} components {${[...keys].sort().join(', ')}} match no supported symmetry exactly (${Object.entries(comps).map(([sy, n]) => `${sy}: ${n.join(' ')}`).join('; ')}); the symmetry is ambiguous, give ${prop} as a tensor override {symmetry, components}`);
   return { sym: hit[0], c: Object.fromEntries(hit[1].map((n) => [n, rec[`${pre}${n}`]!])) };
 }
+
+/**
+ * What a half turn about z does to a material: 1 = nothing, -1 = only the piezoelectric tensor changes its sign (the potential then
+ * changes sign with the turn), 0 = it is another material. Null: it has no piezoelectric tensor and stays as it is.
+ */
+export function underHalfTurn(m: { C?: Mat; e?: Mat; eps?: Mat }): 1 | -1 | 0 | null {
+  const odd3 = [1, 1, 0], odd6 = [0, 0, 0, 1, 1, 0];   // axes, and strains xx yy zz yz xz xy, that change sign
+  /** share of the entries whose sign changes (1) or stays (0) */
+  const part = (A: Mat | undefined, r: number[], c: number[], turned: number): number => { let a = 0, all = 0; A?.forEach((row, i) => row.forEach((v, j) => { all = Math.max(all, Math.abs(v)); if ((r[i]! ^ c[j]!) === turned) a = Math.max(a, Math.abs(v)); })); return all ? a / all : 0; };
+  const tol = 1e-9;
+  if (part(m.C, odd6, odd6, 1) > tol || part(m.eps, odd3, odd3, 1) > tol) return 0;
+  if (!m.e || m.e.every((row) => row.every((v) => v === 0))) return null;
+  return part(m.e, odd3, odd6, 1) <= tol ? 1 : part(m.e, odd3, odd6, 0) <= tol ? -1 : 0;
+}

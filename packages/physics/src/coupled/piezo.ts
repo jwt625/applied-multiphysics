@@ -32,7 +32,8 @@ import { dofPattern, scatterPair, solidConstraints, solidLoads, strainB, csrMv, 
 import { freeStrainAt, type StressFreeStrain } from '../elastic/strain.ts';
 import type { Mat } from './tensors.ts';
 import { addBranches, type Branch } from './terminals.ts';
-import { isTurned, repeating, requireEven, tiesOf, type Ties } from './periodic.ts';
+import { isTurned, repeating, requireEven, tiesOf, type HalfTurn, type Ties } from './periodic.ts';
+import { underHalfTurn } from './tensors.ts';
 import type { AbsorbingLayers } from './layer.ts';
 import { solvePiezoWaves } from './piezo-modes.ts';
 import type { SolidPeriodic } from '../elastic/bloch.ts';
@@ -119,10 +120,13 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   if (p.periodic?.length && p.study.kind === 'stationary') throw new Error('piezo: periodic conditions belong to eigen and frequency studies');
   const ties = p.periodic?.length ? tiesOf(m, p.periodic, hasU, hasV, p.matOf) : null;
   if (ties) requireEven(m, p.periodic!, p.solidBcs, [{ id: 'ground', select: p.ground, key: '0' }, ...p.potentials.map((x) => ({ id: x.id, select: x.select, key: String(p.study.kind === 'eigen' ? 0 : x.V) })), ...p.floating.map((x) => ({ id: x.id, select: x.select, key: `terminal ${x.id}` }))].filter((x) => x.select.length), p.solid, p.study.kind === 'eigen');
-  const turn = ties?.turned ? { re: new Float64Array(nn * nComp).fill(1), im: new Float64Array(nn * nComp) } : null;
-  if (turn) for (let v = 0; v < nn; v++) for (let d = 0; d < nComp; d++) { turn.re[nComp * v + d] = d === dim && p.openPotential ? 1 : ties!.re[v]!; turn.im[nComp * v + d] = d === dim && p.openPotential ? 0 : ties!.im[v]!; }
+  const half = ties?.half, sV = half ? (half.potential = potentialSign(p, half)) : 1;
+  const turn = ties?.turned || half ? { re: new Float64Array(nn * nComp).fill(1), im: new Float64Array(nn * nComp) } : null;
+  if (half) { for (let v = 0; v < nn; v++) if (ties.root[v] !== v) for (let d = 0; d < nComp; d++) turn!.re[nComp * v + d] = d === dim ? sV : d < 2 ? -half.sign : half.sign; }
+  else if (turn) for (let v = 0; v < nn; v++) for (let d = 0; d < nComp; d++) { turn.re[nComp * v + d] = d === dim && p.openPotential ? 1 : ties!.re[v]!; turn.im[nComp * v + d] = d === dim && p.openPotential ? 0 : ties!.im[v]!; }
   if (ties && p.openPotential && p.floating.length) throw new Error('piezo: electrodes with a free charge are not solved together with a potential that does not repeat (periodic condition, potential: open)');
-  if (ties && !p.openPotential) {
+  if (half) for (const [bad, what] of [[p.openPotential, 'a potential that does not repeat'], [p.floating.length, 'a terminal with a free charge or lumped elements'], [p.layers, 'an absorbing layer'], [p.study.kind !== 'eigen', 'any study but an eigen study']] as const) if (bad) throw new Error(`piezo: half a body (periodic condition with m) is not solved together with ${what}; solve the whole body`);
+  if (ties && !half && !p.openPotential) {
     // an electrode goes on behind the periodic side: the partners of its nodes belong to it
     const own = new Int32Array(nn).fill(-1);
     for (let v = 0; v < nn; v++) {
@@ -170,7 +174,7 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   if (p.strains && p.study.kind === 'eigen') throw new Error('piezo: a stress-free strain has no effect in an eigen study (no prestress)');
   if (p.strains && p.study.kind === 'frequency') throw new Error('piezo: a stress-free strain is constant in time and has no part in a frequency study');
   const lossy = p.study.kind === 'frequency' && p.mats.some((x) => (x.eta ?? 0) > 0 || (x.tanD ?? 0) > 0);
-  const KI = lossy || turn ? new Float64Array(pat.nnz) : null, Ie = lossy ? new Float64Array(nd * nd) : null, MI = turn ? new Float64Array(pat.nnz) : null;
+  const KI = lossy || (turn && !half) ? new Float64Array(pat.nnz) : null, Ie = lossy ? new Float64Array(nd * nd) : null, MI = turn && !half ? new Float64Array(pat.nnz) : null;
   const spin = turn ? new ElementTurn(nd) : null;
   for (let e = 0; e < nc; e++) {
     const S = !!p.solid[e], Dl = !!p.dielectric[e];
@@ -261,7 +265,10 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
       for (let a = 0; a < nd; a++) for (let b = 0; b < nd; b++) Ie![a * nd + b] = a < ndU && b < ndU ? (mt.eta ?? 0) * Ae[a * nd + b]! : a >= ndU && b >= ndU ? -(mt.tanD ?? 0) * Ae[a * nd + b]! : 0;
       if (!turned) scatterPair(pat, KI!, null, dofs, Ie!, null, nd);
     }
-    if (turned) {
+    if (turned && half) {
+      scatterPair(pat, K, null, dofs, spin!.apply(Ae, null).re, null, nd);
+      if (S) scatterPair(pat, M, null, dofs, spin!.apply(Me, null).re, null, nd);
+    } else if (turned) {
       const A = spin!.apply(Ae, lossyCell ? Ie : null);
       scatterPair(pat, K, KI, dofs, A.re, A.im, nd);
       if (S) { const B2 = spin!.apply(Me, null); scatterPair(pat, M, MI, dofs, B2.re, B2.im, nd); }
@@ -285,6 +292,8 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
     if (sc.fixed[i] !== sc.fixed[j]) throw new Error(`piezo: a displacement is held at one periodic side only, near (${Array.from({ length: dim }, (_, c) => m.nodes[dim * v + c]!.toPrecision(5)).join(', ')}) m; give both sides the same supports`);
     if (sc.fixed[i] && !eigen) { const a = back(nComp * v + d, sc.value[i]!), b = back(nComp * w + d, sc.value[j]!); if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-9 * Math.hypot(...b)) throw new Error('piezo: the displacement given on the two periodic sides does not follow the factor of the wavevector'); if (valI) { val[g] = b[0]; valI[g] = b[1]; } }
   }
+  // on the axis only what the half turn leaves alone
+  if (half) for (const v of half.axis) for (let d = 0; d < nComp; d++) { const g = map[nComp * v + d]!; if (g >= 0 && (d === dim ? sV : d < 2 ? -half.sign : half.sign) < 0) { fixed[g] = 1; val[g] = 0; } }
   const elect: PiezoSystem['elect'] = [];
   const by = ties ? new Int32Array(n).fill(-1) : null;   // node that gave the potential of an unknown
   const from: string[] = [];   // and its electrode
@@ -306,7 +315,7 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   if (p.ground.length) fixV(p.ground, 0, 'ground');
   for (const x of p.potentials) fixV(x.select, x.V, x.id);
   // frequency: solvePiezoDriven checks it, as terminals with a voltage count there; eigen: an element leads to ground
-  if (!elect.length && !turn && !p.freePotential && hasV.includes(1) && p.study.kind !== 'frequency' && !(eigen && p.floating.some((f) => f.branches?.length))) throw new Error('piezo: nothing fixes the potential: give a ground, a potential, or a terminal with a voltage');
+  if (!elect.length && (!turn || half) && !p.freePotential && hasV.includes(1) && p.study.kind !== 'frequency' && !(eigen && p.floating.some((f) => f.branches?.length))) throw new Error('piezo: nothing fixes the potential: give a ground, a potential, or a terminal with a voltage');
   p.floating.forEach((f, j) => { if (!eigen && f.Q) F[floatDof[j]!]! -= f.Q; });
   if (p.study.kind === 'stationary') {
     requireSupports(m, p.solid, sc.fixed, 'piezo');
@@ -315,6 +324,16 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
     requireHeld(m, p.dielectric, held, (place) => `piezo: nothing fixes the potential${place}: no ground or potential touches it. A terminal carries no charge from outside and does not fix it`, p.floating.map((_, j) => { const at: number[] = []; for (let v = 0; v < nn; v++) if (floatOf[v] === j) at.push(v); return at; }));
   }
   return { map, n, pat, K, M, KI, MI, F, FI, fixed, val, valI, floatOf, floatDof, elect, sc, ties, turn };
+}
+
+/** Sign of the potential at the image of a point: that of the mode, times that which the piezoelectric tensor takes under the turn. */
+function potentialSign(p: PiezoProblem, half: HalfTurn): 1 | -1 {
+  const seen = new Set<number>();
+  for (let e = 0; e < p.matOf.length; e++) if (p.solid[e] || p.dielectric[e]) seen.add(p.matOf[e]!);
+  const of = [...seen].map((i) => underHalfTurn(p.mats[i]!));
+  if (of.includes(0)) throw new Error('piezo: a half turn about z changes a crystal of this model (its stiffness, permittivity or piezoelectric tensor in this orientation), so half the body does not stand for the whole; solve the whole body');
+  if (of.includes(1) && of.includes(-1)) throw new Error('piezo: a half turn about z leaves one crystal of this model as it is and reverses the piezoelectric effect of another, so half the body does not stand for the whole; solve the whole body');
+  return (of.includes(-1) ? -half.sign : half.sign) as 1 | -1;
 }
 
 export const acrossSides = (id: string): string => `piezo: the electrode '${id}' reaches both periodic sides, so it has one voltage in all cells, which a wavevector other than 0 does not allow; make it ground, or set k = 0`;
@@ -367,7 +386,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   const timer = new StageTimer();
   timer.start('assemble');
   const m = p.mesh, dim = m.dim, nn = nNodes(m), nc = nCells(m), nComp = dim + 1, eigen = p.study.kind === 'eigen';
-  const { map, n, pat, K, M, F, fixed, val, floatDof, elect, sc, ties } = assemblePiezo(p);
+  const { map, n, pat, K, M, F, fixed, val, floatDof, elect, sc, ties, turn } = assemblePiezo(p), half = ties?.half;
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1));
   const R = restrict(pat, K, free);
   // Jacobi scaling of the restricted system (u and V blocks differ by ~20 orders of magnitude in SI)
@@ -381,8 +400,8 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     for (let i = 0; i < n; i++) full[i] = free[i] ? x[R.map[i]!]! : val[i]!;
     const u = new Float64Array(nn * dim), V = new Float64Array(nn).fill(NaN);
     for (let v = 0; v < nn; v++) {
-      for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0) u[dim * v + d] = full[g]!; }
-      const g = map[nComp * v + dim]!; if (g >= 0) V[v] = full[g]!;
+      for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0) u[dim * v + d] = (turn ? turn.re[nComp * v + d]! : 1) * full[g]!; }
+      const g = map[nComp * v + dim]!; if (g >= 0) V[v] = (turn ? turn.re[nComp * v + dim]! : 1) * full[g]!;
     }
     return { full, u, V };
   };
@@ -411,8 +430,8 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     timer.add('factor', eig.stats.factorMs);
     timer.timing.solve = (timer.timing.solve ?? 0) - eig.stats.factorMs;
     // 0 Hz for the motions that the supports leave free (they carry no potential)
-    const local = (u: Float64Array): Float64Array => { const x = new Float64Array(B.pat.n); for (let v = 0; v < nn; v++) for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0 && free[g]) x[R.map[g]!] = u[dim * v + d]! / dsc[R.map[g]!]!; } return x; };
-    const zero = strainless(B.pat, Mr, (ties ? repeating(freeMotions(m, p.solid, sc.fixed), dim, ties.root) : freeMotions(m, p.solid, sc.fixed)).map(local), eig.vecs);
+    const local = (u: Float64Array): Float64Array => { const x = new Float64Array(B.pat.n); for (let v = 0; v < nn; v++) for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0 && free[g]) x[R.map[g]!] = ((turn ? turn.re[nComp * v + d]! : 1) * u[dim * v + d]!) / dsc[R.map[g]!]!; } return x; };
+    const zero = strainless(B.pat, Mr, (ties ? repeating(freeMotions(m, p.solid, sc.fixed), dim, ties.root, half) : freeMotions(m, p.solid, sc.fixed)).map(local), eig.vecs);
     const freqs = Float64Array.from(eig.lambda, (l, i) => (zero[i] ? 0 : hertz(l)));
     const lost = lossNote('piezo', eig.lambda, eig.vecs.map((x, i) => (zero[i] ? 0 : rounding(B.pat, B.K, Mr, x))), matrixError);
     eig.vecs.forEach((xs, i) => {
@@ -479,6 +498,11 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     fields, ...(steps ? { steps } : {}), scalars, stats, timer,
   });
   attachMesh(solOut, m);
+  if (half) {
+    scalars.m = scalar(half.m, '1');
+    runNotes.push(`eigen: modes that ${half.m ? 'change sign with' : 'repeat after'} a half turn (m = ${half.m}); m = ${half.m ? 0 : 1} gives the others`);
+    Object.assign(solOut, { wave2d: { kind: 'elastic', field: 'u', study: 'eigen', bands: { turn: { ...FRESH, centre: half.centre, sectors: 2, m: half.m, real: ['u', 'V'], other: half.potential === half.sign ? [] : ['V'] } } } });
+  }
   if (eigen) (solOut as Solution & { normalization?: string }).normalization = PIEZO_NORMALIZATION;
   if (runNotes.length) (solOut as Solution & { notes?: string[] }).notes = [...((solOut as Solution & { notes?: string[] }).notes ?? []), ...runNotes];
   return Object.assign(markOpen(solOut, [open]), { detail });
