@@ -123,6 +123,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 10:20 PST: decisions of the owner: (1) the first Compute opens the plot of the preview card; (2) Play: optional heaters on all four edges of the thermal plate, with a free part near each corner; heater sizes as shares and the place of the main number stay; first view of the cavity explained, still flat; (3) rebuilt models that were compared with another solver get that example type and rated quantities, not "No reference". Published are the quantity and its level only, no value of the other solver and no error in percent.
 - 10:22 PST: three lanes started for them: first-compute, play-heaters, solver-levels. Each is shown on a local server before the release.
 - 10:24 PST: report of the owner: plate-wave-transducer shows neither a curve nor results while it solves. Cause: driven solids are solved directly at each frequency, without iterations, and a frequency study hands over its results only at the end. Lane frequency-progress started: results point by point, and the residual of the direct solve per frequency.
+- 10:24 PST: owner: when a solve ends, the model tree selects the node of the plot that comes into view. Added to lane first-compute.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
