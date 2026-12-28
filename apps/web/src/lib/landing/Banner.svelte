@@ -101,6 +101,19 @@
 		$effect(() => { if (get().live) void v.play().catch(() => {}); else v.pause(); });
 		return { destroy() { stop = true; if ('cancelVideoFrameCallback' in v) v.cancelVideoFrameCallback(id); v.removeEventListener('timeupdate', time); v.pause(); } };
 	}
+	/** the loop behind, painted: with two video elements on a page the browser slows the whole page down to their frame rate */
+	function paint(c: HTMLCanvasElement, get: () => { live: boolean; src: string }) {
+		const v = document.createElement('video'), g = c.getContext('2d')!;
+		let id = 0, stop = false;
+		const draw = () => { if (stop) return; g.drawImage(v, 0, 0, c.width, c.height); id = v.requestVideoFrameCallback(draw); };
+		v.muted = true; v.loop = true; v.playsInline = true; v.src = get().src;
+		// without the callback the still stays
+		if ('requestVideoFrameCallback' in v) $effect(() => { if (get().live) void v.play().then(draw, () => {}); else { v.pause(); v.cancelVideoFrameCallback(id); } });
+		c.addEventListener('rest', () => v.pause());
+		return { destroy() { stop = true; v.pause(); v.removeAttribute('src'); v.load(); } };
+	}
+	/** a loop that fades out stands: only one plays in front and one behind */
+	const rest = (e: Event) => { const x = e.currentTarget as HTMLElement; x.querySelector('video')?.pause(); x.querySelector('canvas')?.dispatchEvent(new Event('rest')); };
 	const period = (n: number) => { if (cycling && shown && n * (shown.file.seconds ?? SHOW) >= SHOW - 0.01) next(); };
 
 	const href = $derived((id: string, view: string) => `${resolve('/workbench')}?sim=${encodeURIComponent(id)}#v=${encodeURIComponent(view)}`);
@@ -118,9 +131,9 @@
 					<div class="drift" class:run={live}>{#each [0, 1] as k (k)}<img src={bannerUrl(MOSAIC)} alt="" />{/each}</div>
 				{:else if back}
 					{#key back.poster}
-						<div class="fill" transition:fade={{ duration: still ? 0 : 900 }}>
+						<div class="fill" transition:fade={{ duration: still ? 0 : 900 }} onoutrostart={rest}>
 							<img src={bannerUrl(back.poster)} alt="" />
-							{#if back.video && urls[back.video]}<video src={urls[back.video]} muted loop playsinline disablepictureinpicture tabindex="-1" use:play={() => ({ live })}></video>{/if}
+							{#if back.video && urls[back.video]}<canvas width="840" height="360" use:paint={() => ({ live, src: urls[back.video!]! })}></canvas>{/if}
 						</div>
 					{/key}
 				{/if}
@@ -131,9 +144,9 @@
 			<div class="pic">
 				<a class="shot" href={href(item.model.id, shown.view)} data-sveltekit-reload data-tip={shown.text} aria-label="{item.e.title}: {shown.label}. Open in the workbench">
 					{#key shown.file.poster}
-						<div class="fill" transition:fade={{ duration: soft }}>
+						<div class="fill" transition:fade={{ duration: soft }} onoutrostart={rest}>
 							<img src={bannerUrl(shown.file.poster)} alt={shown.text} width="1120" height="840" decoding="async" />
-							{#if live || paused || over}{#if shown.file.video && urls[shown.file.video]}<video src={urls[shown.file.video]} muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true" use:play={() => ({ live, onperiod: period })}></video>{/if}{/if}
+							{#if !still && shown.file.video && urls[shown.file.video]}<video src={urls[shown.file.video]} muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true" use:play={() => ({ live, onperiod: period })}></video>{/if}
 						</div>
 					{/key}
 				</a>
@@ -182,10 +195,10 @@
 
 <style>
 	.banner { position: relative; margin: 8px 0 0; padding: 12px; border: 1px solid var(--line); background: var(--bg); overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: 12px; isolation: isolate; }
-	.fill, .fill img, .fill video, .shot { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.fill, .fill img, .fill video, .fill canvas, .shot { position: absolute; inset: 0; width: 100%; height: 100%; }
 	.back { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.13; }
-	.back.lines { opacity: 0.3; }
-	.back img, .back video { object-fit: cover; }
+	.back.lines { opacity: 0.28; }
+	.back img, .back canvas { object-fit: cover; }
 	.drift { position: absolute; top: 0; left: 0; height: 100%; display: flex; width: max-content; animation: drift 180s linear infinite paused; will-change: transform; }
 	.drift.run { animation-play-state: running; }
 	.drift img { height: 100%; width: auto; display: block; }
@@ -215,8 +228,9 @@
 	.vals dt { font-size: 11px; color: var(--ink-3); }
 	.chain { margin-top: 10px; }
 	.rest { margin-top: 8px; }
+	.rest > :global(dl:first-child) { grid-template-columns: 84px 1fr; }
 	.dim { color: var(--ink-3); }
-	.dim3 { display: inline-flex; align-items: center; gap: 5px; }
+	.dim3 { display: inline-flex; align-items: center; gap: 5px; vertical-align: top; }
 	.morebtn { display: none; }
 
 	.side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -240,12 +254,17 @@
 	@media (max-width: 760px) {
 		.banner { padding: 6px; margin-top: 4px; gap: 8px; }
 		.front { gap: 8px; }
-		.pic { aspect-ratio: 4 / 3; }
 		.which button { height: 32px; padding: 0 12px; }
 		.morebtn { display: block; width: 100%; height: 32px; color: var(--ink-2); }
 		.banner:not(.details) .rest { display: none; }
+		/* the facts of the models differ less in height, and what is left lies between their parts */
+		.info { align-items: stretch; }
+		.facts { display: flex; flex-direction: column; justify-content: space-between; }
+		.chain > :global(.ph) { display: flex; flex-wrap: wrap; column-gap: 6px; }
+		.chain :global(.k) { transform: none; }
 		.small { grid-template-columns: minmax(0, 1fr); }
 		.small img { display: none; }
 		.side { flex-wrap: wrap; }
 	}
+	@media (max-width: 560px) { .pic { aspect-ratio: 4 / 3; } .st { min-height: 54px; } }
 </style>

@@ -31,6 +31,13 @@
     },
     "potential": {
      "poster": "ln-block-two-strips-potential.webp",
+     "scale": {
+      "label": "Potential",
+      "unit": "",
+      "min": -1,
+      "max": 1,
+      "stops": "rgb(24, 28, 67) 0%, rgb(38, 50, 118) 6.25%, rgb(37, 72, 176) 12.5%, rgb(15, 106, 189) 18.75%, rgb(56, 136, 186) 25%, rgb(101, 162, 188) 31.25%, rgb(152, 186, 197) 37.5%, rgb(199, 210, 215) 43.75%, rgb(241, 236, 235) 50%, rgb(227, 201, 193) 56.25%, rgb(216, 164, 147) 62.5%, rgb(205, 127, 101) 68.75%, rgb(192, 90, 60) 75%, rgb(175, 48, 36) 81.25%, rgb(144, 16, 41) 87.5%, rgb(101, 15, 36) 93.75%, rgb(60, 9, 18) 100%"
+     },
      "video": "ln-block-two-strips-potential.mp4",
      "seconds": 3
     }

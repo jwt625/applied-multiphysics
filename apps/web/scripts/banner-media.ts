@@ -37,7 +37,9 @@ type Size = typeof FRONT | typeof BACK;
 
 const BG = '#0d0d0d';
 // the drawing alone; the bodies of a mesh background are black, so that only its lines show
-const CSS = `.gfx { position: fixed !important; inset: 0 !important; z-index: 2147483000 !important; }
+// (the view paints a clear colour a little darker than it is given: with #0f0f0f the file has the grey of the page)
+const CSS = `:root { --bg: #0f0f0f; }
+.gfx { position: fixed !important; inset: 0 !important; z-index: 2147483000 !important; }
 .gfx .stage { inset: 0 !important; background: ${BG} !important; }
 .gfx > :not(.stage) { visibility: hidden !important; }
 .gfx .stage svg, .gfx .stage .triad { display: none !important; }`;
@@ -135,10 +137,11 @@ const power = (p: Page, k: number, T0: number) => p.evaluate(([k, T0]) => {
 	(window as unknown as Win).__ampWorkbench.session.solution = { ...sol, fields: sol.fields.map((f) => { const { elementNodal: _e, ...g } = f; return { ...g, data: f.name === 'T' ? f.data.map((x) => T0 + k * (x - T0)) : f.data.map((x) => (f.name === 'V' || f.name === 'E' || f.name === 'J' ? q : k) * x) }; }) };
 }, [k, T0] as const);
 /** a real mode at the instant cos(phi) = c: every field goes with it. Given as a frequency solution: the view draws a mode with
- *  its largest value at 1, in each frame anew */
+ *  its largest value at 1, in each frame anew. The potential has no values inside a metal: in the mode drawn here (shorted
+ *  strips) the metal is at zero */
 const instant = (p: Page, c: number, step: number) => p.evaluate(([c, step]) => {
 	const { sol } = (window as unknown as Win).keep;
-	(window as unknown as Win).__ampWorkbench.session.solution = { ...sol, steps: { ...sol.steps!, kind: 'freq' }, fields: sol.fields.map((f) => { const { elementNodal: _e, ...g } = f; return (f.step ?? 0) === step ? { ...g, data: f.data.map((x) => c * x) } : f; }) };
+	(window as unknown as Win).__ampWorkbench.session.solution = { ...sol, steps: { ...sol.steps!, kind: 'freq' }, fields: sol.fields.map((f) => { const { elementNodal: _e, ...g } = f; return (f.step ?? 0) === step ? { ...g, data: f.data.map((x) => (f.name === 'V' && !Number.isFinite(x) ? 0 : c * x)) } : f; }) };
 }, [c, step] as const);
 /** largest value of the drawn field: |u|, or the size of a scalar on the drawn part */
 const size0 = (p: Page, name: string, step: number) => p.evaluate(([name, step]) => { const f = (window as unknown as Win).__ampWorkbench.session.solution.fields.find((x) => `${x.physics}.${x.name}` === name && (x.step ?? 0) === step)!; let m = 0; for (let i = 0; i < f.data.length; i += f.components) { const v = Math.hypot(...Array.from({ length: f.components }, (_, k) => f.data[i + k]!)); if (v > m) m = v; } return m; }, [name, step] as const);
@@ -224,16 +227,20 @@ async function capture(m: BannerModel, S: Shot, name: string, size: Size, lines 
 		const cb = await p.evaluate(() => { const t = document.querySelector<HTMLElement>('.gfx .cb')?.dataset.tip ?? '', b = document.querySelector<HTMLElement>('.gfx .cb .bar.h'); return { t, stops: b?.style.background ?? '' }; });
 		const r = /range (\S+) to (\S+)/.exec(cb.t);
 		if (!r) throw new Error('no colour scale');
-		scale = { label: S.scale, unit: S.unit!.replace('^2', '²'), min: Number(r[1]), max: Number(r[2]), stops: cb.stops.replace(/^linear-gradient\(to right,\s*|\)$/g, '') };
+		const mode = S.motion === 'period';
+		scale = { label: S.scale, unit: mode ? '' : S.unit!.replace('^2', '²'), min: mode ? -1 : Number(r[1]), max: mode ? 1 : Number(r[2]), stops: cb.stops.replace(/^linear-gradient\(to right,\s*|\)$/g, '') };
 	}
 	await p.close();
 	const made: Made = { poster: `${name}.webp`, ...(scale ? { scale } : {}) }, files: string[] = [];
 	for (let i = 0; i < n; i++) { const f = join(dir, `${String(i).padStart(3, '0')}.png`); await writeFile(f, shots[i <= n / 2 ? i : n - i]!); files.push(f); }
 	const ff = (...a: string[]) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a]);
-	await webp(shots[0]!, join(out, made.poster), size === BACK ? 0.6 : 0.84);
+	// lines behind text: none brighter than this grey, so that dense and sparse meshes are equally faint (contrast, DevLog-090)
+	const dim = lines ? `lutrgb=${['r', 'g', 'b'].map((c) => `${c}='min(val,90)'`).join(':')},` : '';
+	const first = lines ? execFileSync('ffmpeg', ['-v', 'error', '-i', files[0]!, '-vf', dim.slice(0, -1), '-frames:v', '1', '-c:v', 'png', '-f', 'image2pipe', '-'], { maxBuffer: 1 << 26 }) : shots[0]!;
+	await webp(first, join(out, made.poster), size === BACK ? 0.6 : 0.84);
 	if (n > 1) {
 		made.video = `${name}.mp4`; made.seconds = n / size.fps;
-		ff('-framerate', String(size.fps), '-i', join(dir, '%03d.png'), '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(size.crf), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', join(out, made.video));
+		ff('-framerate', String(size.fps), '-i', join(dir, '%03d.png'), '-vf', dim + 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(size.crf), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', join(out, made.video));
 	}
 	for (const f of files) await unlink(f);
 	await rmdir(dir);

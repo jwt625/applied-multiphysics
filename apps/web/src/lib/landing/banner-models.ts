@@ -24,7 +24,7 @@ export interface Shot {
 	mode?: number;
 	/** `period`: one period of the mode; `drive`: the voltage goes from zero to its full value and back; none: a still */
 	motion?: 'period' | 'drive';
-	/** name of the quantity on the colour scale; without it no scale is shown (a mode has no absolute size) */
+	/** name of the quantity on the colour scale; a mode has no absolute size: its scale goes from -1 to 1 */
 	scale?: string;
 }
 export interface BannerMedia {
@@ -48,9 +48,9 @@ export const BANNER_MODELS: readonly BannerModel[] = [
 		id: 'ln-block-two-strips',
 		media: [
 			{ key: 'mode', label: 'Motion', view: 'm:results~g:u_short', text: 'Coupled mode near 2.155 GHz with the strips shorted, one period. Colour: how far each point moves. The size of a mode is arbitrary; the movement is drawn large.',
-				shot: { study: 'shorted', data: 'sol_short', near: 2.155, expr: LN_U, unit: 'm', bend: { part: 0.028 }, motion: 'period', camera: { from: [-0.9, -0.92, 1], zoom: 3.1 } } },
-			{ key: 'potential', label: 'Potential', view: 'm:results~f:es.V~s:5', text: 'Electric potential of the same mode over one period, in the block and the air around it, cut open at half the depth. The two outlined openings are the metal strips. Yellow and violet: opposite signs; the size of a mode is arbitrary.',
-				shot: { study: 'shorted', data: 'sol_short', near: 2.155, expr: 'es.V', unit: 'V', map: 'viridis', motion: 'period', where: 'fy > 0.5', show: ['dom:ln', 'dom:a_gap', 'dom:a_below', 'dom:a_above', 'dom:a_left', 'dom:a_right', 'dom:a_back'], camera: { from: [-0.35, -1, 0.3], zoom: 5, at: [0.5, 0.5, 0.47] } } },
+				shot: { study: 'shorted', data: 'sol_short', near: 2.155, expr: LN_U, unit: 'm', bend: { part: 0.028 }, motion: 'period', camera: { from: [-0.9, -0.92, 1], zoom: 3.3, at: [0.5, 0.5, 0.48] } } },
+			{ key: 'potential', label: 'Potential', view: 'm:results~f:es.V~s:5', text: 'Electric potential of the same mode over one period, on the block cut open at half its length. The strips are at zero. Red and blue: opposite signs; the size of a mode is arbitrary, the scale is relative to the largest value.',
+				shot: { study: 'shorted', data: 'sol_short', near: 2.155, expr: 'es.V', unit: 'V', motion: 'period', scale: 'Potential', where: 'fy > 0.5', show: ['dom:ln', 'dom:strip_l', 'dom:strip_r'], camera: { from: [-0.45, -1, 0.55], zoom: 5, at: [0.5, 0.58, 0.45] } } },
 		],
 		values: [
 			{ of: { near: 2.155 }, study: 'shorted', label: 'Coupled mode, strips shorted', unit: 'GHz' },
@@ -94,7 +94,7 @@ export const BANNER_MODELS: readonly BannerModel[] = [
 			{ of: 'mech.g0_0_2', study: 'eig', label: 'Coupling rate g0/2π', unit: 'kHz', abs: true },
 		],
 		back: {
-			field: { study: 'eig', data: 'sol_eig', revolve: { field: 'opt.E_rphiz', step: 0, comp: 0, body: 'disk' }, motion: 'period', camera: { from: [0.62, -0.55, 0.62], zoom: 3.6 } },
+			field: { study: 'eig', data: 'sol_eig', revolve: { field: 'opt.E_rphiz', step: 0, comp: 0, body: 'disk' }, motion: 'period', camera: { from: [0.62, -0.55, 0.62], zoom: 3.3, at: [0.5, 0.5, 0.48] } },
 			mesh: { study: 'eig', data: 'sol_eig', mode: 6, bend: { part: 0.03 }, motion: 'period', camera: { from: [0, 0, 1], zoom: 7, at: [0.23, 0.5, 0.5] } },
 		},
 	},
