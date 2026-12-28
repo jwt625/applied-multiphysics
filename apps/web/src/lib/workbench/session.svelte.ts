@@ -845,34 +845,62 @@ export class Session {
 		const hs = conv.hFactors.filter((h) => h < 1);
 		const put = (st: Partial<AccState>) => { if (tok === this.accToken) this.acc = { status: 'running', levels: [...levels], next: null, conv, def, reason: '', doneAt: 0, startedAt, ...st }; };
 		if (conv.hFactors[0] !== 1) { put({ status: 'unavailable', reason: `${conv.hNote} does not start at 1` }); return; }
-		for (const h of hs) {
+		const text = this.model.text;
+		const why = await this.eachLevel({
+			hs, text, live: () => tok === this.accToken && this.same(spec, this.model.specHash),
 			// browser cap: the predicted DOF of a nested level (dof(1) / h^dim); the rib's h = 0.5 level (1.3M DOF) ended in
 			// a stack overflow inside em-modes on 2026-11-06 (DevLog-015 s.5), so larger levels are not attempted
-			const pred = levels[0]!.dof / h ** mesh0.dim;
-			if (pred > ACC_DOF_CAP) { put({ status: 'unavailable', reason: `level h ${h}: predicted ${(pred / 1e6).toPrecision(2)}M DOF exceeds the browser cap of ${ACC_DOF_CAP / 1e6}M DOF` }); return; }
-			put({ next: h });
-			const text = this.model.text;
-			const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
-			this.accEngine ??= new EngineClient();
-			let lm: { mesh: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string } | null = null;
-			const t0 = performance.now();
-			const o = await this.accEngine.run(text, { meshScale: h, ...kase }, { mesh: (mesh, q, ms, src) => { lm = { mesh, q, ms, src }; } });
-			if (tok !== this.accToken || !this.same(spec, this.model.specHash)) return;
-			if (o.kind !== 'result' || !lm) { put({ status: 'unavailable', reason: o.kind === 'error' ? `level h ${h}: ${o.message}` : o.kind === 'unavailable' ? `level h ${h}: ${o.reasons.join('; ')}` : `level h ${h}: ${o.kind}` }); return; }
-			const L = lm as { mesh: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string };
-			// show the finer real solution (same spec, nested mesh)
-			this.setMesh(L.mesh, L.q, L.ms, L.src, t0, spec, h);
-			this.solution = o.solution;
-			this.solutionSpec = spec;
-			this.solutionCoarse = false;
-			this.solutionLevel = h;
-			levels.push(await rec(h, o.solution, L.mesh, o.ms));
-			if (tok !== this.accToken) return;
-			appLog.info(`accuracy: level h ${h}: ${o.solution.stats.dof} DOF in ${fmtMs(o.ms)}`);
-		}
+			start: (h) => {
+				const pred = levels[0]!.dof / h ** mesh0.dim;
+				if (pred > ACC_DOF_CAP) return `predicted ${(pred / 1e6).toPrecision(2)}M DOF exceeds the browser cap of ${ACC_DOF_CAP / 1e6}M DOF`;
+				put({ next: h });
+				return '';
+			},
+			got: async (h, L, ms, t0) => {
+				// show the finer real solution (same spec, nested mesh)
+				this.setMesh(L.mesh, L.q, L.ms, L.src, t0, spec, h);
+				this.solution = L.solution;
+				this.solutionSpec = spec;
+				this.solutionCoarse = false;
+				this.solutionLevel = h;
+				levels.push(await rec(h, L.solution, L.mesh, ms));
+				if (tok === this.accToken) appLog.info(`accuracy: level h ${h}: ${L.solution.stats.dof} DOF in ${fmtMs(ms)}`);
+			}
+		});
+		if (why === null || tok !== this.accToken) return;
+		if (why) { put({ status: 'unavailable', reason: why }); return; }
 		this.accEngine?.dispose();
 		this.accEngine = null;
 		put({ status: 'done', doneAt: performance.now() });
+	}
+
+	/**
+	 * Solve the same study on finer nested meshes, one after the other in a second worker (Play accuracy, mesh study).
+	 * `start` may refuse a level with a reason. Returns '' at the end, the reason a level is missing, or null when the
+	 * sequence is no longer wanted.
+	 */
+	private async eachLevel(o: {
+		hs: readonly number[]; text: string; studyId?: string; live: () => boolean; start: (h: number) => string;
+		progress?: (h: number, stage: string, msg: string | undefined) => void;
+		got: (h: number, L: { mesh: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string; solution: Solution }, ms: number, t0: number) => Promise<void>;
+	}): Promise<string | null> {
+		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
+		for (const h of o.hs) {
+			const no = o.start(h);
+			if (no) return `level h ${h}: ${no}`;
+			this.accEngine ??= new EngineClient();
+			let lm: { mesh: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string } | null = null;
+			const t0 = performance.now();
+			const r = await this.accEngine.run(o.text, { meshScale: h, ...kase, ...(o.studyId !== undefined ? { studyId: o.studyId } : {}) }, {
+				mesh: (mesh, q, ms, src) => { lm = { mesh, q, ms, src }; },
+				...(o.progress ? { progress: (st: string, _f: number, msg: string | undefined) => o.progress!(h, st, msg) } : {})
+			});
+			if (!o.live()) return null;
+			if (r.kind !== 'result' || !lm) return r.kind === 'error' ? `level h ${h}: ${r.message}` : r.kind === 'unavailable' ? `level h ${h}: ${r.reasons.join('; ')}` : `level h ${h}: ${r.kind}`;
+			await o.got(h, { ...(lm as { mesh: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string }), solution: r.solution }, r.ms, t0);
+			if (!o.live()) return null;
+		}
+		return '';
 	}
 
 	cancel() {
