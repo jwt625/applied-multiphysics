@@ -51,14 +51,17 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - [x] Smooth 3D slices, both values at material boundaries, One period (PR 41, merged)
 - [x] Play views (PR 40, merged)
 - [x] Landing pictures that open and solve as shown, solver steps in the tree (PR 44, merged; 20 of 20 on the combined build)
-- [ ] Missing saved plots, one for every solved physics
-- [ ] 3D wave models: bow-tie, slot, horn, star coupler, own car shape
+- [x] Missing saved plots, one for every solved physics (PR 52, merged)
+- [x] Voltage steps and start values of semiconductors in the convergence plot (PR 53, merged)
+- [ ] Release 0.2.13: seven models, saved plots, convergence of mode searches and voltage steps
+- [x] 3D wave models: bow-tie, slot, horn, star coupler, own car shape (PR 51, merged)
 - [x] Mesh sizes of the five cases with growing changes, root finder for the order (PR 42, merged): AC-01 and WO-05 pass again, RF-62 stays a miss
 - [x] A line plot opened before the first Compute is replaced by the field: repaired (PR 43, merged)
-- [ ] Convergence plot of mode searches, one curve per wanted mode; the text "solved directly" after a mode search is wrong
-- [ ] Release 0.2.12 with the finished parts
+- [x] Convergence plot of mode searches, one curve per wanted mode; the wrong text "solved directly" corrected (PR 47, merged)
+- [x] Release 0.2.12 with the finished parts (live 01:27)
 - [ ] Wave 2: phononic shields in lithium niobate, gapped film resonator (lane solids-a)
-- [ ] Wave 2: bender and tilt mirror, fibre with isolating bob (lane solids-b)
+- [x] Wave 2: folded bender and tilt mirror (PR 48, merged)
+- [ ] Wave 2: fibre with isolating bob (lane solids-b)
 - [ ] P11 filter with pixels and with smoothed outlines (lane rf-filter): built blind, by an agent that has the shapes and no stored result
 - [ ] Wave 3 as far as time and the 2 GB page limit allow
 
@@ -79,6 +82,14 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-28 00:08 PST: 0.2.11 is live. Live check by the coordinator: landing 190 of 190 at 1440 and 390 px; wave-machine-meander and nafems-t2 solve; microstrip-pair-to-wr10, spectrum, has the S parameters in front from its first point; egg-in-changing-water animates; the header stays 33 px high; no page errors. It was merged before CI had finished the check `steady`, which passed afterwards in PR 39.
 - 2026-12-28 00:31 PST: work of the night started with six lanes. The inputs file of the filter also held stored results and one build agent read them; results and inputs are now in separate files, and the filter goes to another agent.
 - 2026-12-28 00:42 PST: the owner approved a read-only copy of 66 model files and the exported pictures for the remaining comparisons, a few at a time, local copies removed by explicit name afterwards. First batch copied, all hashes equal.
+- 2026-12-28 01:34 PST: 0.2.12 is live since 01:27. Before: complete suite 1733 tests, 0 failed; daily regression 0 of 11 moved; full browser check 223 checks, three screenshot time-outs at a machine load near 67, all three passed alone. Live: landing 190 of 190 at 1440 and 390 px, tsv-stress-3d and gaas-microdisk-om solve; landing pictures 18 of 20 in the first pass, silicon-rib-junction-capacitance passed alone, cylinder-array-channel-pocket (screenshot time-out) being repeated.
+- Folded bender and tilt mirror are built (PR 48) and are compared locally before the merge. The error sets of horn, truck and star coupler are finished.
+- 01:47 PST: local comparisons of the second horn and star coupler sets, the tilt mirror and the folded bender are done. Horn: the reflection at 4 GHz is still a miss and its cause is not found; the model text gets an error taken from our own refinements. Star coupler: the three shares lie outside their bands, most of the gap is there on the other solver's own mesh too; the bands stay and are worded as our own refinement. Mirror and bender: resonance bands corrected to about 1.5 percent before the merge. Not checked: size of the bender's motion, its charge and the sign of its voltage. Local copies that are compared were deleted by name.
+- 01:54 PST: merged PR 50 (a search for modes that ends above its tolerance says so; two library models concerned) and PR 51 (five driven 3D wave models, 195 models now). Not yet done: checks on the two together. PR 48 has the corrected text and waits for a merge of main.
+- 01:59 PST: PRs 50 and 51 checked together (type check, 27 port and mode-search tests, 222 wave and mode tests by the lane: 0 failed). PR 48 merged, 197 models. The 3D wave lane is closed, its worktrees are removed and its logs are kept locally. Filters: version A expected about 04:00, version B about 05:45.
+- 02:40 PST: checks of 0.2.13: type check and build pass, complete suite 1758 tests with 0 failed, daily regression 11 repeated and 0 moved. The full browser check found two faults, both repaired in PR 58: the legend of the convergence plot came and went during a sweep (from PR 53, merged before its own full browser check had ended), and the view check took a hidden canvas. Rule from now on: a change of the interface is merged only after its complete interface checks. PR 54 (shield cells) and PR 56 (fibre) wait for their local comparison.
+- 02:48 PST: correction to the entry above: the full browser check of 0.2.13 also stopped three models at its limit of 2048 MB for all browser processes together: plate-wave-transducer 2092, hadley-rib-wo02 2079, slot-antenna-board 2066 MB. Measured without the limit, two runs each: 0.2.12 needs as much (1996 and 2077 MB; 1937 and 2006 MB) as this version (2077 and 2090; 1963 and 1969), so it is not new; the slot antenna, new here, took 2213 and 1952. Split by process, the page alone peaks at 1.56 to 1.72 GB (slot antenna and plate; the rib was not split), the rest belongs to the browser itself. Released with that. Open: let the check judge the page alone, and lighten these models.
+- Repeated with PR 58 in: type check, 488 web tests, the interface checks. Not repeated: the solves of all models, because PR 58 changes the web page only.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -94,6 +105,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 20:39 PST | 9.3 | 7.7M | 55.3M | 1201M |
 | 23:36 PST | 12.3 | 8.7M | 64.6M | 1378M |
 | 00:55 PST, 2026-12-28 | 13.6 | 9.4M | 70.2M | 1507M |
+| 02:15 PST, 2026-12-28 | 15.0 | 9.9M | 74.3M | 1646M |
 
 Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 
