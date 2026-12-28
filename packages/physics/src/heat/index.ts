@@ -16,6 +16,7 @@ import { assembleCells, assembleFacets, cellOrder, facetSlots, restrict, SpdSolv
 import { gatherX, facetJac } from '../common/lagrange.ts';
 import { makeSolution, StageTimer, checkAbort, scalar, TELL_MS } from '../common/solution.ts';
 import { attachMesh } from '../common/solution.ts';
+import { CHANGE_T, LOAD_RESIDUAL, recorder, track } from '../common/convergence.ts';
 import { bcsOf, cellProps, q as qty, physicsNode } from '../common/ctx.ts';
 import { compileField, dependsOnTime, evalField, spaceOf, type FieldFn, type FieldValue } from '../common/field.ts';
 import { assembleInlet, assembleKernel, checkFlow, facetKey, KernelSolver, type ConductivityLaw, type FlowSides, type HeatFlow, type Kernel } from './general.ts';
@@ -275,6 +276,7 @@ function solveStep(m: Mesh, S: Sys, c: Cache, kind: 'cholesky' | 'amg-pcg', T: F
   let fn = 0; for (let i = 0; i < n; i++) if (!S.fixed[i]) fn += rhs[i]! ** 2;
   fn = Math.sqrt(fn);
   let it = 0, done = !nonlinear, last = Infinity;
+  const tc = nonlinear ? track('nonlinear', ...CHANGE_T)?.begin(tol) : null, tr = nonlinear && fn > 0 ? track('nonlinear', ...LOAD_RESIDUAL)?.begin(tol) : null;
   for (; it < (nonlinear ? maxIt : 1); it++) {
     for (let z = 0; z < pat.nnz; z++) A[z] = S.K[z]! + (a && S.M ? a * S.M[z]! : 0);
     r.fill(0);
@@ -291,6 +293,7 @@ function solveStep(m: Mesh, S: Sys, c: Cache, kind: 'cholesky' | 'amg-pcg', T: F
     const b = new Float64Array(R.pat.n);
     let rn = 0;
     for (let i = 0; i < n; i++) if (!S.fixed[i]) { b[R.map[i]!] = tmp[i]!; rn += tmp[i]! ** 2; }
+    tr?.push(Math.sqrt(rn) / Math.max(fn, 1e-300));
     if (nonlinear && it > 0 && Math.sqrt(rn) <= tol * Math.max(fn, 1e-300)) { done = true; break; }
     if (!c.s || nonlinear || c.a !== a) {
       const vals = new Float64Array(R.pat.nnz);
@@ -303,9 +306,11 @@ function solveStep(m: Mesh, S: Sys, c: Cache, kind: 'cholesky' | 'amg-pcg', T: F
     let dmax = 0, tmax = 0;
     for (let i = 0; i < n; i++) if (!S.fixed[i]) { const d = dT[R.map[i]!]!; T[i]! += d; dmax = Math.max(dmax, Math.abs(d)); tmax = Math.max(tmax, Math.abs(T[i]!)); }
     last = dmax / Math.max(tmax, 1e-300);
+    tc?.push(last);
     if (nonlinear && dmax <= tol * tmax) { it++; done = true; break; }
   }
   // a last change at round-off level counts as converged; anything else is no result
+  tc?.end(done || last <= Math.max(tol, 1e-9)); tr?.end(done || last <= Math.max(tol, 1e-9));
   if (!done && !(last <= Math.max(tol, 1e-9))) throw new Error(`heat: ${steady ? 'the stationary solve' : `the time step to t = ${Number(t.toPrecision(6))} s`} with surface radiation did not converge in ${maxIt} iterations (last relative change ${last.toExponential(2)}). No result is given. ${steady ? 'Lower the load, or approach the state with a time study' : 'Use smaller time steps'}`);
   return it;
 }
@@ -477,10 +482,12 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     push(0, tr.t0); record(tr.t0);
     const Tstart = p.balance ? T.slice() : null;
     let Fprev = S.F(tr.t0), told = -Infinity;
+    const rec = recorder(), steps = track('time', 'Time step', 'reciprocal of the time step', '1/s')?.begin(undefined, '');
     for (let s = 1; s <= nSteps; s++) {
       checkAbort(p.signal);
       if (p.progress && performance.now() - told > TELL_MS) { told = performance.now(); p.progress('solve', (s - 1) / nSteps, `time step ${s} of ${nSteps}`, { of: nSteps }); }
       const t = grid ? grid[s]! : tr.t0 + s * tr.dt, dt = grid ? t - grid[s - 1]! : tr.dt;
+      if (rec) { rec.at = `t = ${Number(t.toPrecision(4))} s`; steps?.push(1 / dt); }
       const Told = p.balance && method === 'crank-nicolson' ? T.slice() : null;
       const Ft = S.F(t);
       const rhs = new Float64Array(n);
@@ -522,6 +529,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
       Fprev = Ft;
       push(s, t);
     }
+    steps?.end(true); if (rec) rec.at = '';
     times = Float64Array.from(out);
     if (Tstart) {
       const d = new Float64Array(n); mulAdd(S.pat, S.M, T, 1, d); mulAdd(S.pat, S.M, Tstart, -1, d); energyStored = sumOf(d);

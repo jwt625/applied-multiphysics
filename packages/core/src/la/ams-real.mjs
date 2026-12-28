@@ -231,7 +231,7 @@ export function leadingBlock(pat, val, nc) {
  * CSR kernels (la/wasm/csr.mjs, bitwise identical), which copy `val` on first use per value array: values must not be
  * changed in place afterwards (the same holds for the matrices given to buildAMSReal / buildPMGReal).
  */
-export function pcgCsr(pat, val, precond, b, x, { rtol = 1e-10, maxIter = 1000 } = {}) {
+export function pcgCsr(pat, val, precond, b, x, { rtol = 1e-10, maxIter = 1000, onIter = null } = {}) {
   const n = pat.n;
   const r = new Float64Array(n), z = new Float64Array(n), p = new Float64Array(n), q = new Float64Array(n);
   spmvSq(pat, val, x, q);
@@ -267,6 +267,7 @@ export function pcgCsr(pat, val, precond, b, x, { rtol = 1e-10, maxIter = 1000 }
       rn += r[i] * r[i];
     }
     rn = Math.sqrt(rn);
+    onIter?.(it, rn / bn);
     if (rn <= rtol * bn) break;
     precond(r, z);
     let rz2 = 0;

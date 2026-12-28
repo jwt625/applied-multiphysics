@@ -14,6 +14,7 @@ import { gmres } from '@amp/core/la/krylov';
 import { tetMatricesP } from '@amp/core/fem/hcurl';
 import { buildSpace } from '@amp/core/fem/space';
 import { restrict, type Csr } from '../common/scalar.ts';
+import { RESIDUAL, track } from '../common/convergence.ts';
 import { tetGrads } from './index.ts';
 import { toHcurlMesh, type HcurlMesh } from './base.ts';
 import { cellDissection } from './order.ts';
@@ -239,7 +240,9 @@ export class DrivenSolver {
       const p = V.map((v, m): Cx => { let r = 0, i = 0; for (const q of sparse[m]!) { r += v.re[q]! * xr[q]! - v.im[q]! * xi[q]!; i += v.re[q]! * xi[q]! + v.im[q]! * xr[q]!; } return [r, i]; });
       V.forEach((v, m) => { let c: Cx = [0, 0]; for (let l = 0; l < V.length; l++) { const z = cmul(K[m]![l]!, p[l]!); c = [c[0] + z[0], c[1] + z[1]]; } if (c[0] === 0 && c[1] === 0) return; for (const q of sparse[m]!) { yr[q]! += c[0] * v.re[q]! - c[1] * v.im[q]!; yi[q]! += c[0] * v.im[q]! + c[1] * v.re[q]!; } });
     };
-    const r = gmres(op, (br, bi, zr, zi) => two.apply(br, bi, zr, zi), b.re, b.im, { rtol: 1e-6, maxIter: 400, restart: 50 });
+    const tr = track('linear', 'GMRES', RESIDUAL)?.begin(1e-6);
+    const r = gmres(op, (br, bi, zr, zi) => two.apply(br, bi, zr, zi), b.re, b.im, { rtol: 1e-6, maxIter: 400, restart: 50, onIter: tr ? (_, e) => tr.push(e) : null });
+    tr?.end(r.converged);
     this.iterations = Math.max(this.iterations, r.iterations); this.residual = Math.max(this.residual, r.relres);
     if (!r.converged) throw new Error(`emw: the iterative solver stopped at a relative residual of ${r.relres.toExponential(1)} after ${r.iterations} steps. ${this.coarse ? `The cells are too large for the wave: ${this.coarse}. Use smaller ones there` : `Very flat or thin cells are the usual reason (the flattest is ${this.flattest().toPrecision(1)} times as high as wide)`}, or set solver: direct if the memory allows`);
     return { re: r.re, im: r.im };
