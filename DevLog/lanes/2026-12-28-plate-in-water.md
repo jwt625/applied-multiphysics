@@ -51,3 +51,5 @@ A free lithium niobate plate of 1 x 1 x 0.3 um with two aluminium strips in wate
 - Box against ball: a ball of 2 um with the open sphere gives an open voltage 0.5 % larger and turned by 3 degrees at 2.37 GHz, with cells of similar size (52,710 and 40,972 unknowns).
 - Named in the model: the field in the water and the slit is left out, the water absorbs nothing.
 - Cells with fewer unknowns (28,000, thinner water or layers) bring the note that the layers may not stand for an open body (0.2 % change of the pressure with 10 % stronger layers); the default does not.
+
+**09:02 PST: checks of the model.** Plot check, 12 interface checks and the model in the browser at 1440 and 390 px pass. In the complete run one web test failed: it asks for the reason why a picture of a moving solid is drawn flat; the reasons for the two pressure pictures and the potential are now in it. The complete run is repeated after this change; its result is in the pull request.
