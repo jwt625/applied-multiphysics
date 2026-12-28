@@ -1,0 +1,147 @@
+# Microwave cavity without a seam: two rows of blind holes, drilled into one block of metal from above and from below, overlap in the middle. Sizes are the
+# author's own design. Half of the cavity, y > 0; the plane through all the holes is a metal wall, since the electric field of the lowest waves crosses it.
+# Checks (own runs 2026-12-28): the sharp rims where the holes open into the cavity decide. With ever smaller cells the five frequencies tend to 9.956, 11.571,
+# 13.851, 16.519 and 18.93 GHz; the cells of this file give values that are 0.04 to 0.12 % higher. With holes that reach 8 mm beyond the cavity instead of
+# 15 mm the first frequency changes by 0.0002 %. Along a hole the field of the first wave falls as exp(-0.76 z/mm); the slowest wave of a round guide of this width falls as exp(-0.745 z/mm).
+schema: amp-spec/0
+id: drilled-cavity
+title: Microwave cavity made by drilling
+description: "A microwave cavity without a seam, cut from one block with a drill only. Seven blind holes come from above and seven from below, set between each other; where the two rows overlap, a cavity of 44 x 5 x 15 mm remains. The holes stay open, yet no wave of the cavity leaves through them: below 37 GHz a hole of 4.76 mm is too narrow, and the field in it falls to a half within a millimetre. The five lowest waves lie at 10.0, 11.6, 13.9, 16.5 and 18.9 GHz."
+params:
+  d: {value: 4.76, unit: mm, range: [4, 5.5], description: "diameter of the drill"}
+  a_h: {value: 6.03, unit: mm, description: "distance between the holes of one row"}
+  l_h: {value: 15, unit: mm, range: [8, 30], description: "length of the holes beyond the cavity"}
+  lz: {value: 15, unit: mm, range: [6, 30], description: "height over which both rows overlap"}
+  h: {value: 2.4, unit: mm, description: "largest cell in the plane"}
+  h_z: {value: 3, unit: mm, description: "height of the cells in the cavity"}
+  h_r: {value: 0.8, unit: mm, description: "height of the cells where the holes open into the cavity"}
+geometry:
+  dim: 3
+  features:
+    - {id: u0, type: circle, settings: {center: ["0*a_h", 0 mm], radius: d/2}}
+    - {id: u1, type: circle, settings: {center: ["1*a_h", 0 mm], radius: d/2}}
+    - {id: u2, type: circle, settings: {center: ["2*a_h", 0 mm], radius: d/2}}
+    - {id: u3, type: circle, settings: {center: ["3*a_h", 0 mm], radius: d/2}}
+    - {id: u4, type: circle, settings: {center: ["4*a_h", 0 mm], radius: d/2}}
+    - {id: u5, type: circle, settings: {center: ["5*a_h", 0 mm], radius: d/2}}
+    - {id: u6, type: circle, settings: {center: ["6*a_h", 0 mm], radius: d/2}}
+    - {id: d0, type: circle, settings: {center: ["0.5*a_h", 0 mm], radius: d/2}}
+    - {id: d1, type: circle, settings: {center: ["1.5*a_h", 0 mm], radius: d/2}}
+    - {id: d2, type: circle, settings: {center: ["2.5*a_h", 0 mm], radius: d/2}}
+    - {id: d3, type: circle, settings: {center: ["3.5*a_h", 0 mm], radius: d/2}}
+    - {id: d4, type: circle, settings: {center: ["4.5*a_h", 0 mm], radius: d/2}}
+    - {id: d5, type: circle, settings: {center: ["5.5*a_h", 0 mm], radius: d/2}}
+    - {id: d6, type: circle, settings: {center: ["6.5*a_h", 0 mm], radius: d/2}}
+    - {id: half, type: rect, settings: {size: [80 mm, 10 mm], center: [20 mm, 5 mm]}}
+    - {id: allu, type: union, settings: {inputs: [u0, u1, u2, u3, u4, u5, u6]}}
+    - {id: alld, type: union, settings: {inputs: [d0, d1, d2, d3, d4, d5, d6]}}
+    - {id: both, type: union, settings: {inputs: [u0, u1, u2, u3, u4, u5, u6, d0, d1, d2, d3, d4, d5, d6]}}
+    - {id: top, type: intersection, settings: {inputs: [allu, half]}}
+    - {id: low, type: intersection, settings: {inputs: [alld, half]}}
+    - {id: mid, type: intersection, settings: {inputs: [both, half]}}
+    - id: s
+      type: extrude
+      settings:
+        z0: "-lz/2 - l_h"
+        layers:
+          - {id: b3, thickness: "l_h - 5.5[mm]", sketch: [low], dz: "2*h_z"}
+          - {id: b2, thickness: "4.7[mm]", sketch: [low], dz: "0.6*h_z"}
+          - {id: b1, thickness: "0.8[mm]", sketch: [low], dz: "h_r"}
+          - {id: c1, thickness: "0.8[mm]", sketch: [mid], dz: "h_r"}
+          - {id: c2, thickness: "lz - 1.6[mm]", sketch: [mid], dz: "h_z"}
+          - {id: c3, thickness: "0.8[mm]", sketch: [mid], dz: "h_r"}
+          - {id: t1, thickness: "0.8[mm]", sketch: [top], dz: "h_r"}
+          - {id: t2, thickness: "4.7[mm]", sketch: [top], dz: "0.6*h_z"}
+          - {id: t3, thickness: "l_h - 5.5[mm]", sketch: [top], dz: "2*h_z"}
+materials:
+  - {id: vac, label: "Vacuum", override: {eps_r: 1, mu_r: 1}, select: ['dom:s']}
+physics:
+  - id: w
+    type: emw
+    select: ['dom:s']
+    bcs:
+      - {id: metal, type: pec, label: "Wall of the holes", select: ['bnd:u0.edge', 'bnd:u1.edge', 'bnd:u2.edge', 'bnd:u3.edge', 'bnd:u4.edge', 'bnd:u5.edge', 'bnd:u6.edge', 'bnd:d0.edge', 'bnd:d1.edge', 'bnd:d2.edge', 'bnd:d3.edge', 'bnd:d4.edge', 'bnd:d5.edge', 'bnd:d6.edge', 'bnd:low.b3.bottom', 'bnd:top.t3.top', 'bnd:mid.c1.bottom#1', 'bnd:mid.c3.top#1']}
+      - {id: plane, type: pec, label: "Mirror plane through the holes", select: ['bnd:half.bottom']}
+mesh: {size: {hmax: h, grading: 0.4}}
+studies:
+  - {id: modes, type: eigen, physics: [w], settings: {nModes: 5}}
+views:
+  geometry: {camera: {from: [0.45, -1.6, 0.5]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+    - {id: hole, type: cutline, data: sol, from: ["3*a_h", 0.01 mm, 0 mm], to: ["3*a_h", 0.01 mm, "lz/2 + l_h"], n: 200}
+  evaluations:
+    - id: ev_f
+      data: sol
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: w.f_0, unit: GHz, label: "first wave"}
+        - {id: f_1, type: global, expr: w.f_1, unit: GHz, label: "second wave"}
+        - {id: f_2, type: global, expr: w.f_2, unit: GHz, label: "third wave"}
+        - {id: f_3, type: global, expr: w.f_3, unit: GHz, label: "fourth wave"}
+        - {id: f_4, type: global, expr: w.f_4, unit: GHz, label: "fifth wave"}
+  tables:
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: wave_3
+      type: plot3d
+      label: "Electric field of the third wave, cut through the holes"
+      data: sol
+      steps: 2
+      view: {camera: {from: [0.45, -1.6, 0.5]}}
+      items:
+        - {id: wave_3_s, type: surface, expr: w.E_nodal.y, unit: V/m, colormap: balance, range: {rule: manual, min: -1600 V/m, max: 1600 V/m}}
+    - id: wave_1
+      type: plot3d
+      label: "Electric field of the first wave, cut through the holes"
+      data: sol
+      steps: 0
+      view: {camera: {from: [0.45, -1.6, 0.5]}}
+      items:
+        - {id: wave_1_s, type: surface, expr: w.E_nodal.y, unit: V/m, colormap: balance, range: {rule: manual, min: -1600 V/m, max: 1600 V/m}}
+    - id: wave_2
+      type: plot3d
+      label: "Electric field of the second wave, cut through the holes"
+      data: sol
+      steps: 1
+      view: {camera: {from: [0.45, -1.6, 0.5]}}
+      items:
+        - {id: wave_2_s, type: surface, expr: w.E_nodal.y, unit: V/m, colormap: balance, range: {rule: manual, min: -1600 V/m, max: 1600 V/m}}
+    - id: wave_4
+      type: plot3d
+      label: "Electric field of the fourth wave, cut through the holes"
+      data: sol
+      steps: 3
+      view: {camera: {from: [0.45, -1.6, 0.5]}}
+      items:
+        - {id: wave_4_s, type: surface, expr: w.E_nodal.y, unit: V/m, colormap: balance, range: {rule: manual, min: -1600 V/m, max: 1600 V/m}}
+    - id: wave_5
+      type: plot3d
+      label: "Electric field of the fifth wave, cut through the holes"
+      data: sol
+      steps: 4
+      view: {camera: {from: [0.45, -1.6, 0.5]}}
+      items:
+        - {id: wave_5_s, type: surface, expr: w.E_nodal.y, unit: V/m, colormap: balance, range: {rule: manual, min: -1600 V/m, max: 1600 V/m}}
+    - id: decay
+      type: plot1d
+      label: "Field of the first wave from the middle of the cavity up a hole"
+      items:
+        - {id: decay_l, type: linegraph, data: hole, steps: 0, x: z, expr: abs(w.E_nodal.y), unit: V/m, label: "axis of the fourth hole"}
+provenance:
+  values:
+    params.d: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.a_h: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.l_h: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.lz: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_z: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_r: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.vac.override.eps_r: {basis: user, date: 2026-12-28, note: "empty cavity: vacuum"}
+    materials.vac.override.mu_r: {basis: user, date: 2026-12-28, note: "empty cavity: vacuum"}
+assumptions:
+  - {text: "Metal without loss", paths: [physics.w.bcs]}
+  - {text: "The holes end flat; a real drill leaves a cone. Their ends hardly feel the field", paths: [geometry]}
+  - {text: "The edges where two holes meet are sharp", paths: [geometry]}
+missing: []
