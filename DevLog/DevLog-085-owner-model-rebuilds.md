@@ -50,7 +50,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 
 - [x] Smooth 3D slices, both values at material boundaries, One period (PR 41, merged)
 - [x] Play views (PR 40, merged)
-- [ ] Landing pictures that open and solve as shown, solver steps in the tree, missing saved plots
+- [x] Landing pictures that open and solve as shown, solver steps in the tree (PR 44, merged; 20 of 20 on the combined build)
+- [ ] Missing saved plots, one for every solved physics
 - [ ] 3D wave models: bow-tie, slot, horn, star coupler, own car shape
 - [x] Mesh sizes of the five cases with growing changes, root finder for the order (PR 42, merged): AC-01 and WO-05 pass again, RF-62 stays a miss
 - [x] A line plot opened before the first Compute is replaced by the field: repaired (PR 43, merged)
@@ -92,6 +93,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 19:27 PST | 8.1 | 7.0M | 50.8M | 1067M |
 | 20:39 PST | 9.3 | 7.7M | 55.3M | 1201M |
 | 23:36 PST | 12.3 | 8.7M | 64.6M | 1378M |
+| 00:55 PST, 2026-12-28 | 13.6 | 9.4M | 70.2M | 1507M |
 
 Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 
