@@ -47,3 +47,7 @@ Lane started 2026-12-28 13:41 PST. Follows `2026-12-28-ln-mirror-cell.md`.
 
 - Search among vibrations: many are near the middle with seven cells but spread with nine (such as 2.16 GHz, m = 0); the one at 2.77 GHz, m = 1, keeps 96 % of its motion in the three middle cells in both.
 - Drawing: two turned copies are now drawn from values evaluated in the copy. The fast way for rows of cells refused x and y components and moved the copy of a wave that changes sign the wrong way.
+
+### 2026-12-28 14:52 PST, half a body without an electrode
+- Per connected dielectric the ties are joined with their signs (`holdPotentials`). A body that the cut ties to its own negative has no free constant and is not held. Two pieces tied to each other are free by one constant, with opposite signs when the tie has them; the mean is taken with these signs.
+- Test, both classes against the whole body, frequencies within 1e-7 and the largest potential of single modes within 1e-5: material on the axis, a hole there, and two pieces that the cut ties to each other. With the signs left out the test fails.

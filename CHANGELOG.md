@@ -3,6 +3,12 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New model: a hanging lithium niobate beam of seven cells that get shorter towards the middle, with one wave of light and one vibration held there. Half the beam is solved, the pictures show all of it.
+- Fixed: the turned copy of half a body shows x and y components, and moves the right way for waves that change sign with the half turn.
+- Vibrations of half a piezoelectric body are solved without an electrode too. The potential is held only where a constant is free.
+
 ## 0.2.20 - 2026-12-28
 
 Six new models: a heated lithium niobate plate on thin tethers, aluminium strips on sapphire, a lithium niobate drum, a beam with a crystal turned over in half of each period, a gripper cut from one sheet, and a sapphire lens for sound in water. Half a body can now stand for the whole when a half turn maps it onto itself, and the material library has values for sapphire and the heat capacity of lithium niobate.
