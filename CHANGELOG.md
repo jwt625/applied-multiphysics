@@ -3,6 +3,12 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Slices are drawn on mirrored, repeated and revolved bodies too, and move with the field.
+- Fixed: a plot of a table over a sweep showed a single point after the study was solved once. It now says that the sweep is not solved, with the button that solves it.
+- Finer cells for the slanted, coated guide end: the power that leaves at the right and the top is now 2 % below its value with ever smaller cells, before 4 %. Its sweep has 7 thicknesses of the coating instead of 9.
+
 ## 0.2.18 - 2026-12-28
 
 Seven new models: a chaotic microwave billiard, two unlike silicon guides that exchange light, a flat microwave guide crossed by a tube, a coaxial line into a round flat guide, a slanted and coated guide end, three wires in a tube, and one cell of a lithium niobate beam with its bands of light and of vibrations. Examples with a sweep now open at the values that the model states.
