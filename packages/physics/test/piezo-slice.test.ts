@@ -85,3 +85,34 @@ test('refused with a sentence: uniform in 2D, with a wavevector along it, where 
   await assert.rejects(async () => runStudy(await prepareRun(step as unknown as Record<string, unknown>)), /periodic/);
   assert.match(studyReadiness(cell({ mode: 'uniform', euler: FULL, bare: true, study: { type: 'eigen', settings: { nModes: 2, shift: q(1, 'GHz') } } }), 'st').reasons.join(), /uniform: true is solved in frequency studies/);
 });
+
+/**
+ * Film cut normal to crystal x between two electrodes across its length, held along x and z there: nothing varies along
+ * the film. The field E along crystal y makes the stress -e22 E through the thickness t (material row e2: -e22, e22, 0, e15),
+ * which drives u = A sin(k y) with C11 k A cos(k t / 2) = -e22 E, k = omega sqrt(rho / C11). Admittance per width and per
+ * length L between the electrodes: Y = i omega t / L (eps11 + e22^2 / C11 tan(k t / 2) / (k t / 2)); losses in C11 only.
+ */
+test('film driven by a field along it: thickness resonance against the closed form', async () => {
+  const C11 = 200e9, e22 = 2.4, eps = 44, rho = 4640, eta = 0.01, L = 0.4e-6, t = 0.5e-6, d = 0.1e-6, freqs = [6, 6.5, 6.6, 7];
+  const spec = {
+    schema: 'amp-spec/0', id: 't', title: 't',
+    geometry: { dim: 3, features: [{ id: 'f', type: 'rect', settings: { size: q([L, t], 'm'), center: q([0, 0], 'm') } }, { id: 'slice', type: 'extrude', settings: { layers: [{ id: 'l', thickness: q(d, 'm'), nz: 1, sketch: ['f'] }] } }] },
+    materials: [{ id: 'M', select: ['dom:f'], override: { loss_factor: eta, rho: q(rho, 'kg/m^3'), C: { symmetry: 'trigonal-3m', unit: 'Pa', components: { C11, C12: 55e9, C13: 68e9, C14: 9e9, C33: 235e9, C44: 59e9 } }, e_piezo: { symmetry: 'trigonal-3m', unit: 'C/m^2', components: { e15: 3.7, e22, e31: 0.3, e33: 1.7 } }, eps_r: { symmetry: 'uniaxial', unit: '1', components: { perp: eps, par: 28 } } } }],
+    physics: [
+      { id: 's', type: 'elastic', select: ['dom:f'], settings: { model: '3d' }, bcs: [{ id: 'along', type: 'periodic', select: ['bnd:slice.bottom', 'bnd:slice.top'], settings: { uniform: true } }, { id: 'ends', type: 'displacement', select: ['bnd:f.left', 'bnd:f.right'], settings: { ux: q(0, 'm'), uz: q(0, 'm') } }] },
+      { id: 'e', type: 'electrostatics', select: ['dom:f'], bcs: [{ id: 'g', type: 'ground', select: ['bnd:f.left'] }, { id: 'v', type: 'terminal', select: ['bnd:f.right'], settings: { V: q(1, 'V') } }] }],
+    couplings: [{ id: 'c', type: 'piezoelectric', from: 's', to: 'e', settings: { crystals: [{ material: 'M', cut: 'x', propagation: 'z' }] } }],
+    mesh: { size: { hmax: q(0.1, 'um') } }, studies: [{ id: 'st', type: 'frequency', physics: ['s', 'e'], settings: { values: freqs.map((f) => q(f, 'GHz')) } }],
+  };
+  const s = await runStudy(await prepareRun(spec as unknown as Record<string, unknown>));
+  // tan z / z with z^2 = zr + i zi, by its poles: tan z / z = sum 2 / (((n - 1/2) pi)^2 - z^2)
+  freqs.forEach((f, i) => {
+    const w = 2e9 * Math.PI * f, z2 = (w * w * rho * (t / 2) ** 2) / C11 / (1 + eta * eta), zr = z2, zi = -eta * z2;
+    let re = 0, im = 0;
+    for (let n = 1; n < 20000; n++) { const p = ((n - 0.5) * Math.PI) ** 2 - zr, m = p * p + zi * zi; re += (2 * p) / m; im += (2 * zi) / m; }
+    // e22^2 / (C11 (1 + i eta)) times that
+    const a = (e22 * e22) / C11 / (1 + eta * eta), pr = a * (re + eta * im), pi = a * (im - eta * re), g = (w * t * d) / L;
+    const Yr = -g * pi, Yi = g * (eps * 8.8541878128e-12 + pr), r = s.scalars[`Y_v_re_${i}`]!.value, x = s.scalars[`Y_v_im_${i}`]!.value;
+    assert.ok(Math.hypot(r - Yr, x - Yi) < 6e-3 * Math.hypot(Yr, Yi), `${f} GHz: ${r} ${x} against ${Yr} ${Yi}`);
+  });
+});
