@@ -28,7 +28,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      # the tests get what the steps before them leave of the time
+      - run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+      # two commits: the difference to main says which packages' tests go first
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
       - uses: pnpm/action-setup@v5
       - uses: actions/setup-node@v5
         with:
@@ -37,11 +42,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: types
         run: pnpm check
-      # runners differ by a factor of two in speed: on a slow one the most expensive files are left out, and named
+      # runners differ by a factor of two in speed: files that would not end within 125 s of the job's start are left out, and named
       - name: unit tests without the slow ones
         env:
           NODE_COMPILE_CACHE: /tmp/node-compile-cache
-        run: node --no-warnings packages/eval/scripts/tests.ts --quick --budget 80
+        run: node --no-warnings packages/eval/scripts/tests.ts --quick --budget 125 --since "$JOB_START"
       - run: node --test deploy/worker.test.mjs
 
   browser:
