@@ -218,4 +218,3 @@ kbd { font: 10px var(--mono); border: 1px solid var(--border); padding: 0 3px; c
 .tag.fail, .tag.error { background: color-mix(in srgb, var(--crit) 20%, transparent); color: var(--crit-ink); }
 .tag.used { background: color-mix(in srgb, var(--ink) 20%, transparent); color: var(--ink); }
 .tag.warn { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
-.tag.info { background: color-mix(in srgb, var(--info) 20%, transparent); color: var(--info); }
