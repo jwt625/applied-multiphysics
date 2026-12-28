@@ -20,7 +20,7 @@ async function solve(id: string) {
 }
 
 test('nonlinear, iterative linear and time-dependent models have their curves, live and kept alike', async () => {
-	const want: Record<string, string[]> = { 'nafems-t2': ['nonlinear'], 'nafems-le10': ['linear'], 'nafems-t3': ['time'], 'silicon-diode': ['nonlinear', 'linear'] };
+	const want: Record<string, string[]> = { 'nafems-t2': ['nonlinear'], 'nafems-le10': ['linear'], 'nafems-t3': ['time'], 'silicon-diode': ['nonlinear', 'linear', 'ramp'] };
 	for (const [id, kinds] of Object.entries(want)) {
 		const { sol, live } = await solve(id), c = sol.convergence!;
 		assert.deepEqual([...new Set(c.map((x) => x.kind))].sort(), [...kinds].sort(), id);
@@ -28,7 +28,7 @@ test('nonlinear, iterative linear and time-dependent models have their curves, l
 		for (const x of c) {
 			assert.equal(x.x.length, x.y.length);
 			assert.ok(x.x.every((v, i) => v === i + 1) && x.y.every((v) => Number.isFinite(v) && v >= 0), `${id} ${x.name}`);
-			assert.ok(x.solves.every((s) => s.ok === true), `${id} ${x.name}`);
+			assert.ok(x.kind === 'ramp' || x.solves.every((s) => s.ok === true), `${id} ${x.name}`);
 			if (x.kind === 'linear') x.solves.forEach((s, k) => assert.ok(x.y[(x.solves[k + 1]?.from ?? x.y.length) - 1]! <= s.tol!, `${id}: ends at its tolerance`));
 		}
 	}
