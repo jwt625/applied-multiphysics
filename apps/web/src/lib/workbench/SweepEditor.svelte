@@ -119,7 +119,7 @@
 		<button disabled={draft.axes.length >= 4} onclick={() => edit(() => draft.axes.push({ param: '', mode: 'values', values: [], start: '', stop: '', n: 5, unit: '', text: '' }))} data-tip="Add a swept parameter (at most 4)">+ Axis</button>
 		<span class="cnt" class:warn={count > 50} data-tip={count > 50 ? 'Each point is one full solve; large sweeps take long' : 'Points (product of the axes)'}>{problem ? '' : `${count} point${count === 1 ? '' : 's'}`}</span>
 		<span class="gap"></span>
-		<select class="wk" value={s.sweepWorkers === null ? 'auto' : String(s.sweepWorkers)} onchange={(e) => { const v = e.currentTarget.value; s.sweepWorkers = v === 'auto' ? null : Number(v); }} data-tip={`Points solved at once in parallel workers (auto: min(points, 4, cores - 1, memory GB / 2) = ${poolSize(Math.max(1, count))} here; 1 = one after another). Each worker holds its own mesh and solver memory. Not stored in the model.`}>
+		<select class="wk" value={s.sweepWorkers === null ? 'auto' : String(s.sweepWorkers)} onchange={(e) => { const v = e.currentTarget.value; s.sweepWorkers = v === 'auto' ? null : Number(v); }} data-tip={`Points solved at once in parallel workers (auto: min(points, 4, cores - 1, memory GB / 2) = ${poolSize(Math.max(1, count))} here, and fewer when the mesh of a point is large; 1 = one after another). Each worker holds its own mesh and solver memory. Not stored in the model.`}>
 			<option value="auto">auto</option>{#each [1, 2, 3, 4] as n (n)}<option value={String(n)}>{n} worker{n === 1 ? '' : 's'}</option>{/each}
 		</select>
 		{#if !isNew}<button onclick={remove} data-tip="Delete this parametric study (one operation; Undo restores it)">Remove</button>{/if}

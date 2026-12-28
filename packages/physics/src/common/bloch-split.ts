@@ -16,7 +16,7 @@ import type { Csr } from './scalar.ts';
 import type { BlochReduction, CVec } from './bloch.ts';
 import { INERTIA_PIVOT, steady } from './eigen.ts';
 
-/** Solve of the reduced system at one wavevector: vectors (real part, imaginary part) of length 2 n, m of them. */
+/** Solve of the reduced system at one wavevector: vectors (real part, imaginary part) of length 2 n, m of them. The result is valid until the next call. */
 export type SplitSolve = (b: Float64Array, m: number) => Float64Array;
 
 /** L L^T of a dense symmetric positive definite matrix (row-major, n x n), in place. */
@@ -71,7 +71,11 @@ export class SideSplit {
   private readonly faceNode: Int32Array;       // per side unknown: its node
   private readonly sideRed: Int32Array;        // reduced unknowns with a partner
   private readonly IF: { ptr: Int32Array; col: Int32Array; val: Float64Array };
-  private readonly sigma: Float64Array;
+  private sigma: Float64Array = new Float64Array(0);
+  /** factor of the whole cell, sides last: one storage for every shift and count */
+  private readonly cell: SupernodalLDLT;
+  /** values of the inside */
+  private readonly inVal: Float64Array;
   private readonly chol: SparseCholesky;
   /** pattern of the inner unknowns, then those on the sides; `src`: place of each entry in the full pattern */
   private readonly both: Csr;
@@ -93,30 +97,40 @@ export class SideSplit {
     for (let i = 0; i < N; i++) { const r = red.red[i]!; if (r < 0) continue; if (count[r]! > 1) { place[i] = nI + fr.length; fr.push(at[r]!); fn.push(Math.floor(i / red.nComp)); who.push(i); } else place[i] = at[r]!; }
     this.faceRed = Int32Array.from(fr); this.faceNode = Int32Array.from(fn);
     const nF = this.nF = fr.length, n = nI + nF;
-    const rows = new Int32Array(n + 1), cols: number[] = [], src: number[] = [];
+    // rows of the pattern in rising order of the places; a key holds the place and the entry of the full pattern
+    const rows = new Int32Array(n + 1);
+    for (let i = 0; i < n; i++) { const u = who[i]!; let k = 0; for (let q = full.rowptr[u]!; q < full.rowptr[u + 1]!; q++) if (place[full.colidx[q]!]! >= 0) k++; rows[i + 1] = rows[i]! + k; }
+    const cols = new Int32Array(rows[n]!), src = new Int32Array(rows[n]!);
     for (let i = 0; i < n; i++) {
-      const u = who[i]!, row: Array<[number, number]> = [];
-      for (let q = full.rowptr[u]!; q < full.rowptr[u + 1]!; q++) { const c = place[full.colidx[q]!]!; if (c >= 0) row.push([c, q]); }
-      row.sort((x, y) => x[0] - y[0]);
-      for (const [c, q] of row) { cols.push(c); src.push(q); }
-      rows[i + 1] = cols.length;
+      const u = who[i]!, z = rows[i]!, key = new Float64Array(rows[i + 1]! - z);
+      let k = 0;
+      for (let q = full.rowptr[u]!; q < full.rowptr[u + 1]!; q++) { const c = place[full.colidx[q]!]!; if (c >= 0) key[k++] = c * full.nnz + q; }
+      key.sort();
+      for (k = 0; k < key.length; k++) { const c = Math.floor(key[k]! / full.nnz); cols[z + k] = c; src[z + k] = key[k]! - c * full.nnz; }
     }
-    this.both = { ...FRESH, n, rowptr: rows, colidx: Int32Array.from(cols), nnz: cols.length }; this.src = Int32Array.from(src);
+    this.both = { ...FRESH, n, rowptr: rows, colidx: cols, nnz: cols.length }; this.src = src;
     // inner block and its coupling to the sides
     const P = this.both, ptr = new Int32Array(nI + 1), pf = new Int32Array(nI + 1);
     for (let i = 0; i < nI; i++) { let a = 0, b = 0; for (let q = P.rowptr[i]!; q < P.rowptr[i + 1]!; q++) if (P.colidx[q]! < nI) a++; else b++; ptr[i + 1] = ptr[i]! + a; pf[i + 1] = pf[i]! + b; }
-    const col = new Int32Array(ptr[nI]!), val = new Float64Array(ptr[nI]!), cf = new Int32Array(pf[nI]!), vf = new Float64Array(pf[nI]!);
-    for (let i = 0; i < nI; i++) { let a = ptr[i]!, b = pf[i]!; for (let q = P.rowptr[i]!; q < P.rowptr[i + 1]!; q++) { const c = P.colidx[q]!, v = A[this.src[q]!]!; if (c < nI) { col[a] = c; val[a++] = v; } else { cf[b] = c - nI; vf[b++] = v; } } }
+    const col = new Int32Array(ptr[nI]!), cf = new Int32Array(pf[nI]!), vf = new Float64Array(pf[nI]!);
+    for (let i = 0; i < nI; i++) { let a = ptr[i]!, b = pf[i]!; for (let q = P.rowptr[i]!; q < P.rowptr[i + 1]!; q++) { const c = P.colidx[q]!; if (c < nI) col[a++] = c; else cf[b++] = c - nI; } }
     this.IF = { ptr: pf, col: cf, val: vf };
     const own: Csr = { ...FRESH, n: nI, rowptr: ptr, colidx: col, nnz: col.length };
-    this.chol = new SparseCholesky(own);
-    if (!this.chol.factor(val)) throw new Error('periodic cell: the shifted matrix is not positive definite');
+    this.chol = new SparseCholesky(own); this.inVal = new Float64Array(col.length);
     this.nnzL = Number(this.chol.nnzL);
     const order = new Int32Array(n);
     order.set(this.chol.perm);
     for (let f = 0; f < nF; f++) order[nI + f] = nI + f;
     this.sym = analyze(P, { perm: order });
-    const c = this.condensed(A);
+    this.cell = new SupernodalLDLT(this.sym);
+    this.shift(A);
+  }
+
+  /** Takes another shifted matrix, positive definite, on the same pattern; solvers made before are void. */
+  shift(A: Float64Array): void {
+    const nI = this.inner.length, P = this.both, { val } = this.IF;
+    for (let i = 0, a = 0, b = 0; i < nI; i++) for (let q = P.rowptr[i]!; q < P.rowptr[i + 1]!; q++) { const v = A[this.src[q]!]!; if (P.colidx[q]! < nI) this.inVal[a++] = v; else val[b++] = v; }
+    const c = this.chol.factor(this.inVal) ? this.condensed(A) : null;
     if (!c || c.negatives) throw new Error('periodic cell: the shifted matrix is not positive definite');
     this.sigma = c.sigma;
   }
@@ -127,7 +141,7 @@ export class SideSplit {
    * 0 that the signs are not certain.
    */
   private condensed(A: Float64Array): { sigma: Float64Array; negatives: number } | null {
-    const { nF, sym } = this, nI = this.both.n - nF, f = new SupernodalLDLT(sym), v = new Float64Array(this.src.length);
+    const { nF, sym } = this, nI = this.both.n - nF, f = this.cell, v = new Float64Array(this.src.length);
     for (let q = 0; q < v.length; q++) v[q] = A[this.src[q]!]!;
     const r = f.factor(v, { ...FRESH, pivotTol: INERTIA_PIVOT });
     if (!r.ok || r.nPerturbed || !steady(this.both, v, f.D, sym.pinv)) return null;
@@ -176,11 +190,15 @@ export class SideSplit {
       }
     }
     if (!denseCholesky(S, d)) throw new Error('periodic cell: the shifted matrix of the sides is not positive definite');
-    const inside = (vs: Float64Array[]): Float64Array[] => chol.solveMany(vs);
+    // work vectors, kept from call to call: thousands of solves would otherwise leave them to the garbage collection
+    const room = (k: number, size: number): ((m: number) => Float64Array[]) => { const list: Float64Array[] = []; return (m) => { while (list.length < k * m) list.push(new Float64Array(size)); return list.slice(0, k * m); }; };
+    const right = room(2, nI), first = room(2, nI), third = room(2, nI);
+    let whole = new Float64Array(0);
     return (b, m) => {
-      const out = new Float64Array(2 * n * m), rhs: Float64Array[] = [];
-      for (let c = 0; c < 2 * m; c++) { const v = new Float64Array(nI), o = c * n; for (let i = 0; i < nI; i++) v[i] = b[o + inner[i]!]!; rhs.push(v); }
-      const y = inside(rhs), second: Float64Array[] = [];
+      if (whole.length < 2 * n * m) whole = new Float64Array(2 * n * m);
+      const out = whole.subarray(0, 2 * n * m), rhs = right(m);
+      for (let c = 0; c < 2 * m; c++) { const v = rhs[c]!, o = c * n; for (let i = 0; i < nI; i++) v[i] = b[o + inner[i]!]!; }
+      const y = chol.solveMany(rhs, first(m));   // the right-hand sides are free again
       for (let c = 0; c < m; c++) {
         const yr = y[2 * c]!, yi = y[2 * c + 1]!, tr = new Float64Array(nF), ti = new Float64Array(nF), x = new Float64Array(d), o = 2 * c * n;
         for (let i = 0; i < nI; i++) for (let q = IF.ptr[i]!; q < IF.ptr[i + 1]!; q++) { const f = IF.col[q]!, v = IF.val[q]!; tr[f]! += v * yr[i]!; ti[f]! += v * yi[i]!; }
@@ -189,11 +207,10 @@ export class SideSplit {
         denseSolve(S, d, x);
         for (let r = 0; r < nR; r++) { out[o + sideRed[r]!] = x[r]!; out[o + n + sideRed[r]!] = x[nR + r]!; }
         for (let f = 0; f < nF; f++) { const r = faceRed[f]!, a = p.re[faceNode[f]!]!, e = p.im[faceNode[f]!]!; tr[f] = a * x[r]! - e * x[nR + r]!; ti[f] = a * x[nR + r]! + e * x[r]!; }
-        const zr = new Float64Array(nI), zi = new Float64Array(nI);
+        const zr = rhs[2 * c]!, zi = rhs[2 * c + 1]!;
         for (let i = 0; i < nI; i++) { let s = 0, t = 0; for (let q = IF.ptr[i]!; q < IF.ptr[i + 1]!; q++) { const f = IF.col[q]!, v = IF.val[q]!; s += v * tr[f]!; t += v * ti[f]!; } zr[i] = s; zi[i] = t; }
-        second.push(zr, zi);
       }
-      const z = inside(second);
+      const z = chol.solveMany(rhs, third(m));
       for (let c = 0; c < 2 * m; c++) { const o = c * n, u = y[c]!, w = z[c]!; for (let i = 0; i < nI; i++) out[o + inner[i]!] = u[i]! - w[i]!; }
       return out;
     };

@@ -4,7 +4,7 @@
 // (in-flight runs get C6 cancel, pending points never start, workers terminated), worker errors, pool size rule.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { freshPerPoint, WorkerPool, poolSize, type WorkerLike } from '../src/lib/engine/pool.ts';
+import { freshPerPoint, pointsAtOnce, WorkerPool, poolSize, type WorkerLike } from '../src/lib/engine/pool.ts';
 import { evalRoom, SweepEvalQueue } from '../src/lib/workbench/sweep-evals.ts';
 
 type Msg = { type: string; id: string; specText?: string };
@@ -142,4 +142,28 @@ test('pool with room: a sweep that solves faster than its points are evaluated w
 	await pool.run(jobs, onPoint, false);
 	assert.ok(skipped.length > 0);
 	pool.dispose();
+});
+
+test('pool: large meshes: fewer points at once, each on a worker of its own; small ones as many as the pool takes', async () => {
+	for (const [nodes, most, workers] of [[11262, 2, 6], [30000, 1, 6], [1000, 4, 4]] as const) {
+		let busy = 0, max = 0, alone = true;
+		const mk: WorkerLike[] = [];
+		const pool = new WorkerPool(() => {
+			const w: WorkerLike = { onmessage: null, onerror: null, terminate: () => {}, postMessage: (m) => {
+				const id = (m as Msg).id, say = (data: unknown) => w.onmessage?.({ data } as MessageEvent);
+				max = Math.max(max, ++busy);
+				setTimeout(() => { if (mk[0] === w && busy > 1 && id === first) alone = false; first ??= id; say({ type: 'mesh', id, mesh: { dim: 3, nodes: { length: 3 * nodes } } }); }, 2);
+				setTimeout(() => { busy--; say({ type: 'result', id, solution: {} }); }, 8);
+			} };
+			mk.push(w);
+			return w;
+		}, 4);
+		let first: string | undefined;
+		pool.measured = true;
+		const out = await pool.run([1, 2, 3, 4, 5, 6].map((x) => ({ specText: String(x), options: {} })));
+		assert.equal(out.filter((o) => o.kind === 'result').length, 6);
+		assert.equal(max, most, `${nodes} nodes`);
+		assert.ok(alone && mk.length >= workers, `${mk.length} workers`);
+	}
+	assert.equal(pointsAtOnce(1e10), 1);
 });

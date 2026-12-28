@@ -370,14 +370,22 @@ export function clusterVectors(cl: Float64Array[], n: number, pat: Csr, M: { re:
 // ------------------------------------------------------------------------------------------- Hermitian eigenproblem
 
 /** y = A x for a Hermitian matrix stored in full. */
-export function hermitianMul(p: Csr, A: CVec, x: CVec): CVec {
-  const re = new Float64Array(p.n), im = new Float64Array(p.n);
+export function hermitianMul(p: Csr, A: CVec, x: CVec, out: CVec = { re: new Float64Array(p.n), im: new Float64Array(p.n) }): CVec {
+  const { re, im } = out;
   for (let i = 0; i < p.n; i++) {
     let r = 0, s = 0;
     for (let q = p.rowptr[i]!; q < p.rowptr[i + 1]!; q++) { const j = p.colidx[q]!, a = A.re[q]!, b = A.im[q]!, u = x.re[j]!, v = x.im[j]!; r += a * u - b * v; s += a * v + b * u; }
     re[i] = r; im[i] = s;
   }
   return { re, im };
+}
+/** The same as real vectors (x, y) for x + j y, and the size of the rounding in the eigenvalue of `v` (rigid.ts rounding of the real form of twice the size). */
+const realMul = (p: Csr, A: CVec) => (x: Float64Array, out: Float64Array): void => { const n = p.n; hermitianMul(p, A, { re: x.subarray(0, n), im: x.subarray(n) }, { re: out.subarray(0, n), im: out.subarray(n) }); };
+function realRounding(p: Csr, K: CVec, M: CVec, v: Float64Array): number {
+  const n = p.n, x = { re: v.subarray(0, n), im: v.subarray(n) };
+  let s = 0;
+  for (let i = 0; i < n; i++) for (let q = p.rowptr[i]!; q < p.rowptr[i + 1]!; q++) { const j = p.colidx[q]!; s += Math.abs(x.re[i]!) * (Math.abs(K.re[q]! * x.re[j]!) + Math.abs(K.im[q]! * x.im[j]!)) + Math.abs(x.im[i]!) * (Math.abs(K.im[q]! * x.re[j]!) + Math.abs(K.re[q]! * x.im[j]!)); }
+  return (Number.EPSILON * s) / cdotc(x, hermitianMul(p, M, x))[0];
 }
 /** x^H y */
 export function cdotc(x: CVec, y: CVec): [number, number] {
@@ -441,17 +449,19 @@ export function hermitianEigen(o: HermitianInput): HermitianResult {
       for (let c = 0; c < m; c++) out.set(x.subarray(2 * c * n, (2 * c + 1) * n), c * n);
       return out;
     }; });
-    e = shiftInvertEigen({ ...opt, ...(real ? { linearSolver: (_: Float64Array, s: number) => ({ solveMany: real(s), label: SPLIT }), ...(o.below ? { below: o.below } : {}) } : {}), pat, K: K.re, M: M.re, nWant, keep: want, blockSize: Math.min(4, n), maxBasis: Math.max(40, 3 * nWant + 8) });
+    e = shiftInvertEigen({ ...opt, ...(real ? { linearSolver: (_: unknown, s: number) => ({ solveMany: real(s), label: SPLIT }), ...(o.below ? { below: o.below } : {}) } : {}), pat, K: K.re, M: M.re, nWant, keep: want, blockSize: Math.min(4, n), maxBasis: Math.max(40, 3 * nWant + 8) });
     found = e.vecs.map((v, i) => ({ ...FRESH, lambda: e.lambda[i]!, x: { re: v, im: new Float64Array(n) }, rounded: rounding(pat, K.re, M.re, v) }));
   } else {
-    const emb = o.emb?.current ?? embedding(pat);
-    if (o.emb) o.emb.current = emb;
+    // with a solver and a count of its own the search only multiplies: no matrices of twice the size
+    const free = !!o.solver && !!o.below, emb = free ? null : o.emb?.current ?? embedding(pat);
+    if (o.emb && emb) o.emb.current = emb;
     const twice = (t: number): number | null => { const c = o.below!(t); return c === null ? null : 2 * c; };
-    const Ke = embedValues(emb, K), Me = embedValues(emb, M);
+    const Ke = emb ? embedValues(emb, K) : new Float64Array(0), Me = emb ? embedValues(emb, M) : Ke;
+    const form = emb ? { pat: emb.pat } : { pat: { ...FRESH, n: 2 * n, nnz: 4 * pat.nnz, rowptr: new Int32Array(0), colidx: new Int32Array(0) }, times: { K: realMul(pat, K), M: realMul(pat, M) } };
     for (let extra = 2; ; extra += 6) {
       const nWant = Math.min(2 * want + extra, 2 * n);
-      e = shiftInvertEigen({ ...opt, ...(o.solver ? { linearSolver: (_: Float64Array, s: number) => ({ solveMany: o.solver!(s), label: SPLIT }), ...(o.below ? { below: twice } : {}) } : {}), pat: emb.pat, K: Ke, M: Me, nWant, keep: Math.min(2 * want, nWant), blockSize: Math.min(4, 2 * n), maxBasis: Math.max(40, 3 * nWant + 8) });
-      const L = e.lambda, r = e.vecs.map((v) => rounding(emb.pat, Ke, Me, v));
+      e = shiftInvertEigen({ ...opt, ...(o.solver ? { linearSolver: (_: unknown, s: number) => ({ solveMany: o.solver!(s), label: SPLIT }), ...(o.below ? { below: twice } : {}) } : {}), ...form, K: Ke, M: Me, nWant, keep: Math.min(2 * want, nWant), blockSize: Math.min(4, 2 * n), maxBasis: Math.max(40, 3 * nWant + 8) });
+      const L = e.lambda, r = e.vecs.map((v) => (emb ? rounding(emb.pat, Ke, Me, v) : realRounding(pat, K, M, v)));
       found = []; unpaired = 0;
       for (let i = 0; i < L.length;) {
         let j = i + 1;
@@ -498,23 +508,24 @@ export class ModeFollower {
   /** followed modes of equal frequency at the last wavevector: any mixture of them is as good */
   private equal: number[][] = [];
   private readonly pat: Csr;
-  /** mass matrix at k = 0 */
-  private readonly M: CVec;
+  /** mass matrix at k = 0; null: there is one wavevector only and nothing to follow */
+  private readonly M: CVec | null;
   /** positions of the reduced unknowns (dim per unknown) */
   private readonly x: Float64Array;
   private readonly dim: number;
-  constructor(pat: Csr, M: CVec, x: Float64Array, dim: number) { this.pat = pat; this.M = M; this.x = x; this.dim = dim; }
+  constructor(pat: Csr, M: CVec | null, x: Float64Array, dim: number) { this.pat = pat; this.M = M; this.x = x; this.dim = dim; }
 
   /** Modes of the next wavevector: reduced eigenvectors and eigenvalues in rising order. */
   add(k: readonly number[], vecs: readonly CVec[], lambda: readonly number[]): void {
-    const n = this.pat.n, D = this.dim, c = new Float64Array(n), s = new Float64Array(n);
+    if (!this.M) { this.at.push(vecs.map((_, i) => i)); return; }
+    const M = this.M, n = this.pat.n, D = this.dim, c = new Float64Array(n), s = new Float64Array(n);
     for (let i = 0; i < n; i++) { let t = 0; for (let d = 0; d < D; d++) t += k[d]! * this.x[D * i + d]!; c[i] = Math.cos(t); s[i] = Math.sin(t); }
-    const unit = (v: CVec): CVec => { const f = 1 / Math.sqrt(cdotc(v, hermitianMul(this.pat, this.M, v))[0]); return { re: v.re.map((t) => t * f), im: v.im.map((t) => t * f) }; };
+    const unit = (v: CVec): CVec => { const f = 1 / Math.sqrt(cdotc(v, hermitianMul(this.pat, M, v))[0]); return { re: v.re.map((t) => t * f), im: v.im.map((t) => t * f) }; };
     const w = vecs.map((v) => unit({ re: v.re.map((a, i) => a * c[i]! - v.im[i]! * s[i]!), im: v.im.map((b, i) => b * c[i]! + v.re[i]! * s[i]!) }));
     const sets: number[][] = [];
     for (let j = 0; j < w.length; j++) { const l = sets.at(-1); if (l && lambda[j]! - lambda[l[0]!]! <= SAME * Math.abs(lambda[j]!)) l.push(j); else sets.push([j]); }
     if (!this.at.length) { this.refs = w; this.at.push(w.map((_, i) => i)); this.equal = sets.filter((q) => q.length > 1); return; }
-    const Mw = w.map((v) => hermitianMul(this.pat, this.M, v));
+    const Mw = w.map((v) => hermitianMul(this.pat, M, v));
     for (const g of this.equal) this.unmix(g, w, Mw);
     const O = this.refs.map((r) => (r ? Mw.map((m) => cdotc(m, r)) : []));   // w_j^H M r_b
     const cand = this.refs.flatMap((r, b) => (r ? sets.map((q, i) => ({ ...FRESH, b, i, share: q.reduce((t, j) => t + O[b]![j]![0] ** 2 + O[b]![j]![1] ** 2, 0) })) : [])).sort((p, q) => q.share - p.share || p.b - q.b);
@@ -529,7 +540,7 @@ export class ModeFollower {
       if (q.length > 1) {
         v = { re: new Float64Array(n), im: new Float64Array(n) };
         for (const j of q) { const [a, g] = O[b]![j]!; for (let t = 0; t < n; t++) { v.re[t]! += a * w[j]!.re[t]! - g * w[j]!.im[t]!; v.im[t]! += a * w[j]!.im[t]! + g * w[j]!.re[t]!; } }
-        for (const u of inSet[i]!) { const [a, g] = cdotc(hermitianMul(this.pat, this.M, u), v); for (let t = 0; t < n; t++) { v.re[t]! -= a * u.re[t]! - g * u.im[t]!; v.im[t]! -= a * u.im[t]! + g * u.re[t]!; } }
+        for (const u of inSet[i]!) { const [a, g] = cdotc(hermitianMul(this.pat, M, u), v); for (let t = 0; t < n; t++) { v.re[t]! -= a * u.re[t]! - g * u.im[t]!; v.im[t]! -= a * u.im[t]! + g * u.re[t]!; } }
         v = unit(v);
         inSet[i]!.push(v);
       }
@@ -548,8 +559,8 @@ export class ModeFollower {
     for (const { o } of near) {
       const v: CVec = { re: new Float64Array(n), im: new Float64Array(n) };
       refs.forEach((r, i) => { const [a, b] = o[i]!; for (let t = 0; t < n; t++) { v.re[t]! += a * r.re[t]! - b * r.im[t]!; v.im[t]! += a * r.im[t]! + b * r.re[t]!; } });
-      for (const u of got) { const [a, b] = cdotc(hermitianMul(this.pat, this.M, u), v); for (let t = 0; t < n; t++) { v.re[t]! -= a * u.re[t]! - b * u.im[t]!; v.im[t]! -= a * u.im[t]! + b * u.re[t]!; } }
-      const len = Math.sqrt(cdotc(v, hermitianMul(this.pat, this.M, v))[0]);
+      for (const u of got) { const [a, b] = cdotc(hermitianMul(this.pat, this.M!, u), v); for (let t = 0; t < n; t++) { v.re[t]! -= a * u.re[t]! - b * u.im[t]!; v.im[t]! -= a * u.im[t]! + b * u.re[t]!; } }
+      const len = Math.sqrt(cdotc(v, hermitianMul(this.pat, this.M!, v))[0]);
       if (!(len > 0.3)) return;
       got.push({ re: v.re.map((t) => t / len), im: v.im.map((t) => t / len) });
     }

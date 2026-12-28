@@ -22,8 +22,8 @@ export interface LanczosResult { mu: number[]; vecs: Float64Array[]; restarts: n
 
 const dot = (a: Float64Array, b: Float64Array): number => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]! * b[i]!; return s; };
 
-/** `apply`: the operator, given the vectors M x; `mass`: M x. */
-export function symmetricLanczos(n: number, apply: (Mx: Float64Array[]) => Float64Array[], mass: (x: Float64Array) => Float64Array, o: LanczosOptions): LanczosResult {
+/** `apply`: the operator, given the vectors M x; `mass`: M x, written to `out` when given. */
+export function symmetricLanczos(n: number, apply: (Mx: Float64Array[]) => Float64Array[], mass: (x: Float64Array, out?: Float64Array) => Float64Array, o: LanczosOptions): LanczosResult {
   const rnd = seededRandom(o.seed), b = o.blockSize, most = Math.min(n, Math.max(o.maxBasis, o.nWant + 3 * b)), nKeep = Math.max(1, Math.min(2 * o.nWant, o.nWant + 40, most - 2 * b)), ld = most + b;
   let V: Float64Array[] = [], MV: Float64Array[] = [], T = new Float64Array(ld * ld), col = 0, restarts = 0;
   const random = (): Float64Array => { const w = Float64Array.from({ ...FRESH, length: n }, rnd); o.project?.(w); return w; };
@@ -38,7 +38,7 @@ export function symmetricLanczos(n: number, apply: (Mx: Float64Array[]) => Float
           if (!tries && c >= 0) T[i * ld + c]! += h;
           for (let q = 0; q < n; q++) w[q]! -= h * v[q]!;
         }
-        Mw = mass(w); size = Math.sqrt(Math.max(0, dot(w, Mw)));
+        Mw = mass(w, Mw); size = Math.sqrt(Math.max(0, dot(w, Mw)));
         if (size > 0.7 * before) break;
         before = size;
       }

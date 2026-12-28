@@ -16,7 +16,7 @@ import type { Csr } from './scalar.ts';
 
 export interface EigenInput {
   pat: Csr;
-  /** values of K and M on `pat` (full symmetric storage) */
+  /** values of K and M on `pat` (full symmetric storage); empty with `times` */
   K: Float64Array;
   M: Float64Array;
   /**
@@ -40,13 +40,15 @@ export interface EigenInput {
   /** AMD symbolic analysis of `pat` computed by the caller (reused by the direct factor) */
   sym?: ReturnType<typeof analyze>;
   /**
-   * Iterative path (DevLog-054): called once with the values of K - sigma M on `pat`; returns the block solve used in
+   * Iterative path (DevLog-054): called once with a function that makes the values of K - sigma M on `pat`; returns the block solve used in
    * place of a direct factor (each column solved to the solver's own tolerance). `factor` is then ignored. With `below`
    * it is called again when the shift moves.
    */
-  linearSolver?: (A: Float64Array, sigma: number) => { solveMany: (b: Float64Array, m: number) => Float64Array; label: string };
+  linearSolver?: (A: () => Float64Array, sigma: number) => { solveMany: (b: Float64Array, m: number) => Float64Array; label: string };
   /** With `linearSolver`: number of eigenvalues below a value, for the completeness check; null: not certain. The shift itself lies below all of them. */
   below?: (theta: number) => number | null;
+  /** With `linearSolver` and `below`: products K x and M x into `out`, in place of the values. A Hermitian pencil as a real one of twice the size then needs no matrices of its own. */
+  times?: { K: (x: Float64Array, out: Float64Array) => void; M: (x: Float64Array, out: Float64Array) => void };
   /** The caller uses the `keep` eigenvalues nearest to sigma; the rest of `nWant` is a margin, in which the check ends. */
   keep?: number;
   /**
@@ -185,18 +187,19 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   const { pat, K, M } = o;
   let sigma = o.sigma;
   const n = pat.n;
-  const A = new Float64Array(pat.nnz);
+  const mulK = o.times ? o.times.K : (x: Float64Array, out: Float64Array) => { mv(pat, K, x, out); }, mulM = o.times ? o.times.M : (x: Float64Array, out: Float64Array) => { mv(pat, M, x, out); };
   const kind: 'cholesky' | 'ldlt' | 'iterative' = o.linearSolver ? 'iterative' : o.factor === 'cholesky' || (o.factor !== 'ldlt' && sigma < 0 && o.kPsd) ? 'cholesky' : 'ldlt';
   const t0 = performance.now();
   let solveMany: ((b: Float64Array, m: number) => Float64Array) | null = null;
   let nnzL = 0, nNegative: number | null = null, nPerturbed = 0;
   const factorize = (): void => {
-    for (let q = 0; q < pat.nnz; q++) A[q] = K[q]! - sigma * M[q]!;
+    solveMany = null;   // the factor of an earlier shift is let go first
+    const values = (): Float64Array => { const A = new Float64Array(pat.nnz); for (let q = 0; q < A.length; q++) A[q] = K[q]! - sigma * M[q]!; return A; };
     if (kind === 'iterative') {
-      solveMany = o.linearSolver!(A, sigma).solveMany;
+      solveMany = o.linearSolver!(values, sigma).solveMany;
     } else if (kind === 'cholesky') {
       const ch = o.sym ? new SparseCholesky(pat, null, { sym: o.sym }) : new SparseCholesky(pat);
-      if (!ch.factor(A)) throw new Error('eigen: K - sigma M is not positive definite (sigma not below the spectrum?)');
+      if (!ch.factor(values())) throw new Error('eigen: K - sigma M is not positive definite (sigma not below the spectrum?)');
       nnzL = Number(ch.nnzL);
       solveMany = (b, m) => {
         if (m === 1) return ch.solve(b, new Float64Array(n)) as Float64Array;
@@ -210,7 +213,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
     } else {
       const sym = o.sym ?? analyze(pat);
       const f = new SupernodalLDLT(sym);
-      const r = f.factor(A);
+      const r = f.factor(values());
       if (!r.ok) throw new Error('eigen: LDL^T of K - sigma M failed (sigma on an eigenvalue?)');
       nnzL = Number(sym.nnzL); nNegative = r.nNeg ?? null; nPerturbed = r.nPerturbed ?? 0;
       solveMany = (b, m) => (m === 1 ? f.solve(b, new Float64Array(n)) : f.solveMany(b, m, new Float64Array(n * m))) as Float64Array;
@@ -219,7 +222,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   factorize();
   const factorMs = performance.now() - t0;
   let opApps = 0;
-  const mass = (x: Float64Array): Float64Array => mv(pat, M, x, new Float64Array(n));
+  const mass = (x: Float64Array, out?: Float64Array): Float64Array => { const y = out ?? new Float64Array(n); mulM(x, y); return y; };
   /** (K - sigma M)^-1 applied to the vectors M x */
   const apply = (MX: Float64Array[]): Float64Array[] => {
     if (o.signal?.aborted) throw new Error('run cancelled');
@@ -250,9 +253,9 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
     const arnoldiMs = performance.now() - t1;
     // refine: one inverse-iteration step, Rayleigh quotients, M-orthonormalise clusters
     const t2 = performance.now();
-    let vecs = apply(ar.vecs.map(mass));
+    let vecs = apply(ar.vecs.map((x) => mass(x)));
     const Kx = new Float64Array(n), Mx = new Float64Array(n);
-    let lam = vecs.map((x) => { mv(pat, K, x, Kx); mv(pat, M, x, Mx); return dot(x, Kx) / dot(x, Mx); });
+    let lam = vecs.map((x) => { mulK(x, Kx); mulM(x, Mx); return dot(x, Kx) / dot(x, Mx); });
     const order = lam.map((_, i) => i).sort((i, j) => lam[i]! - lam[j]!);
     vecs = order.map((i) => vecs[i]!); lam = order.map((i) => lam[i]!);
     // M-Gram-Schmidt within clusters (relative gap 1e-6), then M-normalise
@@ -262,11 +265,11 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
       for (let j = 0; j < i; j++) {
         if (Math.abs(lam[j]! - lam[i]!) > 1e-6 * Math.max(Math.abs(lam[i]!), 1e-300)) continue;
         const y = done[j]!;
-        mv(pat, M, y, Mx);
+        mulM(y, Mx);
         const c = dot(x, Mx);
         for (let q = 0; q < n; q++) x[q]! -= c * y[q]!;
       }
-      mv(pat, M, x, Mx);
+      mulM(x, Mx);
       const nm = Math.sqrt(dot(x, Mx));
       for (let q = 0; q < n; q++) x[q]! /= nm;
       done.push(x);
@@ -274,7 +277,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
     const residual = new Float64Array(done.length);
     const lambda = new Float64Array(done.length);
     done.forEach((x, i) => {
-      mv(pat, K, x, Kx); mv(pat, M, x, Mx);
+      mulK(x, Kx); mulM(x, Mx);
       const l = dot(x, Kx) / dot(x, Mx);
       lambda[i] = l;
       let r = 0, a = 0, c = 0;
@@ -301,7 +304,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   const counts = new Map<number, number | null>();
   // unknowns that no element uses: empty rows, whose pivot 0 is replaced by a small positive one and counts nowhere
   let empty = 0;
-  for (let i = 0; i < n; i++) { let q = pat.rowptr[i]!; while (q < pat.rowptr[i + 1]! && K[q] === 0 && M[q] === 0) q++; if (q === pat.rowptr[i + 1]!) empty++; }
+  if (!o.below) for (let i = 0; i < n; i++) { let q = pat.rowptr[i]!; while (q < pat.rowptr[i + 1]! && K[q] === 0 && M[q] === 0) q++; if (q === pat.rowptr[i + 1]!) empty++; }
   // other perturbed pivots give no count at the shift; inertia() then makes one with its own pivot limit
   if (o.below) counts.set(sigma, 0);
   else if (nNegative !== null && nPerturbed === empty) counts.set(sigma, nNegative);

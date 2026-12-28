@@ -599,7 +599,7 @@ export class Session {
 		const stopped = tok !== this.sweepToken || outs.some((o) => o.kind === 'cancelled');
 		steps.finish(stopped);
 		if (stopped) return { kind: 'cancelled', ms: performance.now() - t0 };
-		appLog.info(`sweep ${par.id}: ${idx.length} points run on ${workers ?? poolSize(idx.length)} worker(s)`);
+		appLog.info(`sweep ${par.id}: ${idx.length} points run on ${workers ? '' : 'up to '}${workers ?? poolSize(idx.length)} worker(s)`);
 		const ms = performance.now() - t0;
 		this.lastOutcomeMs = ms;
 		this.progress = null;

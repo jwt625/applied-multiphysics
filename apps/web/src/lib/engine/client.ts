@@ -111,6 +111,7 @@ export class EngineClient {
 		}
 		const pool = this.pool;
 		pool.room = room;
+		pool.measured = workers === undefined;   // a number set by hand is kept
 		return pool.run(jobs, onPoint, false).then((out) => {
 			// idle workers are released POOL_IDLE_MS after the sweep (unless another sweep started meanwhile)
 			if (this.pool === pool && !pool.busy) {

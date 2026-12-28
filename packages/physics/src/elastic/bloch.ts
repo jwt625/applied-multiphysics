@@ -181,7 +181,7 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
   const notes: string[] = [...(p.notes ?? [])], scalars: Solution['scalars'] = {}, said = new Set<string>(), emb: { current: Embedding | null } = { current: null };
   const space = cellOrder(m) === 2 ? 'H1P2' as const : 'H1P1' as const, axes = ['x', 'y', 'z'].slice(0, dim);
   const say = (s: string | null) => { if (s && !said.has(s)) { said.add(s); notes.push(s); } };
-  const M0 = red.reduce(pat, M, null, pm.phases(new Array<number>(dim).fill(0)));
+  const M0 = kVec.length === 1 ? null : red.reduce(pat, M, null, pm.phases(new Array<number>(dim).fill(0)));
   const rootX = new Float64Array(dim * red.n).map((_, i) => m.nodes[dim * Math.floor(red.at[Math.floor(i / dim)]! / dim) + i % dim]!);
   const follower = new ModeFollower(red.pat, M0, rootX, dim);
   let ortho = 0, applications = 0, factor = '', zeroRes = 0;
@@ -223,7 +223,7 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
     p.progress?.('solve', ki / kVec.length, `wavevector ${ki + 1} of ${kVec.length}`);
     timer.start('solve');
     const ph = pm.phases(kVec[ki]!), Kk = red.reduce(pat, K, null, ph), Mk = red.reduce(pat, M, null, ph);
-    const solver = (s: number) => { if (!split || s !== splitAt) { split = null; split = new SideSplit(red, pat, shifted(s)); splitAt = s; } return split!.at(ph); };
+    const solver = (s: number) => { if (s !== splitAt) { splitAt = NaN; split!.shift(shifted(s)); splitAt = s; } return split!.at(ph); };
     const search = (seed?: number) => hermitianEigen({ pat: red.pat, K: Kk, M: Mk, sigma: split ? splitAt : sigma, want: nb, kPsd: true, emb, ...(split ? { solver, below: (t: number) => split!.below(shifted(t), ph) } : {}), ...(seed !== undefined ? { seed } : {}), ...(p.signal ? { signal: p.signal } : {}) });
     let e = search();
     applications += e.applications; factor = e.factor;
