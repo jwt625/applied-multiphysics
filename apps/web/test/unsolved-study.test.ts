@@ -10,7 +10,7 @@ import type { Mesh, Solution } from '@amp/spec/types';
 import { evalNodal, type AdapterRun } from '../src/lib/results/adapter.ts';
 import { baseField, fieldRef, openingItem } from '../src/lib/results/plot-data.ts';
 import { cutLinePatch, cutPointPatch, quickViewPatch, type QuickView } from '../src/lib/results/plot-ops.ts';
-import { notSolvedText, plotUnsolved, plotWaited, unsolvedStudy } from '../src/lib/state/study-results.ts';
+import { notSolvedText, plotReads, plotStays, plotUnsolved, plotWaited, unsolvedStudy } from '../src/lib/state/study-results.ts';
 import { checkOthers, checkPlots } from '../scripts/plot-check.ts';
 import { pickStep } from '../src/lib/gfx/step-pick.ts';
 import { modeTable } from '../src/lib/state/modes.ts';
@@ -56,6 +56,10 @@ test('which study a plot waits for: through cut lines and tables, not for items 
 	assert.equal(unsolvedStudy(MODEL, 'da', null), null, 'the default run is the first study'); assert.equal(unsolvedStudy(MODEL, 'cut', null), 'b'); assert.equal(unsolvedStudy(MODEL, 'cut', 's'), null); assert.equal(unsolvedStudy(MODEL, 'ds', 'b'), null); assert.equal(unsolvedStudy(MODEL, undefined, 'b'), null);
 	assert.deepEqual(plotUnsolved(MODEL, 'one', 'a'), []); assert.deepEqual(plotUnsolved(MODEL, 'one', 'b'), ['a']); assert.deepEqual(plotUnsolved(MODEL, 'two', 'a'), ['b']); assert.deepEqual(plotUnsolved(MODEL, 'two', 'b'), []); assert.deepEqual(plotUnsolved(MODEL, 'three', 's'), ['a']); assert.deepEqual(plotUnsolved(MODEL, 'gone', 'a'), []);
 	assert.equal(plotWaited(MODEL, 'two', 'a', 'b'), true); assert.equal(plotWaited(MODEL, 'two', 'b', 'b'), false); assert.equal(plotWaited(MODEL, 'one', 'a', 'b'), false);
+	assert.equal(plotReads(MODEL, 'two', 'b'), true); assert.equal(plotReads(MODEL, 'two', 's'), true, 'the study of the sweep'); assert.equal(plotReads(MODEL, 'two', 'a'), false); assert.equal(plotReads(MODEL, 'three', null), true, 'the default run'); assert.equal(plotReads(MODEL, null, 'a'), false);
+	// opened before anything was solved: it stays when the first run answers for it
+	assert.equal(plotStays(MODEL, 'two', undefined, 'b'), true); assert.equal(plotStays(MODEL, 'two', undefined, 'a'), false); assert.equal(plotStays(MODEL, null, undefined, 'b'), false);
+	assert.equal(plotStays(MODEL, 'two', 'a', 'b'), true); assert.equal(plotStays(MODEL, 'two', 'b', 'b'), false);
 });
 
 test('quick view: opens on a plot of the solved study, else on the quantity of another one without its step', () => {
