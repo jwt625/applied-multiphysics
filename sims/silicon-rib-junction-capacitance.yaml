@@ -92,6 +92,12 @@ results:
       label: Capacitance against reverse bias
       type: plot1d
       items: [{id: C_curve, type: tablegraph, table: tbl, columns: [C]}]
+    - id: E_field
+      label: Electric field in the silicon against reverse bias
+      type: plot2d
+      data: sol_sweep
+      view: {camera: {at: [0.5, 0.594], zoom: 60}, base: none, show: ["dom:ribn", "dom:ribp", "dom:sln", "dom:slp", "dom:np", "dom:pp", "dom:nppt", "dom:pppt", "dom:nppf", "dom:pppf"]}
+      items: [{id: E_surf, type: surface, expr: "sqrt(sd.E.x^2 + sd.E.y^2)", unit: kV/cm, range: {rule: manual, min: 0 kV/cm, max: 600 kV/cm}}]
     - id: electrons
       label: Electron density
       type: plot2d

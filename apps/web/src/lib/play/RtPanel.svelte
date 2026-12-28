@@ -15,6 +15,7 @@
 	import PaneHead from '../ui/PaneHead.svelte';
 	import PaneSplitter from '../ui/PaneSplitter.svelte';
 	import Slider from '../ui/Slider.svelte';
+	import About from './About.svelte';
 	import { playPanes, PLAY_MIN } from './panes';
 
 	let { kernel }: { kernel: string } = $props();
@@ -201,6 +202,7 @@
 	<aside class="pane" class:shut={panes.shut.controls} style:--w="{controlsW}px" aria-label="Parameters">
 		<PaneHead name="Parameters" at="right" shut={panes.shut.controls} ontoggle={() => panes.toggle('controls')} />
 		<div class="pb ctl compact">
+		<div class="ti"><span>{def.title}</span><About about={def.about} sizes={def.params.map((p) => ({ name: p.label, text: `${fmt(P[p.id] ?? p.value)} ${p.unit === '1' ? '' : p.unit}`.trim() }))} conditions={def.conditions} source={def.source} /></div>
 		<div class="row"><button class:on={running} onclick={() => (running = !running)}>{running ? 'Pause' : 'Run'}</button><button onclick={() => void rebuild()} data-tip="Re-initialise the kernel">Reset</button></div>
 		<h2 class="ghead">View</h2>
 		<select bind:value={viewId}>{#each views as v}<option value={v.id}>{v.label} [{v.unit}]</option>{/each}</select>
@@ -252,9 +254,10 @@
 	aside { flex: 0 0 var(--w); }
 	aside.shut { border-left: 1px solid var(--line); }
 	.ctl { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+	.ti { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 600; }
 	.row { display: flex; gap: 4px; align-items: center; }
 	.wrap { flex-wrap: wrap; }
-	.pr { display: grid; grid-template-columns: 84px minmax(0, 1fr) 60px 40px; gap: 4px; align-items: center; }
+	.pr { display: grid; grid-template-columns: 96px minmax(0, 1fr) 60px 40px; gap: 4px; align-items: center; }
 	.pr input[type='number'] { width: 60px; }
 	.pr > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.u { font-size: 10px; }

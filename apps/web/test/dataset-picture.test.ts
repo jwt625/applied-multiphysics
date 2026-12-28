@@ -91,6 +91,17 @@ test('revolve: a 3D plot of the shown section, and a mode that swings', async ()
   swings(picture(s.spec, s.run, 'rev1', 'sqrt(solid.u.r^2 + solid.u.z^2)', 3, true), 'shell');
 });
 
+test('only the bodies that a view shows: the disk without the air around it', async () => {
+  const spec = parseYaml(read('gaas-microdisk-om')).data as Record<string, unknown>, prep = await prepareRun({ spec, physicsId: 'opt', studyId: 'eig', hFactor: 2 });
+  const run: AdapterRun = { key: 'disk', solution: await runStudy({ ...prep, physicsId: 'opt' }, {}), mesh: prep.mesh, params: resolveParams(spec.params).scope, studies: ['eig'], label: '' }, all = evalDataset(spec, 'disk_turned', 'opt.E_rphiz.r', run, { step: 0 });
+  const dom = run.mesh.entities.domains.map((d) => (d.id === 'dom:disk' ? 1 : 0)), one = evalDataset(spec, 'disk_turned', 'opt.E_rphiz.r', run, { step: 0, bodies: Uint8Array.from(dom) });
+  const far = (v: typeof one) => { const P = v.points; let r = 0; for (let i = 0; i < P.length; i += 3) r = Math.max(r, Math.hypot(P[i]!, P[i + 1]!)); return r; };
+  const inDisk = run.mesh.cells.domain.map((d) => dom[d]!), npc = run.mesh.cells.conn.length / inDisk.length;
+  let r = 0; inDisk.forEach((on, c) => { if (on) for (let k = 0; k < npc; k++) r = Math.max(r, run.mesh.nodes[2 * run.mesh.cells.conn[npc * c + k]!]!); });
+  assert.ok(Math.abs(far(one) / r - 1) < 1e-6, `${far(one)} m, the disk ends at ${r} m`);
+  assert.ok(far(all) > 1.2 * r);
+});
+
 test('array: the shown plot moves to the copies; the library line through five wedges has the phase of the cells', async () => {
   const { run, log, r } = await click('anti-reflection-glass-wedges', 'array', null);
   assert.equal(r.dataset, 'cells');

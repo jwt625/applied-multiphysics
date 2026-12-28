@@ -68,6 +68,7 @@ results:
   datasets:
     - {id: sol, type: solution, data: std}
     - {id: sol_f, type: solution, data: spectrum}
+    - {id: turned, type: revolve, label: the whole coil, data: sol, sweep: 360 deg, layers: 96}
     - {id: across, type: cutline, data: sol, from: [ra - dw/2, 0 m], to: [ra + p + dw/2, 0 m], n: 300}
   evaluations:
     - id: ev
@@ -92,19 +93,30 @@ results:
   plots:
     - id: current
       type: plot2d
+      label: "Current density in the cross-section, 100 kHz"
       data: sol
       items:
         - {id: J_surf, type: surface, expr: mf.normJ, unit: A/mm^2}
+    - id: current_coil
+      type: plot3d
+      label: "Current density in the coil, 100 kHz"
+      data: turned
+      view: {camera: {from: [0.62, -0.55, 0.5], zoom: 1.65}, base: none, show: ["dom:w11", "dom:w12", "dom:w13", "dom:w14", "dom:w15", "dom:w21", "dom:w22", "dom:w23", "dom:w24", "dom:w25"], axes: false}
+      items:
+        - {id: J_coil, type: surface, expr: mf.J_re, unit: A/mm^2}
     - id: R_frequency
       type: plot1d
+      label: Resistance against frequency
       items:
         - {id: R_curve, type: tablegraph, table: tbl_R}
     - id: L_frequency
       type: plot1d
+      label: Inductance against frequency
       items:
         - {id: L_curve, type: tablegraph, table: tbl_L}
     - id: J_across
       type: plot1d
+      label: Current density across the turns
       items:
         - {id: J_curve, type: linegraph, data: across, x: arc, expr: mf.normJ, unit: A/mm^2}
 provenance:

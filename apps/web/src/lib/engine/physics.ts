@@ -4,6 +4,7 @@
 import type { PhysicsModule, RunContext } from '@amp/spec/types';
 import type { Registry, Spec } from '@amp/spec';
 
+export interface SolveStep { id: string; label?: string; physics: string[]; settings: Array<{ kind: 'physics' | 'coupling'; id: string; keys?: readonly string[] }> }
 export interface PhysicsExports {
 	modules?: PhysicsModule[] | Record<string, PhysicsModule>;
 	registerPhysics?: (r: Registry) => Registry;
@@ -12,6 +13,8 @@ export interface PhysicsExports {
 	registerAll?: (r: Registry) => void;
 	/** L4: prepareRun(specData, {hFactor, signal, T}) -> RunContext (+ notes) */
 	prepareRun?: (a: { spec: Record<string, unknown>; physicsId?: string; studyId?: string; hFactor?: number; signal?: AbortSignal; T?: number; case?: Record<string, unknown>; library?: { getProperty(id: string, prop: string, o?: { T?: number }): { value: number | Record<string, number> } } | null }) => Promise<RunContext & { notes?: string[] }>;
+	/** steps of a study in solve order, with the places of their settings */
+	solveSteps?: (spec: Spec, studyId?: string) => SolveStep[];
 	RESULT_NAMES?: Record<string, { fields: string[]; scalars: string[] }>;
 }
 

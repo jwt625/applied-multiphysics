@@ -219,7 +219,7 @@ export type ResultsToWorker =
 	| { type: 'results:run'; req: number; key: string; solution: Solution; mesh: Mesh; params: ParamMap }
 	| { type: 'results:drop'; req: number; key: string }
 	| { type: 'results:table'; req: number; spec: unknown; id: string; runs: RunRef[] }
-	| { type: 'results:dataset'; req: number; spec: unknown; id: string; expr: string | null; unit?: string; run: RunRef; step?: StepPick; more?: string[]; open?: boolean }
+	| { type: 'results:dataset'; req: number; spec: unknown; id: string; expr: string | null; unit?: string; run: RunRef; step?: StepPick; more?: string[]; open?: boolean; bodies?: Uint8Array }
 	| { type: 'results:nodal'; req: number; spec: unknown; expr: string; unit?: string; dataset?: string; run: RunRef; step?: StepPick; /** at these points of the cells instead of the nodes; 'cells': at the nodes of every cell, read in that cell */ at?: CellPoints | 'cells' }
 	| { type: 'results:adhoc'; req: number; spec: unknown; q: AdhocRequest; runs: RunRef[] };
 
@@ -288,9 +288,9 @@ export class ResultsClient {
 	}
 
 	/** Points (and arc length) of a dataset, with an expression at them (null: points only). */
-	datasetValues(spec: unknown, id: string, expr: string | null, run: ResultsRun, o: { step?: StepPick; unit?: string; /** further expressions at the same points */ more?: string[]; /** a full turn is drawn without its last quarter */ open?: boolean } = {}): Promise<DatasetValues> {
+	datasetValues(spec: unknown, id: string, expr: string | null, run: ResultsRun, o: { step?: StepPick; unit?: string; /** further expressions at the same points */ more?: string[]; /** a full turn is drawn without its last quarter */ open?: boolean; /** 1 per domain that a 3D body is drawn with (absent = all) */ bodies?: Uint8Array } = {}): Promise<DatasetValues> {
 		const sp = plain(spec);
-		return this.withRuns([run], async ([ref]) => ((await this.call({ type: 'results:dataset', spec: sp, id, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.more?.length ? { more: o.more } : {}), ...(o.open ? { open: true } : {}) })) as Extract<ResultsFromWorker, { type: 'results:dataset' }>).values);
+		return this.withRuns([run], async ([ref]) => ((await this.call({ type: 'results:dataset', spec: sp, id, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.more?.length ? { more: o.more } : {}), ...(o.open ? { open: true } : {}), ...(o.bodies ? { bodies: Uint8Array.from(o.bodies) } : {}) })) as Extract<ResultsFromWorker, { type: 'results:dataset' }>).values);
 	}
 
 	/** An expression at every mesh node (colour plots of expressions; `dataset` = the solution dataset whose root study must match). */

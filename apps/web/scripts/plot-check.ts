@@ -69,6 +69,10 @@ export function checkModes(sol: Solution, modes: ViewRules['modes'] = modeTable)
 	return out;
 }
 
+/** values of an expression where the view reads them: at the nodes, or on the body of a revolve, mirror or array dataset */
+const nodal = (spec: any, r: ReturnType<typeof resultsOf>, data: unknown, expr: string, run: AdapterRun, at: { step?: number | 'last' }): { error?: string } =>
+	(r.datasets.find((d) => d.id === data)?.type ?? 'solution') === 'solution' ? evalNodal(spec, expr, run, { ...(data ? { dataset: String(data) } : {}), ...at }) : evalDataset(spec, String(data), expr, run, at);
+
 /** Plots and tables of the studies that are not solved: each says so, and none shows a value. A field of the same name in the
  *  solved study is not theirs. */
 export async function checkOthers(spec: any, study: string, sol: Solution, mesh: Mesh, rules: ViewRules = VIEW): Promise<{ faults: PlotFault[]; other: number }> {
@@ -88,7 +92,7 @@ export async function checkOthers(spec: any, study: string, sol: Solution, mesh:
 		for (const it of items.filter((i) => ['surface', 'contour', 'volume'].includes(i.type) && typeof i.expr === 'string')) {
 			const b = rules.base(spec, g, it.expr, sol, study, physics, !!mesh.axisym);
 			if (b.other !== want) need(g.id, it.id, want, undefined, b.ref ? `draws ${b.ref.name} of study ${study}` : 'the view does not say so');
-			need(g.id, it.id, want, evalNodal(spec, it.expr!, run, { ...(g.data ? { dataset: String(g.data) } : {}), ...at }).error, 'has values');
+			need(g.id, it.id, want, nodal(spec, r, g.data, it.expr!, run, at).error, 'has values');
 		}
 		if (mesh.dim !== 2) continue;
 		const over = items.filter((i) => ['maxmin', 'point', 'line', 'arrow'].includes(i.type));
@@ -149,7 +153,7 @@ export async function checkPlots(spec: any, study: string, sol: Solution, mesh: 
 					if (own !== undefined) { const { field, missing } = rules.pick(plain, own, it.expr); if (!field) fault(it.id, step, missing || 'nothing is drawn'); else if (field.step !== undefined && field.step !== (own === 'last' ? stepsIn(plain).at(-1) : own)) fault(it.id, step, `shows step ${field.step} instead of ${own}`); }
 					continue;
 				}
-				const v = evalNodal(spec, it.expr, run, { ...(g.data ? { dataset: String(g.data) } : {}), ...(sol.steps ? { step: plotStep(st, sol).step ?? step } : {}) });
+				const v = nodal(spec, r, g.data, it.expr, run, sol.steps ? { step: plotStep(st, sol).step ?? step } : {});
 				if (v.error) fault(it.id, step, v.error);
 			}
 			if (mesh.dim === 2) for (const e of (await overlay2d(rc, spec, { ...only, items: items.filter((i) => ['maxmin', 'point', 'line', 'arrow'].includes(i.type)) }, run as unknown as ResultsRun, () => '#000', { unit: 'm', f: 1 }, { ...(sol.steps ? { step } : {}), eigen: sol.steps?.kind === 'eigen' })).errors) fault(e.id, step, e.message);

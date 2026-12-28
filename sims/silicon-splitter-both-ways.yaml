@@ -130,6 +130,7 @@ results:
       type: plot2d
       label: field, fed from the single guide
       data: sol_fwd
+      view: {camera: {zoom: 1.4}}
       items:
         - {id: H_fwd, type: surface, expr: fwd.Hz_re, unit: A/m, colormap: balance}
     - id: size_fwd
@@ -142,6 +143,7 @@ results:
       type: plot2d
       label: field, fed from both guides in phase
       data: sol_even
+      view: {camera: {zoom: 1.4}}
       items:
         - {id: H_even, type: surface, expr: even.Hz_re, unit: A/m, colormap: balance}
     - id: size_even
@@ -154,6 +156,7 @@ results:
       type: plot2d
       label: field, fed from both guides out of phase
       data: sol_odd
+      view: {camera: {zoom: 1.4}}
       items:
         - {id: H_odd, type: surface, expr: odd.Hz_re, unit: A/m, colormap: balance}
     - id: size_odd

@@ -19,7 +19,7 @@ export const viewSchema = z.strictObject({
   camera: z.strictObject({
     from: z.union([z.enum(VIEW_FROM), z.tuple([z.number(), z.number(), z.number()]).refine((v) => Math.hypot(...v) > 0, { message: 'direction of length zero' })]).optional()
       .meta({ description: '3D: direction from the looked-at point to the camera (a preset or a vector)' }),
-    at: z.array(z.number()).min(2).max(3).optional().meta({ description: 'looked-at point as fractions of the model box (0.5 = middle)' }),
+    at: z.array(z.number()).min(2).max(3).optional().meta({ description: 'looked-at point as fractions of the box of the model, or of the revolved body (0.5 = middle)' }),
     zoom: z.number().positive().optional().meta({ description: 'size relative to the fitted view (1)' }),
     projection: z.enum(['perspective', 'parallel']).optional(),
   }).optional(),
@@ -47,7 +47,7 @@ export type ViewRest = (typeof VIEW_REST)[number];
 export type ViewFrom = (typeof VIEW_FROM)[number];
 
 /** Checks of a view beyond its shape: features exist, a condition compiles, 3D settings on 3D models. */
-export function checkView(v: View, o: { dim: number; features: ReadonlySet<string>; scope: ReadonlyMap<string, ScopeValue> }): Array<{ path: Array<string | number>; code: string; message: string }> {
+export function checkView(v: View, o: { dim: number; /** dimension of the drawn body: 3 for a 3D plot of a revolved section */ drawn?: number; features: ReadonlySet<string>; scope: ReadonlyMap<string, ScopeValue> }): Array<{ path: Array<string | number>; code: string; message: string }> {
   const out: Array<{ path: Array<string | number>; code: string; message: string }> = [];
   const ids = (list: readonly string[] | undefined, path: string[]) => list?.forEach((id, i) => {
     for (const e of parseMeet(id)?.faces ?? [id]) for (const f of parseEntityId(e)?.features ?? []) if (!o.features.has(f)) out.push({ path: [...path, i], code: 'unknown_feature', message: `entity '${id}': no geometry feature '${f}'` });
@@ -57,9 +57,9 @@ export function checkView(v: View, o: { dim: number; features: ReadonlySet<strin
   ids(v.elements?.of, ['elements', 'of']);
   v.show?.forEach((id, i) => { if (v.hide?.includes(id)) out.push({ path: ['show', i], code: 'view_conflict', message: `'${id}' is both hidden and shown` }); });
   if (v.elements) { try { elementCondition(v.elements.where, o.scope, o.dim < 3 ? 2 : 3); } catch (e) { out.push({ path: ['elements', 'where'], code: 'expression', message: (e as Error).message }); } }
-  const at = v.camera?.at;
-  if (at && at.length !== Math.max(2, o.dim)) out.push({ path: ['camera', 'at'], code: 'space_dim', message: `a ${o.dim}D model needs ${Math.max(2, o.dim)} fractions` });
-  if (o.dim < 3) for (const k of ['from', 'projection'] as const) if (v.camera?.[k] !== undefined) out.push({ path: ['camera', k], code: 'space_dim', message: `${k} applies to 3D models` });
+  const at = v.camera?.at, dim = o.drawn ?? o.dim;
+  if (at && at.length !== Math.max(2, dim)) out.push({ path: ['camera', 'at'], code: 'space_dim', message: `a ${dim}D ${dim === o.dim ? 'model' : 'body'} needs ${Math.max(2, dim)} fractions` });
+  if (dim < 3) for (const k of ['from', 'projection'] as const) if (v.camera?.[k] !== undefined) out.push({ path: ['camera', k], code: 'space_dim', message: `${k} applies to 3D models` });
   return out;
 }
 

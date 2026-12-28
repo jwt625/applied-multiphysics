@@ -52,7 +52,7 @@ export function viewFor(node: TreeNode | null, data: unknown, mesh: Mesh | null)
 		}
 		case 'mesh': case 'meshsize': return { mode: 'mesh', ids: [] };
 		case 'refine': return { mode: 'mesh', ids: expandIds(selOf(v), mesh) };
-		case 'studies': case 'study': case 'results': case 'result': return { mode: 'results', ids: [] };
+		case 'studies': case 'study': case 'step': case 'results': case 'result': return { mode: 'results', ids: [] };
 		case 'materials': case 'physics': case 'couplings': return { mode: 'geometry', ids: [] };
 		case 'material': case 'phys': case 'bc': case 'coupling': return { mode: 'geometry', ids: expandIds(selOf(v), mesh) };
 		default: return { mode: null, ids: [] };
