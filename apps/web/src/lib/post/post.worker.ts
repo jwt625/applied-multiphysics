@@ -35,7 +35,7 @@ export type ToPost =
 	 *  domain) and lattice values of that smooth field; false: the raw element field (DG0 flat, H1 on the lattice) */
 	| { type: 'lattice'; req: number; field: Field2D; comp: number; r: number; a: number; b: number; psi: boolean; rule: RangeRule; focus: [number, number, number, number] | null; smooth?: boolean; /** per domain index: 0 = the field is not solved there (no value, no part in the range) */ on?: Uint8Array | null }
 	| { type: 'flux'; req: number; field: Field2D; n: number }
-	| { type: 'revolve'; req: number; nPhi: number; cut: [number, number] | null }
+	| { type: 'revolve'; req: number; nPhi: number; cut: [number, number] | null; /** 1 per cell: these cells only */ on?: Uint8Array | null }
 	| { type: 'iso'; req: number; nodal: Float64Array; levels: number[]; disp: Float64Array | null; on?: Uint8Array | null }
 	| { type: 'slice'; req: number; normal: [number, number, number]; d: number; nodal: Float64Array | null; disp: Float64Array | null; on?: Uint8Array | null }
 	| ResultsToWorker;
@@ -124,8 +124,8 @@ ctx.onmessage = (ev: MessageEvent<ToPost>) => {
 		} else if (m.type === 'revolve') {
 			// surface of revolution of an axisymmetric mesh, built here so the main thread only receives buffers (audit S2)
 			if (!mesh) throw new Error('no mesh');
-			const r = revolveSurface(mesh, m.nPhi, m.cut);
-			ctx.postMessage({ type: 'revolve', req: m.req, ...r } satisfies FromPost, [r.pos.buffer, r.nrm.buffer, r.node.buffer, r.pair.buffer, r.phi.buffer, r.rings.buffer]);
+			const r = revolveSurface(mesh, m.nPhi, m.cut, m.on ?? null);
+			ctx.postMessage({ type: 'revolve', req: m.req, ...r } satisfies FromPost, [r.pos.buffer, r.nrm.buffer, r.node.buffer, r.pair.buffer, r.slot.buffer, r.slots.buffer, r.phi.buffer, r.rings.buffer]);
 		} else if (m.type === 'flux') {
 			if (!m2 || !mesh) throw new Error('no 2D mesh');
 			loc ??= new Locator(m2);

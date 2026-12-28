@@ -83,8 +83,8 @@
   "aln-stack-overtones": {
    "hash": "0a27a4656a02a2b4005cc32606f038d567d7ac9c4d7aab9ca0441dfe098c4888",
    "materials": "",
-   "engine": "5678b96fbad3",
-   "date": "2026-12-26",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "aln-stack-overtones-geom.webp",
     "mesh": "aln-stack-overtones-mesh.webp",
@@ -92,7 +92,7 @@
    },
    "status": "solved",
    "cells": 13146,
-   "solveMs": 865,
+   "solveMs": 1137,
    "resultView": "1D plot u_depth (spec)"
   },
   "aluminium-plate-in-plane-modes": {
@@ -143,8 +143,8 @@
   "argon-sphere-resonances": {
    "hash": "9b30be30ff5e41fd0af846c6a37930ea19b4f99668db92b5ab84752fca410336",
    "materials": "",
-   "engine": "5678b96fbad3",
-   "date": "2026-12-26",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "argon-sphere-resonances-geom.webp",
     "mesh": "argon-sphere-resonances-mesh.webp",
@@ -152,7 +152,7 @@
    },
    "status": "solved",
    "cells": 244,
-   "solveMs": 133,
+   "solveMs": 265,
    "resultView": "default result view of the workbench"
   },
   "au-air-spp": {
@@ -203,8 +203,8 @@
   "bonded-beams-opening-shear": {
    "hash": "89130a965d7f24bdb18486c0876644bc7a2ad2681b142e7937da69610c1803b7",
    "materials": "",
-   "engine": "5678b96fbad3",
-   "date": "2026-12-26",
+   "engine": "85d45b3fa275",
+   "date": "2026-12-27",
    "files": {
     "geom": "bonded-beams-opening-shear-geom.webp",
     "mesh": "bonded-beams-opening-shear-mesh.webp",
@@ -212,13 +212,13 @@
    },
    "status": "solved",
    "cells": 6683,
-   "solveMs": 335,
+   "solveMs": 465,
    "resultView": "default result view of the workbench"
   },
   "box-acoustics": {
    "hash": "63a3f20d70b9f1608cd0d11d3b61aff7369fc703d7e9f9eb96c55db507e1ac2d",
    "materials": "",
-   "engine": "f5608ce72541",
+   "engine": "2bf03661644a",
    "date": "2026-12-27",
    "files": {
     "geom": "box-acoustics-geom.webp",
@@ -227,7 +227,7 @@
    },
    "status": "solved",
    "cells": 60,
-   "solveMs": 150,
+   "solveMs": 320,
    "resultView": "plot p_mode (first 3D plot group)"
   },
   "bragg-edge-lower": {
@@ -606,10 +606,10 @@
    "resultView": "1D plot current_voltage (spec)"
   },
   "die-warpage-3d": {
-   "hash": "7e141499a04d0fa3cfb3a13dde612ace127ea4c7c32ad90d891af6942c996ea1",
+   "hash": "03d7006b1b292642129d5989b6c1130b3da76f46a6df2ad4d69df0c9a765cf88",
    "materials": "24999e1f02be74192ad56b531edcd9c57fc0c9f9848d381db56bba50871b4873",
-   "engine": "3dfbc218f3a3",
-   "date": "2026-12-26",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "die-warpage-3d-geom.webp",
     "mesh": "die-warpage-3d-mesh.webp",
@@ -617,7 +617,7 @@
    },
    "status": "solved",
    "cells": 960,
-   "solveMs": 318,
+   "solveMs": 403,
    "resultView": "plot warp_3d (last physics of the coupling chain: solid)"
   },
   "dielectric-disk-cavity": {
@@ -801,10 +801,10 @@
    "resultView": "default result view of the workbench"
   },
   "glass-panel-buildup-step": {
-   "hash": "4b24cf9a3e75dedfce24778ed9db66411979dcda6304ba0c5e428e7d7e73f613",
+   "hash": "6160b80d30f2f99a9df5ca9a9138b68499a8f0243ee52a29de72969d4742663e",
    "materials": "",
-   "engine": "5678b96fbad3",
-   "date": "2026-12-26",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "glass-panel-buildup-step-geom.webp",
     "mesh": "glass-panel-buildup-step-mesh.webp",
@@ -812,7 +812,7 @@
    },
    "status": "solved",
    "cells": 957,
-   "solveMs": 505,
+   "solveMs": 496,
    "resultView": "plot warp_3d (first 3D plot group)"
   },
   "graphene-heater-ring": {
@@ -1116,10 +1116,10 @@
    "resultView": "default result view of the workbench"
   },
   "layered-cantilever-bending": {
-   "hash": "805a77a261121f0cf2fbd893faf7e51788f3935c7dc1fec1f3b01f940d79afb9",
+   "hash": "b62b2e8b20734dfd03e8f7e3c384a88784fe27ea54db9e48dd8d13d7d3e7b55c",
    "materials": "",
-   "engine": "8e1790703771",
-   "date": "2026-12-26",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "layered-cantilever-bending-geom.webp",
     "mesh": "layered-cantilever-bending-mesh.webp",
@@ -1127,7 +1127,7 @@
    },
    "status": "solved",
    "cells": 5943,
-   "solveMs": 2481,
+   "solveMs": 1655,
    "resultView": "plot u_mode2 (first 3D plot group)"
   },
   "leaky-si-wire": {
@@ -1146,9 +1146,9 @@
    "resultView": "default result view of the workbench"
   },
   "ln-block-two-strips": {
-   "hash": "57e6c7144562c0b8301514ccd4f908c71ec4a086d5a9f8f9fe52a137a48e2c38",
+   "hash": "893cc4a666798fbbb06c58fa9ddad23c3f05766eb99bc42577a2c7f4d9f06e91",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "b41b1ce0866d",
+   "engine": "85d45b3fa275",
    "date": "2026-12-27",
    "files": {
     "geom": "ln-block-two-strips-geom.webp",
@@ -1157,7 +1157,7 @@
    },
    "status": "solved",
    "cells": 3150,
-   "solveMs": 3755,
+   "solveMs": 4211,
    "resultView": "plot u_short (first 3D plot group)"
   },
   "ln-fbar-2d": {
@@ -1643,7 +1643,7 @@
   "pancake-absorber-stack": {
    "hash": "07a1561cf09c4af11da20aa2119dcb94c7f3fcefdd201d5614ea3c559af9e74a",
    "materials": "",
-   "engine": "35eabf1d6969",
+   "engine": "2bf03661644a",
    "date": "2026-12-27",
    "files": {
     "geom": "pancake-absorber-stack-geom.webp",
@@ -1652,7 +1652,7 @@
    },
    "status": "solved",
    "cells": 3826,
-   "solveMs": 383,
+   "solveMs": 260,
    "resultView": "default result view of the workbench"
   },
   "pec-post-scattering": {
@@ -1718,8 +1718,8 @@
   "phc-square-rods-lower": {
    "hash": "de58b6be01fe0fca8b20099437793b09a0dab489b5cdaab1ddf22123192a0cb6",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "phc-square-rods-lower-geom.webp",
     "mesh": "phc-square-rods-lower-mesh.webp",
@@ -1727,14 +1727,14 @@
    },
    "status": "solved",
    "cells": 712,
-   "solveMs": 130,
+   "solveMs": 214,
    "resultView": "default result view of the workbench"
   },
   "phc-square-rods-upper": {
    "hash": "0bfd557f9f71b1dcfb5e15693ce635190da05048dbc08280a0e0dcae04c0bad0",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "phc-square-rods-upper-geom.webp",
     "mesh": "phc-square-rods-upper-mesh.webp",
@@ -1742,7 +1742,7 @@
    },
    "status": "solved",
    "cells": 712,
-   "solveMs": 127,
+   "solveMs": 253,
    "resultView": "default result view of the workbench"
   },
   "phc-triangular-rods-bands": {
@@ -1851,10 +1851,10 @@
    "resultView": "plot u_short (first 3D plot group)"
   },
   "pzt5a-disc-resonances": {
-   "hash": "e2d86571b0609d08639567a5d493529f13f68564e24e3d84de3487cbea05612b",
+   "hash": "0f3e4f59254f4d54bfe37360d2e6b7f372b16f0b56abd2653b7874905629d9ff",
    "materials": "",
-   "engine": "5b41fafca220",
-   "date": "2026-12-26",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "pzt5a-disc-resonances-geom.webp",
     "mesh": "pzt5a-disc-resonances-mesh.webp",
@@ -1862,14 +1862,14 @@
    },
    "status": "solved",
    "cells": 9546,
-   "solveMs": 6809,
+   "solveMs": 4122,
    "resultView": "plot shape (first 3D plot group)"
   },
   "pzt5a-rod-resonances": {
-   "hash": "64619715f3db6ae7f56f014dfd608bbce4f63dd9c5d38eabf13051db6d10fa0b",
+   "hash": "f90076f4a91e5e3106ec36d2450dd02875c8992491749c4a6531c28afc90bf48",
    "materials": "",
-   "engine": "5678b96fbad3",
-   "date": "2026-12-26",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "pzt5a-rod-resonances-geom.webp",
     "mesh": "pzt5a-rod-resonances-mesh.webp",
@@ -1877,13 +1877,13 @@
    },
    "status": "solved",
    "cells": 5148,
-   "solveMs": 6605,
+   "solveMs": 5083,
    "resultView": "plot shape (first 3D plot group)"
   },
   "railway-wheel-hot-rim": {
    "hash": "9abe80366c87c07fdd7042697335eac4fbdba0017dcb912639fe9c29011ab5d3",
    "materials": "",
-   "engine": "35eabf1d6969",
+   "engine": "85d45b3fa275",
    "date": "2026-12-27",
    "files": {
     "geom": "railway-wheel-hot-rim-geom.webp",
@@ -1892,7 +1892,7 @@
    },
    "status": "solved",
    "cells": 6501,
-   "solveMs": 596,
+   "solveMs": 625,
    "resultView": "default result view of the workbench"
   },
   "ring-resonator-bus": {
@@ -2498,8 +2498,8 @@
   "steel-bar-lengthwise": {
    "hash": "37931a64b12daa0335b273da65c50e71ed22d5cd4c566cc2edd6f441b9bd7512",
    "materials": "",
-   "engine": "5678b96fbad3",
-   "date": "2026-12-26",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "steel-bar-lengthwise-geom.webp",
     "mesh": "steel-bar-lengthwise-mesh.webp",
@@ -2507,14 +2507,14 @@
    },
    "status": "solved",
    "cells": 23603,
-   "solveMs": 1992,
+   "solveMs": 2211,
    "resultView": "default result view of the workbench"
   },
   "steel-bar-rectangular": {
-   "hash": "03c7f24b3530cd42cbe2b7485c860404b6f1dd9bba8a1068b494671036f0bc4f",
+   "hash": "13e8a9261a7a4393f2c8d1afff9fcc56139da5cdb90e8492378eb81aa3fef65a",
    "materials": "",
-   "engine": "8e1790703771",
-   "date": "2026-12-26",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "steel-bar-rectangular-geom.webp",
     "mesh": "steel-bar-rectangular-mesh.webp",
@@ -2522,14 +2522,14 @@
    },
    "status": "solved",
    "cells": 864,
-   "solveMs": 2289,
+   "solveMs": 1586,
    "resultView": "plot u_bend_edge (first 3D plot group)"
   },
   "steel-bar-round": {
-   "hash": "ccf29c360a24d7cd4bea9ef7f540e2c9271e878bd95ad4a11813daa70afdd29d",
+   "hash": "7ded26fc491ecce163287ec2c0de486aef3e4db6abc6452246f6f7a654b6f99f",
    "materials": "",
-   "engine": "5678b96fbad3",
-   "date": "2026-12-26",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "steel-bar-round-geom.webp",
     "mesh": "steel-bar-round-mesh.webp",
@@ -2537,7 +2537,7 @@
    },
    "status": "solved",
    "cells": 3024,
-   "solveMs": 1536,
+   "solveMs": 1198,
    "resultView": "plot u_bend (first 3D plot group)"
   },
   "steel-shell-resonator": {
@@ -2723,8 +2723,8 @@
   "tsv-stress-3d": {
    "hash": "a5880fbf42dac73c554114ab659886c0548e37bf53f752f044365a4b2dd94187",
    "materials": "9af7d6b888414fe55214fb5b821e844b0df624ea2bb12ea2b5da445851df84db",
-   "engine": "3dfbc218f3a3",
-   "date": "2026-12-26",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "tsv-stress-3d-geom.webp",
     "mesh": "tsv-stress-3d-mesh.webp",
@@ -2732,7 +2732,7 @@
    },
    "status": "solved",
    "cells": 2658,
-   "solveMs": 620,
+   "solveMs": 602,
    "resultView": "plot stress_3d (last physics of the coupling chain: solid)"
   },
   "tsv-stress-axisym": {
@@ -2768,8 +2768,8 @@
   "undercut-ring-modulator-disk-vibration": {
    "hash": "957ab503b3181782fe7abb378c944cc8c05bd34715b5a27775e33ded76b0e1f2",
    "materials": "",
-   "engine": "8e1790703771",
-   "date": "2026-12-26",
+   "engine": "85d45b3fa275",
+   "date": "2026-12-27",
    "files": {
     "geom": "undercut-ring-modulator-disk-vibration-geom.webp",
     "mesh": "undercut-ring-modulator-disk-vibration-mesh.webp",
@@ -2777,7 +2777,7 @@
    },
    "status": "solved",
    "cells": 1543,
-   "solveMs": 259,
+   "solveMs": 326,
    "resultView": "default result view of the workbench"
   },
   "visible-ln-mzm-oxide-gap": {
@@ -2828,8 +2828,8 @@
   "wr90-te-cutoffs": {
    "hash": "b1c5551e6601253c1f0e8f3ddde9d29eb9d5539dd09485d8e7600667af5de991",
    "materials": "",
-   "engine": "09375aa6bda7",
-   "date": "2026-11-18",
+   "engine": "2bf03661644a",
+   "date": "2026-12-27",
    "files": {
     "geom": "wr90-te-cutoffs-geom.webp",
     "mesh": "wr90-te-cutoffs-mesh.webp",
@@ -2837,8 +2837,8 @@
    },
    "status": "solved",
    "cells": 180,
-   "solveMs": 92,
-   "resultView": "default plot"
+   "solveMs": 135,
+   "resultView": "default result view of the workbench"
   }
  }
 }

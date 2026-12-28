@@ -139,6 +139,7 @@ results:
       view: {camera: {from: [-0.9, -0.92, 1], zoom: 2}}
       items:
         - {id: u_driven_surf, type: surface, expr: solid.normu, unit: pm}
+        - {id: u_driven_def, type: deformation, expr: solid.u_re, scale: auto}
 provenance:
   values:
     params.w_x: {basis: user, date: 2026-12-27, note: "design value of the author"}

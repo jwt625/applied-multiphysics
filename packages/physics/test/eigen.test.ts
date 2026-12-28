@@ -37,3 +37,11 @@ test('interior shift (LDLT) with inertia, and projector', () => {
   const p = shiftInvertEigen({ pat, K, M, sigma: -1e-3, nWant: 3, kPsd: true, project });
   for (let j = 0; j < 3; j++) assert.ok(Math.abs(p.lambda[j]! - exact(n, j + 2)) < 1e-11, `${p.lambda[j]} ${exact(n, j + 2)}`);
 });
+
+test('the sign of a mode does not depend on the start vector', () => {
+  const n = 300, { pat, K, M } = tri(n);
+  const run = (seed: number) => shiftInvertEigen({ pat, K, M, sigma: -1e-3, nWant: 6, kPsd: true, seed });
+  const a = run(1);
+  for (const seed of [2, 3, 4, 5]) run(seed).vecs.forEach((v, j) => assert.ok(v.every((x, i) => Math.abs(x - a.vecs[j]![i]!) < 1e-7), `seed ${seed}, mode ${j}`));
+  for (const v of a.vecs) { const mx = v.reduce((m, x) => Math.max(m, Math.abs(x)), 0); assert.ok(v.find((x) => Math.abs(x) >= 0.99 * mx)! > 0); }
+});
