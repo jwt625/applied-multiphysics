@@ -70,6 +70,8 @@ export interface Solution {
     dof: number; nnz?: number; iterations?: number; residual?: number; solver: string;
     /** largest direct factor of the run with the work space of its solve, bytes (from the symbolic analysis); absent without one */
     factorBytes?: number;
+    /** reduced sweep: how many of the frequencies were solved in full */
+    solvedFrequencies?: number;
     /** per-physics stats of a merged multiphysics solution (C11) */
     byPhysics?: Record<string, { dof: number; nnz?: number; iterations?: number; residual?: number; solver: string }>;
   };

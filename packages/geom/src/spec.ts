@@ -5,7 +5,7 @@
 // entry stays dependency-free (robust-predicates only).
 //
 // Sub-entity names (confirmed for L2, DevLog-003 s.5 item 4):
-//   rect bottom/right/top/left (+ points p0..p3), circle and ellipse edge, polygon e0..e(n-1) (+ v0..), arc e0,
+//   rect bottom/right/top/left (+ points p0..p3), circle and ellipse edge, polygon e0..e(n-1) (+ v0..), pixels edge, arc e0,
 //   polyline e0.. (+ v0..), box xmin/xmax/ymin/ymax/zmin/zmax, cylinder side/bottom/top (bottom at `base`).
 //   union / intersection / difference (single-domain target): result domain = feature id; fragment: origin ids
 //   joined with '&'; boundaries keep their creating feature's id; pieces `#k`; `parent` lists the origins.
@@ -25,7 +25,7 @@ const owner = '@amp/geom';
 /** 2D features: 2D and axisymmetric geometries, and sketches of an extrude feature in 3D (DevLog-044) */
 const D2 = ['2d', '2d-axisym', '3d'] as const;
 const ids = z.array(nodeId).min(1);
-const SKETCH_TYPES = new Set(['rect', 'circle', 'ellipse', 'polygon', 'arc', 'polyline', 'union', 'intersection', 'difference', 'fragment']);
+const SKETCH_TYPES = new Set(['rect', 'circle', 'ellipse', 'polygon', 'pixels', 'arc', 'polyline', 'union', 'intersection', 'difference', 'fragment']);
 const layerSchema = z.strictObject({
   id: nodeId.optional(),
   z0: quantity('m').optional(),
@@ -106,6 +106,10 @@ export const GEOM_FEATURES: Registration[] = [
     settings: z.strictObject({ center: vector('m', 2), semiAxes: vector('m', 2), rotation: quantity('1').optional() }) },
   { kind: 'feature', type: 'polygon', owner, dims: D2, description: 'Simple polygon; boundaries e0..e(n-1) (edge i from point i to i+1), points v0..',
     settings: z.strictObject({ points: z.array(vector('m', 2)).min(3) }) },
+  { kind: 'feature', type: 'pixels', owner, dims: D2, description: 'Pattern of equal cells drawn as rows of 0 and 1. Cells that share a side form one region; every region is a domain of this feature (#1, #2, ...); boundary edge',
+    settings: z.strictObject({ rows: z.array(z.string().regex(/^[01]+$/)).min(1).max(256).meta({ description: 'One text per row, the top row first; 1 = filled, 0 = empty' }), pixel: vector('m', 2).meta({ description: 'Width and height of a cell' }), center: vector('m', 2),
+      corner: quantity('m').optional().meta({ description: 'Where two filled cells touch only at a corner. 0 (default): they share that one point. Above zero: a bridge, both empty cells are filled up to this distance from the point. Below zero: a gap, both filled cells lose that corner' }) }),
+    check: (n) => { const r = (n.settings as { rows?: string[] } | undefined)?.rows ?? []; return r.some((x) => x.length !== r[0]!.length) ? [{ path: ['settings', 'rows'], message: 'rows must all have the same length' }] : []; } },
   { kind: 'feature', type: 'arc', owner, dims: D2, description: 'Circular arc (embedded curve); boundary e0, points v0, v1',
     settings: z.strictObject({ center: vector('m', 2), radius: quantity('m'), start: quantity('1'), end: quantity('1') }) },
   { kind: 'feature', type: 'polyline', owner, dims: D2, description: 'Open polyline (embedded curve); boundaries e0.., points v0..',
@@ -178,6 +182,7 @@ export function featureFromSpec(n: FeatureNodeLike, R: Resolver): Feature {
       return { id: n.id, type: 'ellipse', c: v2(s.center), rx: rx!, ry: ry!, rot: s.rotation === undefined ? 0 : R.q(s.rotation) };
     }
     case 'polygon': return { id: n.id, type: 'polygon', points: (s.points as unknown[]).map(v2) };
+    case 'pixels': return { id: n.id, type: 'pixels', rows: s.rows as string[], size: v2(s.pixel), c: v2(s.center), corner: s.corner === undefined ? 0 : R.q(s.corner) };
     case 'arc': return { id: n.id, type: 'arc', c: v2(s.center), r: R.q(s.radius), a0: R.q(s.start), a1: R.q(s.end) };
     case 'polyline': return { id: n.id, type: 'polyline', points: (s.points as unknown[]).map(v2) };
     case 'union': case 'intersection': case 'fragment': return { id: n.id, type: n.type, inputs: s.inputs as string[] };
