@@ -295,3 +295,20 @@ Shown only at the end:
 - spectra in the inset of a field view: plastic-pipe-stack-microwaves, folded-channel-acoustic-cell.
 - one static direct solve (for example ln-tilt-mirror, hot-arm-actuator, 3.4 s each): progress text only. It has one residual and no loop.
 - argon-sphere-resonances, dielectric-disk-cavity and nafems-t3 finish before a plot comes forward (under 0.5 s); layered-cantilever-bending has its curve in the tab only (1.8 s).
+
+## 13. Zoom for every line and point plot (2026-12-28 11:41)
+The plots of the Materials page had it (results/plot-zoom.ts: rules without a DOM). The handling of pointer, wheel and touch moved from AtlasPlot into one class, `PlotZoom` in results/zoom.svelte.ts, that all plots use. Gestures: drag a box or along one axis, wheel over an axis, Ctrl or Cmd and wheel in the drawing, two fingers, Shift and drag to move, double click or the Reset button for everything. The wheel alone and one finger scroll the page.
+
+| Component | Where | Zoom |
+|---|---|---|
+| AtlasPlot | Materials | had it; now through the shared class |
+| LinePlot | Convergence (iterations and mesh), result line plots, sweeps, band diagram, S-parameters and far field against angle in the inset | new |
+| MiniPlot | Play: modes over the height, field on the axis | new |
+| PolarPlot | far field in the inset | the outer ring only (Ctrl and wheel, two fingers); the angle axis is a full circle and stays |
+| PatternPlot | 3D pattern | none: a 3D view with its own turn and zoom |
+| SweepMap | map over two swept values | none: a map of cells, no points or lines |
+| Canvas2D, Canvas3D, RtPanel | field views | have their own |
+
+- While points come in, an axis follows them until the visitor zooms it; then the part chosen stays. Double click and Reset follow again. A new run, another plot or another scale of an axis starts with everything.
+- Reset shows only while zoomed, over the corner of the plot, so nothing moves. Curves are cut at the frame, also a piece without a point in view. The table (CSV) holds all points. The arrow of a far threshold goes by the visible range; the right axis follows the left one.
+- In a low plot (the sweep table at the bottom, about 60 px) a wide drag chooses x only, by the rule for flat drags.

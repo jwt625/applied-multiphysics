@@ -3,7 +3,9 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.17 - 2026-12-28
+
+Plots now grow while a study over frequency solves, point by point, and every line plot can be zoomed. The first Compute of an example opens the plot shown on its card, and the model tree marks the plot in view.
 
 - New model: a chaotic microwave billiard, a flat metal box in the shape of a triangle with a round cut. Its 300 lowest modes keep apart from each other as the levels of random matrices do.
 - New model: two silicon guides of different width that exchange light at one width of the narrow one, with the index and the share of the power over the width.
@@ -11,6 +13,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Searches for more than 100 modes take less time.
 - Studies at several frequencies or angles show their line plot while they solve, with a point for each frequency as soon as it is done. A field in view comes back when the run is over. The Convergence tab has a point for each direct solve: the relative residual after it.
 - The axes of a plot follow its points while they come in. Convergence plots zoom in on the values; a threshold far outside of them is an arrow at the edge.
+- Zoom in every line plot, as on the Materials page: drag a box or along one axis, wheel over an axis, two fingers on a phone; double click shows all. While a study solves, a part you chose stays as new points come in.
 - Line plots over frequency have their axis in kHz, MHz, GHz or THz.
 - Fixed: a crystal solved with its full stiffness no longer gets a note that Young's modulus and Poisson's ratio are missing.
 - The first Compute opens the plot shown on the card of the example, with the same study, step, view and parts. A plot or study picked before, and a plot named by a link, still win.
