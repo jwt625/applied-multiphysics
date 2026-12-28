@@ -40,6 +40,7 @@
 	import { domainColors, lengthUnit, unitLabel } from './units';
 	import { fmt, fmtMs, niceTicks } from './ticks';
 	import Canvas2D, { type Handle } from './Canvas2D.svelte';
+	import type { EdgeTag } from '../play/conditions';
 	import { probe2d, probe3d, rayHit, type ProbeRow } from '../post/probe';
 	import type { ProbeTable } from '../state/probes.svelte';
 	import Colorbar from './Colorbar.svelte';
@@ -116,8 +117,13 @@
 		oncreated, onshortcut,
 		tools = false,
 		ondragms,
-		onentity
+		onentity,
+		tags = [], words = {}
 	}: {
+		/** plain names of the fields (Play) */
+		words?: Readonly<Record<string, string>>;
+		/** conditions written beside their edges (Play) */
+		tags?: readonly EdgeTag[];
 		/** id of a plot2d group to draw (null: the quick view, the toolbar state) */
 		plot?: string | null;
 		/** solution step asked for from a table (mode of a measured row, Modes table): shown instead of the group's own step */
@@ -785,7 +791,7 @@
 		const mp0 = mapping(lo, hi);
 		// phase: fixed -pi..pi on a cyclic map
 		const mp = as?.mode === 'arg' || (!as && L.cx && part === 'arg') ? { range: { min: -Math.PI, max: Math.PI }, both: true, logOk: false, scale: 'linear' as ScaleMode, cm: (cmUser !== 'auto' ? cmUser : 'twilight') as ColormapName } : mp0;
-		const levels = contours && (field!.space !== 'DG0' || !rawField) && mp.scale !== 'log' ? (contourLevels(mp.range) ?? niceTicks(mp.range.min, mp.range.max, 14)).filter((l) => !as || (l > mp.range.min && l < mp.range.max)) : [];
+		const levels = contours && (field!.space !== 'DG0' || !rawField) && mp.scale !== 'log' ? (contourLevels(mp.range) ?? niceTicks(mp.range.min, mp.range.max, 14)).filter((l) => compact ? Math.min(l - mp.range.min, mp.range.max - l) > 1e-3 * (mp.range.max - mp.range.min) : !as || (l > mp.range.min && l < mp.range.max)) : [];
 		const mv = moveOn && mvLat?.key === mvKey && dfmWave ? ({ u: mvLat.u, s: dfmScale, cs: dfmWave.cs } satisfies Move2D) : null;
 		const D = dfmRef && !mv ? deformed(L.d) : L.d;
 		const layers: Layer2D[] = gv && !gv.surface ? [{ kind: 'region', disp: mv ? L.d : dfmRef ? deformed(d1) : d1, regionColors: domains.map(() => token('--surface-3')), wire, mirror: cp } as Layer2D]
@@ -838,7 +844,7 @@
 		if (!so || !me || me.dim !== 2 || !params || !headlineItems(results).some((r) => r.type === 'point')) { probePts = []; return; }
 		void headlines(results, so, me, params, s.post).then((h) => {
 			if (s.solution !== so) return;
-			probePts = h.filter((x) => x.at && x.value !== null).map((x) => ({ id: x.id, v: x.value!, x: x.at![0], y: x.at![1], label: `${x.label} ${fmt(x.value!, 4)}${x.unit ? ` ${unitLabel(x.unit)}` : ''}`, tip: `probe ${x.label}: ${x.tip}` }));
+			probePts = h.filter((x) => x.at && x.value !== null).map((x) => ({ id: x.id, v: x.value!, x: x.at![0], y: x.at![1], label: `${compact ? '' : `${x.label} `}${fmt(x.value!, 4)}${x.unit ? ` ${unitLabel(x.unit)}` : ''}`, tip: `probe ${x.label}: ${x.tip}` }));
 		});
 	});
 	const fieldLabel = $derived(field ? (pair ? partLabel(part, pair.base) : field.name) + (field.components > 1 ? (comp < 0 ? ' magnitude' : ` component ${field.name === 'E_rphiz' ? ['r', 'phi', 'z'][comp] : comp}`) : '') : '');
@@ -848,7 +854,7 @@
 		x: r.p[0], y: r.p[1], kind: 'probe' as const, label: `#${r.n}`,
 		tip: `probe #${r.n}: ${r.field} = ${r.value === null ? 'N/A (outside the mesh, or the field is not solved here)' : `${fmt(r.value, 6)} ${unitLabel(r.unit)}`} at (${fmt(r.p[0] * r.lu.f, 5)}, ${fmt(r.p[1] * r.lu.f, 5)}) ${unitLabel(r.lu.unit)}${r.dataset ? `, ${r.dataset}` : ''}`
 	})));
-	const markers0 = $derived(mode !== 'results' || stale ? [] : probePts.length ? probePts : view2d.peak ? [{ x: view2d.peak.x, y: view2d.peak.y, label: eigen && !disp.unit ? `max |${field?.name}|` : `${fmt(view2d.peak.v)}${disp.unit ? ` ${unitLabel(disp.unit)}` : ''}`, tip: `largest |${field?.name}| ${rangeBox ? 'in the view box' : 'on the mesh'} (${view2d.peakCell ? 'cell value, at the cell centroid' : 'lattice point of the drawn field'})` }] : []);
+	const markers0 = $derived(mode !== 'results' || stale ? [] : probePts.length ? (compact && view2d.peak ? probePts.map((q) => (Math.abs(q.v) < 1e-6 * Math.abs(view2d.peak!.v) ? { ...q, label: q.label.replace(/^\S+/, '0') } : q)) : probePts) : view2d.peak ? [{ x: view2d.peak.x, y: view2d.peak.y, label: eigen && !disp.unit ? (compact ? 'largest' : `max |${field?.name}|`) : `${fmt(view2d.peak.v)}${disp.unit ? ` ${unitLabel(disp.unit)}` : ''}`, tip: `largest |${field?.name}| ${rangeBox ? 'in the view box' : 'on the mesh'} (${view2d.peakCell ? 'cell value, at the cell centroid' : 'lattice point of the drawn field'})` }] : []);
 	const markers = $derived.by(() => ([...(g2 ? (mode === 'results' && !stale && !live ? (gOver?.markers ?? []) : []) : markers0), ...probeMarks]));
 	/** probe rows of the shown dataset and field in the 3D view (viewer frame: relative to the mesh centre; undeformed) */
 	const probeMarks3 = $derived(mode !== 'results' || !probes || !ext || rev ? [] : probes.rows.filter((r) => r.dim === 3 && r.key === s.datasetKey && r.field === fieldLabel).map((r) => ({
@@ -2052,7 +2058,7 @@
 			clipOf={(h) => (clipOn ? { n: [0, 1, 2].map((k) => (k === clipAxis ? 1 : 0)) as [number, number, number], d: (2 * clipFrac - 1) * h[clipAxis]! } : null)} onframe={(ms) => (frameMs = ms)}
 			bind:cb={aCb} bind:map={aMap} bind:unit={aUnit} bind:nat={aNat} bind:moves={aMoves} bind:ready={aReady} bind:info={aInfo} bind:errs={aErrs} bind:probe bind:autoScale={aAuto} bind:hasDisp={aDisp} bind:stillPhase={aStill} near={focus && !frameAll ? focus : null} />
 	{:else if m2 && !rev}
-			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={vs.active ? vs.pointer2 : undefined} bbox={frameBox} {frameKey} {padTop} axisRoom={!compact} toolbar={lay?.stacked ? 0 : head} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
+			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={vs.active ? vs.pointer2 : undefined} bbox={frameBox} {frameKey} {padTop} {tags} axisRoom={!compact} toolbar={lay?.stacked ? 0 : head} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale && !strokes ? arrowsShown : null} {guides}
 				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={shownBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
 	{:else if is3d && Canvas3D && shown3d}
@@ -2065,7 +2071,7 @@
 	{#if longRun}<div class="prog" data-tip={[s.progress?.stage ?? 'Computing', s.progress?.msg].filter(Boolean).join(': ')}><span style="width: {Math.round(100 * (s.progress?.frac ?? 0))}%" class:ind={!s.progress?.frac}></span></div>{/if}
 
 	<div class="top" bind:clientHeight={topH}>
-		<GfxToolbar {s} v={vs} m2={alt ? !alt3 : m2} {rev} {compact} low={paneH > 0 && paneH < LOW} is3d={alt ? alt3 : is3d} {other} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} mirrored={mirrored || bodyOn} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : tools ? 'Mirror: the other halves across the symmetry planes of the model, as a Mirror dataset.' : ''} {wire} onmirror={() => (mirror ? (mirrorOn = !mirrorOn) : press('mirror', bodyOn))}
+		<GfxToolbar {s} {words} v={vs} m2={alt ? !alt3 : m2} {rev} {compact} low={paneH > 0 && paneH < LOW} is3d={alt ? alt3 : is3d} {other} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} mirrored={mirrored || bodyOn} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : tools ? 'Mirror: the other halves across the symmetry planes of the model, as a Mirror dataset.' : ''} {wire} onmirror={() => (mirror ? (mirrorOn = !mirrorOn) : press('mirror', bodyOn))}
 			active={barOpen} {onlevel} onlist={() => { if (!vs.list && !barOpen) { vs.level = 'off'; setBar(true); } vs.list = !vs.list; }} saved={!!vs.view?.camera} onsavecam={() => void saveCamera()} onresetcam={() => { const c = vs.view?.camera; parallelUser = null; if (is3d) { if (c) goCamera(c); } else fit++; }}
 			{cb} {g2} grp={grp ? { id: grp.id, type: grp.type, ...(grp.label ? { label: grp.label } : {}) } : null} {plots} plotText={gBase?.expr ? String(gBase.expr) : 'none'} {onplot} {cmUser} {map} {shownExpr} {sol} {field} drawable={drawable || alt} {exprName} {fieldLabel} {saveQuick} {names} {cx} {entryKey} {pair} onpart={() => (partUser = true)}
 			{nSteps} {ownSteps} stepShown={g2 && alt ? (typeof reqStep === 'number' ? reqStep : nSteps - 1) : g2 ? (field?.step ?? step) : step} {stepLabel} {scaleUser} ruleShown={rule} compShown={comp} {canAnimate} {animOn} ontoggle={() => (animOn ? endAnim() : (playing = true, startAnim()))} {contours} {band} {bandNo} {lines} {hasS} {hasBands} {hasFF} {rawNo} {rawHelp}
@@ -2092,7 +2098,7 @@
 		<Colorbar colormap={cb.cm} reverse={cmRev} min={cb.min} max={cb.max} scale={cb.scale} label={cb.label} unit={cb.unit} note={cb.note} rule={mode === 'results' ? (manualRange ? 'manual' : rule) : 'full'} scoped={mode === 'results' && !!rangeBox} levels={'levels' in cb ? ((cb.levels as number[] | undefined) ?? []) : []} />
 	{/if}
 
-	<GfxFoot {s} over={vs.active && !alt ? vs.over : ''} {probe} {lu} label={alt ? (aCb?.label ?? '') : pair ? fieldLabel : (field?.name ?? '')} unit={disp.unit} {compact} {frameMs} />
+	<GfxFoot {s} over={vs.active && !alt ? vs.over : ''} {probe} {lu} label={alt ? (aCb?.label ?? '') : pair ? fieldLabel : (words[field?.name ?? ''] ?? field?.name ?? '')} unit={disp.unit} {compact} {frameMs} />
 </div>
 
 <style>

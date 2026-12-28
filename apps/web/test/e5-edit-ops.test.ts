@@ -52,7 +52,7 @@ test('add: menus from the registry; templates hold id, type and empty containers
 	const m = ok(addNodePatch(h.data, reg, '/materials', 'material'));
 	assert.deepEqual(m.patch, [{ op: 'add', path: '/materials/1', value: { id: 'mat1', select: [] } }]);
 	const b = ok(addNodePatch(h.data, reg, '/physics/0', 'fixed'));
-	assert.equal(b.pointer, '/physics/0/bcs/4');
+	assert.equal(b.pointer, '/physics/0/bcs/5');
 	assert.deepEqual((b.patch[0] as { value: unknown }).value, { id: 'fixed1', type: 'fixed', select: [] });
 	const p = ok(addNodePatch(h.data, reg, '/physics', 'heat'));
 	assert.equal((p.patch[0] as { value: { select: unknown[] } }).value.select.length, 0);
@@ -78,7 +78,7 @@ test('add: menus from the registry; templates hold id, type and empty containers
 
 test('delete: refused while referenced (places listed); unreferenced nodes removed in one op with their dotted paths', async () => {
 	const h = await host(KIRSCH);
-	no(deleteNodePatch(h.data, '/geometry/features/1'), /'hole' is still referenced at \/geometry\/features\/2\/settings\/tools\/0, \/physics\/0\/bcs\/3\/select\/1, \/mesh\/refine\/0\/select\/0/);
+	no(deleteNodePatch(h.data, '/geometry/features/1'), /'hole' is still referenced at \/geometry\/features\/2\/settings\/tools\/0, \/physics\/0\/bcs\/3\/select\/0, \/mesh\/refine\/0\/select\/0/);
 	no(deleteNodePatch(h.data, '/physics/0'), /'solid' is still referenced at .*\/studies\/0\/physics\/0.*\/results\/evaluations\/0\/items\/0\/expr/);
 	no(deleteNodePatch(h.data, '/studies/0'), /'std1' is still referenced at \/results\/datasets\/0\/data/);
 	no(deleteNodePatch(h.data, '/provenance'), /no entry of the model/);
@@ -124,7 +124,7 @@ test('duplicate: copy after the original with fresh ids (a physics node copies i
 	const p = ok(duplicateNodePatch(h.data, '/physics/0'));
 	const v = (p.patch[0] as { value: { id: string; bcs: Array<{ id: string }> } }).value;
 	assert.equal(v.id, 'solid_copy1');
-	assert.deepEqual(v.bcs.map((b) => b.id), ['sym_x_copy1', 'sym_y_copy1', 'tension_copy1', 'open_copy1']);
+	assert.deepEqual(v.bcs.map((b) => b.id), ['sym_x_copy1', 'sym_y_copy1', 'tension_copy1', 'open_copy1', 'tension_y_copy1']);
 	no(duplicateNodePatch(h.data, '/geometry/features/1', 'plate'), /already used/);
 	ok(await applyTreeOp(h, { op: 'duplicate', pointer: '/physics/0/bcs/0' }));
 	assert.equal(h.log.ops.length, 1);
@@ -137,7 +137,7 @@ test('rename feature: selections (incl. sub-entities), difference tools and refi
 	assert.deepEqual(r.patch, [
 		{ op: 'replace', path: '/geometry/features/1/id', value: 'bore' },
 		{ op: 'replace', path: '/geometry/features/2/settings/tools/0', value: 'bore' },
-		{ op: 'replace', path: '/physics/0/bcs/3/select/1', value: 'bnd:bore.edge' },
+		{ op: 'replace', path: '/physics/0/bcs/3/select/0', value: 'bnd:bore.edge' },
 		{ op: 'replace', path: '/mesh/refine/0/select/0', value: 'bnd:bore.edge' },
 		{ op: 'replace', path: '/results/evaluations/0/items/0/over/0', value: 'bnd:bore.edge' }
 	]);

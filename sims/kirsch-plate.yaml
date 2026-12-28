@@ -5,13 +5,16 @@ id: kirsch-plate
 title: Plate with a hole
 description: Uniaxial tension of a wide plate with a circular hole; drag the hole diameter and watch the stress concentration.
 params:
-  D: {value: 10, unit: mm, range: [1, 10], description: hole diameter}
-  W: {value: 200, unit: mm, description: full plate width (quarter model is W/2 x W/2)}
-  sigma_inf: {value: 1, unit: MPa, description: remote uniaxial tension}
+  D: {value: 10, unit: mm, range: [1, 10], description: "width of the hole, along the first load"}
+  W: {value: 200, unit: mm, description: "width and height of the whole plate (a quarter of it is solved)"}
+  sigma_inf: {value: 1, unit: MPa, description: "stress pulling at the left and right edges"}
+  load_ratio: {value: 0, range: [-1, 1], description: "second load, as a share of the first; it acts at the top and bottom edges, and below zero it pushes"}
+  q_hole: {value: 1, range: [0.3, 3], description: "height over width, read by an elliptical hole only"}
 geometry:
   dim: 2
   features:
     - {id: quarter, type: rect, settings: {size: ["W/2", "W/2"], center: ["W/4", "W/4"]}}
+    # a round hole; an elliptical one is {type: ellipse, settings: {center: ..., semiAxes: ["D/2", "q_hole*D/2"]}}
     - {id: hole, type: circle, settings: {center: {value: [0, 0], unit: mm}, radius: "D/2"}}
     - {id: plate, type: difference, settings: {base: quarter, tools: [hole]}}
 materials:
@@ -22,14 +25,15 @@ physics:
     select: ["dom:plate"]
     settings: {model: plane-stress}
     bcs:
-      - {id: sym_x, type: roller, select: ["bnd:quarter.left"]}   # x = 0 symmetry plane
-      - {id: sym_y, type: roller, select: ["bnd:quarter.bottom"]} # y = 0 symmetry plane
-      - {id: tension, type: boundary-load, select: ["bnd:quarter.right"], settings: {traction: ["sigma_inf", "0 Pa"]}}
-      - {id: open, type: free, select: ["bnd:quarter.top", "bnd:hole.edge"]}
+      - {id: sym_x, type: roller, label: "Middle line, upright", select: ["bnd:quarter.left"]}   # x = 0 symmetry plane
+      - {id: sym_y, type: roller, label: "Middle line, level", select: ["bnd:quarter.bottom"]} # y = 0 symmetry plane
+      - {id: tension, type: boundary-load, label: "Left and right edges", select: ["bnd:quarter.right"], settings: {traction: ["sigma_inf", "0 Pa"]}}
+      - {id: open, type: free, label: "Edge of the hole", select: ["bnd:hole.edge"]}
+      - {id: tension_y, type: boundary-load, label: "Top and bottom edges", select: ["bnd:quarter.top"], settings: {traction: ["0 Pa", "load_ratio*sigma_inf"]}}
 mesh:
   size: {hmax: "W/40"}
   refine:
-    - {select: ["bnd:hole.edge"], h: "D/40"}
+    - {select: ["bnd:hole.edge"], h: "D/(40*max(q_hole, 1/q_hole))"}
 studies:
   - {id: std1, type: stationary, physics: [solid]}
 results:
@@ -39,7 +43,7 @@ results:
     - id: ev_std1
       data: sol_std1
       items:
-        - {id: kt, type: max, expr: solid.sxx/sigma_inf, unit: "1", over: ["bnd:hole.edge"], method: nodal}
+        - {id: kt, type: max, expr: solid.sxx/sigma_inf, unit: "1", over: ["bnd:hole.edge"], method: nodal, label: "Peak stress over applied stress"}
   plots:
     - id: sxx
       type: plot2d
@@ -53,6 +57,8 @@ provenance:
     params.W: {basis: user, date: 2026-11-06, note: "modelling choice: W/D = 20 meets the condition W/D >= 20 of eval case SM-01"}
     params.D: {basis: user, date: 2026-11-06, note: "modelling choice; the range keeps W/D >= 20"}
     params.sigma_inf: {basis: user, date: 2026-11-06, note: "modelling choice; the problem is linear and K_t does not depend on the load level"}
+    params.load_ratio: {basis: user, date: 2026-12-27, note: "0 is the single load of the reference case"}
+    params.q_hole: {basis: user, date: 2026-12-27, note: "1 is the round hole of the reference case"}
     mesh.size.hmax: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
     mesh.refine.0.h: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
 assumptions:

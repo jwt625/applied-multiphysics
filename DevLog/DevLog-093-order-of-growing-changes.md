@@ -84,3 +84,24 @@ The values that the library pages show for these cases come from the mesh of the
 ## 6. Next, on a branch of its own after the mesh convergence view (decided 2026-12-27 22:53, before any run of it)
 1. **Rule for the sizes:** every case that has a target with the reason `growing` and that states no element sizes gets 1, 1/2, 1/4. The choice does not depend on the verdict. These are AC-01, CP-03, RF-62, TR-01 and WO-05. One run before, one run after; the result is reported also when it stays a miss; nothing else in these cases changes. If 1/4 does not fit in memory or takes more than a few minutes, the coordinator is told and no other sizes are picked.
 2. **Sizes at which the iteration of the paper does not settle** (2, 1, 0.75): solve the same equation with a bracketed root finder. The root is unique for r21, r32 > 1: the logarithm of (r32^p - 1) / (1 - r21^-p) has the derivative ln r32 / (1 - r32^-p) - ln r21 / (r21^p - 1), whose first term is at least 1/p and whose second is at most 1/p, so the ratio of the changes rises with p, from ln r32 / ln r21 at p = 0. Tested against the iteration where that one settles, with the list of changes over all cases.
+
+## 7. Built: both points of section 6 (2026-12-28 00:26)
+**Sizes 1, 1/2, 1/4** in the five cases, before that 1, 2/3, 4/9. One run before, one after; nothing else in the cases changed, no limit either.
+
+| case, value | before | after | difference from the reference, before and after |
+|---|---|---|---|
+| AC-01 p_over_rho_c | miss, no order (growing) | pass, order 3.03 | 3.2e-7, 1.0e-7 |
+| WO-05 Q1 | miss, no order (growing) | pass, order 2.91 | 2.9e-5, 5.7e-7 |
+| RF-62 C_per_length | miss, no order (growing) | miss, order 1.06 | 5.3e-4; finest mesh 2.7e-4, extrapolated 9.9e-6 |
+| RF-62 Z0 | miss, no order (growing) | miss, order 1.06 | 5.3e-4; finest mesh 2.7e-4, extrapolated 1.1e-5 |
+| CP-03, 3 values | pass | pass | all at round-off, below 4e-12 |
+| TR-01, 7 values | pass | pass | all below 1e-10 |
+
+- The verdicts of AC-01 and WO-05 change because of the finer meshes, not because of a limit. Their values were within the limit before too; they were misses because the three meshes gave no order, which these limits need.
+- RF-62 stays a miss: its finest mesh is outside the limit of 1e-4. The extrapolated value would be inside, but the case states no theoretical order, so the observed one cannot be checked and the rule falls back to the finest mesh.
+- WO-05 takes 124 s instead of 51 s. RF-62 needs 1690 MB in Node instead of 758 MB. In the page the same three meshes of its model (cpw-halfspace, Mesh view, finest 496850 unknowns) take 1621 MB in the largest process, below the limit of 2 GB.
+
+**Bisection where the iteration of the paper does not settle** (`observedOrder`). The iteration stays the first way, so every order found before is the same number.
+
+- 1440 made-up sequences over 9 sets of sizes: the 925 orders found before are unchanged; the 515 without one now get it, with a relative difference of at most 7.2e-12 from the true order. Where both work, bisection and iteration agree to 7e-12.
+- All cases with three or more meshes (161 values in 38 cases, stored level values of the runs of 2026-12-27 21:13 and of the five cases above): no order and no extrapolated value changes. None of them uses sizes at which the iteration fails.

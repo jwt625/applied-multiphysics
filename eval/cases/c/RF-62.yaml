@@ -69,7 +69,7 @@ reference_results:
 - {solver: 'EO tier-B P2 FEM, t = 0, R -> inf', C_pF_per_m: 213.729, U: 0.014, Z0_ohm: 39.3282, locator: eo-modulator-atlas
     DevLog/DevLog-028-open-source-references.md L345-347}
 - {solver: 'EO tier-B P2 FEM, t = 0.1 um, R = 500 um (engine like-for-like)', C_pF_per_m: 214.261, Z0_ohm: 38.9688}
-convergence: {levels_min: 3, ratio_min: 1.5, method: richardson_gci, safety_factor: 1.25}
+convergence: {levels_min: 3, ratio_min: 1.5, method: richardson_gci, safety_factor: 1.25, h_factors: [1, 0.5, 0.25]}
 speed:
   budget_s: {browser: 1.0, native: null}
   budget_basis: EO measured 2D ES 0.17-0.32 s at 27-49k nodes (R1 s.3)
