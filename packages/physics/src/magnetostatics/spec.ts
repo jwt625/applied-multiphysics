@@ -14,6 +14,8 @@ export const MAGNETOSTATICS_SETTINGS = z.strictObject({
   netCurrent,
 });
 
+/** Same condition in electrostatics (registrations.ts). */
+export const FORCE_TEXT = 'Result only, it changes nothing in the field: total force of the field on a body, from the stress of the field around it (F_<id>_x, _y, _z; 2D: per metre, axisymmetric: along the axis). Select the domains of the body, or the boundaries of a body that is left out. The body needs air or another solved domain without current on all sides';
 const FOR = { ...own, for: ['magnetostatics'] } as const;
 export const MAGNETOSTATICS_REGISTRATIONS: Registration[] = [
   { kind: 'physics', type: 'magnetostatics', ...own, dims: ['2d', '2d-axisym'], description: 'Magnetic field of currents, A_phi (axisymmetric) or A_z (planar, per metre); eddy currents in a frequency study; resistance and inductance of coils; superconductors by their penetration depth',
@@ -32,6 +34,7 @@ export const MAGNETOSTATICS_REGISTRATIONS: Registration[] = [
       london_depth: quantity('m', { gt: 0 }), thickness: quantity('m', { gt: 0 }),
       current: quantity('A').optional().meta({ description: 'net current of each connected film; absent = return conductor, at zero voltage' }),
     }) },
+  { kind: 'bc', type: 'force-calculation', ...FOR, select: ['dom', 'bnd'], description: FORCE_TEXT },
   { kind: 'property', type: 'london_depth', ...own, unit: 'm', bounds: { gt: 0 }, description: 'Magnetic penetration depth of a superconductor' },
 ];
 
@@ -39,5 +42,5 @@ const PER_STEP = ['P_loss', 'W_m', 'cellsPerDepth', 'R_<coil>', 'L_<coil>', 'Rdc
 const parts = (n: string) => [`${n}_re`, `${n}_im`];
 export const RESULT_NAMES_EDDY = {
   fields: ['A_z', 'Bx', 'By', 'J', ...['A_phi', 'A_z', 'Br', 'Bz', 'Bx', 'By', 'J'].flatMap(parts), 'normJ', 'Q'],
-  scalars: [...PER_STEP, ...PER_STEP.map((n) => `${n}_<s>`)],
+  scalars: ['F_<id>_x', 'F_<id>_y', 'F_<id>_z', ...PER_STEP, ...PER_STEP.map((n) => `${n}_<s>`)],
 };

@@ -19,6 +19,7 @@ import { makeSolution, StageTimer, scalar } from '../common/solution.ts';
 import { attachMesh } from '../common/solution.ts';
 import { bcsOf, cellProps, physicsNode } from '../common/ctx.ts';
 import { compileField, spaceOf } from '../common/field.ts';
+import { fieldForce, forceAxes, forceUnit, layerAround, type ForceBody } from '../common/force.ts';
 import { assembleTensor, cellPermittivity } from './aniso.ts';
 import { BlochReduction, PeriodicNodes } from '../common/bloch.ts';
 import { wholeSides } from '../coupled/periodic.ts';
@@ -43,6 +44,8 @@ export interface ElectrostaticsProblem {
   periodic?: Array<{ id: string; select: string[] }>;
   /** also compute the vacuum capacitance (2D TEM lines: L', Z0) */
   vacuum?: boolean;
+  /** bodies whose force is wanted: at 1 V on each terminal in turn, and at the applied potentials */
+  forces?: ForceBody[];
   solver?: 'cholesky' | 'amg-pcg';
   spec?: unknown;
   progress?: RunContext['progress'];
@@ -104,7 +107,7 @@ function requireRepeat(rep: Repeat, electrodes: Int32Array[], pots: Array<{ node
   pots.push(...more);
 }
 
-interface Repeat { root: Int32Array; /** every node of a class with more than one node, per class */ classes: number[][] }
+interface Repeat { root: Int32Array; /** every node of a class with more than one node, per class */ classes: number[][]; /** facets of the sides */ facets: Set<number> }
 /** Nodes that share one potential through the periodic sides. */
 function repeatOf(m: Mesh, conds: NonNullable<ElectrostaticsProblem['periodic']>, active: Uint8Array): Repeat {
   if (m.axisym) throw new Error('electrostatics: periodic sides are solved in 2D sections and in 3D, not in axisymmetric models');
@@ -112,7 +115,7 @@ function repeatOf(m: Mesh, conds: NonNullable<ElectrostaticsProblem['periodic']>
   root.forEach((r, v) => { if (r !== v) { const l = by.get(r); if (l) l.push(v); else by.set(r, [r, v]); } });
   for (const [r, l] of by) for (const v of l) if (!active[v] !== !active[r]) throw new Error(`electrostatics: periodic condition: at (${Array.from({ length: m.dim }, (_, d) => m.nodes[m.dim * v + d]!.toPrecision(5)).join(', ')}) m one side belongs to the solved region and the other does not; both sides of the cell must be alike`);
   conds.forEach((c, i) => wholeSides(m, c.id, facets[i]!, active, active, 'electrostatics'));
-  return { ...FRESH, root, classes: [...by.values()] };
+  return { ...FRESH, root, classes: [...by.values()], facets: new Set(facets.flat()) };
 }
 
 export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Solution & { C: Float64Array; C0?: Float64Array }> {
@@ -188,6 +191,20 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
   // capacitance of a body: F (axisymmetric, 3D); per unit length: F/m (2D planar)
   const unit = axi || m.dim === 3 ? 'F' : 'F/m';
   for (let i = 0; i < nt; i++) for (let j = 0; j < nt; j++) scalars[`C_${p.terminals[i]!.id}_${p.terminals[j]!.id}`] = scalar(C[i * nt + j]!, unit);
+  // forces, before the potentials inside the conductors are filled in for display
+  const forceNotes: string[] = [];
+  if (p.forces?.length) {
+    const d = m.dim, at = d === 3 ? [[0, 1, 2], [1, 3, 4], [2, 4, 5]] : [[0, 1], [1, 2]], pair = (e: number, Gu: ArrayLike<number>, _u: number, _r: number, out: Float64Array): void => {
+      for (let i = 0; i < d; i++) { out[i] = -Gu[i]!; if (!T) out[d + i] = EPS0 * p.epsR[e]! * out[i]!; }
+      if (T) for (let i = 0; i < d; i++) { let D = 0; for (let j = 0; j < d; j++) D += T[tn * e + at[i]![j]!]! * out[j]!; out[d + i] = EPS0 * D; }
+    };
+    for (const b of p.forces) {
+      const L = layerAround(m, mask, b, () => null, (e) => (T ? at.reduce((sum, r, i) => sum + T[tn * e + r[i]!]!, 0) / d : p.epsR[e]!), rep ?? undefined), ax = forceAxes(m);
+      forceNotes.push(...L.notes);
+      Vs.forEach((V, i) => fieldForce(m, L, V, pair).forEach((v, c) => { if (Number.isFinite(v)) scalars[`F_${b.id}_${ax[c]}${i < nt ? `_${p.terminals[i]!.id}` : ''}`] = scalar(v, forceUnit(m)); }));
+    }
+    if (nt) forceNotes.push('forces named after a terminal are those at 1 V on it, with 0 V on the other electrodes; they grow with the square of the voltage');
+  }
   let S0used: SpdSolver | undefined;
   if (p.vacuum) {
     const A0 = timer.time('assemble', () => assembleCells(m, { k: Float64Array.from(mask, (v) => (v ? EPS0 : 0)), mask, weight: axi ? 'r' : 'none' }));
@@ -214,7 +231,8 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
     scalars, stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind, ...pcgStats(S, ...(S0used ? [S0used] : [])) }, timer,
   });
   attachMesh(sol, m);
-  if (scalars.L_per_m) (sol as Solution & { notes?: string[] }).notes = ['electrostatics: L_per_m and Z0 follow from the capacitance without dielectric, so the magnetic field inside the conductors is left out (current on the surface, as at high frequency). The inductance of thick conductors at low frequency is larger; the magnetic solver includes that part'];
+  const notes = [...forceNotes, ...(scalars.L_per_m ? ['electrostatics: L_per_m and Z0 follow from the capacitance without dielectric, so the magnetic field inside the conductors is left out (current on the surface, as at high frequency). The inductance of thick conductors at low frequency is larger; the magnetic solver includes that part'] : [])];
+  if (notes.length) (sol as Solution & { notes?: string[] }).notes = notes;
   return Object.assign(sol, { C, ...(C0 ? { C0 } : {}) });
 }
 
@@ -226,7 +244,7 @@ export function electrostaticsProblemFromContext(ctx: RunContext): Electrostatic
   const spec = ctx.spec as Spec;
   const an = cellPermittivity(ctx);
   const { mask, values } = an ? { mask: an.mask, values: { eps_r: an.epsR } } : cellProps(ctx, ['eps_r']);
-  const terminals: ElectrostaticsProblem['terminals'] = [], periodic: NonNullable<ElectrostaticsProblem['periodic']> = [], ground: string[] = [], potentials: NonNullable<ElectrostaticsProblem['potentials']> = [];
+  const forces: ForceBody[] = [], terminals: ElectrostaticsProblem['terminals'] = [], periodic: NonNullable<ElectrostaticsProblem['periodic']> = [], ground: string[] = [], potentials: NonNullable<ElectrostaticsProblem['potentials']> = [];
   let rho = false;
   for (const b of bcsOf(spec, ctx.physicsId)) {
     if (b.type === 'terminal') { if (hasDrive(b)) throw new Error(DRIVE_TEXT(b.id)); terminals.push({ id: b.id, select: b.select }); }
@@ -234,12 +252,13 @@ export function electrostaticsProblemFromContext(ctx: RunContext): Electrostatic
     else if (b.type === 'potential') { const f = compileField(spec, (b.settings ?? {}).V, spaceOf(ctx.mesh), `${b.id}.V`, 'space'); potentials.push({ select: b.select, V: typeof f === 'number' ? f : (x) => f(x, 0) }); }
     else if (b.type === 'zero-charge') continue;
     else if (b.type === 'periodic') periodic.push({ id: b.id, select: b.select });
+    else if (b.type === 'force-calculation') forces.push({ id: b.id, select: b.select });
     else if (b.type === 'space-charge') rho = true;
     else throw new Error(`electrostatics: unsupported condition '${b.type}'`);
   }
   if (rho) throw new Error('electrostatics: space charge is not implemented in wave 1');
   void cellMask;
-  return { mesh: ctx.mesh, epsR: values.eps_r!, ...(an ? { epsTensor: an.tensor! } : {}), mask, terminals, ground, potentials, ...(periodic.length ? { periodic } : {}), vacuum: ctx.mesh.dim === 2 && !ctx.mesh.axisym && terminals.length === 1, spec, progress: (...a) => ctx.progress?.(...a) };
+  return { mesh: ctx.mesh, epsR: values.eps_r!, ...(an ? { epsTensor: an.tensor! } : {}), mask, terminals, ground, potentials, ...(forces.length ? { forces } : {}), ...(periodic.length ? { periodic } : {}), vacuum: ctx.mesh.dim === 2 && !ctx.mesh.axisym && terminals.length === 1, spec, progress: (...a) => ctx.progress?.(...a) };
 }
 
 export const electrostaticsModule: PhysicsModule = {
@@ -249,7 +268,7 @@ export const electrostaticsModule: PhysicsModule = {
     const reasons: string[] = [];
     try {
       const ph = physicsNode(spec as Spec, physicsId);
-      const ok = new Set(['terminal', 'ground', 'potential', 'zero-charge', 'periodic']);
+      const ok = new Set(['terminal', 'ground', 'potential', 'zero-charge', 'periodic', 'force-calculation']);
       for (const b of ph.bcs ?? []) if (!ok.has(b.type)) reasons.push(`unsupported condition '${b.type}'`);
       for (const b of ph.bcs ?? []) if (b.type === 'terminal' && hasDrive(b)) reasons.push(DRIVE_TEXT(b.id));
       if ((ph.bcs ?? []).some((b) => b.type === 'periodic') && (spec as { geometry?: { axisym?: boolean } }).geometry?.axisym) reasons.push('electrostatics: periodic sides are solved in 2D sections and in 3D, not in axisymmetric models');

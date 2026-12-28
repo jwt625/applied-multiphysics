@@ -5,8 +5,11 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Force of a magnetic or electric field on a body, as a condition that only adds a result: in the plane per metre, along the axis of round models, and in 3D for electric fields. Checked against closed forms and against the change of energy with a small shift.
 - Lumped ports for coplanar lines: one port can span the two gaps on both sides of a strip (setting `gaps: 2`), with one voltage and the sum of the two currents.
 - A lumped port whose faces lie apart along its voltage is now refused, with the setting that makes it a port of two gaps.
+- Electrostatics: a crystal with two permittivities may lie in any direction in 3D bodies too; before, in 2D sections only.
+- Electrostatics: the potential can repeat between two opposite sides, so that one cell stands for an endless row, in 2D sections and in 3D. The force on a body counts across such a side.
 
 ## 0.2.20 - 2026-12-28
 

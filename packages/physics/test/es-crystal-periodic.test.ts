@@ -5,6 +5,8 @@
 //   stretched axis: a crystal with its axis along z is an isotropic body of sqrt(perp par) and height h sqrt(perp / par);
 //     the matrices of the two are the same, so C is, to rounding, for any electrodes
 //   tensor against the 2D solver: a bar that is even along x, y or z has the potential of its section, sign included
+//   force: on a metal bar inside a turned crystal, against the change of the capacitance with a small shift; on a bar that
+//     crosses a repeating side, against another place of the cell, two periods, and mirror planes in place of the condition
 //   strips that repeat: the place of the cell and the number of periods in it do not matter
 // The permittivities are numbers of the tests.
 import { test } from 'node:test';
@@ -91,6 +93,61 @@ test('strips that repeat: neither the place of the cell nor the number of period
   near(cap(await run(strips(0.35, 1))), C, 2e-3, 'cell that cuts through the wide strip');
   near(cap(await run(strips(-0.8, 2))), 2 * C, 2e-3, 'two periods');
   assert.ok(cap(await run(strips(-0.8, 1, 'charge-free'))) < 0.99 * C, 'charge-free sides are another problem');
+});
+
+const force = (x: Awaited<ReturnType<typeof run>>, id: string, axis: number, of = '_top'): number => { const n = `F_${id}_${'xyz'[axis]}${of}`, v = x.sol.scalars[n]; assert.ok(v, `no ${n}; have ${Object.keys(x.sol.scalars).join(', ')}`); return v.value; };
+
+test('metal bar inside a turned crystal: force against the change of the capacitance with its place', async () => {
+  // round bar off the middle of a grounded square, crystal axis at 30 degrees: the force has two components, and the crystal turns its direction
+  const c = Math.cos(30 * DEG), s = Math.sin(30 * DEG);
+  const sketch = (a0: number, b0: number) => [{ id: 'wall', type: 'rect', settings: { size: [um(2), um(2)], center: [um(0), um(0)] } }, { id: 'metal', type: 'circle', settings: { center: [um(a0), um(b0)], radius: um(0.35) } }, { id: 'q', type: 'difference', settings: { base: 'wall', tools: ['metal'] } }];
+  const on = (id: string, l: string) => (id === 'metal' ? ['bnd:metal.edge'] : ['left', 'right', 'top', 'bottom'].map((e) => `bnd:wall.${e}${l}`)), bcs = (l: string) => [{ id: 'top', type: 'terminal', select: on('metal', l) }, { id: 'g', type: 'ground', select: on('wall', l) }, { id: 'f', type: 'force-calculation', select: on('metal', l) }];
+  const flat = (a: number, b: number) => run(model(2, sketch(a, b), crystal, 'dom:q', bcs(''), 0.1, [{ material: 'M', cut: 'x', propagation: 'y', rotation: '-30 deg' }], [{ select: on('metal', ''), h: um(0.02) }]));
+  const A = 0.25, B = 0.1, d = 0.02, slope = async (i: number) => (cap(await flat(A + (i ? 0 : d), B + (i ? d : 0))) - cap(await flat(A - (i ? 0 : d), B - (i ? d : 0)))) / (4 * d * 1e-6);   // half of dC/dx
+  const ref = [await slope(0), await slope(1)], sec = await flat(A, B);
+  assert.ok(Math.min(...ref.map(Math.abs)) > 0.05 * Math.max(...ref.map(Math.abs)), `both components count: ${ref}`);
+  for (const i of [0, 1]) near(force(sec, 'f', i), ref[i]!, 0.01, `section, component ${i}`);
+  for (const axis of ['x', 'y', 'z'] as const) {
+    const [a, b, n] = { x: [1, 2, 0], y: [2, 0, 1], z: [0, 1, 2] }[axis] as [number, number, number], X = [0, 0, 0], Y = [0, 0, 0], Z = [0, 0, 0], dir = (i: number) => [X[i]!, Y[i]!, Z[i]!];
+    Z[a] = c; Z[b] = s; Y[a] = -s; Y[b] = c; X[n] = -1;
+    const bar = await run(model(3, [...sketch(A, B), { id: 'st', type: 'extrude', settings: { axis, layers: [{ id: 'l', thickness: um(0.2), sketch: ['q'], nz: 1 }] } }], crystal, 'dom:q', [...bcs('.l'), ...(axis === 'z' ? [{ id: 'ends', type: 'periodic', select: ['bnd:st.bottom', 'bnd:st.top'] }] : [])], 0.2, [{ material: 'M', x: dir(0), z: dir(2) }], [{ select: on('metal', '.l'), h: um(0.05) }]));
+    for (const [i, k] of [[0, a], [1, b]] as const) near(force(bar, 'f', k), ref[i]! * 0.2e-6, 0.02, `bar along ${axis}, component ${i}`);
+    // free ends cut the bar, so nothing is given along it; repeating ends do not
+    if (axis === 'z') assert.ok(Math.abs(force(bar, 'f', n)) < 1e-3 * Math.abs(ref[0]! * 0.2e-6)); else assert.ok(!(`F_f_${axis}_top` in bar.sol.scalars));
+  }
+});
+
+/** Dielectric bars that repeat every 3 um above strips at 1 V and 0 V; `mirror`: a strip and its bar centred, so that the sides may be mirror planes too. */
+const bars = (from: number, periods: number, mirror: boolean, sides: 'periodic' | 'charge-free' = 'periodic'): { spec: Record<string, unknown>; pieces: string[][] } => {
+  const L = 3 * periods, cut = (x0: number, w: number) => Array.from({ length: periods + 2 }, (_, i) => x0 + 3 * (i - 1)).map((a, i) => ({ i, a: Math.max(a, from), b: Math.min(a + w, from + L) })).filter(({ a, b }) => b - a > 1e-9);
+  const line = (id: string, l: ReturnType<typeof cut>, y: number) => l.map(({ a, b }, i) => ({ id: `${id}${i}`, type: 'polyline', settings: { points: [[um(a), um(y)], [um(b), um(y)]] } }));
+  const bar = cut(0, 1), hot = line('hot', cut(mirror ? 0.1 : 0.5, 0.8), 0.6), cold = line('cold', cut(mirror ? 1.7 : 1.9, 0.6), 0);
+  const features = [{ id: 'box', type: 'rect', settings: { size: [um(L), um(4)], center: [um(from + L / 2), um(0)] } }, ...hot, ...cold,
+    ...bar.map(({ a, b }, i) => ({ id: `bar${i}`, type: 'rect', settings: { size: [um(b - a), um(0.4)], center: [um((a + b) / 2), um(0.1)] } })), { id: 'air', type: 'difference', settings: { base: 'box', tools: bar.map((_, i) => `bar${i}`), keepTools: true } }];
+  const all = ['dom:air', ...bar.map((_, i) => `dom:bar${i}`)], own = [...new Set(bar.map((q) => (((q.i - 1) % periods) + periods) % periods))].map((k) => bar.flatMap((q, i) => ((((q.i - 1) % periods) + periods) % periods === k ? [`dom:bar${i}`] : [])));
+  const at = (x: number, y: number): boolean => Math.abs(x - y) < 1e-9, sel = [...['left', 'right'].map((e) => `bnd:box.${e}`), ...bar.flatMap(({ a, b }, i) => [...(at(a, from) ? [`bnd:bar${i}.left`] : []), ...(at(b, from + L) ? [`bnd:bar${i}.right`] : [])])];
+  const spec = model(2, features, { eps_r: 1 }, 'dom:air', [
+    { id: 'top', type: 'terminal', select: hot.map((f) => `bnd:${f.id}.e0`) }, { id: 'g', type: 'ground', select: cold.map((f) => `bnd:${f.id}.e0`) },
+    ...own.map((select, i) => ({ id: `f${i}`, type: 'force-calculation', select })), ...(sides === 'periodic' ? [{ id: 'p', type: 'periodic', select: sel }] : []),
+  ], 0.15, undefined, [{ select: [...hot, ...cold].map((f) => `bnd:${f.id}.e0`), h: um(0.03) }, { select: own.flat(), h: um(0.05) }]) as any;
+  spec.materials.push({ id: 'Bar', override: { eps_r: 8 }, select: own.flat() }); spec.physics[0].select = all;
+  return { pieces: own, spec };
+};
+
+test('force on bars that repeat: a bar that crosses the side of the cell has the force of a whole one', async () => {
+  const inside = await run(bars(-0.9, 1, false).spec), F = [0, 1].map((k) => force(inside, 'f0', k));
+  assert.ok(Math.abs(F[0]!) > 0.05 * Math.abs(F[1]!) && Math.abs(F[1]!) > 0.05 * Math.abs(F[0]!), `both components count: ${F}`);
+  const cut = bars(0.3, 1, false); assert.equal(cut.pieces[0]!.length, 2, 'the side cuts the bar in two');
+  const crossing = await run(cut.spec), two = bars(0.3, 2, false), pair = await run(two.spec);
+  assert.equal(two.pieces.length, 2);
+  for (const k of [0, 1]) {
+    near(force(crossing, 'f0', k), F[k]!, 0.01, `bar across the side, component ${k}`);
+    for (const id of ['f0', 'f1']) near(force(pair, id, k), F[k]!, 0.01, `two periods, bar ${id}, component ${k}`);
+  }
+  // even cell: mirror planes through the middle of the bar and between the bars do the same without the condition
+  const open = await run(bars(0.5, 1, true).spec), shut = await run(bars(0.5, 2, true, 'charge-free').spec), whole = shut.sol.scalars.F_f1_y_top ? force(shut, 'f1', 1) : NaN;
+  near(force(open, 'f0', 1), whole, 0.01, 'whole bar of two periods without the condition');
+  assert.ok(Math.abs(force(open, 'f0', 0)) < 0.01 * Math.abs(whole), 'no force across in an even cell');
 });
 
 test('what does not fit is refused in plain words', async () => {
