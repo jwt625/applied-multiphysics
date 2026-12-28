@@ -171,7 +171,7 @@
 		{:else if tab === 'progress'}
 			<div class="scroll">
 				{#each appLog.steps as p (p.key)}
-					<div class="pg {p.state}"><span class="ts mono" data-tip={p.ts || undefined}>{p.ts ? tsShort(p.ts) : ''}</span><span class="nm" data-tip={p.tip || undefined}>{p.label}</span><span class="tag" class:pass={p.state === 'done'} class:fail={p.state === 'failed'} class:warn={p.state === 'partial'} class:info={p.state === 'running'}>{#if STATE_ICON[p.state]}<Icon name={STATE_ICON[p.state]!} />{/if}{stateText(p)}</span><span class="dim">{#if p.frac !== null}<span class="pb" role="progressbar" aria-label={p.label} aria-valuenow={Math.round(100 * p.frac)}><span style="width: {Math.round(100 * p.frac)}%"></span></span>{/if}{p.note}</span></div>
+					<div class="pg {p.state}"><span class="ts mono" data-tip={p.ts || undefined}>{p.ts ? tsShort(p.ts) : ''}</span><span class="nm" data-tip={p.tip || undefined}>{p.label}</span><span class="tag" class:pass={p.state === 'done'} class:fail={p.state === 'failed'} class:warn={p.state === 'partial'} class:info={p.state === 'running'}>{#if STATE_ICON[p.state]}<Icon name={STATE_ICON[p.state]!} />{/if}{stateText(p)}</span><span class="dim">{#if p.frac !== null}<span class="pb" role="progressbar" aria-label={p.label} aria-valuenow={Math.round(100 * p.frac)}><span style="width: {Math.round(100 * p.frac)}%"></span></span>{/if}{p.note}{#if p.left}<span class="left" data-tip={p.leftTip || undefined}>{#if p.note}<span class="sep">{', '}</span>{/if}{p.left}</span>{/if}</span></div>
 				{/each}
 				{#if s.status === 'error'}<div class="m crit" role="alert">{s.error}</div>
 				{:else if s.status === 'unavailable'}{#each s.reasons as r}<div class="m" role="alert"><span class="na">unavailable</span> {r}</div>{/each}
@@ -300,5 +300,9 @@
 		.pg { grid-template-columns: 84px minmax(0, 1fr) auto; row-gap: 0; }
 		.pg .dim { grid-column: 2 / -1; }
 		.pg .dim:empty { display: none; }
+		/* the time left has a line of its own, kept from the start of the step */
+		.pg.running .dim:not(:empty) { min-height: 2lh; }
+		.pg .left { display: block; }
+		.pg .sep { display: none; }
 	}
 </style>

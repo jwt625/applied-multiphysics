@@ -175,7 +175,7 @@ export class WorkerPool {
 		if (!s || !b) return;
 		const h = b.jobs[s.job]!.handlers ?? {};
 		const ms = performance.now() - s.t0;
-		if (m.type === 'progress') h.progress?.(m.stage, m.frac, m.msg, m.ts);
+		if (m.type === 'progress') h.progress?.(m.stage, m.frac, m.msg, m.ts, m.more);
 		else if (m.type === 'mesh') {
 			s.meshed = true;
 			h.mesh?.(m.mesh, m.quality, m.ms, m.source);

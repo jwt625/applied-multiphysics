@@ -148,7 +148,7 @@ export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2
   let resMax = 0, nUnpaired = 0;
   for (let ki = 0; ki < kRed.length; ki++) {
     checkAbort(ctx.signal);
-    ctx.progress?.('solve', ki / kRed.length, `k point ${ki + 1} of ${kRed.length}`);
+    ctx.progress?.('solve', ki / kRed.length, `k point ${ki + 1} of ${kRed.length}`, { of: kRed.length });
     const ph = pm.phases(kVec[ki]!);
     const Kc = red.reduce(A.pat, K, null, ph), Mc = red.reduce(A.pat, M, null, ph);
     let isReal = true;

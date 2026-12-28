@@ -234,7 +234,7 @@ export function eddyProblemFromContext(ctx: RunContext): EddyProblem & { notes: 
     if (solid.length) notes.push(`no conductivity, taken as insulating: ${solid.join(', ')}${air.length ? `; also ${air.join(', ')}` : ''}. State sigma for each metal among them`);
     else if (air.length) notes.push(`taken as insulating: ${air.join(', ')}`);
   }
-  const p: EddyProblem = { mesh: ctx.mesh, muR: values.mu_r!, mask, sigma, lambda, coils: [], films: [], returns: [], insulation: [], external: [], freqs, inductance: !!set.inductance, spec, ...(ctx.signal ? { signal: ctx.signal } : {}), progress: (st, f) => ctx.progress?.(st, f) };
+  const p: EddyProblem = { mesh: ctx.mesh, muR: values.mu_r!, mask, sigma, lambda, coils: [], films: [], returns: [], insulation: [], external: [], freqs, inductance: !!set.inductance, spec, ...(ctx.signal ? { signal: ctx.signal } : {}), progress: (...a) => ctx.progress?.(...a) };
   for (const b of bcsOf(spec, ctx.physicsId)) {
     const s = b.settings ?? {}, opt = (k: string): number => (s[k] === undefined ? 0 : qty(spec, s[k], `${b.id}.${k}`));
     switch (b.type) {

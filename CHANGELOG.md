@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Time left: a sweep says how long it still takes from its second finished point on, and so does one solve over several frequencies, directions, wavevectors or time steps. It is shown in the Progress tab and beside "computing". A range means that the steps differ much; solves without countable steps show nothing.
 - Driven electromagnetic waves in 3D: frequency study with ports (rectangular, coaxial, computed on the section, lumped), S-parameters also for a stated impedance, losses, absorbing layers, incident plane waves, and the far field with directivity, gain and radar cross section.
 - Three models: a coaxial line and a microstrip pair, each to a WR-10 waveguide, and a half-wave dipole.
 - 3D bodies turned about an axis from a sketch.

@@ -6,6 +6,12 @@ import type { Mesh } from './mesh.ts';
 import type { Solution } from './solution.ts';
 import type { SpaceDim } from '../registry.ts';
 
+/** What a progress message says beyond its text. */
+export interface ProgressMore {
+  /** `frac` counts this many steps of about the same cost: a time left may be estimated from them */
+  of?: number;
+}
+
 export interface RunContext {
   spec: Spec;
   physicsId: string;
@@ -13,7 +19,7 @@ export interface RunContext {
   /** Resolved material properties per material id (SI values); the resolver lives with the materials package. */
   materials: Record<string, Record<string, number>>;
   study: StudyNode;
-  progress(stage: string, frac: number, msg?: string): void;
+  progress(stage: string, frac: number, msg?: string, more?: ProgressMore): void;
   signal: AbortSignal;
   /** Coupled inputs from upstream physics, filled by the study driver for downstream physics (C11). */
   inputs?: CoupledInput[];

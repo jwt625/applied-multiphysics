@@ -6,7 +6,7 @@
 // an error drops the solution (audit S1). Eval-case values are credited only when prepareRun reports using them (S2).
 import { createOpLog, parseSpecText, resolveQuantity, resultsOf, runnable, units, type ParamInfo, type Registry, type SpecIssue } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
-import type { Mesh, Operation, Solution } from '@amp/spec/types';
+import type { Mesh, Operation, ProgressMore, Solution } from '@amp/spec/types';
 import { EngineClient, type RunOutcome } from '../engine/client';
 import { poolSize } from '../engine/pool';
 import { PostClient } from '../post/client';
@@ -403,8 +403,8 @@ export class Session {
 	private handlers(t0: number, spec: string, steps: RunSteps | null) {
 		return {
 			mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => this.setMesh(m, q, ms, src, t0, spec),
-			progress: (st: string, f: number, msg: string | undefined, ts: string) => {
-				steps?.event(st, f, msg, ts);
+			progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {
+				steps?.event(st, f, msg, ts, more);
 				const c = steps?.current;
 				this.progress = c ? { stage: c.label, frac: c.frac, ...(c.note ? { msg: c.note } : {}) } : null;
 				if (st === 'prepare' && msg) { this.notes = [...this.notes, msg]; tellNote(msg); }
@@ -583,7 +583,7 @@ export class Session {
 		this.progress = null;
 		this.notes = [];
 		appLog.newRun();
-		const steps = new SweepSteps(appLog.show, this.physName, points.map((p) => p.label));
+		const steps = new SweepSteps(appLog.show, this.physName, points.map((p) => p.label), axes.at(-1)?.values.length);
 		appLog.info(`sweep ${par.id}: ${total} points over ${axes.map((a) => `${a.param} (${a.values.length})`).join(' x ')}`);
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
 		let solved = 0, last = { kind: 'cancelled', ms: 0 } as RunOutcome;
@@ -607,8 +607,8 @@ export class Session {
 				specText: texts[i]!, options: { meshScale: 1, ...kase },
 				handlers: {
 					mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => { lms[i] = { m, q, ms, src }; },
-					progress: (st: string, f: number, msg: string | undefined, ts: string) => {
-						steps.event(i, st, f, msg, ts);
+					progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {
+						steps.event(i, st, f, msg, ts, more);
 						if (tok !== this.sweepToken) return;
 						start(p);
 						const c = steps.steps[i + 1]!;
