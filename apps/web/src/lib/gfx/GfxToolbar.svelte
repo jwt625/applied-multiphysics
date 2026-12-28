@@ -117,7 +117,7 @@
 				<div class="pr"><span>Levels</span><input type="number" min="1" max="12" bind:value={isoN} aria-label="Number of isosurfaces" /></div>
 			</PopTool>
 			<PopTool icon="deformation" name="Deformation" no={only3 || none || (hasDisp ? '' : 'no displacement')} on={deformOn} ontoggle={() => (deformOn = !deformOn)}
-				help={`Points are drawn at p + s u${dispPhase === null ? '' : `, with u taken at the phase ${fmt((dispPhase * 180) / Math.PI, 3)} deg (the one of the largest motion, unless a part is chosen)`}. Automatic: the largest displacement is drawn as 10 % of the diagonal of the model, s = ${fmt(autoScale)}.`}>
+				help={`Points are drawn at p + s u${dispPhase === null ? '' : `, with u taken at the phase ${fmt((dispPhase * 180) / Math.PI, 3)} deg (the one of the largest motion, unless a part is chosen)`}. Automatic: the largest movement of the period is 10 % of the diagonal of the moving bodies, s = ${fmt(autoScale)}.`}>
 				<div class="pr"><span>Scale s</span><input type="number" value={fmt(deform, 3)} aria-label="Deformation scale" onchange={(e) => { const x = Number((e.currentTarget as HTMLInputElement).value); deformUser = Number.isFinite(x) && x >= 0 ? x : null; }} /></div>
 				<div class="pr"><span></span><button class:on={deformUser === null} onclick={() => (deformUser = null)}>Automatic</button></div>
 			</PopTool>

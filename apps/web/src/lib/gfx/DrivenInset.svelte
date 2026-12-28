@@ -7,10 +7,11 @@
 	import LinePlot, { type Series } from '../results/LinePlot.svelte';
 	import PolarPlot from './PolarPlot.svelte';
 	import { bandSeries, latticeConstant, farFieldAt, farFields, powerBalance, sParamSeries } from './driven';
+	import type { Box } from './beside';
 	import { fmt, fmtEng } from './ticks';
 	import { unitLabel } from './units';
 
-	let { w, view, step = 0, top = 34, onclose }: { w: Wave2DExtras; view: 'sparams' | 'farfield' | 'bands'; step?: number; /** px from the top of the graphics panel (below the toolbar) */ top?: number; onclose: () => void } = $props();
+	let { w, view, step = 0, box, onclose }: { w: Wave2DExtras; view: 'sparams' | 'farfield' | 'bands'; step?: number; /** its place in the graphics pane, px */ box: Box; onclose: () => void } = $props();
 
 	let quantity = $state<'dB' | 'phase'>('dB');
 	let inp = $state(0);
@@ -43,7 +44,7 @@
 	const fLabel = (f: number) => { const e = fmtEng(f, 'Hz', 4); return `${e.num} ${unitLabel(e.unit)}`; };
 </script>
 
-<div class="inset" style:top="{top}px" role="region" aria-label={view === 'sparams' ? 'S-parameters' : view === 'bands' ? 'Band diagram' : 'Far field'}>
+<div class="inset" style:left="{box.left}px" style:top="{box.top}px" style:width="{box.width}px" style:height="{box.height}px" role="region" aria-label={view === 'sparams' ? 'S-parameters' : view === 'bands' ? 'Band diagram' : 'Far field'}>
 	<div class="hd compact">
 		{#if view === 'bands'}
 			<span class="t" data-tip={`Band diagram: eigenfrequencies of the periodic cell along the wave-vector path (${bs?.series.length ?? 0} bands, ${w.bands?.distance.length ?? 0} path points); x = cumulative path length |Δk| in 1/m, labelled at the named points`}>Bands</span>
@@ -87,12 +88,11 @@
 </div>
 
 <style>
-	.inset { position: absolute; right: 90px; top: 34px; width: min(48%, 520px); height: min(52%, 320px); min-width: 260px; min-height: 200px; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; z-index: 2; }
+	.inset { position: absolute; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; z-index: 2; }
 	.hd { display: flex; gap: 3px; align-items: center; padding: 2px 4px; border-bottom: 1px solid var(--line); font-size: 11px; flex-wrap: wrap; }
 	.t { color: var(--ink); margin-right: 4px; }
 	.sp { flex: 1; }
 	.x { min-width: 20px; }
 	.bd { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 	.msg { margin: auto; font-size: 11px; padding: 8px; text-align: center; }
-	@media (max-width: 760px) { .inset { left: 6px; right: 6px; width: auto; top: 64px; height: 45%; } }
 </style>
