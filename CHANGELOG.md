@@ -11,6 +11,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: a lithium niobate drum, 4 um wide and 100 nm thick, whose tones the piezoelectric effect raises and whose threefold crystal splits one pair of tones.
 - New model: aluminium strips on sapphire that a force pushes up and down in turn, with the motion from 4.5 to 6 GHz and the two waves that the strips hold at the surface.
 - New model: a lithium niobate plate on two thin tethers that one microwatt warms by 37 K, in steady state and after a heat pulse.
+- The six new models are rated against another solver, quantity by quantity. Two quantities of the heat pulse are further off than 10 %, because the other calculation took large time steps; all others lie within 10 %.
 - Materials: heat capacity of lithium niobate, density of sapphire and its full elastic stiffness with the sign of C14 explained, each with source and place.
 - Light in a closed box may hold a crystal with two refractive indices, turned in any direction. Before, this worked in periodic cells only.
 - Half a body can stand for the whole when a half turn maps the body onto itself, for light and for vibrations with or without the piezoelectric effect: the periodic condition with m = 0 or 1 on the cut through the axis. An array of two copies draws the whole.

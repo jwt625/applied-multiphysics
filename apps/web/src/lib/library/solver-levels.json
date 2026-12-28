@@ -1341,5 +1341,171 @@
 				"info": true
 			}
 		]
+	},
+	"tethered-ln-plate-heat": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Steady mean rise per power",
+				"level": "l3"
+			},
+			{
+				"name": "Largest steady rise per power",
+				"level": "l3",
+				"info": true
+			},
+			{
+				"name": "Mean rise at the end of the pulse",
+				"level": "off",
+				"cause": "The other calculation took large time steps with a rule of first order: an estimate with the same steps gives nearly its values"
+			},
+			{
+				"name": "Time constant of the cooling",
+				"level": "off",
+				"cause": "The other calculation took large time steps with a rule of first order: an estimate with the same steps gives nearly its values"
+			}
+		]
+	},
+	"strips-on-sapphire-normal-drive": {
+		"date": "2026-12-28",
+		"setup": "Compared with a deeper block of sapphire, as in the other calculation; the model is shallower",
+		"metrics": [
+			{
+				"name": "Two lowest waves at the edge of the zone",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l2": 2
+				}
+			},
+			{
+				"name": "First wave that reaches into the depth",
+				"level": "l2"
+			},
+			{
+				"name": "Mean motion of the strip along the normal when driven",
+				"level": "l1"
+			},
+			{
+				"name": "Next waves that reach into the depth",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l2": 3
+				},
+				"info": true
+			}
+		]
+	},
+	"clamped-ln-drum": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l2"
+			},
+			{
+				"name": "Other frequencies up to the sixth",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 2,
+					"l1": 3
+				}
+			}
+		],
+		"left_out": [
+			"Seventh and higher tones: the other calculation holds six"
+		]
+	},
+	"poled-ln-beam-cell": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Lowest pair at the edge of the zone",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l2": 2
+				}
+			},
+			{
+				"name": "Other pairs at the edge of the zone",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l3": 4,
+					"l2": 4
+				}
+			},
+			{
+				"name": "Potential per motion",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l3": 4,
+					"l2": 6
+				},
+				"info": true
+			}
+		]
+	},
+	"flexure-gripper": {
+		"date": "2026-12-28",
+		"setup": "Compared with the outline and the place of the force of the other calculation; the model has slightly other bars and pulls the ring",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l1"
+			},
+			{
+				"name": "Other frequencies up to the sixth",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 3,
+					"l1": 2
+				}
+			},
+			{
+				"name": "Motion of a jaw tip at a low frequency",
+				"level": "l1"
+			},
+			{
+				"name": "Stress in a neck, both sides",
+				"level": "l1",
+				"of": "points",
+				"points": {
+					"l1": 2
+				},
+				"info": true
+			}
+		],
+		"left_out": [
+			"Steady motion: the other calculation does not hold it"
+		]
+	},
+	"sapphire-lens-in-water": {
+		"date": "2026-12-28",
+		"setup": "Compared with the thicker block of the other calculation and only in the water; the layers that absorb the sound differ",
+		"metrics": [
+			{
+				"name": "Largest pressure on the axis",
+				"level": "l1"
+			},
+			{
+				"name": "Width of the focus at half intensity",
+				"level": "l1"
+			},
+			{
+				"name": "Depth of the focus below the hollow",
+				"level": "l2"
+			},
+			{
+				"name": "Power through the water",
+				"level": "l2",
+				"info": true
+			}
+		]
 	}
 }
