@@ -185,7 +185,7 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
   interface List { lam: number[]; vecs: Float64Array[]; res: number[]; floor: number[]; zero: boolean[]; restarts: number; converged: boolean }
   /** The nWant nearest to sigma, the motions without strain among them. */
   const search = (nWant: number, blockSize: number, maxBasis: number, start: number, note = ''): List => {
-    const want = Math.min(nWant, nMax), tol = o.tol ?? 1e-10, record = modeSearch({ modes: Math.min(o.nWant, want), tol, note });
+    const want = Math.min(nWant, nMax), tol = o.tol ?? 1e-10, record = modeSearch({ ...FRESH, modes: Math.min(o.nWant, want), tol, note });
     const L = symmetricLanczos(n, (_, X) => op(X).map((x) => { project(x); return x; }), product, { nWant: want, blockSize, maxBasis: Math.min(maxBasis, nMax), tol, record, maxRestarts: o.maxRestarts ?? 60, seed: start, project });
     const list = L.mu.map((mu, j) => {
       // one step of the operator; it also brings in the share of the motions without strain (their value of op is -1 / sigma)

@@ -787,7 +787,7 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
   const maxBasis = opts.maxBasis ?? Math.max(20, 3 * numModes + 8);
   const X0 = opts.warm?.X && opts.warm.n === n ? opts.warm.X : null;
   const arOpts = { nWant: numModes, blockSize, maxBasis, tol, maxRestarts: opts.maxRestarts ?? 30, seed: 20261014, realOnly: true };
-  const record = (note) => { const r = modeSearch({ modes: numModes, tol, note }); return r && { r, onStep: (n, res) => r.step(n, res) }; };
+  const record = (note) => { const r = modeSearch({ ...FRESH, modes: numModes, tol, note }); return r && { r, onStep: (n, res) => r.step(n, res) }; };
   const rec = record();
   if (rec) arOpts.onStep = rec.onStep;
   let ar;
@@ -967,7 +967,7 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
   // the realified operator carries each eigenvalue of C together with eigenvalues of conj(C): ask for twice the
   // modes, recover the physical pairs, remove duplicates, keep numModes
   // a real value of the realified operator comes twice, a complex one once with its conjugate left out
-  const rec = modeSearch({ modes: numModes, tol });
+  const rec = modeSearch({ ...FRESH, modes: numModes, tol });
   const onStep = rec && ((k, res, mu) => { const one = []; for (let i = 0; i < res.length; i++) one.push(mu[i].im === 0 && i + 1 < res.length && mu[i + 1].im === 0 ? Math.max(res[i], res[++i]) : res[i]); rec.step(k, one); });
   const ar = blockArnoldi(2 * n, op, { ...(onStep && { onStep }), nWant: 2 * nCand, blockSize, maxBasis, tol, X0: null, maxRestarts: opts.maxRestarts ?? 30, seed: 20261015, realOnly: false });
   rec?.end(ar.converged);

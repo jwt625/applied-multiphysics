@@ -262,7 +262,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   /** Values behind those of a search and their errors: the count can end in a gap between them without a longer search. */
   let behind: Array<{ lambda: number; error: number }> = [];
   const search = (nWant: number, maxBasis: number, seed: number, blockSize = b, note = ''): EigenResult => {
-    const t1 = performance.now(), tol = o.tol ?? 1e-10, record = modeSearch({ modes: o.keep ?? o.nWant, ...o.show, tol, note });
+    const t1 = performance.now(), tol = o.tol ?? 1e-10, record = modeSearch({ ...FRESH, modes: o.keep ?? o.nWant, ...o.show, tol, note });
     const ar = symmetricLanczos(n, apply, mass, { nWant, blockSize, maxBasis, tol, record, maxRestarts: o.maxRestarts ?? 60, seed, ...(o.project ? { project: o.project } : {}), ...(movable ? { onRestart: nearer } : {}) });
     behind = ar.next.map((x) => ({ lambda: sigma + 1 / x.mu, error: x.error / Math.abs(x.mu) }));
     const arnoldiMs = performance.now() - t1;
