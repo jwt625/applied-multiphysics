@@ -134,7 +134,7 @@ export class SideSplit {
     const inner: number[] = [], side: number[] = [];
     for (let r = 0; r < red.n; r++) { if (count[r] === 1) { at[r] = inner.length; inner.push(r); } else { at[r] = side.length; side.push(r); } }
     this.inner = Int32Array.from(inner); this.sideRed = Int32Array.from(side);
-    this.minus = minus ? { inner: inner.filter((q) => minus[q]).length, all: minus.reduce((t, v) => t + v, 0) } : null;
+    this.minus = minus ? { ...FRESH, inner: inner.filter((q) => minus[q]).length, all: minus.reduce((t, v) => t + v, 0) } : null;
     const nI = inner.length, place = new Int32Array(N).fill(-1), fr: number[] = [], fn: number[] = [], who: number[] = inner.map((r) => red.at[r]!);
     for (let i = 0; i < N; i++) { const r = red.red[i]!; if (r < 0) continue; if (count[r]! > 1) { place[i] = nI + fr.length; fr.push(at[r]!); fn.push(Math.floor(i / red.nComp)); who.push(i); } else place[i] = at[r]!; }
     this.faceRed = Int32Array.from(fr); this.faceNode = Int32Array.from(fn);

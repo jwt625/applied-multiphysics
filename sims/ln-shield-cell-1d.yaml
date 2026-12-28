@@ -1,6 +1,6 @@
 schema: amp-spec/0
 id: ln-shield-cell-1d
-title: Lithium niobate shield tether with sloped walls, bands along the row
+title: Lithium niobate shield tether, bands along the row
 params:
   a: {value: 1, unit: um, description: period along y}
   w_block: {value: 0.65, unit: um, description: width of the block at the upper face}
@@ -11,8 +11,8 @@ params:
   side: {value: 0.1, unit: um, description: air beside the lower edge of the block}
   t_air: {value: 0.35, unit: um, description: air above and below the film}
   ky: {value: 1, unit: '1', description: 'wavevector over pi/a, for the study at one wavevector'}
-  h: {value: 0.1, unit: um, description: largest mesh element}
-  h_link: {value: 0.04, unit: um, description: mesh element at the link}
+  h: {value: 0.12, unit: um, description: largest mesh element}
+  h_link: {value: 0.05, unit: um, description: mesh element at the link}
 geometry:
   dim: 3
   features:
@@ -30,7 +30,7 @@ geometry:
           - id: ln
             thickness: t_LN
             sketch: [film, gap]
-            nz: 3
+            nz: 2
             slopes:
               - {of: film, angle: tilt_x, walls: ['bnd:block.left', 'bnd:block.right']}
               - {of: film, angle: tilt_y, walls: ['bnd:block.top', 'bnd:block.bottom', 'bnd:link.left', 'bnd:link.right']}
@@ -63,3 +63,66 @@ studies:
         - {label: pi/a, k: [0.5]}
       interpolate: 9
       nBands: 14
+results:
+  datasets:
+    - {id: sol_one, type: solution, data: edge}
+    - {id: sol_path, type: solution, data: path}
+    - {id: cells, type: array, label: five periods, data: sol_one, copies: [5]}
+  evaluations:
+    - id: ev_gap
+      data: sol_path
+      steps: first
+      items:
+        - {id: top_7, type: global, expr: solid.fmax_6, unit: GHz, label: highest frequency of band 7}
+        - {id: low_8, type: global, expr: solid.fmin_7, unit: GHz, label: lowest frequency of band 8}
+        - {id: width, type: global, expr: solid.fmin_7 - solid.fmax_6, unit: GHz, label: gap without waves in the film}
+        - {id: ratio, type: global, expr: 2*(solid.fmin_7 - solid.fmax_6)/(solid.fmin_7 + solid.fmax_6), unit: "1", label: width of the gap over its middle}
+  tables:
+    - {id: tbl_gap, from: ev_gap}
+  plots:
+    - id: shape_7
+      type: plot3d
+      label: Band 7 at the edge of the zone, movement
+      data: cells
+      steps: 6
+      items:
+        - {id: s7, type: surface, expr: solid.normu, unit: nm}
+        - {id: d7, type: deformation, expr: solid.u_re, scale: auto}
+    - id: shape_8
+      type: plot3d
+      label: Band 8 at the edge of the zone, movement
+      data: cells
+      steps: 7
+      items:
+        - {id: s8, type: surface, expr: solid.normu, unit: nm}
+        - {id: d8, type: deformation, expr: solid.u_re, scale: auto}
+    - id: shape_1
+      type: plot3d
+      label: Band 1 at the edge of the zone, movement
+      data: cells
+      steps: 0
+      items:
+        - {id: s1, type: surface, expr: solid.normu, unit: nm}
+        - {id: d1, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-28', note: design value of the author}
+    params.w_block: {basis: user, date: '2026-12-28', note: design value of the author}
+    params.w_link: {basis: user, date: '2026-12-28', note: design value of the author}
+    params.t_LN: {basis: user, date: '2026-12-28', note: design value of the author}
+    params.tilt_x: {basis: user, date: '2026-12-28', note: design value of the author}
+    params.tilt_y: {basis: user, date: '2026-12-28', note: design value of the author}
+    params.side: {basis: user, date: '2026-12-28', note: modelling choice}
+    params.t_air: {basis: user, date: '2026-12-28', note: modelling choice}
+    params.ky: {basis: user, date: '2026-12-28', note: modelling choice}
+    params.h: {basis: user, date: '2026-12-28', note: modelling choice; mesh study at the head of this file}
+    params.h_link: {basis: user, date: '2026-12-28', note: modelling choice; mesh study at the head of this file}
+    couplings.pz.settings.euler: {basis: user, date: '2026-12-28', note: "crystal x normal to the film, y along the row (model y), z across it (against model x)"}
+    materials.air.override.eps_r: {basis: user, date: '2026-12-28', note: "assumption: air as vacuum (materials/air.yaml eps_r is N/A)"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: '2026-12-28'}
+assumptions:
+  - {text: "%MESH%", paths: [mesh]}
+  - {text: "Endless row of equal cells; no loss, the air carries the electric field and no sound", paths: [physics.solid]}
+  - {text: "The walls are plane and meet in sharp edges; etching leaves small radii, which this cell does not have", paths: [geometry]}
+  - {text: "The outer faces of the air box carry no charge", paths: [physics.es]}
+  - {text: "At the zone centre the field has no mean value along the periodic directions; bands whose motion polarises the whole cell can jump there", paths: [studies]}
