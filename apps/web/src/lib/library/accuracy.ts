@@ -9,7 +9,11 @@
 //     temperature near that of a room would look accurate. A temperature difference is a value like any other.
 //   - a reference of zero is measured on the largest reference of the same quantity (the points of one curve). A small
 //     one is not: currents of a diode grow by decades, and each counts for itself. Alone, such a value has no level.
-// Values in dB and phases are taken as the numbers that are printed: 0.6 dB on a loss of 6 dB is 10 %.
+// A value in dB is compared as the power ratio it stands for: 10^(-v/10) for a loss, 10^(v/10) for a gain, a transmission or
+// a coupling. Which of the two follows from the name of the quantity (`dbSign`), not from the sign of the number. A loss per
+// length (dB/m, dB/cm) and a phase are values like any other.
+// The uncertainty of a reference never softens a level. A reference smaller than its own uncertainty, counted from the
+// same zero as the error, says nothing about the error and gives no level (`isBelowUncertainty`).
 
 /** 0.1 %, 1 %, 10 % and worse, best first */
 export type Level = 'l3' | 'l2' | 'l1' | 'off';
@@ -22,16 +26,26 @@ export const LEVELS: ReadonlyArray<{ id: Level; max: number; text: string; tip: 
 export const levelInfo = (l: Level): (typeof LEVELS)[number] => LEVELS.find((x) => x.id === l)!;
 
 /** Two numbers with what is needed to find their scale. */
-export interface Pair { simulated: number | null; reference: number | null; unit: string; /** short name, `T_...` for an absolute temperature */ metric: string; /** the values of one quantity of one source share it */ series: string; /** surroundings of the model in K, for an absolute temperature */ base?: number | null }
+export interface Pair { simulated: number | null; reference: number | null; unit: string; /** short name, `T_...` for an absolute temperature */ metric: string; /** the values of one quantity of one source share it */ series: string; /** surroundings of the model in K, for an absolute temperature */ base?: number | null; /** stated uncertainty of the reference, in its unit */ uncertainty?: number | null; /** name of the quantity as shown; a value in dB needs it */ label?: string }
 /** share of the largest one below which a reference is zero but for the arithmetic */
 const ZERO = 1e-12;
 export const isTemperature = (p: Pick<Pair, 'unit' | 'metric'>): boolean => p.unit === 'degC' || (p.unit === 'K' && /^T(_|$)/.test(p.metric));
 /** Temperature that counts as zero, in the unit of the value. */
 const zeroOf = (p: Pair): number => (isTemperature(p) ? (p.base ?? 273.15) - (p.unit === 'degC' ? 273.15 : 0) : 0);
 
+/** -1: a positive number of dB means less power (a loss); 1: more power; null when the name of the quantity does not say. */
+export const dbSign = (label: string): -1 | 1 | null => (/\b(loss|extinction|attenuation)\b/i.test(label) ? -1 : /\b(coupling|transmission|reflection|gain|relative to)\b/i.test(label) ? 1 : null);
+/** Is the reference smaller than its uncertainty? In dB the zero is no power at all, so 0 dB is not a small reference. */
+export function isBelowUncertainty(p: Pair): boolean {
+	const u = p.uncertainty ?? null;
+	if (u === null || p.reference === null) return false;
+	return p.unit === 'dB' ? 10 ** (u / 10) - 1 > 1 : Math.abs(p.reference - zeroOf(p)) < u;
+}
+
 /** (simulated - reference) / scale; null without two numbers or without a scale. `all`: the values it is shown with. */
 export function errorOf(p: Pair, all: readonly Pair[] = [p]): number | null {
 	if (p.simulated === null || p.reference === null || !Number.isFinite(p.simulated) || !Number.isFinite(p.reference)) return null;
+	if (p.unit === 'dB') { const sign = dbSign(p.label ?? ''); return sign === null ? null : 10 ** (sign * (p.simulated - p.reference) / 10) - 1; }
 	const size = (q: Pair) => Math.abs((q.reference ?? 0) - zeroOf(q));
 	const top = Math.max(...all.filter((q) => q.series === p.series && q.unit === p.unit).map(size), size(p));
 	const scale = size(p) < ZERO * top ? top : size(p);
