@@ -64,7 +64,8 @@ together (periodic faces with an array, axial symmetry with a revolution).
   read by something else. What a button made is remembered in the session, not in the model: after a reload nothing is removed.
 - A thin membrane has very many sides: its revolved surface is drawn with fewer steps around the axis, at least 24, instead of refused.
 - The unit Wb was unknown to the unit parser, so no expression could read `A_phi`; added.
-- Undo with a folder of the results tree open ended in an error page: the comparison of two lists of different length.
+- Undo with a folder of the results tree open ended in an error page: the comparison of two lists of different length. Adding to an
+  open folder did the same; released on its own as 0.2.7.
 
 ## Tasks
 
