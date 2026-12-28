@@ -11,6 +11,7 @@ import type { FieldData, Solution } from '@amp/spec/types';
 import { analyze } from '@amp/core/la/sparse';
 import { hermitianEigen, hermitianMul, cdotc, type CVec, type HermitianResult } from '../common/bloch.ts';
 import { MODE_MAY_BE_MISSING, eigenCheckNote, markOpen } from '../common/eigen.ts';
+import { modeSearch } from '../common/convergence.ts';
 import { nNodes } from '../common/mesh.ts';
 import { hertz } from '../common/rigid.ts';
 import { cellOrder, restrict } from '../common/scalar.ts';
@@ -87,7 +88,7 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
   const notes: string[] = [], open: string[] = [];
   let lam: Array<readonly [number, number]>, vecs: CVec[], solver: string, iterations = 0, residual: number[];
   if (L) {
-    const r = complexShiftInvert({ pat: R.pat, sym: analyze(R.pat), K: A, M: B }, { ...FRESH, sigma: w * w, nWant: st.nModes, tol: 1e-10, factor: 'wasm', ...(p.signal ? { signal: p.signal } : {}) });
+    const r = complexShiftInvert({ pat: R.pat, sym: analyze(R.pat), K: A, M: B }, { ...FRESH, sigma: w * w, nWant: st.nModes, tol: 1e-10, record: modeSearch({ ...FRESH, modes: st.nModes, tol: 1e-10 }), factor: 'wasm', ...(p.signal ? { signal: p.signal } : {}) });
     const near = r.pairs.slice(0, st.nModes).sort((a, b) => a.lambda[0] - b.lambda[0]);
     lam = near.map((x) => x.lambda); vecs = near.map((x) => x.x); residual = near.map((x) => x.residual); iterations = r.basis;
     solver = 'complex symmetric pencil, shift-invert block Arnoldi, LDL^T (supernodal)';

@@ -6,12 +6,13 @@ id: helmholtz-coil
 title: Helmholtz coil
 description: Two coaxial loops one radius apart; field lines and the uniform region between them.
 params:
-  R: {value: 0.1, unit: m, description: coil radius}
-  d: {value: "R", description: coil spacing}
-  I: {value: 1, unit: A, description: current per turn}
-  s: {value: 1, unit: mm, description: side of the square coil cross-section}
-  Rair: {value: 1, unit: m, description: radial extent of the air domain}
-  Zair: {value: 1, unit: m, description: half height of the air domain}
+  R: {value: 0.1, unit: m, range: [0.05, 0.2], description: "radius of the coils"}
+  d: {value: 0.1, unit: m, range: [0.02, 0.3], description: "distance of the coils"}
+  dir2: {value: 1, range: [-1, 1], description: "current, lower over upper; below zero the lower coil runs the other way"}
+  I: {value: 1, unit: A, description: "current of the upper coil"}
+  s: {value: 1, unit: mm, description: "side of the square section of a coil"}
+  Rair: {value: "10*R", description: "radius of the air around the coils"}
+  Zair: {value: "10*R", description: "half height of the air around the coils"}
 geometry:
   dim: 2
   axisym: true
@@ -28,9 +29,9 @@ physics:
     type: magnetostatics
     select: ["dom:air", "dom:coil1", "dom:coil2"]
     bcs:
-      - {id: drive1, type: coil-current, select: ["dom:coil1"], settings: {turns: 1, current: "I"}}
-      - {id: drive2, type: coil-current, select: ["dom:coil2"], settings: {turns: 1, current: "I"}}
-      - {id: outer, type: magnetic-insulation, select: ["bnd:air_box.right", "bnd:air_box.top", "bnd:air_box.bottom"]}
+      - {id: drive1, type: coil-current, label: "Upper coil", select: ["dom:coil1"], settings: {turns: 1, current: "I"}}
+      - {id: drive2, type: coil-current, label: "Lower coil", select: ["dom:coil2"], settings: {turns: 1, current: "dir2*I"}}
+      - {id: outer, type: magnetic-insulation, label: "End of the air", select: ["bnd:air_box.right", "bnd:air_box.top", "bnd:air_box.bottom"]}
 mesh:
   size: {hmax: "Rair/20"}
   refine:
@@ -47,7 +48,7 @@ results:
     - id: ev_std1
       data: sol_std1
       items:
-        - {id: B_center, type: point, data: B_center_pt, expr: mf.Bz, unit: uT}
+        - {id: B_center, type: point, data: B_center_pt, expr: mf.Bz, unit: uT, label: "Field at the centre"}
   plots:
     - id: B_map
       type: plot2d
@@ -58,6 +59,7 @@ provenance:
   values:
     params.R: {basis: benchmark, source: "synthetic eval case input (eval/cases/a/EM-04.yaml; Biot-Savart closed form)", date: 2026-11-06}
     params.d: {basis: benchmark, source: "synthetic eval case input (eval/cases/a/EM-04.yaml): spacing R", date: 2026-11-06}
+    params.dir2: {basis: user, date: 2026-12-27, note: "1 is the reference case: equal currents"}
     params.I: {basis: benchmark, source: "synthetic eval case input (eval/cases/a/EM-04.yaml)", date: 2026-11-06}
     physics.mf.bcs.drive1.settings.turns: {basis: benchmark, source: "synthetic eval case input (eval/cases/a/EM-04.yaml): N 1", date: 2026-11-06}
     physics.mf.bcs.drive2.settings.turns: {basis: benchmark, source: "synthetic eval case input (eval/cases/a/EM-04.yaml): N 1", date: 2026-11-06}

@@ -29,7 +29,8 @@ test('a 3D plot is bent only with a deformation item, a field without a plot onl
 test('every library plot of a deformed solid is bent, or says here why it is flat', () => {
 	const flat: Record<string, string> = {
 		'copper-via-array-surface-stress solid_view': 'stress, read at its place between the vias; the measured line, 0.2 um below the surface, is the plot line',
-		'hot-arm-actuator T_map': 'temperature; the motion is the plot u_map beside it',
+		'gaas-microdisk-om p_opt': 'light in the disk at rest; the motion is the plot p_breathing beside it',
+		'ln-block-two-strips V_short': 'electric potential on the block at rest, cut open; the motion is the plot u_short beside it',
 		'tsv-stress-3d stress_3d': 'stress inside and around the via, read at its true radius',
 		'pzt4-cube V_open': 'electric potential of a mode with an open electrode; the movement of these modes has no plot of its own (u_short shows those with shorted electrodes)'
 	};

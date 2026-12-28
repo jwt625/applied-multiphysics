@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { currentViewCode, decodeView, encodeView, registerViewState, viewCodeOf, withView, withViewCode, type ViewState } from '../src/lib/gfx/view-link.ts';
 
 test('round trip of every key', () => {
-	const v: ViewState = { mode: 'results', field: 'w.Ez', part: 'inst', comp: -1, step: 3, phase: 1.23457, cm: 'twilight', reverse: true, rule: 'robust', log: false, axes: 'scale', cam: { pos: [1.5e-6, -2, 3.25], target: [0, 0.5, -1e-3] } };
+	const v: ViewState = { mode: 'results', field: 'w.Ez', part: 'inst', comp: -1, step: 3, phase: 1.23457, anim: 'sweep:Vr', cm: 'twilight', reverse: true, rule: 'robust', log: false, axes: 'scale', cam: { pos: [1.5e-6, -2, 3.25], target: [0, 0.5, -1e-3] } };
 	assert.deepEqual(decodeView(encodeView(v)), v);
 	assert.deepEqual(decodeView(encodeView({ cam: 'top', cm: 'auto' })), { cam: 'top', cm: 'auto' });
 	assert.deepEqual(decodeView(encodeView({})), {});
@@ -23,7 +23,7 @@ test('the code is URL-safe and survives the hash next to the model code', () => 
 });
 
 test('unknown keys and invalid values are dropped', () => {
-	const v = decodeView(encodeURIComponent('m:plot~f:1bad~p:nope~c:2.5~s:-1~cm:jet~rv:yes~r:robust~zz:1~cam:1_2_3~ax:axes'));
+	const v = decodeView(encodeURIComponent('m:plot~f:1bad~p:nope~c:2.5~s:-1~cm:jet~rv:yes~r:robust~zz:1~cam:1_2_3~an:Turn it~ax:axes'));
 	assert.deepEqual(v, { rule: 'robust', axes: 'axes' });
 	assert.deepEqual(decodeView('%E0%A4%A'), {});
 });

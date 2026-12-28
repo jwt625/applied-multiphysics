@@ -59,7 +59,7 @@
 			<div class="info">
 				{#each items as x, i (x.model.id)}
 					<div class="facts" class:off={i !== at} inert={i !== at}>
-						<h2><a href={modelHref(x.model.id, x.pictures[i === at ? pic : 0]!.view)} data-sveltekit-reload>{x.e.title}</a></h2>
+						<h2><a href={modelHref(x.model.id, x.pictures[i === at ? pic : 0]!)} data-sveltekit-reload>{x.e.title}</a></h2>
 						<p>{texts[x.model.id]}</p>
 						{#if x.values.length}<dl class="vals">{#each x.values as v (v.label)}<div><dd><b>{fmt(v.value, 4)}</b> {v.unit}</dd><dt>{v.label}</dt></div>{/each}</dl>{/if}
 						<div class="chain"><PhysicsChain physics={x.e.physics} couplings={x.e.couplings} /></div>

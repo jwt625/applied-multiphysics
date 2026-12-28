@@ -47,6 +47,21 @@ test('buildTree: top-level order, labels, subs and issue counts under each point
 	assert.deepEqual(by('params').children.map((c) => [c.kind, c.pointer, c.issues]), [['param', '/params/a', 1], ['param', '/params/b', 0]]);
 });
 
+test('buildTree: the solver steps of a study, each with the places of its settings; none for a single physics or a sweep', () => {
+	const spec = {
+		physics: [{ id: 'mech', type: 'elastic' }, { id: 'opt', type: 'emw-axisym' }], couplings: [{ id: 'om', type: 'optomechanical' }],
+		studies: [{ id: 'eig', type: 'eigen' }, { id: 'one', type: 'eigen' }, { id: 'sw', type: 'parametric' }]
+	};
+	const steps = (id: string) => (id === 'one' ? [{ id: 'opt', physics: ['opt'], settings: [] }] : [
+		{ id: 'opt', label: 'Optical modes', physics: ['opt'], settings: [{ kind: 'coupling' as const, id: 'om', keys: ['optical'] }, { kind: 'physics' as const, id: 'opt' }] },
+		{ id: 'mech', physics: ['mech'], settings: [{ kind: 'physics' as const, id: 'mech' }] }]);
+	const [eig, one, sw] = buildTree(spec, [], steps).find((n) => n.kind === 'studies')!.children;
+	assert.deepEqual(eig!.children.map((c) => [c.kind, c.pointer, c.study, c.label]), [['step', '/studies/0/#0', 'eig', 'Optical modes'], ['step', '/studies/0/#1', 'eig', 'Solid mechanics']]);
+	assert.deepEqual(eig!.children[0]!.forms!.map((f) => [f.pointer, f.keys]), [['/couplings/0/settings', ['optical']], ['/physics/1/settings', undefined]]);
+	assert.deepEqual([one!.children.length, sw!.children.length], [0, 0]);
+	assert.equal(buildTree(spec, []).find((n) => n.kind === 'studies')!.children[0]!.children.length, 0, 'before the engine is there');
+});
+
 test('buildTree: list children (features, bcs, refine) with id or #index labels and type subs', () => {
 	const t = buildTree(SPEC, ISSUES);
 	const geo = t.find((n) => n.kind === 'geometry')!;

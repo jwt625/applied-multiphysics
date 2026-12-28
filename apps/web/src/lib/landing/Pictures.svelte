@@ -56,7 +56,7 @@
 	const rest = (e: Event) => { (e.currentTarget as HTMLElement).querySelector('video')?.dispatchEvent(new Event('rest')); part = 0; };
 </script>
 
-<a class="shot" bind:clientWidth={wide} href={modelHref(entry.id, shown.view)} data-sveltekit-reload data-tip={shown.text} aria-label="{entry.title}: {shown.label}. Open in the workbench">
+<a class="shot" bind:clientWidth={wide} href={modelHref(entry.id, shown)} data-sveltekit-reload data-tip={shown.text} aria-label="{entry.title}: {shown.label}. Open in the workbench">
 	{#key shown.file.poster}
 		<div class="fill" transition:fade={{ duration: soft }} onoutrostart={rest}>
 			<img src={bannerUrl(shown.file.poster)} alt={shown.text} width="1120" height="840" decoding="async" />

@@ -120,6 +120,30 @@ export function planStudy(spec: Spec, studyId?: string, o: StudyOptions & { phys
   return { study, physics, groups: order.length === groups.length ? order : groups, edges, reasons };
 }
 
+/** One step of a solve, for display. */
+export interface SolveStep {
+  /** id its progress messages start with: a physics, or the coupling; two physics of one system are joined by `+` */
+  id: string;
+  /** plain words where the coupling has them; else the physics names say it */
+  label?: string;
+  physics: string[];
+  /** where its settings stand in the model: the node, and the entries of its settings that count here (absent = all) */
+  settings: Array<{ kind: 'physics' | 'coupling'; id: string; keys?: readonly string[] }>;
+}
+/** The steps of a study in the order they are solved: one per physics, one per system of two physics, and the parts of a
+ *  coupling that solves them one after the other. Settings that several steps share stand at the study. */
+export function solveSteps(spec: Spec, studyId?: string, o: StudyOptions = {}): SolveStep[] {
+  const plan = planStudy(spec, studyId, o);
+  if (plan.reasons.length) return [];
+  const feeds = (pid: string): SolveStep['settings'] => plan.edges.filter((e) => e.to === pid).map((e) => ({ kind: 'coupling', id: e.id }));
+  return plan.groups.flatMap((g): SolveStep[] => {
+    const c = g.coupling, parts = c && couplingImpl(c.type, o.couplings ?? COUPLINGS)?.steps;
+    if (!c) return [{ id: g.ids[0]!, physics: g.ids, settings: [{ kind: 'physics', id: g.ids[0]! }, ...feeds(g.ids[0]!)] }];
+    if (!parts) return [{ id: g.ids.join('+'), physics: g.ids, settings: [{ kind: 'coupling', id: c.id }, ...g.ids.flatMap((id): SolveStep['settings'] => [{ kind: 'physics', id }, ...feeds(id)])] }];
+    return parts.map((p) => { const pid = p.of === 'coupling' ? null : c[p.of]; return { id: pid ?? c.id, label: p.label, physics: pid ? [pid] : g.ids, settings: [{ kind: 'coupling', id: c.id, keys: p.keys }, ...(pid ? [{ kind: 'physics' as const, id: pid }, ...feeds(pid)] : [])] }; });
+  });
+}
+
 /** Readiness of a whole study: module readiness of each physics, coupling implementations and order, coupling property needs; with `library` also the permittivity of its materials at the frequencies of a wave study. */
 export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & { physicsId?: string; library?: Parameters<typeof waveMaterialReasons>[3] } = {}): { ready: boolean; reasons: string[]; order: string[] } {
   const plan = planStudy(spec, studyId, o);
@@ -272,7 +296,7 @@ async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan,
     if (g.coupling) {
       const ctx: Record<string, RunContext> = {};
       for (const pid of g.ids) ctx[pid] = ctxOf(pid);
-      const sol = (await couplingImpl(g.coupling.type, impls)!.run!({ ctx, node: g.coupling })) as SolutionExt;
+      const sol = (await couplingImpl(g.coupling.type, impls)!.run!({ ctx, node: g.coupling, progress: (stage, frac, msg, more) => progress(stage, frac, `${g.coupling!.id}${msg ? `: ${msg}` : ''}`, more) })) as SolutionExt;
       for (const pid of g.ids) sols.set(pid, { sol, group: g });
     } else {
       const pid = g.ids[0]!;

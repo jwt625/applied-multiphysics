@@ -51,6 +51,14 @@ test('coupled physics have a step each; one that sends nothing is done when the 
 	assert.deepEqual(new Set(states()), new Set(['done']));
 });
 
+test('a step with words of its own shows them', () => {
+	const { r, ev, states } = mk(null);
+	ev('order', 0, orderMsg([['ewg'], ['solid']], ['Optical modes, 1 %', undefined]));
+	assert.deepEqual(r.steps.slice(2).map((s) => s.label), ['Solve: Optical modes, 1 %', 'Solve: Solid mechanics']);
+	ev('solve', 0.1, 'solid');
+	assert.deepEqual(states(), ['done', 'done', 'done', 'running']);
+});
+
 test('physics solved as one system share a step that ends with the run', () => {
 	const { r, ev, states } = mk([['solid', 'es']]);
 	assert.equal(r.steps[2]!.label, 'Solve: Solid mechanics + Electrostatics');

@@ -158,5 +158,5 @@ export { solveWave2D, studyFrequencies, WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2
 export { solveSemiconductor, type SemiSolution } from './semi/index.ts';
 export type { SemiProblem, SemiMobility } from './semi/device.ts';
 export { PHYSICS_STUDIES, COUPLING_STUDIES, studyUse, solvedStudy, type StudyUse } from './studies.ts';
-export { runStudy, studyReadiness, planStudy, type StudyPlan, type StudyGroup, type StudyOptions, type RunStudyOptions } from './driver.ts';
+export { runStudy, studyReadiness, planStudy, solveSteps, type SolveStep, type StudyPlan, type StudyGroup, type StudyOptions, type RunStudyOptions } from './driver.ts';
 export { COUPLINGS, COUPLING_REGISTRATIONS, couplingImpl, type CouplingImpl } from './couplings/index.ts';

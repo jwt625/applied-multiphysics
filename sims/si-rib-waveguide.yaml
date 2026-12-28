@@ -6,13 +6,13 @@ id: si-rib-waveguide
 title: Rib waveguide modes
 description: Full-vector modes of a rib waveguide; sweep the slab thickness and watch the effective index.
 params:
-  lambda0: {value: 1.15, unit: um, description: vacuum wavelength}
-  w_rib: {value: 3, unit: um, description: rib width}
-  H: {value: 1, unit: um, description: "rib height above the substrate, slab included"}
-  t_slab: {value: 0.1, unit: um, range: [0.1, 0.7], description: slab thickness}
-  W_win: {value: 10, unit: um, description: computational window width}
-  D_sub: {value: 3, unit: um, description: substrate depth in the window}
-  H_cov: {value: 3, unit: um, description: cover height in the window}
+  lambda0: {value: 1.15, unit: um, range: [1, 1.6], description: "wavelength in vacuum; the refractive indices stay as they are"}
+  w_rib: {value: 3, unit: um, range: [1, 6], description: "width of the rib"}
+  H: {value: 1, unit: um, range: [0.75, 2], description: "height of the rib, above the substrate and with the slab"}
+  t_slab: {value: 0.1, unit: um, range: [0.1, 0.7], description: "thickness of the slab, beside the rib"}
+  W_win: {value: 10, unit: um, description: "width of the solved window"}
+  D_sub: {value: 3, unit: um, description: "depth of the substrate in the window"}
+  H_cov: {value: 3, unit: um, description: "height of the air in the window"}
 geometry:
   dim: 2
   features:
@@ -33,6 +33,7 @@ physics:
     bcs:
       - id: walls
         type: pec
+        label: "Edge of the window"
         select: ["bnd:win_top.left", "bnd:win_top.right", "bnd:win_top.top", "bnd:win_sub.left", "bnd:win_sub.right", "bnd:win_sub.bottom", "bnd:slab.left", "bnd:slab.right"]
 mesh:
   size: {hmax: "W_win/40"}

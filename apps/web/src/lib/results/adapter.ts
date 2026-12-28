@@ -572,6 +572,8 @@ function surfaceOf(sp: Space, open: boolean, on: Uint8Array | null): BodySurface
 	if (!b) { m.clear(); m.set(key, (b = bodySurface(sp, { open, on }))); }
 	return b;
 }
+/** Those cells that lie in the drawn bodies. */
+const within = (on: Uint8Array | null, bodies: Uint8Array | undefined, mesh: Mesh): Uint8Array | null => (bodies ? Uint8Array.from(mesh.cells.domain, (d, c) => (bodies[d] && (!on || on[c]) ? 1 : 0)) : on);
 /** 1 per cell with values of the expression, null = all of them. */
 function cellsWith(f: { unsolvedAt(ps: PointSet): Uint8Array | null }, mesh: Mesh): Uint8Array | null {
 	const nc = nCells(mesh), q = NODE_REF[mesh.cells.type]!, k = NPC[mesh.cells.type], rd = q.length / k, ref = new Float64Array(3 * nc);
@@ -581,7 +583,7 @@ function cellsWith(f: { unsolvedAt(ps: PointSet): Uint8Array | null }, mesh: Mes
 	return off ? off.map((x) => 1 - x) : null;
 }
 
-export function evalDataset(spec: unknown, id: string, expr: string | null, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; memo?: DatasetMemo; more?: readonly string[]; open?: boolean } = {}): DatasetValues {
+export function evalDataset(spec: unknown, id: string, expr: string | null, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; memo?: DatasetMemo; more?: readonly string[]; open?: boolean; bodies?: Uint8Array } = {}): DatasetValues {
 	const ix = indexSpec(spec), sol = run.solution, mesh = run.mesh;
 	const st = sol.steps;
 	const empty = (error: string, step = 0): DatasetValues => ({ id, type: 'solution', dim: mesh.dim, points: new Float64Array(0), values: null, unit: '', siUnit: '', continuous: true, outside: [], step, stepValue: st ? (st.values[step] ?? null) : null, stepUnit: st?.unit ?? null, error });
@@ -605,7 +607,7 @@ export function evalDataset(spec: unknown, id: string, expr: string | null, run:
 		const sp = b.space;
 		try {
 			if (sp.dim === 2) tri = flatOf(sp);
-			else body = surfaceOf(sp, !!o.open, expr === null ? null : cellsWith(compileFieldExpr(sol, expr, { ...how, space: sp }), mesh));
+			else body = surfaceOf(sp, !!o.open, within(expr === null ? null : cellsWith(compileFieldExpr(sol, expr, { ...how, space: sp }), mesh), o.bodies, mesh));
 		} catch (e) { return empty(msg(e), step); }
 	}
 	const ps: PointSet = b.kind === 'space' ? (body ?? tri!).points : b.points;

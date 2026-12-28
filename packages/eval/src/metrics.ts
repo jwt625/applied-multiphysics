@@ -137,6 +137,8 @@ export const NO_ORDER: Readonly<Record<NonNullable<ObservedOrder['reason']>, str
  * of the logarithm, so changes 1, 2, 4 would get the order of 4, 2, 1 and a false extrapolated value. For
  * f = f0 + C h^p the ratio e32 / e21 rises with p and is ln r32 / ln r21 at p = 0 (f = f0 + C ln h, which has no limit);
  * at or below that ratio no p > 0 exists. The margin 1e-9 covers round-off at p = 0.
+ * At some sizes the iteration does not settle although the order exists (h = 1, 0.5, 0.4); the same equation is then
+ * solved by bisection. The root is the only one for r21, r32 > 1, since e32 / e21 rises with p (DevLog-093 s.6).
  */
 export function observedOrder(f: number[], h: number[]): ObservedOrder {
   if (f.length < 3 || h.length !== f.length) return { p: null, reason: 'too_few_levels' };
@@ -152,11 +154,22 @@ export function observedOrder(f: number[], h: number[]): ObservedOrder {
   for (let it = 1; it <= 500; it++) {
     const q = Math.log((r21 ** p - s) / (r32 ** p - s));
     const pn = Math.abs(Math.log(Math.abs(e32 / e21)) + q) / Math.log(r21);
-    if (!Number.isFinite(pn)) return { p: null, reason: 'not_converged', iterations: it };
+    if (!Number.isFinite(pn)) break;
     if (Math.abs(pn - p) < 1e-12 * Math.max(1, Math.abs(p))) return { p: pn, iterations: it };
     p = pn;
   }
-  return { p: null, reason: 'not_converged', iterations: 500 };
+  const root = orderByBisection(Math.log(e32 / e21), Math.log(r21), Math.log(r32));
+  return root === null ? { p: null, reason: 'not_converged' } : { ...FRESH, p: root };
+}
+
+/** p > 0 with ln(e32 / e21) = ln((r32^p - 1) / (1 - r21^-p)), from the logarithms of the three ratios; null without one. */
+function orderByBisection(le: number, l21: number, l32: number): number | null {
+  if (!(l21 > 0 && l32 > 0 && Number.isFinite(le))) return null;
+  const over = (p: number) => p * l32 + Math.log(-Math.expm1(-p * l32)) - Math.log(-Math.expm1(-p * l21)) > le;
+  let lo = 0, hi = 1;
+  while (!over(hi)) { lo = hi; hi *= 2; if (hi > 1e6) return null; }
+  for (let k = 0; k < 200 && hi - lo > 1e-14 * hi; k++) { const m = (lo + hi) / 2; if (over(m)) hi = m; else lo = m; }
+  return (lo + hi) / 2;
 }
 
 export interface Richardson {
