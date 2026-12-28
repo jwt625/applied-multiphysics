@@ -59,11 +59,11 @@ export function facetNodes(m: Mesh, facets: readonly number[]): Int32Array {
 
 /**
  * Nodes on edges of a layer stack (names: @amp/geom stack.ts). The bottom or top edge of a wall holds the nodes of that
- * wall at its lowest or highest z; the vertical line at a 2D point the nodes between its bottom and top point.
+ * wall at its lowest or highest place along the stack; the line along the stack at a 2D point the nodes between its bottom and top point.
  */
 export function edgeNodes(m: Mesh, ids: readonly string[]): Int32Array {
   if (m.dim !== 3 || !m.entities.edges?.length) throw new Error(`selection ${ids.join(', ')}: the geometry has no named edges; they exist in layer stacks (extrude feature)`);
-  const out = new Set<number>(), nn = nNodes(m), Z = (v: number) => m.nodes[3 * v + 2]!;
+  const out = new Set<number>(), nn = nNodes(m), az = m.stackAxis ?? 2, [ax, ay] = [0, 1, 2].filter((d) => d !== az) as [number, number], Z = (v: number) => m.nodes[3 * v + az]!;
   let lo = Infinity, hi = -Infinity;
   for (const x of m.nodes) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
   const tol = 1e-9 * (hi - lo);
@@ -81,7 +81,7 @@ export function edgeNodes(m: Mesh, ids: readonly string[]): Int32Array {
     const p = /^edg:(.*?)((?:#\d+)*)$/.exec(id)!, at = (side: string) => (m as Mesh & { pointNode?: Int32Array }).pointNode?.[selectEntities(m.entities, 'points', [`pnt:${p[1]}.${side}${p[2]}`])[0]!] ?? -1;
     const a = at('bottom'), b = at('top');
     if (a < 0 || b < 0) throw new Error(`edge ${id} has no mesh nodes`);
-    for (let v = 0; v < nn; v++) if (Math.abs(m.nodes[3 * v]! - m.nodes[3 * a]!) <= tol && Math.abs(m.nodes[3 * v + 1]! - m.nodes[3 * a + 1]!) <= tol && Z(v) >= Z(a) - tol && Z(v) <= Z(b) + tol) out.add(v);
+    for (let v = 0; v < nn; v++) if (Math.abs(m.nodes[3 * v + ax]! - m.nodes[3 * a + ax]!) <= tol && Math.abs(m.nodes[3 * v + ay]! - m.nodes[3 * a + ay]!) <= tol && Z(v) >= Z(a) - tol && Z(v) <= Z(b) + tol) out.add(v);
   }
   return Int32Array.from([...out].sort((a, b) => a - b));
 }

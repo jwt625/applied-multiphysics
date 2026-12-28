@@ -34,6 +34,11 @@ test('edges of a stack: nodes of rims, vertical lines and circles at every mesh 
     same(['edg:q.p0'], (x, y) => near(x, -5) && near(y, -5));
     same(['edg:c.edge.lo.bottom'], (x, y, z) => near(Math.hypot(x, y), 2) && near(z, 0));
   }
+  // a stack along x or y has the same edges
+  const names = ['edg:q.left.lo.top', 'edg:q.left.hi.bottom', 'edg:q.p0.hi', 'edg:c.edge.lo.bottom'], along = async (axis: string): Promise<number[][]> => {
+    const s = structuredClone(spec); s.geometry.features.at(-1).settings.axis = axis; const mm: Any = (await prepareRun({ spec: s, library: null } as Any)).mesh; return names.map((id) => [...edgeNodes(mm, [id])]);
+  }, z = await along('z');
+  for (const axis of ['x', 'y']) assert.deepEqual(await along(axis), z);
   const m: Any = (await prepareRun({ spec, library: null } as Any)).mesh;
   assert.throws(() => edgeNodes(m, ['edg:q.left.mid']), /matches no edge \(have: edg:/);
   spec.geometry.features = [{ id: 'st', type: 'box', settings: { size: ['1 m', '1 m', '1 m'], center: ['0 m', '0 m', '0 m'] } }];

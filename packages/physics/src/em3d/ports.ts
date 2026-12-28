@@ -179,8 +179,36 @@ export function coaxialPort(s: DrivenSolver, id: string, F: PortFrame, md: PortM
   return { id, facets: F.facets, sheet: { facets: F.facets, gamma: () => g0 }, V, K: [[[0, 0]]], channels: [{ ...waveChannel(0, k, adm, wmu, 'TEM'), Zc: cdiv([(wmu * md.mu * L) / (2 * Math.PI), 0], k) }], notes };
 }
 
-/** Lumped port across a gap: e1 = field of 1 V along `dir`, or radially between two circles. */
-export function lumpedPort(s: DrivenSolver, id: string, facets: readonly number[], dir: number[] | 'radial', Z0: number, wmu: number, wall: (e: number) => boolean): PortModel {
+/** Restricts the sheet of a port to a flat convex polygon inside its faces; returns the faces that hold a part of it. */
+function cutToOutline(s: DrivenSolver, id: string, facets: readonly number[], outline: readonly number[][]): number[] {
+  const F = s.faces, nd = s.mesh.nodes, sub = (a: ArrayLike<number>, b: ArrayLike<number>) => [a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!], cross = (a: number[], b: number[]) => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
+  const o = outline[0]!, m = outline.length, N = [0, 0, 0];
+  for (let i = 1; i + 1 < m; i++) cross(sub(outline[i]!, o), sub(outline[i + 1]!, o)).forEach((v, d) => { N[d]! += v / 2; });
+  const area = Math.hypot(...N), n = N.map((v) => v / area), size = Math.max(...outline.map((p) => Math.hypot(...sub(p, o))));
+  if (!(area > 1e-9 * size * size)) throw new Error(`port '${id}': the corners of its outline enclose no area`);
+  // convex and without a crossing: every corner lies on the inner side of every edge
+  for (let i = 0; i < m; i++) { const a = outline[i]!, e = sub(outline[(i + 1) % m]!, a); for (const p of outline) { const r = sub(p, a); if (Math.abs(dot(r, n)) > 1e-6 * size) throw new Error(`port '${id}': the corners of its outline do not lie in one plane`); if (dot(cross(e, r), n) < -1e-9 * size * size) throw new Error(`port '${id}': its outline must be convex, with the corners listed in order around it`); } }
+  const kept: number[] = []; let got = 0;
+  for (const f of facets) {
+    const P = F.vertices(f).map((v) => nd.subarray(3 * v, 3 * v + 3)), u = sub(P[1]!, P[0]!), v = sub(P[2]!, P[0]!), uu = dot(u, u), vv = dot(v, v), uv = dot(u, v), det = uu * vv - uv * uv;
+    if (P.some((p) => Math.abs(dot(sub(p, o), n)) > 1e-6 * size)) continue;
+    let poly = outline.map((p) => { const r = sub(p, P[0]!), a = dot(r, u), b = dot(r, v); return [(vv * a - uv * b) / det, (uu * b - uv * a) / det]; });
+    for (const g of [(p: number[]) => p[0]!, (p: number[]) => p[1]!, (p: number[]) => 1 - p[0]! - p[1]!]) {
+      const out: number[][] = [];
+      poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length]!, gp = g(p), gq = g(q); if (gp >= 0) out.push(p); if ((gp > 0 && gq < 0) || (gp < 0 && gq > 0)) { const t = gp / (gp - gq); out.push([p[0]! + t * (q[0]! - p[0]!), p[1]! + t * (q[1]! - p[1]!)]); } });
+      poly = out;
+    }
+    let part = 0; for (let i = 1; i + 1 < poly.length; i++) { const [a, b, c] = [poly[0]!, poly[i]!, poly[i + 1]!]; part += Math.abs((b[0]! - a[0]!) * (c[1]! - a[1]!) - (b[1]! - a[1]!) * (c[0]! - a[0]!)); }   // share of the face
+    if (part < 1e-9) continue;
+    F.cut(f, poly); kept.push(f); const E = F.at(f); for (let q = 0; q < E.nq; q++) got += E.w[q]!;
+  }
+  if (Math.abs(got / area - 1) > 1e-6) throw new Error(`port '${id}': its outline leaves the selected faces (they hold ${(100 * got / area).toPrecision(3)}% of it); keep the outline inside them`);
+  return kept;
+}
+
+/** Lumped port across a gap: e1 = field of 1 V along `dir`, or radially between two circles. `outline`: corners of the sheet inside the faces. */
+export function lumpedPort(s: DrivenSolver, id: string, all: readonly number[], dir: number[] | 'radial', Z0: number, wmu: number, wall: (e: number) => boolean, outline?: readonly number[][]): PortModel {
+  const facets = outline ? cutToOutline(s, id, all, outline) : all;
   const F = s.faces, nd = s.mesh.nodes;
   // both ends of the gap must lie on metal: every outline edge across the voltage is a wall
   const ends = (across: (a: number, b: number) => 0 | 1 | -1): void => {
@@ -196,10 +224,18 @@ export function lumpedPort(s: DrivenSolver, id: string, facets: readonly number[
     e1 = (x, o) => { const r2 = (x[0]! - c[0]!) ** 2 + (x[1]! - c[1]!) ** 2 + (x[2]! - c[2]!) ** 2; for (let d = 0; d < 3; d++) o[d] = (x[d]! - c[d]!) / (r2 * L); };
   } else {
     let lo = Infinity, hi = -Infinity;
-    for (const f of facets) for (const v of F.vertices(f)) { const p = dot(nd.subarray(3 * v, 3 * v + 3), dir); lo = Math.min(lo, p); hi = Math.max(hi, p); }
+    if (outline) for (const c of outline) { const p = dot(c, dir); lo = Math.min(lo, p); hi = Math.max(hi, p); }
+    else for (const f of facets) for (const v of F.vertices(f)) { const p = dot(nd.subarray(3 * v, 3 * v + 3), dir); lo = Math.min(lo, p); hi = Math.max(hi, p); }
     if (!(hi > lo)) throw new Error(`port '${id}': its faces have no extent along the stated direction`);
     const l = hi - lo, at = (v: number) => (dot(nd.subarray(3 * v, 3 * v + 3), dir) - lo) / l;
-    ends((i, j) => (at(i) < 1e-6 && at(j) < 1e-6 ? -1 : at(i) > 1 - 1e-6 && at(j) > 1 - 1e-6 ? 1 : 0));
+    const side = (i: number, j: number): 0 | 1 | -1 => (Math.abs(at(i)) < 1e-6 && Math.abs(at(j)) < 1e-6 ? -1 : Math.abs(at(i) - 1) < 1e-6 && Math.abs(at(j) - 1) < 1e-6 ? 1 : 0);
+    if (outline) {
+      // the stretch of each end that belongs to the outline must be covered by edges on metal
+      const n = F.at(facets[0]!).n, t = [dir[1]! * n[2]! - dir[2]! * n[1]!, dir[2]! * n[0]! - dir[0]! * n[2]!, dir[0]! * n[1]! - dir[1]! * n[0]!], held = [0, 0], seen = new Set<number>();
+      const end = [lo, hi].map((z) => outline.filter((c) => Math.abs(dot(c, dir) - z) < 1e-6 * l).map((c) => dot(c, t))).map((c) => [Math.min(...c), Math.max(...c)] as [number, number]);
+      for (const f of facets) { const v = F.vertices(f); for (const [i, j] of TRI_EDGES as [number, number][]) { const e = s.hm.edgeIndex(v[i]!, v[j]!)!, k = side(v[i]!, v[j]!); if (!k || seen.has(e) || !wall(e)) continue; seen.add(e); const o = k < 0 ? 0 : 1, a = [v[i]!, v[j]!].map((q) => dot(nd.subarray(3 * q, 3 * q + 3), t)); held[o]! += Math.max(0, Math.min(end[o]![1], Math.max(...a)) - Math.max(end[o]![0], Math.min(...a))); } }
+      if (end.some(([a, b], o) => !(b - a > 1e-6 * l) || held[o]! < (1 - 1e-6) * (b - a))) throw new Error(`port '${id}': both ends of its outline must lie on conducting surfaces (pec or impedance) over their full width`);
+    } else ends((i, j) => (at(i) < 1e-6 && at(j) < 1e-6 ? -1 : at(i) > 1 - 1e-6 && at(j) > 1 - 1e-6 ? 1 : 0));
     for (const f of facets) { const E = F.at(f); for (let q = 0; q < E.nq; q++) if (Math.abs(dot(E.n.subarray(3 * q, 3 * q + 3), dir)) > 1e-6) throw new Error(`port '${id}': the voltage direction must lie in its faces`); }
     e1 = (_x, o) => { for (let d = 0; d < 3; d++) o[d] = dir[d]! / l; };
   }
