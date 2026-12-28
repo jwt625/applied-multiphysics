@@ -7,7 +7,10 @@
 	import { flushSync, onMount, tick } from 'svelte';
 	import Tip from '../ui/Tip.svelte';
 	import TopBar from '../ui/TopBar.svelte';
+	import { HEROES } from './banner';
 	import Banner from './Banner.svelte';
+	import Hero from './Hero.svelte';
+	import { moving } from './moving.svelte';
 	import Card from './Card.svelte';
 	import SectionIcon from '../icons/SectionIcon.svelte';
 	import HoverCard from '../library/HoverCard.svelte';
@@ -26,7 +29,7 @@
 	import { previewOf } from './previews';
 	import type { MeasuredSummary } from '../measured/record';
 
-	let { measured, studies, banner }: { /** description of each banner model (prerendered) */ banner: Record<string, string>; /** outcome per model from the result records (prerendered) */ measured: Record<string, MeasuredSummary>; /** study types per model (prerendered) */ studies: Record<string, string[]> } = $props();
+	let { measured, studies, banner }: { /** description of each model shown large (prerendered) */ banner: Record<string, string>; /** outcome per model from the result records (prerendered) */ measured: Record<string, MeasuredSummary>; /** study types per model (prerendered) */ studies: Record<string, string[]> } = $props();
 
 	// Same listing rule as the workbench picker (library/catalog.ts HIDDEN_ANALOGS)
 	// svelte-ignore state_referenced_locally (prerendered data, never changes on the page)
@@ -138,6 +141,7 @@
 
 	onMount(() => {
 		side.restore();
+		const still = moving.watch();
 		// text typed before the page started counts, also over the one of the link
 		const typed = search?.value ?? '';
 		({ query, filters } = fromParams(new URLSearchParams(location.search)));
@@ -151,7 +155,7 @@
 		};
 		window.addEventListener('keydown', key);
 		window.addEventListener('pagehide', save);
-		return () => { clearTimeout(unmark); window.removeEventListener('keydown', key); window.removeEventListener('pagehide', save); };
+		return () => { still(); clearTimeout(unmark); window.removeEventListener('keydown', key); window.removeEventListener('pagehide', save); };
 	});
 </script>
 
@@ -179,6 +183,7 @@
 					{@const one = oneRow(g.id)}
 					<section id={sectionAnchor(g.id)} data-section={g.id} tabindex="-1" aria-label={g.label}>
 						<FoldTitle name={g.label} n={g.items.length} tip={g.tip} line open={!folded(g.id)} controls="cards-{g.id}" onfold={(t) => fold(g.id, t)}>{#snippet lead()}<SectionIcon section={g.id} />{/snippet}</FoldTitle>
+						{#if !folded(g.id)}{#each g.items.filter((e) => HEROES.has(e.id)) as e (e.id)}<Hero item={HEROES.get(e.id)!} entry={e.entry!} text={banner[e.id] ?? ''} />{/each}{/if}
 						<div class="grid" class:one id="cards-{g.id}" hidden={folded(g.id)}>
 							{#each g.items as e, i (e.id)}<Card id={e.id} entry={e.entry} preview={previewOf(e.id)} eager={gi === 0 && i < 8} marked={marked === e.id} off={one && cols > 0 && i >= cols} />{/each}
 						</div>

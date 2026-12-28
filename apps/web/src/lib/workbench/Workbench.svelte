@@ -234,6 +234,8 @@
 				get session() { return s; }, setTab: (t: BottomTab) => (bottomTab = t), setMode: (m: Mode) => (mode = m), get mode() { return mode; }, get sizes() { return { ...panes.size }; }, get eff() { return { ...eff }; }, get probes() { return probes.rows; }, nav: navHost,
 				// DevLog-027 gates: plot state, timings, the browser half of gate 7 (R1 fixture hash in a module worker)
 				get plots() { return { plot2d, plot1d, pane, split, editLine, dragMs, plotMs, plotSeq }; }, showPlot, setSplit: (v: boolean) => (split = v), select: (p: string) => treeSelect(p),
+				// a table of the model on the shown solution (scripts/banner-media.ts)
+				table: async (id: string) => { const { resultsClient, runOf } = await import('../results/api'), run = await runOf(s!); if (!run) throw new Error('no solution'); return resultsClient(s!.post).table(s!.model.data, id, [run]); },
 				gate7: () => new Promise((res) => { const w = new Worker(new URL('../results/plot-gate7.worker.ts', import.meta.url), { type: 'module', name: 'amp-gate7' }); w.onmessage = (e) => { res(e.data); w.terminate(); }; w.onerror = (e) => { res({ ok: false, error: e.message }); w.terminate(); }; w.postMessage('run'); })
 			};
 		return () => { alive = false; window.removeEventListener('keydown', key); s?.dispose(); };

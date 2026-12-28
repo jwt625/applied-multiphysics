@@ -5,6 +5,7 @@
 //   landing   card count = the library count of the app's own catalog.ts and sims.ts modules (hidden analogs left out);
 //             a search narrows the cards to the catalog matches; no console errors. Text typed into the search of the
 //             landing and of the materials list while the page's scripts are held back counts once they run.
+//   gone      the files of the banner are gone while the page is open: its mesh and its picture stay.
 //   controls  the headers of the landing, Materials and About fit with their About link; About shows version and GitHub link; Compute opens the Progress
 //             tab at once (on a phone the panel too, on a wide screen also a hidden one), a tab picked or a panel hidden
 //             while it runs stays so, nothing switches at the end, and every step then reads done.
@@ -451,6 +452,37 @@ async function checkLanding(b: Browser, mods: AppMods) {
 	fails.push(...errorFailures(errs, info, await preloadsOf(page)));
 	await closePage(page);
 	record('landing', '/', fails, [], info);
+}
+
+/** a page open since before a release names files that are gone: the mesh behind the banner and the large picture stay */
+async function checkGone(b: Browser) {
+	const { page } = await newPage(b);
+	const fails: string[] = [], info: Record<string, unknown> = {};
+	try {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.clock.install();
+		await page.goto(origin + '/', { waitUntil: 'load', timeout: 60000 * TS });
+		const seen = () => page.evaluate(() => {
+			const c = [...document.querySelectorAll<HTMLCanvasElement>('.banner .back canvas')], i = [...document.querySelectorAll<HTMLImageElement>('.banner .shot img')];
+			const lines = (x: HTMLCanvasElement) => { const d = x.getContext('2d')!.getImageData(0, 0, x.width, x.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k]! > d[0]! + 12) n++; return n; };
+			return { meshes: c.map(lines), pictures: i.map((x) => x.complete && x.naturalWidth > 0) };
+		});
+		const good = (x: Awaited<ReturnType<typeof seen>>) => x.meshes.some((n) => n > 500) && x.pictures.some(Boolean);
+		for (let k = 0; k < 50 && !good(await seen()); k++) { await page.clock.runFor(100); await page.waitForTimeout(100); }
+		if (!good(await seen())) fails.push('no mesh or no picture at the start');
+		let blocked = 0;
+		await page.route('**/previews/banner/**', (r) => { blocked++; return r.abort(); });
+		for (let k = 0; k < 3; k++) {
+			await page.clock.runFor(17000); await page.waitForTimeout(150); await page.clock.runFor(1500);
+			const x = await seen();
+			if (!good(x)) fails.push(`after ${k + 1} changes without files: lines ${x.meshes.join(', ')}, pictures ${x.pictures.join(', ')}`);
+		}
+		info.blocked = blocked;
+		// every mesh and picture is asked for once per turn, not again and again
+		if (!blocked || blocked > 120) fails.push(`${blocked} requests for files that are gone`);
+	} catch (e) { fails.push(`gone: ${(e as Error).message.split('\n')[0]}`); }
+	await closePage(page);
+	record('gone', '/', fails, [], info);
 }
 
 const statusOf = (page: Page, hook: string) => page.evaluate((h) => { const s = (window as unknown as W)[h]?.session; return s ? { status: s.status as string, fresh: !!s.fresh, error: String(s.error ?? '').slice(0, 500), reasons: (s.reasons ?? []) as string[], ms: s.lastOutcomeMs as number, stats: s.solution?.stats ?? null, mesh: s.meshInfo ? { cells: s.meshInfo.cells, nodes: s.meshInfo.nodes, type: s.meshInfo.type, qmin: s.meshInfo.qmin } : null, sweep: s.sweep ? { points: s.sweep.points.length, done: s.sweep.points.filter((p: { status: string }) => p.status === 'solved').length } : null } : null; }, hook);
@@ -1375,9 +1407,9 @@ try {
 	const sampler = new Sampler();
 	const first = PART.i === 1;
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
-	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkStrip, ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
+	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkStrip, checkGone, ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
 	// the short run of CI: three at a time, each check has pages of its own; the rows take about the same time
-	const rows = A.quick ? [[ui[1]!], [ui[2]!], [ui[0]!, ui.at(-1)!]] : [inPart(ui, PART)];
+	const rows = A.quick ? [[ui[1]!, checkGone], [ui[2]!], [ui[0]!, ui.at(-1)!]] : [inPart(ui, PART)];
 	const b = browser;
 	if (!A['skip-ui'] && !ONLY) await Promise.all(rows.map(async (row) => { for (const f of row) await f(b); }));
 	const is3d = (id: string) => mods.catalog.find((e) => e.id === id)?.dimension === '3D';

@@ -4,26 +4,40 @@
 // the numbers of that run to static/previews/banner/ and banner.json. Texts about the model itself (title, physics, reference,
 // result) come from the catalog and its file, never from here.
 
-/** a camera as in the views of the model format: direction to the camera, size against the fitted view, looked-at point */
-export interface Camera { from: readonly [number, number, number]; zoom: number; at?: readonly [number, number, number] }
 export interface Shot {
 	/** field to draw, by plot items ... */
-	expr?: string; unit?: string; map?: 'viridis';
+	expr?: string; unit?: string; map?: 'viridis' | 'balance';
 	/** ... or, for a revolved cross-section, by field, step and component of the quick view */
-	revolve?: { field: string; step: number; comp?: number; /** only this body */ body?: string };
+	revolve?: { field: string; step: number; comp?: number; /** part of a complex field */ part?: 'inst'; /** only these bodies */ body?: string | readonly string[]; /** a real mode: drawn over a period as a wave */ mode?: boolean };
+	/** ... or by the quick view of a link (gfx/view-link.ts), with the camera at `pose` (eye and looked-at point, m) */
+	quick?: string; pose?: readonly [number, number, number, number, number, number];
 	/** study solved for it, its solution dataset, and the mode nearest to this frequency (GHz) */
 	study: string; data: string; near?: number;
-	camera: Camera;
+	/** as in the views of the model format: direction to the camera, size against the fitted view, looked-at point */
+	camera: { from: readonly [number, number, number]; zoom: number; at?: readonly number[] };
+	/** ends of the colour scale; without it from the values */
+	span?: readonly [number, number];
 	/** shape: largest movement as a part of the diagonal of the model box, or a true factor */
 	bend?: { part: number } | { factor: number };
 	/** elements that are drawn (condition of the model format) */
 	where?: string;
 	/** bodies that are drawn; without it all */
 	show?: readonly string[];
-	/** `period`: one period of the mode; `drive`: the voltage goes from zero to its full value and back; none: a still */
-	motion?: 'period' | 'drive';
+	/** phase of the first picture of a wave, degrees */
+	start?: number;
+	/** `period`: one period of a real mode; `phase`: one period of a wave (complex field), by the phase of the view; `drive`: the
+	 *  voltage goes from zero to its full value and back; `points`: the solved points of a sweep one after the other and back;
+	 *  `turn`: a steady field, the camera swings around it; none: a still */
+	motion?: 'period' | 'phase' | 'drive' | 'points' | 'turn';
+	points?: { param: string; values: readonly number[]; unit: string; /** of the value shown on the picture */ label: string };
+	/** the size of a mode, which has no absolute value: its scale goes from 0 to 1 */
+	relative?: boolean;
+	/** quality of the loop (libx264); larger: smaller file */
+	crf?: number;
 	/** name of the quantity on the colour scale; a mode has no absolute size: its scale goes from -1 to 1 */
 	scale?: string;
+	/** unit on the scale where the drawn expression is a plain number */
+	scaleUnit?: string;
 }
 export interface BannerMedia {
 	key: string;
@@ -35,7 +49,7 @@ export interface BannerMedia {
 	view: string;
 	shot: Shot;
 }
-export interface BannerValue { /** scalar of the solution, or the mode nearest to a frequency in GHz */ of: string | { near: number }; study: string; label: string; unit: string; /** size only: the sign is a convention */ abs?: boolean }
+export interface BannerValue { /** scalar of the solution, the mode nearest to a frequency in GHz, or a column of a table of the model (as a part of another column) */ of: string | { near: number } | { table: string; col: string; per?: string }; /** parameter set for it, as a sweep of the model does */ set?: { param: string; value: number }; study: string; label: string; unit: string; /** size only: the sign is a convention */ abs?: boolean }
 export interface BannerModel { id: string; media: readonly BannerMedia[]; values: readonly BannerValue[] }
 
 const LN_U = 'sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)';
@@ -86,7 +100,8 @@ export const BANNER_MODELS: readonly BannerModel[] = [
 	},
 ];
 
-/** A mesh behind the banner: of a solved 3D model that is not one of the models above. Lines of the mesh the solver used, with
+/** A mesh behind the banner: of a solved 3D model that is shown nowhere else on the page in
+ *  large (test/banner.test.ts). Lines of the mesh the solver used, with
  *  those behind the body hidden, drawn by the workbench view while the camera swings around the vertical axis. */
 export interface BackMesh {
 	id: string;
@@ -98,9 +113,9 @@ export interface BackMesh {
 }
 /** shown in this order, each for one swing */
 export const BACK_MESHES: readonly BackMesh[] = [
-	{ id: 'beam-with-blocks-bands', az: -50, el: 28, swing: 25, zoom: 1.5 },
+	{ id: 'die-warpage-3d', az: -50, el: 35, swing: 25, zoom: 1.35 },
 	{ id: 'cylinder-cavity', az: -50, el: 32, swing: 25, zoom: 1.7 },
-	{ id: 'interposer-thermal-3d', az: -55, el: 32, swing: 12, zoom: 3.4, crf: 41 },
+	{ id: 'waveguide-heater-3d', az: -50, el: 30, swing: 15, zoom: 1.35, crf: 40 },
 	{ id: 'nafems-le10', az: -50, el: 35, swing: 25, zoom: 1.6 },
 	{ id: 'clustered-hole-resonator', az: -50, el: 25, swing: 25, zoom: 1.7 },
 	{ id: 'tsv-stress-3d', az: -50, el: 35, swing: 25, zoom: 1.7 },

@@ -11,6 +11,8 @@
 //   drive: a steady model whose equations are linear and whose sources go with V^2 (constant properties, no radiation): the
 //     solution at V = V0 sqrt(k) is T0 + k (T - T0), k u, sqrt(k) J. The script solves the model at half the power and
 //     stops when that is not so (1e-6); then each frame is the exact solution at k = (1 + cos phi) / 2.
+//   phase: one period of a complex field, by the phase slider of the view; points: solved points of a sweep; turn: a steady
+//     field, the camera swings and comes back.
 //   mesh: the mesh a model was solved on, hidden lines removed, the camera swings and comes back.
 // Usage: nice -n 10 node --max-old-space-size=1536 scripts/banner-media.ts [--only id1,id2] [--part values,mode,...,mesh] [--port 47873]
 import { execFileSync, spawn } from 'node:child_process';
@@ -18,7 +20,8 @@ import { mkdir, mkdtemp, readFile, readdir, stat, unlink, writeFile, rmdir } fro
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright-core';
-import { BACK_MESHES, BANNER_MODELS, type BackMesh, type BannerModel, type Shot } from '../src/lib/landing/banner-models.ts';
+import { BACK_MESHES, BANNER_MODELS, type BackMesh, type BannerModel, type BannerValue, type Shot } from '../src/lib/landing/banner-models.ts';
+import { HERO_MODELS } from '../src/lib/landing/hero-models.ts';
 import { simHash } from './preview-inputs.ts';
 
 const app = new URL('..', import.meta.url).pathname, repo = join(app, '../..');
@@ -34,7 +37,9 @@ const say = (s: string) => { log.push(`${new Date().toLocaleTimeString('en-GB')}
 /** size of a front picture and of a background, px of the file; frames of a loop and their rate; quality of the encoder */
 const FRONT = { css: [800, 600], dpr: 1.4, n: 72, fps: 24, crf: 21 } as const;
 const BACK = { css: [1120, 480], dpr: 0.75, n: 128, fps: 8, crf: 36 } as const;
-type Size = typeof FRONT | typeof BACK;
+/** a picture of a section; `turn` and `points` have their own number of frames */
+const HERO = { css: [780, 520], dpr: 1.2, n: 72, fps: 24, crf: 27 } as const, TURN = { ...HERO, n: 96, fps: 12 } as const, POINTS = { ...HERO, n: 24, fps: 4 } as const;
+type Size = typeof FRONT | typeof BACK | typeof HERO | typeof TURN | typeof POINTS;
 
 const BG = '#0d0d0d';
 // the drawing alone; the bodies of a mesh background are black, so that only its lines show
@@ -48,7 +53,7 @@ const CSS = `:root { --bg: #0f0f0f; }
 const LINES = `.gfx .stage { left: 28% !important; }\n:root { ${Array.from({ length: 10 }, (_, i) => `--body-${i + 1}: ${BG};`).join(' ')} }`;
 
 // ---- in the page
-type FieldData = { name: string; physics?: string; step?: number; components: number; data: Float64Array; elementNodal?: unknown };
+type FieldData = { name: string; space?: string; physics?: string; step?: number; components: number; data: Float64Array; elementNodal?: unknown };
 type Mesh = { dim: number; nodes: Float64Array; cells: { type: string; conn: Int32Array; domain: Int32Array }; facets: { type: string; conn: Int32Array; boundary: Int32Array }; entities: { domains: Array<{ id: string }> } };
 type Sess = { status: string; error: string; reasons: string[]; study: string | null; readonly runStudy: string | null; lastOutcomeMs: number; mesh: Mesh; quality: Float64Array; meshSpec: string; meshInfo: { cells: number; ms: unknown; source: string };
 	solution: { fields: FieldData[]; scalars: Record<string, { value: number; unit: string }>; steps?: { kind: string; values: number[] }; stats: { dof: number } }; post: { call(m: unknown): Promise<unknown> }; model: { apply(p: unknown[], why: string): Promise<unknown> }; requestCompute(): void; setMesh(...a: unknown[]): void };
@@ -88,30 +93,34 @@ const frames2 = (p: Page) => p.evaluate(() => new Promise<void>((r) => requestAn
 const nearest = (steps: number[], ghz: number) => steps.reduce((b, x, i) => (Math.abs(x - ghz * 1e9) < Math.abs(steps[b]! - ghz * 1e9) ? i : b), 0);
 
 /** the parts of a body: its cells and the facets around them; every node stays, so that nodal fields still fit */
-const bodyOf = (p: Page, body: string | null) => p.evaluate((name) => {
+const bodyOf = (p: Page, body: string | readonly string[] | null) => p.evaluate((name) => {
 	const w = window as unknown as Win, s = w.__ampWorkbench.session, m = s.mesh;
-	let mesh = m, quality = s.quality;
+	let mesh = m, quality = s.quality, sol = s.solution;
 	if (name) {
-		const d = m.entities.domains.findIndex((x) => x.id.replace(/^dom:/, '') === name), nc = m.cells.domain.length, npc = m.cells.conn.length / nc, npf = m.facets.conn.length / m.facets.boundary.length;
-		if (d < 0) throw new Error(`no body ${name}`);
-		const on = Array.from({ length: nc }, (_, e) => e).filter((e) => m.cells.domain[e] === d), pick = <T extends Int32Array | Float64Array>(a: T, k: number, L: number[]): T => (a.constructor as unknown as { from(x: number[]): T }).from(L.flatMap((e) => Array.from(a.subarray(k * e, k * e + k))));
+		const want = typeof name === 'string' ? [name] : name, d = new Set(want.map((w) => m.entities.domains.findIndex((x) => x.id.replace(/^dom:/, '') === w))), nc = m.cells.domain.length, npc = m.cells.conn.length / nc, npf = m.facets.conn.length / m.facets.boundary.length;
+		if (d.has(-1)) throw new Error(`no body ${name}`);
+		const on = Array.from({ length: nc }, (_, e) => e).filter((e) => d.has(m.cells.domain[e]!)), pick = <T extends Int32Array | Float64Array>(a: T, k: number, L: number[]): T => (a.constructor as unknown as { from(x: number[]): T }).from(L.flatMap((e) => Array.from(a.subarray(k * e, k * e + k))));
 		const edge = new Set(on.flatMap((e) => [[0, 1], [1, 2], [2, 0]].map(([i, j]) => [m.cells.conn[npc * e + i!]!, m.cells.conn[npc * e + j!]!].sort((a, b) => a - b).join())));
 		const fs = Array.from(m.facets.boundary, (_, f) => f).filter((f) => edge.has([m.facets.conn[npf * f]!, m.facets.conn[npf * f + 1]!].sort((a, b) => a - b).join()));
 		mesh = { ...m, cells: { ...m.cells, conn: pick(m.cells.conn, npc, on), domain: pick(m.cells.domain, 1, on) }, facets: { ...m.facets, conn: pick(m.facets.conn, npf, fs), boundary: pick(m.facets.boundary, 1, fs) } };
 		quality = pick(quality, 1, on);
+		// values per element: those of the cells that stay
+		if (sol) sol = { ...sol, fields: sol.fields.map((f) => { const g = f as typeof f & { elementNodal?: Float64Array; cellGroup?: Int32Array }, one = (a: Float64Array) => pick(a, a.length / nc, on); return { ...g, ...(f.space === 'DG0' ? { data: one(f.data) } : {}), ...(g.elementNodal ? { elementNodal: one(g.elementNodal) } : {}), ...(g.cellGroup ? { cellGroup: pick(g.cellGroup, 1, on) } : {}) }; }) };
 	}
 	const used = new Set(mesh.cells.conn);
 	// the view fits its camera to all nodes: those of the bodies left out go to a node of the body
 	if (name) { const at = mesh.cells.conn[0]!, nodes = Float64Array.from(m.nodes); for (let n = 0; n < nodes.length / m.dim; n++) if (!used.has(n)) for (let k = 0; k < m.dim; k++) nodes[m.dim * n + k] = m.nodes[m.dim * at + k]!; mesh = { ...mesh, nodes }; }
-	w.keep = { mesh, quality, sol: s.solution };
+	w.keep = { mesh, quality, sol };
 	const lo = Array(m.dim).fill(Infinity) as number[], hi = Array(m.dim).fill(-Infinity) as number[];
 	for (const n of used) for (let k = 0; k < m.dim; k++) { const x = m.nodes[m.dim * n + k]!; lo[k] = Math.min(lo[k]!, x); hi[k] = Math.max(hi[k]!, x); }
 	return { lo, hi };
 }, body);
 /** gives the view the mesh of `keep` */
 const setMesh = (p: Page) => p.evaluate(async () => {
-	const { mesh, quality } = (window as unknown as Win).keep, s = (window as unknown as Win).__ampWorkbench.session;
+	const { mesh, quality, sol } = (window as unknown as Win).keep, s = (window as unknown as Win).__ampWorkbench.session;
 	s.setMesh(mesh, quality, s.meshInfo.ms, s.meshInfo.source, performance.now(), s.meshSpec);
+	// in the same moment: values per element fit the cells of their mesh only
+	s.solution = sol;
 	// the worker answers in order: when this one is back, the surface of the new mesh is there
 	await new Promise((r) => setTimeout(r, 30));
 	await s.post.call({ type: 'exterior', on: null }).catch(() => null);
@@ -166,35 +175,46 @@ async function linear(m: BannerModel, study: string): Promise<number> {
 	return T0;
 }
 
-interface Made { poster: string; video?: string; seconds?: number; scale?: { label: string; unit: string; min: number; max: number; stops: string } }
-async function capture(m: BannerModel, S: Shot, name: string): Promise<Made> {
-	const t0 = Date.now(), size = FRONT, R = S.revolve, n = S.motion ? size.n : 1;
-	let p = await open(m.id, size);
+/** swing of the camera around a steady field, to both sides */
+const SWING = (22 * Math.PI) / 180;
+interface Made { /** what each part of the loop shows, all of one length */ marks?: string[]; poster: string; video?: string; seconds?: number; scale?: { label: string; unit: string; min: number; max: number; stops: string } }
+async function capture(m: BannerModel, S: Shot, name: string, base: Size): Promise<Made> {
+	const t0 = Date.now(), size: Size = base === FRONT ? FRONT : S.motion === 'turn' ? TURN : S.motion === 'points' ? POINTS : HERO, R = S.revolve, n = S.motion ? size.n : 1;
+	let p = await open(m.id, size), plotAt = '';
 	if (R) {
 		// the camera of a revolved view comes with the link
-		const { hi } = await bodyOf(p, R.body ?? null), r = Math.hypot(hi[0]!, hi[0]!, hi[1]!), d = Math.hypot(...S.camera.from), dist = (1.08 * r) / Math.sin((17.5 * Math.PI) / 180) / S.camera.zoom;
+		const { lo, hi } = await bodyOf(p, R.body ?? null), mid = (lo[1]! + hi[1]!) / 2, r = Math.hypot(hi[0]!, hi[0]!, hi[1]! - mid), d = Math.hypot(...S.camera.from), dist = (1.08 * r) / Math.sin((17.5 * Math.PI) / 180) / S.camera.zoom;
 		await p.close();
-		p = await open(m.id, size, `#v=${encodeURIComponent(`m:results~f:${R.field}~s:${R.step}${R.comp === undefined ? '' : `~c:${R.comp}`}~cam:${[...S.camera.from.map((x) => (x / d) * dist), 0, 0, 0].map((x) => x.toPrecision(6)).join('_')}`)}`);
+		p = await open(m.id, size, `#v=${encodeURIComponent(`m:results~f:${R.mode ? 'part' : R.field}~s:${R.step}${R.part ? `~p:${R.part}` : ''}${R.comp === undefined || R.mode ? '' : `~c:${R.comp}`}~cam:${[...S.camera.from.map((x, k) => (x / d) * dist + (k === 2 ? mid : 0)), 0, 0, mid].map((x) => x.toPrecision(6)).join('_')}`)}`);
 	}
+	if (S.quick) { await p.close(); p = await open(m.id, size, `#v=${encodeURIComponent(`m:results~${S.quick}${S.pose ? `~cam:${S.pose.map((x) => x.toPrecision(6)).join('_')}` : ''}`)}`); }
 	const run = await solve(p, S.study), step = R ? R.step : S.near ? nearest(run.steps, S.near) : 0;
 	let { u, diag } = S.bend ? await peak(p, R ? R.step : step) : { u: 1, diag: 1 };
 	const camera = { from: S.camera.from, zoom: S.camera.zoom, ...(S.camera.at ? { at: S.camera.at } : {}) };
+	const at = (az: number): Shot['camera'] => { const [x, y, z] = S.camera.from, c = Math.cos(az), q = Math.sin(az); return { ...S.camera, from: [c * x - q * y, q * x + c * y, z] }; };
 	const box = await bodyOf(p, R?.body ?? null);
 	if (R?.body) diag = Math.hypot(...box.hi.map((x, k) => x - box.lo[k]!));
 	const factor = !S.bend ? 0 : 'factor' in S.bend ? S.bend.factor : (S.bend.part * diag) / u;
+	const flat = await p.evaluate(() => (window as unknown as Win).__ampWorkbench.session.mesh.dim === 2);
 	const T0 = S.motion === 'drive' ? run.scalars['ht.T_min']! : 0;
 	if (R) {
 		await keepRevolved(p);
+		// a real mode as the complex field that it is: the view then draws its period, with one symmetric scale
+		if (R.mode) await p.evaluate(([name, st, k]) => { const w = window as unknown as Win, S = w.keep.sol, f = S.fields.find((x) => x.name === name && (x.step ?? 0) === st)!, one = f.data.filter((_, i) => i % f.components === k); w.keep.sol = { ...S, steps: { ...S.steps!, kind: 'freq', values: [S.steps!.values[st]!] }, fields: [{ ...f, step: 0, components: 1, name: 'part_re', data: one }, { ...f, step: 0, components: 1, name: 'part_im', data: one.map(() => 0) }] }; }, [R.field, R.step, R.comp ?? 0] as const);
 		await setMesh(p);
 		await frames2(p);
 		if (!(await click(p, 'Revolve'))) { await click(p, 'Copies and full body'); await frames2(p); if (!(await click(p, 'Revolve'))) throw new Error('no button to revolve'); }
 		await p.keyboard.press('Escape');
-	} else {
+		// the study shows its own plot: from there to the field given above
+		if (S.motion === 'phase') for (const [name, value] of [['Plot', ''], ['Field', R.mode ? 'part' : R.field]] as const) { await p.evaluate(([n, v]) => { const e = [...document.querySelectorAll<HTMLSelectElement>('.gfx select')].find((x) => x.ariaLabel === n)!; e.value = v || [...e.options].find((o) => o.textContent === 'Quick view')!.value; e.dispatchEvent(new Event('change', { bubbles: true })); }, [name, value] as const); await p.waitForTimeout(500); }
+	} else if (!S.quick) {
 		const span: { range?: { rule: string; min: string; max: string } } = S.motion === 'drive' && S.unit === 'K' ? { range: { rule: 'manual', min: `${T0} K`, max: `${run.scalars['ht.T_max']} K` } } : {};
+		if (S.span) span.range = { rule: 'manual', min: `${S.span[0]} ${S.unit}`, max: `${S.span[1]} ${S.unit}` };
 		// one colour range over the period: symmetric for a signed field, 0 to the largest amplitude of a movement (the view
 		// evaluates an expression once per run, so the amplitude stays while the shape moves)
 		if (S.motion === 'period') { const signed = !/sqrt/.test(S.expr!), top = await size0(p, /[a-z]+\.[A-Za-z]+/.exec(S.expr!.replace('sqrt', ''))![0], step); span.range = { rule: 'manual', min: `${signed ? -top : 0} ${S.unit}`, max: `${top} ${S.unit}` }; }
-		await apply(p, [{ op: 'add', path: '/results/plots/-', value: { id: 'banner_plot', type: 'plot3d', data: S.data, ...(S.near ? { steps: { values: [run.steps[step]! / 1e9], unit: 'GHz' } } : {}), view: { camera, axes: false, ...(S.where ? { elements: { where: S.where } } : {}), ...(S.show ? { base: 'none', show: S.show } : {}) },
+		plotAt = `/results/plots/${await p.evaluate(() => (window as unknown as { __ampWorkbench: { session: { model: { data: { results: { plots: unknown[] } } } } } }).__ampWorkbench.session.model.data.results.plots.length)}`;
+		await apply(p, [{ op: 'add', path: '/results/plots/-', value: { id: 'banner_plot', type: flat ? 'plot2d' : 'plot3d', data: S.data, ...(S.near ? { steps: { values: [run.steps[step]! / 1e9], unit: 'GHz' } } : {}), view: { camera: flat ? { zoom: S.camera.zoom, ...(S.camera.at ? { at: S.camera.at } : {}) } : S.motion === 'turn' ? at(SWING) : camera, axes: false, ...(S.where ? { elements: { where: S.where } } : {}), ...(S.show ? { base: 'none', show: S.show } : {}) },
 			items: [{ id: 'banner_field', type: 'surface', expr: S.expr, unit: S.unit, ...span, ...(S.map ? { colormap: S.map } : {}) }, ...(S.bend ? [{ id: 'banner_bend', type: 'deformation', expr: 'solid.u', scale: factor }] : [])] } }]);
 		if (S.motion === 'period') await instant(p, 1, step);
 		const ok = await p.evaluate(() => (window as unknown as Win).__ampWorkbench.showPlot('banner_plot'));
@@ -202,36 +222,53 @@ async function capture(m: BannerModel, S: Shot, name: string): Promise<Made> {
 		await p.evaluate(() => (window as unknown as Win).__ampWorkbench.setMode('results'));
 	}
 	await p.waitForTimeout(1500);
-	if (R && S.motion && !S.bend && !(await click(p, 'Animate'))) throw new Error('no button to animate');
+	if ((S.motion === 'phase' || (R && S.motion)) && !S.bend && !(await click(p, 'Animate'))) throw new Error('no button to animate');
 	await p.waitForTimeout(300);
 	const shots: Buffer[] = [];
 	// cos(phi) is even: the second half of the period shows the frames of the first one backwards
-	for (let i = 0; i <= n / 2; i++) {
+	const marks: string[] = [];
+	for (let i = 0; i <= (S.motion === 'phase' ? n - 1 : S.motion === 'points' ? -1 : n / 2); i++) {
 		const phi = (2 * Math.PI * i) / n, c = Math.cos(phi);
-		if (R && S.bend) await bendRevolved(p, factor * c, R.step);
+		if (S.motion === 'turn' && i) await apply(p, [{ op: 'replace', path: `${plotAt}/view/camera`, value: at(SWING * c) }]);
+		if (S.motion === 'phase') await phase(p, (Math.round((360 * i) / n) + (S.start ?? 0)) % 360);
+		else if (R && S.bend) await bendRevolved(p, factor * c, R.step);
 		else if (R && S.motion) await phase(p, Math.round((360 * i) / n));
 		else if (S.motion === 'period') await instant(p, c, step);
 		if (S.motion === 'drive') await power(p, (1 + c) / 2, T0);
-		shots.push(await shoot(p, (!R || S.bend) && S.motion && i ? shots.at(-1)! : null));
+		shots.push(await shoot(p, (!R || S.bend) && S.motion && S.motion !== 'phase' && i ? shots.at(-1)! : null));
 		if (n === 1) break;
+	}
+	if (S.points) {
+		// each point is solved, as the sweep of the model does; the way back shows the same pictures
+		const P = S.points, one: Buffer[] = [];
+		for (const x of P.values) {
+			await apply(p, [{ op: 'replace', path: `/params/${P.param}/value`, value: x }]);
+			await solve(p, S.study);
+			await p.evaluate(() => (window as unknown as Win).__ampWorkbench.showPlot('banner_plot'));
+			await p.waitForTimeout(800);
+			one.push(await shoot(p, one.at(-1) ?? null));
+		}
+		const order = [...P.values.keys(), ...[...P.values.keys()].slice(1, -1).reverse()], hold = n / order.length;
+		if (!Number.isInteger(hold)) throw new Error(`${order.length} pictures do not fit ${n} frames`);
+		for (const k of order) { marks.push(`${P.label} ${P.values[k]} ${P.unit}`); for (let h = 0; h < hold; h++) shots.push(one[k]!); }
 	}
 	let scale: Made['scale'];
 	if (S.scale) {
 		const cb = await p.evaluate(() => { const t = document.querySelector<HTMLElement>('.gfx .cb')?.dataset.tip ?? '', b = document.querySelector<HTMLElement>('.gfx .cb .bar.h'); return { t, stops: b?.style.background ?? '' }; });
-		const r = /range (\S+) to (\S+)/.exec(cb.t);
+		const r = /range (\S+) to (\S+)(?: ([^\s,;]+))?/.exec(cb.t);
 		if (!r) throw new Error('no colour scale');
-		const mode = S.motion === 'period', zero = (x: number) => (Math.abs(x) < 1e-9 * Math.abs(Number(r[2])) ? 0 : x);
-		scale = { label: S.scale, unit: mode ? '' : S.unit!.replace('^2', '²'), min: mode ? -1 : zero(Number(r[1])), max: mode ? 1 : Number(r[2]), stops: cb.stops.replace(/^linear-gradient\(to right,\s*|\)$/g, '') };
+		const mode = S.motion === 'period' || R?.mode || S.relative, zero = (x: number) => (Math.abs(x) < 1e-9 * Math.abs(Number(r[2])) ? 0 : x);
+		scale = { label: S.scale, unit: mode ? '' : S.scaleUnit ?? (S.unit ?? r[3] ?? '').replace('^2', '²'), min: mode ? (S.relative ? 0 : -1) : zero(Number(r[1])), max: mode ? 1 : Number(r[2]), stops: cb.stops.replace(/^linear-gradient\(to right,\s*|\)$/g, '') };
 	}
 	await p.close();
-	return encode(name, shots, size, t0, scale, `step ${step}, shape factor ${factor.toPrecision(3)}`);
+	return { ...(await encode(name, shots, size, t0, scale, `step ${step}, shape factor ${factor.toPrecision(3)}`, S.crf)), ...(marks.length ? { marks } : {}) };
 }
 
-/** poster and loop of a period whose second half shows the pictures of the first one backwards */
+/** poster and loop; of a period with n / 2 + 1 pictures the second half shows those of the first one backwards */
 async function encode(name: string, shots: Buffer[], size: Size, t0: number, scale: Made['scale'], what: string, crf: number = size.crf): Promise<Made> {
 	const n = shots.length === 1 ? 1 : size.n, back = size === BACK, dir = await mkdtemp(join(tmpdir(), 'amp-banner-'));
 	const made: Made = { poster: `${name}.webp`, ...(scale ? { scale } : {}) }, files: string[] = [];
-	for (let i = 0; i < n; i++) { const f = join(dir, `${String(i).padStart(3, '0')}.png`); await writeFile(f, shots[i <= n / 2 ? i : n - i]!); files.push(f); }
+	for (let i = 0; i < n; i++) { const f = join(dir, `${String(i).padStart(3, '0')}.png`); await writeFile(f, shots[shots.length === n || i <= n / 2 ? i : n - i]!); files.push(f); }
 	const ff = (...a: string[]) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a]);
 	await webp(shots[0]!, join(out, made.poster), back ? 0.6 : 0.84);
 	if (n > 1) {
@@ -267,29 +304,57 @@ async function turn(B: BackMesh): Promise<Made & { cells: number }> {
 interface Record0 { hash: string; date: string; run: { study: string; cells: number; unknowns: number; ms: number }; values: Array<{ label: string; value: number; unit: string }>; media: Record<string, Made>}
 type Back = Made & { hash: string; date: string; cells: number };
 const J = (await readFile(manifestFile, 'utf8').then((t) => JSON.parse(t), () => ({ format: 'amp-banner/0', models: {}, back: {} }))) as { format: string; models: Record<string, Record0>; back: Record<string, Back> };
-const UNIT: Record<string, number> = { GHz: 1e-9, THz: 1e-12, kHz: 1e-3, um: 1e6, K: 1, W: 1, MPa: 1e-6 };
+const SHOWN: Record<string, string> = { um: 'µm', mohm: 'mΩ', uH: 'µH' };
+const UNIT: Record<string, number> = { GHz: 1e-9, THz: 1e-12, kHz: 1e-3, um: 1e6, K: 1, W: 1, MPa: 1e-6, Hz: 1, mohm: 1e3, uH: 1e6, 'nF/m': 1e9, 'kV/cm': 1e-5 };
+/** a table of the model, as the workbench shows it: column name with its unit, cells as text */
+async function table(p: Page, id: string): Promise<{ head: string[]; rows: string[][] }> {
+	return p.evaluate(async (id) => {
+		const w = window as unknown as { __ampWorkbench: { session: unknown; table(id: string): Promise<{ columns: Array<{ name: string; unit: string }>; rows: Array<{ cells: Array<number | string | null> }>; errors: string[] }> } };
+		const t = await w.__ampWorkbench.table(id);
+		if (t.errors.length) throw new Error(t.errors.join('; '));
+		return { head: t.columns.map((c) => `${c.name} (${c.unit})`), rows: t.rows.map((r) => r.cells.map(String)) };
+	}, id);
+}
+/** a value of a table, in the unit asked for */
+async function cell(p: Page, of: { table: string; col: string; per?: string }, unit: string): Promise<number> {
+	const t = await table(p, of.table), find = (n: string) => { const k = t.head.findIndex((h) => h.startsWith(`${n} (`)); if (k < 0) throw new Error(`${of.table}: no column ${n} in ${t.head.join(' | ')}`); return k; };
+	const k = find(of.col), row = t.rows[0]!, u = /\(([^()]*)\)$/.exec(t.head[k]!)![1]!, x = Number(row[k]);
+	if (of.per) return (100 * x) / Number(row[find(of.per)]);
+	if (u === unit || u === '1' || u === '') return x;
+	if (u === 'Hz' && unit === 'kHz') return x * 1e-3;
+	throw new Error(`${of.table}: ${of.col} is in ${u}, not ${unit}`);
+}
 await mkdir(out, { recursive: true }); await mkdir(join(repo, 'logs'), { recursive: true });
 try {
-	for (const m of BANNER_MODELS.filter((x) => !only.length || only.includes(x.id))) {
+	for (const m of [...BANNER_MODELS, ...HERO_MODELS].filter((x) => !only.length || only.includes(x.id))) {
+		const size = BANNER_MODELS.includes(m) ? FRONT : HERO;
 		const text = await readFile(join(repo, 'sims', `${m.id}.yaml`), 'utf8');
 		const rec: Record0 = J.models[m.id] ?? { hash: '', date: '', run: { study: '', cells: 0, unknowns: 0, ms: 0 }, values: [], media: {} };
 		if (want('values')) {
 			const p = await open(m.id, FRONT);
 			rec.values = [];
 			const main = m.media[0]!.shot.study, by = new Map<string, Awaited<ReturnType<typeof solve>>>();
-			for (const st of new Set([main, ...m.values.map((v) => v.study)])) by.set(st, await solve(p, st));
+			const cells = new Map<BannerValue, number>();
+			for (const st of new Set([main, ...m.values.map((v) => v.study)])) {
+				by.set(st, await solve(p, st));
+				for (const v of m.values.filter((x) => x.study === st && x.set)) {
+					await apply(p, [{ op: 'replace', path: `/params/${v.set!.param}/value`, value: v.set!.value }]);
+					cells.set(v, (await solve(p, st)).scalars[v.of as string]! * UNIT[v.unit]!);
+				}
+				for (const v of m.values) if (v.study === st && typeof v.of === 'object' && 'table' in v.of) cells.set(v, await cell(p, v.of, v.unit));
+			}
 			const r = by.get(main)!;
 			rec.run = { study: main, cells: r.cells, unknowns: r.dof, ms: Math.round(r.ms) };
 			for (const v of m.values) {
-				const s = by.get(v.study)!, x = typeof v.of === 'string' ? s.scalars[v.of] : s.steps[nearest(s.steps, v.of.near)];
+				const s = by.get(v.study)!, x = cells.get(v) ?? (typeof v.of === 'string' ? s.scalars[v.of] : 'near' in v.of ? s.steps[nearest(s.steps, v.of.near)] : undefined);
 				if (x === undefined || !Number.isFinite(x)) { say(`${m.id}: no value for ${v.label}, left out`); continue; }
-				rec.values.push({ label: v.label, value: Number(((v.abs ? Math.abs(x) : x) * UNIT[v.unit]!).toPrecision(4)), unit: v.unit.replace(/^um$/, 'µm') });
+				rec.values.push({ label: v.label, value: Number(((v.abs ? Math.abs(x) : x) * (cells.has(v) ? 1 : UNIT[v.unit]!)).toPrecision(4)), unit: SHOWN[v.unit] ?? v.unit });
 			}
 			await p.close();
 			say(`${m.id}: ${JSON.stringify(rec.run)} ${rec.values.map((v) => `${v.label} ${v.value} ${v.unit}`).join(', ')}`);
 		}
 		for (const S of new Set(m.media.map((x) => x.shot).filter((x) => x.motion === 'drive').map((x) => x.study))) if (m.media.some((x) => want(x.key))) await linear(m, S);
-		for (const x of m.media) if (want(x.key)) rec.media[x.key] = await capture(m, x.shot, `${m.id}-${x.key}`);
+		for (const x of m.media) if (want(x.key)) rec.media[x.key] = await capture(m, x.shot, `${m.id}-${x.key}`, size);
 		rec.hash = simHash(text); rec.date = new Date().toLocaleDateString('en-CA');
 		J.models[m.id] = rec;
 		await writeFile(manifestFile, JSON.stringify(J, null, 1) + '\n');
