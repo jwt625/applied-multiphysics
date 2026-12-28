@@ -258,6 +258,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 11:02 PST: engine part of the mirror cell merged (PR 73), no release. Suite 1818 tests with 0 failed, web tests 488, regression 0 of 11 moved (builder); 18 interface checks passed, one of them at the second try, alone, after a time-out on the loaded machine.
 - 11:02 PST: convergence plot of direct solves and growing result plots: axes fit the points and grow with them, a far threshold is an arrow; shown to the owner on a local build. Zoom for all plots follows as a change of its own.
 - 11:06 PST: owner: fix the example types and release as soon as possible. Release 0.2.16 is cut for it and waits for no other lane. Read-only copies of two more files approved, for targets 73 and 44.
+- 11:10 PST: Play heaters on all four edges merged (PR 74), for 0.2.16. A twentieth of each edge stays free at every corner: the smallest value tested at which the heat is right to about 1 %.
+- 11:10 PST: lead on the open miss of the horn at 4 GHz: the check of the lumped port for the tapered-slot antenna shows that coarse cells on a feed strip make the line up to 8 % too low in impedance, about 0.08 in S11 at most. The horn has such a feed. Not proven; a run with a finer feed is asked for.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
