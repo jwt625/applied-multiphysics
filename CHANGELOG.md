@@ -32,6 +32,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Electrostatics: the potential can repeat between two opposite sides, so that one cell stands for an endless row, in 2D sections and in 3D. The force on a body counts across such a side.
 - Permanent magnets: a condition with remanence and direction, for flat and round models, together with the permeability of the material. Checked against closed forms and against a current sheet with the same effect.
 - Fixed: the inductance matrix of round coils is also given when one of the coils carries no current.
+- Eight new microwave models are rated against another solver, quantity by quantity. Two quantities are further off than 10 %: the reflection of the coplanar line, where the other calculation has one cell across the gaps, and the power that the open coaxial end does not reflect, where its open wall stands too close. All others lie within 10 %.
 
 ## 0.2.20 - 2026-12-28
 
