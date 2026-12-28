@@ -215,6 +215,21 @@
    "solveMs": 465,
    "resultView": "default result view of the workbench"
   },
+  "bow-tie-antenna": {
+   "hash": "f76f4b58c79e3e82cbc10a10f7fc70f8ba5346823cdb674f3a22f38c3ff207b7",
+   "materials": "",
+   "engine": "2a8681049bbb",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "bow-tie-antenna-geom.webp",
+    "mesh": "bow-tie-antenna-mesh.webp",
+    "result": "bow-tie-antenna-result.webp"
+   },
+   "status": "solved",
+   "cells": 18528,
+   "solveMs": 15543,
+   "resultView": "1D plot pattern (spec)"
+  },
   "box-acoustics": {
    "hash": "63a3f20d70b9f1608cd0d11d3b61aff7369fc703d7e9f9eb96c55db507e1ac2d",
    "materials": "",

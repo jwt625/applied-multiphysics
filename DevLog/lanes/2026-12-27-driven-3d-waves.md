@@ -85,6 +85,10 @@ Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E .
 - 2026-12-27 20:23 PST: slot antenna and star coupler (branch em3d-next).
   - Slot antenna (1.5 mm board, microstrip feed, one half solved, lumped port of 100 ohm for the half). Page: 1.5 GB for one frequency, 1.6 GB with the sweep of 13 points. Each direction and each metal edge refined alone at 1.5, 2, 3, 4 GHz: abs(change of S11) at most 0.014 up to 2 GHz, 0.025 at 3 GHz, 0.054 at 4 GHz, nearly all of it phase; 0.2 dB in the reflection, 0.1 dB in directivity, 0.2 dB in realized gain.
   - Star coupler (silicon, 100 GHz, one quarter solved). Page: 1.7 GB, 63 s. Each direction alone: shares of the guides 0.02, abs(S11) 0.004, its phase 8 deg, effective index 0.002.
+- 2026-12-27 21:07 PST: main (release 0.2.10) merged into em3d-next; bow-tie antenna.
+  - Bow-tie (two sectors of 60 degrees on opposite faces of a gap of 2 mm, pair of strips, lumped port of 50 ohm, whole antenna solved). Open space 150 mm wide, ended by the simple absorbing boundary: the matched layer needs more memory than a page may use here. Page: 1.7 GB, 15 s for one frequency.
+  - Each direction refined alone at 0.5, 1 and 1.5 GHz: abs(change of S11) at most 0.022, 0.014 and 0.013. At 0.5 GHz the cells at the sectors count most, at 1 GHz the width of the open space, at 1.5 GHz the height of the outer cells. Finest cells next to the metal against the published mesh: 0.002, 0.009, 0.003. In dB 0.7 at 0.5 GHz (reflection near -14 dB) and 0.2 at 1 GHz; gain 0.2 and 0.1 dB.
+  - The rounded corners have a radius 0.2 % larger than drawn: with the exact one the arc touches the edge of the sector and leaves an edge of 28 nm in the mesh.
 
 ## Proposal: one map of the nodes of a layer stack (horn, car body, ball). Built 2026-12-27 without the ball
 Need: walls that are neither vertical nor horizontal. A horn opens along its axis, a car body is made of tilted flat plates, a ball around an antenna saves cells against a box.

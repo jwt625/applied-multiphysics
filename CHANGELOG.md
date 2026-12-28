@@ -5,7 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
-- Two models: a slot antenna fed by a microstrip, and a star coupler of silicon for 100 GHz.
+- Three models: a slot antenna fed by a microstrip, a bow-tie antenna fed by a pair of strips, and a star coupler of silicon for 100 GHz.
 - Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
 
 ## 0.2.10 - 2026-12-27

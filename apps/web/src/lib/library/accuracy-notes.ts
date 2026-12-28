@@ -39,6 +39,7 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
 	'slot-antenna-board': 'Example dimensions: no published value and no formula for this antenna',
 	'star-coupler-100ghz': 'Example dimensions: no published value and no formula for this coupler',
+	'bow-tie-antenna': 'Example dimensions: no published value and no formula for this antenna',
 	'coax-to-wr10-launcher': 'Example dimensions: no published value and no formula for this transition',
 	'microstrip-pair-to-wr10': 'Example dimensions: no published value and no formula for this transition',
 	'surface-wave-two-strips': 'No published value and no formula for a surface wave cell with these strips',
