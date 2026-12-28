@@ -88,3 +88,34 @@ Owner, 2026-12-27: "yes, add both grading rules to 0.2.10".
 
 - 2026-12-27 20:10 PST: Built. Worst level changes for three models: bent silicon wire 10 % to 1 %, offset in a silica bend off 49 % to 1 %, dual grating off 21 % to 10 %. Tags only: heated plate (off 280 % ×24 to off 55 % ×12), polymer heater (off 19 % ×2 to off 14 % ×5), multimode coupler (off 640 % ×14 to off 40 % ×5), etched grating (off 410 % to off 190 %). Distribution above counted again, also with a second script that has its own statement of the rules: the same counts for all 169 graded models. That count also showed that the row "measured records, all" had included 10 values of a variation with other inputs, which have no level; it is now without them.
 - 2026-12-27 20:21 PST: Checks: `pnpm check` 0 errors, web tests 414 of 414, evaluation package 152 of 152; browser smoke of the 8 models whose tags or texts change and of the interface, no failure. Looked at: card, hover and table of the silica bend and the heated plate, in 1440 px, the table of the plate also in 390 px. The limits of the evaluation stay on the number of dB: one value of the silica bend is within 1 % as power and outside its limit of 30 %; the text behind the "i" says so.
+
+## Models compared with another solver whose values are not published (branch `solver-levels`)
+Owner, 2026-12-28: rebuilt models listed without a reference "should be another solver, and define relevant metrics to rate their accuracy/accuracies". This replaces point 5 of the plan above for models that are compared with stored results of another finite-element solver.
+
+**Published:** the name of a quantity, its level (0.1 %, 1 %, 10 %, worse) and how many of its points lie in each level. **Never published:** a value of the reference, an error in percent, a value of ours from the comparison, the name of the product or of a file. A red tag of these models says "> 10 %", not the size of the error.
+
+**Exception to "levels are never stored".** The values stay in a local file, so the level cannot be computed in the interface. `apps/web/scripts/solver-levels.ts` computes it from the local file with the rule of `accuracy.ts` and writes `apps/web/src/lib/library/solver-levels.json`. `test/solver-levels.test.ts` allows nothing but the listed fields, levels, counts and words without digits. A new model is one entry in the local file and one run of the script. After a change of the engine the local comparisons have to be solved again; the browser smoke cannot notice a level that moves.
+
+**Which setup.** The reference has other dimensions and materials than the published model. Our side is therefore solved with the dimensions, materials and conditions of the reference, in the solver of the app, on the mesh of the published model (same cell sizes). A finer mesh used in an earlier comparison does not count: where one was used, the comparison was solved again on 2026-12-28. A difference that comes from the other setup of the published model is never rated as accuracy. What else differs is said beside the level. If the app cannot take the conditions of the reference, the model has the type but no level (arms on a spine: points held in a cell that repeats).
+
+**Rules per kind**, set on 2026-12-28 after the numbers were known. One level per quantity, by the point furthest off, over all points that were compared; no point is taken out.
+
+| kind | quantities that count | for information |
+|---|---|---|
+| vibration, waves in solids, bands | lowest frequency; all other frequencies; edges of a gap; resonance with the electrodes driven | |
+| piezoelectric, driven | charge on the electrodes at the same distance from the resonance or away from it; strength of the main resonance; power taken in; shares of the power sent out; currents; open voltage | charge at one frequency next to a resonance without loss |
+| deflection | height, tilt and largest displacement | a remainder of two large movements |
+| ports, 3D and 2D waves | transmitted and reflected power or shares of it, where it is at least a hundredth of the incident; frequency of a notch | the same below a hundredth; depth of a notch; largest field at a sharp metal corner |
+| antennas | reflected and radiated power, largest gain as power | as above |
+| guides | effective index | |
+| scattering | total scattered power, power over angle, field | |
+| sound on a body | voltage, largest displacement, scattered power, strongest scattered sound as power | the two parts of the voltage, which hold its phase |
+| heat | size and lag of the swing, from a hundredth of the drive | smaller swings |
+
+- "For information" is shown and does not count for the tag of the model, as for all other models. The limit of a hundredth was also set after the numbers were known, so nothing is left out by it.
+- Without a level: values that are zero but for the arithmetic (below 1e-12 of the largest), and quantities for which the two calculations do not hold the same thing. The table of the model names them.
+- Fields and pictures were compared point by point for many models. They are rated only where the field is the result (glass disc, movement along the fibre).
+- Every level "> 10 %" has one line on the cause: what the comparison proved, or "cause not known".
+- Owner, 2026-12-28: every rebuilt model has the type "Another solver" from its first day. Without a finished comparison it shows "comparison not finished" instead of a level, never "No reference".
+- Type stays "No reference": radar echo of a truck (own shape), silicon diode, membrane with air, package with moisture. They are our own examples, not rebuilt from an earlier calculation, and nothing was compared.
+- The thin nitride strip over silicon is compared with our own finite-difference solver only, as before.
