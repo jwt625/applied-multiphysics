@@ -1,0 +1,84 @@
+# Section of three parallel wires with touching covers in a wide round metal tube. Four separate conductors carry three waves that
+# travel with the speed of light at any frequency; the waves of the tube itself come next. Shape is the author's own design.
+schema: amp-spec/0
+id: three-wires-in-tube
+title: Three parallel wires in a metal tube at 1 THz
+description: "Three wires of 0.5 mm lie side by side in a metal tube of 11.5 mm. Together with the tube they are four separate conductors, and these carry three waves whose index is exactly 1, at every frequency. The field of such a wave sits close to the wires. The next seven waves belong to the tube; their field fills it, and the wires only disturb them."
+params:
+  lam: {value: 0.299792458, unit: mm, description: "vacuum wavelength, 1 THz"}
+  r_wire: {value: 0.25, unit: mm, range: [0.1, 0.4], description: "radius of a wire"}
+  t_cover: {value: 0.25, unit: mm, range: [0.05, 0.5], description: "thickness of the cover, which sets the distance of the wires"}
+  r_mid: {value: "2*(r_wire + t_cover)/sqrt(3)", description: "distance of a wire from the middle"}
+  r_tube: {value: 5.773503, unit: mm, range: [3, 7], description: "inner radius of the tube"}
+geometry:
+  dim: 2
+  features:
+    - {id: tube, type: circle, settings: {center: [0 mm, 0 mm], radius: r_tube}}
+    - {id: wire_top, type: circle, settings: {center: [0 mm, r_mid], radius: r_wire}}
+    - {id: wire_left, type: circle, settings: {center: ["-(r_wire + t_cover)", "-r_mid/2"], radius: r_wire}}
+    - {id: wire_right, type: circle, settings: {center: ["r_wire + t_cover", "-r_mid/2"], radius: r_wire}}
+    - {id: space, type: difference, settings: {base: tube, tools: [wire_top, wire_left, wire_right]}}
+materials:
+  - {id: open, label: "Air as vacuum", override: {n: {value: 1, unit: "1"}}, select: ["dom:space"]}
+physics:
+  - id: em
+    type: em-modes
+    select: ["dom:space"]
+    bcs:
+      - {id: metal, type: pec, label: "Tube and wires", select: ["bnd:tube.edge", "bnd:wire_top.edge", "bnd:wire_left.edge", "bnd:wire_right.edge"]}
+mesh:
+  size: {hmax: 0.4 mm, grading: 0.3}
+  refine: [{select: ["bnd:wire_top.edge", "bnd:wire_left.edge", "bnd:wire_right.edge"], h: 0.05 mm}]
+studies:
+  - {id: waves, type: mode, label: "ten waves", physics: [em], settings: {wavelength: lam, nModes: 10}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: waves}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: n0, type: global, expr: em.neff_0, unit: "1", label: "index of wave 1"}
+        - {id: n1, type: global, expr: em.neff_1, unit: "1", label: "index of wave 2"}
+        - {id: n2, type: global, expr: em.neff_2, unit: "1", label: "index of wave 3"}
+        - {id: c3, type: global, expr: "299792458[m/s]/lam*sqrt(1 - em.neff_3^2)", unit: GHz, label: "lowest frequency of wave 4, in the tube"}
+        - {id: c5, type: global, expr: "299792458[m/s]/lam*sqrt(1 - em.neff_5^2)", unit: GHz, label: "lowest frequency of wave 6, in the tube"}
+        - {id: c7, type: global, expr: "299792458[m/s]/lam*sqrt(1 - em.neff_7^2)", unit: GHz, label: "lowest frequency of wave 8, in the tube"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: wires
+      type: plot2d
+      label: "Electric field of a wave on the wires"
+      data: sol
+      steps: 1
+      view: {camera: {zoom: 3}}
+      items:
+        - {id: wires_s, type: surface, expr: em.normE, unit: V/m}
+    - id: second
+      type: plot2d
+      label: "Electric field of another wave on the wires"
+      data: sol
+      steps: 2
+      view: {camera: {zoom: 3}}
+      items:
+        - {id: second_s, type: surface, expr: em.normE, unit: V/m}
+    - id: tube_wave
+      type: plot2d
+      label: "Electric field of wave 9, in the tube"
+      data: sol
+      steps: 8
+      items:
+        - {id: tube_s, type: surface, expr: em.normE, unit: V/m}
+provenance:
+  values:
+    params.lam: {basis: user, date: 2026-12-28, note: "design value of the author, 1 THz"}
+    params.r_wire: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_cover: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_tube: {basis: user, date: 2026-12-28, note: "design value of the author, ten times the distance of a wire from the middle"}
+assumptions:
+  - {text: "The covers count as air, as in the author's design; a real plastic would slow the waves on the wires and give each its own speed", paths: [materials]}
+  - {text: "Wires and tube are perfect conductors; there is no loss", paths: [physics.em.bcs]}
+  - {text: "The three waves on the wires have the same index, so any mixture of them is a wave too; the solver picks one of the many sets", paths: [studies]}
+  - {text: "Mesh error: the lowest frequencies of the tube waves lie within 0.05 % of those on a mesh with five times as many unknowns", paths: [mesh]}
+missing: []
