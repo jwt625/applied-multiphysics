@@ -57,6 +57,9 @@ export class SupernodalLDLT {
   solveMany(b: Float64Array, q: number, out?: Float64Array | null): Float64Array;
   solveRefined(pat: CsrPattern, values: Float64Array, b: Float64Array, options?: RefineOptions): { x: Float64Array; relResidual: number; steps: number };
 }
+/** Doubles the stack of update matrices holds at most during a multifrontal factorisation. */
+export function updateStackSize(sym: unknown): number;
+
 export class ComplexSupernodalLDLT {
   constructor(sym: SymbolicAnalysis);
   sym: SymbolicAnalysis;

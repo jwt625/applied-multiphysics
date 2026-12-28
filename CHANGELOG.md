@@ -11,6 +11,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Fixed: pictures of the potential of piezoelectric bodies painted the metal, where no potential is solved, in the top colour after Compute with the first study. Seen in the lithium niobate plate cells and transducers.
 - A model of an optical fibre with a silica weight that keeps vibration away: at 1 kHz 3 to 4 % of the power of a bending wave passes; near 6.5 kHz the weight itself bends and lets the wave through.
 - Vibration of very soft bodies, such as a thin fibre at 1 kHz, driven at given frequencies: the solve is no longer refused because of rounding; a note gives the error of the displacement.
+- Direct and iterative solvers need less memory, with the same numbers: the page of the horn with curled ridges takes 1.7 GB at its peak instead of 2.0 GB.
 
 ## 0.2.13 - 2026-12-28
 
