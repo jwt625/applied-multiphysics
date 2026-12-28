@@ -3,6 +3,10 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- The cell of a lithium niobate beam with its bands of light and of vibrations is rated against another solver, quantity by quantity.
+
 ## 0.2.18 - 2026-12-28
 
 Seven new models: a chaotic microwave billiard, two unlike silicon guides that exchange light, a flat microwave guide crossed by a tube, a coaxial line into a round flat guide, a slanted and coated guide end, three wires in a tube, and one cell of a lithium niobate beam with its bands of light and of vibrations. Examples with a sweep now open at the values that the model states.

@@ -20,3 +20,6 @@ Branch `solver-levels`. Owner, 2026-12-28: rebuilt models listed without a refer
 
 ## Wave 4 models (branch `levels-wave4`)
 - 2026-12-28 12:56 PST: levels for wave-billiard-triangle, silicon-unlike-guides, flat-guide-round-tube, coax-to-round-flat-guide, slanted-guide-end and three-wires-in-tube, solved on the cells of the published models. slanted-guide-end is rated with the port condition of the other calculation; its rows with the port of the model are for information. The quantities were chosen before the other results were opened; the matched port of slanted-guide-end came after.
+
+## Mirror cell (branch `levels-mirror-cell`)
+- 2026-12-28 13:19 PST: levels for ln-beam-light-and-motion, solved on the cell sizes and film layers of the published model. The other calculation has a round air space; its first air layers here are as thin as those of the model, since light near the film needs that. Waves are paired by order: the other calculation keeps only frequencies.
