@@ -74,9 +74,13 @@ All 214 cases with 1844 targets, on commit b602064f, 2026-12-27. 1838 targets ar
 
 Cases: 96 passed before, 94 now; 42 missed before, 44 now. Nothing was adjusted to keep a verdict.
 
-The two new misses are far inside their limits. They miss because the harness asks for changes that shrink when there is no order, and theirs grow. All six cases state no element sizes and run on the default 1, 2/3 and 4/9, for which each mesh is made anew. The meshes do not nest, so a small change can grow by chance. Nested sizes 1, 1/2, 1/4 would test this; that changes the cases and is left open.
+The two new misses are far inside their limits. They miss because the harness asks for changes that shrink when there is no order, and theirs grow. The six targets belong to five cases (RF-62 has two). None of the five states element sizes; they run on the default 1, 2/3 and 4/9, for which each mesh is made anew. The meshes do not nest, so a small change can grow by chance. Nested sizes 1, 1/2, 1/4 would test this; that changes the cases and is left open.
 
 The values that the library pages show for these cases come from the mesh of the model, not from an extrapolation, and do not change.
 
 ## 5. Checks
 2026-12-27 22:52, on f4ff4d37 (merged with main 66425904): pnpm check exit 0; unit tests of all packages and the site 1688 passed, none failed; daily regression 8 the same, 3 within the allowed difference (at most 2.6e-8, mode values), 0 moved. The evaluation cases of section 4 were run before that merge and not again after it.
+
+## 6. Next, on a branch of its own after the mesh convergence view (decided 2026-12-27 22:53, before any run of it)
+1. **Rule for the sizes:** every case that has a target with the reason `growing` and that states no element sizes gets 1, 1/2, 1/4. The choice does not depend on the verdict. These are AC-01, CP-03, RF-62, TR-01 and WO-05. One run before, one run after; the result is reported also when it stays a miss; nothing else in these cases changes. If 1/4 does not fit in memory or takes more than a few minutes, the coordinator is told and no other sizes are picked.
+2. **Sizes at which the iteration of the paper does not settle** (2, 1, 0.75): solve the same equation with a bracketed root finder. The root is unique for r21, r32 > 1: the logarithm of (r32^p - 1) / (1 - r21^-p) has the derivative ln r32 / (1 - r32^-p) - ln r21 / (r21^p - 1), whose first term is at least 1/p and whose second is at most 1/p, so the ratio of the changes rises with p, from ln r32 / ln r21 at p = 0. Tested against the iteration where that one settles, with the list of changes over all cases.

@@ -245,6 +245,11 @@ export class ResultsClient {
 		this.call = typeof post === 'function' ? post : (m) => (post.call as unknown as WorkerCall).call(post, m);
 	}
 
+	/** The run is not needed again: free it at once instead of with the next ones. */
+	release(key: string): void {
+		if (this.held.delete(key)) this.call({ type: 'results:drop', key }).catch(() => {});
+	}
+
 	/** Make the worker hold a run (copies the solution and mesh once per run key; LRU of MAX_RUNS). */
 	async hold(run: ResultsRun): Promise<RunRef> {
 		if (this.held.get(run.key) !== run.solution) {

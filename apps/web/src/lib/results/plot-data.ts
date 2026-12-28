@@ -93,6 +93,15 @@ export function sweepGroupOf(spec: unknown, it: PlotItem, sweep: SweepValues | n
 	return ev && datasetStudy(spec, ev.data) === sweep.studyId ? ev.id : null;
 }
 
+/** The plot group draws a table over the running sweep, and a solved point has given it a value: it grows with the run. */
+export function growsWith(spec: unknown, group: string | null, sweep: SweepValues | null): boolean {
+	const g = group && sweep ? plotGroup(spec, group) : null;
+	return !!g && g.enabled !== false && (g.items ?? []).some((it) => {
+		const ev = it.enabled === false ? null : sweepGroupOf(spec, it, sweep);
+		return ev !== null && sweep!.points.some((p) => p.status === 'solved' && Object.values(p.evals ?? {}).some((e) => e.group === ev && e.value !== null && (!Array.isArray(it.columns) || it.columns.includes(e.name))));
+	});
+}
+
 const FAR_FIELD_NAMES: Record<string, string> = { directivity: 'directivity', gain: 'gain', realizedGain: 'realized gain', rcs: 'radar cross section' };
 /** Far field of a driven 3D wave (`sol.wave3d`, contracts C5) as a table of directions, or why there is none. */
 export function farFieldTable(sol: unknown, quantity: string, step: number | 'last' = 'last'): AngleTable | string {
