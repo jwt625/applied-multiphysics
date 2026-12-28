@@ -7,6 +7,7 @@
 
 import { FRESH } from '@amp/spec/fresh';
 import { seededRandom } from '@amp/core/la/arnoldi';
+import type { ModeSearch } from './convergence.ts';
 import { symEig } from '../wave2d/dense.ts';
 
 export interface LanczosOptions {
@@ -17,6 +18,8 @@ export interface LanczosOptions {
   project?: (x: Float64Array) => void;
   /** Called at a restart with the wanted eigenvalues as known so far; true: the operator was changed, the search starts anew from the vectors found. */
   onRestart?: (mu: number[]) => boolean;
+  /** record of the residuals */
+  record?: ModeSearch | null;
 }
 export interface LanczosResult { mu: number[]; vecs: Float64Array[]; restarts: number; converged: boolean; /** the eigenvalues that follow, as far as the search has them within NEXT_TOL; `error`: bound, share of the value */ next: Array<{ mu: number; error: number }> }
 /** Following eigenvalues given along with the wanted ones, and their largest residual (over the modulus of the value). */
@@ -27,7 +30,7 @@ const dot = (a: Float64Array, b: Float64Array): number => { let s = 0; for (let 
 /** `apply`: the operator, given the vectors M x (and x itself); `mass`: M x, written to `out` when given. */
 export function symmetricLanczos(n: number, apply: (Mx: Float64Array[], x: Float64Array[]) => Float64Array[], mass: (x: Float64Array, out?: Float64Array) => Float64Array, o: LanczosOptions): LanczosResult {
   const rnd = seededRandom(o.seed), b = o.blockSize, most = Math.min(n, Math.max(o.maxBasis, o.nWant + 3 * b)), nKeep = Math.max(1, Math.min(2 * o.nWant, o.nWant + 40, most - 2 * b)), ld = most + b;
-  let V: Float64Array[] = [], MV: Float64Array[] = [], T = new Float64Array(ld * ld), col = 0, restarts = 0;
+  let V: Float64Array[] = [], MV: Float64Array[] = [], T = new Float64Array(ld * ld), col = 0, restarts = 0, tried = 0;
   const random = (): Float64Array => { const w = Float64Array.from({ ...FRESH, length: n }, rnd); o.project?.(w); return w; };
   /** Adds w, made orthonormal in M to the basis; its coefficients go into column c of T. Nothing is added once the basis spans the space. */
   const add = (w0: Float64Array, c: number): void => {
@@ -61,9 +64,10 @@ export function symmetricLanczos(n: number, apply: (Mx: Float64Array[], x: Float
     while (col < most && col < V.length) {
       const nb = Math.min(b, most - col, V.length - col), W = apply(MV.slice(col, col + nb), V.slice(col, col + nb));
       W.forEach((w, c) => add(w, col + c));
-      col += nb;
+      col += nb; tried += nb;
       if (col < o.nWant + b && col < V.length) continue;
       const got = ritz(o.nWant);
+      o.record?.step(tried, got.at.map((c) => left(got.d, got.Y, c)));
       // a basis that takes no further vector spans everything the operator reaches
       if (got.converged || col >= V.length) return done(got, true);
     }
@@ -110,5 +114,5 @@ export function symmetricLanczos(n: number, apply: (Mx: Float64Array[], x: Float
   function combine(B: Float64Array[], r: { Y: Float64Array; at: number[] }, m: number): Float64Array[] {
     return r.at.map((c) => { const x = new Float64Array(n); for (let j = 0; j < m; j++) { const t = r.Y[j * m + c]!, v = B[j]!; if (t) for (let q = 0; q < n; q++) x[q]! += t * v[q]!; } return x; });
   }
-  function done(r: ReturnType<typeof ritz>, converged: boolean): LanczosResult { return { ...FRESH, mu: r.at.map((c) => r.d[c]!), vecs: combine(V, r, col), restarts, converged, next: next() }; }
+  function done(r: ReturnType<typeof ritz>, converged: boolean): LanczosResult { o.record?.end(converged); return { ...FRESH, mu: r.at.map((c) => r.d[c]!), vecs: combine(V, r, col), restarts, converged, next: next() }; }
 }

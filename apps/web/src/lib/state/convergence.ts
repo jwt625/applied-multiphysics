@@ -101,8 +101,10 @@ const same = (a: Slot, b: Slot): boolean => a.kind === b.kind && a.name === b.na
 /** The curves of a point in the places of the run; one without points yet is empty. */
 export const inSlots = (slots: readonly Slot[], curves: readonly ConvergenceCurve[]): ConvergenceCurve[] => slots.map((q) => curves.find((c) => same(c, q)) ?? { ...q, x: [], y: [], solves: [] });
 
-export const KINDS = ['nonlinear', 'linear', 'time'] as const;
-export const KIND_TITLE: Readonly<Record<ConvergenceCurve['kind'], string>> = { nonlinear: 'Nonlinear iterations', linear: 'Linear iterations', time: 'Time steps' };
+export const KINDS = ['nonlinear', 'linear', 'modes', 'time'] as const;
+export const KIND_TITLE: Readonly<Record<ConvergenceCurve['kind'], string>> = { nonlinear: 'Nonlinear iterations', linear: 'Linear iterations', modes: 'Mode search', time: 'Time steps' };
+/** Axis of the count of each plot. */
+export const COUNT_LABEL: Readonly<Record<ConvergenceCurve['kind'], string>> = { nonlinear: 'nonlinear iterations', linear: 'linear iterations', modes: 'vectors tried', time: 'time step' };
 
 export interface CurveSeries {
 	name: string; tip: string; x: number[]; y: number[];
@@ -132,13 +134,13 @@ export function curveSeries(c: ConvergenceCurve, physics: (id: string) => string
 	const n = c.solves.length, bad = c.solves.filter((s) => s.ok === false).length, who = c.physics ? physics(c.physics) : '';
 	const tip = [
 		`${who && !several ? `${who}: ` : ''}${c.quantity}`,
-		c.kind === 'time' ? '' : `${n} ${n === 1 ? 'solve' : 'solves'}${bad ? `, ${bad} did not reach the tolerance` : ''}`,
+		c.kind === 'time' ? '' : `${n} ${c.kind === 'modes' ? (n === 1 ? 'search' : 'searches') : n === 1 ? 'solve' : 'solves'}${bad ? `, ${bad} did not reach the tolerance` : ''}`,
 		c.dropped ? `${c.dropped} more solves are not kept, to save memory` : ''
 	].filter(Boolean).join('\n');
 	const where = (k: number): string => {
 		if (c.kind === 'time') return y[k]! > 0 ? `step of ${Number((1 / y[k]!).toPrecision(4))} s` : '';
 		const j = at[k] ?? 0, s = c.solves[j];
-		return s ? [n > 1 && !c.dropped ? `solve ${j + 1} of ${n}` : '', s.at ?? '', s.tol === undefined ? '' : `tolerance ${s.tol < 1e-3 ? s.tol.toExponential() : s.tol}`, s.ok === false ? 'not reached' : ''].filter(Boolean).join(', ') : '';
+		return s ? [n > 1 && !c.dropped ? `${c.kind === 'modes' ? 'search' : 'solve'} ${j + 1} of ${n}` : '', s.at ?? '', s.tol === undefined ? '' : `tolerance ${s.tol < 1e-3 ? s.tol.toExponential() : s.tol}`, s.ok === false ? 'not reached' : ''].filter(Boolean).join(', ') : '';
 	};
 	return { name: several && who ? `${who}: ${c.name}` : c.name, tip, x, y, tol, missed, where };
 }

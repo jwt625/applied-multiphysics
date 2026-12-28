@@ -53,11 +53,11 @@ function inertiaBelow(pat: Csr, K: Float64Array, M: Float64Array, theta: number)
  * at a point inside the first gap after the wanted ones must equal the number of computed eigenvalues below it; a
  * missed eigenvalue (possible with Krylov methods on clustered spectra) triggers a retry with a larger search space.
  */
-function checkedEigen(pat: Csr, K: Float64Array, M: Float64Array, sigma: number, want: number, block: number, signal: AbortSignal | undefined, open: string[]): EigenResult {
+function checkedEigen(pat: Csr, K: Float64Array, M: Float64Array, sigma: number, want: number, block: number, signal: AbortSignal | undefined, open: string[], per = 1): EigenResult {
   let e: EigenResult | null = null;
   for (let attempt = 0; attempt < 4; attempt++) {
     const nWant = Math.min(want + 2 + 6 * attempt, pat.n);
-    e = shiftInvertEigen({ pat, K, M, sigma, nWant, kPsd: sigma < 0, tol: 1e-11, blockSize: block, maxBasis: Math.max(40, 3 * nWant + 2 * block), seed: 20261118 + attempt, check: 'off', ...(signal ? { signal } : {}) });
+    e = shiftInvertEigen({ pat, K, M, sigma, nWant, kPsd: sigma < 0, tol: 1e-11, blockSize: block, maxBasis: Math.max(40, 3 * nWant + 2 * block), seed: 20261118 + attempt, check: 'off', show: { modes: want / per, per }, ...(signal ? { signal } : {}) });
     if (sigma > 0) return e;   // shifted search: no lower-end completeness claim
     const L = Array.from(e.lambda);
     // first gap at or after index want - 1
@@ -162,7 +162,7 @@ export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2
     } else {
       emb ??= embedding(red.pat);
       const Ke = embedValues(emb, Kc), Me = embedValues(emb, Mc);
-      const e = checkedEigen(emb.pat, Ke, Me, sigma, 2 * nb, 8, ctx.signal, open);
+      const e = checkedEigen(emb.pat, Ke, Me, sigma, 2 * nb, 8, ctx.signal, open, 2);
       resMax = Math.max(resMax, ...e.residual);
       // every eigenvalue of the embedding is doubled: clusters of multiplicity 2 m hold m complex eigenvectors
       lam = []; vecs = [];

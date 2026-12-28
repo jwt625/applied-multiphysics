@@ -3,6 +3,10 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Convergence of mode searches: vibration, cavity and waveguide modes and bands now draw one curve per mode while they are searched, down to the tolerance, against the number of vectors tried. Beyond 12 modes the others share a curve.
+
 ## 0.2.12 - 2026-12-28
 
 A click on a large picture of the examples page and one press on Compute now lead to exactly that picture. The Play views explain what they model and let you choose edge conditions and shapes freely. Slices through 3D fields are smooth, and stress at a boundary between two materials shows its real value on both sides.
