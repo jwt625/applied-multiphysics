@@ -8,7 +8,7 @@
 	import Slider from './Slider.svelte';
 	import TextCommit from './TextCommit.svelte';
 
-	let { p, onpreview, ondragend, oncommit, resolved = '' }: { p: ParamView; onpreview?: (v: number) => void; ondragend?: () => void; oncommit: (v: number) => void; resolved?: string } = $props();
+	let { p, onpreview, ondragend, oncommit, ontext, resolved = '' }: { p: ParamView; /** a value typed as text: with a unit, or a formula */ ontext?: (s: string) => void; onpreview?: (v: number) => void; ondragend?: () => void; oncommit: (v: number) => void; resolved?: string } = $props();
 	let live = $state<number | null>(null);
 	const shown = $derived(live ?? p.value);
 	const step = $derived(p.span ? (p.span[1] - p.span[0]) / 200 : 1);
@@ -24,12 +24,14 @@
 		<Slider min={p.span[0]} max={p.span[1]} {step} value={shown ?? 0} label={p.name} {tip}
 			oninput={(v) => { live = v; onpreview?.(v); }}
 			onchange={(v) => { live = null; if (onpreview) { onpreview(v); ondragend?.(); } else oncommit(v); }} />
+	{:else if p.value === null && ontext}
+		<span class="wide"><TextCommit mono value={p.expr ?? ''} {tip} placeholder="5 mm or 2*a" oncommit={ontext} /></span>
 	{:else}
 		<span class="dim expr mono" data-tip={tip}>{p.expr ?? ''}</span>
 	{/if}
 	{#if p.value !== null}
-		<TextCommit mono width="68px" value={live !== null ? fmt(live, 4) : fmtExact(p.value)} show={live !== null ? fmt(live, 4) : box} tip={boxTip} oncommit={(s) => { const v = Number(s); if (Number.isFinite(v)) oncommit(v); }} />
-	{:else}
+		<TextCommit mono width="68px" value={live !== null ? fmt(live, 4) : fmtExact(p.value)} show={live !== null ? fmt(live, 4) : box} tip={boxTip} oncommit={(s) => { const v = Number(s); if (s.trim() !== '' && Number.isFinite(v)) oncommit(v); else ontext?.(s); }} />
+	{:else if !ontext}
 		<span></span>
 	{/if}
 	<span class="u mono dim">{unitLabel(p.unit)}</span>
@@ -39,5 +41,6 @@
 	.ps { display: grid; grid-template-columns: 72px minmax(40px, 1fr) 68px 60px; gap: 6px; align-items: center; min-height: 24px; }
 	.n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 	.expr { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.wide { grid-column: 2 / 4; display: flex; min-width: 0; }
 	.u { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

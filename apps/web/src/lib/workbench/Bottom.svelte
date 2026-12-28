@@ -7,7 +7,7 @@
 	// tab scrolls inside its own box. Modes (DevLog-051): the eigenmode table of the shown eigen solution (row click
 	// shows the mode); Sweep: a scalar of the sweep points against the swept param. Both tabs are listed only when
 	// there is something to show.
-	import type { Session } from './session.svelte';
+	import { OFF_NOTE, OPEN_NOTE, type Session } from './session.svelte';
 	import { appLog, tsShort } from '../state/log.svelte';
 	import Timeline from './Timeline.svelte';
 	import ModesTab from './ModesTab.svelte';
@@ -96,6 +96,7 @@
 			if (m.nOutside) lines.push(`${m.nOutside} points outside the mesh (skipped)`);
 			if (m.nNaN) lines.push(`${m.nNaN} points without a value`);
 			if (m.coverage) lines.push(`line inside the mesh: ${m.coverage.covered.toPrecision(6)} of ${m.coverage.length.toPrecision(6)} m`);
+			lines.push(...(m.notes ?? []));
 			if (m.measure) lines.push(`measure ${m.measure.value.toPrecision(6)} ${m.measure.unit}`);
 		}
 		return lines.join('\n');
@@ -121,9 +122,11 @@
 		if (op) sub = PIN_GROUP;
 		setTimeout(() => (pinMsg = ''), 4000);
 	}
-	const issues = $derived(s.model.parsed?.issues ?? []);
+	const issues = $derived(s.issues);
 	const missing = $derived(((s.model.data as { missing?: unknown[] } | null)?.missing ?? []) as Array<string | { path?: string; what?: string }>);
-	const nMsg = $derived(issues.length + (s.status === 'unavailable' ? s.reasons.length : 0) + (s.status === 'error' ? 1 : 0));
+	const left = $derived(s.solution ? s.notes.filter((n) => OPEN_NOTE.test(n)) : []);
+	const offs = $derived(s.solution ? s.notes.filter((n) => OFF_NOTE.test(n)) : []);
+	const nMsg = $derived(issues.length + left.length + offs.length + (s.status === 'unavailable' ? s.reasons.length : 0) + (s.status === 'error' ? 1 : 0));
 	/** the state of a step never by colour alone */
 	const STATE_ICON: Readonly<Record<string, IconName>> = { done: 'passed', failed: 'missed', partial: 'attention', running: 'running' };
 	let logBox = $state<HTMLDivElement>();
@@ -152,6 +155,8 @@
 				{#if s.status === 'unavailable'}
 					{#each s.reasons as r}<div class="m"><span class="na">unavailable</span> {r}</div>{/each}
 				{/if}
+				{#each left as n (n)}<div class="m"><span class="warn">solved, but</span> {n}</div>{/each}
+				{#each offs as n (n)}<div class="m"><span class="dim">note</span> {n}</div>{/each}
 				{#each missing as mi}
 					<div class="m"><span class="warn">missing</span> {typeof mi === 'string' ? mi : [mi.path, mi.what].filter(Boolean).join(': ')}</div>
 				{/each}

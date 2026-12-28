@@ -28,7 +28,7 @@
 	import { perElement, withPerDomain, type RefinedDisplay, type Space } from '../post/field2d';
 	import type { LatticeOut, RangeRule } from '../post/post.worker';
 	import { bbox3 } from '../post/solid3d';
-	import { revolvedByCell, revolvedValues, type RevolvedSurface } from '../post/revolve';
+	import { revolvedValues, type RevolvedSurface } from '../post/revolve';
 	import { headlines } from '../post/headline';
 	import { headlineItems, resultUnits, surfaceItems } from '@amp/spec';
 	import { friendlyIssues } from '../state/issues';
@@ -45,7 +45,12 @@
 	import { scopeOf } from '../engine/spec-adapter';
 	import { resultsClient, runOf } from '../results/api';
 	import { baseField, enabledItems, fieldRef, openingItem, overlay2d, plotGroup, type Overlay2D } from '../results/plot-data';
-	import { componentExpr, cutLineEndPatch, cutLinePatch, cutPointPatch, nodeAt, quickViewPatch, type PlotCtx } from '../results/plot-ops';
+	import DatasetView from './DatasetView.svelte';
+	import { datasetShape, isPeriodic, physicsOf } from '../results/chains';
+	import { applyPatch, type PlotGroup, type PlotItem } from '@amp/spec';
+	import { SHORTCUTS, madeBy, shortcutNo, shortcutOffPatch, shortcutOn, shortcutPatch, type Made, type ShortcutId } from '../results/shortcuts';
+	import { componentExpr, derived as derivedSet, DRAWN,
+		cutLineEndPatch, cutLinePatch, cutPointPatch, nodeAt, quickViewPatch, type PlotCtx, type QuickView } from '../results/plot-ops';
 	import { colormapLut, CYCLIC } from './colormaps';
 	import { COMPLEX_PARTS, PART_LABEL, PART_TIP, complexPart, complexVectorValue, groupComplex, instNorm, latticeStats, partLabel, peakAbs, peakAbsVector, wrapPhase, type ComplexPart } from './complex';
 	import { notesOf, wave2dOf } from '../engine/protocol';
@@ -98,7 +103,7 @@
 		mirror = null,
 		band = null,
 		padTop = 0,
-		topH = $bindable(24),
+		topH = $bindable(24), headH = $bindable(24),
 		probes = null,
 		onprobe,
 		plot = null,
@@ -106,7 +111,7 @@
 		stepDrawn = $bindable(null),
 		onplot,
 		editLine = null,
-		oncreated,
+		oncreated, onshortcut,
 		tools = false,
 		ondragms,
 		onentity
@@ -123,6 +128,8 @@
 		editLine?: string | null;
 		/** a cut line / cut point dataset was drawn (and the 1D group created with a line) */
 		oncreated?: (r: { dataset: string; pointer: string; group: string | null }) => void;
+		/** a shortcut made (or found) a dataset and the plot on it */
+		onshortcut?: (r: { pointer: string; group: string | null }) => void;
 		/** workbench: draw tools and Save as plot group */
 		tools?: boolean;
 		/** an entity was selected in the picture (the model tree follows) */
@@ -135,7 +142,7 @@
 		/** px kept free above the field on phones (Play headline overlay) */
 		padTop?: number;
 		/** height of the toolbar (it wraps), px */
-		topH?: number;
+		topH?: number; /** the toolbar and, below it, the bar of a running animation */ headH?: number;
 		/** contour pair at a probe value times (1 -/+ rel), e.g. the 1 % uniformity region of a coil (play/heroes.ts BAND) */
 		band?: { probe: string; field: string; rel: number; tip: string } | null;
 		/** symmetry mirroring of a 2D view (play/heroes.ts MIRROR): planes and field parity; display only */
@@ -209,7 +216,7 @@
 	let ext = $state.raw<{ mesh: unknown; on: Uint8Array | null; view: Omit<SceneRequest, 'on'> | null; pos: Float32Array; node: Int32Array; pair: Int32Array; nrm: Float32Array; cell: Int32Array; edges: Int32Array; features: Int32Array; c0: [number, number, number] } | null>(null);
 	/** revolved view: cut away a quarter and show the meridional section planes (DevLog-015) */
 	let cutaway = $state(true);
-	/** revolved view of an (r, z) result, chosen on the plot */
+	/** Play: the shown (r, z) result as a revolved body, in this view only */
 	let revUser = $state(false);
 	let cuts = $state.raw<Drawable[]>([]);
 	let d1 = $state.raw<RefinedDisplay | null>(null);
@@ -236,9 +243,17 @@
 	/** type of the group's dataset: only a solution dataset is drawn here (joins, mirrors, cut planes: stages R4 / R5) */
 	const datasets = $derived(resultsOf(s.model.data).datasets);
 	/** array dataset of the group: its solution is drawn, repeated (gfx/cells.ts) */
-	const gArray = $derived(g2 ? (datasets.find((d) => d.id === g2.data && d.type === 'array') ?? null) : null);
+	const gArray = $derived(g2 ? (datasets.find((d) => d.id === g2.data && d.type === 'array' && !derivedSet(s.model.data, d as never)) ?? null) : null);
 	const gData = $derived(gArray ? String(gArray.data) : g2?.data);
 	const gDsType = $derived(g2 ? (datasets.find((d) => d.id === gData)?.type ?? null) : null);
+	/** the group's dataset is a cut plane or a mirrored, revolved or chained body: drawn from its own points (DatasetView) */
+	const aG = $derived.by((): { data: unknown; g: PlotGroup; base: PlotItem } | null => { if (turnView) return turnView; const d = g2 && mode === 'results' && s.solution && !gOther ? datasets.find((x) => x.id === g2.data) : null; return d && g2 && gBase && derivedSet(s.model.data, d as never) ? { data: s.model.data, g: g2, base: gBase } : null; });
+	const alt = $derived(!!aG);
+	const altShape = $derived(aG ? datasetShape(aG.data, aG.g.data) : null);
+	const alt3 = $derived(altShape?.dim === 3);
+	/** what the picture of such a dataset says about itself */
+	let aCb = $state.raw<{ min: number; max: number; label: string; unit: string; cm: ColormapName; scale: ScaleMode; note: string; levels: number[] } | null>(null), aMap = $state.raw<ReturnType<typeof mapping> | null>(null), aUnit = $state(''), aNat = $state.raw<{ lo: number; hi: number } | null>(null);
+	let aMoves = $state(false), aReady = $state(''), aInfo = $state.raw<string[]>([]), aErrs = $state.raw<string[]>([]), aAuto = $state(0), aDisp = $state(false), aStill = $state<number | null>(null);
 	/** the group as its solution dataset has it (overlays are evaluated on the solved cell) */
 	const gFlat = $derived(g2 && gArray ? { ...g2, data: String(gData), items: g2.items.map((i) => (i.data === g2.data ? { ...i, data: String(gData) } : i)) } : g2);
 	const gItems = $derived(enabledItems(g2));
@@ -322,15 +337,13 @@
 	// results of an axisymmetric mode solver drawn in 3D: E_rphiz revolved with its azimuthal order m (display only)
 	// stable across remeshes during a drag (the canvas must not switch between 2D and 3D: a new WebGL context each time)
 	const revMode = $derived(revolve && !!s.mesh?.axisym && mode === 'results' && !!s.solution && s.solution.fields.some((f) => f.name === 'E_rphiz' && f.space === 'H1P1' && f.components === 3));
-	/** why the shown (r, z) field is not turned about the axis ('' = it can be; null: not an (r, z) model) */
-	const revNo = $derived.by((): string | null => (revMode || !s.mesh?.axisym ? null : !field ? 'Nothing is drawn to turn about the axis' : drawable ? '' : 'The field is stored on element edges: choose one with values at nodes or cells'));
-	const rev = $derived.by(() => revMode || (revUser && !!s.mesh?.axisym && mode === 'results' && !!s.solution && !revNo));
+	const rev = $derived(revMode);
 	const is3d = $derived((!!mesh && mesh.dim === 3) || rev);
 	/** the solution is drawn only on the mesh it was computed on */
 	const sol = $derived(s.solution && mesh && s.solution.meshHash === mesh.hash ? s.solution : null);
 	const stale = $derived(!!sol && s.staleSolution);
 	/** the model text does not validate (audit S1): its reasons, params in "name = value unit outside range" form */
-	const invalid = $derived(s.model.parsed && !s.model.parsed.ok ? friendlyIssues(s.model.parsed.issues, (s.model.data as { params?: Record<string, { unit?: string }> } | null)?.params) : []);
+	const invalid = $derived(s.model.parsed && !s.model.parsed.ok ? friendlyIssues(s.blocking(mode !== 'results'), (s.model.data as { params?: Record<string, { unit?: string }> } | null)?.params) : []);
 	const coarse = $derived(!!sol && !stale && s.solutionCoarse);
 	const domains = $derived(mesh?.entities.domains ?? []);
 	const hiSet = $derived(new Set(highlight));
@@ -435,6 +448,8 @@
 	/** the shown field has steps, but not the asked one: said in words, and nothing is drawn */
 	const stepErr = $derived(sol && mode === 'results' && (!g2 || (gRef && gDsType === 'solution')) ? gAsk.error ?? picked.missing : '');
 	const ownSteps = $derived(stepsIn(shownList));
+	/** first physics of the solved study */
+	const firstPhysics = $derived(String(physicsOf(s.model.data, s.solvedStudy)[0]?.id ?? ''));
 	/** physics of the shown values: of the field, of the names in a group's expression, or of a study of one physics */
 	const shownPhysics = $derived.by((): string[] => {
 		if (!field) return [];
@@ -502,7 +517,7 @@
 	};
 	const solNorm = $derived(((sol as unknown as { normalization?: string } | null)?.normalization) ?? '');
 	/** display affine: spec unit, or normalization to max |.| = 1 for eigenmodes (audit S4) */
-	const disp = $derived.by(() => {
+	const ownDisp = $derived.by(() => {
 		if (field && eigen) {
 			const mx = largest(field.data.length / field.components, (i) => scalarAt(field, i, field.components > 1 ? comp : 0));
 			return { a: mx > 0 ? 1 / mx : 1, b: 0, unit: '', note: !(mx > 0) ? '' : `normalized eigenmode: max |${field.name}| = 1 (the amplitude of an eigenmode is arbitrary)${solNorm ? `. Solver normalization: ${solNorm}` : ''}` };
@@ -512,12 +527,14 @@
 		const u = resultUnits(resultsSpec).find((r) => exprIs(r.expr, field ? keyOf(field) : undefined))?.unit ?? field?.unit;
 		return { ...displayScale(u), note: '' };
 	});
+	const disp = $derived(alt ? { a: 1, b: 0, unit: aUnit, note: '' } : ownDisp);
+
 	const lu = $derived(lengthUnit(m2 && focus && !frameAll ? Math.max(focus[2] - focus[0], focus[3] - focus[1]) : m2 ? Math.max(m2.bbox[2] - m2.bbox[0], m2.bbox[3] - m2.bbox[1]) : mesh ? bbox3(mesh.nodes).diag : 1));
 
 	/** colour mapping from a value range: diverging when both signs carry >= 5 % of it */
 	/** manual colour range of the group's base item, in the display unit (null when not manual or unresolved) */
 	/** SI -> the unit of the drawn values (expression values arrive in the item's unit; field values are SI, scaled by disp) */
-	const valueScale = $derived(g2 && !gRef && gNodal ? displayScale(gNodal.unit || undefined) : disp);
+	const valueScale = $derived(alt ? displayScale(aUnit || undefined) : g2 && !gRef && gNodal ? displayScale(gNodal.unit || undefined) : disp);
 	const manualRange = $derived.by(() => {
 		const mr = gv?.manual;
 		if (!mr) return null;
@@ -569,6 +586,8 @@
 			const has = new Set(resolveEntityIds(mesh.entities, 'domains', sel as string[]).indices);
 			for (let i = 0; i < on.length; i++) if (!has.has(i)) on[i] = 0;
 		}
+		// a stress has no value in absorbing layers
+		if (valueOn) for (let c = 0; c < valueOn.length; c++) if (!valueOn[c]) on[mesh.cells.domain[c]!] = 0;
 		return on.includes(0) && on.includes(1) ? on : null;
 	});
 	/** colour-range box: the region of interest unless the view frames the whole model */
@@ -576,13 +595,13 @@
 	/** refined-lattice level, lowered on large meshes (nested accuracy levels) to keep the display near 3e5 sub-triangles */
 	// (audit S2: about 3e5 sub-triangles; a finer nested level needs fewer sub-triangles per element for the same look)
 	const lv = $derived(m2 ? Math.max(1, Math.min(level, Math.floor(Math.sqrt(3e5 / Math.max(1, m2.nT))))) : level);
-	const fkey = $derived(field && m2 ? `${m2.nT}:${sol?.run.startedAt}:${keyOf(field)}:${field.step ?? 0}:${comp}:${lv}:${rule}:${disp.a}:${rangeBox?.join(',')}:${rawField}:${solvedOn?.join('') ?? ''}:${gNodal?.key ?? ''}:${pair ? (cxLat ? `cx:${part}` : `${part}`) : ''}` : '');
+	const fkey = $derived(field && m2 ? `${m2.nT}:${sol?.run.startedAt}:${keyOf(field)}:${field.step ?? 0}:${comp}:${lv}:${rule}:${ownDisp.a}:${rangeBox?.join(',')}:${rawField}:${solvedOn?.join('') ?? ''}:${gNodal?.key ?? ''}:${pair ? (cxLat ? `cx:${part}` : `${part}`) : ''}` : '');
 	$effect(() => {
 		const f = field, m = m2, key = fkey;
 		if (!f || !m || mode !== 'results' || !drawable) return;
 		const r = f.space === 'DG0' && rawField ? 1 : lv;
 		// plain copies: $state proxies cannot be posted to a worker
-		const a = disp.a, b = disp.b, c = f.components > 1 ? comp : 0, rl = rule, fc: [number, number, number, number] | null = rangeBox ? [rangeBox[0], rangeBox[1], rangeBox[2], rangeBox[3]] : null;
+		const a = ownDisp.a, b = ownDisp.b, c = f.components > 1 ? comp : 0, rl = rule, fc: [number, number, number, number] | null = rangeBox ? [rangeBox[0], rangeBox[1], rangeBox[2], rangeBox[3]] : null;
 		const P = pair, pt = part, on = solvedOn;
 		if (cxLat && P) {
 			// |u|, arg u, Re(u e^(j phi)): the exact Re and Im values at the lattice points, interpolated linearly and combined
@@ -881,7 +900,62 @@
 		if (!gd?.seg) return [];
 		return [{ id: 'cl:from', x: gd.seg[0], y: gd.seg[1], tip: `drag: ${gd.id} start (one operation per drag)` }, { id: 'cl:to', x: gd.seg[2], y: gd.seg[3], tip: `drag: ${gd.id} end (one operation per drag)` }];
 	});
-	const pctx = (): PlotCtx => ({ data: s.model.data, mesh: s.mesh, sol: s.solution, study: s.solvedStudy });
+	const pctx = (): PlotCtx => ({ data: s.model.data, mesh: s.mesh, sol: s.solution, study: s.solvedStudy, params: s.activeParams ?? null });
+	/** Play writes nothing into the model: the same revolution of a copy of it */
+	const turnView = $derived.by((): { data: unknown; g: PlotGroup; base: PlotItem } | null => {
+		if (tools || !revUser || revMode || g2 || mode !== 'results' || !sol || shortcutNo(pctx(), 'revolve')) return null;
+		const now = quickNow(scaleUser === 'log'), r = now && shortcutPatch(pctx(), 'revolve', null, now);
+		if (!r || 'error' in r) return null;
+		const data = applyPatch(s.model.data, r.patch).doc, g = plotGroup(data, r.group), base = g && enabledItems(g).find((i) => i.type === 'surface');
+		return g && base ? { data, g, base } : null;
+	});
+	/** setups that go together (results/shortcuts.ts): why the model has none, and whether the shown plot is on such a dataset */
+	const turnNo = $derived(shortcutNo(pctx(), 'revolve')), bodyNo = $derived(shortcutNo(pctx(), 'mirror'));
+	const turnOn = $derived(!!turnView || (mode === 'results' && !!shortcutOn(pctx(), 'revolve', g2?.id ?? null))), bodyOn = $derived(mode === 'results' && !!shortcutOn(pctx(), 'mirror', g2?.id ?? null));
+	const press = (id: 'revolve' | 'mirror', on: boolean) => { if (!tools) revUser = !revUser; else void (on ? shortcutOff() : shortcut(id)); };
+	let shortFault = $state.raw<{ of: string; text: string } | null>(null);
+	const shortErr = $derived(shortFault && shortFault.of === (g2?.id ?? '') ? [shortFault.text] : []);
+	/** what the shortcuts wrote in this session: switching one off takes it away again (after a reload everything stays) */
+	let made: { model: unknown; list: Made[] } = { model: null, list: [] };
+	const madeHere = () => (made.model === s.model ? made.list : []);
+	async function shortcut(id: ShortcutId, more?: (r: { pointer: string }) => Array<{ op: 'add' | 'replace'; path: string; value: unknown }>) {
+		const from = g2?.id ?? null, quick = quickNow(logNow());
+		let r = null as ReturnType<typeof shortcutPatch> | null, before: unknown;
+		// built from the model as the edit before it left it
+		const op = await s.model.edit((d) => {
+			before = d;
+			r = shortcutPatch({ ...pctx(), data: d }, id, from, quick);
+			return 'error' in r ? null : [...r.patch, ...(more?.(r) ?? [])];
+		}, () => `${SHORTCUTS[id].label}: dataset ${r && 'dataset' in r ? r.dataset : ''}`);
+		const done = r as ReturnType<typeof shortcutPatch> | null;
+		if (!done) return;
+		shortFault = 'error' in done ? { of: from ?? '', text: `${SHORTCUTS[id].label}: ${done.error}` } : null;
+		if ('error' in done) return;
+		if (op) {
+			const now = madeBy(before, s.model.data, from);
+			made = { model: s.model, list: [...madeHere().filter((m) => !now.some((n) => n.id === m.id)), ...now] };
+		}
+		arrUser = null;
+		onshortcut?.({ pointer: done.pointer, group: done.group });
+	}
+	async function shortcutOff() {
+		if (!g2) return;
+		const g = g2.id, r = shortcutOffPatch(pctx(), g, madeHere());
+		shortFault = null;
+		// the view leaves the plot first when it goes
+		if (r.group !== g) onplot?.(r.group);
+		if (r.patch.length) await s.model.apply(r.patch, r.removed.length ? `remove ${r.removed.join(', ')}` : `plot ${g} on the solution`);
+	}
+	/** copies on the plot: in the workbench the array dataset of the model; elsewhere, and on geometry and mesh, this view only */
+	function setArray(v: { on: boolean; counts: number[]; phase: ArrayPhase }) {
+		const node = arrNode, at = node ? datasets.indexOf(node) : -1;
+		if (!tools || mode !== 'results' || (!v.on && !g2)) { arrUser = v; return; }
+		if (!v.on) { arrUser = null; if (shortcutOn(pctx(), 'array', g2?.id ?? null)) void shortcutOff(); return; }
+		const set = (ptr: string, has: O1) => [{ op: 'replace' as const, path: `${ptr}/copies`, value: v.counts }, ...(v.phase === 'stated' || (has.phase ?? 'floquet') === v.phase ? [] : [{ op: 'add' as const, path: `${ptr}/phase`, value: v.phase }])];
+		if (node && (arrModel || !g2)) { arrUser = null; if (arrAsk) void s.model.apply(set(`/results/datasets/${at}`, node as O1), `copies of ${node.id}`); return; }
+		void shortcut('array', arrUser ? (r) => set(r.pointer, {}) : undefined);
+	}
+	type O1 = { phase?: unknown };
 	let dragT = 0;
 	function handle(id: string, x: number, y: number, phase: 'move' | 'end') {
 		if (!id.startsWith('cl:')) { onhandle?.(id, x, y, phase); return; }
@@ -905,7 +979,7 @@
 	const shownExpr = $derived.by(() => {
 		if (g2) return typeof gBase?.expr === 'string' ? gBase.expr : null;
 		if (!field || eigen || !exprName) return null;
-		const ph = field.physics ?? shownPhysics[0] ?? physIds[0] ?? '';
+		const ph = field.physics ?? shownPhysics[0] ?? firstPhysics ?? '';
 		return componentExpr(ph, exprName, field.components > 1 ? comp : -1, field.components, !!mesh?.axisym);
 	});
 	/** solution field name of the shown quantity (complex parts: Re, Im and |.| are fields; phase and Re(u e^(j phi)) are not) */
@@ -918,12 +992,16 @@
 		const op = await s.model.apply(r.patch, t === 'line' ? `draw cut line ${r.id}` : `click cut point ${r.id}`);
 		if (op) oncreated?.({ dataset: r.id, pointer: r.pointer, group: (r as { group?: string | null }).group ?? null });
 	}
+	/** toolbar state as a plot; a phase or an instant has no expression of its own: the real part stands for it */
+	const logNow = () => scaleUser === 'log' && !!map?.logOk;
+	const quickNow = (log: boolean): QuickView | null => (!field || g2 ? null : {
+			physics: field.physics ?? shownPhysics[0] ?? firstPhysics, field: exprName ?? pair!.re.name, comp, components: field.components, axisym: !!mesh?.axisym, step: field.step ?? step, nSteps,
+			unit: eigen ? '' : ownDisp.unit, rule, log, colormap: cmUser, contours, levels: 14, wire: wireUser
+	});
 	async function saveQuick() {
-		if (!field || g2 || !exprName) return;
-		const q = quickViewPatch(pctx(), {
-			field: exprName, comp, components: field.components, axisym: !!mesh?.axisym, step: field.step ?? step, nSteps,
-			unit: eigen ? '' : disp.unit, rule, log: scaleUser === 'log' && !!map?.logOk, colormap: cmUser, contours, levels: 14, wire: wireUser
-		});
+		const now = quickNow(logNow());
+		if (!now || !exprName) return;
+		const q = quickViewPatch(pctx(), now);
 		if (!q) return;
 		const op = await s.model.apply(q.patch, `save quick view as plot group ${q.id}`);
 		if (op) onplot?.(q.id);
@@ -949,15 +1027,14 @@
 
 	// ---------------------------------------------------------------- 3D
 	// surface of revolution, built in the post worker (audit S2); used only with the mesh it was built from
-	/** the cells with values, as in the plane; a mode with an azimuthal order is drawn on the whole body */
-	const revOn = $derived(field?.name === 'E_rphiz' ? null : valueOn);
-	let revBuilt = $state.raw<{ mesh: unknown; cut: boolean; on: Uint8Array | null; surf: RevolvedSurface } | null>(null);
+	let revBuilt = $state.raw<{ mesh: unknown; cut: boolean; surf: RevolvedSurface } | null>(null);
 	$effect(() => {
-		const m = mesh, cut = cutaway, on = revOn;
+		const m = mesh, cut = cutaway;
 		if (!rev || !m) return;
-		void s.post.call<'revolve'>({ type: 'revolve', nPhi: 64, cut: cut ? [0, 1.5 * Math.PI] : null, on }).then((r) => { if (s.mesh === m && revOn === on) revBuilt = { mesh: m, cut, on, surf: r }; });
+		void s.post.call<'revolve'>({ type: 'revolve', nPhi: 64, cut: cut ? [0, 1.5 * Math.PI] : null }).then((r) => { if (s.mesh === m) revBuilt = { mesh: m, cut, surf: r }; });
 	});
-	const revSurf = $derived(rev && revBuilt && revBuilt.mesh === mesh && revBuilt.on === revOn ? revBuilt.surf : null);
+	$effect(() => { if (alt3 && !Canvas3D) void import('./Canvas3D.svelte').then((mod) => (Canvas3D = mod.default)); });
+	const revSurf = $derived(rev && revBuilt && revBuilt.mesh === mesh ? revBuilt.surf : null);
 	$effect(() => {
 		if (rev && !Canvas3D) void import('./Canvas3D.svelte').then((mod) => (Canvas3D = mod.default));
 		if (!is3d || !mesh || mesh.dim !== 3) { ext = null; return; }
@@ -1031,7 +1108,7 @@
 		if (seqSpan && seqOn && animFixed && seqSpan.scale > 0) return seqSpan.scale;
 		return foldLimit(motionScale(mesh, cellsOf(motion.re), motion.re.data, motion.im?.data ?? null, 3), () => vectorPeak(motion!.re.data, motion!.im?.data ?? null, 3));
 	});
-	const deformOn = $derived(deformPick && deformPick.of === (g2?.id ?? '') ? deformPick.on : drawnDeformed(motion?.field ?? null, field, g2 ? !!gv?.deform : null));
+	const deformOn = $derived(deformPick && deformPick.of === (g2?.id ?? '') ? deformPick.on : aG ? enabledItems(aG.g).some((i) => i.type === 'deformation') || (!g2 && /^norm?u$/i.test(field?.name.replace(/_(re|im|abs)$/, '') ?? '')) : drawnDeformed(motion?.field ?? null, field, g2 ? !!gv?.deform : null));
 	const deform = $derived(dispField && deformOn ? (deformUser ?? (typeof gv?.deform?.scale === 'number' && gv.deform.scale > 0 ? gv.deform.scale : autoScale)) : 0);
 	function pct(a: Float32Array): { lo: number; hi: number } {
 		const st = Math.max(1, Math.floor(a.length / 40000)), x: number[] = [];
@@ -1044,13 +1121,6 @@
 		if (revSurf) {
 			// field and surface must come from the same mesh; otherwise keep the last view (shown3d)
 			if (!sol || !field) return null;
-			if (field.name !== 'E_rphiz') {
-				const val = atVerts(field, field.components > 1 ? comp : 0, disp.a, disp.b)!;
-				let { lo, hi } = rule === 'robust' ? pct(val) : span(val);
-				({ lo, hi } = liveRange(lo, hi));
-				const mp = mapping(lo, hi);
-				return { surface: { pos: revSurf.pos, val, disp: null, nrm: revSurf.nrm } as Drawable, region: false, map: mp, range: mp.range, edges: revSurf.rings, ed: null, edIm: null, nat: { lo, hi }, cb: { ...mp.range, label: label3(), unit: disp.unit, cm: mp.cm, scale: mp.scale, note: [disp.note, wave3 ? waveNote : ''].filter(Boolean).join('. ') } };
-			}
 			const val = revolvedValues(field.data, azimuthal, comp, revSurf, 1, field.space === 'H1P1');
 			let mx = 0;
 			for (const v of val) mx = Math.max(mx, Math.abs(v));
@@ -1104,10 +1174,6 @@
 	function atVerts(f: FieldData, c: number, a: number, b: number): Float32Array | null {
 		const X = revSurf ?? ext;
 		if (!X) return null;
-		if (revSurf && m2 && f.name !== 'E_rphiz') {
-			const v = f.space === 'DG0' ? f.data : f.elementNodal ? withPerDomain(m2, postField(f)).perCell : null;
-			if (v) return revolvedByCell(v, revSurf, { npe: m2.npe, components: f.components, comp: c, cellwise: f.space === 'DG0', p1: f.space === 'H1P1', a, b });
-		}
 		const nv = X.node.length, val = new Float32Array(nv), nn = f.data.length / f.components, cell = revSurf ? null : ext!.cell;
 		for (let i = 0; i < nv; i++) {
 			// mid-edge vertices: the nodal value when the field has one there (P2), else the edge mean (P1)
@@ -1444,7 +1510,7 @@
 	});
 
 	// ---------------------------------------------------------------- array of the periodic cell (gfx/cells.ts)
-	const periods = $derived.by(() => (mesh && ((s.model.data as { physics?: Array<{ bcs?: Array<{ type?: unknown }> }> } | null)?.physics ?? []).some((p) => p?.bcs?.some?.((b) => b?.type === 'periodic')) ? cellPeriods(s.model.data, mesh) : []));
+	const periods = $derived.by(() => (mesh && isPeriodic(s.model.data, s.solvedStudy) ? cellPeriods(s.model.data, mesh) : []));
 	/** SI vector of a model value (params resolved), or null */
 	const siVector = (v: unknown): number[] | null => {
 		try {
@@ -1454,8 +1520,9 @@
 		} catch { return null; }
 	};
 	/** array dataset that applies: of the drawn group, else (quick view) of the first plot that reads one */
+	const arrNode = $derived.by(() => (g2 ? (datasets.find((x) => x.id === g2.data && x.type === 'array') ?? null) : (datasets.find((x) => x.type === 'array' && x.enabled !== false && !derivedSet(s.model.data, x as never) && resultsOf(s.model.data).plots.some((p) => p.data === x.id && p.enabled !== false)) ?? null)));
 	const arrModel = $derived.by(() => {
-		const d = gArray ?? (g2 ? null : (datasets.find((x) => x.type === 'array' && x.enabled !== false && resultsOf(s.model.data).plots.some((p) => p.data === x.id && p.enabled !== false)) ?? null));
+		const d = arrNode;
 		if (!d) return null;
 		const off = Array.isArray(d.offsets) ? d.offsets.map(siVector) : null, k = d.phase !== undefined && typeof d.phase !== 'string' ? siVector(d.phase) : null;
 		return { copies: Array.isArray(d.copies) ? d.copies.map(Number) : [], phase: (k ? 'stated' : d.phase === 'off' ? 'off' : 'floquet') as ArrayPhase, k, offsets: off?.every((x) => x) ? (off as number[][]) : null };
@@ -1465,7 +1532,10 @@
 	// the mesh view opens on the one cell that is meshed; copies there only when asked for on the plot
 	const arrAsk = $derived(!dirs || (arrUser ? !arrUser.on : !arrModel || mode === 'mesh') ? null : { copies: arrUser?.counts ?? arrModel!.copies, phase: arrUser?.phase ?? arrModel!.phase, k: arrModel?.k ?? null, offsets: arrModel?.offsets ?? null });
 	const arrBuilt = $derived.by((): Cells | { error: string } | null => {
-		if (!arrAsk || !mesh || rev) return null;
+		if (!arrAsk || !mesh || rev || alt) return null;
+		// copies that overlap on this mesh are listed under Messages and not drawn
+		const no = arrNode && arrAsk.offsets ? s.issues.find((i) => i.code === 'dataset_mesh' && i.pointer === `/results/datasets/${datasets.indexOf(arrNode)}`) : undefined;
+		if (no) return { error: no.message };
 		const res = mode === 'results' && sol && field && drawable;
 		return arrayCells(arrAsk, periods, mesh, res ? sol : null, res ? field : null, res ? wv : null);
 	});
@@ -1481,10 +1551,10 @@
 	/** still value of the part Re(u e^(j phi)) chosen by hand */
 	const hold = $derived(live ?? (part === 'inst' && pair && !g2 ? { phase } : null));
 	const waveOn = $derived(!!wv && (!!live || (!!cells?.phased && isComplex(wv))));
-	const wkey = $derived(waveOn && wv && m2 ? `${m2.nT}:${sol?.run.startedAt}:${s.datasetKey}:${wv.parts.map((p) => `${keyOf(p.re)}.${p.k}`).join(',')}:${wv.parts[0]!.re.step ?? 0}:${lv}:${disp.a}:${rawField}` : '');
+	const wkey = $derived(waveOn && wv && m2 ? `${m2.nT}:${sol?.run.startedAt}:${s.datasetKey}:${wv.parts.map((p) => `${keyOf(p.re)}.${p.k}`).join(',')}:${wv.parts[0]!.re.step ?? 0}:${lv}:${ownDisp.a}:${rawField}` : '');
 	let wlat = $state.raw<{ key: string; re: Float32Array; im: Float32Array | null; nc: number; peaks: Map<string, number> } | null>(null);
 	$effect(() => {
-		const w = wv, m = m2, key = wkey, r = lv, a = disp.a, sm = !rawField;
+		const w = wv, m = m2, key = wkey, r = lv, a = ownDisp.a, sm = !rawField;
 		if (!key || !w || !m || wlat?.key === key) return;
 		const one = (f: FieldData, k: number) => s.post.call<'lattice'>({ type: 'lattice', field: postField(f), comp: k, r, a, b: 0, psi: false, rule: 'full', focus: null, smooth: sm && f.space === 'DG0' }).then((x) => x.values);
 		void Promise.all(w.parts.map((p) => Promise.all([one(p.re, p.k), p.im ? one(p.im, p.k) : null]))).then((x) => {
@@ -1573,12 +1643,12 @@
 	});
 	const seqList = $derived.by((): Array<AnimKind & { frames: SeqFrame[] }> => {
 		const out: Array<AnimKind & { frames: SeqFrame[] }> = [];
-		if (!sol || !field || !drawable || mode !== 'results') return out;
+		if (!sol || mode !== 'results' || (!alt && (!field || !drawable))) return out;
 		const st = sol.steps, bs = wave?.bands?.fieldSteps, all = g2 && !gRef ? (st ? Array.from(st.values, (_, i) => i) : []) : ownSteps;
 		if (st && all.length > 1) {
 			const what = st.kind === 'time' ? 'times' : st.kind === 'freq' ? 'frequencies' : bs && new Set(bs.map((x) => x.k)).size > 1 ? 'wave vectors and modes' : 'modes';
 			out.push({ id: 'steps', label: `Solved ${what}`, tip: `Shows the solved ${what} one after the other`, frames: all.map((i) => ({ label: stepLabel(i), step: i })) });
-			const here = bs?.find((x) => x.step === (field.step ?? step)), own = here ? bs!.filter((x) => x.band === here.band && all.includes(x.step)) : [];
+			const here = bs?.find((x) => x.step === (field?.step ?? (typeof reqStep === 'number' ? reqStep : step))), own = here ? bs!.filter((x) => x.band === here.band && all.includes(x.step)) : [];
 			if (own.length > 1) out.push({ id: 'branch', label: `Band ${here!.band + 1} over k`, tip: 'The stored wave vectors of one band; the phase of the copies follows the wave vector', frames: own.map((x) => ({ label: x.label, step: x.step })) });
 		}
 		const sw = s.sweep, at = sw && s.active >= 0 ? sw.points[s.active] : null;
@@ -1589,9 +1659,10 @@
 		return out;
 	});
 	const kinds = $derived.by((): AnimKind[] => [
-		...(drawable && mode === 'results' && (wv && (isComplex(wv) || eigen)) ? [{ id: 'harmonic', label: 'One period', tip: 'Re(u e^(jφ)) over one period, φ = ωt: the field, arrows and the deformed shape move together', frames: null }] : []),
+		...(alt && aMoves ? [{ id: 'harmonic', label: 'One period', tip: 'Re(u e^(jφ)) over one period, φ = ωt: the field and the deformed shape move together', frames: null }] : []),
+		...(drawable && !alt && mode === 'results' && (wv && (isComplex(wv) || eigen)) ? [{ id: 'harmonic', label: 'One period', tip: 'Re(u e^(jφ)) over one period, φ = ωt: the field, arrows and the deformed shape move together', frames: null }] : []),
 		...seqList,
-		...(linearLoad ? [{ id: 'load', label: 'Load', tip: 'All loads of the static solution together from zero to their full value and back (the solution is proportional to them)', frames: null }] : [])
+		...(linearLoad && !alt ? [{ id: 'load', label: 'Load', tip: 'All loads of the static solution together from zero to their full value and back (the solution is proportional to them)', frames: null }] : [])
 	]);
 	/** what runs; kept while the next solution of a sequence loads and nothing can be offered for a moment */
 	let kindWas: AnimKind | null = null;
@@ -1600,6 +1671,7 @@
 	const seqFrames = $derived((animKind?.frames ?? []) as SeqFrame[]);
 	/** the drawing shows what was asked for */
 	const settled = $derived.by(() => {
+		if (alt) return s.pointLoading < 0 && !!aReady;
 		if (!sol || !field || !drawable || s.pointLoading >= 0 || stepErr) return false;
 		if (g2 && !gRef && gNodal?.key !== gKey) return false;
 		if (!m2 || rev) return !!view3d;
@@ -1636,9 +1708,9 @@
 			for (let i = 0; i < seqFrames.length; i++) {
 				reading = i + 1;
 				if (!(await showFrame(i, tok))) { if (tok === seqTok) reading = -1; return; }
-				const n = m2 && !rev ? view2d.nat : view3d?.nat;
+				const n = alt ? aNat : m2 && !rev ? view2d.nat : view3d?.nat;
 				if (n) { lo = Math.min(lo, n.lo); hi = Math.max(hi, n.hi); }
-				const b = ownBox, sc = m2 && !rev ? dfmScale : autoScale;
+				const b = alt ? null : ownBox, sc = alt ? aAuto : m2 && !rev ? dfmScale : autoScale;
 				if (b) box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b;
 				if (sc > 0) scale = Math.min(scale, sc);
 			}
@@ -1661,8 +1733,10 @@
 		if (!animKind) { playing = false; return; }
 		if (!animOn) {
 			stepHome = step; pointHome = s.active;
-			// the movement goes on from the still picture, which shows the phase of the largest motion
-			if (g2 && animKind.id === 'harmonic' && motion?.im && motion.phase !== null) phase = (motion.phase - (wv?.phase0 ?? 0) + 2 * Math.PI) % (2 * Math.PI);
+			// the movement goes on from the still picture: a driven solid at the phase of the largest motion, any other plot and
+			// every real mode at phase 0, not where the previous animation ended; a complex field without a plot keeps its phase
+			const still = alt ? (aStill ?? 0) : g2 && motion?.im && motion.phase !== null ? motion.phase - (wv?.phase0 ?? 0) : g2 || !isComplex(wv) ? 0 : null;
+			if (animKind.id === 'harmonic' && still !== null) phase = (still + 2 * Math.PI) % (2 * Math.PI);
 		}
 		animOn = true;
 		if (pair && !g2 && part !== 'inst' && animKind.id === 'harmonic') part = 'inst';
@@ -1688,7 +1762,7 @@
 		let rec: InstanceType<typeof import('./gif-record').GifRecorder> | null = null;
 		try {
 			const { GifRecorder } = await import('./gif-record');
-			rec = new GifRecorder(gfxEl, is3d ? 0 : Math.max(0, headH));
+			rec = new GifRecorder(gfxEl, (alt ? alt3 : is3d) ? 0 : Math.max(0, head));
 			for (let i = 0; i < n; i++) {
 				let label = '';
 				if (seq) { const f = all[Math.floor((i * all.length) / n)]!; if (!(await showFrame(f, tok))) return; label = seqFrames[f]?.label ?? ''; }
@@ -1850,34 +1924,44 @@
 
 	/** what the toolbar says about its controls (GfxToolbar.svelte) */
 	const hasRoi = $derived.by(() => !!m2 && !rev && !!focus && !!fullBox && (focus[2] - focus[0] < 0.9 * (fullBox[2] - fullBox[0]) || focus[3] - focus[1] < 0.9 * (fullBox[3] - fullBox[1])));
-	const mirrorNo = $derived(!mesh ? 'no mesh' : rev ? 'not on a revolved body' : !m2 ? '2D only' : !mirror ? 'not set up for this model' : mode === 'mesh' ? 'not on the mesh' : mirrorOn && !mirrored ? 'this field has no stated parity' : '');
+	/** why what works on the solved body alone does nothing here */
+	const other = $derived(!alt ? '' : altShape?.revolved && altShape.kind === 'domain' ? 'not on a revolved body' : 'only on the solved body');
+	const mirrorNo = $derived.by((): string => {
+		if (!mesh) return 'no mesh';
+		// halves drawn beside the solved one, set up for this model in Play and for a few library models
+		if (mirror) return other || (rev ? 'not on a revolved body' : !m2 ? '2D only' : mode === 'mesh' ? 'not on the mesh' : mirrorOn && !mirrored ? 'this field has no stated parity' : '');
+		// a mirror dataset of the model
+		return bodyOn ? '' : rev ? 'not on a revolved body' : bodyNo || (!tools ? 'workbench only' : mode !== 'results' ? 'results only' : !sol ? 'not computed' : '');
+	});
 	const plots = $derived(resultsOf(s.model.data).plots.filter((p) => p.type === 'plot2d' || p.type === 'plot3d').map((p) => ({ id: p.id, label: typeof p.label === 'string' && p.label ? p.label : p.id })));
 	const lines = $derived(fluxField ? { name: 'Heat flux lines', help: `Heat flux lines: tangent to q = -k grad T, traced from the boundary where heat enters, seeded at equal inflow, so each line carries the same heat; arrows point downstream${flux ? `. ${flux.n} lines` : ''}.` } : aphi ? { name: 'Magnetic field lines', help: 'Magnetic field lines: contours of the flux function r A_phi at equal flux steps; they are denser where |B| is larger.' } : null);
 	/** the full account of a control, behind the "i" of its box */
 	const rawHelp = $derived(is3d && !rev ? 'Raw values: linear between the 6 nodes of each face of a tet10 element (4 triangles). Off: the quadratic basis of the face is evaluated in every pixel. The colour range is taken over the values at the nodes.' : `Raw values: values per cell flat, values at nodes linear between the points. Off: the basis of the element is evaluated in every pixel${field?.space === 'DG0' ? '; values per cell are recovered to the corners of the elements (area-weighted mean within each body)' : ''}.`);
 	const bandNo = $derived(!band ? 'none' : !m2 || rev || g2 || mode !== 'results' || !drawable || field?.name !== band.field || !probePts.some((q) => q.id === band.probe) ? 'not for this field' : '');
-	const rawNo = $derived(m2 && !rev ? '' : is3d && !rev && mesh?.cells.type === 'tet10' ? '' : 'linear elements');
+	const rawNo = $derived(other ? other : m2 && !rev ? '' : is3d && !rev && mesh?.cells.type === 'tet10' ? '' : 'linear elements');
 	/** curves of a driven or a band solve stand beside the picture, not on it */
 	const insetOn = $derived(mode === 'results' && !!wave && inset !== 'none' && !stale);
 	/** px of the pane below which two or three lines of toolbar would leave no picture */
 	const LOW = 260;
 	let paneW = $state(0), paneH = $state(0), animH = $state(0);
 	/** height of what stands at the top: the toolbar, and the bar of the animation 3 px below it */
-	const headH = $derived(topH + (animOn && animKind && mode === 'results' ? animH + 3 : 0));
+	const head = $derived(topH + (animOn && animKind && mode === 'results' ? animH + 3 : 0));
+	$effect(() => { headH = head; });
 	/** the toolbar starts 6 px below the edge of the pane */
-	const lay = $derived(insetOn && paneW ? beside(paneW, paneH, headH + 6, paneW > 0 && narrow()) : null);
+	const lay = $derived(insetOn && paneW ? beside(paneW, paneH, head + 6, paneW > 0 && narrow()) : null);
 	const px = (n: number | undefined) => (n === undefined ? undefined : `${n}px`);
 	const running = $derived(s.status === 'solving');
 	const longRun = $derived(running && s.runStart > 0 && now - s.runStart > 1000);
-	const cb = $derived(m2 && !rev ? view2d.cb : (shown3d?.cb ?? null));
-	const map = $derived(m2 && !rev ? view2d.map : (shown3d?.map ?? null));
+	const cb = $derived(alt ? aCb : m2 && !rev ? view2d.cb : (shown3d?.cb ?? null));
+	const map = $derived(alt ? aMap : m2 && !rev ? view2d.map : (shown3d?.map ?? null));
 	const meshChanged = $derived(!!s.solution && !!mesh && s.solution.meshHash !== mesh.hash);
 	/** plot-group chips: items not evaluated, not drawn, and group info */
 	const groupChips = $derived.by(() => {
-		if (!g2) return { errs: arrErr ? [arrErr] : ([] as string[]), notes: [] as string[], info: [] as string[] };
+		if (aG) return { errs: [...shortErr, ...aErrs], notes: enabledItems(aG.g).filter((i) => !DRAWN.has(i.type)).map((i) => `${i.id}: ${i.type} is not drawn on this dataset yet`), info: aInfo };
+		if (!g2) return { errs: [...shortErr, ...(arrErr ? [arrErr] : [])], notes: [] as string[], info: [] as string[] };
 		return {
-			errs: [...(arrErr ? [arrErr] : []), ...(gErr ? [gErr] : []), ...(gOver?.errors ?? []).map((e) => `${e.id}: ${e.message}`)],
-			notes: [...(gv?.notes ?? []), ...(gv?.deform && !dfmRef && !g3 ? [`${gv.deform.id}: deformation needs a 2-component nodal vector field reference (e.g. solid.u)`] : []), ...(gDsType !== 'solution' ? [`${g2.id}: dataset ${g2.data} is ${gDsType ?? 'not found'}; only solution datasets and arrays of them are drawn (cut plane, mirror, join and revolve datasets are not drawn yet)`] : []), ...(!m2 && !g3 ? [`${g2.id}: a 2D plot group is drawn on a 2D mesh only`] : []), ...(g3 && mesh?.dim !== 3 ? [`${g2.id}: a 3D plot group is drawn on a 3D mesh only`] : [])],
+			errs: [...shortErr, ...(arrErr ? [arrErr] : []), ...(gErr ? [gErr] : []), ...(gOver?.errors ?? []).map((e) => `${e.id}: ${e.message}`)],
+			notes: [...(gv?.notes ?? []), ...(gv?.deform && !dfmRef && !g3 ? [`${gv.deform.id}: deformation needs a 2-component nodal vector field reference (e.g. solid.u)`] : []), ...(gDsType !== 'solution' ? [`${g2.id}: dataset ${g2.data} is ${gDsType ?? 'not found'}; joins are not drawn yet`] : []), ...(!m2 && !g3 ? [`${g2.id}: a 2D plot group is drawn on a 2D mesh only`] : []), ...(g3 && mesh?.dim !== 3 ? [`${g2.id}: a 3D plot group is drawn on a 3D mesh only`] : [])],
 			info: [
 				...(gOver?.lineRange ? [`line ${gOver.lineRange.expr} on the boundaries: ${fmt(gOver.lineRange.min)} to ${fmt(gOver.lineRange.max)} ${unitLabel(gOver.lineRange.unit)} (own colour range)`] : []),
 				...gInfo,
@@ -1894,13 +1978,17 @@
 {/if}
 <div class="gfx" bind:this={gfxEl} bind:clientWidth={paneW} bind:clientHeight={paneH} style:right={listOn ? `${listPane.size.list + 3}px` : undefined} class:stale={stale || invalid.length > 0} role="presentation" onpointerdown={firstTouch}>
 	<!-- the stage excludes the colorbar strip: nothing is drawn under the colorbar -->
-	<div class="stage" class:bg3={is3d} style:top={px(lay?.stage.top)} style:width={px(lay?.stage.width)} style:height={px(lay?.stage.height)} style:right={lay ? 'auto' : undefined} style:bottom={lay ? 'auto' : undefined}>
-	{#if m2 && !rev}
-			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={vs.active ? vs.pointer2 : undefined} bbox={frameBox} {frameKey} {padTop} axisRoom={!compact} toolbar={lay?.stacked ? 0 : headH} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
+	<div class="stage" class:bg3={alt ? alt3 : is3d} style:top={px(lay?.stage.top)} style:width={px(lay?.stage.width)} style:height={px(lay?.stage.height)} style:right={lay ? 'auto' : undefined} style:bottom={lay ? 'auto' : undefined}>
+	{#if aG}
+		<DatasetView {s} data={aG.data} g={aG.g} base={aG.base} step={reqStep} {eigen} {phase} live={animOn && animKind?.id === 'harmonic'} span={seqSpan} fixed={seqOn && animFixed} {mapping} {rule} reverse={cmRev} {wire} {domains} colors={regionColors} {lu} {axes} topH={lay?.stacked ? 0 : head} {padTop} fitKey={fitKey + fit} open={cutaway} {parallel} {deformOn} {deformUser} {Canvas3D}
+			clipOf={(h) => (clipOn ? { n: [0, 1, 2].map((k) => (k === clipAxis ? 1 : 0)) as [number, number, number], d: (2 * clipFrac - 1) * h[clipAxis]! } : null)} onframe={(ms) => (frameMs = ms)}
+			bind:cb={aCb} bind:map={aMap} bind:unit={aUnit} bind:nat={aNat} bind:moves={aMoves} bind:ready={aReady} bind:info={aInfo} bind:errs={aErrs} bind:probe bind:autoScale={aAuto} bind:hasDisp={aDisp} bind:stillPhase={aStill} near={focus && !frameAll ? focus : null} />
+	{:else if m2 && !rev}
+			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={vs.active ? vs.pointer2 : undefined} bbox={frameBox} {frameKey} {padTop} axisRoom={!compact} toolbar={lay?.stacked ? 0 : head} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale && !strokes ? arrowsShown : null} {guides}
 				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={shownBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
 	{:else if is3d && Canvas3D && shown3d}
-		<Canvas3D surface={shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
+		<Canvas3D toolbar={lay?.stacked ? 0 : head} {padTop} surface={shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
 			showSurface={mode !== 'results' || ((!g3 || !!gv?.surface || !gBase) && (!(sliceOn || (isoOn && !isoNo)) || clipOn))} {deform} clip={clip3} cuts={gCuts.length ? [...gCuts, ...cuts] : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
 	{:else}
 		<div class="empty dim">{s.status === 'meshing' ? 'Meshing...' : s.status === 'error' ? 'No mesh: see Messages' : 'No mesh yet'}</div>
@@ -1909,14 +1997,14 @@
 	{#if longRun}<div class="prog" data-tip={[s.progress?.stage ?? 'Computing', s.progress?.msg].filter(Boolean).join(': ')}><span style="width: {Math.round(100 * (s.progress?.frac ?? 0))}%" class:ind={!s.progress?.frac}></span></div>{/if}
 
 	<div class="top" bind:clientHeight={topH}>
-		<GfxToolbar {s} v={vs} {m2} {rev} {compact} low={paneH > 0 && paneH < LOW} {tools} {is3d} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} {mirrored} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : ''} {wire} onmirror={() => (mirrorOn = !mirrorOn)}
+		<GfxToolbar {s} v={vs} m2={alt ? !alt3 : m2} {rev} {compact} low={paneH > 0 && paneH < LOW} is3d={alt ? alt3 : is3d} {other} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} mirrored={mirrored || bodyOn} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : tools ? 'Mirror: the other halves across the symmetry planes of the model, as a Mirror dataset.' : ''} {wire} onmirror={() => (mirror ? (mirrorOn = !mirrorOn) : press('mirror', bodyOn))}
 			active={barOpen} {onlevel} onlist={() => { if (!vs.list && !barOpen) { vs.level = 'off'; setBar(true); } vs.list = !vs.list; }} saved={!!vs.view?.camera} onsavecam={() => void saveCamera()} onresetcam={() => { const c = vs.view?.camera; parallelUser = null; if (is3d) { if (c) goCamera(c); } else fit++; }}
-			{cb} {g2} grp={grp ? { id: grp.id, type: grp.type, ...(grp.label ? { label: grp.label } : {}) } : null} {plots} plotText={gBase?.expr ? String(gBase.expr) : 'none'} {onplot} {cmUser} {map} {shownExpr} {sol} {field} {drawable} {exprName} {fieldLabel} {saveQuick} {names} {cx} {entryKey} {pair} onpart={() => (partUser = true)}
-			{nSteps} {ownSteps} stepShown={g2 ? (field?.step ?? step) : step} {stepLabel} {scaleUser} ruleShown={rule} compShown={comp} {canAnimate} {animOn} ontoggle={() => (animOn ? endAnim() : (playing = true, startAnim()))} {contours} {band} {bandNo} {lines} {hasS} {hasBands} {hasFF} {rawNo} {rawHelp}
-			{revNo} {dirs} arr={{ on: !!arrAsk, counts: arrAsk?.copies ?? arrDefault, phase: arrAsk?.phase ?? 'floquet', stated: !!arrModel?.k, tip: cells ? phaseText(cells) : '', error: arrErr }} onarr={(v) => (arrUser = { on: v.on, counts: v.counts, phase: v.phase })}
-			nodal={!!nodal3} {isoNo} hasDisp={!!dispField} dispPhase={motion?.phase ?? null} {deform} {autoScale} {parallel} onparallel={() => (parallelUser = !parallel)} grid={!!vs.view?.grid} ongrid={() => void vs.set({ grid: vs.view?.grid ? undefined : true } as never, vs.view?.grid ? 'grid off' : 'grid on')}
+			{cb} {g2} grp={grp ? { id: grp.id, type: grp.type, ...(grp.label ? { label: grp.label } : {}) } : null} {plots} plotText={gBase?.expr ? String(gBase.expr) : 'none'} {onplot} {cmUser} {map} {shownExpr} {sol} {field} drawable={drawable || alt} {exprName} {fieldLabel} {saveQuick} {names} {cx} {entryKey} {pair} onpart={() => (partUser = true)}
+			{nSteps} {ownSteps} stepShown={g2 && alt ? (typeof reqStep === 'number' ? reqStep : nSteps - 1) : g2 ? (field?.step ?? step) : step} {stepLabel} {scaleUser} ruleShown={rule} compShown={comp} {canAnimate} {animOn} ontoggle={() => (animOn ? endAnim() : (playing = true, startAnim()))} {contours} {band} {bandNo} {lines} {hasS} {hasBands} {hasFF} {rawNo} {rawHelp}
+			turn={{ on: turnOn, no: turnOn ? '' : turnNo }} onturn={() => press('revolve', turnOn)} {dirs} arr={{ on: !!arrAsk, counts: arrAsk?.copies ?? arrDefault, phase: arrAsk?.phase ?? 'floquet', stated: !!arrModel?.k, tip: cells ? phaseText(cells) : '', error: arrErr }} onarr={(v) => setArray({ on: v.on, counts: v.counts, phase: v.phase })}
+			nodal={!!nodal3} {isoNo} hasDisp={alt ? aDisp : !!dispField} dispPhase={alt ? aStill : (motion?.phase ?? null)} deform={alt ? (deformOn ? (deformUser ?? aAuto) : 0) : deform} autoScale={alt ? aAuto : autoScale} {parallel} onparallel={() => (parallelUser = !parallel)} grid={!!vs.view?.grid} ongrid={() => void vs.set({ grid: vs.view?.grid ? undefined : true } as never, vs.view?.grid ? 'grid off' : 'grid on')}
 			undeformed={!!vs.view?.undeformed} onundeformed={() => void vs.set({ undeformed: vs.view?.undeformed ? undefined : true } as never, vs.view?.undeformed ? 'undeformed outline off' : 'undeformed outline on')}
-			bind:mode bind:frameAll bind:wireUser bind:fit bind:cmPick bind:cmRev bind:axes bind:tool bind:fieldKey bind:part bind:phase bind:playing bind:compUser bind:step bind:ruleUser bind:scalePick bind:revUser bind:contoursUser bind:rawField bind:bandOn bind:fieldLines bind:level bind:inset
+			bind:mode bind:frameAll bind:wireUser bind:fit bind:cmPick bind:cmRev bind:axes bind:tool bind:fieldKey bind:part bind:phase bind:playing bind:compUser bind:step bind:ruleUser bind:scalePick bind:contoursUser bind:rawField bind:bandOn bind:fieldLines bind:level bind:inset
 			bind:cutaway bind:clipOn bind:clipAxis bind:clipFrac bind:sliceOn bind:sliceAxis bind:sliceFrac bind:isoOn bind:isoN bind:deformOn={() => deformOn, (on) => (deformPick = { of: g2?.id ?? '', on })} bind:deformUser />
 	</div>
 	{#if animOn && animKind && mode === 'results'}
@@ -1936,7 +2024,7 @@
 		<Colorbar colormap={cb.cm} reverse={cmRev} min={cb.min} max={cb.max} scale={cb.scale} label={cb.label} unit={cb.unit} note={cb.note} rule={mode === 'results' ? (manualRange ? 'manual' : rule) : 'full'} scoped={mode === 'results' && !!rangeBox} levels={'levels' in cb ? ((cb.levels as number[] | undefined) ?? []) : []} />
 	{/if}
 
-	<GfxFoot {s} over={vs.active ? vs.over : ''} {probe} {lu} label={pair ? fieldLabel : (field?.name ?? '')} unit={disp.unit} {compact} {frameMs} />
+	<GfxFoot {s} over={vs.active && !alt ? vs.over : ''} {probe} {lu} label={alt ? (aCb?.label ?? '') : pair ? fieldLabel : (field?.name ?? '')} unit={disp.unit} {compact} {frameMs} />
 </div>
 
 <style>

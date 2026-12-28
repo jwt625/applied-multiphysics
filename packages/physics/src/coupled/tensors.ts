@@ -11,6 +11,7 @@
 //     e = [[0, 0, 0, 0, e15, -e22], [-e22, e22, 0, e15, 0, 0], [e31, e31, e33, 0, 0, 0]]
 //   tetragonal-4mm: as 6mm with an independent C66 (C11 C12 C13 C33 C44 C66; e15 e31 e33), e.g. for data sets that
 //     list C66 apart from (C11 - C12) / 2;
+//   triclinic: every component given (21 of C, 18 of e as e11 .. e36), for measured or rounded sets that no symmetry fits;
 //   cubic: C11 C12 C44; orthotropic: nine constants (mirror planes = coordinate planes); isotropic: from E, nu.
 // Rotation: R (3x3) maps crystal-frame components to model-frame components (columns of R = crystal axes in the
 // model frame); c'_ijkl = R_ia R_jb R_kc R_ld c_abcd, e'_ijk = R_ia R_jb R_kc e_abc, eps'_ij = R_ia R_jb eps_ab.
@@ -28,6 +29,7 @@ export const STIFFNESS_COMPONENTS: Record<string, readonly string[]> = {
   'trigonal-3m': ['C11', 'C12', 'C13', 'C14', 'C33', 'C44'],
   cubic: ['C11', 'C12', 'C44'],
   orthotropic: ['C11', 'C22', 'C33', 'C12', 'C13', 'C23', 'C44', 'C55', 'C66'],
+  triclinic: [1, 2, 3, 4, 5, 6].flatMap((i) => [1, 2, 3, 4, 5, 6].filter((j) => j >= i).map((j) => `C${i}${j}`)),
 };
 /** Compliance S = C^-1 (Voigt, engineering shear): S11 = 1 / E1, S12 = -nu12 / E1, S44 = 1 / G23, S55 = 1 / G13, S66 = 1 / G12. */
 export const COMPLIANCE_COMPONENTS: Record<string, readonly string[]> = {
@@ -37,6 +39,7 @@ export const PIEZO_COMPONENTS: Record<string, readonly string[]> = {
   'hexagonal-6mm': ['e15', 'e31', 'e33'],
   'tetragonal-4mm': ['e15', 'e31', 'e33'],
   'trigonal-3m': ['e15', 'e22', 'e31', 'e33'],
+  triclinic: [1, 2, 3].flatMap((i) => [1, 2, 3, 4, 5, 6].map((j) => `e${i}${j}`)),
 };
 export const PERMITTIVITY_COMPONENTS: Record<string, readonly string[]> = { uniaxial: ['perp', 'par'] };
 
@@ -67,6 +70,7 @@ export function stiffnessMatrix(sym: string, c: Record<string, number>): Mat {
     const [a, b, z, d, e, f, g, h, i] = STIFFNESS_COMPONENTS.orthotropic!.map((k) => get(c, k)) as [number, number, number, number, number, number, number, number, number];
     return [[a, d, e, 0, 0, 0], [d, b, f, 0, 0, 0], [e, f, z, 0, 0, 0], [0, 0, 0, g, 0, 0], [0, 0, 0, 0, h, 0], [0, 0, 0, 0, 0, i]];
   }
+  if (sym === 'triclinic') return [1, 2, 3, 4, 5, 6].map((i) => [1, 2, 3, 4, 5, 6].map((j) => get(c, `C${Math.min(i, j)}${Math.max(i, j)}`)));
   throw new Error(`stiffness symmetry '${sym}' not supported (${Object.keys(STIFFNESS_COMPONENTS).join(', ')})`);
 }
 
@@ -84,6 +88,7 @@ export function piezoMatrix(sym: string, c: Record<string, number>): Mat {
     const [e15, e22, e31, e33] = ['e15', 'e22', 'e31', 'e33'].map((k) => get(c, k)) as [number, number, number, number];
     return [[0, 0, 0, 0, e15, -e22], [-e22, e22, 0, e15, 0, 0], [e31, e31, e33, 0, 0, 0]];
   }
+  if (sym === 'triclinic') return [1, 2, 3].map((i) => [1, 2, 3, 4, 5, 6].map((j) => get(c, `e${i}${j}`)));
   throw new Error(`piezoelectric symmetry '${sym}' not supported (${Object.keys(PIEZO_COMPONENTS).join(', ')})`);
 }
 

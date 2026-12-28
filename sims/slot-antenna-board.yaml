@@ -55,8 +55,8 @@ physics:
       {id: open, type: pml, select: ["dom:outer.low", "dom:outer.high", "dom:side"]}]}
 mesh: {size: {hmax: 25 mm, grading: 0.9}, refine: [{select: ["dom:slot", "dom:feed"], h: h_m}]}
 studies:
-  - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
-  - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 1 GHz, stop: 4 GHz, n: 13}}]}}
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: parametric, label: "13 frequencies, 3 to 4 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 1 GHz, stop: 4 GHz, n: 13}}]}}
 views:
   geometry: {camera: {from: iso, zoom: 1.8}, base: none, show: ["bnd:ground.over.bottom", "bnd:feed.under.top", "bnd:feed.top.board", "bnd:feed.bottom.board"], rest: none}
   mesh: {elements: {where: "fz < 0.5"}, color: quality}
@@ -88,18 +88,18 @@ results:
     - {id: tbl_f, from: ev_f}
     - {id: tbl_z, from: ev_z}
   plots:
-    - id: field
-      label: Electric field in the plane of the slot
-      type: plot3d
-      data: sol_s
-      items:
-        - {id: E_slot, type: slice, expr: em.normE, unit: V/m, normal: z, at: ["t_b/2 + 0.5[mm]"], range: {rule: manual, min: 0 V/m, max: 5000 V/m}}
     - id: pattern
       label: Realized gain
       type: plot1d
       data: sol_s
       items:
         - {id: Gr_dir, type: farfield, quantity: realizedGain}
+    - id: field
+      label: Electric field in the plane of the slot
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: E_slot, type: slice, expr: em.normE, unit: V/m, normal: z, at: ["t_b/2 + 0.5[mm]"], range: {rule: manual, min: 0 V/m, max: 2000 V/m}}
     - id: reflection
       label: Reflection and realized gain
       type: plot1d

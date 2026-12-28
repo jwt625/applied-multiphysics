@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { classifyString, parseYaml } from '@amp/spec';
-import { paramViews, paramValue, paramPatchSI } from '../src/lib/state/params.ts';
+import { paramFromText, paramViews, paramValue, paramPatchSI } from '../src/lib/state/params.ts';
 import { fmtBox, fmtExact, fmt, tickSig } from '../src/lib/gfx/ticks.ts';
 
 const PARAMS = {
@@ -113,4 +113,16 @@ test('labels of a colour scale: three figures, more only where neighbouring tick
 	assert.equal(tickSig([300, 300]), 3, 'a constant field');
 	assert.equal(tickSig([300, 300 + 1e-11]), 3, 'rounding noise');
 	assert.equal(tickSig([1e5, 1.0001e5, 1.0002e5]), 5);
+});
+
+test('a value typed as text: with a unit, or a formula; nothing typed is dropped', () => {
+	assert.equal(paramFromText({}, '5 mm'), '5 mm');
+	assert.equal(paramFromText({}, '5'), 5);
+	assert.equal(paramFromText('5 mm', '6'), '6 mm');
+	assert.equal(paramFromText('5 mm', '2*a'), '2*a');
+	assert.deepEqual(paramFromText({ value: 5, unit: 'mm', range: [1, 9], description: 'd' }, '6 mm'), { value: 6, unit: 'mm', range: [1, 9], description: 'd' });
+	assert.deepEqual(paramFromText({ value: 5, unit: 'mm', range: [1, 9], description: 'd' }, '6 um'), { value: 6, unit: 'um', description: 'd' });
+	assert.deepEqual(paramFromText({ value: 5, unit: 'mm', range: [1, 9], description: 'd' }, 'a/2'), { value: 'a/2', description: 'd' });
+	assert.deepEqual(paramFromText({ value: 5, unit: 'mm', description: 'd' }, ''), { description: 'd' });
+	assert.deepEqual(paramViews({ p: {} } as never, undefined).map((p) => [p.value, p.expr, p.unit]), [[null, null, '']]);
 });

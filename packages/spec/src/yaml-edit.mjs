@@ -5,6 +5,8 @@
 // emptied map/sequence as {} / [] for RFC 6902 semantics); (5) parse rejects anchors and aliases (an edit by path
 // must change exactly one value), as are custom tags and the keys __proto__/constructor/prototype; (6) exported
 // parseStrict and disallowed; (7) JSDoc types; (8) splice/fallback counters (stats); (9) -0 is written as 0.
+// (10) entries of a list stand one per line: insertIn into an empty `[]` and setIn of a new key write a list of maps as a
+// block; a map written on one line that gets such a list is laid out over several lines; (11) renameIn.
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // YAML round-trip helpers for form editing (EO DevLog-023 D6, L-UI requests DevLog-027): edits are source splices,
@@ -77,6 +79,29 @@ export function fmt(v) {
   throw new Error(`cannot write a ${typeof v}`);
 }
 const fmtKey = (k) => (typeof k === 'string' && /^[A-Za-z_][A-Za-z0-9_.-]*$/.test(k) && !RESERVED.test(k) ? k : JSON.stringify(String(k)));
+
+/** A list of maps, written one per line. */
+const isRows = (v) => Array.isArray(v) && v.length > 0 && v.every((x) => x && typeof x === 'object' && !Array.isArray(x));
+/** a map that holds such a list directly */
+const holdsRows = (v) => !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).some(isRows);
+/** `key: value` lines; `pad`: indentation of the key. Lists of maps are blocks, everything else stands on the line of its key. */
+function entryLines(key, value, pad) {
+  if (isRows(value)) return [`${pad}${fmtKey(key)}:`, ...value.flatMap((x) => itemLines(x, `${pad}  `))];
+  if (holdsRows(value)) return [`${pad}${fmtKey(key)}:`, ...Object.entries(value).flatMap(([k, x]) => entryLines(k, x, `${pad}  `))];
+  return [`${pad}${fmtKey(key)}: ${fmt(value)}`];
+}
+const isMapOf = (v) => !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0;
+/** A new block of the model: one line per entry (`params`, `mesh`), also of a map of maps in it (`provenance.values`). */
+function blockLines(key, value, pad) {
+  if (!isMapOf(value)) return entryLines(key, value, pad);
+  return [`${pad}${fmtKey(key)}:`, ...Object.entries(value).flatMap(([k, x]) => (isMapOf(x) && Object.values(x).every(isMapOf) ? blockLines : entryLines)(k, x, `${pad}  `))];
+}
+/** One element of a block list: on one line, or over several when it holds a list of maps. */
+function itemLines(value, pad) {
+  if (!holdsRows(value)) return [`${pad}- ${fmt(value)}`];
+  const [first, ...rest] = Object.entries(value).flatMap(([k, x]) => entryLines(k, x, `${pad}  `));
+  return [`${pad}- ${first.slice(pad.length + 2)}`, ...rest];
+}
 
 // ---- plain-data helpers for verification ------------------------------------------------------------------------
 const clone = (x) => (x === undefined ? undefined : structuredClone(x));
@@ -161,8 +186,11 @@ function spliceSet(text, doc, path, value) {
   const parent = loc.node; // the map that lacks path[depth]
   const key = path[loc.depth];
   if (!isMap(parent) || typeof key !== 'string') return null;
-  const entry = `${fmtKey(key)}: ${fmt(nest(path.slice(loc.depth + 1), value))}`;
+  const nested = nest(path.slice(loc.depth + 1), value);
+  const entry = `${fmtKey(key)}: ${fmt(nested)}`;
   if (parent.flow) {
+    const out = isRows(nested) ? unfold(text, doc, path.slice(0, loc.depth), (m) => { m[key] = nested; }) : null;
+    if (out) return out;
     const close = parent.range[1] - 1;
     if (text[close] !== '}') return null;
     if (!parent.items.length) return text.slice(0, close) + entry + text.slice(close);
@@ -176,8 +204,21 @@ function spliceSet(text, doc, path, value) {
   const last = parent.items.at(-1);
   const end = Math.max(last.value?.range ? valueEnd(text, last.value) : 0, last.key.range[1]);
   const at = lineEnd(text, Math.max(end - 1, 0)); // the newline ending the last entry's line, or the end of the text
-  if (at < text.length) return text.slice(0, at + 1) + indent + entry + '\n' + text.slice(at + 1);
-  return `${text}\n${indent}${entry}\n`;
+  const lines = (loc.depth ? entryLines : blockLines)(key, nested, indent).join('\n');
+  if (at < text.length) return text.slice(0, at + 1) + lines + '\n' + text.slice(at + 1);
+  return `${text}\n${lines}\n`;
+}
+
+/** The map at `path`, an element of a block list written on one line, laid out over several lines after `change`; null when it
+ *  is something else or holds a comment. */
+function unfold(text, doc, path, change) {
+  const loc = locate(doc, path), n = loc.node;
+  if (loc.missing || !isMap(n) || !n.flow || !isSeq(loc.parent) || loc.parent.flow || n.comment || n.commentBefore) return null;
+  const d = dashLine(text, n), raw = text.slice(n.range[0], n.range[1]);
+  if (!d || /(^|\s)#/.test(raw)) return null;
+  const value = n.toJS(doc);
+  change(value);
+  return text.slice(0, d.start) + itemLines(value, d.indent).join('\n') + text.slice(n.range[1]);
 }
 
 function spliceDeletePair(text, parent, pair) {
@@ -210,8 +251,12 @@ function spliceDeleteItem(text, seq, k) {
   return text.slice(0, d.start) + text.slice(Math.min(e + 1, text.length));
 }
 
-function spliceInsert(text, seq, index, value) {
+function spliceInsert(text, seq, index, value, doc, path) {
   if (!isSeq(seq) || !seq.range) return null;
+  if (seq.flow && !seq.items.length && isRows([value])) {
+    const out = openRows(text, seq, value, doc, path);
+    if (out) return out;
+  }
   const n = seq.items.length;
   if (index < 0 || index > n) return null;
   if (seq.flow) {
@@ -225,12 +270,27 @@ function spliceInsert(text, seq, index, value) {
   if (!n) return null;
   const ref = dashLine(text, seq.items[Math.min(index, n - 1)]);
   if (!ref) return null;
-  const line = `${ref.indent}- ${fmt(value)}`;
+  const line = itemLines(value, ref.indent).join('\n');
   if (index < n) return text.slice(0, ref.start) + line + '\n' + text.slice(ref.start);
   const last = seq.items[n - 1];
   const at = lineEnd(text, Math.max(valueEnd(text, last) - 1, last.range[0]));
   if (at < text.length) return text.slice(0, at + 1) + line + '\n' + text.slice(at + 1);
   return `${text}\n${line}\n`;
+}
+
+/** The first map put into an empty `[]`: the list becomes a block under its key. */
+function openRows(text, seq, value, doc, path) {
+  const up = locate(doc, path.slice(0, -1)).node, key = path.at(-1);
+  if (!isMap(up) || typeof key !== 'string') return null;
+  if (up.flow) return unfold(text, doc, path.slice(0, -1), (m) => { m[key] = [value]; });
+  const pair = up.items.find((p) => p.value === seq), pad = pair?.key?.range ? indentAt(text, pair.key.range[0]) : null;
+  if (pad == null) return null;
+  const from = pair.key.range[1], colon = text.slice(from, seq.range[0]);
+  if (!/^\s*:\s*$/.test(colon)) return null;
+  // `[]` on a line of its own, as the deletion of the last entry leaves it
+  if (colon.includes('\n')) { const own = indentAt(text, seq.range[0]); return own ? text.slice(0, seq.range[0] - own.length) + itemLines(value, own).join('\n') + text.slice(seq.range[1]) : null; }
+  const rest = text.slice(seq.range[1], lineEnd(text, seq.range[1])); // a comment after `[]` stays on the line of the key
+  return `${text.slice(0, from)}:${rest}\n${itemLines(value, `${pad}  `).join('\n')}${text.slice(lineEnd(text, seq.range[1]))}`;
 }
 
 function verified(candidate, expected) {
@@ -291,12 +351,31 @@ export function insertIn(text, path, index, value) {
   const doc = parse(text);
   const expected = insertPlain(clone(doc.toJS()), keys, index, value);
   const loc = locate(doc, keys);
-  const spliced = loc.missing ? null : verified(spliceInsert(text, loc.node, index, value), expected);
+  const spliced = loc.missing ? null : verified(spliceInsert(text, loc.node, index, value, doc, keys), expected);
   if (spliced != null) { stats.splice++; return spliced; }
   stats.fallback++;
   const seq = keys.length ? doc.getIn(keys, true) : doc.contents;
   if (!isSeq(seq)) throw new Error('insertIn: target is not a sequence');
   seq.items.splice(index, 0, doc.createNode(value));
+  return doc.toString(PRINT);
+}
+
+/** New text with the key at `path` renamed in its place; its value and comments stay. */
+export function renameIn(text, path, to) {
+  const keys = splitPath(path);
+  const doc = parse(text);
+  const expected = clone(doc.toJS());
+  let o = expected;
+  for (const k of keys.slice(0, -1)) o = o?.[k];
+  if (!o || typeof o !== 'object' || Array.isArray(o) || !Object.hasOwn(o, keys.at(-1))) throw new Error('renameIn: no such key');
+  const all = Object.entries(o);
+  for (const [k] of all) delete o[k];
+  for (const [k, v] of all) o[k === keys.at(-1) ? to : k] = v;
+  const { pair } = locate(doc, keys);
+  const spliced = pair?.key?.range ? verified(text.slice(0, pair.key.range[0]) + fmtKey(to) + text.slice(pair.key.range[1]), expected) : null;
+  if (spliced != null) { stats.splice++; return spliced; }
+  stats.fallback++;
+  pair.key = doc.createNode(to);
   return doc.toString(PRINT);
 }
 

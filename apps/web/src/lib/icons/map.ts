@@ -15,7 +15,7 @@ export const ICONS = [
 	'panel-left', 'panel-bottom',
 	// buttons (ui/Tool.svelte)
 	'fit', 'camera', 'wireframe', 'sel-body', 'sel-face', 'sel-edge', 'sel-point', 'select', 'show', 'hide', 'only', 'cut-mesh', 'field-lines', 'section', 'isosurface', 'copies', 'mirror', 'save-plot',
-	'colour', 'animate', 'pause', 'more', 'axes', 'cancel', 'undo', 'redo', 'link', 'agent', 'duplicate', 'disable', 'up', 'down', 'delete', 'rename', 'add', 'close', 'expand', 'collapse', 'download', 'split', 'chevron', 'yaml',
+	'colour', 'animate', 'pause', 'more', 'axes', 'cancel', 'undo', 'redo', 'link', 'agent', 'duplicate', 'disable', 'up', 'down', 'delete', 'rename', 'add', 'close', 'expand', 'collapse', 'download', 'split', 'chevron', 'yaml', 'open-file',
 	// states: tick and cross are 'passed' and 'missed'
 	'running', 'attention',
 	// model tree (treeIcons below)
@@ -39,8 +39,8 @@ export const PHYSICS: Readonly<Record<string, PhysicsInfo>> = {
 	acoustics: { icon: 'acoustics', short: 'Acoustics', full: 'Pressure acoustics' },
 	'em-modes': { icon: 'em-modes', short: 'EM modes', full: 'Waveguide modes' },
 	'emw-2d': { icon: 'emw-2d', short: 'Driven EM', full: 'Electromagnetic waves, 2D' },
-	emw: { icon: 'emw', short: 'EM waves', full: 'Electromagnetic waves, 3D' },
-	'emw-axisym': { icon: 'emw-axisym', short: 'EM cavity', full: 'Electromagnetic eigenmodes, axisymmetric' },
+	emw: { icon: 'emw', short: 'EM waves 3D', full: 'Electromagnetic waves, 3D' },
+	'emw-axisym': { icon: 'emw-axisym', short: 'EM cavity r, z', full: 'Electromagnetic eigenmodes, axisymmetric' },
 	moisture: { icon: 'moisture', short: 'Moisture', full: 'Moisture diffusion' },
 };
 /** A physics without an own icon gets the general one and its id as the name. */
@@ -65,11 +65,10 @@ export const DIMENSIONS: Readonly<Record<'2D' | 'axisym' | '3D', { icon: IconNam
 };
 
 /** Icon of each option of the example filters (library/filters.ts): category, dimension, example type, result */
-export const FILTER_ICONS: Readonly<Record<'physics' | 'dim' | 'type' | 'result', Readonly<Record<string, IconName>>>> = {
+export const FILTER_ICONS: Readonly<Record<'physics' | 'dim' | 'type', Readonly<Record<string, IconName>>>> = {
 	physics: { multiphysics: 'multiphysics', packaging: 'packaging', heat: 'heat', structural: 'elastic', 'em-static': 'electrostatics', semiconductor: 'semiconductor', rf: 'rf', optics: 'em-modes', acoustics: 'acoustics', 'fluids-rt': 'physics' },
 	dim: { '2d': 'dim-2d', axisym: 'dim-axisym', '3d': 'dim-3d' },
 	type: { measured: 'measured', benchmark: 'benchmark', textbook: 'textbook', analytic: 'analytic', 'paper-sim': 'paper-sim', solver: 'solver', none: 'no-reference' },
-	result: { pass: 'passed', fail: 'missed', info: 'not-graded', pending: 'pending', error: 'run-error', 'not-run': 'not-compared' },
 };
 
 /** Study type of the model file -> plain words */

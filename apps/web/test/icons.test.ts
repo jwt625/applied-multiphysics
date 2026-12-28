@@ -52,9 +52,9 @@ test('physics in coupling order; two-way arrows; uncoupled physics side by side;
 	assert.equal(I.physicsInfo('constructor').icon, 'physics');
 });
 
-test('every option of the example filters has an icon', async () => {
+test('every option of the example filters has an icon, or shows its accuracy tag', async () => {
 	const { FILTERS } = await import('../src/lib/library/filters.ts');
-	for (const d of FILTERS) for (const o of d.options) assert.ok(o.icon && I.ICONS.includes(o.icon), `${d.key} ${o.id}`);
+	for (const d of FILTERS) for (const o of d.options) assert.ok(o.icon ? I.ICONS.includes(o.icon) : d.key === 'result' && o.tag, `${d.key} ${o.id}`);
 });
 
 test('model tree: every type of the model format has its icon, or is named here as one without', async () => {
@@ -82,7 +82,7 @@ test('model tree rows: headings, types, both physics of a coupling, fallback, no
 	assert.deepEqual(I.treeIcons({ kind: 'bc', sub: 'constructor' }), ['physics']);
 	assert.deepEqual(I.treeIcons({ kind: 'result', section: 'evaluations', sub: 'point' }), ['cutpoint']);
 	assert.deepEqual(I.treeIcons({ kind: 'result', section: 'tables', sub: 'table of ev1' }), ['table']);
-	const bare = new Set(['model', 'material', 'meshsize', 'refine', 'provenance', 'assumptions', 'missing']);
+	const bare = new Set(['model', 'param', 'material', 'meshsize', 'refine', 'provenance', 'assumptions', 'missing']);
 	const walk = (ns: ReturnType<typeof buildTree>) => { for (const n of ns) { assert.equal(I.treeIcons(n).length === 0, bare.has(n.kind), `${n.kind} ${n.pointer}`); walk(n.children); } };
 	for (const id of ['tsv-stress-3d', 'si-microheater-to', 'kirsch-plate']) walk(buildTree(spec(id), []));
 });

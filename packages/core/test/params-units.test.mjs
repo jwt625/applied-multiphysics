@@ -155,4 +155,7 @@ test('units: K dimension for thermal units; EO 4-entry dimension vectors unchang
   assert.deepEqual(dimMul([1, 0, 0, 0], [0, 0, 1, 0]), [1, 0, 1, 0, 0]);
   assert.ok(dimEq(DIMLESS, [0, 0, 0, 0]));
   assert.equal(formatUnit([2, 1, -3, -1]), 'V');
+  // vector potential: a weber is a volt second and a tesla square metre
+  assert.ok(dimEq(parseUnit('Wb').dim, parseUnit('V*s').dim) && dimEq(parseUnit('Wb').dim, parseUnit('T*m^2').dim));
+  assert.equal(formatUnit(parseUnit('Wb/m').dim), 'Wb/m'); assert.equal(parseUnit('uWb').factor, 1e-6);
 });

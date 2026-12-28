@@ -111,9 +111,9 @@
    "resultView": "default result view of the workbench"
   },
   "anti-reflection-glass-wedges": {
-   "hash": "269bbe94a14ef0bc4bc362ae0e948a7c806758924dd9122717241b2c9518d09b",
+   "hash": "89e03a39e5240bfa8a6e9e29a9b625ba6f089e9cbe0bc00c47b0c2210a1603dc",
    "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
-   "engine": "d448f4411cfe",
+   "engine": "4c3e960ff801",
    "date": "2026-12-27",
    "files": {
     "geom": "anti-reflection-glass-wedges-geom.webp",
@@ -122,7 +122,7 @@
    },
    "status": "solved",
    "cells": 2473,
-   "solveMs": 2502,
+   "solveMs": 3054,
    "resultView": "1D plot reflectance_map (spec)"
   },
   "anti-reflection-quarter-wave-layer": {
@@ -171,9 +171,9 @@
    "resultView": "1D plot of ewg.normE over a capture-only cut line along the long axis (mid-height)"
   },
   "beam-with-blocks-bands": {
-   "hash": "23f8493819854f2bdaf84021363ec1bf55ad2feac3b16f87d12b4446d90fe3b7",
+   "hash": "733b15890b7e866158c089ba8afd56854b0194d589b4d10377b3e70059b57b66",
    "materials": "",
-   "engine": "b41b1ce0866d",
+   "engine": "4c3e960ff801",
    "date": "2026-12-27",
    "files": {
     "geom": "beam-with-blocks-bands-geom.webp",
@@ -182,7 +182,7 @@
    },
    "status": "solved",
    "cells": 1521,
-   "solveMs": 3654,
+   "solveMs": 3496,
    "resultView": "plot shape_1 (first 3D plot group)"
   },
   "bimetal-strip": {
@@ -366,9 +366,9 @@
    "resultView": "default result view of the workbench"
   },
   "coax-to-wr10-launcher": {
-   "hash": "6fc4a24b5919e6ca1242ecf8b638b1327de44ea12d0f2287479884293f2f10a6",
+   "hash": "37f89f1ed9189aff8b804b1c491388eeb0c4ad8c909e60ba46a28ce9c0cb5b17",
    "materials": "",
-   "engine": "2638bb935680",
+   "engine": "3d9dad0141d6",
    "date": "2026-12-27",
    "files": {
     "geom": "coax-to-wr10-launcher-geom.webp",
@@ -377,7 +377,7 @@
    },
    "status": "solved",
    "cells": 22986,
-   "solveMs": 185732,
+   "solveMs": 12434,
    "resultView": "plot field (first 3D plot group)"
   },
   "coil-current-crowding": {
@@ -681,9 +681,9 @@
    "resultView": "default result view of the workbench"
   },
   "egg-in-changing-water": {
-   "hash": "0a1a57c20002b302ed57e49d223555db7b22ac29760196559fbed971fabc723f",
+   "hash": "b292b1a7fea88cb4e2dad3adac75544fcf37ab2f17a9537b01a9dd771294b94e",
    "materials": "241a52359ba6b240550f79d5bbd5177dd789cfb7a8d1f4b3d7824e7a31ce1a2d",
-   "engine": "dcb850188712",
+   "engine": "4c3e960ff801",
    "date": "2026-12-27",
    "files": {
     "geom": "egg-in-changing-water-geom.webp",
@@ -692,7 +692,7 @@
    },
    "status": "solved",
    "cells": 5086,
-   "solveMs": 611,
+   "solveMs": 562,
    "resultView": "default result view of the workbench"
   },
   "flax-laminate-curvature": {
@@ -876,9 +876,9 @@
    "resultView": "default plot"
   },
   "half-wave-dipole": {
-   "hash": "20a7160bab30d36c2e2bc3add9f37eeb51f02c3c7051a94020ae6a2253c4ec56",
+   "hash": "22cbd17d601ff9efd7f6e24d3c0328eeedd721a7167706e268327f25ce991758",
    "materials": "",
-   "engine": "2638bb935680",
+   "engine": "3d9dad0141d6",
    "date": "2026-12-27",
    "files": {
     "geom": "half-wave-dipole-geom.webp",
@@ -887,7 +887,7 @@
    },
    "status": "solved",
    "cells": 6800,
-   "solveMs": 83557,
+   "solveMs": 7233,
    "resultView": "plot field (first 3D plot group)"
   },
   "heat-plate-fin": {
@@ -1311,9 +1311,9 @@
    "resultView": "1D plot T_leg (spec)"
   },
   "microstrip-pair-to-wr10": {
-   "hash": "4422a02113a5b6e43ef703165e96a4c87662716e9cc0f9297d5457420741e0f4",
+   "hash": "7eb50983c0ecf53a8d24d50dd69e31878f28dc4d345db9dcce83354da28300cc",
    "materials": "",
-   "engine": "2638bb935680",
+   "engine": "3d9dad0141d6",
    "date": "2026-12-27",
    "files": {
     "geom": "microstrip-pair-to-wr10-geom.webp",
@@ -1322,7 +1322,7 @@
    },
    "status": "solved",
    "cells": 25962,
-   "solveMs": 108834,
+   "solveMs": 12043,
    "resultView": "plot field (first 3D plot group)"
   },
   "microstrip-rdl": {
@@ -1610,6 +1610,21 @@
    "solveMs": 266,
    "resultView": "default result view of the workbench"
   },
+  "one-way-surface-wave-transducer": {
+   "hash": "790e4d3a28522447f975778e1f254498d132e8914650502850f4b043aa95d230",
+   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
+   "engine": "1331d00b2126",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "one-way-surface-wave-transducer-geom.webp",
+    "mesh": "one-way-surface-wave-transducer-mesh.webp",
+    "result": "one-way-surface-wave-transducer-result.webp"
+   },
+   "status": "solved",
+   "cells": 27600,
+   "solveMs": 30481,
+   "resultView": "plot u_along (first 3D plot group)"
+  },
   "open-ring-resonator": {
    "hash": "7ea8aa8b8a14d54c1bbd0be103986ed73d2621f08c9dc90c732fb3d31d26a7e1",
    "materials": "",
@@ -1789,6 +1804,51 @@
    "cells": 5952,
    "solveMs": 992,
    "resultView": "default result view of the workbench"
+  },
+  "plate-cell-four-phases": {
+   "hash": "b3ec160d83bed75dc6850a2f4153c667521133c9aaee762c7cea9397c3feb00d",
+   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
+   "engine": "1331d00b2126",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "plate-cell-four-phases-geom.webp",
+    "mesh": "plate-cell-four-phases-mesh.webp",
+    "result": "plate-cell-four-phases-result.webp"
+   },
+   "status": "solved",
+   "cells": 544,
+   "solveMs": 24266,
+   "resultView": "plot u_driven (first 3D plot group)"
+  },
+  "plate-cell-two-phases": {
+   "hash": "bf83f2aa79562c1f7aab57e3788e05e6b9fed2ae38e518b9198d7f1a458770fd",
+   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
+   "engine": "1331d00b2126",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "plate-cell-two-phases-geom.webp",
+    "mesh": "plate-cell-two-phases-mesh.webp",
+    "result": "plate-cell-two-phases-result.webp"
+   },
+   "status": "solved",
+   "cells": 460,
+   "solveMs": 2161,
+   "resultView": "plot u_mode (first 3D plot group)"
+  },
+  "plate-wave-transducer": {
+   "hash": "d369558d61da6514b014be2a0159e8e8305278a420897edf8c8497a5fe6fd119",
+   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
+   "engine": "6f5ad5bd2ca7",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "plate-wave-transducer-geom.webp",
+    "mesh": "plate-wave-transducer-mesh.webp",
+    "result": "plate-wave-transducer-result.webp"
+   },
+   "status": "solved",
+   "cells": 1456,
+   "solveMs": 20131,
+   "resultView": "plot u_wave (first 3D plot group)"
   },
   "pn-junction": {
    "hash": "befa35d378f03ffe48df5901f1d49706d6c014f0f7beaec0a0600d00bd88f12e",
@@ -2466,9 +2526,9 @@
    "resultView": "1D plot B_axis (spec)"
   },
   "slot-antenna-board": {
-   "hash": "aa728b70e73c1b0aabc7275144163d74437eebbe90a6ee9007a0b20ca5b962bb",
+   "hash": "e00f5a2c8e2cc59a9c94aa0a193d7bc66081a65a1054d3b6a51b4a7bb798ebb8",
    "materials": "",
-   "engine": "f741314b8b99",
+   "engine": "fa3a8a238e82",
    "date": "2026-12-27",
    "files": {
     "geom": "slot-antenna-board-geom.webp",
@@ -2477,8 +2537,8 @@
    },
    "status": "solved",
    "cells": 19950,
-   "solveMs": 209115,
-   "resultView": "plot field (first 3D plot group)"
+   "solveMs": 13672,
+   "resultView": "1D plot pattern (spec)"
   },
   "slow-strip-guided-waves": {
    "hash": "763dbf156036fcb187c6877f35c55bc77037e16491e6df4ffbb30d0acb1df1d7",
@@ -2599,6 +2659,21 @@
    "cells": 244,
    "solveMs": 1462,
    "resultView": "1D plot speed_depth (spec)"
+  },
+  "surface-wave-two-strips": {
+   "hash": "1c0130f1ca257cab02047b1a24aea08ca5ca52d20e79d573224a3f7609a58e16",
+   "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
+   "engine": "1331d00b2126",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "surface-wave-two-strips-geom.webp",
+    "mesh": "surface-wave-two-strips-mesh.webp",
+    "result": "surface-wave-two-strips-result.webp"
+   },
+   "status": "solved",
+   "cells": 8052,
+   "solveMs": 3794,
+   "resultView": "plot u_mode (first 3D plot group)"
   },
   "tfln-etched-grating-guide": {
    "hash": "665e0e7e91cd7c1da3e42f5d8401d96019f0ddd5110f9ff3b70f9d35b3e2e0de",

@@ -21,17 +21,16 @@
 <div class="badges" style:top="{top}px">
 	{#if showGroupBadges && grp && (grp.type === 'plot2d' || grp.type === 'plot3d') && grp.enabled === false}<div class="badge"><span class="tag" data-tip="enabled: false: the group is not computed (Enable in the tree)">{grp.id}: disabled</span></div>{/if}
 	{#if showGroupBadges && grp && grp.type === 'plot1d'}<div class="badge"><span class="tag" data-tip="1D plot groups are drawn in the 1D pane">{grp.id}: {grp.type} not drawn here</span></div>{/if}
-	{#if invalid.length}<div class="badge"><span class="tag warn" data-tip="The model does not validate; the drawing is the last valid geometry{hasSol ? ' and result' : ''}">model invalid: earlier geometry</span></div>
-	{:else if stale}<div class="badge"><span class="tag warn" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier version of the model</span></div>
+	{#if stale}<div class="badge"><span class="tag warn" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier version of the model</span></div>
 	{:else if coarse}<div class="badge"><span class="tag" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</span></div>{/if}
 </div>
 
 {#if invalid.length}
 	<div class="unav err">
-		<div class="crit">Model invalid</div>
+		<div class="crit">{mode === 'results' ? 'Not finished' : 'The geometry cannot be built yet'}</div>
 		{#each invalid.slice(0, 4) as r}<div>{r}</div>{/each}
 		{#if invalid.length > 4}<div class="dim">{invalid.length - 4} more</div>{/if}
-		<div class="dim">nothing is computed until the model validates (Undo restores the last valid state)</div>
+		
 	</div>
 {:else if mode === 'results' && !hasSol}
 	<div class="unav">

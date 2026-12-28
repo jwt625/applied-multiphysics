@@ -11,7 +11,7 @@
 // 2D: `periodic` conditions of the physics (physics[*].bcs) make the mesher put the same nodes on both sides of each
 // pair (DevLog-050); layer stacks mesh opposite side walls alike in the same way; box grids match by construction.
 
-import { resolveParams } from '@amp/spec';
+import { activeData, resolveParams } from '@amp/spec';
 import { makeResolver, geometryFromSpec, type FeatureNodeLike } from '@amp/geom/spec';
 import type { Mesh } from '@amp/geom';
 import { mesh2d, type MeshOptions2D } from './mesh2d.ts';
@@ -22,7 +22,8 @@ import { periodicSelections } from './periodic.ts';
 
 export interface SpecMeshOptions { order?: 1 | 2; cell3d?: 'tet4' | 'prism6'; /** graded box grids: nested level (every cell halved this many times) */ halvings?: number }
 
-export function meshFromSpec(spec: Record<string, unknown>, o: SpecMeshOptions = {}): Mesh {
+export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions = {}): Mesh {
+  const spec = activeData(model);
   const P = resolveParams(spec.params ?? {});
   if (P.issues.length) throw new Error(`mesh: params: ${P.issues.map((i) => i.message).join('; ')}`);
   const R = makeResolver(P.scope);

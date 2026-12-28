@@ -36,8 +36,8 @@ physics:
       {id: open, type: pml, select: ["dom:layer.turn"], settings: {shape: sphere}}]}
 mesh: {size: {hmax: 15 mm, grading: 0.6}, refine: [{select: ["bnd:arm.right"], h: h_w}]}
 studies:
-  - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
-  - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 2.6 GHz, stop: 3.6 GHz, n: 11}}]}}
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: parametric, label: "11 frequencies, 1 to 2 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 2.6 GHz, stop: 3.6 GHz, n: 11}}]}}
 views:
   mesh: {elements: {where: "x < 45[mm] && z < 45[mm]", of: ["dom:space.turn"]}, color: quality}
 results:

@@ -1,0 +1,80 @@
+# LIB-17: Interposer on a substrate, bow
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-17
+class: b
+title: Interposer on a substrate, bow
+status: unvalidated
+untestable_reason: null
+physics:
+- solid-thermal-stress
+dimension: 2D
+units: SI
+references:
+- id: bow_interposer
+  quantity: Bow over the interposer
+  metric_id: bow_interposer
+  value: 0.00016283345014724668
+  unit: m
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: laminate theory, every layer as long as the interposer
+    locator: laminate theory, every layer as long as the interposer
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: expr
+    expr: a - b
+    terms:
+      a:
+        kind: result
+        node: uy_bottom
+        index: 0
+      b:
+        kind: result
+        node: uy_bottom
+        index: 1
+- id: warpage
+  quantity: Bow over the substrate
+  metric_id: warpage
+  value: 0.00033528
+  unit: m
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: paper_sim
+  gate: false
+  provenance:
+    citation: ECTC 2011, doi 10.1109/ECTC.2011.5898527
+    locator: Table 3, p.3
+    accessed: '2026-12-27'
+  extract:
+    kind: expr
+    expr: a - b
+    terms:
+      a:
+        kind: result
+        node: uy_bottom
+        index: 0
+      b:
+        kind: result
+        node: uy_bottom
+        index: 2
+reference_results: []
+spec:
+  sim: sims/chip-warpage-2d.yaml
+  study: std1
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

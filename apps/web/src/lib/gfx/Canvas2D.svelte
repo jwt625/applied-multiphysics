@@ -132,6 +132,7 @@
 	let fittedKey = -1;
 	/** the user panned or zoomed since the last fit: a container resize then keeps the view (else it re-fits) */
 	let userMoved = false;
+	let fittedBox: [number, number, number, number] | null = null;
 	/** the drawing starts here: toolbar (6 px from the top), gap, one line for the name of the y axis */
 	const roof = $derived(toolbar + 28);
 	let raf = 0;
@@ -166,6 +167,7 @@
 		// a hidden pane has no size: it is fitted when it is shown (resize below)
 		if (!bbox || w <= 1) return;
 		userMoved = false;
+		fittedBox = bbox;
 		const t = fitted(bbox);
 		if (ease && Number.isFinite(view.scale) && view.scale > 0) animateTo(t);
 		else { cancelAnimationFrame(anim); view = t; }
@@ -248,7 +250,14 @@
 		};
 	});
 
-	// fit on the first mesh and on explicit requests only: the view stays where the user put it across edits
+	// fit on the first mesh and on requests, and when the model outgrows the fitted box or shrinks to less than half of it
+	// (a new shape); a view the user has moved, and a model under a dragged handle, stay where they are
+	$effect(() => {
+		const b = bbox, f = fittedBox;
+		if (!b || !f || w <= 1 || userMoved || drag) return;
+		const size = Math.max(f[2] - f[0], f[3] - f[1]), out = Math.max(f[0] - b[0], f[1] - b[1], b[2] - f[2], b[3] - f[3]);
+		if (out > 0.05 * size || Math.max(b[2] - b[0], b[3] - b[1]) < 0.5 * size) untrack(() => fit(true));
+	});
 	let framed: string | null = null;
 	$effect(() => {
 		if (bbox && w > 1 && fittedKey !== fitKey) {

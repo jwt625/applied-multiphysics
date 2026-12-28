@@ -23,7 +23,7 @@ export function largestPhase(re: ArrayLike<number>, im: ArrayLike<number>): numb
 
 /**
  * The displacement at a step, and the phase it is drawn at (null: a real field). `shown`: name of the drawn field; a plot
- * of the real or the imaginary part of the displacement deforms by that part. `inst`: phase of the shown Re(u e^(j phi)).
+ * of the real or the imaginary part of the displacement or of another field deforms by that part of the displacement. `inst`: phase of the shown Re(u e^(j phi)).
  */
 export function displacement(fields: readonly FieldData[], step: number, shown?: string, inst?: number): { field: FieldData; phase: number | null; /** the stored parts (im null: a real field) */ re: FieldData; im: FieldData | null } | null {
 	const f = pickStep(fields.filter((x) => x.components === 3 && x.unit === 'm' && (x.space === 'H1P1' || x.space === 'H1P2')), step).field;
@@ -31,8 +31,9 @@ export function displacement(fields: readonly FieldData[], step: number, shown?:
 	const base = f.name.replace(/_(re|im)$/, ''), of = (part: string) => fields.find((x) => x.name === `${base}_${part}` && x.physics === f.physics && x.step === f.step && x.components === 3);
 	const re = of('re'), im = of('im');
 	if (base === f.name || !re || !im) return { field: f, phase: null, re: f, im: null };
-	if (shown === re.name) return { field: re, phase: 0, re, im };
-	if (shown === im.name) return { field: im, phase: -Math.PI / 2, re, im };
+	// the parts of every complex field belong to the same two moments, so the shape goes with a drawn stress too
+	if (shown?.endsWith('_re')) return { field: re, phase: 0, re, im };
+	if (shown?.endsWith('_im')) return { field: im, phase: -Math.PI / 2, re, im };
 	const phase = shown === base && inst !== undefined ? inst : largestPhase(re.data, im.data);
 	const { elementNodal: _el, ...rest } = re;
 	return { field: { ...rest, name: base, data: complexPart(re.data, im.data, 'inst', phase) }, phase, re, im };
@@ -54,13 +55,13 @@ export function largest(n: number, at: (i: number) => number): number {
 /** Automatic deformation scale: at its largest, over all nodes and the whole period of Re(u e^(j phi)), the movement is
  *  10 % of the diagonal of the box around the cells where the displacement is solved (`on`; null: all). Air around a
  *  body does not count: with it a small body in a large box is bent beyond recognition. `comps`: 2 or 3, of the
- *  displacement and of the mesh nodes. */
-export function motionScale(m: { nodes: ArrayLike<number>; cells: { conn: ArrayLike<number>; domain: ArrayLike<number> } }, on: ArrayLike<number> | null, re: ArrayLike<number>, im: ArrayLike<number> | null, comps: number): number {
-	const { conn, domain } = m.cells, npe = conn.length / domain.length, lo = new Array<number>(comps).fill(Infinity), hi = new Array<number>(comps).fill(-Infinity);
+ *  displacement; `dim`: of the mesh nodes, 2 with the three components (r, phi, z) of a section. */
+export function motionScale(m: { nodes: ArrayLike<number>; cells: { conn: ArrayLike<number>; domain: ArrayLike<number> } }, on: ArrayLike<number> | null, re: ArrayLike<number>, im: ArrayLike<number> | null, comps: number, dim = comps): number {
+	const { conn, domain } = m.cells, npe = conn.length / domain.length, lo = new Array<number>(dim).fill(Infinity), hi = new Array<number>(dim).fill(-Infinity);
 	let peak = 0;
 	for (let e = 0; e < domain.length; e++) if (!on || on[e]) for (let q = npe * e; q < npe * (e + 1); q++) {
 		const n = conn[q]!;
-		for (let k = 0; k < comps; k++) { const v = m.nodes[comps * n + k]!; if (v < lo[k]!) lo[k] = v; if (v > hi[k]!) hi[k] = v; }
+		for (let k = 0; k < dim; k++) { const v = m.nodes[dim * n + k]!; if (v < lo[k]!) lo[k] = v; if (v > hi[k]!) hi[k] = v; }
 		// the half axes of the ellipse that the node runs through: the larger one
 		let a = 0, b = 0, c = 0;
 		for (let k = 0; k < comps; k++) { const x = re[comps * n + k]!, y = im ? im[comps * n + k]! : 0; a += x * x; b += y * y; c += x * y; }

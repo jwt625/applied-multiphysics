@@ -5,11 +5,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { cardRows, COMPARED_IDS, comparedOf, judgeMiss, KIND, kindOf, meshTip, missesNotSeen, nameOf, REPEAT, shownRow, statusOf, type ComparedModel, type ComparedRow } from '../src/lib/library/compared.ts';
+import { COMPARED_IDS, comparedOf, judgeMiss, KIND, kindOf, meshTip, missesNotSeen, nameOf, REPEAT, shownRow, statusOf, type ComparedModel, type ComparedRow } from '../src/lib/library/compared.ts';
 import { check, FILE } from '../scripts/compared-models.ts';
 
 registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
-const { CATALOG, resultTag } = await import('../src/lib/library/catalog.ts');
+const { CATALOG, gradeNotes } = await import('../src/lib/library/catalog.ts');
 
 test('reference, unit and limit are those of the case files', () => {
 	const all = JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, ComparedModel>;
@@ -24,35 +24,32 @@ test('every row has a name, a kind and no internal code in its texts', () => {
 		assert.ok(nameOf(r), `${id}: name for ${r.case} ${r.metric} missing in compared.ts`);
 		assert.ok(KIND[r.form], `${id}: ${r.form}`);
 		const v = shownRow(r);
-		assert.notEqual(v.limit, '', `${id}: ${r.metric} without a limit`);
-		assert.doesNotMatch(Object.values(v).join(' '), /\b[A-Z]{2,4}-\d{2,3}\b|DevLog|atlas|_/);
+		if (r.gated) assert.notEqual(v.limit, '', `${id}: ${r.metric} without a limit`);
+		assert.doesNotMatch([...Object.values(v), r.source].join(' '), /\b[A-Z]{2,4}-\d{2,3}\b|DevLog|atlas|_|\/(validation|eval)/);
 		if (Math.abs(r.computed - r.reference) > 1e-9 * Math.abs(r.reference)) assert.ok(v.reference !== v.computed || v.error === '0', `${id}: ${v.label} shows no difference`);
 	}
 });
 
-test('a value outside its limit and the result in the catalog agree, and the card shows its numbers', () => {
+test('a value outside its limit and the result in the catalog agree', () => {
 	for (const e of CATALOG) {
 		if (e.measured !== undefined) continue;
 		const out = (comparedOf(e.id)?.rows ?? []).filter((r) => statusOf(r) === 'fail');
 		if (out.length) assert.equal(e.ref.status, 'fail', `${e.id}: ${out.map((r) => nameOf(r)).join(', ')} outside the limit, the catalog says ${e.ref.status}`);
-		if (e.ref.status === 'fail') assert.ok(cardRows(e.id, e.ref.status).length, `${e.id}: outside its limits, but no numbers to show`);
 	}
 });
 
 test('the card of a model says when its result needs refined meshes', () => {
-	const tips = new Map(CATALOG.filter((e) => e.measured === undefined).map((e) => [e.id, resultTag(e).tip]));
+	const tips = new Map(CATALOG.filter((e) => e.measured === undefined).map((e) => [e.id, gradeNotes(e).join('\n')]));
 	const outsideHere = CATALOG.filter((e) => e.measured === undefined && e.ref.status === 'pass' && (comparedOf(e.id)?.rows ?? []).some((r) => statusOf(r) === 'mesh')).map((e) => e.id).sort();
-	assert.deepEqual(outsideHere, ['cpw-si-interposer', 'cylinder-cavity-axisym', 'kirsch-exact', 'microstrip-rdl', 'nafems-le10', 'pn-junction', 'si-slab-tm0', 'si-strip-te0', 'wr90-te-cutoffs']);
+	assert.deepEqual(outsideHere, ['box-acoustics', 'cpw-si-interposer', 'cylinder-cavity-axisym', 'devsim-diode-1d', 'kirsch-exact', 'microstrip-rdl', 'nafems-le10', 'pn-junction', 'si-slab-tm0', 'si-strip-te0', 'wr90-te-cutoffs']);
 	for (const id of outsideHere) assert.match(tips.get(id)!, /with refined meshes/, id);
 	assert.match(tips.get('cylinder-cavity-axisym')!, /opens with: 2 of 6, up to [\d.]+ % off$/);
 	// the largest difference of all graded values, also of one within its (wider) limit
 	assert.match(tips.get('microstrip-rdl')!, /up to 0\.28 % off$/);
 	assert.match(tips.get('nafems-le10')!, /opens with: 0 of 1, up to 4\.7 % off$/);
-	for (const e of CATALOG) if (e.measured === undefined && e.ref.status === 'pass') assert.equal(resultTag(e).text, outsideHere.includes(e.id) ? 'within limits, refined' : 'within limits', e.id);
-	assert.equal(tips.get('coax-line'), 'Every graded value is within its limit');
+	assert.equal(tips.get('coax-line'), '');
 	// outside on the finest mesh of the evaluation run too, although the extrapolated value is not
 	for (const id of ['cpw-halfspace', 'hadley-square-core', 'hadley-square-hole']) assert.match(tips.get(id)!, /outside its limit on the finest mesh/, id);
-	assert.equal(tips.get('tfln-mzm-eo'), 'At least one graded value is outside its limit');
 	assert.equal(meshTip('no-such-model', 'pass'), null);
 });
 

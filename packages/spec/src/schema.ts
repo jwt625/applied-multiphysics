@@ -222,7 +222,7 @@ export function selection(kinds: readonly EntityKind[] = ENTITY_KINDS): z.ZodTyp
   const key = kinds.join(',');
   const hit = selCache.get(key);
   if (hit) return hit;
-  const s = z.array(z.string().regex(ENTITY_ID, { message: 'entity id: <dom|bnd|edg|pnt>:<feature>(.<sub>)*(#k), e.g. bnd:rect1.top' }))
+  const s = z.array(z.string().regex(ENTITY_ID, { error: (i) => `'${String(i.input)}' names no part of the geometry; names look like bnd:rect1.top (dom: body, bnd: side, edg: edge, pnt: point)` }))
     .min(1)
     .superRefine((ids, ctx) => {
       const seen = new Set<string>();
@@ -332,9 +332,10 @@ const label = freeText(200).meta({ id: 'Label', 'x-amp-untrusted': true }).optio
 export const resultsSchema = buildResultsSchema({ nodeId, label, unitString, quantity, vector, selection });
 const openSettings = z.record(z.string(), z.unknown());
 
-const genericBc = z.strictObject({ id: nodeId, type: typeName, label, select: selection(), settings: openSettings.optional() });
+const enabled = z.boolean().optional().meta({ description: 'false = left out: not built, not solved (default true)' });
+const genericBc = z.strictObject({ id: nodeId, type: typeName, label, enabled, select: selection(), settings: openSettings.optional() });
 export const GENERIC_PARTS = {
-  feature: z.strictObject({ id: nodeId, type: typeName, label, settings: openSettings.optional() }),
+  feature: z.strictObject({ id: nodeId, type: typeName, label, enabled, settings: openSettings.optional() }),
   physics: z.strictObject({ id: nodeId, type: typeName, label, select: selection(['dom']), settings: openSettings.optional(), bcs: z.array(genericBc).optional() }),
   coupling: z.strictObject({ id: nodeId, type: typeName, label, from: nodeId, to: nodeId, settings: openSettings.optional() }),
   study: z.strictObject({ id: nodeId, type: typeName, label, physics: z.array(nodeId).min(1), settings: openSettings.optional() }),
@@ -451,12 +452,12 @@ function propertyValue(r: Registration): z.ZodType {
 
 function registryParts(reg: Registry): Parts {
   const features = reg.list('feature');
-  const feature = union('feature', features.map((r) => z.strictObject({ id: nodeId, type: z.literal(r.type), label, ...settingsShape(r) }).meta({ description: r.description })), features.map((r) => r.type));
+  const feature = union('feature', features.map((r) => z.strictObject({ id: nodeId, type: z.literal(r.type), label, enabled, ...settingsShape(r) }).meta({ description: r.description })), features.map((r) => r.type));
   const bcs = reg.list('bc');
   // one schema object per bc registration, shared by every physics it covers (one $defs entry in the JSON Schema);
   // a BC name registered for several physics separately gets the physics in its id
   const shared = new Set(bcs.filter((b, i) => bcs.findIndex((c) => c.type === b.type) !== i).map((b) => b.type));
-  const bcNode = new Map(bcs.map((b) => [b, z.strictObject({ id: nodeId, type: z.literal(b.type), label, select: selection(b.select), ...settingsShape(b) }).meta({ id: shared.has(b.type) ? `Bc_${(b.for ?? ['any']).join('_').replace(/\*/g, 'any')}_${b.type}` : `Bc_${b.type}`, description: b.description })]));
+  const bcNode = new Map(bcs.map((b) => [b, z.strictObject({ id: nodeId, type: z.literal(b.type), label, enabled, select: selection(b.select), ...settingsShape(b) }).meta({ id: shared.has(b.type) ? `Bc_${(b.for ?? ['any']).join('_').replace(/\*/g, 'any')}_${b.type}` : `Bc_${b.type}`, description: b.description })]));
   const physicsRegs = reg.list('physics');
   const physics = union('physics', physicsRegs.map((r) => {
     const mine = reg.bcsFor(r.type);

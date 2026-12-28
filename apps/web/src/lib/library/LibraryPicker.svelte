@@ -4,13 +4,14 @@
 	// landing page (FilterBar.svelte) and the hover card per row (HoverCard.svelte). Popover mode: a
 	// trigger button that opens the panel under it; inline mode: the panel only. Picking calls `onpick(id)`; the host
 	// loads the model (e.g. Workbench goModel). Not mounted by this lane.
-	import { tick, untrack } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import { SIM_IDS } from '../sims';
 	import { foldInPlace } from '../ui/hold';
 	import PhysicsIcons from '../icons/PhysicsIcons.svelte';
 	import HoverCard from './HoverCard.svelte';
 	import { CATALOG, CATEGORIES, libraryFor, resultTag, type CatalogEntry } from './catalog';
 	import FilterBar from './FilterBar.svelte';
+	import LevelTags from './LevelTags.svelte';
 	import { anyFilter, filterEntries, noFilters, type FilterState } from './filters';
 
 	let {
@@ -20,7 +21,13 @@
 		entries = CATALOG,
 		inline = false,
 		open = $bindable(false),
+		own = null,
+		top,
 	}: {
+		/** the open model is one of the visitor: shown on the trigger */
+		own?: Pick<CatalogEntry, 'title' | 'physics' | 'couplings'> | null;
+		/** rows above the list; gets the words of the search and what closes the panel */
+		top?: Snippet<[string, () => void]>;
 		/** id of the open model (marked in the list, shown on the trigger) */
 		current?: string;
 		/** called with the picked sims id unless it is the open model; the popover closes itself */
@@ -117,13 +124,14 @@
 
 <div class="lib" class:inline bind:this={root}>
 	{#if !inline}
-		<button class="trig" class:on={open} onclick={() => (open = !open)} data-model={cur && !open ? cur.id : undefined} data-tip={cur ? undefined : `${current || 'no model'}\nClick: example library`} aria-haspopup="listbox" aria-expanded={open}>
-			{#if cur}<PhysicsIcons physics={cur.physics} couplings={cur.couplings} /><span class="tt">{cur.title}</span>{:else}<span class="tt mono">{current || 'Library'}</span>{/if}
+		<button class="trig" class:on={open} onclick={() => (open = !open)} data-model={cur && !open ? cur.id : undefined} data-tip={cur ? undefined : own ? 'Your model' : `${current || 'no model'}\nClick: example library`} aria-haspopup="listbox" aria-expanded={open}>
+			{#if own ?? cur}{@const c = (own ?? cur)!}<PhysicsIcons physics={c.physics} couplings={c.couplings} /><span class="tt">{c.title}</span>{:else}<span class="tt mono">{current || 'Library'}</span>{/if}
 			<span class="caret"></span>
 		</button>
 	{/if}
 	{#if isOpen}
 		<div class="panel" style={inline ? undefined : pos} role="dialog" aria-label="Example library" tabindex="-1" onkeydown={onkey}>
+			{@render top?.(query, () => (open = false))}
 			<div class="row1">
 				<input bind:this={search} bind:value={query} placeholder="Search" aria-label="Search examples" spellcheck="false" data-tip="Search: every word must match (arrows, Enter)" />
 			</div>
@@ -142,7 +150,7 @@
 								<span class="ti">{e.title}</span>
 								<span class="ph"><PhysicsIcons physics={e.physics} couplings={e.couplings} /></span>
 								<span class="dm">{e.dimension}</span>
-								<span class="cs"><span class="tag {res.kind}">{res.text}</span></span>
+								<span class="cs"><LevelTags result={res} /></span>
 								<span class="fl">{#if e.hero}<i data-tip="Has a Play view">P</i>{/if}{#if e.analog}<i data-tip={`Analog: ${e.analog}`}>A</i>{/if}</span>
 							</button>
 						{/each}
@@ -192,7 +200,7 @@
 	.sg { width: 8px; flex: none; text-align: center; font-weight: normal; }
 	.gh.empty { color: var(--na); }
 	.gn { color: var(--ink-3); font-family: var(--mono); }
-	.it { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 44px 150px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
+	.it { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 44px 204px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
 	.it.act { background: var(--hover); }
 	.it.cur { background: var(--sel); }
 	.it > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -200,13 +208,14 @@
 	.ti { color: var(--ink-2); }
 	.ti.na, .none { color: var(--na); }
 	.ph, .dm { color: var(--ink-3); font-size: 11px; }
-	.cs { color: var(--ink-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.cs { display: flex; gap: 3px; }
 	.fl { display: flex; gap: 2px; }
 	.fl i { font-style: normal; font-size: 10px; line-height: 12px; padding: 0 2px; border: 1px solid var(--line); color: var(--ink-3); }
 	.none { padding: 8px; }
 	@media (max-width: 640px) {
 		/* title, physics, dimension, outcome: the id and the marks have no room */
-		.it { grid-template-columns: minmax(0, 1fr) auto 42px 150px; }
+		.it { grid-template-columns: minmax(0, 1fr) auto 42px 118px; height: auto; min-height: var(--row, 20px); }
+		.it > .cs { flex-wrap: wrap; justify-content: flex-end; }
 		.it[data-model] > .id, .it > .fl { display: none; }
 	}
 </style>

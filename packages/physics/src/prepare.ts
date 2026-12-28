@@ -18,7 +18,7 @@
 
 import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
-import { validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
+import { activeData, validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
 import { meshFromSpec } from '@amp/mesh/spec';
 import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, revolveProjector, periodicSelections } from '@amp/mesh';
 import { makeResolver, geometryFromSpec, isStack3D } from '@amp/geom/spec';
@@ -110,7 +110,8 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   const notes: string[] = [];
   const timing: Record<string, number> = {};
   const tick = <T>(k: string, f: () => T): T => { const t0 = performance.now(); try { return f(); } finally { timing[k] = (timing[k] ?? 0) + performance.now() - t0; } };
-  const raw = structuredClone(args.spec) as Record<string, unknown>;
+  // features and conditions that are switched off take no part, in the mesh as in the solve
+  const raw = structuredClone(activeData(args.spec)) as Record<string, unknown>;
   const v = tick('validate', () => validateSpec(raw, physicsRegistry()));
   const errs = v.issues.filter((i) => i.severity !== 'notice');
   if (!v.ok || !v.spec) throw new Error(`spec invalid: ${errs.slice(0, 5).map((i) => `${i.dotted}: ${i.message}`).join('; ')}`);
@@ -146,7 +147,8 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   // elastic mass density only where a mass matrix is assembled (eigen study, acoustic-structure group; DevLog-031 MT R4b):
   // a stationary single-physics elastic run resolves exactly as before
   const fsi = ((spec as { couplings?: Array<{ type: string; to: string }> }).couplings ?? []).some((c) => c.type === 'acoustic-structure' && ((study as { physics?: string[] }).physics ?? []).includes(c.to));
-  if (types.includes('elastic') && (study.type === 'eigen' || study.type === 'bands' || fsi) && !mctx.props.includes('rho')) mctx.props.push('rho');
+  if (types.includes('elastic') && (study.type === 'eigen' || study.type === 'bands' || study.type === 'frequency' || fsi) && !mctx.props.includes('rho')) mctx.props.push('rho');
+  if (types.includes('elastic') && study.type === 'frequency' && !mctx.optional.includes('loss_factor')) mctx.optional.push('loss_factor');
   // the stiffness tensor of a library crystal, where elasticity is asked to use it (settings.crystals, DevLog-072)
   if (solvedNodes.some((n) => n.type === 'elastic' && (n as { settings?: { crystals?: unknown } }).settings?.crystals !== undefined) && !mctx.optional.includes('C')) mctx.optional.push('C');
   mctx.nodes = solvedNodes;

@@ -51,9 +51,9 @@ physics:
       - {id: coax_port, type: port, select: ["bnd:line.coax.top"], settings: {mode: coaxial, excite: true}}
 mesh: {size: {hmax: 0.6 mm, grading: 0.6}, refine: [{select: ["bnd:pin.edge", "bnd:o.edge"], h: 0.1 mm}]}
 studies:
-  - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
-  - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 60 GHz, stop: 110 GHz, n: 11}}]}}
-  - {id: pin_length, type: parametric, physics: [em], settings: {study: s, sweep: [{param: l_p, range: {start: 0.5 mm, stop: 0.7 mm, n: 5}}]}}
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: parametric, label: "11 frequencies, 2 to 3 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 60 GHz, stop: 110 GHz, n: 11}}]}}
+  - {id: pin_length, type: parametric, label: "5 pin lengths, 1 to 2 min", physics: [em], settings: {study: s, sweep: [{param: l_p, range: {start: 0.5 mm, stop: 0.7 mm, n: 5}}]}}
 views:
   geometry: {camera: {from: [1, -1.4, 0.8]}, hide: ["bnd:g.bottom.floor"], rest: outline}
   mesh: {elements: {where: "fy > 0.5"}, color: quality}

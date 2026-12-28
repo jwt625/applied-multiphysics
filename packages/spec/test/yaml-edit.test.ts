@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { setIn, deleteIn, insertIn, getIn, splitPath, applyOverrides, parseStrict } from '../src/yaml-edit.mjs';
+import { setIn, deleteIn, insertIn, renameIn, getIn, splitPath, applyOverrides, parseStrict } from '../src/yaml-edit.mjs';
 
 const comments = (t: string) => t.split('\n').map((l) => l.match(/#.*$/)?.[0]).filter(Boolean) as string[];
 const changedLines = (a: string, b: string) => {
@@ -110,4 +110,48 @@ test('anchors, aliases and duplicate keys are rejected', () => {
   assert.throws(() => parseStrict('a: !js/function x\n'), /tag !js\/function is not allowed/);
   for (const k of ['__proto__', 'constructor', 'prototype']) assert.throws(() => parseStrict(`p:\n  ${k}: 1\n`), /is not allowed/, k);
   assert.throws(() => parseStrict('a: 1\na: 2\n'), /YAML/);
+});
+
+test('entries put into an empty list stand one per line, also in a map written on one line', () => {
+  let t = 'geometry:\n  dim: 2\n  features: [] # shapes\nphysics: []\n';
+  t = insertIn(t, ['geometry', 'features'], 0, { id: 'a', type: 'rect' });
+  t = insertIn(t, ['geometry', 'features'], 1, { id: 'b', type: 'rect' });
+  t = insertIn(t, ['physics'], 0, { id: 'ht', type: 'heat', select: [] });
+  t = setIn(t, ['physics', 0, 'bcs'], [{ id: 't1', type: 'temperature', select: [] }]);
+  t = insertIn(t, ['physics', 0, 'bcs'], 1, { id: 't2', type: 'temperature', select: [] });
+  t = setIn(t, ['params'], { w: '2 mm' });
+  t = setIn(t, ['params', 'h'], { value: 1, unit: 'mm' });
+  t = setIn(t, ['results'], { evaluations: [{ id: 'ev', items: [] }] });
+  t = insertIn(t, ['results', 'evaluations', 0, 'items'], 0, { id: 'q', type: 'global' });
+  t = setIn(t, ['provenance'], { values: { 'params.w': { basis: 'user' } } });
+  assert.equal(t, `geometry:
+  dim: 2
+  features: # shapes
+    - {id: a, type: rect}
+    - {id: b, type: rect}
+physics:
+  - id: ht
+    type: heat
+    select: []
+    bcs:
+      - {id: t1, type: temperature, select: []}
+      - {id: t2, type: temperature, select: []}
+params:
+  w: 2 mm
+  h: {value: 1, unit: mm}
+results:
+  evaluations:
+    - id: ev
+      items:
+        - {id: q, type: global}
+provenance:
+  values:
+    params.w: {basis: user}
+`.replace('w: 2 mm', 'w: "2 mm"'));
+});
+
+test('a key is renamed in its place, with its comments', () => {
+  const t = 'params:\n  a: 1 # first\n  b: {value: 2, unit: mm}\n  c: 3\n';
+  assert.equal(renameIn(t, ['params', 'b'], 'width'), t.replace('b:', 'width:'));
+  assert.equal(renameIn('p: {a: 1, b: 2}\n', ['p', 'a'], 'z'), 'p: {z: 1, b: 2}\n');
 });
