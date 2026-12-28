@@ -130,3 +130,7 @@ Checks (2026-12-28 11:12)
 - `test/first-plot.test.ts`: for every listed model the card was made from the first plot and Compute opens it. `scripts/previews.ts --check` solves models again and compares plot, drawing and the selected row of the tree.
 - `e2e-smoke.ts`, check "opens": first Compute, Compute again, a row picked and text typed during the run, a plot picked before, 390 px.
 - Landing pictures 20 of 20; the pictures of the two landing models whose plots changed order (lithium niobate block, hot-arm actuator) were compared, not recorded again.
+
+After the merge of main with the other-solver ratings (2026-12-28 11:42)
+- Web tests 496 of 496, `pnpm check` 0. The remaining 48 cards checked again: 47 the same at once. curled-horn-on-board differed once (68.4 of 255) while other checks ran on the machine, and was the same (0.0) when repeated; the cause of the single difference is not known.
+- The 33 models whose file changed: 30 pass, 3 warnings from comparing one mesh with a converged value (au-air-spp, pn-junction, si-slab-tm0), no failure.
