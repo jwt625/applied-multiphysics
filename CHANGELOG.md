@@ -9,6 +9,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - One click for what usually goes together: repeat periodic cells, revolve an axisymmetric section, mirror to the full body. A second click takes it away again.
 - Cut planes through 3D and revolved bodies are drawn, and results say whose values they show where a cut lies on the border of two materials.
 - Copies that would overlap are refused, also where curved bodies overlap by a thin strip. If the mesh is too coarse to tell overlap from touching, a note says so.
+- A revolved model with a region of interest, such as the Helmholtz coil, is framed and coloured there, not at its air box.
+- The bar of a running animation takes one line, also on small screens.
 - Cut planes through strongly curved 3D cells are about nine times faster; a revolved body with a very fine section appears in about 2 s.
 - Three models show it: the field along five glass wedges, a cut beside the axis of an egg, a wave along five beam cells.
 - New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
@@ -16,6 +18,14 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.
 - Play has a list of all its views in the header.
 - Selected faces and edges are yellow between dark lines, visible on every field.
+- 3D plots and meshes are drawn undeformed unless the plot asks for the bent shape; vibration and warpage plots of the library do.
+- The automatic deformation is smaller where it was too strong: at most 10 % of the moving body, at every moment of a vibration. The animation of a driven vibration starts from the shape in the still picture.
+- Band diagrams, S-parameters and far fields stand beside or above the picture instead of on it, also on phones.
+- Outlines and mesh lines follow curved shapes.
+- Revolve is offered for more results of axisymmetric models, and keeps jumps between materials sharp.
+- Axis labels are shorter and no longer cut off or drawn over the model.
+- Eigenmodes keep their sign from one solve to the next on the same mesh.
+- Fixed: some modes scaled to 1 showed very large numbers on the colour bar; rounding noise now reads 0.
 
 ## 0.2.7 - 2026-12-27
 

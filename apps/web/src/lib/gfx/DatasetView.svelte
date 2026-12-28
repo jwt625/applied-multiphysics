@@ -6,7 +6,7 @@
 	import { displayScale, type Session } from '../workbench/session.svelte';
 	import { scopeOf } from '../engine/spec-adapter';
 	import { resolveQuantity } from '@amp/spec';
-	import { autoDeformScale, bbox3 } from '../post/solid3d';
+	import { solvedCells } from '@amp/post/solved';
 	import { resultsClient, runOf } from '../results/api';
 	import { chainText, datasetShape } from '../results/chains';
 	import type { PlotGroup, PlotItem } from '@amp/spec';
@@ -14,7 +14,7 @@
 	import { token } from '../ui/palette';
 	import Canvas2D from './Canvas2D.svelte';
 	import type { ColormapName } from './colormaps';
-	import { move4, pictureAsk, pictureOf, valueAt, type Picture } from './dataset-picture';
+	import { bentScale, move4, pictureAsk, pictureOf, regionShare, valueAt, type Picture } from './dataset-picture';
 	import type { Layer2D, ScaleMode, Strokes2D } from './renderer2d';
 	import { fmt, niceTicks } from './ticks';
 	import { drawnAs, isComplex, waveLabel, wavePeak, waveValue } from './wave';
@@ -22,7 +22,7 @@
 	type Map = { range: { min: number; max: number }; cm: ColormapName; scale: ScaleMode; both: boolean; logOk: boolean };
 	type Bar = { min: number; max: number; label: string; unit: string; cm: ColormapName; scale: ScaleMode; note: string; levels: number[] };
 	let { s, data, g, base, step, eigen, phase, live, span, fixed, mapping, rule, reverse, wire, domains, colors, lu, axes, topH, fitKey, clipOf, open, parallel, deformOn, deformUser, Canvas3D, onframe,
-		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false) }: {
+		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false), stillPhase = $bindable(null), near = null }: {
 		s: Session; /** the model that has the dataset and the plot */ data: unknown; g: PlotGroup; /** the item that sets the colours */ base: PlotItem; step: number | 'last' | undefined; eigen: boolean;
 		/** the instant of a running period, else null */
 		phase: number; live: boolean;
@@ -34,6 +34,8 @@
 		cb?: Bar | null; map?: Map | null; unit?: string; nat?: { lo: number; hi: number } | null; moves?: boolean;
 		/** the step whose picture is on the screen ('' = none yet) */
 		ready?: string; info?: string[]; errs?: string[]; probe?: { x: number; y: number; v: number | null; dom: string } | null; autoScale?: number; hasDisp?: boolean;
+		/** phase of the still picture of a complex movement, where the animation starts */
+		stillPhase?: number | null; /** part of the section that matters (r0, z0, r1, z1): the revolved body is framed there */ near?: readonly number[] | null;
 	} = $props();
 
 	const shape = $derived(datasetShape(data, g.data));
@@ -66,23 +68,31 @@
 	const p = $derived(pic && pic.group === g.id ? pic.p : null);
 	const W = $derived(p?.wave && p.ask.wave && (isComplex(p.ask.wave) || eigen) ? p.ask.wave : null);
 	const as = $derived(W && live ? drawnAs(W, { phase }) : null);
-	const auto = $derived.by(() => {
-		if (!p?.disp || !s.mesh) return 0;
-		const c = p.flat ? 2 : 3, all = p.dispIm ? Float32Array.from({ length: 2 * p.disp.length }, (_, i) => { const n = Math.floor(i / (2 * c)), q = i % (2 * c); return (q < c ? p.disp! : p.dispIm!)[c * n + (q % c)]!; }) : p.disp;
-		return autoDeformScale(bbox3(s.mesh.nodes).diag, all, p.dispIm ? 2 * c : c);
-	});
+	const auto = $derived.by(() => { const m = s.mesh, u = p?.ask.move; return p?.disp && u && m ? bentScale(p, m, solvedCells(s.model.data, m, s.solvedStudy ?? undefined)(u.re)?.cells ?? null) : 0; });
 	const scale = $derived(!p?.disp ? 0 : p.flat ? (typeof dfm?.scale === 'number' && dfm.scale > 0 ? dfm.scale : fixed && span?.scale ? span.scale : auto) : !deformOn ? 0 : (deformUser ?? (fixed && span?.scale ? span.scale : auto)));
 	/** cos and sin of the instant of the displacement: with the value while it moves, else where it stands still */
 	const csd = $derived.by((): [number, number] => { const t = live && W ? phase + W.phase0 : (p?.ask.move?.phase ?? 0); return [Math.cos(t), Math.sin(t)]; });
 
+	const region = $derived(shape.revolved && p?.body && near?.length === 4 ? near : null);
+	/** half box that the camera frames, around the middle of the body */
+	const frame = $derived.by((): [number, number, number] | null => {
+		const b = p?.body, n = region;
+		if (!b || !n) return b?.half ?? null;
+		const r = Math.max(Math.abs(n[0]!), Math.abs(n[2]!)), z = Math.max(Math.abs(n[1]! - b.c0[2]), Math.abs(n[3]! - b.c0[2]));
+		return [Math.min(r, b.half[0]), Math.min(r, b.half[1]), Math.min(z, b.half[2])];
+	});
 	const range = $derived.by(() => {
 		if (!p) return null;
 		const V = p.values;
 		let lo = Infinity, hi = -Infinity;
 		if (rule === 'robust') {
-			const x: number[] = [], st = Math.max(1, Math.floor(V.length / 40000));
-			for (let i = 0; i < V.length; i += st) if (Number.isFinite(V[i]!)) x.push(V[i]!);
-			x.sort((a, b) => a - b); lo = x[Math.floor(0.01 * (x.length - 1))] ?? 0; hi = x[Math.ceil(0.99 * (x.length - 1))] ?? 1;
+			const within = region && p.body ? regionShare(p.body, V, region) : null;
+			if (within) ({ lo, hi } = within);
+			else {
+				const x: number[] = [], st = Math.max(1, Math.floor(V.length / 40000));
+				for (let i = 0; i < V.length; i += st) if (Number.isFinite(V[i]!)) x.push(V[i]!);
+				x.sort((a, b) => a - b); lo = x[Math.floor(0.01 * (x.length - 1))] ?? 0; hi = x[Math.ceil(0.99 * (x.length - 1))] ?? 1;
+			}
 		} else for (const v of V) { if (v < lo) lo = v; if (v > hi) hi = v; }
 		if (!(hi >= lo)) return null;
 		if (live && W && p.wave) { const mode = drawnAs(W, { phase: 0 }).mode, k = wavePeak(p.wave.re, p.wave.im, p.wave.nc, mode); return mode === 'signed' ? { lo: -k, hi: k } : { lo: 0, hi: k }; }
@@ -152,6 +162,7 @@
 	$effect(() => { unit = p?.unit ?? ''; });
 	$effect(() => { nat = range; });
 	$effect(() => { moves = !!W; });
+	$effect(() => { stillPhase = p?.disp && p.dispIm && p.ask.move ? p.ask.move.phase - (W?.phase0 ?? 0) : null; });
 	$effect(() => { ready = pic?.key === key ? key : ''; });
 	$effect(() => { errs = err ? [err] : []; });
 	$effect(() => { autoScale = auto; hasDisp = !!p?.disp && !!p.body; });
@@ -169,7 +180,7 @@
 {#if p?.flat}
 	<Canvas2D {layers} {strokes} lines={strokes ? null : p.flat.lines} bbox={box2} frameKey={`${p.id}:${p.flat.box.map((x) => x.toPrecision(5)).join()}:${scale > 0}`} toolbar={topH} {fitKey} onhover={hover} {onframe} {axes} axesBox={box2} axisNames={p.flat.axes} {lu} />
 {:else if three && p?.body && Canvas3D && mp}
-	<Canvas3D surface={three.surface} edges={three.edges} edgeDisp={three.ed} {repeat} instant={repeat && as ? { mode: as.mode, cs: as.cs, csd } : null} colormap={mp.cm} {reverse} origin={p.body.c0} range={mp.range} logScale={mp.scale === 'log'} deform={scale} clip={clipOf(p.body.half)} {parallel} half={p.body.half} {fitKey} {onframe} />
+	<Canvas3D surface={three.surface} edges={three.edges} edgeDisp={three.ed} {repeat} instant={repeat && as ? { mode: as.mode, cs: as.cs, csd } : null} colormap={mp.cm} {reverse} origin={p.body.c0} range={mp.range} logScale={mp.scale === 'log'} deform={scale} clip={clipOf(p.body.half)} {parallel} half={frame ?? p.body.half} {fitKey} {onframe} />
 {:else if !err}
 	<div class="empty dim">Reading the dataset...</div>
 {/if}

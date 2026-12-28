@@ -261,6 +261,12 @@ export function phasesAt(sp: Space, sol: Solution, step: number): Phases {
   return out;
 }
 
+/** Largest change of phase per metre from one copy to the next, rad/m (0: all copies move together). */
+export function phaseSlope(sp: Space, sol: Solution, step: number): number {
+  const F = phasesAt(sp, sol, step).arrays;
+  return Math.max(0, ...sp.arrays.flatMap((a, i) => a.d.map((d, j) => (a.counts[j]! > 1 ? Math.abs(Math.atan2(F[i]!.factors[j]!.im, F[i]!.factors[j]!.re)) / Math.hypot(...d) : 0))));
+}
+
 // ------------------------------------------------------------------------------------------------------ straight line
 
 const G3X = [0.5 - 0.5 * Math.sqrt(0.6), 0.5, 0.5 + 0.5 * Math.sqrt(0.6)], G3W = [5 / 18, 8 / 18, 5 / 18];

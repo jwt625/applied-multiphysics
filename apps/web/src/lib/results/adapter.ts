@@ -13,7 +13,7 @@ import type { Mesh, Solution } from '@amp/spec/types';
 import { parseEntityId, resolveQuantity, resultsOf, singleStep, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
 import {
 	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, scalarPerStep, compileFieldExpr, solutionSteps, NODE_REF,
-	sideNotes, bodySurface, buildSpace, spaceBox, cellPeriods, flatBody, lineIn, locateIn, planeIn,
+	sideNotes, bodySurface, phaseSlope, buildSpace, spaceBox, cellPeriods, flatBody, lineIn, locateIn, planeIn,
 	facetSides, facetsOfBoundaries, notDefinedText, solvedCells,
 	type CutPointsDataset, type EdgeDataset, type LineDataset, type PointSet, type Region, type EvalResult, type SolvedOf,
 	type BodySurface, type CellPeriod, type MappedSet, type PlaneDataset, type Space, type SpaceOp, type Triangles,
@@ -623,6 +623,7 @@ export function evalDataset(spec: unknown, id: string, expr: string | null, run:
 		const r = evalPoint(sol, expr, ps, how);
 		const disp = displayOf(r.dim, r.unit, o.unit);
 		out.values = r.values.map(disp.conv);
+		if (ps.map?.space.arrays.length) out.turn = phaseSlope(ps.map.space, sol, step);
 		out.unit = disp.unit; out.siUnit = r.unit; out.continuous = r.continuous; out.factor = disp.conv(1) - disp.conv(0);
 	} catch (e) { out.error = msg(e); }
 	if (o.more) out.more = o.more.map((x) => { try { const r = evalPoint(sol, x, ps, how); return { values: Float64Array.from(r.values), unit: r.unit }; } catch (e) { return { error: msg(e) }; } });

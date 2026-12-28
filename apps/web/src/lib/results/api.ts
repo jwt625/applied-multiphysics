@@ -152,6 +152,8 @@ export interface DatasetValues {
 	body?: DatasetBody;
 	/** further expressions at the same points, SI, or the reason there is none */
 	more?: Array<{ values: Float64Array; unit: string } | { error: string }>;
+	/** arrays: largest change of phase per metre between the copies, rad/m */
+	turn?: number;
 	/** the expression at the points in `unit` (null without an expression) */
 	values: Float64Array | null;
 	unit: string;

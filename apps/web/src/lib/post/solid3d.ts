@@ -211,17 +211,6 @@ export function cutArea(c: Cut): number {
 	return A;
 }
 
-/** Automatic deformation scale: 10 % of the bounding-box diagonal over max |u| (APA decision 2026-10-20). */
-export function autoDeformScale(diag: number, u: ArrayLike<number>, comps = 3): number {
-	let mx = 0;
-	for (let i = 0; i < u.length; i += comps) {
-		let s = 0;
-		for (let k = 0; k < comps; k++) s += u[i + k]! ** 2;
-		if (s > mx) mx = s;
-	}
-	return mx > 0 ? (0.1 * diag) / Math.sqrt(mx) : 0;
-}
-
 /** Mean-ratio quality per cell: tets 12 (3|V|)^(2/3) / sum l^2 (1 = regular); hex/prism: min over their tets. */
 export function cellQuality(m: Mesh): Float64Array {
 	const { npe, nC, tets } = cellInfo(m);

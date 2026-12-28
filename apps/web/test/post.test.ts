@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { buildGeometry2D } from '@amp/geom';
 import { mesh2d, meshBoxes } from '@amp/mesh';
 import { toMesh2D, latticeValues, refinePattern, refinedDisplay, Locator, evalElement, triShapeQuality } from '../src/lib/post/field2d.ts';
-import { exterior, marchingTets, slice, cutArea, bbox3, cellQuality, autoDeformScale } from '../src/lib/post/solid3d.ts';
+import { exterior, marchingTets, slice, cutArea, bbox3, cellQuality } from '../src/lib/post/solid3d.ts';
 
 const f = (x: number, y: number) => x * x + 0.5 * x * y - 2 * y * y + 3 * x - 1;
 
@@ -84,7 +84,6 @@ test('marching tets: isosurface of |x - c| on a hex box approximates a sphere; s
   assert.ok(Math.abs(A - 6) < 1e-5, `exterior area ${A}`);
   const q = cellQuality(m);
   assert.ok(Math.min(...q) > 0.3);
-  assert.ok(Math.abs(autoDeformScale(2, [0, 0, 2, 1, 0, 0], 3) - 0.1) < 1e-15);
 });
 
 // DevLog-015 (visual design pass): tet10 exterior split with outward smooth normals, flux-line gradients, accuracy verdicts

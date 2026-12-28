@@ -25,16 +25,16 @@
 
 	type Mode = 'geometry' | 'mesh' | 'results';
 	let {
-		s, v, m2, rev, compact, is3d, other, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam,
+		s, v, m2, rev, compact, low, is3d, other, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam,
 		cb, g2, grp, plots, plotText, onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, nSteps, ownSteps, stepShown, stepLabel,
-		scaleUser, ruleShown, compShown, canAnimate, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo,
+		scaleUser, ruleShown, compShown, canAnimate, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo, rawHelp,
 		turn, onturn, dirs, arr, onarr, nodal, isoNo, hasDisp, dispPhase, deform, autoScale, parallel, onparallel, grid, ongrid, undeformed, onundeformed,
 		mode = $bindable(), frameAll = $bindable(), wireUser = $bindable(), fit = $bindable(), cmPick = $bindable(), cmRev = $bindable(), axes = $bindable(), tool = $bindable(),
 		fieldKey = $bindable(), part = $bindable(), phase = $bindable(), playing = $bindable(), compUser = $bindable(), step = $bindable(), ruleUser = $bindable(), scalePick = $bindable(),
 		contoursUser = $bindable(), rawField = $bindable(), bandOn = $bindable(), fieldLines = $bindable(), level = $bindable(), inset = $bindable(),
 		cutaway = $bindable(), clipOn = $bindable(), clipAxis = $bindable(), clipFrac = $bindable(), sliceOn = $bindable(), sliceAxis = $bindable(), sliceFrac = $bindable(), isoOn = $bindable(), isoN = $bindable(), deformOn = $bindable(), deformUser = $bindable()
 	}: {
-		s: Session; v: ViewState; /** the picture is a 2D one */ m2: unknown; /** a revolved body is shown */ rev: boolean; compact: boolean; is3d: boolean; /** why what works on the solved body alone does nothing: the plot is on another dataset ('' = it is not) */ other: string;
+		s: Session; v: ViewState; /** the picture is a 2D one */ m2: unknown; /** a revolved body is shown */ rev: boolean; compact: boolean; /** the pane is so low that the toolbar takes one line, which scrolls sideways */ low: boolean; is3d: boolean; /** why what works on the solved body alone does nothing: the plot is on another dataset ('' = it is not) */ other: string;
 		/** the 3D viewer is loaded */ has3d: boolean; /** preset the camera looks along; null after a free orbit */ camNow: CameraPreset | null;
 		/** the view has a region of interest smaller than the model */ roi: boolean; mirrorNo: string; mirrored: boolean; mirrorTip: string; wire: boolean; onmirror: () => void;
 		/** clicks select entities */ active: boolean; onlevel: (l: Level | 'off') => void; onlist: () => void; /** the picture has a camera of its own */ saved: boolean; onsavecam: () => void; onresetcam: () => void;
@@ -42,8 +42,8 @@
 		cmUser: 'auto' | ColormapName; map: { cm: ColormapName; logOk: boolean } | null; shownExpr: string | null; sol: Solution | null; field: FieldData | null; drawable: boolean;
 		exprName: string | null; fieldLabel: string; saveQuick: () => void; names: string[]; cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void;
 		nSteps: number; ownSteps: number[]; /** step that is drawn */ stepShown: number; stepLabel: (i: number) => string; scaleUser: ScaleMode; ruleShown: RangeRule; compShown: number;
-		canAnimate: boolean; animOn: boolean; ontoggle: () => void; contours: boolean; band: { rel: number } | null; bandNo: string; /** field lines the shown field has */ lines: { name: string; help: string } | null;
-		hasS: boolean; hasBands: boolean; hasFF: boolean; rawNo: string;
+		canAnimate: boolean; animOn: boolean; ontoggle: () => void; contours: boolean; band: { rel: number; tip: string } | null; bandNo: string; /** field lines the shown field has */ lines: { name: string; help: string } | null;
+		hasS: boolean; hasBands: boolean; hasFF: boolean; rawNo: string; rawHelp: string;
 		/** the section turned about the axis, and why it is not possible */ turn: { on: boolean; no: string }; onturn: () => void;
 		/** periodic directions of the model, and the copies that are drawn */ dirs: number; arr: { on: boolean; counts: number[]; phase: ArrayPhase; stated: boolean; tip: string; error: string }; onarr: (v: { on: boolean; counts: number[]; phase: ArrayPhase }) => void;
 		nodal: boolean; isoNo: string; hasDisp: boolean; dispPhase: number | null; deform: number; autoScale: number;
@@ -67,13 +67,24 @@
 	const flat2 = $derived(m2 && !rev ? '' : s.mesh ? '2D only' : 'no mesh');
 	const flat = $derived(flat2 || other);
 	const curves = $derived([['sparams', 'S-parameters', hasS], ['bands', 'Band diagram', hasBands], ['farfield', 'Far field', hasFF]] as const);
-	const deg = $derived(Math.round((wrapPhase(phase) * 180) / Math.PI) % 360);
 	const sw = $derived(s.sweep);
+	const TURNED = 'The result in (r, z) turned about the axis.\nCut out: a quarter of the body (phi 270 to 360 deg) is removed, and the two section planes show the field inside. A field stored on element edges is drawn from averages at the nodes of the mesh, times its azimuthal factor: an approximation, for the picture only.';
+	/** what the short tooltips leave out, one paragraph per control */
+	const about = $derived([
+		compact ? '' : 'Save as plot: adds the quick view to the model as a 2D plot group, in one step to undo. It stores field, component, step, range rule, colour map, log scale, contours and wireframe. Of a complex field it can store the real part, the imaginary part or the magnitude.',
+		compact ? '' : `Cut line: press, drag and release on the picture. It adds a cut line dataset${shownExpr ? ` and a plot with the line graph of ${shownExpr}` : ''}. Cut point: a click adds a cut point dataset.`,
+		'Contours: lines at the ticks of the colour bar.',
+		'Axes: ticks along the model box in its length unit. Grid: lengths behind a 3D model. Undeformed: the outline before the load.',
+		band?.tip ?? 'Band: lines at the value of a probe plus and minus a stated share, in the Play view of a model that has one.',
+		mirrorTip, lines?.help ?? '',
+		sw && !compact ? `Sweep: a point of the parametric study ${sw.studyId} (inner study ${sw.innerId}), ${sw.points.length} points over ${sw.axes.map((a) => a.param).join(', ')}. The picture, the colour bar, the probes and the results show this point.` : ''
+	].filter(Boolean).join('\n'));
+	const deg = $derived(Math.round((wrapPhase(phase) * 180) / Math.PI) % 360);
 	/** names as in the expressions of the model (results/plot-ops.ts componentExpr); a tensor counts */
 	const compName = (i: number) => { const n = field?.components ?? 0; return i < 0 ? 'magnitude' : (n > 3 ? '' : s.mesh?.axisym ? (n === 3 ? ['r', 'phi', 'z'] : ['r', 'z'])[i] : ['x', 'y', 'z'][i]) || String(i); };
 </script>
 
-<div class="bars" class:narrow={w < 700} bind:clientWidth={w}>
+<div class="bars" class:low class:narrow={w < 700 && !low} bind:clientWidth={w}>
 	<div class="bar">
 		<ToolGroup name="Mode" icon="surface">
 			<Tool icon="polygon" name="Geometry" key="G" on={mode === 'geometry'} onclick={() => (mode = 'geometry')} />
@@ -98,17 +109,17 @@
 		<ToolGroup name="Shape of the plot" icon="slice" fold={w < 480} on={sliceOn || clipOn || (isoOn && !isoNo)}>
 			<Tool icon="contour" name="Contours" no={flat || quick || (rawField && field?.space === 'DG0' ? 'off for raw cell values' : '')} on={contours} onclick={() => (contoursUser = !contoursUser)} />
 			<Tool icon="field-lines" name={lines?.name ?? 'Field lines'} no={flat || quick || (lines ? '' : 'none for this field')} on={fieldLines} onclick={() => (fieldLines = !fieldLines)} />
-			<PopTool icon="section" name="Section" tip="cuts the body open" no={only3} on={clipOn} ontoggle={() => (clipOn = !clipOn)} help="The half of the space beyond the plane is cut away.">
+			<PopTool icon="section" name="Section" tip="cuts the body open" no={only3} on={clipOn} ontoggle={() => (clipOn = !clipOn)} help="The half of the space beyond the plane is cut away. Position: share of the box around the model.">
 				{@render plane(clipAxis, (k) => (clipAxis = k), clipFrac, (x) => (clipFrac = x), 'section')}
 			</PopTool>
-			<PopTool icon="slice" name="Slice" tip="field on a plane" no={cut3 || drawn || (nodal ? '' : 'needs values at nodes')} on={sliceOn} ontoggle={() => (sliceOn = !sliceOn)}>
+			<PopTool icon="slice" name="Slice" tip="field on a plane" no={cut3 || drawn || (nodal ? '' : 'needs values at nodes')} on={sliceOn} ontoggle={() => (sliceOn = !sliceOn)} help="The field on a plane through the body. Position: share of the box around the model.">
 				{@render plane(sliceAxis, (k) => (sliceAxis = k), sliceFrac, (x) => (sliceFrac = x), 'slice')}
 			</PopTool>
 			<PopTool icon="isosurface" name="Isosurfaces" no={cut3 || drawn || (nodal ? isoNo : 'needs values at nodes')} on={isoOn} ontoggle={() => (isoOn = !isoOn)} help="Evenly spaced levels inside the colour range.">
 				<div class="pr"><span>Levels</span><input type="number" min="1" max="12" bind:value={isoN} aria-label="Number of isosurfaces" /></div>
 			</PopTool>
 			<PopTool icon="deformation" name="Deformation" no={only3 || none || (hasDisp ? '' : 'no displacement')} on={deformOn} ontoggle={() => (deformOn = !deformOn)}
-				help={`Points are drawn at p + s u${dispPhase === null ? '' : `, with u taken at the phase ${fmt((dispPhase * 180) / Math.PI, 3)} deg (the one of the largest motion, unless a part is chosen)`}. Automatic: the largest displacement is drawn as 10 % of the diagonal of the model, s = ${fmt(autoScale)}.`}>
+				help={`Points are drawn at p + s u${dispPhase === null ? '' : `, with u taken at the phase ${fmt((dispPhase * 180) / Math.PI, 3)} deg (the one of the largest motion, unless a part is chosen)`}. Automatic: the largest movement of the period is 10 % of the diagonal of the moving bodies, s = ${fmt(autoScale)}.`}>
 				<div class="pr"><span>Scale s</span><input type="number" value={fmt(deform, 3)} aria-label="Deformation scale" onchange={(e) => { const x = Number((e.currentTarget as HTMLInputElement).value); deformUser = Number.isFinite(x) && x >= 0 ? x : null; }} /></div>
 				<div class="pr"><span></span><button class:on={deformUser === null} onclick={() => (deformUser = null)}>Automatic</button></div>
 			</PopTool>
@@ -120,9 +131,9 @@
 				<div class="pr"><span>Phase</span><select value={arr.phase} aria-label="Phase of the copies" onchange={(e) => onarr({ on: true, counts: arr.counts, phase: (e.currentTarget as HTMLSelectElement).value as ArrayPhase })}><option value="floquet">Floquet</option><option value="off">none</option><option value="stated" disabled={!arr.stated}>stated wave vector</option></select></div>
 			</PopTool>
 			{#if rev}
-				<PopTool icon="dim-axisym" name="Revolve" on={true}>{@render quarter()}</PopTool>
+				<PopTool icon="dim-axisym" name="Revolve" on={true} help={TURNED}>{@render quarter()}</PopTool>
 			{:else}
-				<PopTool icon="dim-axisym" name="Revolve" tip="section turned about the axis" no={none || turn.no} on={turn.on} ontoggle={onturn} help={`The solved (r, z) section turned about the axis; per-cell values and jumps between materials stay as they are. ${compact ? '' : KEPT}`}>{@render quarter()}</PopTool>
+				<PopTool icon="dim-axisym" name="Revolve" tip="section turned about the axis" no={none || turn.no} on={turn.on} ontoggle={onturn} help={`The solved (r, z) section turned about the axis; per-cell values and jumps between materials stay as they are.\nCut out: a quarter of the body (phi 270 to 360 deg) is removed, and the two section planes show the field inside.\n${compact ? '' : KEPT}`}>{@render quarter()}</PopTool>
 			{/if}
 			<Tool icon="mirror" name="Mirror" tip="full body from the symmetric part" no={mirrorNo} on={mirrored} onclick={onmirror} />
 		</ToolGroup>
@@ -133,7 +144,7 @@
 			</ToolGroup>
 		{/if}
 		<ToolGroup name="More" icon="more">
-			<PopTool icon="more" name="More" tip="axes, grid, projection" help={`Axes: ticks along the model box in its length unit. Grid: lengths behind a 3D model. Undeformed: the outline before the load. Band: the lines at the probe value plus and minus the stated share.${shownExpr ? ` A cut line also makes a graph of ${shownExpr}.` : ''} ${mirrorTip} ${lines?.help ?? ''}`}>
+			<PopTool icon="more" name="More" tip="axes, grid, projection" help={about}>
 				<div class="pr" class:off={!!flat2}><span>Axes</span><div class="seg">{#each [['axes', 'Ticks'], ['scale', 'Bar'], ['none', 'None']] as const as [k, t] (k)}<button disabled={!!flat2} class:on={!flat2 && axes === k} onclick={() => (axes = k)}>{t}</button>{/each}</div></div>
 				<div class="pr" class:off={!!cut3 || compact}><span>Grid</span><button disabled={!!cut3 || compact} class:on={grid} onclick={ongrid}>Lengths behind the model</button></div>
 				<div class="pr" class:off={!!only3}><span>Projection</span><div class="seg"><button disabled={!!only3} class:on={!only3 && !parallel} onclick={() => parallel && onparallel()}>Perspective</button><button disabled={!!only3} class:on={!only3 && parallel} onclick={() => !parallel && onparallel()}>Parallel</button></div></div>
@@ -159,12 +170,12 @@
 			<span class="tool" data-tip={`Component${quick ? `: ${quick}` : (field?.components ?? 1) > 1 ? '' : ': the field is a scalar'}`}><select class="s80" disabled={!!quick || (field?.components ?? 1) < 2} aria-label="Component" value={(field?.components ?? 1) < 2 ? 'none' : compShown} onchange={(e) => (compUser = Number((e.currentTarget as HTMLSelectElement).value))}>
 				{#if (field?.components ?? 1) < 2}<option value="none">scalar</option>{:else}<option value={-1}>magnitude</option>{#each Array.from({ length: field!.components }, (_, i) => i) as i (i)}<option value={i}>{compName(i)}</option>{/each}{/if}
 			</select></span>
-			<PopTool icon="eigen" name="Part of a complex field" value={pair ? (part === 'inst' ? `${deg}°` : PART_LABEL[part]) : 'real'} width={56} no={quick || (pair ? '' : 'the field is real')} help="The solution is u = Re + i Im with the time factor e^(+jωt). At an instant: Re(u e^(jφ)), φ = ωt. The phase is defined per component. The magnitude of a vector is the norm over its components.">
+			<PopTool icon="eigen" name="Part of a complex field" value={pair ? (part === 'inst' ? `${deg}°` : PART_LABEL[part]) : 'real'} width={56} no={quick || (pair ? '' : 'the field is real')} help="The solution is u = Re + i Im with the time factor e^(+jωt). At an instant: Re(u e^(jφ)), φ = ωt. The phase is defined per component: with the component set to magnitude it is that of component 0. The magnitude of a vector is the norm over the components of the chosen part.">
 				<div class="parts">{#each COMPLEX_PARTS as p (p)}<button class:on={part === p} onclick={() => { part = p; onpart(); if (p !== 'inst' && playing) playing = false; }}><span class="mono">{PART_LABEL[p]}</span><span class="dim">{p === 'inst' ? 'at an instant' : PART_TIP[p].split(' ')[0] === 'phase' ? 'phase' : PART_TIP[p].split(' |')[0]}</span></button>{/each}</div>
 				<div class="pr" class:off={part !== 'inst' || animOn}><span>Phase {part === 'inst' ? `${deg}°` : ''}</span>{#if part === 'inst' && !animOn}<Slider min={0} max={360} step={1} value={deg} label="Phase" oninput={(x) => { playing = false; phase = (x * Math.PI) / 180; }} />{/if}</div>
 			</PopTool>
 			<PopTool icon="colour" name="Colours" tip="map, range, smoothing" no={cb ? '' : inResults ? drawn || 'no values drawn' : 'no values drawn'}
-				help={'Automatic map: viridis, or balance symmetric about zero when both signs carry at least 5 % of the range. Range: smallest to largest value, or the 1st to 99th percentile by area, taken over the region of interest when the view has one. Raw: values per cell flat, values at nodes linear between the points; otherwise the basis of the element is evaluated in every pixel. The probe always shows the exact value. Smoothing r: r² triangles per element, exact at their corners.'}>
+				help={`Automatic map: viridis, or balance symmetric about zero when both signs carry at least 5 % of the range.\nRange: smallest to largest value, or the 1st to 99th percentile by area (values outside take the end colours), over the region of interest when the view has one. Log: for values over more than two decades.\n${rawHelp} The probe always shows the exact value.\nSmoothing r: r² triangles per element, exact at their corners.`}>
 				<div class="pr" class:off={!!g2}><span>Map</span><select disabled={!!g2} value={cmUser} aria-label="Colour map" onchange={(e) => (cmPick = (e.currentTarget as HTMLSelectElement).value as 'auto' | ColormapName)}><option value="auto">auto ({map?.cm ?? 'viridis'})</option>{#each COLORMAPS as c (c)}<option value={c}>{c}{CYCLIC.has(c) ? ' (cyclic)' : ''}</option>{/each}</select></div>
 				<div class="pr" class:off={!!g2}><span>Direction</span><button disabled={!!g2} class:on={cmRev} onclick={() => (cmRev = !cmRev)}>Reversed</button></div>
 				<div class="pr" class:off={!!quick}><span>Range</span><div class="seg"><button disabled={!!quick} class:on={ruleShown === 'full'} onclick={() => (ruleUser = 'full')}>Full</button><button disabled={!!quick} class:on={ruleShown === 'robust'} onclick={() => (ruleUser = 'robust')}>1 to 99 %</button></div></div>
@@ -222,6 +233,8 @@
 	.parts button:hover { background: var(--hover); }
 	.parts button.on { background: var(--active); }
 	.parts button.on .dim { color: inherit; }
+	.low { flex-direction: row; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; pointer-events: auto; }
+	.low .bar, .low .vals { flex: none; }
 	/* narrow view: the values take two rows */
 	.narrow .bar:last-child { flex-wrap: wrap; row-gap: 3px; }
 	.narrow .vals { flex: 1 1 100%; }

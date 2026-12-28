@@ -119,3 +119,10 @@ together (periodic faces with an array, axial symmetry with a revolution).
   number keys instead of text; same geometry). Values of the section were scaled for another unit while the worker was busy after
   switching Revolve off; the section now always asks in its own unit.
 - Looked at: animation on the revolved egg, the mirrored bar and the second study of the steel shell at 1440 and 390 px.
+- 2026-12-27 18:21 PST, on the final toolbar branch: derived datasets follow its rules. Automatic bend: 10 % of the diagonal of the solved
+  bodies over the whole period (`bentScale`, one function with the view of the solution), less where the phase turns between
+  copies (`DatasetValues.turn`). Animate starts at the phase of the still picture. The curve panel and the one-line toolbar use
+  the measured heights here too. Mirror says why it is grey: periodic sides, no symmetry planes, a revolved body, or Play.
+- Helmholtz coil revolved: framed at the region of interest of the model (`focus`), colours over 1 to 99 % of the drawn area in
+  it: 0.70 to 28.8 uT, the section shows 0.70 to 28.7. Without a region the whole body is framed, as before.
+- Animation bar in one line at 844 x 390, 1024 and 390 px (band diagram of the square rods); in Play the headline stands below it.

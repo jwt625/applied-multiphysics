@@ -15,7 +15,7 @@ export {
   type StepSelect, type SolutionSteps, type CutPointsDataset, type LineDataset, type EdgeDataset, type QuadSet,
 } from './datasets.ts';
 export { evalPoint, evalGlobal, scalarPerStep, evalIntegral, evalAverage, evalMax, evalMin, evalMeasure, spaceOf, type Region, type EvalOptions, type EvalResult, type ExtremeMethod } from './evaluations.ts';
-export { buildSpace, solutionSpace, spaceBox, locateIn, lineIn, phasesAt, type Space, type SpaceOp, type PointMap, type MappedSet } from './space.ts';
+export { buildSpace, solutionSpace, spaceBox, locateIn, lineIn, phasesAt, phaseSlope, type Space, type SpaceOp, type PointMap, type MappedSet } from './space.ts';
 export { sideNotes } from './sides.ts';
 export { overlapReason } from './touching.ts';
 export { bodySurface, MAX_BODY, type BodySurface } from './body.ts';

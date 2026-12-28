@@ -90,7 +90,7 @@
 	.ic :global(svg) { height: 14px; width: auto; }
 	.t { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 	.k { padding-left: 14px; color: var(--ink-3); font-size: 11px; }
-	[aria-disabled='true'] .k { color: inherit; }
+	.del:is(:hover, :focus-visible) .k, [aria-disabled='true'] .k { color: inherit; }
 	.more::after { content: ''; display: block; border: 4px solid transparent; border-left-color: currentColor; border-right: 0; }
 	.none { padding: 3px 8px; color: var(--ink-3); font-size: 11px; }
 	/* a finger needs taller rows */

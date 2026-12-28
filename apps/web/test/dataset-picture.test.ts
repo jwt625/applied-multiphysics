@@ -13,7 +13,8 @@ import { datasetsIn, datasetShape, symmetryPlanes } from '../src/lib/results/cha
 import { cascadeRemovePatch, type PlotCtx, type QuickView } from '../src/lib/results/plot-ops.ts';
 import { changedFields, getAt } from '../src/lib/state/diff.ts';
 import { madeBy, shortcutOffPatch, shortcutPatch, shortcutsOf, type ShortcutId } from '../src/lib/results/shortcuts.ts';
-import { pictureAsk, pictureOf, type Picture } from '../src/lib/gfx/dataset-picture.ts';
+import { bentScale, pictureAsk, pictureOf, regionShare, type Picture } from '../src/lib/gfx/dataset-picture.ts';
+import { motionScale } from '../src/lib/gfx/motion.ts';
 import { drawnAs, waveValue } from '../src/lib/gfx/wave.ts';
 
 const reg = physicsRegistry(), read = (id: string) => readFileSync(new URL(`../../../sims/${id}.yaml`, import.meta.url), 'utf8');
@@ -100,6 +101,8 @@ test('array: the shown plot moves to the copies; the library line through five w
   let worst = 0;
   for (let i = 0; i + k < n; i++) { const a = re.values![i]!, b = im.values![i]!; worst = Math.max(worst, Math.hypot(re.values![i + k]! - (a * Math.cos(th) + b * Math.sin(th)), im.values![i + k]! - (b * Math.cos(th) - a * Math.sin(th))) / m); }
   assert.ok(worst < 1e-9, `${worst}`);
+  // the answer says how fast the phase turns from copy to copy: it limits the automatic bend
+  assert.ok(Math.abs(re.turn! / (th / 200e-9) - 1) < 1e-9, `${re.turn}`);
 });
 
 test('the cut plane of the egg is the solved section at r = hypot(x, 6 mm)', async () => {
@@ -113,6 +116,21 @@ test('the cut plane of the egg is the solved section at r = hypot(x, 6 mm)', asy
 });
 
 const quickOf = (run: AdapterRun, f: AdapterRun['solution']['fields'][number], own: string): QuickView => ({ physics: f.physics ?? own, field: f.name, comp: -1, components: f.components, axisym: !!run.mesh.axisym, step: f.step ?? 0, nSteps: run.solution.steps?.values.length ?? 1, unit: '', rule: 'full', log: false, colormap: 'auto', contours: false, levels: 14, wire: false });
+
+test('bend of a body made of copies: 10 % of the solved body, less where a wave turns between the copies', async () => {
+  const { spec, run } = await solveSim('steel-bar-round'), u = run.solution.fields.find((f) => f.components === 3 && f.unit === 'm' && (f.step ?? 0) === 0)!, one = motionScale(run.mesh, null, u.data, null, 3), sets = (spec.results as { datasets: unknown[] }).datasets;
+  sets.push({ id: 'row', type: 'array', data: 'sol_bend', copies: [5], offsets: [['1 m', '0 m', '0 m']] });
+  const row = picture(spec, run, 'row', 'solid.u.x', 0, true), wave = { ...row, turn: 1e6 };
+  assert.equal(row.turn, 0); assert.ok(one > 0 && bentScale(row, run.mesh, null) === one);
+  assert.ok(bentScale(wave, run.mesh, null) < one);
+});
+
+test('colours of a revolved body framed at its region: by area, so many small cells beside a wire do not decide', () => {
+  const T = (x: number, h: number) => [x, 0, 0, x + h, 0, 0, x, 0, h], tris = [T(0, 1), T(0.2, 1), T(5, 1), ...Array.from({ length: 50 }, () => T(0.1, 0.01))];
+  const V = tris.flatMap((_, i) => { const v = i < 2 ? i + 1 : i === 2 ? 900 : 100; return [v, v, v]; });
+  assert.deepEqual(regionShare({ pos: Float32Array.from(tris.flat()), nrm: new Float32Array(0), edges: new Int32Array(0), c0: [0, 0, 0], half: [1, 1, 1] }, V, [0, -1, 2, 1]), { lo: 1, hi: 2 });
+  assert.equal(regionShare({ pos: Float32Array.from(tris.flat()), nrm: new Float32Array(0), edges: new Int32Array(0), c0: [0, 0, 0], half: [1, 1, 1] }, V, [0, 8, 2, 9]), null);
+});
 
 test('several physics: a shortcut plots the shown field under its own physics, and going back leaves nothing behind', async () => {
   for (const [id, kind] of [['tsv-stress-axisym', 'revolve'], ['die-warpage-3d', 'mirror']] as const) {

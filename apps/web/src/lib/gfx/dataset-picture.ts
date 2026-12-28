@@ -3,19 +3,19 @@
 // triangles of a dataset as the 2D and 3D renderers take them. The copies, phases and rotations are already in the values
 // (results/adapter.ts); a moving picture combines the real and imaginary parts at the instant like any other field
 // (gfx/wave.ts). Pure (test/dataset-picture.test.ts).
-import type { FieldData, Solution } from '@amp/spec/types';
+import type { FieldData, Mesh, Solution } from '@amp/spec/types';
 import type { DatasetValues } from '../results/api.ts';
 import type { RefinedDisplay } from '../post/field2d.ts';
 import type { ChainShape } from '../results/chains.ts';
-import { displacement } from './motion.ts';
-import { driven, interleave, waveOf, type Wave } from './wave.ts';
+import { displacement, motionScale } from './motion.ts';
+import { driven, interleave, vectorPeak, waveOf, type Wave } from './wave.ts';
 import { pickStep } from './step-pick.ts';
 
 export interface PictureAsk {
 	/** the plotted quantity as a complex field, when the expression names one: it can move */
 	wave: Wave | null;
 	/** displacement: real part and, for a driven solid, imaginary part; drawn at `phase` when it stands still */
-	move: { phase: number } | null;
+	move: { phase: number; re: FieldData; im: FieldData | null } | null;
 	/** expressions asked for next to the plotted one: Re of each wave part, Im of each, then the displacement */
 	more: string[];
 	waveIm: boolean; moveIm: boolean; comps: number;
@@ -46,18 +46,19 @@ export function pictureAsk(sol: Solution, step: number, expr: string, shape: Cha
 		}
 	}
 	const d = deform !== null ? /^\s*(?:([A-Za-z_]\w*)\.)?([A-Za-z_]\w*?)(_re)?\s*$/.exec(deform) : null;
-	let re: FieldData | null = null, im: FieldData | null = null, id: string | undefined;
+	let re: FieldData | null = null, im: FieldData | null = null, id: string | undefined, still = 0;
 	if (d) {
 		re = pickStep(all.filter((x) => x.name === d[2]! + (d[3] ?? '') && own(x, d[1]) && x.components > 1), step).field;
 		if (re && d[3]) im = all.find((x) => x.name === `${d[2]}_im` && x.physics === re!.physics && (x.step ?? 0) === (re!.step ?? 0)) ?? null;
-		if (re) { id = pre(re, d[1]); out.move = { phase: 0 }; }
+		if (re) id = pre(re, d[1]);
 	} else if (deform === null && shape.dim === 3) {
 		// a solid body is drawn in its deformed shape, as the solution itself is; a revolved one from the displacement (r, z)
 		const u = displacement(sol.fields, step, m?.[2]) ?? null, two = !u && shape.revolved ? pickStep(sol.fields.filter((x) => x.name === 'u' && x.components === 2 && x.unit === 'm'), step).field : null;
 		re = u?.re ?? two; im = u?.im ?? null;
-		if (re) { id = pre(re, undefined); out.move = { phase: u?.phase ?? 0 }; }
+		if (re) { id = pre(re, undefined); still = u?.phase ?? 0; }
 	}
-	if (re && out.move) {
+	if (re) {
+		out.move = { phase: still, re, im };
 		const C = ['x', 'y', 'z'].slice(0, out.comps);
 		if (shape.axisym && out.comps === 2) C.splice(0, 2, 'r', 'z');
 		// a plane strain displacement has no third component on a flat body
@@ -78,12 +79,42 @@ export interface Picture {
 	disp: Float32Array | null; dispIm: Float32Array | null;
 	flat: { d: RefinedDisplay; box: [number, number, number, number]; none: Uint32Array; lines: Float64Array; ends: Int32Array; axes: [string, string] } | null;
 	body: { pos: Float32Array; nrm: Float32Array; edges: Int32Array; c0: [number, number, number]; half: [number, number, number] } | null;
+	/** largest change of phase per metre between the copies, rad/m */
+	turn: number;
 	notes: string[];
 }
 
 const boxOf = (P: ArrayLike<number>, d: number) => { const lo = Array<number>(d).fill(Infinity), hi = Array<number>(d).fill(-Infinity); for (let i = 0; i < P.length; i++) { const k = i % d; if (P[i]! < lo[k]!) lo[k] = P[i]!; if (P[i]! > hi[k]!) hi[k] = P[i]!; } return { lo, hi }; };
 /** Name of a direction of the picture: x, y or z along an axis. */
 const axisName = (u: readonly number[], other: string) => { const k = u.findIndex((x) => x > 1 - 1e-9); return k < 0 ? other : 'xyz'[k]!; };
+
+/** Automatic deformation scale: 10 % of the solved bodies, as in the view of the solution; copies and a revolution do not
+ *  count. Copies of a travelling wave: movement times wave number stays below 0.5, so that neighbours do not fold over
+ *  each other. `on`: 1 per cell where the displacement is solved (null: all). */
+export function bentScale(p: Pick<Picture, 'ask' | 'turn'>, m: Mesh, on: Uint8Array | null): number {
+	const u = p.ask.move;
+	if (!u) return 0;
+	const im = u.im?.data ?? null, n = u.re.components, a = motionScale(m, on, u.re.data, im, n, m.dim), pk = p.turn > 0 ? vectorPeak(u.re.data, im, n) : 0;
+	return pk > 0 ? Math.min(a, 0.5 / (p.turn * pk)) : a;
+}
+
+/** Range of the values on a revolved body between 1 % and 99 % of the drawn area inside a region (r0, z0, r1, z1) of its
+ *  section: by area, because the mesh is much finer beside a wire than elsewhere. Null: nothing drawn there. */
+export function regionShare(b: NonNullable<Picture['body']>, V: ArrayLike<number>, n: readonly number[]): { lo: number; hi: number } | null {
+	const r1 = Math.max(Math.abs(n[0]!), Math.abs(n[2]!)), P = b.pos, T: Array<[number, number]> = [];
+	let sum = 0;
+	for (let i = 0; i < V.length; i += 3) {
+		const v = (V[i]! + V[i + 1]! + V[i + 2]!) / 3, q = 3 * i, at = (k: number) => (P[q + k]! + P[q + 3 + k]! + P[q + 6 + k]!) / 3 + b.c0[k]!, z = at(2);
+		if (!Number.isFinite(v) || z < n[1]! || z > n[3]! || Math.hypot(at(0), at(1)) > r1) continue;
+		const e = [0, 1, 2].map((k) => P[q + 3 + k]! - P[q + k]!), f = [0, 1, 2].map((k) => P[q + 6 + k]! - P[q + k]!);
+		const a = Math.hypot(e[1]! * f[2]! - e[2]! * f[1]!, e[2]! * f[0]! - e[0]! * f[2]!, e[0]! * f[1]! - e[1]! * f[0]!);
+		T.push([v, a]); sum += a;
+	}
+	if (!(sum > 0)) return null;
+	T.sort((a, b2) => a[0] - b2[0]);
+	const upTo = (share: number) => { let s = 0; for (const [v, a] of T) { s += a; if (s >= share * sum) return v; } return T.at(-1)![0]; };
+	return { lo: upTo(0.01), hi: upTo(0.99) };
+}
 
 /** The answer of the adapter as something to draw. `eigen`: a mode, drawn with its largest value at 1. */
 export function pictureOf(v: DatasetValues, ask: PictureAsk, o: { label: string; expr: string; eigen: boolean; axisym: boolean }): Picture | { error: string } {
@@ -97,7 +128,7 @@ export function pictureOf(v: DatasetValues, ask: PictureAsk, o: { label: string;
 	const sc = a * (v.factor ?? 1);
 	const wave = at ? { re: interleave(W, sc)!, im: ask.waveIm ? interleave(WI, sc) : null, nc: np } : null;
 	const C = ask.comps, vec = (from: number): Float64Array[] | null => { const L = U.slice(from, from + C); return ask.move && L.length === C && L.every((x) => x) ? (L as Float64Array[]) : null; }, re = vec(0), im = ask.moveIm ? vec(C) : null;
-	const out: Picture = { id: v.id, label: o.label, expr: o.expr, unit: normalized ? '' : v.unit, step: v.step, ask, values, a, normalized, wave, disp: null, dispIm: null, flat: null, body: null, notes };
+	const out: Picture = { id: v.id, label: o.label, expr: o.expr, unit: normalized ? '' : v.unit, step: v.step, ask, values, a, normalized, wave, disp: null, dispIm: null, flat: null, body: null, turn: v.turn ?? 0, notes };
 	if (v.body) {
 		const b = boxOf(v.points, 3), c0 = [0, 1, 2].map((q) => (b.lo[q]! + b.hi[q]!) / 2) as [number, number, number];
 		out.body = { pos: Float32Array.from(v.points, (x, i) => x - c0[i % 3]!), nrm: v.body.normal, edges: v.body.edges, c0, half: [0, 1, 2].map((q) => (b.hi[q]! - b.lo[q]!) / 2) as [number, number, number] };
