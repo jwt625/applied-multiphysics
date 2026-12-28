@@ -18,6 +18,7 @@ import { physicsNode, q, specReadiness } from './common/ctx.ts';
 import { selectEntities } from './common/mesh.ts';
 import { markOpen } from './common/eigen.ts';
 import { attachMesh, checkAbort } from './common/solution.ts';
+import { Recorder, recording } from './common/convergence.ts';
 import { iterativeChoice, withMemoryEstimate } from './common/memory.ts';
 import { mergeSolverRecords, withStudySolver } from './common/scalar.ts';
 
@@ -198,7 +199,10 @@ export async function runStudy(prep: RunContext, opts: RunStudyOptions = {}): Pr
   const progress = opts.progress ?? prep.progress, type = (plan.study ?? prep.study).type;
   const hint = iterativeChoice(plan.groups.filter((g) => !g.coupling).flatMap((g) => g.ids.map((i) => physType(prep.spec, i)!)), type, plan.groups.every((g) => g.coupling));
   let at = prep.physicsId;   // the physics (or monolithic group) being solved
-  const sol = await withMemoryEstimate({ hint, complex: type === 'frequency', tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, opts, plan, (ids) => { at = ids.join(', '); }));
+  const signal = opts.signal ?? prep.signal, rec = new Recorder((curves) => progress('convergence', 0, undefined, { curves }));
+  // the counted steps of a study say where its solves are
+  const tell: RunContext['progress'] = (stage, frac, msg, more) => { if (more?.of && msg) rec.at = msg.replace(/^[^:\s]+: |, \d+ unknowns/g, '').replace(/\d\.\d+e[+-]\d+/g, (v) => Number(v).toExponential().replace('+', '')); progress(stage, frac, msg, more); };
+  const sol = await recording(rec, () => withMemoryEstimate({ hint, complex: type === 'frequency', tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, { ...opts, progress: tell }, plan, (ids) => { at = ids.join(', '); rec.physics = ids[0] ?? ''; rec.at = ''; })), () => signal?.aborted ?? false);
   const loss = unusedLoss(prep, plan);
   if (loss) sol.notes = [...(sol.notes ?? []), loss];
   return sol;

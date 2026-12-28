@@ -14,6 +14,7 @@ import { NPC, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, facetSlots, facetTable, restrict, SpdSolver, type Csr } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
 import type { StageTimer } from '../common/solution.ts';
+import { CHANGE_T, FIRST_RESIDUAL, RESIDUAL, track } from '../common/convergence.ts';
 import { SparseLU } from './lu.ts';
 
 /** Conductivity against temperature, W/(m K) and K. Outside `range` the end value is used while iterating; a result there is an error. */
@@ -207,6 +208,7 @@ export class KernelSolver {
   step(T: Float64Array, t: number, a: number, hist: Float64Array | null, rhs: Float64Array, o: { tol: number; maxIt: number; timer: StageTimer; signal?: AbortSignal; steady: boolean }): StepReport {
     const { pat, fixed } = this.S, n = pat.n, start = T.slice(), when = o.steady ? 'the stationary solve' : `the time step to t = ${Number(t.toPrecision(6))} s`;
     let change = Infinity, r0 = 0, short = false;
+    const tc = this.nonlinear ? track('nonlinear', ...CHANGE_T)?.begin(o.tol) : null, trr = this.nonlinear ? track('nonlinear', ...FIRST_RESIDUAL)?.begin() : null;
     const stopK = (): never => { throw new Error(`heat: the conductivity must be positive: ${this.info.bad ?? 'a value is not finite'} (${when}). Check the expression and the temperatures it is used at`); };
     for (let it = 1; it <= o.maxIt; it++) {
       if (o.signal?.aborted) throw new Error('run cancelled');
@@ -229,9 +231,9 @@ export class KernelSolver {
         o.timer.time('factor', () => M.factor(vP));
         // the first iteration of a stationary solve starts far away: fixed conductivity, no slope
         if (o.steady && it === 1) d = o.timer.time('solve', () => M.solve(b));
-        else d = o.timer.time('solve', () => gmres(
+        else { const tl = track('linear', 'GMRES', RESIDUAL)?.begin(1e-10), lin = o.timer.time('solve', () => gmres(
           (v, out) => { for (let i = 0; i < R.pat.n; i++) { let s = 0; for (let z = R.pat.rowptr[i]!; z < R.pat.rowptr[i + 1]!; z++) s += vJ[z]! * v[R.pat.colidx[z]!]!; out[i] = s; } },
-          (v, out) => { out.set(M.solve(v)); }, b, { tol: 1e-10, restart: 40, maxIter: 120 }).x);
+          (v, out) => { out.set(M.solve(v)); }, b, { tol: 1e-10, restart: 40, maxIter: 120, onIter: tl ? (_, e) => tl.push(e) : null })); tl?.end(lin.converged); d = lin.x; }
       }
       if (!this.nonlinear) { for (let i = 0; i < R.pat.n; i++) { T[R.inv[i]!]! += d[i]!; if (!Number.isFinite(d[i]!)) throw new Error('heat: the solve with flow gave a value that is not finite'); } return { iterations: 1, change: 0, residual: 0 }; }
       let dm = 0, tm = 0; for (let i = 0; i < R.pat.n; i++) { dm = Math.max(dm, Math.abs(d[i]!)); tm = Math.max(tm, Math.abs(T[R.inv[i]!]!)); }
@@ -244,12 +246,14 @@ export class KernelSolver {
         if (lam < 1 / 500) stopK();
       }
       change = lam * dm; short = lam < 1;
+      tc?.push(change / Math.max(tm, 1e-300)); trr?.push(rl / Math.max(r0, 1e-300));
       if (!short && change <= o.tol * Math.max(tm, 1e-300)) {
         if (this.info.outside) throw new Error(`heat: the temperature leaves the range of the conductivity (${when}): ${this.info.outside}. Change the load, or state k as an expression that holds there`);
+        tc?.end(true); trr?.end(true);
         return { iterations: it, change, residual: rl / Math.max(r0, 1e-300) };
       }
     }
-    T.set(start);
+    T.set(start); tc?.end(false); trr?.end(false);
     throw new Error(`heat: ${when} did not converge in ${o.maxIt} iterations (last change ${change.toExponential(2)} K${short ? ', with shortened steps' : ''}${this.info.outside ? `; temperature outside the range of k: ${this.info.outside}` : ''}). No result is given. ${o.steady ? 'Lower the load, or approach the state with a time study' : 'Use smaller time steps'}`);
   }
 }

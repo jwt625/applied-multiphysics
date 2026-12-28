@@ -37,6 +37,23 @@ export interface RunRecord {
 /** kind: 'direct' (sparse Cholesky / LDL^T), 'amg-pcg', 'ams-pcg', 'gmres' (driven 3D waves); rtol, iterations (max over the run's linear solves), residual (max achieved relative residual) are null for direct solves. */
 export interface SolverRecord { kind: 'direct' | 'amg-pcg' | 'ams-pcg' | 'gmres'; rtol: number | null; iterations: number | null; residual: number | null }
 
+/** Error against iteration of the solves of a run, or the time steps of a time study (DevLog-092). */
+export interface ConvergenceCurve {
+  kind: 'nonlinear' | 'linear' | 'time';
+  /** plain name of the solver or equation; physics: id, when known */
+  name: string; physics?: string;
+  /** what y is, with its unit ('1': relative) */
+  quantity: string; unit: string;
+  /** iterations counted through all solves of the run, or number of the time step */
+  x: number[]; y: number[];
+  /** one per solve: index of its first point, tolerance, tolerance reached (null: did not end), where in the study */
+  solves: Array<{ from: number; tol?: number; ok: boolean | null; at?: string }>;
+  /** solves left out to bound the size; x keeps the true count */
+  dropped?: number;
+}
+/** What is new on curve `index` while a run goes on: replaces its points from `from` and its solves from `solvesFrom` on. */
+export interface ConvergencePart { index: number; head: Omit<ConvergenceCurve, 'x' | 'y' | 'solves'>; from: number; x: number[]; y: number[]; solvesFrom: number; solves: ConvergenceCurve['solves'] }
+
 export interface Solution {
   meshHash: string;
   fields: FieldData[];
@@ -54,6 +71,8 @@ export interface Solution {
     /** per-physics stats of a merged multiphysics solution (C11) */
     byPhysics?: Record<string, { dof: number; nnz?: number; iterations?: number; residual?: number; solver: string }>;
   };
+  /** iterations of the run; absent when nothing iterated */
+  convergence?: ConvergenceCurve[];
   /** ms per stage: geometry, mesh, assemble, factor, solve, post. */
   timing: Record<string, number>;
   run: RunRecord;

@@ -45,6 +45,7 @@ export interface CurrentsProblem {
   solver?: 'cholesky' | 'amg-pcg';
   spec?: unknown;
   signal?: AbortSignal;
+  progress?: RunContext['progress'];
   /** notes of the spec binding (e.g. materials with sigma <= 0 left out of the conduction domain) */
   notes?: string[];
 }
@@ -124,7 +125,7 @@ export async function solveCurrents(p: CurrentsProblem): Promise<Solution & { V:
     for (let i = 0; i < n; i++) if (free[i]) u[i] = x[R.map[i]!]!;
     return u;
   };
-  const U = termNodes.map((ns) => { checkAbort(p.signal); const uc = new Float64Array(n); for (const v of ns) uc[v] = 1; return solveWith(uc); });
+  const U = termNodes.map((ns, i) => { checkAbort(p.signal); p.progress?.('solve', i / termNodes.length, `terminal ${i + 1} of ${termNodes.length}`, { of: termNodes.length }); const uc = new Float64Array(n); for (const v of ns) uc[v] = 1; return solveWith(uc); });
   let Up: Float64Array | null = null;
   if (pots.length) {
     const uc = new Float64Array(n);
@@ -259,7 +260,7 @@ export function currentsProblemFromContext(ctx: RunContext): CurrentsProblem {
       terminals.push(t);
     } else throw new Error(`currents: unsupported condition '${b.type}'`);
   }
-  const p: CurrentsProblem = { mesh: m, sigma: values.sigma!, mask, terminals, ground, potentials, insulation, spec, signal: ctx.signal };
+  const p: CurrentsProblem = { mesh: m, sigma: values.sigma!, mask, terminals, ground, potentials, insulation, spec, signal: ctx.signal, progress: (...a) => ctx.progress?.(...a) };
   // materials with sigma <= 0 in the physics domains: outside the conduction domain (named in a note)
   const zero: string[] = [];
   for (const mat of spec.materials ?? []) {

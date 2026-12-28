@@ -16,6 +16,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Sweeps of large models need less memory: as many points at once as fit, by the size of the mesh.
 - Views of a cell drawn as several copies aim at the middle of all copies.
 - The z component of a vector can be drawn on all copies of a sector.
+- Convergence: a tab beside Progress shows the error against the iteration of nonlinear and iterative solves while they run and afterwards, with the tolerance and a mark where it was not reached, and the time steps of a time study. The points can be saved as a table.
 
 ## 0.2.10 - 2026-12-27
 

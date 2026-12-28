@@ -91,3 +91,8 @@ Started 2026-12-27 15:31 PST. Branch `wave-machine-modes`, from 1aa0a8b.
 - Paper regression: `m0_ez_2` of krupka2006 went from 5.3e-21 to 2.2e-29. It is the axial share of the electric energy of the TE011 mode, which has no axial field: only rounding, its frequency agrees to 1e-14. Shares between 0 and 1 (`ezFraction`, `teFraction`, `pmlFraction`) now count as the same when both values are at most 1e-12, in runs with a setup file. No other quantity and no older script run has this floor; test in `regress.test.ts`, one line in the skill check-regression. No number was accepted anew.
 - Results: `pnpm check` 0; complete tests 1681 of 248 files, 0 failed; daily regression ends with 0 (8 same, 3 within, 0 moved); previews 0 of 197 out of date.
 - Browser at 1440 px on this engine: the three wave models and `membrane-air` solve without page errors; the chip "a mode may be missing" and its line in the Modes tab appear when the served build is given a false count limit.
+
+## Convergence record merged, 2026-12-27 21:24
+- `em3d/index.ts` keeps both: the record of the iterations and the mark for a list that is not proved complete.
+- Results: `pnpm check` 0; complete tests 1686 of 249 files, 0 failed; daily regression ends with 0 (8 same, 3 within, 0 moved); previews 0 of 197 out of date.
+- Browser at 1440 px: `wave-machine-arms` solves, and `coax-to-wr10-launcher` (GMRES) shows its curves in the Convergence tab, both without page errors.

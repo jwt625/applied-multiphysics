@@ -1,0 +1,65 @@
+<script lang="ts">
+	// SPDX-License-Identifier: GPL-3.0-or-later
+	// Convergence tab (DevLog-092): error against iteration of the shown run, live while it solves, and the time steps of
+	// a time study. One plot per type of loop, one colour per curve, tolerance dashed, a cross where it was not reached.
+	import LinePlot, { seriesColor, type Series } from '../results/LinePlot.svelte';
+	import InfoPop from '../ui/InfoPop.svelte';
+	import { curvesCsv, curveSeries, KIND_TITLE, KINDS, yLabelOf } from '../state/convergence';
+	import type { Session } from './session.svelte';
+
+	let { s }: { s: Session } = $props();
+	const all = $derived(s.convergence);
+	const plots = $derived(KINDS.map((kind) => {
+		const cs = all.filter((c) => c.kind === kind), several = new Set(cs.map((c) => c.physics ?? '')).size > 1;
+		const series: Series[] = cs.flatMap((c, i) => {
+			const d = curveSeries(c, s.physName, several), color = seriesColor(i);
+			return [
+				{ name: d.name, x: d.x, y: d.y, color, markers: d.x.length < 60, tip: d.tip, info: d.where },
+				...(d.tol.x.length ? [{ name: 'tolerance', x: d.tol.x, y: d.tol.y, color, dash: true, quiet: true }] : []),
+				...(d.missed.x.length ? [{ name: 'not reached', x: d.missed.x, y: d.missed.y, color: 'var(--crit)', line: false, cross: true, tip: 'The solve ended here above its tolerance' }] : [])
+			];
+		});
+		return { kind, series, y: yLabelOf(cs), n: cs.length };
+	}).filter((p) => p.n));
+	function save() {
+		const url = URL.createObjectURL(new Blob([curvesCsv(all, s.physName)], { type: 'text/csv' }));
+		const a = Object.assign(document.createElement('a'), { href: url, download: `${s.model.id || 'model'}-convergence.csv` });
+		a.click();
+		setTimeout(() => URL.revokeObjectURL(url), 10_000);
+	}
+</script>
+
+{#if !all.length}
+	<div class="m dim">{s.status === 'solving' ? 'No iteration yet.' : 'Nothing iterated in this run: a direct linear solve has no curve.'}</div>
+{:else}
+<div class="cv">
+	<div class="bar compact">
+		{#if s.convergenceOf}<span class="dim of">{s.convergenceOf}</span>{/if}
+		<InfoPop label="About these curves">Iterations are counted through all solves of the run; each solve is a line of its own. The dashed line is its tolerance, a cross a solve that did not reach it. A nonlinear solve may also end above it when its next step is bound to fall below. A direct linear solve does not iterate and has no curve.</InfoPop>
+		<button class="csv" onclick={save} data-tip="All points as a table (CSV)">CSV</button>
+	</div>
+	<div class="ps">
+		{#each plots as p (p.kind)}
+			<section aria-label={KIND_TITLE[p.kind]}>
+				<LinePlot series={p.series} xLabel={p.kind === 'time' ? 'time step' : KIND_TITLE[p.kind].toLowerCase()} yLabel={p.y} logY intX yTop toggles={false} legend ariaLabel={`${KIND_TITLE[p.kind]}: ${p.y}`} />
+			</section>
+		{/each}
+	</div>
+</div>
+{/if}
+
+<style>
+	.m { padding: 1px 8px; font-size: 11px; }
+	.cv { position: absolute; inset: 0; display: flex; flex-direction: column; }
+	.bar { display: flex; gap: 6px; align-items: center; padding: 3px 6px; border-bottom: 1px solid var(--line); flex: none; font-size: 11px; }
+	.of { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.csv { margin-left: auto; height: 18px; padding: 0 6px; font-size: 11px; }
+	.ps { display: flex; flex: 1; min-height: 0; overflow: auto; }
+	section { flex: 1 1 0; min-width: 0; min-height: 120px; border-left: 1px solid var(--line); }
+	section:first-child { border-left: 0; }
+	@media (max-width: 760px) {
+		.ps { flex-direction: column; }
+		section { flex: 1 0 220px; border-left: 0; border-top: 1px solid var(--line); }
+		section:first-child { border-top: 0; }
+	}
+</style>
