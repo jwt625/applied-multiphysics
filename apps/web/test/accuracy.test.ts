@@ -30,7 +30,7 @@ test('levels: the limits belong to the better level', () => {
 	assert.equal(errorOf(pair(1, null)), null);
 });
 
-test('scales: temperatures count from the surroundings of the model, values near zero from the largest of their series', () => {
+test('scales: temperatures count from the surroundings of the model, a reference of zero from the largest of its series, a small one from itself', () => {
 	near(errorOf(pair(31, 30, { unit: 'degC', base: 293.15 })), 0.1);
 	near(errorOf(pair(31, 30, { unit: 'degC' })), 1 / 30);
 	near(errorOf(pair(304.15, 303.15, { unit: 'K', metric: 'T_max', base: 293.15 })), 0.1);
@@ -38,7 +38,7 @@ test('scales: temperatures count from the surroundings of the model, values near
 	near(errorOf(pair(11, 10, { unit: 'K', metric: 'dT' })), 0.1);
 	const curve = [pair(0.1, 0), pair(0.3, 0.05), pair(9, 10), pair(1, 0, { series: 'alone' })];
 	near(errorOf(curve[0]!, curve), 0.01);
-	near(errorOf(curve[1]!, curve), 0.025);
+	near(errorOf(curve[1]!, curve), 5);
 	near(errorOf(curve[2]!, curve), -0.1);
 	assert.equal(errorOf(curve[3]!, curve), null);
 });

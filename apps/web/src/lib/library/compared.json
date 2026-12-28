@@ -213,10 +213,6 @@
   {"case":"WO-81","metric":"neff_0","form":"solver_ref","reference":2.412372039,"unit":"1","limit":{"abs":0.00015},"gated":true,"computed":2.412445796606479},
   {"case":"WO-81","metric":"kappaEff_0","form":"solver_ref","reference":2.9134801e-8,"unit":"1","limit":{"rel":0.003},"gated":true,"computed":2.910299116133143e-8}
  ]},
- "ln-fbar-2d": {"date": "2026-12-27", "rows": [
-  {"case":"LIB-18","metric":"f_te_active","form":"closed_form","reference":6565605358.620883,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Thickness mode with the largest voltage","source":"thickness mode of a plate without edges","computed":6580152015.585113},
-  {"case":"LIB-18","metric":"f_te_piston","form":"closed_form","reference":6565605358.620883,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Thickness mode most like a piston","source":"thickness mode of a plate without edges","computed":6571861037.189287}
- ]},
  "meep-ring": {"date": "2026-12-27", "rows": [
   {"case":"WO-05","metric":"f1","form":"closed_form","reference":0.11819169373401972,"unit":"1 (c/a)","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":0.11819409452447276},
   {"case":"WO-05","metric":"f2","form":"closed_form","reference":0.14743103286733042,"unit":"1 (c/a)","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":0.1474376192259369},

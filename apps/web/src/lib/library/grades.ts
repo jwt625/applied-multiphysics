@@ -38,7 +38,7 @@ export const pct = (error: number): string => `${error > 0 ? '+' : ''}${fmt(100 
 function noteOf(p: Pair, all: readonly Pair[], error: number, unit: string, sim: string | null, more: string): string {
 	const out: string[] = [];
 	if (isTemperature(p)) { const b = sim ? BASES[sim] : undefined, z = b?.K ?? 273.15; out.push(`counted from ${fmt(p.unit === 'degC' ? z - 273.15 : z, 5)} ${unitLabel(p.unit)}${b ? `, the ${b.what} of the model` : ''}`); }
-	else if (Math.abs(error - errorOf({ ...p, series: '' }, [])!) > 1e-12 || p.reference === 0) out.push(`relative to the largest value of the series, ${fmt(Math.max(...all.filter((q) => q.series === p.series && q.unit === p.unit).map((q) => Math.abs(q.reference ?? 0))), 3)} ${unit}`);
+	else if (Math.abs(error - errorOf({ ...p, series: '' }, [])!) > 1e-12 || p.reference === 0) out.push('the reference is zero: error relative to the largest one of the series');
 	if (unit === 'dB') out.push(`${fmt(Math.abs(p.simulated! - p.reference!), 2)} dB apart`);
 	if (more) out.push(more);
 	return out.join('; ');

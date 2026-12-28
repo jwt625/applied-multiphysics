@@ -28,12 +28,12 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 | Electromagnetic and acoustic waves | driven 2D with ports and absorbing layers, 2D photonic-crystal bands, resonances with quality factor of open 2D structures, closed-cavity resonances (3D and axisymmetric) |
 | Couplings | thermal expansion, swelling by moisture, thermo-optic, electro-optic, piezoelectric, acoustic-structure, optomechanical |
 
-**Evaluation** ([`eval/`](eval/README.md)): 214 cases.
+**Evaluation** ([`eval/`](eval/README.md)): 213 cases.
 
 | Class | Cases | Reference |
 |---|---|---|
 | a | 29 | analytic and textbook; 18 pass, 0 fail, 11 have no model yet |
-| b | 119 | published papers, 74 of them the measured examples; 25 comparisons made for library models, mostly with formulas |
+| b | 118 | published papers, 74 of them the measured examples; 24 comparisons made for library models, mostly with formulas |
 | c | 66 | other solvers and datasets |
 
 Measured examples, graded values only:

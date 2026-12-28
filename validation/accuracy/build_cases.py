@@ -111,9 +111,7 @@ CASES = [
     ("chip-warpage-2d", "Interposer on a substrate, bow", ["solid-thermal-stress"], "2D", "std1", [
         ("bow_interposer", "Bow over the interposer", r["chip-warpage-2d"]["bow_interposer"], "m", expr("a - b", a=node("uy_bottom", index=0), b=node("uy_bottom", index=1)), FORMULA, "laminate theory, every layer as long as the interposer", "", {}),
         ("warpage", "Bow over the substrate", 13.2 * 25.4e-6, "m", expr("a - b", a=node("uy_bottom", index=0), b=node("uy_bottom", index=2)), PAPER_SIM, *ECTC, {})]),
-    ("ln-fbar-2d", "Lithium niobate plate, thickness mode", ["coupled-piezo"], "2D", "eig", [
-        ("f_te_active", "Thickness mode with the largest voltage", r["ln-fbar-2d"]["f_te1"], "Hz", node("f_te_active"), FORMULA, "thickness mode of a plate without edges", "", {}),
-        ("f_te_piston", "Thickness mode most like a piston", r["ln-fbar-2d"]["f_te1"], "Hz", node("f_te_piston"), FORMULA, "thickness mode of a plate without edges", "", {})]),
+    None,  # LIB-18, withdrawn: the plate's modes lie so close together around the formula value that any of them agrees with it
     ("heat-plate-fin", "Heat-spreading plate, NAFEMS T4", ["heat-cond"], "2D", "std1", [
         ("T_E", "Temperature at point E", expected("HT-01", "T_E"), "degC", node("T_E"), FORMULA, "exact series for NAFEMS test T4", "", {})]),
     ("kirsch-plate", "Plate with a hole", ["solid-linear"], "2D", "std1", [
@@ -142,7 +140,9 @@ class Plain(yaml.SafeDumper):
 
 def build() -> dict[str, str]:
     out = {}
-    for i, (sim, title, physics, dim, study, rows) in enumerate(CASES):
+    for i, case in enumerate(CASES):
+        if case is None: continue
+        sim, title, physics, dim, study, rows = case
         cid = f"LIB-{i + 1:02d}"
         refs = []
         for metric, quantity, value, unit, extract, form, cite, loc, params in rows:

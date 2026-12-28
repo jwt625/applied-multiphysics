@@ -13,7 +13,7 @@
 	<h4>Which values count</h4>
 	<p>Those with a limit set beforehand. A model without any counts its other values. Values left out are stated on the card with their accuracy. An uncertainty of the measurement is shown and does not change the level.</p>
 	<h4>Special cases</h4>
-	<p>A temperature counts from the coldest temperature the model states, from 0 °C if it states none. A reference of zero, or below 1 % of the largest one of its series, is compared with that largest one. Values in dB are taken as printed, with the difference in dB beside them.</p>
+	<p>A temperature counts from the coldest temperature the model states, from 0 °C if it states none. The error of a reference of zero is taken relative to the largest one of its series. Values in dB are taken as printed, with the difference in dB beside them.</p>
 	<h4>Limits</h4>
 	<p>The limits of the evaluation are wider or narrower than these levels, from case to case. They stand in the table of the open model.</p>
 </InfoPop>
