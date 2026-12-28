@@ -24,6 +24,9 @@
 	import { fmt, fmtMs } from '../gfx/ticks';
 	import { unitLabel } from '../gfx/units';
 	import { stateText } from '../state/steps';
+	import Icon from '../icons/Icon.svelte';
+	import type { IconName } from '../icons/map';
+	import InfoPop from '../ui/InfoPop.svelte';
 	import HideButton from '../ui/HideButton.svelte';
 	import { resultsOf } from '@amp/spec';
 	import { resultsClient, runOf, runStudies, type CellMeta, type ResultTable } from '../results/api.ts';
@@ -93,6 +96,7 @@
 			if (m.nOutside) lines.push(`${m.nOutside} points outside the mesh (skipped)`);
 			if (m.nNaN) lines.push(`${m.nNaN} points without a value`);
 			if (m.coverage) lines.push(`line inside the mesh: ${m.coverage.covered.toPrecision(6)} of ${m.coverage.length.toPrecision(6)} m`);
+			lines.push(...(m.notes ?? []));
 			if (m.measure) lines.push(`measure ${m.measure.value.toPrecision(6)} ${m.measure.unit}`);
 		}
 		return lines.join('\n');
@@ -118,9 +122,11 @@
 		if (op) sub = PIN_GROUP;
 		setTimeout(() => (pinMsg = ''), 4000);
 	}
-	const issues = $derived(s.model.parsed?.issues ?? []);
+	const issues = $derived(s.issues);
 	const missing = $derived(((s.model.data as { missing?: unknown[] } | null)?.missing ?? []) as Array<string | { path?: string; what?: string }>);
 	const nMsg = $derived(issues.length + (s.status === 'unavailable' ? s.reasons.length : 0) + (s.status === 'error' ? 1 : 0));
+	/** the state of a step never by colour alone */
+	const STATE_ICON: Readonly<Record<string, IconName>> = { done: 'passed', failed: 'missed', partial: 'attention', running: 'running' };
 	let logBox = $state<HTMLDivElement>();
 	$effect(() => {
 		void appLog.rows.length;
@@ -161,7 +167,7 @@
 		{:else if tab === 'progress'}
 			<div class="scroll">
 				{#each appLog.steps as p (p.key)}
-					<div class="pg {p.state}"><span class="ts mono" data-tip={p.ts || undefined}>{p.ts ? tsShort(p.ts) : ''}</span><span class="nm" data-tip={p.tip || undefined}>{p.label}</span><span class="tag" class:pass={p.state === 'done'} class:fail={p.state === 'failed'} class:warn={p.state === 'partial'} class:used={p.state === 'running'}>{stateText(p)}</span><span class="dim">{#if p.frac !== null}<span class="pb" role="progressbar" aria-label={p.label} aria-valuenow={Math.round(100 * p.frac)}><span style="width: {Math.round(100 * p.frac)}%"></span></span>{/if}{p.note}</span></div>
+					<div class="pg {p.state}"><span class="ts mono" data-tip={p.ts || undefined}>{p.ts ? tsShort(p.ts) : ''}</span><span class="nm" data-tip={p.tip || undefined}>{p.label}</span><span class="tag" class:pass={p.state === 'done'} class:fail={p.state === 'failed'} class:warn={p.state === 'partial'} class:info={p.state === 'running'}>{#if STATE_ICON[p.state]}<Icon name={STATE_ICON[p.state]!} />{/if}{stateText(p)}</span><span class="dim">{#if p.frac !== null}<span class="pb" role="progressbar" aria-label={p.label} aria-valuenow={Math.round(100 * p.frac)}><span style="width: {Math.round(100 * p.frac)}%"></span></span>{/if}{p.note}</span></div>
 				{/each}
 				{#if s.status === 'error'}<div class="m crit" role="alert">{s.error}</div>
 				{:else if s.status === 'unavailable'}{#each s.reasons as r}<div class="m" role="alert"><span class="na">unavailable</span> {r}</div>{/each}
@@ -177,7 +183,7 @@
 					</div>
 					{#if sub === 'probes'}
 						<button disabled={!prow.length} onclick={copyTsv} data-tip="Copy the table as tab-separated values (header with units)">Copy TSV</button>
-						<button disabled={!prow.length || !s.solution} onclick={() => pin(prow)} data-tip={`Pin every row: one model edit adding a cutpoint dataset and a point evaluation per row to ${PIN_GROUP} (values then computed like every evaluation, on every dataset and step)`}>Pin all</button>
+						<button disabled={!prow.length || !s.solution} onclick={() => pin(prow)} data-tip="Pin all: keep in the model">Pin all</button><InfoPop label="About pinning">Pinned points go into the model as one edit: a cut point dataset and a point evaluation for each row, in the group {PIN_GROUP}. Their values are then computed like every other evaluation, on every dataset and step.</InfoPop>
 						<button disabled={!prow.length} onclick={() => probes?.clear()} data-tip="Remove every row">Clear</button>
 						<span class="dim n">{pinMsg || copied || `${prow.length} point${prow.length === 1 ? '' : 's'}`}</span>
 					{:else}
@@ -226,7 +232,7 @@
 										<td class="num" class:na={r.value === null}>{r.value === null ? 'N/A' : fmt(r.value, 6)}</td>
 										<td>{unitLabel(r.unit)}</td>
 										<td>{r.dataset || '-'}</td>
-										<td><button class="x" disabled={!s.solution} onclick={() => pin([r])} data-tip={`Pin this point: one model edit adding a cutpoint dataset and a point evaluation of ${r.field} to ${PIN_GROUP}`} aria-label="pin row">pin</button></td>
+										<td><button class="x" disabled={!s.solution} onclick={() => pin([r])} data-tip="Pin: keep in the model" aria-label="pin row">pin</button></td>
 										<td><button class="x" onclick={() => probes?.remove(r.n)} data-tip="Remove this row" aria-label="remove row">x</button></td>
 									</tr>
 								{/each}
@@ -280,10 +286,11 @@
 	.subs { flex: 0 1 auto; margin-right: 6px; overflow-x: auto; }
 	.x { height: 16px; padding: 0 5px; font-size: 10px; }
 	.pg { display: grid; grid-template-columns: 84px minmax(120px, 300px) 64px minmax(0, 1fr); gap: 8px; align-items: center; padding: 1px 8px; font-size: 11px; }
-	.pg .tag { justify-self: start; }
+	.pg .tag { justify-self: start; display: inline-flex; align-items: center; gap: 3px; }
+	.pg .tag :global(svg) { width: 9px; height: 9px; }
 	.pg.waiting .nm, .pg.skipped .nm { color: var(--ink-3); }
 	.pb { display: inline-block; vertical-align: middle; width: 120px; height: 6px; margin-right: 8px; background: var(--surface-3); position: relative; }
-	.pb span { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+	.pb span { position: absolute; inset: 0 auto 0 0; background: var(--info); }
 	/* phones: the note of a step on its own line under its name */
 	@media (max-width: 760px) {
 		.pg { grid-template-columns: 84px minmax(0, 1fr) auto; row-gap: 0; }

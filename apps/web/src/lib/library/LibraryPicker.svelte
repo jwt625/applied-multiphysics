@@ -125,7 +125,7 @@
 	{#if isOpen}
 		<div class="panel" style={inline ? undefined : pos} role="dialog" aria-label="Example library" tabindex="-1" onkeydown={onkey}>
 			<div class="row1">
-				<input bind:this={search} bind:value={query} placeholder="Search" aria-label="Search examples" spellcheck="false" data-tip="Every word must match id, title, category, physics, example type or tag. Up / Down to move, Enter to open, Esc to close" />
+				<input bind:this={search} bind:value={query} placeholder="Search" aria-label="Search examples" spellcheck="false" data-tip="Search: every word must match (arrows, Enter)" />
 			</div>
 			<div class="row2">
 				<FilterBar entries={lib.entries} bind:query bind:filters shown={found} total={lib.entries.length + lib.uncatalogued.length} onclear={() => search?.focus()} />
@@ -182,7 +182,7 @@
 	.trig > :global(.pi), .caret { flex: 0 0 auto; }
 	.mono, .id { font-family: var(--mono); }
 	.caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid var(--ink-3); }
-	.panel { position: fixed; z-index: 60; width: min(720px, calc(100vw - 16px)); max-height: min(72vh, 600px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); outline: none; }
+	.panel { position: fixed; z-index: 60; width: min(720px, calc(100vw - 16px)); max-height: min(72vh, 600px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 18px var(--shadow); outline: none; }
 	.inline .panel { position: static; width: 100%; max-height: none; height: 100%; box-shadow: none; }
 	.row1, .row2 { display: flex; align-items: center; gap: 4px; padding: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 	.row1 input { flex: 1 1 200px; min-width: 0; padding: 0 6px; }

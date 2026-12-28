@@ -93,7 +93,7 @@
 	.n { font: 10px var(--mono); color: var(--ink-3); }
 	.on .n { color: var(--ink); }
 	.caret { border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid var(--ink-3); }
-	.menu { position: absolute; top: 26px; z-index: 70; min-width: 190px; padding: 3px 0; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }
+	.menu { position: absolute; top: 26px; z-index: 70; min-width: 190px; padding: 3px 0; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 18px var(--shadow); }
 	label { display: flex; align-items: center; gap: 7px; height: 24px; padding: 0 9px 0 7px; font-size: 12px; white-space: nowrap; cursor: pointer; }
 	label:hover, label:focus-within { background: var(--hover); }
 	label.none { color: var(--ink-3); }

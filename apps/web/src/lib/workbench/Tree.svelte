@@ -1,23 +1,19 @@
-<script lang="ts" module>
-	export type TreeAction = 'delete' | 'duplicate' | 'toggle' | 'up' | 'down' | 'rename';
-</script>
-
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
-	// Model Builder tree (generated from the spec, state/tree.ts). Arrow keys move, Enter/click selects.
-	// Results (DevLog-027): "+" on folders and groups opens the add menu (results/plot-ops.ts, generated from the schema
-	// unions; disabled entries say why); right-click (or the context-menu key) on a results node opens Delete,
-	// Duplicate, Disable / Enable, Move up / down. Each entry is one operation, applied by the caller.
-	// Model nodes (DevLog-051): "+" on Geometry, Materials, Physics and on a physics node (conditions); right-click on a
-	// geometry feature, material, physics or condition opens Rename, Duplicate, Delete; F2 or double-click renames in
-	// place (Enter commits, Escape cancels); Delete removes. The caller builds and applies the op (state/edit-ops.ts).
+	// Model Builder tree (generated from the spec, state/tree.ts). Arrow keys move, Enter or a click selects. "+" right
+	// after the text of a row adds to it (results/plot-ops.ts, state/edit-ops.ts; disabled entries say why). The menu of a
+	// row opens with a right click (with Shift the browser shows its own), the "..." button, the menu key, Shift+F10 or a
+	// long press: the same entries in the same order on every row (state/node-actions.ts). F2 or a double click renames in
+	// place (Enter commits, Escape cancels), a double click on another row opens or closes it. The caller applies each
+	// action as one operation (DevLog-027, 051, 088).
 	import type { TreeNode } from '../state/tree';
+	import { renamable, type NodeAction, type TreeAction } from '../state/node-actions';
 	import Icon from '../icons/Icon.svelte';
+	import Menu, { type MenuAt, type MenuItem } from '../ui/Menu.svelte';
 	import { treeIcons } from '../icons/map';
 	import type { MenuEntry } from '../results/plot-ops';
 	import type { ModelMenuEntry } from '../state/edit-ops';
 	type AnyEntry = MenuEntry | ModelMenuEntry;
-	const MODEL = new Set(['feature', 'material', 'phys', 'bc']);
 	const ADDS = new Set(['geometry', 'materials', 'physics', 'phys']);
 	let {
 		nodes,
@@ -25,10 +21,10 @@
 		onselect,
 		unavailable = false,
 		menu,
+		actions,
 		onadd,
 		onaction,
 		active = '',
-		deletes,
 		onrename
 	}: {
 		nodes: TreeNode[];
@@ -37,18 +33,20 @@
 		unavailable?: boolean;
 		/** add menu of a folder or group node (results) or of a model folder / physics node */
 		menu?: (n: TreeNode) => AnyEntry[];
+		/** what can be done with a row, with reasons for what cannot */
+		actions?: (n: TreeNode) => NodeAction[];
 		onadd?: (e: AnyEntry) => void;
 		onaction?: (n: TreeNode, a: TreeAction) => void;
 		/** pointer of the plot group shown in the graphics pane */
 		active?: string;
-		/** ids a Delete removes (the node first, then the nodes that read it) */
-		deletes?: (n: TreeNode) => string[];
 		/** rename a model node (inline edit committed) */
 		onrename?: (n: TreeNode, id: string) => void;
 	} = $props();
+	let root = $state<HTMLDivElement>();
 	/** pointer of the node being renamed in place */
 	let renaming = $state<string | null>(null);
-	function startRename(n: TreeNode) { if (MODEL.has(n.kind) && onrename) { onselect(n.pointer); renaming = n.pointer; } }
+	const canRename = (n: TreeNode) => renamable(n) && !!onrename;
+	function startRename(n: TreeNode) { if (canRename(n)) { onselect(n.pointer); renaming = n.pointer; } }
 	function commitRename(n: TreeNode, v: string) {
 		if (renaming !== n.pointer) return;
 		renaming = null;
@@ -65,106 +63,116 @@
 		walk(nodes, 0);
 		return out;
 	});
-	/** open popup: the add menu of a node, or the actions of a results node; at viewport px */
-	let pop = $state.raw<{ kind: 'add'; n: TreeNode; entries: AnyEntry[]; x: number; y: number } | { kind: 'act'; n: TreeNode; x: number; y: number } | null>(null);
+	/** the open menu: the entries to add, or the actions of a row */
+	let pop = $state.raw<{ n: TreeNode; add: boolean; items: MenuItem[]; at: MenuAt; keys: boolean; seq: number } | null>(null);
+	let seq = 0;
+	const addItems = (n: TreeNode): MenuItem[] => (menu?.(n) ?? []).map((e, i) => ({ id: `add:${i}`, label: e.label, tip: e.tip, no: e.disabled, icon: entryIcon(n, e) }));
+	const entryIcon = (n: TreeNode, e: AnyEntry) => ('kind' in e ? treeIcons({ kind: e.kind, sub: e.type }) : treeIcons({ kind: 'result', section: e.section, sub: e.type }))[0] ?? 'material';
+	const rowEl = (n: TreeNode) => root?.querySelector<HTMLElement>(`[data-row="${CSS.escape(n.key)}"]`);
+	/** under the text of the row, for a menu opened with a key */
+	const under = (n: TreeNode): MenuAt => { const r = rowEl(n)?.getBoundingClientRect(); return { x: (r?.left ?? 0) + 40, y: r?.bottom ?? 0 }; };
+	function openMenu(n: TreeNode, at: MenuAt, keys = false) {
+		if (!actions) return;
+		const add: MenuItem = { id: 'add', label: 'Add', icon: 'add', ...(canAdd(n) ? { sub: addItems(n) } : { no: 'nothing goes under this row' }) };
+		const line = new Set(['show', 'up', 'yaml', 'delete']);
+		pop = { n, add: false, at, keys, seq: ++seq, items: [add, ...actions(n).map((a) => ({ id: a.id, label: a.name, icon: a.icon, key: a.key, tip: a.tip, no: a.no, line: line.has(a.id) }))] };
+	}
+	function openAdd(n: TreeNode, el: HTMLElement, keys: boolean) { const r = el.getBoundingClientRect(); pop = { n, add: true, at: { x: r.left, y: r.bottom + 2 }, keys, seq: ++seq, items: addItems(n) }; }
+	function picked(i: MenuItem) {
+		const n = pop!.n, add = i.id.startsWith('add:') ? menu?.(n)[Number(i.id.slice(4))] : undefined;
+		pop = null;
+		if (add) onadd?.(add);
+		else if (i.id === 'rename') startRename(n);
+		else onaction?.(n, i.id as TreeAction);
+	}
+	/** an action by key, when it applies */
+	function act(n: TreeNode, a: TreeAction) { if (actions?.(n).find((x) => x.id === a)?.no === '') onaction?.(n, a); }
 	function key(e: KeyboardEvent) {
-		const i = flat.findIndex((r) => r.n.pointer === selected);
-		if (e.key === 'Escape' && pop) { pop = null; return; }
+		if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) return;
+		const i = flat.findIndex((r) => r.n.pointer === selected), n = flat[i]?.n;
 		if (e.key === 'ArrowDown' && i < flat.length - 1) { e.preventDefault(); onselect(flat[i + 1]!.n.pointer); }
 		else if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); onselect(flat[i - 1]!.n.pointer); }
-		else if (e.key === 'ArrowLeft' && i >= 0) closed[flat[i]!.n.key] = true;
-		else if (e.key === 'ArrowRight' && i >= 0) closed[flat[i]!.n.key] = false;
-		else if ((e.key === 'Delete' || e.key === 'Backspace') && i >= 0 && (flat[i]!.n.kind === 'result' || MODEL.has(flat[i]!.n.kind)) && onaction) { e.preventDefault(); onaction(flat[i]!.n, 'delete'); }
-		else if (e.key === 'F2' && i >= 0) { e.preventDefault(); startRename(flat[i]!.n); }
+		else if (!n) return;
+		else if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) { e.preventDefault(); openMenu(n, under(n), true); }
+		else if (e.key === 'ArrowLeft') closed[n.key] = true;
+		else if (e.key === 'ArrowRight') closed[n.key] = false;
+		else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); act(n, 'delete'); }
+		else if (e.key === 'F2') { e.preventDefault(); startRename(n); }
 	}
-	const tipOf = (n: TreeNode) => `${n.pointer || '/'}${n.issues ? `\n${n.issues} validation issue(s)` : ''}${n.kind === 'results' && unavailable ? '\nresults unavailable (see Messages)' : ''}${n.off ? '\ndisabled (enabled: false): not computed' : ''}${n.kind === 'result' ? '\nright-click: delete, duplicate, disable, move' : ''}${MODEL.has(n.kind) ? '\nright-click: rename (F2), duplicate, delete' : ''}`;
-	function openAdd(e: MouseEvent, n: TreeNode) {
-		e.stopPropagation();
-		if (!menu) return;
-		const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-		pop = { kind: 'add', n, entries: menu(n), x: r.right + 2, y: r.top };
-	}
-	function openAct(e: MouseEvent, n: TreeNode) {
-		if ((n.kind !== 'result' && !MODEL.has(n.kind)) || !onaction) return;
+	/** right click; the menu key sends the same event after its own press, which has opened the menu already */
+	function context(e: MouseEvent, n: TreeNode) {
+		if (e.shiftKey || renaming === n.pointer || !actions) return;
 		e.preventDefault();
-		onselect(n.pointer);
-		pop = { kind: 'act', n, x: e.clientX, y: e.clientY };
+		if (pop) return;
+		openMenu(n, { x: e.clientX, y: e.clientY });
 	}
-	const MODEL_ACTS: Array<[TreeAction, string, string]> = [['rename', 'Rename', 'change the id; references to it are updated in the same operation (F2)'], ['duplicate', 'Duplicate', 'copy after this node with a new id'], ['delete', 'Delete', 'remove the node (refused while other nodes reference it; Undo restores it)']];
-	const ACTS: Array<[TreeAction, string, string]> = [['duplicate', 'Duplicate', 'copy after this node with new ids'], ['toggle', '', ''], ['up', 'Move up', 'one place up in its list'], ['down', 'Move down', 'one place down in its list'], ['delete', 'Delete', 'remove the node (Undo restores it)']];
-	/** keep the popup inside the window */
-	const place = (x: number, y: number, h: number) => `left: ${Math.max(2, Math.min(x, (typeof window !== 'undefined' ? window.innerWidth : 1440) - 200))}px; top: ${Math.max(2, Math.min(y, (typeof window !== 'undefined' ? window.innerHeight : 900) - h - 4))}px`;
+	/** a finger held on a row for half a second; the click at its end does not select */
+	let held = false;
+	function hold(e: PointerEvent, n: TreeNode) {
+		held = false;
+		if (e.pointerType === 'mouse' || renaming === n.pointer) return;
+		const x = e.clientX, y = e.clientY, on = new AbortController();
+		const t = setTimeout(() => { on.abort(); held = true; if (!pop) openMenu(n, { x, y }); }, 500);
+		const end = (q: PointerEvent) => { if (q.type === 'pointermove' && Math.hypot(q.clientX - x, q.clientY - y) < 10) return; clearTimeout(t); on.abort(); };
+		for (const k of ['pointermove', 'pointerup', 'pointercancel'] as const) window.addEventListener(k, end, { signal: on.signal });
+	}
+	function click(n: TreeNode) { if (held) { held = false; return; } onselect(n.pointer); }
+	function twice(n: TreeNode) { if (canRename(n)) startRename(n); else if (n.children.length) closed[n.key] = !closed[n.key]; }
+	const tipOf = (n: TreeNode) => `${n.pointer || '/'}${n.tip ? `\n${n.tip}` : ''}${n.issues ? `\n${n.issues} validation issue(s)` : ''}${n.kind === 'results' && unavailable ? '\nresults unavailable (see Messages)' : ''}${n.off ? '\ndisabled: not computed' : ''}`;
 </script>
 
-<svelte:window onpointerdown={(e) => { if (pop && !(e.target as HTMLElement).closest?.('.pop')) pop = null; }} />
-
-<div class="tree" role="tree" tabindex="0" onkeydown={key}>
+<div class="tree" role="tree" tabindex="0" bind:this={root} onkeydown={key}>
 	{#each flat as { n, depth } (n.key)}
 		{@const icons = treeIcons(n)}
-		<div class="row" class:sel={n.pointer === selected} class:act={!!active && n.pointer === active} role="treeitem" aria-selected={n.pointer === selected} tabindex="-1" style="padding-left: {4 + depth * 12}px" data-tip={tipOf(n)} onclick={() => onselect(n.pointer)} oncontextmenu={(e) => openAct(e, n)} ondblclick={() => startRename(n)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onselect(n.pointer); } else if (e.key === 'ContextMenu' && (n.kind === 'result' || MODEL.has(n.kind))) { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); pop = { kind: 'act', n, x: r.left + 40, y: r.bottom }; } }}>
+		<div class="row" class:sel={n.pointer === selected} class:act={!!active && n.pointer === active} class:menued={pop?.n.key === n.key} role="treeitem" aria-selected={n.pointer === selected} aria-expanded={n.children.length ? !closed[n.key] : undefined} tabindex="-1" data-row={n.key} style="padding-left: {4 + depth * 12}px" data-tip={tipOf(n)}
+			onclick={() => click(n)} oncontextmenu={(e) => context(e, n)} ondblclick={() => twice(n)} onpointerdown={(e) => hold(e, n)} onkeydown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onselect(n.pointer); } }}>
 			{#if n.children.length}
-				<button class="tw" tabindex="-1" aria-label="toggle" onclick={(e) => { e.stopPropagation(); closed[n.key] = !closed[n.key]; }}>{closed[n.key] ? '+' : '-'}</button>
+				<button class="tw" tabindex="-1" aria-label={closed[n.key] ? 'Open' : 'Close'} onclick={(e) => { e.stopPropagation(); closed[n.key] = !closed[n.key]; }} ondblclick={(e) => e.stopPropagation()}>{closed[n.key] ? '+' : '-'}</button>
 			{:else}<span class="tw"></span>{/if}
 			{#if icons.length}<span class="ic">{#each icons as name (name)}<Icon {name} />{/each}</span>{/if}
 			{#if renaming === n.pointer}
-				<input class="ren mono" value={n.label} {@attach focusSel} aria-label="new id" data-tip="New id: Enter renames (references are updated), Escape cancels"
+				<input class="ren mono" value={n.label} {@attach focusSel} aria-label="new id" data-tip="New id: Enter renames, Escape cancels"
 					onclick={(e) => e.stopPropagation()} ondblclick={(e) => e.stopPropagation()}
 					onkeydown={(e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); commitRename(n, (e.currentTarget as HTMLInputElement).value); } else if (e.key === 'Escape') { e.preventDefault(); renaming = null; } }}
 					onblur={(e) => commitRename(n, (e.currentTarget as HTMLInputElement).value)} />
 			{:else}
 				<span class="lab" class:na={(n.kind === 'results' || n.kind === 'result') && unavailable} class:off={n.off}>{n.label}</span>
+				{#if n.sub}<span class="sub dim">{n.sub}</span>{/if}
+				{#if n.issues}<span class="iss crit">{n.issues}</span>{/if}
+				{#if canAdd(n)}<button class="rb add" tabindex="-1" aria-label={`Add to ${n.label}`} aria-haspopup="menu" data-tip={`Add to ${n.label}`} onclick={(e) => { e.stopPropagation(); openAdd(n, e.currentTarget, e.detail === 0); }} ondblclick={(e) => e.stopPropagation()}><Icon name="add" /></button>{/if}
+				{#if actions}<button class="rb dots" tabindex="-1" aria-label={`Menu of ${n.label}`} aria-haspopup="menu" data-tip="Menu (Shift+F10)" onclick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); openMenu(n, { x: r.left, y: r.bottom + 2 }, e.detail === 0); }} ondblclick={(e) => e.stopPropagation()}><Icon name="more" /></button>{/if}
 			{/if}
-			{#if n.sub}<span class="sub dim">{n.sub}</span>{/if}
-			{#if n.issues}<span class="iss crit">{n.issues}</span>{/if}
-			{#if canAdd(n)}<button class="add" class:solo={!n.issues} tabindex="-1" aria-label="add" data-tip={n.kind === 'rfolder' || ADDS.has(n.kind) ? (n.kind === 'phys' ? `Add a boundary or domain condition to ${n.label}` : `Add to ${n.label}`) : `Add an item to ${n.label}`} onclick={(e) => openAdd(e, n)}>+</button>{/if}
 		</div>
 	{/each}
 </div>
 
-{#if pop?.kind === 'add'}
-	{@const p = pop}
-	<div class="pop" role="menu" style={place(p.x, p.y, 20 * p.entries.length + 4)}>
-		{#each p.entries as e (e.type)}
-			<button role="menuitem" disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => { const x = e; pop = null; onadd?.(x); }}>{e.label}</button>
-		{/each}
-		{#if !p.entries.length}<div class="dim none">nothing to add here</div>{/if}
-	</div>
-{:else if pop?.kind === 'act'}
-	{@const p = pop}
-	<div class="pop" role="menu" style={place(p.x, p.y, 104)}>
-		{#if MODEL.has(p.n.kind)}
-			{#each MODEL_ACTS as [a, label, tip] (a)}
-				<button role="menuitem" data-tip={tip} onclick={() => { const n = p.n; pop = null; if (a === 'rename') startRename(n); else onaction?.(n, a); }}>{label}</button>
-			{/each}
-		{:else}
-		{#each ACTS as [a, label, tip] (a)}
-			{@const del = a === 'delete' && deletes ? deletes(p.n) : []}
-			<button role="menuitem" data-tip={a === 'toggle' ? (p.n.off ? 'compute this node again (removes enabled: false)' : 'enabled: false: the node and everything that reads it are not computed') : del.length > 1 ? `${tip}, with the nodes that read it: ${del.slice(1).join(', ')}` : tip} onclick={() => { const n = p.n; pop = null; onaction?.(n, a); }}>{a === 'toggle' ? (p.n.off ? 'Enable' : 'Disable') : del.length > 1 ? `Delete (+${del.length - 1})` : label}</button>
-		{/each}
-		{/if}
-	</div>
-{/if}
+{#if pop}{@const p = pop}{#key p.seq}<Menu items={p.items} at={p.at} first={p.keys} name={p.add ? `Add to ${p.n.label}` : `Menu of ${p.n.label}`} onpick={picked} onclose={() => (pop = null)} />{/key}{/if}
 
 <style>
 	.tree { padding: 2px 0; }
-	.row { display: flex; align-items: center; gap: 4px; height: var(--row); cursor: default; white-space: nowrap; overflow: hidden; user-select: none; }
+	.row { display: flex; align-items: center; gap: 4px; height: var(--row); cursor: default; padding-right: 16px; white-space: nowrap; overflow: hidden; user-select: none; -webkit-touch-callout: none; }
 	.row:hover { background: var(--hover); }
 	.sel, .sel:hover { background: var(--sel); }
 	.act .lab { background: var(--active); color: var(--accent-ink); padding: 0 4px; }
 	.tw { width: 14px; height: 16px; padding: 0; line-height: 14px; font-size: 11px; border: 0; background: transparent; color: var(--ink-3); flex: none; text-align: center; }
 	.ic { flex: none; display: inline-flex; color: var(--ink-2); }
 	.ic :global(svg) { display: block; height: 14px; width: auto; }
-	.lab { overflow: hidden; text-overflow: ellipsis; }
+	.lab { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 	.lab.off { color: var(--ink-3); text-decoration: line-through; }
-	.sub { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
-	.iss { margin-left: auto; margin-right: 6px; font-size: 10px; border: 1px solid var(--crit); padding: 0 3px; }
-	.add { flex: none; width: 16px; height: 16px; padding: 0; margin-right: 4px; font-size: 12px; line-height: 14px; border: 1px solid var(--border); background: var(--surface-3); color: var(--ink-2); }
-	.add.solo { margin-left: auto; }
-	.add:hover { color: var(--ink); border-color: var(--accent); }
+	.sub { flex: 0 1000 auto; min-width: 0; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+	.iss { flex: none; font-size: 10px; border: 1px solid var(--crit); padding: 0 3px; }
+	/* right after the text, away from the scroll bar at the right edge; names are cut before them. The place of the menu
+	   button is kept when it does not show, so nothing in the row moves under the pointer */
+	.rb { flex: none; width: 20px; height: 20px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ink-3); }
+	.rb :global(svg) { width: 12px; height: 12px; }
+	.rb:hover:not(:disabled) { background: var(--hover-solid); color: var(--ink); }
+	.add { color: var(--ink-2); }
+	/* not to be pressed while it does not show: a tap beside a name selects the row */
+	.dots { margin-left: -4px; opacity: 0; pointer-events: none; }
+	.sel .dots, .menued .dots, .dots:focus-visible { opacity: 1; pointer-events: auto; }
+	/* a finger has no hover, yet the browser reports one in the middle of a tap */
+	@media (hover: hover) { .row:hover .dots { opacity: 1; pointer-events: auto; } }
+	.sel .sub, .sel .tw, .sel .dots { color: var(--ink-2); }
+	.row:not(.sel).menued { background: var(--hover); }
 	.ren { flex: 1; min-width: 60px; height: 20px; padding: 0 3px; }
-	.pop { position: fixed; z-index: 50; min-width: 150px; display: flex; flex-direction: column; background: var(--pop); border: 1px solid var(--border); padding: 2px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
-	.pop button { height: 20px; text-align: left; border: 0; background: transparent; padding: 0 8px; font-size: 12px; color: var(--ink); }
-	.pop button:hover:not(:disabled) { background: var(--hover); }
-	.pop button:disabled { color: var(--ink-3); }
-	.none { padding: 2px 8px; font-size: 11px; }
 </style>

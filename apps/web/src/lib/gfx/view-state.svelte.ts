@@ -3,6 +3,7 @@
 // the cursor. A saved view belongs to its picture (geometry, mesh, a plot group) and every edit is one operation of the
 // model, so Undo works; the quick view keeps its own until the page closes. Geometry of overlays comes from the post
 // worker (post/scene.ts).
+import { token } from '../ui/palette';
 import { untrack } from 'svelte';
 import type { FieldData, Mesh } from '@amp/spec/types';
 import type { View } from '@amp/spec';
@@ -11,7 +12,7 @@ import type { Session } from '../workbench/session.svelte';
 import { entities2d, type GeometryLines, type Level } from '../post/entities';
 import type { Param, SceneRequest, Soup } from '../post/scene';
 import type { Mode } from './Graphics.svelte';
-import { HOVER, MARK, SELECT, type Layers3D, type Shape } from './layers3d';
+import { hoverColor, markColor, pickColor, type Layers3D, type Shape } from './layers3d';
 import { along, find, hide, inBox, invert, nameOf, nearLines, nextOf, resolve, savedView, show, showAll, showOnly, tidy, viewPatch, type Entities, type Picture, type Pointer3D, type Shown } from './view-ops';
 
 export interface ViewHost {
@@ -166,14 +167,14 @@ export class ViewState {
 	private readonly fFaint = $derived.by(() => (this.view?.rest === 'faint' ? this.solid(this.faint) : null));
 	readonly layers = $derived.by((): Layers3D | null => {
 		if (!this.h.plain() || !this.ents) return null;
-		return { faint: this.fFaint, mark: this.fMark, markColor: this.view?.highlightColor ?? MARK, select: this.fSel, hover: this.selected.includes(this.hover ?? '') ? null : this.fHov, outline: this.outline, rest: this.still, markLines: this.markLines, selectLines: this.selLines, hoverLines: this.hovLines };
+		return { faint: this.fFaint, mark: this.fMark, markColor: this.view?.highlightColor ?? markColor(), select: this.fSel, hover: this.selected.includes(this.hover ?? '') ? null : this.fHov, outline: this.outline, rest: this.still, markLines: this.markLines, selectLines: this.selLines, hoverLines: this.hovLines };
 	});
 	/** highlighted, selected and hovered points */
 	readonly dots = $derived.by(() => {
 		const E = this.ents;
 		if (!E || !E.pnt.length) return [];
 		const node = (ids: readonly string[], color: string) => find(E, ids).pnt.map((i) => ({ node: E.pnt[i]!.node, color, tip: E.pnt[i]!.label }));
-		return [...node(this.marked, this.view?.highlightColor ?? MARK), ...(this.active === 'pnt' ? E.pnt.flatMap((p, i) => (this.shown!.pnt[i] ? [{ node: p.node, color: '#c9ccd1', tip: p.label }] : [])) : []), ...node(this.selected, SELECT), ...(this.hover ? node([this.hover], HOVER) : [])];
+		return [...node(this.marked, this.view?.highlightColor ?? markColor()), ...(this.active === 'pnt' ? E.pnt.flatMap((p, i) => (this.shown!.pnt[i] ? [{ node: p.node, color: token('--outline'), tip: p.label }] : [])) : []), ...node(this.selected, pickColor()), ...(this.hover ? node([this.hover], hoverColor()) : [])];
 	});
 	readonly dots3 = $derived.by(() => {
 		if (!this.h.plain() || !this.h.still() || this.h.s.mesh?.dim !== 3) return [];

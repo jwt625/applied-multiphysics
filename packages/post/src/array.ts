@@ -181,9 +181,9 @@ export function cellFactors(sol: Solution, step: number, mesh: Mesh, periods: Ce
 export function realRepeat(f: FieldData, periods: CellPeriod[], factors: Factor[]): string {
   if (factors.every((x) => Math.hypot(x.re - 1, x.im) < FIT_TOL)) return '';
   const flat = factors.every((x) => Math.abs(Math.hypot(x.re, x.im) - 1) < FIT_TOL);
-  if (flat && f.space !== 'DG0' && periods.every((p) => { const e = misfit(p, { re: f.data, im: null, components: f.components }, { re: 1, im: 0 }); return e !== null && e <= FIT_TOL; })) return '';
-  // magnitudes stored per cell: the factor has modulus 1
-  if (flat && f.space === 'DG0' && /^norm|_abs$|^mises/.test(f.name)) return '';
+  if (flat && f.space !== 'DG0' && periods.length && periods.every((p) => { const e = misfit(p, { re: f.data, im: null, components: f.components }, { re: 1, im: 0 }); return e !== null && e <= FIT_TOL; })) return '';
+  // magnitudes: the factor has modulus 1
+  if (flat && /^norm|_abs$|^mises/.test(f.name)) return '';
   const i = factors.findIndex((x) => Math.hypot(x.re - 1, x.im) >= FIT_TOL), deg = (Math.atan2(factors[i]!.im, factors[i]!.re) * 180) / Math.PI;
   return `${f.name} has no stored imaginary part, and a neighbouring cell differs by a phase of ${deg.toFixed(1)} deg`;
 }

@@ -165,7 +165,7 @@
 			<div class="bar" bind:offsetHeight={barH}>
 				<TreeButton {side} id="examples-list-button" label="Examples list" />
 				<div class="q">
-					<input bind:this={search} bind:value={query} type="search" placeholder="Search" spellcheck="false" aria-label="Search examples" data-tip="Every word must match id, title, category, physics, example type or tag. / focuses, Esc clears" />
+					<input bind:this={search} bind:value={query} type="search" placeholder="Search" spellcheck="false" aria-label="Search examples" data-tip="Search: every word must match (/)" />
 					<kbd>/</kbd>
 				</div>
 				<FilterBar entries={lib.entries} bind:query bind:filters {shown} {total} onclear={() => search?.focus()} />

@@ -20,6 +20,8 @@
 	import Tip from '../ui/Tip.svelte';
 	import ShareButton from '../ui/ShareButton.svelte';
 	import TopBar from '../ui/TopBar.svelte';
+	import Tool from '../ui/Tool.svelte';
+	import PlayPicker from './PlayPicker.svelte';
 	import PaneHead from '../ui/PaneHead.svelte';
 	import PaneSplitter from '../ui/PaneSplitter.svelte';
 	import { playPanes, PLAY_MIN } from './panes';
@@ -41,7 +43,7 @@
 	let agentMounted = $state(false);
 	const panes = playPanes();
 	let mainW = $state(0);
-	let topH = $state(24);
+	let headH = $state(24);
 	/** the view keeps 240 px */
 	const maxOf = (k: 'controls' | 'agent') => Math.max(PLAY_MIN[k], (mainW || 1440) - 240 - (k === 'agent' ? (panes.shut.controls ? 24 : PLAY_MIN.controls) : agentOpen ? PLAY_MIN.agent : 0));
 	const agentW = $derived(Math.min(panes.size.agent, maxOf('agent')));
@@ -195,18 +197,20 @@
 {:else}
 	<div class="play">
 		<TopBar page="play" sim={specId} edits={() => ({ code: s?.model.sharePatch().length ? s.model.shareCode() : '', self: shareLink() })}>
-			<span class="t">{title}</span>
-			<button disabled={!s || s.status === 'solving'} onclick={() => s?.requestCompute()} data-tip="Compute at full resolution">Compute</button>
+			<PlayPicker current={simId} self={shareLink} />
+			<Tool icon="run" name="Compute" word="Compute" kind="go" tip="at full resolution" no={!s ? 'model is loading' : s.status === 'solving' ? 'a run is under way' : ''} onclick={() => s?.requestCompute()} />
 			<span class="gap"></span>
-			<button disabled={!s?.model.canUndo} onclick={() => s?.model.undo()} data-tip="Undo">Undo</button>
-			<button disabled={!s?.model.canRedo} onclick={() => s?.model.redo()} data-tip="Redo">Redo</button>
+			<div class="seg icons" role="group" aria-label="Edits">
+				<Tool icon="undo" name="Undo" no={s?.model.canUndo ? '' : 'no edit yet'} onclick={() => s?.model.undo()} />
+				<Tool icon="redo" name="Redo" no={s?.model.canRedo ? '' : 'nothing undone'} onclick={() => s?.model.redo()} />
+			</div>
 			<ShareButton disabled={!s} link={shareLink} />
-			<button class:on={agentOpen} onclick={() => (agentOpen = !agentOpen)} data-tip="Agent panel (bring your own key)">Agent</button>
+			<Tool icon="agent" name="Agent" tip="edit the model by chat" on={agentOpen} onclick={() => (agentOpen = !agentOpen)} />
 		</TopBar>
 		<div class="main" bind:clientWidth={mainW}>
 		<div class="cv">
-			{#if s}<Graphics {s} bind:topH bind:mode bind:step bind:playing {handles} {onhandle} {focus} compact revolve={specId !== simId} rangeDefault={ranges[simId] ?? 'full'} contoursDefault={simId !== 'helmholtz-coil'} fieldLinesDefault autoAnimate mirror={MIRROR[simId] ?? null} band={BAND[simId] ?? null} padTop={72} />{/if}
-			{#if s && mode === 'results'}<HeroHead {s} {step} top={topH + 12} asModel={JSON.stringify(data?.params ?? null) === JSON.stringify(original?.params ?? null)} accNote={solver3d ? 'No mesh error estimate for the 3D Nedelec solve (no nested sequence); the axisymmetric solver has one' : ''} />{/if}
+			{#if s}<Graphics {s} bind:headH bind:mode bind:step bind:playing {handles} {onhandle} {focus} compact revolve={specId !== simId} rangeDefault={ranges[simId] ?? 'full'} contoursDefault={simId !== 'helmholtz-coil'} fieldLinesDefault autoAnimate mirror={MIRROR[simId] ?? null} band={BAND[simId] ?? null} padTop={72} />{/if}
+			{#if s && mode === 'results'}<HeroHead {s} {step} top={headH + 12} asModel={JSON.stringify(data?.params ?? null) === JSON.stringify(original?.params ?? null)} accNote={solver3d ? 'No mesh error estimate for the 3D Nedelec solve (no nested sequence); the axisymmetric solver has one' : ''} />{/if}
 		</div>
 		{#if !panes.shut.controls}<PaneSplitter dir="col" label="Resize Parameters" sign={-1} size={controlsW} min={PLAY_MIN.controls} max={maxOf('controls')} onsize={(px) => panes.set('controls', px, maxOf('controls'))} onreset={() => panes.reset('controls')} onend={panes.save} />{/if}
 		<aside class="pane" class:shut={panes.shut.controls} class:open={sheetOpen} style:--w="{controlsW}px" aria-label="Parameters">
@@ -282,7 +286,7 @@
 		.main > :global(.sp), aside > :global(.phead) { display: none; }
 		.cv { margin-bottom: 46px; }
 		/* bottom sheet: a 46 px peek row with the grab bar; open, it covers the lower 62 % of the canvas */
-		aside, aside.shut { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; overflow: hidden; z-index: 4; padding: 4px 8px 0; border-left: 0; border-top: 1px solid var(--line); transition: height 0.22s ease-out; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45); }
+		aside, aside.shut { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; overflow: hidden; z-index: 4; padding: 4px 8px 0; border-left: 0; border-top: 1px solid var(--line); transition: height 0.22s ease-out; box-shadow: 0 -8px 24px var(--shadow); }
 		aside.open { height: 62%; }
 		.ctl { padding: 0 0 8px; }
 		.grab { display: block; flex: none; width: 100%; min-height: 36px; text-align: center; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 4px; }

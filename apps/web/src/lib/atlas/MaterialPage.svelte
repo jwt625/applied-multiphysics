@@ -84,7 +84,7 @@
 					<span class="seg"><button class:on={colorBy === 'source'} onclick={() => (colorBy = 'source')}>Source</button><button class:on={colorBy === 'process'} onclick={() => (colorBy = 'process')}>Process</button></span>
 					{#if allKinds.length > 1}<span class="seg wrap">{#each allKinds as k (k)}<button class:on={kinds.includes(k)} aria-pressed={kinds.includes(k)} onclick={() => toggleKind(k)}>{k}</button>{/each}</span>{/if}
 					<span class="gap"></span>
-					{#each STATUSES as s (s)}<span class="st" data-tip={STATUS_TIP[s]}><Swatch color="#c3c2b7" status={s} line />{s}</span>{/each}
+					{#each STATUSES as s (s)}<span class="st" data-tip={STATUS_TIP[s]}><Swatch color="var(--ink-2)" status={s} line />{s}</span>{/each}
 				</div>
 				{#each sections as s (s.p.id)}<PropertySection {d} p={s.p} rows={s.rows} {colorBy} folded={folded(`p-${s.p.id}`)} onfold={fold(`p-${s.p.id}`)} />{/each}
 
@@ -138,7 +138,7 @@
 	.st { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); }
 	section { padding: 0 12px 28px; }
 	.all { font-size: 11px; font-weight: normal; color: var(--accent); }
-	details { border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+	details { border-bottom: 1px solid var(--hover); }
 	summary { cursor: pointer; padding: 2px 0; font-size: 12px; }
 	summary:hover { background: var(--hover); }
 	summary .n { margin: 0 8px; }
@@ -151,7 +151,7 @@
 	.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
 	.nw { white-space: nowrap; }
 	.scroll { overflow-x: auto; }
-	.lines td { border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+	.lines td { border-bottom: 1px solid var(--hover); }
 	.miss { font-size: 11px; margin: 8px 0 0; }
 	@media (max-width: 760px) {
 		.bar { padding: 5px 8px; }

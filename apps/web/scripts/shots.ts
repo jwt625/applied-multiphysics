@@ -161,17 +161,16 @@ for (const v of VIEWS) for (const sim of ONLY ? [] : ['kirsch-plate', 'box-acous
 		await p.screenshot({ path: `${out}/L5-workbench-${sim}-results-${v.tag}-${ts}.png` });
 		if (sim === 'box-acoustics') {
 			// 3D post: slice + isosurfaces of the selected eigenmode, then the phase animation
-			const top = p.locator('.gfx .top');
-			await top.locator('button', { hasText: 'Slice' }).click();
-			await top.locator('button', { hasText: 'Iso' }).click();
+			const top = p.locator('.bars');
+			await top.locator('button[aria-label="Slice"]').click();
+			await top.locator('button[aria-label="Isosurfaces"]').click();
 			await p.waitForTimeout(800);
 			await p.screenshot({ path: `${out}/L5-workbench-${sim}-slice-iso-${v.tag}-${ts}.png` });
-			await top.locator('button', { hasText: 'Slice' }).click();
-			await top.locator('button', { hasText: 'Iso' }).click();
-			await top.locator('button', { hasText: 'More' }).click();
-			await p.locator('.menu button', { hasText: 'Section' }).click();
+			await top.locator('button[aria-label="Slice"]').click();
+			await top.locator('button[aria-label="Isosurfaces"]').click();
+			await top.locator('button[aria-label="Section"]').click();
 			await p.keyboard.press('Escape');
-			await top.locator('button', { hasText: 'Animate' }).click();
+			await top.locator('button[aria-label="Animate"]').click();
 			await p.waitForTimeout(700);
 			await p.screenshot({ path: `${out}/L5-workbench-${sim}-section-anim-${v.tag}-${ts}.png` });
 		}
@@ -201,15 +200,15 @@ for (const v of VIEWS) for (const sim of ONLY ? [] : ['kirsch-plate', 'box-acous
 		const field = p.locator('.ps', { hasText: 'D' }).first().locator('input:not([type=range])');
 		for (let i = 0; i < 20; i++) { await field.click(); await field.fill(String(2 + 0.3 * i)); await field.press('Enter'); await p.waitForTimeout(30); }
 		const nOps = await p.evaluate(() => (window as unknown as { __ampWorkbench: { session: { model: { ops: unknown[] } } } }).__ampWorkbench.session.model.ops.length);
-		const undo = p.locator('header .tools button', { hasText: 'Undo' });
+		const undo = p.locator('header .tools button[aria-label="Undo"]');
 		for (let i = 0; i < 20; i++) { await undo.click(); await p.waitForTimeout(20); }
 		const t1 = await p.evaluate(() => (window as unknown as { __ampWorkbench: { session: { model: { text: string; ops: unknown[] } } } }).__ampWorkbench.session.model.text);
 		result.oplogRoundTrip = { edits: nOps, identical: t0 === t1, bytes: t0.length };
 		// Pass 2: the workbench agent column mounts (no key entered; nothing captured: no screenshot while it is open)
-		await p.locator('header .tools button', { hasText: 'Agent' }).click();
+		await p.locator('header .tools button[aria-label="Agent"]').click();
 		await p.locator('[data-agent-panel] input[type=password]').waitFor({ timeout: 20000 });
 		result.agentWorkbench = await p.evaluate(() => ({ keyFieldIsPassword: !!document.querySelector('[data-agent-panel] input[type=password]'), storageKeys: Object.keys(localStorage) }));
-		await p.locator('header .tools button', { hasText: 'Agent' }).click();
+		await p.locator('header .tools button[aria-label="Agent"]').click();
 		// one agent operation through the bound agent path (S11 rendering)
 		await p.evaluate(() => (window as unknown as { __ampWorkbench: { session: { model: { applyAgent(sess: string, patch: unknown[], reason: string): Promise<unknown> } } } }).__ampWorkbench.session.model.applyAgent('demo', [{ op: 'replace', path: '/params/D/value', value: 8 }], 'verification: agent row rendering (shots.ts)'));
 		await p.evaluate(() => (window as unknown as { __ampWorkbench: { setTab(t: string): void } }).__ampWorkbench.setTab('timeline'));
@@ -258,7 +257,7 @@ for (const v of VIEWS) for (const sim of SIMS) {
 			await p.waitForFunction(() => (window as unknown as W).__ampPlay.mock?.remaining === 0 && /last stop/.test(document.querySelector('[data-agent-panel] .btns')?.textContent ?? ''), null, { timeout: 60000 });
 			await settled(p, '__ampPlay');
 			const after = await p.evaluate(() => { const w = (window as unknown as W).__ampPlay, s = w.session; const op = s.model.ops.at(-1)!; const agentOps = s.model.ops.filter((o) => o.actor.startsWith('agent:')); return { D: s.model.data.params.D.value, fresh: s.fresh, run: s.solution?.run.startedAt ?? '', solvedFor: s.solutionSpec === s.model.specHash, agentOps: agentOps.map((o) => ({ actor: o.actor, reason: o.reason })), lastActor: op.actor, wire: w.mock?.wireViolations.length ?? -1 }; });
-			await p.locator('header button', { hasText: 'Undo' }).click();
+			await p.locator('header button[aria-label="Undo"]').click();
 			await settled(p, '__ampPlay');
 			const undone = await p.evaluate(() => (window as unknown as W).__ampPlay.session.model.text);
 			result.agentPlay = { D0: before.D, D1: after.D, doubled: after.D === 2 * before.D, reran: after.run !== before.run && after.fresh && after.solvedFor, agentOps: after.agentOps, wireViolations: after.wire, undoRestoresBytes: undone === before.text };
@@ -273,7 +272,7 @@ for (const v of VIEWS) for (const sim of SIMS) {
 			await field.click(); await field.fill('2'); await field.press('Enter');
 			await settled(p, '__ampPlay');
 			const w2 = await scalar(p, 'W_m');
-			await p.locator('header button', { hasText: 'Undo' }).click();
+			await p.locator('header button[aria-label="Undo"]').click();
 			await settled(p, '__ampPlay');
 			const w3 = await scalar(p, 'W_m');
 			result.b1 = { W_m_1A: w1, W_m_2A: w2, ratio: w1 && w2 ? w2 / w1 : null, pass: !!(w1 && w2 && Math.abs(w2 / w1 - 4) < 1e-9), afterUndo: w3, undoRestores: w3 === w1 };

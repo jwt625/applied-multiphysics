@@ -59,12 +59,12 @@
 </div>
 
 <style>
-	.cb { position: absolute; right: 0; top: 0; bottom: 0; width: 84px; padding: 10px 2px 26px 6px; background: #0d0d0d; border-left: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; }
+	.cb { position: absolute; right: 0; top: 0; bottom: 0; width: 84px; padding: 10px 2px 26px 6px; background: var(--bg); border-left: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; }
 	.lab { font-size: 12px; color: var(--ink); margin-bottom: 10px; white-space: nowrap; pointer-events: auto; }
 	.bar { position: relative; border: 1px solid var(--border); }
 	.bar.v { width: 14px; flex: 1; pointer-events: auto; }
-	.lvl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid rgba(13, 13, 13, 0.55); }
-	.lvlh { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid rgba(13, 13, 13, 0.55); }
+	.lvl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid color-mix(in srgb, var(--bg) 55%, transparent); }
+	.lvlh { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid color-mix(in srgb, var(--bg) 55%, transparent); }
 	.bar.h { display: none; }
 	.tick { position: absolute; left: 14px; height: 0; border-top: 1px solid var(--ink-3); width: 4px; }
 	.tick span { position: absolute; left: 6px; top: -7px; font-size: 10px; color: var(--ink-2); white-space: nowrap; }

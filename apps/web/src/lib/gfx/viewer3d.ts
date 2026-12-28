@@ -11,6 +11,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { WebGLNodesHandler } from 'three/addons/tsl/WebGLNodesHandler.js';
 import { fieldMaterial, lineMaterial, lutTexture, makeUniforms, type FieldUniforms } from './field-material';
 import { colormapLut, type ColormapName } from './colormaps';
+import { drawHex, token } from '../ui/palette';
 import { hexToRgb } from './renderer2d';
 import { grabCanvas } from './capture';
 import { realModeAt } from './motion';
@@ -88,6 +89,8 @@ export class Viewer3D {
 	private w = 1;
 	private h = 1;
 	onframe: ((ms: number) => void) | null = null;
+	/** px at the top of the canvas that the toolbar covers: the model is framed below them */
+	private roof = 0;
 	private userMoved = false;
 	private lastHalf: [number, number, number] | null = null;
 	diag = 1;
@@ -95,7 +98,7 @@ export class Viewer3D {
 	constructor(canvas: HTMLCanvasElement) {
 		this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false });
 		(this.renderer as unknown as { setNodesHandler(h: unknown): void }).setNodesHandler(new WebGLNodesHandler());
-		this.renderer.setClearColor(0x0d0d0d, 1);
+		this.renderer.setClearColor(token('--bg'), 1);
 		this.camera = new THREE.PerspectiveCamera(35, 1, 1e-6, 1e6);
 		this.camera.up.set(0, 0, 1);
 		this.controls = new OrbitControls(this.camera, canvas);
@@ -148,7 +151,7 @@ export class Viewer3D {
 		this.matField ??= fieldMaterial(this.lut, this.u, { shade: true, normals: true, p2: true });
 		this.matRegion ??= fieldMaterial(this.regionLut, this.ur, { shade: true, normals: true });
 		this.matCut ??= fieldMaterial(this.lut, this.u, { shade: true, clip: false });
-		this.matLine ??= lineMaterial(this.u, 0xe8e8e8, 0.32);
+		this.matLine ??= lineMaterial(this.u, drawHex(), 0.32);
 	}
 	/** region view: domain index i maps to texel i of a 256-entry categorical LUT (own uniforms, range 0..255) */
 	readonly ur: FieldUniforms = makeUniforms();
@@ -282,7 +285,7 @@ export class Viewer3D {
 	setWireTone(dark: boolean) {
 		this.materials();
 		const t = this.matLine!.userData.tone as { color: { value: THREE.Color }; opacity: { value: number } };
-		t.color.value.set(dark ? 0x101114 : 0xe8e8e8); t.opacity.value = dark ? 0.75 : 0.32;
+		t.color.value.set(dark ? token('--bg') : drawHex()); t.opacity.value = dark ? 0.75 : 0.32;
 		this.request();
 	}
 	setParallel(on: boolean) { this.parallel = on; this.request(); }
@@ -293,6 +296,7 @@ export class Viewer3D {
 		const o = (this.ortho ??= new THREE.OrthographicCamera()), d = c.position.distanceTo(this.controls.target), h = d * Math.tan((c.fov * Math.PI) / 360), R = 4 * Math.max(d, this.diag);
 		o.position.copy(c.position); o.quaternion.copy(c.quaternion);
 		o.top = h; o.bottom = -h; o.right = h * c.aspect; o.left = -o.right; o.near = -R; o.far = R;
+		if (c.view?.enabled) o.setViewOffset(c.view.fullWidth, c.view.fullHeight, c.view.offsetX, c.view.offsetY, c.view.width, c.view.height); else o.clearViewOffset();
 		o.updateProjectionMatrix(); o.updateMatrixWorld();
 		return o;
 	}
@@ -335,7 +339,7 @@ export class Viewer3D {
 	private fitDist(half: [number, number, number]): number {
 		const r = Math.hypot(...half) || 1;
 		// the narrower of the vertical and horizontal fields of view decides (phones are portrait)
-		const vf = (this.camera.fov * Math.PI) / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * (Math.max(1, this.w - this.padRight()) / this.h));
+		const t = Math.tan((this.camera.fov * Math.PI) / 360), vf = 2 * Math.atan((t * Math.max(1, this.h - this.roof)) / this.h), hf = 2 * Math.atan((t * this.w) / this.h);
 		return (1.08 * r) / Math.sin(Math.min(vf, hf) / 2);
 	}
 
@@ -408,19 +412,26 @@ export class Viewer3D {
 		this.renderer.setPixelRatio(dpr);
 		this.renderer.setSize(this.w, this.h, false);
 		this.camera.aspect = this.w / this.h;
-		// centre the model in the area left of the colorbar (80 px): shift the view by half of it
-		const pr = this.padRight();
-		if (pr > 0) this.camera.setViewOffset(this.w, this.h, pr / 2, 0, this.w, this.h);
-		else this.camera.clearViewOffset();
-		this.camera.updateProjectionMatrix();
+		this.centre();
 		// the first fit may run before the canvas has its size: refit until the user moves the camera
 		if (this.lastHalf && !this.userMoved) this.fit(this.lastHalf, true);
 		this.request();
 	}
 
-	private padRight(): number {
-		// phones use a horizontal colorbar at the bottom (no right offset)
-		return 0; // the colorbar lives in its own strip outside the canvas (DevLog-015)
+	/** the target stands in the middle of the free area below the toolbar */
+	private centre() {
+		if (this.roof > 0) this.camera.setViewOffset(this.w, this.h, 0, -this.roof / 2, this.w, this.h);
+		else this.camera.clearViewOffset();
+		this.camera.updateProjectionMatrix();
+	}
+
+	/** The toolbar got another row or lost one: the model keeps clear of it, unless the user has moved the view. */
+	setRoof(px: number) {
+		if (px === this.roof) return;
+		this.roof = px;
+		this.centre();
+		if (this.lastHalf && !this.userMoved) this.fit(this.lastHalf, true);
+		this.request();
 	}
 
 	/** Render now and read the canvas back (screenshot tool). */
