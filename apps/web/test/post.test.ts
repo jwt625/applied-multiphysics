@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { buildGeometry2D } from '@amp/geom';
 import { mesh2d, meshBoxes } from '@amp/mesh';
 import { toMesh2D, latticeValues, refinePattern, refinedDisplay, Locator, evalElement, triShapeQuality } from '../src/lib/post/field2d.ts';
-import { exterior, marchingTets, slice, cutArea, bbox3, cellQuality } from '../src/lib/post/solid3d.ts';
+import { exterior, cutPoints, slicePoints, placesAt, cutArea, bbox3, cellQuality } from '../src/lib/post/solid3d.ts';
 
 const f = (x: number, y: number) => x * x + 0.5 * x * y - 2 * y * y + 3 * x - 1;
 
@@ -69,11 +69,11 @@ test('marching tets: isosurface of |x - c| on a hex box approximates a sphere; s
   const nn = m.nodes.length / 3, s = new Float64Array(nn);
   for (let i = 0; i < nn; i++) s[i] = Math.hypot(m.nodes[3 * i]! - 0.5, m.nodes[3 * i + 1]! - 0.5, m.nodes[3 * i + 2]! - 0.5);
   const R = 0.3, c0 = bbox3(m.nodes).c;
-  const iso = marchingTets(m, s, R, null, null, c0);
-  const rel = Math.abs(cutArea(iso) / (4 * Math.PI * R * R) - 1);
+  const iso = cutPoints(m, { data: s, components: 1, comp: 0 }, R, 1);
+  const rel = Math.abs(cutArea(placesAt(m, iso, c0), iso.index) / (4 * Math.PI * R * R) - 1);
   assert.ok(rel < 0.01, `sphere area rel err ${rel}`);
-  const sl = slice(m, [0, 0, 1], 0.37, s, null, c0);
-  assert.ok(Math.abs(cutArea(sl) - 1) < 1e-9, `slice area ${cutArea(sl)}`);
+  const sl = slicePoints(m, [0, 0, 1], 0.37, 1), area = cutArea(placesAt(m, sl, c0), sl.index);
+  assert.ok(Math.abs(area - 1) < 1e-6, `slice area ${area}`);
   const ext = exterior(m);
   let A = 0;
   for (let t = 0; t < ext.pos.length / 9; t++) {

@@ -27,13 +27,15 @@
 	import { displayScale } from '../workbench/session.svelte';
 	import { perElement, withPerDomain, type RefinedDisplay, type Space } from '../post/field2d';
 	import type { LatticeOut, RangeRule } from '../post/post.worker';
-	import { bbox3 } from '../post/solid3d';
+	import { bbox3, type CutField } from '../post/solid3d';
 	import { revolvedValues, type RevolvedSurface } from '../post/revolve';
 	import { headlines } from '../post/headline';
 	import { headlineItems, resultUnits, surfaceItems } from '@amp/spec';
 	import { friendlyIssues } from '../state/issues';
 	import type { Layer2D, Move2D, ScaleMode, Strokes2D } from './renderer2d';
 	import type { Drawable, Instant3D, Repeat3D } from './viewer3d';
+	import { waveOfLength } from './dataset-picture';
+	import { divideFaces } from './divide';
 	import { COLORMAPS, type ColormapName } from './colormaps';
 	import { domainColors, lengthUnit, unitLabel } from './units';
 	import { fmt, fmtMs, niceTicks } from './ticks';
@@ -43,7 +45,7 @@
 	import Colorbar from './Colorbar.svelte';
 	import { resolveQuantity, resultsOf } from '@amp/spec';
 	import { scopeOf } from '../engine/spec-adapter';
-	import { resultsClient, runOf } from '../results/api';
+	import { resultsClient, runOf, type CellPoints } from '../results/api';
 	import { baseField, enabledItems, fieldRef, openingItem, overlay2d, plotGroup, type Overlay2D } from '../results/plot-data';
 	import DatasetView from './DatasetView.svelte';
 	import { datasetShape, isPeriodic, physicsOf } from '../results/chains';
@@ -1186,17 +1188,33 @@
 		const mp = mapping(lo, hi);
 		return { surface: { pos: ext.pos, val, disp: dv, nrm: ext.nrm } as Drawable, region, map: mp, range: mp.range, edges, ed, edIm, nat: { lo, hi }, cb: { ...mp.range, label, unit, cm: mp.cm, scale: mp.scale, note } };
 	});
+	/** values per (cell, node) of a field that jumps between bodies, as the probe reads them (null: the values at the nodes) */
+	const perCells = new WeakMap<FieldData, { of: unknown; v: ArrayLike<number> | null }>();
+	function perCell3(f: FieldData): ArrayLike<number> | null {
+		const m = mesh;
+		if (!f.elementNodal || !m || m.dim !== 3) return null;
+		let c = perCells.get(f);
+		if (c?.of !== m) perCells.set(f, (c = { of: m, v: withPerDomain({ nodes: m.nodes, conn: m.cells.conn, domain: m.cells.domain, nT: m.cells.domain.length, npe: m.cells.conn.length / m.cells.domain.length, dim: 3 }, postField(f)).perCell ?? null }));
+		return c.v;
+	}
+	/** a field as the cuts of the post worker read it: a v + b of component c (-1: the length) */
+	const cutField = (f: FieldData, c: number, a: number, b: number): CutField => ({ data: f.data, components: f.components, comp: f.components > 1 ? c : 0, perCell: perCell3(f), p1: f.space === 'H1P1', a, b });
+	/** level of division of cuts and moving surfaces: Smoothing r; raw values: none */
+	const cutR = $derived(rawField ? 1 : level);
 	const span = (a: Float32Array) => { let lo = Infinity, hi = -Infinity; for (const v of a) { if (v < lo) lo = v; if (v > hi) hi = v; } return { lo, hi }; };
 	const atEdges = (f: FieldData, E: Int32Array) => { const o = new Float32Array(3 * E.length); for (let i = 0; i < E.length; i++) for (let k = 0; k < 3; k++) o[3 * i + k] = f.data[3 * E[i]! + k]!; return o; };
 	/** a field at the vertices of the drawn surface: component c (-1: the length), a v + b */
 	function atVerts(f: FieldData, c: number, a: number, b: number): Float32Array | null {
 		const X = revSurf ?? ext;
 		if (!X) return null;
-		const nv = X.node.length, val = new Float32Array(nv), nn = f.data.length / f.components, cell = revSurf ? null : ext!.cell;
+		const nv = X.node.length, val = new Float32Array(nv), nn = f.data.length / f.components, cell = revSurf ? null : ext!.cell, per = cell ? perCell3(f) : null, C = mesh!.cells.conn, npe = C.length / mesh!.cells.domain.length;
+		/** at node k of cell e, on its own side of an interface */
+		const own = (e: number, k: number) => { let q = npe * e; while (C[q] !== k) q++; return scalarAt({ data: per!, components: f.components } as FieldData, q, c); };
+		if (per && cell) { for (let i = 0; i < nv; i++) { const e = cell[i]!; val[i] = a * (f.space !== 'H1P1' || X.pair[2 * i] === X.pair[2 * i + 1] ? own(e, X.node[i]!) : 0.5 * (own(e, X.pair[2 * i]!) + own(e, X.pair[2 * i + 1]!))) + b; } return val; }
 		for (let i = 0; i < nv; i++) {
 			// mid-edge vertices: the nodal value when the field has one there (P2), else the edge mean (P1)
-			const k = X.node[i]!, own = k < nn && (f.space !== 'H1P1' || X.pair[2 * i] === X.pair[2 * i + 1]);
-			val[i] = a * (f.space === 'DG0' && cell ? scalarAt(f, cell[i]!, c) : own ? scalarAt(f, k, c) : 0.5 * (scalarAt(f, X.pair[2 * i]!, c) + scalarAt(f, X.pair[2 * i + 1]!, c))) + b;
+			const k = X.node[i]!, there = k < nn && (f.space !== 'H1P1' || X.pair[2 * i] === X.pair[2 * i + 1]);
+			val[i] = a * (f.space === 'DG0' && cell ? scalarAt(f, cell[i]!, c) : there ? scalarAt(f, k, c) : 0.5 * (scalarAt(f, X.pair[2 * i]!, c) + scalarAt(f, X.pair[2 * i + 1]!, c))) + b;
 		}
 		return val;
 	}
@@ -1208,7 +1226,7 @@
 	const wave3On = $derived.by(() => is3d && mode === 'results' && !!wv && (isComplex(wv) || (!rev && !!motion?.im)) && ((animKind?.id === 'harmonic' && liveOn) || !!cells?.phased));
 	const wave3 = $derived.by(() => {
 		if (!wave3On || !wv || (rev ? !revSurf : !ext || ext.mesh !== mesh || ext.on !== valueOn || ext.view !== vs.request)) return null;
-		const W = wv, a = disp.a, re = interleave(W.parts.map((p) => atVerts(p.re, p.k, a, 0)))!, im = interleave(W.parts.map((p) => (p.im ? atVerts(p.im, p.k, a, 0) : null)));
+		const W = wv, a = waveA, re = interleave(W.parts.map((p) => atVerts(p.re, p.k, a, 0)))!, im = interleave(W.parts.map((p) => (p.im ? atVerts(p.im, p.k, a, 0) : null)));
 		return { re, im, nc: W.parts.length, peak: wavePeak(re, im, W.parts.length, liveMode ?? drawnAs(W, null).mode) };
 	});
 	/** colour range of a moving or repeated field: symmetric for a signed value, fixed over the period */
@@ -1223,6 +1241,15 @@
 	}
 	const label3 = () => (wv && ((liveOn && !loadOn) || (wv.kind === 'mises' && isComplex(wv))) ? waveLabel(wv) : g2 && gBase ? `${gBase.label ?? gBase.expr}` : pair ? fieldLabel : field!.name);
 	/** copies and complex motion of the 3D view (gfx/repeat3d.ts) */
+	/** the surface as it is drawn: the length of a vector is that of the interpolated vector, between the nodes too */
+	const surface3 = $derived.by((): Drawable | null => {
+		const v = shown3d, f = field;
+		if (!v || !view3d || wave3 || rev || v.region || mode !== 'results' || !f || f.components < 2 || comp >= 0) return v?.surface ?? null;
+		const nc = f.components, d = divideFaces({ ...v.surface, wave: { re: interleave(Array.from({ length: nc }, (_, k) => atVerts(f, k, 1, 0)))!, im: null, nc } }, cutR);
+		if (!d.index) return v.surface;
+		const U = d.wave!.re, val = Float32Array.from({ length: d.val.length }, (_, i) => { let s = 0; for (let k = 0; k < nc; k++) s += U[nc * i + k]! ** 2; return disp.a * Math.sqrt(s) + disp.b; });
+		return { ...d, val, wave: null };
+	});
 	const repeat3 = $derived.by((): Repeat3D | null => {
 		const v = view3d, C = cells;
 		if (!v || (!C && !wave3) || (wave3On && !wave3)) return null;
@@ -1230,7 +1257,7 @@
 		if (C) C.copies.forEach((c, i) => inst.set([c.off[0]! - C.mid[0]!, c.off[1]! - C.mid[1]!, c.off[2]! - C.mid[2]!, c.re, c.im, c.rot?.[0] ?? 1, c.rot?.[1] ?? 0], 7 * i));
 		else inst[3] = inst[5] = 1;
 		const M = wave3 && !rev ? motion : null, vec = (f: FieldData | null | undefined) => (f && ext ? interleave([0, 1, 2].map((k) => atVerts(f, k, 1, 0))) : null);
-		return { inst, surface: wave3 ? { ...v.surface, disp: M ? vec(M.re) : null, dispIm: M ? vec(M.im) : null, wave: wave3 } : v.surface, region: v.region, edges: v.edges, edgeDisp: v.ed, edgeDispIm: v.edIm, cuts: [...gCuts, ...cuts].filter((c) => !c.fixed && (!wave3 || c.wave)), wave: !!wave3 };
+		return { inst, surface: wave3 ? divideFaces({ ...v.surface, disp: M ? vec(M.re) : null, dispIm: M ? vec(M.im) : null, wave: wave3 }, cutR) : surface3!, region: v.region, edges: v.edges, edgeDisp: v.ed, edgeDispIm: v.edIm, cuts: [...gCuts, ...cuts].filter((c) => !c.fixed && (!wave3 || c.wave)), wave: !!wave3 };
 	});
 	/** where the copies stand, and the part of the complex displacement each one shows at the still instant */
 	const copies3 = $derived.by(() => {
@@ -1241,10 +1268,10 @@
 	});
 	/** a slice of a complex field: the same plane for every component and for both parts of the displacement */
 	async function waveSlice(W: Wave, n: [number, number, number], d: number, on: Uint8Array | null): Promise<Drawable> {
-		const nn = mesh!.nodes.length / 3, a = disp.a, M = motion, of = (g: FieldData, k: number) => { const o = new Float64Array(nn); for (let i = 0; i < nn; i++) o[i] = a * scalarAt(g, i, k); return o; };
-		const cut = (nod: Float64Array, dd: Float64Array | null) => s.post.call<'cut'>({ type: 'slice', normal: n, d, nodal: nod, disp: dd, on }), p0 = W.parts[0]!, first = of(p0.re, p0.k);
-		const [r, q, ...c] = await Promise.all([cut(first, M ? Float64Array.from(M.re.data) : null), cut(first, M?.im ? Float64Array.from(M.im.data) : null), ...W.parts.flatMap((p) => [cut(of(p.re, p.k), null), p.im ? cut(of(p.im, p.k), null) : null])]);
-		return { pos: r!.pos, val: r!.val, disp: r!.disp, dispIm: q!.disp, wave: { re: interleave(W.parts.map((_, i) => c[2 * i]!.val))!, im: interleave(W.parts.map((_, i) => c[2 * i + 1]?.val ?? null)), nc: W.parts.length } };
+		const a = waveA, M = motion, np = W.parts.length, cx = W.parts.some((p) => p.im), zero = { data: new Float64Array(mesh!.nodes.length / 3), components: 1, comp: 0 };
+		const fields = [...W.parts.map((p) => cutField(p.re, p.k, a, 0)), ...(cx ? W.parts.map((p) => (p.im ? cutField(p.im, p.k, a, 0) : zero)) : [])];
+		const r = await s.post.call<'cut'>({ type: 'slice', normal: n, d, r: cutR, fields, disp: M ? Float64Array.from(M.re.data) : null, dispIm: M?.im ? Float64Array.from(M.im.data) : null, on });
+		return { pos: r.pos, index: r.index, val: r.vals[0]!, disp: r.disp, dispIm: r.dispIm, wave: { re: interleave(r.vals.slice(0, np))!, im: cx ? interleave(r.vals.slice(np)) : null, nc: np } };
 	}
 	/** triples turned about z with a copy of a sector */
 	const turnAll = (a: Float32Array, r: [number, number] | undefined): Float32Array => { if (!r) return a; const o = new Float32Array(a.length); for (let i = 0; i < a.length; i += 3) o.set(turnZ(a.subarray(i, i + 3), r), i); return o; };
@@ -1253,14 +1280,22 @@
 	async function isoCopies(levels: number[], on: Uint8Array | null, now: () => boolean): Promise<Drawable[]> {
 		const W = wv, C = copies3, at = instant3, m = mesh, M = motion, out: Drawable[] = [];
 		if (!W || !C || !at || !m || C.length > ISO_COPIES) return out;
-		const nn = m.nodes.length / 3, a = disp.a;
+		// at the nodes, on both sides of an interface where the field jumps
+		const np = W.parts.length, per = W.parts.some((p) => perCell3(p.re)), n = per ? m.cells.conn.length : m.nodes.length / 3, a = waveA, P = W.parts.map((p) => ({ k: p.k, re: p.re, im: p.im, cr: perCell3(p.re), ci: p.im && perCell3(p.im) }));
+		const read = (f: FieldData | null, own: ArrayLike<number> | null, k: number, i: number) => (!f ? 0 : own ? own[f.components * i + k]! : f.data[f.components * (per ? m.cells.conn[i]! : i) + k]!);
 		for (const c of C) {
-			const re: number[] = [], im: number[] = [], nodal = new Float64Array(nn);
-			for (let i = 0; i < nn; i++) { W.parts.forEach((p, k) => { re[k] = scalarAt(p.re, i, p.k); im[k] = p.im ? scalarAt(p.im, i, p.k) : 0; }); nodal[i] = (at.mode === 'arg' ? 1 : a) * waveValue(re, im, at.mode, at.cs, c.f); }
-			const r = await s.post.call<'cut'>({ type: 'iso', nodal, levels, disp: M ? Float64Array.from(M.re.data, (x, i) => c.a * x - c.b * (M.im?.data[i] ?? 0)) : null, on });
+			// a length is that of the interpolated vector: its components go along
+			const nc = at.mode === 'norm' ? np : at.mode === 'abs' ? 2 * np : 1, re: number[] = [], im: number[] = [], data = new Float64Array(nc * n);
+			for (let i = 0; i < n; i++) {
+				P.forEach((p, k) => { re[k] = read(p.re, p.cr, p.k, i); im[k] = read(p.im, p.ci, p.k, i); });
+				if (nc === 1) { data[i] = (at.mode === 'arg' ? 1 : a) * waveValue(re, im, at.mode === 'abs' || at.mode === 'norm' ? 'signed' : at.mode, at.cs, c.f); continue; }
+				for (let k = 0; k < np; k++) { const x = c.f.re * re[k]! - c.f.im * im[k]!, y = c.f.re * im[k]! + c.f.im * re[k]!; if (at.mode === 'norm') data[nc * i + k] = a * (at.cs[0] * x - at.cs[1] * y); else { data[nc * i + k] = a * x; data[nc * i + np + k] = a * y; } }
+			}
+			const field: CutField = { data, components: nc, comp: nc > 1 ? -1 : 0, perCell: per ? data : null, p1: W.parts[0]!.re.space === 'H1P1' };
+			const r = await s.post.call<'cut'>({ type: 'iso', field, levels, r: cutR, disp: M ? Float64Array.from(M.re.data, (x, i) => c.a * x - c.b * (M.im?.data[i] ?? 0)) : null, on });
 			if (!now()) return [];
-			const P = turnAll(r.pos, c.rot);
-			out.push({ pos: P.map((x, i) => x + c.off[i % 3]!), val: r.val, disp: r.disp && turnAll(r.disp, c.rot), fixed: true });
+			const Q = turnAll(r.pos, c.rot);
+			out.push({ pos: Q.map((x, i) => x + c.off[i % 3]!), index: r.index, val: r.vals[0]!, disp: r.disp && turnAll(r.disp, c.rot), fixed: true });
 		}
 		return out;
 	}
@@ -1290,9 +1325,7 @@
 	$effect(() => {
 		const f = nodal3, m = mesh, on = cutOn, t = ++qTok;
 		if (!f || !m || (!sliceOn && !isoOn) || mode !== 'results') { cuts = []; return; }
-		const nn = m.nodes.length / 3, c = f.components > 1 ? comp : 0;
-		const nodal = new Float64Array(nn);
-		for (let i = 0; i < nn; i++) nodal[i] = disp.a * scalarAt(f, i, c) + disp.b;
+		const own = cutField(f, comp, disp.a, disp.b), draw = (r: { pos: Float32Array; index: Uint32Array; vals: Float32Array[]; disp: Float32Array | null }): Drawable => ({ pos: r.pos, index: r.index, val: r.vals[0]!, disp: r.disp });
 		const dsp = dispField ? Float64Array.from(dispField.data) : null;
 		const b = bbox3(m.nodes);
 		const jobs: Promise<Drawable>[] = [], W = wave3On ? wv : null;
@@ -1300,15 +1333,14 @@
 		if (sliceOn) {
 			const n: [number, number, number] = [0, 0, 0];
 			n[sliceAxis] = 1;
-			const cut = (nod: Float64Array, dd: Float64Array | null) => s.post.call<'cut'>({ type: 'slice', normal: n, d: b.lo[sliceAxis]! + sliceFrac * (b.hi[sliceAxis]! - b.lo[sliceAxis]!), nodal: nod, disp: dd, on });
-			if (W) jobs.push(waveSlice(W, n, b.lo[sliceAxis]! + sliceFrac * (b.hi[sliceAxis]! - b.lo[sliceAxis]!), on));
-			else jobs.push(cut(nodal, dsp).then((r) => ({ pos: r.pos, val: r.val, disp: r.disp })));
+			const d = b.lo[sliceAxis]! + sliceFrac * (b.hi[sliceAxis]! - b.lo[sliceAxis]!);
+			jobs.push(W ? waveSlice(W, n, d, on) : s.post.call<'cut'>({ type: 'slice', normal: n, d, r: cutR, fields: [own], disp: dsp, on }).then(draw));
 		}
 		if (isoOn && !isoNo && view3d?.cb) {
 			const { min, max } = view3d.cb;
 			const levels = Array.from({ length: isoN }, (_, i) => min + ((i + 1) * (max - min)) / (isoN + 1));
 			if (W) more = isoCopies(levels, on, () => t === qTok);
-			else jobs.push(s.post.call<'cut'>({ type: 'iso', nodal, levels, disp: dsp, on }).then((r) => ({ pos: r.pos, val: r.val, disp: r.disp })));
+			else jobs.push(s.post.call<'cut'>({ type: 'iso', field: own, levels, r: cutR, disp: dsp, on }).then(draw));
 		}
 		void Promise.all([Promise.all(jobs), more]).then(([d, e]) => { if (s.mesh === m && t === qTok) cuts = [...d, ...e]; });
 	});
@@ -1324,10 +1356,10 @@
 		const items = g3 && g && m && so && mode === 'results' && gDsType === 'solution' && !rev ? enabledItems(g).filter((i) => ['slice', 'isosurface', 'arrow'].includes(i.type)) : [];
 		const t = ++cTok;
 		if (!items.length || !m || !so) { if (untrack(() => gCuts.length)) gCuts = []; gArrows = null; gInfo = []; return; }
-		const a = disp.a, b = disp.b, c = base && base.components > 1 ? comp : 0, info: string[] = [], sc = scopeOf(s.activeParams ?? new Map());
+		const a = disp.a, b = disp.b, R = cutR, c = comp, info: string[] = [], sc = scopeOf(s.activeParams ?? new Map());
 		const si = (q: unknown): number => { try { const r = resolveQuantity(q as never, sc); return r.na ? NaN : r.si; } catch { return NaN; } };
 		void (async () => {
-			const run = await runOf(s), nn = m.nodes.length / 3, cutsOut: Drawable[] = [], dsp = D ? Float64Array.from(D.data) : null;
+			const run = await runOf(s), cutsOut: Drawable[] = [], dsp = D ? Float64Array.from(D.data) : null;
 			let arrows: Shape | null = null;
 			for (const it of items) {
 				const key = `${it.id}`;
@@ -1358,27 +1390,42 @@
 					cutsOut.push(...(await isoCopies(levelsOf(it as unknown as Record<string, unknown>, cb0 ?? { min: 0, max: 1 }, valueScale, si), on, () => t === cTok)));
 					continue;
 				}
-				let nodal: Float64Array | null = null, own = '';
-				if (base && gBase && it.expr === gBase.expr && gRef) { nodal = new Float64Array(nn); for (let i = 0; i < nn; i++) nodal[i] = a * scalarAt(base, i, c) + b; own = disp.unit; }
-				else if (run) {
-					const nv = await resultsClient(s.post).nodalValues(data, String(it.expr), run, { ...(it.unit ? { unit: it.unit } : {}), ...(st !== undefined ? { step: st } : {}), ...(g!.data ? { dataset: String(g!.data) } : {}) });
-					if (nv.error || !nv.values) info.push(`${key}: ${nv.error ?? 'no values'}`); else { nodal = Float64Array.from(nv.values); own = nv.unit; }
+				const planes: Array<[[number, number, number], number]> = [], n0 = it.type === 'slice' ? normalOf(it.normal) : null, scalar = (data: Float64Array): CutField => ({ data, components: 1, comp: 0 });
+				if (n0) for (const q of (it.at as unknown[]) ?? []) { const d = si(q); if (Number.isFinite(d)) planes.push([n0, d]); }
+				const isField = !!(base && gBase && it.expr === gBase.expr && gRef), same = !gBase || it.expr === gBase.expr;
+				const read = (at?: CellPoints | 'cells') => resultsClient(s.post).nodalValues(data, String(it.expr), run!, { ...(it.unit ? { unit: it.unit } : {}), ...(st !== undefined ? { step: st } : {}), ...(g!.data ? { dataset: String(g!.data) } : {}), ...(at ? { at } : {}) });
+				/** the field itself, or an expression at the nodes: for the levels of an isosurface and the range of another quantity */
+				let own: CutField | null = isField ? cutField(base!, c, a, b) : null, unit = isField ? disp.unit : '', lo = Infinity, hi = -Infinity;
+				if (!own && run && (it.type !== 'slice' || !same)) {
+					const nv = await read();
+					if (nv.error || !nv.values) { info.push(`${key}: ${nv.error ?? 'no values'}`); continue; }
+					unit = nv.unit;
+					for (const x of nv.values) if (Number.isFinite(x)) { if (x < lo) lo = x; if (x > hi) hi = x; }
+					own = scalar(nv.values);
+					if (it.type !== 'slice' && !nv.continuous) {
+						// an expression that jumps between cells: its values at the nodes of every cell
+						const v = await read('cells');
+						if (v.values) own = { ...own, perCell: v.values };
+					}
 				}
-				if (!nodal || t !== cTok) continue;
-				let lo = Infinity, hi = -Infinity;
-				for (const x of nodal) if (Number.isFinite(x)) { if (x < lo) lo = x; if (x > hi) hi = x; }
+				if (t !== cTok || (!own && !run)) continue;
 				// another quantity runs over the same colours with its own range
-				const same = !gBase || it.expr === gBase.expr, shift = (x: number) => (same || !cb0 || !(hi > lo) ? x : cb0.min + ((x - lo) / (hi - lo)) * (cb0.max - cb0.min));
-				if (!same) info.push(`${it.label ?? it.expr}: ${fmt(lo)} to ${fmt(hi)} ${unitLabel(own)} over the same colours`);
-				const jobs: Promise<{ pos: Float32Array; val: Float32Array; disp: Float32Array | null }>[] = [];
-				if (it.type === 'slice') {
-					const n0 = normalOf(it.normal);
-					if (n0) for (const q of (it.at as unknown[]) ?? []) { const d = si(q); if (Number.isFinite(d)) jobs.push(s.post.call<'cut'>({ type: 'slice', normal: n0, d, nodal, disp: dsp, on })); }
+				const shift = (x: number) => (same || !cb0 || !(hi > lo) ? x : cb0.min + ((x - lo) / (hi - lo)) * (cb0.max - cb0.min));
+				if (!same) info.push(`${it.label ?? it.expr}: ${fmt(lo)} to ${fmt(hi)} ${unitLabel(unit)} over the same colours`);
+				if (it.type === 'slice') for (const [normal, d] of planes) {
+					const r = await s.post.call<'cut'>({ type: 'slice', normal, d, r: R, fields: isField ? [own!] : [], disp: dsp, on, where: !isField });
+					let val = r.vals[0];
+					if (!val) {
+						// an expression: evaluated at the drawn points, each in its own cell
+						const v = r.at!.cell.length ? await read(r.at!) : null;
+						if (v && (v.error || !v.values)) { info.push(`${key}: ${v.error ?? 'no values'}`); break; }
+						val = Float32Array.from(v?.values ?? []);
+					}
+					cutsOut.push({ pos: r.pos, index: r.index, val: same ? val : val.map(shift), disp: r.disp });
 				} else {
-					const levels = levelsOf(it as unknown as Record<string, unknown>, same && cb0 ? cb0 : { min: lo, max: hi }, same ? valueScale : displayScale(own || undefined), si);
-					jobs.push(s.post.call<'cut'>({ type: 'iso', nodal, levels, disp: dsp, on }));
+					const levels = levelsOf(it as unknown as Record<string, unknown>, same && cb0 ? cb0 : { min: lo, max: hi }, same ? valueScale : displayScale(unit || undefined), si), r = await s.post.call<'cut'>({ type: 'iso', field: own!, levels, r: R, disp: dsp, on });
+					cutsOut.push({ pos: r.pos, index: r.index, val: same ? r.vals[0]! : r.vals[0]!.map(shift), disp: r.disp });
 				}
-				for (const r of await Promise.all(jobs)) cutsOut.push({ pos: r.pos, val: same ? r.val : r.val.map(shift), disp: r.disp });
 			}
 			if (t === cTok && s.mesh === m) { gCuts = cutsOut; gArrows = arrows; gInfo = info; }
 		})().catch((e: unknown) => { if (t === cTok) gErr = e instanceof Error ? e.message : String(e); });
@@ -1564,16 +1611,18 @@
 	const arrErr = $derived(arrBuilt && 'error' in arrBuilt ? `Array not drawn: ${arrBuilt.error}` : '');
 
 	// ---------------------------------------------------------------- the complex solution behind the plot (gfx/wave.ts)
-	const wv = $derived.by((): Wave | null => (!field || !sol || mode !== 'results' || !drawable ? null : pair && !g2 ? waveOfPair(pair, part, field.components > 1 ? comp : 0) : g2 && !gRef ? null : waveOf(sol.fields, field, field.components > 1 ? comp : 0, eigen || linearLoad)));
+	const wv = $derived.by((): Wave | null => (!field || !sol || mode !== 'results' || !drawable ? null : pair && !g2 ? waveOfPair(pair, part, field.components > 1 ? comp : 0) : g2 && !gRef ? waveOfLength(String(gBase?.expr ?? ''), sol.fields, field.step ?? step, eigen, sol.steps?.values.length ?? 0) : waveOf(sol.fields, field, field.components > 1 ? comp : 0, eigen || linearLoad)));
+	/** stored values (SI) to drawn ones: those of an expression come in its unit, the vector behind it does not */
+	const waveA = $derived(ownDisp.a * (g2 && !gRef && gNodal && !alt ? valueScale.a : 1));
 	/** the instant that is drawn, while an animation is open */
 	const live = $derived.by(() => (animOn && animKind?.id === 'harmonic' ? { phase } : animOn && animKind?.id === 'load' ? { load: (1 - Math.cos(phase)) / 2 } : null));
 	/** still value of the part Re(u e^(j phi)) chosen by hand */
 	const hold = $derived(live ?? (part === 'inst' && pair && !g2 ? { phase } : null));
 	const waveOn = $derived(!!wv && (!!live || (!!cells?.phased && isComplex(wv))));
-	const wkey = $derived(waveOn && wv && m2 ? `${m2.nT}:${sol?.run.startedAt}:${s.datasetKey}:${wv.parts.map((p) => `${keyOf(p.re)}.${p.k}`).join(',')}:${wv.parts[0]!.re.step ?? 0}:${lv}:${ownDisp.a}:${rawField}` : '');
+	const wkey = $derived(waveOn && wv && m2 ? `${m2.nT}:${sol?.run.startedAt}:${s.datasetKey}:${wv.parts.map((p) => `${keyOf(p.re)}.${p.k}`).join(',')}:${wv.parts[0]!.re.step ?? 0}:${lv}:${waveA}:${rawField}` : '');
 	let wlat = $state.raw<{ key: string; re: Float32Array; im: Float32Array | null; nc: number; peaks: Map<string, number> } | null>(null);
 	$effect(() => {
-		const w = wv, m = m2, key = wkey, r = lv, a = ownDisp.a, sm = !rawField;
+		const w = wv, m = m2, key = wkey, r = lv, a = waveA, sm = !rawField;
 		if (!key || !w || !m || wlat?.key === key) return;
 		const one = (f: FieldData, k: number) => s.post.call<'lattice'>({ type: 'lattice', field: postField(f), comp: k, r, a, b: 0, psi: false, rule: 'full', focus: null, smooth: sm && f.space === 'DG0' }).then((x) => x.values);
 		void Promise.all(w.parts.map((p) => Promise.all([one(p.re, p.k), p.im ? one(p.im, p.k) : null]))).then((x) => {
@@ -1649,7 +1698,7 @@
 		const v = await Promise.all(w.parts.flatMap((p) => [one(p.re, p.k), p.im ? one(p.im, p.k) : 0])), re = v.filter((_, i) => i % 2 === 0), im = v.filter((_, i) => i % 2 === 1);
 		if (re.some((q) => q === null) || im.some((q) => q === null)) return null;
 		const as = drawnAs(w, hold), out = waveValue(re as number[], im as number[], as.mode, as.cs, c ?? undefined);
-		return as.mode === 'arg' ? out : disp.a * out;
+		return as.mode === 'arg' ? out : waveA * out;
 	}
 
 	// ---------------------------------------------------------------- animation: what can run, and sequences of solutions
@@ -2007,7 +2056,7 @@
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale && !strokes ? arrowsShown : null} {guides}
 				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={shownBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
 	{:else if is3d && Canvas3D && shown3d}
-		<Canvas3D toolbar={lay?.stacked ? 0 : head} {padTop} surface={shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
+		<Canvas3D toolbar={lay?.stacked ? 0 : head} {padTop} surface={surface3 ?? shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
 			showSurface={mode !== 'results' || ((!g3 || !!gv?.surface || !gBase) && (!(sliceOn || (isoOn && !isoNo)) || clipOn))} {deform} clip={clip3} cuts={gCuts.length ? [...gCuts, ...cuts] : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
 	{:else}
 		<div class="empty dim">{s.status === 'meshing' ? 'Meshing...' : s.status === 'error' ? 'No mesh: see Messages' : 'No mesh yet'}</div>
