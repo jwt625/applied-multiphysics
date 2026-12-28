@@ -28,7 +28,7 @@ async function solvePoint(tSlabUm: number): Promise<{ base: Record<string, unkno
 
 test('sweep evaluation items: per-point values equal the evaluation table cells; curve over the swept param', async () => {
 	const a = await solvePoint(0.1), b = await solvePoint(0.4);
-	assert.deepEqual(runStudies(a.base, 'sweep_t'), ['sweep_t', 'modes']);
+	assert.deepEqual(runStudies(a.base, 'sweep_t'), ['sweep_t', 'each_point']);
 	const groups = evalGroups(a.base);
 	assert.deepEqual(groups, [{ id: 'ev_sweep_t', label: 'ev_sweep_t' }]);
 	const evals: Array<Record<string, SweepEval>> = [];

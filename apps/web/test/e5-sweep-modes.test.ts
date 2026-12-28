@@ -20,7 +20,7 @@ const ok = <T extends { ok: boolean }>(r: T): Extract<T, { ok: true }> => { asse
 test('sweep: the existing parametric study reads back as the editor model', async () => {
 	const log = await createOpLog(sim('si-rib-waveguide'));
 	const d = sweepDefOf(log.data, 'sweep_t')!;
-	assert.deepEqual(d, { id: 'sweep_t', study: 'modes', axes: [{ param: 't_slab', mode: 'values', values: ['0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7'], start: '', stop: '', n: 2, unit: 'um' }] });
+	assert.deepEqual(d, { id: 'sweep_t', study: 'each_point', axes: [{ param: 't_slab', mode: 'values', values: ['0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7'], start: '', stop: '', n: 2, unit: 'um' }] });
 	assert.equal(sweepCount(d), 7);
 	assert.equal(sweepDefOf(log.data, 'modes'), null);
 	// unchanged model -> empty patch
