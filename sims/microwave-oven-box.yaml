@@ -1,0 +1,86 @@
+# Empty metal box of the size of a microwave oven: the 25 standing waves nearest to 2.4 GHz. Size and search are the author's own choice.
+# The exact frequencies of a box are c/2 sqrt((m/a)^2 + (n/a)^2 + (p/H)^2) with whole numbers m, n, p, at most one of them 0; with none of them 0 there are two waves.
+# Mesh (own runs 2026-12-28): all 25 frequencies are too high, by 0.03 to 0.16 % with the cells of this file. One eighth of the box, solved for each of the
+# eight symmetries, gives 0.007 to 0.037 % with cells of 18 mm and 0.002 to 0.010 % with 14 mm.
+schema: amp-spec/0
+id: microwave-oven-box
+title: Standing waves in a microwave oven
+description: "An empty metal box of 13 x 13 x 9 inches, the size of a microwave oven. It holds 115 standing waves below 2.5 GHz; the 25 nearest to 2.4 GHz lie between 2.33 and 2.45 GHz, close to the 2.45 GHz of the oven. Each has its own pattern of hot and cold spots, a few centimetres apart. The base is square, so most waves share their frequency with a partner turned by 90 degrees."
+params:
+  a: {value: 330.2, unit: mm, description: "width and depth of the box, 13 inches"}
+  H: {value: 228.6, unit: mm, description: "height of the box, 9 inches"}
+  f_s: {value: 2.4, unit: GHz, description: "the waves nearest to this frequency are searched"}
+  h: {value: 30, unit: mm, description: "cell size"}
+geometry:
+  dim: 3
+  features:
+    - {id: box, type: box, settings: {size: [a, a, H], center: [a/2, a/2, H/2]}}
+materials:
+  - {id: air, label: "Vacuum", override: {eps_r: 1, mu_r: 1}, select: ['dom:box']}
+physics:
+  - id: w
+    type: emw
+    select: ['dom:box']
+    bcs:
+      - {id: metal, type: pec, label: "Metal walls", select: ['bnd:box.xmin', 'bnd:box.xmax', 'bnd:box.ymin', 'bnd:box.ymax', 'bnd:box.zmin', 'bnd:box.zmax']}
+mesh: {size: {hmax: h}}
+studies:
+  - {id: modes, type: eigen, physics: [w], settings: {nModes: 25, shift: f_s}}
+views:
+  geometry: {camera: {from: [1, -1.6, 0.9]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+  evaluations:
+    - id: ev_f
+      data: sol
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: w.f_0, unit: GHz, label: "lowest of the 25; exact 2.33007 GHz"}
+        - {id: f_9, type: global, expr: w.f_9, unit: GHz, label: "tenth; exact 2.39256 GHz"}
+        - {id: f_15, type: global, expr: w.f_15, unit: GHz, label: "16th; exact 2.41689 GHz"}
+        - {id: f_24, type: global, expr: w.f_24, unit: GHz, label: "highest of the 25; exact 2.44463 GHz"}
+  tables:
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: high
+      type: plot3d
+      label: "Electric field of the 24th wave"
+      data: sol
+      steps: 23
+      items:
+        - {id: high_z, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 18 V/m}, normal: z, at: ["0.18*H"]}
+        - {id: high_y, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 18 V/m}, normal: y, at: ["0.82*a"]}
+        - {id: high_x, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 18 V/m}, normal: x, at: ["0.18*a"]}
+    - id: mid
+      type: plot3d
+      label: "Electric field of the 16th wave"
+      data: sol
+      steps: 15
+      items:
+        - {id: mid_z, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 18 V/m}, normal: z, at: ["0.18*H"]}
+        - {id: mid_y, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 18 V/m}, normal: y, at: ["0.82*a"]}
+        - {id: mid_x, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 18 V/m}, normal: x, at: ["0.18*a"]}
+    - id: low
+      type: plot3d
+      label: "Electric field of the first wave"
+      data: sol
+      steps: 0
+      items:
+        - {id: low_z, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 18 V/m}, normal: z, at: ["0.18*H"]}
+        - {id: low_y, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 18 V/m}, normal: y, at: ["0.82*a"]}
+        - {id: low_x, type: slice, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m, range: {rule: manual, min: 0 V/m, max: 18 V/m}, normal: x, at: ["0.18*a"]}
+provenance:
+  values:
+    params.a: {basis: user, date: 2026-12-28, note: "design value of the author, 13 inches"}
+    params.H: {basis: user, date: 2026-12-28, note: "design value of the author, 9 inches"}
+    params.f_s: {basis: user, date: 2026-12-28, note: "search value of the author, near the frequency of a microwave oven"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.air.override.eps_r: {basis: user, date: 2026-12-28, note: "empty box: vacuum"}
+    materials.air.override.mu_r: {basis: user, date: 2026-12-28, note: "empty box: vacuum"}
+    studies.modes.settings.nModes: {basis: user, date: 2026-12-28, note: "enough to fill the band around 2.4 GHz"}
+assumptions:
+  - {text: "Empty box with closed walls that have no loss: no food, no turntable, no opening for the wave that feeds it", paths: [physics.w]}
+  - {text: "The strength of a standing wave is arbitrary; only its pattern and frequency have a meaning", paths: [results.plots]}
+  - {text: "Two waves of equal frequency can be mixed in any way; the pictures show the mixture that the mesh picks", paths: [studies]}
+missing: []

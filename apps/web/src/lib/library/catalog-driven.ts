@@ -7,6 +7,15 @@
 import type { CatalogEntry } from './catalog';
 
 export const CATALOG_DRIVEN: CatalogEntry[] = [
+	{ id: 'loop-gap-resonator', title: 'Loop-gap resonator', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'four cell sizes at the slot; no evaluation case' },
+		tags: ['microwave', 'loop-gap', 'split ring', 'resonator', 'eigenfrequency', 'spin resonance', 'author model inputs'] },
+	{ id: 'coax-cavity-rod', title: 'Coaxial cavity tuned by a dielectric rod', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'without the rod against the section through the axis in two dimensions; four meshes; two heights of the bore; no evaluation case' },
+		tags: ['microwave', 'coaxial', 'quarter-wave cavity', 'resonator', 'eigenfrequency', 'dielectric tuning', 'author model inputs'] },
+	{ id: 'microwave-oven-box', title: 'Standing waves in a microwave oven', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: '25 frequencies against the formula of a box; three meshes of the whole box and three of its eight symmetries; no evaluation case' },
+		tags: ['microwave', 'cavity', 'resonator', 'eigenfrequency', '2.45 GHz', 'degenerate modes', 'author model inputs'] },
 	{ id: 'flat-guide-round-tube', title: 'Flat microwave guide crossed by a round tube', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'power balance; decay of the field along the tube against the cut-off of its waves; four meshes with small cells at the rims; no evaluation case' },
 		tags: ['microwave', 'waveguide', 'rectangular waveguide', 'circular waveguide', 'cut-off', 'S-parameters', 'cross junction', 'author model inputs'] },
