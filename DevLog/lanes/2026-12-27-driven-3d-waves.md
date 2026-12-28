@@ -50,6 +50,14 @@ Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E .
   - S for a stated impedance: converted from the waves of the line with its own impedance V^2 / (2 P) at each frequency. This is exact for lossy and dispersive lines; ending the port with the stated impedance would excite other modes at a face that is not the end of the real line. Coaxial line with eps 2.2 and loss tangent 0.1 at 50 ohm against line theory: below 1e-3 in S11 and S21. Boxed microstrip (eps 9.8) at 0.05 GHz: 47.8, 48.0, 48.2 ohm with finer cells, static finite differences 48.0 on their finest grid and 48.5 extrapolated.
   - Matched layer around a vertical cylinder: a short dipole has the radiation resistance of the box layer within 0.2 %, directivity 1.51 in both.
   - Said before or instead of a run: library materials without a permittivity at the frequency, cells far below the wavelength (phase error 0.4 at k h = 7e-7), lumped ports that end in the air, fillings below zero.
+- 2026-12-27 16:57 PST: models finished and checked again after the merge of main.
+  - Matched layer: one cell across is not enough. S off by 0.03 to 0.05 and the far-field power off by 7 % (slot antenna, two cells against one); a run with such a layer now warns. The design reflection stays 1e-6: 1e-4 is better for thin layers but fails the Mie test (3.3e-3 against the limit 2e-3).
+  - Fault found in the workbench: a sweep over a parameter written as `{value: 3 GHz}` failed ("expected a quantity in Hz, got 1"). Repaired; driven 3D waves are swept one point at a time, so the memory stays that of one solve.
+  - Check of a model: hint when a difference uses up a part of a layer sketch.
+  - Mesh errors, each direction and each metal edge refined alone. Launcher, 75 GHz: -16.63 dB published, -16.53 dB finest. Microstrip pair: 0.002 to 0.003 in abs(S) measured, 0.005 stated. Dipole: at most 0.7 ohm.
+  - Browser, one frequency: dipole 7 s and 1.1 GB, launcher 16 s and 1.05 GB, microstrip pair 14 s and 1.04 GB.
+  - Complete suite: 1478 tests, one failure (the Mie test above, from the change of the design reflection, taken back; passes). Not repeated as a whole after that. Daily regression 11 of 11 the same, both cavity models the same bytes.
+- 2026-12-27 17:12 PST: frozen comparison runs of the launcher and the microstrip pair are complete. Finest against first mesh: launcher 60 to 110 GHz at most 0.007 dB in the transmission and 0.063 dB in the reflection; microstrip pair 0.008 dB and 0.06 dB up to 95 GHz, 0.12 dB in the transmission at 110 GHz, where it is -6.7 dB.
 
 ## Proposal: one map of the nodes of a layer stack (horn, car body, ball). Not built, waits for an answer
 Need: walls that are neither vertical nor horizontal. A horn opens along its axis, a car body is made of tilted flat plates, a ball around an antenna saves cells against a box.
