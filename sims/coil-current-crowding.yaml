@@ -56,12 +56,13 @@ mesh:
     - select: ['bnd:w11.edge', 'bnd:w12.edge', 'bnd:w13.edge', 'bnd:w14.edge', 'bnd:w15.edge', 'bnd:w21.edge', 'bnd:w22.edge', 'bnd:w23.edge', 'bnd:w24.edge', 'bnd:w25.edge']
       h: hs
 studies:
-  - {id: std, type: frequency, physics: [mf], settings: {values: [f]}}
+  - {id: std, type: frequency, label: "one frequency", physics: [mf], settings: {values: [f]}}
+  - {id: each_f, type: frequency, label: "step of the sweep", physics: [mf], settings: {values: [f]}}
   - id: spectrum
     type: parametric
     physics: [mf]
     settings:
-      study: std
+      study: each_f
       sweep:
         - {param: f, values: [0.1 kHz, 0.3 kHz, 1 kHz, 3 kHz, 10 kHz, 30 kHz, 100 kHz, 300 kHz, 1000 kHz]}
 results:

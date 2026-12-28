@@ -205,18 +205,25 @@ const scrolled = (p: Page, n: number) => p.waitForFunction((k) => ((window as un
 const closePage = async (p: Page) => { try { await p.context().close(); } catch { /* already closed */ } };
 
 /** A model that opens on a line plot has no graphics canvas on screen: the curve pixels of the largest visible line plot
- *  instead (curves are coloured, axes and text are grey). No plot or no curve is an error. */
+ *  instead (curves are coloured, axes and text are grey), or the cells of a colour map. No plot, no curve or an empty map is an error. */
 async function lineStats(page: Page): Promise<{ w: number; h: number; fracNonBg: number; lumStd: number; colours: number; curvePixels: number } | { error: string }> {
 	const r = await page.evaluate(() => {
 		let best: HTMLCanvasElement | null = null, area = 0;
 		for (const c of document.querySelectorAll<HTMLCanvasElement>('.g1 .p1 canvas')) { const r = c.getBoundingClientRect(); if (r.width * r.height > area && getComputedStyle(c).visibility !== 'hidden') { area = r.width * r.height; best = c; } }
-		if (!best || area < 4) return null;
+		if (!best || area < 4) {
+			// a colour map of two swept values (results/SweepMap.svelte) is an SVG of cells
+			const svg = document.querySelector<SVGSVGElement>('.g1 .p1 .sm svg'), b = svg?.getBoundingClientRect();
+			if (!svg || !b || b.width * b.height < 4) return null;
+			const fills = [...svg.querySelectorAll('rect[data-tip]')].map((c) => c.getAttribute('fill')).filter((f) => f && f !== 'transparent');
+			return { w: Math.round(b.width), h: Math.round(b.height), n: fills.length, colours: new Set(fills).size };
+		}
 		const w = best.width, h = best.height, d = best.getContext('2d')!.getImageData(0, 0, w, h).data;
 		let n = 0;
 		for (let i = 0; i < d.length; i += 4) if (d[i + 3]! > 100 && Math.max(d[i]!, d[i + 1]!, d[i + 2]!) - Math.min(d[i]!, d[i + 1]!, d[i + 2]!) > 60) n++;
 		return { w, h, n };
 	});
 	if (!r) return { error: 'no graphics canvas and no line plot' };
+	if ('colours' in r) return r.n >= 4 && r.colours! >= 3 ? { w: r.w, h: r.h, fracNonBg: 1, lumStd: 0, colours: r.colours!, curvePixels: r.n } : { error: `colour map without values (${r.n} cells, ${r.colours} colours)` };
 	// a curve is at least as many pixels long as a tenth of the plot width
 	if (r.n < r.w / 10) return { error: `line plot without a curve (${r.n} curve pixels)` };
 	return { w: r.w, h: r.h, fracNonBg: r.n / (r.w * r.h), lumStd: 0, colours: 0, curvePixels: r.n };

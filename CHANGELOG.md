@@ -7,10 +7,16 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - New model: aluminium strips on sapphire that a force pushes up and down in turn, with the motion from 4.5 to 6 GHz and the two waves that the strips hold at the surface.
 - New model: a lithium niobate plate on two thin tethers that one microwatt warms by 37 K, in steady state and after a heat pulse.
+- The six new models that were rebuilt from earlier calculations (chaotic billiard, two unlike silicon guides, crossed guides, coaxial feed, slanted guide end, three wires) are rated against another solver, quantity by quantity.
+- New model: section of three parallel wires in a metal tube at 1 THz, with the three waves on the wires and seven waves of the tube.
+- New model: the slanted, coated end of an optical guide, with the light that comes back against the thickness of the coating.
+- New model: a flat microwave guide crossed by a round tube in which waves of this frequency cannot travel; the crossing still returns 45 % of the power.
+- New model: a coaxial line that feeds a flat round guide through a pin with two steps, with the power sent back from 90 to 110 GHz.
 - New model: a chaotic microwave billiard, a flat metal box in the shape of a triangle with a round cut. Its 300 lowest modes keep apart from each other as the levels of random matrices do.
 - New model: two silicon guides of different width that exchange light at one width of the narrow one, with the index and the share of the power over the width.
 - New plot "Mode Spacings": histogram of the distances between neighbouring frequencies of an eigen study, next to the curves for independent levels and for random matrices.
 - Searches for more than 100 modes take less time.
+- Fixed: the first picture of the coil with current crowding is named "100 kHz" and now shows 100 kHz; it showed 1000 kHz, the last point of the sweep.
 
 ## 0.2.17 - 2026-12-28
 
