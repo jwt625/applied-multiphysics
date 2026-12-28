@@ -110,24 +110,28 @@ results:
       steps: [1]
       items:
         - {id: us_bend_edge, type: volume, expr: 'sqrt(edge.u.x^2 + edge.u.y^2 + edge.u.z^2)', unit: nm}
+        - {id: us_bend_edge_def, type: deformation, expr: edge.u, scale: auto}
     - id: u_bend_flat
       type: plot3d
       data: sol_bend_flat
       steps: [1]
       items:
         - {id: us_bend_flat, type: volume, expr: 'sqrt(flat.u.x^2 + flat.u.y^2 + flat.u.z^2)', unit: nm}
+        - {id: us_bend_flat_def, type: deformation, expr: flat.u, scale: auto}
     - id: u_twist_odd
       type: plot3d
       data: sol_twist_odd
       steps: [0]
       items:
         - {id: us_twist_odd, type: volume, expr: 'sqrt(odd.u.x^2 + odd.u.y^2 + odd.u.z^2)', unit: nm}
+        - {id: us_twist_odd_def, type: deformation, expr: odd.u, scale: auto}
     - id: u_twist_even
       type: plot3d
       data: sol_twist_even
       steps: [1]
       items:
         - {id: us_twist_even, type: volume, expr: 'sqrt(even.u.x^2 + even.u.y^2 + even.u.z^2)', unit: nm}
+        - {id: us_twist_even_def, type: deformation, expr: even.u, scale: auto}
 provenance:
   values:
     params.L: {basis: measured, source: 'Spinner 1960, Tables 1 and 2; Tefft 1961, Table 1 (thickness over length)', date: '2026-12-26'}
