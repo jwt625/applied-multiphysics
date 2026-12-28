@@ -33,6 +33,12 @@ const layerSchema = z.strictObject({
   sketch: z.array(nodeId),
   nz: z.number().int().min(1).max(100000).optional(),
   dz: quantity('m', POS).optional(),
+  slopes: z.array(z.strictObject({
+    of: nodeId.meta({ description: 'The part of this layer whose walls lean: a 2D feature of the sketch' }),
+    angle: quantity('1').meta({ description: 'Angle of the walls from the vertical, for example 15 deg; the part grows away from the plane where the sketch is drawn, with a negative angle it shrinks' }),
+    walls: z.array(z.string()).min(1).optional().meta({ description: 'Walls of the part that lean, as boundaries of the sketch; default all of them' }),
+  })).min(1).optional().meta({ description: 'Walls that lean, as etching leaves them; without it every wall is upright' }),
+  drawn: z.enum(['top', 'bottom']).optional().meta({ description: 'Side of the layer at which the sketch is the outline, for layers with leaning walls; default top' }),
 });
 /** extrude check: every sketch id names an earlier 2D feature; layer ids unique, not reserved */
 function checkExtrude(n: Record<string, unknown>, ctx: { spec: Record<string, unknown> }): CheckIssue[] {
@@ -190,7 +196,7 @@ function sketchFeatures(features: FeatureNodeLike[], ids: readonly string[], who
 
 /** extrude node -> Stack: each layer's sketch = the listed 2D features and their transitive inputs, in spec order. */
 export function stackFromSpec(features: FeatureNodeLike[], ext: FeatureNodeLike, R: Resolver): Stack {
-    const set = (ext.settings ?? {}) as { z0?: unknown; layers: Array<{ id?: string; z0?: unknown; thickness: unknown; sketch: string[]; nz?: number; dz?: unknown }> };
+    const set = (ext.settings ?? {}) as { z0?: unknown; layers: Array<{ id?: string; z0?: unknown; thickness: unknown; sketch: string[]; nz?: number; dz?: unknown; slopes?: Array<{ of: string; angle: unknown; walls?: string[] }>; drawn?: 'top' | 'bottom' }> };
   const layers = set.layers.map((L) => {
     const sk = sketchFeatures(features, L.sketch, `extrude ${ext.id}`, R);
     const out: Parameters<typeof buildStack>[0]['layers'][number] = { ...FRESH, thickness: R.q(L.thickness), features: sk };
@@ -198,6 +204,8 @@ export function stackFromSpec(features: FeatureNodeLike[], ext: FeatureNodeLike,
     if (L.z0 !== undefined) out.z0 = R.q(L.z0);
     if (L.nz !== undefined) out.nz = L.nz;
     if (L.dz !== undefined) out.dz = R.q(L.dz);
+    if (L.slopes) out.slopes = L.slopes.map((s) => ({ ...FRESH, of: s.of, angle: R.q(s.angle), ...(s.walls ? { walls: s.walls } : {}) }));
+    if (L.drawn !== undefined) out.drawn = L.drawn;
     return out;
   });
   return buildStack({ id: ext.id, z0: set.z0 !== undefined ? R.q(set.z0) : 0, layers });
