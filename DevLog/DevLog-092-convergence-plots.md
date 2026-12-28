@@ -209,6 +209,9 @@ CI (2026-12-28 00:10): the browser job was cancelled at its 2 min limit twice, `
 
 Live check of 0.2.11 (2026-12-28 00:13, by the coordinator): microstrip-pair-to-wr10, study spectrum: convergence in front at 4.6 s, S parameters at 16.3 s, 3 of 8 points at 45 s. The local build had its first S parameters at 11.6 s.
 
+### A line plot opened before the first Compute (2026-12-28 00:33)
+Found with package-moisture-warpage, study soak, plot uptake: after the solve the field was in view. The rule for a plot that waits for its study held only from the second solve on, and the choice of a 2D plot always brought the 2D view. Now a plot that was opened before anything was solved stays when the run answers for it (`plotStays`), and an open line plot of the solved study stays (`plotReads`). A sweep curve still gives way to the field when only one of its points is solved again. Rules in state/study-results.ts, tested in test/unsolved-study.test.ts.
+
 ## 10. Mode searches (2026-12-28 00:55)
 The owner: "eigen mode solver does not generate convergence plot?" Built during the night without questions; the choices and their reasons:
 

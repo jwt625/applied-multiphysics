@@ -23,6 +23,8 @@ export interface ViewState {
 	step?: number;
 	/** phase of Re(u e^(j phi)), rad */
 	phase?: number;
+	/** animation that starts with the first solution: its kind (Graphics.svelte `kinds`) */
+	anim?: string;
 	cm?: ColormapName | 'auto';
 	reverse?: boolean;
 	rule?: 'full' | 'robust';
@@ -36,6 +38,8 @@ export interface ViewState {
 const MODES: GfxMode[] = ['geometry', 'mesh', 'results'];
 /** id of a plot group */
 const PLOT = /^[A-Za-z_][\w-]{0,63}$/;
+/** kind of an animation: a word, or `sweep:` and a parameter */
+const ANIM = /^[a-z]+(:[A-Za-z_]\w{0,63})?$/;
 const AXES: AxesMode[] = ['axes', 'scale', 'none'];
 /** a finite number written plainly (1e999 = Infinity and NaN are rejected) */
 const num = (s: string): number | null => {
@@ -73,6 +77,7 @@ export function encodeView(v: ViewState): string {
 	if (v.comp !== undefined && Number.isInteger(v.comp)) put('c', v.comp);
 	if (v.step !== undefined && Number.isInteger(v.step) && v.step >= 0) put('s', v.step);
 	if (v.phase !== undefined && Number.isFinite(v.phase)) put('ph', g6(v.phase));
+	if (v.anim && ANIM.test(v.anim)) put('an', v.anim);
 	put('cm', v.cm);
 	put('rv', v.reverse);
 	put('r', v.rule);
@@ -101,6 +106,7 @@ export function decodeView(code: string): ViewState {
 			case 'c': if (n !== null && Number.isInteger(n) && n >= -1 && n <= COMP_MAX) v.comp = n; break;
 			case 's': if (n !== null && Number.isInteger(n) && n >= 0) v.step = n; break;
 			case 'ph': if (n !== null) v.phase = n; break;
+			case 'an': if (ANIM.test(x)) v.anim = x; break;
 			case 'cm': if (x === 'auto' || (COLORMAPS as string[]).includes(x)) v.cm = x as ColormapName | 'auto'; break;
 			case 'rv': if (x === '0' || x === '1') v.reverse = x === '1'; break;
 			case 'r': if (x === 'full' || x === 'robust') v.rule = x; break;

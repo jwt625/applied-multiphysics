@@ -28,8 +28,8 @@ const integral = (c: Case, expr: string, over: string[]): number => { const v = 
 test('a mirrored quarter of a plate is the half plate: displacement, stress, integral, drawn shape', async () => {
   const make = (half: boolean): Spec => {
     const s = base('kirsch-plate');
-    s.params = { W: { value: 40, unit: 'mm' }, D: { value: 10, unit: 'mm' }, sigma_inf: s.params.sigma_inf }; s.mesh = { size: { hmax: 'W/40' }, refine: [{ select: ['bnd:hole.edge'], h: 'D/40' }] };
-    if (half) { s.geometry.features[0].settings = { size: ['W/2', 'W'], center: ['W/4', '0 mm'] }; const b = s.physics[0].bcs; b[1] = { id: 'pin', type: 'displacement', select: ['pnt:quarter.p0'], settings: { uy: '0 mm' } }; b[3].select = ['bnd:quarter.top', 'bnd:quarter.bottom', 'bnd:hole.edge']; }
+    s.params = { W: { value: 40, unit: 'mm' }, D: { value: 10, unit: 'mm' }, sigma_inf: s.params.sigma_inf, load_ratio: s.params.load_ratio, q_hole: s.params.q_hole }; s.mesh = { size: { hmax: 'W/40' }, refine: [{ select: ['bnd:hole.edge'], h: 'D/40' }] };
+    if (half) { s.geometry.features[0].settings = { size: ['W/2', 'W'], center: ['W/4', '0 mm'] }; const b = s.physics[0].bcs; b[1] = { id: 'pin', type: 'displacement', select: ['pnt:quarter.p0'], settings: { uy: '0 mm' } }; b[3].select = ['bnd:quarter.bottom', 'bnd:hole.edge']; }
     return s;
   };
   const Q = await solve(make(false), 'std1', { type: 'mirror', planes: [{ normal: [0, 1] }] }), H = await solve(make(true), 'std1', null);

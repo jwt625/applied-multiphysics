@@ -21,7 +21,10 @@ export interface CouplingImpl {
   /** sequential: map the upstream solution to an input of the downstream run context */
   map?(a: { up: Solution; upId: string; down: RunContext; node: CouplingNode }): CoupledInput;
   /** monolithic: solve both physics as one system; fields should carry `physics` tags (untagged ones get node.from) */
-  run?(a: { ctx: Record<string, RunContext>; node: CouplingNode }): Promise<Solution>;
+  run?(a: { ctx: Record<string, RunContext>; node: CouplingNode; /** progress of a step that belongs to the coupling itself */ progress?: RunContext['progress'] }): Promise<Solution>;
+  /** monolithic, solved one part after the other: the parts in their order, in plain words. `of`: whose progress messages
+   *  belong to it; `keys`: its entries of the settings of the coupling. Without it the coupling is one step */
+  steps?: ReadonlyArray<{ label: string; of: 'from' | 'to' | 'coupling'; keys: readonly string[] }>;
   /** readiness reasons of the coupling itself, for the study when one is given (monolithic groups: replaces the single-module readiness of its physics) */
   readiness?(spec: Spec, node: CouplingNode, study?: StudyNode): string[];
 }
