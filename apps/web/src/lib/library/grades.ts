@@ -4,12 +4,14 @@
 // the numbers (./accuracy.ts); nothing of them is stored.
 //
 // Values that count for the model: those with a limit set beforehand; if it has none, its informational values. The
-// others are not left out silently: `info` holds their levels, and the hover card states them.
+// others are not left out silently: `info` holds their levels, and the hover card states them. Comparisons with another
+// solver whose values are not published (./solver-levels.ts) come with a ready level; they count beside the others.
 import { fmt } from '../gfx/ticks.ts';
 import { unitLabel } from '../gfx/units.ts';
-import { countLevels, errorOf, isBelowUncertainty, isTemperature, LEVELS, levelOf, totalOf, type Counts, type Level, type Pair } from './accuracy.ts';
+import { countLevels, errorOf, isBelowUncertainty, isTemperature, LEVELS, levelOf, noCounts, totalOf, type Counts, type Level, type Pair } from './accuracy.ts';
 import { comparedOf, kindOf, shownRow, type ComparedRow } from './compared.ts';
 import { isAssumed, isVariation, notBlind, pointsOf, rowsOf, shown, type MeasuredRecord, type MeasuredTarget } from '../measured/record.ts';
+import { solverCounts } from './solver-levels.ts';
 import TEMPERATURES from './temperatures.json' with { type: 'json' };
 
 const BASES = TEMPERATURES as Record<string, { K: number; what: string }>;
@@ -29,7 +31,7 @@ export interface Grade {
 	counts: boolean;
 }
 /** Outcome for one model: the values that count, the levels of the others, and the values furthest off. */
-export interface Grades { /** the counted values have a limit */ limited: boolean; counts: Counts; info: Counts; /** largest error of the counted values */ max: number; /** worst first, at most `KEEP` */ worst: Grade[]; /** values without a level because of their uncertainty: how many, and why; absent without any */ small?: string }
+export interface Grades { /** the counted values have a limit */ limited: boolean; counts: Counts; info: Counts; /** largest error of the counted values */ max: number; /** worst first, at most `KEEP` */ worst: Grade[]; /** part of `counts` that has a level only, no published value (./solver-levels.ts) */ unpublished?: Counts; /** the same part of `info`; the card lists these one by one */ unpublishedInfo?: Counts; /** values without a level because of their uncertainty: how many, and why; absent without any */ small?: string }
 export const KEEP = 6;
 
 const BY: Readonly<Record<string, string>> = { measured: 'measured', simulated_by_authors: 'published simulation', computed: 'calculated', paper_measured: 'measured', paper_sim: 'published simulation', closed_form: 'formula', benchmark: 'benchmark', solver_ref: 'another solver' };
@@ -92,11 +94,11 @@ export function collect(all: readonly Grade[]): Grades | null {
 	const worst = [...counted].sort((a, b) => size(b) - size(a));
 	return { limited, counts: countLevels(counted.map((g) => g.level)), info: countLevels(rest.map((g) => g.level)), max: size(worst[0]!), worst: worst.slice(0, KEEP) };
 }
+const add = (x: Counts, y: Counts): Counts => ({ l3: x.l3 + y.l3, l2: x.l2 + y.l2, l1: x.l1 + y.l1, off: x.off + y.off });
 /** Two sources of one model: values without a limit do not count beside values with one. */
 export function merge(a: Grades | null, b: Grades | null): Grades | null {
 	if (!a || !b) return a ?? b;
 	const small = [a.small, b.small].filter(Boolean).join('. ');
-	const add = (x: Counts, y: Counts): Counts => ({ l3: x.l3 + y.l3, l2: x.l2 + y.l2, l1: x.l1 + y.l1, off: x.off + y.off });
 	if (a.limited !== b.limited) { const [x, y] = a.limited ? [a, b] : [b, a]; return { ...x, info: add(x.info, add(y.counts, y.info)), ...(small ? { small } : {}) }; }
 	return { limited: a.limited, counts: add(a.counts, b.counts), info: add(a.info, b.info), max: Math.max(a.max, b.max), worst: [...a.worst, ...b.worst].sort((x, y) => size(y) - size(x)).slice(0, KEEP), ...(small ? { small } : {}) };
 }
@@ -113,6 +115,13 @@ export function gradesOfCompared(sim: string): Grade[] {
 		else if (size(g) > size(kept[i]!.g)) kept[i] = { r, g };
 	}
 	return kept.map((k) => k.g);
+}
+/** The model as it opens against published values, formulas and other solvers; null without any level. */
+export function gradesOf(sim: string): Grades | null {
+	const g = collect(gradesOfCompared(sim)), s = solverCounts(sim);
+	if (!s) return g;
+	const base = g ?? { limited: false, counts: noCounts(), info: noCounts(), max: 0, worst: [] };
+	return { ...base, counts: add(base.counts, s.counts), info: add(base.info, s.info), unpublished: s.counts, unpublishedInfo: s.info };
 }
 /** A fresh value of a stored comparison that falls into another level than the stored one: what moved; null if none did.
  *  For the browser smoke and `scripts/compared-models.ts --levels`, after a change of the engine. */
@@ -134,18 +143,19 @@ export function gradeRecords(records: readonly MeasuredRecord[]): Record<string,
 }
 
 // -------------------------------------------------------------------------------------------------------------- texts
-/** "0.1 % ×2": one small tag per level that has a value; the last one states the largest error. */
+/** "0.1 % ×2": one small tag per level that has a value; the last one states the largest error, unless it belongs to a
+ *  comparison whose values are not published. */
 export interface LevelTag { kind: Level; text: string; tip: string }
-export function levelTags(g: Pick<Grades, 'counts' | 'max'>): LevelTag[] {
+export function levelTags(g: Pick<Grades, 'counts' | 'max' | 'unpublished'>): LevelTag[] {
 	return LEVELS.flatMap(({ id, text, tip }) => {
 		const n = g.counts[id];
 		if (!n) return [];
-		const off = fmt(100 * g.max, 2);
-		return [{ kind: id, text: `${id === 'off' ? `off ${off} %` : text}${n > 1 ? ` ×${n}` : ''}`, tip: `${n === 1 ? '1 value' : `${n} values`} ${tip}${id === 'off' ? `, ${n > 1 ? 'up to ' : ''}${off} %` : ''}` }];
+		const off = fmt(100 * g.max, 2), known = id === 'off' && !g.unpublished?.off;
+		return [{ kind: id, text: `${known ? `off ${off} %` : text}${n > 1 ? ` ×${n}` : ''}`, tip: `${n === 1 ? '1 value' : `${n} values`} ${tip}${known ? `, ${n > 1 ? 'up to ' : ''}${off} %` : ''}` }];
 	});
 }
-/** "5 more for information: 2 within 10 %, 3 worse"; empty without such values. */
-export function infoText(c: Counts): string {
-	const n = totalOf(c);
+/** "5 more for information: 2 within 10 %, 3 worse"; empty without such values. `listed`: named elsewhere. */
+export function infoText(all: Counts, listed: Counts = noCounts()): string {
+	const c: Counts = { l3: all.l3 - listed.l3, l2: all.l2 - listed.l2, l1: all.l1 - listed.l1, off: all.off - listed.off }, n = totalOf(c);
 	return n ? `${n} more for information: ${LEVELS.filter((l) => c[l.id]).map((l) => `${c[l.id]} ${l.id === 'off' ? 'worse than 10 %' : `within ${l.text}`}`).join(', ')}` : '';
 }

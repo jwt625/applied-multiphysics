@@ -6,6 +6,7 @@
 import data from './compared.json' with { type: 'json' };
 import { fmt, fmtEng } from '../gfx/ticks.ts';
 import { unitLabel } from '../gfx/units.ts';
+import { solverLevelsOf } from './solver-levels.ts';
 
 export interface ComparedRow {
 	case: string;
@@ -27,7 +28,11 @@ export interface ComparedRow {
 }
 export interface ComparedModel { /** ISO date of the run */ date: string; rows: ComparedRow[] }
 const MODELS = data as unknown as Record<string, ComparedModel>;
-export const comparedOf = (sim: string): ComparedModel | null => MODELS[sim] ?? null;
+/** A model compared only with a solver whose values are not published has no rows; its table shows the levels (./solver-levels.ts). */
+export function comparedOf(sim: string): ComparedModel | null {
+	const s = solverLevelsOf(sim);
+	return MODELS[sim] ?? (s?.metrics.length ? { date: s.date, rows: [] } : null);
+}
 export const COMPARED_IDS: readonly string[] = Object.keys(MODELS);
 
 /** mesh: outside on the one mesh solved here, but the limit is for the value of refined meshes */
