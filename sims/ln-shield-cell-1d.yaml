@@ -1,6 +1,12 @@
+# One cell of a row of lithium niobate blocks on thin links, etched from a 300 nm film with sloped side walls: elastic bands with
+# the electric field in the crystal and in the air around it. Geometry, crystal cut and wall angles are the author's own design.
+# Mesh (own runs 2026-12-28, zone centre and zone edge): against four layers of elements over the film and 0.1 um elements
+# (38198 unknowns) the 14 frequencies are at most 0.7 % too high, the second wave at the zone edge 1.3 %; 0.02 um in place
+# of 0.03 um at the link lowers that wave by 1 % (two layers). Two layers with 0.05 um at the link are up to 6 % too high.
 schema: amp-spec/0
 id: ln-shield-cell-1d
 title: Lithium niobate shield tether, bands along the row
+description: "One period of a row of 0.65 um lithium niobate blocks on 50 nm links, etched from a 300 nm film: the walls lean by 11 and 14 degrees, so everything is wider at the bottom. Between about 1.60 and 2.32 GHz no wave travels along the row, which keeps vibrations of a device from leaking through its tethers. Bands from the zone centre to its edge, and the shapes above and below the gap over five periods."
 params:
   a: {value: 1, unit: um, description: period along y}
   w_block: {value: 0.65, unit: um, description: width of the block at the upper face}
@@ -12,7 +18,7 @@ params:
   t_air: {value: 0.35, unit: um, description: air above and below the film}
   ky: {value: 1, unit: '1', description: 'wavevector over pi/a, for the study at one wavevector'}
   h: {value: 0.12, unit: um, description: largest mesh element}
-  h_link: {value: 0.05, unit: um, description: mesh element at the link}
+  h_link: {value: 0.03, unit: um, description: mesh element at the link}
 geometry:
   dim: 3
   features:
@@ -30,7 +36,7 @@ geometry:
           - id: ln
             thickness: t_LN
             sketch: [film, gap]
-            nz: 2
+            nz: 3
             slopes:
               - {of: film, angle: tilt_x, walls: ['bnd:block.left', 'bnd:block.right']}
               - {of: film, angle: tilt_y, walls: ['bnd:block.top', 'bnd:block.bottom', 'bnd:link.left', 'bnd:link.right']}
@@ -85,6 +91,7 @@ results:
       label: Band 7 at the edge of the zone, movement
       data: cells
       steps: 6
+      view: {hide: ['dom:cell', 'dom:gap']}
       items:
         - {id: s7, type: surface, expr: solid.normu, unit: nm}
         - {id: d7, type: deformation, expr: solid.u_re, scale: auto}
@@ -93,6 +100,7 @@ results:
       label: Band 8 at the edge of the zone, movement
       data: cells
       steps: 7
+      view: {hide: ['dom:cell', 'dom:gap']}
       items:
         - {id: s8, type: surface, expr: solid.normu, unit: nm}
         - {id: d8, type: deformation, expr: solid.u_re, scale: auto}
@@ -101,6 +109,7 @@ results:
       label: Band 1 at the edge of the zone, movement
       data: cells
       steps: 0
+      view: {hide: ['dom:cell', 'dom:gap']}
       items:
         - {id: s1, type: surface, expr: solid.normu, unit: nm}
         - {id: d1, type: deformation, expr: solid.u_re, scale: auto}
@@ -121,7 +130,7 @@ provenance:
     materials.air.override.eps_r: {basis: user, date: '2026-12-28', note: "assumption: air as vacuum (materials/air.yaml eps_r is N/A)"}
     materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: '2026-12-28'}
 assumptions:
-  - {text: "%MESH%", paths: [mesh]}
+  - {text: "Frequencies up to about 1 percent too high from the mesh, the second band at the zone edge up to about 3 percent; compared with finer meshes at two wavevectors", paths: [mesh]}
   - {text: "Endless row of equal cells; no loss, the air carries the electric field and no sound", paths: [physics.solid]}
   - {text: "The walls are plane and meet in sharp edges; etching leaves small radii, which this cell does not have", paths: [geometry]}
   - {text: "The outer faces of the air box carry no charge", paths: [physics.es]}
