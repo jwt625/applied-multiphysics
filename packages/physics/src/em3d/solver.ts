@@ -140,7 +140,7 @@ export class DrivenSolver {
   }
 
   /** Element matrices nu-curl and eps-mass of cell t (complex), into the four arrays. */
-  private element(t: number, md: CellMedia, layer: Layer | null, B: Float64Array[], work: Record<string, Float64Array>): void {
+  element(t: number, md: CellMedia, layer: Layer | null, B: Float64Array[], work: Record<string, Float64Array>): void {
     const { hm, mesh } = this, [Sr, Si, Mr, Mi] = B as [Float64Array, Float64Array, Float64Array, Float64Array];
     const nu = 1 / md.mu[t]!, er = md.epsRe[t]!, ei = md.epsIm[t]!;
     if (layer?.cell[t]) {
