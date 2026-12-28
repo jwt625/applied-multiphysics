@@ -59,6 +59,7 @@ Later waves: sloped walls and booleans in 3D, driven 3D electromagnetics with po
 - 2026-12-27 13:26 PST: owner's additions: numbers need 1e-4 to 1e-5 agreement when mesh or materials differ, better than 1e-6 only for the same setup; rebuilt models should also reproduce the pictures and animations exported earlier. Tasks 1 to 5 and 9 are live.
 - 2026-12-27 14:30 PST: tasks 6, 7, 10 and 12 are live (0.2.0 to 0.2.3). The owner approved the copies and animations and asked for a general way next to the shortcuts: a dataset is built first (array, revolve), further datasets and plots then use it. Planned as task 16.
 - 2026-12-27 15:31 PST: releases are bundled from now on. The site is built from the branch `release` only, which moves when a merge raises the version; merges to `main` wait under "Unreleased" in the changelog. Cloudflare is set accordingly (production branch `release`, no previews).
+- 2026-12-28 00:08 PST: 0.2.11 is live. Live check by the coordinator: landing 190 of 190 at 1440 and 390 px; wave-machine-meander and nafems-t2 solve; microstrip-pair-to-wr10, spectrum, has the S parameters in front from its first point; egg-in-changing-water animates; the header stays 33 px high; no page errors. It was merged before CI had finished the check `steady`, which passed afterwards in PR 39.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
