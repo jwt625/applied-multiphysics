@@ -14,6 +14,7 @@
 	import { axisLabel, axisMargin, niceTicks, fmtEng } from './ticks';
 	import { unitLabel } from './units';
 	import { placeLabels } from './labels';
+	import type { EdgeTag } from '../play/conditions';
 
 	export interface Handle {
 		id: string;
@@ -62,8 +63,11 @@
 		selLines = null,
 		hovLines = null,
 		dots = [],
-		onpoint
+		onpoint,
+		tags = []
 	}: {
+		/** conditions written beside their edges (Play) */
+		tags?: readonly EdgeTag[];
 		/** selected boundaries, and the one under the cursor */
 		selLines?: Float64Array | null;
 		hovLines?: Float64Array | null;
@@ -349,6 +353,19 @@
 		return { x0: w - 16 - px, x1: w - 16, y: h - 50, label: `${eng.num} ${unitLabel(eng.unit)}` };
 	});
 
+	/** conditions beside their edges: outside the edge, upright edges with turned text; `far` ones stay at the rim */
+	const tagAt = $derived.by(() => tags.flatMap((t) => {
+		const p = toPx(t.x, t.y), tw = 6.1 * t.text.length + 8, up = t.side === 'l' || t.side === 'r', body = t.id.startsWith('body:');
+		const bw = up && !body ? 15 : tw, bh = up && !body ? tw : 15;
+		let x = t.side === 'l' ? p.px - 4 - bw : t.side === 'r' ? p.px + (body ? 14 : 4) : p.px - bw / 2, y = t.side === 't' ? p.py - 4 - bh : t.side === 'b' ? p.py + 4 : p.py - bh / 2;
+		const top = roof - 22, x1 = w - 4 - bw, y1 = h - 26 - bh;
+		if (t.far) { x = Math.min(x1, Math.max(4, x)); y = Math.min(y1, Math.max(top, y)); }
+		else if (p.px < 0 || p.px > w || p.py < 0 || p.py > h) return [];
+		// no room outside: the label moves onto the edge's own side of the picture instead of being cut
+		x = Math.min(x1, Math.max(2, x)); y = Math.min(y1, Math.max(top, y));
+		return [{ t, x, y, bw, bh, turn: up && !body }];
+	}));
+
 	function down(e: PointerEvent) {
 		if (e.button !== 0) return;
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -472,6 +489,10 @@
 				</g>
 			{/if}
 		{/each}
+		{#each tagAt as q (q.t.id + q.t.side)}
+			<g class="tg" data-tip={q.t.tip}><rect x={q.x} y={q.y} width={q.bw} height={q.bh} />
+				{#if q.turn}<text transform="translate({q.x + 11} {q.y + q.bh - 4}) rotate(-90)">{q.t.text}</text>{:else}<text x={q.x + 4} y={q.y + 11}>{q.t.text}</text>{/if}</g>
+		{/each}
 		<!-- handles above the markers (a marker at a cut-line end must not hide the handle) -->
 		{#each handles as hd (hd.id)}
 			{@const p = toPx(hd.x, hd.y)}
@@ -521,6 +542,9 @@
 	.bx rect { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 6 4; opacity: 0.8; }
 	.bx text { fill: var(--ink-2); font: 10px var(--mono); }
 	.bx { pointer-events: all; }
+	.tg { pointer-events: all; }
+	.tg rect { fill: color-mix(in srgb, var(--bg) 82%, transparent); }
+	.tg text { fill: var(--ink); font: 10px var(--mono); }
 	.ax path, .sb path { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 1; fill: none; shape-rendering: crispEdges; }
 	.ax text, .sb text { fill: var(--ink-2); font: 10px var(--mono); paint-order: stroke; stroke: color-mix(in srgb, var(--bg) 80%, transparent); stroke-width: 3px; }
 	.ax text.an { fill: var(--ink-3); }

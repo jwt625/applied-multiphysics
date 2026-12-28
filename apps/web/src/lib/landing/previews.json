@@ -216,9 +216,9 @@
    "resultView": "default result view of the workbench"
   },
   "box-acoustics": {
-   "hash": "63a3f20d70b9f1608cd0d11d3b61aff7369fc703d7e9f9eb96c55db507e1ac2d",
+   "hash": "bd7b0d230fcfd0b67964312ae44fa769a366236dc1526931be54378baa470c9f",
    "materials": "",
-   "engine": "2bf03661644a",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "box-acoustics-geom.webp",
@@ -227,7 +227,7 @@
    },
    "status": "solved",
    "cells": 60,
-   "solveMs": 320,
+   "solveMs": 178,
    "resultView": "plot p_mode (first 3D plot group)"
   },
   "bragg-edge-lower": {
@@ -516,9 +516,9 @@
    "resultView": "default result view of the workbench"
   },
   "cylinder-cavity": {
-   "hash": "7f529d464216d69282fd221592602cd6a1d42b23c93db0c0c8c430f8f180dc10",
+   "hash": "357e3801bb502bebfa9e40b10bb0197fcb4fbb51d191375b54900c174d4aa229",
    "materials": "",
-   "engine": "f5608ce72541",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "cylinder-cavity-geom.webp",
@@ -527,13 +527,13 @@
    },
    "status": "solved",
    "cells": 6240,
-   "solveMs": 4514,
+   "solveMs": 8274,
    "resultView": "plot E_mode (first 3D plot group)"
   },
   "cylinder-cavity-axisym": {
-   "hash": "0532c9b61a3f26b05bbc6c568759f8b122e6f10188f001e813145f0090a7953a",
+   "hash": "d81131d4fadd3fcb58bb9f91607230a6b93b803aaca86e9616006d6165bbc80f",
    "materials": "",
-   "engine": "f5608ce72541",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "cylinder-cavity-axisym-geom.webp",
@@ -542,7 +542,7 @@
    },
    "status": "solved",
    "cells": 169,
-   "solveMs": 318,
+   "solveMs": 322,
    "resultView": "default result view of the workbench"
   },
   "cylinder-cavity-qd": {
@@ -891,9 +891,9 @@
    "resultView": "plot field (first 3D plot group)"
   },
   "heat-plate-fin": {
-   "hash": "7271cb556a12018f91783707fda2e912a8c30f9f28f74b2ed6be39e74ef2bfc9",
+   "hash": "b9bd408d3dc207224c6defabc627238499be8a39e4d3d0dab21c79a3435c5e9c",
    "materials": "",
-   "engine": "f5608ce72541",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "heat-plate-fin-geom.webp",
@@ -902,7 +902,7 @@
    },
    "status": "solved",
    "cells": 7573,
-   "solveMs": 229,
+   "solveMs": 238,
    "resultView": "default result view of the workbench"
   },
   "heated-plate-thermal-stress": {
@@ -936,9 +936,9 @@
    "resultView": "1D plot of ht.T over a capture-only cut line along the radius (mid-height)"
   },
   "helmholtz-coil": {
-   "hash": "23f2ddd4586476844933208458610f85b3229a381af653afa940fd8e48185d0a",
+   "hash": "2266bacfe553aa5e3ec4d8aee223d8167dc283ceee36a266c8b30e7811797212",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
-   "engine": "b41b1ce0866d",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "helmholtz-coil-geom.webp",
@@ -947,7 +947,7 @@
    },
    "status": "solved",
    "cells": 7426,
-   "solveMs": 327,
+   "solveMs": 283,
    "resultView": "default result view of the workbench"
   },
   "helmholtz-em04": {
@@ -1071,9 +1071,9 @@
    "resultView": "default result view of the workbench"
   },
   "kirsch-plate": {
-   "hash": "3958b0ad4ff584d93ce8f3e4eea3c7dcf998c28e64a8f81b59873830da787568",
+   "hash": "3683cc2eebd31aa080e3fa9aa237db00404724912bf118db36b3a83c3d2c17e4",
    "materials": "",
-   "engine": "f5608ce72541",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "kirsch-plate-geom.webp",
@@ -1082,7 +1082,7 @@
    },
    "status": "solved",
    "cells": 2647,
-   "solveMs": 216,
+   "solveMs": 289,
    "resultView": "default result view of the workbench"
   },
   "lame-cylinder": {
@@ -2076,9 +2076,9 @@
    "resultView": "default result view of the workbench"
   },
   "si-rib-waveguide": {
-   "hash": "834f9bc0211f184ce36b9d42c697bb2a559ed5fc186273159fa5194238468f64",
+   "hash": "4f8b14b6def078ec03a8a025c358a319e79a436af2186d4a92f50bad254b51ea",
    "materials": "",
-   "engine": "b41b1ce0866d",
+   "engine": "110740d76d00",
    "date": "2026-12-27",
    "files": {
     "geom": "si-rib-waveguide-geom.webp",
@@ -2087,7 +2087,7 @@
    },
    "status": "solved",
    "cells": 47037,
-   "solveMs": 3123,
+   "solveMs": 9410,
    "resultView": "default result view of the workbench"
   },
   "si-ring-tight-bend": {

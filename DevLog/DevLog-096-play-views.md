@@ -1,0 +1,33 @@
+# DevLog-096: Play views, what is modelled and what can be changed
+
+Started 2026-12-27 23:34. Branch `play-views`.
+
+## Feedback of the owner (2026-12-27)
+- The Play examples do not say what is held, loaded or insulated where. Every model needs a description of its set-up, which can stand behind an "i" icon.
+- The thermal plate needs other boundary conditions to choose from: another temperature on another edge or on a part of an edge, as parameters.
+- One parameter for the cylindrical cavity only scales it. Radius and height have to be independent.
+
+## Rules taken from it
+- A parameter gets a slider when it changes the shape of the answer. Pure scale factors and numerical windows stand in a folded group, Advanced.
+- The list of conditions comes from the model file (type, label, settings with their present values), never from text beside it.
+- Choice of a condition: the model file holds the alternatives and all but one have `enabled: false`. No change of `@amp/spec`; undo, links and the workbench work as they are.
+- The heated part of the bottom edge is an embedded line on that edge and its own condition, both off by default, so the mesh of the original case is the same bit by bit. While it is on, the conditions of the edge select the other two pieces.
+- A reference stands beside a number only while it holds for the present settings; else the box names the setting that has none.
+
+## Plan
+- [x] Results of all seven model files before the change kept (mesh hash, fields, scalars) and compared after it
+- [x] Model files: labels, ranges, plain descriptions, conditions per edge
+- [x] `play/closed.ts`: closed formulas (cavity, room, two loops, elliptical hole, slab guide)
+- [x] `play/conditions.ts`: conditions in words, marks in the picture
+- [x] `play/setup.ts`: per model: groups, presets, results, reference, short text
+- [x] Play page: description, choices, mode chart, field on the axis, headline outside the picture
+- [ ] Tests, measurements, screenshots, regression, changelog
+
+## Progress
+- 2026-12-28 00:05: thermal plate and cavity ready. Results of all seven model files at their default settings are bit for bit those of before (mesh hash, fields, scalars; the plate has three more scalars from its heat balance).
+- Checks in `apps/web/test/play-setup.test.ts`: heat in = heat out for every preset (below 1e-9 of the heat), three cold edges and a hot one against the series (1e-3 K, outside 15 cm around the two singular corners), all 18 cavity modes named and within 1e-3 of the closed formula at eight heights (mesh of half size), presets and choices as valid patches and through a link.
+- Drag, input to result, headless browser on this machine: plate about 30 ms (95 % below 50 ms), cavity about 30 ms.
+- Daily regression: 11 repeated, 8 the same, 3 within the allowed difference, 0 moved.
+
+## Open
+- Engine: at some long cavities the note "a mode may be missing" appears, because the count that proves the list complete found no reliable factorization near the end of the list. Seen at a height of 8.5 cm (order 1) and 10 cm (order 2) on the finest mesh of the sequence, a = 2.74 cm; not at 8, 9 or 9.5 cm. At 10 cm the solved frequencies fit the closed formula. Not changed here; the preset "Long" uses 9 cm.

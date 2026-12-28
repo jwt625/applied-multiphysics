@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Play view configuration per hero: canvas drag handles (one spec param each, so a drag coalesces into one op) and
-// presets derived from the spec itself (the original model, `range` ends, parametric-sweep values). No physical value
-// is introduced here: handles map geometry positions to the params that define them in sims/*.yaml.
-import { units, type ParamInfo } from '@amp/spec';
+// Picture of each Play view: drag handles, region of interest, mirroring, mesh error sequence. No physical value is
+// introduced here: handles map positions to the params that define them in sims/*.yaml.
+import type { ParamInfo } from '@amp/spec';
 import type { Handle } from '../gfx/Canvas2D.svelte';
 import type { AccuracyDef } from '../post/accuracy';
 
@@ -10,34 +9,49 @@ type P = Map<string, ParamInfo>;
 
 export interface HandleDef {
 	id: string;
-	param: string;
 	tip: string;
-	/** handle position (m) and ring from the resolved params (SI) */
-	at(p: P): Omit<Handle, 'id' | 'tip'> | null;
-	/** new SI value of `param` from the dragged world point (m) */
-	value(x: number, y: number, p: P): number;
+	/** handle position (m) and ring from the resolved params (SI); null = not for the present settings */
+	at(p: P, on: (id: string) => boolean): Omit<Handle, 'id' | 'tip'> | null;
+	/** new SI values from the dragged world point (m); more than one when two ends share a definition */
+	set(x: number, y: number, p: P): Record<string, number>;
 }
 
 const si = (p: P, k: string) => p.get(k)?.si ?? NaN;
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+/** shortest heated part, as a share of the width (lower end of the range of w_hot) */
+const SHORT = 0.05;
+/** shares of a side in steps of a thousandth */
+const r3 = (v: number) => Math.round(1000 * v) / 1000;
 
 export const HANDLES: Record<string, HandleDef[]> = {
-	'kirsch-plate': [{
-		id: 'hole', param: 'D', tip: 'Drag: hole diameter D',
-		at: (p) => { const r = si(p, 'D') / 2; return { x: r * Math.SQRT1_2, y: r * Math.SQRT1_2, axis: 'radial', cx: 0, cy: 0, ring: r }; },
-		value: (x, y) => 2 * Math.hypot(x, y)
-	}],
+	'kirsch-plate': [
+		{
+			id: 'hole', tip: 'Drag: diameter of the hole',
+			at: (p, on) => { const r = si(p, 'D') / 2; return on('ellipse') ? { x: r, y: 0, axis: 'x' } : { x: r * Math.SQRT1_2, y: r * Math.SQRT1_2, axis: 'radial', cx: 0, cy: 0, ring: r }; },
+			set: (x, y) => ({ D: 2 * Math.hypot(x, y) })
+		},
+		{ id: 'ratio', tip: 'Drag: height of the hole', at: (p, on) => (on('ellipse') ? { x: 0, y: (si(p, 'q_hole') * si(p, 'D')) / 2, axis: 'y' } : null), set: (_x, y, p) => ({ q_hole: (2 * y) / si(p, 'D') }) }
+	],
 	'helmholtz-coil': [
-		{ id: 'spacing', param: 'd', tip: 'Drag: coil spacing d (centre of coil 1 at z = d/2)', at: (p) => ({ x: si(p, 'R'), y: si(p, 'd') / 2, axis: 'y' }), value: (_x, y) => 2 * y },
-		{ id: 'radius', param: 'R', tip: 'Drag: coil radius R', at: (p) => ({ x: si(p, 'R'), y: -si(p, 'd') / 2, axis: 'x' }), value: (x) => x }
+		{ id: 'spacing', tip: 'Drag: distance of the coils', at: (p) => ({ x: si(p, 'R'), y: si(p, 'd') / 2, axis: 'y' }), set: (_x, y) => ({ d: 2 * y }) },
+		{ id: 'radius', tip: 'Drag: radius of the coils', at: (p) => ({ x: si(p, 'R'), y: -si(p, 'd') / 2, axis: 'x' }), set: (x) => ({ R: x }) }
 	],
 	'si-rib-waveguide': [
-		{ id: 'height', param: 'H', tip: 'Drag: rib height H', at: (p) => ({ x: 0, y: si(p, 'H'), axis: 'y' }), value: (_x, y) => y },
-		{ id: 'width', param: 'w_rib', tip: 'Drag: rib width w_rib', at: (p) => ({ x: si(p, 'w_rib') / 2, y: si(p, 'H') / 2, axis: 'x' }), value: (x) => 2 * x },
-		{ id: 'slab', param: 't_slab', tip: 'Drag: slab thickness t_slab', at: (p) => ({ x: 0.3 * si(p, 'W_win'), y: si(p, 't_slab'), axis: 'y' }), value: (_x, y) => y }
+		{ id: 'height', tip: 'Drag: height of the rib', at: (p) => ({ x: 0, y: si(p, 'H'), axis: 'y' }), set: (_x, y) => ({ H: y }) },
+		{ id: 'width', tip: 'Drag: width of the rib', at: (p) => ({ x: si(p, 'w_rib') / 2, y: si(p, 'H') / 2, axis: 'x' }), set: (x) => ({ w_rib: 2 * x }) },
+		{ id: 'slab', tip: 'Drag: thickness of the slab', at: (p) => ({ x: 0.75 * si(p, 'w_rib'), y: si(p, 't_slab'), axis: 'y' }), set: (_x, y) => ({ t_slab: y }) }
 	],
 	'heat-plate-fin': [
-		{ id: 'width', param: 'Lx', tip: 'Drag: plate width Lx', at: (p) => ({ x: si(p, 'Lx'), y: si(p, 'Ly') / 2, axis: 'x' }), value: (x) => x },
-		{ id: 'height', param: 'Ly', tip: 'Drag: plate height Ly', at: (p) => ({ x: si(p, 'Lx') / 2, y: si(p, 'Ly'), axis: 'y' }), value: (_x, y) => y }
+		{ id: 'width', tip: 'Drag: width of the plate', at: (p) => ({ x: si(p, 'Lx'), y: si(p, 'Ly') / 2, axis: 'x' }), set: (x) => ({ Lx: x }) },
+		{ id: 'height', tip: 'Drag: height of the plate', at: (p) => ({ x: si(p, 'Lx') / 2, y: si(p, 'Ly'), axis: 'y' }), set: (_x, y) => ({ Ly: y }) },
+		// the start moves and the end stays
+		{ id: 'start', tip: 'Drag: start of the heated part', at: (p, on) => (on('patch') ? { x: si(p, 'x_hot') * si(p, 'Lx'), y: 0, axis: 'x' } : null), set: (x, _y, p) => { const end = si(p, 'x_end'), a = r3(clamp(x / si(p, 'Lx'), 0.01, end - SHORT)); return { x_hot: a, w_hot: r3(end - a) }; } },
+		{ id: 'end', tip: 'Drag: end of the heated part', at: (p, on) => (on('patch') ? { x: si(p, 'x_end') * si(p, 'Lx'), y: 0, axis: 'x' } : null), set: (x, _y, p) => ({ w_hot: r3(clamp(x / si(p, 'Lx'), si(p, 'x_hot') + SHORT, 0.99) - si(p, 'x_hot')) }) },
+		{ id: 'mark', tip: 'Drag: point whose temperature is the headline', at: (p) => ({ x: si(p, 'x_mark') * si(p, 'Lx'), y: si(p, 'y_mark') * si(p, 'Ly'), axis: 'xy' }), set: (x, y, p) => ({ x_mark: r3(clamp(x / si(p, 'Lx'), 0, 1)), y_mark: r3(clamp(y / si(p, 'Ly'), 0, 1)) }) }
+	],
+	'cylinder-cavity': [
+		{ id: 'radius', tip: 'Drag: radius of the cavity', at: (p) => ({ x: si(p, 'a'), y: si(p, 'd') / 2, axis: 'x' }), set: (x) => ({ a: x }) },
+		{ id: 'height', tip: 'Drag: height of the cavity', at: (p) => ({ x: 0.7 * si(p, 'a'), y: si(p, 'd'), axis: 'y' }), set: (_x, y) => ({ d: y }) }
 	]
 };
 
@@ -47,10 +61,12 @@ export const HANDLES: Record<string, HandleDef[]> = {
  * whole model instead.
  */
 export const FOCUS: Record<string, (p: P) => [number, number, number, number]> = {
-	// 5 D square centred on the hole (full plate shown by mirroring)
-	'kirsch-plate': (p) => { const D = si(p, 'D'); return [-2.5 * D, -2.5 * D, 2.5 * D, 2.5 * D]; },
+	// square of five hole sizes centred on the hole (full plate shown by mirroring)
+	'kirsch-plate': (p) => { const D = si(p, 'D') * Math.max(1, si(p, 'q_hole')); return [-2.5 * D, -2.5 * D, 2.5 * D, 2.5 * D]; },
 	// both coils and the axis, both sides of the axis
 	'helmholtz-coil': (p) => { const R = si(p, 'R'), d = si(p, 'd'); const z = Math.max(0.5 * d + 0.55 * R, 0.9 * R); return [-1.55 * R, -z, 1.55 * R, z]; },
+	// the full section of the cavity, with room for the handles on its walls
+	'cylinder-cavity': (p) => { const a = si(p, 'a'), d = si(p, 'd'); return [-1.06 * a, -0.04 * d, 1.06 * a, 1.04 * d]; },
 	// the whole plate (re-framed after Lx / Ly change)
 	'heat-plate-fin': (p) => { const x = si(p, 'Lx'), y = si(p, 'Ly'); return [-0.04 * x, -0.04 * y, 1.04 * x, 1.04 * y]; },
 	// the rib and the guided field around it
@@ -137,8 +153,12 @@ export const MIRROR: Record<string, MirrorDef> = {
 	}
 };
 
-/** Symbols of headline results (display only): base and subscript. */
-export const SYMBOL: Record<string, [string, string]> = { kt: ['K', 't'], neff: ['n', 'eff'], neff_0: ['n', 'eff'] };
+/** Section of a round cavity: at the angle opposite, a mode of order m has (-1)^m times the same components. */
+export const cavityMirror = (m: number): MirrorDef => ({
+	planes: { x: true, y: false },
+	tip: 'Full section through the axis: the solved half is mirrored at the axis. A mode of order m around the axis has opposite fields on the two sides when m is odd',
+	parity: (f, c) => { const k = m % 2 ? -1 : 1; return f !== 'E_rphiz' ? null : c === -1 ? [1, 1] : [k, k]; }
+});
 
 /**
  * Full-accuracy sequence per hero (post/accuracy.ts): the quantity whose discretization error is estimated and the
@@ -153,47 +173,15 @@ export const ACCURACY: Record<string, AccuracyDef> = {
 	'box-acoustics': { metric: 'f_mode1', quantity: { eigen: true }, label: 'f' }
 };
 
-/** SI value -> value in the param's own unit. */
-export function fromSI(v: number, unit: string): number {
-	if (!unit) return v;
-	const u = units.parseUnit(unit);
-	return (v - u.offset) / u.factor;
-}
-
-export interface Preset { name: string; tip: string; values: Record<string, number> }
-
-type Def = number | string | { value: number | string; unit?: string; range?: [number, number] };
-const num = (d: Def | undefined): number | null => (typeof d === 'number' ? d : d && typeof d === 'object' && typeof d.value === 'number' ? d.value : null);
-
-/** Presets from the spec: the original model, `range` ends, parametric-sweep values (in the params' own units). */
-export function presetsFor(original: Record<string, unknown> | null): Preset[] {
-	if (!original) return [];
-	const params = (original.params ?? {}) as Record<string, Def>;
-	const out: Preset[] = [];
-	const base: Record<string, number> = {};
-	for (const [k, d] of Object.entries(params)) { const v = num(d); if (v !== null) base[k] = v; }
-	out.push({ name: 'model', tip: 'Parameter values of the original sims file', values: base });
-	for (const [k, d] of Object.entries(params)) {
-		if (typeof d === 'object' && d.range) {
-			out.push({ name: `${k} min`, tip: `${k} = ${d.range[0]} ${d.unit ?? ''} (lower end of the spec range)`, values: { [k]: d.range[0] } });
-			out.push({ name: `${k} max`, tip: `${k} = ${d.range[1]} ${d.unit ?? ''} (upper end of the spec range)`, values: { [k]: d.range[1] } });
-		}
-	}
-	for (const st of (original.studies ?? []) as Array<{ id: string; type: string; settings?: { sweep?: Array<{ param: string; values?: unknown[] }> } }>) {
-		if (st.type !== 'parametric') continue;
-		for (const ax of st.settings?.sweep ?? []) {
-			const d = params[ax.param];
-			const unit = typeof d === 'object' ? d.unit ?? '' : '';
-			for (const v of ax.values ?? []) {
-				const m = typeof v === 'string' ? /^\s*([-+]?[\d.]+(?:e[-+]?\d+)?)\s*(\S*)\s*$/i.exec(v) : null;
-				let x: number | null = typeof v === 'number' ? v : null;
-				if (m) { const u = m[2] || ''; x = u && unit && u !== unit ? fromSI(Number(m[1]) * units.parseUnit(u).factor, unit) : Number(m[1]); }
-				if (x !== null && Number.isFinite(x) && !out.some((o) => JSON.stringify(o.values) === JSON.stringify({ [ax.param]: x }))) out.push({ name: `${ax.param} ${typeof v === 'string' ? v : x}`, tip: `value from the parametric study ${st.id}`, values: { [ax.param]: x } });
-			}
-		}
-	}
-	return out;
-}
+/** Plain names of the fields in the picture. */
+export const FIELD_WORDS: Record<string, Record<string, string>> = {
+	'heat-plate-fin': { T: 'Temperature' },
+	'kirsch-plate': { u: 'Displacement', sxx: 'Stress along x', syy: 'Stress along y', sxy: 'Shear stress', szz: 'Stress through', mises: 'Von Mises stress', s1: 'Largest stress', s2: 'Smallest stress' },
+	'helmholtz-coil': { A_phi: 'Vector potential', Br: 'Field outwards', Bz: 'Field along axis', normB: 'Field strength' },
+	'si-rib-waveguide': { Ex: 'E sideways', Ey: 'E upwards', Ez: 'E along guide', Hx: 'H sideways', Hy: 'H upwards', Hz: 'H along guide', normE: 'E strength' },
+	'cylinder-cavity': { E_rphiz: 'Electric field', E: 'Electric field' },
+	'box-acoustics': { p: 'Sound pressure' }
+};
 
 /** Probe-relative contour band per hero (display only): field contours at probe value x (1 -/+ rel). */
 export const BAND: Record<string, { probe: string; field: string; rel: number; tip: string }> = {

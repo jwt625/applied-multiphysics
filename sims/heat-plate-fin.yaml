@@ -1,40 +1,74 @@
 # Heat-spreading plate. Base model = NAFEMS T4 as defined in eval case HT-01: 0.6 x 1.0 m plate,
-# bottom 100 C, left insulated, right + top convection h 750 W/m2 K to 0 C; target T(E = 0.6, 0.2 m) = 18.3 C.
+# bottom 100 C, left insulated, right and top convection h 750 W/m2 K to 0 C (the conditions that are on); target T(E = 0.6, 0.2 m) = 18.3 C.
 # The fin and the transient variant are not defined by a sourced case yet (see missing).
 schema: amp-spec/0
 id: heat-plate-fin
 title: Heat-spreading plate
-description: Steady conduction in a plate with a fixed-temperature base and convective edges (NAFEMS T4 geometry and loads).
+description: Steady heat conduction in a plate. Each edge is held at a temperature, cooled by air or insulated; a part of the bottom edge can be heated on its own.
 params:
-  Lx: {value: 0.6, unit: m, description: plate width}
-  Ly: {value: 1.0, unit: m, description: plate height}
+  Lx: {value: 0.6, unit: m, range: [0.2, 2], description: "width of the plate"}
+  Ly: {value: 1.0, unit: m, range: [0.2, 2], description: "height of the plate"}
+  k_plate: {value: 52.0, unit: W/(m*K), range: [1, 400], description: "thermal conductivity"}
+  T_bottom: {value: 100, unit: degC, range: [0, 200], description: "temperature of the bottom edge"}
+  h_bottom: {value: 750, unit: W/(m^2*K), range: [0, 2000], description: "heat transfer coefficient, bottom edge"}
+  Tair_bottom: {value: 0, unit: degC, range: [0, 200], description: "air temperature, bottom edge"}
+  T_right: {value: 0, unit: degC, range: [0, 200], description: "temperature of the right edge"}
+  h_right: {value: 750, unit: W/(m^2*K), range: [0, 2000], description: "heat transfer coefficient, right edge"}
+  Tair_right: {value: 0, unit: degC, range: [0, 200], description: "air temperature, right edge"}
+  T_top: {value: 0, unit: degC, range: [0, 200], description: "temperature of the top edge"}
+  h_top: {value: 750, unit: W/(m^2*K), range: [0, 2000], description: "heat transfer coefficient, top edge"}
+  Tair_top: {value: 0, unit: degC, range: [0, 200], description: "air temperature, top edge"}
+  T_left: {value: 0, unit: degC, range: [0, 200], description: "temperature of the left edge"}
+  h_left: {value: 750, unit: W/(m^2*K), range: [0, 2000], description: "heat transfer coefficient, left edge"}
+  Tair_left: {value: 0, unit: degC, range: [0, 200], description: "air temperature, left edge"}
+  x_hot: {value: 0.3, range: [0.01, 0.94], description: "start of the heated part, as a share of the width"}
+  w_hot: {value: 0.4, range: [0.05, 0.98], description: "length of the heated part, as a share of the width"}
+  x_end: {value: "min(x_hot + w_hot, 0.99)", description: "end of the heated part; 1 % of the edge stays free on each side"}
+  T_hot: {value: 100, unit: degC, range: [0, 200], description: "temperature, heated part"}
+  x_mark: {value: 1, range: [0, 1], description: "marked point across, as a share of the width"}
+  y_mark: {value: 0.2, range: [0, 1], description: "marked point up, as a share of the height"}
 geometry:
   dim: 2
   features:
     - {id: plate, type: rect, settings: {size: ["Lx", "Ly"], center: ["Lx/2", "Ly/2"]}}
+    - {id: patch, type: polyline, label: "Heated part of the bottom edge", enabled: false, settings: {points: [["x_hot*Lx", "0 m"], ["x_end*Lx", "0 m"]]}}
 materials:
-  - {id: solid, override: {k: {value: 52.0, unit: W/(m*K)}}, select: ["dom:plate"]}
+  - {id: solid, override: {k: "k_plate"}, select: ["dom:plate"]}
 physics:
+  # each edge has three conditions and one of them is on; the others have enabled: false
   - id: ht
     type: heat
     select: ["dom:plate"]
+    settings: {balance: true}
     bcs:
-      - {id: base, type: temperature, select: ["bnd:plate.bottom"], settings: {T: "100 degC"}}
-      - {id: adiabatic, type: insulation, select: ["bnd:plate.left"]}
-      - {id: film, type: convection, select: ["bnd:plate.right", "bnd:plate.top"], settings: {h: "750 W/(m^2*K)", T_ext: "0 degC"}}
+      - {id: bottom_fixed, type: temperature, label: "Bottom edge", select: ["bnd:plate.bottom"], settings: {T: "T_bottom"}}
+      - {id: bottom_air, type: convection, label: "Bottom edge", select: ["bnd:plate.bottom"], enabled: false, settings: {h: "h_bottom", T_ext: "Tair_bottom"}}
+      - {id: bottom_none, type: insulation, label: "Bottom edge", select: ["bnd:plate.bottom"], enabled: false}
+      - {id: right_fixed, type: temperature, label: "Right edge", select: ["bnd:plate.right"], enabled: false, settings: {T: "T_right"}}
+      - {id: right_air, type: convection, label: "Right edge", select: ["bnd:plate.right"], settings: {h: "h_right", T_ext: "Tair_right"}}
+      - {id: right_none, type: insulation, label: "Right edge", select: ["bnd:plate.right"], enabled: false}
+      - {id: top_fixed, type: temperature, label: "Top edge", select: ["bnd:plate.top"], enabled: false, settings: {T: "T_top"}}
+      - {id: top_air, type: convection, label: "Top edge", select: ["bnd:plate.top"], settings: {h: "h_top", T_ext: "Tair_top"}}
+      - {id: top_none, type: insulation, label: "Top edge", select: ["bnd:plate.top"], enabled: false}
+      - {id: left_fixed, type: temperature, label: "Left edge", select: ["bnd:plate.left"], enabled: false, settings: {T: "T_left"}}
+      - {id: left_air, type: convection, label: "Left edge", select: ["bnd:plate.left"], enabled: false, settings: {h: "h_left", T_ext: "Tair_left"}}
+      - {id: left_none, type: insulation, label: "Left edge", select: ["bnd:plate.left"]}
+      # last in the list: at its two ends its temperature counts, not that of the edge. While it is on, the conditions of
+      # the bottom edge select the other two pieces only (bnd:plate.bottom#1 and #3)
+      - {id: patch_fixed, type: temperature, label: "Heated part", enabled: false, select: ["bnd:patch.e0"], settings: {T: "T_hot"}}
 mesh:
-  size: {hmax: "Ly/50"}
+  size: {hmax: "sqrt(Lx*Ly/0.6)/50"}
 studies:
   - {id: std1, type: stationary, physics: [ht]}
 results:
   datasets:
     - {id: sol_std1, type: solution, data: std1}
-    - {id: T_E_pt, type: cutpoint, data: sol_std1, points: [["0.6 m", "0.2 m"]]}
+    - {id: T_E_pt, type: cutpoint, data: sol_std1, points: [["x_mark*Lx", "y_mark*Ly"]]}
   evaluations:
     - id: ev_std1
       data: sol_std1
       items:
-        - {id: T_E, type: point, data: T_E_pt, expr: ht.T, unit: degC}
+        - {id: T_E, type: point, data: T_E_pt, expr: ht.T, unit: degC, label: "Temperature at the marked point"}
   plots:
     - id: T_map
       type: plot2d
@@ -45,14 +79,28 @@ provenance:
   values:
     params.Lx: {basis: benchmark, source: "NAFEMS T4 as given in Altair OptiStruct verification OS-V 0120 and FEATool ex_heattransfer4.m line 127 (eval case HT-01)", date: 2026-11-06}
     params.Ly: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
-    physics.ht.bcs.base.settings.T: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
-    physics.ht.bcs.film.settings.h: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
-    physics.ht.bcs.film.settings.T_ext: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
-    results.datasets.T_E_pt.points.0: {basis: benchmark, source: "NAFEMS T4 point E via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
-    materials.solid.override.k: {basis: benchmark, source: "eval/cases/a/HT-01.yaml materials.plate.k (NAFEMS T4 via Altair OS-V 0120 / FEATool ex_heattransfer4)", date: 2026-11-06}
-    mesh.size.hmax: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
+    params.T_bottom: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    params.h_right: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    params.h_top: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    params.Tair_right: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    params.Tair_top: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    params.x_mark: {basis: benchmark, source: "NAFEMS T4 point E via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    params.y_mark: {basis: benchmark, source: "NAFEMS T4 point E via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    params.k_plate: {basis: benchmark, source: "eval/cases/a/HT-01.yaml materials.plate.k (NAFEMS T4 via Altair OS-V 0120 / FEATool ex_heattransfer4)", date: 2026-11-06}
+    params.T_right: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
+    params.T_top: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
+    params.T_left: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
+    params.h_bottom: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
+    params.Tair_bottom: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
+    params.h_left: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
+    params.Tair_left: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
+    params.x_hot: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
+    params.w_hot: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
+    params.T_hot: {basis: user, date: 2026-12-27, note: "free choice; not used by the published case"}
+    mesh.size.hmax: {basis: user, date: 2026-11-06, note: "modelling choice: 1/50 of the height at the published size, and about the same number of cells at every other size"}
 assumptions:
   - {text: "2D conduction per unit depth; no internal heat source", paths: [physics.ht]}
+  - {text: "Where two different fixed temperatures meet, the heat flux grows without limit towards that point and the heat through these edges depends on the mesh; temperatures away from it do not", paths: [physics.ht.bcs]}
 missing:
   - {what: "fin geometry of the plate-and-fin model: no sourced case defines it", needed_for: [geometry]}
   - {what: "transient variant (rho, cp, initial state, time window): not defined; NAFEMS T3 is a separate 1D case", needed_for: [solution]}
