@@ -5,7 +5,9 @@
 // guide and coaxial line: closed forms. Numeric: the eigenproblem of J.-F. Lee, D.-K. Sun and Z. J. Cendes, IEEE Trans.
 // Microw. Theory Tech. 39, 1262 (1991) on the triangles of the port, unknowns e_t (edge elements, the trace of the 3D
 // ones) and e_z = E_z / (j beta) (nodal), pencil K x = -beta^2 B x. Lumped port: a sheet of surface impedance
-// Z0 int e1^2 with a source, e1 = field of 1 V across it. S parameters are power waves in the unconjugated product, so S
+// Z0 int e1^2 with a source, e1 = field of 1 V across it. A lumped port of two gaps on both sides of one conductor: one
+// voltage, from that conductor outwards in both, and the sum of the two currents; the same sheet lies in both gaps, so each
+// gap alone has Z0 (int e1^2 over both) / (int e1^2 over it), 2 Z0 for equal gaps. S parameters are power waves in the unconjugated product, so S
 // is symmetric for reciprocal media, also with loss. A line port (coaxial, or numeric with a voltage path between two
 // conductors) also has a line impedance Zc = V^2 / (2 p), V = integral of the mode field along the path, p = its power in
 // the same product; with a stated Z0 the solved S is converted to it (`toReference`), the fields stay those of a line that
@@ -206,19 +208,57 @@ function cutToOutline(s: DrivenSolver, id: string, facets: readonly number[], ou
   return kept;
 }
 
-/** Lumped port across a gap: e1 = field of 1 V along `dir`, or radially between two circles. `outline`: corners of the sheet inside the faces. */
-export function lumpedPort(s: DrivenSolver, id: string, all: readonly number[], dir: number[] | 'radial', Z0: number, wmu: number, wall: (e: number) => boolean, outline?: readonly number[][]): PortModel {
+/** Faces of a port in groups that lie apart along `dir`, from low to high, with their extents. */
+function gapsAlong(s: DrivenSolver, facets: readonly number[], dir: number[]): Array<{ facets: number[]; lo: number; hi: number }> {
+  const nd = s.mesh.nodes, out: Array<{ facets: number[]; lo: number; hi: number }> = [];
+  const list = facets.map((f) => { const p = s.faces.vertices(f).map((v) => dot(nd.subarray(3 * v, 3 * v + 3), dir)); return { f, lo: Math.min(...p), hi: Math.max(...p) }; }).sort((a, b) => a.lo - b.lo);
+  const tol = 1e-6 * (list.reduce((m, x) => Math.max(m, x.hi), -Infinity) - list[0]!.lo);
+  for (const x of list) { const g = out.at(-1); if (g && x.lo <= g.hi + tol) { g.facets.push(x.f); g.hi = Math.max(g.hi, x.hi); } else out.push({ facets: [x.f], lo: x.lo, hi: x.hi }); }
+  return out;
+}
+
+/** Do nodes a and b lie on the same conductor (joined through edges on walls)? */
+function oneConductor(s: DrivenSolver, a: number, b: number, wall: (e: number) => boolean): boolean {
+  const next = new Map<number, number[]>(), add = (i: number, j: number): void => { const l = next.get(i); if (l) l.push(j); else next.set(i, [j]); };
+  for (let f = 0; f < s.mesh.facets.boundary.length; f++) { const v = s.faces.vertices(f); for (const [i, j] of TRI_EDGES as [number, number][]) { const p = v[i]!, q = v[j]!, e = s.hm.edgeIndex(p, q); if (e !== undefined && e >= 0 && wall(e)) { add(p, q); add(q, p); } } }
+  const seen = new Set([a]), todo = [a];
+  while (todo.length) { const i = todo.pop()!; if (i === b) return true; for (const j of next.get(i) ?? []) if (!seen.has(j)) { seen.add(j); todo.push(j); } }
+  return false;
+}
+
+/**
+ * Lumped port across a gap: e1 = field of 1 V along `dir`, or radially between two circles. `outline`: corners of the sheet
+ * inside the faces. `gaps` = 2: the faces are two gaps on both sides of one conductor, e1 = 1 V from it outwards in each.
+ */
+export function lumpedPort(s: DrivenSolver, id: string, all: readonly number[], dir: number[] | 'radial', Z0: number, wmu: number, wall: (e: number) => boolean, outline?: readonly number[][], gaps: 1 | 2 = 1): PortModel {
   const facets = outline ? cutToOutline(s, id, all, outline) : all;
   const F = s.faces, nd = s.mesh.nodes;
+  if (!facets.length) throw new Error(`port '${id}': no faces in its selection`);
   // both ends of the gap must lie on metal: every outline edge across the voltage is a wall
-  const ends = (across: (a: number, b: number) => 0 | 1 | -1): void => {
+  const ends = (across: (a: number, b: number) => 0 | 1 | -1, own: readonly number[] = facets, which = ''): void => {
     const n = new Map<number, [number, number, number]>(), bare = [0, 0], seen = [0, 0];
-    for (const f of facets) { const v = F.vertices(f); for (const [i, j] of TRI_EDGES as [number, number][]) { const e = s.hm.edgeIndex(v[i]!, v[j]!)!, h = n.get(e); if (h) h[0]++; else n.set(e, [1, v[i]!, v[j]!]); } }
+    for (const f of own) { const v = F.vertices(f); for (const [i, j] of TRI_EDGES as [number, number][]) { const e = s.hm.edgeIndex(v[i]!, v[j]!)!, h = n.get(e); if (h) h[0]++; else n.set(e, [1, v[i]!, v[j]!]); } }
     for (const [e, [c, a, b]] of n) { if (c !== 1) continue; const k = across(a, b); if (!k) continue; const o = k < 0 ? 0 : 1; seen[o]!++; if (!wall(e)) bare[o]!++; }
-    if (bare[0] || bare[1]) throw new Error(`port '${id}': a lumped port joins two metals, but ${bare[0] && bare[1] ? 'neither end' : 'only one end'} of its voltage lies on a conducting surface (pec or impedance); let its faces span the whole gap`);
+    if (bare[0] || bare[1]) throw new Error(`port '${id}': a lumped port joins two metals, but ${bare[0] && bare[1] ? 'neither end' : 'only one end'} of its voltage${which} lies on a conducting surface (pec or impedance); let its faces span the whole gap`);
   };
+  const flat = (d: number[]): void => { for (const f of facets) { const E = F.at(f); for (let q = 0; q < E.nq; q++) if (Math.abs(dot(E.n.subarray(3 * q, 3 * q + 3), d)) > 1e-6) throw new Error(`port '${id}': the voltage direction must lie in its faces`); } };
   let e1: (x: ArrayLike<number>, o: Float64Array) => void;
-  if (dir === 'radial') {
+  const parts = dir === 'radial' || outline ? [] : gapsAlong(s, facets, dir), axis = dir === 'radial' ? '' : 'xyz'[dir.findIndex((v) => v !== 0)] ?? '';
+  if (gaps === 1 && parts.length > 1) throw new Error(`port '${id}': its faces lie apart along ${axis}, with something between them. For two gaps on both sides of one conductor state gaps: 2, else select one gap`);
+  if (gaps === 2) {
+    if (dir === 'radial' || outline) throw new Error(`port '${id}': gaps: 2 needs a voltage along x, y or z and the whole faces of both gaps`);
+    if (parts.length !== 2) throw new Error(`port '${id}': gaps: 2 needs two gaps that lie apart along ${axis}, one on each side of a conductor; its faces form ${parts.length === 1 ? 'one piece' : `${parts.length} pieces`} along ${axis}`);
+    flat(dir);
+    const near = parts.map(({ facets: own, lo, hi }, k) => {
+      const l = hi - lo; if (!(l > 0)) throw new Error(`port '${id}': its faces have no extent along the stated direction`);
+      const at = (v: number) => (dot(nd.subarray(3 * v, 3 * v + 3), dir) - lo) / l;
+      ends((i, j) => (at(i) < 1e-6 && at(j) < 1e-6 ? -1 : at(i) > 1 - 1e-6 && at(j) > 1 - 1e-6 ? 1 : 0), own, ` in the gap ${k ? 'above' : 'below'} the conductor (along ${axis})`);
+      return own.flatMap((f) => F.vertices(f)).find((v) => (k ? at(v) < 1e-6 : at(v) > 1 - 1e-6))!;
+    });
+    if (!oneConductor(s, near[0]!, near[1]!, wall)) throw new Error(`port '${id}': gaps: 2 stands for one conductor between two gaps, but the metals at the inner sides of its gaps are not joined. For two strips use one port per gap`);
+    const [a, b] = parts as [typeof parts[0], typeof parts[0]], mid = (a.hi + b.lo) / 2;
+    e1 = (x, o) => { const c = dot(x, dir) < mid ? -1 / (a.hi - a.lo) : 1 / (b.hi - b.lo); for (let d = 0; d < 3; d++) o[d] = c * dir[d]!; };
+  } else if (dir === 'radial') {
     const Fr = portFrame(s, id, facets), { c, a, b } = annulus(s, id, Fr), L = Math.log(b / a), rOf = (v: number) => Math.hypot(nd[3 * v]! - c[0]!, nd[3 * v + 1]! - c[1]!, nd[3 * v + 2]! - c[2]!), rm = (a + b) / 2;
     ends((i, j) => (rOf(i) > rm && rOf(j) > rm ? 1 : -1));
     e1 = (x, o) => { const r2 = (x[0]! - c[0]!) ** 2 + (x[1]! - c[1]!) ** 2 + (x[2]! - c[2]!) ** 2; for (let d = 0; d < 3; d++) o[d] = (x[d]! - c[d]!) / (r2 * L); };
@@ -236,7 +276,7 @@ export function lumpedPort(s: DrivenSolver, id: string, all: readonly number[], 
       for (const f of facets) { const v = F.vertices(f); for (const [i, j] of TRI_EDGES as [number, number][]) { const e = s.hm.edgeIndex(v[i]!, v[j]!)!, k = side(v[i]!, v[j]!); if (!k || seen.has(e) || !wall(e)) continue; seen.add(e); const o = k < 0 ? 0 : 1, a = [v[i]!, v[j]!].map((q) => dot(nd.subarray(3 * q, 3 * q + 3), t)); held[o]! += Math.max(0, Math.min(end[o]![1], Math.max(...a)) - Math.max(end[o]![0], Math.min(...a))); } }
       if (end.some(([a, b], o) => !(b - a > 1e-6 * l) || held[o]! < (1 - 1e-6) * (b - a))) throw new Error(`port '${id}': both ends of its outline must lie on conducting surfaces (pec or impedance) over their full width`);
     } else ends((i, j) => (at(i) < 1e-6 && at(j) < 1e-6 ? -1 : at(i) > 1 - 1e-6 && at(j) > 1 - 1e-6 ? 1 : 0));
-    for (const f of facets) { const E = F.at(f); for (let q = 0; q < E.nq; q++) if (Math.abs(dot(E.n.subarray(3 * q, 3 * q + 3), dir)) > 1e-6) throw new Error(`port '${id}': the voltage direction must lie in its faces`); }
+    flat(dir);
     e1 = (_x, o) => { for (let d = 0; d < 3; d++) o[d] = dir[d]! / l; };
   }
   let N = 0; const o = new Float64Array(3);
