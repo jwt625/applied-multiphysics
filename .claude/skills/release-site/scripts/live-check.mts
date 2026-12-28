@@ -58,6 +58,7 @@ for (const id of ids.split(',')) {
 		const t = await body(p);
 		console.log(id, t.match(/solved [\d.]+ m?s/)?.[0], t.match(/\d+\/\d+ within limit/)?.[0] ?? '');
 	} catch (e) { fail(`${id}: ${(e as Error).message.split('\n')[0]}`); }
+	await p.waitForTimeout(2000);   // slices are drawn after the word "solved"
 	await p.screenshot({ path: `${out}/model-${id}.png` });
 	await p.context().close();
 }
