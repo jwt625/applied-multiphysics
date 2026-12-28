@@ -4,7 +4,9 @@
 //     (measured-facts.ts, `pnpm measured`).
 //   - Every other model: one line here. Take it from the references of its eval cases (`form`), or, without a case,
 //     from the "reference:" text of its sims file; never guess. 'none' when nothing is stated.
-//   - A model compared with another solver whose values are not published is 'solver' (./solver-levels.ts).
+//   - Every model rebuilt from an earlier calculation is 'solver' from its first day, never 'none' (owner, 2026-12-28).
+//     Until its comparison is finished it shows "comparison not finished" instead of a level; its levels come from
+//     ./solver-levels.ts.
 // test/filters.test.ts fails when a listed model has no type, or when the line disagrees with the eval cases.
 
 export type ExampleType = 'measured' | 'benchmark' | 'textbook' | 'analytic' | 'paper-sim' | 'solver' | 'none';
@@ -255,7 +257,7 @@ export const REFERENCES: Readonly<Record<string, string>> = {
 	'star-coupler-100ghz': 'Another finite-element solver on the same problem, with its dimensions and materials set here for the comparison. Also, ports with modes computed on the section are checked against line theory in the engine tests',
 	'slot-antenna-board': 'Another finite-element solver on the same problem, with its dimensions and materials set here for the comparison. Also, the open boundary, the lumped port and the far field are checked on a dipole in the engine tests',
 	'bow-tie-antenna': 'Another finite-element solver on the same problem, with its dimensions and materials set here for the comparison. Also, the open boundary, the lumped port and the far field are checked on a dipole in the engine tests',
-	'car-radar-echo': 'Not graded; a metal sphere is checked against the exact series, and a tilted plate against a level one, in the engine tests',
+	'car-radar-echo': 'Own shape, not compared with another calculation; a metal sphere is checked against the exact series, and a tilted plate against a level one, in the engine tests',
 	'curled-horn-on-board': 'Another finite-element solver on the same problem, with its dimensions and materials set here for the comparison. Also, the open boundary, the lumped port and the far field are checked on a dipole in the engine tests',
 	'microstrip-pair-to-wr10': 'Another finite-element solver on the same problem, with its dimensions and materials set here for the comparison. Also, ports with computed modes are checked against line theory in the engine tests',
 	'pixel-pattern-filter': 'Another finite-element solver on the same problem, with its dimensions and materials set here for the comparison. Also, line and port of the same board are checked against formulas',

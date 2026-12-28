@@ -802,12 +802,23 @@ function opticalPermittivity(spec: Spec, study: StudyNode, nodes: Array<{ id: st
       // absorption: these solvers take one real permittivity, so n^2 stands only where the extinction coefficient is small
       const kv: { value?: number | Record<string, number>; error?: string } = 'kappa' in ov ? { value: rec.kappa } : id && lib ? libraryValue(lib, id, 'kappa', { lambda }, T) : {};
       const kMax = kv.value === undefined ? 0 : typeof kv.value === 'number' ? kv.value : Math.max(...Object.values(kv.value));
+      // a crystal with two indices: the periodic cell takes them as a tensor (em3d/bloch.ts)
+      const two = ph.type === 'emw' && optical && n !== null && typeof n === 'object' && 'perp' in n && 'par' in n && ((ph as { bcs?: Array<{ type: string }> }).bcs ?? []).some((b) => b.type === 'periodic') ? n as { perp: number; par: number } : null;
       const absorbs = typeof n === 'number' && kMax > MAX_KAPPA_RATIO * n;
       const kUnknown = kv.value === undefined && kv.error !== undefined && !/has no property|no property/.test(kv.error);
       if (absorbs) {
         const text = `material '${m.id}' absorbs at ${um} (index n = ${n}, extinction coefficient k = ${Number(kMax.toPrecision(5))}, above ${MAX_KAPPA_RATIO} n), and this eigenmode solver takes only a real, lossless permittivity: n^2 = ${Number((n * n).toPrecision(5))} would be wrong (n^2 - k^2 = ${Number((n * n - kMax * kMax).toPrecision(5))})`;
         if (optical) throw new Error(`${ph.id}: ${text}. Leave the material out and set its surface to a conducting wall, or override eps_r${auto ? `; permittivity: low-frequency in the settings of '${ph.id}' takes the library permittivity` : ''}`);
         if (rec.eps_r !== undefined) notes.push(`warning: ${text}; the library permittivity ${rec.eps_r} used here is a low-frequency value`);
+        continue;
+      }
+      if (two) {
+        if (kMax > MAX_KAPPA_RATIO * Math.min(two.perp, two.par)) throw new Error(`${ph.id}: material '${m.id}' absorbs at ${um} (extinction coefficient k = ${Number(kMax.toPrecision(5))}), and a periodic cell takes only a lossless permittivity; override eps_r`);
+        for (const k of Object.keys(rec)) if (k === 'eps_r' || k.startsWith('eps_r.')) delete rec[k];
+        rec['eps_r.perp'] = two.perp ** 2; rec['eps_r.par'] = two.par ** 2;
+        if (v.combined) notes.push(`warning: material '${m.id}': refractive index at ${T} K: ${v.combined}`);
+        notes.push(`material '${m.id}': permittivity ${two.perp ** 2} across and ${two.par ** 2} along the crystal axis = n^2 with n = ${two.perp} and ${two.par} at ${um}, the wavelength of the search frequency`);
+        if (kUnknown) notes.push(`warning: the absorption of material '${m.id}' at ${um} could not be checked and is taken as zero: ${kv.error!.slice(0, 160)}`);
         continue;
       }
       if (optical) {

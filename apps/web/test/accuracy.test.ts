@@ -142,6 +142,9 @@ test('every listed model has an accuracy, or a reason of its own why not', () =>
 			if (t.kind !== worstOf(e.grades.counts) || t.tags.length !== Object.values(e.grades.counts).filter(Boolean).length) bad.push(`${e.id}: ${t.text} does not show every level`);
 			const only = !!e.grades.unpublished && !gradesOfCompared(e.id).length;
 			if (only ? e.grades.worst.length || e.grades.max : !e.grades.worst.length || e.grades.worst.length > KEEP || Math.abs(e.grades.worst[0]!.error) !== e.grades.max) bad.push(`${e.id}: values furthest off`);
+		} else if (e.types?.includes('solver')) {
+			// rebuilt, comparison not finished: shown as such
+			if (t.text !== 'comparison not finished') bad.push(`${e.id}: ${t.text}`);
 		} else if (!UNGRADED[e.id] && !boundsReason(e.id)) bad.push(`${e.id}: no accuracy and no reason (library/accuracy-notes.ts)`);
 	}
 	for (const id of [...Object.keys(SETUP), ...Object.keys(UNGRADED)]) if (!listed.has(id)) bad.push(`${id}: noted but not listed`);

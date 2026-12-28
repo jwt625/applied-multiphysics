@@ -188,12 +188,12 @@ export function withMeasured(entries: readonly CatalogEntry[], sums: Readonly<Re
 export interface ResultTag { text: string; kind: Level | 'none'; tip: string; tags: Array<{ kind: Level | 'none'; text: string }> }
 export function resultTag(e: CatalogEntry): ResultTag {
 	const g = e.grades;
-	if (!g) return { text: 'not graded', kind: 'none', tip: reasonOf(e), tags: [{ kind: 'none', text: 'not graded' }] };
+	if (!g) { const text = e.types?.includes('solver') ? 'comparison not finished' : 'not graded'; return { text, kind: 'none', tip: reasonOf(e), tags: [{ kind: 'none', text }] }; }
 	const tags = levelTags(g), more = infoText(g.info);
 	return { text: tags.map((t) => t.text).join(', '), kind: worstOf(g.counts)!, tip: `${tags.map((t) => t.tip).join(', ')}${more ? `. ${more}` : ''}`, tags };
 }
 /** Why a model has no accuracy. */
-export const reasonOf = (e: CatalogEntry): string => UNGRADED[e.id] ?? boundsReason(e.id) ?? (e.measured !== undefined ? 'The values to compare have not been computed yet' : 'No published value and no formula to compare with');
+export const reasonOf = (e: CatalogEntry): string => UNGRADED[e.id] ?? boundsReason(e.id) ?? (e.measured !== undefined ? 'The values to compare have not been computed yet' : e.types?.includes('solver') ? 'The comparison with another solver is not finished' : 'No published value and no formula to compare with');
 /** What the hover card says beside the values: a different setup, the mesh, values not shown. */
 export function gradeNotes(e: CatalogEntry): string[] {
 	const g = e.grades, hidden = g ? totalOf(g.counts) - totalOf(g.unpublished ?? noCounts()) - g.worst.length : 0;

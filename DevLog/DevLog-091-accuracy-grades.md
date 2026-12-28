@@ -116,5 +116,6 @@ Owner, 2026-12-28: rebuilt models listed without a reference "should be another 
 - Without a level: values that are zero but for the arithmetic (below 1e-12 of the largest), and quantities for which the two calculations do not hold the same thing. The table of the model names them.
 - Fields and pictures were compared point by point for many models. They are rated only where the field is the result (glass disc, movement along the fibre).
 - Every level "> 10 %" has one line on the cause: what the comparison proved, or "cause not known".
-- Not rated, type stays "No reference": silicon diode, membrane with air, package with moisture, radar echo of a truck. No result of another solver was compared for them.
+- Owner, 2026-12-28: every rebuilt model has the type "Another solver" from its first day. Without a finished comparison it shows "comparison not finished" instead of a level, never "No reference".
+- Type stays "No reference": radar echo of a truck (own shape), silicon diode, membrane with air, package with moisture. They are our own examples, not rebuilt from an earlier calculation, and nothing was compared.
 - The thin nitride strip over silicon is compared with our own finite-difference solver only, as before.

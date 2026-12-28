@@ -60,76 +60,76 @@ Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from 
 |---|---|---|---|---|---|
 | 29 | Coaxial post that feeds a flat round guide | RF and microwave | none expected: coaxial port and open rim exist | S | 4 |
 | 30 | Flat microwave guide with a tube through it | RF and microwave | none expected | S | 4 |
-| 31 | Slanted, coated end of a waveguide | Optics | far field behind a guide driven by a port (to be checked) | S | 4 |
-| 32 | Acoustic lens from sapphire into water | Acoustics | absorbing layer in solid and fluid at once (to be checked) | S | 4 |
+| 31 | Slanted, coated end of a waveguide | Optics | none for the main file; far field behind a port-driven guide only for the variant with a round air side | S | 4 |
+| 32 | Acoustic lens from sapphire into water | Acoustics | round open face next to a solid in 2D and graded complex density are missing: use absorbing layers | S | 4 |
 | 33 | Flexure gripper cut from acrylic sheet | Solids | none expected | S | 4 |
-| 34 | Aluminium strips on sapphire pushed sideways, shear waves | Solids | none expected | S | 4 |
+| 34 | Aluminium strips on sapphire driven along the normal, sound waves | Solids | none expected | S | 4 |
 | 35 | Clamped lithium niobate drum | Piezoelectric | none expected | S | 4 |
-| 36 | Periodically poled lithium niobate sound guide | Piezoelectric | two crystal directions of one material in one model (to be checked) | S | 4 |
-| 37 | Twisted wire pair at very high frequency | RF and microwave | loss of wires far thinner than the field (mesh to be checked) | S | 4 |
+| 36 | Periodically poled lithium niobate sound guide | Piezoelectric | none expected: signed crystal axes per material exist | S | 4 |
+| 37 | Three parallel wires as a guide at very high frequency | RF and microwave | none expected; three waves of equal index must be compared as a set | S | 4 |
 | 38 | Two unlike silicon guides side by side, avoided crossing | Optics | following a mode through a sweep (to be checked) | S | 4 |
 | 39 | Lithium niobate plate on thin tethers, heated | Heat | none expected | S | 4 |
 | 40 | Wave billiard: polygon with a round hole, many modes | Quantum and free equations | plot of level spacings; the equation itself is the same as closed sound with zero pressure | S | 4 |
-| 41 | Modes of a microwave oven | RF and microwave | none expected | S | 5 |
-| 42 | Quarter-wave coaxial cavity with a tuning rod | RF and microwave | none for a lossless cavity; wall loss in modes for quality factors | S | 5 |
-| 43 | Cavity made of overlapping drilled holes | RF and microwave | crossing cylinders in 3D geometry; open ends and wall loss in modes | M | 5 |
-| 44 | Chip antenna with a lumped inductor in a cavity | RF and microwave | inductor and capacitor sheets in 3D modes; tiny metal in a large cavity | L | 5 |
-| 45 | Split-tube loop-gap resonator | RF and microwave | wall loss in 3D modes; thin gap | M | 5 |
-| 46 | Silicon block on tethers as a millimetre-wave cavity | RF and microwave | open 3D modes with quality factor (complex search) | L | 5 |
-| 47 | Silicon guide held by thin tethers, bands of light | RF and microwave | none expected: 3D light bands exist | S | 5 |
-| 48 | Metal guide into the tethered silicon guide | RF and microwave | port and absorbing layer in one 3D model (to be checked); long taper | M | 5 |
-| 49 | Coplanar line between two ports | RF and microwave | numeric port on three separate conductors (to be checked) | S | 5 |
-| 50 | Coupled coplanar resonators as a band-pass filter | RF and microwave | thin gaps in long lines. Reduced: half model by symmetry or fewer sections, sweep from a few full solutions | L | 5 |
-| 51 | Fan-shaped probe from a metal guide to a chip | RF and microwave | numeric port on a chip line inside a metal guide (to be checked) | M | 5 |
+| 41 | Modes of an empty metal box, size of a microwave oven | RF and microwave | none expected | S | 5 |
+| 42 | Quarter-wave coaxial cavity with a sapphire rod | RF and microwave | none for a lossless cavity; graded absorber at the open end, use an absorbing layer | S | 5 |
+| 43 | Cavity made of overlapping drilled holes | RF and microwave | crossing cylinders in 3D geometry; ends closed and no wall loss in the tree | M | 5 |
+| 44 | Two antenna pads on a sapphire chip in a cavity, no inductor | RF and microwave | tiny metal in a large cavity; static capacitance of the pads | L | 5 |
+| 45 | Split-tube loop-gap resonator | RF and microwave | thin gap; no wall loss in the tree | M | 5 |
+| 46 | Silicon block on four tethers between two metal plates, millimetre-wave cavity | RF and microwave | open 3D modes with quality factor (complex search) | L | 5 |
+| 47 | Silicon guide held by thin tethers, light modes at the edge of the zone | RF and microwave | none expected: 3D light bands exist | S | 5 |
+| 48 | Metal guide to tethered silicon guide and back to a metal guide | RF and microwave | two metal-guide ports beside an open scattering face, no absorbing layer; long model | M | 5 |
+| 49 | Coplanar line between two ports | RF and microwave | lumped port made of two opposite gaps (to be checked); no numeric port in the tree | S | 5 |
+| 50 | Coupled coplanar resonators as a band-pass filter | RF and microwave | lumped ports of two opposite gaps; thin gaps in long lines. Reduced: half model by symmetry or fewer sections, sweep from a few full solutions | L | 5 |
+| 51 | Fan-shaped probe from a metal guide to a chip | RF and microwave | lumped port of two opposite gaps on the chip line inside a metal guide (to be checked) | M | 5 |
 | 52 | Open end of a coaxial line with a pin, radiation | RF and microwave | none expected | S | 5 |
 | 53 | Probe pads on silicon, capacitance | Electrostatics | none expected | S | 6 |
-| 54 | Pads of two chips face to face, stray capacitance | Electrostatics | none: large air space in place of an open-boundary method | S | 6 |
+| 54 | Two pads side by side, 3 um above a silicon chip, stray capacitance | Electrostatics | none: large air space in place of an open-boundary method | S | 6 |
 | 55 | Coaxial pin above chip pads, coupling capacitance | Electrostatics | none expected | S | 6 |
 | 56 | Lithium niobate strip between electrodes, 3D field | Electrostatics | direction-dependent permittivity in 3D (today 2D sections only) | M | 6 |
 | 57 | Silicon comb beams pulled by a voltage | Electrostatics | electrostatic force on a solid | M | 6 |
 | 58 | Two permanent magnets | Magnetics | remanence of a magnet as a material value; force between bodies | M | 6 |
 | 59 | Magnetic hose of nested shells | Magnetics | none expected; strong contrast of permeability | S | 6 |
-| 60 | Magnetic shield can | Magnetics | none expected | S | 6 |
-| 61 | Coil pair with a superconducting plate | Magnetics | none expected: film and coils exist | S | 6 |
+| 60 | Magnetic shield can, open at one end, beside three coil rings | Magnetics | none expected | S | 6 |
+| 61 | Coil pair with a thin, highly permeable plate, inductance | Magnetics | thin plate as a boundary with permeability (to be checked), or a thin area | S | 6 |
 | 62 | Loop beside a line, mutual inductance in 3D | Magnetics | 3D magnetostatics with currents along lines | L | 6 |
 | 63 | Current through a nanowire pattern, resistance | Currents | outline typed by hand, or import of a layout | S | 6 |
-| 64 | Bands of sound in a thin silicon plate | Solids | none expected | S | 7 |
+| 64 | Sound modes of a thin silicon plate at one wavevector | Solids | none expected | S | 7 |
 | 65 | Sound along a hollow channel in a solid | Solids | sorting guided from box modes (to be checked) | S | 7 |
-| 66 | Fishbone silicon guide, bands of sound | Solids | symmetry class of each band | M | 7 |
-| 67 | Transducer cell, lithium niobate on silicon | Piezoelectric | sorting surface from bulk modes in a layered cell | M | 7 |
+| 66 | Wavy silicon guide with holes, sound and light at the edge of the zone | Optomechanics | symmetry class of each mode; light modes of the same cell | M | 7 |
+| 67 | Transducer cell, lithium niobate strip on a thin silicon plate | Piezoelectric | sorting of modes in a layered free plate | M | 7 |
 | 68 | Transducer that launches plate waves into silicon | Piezoelectric | power carried by each plate wave | M | 7 |
 | 69 | Lithium niobate ridge on sapphire as a sound guide | Piezoelectric | sorting guided from box modes in piezo bands | M | 7 |
 | 70 | Line guide inside a phononic shield lattice | Piezoelectric | bands of a large cell with many folded modes | M | 7 |
-| 71 | Two-layer bender, lithium niobate on silicon | Piezoelectric | none expected | S | 7 |
-| 72 | Cantilever that weighs a small mass | Piezoelectric | none expected if the mass is a body of its own (to be checked) | S | 7 |
-| 73 | Two lithium niobate blocks joined by a wire | Piezoelectric | circuit network between terminals, floating nodes | M | 7 |
-| 74 | Resonance as a circuit, one and two coupled | Circuits | small circuit solver in frequency | M | 7 |
-| 75 | Transmission line with coupling capacitor and source | Circuits | 1D line equation joined to a circuit | M | 7 |
+| 71 | Bender of lithium niobate on silicon with two metal films | Piezoelectric | none expected | S | 7 |
+| 72 | Lithium niobate cantilever between two aluminium films, modes and drive | Piezoelectric | none expected | S | 7 |
+| 73 | Two lithium niobate blocks joined by a wire (file to be settled) | Piezoelectric | circuit network between terminals, floating nodes | M | 7 |
+| 74 | Two coupled resonances as a circuit | Circuits | small circuit solver in frequency | M | 7 |
+| 75 | Transmission line between two coupling capacitors, with a source | Circuits | 1D line equation joined to a circuit | M | 7 |
 | 76 | Lithium niobate resonator in a shield with absorbing anchors | Piezoelectric | large 3D modes with an absorbing layer. Reduced: symmetry, fewer mirror cells | L | 8 |
-| 77 | Anchored silicon sound guide, leakage | Solids | absorbing layer in modes of plain solids, with a wavevector | L | 8 |
-| 78 | Finger transducer on a lithium niobate ridge on sapphire | Piezoelectric | absorbing layer together with a wavevector in piezo modes | L | 8 |
+| 77 | Silicon sound guide anchored through a shield lattice, leakage | Solids | absorbing layer in modes of plain solids, with a wavevector | L | 8 |
+| 78 | Finger transducer cell on a lithium niobate ridge on sapphire | Piezoelectric | absorbing layer together with a wavevector in piezo modes | L | 8 |
 | 79 | Lithium niobate disk resonator on tethers | Piezoelectric | absorbing layer at the end of tethers in 3D modes | M | 8 |
-| 80 | Lithium niobate film on silicon at millimetre-wave frequency | Piezoelectric | none expected | S | 8 |
+| 80 | Lithium niobate film on a thin silicon membrane at millimetre-wave frequency | Piezoelectric | none expected | S | 8 |
 | 81 | Chirped transducer with a wide band | Piezoelectric | frequency sweep of a long slice from a few full solutions | M | 8 |
 | 82 | Sound in a medium with changing speed | Acoustics | density and speed as functions of position | M | 8 |
 | 83 | Transducer cell under water | Acoustics | periodic sides together with a fluid | M | 8 |
-| 84 | Water capsule on a shielded lithium niobate resonator | Acoustics | large coupled 3D model. Reduced: symmetry, fewer mirror cells | L | 8 |
+| 84 | Shielded lithium niobate resonator in an oxide capsule under water | Acoustics | large coupled 3D model. Reduced: symmetry, fewer mirror cells | L | 8 |
 | 85 | Lap joint between two sound guides | Solids | ports for sound guides with modes of the section | L | 8 |
-| 86 | Transducer under a silicon light guide, light shifted by sound | Optomechanics | strain to refractive index, overlap of light and sound | L | 8 |
-| 87 | Bright spot behind a disk | Optics | beam as a source. Reduced: the small version only; driven round light would make it a true disk | M | 9 |
-| 88 | Light cone of a fast charge | Optics | line source with a travelling phase; direction-dependent index | M | 9 |
+| 86 | Finger transducer cell on lithium niobate and sapphire with a silicon strip on top | Piezoelectric | absorbing layer together with a wavevector, as in 78 | L | 8 |
+| 87 | Bright line behind a strip, 2D stand-in for the disk | Optics | beam as a source. Reduced: the small version only; driven round light would make it a true disk | M | 9 |
+| 88 | Line source of light in a medium whose index depends on direction | Optics | index as a function of position, line source; no travelling source | M | 9 |
 | 89 | Fibre taper coated with silicon | Optics | none expected | S | 9 |
 | 90 | Fibre into a tapered silicon guide | Optics | 3D size. Reduced: symmetry planes, shorter taper | L | 9 |
-| 91 | Step in the width of a silicon guide, 3D | Optics | port with a computed mode beside an absorbing layer at optical frequency (to be checked) | M | 9 |
-| 92 | Two lithium niobate ridges with a movable gap | Optics | none expected | S | 9 |
+| 91 | Silicon guide that widens from 500 to 600 nm, 3D | Optics | port with a computed mode at optical frequency; closed metal outside, no absorbing layer | M | 9 |
+| 92 | Two lithium niobate ridges with a gap | Optics | none expected | S | 9 |
 | 93 | Silicon nanobeam mirror cell, light and sound | Optomechanics | coupling rate of light and sound in 3D (today round bodies only) | L | 9 |
-| 94 | Levels in complex potentials | Quantum and free equations | 1D free equation with complex eigenvalues; start case with two wells | M | 9 |
+| 94 | Levels in a complex potential | Quantum and free equations | 1D free equation with complex, position-dependent coefficients | M | 9 |
 | 95 | Membrane with a weight in a tube, sound transmission | Acoustics | sound ports beside a solid in 3D; tension in a membrane | M | 10 |
-| 96 | Folding table that sags | Solids | tubes at an angle joined to a plate | M | 10 |
+| 96 | Folding table that sags under a load | Solids | tubes at an angle joined to a plate | M | 10 |
 | 97 | Heat stress in letters of glass and rubber | Solids | outline import from a drawing | M | 10 |
-| 98 | Saw blade, flat and bent | Solids | bent plate with teeth in 3D geometry | M | 10 |
+| 98 | Tapered steel strip bent to an arc, vibration modes (saw blade without teeth) | Solids | bent strip in 3D geometry; both ends fixed, radius as a sweep | M | 10 |
 | 99 | Rubber ring pressed into a groove | Solids | large deformation, rubber law, contact | XL | 10 |
-| 100 | Copper rod and aluminium plate cooled by radiation | Heat | none expected | S | 10 |
+| 100 | Copper rod with seven aluminium plates in still air, heat flow | Heat | none expected | S | 10 |
 
 ## Tasks
 Engine and interface work behind the models. For the state of a model see the table above.
@@ -247,6 +247,13 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 10:24 PST: owner: when a solve ends, the model tree selects the node of the plot that comes into view. Added to lane first-compute.
 - 10:28 PST: progress table merged (PR 69, no release). Lane solver-levels proposes levels for 34 models; rules per kind were set today, after the numbers were known. Decided: a level comes from the mesh a visitor opens; small reflections are shown for information instead of left out; the hover counts the points per level; a cause is named only where the comparison proves it. A list of 72 more targets is being drawn up from the inventory (owner: 100 in total).
 - 10:33 PST: 72 more targets chosen, 100 in total: 32 small, 27 medium, 12 large, 1 very large. About 28 further distinct ones stay in reserve. First local build of results point by point over frequency shown to the owner.
+- 10:34 PST: mirror cell, engine part reported: crystals with turned permittivity in 3D light, leaning ellipses and wavy walls, potential that does not repeat; own tests pass, full suite and regression still running. Fault found: round leaning walls could turn a few cells over and the wave solver took them silently; models on main are being checked for it. Memory limit for the comparison runs raised to 4 GB, one at a time.
+- 10:36 PST: owner: read-only copies of the files of targets 29 to 100 approved, a few at a time. A copy is made when its model is ready to be compared, logged with its hash, and removed by name after the comparison. Estimate of time and tokens extended to 100 targets.
+- 10:38 PST: turned cells: no published model has one. All 51 models in 3D were meshed at their stated size; the smallest cell determinant relative to the straight cell is 0.42 (a turned cell is below 0). The finer meshes of convergence studies were not scanned. The wave solver now stops at such a cell, as the other 3D solvers did; one test covers eleven 3D settings.
+- 10:47 PST: owner on the convergence plot of direct solves: zoom to the data points; a threshold far away becomes an arrow at the edge with its value; the x axis grows as the points come in. Given to lane frequency-progress, for all convergence and growing result plots.
+- 10:49 PST: wave 4: settings of ten of the twelve targets written down for the builders, without results. The titles of 34 and 37 did not fit their files and are corrected; the titles of 41 to 100 are being checked in the same way. Lane wave4-waves started (40, 38, 30, 29, 31, 37); the second lane (39, 35, 36, 33, 34, 32) follows when another one ends.
+- 10:49 PST: owner: zoom along x, y and in a box for the convergence plot and all other point and line plots. Today only the plots of the Materials page have it. Given to lane frequency-progress.
+- 10:53 PST: titles of targets 41 to 100 checked against their settings: 29 corrected, among them some that promised more than the file holds (no teeth on the saw blade, no light in the sound cell under the silicon strip, no radiation at the copper rod). Target 73 waits for the right file.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -265,12 +272,34 @@ Measured from the session records: the coordinating session and all its agents, 
 | 02:15 PST, 2026-12-28 | 15.0 | 9.9M | 74.3M | 1646M |
 | 05:18 PST, 2026-12-28 | 18.0 | 10.5M | 81.2M | 1777M |
 | 09:28 PST, 2026-12-28 | 22.2 | 10.8M | 87.0M | 1833M |
+| 10:36 PST, 2026-12-28 | 23.3 | 11.2M | 90.8M | 1905M |
 
-Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
+### Estimate for all 100 targets (2026-12-28 10:36 PST)
+An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.
+- One figure counts targets: every new one costs as much as an average one so far.
+- The other counts effort: S = 1, M = 2, L = 4, XL = 8 (chosen weights). 86 are done, 156 are left. The new targets are smaller on average, so this figure is lower in total.
+- The use so far includes the interface work, releases, comparisons and hours with little work. Hours are wall-clock time with several agents at once; waiting for decisions or files from the archive comes on top.
+- The sizes of targets 29 to 100 come from reading the code; a gap in the engine found on the way can move a target up.
+
+| | Targets | Effort | Hours | Output tokens | Cache writes | Cache reads |
+|---|---|---|---|---|---|---|
+| Rest of 1 to 28 | 2 | rows 19, 26 and 27 | 1.8 to 3.8 | 0.9M to 1.8M | 7.0M to 15M | 0.1B to 0.3B |
+| Wave 4 | 12 | 12 S | 3.3 to 11 | 1.6M to 5.2M | 13M to 42M | 0.3B to 0.9B |
+| Wave 5 | 12 | 5 S, 4 M, 3 L | 6.8 to 11 | 3.3M to 5.2M | 26M to 42M | 0.6B to 0.9B |
+| Wave 6 | 11 | 7 S, 3 M, 1 L | 4.6 to 9.9 | 2.2M to 4.7M | 18M to 38M | 0.4B to 0.8B |
+| Wave 7 | 12 | 4 S, 8 M | 5.4 to 11 | 2.6M to 5.2M | 21M to 42M | 0.4B to 0.9B |
+| Wave 8 | 11 | 1 S, 4 M, 6 L | 8.9 to 9.9 | 4.3M to 4.7M | 35M to 38M | 0.7B to 0.8B |
+| Wave 9 | 8 | 2 S, 4 M, 2 L | 4.9 to 7.2 | 2.3M to 3.4M | 19M to 28M | 0.4B to 0.6B |
+| Wave 10 | 6 | 1 S, 4 M, 1 XL | 4.6 to 5.4 | 2.2M to 2.6M | 18M to 21M | 0.4B to 0.4B |
+| **All that is left** | 74 |  | 42 to 66 | 20M to 32M | 165M to 258M | 3.5B to 5.4B |
+| **All 100 targets, with the use so far** | 100 | | 66 to 90 | 32M to 43M | 256M to 349M | 5.4B to 7.3B |
+
+### Earlier estimate, for the first 28 targets
+Made at about 13:50 PST, 2026-12-27, for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 
 | | Hours | Output tokens | Cache writes | Cache reads |
 |---|---|---|---|---|
 | Remaining | 9 to 15 | 5M to 10M | N/A | N/A |
 | Whole effort | 12 to 18 | 7M to 12M | 45M to 75M | 0.9B to 1.5B |
 
-Task 16 was added after this estimate and is not in it. A new row of measured use is added at each release.
+Against it, with three of the 28 targets not finished: output tokens are inside the range; hours (23.3), cache writes (90.8M) and cache reads (1.9B) are above it. Task 16 was added after this estimate and is not in it. A new row of measured use is added at each release.
