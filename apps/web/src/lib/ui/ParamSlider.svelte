@@ -8,7 +8,7 @@
 	import Slider from './Slider.svelte';
 	import TextCommit from './TextCommit.svelte';
 
-	let { p, label = '', symbol = '', onpreview, ondragend, oncommit, ontext, resolved = '' }: { p: ParamView; /** plain name; the slider then stands below it (Play) */ label?: string; /** its letter, after the name */ symbol?: string; /** a value typed as text: with a unit, or a formula */ ontext?: (s: string) => void; onpreview?: (v: number) => void; ondragend?: () => void; oncommit: (v: number) => void; resolved?: string } = $props();
+	let { p, tight = false, label = '', symbol = '', onpreview, ondragend, oncommit, ontext, resolved = '' }: { p: ParamView; /** name, slider and field on one line */ tight?: boolean; /** plain name; the slider then stands below it (Play) */ label?: string; /** its letter, after the name */ symbol?: string; /** a value typed as text: with a unit, or a formula */ ontext?: (s: string) => void; onpreview?: (v: number) => void; ondragend?: () => void; oncommit: (v: number) => void; resolved?: string } = $props();
 	let live = $state<number | null>(null);
 	const shown = $derived(live ?? p.value);
 	const step = $derived(p.span ? (p.span[1] - p.span[0]) / 200 : 1);
@@ -18,7 +18,7 @@
 	const boxTip = $derived(p.value !== null && box !== String(p.value) ? `${tip}\nvalue ${p.value} ${unitLabel(p.unit)}`.trimEnd() : tip);
 </script>
 
-<div class="ps" class:named={!!label}>
+<div class="ps" class:named={!!label && !tight} class:tight>
 	{#if label}<span class="n" data-tip={tip}>{label}{#if symbol}{' '}<i>{symbol}</i>{/if}</span>
 	{:else}<span class="n mono" data-tip={tip}>{p.name}</span>{/if}
 	{#if p.value !== null && p.span}
@@ -41,6 +41,7 @@
 <style>
 	.ps { display: grid; grid-template-columns: 72px minmax(40px, 1fr) 68px 60px; gap: 6px; align-items: center; min-height: 24px; }
 	.ps.named { grid-template-columns: minmax(0, 1fr) 60px 56px; column-gap: 6px; row-gap: 1px; }
+	.ps.tight { grid-template-columns: 74px minmax(30px, 1fr) 60px 20px; }
 	.named > :global(input[type='range']) { grid-column: 1 / 4; grid-row: 2; }
 	.named i { font-family: Georgia, 'Times New Roman', serif; color: var(--ink); }
 	.n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
