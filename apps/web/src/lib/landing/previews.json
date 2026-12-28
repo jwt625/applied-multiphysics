@@ -402,6 +402,21 @@
    "solveMs": 3851,
    "plot": "p_mode"
   },
+  "coax-cavity-rod": {
+   "hash": "72b004895b0cba715a31d0d1ea2b4159c798edfce0c124cd6c8e699881cda8a3",
+   "materials": "",
+   "engine": "f96ed3314d44",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coax-cavity-rod-geom.webp",
+    "mesh": "coax-cavity-rod-mesh.webp",
+    "result": "coax-cavity-rod-result.webp"
+   },
+   "status": "solved",
+   "cells": 16416,
+   "solveMs": 12485,
+   "plot": "quarter"
+  },
   "coax-line": {
    "hash": "b3f9dd376d54291016c7f053a876d5688eafa4a2db2467e5b233aa9ed4ecaffe",
    "materials": "",
@@ -1463,6 +1478,21 @@
    "solveMs": 2794,
    "plot": "tilt_height"
   },
+  "loop-gap-resonator": {
+   "hash": "583d8836afde1af5794d0b276be00eb093642793633426b551a48e9287a5b0aa",
+   "materials": "",
+   "engine": "f96ed3314d44",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "loop-gap-resonator-geom.webp",
+    "mesh": "loop-gap-resonator-mesh.webp",
+    "result": "loop-gap-resonator-result.webp"
+   },
+   "status": "solved",
+   "cells": 13230,
+   "solveMs": 9960,
+   "plot": "gap_cut"
+  },
   "lvdt-voice-coil": {
    "hash": "b5e31897970c3d1e89024eb32dd26d9d16ef708fe12bf3d8b9302cc645a58853",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
@@ -1599,6 +1629,21 @@
    "cells": 5563,
    "solveMs": 352,
    "plot": "V_map"
+  },
+  "microwave-oven-box": {
+   "hash": "19d8e755c9703c1e54e3d69189a363a4b57ae2069e14fc31adfe6dce6d1e05b3",
+   "materials": "",
+   "engine": "f96ed3314d44",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "microwave-oven-box-geom.webp",
+    "mesh": "microwave-oven-box-mesh.webp",
+    "result": "microwave-oven-box-result.webp"
+   },
+   "status": "solved",
+   "cells": 1152,
+   "solveMs": 8769,
+   "plot": "high"
   },
   "mmi-1x2-splitter": {
    "hash": "b615bd9b5f232cd369e99fd18c99e55b107117e89a258c71fe7a4072e9a2bbfb",

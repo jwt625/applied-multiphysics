@@ -5,6 +5,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: a loop-gap resonator, a slotted metal tube in a can, that keeps a quarter of its electric energy in the slot.
+- New model: a quarter-wave coaxial cavity whose frequency a thin dielectric rod lowers, with the frequency over the depth of the rod.
+- New model: the standing waves of an empty box of the size of a microwave oven, 25 of them near 2.4 GHz.
 - Lumped ports for coplanar lines: one port can span the two gaps on both sides of a strip (setting `gaps: 2`), with one voltage and the sum of the two currents.
 - A lumped port whose faces lie apart along its voltage is now refused, with the setting that makes it a port of two gaps.
 
