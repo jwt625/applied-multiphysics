@@ -1,0 +1,54 @@
+# Lane ln-mirror-cell: one cell of a lithium niobate nanobeam mirror, light and motion
+
+Started 2026-12-28 10:11 PST. Branch `ln-mirror-cell`, from main 5e01aa2b (0.2.15). Engine check first, then the model.
+
+## What exists
+- `em3d/bloch.ts`: bands and modes of a periodic cell, one permittivity number per cell. Lithium niobate has two (n_o, n_e) and a direction.
+- Piezoelectric bands with sloped walls (lane solids-a). Slopes are tested on straight walls and circles, not on ellipses or curved outlines with periodic sides.
+- `prepare.ts`: at an optical search frequency a library material gives n squared; a crystal with two indices is refused.
+
+## Plan, engine
+1. Permittivity as a real symmetric tensor per cell of the mesh. Only the mass matrix changes; the gradients that are removed are built from it, so the
+   static fields and the count of the modes follow. In the model: two permittivities or indices (perp, par) from the library or stated, and the
+   orientation of the crystal in the settings of the physics (`crystals`, as in elasticity). Closed cavities and driven waves keep one number and say so.
+   Proof: uniform cell with a turned tensor against the ordinary and extraordinary wave; layers against a transfer matrix of the same tensor; the turned
+   cell of an unturned tensor; a tensor with three equal values against the number.
+2. Open sides. Bands below the light line decay in the air. Move the walls and state the change; mark the light line; say what lies above it.
+3. Slopes on an ellipse and on a wavy outline in one stack with periodic sides: volumes and wall positions against closed forms, partners exact.
+4. Two studies on one geometry: motion in the beam only, light in beam and air. Time per study and page memory in the browser.
+
+## Progress
+### 2026-12-28 10:34 PST, engine part
+What was added
+- Light in crystals: `tensors` in `em3d/bloch.ts`; in the model `crystals` in the settings of `emw`, values from `eps_r` {uniaxial, perp, par} or, at an optical search frequency, the library index. Closed cavities and driven waves refuse `crystals`.
+- Walls: an ellipse can lean by an angle (parallel curve; refused beyond its smallest radius of curvature). New `scale`, `drawnScale`, `center` of a slope: the outline at the far side is the drawn one times factors for x and y, straight lines between equal points. For walls whose two outlines are both known; with `drawnScale` layers follow a round outer wall.
+- Round lines that are no wall in a layer straighten there, and cells that a curve turns over get straight sides, with a warning. Before, the wave solver took such cells without a word (absolute value of the determinant), the others stopped.
+- `potential: open` of a periodic condition: only the displacement repeats, the sides carry no charge.
+
+Proof (errors in frequency or volume)
+| Test | Reference | Error |
+|---|---|---|
+| uniform crystal, turned axis, 3 wavevectors, 6 waves | ordinary and extraordinary wave | 2.6e-2 with 2 boxes per side, 2.3e-3 with 4 |
+| turned crystal and plain layer, slanted wavevector, 5 waves | 4 x 4 transfer matrix | 1.5e-5 |
+| three equal values; cell turned with its crystal | the number; the unturned cell | 1e-14; 4e-15 |
+| elliptical hole and wavy edge (32 chords), 11 deg, periodic | parallel curves | volume under 5e-5, corners 1e-9 um |
+| hole between two ellipses | closed form | volume under 2e-4, corners 1e-9 |
+| short cell with open potential | thickness wave stiffened by both field components | under 3e-3 |
+
+Size and time on a trial cell of the kind to be modelled (Node; its dimensions and results are not kept here)
+| Study | Unknowns | Time | Peak of the process |
+|---|---|---|---|
+| motion, 20 modes, zone centre | 20 713 / 44 856 / 84 752 | 5 / 17 / 27 s | 0.70 / 1.35 / 2.51 GB |
+| light, 15 modes, zone edge (real matrix) | 105 168 / 154 824 | 53 / 75 s | 1.93 / 2.84 GB |
+| light, 8 modes, general wavevector (complex matrix), less air | 82 720 (165 440 real) | 64 s | 3.42 GB |
+
+- For the page a band diagram of light must stay near 40 000 unknowns; the coarser mesh needs its own error statement.
+- At 84 752 unknowns the count that proves the list of vibrations complete is skipped (too large).
+- Air layers near a wavelength high give false modes of light among the guided ones; with layers of less than half a wavelength they are gone and the others stay.
+- Metal wall round the air: moved outwards from about one to two beam widths away, it changes the guided waves at the zone edge by up to 0.33 %, the lowest by 0.01 %.
+- Symmetry: with the crystal axis in the film at an angle to the beam no mirror plane is left. A half turn about the film normal remains at the zone centre and edge; not used.
+
+### 2026-12-28 10:38 PST, turned cells
+- The wave solver now refuses a curved cell whose determinant changes sign at its integration points (`refuseTurned` in `em3d/base.ts`, the entry of cavities, periodic cells and driven waves). The other 3D solvers already stopped.
+- `packages/physics/test/turned-cells.test.ts`: one cell turned over by hand in eleven 3D settings (heat, electrostatics, currents, elastic at rest / modes / cell, piezoelectric cell, acoustics, light in a cavity / driven / in a cell); each stops.
+- Published models: the 3D ones in `sims/` meshed at their stated size, 51 in all. Smallest determinant over that of the straight cell at corners, side middles and centre: 0.42 (`half-wave-dipole`), 0.79 next, none turned. Four on box grids have straight cells only. The two models with leaning walls (`ln-shield-cell-1d`, `ln-shield-cell-2d`) have straight walls, and their mesh is the same bit for bit as before this change, so their results do not move. Finer nested meshes of a convergence study were not scanned.

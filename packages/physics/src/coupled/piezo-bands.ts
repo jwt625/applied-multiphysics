@@ -96,7 +96,7 @@ export async function solvePiezoBands(o: PiezoBandsProblem): Promise<Solution & 
   const f: number[][] = [], residual: number[][] = [], fields: FieldData[] = [], fieldSteps: SolidBands['fieldSteps'] = [], stepF: number[] = [], notes: string[] = [], open: string[] = [], seen = new Set<string>();
   const scalars: Solution['scalars'] = {}, axes = ['x', 'y', 'z'].slice(0, dim), emb: { current: Embedding | null } = { current: null };
   let loose = false, applications = 0, factor = '', nnz = 0, dof = 0;
-  const rough: string[] = [], canSplit = must ?? (dim === 3 && !o.floating.length && !o.periodic.some((c) => c.uniform));
+  const rough: string[] = [], canSplit = must ?? (dim === 3 && !o.floating.length && !o.openPotential && !o.periodic.some((c) => c.uniform));
   let cell: ReturnType<typeof splitCell> | undefined;
   for (let ki = 0; ki < kVec.length; ki++) {
     checkAbort(o.signal);
@@ -158,7 +158,8 @@ export async function solvePiezoBands(o: PiezoBandsProblem): Promise<Solution & 
   notes.push(`bands: ${kVec.length} wavevectors, ${nb} bands in rising frequency; shapes at the named points of the path, in its order`);
   const lost = follower.at.at(-1)!.filter((j) => j < 0).length;
   if (lost) notes.push(`bands: ${lost} of the ${nb} modes of the first wavevector could not be followed to the end of the path (they leave the ${nb} lowest, or change shape by more than half between two points); more bands or more points follow them further`);
-  if (loose && o.mats.some((x) => x.e)) notes.push('piezo: no electrode fixes the potential, so at the zone centre the electric field has no mean value along the periodic directions. For a long wave the charges at its crests make such a field, so a band whose motion polarises the whole cell can jump at the zone centre');
+  if (o.openPotential) notes.push('piezo: the potential does not repeat (potential: open): the sides of the cell carry no charge, as if every cell stood alone electrically');
+  if (loose && !o.openPotential && o.mats.some((x) => x.e)) notes.push('piezo: no electrode fixes the potential, so at the zone centre the electric field has no mean value along the periodic directions. For a long wave the charges at its crests make such a field, so a band whose motion polarises the whole cell can jump at the zone centre');
   if (rough.length) notes.push(`piezo: rounding limits the frequency of ${rough.slice(0, 4).join(', ')}${rough.length > 4 ? ` and ${rough.length - 4} more` : ''}; the wave there is very long`);
   const out = sol as Solution & { notes?: string[]; normalization?: string };
   out.notes = [...open, ...notes]; out.normalization = PIEZO_WAVES_NORMALIZATION;

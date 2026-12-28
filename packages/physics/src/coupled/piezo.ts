@@ -71,6 +71,8 @@ export interface PiezoProblem {
   strains?: readonly StressFreeStrain[];
   /** pairs of opposite sides on which displacement and potential repeat, k = k.a / (2 pi): eigen and frequency studies */
   periodic?: readonly SolidPeriodic[];
+  /** the potential does not repeat: the sides of the cell carry no charge, as at the ends of a single cell */
+  openPotential?: boolean;
   /** absorbing cells (layer.ts); they are left out of the matrices of assemblePiezo */
   layers?: AbsorbingLayers;
   study: { kind: 'eigen'; nModes: number; shiftHz?: number | null } | { kind: 'stationary' } | { kind: 'frequency' };
@@ -118,8 +120,9 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   const ties = p.periodic?.length ? tiesOf(m, p.periodic, hasU, hasV, p.matOf) : null;
   if (ties) requireEven(m, p.periodic!, p.solidBcs, [{ id: 'ground', select: p.ground, key: '0' }, ...p.potentials.map((x) => ({ id: x.id, select: x.select, key: String(p.study.kind === 'eigen' ? 0 : x.V) })), ...p.floating.map((x) => ({ id: x.id, select: x.select, key: `terminal ${x.id}` }))].filter((x) => x.select.length), p.solid, p.study.kind === 'eigen');
   const turn = ties?.turned ? { re: new Float64Array(nn * nComp).fill(1), im: new Float64Array(nn * nComp) } : null;
-  if (turn) for (let v = 0; v < nn; v++) for (let d = 0; d < nComp; d++) { turn.re[nComp * v + d] = ties!.re[v]!; turn.im[nComp * v + d] = ties!.im[v]!; }
-  if (ties) {
+  if (turn) for (let v = 0; v < nn; v++) for (let d = 0; d < nComp; d++) { turn.re[nComp * v + d] = d === dim && p.openPotential ? 1 : ties!.re[v]!; turn.im[nComp * v + d] = d === dim && p.openPotential ? 0 : ties!.im[v]!; }
+  if (ties && p.openPotential && p.floating.length) throw new Error('piezo: electrodes with a free charge are not solved together with a potential that does not repeat (periodic condition, potential: open)');
+  if (ties && !p.openPotential) {
     // an electrode goes on behind the periodic side: the partners of its nodes belong to it
     const own = new Int32Array(nn).fill(-1);
     for (let v = 0; v < nn; v++) {
@@ -139,7 +142,7 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   for (let v = 0; v < nn; v++) {
     const w = ties ? ties.root[v]! : v;   // the lowest node of its class
     if (hasU[v]) for (let d = 0; d < dim; d++) map[nComp * v + d] = w === v ? n++ : map[nComp * w + d]!;
-    if (hasV[v] && floatOf[v]! < 0) map[nComp * v + dim] = w === v ? n++ : map[nComp * w + dim]!;
+    if (hasV[v] && floatOf[v]! < 0) map[nComp * v + dim] = w === v || p.openPotential ? n++ : map[nComp * w + dim]!;
   }
   p.floating.forEach(() => floatDof.push(n++));
   for (let v = 0; v < nn; v++) if (floatOf[v]! >= 0) { if (!hasV[v]) throw new Error(`piezo: floating electrode '${p.floating[floatOf[v]!]!.id}' is not on the dielectric`); map[nComp * v + dim] = floatDof[floatOf[v]!]!; }
