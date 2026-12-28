@@ -56,9 +56,9 @@ export const seen = (p: Page): Promise<Seen> => p.evaluate(() => {
 
 /** colour bar: ends, unit ('' for a mode, whose size is arbitrary) and colours */
 export async function barOf(p: Page): Promise<{ min: number; max: number; unit: string; stops: string }> {
-	const cb = await p.evaluate(() => ({ t: document.querySelector<HTMLElement>('.gfx .cb')?.dataset.tip ?? '', stops: document.querySelector<HTMLElement>('.gfx .cb .bar.h')?.style.background ?? '' }));
-	const r = /range (\S+) to (\S+)(?: ([^\s,;]+))?\n/.exec(`${cb.t}\n`);
-	if (!r) throw new Error(`no colour scale: ${cb.t}`);
+	// between two points of a sequence that runs there is no bar for a moment
+	const h = await p.waitForFunction(() => { const t = document.querySelector<HTMLElement>('.gfx .cb')?.dataset.tip ?? ''; return /range \S+ to \S+/.test(t) ? { t, stops: document.querySelector<HTMLElement>('.gfx .cb .bar.h')?.style.background ?? '' } : null; }, null, { timeout: 60000 }).catch(() => { throw new Error('no colour scale'); });
+	const cb = (await h.jsonValue())!, r = /range (\S+) to (\S+)(?: ([^\s,;]+))?\n/.exec(`${cb.t}\n`)!;
 	const max = Number(r[2]), min = Number(r[1]);
 	return { min: Math.abs(min) < 1e-9 * Math.abs(max) ? 0 : min, max, unit: r[3] ?? '', stops: cb.stops.replace(/^linear-gradient\(to right,\s*|\)$/g, '') };
 }
@@ -72,6 +72,7 @@ export async function pointTo(p: Page, i: number): Promise<string> {
 	await slide(p, i);
 	await p.waitForFunction((k) => document.querySelector('.gfx .anim .v')?.textContent?.includes(`(${k}/`), i + 1, { timeout: 60000 });
 	await p.waitForTimeout(400);
+	await drawn(p);
 	await p.waitForFunction(() => !!document.querySelector('.gfx .cb'), null, { timeout: 60000 });
 	return p.evaluate(() => (document.querySelector('.gfx .anim .v')?.textContent ?? '').replace(/\s*\(\d+\/\d+\)\s*$/, ''));
 }

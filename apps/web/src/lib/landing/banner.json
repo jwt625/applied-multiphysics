@@ -26,7 +26,12 @@
     "mode": {
      "poster": "ln-block-two-strips-mode.webp",
      "video": "ln-block-two-strips-mode.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "",
+      "min": 0,
+      "max": 1
+     }
     },
     "potential": {
      "poster": "ln-block-two-strips-potential.webp",
@@ -128,12 +133,22 @@
     "light": {
      "poster": "gaas-microdisk-om-light.webp",
      "video": "gaas-microdisk-om-light.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "",
+      "min": -1,
+      "max": 1
+     }
     },
     "breathing": {
      "poster": "gaas-microdisk-om-breathing.webp",
      "video": "gaas-microdisk-om-breathing.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "",
+      "min": 0,
+      "max": 1
+     }
     }
    }
   },
@@ -228,12 +243,22 @@
     "bend": {
      "poster": "beam-with-blocks-bands-bend.webp",
      "video": "beam-with-blocks-bands-bend.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "",
+      "min": 0,
+      "max": 1
+     }
     },
     "twist": {
      "poster": "beam-with-blocks-bands-twist.webp",
      "video": "beam-with-blocks-bands-twist.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "",
+      "min": 0,
+      "max": 1.02
+     }
     }
    }
   },
@@ -427,12 +452,22 @@
     "split": {
      "poster": "silicon-splitter-both-ways-split.webp",
      "video": "silicon-splitter-both-ways-split.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "A/m",
+      "min": -326,
+      "max": 326
+     }
     },
     "back": {
      "poster": "silicon-splitter-both-ways-back.webp",
      "video": "silicon-splitter-both-ways-back.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "A/m",
+      "min": -337,
+      "max": 337
+     }
     }
    }
   },
@@ -461,10 +496,20 @@
     "pressure": {
      "poster": "cylinder-array-channel-pocket-pressure.webp",
      "video": "cylinder-array-channel-pocket-pressure.mp4",
-     "seconds": 3
+     "seconds": 3,
+     "range": {
+      "unit": "Pa",
+      "min": -170,
+      "max": 170
+     }
     },
     "size": {
-     "poster": "cylinder-array-channel-pocket-size.webp"
+     "poster": "cylinder-array-channel-pocket-size.webp",
+     "range": {
+      "unit": "Pa",
+      "min": 0.00151,
+      "max": 170
+     }
     }
    }
   },

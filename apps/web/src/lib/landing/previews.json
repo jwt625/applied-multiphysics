@@ -1898,7 +1898,7 @@
   "pzt4-cube": {
    "hash": "0076455e8743778069d5b4305964e976a4b29a955dfaf80e47fdfe434e40586a",
    "materials": "8f92b736e9e39a74f9a5e287f7e345f346a107541755022a0d1848869a60dc5d",
-   "engine": "47c0a8fb2ffa",
+   "engine": "6fe4f331ba23",
    "date": "2026-12-28",
    "files": {
     "geom": "pzt4-cube-geom.webp",
@@ -1907,7 +1907,7 @@
    },
    "status": "solved",
    "cells": 1024,
-   "solveMs": 9173,
+   "solveMs": 9026,
    "resultView": "plot u_short (first 3D plot group)"
   },
   "pzt5a-disc-resonances": {
