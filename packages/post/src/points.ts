@@ -213,7 +213,9 @@ export function recoverPerDomain(mesh: Mesh, f: FieldData): Float64Array | null 
   if (hit && hit.mesh === mesh) return hit.values;
   const el = elementNodalOf(mesh, f);
   let values: Float64Array | null = null;
-  if (el) {
+  // every cell a group of its own: its own values
+  if (el && f.cellGroup?.length === nCells(mesh) && f.cellGroup.every((g, c) => g === c)) values = elementValues(mesh, f);
+  else if (el) {
     checkField(mesh, f);
     const k = NPC[mesh.cells.type], nc = f.components, nC = nCells(mesh), conn = mesh.cells.conn;
     const nN = mesh.nodes.length / mesh.dim;

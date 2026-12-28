@@ -94,18 +94,18 @@ results:
     - {id: tbl_turn, from: ev_turn}
     - {id: tbl_cmp, from: ev_cmp}
   plots:
-    - id: scattered
-      type: plot2d
-      label: scattered field, by direction
-      data: sol_turn
-      items:
-        - {id: Es, type: surface, expr: turn.Ez_sc_re, unit: V/m, colormap: balance}
     - id: total
       type: plot2d
       label: total field, by direction
       data: sol_turn
       items:
         - {id: Et, type: surface, expr: turn.Ez_re, unit: V/m, colormap: balance}
+    - id: scattered
+      type: plot2d
+      label: scattered field, by direction
+      data: sol_turn
+      items:
+        - {id: Es, type: surface, expr: turn.Ez_sc_re, unit: V/m, colormap: balance}
     - id: size_log
       type: plot2d
       label: log10 of the field amplitude, by direction

@@ -60,9 +60,16 @@ results:
   plots:
     - id: Ez_field
       type: plot2d
+      label: Total electric field, one moment
       data: sol_s
       items:
         - {id: Ez_re_surf, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
+    - id: Ez_scattered
+      type: plot2d
+      label: Scattered electric field, one moment
+      data: sol_s
+      items:
+        - {id: Ez_sc_re_surf, type: surface, expr: w.Ez_sc_re, unit: V/m, colormap: balance}
 provenance:
   values:
     params.lam0: {basis: user, date: 2026-11-18, note: "scale choice; r and tau depend on t / lambda0, eps and the angle only"}
