@@ -92,6 +92,12 @@ export function notesOf(sol: unknown): string[] {
 	return Array.isArray(n) ? n.map(String) : [];
 }
 
+/** Why the list of modes of a solution is not proved complete, [] when it is or when there is none. */
+export function openModesOf(sol: unknown): string[] {
+	const w = (sol as { warnings?: unknown } | null)?.warnings;
+	return Array.isArray(w) ? w.filter((x) => x?.code === 'modes-open').map((x) => String(x.text)) : [];
+}
+
 /** Typed arrays of a mesh, for transfer. */
 export function meshBuffers(m: Mesh): ArrayBuffer[] {
 	const out = [m.nodes, m.cells.conn, m.cells.domain, m.facets.conn, m.facets.boundary].map((a) => a.buffer as ArrayBuffer);

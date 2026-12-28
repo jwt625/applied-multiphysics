@@ -75,12 +75,18 @@ export function engineHash(root: string): string {
   return h.digest('hex').slice(0, 12);
 }
 
-/** Relative difference. A value smaller than its own limit band (it may be near zero) is measured against that band. */
-export function relDiff(now: number, before: number, band = 0): number {
+/** Relative difference. A value smaller than its own limit band (it may be near zero) is measured against that band.
+ * Two values that both lie within `floor` of zero are the same. */
+export function relDiff(now: number, before: number, band = 0, floor = 0): number {
   if (Object.is(now, before) || now === before) return 0;
+  if (floor > 0 && Math.abs(now) <= floor && Math.abs(before) <= floor) return 0;
   if (!Number.isFinite(now) || !Number.isFinite(before)) return Infinity;
   return Math.abs(now - before) / Math.max(Math.abs(before), band, Number.MIN_VALUE);
 }
+/** Engine scalars that are a share of a whole, between 0 and 1. Where symmetry makes one zero, only rounding is left of it. */
+const SHARE = /^(ez|te|pml)Fraction(_\d+)*$/;
+/** Values up to this size count as zero, for shares only; every other quantity has no floor. */
+export const floorOf = (quantity: string): number => (SHARE.test(quantity) ? 1e-12 : 0);
 export const bandOf = (l: Limit | null | undefined, ref: number | null): number => (l?.abs ?? (l?.rel !== undefined && ref !== null ? l.rel * Math.abs(ref) : 0));
 
 export interface Flat { numbers: Map<string, number>; texts: Map<string, string> }

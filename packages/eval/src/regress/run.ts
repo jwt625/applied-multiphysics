@@ -11,7 +11,7 @@ import { pointId, type Batch } from '../repro/jobs.ts';
 import { loadSetup, type Limit } from '../repro/setup.ts';
 import type { ConvergeFile, RunFile, VaryFile } from '../repro/report.ts';
 import type { MeasuredRecord } from '../../scripts/measured-record.ts';
-import { bandOf, columnNotes, diffFlat, engineHash, flatten, isVerdict, leaveOut, readResult, relDiff, SNAPSHOT, type Accepted, type Entry, type Flat, type Manifest } from './common.ts';
+import { bandOf, columnNotes, diffFlat, engineHash, flatten, floorOf, isVerdict, leaveOut, readResult, relDiff, SNAPSHOT, type Accepted, type Entry, type Flat, type Manifest } from './common.ts';
 import { SCRIPTS } from './scripts.ts';
 import { altered } from './snapshot.ts';
 import { makeTree } from './tree.ts';
@@ -137,11 +137,12 @@ interface Stored { values: Batch['values']; converge: Array<{ level: number; id:
 const acceptedOf = (m: Manifest, e: Entry, o: Options): Accepted | null => { const a = m.accepted?.[e.id]; return a && (!o.engine || o.engine === 'repo' || o.engine === a.engine) ? a : null; };
 
 /** New numbers of a setup against stored ones, and the verdicts that follow from both. */
-function compareSetup(r: Report, now: WorkerResult, old: Stored, rows: Row[], s: ReturnType<typeof loadSetup>['setup'], limits: Map<string, number>, full: boolean): void {
+export function compareSetup(r: Report, now: WorkerResult, old: Stored, rows: Row[], s: ReturnType<typeof loadSetup>['setup'], limits: Map<string, number>, full: boolean): void {
   r.max_rel = 0;
-  const see = (what: string, a: number | undefined, b: number, band = 0): void => { if (a === undefined) { r.notes.push(`no new value for ${what}`); r.max_rel = Infinity; return; } const d = relDiff(a, b, band); r.compared++; if (d > r.max_rel!) { r.max_rel = d; r.where = what; } };
+  const see = (what: string, a: number | undefined, b: number, band = 0, floor = 0): void => { if (a === undefined) { r.notes.push(`no new value for ${what}`); r.max_rel = Infinity; return; } const d = relDiff(a, b, band, floor); r.compared++; if (d > r.max_rel!) { r.max_rel = d; r.where = what; } };
+  const floor = (id: string): number => { const t = s.targets.find((x) => x.id === id || (x.curve && id.startsWith(`${x.id}@`))), e = t?.extract; return e && 'name' in e ? floorOf(String(e.name)) : 0; };
   const mode = (id: string, a: Batch['values'][string] | undefined, b: Batch['values'][string]): void => { if (b.mode && a?.mode && (a.mode.clear !== b.mode.clear || a.mode.numbers.join() !== b.mode.numbers.join())) r.modes.push(`${id}: mode ${b.mode.numbers.join('/')}${b.mode.clear ? '' : ' (not clear)'} -> ${a.mode.numbers.join('/')}${a.mode.clear ? '' : ' (not clear)'}`); };
-  for (const [id, b] of Object.entries(old.values)) { see(id, now.values[id]?.value, b.value, limits.get(id)); mode(id, now.values[id], b); }
+  for (const [id, b] of Object.entries(old.values)) { see(id, now.values[id]?.value, b.value, limits.get(id), floor(id)); mode(id, now.values[id], b); }
   for (const x of rows) {
     const before = simulated(x, old.values, s.targets), after = simulated(x, now.values, s.targets), limit: Limit | null = x.limit, frozen = !r.from_frozen;
     if (frozen && relDiff(before ?? NaN, x.simulated ?? NaN) > 1e-12 && !(before === null && x.simulated === null)) r.notes.push(`${x.id}: the stored comparison does not match the stored run`);
@@ -152,8 +153,8 @@ function compareSetup(r: Report, now: WorkerResult, old: Stored, rows: Row[], s:
     if (verdict !== seen) r.verdicts.push({ target: x.gated ? x.id : `${x.id} (not graded)`, before: seen, now: verdict });
   }
   if (full) {
-    for (const t of old.converge) see(`${t.id} at mesh level ${t.level}`, now.converge.find((x) => x.level === t.level)?.values[t.id]?.value, t.value, limits.get(t.id));
-    for (const x of old.vary) see(`${x.id} with ${x.change}`, now.vary.find((y) => y.change === x.change)?.values[x.id]?.value, x.value, limits.get(x.id));
+    for (const t of old.converge) see(`${t.id} at mesh level ${t.level}`, now.converge.find((x) => x.level === t.level)?.values[t.id]?.value, t.value, limits.get(t.id), floor(t.id));
+    for (const x of old.vary) see(`${x.id} with ${x.change}`, now.vary.find((y) => y.change === x.change)?.values[x.id]?.value, x.value, limits.get(x.id), floor(x.id));
   }
 }
 

@@ -10,7 +10,7 @@ import { jacobiEigen } from '@amp/core/la/sparse';
 import { FRESH } from '@amp/spec/fresh';
 import { NPC, facetNodes, facetsOn } from '../common/mesh.ts';
 import { PeriodicNodes } from '../common/bloch.ts';
-import type { SolidPeriodic } from '../elastic/bloch.ts';
+import { SECTOR_MODES, type SolidPeriodic } from '../elastic/bloch.ts';
 import { bcNodes, type SolidBc } from './assemble.ts';
 import { rollerDirection } from './frames.ts';
 
@@ -32,6 +32,7 @@ const place = (m: Mesh, v: number): string => Array.from({ length: m.dim }, (_, 
 
 /** Node classes and factors; `hasU`, `hasV`: nodes that carry a displacement and a potential. */
 export function tiesOf(m: Mesh, conds: readonly SolidPeriodic[], hasU: Uint8Array, hasV: Uint8Array, matOf?: ArrayLike<number>): Ties {
+  if (conds.some((c) => c.m !== undefined)) throw new Error(`piezo: ${SECTOR_MODES}`);
   const sel = conds.map((c) => facetsOn(m, c.select));
   const pm = new PeriodicNodes(m, conds.map((c, i) => ({ id: c.id, facets: sel[i]!, ...(c.k !== undefined ? { k: c.k } : {}) })));
   const turned = isTurned(conds), k = pm.kFromReduced(conds.map((c) => (turned ? c.k ?? 0 : 0))), p = pm.phases(k), root = Int32Array.from(pm.root);

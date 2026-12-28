@@ -22,7 +22,7 @@ import { solveElasticModes } from './modal.ts';
 import { solvedStudy } from '../studies.ts';
 import { shapeReasons } from '../coupled/cell-check.ts';
 import { drivenReasons, solveElasticDriven } from './driven.ts';
-import { periodicReasons, solidPath, solveElasticBloch, type SolidPeriodic } from './bloch.ts';
+import { periodicReasons, sectorReasons, solidPath, solveElasticBloch, type SolidPeriodic } from './bloch.ts';
 import { solveElasticAxisym } from './axisym.ts';
 import { constitutiveGroups } from './groups.ts';
 import { freeStrainAt, strainInputs, type StressFreeStrain } from './strain.ts';
@@ -581,8 +581,8 @@ export function refuseUnusedStiffness(ctx: RunContext): void {
 
 /** Periodic conditions of the solid, with the wavevector component of each. */
 export const periodicOf = (ctx: Pick<RunContext, 'spec' | 'physicsId'>): SolidPeriodic[] => bcsOf(ctx.spec, ctx.physicsId).filter((b) => b.type === 'periodic').map((b) => {
-  const { k, uniform } = (b.settings ?? {}) as { k?: unknown; uniform?: boolean };
-  return { id: b.id, select: b.select, ...(k !== undefined ? { k: q(ctx.spec, k, `${b.id}.k`) } : {}), ...(uniform ? { uniform } : {}) };
+  const { k, m, uniform } = (b.settings ?? {}) as { k?: unknown; m?: unknown; uniform?: boolean };
+  return { id: b.id, select: b.select, ...(k !== undefined ? { k: q(ctx.spec, k, `${b.id}.k`) } : {}), ...(m !== undefined ? { m: q(ctx.spec, m, `${b.id}.m`) } : {}), ...(uniform ? { uniform } : {}) };
 });
 
 const layerStudy = (type: string): string => `an absorbing layer (pml) of a solid belongs to frequency studies, and to eigen studies with a piezoelectric coupling; ${/^[aeiou]/.test(type) ? 'an' : 'a'} ${type} study would ignore it`;
@@ -597,14 +597,17 @@ export const elasticModule: PhysicsModule = {
       const ok = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement', 'periodic', 'pml']), pml = (ph.bcs ?? []).some((b) => b.type === 'pml');
       for (const b of ph.bcs ?? []) if (!ok.has(b.type)) reasons.push(`unsupported condition '${b.type}'`);
       // the study about to be solved; without one: a reason that holds for every study of the model
-      const all = study ? [study] : ((spec as Spec).studies ?? []).filter((s) => !s.physics || s.physics.includes(physicsId)), periodic = (ph.bcs ?? []).filter((b) => b.type === 'periodic').length;
-      const no = all.map((s) => { const t = solvedStudy(spec as Spec, s); return [...(t.type === 'frequency' ? drivenReasons(spec as Spec, physicsId, t) : pml ? [layerStudy(t.type)] : []), ...periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, uniform: (ph.bcs ?? []).some((b) => b.type === 'periodic' && (b.settings as { uniform?: boolean } | undefined)?.uniform), path: (t.settings as { kPath?: unknown } | undefined)?.kPath }), ...(t.type === 'frequency' ? shapeReasons(spec as Spec, physicsId, null, t, periodicOf({ spec: spec as Spec, physicsId })) : [])]; });
+      const all = study ? [study] : ((spec as Spec).studies ?? []).filter((s) => !s.physics || s.physics.includes(physicsId)), sides = (ph.bcs ?? []).filter((b) => b.type === 'periodic'), periodic = sides.length, sector = sides.some((b) => (b.settings as { m?: unknown } | undefined)?.m !== undefined);
+      // without a mesh only names tell which material the solid has; the run judges by the cells
+      const tensor = crystalMaterials(spec as Spec, physicsId), own = new Set(ph.select ?? []), crystal = ((spec as Spec).materials ?? []).some((x) => tensor.has(x.id) && x.select.some((d) => own.has(d)));
+      const no = all.map((s) => { const t = solvedStudy(spec as Spec, s); return [...(t.type === 'frequency' ? drivenReasons(spec as Spec, physicsId, t) : pml ? [layerStudy(t.type)] : []), ...periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, sector, crystal, uniform: (ph.bcs ?? []).some((b) => b.type === 'periodic' && (b.settings as { uniform?: boolean } | undefined)?.uniform), path: (t.settings as { kPath?: unknown } | undefined)?.kPath }), ...(t.type === 'frequency' ? shapeReasons(spec as Spec, physicsId, null, t, periodicOf({ spec: spec as Spec, physicsId })) : [])]; });
       if (no.every((r) => r.length)) reasons.push(...new Set(no.flat()));
+      reasons.push(...sectorReasons(spec as Spec, sides));
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: !reasons.length, reasons };
   },
   async run(ctx) {
-    const cells = periodicOf(ctx), reasons = periodicReasons({ study: ctx.study.type, axisym: !!ctx.mesh.axisym, periodic: cells.length, uniform: cells.some((c) => c.uniform), path: (ctx.study.settings as { kPath?: unknown } | undefined)?.kPath });
+    const cells = periodicOf(ctx), reasons = periodicReasons({ study: ctx.study.type, axisym: !!ctx.mesh.axisym, periodic: cells.length, sector: cells.some((c) => c.m !== undefined), uniform: cells.some((c) => c.uniform), path: (ctx.study.settings as { kPath?: unknown } | undefined)?.kPath });
     if (reasons.length) throw new Error(`elastic: ${reasons.join('; ')}`);
     // eigen study -> solid modal analysis; axisymmetric mesh -> axisym solve (lane MT, DevLog-033); else unchanged
     if (ctx.study.type !== 'frequency' && bcsOf(ctx.spec, ctx.physicsId).some((b) => b.type === 'pml')) throw new Error(`elastic: ${layerStudy(ctx.study.type)}`);

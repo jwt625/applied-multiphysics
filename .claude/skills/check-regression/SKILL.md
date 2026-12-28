@@ -38,6 +38,8 @@ Exit 0: nothing moved. 2: a number or verdict moved. 1: a run failed or an input
 | verdict changed | pass became miss or the reverse | stop, find the cause, tell the owner |
 | failed | the engine now refuses the input, memory, a crash, or the paper's grading script failed (then the verdicts are not known, even if every number is the same) | read `solve.log` or `grade.log` in the folder of the run; such a run cannot be accepted |
 
+Shares between 0 and 1 of the engine (`ezFraction`, `teFraction`, `pmlFraction`; list `SHARE` in `common.ts`) count as the same when the old and the new value are both at most 1e-12, in runs with a setup file; no other quantity has such a floor.
+
 A `*` means: compared with accepted numbers; the distance from the frozen ones stands at the end of the line.
 
 ## Finding the cause

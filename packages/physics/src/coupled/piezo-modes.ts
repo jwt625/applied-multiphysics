@@ -10,7 +10,7 @@ import { FRESH } from '@amp/spec/fresh';
 import type { FieldData, Solution } from '@amp/spec/types';
 import { analyze } from '@amp/core/la/sparse';
 import { hermitianEigen, hermitianMul, cdotc, type CVec } from '../common/bloch.ts';
-import { eigenCheckNote } from '../common/eigen.ts';
+import { MODE_MAY_BE_MISSING, eigenCheckNote, markOpen } from '../common/eigen.ts';
 import { nNodes } from '../common/mesh.ts';
 import { hertz } from '../common/rigid.ts';
 import { cellOrder, restrict } from '../common/scalar.ts';
@@ -37,14 +37,15 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
   const A = { re: cut(Kr), im: cut(Ki) }, B = { re: cut(Mr), im: cut(Mi) }, body = { re: cut(M), im: MI ? cut(MI) : new Float64Array(R.pat.nnz) }, inLayer = L ? { re: cut(M0), im: new Float64Array(R.pat.nnz) } : null;
   timer.stop('assemble');
   timer.start('solve');
-  const notes: string[] = [];
+  const notes: string[] = [], open: string[] = [];
   let lam: Array<readonly [number, number]>, vecs: CVec[], solver: string, iterations = 0, residual: number[];
   if (L) {
     const r = complexShiftInvert({ pat: R.pat, sym: analyze(R.pat), K: A, M: B }, { ...FRESH, sigma: w * w, nWant: st.nModes, tol: 1e-10, factor: 'wasm', ...(p.signal ? { signal: p.signal } : {}) });
     const near = r.pairs.slice(0, st.nModes).sort((a, b) => a.lambda[0] - b.lambda[0]);
     lam = near.map((x) => x.lambda); vecs = near.map((x) => x.x); residual = near.map((x) => x.residual); iterations = r.basis;
     solver = 'complex symmetric pencil, shift-invert block Arnoldi, LDL^T (supernodal)';
-    if (!r.converged) notes.push('piezo: the search for modes did not converge fully; see the residual, or ask for fewer modes');
+    if (r.converged) notes.push('piezo: the list of modes near the search frequency is not proved complete: no count of modes exists with an absorbing layer');
+    else { open.push(`${MODE_MAY_BE_MISSING}: the search near the frequency did not converge fully. Ask for fewer modes or search at another frequency`); notes.push(...open); }
   } else {
     // spectral scale as in piezo.ts
     let c2 = 0, diag2 = 0;
@@ -54,7 +55,9 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
     lam = r.lambda.map((l) => [l, 0]); vecs = r.vecs; residual = r.residual; iterations = r.applications;
     solver = `Hermitian pencil of one periodic cell, shift-invert block Arnoldi, ${r.factor} (supernodal)`;
     const c = eigenCheckNote(r.check);
-    if (c) notes.push(c);
+    if (c) open.push(c);
+    if (r.unpaired) open.push(`${MODE_MAY_BE_MISSING}: ${r.unpaired} of the listed modes came without the partner that every mode has in the solver, so one of several modes of equal frequency may be missing. Try another search frequency or more modes`);
+    notes.push(...open);
     r.rounded.forEach((x, i) => { if (x > 1e-2 * Math.abs(r.lambda[i]!)) notes.push(`piezo: rounding limits the frequency of mode ${i + 1}; use a larger wavevector`); });
   }
   timer.stop('solve');
@@ -98,5 +101,6 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
   const o = sol as Solution & { notes?: string[]; normalization?: string };
   o.normalization = PIEZO_WAVES_NORMALIZATION;
   if (notes.length) o.notes = [...new Set(notes)];
+  markOpen(sol, open);
   return Object.assign(sol, { detail: { ...FRESH, n, residual, lambda: lam } });
 }
