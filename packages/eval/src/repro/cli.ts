@@ -8,7 +8,7 @@ import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { parse } from 'yaml';
-import { richardson } from '../metrics.ts';
+import { NO_ORDER, richardson } from '../metrics.ts';
 import { isoWithOffset, logsDir, repoCommit, timestampStamp } from '../node-io.ts';
 import { beside, frozenAttempt, freeze, inputFiles, changedFiles, keyLeaks, keyOpenings, keyFormProblems, latestAttempt, openKey, readJson, writeJson, type Attempt, type CheckFile, type KnownResult } from './attempt.ts';
 import { compareTargets, keyProblems, simpleProblems, within } from './compare.ts';
@@ -114,7 +114,7 @@ export async function step(setupPath: string, name: string | undefined, o: RunOp
       for (const h of s.mesh.levels) runs.push(await solveTargets(runner(join(a.folder, 'solves')), ids, h));
       const targets = ids.map((id) => {
         const values = runs.map((r) => r.values[id]!.value), r = richardson(values, s.mesh.levels), change = values.at(-1)! - values.at(-2)!, last = 100 * (values.at(-1)! / values.at(-2)! - 1), abs = s.mesh.limit_abs?.[id] ?? null;
-        return { id, unit: s.targets.find((t) => t.id === id)!.unit, levels: s.mesh.levels, unknowns: runs.map((x) => x.solves[0]?.unknowns ?? null), values, last_change_pct: last, last_change: change, limit_abs: abs, order: r.p_obs, extrapolated: r.p_obs !== null ? r.f_ext : null, pass: abs === null ? Math.abs(last) <= s.mesh.limit_pct : Math.abs(change) <= abs };
+        return { id, unit: s.targets.find((t) => t.id === id)!.unit, levels: s.mesh.levels, unknowns: runs.map((x) => x.solves[0]?.unknowns ?? null), values, last_change_pct: last, last_change: change, limit_abs: abs, order: r.p_obs, ...(r.p_obs_reason ? { order_none: NO_ORDER[r.p_obs_reason] } : {}), extrapolated: r.p_obs !== null ? r.f_ext : null, pass: abs === null ? Math.abs(last) <= s.mesh.limit_pct : Math.abs(change) <= abs };
       });
       writeJson(join(a.folder, 'converge.json'), { ...facts(a, runs.flatMap((r) => r.solves)), limit_pct: s.mesh.limit_pct, targets } satisfies ConvergeFile);
       for (const t of targets) say(`${t.id}: last change ${t.limit_abs === null ? `${t.last_change_pct.toExponential(2)} %` : `${t.last_change.toExponential(2)} ${t.unit}`} (${t.pass ? 'within' : 'ABOVE'} ${t.limit_abs === null ? `${s.mesh.limit_pct} %` : `${t.limit_abs} ${t.unit}`})`);

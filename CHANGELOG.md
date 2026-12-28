@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Fixed: a value whose change grows as the mesh gets finer no longer gets an order of convergence and an extrapolated value; the reason is given instead.
 - Convergence: a tab beside Progress shows the error against the iteration of nonlinear and iterative solves while they run and afterwards, with the tolerance and a mark where it was not reached, and the time steps of a time study. The points can be saved as a table.
 
 ## 0.2.10 - 2026-12-27
