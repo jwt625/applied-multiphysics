@@ -18,6 +18,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Views of a cell drawn as several copies aim at the middle of all copies.
 - The z component of a vector can be drawn on all copies of a sector.
 - Convergence: a tab beside Progress shows the error against the iteration of nonlinear and iterative solves while they run and afterwards, with the tolerance and a mark where it was not reached, and the time steps of a time study. The points can be saved as a table.
+- Slices and isosurfaces of 3D fields follow the solution inside each cell, instead of going straight from corner to corner. Facets and star shapes are gone; creases that remain between cells belong to the mesh. The same holds for moving surfaces and for cut planes of datasets. "Smoothing r" in the colour settings now also acts in 3D, and "Raw values" shows the undivided cells.
+- Fixed: at the boundary between two materials, a stress or another value that jumps kept only the mean of both sides on 3D surfaces and slices. Both sides are now drawn with their own value, so the colour range of such plots can change.
 
 ## 0.2.10 - 2026-12-27
 
