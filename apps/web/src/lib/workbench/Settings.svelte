@@ -12,7 +12,7 @@
 	import type { Session } from './session.svelte';
 	import { SchemaWalker, type Field } from '../schema/form';
 	import type { TreeNode } from '../state/tree';
-	import { diffPatch, getAt, setOp } from '../state/diff';
+	import { changedFields, getAt, setOp } from '../state/diff';
 	import { paramValue, paramViews } from '../state/params';
 	import { scopeOf } from '../engine/spec-adapter';
 	import { fmt } from '../gfx/ticks';
@@ -113,8 +113,7 @@
 		const at = node?.pointer ?? '', value = getAt(data, at), was = before;
 		before = { at, value };
 		if (!at || !was || was.at !== at || was.value === undefined || value === undefined) return;
-		const leaves = (p: string, v: unknown): string[] => (v && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v).flatMap(([k, x]) => leaves(`${p}/${k}`, x)) : [p]);
-		const changed = diffPatch(was.value, value).flatMap((o) => leaves(at + o.path, o.op === 'remove' ? getAt(was.value, o.path) : (o as { value?: unknown }).value));
+		const changed = changedFields(at, was.value, value);
 		untrack(() => { for (const p of changed) folds.lead(pathTo(items, p)); });
 	});
 	/** led to a field: by a message, a link or the agent */
