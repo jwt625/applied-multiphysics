@@ -5,6 +5,10 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+## 0.2.19 - 2026-12-28
+
+Models with many frequencies, times or modes need less memory on the page once they are solved: 1.4 GB instead of 2.4 GB for the lithium niobate film over 64 frequencies. Slices are also drawn on mirrored, repeated and revolved bodies.
+
 - Models with many frequencies, times or modes need much less memory on the page once they are solved: a plot takes only the fields it shows, not a second copy of the whole solution.
 - Slices are drawn on mirrored, repeated and revolved bodies too, and move with the field.
 - Fixed: a plot of a table over a sweep showed a single point after the study was solved once. It now says that the sweep is not solved, with the button that solves it.

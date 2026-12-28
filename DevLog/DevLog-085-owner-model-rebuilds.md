@@ -13,7 +13,7 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
-State of 0.2.18, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
+State of 0.2.19, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
 Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
 
 | | Targets |
@@ -51,11 +51,11 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 24 | Folded bender and tilt mirror | ln-folded-bender, ln-tilt-mirror | 0.2.13 | mirror; bender: resonances only | 3 within 1 %; 4 within 10 % | bender: movement, charge and signs not compared |
 | 25 | Fibre with a weight against vibration | fibre-vibration-weight | 0.2.14 | yes | 1 within 0.1 %; 1 within 1 %; 2 within 10 % | |
 | 26 | Silicon crystal cavity for millimetre waves | silicon-beam-crystal-cell (one cell) | 0.2.14 | cell | 2 within 0.1 % | whole cavity: about 8 GB (estimate), more than a page can use |
-| 27 | Lithium niobate mirror cell and nanobeam | ln-beam-light-and-motion (one cell) | 0.2.18 | cell | comparison done, levels follow | nanobeam not started |
+| 27 | Lithium niobate mirror cell and nanobeam | ln-beam-light-and-motion (one cell) | 0.2.18 | cell | 1 within 0.1 %; 1 within 1 %; 3 within 10 % | nanobeam: engine parts in work |
 | 28 | Lithium niobate plate in water | ln-plate-in-water | 0.2.15 | yes | 3 within 10 %; 1 further off | |
 | 29 | Coaxial post that feeds a flat round guide | coax-to-round-flat-guide | 0.2.18 | yes | 2 within 0.1 %; 1 within 10 % | |
 | 30 | Flat microwave guide with a tube through it | flat-guide-round-tube | 0.2.18 | yes | 2 within 1 %; 2 within 10 % | |
-| 31 | Slanted, coated end of a waveguide | slanted-guide-end | 0.2.18 | yes | 2 within 0.1 %; 1 within 1 %; 1 further off | finer cells in the published model |
+| 31 | Slanted, coated end of a waveguide | slanted-guide-end | 0.2.18 | yes | 2 within 0.1 %; 1 within 1 %; 1 further off | cells inside the guide |
 | 37 | Three parallel wires as a guide at very high frequency | three-wires-in-tube | 0.2.18 | yes | 1 within 0.1 %; 2 within 1 % | |
 | 38 | Two unlike silicon guides side by side, avoided crossing | silicon-unlike-guides | 0.2.18 | yes | 2 within 0.1 %; 1 within 1 %; 1 within 10 % | |
 | 40 | Wave billiard: polygon with a round hole, many modes | wave-billiard-triangle | 0.2.18 | yes | 2 within 0.1 %; 2 within 1 % | |
@@ -276,6 +276,11 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 13:01 PST: comparison build of the tapered-slot antenna frozen.
 - 13:02 PST: levels of the six wave 4 models merged (PR 88). One is further off than 10 %: the shares of power at the slanted end, because of the coarse cells of the published model; finer cells follow.
 - 13:03 PST: release 0.2.18 prepared. It carries the examples that open at their own values (PR 89) and the lithium niobate beam cell (PR 87).
+- 13:14 PST: release 0.2.18 live. The check of all models after it had one failure: the lithium niobate film over 64 frequencies needs more than the 2048 MB allowed for the page.
+- Cause: since 0.2.17 the first Compute opens a saved plot, and the worker that evaluates it received a copy of the whole solution. Repaired in PR 100: the worker gets only the fields that a plot reads (film: 1356 MB, before 2324 to 2537 MB).
+- Merged since 0.2.18: levels of the lithium niobate beam cell (PR 92), slices on mirrored bodies and finer cells at the slanted guide end (PR 93), period sweep of the beam cell (PR 94), new levels of the slanted end (PR 95).
+- The six models of the second lane of wave 4 (39, 34, 35, 36, 33, 32) are built and compared; they follow in the next release. Input sheets of wave 5 (targets 41 to 52) are ready.
+- 14:08 PST: release 0.2.19 prepared: the memory repair and what was already merged, nothing else.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -298,6 +303,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 11:16 PST, 2026-12-28 | 24.0 | 11.7M | 95.1M | 1995M |
 | 12:00 PST, 2026-12-28 | 24.7 | 11.9M | 97.2M | 2029M |
 | 13:03 PST, 2026-12-28 | 25.8 | 12.1M | 101.2M | 2101M |
+| 14:08 PST, 2026-12-28 | 26.8 | 12.6M | 106.4M | 2195M |
 
 ### Estimate for all 100 targets (2026-12-28 10:36 PST)
 An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.
