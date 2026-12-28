@@ -11,6 +11,16 @@ Roles: the **builder** gives a file list and a lane log; an independent **audito
 
 Scripts here, in `scripts/`: `content-scan.sh`, `private-numbers.py`, `check-measured.py`, `sw-update.mts`, `stage-list.sh`, `merge-pr.sh`, `live-check.mts`.
 
+## ASAP release (owner, 2026-12-28)
+When the owner asks for something as soon as possible, this replaces steps 1 to 3. Goal: live about 15 minutes after the change is ready.
+1. Pause other development, agents and heavy runs that slow it down. No other merge until it is live. Tell the owner the time in minutes at once.
+2. Release that change alone. If `main` already holds unreleased engine work that needs long checks, make the release from the last released commit plus the change, and tell the owner.
+3. Before the merge only: CI green, `git diff` read for private data, product names and local paths, the build with its private check, and one look at the changed page.
+4. Merge, watch the live version, open the changed page on the site, tell the owner.
+5. Afterwards: full suite, regression, all models in the browser, work log, tables. A fault found then is repaired in the next release at once.
+
+On 2026-12-28 a correction of labels waited 28 minutes for the full checks after CI was green, and was live 43 minutes after the request.
+
 ## 0. Before
 - The owner said to publish this. An explicit hold wins.
 - A local build was shown first and its address given.
