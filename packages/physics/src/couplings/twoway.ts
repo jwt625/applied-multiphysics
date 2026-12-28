@@ -133,8 +133,9 @@ function piezoStudyReasons(spec: Spec, node: CouplingNode, st: StudyNode, termin
     if (cells.length === 1 && st.type === 'eigen') out.push(...shapeReasons(spec, node.from, node.to, st, cells));
   }
   else out.push(...shapeReasons(spec, node.from, node.to, st, cells));
-  // a voltage, or an element to ground, ties a terminal to ground, and with a wavevector a constant potential cannot repeat; without any tie the potential has no reference
-  const tied = bcs.some((b) => b.type === 'ground' || b.type === 'potential') || terminals.some((t) => t.V !== undefined || (st.type !== 'stationary' && !!t.parallel)) || (turned && st.type !== 'stationary') || st.type === 'bands';
+  // a voltage, or an element to ground, ties a terminal to ground, and with a wavevector a constant potential cannot repeat; without any tie the potential has no reference.
+  // Modes of a body without any electrode do not depend on it
+  const tied = bcs.some((b) => b.type === 'ground' || b.type === 'potential') || terminals.some((t) => t.V !== undefined || (st.type !== 'stationary' && !!t.parallel)) || (turned && st.type !== 'stationary') || st.type === 'bands' || (st.type === 'eigen' && !pml && !bcs.some((b) => b.type === 'terminal'));
   if (!tied) out.push(`${node.to}: nothing fixes the potential in ${what}: give a ground, a potential, or a terminal with a voltage${st.type === 'stationary' ? '' : ' or a parallel element (it leads to ground)'}`);
   if (st.type === 'frequency') {
     const values = (st.settings as { values?: unknown[] } | undefined)?.values;

@@ -1,0 +1,156 @@
+# Round lithium niobate plate, clamped at its rim: tones with and without the electric field that the bending makes.
+# Size and crystal cut are the author's own design.
+# Mesh (own runs 2026-12-28): with two layers and cells of 50 nm at the rim the ten tones lie 0.2 to 0.6 % lower than on the mesh of this file, the first one
+# at 72.85 instead of 72.99 MHz; the limit of fine meshes is about 0.1 % lower again for the first tone. The split of the pair with three nodal lines is 0.6 MHz on every mesh.
+# Without the field the first tone is 72.5 MHz on the finer mesh; the thin-plate formula, which leaves out the shear, gives 72.9 MHz.
+schema: amp-spec/0
+id: clamped-ln-drum
+title: Lithium niobate drum
+description: "A round lithium niobate plate, 4 um wide and 100 nm thick, held at its rim like the skin of a drum, with the crystal axis Z along its normal. The first tone is near 73 MHz. Bending the plate also makes an electric field, which stiffens the crystal and raises the tones by 0.4 to 1.1 percent. Tones with one or two straight nodal lines come in pairs of equal pitch. With three nodal lines the threefold crystal tells the two apart: they are 0.6 MHz apart, and almost all of that comes from the electric field."
+params:
+  R: {value: 2, unit: um, description: "radius of the plate"}
+  t_p: {value: 100, unit: nm, description: "thickness"}
+  h: {value: 0.2, unit: um, description: "cell size in the plane"}
+  h_rim: {value: 0.08, unit: um, description: "cell size at the rim"}
+geometry:
+  dim: 3
+  features:
+    - {id: disc, type: circle, settings: {center: [0 um, 0 um], radius: R}}
+    - {id: s, type: extrude, settings: {layers: [{id: ln, thickness: t_p, sketch: [disc], nz: 1}]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:s']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:s']
+    settings: {model: 3d}
+    bcs:
+      - {id: rim, type: fixed, select: ['bnd:disc.edge.ln']}
+  - id: bare
+    type: elastic
+    select: ['dom:s']
+    settings: {model: 3d, crystals: [{material: LN, x: [1, 0, 0], z: [0, 0, 1]}]}
+    bcs:
+      - {id: rim_bare, type: fixed, select: ['bnd:disc.edge.ln']}
+  - {id: es, type: electrostatics, select: ['dom:s']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, 0 deg, 0 deg]}}
+mesh:
+  size: {hmax: h, grading: 0.35}
+  refine:
+    - {select: ['bnd:disc.edge'], h: h_rim}
+studies:
+  - {id: drum, type: eigen, physics: [solid, es], settings: {nModes: 10}}
+  - {id: no_field, type: eigen, physics: [bare], settings: {nModes: 10}}
+results:
+  datasets:
+    - {id: sol_d, type: solution, data: drum}
+    - {id: sol_n, type: solution, data: no_field}
+  evaluations:
+    - id: ev_d
+      data: sol_d
+      steps: first
+      items:
+        - {id: f1, type: global, expr: solid.f_0, unit: MHz, label: "first tone"}
+        - {id: f2, type: global, expr: solid.f_1, unit: MHz, label: "one nodal line"}
+        - {id: f3, type: global, expr: solid.f_2, unit: MHz, label: "one nodal line, second of the pair"}
+        - {id: f4, type: global, expr: solid.f_3, unit: MHz, label: "two nodal lines"}
+        - {id: f5, type: global, expr: solid.f_4, unit: MHz, label: "two nodal lines, second of the pair"}
+        - {id: f6, type: global, expr: solid.f_5, unit: MHz, label: "one nodal circle"}
+        - {id: f7, type: global, expr: solid.f_6, unit: MHz, label: "three nodal lines"}
+        - {id: f8, type: global, expr: solid.f_7, unit: MHz, label: "three nodal lines, split off by the crystal"}
+    - id: ev_n
+      data: sol_n
+      steps: first
+      items:
+        - {id: n1, type: global, expr: bare.f_0, unit: MHz, label: "first tone, without the electric field"}
+        - {id: n2, type: global, expr: bare.f_1, unit: MHz, label: "one nodal line, without the electric field"}
+        - {id: n3, type: global, expr: bare.f_2, unit: MHz, label: "one nodal line, second of the pair, without the electric field"}
+        - {id: n4, type: global, expr: bare.f_3, unit: MHz, label: "two nodal lines, without the electric field"}
+        - {id: n5, type: global, expr: bare.f_4, unit: MHz, label: "two nodal lines, second of the pair, without the electric field"}
+        - {id: n6, type: global, expr: bare.f_5, unit: MHz, label: "one nodal circle, without the electric field"}
+        - {id: n7, type: global, expr: bare.f_6, unit: MHz, label: "three nodal lines, without the electric field"}
+        - {id: n8, type: global, expr: bare.f_7, unit: MHz, label: "three nodal lines, split off by the crystal, without the electric field"}
+  tables:
+    - {id: tbl_d, from: ev_d}
+    - {id: tbl_n, from: ev_n}
+  plots:
+    - id: tone_7
+      type: plot3d
+      label: "Three nodal lines, movement"
+      data: sol_d
+      steps: 6
+      items:
+        - {id: tone_7_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: tone_7_d, type: deformation, expr: solid.u, scale: auto}
+    - id: volt_7
+      type: plot3d
+      label: "Three nodal lines, electric potential"
+      data: sol_d
+      steps: 6
+      items:
+        - {id: volt_7_s, type: surface, expr: es.V, unit: mV}
+        - {id: volt_7_d, type: deformation, expr: solid.u, scale: auto}
+    - id: tone_8
+      type: plot3d
+      label: "Three nodal lines, turned by 30 degrees"
+      data: sol_d
+      steps: 7
+      items:
+        - {id: tone_8_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: tone_8_d, type: deformation, expr: solid.u, scale: auto}
+    - id: tone_1
+      type: plot3d
+      label: "First tone, movement"
+      data: sol_d
+      steps: 0
+      items:
+        - {id: tone_1_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: tone_1_d, type: deformation, expr: solid.u, scale: auto}
+    - id: volt_1
+      type: plot3d
+      label: "First tone, electric potential"
+      data: sol_d
+      steps: 0
+      items:
+        - {id: volt_1_s, type: surface, expr: es.V, unit: mV}
+        - {id: volt_1_d, type: deformation, expr: solid.u, scale: auto}
+    - id: tone_4
+      type: plot3d
+      label: "Two nodal lines, movement"
+      data: sol_d
+      steps: 3
+      items:
+        - {id: tone_4_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: tone_4_d, type: deformation, expr: solid.u, scale: auto}
+    - id: tone_6
+      type: plot3d
+      label: "One nodal circle, movement"
+      data: sol_d
+      steps: 5
+      items:
+        - {id: tone_6_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: tone_6_d, type: deformation, expr: solid.u, scale: auto}
+    - id: bare_1
+      type: plot3d
+      label: "First tone without the electric field"
+      data: sol_n
+      steps: 0
+      items:
+        - {id: bare_1_s, type: surface, expr: "sqrt(bare.u.x^2 + bare.u.y^2 + bare.u.z^2)", unit: nm}
+        - {id: bare_1_d, type: deformation, expr: bare.u, scale: auto}
+provenance:
+  values:
+    params.R: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_p: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_rim: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "design choice of the author: crystal axes along the model axes, Z normal to the plate"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+assumptions:
+  - {text: "The rim is held without any give; a real support is softer and lowers the tones", paths: [physics.solid.bcs.rim]}
+  - {text: "No electrodes, and the electric field is solved in the crystal only, not in the air around it", paths: [physics.es]}
+  - {text: "No tension in the plate; a film under tension rings higher", paths: [physics.solid]}
+  - {text: "Vibration in vacuum without loss; the size of the movement and of the voltage is arbitrary, their ratio is not", paths: [studies]}
+missing:
+  - {what: "built-in stress and loss of a real film", needed_for: [solution]}

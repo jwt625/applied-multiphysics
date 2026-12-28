@@ -8,6 +8,12 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 Models with many frequencies, times or modes need less memory on the page once they are solved: 1.4 to 1.7 GB instead of 2.3 to 2.5 GB for the lithium niobate film over 64 frequencies. Slices are also drawn on mirrored, repeated and revolved bodies.
 
 - Models with many frequencies, times or modes need much less memory on the page once they are solved: a plot takes only the fields it shows, not a second copy of the whole solution.
+- New model: a sapphire lens that focuses sound of 100 MHz in water to a spot 7 um wide.
+- New model: a gripper cut from one acrylic sheet, whose thin necks bend instead of hinges: a pull of 1 N on the ring closes the jaws by 0.8 mm.
+- New model: a lithium niobate beam whose crystal is turned over in half of every period, against the same beam of one crystal.
+- New model: a lithium niobate drum, 4 um wide and 100 nm thick, whose tones the piezoelectric effect raises and whose threefold crystal splits one pair of tones.
+- New model: aluminium strips on sapphire that a force pushes up and down in turn, with the motion from 4.5 to 6 GHz and the two waves that the strips hold at the surface.
+- New model: a lithium niobate plate on two thin tethers that one microwatt warms by 37 K, in steady state and after a heat pulse.
 - Slices are drawn on mirrored, repeated and revolved bodies too, and move with the field.
 - Fixed: a plot of a table over a sweep showed a single point after the study was solved once. It now says that the sweep is not solved, with the button that solves it.
 - Finer cells for the slanted, coated guide end: the power that leaves at the right and the top is now 2 % below its value with ever smaller cells, before 4 %.
@@ -16,6 +22,7 @@ Models with many frequencies, times or modes need less memory on the page once t
 - The lithium niobate beam with light and vibrations has a second sweep: the two lowest light waves at the edge of the zone for five periods of the cell, with the gap between them that makes a mirror along a beam.
 - Light in a closed box may hold a crystal with two refractive indices, turned in any direction. Before, this worked in periodic cells only.
 - Half a body can stand for the whole when a half turn maps the body onto itself, for light and for vibrations with or without the piezoelectric effect: the periodic condition with m = 0 or 1 on the cut through the axis. An array of two copies draws the whole.
+- Piezoelectric bodies without any electrode can now be solved for their free vibrations; until now this was refused.
 
 ## 0.2.18 - 2026-12-28
 

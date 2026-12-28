@@ -372,6 +372,21 @@
    "plot": "warp_line",
    "line": true
   },
+  "clamped-ln-drum": {
+   "hash": "0111ab4eae812f9d7e7acc151f63308093879aa60617aa888529c62dad248c7a",
+   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
+   "engine": "aee3f43de73a",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "clamped-ln-drum-geom.webp",
+    "mesh": "clamped-ln-drum-mesh.webp",
+    "result": "clamped-ln-drum-result.webp"
+   },
+   "status": "solved",
+   "cells": 6870,
+   "solveMs": 4648,
+   "plot": "tone_7"
+  },
   "clustered-hole-resonator": {
    "hash": "2fc160925e7c7196e59d3074458a08d7923b7d25f25d070b887f012f727b3fdd",
    "materials": "",
@@ -810,6 +825,21 @@
    "solveMs": 455,
    "plot": "line",
    "line": true
+  },
+  "flexure-gripper": {
+   "hash": "9ff4d9ce7ea7bc3f3dae02400a640adecb9efaa88a873e3bc29261ffd0ef819f",
+   "materials": "",
+   "engine": "2cdac3e8081a",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "flexure-gripper-geom.webp",
+    "mesh": "flexure-gripper-mesh.webp",
+    "result": "flexure-gripper-result.webp"
+   },
+   "status": "solved",
+   "cells": 17790,
+   "solveMs": 2172,
+   "plot": "grip"
   },
   "floquet-slab-oblique": {
    "hash": "89462a102ce41a28a8d82ff96abe107a3b39e64afd9cbaab8ebfd136822e1156",
@@ -2115,6 +2145,21 @@
    "solveMs": 179,
    "plot": "u_map"
   },
+  "poled-ln-beam-cell": {
+   "hash": "dfd49c899a462c8a4b88761b647d71127d02c168bd76b82a18eda171d606b058",
+   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
+   "engine": "aee3f43de73a",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "poled-ln-beam-cell-geom.webp",
+    "mesh": "poled-ln-beam-cell-mesh.webp",
+    "result": "poled-ln-beam-cell-result.webp"
+   },
+   "status": "solved",
+   "cells": 1512,
+   "solveMs": 1813,
+   "plot": "volt_3"
+  },
   "polymer-heater-sinusoidal": {
    "hash": "be15cc800437e80bef57fee41ee6c860a6fc0a5b85f5508ed7e3b0f50822edd4",
    "materials": "",
@@ -2219,6 +2264,21 @@
    "cells": 15042,
    "solveMs": 387,
    "plot": "V_map"
+  },
+  "sapphire-lens-in-water": {
+   "hash": "bf494ac9a77c86f0b07215e5194d260f51ea038554b412215d523d24ca0f47d2",
+   "materials": "",
+   "engine": "2cdac3e8081a",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "sapphire-lens-in-water-geom.webp",
+    "mesh": "sapphire-lens-in-water-mesh.webp",
+    "result": "sapphire-lens-in-water-result.webp"
+   },
+   "status": "solved",
+   "cells": 17930,
+   "solveMs": 980,
+   "plot": "strength"
   },
   "sc-cpw-resonator-line": {
    "hash": "db3fa74517301fc427e95215bd81a4ee365c690949c66c8872c50943997ec7a8",
@@ -2956,6 +3016,21 @@
    "solveMs": 212,
    "plot": "u_stat"
   },
+  "strips-on-sapphire-normal-drive": {
+   "hash": "fd2c8914d892e79672428fb6be0ef5dd4694590db361f3f4b182c5b67332286f",
+   "materials": "562b64f51cf6eb665b72101476367fabc94600fe31d2dfb2b1c0bf2d88074044",
+   "engine": "88c26d4276aa",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "strips-on-sapphire-normal-drive-geom.webp",
+    "mesh": "strips-on-sapphire-normal-drive-mesh.webp",
+    "result": "strips-on-sapphire-normal-drive-result.webp"
+   },
+   "status": "solved",
+   "cells": 536,
+   "solveMs": 469,
+   "plot": "motion"
+  },
   "surface-wave-cell": {
    "hash": "a3c250418ebb763b94968b8e466903bdc4ad32f877e706c417ac7d92c896fb3f",
    "materials": "",
@@ -2986,6 +3061,21 @@
    "cells": 8052,
    "solveMs": 4025,
    "plot": "u_mode"
+  },
+  "tethered-ln-plate-heat": {
+   "hash": "c7e30532ac6a19f26b73ef3cd4167469511d778646b196148ef0f4366a4ef56f",
+   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
+   "engine": "88c26d4276aa",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "tethered-ln-plate-heat-geom.webp",
+    "mesh": "tethered-ln-plate-heat-mesh.webp",
+    "result": "tethered-ln-plate-heat-result.webp"
+   },
+   "status": "solved",
+   "cells": 2625,
+   "solveMs": 603,
+   "plot": "T_steady"
   },
   "tfln-etched-grating-guide": {
    "hash": "665e0e7e91cd7c1da3e42f5d8401d96019f0ddd5110f9ff3b70f9d35b3e2e0de",

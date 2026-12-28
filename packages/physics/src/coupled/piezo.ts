@@ -77,7 +77,7 @@ export interface PiezoProblem {
   /** absorbing cells (layer.ts); they are left out of the matrices of assemblePiezo */
   layers?: AbsorbingLayers;
   study: { kind: 'eigen'; nModes: number; shiftHz?: number | null } | { kind: 'stationary' } | { kind: 'frequency' };
-  /** the caller fixes a potential that no electrode holds (piezo-bands.ts) */
+  /** the caller fixes a potential that no electrode holds */
   freePotential?: boolean;
   spec?: unknown;
   signal?: AbortSignal;
@@ -378,6 +378,31 @@ export class ElementTurn {
   }
 }
 
+/** Holds the potential of one node in every connected dielectric that no electrode touches. No charge flows there, so no
+ *  mode changes. Returns the bodies held (the cells of each), null: none. */
+export function holdPotentials(p: PiezoProblem, s: PiezoSystem): number[][] | null {
+  const m = p.mesh, k = NPC[m.cells.type], nComp = m.dim + 1, up = Int32Array.from({ length: s.n }, (_, i) => i);
+  const find = (i: number): number => { while (up[i] !== i) { up[i] = up[up[i]!]!; i = up[i]!; } return i; };
+  const at = (e: number, a: number): number => s.map[nComp * m.cells.conn[k * e + a]! + m.dim]!;
+  const cells = Array.from({ length: nCells(m) }, (_, e) => e).filter((e) => p.dielectric[e]);
+  for (const e of cells) for (let a = 1; a < k; a++) { const i = find(at(e, 0)), j = find(at(e, a)); if (i !== j) up[Math.max(i, j)] = Math.min(i, j); }
+  const held = new Set<number>();
+  for (const e of cells) for (let a = 0; a < k; a++) if (s.fixed[at(e, a)]) held.add(find(at(e, a)));
+  const bodies = new Map<number, number[]>();
+  for (const e of cells) { const r = find(at(e, 0)); if (held.has(r)) continue; const b = bodies.get(r); if (b) b.push(e); else { bodies.set(r, [e]); s.fixed[r] = 1; } }
+  return bodies.size ? [...bodies.values()] : null;
+}
+
+/** Shifts a potential so that its mean over the volume of every body is zero. */
+function centrePotential(m: Mesh, bodies: readonly number[][], V: Float64Array): void {
+  const k = NPC[m.cells.type], r = defaultRule(m.cells.type, cellOrder(m)), t = shapeTable(m.cells.type, r), X = new Float64Array(k * m.dim), G = new Float64Array(k * m.dim);
+  for (const cells of bodies) {
+    let vol = 0, sum = 0;
+    for (const e of cells) { gatherX(m.nodes, m.dim, m.cells.conn, e, k, X); for (let q = 0; q < r.n; q++) { const w = physGrad(t, q, X, m.dim, G) * r.wts[q]!; vol += w; for (let a = 0; a < k; a++) sum += w * t.N[q * k + a]! * V[m.cells.conn[k * e + a]!]!; } }
+    for (const v of new Set(cells.flatMap((e) => Array.from({ length: k }, (_, a) => m.cells.conn[k * e + a]!)))) V[v]! -= sum / vol;
+  }
+}
+
 export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: Record<string, unknown> }> {
   if (p.study.kind === 'frequency') throw new Error('piezo: a frequency study is solved by solvePiezoDriven');
   if (p.study.kind === 'eigen' && (p.layers || isTurned(p.periodic))) return solvePiezoWaves(p);
@@ -386,7 +411,11 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   const timer = new StageTimer();
   timer.start('assemble');
   const m = p.mesh, dim = m.dim, nn = nNodes(m), nc = nCells(m), nComp = dim + 1, eigen = p.study.kind === 'eigen';
-  const { map, n, pat, K, M, F, fixed, val, floatDof, elect, sc, ties, turn } = assemblePiezo(p), half = ties?.half;
+  // modes of a body without any electrode: its potential is known up to a constant
+  const alone = eigen && !p.ground.length && !p.potentials.length && !p.floating.length, system = assemblePiezo(alone ? { ...p, freePotential: true } : p);
+  const { map, n, pat, K, M, F, fixed, val, floatDof, elect, sc, ties, turn } = system, half = ties?.half;
+  if (alone && half) throw new Error('piezo: modes without an electrode are not solved in half a body (periodic condition with m); give a ground or solve the whole body');
+  const bodies = alone ? holdPotentials(p, system) : null;
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1));
   const R = restrict(pat, K, free);
   // Jacobi scaling of the restricted system (u and V blocks differ by ~20 orders of magnitude in SI)
@@ -411,6 +440,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   let stats: Solution['stats'];
   let steps: Solution['steps'] | undefined;
   const runNotes: string[] = eigen ? lineModeNotes(m, p.solidBcs) : [];
+  if (bodies) runNotes.push('piezo: no electrode holds the potential, so it is known up to a constant; it is given with a mean of zero over each body');
   let open: string | null = null;
   if (eigen) {
     const st = p.study as { nModes: number; shiftHz?: number | null };
@@ -437,6 +467,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     eig.vecs.forEach((xs, i) => {
       const x = Float64Array.from(xs, (v, j) => v * B.scale[j]!);
       const { u, V, full } = unpack(x);
+      if (bodies) centrePotential(m, bodies, V);
       fields.push({ name: 'u', unit: 'm', space, components: dim as 2 | 3, data: u, step: i, ...tagU });
       fields.push({ name: 'V', unit: 'V', space, components: 1, data: V, step: i, ...tagV });
       scalars[`f_${i}`] = scalar(freqs[i]!, 'Hz');

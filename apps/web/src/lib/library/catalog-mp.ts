@@ -12,6 +12,15 @@ const RUN = { date: '2026-11-07', via: 'engine', log: 'logs/MX-run-all-20261107T
 const RUN_FC = { ...RUN, log: 'logs/FC-run-20261107T101942.jsonl' } as const;
 
 export const CATALOG_MP: CatalogEntry[] = [
+	{ id: 'sapphire-lens-in-water', title: 'Sapphire lens for sound in water', category: 'multiphysics', physics: ['elastic', 'acoustics'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'acoustic-structure', from: 'elastic', to: 'acoustics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'place of the focus against rays, width against half a wavelength; three meshes, three sets of absorbing layers; no evaluation case' },
+		tags: ['ultrasound', 'acoustic lens', 'focus', 'sapphire', 'water', '100 MHz', 'author model inputs'] },
+	{ id: 'poled-ln-beam-cell', title: 'Lithium niobate beam with turned halves', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'five pairs of equal frequency, as the symmetry of the turned halves asks; four meshes; the same beam of one crystal; no evaluation case' },
+		tags: ['lithium niobate', 'periodically poled', 'piezoelectric', 'Floquet', 'zone edge', 'GHz', 'author model inputs'] },
+	{ id: 'clamped-ln-drum', title: 'Lithium niobate drum', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'thin-plate formula for the first tone; four meshes; pairs of equal pitch from the threefold axis; no evaluation case' },
+		tags: ['lithium niobate', 'plate', 'piezoelectric', 'drum', 'threefold crystal', 'MHz', 'author model inputs'] },
 	// thermal stress
 	{ id: 'nafems-t1-hotspot', title: 'NAFEMS T1 hot spot', category: 'multiphysics', physics: ['heat', 'elastic'], dimension: '2D',
 		evalCases: ['CP-21'], evalClass: ['a'], caseStatus: 'unvalidated', ref: { status: 'pass', date: '2026-11-18', targets: '1/1 gated', via: 'harness', log: 'logs/eval-20261118T134452-summary.md', note: 'sigma_yy at D vs 50 MPa, after the curved-boundary mesh fix' },

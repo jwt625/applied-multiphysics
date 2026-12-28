@@ -85,6 +85,8 @@ test('what a half turn does not leave alone is refused', async () => {
   await assert.rejects(run({ study: 'motion', piezo: { euler: ['0 deg', '30 deg', '0 deg'] } }), /half turn about z changes a crystal/);
   // crystal Z along the turn: three-fold about z, so a half turn makes another crystal of it
   await assert.rejects(run({ study: 'motion', piezo: { euler: ['0 deg', '0 deg', '0 deg'] } }), /half turn about z changes a crystal/);
+  const bare = model({ n: 2, m: 0, study: 'motion' }); bare.physics[1].bcs = [];
+  await assert.rejects(async () => runStudy(await prepareRun(bare)), /without an electrode are not solved in half a body/);
   for (const study of ['light', 'motion'] as const) {
     await assert.rejects(run({ study, m: 2 }), /m is 0 .* or 1|whole number/);
     await assert.rejects(run({ study, sides: ['bnd:cell.e0', 'bnd:cell.e1'] }), /select all|no partner|walls differ|outside|do not match|lies on a side/);
