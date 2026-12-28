@@ -1,0 +1,73 @@
+# LIB-06: Round egg in water of changing temperature
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-06
+class: b
+title: Round egg in water of changing temperature
+status: unvalidated
+untestable_reason: null
+physics:
+- heat-transient
+dimension: 2D-axisym
+units: SI
+references:
+- id: amplitude
+  quantity: Temperature swing at the centre, 1 mHz
+  metric_id: amplitude
+  value: 9.11309890663521
+  unit: K
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: exact solution of two concentric spheres
+    locator: exact solution of two concentric spheres
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: centre_amplitude_1mHz
+  spec:
+    sim: sims/egg-in-changing-water.yaml
+    study: periodic
+    params:
+      a_white: 20
+- id: lag
+  quantity: Lag of the centre in periods, 1 mHz
+  metric_id: lag
+  value: 0.34730336969049574
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: exact solution of two concentric spheres
+    locator: exact solution of two concentric spheres
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: centre_lag_1mHz
+  spec:
+    sim: sims/egg-in-changing-water.yaml
+    study: periodic
+    params:
+      a_white: 20
+reference_results: []
+spec:
+  sim: sims/egg-in-changing-water.yaml
+  study: periodic
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

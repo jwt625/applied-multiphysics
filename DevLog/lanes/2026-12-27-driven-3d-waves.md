@@ -74,6 +74,7 @@ Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E .
   - Lumped port beside a layer: harmless, no warning. It assumes no mode. Plates, layer at 0 to 4 mm: S11 the same within 0.001; open strip end: within 0.015, as between two far positions.
   - A sweep of large 3D waves ends the worker of the single run first.
   - Long labels: shortened in the legend, whole on hover.
+- 2026-12-27 19:46 PST: 0.2.9 merged. Accuracy of the three models. Dipole: case LIB-26, compared without a limit with an own integral equation (Hallen, tube, even field over the gap; `validation/a/gen_em.py`), 77.07 + j4.36 ohm, directivity 1.6388. The model gives 78.80 + j8.48 ohm and 1.6404: resistance 2.3 %, reactance 95 % (4 ohm near the resonance), directivity 0.10 % off. The same model with an open tube instead of the closed wire: 78.26 + j7.49 ohm, with cells of half the size at the wire 77.46 + j6.47 ohm. So the ends and the cells explain about half of the 4 ohm; the rest is not separated (open space, layer). The solver test with a finer mesh has 77.4 + j4.5 against 76.8 + j4.0. Launcher and microstrip pair: no published value and no formula for these dimensions, stated as the reason.
 
 ## Proposal: one map of the nodes of a layer stack (horn, car body, ball). Not built, waits for an answer
 Need: walls that are neither vertical nor horizontal. A horn opens along its axis, a car body is made of tilted flat plates, a ball around an antenna saves cells against a box.

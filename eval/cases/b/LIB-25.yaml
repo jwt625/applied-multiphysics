@@ -1,0 +1,63 @@
+# LIB-25: Joule-heated wire
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-25
+class: b
+title: Joule-heated wire
+status: unvalidated
+untestable_reason: null
+physics:
+- heat-cond
+dimension: 2D-axisym
+units: SI
+references:
+- id: T_center
+  quantity: Temperature at the axis
+  metric_id: T_center
+  value: 488.6719453208466
+  unit: K
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: exact solution of a uniformly heated wire with convection
+    locator: exact solution of a uniformly heated wire with convection
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: T_center
+- id: T_surface
+  quantity: Temperature at the surface
+  metric_id: T_surface
+  value: 487.5105902777777
+  unit: K
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: exact solution of a uniformly heated wire with convection
+    locator: exact solution of a uniformly heated wire with convection
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: T_surface
+reference_results: []
+spec:
+  sim: sims/joule-wire.yaml
+  study: std1
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

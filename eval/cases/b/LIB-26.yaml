@@ -1,0 +1,89 @@
+# LIB-26: Half-wave dipole, 3 GHz
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-26
+class: b
+title: Half-wave dipole, 3 GHz
+status: unvalidated
+untestable_reason: null
+physics:
+- rf-antenna
+dimension: 3D
+units: SI
+references:
+- id: R
+  quantity: Input resistance
+  metric_id: R
+  value: 77.0668277614347
+  unit: ohm
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with the integral equation of a thin-walled tube (Hallen)
+    locator: own calculation with the integral equation of a thin-walled tube (Hallen)
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: expr
+    expr: a/2
+    terms:
+      a:
+        kind: scalar
+        name: Zin_1_re
+- id: X
+  quantity: Input reactance
+  metric_id: X
+  value: 4.358574705450002
+  unit: ohm
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with the integral equation of a thin-walled tube (Hallen)
+    locator: own calculation with the integral equation of a thin-walled tube (Hallen)
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: expr
+    expr: a/2
+    terms:
+      a:
+        kind: scalar
+        name: Zin_1_im
+- id: D
+  quantity: Directivity
+  metric_id: D
+  value: 1.6387870942991278
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: solver_ref
+  gate: false
+  provenance:
+    citation: own calculation with the integral equation of a thin-walled tube (Hallen)
+    locator: own calculation with the integral equation of a thin-walled tube (Hallen)
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: scalar
+    name: D_max
+reference_results: []
+spec:
+  sim: sims/half-wave-dipole.yaml
+  study: s
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

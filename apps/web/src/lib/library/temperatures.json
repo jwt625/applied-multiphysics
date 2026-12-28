@@ -1,0 +1,38 @@
+{
+	"heat-plate-fin": {
+		"K": 273.15,
+		"what": "air"
+	},
+	"heated-wire": {
+		"K": 294.26111111111106,
+		"what": "air"
+	},
+	"joule-wire": {
+		"K": 294.26111111111106,
+		"what": "air"
+	},
+	"microactuator-legs-in-gas": {
+		"K": 300,
+		"what": "cold side"
+	},
+	"nafems-t2": {
+		"K": 300,
+		"what": "air"
+	},
+	"nafems-t3": {
+		"K": 273.15,
+		"what": "cold side"
+	},
+	"nafems-t4": {
+		"K": 273.15,
+		"what": "air"
+	},
+	"semi-infinite-convection": {
+		"K": 273.15,
+		"what": "start"
+	},
+	"silicon-hot-strip": {
+		"K": 300,
+		"what": "cold side"
+	}
+}

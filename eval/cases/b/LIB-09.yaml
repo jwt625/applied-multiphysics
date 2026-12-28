@@ -1,0 +1,63 @@
+# LIB-09: Hot strip in silicon
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-09
+class: b
+title: Hot strip in silicon
+status: unvalidated
+untestable_reason: null
+physics:
+- heat-cond
+dimension: 2D
+units: SI
+references:
+- id: T_const
+  quantity: Strip temperature, constant conductivity
+  metric_id: T_const
+  value: 477.92080515351006
+  unit: K
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: Fourier series of a heated strip in a slab
+    locator: Fourier series of a heated strip in a slab
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: T_const
+- id: T_var
+  quantity: Strip temperature, conductivity at the local temperature
+  metric_id: T_var
+  value: 580.4456509032076
+  unit: K
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: the same series with the Kirchhoff integral of the conductivity
+    locator: the same series with the Kirchhoff integral of the conductivity
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: T_var
+reference_results: []
+spec:
+  sim: sims/silicon-hot-strip.yaml
+  study: st
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

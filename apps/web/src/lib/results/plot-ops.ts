@@ -10,6 +10,8 @@
 import { DATASET_TYPES, EVAL_ITEM_TYPES, PLOT_GROUP_TYPES, PLOT_ITEM_TYPES, resultUnits, type ResultSection } from '@amp/spec';
 import type { JsonPatchOp, Mesh, Solution } from '@amp/spec/types';
 import { datasetStudy, unsolvedStudy } from '../state/study-results.ts';
+import { bodyBox, chainTo, DATASET_LABEL, datasetShape, misfit, periodSteps, physicsOf, siVec, symmetryPlanes, type Scope } from './chains.ts';
+export { DATASET_LABEL };
 import { runStudies } from './api.ts';
 
 type O = Record<string, unknown>;
@@ -26,9 +28,13 @@ export interface PlotCtx {
 	study?: string | null;
 	/** fields and scalars per physics type when no solution exists (RESULT_NAMES of @amp/physics) */
 	names?: Record<string, { fields: string[]; scalars: string[] }>;
+	/** resolved parameters, for lengths that name them */
+	params?: Scope | null;
 }
 
 export interface MenuEntry {
+	/** dataset the new node reads (a menu opened on that dataset) */
+	on?: string;
 	section: ResultSection;
 	/** node type (evaluation groups: 'group', tables: 'table') */
 	type: string;
@@ -40,9 +46,6 @@ export interface MenuEntry {
 	tip: string;
 }
 
-export const DATASET_LABEL: Record<string, string> = {
-	solution: 'Solution', cutpoint: 'Cut Point', cutline: 'Cut Line', edge: 'Edge', cutplane: 'Cut Plane', revolve: 'Revolution', mirror: 'Mirror', array: 'Array', join: 'Join'
-};
 export const EVAL_LABEL: Record<string, string> = {
 	point: 'Point Evaluation', global: 'Global Evaluation', integral: 'Integration', average: 'Average', max: 'Maximum', min: 'Minimum', measure: 'Measure'
 };
@@ -76,27 +79,11 @@ const section = (data: unknown, sec: ResultSection): O[] => arr(results(data)[se
 const geomDim = (data: unknown): number => Number((isObj(data) && isObj(data.geometry) ? data.geometry.dim : 2) ?? 2) || 2;
 const axisym = (data: unknown): boolean => !!(isObj(data) && isObj(data.geometry) && data.geometry.axisym);
 
-/** Shape of a dataset by its chain: 'domain' (solution, mirror, array, join, revolve), 'line', 'points', 'plane'; and its dimension. */
-export function datasetShape(data: unknown, id: string | undefined, depth = 0): { kind: 'domain' | 'line' | 'points' | 'plane' | null; dim: number } {
-	const d = section(data, 'datasets').find((x) => x.id === id);
-	const gd = geomDim(data);
-	if (!d || depth > 32) return { kind: null, dim: gd };
-	switch (d.type) {
-		case 'solution': return { kind: 'domain', dim: gd };
-		case 'cutline': case 'edge': return { kind: 'line', dim: datasetShape(data, str(d.data), depth + 1).dim };
-		case 'cutpoint': return { kind: 'points', dim: datasetShape(data, str(d.data), depth + 1).dim };
-		case 'cutplane': return { kind: 'plane', dim: 2 };
-		case 'revolve': return { kind: 'domain', dim: 3 };
-		case 'mirror': case 'array': return datasetShape(data, str(d.data), depth + 1);
-		case 'join': return datasetShape(data, str(d.a), depth + 1);
-		default: return { kind: null, dim: gd };
-	}
-}
 const datasetsOf = (data: unknown, pred: (s: ReturnType<typeof datasetShape>, d: O) => boolean): string[] =>
 	section(data, 'datasets').filter((d) => d.enabled !== false && pred(datasetShape(data, str(d.id)), d)).map((d) => str(d.id));
 
-/** Physics id and field / scalar names of the first study's physics; vector fields from the solution. */
-function fieldsOf(ctx: PlotCtx): { phys: string; scalarFields: string[]; vectorFields: string[]; scalars: string[] } {
+/** The first physics of the solved study, and what plots and evaluations start with: the first field, vector and scalar, each under the physics that made it. */
+function fieldsOf(ctx: PlotCtx): { phys: string; field: string | null; vector: string | null; scalar: string | null } {
 	const data = ctx.data;
 	const ph = isObj(data) ? arr(data.physics) : [];
 	const st = isObj(data) ? arr(data.studies) : [];
@@ -107,15 +94,14 @@ function fieldsOf(ctx: PlotCtx): { phys: string; scalarFields: string[]; vectorF
 	if (ctx.sol) {
 		const f = ctx.sol.fields;
 		const draw = (x: { space: string }) => x.space === 'H1P1' || x.space === 'H1P2' || x.space === 'DG0';
-		return {
-			phys,
-			scalarFields: [...new Set(f.filter((x) => x.components === 1 && draw(x)).map((x) => x.name))],
-			vectorFields: [...new Set(f.filter((x) => x.components > 1 && draw(x)).map((x) => x.name))],
-			scalars: Object.keys(ctx.sol.scalars ?? {})
-		};
+		const first = (ok: (n: number) => boolean) => { const x = f.find((q) => ok(q.components) && draw(q)); return x ? exprOf(x.physics ?? phys, x.name) : null; };
+		// scalars of several physics are kept as <physics id>.<name>
+		const sc = Object.keys(ctx.sol.scalars ?? {})[0], tagged = sc !== undefined && ph.some((x) => sc.startsWith(`${str(x.id)}.`));
+		return { phys, field: first((n) => n === 1), vector: first((n) => n > 1), scalar: sc === undefined ? null : tagged ? sc : exprOf(phys, sc) };
 	}
 	const n = ctx.names?.[str(p?.type)];
-	return { phys, scalarFields: (n?.fields ?? []).filter((x) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(x)), vectorFields: [], scalars: (n?.scalars ?? []).filter((x) => !x.includes('<')) };
+	const field = n?.fields.find((x) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(x)), scalar = n?.scalars.find((x) => !x.includes('<'));
+	return { phys, field: field === undefined ? null : exprOf(phys, field), vector: null, scalar: scalar === undefined ? null : exprOf(phys, scalar) };
 }
 const exprOf = (phys: string, name: string) => (phys ? `${phys}.${name}` : name);
 /** The spec's display unit for an expression, when it already has one (e.g. solid.sxx -> MPa). */
@@ -124,8 +110,7 @@ const unitFor = (data: unknown, expr: string): string | undefined => resultUnits
 function defaultExpr(ctx: PlotCtx): string | null {
 	const surf = section(ctx.data, 'plots').filter((g) => !ctx.sol || !g.data || answered(ctx, g.data)).flatMap((g) => arr(g.items)).find((it) => it.type === 'surface' && typeof it.expr === 'string');
 	if (surf) return str(surf.expr);
-	const f = fieldsOf(ctx);
-	return f.scalarFields[0] ? exprOf(f.phys, f.scalarFields[0]) : null;
+	return fieldsOf(ctx).field;
 }
 
 /** Bounding box of the mesh (SI m), or null. */
@@ -165,6 +150,49 @@ function firstSolution(ctx: PlotCtx): string | null {
 const firstDomain = (mesh: Mesh | null | undefined): string | null => mesh?.entities.domains[0]?.id ?? null;
 const firstBoundary = (mesh: Mesh | null | undefined): string | null => mesh?.entities.boundaries[0]?.id ?? null;
 
+/** Plane of a mirror across the axis: the side of the body at `at`; a plane through the origin is not written out. */
+function mirrorPlane(box: { lo: number[]; hi: number[] }, axis: number, at: number, u: { unit: string; f: number }): O {
+	const size = Math.max(...box.hi.map((h, k) => h - box.lo[k]!));
+	return { normal: box.lo.map((_, k) => (k === axis ? 1 : 0)), ...(Math.abs(at) > 1e-9 * size ? { point: vec(box.lo.map((_, k) => (k === axis ? at : 0)), u) } : {}) };
+}
+
+/** A dataset on the dataset `on`, with defaults from the box of its body. */
+export function datasetOn(ctx: PlotCtx, type: string, id: string, on: string): Built {
+	const data = ctx.data, all = section(data, 'datasets'), src = all.find((d) => d.id === on), s = datasetShape(data, on), why = src ? misfit(type, s, str(src.type)) : `no dataset ${on}`;
+	if (why) return { disabled: why };
+	if (type === 'edge') { const b = firstBoundary(ctx.mesh); return b ? { node: { id, type, data: on, select: [b] } } : { disabled: 'mesh the model first (needs a boundary id)' }; }
+	if (type === 'revolve') return { node: { id, type, data: on, sweep: { value: 360, unit: 'deg' }, layers: 64 } };
+	const box = bodyBox(data, on, ctx.mesh, ctx.params ?? undefined), u = coordUnit(ctx.mesh);
+	if (!box) return { disabled: 'mesh the model first' };
+	const mid = box.lo.map((v, k) => 0.5 * (v + box.hi[k]!)), wide = box.hi.map((h, k) => h - box.lo[k]!), D = mid.length, plane = chainTo(data, on).find((d) => d.type === 'cutplane');
+	const n = plane ? siVec(plane.normal, ctx.params ?? undefined) : null, p = plane ? siVec(plane.point, ctx.params ?? undefined) : null, l = n ? Math.hypot(...n) : 0;
+	const at = p && p.length === D ? p : mid;
+	switch (type) {
+		case 'cutpoint': return { node: { id, type, data: on, points: [vec(at, u)] } };
+		case 'cutline': {
+			// along the longest side, in the plane when it lies on one
+			const dirs = mid.map((_, k) => mid.map((_x, a) => (a === k ? 1 : 0) - (n && l ? (n[a]! * n[k]!) / (l * l) : 0)));
+			const best = dirs.map((v, k) => Math.hypot(...v) * wide[k]!).reduce((m, x, k, L) => (x > L[m]! * (1 + 1e-9) ? k : m), 0), e = dirs[best]!, half = 0.5 * wide[best]!;
+			const c = plane ? at.map((v, k) => v + (mid[best]! - at[best]!) * e[k]!) : mid;
+			return { node: { id, type, data: on, from: vec(c.map((v, k) => v - half * e[k]!), u), to: vec(c.map((v, k) => v + half * e[k]!), u) } };
+		}
+		// a revolved body is opened along its axis
+		case 'cutplane': return { node: { id, type, data: on, point: vec(mid, u), normal: s.revolved ? [0, 1, 0] : [0, 0, 1] } };
+		case 'mirror': {
+			const marked = symmetryPlanes(data, ctx.mesh, ctx.study), own = src!.type === 'solution' && marked.length ? marked : [{ axis: s.axisym ? 1 : 0, at: box.lo[s.axisym ? 1 : 0]!, sign: 1 }];
+			const solid = own.some((m) => m.sign < 0) ? physicsOf(data, ctx.study).find((p) => p.type === 'elastic')?.id : undefined;
+			return { node: { id, type, data: on, planes: own.map((m) => mirrorPlane(box, m.axis, m.at, u)), ...(solid ? { parity: { [String(solid)]: own.map((m) => m.sign) } } : {}) } };
+		}
+		case 'array': {
+			const per = ctx.mesh && src!.type === 'solution' ? periodSteps(data, ctx.mesh).length : 0;
+			if (per) return { node: { id, type, data: on, copies: Array(per).fill(per === 1 ? 5 : 3) } };
+			const axis = s.axisym ? 1 : 0;
+			return { node: { id, type, data: on, copies: [3], offsets: [vec(wide.map((w, k) => (k === axis ? w : 0)), u)], phase: 'off' } };
+		}
+	}
+	return { disabled: `unknown dataset type ${type}` };
+}
+
 function datasetTemplate(ctx: PlotCtx, type: string, id: string): Built {
 	const data = ctx.data, gd = geomDim(data), sol = firstSolution(ctx), box = meshBox(ctx.mesh), u = coordUnit(ctx.mesh);
 	const needSol = (): Built | null => (sol ? null : { disabled: 'add a Solution dataset first' });
@@ -187,7 +215,7 @@ function datasetTemplate(ctx: PlotCtx, type: string, id: string): Built {
 		}
 		case 'cutplane': return gd !== 3 ? { disabled: 'a cut plane needs a 3D model' } : needSol() ?? { node: { id, type, data: sol, point: vec(centre, u), normal: [0, 0, 1] } };
 		case 'revolve': return !axisym(data) ? { disabled: 'a revolution needs an axisymmetric model' } : needSol() ?? { node: { id, type, data: sol, sweep: { value: 360, unit: 'deg' }, layers: 64 } };
-		case 'mirror': return needSol() ?? { node: { id, type, data: sol, planes: [{ normal: gd === 3 ? [1, 0, 0] : [1, 0] }] } };
+		case 'mirror': return needSol() ?? (box ? datasetOn(ctx, type, id, sol!) : { node: { id, type, data: sol, planes: [{ normal: axisym(data) ? [0, 1] : gd === 3 ? [1, 0, 0] : [1, 0] }] } });
 		case 'array': {
 			const n = Math.max(0, ...arr(isObj(data) ? data.physics : undefined).map((p) => arr(p.bcs).filter((b) => b.type === 'periodic').length));
 			return !n ? { disabled: 'an array needs a periodic condition in the model' } : needSol() ?? { node: { id, type, data: sol, copies: Array(n).fill(3) } };
@@ -206,7 +234,7 @@ function evalItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 	const shape = datasetShape(data, dsId);
 	const dom = firstDomain(ctx.mesh);
 	const unit = (x: string) => { const u = unitFor(data, x); return u ? { unit: u } : {}; };
-	const over = (): O | Built => (shape.kind === 'domain' ? (dom ? { over: [dom] } : { disabled: 'mesh the model first (needs a domain id)' }) : {});
+	const over = (): O | Built => (shape.entities && shape.kind === 'domain' ? (dom ? { over: [dom] } : { disabled: 'mesh the model first (needs a domain id)' }) : {});
 	switch (type) {
 		case 'point': {
 			const cp = bestOf(ctx, datasetsOf(data, (s) => s.kind === 'points'));
@@ -214,14 +242,14 @@ function evalItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 			return e ? { node: { id, type, data: cp, expr: e, ...unit(e) } } : { disabled: 'no field to evaluate (Compute first)' };
 		}
 		case 'global': {
-			const sc = f.scalars[0];
-			return sc ? { node: { id, type, expr: exprOf(f.phys, sc) } } : { disabled: 'the solution has no module scalar (Compute first)' };
+			const sc = f.scalar;
+			return sc ? { node: { id, type, expr: sc } } : { disabled: 'the solution has no module scalar (Compute first)' };
 		}
 		case 'integral': case 'average': case 'max': case 'min': {
 			if (!e) return { disabled: 'no field to evaluate (Compute first)' };
 			const o = over();
 			if ('disabled' in o) return o as Built;
-			return { node: { id, type, expr: e, ...unit(e), ...o, ...(type === 'max' || type === 'min' ? { method: shape.kind === 'line' || shape.kind === 'points' ? 'points' : 'nodal' } : {}) } };
+			return { node: { id, type, expr: e, ...unit(e), ...o, ...(type === 'max' || type === 'min' ? { method: shape.kind === 'domain' ? 'nodal' : 'points' } : {}) } };
 		}
 		case 'measure': {
 			const o = over();
@@ -232,24 +260,37 @@ function evalItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 	return { disabled: `unknown evaluation type ${type}` };
 }
 
-function plotGroupTemplate(ctx: PlotCtx, type: string, id: string, used: Set<string>): Built {
+function plotGroupTemplate(ctx: PlotCtx, type: string, id: string, used: Set<string>, on?: string): Built {
 	const data = ctx.data, gd = geomDim(data);
-	if (type === 'plot1d') return { node: { id, type, items: [] } };
+	if (type === 'plot1d') {
+		if (!on) return { node: { id, type, items: [] } };
+		const e = defaultExpr(ctx), item = datasetShape(data, on).kind === 'points' ? 'pointgraph' : 'linegraph', unit = e ? unitFor(data, e) : undefined;
+		return e ? { node: { id, type, items: [{ id: freshId(used, ID_PREFIX[item]!), type: item, data: on, ...(item === 'linegraph' ? { x: 'arc' } : {}), expr: e, ...(unit ? { unit } : {}) }] } } : { disabled: 'no field to plot (Compute first)' };
+	}
 	const want = type === 'plot2d' ? 2 : 3;
-	const ds = bestOf(ctx, datasetsOf(data, (s) => (s.kind === 'domain' && s.dim === want) || (want === 2 && s.kind === 'plane')));
+	const ds = on ?? bestOf(ctx, datasetsOf(data, (s) => (s.kind === 'domain' && s.dim === want) || (want === 2 && s.kind === 'plane')));
 	if (!ds) return { disabled: want === 2 ? (gd === 3 ? 'add a Cut Plane dataset first' : 'add a Solution dataset first') : gd === 3 ? 'add a Solution dataset first' : 'a 3D plot group needs a 3D model or a Revolution dataset' };
 	const e = defaultExpr(ctx);
 	const items = e ? [{ id: freshId(used, ID_PREFIX.surface!), type: 'surface', expr: e, ...(unitFor(data, e) ? { unit: unitFor(data, e) } : {}) }] : [];
 	return { node: { id, type, data: ds, items } };
 }
 
+/** Plot items that are drawn on cut planes, mirrored, revolved and chained bodies. */
+export const DRAWN = new Set(['surface', 'volume', 'contour', 'deformation']);
+/** The plot of this dataset is made from its own points (gfx/DatasetView.svelte); a solution and its plain array are drawn on the mesh. */
+export function derived(data: unknown, d: O): boolean {
+	if (d.type === 'solution' || d.type === 'join') return false;
+	return d.type !== 'array' || section(data, 'datasets').find((x) => x.id === d.data)?.type !== 'solution';
+}
+
 function plotItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Built {
 	const data = ctx.data, f = fieldsOf(ctx), e = defaultExpr(ctx);
 	const unit = (x: string) => { const u = unitFor(data, x); return u ? { unit: u } : {}; };
 	const needE = (): Built | null => (e ? null : { disabled: 'no field to plot (Compute first)' });
-	const vecE = f.vectorFields[0] ? exprOf(f.phys, f.vectorFields[0]) : null;
+	const vecE = f.vector;
 	const needV = (): Built | null => (vecE ? null : { disabled: 'the solution has no vector field (Compute first)' });
-	const box = meshBox(ctx.mesh), u = coordUnit(ctx.mesh);
+	const box = meshBox(ctx.mesh), u = coordUnit(ctx.mesh), src = section(data, 'datasets').find((d) => d.id === group.data);
+	if (group.type !== 'plot1d' && src && derived(data, src) && !DRAWN.has(type)) return { disabled: `not drawn on a ${DATASET_LABEL[str(src.type)]?.toLowerCase()} yet` };
 	switch (type) {
 		case 'linegraph': {
 			const ln = bestOf(ctx, datasetsOf(data, (s) => s.kind === 'line'));
@@ -262,8 +303,8 @@ function plotItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 			return needE() ?? { node: { id, type, data: cp, expr: e, ...unit(e!) } };
 		}
 		case 'global': {
-			const sc = f.scalars[0];
-			return sc ? { node: { id, type, data: firstSolution(ctx), expr: exprOf(f.phys, sc) } } : { disabled: 'the solution has no module scalar (Compute first)' };
+			const sc = f.scalar;
+			return sc ? { node: { id, type, data: firstSolution(ctx), expr: sc } } : { disabled: 'the solution has no module scalar (Compute first)' };
 		}
 		case 'tablegraph': {
 			const t = section(data, 'tables')[0];
@@ -301,12 +342,19 @@ function plotItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 }
 
 /** "+" menu of a folder (section) or of a group (its items). */
-export function addMenu(ctx: PlotCtx, sec: ResultSection, groupId?: string): MenuEntry[] {
+export function addMenu(ctx: PlotCtx, sec: ResultSection, groupId?: string, on?: string): MenuEntry[] {
 	const data = ctx.data, used = allIds(data);
 	const out: MenuEntry[] = [];
 	const push = (type: string, label: string, b: Built, tip: string, group?: string) => out.push({ section: sec, type, label, tip, ...(group ? { group } : {}), ...('disabled' in b ? { disabled: b.disabled } : {}) });
 	const probe = new Set(used);
-	if (sec === 'datasets') for (const t of DATASET_TYPES) push(t, DATASET_LABEL[t] ?? t, datasetTemplate(ctx, t, 'x'), `dataset type ${t}`);
+	if (sec === 'datasets' && on) {
+		// only what fits this dataset
+		const src = section(data, 'datasets').find((d) => d.id === on), s = datasetShape(data, on), at = (section: ResultSection, type: string, label: string, b: Built, tip: string) => out.push({ section, type, label, tip, on, ...('disabled' in b ? { disabled: b.disabled } : {}) });
+		if (!src || !s.kind) return out;
+		for (const t of DATASET_TYPES) if (t !== 'solution' && t !== 'join' && !misfit(t, s, str(src.type))) at('datasets', t, DATASET_LABEL[t] ?? t, datasetOn(ctx, t, 'x', on), `${DATASET_LABEL[t]} on ${on}`);
+		const g = s.kind === 'line' || s.kind === 'points' ? 'plot1d' : s.dim === 3 ? 'plot3d' : 'plot2d';
+		at('plots', g, GROUP_LABEL[g]!, plotGroupTemplate(ctx, g, 'x', probe, on), `plot of ${on}`);
+	} else if (sec === 'datasets') for (const t of DATASET_TYPES) push(t, DATASET_LABEL[t] ?? t, datasetTemplate(ctx, t, 'x'), `dataset type ${t}`);
 	else if (sec === 'tables') {
 		const ev = section(data, 'evaluations')[0];
 		push('table', 'Table', ev ? { node: {} } : { disabled: 'add an Evaluation Group first' }, 'table of an evaluation group (values in session memory)');
@@ -326,7 +374,7 @@ export function addMenu(ctx: PlotCtx, sec: ResultSection, groupId?: string): Men
 }
 
 /** Patch that appends a node to an array at `arrPath` (creating /results and the section when absent). */
-function appendPatch(data: unknown, sec: ResultSection, value: O, groupIndex?: number): JsonPatchOp[] {
+export function appendPatch(data: unknown, sec: ResultSection, value: O, groupIndex?: number): JsonPatchOp[] {
 	const r = isObj(data) ? data.results : undefined;
 	if (groupIndex !== undefined) return [{ op: 'add', path: `/results/${sec}/${groupIndex}/items/-`, value }];
 	if (!isObj(r)) return [{ op: 'add', path: '/results', value: { [sec]: [value] } }];
@@ -340,11 +388,11 @@ export function buildNode(ctx: PlotCtx, e: MenuEntry): O | null {
 	const data = ctx.data, used = allIds(data);
 	const id = freshId(used, ID_PREFIX[e.type] ?? 'n');
 	let b: Built;
-	if (e.section === 'datasets') b = datasetTemplate(ctx, e.type, id);
+	if (e.section === 'datasets') b = e.on ? datasetOn(ctx, e.type, id, e.on) : datasetTemplate(ctx, e.type, id);
 	else if (e.section === 'tables') b = { node: { id, from: section(data, 'evaluations')[0]?.id } };
 	else if (e.section === 'evaluations' && !e.group) b = { node: { id, data: firstSolution(ctx), items: [] } };
 	else if (e.section === 'evaluations') b = evalItemTemplate(ctx, section(data, 'evaluations').find((x) => x.id === e.group) ?? {}, e.type, id);
-	else if (!e.group) b = plotGroupTemplate(ctx, e.type, id, used);
+	else if (!e.group) b = plotGroupTemplate(ctx, e.type, id, used, e.on);
 	else b = plotItemTemplate(ctx, section(data, 'plots').find((x) => x.id === e.group) ?? {}, e.type, id);
 	return 'node' in b ? b.node : null;
 }
@@ -444,6 +492,8 @@ export function movePatch(data: unknown, pointer: string, dir: -1 | 1): { patch:
 
 /** Toolbar state of the quick view (Graphics) that "Save as plot group" writes. */
 export interface QuickView {
+	/** physics that made the shown field (absent: the first one of the solved study) */
+	physics?: string;
 	/** field name of the solution, its component (-1 magnitude) and number of components */
 	field: string;
 	comp: number;
@@ -472,9 +522,9 @@ export function componentExpr(phys: string, field: string, comp: number, n: numb
 }
 
 /** "Save as plot group": one patch adding a plot2d group (surface, contour when on, mesh when wireframe). */
-export function quickViewPatch(ctx: PlotCtx, q: QuickView): { patch: JsonPatchOp[]; id: string; pointer: string } | null {
+export function quickViewPatch(ctx: PlotCtx, q: QuickView, on?: string): { patch: JsonPatchOp[]; id: string; pointer: string } | null {
 	const data = ctx.data, used = allIds(data);
-	const ds = bestOf(ctx, datasetsOf(data, (s) => s.kind === 'domain' && s.dim === 2));
+	const ds = on ?? bestOf(ctx, datasetsOf(data, (s) => s.kind === 'domain' && s.dim === 2)), type = on && datasetShape(data, on).dim === 3 ? 'plot3d' : 'plot2d';
 	const patch: JsonPatchOp[] = [];
 	// values of the solved study belong to a dataset of that study; it is added when the model has none
 	let dsId = ds && ctx.sol && !answered(ctx, ds) ? undefined : ds;
@@ -488,20 +538,20 @@ export function quickViewPatch(ctx: PlotCtx, q: QuickView): { patch: JsonPatchOp
 		shadow = { ...(isObj(data) ? data : {}), results: { ...results(data), datasets: [...section(data, 'datasets'), n] } };
 	}
 	const f = fieldsOf(ctx);
-	const expr = componentExpr(f.phys, q.field, q.comp, q.components, q.axisym);
+	const expr = componentExpr(q.physics || f.phys, q.field, q.comp, q.components, q.axisym);
 	const unit = q.unit ? { unit: q.unit } : {};
 	const surf: O = { id: freshId(used, 'surf'), type: 'surface', expr, ...unit, ...(q.rule === 'robust' ? { range: { rule: 'p1-99' } } : {}), ...(q.colormap !== 'auto' ? { colormap: q.colormap } : {}), ...(q.log ? { log: true } : {}) };
 	const items: O[] = [surf];
-	if (q.contours) items.push({ id: freshId(used, 'cont'), type: 'contour', expr, ...unit, levels: { count: q.levels } });
+	if (q.contours && type === 'plot2d') items.push({ id: freshId(used, 'cont'), type: 'contour', expr, ...unit, levels: { count: q.levels } });
 	if (q.wire) items.push({ id: freshId(used, 'mesh'), type: 'mesh' });
-	const id = freshId(used, 'pg2d');
-	const g: O = { id, type: 'plot2d', data: dsId, ...(q.nSteps > 1 ? { steps: q.step } : {}), items };
+	const id = freshId(used, ID_PREFIX[type]!);
+	const g: O = { id, type, data: dsId, ...(q.nSteps > 1 ? { steps: q.step } : {}), items };
 	patch.push(...appendPatch(shadow, 'plots', g));
 	return { patch, id, pointer: `/results/plots/${section(data, 'plots').length}` };
 }
 
 /** The solution dataset a line or point is cut from: one of the solved study, added when the model has none. */
-function withSolution(ctx: PlotCtx): { id: string | null; data: unknown; patch: JsonPatchOp[] } {
+export function withSolution(ctx: PlotCtx): { id: string | null; data: unknown; patch: JsonPatchOp[] } {
 	const data = ctx.data, id = firstSolution(ctx), st = solvedOf(ctx);
 	if (!id || !ctx.sol || !st || answered(ctx, id)) return { id, data, patch: [] };
 	const n = { id: freshId(allIds(data), ID_PREFIX.solution!), type: 'solution', data: st };
@@ -585,16 +635,13 @@ export function refOptions(data: unknown, pointer: string, kind: string): RefOpt
 		}
 		if (sec === 'evaluations' && it?.type === 'point') return { test: (s) => s.kind === 'points', what: 'a cut point dataset' };
 		if (sec === 'datasets' && g) {
-			if (g.type === 'array') return { test: (_s, d) => d.type === 'solution', what: 'a solution dataset' };
-			if (g.type === 'edge') return { test: (_s, d) => d.type === 'solution' || d.type === 'join', what: 'a solution (or a join of solutions)' };
-			if (g.type === 'cutplane') return { test: (s) => s.kind === 'domain' && s.dim === 3, what: 'a 3D dataset' };
-			if (g.type === 'revolve') return { test: (s, d) => s.kind === 'domain' && s.dim === 2 && (d.type !== 'solution' || axisym(data)), what: 'an axisymmetric dataset' };
-			if (g.type === 'cutpoint' || g.type === 'cutline' || g.type === 'mirror') return { test: (s) => s.kind === 'domain' || s.kind === 'plane', what: 'a domain dataset or a cut plane' };
+			const type = str(g.type);
+			return { test: (s, d) => !misfit(type, s, str(d.type)), what: '' };
 		}
 		return any;
 	})();
 	return section(data, 'datasets').filter((d) => d !== self).map((d) => {
-		const s = datasetShape(data, str(d.id)), ok = need.test(s, d);
-		return { id: str(d.id), label: `${str(d.id)} (${str(d.type)})`, ok, ...(ok ? {} : { why: `needs ${need.what}` }) };
+		const s = datasetShape(data, str(d.id)), cycle = sec === 'datasets' && !!g && chainTo(data, d.id).includes(g), ok = !cycle && need.test(s, d);
+		return { id: str(d.id), label: `${str(d.id)} (${str(d.type)})`, ok, ...(ok ? {} : { why: cycle ? 'reads this dataset' : need.what ? `needs ${need.what}` : misfit(str(g?.type), s, str(d.type)) }) };
 	});
 }

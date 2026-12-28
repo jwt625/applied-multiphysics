@@ -67,7 +67,7 @@
 	let pop = $state.raw<{ n: TreeNode; add: boolean; items: MenuItem[]; at: MenuAt; keys: boolean; seq: number } | null>(null);
 	let seq = 0;
 	const addItems = (n: TreeNode): MenuItem[] => (menu?.(n) ?? []).map((e, i) => ({ id: `add:${i}`, label: e.label, tip: e.tip, no: e.disabled, icon: entryIcon(n, e) }));
-	const entryIcon = (n: TreeNode, e: AnyEntry) => ('kind' in e ? treeIcons({ kind: e.kind, sub: e.type }) : treeIcons({ kind: 'result', section: n.section, sub: e.type }))[0] ?? 'material';
+	const entryIcon = (n: TreeNode, e: AnyEntry) => ('kind' in e ? treeIcons({ kind: e.kind, sub: e.type }) : treeIcons({ kind: 'result', section: e.section, sub: e.type }))[0] ?? 'material';
 	const rowEl = (n: TreeNode) => root?.querySelector<HTMLElement>(`[data-row="${CSS.escape(n.key)}"]`);
 	/** under the text of the row, for a menu opened with a key */
 	const under = (n: TreeNode): MenuAt => { const r = rowEl(n)?.getBoundingClientRect(); return { x: (r?.left ?? 0) + 40, y: r?.bottom ?? 0 }; };
@@ -118,7 +118,7 @@
 	}
 	function click(n: TreeNode) { if (held) { held = false; return; } onselect(n.pointer); }
 	function twice(n: TreeNode) { if (canRename(n)) startRename(n); else if (n.children.length) closed[n.key] = !closed[n.key]; }
-	const tipOf = (n: TreeNode) => `${n.pointer || '/'}${n.issues ? `\n${n.issues} validation issue(s)` : ''}${n.kind === 'results' && unavailable ? '\nresults unavailable (see Messages)' : ''}${n.off ? '\ndisabled: not computed' : ''}`;
+	const tipOf = (n: TreeNode) => `${n.pointer || '/'}${n.tip ? `\n${n.tip}` : ''}${n.issues ? `\n${n.issues} validation issue(s)` : ''}${n.kind === 'results' && unavailable ? '\nresults unavailable (see Messages)' : ''}${n.off ? '\ndisabled: not computed' : ''}`;
 </script>
 
 <div class="tree" role="tree" tabindex="0" bind:this={root} onkeydown={key}>

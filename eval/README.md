@@ -13,6 +13,9 @@ eval/
   expected/<ID>.json              generated reference values (amp-eval-expected/0): generator, versions, generated_at, targets[]
 ```
 
+`cases/b/LIB-*.yaml` are comparisons for the example library, set up after the results were known: no limit counts (`gate: false`), the site shows their accuracy. `validation/accuracy/build_cases.py` writes them (`--check` compares) from exact solutions (`validation/accuracy/references.py`) and published values with source and location.
+The site takes them, and the cases of the other models, from the harness output: in `apps/web`, `node scripts/compared-models.ts --cases <output of cli.ts --case ID --json> ...`, then `node scripts/temperatures.ts`. After a change of the engine, `node scripts/compared-models.ts --levels <the same outputs>` names every value that falls into another accuracy level (exit 2); the browser smoke does the same for the cases that need no other setting.
+
 One YAML per case. The file stem equals `id`, the directory equals `class`. The engine and the Python references in `validation/` read the same case file.
 
 ## Run

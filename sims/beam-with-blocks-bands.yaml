@@ -70,6 +70,8 @@ results:
   datasets:
     - {id: sol_one, type: solution, data: one}
     - {id: sol_path, type: solution, data: path}
+    - {id: five, type: array, label: five periods, data: sol_one, copies: [5]}
+    - {id: along, type: cutline, label: middle line of the beam, data: five, from: ['-2.5*a', '0 mm', height/2], to: ['2.5*a', '0 mm', height/2]}
   evaluations:
     - id: ev_one
       data: sol_one
@@ -109,6 +111,14 @@ results:
       items:
         - {id: s5, type: surface, expr: solid.normU, unit: mm}
         - {id: d5, type: deformation, expr: solid.u_re, scale: auto}
+    - id: line_1
+      type: plot1d
+      label: Wave 1, movement along five periods
+      data: along
+      steps: 0
+      items:
+        - {id: l1y, type: linegraph, label: sideways, x: x, expr: solid.u_re.y, unit: mm, xunit: mm}
+        - {id: l1yq, type: linegraph, label: sideways a quarter period later, x: x, expr: -solid.u_im.y, unit: mm, xunit: mm}
 provenance:
   values:
     params.a: {basis: user, date: '2026-12-27', note: modelling choice}

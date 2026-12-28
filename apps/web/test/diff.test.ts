@@ -42,3 +42,15 @@ test('changedFields: a list that got longer or shorter is a change of the whole 
   assert.deepEqual(changedFields('/materials/0', { id: 'x', s: { u: 1, v: 2 } }, { id: 'x' }), ['/materials/0/s/u', '/materials/0/s/v']);
   assert.deepEqual(changedFields('/materials', a, a), []);
 });
+
+test('fields that changed: also when a list of the tree got longer or shorter, as after Undo of a deletion', async () => {
+  const a = parseSpecText(text, wave1Registry()).data as { results: Record<string, unknown[]> };
+  for (const sec of ['datasets', 'evaluations', 'tables', 'plots']) {
+    const was = a.results[sec] ?? [], now = was.slice(0, -1), at = `/results/${sec}`;
+    if (was.length) { assert.deepEqual(changedFields(at, was, now), [at]); assert.deepEqual(changedFields(at, now, was), [at]); }
+  }
+  const { plots, ...rest } = a.results;
+  assert.ok(plots && changedFields('/results', a.results, rest).every((p) => p === '/results/plots'));
+  assert.deepEqual(changedFields('/physics/0', { id: 'x', s: { a: 1, 'b/c': 2 } }, { id: 'x' }), ['/physics/0/s/a', '/physics/0/s/b~1c']);
+  assert.deepEqual(changedFields('/p/0/v', 1, 2), ['/p/0/v']); assert.deepEqual(changedFields('/p', [1, 2], [1, 3]), ['/p/1']);
+});

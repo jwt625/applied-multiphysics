@@ -5,6 +5,7 @@
 import { classifyString, units } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 import { mainOf } from '../library/helpers.ts';
+import type { Grades } from '../library/grades.ts';
 
 export type TargetStatus = 'pass' | 'fail' | 'info' | 'pending';
 /** what the simulated value is compared with; only `measured` counts as measured data */
@@ -134,6 +135,8 @@ export interface MeasuredSummary {
 	citations: string[];
 	/** ISO date of the newest run */
 	date: string;
+	/** accuracy of every value (library/grades.ts), added by files.ts */
+	grades?: Grades;
 }
 
 export function summarize(records: readonly MeasuredRecord[]): Record<string, MeasuredSummary> {

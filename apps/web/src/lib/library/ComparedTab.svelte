@@ -5,27 +5,33 @@
 	import { CATALOG } from './catalog';
 	import { REFERENCES } from './example-types';
 	import { kindOf, shownRow, STATUS_TEXT, statusOf, type ComparedModel } from './compared';
+	import { collect, gradeRow, levelTags } from './grades';
+	import { besideAccuracy } from './accuracy-notes';
+	import AccuracyInfo from './AccuracyInfo.svelte';
 	let { sim, model }: { sim: string; model: ComparedModel } = $props();
 	const kinds = $derived([...new Set(model.rows.map(kindOf))].map((k) => ({ head: k, rows: model.rows.filter((r) => kindOf(r) === k) })));
 	const graded = $derived(model.rows.filter((r) => r.gated).map(statusOf));
 	const n = (s: string) => graded.filter((x) => x === s).length;
-	const kind = $derived(!graded.length ? 'info' : n('fail') ? 'fail' : n('mesh') ? 'warn' : 'pass');
+	const grades = $derived(new Map(model.rows.map((r) => [r, gradeRow(sim, r, model.rows)] as const)));
+	const all = $derived(collect([...grades.values()].filter((g) => g !== null)));
 	const source = $derived(REFERENCES[sim]);
 	const title = $derived(CATALOG.find((e) => e.id === sim)?.title ?? sim);
 </script>
 
 <div class="box">
-	<div class="hd"><span class="tag {kind}">{graded.length ? `${n('pass')}/${graded.length} within limits${n('mesh') ? ' on this mesh' : ''}` : 'not graded'}</span><span>{source ?? title}</span><span class="dim">run {model.date}</span></div>
+	<div class="hd">{#if all}{#each levelTags(all) as t (t.kind)}<span class="tag {t.kind}" data-tip={t.tip}>{t.text}</span>{/each}{/if}<AccuracyInfo /><span>{source ?? title}</span>{#if graded.length}<span class="dim">{n('pass')} of {graded.length} within limits{n('mesh') ? ' on this mesh' : ''}</span>{/if}<span class="dim">run {model.date}</span></div>
+	{#each besideAccuracy(sim) as x (x)}<div class="hd dim">{x}.</div>{/each}
 	{#if n('mesh')}<div class="hd dim">{STATUS_TEXT.mesh.tip}.</div>{/if}
 	<table class="pt mono" aria-label="Reference and computed values">
-		<thead><tr><th>Quantity</th><th>Reference</th><th>Computed</th><th>Unit</th><th data-tip="(computed - reference) / |reference|">Error (%)</th><th data-tip="Largest accepted error">Limit</th><th>Result</th></tr></thead>
+		<thead><tr><th>Quantity</th><th>Reference</th><th>Computed</th><th>Unit</th><th class="num" data-tip="(computed - reference) / |reference|. Colour: within 0.1 %, 1 %, 10 % or worse">Error (%)</th><th data-tip="Largest accepted error">Limit</th><th>Result</th></tr></thead>
 		<tbody>
 			{#each kinds as k (k.head)}
 				<tr class="sec"><td colspan="7">{k.head}</td></tr>
 				{#each k.rows as r, i (i)}
 					{@const v = shownRow(r)}
 					{@const st = STATUS_TEXT[statusOf(r)]}
-					<tr><td class="c">{v.label}</td><td class="num">{v.reference}</td><td class="num">{v.computed}</td><td>{v.unit}</td><td class="num">{v.error}</td><td class="num">{v.limit}</td><td><span class="tag {st.tag}" data-tip={st.tip || undefined}>{st.text}</span></td></tr>
+					{@const g = grades.get(r)}
+					<tr><td class="c" data-tip={r.source}>{v.label}</td><td class="num">{v.reference}</td><td class="num">{v.computed}</td><td>{v.unit}</td><td class="num">{#if g}<span class="tag {g.level}" data-tip={g.note || undefined}>{v.error}</span>{:else}{v.error}{/if}</td><td class="num">{r.gated ? v.limit : ''}</td><td><span class="tag {st.tag}" data-tip={st.tip || undefined}>{st.text}</span></td></tr>
 				{/each}
 			{/each}
 		</tbody>

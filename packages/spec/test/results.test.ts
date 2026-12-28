@@ -369,4 +369,7 @@ test('array dataset: stated offsets, one count per direction, phase', () => {
   has(at({ copies: [2], offsets: [x], phase: ['1 1/m'] }), 'vector_length');
   has(at({ copies: [2], offsets: [['0 m', '0 m']] }), 'degenerate');
   has(at({ copies: [0], offsets: [x] }), '');
+  has(at({ copies: [2, 2], offsets: [x, x] }), 'degenerate'); // two copies at the same place
+  has(at({ copies: [3, 2], offsets: [x, ['2 * W', '0 m']] }), 'degenerate');
+  assert.deepEqual(at({ copies: [2, 2], offsets: [x, ['2 * W', '0 m']] }), [], 'four copies in a row, each at its own place');
 });

@@ -80,9 +80,7 @@ test('measured entries: outcome from the records, no duplicated entry, no result
 	const e = (id: string, category: 'rf' | 'heat', measured?: null) => ({ id, title: id, category, physics: ['heat'], dimension: '2D' as const, evalCases: [], evalClass: [], ref: { status: 'not-run' as const }, tags: [], ...(measured === null ? { measured } : {}) });
 	const list = cat.withMeasured([e('model-a', 'rf', null), e('model-b', 'heat', null), e('model-c', 'heat', null), e('plain', 'heat')], summarize([rec()]));
 	assert.equal(list[0]!.ref.status, 'fail');
-	assert.match(cat.resultTag(list[0]!).text, /^\d+\/\d+ within limits$/);
-	assert.equal(cat.resultTag(list[2]!).text, 'not compared');
-	assert.equal(cat.resultTag({ ...list[3]!, ref: { status: 'pass' } }).text, 'within limits');
+	assert.equal(cat.resultTag(list[2]!).text, 'not graded');
 	assert.ok(cat.matches(list[0]!, 'measured test citation'));
 	assert.equal(new Set(cat.CATALOG.map((x) => x.id)).size, cat.CATALOG.length);
 });
@@ -167,8 +165,7 @@ test('a point solved with clamped and unclamped constants counts once, and only 
 	assert.equal(countLabel(summarize([one])[main]!), '2/7');
 	// the card, the filters and the picker take the same count
 	const e = cat.withMeasured(cat.LISTED_ENTRIES, sum).find((x) => x.id === main)!;
-	assert.deepEqual([cat.resultTag(e).text, e.ref.status], ['3/7 within limits', 'fail']);
-	assert.match(cat.resultTag(e).tip, /^3 of 7 measured points .*both within the limit/);
+	assert.equal(e.ref.status, 'fail');
 	// no other record has such pairs
 	for (const n of ['004', '036', '047', '050']) for (const s of Object.values(summarize([shipped(n)]))) assert.equal(s.pairs, undefined);
 });
@@ -196,5 +193,5 @@ test('a graded blind value never stands under "Not blind", and a model with open
 	assert.ok(ring.targets.filter((t) => t.gated).every((t) => !notBlind(t)));
 	const line = cat.withMeasured(cat.LISTED_ENTRIES, summarize([shipped('016')])).find((x) => x.id === 'sc-cpw-resonator-line')!;
 	assert.equal(line.ref.status, 'pending');
-	assert.equal(cat.resultTag(line).text, '4/4, 4 pending');
+	assert.equal(line.ref.targets, '4/4, 4 pending');
 });

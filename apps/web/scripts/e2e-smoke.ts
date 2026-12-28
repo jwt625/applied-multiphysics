@@ -57,7 +57,8 @@ import { parseArgs, promisify } from 'node:util';
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { parseYaml, units } from '@amp/spec';
 import { inPart, parsePart, type Part } from './e2e-parts.ts';
-import { cardRows, comparedOf, judgeMiss, missesNotSeen, nameOf, shownRow } from '../src/lib/library/compared.ts';
+import { comparedOf, judgeMiss, missesNotSeen, shownRow } from '../src/lib/library/compared.ts';
+import { collect, gradesOfCompared, levelMoved, pct } from '../src/lib/library/grades.ts';
 import { selectEigen } from '../../../packages/eval/src/metrics.ts';
 
 const WEB = new URL('..', import.meta.url).pathname;
@@ -614,7 +615,7 @@ async function checkView(b: Browser) {
 /** The toolbar of the view is the same everywhere, and the tree can be worked by hand (DevLog-088). */
 async function checkToolbar(b: Browser) {
 	const { fails, info, on, need, open, compute } = panelKit(b);
-	const places = (p: Page) => p.locator('.bars').evaluate((bar) => [...bar.querySelectorAll('button, select, input')].map((e, i) => { const q = e.getBoundingClientRect(); return `${i} ${(e.getAttribute('aria-label') ?? e.tagName).split(':')[0]} ${[q.x, q.y, q.width, q.height].map(Math.round)}`; }));
+	const places = (p: Page) => p.locator('.bars').evaluate((bar) => [...bar.querySelectorAll('button, select, input')].map((e, i) => { const q = e.getBoundingClientRect(); return `${i} ${(e.getAttribute('aria-label') ?? e.tagName).split(':')[0]!.replace(/^(Heat flux|Magnetic field) lines$/, 'Field lines')} ${[q.x, q.y, q.width, q.height].map(Math.round)}`; }));
 	/** the tree, on the page of the last model: one start less */
 	const tree = async (p: Page) => {
 		const g = await p.locator('[role=tree]').evaluate((tree) => { const box = tree.parentElement!, q = box.getBoundingClientRect(); return { long: box.scrollHeight > box.clientHeight + 40, left: q.right - Math.max(...[...tree.querySelectorAll('button.add')].map((e) => e.getBoundingClientRect().right)), small: Math.min(...[...tree.querySelectorAll('button.add')].map((e) => Math.min(e.clientWidth, e.clientHeight))) }; });
@@ -631,6 +632,18 @@ async function checkToolbar(b: Browser) {
 		await p.waitForFunction((k) => document.querySelectorAll('[role=treeitem][data-row^="/geometry/features/"]').length === k, was + 1, { timeout: 5000 });
 	};
 	let first: string[] | null = null;
+	const same = async (p: Page, what: string) => {
+		await drawn(p); await p.waitForTimeout(150);
+		const now = await places(p), was = (first ??= now);
+		const moved = now.length === was.length ? now.filter((x, i) => x !== was[i]) : [`${was.length} controls, now ${now.length}`];
+		need(now.length > 20 && !moved.length, `toolbar of ${what}: ${moved.slice(0, 3).join('; ')}`);
+	};
+	/** a plot on a derived dataset is on the screen */
+	const derived = async (p: Page, id: string, dataset: string) => {
+		await p.waitForFunction((d) => { const w = (window as unknown as { __ampWorkbench: { session: { model: { data: { results: { plots: Array<{ id: string; data: string }> } } } } } }).__ampWorkbench; const shown = (document.querySelector('.bars select[aria-label="Plot"]') as HTMLSelectElement | null)?.value; return w.session.model.data.results.plots.find((g) => g.id === shown)?.data === d && !!document.querySelector('.gfx canvas') && !document.querySelector('.gfx .err'); }, dataset, { timeout: 15000 * TS }).catch(() => need(false, `toolbar of ${id}: no plot on the dataset ${dataset}`));
+		await same(p, `${id}, plot on ${dataset}`);
+	};
+	const button = (p: Page, name: string) => p.locator('.bars').getByRole('button', { name, exact: true });
 	// one visitor for the three models: the scripts of the page come from its cache. A low window: the tree is longer than
 	// its panel, and the picture, drawn without a graphics card here, is small
 	await on(1440, 'toolbar', async (p) => { await p.setViewportSize({ width: 1440, height: 560 }); for (const id of ['kirsch-plate', 'cylinder-cavity-axisym', 'layered-cantilever-bending']) {
@@ -639,11 +652,24 @@ async function checkToolbar(b: Browser) {
 			if (solved) await compute(p);
 			for (const m of ['geometry', 'mesh', 'results']) {
 				await p.evaluate((x) => (window as unknown as W).__ampWorkbench.setMode(x), m);
-				await drawn(p); await p.waitForTimeout(150);
-				const now = await places(p), was = (first ??= now);
-				const moved = now.length === was.length ? now.filter((x, i) => x !== was[i]) : [`${was.length} controls, now ${now.length}`];
-				need(now.length > 20 && !moved.length, `toolbar of ${id}, ${m}${solved ? ', solved' : ''}: ${moved.slice(0, 3).join('; ')}`);
+				await same(p, `${id}, ${m}${solved ? ', solved' : ''}`);
 			}
+		}
+		// plots on datasets of the model: a revolved body made by its button, a mirrored and a repeated one
+		if (id === 'cylinder-cavity-axisym') {
+			const press = async () => { await button(p, 'Revolve').click(); await p.keyboard.press('Escape'); }, pressed = () => button(p, 'Revolve').getAttribute('aria-pressed'), sets = () => p.evaluate(() => JSON.stringify((window as unknown as W).__ampWorkbench.session.model.data.results));
+			const was = await sets();
+			await press();
+			await derived(p, id, 'rev1');
+			need((await pressed()) === 'true', `${id}: Revolve is not shown as pressed`);
+			await press();
+			await same(p, `${id}, Revolve off`);
+			need((await pressed()) === 'false' && (await sets()) === was, `${id}: Revolve off does not bring the results back`);
+		}
+		if (id === 'kirsch-plate') {
+			await p.evaluate(() => { const m = (window as unknown as W).__ampWorkbench.session.model, data = m.data.results.datasets[0].id, plot = (n: string) => ({ op: 'add', path: '/results/plots/-', value: { id: `${n}_map`, type: 'plot2d', data: n, items: [{ id: `s_${n}`, type: 'surface', expr: 'solid.mises' }] } }); return m.apply([{ op: 'add', path: '/results/datasets/-', value: { id: 'all', type: 'mirror', data, planes: [{ normal: [1, 0] }, { normal: [0, 1] }] } }, plot('all'), { op: 'add', path: '/results/datasets/-', value: { id: 'row', type: 'array', data, copies: [2], offsets: [['1 m', '0 m']] } }, plot('row')], 'test'); });
+			for (const n of ['all', 'row']) { await p.locator('.bars select[aria-label="Plot"]').selectOption(`${n}_map`); await derived(p, id, n); }
+			need((await button(p, 'Repeat cells').getAttribute('aria-pressed')) === 'true', `${id}: Repeat cells is not shown as pressed`);
 		}
 		if (id === 'layered-cantilever-bending') await tree(p);
 	} });
@@ -762,14 +788,14 @@ async function checkPanels(b: Browser) {
 			need(gap <= 8, `status text at ${w}, ${id}: ${gap} px between the model name and the next control`);
 		}
 	});
-	// compared with something else than a measurement: every number in the workbench, those outside a limit in the card too
+	// compared with something else than a measurement: every number in the workbench, those furthest off in the card too
 	for (const w of [1440, 390]) await on(w, 'compared', async (p) => {
 		const id = 'tfln-mzm-eo', rows = comparedOf(id)!.rows;
 		await open(p, id);
 		if (w === 390) await p.locator('.mob button').filter({ hasText: 'Compared' }).click();
 		const text = async (sel: string) => (await p.locator(sel).first().innerText({ timeout: 10000 * TS })).replace(/\s+/g, ' ');
 		const tab = await text('table[aria-label="Reference and computed values"]');
-		for (const v of rows.map(shownRow)) for (const x of [v.label, v.reference, v.computed, v.error, v.limit]) need(tab.includes(x), `compared at ${w}: ${x} (${v.label}) is not in the table`);
+		for (const v of rows.map((r) => ({ ...shownRow(r), limit: r.gated ? shownRow(r).limit : '' }))) for (const x of [v.label, v.reference, v.computed, v.error, v.limit]) need(tab.includes(x), `compared at ${w}: ${x} (${v.label}) is not in the table`);
 		const wide = await p.locator('table[aria-label="Reference and computed values"]').evaluate((e) => e.getBoundingClientRect().right - innerWidth);
 		need(wide <= 0.5, `compared at ${w}: the table is ${wide} px wider than the window`);
 		if (w !== 1440) return;
@@ -780,7 +806,7 @@ async function checkPanels(b: Browser) {
 		await p.waitForSelector('.slot:not(.wait)', { state: 'attached', timeout: 60000 * TS });
 		await card.locator('[data-model]').first().hover();
 		const pop = await text('.hc');
-		for (const x of cardRows(id, 'fail')) { const v = shownRow(x); for (const t of [nameOf(x)!, `${v.reference} ${v.unit}`, `${v.computed} ${v.unit}`, `${v.error} %`, v.limit, 'outside limit']) need(pop.includes(t), `compared: ${t} is not in the card`); }
+		for (const g of collect(gradesOfCompared(id))!.worst) { for (const t of [g.label, `${g.reference} ${g.unit}`, `${g.simulated} ${g.unit}`, pct(g.error)]) need(pop.includes(t), `compared: ${t} is not in the card`); }
 	});
 	await on(1440, 'sweep', async (p) => {
 		await open(p, 'kirsch-plate');
@@ -1317,6 +1343,8 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 			const refs = plan.map((p) => compare(p, bs));
 			info.refs = refs;
 			for (const r of refs) {
+				const level = 'value' in r ? levelMoved(id, { case: r.case, metric: r.metric, reference: r.ref, value: r.value }) : null;
+				if (level) fails.push(level);
 				if (!r.gate || r.status === 'skipped') continue;
 				const tag = `${r.case} ${r.metric}`;
 				const oneMesh = r.tol?.after === 'richardson' || r.tol?.after === 'finest' || r.casePending;

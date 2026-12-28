@@ -1,0 +1,135 @@
+# LIB-22: Cylindrical cavity, 3D
+# Written by validation/accuracy/build_cases.py; do not edit by hand.
+schema: amp-eval/0
+id: LIB-22
+class: b
+title: Cylindrical cavity, 3D
+status: unvalidated
+untestable_reason: null
+physics:
+- rf-resonator
+dimension: 3D
+units: SI
+references:
+- id: f_TM010
+  quantity: Frequency TM010
+  metric_id: f_TM010
+  value: 2903636072.3343897
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: D. M. Pozar, Microwave Engineering
+    locator: ch. 6, circular cavity
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: f_TM010
+- id: f_TE111
+  quantity: Frequency TE111
+  metric_id: f_TE111
+  value: 2922197191.014636
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: D. M. Pozar, Microwave Engineering
+    locator: ch. 6, circular cavity
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: f_TE111
+- id: f_TM011
+  quantity: Frequency TM011
+  metric_id: f_TM011
+  value: 3468175212.9848056
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: D. M. Pozar, Microwave Engineering
+    locator: ch. 6, circular cavity
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: f_TM011
+- id: f_TE211
+  quantity: Frequency TE211
+  metric_id: f_TE211
+  value: 4146881712.463177
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: D. M. Pozar, Microwave Engineering
+    locator: ch. 6, circular cavity
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: f_TE211
+- id: f_TM110
+  quantity: Frequency TM110
+  metric_id: f_TM110
+  value: 4626480967.847846
+  unit: Hz
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: D. M. Pozar, Microwave Engineering
+    locator: ch. 6, circular cavity
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: f_TM110
+- id: Q_d
+  quantity: Quality factor from dielectric loss
+  metric_id: Q_d
+  value: 2500.0
+  unit: '1'
+  tolerance:
+    rel: 0.1
+  basis: P
+  form: closed_form
+  gate: false
+  provenance:
+    citation: D. M. Pozar, Microwave Engineering
+    locator: ch. 6, circular cavity
+    accessed: '2026-12-27'
+    generator: validation/accuracy/build_cases.py
+  extract:
+    kind: result
+    node: Q_d
+reference_results: []
+spec:
+  sim: sims/cylinder-cavity.yaml
+  study: eig
+rights:
+  source_license: own formulas and calculations (GPL-3.0-or-later); published values cited
+  allowed:
+  - cite_values
+  - re_derive_setup
+  forbidden:
+  - copy_text
+  - copy_figures
+notes: Compared after the result was known, so without a limit (gate false). Shown with its accuracy.
+created: '2026-12-27'

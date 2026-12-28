@@ -199,7 +199,7 @@ def rf04() -> None:
 
 
 # ---------------------------------------------------------------- RF-04 finite-radius reference: Hallen MoM
-def hallen_dipole(h: float, a: float, N: int, lam: float = 1.0, nphi: int = 48, nq: int = 8) -> complex:
+def hallen_dipole(h: float, a: float, N: int, lam: float = 1.0, nphi: int = 48, nq: int = 8, gap: float = 0.0) -> complex | tuple[complex, float]:
     """Input impedance (Ohm) of a centre-fed tubular PEC dipole, half-length h, radius a, delta-gap feed, V = 1 V.
 
     Hallen's equation, exact (tube) kernel, symmetric triangle basis centred at z_n = n dz (n = 0..N-1, dz = h/N,
@@ -211,6 +211,8 @@ def hallen_dipole(h: float, a: float, N: int, lam: float = 1.0, nphi: int = 48, 
     singularity); dynamic part (exp(-jkR) - 1)/R with the reduced kernel (difference O(k^2 a^2)).
     exp(+j omega t). Known property of the delta gap with the exact kernel: the input susceptance grows like ln N
     (gap capacitance of a zero-width gap), so only the input conductance converges; it is the gated quantity.
+    With gap > 0 the field is even over a gap of that width: sin(k z) becomes its mean over the gap, the input current is
+    the mean over the gap, the whole impedance converges, and the directivity across the wire is returned with it.
     """
     k = 2 * math.pi / lam
     dz = h / N
@@ -246,7 +248,15 @@ def hallen_dipole(h: float, a: float, N: int, lam: float = 1.0, nphi: int = 48, 
     A[:, :N] = cols + mirror
     A[:, N] = 1j / ETA0 * np.cos(k * zm)
     rhs = -1j / ETA0 * 0.5 * np.sin(k * zm)
-    return complex(1.0 / np.linalg.solve(A, rhs)[0])
+    if not gap:
+        return complex(1.0 / np.linalg.solve(A, rhs)[0])
+    s = (np.arange(400) + 0.5) / 400 * gap - gap / 2
+    cur = np.linalg.solve(A, -1j / ETA0 * 0.5 * np.mean(np.sin(k * np.abs(zm[:, None] - s)), axis=1))[:N]
+    Y = np.mean(np.interp(np.abs(s), np.append(zn, h), np.append(cur, 0)))
+    x, w = np.polynomial.legendre.leggauss(40)  # x = cos(theta)
+    tri = np.sinc(k * x[:, None] * dz / (2 * math.pi)) ** 2 * dz * np.where(zn > 0, 2, 1) * np.cos(k * x[:, None] * zn)
+    U = np.abs(tri @ cur) ** 2 * (1 - x**2)
+    return complex(1 / Y), float(2 * abs(dz * np.sum(np.where(zn > 0, 2, 1) * cur)) ** 2 / np.sum(w * U))
 
 
 def richardson3(f1: float, f2: float, f3: float, r: float = 2.0) -> tuple[float, float]:

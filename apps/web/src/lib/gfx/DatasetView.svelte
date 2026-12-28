@@ -1,0 +1,190 @@
+<script lang="ts">
+	// SPDX-License-Identifier: GPL-3.0-or-later
+	// Plot group on a cut plane, a mirrored, revolved or chained body (DevLog-087): asks the post worker for the values at
+	// the triangles of the dataset and draws them with the renderers of the graphics view. The solved mesh is not repeated.
+	// What is drawn, its label and its colour range come from one answer, so an older picture never carries a new label.
+	import { displayScale, type Session } from '../workbench/session.svelte';
+	import { scopeOf } from '../engine/spec-adapter';
+	import { resolveQuantity } from '@amp/spec';
+	import { solvedCells } from '@amp/post/solved';
+	import { resultsClient, runOf } from '../results/api';
+	import { chainText, datasetShape, physicsOf } from '../results/chains';
+	import type { PlotGroup, PlotItem } from '@amp/spec';
+	import type { RangeRule } from '../post/post.worker';
+	import { token } from '../ui/palette';
+	import Canvas2D from './Canvas2D.svelte';
+	import type { ColormapName } from './colormaps';
+	import { bentScale, move4, pictureAsk, pictureOf, regionShare, valueAt, type Picture } from './dataset-picture';
+	import type { Layer2D, ScaleMode, Strokes2D } from './renderer2d';
+	import { fmt, niceTicks } from './ticks';
+	import { drawnAs, isComplex, waveLabel, wavePeak, waveValue } from './wave';
+
+	type Map = { range: { min: number; max: number }; cm: ColormapName; scale: ScaleMode; both: boolean; logOk: boolean };
+	type Bar = { min: number; max: number; label: string; unit: string; cm: ColormapName; scale: ScaleMode; note: string; levels: number[] };
+	let { s, data, g, base, step, eigen, phase, live, span, fixed, mapping, rule, reverse, wire, domains, colors, lu, axes, topH, fitKey, clipOf, open, parallel, deformOn, deformUser, Canvas3D, onframe,
+		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false), stillPhase = $bindable(null), near = null, padTop = 0 }: {
+		s: Session; /** the model that has the dataset and the plot */ data: unknown; g: PlotGroup; /** the item that sets the colours */ base: PlotItem; step: number | 'last' | undefined; eigen: boolean;
+		/** the instant of a running period, else null */
+		phase: number; live: boolean;
+		/** one range and one scale of a running sequence */
+		span: { lo: number; hi: number; scale: number } | null; fixed: boolean;
+		mapping: (lo: number, hi: number) => Map; rule: RangeRule; reverse: boolean; wire: boolean; domains: Array<{ id: string }>; colors: string[]; lu: { unit: string; f: number }; axes: 'axes' | 'scale' | 'none';
+		topH: number; padTop?: number; fitKey: number; clipOf: (half: readonly number[]) => { n: [number, number, number]; d: number } | null; /** a full turn is drawn without its last quarter */ open: boolean; parallel: boolean;
+		deformOn: boolean; deformUser: number | null; Canvas3D: typeof import('./Canvas3D.svelte').default | null; onframe: (ms: number) => void;
+		cb?: Bar | null; map?: Map | null; unit?: string; nat?: { lo: number; hi: number } | null; moves?: boolean;
+		/** the step whose picture is on the screen ('' = none yet) */
+		ready?: string; info?: string[]; errs?: string[]; probe?: { x: number; y: number; v: number | null; dom: string } | null; autoScale?: number; hasDisp?: boolean;
+		/** phase of the still picture of a complex movement, where the animation starts */
+		stillPhase?: number | null; /** part of the section that matters (r0, z0, r1, z1): the revolved body is framed there */ near?: readonly number[] | null;
+	} = $props();
+
+	const shape = $derived(datasetShape(data, g.data));
+	const items = $derived((g.items ?? []).filter((i) => i.enabled !== false));
+	const dfm = $derived(items.find((i) => i.type === 'deformation') ?? null);
+	const contour = $derived(items.find((i) => i.type === 'contour' && (i === base || i.expr === base.expr)) ?? null);
+	const surface = $derived(base.type !== 'contour');
+	const params = $derived([...(s.activeParams ?? new Map())].map(([k, v]) => `${k}=${(v as { si?: number }).si}`).join(','));
+	const key = $derived(JSON.stringify([s.solution?.run.startedAt, s.solution?.meshHash, g.id, g.data, base.expr, base.unit, dfm?.expr ?? null, step ?? null, open && shape.revolved, params, (data as { results?: { datasets?: unknown } } | null)?.results?.datasets]));
+	let pic = $state.raw<{ key: string; group: string; p: Picture } | null>(null);
+	let err = $state('');
+	let tok = 0;
+	$effect(() => {
+		const k = key, so = s.solution, d = data, b = base, grp = g, sh = shape, st = step, cut = open && shape.revolved, deform = typeof dfm?.expr === 'string' ? dfm.expr : null, eig = eigen;
+		if (!so || pic?.key === k) return;
+		const t = ++tok;
+		void (async () => {
+			const run = await runOf(s);
+			if (!run || t !== tok) return;
+			const at = typeof st === 'number' ? st : so.steps ? so.steps.values.length - 1 : 0;
+			const ask = pictureAsk(so, at, String(b.expr), sh, physicsOf(d, s.solvedStudy).map((p) => String(p.id ?? '')), eig, deform);
+			const v = await resultsClient(s.post).datasetValues(d, String(grp.data), String(b.expr), run, { ...(b.unit ? { unit: String(b.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(ask.more.length ? { more: ask.more } : {}), ...(cut ? { open: true } : {}) });
+			if (t !== tok || s.solution !== so) return;
+			const p = pictureOf(v, ask, { label: String(b.label ?? b.expr), expr: String(b.expr), eigen: eig, axisym: sh.axisym });
+			if ('error' in p) { pic = null; err = `${b.id}: ${p.error}`; return; }
+			err = ''; pic = { key: k, group: grp.id, p };
+		})().catch((e: unknown) => { if (t === tok) { pic = null; err = `${b.id}: ${e instanceof Error ? e.message : String(e)}`; } });
+	});
+	/** of this group only; a new step or parameter keeps the picture until its successor is there */
+	const p = $derived(pic && pic.group === g.id ? pic.p : null);
+	const W = $derived(p?.wave && p.ask.wave && (isComplex(p.ask.wave) || eigen) ? p.ask.wave : null);
+	const as = $derived(W && live ? drawnAs(W, { phase }) : null);
+	const auto = $derived.by(() => { const m = s.mesh, u = p?.ask.move; return p?.disp && u && m ? bentScale(p, m, solvedCells(s.model.data, m, s.solvedStudy ?? undefined)(u.re)?.cells ?? null) : 0; });
+	const scale = $derived(!p?.disp ? 0 : p.flat ? (typeof dfm?.scale === 'number' && dfm.scale > 0 ? dfm.scale : fixed && span?.scale ? span.scale : auto) : !deformOn ? 0 : (deformUser ?? (fixed && span?.scale ? span.scale : auto)));
+	/** cos and sin of the instant of the displacement: with the value while it moves, else where it stands still */
+	const csd = $derived.by((): [number, number] => { const t = live && W ? phase + W.phase0 : (p?.ask.move?.phase ?? 0); return [Math.cos(t), Math.sin(t)]; });
+
+	const region = $derived(shape.revolved && p?.body && near?.length === 4 ? near : null);
+	/** half box that the camera frames, around the middle of the body */
+	const frame = $derived.by((): [number, number, number] | null => {
+		const b = p?.body, n = region;
+		if (!b || !n) return b?.half ?? null;
+		const r = Math.max(Math.abs(n[0]!), Math.abs(n[2]!)), z = Math.max(Math.abs(n[1]! - b.c0[2]), Math.abs(n[3]! - b.c0[2]));
+		return [Math.min(r, b.half[0]), Math.min(r, b.half[1]), Math.min(z, b.half[2])];
+	});
+	const range = $derived.by(() => {
+		if (!p) return null;
+		const V = p.values;
+		let lo = Infinity, hi = -Infinity;
+		if (rule === 'robust') {
+			const within = region && p.body ? regionShare(p.body, V, region) : null;
+			if (within) ({ lo, hi } = within);
+			else {
+				const x: number[] = [], st = Math.max(1, Math.floor(V.length / 40000));
+				for (let i = 0; i < V.length; i += st) if (Number.isFinite(V[i]!)) x.push(V[i]!);
+				x.sort((a, b) => a - b); lo = x[Math.floor(0.01 * (x.length - 1))] ?? 0; hi = x[Math.ceil(0.99 * (x.length - 1))] ?? 1;
+			}
+		} else for (const v of V) { if (v < lo) lo = v; if (v > hi) hi = v; }
+		if (!(hi >= lo)) return null;
+		if (live && W && p.wave) { const mode = drawnAs(W, { phase: 0 }).mode, k = wavePeak(p.wave.re, p.wave.im, p.wave.nc, mode); return mode === 'signed' ? { lo: -k, hi: k } : { lo: 0, hi: k }; }
+		return { lo, hi };
+	});
+	const mp = $derived(range ? (fixed && span ? mapping(Math.min(range.lo, span.lo), Math.max(range.hi, span.hi)) : mapping(range.lo, range.hi)) : null);
+	const inUnit = $derived(displayScale(p?.unit || undefined));
+	const levels = $derived.by((): number[] => {
+		const L = contour?.levels as { count?: number; values?: unknown[] } | undefined;
+		if (!contour || !mp || !p?.flat || mp.scale === 'log') return [];
+		if (Array.isArray(L?.values)) {
+			const sc = scopeOf(s.activeParams ?? new Map());
+			// in the unit of the plot, as the colour bar
+			return L.values.map((q) => { try { const r = resolveQuantity(q as never, sc); return r.na ? NaN : inUnit.a * r.si + inUnit.b; } catch { return NaN; } }).filter(Number.isFinite);
+		}
+		return niceTicks(mp.range.min, mp.range.max, L?.count ?? 14).filter((l) => l > mp.range.min && l < mp.range.max);
+	});
+
+	const layers = $derived.by((): Layer2D[] => {
+		const f = p?.flat;
+		if (!f || !p || !mp) return [];
+		const u = p.disp && scale ? { u: move4(p)!, s: scale, cs: csd } : null, w = as && p.wave ? { ...p.wave, mode: as.mode, cs: as.cs } : null;
+		const common = { disp: f.d, values: p.values, range: mp.range, scale: mp.scale, colormap: mp.cm, reverse, move: u, wave: w }, dark = domains.map(() => token('--surface-3'));
+		const color = contour && (contour.color === 'colormap' || !surface) ? null : token('--bg');
+		return [
+			...(f.none.length ? [{ kind: 'region', disp: { ...f.d, sub: f.none }, regionColors: dark, move: u } as Layer2D] : []),
+			surface ? { kind: 'surface', ...common, wire } : ({ kind: 'region', disp: f.d, regionColors: dark, move: u, wire } as Layer2D),
+			...(levels.length ? [{ kind: 'contour', ...common, levels, uniform: color, opacity: color ? 0.5 : 1 } as Layer2D] : [])
+		];
+	});
+	const strokes = $derived.by((): Strokes2D[] | null => {
+		const f = p?.flat, u = p && p.disp && scale ? move4(p) : null;
+		if (!f || !u) return null;
+		const ok: number[] = [];
+		for (let i = 0; i < f.ends.length; i += 2) if (f.ends[i]! >= 0 && f.ends[i + 1]! >= 0) ok.push(f.ends[i]!, f.ends[i + 1]!);
+		return [{ kind: 'lines', seg: Float32Array.from({ length: 2 * ok.length }, (_, i) => f.d.pos[2 * ok[i >> 1]! + (i % 2)]!), u: Float32Array.from({ length: 4 * ok.length }, (_, i) => u[4 * ok[i >> 2]! + (i % 4)]!), c0: f.d.c0, copies: null, s: scale, cs: csd, color: token('--draw'), alpha: 0.85, width: 1 }];
+	});
+	const box2 = $derived.by((): [number, number, number, number] | null => {
+		const f = p?.flat;
+		if (!f) return null;
+		let m = 0;
+		if (p!.disp && scale) for (let i = 0; i < p!.disp.length; i++) m = Math.max(m, Math.hypot(p!.disp[i]!, p!.dispIm?.[i] ?? 0));
+		m *= scale;
+		return [f.box[0] - m, f.box[1] - m, f.box[2] + m, f.box[3] + m];
+	});
+	const at3 = (P: Float32Array, E: Int32Array) => { const o = new Float32Array(3 * E.length); for (let i = 0; i < E.length; i++) for (let k = 0; k < 3; k++) o[3 * i + k] = P[3 * E[i]! + k]!; return o; };
+	/** still displacement: the part of the complex one at its phase */
+	const still = $derived.by(() => { const q = p; if (!q?.disp || !q.body) return null; const t = q.ask.move?.phase ?? 0, c = Math.cos(t), n = Math.sin(t); return q.dispIm ? q.disp.map((x, i) => c * x - n * q.dispIm![i]!) : q.disp; });
+	const three = $derived.by(() => {
+		const b = p?.body;
+		if (!b || !p) return null;
+		return { surface: { pos: b.pos, val: p.values, disp: still, nrm: b.nrm }, edges: at3(b.pos, b.edges), ed: still && at3(still, b.edges) };
+	});
+	const repeat = $derived.by(() => {
+		const b = p?.body, w = p?.wave;
+		if (!three || !b || !w || !live || !W) return null;
+		return { inst: Float32Array.of(0, 0, 0, 1, 0), region: false, edges: three.edges, cuts: [], wave: true, edgeDisp: p!.disp && at3(p!.disp, b.edges), edgeDispIm: p!.dispIm && at3(p!.dispIm, b.edges), surface: { pos: b.pos, val: p!.values, disp: p!.disp, dispIm: p!.dispIm, nrm: b.nrm, wave: w } };
+	});
+
+	const bar = $derived.by((): Bar | null => {
+		if (!p || !mp) return null;
+		const note = [p.normalized ? `normalized mode: the largest value on this dataset is 1 (the amplitude of a mode is arbitrary)` : '', `Dataset: ${chainText(data, p.id)}`].filter(Boolean).join('. ');
+		return { ...mp.range, label: live && W ? waveLabel(W) : p.label, unit: p.unit, cm: mp.cm, scale: mp.scale, note, levels };
+	});
+	$effect(() => { cb = bar; });
+	$effect(() => { map = mp; });
+	$effect(() => { unit = p?.unit ?? ''; });
+	$effect(() => { nat = range; });
+	$effect(() => { moves = !!W; });
+	$effect(() => { stillPhase = p?.disp && p.dispIm && p.ask.move ? p.ask.move.phase - (W?.phase0 ?? 0) : null; });
+	$effect(() => { ready = pic?.key === key ? key : ''; });
+	$effect(() => { errs = err ? [err] : []; });
+	$effect(() => { autoScale = auto; hasDisp = !!p?.disp && !!p.body; });
+	$effect(() => { info = [...(p?.notes ?? []), ...(p?.flat && p.disp && scale ? [`deformation x + s ${dfm?.expr ?? ''}, s = ${fmt(scale)}`] : [])]; });
+
+	function hover(q: { x: number; y: number } | null) {
+		const h = q && p ? valueAt(p, q.x, q.y) : null;
+		if (!h || !p) { probe = null; return; }
+		const c = [0, 1, 2].map((k) => 3 * h.t + k), mix = (V: ArrayLike<number>, n = 1, k = 0) => c.reduce((t, i, j) => t + h.w[j]! * V[n * i + k]!, 0), w = p.wave;
+		const v = as && w ? waveValue(Array.from({ length: w.nc }, (_, k) => mix(w.re, w.nc, k)), w.im ? Array.from({ length: w.nc }, (_, k) => mix(w.im!, w.nc, k)) : null, as.mode, as.cs) : mix(p.values);
+		probe = { x: q!.x, y: q!.y, v: Number.isFinite(v) ? v : null, dom: domains[p.flat!.d.reg[3 * h.t]!]?.id ?? '' };
+	}
+</script>
+
+{#if p?.flat}
+	<Canvas2D {layers} {strokes} lines={strokes ? null : p.flat.lines} bbox={box2} frameKey={`${p.id}:${p.flat.box.map((x) => x.toPrecision(5)).join()}:${scale > 0}`} toolbar={topH} {fitKey} onhover={hover} {onframe} {axes} axesBox={box2} axisNames={p.flat.axes} {lu} />
+{:else if three && p?.body && Canvas3D && mp}
+	<Canvas3D toolbar={topH} {padTop} surface={three.surface} edges={three.edges} edgeDisp={three.ed} {repeat} instant={repeat && as ? { mode: as.mode, cs: as.cs, csd } : null} colormap={mp.cm} {reverse} origin={p.body.c0} range={mp.range} logScale={mp.scale === 'log'} deform={scale} clip={clipOf(p.body.half)} {parallel} half={frame ?? p.body.half} {fitKey} {onframe} />
+{:else if !err}
+	<div class="empty dim">Reading the dataset...</div>
+{/if}
+
+<style>
+	.empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+</style>

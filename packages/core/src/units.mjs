@@ -1,7 +1,7 @@
 // Ported from advanced-packaging-atlas/engine/src/params/units.mjs at fe39985 (GPL-3.0-or-later). Changes: none.
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from eo-modulator-atlas engine/src/postproc/units.mjs at eb97f96 (GPL-3.0-or-later).
-// Added 2026-12-26 (DevLog-083): inch, psi, ksi.
+// Added 2026-12-26 (DevLog-083): inch, psi, ksi. Added 2026-12-27 (DevLog-087): Wb, the unit of the vector potential fields (Wb/m).
 // Local changes (lane L1, 2026-10-20): fifth base dimension K (temperature) appended; dimension vectors have 5 entries
 // and every dimension operation treats a missing fifth entry as 0, so EO 4-entry vectors behave as before; symbols K
 // (prefixable, e.g. mK) and ppm (dimensionless 1e-6); named thermal forms in NAMED.
@@ -19,7 +19,7 @@ const SYMBOLS = {
   m: [D(1), 1], g: [D(0, 1), 1e-3], s: [D(0, 0, 1), 1], A: [D(0, 0, 0, 1), 1],
   V: [D(2, 1, -3, -1), 1], W: [D(2, 1, -3), 1], J: [D(2, 1, -2), 1], C: [D(0, 0, 1, 1), 1],
   F: [D(-2, -1, 4, 2), 1], H: [D(2, 1, -2, -2), 1], ohm: [D(2, 1, -3, -2), 1], S: [D(-2, -1, 3, 2), 1],
-  Hz: [D(0, 0, -1), 1], N: [D(1, 1, -2), 1], Pa: [D(-1, 1, -2), 1], T: [D(0, 1, -2, -1), 1],
+  Hz: [D(0, 0, -1), 1], N: [D(1, 1, -2), 1], Pa: [D(-1, 1, -2), 1], T: [D(0, 1, -2, -1), 1], Wb: [D(2, 1, -2, -1), 1],
   rad: [DIMLESS, 1], deg: [DIMLESS, Math.PI / 180], '1': [DIMLESS, 1],
   // logarithmic labels (factor 1, no conversion between them): rf.alpha_dB carries dB, rf.alpha nepers
   dB: [DIMLESS, 1], Np: [DIMLESS, 1],
@@ -147,7 +147,7 @@ const NAMED = [
   ['V', D(2, 1, -3, -1)], ['V/m', D(1, 1, -3, -1)], ['A', D(0, 0, 0, 1)], ['A/m', D(-1, 0, 0, 1)], ['W', D(2, 1, -3)],
   ['W/m', D(1, 1, -3)], ['W/m^2', D(0, 1, -3)], ['J/m', D(1, 1, -2)], ['J/m^3', D(-1, 1, -2)], ['C/m', D(-1, 0, 1, 1)],
   ['C/m^2', D(-2, 0, 1, 1)], ['F', D(-2, -1, 4, 2)], ['F/m', D(-3, -1, 4, 2)], ['H', D(2, 1, -2, -2)],
-  ['H/m', D(1, 1, -2, -2)], ['ohm', D(2, 1, -3, -2)], ['S/m', D(-3, -1, 3, 2)], ['1/V', D(-2, -1, 3, 1)],
+  ['H/m', D(1, 1, -2, -2)], ['Wb/m', D(1, 1, -2, -1)], ['ohm', D(2, 1, -3, -2)], ['S/m', D(-3, -1, 3, 2)], ['1/V', D(-2, -1, 3, 1)],
   ['1/(V*m)', D(-3, -1, 3, 1)], ['1/(V*m^2)', D(-4, -1, 3, 1)], ['V*m', D(3, 1, -3, -1)], ['V^2', D(4, 2, -6, -2)],
   ['V^2/m^2', D(2, 2, -6, -2)], ['m/V', D(-1, -1, 3, 1)], ['V/m^2', D(0, 1, -3, -1)], ['A^2', D(0, 0, 0, 2)],
   ['K', D(0, 0, 0, 0, 1)], ['1/K', D(0, 0, 0, 0, -1)], ['W/(m*K)', D(1, 1, -3, 0, -1)], ['W/(m^2*K)', D(0, 1, -3, 0, -1)],
