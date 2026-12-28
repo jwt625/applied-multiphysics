@@ -58,7 +58,7 @@ physics:
 mesh: {size: {hmax: 20 mm, grading: 0.95}, refine: [{select: ["dom:strip"], h: h_f}, {select: ["bnd:flare.e0", "bnd:flare.e28", "bnd:flare.e1", "bnd:flare.e27", "bnd:flare.e2", "bnd:flare.e26", "bnd:flare.e3", "bnd:flare.e25", "bnd:flare.e4", "bnd:flare.e24", "bnd:flare.e5", "bnd:flare.e23", "bnd:flare.e6", "bnd:flare.e22", "bnd:flare.e7", "bnd:flare.e21", "bnd:slot.top", "bnd:slot.bottom"], h: h_s}]}
 studies:
   - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
-  - {id: spectrum, type: frequency, label: "2 to 6.5 GHz, 19 frequencies", physics: [em], settings: {values: [2.0 GHz, 2.25 GHz, 2.5 GHz, 2.75 GHz, 3.0 GHz, 3.25 GHz, 3.5 GHz, 3.75 GHz, 4.0 GHz, 4.25 GHz, 4.5 GHz, 4.75 GHz, 5.0 GHz, 5.25 GHz, 5.5 GHz, 5.75 GHz, 6.0 GHz, 6.25 GHz, 6.5 GHz]}}
+  - {id: spectrum, type: frequency, label: "2 to 6.5 GHz, 19 frequencies, about 7 min", physics: [em], settings: {values: [2.0 GHz, 2.25 GHz, 2.5 GHz, 2.75 GHz, 3.0 GHz, 3.25 GHz, 3.5 GHz, 3.75 GHz, 4.0 GHz, 4.25 GHz, 4.5 GHz, 4.75 GHz, 5.0 GHz, 5.25 GHz, 5.5 GHz, 5.75 GHz, 6.0 GHz, 6.25 GHz, 6.5 GHz]}}
 views:
   geometry: {camera: {from: [0.4, -1, 1.1], zoom: 1.8}, base: none, show: ["bnd:metal.over.bottom", "bnd:strip.under.top", "bnd:strip.top.plate", "bnd:strip.bottom.plate", "bnd:board.edge.plate"], rest: none}
   mesh: {elements: {where: "fz < 0.5"}, color: quality}
@@ -136,4 +136,6 @@ assumptions:
   - {text: "All metal is a perfect conductor without thickness", paths: [physics.em.bcs]}
   - {text: "The board has the permittivity 4.8 and the loss factor 0.011 at all frequencies. Its data sheet gives 4.9, 4.8 and 4.7 at 1, 5 and 10 GHz", paths: [materials]}
   - {text: "The curve of the opening is made of 14 straight pieces on each side", paths: [geometry]}
+  - {text: "Error, as the sum of the changes under refinements of this model itself (cells at the feed, along the slot, in the air and next to the board, one more layer of air, and 60 mm of open space), not a distance to an outside result: 0.06 to 0.12 in the complex reflection, whose size is 0.15 to 0.37, and 0.2 to 0.8 dB in the realized gain. The curve shows the level of the reflection; the depth of its dips is less certain", paths: [mesh]}
+  - {text: "The power in the far field reads 10 % above the power through the open boundary at 2 GHz, 8 % at 2.5 and 3 GHz, 2 % at 3.5 GHz and about 1 % or less above that, which is up to 0.4 dB in the gain", paths: [mesh]}
 missing: []
