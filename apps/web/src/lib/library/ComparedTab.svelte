@@ -5,7 +5,8 @@
 	import { CATALOG } from './catalog';
 	import { REFERENCES } from './example-types';
 	import { kindOf, shownRow, STATUS_TEXT, statusOf, type ComparedModel } from './compared';
-	import { collect, gradeRow, gradesOfCompared, levelTags } from './grades';
+	import { gradeRow, gradesOf, levelTags } from './grades';
+	import { levelText, NOT_PUBLISHED, pointsText, solverLevelsOf } from './solver-levels';
 	import { besideAccuracy } from './accuracy-notes';
 	import { fmt } from '../gfx/ticks';
 	import AccuracyInfo from './AccuracyInfo.svelte';
@@ -14,7 +15,8 @@
 	const graded = $derived(model.rows.filter((r) => r.gated).map(statusOf));
 	const n = (s: string) => graded.filter((x) => x === s).length;
 	const grades = $derived(new Map(model.rows.map((r) => [r, gradeRow(sim, r, model.rows)] as const)));
-	const all = $derived(collect(gradesOfCompared(sim)));
+	const all = $derived(gradesOf(sim));
+	const solver = $derived(solverLevelsOf(sim));
 	/** the error the level rests on, as in the measured cases */
 	const percent = (x: number) => `${x > 0 ? '+' : ''}${fmt(100 * x, 3)}`;
 	const source = $derived(REFERENCES[sim]);
@@ -24,6 +26,7 @@
 <div class="box">
 	<div class="hd">{#if all}{#each levelTags(all) as t (t.kind)}<span class="tag {t.kind}" data-tip={t.tip}>{t.text}</span>{/each}{/if}<AccuracyInfo /><span>{source ?? title}</span>{#if graded.length}<span class="dim">{n('pass')} of {graded.length} within limits{n('mesh') ? ' on this mesh' : ''}</span>{/if}<span class="dim">run {model.date}</span></div>
 	{#each besideAccuracy(sim) as x (x)}<div class="hd dim">{x}.</div>{/each}
+	{#if solver?.metrics.length && solver.setup}<div class="hd dim">{solver.setup}.</div>{/if}
 	{#if n('mesh')}<div class="hd dim">{STATUS_TEXT.mesh.tip}.</div>{/if}
 	<table class="pt mono" aria-label="Reference and computed values">
 		<thead><tr><th>Quantity</th><th>Reference</th><th>Computed</th><th>Unit</th><th class="num" data-tip="(computed - reference) / |reference|; a temperature counts from the surroundings of the model, dB are compared as power. Colour: within 0.1 %, 1 %, 10 % or worse">Error (%)</th><th data-tip="Largest accepted error">Limit</th><th>Result</th></tr></thead>
@@ -37,6 +40,13 @@
 					<tr><td class="c" data-tip={r.source}>{v.label}</td><td class="num">{v.reference}</td><td class="num">{v.computed}</td><td>{v.unit}</td><td class="num">{#if g}<span class="tag {g.level}" data-tip={g.note || undefined}>{percent(g.error)}</span>{:else}{v.error}{/if}</td><td class="num">{r.gated ? v.limit : ''}</td><td><span class="tag {st.tag}" data-tip={st.tip || undefined}>{st.text}</span></td></tr>
 				{/each}
 			{/each}
+			{#if solver?.metrics.length}
+				<tr class="sec"><td colspan="7">{NOT_PUBLISHED}</td></tr>
+				{#each solver.metrics as m (m.name)}
+					<tr class="s"><td class="c">{m.name}</td><td class="c wide" colspan="3">{[pointsText(m), m.cause ?? ''].filter(Boolean).join('. ')}</td><td class="num"><span class="tag {m.level}">{levelText(m.level)}</span></td><td></td><td>{#if m.info}<span class="tag info" data-tip="Does not count for the model">for information</span>{/if}</td></tr>
+				{/each}
+				{#each solver.left_out ?? [] as x (x)}<tr class="sec left"><td colspan="7">Not rated: {x}</td></tr>{/each}
+			{/if}
 		</tbody>
 	</table>
 </div>
@@ -46,6 +56,8 @@
 	.hd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 3px 8px; font-size: 11px; }
 	.c, .sec td { font-family: var(--sans); }
 	.sec td { color: var(--ink-2); background: var(--surface-2); }
+	td.wide { white-space: normal; color: var(--ink-2); }
+	.left td { background: none; color: var(--ink-3); white-space: normal; }
 	/* phones: the quantity on its own line above its values, so every column is seen without scrolling */
 	@media (max-width: 760px) {
 		table, thead, tbody { display: block; }
@@ -55,6 +67,9 @@
 		th, td { height: auto; padding: 0 4px; white-space: normal; }
 		th:first-child, td:first-child { grid-column: 1 / 4; padding-left: 8px; }
 		th:last-child, td:last-child { grid-row: 1; grid-column: 4 / 6; text-align: right; padding-right: 8px; }
+		tr.s td.wide { grid-row: 2; grid-column: 1 / 5; padding-left: 8px; }
+		tr.s td.num { grid-row: 2; grid-column: 5; padding-right: 8px; }
+		tr.s td:nth-child(4) { display: none; }
 		tr.sec td { display: block; text-align: left; }
 	}
 </style>

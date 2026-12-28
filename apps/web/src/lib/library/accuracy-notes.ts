@@ -28,39 +28,12 @@ const OPEN_CAUSE: Readonly<Record<string, string>> = {
 /** What stands beside the accuracy of a model, on the card and above the table. */
 export const besideAccuracy = (sim: string): string[] => [SETUP[sim], OPEN_CAUSE[sim]].filter((x) => x !== undefined);
 
-const PRIVATE = 'Compared privately, no published reference';
 /** Why a model has no accuracy. */
 export const UNGRADED: Readonly<Record<string, string>> = {
-	'ln-block-two-strips': PRIVATE,
-	'beam-with-blocks-bands': PRIVATE,
-	'silicon-splitter-both-ways': PRIVATE,
+	'wave-machine-arms': 'Only the equations were compared with another solver, on its mesh and with the points it holds, which the app cannot hold in a cell that repeats',
 	'ln-fbar-2d': 'The plate has many modes close together around the value of the formula, so agreement with it would prove nothing',
 	'membrane-air': 'No published value and no formula for the membrane with its weight and the air together',
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
-	'slot-antenna-board': 'Example dimensions: no published value and no formula for this antenna',
-	'silicon-beam-crystal-cell': 'Example dimensions: no published value and no formula for this beam',
-	'star-coupler-100ghz': 'Example dimensions: no published value and no formula for this coupler',
-	'bow-tie-antenna': 'Example dimensions: no published value and no formula for this antenna',
 	'car-radar-echo': 'Own shape: no published value and no formula for this truck',
-	'curled-horn-on-board': 'Example dimensions: no published value and no formula for this antenna',
-	'coax-to-wr10-launcher': 'Example dimensions: no published value and no formula for this transition',
-	'microstrip-pair-to-wr10': 'Example dimensions: no published value and no formula for this transition',
-	'ln-plate-in-water': 'Own dimensions: no published value and no formula for a small plate with edges in water',
-	'pixel-pattern-filter': 'Example dimensions: no published value and no formula for this filter',
-	'smooth-pattern-filter': 'Example dimensions: no published value and no formula for this filter',
-	'fibre-vibration-weight': 'Own dimensions: no published value and no formula for this weight, which bends itself',
-	'ln-tilt-mirror': 'Own dimensions: no published value and no formula for the folded arms with the plate',
-	'ln-folded-bender': 'Own dimensions: no published value and no formula for the folded arms',
-	'surface-wave-two-strips': 'No published value and no formula for a surface wave cell with these strips',
-	'plate-cell-two-phases': 'No published value and no formula for a plate with these strips',
-	'plate-cell-four-phases': 'No published value and no formula for a plate with these strips and four phases',
-	'ln-shield-cell-1d': 'No published value and no formula for a row of blocks with these walls',
-	'ln-shield-cell-2d': 'No published value and no formula for a grid of blocks with these walls',
-	'ln-film-gapped-electrodes': 'No published value; the formula for an endless film gives the cut-off of the vibration, not the resonances of a film with ends',
-	'one-way-surface-wave-transducer': 'No published value and no formula for this transducer; that its powers add up is no measure of accuracy',
-	'plate-wave-transducer': 'No published value and no formula for this transducer; the wave it sends fits the modes of the bare plate, which come from the same solver',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
-	'wave-machine-arms': 'Example dimensions: no published value and no formula for arms on a thin spine',
-	'wave-machine-meander': 'Example dimensions: no published value and no formula for these springy arms',
-	'wave-ring': 'Example dimensions: no published value and no formula for this ring of arms',
 };

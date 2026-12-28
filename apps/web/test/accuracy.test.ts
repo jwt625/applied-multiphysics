@@ -140,18 +140,13 @@ test('every listed model has an accuracy, or a reason of its own why not', () =>
 		if (e.grades) {
 			if (UNGRADED[e.id]) bad.push(`${e.id}: graded, but a reason why not is stated`);
 			if (t.kind !== worstOf(e.grades.counts) || t.tags.length !== Object.values(e.grades.counts).filter(Boolean).length) bad.push(`${e.id}: ${t.text} does not show every level`);
-			if (!e.grades.worst.length || e.grades.worst.length > KEEP || Math.abs(e.grades.worst[0]!.error) !== e.grades.max) bad.push(`${e.id}: values furthest off`);
+			const only = !!e.grades.unpublished && !gradesOfCompared(e.id).length;
+			if (only ? e.grades.worst.length || e.grades.max : !e.grades.worst.length || e.grades.worst.length > KEEP || Math.abs(e.grades.worst[0]!.error) !== e.grades.max) bad.push(`${e.id}: values furthest off`);
 		} else if (!UNGRADED[e.id] && !boundsReason(e.id)) bad.push(`${e.id}: no accuracy and no reason (library/accuracy-notes.ts)`);
 	}
 	for (const id of [...Object.keys(SETUP), ...Object.keys(UNGRADED)]) if (!listed.has(id)) bad.push(`${id}: noted but not listed`);
 	for (const x of [...LISTED.flatMap((e) => besideAccuracy(e.id)), ...Object.values(UNGRADED)]) if (/\b[A-Z]{2,4}-\d{2}|DevLog|\.$/.test(x)) bad.push(`text: ${x}`);
 	assert.deepEqual(bad, []);
-});
-
-test('models that were only compared privately show nothing of it', () => {
-	const own = Object.keys(UNGRADED).filter((id) => /privately/.test(UNGRADED[id]!));
-	assert.ok(own.length > 0);
-	for (const id of own) assert.equal(comparedOf(id), null, id);
 });
 
 test('a value that moves into another level is noticed', () => {

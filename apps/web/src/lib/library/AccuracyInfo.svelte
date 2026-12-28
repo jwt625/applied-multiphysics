@@ -10,6 +10,8 @@
 	<p>Error of every compared value: (simulated - reference) / |reference|.</p>
 	<ul>{#each LEVELS as l (l.id)}<li><span class="tag {l.id}">{l.id === 'off' ? 'off 15 %' : l.text}</span> {l.tip}</li>{/each}</ul>
 	<p>×3 means three values. The reference is a measurement, a published simulation, a formula, a benchmark or another solver; the card of a model names it.</p>
+	<h4>Another solver, values not published</h4>
+	<p>Some models are compared with results of another solver that are not published. Here only the level of each quantity is shown, by its point furthest off, and how many of its points lie in each level. Each quantity counts once. The comparison is made on the mesh the model opens with, but with the dimensions, materials and conditions of the other calculation.</p>
 	<h4>Which values count</h4>
 	<p>Those with a limit set beforehand. A model without any counts its other values. Values left out are stated on the card with their accuracy. An uncertainty of the measurement is shown and does not change the level. Only a reference smaller than its own uncertainty has no level; it stays in the table.</p>
 	<h4>Special cases</h4>
