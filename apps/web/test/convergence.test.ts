@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import type { ConvergenceCurve, ConvergencePart, RunContext, Solution } from '@amp/spec/types';
 import { parseSpecText } from '@amp/spec';
 import { physicsRegistry, prepareRun, runStudy } from '@amp/physics';
-import { countEnd, CurveFeed, curvesCsv, curveSeries, DRAW_MS, endAtData, inSlots, joinParts, widen, yLabelOf, type CurveView } from '../src/lib/state/convergence.ts';
+import { countEnd, CurveFeed, curvesCsv, curveSeries, DRAW_MS, endAtData, inSlots, joinParts, missedKinds, widen, yLabelOf, type CurveView } from '../src/lib/state/convergence.ts';
 import { MAX_POINTS, MODES_SHOWN, modeSearch, Recorder, recording, track } from '../../../packages/physics/src/common/convergence.ts';
 
 const sim = (id: string) => parseSpecText(readFileSync(new URL(`../../../sims/${id}.yaml`, import.meta.url), 'utf8'), physicsRegistry()).data as unknown as { studies: Array<{ id: string; type: string; physics: string[] }> };
@@ -169,6 +169,8 @@ test('after the run the axis ends at the data, the same for every point of a swe
 	const r = { modes: { x: [0, 200] as [number, number], y: [0.1, 1] as [number, number] } }, points = new Map([[0, [c(50, 'modes')]], [1, [c(100, 'modes'), c(900, 'linear')]]]);
 	assert.deepEqual(endAtData(r, points), { modes: { x: [0, 102], y: [0.1, 1] } });
 	assert.deepEqual(endAtData(r, new Map()), r);
+	points.get(0)![0]!.solves.push({ from: 0, tol: 1, ok: false });
+	assert.deepEqual([...missedKinds(points)], ['modes']);
 });
 
 test('axes grow in decades and rounded counts', () => {

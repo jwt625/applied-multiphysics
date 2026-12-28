@@ -22,6 +22,8 @@
 		dash?: boolean;
 		/** not in the legend and the readout (a tolerance line that belongs to a curve) */
 		quiet?: boolean;
+		/** the legend keeps room for it without showing it */
+		unseen?: boolean;
 		/** points as crosses */
 		cross?: boolean;
 		/** what the readout adds for the i-th point */
@@ -373,7 +375,7 @@
 			{#if yTop}<span class="note">{yLabel}</span>{/if}
 			<span class="grow"></span>
 			{#if note}<span class="note">{note}</span>{/if}
-			{#each series as s, k}{#if !s.quiet}<span class="key" data-tip="{s.tip ?? s.name}{s.y2 ? '\n(right axis, dashed)' : ''}">{#if s.cross}<b style:color={colorOf(s, k)}>&#215;</b>{:else}<i class:dash={s.y2 || dashOf(s, k)} style:background={colorOf(s, k)}></i>{/if}{s.name}</span>{/if}{/each}
+			{#each series as s, k}{#if !s.quiet}<span class="key" class:unseen={s.unseen} aria-hidden={s.unseen} data-tip="{s.tip ?? s.name}{s.y2 ? '\n(right axis, dashed)' : ''}">{#if s.cross}<b style:color={colorOf(s, k)}>&#215;</b>{:else}<i class:dash={s.y2 || dashOf(s, k)} style:background={colorOf(s, k)}></i>{/if}{s.name}</span>{/if}{/each}
 		</div>
 	{/if}
 	<div class="cv" bind:this={cv} role="img" aria-label={ariaLabel}>
@@ -394,6 +396,7 @@
 	.note { color: var(--ink-3); }
 	.key { display: inline-flex; align-items: center; gap: 4px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 	.key i { display: inline-block; width: 10px; height: 2px; flex: none; }
+	.key.unseen { visibility: hidden; }
 	.key b { font-size: 14px; line-height: 10px; }
 	.key i.dash { width: 4px; box-shadow: 6px 0 0 0 currentColor; }
 	.cv { position: relative; flex: 1; min-height: 0; }
