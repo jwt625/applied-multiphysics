@@ -85,7 +85,8 @@ export function completeSearch<T>(o: { first: T; look: (r: T) => Found; keep: nu
   if (v.ok && !v.open) return v.intervals.length ? end('pass') : end('skipped', v.reason ?? NO_COUNT);
   let most = v.lacking;
   while (attempts <= 3) {
-    if (v.open) more += MARGIN;
+    // a level at the edge of the list can lie within the rounding of the last value: look farther, for a gap behind it
+    more += MARGIN;
     result = o.again(attempts++, most, more);
     v = verify(result); most = Math.max(most, v.lacking);
     if (v.ok && !v.open) return end('retried');

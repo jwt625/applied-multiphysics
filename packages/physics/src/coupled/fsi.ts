@@ -21,7 +21,7 @@ import type { Mesh, Solution, FieldData } from '@amp/spec/types';
 import { NPC, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { assembleCells, cellOrder, cellPattern, facetTable } from '../common/scalar.ts';
 import { facetJac, gatherX } from '../common/lagrange.ts';
-import { freeMotions, hertz, lossNote, rounding, shiftedError } from '../common/rigid.ts';
+import { freeMotions, hertz, lossNote, rounding, shiftedError, tooSlender } from '../common/rigid.ts';
 import { StageTimer, makeSolution, attachMesh, scalar } from '../common/solution.ts';
 import { lineModeNotes } from '../elastic/line-supports.ts';
 import { dofPattern, isoD, slotOf, solidConstraints, sharedFaces, csrMv, voigtSize, type SolidModel, type SolidBc } from './assemble.ts';
@@ -167,6 +167,9 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
   const still = freeMotions(m, p.solid, sc.fixed).map((u) => { const x = new Float64Array(n); for (let v = 0; v < nn; v++) for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0) x[g] = u[dim * v + d]!; } return x; });
   timer.start('solve');
   const eig = shiftInvertEigenNs({ pat, K, M, fluid: isFluid, still, rowScale: (sg) => Float64Array.from(isFluid, (f) => (f ? 1 / sg : 1)), sigma, nWant: p.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
+  // no value lies below 0; one that stays there after the repeated searches belongs to a body whose stiffness is lost in rounding
+  const under = eig.lambda.findIndex((l) => l < Math.min(0, sigma) / 2 - 1e-9 * lamScale);
+  if (under >= 0) throw tooSlender('acoustic-structure', under + 1, eig.lambda[under]!);
   timer.stop('solve');
   timer.add('factor', eig.stats.factorMs);
   timer.timing.solve = (timer.timing.solve ?? 0) - eig.stats.factorMs;

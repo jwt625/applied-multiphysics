@@ -5,7 +5,7 @@
 //   operator is op(x) = (K - sigma M)^-1 M x = S^-1 diag(s) M x.
 // - M^-1 K, and so op, is symmetric in the product x^T G y with G = diag(K_s, M_f): G M^-1 K = [[K_s M_s^-1 K_s,
 //   K_s M_s^-1 C], [C^T M_s^-1 K_s, K_f + C^T M_s^-1 C]]. Block Lanczos in G (common/lanczos.ts) therefore finds real
-//   values, and equal ones with independent vectors. G is 0 for the motions that leave the solid without strain. Those
+//   values, and equal ones with independent vectors. With sigma < 0 the product is x^T G op y: it can be formed without K_s. G is 0 for the motions that leave the solid without strain. Those
 //   are eigenvectors at lambda = 0 themselves (K x = 0): they are kept out of the search and added to its list.
 // - The number of eigenvalues below theta > 0 is the number of negative pivots of S(theta): S falls as theta rises, so
 //   each eigenvalue adds one, those at 0 included. The list is compared with that count (completeSearch).
@@ -105,7 +105,19 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
   const dot = (x: Float64Array, y: Float64Array): number => { let t = 0; for (let i = 0; i < n; i++) t += x[i]! * y[i]!; return t; };
   const project = (x: Float64Array, of: readonly Float64Array[] = N): void => { for (const r of of) { const t = dot(r, x); for (let i = 0; i < n; i++) x[i]! -= t * r[i]!; } };
   for (const u of o.still) { const x = u.map((v, i) => v / Dm[i]!); project(x); project(x); const l = Math.sqrt(dot(x, x)); if (l > 0) N.push(x.map((v) => v / l)); }
-  const product = (x: Float64Array, out?: Float64Array): Float64Array => { const y = out ?? new Float64Array(n); csrMv(pat, G, x, y); return y; };
+  // Search below 0: x^T G op y, positive as well. G op x = [M_s (x_s + sigma y_s) - C y_f, M_f y_f] with y = op x needs no
+  // K_s, whose rounding exceeds the strain energy of the slowest motions of a slender solid.
+  const product = (x: Float64Array, out?: Float64Array): Float64Array => {
+    const z = out ?? new Float64Array(n);
+    if (sigma > 0) { csrMv(pat, G, x, z); return z; }
+    const y = op1(x);
+    for (let i = 0; i < n; i++) {
+      let t = 0;
+      for (let q = pat.rowptr[i]!; q < pat.rowptr[i + 1]!; q++) { const j = pat.colidx[q]!; t += o.fluid[i] ? (o.fluid[j] ? M[q]! * y[j]! : 0) : o.fluid[j] ? -K[q]! * y[j]! : M[q]! * (x[j]! + sigma * y[j]!); }
+      z[i] = t;
+    }
+    return z;
+  };
   const nMax = n - N.length, seed = o.seed ?? 20261107;
   let other: SupernodalLDLT | null = null;
   interface List { lam: number[]; vecs: Float64Array[]; restarts: number; converged: boolean }
@@ -125,7 +137,7 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
   const basis = (nWant: number, b: number): number => Math.max(o.maxBasis ?? 30, 2 * nWant + 12, 3 * nWant * (b > 1 ? 1 : 0) + 6 * b);
   const { result: ar, check } = completeSearch({
     ...FRESH, first: search(o.nWant, 1, basis(o.nWant, 1), seed), keep: Math.min(o.nWant, n), sigma,
-    look: (a) => ({ lambda: a.lam, settled: a.converged }),
+    look: (a) => ({ lambda: a.lam, settled: a.converged && !(sigma < 0 && a.lam.some((l) => l < sigma / 2)) }),   // no eigenvalue lies below 0
     count: (t) => {
       if (t <= 0) return 0;   // no eigenvalue lies below 0
       const B = shifted(t), Bs = scaleSym(pat, B, jacobiScale(pat, B)), g = (other ??= new SupernodalLDLT(sym)), c = g.factor(Bs, { ...FRESH, pivotTol: INERTIA_PIVOT });
