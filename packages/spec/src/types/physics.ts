@@ -3,13 +3,15 @@
 
 import type { Spec, StudyNode } from '../schema.ts';
 import type { Mesh } from './mesh.ts';
-import type { Solution } from './solution.ts';
+import type { ConvergencePart, Solution } from './solution.ts';
 import type { SpaceDim } from '../registry.ts';
 
 /** What a progress message says beyond its text. */
 export interface ProgressMore {
   /** `frac` counts this many steps of about the same cost: a time left may be estimated from them */
   of?: number;
+  /** new points of the convergence curves (stage 'convergence') */
+  curves?: ConvergencePart[];
 }
 
 export interface RunContext {

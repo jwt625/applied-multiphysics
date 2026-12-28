@@ -108,10 +108,10 @@ test('coupled runs: thin held bodies keep their first frequency, free ones their
     assert.equal(said(a) !== '', h < 5e-4);
   }
   // solid below, light fluid above; the lid is open (p = 0) or shut
-  const fs = (h: number, nx: number, bcs: Any[], open: boolean, nModes: number, fl = { c: 340, rho: 1e-6 }): Promise<Any> => {
+  const fs = (h: number, nx: number, bcs: Any[], open: boolean, nModes: number, fl = { c: 340, rho: 1e-6 }, shiftHz?: number): Promise<Any> => {
     const m0 = rectTriMesh({ x: [0, 1], y: [0, 2 * h], nx, ny: 2, order: 2 }), nc = nCells(m0), up = Array.from({ length: nc }, (_, e) => [0, 1, 2].reduce((s, a) => s + m0.nodes[2 * m0.cells.conn[6 * e + a]! + 1]! / 3, 0) > h);
     const pick = (x: boolean, v: number): Float64Array => Float64Array.from(up, (u) => (u === x ? v : NaN));
-    return solveAcousticStructure({ mesh: m0, model: 'plane-strain', solid: Uint8Array.from(up, (u) => (u ? 0 : 1)), fluid: Uint8Array.from(up, (u) => (u ? 1 : 0)), E: pick(false, E), nu: pick(false, nu), rhoS: pick(false, rho), c: pick(true, fl.c), rhoF: pick(true, fl.rho), solidBcs: bcs, ...(open ? { pressureZero: ['bnd:rect.top'] } : {}), nModes } as Any);
+    return solveAcousticStructure({ mesh: m0, model: 'plane-strain', solid: Uint8Array.from(up, (u) => (u ? 0 : 1)), fluid: Uint8Array.from(up, (u) => (u ? 1 : 0)), E: pick(false, E), nu: pick(false, nu), rhoS: pick(false, rho), c: pick(true, fl.c), rhoF: pick(true, fl.rho), solidBcs: bcs, ...(open ? { pressureZero: ['bnd:rect.top'] } : {}), nModes, ...(shiftHz ? { shiftHz } : {}) } as Any);
   };
   const guide = [{ type: 'displacement' as const, select: ['bnd:rect.left', 'bnd:rect.right'], component: 0, value: 0 }];
   for (const h of [1e-2, 1e-3, 3e-4]) {
@@ -120,6 +120,9 @@ test('coupled runs: thin held bodies keep their first frequency, free ones their
     assert.equal(said(a) !== '', h < 5e-4);
   }
   await assert.rejects(fs(1.5e-4, 100, [left], true, 2), /too slender/);
+  // searched for near its first frequency the list is complete too, and says so
+  const near = await fs(1e-3, 100, [left], true, 2, { c: 340, rho: 1e-6 }, 0.8);
+  assert.ok(near.warnings === undefined && Math.abs(near.steps.values[0] / (wide * beam(1.8751040687, 1e-3)) - 1) < 0.01);
   // guided piston (shift up is free): open lid 1 zero, shut lid 1 zero (uniform pressure) and the gas spring
   const p = await fs(0.1, 10, guide, true, 3), s = await fs(0.1, 10, guide, false, 3, { c: 340, rho: 1.2 }), f = await fs(0.1, 10, [], false, 6, { c: 340, rho: 1.2 });
   assert.ok(zeros(p) === 1 && zeros(s) === 1);

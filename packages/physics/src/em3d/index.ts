@@ -19,7 +19,8 @@ import { ndBasis, evalVector, tetMatricesP } from '@amp/core/fem/hcurl';
 import { buildSpace } from '@amp/core/fem/space';
 import { NPC, facetsOn } from '../common/mesh.ts';
 import { restrict, type Csr } from '../common/scalar.ts';
-import { eigenCheckNote, shiftInvertEigen, csrMatVec, dotVec } from '../common/eigen.ts';
+import { RESIDUAL, track } from '../common/convergence.ts';
+import { eigenCheckNote, markOpen, shiftInvertEigen, csrMatVec, dotVec } from '../common/eigen.ts';
 import { StageTimer, makeSolution, checkAbort, attachMesh } from '../common/solution.ts';
 import { cellProps, optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from './ctx.ts';
 import { FRESH } from '@amp/spec/fresh';
@@ -94,7 +95,7 @@ export interface CavityProblem {
   /** use curved geometry on tet10 cells off the chord (default true) */
   curved?: boolean;
   nGauss?: number;
-  /** Arnoldi block size and Ritz tolerance (defaults 4 and 1e-9) */
+  /** Lanczos block size and Ritz tolerance (defaults 4 and 1e-9) */
   blockSize?: number;
   eigTol?: number;
   /** compute E_z fraction and azimuthal order per mode about the z axis through `axis` (x, y) (default true, (0, 0)) */
@@ -423,8 +424,8 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   const amsRtol = p.solverRtol ?? EM3D_AMS_RTOL;
   if (!(amsRtol > 0 && amsRtol < 1)) throw new Error(`em3d: solverRtol ${amsRtol}: expected 0 < rtol < 1`);
   const amsStats = { setupMs: 0, solves: 0, itMin: Infinity, itMax: 0, itSum: 0, relresMax: 0, nCoarse: 0, nAux: 0 };
-  const linearSolver = useAms ? (A: Float64Array) => {
-    const t0 = performance.now();
+  const linearSolver = useAms ? (values: () => Float64Array) => {
+    const t0 = performance.now(), A = values();
     // free Whitney DOFs are the leading free DOFs (R numbers free DOFs by increasing DOF id, Whitney ids < nE)
     let nc = 0;
     while (nc < nf && R.inv[nc]! < nE) nc++;
@@ -448,7 +449,9 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
         for (let c = 0; c < m; c++) {
           checkAbort(p.signal);
           const x = out.subarray(c * nf, (c + 1) * nf);
-          const r = pcgCsr(R.pat, A, pre.apply, b.subarray(c * nf, (c + 1) * nf), x, { rtol: amsRtol, maxIter: 2000 });
+          const tr = track('linear', 'Conjugate gradients in the search for modes', RESIDUAL)?.begin(amsRtol);
+          const r = pcgCsr(R.pat, A, pre.apply, b.subarray(c * nf, (c + 1) * nf), x, { rtol: amsRtol, maxIter: 2000, onIter: tr ? (_, e) => tr.push(e) : null });
+          tr?.end(r.converged);
           if (!r.converged) throw new Error(`em3d ams: PCG did not converge (relative residual ${r.relres.toExponential(2)} after ${r.iterations} iterations)`);
           amsStats.solves++; amsStats.itSum += r.iterations; amsStats.itMin = Math.min(amsStats.itMin, r.iterations); amsStats.itMax = Math.max(amsStats.itMax, r.iterations);
           amsStats.relresMax = Math.max(amsStats.relresMax, r.relres);
@@ -512,11 +515,12 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   const sol = await makeSolution({
     mesh, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'emw', order, nModes: p.nModes, pec: p.pec, shiftHz: p.shiftHz ?? null, mesh: mesh.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
-    stats: { ...FRESH, dof: nf, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...keep.map((i) => eig.residual[i]!)), solver: `shift-invert block Arnoldi, ${useAms ? amsLine : `${eig.stats.factor} (supernodal)`}, gradient projection ${doProject ? 'on' : 'off'}` },
+    stats: { ...FRESH, dof: nf, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...keep.map((i) => eig.residual[i]!)), solver: `shift-invert block Lanczos, ${useAms ? amsLine : `${eig.stats.factor} (supernodal)`}, gradient projection ${doProject ? 'on' : 'off'}` },
     timer,
   });
   const chkNote = eigenCheckNote(eig.stats.check);
   if (chkNote) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), chkNote];
+  markOpen(sol, [chkNote]);
   // machine-readable linear solver of the run (C5 RunRecord.solver, DevLog-060)
   sol.run.solver = useAms ? { ...FRESH, kind: 'ams-pcg', rtol: amsRtol, iterations: amsStats.itMax, residual: amsStats.relresMax } : { kind: 'direct', rtol: null, iterations: null, residual: null };
   if (useAms || solverReason) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), `linear solver${solverReason ? ` (${solverReason})` : ''}: ${useAms ? `${amsLine}; setup ${amsStats.setupMs.toFixed(0)} ms, ${amsStats.itSum} PCG iterations in total; eigenvalues found below the negative shift (lowest modes), no inertia count` : 'direct'}`];

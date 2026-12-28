@@ -20,6 +20,12 @@
 		tip?: string;
 		/** dashed line (overlaid series stay visible where they coincide) */
 		dash?: boolean;
+		/** not in the legend and the readout (a tolerance line that belongs to a curve) */
+		quiet?: boolean;
+		/** points as crosses */
+		cross?: boolean;
+		/** what the readout adds for the i-th point */
+		info?: (i: number) => string;
 	}
 	/**
 	 * Curves take the six theme colours in the fixed order of app.css (--series-1 to --series-6); a seventh and later
@@ -95,8 +101,12 @@
 		legend?: boolean;
 		/** labelled vertical lines at x values (e.g. the symmetry points of a band path) */
 		xMarks?: Array<{ x: number; label: string }>;
+		/** x counts something: ticks at whole numbers only */
+		intX?: boolean;
+		/** y label in the legend row instead of along the axis, for plots too low for it */
+		yTop?: boolean;
 	}
-	let { series, xLabel, yLabel, logX = $bindable(false), logY = $bindable(false), ariaLabel, toggles = true, y2Label = '', note = '', legend = false, xMarks = [] }: Props = $props();
+	let { series, xLabel, yLabel, logX = $bindable(false), logY = $bindable(false), ariaLabel, toggles = true, y2Label = '', note = '', legend = false, xMarks = [], intX = false, yTop = false }: Props = $props();
 	const hasY2 = $derived(series.some((s) => s.y2));
 
 	let wrap: HTMLDivElement;
@@ -104,6 +114,8 @@
 	let canvas: HTMLCanvasElement;
 	let width = $state(300);
 	let height = $state(200);
+	/** width of the readout box, so that it stays inside the plot */
+	let tipW = $state(190);
 	let hover = $state<{ px: number; py: number; lines: string[]; marks: Array<{ x: number; y: number; c: string }> } | null>(null);
 	let frame: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; left: number; top: number; w: number; h: number } | null = null;
 
@@ -158,7 +170,7 @@
 		ctx.save();
 		ctx.translate(11, top + h / 2);
 		ctx.rotate(-Math.PI / 2);
-		ctx.fillText(yLabel, 0, 0);
+		if (!yTop) ctx.fillText(yLabel, 0, 0);
 		ctx.restore();
 		if (hasY2) {
 			ctx.save();
@@ -178,7 +190,7 @@
 		const X = (v: number) => left + ((v - e.x0) / (e.x1 - e.x0)) * w;
 		const Y = (v: number) => top + h - ((v - e.y0) / (e.y1 - e.y0)) * h;
 		const Z = (v: number) => top + h - ((v - e.z0) / (e.z1 - e.z0)) * h;
-		const xt = logX ? logTicks(10 ** e.x0, 10 ** e.x1) : linearTicks(e.x0, e.x1, Math.max(2, Math.floor(w / 70)));
+		const xt = logX ? logTicks(10 ** e.x0, 10 ** e.x1) : linearTicks(e.x0, e.x1, Math.max(2, Math.floor(w / 70))).filter((t) => !intX || Number.isInteger(t));
 		const yt = logY ? logTicks(10 ** e.y0, 10 ** e.y1) : linearTicks(e.y0, e.y1, Math.max(2, Math.floor(h / 40)));
 		ctx.lineWidth = 1;
 		for (const t of xt) {
@@ -242,6 +254,15 @@
 				ctx.stroke();
 			}
 			ctx.setLineDash([]);
+			if (s.cross) {
+				ctx.beginPath();
+				for (let i = 0; i < s.x.length; i++) {
+					if (!okX(s.x[i]!) || !okY(s.y[i]!)) continue;
+					const px = X(tx(s.x[i]!)), py = YY(ty(s.y[i]!));
+					ctx.moveTo(px - 4, py - 4); ctx.lineTo(px + 4, py + 4); ctx.moveTo(px - 4, py + 4); ctx.lineTo(px + 4, py - 4);
+				}
+				ctx.stroke();
+			}
 			if (s.markers) for (let i = 0; i < s.x.length; i++) {
 				if (!okX(s.x[i]!) || !okY(s.y[i]!)) continue;
 				ctx.fillRect(X(tx(s.x[i]!)) - 2.5, YY(ty(s.y[i]!)) - 2.5, 5, 5);
@@ -276,6 +297,7 @@
 		const marks: Array<{ x: number; y: number; c: string }> = [];
 		let snap = mx, sy = my;
 		series.forEach((s, k) => {
+			if (s.quiet || s.cross) return;
 			let best = -1, bd = Infinity;
 			for (let i = 0; i < s.x.length; i++) {
 				if (!okX(s.x[i]!) || !okY(s.y[i]!)) continue;
@@ -286,6 +308,8 @@
 				const px = X(tx(s.x[best]!)), py = (s.y2 ? Z : Y)(ty(s.y[best]!));
 				if (!lines.length) { lines.push(`${xLabel}: ${tickLabel(Number(s.x[best]!.toPrecision(6)))}`); snap = px; sy = py; }
 				lines.push(`${s.name}: ${tickLabel(Number(s.y[best]!.toPrecision(6)))}`);
+				const more = s.info?.(best);
+				if (more) lines.push(more);
 				marks.push({ ...FRESH, x: px, y: py, c: colorOf(s, k) });
 			}
 		});
@@ -313,15 +337,16 @@
 				<label data-tip="Logarithmic x axis (non-positive values are not drawn)"><input type="checkbox" bind:checked={logX} /> log x</label>
 				<label data-tip="Logarithmic y axis (non-positive values are not drawn)"><input type="checkbox" bind:checked={logY} /> log y</label>
 			{/if}
+			{#if yTop}<span class="note">{yLabel}</span>{/if}
 			<span class="grow"></span>
 			{#if note}<span class="note">{note}</span>{/if}
-			{#each series as s, k}<span class="key" data-tip="{s.tip ?? s.name}{s.y2 ? '\n(right axis, dashed)' : ''}"><i class:dash={s.y2 || dashOf(s, k)} style:background={colorOf(s, k)}></i>{s.name}</span>{/each}
+			{#each series as s, k}{#if !s.quiet}<span class="key" data-tip="{s.tip ?? s.name}{s.y2 ? '\n(right axis, dashed)' : ''}"><i class:dash={s.y2 || dashOf(s, k)} style:background={colorOf(s, k)}></i>{s.name}</span>{/if}{/each}
 		</div>
 	{/if}
 	<div class="cv" bind:this={cv} role="img" aria-label={ariaLabel}>
 		<canvas bind:this={canvas} style:width="{width}px" style:height="{height}px" onpointermove={onMove} onpointerdown={onMove} onpointerleave={(e) => { if (e.pointerType !== 'touch') leave(); }}></canvas>
 		{#if hover}
-			<div class="tip" style:left="{Math.max(0, Math.min(hover.px + 12, width - 190))}px" style:top="{Math.max(0, Math.min(hover.py - 10, height - 16 * hover.lines.length - 10))}px">
+			<div class="tip" bind:offsetWidth={tipW} style:left="{Math.max(0, Math.min(hover.px + 12, width - Math.max(190, tipW)))}px" style:top="{Math.max(0, Math.min(hover.py - 10, height - 16 * hover.lines.length - 10))}px">
 				{#each hover.lines as l}<div>{l}</div>{/each}
 			</div>
 		{/if}
@@ -339,5 +364,5 @@
 	.key i.dash { width: 4px; box-shadow: 6px 0 0 0 currentColor; }
 	.cv { position: relative; flex: 1; min-height: 0; }
 	canvas { display: block; touch-action: none; }
-	.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); padding: 4px 6px; font-size: 11px; font-family: var(--mono); white-space: nowrap; z-index: 2; }
+	.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); padding: 4px 6px; font-size: 11px; font-family: var(--mono); white-space: nowrap; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
 </style>

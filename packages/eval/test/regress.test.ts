@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { accept } from '../src/regress/accept.ts';
 import { columnNotes, diffFlat, flatten, isVerdict, leaveOut, readResult, relDiff, shaFile, SNAPSHOT, type Manifest } from '../src/regress/common.ts';
-import { dailyChoice, loadManifest, missingFile, regress, schedule, type Report } from '../src/regress/run.ts';
+import { compareSetup, dailyChoice, loadManifest, missingFile, regress, schedule, type Report } from '../src/regress/run.ts';
 import { SCRIPTS } from '../src/regress/scripts.ts';
 import { altered } from '../src/regress/snapshot.ts';
 
@@ -17,6 +17,20 @@ test('relative difference: scale of small values, missing and infinite values', 
   assert.ok(Math.abs(relDiff(1.001, 1) - 1e-3) < 1e-12);
   assert.ok(Math.abs(relDiff(2e-9, 1e-9, 1e-3) - 1e-6) < 1e-15, 'a value near zero counts on the scale of its limit');
   assert.equal(relDiff(NaN, 1), Infinity);
+});
+
+test('shares between 0 and 1: rounding around zero is the same, a changed share moves; no other quantity has a floor', () => {
+  const max = (name: string, before: number, now: number, kind = 'scalar'): number => {
+    const r = { max_rel: null, where: null, compared: 0, graded: 0, verdicts: [], modes: [], notes: [] } as unknown as Report, of = (value: number) => ({ q: { value } });
+    compareSetup(r, { values: of(now), converge: [], vary: [] } as unknown as Parameters<typeof compareSetup>[1], { values: of(before), converge: [], vary: [] }, [], { targets: [{ id: 'q', extract: { kind, name } }] } as unknown as Parameters<typeof compareSetup>[4], new Map(), false);
+    return r.max_rel!;
+  };
+  for (const n of ['ezFraction_1', 'teFraction_0', 'pmlFraction_0']) assert.equal(max(n, 5e-21, 2e-29), 0, n);
+  assert.equal(max('teFraction', 5e-21, 2e-29, 'mode'), 0);
+  assert.ok(Math.abs(max('ezFraction_1', 0.605, 0.606) - 1 / 605) < 1e-12);
+  assert.ok(max('ezFraction_1', 0.605, 0.605 + 1e-13) > 0, 'a share away from zero is still compared to the last digit');
+  assert.ok(max('ezFraction_1', 5e-21, 1e-9) > 1 && max('ezFraction_1', 1e-9, 5e-21) > 0.99, 'one value above the floor is enough');
+  for (const n of ['kappa_im_0', 'f_1', 'myezFraction']) assert.ok(max(n, 5e-21, 2e-29) > 0.99, n);
 });
 
 test('result files: changed, missing and text entries are found; run facts are not compared', () => {

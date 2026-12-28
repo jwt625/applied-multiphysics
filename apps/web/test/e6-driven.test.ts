@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { axisPrefix, farFields, powerBalance, sParamSeries, sigmaDb } from '../src/lib/gfx/driven.ts';
-import { notesOf, wave2dOf, type Wave2DExtras } from '../src/lib/engine/protocol.ts';
+import { notesOf, openModesOf, wave2dOf, type Wave2DExtras } from '../src/lib/engine/protocol.ts';
 
 const close = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} vs ${b}`);
 const twoPort = (f: number, a: number, b: number) => {
@@ -79,4 +79,9 @@ test('band diagram series from wave2d.bands (frequencies per path point)', async
 	assert.deepEqual(b.series[0]!.y.map((v) => Number(v.toFixed(9))), [0, 50, 100]);
 	assert.deepEqual(b.marks, [{ x: 0, label: 'Γ' }, { x: 2e6, label: 'X' }]);
 	assert.equal(wave2dOf({ wave2d: { bands: { distance: [0, 1], f: [[1]] } } }), null, 'f rows must match the path');
+});
+
+test('the mark of a list of modes is read by its code, not by words', () => {
+	assert.deepEqual(openModesOf({ notes: ['a mode may be missing'] }), []);
+	assert.deepEqual(openModesOf({ warnings: [{ code: 'modes-open', text: 'why' }, { code: 'other', text: 'x' }] }), ['why']);
 });

@@ -27,7 +27,7 @@ export interface StackMeshOptions {
    * height dz gives maxLayerAspect * dz < hmax refines the 2D mesh of its sketch area to h = maxLayerAspect * dz */
   maxLayerAspect?: number;
   /** periodic conditions (selections of 3D boundaries): the side walls of each pair get the same mesh */
-  periodic?: Array<{ id: string; select: string[] }>;
+  periodic?: Array<{ id: string; select: string[]; turn?: true }>;
 }
 
 const projectors = new WeakMap<Mesh, Projector>();
@@ -139,11 +139,11 @@ function flatLayerWarnings(st: Stack, m: Mesh): string[] {
 }
 
 /** The overlay boundaries under the side walls of each periodic condition. Caps need nothing: every plane has the same triangles. */
-function periodicWalls(st: Stack, conds: ReadonlyArray<{ id: string; select: string[] }>): Array<{ id: string; select: string[] }> {
+function periodicWalls(st: Stack, conds: ReadonlyArray<{ id: string; select: string[]; turn?: true }>): Array<{ id: string; select: string[]; turn?: true }> {
   const nL = st.layers.length;
   return conds.map((c) => {
     const want = new Set(selectIndices(st.entities, 'boundaries', c.select));
-    return { id: c.id, select: st.overlay.entities.boundaries.filter((_, b) => st.layers.some((_L, k) => { const b2 = st.bndSrc[b * nL + k]!; return b2 >= 0 && want.has(st.sideIndex[st.sideOff[k]! + b2]!); })).map((b) => b.id) };
+    return { ...c, select: st.overlay.entities.boundaries.filter((_, b) => st.layers.some((_L, k) => { const b2 = st.bndSrc[b * nL + k]!; return b2 >= 0 && want.has(st.sideIndex[st.sideOff[k]! + b2]!); })).map((b) => b.id) };
   }).filter((c) => c.select.length);
 }
 
@@ -151,7 +151,7 @@ function periodicWalls(st: Stack, conds: ReadonlyArray<{ id: string; select: str
  * The 2D mesh with its vertices renumbered so that partners on periodic sides come in the same order: the walls are cut
  * into triangles by vertex number, and so opposite walls get the same diagonals.
  */
-function alikeNumbered(m: Mesh, sides: ReadonlyArray<{ id: string; select: string[] }>): Mesh {
+function alikeNumbered(m: Mesh, sides: ReadonlyArray<{ id: string; select: string[]; turn?: true }>): Mesh {
   const k = m.cells.type === 'tri6' ? 6 : 3, C = m.cells.conn, F = m.facets.conn, X = m.nodes;
   let N = 0;
   for (let t = 0; t < C.length; t += k) for (let i = 0; i < 3; i++) N = Math.max(N, C[t + i]! + 1);
@@ -160,11 +160,11 @@ function alikeNumbered(m: Mesh, sides: ReadonlyArray<{ id: string; select: strin
   for (const s of sides) {
     const want = new Set(selectIndices(m.entities, 'boundaries', s.select)), facets: number[] = [];
     m.facets.boundary.forEach((b, f) => { if (want.has(b)) facets.push(f); });
-    const p = pairPeriodicNodes(m, facets, `periodic condition '${s.id}'`);
+    const p = pairPeriodicNodes(m, facets, `periodic condition '${s.id}'`, undefined, s.turn);
     tol = Math.max(tol, p.sides.tol);
     p.a.forEach((a, i) => { const b = p.b[i]!; if (a >= N || b >= N) return; const x = root(a), y = root(b); if (x !== y) up[Math.max(x, y)] = Math.min(x, y); });
   }
-  // by class, and within a class by position, an order that a translation keeps
+  // by class, and within a class by position, an order that a translation keeps (a turn has two in a class, and only their order against other classes counts)
   const order = Array.from({ length: N }, (_, i) => i).sort((a, b) => root(a) - root(b) || (Math.abs(X[2 * a]! - X[2 * b]!) > tol ? X[2 * a]! - X[2 * b]! : X[2 * a + 1]! - X[2 * b + 1]!));
   const to = new Int32Array(N), nodes = X.slice();
   order.forEach((v, i) => { to[v] = i; nodes[2 * i] = X[2 * v]!; nodes[2 * i + 1] = X[2 * v + 1]!; });

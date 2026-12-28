@@ -6,10 +6,11 @@
 // revolution there are inner images only. Values at such points: mapped.ts. Here: the images, the place of a point, the
 // pieces of a straight line. Angles are the only place where functions beyond + - * / and sqrt are used.
 
+import type { SideTurn } from '@amp/mesh';
 import type { Mesh, Solution } from '@amp/spec/types';
 import { NPC } from '@amp/physics/common/mesh';
 import { FRESH } from '@amp/spec/fresh';
-import { cellCopies, cellFactors, factorOf, type CellPeriod, type Factor } from './array.ts';
+import { cellCopies, cellFactors, factorOf, turnedCopies, type CellPeriod, type Factor } from './array.ts';
 import { lineCrossings, type LineDataset, type QuadSet } from './datasets.ts';
 import { locatorFor } from './evaluate.ts';
 import { overlapReason } from './touching.ts';
@@ -122,7 +123,8 @@ function addRevolve(sp: Space, op: Extract<SpaceOp, { type: 'revolve' }>): Space
 
 function addArray(sp: Space, op: Extract<SpaceOp, { type: 'array' }>): Space {
   if (sp.arrays.length) throw new Error('an array of an array is not supported: give one array a second direction');
-  const d = sp.dim, own = !!op.offsets?.length;
+  const d = sp.dim, own = !!op.offsets?.length, T = own ? undefined : sp.periods.find((p) => p.turn)?.turn;
+  if (T) return addSectors(sp, op, T);
   const lift = (v: readonly number[]) => (v.length === d ? [...v] : d === 3 && v.length === 2 ? [0, 0, v[1]!] : [...v]);
   const D = own ? op.offsets!.map((v) => [...v]) : sp.periods.map((p) => lift(p.d));
   if (!D.length) throw new Error('the model has no periodic pair of faces: state the offsets of the array');
@@ -140,6 +142,24 @@ function addArray(sp: Space, op: Extract<SpaceOp, { type: 'array' }>): Space {
   const phase = op.phase === undefined || op.phase === 'floquet' || op.phase === 'off' ? (op.phase ?? 'floquet') : [...op.phase];
   const arrays = [...sp.arrays, { ...FRESH, counts, d: D, own, phase, inner: !sp.revolve }];
   return sp.revolve ? { ...sp, notes, arrays, outer: add(sp.outer, 3) } : { ...sp, notes, arrays, inner: add(sp.inner, d) };
+}
+
+/** Copies of a sector, turned about its axis (along z in 3D). */
+function addSectors(sp: Space, op: Extract<SpaceOp, { type: 'array' }>, T: SideTurn): Space {
+  const d = sp.dim, count = Math.max(1, Math.round(op.copies[0] ?? 1));
+  if (sp.periods.length > 1 || sp.mirrors.length) throw new Error('a sector is repeated around its axis only, before any mirror');
+  if (count > T.sectors) throw new Error(`${count} copies are more than the ${T.sectors} sectors of the ring`);
+  if (op.phase !== undefined && op.phase !== 'floquet' && op.phase !== 'off') throw new Error('a sector takes its phase from the number of waves around the ring, not from a wave vector');
+  const c = [T.centre[0]!, T.centre[1]!, 0].slice(0, d), { lo, hi } = boxOf(sp.mesh);
+  const inner = turnedCopies(count, T, { ...FRESH, re: 1, im: 0 }, c).flatMap(({ rot, n }) => {
+    const R: number[] = eye(d), [cos, sin] = rot!;
+    R[0] = cos; R[1] = -sin; R[d] = sin; R[d + 1] = cos;
+    const t = apply(R, c, d).map((x, k) => c[k]! - x);
+    return sp.inner.map((g): Image => ({ ...g, R: mul(R, g.R, d), t: apply(R, g.t, d).map((x, k) => x + t[k]!), n: [...g.n, n] }));
+  });
+  // the way of the outermost point from one copy to the next stands for the offset
+  const way = 2 * Math.sin(Math.PI / T.sectors) * Math.hypot(...[0, 1].map((k) => Math.max(hi[k]! - c[k]!, c[k]! - lo[k]!)));
+  return { ...sp, inner, arrays: [{ ...FRESH, counts: [count], d: [Array.from({ length: d }, (_, k) => (k < 2 ? way / Math.SQRT2 : 0))], own: false, phase: op.phase ?? 'floquet', inner: true }] };
 }
 
 function addMirror(sp: Space, op: Extract<SpaceOp, { type: 'mirror' }>): Space {

@@ -77,7 +77,7 @@
   {
    "file": "packages/physics/test/modes-dispersion.test.ts",
    "name": "G-TFLN: tfln-mzm-eo n_g with LN / SiO2 / air dispersion vs CP-43 paper-simulated 2.276; VpiL unchanged",
-   "seconds": 10
+   "seconds": 10.0
   },
   {
    "file": "packages/physics/test/em3d-open.test.ts",
@@ -147,7 +147,7 @@
   {
    "file": "packages/physics/test/wave2d-resonance.test.ts",
    "name": "gold-like shell on an adequate mesh stays without a mesh warning",
-   "seconds": 6
+   "seconds": 6.0
   },
   {
    "file": "packages/physics/test/em3d-lines.test.ts",
@@ -222,6 +222,11 @@
   {
    "file": "packages/physics/test/photonic-tfln.test.ts",
    "name": "G-EO3 CP-44 Arab Juneghani 2022 device 2: VpiL and n_eff vs the atlas vector solver; measured VpiL informative",
+   "seconds": 4.3
+  },
+  {
+   "file": "packages/physics/test/solid-sector.test.ts",
+   "name": "3D: the modes of a sector for all m are those of the whole ring on the same mesh; the field turns with the sector",
    "seconds": 4.3
   },
   {
@@ -302,17 +307,17 @@
   {
    "file": "packages/eval/test/engine.test.ts",
    "name": "B1: a busy loop and a timer hang end as timeout, exit 1, with a log line",
-   "seconds": 3
+   "seconds": 3.0
   },
   {
    "file": "packages/post/test/section-overlap.test.ts",
    "name": "overlap of two Gaussian modes: equal, shifted and of different width, against the closed form",
-   "seconds": 3
+   "seconds": 3.0
   },
   {
    "file": "packages/physics/test/wave2d-resonance.test.ts",
    "name": "library index at the frequency of the mode: first order agrees with a new search there",
-   "seconds": 3
+   "seconds": 3.0
   },
   {
    "file": "packages/physics/test/moisture.test.ts",
@@ -402,17 +407,17 @@
   {
    "file": "packages/physics/test/modes-dispersion.test.ts",
    "name": "G-NG: Si strip 450 x 220 nm TE0, n_g with Si / SiO2 dispersion equals n_eff - lambda dn_eff/dlambda (FD)",
-   "seconds": 2
+   "seconds": 2.0
   },
   {
    "file": "packages/physics/test/solids-edges.test.ts",
    "name": "NAFEMS LE10 at two mesh levels: stress at D moves towards 5.38 MPa in compression",
-   "seconds": 2
+   "seconds": 2.0
   },
   {
    "file": "packages/core/test/la-halfmg.test.mjs",
    "name": "half-stencil MG: in-plane anisotropy (5 um x cells): half apply = full apply, PCG answers equal la/block.mjs to 1e-8",
-   "seconds": 2
+   "seconds": 2.0
   },
   {
    "file": "packages/physics/test/eddy-currents.test.ts",
@@ -652,12 +657,12 @@
   {
    "file": "packages/physics/test/moisture.test.ts",
    "name": "plate uptake, 2D and 3D, both faces at saturation",
-   "seconds": 1
+   "seconds": 1.0
   },
   {
    "file": "packages/physics/test/wave2d-walls.test.ts",
    "name": "G-f plane wave on a wall-backed slab (wall / Robin / Neumann next to a non-background medium) vs impedance recursion",
-   "seconds": 1
+   "seconds": 1.0
   },
   {
    "file": "packages/eval/test/repro.test.ts",
@@ -875,6 +880,11 @@
    "seconds": 0.7
   },
   {
+   "file": "packages/physics/test/eigen-equal.test.ts",
+   "name": "equal guides side by side, with losses: every mode as often as there are guides",
+   "seconds": 0.7
+  },
+  {
    "file": "packages/eval/test/repro.test.ts",
    "name": "points of probe and reduce follow the model parameters",
    "seconds": 0.6
@@ -952,6 +962,21 @@
   {
    "file": "packages/physics/test/em3d-lines.test.ts",
    "name": "a lumped port may touch a matched layer: the layer goes on as the space beside it",
+   "seconds": 0.6
+  },
+  {
+   "file": "packages/physics/test/solid-sector.test.ts",
+   "name": "2D: the modes of a sector for all m are those of the whole ring on the same mesh; the field turns with the sector",
+   "seconds": 0.6
+  },
+  {
+   "file": "packages/physics/test/solid-sector.test.ts",
+   "name": "large cells: the inside factored once gives the modes of the whole factor",
+   "seconds": 0.6
+  },
+  {
+   "file": "packages/physics/test/eigen-complete.test.ts",
+   "name": "equal posts on a plate: every one of many equal modes is there, in both solvers, over the wavevector",
    "seconds": 0.6
   },
   {
@@ -1212,6 +1237,8 @@
   "packages/physics/test/em3d-driven.test.ts": 0.9,
   "packages/physics/test/em3d-ports.test.ts": 1.0,
   "packages/physics/test/em3d-tilted.test.ts": 0.3,
-  "packages/physics/test/modes-guided.test.ts": 0.4
+  "packages/physics/test/modes-guided.test.ts": 0.4,
+  "packages/physics/test/solid-sector.test.ts": 0.4,
+  "packages/physics/test/eigen-complete.test.ts": 0.5
  }
 }

@@ -5,7 +5,7 @@
 import { resolveQuantity, type ScopeValue } from '@amp/spec';
 import type { Mesh } from '@amp/spec/types';
 import { resolveEntityIds } from '@amp/geom';
-import { cellPeriods } from '@amp/post/array';
+import { cellPeriods, turnedCopies, turnZ, type CellPeriod } from '@amp/post/array';
 
 type O = Record<string, unknown>;
 const isObj = (x: unknown): x is O => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -95,6 +95,9 @@ export function periodSteps(data: unknown, mesh: Mesh): number[][] {
 	return m.p;
 }
 
+/** Turn from side to side when the model is one sector of a ring. */
+function sectorOf(data: unknown, mesh: Mesh): CellPeriod['turn'] { try { return cellPeriods(data, mesh).find((p) => p.turn)?.turn; } catch { return undefined; } }
+
 /** Box around the body of a chain, m (a cut keeps the box of the body it goes through). null: not known. */
 export function bodyBox(data: unknown, id: unknown, mesh: Mesh | null | undefined, scope: Scope = NONE): Box | null {
 	if (!mesh) return null;
@@ -110,6 +113,12 @@ export function bodyBox(data: unknown, id: unknown, mesh: Mesh | null | undefine
 			const P = corners(b);
 			b = around([...P, ...P.map((q) => { const s = q.reduce((t, v, k) => t + ((v - at[k]!) * n[k]!) / l, 0); return q.map((v, k) => v - (2 * s * n[k]!) / l); })]);
 		} else if (x.type === 'array') {
+			const T = Array.isArray(x.offsets) ? undefined : sectorOf(data, mesh);
+			if (T) {
+				const n = Math.min(T.sectors, Math.max(1, Math.round(Number((Array.isArray(x.copies) ? x.copies : [1])[0])))), P = corners(b);
+				b = around(turnedCopies(n, T, { re: 1, im: 0 }, [T.centre[0]!, T.centre[1]!, 0]).flatMap(({ rot }) => P.map((q) => { const v = turnZ(q.map((y, a) => (a < 2 ? y - T.centre[a]! : y)), rot); return v.map((y, a) => (a < 2 ? y + T.centre[a]! : y)); })));
+				continue;
+			}
 			const D = Array.isArray(x.offsets) ? x.offsets.map((o) => siVec(o, scope)) : periodSteps(data, mesh), C = Array.isArray(x.copies) ? x.copies.map(Number) : [];
 			D.forEach((o, i) => {
 				const n = C[i] ?? 1;

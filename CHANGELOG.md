@@ -7,6 +7,18 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - Three models: a slot antenna fed by a microstrip, a bow-tie antenna fed by a pair of strips, and a star coupler of silicon for 100 GHz.
 - Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
+- Three models: two wave machines for 3D printing, with arms on a thin spine and with upright springy arms, and a ring of 24 springy arms.
+- A body that repeats around an axis can be solved as one sector, with the number of waves around the ring. The 3D view draws all sectors, also while they move.
+- Fixed: a list of vibration or waveguide modes could lack a mode when others had nearly the same frequency or index, for example in soft periodic bodies, square guides or two equal guides. The next mode then stood in its place, so a band or mode number could be wrong.
+- Lists of modes of solids, closed cavities and guides without losses are now checked by an independent count. Where it fails or cannot be made, the graphics view and the table of modes say that a mode may be missing. Guides with losses have no such count; a second search checks them.
+- Mode searches with this complete count take longer, most of all for large models.
+- Fixed: square guides with losses could stop with an error.
+- Fixed: on coarse meshes, a solid with fluid could list a mode that is none or a wrong frequency. A mode that does not satisfy the equations is no longer accepted: the search is repeated, and the list is marked if that does not help.
+- Fixed: thick loose bodies between closed fluids were refused as too slender.
+- Sweeps of large models need less memory: as many points at once as fit, by the size of the mesh.
+- Views of a cell drawn as several copies aim at the middle of all copies.
+- The z component of a vector can be drawn on all copies of a sector.
+- Convergence: a tab beside Progress shows the error against the iteration of nonlinear and iterative solves while they run and afterwards, with the tolerance and a mark where it was not reached, and the time steps of a time study. The points can be saved as a table.
 
 ## 0.2.10 - 2026-12-27
 

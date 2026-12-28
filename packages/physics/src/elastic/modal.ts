@@ -5,7 +5,7 @@
 // default). Constraints: fixed, roller, displacement (homogeneous in eigen); loads and thermal strain do not enter
 // the eigenproblem (no prestress stiffening). Free bodies keep their rigid-body modes, f = 0 for the motions that the
 // supports leave free (common/rigid.ts); a positive study `shift` (Hz) selects the modes closest to it instead.
-// Shift-invert block Arnoldi on common/eigen.ts (Cholesky of K - sigma M below the spectrum, LDL^T for a shift).
+// Shift-invert block Lanczos on common/eigen.ts (Cholesky of K - sigma M below the spectrum, LDL^T for a shift).
 
 import { freeStrainAt, type StressFreeStrain } from './strain.ts';
 import type { Mesh, Solution, FieldData } from '@amp/spec/types';
@@ -13,7 +13,7 @@ import { NPC, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
 import { SparseCholesky } from '@amp/core/la/sparse';
-import { csrMatVec, eigenCheckNote, rigidModeResiduals, shiftInvertEigen, type EigenResult } from '../common/eigen.ts';
+import { csrMatVec, eigenCheckNote, markOpen, rigidModeResiduals, shiftInvertEigen, type EigenResult } from '../common/eigen.ts';
 import { LOSSY, freeMotions, hertz, ritz, rounding, searchNote, strainless } from '../common/rigid.ts';
 import { StageTimer, makeSolution, attachMesh } from '../common/solution.ts';
 import { dofPattern, isoD, scatterPair, solidKernel, solidKernelWork, solidConstraints, strainB, voigtSize, type DofMap, type SolidModel } from '../coupled/assemble.ts';
@@ -235,7 +235,7 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'elastic-modal', model, nModes: p.nModes, shiftHz: p.shiftHz ?? null, bcs: p.bcs.map((b) => b.type), mesh: m.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
-    stats: { dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` },
+    stats: { dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Lanczos, ${eig.stats.factor} (supernodal)` },
     timer,
   });
   attachMesh(sol, m);
@@ -248,6 +248,7 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
     loads ? `elastic: ${loads} load condition(s) have no effect on the eigenfrequencies (loads do not prestress the body in this study)` : null,
   ].filter((x): x is string => !!x);
   if (add.length) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), ...add];
+  if (!refined) markOpen(sol, [eigenCheckNote(eig.stats.check)]);
   const names = modeNames(m, mask, (e, g) => p.rho[e] === p.rho[g] && (p.crystal?.of[e] ?? -1) === (p.crystal?.of[g] ?? -1) && Object.is(p.E[e], p.E[g]) && Object.is(p.nu[e], p.nu[g]), held, freqs, fields.map((f) => f.data as Float64Array));
   if (names) sol.modeNames = names;
   withNotes(sol, [...(p.notes ?? []), ...lineModeNotes(m, p.bcs), ...(names ? [shapeNote(names)] : [])]);

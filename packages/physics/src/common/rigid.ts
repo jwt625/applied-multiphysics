@@ -98,7 +98,8 @@ export const hertz = (l: number): number => (Math.sign(l) * Math.sqrt(Math.abs(l
 /** One digit, rounded up. */
 export const roundUp = (x: number): number => { const d = 10 ** Math.floor(Math.log10(x)); return Number((Math.ceil(x / d) * d).toPrecision(1)); };
 
-const tooSlender = (who: string, mode: number, l: number): Error => new Error(`${who}: the solid is too slender for its lowest frequencies: rounding of the stiffness is as large as what resists mode ${mode}, so its frequency is not certain (${Math.abs(hertz(l)).toPrecision(2)} Hz computed). A finer mesh does not help. Use a thicker or shorter body: a bending frequency goes with thickness / length^2`);
+/** Rounding of the stiffness has swallowed what resists a mode. */
+export const tooSlender = (who: string, mode: number, l: number): Error => new Error(`${who}: the solid is too slender for its lowest frequencies: rounding of the stiffness is as large as what resists mode ${mode}, so its frequency is not certain (${Math.abs(hertz(l)).toPrecision(2)} Hz computed). A finer mesh does not help. Use a thicker or shorter body: a bending frequency goes with thickness / length^2`);
 
 /**
  * Note on frequencies of the matrix that rounding makes uncertain by more than 0.1 %. An error when the rounding is as

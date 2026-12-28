@@ -16,7 +16,9 @@ import { COUPLINGS, COUPLING_NEEDS, couplingImpl, type CouplingImpl } from './co
 import { requireOneTemperature } from './moisture/index.ts';
 import { physicsNode, q, specReadiness } from './common/ctx.ts';
 import { selectEntities } from './common/mesh.ts';
+import { markOpen } from './common/eigen.ts';
 import { attachMesh, checkAbort } from './common/solution.ts';
+import { Recorder, recording } from './common/convergence.ts';
 import { iterativeChoice, withMemoryEstimate } from './common/memory.ts';
 import { mergeSolverRecords, withStudySolver } from './common/scalar.ts';
 
@@ -197,7 +199,10 @@ export async function runStudy(prep: RunContext, opts: RunStudyOptions = {}): Pr
   const progress = opts.progress ?? prep.progress, type = (plan.study ?? prep.study).type;
   const hint = iterativeChoice(plan.groups.filter((g) => !g.coupling).flatMap((g) => g.ids.map((i) => physType(prep.spec, i)!)), type, plan.groups.every((g) => g.coupling));
   let at = prep.physicsId;   // the physics (or monolithic group) being solved
-  const sol = await withMemoryEstimate({ hint, complex: type === 'frequency', tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, opts, plan, (ids) => { at = ids.join(', '); }));
+  const signal = opts.signal ?? prep.signal, rec = new Recorder((curves) => progress('convergence', 0, undefined, { curves }));
+  // the counted steps of a study say where its solves are
+  const tell: RunContext['progress'] = (stage, frac, msg, more) => { if (more?.of && msg) rec.at = msg.replace(/^[^:\s]+: |, \d+ unknowns/g, '').replace(/\d\.\d+e[+-]\d+/g, (v) => Number(v).toExponential().replace('+', '')); progress(stage, frac, msg, more); };
+  const sol = await recording(rec, () => withMemoryEstimate({ hint, complex: type === 'frequency', tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, { ...opts, progress: tell }, plan, (ids) => { at = ids.join(', '); rec.physics = ids[0] ?? ''; rec.at = ''; })), () => signal?.aborted ?? false);
   const loss = unusedLoss(prep, plan);
   if (loss) sol.notes = [...(sol.notes ?? []), loss];
   return sol;
@@ -346,6 +351,7 @@ function mergeSolutions(plan: StudyPlan, sols: Map<string, { sol: SolutionExt; g
   for (const d of distinct) if (d.sol.meshHash !== out.meshHash) throw new Error(`physics ${d.ids.join('+')} solved on a different mesh (${d.sol.meshHash.slice(0, 12)})`);
   const notes = [...new Set(distinct.flatMap((d) => d.sol.notes ?? []))];
   if (notes.length) out.notes = notes;
+  markOpen(out, [...new Set(distinct.flatMap((d) => (d.sol.warnings ?? []).map((w) => w.text)))]);
   const norm = distinct.filter((d) => d.sol.normalization).map((d) => `${d.ids.join('+')}: ${d.sol.normalization}`);
   if (norm.length) out.normalization = norm.join('; ');
   attachMesh(out, prep.mesh);

@@ -19,4 +19,13 @@ export const CATALOG_SOLIDS: CatalogEntry[] = [
 	{ id: 'beam-with-blocks-bands', title: 'Plastic beam with wide blocks, elastic bands', category: 'structural', physics: ['elastic'], dimension: '3D',
 		evalCases: [], evalClass: [], ref: { status: 'not-run', note: 'example with chosen numbers; compared with another finite-element solver, no evaluation case. Frequencies up to 3 % too high from the mesh, found with much finer meshes' },
 		tags: ['phononic crystal', 'periodic', 'band structure', 'band gap', 'eigenfrequency', 'layer stack'] },
+	{ id: 'wave-machine-arms', title: 'Wave machine, arms on a thin spine', category: 'structural', physics: ['elastic'], dimension: '3D',
+		evalCases: [], evalClass: [], ref: { status: 'not-run', note: 'example with chosen numbers; not compared with a reference. Slowest wave up to 2 % too high from the mesh, found with a finer mesh' },
+		tags: ['wave machine', 'torsion wave', 'periodic', 'band structure', 'eigenfrequency', '3D printing', 'layer stack'] },
+	{ id: 'wave-machine-meander', title: 'Wave machine, upright meander arms', category: 'structural', physics: ['elastic'], dimension: '3D',
+		evalCases: [], evalClass: [], ref: { status: 'not-run', note: 'example with chosen numbers; not compared with a reference. Frequencies up to 3 % too high from the mesh, found with finer meshes' },
+		tags: ['wave machine', 'periodic', 'band structure', 'eigenfrequency', 'spring', '3D printing', 'layer stack'] },
+	{ id: 'wave-ring', title: 'Ring of springy arms, one sector', category: 'structural', physics: ['elastic'], dimension: '3D',
+		evalCases: [], evalClass: [], ref: { status: 'not-run', note: 'example with chosen numbers; not compared with a reference. Frequencies up to 3 % too high from the mesh, found with finer meshes' },
+		tags: ['wave machine', 'cyclic symmetry', 'sector', 'ring', 'eigenfrequency', '3D printing', 'layer stack'] },
 ];

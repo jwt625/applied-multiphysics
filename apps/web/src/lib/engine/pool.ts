@@ -51,6 +51,15 @@ export function freshPerPoint(deviceMemoryGB?: number): boolean {
 	return typeof mem === 'number' && mem > 0 && mem <= 2;
 }
 
+/** The page with all its workers is to stay below this (bytes); the page itself has about 0.3 GB of it. */
+const PAGE_BYTES = 2e9, PAGE_OWN = 3e8;
+/** From this much memory per point on, every point gets a fresh worker, ended with the point: a used one keeps up to twice the memory of a run. */
+const HEAVY_BYTES = 3e8;
+/** Memory of one sweep point (bytes), from its mesh. Measured 2026-12-27 on 3D solids of 6000 to 11000 nodes: 52 to 67 kB per node; 2D is lighter. */
+export const pointBytes = (mesh: { dim: number; nodes: ArrayLike<number> }): number => (mesh.nodes.length / mesh.dim) * (mesh.dim === 3 ? 6e4 : 1e4);
+/** Points of that memory that fit at once. */
+export const pointsAtOnce = (bytes: number): number => Math.max(1, Math.floor((PAGE_BYTES - PAGE_OWN) / bytes));
+
 /** How a point ended, without its solution. */
 export type Ended = Pick<RunOutcome, 'kind' | 'ms'>;
 
@@ -77,6 +86,10 @@ export class WorkerPool {
 	/** false: no further point starts for now (the argument counts the points started and not yet handed over); the
 	 *  caller calls wake() when that may have changed. A sweep that solves faster than its points are read waits here. */
 	room: ((ahead: number) => boolean) | null = null;
+	/** true: the first point runs alone until its mesh tells how many fit into the memory (pointsAtOnce) */
+	measured = false;
+	/** memory of a point of this batch, from the largest mesh so far; null: not known yet */
+	private bytes: number | null = null;
 
 	constructor(factory: WorkerFactory, size: number, now: () => string = () => new Date().toISOString(), fresh = false) {
 		this.fresh = fresh;
@@ -99,6 +112,7 @@ export class WorkerPool {
 	run(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void, keep = true): Promise<Ended[]> {
 		this.cancel();
 		return new Promise((done) => {
+			this.bytes = null;
 			this.batch = { jobs, out: new Array(jobs.length), keep, next: 0, emitted: 0, ...(onPoint ? { onPoint } : {}), done, t0: performance.now() };
 			if (!jobs.length) return this.finish(this.batch);
 			const n = Math.min(this.size, jobs.length);
@@ -160,6 +174,7 @@ export class WorkerPool {
 
 	private dispatch(w: WorkerLike): void {
 		const b = this.batch;
+		if (this.measured && this.slots.length >= (this.bytes === null ? 1 : pointsAtOnce(this.bytes))) return;
 		if (!b || b.next >= b.jobs.length || (this.room && !this.room(b.next - b.emitted))) return;
 		const job = b.next++;
 		const id = `p${++seq}`;
@@ -178,6 +193,7 @@ export class WorkerPool {
 		if (m.type === 'progress') h.progress?.(m.stage, m.frac, m.msg, m.ts, m.more);
 		else if (m.type === 'mesh') {
 			s.meshed = true;
+			if (this.measured) { this.bytes = Math.max(this.bytes ?? 0, pointBytes(m.mesh)); this.wake(); }
 			h.mesh?.(m.mesh, m.quality, m.ms, m.source);
 			if (b.jobs[s.job]!.options.meshOnly) this.complete(s, { kind: 'meshed', ms });
 		} else if (m.type === 'result') this.complete(s, { kind: 'result', solution: m.solution, ms });
@@ -193,19 +209,20 @@ export class WorkerPool {
 		b.jobs[s.job]!.handlers?.done?.(o);
 		if (this.live.includes(s.w)) {
 			let w = s.w;
-			if (this.fresh && b.next < b.jobs.length) {
+			const heavy = this.measured && (this.bytes ?? 0) > HEAVY_BYTES, more = b.next < b.jobs.length;
+			if (heavy || (this.fresh && more)) {
 				this.live = this.live.filter((x) => x !== w);
 				w.onmessage = null;
 				w.onerror = null;
 				w.terminate();
-				this.spawn();
-				w = this.idle[this.idle.length - 1]!;
+				// after the last point no heavy worker stays: the next sweep would start on top of its memory
+				if (more) { this.spawn(); w = this.idle[this.idle.length - 1]!; }
 			} else this.idle.push(w);
-			this.dispatch(w);
+			if (this.live.includes(w)) this.dispatch(w);
 		}
 		this.emit(b);
 		if (b.emitted === b.jobs.length) this.finish(b);
-		else if (this.room && this.batch === b) this.wake();
+		else if ((this.room || this.measured) && this.batch === b) this.wake();
 	}
 
 	/** Deliver outcomes in job order up to the first missing one. */

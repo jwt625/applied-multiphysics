@@ -7,7 +7,7 @@ export function bernoulli(x: number): number[];
 export type RealOperator = (v: Float64Array, out: Float64Array) => void;
 /** Restarted right-preconditioned GMRES: solve A x = b, x = M y. */
 export function gmres(matvec: RealOperator, precond: RealOperator, b: Float64Array, options?: {
-  tol?: number; restart?: number; maxIter?: number; x0?: Float64Array | null; work?: Record<string, unknown> | null;
+  tol?: number; restart?: number; maxIter?: number; x0?: Float64Array | null; work?: Record<string, unknown> | null; onIter?: ((it: number, relres: number) => void) | null;
 }): { x: Float64Array; iterations: number; relres: number; converged: boolean };
 export function norm2(v: ArrayLike<number>): number;
 /** SPD block on a free subset of a node pattern, Jacobi-scaled, factorized by SparseCholesky. */
