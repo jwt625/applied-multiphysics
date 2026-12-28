@@ -25,7 +25,7 @@
 
 	type Mode = 'geometry' | 'mesh' | 'results';
 	let {
-		s, v, m2, rev, compact, tools, is3d, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam,
+		s, v, m2, rev, compact, low, tools, is3d, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam,
 		cb, g2, grp, plots, plotText, onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, nSteps, ownSteps, stepShown, stepLabel,
 		scaleUser, ruleShown, compShown, canAnimate, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo, rawHelp,
 		revNo, dirs, arr, onarr, nodal, isoNo, hasDisp, dispPhase, deform, autoScale, parallel, onparallel, grid, ongrid, undeformed, onundeformed,
@@ -34,7 +34,7 @@
 		contoursUser = $bindable(), rawField = $bindable(), bandOn = $bindable(), revUser = $bindable(), fieldLines = $bindable(), level = $bindable(), inset = $bindable(),
 		cutaway = $bindable(), clipOn = $bindable(), clipAxis = $bindable(), clipFrac = $bindable(), sliceOn = $bindable(), sliceAxis = $bindable(), sliceFrac = $bindable(), isoOn = $bindable(), isoN = $bindable(), deformOn = $bindable(), deformUser = $bindable()
 	}: {
-		s: Session; v: ViewState; /** the picture is a 2D one */ m2: unknown; /** a revolved body is shown */ rev: boolean; compact: boolean; /** workbench */ tools: boolean; is3d: boolean;
+		s: Session; v: ViewState; /** the picture is a 2D one */ m2: unknown; /** a revolved body is shown */ rev: boolean; compact: boolean; /** the pane is so low that the toolbar takes one line, which scrolls sideways */ low: boolean; /** workbench */ tools: boolean; is3d: boolean;
 		/** the 3D viewer is loaded */ has3d: boolean; /** preset the camera looks along; null after a free orbit */ camNow: CameraPreset | null;
 		/** the view has a region of interest smaller than the model */ roi: boolean; mirrorNo: string; mirrored: boolean; mirrorTip: string; wire: boolean; onmirror: () => void;
 		/** clicks select entities */ active: boolean; onlevel: (l: Level | 'off') => void; onlist: () => void; /** the picture has a camera of its own */ saved: boolean; onsavecam: () => void; onresetcam: () => void;
@@ -82,7 +82,7 @@
 	const compName = (i: number) => { const n = field?.components ?? 0; return i < 0 ? 'magnitude' : (n > 3 ? '' : s.mesh?.axisym ? (n === 3 ? ['r', 'phi', 'z'] : ['r', 'z'])[i] : ['x', 'y', 'z'][i]) || String(i); };
 </script>
 
-<div class="bars" class:narrow={w < 700} bind:clientWidth={w}>
+<div class="bars" class:low class:narrow={w < 700 && !low} bind:clientWidth={w}>
 	<div class="bar">
 		<ToolGroup name="Mode" icon="surface">
 			<Tool icon="polygon" name="Geometry" key="G" on={mode === 'geometry'} onclick={() => (mode = 'geometry')} />
@@ -231,6 +231,8 @@
 	.parts button:hover { background: var(--hover); }
 	.parts button.on { background: var(--active); }
 	.parts button.on .dim { color: inherit; }
+	.low { flex-direction: row; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; pointer-events: auto; }
+	.low .bar, .low .vals { flex: none; }
 	/* narrow view: the values take two rows */
 	.narrow .bar:last-child { flex-wrap: wrap; row-gap: 3px; }
 	.narrow .vals { flex: 1 1 100%; }

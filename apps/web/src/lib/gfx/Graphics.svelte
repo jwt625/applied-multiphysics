@@ -1859,6 +1859,8 @@
 	const rawNo = $derived(m2 && !rev ? '' : is3d && !rev && mesh?.cells.type === 'tet10' ? '' : 'linear elements');
 	/** curves of a driven or a band solve stand beside the picture, not on it */
 	const insetOn = $derived(mode === 'results' && !!wave && inset !== 'none' && !stale);
+	/** px of the pane below which two or three lines of toolbar would leave no picture */
+	const LOW = 260;
 	let paneW = $state(0), paneH = $state(0), animH = $state(0);
 	/** height of what stands at the top: the toolbar, and the bar of the animation 3 px below it */
 	const headH = $derived(topH + (animOn && animKind && mode === 'results' ? animH + 3 : 0));
@@ -1907,7 +1909,7 @@
 	{#if longRun}<div class="prog" data-tip={[s.progress?.stage ?? 'Computing', s.progress?.msg].filter(Boolean).join(': ')}><span style="width: {Math.round(100 * (s.progress?.frac ?? 0))}%" class:ind={!s.progress?.frac}></span></div>{/if}
 
 	<div class="top" bind:clientHeight={topH}>
-		<GfxToolbar {s} v={vs} {m2} {rev} {compact} {tools} {is3d} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} {mirrored} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : ''} {wire} onmirror={() => (mirrorOn = !mirrorOn)}
+		<GfxToolbar {s} v={vs} {m2} {rev} {compact} low={paneH > 0 && paneH < LOW} {tools} {is3d} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} {mirrored} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : ''} {wire} onmirror={() => (mirrorOn = !mirrorOn)}
 			active={barOpen} {onlevel} onlist={() => { if (!vs.list && !barOpen) { vs.level = 'off'; setBar(true); } vs.list = !vs.list; }} saved={!!vs.view?.camera} onsavecam={() => void saveCamera()} onresetcam={() => { const c = vs.view?.camera; parallelUser = null; if (is3d) { if (c) goCamera(c); } else fit++; }}
 			{cb} {g2} grp={grp ? { id: grp.id, type: grp.type, ...(grp.label ? { label: grp.label } : {}) } : null} {plots} plotText={gBase?.expr ? String(gBase.expr) : 'none'} {onplot} {cmUser} {map} {shownExpr} {sol} {field} {drawable} {exprName} {fieldLabel} {saveQuick} {names} {cx} {entryKey} {pair} onpart={() => (partUser = true)}
 			{nSteps} {ownSteps} stepShown={g2 ? (field?.step ?? step) : step} {stepLabel} {scaleUser} ruleShown={rule} compShown={comp} {canAnimate} {animOn} ontoggle={() => (animOn ? endAnim() : (playing = true, startAnim()))} {contours} {band} {bandNo} {lines} {hasS} {hasBands} {hasFF} {rawNo} {rawHelp}
