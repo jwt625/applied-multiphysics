@@ -13,7 +13,7 @@
 	import { SchemaWalker, type Field } from '../schema/form';
 	import type { TreeNode } from '../state/tree';
 	import { diffPatch, getAt, setOp } from '../state/diff';
-	import { paramValue, paramViews } from '../state/params';
+	import { paramFromText, paramValue, paramViews } from '../state/params';
 	import { scopeOf } from '../engine/spec-adapter';
 	import { fmt } from '../gfx/ticks';
 	import FieldEditor from '../ui/FieldEditor.svelte';
@@ -196,7 +196,7 @@
 			<div class="grp">
 				{#each params as p (p.name)}
 					{@const info = paramInfo?.get(p.name)}
-					<ParamSlider {p} resolved={info ? `= ${fmt(info.si, 6)} ${units.formatUnit(info.dim)} (SI)` : ''} oncommit={(v) => set(p.pointer, paramValue(p, v))}
+					<ParamSlider {p} resolved={info ? `= ${fmt(info.si, 6)} ${units.formatUnit(info.dim)} (SI)` : ''} oncommit={(v) => set(p.pointer, paramValue(p, v))} ontext={(t) => set(`/params/${p.name}`, paramFromText((data?.params as Record<string, unknown>)[p.name], t))}
 						onpreview={(v) => void m.dragStep(setOp(m.data, p.pointer, paramValue(p, v)), `drag ${p.name}`)} ondragend={() => s.finishDrag()} />
 				{/each}
 			</div>

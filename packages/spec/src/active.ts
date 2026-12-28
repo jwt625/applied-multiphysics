@@ -142,7 +142,7 @@ export function runnable(data: unknown, reg: Registry, what: { study?: string } 
       const free = what === 'geometry' ? freeForPicture(e) : freeForStudy(e, studies, physics);
       if (seen.has(k)) continue;
       seen.add(k);
-      const row = { pointer: place(i.path), what: e.what, why: i.message };
+      const row = { pointer: place(i.path), what: e.what, why: i.message.replace(/^missing required key '([^']+)'( \[.*\])?$/, '$1 is missing') };
       if (!free) needs.push(row);
       else if (typeof e.keys.at(-1) === 'number') { drops.push({ at: e.keys.slice(0, -1), index: e.keys.at(-1) as number }); left.push(row); }
       else { keysGone.push(e.keys); left.push(row); }
@@ -197,7 +197,7 @@ function freeForStudy(e: Entry, studies: ReadonlySet<string>, physics: ReadonlyS
   if (e.kind === 'coupling') { const c = isObj(e.node) ? e.node : {}; return typeof c.to === 'string' && c.to !== '' && !physics.has(c.to); }
   return false;
 }
-const freeForPicture = (e: Entry): boolean => ['free', 'param', 'study', 'physics', 'bc', 'coupling', 'feature', 'material', 'refine', 'missing'].includes(e.kind);
+const freeForPicture = (e: Entry): boolean => ['free', 'param', 'study', 'physics', 'bc', 'coupling', 'feature', 'material', 'mesh', 'refine', 'missing'].includes(e.kind);
 
 // ---- couplings that are not used -------------------------------------------------------------------------------------
 

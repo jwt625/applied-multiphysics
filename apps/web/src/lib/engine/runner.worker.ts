@@ -90,7 +90,7 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		const solve = !opts.meshOnly && !reasons.length && ready.length > 0 && !!phys?.prepareRun;
 
 		stage = 'mesh';
-		for (const n of said) progress('prepare', 1, n);
+		if (!opts.meshOnly) for (const n of said) progress('prepare', 1, n);
 		// a new model: nothing to draw, and nothing wrong
 		if (!parsed.spec.geometry.features.length) { post({ type: 'unavailable', id, reasons: opts.meshOnly ? [] : ['the geometry has no shape yet', ...reasons], ts: nowIso() }); return; }
 		progress('mesh', 0);

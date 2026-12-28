@@ -242,3 +242,10 @@ Owner, 2026-12-27: "yes, start phases 0 and 1 with your recommendations". The fi
 
 ### Progress
 - 2026-12-27 16:38 Plan of step 1 written.
+- 2026-12-27 17:02 Step 1 built.
+  - Operations: `state/edit-ops.ts` (dispatch, shapes, materials, physics, conditions), `state/block-ops.ts` (parameters, couplings, mesh, studies, move, switch off), `state/edit-base.ts` (shared). The agent tool `edit_tree` has the same operations (up, down, toggle; from and to for couplings); the size of its definitions stays under the limit.
+  - Tests: `apps/web/test/block-ops.test.ts` (each operation is one entry, Undo gives the text back byte for byte, Redo the data; one parameter renamed in every third library model), `packages/physics/test/active-entries.test.ts` (switched off and unfinished entries up to the solved values), `field-values.test.ts`, `own-models.test.ts`, additions in `e7-edits`, `tree`, `tree-menu`, `params`.
+  - Coupling notice over all 194 library models: none has it, and every study of them runs as before.
+  - In the browser: an empty 2D model filled from the tree to a solved study of currents and heat, first without and then with the coupling; refused with the list while two values were missing; edits made at the same moment (two renames, a deletion, an addition) all kept; a sweep of 4 points reported as 4.
+  - The form showed an error page when a parameter without a value got one. The cause is gap 1; its repair (0.2.7) covers this case too. It is not on this branch yet and was put in only for the check.
+- Not done, known: an entry added to a list written as `[]` is written on one line of the model file; to be laid out anew at the download (step 2). A renamed parameter moves to the end of its block. The library of a material, its values and the choice of places on the picture still need the YAML text or typed names (phases 2 and 3).

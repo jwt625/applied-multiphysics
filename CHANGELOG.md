@@ -10,6 +10,13 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.
 - Play has a list of all its views in the header.
 - Selected faces and edges are yellow between dark lines, visible on every field.
+- Model tree: every block of a model has its row, also while it is empty. Parameters, couplings, mesh size and refinements, and studies are added, copied, renamed and deleted there. A new name of a parameter follows into every formula.
+- Entries move up and down in their list. Shapes and boundary conditions can be switched off: they stay in the model and are left out of the geometry and the solve.
+- An unfinished entry stays in the model. The geometry is drawn without it, and a solve that needs it stops and lists what is missing.
+- A study that solves two physics without the coupling that could join them says so.
+- Vectors have one box per component, lists take plain text such as 1, 2, 5 GHz, and a formula in any of them is kept.
+- Fixed: the view kept the former picture when a new geometry could not be drawn, and did not follow a new shape of another size.
+- Fixed: a sweep over several values was reported as one point; new evaluations in models with several physics had a wrong name.
 
 ## 0.2.6 - 2026-12-27
 

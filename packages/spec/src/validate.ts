@@ -211,6 +211,7 @@ function flattenIssues(raw: RawIssue[], prefix: PathKey[], out: SpecIssue[]): vo
       const branches = r.errors.filter((b) => !b.some((x) => x.code === 'invalid_type' && x.path.length === 0));
       const best = branches.sort((a, b) => a.length - b.length)[0];
       if (best) { flattenIssues(best, path, out); continue; }
+      if (r.message.startsWith('missing required key')) { out.push(issue(path, 'missing_key', r.message)); continue; }
       out.push(issue(path, 'invalid_value', `this form is not accepted here: ${expectedForms(r)}`));
       continue;
     }

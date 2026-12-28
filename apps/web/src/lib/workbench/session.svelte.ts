@@ -349,8 +349,10 @@ export class Session {
 			this.status = o.reasons.length ? 'unavailable' : 'idle';
 			this.reasons = o.reasons;
 			this.solution = null;
-			appLog.warn(`${what}: results unavailable: ${o.reasons.join('; ')}`);
+			if (o.reasons.length) appLog.warn(`${what}: results unavailable: ${o.reasons.join('; ')}`);
 		} else if (o.kind === 'result') {
+			this.reasons = [];
+			this.error = '';
 			this.status = 'solved';
 			this.solution = o.solution;
 			this.solutionSpec = spec;
