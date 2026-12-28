@@ -432,9 +432,9 @@
    "plot": "field"
   },
   "coil-current-crowding": {
-   "hash": "8db8b1a676d4726784d0f1e3ec2b179b207e1e6c96a26cc4a4afd9bd333ec487",
+   "hash": "c2b226b65aaedfa0da70ac89ccf07e773c031c89184ca5eafbbd4022e304f095",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "coil-current-crowding-geom.webp",
@@ -443,7 +443,7 @@
    },
    "status": "solved",
    "cells": 16564,
-   "solveMs": 5245,
+   "solveMs": 1229,
    "plot": "current"
   },
   "coplanar-rings": {

@@ -11,6 +11,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: two silicon guides of different width that exchange light at one width of the narrow one, with the index and the share of the power over the width.
 - New plot "Mode Spacings": histogram of the distances between neighbouring frequencies of an eigen study, next to the curves for independent levels and for random matrices.
 - Searches for more than 100 modes take less time.
+- Fixed: the first picture of the coil with current crowding is named "100 kHz" and now shows 100 kHz; it showed 1000 kHz, the last point of the sweep.
 
 ## 0.2.17 - 2026-12-28
 
