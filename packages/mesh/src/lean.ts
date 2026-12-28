@@ -2,9 +2,9 @@
 // Leaning walls of a layer stack (lane solids-a, 2026-12-28; Stack.lean of @amp/geom). The stack keeps its one 2D mesh;
 // every plane between two layers gets its own places of the nodes: a wall that leans has moved along its normal by
 // (height from the plane where its sketch is drawn) x tan(angle), a corner lies where the moved walls cross, and the
-// nodes between the walls follow by a Laplace equation on the 2D mesh. Inside a layer the places go linearly from one
+// nodes between the walls follow (see `follow`). Inside a layer the places go linearly from one
 // plane to the next, so a straight wall stays plane and a wall on a circle is a cone. An upright wall of a layer that
-// meets the plane holds its place; where nothing holds a line of the overlay it moves along.
+// meets the plane holds its place; where nothing holds a line of the overlay it moves along, also into the next layer.
 
 import { type Curve, type Mesh, type Stack, deriv, detmath } from '@amp/geom';
 
@@ -29,8 +29,8 @@ export function leanShifts(st: Stack, m2: Mesh, N: number): PlaneShift[] {
     onEdge[e]!.push({ v: a, mid: false }, { v: c, mid: false });
     if (p2) onEdge[e]!.push({ v: F[fn * s + 2]!, mid: true });
   });
-  const stiff = laplace(m2, N);
-  const out: PlaneShift[] = [];
+  const fill = follow(m2, N);
+  const out: PlaneShift[] = [], offs: Float64Array[] = [];
   for (let j = 0; j <= nL; j++) {
     // place of the wall on every line of the overlay, to the left of the line; NaN where no wall holds it
     const off = new Float64Array(ov.edges.length).fill(NaN);
@@ -48,6 +48,7 @@ export function leanShifts(st: Stack, m2: Mesh, N: number): PlaneShift[] {
         if (o !== 0) moves = true;
       }
     });
+    offs.push(off);
     if (!moves) { out.push(null); continue; }
     const d = new Float64Array(X.length), held = new Uint8Array(N);
     // corners: where the moved walls cross
@@ -89,7 +90,7 @@ export function leanShifts(st: Stack, m2: Mesh, N: number): PlaneShift[] {
         if (!mid) held[v] = 1;
       }
     });
-    stiff(d, held);
+    fill(d, held);
     // mid nodes that no wall holds: with the ends of their side
     if (p2) {
       const wall = new Uint8Array(X.length / 2), T = m2.cells.conn;
@@ -101,6 +102,11 @@ export function leanShifts(st: Stack, m2: Mesh, N: number): PlaneShift[] {
     }
     out.push(d);
   }
+  // a plane whose own walls stay where they are lets the nodes between them follow the plane next to it, so that the cells of
+  // the layer stand upright
+  const takes = (j: number, i: number): boolean => !out[j] && !!out[i] && offs[j]!.every((o, e) => Number.isNaN(o) || o === offs[i]![e]);
+  for (let j = 1; j <= nL; j++) if (takes(j, j - 1)) out[j] = out[j - 1]!;
+  for (let j = nL - 1; j >= 0; j--) if (takes(j, j + 1)) out[j] = out[j + 1]!;
   return out;
 }
 
@@ -120,41 +126,60 @@ function away(c: Curve, x: number, y: number): number {
   return 0;
 }
 
-/** Laplace equation on the straight triangles for the two components of a movement: fills the nodes that are not held. */
-function laplace(m: Mesh, N: number): (d: Float64Array, held: Uint8Array) => void {
-  const n = m.cells.type === 'tri6' ? 6 : 3, T = m.cells.conn, X = m.nodes, I: number[] = [], J: number[] = [], W: number[] = [];
-  for (let t = 0; t < T.length; t += n) for (let i = 0; i < 3; i++) {
-    // the side opposite of corner i, with half the cotangent there
-    const c = T[t + i]!, a = T[t + ((i + 1) % 3)]!, b = T[t + ((i + 2) % 3)]!;
-    const ux = X[2 * a]! - X[2 * c]!, uy = X[2 * a + 1]! - X[2 * c + 1]!, vx = X[2 * b]! - X[2 * c]!, vy = X[2 * b + 1]! - X[2 * c + 1]!;
-    I.push(a); J.push(b); W.push(0.5 * (ux * vx + uy * vy) / Math.abs(ux * vy - uy * vx));
-  }
+/**
+ * Fills the movement of the nodes that are not held, on the straight triangles. The held ones go their way in small steps,
+ * and every step solves a Laplace equation on the triangles as they are then: the nodes follow a flow, which does not turn
+ * a triangle over, where one large step does at a corner that points into the domain. Small triangles and those already
+ * pressed together resist more, so that the large ones give way.
+ */
+function follow(m: Mesh, N: number): (d: Float64Array, held: Uint8Array) => void {
+  const n = m.cells.type === 'tri6' ? 6 : 3, C = m.cells.conn, nT = C.length / n, X = m.nodes, T = new Int32Array(3 * nT);
+  for (let t = 0; t < nT; t++) for (let i = 0; i < 3; i++) T[3 * t + i] = C[n * t + i]!;
+  const area = (P: Float64Array, t: number): number => { const a = 2 * T[3 * t]!, b = 2 * T[3 * t + 1]!, c = 2 * T[3 * t + 2]!; return (P[b]! - P[a]!) * (P[c + 1]! - P[a + 1]!) - (P[c]! - P[a]!) * (P[b + 1]! - P[a + 1]!); };
+  const A0 = Float64Array.from({ length: nT }, (_, t) => area(X, t)), W = new Float64Array(3 * nT);
+  let edge = Infinity;
+  for (let t = 0; t < nT; t++) for (let i = 0; i < 3; i++) { const a = T[3 * t + i]!, b = T[3 * t + ((i + 1) % 3)]!; edge = Math.min(edge, detmath.hyp2(X[2 * a]! - X[2 * b]!, X[2 * a + 1]! - X[2 * b + 1]!)); }
   return (d, held) => {
-    const diag = new Float64Array(N), mul = (x: Float64Array, y: Float64Array): void => {
+    let far = 0;
+    for (let v = 0; v < N; v++) if (held[v]) far = Math.max(far, Math.abs(d[2 * v]!), Math.abs(d[2 * v + 1]!));
+    const steps = Math.min(40, Math.max(1, Math.ceil((4 * far) / edge))), P = Float64Array.from(X), diag = new Float64Array(N);
+    const mul = (x: Float64Array, y: Float64Array): void => {
       y.fill(0);
-      for (let e = 0; e < W.length; e++) { const a = I[e]!, b = J[e]!, s = W[e]! * (x[a]! - x[b]!); y[a]! += s; y[b]! -= s; }
+      for (let t = 0; t < nT; t++) for (let i = 0; i < 3; i++) { const a = T[3 * t + ((i + 1) % 3)]!, b = T[3 * t + ((i + 2) % 3)]!, s = W[3 * t + i]! * (x[a]! - x[b]!); y[a]! += s; y[b]! -= s; }
       for (let v = 0; v < N; v++) if (held[v]) y[v] = 0;
     };
-    for (let e = 0; e < W.length; e++) { diag[I[e]!]! += W[e]!; diag[J[e]!]! += W[e]!; }
-    for (const k of [0, 1]) {
-      const x = new Float64Array(N), r = new Float64Array(N), p = new Float64Array(N), q = new Float64Array(N), z = (v: number) => r[v]! / (diag[v]! > 0 ? diag[v]! : 1);
-      for (let v = 0; v < N; v++) if (held[v]) x[v] = d[2 * v + k]!;
-      mul(x, r);
-      let rz = 0;
-      for (let v = 0; v < N; v++) { r[v] = -r[v]!; p[v] = z(v); rz += r[v]! * p[v]!; }
-      const stop = 1e-24 * rz;
-      for (let it = 0; it < 10 * N && rz > stop; it++) {
-        mul(p, q);
-        let pq = 0;
-        for (let v = 0; v < N; v++) pq += p[v]! * q[v]!;
-        if (!(pq > 0)) break;
-        const al = rz / pq;
-        let next = 0;
-        for (let v = 0; v < N; v++) { x[v]! += al * p[v]!; r[v]! -= al * q[v]!; next += r[v]! * z(v); }
-        for (let v = 0; v < N; v++) p[v] = z(v) + (next / rz) * p[v]!;
-        rz = next;
+    for (let step = 1; step <= steps; step++) {
+      diag.fill(0);
+      for (let t = 0; t < nT; t++) {
+        const D = Math.max(area(P, t), 1e-3 * A0[t]!), g = A0[t]! / (D * D * D);
+        for (let i = 0; i < 3; i++) {
+          // the side opposite of corner c, with the cotangent there
+          const c = T[3 * t + i]!, a = T[3 * t + ((i + 1) % 3)]!, b = T[3 * t + ((i + 2) % 3)]!;
+          const w = g * ((P[2 * a]! - P[2 * c]!) * (P[2 * b]! - P[2 * c]!) + (P[2 * a + 1]! - P[2 * c + 1]!) * (P[2 * b + 1]! - P[2 * c + 1]!));
+          W[3 * t + i] = w; diag[a]! += w; diag[b]! += w;
+        }
       }
-      for (let v = 0; v < N; v++) if (!held[v]) d[2 * v + k] = x[v]!;
+      for (const k of [0, 1]) {
+        const x = new Float64Array(N), r = new Float64Array(N), p = new Float64Array(N), q = new Float64Array(N), z = (v: number) => r[v]! / (diag[v]! > 0 ? diag[v]! : 1);
+        for (let v = 0; v < N; v++) if (held[v]) x[v] = d[2 * v + k]! / steps;
+        mul(x, r);
+        let rz = 0;
+        for (let v = 0; v < N; v++) { r[v] = -r[v]!; p[v] = z(v); rz += r[v]! * p[v]!; }
+        const stop = 1e-20 * rz;
+        for (let it = 0; it < 10 * N && rz > stop; it++) {
+          mul(p, q);
+          let pq = 0;
+          for (let v = 0; v < N; v++) pq += p[v]! * q[v]!;
+          if (!(pq > 0)) break;
+          const al = rz / pq;
+          let next = 0;
+          for (let v = 0; v < N; v++) { x[v]! += al * p[v]!; r[v]! -= al * q[v]!; next += r[v]! * z(v); }
+          for (let v = 0; v < N; v++) p[v] = z(v) + (next / rz) * p[v]!;
+          rz = next;
+        }
+        for (let v = 0; v < N; v++) P[2 * v + k]! += x[v]!;
+      }
     }
+    for (let v = 0; v < N; v++) if (!held[v]) for (const k of [0, 1]) d[2 * v + k] = P[2 * v + k]! - X[2 * v + k]!;
   };
 }

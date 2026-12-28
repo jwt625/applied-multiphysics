@@ -7,6 +7,8 @@ import { boxMesh, nCells, rectTriMesh } from '../src/common/mesh.ts';
 import { solvePiezo } from '../src/coupled/piezo.ts';
 import { solvePiezoBands } from '../src/coupled/piezo-bands.ts';
 import { solveElasticBloch } from '../src/elastic/bloch.ts';
+import { runStudy } from '../src/driver.ts';
+import { prepareRun } from '../src/prepare.ts';
 import { piezoReadiness } from '../src/couplings/twoway.ts';
 import { ceramic, isotropic, plateWaves } from './piezo-waves-common.ts';
 import type { SolidBands } from '../src/elastic/bloch.ts';
@@ -72,10 +74,15 @@ test('3D cell with a hole and air: the inside factored once gives the same modes
   assert.ok([...(x as { notes?: string[] }).notes!, ...(y as { notes?: string[] }).notes!].every((n) => n.startsWith('bands: ')));
 });
 
-test('refused: no path along a direction that does not repeat, terminals with elements, a stationary study with sides', async () => {
+test('run from a model file, and refused: no path along a direction that does not repeat, terminals with elements, a stationary study with sides', async () => {
   await assert.rejects(solvePiezoBands({ ...plate([m0]), path: { kPath: [{ label: 'M', k: [0.5, 0.5] }], interpolate: 0 }, nModes: 2 }), /k has 2 components/);
   const spec = (bcs: object[], es: object[] = []) => ({ geometry: { dim: 2, features: [{ id: 'r', type: 'rect', settings: { size: ['1 mm', '1 mm'], center: ['0 mm', '0 mm'] } }] }, materials: [], physics: [{ id: 'u', type: 'elastic', select: ['dom:r'], bcs }, { id: 'v', type: 'electrostatics', select: ['dom:r'], bcs: es }],
     couplings: [{ id: 'pz', type: 'piezoelectric', from: 'u', to: 'v' }], studies: [{ id: 's', type: 'bands', physics: ['u', 'v'], settings: { kPath: [{ label: '0', k: [0] }] } }] });
+  const run: any = spec([{ id: 'p', type: 'periodic', select: ['bnd:r.left', 'bnd:r.right'] }]);
+  run.physics.forEach((p: any, i: number) => { p.settings = i ? {} : { model: 'plane-strain' }; });
+  Object.assign(run, { schema: 'amp-spec/0', id: 'x', title: 'x', mesh: { size: { hmax: '0.5 mm' } }, materials: [{ id: 'm', override: { E: '10 GPa', nu: '0.3', rho: '1000 kg/m^3', eps_r: '4' }, select: ['dom:r'] }] });
+  const sol = await runStudy(await prepareRun(run, { studyId: 's' }) as never);
+  assert.equal(bandsOf(sol).f[0]!.length, 8); assert.equal(sol.scalars.f_1_0!.value, 0);
   const say = (s: ReturnType<typeof spec>) => piezoReadiness(s as never, s.couplings[0] as never, s.studies[0] as never).join('; ');
   const sides = { id: 'p', type: 'periodic', select: ['bnd:r.left', 'bnd:r.right'] };
   assert.equal(say(spec([sides])), '');

@@ -354,6 +354,9 @@ function mergeSolutions(plan: StudyPlan, sols: Map<string, { sol: SolutionExt; g
   markOpen(out, [...new Set(distinct.flatMap((d) => (d.sol.warnings ?? []).map((w) => w.text)))]);
   const norm = distinct.filter((d) => d.sol.normalization).map((d) => `${d.ids.join('+')}: ${d.sol.normalization}`);
   if (norm.length) out.normalization = norm.join('; ');
+  // band diagram and wavevectors of a coupled cell (piezo-bands.ts)
+  const waves = distinct.map((d) => (d.sol as { wave2d?: { bands?: unknown } }).wave2d).filter((w) => w?.bands);
+  if (waves.length === 1) Object.assign(out, { wave2d: waves[0] });
   attachMesh(out, prep.mesh);
   return out;
 }

@@ -230,7 +230,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
         floating.push({ id: b.id, select: b.select, ...(t.Q !== undefined ? { Q: t.Q } : {}), ...(branches.length ? { branches } : {}) });
       }
     }
-    const study = eigen ? { kind: 'eigen' as const, ...eigenStudy(cE) } : { kind: 'stationary' as const };
+    const study = eigen && !bands ? { kind: 'eigen' as const, ...eigenStudy(cE) } : { kind: 'stationary' as const };
     const st = strainInputs(cE, nCells(m), nNodes(m));
     const strains = [...(st.thermal ? [{ coef: Float64Array.from(st.thermal.alpha, (v) => (Number.isFinite(v) ? v : 0)), X: st.thermal.T, ref: st.thermal.Tref }] : []), ...st.strains];
     const periodic = periodicOf({ spec, physicsId: a.node.from }), layers = layersOf(spec, a.node.from, m);

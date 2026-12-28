@@ -1,0 +1,65 @@
+schema: amp-spec/0
+id: ln-shield-cell-1d
+title: Lithium niobate shield tether with sloped walls, bands along the row
+params:
+  a: {value: 1, unit: um, description: period along y}
+  w_block: {value: 0.65, unit: um, description: width of the block at the upper face}
+  w_link: {value: 0.05, unit: um, description: width of the link at the upper face}
+  t_LN: {value: 0.3, unit: um, description: film thickness}
+  tilt_x: {value: 11.3, unit: deg, description: angle from the vertical of the block walls that face x}
+  tilt_y: {value: 14, unit: deg, description: angle from the vertical of the block walls that face y and of the link walls}
+  side: {value: 0.1, unit: um, description: air beside the lower edge of the block}
+  t_air: {value: 0.35, unit: um, description: air above and below the film}
+  ky: {value: 1, unit: '1', description: 'wavevector over pi/a, for the study at one wavevector'}
+  h: {value: 0.1, unit: um, description: largest mesh element}
+  h_link: {value: 0.04, unit: um, description: mesh element at the link}
+geometry:
+  dim: 3
+  features:
+    - {id: cell, type: rect, settings: {size: ['w_block + 2*t_LN*tan(tilt_x) + 2*side', a], center: [0 um, 0 um]}}
+    - {id: block, type: rect, settings: {size: [w_block, w_block], center: [0 um, 0 um]}}
+    - {id: link, type: rect, settings: {size: [w_link, a], center: [0 um, 0 um]}}
+    - {id: film, type: union, settings: {inputs: [block, link]}}
+    - {id: gap, type: difference, settings: {base: cell, tools: [film], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -t_LN/2 - t_air
+        layers:
+          - {id: below, thickness: t_air, sketch: [cell], nz: 1}
+          - id: ln
+            thickness: t_LN
+            sketch: [film, gap]
+            nz: 3
+            slopes:
+              - {of: film, angle: tilt_x, walls: ['bnd:block.left', 'bnd:block.right']}
+              - {of: film, angle: tilt_y, walls: ['bnd:block.top', 'bnd:block.bottom', 'bnd:link.left', 'bnd:link.right']}
+          - {id: above, thickness: t_air, sketch: [cell], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:film']}
+  - {id: air, override: {eps_r: 1}, select: ['dom:gap', 'dom:cell']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:film']
+    settings: {model: 3d}
+    bcs:
+      - {id: ends, type: periodic, select: ['bnd:cell.bottom', 'bnd:cell.top', 'bnd:link.bottom', 'bnd:link.top'], settings: {k: ky/2}}
+  - {id: es, type: electrostatics, select: ['dom:film', 'dom:gap', 'dom:cell']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [90 deg, -90 deg, -90 deg]}}
+mesh:
+  size: {hmax: h, grading: 0.6}
+  refine:
+    - {select: ['bnd:link.left', 'bnd:link.right'], h: h_link}
+studies:
+  - {id: edge, type: eigen, physics: [solid, es], settings: {nModes: 14}}
+  - id: path
+    type: bands
+    physics: [solid, es]
+    settings:
+      kPath:
+        - {label: '0', k: [0]}
+        - {label: pi/a, k: [0.5]}
+      interpolate: 9
+      nBands: 14
