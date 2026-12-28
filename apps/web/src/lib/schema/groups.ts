@@ -15,7 +15,7 @@ export const PROPERTY_GROUPS: Readonly<Record<string, readonly string[]>> = {
 	Mechanical: ['rho', 'E', 'nu', 'G', 'C', 'compliance', 'loss_factor'],
 	Thermal: ['k', 'cp', 'alpha', 'Tg'],
 	Electrical: ['eps_r', 'tan_delta', 'sigma', 'rho_e', 'tcr'],
-	Magnetic: ['mu_r', 'london_depth'],
+	Magnetic: ['mu_r', 'remanence', 'london_depth'],
 	Optical: ['n', 'kappa', 'dndT'],
 	'Piezo- and electro-optic': ['e_piezo', 'r_eo', 'p_pe'],
 	Fluid: ['c', 'mu'],
