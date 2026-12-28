@@ -98,7 +98,10 @@ function renameParam(data: O, from: string, to: string, o: { reg?: Registry | nu
 		const added = o.validate(doc).filter((i) => !before.has(key(i)));
 		if (added.length) return no(`renaming '${from}' to '${to}' would add ${added.length} validation issue(s): ${added.slice(0, 3).map((i) => `${i.pointer}: ${i.message}`).join('; ')}`);
 	}
-	const patch = diffPatch(data, doc), updated = places.map(ptrOf);
+	// a move keeps the place of the parameter in its block; the rest is compared with the model after it
+	const moved = clone(data);
+	moved.params = Object.fromEntries(Object.entries(data.params as O).map(([k, v]) => [k === from ? to : k, v]));
+	const patch: JsonPatchOp[] = [{ op: 'move', from: `/params/${esc(from)}`, path: `/params/${esc(to)}` }, ...diffPatch(moved, doc)], updated = places.map(ptrOf);
 	return { ok: true, patch, id: to, pointer: `/params/${esc(to)}`, updated, ...(updated.length ? { note: `${updated.length} use(s) updated` } : {}) };
 }
 

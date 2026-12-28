@@ -29,7 +29,9 @@ export type JsonPatchOp =
 export type PatchStep =
   | { kind: 'set'; keys: PathKey[]; value: unknown }
   | { kind: 'insert'; keys: PathKey[]; index: number; value: unknown }
-  | { kind: 'delete'; keys: PathKey[] };
+  | { kind: 'delete'; keys: PathKey[] }
+  /** the last key becomes `to`, in its place */
+  | { kind: 'rename'; keys: PathKey[]; to: string };
 
 export class PatchError extends Error {
   index: number;
@@ -216,6 +218,19 @@ function resolves(root: unknown, ptr: string): boolean {
   try { containerAt(root, parsePointer(ptr), ptr); return true; } catch { return false; }
 }
 
+/** A move to a free name in the same object: the member keeps its place among the others (RFC 6902 leaves their order open). */
+function renameKey(s: State, from: string, path: string, steps: PatchStep[]): boolean {
+  const keys = keysOf(s.root, from), tokens = parsePointer(path), to = tokens.at(-1);
+  const parent = getAt(s.root, keys.slice(0, -1));
+  if (!isObj(parent) || to === undefined || Object.hasOwn(parent, to) || !resolves(s.root, formatPointer(tokens.slice(0, -1)))) return false;
+  if (formatPointer(keysOf(s.root, formatPointer(tokens.slice(0, -1)))) !== formatPointer(keys.slice(0, -1))) return false;
+  const old = keys.at(-1) as string, all = Object.entries(parent);
+  for (const [k] of all) delete parent[k];
+  for (const [k, v] of all) parent[k === old ? to : k] = v;
+  steps.push({ kind: 'rename', keys, to });
+  return true;
+}
+
 function applyOne(s: State, op: JsonPatchOp, steps: PatchStep[]): void {
   if ('value' in op) {
     const bad = findForbiddenKey(op.value);
@@ -229,6 +244,7 @@ function applyOne(s: State, op: JsonPatchOp, steps: PatchStep[]): void {
       const from = formatPointer(keysOf(s.root, op.from));
       if (op.path === op.from || op.path === from) return;
       if (op.path.startsWith(`${op.from}/`)) throw new Error(`move: ${op.path} is inside ${op.from}`);
+      if (renameKey(s, op.from, op.path, steps)) return;
       const v = opRemove(s, op.from, steps);
       opAdd(s, op.path, v, steps);
       return;
@@ -288,7 +304,7 @@ function isArrayTarget(root: unknown, ptr: string): boolean {
   try { return Array.isArray(containerAt(root, t.slice(0, -1), ptr).node); } catch { return false; }
 }
 
-const writtenKeys = (st: PatchStep): PathKey[] => (st.kind === 'insert' ? [...st.keys, st.index] : st.keys);
+const writtenKeys = (st: PatchStep): PathKey[] => (st.kind === 'insert' ? [...st.keys, st.index] : st.kind === 'rename' ? [...st.keys.slice(0, -1), st.to] : st.keys);
 
 /** Pointer that re-inserts a value removed from `keys` (concrete in the pre-removal state), anchored in `root`. */
 function reinsertPointer(root: unknown, keys: readonly PathKey[], parentIsArray: boolean): string {
@@ -347,6 +363,7 @@ function invertOne(s: State, op: JsonPatchOp): JsonPatchOp[] {
       const st: PatchStep[] = [];
       applyOne(s, op, st);
       const at = anchoredPointer(s.root, writtenKeys(st.at(-1) as PatchStep));
+      if (st[0]?.kind === 'rename') { const back = reinsertPointer(s1.root, fromKeys, false); return [{ op: 'test', path: at, value: clone(value) }, { op: 'absent', path: back }, { op: 'move', from: at, path: back }]; }
       // inverse: remove the moved value (back to S1), restore an overwritten member, re-insert at the source
       const back: JsonPatchOp[] = [{ op: 'test', path: at, value: clone(value) }, { op: 'remove', path: at }];
       if (prior.found) {

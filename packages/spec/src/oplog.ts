@@ -12,7 +12,7 @@
 // The hash chain detects corruption, not forgery: it has no key, so anyone can reseal a modified log. Replay
 // therefore re-derives inverse, invalidations, validation and the actor/reason rules from the patch and the text.
 
-import { parseStrict, setIn, insertIn, deleteIn } from './yaml-edit.mjs';
+import { parseStrict, setIn, insertIn, deleteIn, renameIn } from './yaml-edit.mjs';
 import { applyPatch, invertPatch, checkPatchShape, type JsonPatchOp, type PatchStep } from './patch.ts';
 import { canonicalJson, sha256Hex, specHash, jsonEqual } from './canonical.ts';
 import { invalidationsFor, type Artifact } from './invalidation.ts';
@@ -128,6 +128,7 @@ export function spliceSteps(text: string, steps: readonly PatchStep[]): string {
   for (const s of steps) {
     if (s.kind === 'set') t = setIn(t, s.keys, s.value);
     else if (s.kind === 'insert') t = insertIn(t, s.keys, s.index, s.value);
+    else if (s.kind === 'rename') t = renameIn(t, s.keys, s.to);
     else t = deleteIn(t, s.keys, { prune: false });
   }
   return t;
