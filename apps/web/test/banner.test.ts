@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { simHash } from '../scripts/preview-inputs.ts';
 import { BACK_MESHES, BANNER_MODELS } from '../src/lib/landing/banner-models.ts';
 import { heroPlace } from '../src/lib/landing/hero-layout.ts';
+import { decode, encode, outer } from '../src/lib/landing/mesh-lines.ts';
 import { HERO_MODELS } from '../src/lib/landing/hero-models.ts';
 
 registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
@@ -14,7 +16,7 @@ const { CATEGORIES, LISTED_ENTRIES } = await import('../src/lib/library/catalog.
 
 const at = (p: string) => new URL(p, import.meta.url);
 interface Made { poster: string; video?: string; seconds?: number }
-const M = JSON.parse(readFileSync(at('../src/lib/landing/banner.json'), 'utf8')) as { back: Record<string, Made & { hash: string }>; models: Record<string, { hash: string; values: Array<{ label: string }>; media: Record<string, Made> }> };
+const M = JSON.parse(readFileSync(at('../src/lib/landing/banner.json'), 'utf8')) as { back: Record<string, { hash: string; poster: string; lines: string }>; models: Record<string, { hash: string; values: Array<{ label: string }>; media: Record<string, Made> }> };
 
 test('banner: every picture is there, made from the model file as it stands', () => {
 	for (const m of [...BANNER_MODELS, ...HERO_MODELS]) {
@@ -37,7 +39,8 @@ test('banner: sizes, and no file without a use', () => {
 	for (const m of BANNER_MODELS) for (const x of Object.values(M.models[m.id]!.media)) front += take(x, 600);
 	// a section: its loops are fetched one after the other, each small
 	for (const m of HERO_MODELS) for (const x of Object.values(M.models[m.id]!.media)) take(x, 130);
-	for (const m of BACK_MESHES) take(M.back[m.id]!, 150);
+	// the meshes behind the banner: lines, much smaller than a film
+	for (const m of BACK_MESHES) for (const f of [M.back[m.id]!.poster, M.back[m.id]!.lines]) { used.add(f); assert.ok(kb(f) <= 60, `${f}: ${kb(f)} kB`); }
 	assert.ok(front <= 2000, `${front} kB`);
 	assert.deepEqual(readdirSync(dir).filter((f) => !used.has(f)), []);
 });
@@ -59,4 +62,19 @@ test('sections: the large model and the cards beside it fill their rows', () => 
 	}
 	assert.deepEqual(heroPlace(5, 12), { shape: 'tall', span: 2, rows: 2, cards: 6 });
 	assert.deepEqual(heroPlace(7, 4), { shape: 'flat', span: 3, rows: 1, cards: 4 });
+});
+
+test('meshes behind the banner: only element edges, each once, on the true shape, and the colour of the page', () => {
+	// one tetrahedron whose edge 0-1 is bent; its outer surface is the whole of it
+	const X = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, -0.1, 0], [0.5, 0.5, 0], [0, 0.5, 0], [0, 0, 0.5], [0.5, 0, 0.5], [0, 0.5, 0.5]];
+	const L = decode(encode(outer(X.flat(), X.map((_, i) => i))));
+	assert.equal(L.tri.length / 3, 2 * 16 + 2);
+	// the bent edge in four parts, the five straight ones whole
+	assert.equal(L.seg.length / 2, 4 + 5);
+	const css = readFileSync(at('../src/app.css'), 'utf8'), ink = /--mesh-line: (#\w+)/.exec(css)![1]!;
+	for (const m of BACK_MESHES) {
+		const b = M.back[m.id]!, l = decode(gunzipSync(readFileSync(at(`../static/previews/banner/${b.lines}`))));
+		assert.ok(l.seg.length > 1000 && Math.max(...l.half) > 0, m.id);
+		assert.ok(readFileSync(at(`../static/previews/banner/${b.poster}`), 'utf8').includes(`stroke="${ink}"`), m.id);
+	}
 });

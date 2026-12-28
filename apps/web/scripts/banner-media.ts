@@ -2,7 +2,7 @@
 // Pictures and loops of the banner on the examples page (DevLog-090), drawn by the workbench view from our own solved
 // models. What is drawn stands in src/lib/landing/banner-models.ts: model, field, camera, movement.
 // Needs a root build with hooks in build/ (`VITE_AMP_HOOKS=1 pnpm exec vite build`, no BASE_PATH) and ffmpeg (libx264).
-// Output: static/previews/banner/<id>-<key>.webp and .mp4 (H.264, yuv420p, faststart), mesh-<id>.webp and .mp4,
+// Output: static/previews/banner/<id>-<key>.webp and .mp4 (H.264, yuv420p, faststart), mesh-<id>.bin (lines) and .svg (still),
 // and src/lib/landing/banner.json with the numbers of the same runs (unknowns, cells, solve time, result values).
 // A loop is one whole period: frame i stands at the phase 2 pi i / n, so the last frame leads into the first.
 //   period: a real mode times cos(phi). A signed field: the drawn value. A movement: the shape, with the amplitude of the
@@ -13,15 +13,18 @@
 //     stops when that is not so (1e-6); then each frame is the exact solution at k = (1 + cos phi) / 2.
 //   phase: one period of a complex field, by the phase slider of the view; points: solved points of a sweep; turn: a steady
 //     field, the camera swings and comes back.
-//   mesh: the mesh a model was solved on, hidden lines removed, the camera swings and comes back.
+//   mesh: the outer surface of the mesh a model was solved on, as lines (src/lib/landing/mesh-lines.ts).
 // Usage: nice -n 10 node --max-old-space-size=1536 scripts/banner-media.ts [--only id1,id2] [--part values,mode,...,mesh] [--port 47873] [--build dir]
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, readdir, stat, unlink, writeFile, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { chromium, type Page } from 'playwright-core';
 import { BACK_MESHES, BANNER_MODELS, type BackMesh, type BannerModel, type BannerValue, type Shot } from '../src/lib/landing/banner-models.ts';
 import { HERO_MODELS } from '../src/lib/landing/hero-models.ts';
+import { decode, encode as encodeLines, outer } from '../src/lib/landing/mesh-lines.ts';
+import { svg } from './mesh-svg.ts';
 import { simHash } from './preview-inputs.ts';
 
 const app = new URL('..', import.meta.url).pathname, repo = join(app, '../..');
@@ -34,15 +37,14 @@ const want = (part: string) => !parts.length || parts.includes(part);
 const ts = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15), log: string[] = [];
 const say = (s: string) => { log.push(`${new Date().toLocaleTimeString('en-GB')} ${s}`); console.log(s); };
 
-/** size of a front picture and of a background, px of the file; frames of a loop and their rate; quality of the encoder */
+/** size of a front picture, px of the file; frames of a loop and their rate; quality of the encoder */
 const FRONT = { css: [800, 600], dpr: 1.4, n: 72, fps: 24, crf: 21 } as const;
-const BACK = { css: [1120, 480], dpr: 0.75, n: 288, fps: 24, crf: 38 } as const;
 /** a picture of a section; `turn` and `points` have their own number of frames */
 const HERO = { css: [780, 520], dpr: 1.2, n: 72, fps: 24, crf: 27 } as const, TURN = { ...HERO, n: 192, fps: 24 } as const, POINTS = { ...HERO, n: 24, fps: 4 } as const;
-type Size = typeof FRONT | typeof BACK | typeof HERO | typeof TURN | typeof POINTS;
+type Size = typeof FRONT | typeof HERO | typeof TURN | typeof POINTS;
 
 const BG = '#0d0d0d';
-// the drawing alone; the bodies of a mesh background are black, so that only its lines show
+// the drawing alone
 // (the view paints a clear colour a little darker than it is given: with #0f0f0f the file has the grey of the page)
 const CSS = `:root { --bg: #0f0f0f; }
 .gfx { position: fixed !important; inset: 0 !important; z-index: 2147483000 !important; }
@@ -50,8 +52,6 @@ const CSS = `:root { --bg: #0f0f0f; }
 /* without height, because the view frames a model below its toolbar */
 .gfx > :not(.stage) { visibility: hidden !important; height: 0 !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; }
 .gfx .stage svg, .gfx .stage .triad { display: none !important; }`;
-// the body stands in the part of the banner that no picture covers
-const LINES = `.gfx .stage { left: 28% !important; }\n:root { ${Array.from({ length: 10 }, (_, i) => `--body-${i + 1}: ${BG};`).join(' ')} }`;
 
 // ---- in the page
 type FieldData = { name: string; space?: string; physics?: string; step?: number; components: number; data: Float64Array; elementNodal?: unknown };
@@ -71,10 +71,10 @@ async function webp(png: Buffer, file: string, q: number) {
 	await writeFile(file, Buffer.from(b, 'base64'));
 }
 
-async function open(id: string, size: Size, hash = '', lines = false): Promise<Page> {
+async function open(id: string, size: Size, hash = ''): Promise<Page> {
 	const p = await browser.newPage({ viewport: { width: size.css[0], height: size.css[1] }, deviceScaleFactor: size.dpr, serviceWorkers: 'block' });
 	p.on('pageerror', (e) => say(`page error: ${e.message.slice(0, 200)}`));
-	await p.addInitScript((css) => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = css; document.head.append(s); }), CSS + (lines ? LINES : ''));
+	await p.addInitScript((css) => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = css; document.head.append(s); }), CSS);
 	await p.goto(`http://127.0.0.1:${port}/workbench?sim=${id}${hash}`);
 	await p.waitForFunction(() => !!(window as unknown as Win).__ampWorkbench?.session?.meshInfo, null, { timeout: 60000 });
 	return p;
@@ -267,11 +267,11 @@ async function capture(m: BannerModel, S: Shot, name: string, base: Size): Promi
 
 /** poster and loop; of a period with n / 2 + 1 pictures the second half shows those of the first one backwards */
 async function encode(name: string, shots: Buffer[], size: Size, t0: number, scale: Made['scale'], what: string, crf: number = size.crf): Promise<Made> {
-	const n = shots.length === 1 ? 1 : size.n, back = size === BACK, dir = await mkdtemp(join(tmpdir(), 'amp-banner-'));
+	const n = shots.length === 1 ? 1 : size.n, dir = await mkdtemp(join(tmpdir(), 'amp-banner-'));
 	const made: Made = { poster: `${name}.webp`, ...(scale ? { scale } : {}) }, files: string[] = [];
 	for (let i = 0; i < n; i++) { const f = join(dir, `${String(i).padStart(3, '0')}.png`); await writeFile(f, shots[shots.length === n || i <= n / 2 ? i : n - i]!); files.push(f); }
 	const ff = (...a: string[]) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a]);
-	await webp(shots[0]!, join(out, made.poster), back ? 0.6 : 0.84);
+	await webp(shots[0]!, join(out, made.poster), 0.84);
 	if (n > 1) {
 		made.video = `${name}.mp4`; made.seconds = n / size.fps;
 		ff('-framerate', String(size.fps), '-i', join(dir, '%03d.png'), '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(crf), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', join(out, made.video));
@@ -283,27 +283,23 @@ async function encode(name: string, shots: Buffer[], size: Size, t0: number, sca
 	return made;
 }
 
-/** the mesh of a solved model while the camera swings */
-async function turn(B: BackMesh): Promise<Made & { cells: number }> {
-	const t0 = Date.now(), p = await open(B.id, BACK, '', true);
-	const study = await p.evaluate(() => (window as unknown as Win).__ampWorkbench.session.runStudy);
-	const run = await solve(p, study!), shots: Buffer[] = [], rad = Math.PI / 180;
-	const view = (az: number) => ({ color: 'domain', axes: false, camera: { from: [Math.cos(az * rad) * Math.cos(B.el * rad), Math.sin(az * rad) * Math.cos(B.el * rad), Math.sin(B.el * rad)], zoom: B.zoom, ...(B.at ? { at: B.at } : {}) } });
-	const has = await p.evaluate(() => { const v = (window as unknown as { __ampWorkbench: { session: { model: { data: { views?: { mesh?: unknown } } } } } }).__ampWorkbench.session.model.data.views; return v ? (v.mesh ? 2 : 1) : 0; });
-	await apply(p, [has === 0 ? { op: 'add', path: '/views', value: { mesh: view(B.az + B.swing) } } : { op: has === 2 ? 'replace' : 'add', path: '/views/mesh', value: view(B.az + B.swing) }]);
-	await p.evaluate(() => (window as unknown as Win).__ampWorkbench.setMode('mesh'));
-	await p.waitForTimeout(1500);
-	for (let i = 0; i <= BACK.n / 2; i++) {
-		if (i) await apply(p, [{ op: 'replace', path: '/views/mesh', value: view(B.az + B.swing * Math.cos((2 * Math.PI * i) / BACK.n)) }]);
-		shots.push(await shoot(p, i ? shots.at(-1)! : null));
-	}
-	const cells = await p.evaluate(() => (window as unknown as Win).__ampWorkbench.session.meshInfo.cells);
+interface BackMade { /** still */ poster: string; /** surface, for the page to draw */ lines: string }
+/** the mesh of a solved model as lines: its outer surface for the page to draw, and a still picture */
+async function lines(B: BackMesh): Promise<BackMade & { cells: number }> {
+	const t0 = Date.now(), p = await open(B.id, HERO);
+	const study = await p.evaluate(() => (window as unknown as Win).__ampWorkbench.session.runStudy), run = await solve(p, study!);
+	const m = await p.evaluate(() => { const M = (window as unknown as Win).__ampWorkbench.session.mesh; return { type: M.cells.type, nodes: Array.from(M.nodes), conn: Array.from(M.cells.conn) }; });
 	await p.close();
-	return { ...(await encode(`mesh-${B.id}`, shots, BACK, t0, undefined, `mesh of ${B.id}, study ${study}, ${cells} cells, solved in ${Math.round(run.ms)} ms`, B.crf)), cells };
+	if (m.type !== 'tet10') throw new Error(`${B.id}: elements ${m.type}`);
+	const bytes = encodeLines(outer(m.nodes, m.conn)), L = decode(bytes), made = { poster: `mesh-${B.id}.svg`, lines: `mesh-${B.id}.bin` }, ink = /--mesh-line: (#\w+)/.exec(await readFile(join(app, 'src/app.css'), 'utf8'))![1]!;
+	const still = svg(L, B, ink), packed = gzipSync(bytes, { level: 9 }), cells = m.conn.length / 10, kb = (n: number) => `${(n / 1000).toFixed(1)} kB`;
+	await writeFile(join(out, made.lines), packed); await writeFile(join(out, made.poster), still.text);
+	say(`mesh-${B.id}: study ${study}, ${cells} cells, solved in ${Math.round(run.ms)} ms; ${L.tri.length / 3} triangles, ${still.edges} lines, ${made.lines} ${kb(packed.length)} (${kb(bytes.length)} unpacked); ${made.poster} ${still.pieces} pieces, ${kb(still.text.length)} (${kb(gzipSync(still.text).length)} packed); ${Math.round((Date.now() - t0) / 1000)} s`);
+	return { ...made, cells };
 }
 
 interface Record0 { hash: string; date: string; run: { study: string; cells: number; unknowns: number; ms: number }; values: Array<{ label: string; value: number; unit: string }>; media: Record<string, Made>}
-type Back = Made & { hash: string; date: string; cells: number };
+type Back = BackMade & { hash: string; date: string; cells: number };
 const J = (await readFile(manifestFile, 'utf8').then((t) => JSON.parse(t), () => ({ format: 'amp-banner/0', models: {}, back: {} }))) as { format: string; models: Record<string, Record0>; back: Record<string, Back> };
 const SHOWN: Record<string, string> = { um: 'µm', mohm: 'mΩ', uH: 'µH' };
 const UNIT: Record<string, number> = { GHz: 1e-9, THz: 1e-12, kHz: 1e-3, um: 1e6, K: 1, W: 1, MPa: 1e-6, Hz: 1, mohm: 1e3, uH: 1e6, 'nF/m': 1e9, 'kV/cm': 1e-5 };
@@ -362,12 +358,12 @@ try {
 		await writeFile(manifestFile, JSON.stringify(J, null, 1) + '\n');
 	}
 	for (const B of BACK_MESHES.filter((x) => want('mesh') && (!only.length || only.includes(x.id)))) {
-		J.back[B.id] = { hash: simHash(await readFile(join(repo, 'sims', `${B.id}.yaml`), 'utf8')), date: new Date().toLocaleDateString('en-CA'), ...(await turn(B)) };
+		J.back[B.id] = { hash: simHash(await readFile(join(repo, 'sims', `${B.id}.yaml`), 'utf8')), date: new Date().toLocaleDateString('en-CA'), ...(await lines(B)) };
 		await writeFile(manifestFile, JSON.stringify(J, null, 1) + '\n');
 	}
 	for (const id of Object.keys(J.back)) if (!BACK_MESHES.some((B) => B.id === id)) delete J.back[id];
 	await writeFile(manifestFile, JSON.stringify(J, null, 1) + '\n');
-	const known = new Set([...Object.values(J.models).flatMap((r) => Object.values(r.media)), ...BACK_MESHES.flatMap((B) => J.back[B.id] ?? [])].flatMap((x) => [x.poster, x.video]));
+	const known = new Set([...Object.values(J.models).flatMap((r) => Object.values(r.media)), ...BACK_MESHES.flatMap((B) => J.back[B.id] ?? [])].flatMap((x) => [x.poster, 'lines' in x ? x.lines : (x as Made).video]));
 	for (const f of await readdir(out)) if (!known.has(f)) say(`not in banner.json: ${f}`);
 } finally {
 	await browser.close(); server.kill();

@@ -47,7 +47,7 @@ class Moving {
 		};
 	}
 	/** whether a still can be shown; loads it. A page open since before a release may name files that are gone */
-	async has(l: Loop): Promise<boolean> {
+	async has(l: { poster: string }): Promise<boolean> {
 		const i = new Image();
 		i.src = bannerUrl(l.poster);
 		return i.decode().then(() => true, () => false);

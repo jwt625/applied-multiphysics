@@ -109,15 +109,13 @@ export interface BackMesh {
 	id: string;
 	/** direction to the camera, degrees: around the vertical axis and above the horizontal; swing to both sides */
 	az: number; el: number; swing: number;
-	zoom: number; at?: readonly [number, number, number];
-	/** quality of the encoder, for a dense mesh */
-	crf?: number;
+	zoom: number;
 }
 /** shown in this order, each for one swing */
 export const BACK_MESHES: readonly BackMesh[] = [
 	{ id: 'die-warpage-3d', az: -50, el: 35, swing: 25, zoom: 1.35 },
 	{ id: 'cylinder-cavity', az: -50, el: 32, swing: 25, zoom: 1.7 },
-	{ id: 'waveguide-heater-3d', az: -50, el: 30, swing: 15, zoom: 1.35, crf: 40 },
+	{ id: 'waveguide-heater-3d', az: -50, el: 30, swing: 15, zoom: 1.35 },
 	{ id: 'nafems-le10', az: -50, el: 35, swing: 25, zoom: 1.6 },
 	{ id: 'clustered-hole-resonator', az: -50, el: 25, swing: 25, zoom: 1.7 },
 	{ id: 'tsv-stress-3d', az: -50, el: 35, swing: 25, zoom: 1.7 },

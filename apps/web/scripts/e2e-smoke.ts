@@ -464,11 +464,10 @@ async function checkGone(b: Browser) {
 		await page.clock.install();
 		await page.goto(origin + '/', { waitUntil: 'load', timeout: 60000 * TS });
 		const seen = () => page.evaluate(() => {
-			const c = [...document.querySelectorAll<HTMLCanvasElement>('.banner .back canvas')], i = [...document.querySelectorAll<HTMLImageElement>('.banner .shot img')];
-			const lines = (x: HTMLCanvasElement) => { const d = x.getContext('2d')!.getImageData(0, 0, x.width, x.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k]! > d[0]! + 12) n++; return n; };
-			return { meshes: c.map(lines), pictures: i.map((x) => x.complete && x.naturalWidth > 0) };
+			const good = (q: string) => [...document.querySelectorAll<HTMLImageElement>(q)].map((x) => x.complete && x.naturalWidth > 0);
+			return { meshes: good('.banner .back img'), pictures: good('.banner .shot img') };
 		});
-		const good = (x: Awaited<ReturnType<typeof seen>>) => x.meshes.some((n) => n > 500) && x.pictures.some(Boolean);
+		const good = (x: Awaited<ReturnType<typeof seen>>) => x.meshes.some(Boolean) && x.pictures.some(Boolean);
 		for (let k = 0; k < 50 && !good(await seen()); k++) { await page.clock.runFor(100); await page.waitForTimeout(100); }
 		if (!good(await seen())) fails.push('no mesh or no picture at the start');
 		let blocked = 0;
@@ -476,7 +475,7 @@ async function checkGone(b: Browser) {
 		for (let k = 0; k < 3; k++) {
 			await page.clock.runFor(17000); await page.waitForTimeout(150); await page.clock.runFor(1500);
 			const x = await seen();
-			if (!good(x)) fails.push(`after ${k + 1} changes without files: lines ${x.meshes.join(', ')}, pictures ${x.pictures.join(', ')}`);
+			if (!good(x)) fails.push(`after ${k + 1} changes without files: meshes ${x.meshes.join(', ')}, pictures ${x.pictures.join(', ')}`);
 		}
 		info.blocked = blocked;
 		// every mesh and picture is asked for once per turn, not again and again

@@ -368,18 +368,6 @@
     }
    ],
    "media": {
-    "order1": {
-     "poster": "dielectric-disk-cavity-order1.webp",
-     "scale": {
-      "label": "Axial field",
-      "unit": "",
-      "min": -1,
-      "max": 1,
-      "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
-     },
-     "video": "dielectric-disk-cavity-order1.mp4",
-     "seconds": 3
-    },
     "axial": {
      "poster": "dielectric-disk-cavity-axial.webp",
      "scale": {
@@ -526,49 +514,43 @@
   "cylinder-cavity": {
    "hash": "7f529d464216d69282fd221592602cd6a1d42b23c93db0c0c8c430f8f180dc10",
    "date": "2026-12-27",
-   "poster": "mesh-cylinder-cavity.webp",
-   "video": "mesh-cylinder-cavity.mp4",
-   "seconds": 12,
+   "poster": "mesh-cylinder-cavity.svg",
+   "lines": "mesh-cylinder-cavity.bin",
    "cells": 6240
   },
   "nafems-le10": {
    "hash": "262c960f440c4537c01038fefde6761ec92d0950e056cd7f2e9edcebbd2a5932",
    "date": "2026-12-27",
-   "poster": "mesh-nafems-le10.webp",
-   "video": "mesh-nafems-le10.mp4",
-   "seconds": 12,
+   "poster": "mesh-nafems-le10.svg",
+   "lines": "mesh-nafems-le10.bin",
    "cells": 1269
   },
   "clustered-hole-resonator": {
    "hash": "2fc160925e7c7196e59d3074458a08d7923b7d25f25d070b887f012f727b3fdd",
    "date": "2026-12-27",
-   "poster": "mesh-clustered-hole-resonator.webp",
-   "video": "mesh-clustered-hole-resonator.mp4",
-   "seconds": 12,
+   "poster": "mesh-clustered-hole-resonator.svg",
+   "lines": "mesh-clustered-hole-resonator.bin",
    "cells": 29130
   },
   "tsv-stress-3d": {
    "hash": "a5880fbf42dac73c554114ab659886c0548e37bf53f752f044365a4b2dd94187",
    "date": "2026-12-27",
-   "poster": "mesh-tsv-stress-3d.webp",
-   "video": "mesh-tsv-stress-3d.mp4",
-   "seconds": 12,
+   "poster": "mesh-tsv-stress-3d.svg",
+   "lines": "mesh-tsv-stress-3d.bin",
    "cells": 2658
   },
   "die-warpage-3d": {
    "hash": "03d7006b1b292642129d5989b6c1130b3da76f46a6df2ad4d69df0c9a765cf88",
    "date": "2026-12-27",
-   "poster": "mesh-die-warpage-3d.webp",
-   "video": "mesh-die-warpage-3d.mp4",
-   "seconds": 12,
+   "poster": "mesh-die-warpage-3d.svg",
+   "lines": "mesh-die-warpage-3d.bin",
    "cells": 960
   },
   "waveguide-heater-3d": {
    "hash": "81bb8a0b54bb215db109cfcbd6195eb0ca05faf2682dbdb41df7bbe79f6b4208",
    "date": "2026-12-27",
-   "poster": "mesh-waveguide-heater-3d.webp",
-   "video": "mesh-waveguide-heater-3d.mp4",
-   "seconds": 12,
+   "poster": "mesh-waveguide-heater-3d.svg",
+   "lines": "mesh-waveguide-heater-3d.bin",
    "cells": 28644
   }
  }
