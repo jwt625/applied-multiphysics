@@ -76,7 +76,7 @@ export async function handleResults(m: ResultsToWorker): Promise<{ reply: Result
 		}
 		case 'results:nodal': {
 			const r = adapterRun(m.run);
-			const v: NodalValues = evalNodal(m.spec, m.expr, r, { ...(m.step !== undefined ? { step: m.step } : {}), ...(m.unit ? { unit: m.unit } : {}), ...(m.dataset ? { dataset: m.dataset } : {}) });
+			const v: NodalValues = evalNodal(m.spec, m.expr, r, { ...(m.step !== undefined ? { step: m.step } : {}), ...(m.unit ? { unit: m.unit } : {}), ...(m.dataset ? { dataset: m.dataset } : {}), ...(m.at ? { at: m.at } : {}) });
 			return { reply: { type: 'results:nodal', req: m.req, values: v }, transfer: v.values ? [v.values.buffer] : [] };
 		}
 	}

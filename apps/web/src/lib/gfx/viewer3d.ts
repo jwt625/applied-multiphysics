@@ -16,21 +16,12 @@ import { hexToRgb } from './renderer2d';
 import { grabCanvas } from './capture';
 import { realModeAt } from './motion';
 import { ViewLayers, type Layers3D } from './layers3d';
+import { p2Groups } from './divide';
 import { RepeatSet, type Instant3D, type Repeat3D } from './repeat3d';
 
-export interface Drawable { pos: Float32Array; val: Float32Array; disp: Float32Array | null; /** smooth unit normals per vertex (lighting); flat normals when absent */ nrm?: Float32Array | null; /** complex components behind the value, interleaved (gfx/wave.ts), and the imaginary part of the displacement: a repeated or moving field */ wave?: { re: Float32Array; im: Float32Array | null; nc: number } | null; dispIm?: Float32Array | null; /** made for all copies of the cell: drawn once, with the copies */ fixed?: boolean }
+export interface Drawable { pos: Float32Array; val: Float32Array; /** three points per triangle (cuts, divided faces); absent: the points in their order */ index?: Uint32Array | null; disp: Float32Array | null; /** smooth unit normals per vertex (lighting); flat normals when absent */ nrm?: Float32Array | null; /** complex components behind the value, interleaved (gfx/wave.ts), and the imaginary part of the displacement: a repeated or moving field */ wave?: { re: Float32Array; im: Float32Array | null; nc: number } | null; dispIm?: Float32Array | null; /** made for all copies of the cell: drawn once, with the copies */ fixed?: boolean }
 export type { Repeat3D, Instant3D } from './repeat3d';
-
-/** True when a triangle soup is a sequence of tet10 face groups as solid3d `exterior` writes them: 4 sub-triangles
- *  (A ab ca) (ab B bc) (ca bc C) (ab bc ca), detected from the repeated mid-edge positions. */
-export function p2Groups(pos: Float32Array): boolean {
-	const n = pos.length / 3;
-	if (!n || n % 12) return false;
-	const eq = (i: number, j: number) => pos[3 * i] === pos[3 * j] && pos[3 * i + 1] === pos[3 * j + 1] && pos[3 * i + 2] === pos[3 * j + 2];
-	for (let g = 0; g < n; g += 12)
-		if (!(eq(g + 3, g + 1) && eq(g + 9, g + 1) && eq(g + 6, g + 2) && eq(g + 11, g + 2) && eq(g + 7, g + 5) && eq(g + 10, g + 5))) return false;
-	return true;
-}
+export { p2Groups } from './divide';
 
 /** P2 attributes of a surface (field-material opts.p2): per tet10 face group, or pa = pb = the vertex value. The
  *  attribute arrays are reused when the vertex count is unchanged (value updates, animation; audit m4). */
@@ -117,8 +108,9 @@ export class Viewer3D {
 		this.request();
 	}
 
-	private geom(pos: Float32Array, val: Float32Array, disp: Float32Array | null): THREE.BufferGeometry {
+	private geom({ pos, val, disp, index }: Drawable): THREE.BufferGeometry {
 		const g = new THREE.BufferGeometry();
+		if (index) g.setIndex(new THREE.BufferAttribute(index, 1));
 		g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 		g.setAttribute('value', new THREE.BufferAttribute(val, 1));
 		g.setAttribute('disp', new THREE.BufferAttribute(disp ?? new Float32Array(pos.length), 3));
@@ -177,8 +169,11 @@ export class Viewer3D {
 		const mat = regionColors ? this.matRegion! : this.matField!;
 		if (!this.surf) { this.surf = new THREE.Mesh(new THREE.BufferGeometry(), mat); this.surf.frustumCulled = false; this.group.add(this.surf); }
 		this.surf.material = mat;
-		this.fill(this.surf.geometry, d.pos, d.val, d.disp, d.nrm ?? null, true);
-		this.surfP2 = p2Groups(d.pos);
+		const G = this.surf.geometry;
+		if (d.index) G.setIndex(new THREE.BufferAttribute(d.index, 1)); else if (G.index) G.setIndex(null);
+		this.fill(G, d.pos, d.val, d.disp, d.nrm ?? null, true);
+		if (d.index) G.setDrawRange(0, d.index.length);
+		this.surfP2 = !d.index && p2Groups(d.pos);
 		this.p2Attrs(this.surf.geometry, d.val);
 		this.surf.visible = !this.repOn && this.surfOn && d.pos.length > 0;
 		const E = edges ?? new Float32Array(0);
@@ -228,7 +223,7 @@ export class Viewer3D {
 		if (r) {
 			this.materials();
 			this.rep ??= new RepeatSet(this.group, this.lut, this.regionLut!, this.u, this.ur);
-			this.rep.set(r, r.wave ? false : this.smooth && p2Groups(r.surface.pos));
+			this.rep.set(r, r.wave || r.surface.index ? false : this.smooth && p2Groups(r.surface.pos));
 		} else this.rep?.set(null, false);
 		this.layers.copies(r?.inst ?? null, !!r?.wave);
 		this.vis();
@@ -249,7 +244,7 @@ export class Viewer3D {
 		while (this.cuts.length < L.length) { const m = new THREE.Mesh(new THREE.BufferGeometry(), this.matCut!); m.frustumCulled = false; this.cuts.push(m); this.group.add(m); }
 		this.cuts.forEach((c, i) => {
 			c.geometry.dispose();
-			c.geometry = i < L.length ? this.geom(L[i]!.pos, L[i]!.val, L[i]!.disp) : new THREE.BufferGeometry();
+			c.geometry = i < L.length ? this.geom(L[i]!) : new THREE.BufferGeometry();
 			c.userData.fixed = !!L[i]?.fixed;
 			c.visible = (!this.repOn || !!L[i]?.fixed) && i < L.length;
 		});

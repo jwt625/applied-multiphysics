@@ -12,14 +12,14 @@
 import type { Mesh, Solution } from '@amp/spec/types';
 import { parseEntityId, resolveQuantity, resultsOf, singleStep, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
 import {
-	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, scalarPerStep, compileFieldExpr, solutionSteps, NODE_REF,
+	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, scalarPerStep, compileFieldExpr, solutionSteps, NODE_REF, mapToPhysical,
 	sideNotes, bodySurface, phaseSlope, buildSpace, spaceBox, cellPeriods, flatBody, lineIn, locateIn, planeIn,
 	facetSides, facetsOfBoundaries, notDefinedText, solvedCells,
 	type CutPointsDataset, type EdgeDataset, type LineDataset, type PointSet, type Region, type EvalResult, type SolvedOf,
 	type BodySurface, type CellPeriod, type MappedSet, type PlaneDataset, type Space, type SpaceOp, type Triangles,
 } from '@amp/post';
 import { NPC, nCells } from '@amp/physics/common/mesh';
-import { NOT_SELECTED, type AdhocRequest, type CellMeta, type DatasetValues, type NodalValues, type ParamMap, type ResultTable, type TableColumn, type TableRow } from './api.ts';
+import { NOT_SELECTED, type AdhocRequest, type CellMeta, type CellPoints, type DatasetValues, type NodalValues, type ParamMap, type ResultTable, type TableColumn, type TableRow } from './api.ts';
 export { NOT_SELECTED };
 import { FRESH } from '@amp/spec/fresh';
 
@@ -649,7 +649,22 @@ function nodePoints(mesh: Mesh): PointSet {
 	return { mesh, n: nn, x: Float64Array.from(mesh.nodes), cell, ref };
 }
 
-export function evalNodal(spec: unknown, expr: string, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; dataset?: string } = {}): NodalValues {
+/** Points of the cells with their places. */
+function pointsIn(mesh: Mesh, points: CellPoints | 'cells'): PointSet {
+	let at: CellPoints;
+	if (points === 'cells') {
+		const R = NODE_REF[mesh.cells.type], k = NPC[mesh.cells.type], nc = nCells(mesh);
+		if (!R) throw new Error(`values per cell: cell type ${mesh.cells.type} not supported`);
+		const rd = R.length / k;
+		at = { cell: new Int32Array(k * nc), ref: new Float64Array(3 * k * nc) };
+		for (let i = 0; i < k * nc; i++) { at.cell[i] = Math.floor(i / k); for (let d = 0; d < rd; d++) at.ref[3 * i + d] = R[rd * (i % k) + d]!; }
+	} else at = points;
+	const n = at.cell.length, dim = mesh.dim, x = new Float64Array(dim * n), X = new Float64Array(dim);
+	for (let i = 0; i < n; i++) { mapToPhysical(mesh, at.cell[i]!, at.ref.subarray(3 * i, 3 * i + 3), X); x.set(X, dim * i); }
+	return { ...FRESH, mesh, n, x, cell: at.cell, ref: at.ref };
+}
+
+export function evalNodal(spec: unknown, expr: string, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; dataset?: string; at?: CellPoints | 'cells' } = {}): NodalValues {
 	const sol = run.solution, mesh = run.mesh;
 	const space = mesh.cells.type === 'tri6' || mesh.cells.type === 'tet10' ? 'H1P2' : 'H1P1';
 	const fail = (error: string, step = 0): NodalValues => ({ values: null, space, unit: '', siUnit: '', continuous: true, step, meshHash: mesh.hash, error });
@@ -667,8 +682,8 @@ export function evalNodal(spec: unknown, expr: string, run: AdapterRun, o: { ste
 	try { step = stepFor(sol, o.step, rootSteps); } catch (e) { return fail(msg(e)); }
 	try {
 		const pid = study ? physicsIdOf(ix, study) : undefined;
-		const f = compileFieldExpr(sol, expr, { mesh, params: run.params, step, ...(study ? { solved: solvedOf(spec, mesh, study) } : {}), ...(pid ? { physicsId: pid } : {}) });
-		const v = f.evaluate(nodePoints(mesh));
+		const f = compileFieldExpr(sol, expr, { mesh, params: run.params, step, ...(o.at ? { smooth: true } : {}), ...(study ? { solved: solvedOf(spec, mesh, study) } : {}), ...(pid ? { physicsId: pid } : {}) });
+		const v = f.evaluate(o.at ? pointsIn(mesh, o.at) : nodePoints(mesh));
 		const disp = displayOf(f.dim, f.unit, o.unit);
 		return { values: v.map(disp.conv), space, unit: disp.unit, siUnit: f.unit, continuous: f.continuous, step, meshHash: mesh.hash };
 	} catch (e) { return fail(msg(e), step); }

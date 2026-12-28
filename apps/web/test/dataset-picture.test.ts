@@ -8,12 +8,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createOpLog, parseYaml, resolveParams } from '@amp/spec';
 import { physicsRegistry, prepareRun, registry, runStudy } from '@amp/physics';
-import { datasetProblems, evalDataset, type AdapterRun } from '../src/lib/results/adapter.ts';
+import { datasetProblems, evalDataset, evalNodal, type AdapterRun } from '../src/lib/results/adapter.ts';
 import { datasetsIn, datasetShape, symmetryPlanes } from '../src/lib/results/chains.ts';
 import { cascadeRemovePatch, type PlotCtx, type QuickView } from '../src/lib/results/plot-ops.ts';
 import { changedFields, getAt } from '../src/lib/state/diff.ts';
 import { madeBy, shortcutOffPatch, shortcutPatch, shortcutsOf, type ShortcutId } from '../src/lib/results/shortcuts.ts';
-import { bentScale, pictureAsk, pictureOf, regionShare, type Picture } from '../src/lib/gfx/dataset-picture.ts';
+import { bentScale, pictureAsk, pictureOf, regionShare, waveOfLength, type Picture } from '../src/lib/gfx/dataset-picture.ts';
 import { motionScale } from '../src/lib/gfx/motion.ts';
 import { drawnAs, waveValue } from '../src/lib/gfx/wave.ts';
 
@@ -210,4 +210,24 @@ test('a mirrored body of a driven solid: shape and stress belong to one moment, 
     // the animation starts at the phase 0 of the drawn part
     assert.ok(Math.abs(Math.sin((a.move!.phase - a.wave!.phase0) / 2)) < 1e-12, `${a.wave!.phase0}`);
   }
+});
+
+test('a vector length written out moves over one period: the length of the real vector at the instant, zero at the neutral position', async () => {
+  const { spec, run } = await solveSim('silicon-cantilever-vibration'), F = run.solution.fields, n = run.solution.steps!.values.length, expr = 'sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)';
+  assert.ok(n > 1);
+  for (const step of [0, n - 1]) {
+    const w = waveOfLength(expr, F, step, true, n)!, still = evalNodal(spec, expr, run, { step }).values!, peak = top(still);
+    assert.equal(w.parts.length, 3); assert.equal(w.parts[0]!.re.step, step);
+    for (const deg of [0, 60, 90, 180, 240]) {
+      const at = drawnAs(w, { phase: (deg * Math.PI) / 180 });
+      assert.equal(at.mode, 'norm');
+      for (let i = 0; i < still.length; i += 5) assert.ok(Math.abs(waveValue(w.parts.map((p) => p.re.data[p.re.components * i + p.k]!), null, at.mode, at.cs) - Math.abs(Math.cos((deg * Math.PI) / 180)) * still[i]!) < 1e-12 * peak, `step ${step}, ${deg} deg`);
+    }
+  }
+  // not a plain length of a whole vector, or no mode: as before
+  for (const e of ['solid.u.x', 'sqrt(solid.u.x^2 + solid.u.y^2)', '2*sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)', 'sqrt(solid.u.x^2 + solid.u.y^2 + solid.v.z^2)', 'sqrt(solid.u.x^2 + solid.u.x^2 + solid.u.z^2)']) assert.equal(waveOfLength(e, F, 0, true, n), null, e);
+  assert.equal(waveOfLength(expr, F, 0, false, n), null);
+  // complex vector: both parts go along
+  const re = { ...F.find((f) => f.name === 'u' && f.step === 0)!, name: 'u_re' }, im = { ...re, name: 'u_im', data: re.data.map((x) => 2 * x) }, c = waveOfLength('sqrt(solid.u_re.x^2 + solid.u_re.y^2 + solid.u_re.z^2)', [re, im], 0, false, n)!;
+  assert.ok(c.parts.every((p) => p.im === im));
 });

@@ -5,7 +5,8 @@
 // geometry is refilled, as in viewer3d.ts (a new render object rebuilds its program).
 import * as THREE from 'three';
 import { fieldMaterial, lineMaterial, waveMaterial, waveUniforms, WAVE_MODES, type FieldUniforms } from './field-material';
-import { p2Fill, p2Groups, type Drawable } from './viewer3d';
+import { p2Groups } from './divide';
+import { p2Fill, type Drawable } from './viewer3d';
 import { drawHex } from '../ui/palette';
 import type { WaveMode } from './renderer2d';
 
@@ -53,6 +54,7 @@ export class RepeatSet {
 		// a fresh geometry on every data change: sizes and attribute sets differ between fields
 		const g = new THREE.InstancedBufferGeometry(), n = d.pos.length / 3;
 		const put = (name: string, a: Float32Array, size: number) => g.setAttribute(name, new THREE.BufferAttribute(a, size));
+		if (d.index) g.setIndex(new THREE.BufferAttribute(d.index, 1));
 		put('position', d.pos, 3);
 		put('disp', d.disp ?? new Float32Array(3 * n), 3);
 		if (kind === 'surface') { if (d.nrm && d.nrm.length === d.pos.length) put('normal', d.nrm, 3); else if (n) g.computeVertexNormals(); }
@@ -87,7 +89,7 @@ export class RepeatSet {
 		while (this.cuts.length < r.cuts.length) { const m = new THREE.Mesh(new THREE.InstancedBufferGeometry()); m.frustumCulled = false; this.cuts.push(m); this.group.add(m); }
 		r.cuts.forEach((d, i) => { this.cuts[i]!.material = this.mat(r.wave ? 'waveCut' : 'cut'); this.fill(this.cuts[i]!, r, d, 'cut', false); });
 	}
-	smooth(on: boolean) { const r = this.last; if (r && !r.wave) p2Fill(this.surf.geometry, r.surface.val, on && p2Groups(r.surface.pos)); }
+	smooth(on: boolean) { const r = this.last; if (r && !r.wave) p2Fill(this.surf.geometry, r.surface.val, on && !r.surface.index && p2Groups(r.surface.pos)); }
 	instant(a: Instant3D) { this.w.mode.value = WAVE_MODES.indexOf(a.mode); this.w.cs.value.set(...a.cs); this.w.csd.value.set(...a.csd); }
 	show(surface: boolean, wire: boolean) {
 		const r = this.last;

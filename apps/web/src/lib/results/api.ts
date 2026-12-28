@@ -172,6 +172,9 @@ export interface DatasetValues {
 	error?: string;
 }
 
+/** Points given by their cell and reference coordinates (3 per point). */
+export interface CellPoints { cell: Int32Array; ref: Float64Array }
+
 /** An expression at every mesh node (each node evaluated in its first cell): a P1 / P2 nodal field for colour plots. */
 export interface NodalValues {
 	values: Float64Array | null;
@@ -217,7 +220,7 @@ export type ResultsToWorker =
 	| { type: 'results:drop'; req: number; key: string }
 	| { type: 'results:table'; req: number; spec: unknown; id: string; runs: RunRef[] }
 	| { type: 'results:dataset'; req: number; spec: unknown; id: string; expr: string | null; unit?: string; run: RunRef; step?: StepPick; more?: string[]; open?: boolean; bodies?: Uint8Array }
-	| { type: 'results:nodal'; req: number; spec: unknown; expr: string; unit?: string; dataset?: string; run: RunRef; step?: StepPick }
+	| { type: 'results:nodal'; req: number; spec: unknown; expr: string; unit?: string; dataset?: string; run: RunRef; step?: StepPick; /** at these points of the cells instead of the nodes; 'cells': at the nodes of every cell, read in that cell */ at?: CellPoints | 'cells' }
 	| { type: 'results:adhoc'; req: number; spec: unknown; q: AdhocRequest; runs: RunRef[] };
 
 export type ResultsFromWorker =
@@ -291,9 +294,9 @@ export class ResultsClient {
 	}
 
 	/** An expression at every mesh node (colour plots of expressions; `dataset` = the solution dataset whose root study must match). */
-	nodalValues(spec: unknown, expr: string, run: ResultsRun, o: { step?: StepPick; unit?: string; dataset?: string } = {}): Promise<NodalValues> {
+	nodalValues(spec: unknown, expr: string, run: ResultsRun, o: { step?: StepPick; unit?: string; dataset?: string; /** at these points, each read in its own cell, instead of the nodes; 'cells': at the nodes of every cell */ at?: CellPoints | 'cells' } = {}): Promise<NodalValues> {
 		const sp = plain(spec);
-		return this.withRuns([run], async ([ref]) => ((await this.call({ type: 'results:nodal', spec: sp, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.dataset ? { dataset: o.dataset } : {}) })) as Extract<ResultsFromWorker, { type: 'results:nodal' }>).values);
+		return this.withRuns([run], async ([ref]) => ((await this.call({ type: 'results:nodal', spec: sp, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.dataset ? { dataset: o.dataset } : {}), ...(o.at ? { at: o.at } : {}) })) as Extract<ResultsFromWorker, { type: 'results:nodal' }>).values);
 	}
 
 	/** Ad hoc evaluation through a temporary item (and cut line / points): a one-column table; nothing is stored. */

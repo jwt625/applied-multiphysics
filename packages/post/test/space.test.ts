@@ -191,3 +191,13 @@ test('refused, with a sentence', () => {
   no(() => evalPoint(s, 'Ez_re', locateIn(buildSpace(m, [arr, { type: 'mirror', planes: [{ point: [-1, 0], normal: [1, 0] }] }]), [0.5, 0.5])), /across the mirror plane/);
   no(() => planeIn(buildSpace(m, []), [0, 0, 0], [0, 0, 1]), /needs a 3D dataset/);
 });
+
+test('cut plane through tet10 cells: a quadratic is exact at every drawn point, nine triangles to each one', () => {
+  const m = boxMesh({ x: [0, 1], y: [0, 1], z: [0, 1], nx: 2, ny: 2, nz: 2, cell: 'tet10' }), f = (x: number, y: number, z: number) => 1 + x * x - 2 * y * z + 0.5 * z * z + x, T = Float64Array.from({ length: m.nodes.length / 3 }, (_, i) => f(m.nodes[3 * i]!, m.nodes[3 * i + 1]!, m.nodes[3 * i + 2]!));
+  const s = attachMesh({ meshHash: m.hash, fields: [{ name: 'T', unit: '1', space: 'H1P2', components: 1, data: T }], scalars: {}, run: {} } as never, m), sp = buildSpace(m, []);
+  for (const [at, n] of [[[0, 0, 0.5], [0, 0, 1]], [[0.3, 0, 0], [1, 0, 0]], [[0.5, 0.5, 0.5], [1, 2, 0.5]]] as const) {
+    const p = planeIn(sp, at, n), v = evalPoint(s, 'T', p.points).values, X = p.points.map.X;
+    assert.equal(p.tri.domain.length % 9, 0);
+    for (let i = 0; i < v.length; i++) assert.ok(Math.abs(v[i]! - f(X[3 * i]!, X[3 * i + 1]!, X[3 * i + 2]!)) < 1e-12);
+  }
+});

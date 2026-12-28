@@ -11,7 +11,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - On a phone the picture opens by itself once a solve is done.
 - Animation: "Turn the view" swings the camera around any 3D picture. A link remembers what was playing.
 - 3D plots of a revolved cross-section can keep a camera and show only some of the bodies.
-- Fixed: the length of a vector, such as the size of a movement, could not be animated in some saved plots.
+- Slices and isosurfaces of 3D fields follow the solution inside each cell, instead of going straight from corner to corner. Facets and star shapes are gone; creases that remain between cells belong to the mesh. The same holds for moving surfaces and for cut planes of datasets. "Smoothing r" in the colour settings now also acts in 3D, and "Raw values" shows the undivided cells.
+- Fixed: at the boundary between two materials, a stress or another value that jumps kept only the mean of both sides on 3D surfaces and slices. Both sides are now drawn with their own value, so the colour range of such plots can change.
+- Mode plots whose colour is a vector length written out, such as sqrt(u.x^2 + u.y^2 + u.z^2), can play one period, as the first choice of the animation bar. The colour follows the instant and is zero at the neutral position.
 
 ## 0.2.11 - 2026-12-28
 

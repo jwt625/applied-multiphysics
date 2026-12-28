@@ -55,7 +55,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: landing page, header and Compute, menus on a phone
+      - name: landing page, header and Compute, convergence plot during a run
         working-directory: apps/web
         env:
           # Chrome of the runner image: a browser download once took over two minutes

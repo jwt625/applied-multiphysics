@@ -25,3 +25,10 @@ Not touched: physics, mesh, materials, values.
 - [x] tests, script, release skill
 - [ ] saved plots of the other models (separate commit)
 - [ ] pictures on the example cards against what Compute shows: list
+
+## Checks on the merged state (main a114d515, 2026-12-28 00:36)
+- 20 of 20 pictures come out of their link (`apps/web/scripts/landing-links.ts`). The mean difference of a drawing over its drawn pixels is at most 3.2 of 255 for a still and 5.4 for a frame of a loop; limits 5 and 6.5.
+- A dark "Motion" of the microdisk beside a bright picture was the phase only: a mode is drawn at its momentary size, so it is dark near its neutral position. The check therefore compares every moving picture at two equal instants, the start and a sixth of the period later. At equal phase the microdisk differs by 1.25 and 1.10; the beam differs least at exactly the same phase and more than 7.4 at 5 degrees off.
+- Phone, 390 px: the progress gives way to the convergence plot while it runs and to the picture when it is solved, unless the visitor picked a pane meanwhile.
+- The length of a vector written out as an expression moves with the code of main (`waveOfLength`); the own version of this branch was taken out again.
+- Hot arm, current density: 15.7 instead of 16.8 A/mm^2 at the top of the scale since main draws both sides of a material boundary; picture recorded again.
