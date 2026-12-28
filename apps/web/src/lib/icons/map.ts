@@ -16,7 +16,7 @@ export const ICONS = [
 	'panel-left', 'panel-bottom',
 	// buttons (ui/Tool.svelte)
 	'fit', 'camera', 'wireframe', 'sel-body', 'sel-face', 'sel-edge', 'sel-point', 'select', 'show', 'hide', 'only', 'cut-mesh', 'field-lines', 'section', 'isosurface', 'copies', 'mirror', 'save-plot',
-	'colour', 'animate', 'pause', 'more', 'axes', 'cancel', 'undo', 'redo', 'link', 'agent', 'duplicate', 'disable', 'up', 'down', 'delete', 'rename', 'add', 'close', 'expand', 'collapse', 'download', 'split', 'chevron', 'yaml',
+	'colour', 'animate', 'pause', 'more', 'axes', 'cancel', 'undo', 'redo', 'link', 'agent', 'duplicate', 'disable', 'up', 'down', 'delete', 'rename', 'add', 'close', 'expand', 'collapse', 'download', 'split', 'chevron', 'yaml', 'open-file',
 	// states: tick and cross are 'passed' and 'missed'
 	'running', 'attention',
 	// model tree (treeIcons below)
@@ -40,8 +40,8 @@ export const PHYSICS: Readonly<Record<string, PhysicsInfo>> = {
 	acoustics: { icon: 'acoustics', short: 'Acoustics', full: 'Pressure acoustics' },
 	'em-modes': { icon: 'em-modes', short: 'EM modes', full: 'Waveguide modes' },
 	'emw-2d': { icon: 'emw-2d', short: 'Driven EM', full: 'Electromagnetic waves, 2D' },
-	emw: { icon: 'emw', short: 'EM cavity', full: 'Electromagnetic eigenmodes, 3D' },
-	'emw-axisym': { icon: 'emw-axisym', short: 'EM cavity', full: 'Electromagnetic eigenmodes, axisymmetric' },
+	emw: { icon: 'emw', short: 'EM cavity 3D', full: 'Electromagnetic eigenmodes, 3D' },
+	'emw-axisym': { icon: 'emw-axisym', short: 'EM cavity r, z', full: 'Electromagnetic eigenmodes, axisymmetric' },
 	moisture: { icon: 'moisture', short: 'Moisture', full: 'Moisture diffusion' },
 };
 /** A physics without an own icon gets the general one and its id as the name. */

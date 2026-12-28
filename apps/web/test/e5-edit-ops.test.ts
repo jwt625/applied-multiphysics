@@ -29,8 +29,8 @@ test('editTarget: kinds, canonical pointers, @id tokens; other nodes are not tar
 	assert.deepEqual([editTarget(d, '/physics/0')?.kind, editTarget(d, '/physics/0')?.physicsType], ['phys', 'elastic']);
 	const bc = editTarget(d, '/physics/@solid/bcs/@tension')!;
 	assert.deepEqual([bc.kind, bc.pointer, bc.list, bc.index, bc.physicsType], ['bc', '/physics/0/bcs/2', '/physics/0/bcs', 2, 'elastic']);
-	assert.equal(editTarget(d, '/studies/0'), null);
-	assert.equal(editTarget(d, '/results/plots/0'), null);
+	assert.deepEqual([editTarget(d, '/studies/0')?.kind, editTarget(d, '/results/plots/0')?.kind, editTarget(d, '/mesh/refine/0')?.kind], ['study', 'result', 'refine']);
+	assert.equal(editTarget(d, '/provenance/values'), null);
 	assert.equal(editTarget(d, '/geometry/features/9'), null);
 });
 
@@ -41,7 +41,7 @@ test('add: menus from the registry; templates hold id, type and empty containers
 	assert.ok(feats.every((e) => e.kind === 'feature' && e.parent === '/geometry'));
 	const bcs = modelAddMenu(h.data, reg, '/physics/0');
 	assert.ok(bcs.some((e) => e.type === 'roller') && bcs.every((e) => e.kind === 'bc'));
-	assert.deepEqual(modelAddMenu(h.data, reg, '/studies'), []);
+	assert.deepEqual(modelAddMenu(h.data, reg, '/provenance'), []);
 	// a physics without a planar form: listed as not available for a planar model, and refused
 	const wave = modelAddMenu(h.data, reg, '/physics').find((e) => e.type === 'emw')!;
 	assert.match(wave.disabled ?? '', /not for 2d models \(supports 3d\)/);
@@ -69,7 +69,7 @@ test('add: menus from the registry; templates hold id, type and empty containers
 	no(addNodePatch(h.data, reg, '/geometry', 'rect', 'hole'), /already used/);
 	no(addNodePatch(h.data, reg, '/geometry', 'rect', '9x'), /not a valid id/);
 	no(addNodePatch(h.data, reg, '/physics/0', 'convection'), /does not apply to physics type 'elastic'/);
-	no(addNodePatch(h.data, reg, '/studies', 'stationary'), /nothing can be added/);
+	no(addNodePatch(h.data, reg, '/provenance', 'stationary'), /nothing can be added/);
 	no(addNodePatch(h.data, reg, '/materials', 'rect'), /type is 'material'/);
 	// fresh ids skip used ones
 	ok(await applyTreeOp(h, { op: 'add', parent: '/geometry', type: 'rect' }, { reg }));
@@ -80,7 +80,8 @@ test('delete: refused while referenced (places listed); unreferenced nodes remov
 	const h = await host(KIRSCH);
 	no(deleteNodePatch(h.data, '/geometry/features/1'), /'hole' is still referenced at \/geometry\/features\/2\/settings\/tools\/0, \/physics\/0\/bcs\/3\/select\/1, \/mesh\/refine\/0\/select\/0/);
 	no(deleteNodePatch(h.data, '/physics/0'), /'solid' is still referenced at .*\/studies\/0\/physics\/0.*\/results\/evaluations\/0\/items\/0\/expr/);
-	no(deleteNodePatch(h.data, '/studies/0'), /no geometry feature/);
+	no(deleteNodePatch(h.data, '/studies/0'), /'std1' is still referenced at \/results\/datasets\/0\/data/);
+	no(deleteNodePatch(h.data, '/provenance'), /no entry of the model/);
 	// a condition: no references; the material: its provenance keys go with it
 	const bc = ok(deleteNodePatch(h.data, '/physics/0/bcs/3'));
 	assert.deepEqual(bc.patch, [{ op: 'remove', path: '/physics/0/bcs/3' }]);

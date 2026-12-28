@@ -12,7 +12,7 @@ import { removeSweepPatch, setSweepPatch, sweepDefOf } from '../state/sweep.ts';
 export function modelEditor(reg: Registry, choose?: (id: string) => void): ModelEditor {
 	return {
 		treeOp: (data, op) => treeOpPatch(data, op, { reg, validate: (d) => validateSpec(d, reg).issues }),
-		addChoices: (data, parent) => modelAddMenu(data, reg, parent).map((m) => ({ type: m.type, ...(m.disabled ? { disabled: m.disabled } : {}) })),
+		addChoices: (data, parent) => modelAddMenu(data, reg, parent).map((m) => ({ type: m.type, ...(m.from ? { from: m.from, to: m.to } : {}), ...(m.disabled ? { disabled: m.disabled } : {}) })),
 		sweepSet: (data, def) => setSweepPatch(data, def),
 		sweepRemove: (data, id) => removeSweepPatch(data, id),
 		sweepGet: (data, id) => sweepDefOf(data, id),

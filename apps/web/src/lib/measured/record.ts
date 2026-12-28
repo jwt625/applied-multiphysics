@@ -273,6 +273,9 @@ export const notBlind = (t: MeasuredTarget): boolean => !t.gated && /^Not blind\
 /** Another set of inputs, shown beside the result and never graded (the note says so). */
 export const isVariation = (t: MeasuredTarget): boolean => /^Not graded: variation\b/.test(t.note ?? '');
 
+/** The computed value is a zero that the model assumes, not a result (the note says so); it has no accuracy. */
+export const isAssumed = (t: MeasuredTarget): boolean => t.simulated === 0 && /\bzero is an assumption\b/.test(t.note ?? '');
+
 /** Label, unit and limit as shown. Percent, dB and ksi are not units of the model files: such values are recorded as plain
  *  numbers with the unit in the label, and are shown with their unit here. A limit is never a bare number. */
 export function shown(t: MeasuredTarget): { label: string; unit: string; limit: string } {

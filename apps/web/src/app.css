@@ -125,6 +125,8 @@ button.on, button.on:hover:not(:disabled), .btn.on { background: var(--active); 
 .tool > button:hover:not(:disabled), .tool > button.on { color: var(--ink); }
 .tool > button.on { color: var(--accent-ink); }
 .tool > button:disabled { opacity: 1; color: color-mix(in srgb, var(--ink-3) 45%, transparent); pointer-events: none; }
+.tool > button.mark { position: relative; }
+.tool > button.mark::after { content: ''; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; background: var(--warn); }
 .tool > button.w { width: auto; padding: 0 8px 0 6px; }
 .tool > button.menu { width: 12px; }
 .tool > button.menu svg { width: 10px; height: 10px; }

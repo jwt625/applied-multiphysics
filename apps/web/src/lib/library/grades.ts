@@ -9,7 +9,7 @@ import { fmt } from '../gfx/ticks.ts';
 import { unitLabel } from '../gfx/units.ts';
 import { countLevels, errorOf, isTemperature, LEVELS, levelOf, totalOf, type Counts, type Level, type Pair } from './accuracy.ts';
 import { comparedOf, kindOf, shownRow, type ComparedRow } from './compared.ts';
-import { isVariation, notBlind, pointsOf, rowsOf, shown, type MeasuredRecord, type MeasuredTarget } from '../measured/record.ts';
+import { isAssumed, isVariation, notBlind, pointsOf, rowsOf, shown, type MeasuredRecord, type MeasuredTarget } from '../measured/record.ts';
 import TEMPERATURES from './temperatures.json' with { type: 'json' };
 
 const BASES = TEMPERATURES as Record<string, { K: number; what: string }>;
@@ -63,9 +63,10 @@ export function gradeRow(sim: string, r: ComparedRow, rows: readonly ComparedRow
 
 // ------------------------------------------------------------------------------------------------- measured records
 const pairOfTarget = (t: MeasuredTarget): Pair => { const v = shown(t); return { simulated: t.simulated, reference: t.measured, unit: v.unit, metric: t.id, series: `${v.label.split(/[,(]/)[0]}`, base: (t.sim && BASES[t.sim]?.K) || null }; };
-/** A measured (or calculated) value of a record with its accuracy; null without two numbers, and for another set of inputs. */
+/** A measured (or calculated) value of a record with its accuracy; null without two numbers, for another set of
+ *  inputs, and for a zero that the model assumes (a place inside a part taken as rigid). */
 export function gradeTarget(t: MeasuredTarget, all: readonly MeasuredTarget[]): Grade | null {
-	if (isVariation(t)) return null;
+	if (isVariation(t) || isAssumed(t)) return null;
 	const p = pairOfTarget(t), ps = all.map(pairOfTarget), error = errorOf(p, ps);
 	if (error === null) return null;
 	const v = shown(t), unc = t.measured_unc !== null ? ` ± ${fmt(t.measured_unc, 2)}` : '';
@@ -87,7 +88,20 @@ export function merge(a: Grades | null, b: Grades | null): Grades | null {
 	if (a.limited !== b.limited) { const [x, y] = a.limited ? [a, b] : [b, a]; return { ...x, info: add(x.info, add(y.counts, y.info)) }; }
 	return { limited: a.limited, counts: add(a.counts, b.counts), info: add(a.info, b.info), max: Math.max(a.max, b.max), worst: [...a.worst, ...b.worst].sort((x, y) => size(y) - size(x)).slice(0, KEEP) };
 }
-export const gradesOfCompared = (sim: string): Grade[] => { const rows = comparedOf(sim)?.rows ?? []; return rows.map((r) => gradeRow(sim, r, rows)).filter((g) => g !== null); };
+/** The same result twice: one computed value against two references, or a transmittance that is 1 - R of the same case. */
+const sameResult = (a: ComparedRow, b: ComparedRow): boolean => a.gated === b.gated && ((a.computed === b.computed && a.unit === b.unit)
+	|| (a.case === b.case && [a.metric, b.metric].sort().join() === 'R,T' && Math.abs(a.reference + b.reference - 1) < 1e-9 && Math.abs(a.computed + b.computed - 1) < 1e-9));
+/** One value per result: of the same result twice, the one further off counts. The table still lists every row. */
+export function gradesOfCompared(sim: string): Grade[] {
+	const rows = comparedOf(sim)?.rows ?? [], kept: { r: ComparedRow; g: Grade }[] = [];
+	for (const r of rows) {
+		const g = gradeRow(sim, r, rows), i = kept.findIndex((k) => sameResult(k.r, r));
+		if (!g) continue;
+		if (i < 0) kept.push({ r, g });
+		else if (size(g) > size(kept[i]!.g)) kept[i] = { r, g };
+	}
+	return kept.map((k) => k.g);
+}
 /** A fresh value of a stored comparison that falls into another level than the stored one: what moved; null if none did.
  *  For the browser smoke and `scripts/compared-models.ts --levels`, after a change of the engine. */
 export function levelMoved(sim: string, x: { case: string; metric: string; reference: number; value: number }): string | null {

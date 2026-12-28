@@ -22,8 +22,10 @@ references:
   form: solver_ref
   gate: false
   provenance:
-    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
-    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids; a second method, matching of slab modes, agrees within
+      0.02 %
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids; a second method, matching of slab modes, agrees within
+      0.02 %
     accessed: '2026-12-27'
     generator: validation/accuracy/build_cases.py
   extract:
@@ -45,8 +47,10 @@ references:
   form: solver_ref
   gate: false
   provenance:
-    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
-    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids; a second method, matching of slab modes, agrees within
+      0.02 %
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids; a second method, matching of slab modes, agrees within
+      0.02 %
     accessed: '2026-12-27'
     generator: validation/accuracy/build_cases.py
   extract:
@@ -68,8 +72,10 @@ references:
   form: solver_ref
   gate: false
   provenance:
-    citation: own calculation with finite differences on a graded grid, extrapolated from three grids
-    locator: own calculation with finite differences on a graded grid, extrapolated from three grids
+    citation: own calculation with finite differences on a graded grid, extrapolated from three grids; a second method, matching of slab modes, agrees within
+      0.02 %
+    locator: own calculation with finite differences on a graded grid, extrapolated from three grids; a second method, matching of slab modes, agrees within
+      0.02 %
     accessed: '2026-12-27'
     generator: validation/accuracy/build_cases.py
   extract:

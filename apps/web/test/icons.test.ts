@@ -93,7 +93,7 @@ test('model tree rows: headings, types, both physics of a coupling, fallback, no
 	assert.deepEqual(I.treeIcons({ kind: 'bc', sub: 'constructor' }), ['physics']);
 	assert.deepEqual(I.treeIcons({ kind: 'result', section: 'evaluations', sub: 'point' }), ['cutpoint']);
 	assert.deepEqual(I.treeIcons({ kind: 'result', section: 'tables', sub: 'table of ev1' }), ['table']);
-	const bare = new Set(['model', 'material', 'meshsize', 'refine', 'provenance', 'assumptions', 'missing']);
+	const bare = new Set(['model', 'param', 'material', 'meshsize', 'refine', 'provenance', 'assumptions', 'missing']);
 	const walk = (ns: ReturnType<typeof buildTree>) => { for (const n of ns) { assert.equal(I.treeIcons(n).length === 0, bare.has(n.kind), `${n.kind} ${n.pointer}`); walk(n.children); } };
 	for (const id of ['tsv-stress-3d', 'si-microheater-to', 'kirsch-plate']) walk(buildTree(spec(id), []));
 });

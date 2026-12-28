@@ -11,17 +11,22 @@
 	import type { MeasuredSummary } from '../../lib/measured/record';
 
 	let { data }: { data: { preload: string[]; measured: Record<string, MeasuredSummary>; studies: Record<string, string[]> } } = $props();
-	let Page = $state.raw<Component<{ simId: string; share?: string; measured?: Record<string, MeasuredSummary>; studies?: Record<string, string[]> }> | null>(null);
+	let Page = $state.raw<Component<{ simId: string; ownId?: string; carried?: string; share?: string; measured?: Record<string, MeasuredSummary>; studies?: Record<string, string[]> }> | null>(null);
 	let failed = $state('');
 	let simId = $state(DEFAULT_SIM);
 	let share = $state('');
+	/** a model of the visitor: kept in this browser, or carried by the link */
+	let ownId = $state(''), carried = $state('');
 	/** model id of the address that no model has */
 	let unknown = $state('');
 
 	onMount(() => {
-		const q = new URLSearchParams(location.search).get('sim');
-		if (q && !SIM_IDS.includes(q)) { unknown = q; return; }
-		if (q) simId = q;
+		const at = new URLSearchParams(location.search), q = at.get('sim');
+		ownId = at.get('own') ?? '';
+		carried = ownId ? '' : (/(?:^#|&)m=([^&]+)/.exec(location.hash)?.[1] ?? '');
+		if (ownId || carried) simId = '';
+		else if (q && !SIM_IDS.includes(q)) { unknown = q; return; }
+		else if (q) simId = q;
 		share = /(?:^#|&)d=([^&]+)/.exec(location.hash)?.[1] ?? '';
 		loadWorkbench().then((p) => (Page = p as never), (e) => (failed = e instanceof Error ? e.message : String(e)));
 	});
@@ -38,12 +43,12 @@
 		</main>
 	</div>
 {:else if Page}
-	<Page {simId} {share} measured={data.measured} studies={data.studies} />
+	<Page {simId} {ownId} {carried} {share} measured={data.measured} studies={data.studies} />
 {:else if failed}
 	<div class="msg">Failed to load the workbench: {failed} <button onclick={() => location.reload()}>Reload</button></div>
 {:else}
 	<div class="shell">
-		<TopBar page="workbench" sim={simId}><span class="tb"></span></TopBar>
+		<TopBar page="workbench" sim={simId || undefined}><span class="tb"></span></TopBar>
 		<div class="main" aria-hidden="true"><div class="p strip"></div><div class="p"><div class="ph">Model Builder</div></div><div class="sp"></div><div class="p"><div class="ph">Settings</div></div><div class="sp"></div><div class="g"><span class="spin"></span></div></div>
 		<div class="sp h"></div>
 		<div class="p bot"></div>
