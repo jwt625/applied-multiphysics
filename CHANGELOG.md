@@ -8,6 +8,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Sloped side walls by angle: in a layer stack, any wall of a part can lean by its own angle, as etched walls do. The sketch gives the outline at the top or at the bottom of the layer.
 - Bands of piezoelectric cells: the band study now also solves a solid and the electric field in and around it together, in 2D and 3D. Large 3D cells need much less time per wavevector than the study of a single one.
 - Two models: a row and a grid of lithium niobate blocks on thin links with sloped walls, each with a frequency range in which no wave travels through the film.
+- Fixed: pictures of the potential of piezoelectric bodies painted the metal, where no potential is solved, in the top colour after Compute with the first study. Seen in the lithium niobate plate cells and transducers.
 
 ## 0.2.13 - 2026-12-28
 

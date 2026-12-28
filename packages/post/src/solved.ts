@@ -26,13 +26,13 @@ const layerHidden = (p: Phys, stress: boolean, use: SolvedUse): boolean => (stre
 
 /**
  * Solved cells per field, from the model. `study` names the study of the solution, whose single physics owns fields
- * without a physics tag. A selection that this mesh does not have gives null: then nothing is known, and all is read.
+ * without a physics tag; none given is the first study, as Compute solves it without a choice. A selection that this mesh does not have gives null: then nothing is known, and all is read.
  */
 export function solvedCells(spec: unknown, mesh: Mesh, study?: string, use: SolvedUse = 'map'): SolvedOf {
   const s = (spec ?? {}) as { physics?: Phys[]; studies?: Array<{ id?: unknown; physics?: unknown; settings?: { study?: unknown } }>; couplings?: Array<{ type?: unknown; from?: unknown; to?: unknown }> };
   const phys = Array.isArray(s.physics) ? s.physics : [];
   // a sweep names the study it repeats
-  const node = (id: unknown) => (Array.isArray(s.studies) ? s.studies : []).find((x) => x?.id === id), first = node(study);
+  const all = Array.isArray(s.studies) ? s.studies : [], node = (id: unknown) => all.find((x) => x?.id === id), first = study === undefined ? all[0] : node(study);
   const st = (node(first?.settings?.study) ?? first)?.physics;
   const inStudy = Array.isArray(st) ? st.map(String) : [];
   const done = new Map<string, SolvedCells | null>();
