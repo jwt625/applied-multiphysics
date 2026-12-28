@@ -123,7 +123,9 @@ const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode)
     const optical: Array<OpticalMode & { f: number; ez: number }> = [];
     const pec = bcSelections(spec, node.to, 'pec');
     let oDof = 0;
-    for (const m of os.azimuthal) {
+    for (const [i, m] of os.azimuthal.entries()) {
+      // a count without a time: the mechanical modes and the coupling follow
+      cO.progress?.('solve', 0, `optical modes, azimuthal order ${i + 1} of ${os.azimuthal.length}`);
       const r = await solveAxisymModes({ mesh: mesh3, m, order, epsR, muR: mu, mask: oMask, pec, nModes: oOpt.nModes, shiftHz: oOpt.shiftHz, signal: cO.signal });
       oDof += r.stats.dof;
       for (const n of (r as { notes?: string[] }).notes ?? []) if (n.startsWith('eigen:') && !notes.includes(`optical m = ${m}: ${n}`)) notes.push(`optical m = ${m}: ${n}`);

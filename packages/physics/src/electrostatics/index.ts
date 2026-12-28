@@ -39,6 +39,7 @@ export interface ElectrostaticsProblem {
   vacuum?: boolean;
   solver?: 'cholesky' | 'amg-pcg';
   spec?: unknown;
+  progress?: RunContext['progress'];
 }
 
 /**
@@ -121,7 +122,8 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
     return u;
   };
   // terminal solves (other terminals, ground and potential boundaries at 0), then the applied-potential case (audit M1)
-  const Vs = Array.from({ length: nt + (pots.length ? 1 : 0) }, (_, i) => solveFor(A.K!, S, i < nt ? i : -1));
+  const nV = nt + (pots.length ? 1 : 0);
+  const Vs = Array.from({ length: nV }, (_, i) => { p.progress?.('solve', i / nV, `voltage ${i + 1} of ${nV}`, { of: nV }); return solveFor(A.K!, S, i < nt ? i : -1); });
   const capMatrix = (K: Float64Array, V: Float64Array[]) => {
     const C = new Float64Array(nt * nt), KV = new Float64Array(n);
     for (let j = 0; j < nt; j++) {
@@ -188,7 +190,7 @@ export function electrostaticsProblemFromContext(ctx: RunContext): Electrostatic
   }
   if (rho) throw new Error('electrostatics: space charge is not implemented in wave 1');
   void cellMask;
-  return { mesh: ctx.mesh, epsR: values.eps_r!, ...(an ? { epsTensor: an.tensor! } : {}), mask, terminals, ground, potentials, vacuum: ctx.mesh.dim === 2 && !ctx.mesh.axisym && terminals.length === 1, spec };
+  return { mesh: ctx.mesh, epsR: values.eps_r!, ...(an ? { epsTensor: an.tensor! } : {}), mask, terminals, ground, potentials, vacuum: ctx.mesh.dim === 2 && !ctx.mesh.axisym && terminals.length === 1, spec, progress: (...a) => ctx.progress?.(...a) };
 }
 
 export const electrostaticsModule: PhysicsModule = {
