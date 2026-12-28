@@ -111,9 +111,9 @@
    "resultView": "default result view of the workbench"
   },
   "anti-reflection-glass-wedges": {
-   "hash": "269bbe94a14ef0bc4bc362ae0e948a7c806758924dd9122717241b2c9518d09b",
+   "hash": "89e03a39e5240bfa8a6e9e29a9b625ba6f089e9cbe0bc00c47b0c2210a1603dc",
    "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
-   "engine": "d448f4411cfe",
+   "engine": "4c3e960ff801",
    "date": "2026-12-27",
    "files": {
     "geom": "anti-reflection-glass-wedges-geom.webp",
@@ -122,7 +122,7 @@
    },
    "status": "solved",
    "cells": 2473,
-   "solveMs": 2502,
+   "solveMs": 3054,
    "resultView": "1D plot reflectance_map (spec)"
   },
   "anti-reflection-quarter-wave-layer": {
@@ -171,9 +171,9 @@
    "resultView": "1D plot of ewg.normE over a capture-only cut line along the long axis (mid-height)"
   },
   "beam-with-blocks-bands": {
-   "hash": "23f8493819854f2bdaf84021363ec1bf55ad2feac3b16f87d12b4446d90fe3b7",
+   "hash": "733b15890b7e866158c089ba8afd56854b0194d589b4d10377b3e70059b57b66",
    "materials": "",
-   "engine": "b41b1ce0866d",
+   "engine": "4c3e960ff801",
    "date": "2026-12-27",
    "files": {
     "geom": "beam-with-blocks-bands-geom.webp",
@@ -182,7 +182,7 @@
    },
    "status": "solved",
    "cells": 1521,
-   "solveMs": 3654,
+   "solveMs": 3496,
    "resultView": "plot shape_1 (first 3D plot group)"
   },
   "bimetal-strip": {
@@ -666,9 +666,9 @@
    "resultView": "default result view of the workbench"
   },
   "egg-in-changing-water": {
-   "hash": "0a1a57c20002b302ed57e49d223555db7b22ac29760196559fbed971fabc723f",
+   "hash": "b292b1a7fea88cb4e2dad3adac75544fcf37ab2f17a9537b01a9dd771294b94e",
    "materials": "241a52359ba6b240550f79d5bbd5177dd789cfb7a8d1f4b3d7824e7a31ce1a2d",
-   "engine": "dcb850188712",
+   "engine": "4c3e960ff801",
    "date": "2026-12-27",
    "files": {
     "geom": "egg-in-changing-water-geom.webp",
@@ -677,7 +677,7 @@
    },
    "status": "solved",
    "cells": 5086,
-   "solveMs": 611,
+   "solveMs": 562,
    "resultView": "default result view of the workbench"
   },
   "flax-laminate-curvature": {

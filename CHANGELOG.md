@@ -10,7 +10,16 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Thin 3D slices: a pair of repeating ends can hold everything uniform between them. All three displacements stay, for 4/3 of the unknowns of a 2D model. The one-way transducer uses it, with its motion along the strips. Loads, supports and electrodes that change through the slice are refused before the run.
 - Every driven run with absorbing layers in a solid checks how far the result depends on them. A note says at which frequencies, and by how much.
 - Stress of a driven solid can be limited to chosen components, which saves memory in 3D.
-- Fixed: a 3D plot of a stress at one moment of a vibration was drawn on the shape of another moment.
+- Fixed: a 3D plot of a stress at one moment of a vibration was drawn on the shape of another moment, also on mirrored and revolved bodies. These now keep the deformation scale that the plot states.
+- Result datasets build on each other: an array, a mirror or a revolution, then cut planes, cut lines, points, plots and evaluations on the whole body.
+- One click for what usually goes together: repeat periodic cells, revolve an axisymmetric section, mirror to the full body. A second click takes it away again.
+- Cut planes through 3D and revolved bodies are drawn, and results say whose values they show where a cut lies on the border of two materials.
+- Copies that would overlap are refused, also where curved bodies overlap by a thin strip. If the mesh is too coarse to tell overlap from touching, a note says so.
+- A revolved model with a region of interest, such as the Helmholtz coil, is framed and coloured there, not at its air box.
+- The bar of a running animation takes one line, also on small screens.
+- 3D models are framed below the toolbar and the animation bar, so that nothing covers them in low windows.
+- Cut planes through strongly curved 3D cells are about nine times faster; a revolved body with a very fine section appears in about 2 s.
+- Three models show it: the field along five glass wedges, a cut beside the axis of an egg, a wave along five beam cells.
 
 ## 0.2.8 - 2026-12-27
 

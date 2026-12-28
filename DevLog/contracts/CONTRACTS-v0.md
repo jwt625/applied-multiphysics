@@ -170,7 +170,7 @@ Authority: `packages/spec/src/results.ts` (zod schema built into the spec schema
 
 ```yaml
 results:
-  datasets:    [ {id, type: solution | cutpoint | cutline | edge | cutplane | revolve | mirror | join, data (join: a, b), ...} ]
+  datasets:    [ {id, type: solution | cutpoint | cutline | edge | cutplane | revolve | mirror | array | join, data (join: a, b), ...} ]
   evaluations: [ {id, data?, steps?, items: [ {id, type: point | global | integral | average | max | min | measure, ...} ]} ]
   tables:      [ {id, from: <evaluation group>, orient?: rows | columns} ]
   plots:       [ {id, type: plot1d | plot2d | plot3d, data?, steps?, items: [...]} ]
@@ -192,10 +192,11 @@ Datasets (shape = dimension of the data / number of coordinates):
 | edge | solution or join of solutions (entities) | line | `select`: `bnd` curves in 2D, `edg` in 3D |
 | cutplane | 3D domain-like | surface in 3D | `point` (3), `normal` (3, dimensionless), `offsets?` (m) |
 | revolve | axisymmetric domain-like | volume in 3D | `start?` (rad, absent = 0), `sweep` (0 < sweep <= 2 pi), `layers` |
-| mirror | dim >= 2 | as the source, no entities | `planes: [{point?, normal}]` (1-3), `parity?: {<physics>.<field>[.<comp>]: [+-1 per plane]}` |
+| mirror | dim >= 2 | as the source, no entities | `planes: [{point?, normal}]` (1-3), `parity?: {<physics>[.<field>[.<comp>]]: [+-1 per plane]}` (a whole physics: its magnitudes stay even) |
+| array | domain-like, not itself an array | as the source, no entities | `copies` (one count per direction), `offsets?` (absent = the periodic pairs), `phase?` |
 | join | two datasets of one shape | as `a` | `a`, `b`, `op: difference` |
 
-"Domain-like" = dimension equal to the number of coordinates (solution, revolve, mirror / join of those). Dataset chains are acyclic.
+"Domain-like" = dimension equal to the number of coordinates (solution, and array, revolve, mirror / join of those). A chain is evaluated by mapping its points to the solved mesh (DevLog-087); a dataset on a `join` has no values yet. Dataset chains are acyclic.
 
 Items and the datasets they accept:
 
@@ -486,3 +487,6 @@ results: {plots: [ {type: plot2d | plot3d, ..., view: <view>} ]}
 - 2026-12-27 14:54 PST, transducer cells, repairs (DevLog/lanes/2026-12-27-transducer-fixes.md): C3: with a `pml` on `elastic`, an electrode on the outer side of a layer and two electrodes of different voltage that run on into the same layer are refused. Readiness builds the coarsest mesh and says no wherever the shape makes the run refuse (layers, periodic pairs, electrodes across a pair). C5: a frequency study with a layer adds a note when the layer does not absorb (more than 1e-3 of the power runs back, or more than 0.2 of the displacement is left at the outer end). `Q_<potential>` at a wavevector refers to the node on the electrode. Notes for a phase in an eigen study and for a 2D section that the crystal does not keep flat. Other results unchanged.
 - 2026-12-27 16:07 PST, transducer slice (DevLog/lanes/2026-12-27-transducer-slice.md): C3: `periodic` of `elastic` takes `uniform: true` (3D, extruded mesh, no wavevector along the pair): nothing varies between the two sides, all nodes on a line between them share their unknowns, 4/3 of the unknowns of the 2D section; frequency studies, and eigen studies with a piezoelectric coupling; refused otherwise. Coupling setting `stress` takes `true` or a list of components. With a `pml` on `elastic`, electrodes on the outer side are allowed when all electrodes have one given potential. C5: the note about an absorbing layer now follows from the derivative of the solution with respect to the strength of the layer (limit 0.02 for the displacement in the body and the power taken in), and from power that runs back (limit 1e-3, as before); the limit on the displacement at the outer end is gone. Timing stage `check`. Other results unchanged.
 - 2026-12-27 16:49 PST, transducer slice: C3: with `uniform: true` every load, support and electrode must be the same at all depths between the two sides, by its facets and values; otherwise the study is not ready and the reason names the condition. Conditions in parts with equal values are fine.
+- 2026-12-27 15:15 PST, datasets that chain (DevLog-087): C10: `array` reads any domain-like dataset without copies; `cutline`, `cutplane`, `cutpoint`, `mirror` and `revolve` read arrays, mirrored and revolved bodies; plots, evaluations and tables on them have values. Integrals run over all copies (complex quantities with their phases) and over the volume of a revolved body. `mirror.parity` may name a whole physics. Drawn on such datasets: `surface`, `volume`, `contour`, `deformation`; other plot items are refused with a sentence. No solver, mesh or stored value changes.
+- 2026-12-27 15:55 PST, result datasets after their audit (DevLog-087): C10: offsets of an `array` that bring two copies to the same place are `degenerate`; `PlaneDataset` gains `notes` and `curved`; `CellMeta` and `DatasetValues` gain optional `notes` (whose values a cut on a border shows); `r` and `phi` on revolved bodies belong to the axis of each copy; unit `Wb` in `@amp/core`.
+- 2026-12-27 17:03 PST, result datasets with the new toolbar (DevLog-087): C10: `DatasetValues` gains `turn` (arrays: largest change of phase per metre between copies, rad/m). `Space` gains `notes` (copies of curved bodies that the mesh cannot tell from overlapping); they reach `DatasetValues.notes`. Overlap found by halving curved cells is refused with the same text as before.

@@ -43,7 +43,7 @@
 	let agentMounted = $state(false);
 	const panes = playPanes();
 	let mainW = $state(0);
-	let topH = $state(24);
+	let headH = $state(24);
 	/** the view keeps 240 px */
 	const maxOf = (k: 'controls' | 'agent') => Math.max(PLAY_MIN[k], (mainW || 1440) - 240 - (k === 'agent' ? (panes.shut.controls ? 24 : PLAY_MIN.controls) : agentOpen ? PLAY_MIN.agent : 0));
 	const agentW = $derived(Math.min(panes.size.agent, maxOf('agent')));
@@ -209,8 +209,8 @@
 		</TopBar>
 		<div class="main" bind:clientWidth={mainW}>
 		<div class="cv">
-			{#if s}<Graphics {s} bind:topH bind:mode bind:step bind:playing {handles} {onhandle} {focus} compact revolve={specId !== simId} rangeDefault={ranges[simId] ?? 'full'} contoursDefault={simId !== 'helmholtz-coil'} fieldLinesDefault autoAnimate mirror={MIRROR[simId] ?? null} band={BAND[simId] ?? null} padTop={72} />{/if}
-			{#if s && mode === 'results'}<HeroHead {s} {step} top={topH + 12} asModel={JSON.stringify(data?.params ?? null) === JSON.stringify(original?.params ?? null)} accNote={solver3d ? 'No mesh error estimate for the 3D Nedelec solve (no nested sequence); the axisymmetric solver has one' : ''} />{/if}
+			{#if s}<Graphics {s} bind:headH bind:mode bind:step bind:playing {handles} {onhandle} {focus} compact revolve={specId !== simId} rangeDefault={ranges[simId] ?? 'full'} contoursDefault={simId !== 'helmholtz-coil'} fieldLinesDefault autoAnimate mirror={MIRROR[simId] ?? null} band={BAND[simId] ?? null} padTop={72} />{/if}
+			{#if s && mode === 'results'}<HeroHead {s} {step} top={headH + 12} asModel={JSON.stringify(data?.params ?? null) === JSON.stringify(original?.params ?? null)} accNote={solver3d ? 'No mesh error estimate for the 3D Nedelec solve (no nested sequence); the axisymmetric solver has one' : ''} />{/if}
 		</div>
 		{#if !panes.shut.controls}<PaneSplitter dir="col" label="Resize Parameters" sign={-1} size={controlsW} min={PLAY_MIN.controls} max={maxOf('controls')} onsize={(px) => panes.set('controls', px, maxOf('controls'))} onreset={() => panes.reset('controls')} onend={panes.save} />{/if}
 		<aside class="pane" class:shut={panes.shut.controls} class:open={sheetOpen} style:--w="{controlsW}px" aria-label="Parameters">
