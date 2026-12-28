@@ -144,7 +144,8 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   // elastic mass density only where a mass matrix is assembled (eigen study, acoustic-structure group; DevLog-031 MT R4b):
   // a stationary single-physics elastic run resolves exactly as before
   const fsi = ((spec as { couplings?: Array<{ type: string; to: string }> }).couplings ?? []).some((c) => c.type === 'acoustic-structure' && ((study as { physics?: string[] }).physics ?? []).includes(c.to));
-  if (types.includes('elastic') && (study.type === 'eigen' || study.type === 'bands' || fsi) && !mctx.props.includes('rho')) mctx.props.push('rho');
+  if (types.includes('elastic') && (study.type === 'eigen' || study.type === 'bands' || study.type === 'frequency' || fsi) && !mctx.props.includes('rho')) mctx.props.push('rho');
+  if (types.includes('elastic') && study.type === 'frequency' && !mctx.optional.includes('loss_factor')) mctx.optional.push('loss_factor');
   // the stiffness tensor of a library crystal, where elasticity is asked to use it (settings.crystals, DevLog-072)
   if (solvedNodes.some((n) => n.type === 'elastic' && (n as { settings?: { crystals?: unknown } }).settings?.crystals !== undefined) && !mctx.optional.includes('C')) mctx.optional.push('C');
   mctx.nodes = solvedNodes;

@@ -104,7 +104,7 @@ test('eigen study at a wavevector equals the path; modes are followed through a 
 
 test('what a periodic solid does not take is refused', async () => {
   const cell = (o: Record<string, unknown>, study: { type: string; settings: Record<string, unknown> } = { type: 'eigen', settings: {} }) => run(cell2d({ layers: [{ d: 1, m: A }], b: 1, h: 0.4, py: false, study, n: 2, ...o } as Parameters<typeof cell2d>[0]));
-  await assert.rejects(cell({}, { type: 'stationary', settings: {} }), /periodic conditions of a solid are used by eigen and bands studies; a stationary study would ignore them/);
+  await assert.rejects(cell({}, { type: 'stationary', settings: {} }), /periodic conditions of a solid are used by eigen, bands and frequency studies; a stationary study would ignore them/);
   await assert.rejects(cell({ bcs: [{ id: 'f', type: 'fixed', select: ['bnd:l0.left'] }] }), /give both sides the same wall conditions/);
   await assert.rejects(cell({ bcs: [] }, { type: 'bands', settings: { kPath: [{ label: 'a', k: [0.1, 0.1] }] } }), /1 periodic direction/);
 });

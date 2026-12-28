@@ -189,3 +189,14 @@ test('copies that overlap are named once there is a mesh; a cut along a border s
   const e = await solveSim('egg-in-changing-water');
   assert.deepEqual(datasetProblems(e.spec, e.run.mesh, e.run.params), []);
 });
+
+test('a mirrored body of a driven solid: shape and stress belong to one moment, also when it moves', () => {
+  const vec = (name: string, k: number) => ({ name, physics: 's', space: 'H1P1', unit: 'm', components: 3, data: Float64Array.of(k, 0, 0) }), sig = (name: string) => ({ name, physics: 's', space: 'DG0', unit: 'Pa', components: 1, data: Float64Array.of(1) });
+  const sol = { fields: [vec('u_re', 1), vec('u_im', 5), sig('sxx_re'), sig('sxx_im')] } as unknown as Parameters<typeof pictureAsk>[0], shape = { kind: 'domain', dim: 3, embed: 3, axisym: false, arrayed: false, revolved: false } as unknown as Parameters<typeof pictureAsk>[3];
+  for (const [part, phase] of [['re', 0], ['im', -Math.PI / 2]] as const) for (const deform of [`s.u_${part}`, null]) {
+    const a = pictureAsk(sol, 0, `s.sxx_${part}`, shape, ['s'], false, deform);
+    assert.equal(a.move!.re.name, 'u_re'); assert.equal(a.move!.im!.name, 'u_im'); assert.equal(a.move!.phase, phase);
+    // the animation starts at the phase 0 of the drawn part
+    assert.ok(Math.abs(Math.sin((a.move!.phase - a.wave!.phase0) / 2)) < 1e-12, `${a.wave!.phase0}`);
+  }
+});

@@ -1,0 +1,122 @@
+# One period of a thin lithium niobate plate with two aluminium strips, driven in two phases (signal and ground), 3D.
+# Geometry, crystal rotation and electrical conditions are the author's own design. The two ends along x repeat; the long
+# edges of the plate are free.
+# Mesh (own runs 2026-12-27): against the finest mesh solved (65130 unknowns) the driven mode is 1.3976 instead of 1.3973 GHz
+# (0.02 %), the other modes up to 2.3 GHz at most 0.5 % high, the admittance at 1 GHz 1.4 % high.
+schema: amp-spec/0
+id: plate-cell-two-phases
+title: Lithium niobate plate cell driven in two phases
+description: One period of a free lithium niobate plate with a signal and a ground strip. Modes, and admittance, shape and stress when driven. The cell is one wavelength long and holds the whole strip pattern, so the wave has k = 0 here (the same as k = pi/pitch for a cell with one strip); the modes at this point are standing waves.
+params:
+  a: {value: 2, unit: um, description: "length of the cell along the wave"}
+  w: {value: 1, unit: um, description: "width of the plate, along the strips"}
+  t_LN: {value: 0.3, unit: um, description: "plate thickness"}
+  w_metal: {value: 0.2, unit: um, description: "strip width"}
+  t_metal: {value: 0.1, unit: um, description: "strip thickness"}
+  h_s: {value: 0.2, unit: um, description: "largest cell"}
+  h_m: {value: 0.05, unit: um, description: "cell size across the strip edges"}
+  h_z: {value: 0.1, unit: um, description: "cell size at the faces of the plate"}
+  eta: {value: 0.005, unit: "1", description: "mechanical loss factor (driven study only)"}
+  Y_1: {value: 1, unit: S, description: "reference of the decibel scale"}
+geometry:
+  dim: 3
+  features:
+    - {id: ln, type: box, settings: {size: [a, w, t_LN], center: [0 um, 0 um, -t_LN/2]}}
+    - {id: strip_1, type: box, settings: {size: [w_metal, w, t_metal], center: ["-0.5*a/2", 0 um, t_metal/2]}}
+    - {id: strip_2, type: box, settings: {size: [w_metal, w, t_metal], center: ["0.5*a/2", 0 um, t_metal/2]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, override: {loss_factor: eta}, select: ['dom:ln']}
+  - {id: Al, ref: materials/aluminum, override: {loss_factor: eta}, select: ['dom:strip_1', 'dom:strip_2']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:ln', 'dom:strip_1', 'dom:strip_2']
+    settings: {model: 3d}
+    bcs:
+      - {id: ends, type: periodic, select: ['bnd:ln.xmin', 'bnd:ln.xmax']}
+  - id: es
+    type: electrostatics
+    select: ['dom:ln']
+    bcs:
+      - {id: gnd, type: ground, select: ['bnd:strip_1.zmin']}
+      - {id: sig, type: terminal, select: ['bnd:strip_2.zmin'], settings: {V: 1 V}}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, 90 deg, 90 deg], stress: true}}
+mesh:
+  size: {hmax: h_s}
+  refine:
+    - {select: ['bnd:strip_1.xmin', 'bnd:strip_1.xmax', 'bnd:strip_2.xmin', 'bnd:strip_2.xmax'], h: h_m}
+    - {select: ['bnd:ln.zmin', 'bnd:ln.zmax'], h: h_z}
+studies:
+  - {id: modes, type: eigen, physics: [solid, es], settings: {nModes: 12, shift: 1.6 GHz}}
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [0.8 GHz, 1 GHz, 1.1 GHz, 1.2 GHz, 1.3 GHz, 1.35 GHz, 1.37 GHz, 1.385 GHz, 1.392 GHz, 1.3976 GHz, 1.403 GHz, 1.41 GHz, 1.43 GHz, 1.46 GHz, 1.5 GHz, 1.6 GHz, 1.8 GHz]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+    - {id: sol_f, type: solution, data: driven}
+  evaluations:
+    - id: ev_Y
+      data: sol_f
+      items:
+        - {id: Y_abs, type: global, expr: solid.Y_sig_abs, unit: uS, label: magnitude of the admittance}
+        - {id: Y_deg, type: global, expr: solid.Y_sig_phase, unit: deg, label: phase of the admittance}
+  tables:
+    - {id: tbl_Y, from: ev_Y}
+  plots:
+    - id: Y_magnitude
+      type: plot1d
+      data: sol_f
+      label: Admittance, magnitude in dB of 1 S
+      items:
+        - {id: Y_abs_line, type: global, expr: "20*log10(solid.Y_sig_abs/Y_1)", unit: "1", label: "|Y| (dB of 1 S)"}
+    - id: Y_phase
+      type: plot1d
+      data: sol_f
+      label: Admittance, phase
+      items:
+        - {id: Y_ph, type: global, expr: solid.Y_sig_phase, unit: deg, label: phase of Y}
+    - id: u_mode
+      type: plot3d
+      data: sol
+      steps: {values: [1.3976], unit: GHz}
+      label: Mode that the strips drive, strips at a given voltage
+      items:
+        - {id: u_mode_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: u_mode_d, type: deformation, expr: solid.u, scale: auto}
+    - id: u_driven
+      type: plot3d
+      data: sol_f
+      steps: {values: [1.3976], unit: GHz}
+      label: Displacement amplitude at resonance, 1 V
+      items:
+        - {id: u_driven_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: u_driven_d, type: deformation, expr: solid.u_im, scale: auto}
+    - id: stress_driven
+      type: plot3d
+      data: sol_f
+      steps: {values: [1.3976], unit: GHz}
+      label: Stress along the cell at resonance, 1 V, at the moment of largest motion
+      items:
+        - {id: sxx_s, type: surface, expr: solid.sxx_im, unit: MPa}
+        - {id: sxx_d, type: deformation, expr: solid.u_im, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.w: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.t_LN: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.w_metal: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.t_metal: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.h_s: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
+    params.h_m: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
+    params.h_z: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
+    params.eta: {basis: user, date: 2026-12-27, note: "example value, not measured: it makes the resonance finite"}
+    params.Y_1: {basis: user, date: 2026-12-27, note: "unit of the decibel scale"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-27, note: "Euler angles 0, 90, 90 degrees: the wave runs along crystal -y, the strips lie along -z, the plate is normal to crystal x"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-27}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-27}
+assumptions:
+  - {text: "The strips are ideal conductors: their lower faces are the electrodes; the field in the air around the plate is left out", paths: [physics.es]}
+  - {text: "Plate and strips are free on all faces but the two that repeat", paths: [physics.solid]}
+  - {text: "The frequencies of the driven study are placed by hand around the resonance", paths: [studies]}
+missing:
+  - {what: "measured loss of the crystal and the strips (eta is an example value)", needed_for: [solution]}
