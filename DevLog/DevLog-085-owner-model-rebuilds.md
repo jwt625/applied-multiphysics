@@ -277,7 +277,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 13:02 PST: levels of the six wave 4 models merged (PR 88). One is further off than 10 %: the shares of power at the slanted end, because of the coarse cells of the published model; finer cells follow.
 - 13:03 PST: release 0.2.18 prepared. It carries the examples that open at their own values (PR 89) and the lithium niobate beam cell (PR 87).
 - 13:14 PST: release 0.2.18 live. The check of all models after it had one failure: the lithium niobate film over 64 frequencies needs more than the 2048 MB allowed for the page.
-- Cause: since 0.2.17 the first Compute opens a saved plot, and the worker that evaluates it received a copy of the whole solution. Repaired in PR 100: the worker gets only the fields that a plot reads (film: 1356 MB, before 2324 to 2537 MB).
+- Cause: since 0.2.17 the first Compute opens a saved plot, and the worker that evaluates it received a copy of the whole solution. Repaired in PR 100: the worker gets only the fields that a plot reads (film: 1356 to 1720 MB over three runs, before 2324 to 2537 MB). The rest is the solve itself.
 - Merged since 0.2.18: levels of the lithium niobate beam cell (PR 92), slices on mirrored bodies and finer cells at the slanted guide end (PR 93), period sweep of the beam cell (PR 94), new levels of the slanted end (PR 95).
 - The six models of the second lane of wave 4 (39, 34, 35, 36, 33, 32) are built and compared; they follow in the next release. Input sheets of wave 5 (targets 41 to 52) are ready.
 - 14:08 PST: release 0.2.19 prepared: the memory repair and what was already merged, nothing else.
