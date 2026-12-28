@@ -3,13 +3,15 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.15 - 2026-12-28
+
+Three new models: two planar microwave filters, one of square pixels and one with rounded outlines, and a lithium niobate plate in water that turns sound into a voltage. New in the solvers: solids in a fluid at given frequencies, and frequency sweeps from a few full solutions. Sketches can take a pattern of pixels.
 
 - New model: a lithium niobate plate of 1 um in water that a sound wave hits; the voltage between its two strips, its motion and the scattered sound from 2.2 to 2.6 GHz.
-- Vibration at given frequencies of a solid in a fluid, with or without the piezoelectric effect, in 2D and 3D: all fields in one solve, a plane sound wave as drive, electrodes that are open or connected, absorbing layers or, in 3D, an open sphere around the fluid, and the power that leaves. Checked against a plate between two half spaces of water, spheres in a sound wave and reciprocity.
 - Two models of a planar microwave filter with two ports, 10 to 30 GHz: a metal pattern of 16 x 16 pixels, and one with rounded outlines. Each has reflection and transmission over frequency and the field at one frequency.
+- Vibration at given frequencies of a solid in a fluid, with or without the piezoelectric effect, in 2D and 3D: all fields in one solve, a plane sound wave as drive, electrodes that are open or connected, absorbing layers or, in 3D, an open sphere around the fluid, and the power that leaves. Checked against a plate between two half spaces of water, spheres in a sound wave and reciprocity.
 - New sketch part "pixels": a pattern drawn as rows of 0 and 1, with a rule for pixels that touch only at a corner: joined through the point, bridged, or cut apart.
-- Frequency sweep of driven 3D waves from a few full solutions (setting "sweep: reduced"): in the two filters 6 to 8 of 41 frequencies are solved, the others are combined from them and checked. For models with lumped ports, walls and simple open faces.
+- Frequency sweep of driven 3D waves from a few full solutions (setting "sweep: reduced"): in the two filters 6 to 8 of 41 frequencies are solved, the others are combined from them and checked. For models with lumped ports, walls and simple open faces. The setting "sweepFields: false" keeps S parameters and powers of a list of frequencies without the fields, which saves memory.
 
 ## 0.2.14 - 2026-12-28
 

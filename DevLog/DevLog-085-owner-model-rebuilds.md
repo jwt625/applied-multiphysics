@@ -65,7 +65,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - [x] Wave 2: fibre with isolating bob (PR 56, live since 0.2.14)
 - [x] P11 filter with pixels and with smoothed outlines (PR 66, merged): built blind, by an agent that has the shapes and no stored result
 - [x] Release 0.2.14 (live 05:42)
-- [ ] Wave 3 as far as time and the 2 GB page limit allow: silicon beam cell done (PR 63, live since 0.2.14); plate in water in its final checks; mirror cell and nanobeam not started; the full millimetre-wave cavity does not fit a page (about 8 GB, estimate)
+- [ ] Wave 3 as far as time and the 2 GB page limit allow: silicon beam cell done (PR 63, live since 0.2.14); plate in water done (PR 67, release 0.2.15); mirror cell and nanobeam not started; the full millimetre-wave cavity does not fit a page (about 8 GB, estimate)
 
 ## Gaps found by reading the code (abf7d38)
 - elastic, electrostatics, currents, heat: a frequency study is accepted and the static result returned without a note (packages/physics/src/elastic/index.ts:593).
@@ -114,6 +114,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 08:33 PST: filters: the published version is B2 (one layer of cells less in the air, because the page took 2194 MB with B); frozen blind, compared again: inside the stated ranges with the setup part added. New setting sweepFields.
 - 08:33 PST: plate in water, frozen blind, compared locally. With the mesh of the original our solver gives the same displacement, scattered power and levels within 0.6 % and 0.06 dB, the size of the voltage within 1.3 %, its phase 3.5 degrees apart: the original carries the incident wave through its coarse water mesh, ours puts the exact wave on the body. The estimate for a fine mesh misses the original outside its stated range in both parts of the voltage, the displacement, the power and one of two levels; its size of the voltage and the other level hold. The mesh of the original is too coarse to decide about that estimate.
 - 09:12 PST: merged PR 66: two microwave filter models (204 models), sketch part for pixel patterns, sweep from a few full solutions. On its head: CI green, suite 1794 tests with 0 failed, interface and Play checks 18 of 18, four driven 3D models in the browser (pages 1672 and 1840 MB for the filters), regression 11 repeated with 0 moved (run by the builder). Next release 0.2.15 with the plate in water.
+- 09:28 PST: merged PR 67: solids in a fluid at given frequencies, model of the lithium niobate plate in water (205 models). The published box model gives an open voltage 1.0 % smaller and 3.2 degrees apart from the frozen ball model at 2.37 GHz. Release 0.2.15 prepared from main bd3c8ac0.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -131,6 +132,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 00:55 PST, 2026-12-28 | 13.6 | 9.4M | 70.2M | 1507M |
 | 02:15 PST, 2026-12-28 | 15.0 | 9.9M | 74.3M | 1646M |
 | 05:18 PST, 2026-12-28 | 18.0 | 10.5M | 81.2M | 1777M |
+| 09:28 PST, 2026-12-28 | 22.2 | 10.8M | 87.0M | 1833M |
 
 Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 
