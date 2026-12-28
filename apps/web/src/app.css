@@ -171,7 +171,7 @@ button.on, button.on:hover:not(:disabled), .btn.on { background: var(--active); 
 	.pane.shut > :not(.phead) { display: none; }
 	.phead.up { position: relative; flex: 1; flex-direction: column; border-bottom: 0; }
 	.phead.up > button { order: -1; margin: 0; }
-	.phead.up > button:not(.hide) { display: none; }
+	.phead.up > button:not(.hide), .phead.up > .folds { display: none; }
 	/* the whole strip opens the panel */
 	.phead.up > .hide::after { content: ''; position: absolute; inset: 0; }
 	.phead.up .nm, .phead.up .nm.alt { display: block; padding: 8px 0; writing-mode: vertical-rl; }
