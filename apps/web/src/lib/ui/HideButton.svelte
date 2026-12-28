@@ -10,6 +10,8 @@
 
 <style>
 	button.hide { width: 24px; height: 23px; padding: 0; border: 0; margin-left: auto; flex: none; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--ink-2); }
+	/* the small buttons of the head stand right beside it */
+	:global(.folds) + button.hide { margin-left: 0; }
 	button.hide:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
 	.at-right :global(svg) { transform: scaleX(-1); }
 	@media (max-width: 760px) { button.hide { display: none; } }

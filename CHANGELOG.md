@@ -3,8 +3,13 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.10 - 2026-12-27
 
+A new examples page with moving pictures of solved models, and models built from scratch in the browser. New physics: driven electromagnetic waves in 3D with ports and far field, and transducers for surface and plate waves on lithium niobate. Long solves now say how much time is left.
+
+- Examples page: a banner with three coupled models, moving pictures of their fields and their main results, and meshes of other models drawn as fine lines behind it. In every other section one model stands large beside the cards, with its numbers and facts. The sections have large icons.
+- Every study has its own Compute button, in the model tree and in its settings. Fixed: a study chosen in the model tree was not the one that Compute solved, and the settings of a study said "solved" when another one was.
+- Model Builder and Settings: one button opens everything, and closes everything once all is open.
 - Time left: a sweep says how long it still takes from its second finished point on, and so does one solve over several frequencies, directions, wavevectors or time steps. It is shown in the Progress tab and beside "computing". A range means that the steps differ much; solves without countable steps show nothing.
 - Driven electromagnetic waves in 3D: frequency study with ports (rectangular, coaxial, computed on the section, lumped), S-parameters also for a stated impedance, losses, absorbing layers, incident plane waves, and the far field with directivity, gain and radar cross section.
 - Three models: a coaxial line and a microstrip pair, each to a WR-10 waveguide, and a half-wave dipole.

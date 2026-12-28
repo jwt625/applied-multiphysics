@@ -3,10 +3,12 @@
 	// One group of the Settings tree: a row that opens and closes it as a whole, and its content behind a thin guide.
 	// Click, Enter or Space toggle; Right opens, Left closes or goes to the group around it; Up and Down go through the
 	// rows; with Alt the groups inside follow.
-	import type { Snippet } from 'svelte';
-	let { title, open, sum = '', tip = '', issues = 0, ontoggle, children }: {
-		title: string; open: boolean; /** at the right while closed */ sum?: string; tip?: string; issues?: number; ontoggle: (open: boolean, deep: boolean) => void; children: Snippet;
+	import { untrack, type Snippet } from 'svelte';
+	let { title, open, sum = '', tip = '', issues = 0, ontoggle, ondraw, children }: {
+		title: string; open: boolean; /** at the right while closed */ sum?: string; tip?: string; issues?: number; ontoggle: (open: boolean, deep: boolean) => void; /** its state while it is on the screen, null when it leaves */ ondraw: (open: boolean | null) => void; children: Snippet;
 	} = $props();
+	$effect(() => { const o = open; untrack(() => ondraw(o)); });
+	$effect(() => { const gone = untrack(() => ondraw); return () => gone(null); });
 	function key(e: KeyboardEvent) {
 		const me = e.currentTarget as HTMLElement, rows = [...(me.closest('.set')?.querySelectorAll<HTMLElement>('.gh') ?? [])], i = rows.indexOf(me);
 		if (e.key === 'ArrowRight') { if (!open) ontoggle(true, e.altKey); }
