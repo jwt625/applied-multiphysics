@@ -7,7 +7,7 @@
 //
 // ID rules (DevLog-004 s.1.1):
 // - primitive F: domain F, boundaries F.<sub> (rect bottom/right/top/left; circle and ellipse edge; polygon e<i>;
-//   arc e0; polyline e<i>), points F.<p> (rect p0..p3; polygon/polyline v<i>).
+//   arc e0; polyline e<i>; pixels edge), points F.<p> (rect p0..p3; polygon/polyline v<i>).
 // - union, intersection and difference name the result domain after the boolean feature (difference of a target with
 //   several domains keeps the target's domain IDs instead); fragment names each face by its origin domains joined with
 //   '&' in construction order; boundaries keep the ID of the feature that created them (L2 DevLog-003 s.5 item 4).
@@ -51,6 +51,7 @@ export type Feature =
   | { id: string; type: 'circle'; c: Vec2; r: number }
   | { id: string; type: 'ellipse'; c: Vec2; rx: number; ry: number; rot?: number }
   | { id: string; type: 'polygon'; points: Vec2[] }
+  | { id: string; type: 'pixels'; rows: string[]; size: Vec2; c: Vec2; corner?: number }
   | { id: string; type: 'arc'; c: Vec2; r: number; a0: number; a1: number }
   | { id: string; type: 'polyline'; points: Vec2[] }
   | { id: string; type: 'union'; inputs: string[] }
@@ -140,6 +141,7 @@ export function primitive(f: Feature): Obj {
         points: P.map((q, i) => ({ id: `${id}.v${i}`, p: q })),
       };
     }
+    case 'pixels': return pixelMap(f);
     case 'arc': {
       if (![f.c[0], f.c[1], f.r, f.a0, f.a1].every(finite) || !(f.r > 0) || f.a0 === f.a1 || Math.abs(f.a1 - f.a0) >= 2 * Math.PI)
         fail(`${id}: arc needs r > 0 and 0 < |a1 - a0| < 2 pi`);
@@ -162,6 +164,45 @@ export function primitive(f: Feature): Obj {
     default:
       return fail(`${(f as Feature).id}: not a primitive`);
   }
+}
+
+/**
+ * Outlines of a 0/1 map of cells: cells that share a side form one region, each a domain of the feature. Where two filled
+ * cells touch only at a corner, corner = 0 keeps the shared point, corner > 0 fills the two empty cells there up to that
+ * distance from the point (both regions become one), corner < 0 takes the same triangles off the two filled cells.
+ */
+function pixelMap(f: Extract<Feature, { type: 'pixels' }>): Obj {
+  const { id, rows, size: [w, h] } = f, ny = rows.length, nx = rows[0]?.length ?? 0, c = f.corner ?? 0;
+  if (!nx || rows.some((r) => r.length !== nx || /[^01]/.test(r))) fail(`${id}: rows must be strings of 0 and 1, all of the same length`);
+  if (![w, h, f.c[0], f.c[1], c].every(finite) || !(w > 0) || !(h > 0)) fail(`${id}: pixels need a finite centre and a cell size > 0`);
+  if (Math.abs(c) >= Math.min(w, h) / 2) fail(`${id}: corner must be shorter than half a cell`);
+  // row 0 is the top one; cell (i, j) counted from the lower left
+  const on = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < nx && j < ny && rows[ny - 1 - j]![i] === '1';
+  const X = (i: number): number => f.c[0] + (i - nx / 2) * w, Y = (j: number): number => f.c[1] + (j - ny / 2) * h;
+  const up = Int32Array.from({ length: nx * ny }, (_, k) => k), find = (a: number): number => { while (up[a] !== a) a = up[a] = up[up[a]!]!; return a; };
+  const join = (i: number, j: number, k: number, l: number): void => { up[find(j * nx + i)] = find(l * nx + k); };
+  /** two filled cells that touch only at grid point (i, j) */
+  const touch = (i: number, j: number): boolean => on(i, j) === on(i - 1, j - 1) && on(i - 1, j) === on(i, j - 1) && on(i, j) !== on(i - 1, j);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (on(i, j)) { if (on(i + 1, j)) join(i, j, i + 1, j); if (on(i, j + 1)) join(i, j, i, j + 1); }
+    if (c > 0 && touch(i, j)) { if (on(i, j)) join(i, j, i - 1, j - 1); else join(i - 1, j, i, j - 1); }
+  }
+  const dom = new Map<number, number>(), edges: EdgeRec[] = [], add = (a: Vec2, b: Vec2, d: number): void => { edges.push(lineRec(a, b, `${id}.edge`, d, -1, 0, edges.length)); };
+  const at = (i: number, j: number, di: number, dj: number, d: number): Vec2 => [X(i) + di * d, Y(j) + dj * d];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (!on(i, j)) continue;
+    const r = find(j * nx + i), d = dom.get(r) ?? dom.size; dom.set(r, d);
+    // sides counter-clockwise: start point, direction, cell beyond
+    for (const [pi, pj, di, dj, ni, nj] of [[i, j, 1, 0, i, j - 1], [i + 1, j, 0, 1, i + 1, j], [i + 1, j + 1, -1, 0, i, j + 1], [i, j + 1, 0, -1, i - 1, j]] as const) {
+      if (on(ni, nj)) continue;
+      const e = Math.abs(c), qi = pi + di, qj = pj + dj, end = touch(qi, qj) && e > 0;
+      add(at(pi, pj, di, dj, touch(pi, pj) ? e : 0), at(qi, qj, di, dj, end ? -e : 0), d);
+      // from the end of this side over to the next one: around the cell (turn left), or across to the cell opposite (turn right)
+      if (end) { const s = c < 0 ? 1 : -1; add(at(qi, qj, di, dj, -e), at(qi, qj, -s * dj, s * di, e), d); }
+    }
+  }
+  if (!edges.length) fail(`${id}: the map has no filled cell`);
+  return { feature: id, curveOnly: false, domains: Array.from(dom, () => ({ id })), edges, points: [] };
 }
 
 // ---------------------------------------------------------------- booleans

@@ -251,3 +251,31 @@ test('two copies of one side of a bend do not cross again just beside its corner
   const L = g.edges.map((e) => Math.hypot(g.vertices[2 * e.v0]! - g.vertices[2 * e.v1]!, g.vertices[2 * e.v0 + 1]! - g.vertices[2 * e.v1 + 1]!));
   assert.ok(Math.min(...L) > 0.0249 * u, `shortest edge ${Math.min(...L)} m`);
 });
+
+test('pixels: regions share sides only; a shared corner is kept, bridged or opened', () => {
+  // two cells touching at one corner, a ring around an empty cell, a pair joined over a side
+  const rows = ['100111', '010101', '000111', '110000'];
+  const build = (corner: number, more: Feature[] = []) => buildGeometry2D({ features: [{ id: 'm', type: 'pixels', rows, size: [2, 1], c: [6, 2], corner }, ...more] });
+  const total = (g: Geometry2D) => domainAreas(g).reduce((a, b) => a + b, 0);
+  const g = build(0);
+  assert.deepEqual(ids(g).domains, ['dom:m#1', 'dom:m#2', 'dom:m#3', 'dom:m#4']);
+  assert.equal(resolveEntityIds(g.entities, 'domains', ['dom:m']).indices.length, 4);
+  assert.deepEqual(Array.from(domainAreas(g)).map((a) => Math.round(1e9 * a) / 1e9).sort((a, b) => a - b), [2, 2, 4, 16]);
+  // the first row is the top one: the lonely cell of row 0 spans x 0..2, y 3..4
+  assert.deepEqual(g.bbox, [0, 0, 12, 4]);
+  assert.equal(new Set(g.edges.flatMap((e) => [e.v0, e.v1])).size, g.vertices.length / 2);
+  // a bridge fills two triangles of the empty cells, a gap takes two off the filled ones
+  const b = build(0.1), c = build(-0.1);
+  assert.equal(b.entities.domains.length, 3); close(total(b), 24 + 0.01, 1e-12);
+  assert.equal(c.entities.domains.length, 4); close(total(c), 24 - 0.01, 1e-12);
+  // the other diagonal
+  const o = (corner: number) => domainAreas(buildGeometry2D({ features: [{ id: 'm', type: 'pixels', rows: ['01', '10'], size: [1, 1], c: [0, 0], corner }] }));
+  assert.deepEqual([o(0).length, o(0.2).length, o(-0.2).length], [2, 1, 2]);
+  close(o(0.2)[0]!, 2.04, 1e-12); close(o(-0.2)[0]!, 0.98, 1e-12);
+  // joined with a strip, and cut out of a plate
+  const u = build(0, [{ id: 's', type: 'rect', x: [-1, 0], y: [3.2, 3.6] }, { id: 'metal', type: 'union', inputs: ['m', 's'] }, { id: 'plate', type: 'rect', x: [-2, 14], y: [-1, 5] }, { id: 'bare', type: 'difference', target: 'plate', tools: ['metal'], keepTools: true }]);
+  assert.equal(resolveEntityIds(u.entities, 'domains', ['dom:metal']).indices.length, 4);
+  close(total(u), 96, 1e-12);
+  assert.throws(() => build(0.5), /half a cell/);
+  assert.throws(() => buildGeometry2D({ features: [{ id: 'm', type: 'pixels', rows: ['10', '1'], size: [1, 1], c: [0, 0] }] }), /same length/);
+});
