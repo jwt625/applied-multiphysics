@@ -32,7 +32,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 6 | Same block with inductor and capacitor | ln-block-two-strips (one more study) | 0.2.0 | yes | being rated | |
 | 7 | Transducers with two and four phases | surface-wave-two-strips, plate-cell-two-phases, plate-cell-four-phases, one-way-surface-wave-transducer, plate-wave-transducer | 0.2.10 | yes | being rated | |
 | 8 | Anti-reflection layer against wedges | anti-reflection-quarter-wave-layer, anti-reflection-glass-wedges | 0.2.0 | yes | being rated | |
-| 9 | Thin nitride guide | thin-nitride-strip-top-oxide, thin-nitride-strip-substrate-leakage | 0.2.1 | yes | being rated | |
+| 9 | Thin nitride guide | thin-nitride-strip-top-oxide, thin-nitride-strip-substrate-leakage | 0.2.1 | first model; the second against the own finite-difference solver | being rated | |
 | 10 | Silicon splitter, both directions | silicon-splitter-both-ways | 0.2.6 | yes | being rated | |
 | 11 | Glass disc with two wires | glass-disc-two-wires | 0.2.6 | yes | being rated | |
 | 12 | Wave machine | wave-machine-arms, wave-machine-meander | 0.2.11 | yes | being rated | |
@@ -167,6 +167,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 10:22 PST: three lanes started for them: first-compute, play-heaters, solver-levels. Each is shown on a local server before the release.
 - 10:24 PST: report of the owner: plate-wave-transducer shows neither a curve nor results while it solves. Cause: driven solids are solved directly at each frequency, without iterations, and a frequency study hands over its results only at the end. Lane frequency-progress started: results point by point, and the residual of the direct solve per frequency.
 - 10:24 PST: owner: when a solve ends, the model tree selects the node of the plot that comes into view. Added to lane first-compute.
+- 10:28 PST: progress table merged (PR 69, no release). Lane solver-levels proposes levels for 34 models; rules per kind were set today, after the numbers were known. Decided: a level comes from the mesh a visitor opens; small reflections are shown for information instead of left out; the hover counts the points per level; a cause is named only where the comparison proves it. A list of 72 more targets is being drawn up from the inventory (owner: 100 in total).
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
