@@ -38,6 +38,18 @@ export function plotUnsolved(data: unknown, plot: string | null | undefined, sol
 /** The open plot read a study that was not solved, and the run of `now` answers for all it reads. */
 export const plotWaited = (data: unknown, plot: string | null | undefined, before: string | null | undefined, now: string | null | undefined): boolean => plotUnsolved(data, plot, before).length > 0 && plotUnsolved(data, plot, now).length === 0;
 
+/** The plot that is open when a run of `now` ends stays: it read a study that was not solved before, or it was opened
+ *  before anything was solved (`before` undefined), and the run answers for all it reads. */
+export const plotStays = (data: unknown, plot: string | null | undefined, before: string | null | undefined, now: string | null | undefined): boolean =>
+	before === undefined ? !!plot && plotUnsolved(data, plot, now).length === 0 : plotWaited(data, plot, before, now);
+
+/** The plot reads only the study of `now`, or the one its sweep runs: not a sweep of which the run is one point. */
+export function plotReads(data: unknown, plot: string | null | undefined, now: string | null | undefined): boolean {
+	const st = arr(isObj(data) ? data.studies : undefined), me = st.find((x) => x.id === now) ?? st[0], inner = isObj(me?.settings) ? me.settings.study : undefined;
+	const own = plotStudies(data, true).find((g) => g.id === plot)?.studies ?? [];
+	return own.length > 0 && own.every((x) => x === me?.id || x === inner);
+}
+
 /** The words the results adapter uses for an expression, for a plot drawn without it. */
 export const notSolvedText = (study: string): string => `study '${study}' is not solved in this session`;
 
