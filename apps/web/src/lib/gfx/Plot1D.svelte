@@ -8,7 +8,7 @@
 	import LinePlot from '../results/LinePlot.svelte';
 	import SweepMap from '../results/SweepMap.svelte';
 	import PatternPlot from '../results/PatternPlot.svelte';
-	import { plot1dData, plotGroup, type Plot1DData } from '../results/plot-data';
+	import { growsLive, liveRun, plot1dData, plotGroup, type Plot1DData } from '../results/plot-data';
 	import { resultsClient, runOf } from '../results/api';
 	import { fmtMs } from './ticks';
 	import SolveStudy from './SolveStudy.svelte';
@@ -20,15 +20,24 @@
 	let out = $state.raw<Plot1DData | null>(null);
 	let err = $state('');
 	let busy = $state(false);
+	/** the curve shown belongs to a run that goes on: its axes follow the steps */
+	let growing = $state(false);
 	let logX = $state(false);
 	let logY = $state(false);
 	let tok = 0;
 	$effect(() => {
 		const gg = g, sp = spec, sol = s.solution, mesh = s.mesh;
-		const sweep = s.sweep;
+		const sweep = s.sweep, live = s.live, params = s.activeParams;
 		void s.activeParams;
 		if (!gg || gg.type !== 'plot1d') { out = null; err = gg ? `${gg.id} is a ${gg.type} group` : `no plot group ${group}`; return; }
 		if (gg.enabled === false) { out = null; err = `${gg.id} is disabled (enabled: false): not computed`; return; }
+		if (live && params && growsLive(sp, group, live, params)) {
+			// over the frequencies that are solved so far; items that need fields come with the solution
+			const t = ++tok, rc = resultsClient(s.post), run = liveRun(sp, live, params, `live:${live.spec}:${live.seq}:${group}`), st = live.solution.steps!;
+			busy = true;
+			plot1dData(rc, sp, gg, run).then((d) => { if (t === tok) { out = { ...d, errors: [], notes: [`${live.done} of ${live.of} ${st.kind === 'freq' ? 'frequencies' : st.name ? `${st.name}s` : 'steps'}`] }; err = ''; growing = true; } }, () => {}).finally(() => { rc.release(run.key); if (t === tok) busy = false; });
+			return;
+		}
 		if (sol && mesh && sol.meshHash !== mesh.hash) { out = null; err = 'results out of date: the geometry or mesh changed since the last solve (Compute)'; return; }
 		if (!sol || !mesh) { out = null; err = 'not computed: Compute runs the registered physics module'; return; }
 		const t = ++tok, t0 = performance.now();
@@ -39,7 +48,7 @@
 				if (!run) { if (t === tok) { out = null; err = 'no solution on the current mesh'; } return; }
 				const d = await plot1dData(resultsClient(s.post), sp, gg, run, sweep);
 				if (t !== tok) return;
-				out = d; err = '';
+				out = d; err = ''; growing = false;
 				onms?.(performance.now() - t0);
 			} catch (e) {
 				if (t === tok) { out = null; err = e instanceof Error ? e.message : String(e); }
@@ -48,8 +57,8 @@
 	});
 	/** a study that the group reads and that is not solved */
 	const needs = $derived(s.solution && out?.errors.length ? (plotUnsolved(spec, group, s.solvedStudy)[0] ?? null) : null);
-	const stale = $derived(!!s.solution && s.staleSolution);
-	const note = $derived(out ? [...out.notes, `${fmtMs(out.ms)}`].join('; ') : '');
+	const stale = $derived(!growing && !!s.solution && s.staleSolution);
+	const note = $derived(out ? [...out.notes, ...(growing ? [] : [`${fmtMs(out.ms)}`])].join('; ') : '');
 </script>
 
 <div class="p1" class:stale>
@@ -58,7 +67,7 @@
 	{:else if out?.pattern}
 		<div class="mp"><PatternPlot table={out.pattern.table} name={out.pattern.name} unit={out.pattern.unit} tip={out.pattern.tip} /></div>
 	{:else if out && out.series.length}
-		<LinePlot series={out.series} xLabel={out.xLabel} yLabel={out.yLabel} bind:logX bind:logY ariaLabel={`1D plot group ${group}`} {note} />
+		<LinePlot series={out.series} xLabel={out.xLabel} yLabel={out.yLabel} bind:logX bind:logY live={growing || s.status === 'solving'} ariaLabel={`1D plot group ${group}`} {note} />
 	{:else}
 		<div class="msg dim">{err || (busy ? 'evaluating...' : out?.errors.length ? '' : 'no enabled items: add a Line Graph, Point Graph, Global or Table Graph (+ on the group)')}</div>
 	{/if}

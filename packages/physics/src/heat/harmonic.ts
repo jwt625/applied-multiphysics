@@ -7,6 +7,7 @@
 // is the stationary solution of the mean values. What would make the problem nonlinear or depend on time otherwise is
 // refused (harmonicReasons before a run, solveHarmonic for problems built in code).
 
+import { endDirect, freqSteps, tellDirect, tellStep } from '../common/step-results.ts';
 import { analyze } from '@amp/core/la/sparse';
 import { makeFactor } from '@amp/core/la/ldlt-select';
 import { classifyString, expressionRefs } from '@amp/spec';
@@ -25,6 +26,8 @@ export interface Sine { amplitude: FieldValue; phase: number }
 
 /** Largest cell, in thermal depths along the gradient of the amplitude, that is accepted without a warning. */
 const MAX_CELL_PER_DEPTH = 1;
+/** Largest residual, relative to the load, that a solve may leave. */
+const LIMIT = 1e-8;
 /** Conditions that a frequency study solves; the first four can carry an amplitude. */
 export const DRIVEN = ['temperature', 'heat-flux', 'heat-source', 'convection'], LINEAR = [...DRIVEN, 'insulation', 'heat-exchange'];
 
@@ -112,6 +115,7 @@ export async function solveHarmonic(p: HeatProblem, freqs: readonly number[], pr
     notes.push('no mean temperature: no temperature or convection condition holds it, so only the amplitudes are given');
   }
 
+  const grid = freqSteps(freqs);
   let resMax = 0, coarse = 0, coarseAt = '', below = false;
   for (const [i, f] of freqs.entries()) {
     checkAbort(p.signal); progress?.('solve', i / freqs.length, `frequency ${i + 1} of ${freqs.length}`, { of: freqs.length });
@@ -126,8 +130,9 @@ export async function solveHarmonic(p: HeatProblem, freqs: readonly number[], pr
       const fac = makeFactor(null, sym);
       timer.time('factor', () => { if (!fac.factor(R.val, Aim).ok) throw new Error(`heat: the system of equations could not be solved at ${f} Hz`); });
       const x = timer.time('solve', () => fac.solveRefined(R.pat, R.val, Aim, br, bi, { maxSteps: 3, tol: 1e-13 }));
-      if (!(x.relResidual <= 1e-8) && br.some((v, j) => v !== 0 || bi[j] !== 0)) throw new Error(`heat: the solution at ${f} Hz is not accurate (relative residual ${x.relResidual.toExponential(1)}). No result is given`);
+      if (!(x.relResidual <= LIMIT) && br.some((v, j) => v !== 0 || bi[j] !== 0)) { tellDirect(grid, i, x.relResidual, LIMIT); throw new Error(`heat: the solution at ${f} Hz is not accurate (relative residual ${x.relResidual.toExponential(1)}). No result is given`); }
       if (Number.isFinite(x.relResidual)) resMax = Math.max(resMax, x.relResidual);
+      tellDirect(grid, i, x.relResidual, LIMIT);
       for (let j = 0; j < nf; j++) { re[R.inv[j]!] = x.re[j]!; im[R.inv[j]!] = x.im[j]!; }
     }
     timer.start('post');
@@ -139,13 +144,15 @@ export async function solveHarmonic(p: HeatProblem, freqs: readonly number[], pr
     if (c.size > 0) scalars[`cellsPerDepth${tag}`] = scalar(1 / c.size, '1');
     if (c.size > coarse) { coarse = c.size; coarseAt = `${m.entities.domains[m.cells.domain[c.cell]!]!.id} at ${f} Hz`; }
     timer.stop('post');
+    tellStep(progress, grid, i, scalars);
   }
+  endDirect();
   if (coarse > MAX_CELL_PER_DEPTH) notes.push(`warning: the mesh does not resolve the decay of the amplitude: ${Number((1 / coarse).toPrecision(2))} cells per thermal depth sqrt(2 k / (rho cp w)) in ${coarseAt}. Refine there (mesh.refine) or lower the frequency`);
   if (below) notes.push('warning: mean minus amplitude falls below 0 K at some places; the stated amplitude is too large for the mean');
   const active = S.active.reduce((s, v) => s + v, 0);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { ...FRESH, physics: 'heat', bcs: p.bcs.map((b) => b.type), freqs: [...freqs], n } }), fields,
-    steps: { kind: 'freq' as const, values: Float64Array.from(freqs), unit: 'Hz' }, scalars,
+    steps: grid, scalars,
     stats: { ...FRESH, dof: active - S.fixedNodes.length, nnz: R.pat.nnz, solver: 'complex LDL^T', residual: resMax }, timer,
   });
   attachMesh(sol, m);

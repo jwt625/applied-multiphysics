@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	// Ported from eo-modulator-atlas/app/src/lib/sim/LinePlot.svelte at 0546007 (GPL-3.0-or-later). Changes: CSV / PNG
 	// export removed (no export of any kind, DevLog-023 s.5.1); the EO ticks helpers inlined below (linearTicks,
-	// logTicks, tickLabel from app/src/lib/sim/ticks.ts at 0546007); fills its container (width and height from a
+	// tickLabel from app/src/lib/sim/ticks.ts at 0546007); fills its container (width and height from a
 	// ResizeObserver) instead of a fixed height; crosshair (vertical and horizontal) with a marker on each series at the
 	// hovered sample; series titles and units in the legend tooltips; a pen break at every non-finite value (pieces of
 	// discontinuous expressions and separate chains are separated by NaN); `bindable` log toggles kept; theme hook dropped
@@ -22,6 +22,8 @@
 		dash?: boolean;
 		/** not in the legend and the readout (a tolerance line that belongs to a curve) */
 		quiet?: boolean;
+		/** a threshold: a line where the axis holds it, else an arrow at the edge it lies behind */
+		limit?: boolean;
 		/** the legend keeps room for it without showing it */
 		unseen?: boolean;
 		/** points as crosses */
@@ -53,22 +55,6 @@
 		for (let k = start; k <= end; k++) out.push(Math.abs(k * step) < step * 1e-9 ? 0 : Number((k * step).toPrecision(12)));
 		return out;
 	}
-	/** Decade ticks (and 2, 5 subdivisions when the range spans few decades) for a positive range. */
-	export function logTicks(min: number, max: number): number[] {
-		if (!(min > 0) || !(max > 0)) return [];
-		if (min > max) [min, max] = [max, min];
-		const d0 = Math.floor(Math.log10(min)), d1 = Math.ceil(Math.log10(max));
-		const span = d1 - d0;
-		const mult = span <= 2 ? [1, 2, 5] : [1];
-		const stride = span > 10 ? Math.ceil(span / 8) : 1;
-		const out: number[] = [];
-		for (let d = d0; d <= d1; d += stride)
-			for (const m of mult) {
-				const v = m * Math.pow(10, d);
-				if (v >= min * (1 - 1e-9) && v <= max * (1 + 1e-9)) out.push(v);
-			}
-		return out;
-	}
 	/** Tick label with no trailing zeros; exponent form outside [1e-3, 1e5). */
 	export function tickLabel(v: number): string {
 		if (v === 0) return '0';
@@ -95,6 +81,7 @@
 	import { onMount } from 'svelte';
 	import { keepOpen } from '../ui/popover.ts';
 	import { FRESH } from '@amp/spec/fresh';
+	import { axisTicks } from './plot-zoom.ts';
 
 	interface Props {
 		series: Series[];
@@ -122,8 +109,10 @@
 		intX?: boolean;
 		/** y label in the legend row instead of along the axis, for plots too low for it */
 		yTop?: boolean;
+		/** points come in: the axes go to their new range in a short move */
+		live?: boolean;
 	}
-	let { series, xLabel, yLabel, logX = $bindable(false), logY = $bindable(false), ariaLabel, toggles = true, y2Label = '', note = '', legend = false, xMarks = [], xTicks, range, empty = 'No data', intX = false, yTop = false }: Props = $props();
+	let { series, xLabel, yLabel, logX = $bindable(false), logY = $bindable(false), ariaLabel, toggles = true, y2Label = '', note = '', legend = false, xMarks = [], xTicks, range, empty = 'No data', intX = false, yTop = false, live = false }: Props = $props();
 	const hasY2 = $derived(series.some((s) => s.y2));
 
 	let wrap: HTMLDivElement;
@@ -147,15 +136,16 @@
 	function extent() {
 		let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
 		const add = (x: number, y: number, right = false) => {
-			if (!okX(x) || !okY(y)) return;
+			if (!okX(x)) return;
+			if (!okY(y)) return;
 			x0 = Math.min(x0, tx(x)); x1 = Math.max(x1, tx(x));
 			if (right) { z0 = Math.min(z0, ty(y)); z1 = Math.max(z1, ty(y)); }
 			else { y0 = Math.min(y0, ty(y)); y1 = Math.max(y1, ty(y)); }
 		};
-		for (const s of series) for (let i = 0; i < s.x.length; i++) add(s.x[i]!, s.y[i]!, !!s.y2);
+		for (const s of series) if (!s.limit) for (let i = 0; i < s.x.length; i++) add(s.x[i]!, s.y[i]!, !!s.y2);
 		if (!Number.isFinite(x0)) return null;
 		// a little more than the range, so that a point on its end is drawn whole
-		const room = range ? (ty(range.y[1]) - ty(range.y[0])) * 0.012 : 0;
+		const room = range ? (ty(range.y[1]) - ty(range.y[0])) * 0.05 : 0;
 		if (range) return { ...FRESH, x0: tx(range.x[0]), x1: tx(range.x[1]), y0: ty(range.y[0]) - room, y1: ty(range.y[1]) + room, z0: Number.isFinite(z0) ? z0 : 0, z1: Number.isFinite(z1) ? z1 : 1 };
 		const pad = (a: number, b: number) => (a === b ? [a - (Math.abs(a) || 1) * 0.05, b + (Math.abs(b) || 1) * 0.05] : [a - (b - a) * 0.04, b + (b - a) * 0.04]);
 		if (!Number.isFinite(y0)) { y0 = 0; y1 = 1; }
@@ -165,6 +155,35 @@
 		[z0, z1] = pad(z0, z1) as [number, number];
 		return { ...FRESH, x0, x1, y0, y1, z0, z1 };
 	}
+
+	/** thresholds outside of y0 to y1 (drawing units), lowest and highest */
+	function far(y0: number, y1: number) {
+		const out = { above: [] as number[], below: [] as number[] };
+		for (const s of series) if (s.limit) for (let i = 0; i < s.y.length; i++) { const v = s.y[i]!; if (okY(v)) { if (ty(v) > y1) out.above.push(v); else if (ty(v) < y0) out.below.push(v); } }
+		const text = (v: number[]) => { const a = Math.min(...v), b = Math.max(...v); return !v.length ? '' : a === b ? `threshold ${tickLabel(a)}` : `thresholds ${tickLabel(a)} to ${tickLabel(b)}`; };
+		return { above: text(out.above), below: text(out.below) };
+	}
+	type Box = NonNullable<ReturnType<typeof extent>>;
+	/** the move of the axes: from the range on the screen to that of the data */
+	const MOVE_MS = 200;
+	let shown: Box | null = null, start: Box | null = null, goal: Box | null = null, since = 0, axes = '';
+	const still = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+	const ENDS = ['x0', 'x1', 'y0', 'y1', 'z0', 'z1'] as const;
+	/** the range to draw now; `to` is where it goes */
+	function moving(to: Box, key: string): Box {
+		const now = performance.now();
+		if (!live || still?.matches || !shown || key !== axes || !canvas.offsetWidth) { start = null; }
+		else if (!goal || ENDS.some((k) => goal![k] !== to[k])) { start = shown; since = now; }
+		axes = key; goal = to;
+		const t = start ? Math.min(1, (now - since) / MOVE_MS) : 1;
+		if (!start || t >= 1) { start = null; return (shown = to); }
+		const f = 1 - (1 - t) ** 3, at = { ...to };
+		for (const k of ENDS) at[k] = start[k] + (to[k] - start[k]) * f;
+		plan();
+		return (shown = at);
+	}
+	/** room for the tick labels: it only grows while the same axis is drawn */
+	let room = { left: 58, of: '' };
 
 	function css(name: string) {
 		return getComputedStyle(wrap).getPropertyValue(name).trim() || token(name);
@@ -181,12 +200,23 @@
 		ctx.clearRect(0, 0, W, H);
 		const ink = css('--ink-2'), ink3 = css('--ink-3'), grid = css('--hover'), line = css('--line');
 		ctx.font = '10px system-ui, sans-serif';
-		const e = extent();
+		const to = extent();
 		const right = hasY2 ? 58 : 10, top = 8, bottom = 32, h = Math.max(10, H - top - bottom);
-		const yt = !e ? [] : logY ? logTicks(10 ** e.y0, 10 ** e.y1) : linearTicks(e.y0, e.y1, Math.max(2, Math.floor(h / 40)));
-		const yl = tickLabels(yt);
+		// the text of an arrow keeps clear of the curves
+		let out = to ? far(to.y0, to.y1) : { above: '', below: '' };
+		const free = to ? (18 * (to.y1 - to.y0)) / Math.max(40, h - 36) : 0;
+		if (to && out.above) to.y1 += free;
+		if (to && out.below) to.y0 -= free;
+		if (to && free) out = far(to.y0, to.y1);
+		const e = to && moving(to, [xLabel, yLabel, logX, logY].join('|'));
+		canvas.dataset.x = to ? `${to.x0} ${to.x1}` : '';
+		// ticks of the range the axes go to
+		const yn = Math.max(2, Math.floor(h / 40)), yLog = to && logY ? axisTicks([to.y0, to.y1], true, yn) : [], thin = Math.ceil((yLog.length * 13) / h);
+		const yShown = yLog.filter((_, i) => i % thin === 0), yt = !to ? [] : logY ? yShown.map((t) => t.v) : linearTicks(to.y0, to.y1, yn);
+		const yl = logY ? yShown.map((t) => t.text) : tickLabels(yt);
 		// wider only for labels with many digits
-		const left = Math.max(58, ...yl.filter((l) => l.length > 8).map((l) => Math.ceil(ctx.measureText(l).width) + (yTop ? 8 : 22)));
+		if (room.of !== yLabel) room = { ...FRESH, left: 58, of: yLabel };
+		const left = room.left = Math.max(room.left, ...yl.filter((l) => l.length > 8).map((l) => Math.ceil(ctx.measureText(l).width) + (yTop ? 8 : 22)));
 		const w = Math.max(10, W - left - right);
 		ctx.fillStyle = ink3;
 		ctx.textAlign = 'center';
@@ -205,8 +235,8 @@
 		}
 		ctx.strokeStyle = line;
 		ctx.strokeRect(left + 0.5, top + 0.5, w, h);
-		if (!e) {
-			frame = null;
+		if (!e || !to) {
+			frame = null; shown = goal = null;
 			read();
 			ctx.fillText(empty, left + w / 2, top + h / 2);
 			return;
@@ -216,10 +246,11 @@
 		const X = (v: number) => left + ((v - e.x0) / (e.x1 - e.x0)) * w;
 		const Y = (v: number) => top + h - ((v - e.y0) / (e.y1 - e.y0)) * h;
 		const Z = (v: number) => top + h - ((v - e.z0) / (e.z1 - e.z0)) * h;
-		const xt = xTicks ? xTicks.map((t) => t.x).filter(okX) : logX ? logTicks(10 ** e.x0, 10 ** e.x1) : linearTicks(e.x0, e.x1, Math.max(2, Math.floor(w / 70))).filter((t) => !intX || Number.isInteger(t));
+		const xt = xTicks ? xTicks.map((t) => t.x).filter(okX) : logX ? axisTicks([to.x0, to.x1], true, Math.max(2, Math.floor(w / 70))).map((t) => t.v) : linearTicks(to.x0, to.x1, Math.max(2, Math.floor(w / 70))).filter((t) => !intX || Number.isInteger(t));
 		ctx.lineWidth = 1;
 		for (const t of xt) {
 			const px = Math.round(X(tx(t))) + 0.5;
+			if (px < left - 1 || px > left + w + 1) continue;
 			ctx.strokeStyle = grid;
 			ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, top + h); ctx.stroke();
 			ctx.fillStyle = ink;
@@ -240,6 +271,7 @@
 		ctx.textAlign = 'right';
 		for (const [i, t] of yt.entries()) {
 			const py = Math.round(Y(ty(t))) + 0.5;
+			if (py < top - 1 || py > top + h + 1) continue;
 			ctx.strokeStyle = grid;
 			ctx.beginPath(); ctx.moveTo(left, py); ctx.lineTo(left + w, py); ctx.stroke();
 			ctx.fillStyle = ink;
@@ -247,9 +279,10 @@
 		}
 		if (hasY2) {
 			ctx.textAlign = 'left';
-			const zt = logY ? logTicks(10 ** e.z0, 10 ** e.z1) : linearTicks(e.z0, e.z1, Math.max(2, Math.floor(h / 40)));
+			const zt = logY ? axisTicks([to.z0, to.z1], true, yn).map((t) => t.v) : linearTicks(to.z0, to.z1, Math.max(2, Math.floor(h / 40)));
 			for (const t of zt) {
 				const py = Math.round(Z(ty(t))) + 0.5;
+				if (py < top - 1 || py > top + h + 1) continue;
 				ctx.strokeStyle = line;
 				ctx.beginPath(); ctx.moveTo(left + w, py); ctx.lineTo(left + w + 4, py); ctx.stroke();
 				ctx.fillStyle = ink;
@@ -295,6 +328,16 @@
 			}
 		});
 		ctx.restore();
+		// a threshold far from the values: an arrow at the edge it lies behind
+		for (const [text, tip, from] of [[out.above, top + 3, top + 13], [out.below, top + h - 3, top + h - 13]] as const) {
+			if (!text) continue;
+			const ax = left + 11, dir = Math.sign(from - tip);
+			ctx.strokeStyle = ctx.fillStyle = ink;
+			ctx.lineWidth = 1.5;
+			ctx.beginPath(); ctx.moveTo(ax, from); ctx.lineTo(ax, tip); ctx.moveTo(ax - 3.5, tip + 4 * dir); ctx.lineTo(ax, tip); ctx.lineTo(ax + 3.5, tip + 4 * dir); ctx.stroke();
+			ctx.textAlign = 'left';
+			ctx.fillText(text, ax + 8, (tip + from) / 2 + 3.5);
+		}
 		if (hover) {
 			ctx.strokeStyle = ink3;
 			ctx.setLineDash([3, 3]);
@@ -360,7 +403,7 @@
 	let due = 0;
 	function plan() { if (!due) due = requestAnimationFrame(() => { due = 0; draw(); }); }
 	$effect(() => {
-		void [series, logX, logY, width, height, xLabel, yLabel, y2Label, xMarks, xTicks, range, empty];
+		void [series, logX, logY, width, height, xLabel, yLabel, y2Label, xMarks, xTicks, range, empty, live];
 		plan();
 	});
 </script>
