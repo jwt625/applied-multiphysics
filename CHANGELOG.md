@@ -7,6 +7,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - Piezoelectric solids: sides of a cell that repeat, with a wavevector; absorbing layers; terminals with a phase; stress of a driven solid.
 - Four models on lithium niobate: a surface wave cell with two strips, plate wave cells with two and four phases, and a transducer that sends surface waves one way.
+- A transducer for plate waves: sixteen strips on a narrow lithium niobate plate, in 3D, send a wave to one side. Animate shows it run.
 - Thin 3D slices: a pair of repeating ends can hold everything uniform between them. All three displacements stay, for 4/3 of the unknowns of a 2D model. The one-way transducer uses it, with its motion along the strips. Loads, supports and electrodes that change through the slice are refused before the run.
 - Every driven run with absorbing layers in a solid checks how far the result depends on them. A note says at which frequencies, and by how much.
 - Stress of a driven solid can be limited to chosen components, which saves memory in 3D.
