@@ -13,8 +13,11 @@ test('ends of a guide: absorbing boundary and matched layer', async () => {
   // TE10 meets the wall of admittance j k at an angle: reflection (b - k) / (b + k)
   const r = c.mul([(b - k) / (b + k), 0], c.exp([0, -2 * b * 2e-3]));
   assert.ok(c.abs(c.sub(S(s, 'S11'), r)) < 5e-4 && Math.abs(s.v('P_open') - (1 - c.abs(r) ** 2)) < 5e-4);
-  const s2 = await runSpec(stackSpec({ features: [rect('g', [0, 2.54], [0, 0.4])], layers: [['a', 1.5, ['g']], ['p', 1.5, ['g']]], hmax: 0.4, f, bcs: [{ id: 'w', type: 'pec', select: ['left', 'right', 'top', 'bottom'].flatMap((e) => [`bnd:g.${e}.a`, `bnd:g.${e}.p`]) }, { id: 'p1', type: 'port', select: ['bnd:g.a.bottom'], settings: {} }, { id: 'o', type: 'pml', select: ['dom:g.p'], settings: {} }] }));
-  assert.ok(s2.v('S11_abs') < 1e-3 && Math.abs(s2.v('P_open') - 1) < 1e-3);
+  const guide = stackSpec({ features: [rect('g', [0, 2.54], [0, 0.4])], layers: [['a', 1.5, ['g']], ['p', 1.5, ['g']]], hmax: 0.4, f, bcs: [{ id: 'w', type: 'pec', select: ['left', 'right', 'top', 'bottom'].flatMap((e) => [`bnd:g.${e}.a`, `bnd:g.${e}.p`]) }, { id: 'p1', type: 'port', select: ['bnd:g.a.bottom'], settings: {} }, { id: 'o', type: 'pml', select: ['dom:g.p'], settings: {} }] });
+  const s2 = await runSpec(guide), said = (s: { notes?: string[] }) => (s.notes ?? []).some((n) => n.includes('only one cell thick'));
+  assert.ok(s2.v('S11_abs') < 1e-3 && Math.abs(s2.v('P_open') - 1) < 1e-3 && !said(s2 as never), `${s2.v('S11_abs')}`);
+  const thin = structuredClone(guide) as typeof guide; (thin.geometry as never as { features: Array<{ settings: { layers: Array<{ nz?: number }> } }> }).features.at(-1)!.settings.layers[1]!.nz = 1;
+  assert.ok(said((await runSpec(thin)) as never));
 });
 
 /** Input impedance of a tube of radius a and length L driven by a uniform field over a gap g in its middle: electric field integral equation with the exact ring kernel, rooftop functions, Galerkin. Returns Z and the directivity broadside. */

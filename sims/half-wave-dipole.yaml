@@ -38,6 +38,8 @@ mesh: {size: {hmax: 15 mm, grading: 0.6}, refine: [{select: ["bnd:arm.right"], h
 studies:
   - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
   - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 2.6 GHz, stop: 3.6 GHz, n: 21}}]}}
+views:
+  mesh: {elements: {where: "x < 45[mm] && z < 45[mm]", of: ["dom:space.turn"]}, color: quality}
 results:
   datasets:
     - {id: sol_s, type: solution, data: s}
@@ -100,4 +102,5 @@ provenance:
 assumptions:
   - {text: "The wire is a perfect conductor with flat ends; the feed is an even field across the gap", paths: [physics.em.bcs]}
   - {text: "One eighth is solved: a quarter of the turn of the upper arm. The port of this part has twice the impedance of the whole antenna, so its 100 ohm stand for a 50 ohm line", paths: [physics.em.bcs]}
+  - {text: "Mesh error at 3 GHz: smaller cells at the wire change the input impedance by 0.4 ohm (resistance) and 0.7 ohm (reactance), smaller cells in the open space by 0.2 ohm, a larger open space by 0.3 and 0.6 ohm, a thicker absorbing layer by 0.2 ohm; together about 1 ohm in the resistance of 78.8 ohm and 1.5 ohm in the reactance of 8.5 ohm. The directivity changes by less than 0.001 of 1.640", paths: [mesh]}
 missing: []

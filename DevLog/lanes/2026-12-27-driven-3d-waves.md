@@ -50,3 +50,29 @@ Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E .
   - S for a stated impedance: converted from the waves of the line with its own impedance V^2 / (2 P) at each frequency. This is exact for lossy and dispersive lines; ending the port with the stated impedance would excite other modes at a face that is not the end of the real line. Coaxial line with eps 2.2 and loss tangent 0.1 at 50 ohm against line theory: below 1e-3 in S11 and S21. Boxed microstrip (eps 9.8) at 0.05 GHz: 47.8, 48.0, 48.2 ohm with finer cells, static finite differences 48.0 on their finest grid and 48.5 extrapolated.
   - Matched layer around a vertical cylinder: a short dipole has the radiation resistance of the box layer within 0.2 %, directivity 1.51 in both.
   - Said before or instead of a run: library materials without a permittivity at the frequency, cells far below the wavelength (phase error 0.4 at k h = 7e-7), lumped ports that end in the air, fillings below zero.
+
+## Proposal: one map of the nodes of a layer stack (horn, car body, ball). Not built, waits for an answer
+Need: walls that are neither vertical nor horizontal. A horn opens along its axis, a car body is made of tilted flat plates, a ball around an antenna saves cells against a box.
+
+What it is: the stack is meshed as now, then its nodes are moved. New setting of `extrude`, with an entry for each level z between two layers that needs one:
+
+    map:
+      - {at: roof, x: [[-3, -3], [-1.2, -0.4], [1.0, 0.3], [3, 3]], y: [[-1, -0.8], [1, 0.8]], z: 0}
+
+- `x`, `y`: pairs [drawn position, position at this level], linear in between, unchanged beyond the ends. Within a layer the positions run linearly from the level below to the one above. A vertical wall drawn at x = 1.0 so becomes a plate that leans to 0.3 at the roof; all names of domains and faces stay.
+- Horn: pairs [-a/2, -A/2], [a/2, A/2] at the mouth. Straight sides are exact. Pyramids and tapered guides come with it.
+- Car: body as three or four layers (sill, belt line, roof), hood, windscreen and tail as leaning plates; the air around it follows because the pairs end at the outer box, whose ends stay fixed.
+- `z`: optional shift of the level, linear in x by pairs in the same form: a roof with a ridge (folded plate).
+
+Rules, each checked with a sentence that names the layer:
+- the pairs must rise (no folding), and every moved cell must keep a positive volume and its smallest angle above the present limit;
+- a wall is flat only if its two ends move by straight lines: plates that would twist are named;
+- kinks of the map (the drawn positions of the pairs) must lie on sketch lines, otherwise cells cross them: named, not repaired;
+- periodic sides, ports and matched layers must lie where nothing moves (ports may be scaled, not leaned).
+Meshes of models without `map` do not change: the step is skipped.
+
+Ball: I propose not to build it. Turning the outside of a cylinder into a sphere flattens the cells along its rim (90 degrees between wall and lid become 180), so it needs its own cell pattern there. The matched layer around a vertical cylinder, added with the audit fixes, already saves 21 % of the region of a box; a ball would save another third of the cylinder. If it is needed later, the outer shell should be meshed as its own part.
+
+Not covered: undercuts, curved leaning walls (they become facets between levels; more levels approximate them), parts that touch along a line only.
+
+Work: map and checks about 150 lines in the stack mesher, one setting, tests (volume of a pyramid and a leaning prism exact, cavity frequency of a tapered guide against a fine reference, plate area and names of a car shape, unchanged bytes without `map`). Two questions: is `x` / `y` / `z` by pairs enough for the car you have in mind, and may the ball be left out?

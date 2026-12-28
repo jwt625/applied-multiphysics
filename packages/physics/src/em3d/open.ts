@@ -58,6 +58,24 @@ export function layerGeometry(mesh: Mesh, s: DrivenSolver, L: LayerSpec): LayerG
   return { shape: 'sphere', inner: [a], outer: [b] };
 }
 
+/** True when some cell of the layer reaches from its inner to its outer side: too coarse for the damped wave, part of it comes back. */
+export function oneCellThick(mesh: Mesh, s: DrivenSolver, L: LayerSpec, G: LayerGeometry): boolean {
+  const c = L.center, nd = mesh.nodes, W = G.outer.map((v, i) => Math.abs(v - G.inner[i]!));
+  // depth into the layer, as a part of its thickness, per side
+  const depth = (n: number): number[] => {
+    const x = [nd[3 * n]!, nd[3 * n + 1]!, nd[3 * n + 2]!], z = x[2]!, r = Math.hypot(x[0]! - c[0], x[1]! - c[1]);
+    if (G.shape === 'sphere') return [(Math.hypot(r, z - c[2]) - G.inner[0]!) / W[0]!];
+    if (G.shape === 'cylinder') return [(r - G.inner[0]!) / W[0]!, (G.inner[1]! - z) / W[1]!, (z - G.inner[2]!) / W[2]!];
+    return x.flatMap((v, d) => [(G.inner[2 * d]! - v) / W[2 * d]!, (v - G.inner[2 * d + 1]!) / W[2 * d + 1]!]);
+  };
+  for (let t = 0; t < s.hm.nTets; t++) if (s.mask[t] && L.cell[t]) {
+    const d = [0, 1, 2, 3].map((i) => depth(s.hm.tets[4 * t + i]!));
+    // a side without a layer has thickness 0 and gives no number
+    if (d[0]!.some((_, k) => { const v = d.map((q) => q[k]!); return v.every(Number.isFinite) && Math.max(...v) - Math.max(0, Math.min(...v)) > 0.9; })) return true;
+  }
+  return false;
+}
+
 /** Stretching tensors per layer cell; k: smallest wavenumber of the media in the layer. One stretching for all of them: with one per medium the surface between two media would reflect. */
 export function layerTensors(L: LayerSpec, G: LayerGeometry, k: number): Layer {
   const lnR = Math.log(L.R0), p = L.order;

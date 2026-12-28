@@ -26,26 +26,37 @@ geometry:
       settings:
         z0: "-b"
         layers:
-          - {id: under, thickness: "b - l_p", sketch: [air], nz: 3}
-          - {id: beside, thickness: l_p, sketch: [air], nz: 3}
-          - {id: coax, thickness: l_c, sketch: [line], nz: 3}
+          - {id: floor, thickness: "b - l_p - 0.12[mm]", sketch: [air], nz: 2}
+          - {id: tip_b, thickness: 0.09 mm, sketch: [air], nz: 1}
+          - {id: tip_a, thickness: 0.03 mm, sketch: [air], nz: 1}
+          - {id: end_a, thickness: 0.03 mm, sketch: [air], nz: 1}
+          - {id: end_b, thickness: 0.09 mm, sketch: [air], nz: 1}
+          - {id: shaft, thickness: "l_p - 0.24[mm]", sketch: [air], nz: 2}
+          - {id: mouth_b, thickness: 0.09 mm, sketch: [air], nz: 1}
+          - {id: mouth_a, thickness: 0.03 mm, sketch: [air], nz: 1}
+          - {id: neck_a, thickness: 0.03 mm, sketch: [line], nz: 1}
+          - {id: neck_b, thickness: 0.09 mm, sketch: [line], nz: 1}
+          - {id: coax, thickness: "l_c - 0.12[mm]", sketch: [line], nz: 2}
 materials:
   - {id: vacuum, select: ["dom:st"], override: {eps_r: {value: 1, unit: "1"}}}
 physics:
   - id: em
     type: emw
-    select: ["dom:air.under", "dom:ring.under", "dom:pin.under", "dom:air.beside", "dom:ring.beside", "dom:line.coax"]
+    select: ["dom:air.floor", "dom:ring.floor", "dom:pin.floor", "dom:air.tip_b", "dom:ring.tip_b", "dom:pin.tip_b", "dom:air.tip_a", "dom:ring.tip_a", "dom:pin.tip_a", "dom:air.end_a", "dom:ring.end_a", "dom:air.end_b", "dom:ring.end_b", "dom:air.shaft", "dom:ring.shaft", "dom:air.mouth_b", "dom:ring.mouth_b", "dom:air.mouth_a", "dom:ring.mouth_a", "dom:line.neck_a", "dom:line.neck_b", "dom:line.coax"]
     bcs:
-      - {id: guide_walls, type: pec, select: ["bnd:air.under.bottom", "bnd:ring.under.bottom", "bnd:pin.under.bottom", "bnd:air.beside.top", "bnd:g.bottom.under", "bnd:g.top.under", "bnd:g.left.under", "bnd:g.bottom.beside", "bnd:g.top.beside", "bnd:g.left.beside"]}
-      - {id: outer_conductor, type: pec, select: ["bnd:o.edge.coax"]}
-      - {id: centre_pin, type: pec, select: ["bnd:pin.under.top", "bnd:pin.edge.beside", "bnd:pin.edge.coax"]}
-      - {id: guide_port, type: port, select: ["bnd:g.right.under", "bnd:g.right.beside"], settings: {mode: rectangular}}
+      - {id: guide_walls, type: pec, select: ["bnd:air.floor.bottom", "bnd:ring.floor.bottom", "bnd:pin.floor.bottom", "bnd:air.mouth_a.top", "bnd:g.bottom.floor", "bnd:g.top.floor", "bnd:g.left.floor", "bnd:g.bottom.tip_b", "bnd:g.top.tip_b", "bnd:g.left.tip_b", "bnd:g.bottom.tip_a", "bnd:g.top.tip_a", "bnd:g.left.tip_a", "bnd:g.bottom.end_a", "bnd:g.top.end_a", "bnd:g.left.end_a", "bnd:g.bottom.end_b", "bnd:g.top.end_b", "bnd:g.left.end_b", "bnd:g.bottom.shaft", "bnd:g.top.shaft", "bnd:g.left.shaft", "bnd:g.bottom.mouth_b", "bnd:g.top.mouth_b", "bnd:g.left.mouth_b", "bnd:g.bottom.mouth_a", "bnd:g.top.mouth_a", "bnd:g.left.mouth_a"]}
+      - {id: outer_conductor, type: pec, select: ["bnd:o.edge.neck_a", "bnd:o.edge.neck_b", "bnd:o.edge.coax"]}
+      - {id: centre_pin, type: pec, select: ["bnd:pin.tip_a.top", "bnd:pin.edge.end_a", "bnd:pin.edge.end_b", "bnd:pin.edge.shaft", "bnd:pin.edge.mouth_b", "bnd:pin.edge.mouth_a", "bnd:pin.edge.neck_a", "bnd:pin.edge.neck_b", "bnd:pin.edge.coax"]}
+      - {id: guide_port, type: port, select: ["bnd:g.right.floor", "bnd:g.right.tip_b", "bnd:g.right.tip_a", "bnd:g.right.end_a", "bnd:g.right.end_b", "bnd:g.right.shaft", "bnd:g.right.mouth_b", "bnd:g.right.mouth_a"], settings: {mode: rectangular}}
       - {id: coax_port, type: port, select: ["bnd:line.coax.top"], settings: {mode: coaxial, excite: true}}
-mesh: {size: {hmax: 0.6 mm, grading: 0.6}, refine: [{select: ["bnd:pin.edge", "bnd:o.edge"], h: 0.15 mm}]}
+mesh: {size: {hmax: 0.6 mm, grading: 0.6}, refine: [{select: ["bnd:pin.edge", "bnd:o.edge"], h: 0.1 mm}]}
 studies:
   - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
   - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 60 GHz, stop: 110 GHz, n: 26}}]}}
   - {id: pin_length, type: parametric, physics: [em], settings: {study: s, sweep: [{param: l_p, range: {start: 0.5 mm, stop: 0.7 mm, n: 11}}]}}
+views:
+  geometry: {camera: {from: [1, -1.4, 0.8]}, hide: ["bnd:g.bottom.floor"], rest: outline}
+  mesh: {elements: {where: "fy > 0.5"}, color: quality}
 results:
   datasets:
     - {id: sol_s, type: solution, data: s}
@@ -74,7 +85,7 @@ results:
       type: plot3d
       data: sol_s
       items:
-        - {id: Ez, type: surface, expr: em.E_re.z, unit: V/m, colormap: balance}
+        - {id: Ez_mid, type: slice, expr: em.E_re.z, unit: V/m, normal: y, at: [0 mm], colormap: balance}
     - id: spectrum_dB
       label: S parameters against frequency
       type: plot1d
@@ -98,4 +109,5 @@ provenance:
     params.l_c: {basis: user, date: 2026-12-27, note: "modelling choice"}
 assumptions:
   - {text: "All metal is a perfect conductor, the inside is empty; no loss", paths: [physics.em.bcs]}
+  - {text: "Mesh error, measured with smaller cells in every direction and at the rims of the pin and of the coax opening (498 000 against 130 000 unknowns, 75 GHz): the reflection at the coax goes from -16.63 to -16.53 dB, the transmission changes by 0.002 dB. Fields at sharp metal rims converge slowly, so about as much again remains", paths: [mesh]}
 missing: []
