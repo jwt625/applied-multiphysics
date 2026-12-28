@@ -3,6 +3,12 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Slices and isosurfaces of 3D fields follow the solution inside each cell, instead of going straight from corner to corner. Facets and star shapes are gone; creases that remain between cells belong to the mesh. The same holds for moving surfaces and for cut planes of datasets. "Smoothing r" in the colour settings now also acts in 3D, and "Raw values" shows the undivided cells.
+- Fixed: at the boundary between two materials, a stress or another value that jumps kept only the mean of both sides on 3D surfaces and slices. Both sides are now drawn with their own value, so the colour range of such plots can change.
+- Mode plots whose colour is a vector length written out, such as sqrt(u.x^2 + u.y^2 + u.z^2), can play one period, as the first choice of the animation bar. The colour follows the instant and is zero at the neutral position.
+
 ## 0.2.11 - 2026-12-28
 
 While a solve iterates, the graphics panel now shows how it converges, and a finished study can be solved again on finer meshes to see how far its values are settled. Three new models show waves in rows and rings of springy arms. Lists of vibration and waveguide modes are now checked for missing modes.

@@ -168,10 +168,10 @@ export interface Field2D {
  * no element values, for DG0, or when no node is shared by two domains. Local copy: the display bundle does not load
  * @amp/post.
  */
-export function withPerDomain(m: Mesh2D, f: Field2D): Field2D {
+export function withPerDomain(m: Pick<Mesh2D, 'nodes' | 'conn' | 'domain' | 'nT'> & { npe: number; /** 3: a mesh of solid cells */ dim?: number }, f: Field2D): Field2D {
 	const el = f.elementNodal;
 	if (!el || f.perCell || f.space === 'DG0') return f;
-	const k = m.npe, nc = f.components, nT = m.nT, conn = m.conn, nN = m.nodes.length / 2;
+	const k = m.npe, nc = f.components, nT = m.nT, conn = m.conn, nN = m.nodes.length / (m.dim ?? 2);
 	if (el.length !== nT * k * nc) throw new Error(`display: element values ${el.length}, mesh needs ${nT * k * nc}`);
 	const active = new Uint8Array(nT);
 	for (let t = 0; t < nT; t++) { let ok = 1; for (let i = t * k * nc; i < (t + 1) * k * nc; i++) if (!Number.isFinite(el[i]!)) { ok = 0; break; } active[t] = ok; }
