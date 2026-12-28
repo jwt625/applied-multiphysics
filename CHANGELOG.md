@@ -8,12 +8,19 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Examples page: a click on one of the large pictures and one press on Compute now lead to that picture in the workbench: the same study, field, bodies, view and colours, and it moves as the picture does. Each large picture is a saved plot of its model with a plain name.
 - A study that solves several physics shows its solver steps in the model tree, such as optical modes, mechanical modes and coupling rates of the GaAs microdisk. Each step opens its own settings, and the progress list has the same names.
 - New saved plots: the mechanical breathing mode of the GaAs microdisk and its light on the whole disk, the potential of the lithium niobate block, the current in the hot-arm actuator, the temperature under the dies of the package, and coil, egg, disk cavity and beam as whole bodies.
+- Saved plots for solved physics that had none, in 26 models: the electric potential beside the motion of piezoelectric bodies, the temperature behind the light of heated guides, further modes, and direct against alternating current.
 - On a phone the picture opens by itself once a solve is done.
 - Animation: "Turn the view" swings the camera around any 3D picture. A link remembers what was playing.
 - 3D plots of a revolved cross-section can keep a camera and show only some of the bodies.
+- Play views: an "i" beside the title says what is modelled: sizes, every boundary condition with its present value, material, where the main number is read and what it is compared with. A condition under the pointer is marked in flat models. The conditions also stand beside their edges and can be switched off.
+- Heat-spreading plate: each edge can be held at a temperature, cooled by air or insulated, and a part of the bottom edge can be heated on its own, with both ends draggable. The heat through every edge is listed. Six settings to start from.
+- Cylindrical cavity: radius and height change independently. Modes have their names, the chosen one is followed when their order changes, and a chart shows all of them over the height. The full section is drawn.
+- Plate with a hole: elliptical holes and a second load. Helmholtz coil: free distance, unequal or opposite currents, and the field along the axis as a curve. Room: named modes. Rib waveguide: free width, height and wavelength.
+- Play views: plain names for settings, fields and results; the main number stands in the side panel and no longer covers the picture. A reference is shown only while it holds for the present settings.
 - Slices and isosurfaces of 3D fields follow the solution inside each cell, instead of going straight from corner to corner. Facets and star shapes are gone; creases that remain between cells belong to the mesh. The same holds for moving surfaces and for cut planes of datasets. "Smoothing r" in the colour settings now also acts in 3D, and "Raw values" shows the undivided cells.
 - Fixed: at the boundary between two materials, a stress or another value that jumps kept only the mean of both sides on 3D surfaces and slices. Both sides are now drawn with their own value, so the colour range of such plots can change.
 - Mode plots whose colour is a vector length written out, such as sqrt(u.x^2 + u.y^2 + u.z^2), can play one period, as the first choice of the animation bar. The colour follows the instant and is zero at the neutral position.
+- Fixed: a line plot opened before the first Compute of a study stays in view when the study is solved. The field took its place.
 
 ## 0.2.11 - 2026-12-28
 

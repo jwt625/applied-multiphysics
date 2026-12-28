@@ -170,7 +170,7 @@ results:
       label: "Light in the heated guide, size of the electric field"
       data: sol_mode
       steps: first
-      view: {camera: {at: [0.5, 0.9951], zoom: 25}}
+      view: {camera: {at: [0.5, 0.9951], zoom: 200}}
       items:
         - {id: E_map_surf, type: surface, expr: ewg.normE, unit: V/m}
     - id: T_mode

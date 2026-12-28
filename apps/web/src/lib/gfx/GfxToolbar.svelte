@@ -26,7 +26,7 @@
 	type Mode = 'geometry' | 'mesh' | 'results';
 	let {
 		s, v, m2, rev, compact, low, is3d, other, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam,
-		cb, g2, grp, plots, plotText, onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, nSteps, ownSteps, stepShown, stepLabel,
+		words = {}, cb, g2, grp, plots, plotText, onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, nSteps, ownSteps, stepShown, stepLabel,
 		scaleUser, ruleShown, compShown, canAnimate, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo, rawHelp,
 		turn, onturn, dirs, arr, onarr, nodal, isoNo, hasDisp, dispPhase, deform, autoScale, parallel, onparallel, grid, ongrid, undeformed, onundeformed,
 		mode = $bindable(), frameAll = $bindable(), wireUser = $bindable(), fit = $bindable(), cmPick = $bindable(), cmRev = $bindable(), axes = $bindable(), tool = $bindable(),
@@ -40,7 +40,7 @@
 		/** clicks select entities */ active: boolean; onlevel: (l: Level | 'off') => void; onlist: () => void; /** the picture has a camera of its own */ saved: boolean; onsavecam: () => void; onresetcam: () => void;
 		cb: unknown; /** drawn plot group */ g2: unknown; grp: { id: string; type: string; label?: string } | null; plots: Array<{ id: string; label: string }>; /** quantity of the drawn plot group */ plotText: string; onplot?: ((id: string | null) => void) | undefined;
 		cmUser: 'auto' | ColormapName; map: { cm: ColormapName; logOk: boolean } | null; shownExpr: string | null; sol: Solution | null; field: FieldData | null; drawable: boolean;
-		exprName: string | null; fieldLabel: string; saveQuick: () => void; names: string[]; cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void;
+		exprName: string | null; fieldLabel: string; /** plain names of the fields */ words?: Readonly<Record<string, string>>; saveQuick: () => void; names: string[]; cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void;
 		nSteps: number; ownSteps: number[]; /** step that is drawn */ stepShown: number; stepLabel: (i: number) => string; scaleUser: ScaleMode; ruleShown: RangeRule; compShown: number;
 		canAnimate: boolean; animOn: boolean; ontoggle: () => void; contours: boolean; band: { rel: number; tip: string } | null; bandNo: string; /** field lines the shown field has */ lines: { name: string; help: string } | null;
 		hasS: boolean; hasBands: boolean; hasFF: boolean; rawNo: string; rawHelp: string;
@@ -167,7 +167,7 @@
 			{/if}
 			<span class="tool" data-tip={none || g2 ? `Field: ${none || 'set by the plot'}` : 'Field'}><select class="s120" disabled={!!none || !!g2 || !names.length} aria-label="Field" value={g2 ? 'plot' : entryKey} onchange={(e) => (fieldKey = (e.currentTarget as HTMLSelectElement).value)}>
 				{#if g2}<option value="plot">{plotText}</option>{:else if !cx.entries.length}<option value={entryKey}>field</option>{/if}
-				{#each cx.entries as n (n)}<option value={n}>{n}{cx.groups.has(n) ? ' (complex)' : ''}</option>{/each}
+				{#each cx.entries as n (n)}<option value={n}>{words[n] ?? n}{cx.groups.has(n) ? ' (complex)' : ''}</option>{/each}
 			</select></span>
 			<span class="tool" data-tip={`Component${quick ? `: ${quick}` : (field?.components ?? 1) > 1 ? '' : ': the field is a scalar'}`}><select class="s80" disabled={!!quick || (field?.components ?? 1) < 2} aria-label="Component" value={(field?.components ?? 1) < 2 ? 'none' : compShown} onchange={(e) => (compUser = Number((e.currentTarget as HTMLSelectElement).value))}>
 				{#if (field?.components ?? 1) < 2}<option value="none">scalar</option>{:else}<option value={-1}>magnitude</option>{#each Array.from({ length: field!.components }, (_, i) => i) as i (i)}<option value={i}>{compName(i)}</option>{/each}{/if}

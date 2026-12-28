@@ -6,8 +6,8 @@ id: cylinder-cavity
 title: Cylindrical cavity eigenmodes
 description: Resonant modes of a dielectric-filled PEC cylinder; animate E and H of each mode.
 params:
-  a: {value: 2.74, unit: cm, description: cavity radius}
-  d: {value: "2*a", description: cavity length}
+  a: {value: 2.74, unit: cm, range: [1.5, 5], description: "radius of the cavity"}
+  d: {value: 5.48, unit: cm, range: [1.5, 11], description: "height of the cavity"}
 geometry:
   dim: 3
   features:
@@ -19,7 +19,7 @@ physics:
     type: emw
     select: ["dom:cav"]
     bcs:
-      - {id: walls, type: pec, select: ["bnd:cav.side", "bnd:cav.top", "bnd:cav.bottom"]}
+      - {id: walls, type: pec, label: "Wall, top and bottom", select: ["bnd:cav.side", "bnd:cav.top", "bnd:cav.bottom"]}
 mesh:
   size: {hmax: "a/4"}
 studies:

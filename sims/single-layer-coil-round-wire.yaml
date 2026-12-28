@@ -163,8 +163,9 @@ results:
         - {id: J_surf, type: surface, expr: mf.normJ, unit: A/mm^2}
     - id: current_dc
       type: plot2d
-      label: "Direct current density in the wires"
+      label: "Direct current density in the first turns"
       data: sol_dc
+      view: {camera: {at: [0.0129, 0.0095], zoom: 45}}
       items:
         - {id: current_dc_surf, type: surface, expr: mf.normJ, unit: A/mm^2}
 provenance:

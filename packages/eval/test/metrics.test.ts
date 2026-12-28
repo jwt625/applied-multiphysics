@@ -48,6 +48,20 @@ test('observedOrder: constant ratio, non-constant ratio, oscillatory, too few', 
   assert.equal(observedOrder([1, 2], [1, 0.5]).reason, 'too_few_levels');
 });
 
+test('observedOrder: sizes at which the iteration of the paper does not settle, and those at which it does', () => {
+  for (const h of [[2, 1, 0.75], [1, 0.5, 0.4], [1, 0.5, 0.45], [4, 1, 0.5], [1, 0.5, 0.25], [1, 0.7, 0.5]]) {
+    for (let p = 0.25; p < 8; p += 0.25) {
+      const o = observedOrder(h.map((x) => 1 + 0.1 * x ** p), h);
+      assert.ok(o.p !== null, `${h}: p = ${p}: ${o.reason}`);
+      close(o.p, p, 1e-9 * p);
+    }
+  }
+  // the bisection gives what the iteration gives: same sequence, once with sizes at which each of them is used
+  assert.equal(observedOrder([1, 0.5, 0.4].map((x) => 1 + x * x), [1, 0.5, 0.4]).iterations, undefined);
+  assert.ok(observedOrder([1, 0.7, 0.5].map((x) => 1 + x * x), [1, 0.7, 0.5]).iterations! > 0);
+  assert.equal(observedOrder([4, 2, 1], [1, 1, 0.5]).p, null, 'two meshes of the same size');
+});
+
 test('observedOrder: a change that does not shrink has no order; a low order and the sign change stay', () => {
   const uniform = [1, 0.5, 0.25];
   // changes 1, 2: Celik eq. 3a alone gives order 1 and the extrapolated value 9

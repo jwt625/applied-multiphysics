@@ -6,8 +6,8 @@ id: cylinder-cavity-axisym
 title: Cylindrical cavity eigenmodes (axisymmetric)
 description: Resonant modes of a dielectric-filled PEC cylinder from the meridional section, azimuthal orders m = 0, 1, 2.
 params:
-  a: {value: 2.74, unit: cm, description: cavity radius}
-  d: {value: "2*a", description: cavity length}
+  a: {value: 2.74, unit: cm, range: [1.5, 5], description: "radius of the cavity"}
+  d: {value: 5.48, unit: cm, range: [1.5, 11], description: "height of the cavity"}
 geometry:
   dim: 2
   axisym: true
@@ -21,7 +21,7 @@ physics:
     select: ["dom:cav"]
     settings: {azimuthal: [0, 1, 2], order: 2}
     bcs:
-      - {id: walls, type: pec, select: ["bnd:cav.right", "bnd:cav.top", "bnd:cav.bottom"]}
+      - {id: walls, type: pec, label: "Wall, top and bottom", select: ["bnd:cav.right", "bnd:cav.top", "bnd:cav.bottom"]}
 mesh:
   size: {hmax: "a/4"}
 studies:
