@@ -829,7 +829,7 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
   const levels = (a) => { const l = a.mu.map((m) => 1 / m.re - cur.sigma), up = l.filter((v) => v < 0); return up.length < l.length ? [...up, 0] : l; };
   let other = null;
   const { result, check: complete } = completeSearch({
-    first: ar, look: (a) => ({ ...FRESH, lambda: levels(a), settled: a.converged }), sigma: -cur.sigma,
+    ...FRESH, first: ar, look: (a) => ({ ...FRESH, lambda: levels(a), settled: a.converged }), sigma: -cur.sigma,
     count: (l) => {
       if (l === -cur.sigma && cur.r.nPerturbed === 0) return cur.r.nNeg - nZ;
       if (!(l < 0)) return null;

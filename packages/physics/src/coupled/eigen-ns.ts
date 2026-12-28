@@ -93,10 +93,10 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
     return X.map(op1);
   };
   const t1 = performance.now();
-  const base = { nWant: o.nWant, tol: o.tol ?? 1e-10, X0: null, maxRestarts: o.maxRestarts ?? 60, realOnly: true }, seed = o.seed ?? 20261107;
+  const base = { ...FRESH, nWant: o.nWant, tol: o.tol ?? 1e-10, X0: null, maxRestarts: o.maxRestarts ?? 60, realOnly: true }, seed = o.seed ?? 20261107;
   let other: SupernodalLDLT | null = null;
   const { result: ar, check } = completeSearch({
-    first: blockArnoldi(n, op, { ...base, blockSize: 1, maxBasis: o.maxBasis ?? Math.max(30, 2 * o.nWant + 12), seed }),
+    ...FRESH, first: blockArnoldi(n, op, { ...base, blockSize: 1, maxBasis: o.maxBasis ?? Math.max(30, 2 * o.nWant + 12), seed }),
     look: (a) => ({ lambda: a.mu.map((u) => sigma + 1 / u.re), settled: a.converged }), sigma,
     count: (t) => {
       if (t <= 0) return 0;   // no eigenvalue lies below 0
