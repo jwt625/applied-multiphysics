@@ -90,6 +90,13 @@ results:
       data: sol_step
       steps: last
       items: [{id: T_surf, type: surface, expr: ht.T, unit: K}]
+    - id: T_steady
+      type: plot2d
+      label: "Temperature in the steady state, around the heater"
+      data: sol_steady
+      view: {camera: {at: [0.018, 0.995], zoom: 25}}
+      items:
+        - {id: T_steady_surf, type: surface, expr: ht.T, unit: K}
 provenance:
   values:
     params.R0: {basis: paper_model_input, source: 'Schall 2016 p.7874, 18 um taken as the diameter of the guide centre', date: '2026-12-26'}
