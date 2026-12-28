@@ -1074,17 +1074,17 @@ async function checkMenus(b: Browser, w: number) {
 			const sum = (await p.locator('nav.tree .num').allTextContents()).reduce((a, x) => a + Number(x), 0);
 			need(sum === (await p.locator('.card').count()), at(`the tree counts ${sum} examples`));
 
-			// one row of cards per section; Expand shows all, is kept over a reload, Collapse leads back to the title
+			// one row of cards per section, or the large model with up to two rows beside it that end with it; Expand shows all, is kept over a reload, Collapse leads back to the title
 			// the count in the button appears once the page's script runs
 			const started = () => p.waitForFunction(() => [...document.querySelectorAll('.more')].some((e) => /\d more\)$/.test(e.textContent ?? '')), null, { timeout: 15000 * TS });
 			await p.evaluate(() => localStorage.removeItem('amp-examples-all'));
 			await p.goto(origin + '/', { waitUntil: 'load', timeout: 60000 * TS });
 			await started();
-			const sections = () => p.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => { const c = [...s.querySelectorAll<HTMLElement>('.card')], on = c.filter((x) => x.offsetHeight > 0); return { id: s.id, rows: new Set(on.map((x) => x.offsetTop)).size, all: on.length === c.length, more: s.querySelector('.more')?.textContent ?? '', left: c.length - on.length }; }));
-			for (const r of await sections()) need(r.rows === 1 && r.more === (r.all ? '' : `Expand (${r.left} more)`), at(`${r.id} starts with ${r.rows} rows, ${r.left} cards left out, button '${r.more}'`));
+			const sections = () => p.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => { const c = [...s.querySelectorAll<HTMLElement>('.card')], on = c.filter((x) => x.offsetHeight > 0); const h = s.querySelector<HTMLElement>('.hero'), w = s.querySelector<HTMLElement>('.grid')!.clientWidth, end = (x: HTMLElement) => x.offsetTop + x.offsetHeight, last = on.at(-1), even = !h || h.offsetWidth >= w - 2 || (!!last && Math.abs(end(h) - end(last)) <= 1 && last.offsetLeft + last.offsetWidth - h.offsetLeft >= w - 12); return { id: s.id, most: h ? 2 : 1, even, rows: new Set(on.map((x) => x.offsetTop)).size, all: on.length === c.length, more: s.querySelector('.more')?.textContent ?? '', left: c.length - on.length }; }));
+			for (const r of await sections()) need(r.rows <= r.most && r.even && r.more === (r.all ? '' : `Expand (${r.left} more)`), at(`${r.id} starts with ${r.rows} rows, ${r.left} cards left out, button '${r.more}'${r.even ? '' : ', the cards do not end with the large model'}`));
 			const more = p.locator('#section-heat .more'), heat = async () => (await sections()).find((r) => r.id === 'section-heat')!;
 			await more.click();
-			need((await heat()).all && (await heat()).rows > 1, at('Expand does not show all cards'));
+			need((await heat()).all && (await heat()).rows > 2, at('Expand does not show all cards'));
 			await p.reload({ waitUntil: 'load' });
 			await started();
 			need((await heat()).all, at('the expanded section is not kept'));
@@ -1092,7 +1092,7 @@ async function checkMenus(b: Browser, w: number) {
 			await more.click();
 			await settled(p);
 			const headAt = await p.locator('#section-heat h2').evaluate((e) => e.getBoundingClientRect().top);
-			need((await heat()).rows === 1 && headAt >= (await barEnd()) - 1 && headAt < 900, at(`after Collapse: ${(await heat()).rows} rows, title at ${headAt}`));
+			need((await heat()).rows <= 2 && headAt >= (await barEnd()) - 1 && headAt < 900, at(`after Collapse: ${(await heat()).rows} rows, title at ${headAt}`));
 
 			// folding a section of the page: its title stays under the pointer
 			const card = '#section-heat .grid', sec = '#section-heat .ft';

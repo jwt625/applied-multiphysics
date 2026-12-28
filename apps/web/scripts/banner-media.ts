@@ -36,9 +36,9 @@ const say = (s: string) => { log.push(`${new Date().toLocaleTimeString('en-GB')}
 
 /** size of a front picture and of a background, px of the file; frames of a loop and their rate; quality of the encoder */
 const FRONT = { css: [800, 600], dpr: 1.4, n: 72, fps: 24, crf: 21 } as const;
-const BACK = { css: [1120, 480], dpr: 0.75, n: 128, fps: 8, crf: 36 } as const;
+const BACK = { css: [1120, 480], dpr: 0.75, n: 288, fps: 24, crf: 38 } as const;
 /** a picture of a section; `turn` and `points` have their own number of frames */
-const HERO = { css: [780, 520], dpr: 1.2, n: 72, fps: 24, crf: 27 } as const, TURN = { ...HERO, n: 96, fps: 12 } as const, POINTS = { ...HERO, n: 24, fps: 4 } as const;
+const HERO = { css: [780, 520], dpr: 1.2, n: 72, fps: 24, crf: 27 } as const, TURN = { ...HERO, n: 192, fps: 24 } as const, POINTS = { ...HERO, n: 24, fps: 4 } as const;
 type Size = typeof FRONT | typeof BACK | typeof HERO | typeof TURN | typeof POINTS;
 
 const BG = '#0d0d0d';
@@ -47,7 +47,8 @@ const BG = '#0d0d0d';
 const CSS = `:root { --bg: #0f0f0f; }
 .gfx { position: fixed !important; inset: 0 !important; z-index: 2147483000 !important; }
 .gfx .stage { inset: 0 !important; background: ${BG} !important; }
-.gfx > :not(.stage) { visibility: hidden !important; }
+/* without height, because the view frames a model below its toolbar */
+.gfx > :not(.stage) { visibility: hidden !important; height: 0 !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; }
 .gfx .stage svg, .gfx .stage .triad { display: none !important; }`;
 // the body stands in the part of the banner that no picture covers
 const LINES = `.gfx .stage { left: 28% !important; }\n:root { ${Array.from({ length: 10 }, (_, i) => `--body-${i + 1}: ${BG};`).join(' ')} }`;
@@ -203,10 +204,10 @@ async function capture(m: BannerModel, S: Shot, name: string, base: Size): Promi
 		if (R.mode) await p.evaluate(([name, st, k]) => { const w = window as unknown as Win, S = w.keep.sol, f = S.fields.find((x) => x.name === name && (x.step ?? 0) === st)!, one = f.data.filter((_, i) => i % f.components === k); w.keep.sol = { ...S, steps: { ...S.steps!, kind: 'freq', values: [S.steps!.values[st]!] }, fields: [{ ...f, step: 0, components: 1, name: 'part_re', data: one }, { ...f, step: 0, components: 1, name: 'part_im', data: one.map(() => 0) }] }; }, [R.field, R.step, R.comp ?? 0] as const);
 		await setMesh(p);
 		await frames2(p);
-		if (!(await click(p, 'Revolve'))) { await click(p, 'Copies and full body'); await frames2(p); if (!(await click(p, 'Revolve'))) throw new Error('no button to revolve'); }
-		await p.keyboard.press('Escape');
 		// the study shows its own plot: from there to the field given above
 		if (S.motion === 'phase') for (const [name, value] of [['Plot', ''], ['Field', R.mode ? 'part' : R.field]] as const) { await p.evaluate(([n, v]) => { const e = [...document.querySelectorAll<HTMLSelectElement>('.gfx select')].find((x) => x.ariaLabel === n)!; e.value = v || [...e.options].find((o) => o.textContent === 'Quick view')!.value; e.dispatchEvent(new Event('change', { bubbles: true })); }, [name, value] as const); await p.waitForTimeout(500); }
+		if (!(await click(p, 'Revolve'))) { await click(p, 'Copies and full body'); await frames2(p); if (!(await click(p, 'Revolve'))) throw new Error('no button to revolve'); }
+		await p.keyboard.press('Escape');
 	} else if (!S.quick) {
 		const span: { range?: { rule: string; min: string; max: string } } = S.motion === 'drive' && S.unit === 'K' ? { range: { rule: 'manual', min: `${T0} K`, max: `${run.scalars['ht.T_max']} K` } } : {};
 		if (S.span) span.range = { rule: 'manual', min: `${S.span[0]} ${S.unit}`, max: `${S.span[1]} ${S.unit}` };
@@ -355,6 +356,7 @@ try {
 		}
 		for (const S of new Set(m.media.map((x) => x.shot).filter((x) => x.motion === 'drive').map((x) => x.study))) if (m.media.some((x) => want(x.key))) await linear(m, S);
 		for (const x of m.media) if (want(x.key)) rec.media[x.key] = await capture(m, x.shot, `${m.id}-${x.key}`, size);
+		for (const k of Object.keys(rec.media)) if (!m.media.some((x) => x.key === k)) delete rec.media[k];
 		rec.hash = simHash(text); rec.date = new Date().toLocaleDateString('en-CA');
 		J.models[m.id] = rec;
 		await writeFile(manifestFile, JSON.stringify(J, null, 1) + '\n');

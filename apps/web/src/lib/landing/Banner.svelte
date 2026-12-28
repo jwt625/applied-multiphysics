@@ -64,6 +64,8 @@
 		const draw = (_: number, m: { mediaTime: number }) => {
 			if (stop) return;
 			if (m.mediaTime < last - 0.05) void nextBack();
+			// the loop of the next mesh is there when this swing ends
+			if (m.mediaTime > v.duration - 5) void moving.load(BACKS[(bk + 1) % BACKS.length]);
 			last = m.mediaTime; moved = true; put(v); id = v.requestVideoFrameCallback(draw);
 		};
 		g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);

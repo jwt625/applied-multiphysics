@@ -144,7 +144,7 @@
     "study": "std1",
     "cells": 29676,
     "unknowns": 43716,
-    "ms": 1670
+    "ms": 1380
    },
    "values": [
     {
@@ -194,13 +194,13 @@
    }
   },
   "beam-with-blocks-bands": {
-   "hash": "23f8493819854f2bdaf84021363ec1bf55ad2feac3b16f87d12b4446d90fe3b7",
+   "hash": "733b15890b7e866158c089ba8afd56854b0194d589b4d10377b3e70059b57b66",
    "date": "2026-12-27",
    "run": {
     "study": "one",
     "cells": 1521,
     "unknowns": 7959,
-    "ms": 3754
+    "ms": 3909
    },
    "values": [
     {
@@ -238,13 +238,13 @@
    }
   },
   "egg-in-changing-water": {
-   "hash": "0a1a57c20002b302ed57e49d223555db7b22ac29760196559fbed971fabc723f",
+   "hash": "b292b1a7fea88cb4e2dad3adac75544fcf37ab2f17a9537b01a9dd771294b94e",
    "date": "2026-12-27",
    "run": {
     "study": "periodic",
     "cells": 5086,
     "unknowns": 10108,
-    "ms": 843
+    "ms": 649
    },
    "values": [
     {
@@ -297,7 +297,7 @@
     "study": "s",
     "cells": 26587,
     "unknowns": 21771,
-    "ms": 789
+    "ms": 682
    },
    "values": [
     {
@@ -370,7 +370,7 @@
     "study": "order0",
     "cells": 978,
     "unknowns": 8213,
-    "ms": 1060
+    "ms": 873
    },
    "values": [
     {
@@ -433,7 +433,7 @@
     "study": "from_one",
     "cells": 49191,
     "unknowns": 98874,
-    "ms": 2402
+    "ms": 2225
    },
    "values": [
     {
@@ -477,7 +477,7 @@
     "study": "s",
     "cells": 94990,
     "unknowns": 199903,
-    "ms": 8491
+    "ms": 8714
    },
    "values": [
     {
@@ -509,7 +509,7 @@
     "study": "std",
     "cells": 16564,
     "unknowns": 33033,
-    "ms": 1343
+    "ms": 1137
    },
    "values": [
     {
@@ -534,8 +534,8 @@
      "scale": {
       "label": "Current density",
       "unit": "A/m²",
-      "min": -9300000,
-      "max": 9300000,
+      "min": -9280000,
+      "max": 9280000,
       "stops": "rgb(24, 28, 67) 0%, rgb(38, 50, 118) 6.25%, rgb(37, 72, 176) 12.5%, rgb(15, 106, 189) 18.75%, rgb(56, 136, 186) 25%, rgb(101, 162, 188) 31.25%, rgb(152, 186, 197) 37.5%, rgb(199, 210, 215) 43.75%, rgb(241, 236, 235) 50%, rgb(227, 201, 193) 56.25%, rgb(216, 164, 147) 62.5%, rgb(205, 127, 101) 68.75%, rgb(192, 90, 60) 75%, rgb(175, 48, 36) 81.25%, rgb(144, 16, 41) 87.5%, rgb(101, 15, 36) 93.75%, rgb(60, 9, 18) 100%"
      },
      "video": "coil-current-crowding-current.mp4",

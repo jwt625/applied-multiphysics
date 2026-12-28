@@ -2,11 +2,15 @@
 // The banner of the examples page and the model shown large in each section: their pictures and numbers belong to the models as they stand, and stay small.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 import { simHash } from '../scripts/preview-inputs.ts';
 import { BACK_MESHES, BANNER_MODELS } from '../src/lib/landing/banner-models.ts';
+import { heroPlace } from '../src/lib/landing/hero-layout.ts';
 import { HERO_MODELS } from '../src/lib/landing/hero-models.ts';
-import { CATEGORIES, LISTED_ENTRIES } from '../src/lib/library/catalog.ts';
+
+registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
+const { CATEGORIES, LISTED_ENTRIES } = await import('../src/lib/library/catalog.ts');
 
 const at = (p: string) => new URL(p, import.meta.url);
 interface Made { poster: string; video?: string; seconds?: number }
@@ -43,4 +47,16 @@ test('sections: each has one model shown large, multiphysics has the banner', ()
 	assert.deepEqual(HERO_MODELS.map((m) => cat(m.id)).sort(), CATEGORIES.map((c) => c.id as string).filter((c) => c !== 'multiphysics' && LISTED_ENTRIES.some((e) => e.category === c)).sort());
 	const all = [...BANNER_MODELS, ...HERO_MODELS].map((m) => m.id);
 	assert.equal(new Set(all).size, all.length);
+});
+
+test('sections: the large model and the cards beside it fill their rows', () => {
+	for (let cols = 1; cols <= 12; cols++) for (let n = 1; n <= 40; n++) {
+		const p = heroPlace(cols, n), at = `${cols} columns, ${n} others`;
+		assert.ok(p.cards >= 1 && p.cards <= n, at);
+		if (cols < 4) { assert.deepEqual([p.shape, p.span], ['top', cols], at); continue; }
+		assert.equal(p.rows * (cols - p.span), p.cards, at);
+		if (n >= cols) assert.ok(p.span >= Math.floor(cols / 2) && p.span <= (2 / 3) * cols, at);
+	}
+	assert.deepEqual(heroPlace(5, 12), { shape: 'tall', span: 2, rows: 2, cards: 6 });
+	assert.deepEqual(heroPlace(7, 4), { shape: 'flat', span: 3, rows: 1, cards: 4 });
 });

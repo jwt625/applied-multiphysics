@@ -38,9 +38,9 @@ export const HERO_MODELS: readonly BannerModel[] = [
 		id: 'beam-with-blocks-bands',
 		media: [
 			{ key: 'bend', label: 'Wave 2', view: 'm:results~f:u~s:1~ar:8_floquet', text: 'Second wave of the beam at 2.94 kHz over one period, eight cells in a row from the solution of one. Colour: how far each point moves. The size of a wave is arbitrary; the movement is drawn large.',
-				shot: { study: 'one', data: 'sol_one', quick: 'f:u~s:1~ar:8_floquet', motion: 'phase', pose: [0.013, -0.108, 0.066, 0, 0, 0.005], camera: { from: [0, 0, 1], zoom: 1 } } },
+				shot: { study: 'one', data: 'sol_one', quick: 'f:u~s:1~ar:8_floquet', motion: 'phase', pose: [0.021, -0.114, 0.07, 0.007, 0, 0.002], camera: { from: [0, 0, 1], zoom: 1 } } },
 			{ key: 'twist', label: 'Wave 4', view: 'm:results~f:u~s:3~ar:8_floquet', text: 'Fourth wave of the beam at 7.1 kHz over one period, eight cells in a row from the solution of one. Colour: how far each point moves. The size of a wave is arbitrary; the movement is drawn large.',
-				shot: { study: 'one', data: 'sol_one', quick: 'f:u~s:3~ar:8_floquet', motion: 'phase', pose: [0.013, -0.108, 0.066, 0, 0, 0.005], camera: { from: [0, 0, 1], zoom: 1 } } },
+				shot: { study: 'one', data: 'sol_one', quick: 'f:u~s:3~ar:8_floquet', motion: 'phase', pose: [0.021, -0.114, 0.07, 0.007, 0, 0.002], camera: { from: [0, 0, 1], zoom: 1 } } },
 		],
 		values: [
 			{ of: 'f_1', study: 'one', label: 'Wave 2', unit: 'kHz' },
@@ -91,9 +91,9 @@ export const HERO_MODELS: readonly BannerModel[] = [
 		id: 'silicon-splitter-both-ways',
 		media: [
 			{ key: 'split', label: 'Splitting', view: 'm:results~f:fwd.Hz~p:inst', text: 'Magnetic field of light fed into the single guide, over one period of the wave: it leaves through both guides. Red and blue: opposite signs.',
-				shot: { study: 'from_one', data: 'sol_fwd', expr: 'fwd.Hz_re', unit: 'A/m', map: 'balance', motion: 'phase', camera: { from: [0, 0, 1], zoom: 1.4, at: [0.538, 0.416] } } },
+				shot: { study: 'from_one', data: 'sol_fwd', expr: 'fwd.Hz_re', unit: 'A/m', map: 'balance', motion: 'phase', camera: { from: [0, 0, 1], zoom: 1.4 } } },
 			{ key: 'back', label: 'Backwards, out of phase', view: 'm:results~f:odd.Hz~p:inst', text: 'Magnetic field of light fed backwards into both guides, out of phase, over one period of the wave: most of the power is radiated. Red and blue: opposite signs.',
-				shot: { study: 'out_of_phase', data: 'sol_odd', expr: 'odd.Hz_re', unit: 'A/m', map: 'balance', motion: 'phase', camera: { from: [0, 0, 1], zoom: 1.4, at: [0.538, 0.416] } } },
+				shot: { study: 'out_of_phase', data: 'sol_odd', expr: 'odd.Hz_re', unit: 'A/m', map: 'balance', motion: 'phase', camera: { from: [0, 0, 1], zoom: 1.4 } } },
 		],
 		values: [
 			{ of: { table: 'tbl_fwd', col: 'p2_fwd', per: 'fed_fwd' }, study: 'from_one', label: 'Splitting: into the upper guide', unit: '%' },
@@ -106,9 +106,9 @@ export const HERO_MODELS: readonly BannerModel[] = [
 		id: 'cylinder-array-channel-pocket',
 		media: [
 			{ key: 'pressure', label: 'Pressure', view: 'm:results~f:p~p:inst', text: 'Sound pressure from a line source in front of the cylinders over one period at 866 Hz. Red and blue: above and below the mean pressure. The black discs are the cylinders.',
-				shot: { study: 's', data: 'sol_s', expr: 'ac.p_re', unit: 'Pa', map: 'balance', motion: 'phase', camera: { from: [0, 0, 1], zoom: 1.65, at: [0.538, 0.427] } } },
+				shot: { study: 's', data: 'sol_s', expr: 'ac.p_re', unit: 'Pa', map: 'balance', motion: 'phase', camera: { from: [0, 0, 1], zoom: 1.5 } } },
 			{ key: 'size', label: 'Amplitude', view: 'm:results~g:p_field', text: 'Amplitude of the sound pressure at 866 Hz.',
-				shot: { study: 's', data: 'sol_s', expr: 'ac.p_abs', unit: 'Pa', camera: { from: [0, 0, 1], zoom: 1.65, at: [0.538, 0.427] } } },
+				shot: { study: 's', data: 'sol_s', expr: 'ac.p_abs', unit: 'Pa', camera: { from: [0, 0, 1], zoom: 1.5 } } },
 		],
 		values: [
 			{ of: 'freq', study: 's', label: 'Frequency', unit: 'Hz' },
