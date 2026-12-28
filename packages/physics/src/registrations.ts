@@ -118,7 +118,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   ...RESULT_NAMES_SEMI,
   // monolithic couplings (lane MT): fields keep their physics tags (u: elastic, V: electrostatics, p: acoustics)
   piezoelectric: { fields: ['u', 'V', 'u_re', 'u_im', 'normu', 'V_re', 'V_im', 'V_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'Q_<k>', 'layer_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<layer>', 'V_<t>_<k>', 'share_L_<t>_<k>', 'freq', 'u_max', ...['V_<t>', 'Q_<t>', 'I_<t>', 'Y_<t>', 'Y_<i>_<j>', 'Yin_<t>'].flatMap((x) => ['re', 'im', 'abs', 'phase'].map((k) => `${x}_${k}`))] },
-  'acoustic-structure': { fields: ['u', 'p'], scalars: ['f_<k>'] },
+  'acoustic-structure': { fields: ['u', 'p', 'u_re', 'u_im', 'normu', 'p_re', 'p_im', 'p_abs', 'p_sc_re', 'p_sc_im', 'p_sc_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'P_in', 'P_loss', 'P_<condition>', 'freq', 'u_max'] },
   // optomechanical (lane MOM, DevLog-034): pair scalars per optical mode i and mechanical mode j, g/2pi in Hz and Hz/m;
   // merged keys <elastic id>.<name> plus the bare name; per-mode elastic f_/meff_/xzpf_<j>, emw-axisym f_/m_/ezFraction_<i>
   optomechanical: { fields: ['u', 'E_rphiz'], scalars: ['g0_<i>_<j>', 'g0MB_<i>_<j>', 'g0PE_<i>_<j>', 'gOM_<i>_<j>', 'gOMMB_<i>_<j>', 'gOMPE_<i>_<j>', 'f_<j>', 'meff_<j>', 'xzpf_<j>'] },

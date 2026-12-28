@@ -134,7 +134,7 @@ function lawsOf(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' | 'matOf' 
 }
 
 /** f(x) of the stretch s = 1 - i f along the axis d at the coordinate x; `by`: factor on it. */
-function strengthOf(L: AbsorbingLayers, { inner, outer, c }: LayerFrame, w: number, by = 1): (d: number, x: number) => number {
+export function strengthOf(L: AbsorbingLayers, { inner, outer, c }: LayerFrame, w: number, by = 1): (d: number, x: number) => number {
   const top = (-by * (L.order + 1) * Math.log(L.R0) * c) / (2 * w);
   return (d, x) => {
     const a = inner.lo[d]! - x, b = x - inner.hi[d]!, depth = Math.max(a, b);
@@ -307,7 +307,7 @@ export function layerSlope(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric'
 }
 
 /** Weight of each node in a mean over the body, the solid outside the layers. */
-export function bodyWeight(p: Pick<PiezoProblem, 'mesh' | 'solid'>, L: AbsorbingLayers): Float64Array {
+export function bodyWeight(p: Pick<PiezoProblem, 'mesh' | 'solid'>, L: Pick<AbsorbingLayers, 'of'>): Float64Array {
   const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], out = new Float64Array(m.nodes.length / dim), r = defaultRule(m.cells.type, 2), t = shapeTable(m.cells.type, r), X = new Float64Array(k * dim), G = new Float64Array(k * dim);
   for (let e = 0; e < L.of.length; e++) if (p.solid[e] && L.of[e]! < 0) { gatherX(m.nodes, dim, m.cells.conn, e, k, X); let v = 0; for (let q = 0; q < r.n; q++) v += physGrad(t, q, X, dim, G) * r.wts[q]!; for (let a = 0; a < k; a++) out[m.cells.conn[k * e + a]!]! += v / k; }
   return out;
