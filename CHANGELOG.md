@@ -7,6 +7,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - Studies at several frequencies or angles show their line plot while they solve, with a point for each frequency as soon as it is done. A field in view comes back when the run is over. The Convergence tab has a point for each direct solve: the relative residual after it.
 - The axes of a plot follow its points while they come in. Convergence plots zoom in on the values; a threshold far outside of them is an arrow at the edge.
+- Zoom in every line plot, as on the Materials page: drag a box or along one axis, wheel over an axis, two fingers on a phone; double click shows all. While a study solves, a part you chose stays as new points come in.
 - Line plots over frequency have their axis in kHz, MHz, GHz or THz.
 - Fixed: a crystal solved with its full stiffness no longer gets a note that Young's modulus and Poisson's ratio are missing.
 - 33 models that were rebuilt from earlier calculations are now rated against another solver. The library shows for each compared quantity whether it lies within 0.1 %, 1 % or 10 % or is further off, and how many of its points lie in each level. The values of the other solver are not published. Quantities that are further off state the cause where it is known. These models now have the example type "Another solver" instead of "No reference"; a rebuilt model whose comparison is not finished says so.
