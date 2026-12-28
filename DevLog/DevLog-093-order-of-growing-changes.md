@@ -79,3 +79,4 @@ The two new misses are far inside their limits. They miss because the harness as
 The values that the library pages show for these cases come from the mesh of the model, not from an extrapolation, and do not change.
 
 ## 5. Checks
+2026-12-27 22:52, on f4ff4d37 (merged with main 66425904): pnpm check exit 0; unit tests of all packages and the site 1688 passed, none failed; daily regression 8 the same, 3 within the allowed difference (at most 2.6e-8, mode values), 0 moved. The evaluation cases of section 4 were run before that merge and not again after it.
