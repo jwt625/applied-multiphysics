@@ -2615,6 +2615,21 @@
    "solveMs": 12542,
    "resultView": "default result view of the workbench"
   },
+  "silicon-unlike-guides": {
+   "hash": "bf9da896d6d53d97ac61679859962b9251226ab1b76605c7609eda41832265fd",
+   "materials": "15c38c5b012c4b16d778e4cbcf4c13758fb8e047bb4a57501dd3be9fe7f861d7",
+   "engine": "1ba112e56a26",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-unlike-guides-geom.webp",
+    "mesh": "silicon-unlike-guides-mesh.webp",
+    "result": "silicon-unlike-guides-result.webp"
+   },
+   "status": "solved",
+   "cells": 5378,
+   "solveMs": 3799,
+   "resultView": "default result view of the workbench"
+  },
   "silicone-layer-well-shrinkage": {
    "hash": "a2b8e5ef8147df00e4c963f42df731dfe6d2f7cc5f4a8970df217cae23b80db1",
    "materials": "",
@@ -3093,6 +3108,21 @@
    "status": "solved",
    "cells": 75354,
    "solveMs": 5718,
+   "resultView": "default result view of the workbench"
+  },
+  "wave-billiard-triangle": {
+   "hash": "aa492067f0ebda843cb8f7b7707cdf2446ce639a4106abd4c22d6a9850784024",
+   "materials": "",
+   "engine": "1ba112e56a26",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "wave-billiard-triangle-geom.webp",
+    "mesh": "wave-billiard-triangle-mesh.webp",
+    "result": "wave-billiard-triangle-result.webp"
+   },
+   "status": "solved",
+   "cells": 5453,
+   "solveMs": 17423,
    "resultView": "default result view of the workbench"
   },
   "wave-machine-arms": {
