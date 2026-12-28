@@ -97,7 +97,7 @@ test('R1 coax V(r): spec cutline values = R1 kernel values (radial line phi = 0.
 });
 
 // ---- audit fixes (DevLog-028 s.7) ------------------------------------------------------------------------------
-test('datasets reading a join / mirror parent are not evaluated (never the root value)', async () => {
+test('a dataset on a join is not evaluated (never the root value); one on a mirrored body is', async () => {
   const { spec, run } = await solveSim('kirsch-plate');
   const r = spec.results as Record<string, any>;
   r.datasets.push(
@@ -105,14 +105,16 @@ test('datasets reading a join / mirror parent are not evaluated (never the root 
     { id: 'j_pt', type: 'cutpoint', data: 'j', points: [['20 mm', '20 mm']] },
     { id: 'm', type: 'mirror', data: 'sol_std1', planes: [{ normal: [1, 0] }] },
     { id: 'm_cl', type: 'cutline', data: 'm', from: ['-50 mm', '20 mm'], to: ['50 mm', '20 mm'] },
+    { id: 'h_cl', type: 'cutline', data: 'sol_std1', from: ['0 mm', '20 mm'], to: ['50 mm', '20 mm'] },
   );
-  r.evaluations.push({ id: 'ev_x', items: [{ id: 'jv', type: 'point', data: 'j_pt', expr: 'solid.sxx' }, { id: 'mI', type: 'integral', data: 'm_cl', expr: 'solid.sxx' }] });
-  const t = evalTable(spec, 'ev_x', [run]);
-  for (const k of ['jv', 'mI']) {
-    const ci = t.columns.findIndex((c) => c.key === k);
-    assert.equal(t.rows[0]!.cells[ci], null, k);
-    assert.match(t.rows[0]!.errors[ci]!, /not evaluated yet/, k);
-  }
+  r.evaluations.push({ id: 'ev_x', items: [{ id: 'jv', type: 'point', data: 'j_pt', expr: 'solid.sxx' }, ...['m', 'h'].flatMap((k) => ['sxx', 'sxy'].map((e) => ({ id: `${k}_${e}`, type: 'integral', data: `${k}_cl`, expr: `solid.${e}` })))] });
+  const t = evalTable(spec, 'ev_x', [run]), of = (k: string) => t.rows[0]!.cells[t.columns.findIndex((c) => c.key === k)] as number;
+  const ci = t.columns.findIndex((c) => c.key === 'jv');
+  assert.equal(t.rows[0]!.cells[ci], null);
+  assert.match(t.rows[0]!.errors[ci]!, /not evaluated yet/);
+  // both halves carry the normal stress; the shear stress is odd across the plane
+  assert.ok(Math.abs(of('m_sxx') / (2 * of('h_sxx')) - 1) < 1e-9, `${of('m_sxx')} ${2 * of('h_sxx')}`);
+  assert.ok(Math.abs(of('m_sxy')) < 1e-9 * Math.abs(of('h_sxy')), `${of('m_sxy')} ${of('h_sxy')}`);
 });
 
 test('steps: item > group > dataset; rows are the union of the items selections', async () => {

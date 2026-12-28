@@ -19,7 +19,7 @@ export interface UnitsApi {
 
 /** Preferred display names for dimensions common in specs (first match wins); others fall back to @amp/core. */
 const SPEC_NAMED = ['1', 'm', 'm^2', 'm^3', 's', 'Hz', 'kg', 'A', 'K', 'V', 'W', 'J', 'N', 'Pa', 'T', 'C', 'W/m^2', 'W/m^3',
-  'W/(m*K)', 'W/(m^2*K)', 'J/(kg*K)', 'kg/m^3', 'm/s', 'S/m', 'V/m', 'A/m^2', 'F/m', 'H/m', '1/K'];
+  'W/(m*K)', 'W/(m^2*K)', 'J/(kg*K)', 'kg/m^3', 'm/s', 'S/m', 'V/m', 'A/m^2', 'F/m', 'H/m', 'Wb/m', '1/K'];
 const namedCache = new Map<string, number[]>();
 const namedDim = (n: string): number[] => {
   let d = namedCache.get(n);

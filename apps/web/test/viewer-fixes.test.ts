@@ -12,7 +12,7 @@ import { buildMesh } from '../src/lib/engine/spec-adapter.ts';
 import { beside, PICTURE_MIN } from '../src/lib/gfx/beside.ts';
 import { drawnDeformed, largest, motionScale } from '../src/lib/gfx/motion.ts';
 import { axisLabel, axisMargin, noRound } from '../src/lib/gfx/ticks.ts';
-import { revolveSurface, revolvedByCell } from '../src/lib/post/revolve.ts';
+import { evalDataset, type AdapterRun } from '../src/lib/results/adapter.ts';
 import { exterior } from '../src/lib/post/solid3d.ts';
 
 const f = (name: string, physics = 'solid'): FieldData => ({ name, unit: 'm', space: 'H1P2', components: 3, physics, data: new Float64Array(3) });
@@ -98,21 +98,30 @@ test('lines of quadratic elements run through the node in the middle of each edg
 });
 
 test('a revolved body keeps a jump between two materials and leaves out cells without values', () => {
-	const m = mesh('schema: amp-spec/0\nid: r\ntitle: r\ngeometry:\n  dim: 2\n  axisym: true\n  features:\n    - {id: lo, type: rect, settings: {center: {value: [0.5, 0.5], unit: m}, size: {value: [1, 1], unit: m}}}\n    - {id: hi, type: rect, settings: {center: {value: [0.5, 1.5], unit: m}, size: {value: [1, 1], unit: m}}}\nmesh: {size: {hmax: {value: 0.4, unit: m}}}\n');
-	const dom = m.cells.domain, npe = m.cells.conn.length / dom.length, cut: [number, number] = [0, 1.5 * Math.PI];
-	const s = revolveSurface(m, 32, cut), o = { npe, components: 1, comp: 0, a: 2, b: 1, p1: true };
-	const byNode = Float64Array.from(m.cells.conn, (_, i) => dom[Math.floor(i / npe)]!);
-	const top = (d: number) => { for (let e = 0; e < dom.length; e++) if (dom[e] === d) return m.nodes[2 * m.cells.conn[npe * e]! + 1]! + m.nodes[2 * m.cells.conn[npe * e + 1]! + 1]! + m.nodes[2 * m.cells.conn[npe * e + 2]! + 1]! > 3; return false; };
-	for (const v of [revolvedByCell(dom, s, { ...o, cellwise: true }), revolvedByCell(byNode, s, { ...o, cellwise: false })])
-		for (let t = 0; t < v.length; t += 3) {
-			assert.ok(v[t] === v[t + 1] && v[t] === v[t + 2] && (v[t] === 1 || v[t] === 3), 'one material per triangle');
-			const z = (s.pos[3 * t + 2]! + s.pos[3 * t + 5]! + s.pos[3 * t + 8]!) / 3 + s.c0[2];
-			if (Math.abs(z - 1) > 1e-6) assert.equal(top((v[t]! - 1) / 2), z > 1);
+	const rect = (id: string, z: number) => ({ id, type: 'rect', settings: { center: { value: [0.5, z], unit: 'm' }, size: { value: [1, 1], unit: 'm' } } });
+	const spec = (domains: string[]) => ({ schema: 'amp-spec/0', id: 'r', title: 'r', geometry: { dim: 2, axisym: true, features: [rect('lo', 0.5), rect('hi', 1.5)] }, mesh: { size: { hmax: { value: 0.4, unit: 'm' } } },
+		physics: [{ id: 'ht', type: 'heat', select: domains }], studies: [{ id: 'std', type: 'stationary', physics: ['ht'] }], results: { datasets: [{ id: 'sol', type: 'solution', data: 'std' }, { id: 'whole', type: 'revolve', data: 'sol', sweep: '360 deg', layers: 32 }] } });
+	const m = mesh(JSON.stringify({ ...spec([]), physics: [], studies: [], results: undefined })), dom = m.cells.domain, npe = m.cells.conn.length / dom.length;
+	const zMid = (e: number) => [0, 1, 2].reduce((s, k) => s + m.nodes[2 * m.cells.conn[npe * e + k]! + 1]! / 3, 0);
+	const upper = dom[Array.from(dom, (_, e) => e).find((e) => zMid(e) > 1)!]!;
+	const of = (name: string, space: string, data: Float64Array, more = {}) => ({ name, unit: '1', space, components: 1, physics: 'ht', data, ...more }) as unknown as FieldData;
+	const mean = Float64Array.from({ length: m.nodes.length / 2 }, (_, i) => { const z = m.nodes[2 * i + 1]!; return Math.abs(z - 1) < 1e-9 ? 1.5 : z > 1 ? 2 : 1; });
+	const run = (domains: string[], fields: FieldData[]) => ({ key: domains.join() || 'all', mesh: m, params: new Map(), studies: ['std'], label: '', solution: { meshHash: m.hash, fields, scalars: {}, run: { startedAt: '2026-12-27' } } }) as unknown as AdapterRun;
+	const both = [of('cellwise', 'DG0', Float64Array.from(dom, (d) => (d === upper ? 2 : 1))), of('nodal', npe === 6 ? 'H1P2' : 'H1P1', mean, { elementNodal: Float64Array.from(m.cells.conn, (_, i) => (dom[Math.floor(i / npe)] === upper ? 2 : 1)) })];
+	for (const f of both) for (const open of [false, true]) {
+		const v = evalDataset(spec(['dom:lo', 'dom:hi']), 'whole', `ht.${f.name}`, run(['dom:lo', 'dom:hi'], both), { open });
+		assert.ok(v.values && !v.error, v.error);
+		for (let t = 0; t < v.values.length; t += 3) {
+			const z = (v.points[3 * t + 2]! + v.points[3 * t + 5]! + v.points[3 * t + 8]!) / 3;
+			for (const x of [0, 1, 2]) assert.ok(Math.abs(v.values[t + x]! - (z > 1 ? 2 : 1)) < 1e-9, `${f.name} at z = ${z}: ${v.values[t + x]}`);
 		}
-	const on = Uint8Array.from(dom, (d) => (top(d) ? 1 : 0)), h = revolveSurface(m, 32, cut, on);
-	assert.ok(Math.abs(h.c0[2] - 1.5) < 1e-12 && Math.abs(h.half[2] - 0.5) < 1e-12);
-	for (let i = 2; i < h.pos.length; i += 3) assert.ok(Math.abs(h.pos[i]!) < 0.5 + 1e-6);
-	assert.ok(h.pos.some((_, i) => i % 9 === 2 && [0, 3, 6].every((k) => Math.abs(h.pos[i + k]! + 0.5) < 1e-6)), 'closed where the left-out part began');
+	}
+	const half = evalDataset(spec(['dom:hi']), 'whole', 'ht.cellwise', run(['dom:hi'], both), { open: true }), P = half.points;
+	assert.ok(half.values && half.values.every((x) => x === 2));
+	let closed = 0;
+	for (let i = 2; i < P.length; i += 3) assert.ok(P[i]! > 1 - 1e-9);
+	for (let t = 0; t < P.length; t += 9) if ([2, 5, 8].every((k) => Math.abs(P[t + k]! - 1) < 1e-9)) closed++;
+	assert.ok(closed > 0, 'closed where the left-out part began');
 });
 
 test('the curve panel and the picture never overlap, for any height of the toolbar', () => {

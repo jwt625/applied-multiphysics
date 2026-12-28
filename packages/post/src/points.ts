@@ -8,6 +8,7 @@ import type { CellType, FieldData, Mesh } from '@amp/spec/types';
 import { NPC, nCells } from '@amp/physics/common/mesh';
 import { REF_DIM, shape } from '@amp/physics/common/lagrange';
 import { locatorFor } from './evaluate.ts';
+import type { PointMap } from './space.ts';
 
 export interface PointSet {
   /** the mesh the cells refer to */
@@ -26,6 +27,9 @@ export interface PointSet {
   normal?: Float64Array;
   /** unit tangent per point (dim per point), where the set lies on a line or a 2D edge */
   tangent?: Float64Array;
+  /** points of a chained dataset (space.ts): their place in the body. `x`, `cell` and `ref` then belong to the solved mesh,
+   *  coordinates, normals and tangents of an expression to the body */
+  map?: PointMap;
 }
 
 /** Flatten [[x, y(, z)], ...] or a flat array into dim coordinates per point. */

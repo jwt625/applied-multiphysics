@@ -5,7 +5,19 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
-- Examples page: a banner with three coupled models, moving pictures of their fields and their main results. The library sections have large icons.
+- Examples page: a banner with three coupled models, moving pictures of their fields and their main results. In every other section one model stands large above the cards, with its numbers and facts. The sections have large icons.
+- Result datasets build on each other: an array, a mirror or a revolution, then cut planes, cut lines, points, plots and evaluations on the whole body.
+- One click for what usually goes together: repeat periodic cells, revolve an axisymmetric section, mirror to the full body. A second click takes it away again.
+- Cut planes through 3D and revolved bodies are drawn, and results say whose values they show where a cut lies on the border of two materials.
+- Copies that would overlap are refused, also where curved bodies overlap by a thin strip. If the mesh is too coarse to tell overlap from touching, a note says so.
+- A revolved model with a region of interest, such as the Helmholtz coil, is framed and coloured there, not at its air box.
+- The bar of a running animation takes one line, also on small screens.
+- 3D models are framed below the toolbar and the animation bar, so that nothing covers them in low windows.
+- Cut planes through strongly curved 3D cells are about nine times faster; a revolved body with a very fine section appears in about 2 s.
+- Three models show it: the field along five glass wedges, a cut beside the axis of an egg, a wave along five beam cells.
+
+## 0.2.8 - 2026-12-27
+
 - New colours, each with one meaning: blue for what is selected, green for compute and solved, red for errors, beige for attention, aqua for running, yellow for what is picked in the view.
 - The toolbar above the view keeps every control at the same place in all modes, before and after a solve. What does not apply is grey and says why. Icons replace words; the name appears after one second, or at once with the keyboard.
 - Model tree: the add button stands right after the name. Every row has a menu with the same entries, by right click, the "..." button, Shift+F10 or a long press. New in it: copy a part of the model as YAML.

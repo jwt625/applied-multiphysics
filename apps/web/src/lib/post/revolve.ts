@@ -19,9 +19,6 @@ export interface RevolvedSurface {
 	/** corner pair of a mid-edge vertex (tri6 / line3 mid nodes; corners: the node twice), for nodal data on corners only */
 	pair: Int32Array;
 	phi: Float32Array;
-	/** per vertex the place of its node in the cell list (nodes per cell x cell + local node), and of the two corners of `pair` */
-	slot: Int32Array;
-	slots: Int32Array;
 	/** ring circles at geometry corners and the outline of the section planes, segment pairs (3 floats per vertex) */
 	rings: Float32Array;
 	c0: [number, number, number];
@@ -30,15 +27,12 @@ export interface RevolvedSurface {
 
 const TRI6_SPLIT = [[0, 3, 5], [3, 1, 4], [5, 4, 2], [3, 4, 5]];
 
-/** `on` (1 per cell): the body of these cells only. */
-export function revolveSurface(m: Mesh, nPhi = 64, cut: [number, number] | null = null, on: Uint8Array | null = null): RevolvedSurface {
+export function revolveSurface(m: Mesh, nPhi = 64, cut: [number, number] | null = null): RevolvedSurface {
 	const N = m.nodes, f = m.facets, c = m.cells;
 	const npf = f.type === 'line3' ? 3 : 2, nf = f.conn.length / npf;
 	const npc = c.type === 'tri6' ? 6 : 3, nc = c.conn.length / npc;
 	let rmax = 0, z0 = Infinity, z1 = -Infinity;
-	const kept = on ? new Uint8Array(N.length / 2) : null;
-	if (kept) for (let i = 0; i < c.conn.length; i++) if (on![Math.floor(i / npc)]) kept[c.conn[i]!] = 1;
-	for (let i = 0; i < N.length; i += 2) if (!kept || kept[i / 2]) { rmax = Math.max(rmax, N[i]!); z0 = Math.min(z0, N[i + 1]!); z1 = Math.max(z1, N[i + 1]!); }
+	for (let i = 0; i < N.length; i += 2) { rmax = Math.max(rmax, N[i]!); z0 = Math.min(z0, N[i + 1]!); z1 = Math.max(z1, N[i + 1]!); }
 	const zc = (z0 + z1) / 2, tol = 1e-9 * Math.max(rmax, z1 - z0);
 	const R = (n: number) => N[2 * n]!, Z = (n: number) => N[2 * n + 1]!;
 	const [p0, p1] = cut ?? [0, 2 * Math.PI];
@@ -47,15 +41,13 @@ export function revolveSurface(m: Mesh, nPhi = 64, cut: [number, number] | null 
 
 	// outward side of each boundary facet: away from the centroid of the cell that owns its corner edge
 	const owner = new Map<string, number>();
-	for (let e = 0; e < nc; e++) if (!on || on[e]) for (const [i, j] of [[0, 1], [1, 2], [2, 0]] as const) { const a = c.conn[npc * e + i]!, b = c.conn[npc * e + j]!; owner.set(a < b ? `${a},${b}` : `${b},${a}`, e); }
-	const ownerOf = (s: number) => { const a = f.conn[npf * s]!, b = f.conn[npf * s + 1]!; return owner.get(a < b ? `${a},${b}` : `${b},${a}`); };
-	type Seg = { a: number; b: number; e: number; n: [number, number]; cell: number };
+	for (let e = 0; e < nc; e++) for (const [i, j] of [[0, 1], [1, 2], [2, 0]] as const) { const a = c.conn[npc * e + i]!, b = c.conn[npc * e + j]!; owner.set(a < b ? `${a},${b}` : `${b},${a}`, e); }
+	type Seg = { a: number; b: number; e: number; n: [number, number] };
 	const segs: Seg[] = [];
 	for (let s = 0; s < nf; s++) {
 		const a = f.conn[npf * s]!, b = f.conn[npf * s + 1]!;
 		if (R(a) < tol && R(b) < tol) continue; // on the axis: not a surface
-		const cell = ownerOf(s);
-		if (on && cell === undefined) continue; // between cells that are left out
+		const cell = owner.get(a < b ? `${a},${b}` : `${b},${a}`);
 		let cr = 0, cz = 0;
 		if (cell !== undefined) { for (let k = 0; k < 3; k++) { cr += R(c.conn[npc * cell + k]!) / 3; cz += Z(c.conn[npc * cell + k]!) / 3; } }
 		const parts = npf === 3 ? [[a, f.conn[3 * s + 2]!], [f.conn[3 * s + 2]!, b]] : [[a, b]];
@@ -64,7 +56,7 @@ export function revolveSurface(m: Mesh, nPhi = 64, cut: [number, number] | null 
 			let n: [number, number] = [dz / l, -dr / l];
 			const mr = (R(p) + R(q)) / 2 - cr, mz = (Z(p) + Z(q)) / 2 - cz;
 			if (cell !== undefined && n[0] * mr + n[1] * mz < 0) n = [-n[0], -n[1]];
-			segs.push({ a: p, b: q, e: f.boundary[s]!, n, cell: cell ?? 0 });
+			segs.push({ a: p, b: q, e: f.boundary[s]!, n });
 		}
 	}
 	// smooth profile normal at a segment end: segments at that node within 35 deg of this one
@@ -78,13 +70,12 @@ export function revolveSurface(m: Mesh, nPhi = 64, cut: [number, number] | null 
 		return [sr / l, sz / l];
 	};
 
-	const pos: number[] = [], nrm: number[] = [], node: number[] = [], phi: number[] = [], pair: number[] = [], slot: number[] = [], slots: number[] = [];
+	const pos: number[] = [], nrm: number[] = [], node: number[] = [], phi: number[] = [], pair: number[] = [];
 	// corners of each mid node (line3 facets, tri6 cells)
 	const mids = new Map<number, [number, number]>();
 	if (npf === 3) for (let s = 0; s < nf; s++) mids.set(f.conn[3 * s + 2]!, [f.conn[3 * s]!, f.conn[3 * s + 1]!]);
 	if (npc === 6) for (let e = 0; e < nc; e++) for (const [mi, a, b] of [[3, 0, 1], [4, 1, 2], [5, 2, 0]] as const) mids.set(c.conn[6 * e + mi]!, [c.conn[6 * e + a]!, c.conn[6 * e + b]!]);
-	const place = (cell: number, n: number) => { for (let k = 0; k < npc; k++) if (c.conn[npc * cell + k] === n) return npc * cell + k; return npc * cell; };
-	const vert = (n: number, p: number, nx: number, ny: number, nz: number, cell: number) => {
+	const vert = (n: number, p: number, nx: number, ny: number, nz: number) => {
 		const r = R(n);
 		pos.push(r * Math.cos(p), r * Math.sin(p), Z(n) - zc);
 		nrm.push(nx, ny, nz);
@@ -92,16 +83,14 @@ export function revolveSurface(m: Mesh, nPhi = 64, cut: [number, number] | null 
 		phi.push(p);
 		const pr = mids.get(n);
 		pair.push(pr ? pr[0] : n, pr ? pr[1] : n);
-		slot.push(place(cell, n));
-		slots.push(place(cell, pr ? pr[0] : n), place(cell, pr ? pr[1] : n));
 	};
-	const shell = (n: number, p: number, pn: [number, number], cell: number) => vert(n, p, pn[0] * Math.cos(p), pn[0] * Math.sin(p), pn[1], cell);
+	const shell = (n: number, p: number, pn: [number, number]) => vert(n, p, pn[0] * Math.cos(p), pn[0] * Math.sin(p), pn[1]);
 	for (const g of segs) {
 		const na = endNormal(g, g.a), nb = endNormal(g, g.b);
 		for (let k = 0; k < K; k++) {
 			const q0 = phiK(k), q1 = phiK(k + 1);
-			shell(g.a, q0, na, g.cell); shell(g.b, q0, nb, g.cell); shell(g.b, q1, nb, g.cell);
-			shell(g.a, q0, na, g.cell); shell(g.b, q1, nb, g.cell); shell(g.a, q1, na, g.cell);
+			shell(g.a, q0, na); shell(g.b, q0, nb); shell(g.b, q1, nb);
+			shell(g.a, q0, na); shell(g.b, q1, nb); shell(g.a, q1, na);
 		}
 	}
 	// section planes of a cutaway: the meridional mesh at phi0 (outward normal -e_phi) and phi1 (+e_phi)
@@ -109,9 +98,8 @@ export function revolveSurface(m: Mesh, nPhi = 64, cut: [number, number] | null 
 		for (const [p, sgn] of [[p0, -1], [p1, 1]] as const) {
 			const nx = -Math.sin(p) * sgn, ny = Math.cos(p) * sgn;
 			for (let e = 0; e < nc; e++) {
-				if (on && !on[e]) continue;
 				const tris = npc === 6 ? TRI6_SPLIT : [[0, 1, 2]];
-				for (const t of tris) for (const k of t) vert(c.conn[npc * e + k]!, p, nx, ny, 0, e);
+				for (const t of tris) for (const k of t) vert(c.conn[npc * e + k]!, p, nx, ny, 0);
 			}
 		}
 	}
@@ -127,22 +115,10 @@ export function revolveSurface(m: Mesh, nPhi = 64, cut: [number, number] | null 
 	}
 	// outline of the section planes (the meridional boundary, axis included)
 	if (cut) for (const p of [p0, p1]) for (let s = 0; s < nf; s++) {
-		if (on && ownerOf(s) === undefined) continue;
 		const ids = npf === 3 ? [f.conn[3 * s]!, f.conn[3 * s + 2]!, f.conn[3 * s + 1]!] : [f.conn[2 * s]!, f.conn[2 * s + 1]!];
 		for (let k = 0; k + 1 < ids.length; k++) { const a = ids[k]!, b = ids[k + 1]!; rings.push(R(a) * Math.cos(p), R(a) * Math.sin(p), Z(a) - zc, R(b) * Math.cos(p), R(b) * Math.sin(p), Z(b) - zc); }
 	}
-	return { pos: Float32Array.from(pos), nrm: Float32Array.from(nrm), node: Int32Array.from(node), pair: Int32Array.from(pair), slot: Int32Array.from(slot), slots: Int32Array.from(slots), phi: Float32Array.from(phi), rings: Float32Array.from(rings), c0: [0, 0, zc], half: [rmax, rmax, (z1 - z0) / 2] };
-}
-
-/**
- * a v + b at the revolved vertices of a field with its own value in each cell (`cellwise`: one per cell; else one per
- * node of each cell, `perCell` of field2d.ts), so a jump between two materials stays a jump. comp -1: the length.
- */
-export function revolvedByCell(v: ArrayLike<number>, s: RevolvedSurface, o: { npe: number; components: number; comp: number; cellwise: boolean; p1: boolean; a: number; b: number }): Float32Array {
-	const n = s.slot.length, nc = o.components, out = new Float32Array(n);
-	const at = (i: number) => { if (nc === 1) return v[i]!; if (o.comp >= 0) return v[nc * i + o.comp]!; let q = 0; for (let k = 0; k < nc; k++) q += v[nc * i + k]! ** 2; return Math.sqrt(q); };
-	for (let i = 0; i < n; i++) out[i] = o.a * (o.cellwise ? at(Math.floor(s.slot[i]! / o.npe)) : o.p1 ? 0.5 * (at(s.slots[2 * i]!) + at(s.slots[2 * i + 1]!)) : at(s.slot[i]!)) + o.b;
-	return out;
+	return { pos: Float32Array.from(pos), nrm: Float32Array.from(nrm), node: Int32Array.from(node), pair: Int32Array.from(pair), phi: Float32Array.from(phi), rings: Float32Array.from(rings), c0: [0, 0, zc], half: [rmax, rmax, (z1 - z0) / 2] };
 }
 
 /** Reconstructed field at the revolved vertices: comp -1 magnitude, 0 E_r, 1 E_phi, 2 E_z (Cartesian-free, display). */
