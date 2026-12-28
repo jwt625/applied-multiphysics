@@ -15,7 +15,7 @@ import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts
 import { DIRECT_WARN, DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
 import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, propagating, rectangularPort, toReference, type LinePath, type PortModel } from './ports.ts';
 import { openEdges, portInLayer, portsInLayer } from './layer-ports.ts';
-import { FarField, incident, layerGeometry, layerTensors, oneCellThick, pattern, planeWaveSource, tooLarge, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
+import { endsInLayer, FarField, incident, layerGeometry, layerTensors, oneCellThick, pattern, planeWaveSource, tooLarge, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
 
 export const DRIVEN_BC_TYPES = ['pec', 'pmc', 'impedance', 'port', 'scattering', 'pml', 'plane-wave'] as const;
 export const DRIVEN_NORMALIZATION = 'peak amplitudes, time convention exp(+j omega t) (instantaneous field = Re(E exp(j omega t))); an excited port sends its power (default 1 W) into the model, a plane wave has its stated amplitude';
@@ -129,6 +129,8 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     const b = pmls[0], x = (b.settings ?? {}) as { R0?: unknown; order?: number; shape?: 'box' | 'cylinder' | 'sphere'; center?: unknown };
     layerSpec = { cell: layerCell, shape: x.shape ?? 'box', center: (x.center !== undefined ? qVec(spec, x.center, `${b.id}.center`) : [0, 0, 0]) as [number, number, number], R0: x.R0 !== undefined ? q(spec, x.R0, `${b.id}.R0`) : 1e-6, order: x.order ?? 2 };
     layerGeo = layerGeometry(mesh, s, layerSpec);
+    const cut = endsInLayer(mesh, s, layerSpec, layerGeo, (t, u) => md0.epsRe[t] === md0.epsRe[u] && md0.epsIm[t] === md0.epsIm[u] && md0.mu[t] === md0.mu[u]);
+    if (cut.length) note(`warning: ${cut.map((d) => `'${d}'`).join(', ')} ${cut.length > 1 ? 'go' : 'goes'} on from the model into the matched layer '${b.id}' but ${cut.length > 1 ? 'end' : 'ends'} inside it; a wave guided there comes back from the end. Let the material run to the outer side of the layer`);
     if (oneCellThick(mesh, s, layerSpec, layerGeo)) note(`warning: the matched layer '${b.id}' is only one cell thick in places; the wave that comes back changes S by up to about 0.1 (0.01 with two cells, measured in a guide) and the radiated power by several percent. Use at least two cells across it (nz of its layers, a smaller hmax, or a thicker layer)`);
   }
   for (const b of of('port')) if (pmls[0] && facetsOf(b).some((f) => s.faces.cellsOf(f, mask).some((t) => layerCell[t]))) throw new Error(portInLayer(b.id, pmls[0].id));
