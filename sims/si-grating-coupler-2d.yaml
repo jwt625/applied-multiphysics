@@ -107,6 +107,10 @@ results:
     - {id: tbl_s, from: ev_s}
     - {id: tbl_sweep, from: ev_sweep}
   plots:
+    - id: spectrum
+      type: plot1d
+      items:
+        - {id: spectrum_curve, type: tablegraph, table: tbl_sweep}
     - id: Ez_field
       type: plot2d
       data: sol_s
@@ -117,10 +121,6 @@ results:
       data: sol_s
       items:
         - {id: Ez_abs_surf, type: surface, expr: w.Ez_abs, unit: V/m}
-    - id: spectrum
-      type: plot1d
-      items:
-        - {id: spectrum_curve, type: tablegraph, table: tbl_sweep}
 provenance:
   values:
     params.t_si: {basis: paper_exact, source: "D. Taillaert et al., Jpn. J. Appl. Phys. 45(8A), 6071-6077 (2006), doi 10.1143/JJAP.45.6071", locator: "p.6072 text and Fig. 2 (220 nm Si core, n = 3.47)", date: 2026-11-18}

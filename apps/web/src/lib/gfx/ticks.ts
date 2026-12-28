@@ -80,3 +80,10 @@ export function fmtEng(v: number, unit: string, sig = 3): { num: string; unit: s
 	const m = v / f;
 	return { num: Number(m.toPrecision(sig)).toString(), unit: p + unit };
 }
+
+const HERTZ: Readonly<Record<string, number>> = { kHz: 1e3, MHz: 1e6, GHz: 1e9, THz: 1e12 };
+/** Factor and unit for an axis of frequencies up to `max` Hz: kHz, MHz, GHz or THz; other units stay as they are. */
+export function hertzOf(unit: string, max: number): [number, string] {
+	const u = unit === 'Hz' ? fmtEng(max, 'Hz').unit : unit;
+	return [HERTZ[u] ?? 1, HERTZ[u] ? u : unit];
+}

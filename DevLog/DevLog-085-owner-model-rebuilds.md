@@ -13,7 +13,7 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
-State of 0.2.16, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
+State of 0.2.17, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
 Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
 
 | | Targets |
@@ -51,7 +51,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 24 | Folded bender and tilt mirror | ln-folded-bender, ln-tilt-mirror | 0.2.13 | mirror; bender: resonances only | 3 within 1 %; 4 within 10 % | bender: movement, charge and signs not compared |
 | 25 | Fibre with a weight against vibration | fibre-vibration-weight | 0.2.14 | yes | 1 within 0.1 %; 1 within 1 %; 2 within 10 % | |
 | 26 | Silicon crystal cavity for millimetre waves | silicon-beam-crystal-cell (one cell) | 0.2.14 | cell | 2 within 0.1 % | whole cavity: about 8 GB (estimate), more than a page can use |
-| 27 | Lithium niobate mirror cell and nanobeam | none | | no | none | mirror cell in work; nanobeam not started |
+| 27 | Lithium niobate mirror cell and nanobeam | none | | mirror cell, before its release | none | mirror cell: model in work; nanobeam not started |
 | 28 | Lithium niobate plate in water | ln-plate-in-water | 0.2.15 | yes | 3 within 10 %; 1 further off | |
 
 ### Targets 29 to 100 (added 2026-12-28)
@@ -261,6 +261,12 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 11:10 PST: Play heaters on all four edges merged (PR 74), for 0.2.16. A twentieth of each edge stays free at every corner: the smallest value tested at which the heat is right to about 1 %.
 - 11:10 PST: lead on the open miss of the horn at 4 GHz: the check of the lumped port for the tapered-slot antenna shows that coarse cells on a feed strip make the line up to 8 % too low in impedance, about 0.08 in S11 at most. The horn has such a feed. Not proven; a run with a finer feed is asked for.
 - 11:16 PST: rebuilt models rated against another solver merged (PR 75): 34 models have the example type "Another solver", 33 of them with levels; a rebuilt model has this type from its first day. Files for targets 73 and 44 settled. Release 0.2.16 prepared from main f5546617.
+- 11:48 PST: released 0.2.16 (f7c18ff4), live 11:48. Checks: suite 1826 tests with 0 failed, regression 11 repeated with 0 moved, complete browser run 238 checks with 0 failed and 17 with a warning. Live check: 205 of 205 models at 1440 and 390 px, three models solve on the site.
+- 11:50 PST: owner: a request marked ASAP goes live before everything else. The correction of the example types waited 28 minutes for checks of other changes. Rule in the skill release-site.
+- 11:53 PST: merged PR 76: the first Compute opens the plot of the card, the model tree follows the plot in view.
+- 11:54 PST: mirror cell compared locally before its model is published: five rated quantities, two within 0.1 % and three within 1 %. Levels are formed again on the mesh a visitor opens.
+- 11:55 PST: owner: release 0.2.17 as soon as results per frequency and zoom are merged, with checks limited to the interface. One model for each frequency solver touched by it is solved as well; the long runs follow after the release.
+- 12:00 PST: results per frequency (PR 78) merged; zoom in line plots (PR 82) goes in with the release. Release 0.2.17 prepared.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -281,6 +287,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 09:28 PST, 2026-12-28 | 22.2 | 10.8M | 87.0M | 1833M |
 | 10:36 PST, 2026-12-28 | 23.3 | 11.2M | 90.8M | 1905M |
 | 11:16 PST, 2026-12-28 | 24.0 | 11.7M | 95.1M | 1995M |
+| 12:00 PST, 2026-12-28 | 24.7 | 11.9M | 97.2M | 2029M |
 
 ### Estimate for all 100 targets (2026-12-28 10:36 PST)
 An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.

@@ -82,6 +82,14 @@ results:
     - {id: tbl, from: ev}
     - {id: tbl_w, from: ev_w}
   plots:
+    - id: profile
+      type: plot1d
+      label: Movement across the strip, modes 1 to 3
+      data: across
+      items:
+        - {id: prof_1, label: mode 1, type: linegraph, steps: 0, x: y, expr: solid.normU, unit: nm, xunit: um}
+        - {id: prof_2, label: mode 2, type: linegraph, steps: 1, x: y, expr: solid.normU, unit: nm, xunit: um}
+        - {id: prof_3, label: mode 3, type: linegraph, steps: 2, x: y, expr: solid.normU, unit: nm, xunit: um}
     - id: shape_1
       type: plot2d
       label: Mode 1, movement
@@ -94,14 +102,6 @@ results:
       data: sol
       steps: 1
       items: [{id: s2, type: surface, expr: solid.normU, unit: nm}]
-    - id: profile
-      type: plot1d
-      label: Movement across the strip, modes 1 to 3
-      data: across
-      items:
-        - {id: prof_1, label: mode 1, type: linegraph, steps: 0, x: y, expr: solid.normU, unit: nm, xunit: um}
-        - {id: prof_2, label: mode 2, type: linegraph, steps: 1, x: y, expr: solid.normU, unit: nm, xunit: um}
-        - {id: prof_3, label: mode 3, type: linegraph, steps: 2, x: y, expr: solid.normU, unit: nm, xunit: um}
     - id: speed_width
       type: plot1d
       label: Mode speed over strip width

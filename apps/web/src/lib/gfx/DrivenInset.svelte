@@ -11,7 +11,7 @@
 	import { fmt, fmtEng } from './ticks';
 	import { unitLabel } from './units';
 
-	let { w, view, step = 0, box, onclose }: { w: Wave2DExtras; view: 'sparams' | 'farfield' | 'bands'; step?: number; /** its place in the graphics pane, px */ box: Box; onclose: () => void } = $props();
+	let { w, run = 0, view, step = 0, box, onclose }: { w: Wave2DExtras; /** another run: its plots show everything again */ run?: number; view: 'sparams' | 'farfield' | 'bands'; step?: number; /** its place in the graphics pane, px */ box: Box; onclose: () => void } = $props();
 
 	let quantity = $state<'dB' | 'phase'>('dB');
 	let inp = $state(0);
@@ -74,15 +74,15 @@
 	</div>
 	<div class="bd">
 		{#if view === 'bands'}
-			{#if bs}<LinePlot series={bs.series.map((x) => ({ ...x, markers: x.x.length < 12 }))} xLabel="path length |Δk| (1/m)" yLabel={bandNorm && aLat ? 'f a / c0' : `f (${bs.yUnit})`} xMarks={bs.marks} ariaLabel="band diagram" toggles={false} />
+			{#if bs}<LinePlot viewKey={String(run)} series={bs.series.map((x) => ({ ...x, markers: x.x.length < 12 }))} xLabel="path length |Δk| (1/m)" yLabel={bandNorm && aLat ? 'f a / c0' : `f (${bs.yUnit})`} xMarks={bs.marks} ariaLabel="band diagram" toggles={false} />
 			{:else}<div class="msg dim">no band data</div>{/if}
 		{:else if view === 'sparams'}
 			{#if series.length}
-				<LinePlot {series} xLabel={`f (${sp.xUnit})`} yLabel={quantity === 'dB' ? '|S| (dB)' : 'arg S (deg)'} ariaLabel="S-parameters vs frequency" toggles={false} legend />
+				<LinePlot viewKey={String(run)} {series} xLabel={`f (${sp.xUnit})`} yLabel={quantity === 'dB' ? '|S| (dB)' : 'arg S (deg)'} ariaLabel="S-parameters vs frequency" toggles={false} legend />
 			{:else}<div class="msg dim">no S-parameters: the model has no ports with propagating modes</div>{/if}
 		{:else if ff}
-			{#if polar}<PolarPlot phiDeg={ff.phiDeg} r={ff.sigma} unit="m" db={ffDb} label="scattering width polar plot" />
-			{:else}<LinePlot series={ffSeries} xLabel="φ (deg)" yLabel={ffDb ? 'σ2D (dB re 1 m)' : 'σ2D (m)'} ariaLabel="scattering width vs angle" toggles={!ffDb} legend />{/if}
+			{#if polar}<PolarPlot viewKey={String(run)} phiDeg={ff.phiDeg} r={ff.sigma} unit="m" db={ffDb} label="scattering width polar plot" />
+			{:else}<LinePlot viewKey={String(run)} series={ffSeries} xLabel="φ (deg)" yLabel={ffDb ? 'σ2D (dB re 1 m)' : 'σ2D (m)'} ariaLabel="scattering width vs angle" toggles={!ffDb} legend />{/if}
 		{:else}<div class="msg dim">{ffs.length ? `${at.missing}; ${ffs.length} of ${w.perFrequency.length} have one` : 'no far field: the model has no plane-wave excitation or a lossy background'}</div>{/if}
 	</div>
 </div>

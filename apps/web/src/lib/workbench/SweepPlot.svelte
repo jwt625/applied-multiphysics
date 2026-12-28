@@ -64,7 +64,7 @@
 			{#if asMap && m && typeof m !== 'string' && m.solved && q}
 				<SweepMap map={{ ...m, unit: q.unit || m.unit }} name={q.name} tip={q.tip} bind:log={logY} />
 			{:else if series.length && d}
-				<LinePlot {series} xLabel={d.xLabel} {yLabel} bind:logX bind:logY ariaLabel={`${q?.name ?? ''} versus ${sw.axes[0]?.param ?? ''}`} />
+				<LinePlot {series} xLabel={d.xLabel} {yLabel} bind:logX bind:logY live={!sw.done} viewKey={`${s.startSeq} ${q?.key}`} ariaLabel={`${q?.name ?? ''} versus ${sw.axes[0]?.param ?? ''}`} />
 			{:else}<div class="m dim">{sw.done ? 'The solved points report no value.' : 'Waiting for the first point.'}</div>{/if}
 		</div>
 	</div>

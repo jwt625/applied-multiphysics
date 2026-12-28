@@ -12,6 +12,19 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New plot "Mode Spacings": histogram of the distances between neighbouring frequencies of an eigen study, next to the curves for independent levels and for random matrices.
 - Searches for more than 100 modes take less time.
 
+## 0.2.17 - 2026-12-28
+
+Plots now grow while a study over frequency solves, point by point, and every line plot can be zoomed. The first Compute of an example opens the plot shown on its card, and the model tree marks the plot in view.
+
+- Studies at several frequencies or angles show their line plot while they solve, with a point for each frequency as soon as it is done. A field in view comes back when the run is over. The Convergence tab has a point for each direct solve: the relative residual after it.
+- The axes of a plot follow its points while they come in. Convergence plots zoom in on the values; a threshold far outside of them is an arrow at the edge.
+- Zoom in every line plot, as on the Materials page: drag a box or along one axis, wheel over an axis, two fingers on a phone; double click shows all. While a study solves, a part you chose stays as new points come in.
+- Line plots over frequency have their axis in kHz, MHz, GHz or THz.
+- Fixed: a crystal solved with its full stiffness no longer gets a note that Young's modulus and Poisson's ratio are missing.
+- The first Compute opens the plot shown on the card of the example, with the same study, step, view and parts. A plot or study picked before, and a plot named by a link, still win.
+- The model tree selects the plot that a solve brings into view, opens the rows above it and scrolls to it. A row picked during the run stays, and nothing changes while you type.
+- Six examples got the picture of their card as a saved plot, such as the temperature across a heated wire and the potential along a pn junction.
+
 ## 0.2.16 - 2026-12-28
 
 Models rebuilt from earlier calculations now show how well they agree with another solver, quantity by quantity. The thermal plate in Play takes a heater on each of its four edges. The solvers for bands of light and of piezoelectric cells take turned crystals and cells without charge on their sides.

@@ -33,12 +33,14 @@ mesh:
     - {select: ['dom:wide', 'dom:narrow'], h: 0.05 um}
     - {select: ['bnd:wide.left', 'bnd:wide.right', 'bnd:wide.top', 'bnd:wide.bottom', 'bnd:narrow.left', 'bnd:narrow.right', 'bnd:narrow.top', 'bnd:narrow.bottom'], h: 0.02 um}
 studies:
-  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 3}}
+  - {id: modes, type: mode, label: "one width", physics: [ewg], settings: {wavelength: lambda0, nModes: 3}}
+  - {id: each_width, type: mode, label: "step of the sweep", physics: [ewg], settings: {wavelength: lambda0, nModes: 3}}
   - id: widths
     type: parametric
+    label: "15 widths of the narrow strip"
     physics: [ewg]
     settings:
-      study: modes
+      study: each_width
       sweep:
         - {param: w_narrow, values: [300 nm, 350 nm, 400 nm, 430 nm, 450 nm, 465 nm, 475 nm, 485 nm, 495 nm, 505 nm, 520 nm, 540 nm, 570 nm, 620 nm, 700 nm]}
 results:

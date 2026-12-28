@@ -34,6 +34,7 @@ studies:
 results:
   datasets:
     - {id: sol_modes, type: solution, data: modes}
+    - {id: middle, type: cutline, data: sol_modes, from: ["0 um", "-t_au"], to: ["0 um", "t_air"], n: 200}
   evaluations:
     - id: ev_modes
       data: sol_modes
@@ -44,6 +45,11 @@ results:
   tables:
     - {id: tbl_modes, from: ev_modes}
   plots:
+    - id: middle_line
+      type: plot1d
+      label: Size of the electric field across the gold surface
+      items:
+        - {id: middle_curve, type: linegraph, data: middle, x: arc, expr: ewg.normE, unit: V/m}
     - id: E_map
       type: plot2d
       data: sol_modes
