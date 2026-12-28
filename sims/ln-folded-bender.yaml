@@ -202,6 +202,15 @@ results:
       items:
         - {id: mo_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
         - {id: mo_def, type: deformation, expr: solid.u, scale: auto}
+    - id: mode_potential
+      type: plot3d
+      data: sol_f
+      steps: first
+      label: 'Lowest resonance, colour = potential in the crystal, aluminium lines hidden'
+      view: {camera: {from: [0.7, -0.45, 1.1]}, hide: ["dom:line_a.metal", "dom:line_b.metal"]}
+      items:
+        - {id: mode_potential_surf, type: surface, expr: es.V, unit: V}
+        - {id: mode_potential_def, type: deformation, expr: solid.u, scale: auto}
 provenance:
   values:
     params.L: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}

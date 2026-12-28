@@ -34,7 +34,7 @@ Not touched: physics, mesh, materials, values.
 - Hot arm, current density: 15.7 instead of 16.8 A/mm^2 at the top of the scale since main draws both sides of a material boundary; picture recorded again.
 
 ## Saved plots for the solved physics without one
-Of 82 pairs of a study and a physics without a field plot (59 models), 26 models got 37 plots. The first plot of each model stays first; no physics, mesh or value changed. Every plot was drawn in the workbench and checked with `apps/web/scripts/plot-check.ts`.
+Of 82 pairs of a study and a physics without a field plot (59 models), 26 models got 37 plots. The seven models added on main later were checked the same way: the folded bender got the potential of its lowest resonance, the tilt mirror that and the potential with the benders against each other; the five antennas and wave models have one physics each, with a plot. The first plot of each model stays first; no physics, mesh or value changed. Every plot was drawn in the workbench and checked with `apps/web/scripts/plot-check.ts`.
 
 Left out, with the reason:
 - One uniform temperature, so the map would be one flat colour (range 0 on the solved field): bimetal-strip, chip-warpage-2d, copper-via-array-surface-stress, die-warpage-3d, glass-panel-buildup-step, hybrid-bond-pad, molded-silicon-strip-heating, silicone-layer-well-shrinkage, silicone-well-shrinkage, tsv-stress-3d, tsv-stress-axisym, graphene-heater-ring-mode, sic-ring-heater-mode. The same for the moisture of flax-laminate-curvature (saturated everywhere).
@@ -51,7 +51,7 @@ In 0.2.12 the check called all 20 pictures the same, but printed a range of 116 
 - Now the view says when it draws what was asked for (`data-drawn`), and the check waits for that. `banner.json` holds a range for every picture; the check fails when a range is missing, differs, or changes between the two instants of a loop.
 
 ## Example cards that show another picture than the first Compute (2026-12-28 01:48)
-Of 197 listed models 43. Old drawings of the right plot were drawn again; here the choice of plot differs, or its camera and deformation. Main cause: after the first Compute the workbench shows a field in its own quick view, while the card shows a line plot (25) or a saved plot (18).
+Of 204 listed models 45 (with the seven models added on main, 2026-12-28 02:08). Old drawings of the right plot were drawn again; here the choice of plot differs, or its camera and deformation. Main cause: after the first Compute the workbench shows a field in its own quick view, while the card shows a line plot (25) or a saved plot (20).
 Proposal, not built, for the owner to decide: the first Compute opens the plot of the card.
 
 | Model | Card | After the first Compute |
@@ -75,6 +75,8 @@ Proposal, not built, for the owner to decide: the first Compute opens the plot o
 | interposer-thermal-3d | Temperature of the whole package | field T |
 | joule-wire | line of ht.T along the middle, made for the card, no saved plot | field ec.V |
 | ln-block-two-strips | Motion: coupled mode, strips shorted, 2.155 GHz | field solid.u at 2.155 GHz |
+| ln-folded-bender | Bent shape at 1 V, colour = potential in the crystal, aluminium lines hidden | field es.V |
+| ln-tilt-mirror | Plate tilted at 1 V, colour = height | field solid.u |
 | nafems-le10 | syy_map | field syy |
 | nafems-le11 | szz_map | field ht.T |
 | nafems-t1-hotspot | syy_map | field ht.T |

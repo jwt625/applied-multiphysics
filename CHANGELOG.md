@@ -5,7 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
-- New saved plots for solved physics that had none, in 26 models: the electric potential beside the motion of piezoelectric bodies, the temperature behind the light of heated guides, further modes, and direct against alternating current.
+- New saved plots for solved physics that had none, in 28 models: the electric potential beside the motion of piezoelectric bodies, the temperature behind the light of heated guides, further modes, and direct against alternating current.
 - Fixed: the first view of a model after Compute follows its first plot, also when that shows the size of a movement. The lithium niobate block with two strips opened on the electric potential instead of its motion.
 - Preview pictures on the example cards drawn again where the drawing had changed.
 - Models with a plane wave open on the total field at one moment, then show the scattered field and the size. Their maps leave out the absorbing layer, where the field has no meaning.

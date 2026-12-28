@@ -518,7 +518,7 @@
   "curled-horn-on-board": {
    "hash": "a1c38009ceebc94113d7fa5c4c8b2e1de024139580542da211533e281c726b39",
    "materials": "",
-   "engine": "47b617d382bf",
+   "engine": "36e6bfd746a5",
    "date": "2026-12-28",
    "files": {
     "geom": "curled-horn-on-board-geom.webp",
@@ -527,7 +527,7 @@
    },
    "status": "solved",
    "cells": 42363,
-   "solveMs": 23504,
+   "solveMs": 20042,
    "resultView": "plot field (first 3D plot group)"
   },
   "cylinder-array-channel-pocket": {
@@ -1221,9 +1221,9 @@
    "resultView": "default result view of the workbench"
   },
   "ln-folded-bender": {
-   "hash": "3342b7738bdbc26062f173fd1eb5480e2f86b33b90737aed426192cb9fca9a9d",
+   "hash": "a04898d3600a21a3e0b66972fa6d4ddaf6f6516da26bee2ac582a24e42f67b10",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "6fe4f331ba23",
+   "engine": "36e6bfd746a5",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-folded-bender-geom.webp",
@@ -1232,7 +1232,7 @@
    },
    "status": "solved",
    "cells": 20493,
-   "solveMs": 4046,
+   "solveMs": 4168,
    "resultView": "plot shape_potential (first 3D plot group)"
   },
   "ln-on-sapphire-mzm-4um": {
@@ -1281,9 +1281,9 @@
    "resultView": "default result view of the workbench"
   },
   "ln-tilt-mirror": {
-   "hash": "25ad29ca69505a4113b8bac8cd2288b16a00906c55e17e54d17a164586a7dbf8",
+   "hash": "42b289a3a213e82834b90b7e6a843616af62e973d870cd77b3316bebb1f056a7",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "6fe4f331ba23",
+   "engine": "36e6bfd746a5",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-tilt-mirror-geom.webp",
@@ -1292,7 +1292,7 @@
    },
    "status": "solved",
    "cells": 11430,
-   "solveMs": 2776,
+   "solveMs": 2637,
    "resultView": "plot tilt_height (first 3D plot group)"
   },
   "lvdt-voice-coil": {
