@@ -71,6 +71,9 @@ export function attachMesh<S extends Solution>(sol: S, mesh: Mesh): S {
   return sol;
 }
 
+/** Shortest time between two progress messages of a loop with short steps. */
+export const TELL_MS = 250;
+
 /** Throw if the run was cancelled (C4 signal). */
 export function checkAbort(signal?: AbortSignal): void {
   if (signal?.aborted) throw new Error('run cancelled');

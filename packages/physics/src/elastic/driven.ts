@@ -47,7 +47,7 @@ export async function solveElasticDriven(ctx: RunContext, p: ElasticProblem, per
   const layers = layersOf(spec, ctx.physicsId, m);
   const sol = await solvePiezoDriven({
     mesh: m, model: p.model === '3d' ? '3d' : 'plane-strain', solid: Uint8Array.from(p.mask), dielectric: new Uint8Array(nc), matOf, mats, solidBcs: p.bcs as never,
-    ground: [], potentials: [], terminals: [], freqs, spec, signal: ctx.signal, stress: true, who: 'elastic', progress: (s, f) => ctx.progress?.(s, f),
+    ground: [], potentials: [], terminals: [], freqs, spec, signal: ctx.signal, stress: true, who: 'elastic', progress: (...a) => ctx.progress?.(...a),
     ...(periodic.length ? { periodic } : {}), ...(layers ? { layers } : {}),
   });
   return withNotes(sol as Solution, p.notes ?? []);

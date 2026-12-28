@@ -10,7 +10,7 @@
 import { analyze } from '@amp/core/la/sparse';
 import { makeFactor } from '@amp/core/la/ldlt-select';
 import { classifyString, expressionRefs } from '@amp/spec';
-import type { Solution, Spec, StudyNode } from '@amp/spec/types';
+import type { RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
 import { FRESH } from '@amp/spec/fresh';
 import { NPC, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, restrict } from '../common/scalar.ts';
@@ -86,7 +86,7 @@ function refuse(p: HeatProblem): void {
   for (const [what, v] of values) if (dependsOnTime(v)) throw new Error(`heat: ${what} ${IN_TIME}`);
 }
 
-export async function solveHarmonic(p: HeatProblem, freqs: readonly number[], progress?: (f: number) => void): Promise<Solution & { notes?: string[] }> {
+export async function solveHarmonic(p: HeatProblem, freqs: readonly number[], progress?: RunContext['progress']): Promise<Solution & { notes?: string[] }> {
   refuse(p);
   if (!freqs.length || freqs.some((f) => !(f > 0) || !Number.isFinite(f))) throw new Error('heat: a frequency study needs frequencies above 0');
   const timer = new StageTimer(), m = p.mesh, n = nNodes(m), notes: string[] = [];
@@ -114,7 +114,7 @@ export async function solveHarmonic(p: HeatProblem, freqs: readonly number[], pr
 
   let resMax = 0, coarse = 0, coarseAt = '', below = false;
   for (const [i, f] of freqs.entries()) {
-    checkAbort(p.signal); progress?.(i / freqs.length);
+    checkAbort(p.signal); progress?.('solve', i / freqs.length, `frequency ${i + 1} of ${freqs.length}`, { of: freqs.length });
     const w = 2 * Math.PI * f, tag = freqs.length > 1 ? `_${i}` : '', re = Float64Array.from(Dr), im = Float64Array.from(Di);
     if (nf) {
       const Aim = Mf.map((v) => w * v), br = new Float64Array(nf), bi = new Float64Array(nf);

@@ -239,7 +239,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   for (let fi = 0; fi < nSteps; fi++) {
     checkAbort(ctx.signal);
     const pwDir = pwDirs[turns ? fi : 0]!, f = freqs[turns ? 0 : fi]!;
-    ctx.progress?.('solve', fi / nSteps, turns ? `direction ${((pwDir * 180) / Math.PI).toFixed(2)} deg` : `f = ${f.toPrecision(6)} Hz`);
+    ctx.progress?.('solve', fi / nSteps, turns ? `direction ${((pwDir * 180) / Math.PI).toFixed(2)} deg` : `f = ${f.toPrecision(6)} Hz`, { of: nSteps });
     const omega = 2 * Math.PI * f;
     // several frequencies: library material values (n, kappa) re-evaluated at lambda = c0 / f (prepareRun materialsAt);
     // a single frequency keeps ctx.materials (already bound at c0 / f by prepareRun)

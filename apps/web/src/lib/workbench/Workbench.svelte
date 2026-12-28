@@ -498,7 +498,9 @@
 		mobilePane = 'settings';
 		folds.target = pointer === p ? null : { node: p, pointer };
 	}
-	const statusText = $derived(!s ? '' : s.status === 'solving' ? 'computing' : s.status === 'meshing' ? 'meshing' : s.status === 'unavailable' ? 'results unavailable' : s.status === 'error' ? 'error' : s.status === 'solved' ? `solved ${fmtMs(s.lastOutcomeMs)}` : s.meshInfo ? `meshed ${fmtMs(s.meshInfo.roundTripMs)}` : '');
+	/** counted steps of the run and the time left (on a second line where the bar is full) */
+	const tally = $derived(s?.status === 'solving' ? appLog.brief : null);
+	const statusText = $derived(!s ? '' : s.status === 'solving' ? ['computing', tally?.count].filter(Boolean).join(', ') : s.status === 'meshing' ? 'meshing' : s.status === 'unavailable' ? 'results unavailable' : s.status === 'error' ? 'error' : s.status === 'solved' ? `solved ${fmtMs(s.lastOutcomeMs)}` : s.meshInfo ? `meshed ${fmtMs(s.meshInfo.roundTripMs)}` : '');
 </script>
 
 <Tip />
@@ -537,7 +539,7 @@
 			<Tool icon="download" name="Download" tip={own.mine && own.unfiled ? 'the model as a file; there is none of its newest state' : 'the model as a file'} mark={own.mine && own.unfiled} no={s ? '' : 'model is loading'} onclick={() => s && own.downloadOpen(s.model)} />
 			<ShareButton disabled={!s} stay={own.mine} link={shareLink} oncopied={(u, ok) => appLog.info(ok ? `link copied (${u.length} chars)` : `link: ${u}`)} />
 			<Tool icon="agent" name="Agent" tip="edit the model by chat" on={agentOpen} onclick={() => (agentOpen = !agentOpen)} />
-			<span class="st" class:run={s?.status === 'solving' || s?.status === 'meshing'} class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'} data-tip={statusText}>{statusText}</span>
+			<span class="st" class:run={s?.status === 'solving' || s?.status === 'meshing'} class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'} data-tip={[[statusText, tally?.left].filter(Boolean).join(', '), tally?.tip].filter(Boolean).join('\n')}><span>{statusText}{tally?.left ? ',' : ''}</span>{#if tally?.left}{' '}<span>{tally.left}</span>{/if}</span>
 			<div class="mob">
 				{#each [['tree', 'Model'], ['settings', 'Settings'], ['graphics', 'Graphics'], ['bottom', bottomTab === 'progress' ? 'Progress' : records !== undefined ? 'Measured' : comparedOf(simId) ? 'Compared' : 'Messages']] as const as [p, l] (p)}<button class:on={mobilePane === p && !agentOpen} aria-pressed={mobilePane === p && !agentOpen} onclick={() => { mobilePane = p; agentOpen = false; }}>{l}</button>{/each}
 			</div>
@@ -621,8 +623,9 @@
 	.case { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
 	.case label { display: inline-flex; align-items: center; gap: 3px; }
 	/* room for the longest state in any font (the unseen text below it); in a narrow window the model name gives way */
-	.st::after { content: 'results unavailable'; display: block; height: 0; visibility: hidden; }
-	.st { flex: 1 0 auto; min-width: max-content; margin-left: 8px; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.st::after { content: 'about 10 min 30 s left'; display: block; height: 0; visibility: hidden; white-space: nowrap; }
+	.st { flex: 1 0 0; min-width: min-content; margin-left: 8px; font-size: 11px; line-height: 12px; color: var(--ink-3); overflow: hidden; }
+	.st > span { display: inline-block; white-space: nowrap; }
 	.st.run { color: var(--info); }
 	.st.warn { color: var(--warn); }
 	.st.crit { color: var(--crit); }

@@ -146,7 +146,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   for (let fi = 0; fi < freqs.length; fi++) {
     checkAbort(ctx.signal);
     const f = freqs[fi]!, omega = 2 * Math.PI * f, k0 = omega / C0, wmu = omega * MU0, sfx = multi ? `_${fi}` : '';
-    ctx.progress?.('solve', fi / freqs.length, `f = ${f.toPrecision(6)} Hz, ${s.pat.n} unknowns`);
+    ctx.progress?.('solve', fi / freqs.length, `f = ${f.toPrecision(6)} Hz, ${s.pat.n} unknowns${multi ? `, frequency ${fi + 1} of ${freqs.length}` : ''}`, { of: freqs.length });
     const md = fi ? mediaAt(f) : md0;
     const put = (name: string, value: number, unit: string): void => { scalars[`${name}${sfx}`] = { value, unit }; };
     checkCells(s, md, layerCell, omega, k0, order, note);
