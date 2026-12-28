@@ -36,14 +36,31 @@ Simulations the owner has shown in public come first (owner, 2026-12-27):
 | # | Model | Engine work | State |
 |---|---|---|---|
 | P1, P2 | Silicon splitter in both directions; glass disc with two wires | ports driven together, plane-wave directions, absorbing circle | live since 0.2.6 |
-| P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | built, compared locally; the mode search can drop modes, repair running; stays free, without a tie to ground (owner, 2026-12-27) |
+| P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | live since 0.2.11 |
 | P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | both built; port faults and mesh repaired now, then compared again |
-| P7 | Star coupler | none expected | not started |
-| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | engine audited, faults being repaired; models follow |
+| P7 | Star coupler | shares by averaged flux | built, compared locally; last error set running |
+| P8, P9, P10 | Bow-tie, slot, horn and tapered-slot antennas | open boundaries, far field, iterative solver | bow-tie and slot done, horn error set running; not merged |
 | P11 | Filter with pixel and smoothed shapes | shape import, about 1M unknowns | not started |
-| P12 | Radar cross-section of an own car shape | scattering in 3D | not started |
+| P12 | Radar cross-section of an own car shape | scattering in 3D | shape approved by the owner; second error set queued |
 
 Later waves: sloped walls and booleans in 3D, driven 3D electromagnetics with ports, point sources, static piezoelectric benders, elastic ports; then open 3D cavities, optics with mechanics in 3D, piezoelectric solids in a fluid, layout import.
+
+## Night plan, 2026-12-28 (written 2026-12-28 00:29 PST)
+The owner asked to carry the scoped work as far as possible, to merge when CI is green, and to release when enough has gathered. No access to the network drive: the inputs of all remaining models are in the local inventory; a comparison that needs a result file from the drive waits.
+
+- [x] Smooth 3D slices, both values at material boundaries, One period (PR 41, merged)
+- [x] Play views (PR 40, merged)
+- [x] Landing pictures that open and solve as shown, solver steps in the tree (PR 44, merged; 20 of 20 on the combined build)
+- [ ] Missing saved plots, one for every solved physics
+- [ ] 3D wave models: bow-tie, slot, horn, star coupler, own car shape
+- [x] Mesh sizes of the five cases with growing changes, root finder for the order (PR 42, merged): AC-01 and WO-05 pass again, RF-62 stays a miss
+- [x] A line plot opened before the first Compute is replaced by the field: repaired (PR 43, merged)
+- [ ] Convergence plot of mode searches, one curve per wanted mode; the text "solved directly" after a mode search is wrong
+- [ ] Release 0.2.12 with the finished parts
+- [ ] Wave 2: phononic shields in lithium niobate, gapped film resonator (lane solids-a)
+- [ ] Wave 2: bender and tilt mirror, fibre with isolating bob (lane solids-b)
+- [ ] P11 filter with pixels and with smoothed outlines (lane rf-filter): built blind, by an agent that has the shapes and no stored result
+- [ ] Wave 3 as far as time and the 2 GB page limit allow
 
 ## Gaps found by reading the code (abf7d38)
 - elastic, electrostatics, currents, heat: a frequency study is accepted and the static result returned without a note (packages/physics/src/elastic/index.ts:593).
@@ -60,6 +77,8 @@ Later waves: sloped walls and booleans in 3D, driven 3D electromagnetics with po
 - 2026-12-27 14:30 PST: tasks 6, 7, 10 and 12 are live (0.2.0 to 0.2.3). The owner approved the copies and animations and asked for a general way next to the shortcuts: a dataset is built first (array, revolve), further datasets and plots then use it. Planned as task 16.
 - 2026-12-27 15:31 PST: releases are bundled from now on. The site is built from the branch `release` only, which moves when a merge raises the version; merges to `main` wait under "Unreleased" in the changelog. Cloudflare is set accordingly (production branch `release`, no previews).
 - 2026-12-28 00:08 PST: 0.2.11 is live. Live check by the coordinator: landing 190 of 190 at 1440 and 390 px; wave-machine-meander and nafems-t2 solve; microstrip-pair-to-wr10, spectrum, has the S parameters in front from its first point; egg-in-changing-water animates; the header stays 33 px high; no page errors. It was merged before CI had finished the check `steady`, which passed afterwards in PR 39.
+- 2026-12-28 00:31 PST: work of the night started with six lanes. The inputs file of the filter also held stored results and one build agent read them; results and inputs are now in separate files, and the filter goes to another agent.
+- 2026-12-28 00:42 PST: the owner approved a read-only copy of 66 model files and the exported pictures for the remaining comparisons, a few at a time, local copies removed by explicit name afterwards. First batch copied, all hashes equal.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -74,6 +93,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 19:27 PST | 8.1 | 7.0M | 50.8M | 1067M |
 | 20:39 PST | 9.3 | 7.7M | 55.3M | 1201M |
 | 23:36 PST | 12.3 | 8.7M | 64.6M | 1378M |
+| 00:55 PST, 2026-12-28 | 13.6 | 9.4M | 70.2M | 1507M |
 
 Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 

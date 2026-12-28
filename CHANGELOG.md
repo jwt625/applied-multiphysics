@@ -11,6 +11,11 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - 3D waves: a warning when the cells of neighbouring layers differ much in height, with what to change, and one when a material ends inside the absorbing layer.
 - Layered 3D bodies can be stacked along x or y, so that the drawing is the side view of the body.
 - Leaning walls in layered 3D bodies: the levels between layers can be shifted and tilted, for pyramids, tapers and bodies made of flat plates.
+
+## 0.2.12 - 2026-12-28
+
+A click on a large picture of the examples page and one press on Compute now lead to exactly that picture. The Play views explain what they model and let you choose edge conditions and shapes freely. Slices through 3D fields are smooth, and stress at a boundary between two materials shows its real value on both sides.
+
 - Examples page: a click on one of the large pictures and one press on Compute now lead to that picture in the workbench: the same study, field, bodies, view and colours, and it moves as the picture does. Each large picture is a saved plot of its model with a plain name.
 - A study that solves several physics shows its solver steps in the model tree, such as optical modes, mechanical modes and coupling rates of the GaAs microdisk. Each step opens its own settings, and the progress list has the same names.
 - New saved plots: the mechanical breathing mode of the GaAs microdisk and its light on the whole disk, the potential of the lithium niobate block, the current in the hot-arm actuator, the temperature under the dies of the package, and coil, egg, disk cavity and beam as whole bodies.
