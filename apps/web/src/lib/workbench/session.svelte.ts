@@ -4,7 +4,7 @@
 // Freshness (audit B1): every solution is tagged with the spec hash it was computed from; it is fresh only while that
 // hash equals the model's current spec hash and it came from a full-resolution run. A run that ends unavailable or in
 // an error drops the solution (audit S1). Eval-case values are credited only when prepareRun reports using them (S2).
-import { createOpLog, parseSpecText, runnable, resolveQuantity, units, type ParamInfo, type Registry } from '@amp/spec';
+import { createOpLog, parseSpecText, resolveQuantity, resultsOf, runnable, units, type ParamInfo, type Registry, type SpecIssue } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 import type { Mesh, Operation, Solution } from '@amp/spec/types';
 import { EngineClient, type RunOutcome } from '../engine/client';
@@ -252,6 +252,26 @@ export class Session {
 	}
 	private meshSpec = $state('');
 	private meshDependsOnEdit = $state(false);
+	/** datasets of copies that cannot stand on the mesh, found once there is one (results/adapter.ts `datasetProblems`) */
+	private onMesh = $state.raw<SpecIssue[]>([]);
+	/** what the model check says: of the model alone, and of its result datasets on the mesh */
+	get issues(): SpecIssue[] {
+		const own = this.model.parsed?.issues ?? [], more = this.staleMesh ? [] : this.onMesh.filter((x) => !own.some((i) => i.pointer.startsWith(x.pointer)));
+		return more.length ? [...own, ...more] : own;
+	}
+	private checked = '';
+	/** Checks the datasets of copies on the present mesh; the kernels are loaded only for a model that has such a dataset. */
+	async checkDatasets(): Promise<void> {
+		const mesh = this.mesh, data = this.model.data, params = this.activeParams, ds = resultsOf(data).datasets;
+		const key = mesh && params && !this.staleMesh && ds.some((d) => d.type === 'array' || d.type === 'mirror' || d.type === 'revolve') ? JSON.stringify([mesh.hash, ds, [...params].map(([k, v]) => [k, v.si])]) : '';
+		if (key === this.checked) return;
+		this.checked = key;
+		if (!key) { this.onMesh = []; return; }
+		const { datasetProblems } = await import('../results/adapter');
+		if (this.checked !== key) return;
+		const list = datasetProblems(data, mesh!, params as never).map((p) => ({ path: ['results', 'datasets', p.index], dotted: `results.datasets.${p.id}`, pointer: `/results/datasets/${p.index}`, code: 'dataset_mesh', message: p.message }));
+		if (list.length || this.onMesh.length) this.onMesh = list;
+	}
 	/** params of the displayed dataset (a sweep point), else the model's */
 	get activeParams(): Map<string, ParamInfo> | undefined {
 		const p = this.sweep && this.active >= 0 ? this.sweep.points[this.active] : null;

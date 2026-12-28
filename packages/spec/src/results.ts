@@ -117,15 +117,15 @@ export function buildResultsSchema(l: ResultLeaves) {
     mirror: node('Dataset_mirror', 'mirror', {
       data: dataRef,
       planes: z.array(z.strictObject({ point: l.vector('m').optional().meta({ description: 'a point on the plane (absent = the origin)' }), normal: l.vector('1') })).min(1).max(3),
-      parity: z.record(z.string().regex(/^[A-Za-z_][A-Za-z0-9_-]{0,63}\.[A-Za-z_][A-Za-z0-9_]{0,63}(\.(x|y|z|r|phi))?$/, { message: 'parity key: <physics id>.<field>[.<component>]' }), z.array(z.union([z.literal(1), z.literal(-1)])).min(1).max(3)).optional()
-        .meta({ description: 'sign of a field (or component) in each mirrored copy, one entry per plane; fields not listed are even (+1)' }),
+      parity: z.record(z.string().regex(/^[A-Za-z_][A-Za-z0-9_-]{0,63}(\.[A-Za-z_][A-Za-z0-9_]{0,63}(\.(x|y|z|r|phi))?)?$/, { message: 'parity key: <physics id>, <physics id>.<field> or <physics id>.<field>.<component>' }), z.array(z.union([z.literal(1), z.literal(-1)])).min(1).max(3)).optional()
+        .meta({ description: 'sign of the mirrored field, one entry per plane, for a whole physics (its magnitudes stay even) or one field: 1 (default) = the plane is a mirror for sources and displacement, -1 = the odd field, e.g. E at a perfect conductor. Vectors turn with the reflection, H and B as axial vectors; for a component the sign is that of the component itself' }),
     }, 'Mirror copies across up to 3 planes (2D or 3D source)'),
     array: node('Dataset_array', 'array', {
       data: dataRef,
       copies: z.array(posInt(100)).min(1).max(3).meta({ description: 'number of cells per direction: one entry per periodic condition of the model (or per offset), the solved cell in the middle' }),
       offsets: z.array(l.vector('m')).min(1).max(3).optional().meta({ description: 'translation of one cell per direction (absent = the translations of the periodic conditions)' }),
       phase: z.union([z.enum(ARRAY_PHASES), l.vector('1/m')]).optional().meta({ description: "factor exp(-j k.d) from cell to cell: 'floquet' (default) = the wave vector the physics used at the shown step, 'off' = plain repeat, or a wave vector" }),
-    }, 'Array of the periodic cell (2D or 3D source): each copy is the complex field times its Floquet factor'),
+    }, 'Copies of the periodic cell, of a mirrored or a revolved body (2D or 3D source): each copy is the complex field times its Floquet factor'),
     join: node('Dataset_join', 'join', { a: dataRef, b: dataRef, op: z.enum(['difference']) }, 'Combination of two datasets of the same shape (b evaluated at the points of a)'),
   };
 
@@ -243,6 +243,8 @@ export interface ExprEnv {
   /** all physics ids of the spec (for a better message). */
   allPhysics: ReadonlySet<string>;
   axisym: boolean;
+  /** points of a revolved body */
+  revolved?: boolean;
   resultDims?: ResultDimResolver | null;
 }
 
@@ -303,7 +305,7 @@ export function checkResultExpression(src: string, env: ExprEnv, unit?: string, 
       out.push(env.allPhysics.has(pid) ? `'${n}': physics '${pid}' is not solved by the study of this dataset (solved: ${[...env.physics.keys()].join(', ') || 'none'})` : `'${n}': no physics '${pid}' (names are <physics id>.<name>)`);
       continue;
     }
-    const comps = env.axisym ? ['r', 'phi', 'z'] : ['x', 'y', 'z'];
+    const comps = env.axisym ? ['r', 'phi', 'z'] : env.revolved ? ['x', 'y', 'z', 'r', 'phi'] : ['x', 'y', 'z'];
     if (rest.length || (comp !== undefined && !comps.includes(comp))) { out.push(`'${n}': component must be one of .${comps.join(' .')}`); continue; }
     fieldRefs++;
     const d = env.resultDims ? env.resultDims(type, name) : null;
@@ -344,6 +346,26 @@ export interface DatasetShape {
   entities: boolean;
   /** study at the root of the chain. */
   study: string;
+  /** an array is in the chain */
+  arrayed?: boolean;
+  /** a revolution is in the chain: components r and phi exist next to x, y, z */
+  revolved?: boolean;
+}
+
+/** Whole numbers of steps, not all zero and within the copies, that lead back to the start; null when there are none. */
+export function noMove(D: readonly (readonly number[])[], copies: readonly number[]): number[] | null {
+  const m = D.length - 1, last = D[m]!, l2 = last.reduce((q, x) => q + x * x, 0), top = (k: number) => Math.max(1, copies[k] ?? 1) - 1, tol = 1e-6 * Math.min(...D.map((v) => Math.hypot(...v)));
+  // the last direction has to undo the others: one candidate for each choice of those
+  const walk = (k: number, n: number[], at: number[]): number[] | null => {
+    if (k === m) {
+      if (n.every((x) => x === 0)) return null;
+      const j = Math.round(-at.reduce((q, x, i) => q + x * last[i]!, 0) / l2);
+      return Math.abs(j) <= top(m) && Math.hypot(...at.map((x, i) => x + j * last[i]!)) <= tol ? [...n, j] : null;
+    }
+    for (let j = k === 0 ? 0 : -top(k); j <= top(k); j++) { const r = walk(k + 1, [...n, j], at.map((x, i) => x + j * D[k]![i]!)); if (r) return r; }
+    return null;
+  };
+  return walk(0, [], last.map(() => 0));
 }
 
 interface StudyInfo { id: string; type: string; physics: string[]; inner: string | null }
@@ -464,9 +486,9 @@ export function checkResults(results: ResultsBlock, env: ResultsCheckEnv): RawIs
       }
       case 'revolve':
         if (!need(domainLike && s.axisym, at, `revolve needs an axisymmetric dataset ('${d.data}' is ${desc(s)})`)) return null;
-        return { ...s, type: 'revolve', dim: 3, embed: 3, axisym: false, entities: false };
+        return { ...s, type: 'revolve', dim: 3, embed: 3, axisym: false, entities: false, revolved: true };
       case 'mirror': {
-        if (!need(s.dim >= 2, at, `mirror needs a 2D or 3D dataset ('${d.data}' is ${desc(s)})`)) return null;
+        if (!need(domainLike && s.dim >= 2, at, `mirror needs a 2D or 3D body ('${d.data}' is ${desc(s)}): mirror first, then cut`)) return null;
         const np = d.planes?.length ?? 0;
         d.planes?.forEach((pl, k) => {
           const n = vecLen(pl.normal);
@@ -475,6 +497,7 @@ export function checkResults(results: ResultsBlock, env: ResultsCheckEnv): RawIs
           if (pn !== null && pn !== s.embed) push([...P, 'planes', k, 'point'], 'vector_length', `point has ${pn} coordinates, dataset '${d.data}' has ${s.embed}`);
           const nv = refsFailed(pl.normal, env.failed) ? null : vecSi(pl.normal, env.scope);
           if (nv && nv.every((x) => x === 0)) push([...P, 'planes', k, 'normal'], 'degenerate', 'normal is the zero vector');
+          else if (nv && s.axisym && nv[0] !== 0) push([...P, 'planes', k, 'normal'], 'dataset_kind', 'an axisymmetric section can only be mirrored across its axis: normal [0, 1] (r, z)');
         });
         const root = studies.get(s.study);
         for (const [key, signs] of Object.entries(d.parity ?? {})) {
@@ -488,7 +511,8 @@ export function checkResults(results: ResultsBlock, env: ResultsCheckEnv): RawIs
         return { ...s, type: 'mirror', entities: false };
       }
       case 'array': {
-        if (!need(domainLike && s.dim >= 2 && s.type === 'solution', at, `an array needs a 2D or 3D solution dataset ('${d.data}' is ${desc(s)})`)) return null;
+        if (!need(!s.arrayed, at, `'${d.data}' already holds an array: give that array a second direction`)) return null;
+        if (!need(domainLike && s.dim >= 2 && s.type !== 'join', at, `an array needs a 2D or 3D body ('${d.data}' is ${desc(s)}): repeat first, then cut`)) return null;
         const root = studies.get(s.study), used = root ? new Set(physicsOfStudy(root).keys()) : null;
         const nPer = ((env.spec.physics ?? []) as Array<{ id: string; bcs?: Array<{ type?: string }> }>).filter((p) => !used || used.has(p.id)).reduce((m, p) => Math.max(m, (p.bcs ?? []).filter((b) => b?.type === 'periodic').length), 0);
         const off = d.offsets as unknown[] | undefined, nc = Array.isArray(d.copies) ? d.copies.length : 0;
@@ -500,8 +524,11 @@ export function checkResults(results: ResultsBlock, env: ResultsCheckEnv): RawIs
           const x = refsFailed(v, env.failed) ? null : vecSi(v, env.scope);
           if (x && x.every((q) => q === 0)) push([...P, 'offsets', k], 'degenerate', 'offset is the zero vector');
         });
+        const D = (off ?? []).map((v) => (refsFailed(v, env.failed) ? null : vecSi(v, env.scope)));
+        const same = D.length > 1 && D.every((v) => v !== null && v.length === s.embed && v.some((q) => q !== 0)) ? noMove(D as number[][], (d.copies as unknown[] | undefined ?? []).map(Number)) : null;
+        if (same) push([...P, 'offsets'], 'degenerate', `two copies stand at the same place: ${same.map((n, k) => (n ? `${n} x direction ${k + 1}` : '')).filter(Boolean).join(' and ')} is no move`);
         if (d.phase !== undefined && typeof d.phase !== 'string') { const n = vecLen(d.phase); if (n !== null && n !== s.embed) push([...P, 'phase'], 'vector_length', `wave vector has ${n} components, dataset '${d.data}' has ${s.embed}`); }
-        return { ...s, type: 'array', entities: false };
+        return { ...s, type: 'array', entities: false, arrayed: true };
       }
     }
     return null;
@@ -531,7 +558,7 @@ export function checkResults(results: ResultsBlock, env: ResultsCheckEnv): RawIs
     if (timeOf(st)) symbols.set('t', FIELD_SYMBOLS.get('t') as Dim);
     // a study that lists an unknown physics is reported at the study; its expressions accept any physics of the spec
     const lenient = !st || st.physics.some((p) => !physicsType.has(p));
-    return { scope: env.scope, failed: env.failed, symbols, physics: lenient ? physicsType : physicsOfStudy(st), allPhysics, axisym: shape.axisym, resultDims: env.resultDims ?? null };
+    return { scope: env.scope, failed: env.failed, symbols, physics: lenient ? physicsType : physicsOfStudy(st), allPhysics, axisym: shape.axisym, ...(shape.revolved ? { revolved: true } : {}), resultDims: env.resultDims ?? null };
   };
   const checkExpr = (src: unknown, unit: unknown, shape: DatasetShape, path: PathKey[], opts: { global?: boolean; compareUnit?: boolean } = {}) => {
     if (typeof src !== 'string') return;

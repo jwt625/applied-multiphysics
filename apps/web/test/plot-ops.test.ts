@@ -59,9 +59,11 @@ async function everyEntry(text: string, mesh: Mesh, sol: Solution | null, tag: s
 	};
 	// groups first, so their item menus can be exercised
 	for (const sec of ['datasets', 'evaluations', 'plots', 'tables'] as const) await tryEntries(addMenu(ctx(), sec));
-	const r = log.data as { results: { evaluations?: Array<{ id: string }>; plots?: Array<{ id: string }> } };
+	const r = log.data as { results: { datasets?: Array<{ id: string }>; evaluations?: Array<{ id: string }>; plots?: Array<{ id: string }> } };
 	for (const g of r.results.evaluations ?? []) await tryEntries(addMenu(ctx(), 'evaluations', g.id));
 	for (const g of r.results.plots ?? []) await tryEntries(addMenu(ctx(), 'plots', g.id));
+	// a menu opened on a dataset: every type that fits it, and a plot of it
+	for (const d of [...(r.results.datasets ?? [])]) await tryEntries(addMenu(ctx(), 'datasets', undefined, d.id));
 	// tables after the evaluation group exists
 	await tryEntries(addMenu(ctx(), 'tables'));
 	return { added, disabled };

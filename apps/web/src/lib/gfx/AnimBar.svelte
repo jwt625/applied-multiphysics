@@ -46,10 +46,12 @@
 </div>
 
 <style>
-	.anim { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; background: color-mix(in srgb, var(--bg) 88%, transparent); padding: 1px; }
-	.sl { display: flex; width: 130px; }
+	/* one line at every width: the slider and the lists give way first, then the line scrolls */
+	.anim { display: flex; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: 3px; align-items: center; background: color-mix(in srgb, var(--bg) 88%, transparent); padding: 1px; }
+	.anim > select { flex: 0 1 auto; min-width: 44px; }
+	.sl { display: flex; flex: 0 1 130px; min-width: 44px; }
 	.k { font-size: 11px; color: var(--ink-2); padding: 0 4px; }
-	.v { font-size: 11px; color: var(--ink-2); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+	.v { font-size: 11px; color: var(--ink-2); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
 	.v.ph { min-width: 34px; }
 	.err { color: var(--warn); }
 </style>

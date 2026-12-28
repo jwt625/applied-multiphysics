@@ -27,6 +27,7 @@
 	import MaterialForm from './MaterialForm.svelte';
 	import { fmtMs } from '../gfx/ticks';
 	import { followDataset } from '../results/follow-dataset';
+	import { chainText } from '../results/chains';
 	import { refOptions, type MenuEntry } from '../results/plot-ops';
 	import { nodeActions, renamable, siblingsOf, type TreeAction } from '../state/node-actions';
 	import Tool from '../ui/Tool.svelte';
@@ -71,7 +72,8 @@
 	const plotGroup = $derived(node?.section === 'plots' && node.kind === 'result' ? node.pointer.replace(/\/items\/\d+$/, '') : '');
 	const m = $derived(s.model);
 	const data = $derived(m.data as Record<string, unknown> | null);
-	const issues = $derived(m.parsed?.issues ?? []);
+	const issues = $derived(s.issues);
+	const turned = $derived(node?.section === 'evaluations' && /\bRevolution\b/.test(node.tip ?? ''));
 	const space = $derived(Number((data?.geometry as { dim?: number } | undefined)?.dim ?? 2));
 	const scope = $derived(scopeOf(m.parsed?.params ?? new Map()));
 
@@ -225,7 +227,7 @@
 						{@const cur = typeof f.value === 'string' ? f.value : ''}
 						<div class="ref" class:bad={!!issueAt(f.pointer)} data-key={f.key} data-pointer={f.pointer}>
 							<span class="k" data-tip={`${f.description ?? f.key}${f.required ? ' (required)' : ''}${issueAt(f.pointer) ? `\n${issueAt(f.pointer)}` : ''}`}>{f.key}{f.required ? '' : '?'}</span>
-							<select value={cur} data-tip={`id of a ${refKind(f)} (x-amp-ref); incompatible ids are disabled`} onchange={(e) => set(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
+							<select value={cur} data-tip={`${cur && refKind(f) === 'dataset' ? `${chainText(data, cur)}\n` : ''}id of a ${refKind(f)}; ids that do not fit are disabled`} onchange={(e) => set(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
 								{#if !f.required || !cur}<option value="">{f.required ? '(choose)' : '(group default)'}</option>{/if}
 								{#if cur && !opts.some((o) => o.id === cur)}<option value={cur}>{cur} (not found)</option>{/if}
 								{#each opts as o (o.id)}<option value={o.id} disabled={!o.ok && o.id !== cur}>{o.label}{o.ok ? '' : `: ${o.why}`}</option>{/each}
@@ -244,7 +246,7 @@
 							<Tool icon={a.icon} name={a.name} tip={a.tip} key={a.key} no={a.no} kind={a.id === 'delete' ? 'stop' : ''} on={a.id === 'show' ? !!plotGroup && shown === plotGroup : a.id === 'toggle' ? !!node.off : undefined} onclick={() => (a.id === 'show' ? onshow?.(plotGroup) : onaction(node, a.id))} />
 						{/each}
 					</div>
-					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if node.kind !== 'result'}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). A node that others refer to is not deleted. A disabled shape or condition stays in the model and is left out of the geometry and the solve.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}</InfoPop>
+					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if node.kind !== 'result'}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). A node that others refer to is not deleted. A disabled shape or condition stays in the model and is left out of the geometry and the solve.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}{#if turned} On a revolved body a quantity with a kink over the angle, such as abs(u.x), is summed in steps of the angle: its integral can be off by a few tenths of a percent.{/if}</InfoPop>
 				</div>
 			{/if}
 			<div class="grp">
@@ -255,7 +257,7 @@
 					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}
 				{/if}
 				{@render tree(items.slice(lead.length), 1)}
-				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : 'an item'}`, true, '', '', adds)}{/if}
+				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : node.section === 'datasets' ? `on ${node.label}` : 'an item'}`, true, '', '', adds)}{/if}
 				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
 			</div>
 			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}

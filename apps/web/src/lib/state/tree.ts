@@ -2,6 +2,7 @@
 // Model Builder tree generated from the spec data (not a fixed tree): one node per spec block and per element of its
 // lists, labelled by id and type; issue counts from the validation issues under each node's JSON Pointer.
 // Results (DevLog-027): fixed folders with "+" menus (plot-ops.ts) and nodes flagged for the context actions.
+import { chainText } from '../results/chains.ts';
 import type { SpecIssue } from '@amp/spec';
 
 export interface TreeNode {
@@ -15,6 +16,8 @@ export interface TreeNode {
 	/** keys of the object shown as child nodes (not as form fields) */
 	childKeys?: string[];
 	/** results (DevLog-027): section of a folder, group or node; id of the node; its group's id (items); "+" menu; disabled */
+	/** hover detail: what a plot, evaluation or dataset reads */
+	tip?: string;
 	section?: 'datasets' | 'evaluations' | 'tables' | 'plots';
 	rid?: string;
 	group?: string;
@@ -40,6 +43,8 @@ export function buildTree(data: unknown, issues: readonly SpecIssue[]): TreeNode
 	});
 	const list = (kind: TreeNode['kind'], ptr: string, items: O[], child: (o: O, i: number) => TreeNode[] = () => [], childKeys?: string[]) =>
 		items.map((o, i) => node(kind, `${ptr}/${i}`, s(o.id) || `#${i}`, s(o.type), child(o, i), childKeys));
+	/** the dataset a results node reads, down to the solution */
+	const reads = (o: O, group?: O): { tip?: string } => { const id = s(o.data) || s(group?.data), t = id ? chainText(data, id) : ''; return t ? { tip: `reads ${t}` } : {}; };
 	const out: TreeNode[] = [];
 	out.push(node('model', '', s(data.title) || s(data.id), s(data.id), [], ['params', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies', 'results', 'provenance', 'assumptions', 'missing', 'views']));
 	// every block of a model is a row, also while it is empty: "+" on the row adds to it (DevLog-089 s.8)
@@ -69,8 +74,8 @@ export function buildTree(data: unknown, issues: readonly SpecIssue[]): TreeNode
 			const kids = items.map((o, i) => {
 				const ptr = `/results/${sec}/${i}`, gid = s(o.id);
 				const sub = sec === 'tables' ? `table of ${s(o.from)}` : sec === 'evaluations' ? 'group' : s(o.type);
-				const ch = grouped ? arr(o.items).map((it, j) => ({ ...node('result', `${ptr}/items/${j}`, s(it.id) || `#${j}`, s(it.type)), section: sec, rid: s(it.id), group: gid, off: offOf(o) || offOf(it) })) : [];
-				return { ...node('result', ptr, gid || `#${i}`, sub, ch, grouped ? ['items', 'view'] : undefined), section: sec, rid: gid, addable: grouped, off: offOf(o) };
+				const ch = grouped ? arr(o.items).map((it, j) => ({ ...node('result', `${ptr}/items/${j}`, s(it.id) || `#${j}`, s(it.type)), section: sec, rid: s(it.id), group: gid, off: offOf(o) || offOf(it), ...reads(it, o) })) : [];
+				return { ...node('result', ptr, gid || `#${i}`, sub, ch, grouped ? ['items', 'view'] : undefined), section: sec, rid: gid, addable: grouped || sec === 'datasets', off: offOf(o), ...(sec !== 'tables' && o.type !== 'solution' && o.type !== 'join' ? reads(o) : {}) };
 			});
 			folders.push({ ...node('rfolder', `/results/${sec}`, label, items.length ? String(items.length) : '', kids), section: sec, addable: true });
 		}

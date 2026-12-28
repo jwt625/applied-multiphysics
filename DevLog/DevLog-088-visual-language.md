@@ -39,13 +39,13 @@ Order by how often a control is used and by what it acts on. Row 1 acts on the p
 | 1 | View | fit, camera (menu), wireframe | never |
 | 1 | Select | body, face, edge, point, hide, show only, show all, selection (menu), cut mesh open | 680 |
 | 1 | Shape | contours, field lines, section, slice, isosurfaces, deformation | 480 |
-| 1 | Copies | repeat cells, revolve, mirror | 770 |
+| 1 | Copies | repeat cells, revolve, mirror | 746 |
 | 1 | Add | cut line, cut point | 770 |
 | 1 | More | axes, grid, projection, undeformed outline, band | never |
 | 2 | Plot | plot, save as plot, field, component, part, colours (menu) | third row below 570 |
 | 2 | Data | step, dataset, animate, curves (menu) | third row below 570 |
 
-The animation bar lies under the rows, over the picture, so it moves nothing. The datasets branch (repeat, revolve and mirror as datasets of the model) uses the Copies group: same three buttons, other action.
+The animation bar lies under the rows, over the picture, so it moves nothing. In the workbench the three buttons of the Copies group write datasets of the model (DevLog-087); on geometry and mesh, and in Play, they change the view only. A plot on such a dataset leaves every control in its place: what works on the solved body alone is grey.
 
 ## Tree
 - "+" (20 px) right after the text on rows that accept children; "..." after it on the row under the pointer or selected; 16 px free at the right edge for the scroll bar; names are cut before the buttons.
@@ -68,7 +68,7 @@ Compute (icon and word), names of plots, fields, components, steps and units, op
 - [x] Tree: add button, menu, keys, touch
 - [x] Checks: positions of the toolbar controls, add button and scroll bar (`scripts/e2e-smoke.ts`, part "toolbar", also in the quick run); `test/tree-menu.test.ts`; typed colours outside `app.css` (`test/style.test.ts`)
 - [x] Play dropdown
-- [ ] Together with the datasets branch (on request)
+- [x] Together with the datasets branch: Copies group, tree rows, one way of revolving a section (the dataset; Play applies it to a copy of the model), position check on plots of derived datasets
 - [x] Play, Materials, library, About
 - [x] Measured colours
 

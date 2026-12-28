@@ -57,6 +57,8 @@ results:
   datasets:
     - {id: sol, type: solution, data: periodic}
     - {id: long_axis, type: cutline, data: sol, from: ["0 mm", "0 mm"], to: ["0 mm", "a_white"], n: 151}
+    - {id: whole, type: revolve, label: "the whole egg", data: sol, sweep: 360 deg, layers: 64}
+    - {id: slice, type: cutplane, label: "6 mm beside the axis", data: whole, point: ["0 mm", "6 mm", "0 mm"], normal: [0, 1, 0]}
     - {id: centre, type: cutpoint, data: sol, points: [["0 mm", "0 mm"]]}
     - {id: yolk_side, type: cutpoint, data: sol, points: [["r_yolk", "0 mm"]]}
   evaluations:
@@ -78,6 +80,18 @@ results:
       data: sol
       steps: [6]
       items: [{id: amp_surf, type: surface, expr: ht.T_abs, unit: K}]
+    - id: amplitude_egg
+      type: plot3d
+      label: "Amplitude at 1 mHz, whole egg"
+      data: whole
+      steps: [6]
+      items: [{id: amp_body, type: surface, expr: ht.T_abs, unit: K}]
+    - id: amplitude_slice
+      type: plot2d
+      label: "Amplitude at 1 mHz, cut 6 mm beside the axis"
+      data: slice
+      steps: [6]
+      items: [{id: amp_cut, type: surface, expr: ht.T_abs, unit: K}, {id: amp_lines, type: contour, expr: ht.T_abs, unit: K}]
     - id: lag_map
       type: plot2d
       label: "Lag behind the water at 1 mHz, periods"
