@@ -63,10 +63,10 @@ Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from 
 | 31 | Slanted, coated end of a waveguide | Optics | far field behind a guide driven by a port (to be checked) | S | 4 |
 | 32 | Acoustic lens from sapphire into water | Acoustics | absorbing layer in solid and fluid at once (to be checked) | S | 4 |
 | 33 | Flexure gripper cut from acrylic sheet | Solids | none expected | S | 4 |
-| 34 | Aluminium strips on sapphire pushed sideways, shear waves | Solids | none expected | S | 4 |
+| 34 | Aluminium strips on sapphire pressed along the normal, sound waves | Solids | none expected | S | 4 |
 | 35 | Clamped lithium niobate drum | Piezoelectric | none expected | S | 4 |
 | 36 | Periodically poled lithium niobate sound guide | Piezoelectric | two crystal directions of one material in one model (to be checked) | S | 4 |
-| 37 | Twisted wire pair at very high frequency | RF and microwave | loss of wires far thinner than the field (mesh to be checked) | S | 4 |
+| 37 | Three parallel wires as a guide at very high frequency | RF and microwave | none expected (no loss) | S | 4 |
 | 38 | Two unlike silicon guides side by side, avoided crossing | Optics | following a mode through a sweep (to be checked) | S | 4 |
 | 39 | Lithium niobate plate on thin tethers, heated | Heat | none expected | S | 4 |
 | 40 | Wave billiard: polygon with a round hole, many modes | Quantum and free equations | plot of level spacings; the equation itself is the same as closed sound with zero pressure | S | 4 |
@@ -251,6 +251,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 10:36 PST: owner: read-only copies of the files of targets 29 to 100 approved, a few at a time. A copy is made when its model is ready to be compared, logged with its hash, and removed by name after the comparison. Estimate of time and tokens extended to 100 targets.
 - 10:38 PST: turned cells: no published model has one. All 51 models in 3D were meshed at their stated size; the smallest cell determinant relative to the straight cell is 0.42 (a turned cell is below 0). The finer meshes of convergence studies were not scanned. The wave solver now stops at such a cell, as the other 3D solvers did; one test covers eleven 3D settings.
 - 10:47 PST: owner on the convergence plot of direct solves: zoom to the data points; a threshold far away becomes an arrow at the edge with its value; the x axis grows as the points come in. Given to lane frequency-progress, for all convergence and growing result plots.
+- 10:49 PST: wave 4: settings of ten of the twelve targets written down for the builders, without results. The titles of 34 and 37 did not fit their files and are corrected; the titles of 41 to 100 are being checked in the same way. Lane wave4-waves started (40, 38, 30, 29, 31, 37); the second lane (39, 35, 36, 33, 34, 32) follows when another one ends.
+- 10:49 PST: owner: zoom along x, y and in a box for the convergence plot and all other point and line plots. Today only the plots of the Materials page have it. Given to lane frequency-progress.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
