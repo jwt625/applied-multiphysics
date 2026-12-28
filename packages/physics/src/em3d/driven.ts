@@ -10,7 +10,7 @@ import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solu
 import { EPS0, MU0 } from '../electrostatics/index.ts';
 import { media, type Media } from '../wave2d/media.ts';
 import { nodalFields } from './index.ts';
-import { C0 } from './base.ts';
+import { C0, inCellOrder } from './base.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
 import { DIRECT_WARN, DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
 import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, propagating, rectangularPort, toReference, type LinePath, type PortModel } from './ports.ts';
@@ -449,6 +449,7 @@ function writeFields(s: DrivenSolver, x: CVec, mask: Uint8Array, md: Media, wmu:
   const re = nodalFields(s.hm, s.order, s.space.tetDofs, x.re, s.useCurved, mask, cellGroup ? reE : undefined), im = nodalFields(s.hm, s.order, s.space.tetDofs, x.im, s.useCurved, mask, cellGroup ? imE : undefined);
   const norm = (a: Float64Array, b: Float64Array, n: number): Float64Array => Float64Array.from({ length: n }, (_, i) => Math.hypot(a[3 * i]!, a[3 * i + 1]!, a[3 * i + 2]!, b[3 * i]!, b[3 * i + 1]!, b[3 * i + 2]!));
   const add = (sfx: '' | '_sc', r: Float64Array, i: Float64Array, rE: Float64Array, iE: Float64Array): void => {
+    if (cellGroup) inCellOrder(m, s.hm, rE, iE);
     const per = (v: () => Float64Array): Partial<FieldData> => (cellGroup ? { elementNodal: v(), cellGroup } : {}), n = sfx ? 'E_sc' : 'E';
     out.push({ name: `${n}_re`, unit: 'V/m', space, components: 3, data: r, step, ...per(() => rE) }, { name: `${n}_im`, unit: 'V/m', space, components: 3, data: i, step, ...per(() => iE) }, { name: `norm${n}`, unit: 'V/m', space, components: 1, data: norm(r, i, nn), step, ...per(() => norm(rE, iE, nE)) });
   };
@@ -480,6 +481,7 @@ function writeFields(s: DrivenSolver, x: CVec, mask: Uint8Array, md: Media, wmu:
     }
   }
   for (let v = 0; v < nn; v++) if (count[v]) for (let d = 0; d < 3; d++) { hr[3 * v + d]! /= count[v]!; hi[3 * v + d]! /= count[v]!; }
+  inCellOrder(m, s.hm, hrE, hiE);
   // every cell is a group of its own: H along a metal sheet differs on its two sides
   const own = Int32Array.from({ length: nT }, (_, t) => t), H = (name: string, components: 1 | 3, data: Float64Array, elementNodal: Float64Array): FieldData => ({ name, unit: 'A/m', space, components, data, step, elementNodal, cellGroup: own });
   out.push(H('H_re', 3, hr, hrE), H('H_im', 3, hi, hiE), H('normH', 1, norm(hr, hi, nn), norm(hrE, hiE, nk * nT)));

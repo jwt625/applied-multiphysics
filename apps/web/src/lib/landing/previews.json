@@ -518,7 +518,7 @@
   "curled-horn-on-board": {
    "hash": "a1c38009ceebc94113d7fa5c4c8b2e1de024139580542da211533e281c726b39",
    "materials": "",
-   "engine": "36e6bfd746a5",
+   "engine": "9fa91dcad349",
    "date": "2026-12-28",
    "files": {
     "geom": "curled-horn-on-board-geom.webp",
@@ -527,7 +527,7 @@
    },
    "status": "solved",
    "cells": 42363,
-   "solveMs": 20042,
+   "solveMs": 22477,
    "resultView": "plot field (first 3D plot group)"
   },
   "cylinder-array-channel-pocket": {
@@ -1448,8 +1448,8 @@
   "microstrip-pair-to-wr10": {
    "hash": "7eb50983c0ecf53a8d24d50dd69e31878f28dc4d345db9dcce83354da28300cc",
    "materials": "",
-   "engine": "3d9dad0141d6",
-   "date": "2026-12-27",
+   "engine": "9fa91dcad349",
+   "date": "2026-12-28",
    "files": {
     "geom": "microstrip-pair-to-wr10-geom.webp",
     "mesh": "microstrip-pair-to-wr10-mesh.webp",
@@ -1457,7 +1457,7 @@
    },
    "status": "solved",
    "cells": 25962,
-   "solveMs": 12043,
+   "solveMs": 11057,
    "resultView": "plot field (first 3D plot group)"
   },
   "microstrip-rdl": {
@@ -2678,7 +2678,7 @@
   "slot-antenna-board": {
    "hash": "644b38b4aac7d8873ca638eb5e74160deacf48741215828eab4958cbe6645055",
    "materials": "",
-   "engine": "263c96c74a97",
+   "engine": "9fa91dcad349",
    "date": "2026-12-28",
    "files": {
     "geom": "slot-antenna-board-geom.webp",
@@ -2687,7 +2687,7 @@
    },
    "status": "solved",
    "cells": 19950,
-   "solveMs": 16585,
+   "solveMs": 14645,
    "resultView": "1D plot pattern (spec)"
   },
   "slow-strip-guided-waves": {
@@ -2723,7 +2723,7 @@
   "star-coupler-100ghz": {
    "hash": "dbbd67fb4bd445316dea479170b1acd5f06af25413dccc91e13f738950cbc83e",
    "materials": "",
-   "engine": "47b617d382bf",
+   "engine": "9fa91dcad349",
    "date": "2026-12-28",
    "files": {
     "geom": "star-coupler-100ghz-geom.webp",
@@ -2732,7 +2732,7 @@
    },
    "status": "solved",
    "cells": 44262,
-   "solveMs": 66789,
+   "solveMs": 66159,
    "resultView": "plot field (first 3D plot group)"
   },
   "steel-bar-lengthwise": {
