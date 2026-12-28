@@ -33,7 +33,7 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 | Class | Cases | Reference |
 |---|---|---|
 | a | 29 | analytic and textbook; 18 pass, 0 fail, 11 have no model yet |
-| b | 118 | published papers, 74 of them the measured examples; 24 comparisons made for library models, mostly with formulas |
+| b | 119 | published papers, 74 of them the measured examples; 25 comparisons made for library models, mostly with formulas |
 | c | 66 | other solvers and datasets |
 
 Measured examples, graded values only:
