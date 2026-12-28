@@ -70,7 +70,7 @@ async function solve(p: Page, study: string) {
 const apply = async (p: Page, patch: unknown[]) => { await p.evaluate((x) => (window as unknown as Win).__ampWorkbench.session.model.apply(x, 'capture, not saved') as Promise<never>, patch); const bad = await p.evaluate(() => document.querySelector('.gfx .unav')?.textContent ?? ''); if (/invalid/.test(bad)) throw new Error(bad.slice(0, 300)); };
 const nearest = (steps: number[], ghz: number) => steps.reduce((b, x, i) => (Math.abs(x - ghz * 1e9) < Math.abs(steps[b]! - ghz * 1e9) ? i : b), 0);
 
-interface Made { /** what each part of the loop shows, all of one length */ marks?: string[]; poster: string; video?: string; seconds?: number; scale?: { label: string; unit: string; min: number; max: number; stops: string } }
+interface Made { /** what each part of the loop shows, all of one length */ marks?: string[]; poster: string; video?: string; seconds?: number; scale?: { label: string; unit: string; min: number; max: number; stops: string }; /** colour range of a picture that is shown without a scale, for scripts/landing-links.ts */ range?: { unit: string; min: number; max: number } }
 async function capture(m: BannerModel, x: BannerMedia, name: string, base0: Size): Promise<Made> {
 	const t0 = Date.now(), seq = !!x.anim?.includes(':'), size: Size = { ...base0, ...(x.anim === 'turn' ? { n: 180 } : seq ? { fps: 4 } : {}), ...(x.crf ? { crf: x.crf } : {}) };
 	const p = await openLink(browser, base, linkOf(m, x), size, { bare: true, error });
@@ -89,11 +89,10 @@ async function capture(m: BannerModel, x: BannerMedia, name: string, base0: Size
 		say(`${name}: a quarter of the loop changes the picture by ${moved.toFixed(1)} of 255`);
 		if (moved < 0.5) throw new Error(`${name}: nothing moves`);
 	}
-	let scale: Made['scale'];
-	if (x.scale) { const b = await barOf(p); scale = { label: x.scale, unit: b.unit, min: b.min, max: b.max, stops: b.stops }; }
+	const b = await barOf(p), ends = { unit: b.unit, min: b.min, max: b.max }, scale: Made['scale'] = x.scale ? { label: x.scale, ...ends, stops: b.stops } : undefined;
 	const s = await seen(p);
 	await p.close();
-	return { ...(await encode(name, shots, size, t0, scale, `${solved}, ${s.plot}, ${s.step}`)), ...(marks.length ? { marks } : {}) };
+	return { ...(await encode(name, shots, size, t0, scale, `${solved}, ${s.plot}, ${s.step}`)), ...(scale ? {} : { range: ends }), ...(marks.length ? { marks } : {}) };
 }
 
 /** poster and loop */

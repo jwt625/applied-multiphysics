@@ -22,7 +22,7 @@ export interface PictureAsk {
 }
 
 /** `id.u` and the number of components when the expression is the length of a vector, sqrt(id.u.x^2 + id.u.y^2 + ...), as the shortcuts write it. */
-function lengthOf(expr: string): { of: string; n: number } | null {
+export function lengthOf(expr: string): { of: string; n: number } | null {
 	const m = /^\s*sqrt\(([^()]*)\)\s*$/.exec(expr), t = m?.[1]!.split('+').map((x) => /^\s*((?:[A-Za-z_]\w*\.)?[A-Za-z_]\w*)\.(x|y|z|r|phi)\^2\s*$/.exec(x));
 	return t?.length && t.every((x) => x && x[1] === t[0]![1]) && new Set(t.map((x) => x![2])).size === t.length ? { of: t[0]![1]!, n: t.length } : null;
 }

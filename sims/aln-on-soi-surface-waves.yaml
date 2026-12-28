@@ -100,6 +100,13 @@ results:
       data: sol_v
       steps: 5
       items: [{id: uy_surf, type: surface, expr: solid.u.y, unit: nm}]
+    - id: V_map
+      type: plot2d
+      label: "Potential of the same mode"
+      data: sol_v
+      steps: 5
+      items:
+        - {id: V_map_surf, type: surface, expr: es.V, unit: V}
 provenance:
   values:
     params.p: {basis: paper_model_input, source: 'Kittlaus 2020, Fig. 2c, p.4 (500, 750, 900, 1000, 1250, 1500 nm)', date: '2026-12-26'}

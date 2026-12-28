@@ -70,6 +70,13 @@ results:
       data: sol_l
       steps: first
       items: [{id: er_surf, type: surface, expr: opt.E_rphiz.r, unit: V/m}]
+    - id: u_modes
+      type: plot2d
+      label: "Lowest mode of the disk on its pedestal, radial movement"
+      data: sol_m
+      steps: first
+      items:
+        - {id: u_modes_surf, type: surface, expr: mech.u.r, unit: nm}
 provenance:
   values:
     params.R: {basis: paper_model_input, source: 'Liu 2026, p.3 and Fig. 5 (4.3, 4.5, 4.7 um)', date: '2026-12-26'}

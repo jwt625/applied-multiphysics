@@ -666,7 +666,7 @@ async function checkView(b: Browser) {
 		await turn(p);
 		await asFitted(p, `${id}, solved and turned`);
 		// zoomed out by the visitor: it stays so, also after the tabs
-		const box = (await p.locator('section.graphics canvas').first().boundingBox())!;
+		const box = (await p.locator('section.graphics canvas:visible').first().boundingBox())!;   // the convergence plot has canvases as well, out of sight
 		const fit = await share(p);
 		await p.mouse.move(box.x + box.width / 2, box.y + 0.6 * box.height);
 		for (let i = 0; i < 4; i++) { await p.mouse.wheel(0, 240); await p.waitForTimeout(60); }

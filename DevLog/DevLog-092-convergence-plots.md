@@ -52,7 +52,7 @@ Tab "Convergence" beside Progress, only when the shown run has a curve. Up to th
 | phase | content | what a visitor gets | state |
 |---|---|---|---|
 | 1 | nonlinear, iterative linear, time steps; live and kept | why a solve is slow or fails, and at which step | done |
-| 2 | voltage ramp, start values of the semiconductor; eigenvalue searches (residual per wanted value) | the same for diodes and modes | searches done (section 10) |
+| 2 | voltage ramp, start values of the semiconductor; eigenvalue searches (residual per wanted value) | the same for diodes and modes | done (sections 10 and 11) |
 | 3 | map or curve over a sweep: iterations or final residual over one or two parameters | where in the parameter range the solver struggles | after a go |
 | 4 | mesh convergence of any evaluated quantity against cell size or unknowns, with the observed order and the extrapolated value, on the rule of accuracy.ts | how far the number still is from the exact one | after a go |
 
@@ -255,3 +255,10 @@ Every library model with a mode or band study was solved once at its base parame
 - Notes added where a search could end so without a word: resonances with a changed layer, port modes of driven 3D waves, bands, the second search of slender solids. The note of guides now uses plain words. The other searches report it through the completeness check.
 - The complex search stopped at 6 n + 40 vectors. For resonances one that is not done there now goes on to 9 n + 60, within the same memory limit. meep-ring needs 16 more vectors; f and Q keep every bit, QSpread changes by 4e-12 of its value.
 - The guide search of silicon-strip-titania-coating (30 restarts, 34 and 23 s) is not made longer: not cheap.
+
+## 11. Voltage ramp and start values (2026-12-28 01:52)
+- Voltage ramp: a plot of its own, "Voltage steps": size of the step in V against the steps tried, from `rampTo`. A step without a solution ends the line with a cross; the next piece starts with half the size. No tolerance: there is none.
+- Start values: a curve "Start values" beside the other two, the largest update per round of potential and carriers in turn, tolerance 1e-3. This guess also ends by slow progress; that is no failure and gets no cross.
+- Fields, values and counts of silicon-diode, devsim-diode-1d, silicon-rib-junction-capacitance and pn-junction have the same hash before and after.
+- After a run the x axis ends just behind the longest curve of the run, for all points of a sweep alike; while it runs it still grows in steps of 10, 20, 50.
+- "not reached" stands in the legend only when some solve of the run ended so; until the end of the run its place there is kept free, so that nothing moves. The cross is larger and white, which no curve is.
