@@ -55,11 +55,12 @@ mesh:
     - {select: ["dom:win", "dom:mmi", "dom:ou", "dom:ol"], h: "hc"}
 studies:
   - {id: s, type: frequency, physics: [w], settings: {wavelengths: ["lam"]}}
+  - {id: each_point, type: frequency, label: "step of the sweep", physics: [w], settings: {wavelengths: ["lam"]}}
   - id: sweep
     type: parametric
     physics: [w]
     settings:
-      study: s
+      study: each_point
       sweep:
         - {param: lam, values: ["1.45 um", "1.475 um", "1.5 um", "1.525 um", "1.55 um", "1.575 um", "1.6 um", "1.625 um", "1.65 um"]}
 results:

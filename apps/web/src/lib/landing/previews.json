@@ -281,9 +281,9 @@
    "solveMs": 82
   },
   "bragg-mirror-ports": {
-   "hash": "5fda96d165045a01e25c29a3c07e66ec8dbc3fec20addec3d57e5f8efbf2ab71",
+   "hash": "b1c7a26faef1945f7c359f141526d0280361999d32052ca0eeaea28b1270e099",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "bragg-mirror-ports-geom.webp",
@@ -292,8 +292,9 @@
    },
    "status": "solved",
    "cells": 11703,
-   "solveMs": 9333,
-   "plot": "Ez_field"
+   "solveMs": 4410,
+   "plot": "reflection_spectrum",
+   "line": true
   },
   "bump-array-thermal": {
    "hash": "98006dee521d885e17953df919cd9cca0246ce7494e0dadc587e55820b1f8114",
@@ -903,9 +904,9 @@
    "line": true
   },
   "glass-disc-two-wires": {
-   "hash": "c94b299c14555bf5fd1911e75e5d3bf0a1e8a225a71a69dd76169bf2ea6d4f61",
+   "hash": "fef69072ad05846bac5240bac7755e624d2db3e85ecf99452f6b82e14d6f4487",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "glass-disc-two-wires-geom.webp",
@@ -914,7 +915,7 @@
    },
    "status": "solved",
    "cells": 67073,
-   "solveMs": 6689,
+   "solveMs": 2887,
    "plot": "total_one"
   },
   "glass-panel-buildup-step": {
@@ -948,9 +949,9 @@
    "plot": "T_map"
   },
   "hadley-rib-wo02": {
-   "hash": "c8548bb633382553a481b88f2e4025998d6c1c1048a017107a6e9ee0367b60e7",
+   "hash": "ecf29821f61e299b6dfb4f2b9a0793911e49a1c46bb57f6d49f4715123736816",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "hadley-rib-wo02-geom.webp",
@@ -959,7 +960,7 @@
    },
    "status": "solved",
    "cells": 18606,
-   "solveMs": 13695,
+   "solveMs": 1454,
    "plot": "E_map"
   },
   "hadley-square-core": {
@@ -1266,6 +1267,22 @@
    "solveMs": 2419,
    "plot": "E_map"
   },
+  "ln-beam-light-and-motion": {
+   "hash": "9d1e31bb7a807442ff86aedc059b23f78d8fe02016703aaec63efb1b027b91b0",
+   "materials": "c959118e4a75bc3006aed698a6de198995254cf0655a5348d946acd650e828ce",
+   "engine": "88c26d4276aa",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-beam-light-and-motion-geom.webp",
+    "mesh": "ln-beam-light-and-motion-mesh.webp",
+    "result": "ln-beam-light-and-motion-result.webp"
+   },
+   "status": "solved",
+   "cells": 5076,
+   "solveMs": 71424,
+   "plot": "light_bands",
+   "line": true
+  },
   "ln-block-two-strips": {
    "hash": "86e8f40d643394bf1297c8c56a15dd84da5c51113062524842b676f0c4137461",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
@@ -1493,9 +1510,9 @@
    "plot": "V_map"
   },
   "micro-coax-superconducting": {
-   "hash": "9a84c753ff5d5771a6de534e154d5f68c471a41f5516e83fac652267a0ae6cf5",
+   "hash": "09f98b9408edc8dcc873c771b56bc9cb2afebb7285979ff38be40efc1f10d3ff",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "micro-coax-superconducting-geom.webp",
@@ -1504,7 +1521,7 @@
    },
    "status": "solved",
    "cells": 317,
-   "solveMs": 835,
+   "solveMs": 149,
    "plot": "field"
   },
   "microactuator-legs-in-gas": {
@@ -1569,9 +1586,9 @@
    "plot": "V_map"
   },
   "mmi-1x2-splitter": {
-   "hash": "974f6cb8d6a84ef177322813430df0ae9e25923d66a988b7898c2c90a9e9fccb",
+   "hash": "b615bd9b5f232cd369e99fd18c99e55b107117e89a258c71fe7a4072e9a2bbfb",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "mmi-1x2-splitter-geom.webp",
@@ -1580,7 +1597,7 @@
    },
    "status": "solved",
    "cells": 30661,
-   "solveMs": 13312,
+   "solveMs": 1347,
    "plot": "Hz_magnitude"
   },
   "molded-silicon-strip-heating": {
@@ -1860,9 +1877,9 @@
    "plot": "Ez_field"
   },
   "package-moisture-warpage": {
-   "hash": "d587256ab25c5de580e55764820ef48d0895971b8c8543e26174645d5c8c7d82",
+   "hash": "8cea5726f672a519796fb0966cf1a2753733388d665c1dcae00da5ded41e8906",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "package-moisture-warpage-geom.webp",
@@ -1871,7 +1888,7 @@
    },
    "status": "solved",
    "cells": 2902,
-   "solveMs": 2226,
+   "solveMs": 476,
    "plot": "uptake",
    "line": true
   },
@@ -1891,9 +1908,9 @@
    "plot": "p_mode"
   },
   "pec-post-scattering": {
-   "hash": "cc2a9b3f84de47b4d433adae6f4e0ecea51ee74d5d00573f5476e375d59d8598",
+   "hash": "f6bb1eed9182177b63712c4d1960c0f651c2a9f4d5d7ce3b5d947117411f4749",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "pec-post-scattering-geom.webp",
@@ -1902,7 +1919,7 @@
    },
    "status": "solved",
    "cells": 11028,
-   "solveMs": 1386,
+   "solveMs": 431,
    "plot": "Ez_real"
   },
   "perforated-column-plate": {
@@ -2204,9 +2221,9 @@
    "plot": "height_map"
   },
   "ring-resonator-bus": {
-   "hash": "877ee97b84a14ee13a0b04850718723081bc250b08f6a18c15cee09b61810ff1",
+   "hash": "c47df9fbe12b8244347a0c681325e2d1293a3d82f89941546bc1f80a1905fd18",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "ring-resonator-bus-geom.webp",
@@ -2215,7 +2232,7 @@
    },
    "status": "solved",
    "cells": 24108,
-   "solveMs": 17117,
+   "solveMs": 1325,
    "plot": "Ez_magnitude"
   },
   "rutile-cpw-quarter-wave": {
@@ -2311,9 +2328,9 @@
    "plot": "E_map"
   },
   "si-nanowire-scattering": {
-   "hash": "62001f136f0d5d90ee036123849f99c35756632da7b3c16c375bf53333957e21",
+   "hash": "7331a1f218449e454e90d97b50fcc018dd8ee7ed123a2379bdeeaa83c5513bbf",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "si-nanowire-scattering-geom.webp",
@@ -2322,13 +2339,13 @@
    },
    "status": "solved",
    "cells": 15841,
-   "solveMs": 7145,
+   "solveMs": 599,
    "plot": "Ez_real"
   },
   "si-rib-waveguide": {
-   "hash": "4f8b14b6def078ec03a8a025c358a319e79a436af2186d4a92f50bad254b51ea",
+   "hash": "8b17eb18c304d40044a136090a9e8db6a7626741027d277c451cdd26e59d65a3",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "si-rib-waveguide-geom.webp",
@@ -2337,7 +2354,7 @@
    },
    "status": "solved",
    "cells": 47037,
-   "solveMs": 10177,
+   "solveMs": 3744,
    "plot": "E_map"
   },
   "si-ring-tight-bend": {
@@ -2449,9 +2466,9 @@
    "plot": "E_map"
   },
   "si-wire-bend": {
-   "hash": "d4cafada0a57ec9a3904e1c9e648f51dc916214b5da08b88db626e644d3ab7e3",
+   "hash": "31e62399a9ff8e5c727218352d268e385e9a945d2ad6d27c1e460dbafe7ac336",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "si-wire-bend-geom.webp",
@@ -2460,8 +2477,9 @@
    },
    "status": "solved",
    "cells": 5004,
-   "solveMs": 4279,
-   "plot": "E_map_te"
+   "solveMs": 3643,
+   "plot": "loss_te_vs_R",
+   "line": true
   },
   "si-wire-on-pillar": {
    "hash": "27fa73e24610503ccf377805ec0902c3dcb50d48eef34854daf9ea6be38323f5",
@@ -2584,9 +2602,9 @@
    "plot": "shape"
   },
   "silicon-diode": {
-   "hash": "bfd0d3e895de89227c9cebe8b9d2dfaf8d9f934f5116382d9db1b28a90e22bef",
+   "hash": "90ec6d6e97f2d9267d5a5076985e4766b0b167f07aa68f6c5a9acf642741f96a",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "silicon-diode-geom.webp",
@@ -2595,8 +2613,9 @@
    },
    "status": "solved",
    "cells": 5884,
-   "solveMs": 3012,
-   "plot": "electrons"
+   "solveMs": 3248,
+   "plot": "current_voltage",
+   "line": true
   },
   "silicon-hot-strip": {
    "hash": "f0e1d4107f17fda56e566a3e155d39435b629e834bcc9e977937f2f5c246d7b5",
@@ -2847,9 +2866,9 @@
    "line": true
   },
   "slow-strip-guided-waves": {
-   "hash": "98a9efbabf661b5db26e8a4ceb91cc3f5745d7480c49fd41afbaabc212d3a060",
+   "hash": "472688ed9e4b484de793311eacaa24dc9365217c69e4a998a8da6196648cdbd4",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "slow-strip-guided-waves-geom.webp",
@@ -2858,7 +2877,7 @@
    },
    "status": "solved",
    "cells": 617,
-   "solveMs": 4512,
+   "solveMs": 570,
    "plot": "profile",
    "line": true
   },
@@ -3134,9 +3153,9 @@
    "plot": "T_map"
   },
   "thin-nitride-strip-substrate-leakage": {
-   "hash": "af0b1dbd7170d8f6887f1f334aa1f0a57c694d95842885b17ee26c2eeafff6a4",
+   "hash": "f20fd40f6dad06bce8ca1ebe824a7a1348fc456dd739a75e7e2726144f1770c9",
    "materials": "1f1543481bb0db981c795c53a61f1418142bcfe9e03485f643007f934277a6a8",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "thin-nitride-strip-substrate-leakage-geom.webp",
@@ -3145,13 +3164,13 @@
    },
    "status": "solved",
    "cells": 19118,
-   "solveMs": 28646,
+   "solveMs": 12818,
    "plot": "E_map"
   },
   "thin-nitride-strip-top-oxide": {
-   "hash": "aa041af73208a31fa030b714b5d72a03ab9d5ea1249387903301918daad1cf62",
+   "hash": "ba8988f29cecbf9e08f5514f25d77bc4e347fc5d79bc79e847be19d7b39632ab",
    "materials": "080fb85be7f70d2641b10a5daa97264603edc51b54d7f8419e9b0320b2fc3432",
-   "engine": "f4895e3dc29a",
+   "engine": "88c26d4276aa",
    "date": "2026-12-28",
    "files": {
     "geom": "thin-nitride-strip-top-oxide-geom.webp",
@@ -3160,7 +3179,7 @@
    },
    "status": "solved",
    "cells": 9347,
-   "solveMs": 12618,
+   "solveMs": 3848,
    "plot": "E_map"
   },
   "three-wires-in-tube": {
@@ -3314,10 +3333,10 @@
    "plot": "shape_1"
   },
   "wave-ring": {
-   "hash": "b87e74ed912fb3cec0601f4284116591ce81e7421c7bab06e909269296552811",
+   "hash": "256ac43e176b66a63144789ddfb4f2b207244decf779f35d76bcd7bb02207158",
    "materials": "",
-   "engine": "a8af1964f93f",
-   "date": "2026-12-27",
+   "engine": "88c26d4276aa",
+   "date": "2026-12-28",
    "files": {
     "geom": "wave-ring-geom.webp",
     "mesh": "wave-ring-mesh.webp",
@@ -3325,7 +3344,7 @@
    },
    "status": "solved",
    "cells": 5679,
-   "solveMs": 27448,
+   "solveMs": 8817,
    "plot": "shape_1"
   },
   "waveguide-heater-3d": {

@@ -1007,6 +1007,101 @@
 			"Field on the board: not compared for the present mesh"
 		]
 	},
+	"ln-beam-light-and-motion": {
+		"date": "2026-12-28",
+		"setup": "Compared in a round air space and with a potential that is free at the two ends of the cell, as in the other calculation; the model has a box and a potential that repeats",
+		"metrics": [
+			{
+				"name": "Lowest vibration",
+				"level": "l1"
+			},
+			{
+				"name": "Vibration across the beam",
+				"level": "l3"
+			},
+			{
+				"name": "Root mean square over all vibrations",
+				"level": "l1"
+			},
+			{
+				"name": "Lowest light wave at the zone edge",
+				"level": "l2"
+			},
+			{
+				"name": "Distance between the two lowest light waves",
+				"level": "l1"
+			},
+			{
+				"name": "Every vibration by order",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l3": 1,
+					"l2": 2,
+					"l1": 13
+				},
+				"info": true
+			},
+			{
+				"name": "Light waves of the beam",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l3": 1,
+					"l2": 4,
+					"l1": 4
+				},
+				"info": true
+			},
+			{
+				"name": "Air waves in rising order",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l1": 6
+				},
+				"info": true
+			},
+			{
+				"name": "Wider hole, every vibration by order",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l3": 1,
+					"l2": 2,
+					"l1": 13
+				},
+				"info": true
+			},
+			{
+				"name": "Wider hole, light waves of the beam",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l2": 6,
+					"l1": 3
+				},
+				"info": true
+			},
+			{
+				"name": "Wider hole, air waves in rising order",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l1": 6
+				},
+				"info": true
+			},
+			{
+				"name": "Wider hole, distance between the two lowest light waves",
+				"level": "l1",
+				"info": true
+			}
+		],
+		"left_out": [
+			"Shapes and symmetry: the reference stores only frequencies"
+		]
+	},
 	"wave-billiard-triangle": {
 		"date": "2026-12-28",
 		"metrics": [
