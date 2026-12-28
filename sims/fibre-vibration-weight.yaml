@@ -3,7 +3,7 @@
 # A force on a cross-section drives each fibre. What the weight throws back runs through that section into the absorbing end behind it.
 # Both bending waves (motion along the width and along the thickness of the weight) are absorbed at both ends.
 # Checks (own runs 2026-12-28, one change at a time, share that passes for motion across the flat side at 1 kHz and at 6 kHz):
-# weight with half the cells along the fibre 0.03 and 4 percent, cells of 1 mm across it 0.05 and 0.4 percent, fibre with cells of 1.25 instead of 2 mm 0.1 and 0.3 percent.
+# weight with half the cells along the fibre 0.03 and 4 percent, cells of 1 mm across it 0.05 and 0.4 percent, fibre with cells of 1.25 instead of 2.5 mm 0.1 and 0.5 percent.
 # Tapers with leaning walls instead of five steps: 1 percent more at 1 kHz; the peak near 6.5 kHz lies about 1 percent higher in frequency.
 # Absorbing ends of 40 instead of 80 mm: 0.1 percent at 1 kHz. A layer 10 percent stronger changes nothing above the limit of the solver's own check in this band.
 # The band ends at 500 Hz and 8 kHz, where the ends begin to reflect.
@@ -43,8 +43,8 @@ geometry:
       settings:
         z0: "-(h_weight/2 + L_fibre + L_abs)"
         layers:
-          - {id: end_1, sketch: [fibre, plain], thickness: L_abs, nz: 40}
-          - {id: low, sketch: [fibre, plain], thickness: "L_fibre - L_taper", nz: 20}
+          - {id: end_1, sketch: [fibre, plain], thickness: L_abs, nz: 32}
+          - {id: low, sketch: [fibre, plain], thickness: "L_fibre - L_taper", nz: 16}
           - {id: rise_1, sketch: [step_1, plain], thickness: L_taper/5, nz: 1}
           - {id: rise_2, sketch: [step_2, plain], thickness: L_taper/5, nz: 1}
           - {id: rise_3, sketch: [step_3, plain], thickness: L_taper/5, nz: 1}
@@ -56,8 +56,8 @@ geometry:
           - {id: fall_3, sketch: [step_3, plain], thickness: L_taper/5, nz: 1}
           - {id: fall_2, sketch: [step_2, plain], thickness: L_taper/5, nz: 1}
           - {id: fall_1, sketch: [step_1, plain], thickness: L_taper/5, nz: 1}
-          - {id: high, sketch: [fibre, plain], thickness: "L_fibre - L_taper", nz: 20}
-          - {id: end_2, sketch: [fibre, plain], thickness: L_abs, nz: 40}
+          - {id: high, sketch: [fibre, plain], thickness: "L_fibre - L_taper", nz: 16}
+          - {id: end_2, sketch: [fibre, plain], thickness: L_abs, nz: 32}
 materials:
   - {id: silica, ref: materials/fused-silica, select: ["dom:rod"]}
 physics:
@@ -84,8 +84,8 @@ physics:
 mesh:
   size: {hmax: h}
 studies:
-  - {id: along_width, type: frequency, physics: [wide], settings: {values: [500 Hz, 700 Hz, 1 kHz, 1.4 kHz, 2 kHz, 3 kHz, 4 kHz, 5 kHz, 6 kHz, 6.5 kHz, 7 kHz, 8 kHz]}}
   - {id: along_thickness, type: frequency, physics: [thin], settings: {values: [500 Hz, 700 Hz, 1 kHz, 1.4 kHz, 2 kHz, 3 kHz, 4 kHz, 5 kHz, 6 kHz, 6.5 kHz, 7 kHz, 8 kHz]}}
+  - {id: along_width, type: frequency, physics: [wide], settings: {values: [500 Hz, 700 Hz, 1 kHz, 1.4 kHz, 2 kHz, 3 kHz, 4 kHz, 5 kHz, 6 kHz, 6.5 kHz, 7 kHz, 8 kHz]}}
 results:
   datasets:
     - {id: sol_w, type: solution, data: along_width}
@@ -107,33 +107,33 @@ results:
     - {id: tbl_w, from: ev_w}
     - {id: tbl_t, from: ev_t}
   plots:
-    - id: shape_w
-      type: plot3d
-      data: sol_w
-      steps: {values: [1], unit: kHz}
-      label: 'Shaken along the width at 1 kHz, displacement along x at one instant'
-      view: {hide: ["dom:fibre.end_1", "dom:fibre.end_2", "dom:plain.end_1", "dom:plain.end_2"], camera: {from: [0.8, -0.75, 0.25], zoom: 1.2}}
-      items:
-        - {id: shape_w_s, type: surface, expr: wide.u_re.x, unit: um}
-        - {id: shape_w_d, type: deformation, expr: wide.u_re, scale: auto}
-    - id: shape_t
-      type: plot3d
-      data: sol_t
-      steps: {values: [1], unit: kHz}
-      label: 'Shaken across the flat side at 1 kHz, displacement along y at one instant'
-      view: {hide: ["dom:fibre.end_1", "dom:fibre.end_2", "dom:plain.end_1", "dom:plain.end_2"], camera: {from: [0.8, -0.75, 0.25], zoom: 1.2}}
-      items:
-        - {id: shape_t_s, type: surface, expr: thin.u_re.y, unit: um}
-        - {id: shape_t_d, type: deformation, expr: thin.u_re, scale: auto}
     - id: shape_r
       type: plot3d
       data: sol_t
       steps: {values: [6.5], unit: kHz}
       label: 'Shaken across the flat side at 6.5 kHz: the weight bends'
-      view: {hide: ["dom:fibre.end_1", "dom:fibre.end_2", "dom:plain.end_1", "dom:plain.end_2"], camera: {from: [0.8, -0.75, 0.25], zoom: 1.2}}
+      view: {hide: ["dom:fibre.end_1", "dom:fibre.end_2", "dom:plain.end_1", "dom:plain.end_2"], camera: {from: [0.9, -0.7, 0.2], zoom: 2}}
       items:
         - {id: shape_r_s, type: surface, expr: thin.u_re.y, unit: um}
         - {id: shape_r_d, type: deformation, expr: thin.u_re, scale: auto}
+    - id: shape_t
+      type: plot3d
+      data: sol_t
+      steps: {values: [1], unit: kHz}
+      label: 'Shaken across the flat side at 1 kHz, displacement along y at one instant'
+      view: {hide: ["dom:fibre.end_1", "dom:fibre.end_2", "dom:plain.end_1", "dom:plain.end_2"], camera: {from: [0.9, -0.7, 0.2], zoom: 2}}
+      items:
+        - {id: shape_t_s, type: surface, expr: thin.u_re.y, unit: um}
+        - {id: shape_t_d, type: deformation, expr: thin.u_re, scale: auto}
+    - id: shape_w
+      type: plot3d
+      data: sol_w
+      steps: {values: [1], unit: kHz}
+      label: 'Shaken along the width at 1 kHz, displacement along x at one instant'
+      view: {hide: ["dom:fibre.end_1", "dom:fibre.end_2", "dom:plain.end_1", "dom:plain.end_2"], camera: {from: [0.35, -1, 0.2], zoom: 2}}
+      items:
+        - {id: shape_w_s, type: surface, expr: wide.u_re.x, unit: um}
+        - {id: shape_w_d, type: deformation, expr: wide.u_re, scale: auto}
     - id: passes
       type: plot1d
       label: Share of the vibration power that passes the weight

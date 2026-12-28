@@ -740,6 +740,21 @@
    "solveMs": 542,
    "resultView": "default result view of the workbench"
   },
+  "fibre-vibration-weight": {
+   "hash": "1eed85cf2bcafa09f15cb727502ff6c2c8992c3418612889c0d05cff30068a04",
+   "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
+   "engine": "2a0d46ac260f",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "fibre-vibration-weight-geom.webp",
+    "mesh": "fibre-vibration-weight-mesh.webp",
+    "result": "fibre-vibration-weight-result.webp"
+   },
+   "status": "solved",
+   "cells": 11916,
+   "solveMs": 37086,
+   "resultView": "plot shape_r (first 3D plot group)"
+  },
   "flax-laminate-curvature": {
    "hash": "f3befe232a94b3debf16cdd847c3ea3755c71311aafe03478bdc6d05b1588fa4",
    "materials": "",
