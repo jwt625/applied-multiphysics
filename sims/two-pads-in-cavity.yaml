@@ -1,0 +1,167 @@
+# Flat microwave cavity with a silicon plate and a small chip in its middle; two metal pads on the chip act as an antenna. Sizes are the author's own design.
+# One quarter is solved: the planes x = 0 between the pads and y = 0 through both pads are mirror planes. Waves of the other symmetry about y = 0 are left out; the lowest lies at 10.77 GHz.
+# Checks (own runs 2026-12-28): with the plate alone the solver gives 6.24516 and 9.2414 GHz; the closed form for three layers gives 6.24517 and 9.2411 GHz.
+# Finer cells: 6.199, 9.241 and 10.800 GHz. The capacitance of the thin pads needs small cells at their edges: 58.0, 56.7 and 56.0 fF with 0.15, 0.075 and 0.0375 mm lead to 55.3 fF;
+# the cells of this file give 58.5 fF.
+schema: amp-spec/0
+id: two-pads-in-cavity
+title: Two pads on a chip in a microwave cavity
+description: "A flat metal cavity of 44 x 24 x 4.8 mm holds a silicon plate across its middle and on it a chip of 3.5 x 2 mm with two metal pads, 1 mm apart. The plate gathers the electric field and lowers the first wave from 7.11 GHz, that of the empty cavity, to 6.20 GHz. The pads pick up its field like a small antenna. A second study gives the static capacitance between the two pads, about 55 fF."
+params:
+  lx: {value: 44, unit: mm, description: "long side of the cavity (model z)"}
+  ly: {value: 4.76, unit: mm, description: "height of the cavity (model x)"}
+  lz: {value: 24, unit: mm, description: "length of the cavity (model y)"}
+  t_c: {value: 0.5, unit: mm, description: "thickness of the chip"}
+  t_s: {value: 0.5, unit: mm, description: "thickness of the silicon plate"}
+  w_c: {value: 3.5, unit: mm, description: "length of the chip along the pads"}
+  h_c: {value: 2, unit: mm, description: "width of the chip"}
+  w_p: {value: 0.5, unit: mm, description: "width of a pad"}
+  h_p: {value: 1, unit: mm, description: "length of a pad"}
+  d_p: {value: 1, unit: mm, description: "gap between the pads"}
+  eps_c: {value: 5.7, unit: "1", description: "relative permittivity of the chip"}
+  eps_s: {value: 11.7, unit: "1", description: "relative permittivity of the silicon plate"}
+  h: {value: 3, unit: mm, description: "largest cell"}
+  hc: {value: 0.8, unit: mm, description: "cell size on the chip"}
+  hp: {value: 0.3, unit: mm, description: "cell size on the pad"}
+  dz: {value: 5, unit: mm, description: "height of the cells far from the chip"}
+  dt: {value: 0.25, unit: mm, description: "height of the cells in chip and plate"}
+  de: {value: 0.15, unit: mm, description: "height of the cells next to the pads"}
+  he: {value: 0.2, unit: mm, description: "cell size at the edges of the pads"}
+geometry:
+  dim: 3
+  features:
+    - {id: all, type: rect, settings: {size: [ly/2, lz/2], center: [ly/4, lz/4]}}
+    - {id: chip, type: rect, settings: {size: [w_c/2, h_c/2], center: [w_c/4, h_c/4]}}
+    - {id: pad, type: rect, settings: {size: [h_p, w_p/2], center: ["d_p/2 + h_p/2", w_p/4]}}
+    - {id: under, type: difference, settings: {base: chip, tools: [pad], keepTools: true}}
+    - {id: chip2, type: rect, settings: {size: [w_c/2, h_c/2], center: [w_c/4, h_c/4]}}
+    - {id: rest, type: difference, settings: {base: all, tools: [chip2]}}
+    - id: s
+      type: extrude
+      settings:
+        z0: "-lx/2"
+        layers:
+          - {id: a3, thickness: "lx/2 - t_c - 4[mm]", sketch: [rest, under, pad], dz: dz}
+          - {id: a2, thickness: 3.2 mm, sketch: [rest, under, pad], dz: "dz/2"}
+          - {id: a1, thickness: 0.65 mm, sketch: [rest, under, pad], dz: "1.4*dt"}
+          - {id: a0, thickness: 0.15 mm, sketch: [rest, under, pad], dz: de}
+          - {id: sap0, thickness: 0.15 mm, sketch: [rest, under, pad], dz: de}
+          - {id: sap, thickness: "t_c - 0.15[mm]", sketch: [rest, under, pad], dz: "1.4*dt"}
+          - {id: sil, thickness: t_s, sketch: [rest, under, pad], dz: dt}
+          - {id: b1, thickness: 3.5 mm, sketch: [rest, under, pad], dz: "dz/2"}
+          - {id: b2, thickness: "lx/2 - t_s - 3.5[mm]", sketch: [rest, under, pad], dz: dz}
+materials:
+  - {id: vac, label: "Vacuum", override: {eps_r: 1, mu_r: 1}, select: ['dom:s.a3', 'dom:s.a2', 'dom:s.a1', 'dom:s.a0', 'dom:rest.sap0', 'dom:rest.sap', 'dom:s.b1', 'dom:s.b2']}
+  - {id: sapphire, label: "Chip", override: {eps_r: eps_c, mu_r: 1}, select: ['dom:under.sap0', 'dom:pad.sap0', 'dom:under.sap', 'dom:pad.sap']}
+  - {id: silicon, label: "Silicon plate", override: {eps_r: eps_s, mu_r: 1}, select: ['dom:s.sil']}
+physics:
+  - id: w
+    type: emw
+    select: ['dom:s']
+    bcs:
+      - {id: metal, type: pec, label: "Walls of the cavity", select: ['bnd:all.top', 'bnd:all.right', 'bnd:rest.a3.bottom', 'bnd:under.a3.bottom', 'bnd:pad.a3.bottom', 'bnd:rest.b2.top', 'bnd:under.b2.top', 'bnd:pad.b2.top']}
+      - {id: pads, type: pec, label: "Metal pad on the chip", select: ['bnd:pad.a0.top']}
+      - {id: my, type: pec, label: "Mirror plane between the pads", select: ['bnd:all.left', 'bnd:chip.left']}
+      - {id: mz, type: pmc, label: "Mirror plane through both pads", select: ['bnd:all.bottom', 'bnd:chip.bottom', 'bnd:pad.bottom']}
+  - id: es
+    type: electrostatics
+    select: ['dom:s']
+    bcs:
+      - {id: half, type: ground, label: "Middle between the pads, 0 V", select: ['bnd:all.left', 'bnd:chip.left']}
+      - {id: t1, type: terminal, label: "Pad", select: ['bnd:pad.a0.top']}
+mesh: {size: {hmax: h, grading: 0.4}, refine: [{select: ['dom:pad'], h: hp}, {select: ['bnd:pad.top', 'bnd:pad.right', 'bnd:pad.left'], h: he}, {select: ['dom:under'], h: hc}]}
+studies:
+  - {id: modes, type: eigen, label: "lowest waves", physics: [w], settings: {nModes: 4}}
+  - {id: cap, type: stationary, label: "capacitance of the pads", physics: [es]}
+views:
+  geometry: {camera: {from: [-1.5, 0.75, 0.35]}, rest: outline}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+    - {id: sol_c, type: solution, data: cap}
+    - {id: half_w, type: mirror, label: "half of the cavity", data: sol, planes: [{normal: [0, 1, 0]}], parity: {w: [1]}}
+    - {id: across, type: cutline, data: sol_c, from: [0 mm, 0.01 mm, "-t_c"], to: ["ly/2", 0.01 mm, "-t_c"], n: 300}
+    - {id: whole_c, type: mirror, label: "both pads", data: sol_c, planes: [{normal: [1, 0, 0]}, {normal: [0, 1, 0]}], parity: {es.V: [-1, 1]}}
+  evaluations:
+    - id: ev_f
+      data: sol
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: w.f_0, unit: GHz, label: "first wave"}
+        - {id: f_1, type: global, expr: w.f_1, unit: GHz, label: "second wave, no field at the plate"}
+        - {id: f_2, type: global, expr: w.f_2, unit: GHz, label: "third wave of this symmetry"}
+    - id: ev_c
+      data: sol_c
+      items:
+        - {id: C_pads, type: global, expr: es.C_t1_t1, unit: pF, label: "capacitance between the two pads"}
+  tables:
+    - {id: tbl_f, from: ev_f}
+    - {id: tbl_c, from: ev_c}
+  plots:
+    - id: wave_1
+      type: plot3d
+      label: "Electric field of the first wave, cut between the pads"
+      data: half_w
+      steps: 0
+      view: {camera: {from: [-1.5, 0.75, 0.35]}}
+      items:
+        - {id: wave_1_s, type: surface, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m}
+    - id: wave_2
+      type: plot3d
+      label: "Electric field of the second wave, cut between the pads"
+      data: half_w
+      steps: 1
+      view: {camera: {from: [-1.5, 0.75, 0.35]}}
+      items:
+        - {id: wave_2_s, type: surface, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m}
+    - id: wave_3
+      type: plot3d
+      label: "Electric field of the third wave, cut between the pads"
+      data: half_w
+      steps: 2
+      view: {camera: {from: [-1.5, 0.75, 0.35]}}
+      items:
+        - {id: wave_3_s, type: surface, expr: "sqrt(w.E_nodal.x^2 + w.E_nodal.y^2 + w.E_nodal.z^2)", unit: V/m}
+    - id: volts
+      type: plot3d
+      label: "Potential around the pads at 1 and -1 V"
+      data: whole_c
+      items:
+        - {id: volts_z, type: slice, expr: es.V, unit: V, normal: z, at: ["-t_c"], range: {rule: manual, min: -1 V, max: 1 V}, colormap: balance}
+        - {id: volts_y, type: slice, expr: es.V, unit: V, normal: y, at: [0.01 mm], range: {rule: manual, min: -1 V, max: 1 V}, colormap: balance}
+    - id: volts_line
+      type: plot1d
+      label: "Potential on the chip from the middle over one pad"
+      items:
+        - {id: volts_l, type: linegraph, data: across, x: x, expr: es.V, unit: V, label: "through the middle of the pad"}
+provenance:
+  values:
+    params.lx: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.ly: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.lz: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_c: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_s: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_c: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h_c: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_p: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h_p: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.d_p: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.hc: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.hp: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.dz: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.dt: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.de: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.he: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.eps_c: {basis: user, date: 2026-12-28, note: "number of the author for sapphire, equal in all directions; not a measured value"}
+    params.eps_s: {basis: user, date: 2026-12-28, note: "number of the author for silicon; the table of the library gives 11.67 at 300 K"}
+    materials.vac.override.eps_r: {basis: user, date: 2026-12-28, note: "empty cavity: vacuum"}
+    materials.vac.override.mu_r: {basis: user, date: 2026-12-28, note: "empty cavity: vacuum"}
+    materials.sapphire.override.mu_r: {basis: user, date: 2026-12-28, note: "not magnetic"}
+    materials.silicon.override.mu_r: {basis: user, date: 2026-12-28, note: "not magnetic"}
+assumptions:
+  - {text: "Walls, pads, chip and plate have no loss, and the pads have no thickness", paths: [physics.w]}
+  - {text: "Nothing joins the pads: with an inductor or a junction between them they would have a resonance of their own", paths: [physics.w.bcs.pads]}
+  - {text: "For the capacitance the walls of the cavity carry no charge; they are not grounded", paths: [physics.es]}
+missing:
+  - {what: "sourced permittivity of sapphire along and across its axis", needed_for: [solution]}

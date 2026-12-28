@@ -378,28 +378,37 @@ export class ElementTurn {
   }
 }
 
+/** Cells of a dielectric whose potential is free by a constant, and the sign that the constant has in each of them. */
+export interface FreeBody { cells: number[]; sign: Int8Array }
+
 /** Holds the potential of one node in every connected dielectric that no electrode touches. No charge flows there, so no
- *  mode changes. Returns the bodies held (the cells of each), null: none. */
-export function holdPotentials(p: PiezoProblem, s: PiezoSystem): number[][] | null {
-  const m = p.mesh, k = NPC[m.cells.type], nComp = m.dim + 1, up = Int32Array.from({ length: s.n }, (_, i) => i);
-  const find = (i: number): number => { while (up[i] !== i) { up[i] = up[up[i]!]!; i = up[i]!; } return i; };
-  const at = (e: number, a: number): number => s.map[nComp * m.cells.conn[k * e + a]! + m.dim]!;
-  const cells = Array.from({ length: nCells(m) }, (_, e) => e).filter((e) => p.dielectric[e]);
-  for (const e of cells) for (let a = 1; a < k; a++) { const i = find(at(e, 0)), j = find(at(e, a)); if (i !== j) up[Math.max(i, j)] = Math.min(i, j); }
-  const held = new Set<number>();
+ *  mode changes. In half a body the cut may tie a potential to its negative: pieces tied that way are free by +c and -c, and
+ *  a body tied to itself that way has no free constant and is not held. Returns the bodies held, null: none. */
+export function holdPotentials(p: PiezoProblem, s: PiezoSystem): FreeBody[] | null {
+  const m = p.mesh, k = NPC[m.cells.type], nComp = m.dim + 1, up = Int32Array.from({ length: s.n }, (_, i) => i), sg = new Int8Array(s.n).fill(1), t = s.ties?.half ? s.turn!.re : null;
+  // sg: sign of a constant against the one above it in the tree; after `find` that is the root
+  const find = (i: number): number => { if (up[i] === i) return i; const path: number[] = []; let r = i; while (up[r] !== r) { path.push(r); r = up[r]!; } let c = 1; for (const v of path.reverse()) { c *= sg[v]!; sg[v] = c; up[v] = r; } return r; };
+  const at = (e: number, a: number): number => s.map[nComp * m.cells.conn[k * e + a]! + m.dim]!, tied = (e: number, a: number): number => (t ? t[nComp * m.cells.conn[k * e + a]! + m.dim]! : 1);
+  const cells = Array.from({ length: nCells(m) }, (_, e) => e).filter((e) => p.dielectric[e]), torn: number[] = [];
+  for (const e of cells) for (let a = 1; a < k; a++) {
+    const x = at(e, 0), y = at(e, a), i = find(x), j = find(y), c = tied(e, 0) * tied(e, a) * sg[x]! * sg[y]!;
+    if (i !== j) { const top = Math.min(i, j), low = Math.max(i, j); up[low] = top; sg[low] = c; } else if (c < 0) torn.push(i);
+  }
+  const held = new Set<number>(torn.map(find));
   for (const e of cells) for (let a = 0; a < k; a++) if (s.fixed[at(e, a)]) held.add(find(at(e, a)));
-  const bodies = new Map<number, number[]>();
-  for (const e of cells) { const r = find(at(e, 0)); if (held.has(r)) continue; const b = bodies.get(r); if (b) b.push(e); else { bodies.set(r, [e]); s.fixed[r] = 1; } }
-  return bodies.size ? [...bodies.values()] : null;
+  const bodies = new Map<number, { cells: number[]; sign: number[] }>();
+  for (const e of cells) { const x = at(e, 0), r = find(x); if (held.has(r)) continue; let b = bodies.get(r); if (!b) { bodies.set(r, (b = { ...FRESH, cells: [], sign: [] })); s.fixed[r] = 1; } b.cells.push(e); b.sign.push(tied(e, 0) * sg[x]!); }
+  return bodies.size ? [...bodies.values()].map((b) => ({ ...FRESH, cells: b.cells, sign: Int8Array.from(b.sign) })) : null;
 }
 
 /** Shifts a potential so that its mean over the volume of every body is zero. */
-function centrePotential(m: Mesh, bodies: readonly number[][], V: Float64Array): void {
+function centrePotential(m: Mesh, bodies: readonly FreeBody[], V: Float64Array): void {
   const k = NPC[m.cells.type], r = defaultRule(m.cells.type, cellOrder(m)), t = shapeTable(m.cells.type, r), X = new Float64Array(k * m.dim), G = new Float64Array(k * m.dim);
-  for (const cells of bodies) {
+  for (const { cells, sign } of bodies) {
     let vol = 0, sum = 0;
-    for (const e of cells) { gatherX(m.nodes, m.dim, m.cells.conn, e, k, X); for (let q = 0; q < r.n; q++) { const w = physGrad(t, q, X, m.dim, G) * r.wts[q]!; vol += w; for (let a = 0; a < k; a++) sum += w * t.N[q * k + a]! * V[m.cells.conn[k * e + a]!]!; } }
-    for (const v of new Set(cells.flatMap((e) => Array.from({ length: k }, (_, a) => m.cells.conn[k * e + a]!)))) V[v]! -= sum / vol;
+    const of = new Map<number, number>();
+    cells.forEach((e, i) => { gatherX(m.nodes, m.dim, m.cells.conn, e, k, X); for (let a = 0; a < k; a++) of.set(m.cells.conn[k * e + a]!, sign[i]!); for (let q = 0; q < r.n; q++) { const w = physGrad(t, q, X, m.dim, G) * r.wts[q]!; vol += w; for (let a = 0; a < k; a++) sum += sign[i]! * w * t.N[q * k + a]! * V[m.cells.conn[k * e + a]!]!; } });
+    for (const [v, c] of of) V[v]! -= (c * sum) / vol;
   }
 }
 
@@ -414,7 +423,6 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   // modes of a body without any electrode: its potential is known up to a constant
   const alone = eigen && !p.ground.length && !p.potentials.length && !p.floating.length, system = assemblePiezo(alone ? { ...p, freePotential: true } : p);
   const { map, n, pat, K, M, F, fixed, val, floatDof, elect, sc, ties, turn } = system, half = ties?.half;
-  if (alone && half) throw new Error('piezo: modes without an electrode are not solved in half a body (periodic condition with m); give a ground or solve the whole body');
   const bodies = alone ? holdPotentials(p, system) : null;
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1));
   const R = restrict(pat, K, free);

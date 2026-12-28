@@ -23,7 +23,7 @@ import { endsInLayer, FarField, incident, layerGeometry, layerTensors, oneCellTh
 export const DRIVEN_BC_TYPES = ['pec', 'pmc', 'impedance', 'port', 'scattering', 'pml', 'plane-wave'] as const;
 export const DRIVEN_NORMALIZATION = 'peak amplitudes, time convention exp(+j omega t) (instantaneous field = Re(E exp(j omega t))); an excited port sends its power (default 1 W) into the model, a plane wave has its stated amplitude';
 
-type PortSettings = { mode?: 'rectangular' | 'coaxial' | 'numeric' | 'lumped'; nModes?: number; excite?: boolean; excitedMode?: number; power?: unknown; phase?: unknown; shift?: unknown; neff?: number; direction?: 'x' | 'y' | 'z' | 'radial'; outline?: unknown[]; Z0?: unknown; voltagePath?: unknown };
+type PortSettings = { mode?: 'rectangular' | 'coaxial' | 'numeric' | 'lumped'; nModes?: number; excite?: boolean; excitedMode?: number; power?: unknown; phase?: unknown; shift?: unknown; neff?: number; direction?: 'x' | 'y' | 'z' | 'radial'; outline?: unknown[]; gaps?: 1 | 2; Z0?: unknown; voltagePath?: unknown };
 const ps = (b: BcLike): PortSettings => (b.settings ?? {}) as PortSettings;
 
 /** Reasons why a model cannot be solved in a frequency study, as sentences. */
@@ -41,6 +41,8 @@ export function drivenReadiness(spec: Spec, physicsId: string): string[] {
     if (s.mode === 'lumped' && s.Z0 === undefined) out.push(`port '${b.id}': a lumped port needs its reference impedance Z0`);
     if (s.mode === 'lumped' && s.direction === undefined) out.push(`port '${b.id}': a lumped port needs the direction of its voltage (x, y, z or radial)`);
     if (s.outline !== undefined && (s.mode !== 'lumped' || s.direction === 'radial')) out.push(`port '${b.id}': an outline belongs to a lumped port with its voltage along x, y or z`);
+    if (s.gaps !== undefined && s.mode !== 'lumped') out.push(`port '${b.id}': gaps belongs to a lumped port`);
+    if (s.gaps === 2 && (s.direction === 'radial' || s.outline !== undefined)) out.push(`port '${b.id}': gaps: 2 needs a voltage along x, y or z and the whole faces of both gaps`);
     if (s.mode !== 'lumped' && s.direction !== undefined) out.push(`port '${b.id}': direction belongs to a lumped port`);
     if ((s.mode ?? 'rectangular') === 'rectangular' && s.Z0 !== undefined) out.push(`port '${b.id}': a rectangular guide has no line impedance; Z0 belongs to a coaxial, numeric or lumped port`);
     if (s.voltagePath !== undefined && s.mode !== 'numeric') out.push(`port '${b.id}': voltagePath belongs to a numeric port`);
@@ -165,7 +167,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     timer.start('ports');
     const models: PortModel[] = ports.map((b): PortModel => {
       const x = ps(b), fc = facetsOf(b), mode = x.mode ?? 'rectangular';
-      if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu, wall, x.outline?.map((p, i) => qVec(spec, p, `${b.id}.outline[${i}]`)));
+      if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu, wall, x.outline?.map((p, i) => qVec(spec, p, `${b.id}.outline[${i}]`)), x.gaps ?? 1);
       const F = portFrame(s, b.id, fc);
       if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal, x.voltagePath !== undefined ? voltagePath(qVec(spec, x.voltagePath, `${b.id}.voltagePath`)) : undefined, openEdges(s, fc, wall, magnetic), pmls[0]?.id);
       const m = portMedium(s, b.id, fc, md, mode);

@@ -1,0 +1,120 @@
+# Block of silicon on four thin tethers with metal on every face: a cavity for waves above 100 GHz. Sizes are the author's own design.
+# Checks (own runs 2026-12-28): the five lowest waves have an upright electric field that is the same at every height, so the same shape in two dimensions gives them too:
+# 104.547, 149.829, 179.693, 203.644 and 210.020 GHz with cells down to 1.2 um. The cells of this file give values within 0.02 % of these.
+# Without the tethers the formula of a box gives 105.014, 150.293, 180.421, 204.584 and 210.028 GHz.
+# Along a tether the field falls as exp(-0.0615 x/um); the formula of a guide 50 um wide gives 0.0624.
+schema: amp-spec/0
+id: tethered-silicon-block
+title: Metal-coated silicon block on four tethers
+description: "A silicon block of 0.70 x 0.51 x 0.20 mm hangs on four tethers, 50 um wide. Every face is coated with metal, the sides too, so the block is a cavity filled with silicon. Its lowest wave lies at 104.6 GHz. The tethers are far too narrow for a wave of this frequency: the field in them falls to a half every 11 um, and they lower the frequency by only 0.4 percent. So the block can be held without losing the wave."
+params:
+  lx: {value: 700, unit: um, range: [400, 1000], description: "length of the block"}
+  ly: {value: 513, unit: um, range: [300, 800], description: "width of the block"}
+  lz: {value: 200, unit: um, range: [100, 300], description: "thickness of block and tethers"}
+  w_t: {value: 50, unit: um, range: [20, 200], description: "width of a tether"}
+  l_t: {value: 150, unit: um, description: "length of a tether"}
+  eps_si: {value: 11.9, unit: "1", description: "relative permittivity of silicon"}
+  h: {value: 60, unit: um, description: "largest cell"}
+  h_c: {value: 16, unit: um, description: "cell size in the tethers"}
+  dz: {value: 100, unit: um, description: "height of the cells"}
+geometry:
+  dim: 3
+  features:
+    - {id: block, type: rect, settings: {size: [lx, ly], center: [0 um, 0 um]}}
+    - {id: te, type: rect, settings: {size: [l_t, w_t], center: ["(lx + l_t)/2", 0 um]}}
+    - {id: tw, type: rect, settings: {size: [l_t, w_t], center: ["-(lx + l_t)/2", 0 um]}}
+    - {id: tn, type: rect, settings: {size: [w_t, l_t], center: [0 um, "(ly + l_t)/2"]}}
+    - {id: ts, type: rect, settings: {size: [w_t, l_t], center: [0 um, "-(ly + l_t)/2"]}}
+    - {id: s, type: extrude, settings: {z0: "-lz/2", layers: [{id: si, thickness: lz, sketch: [block, te, tw, tn, ts], dz: dz}]}}
+materials:
+  - {id: silicon, label: "Silicon", override: {eps_r: eps_si, mu_r: 1}, select: ['dom:s']}
+physics:
+  - id: w
+    type: emw
+    select: ['dom:s']
+    bcs:
+      - {id: metal, type: pec, label: "Metal on every face", select: ['bnd:block.si.bottom', 'bnd:block.si.top', 'bnd:ts.si.bottom', 'bnd:ts.si.top', 'bnd:te.si.bottom', 'bnd:te.si.top', 'bnd:tn.si.bottom', 'bnd:tn.si.top', 'bnd:tw.si.bottom', 'bnd:tw.si.top', 'bnd:block.bottom.si#1', 'bnd:block.bottom.si#3', 'bnd:block.top.si#1', 'bnd:block.top.si#3', 'bnd:block.left.si#1', 'bnd:block.left.si#3', 'bnd:block.right.si#1', 'bnd:block.right.si#3', 'bnd:te.bottom', 'bnd:te.top', 'bnd:te.right', 'bnd:tw.bottom', 'bnd:tw.top', 'bnd:tw.left', 'bnd:tn.left', 'bnd:tn.right', 'bnd:tn.top', 'bnd:ts.left', 'bnd:ts.right', 'bnd:ts.bottom']}
+mesh: {size: {hmax: h, grading: 0.4}, refine: [{select: ['dom:te', 'dom:tw', 'dom:tn', 'dom:ts'], h: h_c}]}
+studies:
+  - {id: modes, type: eigen, physics: [w], settings: {nModes: 5}}
+views:
+  geometry: {camera: {from: [0.6, -1.1, 1.3]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+    - {id: axis, type: cutline, data: sol, from: [0 um, 0 um, 0 um], to: ["lx/2 + l_t", 0 um, 0 um], n: 300}
+  evaluations:
+    - id: ev_f
+      data: sol
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: w.f_0, unit: GHz, label: "first wave"}
+        - {id: f_1, type: global, expr: w.f_1, unit: GHz, label: "second wave"}
+        - {id: f_2, type: global, expr: w.f_2, unit: GHz, label: "third wave"}
+        - {id: f_3, type: global, expr: w.f_3, unit: GHz, label: "fourth wave"}
+        - {id: f_4, type: global, expr: w.f_4, unit: GHz, label: "fifth wave"}
+  tables:
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: wave_4
+      type: plot3d
+      label: "Upright electric field of the fourth wave"
+      data: sol
+      steps: 3
+      view: {camera: {from: [0.6, -1.1, 1.3]}}
+      items:
+        - {id: wave_4_s, type: surface, expr: w.E_nodal.z, unit: V/m, colormap: balance}
+    - id: wave_1
+      type: plot3d
+      label: "Upright electric field of the first wave"
+      data: sol
+      steps: 0
+      view: {camera: {from: [0.6, -1.1, 1.3]}}
+      items:
+        - {id: wave_1_s, type: surface, expr: w.E_nodal.z, unit: V/m, colormap: balance}
+    - id: wave_2
+      type: plot3d
+      label: "Upright electric field of the second wave"
+      data: sol
+      steps: 1
+      view: {camera: {from: [0.6, -1.1, 1.3]}}
+      items:
+        - {id: wave_2_s, type: surface, expr: w.E_nodal.z, unit: V/m, colormap: balance}
+    - id: wave_3
+      type: plot3d
+      label: "Upright electric field of the third wave"
+      data: sol
+      steps: 2
+      view: {camera: {from: [0.6, -1.1, 1.3]}}
+      items:
+        - {id: wave_3_s, type: surface, expr: w.E_nodal.z, unit: V/m, colormap: balance}
+    - id: wave_5
+      type: plot3d
+      label: "Upright electric field of the fifth wave"
+      data: sol
+      steps: 4
+      view: {camera: {from: [0.6, -1.1, 1.3]}}
+      items:
+        - {id: wave_5_s, type: surface, expr: w.E_nodal.z, unit: V/m, colormap: balance}
+    - id: decay
+      type: plot1d
+      label: "Field of the first wave from the middle of the block into a tether"
+      items:
+        - {id: decay_l, type: linegraph, data: axis, steps: 0, x: x, expr: abs(w.E_nodal.z), unit: V/m, label: "middle line"}
+provenance:
+  values:
+    params.lx: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.ly: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.lz: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_t: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.l_t: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_c: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.dz: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.eps_si: {basis: user, date: 2026-12-28, note: "number of the author for silicon; the table of the library gives 11.67 at 300 K"}
+    materials.silicon.override.mu_r: {basis: user, date: 2026-12-28, note: "not magnetic"}
+assumptions:
+  - {text: "Every face is metal without loss, also the sides of the block and of the tethers; a block with bare sides in air has other waves", paths: [physics.w.bcs]}
+  - {text: "The tethers end at metal; the frame that holds them is left out. With tethers of 60 um the first frequency changes by less than 0.001 %", paths: [geometry]}
+  - {text: "Silicon without loss", paths: [materials.silicon]}
+missing: []

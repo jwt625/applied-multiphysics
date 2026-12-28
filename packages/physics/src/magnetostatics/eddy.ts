@@ -16,6 +16,7 @@ import { assembleFacets, cellOrder, cellPattern, facetTable, restrict } from '..
 import { defaultRule, facetJac, gatherX, physGrad, shapeTable, REF_DIM, shape } from '../common/lagrange.ts';
 import { attachMesh, checkAbort, makeSolution, scalar, StageTimer } from '../common/solution.ts';
 import { bodiesOf, requireHeld } from '../common/determined.ts';
+import { fieldForce, forceAxes, forceUnit, layerAround, type ForceBody } from '../common/force.ts';
 import { MU0 } from '../electrostatics/index.ts';
 import { refNodes } from '../elastic/index.ts';
 import { FRESH } from '@amp/spec/fresh';
@@ -40,6 +41,8 @@ export interface EddyProblem {
   returns: Array<{ id: string; select: string[] }>;
   insulation: string[];
   external: Array<{ select: string[]; Bx: number; By: number; Bz: number }>;
+  /** bodies whose force is wanted (stationary) */
+  forces?: ForceBody[];
   /** frequencies in Hz; null = stationary */
   freqs: number[] | null;
   inductance?: boolean;
@@ -470,6 +473,17 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     if (Wk > 0 && I0 > 0 && !applied && driven.every((o) => Math.abs(Math.abs(o.current) - I0) <= 1e-12 * I0)) {
       put(axi ? 'L_kin' : 'Lkin_per_m', Wk / (mean * I0 ** 2), `H${per}`);
       if (Wf > 0) put(axi ? 'L_film' : 'Lfilm_per_m', Wf / (mean * I0 ** 2), `H${per}`);
+    }
+
+    // ---- forces
+    for (const b of p.forces ?? []) {
+      const L = layerAround(m, p.mask, b, (e) => (cellTurn[e] || role[e] === 2 ? 'carries current' : null), (e) => p.muR[e]!), ax = forceAxes(m);
+      notes.push(...L.notes);
+      const F = fieldForce(m, L, a.re, (e, Gu, u, r, out) => {
+        out[2] = axi ? -Gu[1]! : Gu[1]!; out[3] = axi ? Gu[0]! + u / r : -Gu[0]!;
+        for (let i = 0; i < 2; i++) out[i] = out[2 + i]! / (MU0 * p.muR[e]!);
+      });
+      F.forEach((v, i) => { if (Number.isFinite(v)) put(`F_${b.id}_${ax[i]}`, v, forceUnit(m)); });
     }
 
     // ---- stored fields
