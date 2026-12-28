@@ -1,15 +1,14 @@
 {
  "format": "amp-banner/0",
- "mosaic": "back-mosaic.webp",
  "models": {
   "ln-block-two-strips": {
-   "hash": "57e6c7144562c0b8301514ccd4f908c71ec4a086d5a9f8f9fe52a137a48e2c38",
+   "hash": "893cc4a666798fbbb06c58fa9ddad23c3f05766eb99bc42577a2c7f4d9f06e91",
    "date": "2026-12-27",
    "run": {
     "study": "shorted",
     "cells": 18900,
     "unknowns": 32268,
-    "ms": 4208
+    "ms": 3951
    },
    "values": [
     {
@@ -41,18 +40,6 @@
      "video": "ln-block-two-strips-potential.mp4",
      "seconds": 3
     }
-   },
-   "back": {
-    "field": {
-     "poster": "back-ln-block-two-strips-field.webp",
-     "video": "back-ln-block-two-strips-field.mp4",
-     "seconds": 10
-    },
-    "mesh": {
-     "poster": "back-ln-block-two-strips-mesh.webp",
-     "video": "back-ln-block-two-strips-mesh.mp4",
-     "seconds": 10
-    }
    }
   },
   "hot-arm-actuator": {
@@ -62,7 +49,7 @@
     "study": "std1",
     "cells": 13056,
     "unknowns": 126125,
-    "ms": 2848
+    "ms": 3448
    },
    "values": [
     {
@@ -109,18 +96,6 @@
       "stops": "rgb(68, 1, 84) 0%, rgb(72, 24, 106) 6.25%, rgb(71, 45, 123) 12.5%, rgb(66, 64, 134) 18.75%, rgb(59, 82, 139) 25%, rgb(51, 99, 141) 31.25%, rgb(44, 114, 142) 37.5%, rgb(38, 130, 142) 43.75%, rgb(33, 145, 140) 50%, rgb(31, 159, 136) 56.25%, rgb(39, 173, 129) 62.5%, rgb(61, 188, 116) 68.75%, rgb(92, 200, 99) 75%, rgb(129, 211, 77) 81.25%, rgb(170, 220, 50) 87.5%, rgb(213, 226, 26) 93.75%, rgb(253, 231, 37) 100%"
      }
     }
-   },
-   "back": {
-    "field": {
-     "poster": "back-hot-arm-actuator-field.webp",
-     "video": "back-hot-arm-actuator-field.mp4",
-     "seconds": 10
-    },
-    "mesh": {
-     "poster": "back-hot-arm-actuator-mesh.webp",
-     "video": "back-hot-arm-actuator-mesh.mp4",
-     "seconds": 10
-    }
    }
   },
   "gaas-microdisk-om": {
@@ -130,7 +105,7 @@
     "study": "eig",
     "cells": 2336,
     "unknowns": 23789,
-    "ms": 926
+    "ms": 976
    },
    "values": [
     {
@@ -160,19 +135,57 @@
      "video": "gaas-microdisk-om-breathing.mp4",
      "seconds": 3
     }
-   },
-   "back": {
-    "field": {
-     "poster": "back-gaas-microdisk-om-field.webp",
-     "video": "back-gaas-microdisk-om-field.mp4",
-     "seconds": 10
-    },
-    "mesh": {
-     "poster": "back-gaas-microdisk-om-mesh.webp",
-     "video": "back-gaas-microdisk-om-mesh.mp4",
-     "seconds": 10
-    }
    }
+  }
+ },
+ "back": {
+  "beam-with-blocks-bands": {
+   "hash": "23f8493819854f2bdaf84021363ec1bf55ad2feac3b16f87d12b4446d90fe3b7",
+   "date": "2026-12-27",
+   "poster": "mesh-beam-with-blocks-bands.webp",
+   "video": "mesh-beam-with-blocks-bands.mp4",
+   "seconds": 16,
+   "cells": 1521
+  },
+  "cylinder-cavity": {
+   "hash": "7f529d464216d69282fd221592602cd6a1d42b23c93db0c0c8c430f8f180dc10",
+   "date": "2026-12-27",
+   "poster": "mesh-cylinder-cavity.webp",
+   "video": "mesh-cylinder-cavity.mp4",
+   "seconds": 16,
+   "cells": 6240
+  },
+  "interposer-thermal-3d": {
+   "hash": "86dd1227c0da211773b4c2d050aa6fcc83b67fadfdf2612d5baf17ae25e4671e",
+   "date": "2026-12-27",
+   "poster": "mesh-interposer-thermal-3d.webp",
+   "video": "mesh-interposer-thermal-3d.mp4",
+   "seconds": 16,
+   "cells": 29676
+  },
+  "nafems-le10": {
+   "hash": "262c960f440c4537c01038fefde6761ec92d0950e056cd7f2e9edcebbd2a5932",
+   "date": "2026-12-27",
+   "poster": "mesh-nafems-le10.webp",
+   "video": "mesh-nafems-le10.mp4",
+   "seconds": 16,
+   "cells": 1269
+  },
+  "clustered-hole-resonator": {
+   "hash": "2fc160925e7c7196e59d3074458a08d7923b7d25f25d070b887f012f727b3fdd",
+   "date": "2026-12-27",
+   "poster": "mesh-clustered-hole-resonator.webp",
+   "video": "mesh-clustered-hole-resonator.mp4",
+   "seconds": 16,
+   "cells": 29130
+  },
+  "tsv-stress-3d": {
+   "hash": "a5880fbf42dac73c554114ab659886c0548e37bf53f752f044365a4b2dd94187",
+   "date": "2026-12-27",
+   "poster": "mesh-tsv-stress-3d.webp",
+   "video": "mesh-tsv-stress-3d.mp4",
+   "seconds": 16,
+   "cells": 2658
   }
  }
 }

@@ -4,7 +4,8 @@
 	// bring theirs to the front. The pictures change by themselves: every loop runs for whole periods, then the next picture
 	// of the model, then the next model. That stops while the pointer or the focus is on the front card, in a hidden tab, out
 	// of view and with the pause button; with reduced motion there are only stills, changed by hand. Loops load after the page
-	// is usable, one at a time; the still, which is the first frame, holds the place. Behind it a faint picture (Backdrop).
+	// is usable, one at a time; the still, which is the first frame, holds the place. Behind it, faint, the meshes of other
+	// models of the library, one after the other.
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
@@ -15,9 +16,8 @@
 	import PhysicsIcons from '../icons/PhysicsIcons.svelte';
 	import type { CatalogEntry } from '../library/catalog';
 	import ModelFacts from '../library/ModelFacts.svelte';
-	import { HOOKS } from '../shell/hooks';
 	import Tool from '../ui/Tool.svelte';
-	import { BANNER, bannerUrl, MOSAIC, type Backdrop, type Loop } from './banner';
+	import { BACKS, BANNER, bannerUrl, type Loop } from './banner';
 
 	let { entries, texts }: { entries: readonly CatalogEntry[]; /** description of each model from its file */ texts: Readonly<Record<string, string>> } = $props();
 	const items = $derived(BANNER.flatMap((b) => { const e = entries.find((x) => x.id === b.model.id); return e ? [{ ...b, e }] : []; }));
@@ -44,8 +44,8 @@
 	/** pictures change */
 	const cycling = $derived(live && !over && !focus);
 	let box = $state<HTMLElement>();
-	/** variant of the background; the address parameter works in local builds only */
-	let backdrop = $state<Backdrop>('mesh');
+	/** mesh behind the banner */
+	let bk = $state(0);
 
 	onMount(() => {
 		const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width: 760px)');
@@ -58,7 +58,6 @@
 		document.addEventListener('visibilitychange', vis);
 		const io = new IntersectionObserver((r) => (inView = r.at(-1)!.isIntersecting), { rootMargin: '-40px' });
 		io.observe(box!);
-		if (HOOKS) { const q = new URLSearchParams(location.search).get('back'); if (q && ['mesh', 'field', 'mosaic', 'none'].includes(q)) backdrop = q as Backdrop; }
 		let gone = false;
 		const go = () => { const f = () => { if (!gone) ready = true; }; if ('requestIdleCallback' in window) requestIdleCallback(f, { timeout: 2000 }); else setTimeout(f, 300); };
 		if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
@@ -75,11 +74,11 @@
 		try { const r = await fetch(bannerUrl(file)); if (!r.ok) throw new Error(String(r.status)); urls[file] = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); } catch { /* the still stays */ }
 	}
 	const after = $derived(!item ? null : pic + 1 < item.pictures.length ? { at, pic: pic + 1 } : { at: (at + 1) % items.length, pic: 0 });
-	const back = $derived(ready && !narrow && item && (backdrop === 'mesh' || backdrop === 'field') ? item.back[backdrop] : undefined);
+	const back = $derived(ready ? BACKS[bk] : undefined);
 	$effect(() => {
 		if (!live) return;
 		// the shown loop first, then the background, then the next loop
-		const now = shown?.file, b = back, next = after ? items[after.at]?.pictures[after.pic]?.file : undefined;
+		const now = shown?.file, b = narrow ? undefined : back, next = after ? items[after.at]?.pictures[after.pic]?.file : undefined;
 		void load(now).then(() => load(b)).then(() => load(next));
 	});
 
@@ -101,19 +100,53 @@
 		$effect(() => { if (get().live) void v.play().catch(() => {}); else v.pause(); });
 		return { destroy() { stop = true; if ('cancelVideoFrameCallback' in v) v.cancelVideoFrameCallback(id); v.removeEventListener('timeupdate', time); v.pause(); } };
 	}
-	/** the loop behind, painted: with two video elements on a page the browser slows the whole page down to their frame rate */
-	function paint(c: HTMLCanvasElement, get: () => { live: boolean; src: string }) {
-		const v = document.createElement('video'), g = c.getContext('2d')!;
-		let id = 0, stop = false;
-		const draw = () => { if (stop) return; g.drawImage(v, 0, 0, c.width, c.height); id = v.requestVideoFrameCallback(draw); };
-		v.muted = true; v.loop = true; v.playsInline = true; v.src = get().src;
+	/** the mesh behind, painted: with two video elements on a page the browser slows the whole page down to their frame rate.
+	 *  No line gets brighter than --mesh-line, so that the text in front keeps its contrast at every moment */
+	function paint(c: HTMLCanvasElement, get: () => { live: boolean; poster: string; src?: string }) {
+		const g = c.getContext('2d', { alpha: false })!, css = getComputedStyle(c), bg = css.getPropertyValue('--bg'), top = css.getPropertyValue('--mesh-line');
+		const v = document.createElement('video'), still = new Image();
+		let id = 0, stop = false, last = 0, moved = false;
+		const put = (x: CanvasImageSource) => {
+			g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+			g.globalAlpha = 0.5; g.drawImage(x, 0, 0, c.width, c.height);
+			g.globalAlpha = 1; g.globalCompositeOperation = 'darken'; g.fillStyle = top; g.fillRect(0, 0, c.width, c.height);
+		};
+		const draw = (_: number, m: { mediaTime: number }) => {
+			if (stop) return;
+			if (m.mediaTime < last - 0.05) { stop = true; v.pause(); void nextBack(); return; }
+			last = m.mediaTime; moved = true; put(v); id = v.requestVideoFrameCallback(draw);
+		};
+		g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+		still.onload = () => { if (!moved) put(still); };
+		still.src = get().poster;
+		v.muted = true; v.loop = true; v.playsInline = true;
 		// without the callback the still stays
-		if ('requestVideoFrameCallback' in v) $effect(() => { if (get().live) void v.play().then(draw, () => {}); else { v.pause(); v.cancelVideoFrameCallback(id); } });
-		c.addEventListener('rest', () => v.pause());
+		if ('requestVideoFrameCallback' in v) $effect(() => {
+			const { live, src } = get();
+			if (src && v.src !== src) v.src = src;
+			if (!live || !src) return;
+			id = v.requestVideoFrameCallback(draw);
+			void v.play().catch(() => {});
+			return () => { v.pause(); v.cancelVideoFrameCallback(id); };
+		});
+		c.addEventListener('rest', () => { stop = true; v.pause(); });
 		return { destroy() { stop = true; v.pause(); v.removeAttribute('src'); v.load(); } };
 	}
 	/** a loop that fades out stands: only one plays in front and one behind */
 	const rest = (e: Event) => { const x = e.currentTarget as HTMLElement; x.querySelector('video')?.pause(); x.querySelector('canvas')?.dispatchEvent(new Event('rest')); };
+	/** the next mesh, once its still is there; its loop comes after that */
+	async function nextBack() {
+		const i = (bk + 1) % BACKS.length, m = new Image();
+		m.src = bannerUrl(BACKS[i]!.poster);
+		await m.decode().catch(() => {});
+		bk = i;
+	}
+	// without a loop (phone, or not arrived): by the clock
+	$effect(() => {
+		if (!live || !back?.video || (!narrow && urls[back.video])) return;
+		const t = setTimeout(nextBack, (back.seconds ?? SHOW) * 1000);
+		return () => clearTimeout(t);
+	});
 	const period = (n: number) => { if (cycling && shown && n * (shown.file.seconds ?? SHOW) >= SHOW - 0.01) next(); };
 
 	const href = $derived((id: string, view: string) => `${resolve('/workbench')}?sim=${encodeURIComponent(id)}#v=${encodeURIComponent(view)}`);
@@ -125,18 +158,11 @@
 {#if item && shown}
 	<!-- svelte-ignore a11y_no_static_element_interactions (the pointer only holds the pictures) -->
 	<div class="banner" bind:this={box} class:details>
-		{#if ready && !narrow && backdrop !== 'none'}
-			<div class="back" class:lines={backdrop === 'mesh'} aria-hidden="true">
-				{#if backdrop === 'mosaic' && MOSAIC}
-					<div class="drift" class:run={live}>{#each [0, 1] as k (k)}<img src={bannerUrl(MOSAIC)} alt="" />{/each}</div>
-				{:else if back}
-					{#key back.poster}
-						<div class="fill" transition:fade={{ duration: still ? 0 : 900 }} onoutrostart={rest}>
-							<img src={bannerUrl(back.poster)} alt="" />
-							{#if back.video && urls[back.video]}<canvas width="840" height="360" use:paint={() => ({ live, src: urls[back.video!]! })}></canvas>{/if}
-						</div>
-					{/key}
-				{/if}
+		{#if back}
+			<div class="back" aria-hidden="true">
+				{#key back.poster}
+					<div class="fill" transition:fade={{ duration: still ? 0 : 1200 }} onoutrostart={rest}><canvas width="840" height="360" use:paint={() => ({ live: live && !narrow, poster: bannerUrl(back.poster), src: back.video && urls[back.video] })}></canvas></div>
+				{/key}
 			</div>
 		{/if}
 
@@ -169,7 +195,7 @@
 						<div class="rest">
 							<ModelFacts entry={x.e}>
 								{#snippet more()}
-									<dt>Model</dt><dd><span class="dim3"><Icon name={DIMENSIONS[x.e.dimension].icon} />{DIMENSIONS[x.e.dimension].full}</span>, {x.run.unknowns.toLocaleString('en-US')} unknowns, {x.run.cells.toLocaleString('en-US')} elements</dd>
+									<dt>Model</dt><dd><span class="dim3"><Icon name={DIMENSIONS[x.e.dimension].icon} />{DIMENSIONS[x.e.dimension].full}</span>, {x.run.unknowns.toLocaleString('en-US')} unknowns, <span data-tip="Elements of the solved mesh. The cards of the library count the cells before the solve.">{x.run.cells.toLocaleString('en-US')} elements</span></dd>
 									<dt>Solve time</dt><dd>{fmt(x.run.ms / 1000, 2)} s <span class="dim">in the browser, on the computer that made the pictures, {x.date}</span></dd>
 								{/snippet}
 							</ModelFacts>
@@ -196,13 +222,8 @@
 <style>
 	.banner { position: relative; margin: 8px 0 0; padding: 12px; border: 1px solid var(--line); background: var(--bg); overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: 12px; isolation: isolate; }
 	.fill, .fill img, .fill video, .fill canvas, .shot { position: absolute; inset: 0; width: 100%; height: 100%; }
-	.back { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.13; }
-	.back.lines { opacity: 0.28; }
-	.back img, .back canvas { object-fit: cover; }
-	.drift { position: absolute; top: 0; left: 0; height: 100%; display: flex; width: max-content; animation: drift 180s linear infinite paused; will-change: transform; }
-	.drift.run { animation-play-state: running; }
-	.drift img { height: 100%; width: auto; display: block; }
-	@keyframes drift { to { transform: translateX(-50%); } }
+	.back { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+	.back canvas { object-fit: cover; object-position: 64% 50%; }
 
 	.front { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: 16px; min-width: 0; }
 	.pic { position: relative; min-height: 100%; aspect-ratio: 4 / 3; width: 100%; background: var(--bg); border: 1px solid var(--line); }
@@ -253,6 +274,8 @@
 	@media (max-width: 900px) { .front { grid-template-columns: minmax(0, 1fr); } .pic { min-height: 0; aspect-ratio: 16 / 9; } }
 	@media (max-width: 760px) {
 		.banner { padding: 6px; margin-top: 4px; gap: 8px; }
+		/* the body under the text, not enlarged to the height of the banner */
+		.back .fill canvas { inset: auto auto 0 calc(50% - 512px); width: 800px; height: 343px; }
 		.front { gap: 8px; }
 		.which button { height: 32px; padding: 0 12px; }
 		.morebtn { display: block; width: 100%; height: 32px; color: var(--ink-2); }

@@ -5,9 +5,9 @@
 # over all models, Play views and window widths (pnpm e2e), and the evaluation cases.
 name: ci
 
+# Runs once per push to a pull request, on its merge with main. Not again on main: that tree was just tested, and a release
+# is a pull request too.
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 

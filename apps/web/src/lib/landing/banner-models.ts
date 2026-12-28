@@ -20,8 +20,6 @@ export interface Shot {
 	where?: string;
 	/** bodies that are drawn; without it all */
 	show?: readonly string[];
-	/** index of the mode whose movement bends a picture of the mesh, where no frequency is given */
-	mode?: number;
 	/** `period`: one period of the mode; `drive`: the voltage goes from zero to its full value and back; none: a still */
 	motion?: 'period' | 'drive';
 	/** name of the quantity on the colour scale; a mode has no absolute size: its scale goes from -1 to 1 */
@@ -38,7 +36,7 @@ export interface BannerMedia {
 	shot: Shot;
 }
 export interface BannerValue { /** scalar of the solution, or the mode nearest to a frequency in GHz */ of: string | { near: number }; study: string; label: string; unit: string; /** size only: the sign is a convention */ abs?: boolean }
-export interface BannerModel { id: string; media: readonly BannerMedia[]; values: readonly BannerValue[]; /** faint pictures behind the banner */ back: { field: Shot; mesh: Shot } }
+export interface BannerModel { id: string; media: readonly BannerMedia[]; values: readonly BannerValue[] }
 
 const LN_U = 'sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)';
 const J = 'sqrt(ec.J.x^2 + ec.J.y^2 + ec.J.z^2)';
@@ -56,10 +54,6 @@ export const BANNER_MODELS: readonly BannerModel[] = [
 			{ of: { near: 2.155 }, study: 'shorted', label: 'Coupled mode, strips shorted', unit: 'GHz' },
 			{ of: { near: 2.412 }, study: 'open', label: 'Coupled mode, strips open', unit: 'GHz' },
 		],
-		back: {
-			field: { study: 'shorted', data: 'sol_short', near: 2.155, expr: LN_U, unit: 'm', bend: { part: 0.028 }, motion: 'period', camera: { from: [-0.9, -0.92, 1], zoom: 9 } },
-			mesh: { study: 'shorted', data: 'sol_short', near: 2.155, bend: { part: 0.028 }, motion: 'period', show: ['dom:ln', 'dom:strip_l', 'dom:strip_r'], camera: { from: [-0.9, -0.92, 1], zoom: 8 } },
-		},
 	},
 	{
 		id: 'hot-arm-actuator',
@@ -75,10 +69,6 @@ export const BANNER_MODELS: readonly BannerModel[] = [
 			{ of: 'ec.P', study: 'std1', label: 'Electric power', unit: 'W' },
 			{ of: 'solid.mises_max', study: 'std1', label: 'Highest stress (von Mises)', unit: 'MPa' },
 		],
-		back: {
-			field: { study: 'std1', data: 'sol_std1', expr: 'ht.T', unit: 'K', bend: { factor: 35 }, motion: 'drive', camera: { from: [-0.5, -0.8, 0.8], zoom: 3.4, at: [0.5, 0.55, 0.5] } },
-			mesh: { study: 'std1', data: 'sol_std1', bend: { factor: 35 }, motion: 'drive', camera: { from: [-0.5, -0.8, 0.8], zoom: 3.4, at: [0.5, 0.55, 0.5] } },
-		},
 	},
 	{
 		id: 'gaas-microdisk-om',
@@ -93,9 +83,25 @@ export const BANNER_MODELS: readonly BannerModel[] = [
 			{ of: 'mech.f_2', study: 'eig', label: 'Breathing mode', unit: 'GHz' },
 			{ of: 'mech.g0_0_2', study: 'eig', label: 'Coupling rate g0/2π', unit: 'kHz', abs: true },
 		],
-		back: {
-			field: { study: 'eig', data: 'sol_eig', revolve: { field: 'opt.E_rphiz', step: 0, comp: 0, body: 'disk' }, motion: 'period', camera: { from: [0.62, -0.55, 0.62], zoom: 3.3, at: [0.5, 0.5, 0.48] } },
-			mesh: { study: 'eig', data: 'sol_eig', mode: 6, bend: { part: 0.03 }, motion: 'period', camera: { from: [0, 0, 1], zoom: 7, at: [0.23, 0.5, 0.5] } },
-		},
 	},
+];
+
+/** A mesh behind the banner: of a solved 3D model that is not one of the models above. Lines of the mesh the solver used, with
+ *  those behind the body hidden, drawn by the workbench view while the camera swings around the vertical axis. */
+export interface BackMesh {
+	id: string;
+	/** direction to the camera, degrees: around the vertical axis and above the horizontal; swing to both sides */
+	az: number; el: number; swing: number;
+	zoom: number; at?: readonly [number, number, number];
+	/** quality of the encoder, for a dense mesh */
+	crf?: number;
+}
+/** shown in this order, each for one swing */
+export const BACK_MESHES: readonly BackMesh[] = [
+	{ id: 'beam-with-blocks-bands', az: -50, el: 28, swing: 25, zoom: 1.5 },
+	{ id: 'cylinder-cavity', az: -50, el: 32, swing: 25, zoom: 1.7 },
+	{ id: 'interposer-thermal-3d', az: -55, el: 32, swing: 12, zoom: 3.4, crf: 41 },
+	{ id: 'nafems-le10', az: -50, el: 35, swing: 25, zoom: 1.6 },
+	{ id: 'clustered-hole-resonator', az: -50, el: 25, swing: 25, zoom: 1.7 },
+	{ id: 'tsv-stress-3d', az: -50, el: 35, swing: 25, zoom: 1.7 },
 ];

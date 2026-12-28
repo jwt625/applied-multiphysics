@@ -17,6 +17,8 @@
 	--line: #34342f;
 	--line-2: #4a4a44;
 	--border: rgba(255, 255, 255, 0.12);
+	/* brightest line of a mesh behind text: 4.7:1 under --ink-3 */
+	--mesh-line: #303030;
 	--guide: rgba(255, 255, 255, 0.22);
 	--na: #8f8c86;
 	--shadow: rgba(0, 0, 0, 0.5);

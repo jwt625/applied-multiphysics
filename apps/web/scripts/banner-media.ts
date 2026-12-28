@@ -2,22 +2,23 @@
 // Pictures and loops of the banner on the examples page (DevLog-090), drawn by the workbench view from our own solved
 // models. What is drawn stands in src/lib/landing/banner-models.ts: model, field, camera, movement.
 // Needs a root build with hooks in build/ (`VITE_AMP_HOOKS=1 pnpm exec vite build`, no BASE_PATH) and ffmpeg (libx264).
-// Output: static/previews/banner/<id>-<key>.webp and .mp4 (H.264, yuv420p, faststart), back-<id>-<kind>.*, back-mosaic.webp,
+// Output: static/previews/banner/<id>-<key>.webp and .mp4 (H.264, yuv420p, faststart), mesh-<id>.webp and .mp4,
 // and src/lib/landing/banner.json with the numbers of the same runs (unknowns, cells, solve time, result values).
 // A loop is one whole period: frame i stands at the phase 2 pi i / n, so the last frame leads into the first.
 //   period: a real mode times cos(phi). A signed field: the drawn value. A movement: the shape, with the amplitude of the
-//     movement as its colour; where the view does not move the shape (a mesh, a cross-section turned about the axis) the
+//     movement as its colour; where the view does not move the shape (a cross-section turned about the axis) the
 //     nodes themselves are moved
 //   drive: a steady model whose equations are linear and whose sources go with V^2 (constant properties, no radiation): the
 //     solution at V = V0 sqrt(k) is T0 + k (T - T0), k u, sqrt(k) J. The script solves the model at half the power and
 //     stops when that is not so (1e-6); then each frame is the exact solution at k = (1 + cos phi) / 2.
-// Usage: nice -n 10 node --max-old-space-size=1536 scripts/banner-media.ts [--only id1,id2] [--part mode,back-field,...] [--mosaic] [--port 47873]
+//   mesh: the mesh a model was solved on, hidden lines removed, the camera swings and comes back.
+// Usage: nice -n 10 node --max-old-space-size=1536 scripts/banner-media.ts [--only id1,id2] [--part values,mode,...,mesh] [--port 47873]
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, readdir, stat, unlink, writeFile, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright-core';
-import { BANNER_MODELS, type BannerModel, type Shot } from '../src/lib/landing/banner-models.ts';
+import { BACK_MESHES, BANNER_MODELS, type BackMesh, type BannerModel, type Shot } from '../src/lib/landing/banner-models.ts';
 import { simHash } from './preview-inputs.ts';
 
 const app = new URL('..', import.meta.url).pathname, repo = join(app, '../..');
@@ -32,7 +33,7 @@ const say = (s: string) => { log.push(`${new Date().toLocaleTimeString('en-GB')}
 
 /** size of a front picture and of a background, px of the file; frames of a loop and their rate; quality of the encoder */
 const FRONT = { css: [800, 600], dpr: 1.4, n: 72, fps: 24, crf: 21 } as const;
-const BACK = { css: [1120, 480], dpr: 0.75, n: 120, fps: 12, crf: 36 } as const;
+const BACK = { css: [1120, 480], dpr: 0.75, n: 128, fps: 8, crf: 36 } as const;
 type Size = typeof FRONT | typeof BACK;
 
 const BG = '#0d0d0d';
@@ -43,7 +44,8 @@ const CSS = `:root { --bg: #0f0f0f; }
 .gfx .stage { inset: 0 !important; background: ${BG} !important; }
 .gfx > :not(.stage) { visibility: hidden !important; }
 .gfx .stage svg, .gfx .stage .triad { display: none !important; }`;
-const LINES = `:root { ${Array.from({ length: 10 }, (_, i) => `--body-${i + 1}: ${BG};`).join(' ')} }`;
+// the body stands in the part of the banner that no picture covers
+const LINES = `.gfx .stage { left: 28% !important; }\n:root { ${Array.from({ length: 10 }, (_, i) => `--body-${i + 1}: ${BG};`).join(' ')} }`;
 
 // ---- in the page
 type FieldData = { name: string; physics?: string; step?: number; components: number; data: Float64Array; elementNodal?: unknown };
@@ -86,7 +88,7 @@ const frames2 = (p: Page) => p.evaluate(() => new Promise<void>((r) => requestAn
 const nearest = (steps: number[], ghz: number) => steps.reduce((b, x, i) => (Math.abs(x - ghz * 1e9) < Math.abs(steps[b]! - ghz * 1e9) ? i : b), 0);
 
 /** the parts of a body: its cells and the facets around them; every node stays, so that nodal fields still fit */
-const bodyOf = (p: Page, body: string | null, tight = true) => p.evaluate(([name, tight]) => {
+const bodyOf = (p: Page, body: string | null) => p.evaluate((name) => {
 	const w = window as unknown as Win, s = w.__ampWorkbench.session, m = s.mesh;
 	let mesh = m, quality = s.quality;
 	if (name) {
@@ -100,22 +102,20 @@ const bodyOf = (p: Page, body: string | null, tight = true) => p.evaluate(([name
 	}
 	const used = new Set(mesh.cells.conn);
 	// the view fits its camera to all nodes: those of the bodies left out go to a node of the body
-	if (name && tight) { const at = mesh.cells.conn[0]!, nodes = Float64Array.from(m.nodes); for (let n = 0; n < nodes.length / m.dim; n++) if (!used.has(n)) for (let k = 0; k < m.dim; k++) nodes[m.dim * n + k] = m.nodes[m.dim * at + k]!; mesh = { ...mesh, nodes }; }
+	if (name) { const at = mesh.cells.conn[0]!, nodes = Float64Array.from(m.nodes); for (let n = 0; n < nodes.length / m.dim; n++) if (!used.has(n)) for (let k = 0; k < m.dim; k++) nodes[m.dim * n + k] = m.nodes[m.dim * at + k]!; mesh = { ...mesh, nodes }; }
 	w.keep = { mesh, quality, sol: s.solution };
 	const lo = Array(m.dim).fill(Infinity) as number[], hi = Array(m.dim).fill(-Infinity) as number[];
 	for (const n of used) for (let k = 0; k < m.dim; k++) { const x = m.nodes[m.dim * n + k]!; lo[k] = Math.min(lo[k]!, x); hi[k] = Math.max(hi[k]!, x); }
 	return { lo, hi };
-}, [body, tight] as const);
-/** the mesh of `keep` with its nodes moved by a u; a null field: not moved */
-const moveMesh = (p: Page, a: number, physics: string | null, step: number) => p.evaluate(async ([a, physics, step]) => {
-	const { mesh, quality, sol } = (window as unknown as Win).keep, s = (window as unknown as Win).__ampWorkbench.session, nodes = Float64Array.from(mesh.nodes);
-	const u = physics === null ? null : sol.fields.find((f) => f.name === 'u' && (f.step ?? 0) === step)!;
-	if (u) for (let i = 0; i < nodes.length; i++) if (Number.isFinite(u.data[i]!)) nodes[i]! += a * u.data[i]!;
-	s.setMesh({ ...mesh, nodes }, quality, s.meshInfo.ms, s.meshInfo.source, performance.now(), s.meshSpec);
+}, body);
+/** gives the view the mesh of `keep` */
+const setMesh = (p: Page) => p.evaluate(async () => {
+	const { mesh, quality } = (window as unknown as Win).keep, s = (window as unknown as Win).__ampWorkbench.session;
+	s.setMesh(mesh, quality, s.meshInfo.ms, s.meshInfo.source, performance.now(), s.meshSpec);
 	// the worker answers in order: when this one is back, the surface of the new mesh is there
 	await new Promise((r) => setTimeout(r, 30));
 	await s.post.call({ type: 'exterior', on: null }).catch(() => null);
-}, [a, physics, step] as const);
+});
 /** a revolved view does not move the shape: its vertices (kept when the worker sends them) are moved here, each by the
  *  displacement of its node turned to its angle; the same solution given again makes the view draw them */
 const keepRevolved = (p: Page) => p.evaluate(() => {
@@ -167,9 +167,9 @@ async function linear(m: BannerModel, study: string): Promise<number> {
 }
 
 interface Made { poster: string; video?: string; seconds?: number; scale?: { label: string; unit: string; min: number; max: number; stops: string } }
-async function capture(m: BannerModel, S: Shot, name: string, size: Size, lines = false): Promise<Made> {
-	const t0 = Date.now(), R = S.revolve, n = S.motion ? size.n : 1;
-	let p = await open(m.id, size, '', lines);
+async function capture(m: BannerModel, S: Shot, name: string): Promise<Made> {
+	const t0 = Date.now(), size = FRONT, R = S.revolve, n = S.motion ? size.n : 1;
+	let p = await open(m.id, size);
 	if (R) {
 		// the camera of a revolved view comes with the link
 		const { hi } = await bodyOf(p, R.body ?? null), r = Math.hypot(hi[0]!, hi[0]!, hi[1]!), d = Math.hypot(...S.camera.from), dist = (1.08 * r) / Math.sin((17.5 * Math.PI) / 180) / S.camera.zoom;
@@ -177,21 +177,15 @@ async function capture(m: BannerModel, S: Shot, name: string, size: Size, lines 
 		p = await open(m.id, size, `#v=${encodeURIComponent(`m:results~f:${R.field}~s:${R.step}${R.comp === undefined ? '' : `~c:${R.comp}`}~cam:${[...S.camera.from.map((x) => (x / d) * dist), 0, 0, 0].map((x) => x.toPrecision(6)).join('_')}`)}`);
 	}
 	const run = await solve(p, S.study), step = R ? R.step : S.near ? nearest(run.steps, S.near) : 0;
-	let { u, diag } = S.bend ? await peak(p, R ? R.step : S.mode ?? step) : { u: 1, diag: 1 };
+	let { u, diag } = S.bend ? await peak(p, R ? R.step : step) : { u: 1, diag: 1 };
 	const camera = { from: S.camera.from, zoom: S.camera.zoom, ...(S.camera.at ? { at: S.camera.at } : {}) };
-	const box = await bodyOf(p, R?.body ?? (lines && !R ? await p.evaluate(() => ((window as unknown as Win).__ampWorkbench.session.mesh.dim === 2 ? 'disk' : null)) : null), !lines);
+	const box = await bodyOf(p, R?.body ?? null);
 	if (R?.body) diag = Math.hypot(...box.hi.map((x, k) => x - box.lo[k]!));
 	const factor = !S.bend ? 0 : 'factor' in S.bend ? S.bend.factor : (S.bend.part * diag) / u;
-	const flat = await p.evaluate(() => (window as unknown as Win).__ampWorkbench.session.mesh.dim === 2);
 	const T0 = S.motion === 'drive' ? run.scalars['ht.T_min']! : 0;
-	if (lines) {
-		const view = { color: 'domain', axes: false, camera: flat ? { zoom: S.camera.zoom, ...(S.camera.at ? { at: S.camera.at.slice(0, 2) } : {}) } : camera, ...(S.where ? { elements: { where: S.where } } : {}), ...(S.show ? { base: 'none', show: S.show } : {}) };
-		const has = await p.evaluate(() => { const v = (window as unknown as { __ampWorkbench: { session: { model: { data: { views?: { mesh?: unknown } } } } } }).__ampWorkbench.session.model.data.views; return v ? (v.mesh ? 2 : 1) : 0; });
-		await apply(p, [has === 0 ? { op: 'add', path: '/views', value: { mesh: view } } : { op: has === 2 ? 'replace' : 'add', path: '/views/mesh', value: view }]);
-		await p.evaluate(() => (window as unknown as Win).__ampWorkbench.setMode('mesh'));
-	} else if (R) {
+	if (R) {
 		await keepRevolved(p);
-		await moveMesh(p, 0, null, 0);
+		await setMesh(p);
 		await frames2(p);
 		if (!(await click(p, 'Revolve'))) { await click(p, 'Copies and full body'); await frames2(p); if (!(await click(p, 'Revolve'))) throw new Error('no button to revolve'); }
 		await p.keyboard.press('Escape');
@@ -210,16 +204,15 @@ async function capture(m: BannerModel, S: Shot, name: string, size: Size, lines 
 	await p.waitForTimeout(1500);
 	if (R && S.motion && !S.bend && !(await click(p, 'Animate'))) throw new Error('no button to animate');
 	await p.waitForTimeout(300);
-	const dir = await mkdtemp(join(tmpdir(), 'amp-banner-')), shots: Buffer[] = [];
+	const shots: Buffer[] = [];
 	// cos(phi) is even: the second half of the period shows the frames of the first one backwards
 	for (let i = 0; i <= n / 2; i++) {
 		const phi = (2 * Math.PI * i) / n, c = Math.cos(phi);
 		if (R && S.bend) await bendRevolved(p, factor * c, R.step);
 		else if (R && S.motion) await phase(p, Math.round((360 * i) / n));
-		else if (S.motion === 'period' && !lines) await instant(p, c, step);
-		if (S.motion === 'drive' && !lines) await power(p, (1 + c) / 2, T0);
-		if (lines) await moveMesh(p, factor * (S.motion === 'drive' ? (1 + c) / 2 : c), 'u', S.mode ?? step);
-		shots.push(await shoot(p, (!R || S.bend) && S.motion && !lines && i ? shots.at(-1)! : null));
+		else if (S.motion === 'period') await instant(p, c, step);
+		if (S.motion === 'drive') await power(p, (1 + c) / 2, T0);
+		shots.push(await shoot(p, (!R || S.bend) && S.motion && i ? shots.at(-1)! : null));
 		if (n === 1) break;
 	}
 	let scale: Made['scale'];
@@ -227,49 +220,59 @@ async function capture(m: BannerModel, S: Shot, name: string, size: Size, lines 
 		const cb = await p.evaluate(() => { const t = document.querySelector<HTMLElement>('.gfx .cb')?.dataset.tip ?? '', b = document.querySelector<HTMLElement>('.gfx .cb .bar.h'); return { t, stops: b?.style.background ?? '' }; });
 		const r = /range (\S+) to (\S+)/.exec(cb.t);
 		if (!r) throw new Error('no colour scale');
-		const mode = S.motion === 'period';
-		scale = { label: S.scale, unit: mode ? '' : S.unit!.replace('^2', '²'), min: mode ? -1 : Number(r[1]), max: mode ? 1 : Number(r[2]), stops: cb.stops.replace(/^linear-gradient\(to right,\s*|\)$/g, '') };
+		const mode = S.motion === 'period', zero = (x: number) => (Math.abs(x) < 1e-9 * Math.abs(Number(r[2])) ? 0 : x);
+		scale = { label: S.scale, unit: mode ? '' : S.unit!.replace('^2', '²'), min: mode ? -1 : zero(Number(r[1])), max: mode ? 1 : Number(r[2]), stops: cb.stops.replace(/^linear-gradient\(to right,\s*|\)$/g, '') };
 	}
 	await p.close();
+	return encode(name, shots, size, t0, scale, `step ${step}, shape factor ${factor.toPrecision(3)}`);
+}
+
+/** poster and loop of a period whose second half shows the pictures of the first one backwards */
+async function encode(name: string, shots: Buffer[], size: Size, t0: number, scale: Made['scale'], what: string, crf: number = size.crf): Promise<Made> {
+	const n = shots.length === 1 ? 1 : size.n, back = size === BACK, dir = await mkdtemp(join(tmpdir(), 'amp-banner-'));
 	const made: Made = { poster: `${name}.webp`, ...(scale ? { scale } : {}) }, files: string[] = [];
 	for (let i = 0; i < n; i++) { const f = join(dir, `${String(i).padStart(3, '0')}.png`); await writeFile(f, shots[i <= n / 2 ? i : n - i]!); files.push(f); }
 	const ff = (...a: string[]) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a]);
-	// lines behind text: none brighter than this grey, so that dense and sparse meshes are equally faint (contrast, DevLog-090)
-	const dim = lines ? `lutrgb=${['r', 'g', 'b'].map((c) => `${c}='min(val,90)'`).join(':')},` : '';
-	const first = lines ? execFileSync('ffmpeg', ['-v', 'error', '-i', files[0]!, '-vf', dim.slice(0, -1), '-frames:v', '1', '-c:v', 'png', '-f', 'image2pipe', '-'], { maxBuffer: 1 << 26 }) : shots[0]!;
-	await webp(first, join(out, made.poster), size === BACK ? 0.6 : 0.84);
+	await webp(shots[0]!, join(out, made.poster), back ? 0.6 : 0.84);
 	if (n > 1) {
 		made.video = `${name}.mp4`; made.seconds = n / size.fps;
-		ff('-framerate', String(size.fps), '-i', join(dir, '%03d.png'), '-vf', dim + 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(size.crf), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', join(out, made.video));
+		ff('-framerate', String(size.fps), '-i', join(dir, '%03d.png'), '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(crf), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', join(out, made.video));
 	}
 	for (const f of files) await unlink(f);
 	await rmdir(dir);
 	const kb = async (f?: string) => (f ? `${f} ${Math.round((await stat(join(out, f))).size / 1000)} kB` : '');
-	say(`${name}: step ${step}, shape factor ${factor.toPrecision(3)}, ${await kb(made.poster)} ${await kb(made.video)}, ${Math.round((Date.now() - t0) / 1000)} s`);
+	say(`${name}: ${what}, ${await kb(made.poster)} ${await kb(made.video)}, ${Math.round((Date.now() - t0) / 1000)} s`);
 	return made;
 }
 
-/** results of the library in one grey picture, as they stand in the previews (no line plots) */
-async function mosaic(): Promise<string> {
-	const M = JSON.parse(await readFile(join(app, 'src/lib/landing/previews.json'), 'utf8')) as { sims: Record<string, { files: { result: string | null }; resultView?: string }> };
-	const all = Object.values(M.sims).filter((e) => e.files.result && !/^1D/.test(e.resultView ?? '')).map((e) => join(app, 'static/previews', e.files.result!));
-	const [cols, rows, w, h] = [12, 5, 160, 120], N = cols * rows, pick = Array.from({ length: N }, (_, i) => all[Math.floor((i * all.length) / N)]!);
-	// neighbours in the alphabet are often alike: spread them
-	const L = pick.map((_, i) => pick[(i * 23) % N]!);
-	const png = execFileSync('ffmpeg', ['-v', 'error', ...L.flatMap((f) => ['-i', f]), '-filter_complex', `${L.map((_, i) => `[${i}]scale=${w}:${h},format=gray[a${i}]`).join(';')};${L.map((_, i) => `[a${i}]`).join('')}xstack=inputs=${N}:layout=${L.map((_, i) => `${(i % cols) * w}_${Math.floor(i / cols) * h}`).join('|')}`, '-frames:v', '1', '-c:v', 'png', '-f', 'image2pipe', '-'], { maxBuffer: 1 << 26 });
-	await webp(png, join(out, 'back-mosaic.webp'), 0.45);
-	say(`mosaic of ${N} results out of ${all.length}: ${Math.round((await stat(join(out, 'back-mosaic.webp'))).size / 1000)} kB`);
-	return 'back-mosaic.webp';
+/** the mesh of a solved model while the camera swings */
+async function turn(B: BackMesh): Promise<Made & { cells: number }> {
+	const t0 = Date.now(), p = await open(B.id, BACK, '', true);
+	const study = await p.evaluate(() => (window as unknown as Win).__ampWorkbench.session.runStudy);
+	const run = await solve(p, study!), shots: Buffer[] = [], rad = Math.PI / 180;
+	const view = (az: number) => ({ color: 'domain', axes: false, camera: { from: [Math.cos(az * rad) * Math.cos(B.el * rad), Math.sin(az * rad) * Math.cos(B.el * rad), Math.sin(B.el * rad)], zoom: B.zoom, ...(B.at ? { at: B.at } : {}) } });
+	const has = await p.evaluate(() => { const v = (window as unknown as { __ampWorkbench: { session: { model: { data: { views?: { mesh?: unknown } } } } } }).__ampWorkbench.session.model.data.views; return v ? (v.mesh ? 2 : 1) : 0; });
+	await apply(p, [has === 0 ? { op: 'add', path: '/views', value: { mesh: view(B.az + B.swing) } } : { op: has === 2 ? 'replace' : 'add', path: '/views/mesh', value: view(B.az + B.swing) }]);
+	await p.evaluate(() => (window as unknown as Win).__ampWorkbench.setMode('mesh'));
+	await p.waitForTimeout(1500);
+	for (let i = 0; i <= BACK.n / 2; i++) {
+		if (i) await apply(p, [{ op: 'replace', path: '/views/mesh', value: view(B.az + B.swing * Math.cos((2 * Math.PI * i) / BACK.n)) }]);
+		shots.push(await shoot(p, i ? shots.at(-1)! : null));
+	}
+	const cells = await p.evaluate(() => (window as unknown as Win).__ampWorkbench.session.meshInfo.cells);
+	await p.close();
+	return { ...(await encode(`mesh-${B.id}`, shots, BACK, t0, undefined, `mesh of ${B.id}, study ${study}, ${cells} cells, solved in ${Math.round(run.ms)} ms`, B.crf)), cells };
 }
 
-interface Record0 { hash: string; date: string; run: { study: string; cells: number; unknowns: number; ms: number }; values: Array<{ label: string; value: number; unit: string }>; media: Record<string, Made>; back: Record<string, Made> }
-const J = (await readFile(manifestFile, 'utf8').then((t) => JSON.parse(t), () => ({ format: 'amp-banner/0', mosaic: null, models: {} }))) as { format: string; mosaic: string | null; models: Record<string, Record0> };
+interface Record0 { hash: string; date: string; run: { study: string; cells: number; unknowns: number; ms: number }; values: Array<{ label: string; value: number; unit: string }>; media: Record<string, Made>}
+type Back = Made & { hash: string; date: string; cells: number };
+const J = (await readFile(manifestFile, 'utf8').then((t) => JSON.parse(t), () => ({ format: 'amp-banner/0', models: {}, back: {} }))) as { format: string; models: Record<string, Record0>; back: Record<string, Back> };
 const UNIT: Record<string, number> = { GHz: 1e-9, THz: 1e-12, kHz: 1e-3, um: 1e6, K: 1, W: 1, MPa: 1e-6 };
 await mkdir(out, { recursive: true }); await mkdir(join(repo, 'logs'), { recursive: true });
 try {
 	for (const m of BANNER_MODELS.filter((x) => !only.length || only.includes(x.id))) {
 		const text = await readFile(join(repo, 'sims', `${m.id}.yaml`), 'utf8');
-		const rec: Record0 = J.models[m.id] ?? { hash: '', date: '', run: { study: '', cells: 0, unknowns: 0, ms: 0 }, values: [], media: {}, back: {} };
+		const rec: Record0 = J.models[m.id] ?? { hash: '', date: '', run: { study: '', cells: 0, unknowns: 0, ms: 0 }, values: [], media: {} };
 		if (want('values')) {
 			const p = await open(m.id, FRONT);
 			rec.values = [];
@@ -285,16 +288,19 @@ try {
 			await p.close();
 			say(`${m.id}: ${JSON.stringify(rec.run)} ${rec.values.map((v) => `${v.label} ${v.value} ${v.unit}`).join(', ')}`);
 		}
-		for (const S of new Set([...m.media.map((x) => x.shot), m.back.field, m.back.mesh].filter((x) => x.motion === 'drive').map((x) => x.study))) if (m.media.some((x) => want(x.key)) || want('back-field')) await linear(m, S);
-		for (const x of m.media) if (want(x.key)) rec.media[x.key] = await capture(m, x.shot, `${m.id}-${x.key}`, FRONT);
-		if (want('back-field')) rec.back.field = await capture(m, m.back.field, `back-${m.id}-field`, BACK);
-		if (want('back-mesh')) rec.back.mesh = await capture(m, m.back.mesh, `back-${m.id}-mesh`, BACK, true);
+		for (const S of new Set(m.media.map((x) => x.shot).filter((x) => x.motion === 'drive').map((x) => x.study))) if (m.media.some((x) => want(x.key))) await linear(m, S);
+		for (const x of m.media) if (want(x.key)) rec.media[x.key] = await capture(m, x.shot, `${m.id}-${x.key}`);
 		rec.hash = simHash(text); rec.date = new Date().toLocaleDateString('en-CA');
 		J.models[m.id] = rec;
 		await writeFile(manifestFile, JSON.stringify(J, null, 1) + '\n');
 	}
-	if (process.argv.includes('--mosaic') || !J.mosaic) { J.mosaic = await mosaic(); await writeFile(manifestFile, JSON.stringify(J, null, 1) + '\n'); }
-	const known = new Set([J.mosaic, ...Object.values(J.models).flatMap((r) => [...Object.values(r.media), ...Object.values(r.back)].flatMap((x) => [x.poster, x.video]))]);
+	for (const B of BACK_MESHES.filter((x) => want('mesh') && (!only.length || only.includes(x.id)))) {
+		J.back[B.id] = { hash: simHash(await readFile(join(repo, 'sims', `${B.id}.yaml`), 'utf8')), date: new Date().toLocaleDateString('en-CA'), ...(await turn(B)) };
+		await writeFile(manifestFile, JSON.stringify(J, null, 1) + '\n');
+	}
+	for (const id of Object.keys(J.back)) if (!BACK_MESHES.some((B) => B.id === id)) delete J.back[id];
+	await writeFile(manifestFile, JSON.stringify(J, null, 1) + '\n');
+	const known = new Set([...Object.values(J.models).flatMap((r) => Object.values(r.media)), ...BACK_MESHES.flatMap((B) => J.back[B.id] ?? [])].flatMap((x) => [x.poster, x.video]));
 	for (const f of await readdir(out)) if (!known.has(f)) say(`not in banner.json: ${f}`);
 } finally {
 	await browser.close(); server.kill();
