@@ -433,7 +433,7 @@
    "plot": "V_map"
   },
   "coax-pin-before-pads": {
-   "hash": "037ee7f581971ed0a4cd41aed68b5489e80e88ef7b1cc784892ecdb48f93dbf6",
+   "hash": "597dba51024de81eafbb060e35d0b2b0b5d94f20958f97bfc3ea6b80b265b392",
    "materials": "",
    "engine": "0c5d93c0f46c",
    "date": "2026-12-28",
@@ -444,7 +444,7 @@
    },
    "status": "solved",
    "cells": 104550,
-   "solveMs": 42704,
+   "solveMs": 5948,
    "plot": "potential"
   },
   "coax-to-round-flat-guide": {
@@ -2028,7 +2028,7 @@
    "line": true
   },
   "pads-above-silicon-chip": {
-   "hash": "0e54ddbc6050a2cb1de01d2e528d52db10f3e8a50b0c2baebf5c079ea708f8e8",
+   "hash": "6ca57e0f6fb8e4b61b8ea6ee46578c1bfed0b0e3b4085f284bf4663abf635cda",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
    "engine": "0c5d93c0f46c",
    "date": "2026-12-28",
@@ -2039,7 +2039,7 @@
    },
    "status": "solved",
    "cells": 70920,
-   "solveMs": 34297,
+   "solveMs": 5402,
    "plot": "potential"
   },
   "pancake-absorber-stack": {
@@ -2311,7 +2311,7 @@
    "plot": "T_map"
   },
   "probe-pads-on-silicon": {
-   "hash": "c872013381ae5e0164dfc037e0535799c9dec720e6635fd31d946d02bbb656bc",
+   "hash": "3a9818dbd199c8754bf9e7bec95e01e7bb949406a52fa960dc7c35d5636af840",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
    "engine": "0c5d93c0f46c",
    "date": "2026-12-28",
@@ -2322,7 +2322,7 @@
    },
    "status": "solved",
    "cells": 83424,
-   "solveMs": 33915,
+   "solveMs": 4807,
    "plot": "potential"
   },
   "pzt4-cube": {
