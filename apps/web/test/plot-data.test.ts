@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import type { PlotGroup } from '@amp/spec';
 import type { Mesh } from '@amp/spec/types';
 import type { DatasetValues, NodalValues, ResultsClient, ResultsRun, ResultTable } from '../src/lib/results/api.ts';
-import { enabledItems, plotGroup, groupsReading, lengthDisplay, fieldRef, plot1dData, overlay2d } from '../src/lib/results/plot-data.ts';
+import { enabledItems, plotGroup, groupsReading, lengthDisplay, fieldRef, plot1dData, overlay2d, growsWith, type SweepValues } from '../src/lib/results/plot-data.ts';
 
 const SPEC = {
 	results: {
@@ -210,4 +210,26 @@ test('overlay2d: boundary line colours binned by the mean of the segment end val
 	// one segment, lo = hi -> t = 0.5 -> bin 16
 	assert.deepEqual(sel.lineRange, { min: 2, max: 2, unit: 'K', expr: 'ht.T' });
 	assert.deepEqual(sel.lines.map((l) => [arr(l.segs), l.color]), [[[1, 0, 2, 0], (16.5 / 32).toFixed(5)]]);
+});
+
+test('growsWith: a table over the running sweep, from its first value on', () => {
+	const spec = { results: {
+		datasets: [{ id: 'one', type: 'solution', data: 's' }, { id: 'all', type: 'solution', data: 'sw' }],
+		evaluations: [{ id: 'ev', data: 'all' }, { id: 'ev1', data: 'one' }],
+		tables: [{ id: 't', from: 'ev' }, { id: 't1', from: 'ev1' }],
+		plots: [
+			{ id: 'curve', type: 'plot1d', items: [{ id: 'c', type: 'tablegraph', table: 't' }] },
+			{ id: 'other', type: 'plot1d', items: [{ id: 'c', type: 'tablegraph', table: 't', columns: ['Q'] }] },
+			{ id: 'off', type: 'plot1d', items: [{ id: 'c', type: 'tablegraph', table: 't', enabled: false }] },
+			{ id: 'single', type: 'plot1d', items: [{ id: 'c', type: 'tablegraph', table: 't1' }] },
+			{ id: 'field', type: 'plot2d', data: 'one', items: [{ id: 'f', type: 'surface', expr: 'x' }] }
+		]
+	} };
+	const sweep = (value: number | null, status = 'solved') => ({ studyId: 'sw', axes: [], points: [{ status, values: {}, label: '', scalars: null, evals: { S: { value, unit: 'dB', name: 'S', group: 'ev' } } }, { status: 'pending', values: {}, label: '', scalars: null, evals: null }] }) as unknown as SweepValues;
+	assert.equal(growsWith(spec, 'curve', sweep(-3)), true);
+	assert.equal(growsWith(spec, 'curve', sweep(null)), false, 'no value yet');
+	assert.equal(growsWith(spec, 'curve', sweep(-3, 'solving')), false);
+	assert.equal(growsWith(spec, 'curve', { ...sweep(-3), studyId: 'sw2' }), false, 'another sweep runs');
+	assert.equal(growsWith(spec, 'curve', null), false, 'no sweep');
+	for (const id of ['other', 'off', 'single', 'field', null]) assert.equal(growsWith(spec, id, sweep(-3)), false, String(id));
 });

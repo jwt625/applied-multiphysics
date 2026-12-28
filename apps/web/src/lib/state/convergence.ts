@@ -18,6 +18,89 @@ export function joinParts(curves: readonly ConvergenceCurve[], parts: readonly C
 	return out;
 }
 
+type Kind = ConvergenceCurve['kind'];
+export type Slot = Pick<ConvergenceCurve, 'kind' | 'name' | 'quantity' | 'unit'> & { physics?: string };
+export interface Range { x: [number, number]; y: [number, number] }
+/** What the plots of a run show: `live` is the followed sweep point, -1 for a single run. */
+export interface CurveView {
+	points: ReadonlyMap<number, ConvergenceCurve[]>; live: number; study: string;
+	/** every curve that appeared in the run, in order: each keeps its place in the plots and the legend */
+	slots: readonly Slot[];
+	/** axis ranges over all points of the run */
+	ranges: Readonly<Partial<Record<Kind, Range>>>;
+}
+export const NO_CURVES: CurveView = { points: new Map(), live: -1, study: '', slots: [], ranges: {} };
+
+/** The end of an axis that counts: 10, 20, 50, 100, 200 ... */
+export function countEnd(n: number): number {
+	const d = 10 ** Math.max(1, Math.floor(Math.log10(Math.max(1, n))));
+	return [1, 2, 5, 10].map((k) => k * d).find((v) => v >= n)!;
+}
+/** `r` widened by a point: whole decades upwards and downwards, iteration counts in steps; the same object when it holds the point. */
+export function widen(r: Range | undefined, x: number, y: number): Range | undefined {
+	const okY = y > 0 && Number.isFinite(y);
+	if (r && x <= r.x[1] && (!okY || (y >= r.y[0] && y <= r.y[1]))) return r;
+	if (!r && !okY) return r;
+	const lo = okY ? 10 ** Math.floor(Math.log10(y)) : r!.y[0], hi = okY ? 10 ** Math.ceil(Math.log10(y)) : r!.y[1];
+	return { x: [0, Math.max(r?.x[1] ?? 0, countEnd(x))], y: [Math.min(r?.y[0] ?? lo, lo), Math.max(r?.y[1] ?? hi, hi === lo ? 10 * hi : hi)] };
+}
+
+/** Shortest time between two updates of the plots, ms. */
+export const DRAW_MS = 100;
+
+/**
+ * The curves of one run on their way to the plots. Parts are collected and handed on together, at most every DRAW_MS.
+ * With several sweep points at once one of them is followed to its end, shown once more complete, and then the newest
+ * one at work that was not shown yet: no point comes back.
+ */
+export class CurveFeed {
+	private view: CurveView;
+	private queue: Array<{ point: number; parts: readonly ConvergencePart[] }> = [];
+	private ended = new Set<number>();
+	private seen = new Set<number>();
+	private endShown = false;
+	private timer: ReturnType<typeof setTimeout> | null = null;
+	private last = -Infinity;
+	private put: (v: CurveView) => void;
+	constructor(study: string, put: (v: CurveView) => void) { this.view = { ...NO_CURVES, study }; this.put = put; put(this.view); }
+
+	take(parts: readonly ConvergencePart[], point = -1): void { this.queue.push({ point, parts }); this.plan(); }
+	/** the point is solved, or failed */
+	end(point: number): void { this.ended.add(point); this.plan(); }
+	/** the run is over: everything is shown now */
+	close(): void { if (this.queue.length) this.flush(); this.stop(); }
+	stop(): void { if (this.timer !== null) clearTimeout(this.timer); this.timer = null; }
+
+	private plan(): void {
+		this.timer ??= setTimeout(() => { this.timer = null; this.flush(); }, Math.max(0, this.last + DRAW_MS - performance.now()));
+	}
+	flush(): void {
+		this.last = performance.now();
+		const v = this.view, points = new Map(v.points), slots = [...v.slots], ranges = { ...v.ranges };
+		for (const { point, parts } of this.queue) {
+			points.set(point, joinParts(points.get(point) ?? [], parts));
+			for (const p of parts) {
+				const h = p.head;
+				if (!slots.some((q) => same(q, h))) slots.push({ kind: h.kind, name: h.name, quantity: h.quantity, unit: h.unit, ...(h.physics ? { physics: h.physics } : {}) });
+				let g = ranges[h.kind];
+				p.x.forEach((x, i) => { g = widen(g, x, p.y[i]!); });
+				if (g) { for (const q of p.solves) if (q.tol !== undefined) g = widen(g, 0, q.tol); ranges[h.kind] = g!; }
+			}
+		}
+		this.queue = [];
+		let live = v.live;
+		const fresh = [...points.keys()].filter((k) => k >= 0 && !this.seen.has(k) && !this.ended.has(k) && points.get(k)!.some((c) => c?.x.length));
+		if (live < 0 || (this.ended.has(live) && this.endShown)) {
+			if (fresh.length) { live = Math.max(...fresh); this.seen.add(live); this.endShown = false; }
+		} else if (this.ended.has(live)) { this.endShown = true; if (fresh.length) this.plan(); }
+		this.view = { ...v, points, slots, ranges, live };
+		this.put(this.view);
+	}
+}
+const same = (a: Slot, b: Slot): boolean => a.kind === b.kind && a.name === b.name && (a.physics ?? '') === (b.physics ?? '');
+/** The curves of a point in the places of the run; one without points yet is empty. */
+export const inSlots = (slots: readonly Slot[], curves: readonly ConvergenceCurve[]): ConvergenceCurve[] => slots.map((q) => curves.find((c) => same(c, q)) ?? { ...q, x: [], y: [], solves: [] });
+
 export const KINDS = ['nonlinear', 'linear', 'time'] as const;
 export const KIND_TITLE: Readonly<Record<ConvergenceCurve['kind'], string>> = { nonlinear: 'Nonlinear iterations', linear: 'Linear iterations', time: 'Time steps' };
 

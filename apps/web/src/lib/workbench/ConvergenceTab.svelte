@@ -1,25 +1,34 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
-	// Convergence tab (DevLog-092): error against iteration of the shown run, live while it solves, and the time steps of
-	// a time study. One plot per type of loop, one colour per curve, tolerance dashed, a cross where it was not reached.
+	// Convergence tab of the graphics panel (DevLog-092): error against iteration of the shown run, live while it solves, and the time steps of
+	// a time study; second view: the values of the study against the element size (MeshTab). One plot per type of loop, one colour per curve, tolerance dashed, a cross where it was not reached.
 	import LinePlot, { seriesColor, type Series } from '../results/LinePlot.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
 	import { curvesCsv, curveSeries, KIND_TITLE, KINDS, yLabelOf } from '../state/convergence';
 	import type { Session } from './session.svelte';
+	import MeshTab from './MeshTab.svelte';
 
 	let { s }: { s: Session } = $props();
 	const all = $derived(s.convergence);
+	let chosen = $state<'iterations' | 'mesh' | null>(null);
+	$effect(() => { void s.startSeq; chosen = null; });
+	const view = $derived(chosen ?? 'iterations');
+	const none = $derived(s.status === 'solving' ? 'No iteration yet.' : s.status === 'error' ? 'No plot: the run ended before its first iteration.' : !s.solution ? 'No plot yet: it is drawn while a study is solved.' : 'No plot: this run was solved directly, without iterations or time steps.');
+	const plot = $derived(s.convergencePlot);
+	// each plot, curve and legend entry of the run keeps its place while points and curves come in
 	const plots = $derived(KINDS.map((kind) => {
-		const cs = all.filter((c) => c.kind === kind), several = new Set(cs.map((c) => c.physics ?? '')).size > 1;
+		const cs = plot.curves.filter((c) => c.kind === kind), several = new Set(cs.map((c) => c.physics ?? '')).size > 1;
+		const missed = { x: [] as number[], y: [] as number[] };
 		const series: Series[] = cs.flatMap((c, i) => {
 			const d = curveSeries(c, s.physName, several), color = seriesColor(i);
+			missed.x.push(...d.missed.x); missed.y.push(...d.missed.y);
 			return [
 				{ name: d.name, x: d.x, y: d.y, color, markers: d.x.length < 60, tip: d.tip, info: d.where },
-				...(d.tol.x.length ? [{ name: 'tolerance', x: d.tol.x, y: d.tol.y, color, dash: true, quiet: true }] : []),
-				...(d.missed.x.length ? [{ name: 'not reached', x: d.missed.x, y: d.missed.y, color: 'var(--crit)', line: false, cross: true, tip: 'The solve ended here above its tolerance' }] : [])
+				{ name: 'tolerance', x: d.tol.x, y: d.tol.y, color, dash: true, quiet: true }
 			];
 		});
-		return { kind, series, y: yLabelOf(cs), n: cs.length };
+		if (kind !== 'time') series.push({ name: 'not reached', ...missed, color: 'var(--crit)', line: false, cross: true, tip: 'The solve ended here above its tolerance' });
+		return { kind, series, y: yLabelOf(cs), n: cs.length, range: plot.ranges[kind] };
 	}).filter((p) => p.n));
 	function save() {
 		const url = URL.createObjectURL(new Blob([curvesCsv(all, s.physName)], { type: 'text/csv' }));
@@ -29,19 +38,33 @@
 	}
 </script>
 
-{#if !all.length}
-	<div class="m dim">{s.status === 'solving' ? 'No iteration yet.' : 'Nothing iterated in this run: a direct linear solve has no curve.'}</div>
+{#snippet views()}
+	<div class="seg" role="group" aria-label="View">
+		<button class:on={view === 'iterations'} aria-pressed={view === 'iterations'} onclick={() => (chosen = 'iterations')} data-tip="Error against iteration, and the steps of a time study">Iterations</button>
+		<button class:on={view === 'mesh'} aria-pressed={view === 'mesh'} onclick={() => (chosen = 'mesh')} data-tip="Values of the study against the element size">Mesh</button>
+	</div>
+{/snippet}
+
+{#snippet failed()}{#if s.status === 'error'}<span class="crit of" data-tip={s.error}>{s.error}</span>{/if}{/snippet}
+
+{#if view === 'mesh'}
+	<MeshTab {s} {views} />
+{:else if !all.length}
+	<div class="bar compact">{@render views()}{@render failed()}</div>
+	<div class="m dim">{none}</div>
 {:else}
 <div class="cv">
 	<div class="bar compact">
-		{#if s.convergenceOf}<span class="dim of">{s.convergenceOf}</span>{/if}
+		{@render views()}
 		<InfoPop label="About these curves">Iterations are counted through all solves of the run; each solve is a line of its own. The dashed line is its tolerance, a cross a solve that did not reach it. A nonlinear solve may also end above it when its next step is bound to fall below. A direct linear solve does not iterate and has no curve.</InfoPop>
+		<span class="dim of">{s.convergenceOf}</span>
+		{@render failed()}
 		<button class="csv" onclick={save} data-tip="All points as a table (CSV)">CSV</button>
 	</div>
 	<div class="ps">
 		{#each plots as p (p.kind)}
 			<section aria-label={KIND_TITLE[p.kind]}>
-				<LinePlot series={p.series} xLabel={p.kind === 'time' ? 'time step' : KIND_TITLE[p.kind].toLowerCase()} yLabel={p.y} logY intX yTop toggles={false} legend ariaLabel={`${KIND_TITLE[p.kind]}: ${p.y}`} />
+				<LinePlot series={p.series} xLabel={p.kind === 'time' ? 'time step' : KIND_TITLE[p.kind].toLowerCase()} yLabel={p.y} range={p.range} empty="No iteration yet" logY intX yTop toggles={false} legend ariaLabel={`${KIND_TITLE[p.kind]}: ${p.y}`} />
 			</section>
 		{/each}
 	</div>
@@ -57,7 +80,9 @@
 	.ps { display: flex; flex: 1; min-height: 0; overflow: auto; }
 	section { flex: 1 1 0; min-width: 0; min-height: 120px; border-left: 1px solid var(--line); }
 	section:first-child { border-left: 0; }
-	@media (max-width: 760px) {
+	.cv { container-type: inline-size; }
+	.crit { color: var(--crit); }
+	@container (max-width: 640px) {
 		.ps { flex-direction: column; }
 		section { flex: 1 0 220px; border-left: 0; border-top: 1px solid var(--line); }
 		section:first-child { border-top: 0; }

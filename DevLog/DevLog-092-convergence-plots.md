@@ -97,7 +97,7 @@ All values of a level are stored at once: changing the value needs no new solve.
 
 ### Cost, before the start
 - Unknowns: times 2^dim per level (4 in 2D, 8 in 3D), from the solved level 1.
-- Memory: size of the factor of level 1, which the solver knows but does not hand on today (memory.ts reports only above 1 GiB). It is to be added to the statistics of the solution. Growth per level by nested dissection: N log N in 2D, N^(4/3) in 3D; the constant is measured on level 1, not assumed. These two laws are to be checked on at least four models before they are trusted; the measured ratios go in this log.
+- Memory: size of the factor of level 1, which the solver knows but does not hand on today (memory.ts reports only above 1 GiB). It is to be added to the statistics of the solution. Growth per halving, measured 2026-12-27 on eight models: the factor grows 4.8 to 5.3 times in 2D and 18.6 to 20 times in 3D. That is more than nested dissection promises for large meshes (N log N, N^(4/3)), which was the first plan. Used: exponents 1.2 and 1.5 of the unknowns, and 3 kB (2D) or 8 kB (3D) per unknown for all else (measured 1 to 4 and 5 to 8).
 - Limit 2 GB per page, with the mesh and the results counted. A level above it is left out, with its estimate shown. The cap of 1 million unknowns of the Play views stays as a second limit.
 - While it runs: the solver states its real size before it computes a factor. If that is above the limit, the worker is ended there and the levels so far stay.
 - Time: from the measured time of the levels so far and the same growth laws, shown as a range. Below about 10 s nothing is shown.
@@ -145,3 +145,62 @@ Then: pnpm check, web, core, spec and physics tests, daily regression with 0 mov
 2. Should the evaluation harness also refuse growing changes? Recommended: yes, but as a change of its own with a full regression, since it can alter graded verdicts.
 3. Time studies: scale the time step with the cells? Recommended: later. Until then values without an order.
 4. Models too large for three levels within 2 GB: start from a mesh coarser than the model's? Recommended: not in the first version, because the coarse mesh is a new one and does not nest with the model's.
+
+### Built (2026-12-27 23:07)
+- `post/mesh-study.ts`: following of the modes, order with its checks, cost, table. `Session.startMeshStudy`: levels in the second worker; only the numbers of each level are kept. `eachLevel` is the one loop of the Play views and of this study. View: `MeshTab.svelte`, as "Mesh" beside "Iterations"; the tab is there for every solved study.
+- Order and extrapolation: `richardsonRule` and `observedOrder` of the evaluation harness, as for the cases (they refuse growing changes since DevLog-093).
+- Checks added in the build: a value that changes by less than 1e-9 of itself has no order; an order above 5 means that the first meshes are too coarse.
+- Modes: the nearest frequency alone gave a wrong partner where two modes lie close (without the angular order, 0.23 was printed for one mode of the cylindrical cavity). Now modes that share a partner take the nearest ones in their order, and a mode that lies closer to another one than its own change gets no order, unless the two close up as a split pair does. With the angular order all 14 modes of the cavity give 3.8 to 4.0.
+- The reference is matched by name and kind of quantity (modes: nearest within 2 %), and only while the parameters are the model's own. Case and model can differ: for microstrip-thick the reference lies 0.12 % below the extrapolated value.
+- The estimate of the time uses the measured growth (2 to 5.4 per halving in 2D, 4 to 14 in 3D) until two levels are there. It is wide for models that solve in under a second, whose first time is mostly set-up.
+- Tests (`apps/web/test/mesh-study.test.ts`): order found and exact or published value within the stated error of the finest mesh:
+
+| model | value | order | largest expected |
+|---|---|---|---|
+| nafems-t4 | temperature at E | 2.79 | case: 3 |
+| lame-cylinder | displacement / stress at the bore | 3.79 / 2.14 | 4 / 2 |
+| cylinder-cavity-axisym | five frequencies | 3.8 to 4.0 | 4 |
+| microstrip-thick | capacitance per length | 1.27 | 4/3, edges |
+| plate with an inner corner | largest stress | none, reason given | none |
+
+- In the browser (1440 and 390 px): start, a fourth mesh, stop, edit half way, a sweep point, a time study, a level left out for memory (die-warpage-3d, si-rib-waveguide). Play views kirsch-plate and cylinder-cavity show the same text as before.
+- Not in this version: scaled time steps, meshes coarser than the model's.
+
+## 9. The plot in the graphics panel (2026-12-27 23:16)
+The owner did not find the tab in the bottom panel. His words: "the convergence plot should show up in the main visual panel by default during the run, and then becomes a tab in that panel once compute is done and main results visuals load", and later: "ok to always show it, and should be merged/ belong to the main visual panel."
+
+- The graphics panel has two tabs, Result and Convergence, always. The bottom panel has no Convergence tab any more. Iterations and Mesh, the "i" text, the study and sweep point, and the CSV moved along.
+- A run that someone started brings the plot to the front when it has a curve and has run for 0.5 s, and the result when it is solved. A sweep goes back at its end, not at its first point. After a stop or a failure the plot stays; a failed run with curves shows them.
+- A view picked during the run (tab, tree, plot group, agent, key) stays until the next Compute. Rules in `state/front.ts`, tested in `test/front.test.ts`.
+- On a phone the plot takes the place of the progress that the start opened, and only then.
+- Without curves the tab holds one line: nothing solved yet, solved directly, or ended before the first iteration.
+- Checked in the browser: silicon-diode (sweep; run, stop, another view picked, 390 px), nafems-t2 and kirsch-exact (too short or direct: no switch), graphene-heater-ring-step and folded-spiral-heater-step (time), half-wave-dipole spectrum (11 frequencies, solved directly: no switch).
+
+### The panel stays while the curves come in (2026-12-27 23:26)
+The owner: "the whole panel rerenderes as new solutions gets added, instead of just the curves and axis get updated."
+
+Cause: with several sweep points at once the view went to the newest started point as soon as it had one iteration. That point has only its first curve, so the plot of the linear iterations and the other legend entries were removed and came back moments later; axes and widths changed each time. The components themselves were not mounted anew.
+
+- `CurveFeed` (state/convergence.ts) collects the parts of a run and hands them on at most every 100 ms. A plot draws all changes of a frame once.
+- Followed point: one until it is solved, shown once more complete, then the newest one at work that was not shown yet. No point comes back; points solved meanwhile are not shown during the run, but can be chosen afterwards.
+- Every curve that appeared in the run keeps its plot, colour and legend entry; empty until the shown point has it. A solver can name a curve before its first point (`Track.told`); the semiconductor solver names all three at its start.
+- Axes hold all points of the run and grow in whole decades and in counts of 10, 20, 50, 100 ... The readout follows the pointer when data or axes change. These plots have no zoom.
+- Mesh view: table, results, both plots and all buttons are there from the start.
+
+| elements added and removed after the first drawing | before | after | sizes and places changed, before | after |
+|---|---|---|---|---|
+| silicon-diode, sweep of 15 points | 57 and 46; second run 35 and 24 | 0 | 17 to 18 times | 0 |
+| graphene-heater-ring-step, time | 0 | 0 | 0 | 0 |
+| kirsch-exact, Mesh | 88 and 42 | 3 and 1, entries of the closed list of values | 2 | 0 |
+| nafems-t4, Mesh | 94 and 42 | 5 and 1, the same | 2 | 0 |
+
+The check runs in the smoke script (`steady`) for the sweep and the time study.
+
+### A result that grows during the run comes first (2026-12-27 23:58)
+The owner: "note some examples already have results while solving (e.g. S param during a freq sweep [...]). When such config exists, the result during solver overrides the convergence plot, or show them side by side."
+
+- `growsWith` (results/plot-data.ts): the shown line plot draws a table over the running sweep, and a solved point has given it a value. Then the result takes the panel once and keeps it (`growing` in state/front.ts). This replaces "a sweep goes back at its end" above for such plots; a sweep with a field in view still goes back at its end.
+- A click on Convergence during the run now also stays after the solve, until the next Compute.
+- Time studies and frequency studies hand over their solution at the end only, so nothing grows there and the plot stays in front while they run.
+
+The check `steady` failed on the CI machine: "the plots moved 2 times". A real movement: with a wide system font the status text in the header takes two lines once the time left appears. They were 16 px high instead of the intended 12 px (a rule of the top bar won), so the header grew from 33 to 41 px and every panel moved down by 8 px, and back at the end. Reproduced with Verdana and delayed solver messages; header 33 px throughout after the fix. The check is unchanged.

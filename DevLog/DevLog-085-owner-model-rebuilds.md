@@ -72,6 +72,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 18:31 PST | 7.2 | 6.4M | 43.9M | 939M |
 | 19:27 PST | 8.1 | 7.0M | 50.8M | 1067M |
 | 20:39 PST | 9.3 | 7.7M | 55.3M | 1201M |
+| 23:36 PST | 12.3 | 8.7M | 64.6M | 1378M |
 
 Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 
