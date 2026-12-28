@@ -1,0 +1,139 @@
+schema: amp-spec/0
+id: car-radar-echo
+title: Radar echo of a pickup truck made of flat plates
+description: "Half of a pickup truck made of flat metal plates in a plane wave from the front: one straight line from the nose to the peak of the roof, one from there to the tail. Total and scattered field, and radar cross section over all directions."
+params:
+  f0: {value: 180 MHz, description: frequency}
+  L: {value: 5682.9 mm, description: "length: front overhang, wheelbase and rear overhang"}
+  W: {value: 2031.6 mm, description: width without mirrors}
+  H: {value: 1779.8 mm, description: height}
+  clear: {value: 243.0 mm, description: ground clearance}
+  axle_f: {value: "L/2 - 878.3[mm]", description: "place of the front axle, from the front overhang"}
+  axle_r: {value: "1169.6[mm] - L/2", description: "place of the rear axle, from the rear overhang"}
+  h_nose: {value: 1050 mm, description: height of the nose}
+  h_side: {value: 880 mm, description: "height above which the sides lean inward"}
+  h_tail: {value: 1320 mm, description: height of the tail}
+  x_peak: {value: 350 mm, description: "place of the peak, ahead of the middle"}
+  lean: {value: 360 mm, description: "inward lean of the sides at the height of the peak"}
+  r_w: {value: 443 mm, description: wheel radius}
+  w_w: {value: 250 mm, description: wheel width}
+  gap: {value: 400 mm, description: air around the body}
+  t_open: {value: 600 mm, description: thickness of the absorbing layer}
+geometry:
+  dim: 3
+  features:
+    - {id: all, type: rect, settings: {size: ["H + gap + t_open - (-gap - t_open)", "L/2 + gap + t_open - (-L/2 - gap - t_open)"], center: ["(-gap - t_open + H + gap + t_open)/2", "(-L/2 - gap - t_open + L/2 + gap + t_open)/2"]}}
+    - {id: inside, type: rect, settings: {size: ["H + gap - (-gap)", "L/2 + gap - (-L/2 - gap)"], center: ["(-gap + H + gap)/2", "(-L/2 - gap + L/2 + gap)/2"]}}
+    - {id: free_low, type: rect, settings: {size: ["h_side + gap", "L/2 + gap - (-L/2 - gap)"], center: ["(h_side - gap)/2", "0 mm"]}}
+    - {id: free_high, type: rect, settings: {size: ["H + gap - h_side", "L/2 + gap - (-L/2 - gap)"], center: ["(H + gap + h_side)/2", "0 mm"]}}
+    - {id: end1, type: rect, settings: {size: ["h_side - (-gap - t_open)", "L/2 + gap + t_open - (-L/2 - gap - t_open)"], center: ["(-gap - t_open + h_side)/2", "(-L/2 - gap - t_open + L/2 + gap + t_open)/2"]}}
+    - {id: end2, type: rect, settings: {size: ["H + gap - h_side", "L/2 + gap + t_open - (-L/2 - gap - t_open)"], center: ["(h_side + H + gap)/2", "0 mm"]}}
+    - {id: end3, type: rect, settings: {size: ["t_open", "L/2 + gap + t_open - (-L/2 - gap - t_open)"], center: ["H + gap + t_open/2", "0 mm"]}}
+    - {id: body, type: polygon, settings: {points: [["clear", "-L/2 + 390[mm]"], ["clear", "L/2 - 390[mm]"], ["500 mm", "L/2 - 60[mm]"], ["h_nose", "L/2"], ["H", "x_peak"], ["h_tail", "-L/2"], ["550 mm", "-L/2 + 40[mm]"]]}}
+    - {id: wheel_r, type: polygon, settings: {points: [["0 mm", "axle_r - 0.45*r_w"], ["0 mm", "axle_r + 0.45*r_w"], ["clear", "axle_r + 0.9*r_w"], ["clear", "axle_r - 0.9*r_w"]]}}
+    - {id: wheel_f, type: polygon, settings: {points: [["0 mm", "axle_f - 0.45*r_w"], ["0 mm", "axle_f + 0.45*r_w"], ["clear", "axle_f + 0.9*r_w"], ["clear", "axle_f - 0.9*r_w"]]}}
+    - {id: outline, type: union, settings: {inputs: [body, wheel_r, wheel_f]}}
+    - {id: beyond, type: difference, settings: {base: all, tools: [inside]}}
+    - {id: by_body, type: difference, settings: {base: inside, tools: [body]}}
+    - {id: by_wheels, type: difference, settings: {base: inside, tools: [outline]}}
+    - id: st
+      type: extrude
+      settings:
+        axis: y
+        layers:
+          - {id: core, thickness: "W/2 - w_w", sketch: [beyond, by_body], nz: 3}
+          - {id: side, thickness: w_w, sketch: [beyond, by_wheels], nz: 1}
+          - {id: air, thickness: gap, sketch: [beyond, free_low, free_high], nz: 2}
+          - {id: open, thickness: t_open, sketch: [end1, end2, end3], nz: 2}
+        map:
+          - {at: core.top, z: [["h_side", 0 mm], ["H + gap", "-0.75*lean*(H + gap - h_side)/(H - h_side)"]]}
+          - {at: side.top, z: [["h_side", 0 mm], ["H + gap", "-lean*(H + gap - h_side)/(H - h_side)"]]}
+materials:
+  - {id: vacuum, select: ["dom:st"], override: {eps_r: {value: 1, unit: "1"}}}
+physics:
+  - {id: em, type: emw, select: ["dom:st"], bcs: [
+      {id: half, type: pec, select: ["bnd:beyond.core.bottom", "bnd:by_body.core.bottom"], settings: {symmetry: true}},
+      {id: metal, type: pec, select: ["bnd:body.e0.core", "bnd:body.e1.core", "bnd:body.e2.core", "bnd:body.e3.core", "bnd:body.e4.core", "bnd:body.e5.core", "bnd:body.e6.core", "bnd:by_body.core.top#1", "bnd:body.e0.side#1", "bnd:body.e0.side#2", "bnd:body.e0.side#3", "bnd:body.e1.side", "bnd:body.e2.side", "bnd:body.e3.side", "bnd:body.e4.side", "bnd:body.e5.side", "bnd:body.e6.side", "bnd:wheel_r.e0.side", "bnd:wheel_r.e1.side", "bnd:wheel_r.e3.side", "bnd:wheel_f.e0.side", "bnd:wheel_f.e1.side", "bnd:wheel_f.e3.side", "bnd:free_low.air.bottom#1", "bnd:free_high.air.bottom#1"]},
+      {id: open, type: pml, select: ["dom:beyond", "dom:end1", "dom:end2", "dom:end3"]},
+      {id: wave, type: plane-wave, select: ["dom:st"], settings: {direction: [-1, 0, 0], polarization: [0, 1, 0], amplitude: 1 V/m}}]}
+mesh: {size: {hmax: 490 mm, grading: 0.9}, refine: [{select: ["dom:by_body", "dom:by_wheels", "dom:free_low", "dom:free_high"], h: 275 mm}]}
+studies:
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: parametric, label: "5 frequencies, about 2 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 140 MHz, stop: 180 MHz, n: 5}}]}}
+views:
+  geometry: {camera: {from: [1, 1.2, 0.55], zoom: 1.6}, base: none, show: ["bnd:body.e0.core", "bnd:body.e1.core", "bnd:body.e2.core", "bnd:body.e3.core", "bnd:body.e4.core", "bnd:body.e5.core", "bnd:body.e6.core", "bnd:by_body.core.top#1", "bnd:body.e0.side#1", "bnd:body.e0.side#2", "bnd:body.e0.side#3", "bnd:body.e1.side", "bnd:body.e2.side", "bnd:body.e3.side", "bnd:body.e4.side", "bnd:body.e5.side", "bnd:body.e6.side", "bnd:wheel_r.e0.side", "bnd:wheel_r.e1.side", "bnd:wheel_r.e3.side", "bnd:wheel_f.e0.side", "bnd:wheel_f.e1.side", "bnd:wheel_f.e3.side", "bnd:free_low.air.bottom#1", "bnd:free_high.air.bottom#1"], rest: none}
+  mesh: {camera: {from: [0.7, -1, 0.45], zoom: 1.2}, color: quality}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: back, type: global, expr: em.rcs_back, unit: m^2, label: "radar cross section, back to the source"}
+        - {id: fwd, type: global, expr: em.rcs_fwd, unit: m^2, label: "radar cross section, forward"}
+        - {id: sca, type: global, expr: em.sigma_sca, unit: m^2, label: "scattering cross section"}
+        - {id: ext, type: global, expr: em.sigma_ext, unit: m^2, label: "extinction cross section"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: back_f, type: global, expr: em.rcs_back, unit: m^2, label: "radar cross section, back to the source"}
+        - {id: sca_f, type: global, expr: em.sigma_sca, unit: m^2, label: "scattering cross section"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: total
+      label: Total electric field, one moment
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: Ey_total, type: slice, expr: em.E_re.y, unit: V/m, normal: y, at: [0.02 m], colormap: balance}
+    - id: field
+      label: Scattered electric field, one moment
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: Ey_mid, type: slice, expr: em.E_sc_re.y, unit: V/m, normal: y, at: [0.02 m], colormap: balance}
+    - id: size
+      label: Total electric field, magnitude
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: E_size, type: slice, expr: em.normE, unit: V/m, normal: y, at: [0.02 m]}
+    - id: pattern
+      label: Radar cross section over all directions
+      type: plot1d
+      data: sol_s
+      items:
+        - {id: rcs_dir, type: farfield, quantity: rcs}
+    - id: echo
+      label: Radar cross section over frequency
+      type: plot1d
+      items:
+        - {id: echo_f, type: tablegraph, table: tbl_f}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.L: {basis: inference, date: 2026-12-27, note: "approximate, taken from web search results on 2026-12-27; original page not available"}
+    params.W: {basis: inference, date: 2026-12-27, note: "approximate, taken from web search results on 2026-12-27; original page not available"}
+    params.H: {basis: inference, date: 2026-12-27, note: "approximate, taken from web search results on 2026-12-27; original page not available"}
+    params.clear: {basis: inference, date: 2026-12-27, note: "approximate, taken from web search results on 2026-12-27; original page not available"}
+    params.axle_f: {basis: inference, date: 2026-12-27, note: "approximate, taken from web search results on 2026-12-27; original page not available"}
+    params.axle_r: {basis: inference, date: 2026-12-27, note: "approximate, taken from web search results on 2026-12-27; original page not available"}
+    params.h_nose: {basis: inference, date: 2026-12-27, note: "own estimate from proportions"}
+    params.h_side: {basis: inference, date: 2026-12-27, note: "own estimate from proportions"}
+    params.h_tail: {basis: inference, date: 2026-12-27, note: "own estimate from proportions"}
+    params.x_peak: {basis: inference, date: 2026-12-27, note: "own estimate from proportions"}
+    params.lean: {basis: inference, date: 2026-12-27, note: "own estimate from proportions"}
+    params.r_w: {basis: inference, date: 2026-12-27, note: "own estimate from proportions"}
+    params.w_w: {basis: inference, date: 2026-12-27, note: "own estimate from proportions"}
+    params.gap: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.t_open: {basis: user, date: 2026-12-27, note: "modelling input"}
+assumptions:
+  - {text: "Approximate own drawing of a pickup truck made of flat metal plates, not an exact copy of a real one. Length, width, height, axles and ground clearance are approximate values from web search results; the original page was not available. The heights of nose, tail and side line, the place of the peak, the lean of the sides and the wheels are estimates", paths: [geometry]}
+  - {text: "The wheels are blocks under the floor; wheel arches, windows and gaps are left out, everything is metal", paths: [geometry]}
+  - {text: "The body floats in empty space: no road under it. One half is solved, cut along the middle", paths: [physics.em.bcs]}
+  - {text: "Error, sum of the changes with the cells of each direction refined alone, the open space widened from 400 to 600 mm and the absorbing layer thickened from 600 to 800 mm: 3, 8 and 13 % in the echo straight back at 140, 160 and 180 MHz, 1, 1 and 2 % in the forward direction, 1 % in the scattering cross section. At 180 MHz the wider space and the thicker layer each lower the echo back by 5 %, so its true value is more likely below the one shown. All directions refined together need more memory than available", paths: [mesh]}
+missing: []

@@ -19,11 +19,13 @@ params:
   th_2: {value: 24.8880 deg, description: direction of guide 2}
   th_3: {value: 44.7376 deg, description: direction of guide 3}
   x_l: {value: 8.1 mm, description: start of the absorbing layer}
+  x_e: {value: 10.15 mm, description: outer end of the absorbing layer}
+  l_r: {value: 0.5 mm, description: length over which the power in the guides is averaged}
   h_si: {value: 0.25 mm, description: cell size in the silicon}
 geometry:
   dim: 3
   features:
-    - {id: wide, type: rect, settings: {size: ["10.15[mm] + 2.05[mm]", 8.1 mm], center: ["(10.15[mm] - 2.05[mm])/2", -4.05 mm]}}
+    - {id: wide, type: rect, settings: {size: ["x_e + 2.05[mm]", 8.1 mm], center: ["(x_e - 2.05[mm])/2", -4.05 mm]}}
     - {id: narrow, type: rect, settings: {size: [2.95 mm, 2.2 mm], center: [-3.525 mm, -1.1 mm]}}
     - {id: box, type: union, settings: {inputs: [wide, narrow]}}
     - {id: input, type: polygon, settings: {points: [[-5 mm, 0 mm], [-5 mm, -0.55 mm], [0 mm, -0.75 mm], [0.5 mm, -0.75 mm], [0.5 mm, 0 mm]]}}
@@ -36,47 +38,50 @@ geometry:
     - {id: ring1, type: difference, settings: {base: big1, tools: [small1]}}
     - {id: wedge1, type: polygon, settings: {points: [["r_2*cos(th_1) + r_b*sin(th_1)", "r_b*cos(th_1) - r_2*sin(th_1)"], ["r_2*cos(th_1) + r_b*sin(th_1) - 1.4*r_b*sin(th_1)", "r_b*cos(th_1) - r_2*sin(th_1) - 1.4*r_b*cos(th_1)"], ["r_2*cos(th_1) + r_b*sin(th_1)", "r_b*cos(th_1) - r_2*sin(th_1) - 1.4*r_b"]]}}
     - {id: bend1, type: intersection, settings: {inputs: [ring1, wedge1]}}
-    - {id: straight1, type: rect, settings: {size: ["10.15[mm] - r_2*cos(th_1) - r_b*sin(th_1)", w_g], center: ["(10.15[mm] + r_2*cos(th_1) + r_b*sin(th_1))/2", "r_b*cos(th_1) - r_2*sin(th_1) - r_b"]}}
+    - {id: straight1, type: rect, settings: {size: ["x_e - r_2*cos(th_1) - r_b*sin(th_1)", w_g], center: ["(x_e + r_2*cos(th_1) + r_b*sin(th_1))/2", "r_b*cos(th_1) - r_2*sin(th_1) - r_b"]}}
     - {id: taper2, type: polygon, settings: {points: [["r_1*cos(th_2) + w_2/2*sin(th_2)", "-r_1*sin(th_2) + w_2/2*cos(th_2)"], ["r_1*cos(th_2) - w_2/2*sin(th_2)", "-r_1*sin(th_2) - w_2/2*cos(th_2)"], ["r_2*cos(th_2) - w_g/2*sin(th_2)", "-r_2*sin(th_2) - w_g/2*cos(th_2)"], ["r_2*cos(th_2) + w_g/2*sin(th_2)", "-r_2*sin(th_2) + w_g/2*cos(th_2)"]]}}
     - {id: big2, type: circle, settings: {center: ["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2)"], radius: "r_b + w_g/2"}}
     - {id: small2, type: circle, settings: {center: ["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2)"], radius: "r_b - w_g/2"}}
     - {id: ring2, type: difference, settings: {base: big2, tools: [small2]}}
     - {id: wedge2, type: polygon, settings: {points: [["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2)"], ["r_2*cos(th_2) + r_b*sin(th_2) - 1.4*r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2) - 1.4*r_b*cos(th_2)"], ["r_2*cos(th_2) + r_b*sin(th_2)", "r_b*cos(th_2) - r_2*sin(th_2) - 1.4*r_b"]]}}
     - {id: bend2, type: intersection, settings: {inputs: [ring2, wedge2]}}
-    - {id: straight2, type: rect, settings: {size: ["10.15[mm] - r_2*cos(th_2) - r_b*sin(th_2)", w_g], center: ["(10.15[mm] + r_2*cos(th_2) + r_b*sin(th_2))/2", "r_b*cos(th_2) - r_2*sin(th_2) - r_b"]}}
+    - {id: straight2, type: rect, settings: {size: ["x_e - r_2*cos(th_2) - r_b*sin(th_2)", w_g], center: ["(x_e + r_2*cos(th_2) + r_b*sin(th_2))/2", "r_b*cos(th_2) - r_2*sin(th_2) - r_b"]}}
     - {id: taper3, type: polygon, settings: {points: [["r_1*cos(th_3) + w_3/2*sin(th_3)", "-r_1*sin(th_3) + w_3/2*cos(th_3)"], ["r_1*cos(th_3) - w_3/2*sin(th_3)", "-r_1*sin(th_3) - w_3/2*cos(th_3)"], ["r_2*cos(th_3) - w_g/2*sin(th_3)", "-r_2*sin(th_3) - w_g/2*cos(th_3)"], ["r_2*cos(th_3) + w_g/2*sin(th_3)", "-r_2*sin(th_3) + w_g/2*cos(th_3)"]]}}
     - {id: big3, type: circle, settings: {center: ["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3)"], radius: "r_b + w_g/2"}}
     - {id: small3, type: circle, settings: {center: ["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3)"], radius: "r_b - w_g/2"}}
     - {id: ring3, type: difference, settings: {base: big3, tools: [small3]}}
     - {id: wedge3, type: polygon, settings: {points: [["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3)"], ["r_2*cos(th_3) + r_b*sin(th_3) - 1.4*r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3) - 1.4*r_b*cos(th_3)"], ["r_2*cos(th_3) + r_b*sin(th_3)", "r_b*cos(th_3) - r_2*sin(th_3) - 1.4*r_b"]]}}
     - {id: bend3, type: intersection, settings: {inputs: [ring3, wedge3]}}
-    - {id: straight3, type: rect, settings: {size: ["10.15[mm] - r_2*cos(th_3) - r_b*sin(th_3)", w_g], center: ["(10.15[mm] + r_2*cos(th_3) + r_b*sin(th_3))/2", "r_b*cos(th_3) - r_2*sin(th_3) - r_b"]}}
+    - {id: straight3, type: rect, settings: {size: ["x_e - r_2*cos(th_3) - r_b*sin(th_3)", w_g], center: ["(x_e + r_2*cos(th_3) + r_b*sin(th_3))/2", "r_b*cos(th_3) - r_2*sin(th_3) - r_b"]}}
     - {id: shape, type: union, settings: {inputs: [input, fan, taper1, bend1, straight1, taper2, bend2, straight2, taper3, bend3, straight3]}}
     - {id: silicon, type: intersection, settings: {inputs: [shape, box]}}
-    - {id: tail, type: rect, settings: {size: ["10.15[mm] - x_l", 8.1 mm], center: ["(10.15[mm] + x_l)/2", -4.05 mm]}}
-    - {id: guide, type: difference, settings: {base: silicon, tools: [tail], keepTools: true}}
+    - {id: tail, type: rect, settings: {size: ["x_e - x_l", 8.1 mm], center: ["(x_e + x_l)/2", -4.05 mm]}}
+    - {id: slab, type: rect, settings: {size: [l_r, 8.1 mm], center: ["x_l - l_r/2", -4.05 mm]}}
+    - {id: guide, type: difference, settings: {base: silicon, tools: [tail, slab], keepTools: true}}
+    - {id: guide_read, type: intersection, settings: {inputs: [silicon, slab]}}
     - {id: guide_end, type: intersection, settings: {inputs: [silicon, tail]}}
-    - {id: rest, type: difference, settings: {base: box, tools: [tail], keepTools: true}}
+    - {id: rest, type: difference, settings: {base: box, tools: [tail, slab], keepTools: true}}
     - {id: air, type: difference, settings: {base: rest, tools: [guide], keepTools: true}}
     - {id: air_end, type: difference, settings: {base: tail, tools: [guide_end], keepTools: true}}
+    - {id: air_read, type: difference, settings: {base: slab, tools: [guide_read], keepTools: true}}
     - id: st
       type: extrude
       settings:
         layers:
-          - {id: chip, thickness: "t_s/2", sketch: [guide, guide_end, air, air_end], nz: 1}
-          - {id: near, thickness: 0.25 mm, sketch: [guide, guide_end, air, air_end], nz: 1}
-          - {id: above, thickness: "h_a - 0.25[mm]", sketch: [guide, guide_end, air, air_end], nz: 1}
+          - {id: chip, thickness: "t_s/2", sketch: [guide, guide_read, guide_end, air, air_read, air_end], nz: 1}
+          - {id: near, thickness: 0.25 mm, sketch: [guide, guide_read, guide_end, air, air_read, air_end], nz: 1}
+          - {id: above, thickness: "h_a - 0.25[mm]", sketch: [guide, guide_read, guide_end, air, air_read, air_end], nz: 1}
 materials:
-  - {id: Si, select: ["dom:guide.chip", "dom:guide_end.chip"], override: {n: n_si, kappa: 0}}
-  - {id: vacuum, select: ["dom:air", "dom:air_end", "dom:guide.near", "dom:guide.above", "dom:guide_end.near", "dom:guide_end.above"], override: {n: 1, kappa: 0}}
+  - {id: Si, select: ["dom:guide.chip", "dom:guide_read.chip", "dom:guide_end.chip"], override: {n: n_si, kappa: 0}}
+  - {id: vacuum, select: ["dom:air", "dom:air_read", "dom:air_end", "dom:guide_read.near", "dom:guide_read.above", "dom:guide.near", "dom:guide.above", "dom:guide_end.near", "dom:guide_end.above"], override: {n: 1, kappa: 0}}
 physics:
   - {id: em, type: emw, select: ["dom:st"], bcs: [
-      {id: middle, type: pec, select: ["bnd:narrow.top", "bnd:wide.top", "bnd:tail.top"], settings: {symmetry: true}},
+      {id: middle, type: pec, select: ["bnd:narrow.top", "bnd:wide.top", "bnd:slab.top", "bnd:tail.top"], settings: {symmetry: true}},
       {id: half_thickness, type: pmc, select: ["bnd:st.bottom"], settings: {symmetry: true}},
       {id: input_port, type: port, select: ["bnd:narrow.left"], settings: {mode: numeric, nModes: 3}},
-      {id: case, type: pec, select: ["bnd:st.top", "bnd:narrow.bottom", "bnd:wide.left", "bnd:wide.bottom", "bnd:tail.bottom", "bnd:tail.right"]},
+      {id: case, type: pec, select: ["bnd:st.top", "bnd:narrow.bottom", "bnd:wide.left", "bnd:wide.bottom", "bnd:slab.bottom", "bnd:tail.bottom", "bnd:tail.right"]},
       {id: open, type: pml, select: ["dom:guide_end", "dom:air_end"]}]}
-mesh: {size: {hmax: 0.8 mm, grading: 0.5}, refine: [{select: ["dom:guide", "dom:guide_end"], h: h_si}]}
+mesh: {size: {hmax: 0.8 mm, grading: 0.5}, refine: [{select: ["dom:guide", "dom:guide_read", "dom:guide_end"], h: h_si}]}
 studies:
   - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
 results:
@@ -87,10 +92,10 @@ results:
       data: sol_s
       items:
         - {id: refl, type: global, expr: em.S11_dB, unit: dB, label: "reflection"}
-        - {id: guide1, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in", unit: "1", over: ["bnd:tail.left#1"], label: "share of the power at guide 1"}
-        - {id: guide2, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in", unit: "1", over: ["bnd:tail.left#2"], label: "share of the power at guide 2"}
-        - {id: guide3, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in", unit: "1", over: ["bnd:tail.left#3"], label: "share of the power at guide 3"}
-        - {id: total, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in", unit: "1", over: ["bnd:tail.left"], label: "share of the power that reaches the end of the tapers"}
+        - {id: guide1, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in/l_r", unit: "1", over: ["dom:guide_read.chip#1", "dom:guide_read.near#1", "dom:guide_read.above#1"], label: "share of the power at guide 1"}
+        - {id: guide2, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in/l_r", unit: "1", over: ["dom:guide_read.chip#2", "dom:guide_read.near#2", "dom:guide_read.above#2"], label: "share of the power at guide 2"}
+        - {id: guide3, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in/l_r", unit: "1", over: ["dom:guide_read.chip#3", "dom:guide_read.near#3", "dom:guide_read.above#3"], label: "share of the power at guide 3"}
+        - {id: total, type: integral, expr: "0.5*(em.E_re.y*em.H_re.z + em.E_im.y*em.H_im.z - em.E_re.z*em.H_re.y - em.E_im.z*em.H_im.y)/em.P_in/l_r", unit: "1", over: ["dom:guide_read", "dom:air_read"], label: "share of the power that reaches the end of the tapers"}
         - {id: neff, type: global, expr: em.neff_1_0, unit: "1", label: "effective index of the input guide"}
   tables:
     - {id: tbl_s, from: ev_s}
@@ -129,5 +134,6 @@ provenance:
 assumptions:
   - {text: "Silicon has the refractive index typed in the model and no loss", paths: [materials]}
   - {text: "One quarter is solved for a field along y that is even about both middle planes; the closed metal box around the air is the edge of the model", paths: [physics.em.bcs]}
-  - {text: "Error from the mesh and the absorbing layer, sum of the changes with each direction refined alone and the layer made thicker, stronger and moved behind the bends: 0.07, 0.06 and 0.01 in the shares of the power at guides 1, 2 and 3, 0.07 in their total, 0.035 in the complex reflection, 0.004 in the index of the input guide. All directions refined together need more memory than available", paths: [mesh]}
+  - {text: "Error, sum of the changes with each direction refined alone and the absorbing layer made up to twice as thick: 0.01 in each share of the power at guides 1, 2 and 3 and in their total, 0.04 in the complex reflection, 0.005 in the index of the input guide. All directions refined together need more memory than available", paths: [mesh]}
+  - {text: "The shares are averaged over the last 0.5 mm of the guides, with the field of each cell itself. Their total is 0.989, and 0.993 of the power leaves through the absorbing layer. Means over the cells at a corner mix silicon and air and give a total of 0.974; they are not used", paths: [results]}
 missing: []

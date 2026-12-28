@@ -305,6 +305,21 @@
    "solveMs": 158,
    "resultView": "default result view of the workbench"
   },
+  "car-radar-echo": {
+   "hash": "2cba7e8514ba92c9a34c6c042c5af227d37e0c7558dc74155d50a30731e3b4fe",
+   "materials": "",
+   "engine": "263c96c74a97",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "car-radar-echo-geom.webp",
+    "mesh": "car-radar-echo-mesh.webp",
+    "result": "car-radar-echo-result.webp"
+   },
+   "status": "solved",
+   "cells": 29283,
+   "solveMs": 18512,
+   "resultView": "plot total (first 3D plot group)"
+  },
   "chip-heater-maps-full-face-cooling": {
    "hash": "5ca957ff305cc6a75a87836bf3efe3846813d50e2404a9ff65100c6b1aa2a06c",
    "materials": "",
@@ -499,6 +514,21 @@
    "cells": 7338,
    "solveMs": 314,
    "resultView": "1D plot V_axis (spec)"
+  },
+  "curled-horn-on-board": {
+   "hash": "c8a2489042bcdb4ede0e0b989ea6673f3d1a80247607aef2cfd1efc058945a71",
+   "materials": "",
+   "engine": "263c96c74a97",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "curled-horn-on-board-geom.webp",
+    "mesh": "curled-horn-on-board-mesh.webp",
+    "result": "curled-horn-on-board-result.webp"
+   },
+   "status": "solved",
+   "cells": 42363,
+   "solveMs": 24152,
+   "resultView": "plot field (first 3D plot group)"
   },
   "cylinder-array-channel-pocket": {
    "hash": "ac8efbb471df827f939891e8133f347e2d400495f7fdbaa67f22090ef85d9a71",
@@ -2541,10 +2571,10 @@
    "resultView": "1D plot B_axis (spec)"
   },
   "slot-antenna-board": {
-   "hash": "e00f5a2c8e2cc59a9c94aa0a193d7bc66081a65a1054d3b6a51b4a7bb798ebb8",
+   "hash": "644b38b4aac7d8873ca638eb5e74160deacf48741215828eab4958cbe6645055",
    "materials": "",
-   "engine": "fa3a8a238e82",
-   "date": "2026-12-27",
+   "engine": "263c96c74a97",
+   "date": "2026-12-28",
    "files": {
     "geom": "slot-antenna-board-geom.webp",
     "mesh": "slot-antenna-board-mesh.webp",
@@ -2552,7 +2582,7 @@
    },
    "status": "solved",
    "cells": 19950,
-   "solveMs": 13672,
+   "solveMs": 16585,
    "resultView": "1D plot pattern (spec)"
   },
   "slow-strip-guided-waves": {
@@ -2586,18 +2616,18 @@
    "resultView": "default result view of the workbench"
   },
   "star-coupler-100ghz": {
-   "hash": "9f9481dcaa8eddbed9ab4f3c453afb684c2d0dcd4b50257f7a43246d53e8ee49",
+   "hash": "0ffd0e5018d2f6b8048570728d2054cd04e61ce0dc04d83d1609277c5bd1bd48",
    "materials": "",
-   "engine": "f741314b8b99",
-   "date": "2026-12-27",
+   "engine": "263c96c74a97",
+   "date": "2026-12-28",
    "files": {
     "geom": "star-coupler-100ghz-geom.webp",
     "mesh": "star-coupler-100ghz-mesh.webp",
     "result": "star-coupler-100ghz-result.webp"
    },
    "status": "solved",
-   "cells": 41778,
-   "solveMs": 64822,
+   "cells": 44262,
+   "solveMs": 78340,
    "resultView": "plot field (first 3D plot group)"
   },
   "steel-bar-lengthwise": {

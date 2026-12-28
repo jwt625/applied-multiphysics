@@ -6,7 +6,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - Models with a plane wave open on the total field at one moment, then show the scattered field and the size. Their maps leave out the absorbing layer, where the field has no meaning.
-- Three models: a slot antenna fed by a microstrip, a bow-tie antenna fed by a pair of strips, and a star coupler of silicon for 100 GHz.
+- Five models: a slot antenna fed by a microstrip, a bow-tie antenna fed by a pair of strips, a horn with curled ridges on a circuit board, a star coupler of silicon for 100 GHz, and the radar echo of a pickup truck made of flat plates.
 - Lumped ports can cover a part of a face, given by its corners, for feeds with sloping sides between strips of different width.
 - 3D waves: a warning when the cells of neighbouring layers differ much in height, with what to change, and one when a material ends inside the absorbing layer.
 - Layered 3D bodies can be stacked along x or y, so that the drawing is the side view of the body.
