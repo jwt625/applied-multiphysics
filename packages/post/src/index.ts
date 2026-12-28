@@ -24,4 +24,5 @@ export { kindOf, compNamesIn, azimuthalOrder } from './mapped.ts';
 export { cellPeriods, type CellPeriod } from './array.ts';
 export { rankModes, sweptVolume, signChanges, type ModeRule, type ModeOptions, type ModeGroup, type ModeRanking } from './modes.ts';
 export { fieldOnSection, sectionPoints, type SectionPlane, type SectionOptions } from './section.ts';
+export { levelSpacings, density, independentLevels, wignerLevels, SPACINGS_MIN, type LevelSpacings } from './spacings.ts';
 export { modeOverlap, type OverlapMode, type OverlapOptions, type Overlap } from './overlap.ts';

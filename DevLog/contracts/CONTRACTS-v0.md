@@ -210,6 +210,7 @@ Items and the datasets they accept:
 | plot1d `linegraph` (`x`: `arc` or an expression) | any line dataset (cutline, edge; a 1D solution) |
 | plot1d `pointgraph` | cutpoint |
 | plot1d `global` | any |
+| plot1d `spacings` (`width?`, bin in mean spacings, default 0.25) | solution of an eigen study, at least 50 modes; alone in its group |
 | plot1d `tablegraph` | a table (`columns?` = its evaluation items) |
 | plot2d `surface contour arrow streamline maxmin mesh deformation height` | 2D dataset (solution 2D / axisym, cutplane, mirror / join 2D) |
 | plot2d `point` | cutpoint in the group's space |
@@ -520,3 +521,4 @@ results: {plots: [ {type: plot2d | plot3d, ..., view: <view>} ]}
 - 2026-12-28 01:52 PST, convergence curves of voltage ramps (DevLog-092 s.11): C5: `ConvergenceCurve.kind` gains `ramp`: size of each voltage step tried, unit V; a solve with `ok: false` ends at a step that failed.
 - 2026-12-28 03:33 PST, waves in a 3D periodic cell (DevLog/lanes/2026-12-28-em-bands-3d.md): C3: `emw` takes `periodic` (1 to 3 pairs of sides, `k` in reciprocal lattice units) in the studies `eigen` and `bands` (`kPath`, `interpolate`, `nBands`), together with `pec` and `pmc`. Refused with the reason: loss (`tan_delta`, `kappa`), other conditions, an iterative solver. C5: `eigen` gives `f_<b>` and `kx`, `ky`, `kz`; `bands` gives `f_<b>_<k>`, `fmin_<b>`, `fmax_<b>` and `wave2d.bands`; fields `E_re`, `E_im`, `normE` with `elementNodal` per material. Sign as in the 2D waves: E(x + a) = E(x) exp(-j k.a) with exp(+jwt). `HermitianInput` takes an optional elimination `order` and a null space `without`.
 - 2026-12-28 04:49 PST, order of values per cell (DevLog/lanes/2026-12-27-driven-3d-waves.md): C5: `elementNodal` always follows the node order of `mesh.cells.conn`; solvers that sort the corners of a cell bring their values back (`inCellOrder` in em3d/base.ts) before writing them.
+- 2026-12-28 10:54 PST, statistics of mode spacings (DevLog/lanes/2026-12-28-wave4-waves.md): plot1d item `spacings`: histogram of the spacings between neighbouring eigenfrequencies of a study, each over the mean spacing at its place (`levelSpacings`, `density` in @amp/post), with the densities of independent levels and of random symmetric matrices. C5: mode searches for more than 100 modes look at the projected matrix after every tenth of the list instead of every vector; up to 100 modes nothing changes.

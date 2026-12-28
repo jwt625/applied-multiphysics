@@ -39,6 +39,8 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
 	'slot-antenna-board': 'Example dimensions: no published value and no formula for this antenna',
 	'silicon-beam-crystal-cell': 'Example dimensions: no published value and no formula for this beam',
+	'wave-billiard-triangle': 'The comparison with another solver is not finished; there is no formula for the single modes, only for their number',
+	'silicon-unlike-guides': 'The comparison with another solver is not finished',
 	'star-coupler-100ghz': 'Example dimensions: no published value and no formula for this coupler',
 	'bow-tie-antenna': 'Example dimensions: no published value and no formula for this antenna',
 	'car-radar-echo': 'Own shape: no published value and no formula for this truck',
