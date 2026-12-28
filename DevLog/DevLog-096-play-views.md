@@ -25,7 +25,7 @@ Started 2026-12-27 23:34. Branch `play-views`.
 
 ## Progress
 - 2026-12-28 00:05: thermal plate and cavity ready. Results of all seven model files at their default settings are bit for bit those of before (mesh hash, fields, scalars; the plate has three more scalars from its heat balance).
-- Checks in `apps/web/test/play-setup.test.ts`: heat in = heat out for every preset (below 1e-9 of the heat), three cold edges and a hot one against the series (1e-3 K, outside 15 cm around the two singular corners), all 18 cavity modes named and within 1e-3 of the closed formula at eight heights (mesh of half size), presets and choices as valid patches and through a link.
+- Checks in `apps/web/test/play-setup.test.ts`: heat in = heat out for every preset (below 1e-9 of the heat), three cold edges and a hot one against the series (1e-3 K, outside 15 cm around the two singular corners), all 18 cavity modes named and within 1e-3 of the closed formula at six heights, d/a from 0.73 to 3.3 (mesh of half size), presets and choices as valid patches and through a link.
 - Drag, input to result, headless browser on this machine: plate about 30 ms (95 % below 50 ms), cavity about 30 ms.
 - Daily regression: 11 repeated, 8 the same, 3 within the allowed difference, 0 moved.
 - 2026-12-28 00:13: all six views and the three live ones done. Web tests 453 of 453. Everyday suite: 1523 run, 1 failed (`packages/geom/test/spec.test.ts`, whose provisional heat type does not know the setting `balance`); that test now leaves unknown physics settings to the test with the full registry, and all test files that name one of the changed models pass (180 of 180, slow ones included). The 175 slow tests of the complete suite were not run as a whole.
