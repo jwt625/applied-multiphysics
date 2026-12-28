@@ -46,6 +46,8 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'coax-to-wr10-launcher': 'Example dimensions: no published value and no formula for this transition',
 	'microstrip-pair-to-wr10': 'Example dimensions: no published value and no formula for this transition',
 	'ln-plate-in-water': 'Own dimensions: no published value and no formula for a small plate with edges in water',
+	'pixel-pattern-filter': 'Example dimensions: no published value and no formula for this filter',
+	'smooth-pattern-filter': 'Example dimensions: no published value and no formula for this filter',
 	'fibre-vibration-weight': 'Own dimensions: no published value and no formula for this weight, which bends itself',
 	'ln-tilt-mirror': 'Own dimensions: no published value and no formula for the folded arms with the plate',
 	'ln-folded-bender': 'Own dimensions: no published value and no formula for the folded arms',
