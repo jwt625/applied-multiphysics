@@ -8,6 +8,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Slices are drawn on mirrored, repeated and revolved bodies too, and move with the field.
 - Fixed: a plot of a table over a sweep showed a single point after the study was solved once. It now says that the sweep is not solved, with the button that solves it.
 - Finer cells for the slanted, coated guide end: the power that leaves at the right and the top is now 2 % below its value with ever smaller cells, before 4 %.
+- The slanted guide end is rated again on its finer cells; the reason for the quantity that is still further off now names the cells inside the guide.
 - The cell of a lithium niobate beam with its bands of light and of vibrations is rated against another solver, quantity by quantity.
 - The lithium niobate beam with light and vibrations has a second sweep: the two lowest light waves at the edge of the zone for five periods of the cell, with the gap between them that makes a mirror along a beam.
 
