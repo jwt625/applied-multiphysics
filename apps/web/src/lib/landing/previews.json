@@ -216,9 +216,9 @@
    "resultView": "default result view of the workbench"
   },
   "bow-tie-antenna": {
-   "hash": "f76f4b58c79e3e82cbc10a10f7fc70f8ba5346823cdb674f3a22f38c3ff207b7",
+   "hash": "b962716e94469363ee5048db8b115aa402c5bdbdeacf023e64d507dfa2912801",
    "materials": "",
-   "engine": "2a8681049bbb",
+   "engine": "03976beb0227",
    "date": "2026-12-27",
    "files": {
     "geom": "bow-tie-antenna-geom.webp",
@@ -226,8 +226,8 @@
     "result": "bow-tie-antenna-result.webp"
    },
    "status": "solved",
-   "cells": 18528,
-   "solveMs": 15543,
+   "cells": 22680,
+   "solveMs": 22265,
    "resultView": "1D plot pattern (spec)"
   },
   "box-acoustics": {
@@ -726,10 +726,10 @@
    "resultView": "1D plot line (spec)"
   },
   "floquet-slab-oblique": {
-   "hash": "98c7ce5835a38d121d5cf0d4e72603596138607084e6c73e9dc4027055cfd0fd",
+   "hash": "79b1f6e6ada3db6c91c84dce889b23fff1b955e661e321cdb70589603e55a33e",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "03976beb0227",
+   "date": "2026-12-27",
    "files": {
     "geom": "floquet-slab-oblique-geom.webp",
     "mesh": "floquet-slab-oblique-mesh.webp",
@@ -737,7 +737,7 @@
    },
    "status": "solved",
    "cells": 5530,
-   "solveMs": 198,
+   "solveMs": 429,
    "resultView": "1D plot of w.Ez_re over a capture-only cut line along the long axis (mid-height)"
   },
   "folded-channel-acoustic-cell": {
@@ -801,9 +801,9 @@
    "resultView": "1D plot T_line (spec)"
   },
   "glass-disc-two-wires": {
-   "hash": "452debcdfb58882003007f6d175f5d2f443393904a2fd5b736bb9e786e0c752c",
+   "hash": "abf870baa4cdf0c0f5bd97cd9bc112152275c9ace04eafb4b701f68377f0d8e1",
    "materials": "",
-   "engine": "285b5e764dba",
+   "engine": "03976beb0227",
    "date": "2026-12-27",
    "files": {
     "geom": "glass-disc-two-wires-geom.webp",
@@ -812,7 +812,7 @@
    },
    "status": "solved",
    "cells": 67073,
-   "solveMs": 3327,
+   "solveMs": 5767,
    "resultView": "default result view of the workbench"
   },
   "glass-panel-buildup-step": {
@@ -893,7 +893,7 @@
   "half-wave-dipole": {
    "hash": "22cbd17d601ff9efd7f6e24d3c0328eeedd721a7167706e268327f25ce991758",
    "materials": "",
-   "engine": "3d9dad0141d6",
+   "engine": "03976beb0227",
    "date": "2026-12-27",
    "files": {
     "geom": "half-wave-dipole-geom.webp",
@@ -902,7 +902,7 @@
    },
    "status": "solved",
    "cells": 6800,
-   "solveMs": 7233,
+   "solveMs": 7057,
    "resultView": "plot field (first 3D plot group)"
   },
   "heat-plate-fin": {
@@ -1686,10 +1686,10 @@
    "resultView": "default result view of the workbench"
   },
   "pec-post-scattering": {
-   "hash": "f77dcc933d27ded0fd7b4892a94532c12dd8c3fa250d3d6251ace68adedabd08",
+   "hash": "cc2a9b3f84de47b4d433adae6f4e0ecea51ee74d5d00573f5476e375d59d8598",
    "materials": "",
-   "engine": "4e7b689be5a1",
-   "date": "2026-11-18",
+   "engine": "03976beb0227",
+   "date": "2026-12-27",
    "files": {
     "geom": "pec-post-scattering-geom.webp",
     "mesh": "pec-post-scattering-mesh.webp",
@@ -1697,8 +1697,8 @@
    },
    "status": "solved",
    "cells": 11028,
-   "solveMs": 955,
-   "resultView": "default plot"
+   "solveMs": 1577,
+   "resultView": "default result view of the workbench"
   },
   "perforated-column-plate": {
    "hash": "8bcb6f2ba5dd93c79beb7bd5cb776f668da08af22a36fe14dac0d0108c4bcb79",
@@ -1806,9 +1806,9 @@
    "resultView": "default result view of the workbench"
   },
   "plastic-pipe-stack-microwaves": {
-   "hash": "d40500c057bccc698ce1223036a89808951a352889fdf7a4678db7780eca1d69",
+   "hash": "4b8a659f0d5b0a9b21edfb963a711804b012bbafec865ee0d4e092b5fc18a2dd",
    "materials": "",
-   "engine": "35eabf1d6969",
+   "engine": "03976beb0227",
    "date": "2026-12-27",
    "files": {
     "geom": "plastic-pipe-stack-microwaves-geom.webp",
@@ -1817,7 +1817,7 @@
    },
    "status": "solved",
    "cells": 5952,
-   "solveMs": 992,
+   "solveMs": 849,
    "resultView": "default result view of the workbench"
   },
   "plate-cell-four-phases": {
@@ -2076,10 +2076,10 @@
    "resultView": "plot E_map (last physics of the coupling chain: ewg)"
   },
   "si-nanowire-scattering": {
-   "hash": "ac98ec8f1b19c26146efd562acac9cb9aa15a56af07d45200997329799466d49",
+   "hash": "62001f136f0d5d90ee036123849f99c35756632da7b3c16c375bf53333957e21",
    "materials": "",
-   "engine": "3dfbc218f3a3",
-   "date": "2026-12-26",
+   "engine": "03976beb0227",
+   "date": "2026-12-27",
    "files": {
     "geom": "si-nanowire-scattering-geom.webp",
     "mesh": "si-nanowire-scattering-mesh.webp",
@@ -2087,7 +2087,7 @@
    },
    "status": "solved",
    "cells": 15841,
-   "solveMs": 3199,
+   "solveMs": 6663,
    "resultView": "default result view of the workbench"
   },
   "si-rib-waveguide": {
@@ -2571,10 +2571,10 @@
    "resultView": "1D plot profile (spec)"
   },
   "sound-barrier-cylinder-rows": {
-   "hash": "3ea775749e37aa73718e8245df19ef8e493b3806b8013a7a132d354dc8be0fcb",
+   "hash": "d99b7639801623c793d888523bf2a3b68ea3a3c017b82120ec5c0821947f48a0",
    "materials": "",
-   "engine": "8e1790703771",
-   "date": "2026-12-26",
+   "engine": "03976beb0227",
+   "date": "2026-12-27",
    "files": {
     "geom": "sound-barrier-cylinder-rows-geom.webp",
     "mesh": "sound-barrier-cylinder-rows-mesh.webp",
@@ -2582,7 +2582,7 @@
    },
    "status": "solved",
    "cells": 84601,
-   "solveMs": 4344,
+   "solveMs": 4137,
    "resultView": "default result view of the workbench"
   },
   "star-coupler-100ghz": {
