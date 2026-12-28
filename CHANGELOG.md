@@ -3,7 +3,9 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.12 - 2026-12-28
+
+A click on a large picture of the examples page and one press on Compute now lead to exactly that picture. The Play views explain what they model and let you choose edge conditions and shapes freely. Slices through 3D fields are smooth, and stress at a boundary between two materials shows its real value on both sides.
 
 - Examples page: a click on one of the large pictures and one press on Compute now lead to that picture in the workbench: the same study, field, bodies, view and colours, and it moves as the picture does. Each large picture is a saved plot of its model with a plain name.
 - A study that solves several physics shows its solver steps in the model tree, such as optical modes, mechanical modes and coupling rates of the GaAs microdisk. Each step opens its own settings, and the progress list has the same names.
