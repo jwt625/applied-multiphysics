@@ -58,6 +58,9 @@
 	import { openPlot, openPlotById } from '../state/show-plot';
 	import { stepOfTarget, type MeasuredSummary, type MeasuredTarget } from '../measured/record';
 	import Plot1D from '../gfx/Plot1D.svelte';
+	import ConvergenceTab from './ConvergenceTab.svelte';
+	import { drawn, ended, FIRST, growing, picked, PLOT_AFTER_MS, started, type Front, type FrontView } from '../state/front';
+	import { growsWith } from '../results/plot-data';
 	import { setCameraPreset } from '../gfx/camera';
 	import { addMenu, addPatch, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch, type MenuEntry } from '../results/plot-ops';
 	import { nodeActions, nodeYaml, siblingsOf, type TreeAction } from '../state/node-actions';
@@ -162,6 +165,9 @@
 	/** which view the single pane shows without the split */
 	let pane = $state<'2d' | '1d'>('2d');
 	let split = $state(false);
+	/** result or convergence plot in the graphics panel; any view of the model that is picked brings the result back */
+	let front = $state.raw<Front>(FIRST);
+	const look = (v: FrontView) => { front = picked(front, v); };
 	/** pointer of the selected cut-line dataset (its ends become handles) */
 	/** id of the selected cut-line dataset (resolved to its current pointer, so moves, undo and agent edits keep it) */
 	let editId = $state<string | null>(null);
@@ -195,14 +201,14 @@
 				if (r.ok && field) folds.target = { node: node?.pointer ?? '', key: field };
 				return r;
 			},
-			highlightSelection: (ids) => { highlight = [...ids]; mode = 'geometry'; return { ok: true }; },
+			highlightSelection: (ids) => { highlight = [...ids]; mode = 'geometry'; look('result'); return { ok: true }; },
 			setCamera: (req: CameraRequest) => {
 				if (req.kind === 'fit') { fitKey++; return { ok: true }; }
 				// presets and look-at act on the mounted 3D view (gfx/camera.ts); false when no 3D view is shown
 				const ok = setCameraPreset(req.preset ?? 'iso', req.kind === 'look_at' ? req.target : undefined);
 				return ok ? { ok: true } : { ok: false, message: 'no 3D view is shown (camera presets apply to 3D models in the Geometry, Mesh or Results view)' };
 			},
-			setViewMode: (m: ViewMode) => ((mode = m), { ok: true }),
+			setViewMode: (m: ViewMode) => ((mode = m), look('result'), { ok: true }),
 			showPlot
 		}, (tool) => `${tool} is not available`);
 	}
@@ -257,7 +263,7 @@
 		};
 		window.addEventListener('keydown', key);
 			if (HOOKS) (window as unknown as { __ampWorkbench?: unknown }).__ampWorkbench = {
-				get session() { return s; }, setTab: (t: BottomTab) => (bottomTab = t), setMode: (m: Mode) => (mode = m), get mode() { return mode; }, get sizes() { return { ...panes.size }; }, get eff() { return { ...eff }; }, get probes() { return probes.rows; }, nav: navHost,
+				get session() { return s; }, setTab: (t: BottomTab) => (bottomTab = t), setMode: (m: Mode) => { mode = m; look('result'); }, look, get front() { return front.view; }, get mode() { return mode; }, get sizes() { return { ...panes.size }; }, get eff() { return { ...eff }; }, get probes() { return probes.rows; }, nav: navHost,
 				// DevLog-027 gates: plot state, timings, the browser half of gate 7 (R1 fixture hash in a module worker)
 				get plots() { return { plot2d, plot1d, pane, split, editLine, dragMs, plotMs, plotSeq }; }, showPlot, setSplit: (v: boolean) => (split = v), select: (p: string) => treeSelect(p),
 				// a table of the model on the shown solution (scripts/banner-media.ts)
@@ -295,6 +301,30 @@
 		bottomTab = 'progress';
 		if (panes.shut.bottom) panes.toggle('bottom', false);
 		mobilePane = 'bottom';
+		front = started(untrack(() => front));
+	});
+	// its convergence plot comes to the front of the graphics panel while it runs, the result when it is solved or when
+	// the shown curve over a sweep has its first point
+	const drawable = $derived(s?.status === 'solving' && s.convergence.length > 0);
+	$effect(() => {
+		if (!drawable) return;
+		const t = setTimeout(() => {
+			if (!front.follow) return;
+			front = drawn(front);
+			// on a phone in place of the progress that the start opened
+			if (mobilePane === 'bottom' && bottomTab === 'progress') mobilePane = 'graphics';
+		}, Math.max(0, PLOT_AFTER_MS - (performance.now() - untrack(() => s!.runStart))));
+		return () => clearTimeout(t);
+	});
+	const grows = $derived.by(() => s?.status === 'solving' && show1d && growsWith(s.model.data, g1, s.sweep));
+	$effect(() => { if (grows) front = growing(untrack(() => front)); });
+	let wasSolving = false;
+	$effect(() => {
+		const st = s?.status;
+		if (st === 'solving') { wasSolving = true; return; }
+		if (!wasSolving) return;
+		wasSolving = false;
+		untrack(() => { front = ended(front, s!.stopped ? 'stopped' : st === 'solved' ? 'solved' : 'failed', s!.convergence.length > 0); });
 	});
 
 	// Compute delivered a full-resolution solution: show it (a later manual mode click is not undone)
@@ -314,8 +344,8 @@
 			const waited = solvedOnce && plotWaited(data, pane === '1d' ? plot1d : plot2d, lastSolved, st);
 			const g0 = !waited && (records !== undefined || drivenWave3d(data)) && (!solvedOnce || st !== lastSolved) ? firstPlotForStudy(data, st) : null;
 			solvedOnce = true;
-			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); show(g0.id, g0.type); }
-			else if (g0) show(g0.id, g0.type);
+			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); place(g0.id, g0.type); }
+			else if (g0) place(g0.id, g0.type);
 			else if (st !== lastSolved || plot2d) { const g = plotGroupForStudy(data, st, plot2d); if (g !== plot2d) { plot2d = g; pane = '2d'; } }
 			lastSolved = st;
 		});
@@ -360,7 +390,7 @@
 		// the study chosen in the tree is the one Compute solves, as in the list of the bar
 		if (s && n?.kind === 'study') s.study = n.label;
 		const v = viewFor(n, s?.model.data ?? null, s?.mesh ?? null);
-		if (v.mode) mode = v.mode;
+		if (v.mode) { mode = v.mode; look('result'); }
 		treeHi = v.ids;
 		const at = s ? nodeAt(s.model.data, p) : null;
 		editId = at?.sec === 'datasets' && at.node.type === 'cutline' ? String(at.node.id) : null;
@@ -376,6 +406,10 @@
 	}
 	/** show a plot group: 2D drawn by Graphics (Results mode), 1D in the 1D view and 3D groups in the graphics pane */
 	function show(id: string, type: string) {
+		look('result');
+		place(id, type);
+	}
+	function place(id: string, type: string) {
 		if (type === 'plot1d') { plot1d = id; if (!split) pane = '1d'; }
 		else { plot2d = id; pane = '2d'; mode = 'results'; }
 	}
@@ -584,10 +618,14 @@
 			{#if !shut.settings}<PaneSplitter dir="col" label="Resize Settings" size={eff.settings} min={MIN.settings} max={maxOf('settings')} onsize={(px) => panes.set('settings', px, maxOf('settings'))} onreset={() => panes.reset('settings')} onend={panes.save} />{/if}
 			<section class="graphics" class:mshow={mobilePane === 'graphics'}>
 					{#if s}
-						<div class="gview" class:split={show1d && show2d}>
+						<div class="gtabs tabrow" role="tablist" aria-label="Graphics">
+							{#each [['result', 'Result'], ['convergence', 'Convergence']] as const as [k, l] (k)}<button role="tab" aria-selected={front.view === k} class:on={front.view === k} onclick={() => look(k)}>{l}</button>{/each}
+						</div>
+						<div class="cvp" class:hide={front.view !== 'convergence'}><ConvergenceTab {s} /></div>
+						<div class="gview" class:split={show1d && show2d} class:hide={front.view !== 'result'}>
 							<div class="g2" class:hide={!show2d}>
 								<div class="gv">
-								<Graphics {s} bind:mode bind:step={gstep} {stepPick} bind:stepDrawn {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
+								<Graphics {s} bind:mode={() => mode, (m) => { mode = m; look('result'); }} bind:step={gstep} {stepPick} bind:stepDrawn {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
 									plot={g2id} onplot={(id) => { plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } }}
 									{editLine} tools onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} onshortcut={(r) => { if (r.group) show(r.group, 'plot2d'); editId = null; selected = r.pointer; settingsTab = 'form'; }} ondragms={(ms) => (dragMs = ms)} />
 								{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => (pane = '1d')}>1D: {g1}</button>{/if}
@@ -620,7 +658,7 @@
 		</div>
 		{#if shut.bottom}<div class="edge"></div>{:else}<PaneSplitter dir="row" label="Resize bottom panel" sign={-1} size={eff.bottom} min={MIN.bottom} max={maxOf('bottom')} onsize={(px) => panes.set('bottom', px, maxOf('bottom'))} onreset={() => panes.reset('bottom')} onend={panes.save} />{/if}
 		<section class="bottom" class:mshow={mobilePane === 'bottom'}>
-			{#if s}<Bottom {s} bind:tab={bottomTab} shut={shut.bottom} ontoggle={(v) => panes.toggle('bottom', v)} onjump={jump} {probes} step={stepPick ?? stepDrawn ?? gstep} onrow={(t) => (modeAsk = { target: t })} onstep={(k) => { gstep = k; modeAsk = { step: k, seq: s!.solvedSeq }; mode = 'results'; pane = '2d'; }} measured={records} />{/if}
+			{#if s}<Bottom {s} bind:tab={bottomTab} shut={shut.bottom} ontoggle={(v) => panes.toggle('bottom', v)} onjump={jump} {probes} step={stepPick ?? stepDrawn ?? gstep} onrow={(t) => { modeAsk = { target: t }; look('result'); }} onstep={(k) => { gstep = k; modeAsk = { step: k, seq: s!.solvedSeq }; mode = 'results'; pane = '2d'; look('result'); }} measured={records} />{/if}
 		</section>
 	</div>
 {/if}
@@ -639,7 +677,9 @@
 	.case label { display: inline-flex; align-items: center; gap: 3px; }
 	/* room for the longest state in any font (the unseen text below it); in a narrow window the model name gives way */
 	.st::after { content: 'about 10 min 30 s left'; display: block; height: 0; visibility: hidden; white-space: nowrap; }
-	.st { flex: 1 0 0; min-width: min-content; margin-left: 8px; font-size: 11px; line-height: 12px; color: var(--ink-3); overflow: hidden; }
+	.st { flex: 1 0 0; min-width: min-content; margin-left: 8px; font-size: 11px; color: var(--ink-3); overflow: hidden; }
+	/* two lines (a wide font) are as high as the buttons: the panels stay in place when the time left appears */
+	.st.st { line-height: 12px; }
 	.st > span { display: inline-block; white-space: nowrap; }
 	.st.run { color: var(--info); }
 	.st.warn { color: var(--warn); }
@@ -660,7 +700,10 @@
 	.folds { display: inline-flex; margin-left: auto; }
 	.scroll { position: absolute; inset: 0; overflow: auto; }
 	.graphics { flex: 1 1 0; min-width: 0; position: relative; }
-	.gview { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+	.gtabs { display: flex; height: 24px; border-bottom: 1px solid var(--line); }
+	.cvp { position: absolute; inset: 24px 0 0; }
+	.cvp.hide, .gview.hide { display: none; }
+	.gview { position: absolute; inset: 24px 0 0; display: grid; grid-template-rows: minmax(0, 1fr); }
 	.gview.split { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
 	.g2, .g1 { position: relative; min-height: 0; overflow: hidden; }
 	.g2 { display: flex; flex-direction: column; }
