@@ -242,3 +242,16 @@ Cost: residuals of all wanted values are now computed after each block, before i
 | wave-ring | 6667 | 1.3 | 0.02 % |
 
 So nothing is thinned. Found on the way, not changed: in meep-ring one of the two searches with a changed layer ends at 5e-8 instead of 1e-9 (largest search space reached); the run says so only for the first search.
+
+### Searches that end above their tolerance (2026-12-28 01:25)
+Every library model with a mode or band study was solved once at its base parameters (96 models, 122 studies; points of sweeps are not covered) and the end of each search compared with its tolerance:
+
+| model | search | residual | tolerance | note before |
+|---|---|---|---|---|
+| meep-ring | second one with the absorbing layer changed | 5.1e-8 | 1e-9 | none |
+| silicon-strip-titania-coating, te_modes | the only one, values beyond the modes with a curve | 4.7e-7 | 1e-7 | yes, in solver words |
+| silicon-strip-titania-coating, tm_modes | the same | 7.3e-5 | 1e-7 | yes, in solver words |
+
+- Notes added where a search could end so without a word: resonances with a changed layer, port modes of driven 3D waves, bands, the second search of slender solids. The note of guides now uses plain words. The other searches report it through the completeness check.
+- The complex search stopped at 6 n + 40 vectors. For resonances one that is not done there now goes on to 9 n + 60, within the same memory limit. meep-ring needs 16 more vectors; f and Q keep every bit, QSpread changes by 4e-12 of its value.
+- The guide search of silicon-strip-titania-coating (30 restarts, 34 and 23 s) is not made longer: not cheap.

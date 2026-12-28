@@ -10,6 +10,8 @@ import { prepareRun, registry } from '../src/index.ts';
 import { wave2dReadiness, C0 } from '../src/wave2d/index.ts';
 import { elementsPerSurfaceWave, elementsPerWavelength } from '../src/wave2d/resonance.ts';
 import { media } from '../src/wave2d/media.ts';
+import { complexShiftInvert } from '../src/wave2d/arnoldi-complex.ts';
+import { analyze } from '@amp/core/la/sparse';
 
 type Any = any;
 const read = (f: string): Any => JSON.parse(readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8'));
@@ -224,4 +226,19 @@ test('input that cannot be solved stops with a message', async () => {
   await assert.rejects(async () => registry['emw-2d']!.run(p), /frequency near the expected resonance/);
   const t = disc('TM', 2.5, 2); t.physics[0].bcs.push({ id: 'open', type: 'scattering', select: ['bnd:outer.left'] });
   assert.ok(wave2dReadiness(t, 'w', 'emw').some((r) => r.includes("'scattering'")));
+});
+
+test('complex search: one that is not done at the usual size says so, and goes on where it may; a settled one keeps every bit', () => {
+  // -u'' on 400 points with a loss in the last tenth
+  const n = 400, rp = new Int32Array(n + 1), ci: number[] = [], re: number[] = [], im: number[] = [], mass: number[] = [];
+  for (let i = 0; i < n; i++) { for (const j of [i - 1, i, i + 1]) if (j >= 0 && j < n) { ci.push(j); re.push(i === j ? 2 : -1); im.push(i === j && i >= 360 ? 1e-4 : 0); mass.push(i === j ? 1 : 0); } rp[i + 1] = ci.length; }
+  const pat = { n, nnz: ci.length, rowptr: rp, colidx: Int32Array.from(ci) } as Parameters<typeof complexShiftInvert>[0]['pat'];
+  const p = { pat, sym: analyze(pat), K: { re: Float64Array.from(re), im: Float64Array.from(im) }, M: { re: Float64Array.from(mass), im: new Float64Array(ci.length) } };
+  const run = (maxBasis: number, limit?: number) => complexShiftInvert(p, { sigma: 0.1, nWant: 6, tol: 1e-9, maxBasis, ...(limit ? { limit } : {}) });
+  const short = run(12), more = run(12, 120), full = run(120);
+  assert.ok(!short.converged && short.worst > 1e-9 && short.basis === 12);
+  assert.ok(more.converged && more.worst <= 1e-9 && more.basis > 12);
+  const kept = run(120, 180);
+  assert.deepEqual([kept.basis, kept.pairs.map((x) => x.lambda)], [full.basis, full.pairs.map((x) => x.lambda)]);
+  more.pairs.forEach((x, k) => assert.ok(Math.hypot(x.lambda[0] - full.pairs[k]!.lambda[0], x.lambda[1] - full.pairs[k]!.lambda[1]) < 1e-12));
 });
