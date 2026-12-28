@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- The six new models that were rebuilt from earlier calculations (chaotic billiard, two unlike silicon guides, crossed guides, coaxial feed, slanted guide end, three wires) are rated against another solver, quantity by quantity.
 - New model: section of three parallel wires in a metal tube at 1 THz, with the three waves on the wires and seven waves of the tube.
 - New model: the slanted, coated end of an optical guide, with the light that comes back against the thickness of the coating.
 - New model: a flat microwave guide crossed by a round tube in which waves of this frequency cannot travel; the crossing still returns 45 % of the power.
