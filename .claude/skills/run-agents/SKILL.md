@@ -27,6 +27,7 @@ Order that worked: repo and what to read first; goal and why; numbered steps; wh
 
 ## While they run
 - A new wish of the owner goes at once to the agent it concerns: "added to your task, the rest stands" or "replaces point 2". Quote the wish in the owner's words.
+- A request marked ASAP comes first until it is live: pause agents and heavy runs that slow it, then follow "ASAP release" in the skill release-site.
 - Never wait in the foreground. Answer questions of the owner before the next tool call.
 - An agent that breaks its brief (memory, scope, count) is stopped or redirected at once, by its own process or task id.
 - An agent that ended with "in progress" in its result: ask for state, last log time and ETA; do not start a second one on the same job.
