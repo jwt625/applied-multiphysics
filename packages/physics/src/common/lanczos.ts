@@ -30,6 +30,8 @@ const dot = (a: Float64Array, b: Float64Array): number => { let s = 0; for (let 
 /** `apply`: the operator, given the vectors M x (and x itself); `mass`: M x, written to `out` when given. */
 export function symmetricLanczos(n: number, apply: (Mx: Float64Array[], x: Float64Array[]) => Float64Array[], mass: (x: Float64Array, out?: Float64Array) => Float64Array, o: LanczosOptions): LanczosResult {
   const rnd = seededRandom(o.seed), b = o.blockSize, most = Math.min(n, Math.max(o.maxBasis, o.nWant + 3 * b)), nKeep = Math.max(1, Math.min(2 * o.nWant, o.nWant + 40, most - 2 * b)), ld = most + b;
+  // the eigenvalues of a large projected matrix cost more than many steps: a long list is looked at after every tenth of its length
+  const every = o.nWant > 100 ? Math.ceil(o.nWant / 10) : 1;
   let V: Float64Array[] = [], MV: Float64Array[] = [], T = new Float64Array(ld * ld), col = 0, restarts = 0, tried = 0;
   const random = (): Float64Array => { const w = Float64Array.from({ ...FRESH, length: n }, rnd); o.project?.(w); return w; };
   /** Adds w, made orthonormal in M to the basis; its coefficients go into column c of T. Nothing is added once the basis spans the space. */
@@ -66,6 +68,7 @@ export function symmetricLanczos(n: number, apply: (Mx: Float64Array[], x: Float
       W.forEach((w, c) => add(w, col + c));
       col += nb; tried += nb;
       if (col < o.nWant + b && col < V.length) continue;
+      if (col < most && col < V.length && (col - o.nWant - b) % every >= nb) continue;
       const got = ritz(o.nWant);
       o.record?.step(tried, got.at.map((c) => left(got.d, got.Y, c)));
       // a basis that takes no further vector spans everything the operator reaches

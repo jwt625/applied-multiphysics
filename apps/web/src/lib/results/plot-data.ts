@@ -16,7 +16,7 @@ import type { Mesh } from '@amp/spec/types';
 import { fmtEng, hertzOf } from '../gfx/ticks.ts';
 import { angleTable, type AngleTable } from '../gfx/pattern3d.ts';
 import { plotSteps } from './adapter.ts';
-import { evalGlobal } from '@amp/post';
+import { density, evalGlobal, independentLevels, levelSpacings, wignerLevels } from '@amp/post';
 import type { LiveSteps } from '../state/live-steps.ts';
 import { runStudies, type ResultsClient, type ResultsRun } from './api.ts';
 import type { Series } from './LinePlot.svelte';
@@ -244,6 +244,18 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				if (typeof t === 'string') { fail(t); continue; }
 				if (picks.length > 1) out.notes.push(`pattern at ${stepName(step)}, the last of ${picks.length} steps`);
 				out.pattern = { table: t, name: `${it.label ?? FAR_FIELD_NAMES[str(it.quantity)] ?? str(it.quantity)}, ${stepName(step)}`, unit: it.quantity === 'rcs' ? 'm^2' : '1', tip: `${it.id}: ${str(it.quantity)} at ${stepName(step)}, ${t.theta.length} x ${t.phi.length} directions` };
+			} else if (it.type === 'spacings') {
+				const st = run.solution.steps;
+				if (st?.kind !== 'eigen') { fail('the statistics of spacings need the modes of an eigen study'); continue; }
+				if (enabledItems(g).length > 1) { fail('a histogram of spacings stands alone in its plot group'); continue; }
+				const width = typeof it.width === 'number' ? it.width : 0.25, { s } = levelSpacings(st.values, run.mesh.dim === 3 ? 3 : 2), h = density(s, width), n = Math.ceil((h.length * width) / 0.05), at = Float64Array.from({ length: n + 1 }, (_, i) => i * 0.05);
+				const x = [0], y = [0];
+				h.forEach((v, i) => { x.push(i * width, (i + 1) * width); y.push(v, v); });
+				x.push(h.length * width); y.push(0);
+				out.series.push({ name: it.label ?? `${st.values.length} modes`, x: Float64Array.from(x), y: Float64Array.from(y), tip: `${it.id}: spacings of ${st.values.length} neighbouring modes over their mean at that frequency, in bins of ${width}; area 1` },
+					{ name: 'independent', x: at, y: at.map(independentLevels), dash: true, tip: 'exp(-s): levels placed independently of each other, as in simple shapes such as a rectangle' },
+					{ name: 'random matrix', x: at, y: at.map(wignerLevels), dash: true, tip: '(pi/2) s exp(-pi s^2/4), the formula of Wigner: levels of large random symmetric matrices, which keep apart' });
+				yUnits.add('per mean spacing'); xLabels.add('spacing over mean spacing');
 			} else if (sweep && sweepGroupOf(spec, it, sweep)) {
 				const group = sweepGroupOf(spec, it, sweep)!;
 				const qs = sweepQuantities(sweep).filter((q) => q.kind === 'eval' && q.group === group && (!Array.isArray(it.columns) || it.columns.includes(q.name)));

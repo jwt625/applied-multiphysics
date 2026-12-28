@@ -2646,6 +2646,21 @@
    "solveMs": 18048,
    "plot": "E_te"
   },
+  "silicon-unlike-guides": {
+   "hash": "988f22c89928613d9642aa073e807ee5f8ce067f442d20d40c88466bd9e95f93",
+   "materials": "15c38c5b012c4b16d778e4cbcf4c13758fb8e047bb4a57501dd3be9fe7f861d7",
+   "engine": "1ba112e56a26",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-unlike-guides-geom.webp",
+    "mesh": "silicon-unlike-guides-mesh.webp",
+    "result": "silicon-unlike-guides-result.webp"
+   },
+   "status": "solved",
+   "cells": 5378,
+   "solveMs": 582,
+   "plot": "pair_up"
+  },
   "silicone-layer-well-shrinkage": {
    "hash": "a2b8e5ef8147df00e4c963f42df731dfe6d2f7cc5f4a8970df217cae23b80db1",
    "materials": "",
@@ -3132,6 +3147,21 @@
    "cells": 75354,
    "solveMs": 5584,
    "plot": "E_map"
+  },
+  "wave-billiard-triangle": {
+   "hash": "aa492067f0ebda843cb8f7b7707cdf2446ce639a4106abd4c22d6a9850784024",
+   "materials": "",
+   "engine": "1ba112e56a26",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "wave-billiard-triangle-geom.webp",
+    "mesh": "wave-billiard-triangle-mesh.webp",
+    "result": "wave-billiard-triangle-result.webp"
+   },
+   "status": "solved",
+   "cells": 5453,
+   "solveMs": 18612,
+   "plot": "mode_map"
   },
   "wave-machine-arms": {
    "hash": "5ec514bd5562b379897137069ac35136677bf3c7fc6c37855ddf6bc1ecd4f36d",

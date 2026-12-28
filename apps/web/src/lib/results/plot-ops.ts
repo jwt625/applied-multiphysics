@@ -51,7 +51,7 @@ export const EVAL_LABEL: Record<string, string> = {
 };
 export const GROUP_LABEL: Record<string, string> = { plot1d: '1D Plot Group', plot2d: '2D Plot Group', plot3d: '3D Plot Group' };
 export const ITEM_LABEL: Record<string, string> = {
-	linegraph: 'Line Graph', pointgraph: 'Point Graph', global: 'Global', tablegraph: 'Table Graph', farfield: 'Far Field Pattern',
+	linegraph: 'Line Graph', pointgraph: 'Point Graph', global: 'Global', tablegraph: 'Table Graph', farfield: 'Far Field Pattern', spacings: 'Mode Spacings',
 	surface: 'Surface', contour: 'Contour', arrow: 'Arrow Surface', streamline: 'Streamline', line: 'Line', maxmin: 'Max/Min Marker', point: 'Point', mesh: 'Mesh',
 	deformation: 'Deformation', height: 'Height', slice: 'Slice', isosurface: 'Isosurface', volume: 'Volume'
 };
@@ -66,7 +66,7 @@ const EVAL_TIP: Record<string, string> = {
 const ID_PREFIX: Record<string, string> = {
 	solution: 'sol', cutpoint: 'cpt', cutline: 'cln', edge: 'edg', cutplane: 'cpl', revolve: 'rev', mirror: 'mir', array: 'arr', join: 'join',
 	group: 'ev', table: 'tbl', plot1d: 'pg1d', plot2d: 'pg2d', plot3d: 'pg3d',
-	linegraph: 'lg', pointgraph: 'ptg', global: 'glb', tablegraph: 'tg', farfield: 'ff', surface: 'surf', contour: 'cont', arrow: 'arr', streamline: 'strm', line: 'line',
+	linegraph: 'lg', pointgraph: 'ptg', global: 'glb', tablegraph: 'tg', farfield: 'ff', spacings: 'spc', surface: 'surf', contour: 'cont', arrow: 'arr', streamline: 'strm', line: 'line',
 	maxmin: 'mm', point: 'pt', mesh: 'mesh', deformation: 'dfm', height: 'hgt', slice: 'slc', isosurface: 'iso', volume: 'vol',
 	integral: 'int', average: 'avg', max: 'max', min: 'min', measure: 'meas'
 };
@@ -294,6 +294,9 @@ export function derived(data: unknown, d: O): boolean {
 	return d.type !== 'array' || section(data, 'datasets').find((x) => x.id === d.data)?.type !== 'solution';
 }
 
+/** The dataset is the solution of an eigen study. */
+const modesOf = (data: unknown, d: O): boolean => d.type === 'solution' && !!(data as { studies?: O[] } | null)?.studies?.some((s) => s.id === d.data && s.type === 'eigen');
+
 function plotItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Built {
 	const data = ctx.data, f = fieldsOf(ctx), e = defaultExpr(ctx);
 	const unit = (x: string) => { const u = unitFor(data, x); return u ? { unit: u } : {}; };
@@ -325,6 +328,10 @@ function plotItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 			const emw = ((data as { physics?: Array<{ type?: string; bcs?: Array<{ type?: string }> }> } | null)?.physics ?? []).find((p) => p.type === 'emw');
 			if (!emw) return { disabled: 'a far field needs the 3D waves (emw)' };
 			return { node: { id, type, data: firstSolution(ctx), quantity: emw.bcs?.some((b) => b.type === 'plane-wave') ? 'rcs' : 'realizedGain' } };
+		}
+		case 'spacings': {
+			const eig = section(data, 'datasets').find((d) => modesOf(data, d));
+			return eig ? { node: { id, type, data: str(eig.id) } } : { disabled: 'the statistics of spacings need an eigen study' };
 		}
 		case 'surface': case 'volume': return needE() ?? { node: { id, type, expr: e, ...unit(e!) } };
 		case 'contour': return needE() ?? { node: { id, type, expr: e, ...unit(e!), levels: { count: 14 } } };
@@ -647,6 +654,7 @@ export function refOptions(data: unknown, pointer: string, kind: string): RefOpt
 			if (it.type === 'linegraph') return { test: (s) => s.kind === 'line', what: 'a line dataset (cut line, edge)' };
 			if (it.type === 'pointgraph' || it.type === 'point') return { test: (s) => s.kind === 'points', what: 'a cut point dataset' };
 			if (it.type === 'global') return any;
+			if (it.type === 'spacings') return { test: (_s, d) => modesOf(data, d), what: 'the solution of an eigen study' };
 			if (g?.type === 'plot2d') return { test: (s) => (s.kind === 'domain' && s.dim === 2) || s.kind === 'plane', what: 'a 2D dataset' };
 			if (g?.type === 'plot3d') return { test: (s) => s.kind === 'domain' && s.dim === 3, what: 'a 3D dataset' };
 		}
