@@ -37,9 +37,9 @@ export const HERO_MODELS: readonly BannerModel[] = [
 	{
 		id: 'beam-with-blocks-bands',
 		media: [
-			{ key: 'bend', label: 'Wave 2', view: 'm:results~f:u~s:1~ar:8_floquet', text: 'Second wave of the beam at 2.94 kHz over one period, eight cells in a row from the solution of one. Colour: how far each point moves. The size of a wave is arbitrary; the movement is drawn large.',
+			{ key: 'bend', label: 'Wave 2', view: 'm:results~f:u~s:1~ar:8_floquet', text: 'Second wave of the beam at 2.94 kHz over one period, eight cells in a row from the solution of one. Colour: how far each point is from its rest position at that moment. The size of a wave is arbitrary; the movement is drawn large.',
 				shot: { study: 'one', data: 'sol_one', quick: 'f:u~s:1~ar:8_floquet', motion: 'phase', pose: [0.021, -0.114, 0.07, 0.007, 0, 0.002], camera: { from: [0, 0, 1], zoom: 1 } } },
-			{ key: 'twist', label: 'Wave 4', view: 'm:results~f:u~s:3~ar:8_floquet', text: 'Fourth wave of the beam at 7.1 kHz over one period, eight cells in a row from the solution of one. Colour: how far each point moves. The size of a wave is arbitrary; the movement is drawn large.',
+			{ key: 'twist', label: 'Wave 4', view: 'm:results~f:u~s:3~ar:8_floquet', text: 'Fourth wave of the beam at 7.1 kHz over one period, eight cells in a row from the solution of one. Colour: how far each point is from its rest position at that moment. The size of a wave is arbitrary; the movement is drawn large.',
 				shot: { study: 'one', data: 'sol_one', quick: 'f:u~s:3~ar:8_floquet', motion: 'phase', pose: [0.021, -0.114, 0.07, 0.007, 0, 0.002], camera: { from: [0, 0, 1], zoom: 1 } } },
 		],
 		values: [

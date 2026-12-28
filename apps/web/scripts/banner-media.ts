@@ -6,8 +6,7 @@
 // and src/lib/landing/banner.json with the numbers of the same runs (unknowns, cells, solve time, result values).
 // A loop is one whole period: frame i stands at the phase 2 pi i / n, so the last frame leads into the first.
 //   period: a real mode times cos(phi). A signed field: the drawn value. A movement: the shape, with the amplitude of the
-//     movement as its colour; where the view does not move the shape (a cross-section turned about the axis) the
-//     nodes themselves are moved
+//     movement at that instant as its colour, zero when the body passes its rest shape
 //   drive: a steady model whose equations are linear and whose sources go with V^2 (constant properties, no radiation): the
 //     solution at V = V0 sqrt(k) is T0 + k (T - T0), k u, sqrt(k) J. The script solves the model at half the power and
 //     stops when that is not so (1e-6); then each frame is the exact solution at k = (1 + cos phi) / 2.
@@ -59,6 +58,8 @@ type Mesh = { dim: number; nodes: Float64Array; cells: { type: string; conn: Int
 type Sess = { status: string; error: string; reasons: string[]; study: string | null; readonly runStudy: string | null; lastOutcomeMs: number; mesh: Mesh; quality: Float64Array; meshSpec: string; meshInfo: { cells: number; ms: unknown; source: string };
 	solution: { fields: FieldData[]; scalars: Record<string, { value: number; unit: string }>; steps?: { kind: string; values: number[] }; stats: { dof: number } }; post: { call(m: unknown): Promise<unknown> }; model: { apply(p: unknown[], why: string): Promise<unknown> }; requestCompute(): void; setMesh(...a: unknown[]): void };
 type Win = { __ampWorkbench: { session: Sess; showPlot(id: string): { ok: boolean; message?: string }; setMode(m: string): void }; keep: { mesh: Mesh; quality: Float64Array; sol: Sess['solution'] } };
+
+type Results = { __ampWorkbench: { session: { model: { data: { results: { plots: unknown[] } } } } } };
 
 const browser = await chromium.launch({ executablePath: SHELL, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const server = spawn(process.execPath, [join(app, 'scripts/serve.ts'), arg('--build') ?? join(app, 'build'), String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
@@ -126,32 +127,19 @@ const setMesh = (p: Page) => p.evaluate(async () => {
 	await new Promise((r) => setTimeout(r, 30));
 	await s.post.call({ type: 'exterior', on: null }).catch(() => null);
 });
-/** a revolved view does not move the shape: its vertices (kept when the worker sends them) are moved here, each by the
- *  displacement of its node turned to its angle; the same solution given again makes the view draw them */
-const keepRevolved = (p: Page) => p.evaluate(() => {
-	const w = window as unknown as Win & { rev: unknown }, post = w.__ampWorkbench.session.post, call = post.call.bind(post);
-	post.call = (m) => call(m).then((r) => { if ((m as { type: string }).type === 'revolve') { const q = r as { pos: Float32Array; rings: Float32Array }; w.rev = { r, pos: q.pos.slice(), rings: q.rings.slice() }; } return r; });
-});
-const bendRevolved = (p: Page, a: number, step: number) => p.evaluate(([a, step]) => {
-	const w = window as unknown as Win & { rev: { r: { pos: Float32Array; rings: Float32Array; node: Int32Array; phi: Float32Array }; pos: Float32Array; rings: Float32Array } }, { r, pos, rings } = w.rev;
-	const u = w.keep.sol.fields.find((f) => f.name === 'u' && (f.step ?? 0) === step)!.data, at = new Map<string, number>(), key = (x: number, y: number, z: number) => `${Math.round(Math.hypot(x, y) * 1e10)},${Math.round(z * 1e10)}`;
-	const move = (P: Float32Array, Q: Float32Array, i: number, n: number, phi: number) => { P[3 * i] = Q[3 * i]! + a * u[2 * n]! * Math.cos(phi); P[3 * i + 1] = Q[3 * i + 1]! + a * u[2 * n]! * Math.sin(phi); P[3 * i + 2] = Q[3 * i + 2]! + a * u[2 * n + 1]!; };
-	for (let i = 0; i < r.node.length; i++) { at.set(key(pos[3 * i]!, pos[3 * i + 1]!, pos[3 * i + 2]!), r.node[i]!); move(r.pos, pos, i, r.node[i]!, r.phi[i]!); }
-	for (let i = 0; i < rings.length / 3; i++) { const n = at.get(key(rings[3 * i]!, rings[3 * i + 1]!, rings[3 * i + 2]!)); if (n !== undefined) move(r.rings, rings, i, n, Math.atan2(rings[3 * i + 1]!, rings[3 * i]!)); }
-	w.__ampWorkbench.session.solution = { ...w.keep.sol };
-}, [a, step] as const);
 const peak = (p: Page, step: number) => p.evaluate((st) => { const S = (window as unknown as Win).__ampWorkbench.session, u = S.solution.fields.find((f) => f.name === 'u' && (f.step ?? 0) === st)!; let m = 0; for (let i = 0; i < u.data.length; i += u.components) { let q = 0; for (let k = 0; k < u.components; k++) q += u.data[i + k]! ** 2; if (q > m) m = q; } const N = S.mesh.nodes, d = S.mesh.dim; let r = 0; for (let k = 0; k < d; k++) { let lo = Infinity, hi = -Infinity; for (let i = k; i < N.length; i += d) { lo = Math.min(lo, N[i]!); hi = Math.max(hi, N[i]!); } r += (hi - lo) ** 2; } return { u: Math.sqrt(m), diag: Math.sqrt(r) }; }, step);
 /** the solution at the power k (see the head of this file) */
 const power = (p: Page, k: number, T0: number) => p.evaluate(([k, T0]) => {
 	const { sol } = (window as unknown as Win).keep, q = Math.sqrt(k);
 	(window as unknown as Win).__ampWorkbench.session.solution = { ...sol, fields: sol.fields.map((f) => { const { elementNodal: _e, ...g } = f; return { ...g, data: f.name === 'T' ? f.data.map((x) => T0 + k * (x - T0)) : f.data.map((x) => (f.name === 'V' || f.name === 'E' || f.name === 'J' ? q : k) * x) }; }) };
 }, [k, T0] as const);
-/** a real mode at the instant cos(phi) = c: every field goes with it. Given as a frequency solution: the view draws a mode with
+/** a real mode at the instant cos(phi) = c: every field goes with it, and the view evaluates its expressions anew, because each
+ *  instant counts as a run of its own. Given as a frequency solution: the view draws a mode with
  *  its largest value at 1, in each frame anew. The potential has no values inside a metal: in the mode drawn here (shorted
  *  strips) the metal is at zero */
 const instant = (p: Page, c: number, step: number) => p.evaluate(([c, step]) => {
-	const { sol } = (window as unknown as Win).keep;
-	(window as unknown as Win).__ampWorkbench.session.solution = { ...sol, steps: { ...sol.steps!, kind: 'freq' }, fields: sol.fields.map((f) => { const { elementNodal: _e, ...g } = f; return (f.step ?? 0) === step ? { ...g, data: f.data.map((x) => (f.name === 'V' && !Number.isFinite(x) ? 0 : c * x)) } : f; }) };
+	const { sol } = (window as unknown as Win).keep as unknown as { sol: Sess['solution'] & { run: { startedAt: number } } };
+	(window as unknown as Win).__ampWorkbench.session.solution = { ...sol, run: { ...sol.run, startedAt: performance.now() }, steps: { ...sol.steps!, kind: 'freq' }, fields: sol.fields.map((f) => { const { elementNodal: _e, ...g } = f; return (f.step ?? 0) === step ? { ...g, data: f.data.map((x) => (f.name === 'V' && !Number.isFinite(x) ? 0 : c * x)) } : f; }) } as Sess['solution'];
 }, [c, step] as const);
 /** largest value of the drawn field: |u|, or the size of a scalar on the drawn part */
 const size0 = (p: Page, name: string, step: number) => p.evaluate(([name, step]) => { const f = (window as unknown as Win).__ampWorkbench.session.solution.fields.find((x) => `${x.physics}.${x.name}` === name && (x.step ?? 0) === step)!; let m = 0; for (let i = 0; i < f.data.length; i += f.components) { const v = Math.hypot(...Array.from({ length: f.components }, (_, k) => f.data[i + k]!)); if (v > m) m = v; } return m; }, [name, step] as const);
@@ -199,7 +187,6 @@ async function capture(m: BannerModel, S: Shot, name: string, base: Size): Promi
 	const flat = await p.evaluate(() => (window as unknown as Win).__ampWorkbench.session.mesh.dim === 2);
 	const T0 = S.motion === 'drive' ? run.scalars['ht.T_min']! : 0;
 	if (R) {
-		await keepRevolved(p);
 		// a real mode as the complex field that it is: the view then draws its period, with one symmetric scale
 		if (R.mode) await p.evaluate(([name, st, k]) => { const w = window as unknown as Win, S = w.keep.sol, f = S.fields.find((x) => x.name === name && (x.step ?? 0) === st)!, one = f.data.filter((_, i) => i % f.components === k); w.keep.sol = { ...S, steps: { ...S.steps!, kind: 'freq', values: [S.steps!.values[st]!] }, fields: [{ ...f, step: 0, components: 1, name: 'part_re', data: one }, { ...f, step: 0, components: 1, name: 'part_im', data: one.map(() => 0) }] }; }, [R.field, R.step, R.comp ?? 0] as const);
 		await setMesh(p);
@@ -208,13 +195,14 @@ async function capture(m: BannerModel, S: Shot, name: string, base: Size): Promi
 		if (S.motion === 'phase') for (const [name, value] of [['Plot', ''], ['Field', R.mode ? 'part' : R.field]] as const) { await p.evaluate(([n, v]) => { const e = [...document.querySelectorAll<HTMLSelectElement>('.gfx select')].find((x) => x.ariaLabel === n)!; e.value = v || [...e.options].find((o) => o.textContent === 'Quick view')!.value; e.dispatchEvent(new Event('change', { bubbles: true })); }, [name, value] as const); await p.waitForTimeout(500); }
 		if (!(await click(p, 'Revolve'))) { await click(p, 'Copies and full body'); await frames2(p); if (!(await click(p, 'Revolve'))) throw new Error('no button to revolve'); }
 		await p.keyboard.press('Escape');
+		// the shape follows the mode at the phase of the view, as its colour does
+		if (S.bend) { await frames2(p); const k = await p.evaluate(() => (window as unknown as Results).__ampWorkbench.session.model.data.results.plots.length) - 1; await apply(p, [{ op: 'add', path: `/results/plots/${k}/items/-`, value: { id: 'banner_bend', type: 'deformation', expr: R.field, scale: factor } }]); await frames2(p); }
 	} else if (!S.quick) {
 		const span: { range?: { rule: string; min: string; max: string } } = S.motion === 'drive' && S.unit === 'K' ? { range: { rule: 'manual', min: `${T0} K`, max: `${run.scalars['ht.T_max']} K` } } : {};
 		if (S.span) span.range = { rule: 'manual', min: `${S.span[0]} ${S.unit}`, max: `${S.span[1]} ${S.unit}` };
-		// one colour range over the period: symmetric for a signed field, 0 to the largest amplitude of a movement (the view
-		// evaluates an expression once per run, so the amplitude stays while the shape moves)
+		// one colour range over the period: symmetric for a signed field, 0 to the largest amplitude for the size of a movement
 		if (S.motion === 'period') { const signed = !/sqrt/.test(S.expr!), top = await size0(p, /[a-z]+\.[A-Za-z]+/.exec(S.expr!.replace('sqrt', ''))![0], step); span.range = { rule: 'manual', min: `${signed ? -top : 0} ${S.unit}`, max: `${top} ${S.unit}` }; }
-		plotAt = `/results/plots/${await p.evaluate(() => (window as unknown as { __ampWorkbench: { session: { model: { data: { results: { plots: unknown[] } } } } } }).__ampWorkbench.session.model.data.results.plots.length)}`;
+		plotAt = `/results/plots/${await p.evaluate(() => (window as unknown as Results).__ampWorkbench.session.model.data.results.plots.length)}`;
 		await apply(p, [{ op: 'add', path: '/results/plots/-', value: { id: 'banner_plot', type: flat ? 'plot2d' : 'plot3d', data: S.data, ...(S.near ? { steps: { values: [run.steps[step]! / 1e9], unit: 'GHz' } } : {}), view: { camera: flat ? { zoom: S.camera.zoom, ...(S.camera.at ? { at: S.camera.at } : {}) } : S.motion === 'turn' ? at(SWING) : camera, axes: false, ...(S.where ? { elements: { where: S.where } } : {}), ...(S.show ? { base: 'none', show: S.show } : {}) },
 			items: [{ id: 'banner_field', type: 'surface', expr: S.expr, unit: S.unit, ...span, ...(S.map ? { colormap: S.map } : {}) }, ...(S.bend ? [{ id: 'banner_bend', type: 'deformation', expr: 'solid.u', scale: factor }] : [])] } }]);
 		if (S.motion === 'period') await instant(p, 1, step);
@@ -223,7 +211,7 @@ async function capture(m: BannerModel, S: Shot, name: string, base: Size): Promi
 		await p.evaluate(() => (window as unknown as Win).__ampWorkbench.setMode('results'));
 	}
 	await p.waitForTimeout(1500);
-	if ((S.motion === 'phase' || (R && S.motion)) && !S.bend && !(await click(p, 'Animate'))) throw new Error('no button to animate');
+	if ((S.motion === 'phase' || (R && S.motion)) && !(await click(p, 'Animate'))) throw new Error('no button to animate');
 	await p.waitForTimeout(300);
 	const shots: Buffer[] = [];
 	// cos(phi) is even: the second half of the period shows the frames of the first one backwards
@@ -232,13 +220,13 @@ async function capture(m: BannerModel, S: Shot, name: string, base: Size): Promi
 		const phi = (2 * Math.PI * i) / n, c = Math.cos(phi);
 		if (S.motion === 'turn' && i) await apply(p, [{ op: 'replace', path: `${plotAt}/view/camera`, value: at(SWING * c) }]);
 		if (S.motion === 'phase') await phase(p, (Math.round((360 * i) / n) + (S.start ?? 0)) % 360);
-		else if (R && S.bend) await bendRevolved(p, factor * c, R.step);
 		else if (R && S.motion) await phase(p, Math.round((360 * i) / n));
 		else if (S.motion === 'period') await instant(p, c, step);
 		if (S.motion === 'drive') await power(p, (1 + c) / 2, T0);
-		shots.push(await shoot(p, (!R || S.bend) && S.motion && S.motion !== 'phase' && i ? shots.at(-1)! : null));
+		shots.push(await shoot(p, !R && S.motion && S.motion !== 'phase' && i ? shots.at(-1)! : null));
 		if (n === 1) break;
 	}
+	if (S.motion === 'period' || S.motion === 'phase') await alive(name, S.motion === 'period' || !!R?.mode, shots[0]!, shots[n / 4]!);
 	if (S.points) {
 		// each point is solved, as the sweep of the model does; the way back shows the same pictures
 		const P = S.points, one: Buffer[] = [];
@@ -263,6 +251,24 @@ async function capture(m: BannerModel, S: Shot, name: string, base: Size): Promi
 	}
 	await p.close();
 	return { ...(await encode(name, shots, size, t0, scale, `step ${step}, shape factor ${factor.toPrecision(3)}`, S.crf)), ...(marks.length ? { marks } : {}) };
+}
+
+/** colours of a picture without their light: share of red and green in each drawn pixel, the background and thin lines left out */
+const colours = (png: Buffer) => encoder.evaluate(async ([d, bg]) => {
+	const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode();
+	const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d')!; g.drawImage(i, 0, 0);
+	const a = g.getImageData(0, 0, c.width, c.height).data, R: number[] = [], G: number[] = [];
+	for (let k = 0; k < a.length; k += 4 * 7) { const s = a[k]! + a[k + 1]! + a[k + 2]!; if (Math.abs(a[k]! - bg) + Math.abs(a[k + 1]! - bg) + Math.abs(a[k + 2]! - bg) > 24) { R.push(a[k]! / s); G.push(a[k + 1]! / s); } }
+	R.sort((x, y) => x - y); G.sort((x, y) => x - y);
+	const at = (x: number[], q: number) => x[Math.floor(q * (x.length - 1))] ?? 0;
+	return { n: R.length, spread: Math.max(at(R, 0.95) - at(R, 0.05), at(G, 0.95) - at(G, 0.05)), low: [at(R, 0.05), at(G, 0.05)], mid: [at(R, 0.5), at(G, 0.5)], high: [at(R, 0.95), at(G, 0.95)] };
+}, [png.toString('base64'), 13] as const);
+/** the colour of a period goes with the field: a quarter of a period after the largest value a real mode is zero everywhere, so
+ *  the body has one colour; the colours of a wave have at least moved */
+async function alive(name: string, mode: boolean, a: Buffer, b: Buffer): Promise<void> {
+	const A = await colours(a), B = await colours(b), moved = Math.max(...(['low', 'mid', 'high'] as const).flatMap((k) => A[k].map((x, i) => Math.abs(x - B[k][i]!))));
+	say(`${name}: spread of the colours ${A.spread.toFixed(3)}, a quarter of a period later ${B.spread.toFixed(3)}, change ${moved.toFixed(3)}`);
+	if (mode ? B.spread > 0.15 * A.spread : a.equals(b)) throw new Error(`${name}: the colour does not follow the field`);
 }
 
 /** poster and loop; of a period with n / 2 + 1 pictures the second half shows those of the first one backwards */

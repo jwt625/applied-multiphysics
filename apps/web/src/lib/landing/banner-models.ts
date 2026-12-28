@@ -61,7 +61,7 @@ export const BANNER_MODELS: readonly BannerModel[] = [
 	{
 		id: 'ln-block-two-strips',
 		media: [
-			{ key: 'mode', label: 'Motion', view: 'm:results~g:u_short', text: 'Coupled mode near 2.155 GHz with the strips shorted, one period. Colour: how far each point moves. The size of a mode is arbitrary; the movement is drawn large.',
+			{ key: 'mode', label: 'Motion', view: 'm:results~g:u_short', text: 'Coupled mode near 2.155 GHz with the strips shorted, one period. Colour: how far each point is from its rest position at that moment. The size of a mode is arbitrary; the movement is drawn large.',
 				shot: { study: 'shorted', data: 'sol_short', near: 2.155, expr: LN_U, unit: 'm', bend: { part: 0.028 }, motion: 'period', camera: { from: [-0.9, -0.92, 1], zoom: 3.3, at: [0.5, 0.5, 0.48] } } },
 			{ key: 'potential', label: 'Potential', view: 'm:results~f:es.V~s:5', text: 'Electric potential of the same mode over one period, on the block cut open at half its length. The strips are at zero. Red and blue: opposite signs; the size of a mode is arbitrary, the scale is relative to the largest value.',
 				shot: { study: 'shorted', data: 'sol_short', near: 2.155, expr: 'es.V', unit: 'V', motion: 'period', scale: 'Potential', where: 'fy > 0.5', show: ['dom:ln', 'dom:strip_l', 'dom:strip_r'], camera: { from: [-0.45, -1, 0.55], zoom: 5, at: [0.5, 0.58, 0.45] } } },
@@ -91,7 +91,7 @@ export const BANNER_MODELS: readonly BannerModel[] = [
 		media: [
 			{ key: 'light', label: 'Light', view: 'm:results~f:opt.E_rphiz~s:0~c:0', text: 'Radial electric field of the optical mode at 224 THz over one period: ten waves around the disk, a quarter cut out, the air around it not drawn. Solved in the cross-section and turned about the axis. Red and blue: opposite signs; the size of a mode is arbitrary.',
 				shot: { study: 'eig', data: 'sol_eig', revolve: { field: 'opt.E_rphiz', step: 0, comp: 0, body: 'disk' }, motion: 'period', camera: { from: [0.62, -0.55, 0.62], zoom: 1.5 } } },
-			{ key: 'breathing', label: 'Motion', view: 'm:results~f:mech.u~s:6', text: 'Mechanical breathing mode of the same disk at 1.375 GHz over one period, a quarter cut out. Colour: how far each point moves. Solved in the cross-section and turned about the axis. The size of a mode is arbitrary; the movement is drawn large.',
+			{ key: 'breathing', label: 'Motion', view: 'm:results~f:mech.u~s:6', text: 'Mechanical breathing mode of the same disk at 1.375 GHz over one period, a quarter cut out. Colour: how far each point is from its rest position at that moment. Solved in the cross-section and turned about the axis. The size of a mode is arbitrary; the movement is drawn large.',
 				shot: { study: 'eig', data: 'sol_eig', revolve: { field: 'mech.u', step: 6, body: 'disk' }, bend: { part: 0.043 }, motion: 'period', camera: { from: [0.62, -0.55, 0.62], zoom: 1.5 } } },
 		],
 		values: [
