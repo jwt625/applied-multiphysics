@@ -204,6 +204,8 @@ export const EXAMPLE_TYPES: Readonly<Record<string, readonly ExampleType[]>> = {
 	'ln-ridge-on-sapphire-sound': ['solver'],
 	'ln-transducer-cell-on-silicon': ['solver'],
 	'ln-line-beside-shield': ['solver'],
+	'rubber-letters-in-glass': ['solver'],
+	'complex-potential-levels': ['solver'],
 };
 
 /** Models without a graded comparison, or with a further one that is only reported: said in the tooltip. `see`: the model
@@ -397,4 +399,6 @@ export const REFERENCES: Readonly<Record<string, string>> = {
 	'ln-ridge-on-sapphire-sound': 'Another finite-element solver on the same problem: comparison not finished. Also, on a finer mesh the five guided waves are 0.14 to 0.22 % lower',
 	'ln-transducer-cell-on-silicon': 'Another finite-element solver on the same problem: comparison not finished. Also, on finer meshes the wave that the fingers drive lies up to 0.2 % lower',
 	'ln-line-beside-shield': 'Another finite-element solver on the same problem: comparison not finished. Also, on a finer mesh the three waves of the line are 0.5 to 0.6 % lower',
+	'rubber-letters-in-glass': 'Another finite-element solver on the same problem, with its material values set here for the comparison: comparison not finished. Also, the pressure in the rubber lies 1 % below the formula for a hole of fixed size',
+	'complex-potential-levels': 'Another finite-element solver on the same equation, with the condition at the bend set as there for the comparison: comparison not finished. Also, the levels 1, 3, 5, ... of the oscillator at N = 2, and at N = 3 an own matrix of oscillator functions, to 0.001 %',
 };

@@ -10,6 +10,8 @@ Seventeen new models: magnets and coils, two antenna and guide transitions, lith
 - New model: two lithium niobate blocks of slightly different size, wired side by side to one source.
 - The bender of lithium niobate on silicon now says that its silicon is a crystal with its cube axes along the beam; the numbers are unchanged.
 - New model: a transducer of six fingers on lithium niobate that feeds waves into a silicon plate, with its conductance from 1.5 to 2.2 GHz.
+- New model: six rubber letters in a glass plate that is warmed by 20 K, and the stress they put into the glass.
+- New model: the levels of a quantum particle in a complex potential, which stay real above a certain power and meet in pairs below it.
 - New physics: a free equation in the plane with complex coefficients, `-div(c grad u) + a u = E d u`, solved for its levels E.
 - New model: a light beam meets a black strip, and a bright line runs along the middle of its shadow.
 - New model: a line current in a medium whose refractive index depends on the direction, with waves squeezed on one side and stretched on the other.
