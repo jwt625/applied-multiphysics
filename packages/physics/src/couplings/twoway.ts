@@ -9,6 +9,7 @@
 // material without C uses its isotropic E, nu. Crystal orientation: settings.crystals (per material, the em-modes /
 // electrostatics form) or settings.euler (ZXZ, every material; advanced). Solvers: coupled/piezo.ts, coupled/fsi.ts.
 
+import { because } from '../common/missing.ts';
 import * as z from 'zod';
 import { resolveQuantity, vector, field, quantity, type Registration } from '@amp/spec';
 import type { CouplingNode, Mesh, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
@@ -195,13 +196,13 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
       const out: PiezoCellMaterial = { rho: typeof rec.rho === 'number' ? rec.rho : NaN };
       const R = rotOf(mt.id);
       if (inSolid) {
-        if ((eigen || driven) && !(out.rho > 0)) throw new Error(`piezoelectric: material '${mt.id}' has no density rho`);
+        if ((eigen || driven) && !(out.rho > 0)) throw new Error(`piezoelectric: material '${mt.id}' has no density rho${because(cE, mt.id, 'rho')}`);
         const Ct = stiffnessOf(spec, cE.materials, mt), none = Ct && unusedModuli(mt);
         if (none) said.push(none);
         let C: Mat;
         if (Ct) C = Ct;
         else if (typeof rec.E === 'number' && typeof rec.nu === 'number') C = isotropicStiffness(rec.E, rec.nu);
-        else throw new Error(`piezoelectric: material '${mt.id}' has neither a stiffness tensor C nor E, nu`);
+        else throw new Error(`piezoelectric: material '${mt.id}' has neither a stiffness tensor C nor E, nu${because(cE, mt.id, 'C', 'E', 'nu')}`);
         out.C = R ? rotateStiffness(C, R) : C;
         const et = materialTensor(spec, cE.materials, mt.id, 'e_piezo', PIEZO_COMPONENTS);
         if (et) { const e = piezoMatrix(et.sym, et.c); out.e = R ? rotatePiezo(e, R) : e; }
@@ -214,7 +215,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
         let er: Mat;
         if (pt) er = permittivityMatrix(pt.sym, pt.c);
         else if (typeof recV.eps_r === 'number') er = [[recV.eps_r, 0, 0], [0, recV.eps_r, 0], [0, 0, recV.eps_r]];
-        else throw new Error(`piezoelectric: material '${mt.id}' has no permittivity eps_r`);
+        else throw new Error(`piezoelectric: material '${mt.id}' has no permittivity eps_r${because(cV, mt.id, 'eps_r')}`);
         const eps = er.map((r) => r.map((v) => v * EPS0));
         out.eps = R ? rotate2(eps, R) : eps;
         if (driven) {

@@ -32,6 +32,9 @@
 //             graphics canvas is not blank (a line plot: a curve is drawn), headlines evaluated in the page (post/headline.ts), and the numeric
 //             references of the paired eval cases (scalar, eigen, result and probe extracts) compared with the
 //             browser solution when the case's spec names this sims file.
+//             Then every plot is opened in turn (e2e-plots.ts): one that reads the solved study and has an expression, a step or a
+//             curve that cannot be evaluated fails, the first plot (the picture on the card) and the others alike; what
+//             reads a study that was not solved may be empty; an item that the view does not draw is a warning.
 // Verdicts: fail = a hard check failed (load, errors, mesh, compute, canvas) or a gated reference is outside a tolerance
 // that is not `after: richardson` or `after: finest`, unless compared.json records this miss with the same value: a new
 // miss, a recorded one that moves and a recorded one that passes now all fail; warn = a gated reference outside such a tolerance (one browser
@@ -62,6 +65,7 @@ import { parseArgs, promisify } from 'node:util';
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { parseYaml, units } from '@amp/spec';
 import { inPart, parsePart, type Part } from './e2e-parts.ts';
+import { judgePlots, readPlots } from './e2e-plots.ts';
 import { comparedOf, judgeMiss, missesNotSeen, shownRow } from '../src/lib/library/compared.ts';
 import { collect, gradesOfCompared, levelMoved, pct } from '../src/lib/library/grades.ts';
 import { selectEigen } from '../../../packages/eval/src/metrics.ts';
@@ -1537,6 +1541,10 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 			}
 			fails.push(...missesNotSeen(id, refs.filter((r) => 'value' in r)));
 			if (misses.length) { info.recordedMisses = misses; say(`sim ${id}: recorded miss, not a failure: ${misses.join('; ')}`); }
+			// every plot of the model, opened in turn (e2e-plots.ts)
+			const plots = await readPlots(page, 20000 * TS), pj = judgePlots(plots);
+			info.plots = { evaluated: pj.checked, ofOtherStudies: pj.other, faults: pj.bad };
+			fails.push(...pj.fails); warns.push(...pj.warns);
 		} catch (err) {
 			fails.push(sampler.over !== null ? `page process ${Math.round(sampler.over)} MB over the ${RSS_LIMIT} MB limit` : (err as Error).message.split('\n')[0]!);
 		}
