@@ -886,6 +886,21 @@
    "solveMs": 520,
    "plot": "amplitude_map"
   },
+  "fan-probe-guide-to-chip-line": {
+   "hash": "b13ad7812da24ebd615428f5eebe20bd004f8172c102b47a96270ea072ba9d67",
+   "materials": "",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "fan-probe-guide-to-chip-line-geom.webp",
+    "mesh": "fan-probe-guide-to-chip-line-mesh.webp",
+    "result": "fan-probe-guide-to-chip-line-result.webp"
+   },
+   "status": "solved",
+   "cells": 21666,
+   "solveMs": 7498,
+   "plot": "field"
+  },
   "fibre-vibration-weight": {
    "hash": "1f18d7e97f6cd9ffbbee9e75ecd187ffcb822ce5991984fdab1a4910336b8951",
    "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
@@ -1599,6 +1614,21 @@
    "solveMs": 4859,
    "plot": "E_map"
   },
+  "ln-ridges-across-gap": {
+   "hash": "a23643bbb35599cb82e1826672f59cb57850c6836d9d27f6ab94d164be2a858e",
+   "materials": "75f03b176bfcb5bb8ab5f2e50796f4f35bab58bd4a91fc3432ac40b9bfc17a1b",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-ridges-across-gap-geom.webp",
+    "mesh": "ln-ridges-across-gap-mesh.webp",
+    "result": "ln-ridges-across-gap-result.webp"
+   },
+   "status": "solved",
+   "cells": 10563,
+   "solveMs": 1975,
+   "plot": "first"
+  },
   "ln-shield-cell-1d": {
    "hash": "e6a6f5c82126e40f8c220f73d02592534ff6fc31c7fea4b477970d81cdd6e792",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -1875,7 +1905,7 @@
   "microwave-oven-box": {
    "hash": "19d8e755c9703c1e54e3d69189a363a4b57ae2069e14fc31adfe6dce6d1e05b3",
    "materials": "",
-   "engine": "f96ed3314d44",
+   "engine": "4d8d4274c332",
    "date": "2026-12-28",
    "files": {
     "geom": "microwave-oven-box-geom.webp",
@@ -1884,7 +1914,7 @@
    },
    "status": "solved",
    "cells": 1152,
-   "solveMs": 8769,
+   "solveMs": 8568,
    "plot": "high"
   },
   "mmi-1x2-splitter": {
@@ -2977,6 +3007,21 @@
    "cells": 112,
    "solveMs": 330,
    "plot": "shape"
+  },
+  "silicon-coated-glass-rod": {
+   "hash": "e1c2fdd4e415baae59719b217ceb24e858a7a43d1d74a6e15f7f6388c27f2db8",
+   "materials": "3659dbd0d7ce234ec76c3fdd91f7cd18094d836ccf8c9d757a058ac564c88409",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-coated-glass-rod-geom.webp",
+    "mesh": "silicon-coated-glass-rod-mesh.webp",
+    "result": "silicon-coated-glass-rod-result.webp"
+   },
+   "status": "solved",
+   "cells": 14996,
+   "solveMs": 2243,
+   "plot": "twice"
   },
   "silicon-comb-pull": {
    "hash": "9a232ff6f5f9ebd35a4f87b28ef701d42839f65dc927f4aeaafe9301466c75ce",

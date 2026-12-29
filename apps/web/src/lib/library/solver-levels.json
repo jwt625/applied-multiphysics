@@ -1682,5 +1682,474 @@
 				"cause": "The open wall of the other calculation stands too close to the end: a separate calculation with such a wall gives nearly its value"
 			}
 		]
+	},
+	"tethered-silicon-guide-cell": {
+		"date": "2026-12-28",
+		"setup": "Compared with the permittivity of silicon of the other calculation; the model takes it from the materials table",
+		"metrics": [
+			{
+				"name": "Frequencies of the three guided waves",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 3
+				}
+			},
+			{
+				"name": "Share of the electric energy in the silicon",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 3
+				}
+			}
+		]
+	},
+	"silicon-guide-between-metal-guides": {
+		"date": "2026-12-28",
+		"setup": "Compared with the permittivity of silicon of the other calculation; the model takes it from the materials table",
+		"metrics": [
+			{
+				"name": "Transmitted power",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 1,
+					"l2": 5,
+					"l1": 6
+				}
+			},
+			{
+				"name": "Reflected power",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"off": 3
+				},
+				"cause": "The distance of the open walls explains a part, tested with our model; the rest is not known"
+			},
+			{
+				"name": "Reflected power, where it is below a hundredth of the incident",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l1": 1,
+					"off": 8
+				},
+				"info": true,
+				"cause": "The distance of the open walls explains a part, tested with our model; the rest is not known"
+			},
+			{
+				"name": "Phase of the transmitted wave, as a share of a turn, lower half of the band",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 1,
+					"l1": 7
+				}
+			}
+		]
+	},
+	"coupled-coplanar-resonator-filter": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Middle of the band",
+				"level": "l1"
+			},
+			{
+				"name": "Width of the band",
+				"level": "l1"
+			},
+			{
+				"name": "Transmitted power far below the band",
+				"level": "off",
+				"cause": "The cells at the gaps: with finer ones in our model this power falls past the value of the other calculation"
+			},
+			{
+				"name": "Transmitted power far above the band",
+				"level": "off",
+				"cause": "The cells at the gaps: with finer ones in our model this power falls past the value of the other calculation"
+			}
+		],
+		"left_out": [
+			"Reflected power in the band: it still changes with the cells"
+		]
+	},
+	"probe-pads-on-silicon": {
+		"date": "2026-12-28",
+		"setup": "Compared with the permittivity of silicon of the other calculation; the model takes it from the materials table",
+		"metrics": [
+			{
+				"name": "Capacitance between the pads",
+				"level": "l1"
+			}
+		]
+	},
+	"pads-above-silicon-chip": {
+		"date": "2026-12-28",
+		"setup": "Compared with the permittivity of silicon of the other calculation; the model takes it from the materials table",
+		"metrics": [
+			{
+				"name": "Capacitance between the pads",
+				"level": "l1"
+			}
+		]
+	},
+	"coax-pin-before-pads": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Capacitance of the pin against the distance",
+				"level": "l1",
+				"of": "points",
+				"points": {
+					"l3": 1,
+					"l2": 1,
+					"l1": 2
+				}
+			},
+			{
+				"name": "Capacitance at the smallest over that at the largest distance",
+				"level": "l1"
+			}
+		]
+	},
+	"silicon-comb-pull": {
+		"date": "2026-12-28",
+		"setup": "Compared with the permittivity of silicon of the other calculation, which takes the aluminium as a solid with a very high permittivity; the model takes it as a perfect metal",
+		"metrics": [
+			{
+				"name": "Capacitance",
+				"level": "l1"
+			},
+			{
+				"name": "Pull between the fingers, silicon and aluminium",
+				"level": "l2"
+			},
+			{
+				"name": "Pull along the normal of the chip",
+				"level": "l1"
+			},
+			{
+				"name": "Pull on the aluminium alone, with finer cells at its edges than the model has",
+				"level": "off",
+				"cause": "Cells and way of reading the force: it sits at the sharp edges of the metal, and with cells as coarse as those of the other calculation our solver comes close to its value"
+			},
+			{
+				"name": "Pull on the aluminium alone, cells of the model",
+				"level": "l1",
+				"info": true
+			}
+		]
+	},
+	"two-disc-magnets": {
+		"date": "2026-12-28",
+		"setup": "Compared with the magnets of the other calculation and its outer wall close by; the model has other magnets and more space",
+		"metrics": [
+			{
+				"name": "Field halfway between the magnets",
+				"level": "l3"
+			},
+			{
+				"name": "Field at the face of a magnet",
+				"level": "l2"
+			},
+			{
+				"name": "Field in the centre of a magnet",
+				"level": "l3"
+			}
+		],
+		"left_out": [
+			"Force: checked against closed forms only"
+		]
+	},
+	"magnetic-hose": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Field at the near end of the tubes",
+				"level": "l2"
+			},
+			{
+				"name": "Field at the far end of the tubes",
+				"level": "l2"
+			},
+			{
+				"name": "Far end over near end",
+				"level": "l2"
+			}
+		]
+	},
+	"shield-can-three-rings": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Field in the middle of the can",
+				"level": "l2"
+			},
+			{
+				"name": "Field at the open end",
+				"level": "l2"
+			}
+		]
+	},
+	"coil-pair-permeable-disc": {
+		"date": "2026-12-28",
+		"setup": "Compared with a disc that has the permeability of air, a state that the other calculation holds; the model opens with a highly permeable one",
+		"metrics": [
+			{
+				"name": "Self inductance of a coil",
+				"level": "l3"
+			},
+			{
+				"name": "Mutual inductance",
+				"level": "l3"
+			}
+		]
+	},
+	"loop-beside-line": {
+		"date": "2026-12-28",
+		"setup": "Compared inside the smaller space of the other calculation, taken into account with a closed formula, and without the free part of its potential, which a line with open ends picks up",
+		"metrics": [
+			{
+				"name": "Mutual inductance against the radius of the loop",
+				"level": "l2",
+				"of": "points",
+				"points": {
+					"l3": 4,
+					"l2": 7
+				}
+			}
+		]
+	},
+	"ln-cantilever-metal-films": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l3"
+			},
+			{
+				"name": "Other frequencies in rising order",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 6,
+					"l2": 6,
+					"l1": 7
+				}
+			}
+		],
+		"left_out": [
+			"Motion under a voltage: the other calculation holds the free vibrations only"
+		]
+	},
+	"ln-silicon-bender": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table",
+		"metrics": [
+			{
+				"name": "Motion of the free end at low frequency",
+				"level": "l2"
+			},
+			{
+				"name": "Four lowest frequencies",
+				"level": "l3",
+				"of": "frequencies",
+				"points": {
+					"l3": 4
+				}
+			},
+			{
+				"name": "Charge per volt at low frequency",
+				"level": "l3"
+			}
+		]
+	},
+	"tapered-slot-antenna": {
+		"date": "2026-12-28",
+		"setup": "Compared with the board, the curve and the open space of the other calculation; the model has its own",
+		"metrics": [
+			{
+				"name": "Reflected power, where it is at least a tenth of the incident",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l1": 1,
+					"off": 1
+				},
+				"cause": "Not separated: cells in the air, open space and cells at the metal each change our value as much as the difference"
+			},
+			{
+				"name": "Reflected power, where it is less",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l1": 2,
+					"off": 6
+				},
+				"info": true,
+				"cause": "Not separated: cells in the air, open space and cells at the metal each change our value as much as the difference"
+			},
+			{
+				"name": "Largest gain, as power",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 3,
+					"l1": 7
+				}
+			},
+			{
+				"name": "Field across the opening on a line, root mean square",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"off": 2
+				},
+				"cause": "The line passes close to the metal corners, where the field is steep and the other calculation is itself not symmetrical; the rest is a small lead in phase"
+			},
+			{
+				"name": "Size of the field in front of the opening",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 1,
+					"l1": 1
+				}
+			}
+		],
+		"left_out": [
+			"Pictures of the field: not compared"
+		]
+	},
+	"ladder-line-resistance": {
+		"date": "2026-12-28",
+		"setup": "Compared with lines as thin as in the other calculation, the first point of the sweep; the model opens with wider ones",
+		"metrics": [
+			{
+				"name": "Resistance",
+				"level": "l3"
+			},
+			{
+				"name": "Potential along the line, largest difference over the whole voltage",
+				"level": "l3"
+			}
+		]
+	},
+	"silicon-plate-waves": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of silicon of the other calculation; the model takes them from the materials table",
+		"metrics": [
+			{
+				"name": "Six lowest frequencies at the edge of the zone",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l3": 4,
+					"l2": 2
+				}
+			},
+			{
+				"name": "Next four frequencies, waves at an angle",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l2": 4
+				}
+			}
+		]
+	},
+	"channel-guided-sound": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of silicon of the other calculation; the model takes them from the materials table",
+		"metrics": [
+			{
+				"name": "Frequencies of the seven guided waves",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l2": 7
+				}
+			},
+			{
+				"name": "Frequencies of three waves that fill the silicon",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 3
+				}
+			}
+		]
+	},
+	"silicon-wavy-beam-light-and-motion": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of silicon of the other calculation, and for the vibrations with its smaller beam; its light belongs to the sizes of the model",
+		"metrics": [
+			{
+				"name": "Seven lowest frequencies of the vibrations",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l2": 7
+				}
+			},
+			{
+				"name": "Frequencies of the two light waves",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 2
+				}
+			},
+			{
+				"name": "Distance between the two light waves",
+				"level": "l2"
+			}
+		]
+	},
+	"two-coupled-resonators": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Two resonance frequencies",
+				"level": "l3",
+				"of": "resonances",
+				"points": {
+					"l3": 2
+				}
+			},
+			{
+				"name": "Voltage of both sides at two frequencies",
+				"level": "l3",
+				"of": "points",
+				"points": {
+					"l3": 4
+				}
+			}
+		]
+	},
+	"line-between-capacitors": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Lowest resonance frequency",
+				"level": "l3"
+			},
+			{
+				"name": "Width of this resonance",
+				"level": "l3"
+			},
+			{
+				"name": "Voltage at the load in this resonance",
+				"level": "l3"
+			},
+			{
+				"name": "Voltage at the load away from the resonances",
+				"level": "l3"
+			}
+		]
 	}
 }

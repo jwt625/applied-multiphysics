@@ -3,6 +3,7 @@
 // graphics canvas redrawn at that frame, the overlay (axes, outlines, labels) with its styles, and the colour bar. The
 // encoder runs in a worker (gif.worker.ts).
 import { alpha, token } from '../ui/palette.ts';
+import { watchCode } from '../shell/code-gone';
 import { paintGraphics } from './capture';
 import type { FromGif, ToGif } from './gif.worker';
 
@@ -44,7 +45,7 @@ export class GifRecorder {
 		this.k = b.width < 600 ? 2 : 1;
 		this.cv.width = Math.round(b.width * this.k); this.cv.height = Math.round((b.height - top) * this.k);
 		this.g = this.cv.getContext('2d', { willReadFrequently: true })!;
-		this.worker = new Worker(new URL('./gif.worker.ts', import.meta.url), { type: 'module', name: 'amp-gif' });
+		this.worker = watchCode(new Worker(new URL('./gif.worker.ts', import.meta.url), { type: 'module', name: 'amp-gif' }));
 		this.worker.onerror = (e) => { this.failed = e.message || 'the encoder did not start'; };
 	}
 

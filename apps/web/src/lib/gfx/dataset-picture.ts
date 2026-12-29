@@ -86,6 +86,8 @@ export interface Picture {
 	/** displayed values per point: scale a, offset b on SI */
 	values: Float32Array;
 	a: number; normalized: boolean;
+	/** scaled by the largest value of the solved part, not of the dataset */
+	whole: boolean;
 	wave: { re: Float32Array; im: Float32Array | null; nc: number } | null;
 	/** displacement per point, m: 3 (3D) or 2 (in the picture) components */
 	disp: Float32Array | null; dispIm: Float32Array | null;
@@ -157,17 +159,18 @@ export function linesWithout<T extends Float64Array | Int32Array>(L: T, n: numbe
 	return off?.size ? (L.filter((_, i) => !off.has(of[Math.floor(i / n)]!)) as T) : L;
 }
 
-/** The answer of the adapter as something to draw. `eigen`: a mode, drawn with its largest value at 1; `peak`: the largest value beside it (slices). */
-export function pictureOf(v: DatasetValues, ask: PictureAsk, o: { label: string; expr: string; eigen: boolean; axisym: boolean; peak?: number }): Picture | { error: string } {
+/** The answer of the adapter as something to draw. `eigen`: a mode, drawn with its largest value at 1; `peak`: the largest value beside it (slices); `top`: the
+ *  largest value of the solved part, which then is 1, as in the picture of that part. */
+export function pictureOf(v: DatasetValues, ask: PictureAsk, o: { label: string; expr: string; eigen: boolean; axisym: boolean; peak?: number; top?: number }): Picture | { error: string } {
 	if (v.error || !v.values) return { error: v.error ?? 'no values' };
 	if (!v.picture && !v.body) return { error: `dataset ${v.id} is not a surface` };
 	const n = v.values.length, notes: string[] = [...(v.notes ?? [])], extra = (v.more ?? []).map((x) => { if ('error' in x) { notes.push(x.error); return null; } return x.values; });
-	const mx = Math.max(topOf(v.values), o.peak ?? 0), normalized = o.eigen && mx > 0, a = normalized ? 1 / mx : 1, values = Float32Array.from(v.values, (x) => a * x);
+	const whole = o.eigen && (o.top ?? 0) > 0, mx = whole ? o.top! : Math.max(topOf(v.values), o.peak ?? 0), normalized = o.eigen && mx > 0, a = normalized ? 1 / mx : 1, values = Float32Array.from(v.values, (x) => a * x);
 	const np = ask.wave?.parts.length ?? 0, W = extra.slice(0, np), WI = ask.waveIm ? extra.slice(np, 2 * np) : [], U = extra.slice(np * (ask.waveIm ? 2 : 1)), at = ask.wave && np && W.every((x) => x) && (!ask.waveIm || WI.every((x) => x));
 	const sc = a * (v.factor ?? 1);
 	const wave = at ? { re: interleave(W, sc)!, im: ask.waveIm ? interleave(WI, sc) : null, nc: np } : null;
 	const C = ask.comps, vec = (from: number): Float64Array[] | null => { const L = U.slice(from, from + C); return ask.move && L.length === C && L.every((x) => x) ? (L as Float64Array[]) : null; }, re = vec(0), im = ask.moveIm ? vec(C) : null;
-	const out: Picture = { id: v.id, label: o.label, expr: o.expr, unit: normalized ? '' : v.unit, step: v.step, ask, values, a, normalized, wave, disp: null, dispIm: null, flat: null, body: null, turn: v.turn ?? 0, notes };
+	const out: Picture = { id: v.id, label: o.label, expr: o.expr, unit: normalized ? '' : v.unit, step: v.step, ask, values, a, normalized, whole, wave, disp: null, dispIm: null, flat: null, body: null, turn: v.turn ?? 0, notes };
 	if (v.body) {
 		const b = boxOf(v.points, 3), c0 = [0, 1, 2].map((q) => (b.lo[q]! + b.hi[q]!) / 2) as [number, number, number];
 		out.body = { pos: Float32Array.from(v.points, (x, i) => x - c0[i % 3]!), nrm: v.body.normal, edges: v.body.edges, c0, half: [0, 1, 2].map((q) => (b.hi[q]! - b.lo[q]!) / 2) as [number, number, number] };
