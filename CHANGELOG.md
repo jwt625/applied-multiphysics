@@ -18,6 +18,7 @@ Seventeen new models: magnets and coils, two antenna and guide transitions, lith
 - New model: a sound source in air whose density and speed of sound fall with height, for five strengths of the gradient.
 - Lines that a plot hides are now also hidden in pictures of mirrored results.
 ## 0.2.22 - 2026-12-28
+- A layer stack can be bent to an arc (`bend` of the extrude feature): a strip drawn flat becomes a piece of a ring, with the width drawn along the arc.
 - New model: a cable between two very small capacitors, with its first four resonances and a peak only 73 Hz wide.
 - New model: two resonators joined by a capacitor, which ring at two frequencies instead of one.
 - New model: a tapered slot antenna on a circuit board, 2 to 6.5 GHz: reflection over frequency, the field in the plane of the copper at one moment of the period, and the gain over all directions.

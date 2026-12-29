@@ -11,6 +11,8 @@ export interface EntityTable { domains: EntityRef[]; boundaries: EntityRef[]; ed
 export interface Mesh {
   /** direction of a layer stack that does not run along z (0: x, 1: y); absent = z or no stack */
   stackAxis?: 0 | 1;
+  /** layer stack bent to an arc: its levels are not planes */
+  bent?: true;
   dim: 1 | 2 | 3;
   /** 2D meridional (r, z) mesh. */
   axisym?: boolean;

@@ -18,6 +18,7 @@ import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, tetMinDihedralDeg } from './quality.ts';
 import type { Projector } from './refine.ts';
 import { cut, Warp } from './levelmap.ts';
+import { bendNodes } from './bend.ts';
 
 export interface StackMeshOptions {
   mesh2d?: MeshOptions2D;
@@ -441,6 +442,11 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
     }
   }
   const straight = order === 2 && (shift || (warp && curlsOver(coords, C))) ? straighten(coords, C) : null;
+  if (st.bend) {
+    if (o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a bent stack (extrude bend) and periodic sides cannot be combined`);
+    bendNodes({ id: st.id, bend: st.bend }, coords);
+    if (order === 2 && curlsOver(coords, C)) throw new Error(`mesh: stack ${st.id}: bend: cells are too long for a radius of ${Number((Math.abs(st.bend.radius) * 1e3).toPrecision(6))} mm and turn over; use a smaller mesh size`);
+  }
   // a stack along x or y: the finished body is turned, which moves no cell against another
   const nodes = Float64Array.from(coords), ax = axesOf(st);
   if (st.axis) for (let i = 0; i < coords.length; i++) nodes[i - (i % 3) + ax[i % 3]!] = coords[i]!;
@@ -462,6 +468,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
     });
   }
   if (st.axis) mesh.stackAxis = ax[2] as 0 | 1;
+  if (st.bend) mesh.bent = true;
   mesh.quality = stackQuality(mesh);
   const md = mesh.quality.minDihedralDeg;
   const flat = md !== undefined && md < FLAT_TET_DEG ? flatLayerWarnings(st, mesh) : [];
@@ -474,7 +481,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   };
   // projector for nested refinement: nodes on a curved wall onto its exact 2D curve (z kept)
   const pq: [number, number] = [0, 0];
-  if (!warp) projectors.set(mesh, (b, p) => {
+  if (!warp && !st.bend) projectors.set(mesh, (b, p) => {
     const cs = sideCurves.get(b);
     if (!cs?.length) return;
     pq[0] = p[ax[0]]!; pq[1] = p[ax[1]]!;
