@@ -60,10 +60,13 @@ export async function solveElasticAbsorbed(ctx: RunContext, p: ElasticProblem, p
   return withNotes(await solvePiezoWaves({ ...asPiezo(ctx, p, periodic), ...(fluid ? { fluid, tags: { u: ctx.physicsId, V: ctx.physicsId } } : {}), floating: [], study: { kind: 'eigen', ...eigenStudy(ctx) } }) as Solution, p.notes ?? []);
 }
 
+/** settings.stress of the solid: all components unless it says otherwise */
+const keptStress = (ctx: RunContext): boolean | string[] => (ctx.spec.physics?.find((x) => x.id === ctx.physicsId)?.settings as { stress?: boolean | string[] } | undefined)?.stress ?? true;
+
 export async function solveElasticDriven(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPeriodic[], fluid?: DrivenFluid): Promise<Solution> {
   const freqs = ((ctx.study.settings as { values?: unknown[] } | undefined)?.values ?? []).map((v, i) => q(ctx.spec, v, `${ctx.study.id}.values[${i}]`));
   const sol = await solvePiezoDriven({
-    ...asPiezo(ctx, p, periodic), ports: solidPortsOf(ctx.spec, ctx.physicsId), terminals: [], freqs, stress: true, progress: (...a) => ctx.progress?.(...a), ...(p.tension ? { tension: p.tension } : {}), ...(fluid ? { fluid, tags: { u: ctx.physicsId, V: ctx.physicsId } } : {}),
+    ...asPiezo(ctx, p, periodic), ports: solidPortsOf(ctx.spec, ctx.physicsId), terminals: [], freqs, stress: keptStress(ctx), progress: (...a) => ctx.progress?.(...a), ...(p.tension ? { tension: p.tension } : {}), ...(fluid ? { fluid, tags: { u: ctx.physicsId, V: ctx.physicsId } } : {}),
   });
   return withNotes(sol as Solution, p.notes ?? []);
 }

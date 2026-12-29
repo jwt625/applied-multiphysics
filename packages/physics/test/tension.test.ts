@@ -73,3 +73,13 @@ test('refusals: other studies, two tensions on a face, a stretched face in an ab
   await assert.rejects(run(spec({ type: 'eigen', settings: { nModes: 2 } })), /an eigen study would ignore it/);
   await assert.rejects(run(spec(null, [{ id: 'twice', type: 'tension', select: ['bnd:f.top'], settings: { T: '5 N/m' } }])), /'twice' and 'skin' put a tension on the same face/);
 });
+
+test('settings.stress of a driven solid: none, a choice, or all', async () => {
+  const names = async (stress?: unknown): Promise<string[]> => {
+    const s: any = base(2, [{ id: 'f', type: 'rect', settings: { size: ['20 mm', '0.1 mm'], center: ['0 mm', '0 mm'] } }], [{ id: 'ends', type: 'fixed', select: ['bnd:f.left', 'bnd:f.right'] }, { id: 'push', type: 'pressure', select: ['bnd:f.bottom'], settings: { p: '1 Pa' } }], [800], '1 mm'); if (stress !== undefined) s.physics[0].settings.stress = stress;
+    return (await run(s)).fields.map((f: any) => f.name).filter((n: string) => /^s[xyz]{2}_re$/.test(n)).sort();
+  };
+  assert.deepEqual(await names(false), []);
+  assert.deepEqual(await names(['sxx']), ['sxx_re']);
+  assert.ok((await names()).length > 2);
+});

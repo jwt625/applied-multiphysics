@@ -6,6 +6,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - Solids driven at given frequencies: a surface can be under tension (`tension`), as in a stretched film or a drum skin, alone or with air on both sides.
+- Solids driven at given frequencies: `stress` in the settings of the solid says which stress fields are kept; without them a sweep of 30 frequencies in 3D needs far less memory.
 
 ## 0.2.23 - 2026-12-28
 
