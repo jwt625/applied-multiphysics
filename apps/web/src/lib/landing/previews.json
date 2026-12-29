@@ -492,6 +492,21 @@
    "solveMs": 1229,
    "plot": "current"
   },
+  "coil-pair-permeable-disc": {
+   "hash": "7e281f1595e8002ad740f407b99d9a095639630f6c7854a908a5120bde657329",
+   "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coil-pair-permeable-disc-geom.webp",
+    "mesh": "coil-pair-permeable-disc-mesh.webp",
+    "result": "coil-pair-permeable-disc-result.webp"
+   },
+   "status": "solved",
+   "cells": 35571,
+   "solveMs": 591,
+   "plot": "map"
+  },
   "coplanar-line-two-ports": {
    "hash": "fed5e1db20020bbf6e4fe8f0d9d7321735075621821471e13f19300dad08838a",
    "materials": "",
@@ -1569,6 +1584,22 @@
    "solveMs": 2794,
    "plot": "tilt_height"
   },
+  "loop-beside-line": {
+   "hash": "20ecadb42a4f1b2bbaed04eb9099da52e93682cdd37065268afbdb5e3fbd8e07",
+   "materials": "",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "loop-beside-line-geom.webp",
+    "mesh": "loop-beside-line-mesh.webp",
+    "result": "loop-beside-line-result.webp"
+   },
+   "status": "solved",
+   "cells": 9602,
+   "solveMs": 1373,
+   "plot": "M_plot",
+   "line": true
+  },
   "loop-gap-resonator": {
    "hash": "b968beac12d9247650da6e10446ac6ab57d1b1b57f0cbba46cfe81d6341c9e42",
    "materials": "",
@@ -1599,6 +1630,21 @@
    "solveMs": 1337,
    "plot": "output",
    "line": true
+  },
+  "magnetic-hose": {
+   "hash": "8ad6e8f7e143372eb9acb8b590d0c2a66d4a072cd9dea9a712010b44dbb10d60",
+   "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "magnetic-hose-geom.webp",
+    "mesh": "magnetic-hose-mesh.webp",
+    "result": "magnetic-hose-result.webp"
+   },
+   "status": "solved",
+   "cells": 23632,
+   "solveMs": 1077,
+   "plot": "map"
   },
   "meep-ring": {
    "hash": "2125d822d9aab8bbde7b6d86329a180cb6dfae59cffc9a1165c5c6e0b3a65eaf",
@@ -2491,6 +2537,21 @@
    "solveMs": 385,
    "plot": "T_line",
    "line": true
+  },
+  "shield-can-three-rings": {
+   "hash": "6204d27b5623768f684d0f06f3034caebff393b326b1ac6c168a3eae7d0c544c",
+   "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "shield-can-three-rings-geom.webp",
+    "mesh": "shield-can-three-rings-mesh.webp",
+    "result": "shield-can-three-rings-result.webp"
+   },
+   "status": "solved",
+   "cells": 17582,
+   "solveMs": 943,
+   "plot": "map"
   },
   "si-dc-supermodes": {
    "hash": "c5bb72e618593b7c5f07808ac41158b7df2dd4c1427712e05a2823e7263bcd3f",
@@ -3512,6 +3573,21 @@
    "cells": 400,
    "solveMs": 277,
    "plot": "stress_map"
+  },
+  "two-disc-magnets": {
+   "hash": "6a9bef9330c69a73300c1d8c4244b5361d6df10b5c17c1843367ea49e4fae20c",
+   "materials": "07bd2ee3c9891efc4c09f82bdb19fa9f50bdf4abf74a04c15e6adac762402a57",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "two-disc-magnets-geom.webp",
+    "mesh": "two-disc-magnets-mesh.webp",
+    "result": "two-disc-magnets-result.webp"
+   },
+   "status": "solved",
+   "cells": 24522,
+   "solveMs": 1068,
+   "plot": "map"
   },
   "two-pads-in-cavity": {
    "hash": "a8cf18a48093b8bf8ee9338927f633457c0f4fb84e29b012b722b69ec13af782",
