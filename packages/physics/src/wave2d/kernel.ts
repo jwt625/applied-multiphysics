@@ -14,7 +14,7 @@ import { makeFactor, type FactorKind } from '@amp/core/la/ldlt-select';
 import type { SymbolicAnalysis } from '@amp/core/la/types';
 import { NPC, nCells, nNodes, nFacets } from '../common/mesh.ts';
 import { defaultRule, facetJac, gatherX, physGrad, shapeTable, type ShapeTable } from '../common/lagrange.ts';
-import { stretch, type PmlModel } from './pml.ts';
+import { stretch, stretchRing, type PmlModel } from './pml.ts';
 import { symGenEig, cplxGenEig } from './dense.ts';
 import { BlochReduction, type PeriodicMap, type V2 } from './bloch.ts';
 import { EnvelopeLU } from './lu.ts';
@@ -28,13 +28,19 @@ export interface Coeffs {
   aRe: Float64Array; aIm: Float64Array; mRe: Float64Array; mIm: Float64Array;
   /** real wavenumber per cell (1/m) for the PML strength */
   kPml: Float64Array;
+  /** media that follow a formula (graded.ts): the flagged cells take a and m at the point; the arrays above hold the cell centre */
+  point?: { cell: Uint8Array; at: (cell: number, x: number, y: number) => { a: Cx; m: Cx } };
 }
+
+/** a and m of a cell at a point. */
+export const coeffAt = (C: Coeffs, c: number, x: number, y: number): { a: Cx; m: Cx } =>
+  (C.point?.cell[c] ? C.point.at(c, x, y) : { a: [C.aRe[c]!, C.aIm[c]!], m: [C.mRe[c]!, C.mIm[c]!] });
 
 export type FacetBc =
   /** u = value (default 0); `wall`: a physical boundary (total-field condition under a plane wave) */
   | { kind: 'dirichlet'; id: string; facets: number[]; value?: (x: number, y: number) => Cx; wall: boolean }
-  /** -a dn u = c u  ->  + c int u v ds (c per adjacent cell and position) */
-  | { kind: 'robin'; id: string; facets: number[]; coef: (cell: number, x: number, y: number) => Cx; wall: boolean }
+  /** -a dn u = c u - g  ->  + c int u v ds, RHS + int g v ds (per adjacent cell and position; (nx, ny) = outward normal) */
+  | { kind: 'robin'; id: string; facets: number[]; coef: (cell: number, x: number, y: number) => Cx; wall: boolean; g?: (cell: number, x: number, y: number, nx: number, ny: number) => Cx }
   /** natural (a dn u = 0) physical wall: listed so that a plane wave sees it */
   | { kind: 'wall'; id: string; facets: number[] }
   /** inward flux a dn u = g (dn outward): RHS + int g v ds */
@@ -51,6 +57,8 @@ export interface FreqInput {
   bcs: FacetBc[];
   ports: PortDef[];
   planeWave?: PlaneWave;
+  /** sources at points: + value v(point), N = shape functions of the cell there */
+  points?: Array<{ cell: number; N: Float64Array; value: Cx }>;
   /** power constant C of P = Re(beta) |b|^2 / (2 omega C): mu0 (TM), eps0 (TE), 1 (acoustics) */
   powerC: number;
   /** periodic cells (DevLog-050): Bloch wave vector k = kRe + j kIm (1/m); u(x + a) = u(x) exp(-j k.a) */
@@ -238,7 +246,7 @@ export class Wave2DSolver {
     const bRe = new Float64Array(nn), bIm = new Float64Array(nn);
     const X = new Float64Array(2 * k), G = new Float64Array(2 * k);
     const KeR = new Float64Array(k * k), KeI = new Float64Array(k * k), FeR = new Float64Array(k), FeI = new Float64Array(k);
-    const s = new Float64Array(4);
+    const s = new Float64Array(6);
     const { coeffs: C, planeWave: pw } = fi;
     const kb: Cx | null = pw ? csqrtOut(cdiv(pw.mB, pw.aB)) : null;   // k_b: Re > 0, Im <= 0 for a passive background
     const dx = pw ? Math.cos(pw.dir) : 0, dy = pw ? Math.sin(pw.dir) : 0;
@@ -255,11 +263,11 @@ export class Wave2DSolver {
       if (!this.active[c]) continue;
       gatherX(mesh.nodes, 2, mesh.cells.conn, c, k, X);
       KeR.fill(0); KeI.fill(0); FeR.fill(0); FeI.fill(0);
-      const aR = C.aRe[c]!, aI = C.aIm[c]!, mR = C.mRe[c]!, mI = C.mIm[c]!;
-      const isPml = !!this.pml?.cell[c];
-      const src = differs(c);
+      let aR = C.aRe[c]!, aI = C.aIm[c]!, mR = C.mRe[c]!, mI = C.mIm[c]!;
+      const isPml = !!this.pml?.cell[c], byPoint = !!C.point?.cell[c];
+      const src = pw && (byPoint || differs(c));
       if (src && isPml) throw new Error(`plane wave: PML cell ${c} has a material other than the background; PML domains must hold the background medium`);
-      const daR = src ? aR - pw!.aB[0] : 0, daI = src ? aI - pw!.aB[1] : 0, dmR = src ? mR - pw!.mB[0] : 0, dmI = src ? mI - pw!.mB[1] : 0;
+      let daR = src ? aR - pw!.aB[0] : 0, daI = src ? aI - pw!.aB[1] : 0, dmR = src ? mR - pw!.mB[0] : 0, dmI = src ? mI - pw!.mB[1] : 0;
       for (let q = 0; q < tab.rule.n; q++) {
         const det = physGrad(tab, q, X, 2, G);
         const w = det * tab.rule.wts[q]!;
@@ -267,9 +275,23 @@ export class Wave2DSolver {
         let xr = 0, yr = 0;
         for (let a = 0; a < k; a++) { xr += Nq[a]! * X[2 * a]!; yr += Nq[a]! * X[2 * a + 1]!; }
         P[0] = xr; P[1] = yr;
-        // coefficients at q: axx = a sy/sx, ayy = a sx/sy, mm = m sx sy
-        let axxR = aR, axxI = aI, ayyR = aR, ayyI = aI, mmR = mR, mmI = mI;
-        if (isPml) {
+        if (byPoint) {
+          const v = C.point!.at(c, xr, yr);
+          [aR, aI] = v.a; [mR, mI] = v.m;
+          if (src) { daR = aR - pw!.aB[0]; daI = aI - pw!.aB[1]; dmR = mR - pw!.mB[0]; dmI = mI - pw!.mB[1]; }
+        }
+        // coefficients at q: axx = a sy/sx, ayy = a sx/sy, mm = m sx sy; a ring also has axy (below)
+        let axxR = aR, axxI = aI, ayyR = aR, ayyI = aI, mmR = mR, mmI = mI, axyR = 0, axyI = 0;
+        if (isPml && this.pml!.ring) {
+          // a (s_phi / s_r) along the radius, a (s_r / s_phi) around it, m s_r s_phi
+          stretchRing(this.pml!, c, xr, yr, C.kPml[c]!, s);
+          const sr: Cx = [s[0]!, s[1]!], sp: Cx = [s[2]!, s[3]!], cx = s[4]!, cy = s[5]!;
+          const al = cmul([aR, aI], cdiv(sp, sr)), ac = cmul([aR, aI], cdiv(sr, sp));
+          axxR = al[0] * cx * cx + ac[0] * cy * cy; axxI = al[1] * cx * cx + ac[1] * cy * cy;
+          ayyR = al[0] * cy * cy + ac[0] * cx * cx; ayyI = al[1] * cy * cy + ac[1] * cx * cx;
+          axyR = (al[0] - ac[0]) * cx * cy; axyI = (al[1] - ac[1]) * cx * cy;
+          [mmR, mmI] = cmul([mR, mI], cmul(sr, sp));
+        } else if (isPml) {
           stretch(this.pml!, c, xr, yr, C.kPml[c]!, s);
           const sx: Cx = [s[0]!, s[1]!], sy: Cx = [s[2]!, s[3]!];
           const ax = cmul([aR, aI], cdiv(sy, sx)), ay = cmul([aR, aI], cdiv(sx, sy)), mm = cmul([mR, mI], cmul(sx, sy));
@@ -292,6 +314,10 @@ export class Wave2DSolver {
             KeR[k * a + b]! += w * (axxR * gxa * gxb + ayyR * gya * gyb - mmR * NN);
             KeI[k * a + b]! += w * (axxI * gxa * gxb + ayyI * gya * gyb - mmI * NN);
           }
+          if (axyR !== 0 || axyI !== 0) for (let b = a; b < k; b++) {
+            const t = w * (gxa * G[2 * b + 1]! + gya * G[2 * b]!);
+            KeR[k * a + b]! += axyR * t; KeI[k * a + b]! += axyI * t;
+          }
         }
       }
       const base = k * k * c;
@@ -304,6 +330,10 @@ export class Wave2DSolver {
           Are[sl]! += KeR[v]!; Aim[sl]! += KeI[v]!;
         }
       }
+    }
+    for (const p of fi.points ?? []) for (let a = 0; a < k; a++) {
+      const n = mesh.cells.conn[k * p.cell + a]!;
+      bRe[n]! += p.value[0] * p.N[a]!; bIm[n]! += p.value[1] * p.N[a]!;
     }
     // facet conditions
     const ft = this.ftab, kf = ft.nn;
@@ -338,6 +368,7 @@ export class Wave2DSolver {
           const coef: Cx = bc.kind === 'robin' ? bc.coef(inf.cell, xr, yr) : [0, 0];
           let g: Cx = [0, 0];
           if (bc.kind === 'neumann') g = bc.g(xr, yr, inf.cell);
+          else if (bc.kind === 'robin' && bc.g) g = bc.g(inf.cell, xr, yr, inf.outward * nrm[0]!, inf.outward * nrm[1]!);
           if (wallSrc) {
             // total-field wall a dn u_t + c u_t = g: a dn u_s + c u_s = g - (a dn u_inc + c u_inc). The volume source
             // integrates only (a - a_b) grad u_inc . grad v, which implies + closed-int (a - a_b) dn u_inc v on the

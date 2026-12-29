@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Waves in the plane, light and sound: media whose refractive index, or density and speed of sound, follow a formula of the position; a line current as a source of light; a beam that enters through an open side; absorbing layers in the shape of a ring.
 - New model: a tapered slot antenna on a circuit board, 2 to 6.5 GHz: reflection over frequency, the field in the plane of the copper at one moment of the period, and the gain over all directions.
 - New model: a lithium niobate bender on silicon, with the movement of its free end from 100 Hz to 10 MHz.
 - New model: a lithium niobate cantilever between two metal films, with its 20 lowest tones and its answer to a voltage near the stretching tone.
