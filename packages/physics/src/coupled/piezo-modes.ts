@@ -101,7 +101,7 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
   const notes: string[] = [], open: string[] = [];
   let lam: Array<readonly [number, number]>, vecs: CVec[], solver: string, iterations = 0, residual: number[];
   if (lossy) {
-    const problem = { pat: R.pat, K: A, M: B }, common = { sigma: w > 0 ? w * w : belowSpectrum(p), nWant: st.nModes, tol: 1e-10, record: modeSearch({ ...FRESH, modes: st.nModes, tol: 1e-10 }), ...(p.signal ? { signal: p.signal } : {}) };
+    const problem = { pat: R.pat, K: A, M: B }, common = { ...FRESH, sigma: w > 0 ? w * w : belowSpectrum(p), nWant: st.nModes, tol: 1e-10, record: modeSearch({ ...FRESH, modes: st.nModes, tol: 1e-10 }), ...(p.signal ? { signal: p.signal } : {}) };
     const { sigma: _, ...rest } = common, r = D ? quadraticModes({ ...problem, D: { re: cut(D.re), im: cut(D.im) } }, { ...rest, w }) : turn || W ? generalModes(problem, common) : { ...complexShiftInvert({ ...problem, sym: analyze(R.pat) }, { ...FRESH, ...common, factor: 'wasm' }), doubled: false };
     const near = r.pairs.slice(0, st.nModes).sort((a, b) => a.lambda[0] - b.lambda[0]);
     lam = near.map((x) => x.lambda); vecs = near.map((x) => x.x); residual = near.map((x) => x.residual); iterations = r.basis;

@@ -3,7 +3,7 @@
 schema: amp-spec/0
 id: strip-transducer-under-water
 title: Thin sound transducer under water
-description: "A lithium niobate plate, 300 nm thick, with one aluminium strip per micrometre lies in water. The strips carry a voltage whose phase moves on by 135 degrees from each to the next. Below 0.55 GHz the pattern of the plate is finer than any sound wave in water: the pressure clings to the plate and no power leaves. Above it a beam goes off on each side, at a slant set by the phase; most power leaves near 0.85 GHz, where the plate resonates."
+description: "A lithium niobate plate, 300 nm thick, with one aluminium strip per micrometre lies in water. The strips carry a voltage whose phase moves on by 135 degrees from each to the next. Below 0.55 GHz the pattern of the plate is finer than any sound wave in water: the pressure clings to the plate and no power leaves. Above it a beam goes off on each side, at a slant set by the phase, and from 0.93 GHz a second one with the opposite slant; most power leaves near 0.85 GHz, where the plate resonates."
 params:
   cell: {value: 1, unit: um, description: distance from strip to strip}
   w_metal: {value: 0.5, unit: um, description: strip width}
@@ -95,7 +95,7 @@ results:
       label: Pressure at 0.85 GHz, two beams
       data: row
       steps: 22
-      view: {hide: ['dom:abs_low', 'dom:abs_up'], camera: {from: [0.0, -1, 0.0001], zoom: 1.2}}
+      view: {hide: ['dom:abs_low', 'dom:abs_up'], camera: {from: [0.0, -1, 0.0001], zoom: 1.8}}
       items: [{id: beams_s, type: surface, expr: ac.p_re, unit: MPa, colormap: balance}]
     - id: power
       type: plot1d
@@ -106,7 +106,7 @@ results:
       label: Pressure at 0.40 GHz, no wave leaves
       data: row
       steps: 8
-      view: {hide: ['dom:abs_low', 'dom:abs_up'], camera: {from: [0.0, -1, 0.0001], zoom: 1.2}}
+      view: {hide: ['dom:abs_low', 'dom:abs_up'], camera: {from: [0.0, -1, 0.0001], zoom: 1.8}}
       items: [{id: clings_s, type: surface, expr: ac.p_re, unit: MPa, colormap: balance}]
     - id: adm
       type: plot1d
@@ -141,7 +141,7 @@ provenance:
     mesh.refine.1.h: {basis: user, date: '2026-12-28', note: 'mesh choice'}
     studies.driven.settings.values: {basis: user, date: '2026-12-28', note: 'modelling choice'}
 assumptions:
-  - {text: "@MESH@", paths: [mesh]}
+  - {text: "Mesh: with cells of about 0.6 times the size the power into the water changes by 3 to 9 percent from 0.84 to 0.86 GHz, where the plate resonates, and by less than 1 percent at 0.68, 0.90 and 1.1 GHz. One more micrometre of water on each side changes it by at most 1.5 percent (own runs 2026-12-28)", paths: [mesh]}
   - {text: "No loss in the plate, the strips and the water. Without a wave that leaves, a resonance below 0.55 GHz (near 0.35 GHz) then has no width; its height in the list means nothing", paths: [materials]}
   - {text: "Below 0.55 GHz no power leaves; the solver then says that the absorbing layer may not stand for open water, because it compares powers that are zero. The pressure falls with the distance from the plate there", paths: [physics.ac.bcs.open]}
   - {text: "Strips without resistance, all on one driven electrode with a phase; electric field only in the crystal, not in the water", paths: [physics.es]}

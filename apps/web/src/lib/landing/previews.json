@@ -1751,6 +1751,21 @@
    "solveMs": 2048,
    "plot": "p_mode"
   },
+  "metal-comb-on-ln-ridge": {
+   "hash": "a3a43f97ba49cc2a2d833db953971d48ceedf35746793f6bc0b6e35b1abb797d",
+   "materials": "d7feccc3bd3b2202ab76efd857eb08a633164408324e20c95d43dd368d8bdec5",
+   "engine": "cf8d48ac2237",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "metal-comb-on-ln-ridge-geom.webp",
+    "mesh": "metal-comb-on-ln-ridge-mesh.webp",
+    "result": "metal-comb-on-ln-ridge-result.webp"
+   },
+   "status": "solved",
+   "cells": 4392,
+   "solveMs": 7277,
+   "plot": "w0"
+  },
   "micro-coax-lgeom": {
    "hash": "74e0dde853cab52aacd842c397e1ddcb5acfd181c5590313b0f751ca184176a1",
    "materials": "",
@@ -2994,6 +3009,21 @@
    "solveMs": 25609,
    "plot": "wave"
   },
+  "silicon-guide-vibration-shield": {
+   "hash": "ae7ec2c7eece9cfbea371a074fdb7071aec3c9982c247f97425ef75b974a5889",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "cf8d48ac2237",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-guide-vibration-shield-geom.webp",
+    "mesh": "silicon-guide-vibration-shield-mesh.webp",
+    "result": "silicon-guide-vibration-shield-result.webp"
+   },
+   "status": "solved",
+   "cells": 4860,
+   "solveMs": 5638,
+   "plot": "first"
+  },
   "silicon-hot-strip": {
    "hash": "f0e1d4107f17fda56e566a3e155d39435b629e834bcc9e977937f2f5c246d7b5",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
@@ -3101,6 +3131,21 @@
    "cells": 49191,
    "solveMs": 2322,
    "plot": "field_fwd"
+  },
+  "silicon-strip-on-metal-comb": {
+   "hash": "1cfdc148818b053b6060c697d59daf103a30142dc104b23489b304c033b22c6b",
+   "materials": "3de5bb4cbc789321c4c60e5b4a010257e49af35bdc303c0c532bcb4d39eabc0a",
+   "engine": "cf8d48ac2237",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-strip-on-metal-comb-geom.webp",
+    "mesh": "silicon-strip-on-metal-comb-mesh.webp",
+    "result": "silicon-strip-on-metal-comb-result.webp"
+   },
+   "status": "solved",
+   "cells": 6204,
+   "solveMs": 8879,
+   "plot": "w0"
   },
   "silicon-strip-titania-coating": {
    "hash": "325f7a724494001bf358db7ff6eef1fb4383c067b8b3b5ed99ab773e29919f29",
@@ -3392,6 +3437,21 @@
    "cells": 609,
    "solveMs": 212,
    "plot": "u_stat"
+  },
+  "strip-transducer-under-water": {
+   "hash": "d2c973051ba9c3d211644603820e94713d23d44b26697a89436f56d85bb32d41",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "cf8d48ac2237",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "strip-transducer-under-water-geom.webp",
+    "mesh": "strip-transducer-under-water-mesh.webp",
+    "result": "strip-transducer-under-water-result.webp"
+   },
+   "status": "solved",
+   "cells": 3738,
+   "solveMs": 23907,
+   "plot": "beams"
   },
   "strips-on-sapphire-normal-drive": {
    "hash": "822ee82d5e5a692adb484eafd72f593461bfe77a8e15b3242bb680b33d7bb3dc",

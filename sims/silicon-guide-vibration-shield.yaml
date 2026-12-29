@@ -112,8 +112,8 @@ results:
     - {id: sol_o, type: solution, data: odd_m}
     - {id: full_e, type: mirror, label: whole film, data: sol_e, planes: [{normal: [0, 0, 1]}], parity: {even: [1]}}
     - {id: full_o, type: mirror, label: 'whole film, odd motion', data: sol_o, planes: [{normal: [0, 0, 1]}], parity: {odd: [-1]}}
-    - {id: row_e, type: array, label: ten periods, data: full_e, copies: [10]}
-    - {id: row_o, type: array, label: 'ten periods, odd motion', data: full_o, copies: [10]}
+    - {id: row_e, type: array, label: six periods, data: full_e, copies: [6]}
+    - {id: row_o, type: array, label: 'six periods, odd motion', data: full_o, copies: [6]}
     - {id: line_e, type: cutline, label: along the middle of the row, data: sol_e, from: [0 um, 0.15 um, t_si/4], to: [0 um, 2.81 um, t_si/4], n: 400}
     - {id: line_o, type: cutline, label: 'along the middle of the row, odd motion', data: sol_o, from: [0 um, 0.15 um, t_si/4], to: [0 um, 2.81 um, t_si/4], n: 400}
   evaluations:
@@ -121,24 +121,25 @@ results:
       data: sol_e
       steps: all
       items:
-        - {id: f_e, type: global, expr: even.freq, unit: GHz, label: frequency}
         - {id: g_e, type: integral, over: ['dom:guide'], expr: 'rho_si*even.normu^2/(1[kg*m^2])', unit: '1', label: share of the energy of motion in the guide}
     - id: ev_o
       data: sol_o
       steps: all
       items:
-        - {id: f_o, type: global, expr: odd.freq, unit: GHz, label: frequency}
         - {id: g_o, type: integral, over: ['dom:guide'], expr: 'rho_si*odd.normu^2/(1[kg*m^2])', unit: '1', label: share of the energy of motion in the guide}
     - id: ev_q
       data: sol_e
       steps: first
       items:
+        - {id: f_1, type: global, expr: even.f_0, unit: GHz, label: 'frequency, first even wave'}
+        - {id: f_2, type: global, expr: even.f_1, unit: GHz, label: 'frequency, second even wave'}
         - {id: q_1, type: global, expr: even.Q_0, unit: '1', label: 'quality factor, first even wave'}
         - {id: q_2, type: global, expr: even.Q_1, unit: '1', label: 'quality factor, second even wave'}
     - id: ev_qo
       data: sol_o
       steps: first
       items:
+        - {id: f_o, type: global, expr: odd.f_0, unit: GHz, label: 'frequency, odd wave'}
         - {id: q_o, type: global, expr: odd.Q_0, unit: '1', label: 'quality factor, odd wave'}
   tables:
     - {id: tbl_e, from: ev_e}
@@ -158,9 +159,9 @@ results:
       type: plot1d
       label: Motion along the row of blocks
       items:
-        - {id: fall_1, type: linegraph, data: line_e, steps: 0, x: y, expr: '20*log10(even.normu/(1[nm]))', unit: '1', label: 'even wave 1, dB over 1 nm'}
-        - {id: fall_2, type: linegraph, data: line_e, steps: 1, x: y, expr: '20*log10(even.normu/(1[nm]))', unit: '1', label: 'even wave 2, dB over 1 nm'}
-        - {id: fall_3, type: linegraph, data: line_o, steps: 0, x: y, expr: '20*log10(odd.normu/(1[nm]))', unit: '1', label: 'odd wave, dB over 1 nm'}
+        - {id: fall_1, type: linegraph, data: line_e, steps: 0, x: y, expr: '20*log10(even.normu/(1[nm])) - 350', unit: '1', label: 'even wave 1, dB (any zero)'}
+        - {id: fall_2, type: linegraph, data: line_e, steps: 1, x: y, expr: '20*log10(even.normu/(1[nm])) - 350', unit: '1', label: 'even wave 2, dB (any zero)'}
+        - {id: fall_3, type: linegraph, data: line_o, steps: 0, x: y, expr: '20*log10(odd.normu/(1[nm])) - 350', unit: '1', label: 'odd wave, dB (any zero)'}
     - id: second
       type: plot3d
       label: Guided wave 2 on its shield
