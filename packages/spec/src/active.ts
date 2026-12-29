@@ -7,6 +7,7 @@
 //   couplingHints: physics solved by one study that a registered coupling could connect, and none does.
 
 import { validateSpec, resolveDotted, type SpecIssue, type ValidationResult, type ValidateOptions } from './validate.ts';
+import { duplicateIds } from './duplicates.ts';
 import type { PathKey, Registry, SpaceDim } from './registry.ts';
 
 type O = Record<string, unknown>;
@@ -135,6 +136,9 @@ export function runnable(data: unknown, reg: Registry, what: { study?: string } 
   let cur = activeData(data) as O;
   let check = validateSpec(cur, reg, opts);
   const left: LeftOut[] = [];
+  // an id used twice is not an unfinished entry: leaving one of the two out would change or empty the results
+  const twice = duplicateIds(data).filter((d) => what !== 'geometry' || [d.path, d.first].every((p) => p[0] === 'geometry' || p[0] === 'materials'));
+  if (twice.length) return { data: null, check: validateSpec(data, reg, opts), left, needs: twice.map((d) => ({ pointer: `/${d.path.join('/')}/id`, what: `id '${d.id}'`, why: d.used })) };
   /** list elements of `cur` -> their place in `data`, kept through every cut */
   const src = new Map<string, PathKey[]>();
   const place = (keys: PathKey[]): string => {

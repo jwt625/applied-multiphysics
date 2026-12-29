@@ -43,7 +43,7 @@ test('a shape that is switched off: what still refers to it says so; its id stay
   assert.ok(at(d).length >= 3 && at(d).every((x) => /it is disabled/.test(x)), at(d).join('\n'));
   d.geometry.features[0].enabled = undefined; delete d.geometry.features[0].enabled;
   d.geometry.features[1] = { id: 'a', type: 'rect', enabled: false };
-  assert.match(at(d).join(), /duplicate id 'a' \(one of the two is disabled\)/);
+  assert.match(at(d).join(), /geometry\/features\/1\/id duplicate id 'a': used by shape 1 and by shape 2 \(switched off\)/);
 });
 
 test('not finished: left out and named when the study does not read it, else the run is refused with the list', () => {
@@ -123,4 +123,23 @@ test('what is switched off in the solved study is named, in other physics not', 
   d.physics.push({ id: 'zz', type: 'heat', select: [], bcs: [{ id: 'far', type: 'temperature', enabled: false, select: [] }] });
   assert.deepEqual(switchedOff(d, 's1'), [`shape ${d.geometry.features[1].id}`, `condition ${d.physics[0].bcs[0].id} of ${d.physics[0].id}`]);
   assert.deepEqual(switchedOff(d), switchedOff(d, 's1'), 'no study named: the first');
+});
+
+test('an id used twice stops the run with both places; neither entry is left out', () => {
+  const d = model();
+  d.results = { datasets: [{ id: 'sol', type: 'solution', data: 's1' }], plots: [{ id: 't0', type: 'plot2d', data: 'sol', items: [{ id: 'field', type: 'surface', expr: 'T' }] }] };
+  const r = runnable(d, reg, { study: 's1' });
+  assert.equal(r.data, null);
+  assert.deepEqual(r.left, []);
+  assert.deepEqual(r.needs.map((n) => [n.pointer, n.what]), [['/results/plots/0/id', "id 't0'"]]);
+  assert.match(r.needs[0]!.why, /used by condition 1 of physics 'ht' and by plot 1;/);
+  assert.ok(runnable(d, reg, 'geometry').data, 'the shapes can still be drawn');
+  // also between two entries this study does not read, and beside an unfinished one
+  const e = model();
+  e.physics[1].bcs.push({ id: 'g', type: 'ground', select: [] }, { id: 'g', type: 'ground', select: ['bnd:a.left'] });
+  assert.match(runnable(e, reg, { study: 's1' }).needs.map((n) => n.why).join(), /condition 1 of physics 'es' and by condition 2 of physics 'es'/);
+  // the same id for two followed temperatures of a time study
+  const h = model();
+  h.physics[0].settings = { response: ['dom:a', 'bnd:a.left'].map((s) => ({ id: 'rise', select: [s], T: ['305 K'] })) };
+  assert.match(at(h).join(), /duplicate id 'rise': used by response 1 and by response 2/);
 });

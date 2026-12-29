@@ -137,6 +137,10 @@ test('G-EO1 PEC box of z-cut LN, uniform E_y: TE10 dneff/dV vs closed form; dire
   const one = await checkNote(1);
   assert.equal(one.length, 1); assert.deepEqual(await checkNote(3), one);
   assert.ok(Math.abs(S.VpiL_0!.value - lam / (2 * Math.abs(exact))) < 1e-6 * S.VpiL_0!.value, 'single-arm VpiL');
+  // the same field from a model that has given potentials only, where it is called V; beside a terminal V is not taken for it
+  const plain = (bcs: unknown[]) => impl('electro-optic').map!({ up: nodalSol(mesh, 'V', V), upId: 'es1', down: { ...ctx, spec: { ...spec, physics: [spec.physics![0]!, { ...spec.physics![1]!, bcs }] } as unknown as Spec }, node: { id: 'eo1', type: 'electro-optic', from: 'es1', to: 'ewg', settings: { armB: 'none', crystals } } as any });
+  assert.deepEqual((plain([]).data as { V: Float64Array }).V, V);
+  assert.throws(() => plain([{ id: 't', type: 'terminal', select: ['bnd:rect.top'] }]), /V_applied/);
   const I = await run('ideal', { direct: false });
   assert.ok(Math.abs(I.dneffdVB_0!.value + I.dneffdV_0!.value) < 1e-20 && Math.abs(I.VpiL_0!.value - S.VpiL_0!.value / 2) < 1e-9 * S.VpiL_0!.value, 'ideal push-pull halves VpiL');
   // mirror about the box centre in a uniform field: arm B sees the same field, dn_B = dn_A, no differential phase
