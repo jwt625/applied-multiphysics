@@ -523,6 +523,22 @@
    "plot": "line",
    "line": true
   },
+  "coupled-coplanar-resonator-filter": {
+   "hash": "561b279547fb54b1837c42b1b27bb72351d01d8fc08bbdde0582fd450ad863f4",
+   "materials": "",
+   "engine": "bf13bc31fb98",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coupled-coplanar-resonator-filter-geom.webp",
+    "mesh": "coupled-coplanar-resonator-filter-mesh.webp",
+    "result": "coupled-coplanar-resonator-filter-result.webp"
+   },
+   "status": "solved",
+   "cells": 10212,
+   "solveMs": 13379,
+   "plot": "filter",
+   "line": true
+  },
   "cpw-halfspace": {
    "hash": "54910537ef1e0aab7e1e738b1eec439340a4e0696b7278112e5fa5ed121b43d5",
    "materials": "",
