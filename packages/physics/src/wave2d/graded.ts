@@ -5,6 +5,7 @@
 // that only the driven 2D solver reads.
 
 import type { Mesh, RunContext, Spec } from '@amp/spec/types';
+import { FRESH } from '@amp/spec/fresh';
 import { bcsOf, physicsNode } from '../common/ctx.ts';
 import { compileField, evalField, type FieldValue } from '../common/field.ts';
 import { NPC, nCells, selectEntities } from '../common/mesh.ts';
@@ -40,7 +41,7 @@ export function graded(ctx: RunContext, kind: Kind, md: Media): Graded | null {
     return v;
   };
   // a property without a formula keeps the value of the material
-  const rho0 = Float64Array.from(md.rho), c0 = Float64Array.from(md.c), out: GradedPoint = { n: NaN, rho: NaN, c: NaN };
+  const rho0 = Float64Array.from(md.rho), c0 = Float64Array.from(md.c), out: GradedPoint = { ...FRESH, n: NaN, rho: NaN, c: NaN };
   const at = (c: number, x: number, y: number): GradedPoint => {
     X[0] = x; X[1] = y;
     if (kind === 'emw') out.n = read(c, 'n', NaN); else { out.rho = read(c, 'rho', rho0[c]!); out.c = read(c, 'c', c0[c]!); }

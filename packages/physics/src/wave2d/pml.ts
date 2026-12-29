@@ -74,7 +74,7 @@ export function buildRing(mesh: Mesh, active: Uint8Array, pmlCell: Uint8Array, R
     if (pmlCell[c]) { lo = Math.min(lo, r); r1 = Math.max(r1, r); } else r0 = Math.max(r0, r);
   }
   if (!(lo > r0 * (1 - 1e-6))) throw new Error(`pml: the layer must lie outside a circle around its center: it begins at a distance of ${lo.toPrecision(4)} m, but the rest of the model reaches ${r0.toPrecision(4)} m`);
-  return { cell: pmlCell, inner, outer, R0, order, ring: { x: center[0], y: center[1], r0, r1 } };
+  return { ...FRESH, cell: pmlCell, inner, outer, R0, order, ring: { ...FRESH, x: center[0], y: center[1], r0, r1 } };
 }
 
 /** Ring: [s_r re, im, s_phi re, im] and the radial direction (cos, sin) at (x, y); s_r = dR/dr, s_phi = R/r, R = r - j int f. */
