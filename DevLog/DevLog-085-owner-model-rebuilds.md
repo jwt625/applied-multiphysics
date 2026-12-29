@@ -13,15 +13,16 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
-State of 0.2.21, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
+State of 0.2.22, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
 Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
 
 | | Targets |
 |---|---|
 | All targets | 100: 1 to 28 and the released ones of 29 to 100 here, the others below |
-| Released in full | 53, as 62 models |
-| Released in part | 3 (rows 19, 26 and 27), as 4 models |
-| In work, nothing released | 18 (51, 58 to 62, 64 to 75) |
+| Released in full | 70, as 80 models |
+| Released in part | 2 (rows 26 and 27), as 3 models |
+| In work, nothing released | 27 (67 to 70, 73, 76 to 88, 90, 91, 93 to 98, 100) |
+| Not started | 1 (99), open whether it comes last as a project of its own |
 
 | # | Target | Models on the site | Since | Compared | Accuracy | Left to do |
 |---|---|---|---|---|---|---|
@@ -43,7 +44,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 16 | Star coupler at 100 GHz | star-coupler-100ghz | 0.2.13 | yes | 1 within 1 %; 3 further off | shares of the outputs miss, cause open |
 | 17 | Bow-tie antenna | bow-tie-antenna | 0.2.13 | yes | 3 further off | |
 | 18 | Slot antenna | slot-antenna-board | 0.2.13 | yes | 1 within 1 %; 1 within 10 %; 1 further off | |
-| 19 | Horn and tapered-slot antennas | curled-horn-on-board | 0.2.13 | horn | 2 further off | tapered-slot antenna in work; horn: reflection at 4 GHz misses, cause open |
+| 19 | Horn and tapered-slot antennas | curled-horn-on-board, tapered-slot-antenna | 0.2.13, 0.2.22 | yes | 2 within 10 %; 4 further off | horn: reflection at 4 GHz misses; a finer feed moves it but needs too much memory for the page |
 | 20 | Filter with pixels and with smoothed shapes | pixel-pattern-filter, smooth-pattern-filter | 0.2.15 | yes | 2 within 1 %; 1 within 10 %; 3 further off | |
 | 21 | Radar echo of a car | car-radar-echo | 0.2.13 | no, own shape | none | |
 | 22 | Phononic shields in lithium niobate | ln-shield-cell-1d, ln-shield-cell-2d | 0.2.14 | yes | 4 within 1 %; 3 within 10 % | |
@@ -71,41 +72,43 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 44 | Two pads on a chip on a silicon plate in a cavity | two-pads-in-cavity | 0.2.21 | yes | 1 within 0.1 %; 2 within 10 % | |
 | 45 | Split-tube loop-gap resonator | loop-gap-resonator | 0.2.21 | yes | 2 within 0.1 %; 1 within 1 %; 2 within 10 % | |
 | 46 | Silicon block on four tethers, metal on all sides | tethered-silicon-block | 0.2.21 | yes | 1 within 0.1 % | no frame and no losses |
-| 47 | Silicon guide held by thin tethers, light modes at the edge of the zone | tethered-silicon-guide-cell | 0.2.21 | yes | comparison runs | |
-| 48 | Metal guide to tethered silicon guide and back to a metal guide | silicon-guide-between-metal-guides | 0.2.21 | yes | comparison runs | |
+| 47 | Silicon guide held by thin tethers, light modes at the edge of the zone | tethered-silicon-guide-cell | 0.2.21 | yes | 2 within 0.1 % | |
+| 48 | Metal guide to tethered silicon guide and back to a metal guide | silicon-guide-between-metal-guides | 0.2.21 | yes | 2 within 10 %; 1 further off | |
 | 49 | Coplanar line between two ports | coplanar-line-two-ports | 0.2.21 | yes | 1 within 10 %; 1 further off | the other calculation has one cell across the gaps |
-| 50 | Coupled coplanar resonators as a band-pass filter | coupled-coplanar-resonator-filter | 0.2.21 | yes | comparison runs | |
-| 51 | Fan-shaped probe from a metal guide to a chip | fan-probe-guide-to-chip-line | | in work | | taken out before release: half of the opening in the guide wall was closed by metal, and the strip has to keep its width down to the fan |
+| 50 | Coupled coplanar resonators as a band-pass filter | coupled-coplanar-resonator-filter | 0.2.21 | yes | 2 within 10 %; 2 further off | |
+| 51 | Fan-shaped probe from a metal guide to a chip | fan-probe-guide-to-chip-line | 0.2.22 | yes | comparison runs | compared with metal in the slot; levels follow |
 | 52 | Open end of a coaxial line with a pin, radiation | open-coax-end-with-pin | 0.2.21 | yes | 1 within 0.1 %; 1 within 10 %; 1 further off | the open wall of the other calculation stands too close |
-| 53 | Probe pads on silicon, capacitance | probe-pads-on-silicon | 0.2.21 | yes | comparison runs | |
-| 54 | Two pads side by side, 3 um above a silicon chip, stray capacitance | pads-above-silicon-chip | 0.2.21 | yes | comparison runs | |
-| 55 | Coaxial pin in front of two pads, coupling capacitance | coax-pin-before-pads | 0.2.21 | yes | comparison runs | |
-| 56 | Lithium niobate strip between two others with electrodes at their ends | ln-strips-end-electrodes | 0.2.21 | yes | comparison runs | |
-| 57 | Silicon combs pulled by a voltage, static force | silicon-comb-pull | 0.2.21 | yes | comparison runs | |
+| 53 | Probe pads on silicon, capacitance | probe-pads-on-silicon | 0.2.21 | yes | 1 within 10 % | |
+| 54 | Two pads side by side, 3 um above a silicon chip, stray capacitance | pads-above-silicon-chip | 0.2.21 | yes | 1 within 10 % | |
+| 55 | Coaxial pin in front of two pads, coupling capacitance | coax-pin-before-pads | 0.2.21 | yes | 2 within 10 % | |
+| 56 | Lithium niobate strip between two others with electrodes at their ends | ln-strips-end-electrodes | 0.2.21 | no | no result to compare with | the earlier file holds no mesh to read its result with |
+| 57 | Silicon combs pulled by a voltage, static force | silicon-comb-pull | 0.2.21 | yes | 1 within 1 %; 2 within 10 %; 1 further off | |
+| 58 | Two attracting disc magnets | two-disc-magnets | 0.2.22 | yes | 2 within 0.1 %; 1 within 1 % | force not rated: noise at the corners |
+| 59 | Magnetic hose of nested tubes | magnetic-hose | 0.2.22 | yes | 3 within 1 % | low permeability stands for superconductors |
+| 60 | Magnetic shield can beside three coil rings | shield-can-three-rings | 0.2.22 | yes | 2 within 1 % | |
+| 61 | Coil pair with a thin, highly permeable disc, inductance | coil-pair-permeable-disc | 0.2.22 | yes | 2 within 0.1 % | |
+| 62 | Loop beside a line, mutual inductance | loop-beside-line | 0.2.22 | yes | 1 within 1 % | |
+| 63 | Current in a ladder-shaped line, resistance | ladder-line-resistance | 0.2.22 | yes | 2 within 0.1 % | |
+| 64 | Sound modes of a thin silicon plate | silicon-plate-waves | 0.2.22 | yes | 2 within 1 % | |
+| 65 | Sound along a hollow channel in a solid | channel-guided-sound | 0.2.22 | yes | 1 within 0.1 %; 1 within 1 % | |
+| 66 | Wavy silicon guide with holes, sound and light | silicon-wavy-beam-light-and-motion | 0.2.22 | yes | 1 within 0.1 %; 2 within 1 % | |
+| 71 | Bender of lithium niobate on silicon with two metal films | ln-silicon-bender | 0.2.22 | yes | 2 within 0.1 %; 1 within 1 % | |
+| 72 | Lithium niobate cantilever between two metal films | ln-cantilever-metal-films | 0.2.22 | yes | 1 within 0.1 %; 1 within 10 % | |
+| 74 | Two coupled resonances as a circuit | two-coupled-resonators | 0.2.22 | yes | 2 within 0.1 % | |
+| 75 | Transmission line between two coupling capacitors | line-between-capacitors | 0.2.22 | yes | 4 within 0.1 % | |
+| 89 | Glass rod coated with silicon | silicon-coated-glass-rod | 0.2.22 | yes | comparison runs | levels follow |
+| 92 | Two lithium niobate ridges with a gap | ln-ridges-across-gap | 0.2.22 | yes | comparison runs | levels follow |
 
 ### Targets 29 to 100 (added 2026-12-28)
 Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from the inventory: each is a device or question of its own, none existed on the site then. Targets that are released stand in the table above. Engine work was read in the code of 0.2.15, not tried; "to be checked" = not settled by reading. Effort is engine work plus model. A target moves to the table above when its model is released.
 
 | # | Target | Physics | Engine work | Effort | Wave |
 |---|---|---|---|---|---|
-| 58 | Two permanent magnets | Magnetics | remanence of a magnet as a material value; force between bodies | M | 6 |
-| 59 | Magnetic hose of nested shells | Magnetics | none expected; strong contrast of permeability | S | 6 |
-| 60 | Magnetic shield can, open at one end, beside three coil rings | Magnetics | none expected | S | 6 |
-| 61 | Coil pair with a thin, highly permeable plate, inductance | Magnetics | thin plate as a boundary with permeability (to be checked), or a thin area | S | 6 |
-| 62 | Loop beside a line, mutual inductance in 3D | Magnetics | 3D magnetostatics with currents along lines | L | 6 |
-| 63 | Current through a nanowire pattern, resistance | Currents | outline typed by hand, or import of a layout | S | 6 |
-| 64 | Sound modes of a thin silicon plate at one wavevector | Solids | none expected | S | 7 |
-| 65 | Sound along a hollow channel in a solid | Solids | sorting guided from box modes (to be checked) | S | 7 |
-| 66 | Wavy silicon guide with holes, sound and light at the edge of the zone | Optomechanics | symmetry class of each mode; light modes of the same cell | M | 7 |
 | 67 | Transducer cell, lithium niobate strip on a thin silicon plate | Piezoelectric | sorting of modes in a layered free plate | M | 7 |
 | 68 | Transducer that launches plate waves into silicon | Piezoelectric | power carried by each plate wave | M | 7 |
 | 69 | Lithium niobate ridge on sapphire as a sound guide | Piezoelectric | sorting guided from box modes in piezo bands | M | 7 |
 | 70 | Line guide inside a phononic shield lattice | Piezoelectric | bands of a large cell with many folded modes | M | 7 |
-| 71 | Bender of lithium niobate on silicon with two metal films | Piezoelectric | none expected | S | 7 |
-| 72 | Lithium niobate cantilever between two aluminium films, modes and drive | Piezoelectric | none expected | S | 7 |
 | 73 | Two lithium niobate blocks joined by a wire | Piezoelectric | circuit network between terminals, floating nodes | M | 7 |
-| 74 | Two coupled resonances as a circuit | Circuits | small circuit solver in frequency | M | 7 |
-| 75 | Transmission line between two coupling capacitors, with a source | Circuits | 1D line equation joined to a circuit | M | 7 |
 | 76 | Lithium niobate resonator in a shield with absorbing anchors | Piezoelectric | large 3D modes with an absorbing layer. Reduced: symmetry, fewer mirror cells | L | 8 |
 | 77 | Silicon sound guide anchored through a shield lattice, leakage | Solids | absorbing layer in modes of plain solids, with a wavevector | L | 8 |
 | 78 | Finger transducer cell on a lithium niobate ridge on sapphire | Piezoelectric | absorbing layer together with a wavevector in piezo modes | L | 8 |
@@ -119,10 +122,8 @@ Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from 
 | 86 | Finger transducer cell on lithium niobate and sapphire with a silicon strip on top | Piezoelectric | absorbing layer together with a wavevector, as in 78 | L | 8 |
 | 87 | Bright line behind a strip, 2D stand-in for the disk | Optics | beam as a source. Reduced: the small version only; driven round light would make it a true disk | M | 9 |
 | 88 | Line source of light in a medium whose index depends on direction | Optics | index as a function of position, line source; no travelling source | M | 9 |
-| 89 | Fibre taper coated with silicon | Optics | none expected | S | 9 |
 | 90 | Fibre into a tapered silicon guide | Optics | 3D size. Reduced: symmetry planes, shorter taper | L | 9 |
 | 91 | Silicon guide that widens from 500 to 600 nm, 3D | Optics | port with a computed mode at optical frequency; closed metal outside, no absorbing layer | M | 9 |
-| 92 | Two lithium niobate ridges with a gap | Optics | none expected | S | 9 |
 | 93 | Silicon nanobeam mirror cell, light and sound | Optomechanics | coupling rate of light and sound in 3D (today round bodies only) | L | 9 |
 | 94 | Levels in a complex potential | Quantum and free equations | 1D free equation with complex, position-dependent coefficients | M | 9 |
 | 95 | Membrane with a weight in a tube, sound transmission | Acoustics | sound ports beside a solid in 3D; tension in a membrane | M | 10 |
@@ -291,6 +292,13 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - Gaps of the program found by the builders, in work: magnetic field, permittivity and energy of 3D light waves; colour ranges of slices and mirrored halves; pages that were open during a release; ids used twice; empty plots with given potentials only and with logarithms on slices; two points in one evaluation; repeating sides on stacks along x and y; memory of reduced sweeps.
 - 16:05 PST: release 0.2.21 prepared.
 - 16:28 PST: the fan-shaped probe (51) taken out of 0.2.21. The comparison found that a wall condition with a numbered face name (`#2`) closed half of the opening, and that the input sheet left out the full width of the strip. It comes back corrected; the other models with numbered face names are checked.
+- 16:40 PST: release 0.2.21 live; nine of its new models solve on the site.
+- 16:49 to 17:43 PST: merged to main in four batches: magnets and coils (58 to 62), tapered-slot antenna, lithium niobate benders (71, 72), field and energy of 3D waves (PR 128); sound in silicon (64 to 66), ladder line (63), four gaps of the program (132); electric circuits (74, 75; 139); levels of sixteen models, display of modes, repeating sides on any stack, memory of reduced sweeps (146).
+- Input sheets for all targets up to 100 are written (waves 8 and 9). 99 needs large deformation, a rubber law, contact and friction; proposed to come last, not decided.
+- Every numbered face name in the models was checked by extent: no further fault like that of target 51.
+- The comparison of 73 showed that its input sheet put the loss into the stiffness instead of the density; it is built again.
+- 17:35 PST: the machine reached a load of 71, because several lanes ran the complete suite at once. Lanes now run only the tests of their change; suite, regression and interface run once per batch.
+- 17:46 PST: release 0.2.22 prepared.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -316,6 +324,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 14:08 PST, 2026-12-28 | 26.8 | 12.6M | 106.4M | 2195M |
 | 14:38 PST, 2026-12-28 | 27.3 | 12.8M | 107.7M | 2226M |
 | 16:05 PST, 2026-12-28 | 28.8 | 13.7M | 114.0M | 2403M |
+| 17:46 PST, 2026-12-28 | 30.5 | 15.2M | 121.8M | 2683M |
 
 ### Estimate for all 100 targets (2026-12-28 10:36 PST)
 An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.
