@@ -18,6 +18,7 @@ import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solu
 import { BlochReduction, PeriodicMap, bandPath, type V2 } from './bloch.ts';
 import { clusterVectors, embedding, embedValues, type Embedding } from '../common/bloch.ts';
 import { media } from './media.ts';
+import { permittivityFields } from '../em3d/fields.ts';
 import type { Csr } from './kernel.ts';
 export { clusterVectors } from '../common/bloch.ts';
 
@@ -211,6 +212,7 @@ export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2
         fields.push({ name: `${U}_re`, unit: uUnit, space, components: 1, data: ur, step });
         fields.push({ name: `${U}_im`, unit: uUnit, space, components: 1, data: ui, step });
         fields.push({ name: `${U}_abs`, unit: uUnit, space, components: 1, data: Float64Array.from(ur, (x, i) => Math.hypot(x, ui[i]!)), step });
+        fields.push(...permittivityFields(md.epsRe, md.epsIm, md.mask, step));
       }
       timer.stop('post');
     }
