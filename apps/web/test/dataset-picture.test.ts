@@ -255,3 +255,14 @@ test('slices through a mirrored body: on their planes, in both halves, hidden bo
   assert.equal(sliceOf(v, p0, ask, new Uint8Array(ctx.mesh.entities.domains.length))!.pos.length, 0);
   const other = sliceOf(v, p0, null, null)!; assert.equal(other.disp, null); assert.equal(other.wave, undefined);
 });
+
+test('a mode on a mirrored body has the colour scale of the solved part; with a stated range it keeps the values of the solver', () => {
+  const ask = { wave: null, move: null, more: [], waveIm: false, moveIm: false, comps: 3 };
+  // drawn surface of the body: the largest value, 4, lies inside the solved part and is not on it
+  const v = { id: 'whole', type: 'mirror', dim: 3, points: new Float64Array(9), values: Float64Array.of(1, 2, 3), unit: 'V/m', siUnit: 'V/m', continuous: true, step: 0, body: { normal: new Float32Array(9), edges: new Int32Array(0) } };
+  const of = (o: object): Picture => { const p = pictureOf(v as never, ask as never, { label: '', expr: '', eigen: true, axisym: false, ...o }); assert.ok(!('error' in p)); return p; };
+  const near = (p: Picture, want: number[]) => want.forEach((w, i) => assert.ok(Math.abs(p.values[i]! - w) < 1e-6, `${p.values[i]} for ${w}`));
+  const solved = of({ top: 4 }); near(solved, [0.25, 0.5, 0.75]); assert.ok(solved.whole && solved.unit === '');
+  const alone = of({ peak: 5 }); near(alone, [0.2, 0.4, 0.6]); assert.ok(!alone.whole);
+  const stated = of({ eigen: false }); near(stated, [1, 2, 3]); assert.equal(stated.unit, 'V/m');
+});

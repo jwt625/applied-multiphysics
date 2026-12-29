@@ -28,25 +28,23 @@ const OPEN_CAUSE: Readonly<Record<string, string>> = {
 /** What stands beside the accuracy of a model, on the card and above the table. */
 export const besideAccuracy = (sim: string): string[] => [SETUP[sim], OPEN_CAUSE[sim]].filter((x) => x !== undefined);
 
+/** Rebuilt models that cannot be compared: the other calculation left no usable result. */
+export const NOT_COMPARABLE: ReadonlySet<string> = new Set(['ln-strips-end-electrodes']);
+
 /** Why a model has no accuracy. */
 export const UNGRADED: Readonly<Record<string, string>> = {
+	'ln-strips-end-electrodes': 'No usable result of the other calculation is available, so there is nothing to compare with',
 	'wave-machine-arms': 'Only the equations were compared with another solver, on its mesh and with the points it holds, which the app cannot hold in a cell that repeats',
 	'two-wired-ln-blocks': 'The comparison with another solver is not finished',
 	'transducer-into-silicon-plate': 'The comparison with another solver is not finished',
-	'line-between-capacitors': 'The comparison with another solver is not finished',
-	'two-coupled-resonators': 'The comparison with another solver is not finished',
-	'coupled-coplanar-resonator-filter': 'The comparison with another solver is not finished',
-	'ln-silicon-bender': 'The comparison with another solver is not finished',
-	'ln-cantilever-metal-films': 'The comparison with another solver is not finished',
-	'silicon-guide-between-metal-guides': 'The comparison with another solver is not finished',
-	'tethered-silicon-guide-cell': 'The comparison with another solver is not finished',
 	'silicon-wavy-beam-light-and-motion': 'The comparison with another solver is not finished',
 	'channel-guided-sound': 'The comparison with another solver is not finished',
 	'silicon-plate-waves': 'The comparison with another solver is not finished',
 	'ln-fbar-2d': 'The plate has many modes close together around the value of the formula, so agreement with it would prove nothing',
 	'membrane-air': 'No published value and no formula for the membrane with its weight and the air together',
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
-	'tapered-slot-antenna': 'The comparison with another solver is not finished',
 	'car-radar-echo': 'Own shape, not rebuilt from an earlier calculation: no other solver, no published value and no formula for this truck',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
+	'line-between-capacitors': 'The comparison with another solver is not finished',
+	'two-coupled-resonators': 'The comparison with another solver is not finished',
 };
