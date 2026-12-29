@@ -8,6 +8,9 @@
 // Open fluid: absorbing layer with the stretched coordinate of layer.ts, reference speed = the speed of sound there.
 // On a sphere of radius r about the source instead: the second-order condition for outgoing waves (Bayliss, Turkel),
 //   dp/dn = -a p + (1 / (2 a)) surface Laplacian of p, a = i k + 1 / r.
+// On any other face: dp/dn = -i k p, exact for plane waves along the normal only.
+// Periodic sides (periodic.ts): the pressure takes the factors of the solid, p_i = f_i p_root. All matrices of the fluid
+// are formed on its nodes and then added up over the classes of nodes, entry (i, j) times conj(f_i) f_j.
 // Incident plane wave p_i = P exp(-i k d . x): the unknown is the scattered pressure in the whole fluid. p_i solves the
 // equation of the fluid, so it loads faces only: + int p_i N_u . n on the wet solid, and - int (dp_i/dn) q / (rho w^2)
 // on all faces where the total pressure has a normal derivative (wet faces and rigid walls).
@@ -19,6 +22,7 @@ import { cellOrder, cellPattern, facetTable, type Csr } from '../common/scalar.t
 import { defaultRule, facetJac, gatherX, physGrad, physPoint, shapeTable } from '../common/lagrange.ts';
 import { cellFaces, slotOf } from './assemble.ts';
 import { layerBoxes, strengthOf, type AbsorbingLayers, type LayerFrame } from './layer.ts';
+import { wholeSides } from './periodic.ts';
 import type { PiezoSystem } from './piezo.ts';
 
 export interface DrivenFluid {
@@ -30,8 +34,12 @@ export interface DrivenFluid {
   layers?: AbsorbingLayers;
   /** 3D: outer faces on a sphere about `center`, through which waves leave (second order) */
   spheres?: ReadonlyArray<{ id: string; select: string[]; center: readonly number[] }>;
+  /** outer faces that let plane waves out along their normal */
+  planes?: ReadonlyArray<{ id: string; select: string[] }>;
   /** faces of given pressure (Pa) */
   pressure?: ReadonlyArray<{ id: string; select: string[]; p: number }>;
+  /** periodic conditions with the sides of the fluid in them (the factors come with the system of the solid) */
+  sides?: ReadonlyArray<{ id: string; select: string[] }>;
   /** incident plane wave: direction of travel and amplitude (Pa) at the origin of the model */
   wave?: { id: string; d: readonly number[]; P: number };
 }
@@ -42,10 +50,16 @@ export interface FluidSystem {
   sys: PiezoSystem;
   /** absorbing layers, in the order of the parts after the first (the fluid outside them) */
   ids: string[];
-  /** open spheres, in the order of the parts after the layers */
+  /** open spheres and planes, in the order of the parts after the layers */
   open: string[];
   /** unknown of the pressure at a node, -1: none */
   at: Int32Array;
+  /** pressure at a node = factor x unknown; null: all 1 */
+  turn: { re: Float64Array; im: Float64Array } | null;
+  /** p / omega^2 form split for an eigen study: K_f, M_f (layers as they are at w) and the planes D, i omega D in place of their part */
+  split(w: number): { on: FluidPart['on']; K: FluidPart; M: FluidPart; D: FluidPart | null };
+  /** int |grad p|^2 / rho outside the layers, of nodal values */
+  gradient(re: Float64Array, im: Float64Array): number;
   parts(w: number): FluidPart[];
   /** loads of the incident wave on all unknowns; null without a wave */
   load(w: number): { re: Float64Array; im: Float64Array } | null;
@@ -71,8 +85,8 @@ function fluidFaces(m: Mesh, fluid: Uint8Array, solid: Uint8Array): Face[] {
 }
 
 /** Boxes of the layers of the fluid and their reference speed; an error when a layer is not made of slabs of one fluid around the rest. */
-export function fluidFrame(m: Mesh, f: Pick<DrivenFluid, 'cells' | 'c' | 'rho' | 'id'>, L: AbsorbingLayers): LayerFrame {
-  const box = layerBoxes({ mesh: m, solid: f.cells, dielectric: new Uint8Array(nCells(m)) }, L, []);
+export function fluidFrame(m: Mesh, f: Pick<DrivenFluid, 'cells' | 'c' | 'rho' | 'id'>, L: AbsorbingLayers, lattice: readonly number[][] = []): LayerFrame {
+  const box = layerBoxes({ mesh: m, solid: f.cells, dielectric: new Uint8Array(nCells(m)) }, L, lattice);
   let c = 0;
   for (let e = 0; e < f.cells.length; e++) if (f.cells[e] && L.of[e]! >= 0) c = Math.max(c, f.c[e]!);
   return { ...FRESH, ...box, c };
@@ -86,10 +100,27 @@ export function requireDryLayers(m: Mesh, f: Pick<DrivenFluid, 'cells' | 'id' | 
   if (own) for (let e = 0; e < solid.length; e++) if (solid[e] && own.of[e]! >= 0) { let n = 0; for (let a = 0; a <= m.dim; a++) if (on.has(m.cells.conn[k * e + a]!)) n++; if (n === m.dim) throw new Error(`${f.id}: the fluid touches the solid inside its absorbing layer '${own.ids[own.of[e]!]}'; an absorbing solid in contact with a fluid is not solved`); }
 }
 
+/** Adds up a matrix over classes of unknowns: entry (i, j) goes to (to_i, to_j) times conj(f_i) f_j. */
+function foldPattern(p: Csr, to: Int32Array, n: number, f: { re: Float64Array; im: Float64Array } | null): { pat: Csr; add(re: Float64Array, im: Float64Array): [Float64Array, Float64Array] } {
+  const rows = Array.from({ length: n }, () => new Set<number>());
+  for (let i = 0; i < p.n; i++) for (let q = p.rowptr[i]!; q < p.rowptr[i + 1]!; q++) rows[to[i]!]!.add(to[p.colidx[q]!]!);
+  const rowptr = new Int32Array(n + 1), cols = rows.map((r, i) => { rowptr[i + 1] = rowptr[i]! + r.size; return Int32Array.from(r).sort(); }), colidx = new Int32Array(rowptr[n]!);
+  cols.forEach((c, i) => colidx.set(c, rowptr[i]!));
+  const pat: Csr = { ...FRESH, n, rowptr, colidx, nnz: rowptr[n]! }, place = new Int32Array(p.nnz), c = new Float64Array(p.nnz).fill(1), s = new Float64Array(p.nnz);
+  for (let i = 0; i < p.n; i++) for (let q = p.rowptr[i]!; q < p.rowptr[i + 1]!; q++) {
+    const j = p.colidx[q]!;
+    place[q] = slotOf(pat, to[i]!, to[j]!);
+    if (f) { c[q] = f.re[i]! * f.re[j]! + f.im[i]! * f.im[j]!; s[q] = f.re[i]! * f.im[j]! - f.im[i]! * f.re[j]!; }
+  }
+  return { ...FRESH, pat, add(re, im) { const x = new Float64Array(pat.nnz), y = new Float64Array(pat.nnz); for (let q = 0; q < p.nnz; q++) { const g = place[q]!; x[g]! += c[q]! * re[q]! - s[q]! * im[q]!; y[g]! += c[q]! * im[q]! + s[q]! * re[q]!; } return [x, y]; } };
+}
+
 /** Adds the pressure of the fluid, its coupling to the solid and its given values to the system of the solid. */
 export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFluid): FluidSystem {
   const dim = m.dim, k = NPC[m.cells.type], nn = nNodes(m), nc = nCells(m), nComp = dim + 1, L = f.layers;
-  if (s.ties) throw new Error(`${f.id}: periodic sides together with a fluid are not solved`);
+  const ties = s.ties;
+  if (ties?.half) throw new Error(`${f.id}: half a body (periodic condition with m) is not solved together with a fluid`);
+  if (ties && f.wave) throw new Error(`${f.id}: an incident plane wave together with periodic sides is not solved`);
   for (let e = 0; e < nc; e++) if (f.cells[e]) {
     if (solid[e]) throw new Error(`${f.id}: the domain ${m.entities.domains[m.cells.domain[e]!]?.id ?? e} is in the fluid and in the solid`);
     if (!(f.rho[e]! > 0) || !(f.c[e]! > 0)) throw new Error(`${f.id}: density or speed of sound of the fluid is missing`);
@@ -99,11 +130,19 @@ export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFl
   for (let e = 0; e < nc; e++) if (f.cells[e]) cells.push(e);
   if (!cells.length) throw new Error(`${f.id}: no domains`);
   for (const e of cells) for (let a = 0; a < k; a++) at[m.cells.conn[k * e + a]!] = 0;
-  for (let v = 0; v < nn; v++) if (at[v] === 0) { at[v] = s.n + list.length; list.push(v); }
-  const np = list.length, n = s.n + np, conn = new Int32Array(k * cells.length);
-  cells.forEach((e, i) => { for (let a = 0; a < k; a++) conn[k * i + a] = at[m.cells.conn[k * e + a]!]! - s.n; });
+  // `loc`: place of a node in the matrices of the fluid; `at`: its unknown, shared by the nodes of a class
+  const loc = new Int32Array(nn).fill(-1), nodes: number[] = [];
+  for (let v = 0; v < nn; v++) if (at[v] === 0) {
+    const r = ties ? ties.root[v]! : v;
+    if (at[r]! < 0) throw new Error(`${f.id}: periodic sides: at (${Array.from({ length: dim }, (_, d) => m.nodes[dim * v + d]!.toPrecision(5)).join(', ')}) m one side of the cell belongs to the fluid and the other does not; both sides must be alike`);
+    loc[v] = nodes.length; nodes.push(v);
+    if (r === v) { at[v] = s.n + list.length; list.push(v); } else at[v] = at[r]!;
+  }
+  const turn = ties && s.turn ? { re: ties.re, im: ties.im } : null, np = list.length, nl = nodes.length, n = s.n + np, conn = new Int32Array(k * cells.length);
+  cells.forEach((e, i) => { for (let a = 0; a < k; a++) conn[k * i + a] = loc[m.cells.conn[k * e + a]!]!; });
   // pattern of the pressure alone, from the cells of the fluid
-  const P = cellPattern({ ...m, nodes: new Float64Array(np * dim), cells: { ...m.cells, conn } } as Mesh);
+  const PL = cellPattern({ ...m, nodes: new Float64Array(nl * dim), cells: { ...m.cells, conn } } as Mesh), fold = ties ? foldPattern(PL, Int32Array.from(nodes, (v) => at[v]! - s.n), np, turn ? { re: Float64Array.from(nodes, (v) => turn.re[v]!), im: Float64Array.from(nodes, (v) => turn.im[v]!) } : null) : null, P = fold ? fold.pat : PL;
+  const folded = (re: Float64Array, im: Float64Array): [Float64Array, Float64Array] => (fold ? fold.add(re, im) : [re, im]);
   // coupling over the wet faces: triplets (u, p, value)
   const faces = fluidFaces(m, f.cells, solid), wet = faces.filter((x) => x.solid), tf = facetTable(m, 2 * cellOrder(m) + 2), kf = tf.nn;
   requireDryLayers(m, f, solid);
@@ -123,28 +162,32 @@ export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFl
       each(w, q * kf);
     }
   };
-  const C = new Array<Map<number, number> | null>(s.n).fill(null);
+  const C = new Array<Map<number, [number, number]> | null>(s.n).fill(null);
   for (const face of wet) over(face, (w, o) => {
     for (let a = 0; a < kf; a++) for (let d = 0; d < dim; d++) {
       const g = s.map[nComp * face.nodes[a]! + d]!; if (g < 0) continue;
       const row = (C[g] ??= new Map());
-      for (let b = 0; b < kf; b++) { const j = at[face.nodes[b]!]!; row.set(j, (row.get(j) ?? 0) + tf.N[o + a]! * tf.N[o + b]! * nrm[d]! * w); }
+      const ur = s.turn ? s.turn.re[nComp * face.nodes[a]! + d]! : 1, ui = s.turn ? s.turn.im[nComp * face.nodes[a]! + d]! : 0;
+      for (let b = 0; b < kf; b++) {
+        const v = face.nodes[b]!, j = at[v]!, x = tf.N[o + a]! * tf.N[o + b]! * nrm[d]! * w, pr = turn ? turn.re[v]! : 1, pi = turn ? turn.im[v]! : 0, c = row.get(j) ?? row.set(j, [0, 0]).get(j)!;
+        c[0] += x * (ur * pr + ui * pi); c[1] += x * (ur * pi - ui * pr);   // conj(factor of u) x factor of p
+      }
     }
   });
   const back = Array.from(list, (): number[] => []);   // rows of u at a pressure, ascending
   let nC = 0;
   C.forEach((r, g) => { if (r) for (const j of r.keys()) { back[j - s.n]!.push(g); nC++; } });
   const old = s.pat, rowptr = new Int32Array(n + 1), colidx = new Int32Array(old.nnz + 2 * nC + P.nnz), base = new Int32Array(np);
-  const K = new Float64Array(colidx.length), M = new Float64Array(colidx.length), KI = s.KI ? new Float64Array(colidx.length) : null;
+  const K = new Float64Array(colidx.length), M = new Float64Array(colidx.length), KI = s.KI ? new Float64Array(colidx.length) : null, MI = s.MI ? new Float64Array(colidx.length) : null;
   let z = 0;
   for (let i = 0; i < s.n; i++) {
-    for (let q = old.rowptr[i]!; q < old.rowptr[i + 1]!; q++, z++) { colidx[z] = old.colidx[q]!; K[z] = s.K[q]!; M[z] = s.M[q]!; if (KI) KI[z] = s.KI![q]!; }
+    for (let q = old.rowptr[i]!; q < old.rowptr[i + 1]!; q++, z++) { colidx[z] = old.colidx[q]!; K[z] = s.K[q]!; M[z] = s.M[q]!; if (KI) KI[z] = s.KI![q]!; if (MI) MI[z] = s.MI![q]!; }
     const r = C[i];
-    if (r) for (const [j, v] of [...r].sort((a, b) => a[0] - b[0])) { colidx[z] = j; K[z++] = -v; }
+    if (r) for (const [j, v] of [...r].sort((a, b) => a[0] - b[0])) { colidx[z] = j; K[z] = -v[0]; if (KI) KI[z] = -v[1]; z++; }
     rowptr[i + 1] = z;
   }
   for (let i = 0; i < np; i++) {
-    for (const g of back[i]!) { colidx[z] = g; K[z++] = -C[g]!.get(s.n + i)!; }
+    for (const g of back[i]!) { const v = C[g]!.get(s.n + i)!; colidx[z] = g; K[z] = -v[0]; if (KI) KI[z] = v[1]; z++; }
     base[i] = z;
     for (let q = P.rowptr[i]!; q < P.rowptr[i + 1]!; q++) colidx[z++] = s.n + P.colidx[q]!;
     rowptr[s.n + i + 1] = z;
@@ -155,17 +198,18 @@ export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFl
   for (const g of f.pressure ?? []) for (const v of facetNodes(m, facetsOn(m, g.select))) {
     const j = at[v]!;
     if (j < 0) throw new Error(`${f.id}: the given pressure '${g.id}' is not on the fluid`);
+    if (turn && g.p !== 0) throw new Error(`${f.id}: with a wavevector other than 0 a given pressure can only be 0: '${g.id}'`);
     if (fixed[j] && val[j] !== g.p) throw new Error(`${f.id}: '${g.id}' meets another given pressure of a different value`);
     fixed[j] = 1; val[j] = g.p;
   }
-  const sys: PiezoSystem = { ...s, n, pat: { ...FRESH, n, rowptr, colidx, nnz: z }, K, M, KI, F: grow(s.F), fixed, val };
+  const sys: PiezoSystem = { ...s, n, pat: { ...FRESH, n, rowptr, colidx, nnz: z }, K, M, KI, MI, F: grow(s.F), FI: s.FI ? grow(s.FI) : null, valI: s.valI ? grow(s.valI) : null, fixed, val };
   const src = new Int32Array(P.nnz), dof = Int32Array.from(list, (_, i) => s.n + i);
   for (let i = 0; i < np; i++) for (let q = P.rowptr[i]!; q < P.rowptr[i + 1]!; q++) src[q] = base[i]! + q - P.rowptr[i]!;
   const on = { pat: P, dof, src };
 
   // the fluid outside the layers: the same matrices at every frequency
-  const Kf = new Float64Array(P.nnz), Mr = new Float64Array(P.nnz), Mi = new Float64Array(P.nnz), weight = new Float64Array(nn), Ke = new Float64Array(k * k), Me = new Float64Array(k * k), slots = new Int32Array(k * k);
-  const slotsOf = (i: number): void => { for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) slots[a * k + b] = slotOf(P, conn[k * i + a]!, conn[k * i + b]!); };
+  const none = new Float64Array(PL.nnz), Ku = new Float64Array(PL.nnz), Mu = new Float64Array(PL.nnz), Mv = new Float64Array(PL.nnz), weight = new Float64Array(nn), Ke = new Float64Array(k * k), Me = new Float64Array(k * k), slots = new Int32Array(k * k);
+  const slotsOf = (i: number): void => { for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) slots[a * k + b] = slotOf(PL, conn[k * i + a]!, conn[k * i + b]!); };
   const r = defaultRule(m.cells.type, 2 * cellOrder(m)), t = shapeTable(m.cells.type, r);
   let lossy = false;
   cells.forEach((e, i) => {
@@ -180,19 +224,20 @@ export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFl
       for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) { let g = 0; for (let d = 0; d < dim; d++) g += G[dim * a + d]! * G[dim * b + d]!; Ke[a * k + b]! += (g * w) / rho; Me[a * k + b]! += t.N[q * k + a]! * t.N[q * k + b]! * w * bulk; }
     }
     slotsOf(i);
-    for (let h = 0; h < k * k; h++) { const g = slots[h]!; Kf[g]! += Ke[h]!; Mr[g]! += Me[h]! / (1 + eta * eta); Mi[g]! -= (eta * Me[h]!) / (1 + eta * eta); }
+    for (let h = 0; h < k * k; h++) { const g = slots[h]!; Ku[g]! += Ke[h]!; Mu[g]! += Me[h]! / (1 + eta * eta); Mv[g]! -= (eta * Me[h]!) / (1 + eta * eta); }
     for (let a = 0; a < k; a++) weight[m.cells.conn[k * e + a]!]! += vol / k;
   });
 
-  const frame = L ? fluidFrame(m, f, L) : null, rl = defaultRule(m.cells.type, dim === 3 ? 5 : 2 * cellOrder(m) + 2), tl = shapeTable(m.cells.type, rl);
-  /** matrices of the layers with their strength times `by` */
-  const layers = (w: number, by: number): FluidPart[] => {
+  const [Kf, KfI] = folded(Ku, none), [Mr, Mi] = folded(Mu, Mv);
+  const frame = L ? fluidFrame(m, f, L, ties?.lattice ?? []) : null, rl = defaultRule(m.cells.type, dim === 3 ? 5 : 2 * cellOrder(m) + 2), tl = shapeTable(m.cells.type, rl);
+  /** matrices of the layers at the frequency w with their strength times `by`: stiffness times `wk` less mass times `wm` */
+  const layers = (w: number, by: number, wk = 1 / (w * w), wm = 1): FluidPart[] => {
     if (!L) return [];
-    const out = L.ids.map((): FluidPart => ({ ...FRESH, on, re: new Float64Array(P.nnz), im: new Float64Array(P.nnz) })), g = strengthOf(L, frame!, w, by), Ar = new Float64Array(k * k), Ai = new Float64Array(k * k), sr = new Float64Array(dim), si = new Float64Array(dim);
+    const out = L.ids.map((): FluidPart => ({ ...FRESH, on, re: new Float64Array(PL.nnz), im: new Float64Array(PL.nnz) })), g = strengthOf(L, frame!, w, by), Ar = new Float64Array(k * k), Ai = new Float64Array(k * k), sr = new Float64Array(dim), si = new Float64Array(dim);
     cells.forEach((e, i) => {
       const l = L.of[e]!; if (l < 0) return;
       gatherX(m.nodes, dim, m.cells.conn, e, k, X); Ar.fill(0); Ai.fill(0);
-      const eta = f.eta?.[e] || 0, bulk = 1 / (f.rho[e]! * f.c[e]! ** 2 * (1 + eta * eta)), ir = 1 / (f.rho[e]! * w * w);
+      const eta = f.eta?.[e] || 0, bulk = wm / (f.rho[e]! * f.c[e]! ** 2 * (1 + eta * eta)), ir = wk / f.rho[e]!;
       for (let q = 0; q < rl.n; q++) {
         const w0 = physGrad(tl, q, X, dim, G) * rl.wts[q]!;
         physPoint(tl, q, X, dim, Q);
@@ -211,6 +256,7 @@ export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFl
       const o = out[l]!;
       for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) { const h = a <= b ? a * k + b : b * k + a, q = slots[a * k + b]!; o.re[q]! += Ar[h]!; o.im[q]! += Ai[h]!; }
     });
+    for (const o of out) [o.re, o.im] = folded(o.re, o.im);
     return out;
   };
 
@@ -239,12 +285,25 @@ export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFl
     const dist = own.flatMap((x) => [...x.nodes].map((v) => Math.hypot(...[0, 1, 2].map((d) => m.nodes[3 * v + d]! - b.center[d]!)))), R = Math.max(...dist);
     if (Math.min(...dist) < R * (1 - 1e-6)) throw new Error(`${f.id}: '${b.id}' is not a sphere about its centre: the distance of its points runs from ${Math.min(...dist).toPrecision(4)} to ${R.toPrecision(4)} m; use an absorbing layer (pml) on other shapes`);
     return { ...FRESH, id: b.id, faces: own, R };
-  }), leaves = new Set(balls.flatMap((b) => b.faces));
+  });
+  const flats = (f.planes ?? []).map((b) => ({ ...FRESH, id: b.id, faces: facetsOn(m, b.select).map((q) => { const x = outer.get([...m.facets.conn.subarray(kf * q, kf * q + kf)].sort((a, b) => a - b).join()); if (!x || x.solid) throw new Error(`${f.id}: '${b.id}' is not on the outer side of the fluid`); if (L && L.of[x.cell]! >= 0) throw new Error(`${f.id}: '${b.id}' lies on an absorbing layer; use one of the two`); return x; }) }));
+  const leaves = new Set([...balls, ...flats].flatMap((b) => b.faces));
+  /** int p q / (rho c) over the open planes: i times it over omega is their part, i omega times it that of an eigen study */
+  const planes = flats.map((b): [Float64Array, Float64Array] => {
+    const re = new Float64Array(PL.nnz);
+    for (const x of b.faces) { const h = 1 / (f.rho[x.cell]! * f.c[x.cell]!), zs = Array.from(x.nodes, (v) => loc[v]!); over(x, (dS, o) => { for (let i = 0; i < kf; i++) for (let j = 0; j < kf; j++) re[slotOf(PL, zs[i]!, zs[j]!)]! += h * dS * tf.N[o + i]! * tf.N[o + j]!; }); }
+    return folded(re, none);
+  });
+  if (ties) {
+    // walls between the cells: a side of the fluid that is not in a condition
+    const wet1 = Uint8Array.from(loc, (v) => (v >= 0 ? 1 : 0));
+    for (const c of f.sides ?? []) wholeSides(m, c.id, facetsOn(m, c.select), wet1, wet1, f.id);
+  }
   /** sphere conditions: (1 / (rho w^2)) [a p q + grad_s p . grad_s q / (2 a)] over the faces */
   const spheres = (w: number): FluidPart[] => balls.map((b) => {
-    const re = new Float64Array(P.nnz), im = new Float64Array(P.nnz), S = new Float64Array(kf * 3);
+    const re = new Float64Array(PL.nnz), im = new Float64Array(PL.nnz), S = new Float64Array(kf * 3);
     for (const x of b.faces) {
-      const kw = w / f.c[x.cell]!, ar = 1 / b.R, h = 1 / (f.rho[x.cell]! * w * w), z2 = 2 * (ar * ar + kw * kw), br = ar / z2, bi = -kw / z2, zs = Array.from(x.nodes, (v) => at[v]! - s.n);
+      const kw = w / f.c[x.cell]!, ar = 1 / b.R, h = 1 / (f.rho[x.cell]! * w * w), z2 = 2 * (ar * ar + kw * kw), br = ar / z2, bi = -kw / z2, zs = Array.from(x.nodes, (v) => loc[v]!);
       let q = 0;
       over(x, (dS, o) => {
         // gradient along the face: tangents t1, t2, dN = dN/ds1 (dual of t1) + dN/ds2 (dual of t2)
@@ -253,21 +312,36 @@ export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFl
         const g11 = t1[0]! ** 2 + t1[1]! ** 2 + t1[2]! ** 2, g22 = t2[0]! ** 2 + t2[1]! ** 2 + t2[2]! ** 2, g12 = t1[0]! * t2[0]! + t1[1]! * t2[1]! + t1[2]! * t2[2]!, det = g11 * g22 - g12 * g12;
         for (let i = 0; i < kf; i++) { const u = tf.dN[off + 2 * i]!, v = tf.dN[off + 2 * i + 1]!, a1 = (g22 * u - g12 * v) / det, a2 = (g11 * v - g12 * u) / det; for (let d = 0; d < 3; d++) S[3 * i + d] = a1 * t1[d]! + a2 * t2[d]!; }
         for (let i = 0; i < kf; i++) for (let j = 0; j < kf; j++) {
-          const N = tf.N[o + i]! * tf.N[o + j]!, G2 = S[3 * i]! * S[3 * j]! + S[3 * i + 1]! * S[3 * j + 1]! + S[3 * i + 2]! * S[3 * j + 2]!, c = slotOf(P, zs[i]!, zs[j]!);
+          const N = tf.N[o + i]! * tf.N[o + j]!, G2 = S[3 * i]! * S[3 * j]! + S[3 * i + 1]! * S[3 * j + 1]! + S[3 * i + 2]! * S[3 * j + 2]!, c = slotOf(PL, zs[i]!, zs[j]!);
           re[c]! += h * dS * (ar * N + br * G2); im[c]! += h * dS * (kw * N + bi * G2);
         }
       });
     }
-    return { ...FRESH, on, re, im };
+    const [a, b2] = folded(re, im);
+    return { ...FRESH, on, re: a, im: b2 };
   });
   const wc = f.c[cells[0]!]!, wr = f.rho[cells[0]!]!;
   const phase = (w: number, x: ArrayLike<number>, o = 0): [number, number] => { let a = 0; for (let d = 0; d < dim; d++) a -= (w / wc) * W!.d[d]! * x[o + d]!; return [W!.P * Math.cos(a), W!.P * Math.sin(a)]; };
   return {
-    sys, ids: L ? L.ids : [], open: balls.map((b) => b.id), at, weight,
+    sys, ids: L ? L.ids : [], open: [...balls, ...flats].map((b) => b.id), at, weight, turn,
+    split(w) {
+      if (balls.length) throw new Error(`${f.id}: an open sphere is not solved in an eigen study; use an absorbing layer (pml)`);
+      const K: FluidPart = { ...FRESH, on, re: Kf.slice(), im: KfI.slice() }, M: FluidPart = { ...FRESH, on, re: Mr.slice(), im: Mi.slice() }, D: FluidPart | null = planes.length ? { ...FRESH, on, re: new Float64Array(P.nnz), im: new Float64Array(P.nnz) } : null;
+      const add = (o: FluidPart, re: Float64Array, im: Float64Array, t: number): void => { for (let q = 0; q < P.nnz; q++) { o.re[q]! += t * re[q]!; o.im[q]! += t * im[q]!; } };
+      for (const l of layers(w, 1, 1, 0)) add(K, l.re, l.im, 1);
+      for (const l of layers(w, 1, 0, 1)) add(M, l.re, l.im, -1);
+      for (const [re, im] of planes) add(D!, re, im, 1);
+      return { ...FRESH, on, K, M, D };
+    },
+    gradient(re, im) {
+      let t = 0;
+      for (let i = 0; i < nl; i++) for (let q = PL.rowptr[i]!; q < PL.rowptr[i + 1]!; q++) { const a = nodes[i]!, b = nodes[PL.colidx[q]!]!; t += Ku[q]! * (re[a]! * re[b]! + im[a]! * im[b]!); }
+      return t;
+    },
     parts(w) {
       const re = new Float64Array(P.nnz), im = new Float64Array(P.nnz);
-      for (let q = 0; q < P.nnz; q++) { re[q] = Kf[q]! / (w * w) - Mr[q]!; im[q] = -Mi[q]!; }
-      return [{ ...FRESH, on, re, im }, ...layers(w, 1), ...spheres(w)];
+      for (let q = 0; q < P.nnz; q++) { re[q] = Kf[q]! / (w * w) - Mr[q]!; im[q] = KfI[q]! / (w * w) - Mi[q]!; }
+      return [{ ...FRESH, on, re, im }, ...layers(w, 1), ...spheres(w), ...planes.map(([a, b]): FluidPart => ({ ...FRESH, on, re: b.map((v) => -v / w), im: a.map((v) => v / w) }))];
     },
     load(w) {
       if (!W) return null;

@@ -16,6 +16,7 @@ class MockWorker {
 		if (msg.type !== 'run') return;
 		queueMicrotask(() => { if (!this.terminated) this.onmessage?.({ data: { type: 'result', id: msg.id, solution: { scalars: {} }, ts: 't' } } as MessageEvent); });
 	}
+	addEventListener(): void {}
 	terminate(): void { this.terminated = true; }
 }
 (globalThis as { Worker?: unknown }).Worker = MockWorker;

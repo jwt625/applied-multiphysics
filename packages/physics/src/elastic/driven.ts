@@ -4,13 +4,15 @@
 // (coupled/piezo-driven.ts), with periodic sides, absorbing layers, loss factors and complex stresses.
 
 import type { RunContext, Solution } from '@amp/spec/types';
-import { bcsOf, cellProps, q } from '../common/ctx.ts';
+import { bcsOf, cellProps, eigenStudy, q } from '../common/ctx.ts';
 import { nCells, selectEntities } from '../common/mesh.ts';
 import { solvePiezoDriven } from '../coupled/piezo-driven.ts';
+import { dampedOf } from '../coupled/damped.ts';
 import { layersOf } from '../coupled/layer.ts';
+import { solvePiezoWaves } from '../coupled/piezo-modes.ts';
 import type { DrivenFluid } from '../coupled/fluid.ts';
 import { isotropicStiffness, type Mat } from '../coupled/tensors.ts';
-import type { PiezoCellMaterial } from '../coupled/piezo.ts';
+import type { PiezoCellMaterial, PiezoProblem } from '../coupled/piezo.ts';
 import { crystalLaw } from './crystal.ts';
 import { withNotes, type ElasticProblem } from './index.ts';
 import type { SolidPeriodic } from './bloch.ts';
@@ -22,13 +24,13 @@ function planeStress(C: Mat, name: string): Mat {
   return out;
 }
 
-export async function solveElasticDriven(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPeriodic[], fluid?: DrivenFluid): Promise<Solution> {
-  const spec = ctx.spec, m = ctx.mesh, nc = nCells(m);
-  if (p.model === 'axisym') throw new Error('elastic: a frequency study of an axisymmetric solid is not solved; use a 3D model');
-  if (p.thermal || p.strains) throw new Error('elastic: thermal and moisture strains are constant in time and have no part in a frequency study');
-  if (p.reactions) throw new Error('elastic: settings.reactions is not available in a frequency study; remove it');
+/** The solid as a piezoelectric body without potential: what its frequency and complex eigen studies share. */
+function asPiezo(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPeriodic[]): Omit<PiezoProblem, 'floating' | 'study' | 'strains'> {
+  const spec = ctx.spec, m = ctx.mesh, nc = nCells(m), what = ctx.study.type === 'eigen' ? 'an eigen study with an absorber' : 'a frequency study';
+  if (p.model === 'axisym') throw new Error(`elastic: ${what} of an axisymmetric solid is not solved; use a 3D model`);
+  if (p.thermal || p.strains) throw new Error(`elastic: thermal and moisture strains are constant in time and have no part in ${what}`);
+  if (p.reactions) throw new Error(`elastic: settings.reactions is not available in ${what}; remove it`);
   if (!p.mask) throw new Error('elastic: no domains');
-  const freqs = ((ctx.study.settings as { values?: unknown[] } | undefined)?.values ?? []).map((v, i) => q(spec, v, `${ctx.study.id}.values[${i}]`));
   const rho = cellProps(ctx, ['rho']).values.rho!, owner = new Map<number, string>();
   for (const mt of spec.materials ?? []) for (const d of selectEntities(m.entities, 'domains', mt.select)) owner.set(d, mt.id);
   const mats: PiezoCellMaterial[] = [], index = new Map<string, number>(), matOf = new Int32Array(nc);
@@ -45,11 +47,22 @@ export async function solveElasticDriven(ctx: RunContext, p: ElasticProblem, per
     }
     matOf[e] = i;
   }
-  const layers = layersOf(spec, ctx.physicsId, m);
-  const sol = await solvePiezoDriven({
+  const layers = layersOf(spec, ctx.physicsId, m), damped = dampedOf(spec, ctx.physicsId, m);
+  return {
     mesh: m, model: p.model === '3d' ? '3d' : 'plane-strain', solid: Uint8Array.from(p.mask), dielectric: new Uint8Array(nc), matOf, mats, solidBcs: p.bcs as never,
-    ground: [], potentials: [], terminals: [], freqs, spec, signal: ctx.signal, stress: true, who: 'elastic', progress: (...a) => ctx.progress?.(...a),
-    ...(periodic.length ? { periodic } : {}), ...(layers ? { layers } : {}), ...(fluid ? { fluid, tags: { u: ctx.physicsId, V: ctx.physicsId } } : {}),
+    ground: [], potentials: [], spec, signal: ctx.signal, who: 'elastic', ...(periodic.length ? { periodic } : {}), ...(layers ? { layers } : {}), ...(damped ? { damped } : {}),
+  };
+}
+
+/** Modes of a solid with an absorbing layer or a damped density, or beside a fluid that is open or repeats: complex frequencies, with or without a wavevector. */
+export async function solveElasticAbsorbed(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPeriodic[], fluid?: DrivenFluid): Promise<Solution> {
+  return withNotes(await solvePiezoWaves({ ...asPiezo(ctx, p, periodic), ...(fluid ? { fluid, tags: { u: ctx.physicsId, V: ctx.physicsId } } : {}), floating: [], study: { kind: 'eigen', ...eigenStudy(ctx) } }) as Solution, p.notes ?? []);
+}
+
+export async function solveElasticDriven(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPeriodic[], fluid?: DrivenFluid): Promise<Solution> {
+  const freqs = ((ctx.study.settings as { values?: unknown[] } | undefined)?.values ?? []).map((v, i) => q(ctx.spec, v, `${ctx.study.id}.values[${i}]`));
+  const sol = await solvePiezoDriven({
+    ...asPiezo(ctx, p, periodic), terminals: [], freqs, stress: true, progress: (...a) => ctx.progress?.(...a), ...(fluid ? { fluid, tags: { u: ctx.physicsId, V: ctx.physicsId } } : {}),
   });
   return withNotes(sol as Solution, p.notes ?? []);
 }

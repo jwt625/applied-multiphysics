@@ -3,6 +3,7 @@
 import type { Mesh } from '@amp/spec/types';
 import type { Field2D, RefinedDisplay } from './field2d';
 import type { FromPost, ToPost } from './post.worker';
+import { noteFailure, watchCode } from '../shell/code-gone.ts';
 
 type ProbeHit = Extract<FromPost, { type: 'probe' }>;
 type WithoutReq<T> = T extends unknown ? Omit<T, 'req'> : never;
@@ -30,7 +31,7 @@ export class PostClient {
 	private probeBusy = false;
 	private probeNext: { x: number; y: number; cb: (h: ProbeHit) => void } | null = null;
 
-	constructor(make: (name: string) => PostWorker = (name) => new Worker(new URL('./post.worker.ts', import.meta.url), { type: 'module', name })) {
+	constructor(make: (name: string) => PostWorker = (name) => watchCode(new Worker(new URL('./post.worker.ts', import.meta.url), { type: 'module', name }))) {
 		this.make = make;
 		this.start();
 	}
@@ -47,6 +48,7 @@ export class PostClient {
 				void navigator.locks.request(name, () => this.died(w, 'it ended without a message')).catch(() => { if (this.w === w) this.watched = false; });
 				return;
 			}
+			if (m.type === 'error' && noteFailure(m.message)) m.message = 'a part of the page could not be loaded';
 			const f = this.waiting.get(m.req);
 			if (f) { this.waiting.delete(m.req); f(m); }
 		};

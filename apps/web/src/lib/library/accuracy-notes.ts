@@ -35,14 +35,12 @@ export const NOT_COMPARABLE: ReadonlySet<string> = new Set(['ln-strips-end-elect
 export const UNGRADED: Readonly<Record<string, string>> = {
 	'ln-strips-end-electrodes': 'No usable result of the other calculation is available, so there is nothing to compare with',
 	'wave-machine-arms': 'Only the equations were compared with another solver, on its mesh and with the points it holds, which the app cannot hold in a cell that repeats',
-	'silicon-wavy-beam-light-and-motion': 'The comparison with another solver is not finished',
-	'channel-guided-sound': 'The comparison with another solver is not finished',
-	'silicon-plate-waves': 'The comparison with another solver is not finished',
 	'ln-fbar-2d': 'The plate has many modes close together around the value of the formula, so agreement with it would prove nothing',
 	'membrane-air': 'No published value and no formula for the membrane with its weight and the air together',
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
 	'car-radar-echo': 'Own shape, not rebuilt from an earlier calculation: no other solver, no published value and no formula for this truck',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
-	'line-between-capacitors': 'The comparison with another solver is not finished',
-	'two-coupled-resonators': 'The comparison with another solver is not finished',
+	'fan-probe-guide-to-chip-line': 'The comparison with another solver is not finished',
+	'silicon-coated-glass-rod': 'The comparison with another solver is not finished',
+	'ln-ridges-across-gap': 'The comparison with another solver is not finished',
 };
