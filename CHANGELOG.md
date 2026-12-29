@@ -5,6 +5,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Waves in 3D: the magnetic field of standing waves, of periodic cells and of a plane wave on a body, and the electric and magnetic energy density (`We`, `Wm`). An integral of these gives the share of the energy in a part, also in a layer that is far thinner than the rest.
+- The permittivity can be read in expressions as `eps_r`, in 3D and in 2D.
+- Standing waves in 3D with several materials: the electric field at a material border keeps one value on each side. Before, plots and integrals took the mean of both.
 - New model: a flat microwave cavity with a silicon plate and a chip that carries two metal pads, with its waves and the capacitance between the pads.
 - New model: a metal-coated silicon block that rings above 100 GHz and is held by four thin tethers, which its waves cannot enter.
 - New model: a microwave cavity made with a drill only, from two rows of blind holes that overlap in one block of metal.

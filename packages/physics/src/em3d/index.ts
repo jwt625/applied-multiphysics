@@ -29,7 +29,8 @@ import { emCellReadiness, permittivities, runEmCell, symEigen3 } from './bloch.t
 import { CellEval, tensorMatrices } from './elements.ts';
 import { cellDissection } from './order.ts';
 import { solvedStudy } from '../studies.ts';
-import { C0, refTables, toHcurlMesh, type HcurlMesh } from './base.ts';
+import { C0, inCellOrder, refTables, toHcurlMesh, type HcurlMesh } from './base.ts';
+import { cellForm, energyFields, energyOf, magnetic, magneticFields, permittivityFields, volumes } from './fields.ts';
 export { C0, toHcurlMesh, type HcurlMesh } from './base.ts';
 
 // ------------------------------------------------------------------------------------------ curved element tables
@@ -297,6 +298,13 @@ export function fieldCharacter(E: Float64Array, C: Float64Array, W: Float64Array
   return { ezFraction: all > 0 ? ez / all : 0, m: best };
 }
 
+/** Group of equal permittivity per cell (-1 outside the physics), or null with one medium. The normal part of E jumps between groups. */
+export function mediaGroups(eps: (t: number) => number | string, mask: Uint8Array | null | undefined, nT: number): Int32Array | null {
+  const of = new Map<number | string, number>(), g = new Int32Array(nT).fill(-1);
+  for (let t = 0; t < nT; t++) if (!mask || mask[t]) { const k = eps(t); let i = of.get(k); if (i === undefined) of.set(k, i = of.size); g[t] = i; }
+  return of.size > 1 ? g : null;
+}
+
 export async function solveCavity(p: CavityProblem): Promise<Solution & { detail: CavityDetail }> {
   const timer = new StageTimer();
   const { mesh, order } = p;
@@ -316,21 +324,23 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   const active = new Uint8Array(nDof);
   const crystal = (t: number): number[] | undefined => p.tensors?.eps[p.tensors.of[t]!], full = p.tensors ? new CellEval(hm, order, useCurved, p.nGauss ?? 4) : null;
   let nCurved = 0;
-  for (let t = 0; t < nT; t++) {
-    if (p.mask && !p.mask[t]) continue;
+  /** curl and mass matrix of cell t into Se and Me */
+  const element = (t: number): void => {
     const eps = p.epsR[t]!, nu = 1 / p.muR[t]!, own = crystal(t);
     if (own) {
       tensorMatrices(full!.at(t), (_x, _y, _z, re, im) => { re.fill(0); im.fill(0); re[0] = re[4] = re[8] = nu; }, (_x, _y, _z, re, im) => { re.set(own); im.fill(0); }, Se, Si, Me, Mi);
-      if (useCurved && hm.curved[t]) nCurved++;
     } else if (useCurved && hm.curved[t]) {
       for (let a = 0; a < 10; a++) for (let d = 0; d < 3; d++) X10[3 * a + d] = mesh.nodes[3 * hm.geo10![10 * t + a]! + d]!;
       curvedTetMatrices(order, X10, nu, eps, Se, Me, p.nGauss ?? 4);
-      nCurved++;
     } else {
       for (let a = 0; a < 4; a++) for (let d = 0; d < 3; d++) P[3 * a + d] = mesh.nodes[3 * hm.tets[4 * t + a]! + d]!;
       const V = tetGrads(P, g);
       tetMatricesP(order, g, V, { re: [nu, nu, nu], im: [0, 0, 0] }, { re: [eps, eps, eps], im: [0, 0, 0] }, Se, Si, Me, Mi, work);
     }
+  };
+  for (let t = 0; t < nT; t++) {
+    if (p.mask && !p.mask[t]) continue;
+    element(t); if (useCurved && hm.curved[t]) nCurved++;
     const base = ndt * ndt * t, td = p.tanDelta ? p.tanDelta[t]! : 0;
     for (let i = 0; i < ndt; i++) {
       active[space.tetDofs[ndt * t + i]!] = 1;
@@ -513,13 +523,19 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   const ezFraction = new Float64Array(keep.length), azimuthalOrder = new Int32Array(keep.length);
   const fields: FieldData[] = [];
   const scalars: Solution['scalars'] = {};
-  const tmp = new Float64Array(nf);
+  const tmp = new Float64Array(nf), group = mediaGroups((t) => (crystal(t) ? `crystal ${p.tensors!.of[t]}` : p.epsR[t]!), p.mask, nT), two = new CellEval(hm, order, useCurved, 2), all: Float64Array[] = [];
   keep.forEach((i, k) => {
     const x = eig.vecs[i]!;
     const full = new Float64Array(nDof);
     for (let r = 0; r < nf; r++) full[R.inv[r]!] = x[r]!;
     fields.push({ name: 'E', unit: 'V/m', space: order === 1 ? 'NED1' : 'NED2', components: 3, data: full, step: k });
-    fields.push({ name: 'E_nodal', unit: 'V/m', space: hm.geo10 ? 'H1P2' : 'H1P1', components: 3, data: nodalFields(hm, order, space.tetDofs, full, useCurved, p.mask), step: k });
+    // with several media also per cell: the normal part of E jumps between them
+    const own = group ? new Float64Array(3 * (hm.geo10 ? 10 : 4) * nT) : undefined, nodal = nodalFields(hm, order, space.tetDofs, full, useCurved, p.mask, own);
+    if (own) inCellOrder(mesh, hm, own);
+    fields.push({ name: 'E_nodal', unit: 'V/m', space: hm.geo10 ? 'H1P2' : 'H1P1', components: 3, data: nodal, step: k, ...(own ? { elementNodal: own, cellGroup: group! } : {}) });
+    const omega = 2 * Math.PI * freqs[k]!;
+    fields.push(...magneticFields(hm, magnetic({ mesh, hm, tetDofs: space.tetDofs, ndt, mask: p.mask ?? null, mu: p.muR }, two, { re: full }, omega), k));
+    all.push(full);
     if (p.characterize ?? true) {
       const cf = centroidFields(hm, order, space.tetDofs, full, useCurved);
       const ch = fieldCharacter(cf.E, cf.C, cf.W, p.axis?.[0] ?? 0, p.axis?.[1] ?? 0);
@@ -533,6 +549,14 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
       scalars[`Q_${k}`] = { ...FRESH, value: dotVec(x, tmp) / lossW, unit: '1' };
     }
   });
+  // energy densities and permittivity: one pass over the cells for all modes
+  const V = volumes(hm, two, new CellEval(hm, order, useCurved, 4), p.mask), dens = all.map(() => [new Float64Array(nT).fill(NaN), new Float64Array(nT).fill(NaN)] as const);
+  for (let t = 0; t < nT; t++) {
+    if (p.mask && !p.mask[t]) continue;
+    element(t);
+    all.forEach((x, k) => { const of = (A: Float64Array) => cellForm(A, space.tetDofs, ndt, t, { re: x }); [dens[k]![0][t], dens[k]![1][t]] = energyOf(of(Me), of(Se), 2 * Math.PI * freqs[k]!, V[t]!); });
+  }
+  dens.forEach(([we, wm], k) => fields.push(...energyFields(we, wm, k), ...(p.tensors ? [] : permittivityFields(p.epsR, null, p.mask ?? null, k))));
   timer.stop('post');
   const nBelow = p.shiftHz && !useAms && eig.stats.nNegative !== null ? eig.stats.nNegative - (doProject ? 0 : nH) : null;
   const amsLine = useAms ? `AMS-preconditioned CG (${order === 2 ? 'p-multigrid ND2 -> ND1, ' : ''}rtol ${amsRtol}, ${amsStats.solves} solves, iterations ${amsStats.itMin}-${amsStats.itMax}, max relative residual ${amsStats.relresMax.toExponential(2)})` : '';
