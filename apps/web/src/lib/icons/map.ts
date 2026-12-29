@@ -4,7 +4,7 @@
 // test/icons.test.ts fails when a name has no file, or a physics, dimension, study or coupling of a listed model no entry.
 
 export const ICONS = [
-	'heat', 'elastic', 'currents', 'electrostatics', 'magnetostatics', 'acoustics', 'em-modes', 'emw-2d', 'emw', 'emw-axisym', 'moisture', 'physics',
+	'heat', 'elastic', 'currents', 'electrostatics', 'magnetostatics', 'acoustics', 'em-modes', 'emw-2d', 'emw', 'emw-axisym', 'moisture', 'circuit', 'physics',
 	'couple-to', 'couple-both', 'dim-2d', 'dim-axisym', 'dim-3d',
 	// filter lists: categories, example types, results
 	'multiphysics', 'packaging', 'rf', 'measured', 'benchmark', 'textbook', 'analytic', 'paper-sim', 'solver', 'no-reference',
@@ -43,6 +43,7 @@ export const PHYSICS: Readonly<Record<string, PhysicsInfo>> = {
 	emw: { icon: 'emw', short: 'EM waves 3D', full: 'Electromagnetic waves, 3D' },
 	'emw-axisym': { icon: 'emw-axisym', short: 'EM cavity r, z', full: 'Electromagnetic eigenmodes, axisymmetric' },
 	moisture: { icon: 'moisture', short: 'Moisture', full: 'Moisture diffusion' },
+	circuit: { icon: 'circuit', short: 'Circuit', full: 'Electric circuit' },
 };
 /** A physics without an own icon gets the general one and its id as the name. */
 export const physicsInfo = (type: string): PhysicsInfo => (Object.hasOwn(PHYSICS, type) ? PHYSICS[type]! : { icon: 'physics', short: 'Physics', full: type });
