@@ -5,6 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: a cable between two very small capacitors, with its first four resonances and a peak only 73 Hz wide.
+- New model: two resonators joined by a capacitor, which ring at two frequencies instead of one.
 - New physics: electric circuits over frequency, with resistors, inductors, capacitors, sources and uniform lines. The drawing shows the voltages.
 - New model: a fan-shaped metal sheet takes the wave out of a metal guide at 100 GHz and hands it to a coplanar line.
 - New model: a wave goes from a metal guide through a silicon tip into a silicon guide on thin side arms, and back into a metal guide, 80 to 110 GHz.

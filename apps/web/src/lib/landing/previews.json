@@ -1342,6 +1342,21 @@
    "solveMs": 2419,
    "plot": "E_map"
   },
+  "line-between-capacitors": {
+   "hash": "ce73998408cec19c6952c13ba933daceccbcc6a42ec8f65e6c96dc0ab4be749a",
+   "materials": "",
+   "engine": "ff0f2c2bf60b",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "line-between-capacitors-geom.webp",
+    "mesh": "line-between-capacitors-mesh.webp",
+    "result": "line-between-capacitors-result.webp"
+   },
+   "status": "solved",
+   "cells": 629,
+   "solveMs": 181,
+   "plot": "half_3"
+  },
   "ln-beam-cavity": {
    "hash": "c964cb940ffb2d1e4ab00bda6df76715114c11dc3812ddcb48ba9636d415e70f",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -3436,6 +3451,21 @@
    "cells": 400,
    "solveMs": 277,
    "plot": "stress_map"
+  },
+  "two-coupled-resonators": {
+   "hash": "0b39418fda1150fa64da21ec1440e3a7b79329523932393f1f46c980c198572c",
+   "materials": "",
+   "engine": "ff0f2c2bf60b",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "two-coupled-resonators-geom.webp",
+    "mesh": "two-coupled-resonators-mesh.webp",
+    "result": "two-coupled-resonators-result.webp"
+   },
+   "status": "solved",
+   "cells": 578,
+   "solveMs": 284,
+   "plot": "against"
   },
   "two-pads-in-cavity": {
    "hash": "a8cf18a48093b8bf8ee9338927f633457c0f4fb84e29b012b722b69ec13af782",
