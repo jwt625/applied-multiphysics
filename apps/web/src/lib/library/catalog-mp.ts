@@ -139,4 +139,7 @@ export const CATALOG_MP: CatalogEntry[] = [
 	{ id: 'silicon-nanobeam-breathing-cell', title: 'Silicon nanobeam with elliptical holes, light and breathing vibrations of one cell', category: 'multiphysics', physics: ['emw', 'elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'three meshes; two distances of the metal wall; without the hole against the modes of a plain strip; no evaluation case' },
 		tags: ['silicon', 'photonic crystal', 'nanobeam', 'band gap', 'zone edge', 'Floquet', 'mirror cell', '1550 nm', 'author model inputs'] },
+	{ id: 'ln-to-silicon-sound-guide', title: 'Sound that changes from a lithium niobate strip into a silicon strip', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'balance of the power over all eight waves; the same share both ways between two waves; two meshes here and five on a similar joint; no evaluation case' },
+		tags: ['lithium niobate', 'silicon', 'piezoelectric', 'guided wave', 'port', 'transmission', 'GHz', 'author model inputs'] },
 ];

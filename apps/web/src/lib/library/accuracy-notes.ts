@@ -55,4 +55,5 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'complex-potential-levels': 'The comparison with another solver is not finished',
 	'ln-film-on-silicon-100ghz': 'The comparison with another solver is not finished',
 	'chirped-finger-transducer': 'The comparison with another solver is not finished',
+	'ln-to-silicon-sound-guide': 'The comparison with another solver is not finished',
 };

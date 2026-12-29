@@ -1780,6 +1780,21 @@
    "solveMs": 2794,
    "plot": "tilt_height"
   },
+  "ln-to-silicon-sound-guide": {
+   "hash": "599b3d20c99f5da756615fd18f6dc5436f0640c59a7ec580eaa1cdb084345bef",
+   "materials": "4afe390850410b0d52d08e9d235e6906a58a284ebf25845d26427d492fbd19e2",
+   "engine": "3f8d361a7651",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-to-silicon-sound-guide-geom.webp",
+    "mesh": "ln-to-silicon-sound-guide-mesh.webp",
+    "result": "ln-to-silicon-sound-guide-result.webp"
+   },
+   "status": "solved",
+   "cells": 2244,
+   "solveMs": 3465,
+   "plot": "side"
+  },
   "loop-beside-line": {
    "hash": "20ecadb42a4f1b2bbaed04eb9099da52e93682cdd37065268afbdb5e3fbd8e07",
    "materials": "",
