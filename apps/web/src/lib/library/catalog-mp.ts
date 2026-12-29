@@ -109,4 +109,7 @@ export const CATALOG_MP: CatalogEntry[] = [
 	{ id: 'gaas-microdisk-om', title: 'GaAs microdisk optomechanical coupling g0', category: 'multiphysics', physics: ['elastic', 'emw-axisym'], dimension: 'axisym',
 		evalCases: [], evalClass: [], ref: { ...RUN_FC, status: 'info', note: 'RBM1 frequency and |g0| x 2 pi vs Baker 2014 Table 3 (FEM, rad/s); checked by engine tests (no eval case)' },
 		couplings: [{ type: 'optomechanical', from: 'elastic', to: 'emw-axisym' }], tags: ['optomechanics', 'g0', 'whispering gallery', 'radial breathing mode', 'photoelastic', 'moving boundary', 'GaAs', 'Baker 2014'] },
+	{ id: 'silicon-wavy-beam-light-and-motion', title: 'Wavy silicon beam with holes, light and vibrations of one cell', category: 'multiphysics', physics: ['emw', 'elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'quarter against half and whole cell; three meshes; two distances of the metal wall; no evaluation case' },
+		tags: ['silicon', 'photonic crystal', 'phononic crystal', 'nanobeam', 'zone edge', 'Floquet', 'author model inputs'] },
 ];

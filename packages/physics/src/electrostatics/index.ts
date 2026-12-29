@@ -224,7 +224,8 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
   const space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   // the matrices above are done with the zero fill; what is shown gets the potential of the conductor, or none
   const shown = conductorPotentials(m, mask, A.active, Array.from(termNodes).concat(ground.length ? [ground] : [], pots.map((x) => x.nodes)));
-  const fields: Solution['fields'] = Vs.map((V, i) => ({ name: i < nt ? 'V' : 'V_applied', unit: 'V', space, components: 1 as const, data: shown(V), ...(i < nt ? { step: i } : {}) }));
+  // V is the potential of each terminal at 1 V; without terminals it is that of the given potentials. Beside terminals the given potentials are V_applied
+  const fields: Solution['fields'] = Vs.map((V, i) => ({ name: i < nt || !nt ? 'V' : 'V_applied', unit: 'V', space, components: 1 as const, data: shown(V), ...(i < nt ? { step: i } : {}) }));
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: 'electrostatics', terminals: p.terminals.map((t) => t.id), n } }),
     fields, ...(nt > 1 ? { steps: { kind: 'param' as const, values: Float64Array.from({ length: nt }, (_, i) => i), unit: '1' } } : {}),
