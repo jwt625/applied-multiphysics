@@ -26,6 +26,7 @@ const mul = (a: Cx, b: Cx): Cx => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1]
 
 export interface EddyCoil { id: string; select: string[]; turns: number; current: number; /** each connected body is one solid turn */ solid: boolean }
 export interface EddyFilm { id: string; select: string[]; lambda: number; thickness: number; /** absent: return conductor (planar), closed ring (axisymmetric) */ current?: number }
+export interface EddyMagnet { id: string; select: string[]; Br: [number, number] }
 export interface EddyProblem {
   mesh: Mesh;
   /** per cell; NaN outside the physics */
@@ -41,6 +42,8 @@ export interface EddyProblem {
   returns: Array<{ id: string; select: string[] }>;
   insulation: string[];
   external: Array<{ select: string[]; Bx: number; By: number; Bz: number }>;
+  /** permanent magnets (stationary): remanence in T along x, y or r, z; B = mu0 mu_r H + Br with mu_r of the material */
+  magnets?: EddyMagnet[];
   /** bodies whose force is wanted (stationary) */
   forces?: ForceBody[];
   /** frequencies in Hz; null = stationary */
@@ -162,6 +165,19 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     for (let e = 0; e < nc; e++) if (cells[e]) { if (!isMetal(e) && !isLondon(e)) throw new Error(`${r.id}: the material of domain ${domId(e)} has no conductivity (sigma) or penetration depth (london_depth)`); role[e] = 1; }
     turns.push(turnOf(r.id, r.id, Int32Array.from(m.cells.domain.keys()).filter((e) => cells[e] === 1), 0, true));
   }
+  // magnets: remanence per cell
+  const rem = p.magnets?.length ? new Float64Array(2 * nc) : null, isMagnet = (e: number): boolean => !!rem && (rem[2 * e] !== 0 || rem[2 * e + 1] !== 0);
+  for (const g of p.magnets ?? []) {
+    if (!dc) throw new Error(`${g.id}: a magnet has a constant field and takes no part in a frequency study. Use a stationary study, or remove the condition and keep the permeability`);
+    const cells = cellMask(m, g.select);
+    for (let e = 0; e < nc; e++) if (cells[e]) {
+      if (!p.mask[e]) throw new Error(`${g.id}: domain ${domId(e)} is not part of the physics`);
+      if (isMagnet(e)) throw new Error(`domain ${domId(e)} is in two magnet conditions`);
+      if (isLondon(e)) throw new Error(`${g.id}: domain ${domId(e)} is a superconductor and cannot be a magnet`);
+      rem![2 * e] = g.Br[0]; rem![2 * e + 1] = g.Br[1];
+      if (axi && g.Br[0]) for (let a = 0; a < k; a++) if (Math.abs(m.nodes[2 * conn[k * e + a]!]!) <= axisTol) throw new Error(`${g.id}: a magnet that points away from the axis cannot reach the axis, where that direction is not defined. Use direction [0, 1], or a ring`);
+    }
+  }
   // conductors without a condition
   const rest = new Uint8Array(nc);
   for (let e = 0; e < nc; e++) if (p.mask[e] && !role[e] && !claimed.has(m.cells.domain[e]!) && (isLondon(e) || (isMetal(e) && !dc))) { rest[e] = 1; role[e] = 1; }
@@ -193,7 +209,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
   // ---- matrices: K (field), Ms (sigma), Ml (superconducting part, volume and film)
   const pat = cellPattern(m), slots = elementSlots(pat, conn, k) as Int32Array;
   const K = new Float64Array(pat.nnz), Ms = new Float64Array(pat.nnz), active = new Uint8Array(n);
-  const Ke = new Float64Array(k * k), Me = new Float64Array(k * k);
+  const Ke = new Float64Array(k * k), Me = new Float64Array(k * k), Fm = rem ? new Float64Array(n) : null;
   for (let e = 0; e < nc; e++) {
     if (!p.mask[e]) continue;
     gatherX(m.nodes, 2, conn, e, k, X); Ke.fill(0); Me.fill(0);
@@ -203,6 +219,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
       const det = physGrad(t, q, X, 2, G) * rule.wts[q]!, r = radius(q), w = det * r;
       for (let a = 0; a < k; a++) {
         const Na = t.N[q * k + a]!, ca = G[2 * a]! + (axi ? Na / r : 0), za = G[2 * a + 1]!;
+        if (Fm) Fm[conn[k * e + a]!]! += nu * w * (axi ? rem![2 * e + 1]! * ca - rem![2 * e]! * za : rem![2 * e]! * za - rem![2 * e + 1]! * ca);   // int nu Br . curl w
         for (let b = 0; b < k; b++) { const Nb = t.N[q * k + b]!; Ke[k * a + b]! += nu * w * (za * G[2 * b + 1]! + ca * (G[2 * b]! + (axi ? Nb / r : 0))); if (solid) Me[k * a + b]! += Na * Nb * w; }
       }
     }
@@ -306,7 +323,10 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
   const total = (amp: Map<string, number>): number => owners.reduce((s, o) => s + (amp.get(o.id) ?? 0) * passes.get(o.id)!, 0);
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {};
   const per = axi ? '' : '/m', space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
-  const allMu = p.muR.filter((_, e) => p.mask[e] === 1), kinds = new Map([...new Set(allMu)].map((v, i) => [v, i])), oneMu = kinds.size === 1;
+  /** cells of one permeability and one magnetisation share their values at common nodes */
+  const matter = (e: number): string => (isMagnet(e) ? `${p.muR[e]} ${rem![2 * e]} ${rem![2 * e + 1]}` : `${p.muR[e]}`), kinds = new Map<string, number>();
+  for (let e = 0; e < nc; e++) if (p.mask[e] && !kinds.has(matter(e))) kinds.set(matter(e), kinds.size);
+  const oneMu = kinds.size === 1;
   let leakMax = 0, leakOf = 1;
   const grid = freqSteps(steps);
   let resMax = 0, worst = Infinity, worstAt = '';
@@ -368,7 +388,8 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     const drive = (amp: Map<string, number>, given: boolean): { re: Float64Array; im: Float64Array; U: Cx[] } => {
       const br = new Float64Array(n), bi = new Float64Array(n);
       for (const q of known) { const I = amp.get(q.owner) ?? 0; if (I) for (let i = 0; i < n; i++) br[i]! += I * q.load[i]!; }
-      const a0 = known.length || (given && p.external.length) ? solveFull(br, bi, given, true) : null;
+      if (given && Fm) for (let i = 0; i < n; i++) br[i]! += Fm[i]!;
+      const a0 = known.length || (given && (p.external.length || Fm)) ? solveFull(br, bi, given, true) : null;
       const rhs = loose.map((x): Cx => { const d: Cx = a0 ? dot(x, a0) : [0, 0]; return [(amp.get(x.owner) ?? 0) + d[0], d[1]]; });
       if (tied.length) {
         const s: Cx = [-total(amp), 0]; for (const i of tied) { s[0] += rhs[i]![0]; s[1] += rhs[i]![1]; rhs[i] = [0, 0]; }
@@ -397,7 +418,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     // direct current through the return conductors (none where a symmetry plane cuts them: it closes the current): their resistances in parallel, none with a superconductor among them
     const Gret = back.reduce((s, x) => s + (x.Yl > 0 ? Infinity : x.Ys), 0), Vret = back.length && !plane ? total(new Map(owners.map((o) => [o.id, o.current]))) / Gret : 0;
     // with an applied field the coil voltage also holds the voltage that this field induces (planar: up to a constant)
-    const applied = p.external.some((b) => b.Bx || b.By || b.Bz);
+    const applied = !!rem || p.external.some((b) => b.Bx || b.By || b.Bz);
     const driven = owners.filter((o) => o.current !== 0), I0 = driven.length ? Math.abs(driven[0]!.current) : 0;
     const strands = p.coils.some((x) => !x.solid && x.current !== 0);
     for (const o of driven) {
@@ -440,7 +461,9 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
         let ar = 0, ai = 0, xr = 0, xi = 0, yr = 0, yi = 0;
         for (let b = 0; b < k; b++) { const v = conn[k * e + b]!, Nb = t.N[q * k + b]!, re = a.re[v]!, im = a.im[v]!; ar += Nb * re; ai += Nb * im; xr += G[2 * b]! * re; xi += G[2 * b]! * im; yr += G[2 * b + 1]! * re; yi += G[2 * b + 1]! * im; }
         const br = axi ? ar / r : 0, bi = axi ? ai / r : 0;
-        W += mean * nu * dV * ((xr + br) ** 2 + (xi + bi) ** 2 + yr * yr + yi * yi);
+        // a magnet: energy counted from the state without H, int H . dB = (B - Br)^2 / (2 mu)
+        W += isMagnet(e) ? mean * nu * dV * (axi ? (xr + br - rem![2 * e + 1]!) ** 2 + (yr + rem![2 * e]!) ** 2 : (xr + rem![2 * e + 1]!) ** 2 + (yr - rem![2 * e]!) ** 2)
+          : mean * nu * dV * ((xr + br) ** 2 + (xi + bi) ** 2 + yr * yr + yi * yi);
         area += det;
         if (!x) continue;
         const J = Jat(e, r, ar, ai), jj = J[0] ** 2 + J[1] ** 2;
@@ -477,7 +500,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
 
     // ---- forces
     for (const b of p.forces ?? []) {
-      const L = layerAround(m, p.mask, b, (e) => (cellTurn[e] || role[e] === 2 ? 'carries current' : null), (e) => p.muR[e]!), ax = forceAxes(m);
+      const L = layerAround(m, p.mask, b, (e) => (cellTurn[e] || role[e] === 2 ? 'carries current' : isMagnet(e) ? 'is a magnet' : null), (e) => p.muR[e]!), ax = forceAxes(m);
       notes.push(...L.notes);
       const F = fieldForce(m, L, a.re, (e, Gu, u, r, out) => {
         out[2] = axi ? -Gu[1]! : Gu[1]!; out[3] = axi ? Gu[0]! + u / r : -Gu[0]!;
@@ -490,7 +513,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     const an = axi ? 'A_phi' : 'A_z', [b1, b2] = axi ? ['Br', 'Bz'] as const : ['Bx', 'By'] as const;
     const add = (name: string, unit: string, data: Float64Array, more: Partial<FieldData> = {}): void => { fields.push({ name, unit, space, components: 1, data, ...(dc ? {} : { step: fi }), ...more }); };
     const Bre = fieldB(m, a.re, p.mask, axisTol), Bim = dc ? null : fieldB(m, a.im, p.mask, axisTol);
-    const group = oneMu ? new Int32Array(0) : Int32Array.from(p.muR, (v, e) => (p.mask[e] ? kinds.get(v)! : -1));
+    const group = oneMu ? new Int32Array(0) : Int32Array.from(p.muR, (_, e) => (p.mask[e] ? kinds.get(matter(e))! : -1));
     const split = (el: Float64Array): Partial<FieldData> => (oneMu ? {} : { elementNodal: el, cellGroup: group });
     const re = dc ? '' : '_re';
     add(an + re, 'Wb/m', a.re); add(b1 + re, 'T', Bre.b1, split(Bre.e1)); add(b2 + re, 'T', Bre.b2, split(Bre.e2));
@@ -530,6 +553,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
   endDirect();
   if (!dc && p.coils.some((x) => !x.solid)) notes.push(`${p.coils.filter((x) => !x.solid).map((x) => x.id).join(', ')}: fine strands with uniform current; the resistance of the strands is not part of the results`);
   if (p.external.some((b) => b.Bx || b.By || b.Bz) && owners.some((o) => o.current !== 0)) notes.push('an external field acts on coils that carry current: inductance and resistance of the coils are left out, because the coil voltage also holds the voltage induced by that field; run the coils without external-field for R and L');
+  if (rem && owners.some((o) => o.current !== 0)) notes.push('a magnet acts on coils that carry current: the inductance from the coil voltage (L_<coil>) is left out, because the flux of the magnet is in it too; the inductance matrix (setting inductance) is that of the currents alone');
   if (leakMax) notes.push(`warning: the return conductor ${[...new Set(back.map((x) => x.owner))].join(', ')} is cut by a magnetic-insulation boundary, taken as a symmetry plane: up to ${Number(leakMax.toPrecision(3))} A for ${Number(leakOf.toPrecision(3))} A in the coils close through that boundary without resistance. Right for half a model whose other half carries the opposite currents; at the wall of a box leave a gap instead`);
   if (worst < MIN_CELLS_PER_DEPTH) notes.push(`warning: the mesh does not resolve the current near the surface: ${Number(worst.toPrecision(2))} cells per ${p.lambda.some((v) => v > 0) ? 'penetration or skin' : 'skin'} depth in ${worstAt}; expect errors of resistance and loss of about 1 % at 0.5 and 6 % at 0.33 cells. Refine the conductor surfaces (mesh.refine) or lower the frequency`);
   const sol = await makeSolution({

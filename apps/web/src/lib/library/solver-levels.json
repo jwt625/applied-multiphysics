@@ -1507,5 +1507,180 @@
 				"info": true
 			}
 		]
+	},
+	"microwave-oven-box": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "All frequencies the model solves for",
+				"level": "l2",
+				"of": "frequencies",
+				"points": {
+					"l3": 23,
+					"l2": 2
+				}
+			}
+		]
+	},
+	"coax-cavity-rod": {
+		"date": "2026-12-28",
+		"setup": "Compared without the loss that the other calculation has at the far closed end, where almost no field arrives",
+		"metrics": [
+			{
+				"name": "Lowest frequency",
+				"level": "l3"
+			},
+			{
+				"name": "Second frequency",
+				"level": "l3"
+			},
+			{
+				"name": "Share of the electric energy in the rod",
+				"level": "l2"
+			},
+			{
+				"name": "Third frequency",
+				"level": "l3",
+				"info": true
+			}
+		]
+	},
+	"loop-gap-resonator": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Lowest frequency, wave of the can",
+				"level": "l3"
+			},
+			{
+				"name": "Frequency of the other wave of the can",
+				"level": "l3"
+			},
+			{
+				"name": "Frequency of the loop-gap wave",
+				"level": "l2"
+			},
+			{
+				"name": "Share of the electric energy in the slot, loop-gap wave",
+				"level": "l1"
+			},
+			{
+				"name": "Magnetic field along the axis, loop-gap wave",
+				"level": "l1",
+				"of": "points",
+				"points": {
+					"l1": 3
+				}
+			}
+		]
+	},
+	"drilled-cavity": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Five lowest frequencies",
+				"level": "l2",
+				"of": "frequencies",
+				"points": {
+					"l2": 5
+				}
+			},
+			{
+				"name": "Decay of the lowest wave along a hole",
+				"level": "l1"
+			}
+		]
+	},
+	"tethered-silicon-block": {
+		"date": "2026-12-28",
+		"setup": "Compared without the silicon frame that holds the tethers in the other calculation; the waves of the block hardly reach it",
+		"metrics": [
+			{
+				"name": "Two lowest frequencies of the block",
+				"level": "l3",
+				"of": "frequencies",
+				"points": {
+					"l3": 2
+				}
+			}
+		],
+		"left_out": [
+			"Third and higher frequencies of the block: the other calculation holds two"
+		]
+	},
+	"two-pads-in-cavity": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Capacitance between the pads",
+				"level": "l1"
+			},
+			{
+				"name": "Four lowest frequencies",
+				"level": "l3",
+				"of": "frequencies",
+				"points": {
+					"l3": 4
+				}
+			},
+			{
+				"name": "Square of the field between the pads per energy, lowest wave",
+				"level": "l1"
+			}
+		]
+	},
+	"coplanar-line-two-ports": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Reflected power",
+				"level": "off",
+				"of": "points",
+				"points": {
+					"off": 5
+				},
+				"cause": "One cell across the gaps in the other calculation: with cells as coarse as that, our model moves most of the way to its values"
+			},
+			{
+				"name": "Transmitted power",
+				"level": "l1",
+				"of": "points",
+				"points": {
+					"l2": 2,
+					"l1": 3
+				}
+			},
+			{
+				"name": "Reflected wave, difference over the incoming wave",
+				"level": "l1",
+				"of": "points",
+				"points": {
+					"l1": 5
+				},
+				"info": true
+			}
+		],
+		"left_out": [
+			"Impedance with the least reflection: it lies beyond the range of the other calculation"
+		]
+	},
+	"open-coax-end-with-pin": {
+		"date": "2026-12-28",
+		"setup": "The model takes up the waves in an absorbing layer, the other calculation with an open wall",
+		"metrics": [
+			{
+				"name": "Phase of the reflected wave, as a share of a turn",
+				"level": "l3"
+			},
+			{
+				"name": "Capacitance of the open end, from the phase",
+				"level": "l1"
+			},
+			{
+				"name": "Power not reflected",
+				"level": "off",
+				"cause": "The open wall of the other calculation stands too close to the end: a separate calculation with such a wall gives nearly its value"
+			}
+		]
 	}
 }

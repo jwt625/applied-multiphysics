@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from eo-modulator-atlas engine/src/postproc/units.mjs at eb97f96 (GPL-3.0-or-later).
 // Added 2026-12-26 (DevLog-083): inch, psi, ksi. Added 2026-12-27 (DevLog-087): Wb, the unit of the vector potential fields (Wb/m).
+// Added 2026-12-28 (lane wave6-a): the prefix f (femto), as in fF.
 // Local changes (lane L1, 2026-10-20): fifth base dimension K (temperature) appended; dimension vectors have 5 entries
 // and every dimension operation treats a missing fifth entry as 0, so EO 4-entry vectors behave as before; symbols K
 // (prefixable, e.g. mK) and ppm (dimensionless 1e-6); named thermal forms in NAMED.
@@ -29,7 +30,7 @@ const SYMBOLS = {
   inch: [D(1), 0.0254], psi: [D(-1, 1, -2), PSI], ksi: [D(-1, 1, -2), 1e3 * PSI],
 };
 const ALIASES = { Ohm: 'ohm', 'Ω': 'ohm', '°': 'deg' };
-const PREFIXES = { p: 1e-12, n: 1e-9, u: 1e-6, 'µ': 1e-6, 'μ': 1e-6, m: 1e-3, c: 1e-2, k: 1e3, M: 1e6, G: 1e9, T: 1e12 };
+const PREFIXES = { f: 1e-15, p: 1e-12, n: 1e-9, u: 1e-6, 'µ': 1e-6, 'μ': 1e-6, m: 1e-3, c: 1e-2, k: 1e3, M: 1e6, G: 1e9, T: 1e12 };
 
 export class UnitError extends Error {
   /** @param {string} message @param {string} [detail] message without the position @param {number|null} [pos] 0-based index in the unit string */

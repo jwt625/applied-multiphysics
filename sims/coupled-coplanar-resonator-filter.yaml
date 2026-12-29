@@ -1,0 +1,180 @@
+schema: amp-spec/0
+id: coupled-coplanar-resonator-filter
+title: Band-pass filter of two coplanar resonators
+description: "A microwave filter for 3.9 to 4.9 GHz on silicon in a flat metal box, 11.5 mm long and 0.25 mm wide. Two strips, each a quarter wavelength long, are open at one end and tied to the ground at the other. Each lies beside an end line over 3 mm with a gap of 4 um, and beside the other strip in the middle with a gap of 17 um. Between the ends of the band almost all power passes; at 2 GHz about one part in ten thousand gets through."
+params:
+  f0: {value: 4.45, unit: GHz, description: 'frequency'}
+  w: {value: 30, unit: um, description: 'width of the strips'}
+  g: {value: 17, unit: um, description: 'gap between strip and ground'}
+  g_c: {value: 4, unit: um, description: 'gap between resonator and end line'}
+  g_m: {value: 17, unit: um, description: 'gap between the two resonators'}
+  l_h: {value: 749.48, unit: um, description: 'half length of the middle section with both resonators side by side'}
+  l_m: {value: 1498.96, unit: um, description: 'length of the single strip of a resonator'}
+  l_c: {value: 2997.92, unit: um, description: 'length over which a resonator lies beside its end line'}
+  l_t: {value: 111, unit: um, description: 'length of the slanted pieces'}
+  l_b: {value: 30, unit: um, description: 'length of the metal that ties the end of a resonator to the ground'}
+  l_p: {value: 128, unit: um, description: 'length of the end line on the axis'}
+  l_s: {value: 21.33, unit: um, description: 'length of the port sheets'}
+  l_e: {value: 34, unit: um, description: 'space between the line and the end wall'}
+  h_b: {value: 100, unit: um, description: 'height of the box below and above the metal'}
+  y_b: {value: 123.5, unit: um, description: 'half width of the box'}
+  eps_si: {value: 11.5, unit: '1', description: 'relative permittivity of the silicon'}
+  d1: {value: 6, unit: um, description: 'mesh choice: place of the inner strip edges in the sketch, before the level maps'}
+  d2: {value: 28, unit: um, description: 'mesh choice: place of the outer strip edges in the sketch'}
+  d3: {value: 45, unit: um, description: 'mesh choice: place of the ground edges in the sketch'}
+  h_e: {value: 20, unit: um, description: 'largest mesh element at the strip edges'}
+  h_max: {value: 100, unit: um, description: 'largest mesh element in the section'}
+geometry:
+  dim: 3
+  features:
+    - {id: gnd_a_d, type: rect, settings: {size: ["-d3 - (-y_b)", h_b], center: ["(-y_b + -d3)/2", "-h_b/2"]}}
+    - {id: gnd_a_u, type: rect, settings: {size: ["-d3 - (-y_b)", h_b], center: ["(-y_b + -d3)/2", "h_b/2"]}}
+    - {id: out_a_d, type: rect, settings: {size: ["-d2 - (-d3)", h_b], center: ["(-d3 + -d2)/2", "-h_b/2"]}}
+    - {id: out_a_u, type: rect, settings: {size: ["-d2 - (-d3)", h_b], center: ["(-d3 + -d2)/2", "h_b/2"]}}
+    - {id: str_a_d, type: rect, settings: {size: ["-d1 - (-d2)", h_b], center: ["(-d2 + -d1)/2", "-h_b/2"]}}
+    - {id: str_a_u, type: rect, settings: {size: ["-d1 - (-d2)", h_b], center: ["(-d2 + -d1)/2", "h_b/2"]}}
+    - {id: mid_d, type: rect, settings: {size: ["d1 - (-d1)", h_b], center: ["(-d1 + d1)/2", "-h_b/2"]}}
+    - {id: mid_u, type: rect, settings: {size: ["d1 - (-d1)", h_b], center: ["(-d1 + d1)/2", "h_b/2"]}}
+    - {id: str_b_d, type: rect, settings: {size: ["d2 - (d1)", h_b], center: ["(d1 + d2)/2", "-h_b/2"]}}
+    - {id: str_b_u, type: rect, settings: {size: ["d2 - (d1)", h_b], center: ["(d1 + d2)/2", "h_b/2"]}}
+    - {id: out_b_d, type: rect, settings: {size: ["d3 - (d2)", h_b], center: ["(d2 + d3)/2", "-h_b/2"]}}
+    - {id: out_b_u, type: rect, settings: {size: ["d3 - (d2)", h_b], center: ["(d2 + d3)/2", "h_b/2"]}}
+    - {id: gnd_b_d, type: rect, settings: {size: ["y_b - (d3)", h_b], center: ["(d3 + y_b)/2", "-h_b/2"]}}
+    - {id: gnd_b_u, type: rect, settings: {size: ["y_b - (d3)", h_b], center: ["(d3 + y_b)/2", "h_b/2"]}}
+    - id: s
+      type: extrude
+      settings:
+        axis: x
+        z0: "-(l_h + 3*l_t + l_m + l_c + l_p + l_e)"
+        layers:
+          - {id: e_l, thickness: "l_e", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: p1_l, thickness: "l_s", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: p2_l, thickness: "l_p - l_s", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: t1_l, thickness: "l_t", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: c_l, thickness: "l_c", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 2}
+          - {id: t2_l, thickness: "l_t", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: m_l, thickness: "l_m", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: t3b_l, thickness: "l_t - l_b", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 2}
+          - {id: t3a_l, thickness: "l_b", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: mid_s, thickness: "2*l_h", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: t3a_r, thickness: "l_b", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: t3b_r, thickness: "l_t - l_b", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 2}
+          - {id: m_r, thickness: "l_m", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: t2_r, thickness: "l_t", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: c_r, thickness: "l_c", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 2}
+          - {id: t1_r, thickness: "l_t", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: p2_r, thickness: "l_p - l_s", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: p1_r, thickness: "l_s", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+          - {id: e_r, thickness: "l_e", sketch: [gnd_a_d, gnd_a_u, out_a_d, out_a_u, str_a_d, str_a_u, mid_d, mid_u, str_b_d, str_b_u, out_b_d, out_b_u, gnd_b_d, gnd_b_u], nz: 1}
+        map:
+          - {at: e_l.bottom, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-(w/2 + 2*g/3)"], ["-d1", "-(w/2 + g/3)"], ["d1", "-w/2"], ["d2", "w/2"], ["d3", "w/2 + g"], [y_b, y_b]]}
+          - {at: e_l.top, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-(w/2 + 2*g/3)"], ["-d1", "-(w/2 + g/3)"], ["d1", "-w/2"], ["d2", "w/2"], ["d3", "w/2 + g"], [y_b, y_b]]}
+          - {at: p1_l.top, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-(w/2 + 2*g/3)"], ["-d1", "-(w/2 + g/3)"], ["d1", "-w/2"], ["d2", "w/2"], ["d3", "w/2 + g"], [y_b, y_b]]}
+          - {at: p2_l.top, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-(w/2 + 2*g/3)"], ["-d1", "-(w/2 + g/3)"], ["d1", "-w/2"], ["d2", "w/2"], ["d3", "w/2 + g"], [y_b, y_b]]}
+          - {at: t1_l.top, x: [[-y_b, -y_b], ["-d3", "-(g_c/2 + w + g)"], ["-d2", "-(g_c/2 + w)"], ["-d1", "-g_c/2"], ["d1", "g_c/2"], ["d2", "g_c/2 + w"], ["d3", "g_c/2 + w + g"], [y_b, y_b]]}
+          - {at: c_l.top, x: [[-y_b, -y_b], ["-d3", "-(g_c/2 + w + g)"], ["-d2", "-(g_c/2 + w)"], ["-d1", "-g_c/2"], ["d1", "g_c/2"], ["d2", "g_c/2 + w"], ["d3", "g_c/2 + w + g"], [y_b, y_b]]}
+          - {at: t2_l.top, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-w/2"], ["-d1", "w/2"], ["d1", "w/2 + g/3"], ["d2", "w/2 + 2*g/3"], ["d3", "w/2 + g"], [y_b, y_b]]}
+          - {at: m_l.top, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-w/2"], ["-d1", "w/2"], ["d1", "w/2 + g/3"], ["d2", "w/2 + 2*g/3"], ["d3", "w/2 + g"], [y_b, y_b]]}
+          - {at: t3b_l.top, x: [[-y_b, -y_b], ["-d3", "(1 - l_b/l_t)*(-(g_m/2 + w + g)) + l_b/l_t*(-(w/2 + g))"], ["-d2", "(1 - l_b/l_t)*(-(g_m/2 + w)) + l_b/l_t*(-w/2)"], ["-d1", "(1 - l_b/l_t)*(-g_m/2) + l_b/l_t*(w/2)"], ["d1", "(1 - l_b/l_t)*(g_m/2) + l_b/l_t*(w/2 + g/3)"], ["d2", "(1 - l_b/l_t)*(g_m/2 + w) + l_b/l_t*(w/2 + 2*g/3)"], ["d3", "(1 - l_b/l_t)*(g_m/2 + w + g) + l_b/l_t*(w/2 + g)"], [y_b, y_b]]}
+          - {at: t3a_l.top, x: [[-y_b, -y_b], ["-d3", "-(g_m/2 + w + g)"], ["-d2", "-(g_m/2 + w)"], ["-d1", "-g_m/2"], ["d1", "g_m/2"], ["d2", "g_m/2 + w"], ["d3", "g_m/2 + w + g"], [y_b, y_b]]}
+          - {at: mid_s.top, x: [[-y_b, -y_b], ["-d3", "-(g_m/2 + w + g)"], ["-d2", "-(g_m/2 + w)"], ["-d1", "-g_m/2"], ["d1", "g_m/2"], ["d2", "g_m/2 + w"], ["d3", "g_m/2 + w + g"], [y_b, y_b]]}
+          - {at: t3a_r.top, x: [[-y_b, -y_b], ["-d3", "(1 - l_b/l_t)*(-(g_m/2 + w + g)) + l_b/l_t*(-(w/2 + g))"], ["-d2", "(1 - l_b/l_t)*(-(g_m/2 + w)) + l_b/l_t*(-(w/2 + 2*g/3))"], ["-d1", "(1 - l_b/l_t)*(-g_m/2) + l_b/l_t*(-(w/2 + g/3))"], ["d1", "(1 - l_b/l_t)*(g_m/2) + l_b/l_t*(-w/2)"], ["d2", "(1 - l_b/l_t)*(g_m/2 + w) + l_b/l_t*(w/2)"], ["d3", "(1 - l_b/l_t)*(g_m/2 + w + g) + l_b/l_t*(w/2 + g)"], [y_b, y_b]]}
+          - {at: t3b_r.top, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-(w/2 + 2*g/3)"], ["-d1", "-(w/2 + g/3)"], ["d1", "-w/2"], ["d2", "w/2"], ["d3", "w/2 + g"], [y_b, y_b]]}
+          - {at: m_r.top, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-(w/2 + 2*g/3)"], ["-d1", "-(w/2 + g/3)"], ["d1", "-w/2"], ["d2", "w/2"], ["d3", "w/2 + g"], [y_b, y_b]]}
+          - {at: t2_r.top, x: [[-y_b, -y_b], ["-d3", "-(g_c/2 + w + g)"], ["-d2", "-(g_c/2 + w)"], ["-d1", "-g_c/2"], ["d1", "g_c/2"], ["d2", "g_c/2 + w"], ["d3", "g_c/2 + w + g"], [y_b, y_b]]}
+          - {at: c_r.top, x: [[-y_b, -y_b], ["-d3", "-(g_c/2 + w + g)"], ["-d2", "-(g_c/2 + w)"], ["-d1", "-g_c/2"], ["d1", "g_c/2"], ["d2", "g_c/2 + w"], ["d3", "g_c/2 + w + g"], [y_b, y_b]]}
+          - {at: t1_r.top, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-w/2"], ["-d1", "w/2"], ["d1", "w/2 + g/3"], ["d2", "w/2 + 2*g/3"], ["d3", "w/2 + g"], [y_b, y_b]]}
+          - {at: p2_r.top, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-w/2"], ["-d1", "w/2"], ["d1", "w/2 + g/3"], ["d2", "w/2 + 2*g/3"], ["d3", "w/2 + g"], [y_b, y_b]]}
+          - {at: p1_r.top, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-w/2"], ["-d1", "w/2"], ["d1", "w/2 + g/3"], ["d2", "w/2 + 2*g/3"], ["d3", "w/2 + g"], [y_b, y_b]]}
+          - {at: e_r.top, x: [[-y_b, -y_b], ["-d3", "-(w/2 + g)"], ["-d2", "-w/2"], ["-d1", "w/2"], ["d1", "w/2 + g/3"], ["d2", "w/2 + 2*g/3"], ["d3", "w/2 + g"], [y_b, y_b]]}
+materials:
+  - {id: silicon, override: {eps_r: eps_si, mu_r: 1}, select: ["dom:gnd_a_d.p1_l", "dom:gnd_a_d.p1_r", "dom:gnd_a_d.p2_l", "dom:gnd_a_d.p2_r", "dom:gnd_a_d.t1_l", "dom:gnd_a_d.t1_r", "dom:gnd_a_d.c_l", "dom:gnd_a_d.c_r", "dom:gnd_a_d.t2_l", "dom:gnd_a_d.t2_r", "dom:gnd_a_d.m_l", "dom:gnd_a_d.m_r", "dom:gnd_a_d.t3b_l", "dom:gnd_a_d.t3b_r", "dom:gnd_a_d.t3a_l", "dom:gnd_a_d.t3a_r", "dom:gnd_a_d.mid_s", "dom:out_a_d.p1_l", "dom:out_a_d.p1_r", "dom:out_a_d.p2_l", "dom:out_a_d.p2_r", "dom:out_a_d.t1_l", "dom:out_a_d.t1_r", "dom:out_a_d.c_l", "dom:out_a_d.c_r", "dom:out_a_d.t2_l", "dom:out_a_d.t2_r", "dom:out_a_d.m_l", "dom:out_a_d.m_r", "dom:out_a_d.t3b_l", "dom:out_a_d.t3b_r", "dom:out_a_d.t3a_l", "dom:out_a_d.t3a_r", "dom:out_a_d.mid_s", "dom:str_a_d.p1_l", "dom:str_a_d.p1_r", "dom:str_a_d.p2_l", "dom:str_a_d.p2_r", "dom:str_a_d.t1_l", "dom:str_a_d.t1_r", "dom:str_a_d.c_l", "dom:str_a_d.c_r", "dom:str_a_d.t2_l", "dom:str_a_d.t2_r", "dom:str_a_d.m_l", "dom:str_a_d.m_r", "dom:str_a_d.t3b_l", "dom:str_a_d.t3b_r", "dom:str_a_d.t3a_l", "dom:str_a_d.t3a_r", "dom:str_a_d.mid_s", "dom:mid_d.p1_l", "dom:mid_d.p1_r", "dom:mid_d.p2_l", "dom:mid_d.p2_r", "dom:mid_d.t1_l", "dom:mid_d.t1_r", "dom:mid_d.c_l", "dom:mid_d.c_r", "dom:mid_d.t2_l", "dom:mid_d.t2_r", "dom:mid_d.m_l", "dom:mid_d.m_r", "dom:mid_d.t3b_l", "dom:mid_d.t3b_r", "dom:mid_d.t3a_l", "dom:mid_d.t3a_r", "dom:mid_d.mid_s", "dom:str_b_d.p1_l", "dom:str_b_d.p1_r", "dom:str_b_d.p2_l", "dom:str_b_d.p2_r", "dom:str_b_d.t1_l", "dom:str_b_d.t1_r", "dom:str_b_d.c_l", "dom:str_b_d.c_r", "dom:str_b_d.t2_l", "dom:str_b_d.t2_r", "dom:str_b_d.m_l", "dom:str_b_d.m_r", "dom:str_b_d.t3b_l", "dom:str_b_d.t3b_r", "dom:str_b_d.t3a_l", "dom:str_b_d.t3a_r", "dom:str_b_d.mid_s", "dom:out_b_d.p1_l", "dom:out_b_d.p1_r", "dom:out_b_d.p2_l", "dom:out_b_d.p2_r", "dom:out_b_d.t1_l", "dom:out_b_d.t1_r", "dom:out_b_d.c_l", "dom:out_b_d.c_r", "dom:out_b_d.t2_l", "dom:out_b_d.t2_r", "dom:out_b_d.m_l", "dom:out_b_d.m_r", "dom:out_b_d.t3b_l", "dom:out_b_d.t3b_r", "dom:out_b_d.t3a_l", "dom:out_b_d.t3a_r", "dom:out_b_d.mid_s", "dom:gnd_b_d.p1_l", "dom:gnd_b_d.p1_r", "dom:gnd_b_d.p2_l", "dom:gnd_b_d.p2_r", "dom:gnd_b_d.t1_l", "dom:gnd_b_d.t1_r", "dom:gnd_b_d.c_l", "dom:gnd_b_d.c_r", "dom:gnd_b_d.t2_l", "dom:gnd_b_d.t2_r", "dom:gnd_b_d.m_l", "dom:gnd_b_d.m_r", "dom:gnd_b_d.t3b_l", "dom:gnd_b_d.t3b_r", "dom:gnd_b_d.t3a_l", "dom:gnd_b_d.t3a_r", "dom:gnd_b_d.mid_s"]}
+  - {id: vacuum, override: {eps_r: 1, mu_r: 1}, select: ["dom:gnd_a_u", "dom:out_a_u", "dom:str_a_u", "dom:mid_u", "dom:str_b_u", "dom:out_b_u", "dom:gnd_b_u", "dom:gnd_a_d.e_l", "dom:gnd_a_d.e_r", "dom:out_a_d.e_l", "dom:out_a_d.e_r", "dom:str_a_d.e_l", "dom:str_a_d.e_r", "dom:mid_d.e_l", "dom:mid_d.e_r", "dom:str_b_d.e_l", "dom:str_b_d.e_r", "dom:out_b_d.e_l", "dom:out_b_d.e_r", "dom:gnd_b_d.e_l", "dom:gnd_b_d.e_r"]}
+physics:
+  - id: em
+    type: emw
+    select: ["dom:s"]
+    bcs:
+      - {id: box, type: pec, select: ["bnd:s.bottom", "bnd:s.top", "bnd:gnd_a_d.bottom", "bnd:out_a_d.bottom", "bnd:str_a_d.bottom", "bnd:mid_d.bottom", "bnd:str_b_d.bottom", "bnd:out_b_d.bottom", "bnd:gnd_b_d.bottom", "bnd:gnd_a_u.top", "bnd:out_a_u.top", "bnd:str_a_u.top", "bnd:mid_u.top", "bnd:str_b_u.top", "bnd:out_b_u.top", "bnd:gnd_b_u.top", "bnd:gnd_a_d.left", "bnd:gnd_a_u.left", "bnd:gnd_b_d.right", "bnd:gnd_b_u.right"]}
+      - {id: ground, type: pec, select: ["bnd:gnd_a_d.top.p1_l", "bnd:gnd_b_d.top.p1_l", "bnd:gnd_a_d.top.p1_r", "bnd:gnd_b_d.top.p1_r", "bnd:gnd_a_d.top.p2_l", "bnd:gnd_b_d.top.p2_l", "bnd:gnd_a_d.top.p2_r", "bnd:gnd_b_d.top.p2_r", "bnd:gnd_a_d.top.t1_l", "bnd:gnd_b_d.top.t1_l", "bnd:gnd_a_d.top.t1_r", "bnd:gnd_b_d.top.t1_r", "bnd:gnd_a_d.top.c_l", "bnd:gnd_b_d.top.c_l", "bnd:gnd_a_d.top.c_r", "bnd:gnd_b_d.top.c_r", "bnd:gnd_a_d.top.t2_l", "bnd:gnd_b_d.top.t2_l", "bnd:gnd_a_d.top.t2_r", "bnd:gnd_b_d.top.t2_r", "bnd:gnd_a_d.top.m_l", "bnd:gnd_b_d.top.m_l", "bnd:gnd_a_d.top.m_r", "bnd:gnd_b_d.top.m_r", "bnd:gnd_a_d.top.t3b_l", "bnd:gnd_b_d.top.t3b_l", "bnd:gnd_a_d.top.t3b_r", "bnd:gnd_b_d.top.t3b_r", "bnd:gnd_a_d.top.t3a_l", "bnd:gnd_b_d.top.t3a_l", "bnd:gnd_a_d.top.t3a_r", "bnd:gnd_b_d.top.t3a_r", "bnd:gnd_a_d.top.mid_s", "bnd:gnd_b_d.top.mid_s"]}
+      - {id: strips, type: pec, select: ["bnd:str_b_d.top.p1_l", "bnd:str_a_d.top.p1_r", "bnd:str_b_d.top.p2_l", "bnd:str_a_d.top.p2_r", "bnd:str_b_d.top.t1_l", "bnd:str_a_d.top.t1_r", "bnd:str_a_d.top.c_l", "bnd:str_b_d.top.c_l", "bnd:str_b_d.top.c_r", "bnd:str_a_d.top.c_r", "bnd:str_a_d.top.t2_l", "bnd:str_b_d.top.t2_r", "bnd:str_a_d.top.m_l", "bnd:str_b_d.top.m_r", "bnd:str_a_d.top.t3b_l", "bnd:str_b_d.top.t3b_r", "bnd:str_a_d.top.t3a_l", "bnd:str_b_d.top.t3a_r", "bnd:str_a_d.top.mid_s", "bnd:str_b_d.top.mid_s"]}
+      - {id: ends, type: pec, select: ["bnd:out_b_d.top.t3a_l", "bnd:str_b_d.top.t3a_l", "bnd:out_a_d.top.t3a_r", "bnd:str_a_d.top.t3a_r"]}
+      - {id: port1, type: port, select: ["bnd:out_a_d.top.p1_l", "bnd:str_a_d.top.p1_l", "bnd:mid_d.top.p1_l", "bnd:out_b_d.top.p1_l"], settings: {mode: lumped, gaps: 2, direction: y, Z0: 50 ohm}}
+      - {id: port2, type: port, select: ["bnd:out_a_d.top.p1_r", "bnd:mid_d.top.p1_r", "bnd:str_b_d.top.p1_r", "bnd:out_b_d.top.p1_r"], settings: {mode: lumped, gaps: 2, direction: y, Z0: 50 ohm, excite: false}}
+    settings: {farField: false, sweep: reduced}
+mesh:
+  size: {hmax: h_max, grading: 0.9}
+  refine:
+    - {select: ["bnd:mid_d.top", "bnd:out_a_d.top", "bnd:out_b_d.top"], h: h_e}
+studies:
+  - {id: band, type: frequency, label: "16 frequencies, 2 to 8 GHz, about 15 s", physics: [em], settings: {values: [2 GHz, 2.5 GHz, 3 GHz, 3.5 GHz, 3.7 GHz, 3.9 GHz, 4.1 GHz, 4.3 GHz, 4.5 GHz, 4.7 GHz, 4.9 GHz, 5.1 GHz, 5.5 GHz, 6 GHz, 7 GHz, 8 GHz]}}
+  - {id: one, type: frequency, label: "one frequency", physics: [em], settings: {values: [f0]}}
+views:
+  geometry: {camera: {from: [0.5, -0.8, 0.9], zoom: 11}, base: none, show: ["bnd:gnd_a_d.top.p1_l", "bnd:gnd_a_d.top.p1_r", "bnd:gnd_a_d.top.p2_l", "bnd:gnd_a_d.top.p2_r", "bnd:gnd_a_d.top.t1_l", "bnd:gnd_a_d.top.t1_r", "bnd:gnd_a_d.top.c_l", "bnd:gnd_a_d.top.c_r", "bnd:gnd_a_d.top.t2_l", "bnd:gnd_a_d.top.t2_r", "bnd:gnd_a_d.top.m_l", "bnd:gnd_a_d.top.m_r", "bnd:gnd_a_d.top.t3b_l", "bnd:gnd_a_d.top.t3b_r", "bnd:gnd_a_d.top.t3a_l", "bnd:gnd_a_d.top.t3a_r", "bnd:gnd_a_d.top.mid_s", "bnd:gnd_b_d.top.p1_l", "bnd:gnd_b_d.top.p1_r", "bnd:gnd_b_d.top.p2_l", "bnd:gnd_b_d.top.p2_r", "bnd:gnd_b_d.top.t1_l", "bnd:gnd_b_d.top.t1_r", "bnd:gnd_b_d.top.c_l", "bnd:gnd_b_d.top.c_r", "bnd:gnd_b_d.top.t2_l", "bnd:gnd_b_d.top.t2_r", "bnd:gnd_b_d.top.m_l", "bnd:gnd_b_d.top.m_r", "bnd:gnd_b_d.top.t3b_l", "bnd:gnd_b_d.top.t3b_r", "bnd:gnd_b_d.top.t3a_l", "bnd:gnd_b_d.top.t3a_r", "bnd:gnd_b_d.top.mid_s", "bnd:str_b_d.top.p1_l", "bnd:str_a_d.top.p1_r", "bnd:str_b_d.top.p2_l", "bnd:str_a_d.top.p2_r", "bnd:str_b_d.top.t1_l", "bnd:str_a_d.top.t1_r", "bnd:str_a_d.top.c_l", "bnd:str_b_d.top.c_l", "bnd:str_b_d.top.c_r", "bnd:str_a_d.top.c_r", "bnd:str_a_d.top.t2_l", "bnd:str_b_d.top.t2_r", "bnd:str_a_d.top.m_l", "bnd:str_b_d.top.m_r", "bnd:str_a_d.top.t3b_l", "bnd:str_b_d.top.t3b_r", "bnd:str_a_d.top.t3a_l", "bnd:str_b_d.top.t3a_r", "bnd:str_a_d.top.mid_s", "bnd:str_b_d.top.mid_s", "bnd:out_b_d.top.t3a_l", "bnd:str_b_d.top.t3a_l", "bnd:out_a_d.top.t3a_r", "bnd:str_a_d.top.t3a_r"], rest: none}
+  mesh: {camera: {from: [0.5, -0.8, 0.9], zoom: 11}, elements: {where: "z < 0[mm]"}, color: quality}
+results:
+  datasets:
+    - {id: sol_b, type: solution, data: band}
+    - {id: sol_1, type: solution, data: one}
+  evaluations:
+    - id: ev_b
+      data: sol_b
+      items:
+        - {id: through_b, type: global, expr: em.S21_dB, unit: dB, label: 'S21, transmission'}
+        - {id: back_b, type: global, expr: em.S11_dB, unit: dB, label: 'S11, reflection'}
+    - id: ev_1
+      data: sol_1
+      items:
+        - {id: through_1, type: global, expr: em.S21_dB, unit: dB, label: 'S21, transmission'}
+        - {id: back_1, type: global, expr: em.S11_dB, unit: dB, label: 'S11, reflection'}
+  tables:
+    - {id: tbl_b, from: ev_b}
+    - {id: tbl_1, from: ev_1}
+  plots:
+    - id: filter
+      type: plot1d
+      label: Transmission and reflection against frequency
+      items: [{id: S_b, type: tablegraph, table: tbl_b}]
+    - id: field
+      type: plot3d
+      label: Electric field in the middle, just above the metal
+      data: sol_1
+      view: {camera: {from: [0.3, -0.5, 1], zoom: 11}}
+      items: [{id: E_plane, type: slice, expr: em.normE, unit: V/m, normal: z, at: ['1[um]'], range: {rule: manual, min: 0 V/m, max: 1000000 V/m}}]
+provenance:
+  values:
+    params.f0: {basis: user, date: '2026-12-28', note: 'modelling input'}
+    params.w: {basis: user, date: '2026-12-28', note: 'design'}
+    params.g: {basis: user, date: '2026-12-28', note: 'design'}
+    params.g_c: {basis: user, date: '2026-12-28', note: 'design'}
+    params.g_m: {basis: user, date: '2026-12-28', note: 'design'}
+    params.l_h: {basis: user, date: '2026-12-28', note: 'design'}
+    params.l_m: {basis: user, date: '2026-12-28', note: 'design'}
+    params.l_c: {basis: user, date: '2026-12-28', note: 'design'}
+    params.l_t: {basis: user, date: '2026-12-28', note: 'design'}
+    params.l_b: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.l_p: {basis: user, date: '2026-12-28', note: 'design'}
+    params.l_s: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.l_e: {basis: user, date: '2026-12-28', note: 'design'}
+    params.h_b: {basis: user, date: '2026-12-28', note: 'design'}
+    params.y_b: {basis: user, date: '2026-12-28', note: 'design'}
+    params.eps_si: {basis: user, date: '2026-12-28', note: 'round value for silicon, as in the design'}
+    params.d1: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.d2: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.d3: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.h_e: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.h_max: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    materials.silicon.override.mu_r: {basis: user, date: '2026-12-28', note: 'silicon is not magnetic'}
+    materials.vacuum.override.eps_r: {basis: user, date: '2026-12-28', note: 'air as empty space'}
+    materials.vacuum.override.mu_r: {basis: user, date: '2026-12-28', note: 'air as empty space'}
+    physics.em.bcs.port1.settings.Z0: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    physics.em.bcs.port2.settings.Z0: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    mesh.size.hmax: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    mesh.refine.0.h: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+assumptions:
+  - {text: "Mesh: the middle of the band lies at 4.38 GHz here and at 4.46 GHz for ever smaller cells (four meshes); its width is 1.06 and 1.01 GHz. The reflection inside the band is too large: -13 dB here, below -20 dB on the finest mesh", paths: [mesh]}
+  - {text: "Check (own runs 2026-12-28): coupled lines with the values of static sections, without the effects of the ends, give a middle of 4.50 GHz, a width of 1.01 GHz, and -44 and -20 dB at 2 and 8 GHz", paths: [physics.em]}
+  - {text: "Quarter wavelength holds at the middle of the band for a wave that sees the mean of silicon and air, a refractive index of 2.5", paths: [materials.silicon]}
+  - {text: "Strips and grounds have no thickness and no loss. The end of a resonator is tied to the ground by 0.03 mm of metal: our choice; 0.1 mm moves the middle by 0.01 GHz", paths: [physics.em.bcs.strips, physics.em.bcs.ends]}
+  - {text: "About one frequency in three is solved in full, the others are combined from these fields", paths: [studies.band]}
+missing: []
