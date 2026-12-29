@@ -63,6 +63,7 @@ export function facetNodes(m: Mesh, facets: readonly number[]): Int32Array {
  */
 export function edgeNodes(m: Mesh, ids: readonly string[]): Int32Array {
   if (m.dim !== 3 || !m.entities.edges?.length) throw new Error(`selection ${ids.join(', ')}: the geometry has no named edges; they exist in layer stacks (extrude feature)`);
+  if (m.bent) throw new Error(`selection ${ids.join(', ')}: edges of a bent body (extrude bend) cannot be selected; use a face or a point`);
   const out = new Set<number>(), nn = nNodes(m), az = m.stackAxis ?? 2, [ax, ay] = [0, 1, 2].filter((d) => d !== az) as [number, number], Z = (v: number) => m.nodes[3 * v + az]!;
   let lo = Infinity, hi = -Infinity;
   for (const x of m.nodes) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
