@@ -1403,6 +1403,21 @@
    "solveMs": 2419,
    "plot": "E_map"
   },
+  "line-between-capacitors": {
+   "hash": "ce73998408cec19c6952c13ba933daceccbcc6a42ec8f65e6c96dc0ab4be749a",
+   "materials": "",
+   "engine": "ff0f2c2bf60b",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "line-between-capacitors-geom.webp",
+    "mesh": "line-between-capacitors-mesh.webp",
+    "result": "line-between-capacitors-result.webp"
+   },
+   "status": "solved",
+   "cells": 629,
+   "solveMs": 181,
+   "plot": "half_3"
+  },
   "ln-beam-cavity": {
    "hash": "c964cb940ffb2d1e4ab00bda6df76715114c11dc3812ddcb48ba9636d415e70f",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -1830,7 +1845,7 @@
   "microwave-oven-box": {
    "hash": "19d8e755c9703c1e54e3d69189a363a4b57ae2069e14fc31adfe6dce6d1e05b3",
    "materials": "",
-   "engine": "f96ed3314d44",
+   "engine": "4d8d4274c332",
    "date": "2026-12-28",
    "files": {
     "geom": "microwave-oven-box-geom.webp",
@@ -1839,7 +1854,7 @@
    },
    "status": "solved",
    "cells": 1152,
-   "solveMs": 8769,
+   "solveMs": 8568,
    "plot": "high"
   },
   "mmi-1x2-splitter": {
@@ -3678,6 +3693,21 @@
    "cells": 400,
    "solveMs": 277,
    "plot": "stress_map"
+  },
+  "two-coupled-resonators": {
+   "hash": "0b39418fda1150fa64da21ec1440e3a7b79329523932393f1f46c980c198572c",
+   "materials": "",
+   "engine": "ff0f2c2bf60b",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "two-coupled-resonators-geom.webp",
+    "mesh": "two-coupled-resonators-mesh.webp",
+    "result": "two-coupled-resonators-result.webp"
+   },
+   "status": "solved",
+   "cells": 578,
+   "solveMs": 284,
+   "plot": "against"
   },
   "two-disc-magnets": {
    "hash": "6a9bef9330c69a73300c1d8c4244b5361d6df10b5c17c1843367ea49e4fae20c",

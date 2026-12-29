@@ -529,10 +529,12 @@
 		for (let k = 0; k < f.components; k++) q += f.data[f.components * n + k]! ** 2;
 		return Math.sqrt(q);
 	};
+	/** a mode drawn with its largest value at 1; with a range stated in the plot it keeps the values of the solver, in their unit */
+	const normed = $derived(eigen && !gv?.manual);
 	const solNorm = $derived(((sol as unknown as { normalization?: string } | null)?.normalization) ?? '');
 	/** display affine: spec unit, or normalization to max |.| = 1 for eigenmodes (audit S4) */
 	const ownDisp = $derived.by(() => {
-		if (field && eigen) {
+		if (field && normed) {
 			const mx = largest(field.data.length / field.components, (i) => scalarAt(field, i, field.components > 1 ? comp : 0));
 			return { a: mx > 0 ? 1 / mx : 1, b: 0, unit: '', note: !(mx > 0) ? '' : `normalized eigenmode: max |${field.name}| = 1 (the amplitude of an eigenmode is arbitrary)${solNorm ? `. Solver normalization: ${solNorm}` : ''}` };
 		}
@@ -1096,13 +1098,14 @@
 		applyCamera({ dir: typeof f === 'string' ? presetDirection(f) : [f[0], f[1], f[2]], at: at ? ([0, 1, 2].map((k) => box.lo[k]! + (at[k] ?? 0.5) * (box.hi[k]! - box.lo[k]!)) as Vec3) : middle!, zoom: c.zoom ?? 1 });
 	}
 	// a picture opens with its camera; going on to one without, the camera is again where it was before
-	let camWas = '', freeCam: ReturnType<typeof cameraLook> = null, linkCam = false;
+	let camWas = '', camOn = false, freeCam: ReturnType<typeof cameraLook> = null, linkCam = false;
 	$effect(() => {
 		const key = `${pictureKey}|${camKey}`, m = mesh, ready = (alt3 || is3d) && !rev && !!box;
-		if (!m || !ready || key === camWas) return;
+		// the drawing of a mirrored, revolved or repeated body is another 3D view than that of the model: it opens with the camera again
+		if (!m || !ready || (key === camWas && camOn === alt3)) return;
 		untrack(() => {
 			const c = vs.view?.camera, had = !!camWas && !camWas.endsWith('|null'), moved = camWas.split('|')[0] !== pictureKey;
-			camWas = key;
+			camWas = key; camOn = alt3;
 			if (moved) parallelUser = null;
 			if (linkCam) { linkCam = false; return; }
 			if (c && (c.from || c.at || c.zoom)) { if (!had) freeCam = cameraLook(); goCamera(c); }
@@ -1149,6 +1152,9 @@
 		return { lo: x[Math.floor(0.01 * (x.length - 1))] ?? 0, hi: x[Math.ceil(0.99 * (x.length - 1))] ?? 1 };
 	}
 	const azimuthal = $derived(sol ? (sol.scalars[`m_${field?.step ?? 0}`]?.value ?? 0) : 0);
+	/** slices of a mode without a surface beside them: the range of what they show, once they are there */
+	let cutSpan = $state.raw<{ of: string; lo: number; hi: number } | null>(null);
+	const cutsOf = $derived(`${g2?.id}|${gBase?.expr}`);
 	const view3d = $derived.by(() => {
 		if (revSurf) {
 			// field and surface must come from the same mesh; otherwise keep the last view (shown3d)
@@ -1180,7 +1186,8 @@
 			unit = '1';
 		} else if (field) {
 			val.set(atVerts(field, field.components > 1 ? comp : 0, disp.a, disp.b)!);
-			({ lo, hi } = rule === 'robust' ? pct(val) : span(val));
+			const inside = normed && !gv?.surface && cutSpan?.of === cutsOf ? cutSpan : null;
+			({ lo, hi } = inside ?? (rule === 'robust' ? pct(val) : span(val)));
 			({ lo, hi } = liveRange(lo, hi));
 			label = label3();
 			unit = disp.unit;
@@ -1363,9 +1370,11 @@
 	const cutOn = $derived.by((): Uint8Array | null => { const d = vs.shown?.dom, on = valueOn, m = mesh; return !d || !m || !d.includes(0) ? on : Uint8Array.from(m.cells.domain, (k, e) => (d[k] && (!on || on[e]) ? 1 : 0)); });
 	let cTok = 0, qTok = 0;
 	$effect(() => {
-		const g = gFlat, m = mesh, so = sol, on = cutOn, cb0 = shown3d?.cb ?? null, base = nodal3, D = dispField, data = s.model.data, st = typeof reqStep === 'number' ? (field?.step ?? reqStep) : reqStep;
+		const g = gFlat, m = mesh, so = sol, on = cutOn, base = nodal3, D = dispField, data = s.model.data, st = typeof reqStep === 'number' ? (field?.step ?? reqStep) : reqStep;
 		const W = wave3On ? wv : null, moving = !!W && liveOn, C = W && !moving ? copies3 : null, at0 = W && !moving ? instant3 : null, M = W ? motion : null;
 		const items = g3 && g && m && so && mode === 'results' && gDsType === 'solution' && !rev ? enabledItems(g).filter((i) => ['slice', 'isosurface', 'arrow'].includes(i.type)) : [];
+		// the colours are needed for levels and for a second quantity; the range of plain slices comes from the slices
+		const cb0 = items.some((i) => i.type === 'isosurface' || i.expr !== gBase?.expr) ? (shown3d?.cb ?? null) : null, nk = normed ? disp.a : 1, own1 = normed && !gv?.surface ? cutsOf : '', robust = rule === 'robust';
 		const t = ++cTok;
 		if (!items.length || !m || !so) { if (untrack(() => gCuts.length)) gCuts = []; gArrows = null; gInfo = []; gCutErr = []; return; }
 		const a = disp.a, b = disp.b, R = cutR, c = comp, info: string[] = [], errs: string[] = [], sc = scopeOf(s.activeParams ?? new Map());
@@ -1373,6 +1382,7 @@
 		void (async () => {
 			const run = await runOf(s), cutsOut: Drawable[] = [], dsp = D ? Float64Array.from(D.data) : null;
 			let arrows: Shape | null = null;
+			const seen: Float32Array[] = [];
 			for (const it of items) {
 				const key = `${it.id}`;
 				if (it.type === 'arrow') {
@@ -1413,7 +1423,7 @@
 					if (nv.error || !nv.values) { errs.push(`${key}: ${nv.error ?? 'no values'}`); continue; }
 					unit = nv.unit;
 					for (const x of nv.values) if (Number.isFinite(x)) { if (x < lo) lo = x; if (x > hi) hi = x; }
-					own = scalar(nv.values);
+					own = { ...scalar(nv.values), ...(same ? { a: nk } : {}) };
 					if (it.type !== 'slice' && !nv.continuous) {
 						// an expression that jumps between cells: its values at the nodes of every cell
 						const v = await read('cells');
@@ -1433,17 +1443,20 @@
 						if ('error' in v) { errs.push(`${key}: ${v.error}`); break; }
 						if ('nodes' in v) {
 							if (!info.includes(`${key}: ${v.note}`)) info.push(`${key}: ${v.note}`);
-							r = await s.post.call<'cut'>({ type: 'slice', normal, d, r: R, fields: [scalar(v.nodes)], disp: dsp, on });
+							r = await s.post.call<'cut'>({ type: 'slice', normal, d, r: R, fields: [{ ...scalar(v.nodes), ...(same ? { a: nk } : {}) }], disp: dsp, on });
 							val = r.vals[0]!;
-						} else val = Float32Array.from(v.points);
+						} else val = Float32Array.from(v.points, (x) => (same ? nk * x : x));
 					}
+					if (same) seen.push(val);
 					cutsOut.push({ pos: r.pos, index: r.index, val: same ? val : val.map(shift), disp: r.disp });
 				} else {
-					const levels = levelsOf(it as unknown as Record<string, unknown>, same && cb0 ? cb0 : { min: lo, max: hi }, same ? valueScale : displayScale(unit || undefined), si), r = await s.post.call<'cut'>({ type: 'iso', field: own!, levels, r: R, disp: dsp, on });
+					const levels = levelsOf(it as unknown as Record<string, unknown>, same && cb0 ? cb0 : { min: lo, max: hi }, !same ? displayScale(unit || undefined) : isField ? valueScale : { a: nk * valueScale.a, b: valueScale.b }, si), r = await s.post.call<'cut'>({ type: 'iso', field: own!, levels, r: R, disp: dsp, on });
 					cutsOut.push({ pos: r.pos, index: r.index, val: same ? r.vals[0]! : r.vals[0]!.map(shift), disp: r.disp });
 				}
 			}
-			if (t === cTok && s.mesh === m) { gCuts = cutsOut; gArrows = arrows; gInfo = info; gCutErr = errs; }
+			if (t !== cTok || s.mesh !== m) return;
+			gCuts = cutsOut; gArrows = arrows; gInfo = info; gCutErr = errs;
+			if (own1 && seen.length) { const v = Float32Array.from(seen.flatMap((x) => [...x])), r = robust ? pct(v) : span(v), w = untrack(() => cutSpan); if (r.hi >= r.lo && (w?.of !== own1 || w.lo !== r.lo || w.hi !== r.hi)) cutSpan = { of: own1, ...r }; }
 		})().catch((e: unknown) => { if (t === cTok) gErr = e instanceof Error ? e.message : String(e); });
 	});
 	const normalOf = (v: unknown): [number, number, number] | null => { const n = v === 'x' ? [1, 0, 0] : v === 'y' ? [0, 1, 0] : v === 'z' ? [0, 0, 1] : siVector(v), l = n ? Math.hypot(...n) : 0; return n && l > 0 ? [n[0]! / l, n[1]! / l, n[2]! / l] : null; };
@@ -2101,7 +2114,7 @@
 	<!-- the stage excludes the colorbar strip: nothing is drawn under the colorbar -->
 	<div class="stage" class:bg3={alt ? alt3 : is3d} style:top={px(lay?.stage.top)} style:width={px(lay?.stage.width)} style:height={px(lay?.stage.height)} style:right={lay ? 'auto' : undefined} style:bottom={lay ? 'auto' : undefined}>
 	{#if aG}
-		<DatasetView {s} data={aG.data} g={aG.g} base={aG.base} step={reqStep} {eigen} {phase} live={animOn && animKind?.id === 'harmonic'} span={seqSpan} fixed={seqOn && animFixed} {mapping} {rule} reverse={cmRev} {wire} {domains} colors={regionColors} {lu} {axes} topH={lay?.stacked ? 0 : head} {padTop} fitKey={fitKey + fit} open={cutaway} {parallel} {deformOn} {deformUser} {Canvas3D}
+		<DatasetView {s} data={aG.data} g={aG.g} base={aG.base} step={reqStep} {eigen} {normed} {phase} live={animOn && animKind?.id === 'harmonic'} span={seqSpan} fixed={seqOn && animFixed} {mapping} {rule} reverse={cmRev} {wire} {domains} colors={regionColors} {lu} {axes} topH={lay?.stacked ? 0 : head} {padTop} fitKey={fitKey + fit} open={cutaway} {parallel} {deformOn} {deformUser} {Canvas3D}
 			clipOf={(h) => (clipOn ? { n: [0, 1, 2].map((k) => (k === clipAxis ? 1 : 0)) as [number, number, number], d: (2 * clipFrac - 1) * h[clipAxis]! } : null)} onframe={(ms) => (frameMs = ms)}
 			bind:cb={aCb} bind:map={aMap} bind:unit={aUnit} bind:nat={aNat} bind:moves={aMoves} bind:ready={aReady} bind:info={aInfo} bind:errs={aErrs} bind:probe bind:autoScale={aAuto} bind:hasDisp={aDisp} bind:stillPhase={aStill} bind:solid={aBox} bodies={vs.request === undefined ? undefined : vs.request ? vs.request.dom : null} triad={vs.view?.axes !== false} near={focus && !frameAll ? focus : null} />
 	{:else if m2 && !rev}

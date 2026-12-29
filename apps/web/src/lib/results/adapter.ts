@@ -135,13 +135,15 @@ export function stepIndices(sol: Solution, sel: unknown): number[] {
 	if (isObj(sel) && Array.isArray(sel.values) && typeof sel.unit === 'string') {
 		const st = sol.steps;
 		if (!st) throw new Error('step values given, but the solution has no steps');
-		const have = solutionSteps(sol, 'all').indices;
+		// a frequency whose fields were not kept is named, never replaced by the nearest one that has them
+		const stored = solutionSteps(sol, 'all').indices, have = st.kind === 'freq' ? Array.from(st.values, (_, i) => i) : stored;
 		const us = units.parseUnit(sel.unit), ut = units.parseUnit(st.unit || '1');
 		if (!units.dimEq(us.dim as never, ut.dim as never)) throw new Error(`step unit '${sel.unit}' does not match the solution's '${st.unit}'`);
 		return (sel.values as number[]).map((v) => {
 			const si = v * us.factor + us.offset;
 			let best = have[0]!, bd = Infinity;
 			for (const i of have) { const d = Math.abs((st.values[i] ?? NaN) * ut.factor + ut.offset - si); if (d < bd) { bd = d; best = i; } }
+			if (!stored.includes(best)) throw new Error(`the field at ${v} ${sel.unit} was not kept in this sweep; compute again to get it`);
 			return best;
 		});
 	}
@@ -463,8 +465,9 @@ export function evalTable(spec: unknown, id: string, runs: AdapterRun[], memo?: 
 	// `<name>_<step>` give one row per step (DevLog-061 R2)
 	const multiFreq = !!first && scalarPerStep(first.solution);
 	const still = !!first && items.every((it) => itemSteps(ix, it, g) === undefined) && runs.every((r) => sameAtAllSteps(r.solution, items));
-	// step selection of an item; a frequency solution without any stepped field still has a value per frequency in its scalars
-	const rowsOf = (sol: Solution, sel: unknown): number[] => ((sel === undefined || sel === 'all') && multiFreq && sol.fields.every((f) => f.step === undefined) ? Array.from({ length: sol.steps?.values.length ?? 1 }, (_, i) => i) : stepIndices(sol, sel));
+	// step selection of an item; a frequency solution has a value per frequency in its scalars, also where no field was kept
+	const perFrequency = (sol: Solution): Solution => (multiFreq && sol.steps && (sol.steps.kind === 'freq' || sol.fields.every((f) => f.step === undefined)) ? { ...sol, fields: Array.from(sol.steps.values, (_, step) => ({ step }) as Solution['fields'][number]) } : sol);
+	const rowsOf = (sol: Solution, sel: unknown): number[] => stepIndices(perFrequency(sol), sel);
 	const withStep = !!steps && !still && (!onlyGlobal || multiFreq);
 	if (withStep) cols.push({ key: 'step', name: steps.name ?? STEP_NAME[steps.kind] ?? 'step', unit: steps.unit === '1' ? '' : steps.unit, kind: 'step', tip: `${steps.kind} step value (solution step index in the row tooltip)` });
 	// eigenmode fields carry the solver's normalization (arbitrary scale): stated on every field-reading column
