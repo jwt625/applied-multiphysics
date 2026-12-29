@@ -1,0 +1,105 @@
+# Two equal resonators of an inductor and a capacitor, joined by a third capacitor and driven by a current: two resonances instead of one.
+# The values of the circuit are the author's own.
+# Check: nodal analysis on paper, i w [[C + Cc, -Cc], [-Cc, C + Cc]] V + V / (i w L) = I, gives the same voltages to ten digits; the resonances are
+# 1 / (2 pi sqrt(L C)) = 2.40802 GHz (both sides alike, the middle capacitor idle) and 1 / (2 pi sqrt(L (C + 2 Cc))) = 1.68551 GHz (sides against each other).
+schema: amp-spec/0
+id: two-coupled-resonators
+title: Two resonators joined by a capacitor
+description: "Two equal circuits of a coil and a capacitor would each ring at the same frequency. A small capacitor between them splits this into two: at 2.41 GHz both sides swing together and the capacitor in the middle does nothing; at 1.69 GHz they swing against each other and it slows them down. A current of 1 uA is fed into the right side; the colour is the voltage of each piece of metal. The drawing is a circuit diagram: its sizes do not enter the result."
+params:
+  L_r: {value: 3231.3, unit: nH, description: "inductance of each resonator"}
+  C_r: {value: 0.0013519, unit: pF, description: "capacitance of each resonator"}
+  C_c: {value: 0.0007037, unit: pF, description: "capacitance between the two"}
+  I_1: {value: 1, unit: uA, description: "current fed into the right side, peak value"}
+  V_1: {value: 1, unit: V, description: "voltage that counts as 0 dB"}
+geometry:
+  dim: 2
+  features:
+    - {id: rail, type: rect, settings: {size: [10.4 mm, 0.14 mm], center: [0 mm, -2.07 mm]}}
+    - {id: wire_1, type: rect, settings: {size: [4.25 mm, 0.14 mm], center: [-2.375 mm, 2.07 mm]}}
+    - {id: gap_1, type: rect, settings: {size: [0.14 mm, 1.4 mm], center: [-0.18 mm, 2.07 mm]}}
+    - {id: leg_1, type: rect, settings: {size: [0.14 mm, 1.74 mm], center: [-2 mm, 1.13 mm]}}
+    - {id: plate_1, type: rect, settings: {size: [1.6 mm, 0.14 mm], center: [-2 mm, 0.19 mm]}}
+    - {id: low_1, type: rect, settings: {size: [1.6 mm, 0.14 mm], center: [-2 mm, -0.19 mm]}}
+    - {id: foot_1, type: rect, settings: {size: [0.14 mm, 1.74 mm], center: [-2 mm, -1.13 mm]}}
+    - {id: coil_1, type: polygon, settings: {points: [[-4.13 mm, 2 mm], [-4.13 mm, 1.82 mm], [-3.63 mm, 1.82 mm], [-3.63 mm, 1.18 mm], [-4.63 mm, 1.18 mm], [-4.63 mm, 0.82 mm], [-3.63 mm, 0.82 mm], [-3.63 mm, 0.18 mm], [-4.63 mm, 0.18 mm], [-4.63 mm, -0.18 mm], [-3.63 mm, -0.18 mm], [-3.63 mm, -0.82 mm], [-4.63 mm, -0.82 mm], [-4.63 mm, -1.18 mm], [-3.63 mm, -1.18 mm], [-3.63 mm, -1.82 mm], [-4.13 mm, -1.82 mm], [-4.13 mm, -2 mm], [-4.27 mm, -2 mm], [-4.27 mm, -1.68 mm], [-3.77 mm, -1.68 mm], [-3.77 mm, -1.32 mm], [-4.77 mm, -1.32 mm], [-4.77 mm, -0.68 mm], [-3.77 mm, -0.68 mm], [-3.77 mm, -0.32 mm], [-4.77 mm, -0.32 mm], [-4.77 mm, 0.32 mm], [-3.77 mm, 0.32 mm], [-3.77 mm, 0.68 mm], [-4.77 mm, 0.68 mm], [-4.77 mm, 1.32 mm], [-3.77 mm, 1.32 mm], [-3.77 mm, 1.68 mm], [-4.27 mm, 1.68 mm], [-4.27 mm, 2 mm]]}}
+    - {id: wire_2, type: rect, settings: {size: [4.25 mm, 0.14 mm], center: [2.375 mm, 2.07 mm]}}
+    - {id: gap_2, type: rect, settings: {size: [0.14 mm, 1.4 mm], center: [0.18 mm, 2.07 mm]}}
+    - {id: leg_2, type: rect, settings: {size: [0.14 mm, 1.74 mm], center: [2 mm, 1.13 mm]}}
+    - {id: plate_2, type: rect, settings: {size: [1.6 mm, 0.14 mm], center: [2 mm, 0.19 mm]}}
+    - {id: low_2, type: rect, settings: {size: [1.6 mm, 0.14 mm], center: [2 mm, -0.19 mm]}}
+    - {id: foot_2, type: rect, settings: {size: [0.14 mm, 1.74 mm], center: [2 mm, -1.13 mm]}}
+    - {id: coil_2, type: polygon, settings: {points: [[4.27 mm, 2 mm], [4.27 mm, 1.82 mm], [4.77 mm, 1.82 mm], [4.77 mm, 1.18 mm], [3.77 mm, 1.18 mm], [3.77 mm, 0.82 mm], [4.77 mm, 0.82 mm], [4.77 mm, 0.18 mm], [3.77 mm, 0.18 mm], [3.77 mm, -0.18 mm], [4.77 mm, -0.18 mm], [4.77 mm, -0.82 mm], [3.77 mm, -0.82 mm], [3.77 mm, -1.18 mm], [4.77 mm, -1.18 mm], [4.77 mm, -1.82 mm], [4.27 mm, -1.82 mm], [4.27 mm, -2 mm], [4.13 mm, -2 mm], [4.13 mm, -1.68 mm], [4.63 mm, -1.68 mm], [4.63 mm, -1.32 mm], [3.63 mm, -1.32 mm], [3.63 mm, -0.68 mm], [4.63 mm, -0.68 mm], [4.63 mm, -0.32 mm], [3.63 mm, -0.32 mm], [3.63 mm, 0.32 mm], [4.63 mm, 0.32 mm], [4.63 mm, 0.68 mm], [3.63 mm, 0.68 mm], [3.63 mm, 1.32 mm], [4.63 mm, 1.32 mm], [4.63 mm, 1.68 mm], [4.13 mm, 1.68 mm], [4.13 mm, 2 mm]]}}
+physics:
+  - id: ckt
+    type: circuit
+    select: ['dom:wire_1', 'dom:gap_1', 'dom:leg_1', 'dom:plate_1', 'dom:wire_2', 'dom:gap_2', 'dom:leg_2', 'dom:plate_2', 'dom:rail', 'dom:low_1', 'dom:foot_1', 'dom:low_2', 'dom:foot_2']
+    settings:
+      elements:
+        - {id: L1, between: [left, gnd], L: L_r}
+        - {id: C1, between: [left, gnd], C: C_r}
+        - {id: Cc, between: [left, right], C: C_c}
+        - {id: L2, between: [right, gnd], L: L_r}
+        - {id: C2, between: [right, gnd], C: C_r}
+        - {id: I1, between: [right, gnd], I: I_1}
+    bcs:
+      - {id: metal_left, type: circuit-node, select: ['dom:wire_1', 'dom:gap_1', 'dom:leg_1', 'dom:plate_1'], settings: {node: left}}
+      - {id: metal_right, type: circuit-node, select: ['dom:wire_2', 'dom:gap_2', 'dom:leg_2', 'dom:plate_2'], settings: {node: right}}
+      - {id: metal_ground, type: circuit-node, select: ['dom:rail', 'dom:low_1', 'dom:foot_1', 'dom:low_2', 'dom:foot_2'], settings: {node: gnd}}
+mesh:
+  size: {hmax: 0.4 mm}
+studies:
+  - {id: sweep, type: frequency, physics: [ckt], settings: {values: [1.5 GHz, 1.505 GHz, 1.51 GHz, 1.515 GHz, 1.52 GHz, 1.525 GHz, 1.53 GHz, 1.535 GHz, 1.54 GHz, 1.545 GHz, 1.55 GHz, 1.555 GHz, 1.56 GHz, 1.565 GHz, 1.57 GHz, 1.575 GHz, 1.58 GHz, 1.585 GHz, 1.59 GHz, 1.595 GHz, 1.6 GHz, 1.605 GHz, 1.61 GHz, 1.615 GHz, 1.62 GHz, 1.625 GHz, 1.63 GHz, 1.635 GHz, 1.64 GHz, 1.645 GHz, 1.65 GHz, 1.655 GHz, 1.66 GHz, 1.665 GHz, 1.67 GHz, 1.675 GHz, 1.68 GHz, 1.685 GHz, 1.69 GHz, 1.695 GHz, 1.7 GHz, 1.705 GHz, 1.71 GHz, 1.715 GHz, 1.72 GHz, 1.725 GHz, 1.73 GHz, 1.735 GHz, 1.74 GHz, 1.745 GHz, 1.75 GHz, 1.755 GHz, 1.76 GHz, 1.765 GHz, 1.77 GHz, 1.775 GHz, 1.78 GHz, 1.785 GHz, 1.79 GHz, 1.795 GHz, 1.8 GHz, 1.805 GHz, 1.81 GHz, 1.815 GHz, 1.82 GHz, 1.825 GHz, 1.83 GHz, 1.835 GHz, 1.84 GHz, 1.845 GHz, 1.85 GHz, 1.855 GHz, 1.86 GHz, 1.865 GHz, 1.87 GHz, 1.875 GHz, 1.88 GHz, 1.885 GHz, 1.89 GHz, 1.895 GHz, 1.9 GHz, 1.905 GHz, 1.91 GHz, 1.915 GHz, 1.92 GHz, 1.925 GHz, 1.93 GHz, 1.935 GHz, 1.94 GHz, 1.945 GHz, 1.95 GHz, 1.955 GHz, 1.96 GHz, 1.965 GHz, 1.97 GHz, 1.975 GHz, 1.98 GHz, 1.985 GHz, 1.99 GHz, 1.995 GHz, 2 GHz, 2.005 GHz, 2.01 GHz, 2.015 GHz, 2.02 GHz, 2.025 GHz, 2.03 GHz, 2.035 GHz, 2.04 GHz, 2.045 GHz, 2.05 GHz, 2.055 GHz, 2.06 GHz, 2.065 GHz, 2.07 GHz, 2.075 GHz, 2.08 GHz, 2.085 GHz, 2.09 GHz, 2.095 GHz, 2.1 GHz, 2.105 GHz, 2.11 GHz, 2.115 GHz, 2.12 GHz, 2.125 GHz, 2.13 GHz, 2.135 GHz, 2.14 GHz, 2.145 GHz, 2.15 GHz, 2.155 GHz, 2.16 GHz, 2.165 GHz, 2.17 GHz, 2.175 GHz, 2.18 GHz, 2.185 GHz, 2.19 GHz, 2.195 GHz, 2.2 GHz, 2.205 GHz, 2.21 GHz, 2.215 GHz, 2.22 GHz, 2.225 GHz, 2.23 GHz, 2.235 GHz, 2.24 GHz, 2.245 GHz, 2.25 GHz, 2.255 GHz, 2.26 GHz, 2.265 GHz, 2.27 GHz, 2.275 GHz, 2.28 GHz, 2.285 GHz, 2.29 GHz, 2.295 GHz, 2.3 GHz, 2.305 GHz, 2.31 GHz, 2.315 GHz, 2.32 GHz, 2.325 GHz, 2.33 GHz, 2.335 GHz, 2.34 GHz, 2.345 GHz, 2.35 GHz, 2.355 GHz, 2.36 GHz, 2.365 GHz, 2.37 GHz, 2.375 GHz, 2.38 GHz, 2.385 GHz, 2.39 GHz, 2.395 GHz, 2.4 GHz, 2.405 GHz, 2.41 GHz, 2.415 GHz, 2.42 GHz, 2.425 GHz, 2.43 GHz, 2.435 GHz, 2.44 GHz, 2.445 GHz, 2.45 GHz, 2.455 GHz, 2.46 GHz, 2.465 GHz, 2.47 GHz, 2.475 GHz, 2.48 GHz, 2.485 GHz, 2.49 GHz, 2.495 GHz, 2.5 GHz]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: sweep}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: v_left, type: global, expr: ckt.V_left_im, unit: V, label: "voltage of the left side, a quarter period ahead of the current"}
+        - {id: v_right, type: global, expr: ckt.V_right_im, unit: V, label: "voltage of the right side, a quarter period ahead of the current"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: against
+      type: plot2d
+      label: "1.685 GHz: the sides swing against each other"
+      data: sol
+      steps: {values: [1.685], unit: GHz}
+      items:
+        - {id: against_s, type: surface, expr: ckt.V_im, unit: V, colormap: balance, range: {rule: manual, min: -45 V, max: 45 V}}
+    - id: volts
+      type: plot1d
+      label: Voltage of both sides, dB of 1 V
+      data: sol
+      items:
+        - {id: volts_l, type: global, expr: "20*log10(ckt.V_left_abs/V_1)", unit: "1", label: "left side (dB of 1 V)"}
+        - {id: volts_r, type: global, expr: "20*log10(ckt.V_right_abs/V_1)", unit: "1", label: "right side (dB of 1 V)"}
+    - id: together
+      type: plot2d
+      label: "2.41 GHz: both sides swing together"
+      data: sol
+      steps: {values: [2.41], unit: GHz}
+      items:
+        - {id: together_s, type: surface, expr: ckt.V_im, unit: V, colormap: balance, range: {rule: manual, min: -25 V, max: 25 V}}
+    - id: between
+      type: plot2d
+      label: "2.0 GHz, between the resonances"
+      data: sol
+      steps: {values: [2], unit: GHz}
+      items:
+        - {id: between_s, type: surface, expr: ckt.V_im, unit: V, colormap: balance, range: {rule: manual, min: -0.2 V, max: 0.2 V}}
+provenance:
+  values:
+    params.L_r: {basis: user, date: 2026-12-28, note: "value of the author"}
+    params.C_r: {basis: user, date: 2026-12-28, note: "value of the author"}
+    params.C_c: {basis: user, date: 2026-12-28, note: "value of the author"}
+    params.I_1: {basis: user, date: 2026-12-28, note: "the voltages are proportional to it"}
+    params.V_1: {basis: user, date: 2026-12-28, note: "reference of the plot only"}
+assumptions:
+  - {text: "No loss anywhere, so the voltage has no limit exactly at a resonance; the sweep steps past both", paths: [studies]}
+  - {text: "Ideal parts: a coil without capacitance of its own, wires without inductance, coils that do not feel each other", paths: [physics.ckt.settings.elements]}
+  - {text: "The drawing shows how the parts are joined; sizes and distances in it have no meaning", paths: [geometry]}
+missing:
+  - {what: "loss of the coils", needed_for: [solution]}

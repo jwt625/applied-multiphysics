@@ -60,10 +60,29 @@ test('a leaning round wall keeps its curve: slanted cylinder', () => {
   }
 });
 
+test('a level much narrower than the next one in one direction: more cells along the height, none turned over', () => {
+  for (const order of [1, 2] as const) {
+    // a tip: 2 mm wide at the bottom, 0.1 mm at the top, 1 mm deep throughout
+    const m = mesh([{ at: 'horn.top', x: [['-1 mm', '-0.05 mm'], ['1 mm', '0.05 mm']] }], { hmax: '0.3 mm', layers: [{ id: 'low', thickness: '1 mm', nz: 2, sketch: ['box'] }, { id: 'horn', thickness: '3 mm', nz: 1, sketch: ['box'] }] }, order);
+    assert.equal(m.quality!.nInverted, 0);
+    assert.ok(Math.abs(volume(m, 'dom:box.horn') / (3 * 1.05) - 1) < 1e-12 && Math.abs(volume(m, 'dom:box.low') / 2 - 1) < 1e-12);
+    assert.match(m.warnings!.join(), /layer 'horn' changes its width so much under the level map of 'horn\.top' that .* it has \d+ cells along its height instead of 1/);
+    // the layer without a map keeps its two cells
+    const z = new Set<number>(); for (let i = 2; i < m.nodes.length; i += 3) if (m.nodes[i]! < 1e-3 - 1e-9) z.add(Math.round(m.nodes[i]! * 1e9));
+    assert.equal(z.size, order === 1 ? 2 : 4);
+  }
+  // a gentle change keeps the cells that were asked for
+  assert.equal((mesh([{ at: 'horn.top', x: [['-1 mm', '-1.5 mm'], ['1 mm', '1.5 mm']] }], {}, 1).warnings ?? []).filter((w) => /changes its width/.test(w)).length, 0);
+  // round, five times as wide in one direction: the curved cells stay the right way round too
+  const round = { features: [{ id: 'pin', type: 'circle', settings: { center: ['0 mm', '0 mm'], radius: '1 mm' } }], layers: [{ id: 'a', thickness: '2 mm', nz: 1, sketch: ['pin'] }], hmax: '0.5 mm' };
+  const r = mesh([{ at: 'a.top', x: [['-1 mm', '-5 mm'], ['1 mm', '5 mm']] }], round, 2);
+  assert.ok(r.quality!.nInverted === 0 && r.quality!.minJacobianRatioP2! > 0);
+});
+
 test('refusals name the level and the place', () => {
   assert.throws(() => mesh([{ at: 'horn.top', x: [['-1 mm', '-1 mm'], ['0.3 mm', '0.5 mm'], ['1 mm', '1 mm']] }]), /level 'horn\.top' bends at x = 0\.3 mm, but no line of the sketches runs there/);
   assert.throws(() => mesh([{ at: 'horn.top', x: [['-1 mm', '1 mm'], ['1 mm', '-1 mm']] }]), /the pairs of x must rise in the drawn and in the moved position \(no folding\)/);
-  assert.throws(() => mesh([{ at: 'horn.top', z: [['-1 mm', '0 mm'], ['1 mm', '-4 mm']] }]), /layer 'horn' is turned inside out near \(.*\) by the level map of 'horn\.top'/);
+  assert.throws(() => mesh([{ at: 'horn.top', z: [['-1 mm', '0 mm'], ['1 mm', '-4 mm']] }]), /layer 'horn' is turned inside out near \(.*\) by the level map of 'horn\.top', also with 32 times as many cells/);
   assert.throws(() => mesh([{ at: 'roof.top', z: [['0 mm', '1 mm']] }]), /there is no layer 'roof'/);
 });
 

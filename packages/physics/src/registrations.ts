@@ -12,6 +12,7 @@ import { COUPLING_REGISTRATIONS } from './couplings/index.ts';
 import { HEAT_CONDITIONS, HEAT_SCALARS, HEAT_SETTINGS } from './heat/spec.ts';
 import { MOISTURE_REGISTRATIONS } from './moisture/spec.ts';
 import { PLANNED_REGISTRATIONS } from './planned.ts';
+import { CIRCUIT_REGISTRATIONS, RESULT_NAMES_CIRCUIT } from './circuit/spec.ts';
 import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './modes/coupled.ts';
 import { SEMI_REGISTRATIONS, RESULT_NAMES_SEMI } from './semi/spec.ts';
 import { FORCE_TEXT, MAGNETOSTATICS_REGISTRATIONS, RESULT_NAMES_EDDY } from './magnetostatics/spec.ts';
@@ -57,7 +58,7 @@ export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'physics', type: 'em-modes', ...own, dims: ['2d'], description: 'Full-vector waveguide modes (Nedelec + Lagrange); optional material loss, PML (leaky modes), bends, material dispersion in n_g',
     settings: EM_MODES_SETTINGS },
   { kind: 'physics', type: 'emw', ...own, dims: ['3d'], description: 'Electromagnetic waves in 3D, edge elements of order 1 or 2: closed cavities (eigen study), cells of a crystal (eigen and bands studies), or driven at a frequency by ports or a plane wave, with S parameters, open boundaries, far field and scattering cross-sections',
-    settings: z.strictObject({ order: z.union([z.literal(1), z.literal(2)]).optional(), permittivity: PERMITTIVITY, crystals: ORIENTATIONS.optional().meta({ description: 'Orientation of materials with two permittivities or refractive indices: perp, and par along the crystal axis z. Two of x, y, z = crystal direction along that model axis, e.g. x: [1, 0, 0], z: [0, 0, 1]; or cut (model y) and propagation (model z). For eigen and bands studies' }), solver: z.enum(['auto', 'direct', 'iterative']).optional().meta({ description: 'Frequency study: direct factorisation, or iterative with a direct solve of order 1 as preconditioner; auto (default) takes the direct one while it fits in memory' }), sweep: z.enum(['each', 'reduced']).optional().meta({ description: 'Frequency study with a list of frequencies. each (default): every one is solved. reduced: a few are solved in full, S and fields at the others are combined from them; the choice goes on until two further full solutions agree with the combination. With lumped ports, walls and scattering faces' }), sweepTolerance: z.number().gt(0).max(0.1).optional().meta({ description: 'sweep: reduced: largest difference of an S parameter (a ratio of waves, 1 = all) in these two checks, default 1e-4' }), sweepFields: z.boolean().optional().meta({ description: 'false: a frequency study with more than one frequency keeps S, powers and other single values, but no fields. For long lists on large meshes: the fields of all frequencies together can exceed the memory of a page' }), farField: z.boolean().optional().meta({ description: 'false: leave out the far field of an open model (frequency study)' }) }) },
+    settings: z.strictObject({ order: z.union([z.literal(1), z.literal(2)]).optional(), permittivity: PERMITTIVITY, crystals: ORIENTATIONS.optional().meta({ description: 'Orientation of materials with two permittivities or refractive indices: perp, and par along the crystal axis z. Two of x, y, z = crystal direction along that model axis, e.g. x: [1, 0, 0], z: [0, 0, 1]; or cut (model y) and propagation (model z). For eigen and bands studies' }), solver: z.enum(['auto', 'direct', 'iterative']).optional().meta({ description: 'Frequency study: direct factorisation, or iterative with a direct solve of order 1 as preconditioner; auto (default) takes the direct one while it fits in memory' }), sweep: z.enum(['each', 'reduced']).optional().meta({ description: 'Frequency study with a list of frequencies. each (default): every one is solved. reduced: a few are solved in full, S and fields at the others are combined from them; the choice goes on until two further full solutions agree with the combination. With lumped ports, walls and scattering faces' }), sweepTolerance: z.number().gt(0).max(0.1).optional().meta({ description: 'sweep: reduced: largest difference of an S parameter (a ratio of waves, 1 = all) in these two checks, default 1e-4' }), sweepFields: z.boolean().optional().meta({ description: 'Fields of a frequency study with more than one frequency. true: kept at every one. false: none, only S, powers and other single values. Not set: every one with sweep: each; with sweep: reduced as many as fit in 400 MB, always those that plots and evaluations name, and a note says which' }), farField: z.boolean().optional().meta({ description: 'false: leave out the far field of an open model (frequency study)' }) }) },
   { kind: 'physics', type: 'acoustics', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Pressure acoustics eigenfrequencies; order 2 (default) = P2 on tet10 / tri6, order 1 = P1 / Q1 hex',
     settings: z.strictObject({ order: z.union([z.literal(1), z.literal(2)]).optional() }) },
   { kind: 'physics', type: 'emw-axisym', ...own, dims: ['2d-axisym'], description: 'Electromagnetic eigenmodes of a body of revolution, per azimuthal order m (meridional Nedelec + Lagrange); the 3D emw path stays available',
@@ -100,6 +101,7 @@ export const L4_REGISTRATIONS: Registration[] = [
   ...EM3D_REGISTRATIONS,
   ...SEMI_REGISTRATIONS,
   ...MOISTURE_REGISTRATIONS,
+  ...CIRCUIT_REGISTRATIONS,
   ...PLANNED_REGISTRATIONS,
 ];
 
@@ -117,6 +119,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   acoustics: { fields: ['p', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.fields], scalars: ['f_<k>', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.scalars] },
   'emw-2d': RESULT_NAMES_WAVE2D['emw-2d']!,
   ...RESULT_NAMES_SEMI,
+  ...RESULT_NAMES_CIRCUIT,
   // monolithic couplings (lane MT): fields keep their physics tags (u: elastic, V: electrostatics, p: acoustics)
   piezoelectric: { fields: ['u', 'V', 'u_re', 'u_im', 'normu', 'V_re', 'V_im', 'V_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'Q_<k>', 'layer_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<layer>', 'V_<t>_<k>', 'share_L_<t>_<k>', 'freq', 'u_max', ...['V_<t>', 'Q_<t>', 'I_<t>', 'Y_<t>', 'Y_<i>_<j>', 'Yin_<t>'].flatMap((x) => ['re', 'im', 'abs', 'phase'].map((k) => `${x}_${k}`))] },
   'acoustic-structure': { fields: ['u', 'p', 'u_re', 'u_im', 'normu', 'p_re', 'p_im', 'p_abs', 'p_sc_re', 'p_sc_im', 'p_sc_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'P_in', 'P_loss', 'P_<condition>', 'freq', 'u_max'] },

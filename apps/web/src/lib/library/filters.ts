@@ -23,7 +23,7 @@ const DEFS: readonly FilterDef[] = [
 		{ id: 'l2', label: 'within 1 %', tag: 'l2', tip: 'The worst value is between 0.1 % and 1 % off' },
 		{ id: 'l1', label: 'within 10 %', tag: 'l1', tip: 'The worst value is between 1 % and 10 % off' },
 		{ id: 'off', label: 'off by more than 10 %', tag: 'off', tip: 'At least one value is more than 10 % off' },
-		{ id: 'none', label: 'not graded', tag: 'none', tip: 'No published value, no formula and no other solver to compare with, or the comparison is not finished' },
+		{ id: 'none', label: 'not graded', tag: 'none', tip: 'No published value, no formula and no usable result of another solver to compare with, or the comparison is not finished' },
 	] },
 ];
 export const FILTERS: readonly FilterDef[] = DEFS.map((d) => ({ ...d, options: d.options.map((o) => ({ ...o, ...(d.key === 'result' ? {} : { icon: FILTER_ICONS[d.key][o.id] }) })) }));

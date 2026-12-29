@@ -20,6 +20,7 @@ import { emwAxisymModule as emax0 } from './em-axisym/index.ts';
 import { currentsModule as cur0 } from './currents/index.ts';
 import { emw2dModule as emw2d0, WAVE2D_NORMALIZATION } from './wave2d/index.ts';
 import { semiconductorModule as semi0 } from './semi/index.ts';
+import { circuitModule as circ0 } from './circuit/index.ts';
 import { useModules } from './driver.ts';
 import { PHYSICS_STUDIES, physicsStudyReasons, solvedStudy, studyUse } from './studies.ts';
 import { specReadiness, type ReadinessNeeds } from './common/ctx.ts';
@@ -38,6 +39,7 @@ const NEEDS: Record<string, ReadinessNeeds> = {
   acoustics: { props: ['c'], propsIfMulti: ['rho'], eigen: true },
   currents: { props: ['sigma'] },
   semiconductor: { props: ['eps_r'] },
+  circuit: { props: [] },
   'emw-2d': { props: [] },               // eps_r or n: checked by the module (DevLog-042)
 };
 
@@ -129,8 +131,9 @@ export const emwAxisymModule = wrap(emax0);
 export const currentsModule = wrap(cur0);
 export const emw2dModule = wrap(emw2d0);
 export const semiconductorModule = wrap(semi0);
+export const circuitModule = wrap(circ0);
 
-export const modules: PhysicsModule[] = [heatModule, moistureModule, elasticModule, electrostaticsModule, magnetostaticsModule, emModes, emwModule, acousticsModule, emwAxisymModule, currentsModule, emw2dModule, semiconductorModule];
+export const modules: PhysicsModule[] = [heatModule, moistureModule, elasticModule, electrostaticsModule, magnetostaticsModule, emModes, emwModule, acousticsModule, emwAxisymModule, currentsModule, emw2dModule, semiconductorModule, circuitModule];
 export const registry: Record<string, PhysicsModule> = Object.fromEntries(modules.map((x) => [x.type, x]));
 useModules(registry);
 
@@ -155,6 +158,7 @@ export { solvePiezoDriven, PIEZO_DRIVEN_NORMALIZATION, type PiezoDrivenProblem, 
 export { solveAcousticStructure, FSI_NORMALIZATION } from './coupled/fsi.ts';
 export { solveCurrents, type CurrentsProblem, type CurrentsTerminal } from './currents/index.ts';
 export { solveWave2D, studyFrequencies, WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D, C0, WAVE2D_NORMALIZATION } from './wave2d/index.ts';
+export { solveCircuit, lineVoltage, wiringFaults, type CircuitElement, type CircuitState } from './circuit/solve.ts';
 export { solveSemiconductor, type SemiSolution } from './semi/index.ts';
 export type { SemiProblem, SemiMobility } from './semi/device.ts';
 export { PHYSICS_STUDIES, COUPLING_STUDIES, studyUse, solvedStudy, type StudyUse } from './studies.ts';
