@@ -1,0 +1,116 @@
+# Three lithium niobate strips side by side in air; only the ends of the two outer ones carry electrodes. Field in the middle strip.
+# Sizes and crystal cut are the author's own design.
+# One quarter is solved: the plane along the middle strip is at 0 V (the outer strips are at opposite voltages), the plane across half the length is a mirror.
+# The electrode at 1 V then stands for 2 V between the two sides, so the plots show half of the potential.
+# Mesh (own runs 2026-12-28): finer cells with twice the number of unknowns change the field in the middle strip by 0.7 % or less, except 2.4 % at one point 2 um from the middle.
+# Check: with electrodes over the whole length the 3D field agrees with a 2D section, solved on its own, within 0.1 %.
+schema: amp-spec/0
+id: ln-strips-end-electrodes
+title: Lithium niobate strip between two others with electrodes at their ends
+description: "Three strips of lithium niobate, 25 um long, 1 um wide and 0.3 um thick, lie side by side in air. Electrodes cover only the last 5 um at both ends of the outer strips, with 1 V between the two sides. Between the electrodes the field in the middle strip is 25.5 kV/m. It does not stop where the metal ends: in the middle, 7.5 um away from any electrode, 3.6 kV/m are left, about a seventh. The strips themselves carry it there: a permittivity of 28 to 44 leads the field along them, and most of the voltage drops in the air between them."
+params:
+  L: {value: 25, unit: um, description: "length of the strips"}
+  w: {value: 1, unit: um, description: "width of a strip"}
+  t_s: {value: 0.3, unit: um, description: "thickness of a strip"}
+  d: {value: 2, unit: um, range: [1.2, 3], description: "distance of the strips, centre to centre"}
+  L_free: {value: 15, unit: um, range: [6, 20], description: "clear length between the electrodes of one strip"}
+  t_m: {value: 0.1, unit: um, description: "thickness of the electrodes"}
+  R: {value: 5, unit: um, description: "radius of the air"}
+  h_s: {value: 0.12, unit: um, description: "cell size in the strips"}
+  h_m: {value: 0.04, unit: um, description: "cell size at the edges of the electrodes"}
+geometry:
+  dim: 3
+  features:
+    - {id: disc, type: circle, settings: {center: [0 um, 0 um], radius: R}}
+    - {id: half, type: rect, settings: {size: [R, 2*R], center: [R/2, 0 um]}}
+    - {id: round, type: intersection, settings: {inputs: [disc, half]}}
+    - {id: mid, type: rect, settings: {size: [w/2, t_s], center: [w/4, 0 um]}}
+    - {id: outer, type: rect, settings: {size: [w, t_s], center: [d, 0 um]}}
+    - {id: metal, type: rect, settings: {size: [w, t_m], center: [d, (t_s + t_m)/2]}}
+    - {id: gas, type: difference, settings: {base: round, tools: [mid, outer, metal], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        axis: x
+        z0: 0 um
+        layers:
+          - {id: f1, thickness: "L_free/2 - 1.6[um]", sketch: [mid, outer, metal, gas], nz: 5}
+          - {id: f2, thickness: 1.2 um, sketch: [mid, outer, metal, gas], nz: 3}
+          - {id: f3, thickness: 0.4 um, sketch: [mid, outer, metal, gas], nz: 3}
+          - {id: e1, thickness: 0.4 um, sketch: [mid, outer, metal, gas], nz: 3}
+          - {id: e2, thickness: "(L - L_free)/2 - 0.4[um]", sketch: [mid, outer, metal, gas], nz: 5}
+materials:
+  - {id: LN, label: Lithium niobate, ref: materials/linbo3-congruent, select: ['dom:mid', 'dom:outer']}
+  - {id: air, label: Air, override: {eps_r: 1}, select: ['dom:gas', 'dom:metal.f1', 'dom:metal.f2', 'dom:metal.f3']}
+physics:
+  - id: es
+    type: electrostatics
+    select: ['dom:mid', 'dom:outer', 'dom:gas', 'dom:metal.f1', 'dom:metal.f2', 'dom:metal.f3']
+    settings: {crystals: [{material: LN, x: [1, 0, 0], z: [0, 0, 1]}]}
+    bcs:
+      - {id: middle, type: ground, label: "Plane along the middle strip", select: ['bnd:half.left', 'bnd:mid.left']}
+      - {id: plus, type: terminal, label: "Electrode", select: ['bnd:metal.top.e1', 'bnd:metal.top.e2', 'bnd:metal.left.e1', 'bnd:metal.left.e2', 'bnd:metal.right.e1', 'bnd:metal.right.e2', 'bnd:outer.top.e1', 'bnd:outer.top.e2', 'bnd:metal.f3.top']}
+mesh:
+  size: {hmax: 1 um, grading: 0.45}
+  refine:
+    - {select: ['dom:mid', 'dom:outer'], h: h_s}
+    - {select: ['bnd:metal.top', 'bnd:metal.left', 'bnd:metal.right', 'bnd:outer.top'], h: h_m}
+studies:
+  - {id: s, type: stationary, physics: [es], settings: {solver: auto}}
+views:
+  geometry: {camera: {from: [0.7, -1, 0.9], zoom: 1.6}, base: none, show: ['dom:mid', 'dom:outer'], rest: none}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+    - {id: whole, type: mirror, label: "all three strips", data: sol, planes: [{normal: [1, 0, 0]}, {normal: [0, 1, 0]}], parity: {es: [1, -1]}}
+    - {id: along, type: cutline, data: sol, from: [0 um, 0.01 um, 0 um], to: [L/2, 0.01 um, 0 um], n: 300}
+    - {id: across_0, type: cutline, data: sol, from: [0 um, 0 um, 0 um], to: [0 um, R, 0 um], n: 400}
+    - {id: across_m, type: cutline, data: sol, from: [0.4*L, 0 um, 0 um], to: [0.4*L, R, 0 um], n: 400}
+    - {id: spot_0, type: cutpoint, data: sol, points: [[0 um, 0.01 um, 0 um]]}
+    - {id: spot_m, type: cutpoint, data: sol, points: [[0.4*L, 0.01 um, 0 um]]}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: E_mid, type: point, data: spot_0, expr: "d(es.V, y)/2", unit: kV/m, label: "field in the middle strip at half its length"}
+        - {id: E_el, type: point, data: spot_m, expr: "d(es.V, y)/2", unit: kV/m, label: "field in the middle strip between the electrodes"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: potential
+      label: "Potential in the plane of the strips, 1 V between the electrodes"
+      type: plot3d
+      data: whole
+      view: {camera: {from: [0.55, -1, 1.1], zoom: 1.35}, axes: false}
+      items:
+        - {id: V_plane, type: slice, expr: es.V/2, unit: V, normal: z, at: [0 um], colormap: balance}
+    - id: field_along
+      label: "Field across the middle strip, from half its length to the end"
+      type: plot1d
+      items:
+        - {id: E_line, type: linegraph, data: along, x: x, expr: "d(es.V, y)/2", unit: kV/m, label: "strength of the field"}
+    - id: across
+      label: "Potential from the middle strip outwards"
+      type: plot1d
+      items:
+        - {id: V_0, type: linegraph, data: across_0, x: y, expr: es.V/2, unit: V, label: "at half the length"}
+        - {id: V_m, type: linegraph, data: across_m, x: y, expr: es.V/2, unit: V, label: "between the electrodes"}
+provenance:
+  values:
+    params.L: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_s: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.d: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.L_free: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_m: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.R: {basis: user, date: 2026-12-28, note: "modelling choice: size of the air"}
+    params.h_s: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_m: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.LN.ref: {basis: handbook, source: "materials/linbo3-congruent.yaml: clamped relative permittivity (Weis and Gaylord 1985, Table 1)", date: 2026-12-28}
+    materials.air.override.eps_r: {basis: user, date: 2026-12-28, note: "assumption: air as vacuum"}
+    physics.es.settings.crystals: {basis: user, date: 2026-12-28, note: "design of the author: crystal axis Z along the thickness"}
+assumptions:
+  - {text: "Clamped permittivity of lithium niobate: the voltage changes too fast for the strips to deform", paths: [materials.LN]}
+  - {text: "Electrodes are perfect conductors", paths: [physics.es.bcs]}
+  - {text: "The strips hang in air; no substrate, and no charge on the outer faces of the air", paths: [geometry]}
+missing: []

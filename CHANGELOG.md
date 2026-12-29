@@ -8,7 +8,23 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: a cable between two very small capacitors, with its first four resonances and a peak only 73 Hz wide.
 - New model: two resonators joined by a capacitor, which ring at two frequencies instead of one.
 - New physics: electric circuits over frequency, with resistors, inductors, capacitors, sources and uniform lines. The drawing shows the voltages.
-- New model: a fan-shaped metal sheet takes the wave out of a metal guide at 100 GHz and hands it to a coplanar line.
+- New model: a tapered slot antenna on a circuit board, 2 to 6.5 GHz: reflection over frequency, the field in the plane of the copper at one moment of the period, and the gain over all directions.
+- New model: a lithium niobate bender on silicon, with the movement of its free end from 100 Hz to 10 MHz.
+- New model: a lithium niobate cantilever between two metal films, with its 20 lowest tones and its answer to a voltage near the stretching tone.
+- New model: a round current loop beside a straight line, and their mutual inductance against the radius of the loop.
+- New model: six tubes inside each other, in turn permeable and field-expelling, that carry the field of a ring from one end to the other.
+- New model: a can of high permeability in three current rings: how much field comes in through its open end, and against the permeability of the metal.
+- New model: two disc magnets that attract each other, with the field between them and the force against distance.
+- New model: two coils of 1734 turns with a thin permeable disc between them, and their inductances against its permeability.
+- Waves in 3D: the magnetic field of standing waves, of periodic cells and of a plane wave on a body, and the electric and magnetic energy density (`We`, `Wm`). An integral of these gives the share of the energy in a part, also in a layer that is far thinner than the rest.
+- The permittivity can be read in expressions as `eps_r`, in 3D and in 2D.
+- Standing waves in 3D with several materials: the electric field at a material border keeps one value on each side. Before, plots and integrals took the mean of both.
+
+## 0.2.21 - 2026-12-28
+
+Seventeen new models, most of them for microwaves and millimetre waves: closed cavities, coplanar lines and a filter, a silicon guide between metal guides, probe pads and other small capacitances, combs pulled together by a voltage, and a lithium niobate beam that holds light and vibration. New in the engine: ports for coplanar lines, the force of a static field on a body, permanent magnets, crystals in any direction and repeating sides in electrostatics.
+
+- New model: a microwave band-pass filter of two quarter-wave coplanar resonators on silicon in a metal box, 11.5 mm long with gaps of 4 um.
 - New model: a wave goes from a metal guide through a silicon tip into a silicon guide on thin side arms, and back into a metal guide, 80 to 110 GHz.
 - New model: one cell of a silicon guide for millimeter waves on thin side arms, with its bands along the guide.
 - New model: a flat microwave cavity with a silicon plate and a chip that carries two metal pads, with its waves and the capacitance between the pads.
@@ -17,16 +33,25 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: a loop-gap resonator, a slotted metal tube in a can, that keeps a quarter of its electric energy in the slot.
 - New model: a quarter-wave coaxial cavity whose frequency a thin dielectric rod lowers, with the frequency over the depth of the rod.
 - New model: the standing waves of an empty box of the size of a microwave oven, 25 of them near 2.4 GHz.
-- Lumped ports for coplanar lines: one port can span the two gaps on both sides of a strip (setting `gaps: 2`), with one voltage and the sum of the two currents.
-- A lumped port whose faces lie apart along its voltage is now refused, with the setting that makes it a port of two gaps.
+- New model: two probe pads side by side on silicon, with the capacitance between them against their distance.
+- New model: two small pads that hang 3 um above a silicon chip; the chip carries the field from one to the other and triples their stray capacitance.
+- New model: the bare pin of a coax connector in front of two pads, with the capacitance against the distance.
+- New model: three lithium niobate strips of which only the ends of the outer two carry electrodes, with the field that reaches the middle of the one between them.
+- New model: two silicon combs with aluminium on top, and the force with which a voltage pulls their fingers together.
 - New model: a hanging lithium niobate beam of seven cells that get shorter towards the middle, with one wave of light and one vibration held there. Half the beam is solved, the pictures show all of it.
-- Fixed: the turned copy of half a body shows x and y components, and moves the right way for waves that change sign with the half turn.
-- Vibrations of half a piezoelectric body are solved without an electrode too. The potential is held only where a constant is free.
 - New model: a coplanar line between two ports that span both of its gaps, with the reflection against the impedance of the ports.
 - New model: the open end of a coaxial line with a longer pin, a capacitor at 1 GHz and an antenna that sends out almost half of the power at 40 GHz.
+- Lumped ports for coplanar lines: one port can span the two gaps on both sides of a strip (setting `gaps: 2`), with one voltage and the sum of the two currents.
+- A lumped port whose faces lie apart along its voltage is now refused, with the setting that makes it a port of two gaps.
+- Capacitances can be shown and typed in femtofarad (fF).
+- Vibrations of half a piezoelectric body are solved without an electrode too. The potential is held only where a constant is free.
 - Force of a magnetic or electric field on a body, as a condition that only adds a result: in the plane per metre, along the axis of round models, and in 3D for electric fields. Checked against closed forms and against the change of energy with a small shift.
 - Electrostatics: a crystal with two permittivities may lie in any direction in 3D bodies too; before, in 2D sections only.
 - Electrostatics: the potential can repeat between two opposite sides, so that one cell stands for an endless row, in 2D sections and in 3D. The force on a body counts across such a side.
+- Permanent magnets: a condition with remanence and direction, for flat and round models, together with the permeability of the material. Checked against closed forms and against a current sheet with the same effect.
+- Eight new microwave models are rated against another solver, quantity by quantity. Two quantities are further off than 10 %: the reflection of the coplanar line, where the other calculation has one cell across the gaps, and the power that the open coaxial end does not reflect, where its open wall stands too close. All others lie within 10 %.
+- Fixed: the turned copy of half a body shows x and y components, and moves the right way for waves that change sign with the half turn.
+- Fixed: the inductance matrix of round coils is also given when one of the coils carries no current.
 
 ## 0.2.20 - 2026-12-28
 

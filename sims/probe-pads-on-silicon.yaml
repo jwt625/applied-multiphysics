@@ -1,0 +1,114 @@
+# Two probe pads of 60 x 100 um side by side on bare silicon: the capacitance between them.
+# Sizes are the author's own design; the pads are sheets without thickness.
+# One quarter is solved: the plane between the pads is at 0 V (the fields of the two pads are opposite), the plane along both pads is a mirror.
+# The pad at 1 V then stands for 2 V between the pads, and the charge of half a pad per volt is the capacitance between the two pads.
+# Mesh (own runs 2026-12-28): cells of 4, 2 and 1 um at the rims of the pads give 14.44, 14.39 and 14.37 fF; with the first cells above and below made smaller too the limit
+# is 14.28 fF: the field at a sharp rim is met slowly, and this file is 0.8 % high. Size of the region: twice the radius and height raise the capacitance by 0.2 %.
+# Check: charge panels on the pads over a silicon half space without end give 14.29 fF.
+schema: amp-spec/0
+id: probe-pads-on-silicon
+title: Probe pads on silicon
+description: "Two metal pads for probe needles, 60 x 100 um and 100 um apart from centre to centre, lie side by side on silicon. The capacitance between them is 14.4 fF, which at 10 GHz lets through as much current as a resistor of 1.1 kOhm. The silicon makes it 6.3 times larger than in air: half of the field runs in silicon, half in air, so the mean of the two permittivities counts. Three times the distance lowers it by only a quarter."
+params:
+  w_x: {value: 60, unit: um, description: "width of a pad, along the line through both"}
+  w_y: {value: 100, unit: um, description: "length of a pad"}
+  p: {value: 100, unit: um, range: [70, 300], description: "distance of the pads, centre to centre"}
+  R: {value: 500, unit: um, description: "radius of the region, and its height above and below the surface"}
+  h_p: {value: 12, unit: um, description: "cell size on the pads"}
+  h_r: {value: 2, unit: um, description: "cell size at the rims of the pads"}
+geometry:
+  dim: 3
+  features:
+    - {id: disc, type: circle, settings: {center: [0 um, 0 um], radius: R}}
+    - {id: quarter, type: rect, settings: {size: [2*R, 2*R], center: [R, R]}}
+    - {id: base, type: intersection, settings: {inputs: [disc, quarter]}}
+    - {id: pad, type: rect, settings: {size: [w_x, w_y/2], center: [p/2, w_y/4]}}
+    - {id: beside, type: difference, settings: {base: base, tools: [pad], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        z0: -R
+        layers:
+          - {id: s5, thickness: "R - 160[um]", sketch: [pad, beside], nz: 2}
+          - {id: s4, thickness: 100 um, sketch: [pad, beside], nz: 2}
+          - {id: s3, thickness: 40 um, sketch: [pad, beside], nz: 2}
+          - {id: s2, thickness: 14 um, sketch: [pad, beside], nz: 2}
+          - {id: s1, thickness: 6 um, sketch: [pad, beside], nz: 3}
+          - {id: a1, thickness: 6 um, sketch: [pad, beside], nz: 3}
+          - {id: a2, thickness: 14 um, sketch: [pad, beside], nz: 2}
+          - {id: a3, thickness: 40 um, sketch: [pad, beside], nz: 2}
+          - {id: a4, thickness: 100 um, sketch: [pad, beside], nz: 2}
+          - {id: a5, thickness: "R - 160[um]", sketch: [pad, beside], nz: 2}
+materials:
+  - {id: silicon, label: Silicon, ref: materials/silicon, T: 300 K, select: ['dom:st.s1', 'dom:st.s2', 'dom:st.s3', 'dom:st.s4', 'dom:st.s5']}
+  - {id: air, label: Air, override: {eps_r: 1}, select: ['dom:st.a1', 'dom:st.a2', 'dom:st.a3', 'dom:st.a4', 'dom:st.a5']}
+physics:
+  - id: es
+    type: electrostatics
+    select: ['dom:st']
+    bcs:
+      - {id: pads, type: terminal, label: "Pad", select: ['bnd:pad.a1.bottom']}
+      - {id: middle, type: ground, label: "Plane between the pads", select: ['bnd:quarter.left']}
+mesh:
+  size: {hmax: 100 um, grading: 0.7}
+  refine:
+    - {select: ['dom:pad'], h: h_p}
+    - {select: ['bnd:pad.left', 'bnd:pad.right', 'bnd:pad.top'], h: h_r}
+studies:
+  - {id: s, type: stationary, label: "one distance", physics: [es], settings: {solver: auto}}
+  - {id: s_p, type: stationary, label: "one point of the 6 distances", physics: [es], settings: {solver: auto}}
+  - {id: over_p, type: parametric, label: "6 distances", physics: [es], settings: {study: s_p, sweep: [{param: p, values: [70 um, 80 um, 100 um, 140 um, 200 um, 300 um]}]}}
+views:
+  geometry: {camera: {from: [0.7, -1.2, 0.9], zoom: 1.8}, base: none, show: ['dom:st.s1', 'dom:st.s2', 'dom:st.s3', 'dom:st.s4', 'dom:st.s5', 'bnd:pad.a1.bottom'], rest: outline}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+    - {id: sol_p, type: solution, data: over_p}
+    - {id: whole, type: mirror, label: "both pads", data: sol, planes: [{normal: [1, 0, 0]}, {normal: [0, 1, 0]}], parity: {es: [-1, 1]}}
+    - {id: line, type: cutline, data: sol, from: [0 um, 0 um, 0 um], to: [R, 0 um, 0 um], n: 500}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: C, type: global, expr: es.C_pads_pads, unit: fF, label: "capacitance between the pads"}
+    - id: ev_p
+      data: sol_p
+      items:
+        - {id: C_p, type: global, expr: es.C_pads_pads, unit: fF, label: "capacitance between the pads"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_p, from: ev_p}
+  plots:
+    - id: potential
+      label: "Potential at 1 V between the pads: surface of the silicon and a cut through both pads"
+      type: plot3d
+      data: whole
+      view: {camera: {from: [0.35, -1, 0.75], zoom: 5, at: [0.5, 0.5, 0.52]}, axes: false}
+      items:
+        - {id: V_top, type: slice, expr: es.V/2, unit: V, normal: z, at: [0 um], colormap: balance}
+        - {id: V_cut, type: slice, expr: es.V/2, unit: V, normal: y, at: [0 um], colormap: balance}
+    - id: across
+      label: "Potential along the surface, from the middle outwards"
+      type: plot1d
+      items:
+        - {id: V_line, type: linegraph, data: line, x: x, expr: es.V/2, unit: V, label: "at 1 V between the pads"}
+    - id: distance
+      label: "Capacitance against the distance of the pads"
+      type: plot1d
+      items:
+        - {id: C_line, type: tablegraph, table: tbl_p}
+provenance:
+  values:
+    params.w_x: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_y: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.p: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.R: {basis: user, date: 2026-12-28, note: "modelling choice; effect at the head of this file"}
+    params.h_p: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_r: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.silicon.ref: {basis: measured, source: "materials/silicon.yaml: eps_r at 300 K (Krupka 2006, Fig. 2)", date: 2026-12-28}
+    materials.air.override.eps_r: {basis: user, date: 2026-12-28, note: "assumption: air as vacuum"}
+assumptions:
+  - {text: "The silicon is a perfect insulator, as at microwave frequencies; at low frequency its charge carriers would screen the field and the capacitance would be another", paths: [materials.silicon]}
+  - {text: "Pads without thickness, straight on the silicon, no oxide and no metal below the chip", paths: [geometry]}
+  - {text: "No charge on the outer faces of the region", paths: [physics.es.bcs]}
+missing: []

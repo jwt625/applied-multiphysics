@@ -13,15 +13,15 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
-State of 0.2.20, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
+State of 0.2.21, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
 Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
 
 | | Targets |
 |---|---|
 | All targets | 100: 1 to 28 and the released ones of 29 to 100 here, the others below |
-| Released in full | 37, as 46 models |
-| Released in part | 3 (rows 19, 26 and 27), as 3 models |
-| In work, nothing released | 12 (41 to 52) |
+| Released in full | 53, as 62 models |
+| Released in part | 3 (rows 19, 26 and 27), as 4 models |
+| In work, nothing released | 18 (51, 58 to 62, 64 to 75) |
 
 | # | Target | Models on the site | Since | Compared | Accuracy | Left to do |
 |---|---|---|---|---|---|---|
@@ -51,7 +51,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 24 | Folded bender and tilt mirror | ln-folded-bender, ln-tilt-mirror | 0.2.13 | mirror; bender: resonances only | 3 within 1 %; 4 within 10 % | bender: movement, charge and signs not compared |
 | 25 | Fibre with a weight against vibration | fibre-vibration-weight | 0.2.14 | yes | 1 within 0.1 %; 1 within 1 %; 2 within 10 % | |
 | 26 | Silicon crystal cavity for millimetre waves | silicon-beam-crystal-cell (one cell) | 0.2.14 | cell | 2 within 0.1 % | whole cavity: about 8 GB (estimate), more than a page can use |
-| 27 | Lithium niobate mirror cell and nanobeam | ln-beam-light-and-motion (one cell) | 0.2.18 | cell | 1 within 0.1 %; 1 within 1 %; 3 within 10 % | nanobeam: engine parts in work |
+| 27 | Lithium niobate mirror cell and nanobeam | ln-beam-light-and-motion (one cell), ln-beam-cavity (short beam) | 0.2.18, 0.2.21 | cell | cell: 1 within 0.1 %; 1 within 1 %; 3 within 10 % | beam: a longer one is solved, its comparison follows |
 | 28 | Lithium niobate plate in water | ln-plate-in-water | 0.2.15 | yes | 3 within 10 %; 1 further off | |
 | 29 | Coaxial post that feeds a flat round guide | coax-to-round-flat-guide | 0.2.18 | yes | 2 within 0.1 %; 1 within 10 % | |
 | 30 | Flat microwave guide with a tube through it | flat-guide-round-tube | 0.2.18 | yes | 2 within 1 %; 2 within 10 % | |
@@ -65,29 +65,29 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 38 | Two unlike silicon guides side by side, avoided crossing | silicon-unlike-guides | 0.2.18 | yes | 2 within 0.1 %; 1 within 1 %; 1 within 10 % | |
 | 39 | Lithium niobate plate on thin tethers, heated | tethered-ln-plate-heat | 0.2.20 | yes | 1 within 0.1 %; 2 further off | the two misses come from large time steps of the other calculation |
 | 40 | Wave billiard: polygon with a round hole, many modes | wave-billiard-triangle | 0.2.18 | yes | 2 within 0.1 %; 2 within 1 % | |
+| 41 | Modes of an empty metal box, size of a microwave oven | microwave-oven-box | 0.2.21 | yes | 1 within 1 % | |
+| 42 | Quarter-wave coaxial cavity with a dielectric rod | coax-cavity-rod | 0.2.21 | yes | 2 within 0.1 %; 1 within 1 % | |
+| 43 | Cavity made of overlapping drilled holes | drilled-cavity | 0.2.21 | yes | 1 within 1 %; 1 within 10 % | |
+| 44 | Two pads on a chip on a silicon plate in a cavity | two-pads-in-cavity | 0.2.21 | yes | 1 within 0.1 %; 2 within 10 % | |
+| 45 | Split-tube loop-gap resonator | loop-gap-resonator | 0.2.21 | yes | 2 within 0.1 %; 1 within 1 %; 2 within 10 % | |
+| 46 | Silicon block on four tethers, metal on all sides | tethered-silicon-block | 0.2.21 | yes | 1 within 0.1 % | no frame and no losses |
+| 47 | Silicon guide held by thin tethers, light modes at the edge of the zone | tethered-silicon-guide-cell | 0.2.21 | yes | comparison runs | |
+| 48 | Metal guide to tethered silicon guide and back to a metal guide | silicon-guide-between-metal-guides | 0.2.21 | yes | comparison runs | |
+| 49 | Coplanar line between two ports | coplanar-line-two-ports | 0.2.21 | yes | 1 within 10 %; 1 further off | the other calculation has one cell across the gaps |
+| 50 | Coupled coplanar resonators as a band-pass filter | coupled-coplanar-resonator-filter | 0.2.21 | yes | comparison runs | |
+| 51 | Fan-shaped probe from a metal guide to a chip | fan-probe-guide-to-chip-line | | in work | | taken out before release: half of the opening in the guide wall was closed by metal, and the strip has to keep its width down to the fan |
+| 52 | Open end of a coaxial line with a pin, radiation | open-coax-end-with-pin | 0.2.21 | yes | 1 within 0.1 %; 1 within 10 %; 1 further off | the open wall of the other calculation stands too close |
+| 53 | Probe pads on silicon, capacitance | probe-pads-on-silicon | 0.2.21 | yes | comparison runs | |
+| 54 | Two pads side by side, 3 um above a silicon chip, stray capacitance | pads-above-silicon-chip | 0.2.21 | yes | comparison runs | |
+| 55 | Coaxial pin in front of two pads, coupling capacitance | coax-pin-before-pads | 0.2.21 | yes | comparison runs | |
+| 56 | Lithium niobate strip between two others with electrodes at their ends | ln-strips-end-electrodes | 0.2.21 | yes | comparison runs | |
+| 57 | Silicon combs pulled by a voltage, static force | silicon-comb-pull | 0.2.21 | yes | comparison runs | |
 
 ### Targets 29 to 100 (added 2026-12-28)
 Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from the inventory: each is a device or question of its own, none existed on the site then. Targets that are released stand in the table above. Engine work was read in the code of 0.2.15, not tried; "to be checked" = not settled by reading. Effort is engine work plus model. A target moves to the table above when its model is released.
 
 | # | Target | Physics | Engine work | Effort | Wave |
 |---|---|---|---|---|---|
-| 41 | Modes of an empty metal box, size of a microwave oven | RF and microwave | none expected | S | 5 |
-| 42 | Quarter-wave coaxial cavity with a sapphire rod | RF and microwave | none for a lossless cavity; graded absorber at the open end, use an absorbing layer | S | 5 |
-| 43 | Cavity made of overlapping drilled holes | RF and microwave | crossing cylinders in 3D geometry; ends closed and no wall loss in the tree | M | 5 |
-| 44 | Two antenna pads on a sapphire chip in a cavity | RF and microwave | tiny metal in a large cavity; static capacitance of the pads | L | 5 |
-| 45 | Split-tube loop-gap resonator | RF and microwave | thin gap; no wall loss in the tree | M | 5 |
-| 46 | Silicon block on four tethers between two metal plates, millimetre-wave cavity | RF and microwave | open 3D modes with quality factor (complex search) | L | 5 |
-| 47 | Silicon guide held by thin tethers, light modes at the edge of the zone | RF and microwave | none expected: 3D light bands exist | S | 5 |
-| 48 | Metal guide to tethered silicon guide and back to a metal guide | RF and microwave | two metal-guide ports beside an open scattering face, no absorbing layer; long model | M | 5 |
-| 49 | Coplanar line between two ports | RF and microwave | lumped port made of two opposite gaps (to be checked); no numeric port in the tree | S | 5 |
-| 50 | Coupled coplanar resonators as a band-pass filter | RF and microwave | lumped ports of two opposite gaps; thin gaps in long lines. Reduced: half model by symmetry or fewer sections, sweep from a few full solutions | L | 5 |
-| 51 | Fan-shaped probe from a metal guide to a chip | RF and microwave | lumped port of two opposite gaps on the chip line inside a metal guide (to be checked) | M | 5 |
-| 52 | Open end of a coaxial line with a pin, radiation | RF and microwave | none expected | S | 5 |
-| 53 | Probe pads on silicon, capacitance | Electrostatics | none expected | S | 6 |
-| 54 | Two pads side by side, 3 um above a silicon chip, stray capacitance | Electrostatics | none: large air space in place of an open-boundary method | S | 6 |
-| 55 | Coaxial pin above chip pads, coupling capacitance | Electrostatics | none expected | S | 6 |
-| 56 | Lithium niobate strip between electrodes, 3D field | Electrostatics | direction-dependent permittivity in 3D (today 2D sections only) | M | 6 |
-| 57 | Silicon comb beams pulled by a voltage | Electrostatics | electrostatic force on a solid | M | 6 |
 | 58 | Two permanent magnets | Magnetics | remanence of a magnet as a material value; force between bodies | M | 6 |
 | 59 | Magnetic hose of nested shells | Magnetics | none expected; strong contrast of permeability | S | 6 |
 | 60 | Magnetic shield can, open at one end, beside three coil rings | Magnetics | none expected | S | 6 |
@@ -284,6 +284,13 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 14:18 PST: release 0.2.19 live. One page of the live check, opened while the site changed over, asked for a file of the old version and failed; a minute later the same page worked. Follow-up: a page that was open during a release should say that it has to be loaded again.
 - 14:17 PST: two lanes of wave 5 started: closed cavities (41 to 46), guides and ports (47 to 52; first a lumped port of two gaps).
 - 14:38 PST: release 0.2.20 prepared: six models of wave 4 with their levels (PR 91, 96, 98), crystals in closed boxes of light (PR 97), half a body by a half turn (PR 101), material values with an independent audit (PR 99). Half a body with a piezoelectric crystal and no electrode is refused until its potential is treated with the signs of the turn.
+- 14:48 PST: release 0.2.20 live; its six models solve on the site.
+- 14:55 PST: two lanes of wave 6 started (53 to 62; 63 waits for the outline of its pattern). 15:50 PST: wave 7 started (64 to 75).
+- 15:11 to 16:00 PST: merged to main, engine: port of two gaps (PR 104), half a piezoelectric body without an electrode and the short lithium niobate beam (105), force of a static field (107), permanent magnets (110), crystals and repeating sides in electrostatics (113). Models: wave 5 complete (41 to 52), wave 6 up to 57.
+- Comparison of wave 5: the two misses have tested causes in the other calculation, one cell across the gaps of the coplanar line and an open wall too close to the coaxial end.
+- Gaps of the program found by the builders, in work: magnetic field, permittivity and energy of 3D light waves; colour ranges of slices and mirrored halves; pages that were open during a release; ids used twice; empty plots with given potentials only and with logarithms on slices; two points in one evaluation; repeating sides on stacks along x and y; memory of reduced sweeps.
+- 16:05 PST: release 0.2.21 prepared.
+- 16:28 PST: the fan-shaped probe (51) taken out of 0.2.21. The comparison found that a wall condition with a numbered face name (`#2`) closed half of the opening, and that the input sheet left out the full width of the strip. It comes back corrected; the other models with numbered face names are checked.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -308,6 +315,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 13:03 PST, 2026-12-28 | 25.8 | 12.1M | 101.2M | 2101M |
 | 14:08 PST, 2026-12-28 | 26.8 | 12.6M | 106.4M | 2195M |
 | 14:38 PST, 2026-12-28 | 27.3 | 12.8M | 107.7M | 2226M |
+| 16:05 PST, 2026-12-28 | 28.8 | 13.7M | 114.0M | 2403M |
 
 ### Estimate for all 100 targets (2026-12-28 10:36 PST)
 An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.

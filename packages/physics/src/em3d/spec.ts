@@ -43,4 +43,4 @@ const SCALARS = ['freq', ...S, 'beta_<i>_<k>', 'neff_<i>_<k>', 'alpha_<i>_<k>', 
   'D_max', 'D_max_dBi', 'G_max', 'G_max_dBi', 'Gr_max', 'Gr_max_dBi', 'theta_max', 'phi_max', 'rcs_back', 'rcs_fwd', 'sigma_sca', 'sigma_abs', 'sigma_ext'];
 /** periodic cell: per band and wavevector, over the path, wavevector */
 const CELL = ['f_<b>_<k>', 'fmax_<b>', 'fmin_<b>', 'kx', 'ky', 'kz', 'kx_<k>', 'ky_<k>', 'kz_<k>'];
-export const RESULT_NAMES_EM3D = { fields: ['E_re', 'E_im', 'normE', 'H_re', 'H_im', 'normH', 'E_sc_re', 'E_sc_im', 'normE_sc'], scalars: [...SCALARS, ...SCALARS.map((n) => `${n}_<s>`), ...CELL] };
+export const RESULT_NAMES_EM3D = { fields: ['E_re', 'E_im', 'normE', 'H_re', 'H_im', 'normH', 'E_sc_re', 'E_sc_im', 'normE_sc', 'H_sc_re', 'H_sc_im', 'normH_sc', 'We', 'Wm', 'eps_r', 'eps_r_im'], scalars: [...SCALARS, ...SCALARS.map((n) => `${n}_<s>`), ...CELL] };

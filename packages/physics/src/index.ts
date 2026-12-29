@@ -45,7 +45,7 @@ const NEEDS: Record<string, ReadinessNeeds> = {
 
 export const NORMALIZATION: Record<string, string> = {
   'emw-axisym': 'E_rphiz per mode is M-orthonormal over the meridional section: int eps_r (|E_t|^2 + E_phi^2) r dr dz = 1 V^2 m (the azimuthal factor pi or 2 pi omitted; arbitrary sign)',
-  emw: 'E (NED coefficients and E_nodal) per mode is M-orthonormal: int eps_r E . E dV = 1 V^2 m (arbitrary amplitude and sign)',
+  emw: 'E (NED coefficients and E_nodal) per mode is M-orthonormal: int eps_r E . E dV = 1 V^2 m (arbitrary amplitude and sign). E is real, H = j curl E / (omega mu0 mu_r) is imaginary (H_im, time convention exp(+j omega t)); We, Wm: time means of the energy densities, both eps0 / 4 V^2 m in the whole cavity',
   acoustics: 'p per mode is M-orthonormal: int p^2 / (rho c^2) dV = 1 (rho = 1 kg/m^3 when a single fluid has no density); arbitrary sign (frequency runs: the driven-solver statement)',
   'emw-2d': WAVE2D_NORMALIZATION,
   'em-modes': 'fields per mode scaled to max |E| = 1 V/m over the triangle centroids (EO convention: E_t, H_t real, E_z = j ez, H_z = j hz)',

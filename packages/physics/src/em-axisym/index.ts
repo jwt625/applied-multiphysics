@@ -22,6 +22,7 @@ import { shiftInvertEigen, csrMatVec, eigenCheckNote, markOpen } from '../common
 import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solution.ts';
 import { cellProps, optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from '../common/ctx.ts';
 import { FRESH } from '@amp/spec/fresh';
+import { permittivityFields } from '../em3d/fields.ts';
 
 /** Speed of light in vacuum, m/s (exact, SI). */
 export const C0 = 299792458;
@@ -398,7 +399,7 @@ export const emwAxisymModule: PhysicsModule = {
     for (const r of runs) for (const [k, v] of Object.entries(r.timing)) timing[k] = (timing[k] ?? 0) + v;
     const scalars: Solution['scalars'] = {};
     all.forEach((a, k) => { scalars[`f_${k}`] = { value: a.f, unit: 'Hz' }; scalars[`m_${k}`] = { value: a.m, unit: '1' }; scalars[`ezFraction_${k}`] = { value: a.ez, unit: '1' }; if (a.Q !== undefined) scalars[`Q_${k}`] = { value: a.Q, unit: '1' }; });
-    const out: Solution = { ...sol, fields: all.map((a, k) => ({ ...a.field, step: k })), steps: { kind: 'eigen', values: Float64Array.from(all, (a) => a.f), unit: 'Hz' }, scalars, timing,
+    const out: Solution = { ...sol, fields: all.flatMap((a, k) => [{ ...a.field, step: k }, ...permittivityFields(values.eps_r!, null, mask, k)]), steps: { kind: 'eigen', values: Float64Array.from(all, (a) => a.f), unit: 'Hz' }, scalars, timing,
       stats: { ...sol.stats, dof: runs.reduce((s2, r) => s2 + r.stats.dof, 0), solver: `axisym per m (${s.azimuthal.join(', ')})` } };
     // notes of every azimuthal order (the merged solution starts from the first one)
     const many = runs.length > 1;
