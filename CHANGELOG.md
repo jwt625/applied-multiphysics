@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Reduced frequency sweeps of 3D waves keep fields up to 400 MB: those that plots and evaluations name, the first, the last and an even choice between them; a note names the frequencies. S and powers are there for every frequency.
 - Layer stacks along x or y can have sides that repeat (periodic conditions); before, only stacks along z.
 - Level maps of a stack: where a layer gets much wider or narrower in one direction, it now takes more cells along its height instead of being refused, and a note says how many.
 - Fixed: a name used twice, for example by a plot and by a physics, silently removed all results. Compute now stops and names both places.
