@@ -28,7 +28,7 @@ import { jacobiScale, scaleSym } from './assemble.ts';
 import { EnvelopeLU } from '../wave2d/lu.ts';
 import { addFluid, requireDryLayers, type DrivenFluid } from './fluid.ts';
 import { assembleLayers, LAYER_SLOPE, bodyWeight, layerFlux, layerFrame, layerPatterns, layerSlope, layersBack } from './layer.ts';
-import { assemblePiezo, type PiezoProblem } from './piezo.ts';
+import { assemblePiezo, centrePotential, holdPotentials, type PiezoProblem } from './piezo.ts';
 import { drivenStress } from './stress.ts';
 import { cadd, cmul, parallelY, seriesZ, solveDense, type Cx, type Rlc } from './terminals.ts';
 
@@ -83,6 +83,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   for (const t of ts) if (t.series && t.V === undefined) throw new Error(`terminal '${t.id}': elements in series lie between a voltage source and the terminal; give V (0 V for a connection to ground)`);
   timer.start('assemble');
   const dry = assemblePiezo({ ...p, floating: ts.map((t) => ({ id: t.id, select: t.select })), study: { kind: 'frequency' } });
+  const bodies = p.openPotential && dry.turn ? holdPotentials(p, dry) : null;   // free by a constant at every wavevector
   if (p.fluid && p.layers) requireDryLayers(m, p.fluid, p.solid, p.layers);
   const W = p.fluid ? addFluid(m, p.solid, dry, p.fluid) : null, s = W ? W.sys : dry;
   const { map, n, pat, K, KI, M, MI, F, FI, val, valI, elect, turn } = s, fixed = Uint8Array.from(s.fixed);
@@ -222,6 +223,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       un[v] = Math.sqrt(a); umax = Math.max(umax, un[v]!);
       const g = map[nComp * v + dim]!; if (g >= 0) { const [b, c] = node(nComp * v + dim, g); Vr[v] = b; Vi[v] = c; Va[v] = Math.hypot(b, c); }
     }
+    if (bodies) { centrePotential(m, bodies, Vr); centrePotential(m, bodies, Vi); for (let v = 0; v < nn; v++) Va[v] = Math.hypot(Vr[v]!, Vi[v]!); }
     const pr = W ? new Float64Array(nn).fill(NaN) : null, pi = W ? new Float64Array(nn).fill(NaN) : null;
     if (W) for (let v = 0; v < nn; v++) { const g = W.at[v]!; if (g >= 0) { const [a, b] = W.turn ? cmul([W.turn.re[v]!, W.turn.im[v]!], [x[g]!, y[g]!]) : [x[g]!, y[g]!]; pr![v] = a; pi![v] = b; } }
     if (layerIds.length) {
