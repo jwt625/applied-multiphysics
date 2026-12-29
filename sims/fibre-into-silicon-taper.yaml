@@ -1,0 +1,163 @@
+# A glass fibre of 7 um ends at a silicon strip that starts as a narrow tip and grows to full width over 5 um. A cone of glue holds both together; behind it the strip runs on in air. One half is solved.
+# The stack runs along the fibre. The outlines are drawn at the silicon end; round walls and the sides of the silicon are scaled layer by layer.
+# Mesh (own runs 2026-12-28, silicon of index 3.48): |S21| is 0.4653, 0.4666 and 0.4659 with 184 000, 240 000 and 443 000 unknowns; twice the length of fibre and guide at the ends gives 0.4664. This model: 231 000 unknowns, 0.4641.
+# 16 or 17 cells along the taper are half a wave of the silicon long and act as a grating: up to 0.19 of the field comes back into the silicon guide. 20 cells avoid that.
+# Check: index of both waves against the 2D mode solver, 1.4862 on both sides for the fibre, 2.3549 against 2.3565 for the silicon guide (coarse cells).
+schema: amp-spec/0
+id: fibre-into-silicon-taper
+title: Light from a thin fibre into a silicon taper
+description: "A glass fibre 7 um thick ends at a silicon strip that starts 150 nm wide and grows to 500 nm over 5 um; a cone of glue holds both. Of the light of 1.55 um in the fibre, about a fifth arrives in the silicon guide. Half leaves through the side of the glue, most of the rest goes on in the air beside the guide. A narrower tip takes up more light, a tip of 250 nm only half as much."
+params:
+  r_core: {value: 1.8, unit: um, description: "radius of the core of the fibre"}
+  r_clad: {value: 3.5, unit: um, description: "radius of the fibre, and of the glue at the fibre"}
+  r_end: {value: 1.75, unit: um, description: "radius of the glue at its thin end, and of the air behind it"}
+  l_fib: {value: 0.6, unit: um, description: "length of fibre in the model"}
+  l_tap: {value: 5, unit: um, range: [3, 8], description: "length of the taper and of the cone of glue"}
+  l_out: {value: 1.2, unit: um, description: "length of silicon guide in air"}
+  w_tip: {value: 150, unit: nm, range: [80, 300], description: "width of the silicon at the fibre"}
+  w_g: {value: 500, unit: nm, description: "width of the silicon guide"}
+  t_si: {value: 220, unit: nm, description: "height of the silicon"}
+  n_core: {value: 1.5, unit: "1", description: "index of the core"}
+  n_clad: {value: 1.48, unit: "1", description: "index of the cladding"}
+  n_glue: {value: 1.55, unit: "1", description: "index of the glue"}
+  lambda0: {value: 1.55, unit: um, description: "vacuum wavelength"}
+  c_0: {value: 299792458, unit: m/s, description: "speed of light"}
+geometry:
+  dim: 3
+  features:
+    - {id: half, type: rect, settings: {size: [2*r_clad, 4*r_clad], center: [r_clad, 0 um]}}
+    - {id: strip, type: rect, settings: {size: [w_g, t_si], center: [0 um, t_si/2]}}
+    - {id: ring, type: circle, settings: {center: [0 um, 0 um], radius: r_core*r_end/r_clad}}
+    - {id: rim, type: circle, settings: {center: [0 um, 0 um], radius: r_end}}
+    - {id: si, type: intersection, settings: {inputs: [strip, half]}}
+    - {id: ring_half, type: intersection, settings: {inputs: [ring, half]}}
+    - {id: rim_half, type: intersection, settings: {inputs: [rim, half]}}
+    - {id: mid, type: difference, settings: {base: ring_half, tools: [si], keepTools: true}}
+    - {id: out, type: difference, settings: {base: rim_half, tools: [mid, si], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        axis: x
+        z0: -l_fib
+        layers:
+          - id: fib
+            thickness: l_fib
+            sketch: [si, mid, out]
+            nz: 2
+            drawn: bottom
+            slopes:
+              - {of: si, scale: [w_tip/w_g, 1], drawnScale: [w_tip/w_g, 1], walls: ['bnd:strip.right']}
+              - {of: mid, scale: [r_clad/r_end, r_clad/r_end], drawnScale: [r_clad/r_end, r_clad/r_end], walls: ['bnd:ring.edge']}
+              - {of: out, scale: [r_clad/r_end, r_clad/r_end], drawnScale: [r_clad/r_end, r_clad/r_end], walls: ['bnd:rim.edge']}
+          - id: cone
+            thickness: l_tap
+            sketch: [si, mid, out]
+            nz: 20
+            drawn: bottom
+            slopes:
+              - {of: si, scale: [1, 1], drawnScale: [w_tip/w_g, 1], walls: ['bnd:strip.right']}
+              - {of: mid, scale: [1, 1], drawnScale: [r_clad/r_end, r_clad/r_end], walls: ['bnd:ring.edge']}
+              - {of: out, scale: [1, 1], drawnScale: [r_clad/r_end, r_clad/r_end], walls: ['bnd:rim.edge']}
+          - {id: wg, thickness: l_out, sketch: [si, mid, out], nz: 4}
+materials:
+  - {id: Core, label: "Core of the fibre", override: {eps_r: n_core^2, mu_r: 1}, select: ['dom:si.fib', 'dom:mid.fib']}
+  - {id: Clad, label: "Cladding of the fibre", override: {eps_r: n_clad^2, mu_r: 1}, select: ['dom:out.fib']}
+  - {id: Glue, label: Glue, override: {eps_r: n_glue^2, mu_r: 1}, select: ['dom:mid.cone', 'dom:out.cone']}
+  - {id: Si, label: Silicon, ref: materials/silicon, T: {value: 293, unit: K}, override: {mu_r: 1}, select: ['dom:si.cone', 'dom:si.wg']}
+  - {id: Air, label: Air, override: {eps_r: 1, mu_r: 1}, select: ['dom:mid.wg', 'dom:out.wg']}
+physics:
+  - id: em
+    type: emw
+    select: ['dom:s']
+    bcs:
+      - {id: middle, type: pec, label: "Middle plane: field straight across", select: ['bnd:half.left'], settings: {symmetry: true}}
+      - {id: open, type: scattering, label: "Open side", select: ['bnd:rim.edge']}
+      - {id: fibre, type: port, label: "Fibre", select: ['bnd:s.bottom'], settings: {mode: numeric, excite: true}}
+      - {id: chip, type: port, label: "Silicon guide", select: ['bnd:s.top'], settings: {mode: numeric}}
+mesh:
+  size: {hmax: 0.25 um, grading: 0.5}
+  refine:
+    - {select: ['dom:si'], h: 0.15 um}
+    - {select: ['dom:mid'], h: 0.2 um}
+studies:
+  - {id: one, type: frequency, label: "one shape", physics: [em], settings: {values: [c_0/lambda0]}}
+  - {id: step, type: frequency, label: "step of the sweep", physics: [em], settings: {values: [c_0/lambda0]}}
+  - {id: tips, type: parametric, label: "4 widths of the tip", physics: [em], settings: {study: step, sweep: [{param: w_tip, values: [100 nm, 150 nm, 200 nm, 250 nm]}]}}
+views:
+  geometry: {hide: ['dom:mid.cone', 'dom:out.cone', 'dom:mid.wg', 'dom:out.wg'], camera: {zoom: 1.2}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: one}
+    - {id: sol_tip, type: solution, data: tips}
+    - {id: whole, type: mirror, label: "both halves", data: sol, planes: [{normal: [0, 1, 0]}], parity: {em: [-1]}}
+    - {id: axis, type: cutline, data: sol, from: [-l_fib, 0 um, t_si/2], to: [l_tap + l_out, 0 um, t_si/2], n: 901}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: through, type: global, expr: "em.S21_abs^2", unit: "1", label: "power that arrives in the silicon guide"}
+        - {id: back, type: global, expr: "em.S11_abs^2", unit: "1", label: "power that goes back into the fibre"}
+        - {id: aside, type: global, expr: "em.P_open/em.P_in", unit: "1", label: "power that leaves through the open side"}
+        - {id: n_f, type: global, expr: em.neff_1_0, unit: "1", label: "index of the wave in the fibre"}
+        - {id: n_s, type: global, expr: em.neff_2_0, unit: "1", label: "index of the wave in the silicon guide"}
+    - id: ev_tip
+      data: sol_tip
+      items:
+        - {id: t_through, type: global, expr: "em.S21_abs^2", unit: "1", label: "arrives in the silicon guide"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_tip, from: ev_tip}
+  plots:
+    - id: side
+      type: plot3d
+      data: sol
+      label: "Field across the silicon in the upright middle plane, at one moment"
+      view: {camera: {from: [0.15, -1, 0.25], zoom: 1.4}}
+      items:
+        - {id: side_s, type: slice, expr: em.E_re.y, unit: V/m, normal: y, at: [0.001 um], colormap: balance}
+    - id: above
+      type: plot3d
+      data: whole
+      label: "Field across the silicon seen from above, at half its height"
+      view: {camera: {from: [0, -0.4, 1], zoom: 1.4}}
+      items:
+        - {id: above_s, type: slice, expr: em.normE, unit: V/m, normal: z, at: [t_si/2]}
+    - id: along
+      type: plot1d
+      label: "Field in the middle of the silicon along the way"
+      items:
+        - {id: along_l, type: linegraph, data: axis, x: x, expr: em.normE, unit: V/m}
+    - id: tip
+      type: plot1d
+      label: "Power that arrives in the silicon guide against the width of the tip"
+      items:
+        - {id: tip_t, type: tablegraph, table: tbl_tip}
+provenance:
+  values:
+    params.r_core: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.l_tap: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_tip: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_g: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_si: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.n_core: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.n_clad: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.n_glue: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.lambda0: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_clad: {basis: user, date: 2026-12-28, note: "chosen for this model: thinner than a usual thin fibre, so that the model stays small"}
+    params.r_end: {basis: user, date: 2026-12-28, note: "chosen for this model, half of the fibre"}
+    params.l_fib: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    params.l_out: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    params.c_0: {basis: user, date: 2026-12-28, note: "speed of light in vacuum, exact by the definition of the metre"}
+    materials.Core.override.mu_r: {basis: user, date: 2026-12-28, note: "glass is not magnetic"}
+    materials.Clad.override.mu_r: {basis: user, date: 2026-12-28, note: "glass is not magnetic"}
+    materials.Glue.override.mu_r: {basis: user, date: 2026-12-28, note: "glue is not magnetic"}
+    materials.Si.override.mu_r: {basis: user, date: 2026-12-28, note: "silicon is not magnetic"}
+    materials.Air.override.eps_r: {basis: user, date: 2026-12-28, note: "air as vacuum"}
+    materials.Air.override.mu_r: {basis: user, date: 2026-12-28, note: "air as vacuum"}
+    mesh.size.hmax: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+assumptions:
+  - {text: "Glass, glue and silicon without loss, with smooth walls; no substrate, the silicon hangs in glue and air", paths: [materials.Si, materials.Glue]}
+  - {text: "The outside of fibre, glue and air lets waves out; a wave that meets it at a slant is partly sent back, so the power that leaves there is a rough value", paths: [physics.em.bcs.open]}
+  - {text: "One half is solved: the field points straight across the strip in the upright middle plane. Light with its field upright is left out", paths: [physics.em.bcs.middle]}
+  - {text: "Each port takes up its first wave and the other waves that the solver found on its section", paths: [physics.em.bcs.fibre, physics.em.bcs.chip]}
+missing: []

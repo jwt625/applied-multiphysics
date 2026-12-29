@@ -137,4 +137,11 @@ export const CATALOG_DRIVEN: CatalogEntry[] = [
 	{ id: 'silicon-beam-crystal-cell', title: 'Silicon photonic crystal beam for millimetre waves, one cell', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [],
 		ref: { status: 'not-run', note: 'no evaluation case; bands of an empty cell, a metal box, a filled guide and a stack of layers are checked against exact results in the solver tests (packages/physics/test/em3d-cell.test.ts)' },
 		tags: ['photonic crystal', 'band diagram', 'Bloch', 'light line', 'silicon', 'dielectric waveguide', 'millimetre wave', 'eigenmodes', 'symmetry', 'sweep', 'author model inputs'] },
+	// light in silicon guides, ports with computed modes
+	{ id: 'silicon-guide-widening', title: 'Silicon guide that widens slowly', category: 'optics', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'index at both ends against the 2D mode solver within 0.0001, transmission of a straight guide against 1; four meshes; no evaluation case' },
+		tags: ['silicon photonics', 'waveguide', 'taper', 'ports', 'S-parameters', 'guided mode', 'effective index', 'symmetry', 'sweep', '1550 nm', 'author model inputs'] },
+	{ id: 'fibre-into-silicon-taper', title: 'Light from a thin fibre into a silicon taper', category: 'optics', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'index of the waves at both ends against the 2D mode solver; two meshes and two lengths of the ends; no evaluation case' },
+		tags: ['silicon photonics', 'fibre coupling', 'fiber', 'taper', 'edge coupler', 'glue', 'ports', 'S-parameters', 'guided mode', 'symmetry', 'sweep', '1550 nm', 'author model inputs'] },
 ];

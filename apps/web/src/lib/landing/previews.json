@@ -901,6 +901,21 @@
    "solveMs": 7498,
    "plot": "field"
   },
+  "fibre-into-silicon-taper": {
+   "hash": "1f26fa3e0a900828c36a3594b275103ada40ba64e4e1429867d2f20d539090b7",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "5a74c0ac9c8b",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "fibre-into-silicon-taper-geom.webp",
+    "mesh": "fibre-into-silicon-taper-mesh.webp",
+    "result": "fibre-into-silicon-taper-result.webp"
+   },
+   "status": "solved",
+   "cells": 35880,
+   "solveMs": 35838,
+   "plot": "side"
+  },
   "fibre-vibration-weight": {
    "hash": "1f18d7e97f6cd9ffbbee9e75ecd187ffcb822ce5991984fdab1a4910336b8951",
    "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
@@ -3038,6 +3053,21 @@
    "cells": 43368,
    "solveMs": 25609,
    "plot": "wave"
+  },
+  "silicon-guide-widening": {
+   "hash": "8ae7b56d6ee0c55c1d4027400a01776e9a5a7d714139222e97e772f5b87369df",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "5a74c0ac9c8b",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-guide-widening-geom.webp",
+    "mesh": "silicon-guide-widening-mesh.webp",
+    "result": "silicon-guide-widening-result.webp"
+   },
+   "status": "solved",
+   "cells": 23040,
+   "solveMs": 11796,
+   "plot": "top"
   },
   "silicon-hot-strip": {
    "hash": "f0e1d4107f17fda56e566a3e155d39435b629e834bcc9e977937f2f5c246d7b5",

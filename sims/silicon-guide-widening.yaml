@@ -1,0 +1,117 @@
+# A silicon strip in air that widens from 500 to 600 nm over 5 um, with a port at each end that sends and takes up the first wave of the strip. A quarter is solved.
+# Mesh (own runs 2026-12-28, silicon of index 3.48): 1 - |S21|^2 is 0.0041, 0.0009, 0.0002 and 0.00005 with 20, 30, 40 and 52 cells along the guide, and 0.0034, 0.0008, 0.0002 and 0.00003 for a straight guide on the same meshes,
+# where it should be zero: what is missing is the error of the mesh, the widening itself costs about 0.00002.
+# With the silicon of the library (index 3.476) and 40 cells: 0.00017 for a straight guide, 0.00021, 0.00027, 0.00058 and 0.0016 for ends of 600, 700, 900 and 1200 nm.
+# Check: index at both ends against the 2D mode solver, 2.3582 and 2.5059 against 2.3583 and 2.5060; phase of S21 against the integral of the index along the way, 0.03 rad of 49.4 off on the finest mesh, as for the straight guide.
+schema: amp-spec/0
+id: silicon-guide-widening
+title: Silicon guide that widens slowly
+description: "A silicon strip in air, 220 nm high, widens from 500 to 600 nm over 5 um. Light of 1.55 um goes through as one wave that follows the shape: next to nothing is lost to other waves, and the index of the wave rises from 2.36 to 2.50. An end 1200 nm wide on the same length costs 0.15 percent of the power. The table shows 0.02 percent more in every case, also for a straight guide: that is the error of the mesh."
+params:
+  w_1: {value: 500, unit: nm, description: "width at the start"}
+  w_2: {value: 600, unit: nm, range: [500, 1200], description: "width at the end"}
+  t_si: {value: 220, unit: nm, description: "height of the silicon"}
+  l_g: {value: 5, unit: um, description: "length over which it widens"}
+  h_si: {value: 0.07, unit: um, description: "cell size in the silicon"}
+  r_air: {value: 2, unit: um, description: "radius of the metal tube around the air"}
+  lambda0: {value: 1.55, unit: um, range: [1.3, 1.7], description: "vacuum wavelength"}
+  c_0: {value: 299792458, unit: m/s, description: "speed of light"}
+geometry:
+  dim: 3
+  features:
+    - {id: quarter, type: rect, settings: {size: [2*r_air, 2*r_air], center: [r_air, r_air]}}
+    - {id: strip, type: rect, settings: {size: [w_1, t_si], center: [0 um, 0 um]}}
+    - {id: tube, type: circle, settings: {center: [0 um, 0 um], radius: r_air}}
+    - {id: core, type: intersection, settings: {inputs: [strip, quarter]}}
+    - {id: inside, type: intersection, settings: {inputs: [tube, quarter]}}
+    - {id: air, type: difference, settings: {base: inside, tools: [core], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        axis: x
+        z0: -l_g/2
+        layers:
+          - {id: g, thickness: l_g, sketch: [core, air], nz: 40, drawn: bottom, slopes: [{of: core, scale: [w_2/w_1, 1], walls: ['bnd:strip.right']}]}
+materials:
+  - {id: Si, label: Silicon, ref: materials/silicon, T: {value: 293, unit: K}, override: {mu_r: 1}, select: ['dom:core']}
+  - {id: Air, label: Air, override: {eps_r: 1, mu_r: 1}, select: ['dom:air']}
+physics:
+  - id: em
+    type: emw
+    select: ['dom:s']
+    bcs:
+      - {id: metal, type: pec, label: "Metal tube", select: ['bnd:tube.edge']}
+      - {id: upright, type: pec, label: "Middle plane: field straight across", select: ['bnd:quarter.left']}
+      - {id: flat, type: pmc, label: "Middle plane of the film", select: ['bnd:quarter.bottom']}
+      - {id: start, type: port, label: "Start of the guide", select: ['bnd:s.bottom'], settings: {mode: numeric, excite: true}}
+      - {id: end, type: port, label: "End of the guide", select: ['bnd:s.top'], settings: {mode: numeric}}
+mesh:
+  size: {hmax: 0.35 um, grading: 0.5}
+  refine:
+    - {select: ['dom:core'], h: h_si}
+studies:
+  - {id: one, type: frequency, label: "one width", physics: [em], settings: {values: [c_0/lambda0]}}
+  - {id: step, type: frequency, label: "step of the sweep", physics: [em], settings: {values: [c_0/lambda0]}}
+  - {id: widths, type: parametric, label: "5 widths of the end", physics: [em], settings: {study: step, sweep: [{param: w_2, values: [500 nm, 600 nm, 700 nm, 900 nm, 1200 nm]}]}}
+views:
+  geometry: {hide: ['dom:air'], camera: {at: [0.5, 0.06, 0.03], zoom: 1.6}}
+  mesh: {elements: {where: "z < 0.11[um]"}, color: quality}
+results:
+  datasets:
+    - {id: sol, type: solution, data: one}
+    - {id: sol_w, type: solution, data: widths}
+    - {id: whole, type: mirror, label: "whole guide", data: sol, planes: [{normal: [0, 1, 0]}, {normal: [0, 0, 1]}], parity: {em: [-1, 1]}}
+    - {id: axis, type: cutline, data: sol, from: ["-l_g/2", 0 um, 0 um], to: ["l_g/2", 0 um, 0 um], n: 801}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: through, type: global, expr: "em.S21_abs^2", unit: "1", label: "power that arrives in the first wave"}
+        - {id: back, type: global, expr: "em.S11_abs^2", unit: "1", label: "power that comes back"}
+        - {id: n_1, type: global, expr: em.neff_1_0, unit: "1", label: "index at the start"}
+        - {id: n_2, type: global, expr: em.neff_2_0, unit: "1", label: "index at the end"}
+    - id: ev_w
+      data: sol_w
+      items:
+        - {id: w_lost, type: global, expr: "1 - em.S21_abs^2", unit: "1", label: "power that does not arrive in the first wave"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_w, from: ev_w}
+  plots:
+    - id: top
+      type: plot3d
+      data: whole
+      label: "Field across the guide, seen in the middle plane of the film"
+      view: {camera: {from: [0.25, -1, 1.1], zoom: 1.5}, hide: ['dom:air']}
+      items:
+        - {id: top_s, type: slice, expr: em.E_re.y, unit: V/m, normal: z, at: [0 um], colormap: balance}
+    - id: along
+      type: plot1d
+      label: "Field across the guide on its axis"
+      items:
+        - {id: along_l, type: linegraph, data: axis, x: x, expr: em.E_re.y, unit: V/m}
+    - id: lost
+      type: plot1d
+      label: "Power that does not arrive in the first wave"
+      items:
+        - {id: lost_t, type: tablegraph, table: tbl_w}
+provenance:
+  values:
+    params.w_1: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_2: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_si: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.l_g: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_air: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.lambda0: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.c_0: {basis: user, date: 2026-12-28, note: "speed of light in vacuum, exact by the definition of the metre"}
+    params.h_si: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    materials.Si.override.mu_r: {basis: user, date: 2026-12-28, note: "silicon is not magnetic"}
+    materials.Air.override.eps_r: {basis: user, date: 2026-12-28, note: "air as vacuum"}
+    materials.Air.override.mu_r: {basis: user, date: 2026-12-28, note: "air as vacuum"}
+    mesh.size.hmax: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+assumptions:
+  - {text: "Silicon without loss and with smooth walls; no substrate, the strip hangs in air", paths: [materials.Si]}
+  - {text: "A round metal tube closes the air 2 um from the axis, where the field of the wave has died out", paths: [physics.em.bcs.metal]}
+  - {text: "A quarter is solved: the field points straight across the guide in both middle planes", paths: [physics.em.bcs.upright, physics.em.bcs.flat]}
+  - {text: "Each port takes up its first wave and the few others that the solver found on its section", paths: [physics.em.bcs.start, physics.em.bcs.end]}
+missing: []
