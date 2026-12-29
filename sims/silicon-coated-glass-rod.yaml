@@ -1,0 +1,117 @@
+# A glass rod of 3 um diameter with a coat of silicon of 100 nm, in air. The thin coat holds the light; its waves go round the rod in
+# whole numbers of periods. Shape is the author's own design.
+schema: amp-spec/0
+id: silicon-coated-glass-rod
+title: Glass rod with a thin silicon coat
+description: "A glass rod of 3 um diameter carries a silicon coat of 100 nm. The coat has a much higher index than the glass and holds the light like a rolled-up film: the waves differ by how many times the field goes round the rod, and all but the first come in pairs. The rod alone would guide with an index below 1.45; with the coat it is above 2."
+params:
+  r_rod: {value: 1.5, unit: um, description: "radius of the glass rod"}
+  t_coat: {value: 100, unit: nm, range: [40, 200], description: "thickness of the silicon coat"}
+  r_air: {value: 3, unit: um, description: "radius of the air around, closed by a metal wall"}
+  lambda0: {value: 1.55, unit: um, description: "vacuum wavelength"}
+geometry:
+  dim: 2
+  features:
+    - {id: outside, type: circle, settings: {center: [0 um, 0 um], radius: r_air}}
+    - {id: coated, type: circle, settings: {center: [0 um, 0 um], radius: "r_rod + t_coat"}}
+    - {id: rod, type: circle, settings: {center: [0 um, 0 um], radius: r_rod}}
+    - {id: around, type: difference, settings: {base: outside, tools: [coated], keepTools: true}}
+    - {id: coat, type: difference, settings: {base: coated, tools: [rod], keepTools: true}}
+materials:
+  - {id: Glass, ref: materials/sio2-thermal-oxide, select: ['dom:rod']}
+  - {id: Si, ref: materials/silicon, T: {value: 293, unit: K}, select: ['dom:coat']}
+  - {id: Air, ref: materials/air, select: ['dom:around']}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ['dom:rod', 'dom:coat', 'dom:around']
+    settings: {order: 2}
+    bcs:
+      - {id: wall, type: pec, label: "Metal wall far from the light", select: ['bnd:outside.edge']}
+mesh:
+  size: {hmax: 0.25 um, grading: 0.3}
+  refine:
+    - {select: ['dom:rod'], h: 0.15 um}
+    - {select: ['dom:coat'], h: "min(t_coat/3, 0.035[um])"}
+studies:
+  - {id: modes, type: mode, label: "one thickness", physics: [ewg], settings: {wavelength: lambda0, nModes: 8}}
+  - {id: each_coat, type: mode, label: "step of the sweep", physics: [ewg], settings: {wavelength: lambda0, nModes: 6}}
+  - id: coats
+    type: parametric
+    label: "7 thicknesses of the coat"
+    physics: [ewg]
+    settings:
+      study: each_coat
+      sweep:
+        - {param: t_coat, values: [50 nm, 60 nm, 75 nm, 90 nm, 100 nm, 125 nm, 150 nm]}
+results:
+  datasets:
+    - {id: sol_modes, type: solution, data: modes}
+    - {id: sol_coats, type: solution, data: coats}
+    - {id: radius, type: cutline, data: sol_modes, from: [0 um, 0 um], to: [2.9 um, 0 um], n: 581}
+  evaluations:
+    - id: ev_modes
+      data: sol_modes
+      items:
+        - {id: n0, type: global, expr: ewg.neff_0, unit: "1", label: "index, same all round"}
+        - {id: n1, type: global, expr: ewg.neff_1, unit: "1", label: "index, once round (pair)"}
+        - {id: n2, type: global, expr: ewg.neff_3, unit: "1", label: "index, twice round (pair)"}
+        - {id: n3, type: global, expr: ewg.neff_5, unit: "1", label: "index, three times round (pair)"}
+        - {id: p_coat, type: integral, steps: 0, expr: "(ewg.Ex*ewg.Hy - ewg.Ey*ewg.Hx)/(2*ewg.powerW_0)", over: ['dom:coat'], unit: "1", label: "share of the power in the coat, first wave"}
+    - id: ev_n
+      data: sol_coats
+      items:
+        - {id: s0, type: global, expr: ewg.neff_0, unit: "1", label: "same all round"}
+        - {id: s1, type: global, expr: ewg.neff_1, unit: "1", label: "once round"}
+        - {id: s2, type: global, expr: ewg.neff_3, unit: "1", label: "twice round"}
+        - {id: s3, type: global, expr: ewg.neff_5, unit: "1", label: "three times round"}
+  tables:
+    - {id: tbl_modes, from: ev_modes}
+    - {id: tbl_n, from: ev_n}
+  plots:
+    - id: twice
+      type: plot2d
+      data: sol_modes
+      steps: 3
+      label: "Wave that goes round twice"
+      items:
+        - {id: twice_s, type: surface, expr: ewg.normE, unit: V/m}
+    - id: even
+      type: plot2d
+      data: sol_modes
+      steps: 0
+      label: "First wave, the same all round"
+      items:
+        - {id: even_s, type: surface, expr: ewg.normE, unit: V/m}
+    - id: once
+      type: plot2d
+      data: sol_modes
+      steps: 1
+      label: "Wave that goes round once"
+      items:
+        - {id: once_s, type: surface, expr: ewg.normE, unit: V/m}
+    - id: along_r
+      type: plot1d
+      label: "First wave from the axis outwards"
+      items:
+        - {id: along_r_l, type: linegraph, data: radius, x: x, expr: ewg.normE, unit: V/m, steps: 0}
+    - id: index
+      type: plot1d
+      label: "Effective index over the thickness of the coat"
+      items:
+        - {id: index_t, type: tablegraph, table: tbl_n}
+provenance:
+  values:
+    params.r_rod: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_coat: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_air: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.lambda0: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    materials.Glass.ref: {basis: measured, source: "materials/sio2-thermal-oxide.yaml n", date: 2026-12-28}
+    materials.Si.ref: {basis: measured, source: "materials/silicon.yaml n (Frey 2006) at 293 K", date: 2026-12-28}
+    materials.Air.ref: {basis: reference_correlation, source: "materials/air.yaml n (Ciddor 1996)", date: 2026-12-28}
+assumptions:
+  - {text: "Only the cross-section is solved: a rod that stays the same along its length", paths: [geometry]}
+  - {text: "A metal wall at 3 um closes the air; with the wall at 6 um the exact equation gives the same indices to seven digits", paths: [physics.ewg.bcs]}
+  - {text: "The two waves of a pair have the same index in truth; the mesh splits them by up to 0.00004", paths: [mesh]}
+  - {text: "Reference: the exact equation of three round layers with the same indices gives 2.12332, 2.11742, 2.09959 and 2.06949 for the waves that go round 0, 1, 2 and 3 times; the model is 0.00002 to 0.00004 higher", paths: [mesh]}
+missing: []

@@ -42,6 +42,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Five more models are rated against another solver: the plate waves in silicon, the sound along a channel and the wavy silicon beam lie within 1 %, the two circuits within 0.1 %.
 - The lithium niobate strips with end electrodes say that no result of the other calculation is there to compare with.
 - New model: a fan-shaped metal sheet takes the wave out of a metal guide at 100 GHz and hands it to a coplanar line on a chip.
+- New model: two lithium niobate ridges cut apart by an open gap, with their two waves and the share of the light in the gap from 30 to 500 nm.
+- New model: a glass rod with a thin silicon coat, whose waves go round the rod in whole numbers of periods, against the thickness of the coat.
 
 ## 0.2.21 - 2026-12-28
 

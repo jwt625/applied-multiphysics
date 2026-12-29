@@ -46,4 +46,5 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'line-between-capacitors': 'The comparison with another solver is not finished',
 	'two-coupled-resonators': 'The comparison with another solver is not finished',
 	'fan-probe-guide-to-chip-line': 'The comparison with another solver is not finished',
+	'silicon-coated-glass-rod': 'The comparison with another solver is not finished',
 };
