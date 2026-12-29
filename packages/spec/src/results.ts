@@ -376,7 +376,6 @@ export interface ResultsCheckEnv {
   spec: { geometry: { dim: 1 | 2 | 3; axisym?: boolean }; physics?: Array<{ id: string; type: string }>; studies?: Array<{ id: string; type: string; physics: string[]; settings?: Record<string, unknown> }> };
   scope: ReadonlyMap<string, ScopeValue>;
   failed: ReadonlySet<string>;
-  addId(id: string, path: PathKey[]): void;
   checkSel(sel: readonly string[] | undefined, path: PathKey[]): void;
   resultDims?: ResultDimResolver | null;
 }
@@ -415,12 +414,6 @@ export function checkResults(results: ResultsBlock, env: ResultsCheckEnv): RawIs
   const allPhysics = new Set(physicsType.keys());
   const g = env.spec.geometry;
   const sections = resultsOf({ results });
-
-  // ids (one namespace with the rest of the spec), in section order
-  sections.datasets.forEach((d, i) => env.addId(d.id, [...R, 'datasets', i]));
-  sections.evaluations.forEach((e, i) => { env.addId(e.id, [...R, 'evaluations', i]); e.items.forEach((it, j) => env.addId(it.id, [...R, 'evaluations', i, 'items', j])); });
-  sections.tables.forEach((t, i) => env.addId(t.id, [...R, 'tables', i]));
-  sections.plots.forEach((p, i) => { env.addId(p.id, [...R, 'plots', i]); p.items.forEach((it, j) => env.addId(it.id, [...R, 'plots', i, 'items', j])); });
 
   // datasets: shapes along the chains (acyclic)
   const dsIndex = new Map(sections.datasets.map((d, i) => [d.id, i]));

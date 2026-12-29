@@ -93,7 +93,9 @@ const electroOptic: CouplingImpl = {
       const f = nodalField(up, 'V', nn, what, i);
       Object.assign(data, { V: f.data, space: f.space, Vt: 1, VtSource: `terminal '${String(s.terminal)}' at 1 V, other terminals and ground at 0 V` });
     } else {
-      const f = nodalField(up, 'V_applied', nn, what);
+      // without terminals the given potentials are the field V; beside terminals V holds 1 V on one of them and is not meant here
+      const named = up.fields.some((x) => x.name === 'V_applied') || (es.bcs ?? []).some((b) => b.type === 'terminal');
+      const f = nodalField(up, named ? 'V_applied' : 'V', nn, what);
       let Vt: number, src: string;
       if (s.voltage !== undefined) { Vt = qty(down.spec, s.voltage, `couplings.${node.id}.settings.voltage`); src = `couplings.${node.id}.settings.voltage`; }
       else {
