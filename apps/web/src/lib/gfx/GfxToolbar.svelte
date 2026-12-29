@@ -192,6 +192,7 @@
 				{:else}
 					{#if !ownSteps.includes(stepShown)}<option value={stepShown} disabled>{stepLabel(stepShown)}{g2 ? '' : ': none'}</option>{/if}
 					{#each ownSteps as i (i)}<option value={i}>{stepLabel(i)}</option>{/each}
+					{#if sol?.steps?.kind === 'freq' && ownSteps.length < sol.steps.values.length}<option disabled>{sol.steps.values.length - ownSteps.length} more: no field kept</option>{/if}
 				{/if}
 			</select></span>
 			{#if !compact}

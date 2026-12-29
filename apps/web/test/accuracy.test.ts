@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dbSign, errorOf, isBelowUncertainty, levelOf, noCounts, worstOf, type Pair } from '../src/lib/library/accuracy.ts';
 import { COMPARED_IDS, comparedOf, shownRow, type ComparedRow } from '../src/lib/library/compared.ts';
 import { boundsReason, collect, gradeRecords, gradeRow, gradesOfCompared, gradesOfRecord, gradeTarget, infoText, KEEP, levelMoved, levelTags, merge, smallReason, smallText } from '../src/lib/library/grades.ts';
-import { besideAccuracy, SETUP, UNGRADED } from '../src/lib/library/accuracy-notes.ts';
+import { besideAccuracy, NOT_COMPARABLE, SETUP, UNGRADED } from '../src/lib/library/accuracy-notes.ts';
 import { parseRecord, shown, summarize } from '../src/lib/measured/record.ts';
 import { FILE as TEMPERATURES, text } from '../scripts/temperatures.ts';
 
@@ -143,8 +143,8 @@ test('every listed model has an accuracy, or a reason of its own why not', () =>
 			const only = !!e.grades.unpublished && !gradesOfCompared(e.id).length;
 			if (only ? e.grades.worst.length || e.grades.max : !e.grades.worst.length || e.grades.worst.length > KEEP || Math.abs(e.grades.worst[0]!.error) !== e.grades.max) bad.push(`${e.id}: values furthest off`);
 		} else if (e.types?.includes('solver')) {
-			// rebuilt, comparison not finished: shown as such
-			if (t.text !== 'comparison not finished') bad.push(`${e.id}: ${t.text}`);
+			// rebuilt, comparison not finished or not possible: shown as such
+			if (t.text !== (NOT_COMPARABLE.has(e.id) ? 'no result to compare with' : 'comparison not finished')) bad.push(`${e.id}: ${t.text}`);
 		} else if (!UNGRADED[e.id] && !boundsReason(e.id)) bad.push(`${e.id}: no accuracy and no reason (library/accuracy-notes.ts)`);
 	}
 	for (const id of [...Object.keys(SETUP), ...Object.keys(UNGRADED)]) if (!listed.has(id)) bad.push(`${id}: noted but not listed`);
