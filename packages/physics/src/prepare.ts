@@ -50,7 +50,7 @@ const C0 = 299792458;
 const CASE_ALIAS: Record<string, Record<string, string[]>> = { heat: { cp: ['cp', 'c'] } };
 
 /** Library evaluation options prepareRun passes (a subset of @amp/materials EvalOptions). */
-export interface MaterialEvalOptions { T?: number; lambda?: number; component?: string; alternative?: string; extrapolate?: boolean }
+export interface MaterialEvalOptions { T?: number; lambda?: number; f?: number; component?: string; alternative?: string; extrapolate?: boolean }
 /**
  * The part of the @amp/materials Library that prepareRun uses (inject it in the browser). `get` is needed only for
  * library dispersion (em-modes settings.dispersion: @amp/materials dispersion() reads the leaf form); a library
@@ -158,13 +158,16 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   const piezo = new Set(((spec as { couplings?: Array<{ type: string; from: string; to: string }> }).couplings ?? []).filter((c) => c.type === 'piezoelectric' && solvedNodes.some((n) => n.id === c.to)).map((c) => c.from));
   mctx.fullStiffness = new Set(solvedNodes.filter((n) => n.type === 'elastic').flatMap((n) => { const own = crystalMaterials(spec, n.id); return (spec.materials ?? []).filter((m) => piezo.has(n.id) || own.has(m.id)).map((m) => `${n.id} ${m.id}`); }));
   mctx.pockelsNote = args.pockelsOutsideRange === 'note';
-  const missing: MissingValues = {}, materials = resolveMaterials(spec, types, args.case, args.T, lib, notes, mctx, missing);
+  mctx.at = studyFrequency(spec, study, solvedNodes, mctx);
+  const reads: FrequencyRead[] = [], libF = atFrequency(lib, mctx.at, reads);
+  const missing: MissingValues = {}, materials = resolveMaterials(spec, types, args.case, args.T, libF, notes, mctx, missing);
   if (study.type === 'frequency') for (const m of spec.materials ?? []) if (materials[m.id]!.eps_r === undefined && materials[m.id]!.n === undefined && opticalUser(m, mctx, ['emw-2d'])) {
     const no = waveMaterialReasons({ ...spec, materials: [m] }, ph.id, study, lib, args.T, true);
     if (no.length) throw new Error(no.join('; '));
   }
-  opticalPermittivity(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
-  lossTangents(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
+  opticalPermittivity(spec, study, solvedNodes, materials, libF, args.T, mctx, notes);
+  lossTangents(spec, study, solvedNodes, materials, libF, args.T, mctx, notes);
+  frequencyNotes(spec, materials, mctx.at, reads, notes);
   isotropicNotes(spec, solvedNodes, types, lib, args.T, mctx, materials, notes);
   const conductivityOfT = heatConductivity(spec.materials ?? [], solvedNodes, (m) => libraryOf(lib, m) as ConductivityLibrary | null, notes);
   const unused = unusedMeshSettings(raw);
@@ -186,9 +189,10 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
       const nn: string[] = [];
       const mc2: MatContext = { ...mctx, props: [...mctx.props], optional: [...mctx.optional], lambda, lambdaFrom: 'frequency' };
       delete mc2.multiFreq; delete mc2.noWavelength;
-      const table = resolveMaterials(spec, types, args.case, args.T, lib, nn, mc2);
-      opticalPermittivity(spec, study, solvedNodes, table, lib, args.T, mc2, nn, lambda);
-      lossTangents(spec, study, solvedNodes, table, lib, args.T, mc2, nn, lambda);
+      const libL = atFrequency(lib, { f: C0 / lambda, from: 'frequency', count: 1 });
+      const table = resolveMaterials(spec, types, args.case, args.T, libL, nn, mc2, missing);
+      opticalPermittivity(spec, study, solvedNodes, table, libL, args.T, mc2, nn, lambda);
+      lossTangents(spec, study, solvedNodes, table, libL, args.T, mc2, nn, lambda);
       hit = { table, notes: nn.filter((x) => !x.startsWith('materials: library n / kappa of') && !MATERIAL_T_NOTE.test(x)) };
       atCache.set(key, hit);
     }
@@ -197,7 +201,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   };
   if (args.dtFactor !== undefined && args.dtFactor !== 1 && study.type === 'time') study = scaleDt(spec, study, args.dtFactor, notes);
   return {
-    spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt, ...(Object.keys(missing).length ? { missing } : {}), ...(mctx.indexAtT ? { indexAtT: mctx.indexAtT } : {}), ...(semi ? { semiMaterials: semi } : {}), ...(conductivityOfT ? { conductivityOfT } : {}),
+    spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt, missing, ...(mctx.indexAtT ? { indexAtT: mctx.indexAtT } : {}), ...(semi ? { semiMaterials: semi } : {}), ...(conductivityOfT ? { conductivityOfT } : {}),
     progress: () => {}, signal: args.signal ?? new AbortController().signal,
   };
 }
@@ -355,6 +359,8 @@ interface MatContext {
   multiFreq?: number;
   /** the lowest of those frequencies, Hz */
   lowestFreq?: number;
+  /** frequency (Hz) for library values that depend on it, and where it comes from; `count`: frequencies of the study (studyFrequency) */
+  at?: { f?: number; from: 'frequency' | 'mode' | 'shift'; count: number };
   /** em-modes physics with settings.dispersion: library dn/dlambda for the materials in their selection (DevLog-043 R2) */
   dispersion?: Array<{ physics: string; domains: Set<number>; overrides: Set<string>; library: Record<string, { alternative?: string; extrapolate?: boolean }>;
     /** settings.loss of that physics (library dkappa/dlambda is bound only then) and its dkappadlambda overrides */
@@ -411,6 +417,62 @@ function opticalMaterialContext(spec: Spec, study: StudyNode, nodes: Array<{ id:
         const f = sh !== undefined ? resolveQuantity(sh, scopeOf(spec)) : undefined;
         if (f && !f.na && f.si > 0) { mc.lambda = C0 / f.si; mc.lambdaFrom = 'shift'; } else mc.noWavelength = study.type;
       }
+    }
+  }
+}
+
+const NEEDS_F = /depends on f\b/;
+/** a library value read at a frequency */
+interface FrequencyRead { id: string; prop: string }
+
+/**
+ * The library with a frequency for the values that depend on it. A value that does not is read as before, so a frequency
+ * range that is only stated beside a constant stays a warning (lossTangents) and stops nothing.
+ */
+function atFrequency(lib: MaterialLibrary | null, at: MatContext['at'], reads?: FrequencyRead[]): MaterialLibrary | null {
+  if (!lib || !at) return lib;
+  const getProperty: MaterialLibrary['getProperty'] = (id, prop, o = {}) => {
+    try { return lib.getProperty(id, prop, o); } catch (e) {
+      if (o.f !== undefined || !NEEDS_F.test((e as Error).message)) throw e;
+      if (at.f === undefined) throw new Error(`${(e as Error).message}; ${at.count} frequencies`);
+      const v = lib.getProperty(id, prop, { ...o, f: at.f });
+      if (reads && !reads.some((x) => x.id === id && x.prop === prop)) reads.push({ id, prop });
+      return v;
+    }
+  };
+  return { getProperty, ...(lib.get ? { get: (id: string) => lib.get!(id) } : {}) };
+}
+
+/**
+ * The frequency at which a study reads library values that depend on it: its own for one frequency; the lowest of several
+ * for waves, which read the materials again at every step (materialsAt); none for other solvers with several, which read
+ * them once. Modes: the light of a mode study (not where a static or slow field is solved with it), else the search
+ * frequency, since their own is the result.
+ */
+function studyFrequency(spec: Spec, study: StudyNode, nodes: ReadonlyArray<{ id: string; type: string }>, mc: MatContext): MatContext['at'] {
+  const wave = nodes.find((n) => ['emw', 'emw-2d', 'emw-axisym'].includes(n.type));
+  if (study.type === 'frequency') {
+    let fs: number[] = []; try { fs = studyFrequenciesOf(spec, study); } catch { /* reported by the solver */ }
+    if (!fs.length) return undefined;
+    return { ...(fs.length === 1 || wave ? { f: Math.min(...fs) } : {}), from: 'frequency', count: fs.length };
+  }
+  if (study.type === 'mode') return mc.lambda !== undefined && !nodes.some((n) => ['electrostatics', 'currents', 'magnetostatics'].includes(n.type)) ? { f: C0 / mc.lambda, from: 'mode', count: 1 } : undefined;
+  if (study.type !== 'eigen') return undefined;
+  const f = searchFrequency(spec, study, (wave ?? nodes[0]!).id);
+  return f > 0 ? { f, from: 'shift', count: 1 } : undefined;
+}
+
+/** Says which library values were read at a frequency. */
+function frequencyNotes(spec: Spec, table: MaterialTable, at: MatContext['at'], reads: readonly FrequencyRead[], notes: string[]): void {
+  if (at?.f === undefined) return;
+  const of = `${Number((at.f / 1e9).toPrecision(6))} GHz`;
+  for (const m of spec.materials ?? []) {
+    const ref = (m as { ref?: string }).ref, id = ref?.replace(/^materials\//, '');
+    for (const { prop } of reads.filter((x) => x.id === id)) {
+      if (prop in ((m as { override?: Record<string, unknown> }).override ?? {})) continue;
+      const v = Object.entries(table[m.id] ?? {}).filter(([k]) => k === prop || k.startsWith(`${prop}.`)).map(([, x]) => Number(x.toPrecision(6))).join(', ');
+      if (!v) continue;
+      notes.push(`material '${m.id}' (${ref}): ${prop} depends on the frequency; ${at.count > 1 ? `it is read at each of the ${at.count} frequencies of the study, ${v} at the lowest, ${of}` : at.from === 'shift' ? `${v} is the value at the search frequency ${of}, also for modes at other frequencies` : `${v} is the value at ${of}`}`);
     }
   }
 }
@@ -658,12 +720,13 @@ export function waveMaterialReasons(spec: Spec, physicsId: string, study: StudyN
     if (!ref || 'eps_r' in ov || 'n' in ov || (!all && !m.select.some(used))) continue;
     const L = libraryOf(lib, m as { id: string }), id = ref.replace(/^materials\//, ''), Tm = materialT(m as { id: string }, scopeOf(spec), T, ref, false, []), t = Tm !== undefined ? { T: Tm } : {};
     if (!L) continue;
-    const says = (p: string, o: { T?: number; lambda?: number }): string | null => { try { L.getProperty(id, p, o); return null; } catch (e) { return (e as Error).message.replace(/ \(have [^)]*\)/, '').replace(/; pass \{extrapolate: true\} to use it anyway/, '').replace(/: pass \{T\} in SI \(K\)/, ': state a temperature T of the material')
+    const says = (p: string, o: { T?: number; lambda?: number; f?: number }): string | null => { try { L.getProperty(id, p, o); return null; } catch (e) { return (e as Error).message.replace(/ \(have [^)]*\)/, '').replace(/; pass \{extrapolate: true\} to use it anyway/, '').replace(/: pass \{T\} in SI \(K\)/, ': state a temperature T of the material')
       .replace(/\d+\.\d{5,}/g, (x) => String(Number(Number(x).toPrecision(6)))).slice(0, 200); } };
-    const eps = says('eps_r', t); if (eps === null) continue;
+    const eps0 = says('eps_r', t); if (eps0 === null) continue;
     // at optical frequencies the index of the file is asked for with its own message
     const low = fs.filter((x) => x < OPTICAL_HZ);
     for (const f of low.length ? [Math.min(...low), Math.max(...low)] : []) {
+      const eps = NEEDS_F.test(eps0) ? says('eps_r', { ...t, f }) : eps0; if (eps === null) continue;
       const n = says('n', { ...t, lambda: C0 / f }); if (n === null) continue;
       out.push(`material '${m.id}' (${ref}) has no permittivity at ${Number((f / 1e9).toPrecision(6))} GHz: ${eps}; ${n}. Override eps_r (or n) with its source`); break;
     }

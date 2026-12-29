@@ -14,6 +14,8 @@ export function libraryReason(ref: string, prop: string, message: string): strin
   const on = /depends on (T|lambda|f)\b/.exec(message)?.[1], what = `the library value of ${prop} (${ref})`;
   if (on === 'T') return `${what} depends on the temperature, and none is given. Give the material a temperature (T), or override ${prop}`;
   if (on === 'lambda') return `${what} depends on the wavelength, and this study gives none for it. Override ${prop} with the value at your wavelength`;
+  const many = /; (\d+) frequencies$/.exec(message)?.[1];
+  if (on === 'f' && many) return `${what} depends on the frequency, and this solver reads its materials once for all ${many} frequencies of the study. Solve one frequency at a time (a parametric study can step it), or override ${prop}`;
   if (on === 'f') return `${what} depends on the frequency, and this study gives none for it. Override ${prop} with the value at your frequency`;
   if (/ has no property /.test(message)) return `${ref} does not hold ${prop}. Override ${prop}`;
   const text = message.replace(/^[\w-]+\.\w+(: | is )/, (_, x: string) => (x === ' is ' ? 'is ' : '')).replace(/; pass \{extrapolate: true\} to use it anyway/, '').replace(/\d+\.\d{5,}/g, (x) => String(Number(Number(x).toPrecision(6))));

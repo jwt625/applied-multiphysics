@@ -6,6 +6,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - Better: when a material of the library lacks a value for the run, the message says why: no temperature, frequency or wavelength is given, the data do not reach that far, or the library does not hold the value.
+- New: library values that depend on the frequency are read at the frequency of the study, and at each frequency of a wave study with several. For modes they are read at the search frequency, and a note says so. A value stated in the model still wins.
+
 ## 0.2.23 - 2026-12-28
 
 Nineteen new models: transducers and guides for sound in lithium niobate and silicon, a transducer under water, light and sound in graded media, a quantum particle in a complex potential, and two on heat. New in the program: ports for sound in solids, a free equation in the plane, layer stacks bent to an arc, and notes when a condition leaves out part of a side.
