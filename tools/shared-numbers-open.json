@@ -540,11 +540,17 @@
    "problemDigest.m, problemDigest.order, problemDigest.nModes, problemDigest.shiftHz | solveAxisymModes | hashed for this run only",
    "detail.m | solveAxisymModes | integers"
   ],
+  "packages/physics/src/em3d/bloch.ts": [
+   "ndt | modeFields | integers"
+  ],
   "packages/physics/src/em3d/driven.ts": [
    "solvedFrequencies | solveDriven | integers",
    "cell, grounds, symmetric | openRegion | integers",
-   "length | nodeFit | integers",
-   "length | writeFields | integers"
+   "length | writeFields | integers",
+   "ndt | writeFields | integers"
+  ],
+  "packages/physics/src/em3d/fields.ts": [
+   "length | nodeFit | integers"
   ],
   "packages/physics/src/em3d/index.ts": [
    "nNodes, nTets, nEdges | toHcurlMesh | integers",
@@ -564,7 +570,8 @@
    "problemDigest.order, problemDigest.nModes, problemDigest.shiftHz | solveCavity | hashed for this run only",
    "detail.nNull, detail.nBelowShift | solveCavity | integers",
    "amsSetupMs, amsSolves, amsIterations, amsIterMax, amsRelresMax, amsRtol, amsCoarse, amsAux | solveCavity | copied at once into the record around it",
-   "solverRtol | module at line 14 | copied at once into the record around it"
+   "solverRtol | module at line 14 | copied at once into the record around it",
+   "ndt | function at line 527 | integers"
   ],
   "packages/physics/src/heat/general.ts": [
    "length | assembleKernel | integers"

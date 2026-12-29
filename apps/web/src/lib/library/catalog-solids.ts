@@ -37,4 +37,10 @@ export const CATALOG_SOLIDS: CatalogEntry[] = [
 	{ id: 'wave-ring', title: 'Ring of springy arms, one sector', category: 'structural', physics: ['elastic'], dimension: '3D',
 		evalCases: [], evalClass: [], ref: { status: 'not-run', note: 'example with chosen numbers; not compared with a reference. Frequencies up to 3 % too high from the mesh, found with finer meshes' },
 		tags: ['wave machine', 'cyclic symmetry', 'sector', 'ring', 'eigenfrequency', '3D printing', 'layer stack'] },
+	{ id: 'silicon-plate-waves', title: 'Sound in a thin silicon plate, folded into a small cell', category: 'structural', physics: ['elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'ten frequencies at the zone edge against exact plate waves; four meshes; no evaluation case' },
+		tags: ['silicon', 'plate', 'Lamb wave', 'Floquet', 'band structure', 'GHz', 'author model inputs'] },
+	{ id: 'channel-guided-sound', title: 'Sound that follows an empty channel in silicon', category: 'structural', physics: ['elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'ten frequencies and their share of energy near the channel against a separate calculation along the radius; three meshes; two outer radii; no evaluation case' },
+		tags: ['silicon', 'guided wave', 'channel', 'Floquet', 'eigenfrequency', 'GHz', 'author model inputs'] },
 ];

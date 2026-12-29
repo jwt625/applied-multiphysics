@@ -12,7 +12,10 @@ import type { Mesh, Solution } from '@amp/spec/types';
 import type { PostClient } from './client';
 import { NOT_SELECTED, paramsOf, ResultsClient, resultsClient, runKey, runStudies, type ResultTable, type ResultsRun } from '../results/api.ts';
 
-export interface Headline { id: string; label: string; value: number | null; unit: string; tip: string; /** probe location (m), 2D */ at?: [number, number] }
+export interface Headline { id: string; label: string; value: number | null; unit: string; tip: string; /** probe location (m), 2D */ at?: [number, number]; /** one of several points of the item, counted from 1 */ nth?: number; /** shown in place of a value that is not missing but elsewhere */ note?: string }
+
+/** Points of one item listed one by one; more than this are read in the table. */
+export const MAX_POINTS = 6;
 
 /**
  * `results`: the spec's results block (C10); anything else (absent, legacy list) yields no headlines. `o.spec`: the
@@ -41,21 +44,27 @@ export async function headlines(results: unknown, sol: Solution, mesh: Mesh, par
 		if (t instanceof Error) { out.push(na(`${h.expr}: ${t.message}`)); continue; }
 		if (t.errors.length && !t.rows.length) { out.push(na(`${h.expr}: ${t.errors.join('; ')}`)); continue; }
 		const cols = t.columns.map((c, i) => [c, i] as const).filter(([c]) => c.item === h.id);
-		if (cols.length !== 1) { out.push(na(cols.length ? `${h.expr}: ${cols.length} points (a headline shows one value)` : `${h.expr}: not in the table`)); continue; }
-		const [col, ci] = cols[0]!;
-		// a single step of the item / group, else the last row in the item's own effective selection (C10 precedence)
-		const mine = t.rows.filter((r) => r.errors[ci] !== NOT_SELECTED);
-		const row = h.step === undefined || h.step === 'last' ? mine.at(-1) : mine.find((r) => r.step === h.step);
-		if (!row) { out.push(na(`${h.expr}: step ${String(h.step)} not in the solution`)); continue; }
-		const v = row.cells[ci], err = row.errors[ci], meta = row.meta[ci];
-		if (typeof v !== 'number' || err) { out.push(na(`${h.expr}: ${err ?? 'not evaluated'}`)); continue; }
-		const where = h.type === 'point'
-			? (col.point ? ` at (${col.point.map((x) => x.toPrecision(4)).join(', ')}) m, exact FE evaluation` : '')
-			: ` over ${h.over?.join(' ') ?? 'the dataset'} (${meta?.method ?? h.method ?? ''}${meta?.n !== undefined ? `, ${meta.n} points` : ''})`;
-		const stepNote = sol.steps && row.step !== undefined ? `; step ${row.step} (${sol.steps.kind} ${sol.steps.values[row.step] ?? 'N/A'} ${sol.steps.unit})` : '';
-		const hl: Headline = { id: h.id, label: h.id, value: v, unit: col.unit, tip: `${h.type === 'point' ? '' : `${h.type} of `}${h.expr}${where}${stepNote}; evaluation group ${g}` };
-		if (h.type === 'point' && col.point?.length === 2) hl.at = [col.point[0]!, col.point[1]!];
-		out.push(hl);
+		if (!cols.length) { out.push(na(`${h.expr}: not in the table`)); continue; }
+		if (cols.length > MAX_POINTS) { out.push({ ...na(`${h.expr} at ${cols.length} points: open the table of evaluation group ${g}`), note: `${cols.length} points, see the table` }); continue; }
+		cols.forEach(([col, ci], n) => {
+			// several points: one value each, numbered in the order of the dataset
+			const many = cols.length > 1, own = many ? { label: `${h.id} (${n + 1})`, nth: n + 1 } : {};
+			const place = col.point ? ` at (${col.point.map((x) => x.toPrecision(4)).join(', ')}) m` : '';
+			const none = (why: string) => out.push({ ...na(`${h.expr}${many ? place : ''}: ${why}`), ...own });
+			// a single step of the item / group, else the last row in the item's own effective selection (C10 precedence)
+			const mine = t.rows.filter((r) => r.errors[ci] !== NOT_SELECTED);
+			const row = h.step === undefined || h.step === 'last' ? mine.at(-1) : mine.find((r) => r.step === h.step);
+			if (!row) return none(`step ${String(h.step)} not in the solution`);
+			const v = row.cells[ci], err = row.errors[ci], meta = row.meta[ci];
+			if (typeof v !== 'number' || err) return none(err ?? 'not evaluated');
+			const where = h.type === 'point'
+				? (place ? `${place}, exact FE evaluation` : '')
+				: ` over ${h.over?.join(' ') ?? 'the dataset'} (${meta?.method ?? h.method ?? ''}${meta?.n !== undefined ? `, ${meta.n} points` : ''})`;
+			const stepNote = sol.steps && row.step !== undefined ? `; step ${row.step} (${sol.steps.kind} ${sol.steps.values[row.step] ?? 'N/A'} ${sol.steps.unit})` : '';
+			const hl: Headline = { id: h.id, label: h.id, value: v, unit: col.unit, tip: `${h.type === 'point' ? '' : `${h.type} of `}${h.expr}${where}${stepNote}; evaluation group ${g}`, ...own };
+			if (h.type === 'point' && col.point?.length === 2) hl.at = [col.point[0]!, col.point[1]!];
+			out.push(hl);
+		});
 	}
 	return out;
 }
