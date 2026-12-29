@@ -19,6 +19,7 @@
 import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
 import { activeData, validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
+import { sideNotes } from './common/side-gaps.ts';
 import { meshFromSpec } from '@amp/mesh/spec';
 import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, revolveProjector, periodicSelections } from '@amp/mesh';
 import { makeResolver, geometryFromSpec, isStack3D } from '@amp/geom/spec';
@@ -152,6 +153,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   // the stiffness tensor of a library crystal, where elasticity is asked to use it (settings.crystals, DevLog-072)
   if (solvedNodes.some((n) => n.type === 'elastic' && (n as { settings?: { crystals?: unknown } }).settings?.crystals !== undefined) && !mctx.optional.includes('C')) mctx.optional.push('C');
   mctx.nodes = solvedNodes;
+  for (const n of solvedNodes) notes.push(...tick('geometry_mesh', () => sideNotes(mesh, phys.find((p) => p.id === n.id)!)));
   const piezo = new Set(((spec as { couplings?: Array<{ type: string; from: string; to: string }> }).couplings ?? []).filter((c) => c.type === 'piezoelectric' && solvedNodes.some((n) => n.id === c.to)).map((c) => c.from));
   mctx.fullStiffness = new Set(solvedNodes.filter((n) => n.type === 'elastic').flatMap((n) => { const own = crystalMaterials(spec, n.id); return (spec.materials ?? []).filter((m) => piezo.has(n.id) || own.has(m.id)).map((m) => `${n.id} ${m.id}`); }));
   mctx.pockelsNote = args.pockelsOutsideRange === 'note';

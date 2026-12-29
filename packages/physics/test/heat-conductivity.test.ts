@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { boxMesh, nCells, nNodes, rectTriMesh } from '../src/common/mesh.ts';
 import { solveHeat, type HeatProblem } from '../src/heat/index.ts';
 import type { ConductivityLaw, KOfT } from '../src/heat/general.ts';
+import { conductivityOf } from '../src/heat/spec.ts';
 import { heatConductivity, libraryConductivity } from '../src/heat/library.ts';
 import { prepareRun, runStudy } from '../src/index.ts';
 import { defaultLibrary } from '@amp/materials/node';
@@ -20,6 +21,7 @@ const c = (v: number): KOfT => ({ value: () => v, slope: () => 0, constant: true
 const worst = (m: Any, T: Float64Array, f: (x: number[]) => number): number => { let e = 0; for (let i = 0; i < nNodes(m); i++) e = Math.max(e, Math.abs(T[i]! - f(Array.from(m.nodes.subarray(m.dim * i, m.dim * (i + 1)))))); return e; };
 
 const TA = 600, TB = 300, L = 0.02;
+const L0 = 0.02;
 const laws: Array<[string, KOfT, (T: number) => number, (th: number) => number]> = [
   // k = 100 (1 + 0.004 (T - 300)): theta = 100 (s + 0.002 s^2), s = T - 300
   ['linear', ofT((T) => 100 * (1 + 0.004 * (T - 300)), () => 0.4), (T) => 100 * ((T - 300) + 0.002 * (T - 300) ** 2), (h) => 300 + (Math.sqrt(1 + 0.008 * h / 100) - 1) / 0.004],
@@ -158,4 +160,23 @@ test('one library value with conductivityOfT is said to stay constant; k = 0 alo
   await assert.rejects(solveHeat({ ...p, bcs: [{ type: 'temperature', select: ['bnd:rect.bottom'], T: 300 }] }), /conductivity is 0 along an axis in dom:rect/);
   // determined all the same when every line along the other axis ends at a given temperature
   const s = await solveHeat({ ...p, bcs: [{ type: 'temperature', select: ['bnd:rect.left', 'bnd:rect.right'], T: 300 }] }); assert.ok(Math.abs(s.scalars.T_max!.value - 300.125) < 1e-9);
+});
+
+test('k(T) as a formula: the list of all points gives the numbers of single points, laws per direction included', async () => {
+  const spec = slabSpec({ conductivity: [] });
+  for (const [src, k, dk] of [
+    ['100[W/(m*K)]*(T/300[K])^(-1.3)', (T: number) => 100 * (T / 300) ** -1.3, (T: number) => -1.3 / T * 100 * (T / 300) ** -1.3],
+    ['1[W/(m*K)]*(5 + 0.01[1/K]*T + 1e-6[1/K^3]*T^3)', (T: number) => 5 + 0.01 * T + 1e-6 * T ** 3, (T: number) => 0.01 + 3e-6 * T * T],
+  ] as Array<[string, (T: number) => number, (T: number) => number]>) {
+    const L = conductivityOf(spec, src, 'k'), T = Float64Array.from({ length: 500 }, (_, i) => 250 + i), v = new Float64Array(500), s = new Float64Array(500);
+    L.many!(T, v, s);
+    T.forEach((t, i) => { assert.ok(Math.abs(v[i]! / L.value(t) - 1) < 1e-14 && Math.abs(v[i]! / k(t) - 1) < 1e-13 && Math.abs(s[i]! / L.slope(t) - 1) < 1e-9 && Math.abs(s[i]! / dk(t) - 1) < 1e-6, `${src} ${t}`); });
+    // a law per direction with one formula, one constant and another for the rest; more cells than one block
+    const m = rectTriMesh({ x: [0, L0], y: [0, L0], nx: 40, ny: 40, order: 1 }), { many: _, ...single } = L, half = Int32Array.from({ length: nCells(m) }, (_, i) => (i % 3 === 0 ? 1 : 0));
+    const run = (q: KOfT) => solveHeat({ mesh: m, k: new Float64Array(nCells(m)).fill(NaN), conductivity: { cell: half, laws: [{ k: [q, c(20)] }, { k: [q] }] }, balance: true,
+      bcs: [{ type: 'temperature', select: ['bnd:rect.left'], T: 500 }, { type: 'convection', select: ['bnd:rect.top'], h: 5000, T_ext: 300 }] } as HeatProblem);
+    const a = await run(L), b = await run(single as KOfT);
+    assert.ok(nCells(m) > 2048 && a.detail.newton[0] === b.detail.newton[0]);
+    a.T.forEach((t, i) => assert.ok(Math.abs(t / b.T[i]! - 1) < 1e-12));
+  }
 });
