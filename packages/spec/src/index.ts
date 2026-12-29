@@ -7,6 +7,7 @@ export * from './quantity.ts';
 export * from './registry.ts';
 export * from './schema.ts';
 export * from './validate.ts';
+export * from './duplicates.ts';
 export * from './active.ts';
 export * from './yaml.ts';
 export * from './canonical.ts';

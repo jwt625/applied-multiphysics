@@ -19,6 +19,14 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Slices of standing waves and vibrations get a colour range from what they show. Before, they were one flat colour until a range was set by hand.
 - A plot of a standing wave or vibration with a range set by hand shows the values in their unit, also on a mirrored model.
 - Plots of a mirrored, revolved or repeated model open with the saved camera of the plot, and a mirrored mode has the same scale as the solved part.
+- Fixed: a name used twice, for example by a plot and by a physics, silently removed all results. Compute now stops and names both places.
+- Fixed: an evaluation at several points shows every value under the picture, not "not evaluated". More than six points are left to the table.
+- Fixed: electrostatics with given potentials only: the potential is found under its name `V`, so the first picture is no longer empty.
+- Fixed: a slice of a logarithm or root of a field in a 3D body drew nothing where the field passes below zero between nodes; an expression that cannot be drawn now says why above the picture.
+- New model: sound in an even silicon plate, folded into a small cell, with its bands and four kinds of plate waves.
+- New model: an empty round channel in silicon whose wall guides seven waves of sound near 5 GHz.
+- New model: one cell of a hanging silicon beam with wavy sides and holes, with its light and its vibrations.
+- New model: a flat metal line drawn as a ladder, two rails and 85 rungs in a snake of six turns: how the current divides between the rails, and the resistance against the width of the lines.
 
 ## 0.2.21 - 2026-12-28
 

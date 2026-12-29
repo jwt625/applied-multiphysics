@@ -1,0 +1,105 @@
+# One square cell of an even silicon plate, free on both faces. The plate has no period: the cell only folds its waves, so exact plate waves exist for every point.
+# Mesh error at the X point against the exact waves of a free plate (Rayleigh-Lamb and shear waves): 0.01 to 0.2 % too high for the six lowest, 0.9 to 1.1 % for
+# the four bending waves at an angle. With four layers and cells of 0.08 um: 0.01 to 0.05 % and 0.3 %. Runs of 2026-12-28.
+schema: amp-spec/0
+id: silicon-plate-waves
+title: Sound in a thin silicon plate, folded into a small cell
+description: "An even silicon plate, 220 nm thick, cut into square cells of 400 nm that exist only in the calculation. Every wave of the plate then appears at a point of the cell's zone, some of them several times. At the edge of the zone the waves come in pairs of equal frequency: bending near 3.9 GHz, sideways motion near 6.7 GHz, stretching near 10.6 GHz, and four bending waves at an angle near 12 GHz. The exact theory of plate waves gives the six lowest within 0.2 percent. A plate with holes of the same period would split such pairs and open gaps."
+params:
+  a: {value: 0.4, unit: um, description: side of the drawn cell}
+  t_si: {value: 0.22, unit: um, description: thickness of the plate}
+  kx: {value: 1, unit: '1', description: 'wavevector along x over pi/a, for the study at one wavevector'}
+  ky: {value: 0, unit: '1', description: 'wavevector along y over pi/a, for the study at one wavevector'}
+  h: {value: 0.12, unit: um, description: largest mesh element}
+geometry:
+  dim: 3
+  features:
+    - {id: cell, type: rect, settings: {size: [a, a], center: [0 um, 0 um]}}
+    - {id: s, type: extrude, settings: {z0: -t_si/2, layers: [{id: plate, thickness: t_si, sketch: [cell], nz: 3}]}}
+materials:
+  - {id: Si, ref: materials/silicon, select: ['dom:s']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:s']
+    settings: {model: 3d}
+    bcs:
+      - {id: along, type: periodic, select: ['bnd:cell.left', 'bnd:cell.right'], settings: {k: kx/2}}
+      - {id: across, type: periodic, select: ['bnd:cell.bottom', 'bnd:cell.top'], settings: {k: ky/2}}
+mesh:
+  size: {hmax: h, grading: 0.5}
+studies:
+  - {id: x_point, type: eigen, physics: [solid], settings: {nModes: 10}}
+  - id: path
+    type: bands
+    physics: [solid]
+    settings:
+      kPath:
+        - {label: G, k: [0, 0]}
+        - {label: X, k: [0.5, 0]}
+        - {label: M, k: [0.5, 0.5]}
+        - {label: G, k: [0, 0]}
+      interpolate: 4
+      nBands: 10
+results:
+  datasets:
+    - {id: sol_one, type: solution, data: x_point}
+    - {id: cells, type: array, label: six by three cells, data: sol_one, copies: [6, 3]}
+  evaluations:
+    - id: ev
+      data: sol_one
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: solid.f_0, unit: GHz, label: 'bending wave'}
+        - {id: f_1, type: global, expr: solid.f_1, unit: GHz, label: 'bending wave, second of the pair'}
+        - {id: f_2, type: global, expr: solid.f_2, unit: GHz, label: 'sideways wave'}
+        - {id: f_3, type: global, expr: solid.f_3, unit: GHz, label: 'sideways wave, second of the pair'}
+        - {id: f_4, type: global, expr: solid.f_4, unit: GHz, label: 'stretching wave'}
+        - {id: f_5, type: global, expr: solid.f_5, unit: GHz, label: 'stretching wave, second of the pair'}
+        - {id: f_6, type: global, expr: solid.f_6, unit: GHz, label: 'bending wave at an angle, first of four'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: bend
+      type: plot3d
+      label: Bending wave, six by three cells
+      data: cells
+      steps: 0
+      items:
+        - {id: bend_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: bend_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: side
+      type: plot3d
+      label: Sideways wave, six by three cells
+      data: cells
+      steps: 2
+      items:
+        - {id: side_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: side_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: stretch
+      type: plot3d
+      label: Stretching wave, six by three cells
+      data: cells
+      steps: 4
+      items:
+        - {id: stretch_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: stretch_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: angle
+      type: plot3d
+      label: Bending waves at an angle, six by three cells
+      data: cells
+      steps: 6
+      items:
+        - {id: angle_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: angle_d, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-28', note: 'modelling choice; the plate has no period of its own'}
+    params.t_si: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.kx: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.ky: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.h: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
+    materials.Si.ref: {basis: derived, source: 'materials/silicon.yaml: E 162.58 GPa and nu 0.2231, average over all directions of the stiffness measured by Hall 1967; rho 2329 kg/m^3 (Hall 1967)', date: '2026-12-28'}
+assumptions:
+  - {text: "Silicon with the same stiffness in all directions, the average of the crystal; in a real (001) film the speeds depend on the direction", paths: [materials.Si]}
+  - {text: "Endless free plate, no loss", paths: [physics.solid]}

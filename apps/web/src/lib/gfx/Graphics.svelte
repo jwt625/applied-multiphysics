@@ -47,6 +47,7 @@
 	import { resolveQuantity, resultsOf } from '@amp/spec';
 	import { scopeOf } from '../engine/spec-adapter';
 	import { resultsClient, runOf, type CellPoints } from '../results/api';
+	import { onCut } from './cut-values';
 	import { baseField, enabledItems, fieldRef, openingItem, overlay2d, plotGroup, type Overlay2D } from '../results/plot-data';
 	import DatasetView from './DatasetView.svelte';
 	import { datasetShape, isPeriodic, physicsOf } from '../results/chains';
@@ -851,7 +852,7 @@
 		if (!so || !me || me.dim !== 2 || !params || !headlineItems(results).some((r) => r.type === 'point')) { probePts = []; return; }
 		void headlines(results, so, me, params, s.post).then((h) => {
 			if (s.solution !== so) return;
-			probePts = h.filter((x) => x.at && x.value !== null).map((x) => ({ id: x.id, v: x.value!, x: x.at![0], y: x.at![1], label: `${compact ? '' : `${x.label} `}${fmt(x.value!, 4)}${x.unit ? ` ${unitLabel(x.unit)}` : ''}`, tip: `probe ${x.label}: ${x.tip}` }));
+			probePts = h.filter((x) => x.at && x.value !== null && (!compact || x.nth === undefined)).map((x) => ({ id: x.id, v: x.value!, x: x.at![0], y: x.at![1], label: `${compact ? '' : `${x.label} `}${fmt(x.value!, 4)}${x.unit ? ` ${unitLabel(x.unit)}` : ''}`, tip: `probe ${x.label}: ${x.tip}` }));
 		});
 	});
 	const fieldLabel = $derived(field ? (pair ? partLabel(part, pair.base) : field.name) + (field.components > 1 ? (comp < 0 ? ' magnitude' : ` component ${field.name === 'E_rphiz' ? ['r', 'phi', 'z'][comp] : comp}`) : '') : '');
@@ -1364,7 +1365,7 @@
 	});
 
 	// slices, isosurfaces and arrows of a 3D plot group, each with its own expression; one colour scale: that of the first
-	let gCuts = $state.raw<Drawable[]>([]), gArrows = $state.raw<Shape | null>(null), gInfo = $state.raw<string[]>([]);
+	let gCuts = $state.raw<Drawable[]>([]), gArrows = $state.raw<Shape | null>(null), gInfo = $state.raw<string[]>([]), gCutErr = $state.raw<string[]>([]);
 	/** cells of the bodies the view shows, with values */
 	const cutOn = $derived.by((): Uint8Array | null => { const d = vs.shown?.dom, on = valueOn, m = mesh; return !d || !m || !d.includes(0) ? on : Uint8Array.from(m.cells.domain, (k, e) => (d[k] && (!on || on[e]) ? 1 : 0)); });
 	let cTok = 0, qTok = 0;
@@ -1375,8 +1376,8 @@
 		// the colours are needed for levels and for a second quantity; the range of plain slices comes from the slices
 		const cb0 = items.some((i) => i.type === 'isosurface' || i.expr !== gBase?.expr) ? (shown3d?.cb ?? null) : null, nk = normed ? disp.a : 1, own1 = normed && !gv?.surface ? cutsOf : '', robust = rule === 'robust';
 		const t = ++cTok;
-		if (!items.length || !m || !so) { if (untrack(() => gCuts.length)) gCuts = []; gArrows = null; gInfo = []; return; }
-		const a = disp.a, b = disp.b, R = cutR, c = comp, info: string[] = [], sc = scopeOf(s.activeParams ?? new Map());
+		if (!items.length || !m || !so) { if (untrack(() => gCuts.length)) gCuts = []; gArrows = null; gInfo = []; gCutErr = []; return; }
+		const a = disp.a, b = disp.b, R = cutR, c = comp, info: string[] = [], errs: string[] = [], sc = scopeOf(s.activeParams ?? new Map());
 		const si = (q: unknown): number => { try { const r = resolveQuantity(q as never, sc); return r.na ? NaN : r.si; } catch { return NaN; } };
 		void (async () => {
 			const run = await runOf(s), cutsOut: Drawable[] = [], dsp = D ? Float64Array.from(D.data) : null;
@@ -1419,7 +1420,7 @@
 				let own: CutField | null = isField ? cutField(base!, c, a, b) : null, unit = isField ? disp.unit : '', lo = Infinity, hi = -Infinity;
 				if (!own && run && (it.type !== 'slice' || !same)) {
 					const nv = await read();
-					if (nv.error || !nv.values) { info.push(`${key}: ${nv.error ?? 'no values'}`); continue; }
+					if (nv.error || !nv.values) { errs.push(`${key}: ${nv.error ?? 'no values'}`); continue; }
 					unit = nv.unit;
 					for (const x of nv.values) if (Number.isFinite(x)) { if (x < lo) lo = x; if (x > hi) hi = x; }
 					own = { ...scalar(nv.values), ...(same ? { a: nk } : {}) };
@@ -1434,13 +1435,17 @@
 				const shift = (x: number) => (same || !cb0 || !(hi > lo) ? x : cb0.min + ((x - lo) / (hi - lo)) * (cb0.max - cb0.min));
 				if (!same) info.push(`${it.label ?? it.expr}: ${fmt(lo)} to ${fmt(hi)} ${unitLabel(unit)} over the same colours`);
 				if (it.type === 'slice') for (const [normal, d] of planes) {
-					const r = await s.post.call<'cut'>({ type: 'slice', normal, d, r: R, fields: isField ? [own!] : [], disp: dsp, on, where: !isField });
+					let r = await s.post.call<'cut'>({ type: 'slice', normal, d, r: R, fields: isField ? [own!] : [], disp: dsp, on, where: !isField });
 					let val = r.vals[0];
 					if (!val) {
 						// an expression: evaluated at the drawn points, each in its own cell
-						const v = r.at!.cell.length ? await read(r.at!) : null;
-						if (v && (v.error || !v.values)) { info.push(`${key}: ${v.error ?? 'no values'}`); break; }
-						val = Float32Array.from(v?.values ?? [], (x) => (same ? nk * x : x));
+						const v = await onCut(r.at!, read);
+						if ('error' in v) { errs.push(`${key}: ${v.error}`); break; }
+						if ('nodes' in v) {
+							if (!info.includes(`${key}: ${v.note}`)) info.push(`${key}: ${v.note}`);
+							r = await s.post.call<'cut'>({ type: 'slice', normal, d, r: R, fields: [{ ...scalar(v.nodes), ...(same ? { a: nk } : {}) }], disp: dsp, on });
+							val = r.vals[0]!;
+						} else val = Float32Array.from(v.points, (x) => (same ? nk * x : x));
 					}
 					if (same) seen.push(val);
 					cutsOut.push({ pos: r.pos, index: r.index, val: same ? val : val.map(shift), disp: r.disp });
@@ -1450,7 +1455,7 @@
 				}
 			}
 			if (t !== cTok || s.mesh !== m) return;
-			gCuts = cutsOut; gArrows = arrows; gInfo = info;
+			gCuts = cutsOut; gArrows = arrows; gInfo = info; gCutErr = errs;
 			if (own1 && seen.length) { const v = Float32Array.from(seen.flatMap((x) => [...x])), r = robust ? pct(v) : span(v), w = untrack(() => cutSpan); if (r.hi >= r.lo && (w?.of !== own1 || w.lo !== r.lo || w.hi !== r.hi)) cutSpan = { of: own1, ...r }; }
 		})().catch((e: unknown) => { if (t === cTok) gErr = e instanceof Error ? e.message : String(e); });
 	});
@@ -2089,7 +2094,7 @@
 		if (aG) return { errs: [...shortErr, ...aErrs], notes: enabledItems(aG.g).filter((i) => !drawnOn(aG.data, aG.g.data, i.type)).map((i) => `${i.id}: ${i.type} is not drawn on this dataset yet`), info: aInfo };
 		if (!g2) return { errs: [...shortErr, ...(arrErr ? [arrErr] : [])], notes: [] as string[], info: [] as string[] };
 		return {
-			errs: [...shortErr, ...(arrErr ? [arrErr] : []), ...(gErr ? [gErr] : []), ...(gOver?.errors ?? []).map((e) => `${e.id}: ${e.message}`)],
+			errs: [...shortErr, ...(arrErr ? [arrErr] : []), ...(gErr ? [gErr] : []), ...gCutErr.filter((e) => e !== gErr), ...(gOver?.errors ?? []).map((e) => `${e.id}: ${e.message}`)],
 			notes: [...(gv?.notes ?? []), ...(gv?.deform && !dfmRef && !g3 ? [`${gv.deform.id}: deformation needs a 2-component nodal vector field reference (e.g. solid.u)`] : []), ...(gDsType !== 'solution' ? [`${g2.id}: dataset ${g2.data} is ${gDsType ?? 'not found'}; joins are not drawn yet`] : []), ...(!m2 && !g3 ? [`${g2.id}: a 2D plot group is drawn on a 2D mesh only`] : []), ...(g3 && mesh?.dim !== 3 ? [`${g2.id}: a 3D plot group is drawn on a 3D mesh only`] : [])],
 			info: [
 				...(gOver?.lineRange ? [`line ${gOver.lineRange.expr} on the boundaries: ${fmt(gOver.lineRange.min)} to ${fmt(gOver.lineRange.max)} ${unitLabel(gOver.lineRange.unit)} (own colour range)`] : []),
