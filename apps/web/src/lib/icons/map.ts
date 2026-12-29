@@ -4,7 +4,7 @@
 // test/icons.test.ts fails when a name has no file, or a physics, dimension, study or coupling of a listed model no entry.
 
 export const ICONS = [
-	'heat', 'elastic', 'currents', 'electrostatics', 'magnetostatics', 'acoustics', 'em-modes', 'emw-2d', 'emw', 'emw-axisym', 'moisture', 'physics',
+	'heat', 'elastic', 'currents', 'electrostatics', 'magnetostatics', 'acoustics', 'em-modes', 'emw-2d', 'emw', 'emw-axisym', 'moisture', 'circuit', 'physics',
 	'couple-to', 'couple-both', 'dim-2d', 'dim-axisym', 'dim-3d',
 	// filter lists: categories, example types, results
 	'multiphysics', 'packaging', 'rf', 'measured', 'benchmark', 'textbook', 'analytic', 'paper-sim', 'solver', 'no-reference',
@@ -43,6 +43,7 @@ export const PHYSICS: Readonly<Record<string, PhysicsInfo>> = {
 	emw: { icon: 'emw', short: 'EM waves 3D', full: 'Electromagnetic waves, 3D' },
 	'emw-axisym': { icon: 'emw-axisym', short: 'EM cavity r, z', full: 'Electromagnetic eigenmodes, axisymmetric' },
 	moisture: { icon: 'moisture', short: 'Moisture', full: 'Moisture diffusion' },
+	circuit: { icon: 'circuit', short: 'Circuit', full: 'Electric circuit' },
 };
 /** A physics without an own icon gets the general one and its id as the name. */
 export const physicsInfo = (type: string): PhysicsInfo => (Object.hasOwn(PHYSICS, type) ? PHYSICS[type]! : { icon: 'physics', short: 'Physics', full: type });
@@ -103,7 +104,7 @@ export const TREE_HEADS: Readonly<Record<string, IconName>> = { params: 'params'
 /** Type in the model file -> icons of its row in the model tree; a type not listed here gets the one of TREE_OTHER */
 export const TREE_TYPES = {
 	feature: { rect: ['rect'], circle: ['circle'], ellipse: ['ellipse'], arc: ['polyline'], polygon: ['polygon'], pixels: ['mesh'], polyline: ['polyline'], box: ['box'], cylinder: ['cylinder'], extrude: ['extrude'], revolve: ['cylinder'], union: ['union'], difference: ['difference'], intersection: ['intersection'], fragment: ['fragment'] },
-	bc: { fixed: ['fixed'], roller: ['roller'], displacement: ['displacement'], free: ['free'], 'boundary-load': ['boundary-load'], 'force-calculation': ['boundary-load'], magnet: ['magnetostatics'], pressure: ['pressure'], temperature: ['temperature'], 'heat-flux': ['heat-flux'], 'heat-source': ['heat-source'], convection: ['convection'], 'surface-radiation': ['surface-radiation'], insulation: ['no-flux'], 'heat-exchange': ['convection'], flow: ['convection'], inlet: ['port'], 'zero-charge': ['no-flux'], 'magnetic-insulation': ['no-flux'], ground: ['ground'], potential: ['potential'], terminal: ['terminal'], contact: ['terminal'], gate: ['potential'], 'coil-current': ['coil-current'], 'line-current': ['coil-current'], pec: ['pec'], pml: ['pml'], port: ['port'], 'plane-wave': ['plane-wave'], periodic: ['periodic'], impedance: ['impedance'], 'sound-hard': ['sound-hard'], saturation: ['moisture'], sealed: ['no-flux'], 'surface-transfer': ['convection'] },
+	bc: { 'circuit-node': ['cutpoint'], 'circuit-line': ['cutline'], fixed: ['fixed'], roller: ['roller'], displacement: ['displacement'], free: ['free'], 'boundary-load': ['boundary-load'], 'force-calculation': ['boundary-load'], magnet: ['magnetostatics'], pressure: ['pressure'], temperature: ['temperature'], 'heat-flux': ['heat-flux'], 'heat-source': ['heat-source'], convection: ['convection'], 'surface-radiation': ['surface-radiation'], insulation: ['no-flux'], 'heat-exchange': ['convection'], flow: ['convection'], inlet: ['port'], 'zero-charge': ['no-flux'], 'magnetic-insulation': ['no-flux'], ground: ['ground'], potential: ['potential'], terminal: ['terminal'], contact: ['terminal'], gate: ['potential'], 'coil-current': ['coil-current'], 'line-current': ['coil-current'], pec: ['pec'], pml: ['pml'], port: ['port'], 'plane-wave': ['plane-wave'], periodic: ['periodic'], impedance: ['impedance'], 'sound-hard': ['sound-hard'], saturation: ['moisture'], sealed: ['no-flux'], 'surface-transfer': ['convection'] },
 	coupling: { 'thermal-expansion': ['heat', 'couple-to', 'elastic'], 'moisture-swelling': ['moisture', 'couple-to', 'elastic'], 'thermo-optic': ['heat', 'couple-to', 'em-modes'], 'joule-heating': ['currents', 'couple-to', 'heat'], 'electro-optic': ['electrostatics', 'couple-to', 'em-modes'], optomechanical: ['elastic', 'couple-to', 'emw-axisym'], piezoelectric: ['elastic', 'couple-both', 'electrostatics'], 'acoustic-structure': ['elastic', 'couple-both', 'acoustics'] },
 	study: { stationary: ['stationary'], time: ['time'], eigen: ['eigen'], mode: ['em-modes'], frequency: ['frequency'], parametric: ['parametric'], bands: ['bands'] },
 	dataset: { solution: ['solution'], cutline: ['cutline'], edge: ['cutline'], cutpoint: ['cutpoint'], cutplane: ['slice'], revolve: ['dim-axisym'], array: ['copies'], mirror: ['mirror'] },

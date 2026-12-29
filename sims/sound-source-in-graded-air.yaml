@@ -55,11 +55,12 @@ mesh:
     - {select: ["bnd:hole.edge"], h: 1 mm}
 studies:
   - {id: s, type: frequency, physics: [ac], settings: {values: ["f"]}}
+  - {id: s_k, type: frequency, label: "one point of the sweep", physics: [ac], settings: {values: ["f"]}}
   - id: sweep
     type: parametric
     label: "uniform air and five strengths"
     physics: [ac]
-    settings: {study: s, sweep: [{param: k2, values: [0, 0.03, 0.1, 0.3, 1, 1.5]}]}
+    settings: {study: s_k, sweep: [{param: k2, values: [0, 0.03, 0.1, 0.3, 1, 1.5]}]}
 results:
   datasets:
     - {id: sol, type: solution, data: s}

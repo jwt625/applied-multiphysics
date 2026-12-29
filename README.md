@@ -8,7 +8,7 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 
 | Part | What it offers |
 |---|---|
-| [Example library](https://outside5sigma.com/applied-multiphysics/) | 250 models with previews; filters for physics, dimension, example type and accuracy |
+| [Example library](https://outside5sigma.com/applied-multiphysics/) | 252 models with previews; filters for physics, dimension, example type and accuracy |
 | [Workbench](https://outside5sigma.com/applied-multiphysics/workbench) | Edit geometry, materials, physics and studies; mesh, solve, sweep and plot; undo every edit; optional AI agent with your own API key |
 | [Play](https://outside5sigma.com/applied-multiphysics/play/kirsch-plate) | 6 models with sliders (4 also with drag handles), and 3 real-time GPU panels: [fluid flow](https://outside5sigma.com/applied-multiphysics/play/rt/lbm-d2q9), [2D waves](https://outside5sigma.com/applied-multiphysics/play/rt/fdtd-tmz), [reaction-diffusion](https://outside5sigma.com/applied-multiphysics/play/rt/gray-scott) (WebGPU needed) |
 | [Materials](https://outside5sigma.com/applied-multiphysics/materials) | 42 materials, 2,424 values with conditions, sources and licences: 2,020 collected in tables and 404 more in the simulation library, a curve counts once; plots, CSV and YAML downloads |
@@ -23,6 +23,7 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 | Electrostatics, currents | capacitance matrix, conduction, Joule heating |
 | Magnetic fields | planar and axisymmetric conductors and coils; inductance; eddy currents, resistance and inductance against frequency; superconductors by their penetration depth |
 | Moisture | uptake and drying with several materials, steady or in time; swelling into solid mechanics; 2D, axisymmetric, 3D |
+| Circuits | nodes with resistors, inductors, capacitors, sources and uniform lines over frequency |
 | Semiconductor devices | potential, electrons and holes in steady state; current and capacitance against bias; 2D, axisymmetric |
 | Optical waveguides | full-vector modes with loss, bends, leakage and dispersion |
 | Electromagnetic and acoustic waves | driven 2D with ports and absorbing layers, 2D photonic-crystal bands, resonances with quality factor of open 2D structures, closed-cavity resonances (3D and axisymmetric) |

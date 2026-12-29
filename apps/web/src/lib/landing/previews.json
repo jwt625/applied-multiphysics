@@ -1418,6 +1418,21 @@
    "solveMs": 6235,
    "plot": "intensity"
   },
+  "line-between-capacitors": {
+   "hash": "ce73998408cec19c6952c13ba933daceccbcc6a42ec8f65e6c96dc0ab4be749a",
+   "materials": "",
+   "engine": "ff0f2c2bf60b",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "line-between-capacitors-geom.webp",
+    "mesh": "line-between-capacitors-mesh.webp",
+    "result": "line-between-capacitors-result.webp"
+   },
+   "status": "solved",
+   "cells": 629,
+   "solveMs": 181,
+   "plot": "half_3"
+  },
   "line-current-index-by-angle": {
    "hash": "fe379df445d6b77087576bb1314c341b9d3f9fae114863266579bb24d7723594",
    "materials": "",
@@ -3334,9 +3349,9 @@
    "plot": "p_total"
   },
   "sound-source-in-graded-air": {
-   "hash": "86572d06ccca221b85884bb9964a3a92fb9c1c677fa399b77e2b2e3675155811",
+   "hash": "d95cf24fe5bc8073684cf48c8baddcc17cc7f65b88860feebef80b263cff5987",
    "materials": "",
-   "engine": "ae1941f7fc28",
+   "engine": "73a1d22e6c08",
    "date": "2026-12-28",
    "files": {
     "geom": "sound-source-in-graded-air-geom.webp",
@@ -3345,7 +3360,7 @@
    },
    "status": "solved",
    "cells": 54562,
-   "solveMs": 20055,
+   "solveMs": 1968,
    "plot": "level"
   },
   "star-coupler-100ghz": {
@@ -3723,6 +3738,21 @@
    "cells": 400,
    "solveMs": 277,
    "plot": "stress_map"
+  },
+  "two-coupled-resonators": {
+   "hash": "0b39418fda1150fa64da21ec1440e3a7b79329523932393f1f46c980c198572c",
+   "materials": "",
+   "engine": "ff0f2c2bf60b",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "two-coupled-resonators-geom.webp",
+    "mesh": "two-coupled-resonators-mesh.webp",
+    "result": "two-coupled-resonators-result.webp"
+   },
+   "status": "solved",
+   "cells": 578,
+   "solveMs": 284,
+   "plot": "against"
   },
   "two-disc-magnets": {
    "hash": "6a9bef9330c69a73300c1d8c4244b5361d6df10b5c17c1843367ea49e4fae20c",

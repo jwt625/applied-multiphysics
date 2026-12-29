@@ -65,6 +65,12 @@ export const CATALOG_DRIVEN: CatalogEntry[] = [
 		evalCases: ['WO-73'], evalClass: ['c'], caseStatus: 'unvalidated',
 		ref: { status: 'pass', date: '2026-11-18', targets: '8/8 gated (2 mesh levels): reciprocity and energy', via: 'harness', log: 'logs/eval-20261118T141734.jsonl', note: 'resonances, free spectral range and loaded Q vs the exact isolated-ring modes: scripted scan on two mesh levels (not a harness gate)' },
 		tags: ['ring resonator', 'add-drop', 'microring', 'free spectral range', 'Q factor', 'whispering gallery', 'silicon photonics', 'S-parameters', 'author model inputs'] },
+	{ id: 'two-coupled-resonators', title: 'Two resonators joined by a capacitor', category: 'rf', physics: ['circuit'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'voltages of the 2 by 2 closed form to ten digits, both resonances exact; no evaluation case' },
+		tags: ['circuit', 'coupled resonators', 'level splitting', 'inductor', 'capacitor', 'GHz', 'author model inputs'] },
+	{ id: 'line-between-capacitors', title: 'Line that rings between two capacitors', category: 'rf', physics: ['circuit'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'chain matrix of the line to nine digits, formula of the resonances; no evaluation case' },
+		tags: ['circuit', 'transmission line', 'half-wave resonator', 'quality factor', 'coupling capacitor', 'MHz', 'author model inputs'] },
 	// 3D, ports and antennas
 	{ id: 'coupled-coplanar-resonator-filter', title: 'Band-pass filter of two coplanar resonators', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'four meshes; against coupled lines with static sections; no evaluation case' },
