@@ -34,6 +34,12 @@ export const MAGNETOSTATICS_REGISTRATIONS: Registration[] = [
       london_depth: quantity('m', { gt: 0 }), thickness: quantity('m', { gt: 0 }),
       current: quantity('A').optional().meta({ description: 'net current of each connected film; absent = return conductor, at zero voltage' }),
     }) },
+  { kind: 'bc', type: 'magnet', ...FOR, select: ['dom'], description: 'Permanent magnet with a straight curve: B = mu0 mu_r H + Br, mu_r = permeability of the material (recoil permeability). Stationary studies',
+    settings: z.strictObject({
+      remanence: quantity('T').optional().meta({ description: 'remanence Br; absent = property remanence of the material' }),
+      direction: z.tuple([z.number(), z.number()]).refine((d) => Math.hypot(...d) > 0, 'direction: not both zero').optional().meta({ description: 'direction of the magnetisation, any length: [x, y], or [r, z] in axisymmetric models; absent = [0, 1]' }),
+    }) },
+  { kind: 'property', type: 'remanence', ...own, unit: 'T', bounds: { ge: 0 }, description: 'Remanence of a permanent magnet: flux density at zero field' },
   { kind: 'bc', type: 'force-calculation', ...FOR, select: ['dom', 'bnd'], description: FORCE_TEXT },
   { kind: 'property', type: 'london_depth', ...own, unit: 'm', bounds: { gt: 0 }, description: 'Magnetic penetration depth of a superconductor' },
 ];
