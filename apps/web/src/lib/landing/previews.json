@@ -1693,7 +1693,7 @@
   "microwave-oven-box": {
    "hash": "19d8e755c9703c1e54e3d69189a363a4b57ae2069e14fc31adfe6dce6d1e05b3",
    "materials": "",
-   "engine": "f96ed3314d44",
+   "engine": "4d8d4274c332",
    "date": "2026-12-28",
    "files": {
     "geom": "microwave-oven-box-geom.webp",
@@ -1702,7 +1702,7 @@
    },
    "status": "solved",
    "cells": 1152,
-   "solveMs": 8769,
+   "solveMs": 8568,
    "plot": "high"
   },
   "mmi-1x2-splitter": {
