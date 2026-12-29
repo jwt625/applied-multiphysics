@@ -33,6 +33,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: an empty round channel in silicon whose wall guides seven waves of sound near 5 GHz.
 - New model: one cell of a hanging silicon beam with wavy sides and holes, with its light and its vibrations.
 - New model: a flat metal line drawn as a ladder, two rails and 85 rungs in a snake of six turns: how the current divides between the rails, and the resistance against the width of the lines.
+- Sixteen models are rated against another solver, quantity by quantity. Most quantities lie within 10 %; those of the magnets, the coils, the ladder line and the lithium niobate bender on silicon lie within 1 %. Further off, each with its cause where one is known: reflected power of the silicon guide between metal guides and of the tapered slot antenna, the field across the opening of that antenna, the power far from the band of the coplanar filter, and the pull on the aluminium alone of the silicon combs.
+- The lithium niobate strips with end electrodes say that no result of the other calculation is there to compare with.
 
 ## 0.2.21 - 2026-12-28
 

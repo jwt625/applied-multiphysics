@@ -21,7 +21,7 @@ import { EXAMPLE_NOTES, EXAMPLE_TYPE_INFO, EXAMPLE_TYPES, REFERENCES, type Examp
 import { HELPER_OF } from './helpers';
 import { meshTip } from './compared';
 import { noCounts, totalOf, worstOf, type Level } from './accuracy';
-import { besideAccuracy, UNGRADED } from './accuracy-notes';
+import { besideAccuracy, NOT_COMPARABLE, UNGRADED } from './accuracy-notes';
 import { boundsReason, gradesOf, infoText, levelTags, merge, type Grades } from './grades';
 import { countLabel, outcome, type MeasuredSummary } from '../measured/record';
 
@@ -198,7 +198,7 @@ export function withMeasured(entries: readonly CatalogEntry[], sums: Readonly<Re
 export interface ResultTag { text: string; kind: Level | 'none'; tip: string; tags: Array<{ kind: Level | 'none'; text: string }> }
 export function resultTag(e: CatalogEntry): ResultTag {
 	const g = e.grades;
-	if (!g) { const text = e.types?.includes('solver') ? 'comparison not finished' : 'not graded'; return { text, kind: 'none', tip: reasonOf(e), tags: [{ kind: 'none', text }] }; }
+	if (!g) { const text = NOT_COMPARABLE.has(e.id) ? 'no result to compare with' : e.types?.includes('solver') ? 'comparison not finished' : 'not graded'; return { text, kind: 'none', tip: reasonOf(e), tags: [{ kind: 'none', text }] }; }
 	const tags = levelTags(g), more = infoText(g.info);
 	return { text: tags.map((t) => t.text).join(', '), kind: worstOf(g.counts)!, tip: `${tags.map((t) => t.tip).join(', ')}${more ? `. ${more}` : ''}`, tags };
 }
