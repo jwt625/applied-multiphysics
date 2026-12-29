@@ -1,0 +1,150 @@
+# Two free blocks of lithium niobate with two aluminium strips each, the second 5 % smaller, wired in parallel to one source through 0.1 ohm.
+# Sizes, crystal cut and wiring are the author's own design.
+# Mesh (own runs 2026-12-28, near-by material values): cells of half the size at the strips move the resonances down by 0.1 %, two layers of cells in the metal by another 0.05 %;
+# current of the source at 2 GHz 19.05, 19.04 and 19.17 uA on the three meshes. Air box of half width 3 instead of 1.5 um (one block): current 0.1 % larger at 2 GHz, 1.1 % at 2.7 GHz.
+# Check: one block alone gives Y(f), the smaller one alone Y(0.95 f); their sum is 19.03 uA at 2 GHz and 5.49 uA at 2.7 GHz against 19.05 and 5.54 uA here.
+schema: amp-spec/0
+id: two-wired-ln-blocks
+title: Two lithium niobate blocks wired side by side
+description: "Two small blocks of lithium niobate, each with two aluminium strips, hang free in air and share one source of 1 V. The second block is 5 % smaller in every direction, so each of its tones lies 5 % higher. At 2.15 GHz the large block rings and the small one hardly moves; at 2.265 GHz it is the other way round. The wires are resistors of 0.1 ohm. The crystal has no loss here, so the heights of the resonances are not a result; the current away from them is."
+params:
+  w_x: {value: 1, unit: um, description: "width of the first block across the strips"}
+  w_y: {value: 1, unit: um, description: "length of the first block along the strips"}
+  t_LN: {value: 300, unit: nm, description: "thickness of the first block"}
+  w_metal: {value: 300, unit: nm, description: "width of a strip"}
+  g_metal: {value: 400, unit: nm, description: "gap between the strips"}
+  t_metal: {value: 100, unit: nm, description: "thickness of a strip"}
+  r_air: {value: 1.5, unit: um, description: "half width of the air box"}
+  q: {value: 0.95, unit: "1", description: "size of the second block against the first"}
+  d: {value: 2.375, unit: um, description: "distance of the two blocks, centre to centre"}
+  R_w: {value: 0.1, unit: ohm, description: "resistance of each wire"}
+  h: {value: 200, unit: nm, description: "cell size in the blocks"}
+  h_e: {value: 200, unit: nm, description: "cell size along the edges of the strips"}
+geometry:
+  dim: 3
+  features:
+    - {id: air_a, type: rect, settings: {size: ["r_air + w_x/2", "2*r_air"], center: ["(w_x/2 - r_air)/2", "0 um"]}}
+    - {id: air_m, type: rect, settings: {size: ["d - q*w_x/2 - w_x/2", "2*r_air"], center: ["(d - q*w_x/2 + w_x/2)/2", "0 um"]}}
+    - {id: air_b, type: rect, settings: {size: ["q*(r_air + w_x/2)", "2*r_air"], center: ["d + q*(r_air - w_x/2)/2", "0 um"]}}
+    - {id: foot_a, type: rect, settings: {size: ["1*w_x", "1*w_y"], center: ["0*w_x", "0 um"]}}
+    - {id: left_a, type: rect, settings: {size: ["1*w_metal", "1*w_y"], center: ["0*w_x - 1*(g_metal + w_metal)/2", "0 um"]}}
+    - {id: mid_a, type: rect, settings: {size: ["1*g_metal", "1*w_y"], center: ["0*w_x", "0 um"]}}
+    - {id: right_a, type: rect, settings: {size: ["1*w_metal", "1*w_y"], center: ["0*w_x + 1*(g_metal + w_metal)/2", "0 um"]}}
+    - {id: foot_b, type: rect, settings: {size: ["q*w_x", "q*w_y"], center: ["d", "0 um"]}}
+    - {id: left_b, type: rect, settings: {size: ["q*w_metal", "q*w_y"], center: ["d - q*(g_metal + w_metal)/2", "0 um"]}}
+    - {id: mid_b, type: rect, settings: {size: ["q*g_metal", "q*w_y"], center: ["d", "0 um"]}}
+    - {id: right_b, type: rect, settings: {size: ["q*w_metal", "q*w_y"], center: ["d + q*(g_metal + w_metal)/2", "0 um"]}}
+    - {id: side_a, type: difference, settings: {base: air_a, tools: [foot_a]}}
+    - {id: side_b, type: difference, settings: {base: air_b, tools: [foot_b]}}
+    - id: s
+      type: extrude
+      settings: {z0: -r_air, layers: [{id: below, thickness: r_air - t_LN, nz: 2, sketch: [air_a, air_m, air_b]}, {id: ln, thickness: t_LN, nz: 2, sketch: [side_a, side_b, air_m, mid_a, mid_b, left_a, right_a, left_b, right_b]}, {id: metal, thickness: t_metal, nz: 1, sketch: [side_a, side_b, air_m, mid_a, mid_b, left_a, right_a, left_b, right_b]}, {id: above, thickness: r_air - t_metal, nz: 2, sketch: [air_a, air_m, air_b]}], map: [{at: ln.bottom, z: [[w_x/2, 0 um], [d - q*w_x/2, '(1-q)*t_LN']]}, {at: metal.top, z: [[w_x/2, 0 um], [d - q*w_x/2, '(q-1)*t_metal']]}]}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:mid_a.ln', 'dom:mid_b.ln', 'dom:left_a.ln', 'dom:right_a.ln', 'dom:left_b.ln', 'dom:right_b.ln']}
+  - {id: Al, ref: materials/aluminum, select: ['dom:left_a.metal', 'dom:right_a.metal', 'dom:left_b.metal', 'dom:right_b.metal']}
+  - {id: Air, override: {eps_r: 1}, select: ['dom:air_a', 'dom:air_m', 'dom:air_b', 'dom:side_a', 'dom:side_b', 'dom:mid_a.metal', 'dom:mid_b.metal']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:mid_a.ln', 'dom:mid_b.ln', 'dom:left_a.ln', 'dom:right_a.ln', 'dom:left_b.ln', 'dom:right_b.ln', 'dom:left_a.metal', 'dom:right_a.metal', 'dom:left_b.metal', 'dom:right_b.metal']
+    settings: {model: 3d}
+  - id: es
+    type: electrostatics
+    select: ['dom:mid_a.ln', 'dom:mid_b.ln', 'dom:left_a.ln', 'dom:right_a.ln', 'dom:left_b.ln', 'dom:right_b.ln', 'dom:air_a', 'dom:air_m', 'dom:air_b', 'dom:side_a', 'dom:side_b', 'dom:mid_a.metal', 'dom:mid_b.metal']
+    bcs:
+      - {id: t_left_a, type: terminal, select: ['bnd:left_a.metal.bottom', 'bnd:left_a.metal.top', 'bnd:left_a.left.metal', 'bnd:left_a.right.metal', 'bnd:left_a.top.metal', 'bnd:left_a.bottom.metal'], settings: {V: 0 V, series: {R: R_w}}}
+      - {id: t_right_a, type: terminal, select: ['bnd:right_a.metal.bottom', 'bnd:right_a.metal.top', 'bnd:right_a.left.metal', 'bnd:right_a.right.metal', 'bnd:right_a.top.metal', 'bnd:right_a.bottom.metal'], settings: {V: 1 V}}
+      - {id: t_left_b, type: terminal, select: ['bnd:left_b.metal.bottom', 'bnd:left_b.metal.top', 'bnd:left_b.left.metal', 'bnd:left_b.right.metal', 'bnd:left_b.top.metal', 'bnd:left_b.bottom.metal'], settings: {V: 0 V, series: {R: R_w}}}
+      - {id: t_right_b, type: terminal, select: ['bnd:right_b.metal.bottom', 'bnd:right_b.metal.top', 'bnd:right_b.left.metal', 'bnd:right_b.right.metal', 'bnd:right_b.top.metal', 'bnd:right_b.bottom.metal'], settings: {V: 1 V, series: {R: R_w}}}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, 90 deg, 0 deg]}}
+mesh:
+  size: {hmax: 0.6 um}
+  refine:
+    - {select: ['dom:mid_a', 'dom:mid_b', 'dom:left_a', 'dom:right_a', 'dom:left_b', 'dom:right_b'], h: h}
+    - {select: ['bnd:left_a.left', 'bnd:left_a.right', 'bnd:right_a.left', 'bnd:right_a.right', 'bnd:left_b.left', 'bnd:left_b.right', 'bnd:right_b.left', 'bnd:right_b.right'], h: h_e}
+studies:
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [2 GHz, 2.05 GHz, 2.1 GHz, 2.15 GHz, 2.18 GHz, 2.21 GHz, 2.24 GHz, 2.265 GHz, 2.3 GHz, 2.4 GHz, 2.5 GHz, 2.6 GHz, 2.7 GHz]}}
+views:
+  geometry: {camera: {from: [0.35, -1, 0.8], zoom: 2.3}, base: none, show: ['bnd:mid_a.ln.top', 'bnd:left_a.metal.top', 'bnd:right_a.metal.top', 'bnd:left_a.left.metal', 'bnd:left_a.right.metal', 'bnd:left_a.top.metal', 'bnd:left_a.bottom.metal', 'bnd:right_a.left.metal', 'bnd:right_a.right.metal', 'bnd:right_a.top.metal', 'bnd:right_a.bottom.metal', 'bnd:left_a.left.ln', 'bnd:right_a.right.ln', 'bnd:left_a.top.ln', 'bnd:left_a.bottom.ln', 'bnd:mid_a.top.ln', 'bnd:mid_a.bottom.ln', 'bnd:right_a.top.ln', 'bnd:right_a.bottom.ln', 'bnd:mid_b.ln.top', 'bnd:left_b.metal.top', 'bnd:right_b.metal.top', 'bnd:left_b.left.metal', 'bnd:left_b.right.metal', 'bnd:left_b.top.metal', 'bnd:left_b.bottom.metal', 'bnd:right_b.left.metal', 'bnd:right_b.right.metal', 'bnd:right_b.top.metal', 'bnd:right_b.bottom.metal', 'bnd:left_b.left.ln', 'bnd:right_b.right.ln', 'bnd:left_b.top.ln', 'bnd:left_b.bottom.ln', 'bnd:mid_b.top.ln', 'bnd:mid_b.bottom.ln', 'bnd:right_b.top.ln', 'bnd:right_b.bottom.ln']}
+results:
+  datasets:
+    - {id: sol, type: solution, data: driven}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: Ia, type: global, expr: es.I_t_right_a_im, unit: uA, label: "current into the large block"}
+        - {id: Ib, type: global, expr: es.I_t_right_b_im, unit: uA, label: "current into the small block"}
+        - {id: It, type: global, expr: "es.I_t_right_a_im + es.I_t_right_b_im", unit: uA, label: "current of the source"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: at1
+      type: plot3d
+      label: "2.15 GHz: the large block rings"
+      data: sol
+      steps: {values: [2.15], unit: GHz}
+      view: {camera: {from: [0.35, -1, 0.8], zoom: 2.3}}
+      items:
+        - {id: at1_s, type: surface, expr: "solid.normu", unit: nm}
+        - {id: at1_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: at2
+      type: plot3d
+      label: "2.265 GHz: the small block rings"
+      data: sol
+      steps: {values: [2.265], unit: GHz}
+      view: {camera: {from: [0.35, -1, 0.8], zoom: 2.3}}
+      items:
+        - {id: at2_s, type: surface, expr: "solid.normu", unit: nm}
+        - {id: at2_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: I_f
+      type: plot1d
+      label: "Current, 90 degrees ahead of 1 V"
+      data: sol
+      items:
+        - {id: I_f_0, type: global, expr: "es.I_t_right_a_im", unit: uA, label: "large block"}
+        - {id: I_f_1, type: global, expr: "es.I_t_right_b_im", unit: uA, label: "small block"}
+        - {id: I_f_2, type: global, expr: "es.I_t_right_a_im + es.I_t_right_b_im", unit: uA, label: "source"}
+    - id: off
+      type: plot3d
+      label: "2.5 GHz: between the resonances"
+      data: sol
+      steps: {values: [2.5], unit: GHz}
+      view: {camera: {from: [0.35, -1, 0.8], zoom: 2.3}}
+      items:
+        - {id: off_s, type: surface, expr: "solid.normu", unit: nm}
+        - {id: off_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: volt
+      type: plot3d
+      label: "2.15 GHz: electric potential"
+      data: sol
+      steps: {values: [2.15], unit: GHz}
+      view: {camera: {from: [0.35, -1, 0.8], zoom: 2.3}}
+      items:
+        - {id: volt_s, type: surface, expr: "es.V_re", unit: V}
+provenance:
+  values:
+    params.w_x: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_y: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.g_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.q: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.d: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.R_w: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_air: {basis: user, date: 2026-12-28, note: "modelling choice; result with 3 um at the head of this file"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_e: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "crystal turned by 90 degrees about x: crystal x across the strips, crystal y along the normal, the c axis against the direction of the strips"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
+    materials.Air.override.eps_r: {basis: user, date: 2026-12-28, note: "air taken as vacuum"}
+assumptions:
+  - {text: "Both blocks float freely; no tethers, no substrate", paths: [physics.solid]}
+  - {text: "No loss in the crystal and the metal: only the 0.1 ohm wires limit the current, so the height of a resonance is not a result here", paths: [materials]}
+  - {text: "The strips are perfect conductors; the wires are resistors without inductance and without a field of their own", paths: [physics.es]}
+  - {text: "No charge on the wall of the air box", paths: [physics.es, params.r_air]}
+missing:
+  - {what: "mechanical loss, which sets the height and width of the resonances", needed_for: [solution]}

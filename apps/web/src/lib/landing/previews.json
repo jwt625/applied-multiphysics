@@ -3649,6 +3649,21 @@
    "solveMs": 1558,
    "plot": "T_map"
   },
+  "transducer-into-silicon-plate": {
+   "hash": "f852774acd4906a0a43f3ad69340ecf4e5a1739bd5e3510f212dad77e327acb0",
+   "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "transducer-into-silicon-plate-geom.webp",
+    "mesh": "transducer-into-silicon-plate-mesh.webp",
+    "result": "transducer-into-silicon-plate-result.webp"
+   },
+   "status": "solved",
+   "cells": 7833,
+   "solveMs": 19273,
+   "plot": "fingers"
+  },
   "tsv-stress-3d": {
    "hash": "a5880fbf42dac73c554114ab659886c0548e37bf53f752f044365a4b2dd94187",
    "materials": "9af7d6b888414fe55214fb5b821e844b0df624ea2bb12ea2b5da445851df84db",
@@ -3723,6 +3738,21 @@
    "cells": 3667,
    "solveMs": 306,
    "plot": "V_map"
+  },
+  "two-wired-ln-blocks": {
+   "hash": "7b686448dc225486cf19503db063d0cc5c20309a96a900f1a6ad691e388382b7",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "two-wired-ln-blocks-geom.webp",
+    "mesh": "two-wired-ln-blocks-mesh.webp",
+    "result": "two-wired-ln-blocks-result.webp"
+   },
+   "status": "solved",
+   "cells": 18963,
+   "solveMs": 24974,
+   "plot": "at1"
   },
   "undercut-ring-modulator-disk-vibration": {
    "hash": "957ab503b3181782fe7abb378c944cc8c05bd34715b5a27775e33ded76b0e1f2",
