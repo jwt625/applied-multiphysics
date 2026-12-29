@@ -1,0 +1,125 @@
+# Line current in a medium whose refractive index depends on the direction seen from the current: the index that a source moving along +x at b times the speed of the waves
+# would seem to see. Half of the plane is solved; the current of the half is 0.5 A.
+# Cells (own runs 2026-12-28): with 6 instead of 4 cells per shortest wave the field magnitude at 1 to 4 um changes by at most 1 %, with a radius of 3 instead of 2 um by 0.15 %,
+# with an absorbing ring of 1.4 instead of 0.8 um by 0.14 %.
+# Check: a second method, harmonics in the angle with a radial integration, gives the field at 0.8 to 1.4 um within 0.4 % of its largest value and the power of the current within 0.2 %.
+schema: amp-spec/0
+id: line-current-index-by-angle
+title: Waves of a line current, squeezed on one side
+description: "A line current in a medium whose refractive index depends on the direction: 10 on one side, 0.5 on the other. The waves are squeezed in front and stretched behind, as for a source that moves at 0.9 of the speed of its waves, but nothing moves here. The pattern is not the same as that of a moving source: the rays bend towards the side of high index."
+params:
+  lam: {value: 1, unit: um, description: "wavelength in vacuum"}
+  b: {value: 0.9, unit: "1", range: [0, 0.9], description: "speed of the imitated source over the speed of its waves"}
+  R: {value: 4.2, unit: um, description: "radius of the medium"}
+  t_a: {value: 0.8, unit: um, description: "thickness of the absorbing ring"}
+  r_i: {value: 0.5, unit: um, description: "radius of the disc with index 1"}
+  I0: {value: 1, unit: A, description: "current, peak"}
+  ppw: {value: 4, unit: "1", description: "cells per shortest wave of each sector"}
+  a1: {value: 40, unit: deg, description: "end of the first sector of cells; no physical meaning"}
+  a2: {value: 65, unit: deg, description: "end of the second sector of cells; no physical meaning"}
+geometry:
+  dim: 2
+  features:
+    - {id: core, type: circle, settings: {center: ["0 um", "0 um"], radius: r_i}}
+    - {id: disc, type: circle, settings: {center: ["0 um", "0 um"], radius: R}}
+    - {id: rim, type: circle, settings: {center: ["0 um", "0 um"], radius: "R + t_a"}}
+    - {id: w1, type: polygon, settings: {points: [["0 um", "0 um"], ["2*R", "0 um"], ["2*R", "2*R*tan(a1)"]]}}
+    - {id: w2, type: polygon, settings: {points: [["0 um", "0 um"], ["2*R", "2*R*tan(a1)"], ["2*R", "2*R*tan(a2)"]]}}
+    - {id: w3, type: polygon, settings: {points: [["0 um", "0 um"], ["2*R", "2*R*tan(a2)"], ["2*R", "8*R"], ["0 um", "8*R"]]}}
+    - {id: w4, type: polygon, settings: {points: [["0 um", "0 um"], ["0 um", "2*R"], ["-2*R", "2*R"], ["-2*R", "0 um"]]}}
+    - {id: half, type: rect, settings: {center: ["0 um", "R"], size: ["4*R", "2*R"]}}
+    - {id: medium, type: difference, settings: {base: disc, tools: [core]}}
+    - {id: ring, type: difference, settings: {base: rim, tools: [disc]}}
+    - {id: middle, type: intersection, settings: {inputs: [core, half]}}
+    - {id: m1, type: intersection, settings: {inputs: [medium, w1]}}
+    - {id: m2, type: intersection, settings: {inputs: [medium, w2]}}
+    - {id: m3, type: intersection, settings: {inputs: [medium, w3]}}
+    - {id: m4, type: intersection, settings: {inputs: [medium, w4]}}
+    - {id: r1, type: intersection, settings: {inputs: [ring, w1]}}
+    - {id: r2, type: intersection, settings: {inputs: [ring, w2]}}
+    - {id: r3, type: intersection, settings: {inputs: [ring, w3]}}
+    - {id: r4, type: intersection, settings: {inputs: [ring, w4]}}
+materials:
+  - {id: vacuum, override: {n: 1}, select: ["dom:middle"]}
+  - {id: medium_n, override: {n: 1}, select: ["dom:m1", "dom:m2", "dom:m3", "dom:m4", "dom:r1", "dom:r2", "dom:r3", "dom:r4"]}
+physics:
+  - id: w
+    type: emw-2d
+    select: ["dom:middle", "dom:m1", "dom:m2", "dom:m3", "dom:m4", "dom:r1", "dom:r2", "dom:r3", "dom:r4"]
+    settings: {polarization: TM, graded: [{select: ["dom:m1", "dom:m2", "dom:m3", "dom:m4", "dom:r1", "dom:r2", "dom:r3", "dom:r4"], n: "1/(sqrt(1 - (b*sin(atan2(y, x)))^2) - b*cos(atan2(y, x)))"}]}
+    bcs:
+      - {id: absorb, type: pml, select: ["dom:r1", "dom:r2", "dom:r3", "dom:r4"], settings: {center: ["0 um", "0 um"]}}
+      - {id: wire, type: line-current, select: ["dom:middle"], settings: {at: ["0 um", "0 um"], I: "I0/2"}}
+mesh:
+  size: {hmax: "lam/ppw/2.3", grading: 0.35}
+  refine:
+    - {select: ["dom:m1", "dom:r1"], h: "lam/ppw*(1 - b)"}
+    - {select: ["dom:m2", "dom:r2"], h: "lam/ppw*(sqrt(1 - (b*sin(a1))^2) - b*cos(a1))"}
+    - {select: ["dom:m3", "dom:r3"], h: "lam/ppw*(sqrt(1 - (b*sin(a2))^2) - b*cos(a2))"}
+studies:
+  - {id: s, type: frequency, physics: [w], settings: {wavelengths: ["lam"]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+    - {id: whole, type: mirror, label: "both halves", data: sol, planes: [{normal: [0, 1]}]}
+    - {id: line_x, type: cutline, label: "line through the current", data: sol, from: ["-R", "0 um"], to: ["R", "0 um"], n: 2001}
+    - {id: back_pt, type: cutpoint, data: sol, points: [["-3 um", "0 um"]]}
+    - {id: side_pt, type: cutpoint, data: sol, points: [["0 um", "3 um"]]}
+    - {id: front_pt, type: cutpoint, data: sol, points: [["3 um", "0 um"]]}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: power, type: global, expr: "2*w.P_line_1", unit: MW/m, label: "power given out by the current, per metre of its length"}
+        - {id: e_back, type: point, data: back_pt, expr: w.Ez_abs, unit: MV/m, label: "field 3 um away on the side of low index"}
+        - {id: e_side, type: point, data: side_pt, expr: w.Ez_abs, unit: MV/m, label: "field 3 um away, across"}
+        - {id: e_front, type: point, data: front_pt, expr: w.Ez_abs, unit: MV/m, label: "field 3 um away on the side of high index"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: waves
+      type: plot2d
+      label: "Electric field, one moment"
+      data: whole
+      view: {hide: ["bnd:half.bottom", "bnd:w1.e0", "bnd:w1.e2", "bnd:w2.e2", "bnd:w3.e3", "bnd:w4.e3"]}
+      items:
+        - {id: waves_s, type: surface, expr: w.Ez_re, unit: MV/m, colormap: balance, range: {rule: manual, min: -200 MV/m, max: 200 MV/m}}
+    - id: size
+      type: plot2d
+      label: "Electric field, magnitude"
+      data: whole
+      view: {hide: ["bnd:half.bottom", "bnd:w1.e0", "bnd:w1.e2", "bnd:w2.e2", "bnd:w3.e3", "bnd:w4.e3"]}
+      items:
+        - {id: size_s, type: surface, expr: w.Ez_abs, unit: MV/m, range: {rule: manual, min: 0 MV/m, max: 400 MV/m}}
+    - id: index
+      type: plot2d
+      label: "Refractive index"
+      data: whole
+      view: {hide: ["bnd:half.bottom", "bnd:w1.e0", "bnd:w1.e2", "bnd:w2.e2", "bnd:w3.e3", "bnd:w4.e3"]}
+      items:
+        - {id: index_s, type: surface, expr: "sqrt(w.eps_r)", unit: "1"}
+    - id: line
+      type: plot1d
+      label: "Electric field on the line through the current, one moment"
+      items:
+        - {id: line_l, type: linegraph, data: line_x, x: x, expr: w.Ez_re, unit: MV/m, xunit: um}
+provenance:
+  values:
+    params.lam: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.b: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_i: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.R: {basis: user, date: 2026-12-28, note: "modelling choice: smaller than in the author's design, because the wave is only 0.1 um long on the side of high index"}
+    params.I0: {basis: user, date: 2026-12-28, note: "scale of the picture"}
+    params.t_a: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    params.ppw: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    params.a1: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    params.a2: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    materials.vacuum.override.n: {basis: user, date: 2026-12-28, note: "definition of the model"}
+    materials.medium_n.override.n: {basis: user, date: 2026-12-28, note: "replaced everywhere by the formula of the physics"}
+    physics.w.settings.graded.0.n: {basis: user, date: 2026-12-28, note: "formula of the author: 1/(sqrt(1 - b^2 sin^2) - b cos) of the angle"}
+assumptions:
+  - {text: "No real medium: an index that depends only on the direction seen from the current, without loss", paths: [physics.w.settings.graded]}
+  - {text: "The current does not move and the light has one frequency everywhere; a moving source would also shift the frequency", paths: [physics.w.bcs.wire]}
+  - {text: "The upper half is solved with half of the current; the field is the same above and below", paths: [physics.w.bcs.wire]}
+  - {text: "The field grows without limit at the current; the colours stop at a fixed value", paths: [results]}
+missing: []

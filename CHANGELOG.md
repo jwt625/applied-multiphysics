@@ -11,6 +11,11 @@ Seventeen new models: magnets and coils, two antenna and guide transitions, lith
 - The bender of lithium niobate on silicon now says that its silicon is a crystal with its cube axes along the beam; the numbers are unchanged.
 - New model: a transducer of six fingers on lithium niobate that feeds waves into a silicon plate, with its conductance from 1.5 to 2.2 GHz.
 - New physics: a free equation in the plane with complex coefficients, `-div(c grad u) + a u = E d u`, solved for its levels E.
+- New model: a light beam meets a black strip, and a bright line runs along the middle of its shadow.
+- New model: a line current in a medium whose refractive index depends on the direction, with waves squeezed on one side and stretched on the other.
+- New model: a sound source in air whose density and speed of sound fall with height, for five strengths of the gradient.
+- Lines that a plot hides are now also hidden in pictures of mirrored results.
+## 0.2.22 - 2026-12-28
 - New model: a cable between two very small capacitors, with its first four resonances and a peak only 73 Hz wide.
 - New model: two resonators joined by a capacitor, which ring at two frequencies instead of one.
 - New model: a tapered slot antenna on a circuit board, 2 to 6.5 GHz: reflection over frequency, the field in the plane of the copper at one moment of the period, and the gain over all directions.

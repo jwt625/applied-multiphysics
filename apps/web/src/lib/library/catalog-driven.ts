@@ -137,4 +137,14 @@ export const CATALOG_DRIVEN: CatalogEntry[] = [
 	{ id: 'silicon-beam-crystal-cell', title: 'Silicon photonic crystal beam for millimetre waves, one cell', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [],
 		ref: { status: 'not-run', note: 'no evaluation case; bands of an empty cell, a metal box, a filled guide and a stack of layers are checked against exact results in the solver tests (packages/physics/test/em3d-cell.test.ts)' },
 		tags: ['photonic crystal', 'band diagram', 'Bloch', 'light line', 'silicon', 'dielectric waveguide', 'millimetre wave', 'eigenmodes', 'symmetry', 'sweep', 'author model inputs'] },
+	// media that follow a formula, line current, incoming beam
+	{ id: 'light-behind-black-strip', title: 'Light behind a black strip', category: 'optics', physics: ['emw-2d'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'field at the far end against the diffraction integral of the beam with the strip cut out, within 2 % of the peak; four meshes; no evaluation case' },
+		tags: ['diffraction', 'Poisson spot', 'Arago', 'shadow', 'Gaussian beam', 'absorber', 'symmetry', '1500 nm', 'author model inputs'] },
+	{ id: 'line-current-index-by-angle', title: 'Waves of a line current, squeezed on one side', category: 'optics', physics: ['emw-2d'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'field and power against a second method, harmonics in the angle, within 0.4 %; four meshes, three sizes of the medium; no evaluation case' },
+		tags: ['line current', 'graded index', 'Doppler', 'moving source', 'PML', 'symmetry', 'author model inputs'] },
+	{ id: 'sound-source-in-graded-air', title: 'Sound source in air that gets lighter with height', category: 'acoustics', physics: ['acoustics'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'pressure against a second method, waves along x with an integration over the height, within 0.6 %; two meshes; no evaluation case' },
+		tags: ['pressure acoustics', 'refraction of sound', 'gradient', 'density', 'speed of sound', 'PML', 'symmetry', 'sweep', 'author model inputs'] },
 ];

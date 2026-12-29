@@ -1,0 +1,103 @@
+# A sheet of light 40 um wide meets a black strip 10 um high; full waves, field out of the plane, upper half solved.
+# Size and wavelength are the author's own design.
+# Mesh (own runs 2026-12-28): against cells of 0.28 um the field magnitude changes by at most 0.010 V/m on the cells of this file and by 0.006 V/m on cells of 0.32 um
+# (field in the focus 1 V/m). The open side on the right sends a little back: moved 12.3 um further out, the field changes by at most 0.008 V/m.
+# Check: the diffraction integral of the beam with the strip cut out gives the field at the far end within 0.02 V/m; its three usual forms differ among themselves by the same amount.
+schema: amp-spec/0
+id: light-behind-black-strip
+title: Light behind a black strip
+description: "A light beam 40 um wide meets a strip 10 um high that absorbs all light. The light that passes above and below bends into the shadow, and both parts meet in step on the middle line: a bright line runs along the middle of the shadow. It is the plane version of the bright spot behind a round disc."
+params:
+  lam: {value: 1.5, unit: um, description: "wavelength in vacuum"}
+  L: {value: 100, unit: um, description: "length and width of the plane"}
+  D: {value: 10, unit: um, description: "height of the strip"}
+  w0: {value: 20, unit: um, description: "waist of the beam: distance from its axis at which the field is 1/e"}
+  t_s: {value: 0.5, unit: um, description: "thickness of the strip"}
+  t_a: {value: 2, unit: um, description: "thickness of the absorbing layer"}
+  E0: {value: 1, unit: V/m, description: "field in the focus of the beam"}
+  h: {value: 0.4, unit: um, description: "cell size"}
+geometry:
+  dim: 2
+  features:
+    - {id: plane, type: rect, settings: {center: ["0 um", "(L/2 - t_a)/2"], size: ["L", "L/2 - t_a"]}}
+    - {id: layer, type: rect, settings: {center: ["0 um", "L/2 - t_a/2"], size: ["L", "t_a"]}}
+    - {id: strip, type: rect, settings: {center: ["-48 um", "0 um"], size: ["t_s", "D"]}}
+    - {id: air, type: difference, settings: {base: plane, tools: [strip]}}
+materials:
+  - {id: vacuum, override: {n: 1}, select: ["dom:air", "dom:layer"]}
+physics:
+  - id: w
+    type: emw-2d
+    select: ["dom:air", "dom:layer"]
+    settings: {polarization: TM}
+    bcs:
+      - {id: absorb, type: pml, select: ["dom:layer"]}
+      - {id: beam, type: scattering, select: ["bnd:plane.left"], settings: {incoming: {amplitude: E0, waist: w0, focus: ["0 um", "0 um"], direction: 0 deg}}}
+      - {id: open, type: scattering, select: ["bnd:plane.right"]}
+      - {id: black, type: scattering, select: ["bnd:strip.left", "bnd:strip.top", "bnd:strip.right"]}
+mesh:
+  size: {hmax: h, grading: 0.3}
+  refine:
+    - {select: ["bnd:strip.left", "bnd:strip.top", "bnd:strip.right"], h: h/3}
+studies:
+  - {id: s, type: frequency, physics: [w], settings: {wavelengths: ["lam"]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+    - {id: whole, type: mirror, label: "both halves", data: sol, planes: [{normal: [0, 1]}]}
+    - {id: end, type: cutline, label: "across the beam at the far end", data: whole, from: ["49.9 um", "-45 um"], to: ["49.9 um", "45 um"], n: 601}
+    - {id: axis, type: cutline, label: "middle line behind the strip", data: sol, from: ["-47.7 um", "0 um"], to: ["49.9 um", "0 um"], n: 801}
+    - {id: far_mid, type: cutpoint, data: sol, points: [["49.9 um", "0 um"]]}
+    - {id: far_low, type: cutpoint, data: sol, points: [["49.9 um", "5 um"]]}
+    - {id: far_side, type: cutpoint, data: sol, points: [["49.9 um", "11 um"]]}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: i_mid, type: point, data: far_mid, expr: "(w.Ez_abs/E0)^2", unit: "1", label: "intensity at the far end on the middle line, against the focus of the free beam"}
+        - {id: i_low, type: point, data: far_low, expr: "(w.Ez_abs/E0)^2", unit: "1", label: "the same behind the edge of the strip, 5 um from the middle"}
+        - {id: i_side, type: point, data: far_side, expr: "(w.Ez_abs/E0)^2", unit: "1", label: "the same beside the shadow, 11 um from the middle"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: intensity
+      type: plot2d
+      label: "Intensity against the focus of the free beam"
+      data: whole
+      view: {hide: ["bnd:plane.bottom"]}
+      items:
+        - {id: intensity_s, type: surface, expr: "(w.Ez_abs/E0)^2", unit: "1"}
+    - id: across
+      type: plot1d
+      label: "Intensity across the beam at the far end"
+      items:
+        - {id: across_l, type: linegraph, data: end, x: y, expr: "(w.Ez_abs/E0)^2", unit: "1", xunit: um}
+    - id: along
+      type: plot1d
+      label: "Intensity along the middle line behind the strip"
+      items:
+        - {id: along_l, type: linegraph, data: axis, x: x, expr: "(w.Ez_abs/E0)^2", unit: "1", xunit: um}
+    - id: waves
+      type: plot2d
+      label: "Electric field, one moment"
+      data: whole
+      view: {hide: ["bnd:plane.bottom"]}
+      items:
+        - {id: waves_s, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
+provenance:
+  values:
+    params.lam: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.L: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.D: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w0: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_s: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.E0: {basis: user, date: 2026-12-28, note: "scale of the picture"}
+    params.t_a: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    materials.vacuum.override.n: {basis: user, date: 2026-12-28, note: "air as vacuum"}
+assumptions:
+  - {text: "Everything is uniform along the direction out of the plane: a strip and a sheet of light, not a disc and a round beam", paths: [geometry]}
+  - {text: "The four sides of the strip let waves out and send nothing in, exact for waves that meet them straight on. A real black surface reflects a little", paths: [physics.w.bcs.black]}
+  - {text: "The upper half is solved; the field is the same above and below the middle line", paths: [geometry]}
+  - {text: "The focus of the beam lies in the middle of the plane, 48 um behind the strip", paths: [physics.w.bcs.beam]}
+missing: []

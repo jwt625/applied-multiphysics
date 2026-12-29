@@ -198,6 +198,9 @@ export const EXAMPLE_TYPES: Readonly<Record<string, readonly ExampleType[]>> = {
 	'fan-probe-guide-to-chip-line': ['solver'],
 	'transducer-into-silicon-plate': ['solver'],
 	'two-wired-ln-blocks': ['solver'],
+	'light-behind-black-strip': ['solver'],
+	'line-current-index-by-angle': ['solver'],
+	'sound-source-in-graded-air': ['solver'],
 };
 
 /** Models without a graded comparison, or with a further one that is only reported: said in the tooltip. `see`: the model
@@ -385,4 +388,7 @@ export const REFERENCES: Readonly<Record<string, string>> = {
 	'fan-probe-guide-to-chip-line': 'Another finite-element solver on the same problem: comparison not finished. Also, seven finer meshes agree within 0.15 dB',
 	'transducer-into-silicon-plate': 'Another finite-element solver on the same problem: comparison not finished. Also, with the materials of the comparison the finest two meshes agree within 0.3 % in conductance, and the power in the three plate waves adds up to the power taken in within 1e-4',
 	'two-wired-ln-blocks': 'Another finite-element solver on the same problem: comparison not finished. Also, three meshes agree within 0.7 % in the source current at 2 GHz, and two single blocks add up to the same current within 0.2 %',
+	'light-behind-black-strip': 'Another finite-element solver on the same problem: comparison not finished. Also, the field at the far end agrees with the diffraction integral of the beam with the strip cut out within 2 % of the peak',
+	'line-current-index-by-angle': 'Another finite-element solver on the same problem: comparison not finished. Also, a second method, harmonics in the angle, gives the same field within 0.4 % and the same power within 0.2 %',
+	'sound-source-in-graded-air': 'Another finite-element solver on the same problem: comparison not finished. Also, a second method, waves along the ground with an integration over the height, gives the same pressure within 0.6 %',
 };

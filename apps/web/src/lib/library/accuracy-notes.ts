@@ -45,4 +45,7 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'ln-ridges-across-gap': 'The comparison with another solver is not finished',
 	'two-wired-ln-blocks': 'The comparison with another solver is not finished',
 	'transducer-into-silicon-plate': 'The comparison with another solver is not finished',
+	'light-behind-black-strip': 'The comparison with another solver is not finished',
+	'line-current-index-by-angle': 'The comparison with another solver is not finished',
+	'sound-source-in-graded-air': 'The comparison with another solver is not finished',
 };
