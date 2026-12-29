@@ -33,6 +33,15 @@ const feq = (f) => f.op(0x61);
 const iand = (f) => f.op(0x71);
 const i32load = (f) => f.op(0x28, 2, 0);
 
+/** Both lanes = entry r of the column of L whose address lies below r on the stack; single: stored as f32. */
+function entry(f, single) {
+  shl(f, single ? 2 : 3);
+  f.add();
+  if (single) f.op(0x2a, 2, 0).op(0xbb); // f32.load, f64.promote_f32
+  else f.fload();
+  return f.vsplat();
+}
+
 function whileNot(f, exitCond, body) {
   f.block().loop();
   exitCond();
@@ -53,12 +62,13 @@ function pushRot(f, v) {
  * cfwd(pLr, pLi, pY, pSi, m, nc, fc): forward elimination of one supernode (pLr = &Lr[lo], pLi = &Li[lo], pY = &y[0]
  * interleaved, pSi = &Si[r0], fc = first column). Same order and skip as ldlt.mjs ComplexSupernodalLDLT.solve.
  */
-function buildFwd() {
+function buildFwd(single) {
+  const loadL = (f) => entry(f, single);
   const f = new Fn('cfwd', [I32, I32, I32, I32, I32, I32, I32]);
   const [pLr, pLi, pY, pSi, m, nc, fc] = [0, 1, 2, 3, 4, 5, 6];
   const mb = f.local(I32), c = f.local(I32), colR = f.local(I32), colI = f.local(I32), r = f.local(I32), a = f.local(I32);
   const ab = f.local(V128), rot = f.local(V128);
-  f.get(m); shl(f, 3); f.set(mb);
+  f.get(m); shl(f, single ? 2 : 3); f.set(mb);
   f.i32(0).set(c);
   f.get(pLr).set(colR);
   f.get(pLi).set(colI);
@@ -79,8 +89,8 @@ function buildFwd() {
       f.add().set(a);
       f.get(a);
       f.get(a).vload();
-      f.get(colR).get(r); shl(f, 3); f.add().fload().vsplat().get(ab).vmul();
-      f.get(colI).get(r); shl(f, 3); f.add().fload().vsplat().get(rot).vmul();
+      f.get(colR).get(r); loadL(f).get(ab).vmul();
+      f.get(colI).get(r); loadL(f).get(rot).vmul();
       f.vadd();
       vsub(f);
       f.vstore();
@@ -95,12 +105,13 @@ function buildFwd() {
 }
 
 /** cbwd(pLr, pLi, pY, pSi, m, nc, fc): backward substitution of one supernode (columns nc-1 .. 0). */
-function buildBwd() {
+function buildBwd(single) {
+  const loadL = (f) => entry(f, single);
   const f = new Fn('cbwd', [I32, I32, I32, I32, I32, I32, I32]);
   const [pLr, pLi, pY, pSi, m, nc, fc] = [0, 1, 2, 3, 4, 5, 6];
   const mb = f.local(I32), c = f.local(I32), colR = f.local(I32), colI = f.local(I32), r = f.local(I32), yc = f.local(I32);
   const acc = f.local(V128), v = f.local(V128);
-  f.get(m); shl(f, 3); f.set(mb);
+  f.get(m); shl(f, single ? 2 : 3); f.set(mb);
   f.get(nc).i32(1).sub().set(c);
   f.get(pLr).get(c).get(mb).mul().add().set(colR);
   f.get(pLi).get(c).get(mb).mul().add().set(colI);
@@ -112,8 +123,8 @@ function buildBwd() {
       f.get(pSi).get(r); shl(f, 2); f.add(); i32load(f); shl(f, 4);
       f.add().vload().set(v);
       f.get(acc);
-      f.get(colR).get(r); shl(f, 3); f.add().fload().vsplat().get(v).vmul();
-      f.get(colI).get(r); shl(f, 3); f.add().fload().vsplat();
+      f.get(colR).get(r); loadL(f).get(v).vmul();
+      f.get(colI).get(r); loadL(f);
       pushRot(f, v);
       f.vmul();
       f.vadd();
@@ -129,20 +140,20 @@ function buildBwd() {
   return f;
 }
 
-let bytes = null,
-  compiled = null,
-  supported = null;
-function moduleBytes() {
-  if (!bytes) bytes = buildModule([buildFwd(), buildBwd()]);
-  return bytes;
+const bytes = [null, null],
+  compiled = [null, null];
+let supported = null;
+function moduleBytes(single = false) {
+  return (bytes[+single] ??= buildModule([buildFwd(single), buildBwd(single)]));
 }
+const moduleOf = (single) => (compiled[+single] ??= new WebAssembly.Module(moduleBytes(single)));
 
 /** Whether this runtime compiles the complex solve module (WebAssembly fixed-width SIMD; CSP 'wasm-unsafe-eval'). */
 export function wasmComplexSolveSupported() {
   if (supported != null) return supported;
   try {
     supported = simdSupported() && WebAssembly.validate(moduleBytes());
-    if (supported) compiled = compiled ?? new WebAssembly.Module(moduleBytes());
+    if (supported) moduleOf(false);
   } catch {
     supported = false;
   }
@@ -170,26 +181,29 @@ export const CSOLVE_MAX_BYTES = 2 ** 31 - 2 ** 16;
 
 /**
  * Storage of a complex factor: Lr, Li (length nnzL each) and, when the WASM solve is selected and available, the
- * kernel state `ws` sharing their memory; else `ws` is null and Lr, Li are plain Float64Arrays.
+ * kernel state `ws` sharing their memory; else `ws` is null and Lr, Li are plain arrays. `single`: Lr, Li in single
+ * precision, half the memory; for a factor that only preconditions.
  */
-export function allocComplexFactorStorage(nnzL, n, siLen) {
-  const ws = DEFAULT_COMPLEX_SOLVE === 'wasm' && nnzL >= CSOLVE_MIN_NNZL ? complexMemory(nnzL, n, siLen) : null;
-  return ws ? { Lr: ws.Lr, Li: ws.Li, ws } : { Lr: new Float64Array(nnzL), Li: new Float64Array(nnzL), ws: null };
+export function allocComplexFactorStorage(nnzL, n, siLen, single = false) {
+  const ws = DEFAULT_COMPLEX_SOLVE === 'wasm' && nnzL >= CSOLVE_MIN_NNZL ? complexMemory(nnzL, n, siLen, single) : null, A = single ? Float32Array : Float64Array;
+  return ws ? { Lr: ws.Lr, Li: ws.Li, ws } : { Lr: new A(nnzL), Li: new A(nnzL), ws: null };
 }
 
-function complexMemory(nnzL, n, siLen) {
+function complexMemory(nnzL, n, siLen, single) {
   if (!wasmComplexSolveSupported()) return null;
-  // doubles: Lr | Li | y (2 n, 16-byte aligned) ; then int32 Si
-  const liOff = nnzL + 2,
-    yOff = (liOff + nnzL + 3) & ~1,
+  // in units of 8 bytes: Lr | Li | y (2 n doubles, 16-byte aligned) ; then int32 Si
+  const A = single ? Float32Array : Float64Array,
+    len = single ? Math.ceil(nnzL / 2) : nnzL,
+    liOff = len + 2,
+    yOff = (liOff + len + 3) & ~1,
     siByte = (yOff + 2 * n + 2) * 8;
   const need = siByte + 4 * siLen + 64;
   if (need > CSOLVE_MAX_BYTES) return null;
   try {
     const memory = new WebAssembly.Memory({ initial: Math.ceil(need / 65536) });
-    const ex = new WebAssembly.Instance(compiled, { env: { memory } }).exports;
+    const ex = new WebAssembly.Instance(moduleOf(single), { env: { memory } }).exports;
     const buf = memory.buffer;
-    return { memory, ex, H: new Float64Array(buf), I: new Int32Array(buf), Lr: new Float64Array(buf, 0, nnzL), Li: new Float64Array(buf, liOff * 8, nnzL), liOff, yOff, siOff: siByte / 4, siReady: false };
+    return { memory, ex, H: new Float64Array(buf), I: new Int32Array(buf), Lr: new A(buf, 0, nnzL), Li: new A(buf, liOff * 8, nnzL), liOff, yOff, siOff: siByte / 4, siReady: false };
   } catch {
     return null; // allocation refused: plain arrays, JS solve
   }
@@ -205,7 +219,7 @@ export function complexLdltSolveWasm(ws, sym, Dr, Di, br, bi) {
     ws.I.set(Si, ws.siOff);
     ws.siReady = true;
   }
-  const { H, ex, yOff, liOff, siOff } = ws;
+  const { H, ex, yOff, liOff, siOff } = ws, eB = ws.Lr.BYTES_PER_ELEMENT;
   const yB = yOff * 8,
     siB = siOff * 4,
     liB = liOff * 8;
@@ -215,7 +229,7 @@ export function complexLdltSolveWasm(ws, sym, Dr, Di, br, bi) {
   }
   for (let s = 0; s < nsuper; s++) {
     const f = superStart[s];
-    ex.cfwd(Lxp[s] * 8, liB + Lxp[s] * 8, yB, siB + Sp[s] * 4, Sp[s + 1] - Sp[s], superStart[s + 1] - f, f);
+    ex.cfwd(Lxp[s] * eB, liB + Lxp[s] * eB, yB, siB + Sp[s] * 4, Sp[s + 1] - Sp[s], superStart[s + 1] - f, f);
   }
   for (let j = 0; j < n; j++) {
     const ar = Dr[j], ai = Di[j], den = ar * ar + ai * ai, a = H[yOff + 2 * j], b = H[yOff + 2 * j + 1];
@@ -224,7 +238,7 @@ export function complexLdltSolveWasm(ws, sym, Dr, Di, br, bi) {
   }
   for (let s = nsuper - 1; s >= 0; s--) {
     const f = superStart[s];
-    ex.cbwd(Lxp[s] * 8, liB + Lxp[s] * 8, yB, siB + Sp[s] * 4, Sp[s + 1] - Sp[s], superStart[s + 1] - f, f);
+    ex.cbwd(Lxp[s] * eB, liB + Lxp[s] * eB, yB, siB + Sp[s] * 4, Sp[s + 1] - Sp[s], superStart[s + 1] - f, f);
   }
   const re = new Float64Array(n), im = new Float64Array(n);
   for (let i = 0; i < n; i++) {

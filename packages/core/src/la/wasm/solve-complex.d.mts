@@ -19,11 +19,11 @@ export interface ComplexSolveState {
   ex: Record<string, (...a: number[]) => void>;
   H: Float64Array;
   I: Int32Array;
-  Lr: Float64Array;
-  Li: Float64Array;
+  Lr: Float64Array | Float32Array;
+  Li: Float64Array | Float32Array;
   liOff: number; yOff: number; siOff: number;
   siReady: boolean;
 }
-export function allocComplexFactorStorage(nnzL: number, n: number, siLen: number): { Lr: Float64Array; Li: Float64Array; ws: ComplexSolveState | null };
+export function allocComplexFactorStorage(nnzL: number, n: number, siLen: number, single?: boolean): { Lr: Float64Array | Float32Array; Li: Float64Array | Float32Array; ws: ComplexSolveState | null };
 export function useWasmComplexSolve(ws: ComplexSolveState | null | undefined): boolean;
 export function complexLdltSolveWasm(ws: ComplexSolveState, sym: SymbolicAnalysis, Dr: Float64Array, Di: Float64Array, br: ArrayLike<number>, bi: ArrayLike<number>): { re: Float64Array; im: Float64Array };

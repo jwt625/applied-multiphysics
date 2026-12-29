@@ -112,3 +112,21 @@ test('complex solve: js at solve time on WASM storage, and the small-factor fall
 test('complex solve: unknown kind rejected', () => {
   assert.throws(() => setDefaultComplexSolve('gpu'), /unknown complex solve/);
 });
+
+test('complex solve with L in single precision: half the memory, WASM bitwise identical to JS, close to the double one', { skip }, () => {
+  const g = grid(12, { zeroEvery: 5 }), sym = analyze(g.pat), { br, bi } = rhs(g.n, { zeros: 3 }), x = [];
+  for (const [kind, single] of [['js', true], ['wasm', true], ['wasm', false]]) {
+    const prev = DEFAULT_COMPLEX_SOLVE;
+    let F;
+    try { setDefaultComplexSolve(kind); F = new BlockedComplexLDLT(sym, { single }); } finally { setDefaultComplexSolve(prev); }
+    F.factor(g.re, g.im);
+    assert.equal(!!F._cws, kind === 'wasm');
+    assert.equal(F.Lr.BYTES_PER_ELEMENT, single ? 4 : 8);
+    x.push(F.solve(br, bi));
+  }
+  assert.ok(same(x[0].re, x[1].re) && same(x[0].im, x[1].im));
+  let d = 0, s = 0;
+  for (let i = 0; i < g.n; i++) { d += (x[1].re[i] - x[2].re[i]) ** 2 + (x[1].im[i] - x[2].im[i]) ** 2; s += x[2].re[i] ** 2 + x[2].im[i] ** 2; }
+  const e = Math.sqrt(d / s);
+  assert.ok(e > 0 && e < 1e-6, `relative difference ${e}`);
+});

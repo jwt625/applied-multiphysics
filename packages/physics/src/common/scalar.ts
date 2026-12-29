@@ -208,7 +208,7 @@ export function matVec(p: Csr, val: Float64Array, x: Float64Array, out: Float64A
 }
 
 /** Restrict a CSR matrix to the rows/columns with free[i] = 1. */
-export function restrict(p: Csr, val: Float64Array, free: Uint8Array): { pat: Csr; val: Float64Array; map: Int32Array; inv: Int32Array; src: Int32Array } {
+export function restrict(p: Csr, val: Float64Array | null, free: Uint8Array): { pat: Csr; val: Float64Array; map: Int32Array; inv: Int32Array; src: Int32Array } {
   const n = p.n, map = new Int32Array(n).fill(-1);
   let nf = 0;
   for (let i = 0; i < n; i++) if (free[i]) map[i] = nf++;
@@ -227,7 +227,7 @@ export function restrict(p: Csr, val: Float64Array, free: Uint8Array): { pat: Cs
     if (map[i]! < 0) continue;
     for (let q = p.rowptr[i]!; q < p.rowptr[i + 1]!; q++) {
       const c = map[p.colidx[q]!]!;
-      if (c >= 0) { colidx[z] = c; v[z] = val[q]!; src[z] = q; z++; }
+      if (c >= 0) { colidx[z] = c; if (val) v[z] = val[q]!; src[z] = q; z++; }
     }
   }
   return { pat: { n: nf, rowptr, colidx, nnz }, val: v, map, inv, src };

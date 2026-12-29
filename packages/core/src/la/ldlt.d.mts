@@ -60,8 +60,16 @@ export class SupernodalLDLT {
 /** Doubles the stack of update matrices holds at most during a multifrontal factorisation. */
 export function updateStackSize(sym: unknown): number;
 
+export interface ComplexFactorOptions {
+  /** keep L in single precision, half the memory, for a factor that only preconditions */
+  single?: boolean;
+  /** keep the stack of update matrices for the next factorisation; `idle` lends it out until then */
+  keepWork?: boolean;
+}
 export class ComplexSupernodalLDLT {
-  constructor(sym: SymbolicAnalysis);
+  /** arrays that only `factor` uses: free for other use until the next factorisation, which overwrites them */
+  idle(): Float64Array[];
+  constructor(sym: SymbolicAnalysis, options?: ComplexFactorOptions);
   sym: SymbolicAnalysis;
   nPerturbed: number;
   factor(re: Float64Array, im: Float64Array, options?: PivotOptions): LdltFactorResult;

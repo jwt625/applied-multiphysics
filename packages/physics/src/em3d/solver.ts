@@ -88,7 +88,7 @@ export class DrivenSolver {
     }
     const full = buildElementPattern(nDof, tetDofs, ndt) as Csr;
     this.slots = elementSlots(full, tetDofs, ndt) as Int32Array;
-    const R = restrict(full, new Float64Array(full.nnz), free);
+    const R = restrict(full, null, free);
     this.pat = R.pat; this.inv = R.inv; this.map = R.map;
     // slot of the full pattern -> slot of the free one
     const to = new Int32Array(full.nnz).fill(-1), slots = this.slots;
@@ -131,7 +131,7 @@ export class DrivenSolver {
     tell?.(iterative ? Object.assign(Object.create(this.sym) as typeof this.sym, { solver: `the iterative solver with ${n} unknowns (direct factor of its coarse part with ${this.sym.n})` }) : this.sym);
     this.iterative = iterative;
     if (bytes > DRIVEN_LIMITS.factorBytes) throw new Error(`emw: this mesh has ${n} unknowns and its direct factor needs ${(bytes / 1e9).toFixed(1)} GB, above the limit of ${(DRIVEN_LIMITS.factorBytes / 1e9).toFixed(1)} GB. Use larger cells (order 2 needs about 3 to 4 per wavelength), a smaller domain or symmetry planes`);
-    this.re = new Float64Array(R.pat.nnz); this.im = new Float64Array(R.pat.nnz);
+    this.re = R.val; this.im = new Float64Array(R.pat.nnz);
     if (!iterative) this.fac = makeFactor('wasm', this.sym);
   }
 
@@ -243,7 +243,9 @@ export class DrivenSolver {
       V.forEach((v, m) => { let c: Cx = [0, 0]; for (let l = 0; l < V.length; l++) { const z = cmul(K[m]![l]!, p[l]!); c = [c[0] + z[0], c[1] + z[1]]; } if (c[0] === 0 && c[1] === 0) return; for (const q of sparse[m]!) { yr[q]! += c[0] * v.re[q]! - c[1] * v.im[q]!; yi[q]! += c[0] * v.im[q]! + c[1] * v.re[q]!; } });
     };
     const tr = track('linear', 'GMRES', RESIDUAL)?.begin(1e-6);
-    const r = gmres(op, (br, bi, zr, zi) => two.apply(br, bi, zr, zi), b.re, b.im, { rtol: 1e-6, maxIter: 400, restart: 50, onIter: tr ? (_, e) => tr.push(e) : null });
+    // its vectors take the place of the fronts, which lie idle between two factorisations
+    const restart = 50, room = two.spare(restart + 1), work = room.Vr.length ? { n: b.re.length, m: restart, ...room } : null;
+    const r = gmres(op, (br, bi, zr, zi) => two.apply(br, bi, zr, zi), b.re, b.im, { rtol: 1e-6, maxIter: 400, restart, work, onIter: tr ? (_, e) => tr.push(e) : null });
     tr?.end(r.converged);
     this.iterations = Math.max(this.iterations, r.iterations); this.residual = Math.max(this.residual, r.relres);
     if (!r.converged) throw new Error(`emw: the iterative solver stopped at a relative residual of ${r.relres.toExponential(1)} after ${r.iterations} steps. ${this.coarse ? `The cells are too large for the wave: ${this.coarse}. Use smaller ones there` : `Very flat or thin cells are the usual reason (the flattest is ${this.flattest().toPrecision(1)} times as high as wide)`}, or set solver: direct if the memory allows`);

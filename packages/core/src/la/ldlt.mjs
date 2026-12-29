@@ -656,11 +656,17 @@ export function updateStackSize(sym) {
 
 /** Complex-symmetric multifrontal LDL^T (A = A^T, complex, no conjugation) on a sparse.mjs `analyze` structure. */
 export class ComplexSupernodalLDLT {
-  constructor(sym) {
+  /**
+   * single: L kept in single precision (half the memory), for a factor that only preconditions; it is computed in double.
+   * keepWork: the stack of update matrices stays for the next factorisation; until then `idle()` lends it out.
+   */
+  constructor(sym, { single = false, keepWork = false } = {}) {
     this.sym = sym;
+    this._keepWork = keepWork;
+    this._stack = null;
     const nL = sym.Lxp[sym.nsuper];
     // Lr / Li in WebAssembly memory when the WASM complex solve is selected and available (else plain arrays)
-    const st = allocComplexFactorStorage(nL, sym.n, sym.Si.length);
+    const st = allocComplexFactorStorage(nL, sym.n, sym.Si.length, single);
     this.Lr = st.Lr;
     this.Li = st.Li;
     this._cws = st.ws;
@@ -673,11 +679,23 @@ export class ComplexSupernodalLDLT {
     this.nPerturbed = 0;
   }
 
+  _updateStack() {
+    if (this._stack) return this._stack;
+    const size = updateStackSize(this.sym), s = [new Float64Array(size), new Float64Array(size)];
+    if (this._keepWork) this._stack = s;
+    return s;
+  }
+
+  /** Arrays that only `factor` uses: free for other use until the next factorisation, which overwrites them. */
+  idle() {
+    return [this.Fr, this.Fi, ...(this._stack ?? [])];
+  }
+
   factor(re, im, { pivotTol = 1e-13 } = {}) {
     const t0 = performance.now();
     const { nsuper, superStart, Sp, Si, Lxp, lowerP, lowerI, lowerSrc, childHead, childNext } = this.sym;
     const { Lr, Li, Dr, Di, Fr, Fi, rel, stackDim } = this;
-    const size = updateStackSize(this.sym), sr = new Float64Array(size), si = new Float64Array(size);
+    const [sr, si] = this._updateStack();
     const tau = pivotTol * diagScale(this.sym, (p) => Math.hypot(re[p], im[p]));
     let nPert = 0, top = 0;
     const stackPos = [];
