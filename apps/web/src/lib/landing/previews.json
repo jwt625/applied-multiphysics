@@ -3334,6 +3334,21 @@
    "solveMs": 3559,
    "plot": "u_mode"
   },
+  "tapered-slot-antenna": {
+   "hash": "a130ec8d65dabc1c0e46791997ed85d41be26d2cd14522985d9b1ba0e4af43f6",
+   "materials": "2e6949dd274822671c0130493122da2b66c9012c293d59fc9e3ffaba8ba97b2e",
+   "engine": "bf13bc31fb98",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "tapered-slot-antenna-geom.webp",
+    "mesh": "tapered-slot-antenna-mesh.webp",
+    "result": "tapered-slot-antenna-result.webp"
+   },
+   "status": "solved",
+   "cells": 29400,
+   "solveMs": 20234,
+   "plot": "field"
+  },
   "tethered-ln-plate-heat": {
    "hash": "5c28da6115d00c1700f00d973c01b9aa5113ccb0e207c6df330736567858690b",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
