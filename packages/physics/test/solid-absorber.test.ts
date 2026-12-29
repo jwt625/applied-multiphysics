@@ -128,3 +128,17 @@ test('model files: modes with a damped density at a wavevector, alone and with a
   assert.match(why(spec({ bcs: pml, study: { settings: { nModes: 3 } } })), /needs the frequency to search near/);
   await assert.rejects(run(spec({ strength: '(y + 1[um]) / 5[um]' })), /below 0 would feed the waves/);
 });
+
+test('a cell stacked along x or y repeats as the same cell stacked along z: same modes at a wavevector, over the caps and over the walls', async () => {
+  const cell = (axis: 'x' | 'y' | 'z'): Spec => ({
+    schema: 'amp-spec/0', id: 'turned', title: 'Cell', geometry: { dim: 3, features: [{ id: 'q', type: 'rect', settings: { size: ['0.4[um]', '0.3[um]'], center: ['0[um]', '0[um]'] } }, { id: 'c', type: 'rect', settings: { size: ['0.2[um]', '0.1[um]'], center: ['0.02[um]', '0.01[um]'] } }, { id: 'rest', type: 'difference', settings: { base: 'q', tools: ['c'], keepTools: true } },
+      { id: 's', type: 'extrude', settings: { ...(axis === 'z' ? {} : { axis }), layers: [{ id: 'l1', thickness: '0.1[um]', sketch: ['rest', 'c'], nz: 1 }, { id: 'l2', thickness: '0.1[um]', sketch: ['rest'], nz: 1 }] } }] },
+    materials: [{ id: 'a', select: ['dom:s'], override: { E: '100[GPa]', nu: 0.25, rho: '5000[kg/m^3]' } }],
+    physics: [{ id: 'solid', type: 'elastic', select: ['dom:s'], settings: { model: '3d' }, bcs: [{ id: 'caps', type: 'periodic', select: ['bnd:s.bottom', 'bnd:s.top'], settings: { k: 0.2 } }, { id: 'walls', type: 'periodic', select: ['bnd:q.left', 'bnd:q.right'], settings: { k: 0.3 } }] }],
+    mesh: { size: { hmax: '0.12[um]' } }, studies: [{ id: 'std', type: 'eigen', physics: ['solid'], settings: { nModes: 4 } }],
+  }) as unknown as Spec;
+  const f = async (axis: 'x' | 'y' | 'z'): Promise<number[]> => Array.from((await runStudy(await prepareRun(cell(axis), { physicsId: 'solid', studyId: 'std' }))).steps!.values);
+  const z = await f('z');
+  assert.ok(z[0]! > 1e8 && z[3]! > z[0]!);
+  for (const axis of ['x', 'y'] as const) (await f(axis)).forEach((v, i) => assert.ok(Math.abs(v / z[i]! - 1) < 1e-8, `${axis} ${i}: ${v} ${z[i]}`));
+});

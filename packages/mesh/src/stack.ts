@@ -271,7 +271,6 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   const warp = st.maps?.length ? new Warp(st, st.maps) : null;
   if (warp && moved) throw new Error(`mesh: stack ${st.id}: level maps and sloped walls cannot be combined`);
   if (warp && o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a level map (extrude map) and periodic sides cannot be combined`);
-  if (st.axis && o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a stack along ${st.axis} and periodic sides cannot be combined; stack along z`);
   warp?.checkKinks(X2, tri, (t, k) => st.dom3[TD[t]! * nL + k]! >= 0);
   const layerOf = (p: number): number => { let k = nL - 1; while (k > 0 && layerStart[k]! > p) k--; return k; };
   const gx = (g: number) => X2[2 * (g % N)]! + (shift?.[Math.floor(g / N)]?.[2 * (g % N)] ?? 0), gy = (g: number) => X2[2 * (g % N) + 1]! + (shift?.[Math.floor(g / N)]?.[2 * (g % N) + 1] ?? 0), gz = (g: number) => zs[Math.floor(g / N)]!;
