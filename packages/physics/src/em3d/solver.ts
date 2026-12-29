@@ -15,7 +15,7 @@ import { tetMatricesP } from '@amp/core/fem/hcurl';
 import { buildSpace } from '@amp/core/fem/space';
 import { restrict, type Csr } from '../common/scalar.ts';
 import { RESIDUAL, track } from '../common/convergence.ts';
-import { tetGrads } from './index.ts';
+import { FLAT, flatness, tetGrads } from './index.ts';
 import { toHcurlMesh, type HcurlMesh } from './base.ts';
 import { cellDissection } from './order.ts';
 import { TwoLevel, multiply } from './twolevel.ts';
@@ -25,8 +25,6 @@ import { CellEval, Faces, cmul, tensorMatrices, type Cx, type Tensor } from './e
 const DIRECT_MAX_UNKNOWNS = 150000;
 /** Largest direct factor taken without being asked for, bytes; above it the iterative solver needs less memory and is no slower (dipole antenna and guide transition, 40 000 to 60 000 unknowns, 2026-12-27). */
 const DIRECT_MAX_BYTES = 0.75 * 2 ** 30;
-/** Cells flatter than this go into the direct block of the iterative solver: the sweeps do not reduce the error in them (microstrip on a thin board, 143 730 unknowns: no convergence in 400 steps without this, 69 steps with it). */
-const FLAT = 0.1;
 /** Relative residual of the direct path: told above the first, refused above the second. */
 export const DIRECT_WARN = 1e-6;
 export const DIRECT_REFUSE = 1e-3;
@@ -114,7 +112,7 @@ export class DrivenSolver {
       if (order !== 2) throw new Error('emw: the iterative solver needs elements of order 2');
       const nE = hm.nEdges, nV = hm.nNodes, direct = new Uint8Array(n);
       for (let e = 0; e < nE; e++) if (R.map[e]! >= 0) direct[R.map[e]!] = 1;
-      for (const t of cells) if (layer?.[t] || this.flatness(t) < FLAT) for (let i = 0; i < ndt; i++) if (dofs[ndt * t + i]! >= 0) direct[dofs[ndt * t + i]!] = 1;
+      for (const t of cells) if (layer?.[t] || flatness(mesh.nodes, hm.tets, t) < FLAT) for (let i = 0; i < ndt; i++) if (dofs[ndt * t + i]! >= 0) direct[dofs[ndt * t + i]!] = 1;
       const coarse: number[] = [], at = new Int32Array(n).fill(-1); direct.forEach((v, i) => { if (v) { at[i] = coarse.length; coarse.push(i); } });
       const cd = dofs.map((d, i) => (mask[Math.floor(i / ndt)] && d >= 0 ? at[d]! : -1));
       // scalar functions: vertices off the conductors, one bubble per free edge; edge function a-b = grad with -1 at a, +1 at b
@@ -223,17 +221,9 @@ export class DrivenSolver {
     if (!(rel < DIRECT_REFUSE)) throw new Error(`emw: the direct solver left a relative residual of ${rel.toExponential(1)}: the equations are nearly singular (a resonance without loss at this frequency, or cells far smaller than the wavelength). Change the frequency slightly, or add the loss of the walls`);
   }
 
-  /** Smallest height of a cell over its longest edge (0.82 for a regular tetrahedron). */
-  private flatness(t: number): number {
-    const P = new Float64Array(12), g = new Float64Array(12); let h = 0, m = 0;
-    for (let i = 0; i < 4; i++) for (let d = 0; d < 3; d++) P[3 * i + d] = this.mesh.nodes[3 * this.hm.tets[4 * t + i]! + d]!;
-    tetGrads(P, g);
-    for (let i = 0; i < 4; i++) { m = Math.max(m, Math.hypot(g[3 * i]!, g[3 * i + 1]!, g[3 * i + 2]!)); for (let j = 0; j < i; j++) h = Math.max(h, Math.hypot(P[3 * i]! - P[3 * j]!, P[3 * i + 1]! - P[3 * j + 1]!, P[3 * i + 2]! - P[3 * j + 2]!)); }
-    return 1 / (m * h);
-  }
   /** Where the cells are too large for the wave (set by the driven solve), for the message of a failed iteration. */
   coarse = '';
-  private flattest(): number { let m = 1; for (let t = 0; t < this.hm.nTets; t++) if (this.mask[t]) m = Math.min(m, this.flatness(t)); return m; }
+  private flattest(): number { let m = 1; for (let t = 0; t < this.hm.nTets; t++) if (this.mask[t]) m = Math.min(m, flatness(this.mesh.nodes, this.hm.tets, t)); return m; }
   /** Iterative solution of (A0 + V K V^T) x = b. */
   iterate(b: CVec, V: readonly CVec[], K: readonly Cx[][]): CVec {
     const two = this.two!, sparse = V.map((v) => { const at: number[] = []; for (let i = 0; i < v.re.length; i++) if (v.re[i] !== 0 || v.im[i] !== 0) at.push(i); return at; });

@@ -13,7 +13,7 @@
 
 import type { Mesh, PhysicsModule, RunContext, Solution, FieldData } from '@amp/spec/types';
 import { buildElementPattern, elementSlots, SparseCholesky, analyze } from '@amp/core/la/sparse';
-import { buildAMSReal, buildPMGReal, leadingBlock, pcgCsr } from '@amp/core/la/ams-real';
+import { buildAMSReal, buildPMGReal, leadingBlock, pcgCsr, principalBlock } from '@amp/core/la/ams-real';
 import { csrMatMat, csrTranspose } from '@amp/core/la/amg';
 import { ndBasis, evalVector, tetMatricesP } from '@amp/core/fem/hcurl';
 import { buildSpace } from '@amp/core/fem/space';
@@ -82,6 +82,19 @@ export function tetGrads(P: Float64Array, g: Float64Array): number {
   }
   return Math.abs(det) / 6;
 }
+/** Smallest height of a cell over its longest edge (0.82 for a regular tetrahedron). */
+export function flatness(nodes: ArrayLike<number>, tets: Int32Array, t: number): number {
+  const P = new Float64Array(12), g = new Float64Array(12); let h = 0, m = 0;
+  for (let i = 0; i < 4; i++) for (let d = 0; d < 3; d++) P[3 * i + d] = nodes[3 * tets[4 * t + i]! + d]!;
+  tetGrads(P, g);
+  for (let i = 0; i < 4; i++) { m = Math.max(m, Math.hypot(g[3 * i]!, g[3 * i + 1]!, g[3 * i + 2]!)); for (let j = 0; j < i; j++) h = Math.max(h, Math.hypot(P[3 * i]! - P[3 * j]!, P[3 * i + 1]! - P[3 * j + 1]!, P[3 * i + 2]! - P[3 * j + 2]!)); }
+  return 1 / (m * h);
+}
+/**
+ * Cells flatter than this go into the block that the iterative solvers solve directly: the sweeps do not reduce the error in them. Driven: microstrip on a thin
+ * board, 143 730 unknowns, no convergence in 400 steps without this, 69 steps with it. Modes: a box with a layer of cells 100 times flatter than the others, 133 to 169 steps without, 21 to 22 with it (2026-12-28).
+ */
+export const FLAT = 0.1;
 
 // ---------------------------------------------------------------------------------------------- problem / solve
 
@@ -457,7 +470,7 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   const sigma = useAms ? sigmaBelow : sigmaShift;
   const amsRtol = p.solverRtol ?? EM3D_AMS_RTOL;
   if (!(amsRtol > 0 && amsRtol < 1)) throw new Error(`em3d: solverRtol ${amsRtol}: expected 0 < rtol < 1`);
-  const amsStats = { setupMs: 0, solves: 0, itMin: Infinity, itMax: 0, itSum: 0, relresMax: 0, nCoarse: 0, nAux: 0 };
+  const amsStats = { setupMs: 0, solves: 0, itMin: Infinity, itMax: 0, itSum: 0, relresMax: 0, nCoarse: 0, nAux: 0, nFlat: 0 };
   const linearSolver = useAms ? (values: () => Float64Array) => {
     const t0 = performance.now(), A = values();
     // free Whitney DOFs are the leading free DOFs (R numbers free DOFs by increasing DOF id, Whitney ids < nE)
@@ -468,14 +481,28 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
     let nV = 0;
     for (let v = 0; v < hm.nNodes; v++) if (h1Node[v]! >= 0) nV++;
     const G1 = { n: nc, m: nV, rowptr: gRow.slice(0, nc + 1), colidx: G.colidx.slice(0, gRow[nc]!), val: G.val.slice(0, gRow[nc]!) };
-    let pre: { apply: (b: Float64Array, x: Float64Array) => void };
+    let pre: { apply: (b: Float64Array, x: Float64Array) => void } | undefined;
     if (order === 1) pre = buildAMSReal({ pat: R.pat, val: A, G: G1, Pis });
     else {
-      const C = leadingBlock(R.pat, A, nc);
-      const coarse = buildAMSReal({ pat: C.pat, val: C.val, G: G1, Pis });
-      pre = buildPMGReal({ pat: R.pat, val: A, nc, Gf: G, coarse });
+      // flat cells: their unknowns and those of order 1 are solved directly, when that factor is small enough
+      const direct = new Uint8Array(nf).fill(1, 0, nc), free = new Int32Array(nDof).fill(-1);
+      R.inv.forEach((d, i) => { free[d] = i; });
+      for (let t = 0; t < nT; t++) if (flatness(hm.nodes, hm.tets, t) < FLAT) { amsStats.nFlat++; for (let i = 0; i < ndt; i++) { const k = free[space.tetDofs[ndt * t + i]!]!; if (k >= 0) direct[k] = 1; } }
+      if (amsStats.nFlat) {
+        const at = Int32Array.from(direct.keys()).filter((i) => direct[i]), B = principalBlock(R.pat, A, at), bs = analyze(B.pat);
+        if (8 * bs.nnzLStored <= EM3D_DIRECT_MAX_BYTES) {
+          const block = new SparseCholesky(B.pat, null, { sym: bs });
+          if (block.factor(B.val)) { pre = buildPMGReal({ pat: R.pat, val: A, nc: at.length, at, Gf: G, coarse: { apply: (b, x) => { block.solve(b, x); } } }); amsStats.nCoarse = at.length; }
+        }
+      }
+      if (!pre) {
+        const C = leadingBlock(R.pat, A, nc);
+        const coarse = buildAMSReal({ pat: C.pat, val: C.val, G: G1, Pis });
+        pre = buildPMGReal({ pat: R.pat, val: A, nc, Gf: G, coarse });
+      }
     }
-    amsStats.setupMs = performance.now() - t0; amsStats.nCoarse = nc; amsStats.nAux = nH;
+    const { apply } = pre;
+    amsStats.setupMs = performance.now() - t0; amsStats.nCoarse ||= nc; amsStats.nAux = nH;
     return {
       label: `AMS-PCG (rtol ${amsRtol})`,
       solveMany: (b: Float64Array, m: number) => {
@@ -484,7 +511,7 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
           checkAbort(p.signal);
           const x = out.subarray(c * nf, (c + 1) * nf);
           const tr = track('linear', 'Conjugate gradients in the search for modes', RESIDUAL)?.begin(amsRtol);
-          const r = pcgCsr(R.pat, A, pre.apply, b.subarray(c * nf, (c + 1) * nf), x, { rtol: amsRtol, maxIter: 2000, onIter: tr ? (_, e) => tr.push(e) : null });
+          const r = pcgCsr(R.pat, A, apply, b.subarray(c * nf, (c + 1) * nf), x, { rtol: amsRtol, maxIter: 2000, onIter: tr ? (_, e) => tr.push(e) : null });
           tr?.end(r.converged);
           if (!r.converged) throw new Error(`em3d ams: PCG did not converge (relative residual ${r.relres.toExponential(2)} after ${r.iterations} iterations)`);
           amsStats.solves++; amsStats.itSum += r.iterations; amsStats.itMin = Math.min(amsStats.itMin, r.iterations); amsStats.itMax = Math.max(amsStats.itMax, r.iterations);
