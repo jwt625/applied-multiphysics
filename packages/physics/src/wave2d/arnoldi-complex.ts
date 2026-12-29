@@ -82,6 +82,23 @@ export function complexShiftInvert(p: Pencil, o: CArnoldiOptions): CArnoldiResul
     if (z) for (let i = 0; i < n; i++) if (z[i]) { y.re[i] = 0; y.im[i] = 0; }
     return (fr.nPerturbed > 0 ? fac.solveRefined(pat, Ar, Ai, y.re, y.im, { maxSteps: 3, tol: 1e-13 }) : fac.solve(y.re, y.im)) as CVec;
   };
+  const { X, approx, converged, worst, basis } = searchNear(n, op, o, b, tol);
+  // clusters of equal eigenvalues
+  const used = new Set<number>(), pairs: CEigenPair[] = [];
+  for (let i = 0; i < X.length; i++) {
+    if (used.has(i)) continue;
+    const cl = [i];
+    for (let j = i + 1; j < X.length; j++) if (!used.has(j) && cabs([approx[j]![0] - approx[i]![0], approx[j]![1] - approx[i]![1]]) < 1e-5 * cabs(approx[i]!)) cl.push(j);
+    cl.forEach((j) => used.add(j));
+    pairs.push(...cluster(p, cl.map((j) => X[j]!)));
+  }
+  const d = (z: Cx) => Math.hypot(z[0] - o.sigma, z[1]);
+  pairs.sort((x, y) => d(x.lambda) - d(y.lambda));
+  return { ...FRESH, pairs, converged, worst, basis, nPerturbed: fr.nPerturbed };
+}
+
+/** Block Arnoldi on op = (K - sigma M)^-1 M: the nWant values nearest sigma and their vectors after one more application, scaled to length 1. */
+export function searchNear(n: number, op: (x: CVec) => CVec, o: CArnoldiOptions, b = o.block ?? 2, tol = o.tol ?? 1e-9): { X: CVec[]; approx: Cx[]; converged: boolean; worst: number; basis: number } {
   let s = (o.seed ?? 20261226) >>> 0;
   const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296 - 0.5; };
   const random = (): CVec => ({ re: Float64Array.from({ length: n }, rnd), im: Float64Array.from({ length: n }, rnd) });
@@ -140,18 +157,7 @@ export function complexShiftInvert(p: Pencil, o: CArnoldiOptions): CArnoldiResul
   V.length = 0;
   X = X.map((x) => { const y = op(x); cscaleVec(y, [1 / normOf(y), 0]); return y; });
   const approx = ord.map((k) => { const t = cdiv([1, 0], mu[k]!); return [t[0] + o.sigma, t[1]] as Cx; });
-  // clusters of equal eigenvalues
-  const used = new Set<number>(), pairs: CEigenPair[] = [];
-  for (let i = 0; i < X.length; i++) {
-    if (used.has(i)) continue;
-    const cl = [i];
-    for (let j = i + 1; j < X.length; j++) if (!used.has(j) && cabs([approx[j]![0] - approx[i]![0], approx[j]![1] - approx[i]![1]]) < 1e-5 * cabs(approx[i]!)) cl.push(j);
-    cl.forEach((j) => used.add(j));
-    pairs.push(...cluster(p, cl.map((j) => X[j]!)));
-  }
-  const d = (z: Cx) => Math.hypot(z[0] - o.sigma, z[1]);
-  pairs.sort((x, y) => d(x.lambda) - d(y.lambda));
-  return { ...FRESH, pairs, converged, worst, basis: m, nPerturbed: fr.nPerturbed };
+  return { ...FRESH, X, approx, converged, worst, basis: m };
 }
 
 /** Rayleigh-Ritz of one cluster in the unconjugated product: x^T M x = 1, x_i^T M x_j = 0. */

@@ -9,7 +9,7 @@
 // terminal voltages in a dense system of the size of the number of terminals, and the fields are the sum with these
 // voltages. The elements never enter the matrix of the body; the eigen study takes them into its matrix instead, so the
 // two are independent of each other. Without losses the matrix is real (LDL^T), and Y is imaginary exactly.
-// Periodic sides (periodic.ts), absorbing layers (layer.ts) and stresses (stress.ts) are optional. With a wavevector the
+// Periodic sides (periodic.ts), absorbing layers (layer.ts), a damped density (damped.ts; its power counts in P_loss) and stresses (stress.ts) are optional. With a wavevector the
 // matrix is neither symmetric nor Hermitian: complex LU of the periodic 2D waves. A solid without potential is the same
 // problem without dielectric cells. A fluid around the body adds its pressure to the same matrix (fluid.ts).
 
@@ -197,14 +197,14 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       }
     });
     let power = 0;   // into the body, per metre in 2D
-    if (parts) {
+    if (parts || p.damped) {
       // time-averaged power: into the body, from sources and forces; into each layer; the losses of the materials. x^H A x
       /** 0.5 w Im(x^H A x) over the rows of a pattern; `of`: unknown of a row */
       const at = (P: Csr, re: Float64Array, im: Float64Array, of?: Int32Array): number => { let t = 0; for (let r = 0; r < P.n; r++) { const i = of ? of[r]! : r; let a = 0, b = 0; for (let z = P.rowptr[r]!; z < P.rowptr[r + 1]!; z++) { const c = P.colidx[z]!, j = of ? of[c]! : c, u = re[z]!, v = im[z]!; a += u * x[j]! - v * y[j]!; b += u * y[j]! + v * x[j]!; } t += x[i]! * b - y[i]! * a; } return 0.5 * w * t * len; };
       const pw = (name: string, v: number): void => { scalars[multi ? `${name}_${fi}` : name] = scalar(v, dim === 2 && p.length === undefined ? 'W/m' : 'W'); };
       let into = 0;
       for (let i = 0; i < n; i++) { const r = fixed[i] ? row(i, x, y) : [Fr[i]!, Fi ? Fi[i]! : 0]; into += x[i]! * r[1]! - y[i]! * r[0]!; }
-      const each = parts.map((l) => at(l.on.pat, l.re, l.im, l.on.dof));
+      const each = (parts ?? []).map((l) => at(l.on.pat, l.re, l.im, l.on.dof));
       pw('P_in', 0.5 * w * into * len); pw('P_loss', KI ? at(pat, K.map((v, z) => v - w2 * M[z]!), MI ? KI.map((v, z) => v - w2 * MI[z]!) : KI) + (W ? each[L ? L.ids.length : 0]! : 0) : W ? each[L ? L.ids.length : 0]! : 0);
       if (W) each.splice(L ? L.ids.length : 0, 1);   // the fluid outside the layers: a loss, if anything
       [...layerIds, ...(W ? W.open : [])].forEach((id, i) => pw(`P_${id}`, each[i]!));
