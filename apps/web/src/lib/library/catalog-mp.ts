@@ -112,4 +112,7 @@ export const CATALOG_MP: CatalogEntry[] = [
 	{ id: 'silicon-wavy-beam-light-and-motion', title: 'Wavy silicon beam with holes, light and vibrations of one cell', category: 'multiphysics', physics: ['emw', 'elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'quarter against half and whole cell; three meshes; two distances of the metal wall; no evaluation case' },
 		tags: ['silicon', 'photonic crystal', 'phononic crystal', 'nanobeam', 'zone edge', 'Floquet', 'author model inputs'] },
+	{ id: 'ln-to-silicon-sound-guide', title: 'Sound that changes from a lithium niobate strip into a silicon strip', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'balance of the power over all eight waves; the same share both ways between two waves; two meshes here and five on a similar joint; no evaluation case' },
+		tags: ['lithium niobate', 'silicon', 'piezoelectric', 'guided wave', 'port', 'transmission', 'GHz', 'author model inputs'] },
 ];
