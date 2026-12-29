@@ -1403,6 +1403,36 @@
    "solveMs": 2419,
    "plot": "E_map"
   },
+  "light-behind-black-strip": {
+   "hash": "0707888a87fb3e96129c8d6d4ebe069b5d736b308e0f9e51a568317885def60f",
+   "materials": "",
+   "engine": "ae1941f7fc28",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "light-behind-black-strip-geom.webp",
+    "mesh": "light-behind-black-strip-mesh.webp",
+    "result": "light-behind-black-strip-result.webp"
+   },
+   "status": "solved",
+   "cells": 156087,
+   "solveMs": 6235,
+   "plot": "intensity"
+  },
+  "line-current-index-by-angle": {
+   "hash": "fe379df445d6b77087576bb1314c341b9d3f9fae114863266579bb24d7723594",
+   "materials": "",
+   "engine": "ae1941f7fc28",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "line-current-index-by-angle-geom.webp",
+    "mesh": "line-current-index-by-angle-mesh.webp",
+    "result": "line-current-index-by-angle-result.webp"
+   },
+   "status": "solved",
+   "cells": 116030,
+   "solveMs": 6392,
+   "plot": "waves"
+  },
   "ln-beam-cavity": {
    "hash": "c964cb940ffb2d1e4ab00bda6df76715114c11dc3812ddcb48ba9636d415e70f",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -3302,6 +3332,21 @@
    "cells": 84601,
    "solveMs": 4551,
    "plot": "p_total"
+  },
+  "sound-source-in-graded-air": {
+   "hash": "86572d06ccca221b85884bb9964a3a92fb9c1c677fa399b77e2b2e3675155811",
+   "materials": "",
+   "engine": "ae1941f7fc28",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "sound-source-in-graded-air-geom.webp",
+    "mesh": "sound-source-in-graded-air-mesh.webp",
+    "result": "sound-source-in-graded-air-result.webp"
+   },
+   "status": "solved",
+   "cells": 54562,
+   "solveMs": 20055,
+   "plot": "level"
   },
   "star-coupler-100ghz": {
    "hash": "dbbd67fb4bd445316dea479170b1acd5f06af25413dccc91e13f738950cbc83e",

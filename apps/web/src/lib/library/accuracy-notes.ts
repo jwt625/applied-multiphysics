@@ -43,6 +43,9 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'membrane-air': 'No published value and no formula for the membrane with its weight and the air together',
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
 	'tapered-slot-antenna': 'The comparison with another solver is not finished',
+	'light-behind-black-strip': 'The comparison with another solver is not finished',
+	'line-current-index-by-angle': 'The comparison with another solver is not finished',
+	'sound-source-in-graded-air': 'The comparison with another solver is not finished',
 	'car-radar-echo': 'Own shape, not rebuilt from an earlier calculation: no other solver, no published value and no formula for this truck',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
 };

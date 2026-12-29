@@ -89,7 +89,7 @@ export interface Picture {
 	wave: { re: Float32Array; im: Float32Array | null; nc: number } | null;
 	/** displacement per point, m: 3 (3D) or 2 (in the picture) components */
 	disp: Float32Array | null; dispIm: Float32Array | null;
-	flat: { d: RefinedDisplay; box: [number, number, number, number]; none: Uint32Array; lines: Float64Array; ends: Int32Array; axes: [string, string] } | null;
+	flat: { d: RefinedDisplay; box: [number, number, number, number]; none: Uint32Array; lines: Float64Array; ends: Int32Array; /** boundary index per line */ of: Int32Array; axes: [string, string] } | null;
 	body: { pos: Float32Array; nrm: Float32Array; edges: Int32Array; c0: [number, number, number]; half: [number, number, number] } | null;
 	/** largest change of phase per metre between the copies, rad/m */
 	turn: number;
@@ -152,6 +152,11 @@ export function sliceOf(v: DatasetValues, p: Picture, ask: PictureAsk | null, bo
 	return { pos, val, disp: ask.move ? at(U.slice(0, C)) : null, dispIm: ask.move && ask.moveIm ? at(U.slice(C, 2 * C)) : null, wave: re ? { re, im: ask.waveIm ? at(more.slice(np, 2 * np), sc) : null, nc: np } : null };
 }
 
+/** Lines (`n` numbers each) without those of the boundaries in `off`. */
+export function linesWithout<T extends Float64Array | Int32Array>(L: T, n: number, of: ArrayLike<number>, off: ReadonlySet<number> | null | undefined): T {
+	return off?.size ? (L.filter((_, i) => !off.has(of[Math.floor(i / n)]!)) as T) : L;
+}
+
 /** The answer of the adapter as something to draw. `eigen`: a mode, drawn with its largest value at 1; `peak`: the largest value beside it (slices). */
 export function pictureOf(v: DatasetValues, ask: PictureAsk, o: { label: string; expr: string; eigen: boolean; axisym: boolean; peak?: number }): Picture | { error: string } {
 	if (v.error || !v.values) return { error: v.error ?? 'no values' };
@@ -176,7 +181,7 @@ export function pictureOf(v: DatasetValues, ask: PictureAsk, o: { label: string;
 	const size = Math.max(b.hi[0]! - b.lo[0]!, b.hi[1]! - b.lo[1]!), key = (x: number, y: number) => `${Math.floor((x - b.lo[0]!) / (1e-7 * size) + 0.3183)},${Math.floor((y - b.lo[1]!) / (1e-7 * size) + 0.3183)}`;
 	let ends = new Int32Array(0);
 	if (re) { const at = new Map<string, number>(); for (let i = 0; i < n; i++) at.set(key(P.uv[2 * i]!, P.uv[2 * i + 1]!), i); ends = Int32Array.from({ length: P.lines.length / 2 }, (_, i) => at.get(key(P.lines[2 * i]!, P.lines[2 * i + 1]!)) ?? -1); }
-	out.flat = { ...flat, box: [b.lo[0]!, b.lo[1]!, b.hi[0]!, b.hi[1]!], none: Uint32Array.from(none), lines: P.lines, ends, axes: P.axes ? [axisName(P.axes.u, 'u'), axisName(P.axes.v, 'v')] : o.axisym ? ['r', 'z'] : ['x', 'y'] };
+	out.flat = { ...flat, box: [b.lo[0]!, b.lo[1]!, b.hi[0]!, b.hi[1]!], none: Uint32Array.from(none), lines: P.lines, ends, of: P.boundary, axes: P.axes ? [axisName(P.axes.u, 'u'), axisName(P.axes.v, 'v')] : o.axisym ? ['r', 'z'] : ['x', 'y'] };
 	const inPlane = (L: Float64Array[] | null) => L && interleave(P.axes ? [P.axes.u, P.axes.v].map((e) => Float64Array.from({ length: n }, (_, i) => e.reduce((s, x, q) => s + x * L[q]![i]!, 0))) : L);
 	out.disp = inPlane(re); out.dispIm = inPlane(im);
 	return out;

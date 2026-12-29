@@ -1,0 +1,140 @@
+# Sound source in air whose density and speed of sound fall with height, 3 kHz, right half solved.
+# The gradient is far stronger than in the atmosphere; k2 scales it. Sizes and values are the author's own design.
+# Mesh (own runs 2026-12-28): half the cell size changes the pressure at 0.1 to 0.8 m by at most 0.3 %, its size by less than 0.1 %. The absorbing ring sends back at most 0.5 % at strength 1.5 (ring twice as thick,
+# or 0.15 m further out) and less for weaker gradients.
+# Check: a second method, waves along x with an integration over the height, gives the pressure within 0.3 % without gradient, 0.5 % at strength 1 and 0.6 % at strength 1.5.
+# Bending: at strength 1.5 the intensity p^2/(2 rho c) at 0.8 m is 6.5 % higher straight above the source than straight below it, although the pressure above is less than half.
+schema: amp-spec/0
+id: sound-source-in-graded-air
+title: Sound source in air that gets lighter with height
+description: "A small round source sends sound of 3 kHz into air whose density and speed of sound fall with height, much faster than in the atmosphere. The sound bends towards the slower air above, and the pressure is lower in the light air above than in the dense air below. At the strongest gradient 6 percent more sound power per area goes straight up than straight down. Five strengths of the gradient, and uniform air."
+params:
+  f: {value: 3000, unit: Hz, description: "frequency"}
+  k2: {value: 1.5, unit: "1", description: "strength of the gradient; 0 = uniform air"}
+  rho_0: {value: 0.8, unit: kg/m^3, description: "density at the height of the source"}
+  c_0: {value: 320, unit: m/s, description: "speed of sound at the height of the source"}
+  d_rho: {value: 0.8, unit: kg/m^3, description: "drop of the density over 2 m of height at strength 1"}
+  d_c: {value: 40, unit: m/s, description: "drop of the speed of sound over 2 m of height at strength 1"}
+  H: {value: 2, unit: m, description: "height that belongs to the two drops"}
+  r_s: {value: 5, unit: mm, description: "radius of the source"}
+  r_u: {value: 20, unit: mm, description: "radius of the uniform air around the source"}
+  R: {value: 0.8, unit: m, description: "radius of the circle on which the level is read"}
+  R_o: {value: 0.9, unit: m, description: "radius at which the absorbing ring begins"}
+  t_a: {value: 0.1, unit: m, description: "thickness of the absorbing ring"}
+  h: {value: 12, unit: mm, description: "cell size"}
+geometry:
+  dim: 2
+  features:
+    - {id: hole, type: circle, settings: {center: ["0 m", "0 m"], radius: r_s}}
+    - {id: near, type: circle, settings: {center: ["0 m", "0 m"], radius: r_u}}
+    - {id: circ, type: circle, settings: {center: ["0 m", "0 m"], radius: R}}
+    - {id: far, type: circle, settings: {center: ["0 m", "0 m"], radius: R_o}}
+    - {id: rim, type: circle, settings: {center: ["0 m", "0 m"], radius: "R_o + t_a"}}
+    - {id: half, type: rect, settings: {center: ["R_o", "0 m"], size: ["2*R_o", "4*R_o"]}}
+    - {id: d1, type: difference, settings: {base: near, tools: [hole]}}
+    - {id: d2, type: difference, settings: {base: circ, tools: [near]}}
+    - {id: d3, type: difference, settings: {base: far, tools: [circ]}}
+    - {id: d4, type: difference, settings: {base: rim, tools: [far]}}
+    - {id: uniform, type: intersection, settings: {inputs: [d1, half]}}
+    - {id: air, type: intersection, settings: {inputs: [d2, half]}}
+    - {id: outer, type: intersection, settings: {inputs: [d3, half]}}
+    - {id: ring, type: intersection, settings: {inputs: [d4, half]}}
+materials:
+  - {id: gas, override: {rho: rho_0, c: c_0}, select: ["dom:uniform", "dom:air", "dom:outer", "dom:ring"]}
+physics:
+  - id: ac
+    type: acoustics
+    select: ["dom:uniform", "dom:air", "dom:outer", "dom:ring"]
+    settings: {graded: [{select: ["dom:air", "dom:outer", "dom:ring"], rho: "rho_0 - k2*d_rho*y/H", c: "c_0 - k2*d_c*y/H"}]}
+    bcs:
+      - {id: absorb, type: pml, select: ["dom:ring"], settings: {center: ["0 m", "0 m"]}}
+      - {id: source, type: pressure, select: ["bnd:hole.edge"], settings: {p: 1 Pa}}
+mesh:
+  size: {hmax: h, grading: 0.3}
+  refine:
+    - {select: ["bnd:hole.edge"], h: 1 mm}
+studies:
+  - {id: s, type: frequency, physics: [ac], settings: {values: ["f"]}}
+  - id: sweep
+    type: parametric
+    label: "uniform air and five strengths"
+    physics: [ac]
+    settings: {study: s, sweep: [{param: k2, values: [0, 0.03, 0.1, 0.3, 1, 1.5]}]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+    - {id: whole, type: mirror, label: "both halves", data: sol, planes: [{normal: [1, 0]}]}
+    - {id: sol_k, type: solution, data: sweep}
+    - {id: circle_s, type: edge, label: "circle of 0.8 m", data: sol, select: ["bnd:circ.edge"]}
+    - {id: circle_k, type: edge, label: "circle of 0.8 m", data: sol_k, select: ["bnd:circ.edge"]}
+    - {id: up_k, type: cutpoint, data: sol_k, points: [["0 m", "0.799 m"]]}
+    - {id: side_k, type: cutpoint, data: sol_k, points: [["0.799 m", "0 m"]]}
+    - {id: down_k, type: cutpoint, data: sol_k, points: [["0 m", "-0.799 m"]]}
+    - {id: up_s, type: cutpoint, data: sol, points: [["0 m", "0.799 m"]]}
+    - {id: side_s, type: cutpoint, data: sol, points: [["0.799 m", "0 m"]]}
+    - {id: down_s, type: cutpoint, data: sol, points: [["0 m", "-0.799 m"]]}
+  evaluations:
+    - id: ev_s
+      data: sol
+      items:
+        - {id: up, type: point, data: up_s, expr: ac.p_abs, unit: mPa, label: "sound pressure 0.8 m above the source"}
+        - {id: side, type: point, data: side_s, expr: ac.p_abs, unit: mPa, label: "sound pressure 0.8 m beside the source"}
+        - {id: down, type: point, data: down_s, expr: ac.p_abs, unit: mPa, label: "sound pressure 0.8 m below the source"}
+    - id: ev_k
+      data: sol_k
+      items:
+        - {id: up_v, type: point, data: up_k, expr: ac.p_abs, unit: mPa, label: "0.8 m above"}
+        - {id: side_v, type: point, data: side_k, expr: ac.p_abs, unit: mPa, label: "0.8 m beside"}
+        - {id: down_v, type: point, data: down_k, expr: ac.p_abs, unit: mPa, label: "0.8 m below"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_k, from: ev_k}
+  plots:
+    - id: level
+      type: plot2d
+      label: "Sound pressure level, dB against 20 uPa"
+      data: whole
+      view: {hide: ["bnd:half.left"]}
+      items:
+        - {id: level_s, type: surface, expr: "20*log10(ac.p_abs/sqrt(2)/20[uPa])", unit: "1", range: {rule: manual, min: 65, max: 85}}
+    - id: waves
+      type: plot2d
+      label: "Sound pressure, one moment"
+      data: whole
+      view: {hide: ["bnd:half.left"]}
+      items:
+        - {id: waves_s, type: surface, expr: ac.p_re, unit: mPa, colormap: balance, range: {rule: manual, min: -250 mPa, max: 250 mPa}}
+    - id: around
+      type: plot1d
+      label: "Pressure on the circle of 0.8 m, over the angle from below (-90) to above (90)"
+      items:
+        - {id: around_l, type: linegraph, data: circle_k, x: "atan2(y, x)*180/pi", expr: ac.p_abs, unit: mPa}
+    - id: strength
+      type: plot1d
+      label: "Pressure at 0.8 m over the strength of the gradient"
+      items:
+        - {id: strength_l, type: tablegraph, table: tbl_k}
+provenance:
+  values:
+    params.f: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.k2: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.rho_0: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.c_0: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.d_rho: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.d_c: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.H: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_s: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_u: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.R: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.R_o: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    params.t_a: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; see the head of this file"}
+    physics.ac.settings.graded.0.rho: {basis: user, date: 2026-12-28, note: "formula of the author, linear in the height"}
+    physics.ac.settings.graded.0.c: {basis: user, date: 2026-12-28, note: "formula of the author, linear in the height"}
+    physics.ac.bcs.source.settings.p: {basis: user, date: 2026-12-28, note: "scale of the picture"}
+assumptions:
+  - {text: "Air at rest without loss, whose density and speed of sound change with height only; no temperature, wind or gravity behind it", paths: [physics.ac.settings.graded]}
+  - {text: "A long round rod as source, the same along its length, with the same pressure all around its surface", paths: [physics.ac.bcs.source]}
+  - {text: "Uniform air in the first 20 mm around the source; at strength 1.5 the density jumps by up to 1.5 percent at the edge of it", paths: [geometry]}
+  - {text: "The right half is solved; the sound is the same on the left", paths: [geometry]}
+missing: []
