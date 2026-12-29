@@ -568,6 +568,21 @@
    "solveMs": 459,
    "plot": "B_map"
   },
+  "copper-rod-seven-plates": {
+   "hash": "77d67f72b5915564fe0e6189761ee7a6080df7eee23c864183ed95d17f1fa594",
+   "materials": "e495cbd94312b0f715571699d001b36d7aac6c81ac90b9bc031f33abb7ac0bd5",
+   "engine": "b82e43a75151",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "copper-rod-seven-plates-geom.webp",
+    "mesh": "copper-rod-seven-plates-mesh.webp",
+    "result": "copper-rod-seven-plates-result.webp"
+   },
+   "status": "solved",
+   "cells": 13536,
+   "solveMs": 17943,
+   "plot": "metal"
+  },
   "copper-via-array-surface-stress": {
    "hash": "8502540ecfe9f9175f03dc7e4f470f7b076d890f555971e83cae0c95ae3f3e0d",
    "materials": "",
@@ -3114,6 +3129,21 @@
    "cells": 1640,
    "solveMs": 456,
    "plot": "T_map"
+  },
+  "silicon-nanobeam-breathing-cell": {
+   "hash": "c5c9c2a4deccab831a8e780f06564e037661a42bc0feb59075a4ddeefacc306c",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "b82e43a75151",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-nanobeam-breathing-cell-geom.webp",
+    "mesh": "silicon-nanobeam-breathing-cell-mesh.webp",
+    "result": "silicon-nanobeam-breathing-cell-result.webp"
+   },
+   "status": "solved",
+   "cells": 5796,
+   "solveMs": 6526,
+   "plot": "light_1"
   },
   "silicon-plate-waves": {
    "hash": "d4afff44eadd14fb62199d963108377f543d0ab2645974b124b0b4831634ce8a",

@@ -130,4 +130,7 @@ export const CATALOG_MP: CatalogEntry[] = [
 	{ id: 'ln-line-beside-shield', title: 'Lithium niobate line beside a shield against sound', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'two meshes, two thicknesses of the air; mesh series and number of rows on a similar cell; no evaluation case' },
 		tags: ['lithium niobate', 'piezoelectric', 'phononic crystal', 'guided wave', 'band gap', 'Floquet', 'GHz', 'author model inputs'] },
+	{ id: 'silicon-nanobeam-breathing-cell', title: 'Silicon nanobeam with elliptical holes, light and breathing vibrations of one cell', category: 'multiphysics', physics: ['emw', 'elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'three meshes; two distances of the metal wall; without the hole against the modes of a plain strip; no evaluation case' },
+		tags: ['silicon', 'photonic crystal', 'nanobeam', 'band gap', 'zone edge', 'Floquet', 'mirror cell', '1550 nm', 'author model inputs'] },
 ];

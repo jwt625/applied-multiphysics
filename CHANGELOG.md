@@ -3,6 +3,11 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New model: a hot copper rod with seven aluminium plates in still air, and how much heat it loses against the distance of the plates.
+- New model: one cell of a silicon nanobeam with elliptical holes: its gap for light against the length of the hole, and the vibrations in which all cells move alike.
+
 ## 0.2.22 - 2026-12-28
 
 Seventeen new models: magnets and coils, two antenna and guide transitions, lithium niobate benders, sound in silicon, guided light, and two electric circuits. New in the program: electric circuits over frequency, sound and vibrations that leak into an absorbing region or into a fluid, and media that follow a formula of the position. Twenty-one more models show how closely they agree with another solver.
