@@ -504,6 +504,33 @@ async function checkGone(b: Browser) {
 	record('gone', '/', fails, [], info);
 }
 
+/** a script of the open page is gone, as after a release: a plain message, and the page loaded again has the changes of the model */
+async function checkNewVersion(b: Browser) {
+	const { page } = await newPage(b);
+	const fails: string[] = [], info: Record<string, unknown> = {};
+	type W = { __ampWorkbench?: { session?: { meshInfo?: unknown; model: { data: { params: Record<string, unknown> }; edit(f: () => unknown, why: string): Promise<unknown> } } } };
+	const ready = () => page.waitForFunction(() => !!(window as unknown as W).__ampWorkbench?.session?.meshInfo, null, { timeout: 60000 * TS });
+	const has = () => page.evaluate(() => 'kept_over_the_release' in (window as unknown as W).__ampWorkbench!.session!.model.data.params);
+	const box = page.locator('[data-new-version]');
+	try {
+		await page.goto(`${origin}/workbench?sim=kirsch-plate`, { waitUntil: 'load', timeout: 60000 * TS });
+		await ready();
+		await page.evaluate(() => (window as unknown as W).__ampWorkbench!.session!.model.edit(() => [{ op: 'add', path: '/params/kept_over_the_release', value: { value: 1, unit: 'mm' } }], 'a parameter'));
+		if (!(await has())) fails.push('the model was not changed');
+		if (await box.count()) fails.push('the message shows although nothing is missing');
+		// the dev server does not send the event of a built page whose script is gone, and has no version to ask for
+		await page.evaluate(() => dispatchEvent(new Event('vite:preloadError', { cancelable: true })));
+		await box.waitFor({ timeout: 15000 * TS });
+		info.text = await box.locator('span').textContent();
+		await Promise.all([page.waitForEvent('load', { timeout: 30000 * TS }), box.getByRole('button', { name: 'Load the page again' }).click()]);
+		await ready();
+		if (!(await has())) fails.push('the change of the model is lost after loading the page again');
+		if (await box.count()) fails.push('the message is still there after loading the page again');
+	} catch (e) { fails.push(`new version: ${(e as Error).message.split('\n')[0]}`); }
+	await closePage(page);
+	record('new version', '/workbench', fails, [], info);
+}
+
 /** the convergence plot during a sweep and a time study: once drawn, only curves, axes, ticks and the title of the point change; an x axis only grows */
 async function checkSteady(b: Browser, sims = ['silicon-diode', 'graphene-heater-ring-step']) {
 	const { page, errs } = await newPage(b);
@@ -1555,7 +1582,7 @@ try {
 	const sampler = new Sampler();
 	const first = PART.i === 1;
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
-	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkOpens, checkStrip, checkGone, (b) => checkSteady(b), ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
+	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkOpens, checkStrip, checkGone, checkNewVersion, (b) => checkSteady(b), ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
 	// the short run of CI: two at a time, each check has pages of its own; the slowest machine sets the time
 	const rows = A.quick ? [[(b: Browser) => checkSteady(b, ['graphene-heater-ring-step']), ui[0]!], [checkControls]] : [inPart(ui, PART)];
 	const b = browser;

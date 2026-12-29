@@ -29,6 +29,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Slices of standing waves and vibrations get a colour range from what they show. Before, they were one flat colour until a range was set by hand.
 - A plot of a standing wave or vibration with a range set by hand shows the values in their unit, also on a mirrored model.
 - Plots of a mirrored, revolved or repeated model open with the saved camera of the plot, and a mirrored mode has the same scale as the solved part.
+- A page that was open while a new version of the site came out says so when a part of it is no longer there, and a button loads it again. Changes to the model stay.
 - Fixed: a name used twice, for example by a plot and by a physics, silently removed all results. Compute now stops and names both places.
 - Fixed: an evaluation at several points shows every value under the picture, not "not evaluated". More than six points are left to the table.
 - Fixed: electrostatics with given potentials only: the potential is found under its name `V`, so the first picture is no longer empty.
