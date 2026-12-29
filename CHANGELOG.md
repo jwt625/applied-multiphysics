@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Waves in the plane, light and sound: media whose refractive index, or density and speed of sound, follow a formula of the position; a line current as a source of light; a beam that enters through an open side; absorbing layers in the shape of a ring.
 - New model: a cable between two very small capacitors, with its first four resonances and a peak only 73 Hz wide.
 - New model: two resonators joined by a capacitor, which ring at two frequencies instead of one.
 - New physics: electric circuits over frequency, with resistors, inductors, capacitors, sources and uniform lines. The drawing shows the voltages.

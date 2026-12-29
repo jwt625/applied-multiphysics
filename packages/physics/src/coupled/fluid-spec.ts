@@ -10,6 +10,7 @@ import type { SolidPeriodic } from '../elastic/bloch.ts';
 import { coarseMesh } from './cell-check.ts';
 import { fluidFrame, requireDryLayers, type DrivenFluid } from './fluid.ts';
 import { layersOf } from './layer.ts';
+import { drivenOnly } from '../wave2d/graded.ts';
 
 const TAKES = ['sound-hard', 'pressure', 'pml', 'scattering', 'plane-wave', 'periodic'];
 
@@ -63,6 +64,7 @@ export function fluidReasons(spec: Spec, id: string, solidId: string, study = 'f
   const out: string[] = [];
   try {
     const { dim, axisym } = spec.geometry as { dim: number; axisym?: boolean }, bcs = bcsOf(spec, id), has = (t: string): boolean => bcs.some((b) => b.type === t);
+    out.push(...drivenOnly(spec, id));
     if (axisym) out.push(study === 'eigen' ? 'modes of a solid with an open or repeating fluid, or with a potential, are solved in 2D and 3D, not axisymmetric' : 'a solid and a fluid driven at given frequencies are solved in 2D and 3D, not axisymmetric');
     for (const b of bcs) if (!TAKES.includes(b.type)) out.push(`condition '${b.type}' is not solved together with a solid in ${study === 'eigen' ? 'an eigen' : 'a frequency'} study (${TAKES.join(', ')})`);
     if (bcs.filter((b) => b.type === 'plane-wave').length > 1) out.push('at most one plane wave');
