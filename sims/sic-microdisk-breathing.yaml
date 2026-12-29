@@ -41,7 +41,7 @@ physics:
     type: emw-axisym
     select: ['dom:disk', 'dom:ped', 'dom:air']
     settings: {azimuthal: [38], order: 2}
-    bcs: [{id: wall, type: pec, select: ['bnd:box.right', 'bnd:box.top', 'bnd:box.bottom']}]
+    bcs: [{id: wall, type: pec, select: ['bnd:box.right', 'bnd:box.top', 'bnd:box.bottom', 'bnd:ped.bottom']}]
 mesh: {size: {hmax: 0.4 um, grading: 0.3}, refine: [{select: ['dom:disk', 'dom:ped'], h: h/3}]}
 studies:
   - {id: breathing, type: eigen, physics: [mech], settings: {nModes: 1, shift: f_thin}}

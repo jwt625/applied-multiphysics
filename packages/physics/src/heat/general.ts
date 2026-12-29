@@ -18,7 +18,11 @@ import { CHANGE_T, FIRST_RESIDUAL, RESIDUAL, track } from '../common/convergence
 import { SparseLU } from './lu.ts';
 
 /** Conductivity against temperature, W/(m K) and K. Outside `range` the end value is used while iterating; a result there is an error. */
-export interface KOfT { value(T: number): number; slope(T: number): number; constant?: boolean; range?: [number, number]; label: string }
+export interface KOfT {
+  value(T: number): number; slope(T: number): number; constant?: boolean; range?: [number, number]; label: string;
+  /** value and slope at all temperatures of a list in one call; the same numbers as value() and slope() to rounding */
+  many?(T: Float64Array, value: Float64Array, slope: Float64Array): void;
+}
 /** One value: the same in all directions. `dim` values: along the rows of `axes` (unit vectors; default the coordinate axes). */
 export interface ConductivityLaw { k: KOfT[]; axes?: Float64Array }
 export interface HeatFlow { mask: Uint8Array; /** velocity (m/s) at x */ u: (x: Float64Array, out: Float64Array) => void; /** false: no streamline-upwind term */ stabilize?: boolean }
@@ -55,6 +59,33 @@ function refHessian(type: string, p: ArrayLike<number>): Float64Array | null {
   return null;
 }
 
+/** Cells whose k(T) is evaluated in one call; bounds the memory of the lists. */
+const BLOCK = 2048;
+/** k(T) and its slope at the integration points of the cells [from, from + BLOCK), for laws that take lists. */
+interface Block { from: number; at: Int32Array; value: Float64Array; slope: Float64Array }
+function evaluateBlock(g: Kernel, from: number, T: Float64Array, N: Float64Array, nn: number, nq: number, B: Block): void {
+  const to = Math.min(nCells(g.mesh), from + BLOCK), conn = g.mesh.cells.conn, lists = new Map<KOfT, number[]>();
+  B.from = from; B.at.fill(-1, 0, to - from);
+  let n = 0;
+  for (let c = from; c < to; c++) {
+    const law = g.mask[c] && g.cell[c]! >= 0 ? g.laws[g.cell[c]!]! : null;
+    if (!law?.k.some((L) => L.many)) continue;
+    B.at[c - from] = n;
+    law.k.forEach((L, i) => { if (L.many) { let l = lists.get(L); if (!l) lists.set(L, l = []); l.push(c, n + i * nq); } });
+    n += law.k.length * nq;
+  }
+  if (B.value.length < n) { B.value = new Float64Array(n); B.slope = new Float64Array(n); }
+  for (const [L, l] of lists) {
+    const m = l.length / 2 * nq, t = new Float64Array(m), v = new Float64Array(m), s = new Float64Array(m), r = L.range;
+    for (let e = 0, z = 0; e < l.length; e += 2) for (let q = 0; q < nq; q++, z++) {
+      let Tq = 0; for (let a = 0; a < nn; a++) Tq += N[q * nn + a]! * T[conn[nn * l[e]! + a]!]!;
+      t[z] = r ? Math.min(r[1], Math.max(r[0], Tq)) : Tq;
+    }
+    L.many!(t, v, s);
+    for (let e = 0; e < l.length; e += 2) { const z = e / 2 * nq; B.value.set(v.subarray(z, z + nq), l[e + 1]!); B.slope.set(s.subarray(z, z + nq), l[e + 1]!); }
+  }
+}
+
 const CORNER: Record<string, string> = { tri3: 'tri3', tri6: 'tri3', tet4: 'tet4', tet10: 'tet4', hex8: 'hex8' };
 
 /**
@@ -74,8 +105,10 @@ export function assembleKernel(g: Kernel, pat: Csr, T: Float64Array, t: number, 
   const Inv = new Float64Array(dim * dim), Hp = new Float64Array(nn * dim * dim), Hx = new Float64Array(dim * dim * dim);
   const info: KernelInfo = { carried: 0, coarse: 0, off: 0 };
   const where = (c: number): string => m.entities.domains[m.cells.domain[c]!]?.id ?? `domain ${m.cells.domain[c]}`;
+  const lists = g.laws.some((l) => l.k.some((L) => L.many)), B: Block = { from: -BLOCK, at: new Int32Array(lists ? BLOCK : 0), value: new Float64Array(0), slope: new Float64Array(0) };
   for (let c = 0; c < nc; c++) {
     if (!g.mask[c]) continue;
+    if (lists && c >= B.from + BLOCK) evaluateBlock(g, c - c % BLOCK, T, tab.N, nn, rule.n, B);
     gatherX(m.nodes, dim, conn, c, nn, X);
     for (let a = 0; a < nn; a++) { Te[a] = T[conn[nn * c + a]!]!; He[a] = rate ? rate.hist[conn[nn * c + a]!]! : 0; }
     Re.fill(0); Je.fill(0); Pe.fill(0);
@@ -100,7 +133,8 @@ export function assembleKernel(g: Kernel, pat: Csr, T: Float64Array, t: number, 
           if (i === 0 || !one) {
             const L = law.k[i]!, r = L.range, Tc = r ? Math.min(r[1], Math.max(r[0], Tq)) : Tq;
             if (r && Tc !== Tq && !info.outside && Math.abs(Tq - Tc) > 1e-9 * Math.abs(Tc)) info.outside = `${Number(Tq.toPrecision(6))} K in ${where(c)}; ${L.label} is given from ${Number(r[0].toPrecision(6))} to ${Number(r[1].toPrecision(6))} K`;
-            kv = L.value(Tc); ks = Tc === Tq && !L.constant ? L.slope(Tq) : 0;
+            const z = L.many ? B.at[c - B.from]! + i * rule.n + q : -1;
+            kv = z < 0 ? L.value(Tc) : B.value[z]!; ks = Tc !== Tq || L.constant ? 0 : z < 0 ? L.slope(Tq) : B.slope[z]!;
             if (!(kv > 0 || (kv === 0 && L.constant)) || !Number.isFinite(kv)) { info.bad ??= `${L.label} = ${kv} W/(m K) at ${Number(Tq.toPrecision(6))} K in ${where(c)}`; kv = Number.NaN; }
           }
           let eg = 0; for (let d = 0; d < dim; d++) eg += ax[dim * i + d]! * gT[d]!;
@@ -109,7 +143,11 @@ export function assembleKernel(g: Kernel, pat: Csr, T: Float64Array, t: number, 
         }
       }
       for (let d = 0; d < dim; d++) { let s = 0; for (let e = 0; e < dim; e++) s += K[dim * d + e]! * gT[e]!; qT[d] = s; }
-      for (let b = 0; b < nn; b++) for (let d = 0; d < dim; d++) { let s = 0; for (let e = 0; e < dim; e++) s += K[dim * d + e]! * G[dim * b + e]!; KG[dim * b + d] = s; }
+      if (slots || fl) {
+        // one value for all directions: K is k times the unit matrix
+        if (!law || (!law.axes && law.k.length === 1)) { const k0 = K[0]!; for (let i = 0; i < nn * dim; i++) KG[i] = k0 * G[i]!; }
+        else for (let b = 0; b < nn; b++) for (let d = 0; d < dim; d++) { let s = 0; for (let e = 0; e < dim; e++) s += K[dim * d + e]! * G[dim * b + e]!; KG[dim * b + d] = s; }
+      }
       let ugT = 0, tau = 0, res = 0;
       if (fl) {
         fl.u(x, u);
@@ -144,6 +182,20 @@ export function assembleKernel(g: Kernel, pat: Csr, T: Float64Array, t: number, 
           let div = bend; for (let b = 0; b < nn; b++) div += Lb[b]! * Te[b]!;
           res = rc * ((rate ? rate.a * Tq - hq : 0) + ugT) + src[1]! * Tq - src[0]! - div;
         }
+      }
+      if (!fl) {   // conduction only: the sums below without their flow terms, in the same order
+        const q0 = qT[0]!, q1 = qT[1]!, q2 = dim === 3 ? qT[2]! : 0, l0 = sl[0]!, l1 = sl[1]!, l2 = dim === 3 ? sl[2]! : 0;
+        for (let a = 0; a < nn; a++) {
+          const g0 = G[dim * a]!, g1 = G[dim * a + 1]!, g2 = dim === 3 ? G[dim * a + 2]! : 0;
+          Re[a]! += (g0 * q0 + g1 * q1 + g2 * q2) * w;
+          if (!slots) continue;
+          const f = g0 * l0 + g1 * l1 + g2 * l2;
+          for (let b = 0; b < nn; b++) {
+            const v = g0 * KG[dim * b]! + g1 * KG[dim * b + 1]! + (dim === 3 ? g2 * KG[dim * b + 2]! : 0);
+            Pe[nn * a + b]! += v * w; Je[nn * a + b]! += (v + f * tab.N[q * nn + b]!) * w;
+          }
+        }
+        continue;
       }
       for (let a = 0; a < nn; a++) {
         const N = tab.N[q * nn + a]!;
