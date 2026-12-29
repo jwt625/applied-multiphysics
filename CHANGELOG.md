@@ -24,6 +24,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Force of a magnetic or electric field on a body, as a condition that only adds a result: in the plane per metre, along the axis of round models, and in 3D for electric fields. Checked against closed forms and against the change of energy with a small shift.
 - Electrostatics: a crystal with two permittivities may lie in any direction in 3D bodies too; before, in 2D sections only.
 - Electrostatics: the potential can repeat between two opposite sides, so that one cell stands for an endless row, in 2D sections and in 3D. The force on a body counts across such a side.
+- New model: sound in an even silicon plate, folded into a small cell, with its bands and four kinds of plate waves.
+- New model: an empty round channel in silicon whose wall guides seven waves of sound near 5 GHz.
+- New model: one cell of a hanging silicon beam with wavy sides and holes, with its light and its vibrations.
 
 ## 0.2.20 - 2026-12-28
 

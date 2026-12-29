@@ -1,0 +1,122 @@
+# A thin slice of a long silicon cylinder with an empty round channel, repeated along the channel with the phase of a wave of 1 um. Nothing varies along the channel.
+# Check: a separate calculation along the radius alone, one for each number of waves around the channel, gives the ten frequencies; on the cells of this file they are 0.02 to 0.12 %
+# higher, and the share of energy near the channel is within 0.004. With an outer radius of 7 instead of 5 um the seven guided waves move by less than 0.001 %, the other three by 0.4 %.
+# Runs of 2026-12-28.
+schema: amp-spec/0
+id: channel-guided-sound
+title: Sound that follows an empty channel in silicon
+description: "A round empty channel, 2 um wide, in solid silicon. Its wall guides sound: at a wavelength of 1 um seven waves run along the channel between 5.05 and 5.27 GHz, slower than any wave inside the silicon at this wavelength (5.34 GHz), so they cannot leave the wall. They differ in the number of waves around the channel: one keeps it round, the others move it sideways, make it oval or give it three lobes, each of these twice at one frequency. More than 90 percent of their energy lies within 1 um of the wall. The next waves fill the whole cylinder and depend on its drawn size."
+params:
+  r_i: {value: 1, unit: um, description: radius of the channel}
+  r_near: {value: 2, unit: um, description: radius up to which the motion counts as near the channel}
+  r_o: {value: 5, unit: um, description: 'outer radius, held'}
+  lam: {value: 1, unit: um, description: wavelength along the channel}
+  l: {value: 0.1, unit: um, description: length of the solved slice}
+  rho_si: {value: 2329, unit: kg/m^3, description: 'density of silicon, only for the share of energy'}
+  m_all: {value: 1, unit: kg*m^2, description: 'density times square of the motion, summed over the slice: the solver scales every shape to this'}
+  h: {value: 0.6, unit: um, description: largest mesh element}
+  h_wall: {value: 0.2, unit: um, description: mesh element at the channel}
+geometry:
+  dim: 3
+  features:
+    - {id: out, type: circle, settings: {center: [0 um, 0 um], radius: r_o}}
+    - {id: mid, type: circle, settings: {center: [0 um, 0 um], radius: r_near}}
+    - {id: far, type: difference, settings: {base: out, tools: [mid], keepTools: true}}
+    - {id: hole, type: circle, settings: {center: [0 um, 0 um], radius: r_i}}
+    - {id: ring, type: difference, settings: {base: mid, tools: [hole]}}
+    - {id: lower, type: rect, settings: {size: [3*r_near, 2*r_near], center: [0 um, -r_near]}}
+    - {id: back, type: difference, settings: {base: ring, tools: [lower]}}
+    - {id: mid_f, type: circle, settings: {center: [0 um, 0 um], radius: r_near}}
+    - {id: hole_f, type: circle, settings: {center: [0 um, 0 um], radius: r_i}}
+    - {id: ring_f, type: difference, settings: {base: mid_f, tools: [hole_f]}}
+    - {id: front, type: difference, settings: {base: ring_f, tools: [back], keepTools: true}}
+    - {id: s, type: extrude, settings: {z0: 0 um, layers: [{id: slice, thickness: l, sketch: [front, back, far], nz: 1}]}}
+materials:
+  - {id: Si, ref: materials/silicon, select: ['dom:s']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:s']
+    settings: {model: 3d}
+    bcs:
+      - {id: along, type: periodic, select: ['bnd:s.bottom', 'bnd:s.top'], settings: {k: l/lam}}
+      - {id: held, type: fixed, select: ['bnd:out.edge']}
+mesh:
+  size: {hmax: h, grading: 0.3}
+  refine:
+    - {select: ['bnd:hole.edge', 'bnd:hole_f.edge'], h: h_wall}
+studies:
+  - {id: modes, type: eigen, physics: [solid], settings: {nModes: 10}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+    - {id: row, type: array, label: two wavelengths of the channel, data: sol, copies: [20]}
+  evaluations:
+    - id: ev
+      data: sol
+      steps: all
+      items:
+        - {id: share, type: integral, expr: rho_si*solid.normU^2/m_all, over: ['dom:front', 'dom:back'], unit: '1', label: 'share of the energy of motion within 1 um of the channel'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: round
+      type: plot3d
+      label: Breathing wave of the channel
+      data: row
+      steps: 0
+      view: {hide: ['dom:far', 'dom:front'], camera: {from: [0.35, -1.5, 0.55], zoom: 1.1}}
+      items:
+        - {id: round_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: round_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: shift
+      type: plot3d
+      label: Wave that moves the channel sideways
+      data: row
+      steps: 1
+      view: {hide: ['dom:far', 'dom:front'], camera: {from: [0.35, -1.5, 0.55], zoom: 1.1}}
+      items:
+        - {id: shift_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: shift_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: oval
+      type: plot3d
+      label: Wave that makes the channel oval
+      data: row
+      steps: 3
+      view: {hide: ['dom:far', 'dom:front'], camera: {from: [0.35, -1.5, 0.55], zoom: 1.1}}
+      items:
+        - {id: oval_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: oval_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: three
+      type: plot3d
+      label: Wave with three lobes around the channel
+      data: row
+      steps: 5
+      view: {hide: ['dom:far', 'dom:front'], camera: {from: [0.35, -1.5, 0.55], zoom: 1.1}}
+      items:
+        - {id: three_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: three_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: box
+      type: plot3d
+      label: Wave of the outer cylinder, not of the channel
+      data: row
+      steps: 7
+      items:
+        - {id: box_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: box_d, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.r_i: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.r_near: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.r_o: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.lam: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.l: {basis: user, date: '2026-12-28', note: 'modelling choice; nothing varies along the channel, so only the wavelength counts'}
+    params.rho_si: {basis: user, date: '2026-12-28', note: 'same value as in materials/silicon.yaml (Hall 1967)'}
+    params.m_all: {basis: user, date: '2026-12-28', note: 'scale of the shapes in this solver'}
+    params.h: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
+    params.h_wall: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
+    materials.Si.ref: {basis: derived, source: 'materials/silicon.yaml: E 162.58 GPa and nu 0.2231, average over all directions of the stiffness measured by Hall 1967; rho 2329 kg/m^3 (Hall 1967)', date: '2026-12-28'}
+assumptions:
+  - {text: "Silicon with the same stiffness in all directions, the average of the crystal", paths: [materials.Si]}
+  - {text: "The outer face is held; a wave that reaches it belongs to the drawn cylinder, not to the channel", paths: [physics.solid.bcs.held]}
+  - {text: "Nothing inside the channel, no loss", paths: [physics.solid]}
