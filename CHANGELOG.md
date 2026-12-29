@@ -8,6 +8,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New: Compute tells when a mirror plane, a metal wall, an open side, a port or a repeating side leaves out a stretch of the same flat outer side, with the name to add.
 - New: Compute tells when a metal wall chosen by a numbered side name closes the way between two regions of the model.
 - Faster: heat flow with a conductivity given as a formula of the temperature.
+- Fixed: in the two models of a silicon carbide microdisk the metal wall below the disk now also covers the foot of the pedestal. No result changes.
 
 ## 0.2.22 - 2026-12-28
 

@@ -2874,9 +2874,9 @@
    "plot": "u_mode"
   },
   "sic-microdisk-breathing": {
-   "hash": "f2c64a5c1ad3b02c4c9de98c7a6189df7903da0801ccbd13272a2c033edbdd16",
+   "hash": "7887c5c84192358d93ca0bc5b670a1f587401af3c3f810788cd310d8ff29ef22",
    "materials": "cfedef56cd7336001d76e9d4e84321729fbf38ab7daa224c62e3d93989437db4",
-   "engine": "f4895e3dc29a",
+   "engine": "1fea33f0c8bf",
    "date": "2026-12-28",
    "files": {
     "geom": "sic-microdisk-breathing-geom.webp",
@@ -2885,13 +2885,13 @@
    },
    "status": "solved",
    "cells": 1640,
-   "solveMs": 228,
+   "solveMs": 182,
    "plot": "u_mode"
   },
   "sic-microdisk-optical-modes": {
-   "hash": "ff86265a89653f24c2a3e594d9986f38b443738e55a996e8083adf439df92933",
+   "hash": "b14cdcde834ac52d1191aec1227dfa25f23ce9b4abf4ec9de621e48529d0215e",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "1fea33f0c8bf",
    "date": "2026-12-28",
    "files": {
     "geom": "sic-microdisk-optical-modes-geom.webp",
@@ -2900,7 +2900,7 @@
    },
    "status": "solved",
    "cells": 1726,
-   "solveMs": 2377,
+   "solveMs": 1836,
    "plot": "e_mode"
   },
   "sic-ring-heater": {
