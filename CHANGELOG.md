@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New: ports for sound in solids, also piezoelectric. The waves of an end face are computed, leave the model without reflection, and one of them can come in: power and phase of every wave that leaves.
 - Corrected: modes of a piezoelectric cell whose potential does not repeat, at a wavevector: the free constant of the potential was counted as a mode, so a list could be called incomplete although it was whole, and the search was repeated for nothing. The potential shown has a mean of zero.
 
 ## 0.2.22 - 2026-12-28
