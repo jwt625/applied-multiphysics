@@ -6,6 +6,12 @@ import type { CatalogEntry } from './catalog';
 const RUN = { date: '2026-12-26', via: 'harness' } as const;
 
 export const CATALOG_MAGNETICS: CatalogEntry[] = [
+	{ id: 'two-disc-magnets', title: 'Two attracting disc magnets', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'field and force for permeability 1 against closed forms; force against the change of energy; three meshes; no evaluation case' },
+		tags: ['permanent magnet', 'neodymium', 'force', 'remanence', 'author model inputs'] },
+	{ id: 'coil-pair-permeable-disc', title: 'Coil pair with a disc between them', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'mutual inductance without the disc against the Maxwell formula; two meshes; no evaluation case' },
+		tags: ['mutual inductance', 'coil', 'permeability', 'coupling', 'author model inputs'] },
 	{ id: 'loop-beside-line', title: 'Current loop beside a line', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'mutual inductance against the formula for the field of a circle; two meshes; no evaluation case' },
 		tags: ['mutual inductance', 'vector potential', 'loop', 'flux line', 'author model inputs'] },

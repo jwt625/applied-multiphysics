@@ -477,6 +477,21 @@
    "solveMs": 1229,
    "plot": "current"
   },
+  "coil-pair-permeable-disc": {
+   "hash": "7e281f1595e8002ad740f407b99d9a095639630f6c7854a908a5120bde657329",
+   "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coil-pair-permeable-disc-geom.webp",
+    "mesh": "coil-pair-permeable-disc-mesh.webp",
+    "result": "coil-pair-permeable-disc-result.webp"
+   },
+   "status": "solved",
+   "cells": 35571,
+   "solveMs": 591,
+   "plot": "map"
+  },
   "coplanar-line-two-ports": {
    "hash": "fed5e1db20020bbf6e4fe8f0d9d7321735075621821471e13f19300dad08838a",
    "materials": "",
@@ -3482,6 +3497,21 @@
    "cells": 400,
    "solveMs": 277,
    "plot": "stress_map"
+  },
+  "two-disc-magnets": {
+   "hash": "6a9bef9330c69a73300c1d8c4244b5361d6df10b5c17c1843367ea49e4fae20c",
+   "materials": "07bd2ee3c9891efc4c09f82bdb19fa9f50bdf4abf74a04c15e6adac762402a57",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "two-disc-magnets-geom.webp",
+    "mesh": "two-disc-magnets-mesh.webp",
+    "result": "two-disc-magnets-result.webp"
+   },
+   "status": "solved",
+   "cells": 24522,
+   "solveMs": 1068,
+   "plot": "map"
   },
   "two-pads-in-cavity": {
    "hash": "a8cf18a48093b8bf8ee9338927f633457c0f4fb84e29b012b722b69ec13af782",

@@ -29,6 +29,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: a can of high permeability in three current rings: how much field comes in through its open end, and against the permeability of the metal.
 - Electrostatics: a crystal with two permittivities may lie in any direction in 3D bodies too; before, in 2D sections only.
 - Electrostatics: the potential can repeat between two opposite sides, so that one cell stands for an endless row, in 2D sections and in 3D. The force on a body counts across such a side.
+- New model: two disc magnets that attract each other, with the field between them and the force against distance.
+- New model: two coils of 1734 turns with a thin permeable disc between them, and their inductances against its permeability.
 
 ## 0.2.20 - 2026-12-28
 
