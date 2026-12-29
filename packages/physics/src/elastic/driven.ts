@@ -3,6 +3,7 @@
 // exp(+i omega t) under loads and given displacements. It is the driven piezoelectric solver without a potential
 // (coupled/piezo-driven.ts), with periodic sides, absorbing layers, loss factors and complex stresses.
 
+import { because } from '../common/missing.ts';
 import type { RunContext, Solution } from '@amp/spec/types';
 import { bcsOf, cellProps, eigenStudy, q } from '../common/ctx.ts';
 import { nCells, selectEntities } from '../common/mesh.ts';
@@ -42,7 +43,7 @@ function asPiezo(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPer
     if (i === undefined) {
       const c = p.crystal ? p.crystal.of[e]! : -1, C = c >= 0 ? p.crystal!.C[c]! : isotropicStiffness(p.E[e]!, p.nu[e]!), eta = ctx.materials[id]?.loss_factor;
       if (p.model === 'plane-strain' && c >= 0) crystalLaw('plane-strain', C, id);   // refuses a section that does not stay flat
-      if (!(rho[e]! > 0)) throw new Error(`elastic: material '${id}' has no density rho`);
+      if (!(rho[e]! > 0)) throw new Error(`elastic: material '${id}' has no density rho${because(ctx, id, 'rho')}`);
       index.set(id, (i = mats.length));
       mats.push({ rho: rho[e]!, C: p.model === 'plane-stress' ? planeStress(C, id) : C, ...(typeof eta === 'number' ? { eta } : {}) });
     }

@@ -16,6 +16,7 @@
 // `T` when given, else at the run temperature `T` of the caller (CaseCtx.T), else without a temperature (T-dependent
 // leaves then fail with a note, as before). The thermo-optic coupling Tref still sets the dndT temperature.
 
+import { libraryReason, type MissingValues } from './common/missing.ts';
 import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
 import { asWhole, activeData, validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
@@ -157,7 +158,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   const piezo = new Set(((spec as { couplings?: Array<{ type: string; from: string; to: string }> }).couplings ?? []).filter((c) => c.type === 'piezoelectric' && solvedNodes.some((n) => n.id === c.to)).map((c) => c.from));
   mctx.fullStiffness = new Set(solvedNodes.filter((n) => n.type === 'elastic').flatMap((n) => { const own = crystalMaterials(spec, n.id); return (spec.materials ?? []).filter((m) => piezo.has(n.id) || own.has(m.id)).map((m) => `${n.id} ${m.id}`); }));
   mctx.pockelsNote = args.pockelsOutsideRange === 'note';
-  const materials = resolveMaterials(spec, types, args.case, args.T, lib, notes, mctx);
+  const missing: MissingValues = {}, materials = resolveMaterials(spec, types, args.case, args.T, lib, notes, mctx, missing);
   if (study.type === 'frequency') for (const m of spec.materials ?? []) if (materials[m.id]!.eps_r === undefined && materials[m.id]!.n === undefined && opticalUser(m, mctx, ['emw-2d'])) {
     const no = waveMaterialReasons({ ...spec, materials: [m] }, ph.id, study, lib, args.T, true);
     if (no.length) throw new Error(no.join('; '));
@@ -196,7 +197,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   };
   if (args.dtFactor !== undefined && args.dtFactor !== 1 && study.type === 'time') study = scaleDt(spec, study, args.dtFactor, notes);
   return {
-    spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt, ...(mctx.indexAtT ? { indexAtT: mctx.indexAtT } : {}), ...(semi ? { semiMaterials: semi } : {}), ...(conductivityOfT ? { conductivityOfT } : {}),
+    spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt, ...(Object.keys(missing).length ? { missing } : {}), ...(mctx.indexAtT ? { indexAtT: mctx.indexAtT } : {}), ...(semi ? { semiMaterials: semi } : {}), ...(conductivityOfT ? { conductivityOfT } : {}),
     progress: () => {}, signal: args.signal ?? new AbortController().signal,
   };
 }
@@ -462,7 +463,7 @@ function libraryOf(lib: MaterialLibrary | null, m: { id: string; ref?: string; a
   };
 }
 
-function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknown> | undefined, T: number | undefined, libAll: MaterialLibrary | null, notes: string[], mc: MatContext = { props: [], optional: [] }) {
+function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknown> | undefined, T: number | undefined, libAll: MaterialLibrary | null, notes: string[], mc: MatContext = { props: [], optional: [] }, missing: MissingValues = {}) {
   const scope = resolveParams(spec.params ?? {}).scope;
   const out: Record<string, Record<string, number>> = {};
   const caseMats = (cs?.materials ?? {}) as Record<string, Record<string, unknown>>;
@@ -598,6 +599,7 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
           if (p === 'r_eo' && mc.lambda !== undefined) wrongLight = pockelsRange(lib, id, m.id, ref, pv, named, mc.lambda, scope);
           if (named !== undefined && ((lib.get!(id) as { properties: Record<string, LeafLike> }).properties[p]?.alternatives ?? []).some((q) => q.id === named)) notes.push(`materials.${m.id} (${ref}).${p}: alternative values '${named}' of the file, not its default${x.source ? `; source: ${String(x.source).slice(0, 200)}` : ''}`);
         } catch (e) {
+          (missing[m.id] ??= {})[p] = libraryReason(ref, p, (e as Error).message);
           const stop = p === 'n' && typeof caseMats[m.id]?.n !== 'number' ? opticalIndexStop(m, id, ov, lib, mc, optT, (e as Error).message) : undefined;
           if (stop) throw new Error(stop);
           // a conductivity that the library holds but cannot give here (mostly: no temperature) must not become an insulator

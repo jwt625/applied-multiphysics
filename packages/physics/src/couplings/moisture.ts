@@ -3,6 +3,7 @@
 // one more term of the stress-free strains of the solid (elastic/strain.ts). It adds to a thermal strain, which keeps its
 // own reference state. `concentration: mean` takes the volume mean of w in each domain instead of the local value.
 
+import { because, materialAt } from '../common/missing.ts';
 import * as z from 'zod';
 import { quantity, type Registration } from '@amp/spec';
 import type { RunContext, Solution, Spec } from '@amp/spec/types';
@@ -41,7 +42,7 @@ const moistureSwelling: CouplingImpl = {
     const { mask, S } = moistureCells({ ...down, physicsId: upId }), solid = cellMask(m, physicsNode(down.spec, down.physicsId).select);
     const both = Uint8Array.from(mask, (v, e) => (v && solid[e] ? 1 : 0)), beta = optionalCellProp(down, 'beta_moisture', both);
     if (!both.some((v) => v)) throw new Error(`${who}: '${upId}' and '${down.physicsId}' share no domain, so nothing would swell`);
-    for (let e = 0; e < nc; e++) if (both[e] && !Number.isFinite(beta[e]!)) throw new Error(`${who}: no value for 'beta_moisture' in ${m.entities.domains[m.cells.domain[e]!]!.id}. Give it, or 0 for a material that does not swell`);
+    for (let e = 0; e < nc; e++) if (both[e] && !Number.isFinite(beta[e]!)) throw new Error(`${who}: no value for 'beta_moisture' in ${m.entities.domains[m.cells.domain[e]!]!.id}${because(down, materialAt(down.spec, m, m.cells.domain[e]!), 'beta_moisture')}. Give it, or 0 for a material that does not swell`);
     const w_ref = qty(down.spec, s.w_ref, `couplings.${node.id}.settings.w_ref`), notes = [...f.notes];
     // a coefficient in a solid domain that no moisture physics feeds has no effect; said once, by the first of these couplings
     const feeds = swellingInto(down.spec, down.physicsId, upId), wet = feeds.map((id) => cellMask(m, physicsNode(down.spec, id).select));
