@@ -38,6 +38,7 @@ import { modeTransform, type LayerChange, type PmlRegion, type BendOptions } fro
 import { checkedModes } from './layer-check.ts';
 import { guidedConflicts, guidedModes, type GuidedOptions } from './guided.ts';
 import type { ModeTransform } from './vector-mode.mjs';
+import { permittivityFields } from '../em3d/fields.ts';
 
 const UM = 1e6; // metres -> um
 /** Default PML profile s = 1 - j a xi^p (numerical modelling choice; DevLog-043 s.4 convergence study). */
@@ -184,6 +185,11 @@ export async function solveModes(p: ModesProblem, meta: { spec?: unknown; physic
   timer.add('solve', res.timing.eigenMs);
   timer.add('post', res.timing.postMs);
   const fields: FieldData[] = [];
+  // permittivity as solved: one number per cell, or its values along the axes where a crystal is among the materials (xx, xy, yy, zz per cell)
+  const live = Uint8Array.from(dead, (d) => 1 - d), along = (e: Float64Array, j: number): Float64Array => Float64Array.from({ length: nT }, (_, t) => e[4 * t + j]!);
+  const iso = [eps, epsIm].every((e) => !e || live.every((on, t) => !on || (e[4 * t + 1] === 0 && e[4 * t] === e[4 * t + 2] && e[4 * t] === e[4 * t + 3])));
+  const media = (k: number): FieldData[] => (iso ? permittivityFields(along(eps, 0), epsIm ? along(epsIm, 0).map((v) => -v) : null, live, k)
+    : ([['eps_xx', 0], ['eps_yy', 2], ['eps_zz', 3]] as const).map(([name, j]) => ({ ...permittivityFields(along(eps, j), null, live, k)[0]!, name })));
   const scalars: Solution['scalars'] = {};
   res.modes.forEach((m: any, k: number) => {
     scalars[`neff_${k}`] = scalar(m.neff, '1');
@@ -213,6 +219,7 @@ export async function solveModes(p: ModesProblem, meta: { spec?: unknown; physic
       add('HxIm', 'A/m', F.hxIm); add('HyIm', 'A/m', F.hyIm); add('HzIm', 'A/m', F.hzIm);
     }
     add('normE', 'V/m', normE);
+    fields.push(...media(k));
   });
   if (picked) for (const [name, v] of Object.entries(picked.scalars)) v.forEach((x, k) => { scalars[`${name}_${k}`] = scalar(x, '1'); });
   if (res.modes[0]) scalars.neff = scalar(res.modes[0].neff, '1');

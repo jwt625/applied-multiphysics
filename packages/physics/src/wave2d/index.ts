@@ -19,6 +19,7 @@ import { EPS0, MU0 } from '../electrostatics/index.ts';
 import { Wave2DSolver, csqrtOut, type Coeffs, type Cx, type FacetBc, type FreqResult, type PortDef } from './kernel.ts';
 import { buildPml, cellBox, type PmlModel } from './pml.ts';
 import { boxDistance, farField, shrink } from './farfield.ts';
+import { permittivityFields } from '../em3d/fields.ts';
 import { media, type Kind, type Media } from './media.ts';
 import { solvedStudy } from '../studies.ts';
 import { pathReasons } from '../common/bloch.ts';
@@ -328,6 +329,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     const der = derived(mesh, md.mask, C, r, kind, pol, omega);
     const [Dn, Du] = kind === 'acoustics' ? ['v', 'm/s'] : pol === 'TM' ? ['H', 'A/m'] : ['E', 'V/m'];
     push(`${Dn}_re`, Du, der.re, 'DG0', 2); push(`${Dn}_im`, Du, der.im, 'DG0', 2); push(`norm${Dn === 'v' ? 'V' : Dn}`, Du, der.norm, 'DG0');
+    if (kind === 'emw') fields.push(...permittivityFields(md.epsRe, md.epsIm, md.mask, fi));
     scalars[`freq${sfx(fi)}`] = { value: f, unit: 'Hz' };
     if (turns) scalars[`direction${sfx(fi)}`] = { value: (pwDir * 180) / Math.PI, unit: 'deg' };
     const rec: Record<string, unknown> = { f, ...(turns ? { direction: pwDir } : {}) };

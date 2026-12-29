@@ -11,8 +11,9 @@ import { physicsNode, optionalCellProp, bcsOf, q, qVec, specReadiness, type BcLi
 import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solution.ts';
 import { EPS0, MU0 } from '../electrostatics/index.ts';
 import { media, type Media } from '../wave2d/media.ts';
-import { nodalFields } from './index.ts';
+import { mediaGroups, nodalFields } from './index.ts';
 import { C0, inCellOrder } from './base.ts';
+import { cellForm, energyFields, energyOf, magnetic, magneticFields, norm3, permittivityFields, volumes } from './fields.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
 import { ReducedSweep, type SweepFrame } from './reduced.ts';
 import { evenSteps, FIELD_MEMORY, neededSteps } from './kept-steps.ts';
@@ -309,7 +310,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     if (region.band && set.farField !== false) radiation(s, region, md, k0, full, wave, { pIn, pBack, absorbed: loss + walls, open }, note, put, rec);
     else if (region.why && set.farField !== false) note(`far field: not computed: ${region.why}`);
     // fields for drawing and probes
-    if (kept ? kept.has(fi) : !multi || set.sweepFields !== false) writeFields(s, full, mask, md, wmu, wave, region.band, fi, fields);
+    if (kept ? kept.has(fi) : !multi || set.sweepFields !== false) writeFields(s, full, mask, md, fr.omega, wave, region, fi, fields);
     // a reduced sweep makes long lists cheap; their fields are kept as far as memory goes
     if (sweep && fi === 0 && set.sweepFields === undefined && fields.length && ctx.study.physics.length === 1) {
       const each = fields.reduce((n, f) => n + f.data.byteLength + (f.elementNodal?.byteLength ?? 0), 0), room = Math.floor(FIELD_MEMORY.bytes / each), GB = (n: number): string => `${Number(((n * each) / 1e9).toPrecision(2))} GB`;
@@ -499,27 +500,12 @@ function openRegion(s: DrivenSolver, md: Media, bcs: readonly BcLike[], layer: U
   return { band, why: '', cell, mirrors, grounds, symmetric };
 }
 
-/** Group of equal permittivity per cell, or null with one medium. The normal part of E jumps between groups. */
-function mediaGroups(md: Media, mask: Uint8Array, nT: number): Int32Array | null {
-  const of = new Map<string, number>(), g = new Int32Array(nT).fill(-1);
-  for (let t = 0; t < nT; t++) if (mask[t]) { const k = `${md.epsRe[t]} ${md.epsIm[t]}`; let i = of.get(k); if (i === undefined) of.set(k, i = of.size); g[t] = i; }
-  return of.size > 1 ? g : null;
-}
-
-/** Values at the nodes of a cell (nk x nq) of the linear function that fits values at points with vertex functions L best. */
-function nodeFit(L: Float64Array, nq: number, nk: number): Float64Array {
-  const A: number[][] = [0, 1, 2, 3].map((i) => [0, 1, 2, 3, 4, 5, 6, 7].map((j) => { if (j > 3) return +(i === j - 4); let v = 0; for (let g = 0; g < nq; g++) v += L[4 * g + i]! * L[4 * g + j]!; return v; }));
-  for (let i = 0; i < 4; i++) { const p = A[i]![i]!; A[i] = A[i]!.map((v) => v / p); for (let r = 0; r < 4; r++) if (r !== i) { const f = A[r]![i]!; A[r] = A[r]!.map((v, j) => v - f * A[i]![j]!); } }
-  const corner = (i: number, g: number): number => { let v = 0; for (let j = 0; j < 4; j++) v += A[i]![4 + j]! * L[4 * g + j]!; return v; }, ends = [[0, 0], [1, 1], [2, 2], [3, 3], [0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3]];
-  return Float64Array.from({ length: nk * nq }, (_, z) => { const [a, b] = ends[Math.floor(z / nq)]!, g = z % nq; return 0.5 * (corner(a!, g) + corner(b!, g)); });
-}
-
-/** E at the nodes, H in each cell; with a plane wave the total field and the scattered one. With several media E also comes per cell, so that each side of an interface keeps its own value. */
-function writeFields(s: DrivenSolver, x: CVec, mask: Uint8Array, md: Media, wmu: number, w: PlaneWaveSource | null, band: Band | null, step: number, out: FieldData[]): void {
+/** E at the nodes, H, energy densities and permittivity in each cell; with a plane wave the total field and the scattered one. With several media E also comes per cell, so that each side of an interface keeps its own value. */
+function writeFields(s: DrivenSolver, x: CVec, mask: Uint8Array, md: Media, omega: number, w: PlaneWaveSource | null, region: OpenRegion, step: number, out: FieldData[]): void {
   const m: Mesh = s.mesh, nn = m.nodes.length / 3, space = s.hm.geo10 ? 'H1P2' : 'H1P1', nk = s.hm.geo10 ? 10 : 4, conn = s.hm.geo10 ?? s.hm.tets;
-  const cellGroup = mediaGroups(md, mask, s.hm.nTets), nE = cellGroup ? nk * s.hm.nTets : 0, reE = new Float64Array(3 * nE), imE = new Float64Array(3 * nE);
+  const cellGroup = mediaGroups((t) => `${md.epsRe[t]} ${md.epsIm[t]}`, mask, s.hm.nTets), nE = cellGroup ? nk * s.hm.nTets : 0, reE = new Float64Array(3 * nE), imE = new Float64Array(3 * nE);
   const re = nodalFields(s.hm, s.order, s.space.tetDofs, x.re, s.useCurved, mask, cellGroup ? reE : undefined), im = nodalFields(s.hm, s.order, s.space.tetDofs, x.im, s.useCurved, mask, cellGroup ? imE : undefined);
-  const norm = (a: Float64Array, b: Float64Array, n: number): Float64Array => Float64Array.from({ length: n }, (_, i) => Math.hypot(a[3 * i]!, a[3 * i + 1]!, a[3 * i + 2]!, b[3 * i]!, b[3 * i + 1]!, b[3 * i + 2]!));
+  const band = w ? region.band : null, norm = norm3;
   const add = (sfx: '' | '_sc', r: Float64Array, i: Float64Array, rE: Float64Array, iE: Float64Array): void => {
     if (cellGroup) inCellOrder(m, s.hm, rE, iE);
     const per = (v: () => Float64Array): Partial<FieldData> => (cellGroup ? { elementNodal: v(), cellGroup } : {}), n = sfx ? 'E_sc' : 'E';
@@ -539,22 +525,40 @@ function writeFields(s: DrivenSolver, x: CVec, mask: Uint8Array, md: Media, wmu:
     add('_sc', ...scat(re, im, nn, (v) => v), ...scat(reE, imE, nE, (k) => conn[k]!));
   }
   add('', re, im, reE, imE);
-  if (w) return;   // the unknown holds only part of the incident field: H would need the same split
-  // H = j nu curl E / (omega mu0) at the nodes of each cell: the curl is linear there, fitted to the points of the rule
-  const nT = s.hm.nTets, E = s.cell(2), { ndt, tetDofs } = s.space, F = nodeFit(E.L, E.nq, nk), hrE = new Float64Array(3 * nk * nT).fill(NaN), hiE = new Float64Array(3 * nk * nT).fill(NaN);
-  const hr = new Float64Array(3 * nn), hi = new Float64Array(3 * nn), count = new Uint32Array(nn), c = new Float64Array(6 * E.nq);
+  // the unknown is U = E_sc + chi E_inc: the total field has (1 - chi) E_inc more
+  const { hm } = s, chiOf = (t: number): number[] => [0, 1, 2, 3].map((i) => band!.chi[hm.tets[4 * t + i]!]!);
+  /** (1 - chi) curl E_inc - grad chi x E_inc, and (1 - chi) E_inc behind it */
+  const lacks = (t: number, L: ArrayLike<number>, x0: ArrayLike<number>, G: ArrayLike<number>, add: Float64Array): void => {
+    const chi = chiOf(t); if (chi.every((v) => v === 1)) return;
+    const e = incident(w!, x0), g = [0, 0, 0]; let c = 0;
+    chi.forEach((v, a) => { c += v * L[a]!; for (let d = 0; d < 3; d++) g[d]! += v * G[3 * a + d]!; });
+    const a = crossOf(g, e.re), b = crossOf(g, e.im);
+    for (let d = 0; d < 3; d++) { add[d] = (1 - c) * e.cre[d]! - a[d]!; add[3 + d] = (1 - c) * e.cim[d]! - b[d]!; if (add.length > 6) { add[6 + d] = (1 - c) * e.re[d]!; add[9 + d] = (1 - c) * e.im[d]!; } }
+  };
+  const { ndt, tetDofs } = s.space, H = magnetic({ mesh: m, hm, tetDofs, ndt, mask, mu: md.mu }, s.cell(2), x, omega, band ? lacks : undefined);
+  if (w && band) {
+    // scattered: less H of the plane wave in the background
+    const sc = structuredClone(H), k = 1 / (md.mu[region.cell]! * omega * MU0), hi = new Float64Array(6 * nn);
+    for (let v = 0; v < nn; v++) { const e = incident(w, m.nodes.subarray(3 * v, 3 * v + 3)); for (let d = 0; d < 3; d++) { hi[6 * v + d] = -k * e.cim[d]!; hi[6 * v + 3 + d] = k * e.cre[d]!; } }
+    const seen = new Uint8Array(nn); m.cells.conn.forEach((v, q) => { if (!mask[Math.floor(q / nk)]) return; seen[v] = 1; for (let d = 0; d < 3; d++) { sc.re!.cell[3 * q + d]! -= hi[6 * v + d]!; sc.im.cell[3 * q + d]! -= hi[6 * v + 3 + d]!; } });
+    for (let v = 0; v < nn; v++) if (seen[v]) for (let d = 0; d < 3; d++) { sc.re!.node[3 * v + d]! -= hi[6 * v + d]!; sc.im.node[3 * v + d]! -= hi[6 * v + 3 + d]!; }
+    out.push(...magneticFields(hm, sc, step, '_sc'));
+  }
+  out.push(...magneticFields(hm, H, step));
+  // energy: from the element matrices, or point by point where the plane wave is added
+  const nT = hm.nTets, V = volumes(hm, s.cell(2), s.cell(4), mask), we = new Float64Array(nT).fill(NaN), wm = new Float64Array(nT).fill(NaN), B = [0, 1, 2, 3].map(() => new Float64Array(ndt * ndt)), work = {}, bare = { ...md, epsIm: new Float64Array(nT) };
   for (let t = 0; t < nT; t++) {
     if (!mask[t]) continue;
-    E.at(t); c.fill(0); const k = 1 / (md.mu[t]! * wmu);
-    for (let g = 0; g < E.nq; g++) for (let i = 0; i < ndt; i++) { const id = tetDofs[ndt * t + i]!, a = x.re[id]!, b = x.im[id]!, o = 3 * (g * ndt + i); for (let d = 0; d < 3; d++) { c[6 * g + d]! -= k * b * E.C[o + d]!; c[6 * g + 3 + d]! += k * a * E.C[o + d]!; } }
-    for (let q = 0; q < nk; q++) {
-      const v = conn[nk * t + q]!, e = 3 * (nk * t + q); count[v]!++;
-      for (let d = 0; d < 3; d++) { let a = 0, b = 0; for (let g = 0; g < E.nq; g++) { const f = F[E.nq * q + g]!; a += f * c[6 * g + d]!; b += f * c[6 * g + 3 + d]!; } hrE[e + d] = a; hiE[e + d] = b; hr[3 * v + d]! += a; hi[3 * v + d]! += b; }
-    }
+    let a = 0, b = 0;
+    if (band && chiOf(t).some((v) => v !== 1)) {
+      const E = s.cell(4).at(t), add = new Float64Array(12);
+      for (let g = 0; g < E.nq; g++) {
+        add.fill(0); lacks(t, E.L.subarray(4 * g, 4 * g + 4), E.x.subarray(3 * g, 3 * g + 3), E.G.subarray(12 * g, 12 * g + 12), add);
+        for (let i = 0; i < ndt; i++) { const id = tetDofs[ndt * t + i]!, p = x.re[id]!, r = x.im[id]!, o = 3 * (g * ndt + i); for (let d = 0; d < 3; d++) { add[d]! += p * E.C[o + d]!; add[3 + d]! += r * E.C[o + d]!; add[6 + d]! += p * E.N[o + d]!; add[9 + d]! += r * E.N[o + d]!; } }
+        for (let d = 0; d < 6; d++) { b += (E.w[g]! / md.mu[t]!) * add[d]! ** 2; a += E.w[g]! * md.epsRe[t]! * add[6 + d]! ** 2; }
+      }
+    } else { s.element(t, bare, null, B, work); a = cellForm(B[2]!, tetDofs, ndt, t, x); b = cellForm(B[0]!, tetDofs, ndt, t, x); }
+    [we[t], wm[t]] = energyOf(a, b, omega, V[t]!);
   }
-  for (let v = 0; v < nn; v++) if (count[v]) for (let d = 0; d < 3; d++) { hr[3 * v + d]! /= count[v]!; hi[3 * v + d]! /= count[v]!; }
-  inCellOrder(m, s.hm, hrE, hiE);
-  // every cell is a group of its own: H along a metal sheet differs on its two sides
-  const own = Int32Array.from({ length: nT }, (_, t) => t), H = (name: string, components: 1 | 3, data: Float64Array, elementNodal: Float64Array): FieldData => ({ name, unit: 'A/m', space, components, data, step, elementNodal, cellGroup: own });
-  out.push(H('H_re', 3, hr, hrE), H('H_im', 3, hi, hiE), H('normH', 1, norm(hr, hi, nn), norm(hrE, hiE, nk * nT)));
+  out.push(...energyFields(we, wm, step), ...permittivityFields(md.epsRe, md.epsIm, mask, step));
 }

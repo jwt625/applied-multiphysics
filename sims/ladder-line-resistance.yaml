@@ -1,0 +1,265 @@
+# Flat metal line of 50 um drawn as a ladder: two rails and 85 rungs in a snake of six bends. How the current divides, and the resistance against the width of the lines.
+# Dimensions, current and unit conductivity are the author's own design values; no metal is named. A film of 1 S/m and 1 m depth has 1 ohm per square, so the resistance in ohm is the number of squares.
+# The drawing this follows has lines of 0.3 um, the first point of the sweep. The model opens with 4 um, so that the lines can be seen.
+# Checks (own runs 2026-12-28): 481.4 ohm at 4 um on the mesh of this file, 481.6 ohm on cells of half the size. At 0.3 um 6477 ohm here; on the drawing itself, with cells refined at every corner, two forms of
+# the problem bound the value to 6480.07 and 6480.12 ohm, and a network of resistors along the centre lines gives 6479.5 ohm.
+schema: amp-spec/0
+id: ladder-line-resistance
+title: Current in a ladder-shaped line
+description: "A line 50 um wide winds back and forth. It is not a full sheet: only two rails and 85 rungs, each 4 um wide, are metal. In the straight parts each rail carries half of the current and the rungs almost none. In a turn the inner rail is shorter and carries 64 percent, the outer rail 36 percent; the rungs next to the turn take the difference across. With 1 ohm per square of film the whole line has 481 ohm. The resistance rises almost as one over the width of the lines, to 6.5 kilohm at 0.3 um."
+params:
+  w: {value: 4, unit: um, range: [0.3, 5], description: "width of rails and rungs"}
+  b: {value: 50, unit: um, description: "width of the ladder"}
+  I: {value: 1, unit: mA, description: "current"}
+  d: {value: 1, unit: m, description: "depth of the flat model"}
+  sig: {value: 1, unit: S/m, description: "conductivity of the film; with d this gives 1 ohm per square"}
+  u: {value: 1, unit: um, description: "unit of the drawing"}
+  q: {value: 1.7, description: "largest cell size as a multiple of the line width"}
+  hx: {value: 1.5, unit: um, description: "largest cell size in wide lines"}
+geometry:
+  dim: 2
+  features:
+    - {id: leg_in, type: rect, settings: {size: [2*(b/2), 250*u], center: [0*u, -525*u]}}
+    - {id: row1, type: rect, settings: {size: [220*u, 2*(b/2)], center: [-190*u, -320*u]}}
+    - {id: row2, type: rect, settings: {size: [600*u, 2*(b/2)], center: [0*u, -160*u]}}
+    - {id: row3, type: rect, settings: {size: [600*u, 2*(b/2)], center: [0*u, 0*u]}}
+    - {id: row4, type: rect, settings: {size: [600*u, 2*(b/2)], center: [0*u, 160*u]}}
+    - {id: row5, type: rect, settings: {size: [220*u, 2*(b/2)], center: [190*u, 320*u]}}
+    - {id: leg_out, type: rect, settings: {size: [2*(b/2), 250*u], center: [0*u, 525*u]}}
+    - {id: bend_in_o, type: circle, settings: {center: [-80*u, -400*u], radius: 80*u + b/2}}
+    - {id: bend_in_i, type: circle, settings: {center: [-80*u, -400*u], radius: 80*u - (b/2)}}
+    - {id: bend_in_r, type: difference, settings: {base: bend_in_o, tools: [bend_in_i]}}
+    - {id: bend_in_b, type: rect, settings: {size: [200*u, 200*u], center: [20*u, -300*u]}}
+    - {id: bend_in, type: intersection, settings: {inputs: [bend_in_r, bend_in_b]}}
+    - {id: turn1_o, type: circle, settings: {center: [-300*u, -240*u], radius: 80*u + b/2}}
+    - {id: turn1_i, type: circle, settings: {center: [-300*u, -240*u], radius: 80*u - (b/2)}}
+    - {id: turn1_r, type: difference, settings: {base: turn1_o, tools: [turn1_i]}}
+    - {id: turn1_b, type: rect, settings: {size: [200*u, 400*u], center: [-400*u, -240*u]}}
+    - {id: turn1, type: intersection, settings: {inputs: [turn1_r, turn1_b]}}
+    - {id: turn2_o, type: circle, settings: {center: [300*u, -80*u], radius: 80*u + b/2}}
+    - {id: turn2_i, type: circle, settings: {center: [300*u, -80*u], radius: 80*u - (b/2)}}
+    - {id: turn2_r, type: difference, settings: {base: turn2_o, tools: [turn2_i]}}
+    - {id: turn2_b, type: rect, settings: {size: [200*u, 400*u], center: [400*u, -80*u]}}
+    - {id: turn2, type: intersection, settings: {inputs: [turn2_r, turn2_b]}}
+    - {id: turn3_o, type: circle, settings: {center: [-300*u, 80*u], radius: 80*u + b/2}}
+    - {id: turn3_i, type: circle, settings: {center: [-300*u, 80*u], radius: 80*u - (b/2)}}
+    - {id: turn3_r, type: difference, settings: {base: turn3_o, tools: [turn3_i]}}
+    - {id: turn3_b, type: rect, settings: {size: [200*u, 400*u], center: [-400*u, 80*u]}}
+    - {id: turn3, type: intersection, settings: {inputs: [turn3_r, turn3_b]}}
+    - {id: turn4_o, type: circle, settings: {center: [300*u, 240*u], radius: 80*u + b/2}}
+    - {id: turn4_i, type: circle, settings: {center: [300*u, 240*u], radius: 80*u - (b/2)}}
+    - {id: turn4_r, type: difference, settings: {base: turn4_o, tools: [turn4_i]}}
+    - {id: turn4_b, type: rect, settings: {size: [200*u, 400*u], center: [400*u, 240*u]}}
+    - {id: turn4, type: intersection, settings: {inputs: [turn4_r, turn4_b]}}
+    - {id: bend_out_o, type: circle, settings: {center: [80*u, 400*u], radius: 80*u + b/2}}
+    - {id: bend_out_i, type: circle, settings: {center: [80*u, 400*u], radius: 80*u - (b/2)}}
+    - {id: bend_out_r, type: difference, settings: {base: bend_out_o, tools: [bend_out_i]}}
+    - {id: bend_out_b, type: rect, settings: {size: [200*u, 200*u], center: [-20*u, 300*u]}}
+    - {id: bend_out, type: intersection, settings: {inputs: [bend_out_r, bend_out_b]}}
+    - {id: in_leg_in, type: rect, settings: {size: [2*(b/2 - w), 250*u], center: [0*u, -525*u]}}
+    - {id: in_row1, type: rect, settings: {size: [220*u, 2*(b/2 - w)], center: [-190*u, -320*u]}}
+    - {id: in_row2, type: rect, settings: {size: [600*u, 2*(b/2 - w)], center: [0*u, -160*u]}}
+    - {id: in_row3, type: rect, settings: {size: [600*u, 2*(b/2 - w)], center: [0*u, 0*u]}}
+    - {id: in_row4, type: rect, settings: {size: [600*u, 2*(b/2 - w)], center: [0*u, 160*u]}}
+    - {id: in_row5, type: rect, settings: {size: [220*u, 2*(b/2 - w)], center: [190*u, 320*u]}}
+    - {id: in_leg_out, type: rect, settings: {size: [2*(b/2 - w), 250*u], center: [0*u, 525*u]}}
+    - {id: in_bend_in_o, type: circle, settings: {center: [-80*u, -400*u], radius: 80*u + b/2 - w}}
+    - {id: in_bend_in_i, type: circle, settings: {center: [-80*u, -400*u], radius: 80*u - (b/2 - w)}}
+    - {id: in_bend_in_r, type: difference, settings: {base: in_bend_in_o, tools: [in_bend_in_i]}}
+    - {id: in_bend_in_b, type: rect, settings: {size: [200*u, 200*u], center: [20*u, -300*u]}}
+    - {id: in_bend_in, type: intersection, settings: {inputs: [in_bend_in_r, in_bend_in_b]}}
+    - {id: in_turn1_o, type: circle, settings: {center: [-300*u, -240*u], radius: 80*u + b/2 - w}}
+    - {id: in_turn1_i, type: circle, settings: {center: [-300*u, -240*u], radius: 80*u - (b/2 - w)}}
+    - {id: in_turn1_r, type: difference, settings: {base: in_turn1_o, tools: [in_turn1_i]}}
+    - {id: in_turn1_b, type: rect, settings: {size: [200*u, 400*u], center: [-400*u, -240*u]}}
+    - {id: in_turn1, type: intersection, settings: {inputs: [in_turn1_r, in_turn1_b]}}
+    - {id: in_turn2_o, type: circle, settings: {center: [300*u, -80*u], radius: 80*u + b/2 - w}}
+    - {id: in_turn2_i, type: circle, settings: {center: [300*u, -80*u], radius: 80*u - (b/2 - w)}}
+    - {id: in_turn2_r, type: difference, settings: {base: in_turn2_o, tools: [in_turn2_i]}}
+    - {id: in_turn2_b, type: rect, settings: {size: [200*u, 400*u], center: [400*u, -80*u]}}
+    - {id: in_turn2, type: intersection, settings: {inputs: [in_turn2_r, in_turn2_b]}}
+    - {id: in_turn3_o, type: circle, settings: {center: [-300*u, 80*u], radius: 80*u + b/2 - w}}
+    - {id: in_turn3_i, type: circle, settings: {center: [-300*u, 80*u], radius: 80*u - (b/2 - w)}}
+    - {id: in_turn3_r, type: difference, settings: {base: in_turn3_o, tools: [in_turn3_i]}}
+    - {id: in_turn3_b, type: rect, settings: {size: [200*u, 400*u], center: [-400*u, 80*u]}}
+    - {id: in_turn3, type: intersection, settings: {inputs: [in_turn3_r, in_turn3_b]}}
+    - {id: in_turn4_o, type: circle, settings: {center: [300*u, 240*u], radius: 80*u + b/2 - w}}
+    - {id: in_turn4_i, type: circle, settings: {center: [300*u, 240*u], radius: 80*u - (b/2 - w)}}
+    - {id: in_turn4_r, type: difference, settings: {base: in_turn4_o, tools: [in_turn4_i]}}
+    - {id: in_turn4_b, type: rect, settings: {size: [200*u, 400*u], center: [400*u, 240*u]}}
+    - {id: in_turn4, type: intersection, settings: {inputs: [in_turn4_r, in_turn4_b]}}
+    - {id: in_bend_out_o, type: circle, settings: {center: [80*u, 400*u], radius: 80*u + b/2 - w}}
+    - {id: in_bend_out_i, type: circle, settings: {center: [80*u, 400*u], radius: 80*u - (b/2 - w)}}
+    - {id: in_bend_out_r, type: difference, settings: {base: in_bend_out_o, tools: [in_bend_out_i]}}
+    - {id: in_bend_out_b, type: rect, settings: {size: [200*u, 200*u], center: [-20*u, 300*u]}}
+    - {id: in_bend_out, type: intersection, settings: {inputs: [in_bend_out_r, in_bend_out_b]}}
+    - {id: r1, type: rect, settings: {size: [b, w], center: [0*u, -600*u]}}
+    - {id: r2, type: rect, settings: {size: [b, w], center: [0*u, -550*u]}}
+    - {id: r3, type: rect, settings: {size: [b, w], center: [0*u, -500*u]}}
+    - {id: r4, type: rect, settings: {size: [b, w], center: [0*u, -450*u]}}
+    - {id: r5, type: rect, settings: {size: [b, w], center: [0*u, -400*u]}}
+    - {id: r6, type: polygon, settings: {points: [[-80*u + (80*u - b/2)*(0.948985) - (-w/2)*(0.315322), -400*u + (80*u - b/2)*(0.315322) + (-w/2)*(0.948985)], [-80*u + (80*u + b/2)*(0.948985) - (-w/2)*(0.315322), -400*u + (80*u + b/2)*(0.315322) + (-w/2)*(0.948985)], [-80*u + (80*u + b/2)*(0.948985) - (w/2)*(0.315322), -400*u + (80*u + b/2)*(0.315322) + (w/2)*(0.948985)], [-80*u + (80*u - b/2)*(0.948985) - (w/2)*(0.315322), -400*u + (80*u - b/2)*(0.315322) + (w/2)*(0.948985)]]}}
+    - {id: r7, type: polygon, settings: {points: [[-80*u + (80*u - b/2)*(0.585099) - (-w/2)*(0.810962), -400*u + (80*u - b/2)*(0.810962) + (-w/2)*(0.585099)], [-80*u + (80*u + b/2)*(0.585099) - (-w/2)*(0.810962), -400*u + (80*u + b/2)*(0.810962) + (-w/2)*(0.585099)], [-80*u + (80*u + b/2)*(0.585099) - (w/2)*(0.810962), -400*u + (80*u + b/2)*(0.810962) + (w/2)*(0.585099)], [-80*u + (80*u - b/2)*(0.585099) - (w/2)*(0.810962), -400*u + (80*u - b/2)*(0.810962) + (w/2)*(0.585099)]]}}
+    - {id: r8, type: rect, settings: {size: [w, b], center: [-100*u, -320*u]}}
+    - {id: r9, type: rect, settings: {size: [w, b], center: [-150*u, -320*u]}}
+    - {id: r10, type: rect, settings: {size: [w, b], center: [-200*u, -320*u]}}
+    - {id: r11, type: rect, settings: {size: [w, b], center: [-250*u, -320*u]}}
+    - {id: r12, type: rect, settings: {size: [w, b], center: [-300*u, -320*u]}}
+    - {id: r13, type: polygon, settings: {points: [[-300*u + (80*u - b/2)*(-0.016594) - (-w/2)*(-0.999862), -240*u + (80*u - b/2)*(-0.999862) + (-w/2)*(-0.016594)], [-300*u + (80*u + b/2)*(-0.016594) - (-w/2)*(-0.999862), -240*u + (80*u + b/2)*(-0.999862) + (-w/2)*(-0.016594)], [-300*u + (80*u + b/2)*(-0.016594) - (w/2)*(-0.999862), -240*u + (80*u + b/2)*(-0.999862) + (w/2)*(-0.016594)], [-300*u + (80*u - b/2)*(-0.016594) - (w/2)*(-0.999862), -240*u + (80*u - b/2)*(-0.999862) + (w/2)*(-0.016594)]]}}
+    - {id: r14, type: polygon, settings: {points: [[-300*u + (80*u - b/2)*(-0.598474) - (-w/2)*(-0.801142), -240*u + (80*u - b/2)*(-0.801142) + (-w/2)*(-0.598474)], [-300*u + (80*u + b/2)*(-0.598474) - (-w/2)*(-0.801142), -240*u + (80*u + b/2)*(-0.801142) + (-w/2)*(-0.598474)], [-300*u + (80*u + b/2)*(-0.598474) - (w/2)*(-0.801142), -240*u + (80*u + b/2)*(-0.801142) + (w/2)*(-0.598474)], [-300*u + (80*u - b/2)*(-0.598474) - (w/2)*(-0.801142), -240*u + (80*u - b/2)*(-0.801142) + (w/2)*(-0.598474)]]}}
+    - {id: r15, type: polygon, settings: {points: [[-300*u + (80*u - b/2)*(-0.954087) - (-w/2)*(-0.299531), -240*u + (80*u - b/2)*(-0.299531) + (-w/2)*(-0.954087)], [-300*u + (80*u + b/2)*(-0.954087) - (-w/2)*(-0.299531), -240*u + (80*u + b/2)*(-0.299531) + (-w/2)*(-0.954087)], [-300*u + (80*u + b/2)*(-0.954087) - (w/2)*(-0.299531), -240*u + (80*u + b/2)*(-0.299531) + (w/2)*(-0.954087)], [-300*u + (80*u - b/2)*(-0.954087) - (w/2)*(-0.299531), -240*u + (80*u - b/2)*(-0.299531) + (w/2)*(-0.954087)]]}}
+    - {id: r16, type: polygon, settings: {points: [[-300*u + (80*u - b/2)*(-0.948985) - (-w/2)*(0.315322), -240*u + (80*u - b/2)*(0.315322) + (-w/2)*(-0.948985)], [-300*u + (80*u + b/2)*(-0.948985) - (-w/2)*(0.315322), -240*u + (80*u + b/2)*(0.315322) + (-w/2)*(-0.948985)], [-300*u + (80*u + b/2)*(-0.948985) - (w/2)*(0.315322), -240*u + (80*u + b/2)*(0.315322) + (w/2)*(-0.948985)], [-300*u + (80*u - b/2)*(-0.948985) - (w/2)*(0.315322), -240*u + (80*u - b/2)*(0.315322) + (w/2)*(-0.948985)]]}}
+    - {id: r17, type: polygon, settings: {points: [[-300*u + (80*u - b/2)*(-0.585097) - (-w/2)*(0.810963), -240*u + (80*u - b/2)*(0.810963) + (-w/2)*(-0.585097)], [-300*u + (80*u + b/2)*(-0.585097) - (-w/2)*(0.810963), -240*u + (80*u + b/2)*(0.810963) + (-w/2)*(-0.585097)], [-300*u + (80*u + b/2)*(-0.585097) - (w/2)*(0.810963), -240*u + (80*u + b/2)*(0.810963) + (w/2)*(-0.585097)], [-300*u + (80*u - b/2)*(-0.585097) - (w/2)*(0.810963), -240*u + (80*u - b/2)*(0.810963) + (w/2)*(-0.585097)]]}}
+    - {id: r18, type: rect, settings: {size: [w, b], center: [-300*u, -160*u]}}
+    - {id: r19, type: rect, settings: {size: [w, b], center: [-250*u, -160*u]}}
+    - {id: r20, type: rect, settings: {size: [w, b], center: [-200*u, -160*u]}}
+    - {id: r21, type: rect, settings: {size: [w, b], center: [-150*u, -160*u]}}
+    - {id: r22, type: rect, settings: {size: [w, b], center: [-100*u, -160*u]}}
+    - {id: r23, type: rect, settings: {size: [w, b], center: [-50*u, -160*u]}}
+    - {id: r24, type: rect, settings: {size: [w, b], center: [0*u, -160*u]}}
+    - {id: r25, type: rect, settings: {size: [w, b], center: [50*u, -160*u]}}
+    - {id: r26, type: rect, settings: {size: [w, b], center: [100*u, -160*u]}}
+    - {id: r27, type: rect, settings: {size: [w, b], center: [150*u, -160*u]}}
+    - {id: r28, type: rect, settings: {size: [w, b], center: [200*u, -160*u]}}
+    - {id: r29, type: rect, settings: {size: [w, b], center: [250*u, -160*u]}}
+    - {id: r30, type: rect, settings: {size: [w, b], center: [300*u, -160*u]}}
+    - {id: r31, type: polygon, settings: {points: [[300*u + (80*u - b/2)*(0.016594) - (-w/2)*(-0.999862), -80*u + (80*u - b/2)*(-0.999862) + (-w/2)*(0.016594)], [300*u + (80*u + b/2)*(0.016594) - (-w/2)*(-0.999862), -80*u + (80*u + b/2)*(-0.999862) + (-w/2)*(0.016594)], [300*u + (80*u + b/2)*(0.016594) - (w/2)*(-0.999862), -80*u + (80*u + b/2)*(-0.999862) + (w/2)*(0.016594)], [300*u + (80*u - b/2)*(0.016594) - (w/2)*(-0.999862), -80*u + (80*u - b/2)*(-0.999862) + (w/2)*(0.016594)]]}}
+    - {id: r32, type: polygon, settings: {points: [[300*u + (80*u - b/2)*(0.598474) - (-w/2)*(-0.801142), -80*u + (80*u - b/2)*(-0.801142) + (-w/2)*(0.598474)], [300*u + (80*u + b/2)*(0.598474) - (-w/2)*(-0.801142), -80*u + (80*u + b/2)*(-0.801142) + (-w/2)*(0.598474)], [300*u + (80*u + b/2)*(0.598474) - (w/2)*(-0.801142), -80*u + (80*u + b/2)*(-0.801142) + (w/2)*(0.598474)], [300*u + (80*u - b/2)*(0.598474) - (w/2)*(-0.801142), -80*u + (80*u - b/2)*(-0.801142) + (w/2)*(0.598474)]]}}
+    - {id: r33, type: polygon, settings: {points: [[300*u + (80*u - b/2)*(0.954087) - (-w/2)*(-0.299531), -80*u + (80*u - b/2)*(-0.299531) + (-w/2)*(0.954087)], [300*u + (80*u + b/2)*(0.954087) - (-w/2)*(-0.299531), -80*u + (80*u + b/2)*(-0.299531) + (-w/2)*(0.954087)], [300*u + (80*u + b/2)*(0.954087) - (w/2)*(-0.299531), -80*u + (80*u + b/2)*(-0.299531) + (w/2)*(0.954087)], [300*u + (80*u - b/2)*(0.954087) - (w/2)*(-0.299531), -80*u + (80*u - b/2)*(-0.299531) + (w/2)*(0.954087)]]}}
+    - {id: r34, type: polygon, settings: {points: [[300*u + (80*u - b/2)*(0.948985) - (-w/2)*(0.315322), -80*u + (80*u - b/2)*(0.315322) + (-w/2)*(0.948985)], [300*u + (80*u + b/2)*(0.948985) - (-w/2)*(0.315322), -80*u + (80*u + b/2)*(0.315322) + (-w/2)*(0.948985)], [300*u + (80*u + b/2)*(0.948985) - (w/2)*(0.315322), -80*u + (80*u + b/2)*(0.315322) + (w/2)*(0.948985)], [300*u + (80*u - b/2)*(0.948985) - (w/2)*(0.315322), -80*u + (80*u - b/2)*(0.315322) + (w/2)*(0.948985)]]}}
+    - {id: r35, type: polygon, settings: {points: [[300*u + (80*u - b/2)*(0.585099) - (-w/2)*(0.810962), -80*u + (80*u - b/2)*(0.810962) + (-w/2)*(0.585099)], [300*u + (80*u + b/2)*(0.585099) - (-w/2)*(0.810962), -80*u + (80*u + b/2)*(0.810962) + (-w/2)*(0.585099)], [300*u + (80*u + b/2)*(0.585099) - (w/2)*(0.810962), -80*u + (80*u + b/2)*(0.810962) + (w/2)*(0.585099)], [300*u + (80*u - b/2)*(0.585099) - (w/2)*(0.810962), -80*u + (80*u - b/2)*(0.810962) + (w/2)*(0.585099)]]}}
+    - {id: r36, type: rect, settings: {size: [w, b], center: [300*u, 0*u]}}
+    - {id: r37, type: rect, settings: {size: [w, b], center: [250*u, 0*u]}}
+    - {id: r38, type: rect, settings: {size: [w, b], center: [200*u, 0*u]}}
+    - {id: r39, type: rect, settings: {size: [w, b], center: [150*u, 0*u]}}
+    - {id: r40, type: rect, settings: {size: [w, b], center: [100*u, 0*u]}}
+    - {id: r41, type: rect, settings: {size: [w, b], center: [50*u, 0*u]}}
+    - {id: r42, type: rect, settings: {size: [w, b], center: [0*u, 0*u]}}
+    - {id: r43, type: rect, settings: {size: [w, b], center: [-50*u, 0*u]}}
+    - {id: r44, type: rect, settings: {size: [w, b], center: [-100*u, 0*u]}}
+    - {id: r45, type: rect, settings: {size: [w, b], center: [-150*u, 0*u]}}
+    - {id: r46, type: rect, settings: {size: [w, b], center: [-200*u, 0*u]}}
+    - {id: r47, type: rect, settings: {size: [w, b], center: [-250*u, 0*u]}}
+    - {id: r48, type: rect, settings: {size: [w, b], center: [-300*u, 0*u]}}
+    - {id: r49, type: polygon, settings: {points: [[-300*u + (80*u - b/2)*(-0.016594) - (-w/2)*(-0.999862), 80*u + (80*u - b/2)*(-0.999862) + (-w/2)*(-0.016594)], [-300*u + (80*u + b/2)*(-0.016594) - (-w/2)*(-0.999862), 80*u + (80*u + b/2)*(-0.999862) + (-w/2)*(-0.016594)], [-300*u + (80*u + b/2)*(-0.016594) - (w/2)*(-0.999862), 80*u + (80*u + b/2)*(-0.999862) + (w/2)*(-0.016594)], [-300*u + (80*u - b/2)*(-0.016594) - (w/2)*(-0.999862), 80*u + (80*u - b/2)*(-0.999862) + (w/2)*(-0.016594)]]}}
+    - {id: r50, type: polygon, settings: {points: [[-300*u + (80*u - b/2)*(-0.598474) - (-w/2)*(-0.801142), 80*u + (80*u - b/2)*(-0.801142) + (-w/2)*(-0.598474)], [-300*u + (80*u + b/2)*(-0.598474) - (-w/2)*(-0.801142), 80*u + (80*u + b/2)*(-0.801142) + (-w/2)*(-0.598474)], [-300*u + (80*u + b/2)*(-0.598474) - (w/2)*(-0.801142), 80*u + (80*u + b/2)*(-0.801142) + (w/2)*(-0.598474)], [-300*u + (80*u - b/2)*(-0.598474) - (w/2)*(-0.801142), 80*u + (80*u - b/2)*(-0.801142) + (w/2)*(-0.598474)]]}}
+    - {id: r51, type: polygon, settings: {points: [[-300*u + (80*u - b/2)*(-0.954087) - (-w/2)*(-0.299531), 80*u + (80*u - b/2)*(-0.299531) + (-w/2)*(-0.954087)], [-300*u + (80*u + b/2)*(-0.954087) - (-w/2)*(-0.299531), 80*u + (80*u + b/2)*(-0.299531) + (-w/2)*(-0.954087)], [-300*u + (80*u + b/2)*(-0.954087) - (w/2)*(-0.299531), 80*u + (80*u + b/2)*(-0.299531) + (w/2)*(-0.954087)], [-300*u + (80*u - b/2)*(-0.954087) - (w/2)*(-0.299531), 80*u + (80*u - b/2)*(-0.299531) + (w/2)*(-0.954087)]]}}
+    - {id: r52, type: polygon, settings: {points: [[-300*u + (80*u - b/2)*(-0.948985) - (-w/2)*(0.315322), 80*u + (80*u - b/2)*(0.315322) + (-w/2)*(-0.948985)], [-300*u + (80*u + b/2)*(-0.948985) - (-w/2)*(0.315322), 80*u + (80*u + b/2)*(0.315322) + (-w/2)*(-0.948985)], [-300*u + (80*u + b/2)*(-0.948985) - (w/2)*(0.315322), 80*u + (80*u + b/2)*(0.315322) + (w/2)*(-0.948985)], [-300*u + (80*u - b/2)*(-0.948985) - (w/2)*(0.315322), 80*u + (80*u - b/2)*(0.315322) + (w/2)*(-0.948985)]]}}
+    - {id: r53, type: polygon, settings: {points: [[-300*u + (80*u - b/2)*(-0.585097) - (-w/2)*(0.810963), 80*u + (80*u - b/2)*(0.810963) + (-w/2)*(-0.585097)], [-300*u + (80*u + b/2)*(-0.585097) - (-w/2)*(0.810963), 80*u + (80*u + b/2)*(0.810963) + (-w/2)*(-0.585097)], [-300*u + (80*u + b/2)*(-0.585097) - (w/2)*(0.810963), 80*u + (80*u + b/2)*(0.810963) + (w/2)*(-0.585097)], [-300*u + (80*u - b/2)*(-0.585097) - (w/2)*(0.810963), 80*u + (80*u - b/2)*(0.810963) + (w/2)*(-0.585097)]]}}
+    - {id: r54, type: rect, settings: {size: [w, b], center: [-300*u, 160*u]}}
+    - {id: r55, type: rect, settings: {size: [w, b], center: [-250*u, 160*u]}}
+    - {id: r56, type: rect, settings: {size: [w, b], center: [-200*u, 160*u]}}
+    - {id: r57, type: rect, settings: {size: [w, b], center: [-150*u, 160*u]}}
+    - {id: r58, type: rect, settings: {size: [w, b], center: [-100*u, 160*u]}}
+    - {id: r59, type: rect, settings: {size: [w, b], center: [-50*u, 160*u]}}
+    - {id: r60, type: rect, settings: {size: [w, b], center: [0*u, 160*u]}}
+    - {id: r61, type: rect, settings: {size: [w, b], center: [50*u, 160*u]}}
+    - {id: r62, type: rect, settings: {size: [w, b], center: [100*u, 160*u]}}
+    - {id: r63, type: rect, settings: {size: [w, b], center: [150*u, 160*u]}}
+    - {id: r64, type: rect, settings: {size: [w, b], center: [200*u, 160*u]}}
+    - {id: r65, type: rect, settings: {size: [w, b], center: [250*u, 160*u]}}
+    - {id: r66, type: rect, settings: {size: [w, b], center: [300*u, 160*u]}}
+    - {id: r67, type: polygon, settings: {points: [[300*u + (80*u - b/2)*(0.016594) - (-w/2)*(-0.999862), 240*u + (80*u - b/2)*(-0.999862) + (-w/2)*(0.016594)], [300*u + (80*u + b/2)*(0.016594) - (-w/2)*(-0.999862), 240*u + (80*u + b/2)*(-0.999862) + (-w/2)*(0.016594)], [300*u + (80*u + b/2)*(0.016594) - (w/2)*(-0.999862), 240*u + (80*u + b/2)*(-0.999862) + (w/2)*(0.016594)], [300*u + (80*u - b/2)*(0.016594) - (w/2)*(-0.999862), 240*u + (80*u - b/2)*(-0.999862) + (w/2)*(0.016594)]]}}
+    - {id: r68, type: polygon, settings: {points: [[300*u + (80*u - b/2)*(0.598474) - (-w/2)*(-0.801142), 240*u + (80*u - b/2)*(-0.801142) + (-w/2)*(0.598474)], [300*u + (80*u + b/2)*(0.598474) - (-w/2)*(-0.801142), 240*u + (80*u + b/2)*(-0.801142) + (-w/2)*(0.598474)], [300*u + (80*u + b/2)*(0.598474) - (w/2)*(-0.801142), 240*u + (80*u + b/2)*(-0.801142) + (w/2)*(0.598474)], [300*u + (80*u - b/2)*(0.598474) - (w/2)*(-0.801142), 240*u + (80*u - b/2)*(-0.801142) + (w/2)*(0.598474)]]}}
+    - {id: r69, type: polygon, settings: {points: [[300*u + (80*u - b/2)*(0.954087) - (-w/2)*(-0.299531), 240*u + (80*u - b/2)*(-0.299531) + (-w/2)*(0.954087)], [300*u + (80*u + b/2)*(0.954087) - (-w/2)*(-0.299531), 240*u + (80*u + b/2)*(-0.299531) + (-w/2)*(0.954087)], [300*u + (80*u + b/2)*(0.954087) - (w/2)*(-0.299531), 240*u + (80*u + b/2)*(-0.299531) + (w/2)*(0.954087)], [300*u + (80*u - b/2)*(0.954087) - (w/2)*(-0.299531), 240*u + (80*u - b/2)*(-0.299531) + (w/2)*(0.954087)]]}}
+    - {id: r70, type: polygon, settings: {points: [[300*u + (80*u - b/2)*(0.948985) - (-w/2)*(0.315322), 240*u + (80*u - b/2)*(0.315322) + (-w/2)*(0.948985)], [300*u + (80*u + b/2)*(0.948985) - (-w/2)*(0.315322), 240*u + (80*u + b/2)*(0.315322) + (-w/2)*(0.948985)], [300*u + (80*u + b/2)*(0.948985) - (w/2)*(0.315322), 240*u + (80*u + b/2)*(0.315322) + (w/2)*(0.948985)], [300*u + (80*u - b/2)*(0.948985) - (w/2)*(0.315322), 240*u + (80*u - b/2)*(0.315322) + (w/2)*(0.948985)]]}}
+    - {id: r71, type: polygon, settings: {points: [[300*u + (80*u - b/2)*(0.585099) - (-w/2)*(0.810962), 240*u + (80*u - b/2)*(0.810962) + (-w/2)*(0.585099)], [300*u + (80*u + b/2)*(0.585099) - (-w/2)*(0.810962), 240*u + (80*u + b/2)*(0.810962) + (-w/2)*(0.585099)], [300*u + (80*u + b/2)*(0.585099) - (w/2)*(0.810962), 240*u + (80*u + b/2)*(0.810962) + (w/2)*(0.585099)], [300*u + (80*u - b/2)*(0.585099) - (w/2)*(0.810962), 240*u + (80*u - b/2)*(0.810962) + (w/2)*(0.585099)]]}}
+    - {id: r72, type: rect, settings: {size: [w, b], center: [280*u, 320*u]}}
+    - {id: r73, type: rect, settings: {size: [w, b], center: [230*u, 320*u]}}
+    - {id: r74, type: rect, settings: {size: [w, b], center: [180*u, 320*u]}}
+    - {id: r75, type: rect, settings: {size: [w, b], center: [130*u, 320*u]}}
+    - {id: r76, type: rect, settings: {size: [w, b], center: [80*u, 320*u]}}
+    - {id: r77, type: polygon, settings: {points: [[80*u + (80*u - b/2)*(-0.315322) - (-w/2)*(-0.948985), 400*u + (80*u - b/2)*(-0.948985) + (-w/2)*(-0.315322)], [80*u + (80*u + b/2)*(-0.315322) - (-w/2)*(-0.948985), 400*u + (80*u + b/2)*(-0.948985) + (-w/2)*(-0.315322)], [80*u + (80*u + b/2)*(-0.315322) - (w/2)*(-0.948985), 400*u + (80*u + b/2)*(-0.948985) + (w/2)*(-0.315322)], [80*u + (80*u - b/2)*(-0.315322) - (w/2)*(-0.948985), 400*u + (80*u - b/2)*(-0.948985) + (w/2)*(-0.315322)]]}}
+    - {id: r78, type: polygon, settings: {points: [[80*u + (80*u - b/2)*(-0.810963) - (-w/2)*(-0.585097), 400*u + (80*u - b/2)*(-0.585097) + (-w/2)*(-0.810963)], [80*u + (80*u + b/2)*(-0.810963) - (-w/2)*(-0.585097), 400*u + (80*u + b/2)*(-0.585097) + (-w/2)*(-0.810963)], [80*u + (80*u + b/2)*(-0.810963) - (w/2)*(-0.585097), 400*u + (80*u + b/2)*(-0.585097) + (w/2)*(-0.810963)], [80*u + (80*u - b/2)*(-0.810963) - (w/2)*(-0.585097), 400*u + (80*u - b/2)*(-0.585097) + (w/2)*(-0.810963)]]}}
+    - {id: r79, type: rect, settings: {size: [b, w], center: [0*u, 400*u]}}
+    - {id: r80, type: rect, settings: {size: [b, w], center: [0*u, 450*u]}}
+    - {id: r81, type: rect, settings: {size: [b, w], center: [0*u, 500*u]}}
+    - {id: r82, type: rect, settings: {size: [b, w], center: [0*u, 550*u]}}
+    - {id: r83, type: rect, settings: {size: [b, w], center: [0*u, 600*u]}}
+    - {id: r0, type: rect, settings: {size: [b, w], center: [0*u, -650*u + w/2]}}
+    - {id: r84, type: rect, settings: {size: [b, w], center: [0*u, 650*u - w/2]}}
+    - {id: band, type: union, settings: {inputs: [leg_in, row1, row2, row3, row4, row5, leg_out, bend_in, turn1, turn2, turn3, turn4, bend_out]}}
+    - {id: inside, type: union, settings: {inputs: [in_leg_in, in_row1, in_row2, in_row3, in_row4, in_row5, in_leg_out, in_bend_in, in_turn1, in_turn2, in_turn3, in_turn4, in_bend_out]}}
+    - {id: rungs, type: union, settings: {inputs: [r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27, r28, r29, r30, r31, r32, r33, r34, r35, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45, r46, r47, r48, r49, r50, r51, r52, r53, r54, r55, r56, r57, r58, r59, r60, r61, r62, r63, r64, r65, r66, r67, r68, r69, r70, r71, r72, r73, r74, r75, r76, r77, r78, r79, r80, r81, r82, r83, r84]}}
+    - {id: openings, type: difference, settings: {base: inside, tools: [rungs]}}
+    - {id: metal, type: difference, settings: {base: band, tools: [openings]}}
+materials:
+  - {id: film, override: {sigma: sig}, select: ['dom:metal']}
+physics:
+  - id: ec
+    type: currents
+    select: ['dom:metal']
+    settings: {thickness: d}
+    bcs:
+      - {id: in, type: terminal, label: "Current in", select: ['bnd:leg_in.bottom'], settings: {I: I}}
+      - {id: out, type: ground, label: "Ground", select: ['bnd:leg_out.top']}
+mesh:
+  size: {hmax: "min(q*w, hx)", grading: 0.3}
+studies:
+  - {id: std, type: stationary, label: "One line width", physics: [ec]}
+  - {id: point, type: stationary, label: "One point of the sweep", physics: [ec]}
+  - id: widths
+    type: parametric
+    label: "Width of the lines"
+    physics: [ec]
+    settings:
+      study: point
+      sweep:
+        - {param: w, values: [0.3 um, 0.5 um, 1 um, 2 um, 4 um, 5 um]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: sol_w, type: solution, data: widths}
+    - {id: inner, type: cutpoint, label: "Inner rail in a turn", data: sol, points: [[-300*u - (80*u - b/2 + w/2), -240*u]]}
+    - {id: outer, type: cutpoint, label: "Outer rail in a turn", data: sol, points: [[-300*u - (80*u + b/2 - w/2), -240*u]]}
+  evaluations:
+    - id: ev
+      data: inner
+      items:
+        - {id: share_inner, type: point, data: inner, expr: "sqrt(ec.J.x^2 + ec.J.y^2)*w*d/I", unit: '1', label: "share of the current in the inner rail"}
+        - {id: share_outer, type: point, data: outer, expr: "sqrt(ec.J.x^2 + ec.J.y^2)*w*d/I", unit: '1', label: "share of the current in the outer rail"}
+    - id: ev_R
+      data: sol
+      items:
+        - {id: R, type: global, expr: ec.R_in, unit: ohm, label: "resistance"}
+    - id: ev_w
+      data: sol_w
+      items:
+        - {id: R_w, type: global, expr: ec.R_in, unit: ohm, label: "resistance"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_R, from: ev_R}
+    - {id: tbl_w, from: ev_w}
+  plots:
+    - id: share
+      type: plot2d
+      label: "Share of the current in each line"
+      data: sol
+      view: {camera: {at: [0.1, 0.315], zoom: 5}}
+      items:
+        - {id: share_s, type: surface, expr: "sqrt(ec.J.x^2 + ec.J.y^2)*w*d/I", unit: '1', range: {rule: manual, min: 0, max: 0.7}}
+    - id: potential
+      type: plot2d
+      label: "Potential"
+      data: sol
+      items:
+        - {id: potential_s, type: surface, expr: ec.V, unit: V}
+    - id: against_w
+      type: plot1d
+      label: "Resistance against line width"
+      items:
+        - {id: against_w_c, type: tablegraph, table: tbl_w}
+provenance:
+  values:
+    params.w: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.b: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.I: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.d: {basis: user, date: 2026-12-28, note: "modelling choice: depth of 1 m, as usual for a flat model"}
+    params.sig: {basis: user, date: 2026-12-28, note: "unit value, not a metal"}
+    params.u: {basis: user, date: 2026-12-28, note: "unit of the drawing"}
+    params.hx: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.q: {basis: user, date: 2026-12-28, note: "modelling choice"}
+assumptions:
+  - {text: "The film has the same thickness everywhere, and the current enters and leaves over the whole end of the ladder", paths: [physics.ec]}
+  - {text: "The resistance scales with the sheet resistance: multiply the number by the ohm per square of a real film", paths: [materials.film]}
+  - {text: "At the ends of four turns two rungs stand 1.3 um apart, as in the drawing; they merge when the lines are wider", paths: [geometry]}

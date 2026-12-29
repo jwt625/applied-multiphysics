@@ -8,10 +8,25 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Reduced frequency sweeps of 3D waves keep fields up to 400 MB: those that plots and evaluations name, the first, the last and an even choice between them; a note names the frequencies. S and powers are there for every frequency.
 - Layer stacks along x or y can have sides that repeat (periodic conditions); before, only stacks along z.
 - Level maps of a stack: where a layer gets much wider or narrower in one direction, it now takes more cells along its height instead of being refused, and a note says how many.
+- New model: a tapered slot antenna on a circuit board, 2 to 6.5 GHz: reflection over frequency, the field in the plane of the copper at one moment of the period, and the gain over all directions.
+- New model: a lithium niobate bender on silicon, with the movement of its free end from 100 Hz to 10 MHz.
+- New model: a lithium niobate cantilever between two metal films, with its 20 lowest tones and its answer to a voltage near the stretching tone.
+- New model: a round current loop beside a straight line, and their mutual inductance against the radius of the loop.
+- New model: six tubes inside each other, in turn permeable and field-expelling, that carry the field of a ring from one end to the other.
+- New model: a can of high permeability in three current rings: how much field comes in through its open end, and against the permeability of the metal.
+- New model: two disc magnets that attract each other, with the field between them and the force against distance.
+- New model: two coils of 1734 turns with a thin permeable disc between them, and their inductances against its permeability.
+- Waves in 3D: the magnetic field of standing waves, of periodic cells and of a plane wave on a body, and the electric and magnetic energy density (`We`, `Wm`). An integral of these gives the share of the energy in a part, also in a layer that is far thinner than the rest.
+- The permittivity can be read in expressions as `eps_r`, in 3D and in 2D.
+- Standing waves in 3D with several materials: the electric field at a material border keeps one value on each side. Before, plots and integrals took the mean of both.
 - Fixed: a name used twice, for example by a plot and by a physics, silently removed all results. Compute now stops and names both places.
 - Fixed: an evaluation at several points shows every value under the picture, not "not evaluated". More than six points are left to the table.
 - Fixed: electrostatics with given potentials only: the potential is found under its name `V`, so the first picture is no longer empty.
 - Fixed: a slice of a logarithm or root of a field in a 3D body drew nothing where the field passes below zero between nodes; an expression that cannot be drawn now says why above the picture.
+- New model: sound in an even silicon plate, folded into a small cell, with its bands and four kinds of plate waves.
+- New model: an empty round channel in silicon whose wall guides seven waves of sound near 5 GHz.
+- New model: one cell of a hanging silicon beam with wavy sides and holes, with its light and its vibrations.
+- New model: a flat metal line drawn as a ladder, two rails and 85 rungs in a snake of six turns: how the current divides between the rails, and the resistance against the width of the lines.
 
 ## 0.2.21 - 2026-12-28
 
