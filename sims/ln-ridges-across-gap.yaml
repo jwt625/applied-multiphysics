@@ -1,0 +1,128 @@
+# Two lithium niobate ridges on their films, cut apart by an open gap of 100 nm. Light of the wave with its field across the gap runs
+# in both ridges and partly in the empty gap. Shape is the author's own design.
+schema: amp-spec/0
+id: ln-ridges-across-gap
+title: Two lithium niobate ridges with an open gap
+description: "Two ridges of lithium niobate, 600 nm wide and 300 nm high on films of 300 nm, hang in air with a gap of 100 nm between them that cuts through ridge and film. The first wave has the same field direction in both halves and part of its power in the empty gap; in the second wave the two halves work against each other. The narrower the gap, the further apart the two indices."
+params:
+  gap: {value: 100, unit: nm, range: [30, 500], description: "distance between the two halves"}
+  w_ridge: {value: 600, unit: nm, description: "width of each ridge"}
+  t_ridge: {value: 300, unit: nm, description: "height of the ridge above the film"}
+  t_film: {value: 300, unit: nm, description: "thickness of the film"}
+  w_film: {value: 5, unit: um, description: "width of the film on each side, from the gap to the wall"}
+  h_air: {value: 3, unit: um, description: "air above and below, to the wall"}
+  lambda0: {value: 1.55, unit: um, description: "vacuum wavelength"}
+geometry:
+  dim: 2
+  features:
+    - {id: window, type: rect, settings: {size: ["2*w_film + gap", "2*h_air"], center: [0 um, 0 um]}}
+    - {id: film_right, type: rect, settings: {size: [w_film, t_film], center: ["gap/2 + w_film/2", "-t_film/2"]}}
+    - {id: film_left, type: rect, settings: {size: [w_film, t_film], center: ["-gap/2 - w_film/2", "-t_film/2"]}}
+    - {id: ridge_right, type: rect, settings: {size: [w_ridge, t_ridge], center: ["gap/2 + w_ridge/2", "t_ridge/2"]}}
+    - {id: ridge_left, type: rect, settings: {size: [w_ridge, t_ridge], center: ["-gap/2 - w_ridge/2", "t_ridge/2"]}}
+    - {id: opening, type: rect, settings: {size: [gap, "t_film + t_ridge"], center: [0 um, "(t_ridge - t_film)/2"]}}
+    - {id: around, type: difference, settings: {base: window, tools: [film_right, film_left, ridge_right, ridge_left, opening], keepTools: true}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:film_right', 'dom:film_left', 'dom:ridge_right', 'dom:ridge_left']}
+  - {id: Air, ref: materials/air, select: ['dom:around', 'dom:opening']}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ['dom:film_right', 'dom:film_left', 'dom:ridge_right', 'dom:ridge_left', 'dom:around', 'dom:opening']
+    settings: {order: 2, crystals: [{material: LN, cut: z, propagation: y}]}
+    bcs:
+      - {id: walls, type: pec, label: "Metal walls of the window", select: ['bnd:window.left', 'bnd:window.right', 'bnd:window.top', 'bnd:window.bottom', 'bnd:film_right.right', 'bnd:film_left.left']}
+mesh:
+  size: {hmax: 0.3 um, grading: 0.3}
+  refine:
+    - {select: ['dom:film_right', 'dom:film_left'], h: 0.1 um}
+    - {select: ['dom:ridge_right', 'dom:ridge_left'], h: 0.05 um}
+    - {select: ['dom:opening'], h: "min(gap/3, 0.05[um])"}
+    - {select: ['bnd:ridge_right.left', 'bnd:ridge_right.right', 'bnd:ridge_right.top', 'bnd:ridge_left.left', 'bnd:ridge_left.right', 'bnd:ridge_left.top', 'bnd:film_right.left', 'bnd:film_left.right'], h: 0.02 um}
+studies:
+  - {id: modes, type: mode, label: "one gap", physics: [ewg], settings: {wavelength: lambda0, nModes: 2}}
+  - {id: each_gap, type: mode, label: "step of the sweep", physics: [ewg], settings: {wavelength: lambda0, nModes: 2}}
+  - id: gaps
+    type: parametric
+    label: "8 gaps"
+    physics: [ewg]
+    settings:
+      study: each_gap
+      sweep:
+        - {param: gap, values: [30 nm, 50 nm, 75 nm, 100 nm, 150 nm, 200 nm, 300 nm, 500 nm]}
+results:
+  datasets:
+    - {id: sol_modes, type: solution, data: modes}
+    - {id: sol_gaps, type: solution, data: gaps}
+    - {id: across, type: cutline, data: sol_modes, from: [-1.5 um, 50 nm], to: [1.5 um, 50 nm], n: 601}
+  evaluations:
+    - id: ev_modes
+      data: sol_modes
+      items:
+        - {id: n_even, type: global, expr: ewg.neff_0, unit: "1", label: "index, field alike in both halves"}
+        - {id: n_odd, type: global, expr: ewg.neff_1, unit: "1", label: "index, field opposite in the halves"}
+        - {id: p_gap, type: integral, steps: 0, expr: "(ewg.Ex*ewg.Hy - ewg.Ey*ewg.Hx)/(2*ewg.powerW_0)", over: ['dom:opening'], unit: "1", label: "share of the power in the gap, first wave"}
+        - {id: L_c, type: global, expr: "lambda0/(2*(ewg.neff_0 - ewg.neff_1))", unit: um, label: "length after which light has changed to the other ridge"}
+    - id: ev_n
+      data: sol_gaps
+      items:
+        - {id: s_even, type: global, expr: ewg.neff_0, unit: "1", label: "field alike in both halves"}
+        - {id: s_odd, type: global, expr: ewg.neff_1, unit: "1", label: "field opposite in the halves"}
+    - id: ev_share
+      data: sol_gaps
+      items:
+        - {id: s_gap, type: integral, steps: 0, expr: "(ewg.Ex*ewg.Hy - ewg.Ey*ewg.Hx)/(2*ewg.powerW_0)", over: ['dom:opening'], unit: "1", label: "first wave"}
+  tables:
+    - {id: tbl_modes, from: ev_modes}
+    - {id: tbl_n, from: ev_n}
+    - {id: tbl_share, from: ev_share}
+  plots:
+    - id: first
+      type: plot2d
+      data: sol_modes
+      steps: 0
+      label: "First wave: field across the gap"
+      view: {camera: {zoom: 3}}
+      items:
+        - {id: first_s, type: surface, expr: ewg.Ex, unit: V/m}
+    - id: second
+      type: plot2d
+      data: sol_modes
+      steps: 1
+      label: "Second wave: field across the gap"
+      view: {camera: {zoom: 3}}
+      items:
+        - {id: second_s, type: surface, expr: ewg.Ex, unit: V/m, colormap: balance}
+    - id: line
+      type: plot1d
+      label: "First wave on a line through ridges and gap, 50 nm above the film"
+      items:
+        - {id: line_x, type: linegraph, data: across, x: x, expr: ewg.Ex, unit: V/m, steps: 0}
+    - id: index
+      type: plot1d
+      label: "Effective index over the gap"
+      items:
+        - {id: index_t, type: tablegraph, table: tbl_n}
+    - id: share
+      type: plot1d
+      label: "Share of the power in the gap"
+      items:
+        - {id: share_t, type: tablegraph, table: tbl_share}
+provenance:
+  values:
+    params.gap: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_ridge: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_ridge: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_film: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_film: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h_air: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.lambda0: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml n (Zelmon 1997)", date: 2026-12-28}
+    materials.Air.ref: {basis: reference_correlation, source: "materials/air.yaml n (Ciddor 1996)", date: 2026-12-28}
+assumptions:
+  - {text: "Only the cross-section is solved; the length after which light changes over holds for ridges that stay the same along the way", paths: [geometry]}
+  - {text: "The halves hang in air without a support; on a chip a bridge or an oxide layer carries them", paths: [geometry]}
+  - {text: "The optic axis of the crystal stands upright; the field across the gap then sees the larger index 2.211", paths: [physics.ewg.settings]}
+  - {text: "Metal walls close the window and cut the films at 5 um; walls 3 um further out change the index of the first wave by less than 0.00001, but not so the waves of the film that follow after the second one", paths: [physics.ewg.bcs]}
+  - {text: "Cells of 50 nm in ridges and gap and 20 nm at their edges; cells of less than half that size change both indices by less than 0.0001", paths: [mesh]}
+missing: []

@@ -39,6 +39,7 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'silicon-wavy-beam-light-and-motion': 'The comparison with another solver is not finished',
 	'channel-guided-sound': 'The comparison with another solver is not finished',
 	'silicon-plate-waves': 'The comparison with another solver is not finished',
+	'silicon-coated-glass-rod': 'The comparison with another solver is not finished',
 	'ln-fbar-2d': 'The plate has many modes close together around the value of the formula, so agreement with it would prove nothing',
 	'membrane-air': 'No published value and no formula for the membrane with its weight and the air together',
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
