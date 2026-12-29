@@ -9,6 +9,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: a cable between two very small capacitors, with its first four resonances and a peak only 73 Hz wide.
 - New model: two resonators joined by a capacitor, which ring at two frequencies instead of one.
 - New physics: electric circuits over frequency, with resistors, inductors, capacitors, sources and uniform lines. The drawing shows the voltages.
+- Reduced frequency sweeps of 3D waves keep fields up to 400 MB: those that plots and evaluations name, the first, the last and an even choice between them; a note names the frequencies. S and powers are there for every frequency.
+- Layer stacks along x or y can have sides that repeat (periodic conditions); before, only stacks along z.
+- Level maps of a stack: where a layer gets much wider or narrower in one direction, it now takes more cells along its height instead of being refused, and a note says how many.
 - New model: a tapered slot antenna on a circuit board, 2 to 6.5 GHz: reflection over frequency, the field in the plane of the copper at one moment of the period, and the gain over all directions.
 - New model: a lithium niobate bender on silicon, with the movement of its free end from 100 Hz to 10 MHz.
 - New model: a lithium niobate cantilever between two metal films, with its 20 lowest tones and its answer to a voltage near the stretching tone.
@@ -20,6 +23,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Waves in 3D: the magnetic field of standing waves, of periodic cells and of a plane wave on a body, and the electric and magnetic energy density (`We`, `Wm`). An integral of these gives the share of the energy in a part, also in a layer that is far thinner than the rest.
 - The permittivity can be read in expressions as `eps_r`, in 3D and in 2D.
 - Standing waves in 3D with several materials: the electric field at a material border keeps one value on each side. Before, plots and integrals took the mean of both.
+- Slices of standing waves and vibrations get a colour range from what they show. Before, they were one flat colour until a range was set by hand.
+- A plot of a standing wave or vibration with a range set by hand shows the values in their unit, also on a mirrored model.
+- Plots of a mirrored, revolved or repeated model open with the saved camera of the plot, and a mirrored mode has the same scale as the solved part.
 - Fixed: a name used twice, for example by a plot and by a physics, silently removed all results. Compute now stops and names both places.
 - Fixed: an evaluation at several points shows every value under the picture, not "not evaluated". More than six points are left to the table.
 - Fixed: electrostatics with given potentials only: the potential is found under its name `V`, so the first picture is no longer empty.
@@ -28,6 +34,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: an empty round channel in silicon whose wall guides seven waves of sound near 5 GHz.
 - New model: one cell of a hanging silicon beam with wavy sides and holes, with its light and its vibrations.
 - New model: a flat metal line drawn as a ladder, two rails and 85 rungs in a snake of six turns: how the current divides between the rails, and the resistance against the width of the lines.
+- Sixteen models are rated against another solver, quantity by quantity. Most quantities lie within 10 %; those of the magnets, the coils, the ladder line and the lithium niobate bender on silicon lie within 1 %. Further off, each with its cause where one is known: reflected power of the silicon guide between metal guides and of the tapered slot antenna, the field across the opening of that antenna, the power far from the band of the coplanar filter, and the pull on the aluminium alone of the silicon combs.
+- The lithium niobate strips with end electrodes say that no result of the other calculation is there to compare with.
 
 ## 0.2.21 - 2026-12-28
 

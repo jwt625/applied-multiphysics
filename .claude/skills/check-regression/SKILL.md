@@ -21,7 +21,7 @@ Data: `validation/paper-regression/` (frozen inputs and results, engine versions
 | end of a stage, before an engine release | `R stage --jobs 3` in the background | about 1 h |
 | a paper moved | `R moved --from <report.json>` | minutes to an hour |
 
-- `daily`: a few quick papers that together use most physics types; it prints the types it does not cover. If your change is in one of those, name the papers: `R stage <paper> <paper>`.
+- `daily`: a few quick papers that together use most physics types; it prints the types it does not cover. If your change is in one of those, name the papers: `R stage <paper> <paper>`. The 2D wave study is not in it (its shortest paper takes 7 min); `packages/physics/test/wave2d-stored.test.ts` compares three library models with stored numbers in 2 s.
 - `merge`: measured cases with the inputs of the working tree. `stage` and `moved`: papers with their frozen inputs, so a changed material file shows in `merge` only.
 - `pnpm test:daily` leaves slow tests out (each runs within 7 days) and says how many. It is for local work only. Before a merge or a release, and on CI, the complete suite runs: `pnpm test`. Never report "all tests pass" from the short command.
 - Stopped or cut off: `R stage --continue logs/regression/<folder>`.
