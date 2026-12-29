@@ -17,7 +17,7 @@ import { pairPeriodicNodes } from './periodic.ts';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, tetMinDihedralDeg } from './quality.ts';
 import type { Projector } from './refine.ts';
-import { Warp } from './levelmap.ts';
+import { cut, Warp } from './levelmap.ts';
 
 export interface StackMeshOptions {
   mesh2d?: MeshOptions2D;
@@ -55,6 +55,8 @@ function bent(X: ArrayLike<number>, C: ArrayLike<number>, c: number): number {
   }
   return lo / hi;
 }
+/** Whether a curved side turns a cell over (level maps, which otherwise keep every curve). */
+const curlsOver = (X: ArrayLike<number>, C: ArrayLike<number>): boolean => { for (let c = 0; c < C.length / 10; c++) if (!(bent(X, C, c) > 0)) return true; return false; };
 /** Cells that a curved side turns over get straight sides (their neighbours share them); null when there are none. */
 function straighten(X: number[], C: Int32Array): { cells: number; near: number[] } | null {
   const done = new Set<number>(), nc = C.length / 10;
@@ -232,6 +234,8 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
     });
     if (extra.length) opt2.refine = [...(o.mesh2d?.refine ?? []), ...extra];
   }
+  // sides that a turn maps onto each other are paired about an axis along z (periodic.ts); sides that repeat along a line in any direction
+  if (st.axis && o.periodic?.some((p) => p.turn)) throw new Error(`mesh: stack ${st.id}: sides that repeat around an axis (m) need the stack along z, and it stands along ${st.axis}; stack along z, or give k for sides that repeat along a line`);
   const sides = periodicWalls(st, o.periodic ?? []);
   const m2 = sides.length ? alikeNumbered(mesh2d(ov, { ...opt2, periodic: sides }), sides) : mesh2d(ov, opt2);
   const t2d = performance.now();
@@ -248,14 +252,18 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
     const ar = (X2[2 * b]! - X2[2 * a]!) * (X2[2 * c + 1]! - X2[2 * a + 1]!) - (X2[2 * c]! - X2[2 * a]!) * (X2[2 * b + 1]! - X2[2 * a + 1]!);
     tri.set(ar >= 0 ? [a, b, c] : [a, c, b], 3 * t);
   }
+  // the nodes of a level map are moved after meshing (levelmap.ts)
+  const warp = st.maps?.length ? new Warp(st, st.maps) : null;
+  const cellsUp = (L: Stack['layers'][number]): number[] => subdivideInterval(L.z[0], L.z[1], L.nz ? (L.z[1] - L.z[0]) / L.nz : (L.dz ?? hz));
   // z planes
   const zs: number[] = [st.layers[0]!.z[0]];
-  const layerStart: number[] = [];
-  for (const L of st.layers) {
+  const layerStart: number[] = [], finer: string[] = [];
+  st.layers.forEach((L, k) => {
     layerStart.push(zs.length - 1);
-    const dz = L.nz ? (L.z[1] - L.z[0]) / L.nz : (L.dz ?? hz);
-    zs.push(...subdivideInterval(L.z[0], L.z[1], dz));
-  }
+    const up = cellsUp(L), f = warp ? warp.cutsNeeded(k, up, N, X2, tri, (t) => st.dom3[TD[t]! * nL + k]! >= 0) : 1;
+    if (f > 1) finer.push(`stack ${st.id}: layer '${L.id}' changes its width so much under the level map of ${warp!.names(k)} that cells of its full height would turn inside out; it has ${f * up.length} cells along its height instead of ${up.length}`);
+    zs.push(...cut(L.z[0], up, f));
+  });
   layerStart.push(zs.length - 1);
   const nP = zs.length;
   // leaning walls: movement of the 2D nodes at every z plane, linear between the planes of a layer
@@ -267,11 +275,8 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
     if (t === 0 || t === 1) return t ? b : a;
     return a || b ? X2.map((_, i) => (1 - t) * (a ? a[i]! : 0) + t * (b ? b[i]! : 0)) : null;
   });
-  // the nodes of a level map are moved after meshing (levelmap.ts)
-  const warp = st.maps?.length ? new Warp(st, st.maps) : null;
   if (warp && moved) throw new Error(`mesh: stack ${st.id}: level maps and sloped walls cannot be combined`);
   if (warp && o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a level map (extrude map) and periodic sides cannot be combined`);
-  if (st.axis && o.periodic?.length) throw new Error(`mesh: stack ${st.id}: a stack along ${st.axis} and periodic sides cannot be combined; stack along z`);
   warp?.checkKinks(X2, tri, (t, k) => st.dom3[TD[t]! * nL + k]! >= 0);
   const layerOf = (p: number): number => { let k = nL - 1; while (k > 0 && layerStart[k]! > p) k--; return k; };
   const gx = (g: number) => X2[2 * (g % N)]! + (shift?.[Math.floor(g / N)]?.[2 * (g % N)] ?? 0), gy = (g: number) => X2[2 * (g % N) + 1]! + (shift?.[Math.floor(g / N)]?.[2 * (g % N) + 1] ?? 0), gz = (g: number) => zs[Math.floor(g / N)]!;
@@ -435,7 +440,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       });
     }
   }
-  const straight = order === 2 && shift ? straighten(coords, C) : null;
+  const straight = order === 2 && (shift || (warp && curlsOver(coords, C))) ? straighten(coords, C) : null;
   // a stack along x or y: the finished body is turned, which moves no cell against another
   const nodes = Float64Array.from(coords), ax = axesOf(st);
   if (st.axis) for (let i = 0; i < coords.length; i++) nodes[i - (i % 3) + ax[i % 3]!] = coords[i]!;
@@ -460,8 +465,8 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   mesh.quality = stackQuality(mesh);
   const md = mesh.quality.minDihedralDeg;
   const flat = md !== undefined && md < FLAT_TET_DEG ? flatLayerWarnings(st, mesh) : [];
-  if (straight) st.warnings.push(`stack ${st.id}: ${straight.cells} cells beside a round leaning wall were turned over by its curve, the first near (${straight.near.map((x) => Number(x.toPrecision(4))).join(', ')}) m; their sides are straight now, so the wall is flat there. Use smaller cells along that wall to follow it`);
-  const warnings = [...new Set([...st.warnings, ...(m2.warnings ?? []), ...flat])];
+  if (straight) st.warnings.push(`stack ${st.id}: ${straight.cells} cells beside a round wall that leans were turned over by its curve, the first near (${straight.near.map((x) => Number(x.toPrecision(4))).join(', ')}) m; their sides are straight now, so the wall is flat there. Use smaller cells along that wall to follow it`);
+  const warnings = [...new Set([...st.warnings, ...finer, ...(m2.warnings ?? []), ...flat])];
   if (warnings.length) mesh.warnings = warnings;
   mesh.stats = {
     nodes: nodes.length / 3, cells: dom.length, facets: fb.length, tris2d: nT, planes: nP, layers: nL,
