@@ -12,6 +12,7 @@ import { COUPLING_REGISTRATIONS } from './couplings/index.ts';
 import { HEAT_CONDITIONS, HEAT_SCALARS, HEAT_SETTINGS } from './heat/spec.ts';
 import { MOISTURE_REGISTRATIONS } from './moisture/spec.ts';
 import { PLANNED_REGISTRATIONS } from './planned.ts';
+import { CIRCUIT_REGISTRATIONS, RESULT_NAMES_CIRCUIT } from './circuit/spec.ts';
 import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './modes/coupled.ts';
 import { SEMI_REGISTRATIONS, RESULT_NAMES_SEMI } from './semi/spec.ts';
 import { FORCE_TEXT, MAGNETOSTATICS_REGISTRATIONS, RESULT_NAMES_EDDY } from './magnetostatics/spec.ts';
@@ -102,6 +103,7 @@ export const L4_REGISTRATIONS: Registration[] = [
   ...EM3D_REGISTRATIONS,
   ...SEMI_REGISTRATIONS,
   ...MOISTURE_REGISTRATIONS,
+  ...CIRCUIT_REGISTRATIONS,
   ...PLANNED_REGISTRATIONS,
 ];
 
@@ -119,6 +121,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   acoustics: { fields: ['p', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.fields], scalars: ['f_<k>', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.scalars] },
   'emw-2d': RESULT_NAMES_WAVE2D['emw-2d']!,
   ...RESULT_NAMES_SEMI,
+  ...RESULT_NAMES_CIRCUIT,
   // monolithic couplings (lane MT): fields keep their physics tags (u: elastic, V: electrostatics, p: acoustics)
   piezoelectric: { fields: ['u', 'V', 'u_re', 'u_im', 'normu', 'V_re', 'V_im', 'V_abs', 'p_re', 'p_im', 'p_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'fIm_<k>', 'Q_<k>', 'layer_<k>', 'solid_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<layer>', 'V_<t>_<k>', 'share_L_<t>_<k>', 'freq', 'u_max', ...['V_<t>', 'Q_<t>', 'I_<t>', 'Y_<t>', 'Y_<i>_<j>', 'Yin_<t>'].flatMap((x) => ['re', 'im', 'abs', 'phase'].map((k) => `${x}_${k}`))] },
   'acoustic-structure': { fields: ['u', 'p', 'u_re', 'u_im', 'normu', 'p_re', 'p_im', 'p_abs', 'p_sc_re', 'p_sc_im', 'p_sc_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'fIm_<k>', 'Q_<k>', 'layer_<k>', 'solid_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<condition>', 'freq', 'u_max'] },

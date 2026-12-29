@@ -1,0 +1,120 @@
+# Line of 1 m between two very small capacitors: it rings where it is a whole number of half waves long, each time with a very narrow peak.
+# The values are the author's own. The line is solved exactly at any length, there is no mesh error; the mesh carries the picture.
+# Checks: chain matrix of the line between two series capacitors, same voltages to nine digits; resonances n v / (2 l) / (1 + 2 C Z0 v / l) with v = 2.306e8 m/s, Z0 = 50.0 ohm.
+# Found: 115.235654, 230.471309, 345.706964 and 460.942621 MHz; widths (at 0.707 of the height) 73, 293, 659 and 1172 Hz.
+schema: amp-spec/0
+id: line-between-capacitors
+title: Line that rings between two capacitors
+description: "A cable of 1 m without loss, 50 ohm, hangs between two capacitors of only 27.6 fF; on one side is a source of 1 V, on the other a load of 50 ohm. Almost nothing gets in or out, so waves run to and fro in the cable for a long time. When it is one, two, three or four half waves long, its ends reach 1000, 500, 334 and 250 V, and the whole volt of the source arrives at the load. The peak at 115 MHz is only 73 Hz wide. The drawing is a circuit diagram; the colour of the long bar is the voltage along the cable."
+params:
+  l_line: {value: 1, unit: m, description: "length of the line"}
+  L_m: {value: 216.8, unit: nH/m, description: "inductance per length"}
+  C_m: {value: 86.727, unit: pF/m, description: "capacitance per length"}
+  R_m: {value: 0, unit: ohm/m, description: "resistance per length"}
+  C_k: {value: 0.0276, unit: pF, description: "each of the two capacitors"}
+  R_l: {value: 50, unit: ohm, description: "load"}
+  V_s: {value: 1, unit: V, description: "source, peak value"}
+geometry:
+  dim: 2
+  features:
+    - {id: rail, type: rect, settings: {size: [15.2 mm, 0.14 mm], center: [0 mm, -1.67 mm]}}
+    - {id: plate_s, type: rect, settings: {size: [0.15 mm, 1.1 mm], center: [-5.675 mm, 0 mm]}}
+    - {id: wire_s, type: rect, settings: {size: [1.45 mm, 0.14 mm], center: [-6.475 mm, 0 mm]}}
+    - {id: drop_s, type: rect, settings: {size: [0.14 mm, 0.45 mm], center: [-7.13 mm, -0.295 mm]}}
+    - {id: source, type: rect, settings: {size: [0.94 mm, 0.53 mm], center: [-7.13 mm, -0.785 mm]}}
+    - {id: foot_s, type: rect, settings: {size: [0.14 mm, 0.55 mm], center: [-7.13 mm, -1.325 mm]}}
+    - {id: line, type: rect, settings: {size: [10.6 mm, 0.6 mm], center: [0 mm, 0 mm]}}
+    - {id: plate_l, type: rect, settings: {size: [0.15 mm, 1.1 mm], center: [5.675 mm, 0 mm]}}
+    - {id: wire_l, type: rect, settings: {size: [1.45 mm, 0.14 mm], center: [6.475 mm, 0 mm]}}
+    - {id: drop_l, type: rect, settings: {size: [0.14 mm, 0.3 mm], center: [7.13 mm, -0.22 mm]}}
+    - {id: load, type: rect, settings: {size: [0.36 mm, 0.83 mm], center: [7.13 mm, -0.785 mm]}}
+    - {id: foot_l, type: rect, settings: {size: [0.14 mm, 0.4 mm], center: [7.13 mm, -1.4 mm]}}
+physics:
+  - id: ckt
+    type: circuit
+    select: ['dom:wire_s', 'dom:drop_s', 'dom:plate_s', 'dom:line', 'dom:plate_l', 'dom:wire_l', 'dom:drop_l', 'dom:rail', 'dom:foot_s', 'dom:foot_l']
+    settings:
+      elements:
+        - {id: Vs, between: [source, gnd], V: V_s}
+        - {id: Ca, between: [source, near], C: C_k}
+        - {id: Cb, between: [far, load], C: C_k}
+        - {id: Rl, between: [load, gnd], R: R_l}
+    bcs:
+      - {id: metal_s, type: circuit-node, select: ['dom:wire_s', 'dom:drop_s', 'dom:plate_s'], settings: {node: source}}
+      - {id: cable, type: circuit-line, select: ['dom:line'], settings: {between: [near, far], length: l_line, L: L_m, C: C_m, R: R_m, along: x}}
+      - {id: metal_l, type: circuit-node, select: ['dom:plate_l', 'dom:wire_l', 'dom:drop_l'], settings: {node: load}}
+      - {id: metal_ground, type: circuit-node, select: ['dom:rail', 'dom:foot_s', 'dom:foot_l'], settings: {node: gnd}}
+mesh:
+  size: {hmax: 0.3 mm}
+studies:
+  - {id: wide, type: frequency, physics: [ckt], settings: {values: [4000000 Hz, 8000000 Hz, 12000000 Hz, 16000000 Hz, 20000000 Hz, 24000000 Hz, 28000000 Hz, 32000000 Hz, 36000000 Hz, 40000000 Hz, 44000000 Hz, 48000000 Hz, 52000000 Hz, 56000000 Hz, 60000000 Hz, 64000000 Hz, 68000000 Hz, 72000000 Hz, 76000000 Hz, 80000000 Hz, 84000000 Hz, 88000000 Hz, 92000000 Hz, 96000000 Hz, 100000000 Hz, 104000000 Hz, 108000000 Hz, 112000000 Hz, 115235654 Hz, 116000000 Hz, 120000000 Hz, 124000000 Hz, 128000000 Hz, 132000000 Hz, 136000000 Hz, 140000000 Hz, 144000000 Hz, 148000000 Hz, 152000000 Hz, 156000000 Hz, 160000000 Hz, 164000000 Hz, 168000000 Hz, 172000000 Hz, 176000000 Hz, 180000000 Hz, 184000000 Hz, 188000000 Hz, 192000000 Hz, 196000000 Hz, 200000000 Hz, 204000000 Hz, 208000000 Hz, 212000000 Hz, 216000000 Hz, 220000000 Hz, 224000000 Hz, 228000000 Hz, 230471309 Hz, 232000000 Hz, 236000000 Hz, 240000000 Hz, 244000000 Hz, 248000000 Hz, 252000000 Hz, 256000000 Hz, 260000000 Hz, 264000000 Hz, 268000000 Hz, 272000000 Hz, 276000000 Hz, 280000000 Hz, 284000000 Hz, 288000000 Hz, 292000000 Hz, 296000000 Hz, 300000000 Hz, 304000000 Hz, 308000000 Hz, 312000000 Hz, 316000000 Hz, 320000000 Hz, 324000000 Hz, 328000000 Hz, 332000000 Hz, 336000000 Hz, 340000000 Hz, 344000000 Hz, 345706964 Hz, 348000000 Hz, 352000000 Hz, 356000000 Hz, 360000000 Hz, 364000000 Hz, 368000000 Hz, 372000000 Hz, 376000000 Hz, 380000000 Hz, 384000000 Hz, 388000000 Hz, 392000000 Hz, 396000000 Hz, 400000000 Hz, 404000000 Hz, 408000000 Hz, 412000000 Hz, 416000000 Hz, 420000000 Hz, 424000000 Hz, 428000000 Hz, 432000000 Hz, 436000000 Hz, 440000000 Hz, 444000000 Hz, 448000000 Hz, 452000000 Hz, 456000000 Hz, 460000000 Hz, 460942621 Hz, 464000000 Hz, 468000000 Hz, 472000000 Hz, 476000000 Hz, 480000000 Hz, 484000000 Hz, 488000000 Hz, 492000000 Hz, 496000000 Hz, 500000000 Hz]}}
+  - {id: peak, type: frequency, physics: [ckt], settings: {values: [115235254 Hz, 115235264 Hz, 115235274 Hz, 115235284 Hz, 115235294 Hz, 115235304 Hz, 115235314 Hz, 115235324 Hz, 115235334 Hz, 115235344 Hz, 115235354 Hz, 115235364 Hz, 115235374 Hz, 115235384 Hz, 115235394 Hz, 115235404 Hz, 115235414 Hz, 115235424 Hz, 115235434 Hz, 115235444 Hz, 115235454 Hz, 115235464 Hz, 115235474 Hz, 115235484 Hz, 115235494 Hz, 115235504 Hz, 115235514 Hz, 115235524 Hz, 115235534 Hz, 115235544 Hz, 115235554 Hz, 115235564 Hz, 115235574 Hz, 115235584 Hz, 115235594 Hz, 115235604 Hz, 115235614 Hz, 115235624 Hz, 115235634 Hz, 115235644 Hz, 115235654 Hz, 115235664 Hz, 115235674 Hz, 115235684 Hz, 115235694 Hz, 115235704 Hz, 115235714 Hz, 115235724 Hz, 115235734 Hz, 115235744 Hz, 115235754 Hz, 115235764 Hz, 115235774 Hz, 115235784 Hz, 115235794 Hz, 115235804 Hz, 115235814 Hz, 115235824 Hz, 115235834 Hz, 115235844 Hz, 115235854 Hz, 115235864 Hz, 115235874 Hz, 115235884 Hz, 115235894 Hz, 115235904 Hz, 115235914 Hz, 115235924 Hz, 115235934 Hz, 115235944 Hz, 115235954 Hz, 115235964 Hz, 115235974 Hz, 115235984 Hz, 115235994 Hz, 115236004 Hz, 115236014 Hz, 115236024 Hz, 115236034 Hz, 115236044 Hz, 115236054 Hz]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: wide}
+    - {id: sol_p, type: solution, data: peak}
+  evaluations:
+    - id: ev_p
+      data: sol_p
+      items:
+        - {id: v_load, type: global, expr: ckt.V_load_abs, unit: V, label: "voltage at the load"}
+        - {id: v_far, type: global, expr: ckt.V_far_abs, unit: V, label: "voltage at the end of the line"}
+        - {id: p_load, type: global, expr: ckt.P_Rl, unit: mW, label: "power into the load"}
+  tables:
+    - {id: tbl_p, from: ev_p}
+  plots:
+    - id: half_3
+      type: plot2d
+      label: "345.7 MHz, three half waves: voltage along the line"
+      data: sol
+      steps: {values: [345706964], unit: Hz}
+      items:
+        - {id: half_3_s, type: surface, expr: ckt.V_im, unit: V, colormap: balance, range: {rule: manual, min: -530 V, max: 530 V}}
+    - id: load_peak
+      type: plot1d
+      label: Voltage at the load around the lowest resonance
+      data: sol_p
+      items:
+        - {id: load_peak_l, type: global, expr: ckt.V_load_abs, unit: V, label: "voltage at the load"}
+    - id: load_wide
+      type: plot1d
+      label: "Voltage at the load, dB of the source"
+      data: sol
+      items:
+        - {id: load_wide_l, type: global, expr: "20*log10(ckt.V_load_abs/V_s)", unit: "1", label: "load against source (dB)"}
+    - id: half_1
+      type: plot2d
+      label: "115.2 MHz, one half wave"
+      data: sol
+      steps: {values: [115235654], unit: Hz}
+      items:
+        - {id: half_1_s, type: surface, expr: ckt.V_im, unit: V, colormap: balance, range: {rule: manual, min: -1600 V, max: 1600 V}}
+    - id: half_2
+      type: plot2d
+      label: "230.5 MHz, two half waves"
+      data: sol
+      steps: {values: [230471309], unit: Hz}
+      items:
+        - {id: half_2_s, type: surface, expr: ckt.V_im, unit: V, colormap: balance, range: {rule: manual, min: -800 V, max: 800 V}}
+    - id: half_4
+      type: plot2d
+      label: "460.9 MHz, four half waves"
+      data: sol
+      steps: {values: [460942621], unit: Hz}
+      items:
+        - {id: half_4_s, type: surface, expr: ckt.V_im, unit: V, colormap: balance, range: {rule: manual, min: -400 V, max: 400 V}}
+provenance:
+  values:
+    params.l_line: {basis: user, date: 2026-12-28, note: "value of the author"}
+    params.L_m: {basis: user, date: 2026-12-28, note: "value of the author"}
+    params.C_m: {basis: user, date: 2026-12-28, note: "value of the author"}
+    params.R_m: {basis: user, date: 2026-12-28, note: "ideal line; a real cable has loss, which lowers and widens the peaks"}
+    params.C_k: {basis: user, date: 2026-12-28, note: "value of the author"}
+    params.R_l: {basis: user, date: 2026-12-28, note: "value of the author"}
+    params.V_s: {basis: user, date: 2026-12-28, note: "the voltages are proportional to it"}
+assumptions:
+  - {text: "Line without loss; with the loss of a real cable the peaks are far lower and wider", paths: [params.R_m]}
+  - {text: "Ideal source without a resistance of its own", paths: [physics.ckt.settings.elements]}
+  - {text: "The drawing shows how the parts are joined; sizes and distances in it have no meaning, the length of the line is the parameter", paths: [geometry]}
+missing:
+  - {what: "loss of the line", needed_for: [solution]}
