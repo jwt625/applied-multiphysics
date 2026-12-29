@@ -34,6 +34,11 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: a lithium niobate ridge on sapphire that guides five waves of sound, with their speed over the wavelength.
 - New model: one period of a lithium niobate transducer on a silicon plate, with its waves and its admittance.
 - New model: a lithium niobate line beside a shield against sound, with the three waves that cannot leave it.
+- Open flat side of a fluid beside a solid: `order: 2` returns less of a wave that arrives at a slant, 3 % of its amplitude instead of 17 % at 45 degrees.
+- New model: a thin lithium niobate plate with metal strips under water: sound clings to it below 0.55 GHz and leaves as two slanted beams above.
+- New model: a silicon strip that lies on metal fingers over a lithium niobate ridge and hangs free between them, with its vibrations near 1.6 GHz.
+- New model: metal fingers over a lithium niobate ridge on sapphire: the waves that hold to the ridge near 4 GHz, and the voltage they put on the finger.
+- New model: a silicon guide held on one side through five blocks that keep its vibrations near 5 GHz in, with the quality factors.
 
 ## 0.2.22 - 2026-12-28
 

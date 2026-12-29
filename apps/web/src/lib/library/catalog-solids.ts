@@ -43,4 +43,7 @@ export const CATALOG_SOLIDS: CatalogEntry[] = [
 	{ id: 'channel-guided-sound', title: 'Sound that follows an empty channel in silicon', category: 'structural', physics: ['elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'ten frequencies and their share of energy near the channel against a separate calculation along the radius; three meshes; two outer radii; no evaluation case' },
 		tags: ['silicon', 'guided wave', 'channel', 'Floquet', 'eigenfrequency', 'GHz', 'author model inputs'] },
+	{ id: 'silicon-guide-vibration-shield', title: 'Silicon guide on a vibration shield', category: 'structural', physics: ['elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'absorber with a wavevector against the closed form of a leaking wave in the engine tests; both parities; four meshes; two strengths of the damping; no evaluation case' },
+		tags: ['silicon', 'phononic crystal', 'acoustic shield', 'quality factor', 'Floquet', 'GHz', 'author model inputs'] },
 ];

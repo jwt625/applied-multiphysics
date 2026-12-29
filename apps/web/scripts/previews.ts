@@ -242,6 +242,9 @@ for (const id of todo) {
 			// the picture is what a visitor sees after one Compute: the first plot of the model (state/study-results.ts openingPlot)
 			await settle(p);
 			await wait(500);
+			// a repeated or mirrored shape is put together after the solve: wait for it, not for a time
+			await p.waitForFunction(() => ![...document.querySelectorAll('.gfx .empty')].some((e) => e.textContent?.includes('Reading the dataset')), null, { timeout: 60000 });
+			await settle(p);
 			const view = await opened(p); rec.tree = view.tree;
 			const line = view.line ? await linePlot(p) : null;
 			// a field the viewer cannot draw shows a notice instead of a plot (hidden by the capture CSS): no result image
