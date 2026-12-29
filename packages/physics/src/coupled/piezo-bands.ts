@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Bands of a piezoelectric cell along a path of wavevectors (lane solids-a, 2026-12-28): at every point the Hermitian
 // pencil of piezo-modes.ts, the output in the form of the elastic bands (elastic/bloch.ts). Where the factor between the
-// sides is 1 a constant potential repeats from cell to cell; without an electrode the potential is then known up to a
+// sides is 1, or the potential does not repeat, a constant potential repeats from cell to cell; without an electrode the potential is then known up to a
 // constant only. It is held at one node of each connected body: no charge flows there, so no mode changes. In large 3D
 // cells the inside is factored once for all wavevectors with a factor (common/bloch-split.ts).
 
@@ -16,7 +16,7 @@ import { StageTimer, attachMesh, checkAbort, makeSolution, scalar } from '../com
 import type { SolidBands, SolidPath } from '../elastic/bloch.ts';
 import { isTurned, repeating } from './periodic.ts';
 import { jacobiScale } from './assemble.ts';
-import { assemblePiezo, holdPotentials, type PiezoProblem, type PiezoSystem } from './piezo.ts';
+import { assemblePiezo, holdPotentials, type FreeBody, type PiezoProblem, type PiezoSystem } from './piezo.ts';
 import { PIEZO_WAVES_NORMALIZATION, belowSpectrum, freeSystem, modeFields, openReasons } from './piezo-modes.ts';
 
 export interface PiezoBandsProblem extends Omit<PiezoProblem, 'study' | 'layers' | 'strains'> {
@@ -90,13 +90,14 @@ export async function solvePiezoBands(o: PiezoBandsProblem): Promise<Solution & 
     const p = at(path.k[ki]!), turned = isTurned(p.periodic), ph = pm.phases(kVec[ki]!);
     timer.start('solve');
     if (turned && cell === undefined) cell = canSplit ? splitCell(p, pm, s0, sigma, !!must) : null;
-    let r: PointModes, s = s0;
+    let r: PointModes, s = s0, bodies: FreeBody[] | null = null;
     if (turned && cell) {
       r = cell(ph, nModes);
       s = { ...s0, turn: { re: new Float64Array(nn * nComp).map((_, i) => ph.re[Math.floor(i / nComp)]!), im: new Float64Array(nn * nComp).map((_, i) => ph.im[Math.floor(i / nComp)]!) } };
     } else {
       s = assemblePiezo(p);
-      if (!turned && holdPotentials(p, s)) loose = true;
+      if (!turned || p.openPotential) bodies = holdPotentials(p, s);
+      if (bodies && !turned) loose = true;
       // the unknowns are the same at every wavevector with a factor
       r = wholeCell(s, sigma, nModes, turned ? emb : undefined, o.signal);
     }
@@ -120,7 +121,7 @@ export async function solvePiezoBands(o: PiezoBandsProblem): Promise<Solution & 
       const all = { free: Uint8Array.from(s.fixed, (v) => (v ? 0 : 1)), index: Int32Array.from({ length: s.n }, (_, q) => q), d: new Float64Array(s.n).fill(1) };
       full.forEach((x, b) => {
         const step = stepF.length;
-        fields.push(...modeFields(p, s, all, x, 1, step).fields);
+        fields.push(...modeFields(p, s, all, x, 1, step, p.openPotential ? bodies : null).fields);
         axes.forEach((c, i) => { scalars[`k${c}_${step}`] = scalar(kVec[ki]![i]!, '1/m'); });
         stepF.push(fk[b]!); fieldSteps.push({ ...FRESH, step, label, k: ki, band: b });
       });

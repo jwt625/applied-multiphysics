@@ -117,7 +117,7 @@ test('through the study driver: a solid with a layer driven by a load; phases an
   assert.match(studyReadiness(spec({ type: 'frequency', settings: { values: [q(0, 'Hz')] } }), 'st').reasons.join(), /above zero/);
 });
 
-test('refused with a sentence: phase at rest, a layer on a periodic side, inside, or with a wavevector for modes', async () => {
+test('refused with a sentence: phase at rest, a layer on a periodic side, inside; a layer with a wavevector for modes is taken', async () => {
   const q = (value: number, unit: string) => ({ value, unit });
   const spec = (study: object, solid: object[], elec: object[]): Spec => ({
     schema: 'amp-spec/0', id: 't', title: 't', geometry: { dim: 2, features: [{ id: 'up', type: 'rect', settings: { center: q2(0, -0.5), size: q2(1, 1) } }, { id: 'low', type: 'rect', settings: { center: q2(0, -1.5), size: q2(1, 1) } }] },
@@ -130,7 +130,7 @@ test('refused with a sentence: phase at rest, a layer on a periodic side, inside
   const why = (...a: Parameters<typeof spec>): string => studyReadiness(spec(...a), 'st').reasons.join(' | ');
   assert.match(why({ type: 'stationary', settings: {} }, [], [gnd, T({ V: q(1, 'V'), phase: q(90, 'deg') })]), /a phase belongs to frequency studies/);
   assert.match(why({ type: 'stationary', settings: {} }, [px], [gnd]), /periodic conditions belong to eigen and frequency studies/);
-  assert.match(why({ type: 'eigen', settings: { nModes: 2, shift: q(1, 'MHz') } }, [px, pml], []), /absorbing layer together with a wavevector/);
+  assert.equal(why({ type: 'eigen', settings: { nModes: 2, shift: q(1, 'MHz') } }, [px, pml], []), '');
   assert.match(why({ type: 'eigen', settings: { nModes: 2 } }, [pml], [gnd]), /frequency to search near/);
   assert.doesNotMatch(why({ type: 'eigen', settings: { nModes: 2, shift: q(1, 'MHz') } }, [pml], [{ ...gnd, select: ['bnd:up.top'] }]), /absorbing|wavevector|search near/);
   // geometry: seen when the matrices are built

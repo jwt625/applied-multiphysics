@@ -1,0 +1,157 @@
+# Thirty aluminium fingers with growing distance on a lithium niobate film: electrical admittance and motion from 2 to 7 GHz.
+# Dimensions and crystal cut are the author's own design.
+# Mesh (own runs 2026-12-28): with cells of 70 nm, and 20 nm below the fingers, the conductance is 316 instead of 321 S/m at 3.44 GHz and 318 instead of 317 S/m at 4.96 GHz.
+# Power (own run 2026-12-28): without loss in the film, the electrical power taken in equals the power taken up by the damped part at the right end within 4e-13 of it.
+schema: amp-spec/0
+id: chirped-finger-transducer
+title: Transducer whose fingers grow wider apart
+description: "Thirty aluminium fingers on a film of lithium niobate, 250 nm thick, hanging free. The distance between two fingers of one electrode grows from 0.6 um at the right end to 1.3 um at the left end, so each frequency finds a place where the fingers fit its wave. The transducer therefore works over a wide band, about 3.3 to 5.7 GHz, instead of at one frequency. Waves that run to the right are taken up by a damped part; on the left the film ends and sends them back, which makes the ripple on the curve."
+params:
+  a1: {value: 0.6, unit: um, description: "smallest period: distance between two fingers of one electrode, at the right end"}
+  a2: {value: 1.3, unit: um, description: "largest period, at the left end"}
+  t_LN: {value: 0.25, unit: um, description: "film thickness"}
+  t_metal: {value: 0.05, unit: um, description: "finger thickness"}
+  x_left: {value: 14.1, unit: um, description: "distance from the first finger to the free left end"}
+  gap: {value: 3, unit: um, description: "bare film between the first finger and the absorbing part"}
+  L_abs: {value: 5.15, unit: um, description: "length of the absorbing part"}
+  s_max: {value: 1.8, unit: "1", description: "strength of the absorption at the right end"}
+  t_slice: {value: 1, unit: um, description: "length of the slice along the fingers; the currents grow with it"}
+  eta: {value: 0.005, unit: "1", description: "mechanical loss factor, 1/Q; an example, not measured"}
+  h: {value: 0.1, unit: um, description: "largest cell"}
+  h_f: {value: 0.05, unit: um, description: "cell size below the fingers"}
+geometry:
+  dim: 3
+  features:
+    - {id: ln, type: rect, settings: {size: [x_left + gap, t_LN], center: ["(gap - x_left)/2", -t_LN/2]}}
+    - {id: end, type: rect, settings: {size: [L_abs, t_LN], center: ["gap + L_abs/2", -t_LN/2]}}
+    - {id: f1, type: rect, settings: {size: ["a1/4", t_metal], center: [0 um, t_metal/2]}}
+    - {id: f2, type: rect, settings: {size: ["(a1 + (a2 - a1)*1/29)/4", t_metal], center: ["-(1*a1/2 + (a2 - a1)*1/116)", t_metal/2]}}
+    - {id: f3, type: rect, settings: {size: ["(a1 + (a2 - a1)*2/29)/4", t_metal], center: ["-(2*a1/2 + (a2 - a1)*4/116)", t_metal/2]}}
+    - {id: f4, type: rect, settings: {size: ["(a1 + (a2 - a1)*3/29)/4", t_metal], center: ["-(3*a1/2 + (a2 - a1)*9/116)", t_metal/2]}}
+    - {id: f5, type: rect, settings: {size: ["(a1 + (a2 - a1)*4/29)/4", t_metal], center: ["-(4*a1/2 + (a2 - a1)*16/116)", t_metal/2]}}
+    - {id: f6, type: rect, settings: {size: ["(a1 + (a2 - a1)*5/29)/4", t_metal], center: ["-(5*a1/2 + (a2 - a1)*25/116)", t_metal/2]}}
+    - {id: f7, type: rect, settings: {size: ["(a1 + (a2 - a1)*6/29)/4", t_metal], center: ["-(6*a1/2 + (a2 - a1)*36/116)", t_metal/2]}}
+    - {id: f8, type: rect, settings: {size: ["(a1 + (a2 - a1)*7/29)/4", t_metal], center: ["-(7*a1/2 + (a2 - a1)*49/116)", t_metal/2]}}
+    - {id: f9, type: rect, settings: {size: ["(a1 + (a2 - a1)*8/29)/4", t_metal], center: ["-(8*a1/2 + (a2 - a1)*64/116)", t_metal/2]}}
+    - {id: f10, type: rect, settings: {size: ["(a1 + (a2 - a1)*9/29)/4", t_metal], center: ["-(9*a1/2 + (a2 - a1)*81/116)", t_metal/2]}}
+    - {id: f11, type: rect, settings: {size: ["(a1 + (a2 - a1)*10/29)/4", t_metal], center: ["-(10*a1/2 + (a2 - a1)*100/116)", t_metal/2]}}
+    - {id: f12, type: rect, settings: {size: ["(a1 + (a2 - a1)*11/29)/4", t_metal], center: ["-(11*a1/2 + (a2 - a1)*121/116)", t_metal/2]}}
+    - {id: f13, type: rect, settings: {size: ["(a1 + (a2 - a1)*12/29)/4", t_metal], center: ["-(12*a1/2 + (a2 - a1)*144/116)", t_metal/2]}}
+    - {id: f14, type: rect, settings: {size: ["(a1 + (a2 - a1)*13/29)/4", t_metal], center: ["-(13*a1/2 + (a2 - a1)*169/116)", t_metal/2]}}
+    - {id: f15, type: rect, settings: {size: ["(a1 + (a2 - a1)*14/29)/4", t_metal], center: ["-(14*a1/2 + (a2 - a1)*196/116)", t_metal/2]}}
+    - {id: f16, type: rect, settings: {size: ["(a1 + (a2 - a1)*15/29)/4", t_metal], center: ["-(15*a1/2 + (a2 - a1)*225/116)", t_metal/2]}}
+    - {id: f17, type: rect, settings: {size: ["(a1 + (a2 - a1)*16/29)/4", t_metal], center: ["-(16*a1/2 + (a2 - a1)*256/116)", t_metal/2]}}
+    - {id: f18, type: rect, settings: {size: ["(a1 + (a2 - a1)*17/29)/4", t_metal], center: ["-(17*a1/2 + (a2 - a1)*289/116)", t_metal/2]}}
+    - {id: f19, type: rect, settings: {size: ["(a1 + (a2 - a1)*18/29)/4", t_metal], center: ["-(18*a1/2 + (a2 - a1)*324/116)", t_metal/2]}}
+    - {id: f20, type: rect, settings: {size: ["(a1 + (a2 - a1)*19/29)/4", t_metal], center: ["-(19*a1/2 + (a2 - a1)*361/116)", t_metal/2]}}
+    - {id: f21, type: rect, settings: {size: ["(a1 + (a2 - a1)*20/29)/4", t_metal], center: ["-(20*a1/2 + (a2 - a1)*400/116)", t_metal/2]}}
+    - {id: f22, type: rect, settings: {size: ["(a1 + (a2 - a1)*21/29)/4", t_metal], center: ["-(21*a1/2 + (a2 - a1)*441/116)", t_metal/2]}}
+    - {id: f23, type: rect, settings: {size: ["(a1 + (a2 - a1)*22/29)/4", t_metal], center: ["-(22*a1/2 + (a2 - a1)*484/116)", t_metal/2]}}
+    - {id: f24, type: rect, settings: {size: ["(a1 + (a2 - a1)*23/29)/4", t_metal], center: ["-(23*a1/2 + (a2 - a1)*529/116)", t_metal/2]}}
+    - {id: f25, type: rect, settings: {size: ["(a1 + (a2 - a1)*24/29)/4", t_metal], center: ["-(24*a1/2 + (a2 - a1)*576/116)", t_metal/2]}}
+    - {id: f26, type: rect, settings: {size: ["(a1 + (a2 - a1)*25/29)/4", t_metal], center: ["-(25*a1/2 + (a2 - a1)*625/116)", t_metal/2]}}
+    - {id: f27, type: rect, settings: {size: ["(a1 + (a2 - a1)*26/29)/4", t_metal], center: ["-(26*a1/2 + (a2 - a1)*676/116)", t_metal/2]}}
+    - {id: f28, type: rect, settings: {size: ["(a1 + (a2 - a1)*27/29)/4", t_metal], center: ["-(27*a1/2 + (a2 - a1)*729/116)", t_metal/2]}}
+    - {id: f29, type: rect, settings: {size: ["(a1 + (a2 - a1)*28/29)/4", t_metal], center: ["-(28*a1/2 + (a2 - a1)*784/116)", t_metal/2]}}
+    - {id: f30, type: rect, settings: {size: ["(a1 + (a2 - a1)*29/29)/4", t_metal], center: ["-(29*a1/2 + (a2 - a1)*841/116)", t_metal/2]}}
+    - {id: s, type: extrude, settings: {layers: [{id: slice, thickness: t_slice, sketch: [ln, end, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26, f27, f28, f29, f30], nz: 1}]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, override: {loss_factor: eta}, select: ['dom:ln', 'dom:end']}
+  - {id: Al, ref: materials/aluminum, override: {loss_factor: eta}, select: ['dom:f1', 'dom:f2', 'dom:f3', 'dom:f4', 'dom:f5', 'dom:f6', 'dom:f7', 'dom:f8', 'dom:f9', 'dom:f10', 'dom:f11', 'dom:f12', 'dom:f13', 'dom:f14', 'dom:f15', 'dom:f16', 'dom:f17', 'dom:f18', 'dom:f19', 'dom:f20', 'dom:f21', 'dom:f22', 'dom:f23', 'dom:f24', 'dom:f25', 'dom:f26', 'dom:f27', 'dom:f28', 'dom:f29', 'dom:f30']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:ln', 'dom:end', 'dom:f1', 'dom:f2', 'dom:f3', 'dom:f4', 'dom:f5', 'dom:f6', 'dom:f7', 'dom:f8', 'dom:f9', 'dom:f10', 'dom:f11', 'dom:f12', 'dom:f13', 'dom:f14', 'dom:f15', 'dom:f16', 'dom:f17', 'dom:f18', 'dom:f19', 'dom:f20', 'dom:f21', 'dom:f22', 'dom:f23', 'dom:f24', 'dom:f25', 'dom:f26', 'dom:f27', 'dom:f28', 'dom:f29', 'dom:f30']
+    settings: {model: 3d}
+    bcs:
+      - {id: along, type: periodic, select: ['bnd:s.bottom', 'bnd:s.top'], settings: {uniform: true}}
+      - {id: absorber, type: damped-density, select: ['dom:end'], settings: {strength: "s_max*max(0, (x - gap)/L_abs)^2"}}
+  - id: es
+    type: electrostatics
+    select: ['dom:ln', 'dom:end']
+    bcs:
+      - {id: signal, type: terminal, select: ['bnd:f1.bottom', 'bnd:f3.bottom', 'bnd:f5.bottom', 'bnd:f7.bottom', 'bnd:f9.bottom', 'bnd:f11.bottom', 'bnd:f13.bottom', 'bnd:f15.bottom', 'bnd:f17.bottom', 'bnd:f19.bottom', 'bnd:f21.bottom', 'bnd:f23.bottom', 'bnd:f25.bottom', 'bnd:f27.bottom', 'bnd:f29.bottom'], settings: {V: 1 V}}
+      - {id: other, type: ground, select: ['bnd:f2.bottom', 'bnd:f4.bottom', 'bnd:f6.bottom', 'bnd:f8.bottom', 'bnd:f10.bottom', 'bnd:f12.bottom', 'bnd:f14.bottom', 'bnd:f16.bottom', 'bnd:f18.bottom', 'bnd:f20.bottom', 'bnd:f22.bottom', 'bnd:f24.bottom', 'bnd:f26.bottom', 'bnd:f28.bottom', 'bnd:f30.bottom']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {crystals: [{material: LN, cut: x, propagation: z}]}}
+mesh:
+  size: {hmax: h}
+  refine:
+    - {select: ['bnd:f1.bottom', 'bnd:f2.bottom', 'bnd:f3.bottom', 'bnd:f4.bottom', 'bnd:f5.bottom', 'bnd:f6.bottom', 'bnd:f7.bottom', 'bnd:f8.bottom', 'bnd:f9.bottom', 'bnd:f10.bottom', 'bnd:f11.bottom', 'bnd:f12.bottom', 'bnd:f13.bottom', 'bnd:f14.bottom', 'bnd:f15.bottom', 'bnd:f16.bottom', 'bnd:f17.bottom', 'bnd:f18.bottom', 'bnd:f19.bottom', 'bnd:f20.bottom', 'bnd:f21.bottom', 'bnd:f22.bottom', 'bnd:f23.bottom', 'bnd:f24.bottom', 'bnd:f25.bottom', 'bnd:f26.bottom', 'bnd:f27.bottom', 'bnd:f28.bottom', 'bnd:f29.bottom', 'bnd:f30.bottom'], h: h_f}
+studies:
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [2 GHz, 2.04 GHz, 2.08 GHz, 2.12 GHz, 2.16 GHz, 2.2 GHz, 2.24 GHz, 2.28 GHz, 2.32 GHz, 2.36 GHz, 2.4 GHz, 2.44 GHz, 2.48 GHz, 2.52 GHz, 2.56 GHz, 2.6 GHz, 2.64 GHz, 2.68 GHz, 2.72 GHz, 2.76 GHz, 2.8 GHz, 2.84 GHz, 2.88 GHz, 2.92 GHz, 2.96 GHz, 3 GHz, 3.04 GHz, 3.08 GHz, 3.12 GHz, 3.16 GHz, 3.2 GHz, 3.24 GHz, 3.28 GHz, 3.32 GHz, 3.36 GHz, 3.4 GHz, 3.44 GHz, 3.48 GHz, 3.52 GHz, 3.56 GHz, 3.6 GHz, 3.64 GHz, 3.68 GHz, 3.72 GHz, 3.76 GHz, 3.8 GHz, 3.84 GHz, 3.88 GHz, 3.92 GHz, 3.96 GHz, 4 GHz, 4.04 GHz, 4.08 GHz, 4.12 GHz, 4.16 GHz, 4.2 GHz, 4.24 GHz, 4.28 GHz, 4.32 GHz, 4.36 GHz, 4.4 GHz, 4.44 GHz, 4.48 GHz, 4.52 GHz, 4.56 GHz, 4.6 GHz, 4.64 GHz, 4.68 GHz, 4.72 GHz, 4.76 GHz, 4.8 GHz, 4.84 GHz, 4.88 GHz, 4.92 GHz, 4.96 GHz, 5 GHz, 5.04 GHz, 5.08 GHz, 5.12 GHz, 5.16 GHz, 5.2 GHz, 5.24 GHz, 5.28 GHz, 5.32 GHz, 5.36 GHz, 5.4 GHz, 5.44 GHz, 5.48 GHz, 5.52 GHz, 5.56 GHz, 5.6 GHz, 5.64 GHz, 5.68 GHz, 5.72 GHz, 5.76 GHz, 5.8 GHz, 5.84 GHz, 5.88 GHz, 5.92 GHz, 5.96 GHz, 6 GHz, 6.04 GHz, 6.08 GHz, 6.12 GHz, 6.16 GHz, 6.2 GHz, 6.24 GHz, 6.28 GHz, 6.32 GHz, 6.36 GHz, 6.4 GHz, 6.44 GHz, 6.48 GHz, 6.52 GHz, 6.56 GHz, 6.6 GHz, 6.64 GHz, 6.68 GHz, 6.72 GHz, 6.76 GHz, 6.8 GHz, 6.84 GHz, 6.88 GHz, 6.92 GHz, 6.96 GHz, 7 GHz]}}
+results:
+  datasets:
+    - {id: sol_f, type: solution, data: driven}
+    - {id: face, type: cutline, data: sol_f, from: [-x_left, -t_LN, t_slice/2], to: ["gap + L_abs", -t_LN, t_slice/2], n: 901}
+  evaluations:
+    - id: ev_Y
+      data: sol_f
+      items:
+        - {id: G, type: global, expr: "solid.Y_signal_re/t_slice", unit: S/m, label: conductance per length of the fingers}
+        - {id: B, type: global, expr: "solid.Y_signal_im/t_slice", unit: S/m, label: susceptance per length of the fingers}
+        - {id: u, type: global, expr: solid.u_max, unit: pm, label: largest motion at 1 V}
+  tables:
+    - {id: tbl_Y, from: ev_Y}
+  plots:
+    - id: motion
+      type: plot3d
+      data: sol_f
+      steps: {values: [4], unit: GHz}
+      label: "Motion at 4 GHz, 1 V, one instant (Animate shows the waves run)"
+      view: {camera: {from: [0.25, 0.45, 1], zoom: 1.35}}
+      items:
+        - {id: motion_s, type: surface, expr: solid.normu, unit: pm}
+        - {id: motion_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: conductance
+      type: plot1d
+      data: sol_f
+      label: "Conductance per length of the fingers"
+      items:
+        - {id: G_line, type: global, expr: "solid.Y_signal_re/t_slice", unit: S/m, label: conductance}
+    - id: susceptance
+      type: plot1d
+      data: sol_f
+      label: "Susceptance per length of the fingers"
+      items:
+        - {id: B_line, type: global, expr: "solid.Y_signal_im/t_slice", unit: S/m, label: susceptance}
+    - id: face_motion
+      type: plot1d
+      data: face
+      steps: {values: [3, 4, 5, 6], unit: GHz}
+      label: "Motion of the lower face along the film, 1 V"
+      items:
+        - {id: u_line, type: linegraph, x: x, expr: solid.normu, unit: pm, label: amplitude}
+    - id: potential
+      type: plot3d
+      data: sol_f
+      steps: {values: [2], unit: GHz}
+      label: "Potential in the film at 2 GHz, one instant"
+      view: {camera: {from: [0.25, 0.45, 1], zoom: 1.35}}
+      items:
+        - {id: V_s, type: surface, expr: es.V_re, unit: V}
+        - {id: V_d, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a1: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.a2: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.x_left: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.gap: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.L_abs: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.s_max: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.eta: {basis: user, date: 2026-12-28, note: "example value, not measured"}
+    params.t_slice: {basis: user, date: 2026-12-28, note: "nothing varies along the fingers, so any length gives the same motion"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_f: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    couplings.pz.settings.crystals: {basis: user, date: 2026-12-28, note: "design choice of the author: film normal along crystal x, fingers along crystal z"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
+assumptions:
+  - {text: "Nothing varies along the fingers: the slice has one displacement and one potential along them, with all three directions of motion", paths: [physics.solid.bcs]}
+  - {text: "The fingers are ideal conductors with the mass and the stiffness of aluminium; the field in the air is left out", paths: [physics.es]}
+  - {text: "The film ends free on the left and sends waves back there. On the right a part with damped density takes them up; it stands for a film without end", paths: [physics.solid.bcs.absorber]}
+  - {text: "One loss number for film and fingers. It lowers and widens the narrow peaks; the shape of the band depends little on it", paths: [params.eta]}
+missing:
+  - {what: "measured loss of film and fingers (eta is an example value)", needed_for: [solution]}

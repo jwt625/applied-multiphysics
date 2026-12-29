@@ -1,0 +1,130 @@
+# Sound at 1 GHz that goes from a lithium niobate strip into a silicon strip on top of it, through an overlap of 1 um.
+# Size and crystal cut are the author's own design. The waves of both ends come from the end faces themselves.
+# Mesh (own runs 2026-12-28): with cells of 150 and 120 nm and three layers in the lithium niobate, 75.2 instead of 75.8 % goes into the silicon and 20.3 instead of 19.7 % comes back.
+# Checks: the powers of all eight waves add up to the power that comes in within 2e-5 for the sideways wave, although nothing in the calculation demands it.
+# Each of the four waves was sent in: into silicon go 48 % (stretching), 25 % (twisting), 76 % (sideways), 67 % (up and down).
+# The share that stretching turns into bending on its way back equals the share that bending turns into stretching (1.7 %), as it must without loss.
+schema: amp-spec/0
+id: ln-to-silicon-sound-guide
+title: Sound that changes from a lithium niobate strip into a silicon strip
+description: "A hanging strip of lithium niobate, 0.7 um wide and 0.3 um thick, ends here, and a silicon strip, 0.5 um wide and 0.22 um thick, lies on its last micrometre and carries on. At 1 GHz each strip guides four waves of sound: stretching, twisting, swinging sideways, and bending up and down. The sideways wave comes in from the left with 1 W. About 76 % of it goes on in the silicon as the same kind of wave, 20 % turns back, and 4 % turns back as twisting. The waves of both ends are computed first, so they leave without reflection. To send in another wave, change the number of the wave at the left end."
+params:
+  L: {value: 2, unit: um, description: "length of each strip"}
+  L_o: {value: 1, unit: um, description: "length of the overlap"}
+  w_LN: {value: 0.7, unit: um, description: "width of the lithium niobate strip"}
+  w_Si: {value: 0.5, unit: um, description: "width of the silicon strip"}
+  t_LN: {value: 300, unit: nm, description: "thickness of the lithium niobate strip"}
+  t_Si: {value: 220, unit: nm, description: "thickness of the silicon strip"}
+  P_in: {value: 1, unit: W, description: "power of the wave that comes in"}
+  h_LN: {value: 200, unit: nm, description: "cell size in the lithium niobate"}
+  h_Si: {value: 170, unit: nm, description: "cell size in the silicon"}
+geometry:
+  dim: 3
+  features:
+    - {id: ln, type: rect, settings: {size: [L, w_LN], center: [(L_o - L)/2, 0 um]}}
+    - {id: si, type: rect, settings: {size: [L, w_Si], center: [(L - L_o)/2, 0 um]}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -t_LN
+        layers:
+          - {id: low, thickness: t_LN, sketch: [ln], nz: 2}
+          - {id: up, thickness: t_Si, sketch: [si], nz: 2}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:ln']}
+  - {id: Si, ref: materials/silicon, T: 300 K, select: ['dom:si']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:ln', 'dom:si']
+    settings: {model: 3d}
+    bcs:
+      - {id: ln_end, type: port, select: ['bnd:ln.left'], settings: {mode: 3, P: P_in}}
+      - {id: si_end, type: port, select: ['bnd:si.right']}
+  - {id: es, type: electrostatics, select: ['dom:ln', 'dom:si']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, 90 deg, 90 deg]}}
+mesh:
+  size: {hmax: h_LN, grading: 0.6}
+  refine:
+    - {select: ['dom:si'], h: h_Si}
+studies:
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [1 GHz]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: driven}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: p_si_end1, type: global, expr: solid.P_si_end_1, unit: W, label: "silicon, stretching: power out"}
+        - {id: p_si_end2, type: global, expr: solid.P_si_end_2, unit: W, label: "silicon, twisting: power out"}
+        - {id: p_si_end3, type: global, expr: solid.P_si_end_3, unit: W, label: "silicon, sideways: power out"}
+        - {id: p_si_end4, type: global, expr: solid.P_si_end_4, unit: W, label: "silicon, up and down: power out"}
+        - {id: p_ln_end1, type: global, expr: solid.P_ln_end_1, unit: W, label: "lithium niobate, stretching: power out"}
+        - {id: p_ln_end2, type: global, expr: solid.P_ln_end_2, unit: W, label: "lithium niobate, twisting: power out"}
+        - {id: p_ln_end3, type: global, expr: solid.P_ln_end_3, unit: W, label: "lithium niobate, sideways: power out"}
+        - {id: p_ln_end4, type: global, expr: solid.P_ln_end_4, unit: W, label: "lithium niobate, up and down: power out"}
+        - {id: p_all, type: global, expr: solid.P_ports, unit: W, label: "sum of the powers out"}
+        - {id: b_ln_end1, type: global, expr: solid.beta_ln_end_1, unit: 1/um, label: "lithium niobate, stretching: propagation constant"}
+        - {id: b_ln_end2, type: global, expr: solid.beta_ln_end_2, unit: 1/um, label: "lithium niobate, twisting: propagation constant"}
+        - {id: b_ln_end3, type: global, expr: solid.beta_ln_end_3, unit: 1/um, label: "lithium niobate, sideways: propagation constant"}
+        - {id: b_ln_end4, type: global, expr: solid.beta_ln_end_4, unit: 1/um, label: "lithium niobate, up and down: propagation constant"}
+        - {id: b_si_end1, type: global, expr: solid.beta_si_end_1, unit: 1/um, label: "silicon, stretching: propagation constant"}
+        - {id: b_si_end2, type: global, expr: solid.beta_si_end_2, unit: 1/um, label: "silicon, twisting: propagation constant"}
+        - {id: b_si_end3, type: global, expr: solid.beta_si_end_3, unit: 1/um, label: "silicon, sideways: propagation constant"}
+        - {id: b_si_end4, type: global, expr: solid.beta_si_end_4, unit: 1/um, label: "silicon, up and down: propagation constant"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: side
+      type: plot3d
+      label: "Sideways movement at one moment"
+      data: sol
+      items:
+        - {id: side_s, type: surface, expr: "solid.u_re.y", unit: nm}
+        - {id: side_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: side_q
+      type: plot3d
+      label: "Sideways movement a quarter of a period earlier"
+      data: sol
+      items:
+        - {id: side_q_s, type: surface, expr: "solid.u_im.y", unit: nm}
+        - {id: side_q_d, type: deformation, expr: solid.u_im, scale: auto}
+    - id: move
+      type: plot3d
+      label: "Shape of the motion, amplitude in colour"
+      data: sol
+      items:
+        - {id: move_s, type: surface, expr: "solid.normu", unit: nm}
+        - {id: move_d, type: deformation, expr: solid.u, scale: auto}
+    - id: volt
+      type: plot3d
+      label: "Electric potential, amplitude"
+      data: sol
+      items:
+        - {id: volt_s, type: surface, expr: "es.V_abs", unit: V}
+        - {id: volt_d, type: deformation, expr: solid.u, scale: auto}
+provenance:
+  values:
+    params.L: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.L_o: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_Si: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_Si: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.P_in: {basis: user, date: 2026-12-28, note: "chosen, so that the powers out read as shares"}
+    params.h_LN: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_Si: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    studies.driven.settings.values: {basis: user, date: 2026-12-28, note: "design frequency of the author"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "crystal x upwards, the c axis in the plane across the strip (model -y); silicon has the same stiffness after these turns by 90 degrees"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.Si.ref: {basis: measured, source: "materials/silicon.yaml: C, rho, eps_r", date: 2026-12-28}
+assumptions:
+  - {text: "Both strips go on beyond the drawn ends without change, and nothing comes back from there", paths: [physics.solid.bcs.ln_end, physics.solid.bcs.si_end]}
+  - {text: "The strips hang free and touch only in the overlap, where they are bonded without a gap", paths: [physics.solid]}
+  - {text: "No loss, so all the power has to leave through the two ends", paths: [materials.LN, materials.Si]}
+  - {text: "No electric field outside the strips, no air around them", paths: [physics.es]}
+  - {text: "Silicon with its crystal axes along x, y and z", paths: [materials.Si]}
+missing:
+  - {what: "measured share of the power for a joint like this", needed_for: [solution]}

@@ -56,3 +56,25 @@ studies: []
   const [h] = issues(''); assert.equal(h?.severity, 'notice'); assert.match(h!.message, /^'post' is used up by the difference 'rest' and is no part of layer 'a'; set keepTools: true in 'rest'/);
   assert.equal(issues(', keepTools: true').length, 0);
 });
+
+test('cells through a layer: a parameter or a formula with a whole result, else a plain refusal', () => {
+  const reg = registerGeomFeatures(wave1Registry());
+  const text = (nz: string, n = '3') => `schema: amp-spec/0
+id: a
+title: a
+params:
+  n: {value: ${n}, unit: "1"}
+  th: {value: 0.3, unit: um}
+geometry:
+  dim: 3
+  features:
+    - {id: r, type: rect, settings: {size: [1 um, 1 um], center: ["0 um - th/2", 0 um]}}
+    - {id: s, type: extrude, settings: {layers: [{id: l, thickness: th, nz: ${nz}, sketch: [r]}]}}
+`;
+  const cells = (nz: string, n?: string) => { const { data } = parseYaml(text(nz, n)) as { data: any }; return (geometryFromSpec(data.geometry, makeResolver(resolveParams(data.params).scope)) as any).stack.layers[0].nz; };
+  const issues = (nz: string, n?: string) => parseSpecText(text(nz, n), reg).issues.filter((i) => i.path[0] === 'geometry').map((i) => i.message);
+  for (const [nz, want] of [['4', 4], ['n', 3], ['"2*n"', 6], ['"th/0.1[um]"', 3], ['"th/0.1 um"', 3]] as Array<[string, number]>) { assert.deepEqual(issues(nz), [], nz); assert.equal(cells(nz), want, nz); }
+  assert.match(issues('n', '2.5').join(), /must be a whole number \(got 2\.5/);
+  assert.match(issues('"n - 3"').join(), /must be >= 1/);
+  assert.match(issues('th').join(), /expected a quantity in 1, got m/);
+});

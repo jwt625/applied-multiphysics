@@ -5,6 +5,7 @@
 // (runSweep, pool.ts; DevLog-054).
 import type { Mesh, ProgressMore, Solution } from '@amp/spec/types';
 import { nowIso, type FromRunner, type RunOptions } from './protocol.ts';
+import { watchCode } from '../shell/code-gone.ts';
 import { freshPerPoint, POOL_MAX, WorkerPool, poolSize, type Ended, type PoolJob } from './pool.ts';
 
 /**
@@ -35,11 +36,13 @@ export class EngineClient {
 
 	private ensure(): Worker {
 		if (this.worker) return this.worker;
-		const w = new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module', name: 'amp-runner' });
+		const w = watchCode(new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module', name: 'amp-runner' }));
 		w.onmessage = (ev: MessageEvent<FromRunner>) => this.onMessage(ev.data);
 		w.onerror = (ev) => {
 			const c = this.current;
-			if (c) { this.current = null; c.done({ kind: 'error', message: ev.message || 'worker error', stage: 'worker', ms: performance.now() - c.t0 }); }
+			// no message: its script could not be loaded, so it will never answer; the next run starts another one
+			if (!ev.message && this.worker === w) { w.terminate(); this.worker = null; }
+			if (c) { this.current = null; c.done({ kind: 'error', message: ev.message || 'a part of the page could not be loaded', stage: 'worker', ms: performance.now() - c.t0 }); }
 		};
 		this.worker = w;
 		return w;
@@ -109,7 +112,7 @@ export class EngineClient {
 		const n = workers ?? poolSize(POOL_MAX);
 		if (!this.pool || this.pool.size !== n || this.pool.fresh !== fresh) {
 			this.pool?.dispose();
-			this.pool = new WorkerPool(() => new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module', name: 'amp-runner-pool' }), n, nowIso, fresh);
+			this.pool = new WorkerPool(() => watchCode(new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module', name: 'amp-runner-pool' })), n, nowIso, fresh);
 		}
 		const pool = this.pool;
 		pool.room = room;

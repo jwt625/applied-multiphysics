@@ -21,6 +21,7 @@ import { currentsModule as cur0 } from './currents/index.ts';
 import { emw2dModule as emw2d0, WAVE2D_NORMALIZATION } from './wave2d/index.ts';
 import { semiconductorModule as semi0 } from './semi/index.ts';
 import { circuitModule as circ0 } from './circuit/index.ts';
+import { equationModule as eqn0 } from './equation/index.ts';
 import { useModules } from './driver.ts';
 import { PHYSICS_STUDIES, physicsStudyReasons, solvedStudy, studyUse } from './studies.ts';
 import { specReadiness, type ReadinessNeeds } from './common/ctx.ts';
@@ -40,6 +41,7 @@ const NEEDS: Record<string, ReadinessNeeds> = {
   currents: { props: ['sigma'] },
   semiconductor: { props: ['eps_r'] },
   circuit: { props: [] },
+  equation: { props: [] },
   'emw-2d': { props: [] },               // eps_r or n: checked by the module (DevLog-042)
 };
 
@@ -132,8 +134,9 @@ export const currentsModule = wrap(cur0);
 export const emw2dModule = wrap(emw2d0);
 export const semiconductorModule = wrap(semi0);
 export const circuitModule = wrap(circ0);
+export const equationModule = wrap(eqn0);
 
-export const modules: PhysicsModule[] = [heatModule, moistureModule, elasticModule, electrostaticsModule, magnetostaticsModule, emModes, emwModule, acousticsModule, emwAxisymModule, currentsModule, emw2dModule, semiconductorModule, circuitModule];
+export const modules: PhysicsModule[] = [heatModule, moistureModule, elasticModule, electrostaticsModule, magnetostaticsModule, emModes, emwModule, acousticsModule, emwAxisymModule, currentsModule, emw2dModule, semiconductorModule, circuitModule, equationModule];
 export const registry: Record<string, PhysicsModule> = Object.fromEntries(modules.map((x) => [x.type, x]));
 useModules(registry);
 
@@ -146,6 +149,7 @@ export { solveModes } from './modes/index.ts';
 export { solveCavity } from './em3d/index.ts';
 export { solveAcousticModes } from './acoustics/index.ts';
 export { solveAxisymModes, reconstruct3D } from './em-axisym/index.ts';
+export { stiffnessInUse } from './couplings/twoway.ts';
 export { prepareRun, type PrepareArgs, type CaseCtx, type MaterialLibrary } from './prepare.ts';
 export { physicsRegistry, registerPhysics, L4_REGISTRATIONS, RESULT_NAMES } from './registrations.ts';
 export { ENGINE, PHYSICS_VERSION } from './common/solution.ts';
@@ -154,6 +158,7 @@ export { solveElasticModes, ELASTIC_MODAL_NORMALIZATION } from './elastic/modal.
 export { solveElasticAxisym } from './elastic/axisym.ts';
 export { freeStrainAt, strainInputs, type StressFreeStrain } from './elastic/strain.ts';
 export { solvePiezo, PIEZO_NORMALIZATION } from './coupled/piezo.ts';
+export { sectionModes, sectionOf, type Section, type SectionMode, type SolidPort } from './coupled/section-modes.ts';
 export { solvePiezoDriven, PIEZO_DRIVEN_NORMALIZATION, type PiezoDrivenProblem, type DrivenTerminal } from './coupled/piezo-driven.ts';
 export { solveAcousticStructure, FSI_NORMALIZATION } from './coupled/fsi.ts';
 export { solveCurrents, type CurrentsProblem, type CurrentsTerminal } from './currents/index.ts';

@@ -10,7 +10,9 @@
 //   add := mul (('+'|'-') mul)* ; mul := unary (('*'|'/') unary)* ; unary := ('-'|'+'|'!') unary | power
 //   power := postfix ('^' unary)?   (right associative; binds tighter than unary minus: -2^2 = -4)
 //   postfix := primary ('[' unit ']')?   (multiplies by the unit: 2[um] = 2e-6 m; x[1/m] is x in metres, dimensionless)
-//   primary := number | name | name '(' args ')' | '(' or ')'
+//   primary := number (unit name ('^' integer)?)? | name | name '(' args ')' | '(' or ')'
+// A unit may follow a number directly, as in the literals of a model: 0 um - w/2 is 0[um] - w/2. Only one unit name with
+// its power; a product or quotient of units needs the brackets, because 3 m/s could also divide by a name s.
 // Names: letters, digits, underscore, dot-separated segments (es.normE, armA.Ex, eo.integrand_r33).
 
 import { parseUnit, dimMul, dimDiv, dimPow, dimEq, isDimless, formatUnit, DIMLESS, UnitError } from './units.mjs';
@@ -153,9 +155,20 @@ export function parseExpression(src) {
     depth--;
     return a;
   }
+  const isUnit = (s) => { try { parseUnit(s); return true; } catch { return false; } };
+  /** number followed by a name: the name is its unit */
+  function withUnit(a, num) {
+    const u = toks[p++];
+    if (!isUnit(u.v)) err(u.pos, `unexpected '${u.s}': '${u.s}' after a number is not a unit; for a product write ${num.s}*${u.s}`);
+    let unit = u.v;
+    if (peek().t === '^' && toks[p + 1].t === 'num' && Number.isInteger(toks[p + 1].v)) { unit += `^${toks[p + 1].s}`; p += 2; }
+    const op = peek().t, next = toks[p + 1];
+    if ((op === '*' || op === '/') && next?.t === 'name' && toks[p + 2].t !== '(' && isUnit(next.v)) err(u.pos, `'${num.s} ${unit}${op}${next.s}' can be read in two ways; write ${num.s}[${unit}${op}${next.s}] when ${next.s} is a unit, ${num.s}[${unit}]${op}${next.s} when it is a name`);
+    return { k: 'unit', a, unit, pos: u.pos };
+  }
   function primary() {
     const tk = peek();
-    if (tk.t === 'num') { p++; return { k: 'num', v: tk.v, pos: tk.pos }; }
+    if (tk.t === 'num') { p++; const a = { k: 'num', v: tk.v, pos: tk.pos }; return peek().t === 'name' && toks[p + 1].t !== '(' ? withUnit(a, tk) : a; }
     if (tk.t === '(') { p++; const a = or(); take(')'); return { ...a, paren: true }; }
     if (tk.t === 'name') {
       p++;
