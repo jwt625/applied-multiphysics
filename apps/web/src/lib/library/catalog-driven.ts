@@ -66,6 +66,9 @@ export const CATALOG_DRIVEN: CatalogEntry[] = [
 		ref: { status: 'pass', date: '2026-11-18', targets: '8/8 gated (2 mesh levels): reciprocity and energy', via: 'harness', log: 'logs/eval-20261118T141734.jsonl', note: 'resonances, free spectral range and loaded Q vs the exact isolated-ring modes: scripted scan on two mesh levels (not a harness gate)' },
 		tags: ['ring resonator', 'add-drop', 'microring', 'free spectral range', 'Q factor', 'whispering gallery', 'silicon photonics', 'S-parameters', 'author model inputs'] },
 	// 3D, ports and antennas
+	{ id: 'coupled-coplanar-resonator-filter', title: 'Band-pass filter of two coplanar resonators', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'four meshes; against coupled lines with static sections; no evaluation case' },
+		tags: ['coplanar waveguide', 'CPW', 'filter', 'coupled resonators', 'silicon', 'lumped port', 'S-parameters', 'reduced sweep', 'author model inputs'] },
 	{ id: 'fan-probe-guide-to-chip-line', title: 'Fan-shaped probe from a metal guide to a line on a chip', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'five meshes, places of the end wall; no evaluation case' },
 		tags: ['WR-10', 'coplanar waveguide', 'probe', 'transition', 'lumped port', 'S-parameters', 'open boundary', 'sweep', 'author model inputs'] },
