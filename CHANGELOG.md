@@ -5,6 +5,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: six rubber letters in a glass plate that is warmed by 20 K, and the stress they put into the glass.
+- New model: the levels of a quantum particle in a complex potential, which stay real above a certain power and meet in pairs below it.
+- New physics: a free equation in the plane with complex coefficients, `-div(c grad u) + a u = E d u`, solved for its levels E.
 - Solids driven at given frequencies: a surface can be under tension (`tension`), as in a stretched film or a drum skin, alone or with air on both sides.
 - A layer stack can be bent to an arc (`bend` of the extrude feature): a strip drawn flat becomes a piece of a ring, with the width drawn along the arc.
 - New model: a cable between two very small capacitors, with its first four resonances and a peak only 73 Hz wide.

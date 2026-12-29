@@ -13,7 +13,7 @@ const base = (dim: number, features: unknown[], bcs: unknown[], freqs: number[],
   physics: [{ id: 's', type: 'elastic', select: ['dom:f'], settings: { model: dim === 3 ? '3d' : 'plane-strain' }, bcs }],
   mesh: { size: { hmax } }, studies: [{ id: 'w', type: 'frequency', physics: ['s'], settings: { values: freqs.map((f) => `${f} Hz`) } }],
 });
-const run = async (spec: any): Promise<any> => runStudy(await prepareRun(spec), 'w');
+const run = async (spec: any): Promise<any> => runStudy(await prepareRun(spec));
 /** Complex value of a field component at the node nearest to a point. */
 const at = (s: any, name: string, step: number, p: number[], c = 0): [number, number] => {
   const X = s.mesh.nodes, dim = p.length; let best = Infinity, n = 0;

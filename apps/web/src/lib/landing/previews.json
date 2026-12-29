@@ -522,6 +522,22 @@
    "solveMs": 591,
    "plot": "map"
   },
+  "complex-potential-levels": {
+   "hash": "c45a6b4572cd1b8c7ee8543d06a013550ecbf38d8a67d90509644995ee4ae954",
+   "materials": "",
+   "engine": "9c0baa78061c",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "complex-potential-levels-geom.webp",
+    "mesh": "complex-potential-levels-mesh.webp",
+    "result": "complex-potential-levels-result.webp"
+   },
+   "status": "solved",
+   "cells": 11188,
+   "solveMs": 6839,
+   "plot": "against_N",
+   "line": true
+  },
   "coplanar-line-two-ports": {
    "hash": "fed5e1db20020bbf6e4fe8f0d9d7321735075621821471e13f19300dad08838a",
    "materials": "",
@@ -2551,6 +2567,21 @@
    "cells": 24108,
    "solveMs": 1325,
    "plot": "Ez_magnitude"
+  },
+  "rubber-letters-in-glass": {
+   "hash": "d3738e28729e83595e432ce622b2707dee6469391ec7da90ecff0764e20c7bdc",
+   "materials": "633cdb42b2f96d29d0d140b08be468e5f0b633e0d4b0228fab3bddc7fb86391e",
+   "engine": "9c0baa78061c",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "rubber-letters-in-glass-geom.webp",
+    "mesh": "rubber-letters-in-glass-mesh.webp",
+    "result": "rubber-letters-in-glass-result.webp"
+   },
+   "status": "solved",
+   "cells": 35600,
+   "solveMs": 2038,
+   "plot": "shear"
   },
   "rutile-cpw-quarter-wave": {
    "hash": "a3ce52a26fd596179f688b667170140b0040330d350d6a2a0a05b19b6927f8c7",

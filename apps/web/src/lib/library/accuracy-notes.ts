@@ -35,6 +35,8 @@ export const NOT_COMPARABLE: ReadonlySet<string> = new Set(['ln-strips-end-elect
 export const UNGRADED: Readonly<Record<string, string>> = {
 	'ln-strips-end-electrodes': 'No usable result of the other calculation is available, so there is nothing to compare with',
 	'wave-machine-arms': 'Only the equations were compared with another solver, on its mesh and with the points it holds, which the app cannot hold in a cell that repeats',
+	'rubber-letters-in-glass': 'The comparison with another solver is not finished',
+	'complex-potential-levels': 'The comparison with another solver is not finished',
 	'silicon-wavy-beam-light-and-motion': 'The comparison with another solver is not finished',
 	'channel-guided-sound': 'The comparison with another solver is not finished',
 	'silicon-plate-waves': 'The comparison with another solver is not finished',
