@@ -9,7 +9,6 @@ import { wave1Registry } from '@amp/spec/provisional';
 import { registerGeomFeatures } from '@amp/geom/spec';
 import { registerMaterialProperties } from '@amp/materials';
 import { COUPLING_REGISTRATIONS } from './couplings/index.ts';
-import { crystalsSchema } from './couplings/photonic.ts';
 import { HEAT_CONDITIONS, HEAT_SCALARS, HEAT_SETTINGS } from './heat/spec.ts';
 import { MOISTURE_REGISTRATIONS } from './moisture/spec.ts';
 import { PLANNED_REGISTRATIONS } from './planned.ts';
@@ -53,7 +52,7 @@ export const L4_REGISTRATIONS: Registration[] = [
       return model && ctx.space && !want.includes(model) ? [{ path: ['settings', 'model'], message: `model '${model}' does not match geometry ${ctx.space} (use ${want.join(' or ')})` }] : [];
     } },
   { kind: 'physics', type: 'electrostatics', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Electrostatics; terminals give the Maxwell capacitance matrix',
-    settings: z.strictObject({ crystals: crystalsSchema.optional() }) },
+    settings: z.strictObject({ crystals: ORIENTATIONS.optional().meta({ description: 'Orientation of materials with two permittivities, perp and par along the crystal axis z. 3D: two of x, y, z = crystal direction along that model axis, e.g. x: [1, 0, 0], z: [0, 0, 1]. 2D sections: cut (crystal axis along model y) and propagation (along the depth)' }) }) },
   ...MAGNETOSTATICS_REGISTRATIONS,
   { kind: 'physics', type: 'em-modes', ...own, dims: ['2d'], description: 'Full-vector waveguide modes (Nedelec + Lagrange); optional material loss, PML (leaky modes), bends, material dispersion in n_g',
     settings: EM_MODES_SETTINGS },
@@ -76,6 +75,7 @@ export const L4_REGISTRATIONS: Registration[] = [
     } },
   { kind: 'bc', type: 'ground', ...own, for: ['electrostatics'], select: ['bnd'], description: 'V = 0' },
   { kind: 'bc', type: 'potential', ...own, for: ['electrostatics'], select: ['bnd'], settings: z.strictObject({ V: field('V', { vars: 'space' }) }) },
+  { kind: 'bc', type: 'periodic', ...own, for: ['electrostatics'], select: ['bnd'], description: 'The potential repeats from cell to cell: V(x + a) = V(x) between two opposite, flat, parallel sides of the cell (select both). An electrode that reaches one side continues on the other. Capacitances are those of one cell' },
   { kind: 'bc', type: 'zero-charge', ...own, for: ['electrostatics'], select: ['bnd'], description: 'n . D = 0 (explicit)' },
   { kind: 'bc', type: 'force-calculation', ...own, for: ['electrostatics'], select: ['bnd', 'dom'], description: `${FORCE_TEXT}. With terminals: F_<id>_<x|y|z>_<terminal>, at 1 V on that terminal` },
   // DC currents (lane MC, DevLog-031); BC names scoped to 'currents'
