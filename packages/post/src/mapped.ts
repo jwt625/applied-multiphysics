@@ -25,7 +25,7 @@ const PRINCIPAL = /^s[123]$/;
 export function kindOf(f: FieldData, axisym: boolean): Kind {
   const n = f.name;
   if (f.components > 1) return { k: 'vector', axial: /^[HB](_|$)/.test(n) };
-  if (/^norm/.test(n) || /^mises/.test(n) || n === 'Q') return { k: 'magnitude' };
+  if (/^norm/.test(n) || /^mises/.test(n) || n === 'Q' || /^(We|Wm|eps_r|eps_r_im|eps_xx|eps_yy|eps_zz)$/.test(n)) return { k: 'magnitude' };
   const v = /^([EHBAJ])(_?)(x|y|z|r|phi)((?:_sc)?(?:_re|_im|_abs)?|Im)$/.exec(n);
   if (v) { const [, a, u, c, t] = v as unknown as [string, string, string, string, string], names = axisym ? ['r', 'phi', 'z'] : ['x', 'y', 'z']; return { k: 'part', axis: AXIS[c]!, axial: a === 'H' || a === 'B', abs: t.endsWith('_abs'), cyl: axisym, name: (i) => `${a}${u}${names[i]}${t}` }; }
   // a current density with one component stands on the plane of the mesh: along z, or around the axis of an (r, z) section

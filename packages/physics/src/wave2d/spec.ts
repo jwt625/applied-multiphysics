@@ -56,7 +56,7 @@ const FREQ_AC = ['S<i><j>_re', 'S<i><j>_im', 'S<i><j>_abs', 'S<i><j>_dB', 'S<i><
 
 export const RESULT_NAMES_WAVE2D: Record<string, { fields: string[]; scalars: string[] }> = {
   'emw-2d': {
-    fields: ['Ez_re', 'Ez_im', 'Ez_abs', 'Ez_sc_re', 'Ez_sc_im', 'Ez_sc_abs', 'H_re', 'H_im', 'normH', 'Hz_re', 'Hz_im', 'Hz_abs', 'Hz_sc_re', 'Hz_sc_im', 'Hz_sc_abs', 'E_re', 'E_im', 'normE'],
+    fields: ['Ez_re', 'Ez_im', 'Ez_abs', 'Ez_sc_re', 'Ez_sc_im', 'Ez_sc_abs', 'H_re', 'H_im', 'normH', 'Hz_re', 'Hz_im', 'Hz_abs', 'Hz_sc_re', 'Hz_sc_im', 'Hz_sc_abs', 'E_re', 'E_im', 'normE', 'eps_r', 'eps_r_im'],
     scalars: [...FREQ_EMW,
       'f_<b>', 'fIm_<b>', 'Q_<b>', 'linewidth_<b>', 'QSpread_<b>', 'pmlFraction_<b>', 'fDispersive_<b>', 'QDispersive_<b>', 'f_<b>_<k>', 'fmax_<b>', 'fmin_<b>', 'kx_<k>', 'ky_<k>', ...S_HIGHER, ...stepped([...FREQ_EMW, ...S_HIGHER])],
   },

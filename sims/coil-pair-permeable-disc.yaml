@@ -1,0 +1,138 @@
+# Two coils of 1734 turns on one axis, 64 mm apart, with a thin round disc in the plane between them: self and mutual inductance against the permeability of the disc.
+# Dimensions, turns and current are the author's own design values.
+# Checks (own runs 2026-12-28): without a disc the mutual inductance is 4.0666 mH in a space that ends at 1 m; carried on to an endless space 4.0689 mH, and the
+# Maxwell formula for circles, averaged over both windings, gives 4.0689 mH. Cells of half the size change both inductances by less than 0.002 %.
+schema: amp-spec/0
+id: coil-pair-permeable-disc
+title: Coil pair with a disc between them
+description: "Two equal coils of 1734 turns share an axis, 64 mm apart. A disc of 50 mm diameter and 0.1 mm thickness lies halfway between them. As its permeability rises from 1 to 1 000 000, the mutual inductance falls by only 3.7 percent, from 4.07 to 3.92 mH, and the self inductance rises by 0.08 percent: field lines spread inside the thin disc instead of passing straight through, but most of the coupling runs around it. Half of the change is reached at a permeability near 150."
+params:
+  mu: {value: 1000000, range: [1, 1000000], description: "relative permeability of the disc"}
+  rm: {value: 25, unit: mm, description: "middle radius of the coils"}
+  wc: {value: 3, unit: mm, description: "width of a winding"}
+  hw: {value: 12, unit: mm, description: "height of a winding"}
+  gap: {value: 64, unit: mm, description: "clear distance of the coils"}
+  zc: {value: "gap/2 + hw/2", description: "height of the middle of a coil"}
+  rd: {value: 25, unit: mm, description: "radius of the disc"}
+  td: {value: 0.1, unit: mm, description: "thickness of the disc"}
+  I: {value: 100, unit: mA, description: "current of the upper coil"}
+  I2: {value: 0, unit: mA, description: "current of the lower coil"}
+  Rb: {value: 1000, unit: mm, description: "distance to the end of the air"}
+  hd: {value: 0.05, unit: mm, description: "cell size in the disc"}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: bx, type: rect, settings: {size: [Rb, 2*Rb], center: [Rb/2, 0 mm]}}
+    - {id: far, type: circle, settings: {center: [0 mm, 0 mm], radius: Rb}}
+    - {id: half, type: intersection, settings: {inputs: [bx, far]}}
+    - {id: upper, type: rect, settings: {size: [wc, hw], center: [rm, zc]}}
+    - {id: lower, type: rect, settings: {size: [wc, hw], center: [rm, -zc]}}
+    - {id: disc, type: rect, settings: {size: [rd, td], center: [rd/2, 0 mm]}}
+    - {id: air, type: difference, settings: {base: half, tools: [upper, lower, disc], keepTools: true}}
+materials:
+  - {id: air_mat, ref: materials/air, override: {mu_r: 1}, select: ['dom:air']}
+  - {id: copper, ref: materials/copper, override: {mu_r: 1}, select: ['dom:upper', 'dom:lower']}
+  - {id: metal, override: {mu_r: mu}, select: ['dom:disc']}
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ['dom:air', 'dom:disc', 'dom:upper', 'dom:lower']
+    settings: {inductance: true, netCurrent: false}
+    bcs:
+      - {id: up, type: coil-current, label: "Upper coil", select: ['dom:upper'], settings: {turns: 1734, current: I}}
+      - {id: lo, type: coil-current, label: "Lower coil", select: ['dom:lower'], settings: {turns: 1734, current: I2}}
+      - {id: outer, type: magnetic-insulation, label: "End of the air", select: ['bnd:far.edge']}
+mesh:
+  size: {hmax: Rb/25, grading: 0.25}
+  refine:
+    - {select: ['dom:disc'], h: hd}
+    - {select: ['dom:upper', 'dom:lower'], h: wc/3}
+studies:
+  - {id: std, type: stationary, label: "One permeability", physics: [mf]}
+  - {id: point, type: stationary, label: "One point of the sweep", physics: [mf]}
+  - id: discs
+    type: parametric
+    label: "Permeability of the disc"
+    physics: [mf]
+    settings:
+      study: point
+      sweep:
+        - {param: mu, values: [1, 10, 30, 100, 300, 1000, 3000, 10000, 100000, 1000000]}
+views:
+  geometry: {camera: {at: [0.025, 0.5], zoom: 20}}
+  mesh: {camera: {at: [0.025, 0.5], zoom: 20}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: sol_mu, type: solution, data: discs}
+    - {id: axis, type: cutline, label: "Axis", data: sol, from: [0 mm, -80 mm], to: [0 mm, 80 mm], n: 400}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: L, type: global, expr: mf.L_up_up, unit: mH, label: "self inductance"}
+        - {id: M, type: global, expr: mf.L_lo_up, unit: mH, label: "mutual inductance"}
+        - {id: k, type: global, expr: mf.L_lo_up/sqrt(mf.L_up_up*mf.L_lo_lo), unit: '1', label: "coupling factor"}
+    - id: ev_M
+      data: sol_mu
+      items:
+        - {id: M_mu, type: global, expr: mf.L_lo_up, unit: mH, label: "mutual inductance"}
+    - id: ev_L
+      data: sol_mu
+      items:
+        - {id: L_mu, type: global, expr: mf.L_up_up, unit: mH, label: "self inductance"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_M, from: ev_M}
+    - {id: tbl_L, from: ev_L}
+  plots:
+    - id: map
+      type: plot2d
+      label: "Flux density"
+      data: sol
+      view: {camera: {at: [0.025, 0.5], zoom: 20}}
+      items:
+        - {id: map_b, type: surface, expr: mf.normB, unit: mT, log: true, range: {rule: manual, min: 0.003 mT, max: 10 mT}}
+    - id: lines
+      type: plot2d
+      label: "Field lines"
+      data: sol
+      view: {camera: {at: [0.025, 0.5], zoom: 20}}
+      items:
+        - {id: lines_c, type: contour, expr: mf.A_phi*r, unit: uWb, levels: {count: 30}}
+    - id: M_plot
+      type: plot1d
+      label: "Mutual inductance against permeability"
+      items:
+        - {id: M_curve, type: tablegraph, table: tbl_M}
+    - id: L_plot
+      type: plot1d
+      label: "Self inductance against permeability"
+      items:
+        - {id: L_curve, type: tablegraph, table: tbl_L}
+    - id: on_axis
+      type: plot1d
+      label: "Field on the axis"
+      items:
+        - {id: on_axis_c, type: linegraph, data: axis, x: z, xunit: mm, expr: mf.Bz, unit: mT}
+provenance:
+  values:
+    params.mu: {basis: user, date: 2026-12-28, note: "far end of the sweep, close to a perfect magnetic sheet; no real metal is named"}
+    params.rm: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.wc: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.hw: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.gap: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.rd: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.td: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.I: {basis: user, date: 2026-12-28, note: "design value of the author; the inductances do not depend on it"}
+    params.I2: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.Rb: {basis: user, date: 2026-12-28, note: "modelling choice; lowers the mutual inductance by 0.06 %"}
+    params.hd: {basis: user, date: 2026-12-28, note: "modelling choice: two cells through the disc"}
+    physics.mf.bcs.up.settings.turns: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    physics.mf.bcs.lo.settings.turns: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    materials.air_mat.override.mu_r: {basis: user, date: 2026-12-28, note: "value of vacuum"}
+    materials.copper.override.mu_r: {basis: user, date: 2026-12-28, note: "copper is taken as not magnetic"}
+assumptions:
+  - {text: "The permeability is constant, without saturation or loss", paths: [materials.metal]}
+  - {text: "The winding is a block with the same current everywhere, as for fine wire", paths: [physics.mf.settings.netCurrent]}
