@@ -448,6 +448,7 @@
    "problemDigest.nModes, problemDigest.shiftHz | solveAcousticStructure | hashed for this run only"
   ],
   "packages/physics/src/coupled/general-modes.ts": [
+   "length | once | options of a call",
    "length | once | options of a call"
   ],
   "packages/physics/src/coupled/periodic.ts": [
