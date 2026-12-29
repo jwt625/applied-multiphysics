@@ -1,0 +1,146 @@
+# Lithium niobate disk between two aluminium layers, held by two tethers in a ring that takes up sound: admittance and motion from 4 to 4.35 GHz.
+# Dimensions and crystal cut are the author's own design.
+# Mesh (own runs 2026-12-28, similar material values): the main peak moves by less than 4 MHz between cells of 0.55 and 0.37 um in the disk and between two and three layers in the crystal; with one layer it lies 25 MHz too high.
+# The area under the peak stays the same within 3 %, but its height and width do not: they change by a factor of 3, because short waves of the plate lie close to it and carry energy to the tethers.
+# Formula (own calculation 2026-12-28): an endless plate with the same three layers has its thickness resonance at 4.085 GHz.
+# The ring is 1 um wide; one of 2 um moves the main peak by less than 1 MHz.
+schema: amp-spec/0
+id: ln-disk-on-tethers
+title: Lithium niobate disk on two tethers
+description: "A round lithium niobate disk, 8 um wide and 0.3 um thick, with aluminium below it and a smaller round electrode on top, held by two narrow tethers. A voltage across the crystal slides its upper face against its lower face, along the tethers. The current peaks where half a wave fits into the thickness, near 4.16 GHz. Smaller peaks beside it belong to waves that also run across the disk. No material loss is included: energy leaves only through the tethers, into a ring that takes up sound. The place of the main peak and the area under it are reliable; its height and width depend on the mesh."
+params:
+  t_LN: {value: 0.3, unit: um, description: "thickness of the lithium niobate"}
+  t_metal: {value: 0.1, unit: um, description: "thickness of each aluminium layer"}
+  r_disk: {value: 4, unit: um, description: "radius of the disk"}
+  r_top: {value: 2, unit: um, description: "radius of the upper electrode"}
+  w_tether: {value: 1, unit: um, description: "width of the tethers and of the lead"}
+  r_in: {value: 6, unit: um, description: "inner radius of the ring"}
+  w_ring: {value: 1, unit: um, description: "width of the ring"}
+  L_lead: {value: 0.5, unit: um, description: "length of the lead on the ring"}
+  h_disk: {value: 0.45, unit: um, description: "cell size in disk and tethers"}
+  h_ring: {value: 1, unit: um, description: "cell size in the ring"}
+geometry:
+  dim: 3
+  features:
+    - {id: half_1, type: rect, settings: {size: [1.5*r_in, 3*r_in], center: [0.75*r_in, 0 um]}}
+    - {id: half_2, type: rect, settings: {size: [1.5*r_in, 3*r_in], center: [0.75*r_in, 0 um]}}
+    - {id: half_3, type: rect, settings: {size: [1.5*r_in, 3*r_in], center: [0.75*r_in, 0 um]}}
+    - {id: half_4, type: rect, settings: {size: [1.5*r_in, 3*r_in], center: [0.75*r_in, 0 um]}}
+    - {id: hole_1, type: circle, settings: {center: [0 um, 0 um], radius: r_in}}
+    - {id: hole_2, type: circle, settings: {center: [0 um, 0 um], radius: r_in}}
+    - {id: hole_3, type: circle, settings: {center: [0 um, 0 um], radius: r_in}}
+    - {id: hole_4, type: circle, settings: {center: [0 um, 0 um], radius: r_in}}
+    - {id: spot, type: circle, settings: {center: [0 um, 0 um], radius: r_top}}
+    - {id: plate, type: circle, settings: {center: [0 um, 0 um], radius: r_disk}}
+    - {id: rim, type: circle, settings: {center: [0 um, 0 um], radius: r_in + w_ring}}
+    - {id: tethers, type: rect, settings: {size: [w_tether, "2*(r_in + L_lead)"], center: [0 um, 0 um]}}
+    - {id: lead_1, type: rect, settings: {size: [w_tether, r_in + L_lead], center: [0 um, "-(r_in + L_lead)/2"]}}
+    - {id: lead_2, type: rect, settings: {size: [w_tether, r_in + L_lead], center: [0 um, "-(r_in + L_lead)/2"]}}
+    - {id: lead_3, type: rect, settings: {size: [w_tether, r_in + L_lead], center: [0 um, "-(r_in + L_lead)/2"]}}
+    - {id: spot_lead, type: union, settings: {inputs: [spot, lead_1]}}
+    - {id: metal, type: intersection, settings: {inputs: [spot_lead, half_1, hole_1]}}
+    - {id: plate_tethers, type: union, settings: {inputs: [plate, tethers]}}
+    - {id: part, type: intersection, settings: {inputs: [plate_tethers, half_2, hole_2]}}
+    - {id: disk, type: difference, settings: {base: part, tools: [metal], keepTools: true}}
+    - {id: lead_half_1, type: intersection, settings: {inputs: [lead_2, half_3]}}
+    - {id: pad, type: difference, settings: {base: lead_half_1, tools: [hole_3]}}
+    - {id: rim_half, type: intersection, settings: {inputs: [rim, half_4]}}
+    - {id: ring, type: difference, settings: {base: rim_half, tools: [hole_4, lead_3]}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -t_LN - t_metal
+        layers:
+          - {id: lower, thickness: t_metal, sketch: [metal, disk, ring, pad], nz: 1}
+          - {id: ln, thickness: t_LN, sketch: [metal, disk, ring, pad], nz: 2}
+          - {id: upper, thickness: t_metal, sketch: [metal, pad], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:metal.ln', 'dom:disk.ln', 'dom:ring.ln', 'dom:pad.ln']}
+  - {id: Al, ref: materials/aluminum, select: ['dom:metal.lower', 'dom:disk.lower', 'dom:ring.lower', 'dom:pad.lower', 'dom:metal.upper', 'dom:pad.upper']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:s']
+    settings: {model: 3d}
+    bcs:
+      - {id: mirror, type: roller, select: ['bnd:half_1.left', 'bnd:half_2.left', 'bnd:half_3.left', 'bnd:half_4.left']}
+      - {id: absorber, type: damped-density, select: ['dom:ring', 'dom:pad'], settings: {strength: "max(0, (x^2 + y^2 - r_in^2)/1[um^2])"}}
+  - id: es
+    type: electrostatics
+    select: ['dom:metal.ln', 'dom:disk.ln', 'dom:ring.ln', 'dom:pad.ln']
+    bcs:
+      - {id: lower_metal, type: ground, select: ['bnd:metal.ln.bottom', 'bnd:disk.ln.bottom', 'bnd:ring.ln.bottom', 'bnd:pad.ln.bottom']}
+      - {id: electrode, type: terminal, select: ['bnd:metal.ln.top', 'bnd:pad.ln.top'], settings: {V: 1 V}}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, 90 deg, 0 deg]}}
+mesh:
+  size: {hmax: h_ring}
+  refine:
+    - {select: ['dom:metal', 'dom:disk'], h: h_disk}
+studies:
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [4 GHz, 4.06 GHz, 4.11 GHz, 4.14 GHz, 4.15 GHz, 4.155 GHz, 4.157 GHz, 4.159 GHz, 4.161 GHz, 4.164 GHz, 4.17 GHz, 4.19 GHz, 4.22 GHz, 4.26 GHz, 4.3 GHz, 4.35 GHz]}}
+results:
+  datasets:
+    - {id: sol_f, type: solution, data: driven}
+    - {id: whole, type: mirror, label: "both halves", data: sol_f, planes: [{normal: [1, 0, 0]}]}
+  evaluations:
+    - id: ev_Y
+      data: sol_f
+      items:
+        - {id: G, type: global, expr: "2*solid.Y_electrode_re", unit: mS, label: "conductance, both halves"}
+        - {id: B, type: global, expr: "2*solid.Y_electrode_im", unit: mS, label: "susceptance, both halves"}
+        - {id: u, type: global, expr: solid.u_max, unit: nm, label: "largest motion at 1 V"}
+  tables:
+    - {id: tbl_Y, from: ev_Y}
+  plots:
+    - id: motion
+      type: plot3d
+      data: whole
+      steps: {values: [4.159], unit: GHz}
+      label: "Motion at the highest peak, 4.159 GHz, 1 V, one instant (Animate shows it move)"
+      view: {camera: {from: [0.7, -0.6, 1.1]}}
+      items:
+        - {id: motion_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: motion_d, type: deformation, expr: solid.u_im, scale: auto}
+    - id: conductance
+      type: plot1d
+      data: sol_f
+      label: "Conductance"
+      items:
+        - {id: G_line, type: global, expr: "2*solid.Y_electrode_re", unit: mS, label: conductance}
+    - id: size
+      type: plot1d
+      data: sol_f
+      label: "Size of the admittance"
+      items:
+        - {id: Y_line, type: global, expr: "2*sqrt(solid.Y_electrode_re^2 + solid.Y_electrode_im^2)", unit: mS, label: admittance}
+    - id: other_peak
+      type: plot3d
+      data: whole
+      steps: {values: [4.3], unit: GHz}
+      label: "Motion at another peak, 4.3 GHz, 1 V, one instant"
+      view: {camera: {from: [0.7, -0.6, 1.1]}}
+      items:
+        - {id: other_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: other_d, type: deformation, expr: solid.u_im, scale: auto}
+provenance:
+  values:
+    params.t_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_disk: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_top: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_tether: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_in: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_ring: {basis: user, date: 2026-12-28, note: "modelling choice: the ring only takes up sound"}
+    params.L_lead: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h_disk: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_ring: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "design choice of the author: crystal Y along the normal, crystal X across the tethers, crystal Z along them"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
+assumptions:
+  - {text: "Half of the device is solved: the plane through both tethers is a mirror plane of the shape and of the crystal", paths: [physics.solid.bcs.mirror]}
+  - {text: "Disk and tethers have no loss of their own. All loss is sound that runs through the tethers into the ring, whose damping grows outwards; the ring stands for a chip without end", paths: [physics.solid.bcs.absorber]}
+  - {text: "The metal layers are ideal conductors with mass and stiffness of aluminium; the field in the air is left out", paths: [physics.es]}
+missing:
+  - {what: "measured loss of film and metal, which lowers and widens every peak", needed_for: [solution]}

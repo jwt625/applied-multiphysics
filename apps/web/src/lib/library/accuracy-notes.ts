@@ -42,6 +42,8 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
 	'ln-film-on-silicon-100ghz': 'The comparison with another solver is not finished',
 	'chirped-finger-transducer': 'The comparison with another solver is not finished',
+	'ln-disk-on-tethers': 'The comparison with another solver is not finished',
+	'ln-block-between-block-rows': 'The comparison with another solver is not finished',
 	'fan-probe-guide-to-chip-line': 'The comparison with another solver is not finished',
 	'silicon-coated-glass-rod': 'The comparison with another solver is not finished',
 	'ln-ridges-across-gap': 'The comparison with another solver is not finished',
