@@ -8,6 +8,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: a cable between two very small capacitors, with its first four resonances and a peak only 73 Hz wide.
 - New model: two resonators joined by a capacitor, which ring at two frequencies instead of one.
 - New physics: electric circuits over frequency, with resistors, inductors, capacitors, sources and uniform lines. The drawing shows the voltages.
+- Reduced frequency sweeps of 3D waves keep fields up to 400 MB: those that plots and evaluations name, the first, the last and an even choice between them; a note names the frequencies. S and powers are there for every frequency.
+- Layer stacks along x or y can have sides that repeat (periodic conditions); before, only stacks along z.
+- Level maps of a stack: where a layer gets much wider or narrower in one direction, it now takes more cells along its height instead of being refused, and a note says how many.
 - New model: a tapered slot antenna on a circuit board, 2 to 6.5 GHz: reflection over frequency, the field in the plane of the copper at one moment of the period, and the gain over all directions.
 - New model: a lithium niobate bender on silicon, with the movement of its free end from 100 Hz to 10 MHz.
 - New model: a lithium niobate cantilever between two metal films, with its 20 lowest tones and its answer to a voltage near the stretching tone.
