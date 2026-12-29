@@ -9,7 +9,7 @@
 	import { solvedCells } from '@amp/post/solved';
 	import { resultsClient, runOf, type ResultsClient } from '../results/api';
 	import { unitLabel } from './units';
-	import { chainText, datasetShape, physicsOf, siVec } from '../results/chains';
+	import { chainText, chainTo, datasetShape, physicsOf, siVec } from '../results/chains';
 	import type { PlotGroup, PlotItem } from '@amp/spec';
 	import type { RangeRule } from '../post/post.worker';
 	import { token } from '../ui/palette';
@@ -23,9 +23,9 @@
 
 	type Map = { range: { min: number; max: number }; cm: ColormapName; scale: ScaleMode; both: boolean; logOk: boolean };
 	type Bar = { min: number; max: number; label: string; unit: string; cm: ColormapName; scale: ScaleMode; note: string; levels: number[] };
-	let { s, data, g, base, step, eigen, phase, live, span, fixed, mapping, rule, reverse, wire, domains, colors, lu, axes, topH, fitKey, clipOf, open, parallel, deformOn, deformUser, Canvas3D, onframe,
+	let { s, data, g, base, step, eigen, normed, phase, live, span, fixed, mapping, rule, reverse, wire, domains, colors, lu, axes, topH, fitKey, clipOf, open, parallel, deformOn, deformUser, Canvas3D, onframe,
 		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false), stillPhase = $bindable(null), solid = $bindable(null), near = null, padTop = 0, bodies = null, triad = true }: {
-		s: Session; /** the model that has the dataset and the plot */ data: unknown; g: PlotGroup; /** the item that sets the colours */ base: PlotItem; step: number | 'last' | undefined; eigen: boolean;
+		s: Session; /** the model that has the dataset and the plot */ data: unknown; g: PlotGroup; /** the item that sets the colours */ base: PlotItem; step: number | 'last' | undefined; eigen: boolean; /** a mode, drawn with the largest value of the solved part at 1 */ normed: boolean;
 		/** the instant of a running period, else null */
 		phase: number; live: boolean;
 		/** one range and one scale of a running sequence */
@@ -50,14 +50,14 @@
 	const slices = $derived(shape.dim === 3 ? items.filter((i) => i.type === 'slice') : []);
 	const bare = $derived(slices.length > 0 && !items.some((i) => i.type === 'surface' || i.type === 'volume'));
 	const params = $derived([...(s.activeParams ?? new Map())].map(([k, v]) => `${k}=${(v as { si?: number }).si}`).join(','));
-	const key = $derived(JSON.stringify([s.solution?.run.startedAt, s.solution?.meshHash, g.id, g.data, base.expr, base.unit, dfm?.expr ?? null, slices.map((i) => [i.id, i.expr, i.unit, i.normal, i.at]), step ?? null, open && shape.revolved, bodies ? [...bodies] : null, params, (data as { results?: { datasets?: unknown } } | null)?.results?.datasets]));
+	const key = $derived(JSON.stringify([s.solution?.run.startedAt, s.solution?.meshHash, g.id, g.data, base.expr, base.unit, normed, dfm?.expr ?? null, slices.map((i) => [i.id, i.expr, i.unit, i.normal, i.at]), step ?? null, open && shape.revolved, bodies ? [...bodies] : null, params, (data as { results?: { datasets?: unknown } } | null)?.results?.datasets]));
 	/** slices of the plotted quantity (`own`) or of another one, in its own range over the same colours */
 	type Cut = { own: boolean; d: Drawable; lo: number; hi: number };
 	let pic = $state.raw<{ key: string; group: string; p: Picture; cuts: Cut[]; notes: string[] } | null>(null);
 	let err = $state('');
 	let tok = 0;
 	$effect(() => {
-		const k = key, so = s.solution, d = data, b = base, grp = g, sh = shape, st = step, cut = open && shape.revolved, deform = typeof dfm?.expr === 'string' ? dfm.expr : null, eig = eigen, doms = bodies, flat = slices;
+		const k = key, so = s.solution, d = data, b = base, grp = g, sh = shape, st = step, cut = open && shape.revolved, deform = typeof dfm?.expr === 'string' ? dfm.expr : null, eig = eigen, one = normed, doms = bodies, flat = slices;
 		if (!so || doms === undefined || pic?.key === k) return;
 		const t = ++tok;
 		void (async () => {
@@ -76,7 +76,10 @@
 				S.push({ it, v: await resultsClient(s.post).datasetValues(m.data, m.id, String(it.expr), run, { ...((own ? b.unit : it.unit) ? { unit: String(own ? b.unit : it.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(own && ask.more.length ? { more: ask.more } : {}) }) });
 				if (t !== tok || s.solution !== so) return;
 			}
-			const p = pictureOf(v, ask, { label: String(b.label ?? b.expr), expr: String(b.expr), eigen: eig, axisym: sh.axisym, peak: Math.max(0, ...S.map((x) => (x.it.expr === b.expr ? topOf(x.v.values) : 0))) });
+			// as the picture of the solved part: 1 is the largest value there. Copies with a phase can hold more
+			const whole = one && !v.turn ? await resultsClient(s.post).nodalValues(d, String(b.expr), run, { ...(b.unit ? { unit: String(b.unit) } : {}), ...(st !== undefined ? { step: st } : {}), dataset: String(chainTo(d, grp.data).at(-1)?.id) }) : null;
+			if (t !== tok || s.solution !== so) return;
+			const p = pictureOf(v, ask, { label: String(b.label ?? b.expr), expr: String(b.expr), eigen: one, top: topOf(whole?.values), axisym: sh.axisym, peak: Math.max(0, ...S.map((x) => (x.it.expr === b.expr ? topOf(x.v.values) : 0))) });
 			if ('error' in p) { pic = null; err = `${b.id}: ${p.error}`; return; }
 			for (const { it, v } of S) {
 				const own = it.expr === b.expr, c = v.error ? null : sliceOf(v, p, own ? ask : null, doms);
@@ -192,7 +195,7 @@
 
 	const bar = $derived.by((): Bar | null => {
 		if (!p || !mp) return null;
-		const note = [p.normalized ? `normalized mode: the largest value on this dataset is 1 (the amplitude of a mode is arbitrary)` : '', `Dataset: ${chainText(data, p.id)}`].filter(Boolean).join('. ');
+		const note = [p.normalized ? `normalized mode: the largest value ${p.whole ? 'at the nodes of the solved part' : 'on this dataset'} is 1 (the amplitude of a mode is arbitrary)` : '', `Dataset: ${chainText(data, p.id)}`].filter(Boolean).join('. ');
 		return { ...mp.range, label: live && W ? waveLabel(W) : p.label, unit: p.unit, cm: mp.cm, scale: mp.scale, note, levels };
 	});
 	$effect(() => { cb = bar; });
