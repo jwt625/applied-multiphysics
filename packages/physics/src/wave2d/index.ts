@@ -14,10 +14,13 @@ import type { FieldData, Mesh, PhysicsModule, RunContext, Solution, Spec, StudyN
 import { NPC, nCells, nNodes, facetsOn, selectEntities } from '../common/mesh.ts';
 import { physicsNode, q, bcsOf, specReadiness, type BcLike } from '../common/ctx.ts';
 import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solution.ts';
-import { gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
+import { gatherX, physGrad, shape, shapeTable } from '../common/lagrange.ts';
 import { EPS0, MU0 } from '../electrostatics/index.ts';
-import { Wave2DSolver, csqrtOut, type Coeffs, type Cx, type FacetBc, type FreqResult, type PortDef } from './kernel.ts';
-import { buildPml, cellBox, type PmlModel } from './pml.ts';
+import { Wave2DSolver, coeffAt, csqrtOut, type Coeffs, type Cx, type FacetBc, type FreqResult, type PortDef } from './kernel.ts';
+import { buildPml, buildRing, cellBox, type PmlModel } from './pml.ts';
+import { drivenOnly, graded, gradedOf, type Graded } from './graded.ts';
+import { beamAt, beamOf, beamReasons, type Beam } from './beam.ts';
+import { locate } from './probe.ts';
 import { boxDistance, farField, shrink } from './farfield.ts';
 import { permittivityFields } from '../em3d/fields.ts';
 import { media, type Kind, type Media } from './media.ts';
@@ -53,7 +56,7 @@ export function studyFrequencies(spec: Spec, study: RunContext['study'], kind: K
 }
 
 const BC_TYPES: Record<Kind, string[]> = {
-  emw: ['pml', 'plane-wave', 'port', 'scattering', 'pec', 'pmc', 'impedance', 'periodic'],
+  emw: ['pml', 'plane-wave', 'port', 'scattering', 'pec', 'pmc', 'impedance', 'periodic', 'line-current'],
   acoustics: ['pml', 'plane-wave', 'port', 'scattering', 'sound-hard', 'pressure', 'impedance', 'normal-velocity'],
 };
 
@@ -73,13 +76,13 @@ export function wave2dReadiness(spec: Spec, physicsId: string, kind: Kind, study
     if (hasPml(p.bcs as BcLike[] | undefined) && st.every((s) => s.type === 'eigen')) {
       for (const b of (p.bcs ?? []) as BcLike[]) if (!RESONANCE_BC_TYPES.includes(b.type)) reasons.push(`BC '${b.id}': type '${b.type}' is not supported together with an absorbing layer in an eigen study (${RESONANCE_BC_TYPES.join(', ')})`);
       for (const s of st) if ((s.settings as { shift?: unknown } | undefined)?.shift === undefined) reasons.push(`study '${s.id}': resonances of an open structure need settings.shift, a frequency near the expected resonance`);
-      reasons.push(...specReadiness(spec, physicsId, { props: [] }));
+      reasons.push(...drivenOnly(spec, physicsId), ...specReadiness(spec, physicsId, { props: [] }));
       return reasons;
     }
     // eigenproblems only (DevLog-050): lossless conditions
     for (const b of (p.bcs ?? []) as BcLike[]) if (!EIGEN_BC_TYPES.includes(b.type)) reasons.push(`BC '${b.id}': type '${b.type}' is not supported by the eigen and band studies (${EIGEN_BC_TYPES.join(', ')})`);
     if (!study && !directions && st.some((s) => s.type === 'bands')) reasons.push(noPair);
-    reasons.push(...specReadiness(spec, physicsId, { props: [] }));
+    reasons.push(...drivenOnly(spec, physicsId), ...specReadiness(spec, physicsId, { props: [] }));
     return reasons;
   }
   for (const b of (p.bcs ?? []) as BcLike[]) if (!BC_TYPES[kind].includes(b.type)) reasons.push(`BC '${b.id}': type '${b.type}' is not supported by the frequency-domain solver (${BC_TYPES[kind].join(', ')})`);
@@ -87,8 +90,10 @@ export function wave2dReadiness(spec: Spec, physicsId: string, kind: Kind, study
   if (bcs.filter((b) => b.type === 'plane-wave').length > 1) reasons.push('at most one plane-wave condition');
   if (bcs.some((b) => b.type === 'plane-wave') && bcs.some((b) => b.type === 'port')) reasons.push('plane-wave and port in one physics are not supported');
   for (const b of bcs) if ((b.settings as { vector?: unknown } | undefined)?.vector !== undefined || (b.type === 'scattering' && ((b.settings as { center?: unknown[] } | undefined)?.center?.length ?? 2) !== 2)) reasons.push(`BC '${b.id}': a direction or centre with three components belongs to 3D models of a solid in a fluid`);
+  for (const b of bcs) if (b.type === 'scattering' && (b.settings as { order?: unknown } | undefined)?.order === 2) reasons.push(`BC '${b.id}': order 2 is solved for a fluid next to a solid; use an absorbing layer (pml) here`);
   reasons.push(...driveProblems(bcs, st));
   reasons.push(...cellPortProblems(bcs));
+  reasons.push(...sourceProblems(spec, physicsId, kind));
   reasons.push(...sideProblems(spec, physicsId, kind).reasons);
   if (kind === 'acoustics') reasons.push(...specReadiness(spec, physicsId, { props: ['c', 'rho'] }));
   else reasons.push(...specReadiness(spec, physicsId, { props: [] }));
@@ -106,6 +111,22 @@ function driveProblems(bcs: readonly BcLike[], studies: readonly StudyNode[]): s
   for (const b of ports) for (const k of ['phase', 'power'] as const) if ((b.settings as PortSettings | undefined)?.[k] !== undefined && !driven.includes(b) && !(cell && k === 'power')) out.push(`port '${b.id}': ${k} applies to an excited port; set excite: true`);
   const n = (bcs.find((b) => b.type === 'plane-wave')?.settings as { directions?: unknown[] } | undefined)?.directions?.length ?? 1;
   for (const s of studies) { const t = (s.settings ?? {}) as { values?: unknown[]; wavelengths?: unknown[] }; if (n > 1 && (t.values ?? t.wavelengths ?? []).length > 1) out.push(`study '${s.id}': several directions of the plane wave and several frequencies in one study are not supported; give one of the two lists`); }
+  return out;
+}
+
+/** Line currents, incoming beams, rings and media with a formula: what they cannot be combined with. */
+function sourceProblems(spec: Spec, physicsId: string, kind: Kind): string[] {
+  const out: string[] = [], bcs = bcsOf(spec, physicsId), has = (t: string) => bcs.some((b) => b.type === t), pmls = bcs.filter((b) => b.type === 'pml');
+  const pol = (physicsNode(spec, physicsId).settings as { polarization?: Pol } | undefined)?.polarization;
+  for (const b of bcs) {
+    const s = (b.settings ?? {}) as { center?: unknown; incoming?: unknown };
+    if (b.type === 'line-current' && pol === 'TE') out.push(`line-current '${b.id}': a current along the line out of the plane drives the electric field out of the plane; set polarization: TM`);
+    if (b.type === 'line-current' && has('plane-wave')) out.push(`line-current '${b.id}': together with a plane wave it is not solved; use two studies`);
+    if (b.type === 'scattering' && s.incoming !== undefined) out.push(...beamReasons(b.id, s, has('plane-wave')));
+  }
+  if (pmls.length > 1 && pmls.some((b) => (b.settings as { center?: unknown } | undefined)?.center !== undefined)) out.push('pml: a ring (with center) must be the only pml condition; select all of its domains in it');
+  if (gradedOf(spec, physicsId).length && has('port') && has('periodic')) out.push(`${physicsId}: a medium that follows a formula is not solved in a periodic cell with ports`);
+  if (kind === 'acoustics' && gradedOf(spec, physicsId).length && (spec.geometry as { dim?: number }).dim !== 2) out.push(...drivenOnly(spec, physicsId));
   return out;
 }
 
@@ -134,7 +155,7 @@ function cellPortProblems(bcs: readonly BcLike[]): string[] {
   return out;
 }
 
-function coeffsAt(md: Media, kind: Kind, pol: Pol, omega: number): Coeffs {
+function coeffsAt(md: Media, kind: Kind, pol: Pol, omega: number, grade: Graded | null, pmlCell: Uint8Array): Coeffs {
   const nc = md.mask.length;
   const C: Coeffs = { aRe: new Float64Array(nc), aIm: new Float64Array(nc), mRe: new Float64Array(nc), mIm: new Float64Array(nc), kPml: new Float64Array(nc) };
   const k0 = omega / C0;
@@ -149,6 +170,18 @@ function coeffsAt(md: Media, kind: Kind, pol: Pol, omega: number): Coeffs {
     else { const d = er * er + ei * ei; C.aRe[c] = er / d; C.aIm[c] = -ei / d; C.mRe[c] = k0 * k0 * mu; }
     const n2 = er * mu;
     C.kPml[c] = n2 > 0 ? k0 * Math.sqrt(n2) : k0;
+  }
+  if (grade) {
+    // one strength for the whole layer, from its longest wave: a strength that varies along the layer would itself reflect
+    let kMin = Infinity;
+    for (let c = 0; c < nc; c++) if (grade.cell[c] && pmlCell[c]) kMin = Math.min(kMin, C.kPml[c]!);
+    for (let c = 0; c < nc; c++) if (grade.cell[c] && pmlCell[c]) C.kPml[c] = kMin;
+    C.point = { cell: grade.cell, at: (c, x, y) => {
+      const v = grade.at(c, x, y);
+      if (kind === 'acoustics') return { a: [1 / v.rho, 0], m: [(omega * omega) / (v.rho * v.c * v.c), 0] };
+      const e = v.n * v.n, mu = md.mu[c]!;
+      return pol === 'TM' ? { a: [1 / mu, 0], m: [k0 * k0 * e, 0] } : { a: [1 / e, 0], m: [k0 * k0 * mu, 0] };
+    } };
   }
   return C;
 }
@@ -166,13 +199,15 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   // several frequencies: the masks and the background test read the materials at the first one
   const md = media(kind === 'emw' && freqs.length > 1 && atLambda ? { ...ctx, materials: atLambda(C0 / freqs[0]!, []) } : ctx, kind, { wavelength: freqs.length === 1 || !!atLambda });
   const notes = [...md.notes];
+  const grade = graded(ctx, kind, md);
+  if (grade) notes.push(`${ctx.physicsId}: ${gradedOf(spec, ctx.physicsId).flatMap((e) => e.select).join(', ')}: ${kind === 'emw' ? 'the refractive index follows' : 'density and speed of sound follow'} the formula of the model; values of the material are used only for what has no formula`);
   const nc = nCells(mesh), nn = nNodes(mesh);
   const bcs = bcsOf(spec, ctx.physicsId);
   const unknown = bcs.filter((b) => !BC_TYPES[kind].includes(b.type));
   if (unknown.length) throw new Error(`unsupported BC types for the frequency-domain solver: ${unknown.map((b) => `${b.id} (${b.type})`).join(', ')}`);
   const cellPorts = bcs.some((b) => b.type === 'periodic') && bcs.some((b) => b.type === 'port');
   const centre = sideProblems(spec, ctx.physicsId, kind, 'centres');
-  const portWhy = [...driveProblems(bcs, [ctx.study]), ...cellPortProblems(bcs), ...centre.reasons];
+  const portWhy = [...driveProblems(bcs, [ctx.study]), ...cellPortProblems(bcs), ...sourceProblems(spec, ctx.physicsId, kind), ...centre.reasons];
   if (portWhy.length) throw new Error(portWhy.join('; '));
   notes.push(...centre.notes);
   // PML cells
@@ -183,7 +218,9 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     const r0 = s.R0 !== undefined ? q(spec, s.R0, `${b.id}.R0`) : 1e-6, po = s.order ?? 2;
     for (let c = 0; c < nc; c++) if (md.mask[c] && doms.has(mesh.cells.domain[c]!)) { pmlCell[c] = 1; R0[c] = r0; ordArr[c] = po; }
   }
-  const pml: PmlModel | null = pmlCell.some((v) => v) ? buildPml(mesh, md.mask, pmlCell, R0, ordArr) : null;
+  const ringSet = (bcs.find((b) => b.type === 'pml')?.settings as { center?: unknown[] } | undefined)?.center;
+  const ringAt = ringSet ? ([q(spec, ringSet[0], 'pml.center[0]'), q(spec, ringSet[1], 'pml.center[1]')] as const) : null;
+  const pml: PmlModel | null = pmlCell.some((v) => v) ? (ringAt ? buildRing(mesh, md.mask, pmlCell, R0, ordArr, ringAt) : buildPml(mesh, md.mask, pmlCell, R0, ordArr)) : null;
   // plane wave
   const pwBc = bcs.find((b) => b.type === 'plane-wave');
   let pwDirs = [0], pwAmp = 0, bgCell = -1;
@@ -199,6 +236,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     const mats = new Set<number>();
     for (let c = 0; c < nc; c++) if (md.mask[c] && doms.has(mesh.cells.domain[c]!)) { if (bgCell < 0) bgCell = c; mats.add(c); }
     if (bgCell < 0) throw new Error(`${pwBc.id}: the background selection has no cells of the physics`);
+    if (grade && [...mats].some((c) => grade.cell[c])) throw new Error(mixedBackground(pwBc.id));
     for (const c of mats) {
       const same = kind === 'acoustics' ? md.rho[c] === md.rho[bgCell] && md.c[c] === md.c[bgCell] : md.epsRe[c] === md.epsRe[bgCell] && md.epsIm[c] === md.epsIm[bgCell] && md.mu[c] === md.mu[bgCell];
       if (!same) throw new Error(mixedBackground(pwBc.id));
@@ -222,6 +260,27 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     const s = (b.settings ?? {}) as PortSettings;
     return { id: b.id, facets: facetsOf(b), nModes: s.nModes ?? 1, power: s.power !== undefined ? q(spec, s.power, `${b.id}.power`) : 1, excite: driven.includes(b), ...(s.phase !== undefined ? { phase: q(spec, s.phase, `${b.id}.phase`) } : {}) };
   });
+  if (grade || pml?.ring) for (const p of portDefs) for (const c of besideFacets(mesh, md.mask, p.facets)) {
+    if (grade?.cell[c]) throw new Error(`port '${p.id}': it touches a medium that follows a formula; put a uniform piece of guide in front of the port`);
+    if (pml?.ring && pmlCell[c]) throw new Error(`port '${p.id}': it reaches into an absorbing ring; ports end before a ring, or in layers on the sides of a box`);
+  }
+  // line currents: the cell that holds the point, and the shape functions there
+  const lines = bcs.filter((b) => b.type === 'line-current').map((b) => {
+    const s = b.settings as { at: [unknown, unknown]; I: unknown; phase?: unknown }, x = q(spec, s.at[0], `${b.id}.at[0]`), y = q(spec, s.at[1], `${b.id}.at[1]`);
+    const doms = new Set(selectEntities(mesh.entities, 'domains', b.select)), hit = locate(mesh, x, y, md.mask.map((v, c) => (v && doms.has(mesh.cells.domain[c]!) ? 1 : 0)));
+    if (!hit) throw new Error(`line-current '${b.id}': the point (${x.toPrecision(4)}, ${y.toPrecision(4)}) m does not lie in the selected domains`);
+    if (pmlCell[hit.cell]) throw new Error(`line-current '${b.id}': the point lies in an absorbing layer`);
+    const k = NPC[mesh.cells.type], N = new Float64Array(k);
+    shape(mesh.cells.type, hit.xi, N, new Float64Array(2 * k));
+    return { cell: hit.cell, N, I: q(spec, s.I, `${b.id}.I`), phase: s.phase !== undefined ? q(spec, s.phase, `${b.id}.phase`) : 0 };
+  });
+  // beams that enter through an open side: one uniform medium along it
+  const beams = new Map<string, Beam & { cell: number }>();
+  for (const b of bcs) if (b.type === 'scattering' && (b.settings as { incoming?: unknown } | undefined)?.incoming !== undefined) {
+    const cells = besideFacets(mesh, md.mask, facetsOf(b)), c0 = cells[0]!, same = (c: number) => (kind === 'acoustics' ? md.rho[c] === md.rho[c0] && md.c[c] === md.c[c0] : md.epsRe[c] === md.epsRe[c0] && md.mu[c] === md.mu[c0]);
+    if (cells.some((c) => grade?.cell[c] || pmlCell[c] || md.epsIm[c] !== 0 || !same(c))) throw new Error(`scattering '${b.id}': an incoming beam needs one uniform medium without loss along the whole side, outside absorbing layers`);
+    beams.set(b.id, { ...beamOf(spec, b.id, (b.settings as { incoming: Record<string, unknown> }).incoming, kind === 'acoustics' ? 'Pa' : pol === 'TM' ? 'V/m' : 'A/m'), cell: c0 });
+  }
   timer.stop('assemble');
   // pattern (cells + dense port blocks) and nested-dissection symbolic analysis, shared by all frequencies
   const solver = timer.time('analyze', () => new Wave2DSolver(mesh, md.mask, pml, portDefs, dirFacets, { factor: opts.factor ?? null, periodic, ...(opts.envelopeMaxBytes !== undefined ? { envelopeMaxBytes: opts.envelopeMaxBytes } : {}) }));
@@ -253,13 +312,14 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
       mdF = media({ ...ctx, materials: atLambda(C0 / f, mn) }, kind, { wavelength: true });
       for (const n of [...mn, ...mdF.notes]) if (!notes.includes(n)) notes.push(n);
     }
-    const C = coeffsAt(mdF, kind, pol, omega);
+    if (mdF !== md && grade) for (let c = 0; c < nc; c++) if (grade.cell[c]) { mdF.epsRe[c] = md.epsRe[c]!; mdF.epsIm[c] = 0; }
+    const C = coeffsAt(mdF, kind, pol, omega, grade, pmlCell);
     const fbcs: FacetBc[] = [];
     for (const b of bcs) {
       const fs = () => facetsOf(b);
       const s = (b.settings ?? {}) as Record<string, unknown>;
       switch (b.type) {
-        case 'pml': case 'plane-wave': case 'port': case 'periodic': break;
+        case 'pml': case 'plane-wave': case 'port': case 'periodic': case 'line-current': break;
         case 'pec': case 'pmc': case 'pressure': {
           if (isDir(b)) {
             const val = b.type === 'pressure' ? q(spec, s.p, `${b.id}.p`) : 0;
@@ -270,13 +330,19 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
         case 'sound-hard': fbcs.push({ kind: 'wall', id: b.id, facets: fs() }); break;
         case 'scattering': {
           const o = (s.center as unknown[] | undefined)?.map((v, i) => q(spec, v, `${b.id}.center[${i}]`));
-          fbcs.push({ kind: 'robin', id: b.id, facets: fs(), wall: false, coef: (c, x, y) => {
-            // + j k a with k^2 = m / a of the adjacent cell (complex); waves that spread from a centre: + (j k + 1 / (2 r)) a
-            const a: Cx = [C.aRe[c]!, C.aIm[c]!], kc = csqrtOut(cdivC([C.mRe[c]!, C.mIm[c]!], a)), jka = cmulC([0, 1], cmulC(kc, a));
+          const coef = (c: number, x: number, y: number): Cx => {
+            // + j k a with k^2 = m / a of the medium there (complex); waves that spread from a centre: + (j k + 1 / (2 r)) a
+            const { a, m } = coeffAt(C, c, x, y), kc = csqrtOut(cdivC(m, a)), jka = cmulC([0, 1], cmulC(kc, a));
             if (!o) return jka;
             const h = 1 / (2 * Math.hypot(x - o[0]!, y - o[1]!));
             return [jka[0] + h * a[0], jka[1] + h * a[1]];
-          } });
+          };
+          const beam = beams.get(b.id), kB = beam ? Math.sqrt(C.mRe[beam.cell]! / C.aRe[beam.cell]!) : 0;
+          // the condition holds for the field minus the beam: a dn u + coef u = a dn u_beam + coef u_beam
+          fbcs.push({ kind: 'robin', id: b.id, facets: fs(), wall: false, coef, ...(beam ? { g: (c: number, x: number, y: number, nx: number, ny: number): Cx => {
+            const f = beamAt(beam, kB, x, y), cu = cmulC(coef(c, x, y), f.u), a = C.aRe[c]!;
+            return [a * (f.gx[0] * nx + f.gy[0] * ny) + cu[0], a * (f.gx[1] * nx + f.gy[1] * ny) + cu[1]];
+          } } : {}) });
           break;
         }
         case 'impedance': {
@@ -313,7 +379,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
       } else bloch = { kRe: periodic.kFromReduced(periodic.kSetting.map((v) => v ?? 0)), kIm: [0, 0] };
       if (fi === 0) notes.push(`periodic cell: Bloch wave vector (${bloch.kRe[0].toPrecision(6)}, ${bloch.kRe[1].toPrecision(6)}) 1/m at the first frequency${planeWave ? ' (from the plane wave)' : ''}; reduced system solved by an envelope LU`);
     }
-    const r = solver.solve({ omega, coeffs: C, bcs: fbcs, ports: cell ? [] : portDefs, ...(cell ? { portBlocks: cell.blocks } : {}), ...(planeWave ? { planeWave } : {}), powerC, ...(bloch ? { bloch } : {}), ...(turns && fi < nSteps - 1 ? { keepFactor: true } : {}) });
+    const r = solver.solve({ omega, coeffs: C, bcs: fbcs, ports: cell ? [] : portDefs, ...(cell ? { portBlocks: cell.blocks } : {}), ...(planeWave ? { planeWave } : {}), ...(lines.length ? { points: lines.map((l) => ({ cell: l.cell, N: l.N, value: [omega * MU0 * l.I * Math.sin(l.phase), -omega * MU0 * l.I * Math.cos(l.phase)] as Cx })) } : {}), powerC, ...(bloch ? { bloch } : {}), ...(turns && fi < nSteps - 1 ? { keepFactor: true } : {}) });
     timer.add('assemble', r.timing.assemble); if (r.timing.ports > 0 && portDefs.length) timer.add('ports', r.timing.ports); timer.add('factor', r.timing.factor); timer.add('solve', r.timing.solve);
     for (const n of r.notes) if (!notes.includes(n)) notes.push(n);
     // a sweep across a cutoff keeps the steps that guide a wave; a study without any is refused
@@ -332,6 +398,12 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     if (kind === 'emw') fields.push(...permittivityFields(md.epsRe, md.epsIm, md.mask, fi));
     scalars[`freq${sfx(fi)}`] = { value: f, unit: 'Hz' };
     if (turns) scalars[`direction${sfx(fi)}`] = { value: (pwDir * 180) / Math.PI, unit: 'deg' };
+    // power per unit depth that each line current gives to the field, -Re(E conj(I)) / 2: finite, although E itself is not
+    lines.forEach((l, i) => {
+      let er = 0, ei = 0;
+      l.N.forEach((v, a) => { const n = mesh.cells.conn[NPC[mesh.cells.type] * l.cell + a]!; er += v * r.uRe[n]!; ei += v * r.uIm[n]!; });
+      scalars[`P_line_${i + 1}${sfx(fi)}`] = { value: -(l.I * (er * Math.cos(l.phase) + ei * Math.sin(l.phase))) / 2, unit: 'W/m' };
+    });
     const rec: Record<string, unknown> = { f, ...(turns ? { direction: pwDir } : {}) };
     // ports
     r.ports.forEach((pr, pi) => pr.modes.slice(0, portDefs[pi]!.nModes).forEach((m, k) => {
@@ -387,10 +459,13 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
         const box = pml ? pml.inner : cellBox(mesh, md.mask)!;
         // an absorbing boundary that is not a box (a circle): the integration band must close inside it
         const t = Math.min(1, ...fbcs.filter((b) => b.kind === 'robin' && !b.wall).flatMap((b) => b.facets).map((f) => { const kf = NPC[mesh.facets.type]; return Math.min(...Array.from({ length: kf }, (_, a) => { const n = mesh.facets.conn[kf * f + a]!; return boxDistance(box, mesh.nodes[2 * n]!, mesh.nodes[2 * n + 1]!); })); }));
-        const inner = t > 1 - 1e-6 ? box : shrink(box, t);
+        // the same for an absorbing ring: its points closest to the box centre
+        let tr = t;
+        if (pml?.ring) for (let c = 0; c < nc; c++) if (pmlCell[c]) for (let a = 0; a < 3; a++) { const n = mesh.cells.conn[NPC[mesh.cells.type] * c + a]!; tr = Math.min(tr, boxDistance(box, mesh.nodes[2 * n]!, mesh.nodes[2 * n + 1]!)); }
+        const inner = tr > 1 - 1e-6 ? box : shrink(box, tr);
         const scat: number[] = [];
         const kk = NPC[mesh.cells.type];
-        const differs = (c: number) => C.aRe[c] !== planeWave.aB[0] || C.aIm[c] !== planeWave.aB[1] || C.mRe[c] !== planeWave.mB[0] || C.mIm[c] !== planeWave.mB[1];
+        const differs = (c: number) => !!grade?.cell[c] || C.aRe[c] !== planeWave.aB[0] || C.aIm[c] !== planeWave.aB[1] || C.mRe[c] !== planeWave.mB[0] || C.mIm[c] !== planeWave.mB[1];
         for (let c = 0; c < nc; c++) if (md.mask[c] && !pmlCell[c] && differs(c)) for (let a = 0; a < 3; a++) { const n = mesh.cells.conn[kk * c + a]!; scat.push(mesh.nodes[2 * n]!, mesh.nodes[2 * n + 1]!); }
         for (const fb of fbcs) if (fb.kind !== 'robin' || fb.wall) for (const fct of fb.facets) {
           const kf = NPC[mesh.facets.type];
@@ -476,6 +551,14 @@ function checkOpenBoundaries(mesh: Mesh, md: Media, kind: Kind, pmlCell: Uint8Ar
 const cmulC = (a: Cx, b: Cx): Cx => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
 const cdivC = (a: Cx, b: Cx): Cx => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
 
+/** Active cells beside the facets, one per facet. */
+function besideFacets(mesh: Mesh, mask: Uint8Array, facets: readonly number[]): number[] {
+  const k = NPC[mesh.cells.type], kf = NPC[mesh.facets.type], nn = nNodes(mesh), key = (a: number, b: number) => Math.min(a, b) * nn + Math.max(a, b);
+  const want = new Set(facets.map((f) => key(mesh.facets.conn[kf * f]!, mesh.facets.conn[kf * f + 1]!))), out: number[] = [];
+  for (let c = 0; c < mask.length; c++) if (mask[c]) for (let a = 0; a < 3; a++) if (want.has(key(mesh.cells.conn[k * c + a]!, mesh.cells.conn[k * c + ((a + 1) % 3)]!))) out.push(c);
+  return out;
+}
+
 /** DG0 derived vectors from grad u at the centroid: TM H = (j a / (omega mu0)) (du/dy, -du/dx); TE E = (-j a / (omega eps0)) (du/dy, -du/dx); acoustics v = (j a / omega) grad p. */
 function derived(mesh: Mesh, mask: Uint8Array, C: Coeffs, r: FreqResult, kind: Kind, pol: Pol, omega: number): { re: Float64Array; im: Float64Array; norm: Float64Array } {
   const k = NPC[mesh.cells.type], nc = nCells(mesh);
@@ -511,7 +594,7 @@ export const emw2dModule: PhysicsModule = {
     try { reasons = wave2dReadiness(spec as Spec, physicsId, 'emw', study); } catch (e) { reasons = [(e as Error).message]; }
     return { ready: reasons.length === 0, reasons };
   },
-  async run(ctx: RunContext) { return ctx.study.type === 'eigen' && hasPml(physicsNode(ctx.spec, ctx.physicsId).bcs as BcLike[] | undefined) ? solveResonances(ctx) : ctx.study.type === 'eigen' || ctx.study.type === 'bands' ? solveEmwEigen(ctx) : solveWave2D(ctx, 'emw'); },
+  async run(ctx: RunContext) { if (ctx.study.type !== 'frequency') { const no = drivenOnly(ctx.spec, ctx.physicsId); if (no.length) throw new Error(no.join('; ')); } return ctx.study.type === 'eigen' && hasPml(physicsNode(ctx.spec, ctx.physicsId).bcs as BcLike[] | undefined) ? solveResonances(ctx) : ctx.study.type === 'eigen' || ctx.study.type === 'bands' ? solveEmwEigen(ctx) : solveWave2D(ctx, 'emw'); },
 };
 
 /** Acoustics frequency study (dispatched from acoustics/index.ts). */

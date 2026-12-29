@@ -5,6 +5,7 @@
 	import { onMount, type Component } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { loadWorkbench } from '../../lib/shell/lazy';
+	import { loadAgain } from '../../lib/shell/code-gone';
 	import Preload from '../../lib/shell/Preload.svelte';
 	import TopBar from '../../lib/ui/TopBar.svelte';
 	import { DEFAULT_SIM, SIM_IDS } from '../../lib/sims';
@@ -45,7 +46,7 @@
 {:else if Page}
 	<Page {simId} {ownId} {carried} {share} measured={data.measured} studies={data.studies} />
 {:else if failed}
-	<div class="msg">Failed to load the workbench: {failed} <button onclick={() => location.reload()}>Reload</button></div>
+	<div class="msg">Failed to load the workbench: {failed} <button onclick={() => void loadAgain()}>Reload</button></div>
 {:else}
 	<div class="shell">
 		<TopBar page="workbench" sim={simId || undefined}><span class="tb"></span></TopBar>

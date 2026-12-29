@@ -1,0 +1,172 @@
+schema: amp-spec/0
+id: fan-probe-guide-to-chip-line
+title: Fan-shaped probe from a metal guide to a line on a chip
+description: "A metal guide with a closed end hands its wave at 100 GHz to a coplanar line. A fan-shaped metal sheet reaches from the line into the guide through a slot in its broad wall. The chip that carries the metal counts as empty space here. With the end wall 1.6 mm behind the fan 22 percent of the power reaches the line, 72 percent goes back and 6 percent leaks out through the slot. With the end wall at 1 mm 64 percent reaches the line and 16 percent leaks out. With metal in the slot over the strip (condition slot) only about 5 percent reach the line."
+params:
+  f0: {value: 100, unit: GHz, description: frequency}
+  a_wg: {value: 2.54, unit: mm, description: broad side of the guide}
+  h_wg: {value: 1.27, unit: mm, description: narrow side of the guide}
+  l_short: {value: 1.6, unit: mm, range: [0.6, 2.4], description: distance from the probe to the closed end of the guide}
+  l_in: {value: 5, unit: mm, description: distance from the probe to the guide port}
+  t_c: {value: 0.28, unit: mm, description: thickness of the chip}
+  w_c: {value: 1, unit: mm, description: width of the chip}
+  y_c: {value: 3.365, unit: mm, description: far end of the chip from the middle of the guide}
+  r_f: {value: 0.635, unit: mm, description: radius of the fan}
+  theta: {value: 90, unit: deg, description: opening angle of the fan}
+  w_s: {value: 0.15, unit: mm, description: width of the strip}
+  w_g: {value: 0.2, unit: mm, description: distance between the two grounds}
+  w_v: {value: 0.25, unit: mm, description: distance between the two via walls}
+  y_p: {value: 2.5, unit: mm, description: start of the port sheets}
+  l_p: {value: 0.2, unit: mm, description: length of the port sheets}
+  x_o: {value: 2.5, unit: mm, description: half height of the open space}
+  z_o: {value: 2.5, unit: mm, description: half width of the open space}
+  q: {value: 6, unit: '1', description: 'mesh choice: cells along the line are longer than drawn by this factor'}
+  h_slot: {value: 0.07, unit: mm, description: largest mesh element at the opening in the guide wall}
+  h_gap: {value: 0.05, unit: mm, description: largest mesh element along the gaps}
+  h_fan: {value: 0.13, unit: mm, description: largest mesh element at the edge of the fan}
+  h_max: {value: 0.7, unit: mm, description: largest mesh element}
+geometry:
+  dim: 3
+  features:
+    - {id: strip, type: rect, settings: {size: ["h_wg/2 + (y_p + l_p - h_wg/2)/q - (h_wg/2)", "w_s/2 - (-w_s/2)"], center: ["(h_wg/2 + h_wg/2 + (y_p + l_p - h_wg/2)/q)/2", "(-w_s/2 + w_s/2)/2"]}}
+    - {id: slot_a, type: rect, settings: {size: ["h_wg/2 + (y_p - h_wg/2)/q - (h_wg/2)", "w_g/2 - (w_s/2)"], center: ["(h_wg/2 + h_wg/2 + (y_p - h_wg/2)/q)/2", "(w_s/2 + w_g/2)/2"]}}
+    - {id: slot_b, type: rect, settings: {size: ["h_wg/2 + (y_p - h_wg/2)/q - (h_wg/2)", "-(w_s/2) - (-w_g/2)"], center: ["(h_wg/2 + h_wg/2 + (y_p - h_wg/2)/q)/2", "(-w_g/2 + -(w_s/2))/2"]}}
+    - {id: port_a, type: rect, settings: {size: ["h_wg/2 + (y_p + l_p - h_wg/2)/q - (h_wg/2 + (y_p - h_wg/2)/q)", "w_g/2 - (w_s/2)"], center: ["(h_wg/2 + (y_p - h_wg/2)/q + h_wg/2 + (y_p + l_p - h_wg/2)/q)/2", "(w_s/2 + w_g/2)/2"]}}
+    - {id: port_b, type: rect, settings: {size: ["h_wg/2 + (y_p + l_p - h_wg/2)/q - (h_wg/2 + (y_p - h_wg/2)/q)", "-(w_s/2) - (-w_g/2)"], center: ["(h_wg/2 + (y_p - h_wg/2)/q + h_wg/2 + (y_p + l_p - h_wg/2)/q)/2", "(-w_g/2 + -(w_s/2))/2"]}}
+    - {id: slot_c, type: rect, settings: {size: ["h_wg/2 + (y_c - h_wg/2)/q - (h_wg/2 + (y_p + l_p - h_wg/2)/q)", "w_g/2 - (-w_g/2)"], center: ["(h_wg/2 + (y_p + l_p - h_wg/2)/q + h_wg/2 + (y_c - h_wg/2)/q)/2", "(-w_g/2 + w_g/2)/2"]}}
+    - {id: rim_a, type: rect, settings: {size: ["h_wg/2 + (y_c - h_wg/2)/q - (h_wg/2)", "w_v/2 - (w_g/2)"], center: ["(h_wg/2 + h_wg/2 + (y_c - h_wg/2)/q)/2", "(w_g/2 + w_v/2)/2"]}}
+    - {id: rim_b, type: rect, settings: {size: ["h_wg/2 + (y_c - h_wg/2)/q - (h_wg/2)", "-(w_g/2) - (-w_v/2)"], center: ["(h_wg/2 + h_wg/2 + (y_c - h_wg/2)/q)/2", "(-w_v/2 + -(w_g/2))/2"]}}
+    - {id: gnd_a, type: rect, settings: {size: ["h_wg/2 + (y_c - h_wg/2)/q - (h_wg/2)", "w_c/2 - (w_v/2)"], center: ["(h_wg/2 + h_wg/2 + (y_c - h_wg/2)/q)/2", "(w_v/2 + w_c/2)/2"]}}
+    - {id: gnd_b, type: rect, settings: {size: ["h_wg/2 + (y_c - h_wg/2)/q - (h_wg/2)", "-(w_v/2) - (-w_c/2)"], center: ["(h_wg/2 + h_wg/2 + (y_c - h_wg/2)/q)/2", "(-w_c/2 + -(w_v/2))/2"]}}
+    - {id: side_a, type: rect, settings: {size: ["h_wg/2 + (y_c - h_wg/2)/q - (h_wg/2)", "z_o - (w_c/2)"], center: ["(h_wg/2 + h_wg/2 + (y_c - h_wg/2)/q)/2", "(w_c/2 + z_o)/2"]}}
+    - {id: side_b, type: rect, settings: {size: ["h_wg/2 + (y_c - h_wg/2)/q - (h_wg/2)", "-(w_c/2) - (-z_o)"], center: ["(h_wg/2 + h_wg/2 + (y_c - h_wg/2)/q)/2", "(-z_o + -(w_c/2))/2"]}}
+    - {id: round, type: circle, settings: {center: [h_wg/2, 0 mm], radius: r_f}}
+    - {id: wedge, type: polygon, settings: {points: [[h_wg/2, "-w_s/2"], ["h_wg/2 - w_s/2/tan(theta/2)", "-w_s/2"], ["h_wg/2 - 1.5*r_f", "-1.5*r_f*tan(theta/2)"], ["h_wg/2 - 1.5*r_f", "1.5*r_f*tan(theta/2)"], ["h_wg/2 - w_s/2/tan(theta/2)", "w_s/2"], [h_wg/2, "w_s/2"]]}}
+    - {id: fan, type: intersection, settings: {inputs: [round, wedge]}}
+    # sides of the guide: e0 end wall, e1 wall below the chip, e2 wall over the chip width (the strip at the foot of the fan has its own piece, strip.left), e3 wall above the chip, e4 port, e5 opposite wall
+    - {id: hole, type: polygon, settings: {points: [[-h_wg/2, -l_short], [h_wg/2, -l_short], [h_wg/2, -w_c/2], [h_wg/2, w_c/2], [h_wg/2, l_in], [-h_wg/2, l_in]]}}
+    - {id: guide, type: difference, settings: {base: hole, tools: [fan], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        axis: x
+        z0: "-x_o"
+        layers:
+          - {id: low, thickness: "x_o - a_wg/2", sketch: [strip, slot_a, slot_b, port_a, port_b, slot_c, rim_a, rim_b, gnd_a, gnd_b, side_a, side_b], nz: 1}
+          - {id: mid, thickness: "a_wg/2 - t_c", sketch: [guide, fan, strip, slot_a, slot_b, port_a, port_b, slot_c, rim_a, rim_b, gnd_a, gnd_b, side_a, side_b], nz: 2}
+          - {id: chip_a, thickness: "0.65*t_c", sketch: [guide, fan, strip, slot_a, slot_b, port_a, port_b, slot_c, rim_a, rim_b, gnd_a, gnd_b, side_a, side_b], nz: 1}
+          - {id: chip_b, thickness: "0.25*t_c", sketch: [guide, fan, strip, slot_a, slot_b, port_a, port_b, slot_c, rim_a, rim_b, gnd_a, gnd_b, side_a, side_b], nz: 1}
+          - {id: chip_c, thickness: "0.1*t_c", sketch: [guide, fan, strip, slot_a, slot_b, port_a, port_b, slot_c, rim_a, rim_b, gnd_a, gnd_b, side_a, side_b], nz: 1}
+          - {id: up_c, thickness: "0.1*t_c", sketch: [guide, fan, strip, slot_a, slot_b, port_a, port_b, slot_c, rim_a, rim_b, gnd_a, gnd_b, side_a, side_b], nz: 1}
+          - {id: up_b, thickness: "0.25*t_c", sketch: [guide, fan, strip, slot_a, slot_b, port_a, port_b, slot_c, rim_a, rim_b, gnd_a, gnd_b, side_a, side_b], nz: 1}
+          - {id: up_m, thickness: "0.65*t_c", sketch: [guide, fan, strip, slot_a, slot_b, port_a, port_b, slot_c, rim_a, rim_b, gnd_a, gnd_b, side_a, side_b], nz: 1}
+          - {id: up_a, thickness: "a_wg/2 - t_c", sketch: [guide, fan, strip, slot_a, slot_b, port_a, port_b, slot_c, rim_a, rim_b, gnd_a, gnd_b, side_a, side_b], nz: 2}
+          - {id: high, thickness: "x_o - a_wg/2", sketch: [strip, slot_a, slot_b, port_a, port_b, slot_c, rim_a, rim_b, gnd_a, gnd_b, side_a, side_b], nz: 1}
+        map:
+          - {at: low.bottom, x: [[-h_wg/2, -h_wg/2], [h_wg/2, h_wg/2], ["h_wg/2 + (y_c - h_wg/2)/q", y_c]]}
+          - {at: low.top, x: [[-h_wg/2, -h_wg/2], [h_wg/2, h_wg/2], ["h_wg/2 + (y_c - h_wg/2)/q", y_c]]}
+          - {at: mid.top, x: [[-h_wg/2, -h_wg/2], [h_wg/2, h_wg/2], ["h_wg/2 + (y_c - h_wg/2)/q", y_c]]}
+          - {at: chip_a.top, x: [[-h_wg/2, -h_wg/2], [h_wg/2, h_wg/2], ["h_wg/2 + (y_c - h_wg/2)/q", y_c]]}
+          - {at: chip_b.top, x: [[-h_wg/2, -h_wg/2], [h_wg/2, h_wg/2], ["h_wg/2 + (y_c - h_wg/2)/q", y_c]]}
+          - {at: chip_c.top, x: [[-h_wg/2, -h_wg/2], [h_wg/2, h_wg/2], ["h_wg/2 + (y_c - h_wg/2)/q", y_c]]}
+          - {at: up_c.top, x: [[-h_wg/2, -h_wg/2], [h_wg/2, h_wg/2], ["h_wg/2 + (y_c - h_wg/2)/q", y_c]]}
+          - {at: up_b.top, x: [[-h_wg/2, -h_wg/2], [h_wg/2, h_wg/2], ["h_wg/2 + (y_c - h_wg/2)/q", y_c]]}
+          - {at: up_m.top, x: [[-h_wg/2, -h_wg/2], [h_wg/2, h_wg/2], ["h_wg/2 + (y_c - h_wg/2)/q", y_c]]}
+          - {at: up_a.top, x: [[-h_wg/2, -h_wg/2], [h_wg/2, h_wg/2], ["h_wg/2 + (y_c - h_wg/2)/q", y_c]]}
+          - {at: high.top, x: [[-h_wg/2, -h_wg/2], [h_wg/2, h_wg/2], ["h_wg/2 + (y_c - h_wg/2)/q", y_c]]}
+materials:
+  - {id: vacuum, override: {eps_r: 1, mu_r: 1}, select: ["dom:s"]}
+physics:
+  - id: em
+    type: emw
+    select: ["dom:s"]
+    bcs:
+      - {id: walls, type: pec, label: "metal guide, open over the width of the chip", select: ["bnd:hole.e0", "bnd:hole.e1", "bnd:hole.e2.mid", "bnd:strip.left.mid", "bnd:hole.e2.up_a", "bnd:strip.left.up_a", "bnd:hole.e3", "bnd:hole.e5", "bnd:guide.mid.bottom", "bnd:fan.mid.bottom", "bnd:guide.up_a.top", "bnd:fan.up_a.top", "bnd:strip.left.low", "bnd:strip.left.high", "bnd:slot_a.left.low", "bnd:slot_a.left.high", "bnd:slot_b.left.low", "bnd:slot_b.left.high", "bnd:rim_a.left.low", "bnd:rim_a.left.high", "bnd:rim_b.left.low", "bnd:rim_b.left.high", "bnd:gnd_a.left.low", "bnd:gnd_a.left.high", "bnd:gnd_b.left.low", "bnd:gnd_b.left.high", "bnd:side_a.left", "bnd:side_b.left"]}
+      - {id: slot, type: pec, label: 'metal in the slot over the strip', enabled: false, select: ["bnd:hole.e2.up_c", "bnd:strip.left.up_c", "bnd:hole.e2.up_b", "bnd:strip.left.up_b", "bnd:hole.e2.up_m", "bnd:strip.left.up_m"]}
+      - {id: sheet, type: pec, select: ["bnd:fan.chip_c.top", "bnd:strip.chip_c.top", "bnd:rim_a.chip_c.top", "bnd:rim_b.chip_c.top", "bnd:gnd_a.chip_c.top", "bnd:gnd_b.chip_c.top"]}
+      - {id: back, type: pec, select: ["bnd:strip.mid.top", "bnd:slot_a.mid.top", "bnd:slot_b.mid.top", "bnd:port_a.mid.top", "bnd:port_b.mid.top", "bnd:slot_c.mid.top", "bnd:rim_a.mid.top", "bnd:rim_b.mid.top", "bnd:gnd_a.mid.top", "bnd:gnd_b.mid.top"]}
+      - {id: vias, type: pec, select: ["bnd:rim_a.top.chip_a", "bnd:rim_a.top.chip_b", "bnd:rim_a.top.chip_c", "bnd:rim_b.bottom.chip_a", "bnd:rim_b.bottom.chip_b", "bnd:rim_b.bottom.chip_c"]}
+      - {id: guide_port, type: port, select: ["bnd:hole.e4"], settings: {mode: rectangular}}
+      - {id: chip_port, type: port, select: ["bnd:port_a.chip_c.top", "bnd:port_b.chip_c.top"], settings: {mode: lumped, gaps: 2, direction: z, Z0: 50 ohm, excite: false}}
+      - {id: open, type: scattering, select: ["bnd:s.bottom", "bnd:s.top", "bnd:slot_c.right", "bnd:rim_a.right", "bnd:rim_b.right", "bnd:gnd_a.right", "bnd:gnd_b.right", "bnd:side_a.right", "bnd:side_b.right", "bnd:side_a.top", "bnd:side_b.bottom"]}
+    settings: {farField: false, solver: direct}
+mesh:
+  size: {hmax: h_max, grading: 0.9}
+  refine:
+    - {select: ["dom:slot_a", "dom:slot_b", "dom:port_a", "dom:port_b"], h: h_gap}
+    - {select: ["bnd:round.edge"], h: h_fan}
+    - {select: ["bnd:hole.e2"], h: h_slot}
+studies:
+  - {id: one, type: frequency, label: "one frequency", physics: [em], settings: {values: [f0]}}
+  - {id: end, type: parametric, label: "8 places of the end wall, about 1 min", physics: [em], settings: {study: one, sweep: [{param: l_short, values: [0.6 mm, 0.8 mm, 1 mm, 1.2 mm, 1.4 mm, 1.6 mm, 1.8 mm, 2 mm]}]}}
+views:
+  geometry: {camera: {from: [0.8, 0.75, 0.35], zoom: 1.05}, base: none, show: ["bnd:fan.chip_c.top", "bnd:strip.chip_c.top", "bnd:rim_a.chip_c.top", "bnd:rim_b.chip_c.top", "bnd:gnd_a.chip_c.top", "bnd:gnd_b.chip_c.top", "bnd:hole.e5", "bnd:hole.e0", "bnd:guide.mid.bottom", "bnd:fan.mid.bottom", "bnd:port_a.chip_c.top", "bnd:port_b.chip_c.top"], rest: none}
+  mesh: {camera: {from: [0.8, 0.75, 0.35], zoom: 1.05}, elements: {where: "x < 0[mm]"}, color: quality}
+results:
+  datasets:
+    - {id: sol_1, type: solution, data: one}
+    - {id: sol_l, type: solution, data: end}
+  evaluations:
+    - id: ev_1
+      data: sol_1
+      items:
+        - {id: back_1, type: global, expr: em.S11_abs^2, unit: '1', label: share of the power that goes back into the guide}
+        - {id: through, type: global, expr: em.S21_abs^2, unit: '1', label: share that reaches the line}
+        - {id: refl, type: global, expr: em.S11_dB, unit: dB, label: 'S11, reflection'}
+        - {id: trans, type: global, expr: em.S21_dB, unit: dB, label: 'S21, guide to line'}
+        - {id: out, type: global, expr: em.P_open/em.P_in, unit: '1', label: share that leaks out through the slot}
+    - id: ev_l
+      data: sol_l
+      items:
+        - {id: back_l, type: global, expr: em.S11_abs^2, unit: '1', label: goes back into the guide}
+        - {id: through_l, type: global, expr: em.S21_abs^2, unit: '1', label: reaches the line}
+        - {id: open_l, type: global, expr: em.P_open/em.P_in, unit: '1', label: leaks out through the slot}
+  tables:
+    - {id: tbl_1, from: ev_1}
+    - {id: tbl_l, from: ev_l}
+  plots:
+    - id: field
+      type: plot3d
+      label: Electric field just above the metal sheets
+      data: sol_1
+      view: {camera: {from: [1, 0.25, 0.2], zoom: 1.2}}
+      items: [{id: E_plane, type: slice, expr: em.normE, unit: V/m, normal: x, at: ['0.02[mm]'], range: {rule: manual, min: 0 V/m, max: 100000 V/m}}]
+    - id: end_wall
+      type: plot1d
+      label: Share of the power against the place of the end wall
+      items: [{id: P_l, type: tablegraph, table: tbl_l}]
+provenance:
+  values:
+    params.f0: {basis: user, date: '2026-12-28', note: 'modelling input'}
+    params.a_wg: {basis: user, date: '2026-12-28', note: 'inside of a WR-10 guide'}
+    params.h_wg: {basis: user, date: '2026-12-28', note: 'inside of a WR-10 guide'}
+    params.l_short: {basis: user, date: '2026-12-28', note: 'design'}
+    params.l_in: {basis: user, date: '2026-12-28', note: 'design'}
+    params.t_c: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w_c: {basis: user, date: '2026-12-28', note: 'design'}
+    params.y_c: {basis: user, date: '2026-12-28', note: 'design'}
+    params.r_f: {basis: user, date: '2026-12-28', note: 'design'}
+    params.theta: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w_s: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w_g: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w_v: {basis: user, date: '2026-12-28', note: 'design'}
+    params.y_p: {basis: user, date: '2026-12-28', note: 'design'}
+    params.l_p: {basis: user, date: '2026-12-28', note: 'design'}
+    params.x_o: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.z_o: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.h_slot: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.q: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.h_gap: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.h_fan: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.h_max: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    materials.vacuum.override.eps_r: {basis: user, date: '2026-12-28', note: 'the chip counts as empty space, as in the model this one follows'}
+    materials.vacuum.override.mu_r: {basis: user, date: '2026-12-28', note: 'empty space'}
+    physics.em.bcs.chip_port.settings.Z0: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    mesh.size.hmax: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+assumptions:
+  - {text: "Mesh: a mesh with twice as many unknowns moves S11 by 0.03 dB and 0.3 degrees and S21 by 0.11 dB and 0.7 degrees with the end wall at 1.6 mm, and the shares of the power by up to 0.012 at 1 mm. The size of the cells at the opening in the guide wall matters most. A wider open space (3 instead of 2.5 mm) moves S21 by 0.07 dB", paths: [mesh]}
+  - {text: "The chip has relative permittivity 1. Real silicon has 11.7 and would need another fan and another end wall", paths: [materials.vacuum]}
+  - {text: "Metal sheets without thickness, perfect conductors. Two metal walls through the chip stand for rows of vias", paths: [physics.em.bcs.sheet, physics.em.bcs.vias]}
+  - {text: "The opening in the guide wall is as wide as the chip. It reaches from the metal under the chip up to the strip and as far again above it; the part above the strip is our choice. Metal can close that part (condition slot, off when the model opens); it then touches the strip. The comparison with another solver is made in that state. There, finer meshes move S11 by up to 0.04 dB and 12 degrees and S21 by up to 0.7 dB", paths: [physics.em.bcs.slot]}
+  - {text: "Open space is a box whose walls let waves out that arrive straight at them", paths: [physics.em.bcs.open]}
+missing: []

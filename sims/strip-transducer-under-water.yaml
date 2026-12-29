@@ -141,7 +141,8 @@ provenance:
     mesh.refine.1.h: {basis: user, date: '2026-12-28', note: 'mesh choice'}
     studies.driven.settings.values: {basis: user, date: '2026-12-28', note: 'modelling choice'}
 assumptions:
-  - {text: "Mesh: with cells of about 0.6 times the size the power into the water changes by 3 to 9 percent from 0.84 to 0.86 GHz, where the plate resonates, and by less than 1 percent at 0.68, 0.90 and 1.1 GHz. One more micrometre of water on each side changes it by at most 1.5 percent (own runs 2026-12-28)", paths: [mesh]}
+  - {text: "Mesh: with cells of about 0.6 times the size the power into the water changes by 3 to 9 percent from 0.84 to 0.86 GHz, where the plate resonates, and by less than 1 percent at 0.68, 0.90 and 1.1 GHz. Two more micrometres of water on each side change it by at most 1.5 percent from 0.62 to 1.1 GHz and by 4 percent at 0.58 GHz, where the beams run almost along the plate (own runs 2026-12-28)", paths: [mesh]}
+  - {text: "Open water by absorbing layers. Without them, an open flat face 3.5 um from the strips changes the power by up to 60 percent from 0.62 to 1.1 GHz with the condition of the first order (order 1) and by up to 25 percent with that of the second (order 2), because the beams arrive at a slant (own runs 2026-12-28)", paths: [physics.ac.bcs.open]}
   - {text: "No loss in the plate, the strips and the water. Without a wave that leaves, a resonance below 0.55 GHz (near 0.35 GHz) then has no width; its height in the list means nothing", paths: [materials]}
   - {text: "Below 0.55 GHz no power leaves; the solver then says that the absorbing layer may not stand for open water, because it compares powers that are zero. The pressure falls with the distance from the plate there", paths: [physics.ac.bcs.open]}
   - {text: "Strips without resistance, all on one driven electrode with a phase; electric field only in the crystal, not in the water", paths: [physics.es]}
