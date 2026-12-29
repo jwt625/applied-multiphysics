@@ -1630,9 +1630,9 @@
    "plot": "shape_7"
   },
   "ln-silicon-bender": {
-   "hash": "ca1a1921bb745966015dd0c8b22823896be049e955ade1c6be9b5f940f6d6c4f",
+   "hash": "469218653659dc6945f2407cbff9f6195d04cc8c14186c8914988e3953ead3b4",
    "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
-   "engine": "4d8d4274c332",
+   "engine": "70acd98fbb46",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-silicon-bender-geom.webp",
@@ -1641,7 +1641,7 @@
    },
    "status": "solved",
    "cells": 12705,
-   "solveMs": 3826,
+   "solveMs": 3988,
    "plot": "bend"
   },
   "ln-strip-backward-phase-matching": {
@@ -3709,6 +3709,21 @@
    "solveMs": 1558,
    "plot": "T_map"
   },
+  "transducer-into-silicon-plate": {
+   "hash": "a703612965c59050133151fe8cc9803558a38663d3ba7df2b96ba89586cc3c81",
+   "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "transducer-into-silicon-plate-geom.webp",
+    "mesh": "transducer-into-silicon-plate-mesh.webp",
+    "result": "transducer-into-silicon-plate-result.webp"
+   },
+   "status": "solved",
+   "cells": 7833,
+   "solveMs": 19903,
+   "plot": "fingers"
+  },
   "tsv-stress-3d": {
    "hash": "a5880fbf42dac73c554114ab659886c0548e37bf53f752f044365a4b2dd94187",
    "materials": "9af7d6b888414fe55214fb5b821e844b0df624ea2bb12ea2b5da445851df84db",
@@ -3798,6 +3813,21 @@
    "cells": 3667,
    "solveMs": 306,
    "plot": "V_map"
+  },
+  "two-wired-ln-blocks": {
+   "hash": "63f131f18d96165576e67607a091c002cd2091265414934adcaad2ce955a8559",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "367dc9da8883",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "two-wired-ln-blocks-geom.webp",
+    "mesh": "two-wired-ln-blocks-mesh.webp",
+    "result": "two-wired-ln-blocks-result.webp"
+   },
+   "status": "solved",
+   "cells": 18963,
+   "solveMs": 23836,
+   "plot": "at1"
   },
   "undercut-ring-modulator-disk-vibration": {
    "hash": "957ab503b3181782fe7abb378c944cc8c05bd34715b5a27775e33ded76b0e1f2",

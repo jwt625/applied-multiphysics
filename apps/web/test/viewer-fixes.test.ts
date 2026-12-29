@@ -46,6 +46,8 @@ test('every library plot of a deformed solid is bent, or says here why it is fla
 		'pzt5a-rod-resonances V_map': 'electric potential at rest; the motion is the plot shape beside it',
 		'surface-wave-two-strips V_mode': 'electric potential at rest; the motion is the plot u_mode beside it',
 		'surface-wave-two-strips V_driven': 'electric potential at rest; the motion is the plot u_driven beside it',
+		'transducer-into-silicon-plate volt': 'electric potential at rest; the motion is the plot fingers beside it',
+		'two-wired-ln-blocks volt': 'electric potential at rest; the motion is the plot at1 beside it',
 		'tsv-stress-3d stress_3d': 'stress inside and around the via, read at its true radius',
 		'ln-film-gapped-electrodes potential': 'electric potential in the air around the film at rest; the motion is the plot film_moves beside it',
 		'ln-plate-in-water p_total': 'pressure in the water around the plate; the motion is the plot motion beside it',

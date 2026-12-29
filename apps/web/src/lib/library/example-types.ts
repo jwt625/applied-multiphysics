@@ -196,6 +196,8 @@ export const EXAMPLE_TYPES: Readonly<Record<string, readonly ExampleType[]>> = {
 	'waveguide-heater-3d': ['analytic'],
 	'waveguide-heater-to': ['analytic'],
 	'fan-probe-guide-to-chip-line': ['solver'],
+	'transducer-into-silicon-plate': ['solver'],
+	'two-wired-ln-blocks': ['solver'],
 };
 
 /** Models without a graded comparison, or with a further one that is only reported: said in the tooltip. `see`: the model
@@ -381,4 +383,6 @@ export const REFERENCES: Readonly<Record<string, string>> = {
 	'waveguide-heater-3d': 'Calculated lower and upper bounds',
 	'waveguide-heater-to': 'Calculated lower and upper bounds',
 	'fan-probe-guide-to-chip-line': 'Another finite-element solver on the same problem: comparison not finished. Also, seven finer meshes agree within 0.15 dB',
+	'transducer-into-silicon-plate': 'Another finite-element solver on the same problem: comparison not finished. Also, with the materials of the comparison the finest two meshes agree within 0.3 % in conductance, and the power in the three plate waves adds up to the power taken in within 1e-4',
+	'two-wired-ln-blocks': 'Another finite-element solver on the same problem: comparison not finished. Also, three meshes agree within 0.7 % in the source current at 2 GHz, and two single blocks add up to the same current within 0.2 %',
 };
