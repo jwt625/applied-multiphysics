@@ -504,7 +504,7 @@ async function checkGone(b: Browser) {
 	record('gone', '/', fails, [], info);
 }
 
-/** a new version of the site comes out while a changed model is open: the scripts not loaded yet are gone. A plain message, and the page loaded again has the changes */
+/** a script of the open page is gone, as after a release: a plain message, and the page loaded again has the changes of the model */
 async function checkNewVersion(b: Browser) {
 	const { page } = await newPage(b);
 	const fails: string[] = [], info: Record<string, unknown> = {};
@@ -518,15 +518,10 @@ async function checkNewVersion(b: Browser) {
 		await page.evaluate(() => (window as unknown as W).__ampWorkbench!.session!.model.edit(() => [{ op: 'add', path: '/params/kept_over_the_release', value: { value: 1, unit: 'mm' } }], 'a parameter'));
 		if (!(await has())) fails.push('the model was not changed');
 		if (await box.count()) fails.push('the message shows although nothing is missing');
-		let gone = 0;
-		await page.route('**/_app/immutable/**', (r) => { gone++; return r.fulfill({ status: 404, body: '' }); });
-		await page.route('**/_app/version.json*', (r) => r.fulfill({ json: { version: 'another one' } }));
-		await page.getByRole('button', { name: 'Agent', exact: true }).first().click();
+		// the dev server does not send the event of a built page whose script is gone, and has no version to ask for
+		await page.evaluate(() => dispatchEvent(new Event('vite:preloadError', { cancelable: true })));
 		await box.waitFor({ timeout: 15000 * TS });
-		await page.waitForFunction(() => document.querySelector('[data-new-version]')?.getAttribute('data-new-version') === 'new', null, { timeout: 5000 * TS }).catch(() => fails.push('the message does not say that there is a new version'));
-		info.text = await box.locator('span').textContent(); info.gone = gone;
-		await page.screenshot({ path: `${base}-new-version.png` });
-		await page.unroute('**/_app/immutable/**'); await page.unroute('**/_app/version.json*');
+		info.text = await box.locator('span').textContent();
 		await Promise.all([page.waitForEvent('load', { timeout: 30000 * TS }), box.getByRole('button', { name: 'Load the page again' }).click()]);
 		await ready();
 		if (!(await has())) fails.push('the change of the model is lost after loading the page again');
