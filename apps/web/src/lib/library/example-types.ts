@@ -201,6 +201,9 @@ export const EXAMPLE_TYPES: Readonly<Record<string, readonly ExampleType[]>> = {
 	'light-behind-black-strip': ['solver'],
 	'line-current-index-by-angle': ['solver'],
 	'sound-source-in-graded-air': ['solver'],
+	'ln-ridge-on-sapphire-sound': ['solver'],
+	'ln-transducer-cell-on-silicon': ['solver'],
+	'ln-line-beside-shield': ['solver'],
 };
 
 /** Models without a graded comparison, or with a further one that is only reported: said in the tooltip. `see`: the model
@@ -391,4 +394,7 @@ export const REFERENCES: Readonly<Record<string, string>> = {
 	'light-behind-black-strip': 'Another finite-element solver on the same problem: comparison not finished. Also, the field at the far end agrees with the diffraction integral of the beam with the strip cut out within 2 % of the peak',
 	'line-current-index-by-angle': 'Another finite-element solver on the same problem: comparison not finished. Also, a second method, harmonics in the angle, gives the same field within 0.4 % and the same power within 0.2 %',
 	'sound-source-in-graded-air': 'Another finite-element solver on the same problem: comparison not finished. Also, a second method, waves along the ground with an integration over the height, gives the same pressure within 0.6 %',
+	'ln-ridge-on-sapphire-sound': 'Another finite-element solver on the same problem: comparison not finished. Also, on a finer mesh the five guided waves are 0.14 to 0.22 % lower',
+	'ln-transducer-cell-on-silicon': 'Another finite-element solver on the same problem: comparison not finished. Also, on finer meshes the wave that the fingers drive lies up to 0.2 % lower',
+	'ln-line-beside-shield': 'Another finite-element solver on the same problem: comparison not finished. Also, on a finer mesh the three waves of the line are 0.5 to 0.6 % lower',
 };

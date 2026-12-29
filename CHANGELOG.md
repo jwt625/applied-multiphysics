@@ -54,6 +54,15 @@ Seventeen new models: magnets and coils, two antenna and guide transitions, lith
 - Fixed: an evaluation at several points shows every value under the picture, not "not evaluated". More than six points are left to the table.
 - Fixed: electrostatics with given potentials only: the potential is found under its name `V`, so the first picture is no longer empty.
 - Fixed: a slice of a logarithm or root of a field in a 3D body drew nothing where the field passes below zero between nodes; an expression that cannot be drawn now says why above the picture.
+- New model: sound in an even silicon plate, folded into a small cell, with its bands and four kinds of plate waves.
+- New model: an empty round channel in silicon whose wall guides seven waves of sound near 5 GHz.
+- New model: one cell of a hanging silicon beam with wavy sides and holes, with its light and its vibrations.
+- New model: a flat metal line drawn as a ladder, two rails and 85 rungs in a snake of six turns: how the current divides between the rails, and the resistance against the width of the lines.
+- Sixteen models are rated against another solver, quantity by quantity. Most quantities lie within 10 %; those of the magnets, the coils, the ladder line and the lithium niobate bender on silicon lie within 1 %. Further off, each with its cause where one is known: reflected power of the silicon guide between metal guides and of the tapered slot antenna, the field across the opening of that antenna, the power far from the band of the coplanar filter, and the pull on the aluminium alone of the silicon combs.
+- The lithium niobate strips with end electrodes say that no result of the other calculation is there to compare with.
+- New model: a lithium niobate ridge on sapphire that guides five waves of sound, with their speed over the wavelength.
+- New model: one period of a lithium niobate transducer on a silicon plate, with its waves and its admittance.
+- New model: a lithium niobate line beside a shield against sound, with the three waves that cannot leave it.
 
 ## 0.2.21 - 2026-12-28
 
