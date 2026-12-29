@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Eigen studies of a piezoelectric body that need complex arithmetic (lane transducer-cells, 2026-12-27): one cell of a
 // periodic body at a wavevector other than 0 (Hermitian pencil, common/bloch.ts), and an open body with an absorbing
-// layer (complex symmetric pencil, wave2d/arnoldi-complex.ts). In the second case the stretching of the layer belongs to
-// the search frequency and is held, so the problem stays linear in omega^2; time factor exp(+i omega t), so a mode that
+// layer or a damped density, with or without a wavevector (complex pencil, general-modes.ts). The stretching of a layer
+// belongs to the search frequency and is held, so the problem stays linear in omega^2; time factor exp(+i omega t), so a mode that
 // loses energy has Im omega > 0 and Q = Re omega / (2 Im omega). The layer has modes of its own; the share of the kinetic
 // energy in the layer (layer_<k>) tells them from the modes of the body. The rest of the setting is that of piezo.ts.
 
@@ -18,6 +18,8 @@ import { cellOrder, restrict } from '../common/scalar.ts';
 import { StageTimer, attachMesh, makeSolution, scalar } from '../common/solution.ts';
 import { complexShiftInvert, csqrt } from '../wave2d/arnoldi-complex.ts';
 import { jacobiScale, scaleSym } from './assemble.ts';
+import { absorberShare } from './damped.ts';
+import { generalModes } from './general-modes.ts';
 import { assembleLayers, layerFrame, layerPatterns } from './layer.ts';
 import { assemblePiezo, type PiezoProblem, type PiezoSystem } from './piezo.ts';
 
@@ -67,32 +69,33 @@ export function modeFields(p: PiezoProblem, s: PiezoSystem, of: { free: Uint8Arr
   }
   const put = (name: string, unit: string, components: 1 | 2 | 3, data: Float64Array, tag: object): void => { fields.push({ ...FRESH, name, unit, space, components, data, step, ...tag }); };
   put('u_re', 'm', dim as 2 | 3, ur, tagU); put('u_im', 'm', dim as 2 | 3, ui, tagU); put('normu', 'm', 1, un, tagU);
-  put('V_re', 'V', 1, Vr, tagV); put('V_im', 'V', 1, Vi, tagV); put('V_abs', 'V', 1, Va, tagV);
+  if (p.dielectric.some((c) => c === 1)) { put('V_re', 'V', 1, Vr, tagV); put('V_im', 'V', 1, Vi, tagV); put('V_abs', 'V', 1, Va, tagV); }
   return { fields, factor: [cr, ci] };
 }
 
 export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { detail: Record<string, unknown> }> {
-  const timer = new StageTimer(), m = p.mesh, dim = m.dim, st = p.study as { nModes: number; shiftHz?: number | null };
-  if (p.floating.some((f) => f.branches?.length)) throw new Error('piezo: capacitors and inductors on a terminal are not solved in an eigen study with a wavevector or an absorbing layer; remove them or use a frequency study');
+  const timer = new StageTimer(), m = p.mesh, dim = m.dim, who = p.who ?? 'piezo', st = p.study as { nModes: number; shiftHz?: number | null };
+  if (p.floating.some((f) => f.branches?.length)) throw new Error(`${who}: capacitors and inductors on a terminal are not solved in an eigen study with a wavevector or an absorbing layer; remove them or use a frequency study`);
   const L = p.layers;
-  if (L && !(st.shiftHz && st.shiftHz > 0)) throw new Error('piezo: an eigen study with an absorbing layer needs the frequency to search near (settings.shift): the strength of the layer belongs to it');
+  if (L && !(st.shiftHz && st.shiftHz > 0)) throw new Error(`${who}: an eigen study with an absorbing layer needs the frequency to search near (settings.shift): the strength of the layer belongs to it`);
   timer.start('assemble');
-  const s = assemblePiezo(p), { pat, K, KI, M, MI, floatDof, ties, turn } = s;
-  if (L && turn) throw new Error('piezo: an eigen study with an absorbing layer and a wavevector other than 0 is not solved: its matrix is neither symmetric nor Hermitian. Use k = 0, or a frequency study');
-  const w = 2 * Math.PI * (st.shiftHz ?? 0), Kr = K.slice(), Ki = KI ? KI.slice() : new Float64Array(pat.nnz), Mr = M.slice(), Mi = MI ? MI.slice() : new Float64Array(pat.nnz), M0 = new Float64Array(pat.nnz);
-  if (L) for (const l of assembleLayers(p, turn, layerPatterns(p, s, L), L, layerFrame(p, L, ties?.lattice ?? [], [{ id: 'ground', select: p.ground, V: 0 }, ...p.potentials.map((x) => ({ ...x, V: 0 })), ...p.floating.map((x) => ({ id: x.id, select: x.select }))]), w)) l.on.src.forEach((g, z) => { Kr[g]! += l.Kr[z]!; Ki[g]! += l.Ki[z]!; Mr[g]! += l.Mr[z]!; Mi[g]! += l.Mi[z]!; M0[g]! += l.M0[z]!; });
+  const s = assemblePiezo(p), { pat, K, KI, M, MI, floatDof, ties, turn, damp } = s, lossy = !!L || !!damp;
+  const w = 2 * Math.PI * (st.shiftHz ?? 0), Kr = K.slice(), Ki = KI ? KI.slice() : new Float64Array(pat.nnz), Mr = M.slice(), Mi = MI ? MI.slice() : new Float64Array(pat.nnz);
+  if (L) for (const l of assembleLayers(p, turn, layerPatterns(p, s, L), L, layerFrame(p, L, ties?.lattice ?? [], [{ id: 'ground', select: p.ground, V: 0 }, ...p.potentials.map((x) => ({ ...x, V: 0 })), ...p.floating.map((x) => ({ id: x.id, select: x.select }))]), w)) l.on.src.forEach((g, z) => { Kr[g]! += l.Kr[z]!; Ki[g]! += l.Ki[z]!; Mr[g]! += l.Mr[z]!; Mi[g]! += l.Mi[z]!; });
+  if (damp) for (let q = 0; q < pat.nnz; q++) { Mr[q]! += damp.re[q]!; Mi[q]! += damp.im[q]!; }
   const { free, R, d, cut, K: A, M: B } = freeSystem(s, { re: Kr, im: Ki }, { re: Mr, im: Mi }), n = R.pat.n;
-  const body = { re: cut(M), im: MI ? cut(MI) : new Float64Array(R.pat.nnz) }, inLayer = L ? { re: cut(M0), im: new Float64Array(R.pat.nnz) } : null;
+  const body = { re: cut(M), im: MI ? cut(MI) : new Float64Array(R.pat.nnz) };
   timer.stop('assemble');
   timer.start('solve');
   const notes: string[] = [], open: string[] = [];
   let lam: Array<readonly [number, number]>, vecs: CVec[], solver: string, iterations = 0, residual: number[];
-  if (L) {
-    const r = complexShiftInvert({ pat: R.pat, sym: analyze(R.pat), K: A, M: B }, { ...FRESH, sigma: w * w, nWant: st.nModes, tol: 1e-10, record: modeSearch({ ...FRESH, modes: st.nModes, tol: 1e-10 }), factor: 'wasm', ...(p.signal ? { signal: p.signal } : {}) });
+  if (lossy) {
+    const problem = { pat: R.pat, K: A, M: B }, common = { sigma: w > 0 ? w * w : belowSpectrum(p), nWant: st.nModes, tol: 1e-10, record: modeSearch({ ...FRESH, modes: st.nModes, tol: 1e-10 }), ...(p.signal ? { signal: p.signal } : {}) };
+    const r = turn ? generalModes(problem, common) : { ...complexShiftInvert({ ...problem, sym: analyze(R.pat) }, { ...FRESH, ...common, factor: 'wasm' }), doubled: false };
     const near = r.pairs.slice(0, st.nModes).sort((a, b) => a.lambda[0] - b.lambda[0]);
     lam = near.map((x) => x.lambda); vecs = near.map((x) => x.x); residual = near.map((x) => x.residual); iterations = r.basis;
-    solver = 'complex symmetric pencil, shift-invert block Arnoldi, LDL^T (supernodal)';
-    if (r.converged) notes.push('piezo: the list of modes near the search frequency is not proved complete: no count of modes exists with an absorbing layer');
+    solver = `complex ${turn ? 'pencil of one periodic cell' : 'symmetric pencil'}, shift-invert block Arnoldi, LDL^T (supernodal${r.doubled ? ', of twice the size' : ''})`;
+    if (r.converged) notes.push('piezo: the list of modes near the search frequency is not proved complete: no count of modes exists with an absorber');
     else { open.push(`${MODE_MAY_BE_MISSING}: the search near the frequency did not converge fully. Ask for fewer modes or search at another frequency`); notes.push(...open); }
   } else {
     const r = hermitianEigen({ ...FRESH, pat: R.pat, K: A, M: B, sigma: w > 0 ? w * w : belowSpectrum(p), want: st.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
@@ -103,22 +106,26 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
     r.rounded.forEach((x, i) => { if (x > 1e-2 * Math.abs(r.lambda[i]!)) notes.push(`piezo: rounding limits the frequency of mode ${i + 1}; use a larger wavevector`); });
   }
   timer.stop('solve');
-  const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, freqs = new Float64Array(vecs.length);
+  const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, freqs = new Float64Array(vecs.length), imag = new Float64Array(vecs.length);
   vecs.forEach((x, i) => {
-    const om = csqrt([lam[i]![0], lam[i]![1]]), f = L ? om[0] / (2 * Math.PI) : hertz(lam[i]![0]);
+    const om = csqrt([lam[i]![0], lam[i]![1]]), f = lossy ? om[0] / (2 * Math.PI) : hertz(lam[i]![0]);
     freqs[i] = f;
     scalars[`f_${i}`] = scalar(f, 'Hz');
-    const e = cdotc(x, hermitianMul(R.pat, body, x))[0], g = inLayer ? cdotc(x, hermitianMul(R.pat, inLayer, x))[0] : 0;
-    if (L) { scalars[`Q_${i}`] = scalar(om[0] / (2 * om[1]), '1'); scalars[`layer_${i}`] = scalar(g / (e + g), '1'); }
-    const shape = modeFields(p, s, { free, index: R.map, d }, x, e, i), [cr, ci] = shape.factor;
+    const e = cdotc(x, hermitianMul(R.pat, body, x))[0], shape = modeFields(p, s, { free, index: R.map, d }, x, e, i), [cr, ci] = shape.factor;
+    if (lossy) {
+      const g = absorberShare(p, shape.fields[0]!.data as Float64Array, shape.fields[1]!.data as Float64Array);   // the rest of the solid holds 1 - g.damped
+      imag[i] = om[1] / (2 * Math.PI);
+      scalars[`fIm_${i}`] = scalar(imag[i]!, 'Hz'); scalars[`Q_${i}`] = scalar(om[0] / (2 * om[1]), '1'); scalars[`layer_${i}`] = scalar((g.layers + g.damped) / (1 + g.layers), '1');
+    }
     fields.push(...shape.fields);
     p.floating.forEach((q, j) => { const a = x.re[R.map[floatDof[j]!]!]! * d[R.map[floatDof[j]!]!]!, b = x.im[R.map[floatDof[j]!]!]! * d[R.map[floatDof[j]!]!]!; scalars[`V_${q.id}_re_${i}`] = scalar(a * cr - b * ci, 'V'); scalars[`V_${q.id}_im_${i}`] = scalar(a * ci + b * cr, 'V'); });
   });
   if (ties) ['x', 'y', 'z'].slice(0, dim).forEach((c, i) => { scalars[`k${c}`] = scalar(ties.k[i]!, '1/m'); });
-  if (L) notes.push(`piezo: the absorbing layer is set for ${(st.shiftHz! / 1e9).toPrecision(4)} GHz; layer_<k> is the share of the kinetic energy of a mode that lies in the layer. Modes with most of it there belong to the layer, not to the body, and change with its thickness. Whether the layer absorbs every wave is not checked here; a frequency study near the mode does it`);
+  if (damp) notes.push(`${who}: layer_<k> is the share of the kinetic energy of a mode that lies where the density is damped${L ? ' or in the absorbing layer' : ''}. Modes with most of it there belong to the absorber, not to the body. Whether the damping rises gently enough is not checked here: change its strength by a factor of two and compare fIm`);
+  if (L) notes.push(`${who}: the absorbing layer is set for ${(st.shiftHz! / 1e9).toPrecision(4)} GHz; layer_<k> is the share of the kinetic energy of a mode that lies in the layer. Modes with most of it there belong to the layer, not to the body, and change with its thickness. Whether the layer absorbs every wave is not checked here; a frequency study near the mode does it`);
   const sol = await makeSolution({
-    mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { ...FRESH, module: 'piezoelectric-waves', model: p.model, study: p.study, k: ties?.k ?? null, layer: !!L, mesh: m.hash } }),
-    fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
+    mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { ...FRESH, module: 'piezoelectric-waves', model: p.model, study: p.study, k: ties?.k ?? null, layer: !!L, ...(damp ? { damped: p.damped!.ids } : {}), mesh: m.hash } }),
+    fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz', ...(lossy ? { imag } : {}) }, scalars,
     stats: { ...FRESH, dof: n, nnz: R.pat.nnz, iterations, residual: Math.max(...residual), solver }, timer,
   });
   attachMesh(sol, m);
