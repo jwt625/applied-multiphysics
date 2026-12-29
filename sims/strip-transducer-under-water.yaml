@@ -1,0 +1,149 @@
+# One strip per cell on a thin crystal plate, water on both sides. A slice 0.1 um wide stands for a plate without end along the strips.
+# From strip to strip the voltage changes its phase by k_rel*pi; the solid, the potential and the water all repeat with it.
+schema: amp-spec/0
+id: strip-transducer-under-water
+title: Thin sound transducer under water
+description: "A lithium niobate plate, 300 nm thick, with one aluminium strip per micrometre lies in water. The strips carry a voltage whose phase moves on by 135 degrees from each to the next. Below 0.55 GHz the pattern of the plate is finer than any sound wave in water: the pressure clings to the plate and no power leaves. Above it a beam goes off on each side, at a slant set by the phase; most power leaves near 0.85 GHz, where the plate resonates."
+params:
+  cell: {value: 1, unit: um, description: distance from strip to strip}
+  w_metal: {value: 0.5, unit: um, description: strip width}
+  t_metal: {value: 0.1, unit: um, description: strip thickness}
+  t_LN: {value: 0.3, unit: um, description: plate thickness}
+  k_rel: {value: 0.75, unit: '1', description: "phase of the voltage from strip to strip over pi"}
+  V_0: {value: 1, unit: V, description: "amplitude of the voltage (peak)"}
+  H: {value: 2, unit: um, description: water on each side up to the absorbing layer}
+  t_abs: {value: 1.5, unit: um, description: thickness of the absorbing layers}
+  slice: {value: 0.1, unit: um, description: width of the slice along the strips}
+  c_w: {value: 1482.1, unit: m/s, description: "speed of sound in water, 20 degC"}
+  rho_w: {value: 998.18, unit: kg/m^3, description: "density of water, 20 degC"}
+  h_w: {value: 0.2, unit: um, description: largest cell in the water}
+  h_s: {value: 0.1, unit: um, description: largest cell in the plate}
+  h_f: {value: 0.03, unit: um, description: cells at the foot of the strip}
+geometry:
+  dim: 3
+  features:
+    - {id: abs_low, type: rect, settings: {size: [t_abs, cell], center: ['-t_LN - H - t_abs/2', 0 um]}}
+    - {id: below, type: rect, settings: {size: [H, cell], center: ['-t_LN - H/2', 0 um]}}
+    - {id: ln, type: rect, settings: {size: [t_LN, cell], center: [-t_LN/2, 0 um]}}
+    - {id: strip, type: rect, settings: {size: [t_metal, w_metal], center: [t_metal/2, 0 um]}}
+    - {id: up, type: rect, settings: {size: [H, cell], center: [H/2, 0 um]}}
+    - {id: above, type: difference, settings: {base: up, tools: [strip], keepTools: true}}
+    - {id: abs_up, type: rect, settings: {size: [t_abs, cell], center: [H + t_abs/2, 0 um]}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -slice/2
+        axis: y
+        layers:
+          - {id: part, thickness: slice, sketch: [abs_low, below, ln, strip, above, abs_up], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:ln']}
+  - {id: Al, ref: materials/aluminum, select: ['dom:strip']}
+  - {id: Water, override: {c: c_w, rho: rho_w}, select: ['dom:abs_low', 'dom:below', 'dom:above', 'dom:abs_up']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:ln', 'dom:strip']
+    settings: {model: 3d}
+    bcs:
+      - {id: across, type: periodic, select: ['bnd:ln.top', 'bnd:ln.bottom'], settings: {k: k_rel/2}}
+      - {id: along, type: periodic, select: ['bnd:ln.part.top', 'bnd:ln.part.bottom', 'bnd:strip.part.top', 'bnd:strip.part.bottom'], settings: {k: 0}}
+  - id: es
+    type: electrostatics
+    select: ['dom:ln']
+    bcs:
+      - {id: strips, type: terminal, select: ['bnd:strip.left'], settings: {V: V_0}}
+  - id: ac
+    type: acoustics
+    select: ['dom:abs_low', 'dom:below', 'dom:above', 'dom:abs_up']
+    bcs:
+      - {id: across_w, type: periodic, select: ['bnd:abs_low.top', 'bnd:abs_low.bottom', 'bnd:below.top', 'bnd:below.bottom', 'bnd:up.top', 'bnd:up.bottom', 'bnd:abs_up.top', 'bnd:abs_up.bottom']}
+      - {id: along_w, type: periodic, select: ['bnd:abs_low.part.top', 'bnd:abs_low.part.bottom', 'bnd:below.part.top', 'bnd:below.part.bottom', 'bnd:above.part.top', 'bnd:above.part.bottom', 'bnd:abs_up.part.top', 'bnd:abs_up.part.bottom']}
+      - {id: open, type: pml, select: ['dom:abs_low', 'dom:abs_up']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es}
+  - {id: wet, type: acoustic-structure, from: solid, to: ac}
+mesh:
+  size: {hmax: h_w, grading: 0.7}
+  refine:
+    - {select: ['dom:ln', 'dom:strip'], h: h_s}
+    - {select: ['bnd:strip.left'], h: h_f}
+studies:
+  - {id: driven, type: frequency, physics: [solid, es, ac], settings: {values: [0.3 GHz, 0.33 GHz, 0.34 GHz, 0.345 GHz, 0.35 GHz, 0.355 GHz, 0.36 GHz, 0.37 GHz, 0.4 GHz, 0.45 GHz, 0.5 GHz, 0.54 GHz, 0.56 GHz, 0.58 GHz, 0.62 GHz, 0.68 GHz, 0.74 GHz, 0.8 GHz, 0.82 GHz, 0.83 GHz, 0.84 GHz, 0.845 GHz, 0.85 GHz, 0.855 GHz, 0.86 GHz, 0.87 GHz, 0.88 GHz, 0.9 GHz, 0.94 GHz, 1 GHz, 1.1 GHz, 1.2 GHz]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: driven}
+    - {id: row, type: array, label: eight strips, data: sol, copies: [8]}
+  evaluations:
+    - id: ev
+      data: sol
+      steps: all
+      items:
+        - {id: P_w, type: global, expr: solid.P_open/(cell*slice), unit: W/cm^2, label: power into the water per area of the plate}
+    - id: ev_y
+      data: sol
+      steps: all
+      items:
+        - {id: G, type: global, expr: solid.Y_strips_re/slice, unit: S/m, label: 'admittance of one strip per length, real part'}
+        - {id: B, type: global, expr: solid.Y_strips_im/slice, unit: S/m, label: imaginary part}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_y, from: ev_y}
+  plots:
+    - id: beams
+      type: plot3d
+      label: Pressure at 0.85 GHz, two beams
+      data: row
+      steps: 22
+      view: {hide: ['dom:abs_low', 'dom:abs_up'], camera: {from: [0.0, -1, 0.0001], zoom: 1.2}}
+      items: [{id: beams_s, type: surface, expr: ac.p_re, unit: MPa, colormap: balance}]
+    - id: power
+      type: plot1d
+      label: Power into the water
+      items: [{id: pw, type: tablegraph, table: tbl}]
+    - id: clings
+      type: plot3d
+      label: Pressure at 0.40 GHz, no wave leaves
+      data: row
+      steps: 8
+      view: {hide: ['dom:abs_low', 'dom:abs_up'], camera: {from: [0.0, -1, 0.0001], zoom: 1.2}}
+      items: [{id: clings_s, type: surface, expr: ac.p_re, unit: MPa, colormap: balance}]
+    - id: adm
+      type: plot1d
+      label: Admittance of a strip
+      items: [{id: ad, type: tablegraph, table: tbl_y}]
+    - id: moves
+      type: plot3d
+      label: Motion of the plate at 0.85 GHz
+      data: row
+      steps: 22
+      items:
+        - {id: moves_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: moves_d, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.cell: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w_metal: {basis: user, date: '2026-12-28', note: 'design'}
+    params.t_metal: {basis: user, date: '2026-12-28', note: 'design'}
+    params.t_LN: {basis: user, date: '2026-12-28', note: 'design'}
+    params.k_rel: {basis: user, date: '2026-12-28', note: 'modelling input'}
+    params.V_0: {basis: user, date: '2026-12-28', note: 'modelling input'}
+    params.H: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.t_abs: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.slice: {basis: user, date: '2026-12-28', note: 'modelling choice; nothing changes along the strips'}
+    params.h_w: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.h_s: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.h_f: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.c_w: {basis: reference_correlation, source: "materials/water.yaml c (NIST WebBook, IAPWS-95) at 293.15 K, straight line between 290 and 295 K", date: 2026-12-28}
+    params.rho_w: {basis: reference_correlation, source: "materials/water.yaml rho (NIST WebBook, IAPWS-95) at 293.15 K, straight line between 290 and 295 K", date: 2026-12-28}
+    mesh.size.hmax: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    mesh.refine.0.h: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    mesh.refine.1.h: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    studies.driven.settings.values: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+assumptions:
+  - {text: "@MESH@", paths: [mesh]}
+  - {text: "No loss in the plate, the strips and the water. Without a wave that leaves, a resonance below 0.55 GHz (near 0.35 GHz) then has no width; its height in the list means nothing", paths: [materials]}
+  - {text: "Below 0.55 GHz no power leaves; the solver then says that the absorbing layer may not stand for open water, because it compares powers that are zero. The pressure falls with the distance from the plate there", paths: [physics.ac.bcs.open]}
+  - {text: "Strips without resistance, all on one driven electrode with a phase; electric field only in the crystal, not in the water", paths: [physics.es]}
+  - {text: "Crystal cut across its axis z; the wave runs along its axis x", paths: [couplings.pz]}
+missing: []
