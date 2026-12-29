@@ -1403,6 +1403,21 @@
    "solveMs": 2419,
    "plot": "E_map"
   },
+  "line-between-capacitors": {
+   "hash": "ce73998408cec19c6952c13ba933daceccbcc6a42ec8f65e6c96dc0ab4be749a",
+   "materials": "",
+   "engine": "ff0f2c2bf60b",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "line-between-capacitors-geom.webp",
+    "mesh": "line-between-capacitors-mesh.webp",
+    "result": "line-between-capacitors-result.webp"
+   },
+   "status": "solved",
+   "cells": 629,
+   "solveMs": 181,
+   "plot": "half_3"
+  },
   "ln-beam-cavity": {
    "hash": "c964cb940ffb2d1e4ab00bda6df76715114c11dc3812ddcb48ba9636d415e70f",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -3694,6 +3709,21 @@
    "solveMs": 277,
    "plot": "stress_map"
   },
+  "two-coupled-resonators": {
+   "hash": "0b39418fda1150fa64da21ec1440e3a7b79329523932393f1f46c980c198572c",
+   "materials": "",
+   "engine": "ff0f2c2bf60b",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "two-coupled-resonators-geom.webp",
+    "mesh": "two-coupled-resonators-mesh.webp",
+    "result": "two-coupled-resonators-result.webp"
+   },
+   "status": "solved",
+   "cells": 578,
+   "solveMs": 284,
+   "plot": "against"
+  },
   "two-disc-magnets": {
    "hash": "6a9bef9330c69a73300c1d8c4244b5361d6df10b5c17c1843367ea49e4fae20c",
    "materials": "07bd2ee3c9891efc4c09f82bdb19fa9f50bdf4abf74a04c15e6adac762402a57",
@@ -3740,9 +3770,9 @@
    "plot": "V_map"
   },
   "two-wired-ln-blocks": {
-   "hash": "7b686448dc225486cf19503db063d0cc5c20309a96a900f1a6ad691e388382b7",
+   "hash": "63f131f18d96165576e67607a091c002cd2091265414934adcaad2ce955a8559",
    "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
-   "engine": "70acd98fbb46",
+   "engine": "367dc9da8883",
    "date": "2026-12-28",
    "files": {
     "geom": "two-wired-ln-blocks-geom.webp",
@@ -3751,7 +3781,7 @@
    },
    "status": "solved",
    "cells": 18963,
-   "solveMs": 24974,
+   "solveMs": 23836,
    "plot": "at1"
   },
   "undercut-ring-modulator-disk-vibration": {

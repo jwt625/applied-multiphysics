@@ -120,7 +120,7 @@ results:
       label: "2.15 GHz: electric potential"
       data: sol
       steps: {values: [2.15], unit: GHz}
-      view: {camera: {from: [0.35, -1, 0.8], zoom: 2.3}}
+      view: {hide: ['dom:air_a', 'dom:air_m', 'dom:air_b', 'dom:side_a', 'dom:side_b', 'dom:mid_a.metal', 'dom:mid_b.metal'], camera: {from: [0.35, -1, 0.8], zoom: 2.3}}
       items:
         - {id: volt_s, type: surface, expr: "es.V_re", unit: V}
 provenance:

@@ -33,6 +33,8 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'wave-machine-arms': 'Only the equations were compared with another solver, on its mesh and with the points it holds, which the app cannot hold in a cell that repeats',
 	'two-wired-ln-blocks': 'The comparison with another solver is not finished',
 	'transducer-into-silicon-plate': 'The comparison with another solver is not finished',
+	'line-between-capacitors': 'The comparison with another solver is not finished',
+	'two-coupled-resonators': 'The comparison with another solver is not finished',
 	'coupled-coplanar-resonator-filter': 'The comparison with another solver is not finished',
 	'ln-silicon-bender': 'The comparison with another solver is not finished',
 	'ln-cantilever-metal-films': 'The comparison with another solver is not finished',

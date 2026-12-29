@@ -8,6 +8,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: two lithium niobate blocks of slightly different size, wired side by side to one source.
 - The bender of lithium niobate on silicon now says that its silicon is a crystal with its cube axes along the beam; the numbers are unchanged.
 - New model: a transducer of six fingers on lithium niobate that feeds waves into a silicon plate, with its conductance from 1.5 to 2.2 GHz.
+- New model: a cable between two very small capacitors, with its first four resonances and a peak only 73 Hz wide.
+- New model: two resonators joined by a capacitor, which ring at two frequencies instead of one.
+- New physics: electric circuits over frequency, with resistors, inductors, capacitors, sources and uniform lines. The drawing shows the voltages.
 - New model: a tapered slot antenna on a circuit board, 2 to 6.5 GHz: reflection over frequency, the field in the plane of the copper at one moment of the period, and the gain over all directions.
 - New model: a lithium niobate bender on silicon, with the movement of its free end from 100 Hz to 10 MHz.
 - New model: a lithium niobate cantilever between two metal films, with its 20 lowest tones and its answer to a voltage near the stretching tone.
