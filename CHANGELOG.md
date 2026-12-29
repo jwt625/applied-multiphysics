@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New physics: a free equation in the plane with complex coefficients, `-div(c grad u) + a u = E d u`, solved for its levels E.
 - New model: a cable between two very small capacitors, with its first four resonances and a peak only 73 Hz wide.
 - New model: two resonators joined by a capacitor, which ring at two frequencies instead of one.
 - New physics: electric circuits over frequency, with resistors, inductors, capacitors, sources and uniform lines. The drawing shows the voltages.
