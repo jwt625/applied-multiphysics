@@ -1,0 +1,186 @@
+# Lithium niobate cantilever between two aluminium films: tones, and the response to a voltage near the strongest one.
+# Size, films, crystal cut and loss are the author's own design.
+# Mesh (own runs 2026-12-28): with cells of 150 nm instead of 250 nm the tones lie 0.02 to 0.4 % lower, the stretching tone at 491.16 instead of 491.28 MHz.
+# Every one of the 20 tones was driven at its own frequency: stretching moves six times as far per volt as the next one, the first twisting.
+# The width of the peak, 0.31 MHz, is the loss of the crystal, reduced by the share of the motion that is in the lossless aluminium.
+schema: amp-spec/0
+id: ln-cantilever-metal-films
+title: Lithium niobate cantilever between two metal films
+description: "A beam of lithium niobate, 3 um long, 2 um wide and 0.2 um thick, held at one end, with a thin aluminium film on each face. The first model study lists its 20 lowest tones, 28 MHz to 1.3 GHz: bending, twisting, swinging sideways, stretching. The second one puts 1 V across the crystal. Since the two films are equal, the voltage hardly bends the beam; it stretches it. At 491 MHz the stretching is in tune, and the end moves 0.33 um per volt, about 1200 times as far as at a low frequency."
+params:
+  L: {value: 3, unit: um, description: "length of the beam"}
+  W: {value: 2, unit: um, description: "width of the beam"}
+  t_LN: {value: 200, unit: nm, description: "thickness of the lithium niobate"}
+  t_Al: {value: 50, unit: nm, description: "thickness of each aluminium film"}
+  eta: {value: 0.000769, unit: "1", description: "mechanical loss factor of the crystal, driven study only"}
+  h: {value: 250, unit: nm, description: "cell size in the plane"}
+geometry:
+  dim: 3
+  features:
+    - {id: beam, type: rect, settings: {size: [L, W], center: [0 um, 0 um]}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -(t_LN/2 + t_Al)
+        layers:
+          - {id: al_low, thickness: t_Al, sketch: [beam], nz: 1}
+          - {id: ln, thickness: t_LN, sketch: [beam], nz: 2}
+          - {id: al_up, thickness: t_Al, sketch: [beam], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, override: {loss_factor: eta}, select: ['dom:beam.ln']}
+  - {id: Al, ref: materials/aluminum, select: ['dom:beam.al_low', 'dom:beam.al_up']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:s']
+    settings: {model: 3d}
+    bcs:
+      - {id: root, type: fixed, select: ['bnd:beam.left']}
+  - id: es
+    type: electrostatics
+    select: ['dom:beam.ln']
+    bcs:
+      - {id: gnd, type: ground, select: ['bnd:beam.al_low.top']}
+      - {id: sig, type: terminal, select: ['bnd:beam.ln.top'], settings: {V: 1 V}}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, 90 deg, 0 deg]}}
+mesh:
+  size: {hmax: h}
+studies:
+  - {id: tones, type: eigen, physics: [solid, es], settings: {nModes: 20}}
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [490.4 MHz, 490.8 MHz, 491.05 MHz, 491.18 MHz, 491.277 MHz, 491.38 MHz, 491.5 MHz, 491.75 MHz, 492.2 MHz]}}
+results:
+  datasets:
+    - {id: sol_m, type: solution, data: tones}
+    - {id: sol_f, type: solution, data: driven}
+  evaluations:
+    - id: ev_m
+      data: sol_m
+      steps: first
+      items:
+        - {id: f1, type: global, expr: solid.f_0, unit: MHz, label: "first bending"}
+        - {id: f2, type: global, expr: solid.f_1, unit: MHz, label: "first twisting"}
+        - {id: f3, type: global, expr: solid.f_2, unit: MHz, label: "swinging sideways"}
+        - {id: f4, type: global, expr: solid.f_3, unit: MHz, label: "second bending"}
+        - {id: f5, type: global, expr: solid.f_4, unit: MHz, label: "second twisting"}
+        - {id: f6, type: global, expr: solid.f_5, unit: MHz, label: "bending across the width"}
+        - {id: f7, type: global, expr: solid.f_6, unit: MHz, label: "tone 7"}
+        - {id: f8, type: global, expr: solid.f_7, unit: MHz, label: "stretching along the beam"}
+        - {id: f9, type: global, expr: solid.f_8, unit: MHz, label: "tone 9"}
+        - {id: f10, type: global, expr: solid.f_9, unit: MHz, label: "tone 10"}
+        - {id: f11, type: global, expr: solid.f_10, unit: MHz, label: "tone 11"}
+        - {id: f12, type: global, expr: solid.f_11, unit: MHz, label: "tone 12"}
+        - {id: f13, type: global, expr: solid.f_12, unit: MHz, label: "tone 13"}
+        - {id: f14, type: global, expr: solid.f_13, unit: MHz, label: "tone 14"}
+        - {id: f15, type: global, expr: solid.f_14, unit: MHz, label: "tone 15"}
+        - {id: f16, type: global, expr: solid.f_15, unit: MHz, label: "tone 16"}
+        - {id: f17, type: global, expr: solid.f_16, unit: MHz, label: "tone 17"}
+        - {id: f18, type: global, expr: solid.f_17, unit: MHz, label: "tone 18"}
+        - {id: f19, type: global, expr: solid.f_18, unit: MHz, label: "tone 19"}
+        - {id: f20, type: global, expr: solid.f_19, unit: MHz, label: "tone 20"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: u_big, type: global, expr: solid.u_max, unit: nm, label: "largest movement at 1 V"}
+        - {id: G_uS, type: global, expr: solid.Y_sig_re, unit: mS, label: "conductance"}
+        - {id: B_uS, type: global, expr: solid.Y_sig_im, unit: mS, label: "susceptance"}
+  tables:
+    - {id: tbl_m, from: ev_m}
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: twist_2
+      type: plot3d
+      label: "Second twisting, 287 MHz"
+      data: sol_m
+      steps: 4
+      items:
+        - {id: twist_2_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: twist_2_d, type: deformation, expr: solid.u, scale: auto}
+    - id: stretch
+      type: plot3d
+      label: "Stretching at 1 V, 491.3 MHz, amplitude"
+      data: sol_f
+      steps: {values: [491.277], unit: MHz}
+      items:
+        - {id: stretch_s, type: surface, expr: "solid.normu", unit: nm}
+        - {id: stretch_d, type: deformation, expr: solid.u_im, scale: auto}
+    - id: move_f
+      type: plot1d
+      data: sol_f
+      label: Largest movement at 1 V
+      items:
+        - {id: move_f_l, type: global, expr: solid.u_max, unit: nm, label: "largest movement"}
+    - id: cond_f
+      type: plot1d
+      data: sol_f
+      label: Conductance
+      items:
+        - {id: cond_f_l, type: global, expr: solid.Y_sig_re, unit: mS, label: "conductance"}
+    - id: bend_1
+      type: plot3d
+      label: "First bending, 28 MHz"
+      data: sol_m
+      steps: 0
+      items:
+        - {id: bend_1_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: bend_1_d, type: deformation, expr: solid.u, scale: auto}
+    - id: twist_1
+      type: plot3d
+      label: "First twisting, 87 MHz"
+      data: sol_m
+      steps: 1
+      items:
+        - {id: twist_1_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: twist_1_d, type: deformation, expr: solid.u, scale: auto}
+    - id: side_1
+      type: plot3d
+      label: "Swinging sideways, 162 MHz"
+      data: sol_m
+      steps: 2
+      items:
+        - {id: side_1_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: side_1_d, type: deformation, expr: solid.u, scale: auto}
+    - id: bend_2
+      type: plot3d
+      label: "Second bending, 169 MHz"
+      data: sol_m
+      steps: 3
+      items:
+        - {id: bend_2_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: bend_2_d, type: deformation, expr: solid.u, scale: auto}
+    - id: cross_1
+      type: plot3d
+      label: "Bending across the width, 408 MHz"
+      data: sol_m
+      steps: 5
+      items:
+        - {id: cross_1_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: cross_1_d, type: deformation, expr: solid.u, scale: auto}
+    - id: volt_twist
+      type: plot3d
+      label: "Second twisting, electric potential in the crystal, films hidden"
+      data: sol_m
+      steps: 4
+      view: {hide: ["dom:beam.al_low", "dom:beam.al_up"]}
+      items:
+        - {id: volt_twist_s, type: surface, expr: "es.V", unit: V}
+        - {id: volt_twist_d, type: deformation, expr: solid.u, scale: auto}
+provenance:
+  values:
+    params.L: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.W: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_Al: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.eta: {basis: user, date: 2026-12-28, note: "set by the author: a quality factor of 1300 for motion of the crystal alone; not measured on this beam"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "crystal turned by 90 degrees about model x: crystal x along the beam, the c axis in the plane across it (model -y), crystal y upwards"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
+assumptions:
+  - {text: "The end is held without any give; a real support is softer and lowers the tones", paths: [physics.solid.bcs.root]}
+  - {text: "The two films are ideal conductors with mass and stiffness, and loss is in the crystal only", paths: [materials.Al, params.eta]}
+  - {text: "No electric field outside the crystal, no air around the beam", paths: [physics.es]}
+  - {text: "The tones hold for films that are joined by a wire (0 V between them)", paths: [physics.es.bcs.sig]}
+  - {text: "No stress left from fabrication", paths: [physics.solid]}
+missing:
+  - {what: "measured loss of a beam like this", needed_for: [solution]}

@@ -3,6 +3,20 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New model: a tapered slot antenna on a circuit board, 2 to 6.5 GHz: reflection over frequency, the field in the plane of the copper at one moment of the period, and the gain over all directions.
+- New model: a lithium niobate bender on silicon, with the movement of its free end from 100 Hz to 10 MHz.
+- New model: a lithium niobate cantilever between two metal films, with its 20 lowest tones and its answer to a voltage near the stretching tone.
+- New model: a round current loop beside a straight line, and their mutual inductance against the radius of the loop.
+- New model: six tubes inside each other, in turn permeable and field-expelling, that carry the field of a ring from one end to the other.
+- New model: a can of high permeability in three current rings: how much field comes in through its open end, and against the permeability of the metal.
+- New model: two disc magnets that attract each other, with the field between them and the force against distance.
+- New model: two coils of 1734 turns with a thin permeable disc between them, and their inductances against its permeability.
+- Waves in 3D: the magnetic field of standing waves, of periodic cells and of a plane wave on a body, and the electric and magnetic energy density (`We`, `Wm`). An integral of these gives the share of the energy in a part, also in a layer that is far thinner than the rest.
+- The permittivity can be read in expressions as `eps_r`, in 3D and in 2D.
+- Standing waves in 3D with several materials: the electric field at a material border keeps one value on each side. Before, plots and integrals took the mean of both.
+
 ## 0.2.21 - 2026-12-28
 
 Seventeen new models, most of them for microwaves and millimetre waves: closed cavities, coplanar lines and a filter, a silicon guide between metal guides, probe pads and other small capacitances, combs pulled together by a voltage, and a lithium niobate beam that holds light and vibration. New in the engine: ports for coplanar lines, the force of a static field on a body, permanent magnets, crystals in any direction and repeating sides in electrostatics.
