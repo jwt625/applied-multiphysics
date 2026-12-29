@@ -112,4 +112,13 @@ export const CATALOG_MP: CatalogEntry[] = [
 	{ id: 'silicon-wavy-beam-light-and-motion', title: 'Wavy silicon beam with holes, light and vibrations of one cell', category: 'multiphysics', physics: ['emw', 'elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'quarter against half and whole cell; three meshes; two distances of the metal wall; no evaluation case' },
 		tags: ['silicon', 'photonic crystal', 'phononic crystal', 'nanobeam', 'zone edge', 'Floquet', 'author model inputs'] },
+	{ id: 'ln-ridge-on-sapphire-sound', title: 'Lithium niobate ridge on sapphire that guides sound', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'two meshes, two widths and two depths of the drawn body; no evaluation case' },
+		tags: ['lithium niobate', 'piezoelectric', 'sapphire', 'guided wave', 'ridge', 'Floquet', 'GHz', 'author model inputs'] },
+	{ id: 'ln-transducer-cell-on-silicon', title: 'Lithium niobate transducer on a silicon plate, one period', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'three meshes; with and without the field in the air; no evaluation case' },
+		tags: ['lithium niobate', 'piezoelectric', 'silicon', 'transducer', 'interdigital', 'admittance', 'GHz', 'author model inputs'] },
+	{ id: 'ln-line-beside-shield', title: 'Lithium niobate line beside a shield against sound', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'two meshes, two thicknesses of the air; mesh series and number of rows on a similar cell; no evaluation case' },
+		tags: ['lithium niobate', 'piezoelectric', 'phononic crystal', 'guided wave', 'band gap', 'Floquet', 'GHz', 'author model inputs'] },
 ];

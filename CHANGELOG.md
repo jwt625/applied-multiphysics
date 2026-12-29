@@ -24,6 +24,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: an empty round channel in silicon whose wall guides seven waves of sound near 5 GHz.
 - New model: one cell of a hanging silicon beam with wavy sides and holes, with its light and its vibrations.
 - New model: a flat metal line drawn as a ladder, two rails and 85 rungs in a snake of six turns: how the current divides between the rails, and the resistance against the width of the lines.
+- New model: a lithium niobate ridge on sapphire that guides five waves of sound, with their speed over the wavelength.
+- New model: one period of a lithium niobate transducer on a silicon plate, with its waves and its admittance.
+- New model: a lithium niobate line beside a shield against sound, with the three waves that cannot leave it.
 
 ## 0.2.21 - 2026-12-28
 

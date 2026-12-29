@@ -1509,6 +1509,21 @@
    "solveMs": 3790,
    "plot": "shape_potential"
   },
+  "ln-line-beside-shield": {
+   "hash": "87958024c347608a4a9a5ff586140a12d41657680602ddf3265fd43ca9eff4cb",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-line-beside-shield-geom.webp",
+    "mesh": "ln-line-beside-shield-mesh.webp",
+    "result": "ln-line-beside-shield-result.webp"
+   },
+   "status": "solved",
+   "cells": 7452,
+   "solveMs": 16030,
+   "plot": "side"
+  },
   "ln-on-sapphire-mzm-4um": {
    "hash": "2e4042d9765959c0de2d30afe065d01fc7e88e5f353285571934905dbef57037",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -1553,6 +1568,21 @@
    "cells": 6720,
    "solveMs": 4859,
    "plot": "E_map"
+  },
+  "ln-ridge-on-sapphire-sound": {
+   "hash": "5529abd227cc63a6bee004bc618f9b8396584a366b2d922ebfba0b5b15c3c6c6",
+   "materials": "955ae5db5219f50b89f227fea276eff8b3c031b10f5f75a127beab89fc8d06a3",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-ridge-on-sapphire-sound-geom.webp",
+    "mesh": "ln-ridge-on-sapphire-sound-mesh.webp",
+    "result": "ln-ridge-on-sapphire-sound-result.webp"
+   },
+   "status": "solved",
+   "cells": 4260,
+   "solveMs": 4146,
+   "plot": "up"
   },
   "ln-shield-cell-1d": {
    "hash": "e6a6f5c82126e40f8c220f73d02592534ff6fc31c7fea4b477970d81cdd6e792",
@@ -1643,6 +1673,21 @@
    "cells": 11430,
    "solveMs": 2794,
    "plot": "tilt_height"
+  },
+  "ln-transducer-cell-on-silicon": {
+   "hash": "462058ed54424f08031408fd83f14d167e5a06c170fd861ee21ae3a6a3021412",
+   "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-transducer-cell-on-silicon-geom.webp",
+    "mesh": "ln-transducer-cell-on-silicon-mesh.webp",
+    "result": "ln-transducer-cell-on-silicon-result.webp"
+   },
+   "status": "solved",
+   "cells": 3939,
+   "solveMs": 4013,
+   "plot": "wave"
   },
   "loop-beside-line": {
    "hash": "20ecadb42a4f1b2bbaed04eb9099da52e93682cdd37065268afbdb5e3fbd8e07",
