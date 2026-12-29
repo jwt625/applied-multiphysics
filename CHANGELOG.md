@@ -5,6 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Layer stacks along x or y can have sides that repeat (periodic conditions); before, only stacks along z.
+- Level maps of a stack: where a layer gets much wider or narrower in one direction, it now takes more cells along its height instead of being refused, and a note says how many.
 - Fixed: a name used twice, for example by a plot and by a physics, silently removed all results. Compute now stops and names both places.
 - Fixed: an evaluation at several points shows every value under the picture, not "not evaluated". More than six points are left to the table.
 - Fixed: electrostatics with given potentials only: the potential is found under its name `V`, so the first picture is no longer empty.
