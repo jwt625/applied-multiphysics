@@ -599,8 +599,6 @@ const NEEDS_SHIFT = 'an eigen study with an absorbing layer (pml) needs the freq
 
 const tensionStudy = (type: string): string => `a surface under tension belongs to frequency studies of a solid, alone or with a fluid; ${/^[aeiou]/.test(type) ? 'an' : 'a'} ${type} study would ignore it`;
 
-const tensionStudy = (type: string): string => `a surface under tension belongs to frequency studies of a solid, alone or with a fluid; ${/^[aeiou]/.test(type) ? 'an' : 'a'} ${type} study would ignore it`;
-
 export const elasticModule: PhysicsModule = {
   type: 'elastic',
   dims: ['2d', '2d-axisym', '3d'],
