@@ -112,4 +112,7 @@ export const CATALOG_MP: CatalogEntry[] = [
 	{ id: 'silicon-wavy-beam-light-and-motion', title: 'Wavy silicon beam with holes, light and vibrations of one cell', category: 'multiphysics', physics: ['emw', 'elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'quarter against half and whole cell; three meshes; two distances of the metal wall; no evaluation case' },
 		tags: ['silicon', 'photonic crystal', 'phononic crystal', 'nanobeam', 'zone edge', 'Floquet', 'author model inputs'] },
+	{ id: 'silicon-nanobeam-breathing-cell', title: 'Silicon nanobeam with elliptical holes, light and breathing vibrations of one cell', category: 'multiphysics', physics: ['emw', 'elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'three meshes; two distances of the metal wall; without the hole against the modes of a plain strip; no evaluation case' },
+		tags: ['silicon', 'photonic crystal', 'nanobeam', 'band gap', 'zone edge', 'Floquet', 'mirror cell', '1550 nm', 'author model inputs'] },
 ];
