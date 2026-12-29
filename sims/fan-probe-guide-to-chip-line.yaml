@@ -1,7 +1,7 @@
 schema: amp-spec/0
 id: fan-probe-guide-to-chip-line
 title: Fan-shaped probe from a metal guide to a line on a chip
-description: "A metal guide with a closed end hands its wave at 100 GHz to a coplanar line. A fan-shaped metal sheet reaches from the line into the guide through a slot in its broad wall. The chip that carries the metal counts as empty space here. With the end wall 1.6 mm behind the fan 22 percent of the power reaches the line, 72 percent goes back and 6 percent leaks out through the slot. With the end wall at 1 mm 64 percent reaches the line and 16 percent leaks out. With metal in the slot over the strip (condition slot) only about 4 percent reach the line."
+description: "A metal guide with a closed end hands its wave at 100 GHz to a coplanar line. A fan-shaped metal sheet reaches from the line into the guide through a slot in its broad wall. The chip that carries the metal counts as empty space here. With the end wall 1.6 mm behind the fan 22 percent of the power reaches the line, 72 percent goes back and 6 percent leaks out through the slot. With the end wall at 1 mm 64 percent reaches the line and 16 percent leaks out. With metal in the slot over the strip (condition slot) only 4 to 5 percent reach the line."
 params:
   f0: {value: 100, unit: GHz, description: frequency}
   a_wg: {value: 2.54, unit: mm, description: broad side of the guide}
@@ -167,6 +167,6 @@ assumptions:
   - {text: "Mesh: a mesh with twice as many unknowns moves S11 by 0.03 dB and 0.3 degrees and S21 by 0.11 dB and 0.7 degrees with the end wall at 1.6 mm, and the shares of the power by up to 0.012 at 1 mm. The size of the cells at the opening in the guide wall matters most. A wider open space (3 instead of 2.5 mm) moves S21 by 0.07 dB", paths: [mesh]}
   - {text: "The chip has relative permittivity 1. Real silicon has 11.7 and would need another fan and another end wall", paths: [materials.vacuum]}
   - {text: "Metal sheets without thickness, perfect conductors. Two metal walls through the chip stand for rows of vias", paths: [physics.em.bcs.sheet, physics.em.bcs.vias]}
-  - {text: "The opening in the guide wall is as wide as the chip. It reaches from the metal under the chip up to the strip and as far again above it; the part above the strip is our choice. Metal there (condition slot) touches the strip", paths: [physics.em.bcs.slot]}
+  - {text: "The opening in the guide wall is as wide as the chip. It reaches from the metal under the chip up to the strip and as far again above it; the part above the strip is our choice. Metal can close that part (condition slot, off when the model opens); it then touches the strip. The comparison with another solver is made in that state. There, finer meshes move S11 by up to 0.03 dB and 8 degrees and S21 by up to 0.5 dB", paths: [physics.em.bcs.slot]}
   - {text: "Open space is a box whose walls let waves out that arrive straight at them", paths: [physics.em.bcs.open]}
 missing: []
