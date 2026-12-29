@@ -43,7 +43,9 @@ export const HEAT_SETTINGS = {
     if (!v.fractions && !v.T) ctx.addIssue({ code: 'custom', message: 'state fractions or T' });
     if (v.fractions && !v.final) ctx.addIssue({ code: 'custom', message: "fractions need final: 'last' or 'steady'" });
     if (new Set(v.select.map((s) => s.slice(0, 4))).size !== 1 || !/^(dom|bnd):/.test(v.select[0]!)) ctx.addIssue({ code: 'custom', message: 'select domains or boundaries, not both' });
-  })).min(1).optional().meta({ description: 'time study: follow a temperature through every step and give the time at which it reaches a level' }),
+  })).min(1).superRefine((list, ctx) => {
+    list.forEach((v, k) => { const j = list.findIndex((x) => x.id === v.id); if (j < k) ctx.addIssue({ code: 'custom', path: [k, 'id'], message: `duplicate id '${v.id}': used by response ${j + 1} and by response ${k + 1}` }); });
+  }).optional().meta({ description: 'time study: follow a temperature through every step and give the time at which it reaches a level' }),
 };
 
 const own = { owner: '@amp/physics', for: ['heat'] } as const;

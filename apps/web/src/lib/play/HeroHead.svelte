@@ -25,7 +25,7 @@
 		if (sol.meshHash !== mesh.hash) return;
 		// latest request wins (requests resolve out of order in the worker, audit 8)
 		const my = ++hTok;
-		void headlines(results, sol, mesh, params, s.post, { spec: data, label }).then((h) => { if (my === hTok && s.solution === sol) list = h.filter((x) => x.value !== null); }).catch(() => { if (my === hTok && s.solution === sol) list = []; });
+		void headlines(results, sol, mesh, params, s.post, { spec: data, label }).then((h) => { if (my === hTok && s.solution === sol) list = h.filter((x) => x.value !== null && x.nth === undefined); }).catch(() => { if (my === hTok && s.solution === sol) list = []; });
 	});
 	/** SI value of a quantity in the given unit (affine units such as degC included) */
 	const toSI = (v: number, u: string) => { try { const q = units.parseUnit(u || '1'); return v * q.factor + q.offset; } catch { return v; } };
