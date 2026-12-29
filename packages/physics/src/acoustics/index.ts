@@ -15,6 +15,7 @@ import { shiftInvertEigen, eigenCheckNote, markOpen } from '../common/eigen.ts';
 import { StageTimer, makeSolution, attachMesh } from '../common/solution.ts';
 import { cellProps, bcSelections, bcTypes, eigenStudy, physicsNode, optionalCellProp, q } from '../common/ctx.ts';
 import { solveAcousticsFrequency, wave2dReadiness } from '../wave2d/index.ts';
+import { drivenOnly } from '../wave2d/graded.ts';
 import { FRESH } from '@amp/spec/fresh';
 
 export interface AcousticProblem {
@@ -105,6 +106,7 @@ export const acousticsModule: PhysicsModule = {
         return { ready: reasons.length === 0, reasons };
       }
       const p = physicsNode(spec, physicsId);
+      reasons.push(...drivenOnly(spec, physicsId));
       for (const b of p.bcs ?? []) {
         if (b.type === 'sound-hard') continue;
         if (b.type === 'pressure') {
@@ -120,6 +122,8 @@ export const acousticsModule: PhysicsModule = {
   },
   async run(ctx: RunContext) {
     if (ctx.study.type === 'frequency') return solveAcousticsFrequency(ctx);
+    const no = drivenOnly(ctx.spec, ctx.physicsId);
+    if (no.length) throw new Error(no.join('; '));
     const { mask, values } = cellProps(ctx, ['c']);
     const rho = optionalCellProp(ctx, 'rho', mask);
     const matsUsed = new Set((ctx.spec.materials ?? []).filter((mt) => Object.keys(ctx.materials[mt.id] ?? {}).length).map((mt) => mt.id));
