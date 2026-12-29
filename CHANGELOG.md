@@ -3,6 +3,11 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New model: a lithium niobate film on a silicon film between two electrodes, 90 to 105 GHz: the current, and the thickness resonance of the part between the electrodes.
+- New model: thirty aluminium fingers with growing distance on a lithium niobate film: a transducer for a wide band, 3.3 to 5.7 GHz.
+
 ## 0.2.22 - 2026-12-28
 
 Seventeen new models: magnets and coils, two antenna and guide transitions, lithium niobate benders, sound in silicon, guided light, and two electric circuits. New in the program: electric circuits over frequency, sound and vibrations that leak into an absorbing region or into a fluid, and media that follow a formula of the position. Twenty-one more models show how closely they agree with another solver.

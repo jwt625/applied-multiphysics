@@ -387,6 +387,21 @@
    "plot": "warp_line",
    "line": true
   },
+  "chirped-finger-transducer": {
+   "hash": "970b620d30cd432dc9be9a9325e06096acfc861bbdeb9b148957b8a65f150588",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "3a6ec8916afd",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "chirped-finger-transducer-geom.webp",
+    "mesh": "chirped-finger-transducer-mesh.webp",
+    "result": "chirped-finger-transducer-result.webp"
+   },
+   "status": "solved",
+   "cells": 13443,
+   "solveMs": 15666,
+   "plot": "motion"
+  },
   "clamped-ln-drum": {
    "hash": "0111ab4eae812f9d7e7acc151f63308093879aa60617aa888529c62dad248c7a",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -1523,6 +1538,21 @@
    "cells": 48795,
    "solveMs": 22311,
    "plot": "film_moves"
+  },
+  "ln-film-on-silicon-100ghz": {
+   "hash": "882e02449d8dac8de00bf84a667671e8ae13fe0de2b346f6583f754d2b63c1c5",
+   "materials": "4afe390850410b0d52d08e9d235e6906a58a284ebf25845d26427d492fbd19e2",
+   "engine": "3a6ec8916afd",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-film-on-silicon-100ghz-geom.webp",
+    "mesh": "ln-film-on-silicon-100ghz-mesh.webp",
+    "result": "ln-film-on-silicon-100ghz-result.webp"
+   },
+   "status": "solved",
+   "cells": 30704,
+   "solveMs": 48609,
+   "plot": "motion"
   },
   "ln-folded-bender": {
    "hash": "a04898d3600a21a3e0b66972fa6d4ddaf6f6516da26bee2ac582a24e42f67b10",

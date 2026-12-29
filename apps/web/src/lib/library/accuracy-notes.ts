@@ -40,6 +40,8 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
 	'car-radar-echo': 'Own shape, not rebuilt from an earlier calculation: no other solver, no published value and no formula for this truck',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
+	'ln-film-on-silicon-100ghz': 'The comparison with another solver is not finished',
+	'chirped-finger-transducer': 'The comparison with another solver is not finished',
 	'fan-probe-guide-to-chip-line': 'The comparison with another solver is not finished',
 	'silicon-coated-glass-rod': 'The comparison with another solver is not finished',
 	'ln-ridges-across-gap': 'The comparison with another solver is not finished',
