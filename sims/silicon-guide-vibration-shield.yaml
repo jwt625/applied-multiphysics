@@ -1,0 +1,207 @@
+# Half the thickness of a silicon guide whose one side is tied to a row of five blocks; the end of the row takes up what arrives there.
+# Both kinds of motion, even and odd about the middle plane of the film, are solved as two physics on the same mesh.
+# The sides are drawn with sixteen straight pieces per period; the corners lie a little outside the wave, so that the mean width is kept.
+schema: amp-spec/0
+id: silicon-guide-vibration-shield
+title: Silicon guide on a vibration shield
+description: "A silicon guide, 220 nm thick with holes and wavy sides, is held on one side only: a thin bar in every period runs through five blocks to a far end that swallows all that reaches it. Vibrations near 5 GHz cannot run along the row of blocks, so they stay in the guide although it is firmly attached; the picture and the curve show how the motion falls from block to block. The loss through the shield gives each guided wave its quality factor."
+params:
+  a: {value: 0.2805, unit: um, description: period along the guide}
+  t_si: {value: 0.22, unit: um, description: film thickness}
+  w: {value: 0.476, unit: um, description: mean width of the guide}
+  amp: {value: 0.0544, unit: um, description: height of the waves on each side}
+  hx: {value: 0.130, unit: um, description: hole along the guide}
+  hy: {value: 0.289, unit: um, description: hole across the guide}
+  p: {value: 0.495, unit: um, description: distance between the blocks of the shield}
+  w1: {value: 0.330, unit: um, description: length of a block away from the guide}
+  w1p: {value: 0.220, unit: um, description: width of a block along the guide}
+  w2: {value: 0.045, unit: um, description: width of the bar between the blocks}
+  y_1: {value: 0.59, unit: um, description: middle of the first block from the middle of the guide}
+  y_end: {value: 2.8175, unit: um, description: end of the bar}
+  y_0: {value: 1.5, unit: um, description: start of the damped region}
+  L_d: {value: 1.5, unit: um, description: "distance over which the damping number grows from 0 to s_0"}
+  s_0: {value: 1, unit: '1', description: "damping number s at y_0 + L_d; density rho*(1 - i*s)"}
+  k_rel: {value: 0.4, unit: '1', description: 'wavevector along the guide over pi/a, 1 = edge of the zone'}
+  f_s: {value: 5.9, unit: GHz, description: search frequency}
+  h: {value: 0.06, unit: um, description: largest mesh element}
+  rho_si: {value: 2329, unit: kg/m^3, description: 'density of silicon, for the share of energy'}
+geometry:
+  dim: 3
+  features:
+    - id: out
+      type: polygon
+      settings:
+        points: [
+            ['a*(0/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*0/16)'],
+            ['a*(1/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*1/16)'],
+            ['a*(2/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*2/16)'],
+            ['a*(3/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*3/16)'],
+            ['a*(4/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*4/16)'],
+            ['a*(5/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*5/16)'],
+            ['a*(6/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*6/16)'],
+            ['a*(7/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*7/16)'],
+            ['a*(8/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*8/16)'],
+            ['a*(9/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*9/16)'],
+            ['a*(10/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*10/16)'],
+            ['a*(11/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*11/16)'],
+            ['a*(12/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*12/16)'],
+            ['a*(13/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*13/16)'],
+            ['a*(14/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*14/16)'],
+            ['a*(15/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*15/16)'],
+            ['a*(16/16 - 0.5)', 'w/2 - amp*1.01295*cos(2*pi*16/16)'],
+            ['a*(16/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*16/16))'],
+            ['a*(15/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*15/16))'],
+            ['a*(14/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*14/16))'],
+            ['a*(13/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*13/16))'],
+            ['a*(12/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*12/16))'],
+            ['a*(11/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*11/16))'],
+            ['a*(10/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*10/16))'],
+            ['a*(9/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*9/16))'],
+            ['a*(8/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*8/16))'],
+            ['a*(7/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*7/16))'],
+            ['a*(6/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*6/16))'],
+            ['a*(5/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*5/16))'],
+            ['a*(4/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*4/16))'],
+            ['a*(3/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*3/16))'],
+            ['a*(2/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*2/16))'],
+            ['a*(1/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*1/16))'],
+            ['a*(0/16 - 0.5)', '-(w/2 - amp*1.01295*cos(2*pi*0/16))']]
+    - {id: hole, type: ellipse, settings: {center: [0 um, 0 um], semiAxes: [hx/2, hy/2]}}
+    - {id: guide, type: difference, settings: {base: out, tools: [hole]}}
+    - {id: bar, type: rect, settings: {size: [w2, 'y_end - 0.25[um]'], center: [0 um, '(y_end + 0.25[um])/2']}}
+    - {id: b1, type: rect, settings: {size: [w1p, w1], center: [0 um, y_1 + 0*p]}}
+    - {id: b2, type: rect, settings: {size: [w1p, w1], center: [0 um, y_1 + 1*p]}}
+    - {id: b3, type: rect, settings: {size: [w1p, w1], center: [0 um, y_1 + 2*p]}}
+    - {id: b4, type: rect, settings: {size: [w1p, w1], center: [0 um, y_1 + 3*p]}}
+    - {id: b5, type: rect, settings: {size: [w1p, w1], center: [0 um, y_1 + 4*p]}}
+    - {id: row, type: union, settings: {inputs: [bar, b1, b2, b3, b4, b5]}}
+    - {id: shield, type: difference, settings: {base: row, tools: [guide], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: 0 um
+        layers:
+          - {id: film, thickness: t_si/2, sketch: [guide, shield], nz: 2}
+materials:
+  - {id: Si, ref: materials/silicon, T: {value: 300, unit: K}, select: ['dom:guide', 'dom:shield']}
+physics:
+  - id: even
+    type: elastic
+    select: ['dom:guide', 'dom:shield']
+    settings: {model: 3d}
+    bcs:
+      - {id: along_e, type: periodic, select: ['bnd:out.e16', 'bnd:out.e33'], settings: {k: k_rel/2}}
+      - {id: middle_e, type: roller, select: ['bnd:s.bottom']}
+      - {id: end_e, type: damped-density, select: ['dom:shield'], settings: {strength: 's_0*max(0, (y - y_0)/L_d)^2'}}
+  - id: odd
+    type: elastic
+    select: ['dom:guide', 'dom:shield']
+    settings: {model: 3d}
+    bcs:
+      - {id: along_o, type: periodic, select: ['bnd:out.e16', 'bnd:out.e33'], settings: {k: k_rel/2}}
+      - {id: middle_o, type: displacement, select: ['bnd:s.bottom'], settings: {ux: 0 um, uy: 0 um}}
+      - {id: end_o, type: damped-density, select: ['dom:shield'], settings: {strength: 's_0*max(0, (y - y_0)/L_d)^2'}}
+mesh:
+  size: {hmax: h, grading: 0.6}
+studies:
+  - {id: even_m, type: eigen, label: even about the middle plane, physics: [even], settings: {nModes: 2, shift: f_s}}
+  - {id: odd_m, type: eigen, label: odd about the middle plane, physics: [odd], settings: {nModes: 1, shift: f_s}}
+results:
+  datasets:
+    - {id: sol_e, type: solution, data: even_m}
+    - {id: sol_o, type: solution, data: odd_m}
+    - {id: full_e, type: mirror, label: whole film, data: sol_e, planes: [{normal: [0, 0, 1]}], parity: {even: [1]}}
+    - {id: full_o, type: mirror, label: 'whole film, odd motion', data: sol_o, planes: [{normal: [0, 0, 1]}], parity: {odd: [-1]}}
+    - {id: row_e, type: array, label: ten periods, data: full_e, copies: [10]}
+    - {id: row_o, type: array, label: 'ten periods, odd motion', data: full_o, copies: [10]}
+    - {id: line_e, type: cutline, label: along the middle of the row, data: sol_e, from: [0 um, 0.15 um, t_si/4], to: [0 um, 2.81 um, t_si/4], n: 400}
+    - {id: line_o, type: cutline, label: 'along the middle of the row, odd motion', data: sol_o, from: [0 um, 0.15 um, t_si/4], to: [0 um, 2.81 um, t_si/4], n: 400}
+  evaluations:
+    - id: ev_e
+      data: sol_e
+      steps: all
+      items:
+        - {id: f_e, type: global, expr: even.freq, unit: GHz, label: frequency}
+        - {id: g_e, type: integral, over: ['dom:guide'], expr: 'rho_si*even.normu^2/(1[kg*m^2])', unit: '1', label: share of the energy of motion in the guide}
+    - id: ev_o
+      data: sol_o
+      steps: all
+      items:
+        - {id: f_o, type: global, expr: odd.freq, unit: GHz, label: frequency}
+        - {id: g_o, type: integral, over: ['dom:guide'], expr: 'rho_si*odd.normu^2/(1[kg*m^2])', unit: '1', label: share of the energy of motion in the guide}
+    - id: ev_q
+      data: sol_e
+      steps: first
+      items:
+        - {id: q_1, type: global, expr: even.Q_0, unit: '1', label: 'quality factor, first even wave'}
+        - {id: q_2, type: global, expr: even.Q_1, unit: '1', label: 'quality factor, second even wave'}
+    - id: ev_qo
+      data: sol_o
+      steps: first
+      items:
+        - {id: q_o, type: global, expr: odd.Q_0, unit: '1', label: 'quality factor, odd wave'}
+  tables:
+    - {id: tbl_e, from: ev_e}
+    - {id: tbl_o, from: ev_o}
+    - {id: tbl_q, from: ev_q}
+    - {id: tbl_qo, from: ev_qo}
+  plots:
+    - id: first
+      type: plot3d
+      label: Guided wave 1 on its shield
+      data: row_e
+      steps: 0
+      items:
+        - {id: first_s, type: surface, expr: even.normu, unit: nm}
+        - {id: first_d, type: deformation, expr: even.u_re, scale: auto}
+    - id: fall
+      type: plot1d
+      label: Motion along the row of blocks
+      items:
+        - {id: fall_1, type: linegraph, data: line_e, steps: 0, x: y, expr: '20*log10(even.normu/(1[nm]))', unit: '1', label: 'even wave 1, dB over 1 nm'}
+        - {id: fall_2, type: linegraph, data: line_e, steps: 1, x: y, expr: '20*log10(even.normu/(1[nm]))', unit: '1', label: 'even wave 2, dB over 1 nm'}
+        - {id: fall_3, type: linegraph, data: line_o, steps: 0, x: y, expr: '20*log10(odd.normu/(1[nm]))', unit: '1', label: 'odd wave, dB over 1 nm'}
+    - id: second
+      type: plot3d
+      label: Guided wave 2 on its shield
+      data: row_e
+      steps: 1
+      items:
+        - {id: second_s, type: surface, expr: even.normu, unit: nm}
+        - {id: second_d, type: deformation, expr: even.u_re, scale: auto}
+    - id: third
+      type: plot3d
+      label: Guided wave with odd motion
+      data: row_o
+      steps: 0
+      items:
+        - {id: third_s, type: surface, expr: odd.normu, unit: nm}
+        - {id: third_d, type: deformation, expr: odd.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-28', note: 'design'}
+    params.t_si: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w: {basis: user, date: '2026-12-28', note: 'design'}
+    params.amp: {basis: user, date: '2026-12-28', note: 'design'}
+    params.hx: {basis: user, date: '2026-12-28', note: 'design'}
+    params.hy: {basis: user, date: '2026-12-28', note: 'design'}
+    params.p: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w1: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w1p: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w2: {basis: user, date: '2026-12-28', note: 'design'}
+    params.y_1: {basis: user, date: '2026-12-28', note: 'design'}
+    params.y_end: {basis: user, date: '2026-12-28', note: 'design; the end is free'}
+    params.y_0: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.L_d: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.s_0: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.k_rel: {basis: user, date: '2026-12-28', note: 'modelling input; 1 = edge of the zone'}
+    params.f_s: {basis: user, date: '2026-12-28', note: 'solver choice'}
+    params.h: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.rho_si: {basis: user, date: '2026-12-28', note: 'same value as in materials/silicon.yaml (Hall 1967)'}
+    mesh.size.hmax: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+assumptions:
+  - {text: "Mesh: the frequencies are 0.1 to 0.2 percent higher and the quality factors differ by up to 36 percent from those on 1.6 times as many unknowns (own runs 2026-12-28)", paths: [mesh]}
+  - {text: "Silicon as an isotropic solid with the mean stiffness of all directions", paths: [materials.Si]}
+  - {text: "The end of the row is a solid whose density has a damped part. The little motion that reaches it decays there; three times the damping gives 2.1 to 2.3 times the loss. The quality factors tell how strongly the shield separates, not the loss of a real support", paths: [physics.even.bcs.end_e, physics.odd.bcs.end_o]}
+  - {text: "No loss in the silicon itself", paths: [materials.Si]}
+missing: []
