@@ -4,7 +4,7 @@
 // Result expression names per physics are listed in RESULT_NAMES (fields and scalars of the C5 Solution).
 
 import * as z from 'zod';
-import { quantity, vector, field, type Registration, type Registry } from '@amp/spec';
+import { quantity, vector, field, type CheckContext, type CheckIssue, type Registration, type Registry } from '@amp/spec';
 import { wave1Registry } from '@amp/spec/provisional';
 import { registerGeomFeatures } from '@amp/geom/spec';
 import { registerMaterialProperties } from '@amp/materials';
@@ -34,6 +34,18 @@ const ORIENTATIONS = z.array(z.strictObject({ material: z.string().min(1), x: DI
   .superRefine((c, k) => { for (const message of orientationIssues(c)) k.addIssue({ code: 'custom', message }); })
   .meta({ description: 'Material solved with its stiffness tensor (C or compliance, from the library or the model) and its orientation: two of x, y, z = crystal direction along that model axis, e.g. x: [1, 1, 0], z: [0, 0, 1]; or cut (model y) and propagation (model z). rotation = counter-clockwise turn of the model axes about z (angle with unit)' })).min(1);
 
+/** The power of a port of a solid is asked in the unit in which the powers are returned. */
+function portPower(n: Record<string, unknown>, ctx: CheckContext): CheckIssue[] {
+  const P = (n.settings as { P?: unknown } | undefined)?.P, r = P === undefined || !ctx.space ? null : ctx.resolve(P);
+  if (!r) return [];
+  const spec = ctx.spec as { physics?: Array<{ id: string; bcs?: Array<{ id?: string }> }>; couplings?: Array<{ type: string; from: string; settings?: { length?: unknown } }> };
+  const own = spec.physics?.find((p) => p.bcs?.some((b) => b.id === n.id))?.id, length = !!spec.couplings?.some((c) => c.type === 'piezoelectric' && c.from === own && c.settings?.length !== undefined);
+  const flat = ctx.space !== '3d', per = flat && !length, unit = per ? 'W/m' : 'W', same = (u: string): boolean => { const v = ctx.resolve(`1 ${u}`); return !!v && v.dim.every((x, i) => x === (r.dim[i] ?? 0)); };
+  if (same(unit)) return [];
+  const why = per ? 'a 2D model stands for one metre of depth, so its powers are in W/m' : flat ? 'the piezoelectric coupling gives the length of this 2D model, so its powers are in W' : 'the powers of a 3D model are in W';
+  return [{ path: ['settings', 'P'], message: `P must be given in ${unit}: ${why}` }];
+}
+
 export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'bc', type: 'roller', ...own, for: ['elastic'], select: ['bnd'], description: 'Zero displacement along the normal of a flat boundary (symmetry plane), or along a given direction',
     settings: z.strictObject({ normal: vector('1').optional().meta({ description: 'direction to hold, e.g. [1, 1, 0]; needed on a curved boundary, else the normal of the boundary' }) }) },
@@ -48,10 +60,11 @@ export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'bc', type: 'port', ...own, for: ['elastic'], select: ['bnd'], description: 'Flat end face of a guide that goes on behind it. The waves of the section are computed on the face, with the potential in a piezoelectric solid; every travelling one leaves without reflection, and one of them can come in (mode). Frequency studies; solids without loss at the face. Waves are numbered from 1 with rising propagation constant; one whose energy runs against its phase has a negative constant and comes first. Results: modes_<id> number of travelling waves, beta_<id>_<n> propagation constant along the outward normal, P_<id>_<n> power that leaves in wave n, P_ports the sum over all ports, S_<id>_<n> amplitude over that of the wave that comes in, waves of 1 W, phase at the face. What holds the sides of the guide at the port goes on behind it: a fixed face, a ground, a mirror plane (roller; the port then carries the power of the drawn half). An electric field in the air around the guide: name the end faces of the air here too. Place it where the guide has been even for about its own width',
     settings: z.strictObject({
       mode: z.number().int().min(1).optional().meta({ description: 'number of the wave that comes in here; absent: waves only leave' }),
-      P: quantity('W', { gt: 0 }).optional().meta({ description: 'power of the wave that comes in (default 1 W; 2D: per metre of depth)' }),
+      P: quantity('*', { gt: 0 }).optional().meta({ description: 'power of the wave that comes in, in the unit of the results: W in 3D, and in 2D with the length of a piezoelectric coupling; W/m in 2D without it. Default 1' }),
       phase: quantity('rad').optional().meta({ description: 'phase of the wave that comes in' }),
       decaying: z.number().int().min(0).max(40).optional().meta({ description: 'decaying waves of the section that take part beside the travelling ones (default 12); more allow a port closer to a step' }),
-    }) },
+    }),
+    check: portPower },
   { kind: 'physics', type: 'heat', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Heat transfer in solids: steady, or transient (bdf1, bdf2, crank-nicolson) from the initial field T0, or sinusoidal (frequency study: amplitude and phase about the mean state)',
     settings: z.strictObject({ T0: field('K', { bounds: { ge: 0 }, vars: 'space' }).optional(), ...HEAT_SETTINGS }) },
   { kind: 'physics', type: 'elastic', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Linear elasticity (small strain), P2 by default; stationary, or eigenfrequencies (eigen study), also of periodic cells at a wavevector or along a path (bands study), or driven by loads at given frequencies (frequency study: peak amplitudes u_re, u_im); axisym = axisymmetric (r, z), azimuthal order 0',

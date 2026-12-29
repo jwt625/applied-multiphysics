@@ -85,7 +85,7 @@ function portSection(p: PiezoDrivenProblem, s: ReturnType<typeof assemblePiezo>,
   const S = sectionOf(p, s, o.id, o.select, who), m = p.mesh;
   for (const v of facetNodes(m, S.facets)) if (s.floatOf[v]! >= 0) throw new Error(`${who}: port '${o.id}' touches the terminal '${p.terminals[s.floatOf[v]!]!.id}'; end the electrode before the port (ground may go on through it)`);
   for (const c of S.cells) {
-    if (p.layers && p.layers.of[c]! >= 0) throw new Error(`${who}: port '${o.id}' lies in an absorbing layer; use one of the two`);
+    if (p.layers && p.layers.of[c]! >= 0) throw new Error(`${who}: port '${o.id}' ends an absorbing layer (pml), which already takes up the waves there. Remove the port, or remove the layer`);
     const mt = p.mats[p.matOf[c]!]!;
     if ((mt.eta ?? 0) > 0 || (mt.tanD ?? 0) > 0) throw new Error(`${who}: port '${o.id}' ends a material with losses; the waves of a port are those of a guide without loss. Set the loss there to 0, or use an absorbing layer`);
   }
@@ -155,7 +155,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   const dry = assemblePiezo({ ...p, floating: ts.map((t) => ({ id: t.id, select: t.select })), study: { kind: 'frequency' } });
   // the sections of the ports come first: they need the potential without a held node
   const ports = p.ports ?? [];
-  if (ports.length && (dry.turn || p.fluid || p.damped)) throw new Error(`${who}: ports of a solid are not solved together with ${dry.turn ? 'a wavevector' : p.fluid ? 'a fluid' : 'a damped density'}`);
+  if (ports.length && (dry.turn || p.fluid || p.damped)) throw new Error(`${who}: ${dry.turn ? 'ports of a solid cannot be used with periodic sides at a wavevector' : p.fluid ? "ports of a solid cannot be used while a fluid touches it: the waves of a port are those of a guide in vacuum, and part of the wave would run on in the fluid. End the guide with an absorbing layer (pml), or leave the fluid out of the study" : 'ports of a solid need a body without loss, so they cannot be used with a damped density'}`);
   const sections = ports.map((o) => portSection(p, dry, o, who));
   const taken = new Map<number, string>();
   sections.forEach((S, k) => { for (const e of S.facets) { const o = taken.get(e); if (o !== undefined) throw new Error(`${who}: ports '${o}' and '${ports[k]!.id}' cover the same face; every end of the body takes one port`); taken.set(e, ports[k]!.id); } });

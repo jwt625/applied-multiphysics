@@ -44,7 +44,10 @@ export function portReason(spec: Spec, physicsId: string, study: string): string
   const own = bcsOf(spec, physicsId), port = own.find((b) => b.type === 'port'), other = own.find((b) => b.type === 'periodic' || b.type === 'damped-density');
   if (!port) return null;
   if (study !== 'frequency') return `the port '${port.id}' of a solid belongs to frequency studies, not to ${/^[aeiou]/.test(study) ? 'an' : 'a'} ${study} study`;
-  return other ? `the port '${port.id}' is not solved together with '${other.id}' (${other.type === 'periodic' ? 'periodic condition' : 'damped density'})` : null;
+  if (!other) return null;
+  return other.type === 'periodic'
+    ? `the port '${port.id}' and the periodic condition '${other.id}' cannot be used together: the waves of a port are those of a guide with free or held sides, not of one that repeats sideways. Remove one of them`
+    : `the port '${port.id}' and the damped density '${other.id}' cannot be used together: ports need a body without loss. End the guide with one of them`;
 }
 
 export interface SectionMode {

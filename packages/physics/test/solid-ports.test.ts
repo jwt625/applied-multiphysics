@@ -108,13 +108,13 @@ const guide = (boxes: Box[], ports: unknown[], o: { more?: unknown[]; es?: unkno
 };
 type Out = { scalars: Record<string, { value: number }>; notes?: string[] };
 const solved = async (m: any): Promise<Out> => await runStudy(await prepareRun(m, { studyId: 's' }) as never) as Out;
-const ends = (mode?: number, P = '1 W') => [{ id: 'l', type: 'port', select: ['bnd:r.left'], ...(mode ? { settings: { mode, P } } : {}) }, { id: 'k', type: 'port', select: ['bnd:r.right'] }];
+const ends = (mode?: number, P?: string) => [{ id: 'l', type: 'port', select: ['bnd:r.left'], ...(mode ? { settings: { mode, ...(P ? { P } : {}) } } : {}) }, { id: 'k', type: 'port', select: ['bnd:r.right'] }];
 
 test('mirror plane along the guide: half of it with a port gives the waves and powers of the whole, for both kinds of symmetry', async () => {
   const whole: Box[] = [['r', -1.5, 1.5, -0.2, 0.2], ['b', -0.2, 0.4, 0.2, 0.4], ['c', -0.2, 0.4, -0.4, -0.2]], half: Box[] = [['r', -1.5, 1.5, 0, 0.2], ['b', -0.2, 0.4, 0.2, 0.4]];
   const one = await solved(guide(whole, ends(1))), two = await solved(guide(whole, ends(2)));
   assert.equal(val(one, 'modes_l'), 3);
-  const plane = (normal: number[], es: unknown[]) => guide(half, ends(1, '0.5 W'), { more: [{ id: 'mid', type: 'roller', select: ['bnd:r.bottom'], settings: { normal } }], es });
+  const plane = (normal: number[], es: unknown[]) => guide(half, ends(1, '0.5 W/m'), { more: [{ id: 'mid', type: 'roller', select: ['bnd:r.bottom'], settings: { normal } }], es });
   // the potential is even about the plane with the stretching wave, and odd (0 V on the plane) with the bending ones
   const even = await solved(plane([0, 1], [])), odd = await solved(plane([1, 0], [{ id: 'g', type: 'ground', select: ['bnd:r.bottom'] }]));
   assert.equal(val(even, 'modes_l'), 1); assert.equal(val(odd, 'modes_l'), 2);
@@ -147,6 +147,21 @@ test('what lies beside or behind a port is said', async () => {
   await assert.rejects(solved(guide(boxes, ends(1), { more: [{ id: 'h', type: 'fixed', select: ['bnd:r.bottom', 'bnd:a.top'] }], f: '1 GHz' })), /no mode travels/);
 });
 
+test('power of the wave that comes in is asked in the unit of the results; a port beside periodic sides, a damped density, a layer or a fluid is refused with the reason', async () => {
+  const boxes: Box[] = [['r', -0.5, 0.5, -0.2, 0.2], ['x', 0.5, 1, -0.2, 0.2]], P = (v: string, pz = {}) => solved(guide([boxes[0]!], ends(1, v), { pz }));
+  const two = await P('2 W/m'); assert.equal(two.scalars.P_ports!.value > 1.99 && two.scalars.P_ports!.value < 2.01, true); assert.equal((two.scalars.P_ports as { unit?: string }).unit, 'W/m');
+  await assert.rejects(P('2 W'), /P must be given in W\/m: a 2D model stands for one metre of depth/);
+  const long = await P('2 W', { length: '10 um' }); assert.ok(Math.abs(val(long, 'P_ports') - 2) < 0.01); assert.equal((long.scalars.P_ports as { unit?: string }).unit, 'W');
+  await assert.rejects(P('2 W/m', { length: '10 um' }), /P must be given in W: the piezoelectric coupling gives the length/);
+  const at = [ends(1)[0], { id: 'k', type: 'port', select: ['bnd:x.right'] }], but = (more: object) => solved(guide(boxes, at, { more: [more] }));
+  await assert.rejects(but({ id: 'side', type: 'periodic', select: ['bnd:r.top', 'bnd:r.bottom', 'bnd:x.top', 'bnd:x.bottom'], settings: { k: 0.1 } }), /port 'l' and the periodic condition 'side' cannot be used together/);
+  await assert.rejects(but({ id: 'soak', type: 'damped-density', select: ['dom:x'], settings: { strength: '0.1' } }), /port 'l' and the damped density 'soak' cannot be used together/);
+  await assert.rejects(but({ id: 'lay', type: 'pml', select: ['dom:x'] }), /port 'k' ends an absorbing layer/);
+  const wet = guide([boxes[0]!], ends(1)); wet.geometry.features.push({ id: 'w', type: 'rect', settings: { size: ['1 um', '0.4 um'], center: ['0 um', '0.4 um'] } });
+  wet.materials.push({ id: 'water', override: { rho: '1000 kg/m^3', c: '1480 m/s' }, select: ['dom:w'] }); wet.physics.push({ id: 'p', type: 'acoustics', select: ['dom:w'] }); wet.couplings.push({ id: 'touch', type: 'acoustic-structure', from: 'u', to: 'p' }); wet.studies[0].physics.push('p');
+  await assert.rejects(solved(wet), /cannot be used while a fluid touches it/);
+});
+
 test('refused in plain words', async () => {
   const c = { ...body(plate([0, h], 4)), terminals: [], freqs: [1e6] };
   await assert.rejects(solvePiezoDriven({ ...c, ports: [side('a', 'left', 7)] }), /mode 7 is to come in, but only 2 modes travel at 1 MHz/);
@@ -160,7 +175,7 @@ test('from a model file: a plain solid between ports, a wave of 3 mW with a phas
     schema: 'amp-spec/0', id: 'x', title: 'x', geometry: { dim: 2, features: [{ id: 'r', type: 'rect', settings: { size: ['4 mm', '1 mm'], center: ['2 mm', '0 mm'] } }] }, mesh: { size: { hmax: '0.2 mm' } },
     materials: [{ id: 'm', override: { E: '100 GPa', nu: 0.3, rho: '5000 kg/m^3' }, select: ['dom:r'] }], physics: [{ id: 'u', type: 'elastic', select: ['dom:r'], settings: { model: 'plane-strain' }, bcs }], studies: [{ id: 's', physics: ['u'], ...study }],
   });
-  const ends = [{ id: 'in', type: 'port', select: ['bnd:r.left'], settings: { mode: 2, P: '3 mW', phase: '30 deg' } }, { id: 'out', type: 'port', select: ['bnd:r.right'], settings: { decaying: 6 } }], freq = { type: 'frequency', settings: { values: ['0.4 MHz', '0.8 MHz'] } };
+  const ends = [{ id: 'in', type: 'port', select: ['bnd:r.left'], settings: { mode: 2, P: '3 mW/m', phase: '30 deg' } }, { id: 'out', type: 'port', select: ['bnd:r.right'], settings: { decaying: 6 } }], freq = { type: 'frequency', settings: { values: ['0.4 MHz', '0.8 MHz'] } };
   const s = await runStudy(await prepareRun(model(ends, freq), { studyId: 's' }) as never) as { scalars: Record<string, { value: number }>; notes?: string[] };
   for (const i of [0, 1]) {
     assert.equal(val(s, `modes_out_${i}`), 2);
@@ -171,5 +186,5 @@ test('from a model file: a plain solid between ports, a wave of 3 mW with a phas
   const why = (m: any): string => { const x = studyReadiness(m, 's') as unknown; return JSON.stringify(x); };
   assert.match(why(model(ends, { type: 'eigen', settings: { nModes: 2 } })), /belongs to frequency studies, not to an eigen study/);
   assert.match(why(model([{ ...ends[1], settings: {} }], freq)), /nothing drives the solid/);
-  assert.match(why(model([...ends, { id: 'p', type: 'periodic', select: ['bnd:r.top', 'bnd:r.bottom'] }], freq)), /not solved together with 'p'/);
+  assert.match(why(model([...ends, { id: 'p', type: 'periodic', select: ['bnd:r.top', 'bnd:r.bottom'] }], freq)), /port 'in' and the periodic condition 'p' cannot be used together/);
 });
