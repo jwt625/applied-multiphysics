@@ -10,7 +10,7 @@ params:
   d_xy: {value: 45 mm, description: open space beside the board}
   d_z: {value: 45 mm, description: open space above and below the board}
   t_n: {value: 3 mm, description: height of the first cells above and below}
-  h_m: {value: 3 mm, description: cell size at the slot and the feed}
+  h_m: {value: 2 mm, description: cell size at the slot and the feed}
 geometry:
   dim: 3
   features:
@@ -33,13 +33,13 @@ geometry:
       settings:
         z0: "-t_b/2 - d_z"
         layers:
-          - {id: under3, thickness: "d_z - 4*t_n", sketch: [inner], nz: 2}
-          - {id: under2, thickness: "3*t_n", sketch: [inner], nz: 1}
+          - {id: under3, thickness: "d_z - 8*t_n", sketch: [inner], nz: 1}
+          - {id: under2, thickness: "7*t_n", sketch: [inner], nz: 1}
           - {id: under, thickness: t_n, sketch: [beside, body, strip], nz: 1}
-          - {id: plate, thickness: t_b, sketch: [beside, body, strip], nz: 1}
+          - {id: plate, thickness: t_b, sketch: [beside, body, strip], nz: 2}
           - {id: over, thickness: t_n, sketch: [beside, bare, metal], nz: 1}
-          - {id: over2, thickness: "3*t_n", sketch: [inner], nz: 1}
-          - {id: over3, thickness: "d_z - 4*t_n", sketch: [inner], nz: 2}
+          - {id: over2, thickness: "7*t_n", sketch: [inner], nz: 1}
+          - {id: over3, thickness: "d_z - 8*t_n", sketch: [inner], nz: 1}
 materials:
   - {id: vacuum, select: ["dom:inner", "dom:beside", "dom:bare", "dom:metal", "dom:body.under", "dom:strip.under"], override: {eps_r: {value: 1, unit: "1"}}}
   - {id: laminate, select: ["dom:body.plate", "dom:strip.plate"], override: {eps_r: eps_b}}
