@@ -48,6 +48,8 @@ test('every library plot of a deformed solid is bent, or says here why it is fla
 		'surface-wave-two-strips V_driven': 'electric potential at rest; the motion is the plot u_driven beside it',
 		'tsv-stress-3d stress_3d': 'stress inside and around the via, read at its true radius',
 		'ln-film-gapped-electrodes potential': 'electric potential in the air around the film at rest; the motion is the plot film_moves beside it',
+		'resonator-in-shell-under-water sound': 'pressure in the water around the shell; the motion is the plot motion beside it',
+		'resonator-in-shell-under-water potential': 'electric potential at rest; the motion is the plot motion beside it',
 		'ln-plate-in-water p_total': 'pressure in the water around the plate; the motion is the plot motion beside it',
 		'ln-plate-in-water p_scattered': 'pressure in the water around the plate; the motion is the plot motion beside it',
 		'ln-plate-in-water potential': 'electric potential at rest; the motion is the plot motion beside it',
