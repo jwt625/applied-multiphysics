@@ -45,4 +45,5 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
 	'line-between-capacitors': 'The comparison with another solver is not finished',
 	'two-coupled-resonators': 'The comparison with another solver is not finished',
+	'fan-probe-guide-to-chip-line': 'The comparison with another solver is not finished',
 };

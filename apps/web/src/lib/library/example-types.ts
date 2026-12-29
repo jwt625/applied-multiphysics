@@ -193,6 +193,7 @@ export const EXAMPLE_TYPES: Readonly<Record<string, readonly ExampleType[]>> = {
 	'hybrid-bond-pad': ['analytic'],
 	'waveguide-heater-3d': ['analytic'],
 	'waveguide-heater-to': ['analytic'],
+	'fan-probe-guide-to-chip-line': ['solver'],
 };
 
 /** Models without a graded comparison, or with a further one that is only reported: said in the tooltip. `see`: the model
@@ -375,4 +376,5 @@ export const REFERENCES: Readonly<Record<string, string>> = {
 	'hybrid-bond-pad': 'Thin-film formula',
 	'waveguide-heater-3d': 'Calculated lower and upper bounds',
 	'waveguide-heater-to': 'Calculated lower and upper bounds',
+	'fan-probe-guide-to-chip-line': 'Another finite-element solver on the same problem: comparison not finished. Also, seven finer meshes agree within 0.15 dB',
 };

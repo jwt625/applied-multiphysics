@@ -41,6 +41,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Sixteen models are rated against another solver, quantity by quantity. Most quantities lie within 10 %; those of the magnets, the coils, the ladder line and the lithium niobate bender on silicon lie within 1 %. Further off, each with its cause where one is known: reflected power of the silicon guide between metal guides and of the tapered slot antenna, the field across the opening of that antenna, the power far from the band of the coplanar filter, and the pull on the aluminium alone of the silicon combs.
 - Five more models are rated against another solver: the plate waves in silicon, the sound along a channel and the wavy silicon beam lie within 1 %, the two circuits within 0.1 %.
 - The lithium niobate strips with end electrodes say that no result of the other calculation is there to compare with.
+- New model: a fan-shaped metal sheet takes the wave out of a metal guide at 100 GHz and hands it to a coplanar line on a chip.
 
 ## 0.2.21 - 2026-12-28
 

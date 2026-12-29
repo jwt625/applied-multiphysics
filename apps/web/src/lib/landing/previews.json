@@ -886,6 +886,21 @@
    "solveMs": 520,
    "plot": "amplitude_map"
   },
+  "fan-probe-guide-to-chip-line": {
+   "hash": "b13ad7812da24ebd615428f5eebe20bd004f8172c102b47a96270ea072ba9d67",
+   "materials": "",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "fan-probe-guide-to-chip-line-geom.webp",
+    "mesh": "fan-probe-guide-to-chip-line-mesh.webp",
+    "result": "fan-probe-guide-to-chip-line-result.webp"
+   },
+   "status": "solved",
+   "cells": 21666,
+   "solveMs": 7498,
+   "plot": "field"
+  },
   "fibre-vibration-weight": {
    "hash": "1f18d7e97f6cd9ffbbee9e75ecd187ffcb822ce5991984fdab1a4910336b8951",
    "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
