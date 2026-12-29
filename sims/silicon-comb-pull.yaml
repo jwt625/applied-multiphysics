@@ -1,0 +1,139 @@
+# Two combs of thin silicon with aluminium on top, their fingers off the middle between each other: capacitance and force at 1 V.
+# Sizes are the author's own design.
+# One finger of each comb is solved; the potential repeats across the fingers, so the cell stands for an endless comb.
+# x runs across the fingers, y up, z along them.
+# Mesh (own runs 2026-12-28): with cells of 0.025 um at the edges and 0.06 um in the fingers the force across the fingers falls by 0.3 %, the capacitance by 0.14 %.
+# Check: half the change of the capacitance with a shift of 5 nm to both sides gives the same force within 0.5 %; the forces on the two combs cancel within 0.1 %.
+schema: amp-spec/0
+id: silicon-comb-pull
+title: Silicon combs pulled together by a voltage
+description: "Two combs of 0.22 um thick silicon with 0.2 um of aluminium on top reach into each other in air. Every finger has a neighbour of the other comb at 0.1 um on one side and at 1 um on the other. A voltage pulls the fingers over the small gap: 0.75 nN for each finger at 1 V, and four times as much at 2 V. The force along the fingers, which draws the combs into each other, is seven times smaller. At a small gap of 0.05 um the pull is 3.5 times as strong, at 0.4 um, near the middle, 19 times weaker."
+params:
+  gap: {value: 0.1, unit: um, range: [0.05, 0.4], description: "small gap between two fingers"}
+  P: {value: 1.5, unit: um, description: "distance after which the combs repeat"}
+  w: {value: 0.2, unit: um, description: "width of a finger and of the spine that joins the fingers"}
+  L_f: {value: 5, unit: um, description: "length of a finger with its spine"}
+  g_tip: {value: 0.1, unit: um, description: "gap between the tip of a finger and the spine of the other comb"}
+  t_Si: {value: 0.22, unit: um, description: "thickness of the silicon"}
+  t_Al: {value: 0.2, unit: um, description: "thickness of the aluminium"}
+  h_f: {value: 0.08, unit: um, description: "cell size in the fingers"}
+  h_e: {value: 0.04, unit: um, description: "cell size at the edges of the fingers"}
+geometry:
+  dim: 3
+  features:
+    - {id: cell, type: rect, settings: {size: [P, 4 um], center: [-0.1*P, 0 um]}}
+    - {id: left_si, type: rect, settings: {size: [w, t_Si], center: [-w - gap, t_Si/2]}}
+    - {id: left_al, type: rect, settings: {size: [w, t_Al], center: [-w - gap, t_Si + t_Al/2]}}
+    - {id: right_si, type: rect, settings: {size: [w, t_Si], center: [0 um, t_Si/2]}}
+    - {id: right_al, type: rect, settings: {size: [w, t_Al], center: [0 um, t_Si + t_Al/2]}}
+    - {id: band_si, type: rect, settings: {size: [P, t_Si], center: [-0.1*P, t_Si/2]}}
+    - {id: band_al, type: rect, settings: {size: [P, t_Al], center: [-0.1*P, t_Si + t_Al/2]}}
+    - {id: rest_si, type: difference, settings: {base: band_si, tools: [left_si, right_si], keepTools: true}}
+    - {id: rest_al, type: difference, settings: {base: band_al, tools: [left_al, right_al], keepTools: true}}
+    - {id: gas, type: difference, settings: {base: cell, tools: [band_si, band_al]}}
+    - id: st
+      type: extrude
+      settings:
+        z0: -1 um
+        layers:
+          - {id: b1, thickness: "0.7 um", sketch: [left_si, left_al, right_si, right_al, rest_si, rest_al, gas], nz: 2}
+          - {id: b2, thickness: "0.3 um", sketch: [left_si, left_al, right_si, right_al, rest_si, rest_al, gas], nz: 3}
+          - {id: sl, thickness: "w", sketch: [left_si, left_al, right_si, right_al, rest_si, rest_al, gas], nz: 2}
+          - {id: tl, thickness: "g_tip", sketch: [left_si, left_al, right_si, right_al, rest_si, rest_al, gas], nz: 2}
+          - {id: f1, thickness: "0.3 um", sketch: [left_si, left_al, right_si, right_al, rest_si, rest_al, gas], nz: 3}
+          - {id: f2, thickness: "L_f - w - g_tip - 0.6[um]", sketch: [left_si, left_al, right_si, right_al, rest_si, rest_al, gas], nz: 4}
+          - {id: f3, thickness: "0.3 um", sketch: [left_si, left_al, right_si, right_al, rest_si, rest_al, gas], nz: 3}
+          - {id: tr, thickness: "g_tip", sketch: [left_si, left_al, right_si, right_al, rest_si, rest_al, gas], nz: 2}
+          - {id: sr, thickness: "w", sketch: [left_si, left_al, right_si, right_al, rest_si, rest_al, gas], nz: 2}
+          - {id: a1, thickness: "0.3 um", sketch: [left_si, left_al, right_si, right_al, rest_si, rest_al, gas], nz: 3}
+          - {id: a2, thickness: "0.7 um", sketch: [left_si, left_al, right_si, right_al, rest_si, rest_al, gas], nz: 2}
+materials:
+  - {id: silicon, label: Silicon, ref: materials/silicon, T: 300 K, select: ['dom:left_si.sl', 'dom:left_si.tl', 'dom:left_si.f1', 'dom:left_si.f2', 'dom:left_si.f3', 'dom:right_si.sl', 'dom:rest_si.sl', 'dom:right_si.f1', 'dom:right_si.f2', 'dom:right_si.f3', 'dom:right_si.tr', 'dom:right_si.sr', 'dom:left_si.sr', 'dom:rest_si.sr']}
+  - {id: metal, label: Aluminium, override: {eps_r: 1}, select: ['dom:left_al.sl', 'dom:left_al.tl', 'dom:left_al.f1', 'dom:left_al.f2', 'dom:left_al.f3', 'dom:right_al.sl', 'dom:rest_al.sl', 'dom:right_al.f1', 'dom:right_al.f2', 'dom:right_al.f3', 'dom:right_al.tr', 'dom:right_al.sr', 'dom:left_al.sr', 'dom:rest_al.sr']}
+  - {id: air, label: Air, override: {eps_r: 1}, select: ['dom:gas', 'dom:left_si.b1', 'dom:left_si.b2', 'dom:left_si.tr', 'dom:left_si.a1', 'dom:left_si.a2', 'dom:left_al.b1', 'dom:left_al.b2', 'dom:left_al.tr', 'dom:left_al.a1', 'dom:left_al.a2', 'dom:right_si.b1', 'dom:right_si.b2', 'dom:right_si.tl', 'dom:right_si.a1', 'dom:right_si.a2', 'dom:right_al.b1', 'dom:right_al.b2', 'dom:right_al.tl', 'dom:right_al.a1', 'dom:right_al.a2', 'dom:rest_si.b1', 'dom:rest_si.b2', 'dom:rest_si.tl', 'dom:rest_si.f1', 'dom:rest_si.f2', 'dom:rest_si.f3', 'dom:rest_si.tr', 'dom:rest_si.a1', 'dom:rest_si.a2', 'dom:rest_al.b1', 'dom:rest_al.b2', 'dom:rest_al.tl', 'dom:rest_al.f1', 'dom:rest_al.f2', 'dom:rest_al.f3', 'dom:rest_al.tr', 'dom:rest_al.a1', 'dom:rest_al.a2']}
+physics:
+  - id: es
+    type: electrostatics
+    select: ['dom:st']
+    bcs:
+      - {id: right, type: terminal, label: "Aluminium of the right comb", select: ['bnd:right_al.left.f1', 'bnd:right_al.left.f2', 'bnd:right_al.left.f3', 'bnd:right_al.left.tr', 'bnd:right_al.left.sr', 'bnd:right_al.right.f1', 'bnd:right_al.right.f2', 'bnd:right_al.right.f3', 'bnd:right_al.right.tr', 'bnd:right_al.right.sr', 'bnd:right_al.top.f1', 'bnd:right_al.top.f2', 'bnd:right_al.top.f3', 'bnd:right_al.top.tr', 'bnd:right_al.top.sr', 'bnd:right_si.top.f1', 'bnd:right_si.top.f2', 'bnd:right_si.top.f3', 'bnd:right_si.top.tr', 'bnd:right_si.top.sr', 'bnd:left_al.top.sr', 'bnd:left_si.top.sr', 'bnd:band_al.top.sr', 'bnd:band_si.top.sr', 'bnd:left_al.sr.top', 'bnd:right_al.sr.top', 'bnd:rest_al.sr.top', 'bnd:left_al.tr.top', 'bnd:rest_al.tr.top', 'bnd:right_al.tl.top']}
+      - {id: left, type: ground, label: "Aluminium of the left comb", select: ['bnd:left_al.left.sl', 'bnd:left_al.left.tl', 'bnd:left_al.left.f1', 'bnd:left_al.left.f2', 'bnd:left_al.left.f3', 'bnd:left_al.right.sl', 'bnd:left_al.right.tl', 'bnd:left_al.right.f1', 'bnd:left_al.right.f2', 'bnd:left_al.right.f3', 'bnd:left_al.top.sl', 'bnd:left_al.top.tl', 'bnd:left_al.top.f1', 'bnd:left_al.top.f2', 'bnd:left_al.top.f3', 'bnd:left_si.top.sl', 'bnd:left_si.top.tl', 'bnd:left_si.top.f1', 'bnd:left_si.top.f2', 'bnd:left_si.top.f3', 'bnd:right_al.top.sl', 'bnd:right_si.top.sl', 'bnd:band_al.top.sl', 'bnd:band_si.top.sl', 'bnd:left_al.b2.top', 'bnd:right_al.b2.top', 'bnd:rest_al.b2.top', 'bnd:right_al.sl.top', 'bnd:rest_al.sl.top', 'bnd:left_al.f3.top']}
+      - {id: repeat, type: periodic, label: "The combs repeat", select: ['bnd:cell.left', 'bnd:cell.right', 'bnd:band_si.left', 'bnd:band_si.right', 'bnd:band_al.left', 'bnd:band_al.right']}
+      - {id: comb_l, type: force-calculation, label: "Left comb, silicon and aluminium", select: ['dom:left_al.sl', 'dom:left_al.tl', 'dom:left_al.f1', 'dom:left_al.f2', 'dom:left_al.f3', 'dom:right_al.sl', 'dom:rest_al.sl', 'dom:left_si.sl', 'dom:left_si.tl', 'dom:left_si.f1', 'dom:left_si.f2', 'dom:left_si.f3', 'dom:right_si.sl', 'dom:rest_si.sl']}
+      - {id: comb_r, type: force-calculation, label: "Right comb, silicon and aluminium", select: ['dom:right_al.f1', 'dom:right_al.f2', 'dom:right_al.f3', 'dom:right_al.tr', 'dom:right_al.sr', 'dom:left_al.sr', 'dom:rest_al.sr', 'dom:right_si.f1', 'dom:right_si.f2', 'dom:right_si.f3', 'dom:right_si.tr', 'dom:right_si.sr', 'dom:left_si.sr', 'dom:rest_si.sr']}
+mesh:
+  size: {hmax: 0.6 um, grading: 0.4}
+  refine:
+    - {select: ['dom:left_si', 'dom:left_al', 'dom:right_si', 'dom:right_al'], h: h_f}
+    - {select: ['bnd:left_si.left', 'bnd:left_si.right', 'bnd:left_si.bottom', 'bnd:left_si.top', 'bnd:left_al.left', 'bnd:left_al.right', 'bnd:left_al.top', 'bnd:right_si.left', 'bnd:right_si.right', 'bnd:right_si.bottom', 'bnd:right_si.top', 'bnd:right_al.left', 'bnd:right_al.right', 'bnd:right_al.top'], h: h_e}
+studies:
+  - {id: s, type: stationary, label: "one gap", physics: [es], settings: {solver: auto}}
+  - {id: s_g, type: stationary, label: "one point of the 6 gaps", physics: [es], settings: {solver: auto}}
+  - {id: over_gap, type: parametric, label: "6 gaps", physics: [es], settings: {study: s_g, sweep: [{param: gap, values: [0.05 um, 0.07 um, 0.1 um, 0.15 um, 0.25 um, 0.4 um]}]}}
+views:
+  geometry: {camera: {from: [0.5, 1, 0.35], zoom: 1.4}, base: none, show: ['dom:left_al.sl', 'dom:left_al.tl', 'dom:left_al.f1', 'dom:left_al.f2', 'dom:left_al.f3', 'dom:right_al.sl', 'dom:rest_al.sl', 'dom:left_si.sl', 'dom:left_si.tl', 'dom:left_si.f1', 'dom:left_si.f2', 'dom:left_si.f3', 'dom:right_si.sl', 'dom:rest_si.sl', 'dom:right_al.f1', 'dom:right_al.f2', 'dom:right_al.f3', 'dom:right_al.tr', 'dom:right_al.sr', 'dom:left_al.sr', 'dom:rest_al.sr', 'dom:right_si.f1', 'dom:right_si.f2', 'dom:right_si.f3', 'dom:right_si.tr', 'dom:right_si.sr', 'dom:left_si.sr', 'dom:rest_si.sr'], rest: none}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+    - {id: sol_g, type: solution, data: over_gap}
+    - {id: row, type: array, label: "five fingers of each comb", data: sol, copies: [5]}
+    - {id: section, type: cutline, data: sol, from: ["-0.6*P", "t_Si + t_Al/2", L_f/2], to: ["0.4*P", "t_Si + t_Al/2", L_f/2], n: 400}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: C, type: global, expr: es.C_right_right, unit: fF, label: "capacitance of one pair of fingers"}
+        - {id: Fx_r, type: global, expr: es.F_comb_r_x_right, unit: nN, label: "force across the fingers at 1 V, right comb"}
+        - {id: Fx_l, type: global, expr: es.F_comb_l_x_right, unit: nN, label: "the same, left comb"}
+        - {id: Fz_r, type: global, expr: es.F_comb_r_z_right, unit: nN, label: "force along the fingers at 1 V, right comb"}
+    - id: ev_g
+      data: sol_g
+      items:
+        - {id: F_g, type: global, expr: es.F_comb_l_x_right, unit: nN, label: "force across the fingers at 1 V"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_g, from: ev_g}
+  plots:
+    - id: potential
+      label: "Potential with 1 V on the right comb, cut through the aluminium, five periods"
+      type: plot3d
+      data: row
+      view: {camera: {from: [0.3, 1, 0.25], zoom: 1.3}, axes: false}
+      items:
+        - {id: V_flat, type: slice, expr: es.V, unit: V, normal: y, at: [t_Si + t_Al/2]}
+    - id: potential_across
+      label: "Potential across the fingers, at half their length"
+      type: plot3d
+      data: row
+      view: {camera: {from: [0.2, 0.5, 1], zoom: 1.3}, axes: false}
+      items:
+        - {id: V_across, type: slice, expr: es.V, unit: V, normal: z, at: [L_f/2]}
+    - id: across
+      label: "Potential across the fingers, at half their length in the aluminium"
+      type: plot1d
+      items:
+        - {id: V_line, type: linegraph, data: section, x: x, expr: es.V, unit: V, label: "1 V between the combs"}
+    - id: against_gap
+      label: "Force across the fingers against the small gap, at 1 V"
+      type: plot1d
+      items:
+        - {id: F_curve, type: tablegraph, table: tbl_g}
+provenance:
+  values:
+    params.gap: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.P: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.L_f: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.g_tip: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_Si: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_Al: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.h_f: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_e: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.silicon.ref: {basis: measured, source: "materials/silicon.yaml: eps_r at 300 K (Krupka 2006, Fig. 2)", date: 2026-12-28}
+    materials.metal.override.eps_r: {basis: user, date: 2026-12-28, note: "no effect: all walls of the aluminium are at one voltage, so there is no field inside"}
+    materials.air.override.eps_r: {basis: user, date: 2026-12-28, note: "assumption: air as vacuum"}
+assumptions:
+  - {text: "The silicon is a perfect insulator; the aluminium is a perfect conductor", paths: [materials.silicon, materials.metal]}
+  - {text: "The fingers do not bend: the force is that at the drawn place", paths: [geometry]}
+  - {text: "The combs hang in air, no substrate below; no charge on the outer faces of the air", paths: [geometry]}
+missing: []
