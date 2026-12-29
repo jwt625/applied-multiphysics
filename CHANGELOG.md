@@ -3,12 +3,29 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.23 - 2026-12-28
+
+Nineteen new models: transducers and guides for sound in lithium niobate and silicon, a transducer under water, light and sound in graded media, a quantum particle in a complex potential, and two on heat. New in the program: ports for sound in solids, a free equation in the plane, layer stacks bent to an arc, and notes when a condition leaves out part of a side.
 
 - New model: a hot copper rod with seven aluminium plates in still air, and how much heat it loses against the distance of the plates.
 - New model: one cell of a silicon nanobeam with elliptical holes: its gap for light against the length of the hole, and the vibrations in which all cells move alike.
 - New model: a lithium niobate film on a silicon film between two electrodes, 90 to 105 GHz: the current, and the thickness resonance of the part between the electrodes.
 - New model: thirty aluminium fingers with growing distance on a lithium niobate film: a transducer for a wide band, 3.3 to 5.7 GHz.
+- New model: a sound wave that goes from a lithium niobate strip into a silicon strip through an overlap of 1 um, with the power in each of the eight waves that leave.
+- New model: two lithium niobate blocks of slightly different size, wired side by side to one source.
+- New model: a transducer of six fingers on lithium niobate that feeds waves into a silicon plate, with its conductance from 1.5 to 2.2 GHz.
+- New model: six rubber letters in a glass plate that is warmed by 20 K, and the stress they put into the glass.
+- New model: the levels of a quantum particle in a complex potential, which stay real above a certain power and meet in pairs below it.
+- New model: a light beam meets a black strip, and a bright line runs along the middle of its shadow.
+- New model: a line current in a medium whose refractive index depends on the direction, with waves squeezed on one side and stretched on the other.
+- New model: a sound source in air whose density and speed of sound fall with height, for five strengths of the gradient.
+- New model: a lithium niobate ridge on sapphire that guides five waves of sound, with their speed over the wavelength.
+- New model: one period of a lithium niobate transducer on a silicon plate, with its waves and its admittance.
+- New model: a lithium niobate line beside a shield against sound, with the three waves that cannot leave it.
+- New model: a thin lithium niobate plate with metal strips under water: sound clings to it below 0.55 GHz and leaves as two slanted beams above.
+- New model: a silicon strip that lies on metal fingers over a lithium niobate ridge and hangs free between them, with its vibrations near 1.6 GHz.
+- New model: metal fingers over a lithium niobate ridge on sapphire: the waves that hold to the ridge near 4 GHz, and the voltage they put on the finger.
+- New model: a silicon guide held on one side through five blocks that keep its vibrations near 5 GHz in, with the quality factors.
 - The material settings and the solver notes say which stiffness a solid uses: that of the crystal, with the directions of its axes in the model, or an average from E and nu.
 - The number of cells through a layer can be a parameter or a formula, as long as the result is a whole number.
 - Formulas accept a number with its unit as in "0 um - w/2", without brackets. Units down to atto, such as aC and aF.
@@ -16,29 +33,14 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New: Compute tells when a mirror plane, a metal wall, an open side, a port or a repeating side leaves out a stretch of the same flat outer side, with the name to add.
 - New: Compute tells when a metal wall chosen by a numbered side name closes the way between two regions of the model.
 - Faster: heat flow with a conductivity given as a formula of the temperature.
-- Fixed: in the two models of a silicon carbide microdisk the metal wall below the disk now also covers the foot of the pedestal. No result changes.
 - New: ports for sound in solids, also piezoelectric. The waves of an end face are computed, leave the model without reflection, and one of them can come in: power and phase of every wave that leaves.
-- Corrected: modes of a piezoelectric cell whose potential does not repeat, at a wavevector: the free constant of the potential was counted as a mode, so a list could be called incomplete although it was whole, and the search was repeated for nothing. The potential shown has a mean of zero.
-- New model: a sound wave that goes from a lithium niobate strip into a silicon strip through an overlap of 1 um, with the power in each of the eight waves that leave.
-- New model: two lithium niobate blocks of slightly different size, wired side by side to one source.
 - The bender of lithium niobate on silicon now says that its silicon is a crystal with its cube axes along the beam; the numbers are unchanged.
-- New model: a transducer of six fingers on lithium niobate that feeds waves into a silicon plate, with its conductance from 1.5 to 2.2 GHz.
-- New model: six rubber letters in a glass plate that is warmed by 20 K, and the stress they put into the glass.
-- New model: the levels of a quantum particle in a complex potential, which stay real above a certain power and meet in pairs below it.
 - New physics: a free equation in the plane with complex coefficients, `-div(c grad u) + a u = E d u`, solved for its levels E.
-- New model: a light beam meets a black strip, and a bright line runs along the middle of its shadow.
-- New model: a line current in a medium whose refractive index depends on the direction, with waves squeezed on one side and stretched on the other.
-- New model: a sound source in air whose density and speed of sound fall with height, for five strengths of the gradient.
 - Lines that a plot hides are now also hidden in pictures of mirrored results.
 - A layer stack can be bent to an arc (`bend` of the extrude feature): a strip drawn flat becomes a piece of a ring, with the width drawn along the arc.
-- New model: a lithium niobate ridge on sapphire that guides five waves of sound, with their speed over the wavelength.
-- New model: one period of a lithium niobate transducer on a silicon plate, with its waves and its admittance.
-- New model: a lithium niobate line beside a shield against sound, with the three waves that cannot leave it.
 - Open flat side of a fluid beside a solid: `order: 2` returns less of a wave that arrives at a slant, 3 % of its amplitude instead of 17 % at 45 degrees.
-- New model: a thin lithium niobate plate with metal strips under water: sound clings to it below 0.55 GHz and leaves as two slanted beams above.
-- New model: a silicon strip that lies on metal fingers over a lithium niobate ridge and hangs free between them, with its vibrations near 1.6 GHz.
-- New model: metal fingers over a lithium niobate ridge on sapphire: the waves that hold to the ridge near 4 GHz, and the voltage they put on the finger.
-- New model: a silicon guide held on one side through five blocks that keep its vibrations near 5 GHz in, with the quality factors.
+- Fixed: in the two models of a silicon carbide microdisk the metal wall below the disk now also covers the foot of the pedestal. No result changes.
+- Corrected: modes of a piezoelectric cell whose potential does not repeat, at a wavevector: the free constant of the potential was counted as a mode, so a list could be called incomplete although it was whole, and the search was repeated for nothing. The potential shown has a mean of zero.
 
 ## 0.2.22 - 2026-12-28
 
