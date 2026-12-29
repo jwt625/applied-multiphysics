@@ -23,6 +23,7 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 | Electrostatics, currents | capacitance matrix, conduction, Joule heating |
 | Magnetic fields | planar and axisymmetric conductors and coils; inductance; eddy currents, resistance and inductance against frequency; superconductors by their penetration depth |
 | Moisture | uptake and drying with several materials, steady or in time; swelling into solid mechanics; 2D, axisymmetric, 3D |
+| Circuits | nodes with resistors, inductors, capacitors, sources and uniform lines over frequency |
 | Semiconductor devices | potential, electrons and holes in steady state; current and capacitance against bias; 2D, axisymmetric |
 | Optical waveguides | full-vector modes with loss, bends, leakage and dispersion |
 | Electromagnetic and acoustic waves | driven 2D with ports and absorbing layers, 2D photonic-crystal bands, resonances with quality factor of open 2D structures, closed-cavity resonances (3D and axisymmetric) |
