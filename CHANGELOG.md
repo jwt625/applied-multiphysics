@@ -3,6 +3,10 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New model: a flat metal line drawn as a ladder, two rails and 85 rungs in a snake of six turns: how the current divides between the rails, and the resistance against the width of the lines.
+
 ## 0.2.21 - 2026-12-28
 
 Seventeen new models, most of them for microwaves and millimetre waves: closed cavities, coplanar lines and a filter, a silicon guide between metal guides, probe pads and other small capacitances, combs pulled together by a voltage, and a lithium niobate beam that holds light and vibration. New in the engine: ports for coplanar lines, the force of a static field on a body, permanent magnets, crystals in any direction and repeating sides in electrostatics.
