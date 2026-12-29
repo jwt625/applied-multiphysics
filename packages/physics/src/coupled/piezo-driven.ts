@@ -9,7 +9,7 @@
 // terminal voltages in a dense system of the size of the number of terminals, and the fields are the sum with these
 // voltages. The elements never enter the matrix of the body; the eigen study takes them into its matrix instead, so the
 // two are independent of each other. Without losses the matrix is real (LDL^T), and Y is imaginary exactly.
-// Periodic sides (periodic.ts), absorbing layers (layer.ts) and stresses (stress.ts) are optional. With a wavevector the
+// Periodic sides (periodic.ts), absorbing layers (layer.ts), a damped density (damped.ts; its power counts in P_loss) and stresses (stress.ts) are optional. With a wavevector the
 // matrix is neither symmetric nor Hermitian: complex LU of the periodic 2D waves. A solid without potential is the same
 // problem without dielectric cells. A fluid around the body adds its pressure to the same matrix (fluid.ts).
 
@@ -28,8 +28,9 @@ import { jacobiScale, scaleSym } from './assemble.ts';
 import { EnvelopeLU } from '../wave2d/lu.ts';
 import { addFluid, requireDryLayers, type DrivenFluid } from './fluid.ts';
 import { assembleLayers, LAYER_SLOPE, bodyWeight, layerFlux, layerFrame, layerPatterns, layerSlope, layersBack } from './layer.ts';
-import { assemblePiezo, type PiezoProblem } from './piezo.ts';
+import { assemblePiezo, centrePotential, holdPotentials, type PiezoProblem } from './piezo.ts';
 import { drivenStress } from './stress.ts';
+import { DECAYING_MODES, sectionModes, sectionOf, type Section, type SectionMode, type SolidPort } from './section-modes.ts';
 import { cadd, cmul, parallelY, seriesZ, solveDense, type Cx, type Rlc } from './terminals.ts';
 
 /** Largest residual, relative to the load, that a solve may leave. */
@@ -38,6 +39,8 @@ export const PIEZO_DRIVEN_NORMALIZATION = 'peak amplitudes of the time factor ex
 
 /** Terminal of a driven run. Exactly one of V, Q, I, or none (no source); `phase` (rad): the source is V exp(i phase). 2D: charges, currents and elements per metre. */
 export interface DrivenTerminal { id: string; select: string[]; V?: number; Q?: number; I?: number; phase?: number; series?: Rlc; parallel?: Rlc }
+/** Share of the power of the wave that comes in up to which the sum over all modes may differ from it without a note. */
+const POWER_GAP = 0.01;
 export interface PiezoDrivenProblem extends Omit<PiezoProblem, 'floating' | 'study' | 'strains'> {
   terminals: DrivenTerminal[];
   freqs: number[];
@@ -45,6 +48,7 @@ export interface PiezoDrivenProblem extends Omit<PiezoProblem, 'floating' | 'stu
   length?: number;
   /** also return the complex stress: all components, or those named (sxx, ...) */
   stress?: boolean | string[];
+  ports?: SolidPort[];
   /** fluid that touches the body: pressure, absorbing layers, incident plane wave */
   fluid?: DrivenFluid;
   /** name in messages (default piezo) */
@@ -76,6 +80,72 @@ const PREFIX: Array<[number, string]> = [[1e9, 'GHz'], [1e6, 'MHz'], [1e3, 'kHz'
 /** the first frequencies of a list, in units that read well */
 const places = (at: readonly number[]): string => `${at.slice(0, 5).map((f) => { const [v, u] = PREFIX.find((x) => f >= x[0] * (1 - 1e-9)) ?? PREFIX[3]!; return `${Number((f / v).toPrecision(5))} ${u}`; }).join(', ')}${at.length > 5 ? ` and ${at.length - 5} more frequencies` : ''}`;
 
+/** The end face of a port; refusals. */
+function portSection(p: PiezoDrivenProblem, s: ReturnType<typeof assemblePiezo>, o: SolidPort, who: string): Section {
+  const S = sectionOf(p, s, o.id, o.select, who), m = p.mesh;
+  for (const v of facetNodes(m, S.facets)) if (s.floatOf[v]! >= 0) throw new Error(`${who}: port '${o.id}' touches the terminal '${p.terminals[s.floatOf[v]!]!.id}'; end the electrode before the port (ground may go on through it)`);
+  for (const c of S.cells) {
+    if (p.layers && p.layers.of[c]! >= 0) throw new Error(`${who}: port '${o.id}' lies in an absorbing layer; use one of the two`);
+    const mt = p.mats[p.matOf[c]!]!;
+    if ((mt.eta ?? 0) > 0 || (mt.tanD ?? 0) > 0) throw new Error(`${who}: port '${o.id}' ends a material with losses; the waves of a port are those of a guide without loss. Set the loss there to 0, or use an absorbing layer`);
+  }
+  return S;
+}
+interface Guide { modes: SectionMode[]; travelling: number; proved: boolean; come: { q: CVec2; f: CVec2; amp: Cx } | null }
+interface CVec2 { re: Float64Array; im: Float64Array }
+function portModes(S: Section, o: SolidPort, w: number, len: number, who: string, signal?: AbortSignal): Guide {
+  const r = sectionModes(S, w, o.decaying ?? DECAYING_MODES, signal), c = o.incident;
+  if (!c) return { ...r, come: null };
+  const m = r.modes[c.mode - 1];
+  if (!m?.travelling) throw new Error(`${who}: port '${o.id}': mode ${c.mode} is to come in, but ${r.travelling === 1 ? 'only 1 mode travels' : `only ${r.travelling} modes travel`} at ${places([w / (2 * Math.PI)])}`);
+  const h = Math.sqrt(c.P / len), amp: Cx = [h * Math.cos(c.phase ?? 0), h * Math.sin(c.phase ?? 0)], by = (x: CVec2): CVec2 => ({ re: x.re.map((v, i) => v * amp[0] - x.im[i]! * amp[1]), im: x.im.map((v, i) => v * amp[0] + x.re[i]! * amp[1]) });
+  return { ...r, come: { q: by(m.q0), f: by(m.f0), amp } };
+}
+
+/** Adds the waves of the ports to solutions with free end faces. On each face the load is sum a_n f_n + f_in, and for every mode m
+ *  f_-m^T (u - sum a_n q_n - q_in) = 0 (section-modes.ts). Returns the amplitudes for each solution. */
+function endWaves(S: readonly Section[], G: readonly Guide[], sols: Array<{ x: Float64Array; y: Float64Array }>, loadedAt: number, solve: (re: Float64Array, im: Float64Array) => [Float64Array, Float64Array],
+  b: { row: (i: number, x: Float64Array, y: Float64Array) => Cx; inv: Int32Array; scale: Float64Array; n: number; load: (k: number) => CVec2 | null }): { a: Cx[][]; residual: number } {
+  const nf = b.inv.length, list = G.flatMap((g, k) => g.modes.map((m) => ({ ...FRESH, m, k })));
+  const full = (re: Float64Array, im: Float64Array): { x: Float64Array; y: Float64Array } => { const br = new Float64Array(nf), bi = new Float64Array(nf); for (let j = 0; j < nf; j++) { br[j] = re[b.inv[j]!]! * b.scale[j]!; bi[j] = im[b.inv[j]!]! * b.scale[j]!; } const [u, v] = solve(br, bi), x = new Float64Array(b.n), y = new Float64Array(b.n); for (let j = 0; j < nf; j++) { x[b.inv[j]!] = u[j]! * b.scale[j]!; y[b.inv[j]!] = v[j]! * b.scale[j]!; } return { x, y }; };
+  const add = (re: Float64Array, im: Float64Array, dofs: Int32Array, c: Cx, v: CVec2): void => { for (let i = 0; i < dofs.length; i++) { re[dofs[i]!]! += c[0] * v.re[i]! - c[1] * v.im[i]!; im[dofs[i]!]! += c[0] * v.im[i]! + c[1] * v.re[i]!; } };
+  /** f_-m^T on the values of the body, or on a vector of the face */
+  const test = (m: SectionMode, x: Float64Array, y: Float64Array, dofs?: Int32Array): Cx => { let r = 0, s = 0; for (let i = 0; i < m.f0.re.length; i++) { const j = dofs ? dofs[i]! : i, u = m.f0.re[i]!, v = m.f0.im[i]!; r += u * x[j]! - v * y[j]!; s += u * y[j]! + v * x[j]!; } return [r, s]; };
+  const waves = list.map(({ m, k }) => { const re = new Float64Array(b.n), im = new Float64Array(b.n); add(re, im, S[k]!.dofs, [1, 0], m.f); return full(re, im); });
+  const own = list.map((t) => list.map((o): Cx => (t.k === o.k ? test(t.m, o.m.q.re, o.m.q.im) : [0, 0])));
+  const A = list.map((t, i) => waves.map((v, j): Cx => { const c = test(t.m, v.x, v.y, S[t.k]!.dofs); return [own[i]![j]![0] - c[0], own[i]![j]![1] - c[1]]; }));
+  // rows of the decaying modes and of the travelling ones differ in size
+  const size = A.map((r) => 1 / Math.max(...r.map((v) => Math.hypot(...v))));
+  let residual = 0;
+  const a = sols.map((X, k) => {
+    const come = k === loadedAt, amp = list.map((): Cx => [0, 0]);
+    let last = Infinity;
+    for (let pass = 0; pass < 4; pass++) {
+      const rhs = list.map((t, i): Cx => {
+        let c = test(t.m, X.x, X.y, S[t.k]!.dofs);
+        const g = G[t.k]!.come;
+        if (come && g) { const v = test(t.m, g.q.re, g.q.im); c = [c[0] - v[0], c[1] - v[1]]; }
+        for (let j = 0; j < list.length; j++) { const v = cmul(own[i]![j]!, amp[j]!); c = [c[0] - v[0], c[1] - v[1]]; }
+        return [c[0] * size[i]!, c[1] * size[i]!];
+      });
+      const d = solveDense(A.map((r, i) => r.map((v): Cx => [v[0] * size[i]!, v[1] * size[i]!])), rhs);
+      d.forEach((c, j) => { amp[j] = cadd(amp[j]!, c); const v = waves[j]!; for (let i = 0; i < b.n; i++) { X.x[i]! += c[0] * v.x[i]! - c[1] * v.y[i]!; X.y[i]! += c[0] * v.y[i]! + c[1] * v.x[i]!; } });
+      // near a resonance of the body with free ends large parts cancel: what is left of the load is solved again
+      const f = b.load(k), re = f ? f.re.slice() : new Float64Array(b.n), im = f?.im ? f.im.slice() : new Float64Array(b.n);
+      list.forEach((o, j) => add(re, im, S[o.k]!.dofs, amp[j]!, o.m.f));
+      let top = 0, left = 0;
+      for (let j = 0; j < nf; j++) { const i = b.inv[j]!, r = b.row(i, X.x, X.y); top += (re[i]! ** 2 + im[i]! ** 2) * b.scale[j]! ** 2; re[i]! -= r[0]; im[i]! -= r[1]; left += (re[i]! ** 2 + im[i]! ** 2) * b.scale[j]! ** 2; }
+      const now = Math.sqrt(left / (top || 1));
+      if (pass === 3 || now < 1e-12 || now > 0.3 * last) { residual = Math.max(residual, Math.min(now, last)); break; }
+      last = now;
+      const c = full(re, im);
+      for (let i = 0; i < b.n; i++) { X.x[i]! += c.x[i]!; X.y[i]! += c.y[i]!; }
+    }
+    return amp;
+  });
+  return { ...FRESH, a, residual };
+}
+
 export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution & { detail: Record<string, unknown> }> {
   const timer = new StageTimer(), m = p.mesh, dim = m.dim, nn = nNodes(m), nComp = dim + 1, ts = p.terminals, nt = ts.length, who = p.who ?? 'piezo';
   for (const f of p.freqs) if (!(f > 0)) throw new Error(`${who}: a frequency study needs frequencies above zero; use a stationary study for the static response`);
@@ -83,6 +153,12 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   for (const t of ts) if (t.series && t.V === undefined) throw new Error(`terminal '${t.id}': elements in series lie between a voltage source and the terminal; give V (0 V for a connection to ground)`);
   timer.start('assemble');
   const dry = assemblePiezo({ ...p, floating: ts.map((t) => ({ id: t.id, select: t.select })), study: { kind: 'frequency' } });
+  // the sections of the ports come first: they need the potential without a held node
+  const ports = p.ports ?? [];
+  if (ports.length && (dry.turn || p.fluid || p.damped)) throw new Error(`${who}: ports of a solid are not solved together with ${dry.turn ? 'a wavevector' : p.fluid ? 'a fluid' : 'a damped density'}`);
+  const sections = ports.map((o) => portSection(p, dry, o, who));
+  // a potential without any electrode is free by a constant: with a potential that does not repeat at every wavevector, with ports always
+  const bodies = (p.openPotential && dry.turn) || (ports.length && !nt) ? holdPotentials(p, dry) : null;
   if (p.fluid && p.layers) requireDryLayers(m, p.fluid, p.solid, p.layers);
   const W = p.fluid ? addFluid(m, p.solid, dry, p.fluid) : null, s = W ? W.sys : dry;
   const { map, n, pat, K, KI, M, MI, F, FI, val, valI, elect, turn } = s, fixed = Uint8Array.from(s.fixed);
@@ -102,7 +178,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   // L and U of the whole envelope, two doubles per entry
   if (lu) tellFactor(nf, 32 * lu.envelope + 16 * nf);
   // the solve behind the forces, given displacements and potentials, when there are any
-  const loaded = !!p.fluid?.wave || [F, FI].some((v) => v?.some((x) => x !== 0)) || [val, valI].some((v) => v?.some((x, i) => x !== 0 && fixed[i] === 1));
+  const loaded = !!p.fluid?.wave || ports.some((o) => o.incident) || [F, FI].some((v) => v?.some((x) => x !== 0)) || [val, valI].some((v) => v?.some((x, i) => x !== 0 && fixed[i] === 1));
   const given: Float64Array[] = s.floatDof.map((g) => { const x = new Float64Array(n); x[g] = 1; return x; });
   if (loaded) given.push(val);
 
@@ -111,6 +187,8 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, notes: string[] = [];
   const matrices: Array<{ f: number; Y: Cx[][]; V: Cx[] }> = [];
   let worst = 0, near = 0, soft = 0;
+  const gaps: Array<{ f: number; gap: number }> = [];
+  const few2 = new Set<string>();   // ports whose list of waves is not proved complete
   const grid = freqSteps(steps);
   const back = new Map<string, number[]>(), loose: Array<{ f: number; u: number; P: number; p: number }> = [], few = new Set<string>(), layerIds = [...(L ? L.ids : []), ...(W ? W.ids : [])], body = layerIds.length ? bodyWeight(p, L ?? { of: new Int32Array(p.solid.length).fill(-1) }) : null;   // layers that let power in; that shape the result
   // work arrays of all frequencies: the matrix, the share of the layers in it, the factor
@@ -122,7 +200,8 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
     const f = steps[fi]!, w = 2 * Math.PI * f, w2 = w * w;
     for (let z = 0; z < Ar.length; z++) { Ar[z] = Ks[z]! - w2 * Ms[z]!; if (Ai) Ai[z] = Is ? (Js ? Is[z]! - w2 * Js[z]! : Is[z]!) : 0; }
     // share of the layers in the matrix: each condition and their sum
-    const wave = W?.load(w) ?? null, Fr = wave ? F.map((v, i) => v + wave.re[i]!) : F, Fi = wave ? wave.im : FI;
+    const wave = W?.load(w) ?? null, guides = sections.map((S, k) => portModes(S, ports[k]!, w, p.length ?? 1, who, p.signal)), Fr = wave ? F.map((v, i) => v + wave.re[i]!) : guides.length ? F.slice() : F, Fi = wave ? wave.im : guides.length ? FI?.slice() ?? new Float64Array(n) : FI;
+    guides.forEach((g, k) => { if (g.come) sections[k]!.dofs.forEach((i, j) => { Fr[i]! += g.come!.f.re[j]!; Fi![i]! += g.come!.f.im[j]!; }); });
     const parts = L || W ? timer.time('assemble', () => [...(!L ? [] : assembleLayers(p, turn, on, L, frame!, w).map((l) => { for (let z = 0; z < l.Kr.length; z++) { l.Kr[z] = l.Kr[z]! - w2 * l.Mr[z]!; l.Ki[z] = l.Ki[z]! - w2 * l.Mi[z]!; } return { ...FRESH, on: l.on, re: l.Kr, im: l.Ki }; })), ...(W ? W.parts(w) : [])]) : null;
     if (sum) {
       sum.re.fill(0); sum.im.fill(0);
@@ -148,7 +227,11 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       for (let j = 0; j < nf; j++) { const i = R.inv[j]!, a = row(i, x0, y0); br[j] = ((load ? Fr[i]! : 0) - a[0]) * dsc[j]!; bi[j] = ((load && Fi ? Fi[i]! : 0) - a[1]) * dsc[j]!; }
       const x = Float64Array.from(x0), y = Float64Array.from(y0);
       let res: number, zr: Float64Array, zi: Float64Array | null = null;
-      if (real) { const r = real.solveRefined(R.pat, Ar, br, {}); res = r.relResidual; zr = r.x; for (let j = 0; j < nf; j++) x[R.inv[j]!] = r.x[j]! * dsc[j]!; }
+      if (real) {
+        const r = real.solveRefined(R.pat, Ar, br, {}), c = guides.length && bi.some((v) => v !== 0) ? real.solveRefined(R.pat, Ar, bi, {}) : null;
+        res = Math.max(r.relResidual, c?.relResidual ?? 0); zr = r.x; zi = c ? c.x : null;
+        for (let j = 0; j < nf; j++) { x[R.inv[j]!] = r.x[j]! * dsc[j]!; if (c) y[R.inv[j]!] = c.x[j]! * dsc[j]!; }
+      }
       else { const r = lu ? lu.solveRefined(Ar, Ai!, br, bi) : cplx!.solveRefined(R.pat, Ar, Ai!, br, bi, {}); res = r.relResidual; zr = r.re; zi = r.im; for (let j = 0; j < nf; j++) { x[R.inv[j]!] = r.re[j]! * dsc[j]!; y[R.inv[j]!] = r.im[j]! * dsc[j]!; } }
       // a soft body (a thin fibre at 1 kHz) moves so much under its load that rounding alone leaves more than 1e-8 of the load.
       // Then the error of the displacement itself decides: the answer to what is left of the load, against the displacement
@@ -164,6 +247,13 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       worst = Math.max(worst, res); left = Math.max(left, res);
       return { ...FRESH, x, y };
     });
+    // the ports: every solution so far has free end faces; the modes of the ports are added so that each face carries outgoing waves (and the given one)
+    const out = guides.length ? endWaves(sections, guides, sols, nt, (br, bi) => {
+      const f = br.length, a = new Float64Array(f), b = new Float64Array(f);
+      if (real) { a.set(real.solveRefined(R.pat, Ar, br, {}).x); b.set(real.solveRefined(R.pat, Ar, bi, {}).x); }
+      else { const r = cplx!.solveRefined(R.pat, Ar, Ai!, br, bi, {}); a.set(r.re); b.set(r.im); }
+      return [a, b];
+    }, { row, inv: R.inv, scale: dsc, n, load: (k) => (k === nt ? { re: Fr, im: Fi! } : null) }) : null;
     timer.add('solve', performance.now() - t1);
     tellDirect(grid, fi, left, LIMIT);
     /** size of the power that sources and forces exchange with the body, in or out */
@@ -196,15 +286,38 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
         put(`Yin_${t.id}`, `S${per}`, big(cadd(iw(q), cmul(parallelY(t.parallel ?? {}, w), U[i]!))));
       }
     });
+    if (out) {
+      const unit = dim === 2 && p.length === undefined ? 'W/m' : 'W', tag = multi ? `_${fi}` : '', given = guides.flatMap((g, k) => (g.come ? [k] : []));
+      left = Math.max(left, out.residual); worst = Math.max(worst, out.residual);
+      // amplitude of the modes for the voltages found
+      const amp = out.a[0]!.map((_, i): Cx => { let t: Cx = loaded ? out.a[nt]![i]! : [0, 0]; for (let j = 0; j < nt; j++) t = cadd(t, cmul(V[j]!, out.a[j]![i]!)); return t; });
+      let at = 0, sum = 0;
+      guides.forEach((g, k) => {
+        const id = ports[k]!.id;
+        g.modes.forEach((o, i) => {
+          const a = amp[at++]!;
+          if (!o.travelling) return;
+          const P = (a[0] ** 2 + a[1] ** 2) * len;
+          sum += P;
+          scalars[`P_${id}_${i + 1}${tag}`] = scalar(P, unit); scalars[`beta_${id}_${i + 1}${tag}`] = scalar(o.beta[0], '1/m');
+          if (given.length === 1) { const c = guides[given[0]!]!.come!.amp, h = c[0] ** 2 + c[1] ** 2; put(`S_${id}_${i + 1}`, '1', [(a[0] * c[0] + a[1] * c[1]) / h, (a[1] * c[0] - a[0] * c[1]) / h]); }
+        });
+        scalars[`modes_${id}${tag}`] = scalar(g.travelling, '1');
+        if (!g.proved) few2.add(id);
+      });
+      scalars[`P_ports${tag}`] = scalar(sum, unit);
+      const came = given.reduce((t, k) => t + guides[k]!.come!.amp[0] ** 2 + guides[k]!.come!.amp[1] ** 2, 0) * len;
+      if (came > 0 && !nt && !KI && !L && Math.abs(sum / came - 1) > POWER_GAP) gaps.push({ ...FRESH, f, gap: sum / came - 1 });
+    }
     let power = 0;   // into the body, per metre in 2D
-    if (parts) {
+    if (parts || p.damped) {
       // time-averaged power: into the body, from sources and forces; into each layer; the losses of the materials. x^H A x
       /** 0.5 w Im(x^H A x) over the rows of a pattern; `of`: unknown of a row */
       const at = (P: Csr, re: Float64Array, im: Float64Array, of?: Int32Array): number => { let t = 0; for (let r = 0; r < P.n; r++) { const i = of ? of[r]! : r; let a = 0, b = 0; for (let z = P.rowptr[r]!; z < P.rowptr[r + 1]!; z++) { const c = P.colidx[z]!, j = of ? of[c]! : c, u = re[z]!, v = im[z]!; a += u * x[j]! - v * y[j]!; b += u * y[j]! + v * x[j]!; } t += x[i]! * b - y[i]! * a; } return 0.5 * w * t * len; };
       const pw = (name: string, v: number): void => { scalars[multi ? `${name}_${fi}` : name] = scalar(v, dim === 2 && p.length === undefined ? 'W/m' : 'W'); };
       let into = 0;
       for (let i = 0; i < n; i++) { const r = fixed[i] ? row(i, x, y) : [Fr[i]!, Fi ? Fi[i]! : 0]; into += x[i]! * r[1]! - y[i]! * r[0]!; }
-      const each = parts.map((l) => at(l.on.pat, l.re, l.im, l.on.dof));
+      const each = (parts ?? []).map((l) => at(l.on.pat, l.re, l.im, l.on.dof));
       pw('P_in', 0.5 * w * into * len); pw('P_loss', KI ? at(pat, K.map((v, z) => v - w2 * M[z]!), MI ? KI.map((v, z) => v - w2 * MI[z]!) : KI) + (W ? each[L ? L.ids.length : 0]! : 0) : W ? each[L ? L.ids.length : 0]! : 0);
       if (W) each.splice(L ? L.ids.length : 0, 1);   // the fluid outside the layers: a loss, if anything
       [...layerIds, ...(W ? W.open : [])].forEach((id, i) => pw(`P_${id}`, each[i]!));
@@ -222,8 +335,9 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       un[v] = Math.sqrt(a); umax = Math.max(umax, un[v]!);
       const g = map[nComp * v + dim]!; if (g >= 0) { const [b, c] = node(nComp * v + dim, g); Vr[v] = b; Vi[v] = c; Va[v] = Math.hypot(b, c); }
     }
+    if (bodies) { centrePotential(m, bodies, Vr); centrePotential(m, bodies, Vi); for (let v = 0; v < nn; v++) Va[v] = Math.hypot(Vr[v]!, Vi[v]!); }
     const pr = W ? new Float64Array(nn).fill(NaN) : null, pi = W ? new Float64Array(nn).fill(NaN) : null;
-    if (W) for (let v = 0; v < nn; v++) { const g = W.at[v]!; if (g >= 0) { pr![v] = x[g]!; pi![v] = y[g]!; } }
+    if (W) for (let v = 0; v < nn; v++) { const g = W.at[v]!; if (g >= 0) { const [a, b] = W.turn ? cmul([W.turn.re[v]!, W.turn.im[v]!], [x[g]!, y[g]!]) : [x[g]!, y[g]!]; pr![v] = a; pi![v] = b; } }
     if (layerIds.length) {
       const v0 = Vr.map((v) => v || 0), v1 = Vi.map((v) => v || 0);   // NaN outside the dielectric
       if (L) for (const id of layersBack(layerFlux(p, L, frame!, w, ur, ui, v0, v1), power)) back.set(id, [...(back.get(id) ?? []), f]);
@@ -271,7 +385,9 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
     const u = Math.max(...loose.map((x) => x.u)), P = Math.max(...loose.map((x) => x.P)), pf = Math.max(...loose.map((x) => x.p)), part = (name: string, v: number): string[] => (v > LAYER_SLOPE ? [`the ${name} by ${v < 10 ? `${Number((10 * v).toPrecision(2))} %` : 'more than its own size'}`] : []), many = few.size > 1;
     notes.push(`${who}: the absorbing layer${many ? 's' : ''} ${[...few].map((id) => `'${id}'`).join(', ')} may not stand for an open body at ${places(loose.map((x) => x.f))}: layers 10 % stronger would change ${[...part('displacement in the body', u), ...part('power taken in', P), ...part('pressure in the fluid', pf)].join(' and ')}. A slow wave that comes back from the outer end, a wave with its energy against its phase, or the static field of electrodes near a layer does this. Compare with thicker layers farther away`);
   }
-  if (!KI && !layerIds.length && !W?.open.length) notes.push(`${who}: no losses are given, so the response has no bound on a resonance; state loss_factor${p.dielectric.some((c) => c === 1) ? ' or tan_delta' : ''} of a material for finite peaks`);
+  if (gaps.length) notes.push(`${who}: the power that leaves through the ports differs from the power that comes in by up to ${Number((100 * Math.max(...gaps.map((x) => Math.abs(x.gap)))).toPrecision(2))} % at ${places(gaps.map((x) => x.f))}, though nothing is lost in the body: the mesh is too coarse at a port, or a port stands too close to a step`);
+  if (few2.size) notes.push(`${who}: the list of travelling waves of port ${[...few2].map((id) => `'${id}'`).join(', ')} could not be proved complete: a wave without a place there comes back from the face. The powers that leave then do not add up to those that come in`);
+  if (!KI && !layerIds.length && !W?.open.length && !ports.length) notes.push(`${who}: no losses are given, so the response has no bound on a resonance; state loss_factor${p.dielectric.some((c) => c === 1) ? ' or tan_delta' : ''} of a material for finite peaks`);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'piezoelectric-driven', model: p.model, freqs: p.freqs, mesh: m.hash } }),
     fields, steps: grid, scalars,

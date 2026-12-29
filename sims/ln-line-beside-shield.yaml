@@ -1,0 +1,138 @@
+# One period of a lithium niobate line that hangs beside three rows of the shield of ln-shield-cell-2d, at half the way to the edge of the zone; motion and electric field solved together.
+# Mesh error: with elements of 0.05 um at the links and 0.12 um in the film the three waves of the line are 0.5 to 0.6 % lower. A similar cell with lithium niobate constants close to these, with links down to
+# 0.027 um and three layers over the film, gives limits about 1.0 to 1.6 % below a mesh like this one. Air of 0.4 instead of 0.25 um moves them by 0.05 to 0.13 %.
+# Four instead of two rows of the shield move them by less than 0.07 % (that similar cell). Runs of 2026-12-28.
+schema: amp-spec/0
+id: ln-line-beside-shield
+title: Lithium niobate line beside a shield against sound
+description: "A narrow lithium niobate line, 0.2 um wide, that a thin link per period holds to a shield: rows of blocks on 50 nm links. Between 1.68 and 2.31 GHz no wave travels through an endless shield, so waves of the line in this range cannot leave through the links. Three exist at the wavevector solved here, near 1.75, 1.82 and 2.10 GHz: one moves along the line, one up and down, one across it. The table shows 85 to 88 percent of their energy of motion in the line and its links and less than 0.1 percent in the third row of blocks. The first wave of the list belongs to the shield; the last one sits at its free outer end."
+params:
+  a: {value: 0.95, unit: um, description: period of the shield}
+  w_line: {value: 0.2, unit: um, description: width of the line at the upper face}
+  y_line: {value: 0.725, unit: um, description: distance of the line from the middle of the first blocks}
+  w_block: {value: 0.65, unit: um, description: width of the blocks at the upper face}
+  w_link: {value: 0.05, unit: um, description: width of the links at the upper face}
+  t_LN: {value: 0.3, unit: um, description: film thickness}
+  tilt: {value: 15, unit: deg, description: angle of the etched walls from the vertical}
+  t_air: {value: 0.25, unit: um, description: 'air above, below and beside the film'}
+  k: {value: 0.5, unit: '1', description: wavevector along the line over pi/a}
+  rho_LN: {value: 4628, unit: kg/m^3, description: 'density of lithium niobate, only for the share of energy'}
+  m_all: {value: 1, unit: kg*m^2, description: 'density times square of the motion, summed over the cell: the solver scales every shape to this'}
+  h: {value: 0.5, unit: um, description: largest mesh element in the air}
+  h_film: {value: 0.21, unit: um, description: mesh element in the film}
+  h_link: {value: 0.08, unit: um, description: mesh element at the links}
+geometry:
+  dim: 3
+  features:
+    - {id: cell, type: rect, settings: {size: [a, 3*a + y_line - a/2 + t_air], center: [0 um, (3*a - a/2 - y_line - t_air)/2]}}
+    - {id: line, type: rect, settings: {size: [a, w_line], center: [0 um, -y_line]}}
+    - {id: b0, type: rect, settings: {size: [w_block, w_block], center: [0 um, 0 um]}}
+    - {id: k0, type: rect, settings: {size: [a, w_link], center: [0 um, 0 um]}}
+    - {id: b1, type: rect, settings: {size: [w_block, w_block], center: [0 um, a]}}
+    - {id: k1, type: rect, settings: {size: [a, w_link], center: [0 um, a]}}
+    - {id: b2, type: rect, settings: {size: [w_block, w_block], center: [0 um, 2*a]}}
+    - {id: k2, type: rect, settings: {size: [a, w_link], center: [0 um, 2*a]}}
+    - {id: spine, type: rect, settings: {size: [w_link, 3*a - a/2 + y_line], center: [0 um, (3*a - a/2 - y_line)/2]}}
+    - {id: film, type: union, settings: {inputs: [line, b0, k0, b1, k1, b2, k2, spine]}}
+    - {id: gap, type: difference, settings: {base: cell, tools: [film], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -t_LN/2 - t_air
+        layers:
+          - {id: below, thickness: t_air, sketch: [cell], nz: 1}
+          - {id: ln, thickness: t_LN, sketch: [film, gap], nz: 2, slopes: [{of: film, angle: tilt, walls: ['bnd:line.top', 'bnd:line.bottom', 'bnd:b0.left', 'bnd:b0.right', 'bnd:b0.top', 'bnd:b0.bottom', 'bnd:b1.left', 'bnd:b1.right', 'bnd:b1.top', 'bnd:b1.bottom', 'bnd:b2.left', 'bnd:b2.right', 'bnd:b2.top', 'bnd:b2.bottom', 'bnd:k0.top', 'bnd:k0.bottom', 'bnd:k1.top', 'bnd:k1.bottom', 'bnd:k2.top', 'bnd:k2.bottom', 'bnd:spine.left', 'bnd:spine.right']}]}
+          - {id: above, thickness: t_air, sketch: [cell], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:film']}
+  - {id: air, override: {eps_r: 1}, select: ['dom:gap', 'dom:cell']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:film']
+    settings: {model: 3d}
+    bcs:
+      - {id: ends, type: periodic, select: ['bnd:cell.left', 'bnd:cell.right', 'bnd:line.left', 'bnd:line.right', 'bnd:k0.left', 'bnd:k0.right', 'bnd:k1.left', 'bnd:k1.right', 'bnd:k2.left', 'bnd:k2.right'], settings: {k: k/2}}
+  - {id: es, type: electrostatics, select: ['dom:film', 'dom:gap', 'dom:cell']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, -90 deg, -90 deg]}}
+mesh:
+  size: {hmax: h, grading: 0.95}
+  refine:
+    - {select: ['dom:film'], h: h_film}
+    - {select: ['bnd:k0.top', 'bnd:k0.bottom', 'bnd:k1.top', 'bnd:k1.bottom', 'bnd:k2.top', 'bnd:k2.bottom', 'bnd:spine.left', 'bnd:spine.right'], h: h_link}
+studies:
+  - {id: modes, type: eigen, physics: [solid, es], settings: {nModes: 5, shift: 2.1 GHz}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+    - {id: cells, type: array, label: four periods along the line, data: sol, copies: [4]}
+  evaluations:
+    - id: ev
+      data: sol
+      steps: all
+      items:
+        - {id: share, type: integral, expr: 'rho_LN*solid.normu^2*if(y < -a/2, 1, 0)/m_all', over: ['dom:film'], unit: '1', label: 'share of the energy of motion in the line and its links'}
+        - {id: last, type: integral, expr: 'rho_LN*solid.normu^2*if(y > 1.5*a, 1, 0)/m_all', over: ['dom:film'], unit: '1', label: 'share in the last row of blocks'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: side
+      type: plot3d
+      label: Wave of the line that moves across it
+      data: cells
+      steps: 3
+      view: {hide: ['dom:cell', 'dom:gap'], camera: {from: [0.9, -0.8, 1.1]}}
+      items:
+        - {id: side_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: side_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: up
+      type: plot3d
+      label: Wave of the line that moves up and down
+      data: cells
+      steps: 2
+      view: {hide: ['dom:cell', 'dom:gap'], camera: {from: [0.9, -0.8, 1.1]}}
+      items:
+        - {id: up_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: up_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: along
+      type: plot3d
+      label: Wave of the line that moves along it
+      data: cells
+      steps: 1
+      view: {hide: ['dom:cell', 'dom:gap'], camera: {from: [0.9, -0.8, 1.1]}}
+      items:
+        - {id: along_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: along_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: outer
+      type: plot3d
+      label: Wave at the outer end of the shield
+      data: cells
+      steps: 4
+      view: {hide: ['dom:cell', 'dom:gap'], camera: {from: [0.9, -0.8, 1.1]}}
+      items:
+        - {id: outer_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: outer_d, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.w_line: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.y_line: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.w_block: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.w_link: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.t_LN: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.tilt: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.t_air: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.k: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.rho_LN: {basis: user, date: '2026-12-28', note: 'same value as in materials/linbo3-congruent.yaml'}
+    params.m_all: {basis: user, date: '2026-12-28', note: 'scale of the shapes in this solver'}
+    params.h: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
+    params.h_film: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
+    params.h_link: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
+    couplings.pz.settings.euler: {basis: user, date: '2026-12-28', note: 'crystal x normal to the film, y along the line, z across it'}
+    materials.air.override.eps_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum (materials/air.yaml eps_r is N/A)'}
+    materials.LN.ref: {basis: measured, source: 'materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)', date: '2026-12-28'}
+assumptions:
+  - {text: "Endless line; no loss; the air carries the electric field and no sound", paths: [physics.solid]}
+  - {text: "The outer end of the shield is free, so it has waves of its own", paths: [geometry]}
+  - {text: "The outer faces of the air box carry no charge", paths: [physics.es]}

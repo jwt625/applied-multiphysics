@@ -35,6 +35,8 @@ import { addBranches, type Branch } from './terminals.ts';
 import { isTurned, repeating, requireEven, tiesOf, type HalfTurn, type Ties } from './periodic.ts';
 import { underHalfTurn } from './tensors.ts';
 import type { AbsorbingLayers } from './layer.ts';
+import type { DrivenFluid } from './fluid.ts';
+import { assembleDamped, type DampedDensity, type DampedPart } from './damped.ts';
 import { solvePiezoWaves } from './piezo-modes.ts';
 import type { SolidPeriodic } from '../elastic/bloch.ts';
 import { addTension, type SurfaceTension } from './tension.ts';
@@ -79,6 +81,12 @@ export interface PiezoProblem {
   tension?: readonly SurfaceTension[];
   /** absorbing cells (layer.ts); they are left out of the matrices of assemblePiezo */
   layers?: AbsorbingLayers;
+  /** density with a damped part (damped.ts): eigen and frequency studies */
+  damped?: DampedDensity;
+  /** fluid that touches the body (fluid.ts): eigen studies with a complex pencil */
+  fluid?: DrivenFluid;
+  /** name in messages (default piezo) */
+  who?: string;
   study: { kind: 'eigen'; nModes: number; shiftHz?: number | null } | { kind: 'stationary' } | { kind: 'frequency' };
   /** the caller fixes a potential that no electrode holds */
   freePotential?: boolean;
@@ -104,6 +112,8 @@ export interface PiezoSystem {
   /** electrodes of given voltage: unknowns, and for each the node of the electrode that gave it */
   elect: Array<{ id: string; dofs: number[]; nodes: number[] }>;
   sc: { fixed: Uint8Array; value: Float64Array };
+  /** eigen studies: share of a damped density in the mass, not in M and MI (a frequency study has it there) */
+  damp: DampedPart | null;
 }
 
 export function assemblePiezo(p: PiezoProblem): PiezoSystem {
@@ -331,7 +341,15 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
     for (let v = 0; v < nn; v++) { const g = map[nComp * v + dim]!; if (g >= 0 && fixed[g]) held[v] = 1; }
     requireHeld(m, p.dielectric, held, (place) => `piezo: nothing fixes the potential${place}: no ground or potential touches it. A terminal carries no charge from outside and does not fix it`, p.floating.map((_, j) => { const at: number[] = []; for (let v = 0; v < nn; v++) if (floatOf[v] === j) at.push(v); return at; }));
   }
-  return { map, n, pat, K, M, KI, MI, F, FI, fixed, val, valI, floatOf, floatDof, elect, sc, ties, turn };
+  if (p.damped && p.study.kind === 'stationary') throw new Error('piezo: a damped density belongs to eigen and frequency studies');
+  if (p.damped && half) throw new Error('piezo: half a body (periodic condition with m) is not solved with a damped density');
+  let damp = p.damped ? assembleDamped(p, p.damped, map, pat, turn) : null, Kl = KI, Ml = MI;
+  if (damp && !eigen) {
+    Kl ??= new Float64Array(pat.nnz); Ml ??= new Float64Array(pat.nnz);
+    for (let q = 0; q < pat.nnz; q++) { M[q]! += damp.re[q]!; Ml[q]! += damp.im[q]!; }
+    damp = null;
+  }
+  return { map, n, pat, K, M, KI: Kl, MI: Ml, F, FI, fixed, val, valI, floatOf, floatDof, elect, sc, ties, turn, damp };
 }
 
 /** Sign of the potential at the image of a point: that of the mode, times that which the piezoelectric tensor takes under the turn. */
@@ -389,10 +407,11 @@ export class ElementTurn {
 /** Cells of a dielectric whose potential is free by a constant, and the sign that the constant has in each of them. */
 export interface FreeBody { cells: number[]; sign: Int8Array }
 
-/** Holds the potential of one node in every connected dielectric that no electrode touches. No charge flows there, so no
+/** Holds the potential of one node in every connected dielectric that no electrode touches. Without that a constant
+ *  potential solves the equations at every frequency: the matrix is singular, and its count of modes hangs on rounding. No charge flows there, so no
  *  mode changes. In half a body the cut may tie a potential to its negative: pieces tied that way are free by +c and -c, and
  *  a body tied to itself that way has no free constant and is not held. Returns the bodies held, null: none. */
-export function holdPotentials(p: PiezoProblem, s: PiezoSystem): FreeBody[] | null {
+export function holdPotentials(p: Pick<PiezoProblem, 'mesh' | 'dielectric'>, s: PiezoSystem): FreeBody[] | null {
   const m = p.mesh, k = NPC[m.cells.type], nComp = m.dim + 1, up = Int32Array.from({ length: s.n }, (_, i) => i), sg = new Int8Array(s.n).fill(1), t = s.ties?.half ? s.turn!.re : null;
   // sg: sign of a constant against the one above it in the tree; after `find` that is the root
   const find = (i: number): number => { if (up[i] === i) return i; const path: number[] = []; let r = i; while (up[r] !== r) { path.push(r); r = up[r]!; } let c = 1; for (const v of path.reverse()) { c *= sg[v]!; sg[v] = c; up[v] = r; } return r; };
@@ -410,7 +429,7 @@ export function holdPotentials(p: PiezoProblem, s: PiezoSystem): FreeBody[] | nu
 }
 
 /** Shifts a potential so that its mean over the volume of every body is zero. */
-function centrePotential(m: Mesh, bodies: readonly FreeBody[], V: Float64Array): void {
+export function centrePotential(m: Mesh, bodies: readonly FreeBody[], V: Float64Array): void {
   const k = NPC[m.cells.type], r = defaultRule(m.cells.type, cellOrder(m)), t = shapeTable(m.cells.type, r), X = new Float64Array(k * m.dim), G = new Float64Array(k * m.dim);
   for (const { cells, sign } of bodies) {
     let vol = 0, sum = 0;
@@ -422,7 +441,7 @@ function centrePotential(m: Mesh, bodies: readonly FreeBody[], V: Float64Array):
 
 export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: Record<string, unknown> }> {
   if (p.study.kind === 'frequency') throw new Error('piezo: a frequency study is solved by solvePiezoDriven');
-  if (p.study.kind === 'eigen' && (p.layers || isTurned(p.periodic))) return solvePiezoWaves(p);
+  if (p.study.kind === 'eigen' && (p.layers || p.damped || p.fluid || isTurned(p.periodic))) return solvePiezoWaves(p);
   if (p.layers) throw new Error('piezo: an absorbing layer belongs to eigen and frequency studies');
   if (p.study.kind === 'stationary' && p.floating.some((f) => f.branches?.length)) throw new Error('piezo: lumped elements belong to eigen and frequency studies');
   const timer = new StageTimer();

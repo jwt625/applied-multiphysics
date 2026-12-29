@@ -35,7 +35,7 @@ export function solidBcsOf(spec: Spec, physicsId: string, mesh: Mesh): SolidBc[]
       case 'fixed': out.push({ type: 'fixed', select: b.select, id: b.id }); break;
       case 'roller': out.push({ type: 'roller', select: b.select, id: b.id, ...(s.normal !== undefined ? { normal: qVec(spec, s.normal, `${b.id}.normal`) } : {}) }); break;
       case 'displacement': for (const { name: k, component: c } of displacementComponents(s, b.id, mesh.dim, !!mesh.axisym)) { const f = compileField(spec, s[k], sp, `${b.id}.${k}`, 'space'); out.push({ type: 'displacement', select: b.select, id: b.id, component: c, value: typeof f === 'number' ? f : (x) => f(x, 0) }); } break;
-      case 'free': case 'periodic': case 'pml': break;   // read by the piezoelectric run; the other coupled runs refuse them before
+      case 'free': case 'periodic': case 'pml': case 'damped-density': case 'port': break;   // read by the piezoelectric run; the other coupled runs refuse them before
       case 'pressure': { const pf = compileField(spec, s.p, sp, `${b.id}.p`, 'space'); out.push({ type: 'pressure', select: b.select, id: b.id, p: typeof pf === 'number' ? pf : (x) => pf(x, 0) }); break; }
       case 'boundary-load': {
         const comps = tractionComponents(s.traction, b.id, mesh.dim, !!mesh.axisym);

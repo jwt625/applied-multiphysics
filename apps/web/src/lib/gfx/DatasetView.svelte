@@ -15,7 +15,7 @@
 	import { token } from '../ui/palette';
 	import Canvas2D from './Canvas2D.svelte';
 	import type { ColormapName } from './colormaps';
-	import { bentScale, move4, pictureAsk, pictureOf, regionShare, sliceOf, topOf, valueAt, withSlices, type Picture } from './dataset-picture';
+	import { bentScale, linesWithout, move4, pictureAsk, pictureOf, regionShare, sliceOf, topOf, valueAt, withSlices, type Picture } from './dataset-picture';
 	import type { Drawable } from './viewer3d';
 	import type { Layer2D, ScaleMode, Strokes2D } from './renderer2d';
 	import { fmt, niceTicks } from './ticks';
@@ -24,7 +24,7 @@
 	type Map = { range: { min: number; max: number }; cm: ColormapName; scale: ScaleMode; both: boolean; logOk: boolean };
 	type Bar = { min: number; max: number; label: string; unit: string; cm: ColormapName; scale: ScaleMode; note: string; levels: number[] };
 	let { s, data, g, base, step, eigen, normed, phase, live, span, fixed, mapping, rule, reverse, wire, domains, colors, lu, axes, topH, fitKey, clipOf, open, parallel, deformOn, deformUser, Canvas3D, onframe,
-		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false), stillPhase = $bindable(null), solid = $bindable(null), near = null, padTop = 0, bodies = null, triad = true }: {
+		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false), stillPhase = $bindable(null), solid = $bindable(null), near = null, padTop = 0, bodies = null, off = null, triad = true }: {
 		s: Session; /** the model that has the dataset and the plot */ data: unknown; g: PlotGroup; /** the item that sets the colours */ base: PlotItem; step: number | 'last' | undefined; eigen: boolean; /** a mode, drawn with the largest value of the solved part at 1 */ normed: boolean;
 		/** the instant of a running period, else null */
 		phase: number; live: boolean;
@@ -33,7 +33,7 @@
 		mapping: (lo: number, hi: number) => Map; rule: RangeRule; reverse: boolean; wire: boolean; domains: Array<{ id: string }>; colors: string[]; lu: { unit: string; f: number }; axes: 'axes' | 'scale' | 'none';
 		topH: number; padTop?: number; fitKey: number; clipOf: (half: readonly number[]) => { n: [number, number, number]; d: number } | null; /** a full turn is drawn without its last quarter */ open: boolean; parallel: boolean;
 		deformOn: boolean; deformUser: number | null; Canvas3D: typeof import('./Canvas3D.svelte').default | null; onframe: (ms: number) => void;
-		/** 1 per domain that is drawn; null: all, undefined: not known yet */ bodies?: Uint8Array | null | undefined; triad?: boolean; /** middle and half size of the body on the screen, of plot `id` */ solid?: { id: string; c0: readonly number[]; half: readonly number[] } | null;
+		/** 1 per domain that is drawn; null: all, undefined: not known yet */ bodies?: Uint8Array | null | undefined; /** boundaries whose lines the view of the plot hides (flat pictures) */ off?: ReadonlySet<number> | null; triad?: boolean; /** middle and half size of the body on the screen, of plot `id` */ solid?: { id: string; c0: readonly number[]; half: readonly number[] } | null;
 		cb?: Bar | null; map?: Map | null; unit?: string; nat?: { lo: number; hi: number } | null; moves?: boolean;
 		/** the step whose picture is on the screen ('' = none yet) */
 		ready?: string; info?: string[]; errs?: string[]; probe?: { x: number; y: number; v: number | null; dom: string } | null; autoScale?: number; hasDisp?: boolean;
@@ -160,8 +160,8 @@
 	const strokes = $derived.by((): Strokes2D[] | null => {
 		const f = p?.flat, u = p && p.disp && scale ? move4(p) : null;
 		if (!f || !u) return null;
-		const ok: number[] = [];
-		for (let i = 0; i < f.ends.length; i += 2) if (f.ends[i]! >= 0 && f.ends[i + 1]! >= 0) ok.push(f.ends[i]!, f.ends[i + 1]!);
+		const ok: number[] = [], ends = linesWithout(f.ends, 2, f.of, off);
+		for (let i = 0; i < ends.length; i += 2) if (ends[i]! >= 0 && ends[i + 1]! >= 0) ok.push(ends[i]!, ends[i + 1]!);
 		return [{ kind: 'lines', seg: Float32Array.from({ length: 2 * ok.length }, (_, i) => f.d.pos[2 * ok[i >> 1]! + (i % 2)]!), u: Float32Array.from({ length: 4 * ok.length }, (_, i) => u[4 * ok[i >> 2]! + (i % 4)]!), c0: f.d.c0, copies: null, s: scale, cs: csd, color: token('--draw'), alpha: 0.85, width: 1 }];
 	});
 	const box2 = $derived.by((): [number, number, number, number] | null => {
@@ -220,7 +220,7 @@
 </script>
 
 {#if p?.flat}
-	<Canvas2D {layers} {strokes} lines={strokes ? null : p.flat.lines} bbox={box2} frameKey={`${p.id}:${p.flat.box.map((x) => x.toPrecision(5)).join()}:${scale > 0}`} toolbar={topH} {fitKey} onhover={hover} {onframe} {axes} axesBox={box2} axisNames={p.flat.axes} {lu} />
+	<Canvas2D {layers} {strokes} lines={strokes ? null : linesWithout(p.flat.lines, 4, p.flat.of, off)} bbox={box2} frameKey={`${p.id}:${p.flat.box.map((x) => x.toPrecision(5)).join()}:${scale > 0}`} toolbar={topH} {fitKey} onhover={hover} {onframe} {axes} axesBox={box2} axisNames={p.flat.axes} {lu} />
 {:else if three && p?.body && Canvas3D && mp}
 	<Canvas3D toolbar={topH} {padTop} surface={three.surface} edges={three.edges} edgeDisp={three.ed} {cuts} showSurface={!bare || !!clipOf(p.body.half)} {repeat} instant={repeat && as ? { mode: as.mode, cs: as.cs, csd } : null} colormap={mp.cm} {reverse} origin={p.body.c0} range={mp.range} logScale={mp.scale === 'log'} deform={scale} clip={clipOf(p.body.half)} {parallel} {triad} half={frame ?? p.body.half} {fitKey} {onframe} />
 {:else if !err}

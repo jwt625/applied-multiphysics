@@ -51,14 +51,17 @@ const safeId = (dim: string) => (dim === '*' ? 'any' : dim.replace(/\^/g, '').re
 const qCache = new Map<string, z.ZodType<QuantityInput>>();
 
 /** Bounds on the SI value of a quantity (audit S4). Only physical bounds: sizes > 0, absolute temperature >= 0, ... */
-export interface Bounds { gt?: number; ge?: number; lt?: number; le?: number }
+export interface Bounds { gt?: number; ge?: number; lt?: number; le?: number; /** a whole number */ whole?: boolean }
 
 function isDimless(dim: DimSpec): boolean {
   return dim === '*' || units.dimEq(units.parseUnit(dim).dim, units.dimless);
 }
 
-const boundsKey = (b?: Bounds) => (b ? (['gt', 'ge', 'lt', 'le'] as const).filter((k) => b[k] !== undefined).map((k) => `${k}${b[k]}`).join('_') : '');
+const boundsKey = (b?: Bounds) => (b ? (['gt', 'ge', 'lt', 'le'] as const).filter((k) => b[k] !== undefined).map((k) => `${k}${b[k]}`).concat(b.whole ? ['whole'] : []).join('_') : '');
 const idNum = (k: string) => k.replace(/-/g, 'm').replace(/\./g, 'p');
+
+/** A result within round-off of a whole number is that number: 0.3[um]/0.1[um] gives 2.9999999999999996. */
+export const asWhole = (v: number): number => (Math.abs(v - Math.round(v)) <= 1e-9 * Math.max(1, Math.abs(v)) ? Math.round(v) : v);
 
 /** Message when an SI value is not finite or violates bounds; null when fine. */
 export function boundsMessage(si: number, dim: DimSpec, b?: Bounds): string | null {
@@ -66,6 +69,7 @@ export function boundsMessage(si: number, dim: DimSpec, b?: Bounds): string | nu
   if (!b) return null;
   const u = dim === '*' ? '' : ` ${units.formatUnit(units.parseUnit(dim).dim)}`;
   const shown = `${si}${u}`;
+  if (b.whole && !Number.isInteger(asWhole(si))) return `must be a whole number (got ${shown})`;
   if (b.gt !== undefined && !(si > b.gt)) return `must be > ${b.gt}${u} (got ${shown})`;
   if (b.ge !== undefined && !(si >= b.ge)) return `must be >= ${b.ge}${u} (got ${shown})`;
   if (b.lt !== undefined && !(si < b.lt)) return `must be < ${b.lt}${u} (got ${shown})`;
@@ -74,6 +78,7 @@ export function boundsMessage(si: number, dim: DimSpec, b?: Bounds): string | nu
 }
 
 const boundsMeta = (b?: Bounds) => (b ? {
+  ...(b.whole ? { 'x-amp-whole': true } : {}),
   ...(b.gt !== undefined ? { 'x-amp-exclusive-min': b.gt } : {}), ...(b.ge !== undefined ? { 'x-amp-min': b.ge } : {}),
   ...(b.lt !== undefined ? { 'x-amp-exclusive-max': b.lt } : {}), ...(b.le !== undefined ? { 'x-amp-max': b.le } : {}),
 } : {});

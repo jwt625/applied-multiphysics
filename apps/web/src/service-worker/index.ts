@@ -62,7 +62,8 @@ async function respond(e: FetchEvent, url: URL): Promise<Response> {
 		}
 	}
 	const res = await fetch(e.request);
-	if (res.ok && cache && (hashed(url.pathname) || preview(url.pathname))) e.waitUntil(cache.put(key, res.clone()).catch(() => {}));
+	// a host may answer with a page where a script is gone: that is not the script
+	if (res.ok && !res.headers.get('content-type')?.startsWith('text/html') && cache && (hashed(url.pathname) || preview(url.pathname))) e.waitUntil(cache.put(key, res.clone()).catch(() => {}));
 	return res;
 }
 

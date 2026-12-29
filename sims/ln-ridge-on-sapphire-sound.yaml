@@ -1,0 +1,167 @@
+# A thin slice of a long lithium niobate ridge on sapphire, repeated along the ridge with the phase of a wave of 0.6 um; stiffness, electric field and their coupling solved together.
+# Mesh error: against elements of 0.07 um in the ridge and 0.16 um elsewhere the five guided waves are 0.14 to 0.22 % higher here.
+# Size of the drawn body: a half width of 4 instead of 3 um moves the guided waves by less than 0.004 %, a depth of 3 instead of 2 um by 0.03 to 0.05 %; the waves of the film beside the ridge move by 0.1 to 0.2 %. Runs of 2026-12-28.
+schema: amp-spec/0
+id: ln-ridge-on-sapphire-sound
+title: Lithium niobate ridge on sapphire that guides sound
+description: "A lithium niobate ridge, 0.95 um wide and 0.3 um high, on a thin film of the same crystal on sapphire. Sound is slower in lithium niobate than in sapphire, so the ridge guides it: at a wavelength of 0.6 um five waves between 6.4 and 7.2 GHz keep 87 to 92 percent of their energy of motion in the ridge. Two of them move mainly up and down, two mainly across the ridge; from 7.5 GHz on the waves belong to the film beside it. The crystal couples motion to an electric field, so a guided wave carries a potential that metal fingers could pick up. The table gives the speed of the first six waves for wavelengths from 0.5 to 1.3 um."
+params:
+  lam: {value: 0.6, unit: um, description: wavelength along the ridge}
+  w_top: {value: 0.95, unit: um, description: width of the ridge at its top}
+  t_ridge: {value: 0.3, unit: um, description: height of the ridge above the film}
+  t_film: {value: 0.2, unit: um, description: film left beside the ridge}
+  tilt: {value: 11, unit: deg, description: angle of the side walls from the vertical}
+  y_side: {value: 3, unit: um, description: 'half width of the drawn body; its sides are held'}
+  depth: {value: 2, unit: um, description: 'drawn depth of the sapphire, held below'}
+  t_air: {value: 1, unit: um, description: air above the film}
+  l: {value: lam/8, description: length of the solved slice}
+  v_s: {value: 3600, unit: m/s, description: 'speed below that of all waves, from which the search starts'}
+  rho_LN: {value: 4628, unit: kg/m^3, description: 'density of lithium niobate, only for the share of energy'}
+  m_all: {value: 1, unit: kg*m^2, description: 'density times square of the motion, summed over the slice: the solver scales every shape to this'}
+  h_ridge: {value: 0.1, unit: um, description: mesh element in the ridge}
+  h: {value: 0.2, unit: um, description: largest mesh element}
+geometry:
+  dim: 3
+  features:
+    - {id: base, type: rect, settings: {size: [l, 2*y_side], center: [0 um, 0 um]}}
+    - {id: ridge, type: rect, settings: {size: [l, w_top], center: [0 um, 0 um]}}
+    - {id: beside, type: difference, settings: {base: base, tools: [ridge], keepTools: true}}
+    - {id: cell, type: rect, settings: {size: [l, 2*y_side], center: [0 um, 0 um]}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -depth
+        layers:
+          - {id: sub_3, thickness: 0.6*depth, sketch: [cell], nz: 1}
+          - {id: sub_2, thickness: 0.28*depth, sketch: [cell], nz: 1}
+          - {id: sub_1, thickness: 0.12*depth, sketch: [cell], nz: 1}
+          - {id: film, thickness: t_film, sketch: [cell], nz: 2}
+          - {id: rise, thickness: t_ridge, sketch: [ridge, beside], nz: 3, slopes: [{of: ridge, angle: tilt, walls: ['bnd:ridge.top', 'bnd:ridge.bottom']}]}
+          - {id: air_1, thickness: 0.3*t_air, sketch: [cell], nz: 1}
+          - {id: air_2, thickness: 0.7*t_air, sketch: [cell], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:ridge', 'dom:cell.film']}
+  - {id: Sapphire, ref: materials/sapphire, select: ['dom:cell.sub_1', 'dom:cell.sub_2', 'dom:cell.sub_3']}
+  - {id: air, override: {eps_r: 1}, select: ['dom:beside', 'dom:cell.air_1', 'dom:cell.air_2']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:ridge', 'dom:cell.film', 'dom:cell.sub_1', 'dom:cell.sub_2', 'dom:cell.sub_3']
+    settings: {model: 3d}
+    bcs:
+      - {id: along, type: periodic, select: ['bnd:cell.left', 'bnd:cell.right', 'bnd:base.left', 'bnd:base.right', 'bnd:ridge.left', 'bnd:ridge.right'], settings: {k: l/lam}}
+      - {id: held, type: fixed, select: ['bnd:cell.top.sub_1', 'bnd:cell.top.sub_2', 'bnd:cell.top.sub_3', 'bnd:cell.bottom.sub_1', 'bnd:cell.bottom.sub_2', 'bnd:cell.bottom.sub_3', 'bnd:cell.top.film', 'bnd:cell.bottom.film', 'bnd:cell.sub_3.bottom']}
+  - {id: es, type: electrostatics, select: ['dom:ridge', 'dom:cell.film', 'dom:beside', 'dom:cell.air_1', 'dom:cell.air_2']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {crystals: [{material: LN, cut: -z, propagation: x}, {material: Sapphire, cut: y, propagation: z}]}}
+mesh:
+  size: {hmax: h, grading: 0.7}
+  refine:
+    - {select: ['dom:ridge'], h: h_ridge}
+studies:
+  - {id: modes, type: eigen, physics: [solid, es], settings: {nModes: 7, shift: v_s/lam}}
+  - {id: step, type: eigen, label: step of the sweep, physics: [solid, es], settings: {nModes: 6, shift: v_s/lam}}
+  - id: lengths
+    type: parametric
+    physics: [solid, es]
+    settings:
+      study: step
+      sweep:
+        - {param: lam, values: [0.5 um, 0.6 um, 0.8 um, 1 um, 1.3 um]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+    - {id: sol_l, type: solution, data: lengths}
+    - {id: row, type: array, label: five wavelengths, data: sol, copies: [40]}
+  evaluations:
+    - id: ev
+      data: sol
+      steps: all
+      items:
+        - {id: share, type: integral, expr: rho_LN*solid.normu^2/m_all, over: ['dom:ridge'], unit: '1', label: 'share of the energy of motion in the ridge'}
+    - id: ev_l
+      data: sol_l
+      steps: all
+      items:
+        - {id: v_0, type: global, expr: solid.f_0*lam, unit: m/s, label: speed of wave 1}
+        - {id: v_1, type: global, expr: solid.f_1*lam, unit: m/s, label: speed of wave 2}
+        - {id: v_2, type: global, expr: solid.f_2*lam, unit: m/s, label: speed of wave 3}
+        - {id: v_3, type: global, expr: solid.f_3*lam, unit: m/s, label: speed of wave 4}
+        - {id: v_4, type: global, expr: solid.f_4*lam, unit: m/s, label: speed of wave 5}
+        - {id: v_5, type: global, expr: solid.f_5*lam, unit: m/s, label: speed of wave 6}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_l, from: ev_l}
+  plots:
+    - id: up
+      type: plot3d
+      label: 'Wave 1: up and down'
+      data: row
+      steps: 0
+      view: {hide: ['dom:beside', 'dom:cell.air_1', 'dom:cell.air_2', 'dom:cell.sub_1', 'dom:cell.sub_2', 'dom:cell.sub_3'], camera: {from: [1.1, -0.9, 0.8]}}
+      items:
+        - {id: up_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: up_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: two
+      type: plot3d
+      label: 'Wave 2: up on one side, down on the other'
+      data: row
+      steps: 1
+      view: {hide: ['dom:beside', 'dom:cell.air_1', 'dom:cell.air_2', 'dom:cell.sub_1', 'dom:cell.sub_2', 'dom:cell.sub_3'], camera: {from: [1.1, -0.9, 0.8]}}
+      items:
+        - {id: two_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: two_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: side
+      type: plot3d
+      label: 'Wave 3: across the ridge'
+      data: row
+      steps: 2
+      view: {hide: ['dom:beside', 'dom:cell.air_1', 'dom:cell.air_2', 'dom:cell.sub_1', 'dom:cell.sub_2', 'dom:cell.sub_3'], camera: {from: [1.1, -0.9, 0.8]}}
+      items:
+        - {id: side_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: side_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: film
+      type: plot3d
+      label: Wave of the film beside the ridge
+      data: row
+      steps: 5
+      view: {hide: ['dom:beside', 'dom:cell.air_1', 'dom:cell.air_2', 'dom:cell.sub_1', 'dom:cell.sub_2', 'dom:cell.sub_3'], camera: {from: [1.1, -0.9, 0.8]}}
+      items:
+        - {id: film_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: film_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: volt
+      type: plot3d
+      label: Wave 1, electric potential
+      data: row
+      steps: 0
+      view: {hide: ['dom:beside', 'dom:cell.air_1', 'dom:cell.air_2', 'dom:cell.sub_1', 'dom:cell.sub_2', 'dom:cell.sub_3'], camera: {from: [1.1, -0.9, 0.8]}}
+      items:
+        - {id: volt_s, type: surface, expr: es.V_re, unit: V}
+        - {id: volt_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: speeds
+      type: plot1d
+      label: Speed of the waves over the wavelength
+      items: [{id: sp, type: tablegraph, table: tbl_l}]
+provenance:
+  values:
+    params.lam: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.w_top: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.t_ridge: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.t_film: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.tilt: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.y_side: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.depth: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.t_air: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.v_s: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.rho_LN: {basis: user, date: '2026-12-28', note: 'same value as in materials/linbo3-congruent.yaml'}
+    params.m_all: {basis: user, date: '2026-12-28', note: 'scale of the shapes in this solver'}
+    params.h_ridge: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
+    params.h: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
+    couplings.pz.settings.crystals: {basis: user, date: '2026-12-28', note: 'lithium niobate: crystal x normal to the film, crystal z across the ridge; sapphire: c axis normal to its face'}
+    materials.air.override.eps_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum (materials/air.yaml eps_r is N/A)'}
+    materials.LN.ref: {basis: measured, source: 'materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)', date: '2026-12-28'}
+    materials.Sapphire.ref: {basis: measured, source: 'materials/sapphire.yaml: stiffness and density of single crystals (one publication)', date: '2026-12-28'}
+assumptions:
+  - {text: "The sides and the bottom of the drawn body are held; a wave that reaches them belongs to the drawn body, not to the ridge", paths: [physics.solid.bcs.held]}
+  - {text: "The electric field ends at the face of the sapphire, which is taken as free of charge", paths: [physics.es]}
+  - {text: "Even ridge without end, no loss", paths: [physics.solid]}

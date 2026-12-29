@@ -5,17 +5,53 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Solids driven at given frequencies: a surface can be under tension (`tension`), as in a stretched film or a drum skin, alone or with air on both sides.
+
+## 0.2.23 - 2026-12-28
+
+Nineteen new models: transducers and guides for sound in lithium niobate and silicon, a transducer under water, light and sound in graded media, a quantum particle in a complex potential, and two on heat. New in the program: ports for sound in solids, a free equation in the plane, layer stacks bent to an arc, and notes when a condition leaves out part of a side.
+
+- New model: a hot copper rod with seven aluminium plates in still air, and how much heat it loses against the distance of the plates.
+- New model: one cell of a silicon nanobeam with elliptical holes: its gap for light against the length of the hole, and the vibrations in which all cells move alike.
+- New model: a lithium niobate film on a silicon film between two electrodes, 90 to 105 GHz: the current, and the thickness resonance of the part between the electrodes.
+- New model: thirty aluminium fingers with growing distance on a lithium niobate film: a transducer for a wide band, 3.3 to 5.7 GHz.
+- New model: a sound wave that goes from a lithium niobate strip into a silicon strip through an overlap of 1 um, with the power in each of the eight waves that leave.
+- New model: two lithium niobate blocks of slightly different size, wired side by side to one source.
+- New model: a transducer of six fingers on lithium niobate that feeds waves into a silicon plate, with its conductance from 1.5 to 2.2 GHz.
 - New model: six rubber letters in a glass plate that is warmed by 20 K, and the stress they put into the glass.
 - New model: the levels of a quantum particle in a complex potential, which stay real above a certain power and meet in pairs below it.
+- New model: a light beam meets a black strip, and a bright line runs along the middle of its shadow.
+- New model: a line current in a medium whose refractive index depends on the direction, with waves squeezed on one side and stretched on the other.
+- New model: a sound source in air whose density and speed of sound fall with height, for five strengths of the gradient.
+- New model: a lithium niobate ridge on sapphire that guides five waves of sound, with their speed over the wavelength.
+- New model: one period of a lithium niobate transducer on a silicon plate, with its waves and its admittance.
+- New model: a lithium niobate line beside a shield against sound, with the three waves that cannot leave it.
+- New model: a thin lithium niobate plate with metal strips under water: sound clings to it below 0.55 GHz and leaves as two slanted beams above.
+- New model: a silicon strip that lies on metal fingers over a lithium niobate ridge and hangs free between them, with its vibrations near 1.6 GHz.
+- New model: metal fingers over a lithium niobate ridge on sapphire: the waves that hold to the ridge near 4 GHz, and the voltage they put on the finger.
+- New model: a silicon guide held on one side through five blocks that keep its vibrations near 5 GHz in, with the quality factors.
+- The material settings and the solver notes say which stiffness a solid uses: that of the crystal, with the directions of its axes in the model, or an average from E and nu.
+- The number of cells through a layer can be a parameter or a formula, as long as the result is a whole number.
+- Formulas accept a number with its unit as in "0 um - w/2", without brackets. Units down to atto, such as aC and aF.
+- Lithium niobate cantilever between two metal films: the loss now sits in the moving mass of the crystal. The end moves 0.35 instead of 0.33 um per volt at the stretching tone, the quality factor is 1680.
+- New: Compute tells when a mirror plane, a metal wall, an open side, a port or a repeating side leaves out a stretch of the same flat outer side, with the name to add.
+- New: Compute tells when a metal wall chosen by a numbered side name closes the way between two regions of the model.
+- Faster: heat flow with a conductivity given as a formula of the temperature.
+- New: ports for sound in solids, also piezoelectric. The waves of an end face are computed, leave the model without reflection, and one of them can come in: power and phase of every wave that leaves.
+- The bender of lithium niobate on silicon now says that its silicon is a crystal with its cube axes along the beam; the numbers are unchanged.
 - New physics: a free equation in the plane with complex coefficients, `-div(c grad u) + a u = E d u`, solved for its levels E.
-- Solids driven at given frequencies: a surface can be under tension (`tension`), as in a stretched film or a drum skin, alone or with air on both sides.
+- Lines that a plot hides are now also hidden in pictures of mirrored results.
 - A layer stack can be bent to an arc (`bend` of the extrude feature): a strip drawn flat becomes a piece of a ring, with the width drawn along the arc.
+- Open flat side of a fluid beside a solid: `order: 2` returns less of a wave that arrives at a slant, 3 % of its amplitude instead of 17 % at 45 degrees.
+- Fixed: in the two models of a silicon carbide microdisk the metal wall below the disk now also covers the foot of the pedestal. No result changes.
+- Corrected: modes of a piezoelectric cell whose potential does not repeat, at a wavevector: the free constant of the potential was counted as a mode, so a list could be called incomplete although it was whole, and the search was repeated for nothing. The potential shown has a mean of zero.
+
+## 0.2.22 - 2026-12-28
+
+Seventeen new models: magnets and coils, two antenna and guide transitions, lithium niobate benders, sound in silicon, guided light, and two electric circuits. New in the program: electric circuits over frequency, sound and vibrations that leak into an absorbing region or into a fluid, and media that follow a formula of the position. Twenty-one more models show how closely they agree with another solver.
+
 - New model: a cable between two very small capacitors, with its first four resonances and a peak only 73 Hz wide.
 - New model: two resonators joined by a capacitor, which ring at two frequencies instead of one.
-- New physics: electric circuits over frequency, with resistors, inductors, capacitors, sources and uniform lines. The drawing shows the voltages.
-- Reduced frequency sweeps of 3D waves keep fields up to 400 MB: those that plots and evaluations name, the first, the last and an even choice between them; a note names the frequencies. S and powers are there for every frequency.
-- Layer stacks along x or y can have sides that repeat (periodic conditions); before, only stacks along z.
-- Level maps of a stack: where a layer gets much wider or narrower in one direction, it now takes more cells along its height instead of being refused, and a note says how many.
 - New model: a tapered slot antenna on a circuit board, 2 to 6.5 GHz: reflection over frequency, the field in the plane of the copper at one moment of the period, and the gain over all directions.
 - New model: a lithium niobate bender on silicon, with the movement of its free end from 100 Hz to 10 MHz.
 - New model: a lithium niobate cantilever between two metal films, with its 20 lowest tones and its answer to a voltage near the stretching tone.
@@ -24,22 +60,34 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: a can of high permeability in three current rings: how much field comes in through its open end, and against the permeability of the metal.
 - New model: two disc magnets that attract each other, with the field between them and the force against distance.
 - New model: two coils of 1734 turns with a thin permeable disc between them, and their inductances against its permeability.
+- New model: sound in an even silicon plate, folded into a small cell, with its bands and four kinds of plate waves.
+- New model: an empty round channel in silicon whose wall guides seven waves of sound near 5 GHz.
+- New model: one cell of a hanging silicon beam with wavy sides and holes, with its light and its vibrations.
+- New model: a flat metal line drawn as a ladder, two rails and 85 rungs in a snake of six turns: how the current divides between the rails, and the resistance against the width of the lines.
+- New model: a fan-shaped metal sheet takes the wave out of a metal guide at 100 GHz and hands it to a coplanar line on a chip.
+- New model: two lithium niobate ridges cut apart by an open gap, with their two waves and the share of the light in the gap from 30 to 500 nm.
+- New model: a glass rod with a thin silicon coat, whose waves go round the rod in whole numbers of periods, against the thickness of the coat.
+- Waves in the plane, light and sound: media whose refractive index, or density and speed of sound, follow a formula of the position; a line current as a source of light; a beam that enters through an open side; absorbing layers in the shape of a ring.
+- New physics: electric circuits over frequency, with resistors, inductors, capacitors, sources and uniform lines. The drawing shows the voltages.
+- Reduced frequency sweeps of 3D waves keep fields up to 400 MB: those that plots and evaluations name, the first, the last and an even choice between them; a note names the frequencies. S and powers are there for every frequency.
+- Layer stacks along x or y can have sides that repeat (periodic conditions); before, only stacks along z.
+- Level maps of a stack: where a layer gets much wider or narrower in one direction, it now takes more cells along its height instead of being refused, and a note says how many.
+- Modes of an open solid or piezoelectric body at a wavevector: an absorbing layer now works together with repeating sides, so a wave that leaks has a frequency, a decay and a Q. New condition `damped-density`: an absorbing region of any shape.
+- A solid and the fluid beside it can repeat sideways together, with a wavevector: driven, and as modes with their loss into the fluid, also for piezoelectric solids. New condition `periodic` for `acoustics`.
 - Waves in 3D: the magnetic field of standing waves, of periodic cells and of a plane wave on a body, and the electric and magnetic energy density (`We`, `Wm`). An integral of these gives the share of the energy in a part, also in a layer that is far thinner than the rest.
 - The permittivity can be read in expressions as `eps_r`, in 3D and in 2D.
 - Standing waves in 3D with several materials: the electric field at a material border keeps one value on each side. Before, plots and integrals took the mean of both.
 - Slices of standing waves and vibrations get a colour range from what they show. Before, they were one flat colour until a range was set by hand.
 - A plot of a standing wave or vibration with a range set by hand shows the values in their unit, also on a mirrored model.
 - Plots of a mirrored, revolved or repeated model open with the saved camera of the plot, and a mirrored mode has the same scale as the solved part.
+- A page that was open while a new version of the site came out says so when a part of it is no longer there, and a button loads it again. Changes to the model stay.
+- Sixteen models are rated against another solver, quantity by quantity. Most quantities lie within 10 %; those of the magnets, the coils, the ladder line and the lithium niobate bender on silicon lie within 1 %. Further off, each with its cause where one is known: reflected power of the silicon guide between metal guides and of the tapered slot antenna, the field across the opening of that antenna, the power far from the band of the coplanar filter, and the pull on the aluminium alone of the silicon combs.
+- Five more models are rated against another solver: the plate waves in silicon, the sound along a channel and the wavy silicon beam lie within 1 %, the two circuits within 0.1 %.
+- The lithium niobate strips with end electrodes say that no result of the other calculation is there to compare with.
 - Fixed: a name used twice, for example by a plot and by a physics, silently removed all results. Compute now stops and names both places.
 - Fixed: an evaluation at several points shows every value under the picture, not "not evaluated". More than six points are left to the table.
 - Fixed: electrostatics with given potentials only: the potential is found under its name `V`, so the first picture is no longer empty.
 - Fixed: a slice of a logarithm or root of a field in a 3D body drew nothing where the field passes below zero between nodes; an expression that cannot be drawn now says why above the picture.
-- New model: sound in an even silicon plate, folded into a small cell, with its bands and four kinds of plate waves.
-- New model: an empty round channel in silicon whose wall guides seven waves of sound near 5 GHz.
-- New model: one cell of a hanging silicon beam with wavy sides and holes, with its light and its vibrations.
-- New model: a flat metal line drawn as a ladder, two rails and 85 rungs in a snake of six turns: how the current divides between the rails, and the resistance against the width of the lines.
-- Sixteen models are rated against another solver, quantity by quantity. Most quantities lie within 10 %; those of the magnets, the coils, the ladder line and the lithium niobate bender on silicon lie within 1 %. Further off, each with its cause where one is known: reflected power of the silicon guide between metal guides and of the tapered slot antenna, the field across the opening of that antenna, the power far from the band of the coplanar filter, and the pull on the aluminium alone of the silicon combs.
-- The lithium niobate strips with end electrodes say that no result of the other calculation is there to compare with.
 
 ## 0.2.21 - 2026-12-28
 

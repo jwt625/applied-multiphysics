@@ -7,6 +7,7 @@
 /// <reference lib="webworker" />
 import type { Mesh } from '@amp/spec/types';
 import { Locator, evalCoef, probeHit, evalElement, latticeValues, packCoef, refinedDisplay, refinePattern, smoothCoefficients, toMesh2D, withPerDomain, type ElementCoef, type Field2D, type Mesh2D } from './field2d';
+import { isLoadFailure } from '../shell/code-gone.ts';
 import { bbox3, cutPoints, exterior, placesAt, slicePoints, valuesAt, type CutField, type CutPoints } from './solid3d';
 import { Scene, keptCells, type Hit, type Param, type SceneRequest, type SceneSurface, type Soup } from './scene';
 import type { GeometryLines } from './entities';
@@ -92,7 +93,7 @@ ctx.onmessage = (ev: MessageEvent<ToPost>) => {
 		(results ??= import('../results/eval-worker'))
 			.then((mod) => mod.handleResults(rm))
 			.then(({ reply, transfer }) => ctx.postMessage(reply satisfies FromPost, transfer))
-			.catch((e: unknown) => ctx.postMessage({ type: 'error', req: rm.req, message: e instanceof Error ? e.message : String(e) } satisfies FromPost));
+			.catch((e: unknown) => { if (isLoadFailure(String(e))) results = null; ctx.postMessage({ type: 'error', req: rm.req, message: e instanceof Error ? e.message : String(e) } satisfies FromPost); });
 		return;
 	}
 	try {

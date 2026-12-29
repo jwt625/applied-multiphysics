@@ -149,6 +149,7 @@ export { solveModes } from './modes/index.ts';
 export { solveCavity } from './em3d/index.ts';
 export { solveAcousticModes } from './acoustics/index.ts';
 export { solveAxisymModes, reconstruct3D } from './em-axisym/index.ts';
+export { stiffnessInUse } from './couplings/twoway.ts';
 export { prepareRun, type PrepareArgs, type CaseCtx, type MaterialLibrary } from './prepare.ts';
 export { physicsRegistry, registerPhysics, L4_REGISTRATIONS, RESULT_NAMES } from './registrations.ts';
 export { ENGINE, PHYSICS_VERSION } from './common/solution.ts';
@@ -157,6 +158,7 @@ export { solveElasticModes, ELASTIC_MODAL_NORMALIZATION } from './elastic/modal.
 export { solveElasticAxisym } from './elastic/axisym.ts';
 export { freeStrainAt, strainInputs, type StressFreeStrain } from './elastic/strain.ts';
 export { solvePiezo, PIEZO_NORMALIZATION } from './coupled/piezo.ts';
+export { sectionModes, sectionOf, type Section, type SectionMode, type SolidPort } from './coupled/section-modes.ts';
 export { solvePiezoDriven, PIEZO_DRIVEN_NORMALIZATION, type PiezoDrivenProblem, type DrivenTerminal } from './coupled/piezo-driven.ts';
 export { solveAcousticStructure, FSI_NORMALIZATION } from './coupled/fsi.ts';
 export { solveCurrents, type CurrentsProblem, type CurrentsTerminal } from './currents/index.ts';

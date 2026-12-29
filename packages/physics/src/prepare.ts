@@ -18,7 +18,8 @@
 
 import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
-import { activeData, validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
+import { asWhole, activeData, validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
+import { sideNotes } from './common/side-gaps.ts';
 import { meshFromSpec } from '@amp/mesh/spec';
 import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, revolveProjector, periodicSelections } from '@amp/mesh';
 import { makeResolver, geometryFromSpec, isStack3D } from '@amp/geom/spec';
@@ -152,6 +153,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   // the stiffness tensor of a library crystal, where elasticity is asked to use it (settings.crystals, DevLog-072)
   if (solvedNodes.some((n) => n.type === 'elastic' && (n as { settings?: { crystals?: unknown } }).settings?.crystals !== undefined) && !mctx.optional.includes('C')) mctx.optional.push('C');
   mctx.nodes = solvedNodes;
+  for (const n of solvedNodes) notes.push(...tick('geometry_mesh', () => sideNotes(mesh, phys.find((p) => p.id === n.id)!)));
   const piezo = new Set(((spec as { couplings?: Array<{ type: string; from: string; to: string }> }).couplings ?? []).filter((c) => c.type === 'piezoelectric' && solvedNodes.some((n) => n.id === c.to)).map((c) => c.from));
   mctx.fullStiffness = new Set(solvedNodes.filter((n) => n.type === 'elastic').flatMap((n) => { const own = crystalMaterials(spec, n.id); return (spec.materials ?? []).filter((m) => piezo.has(n.id) || own.has(m.id)).map((m) => `${n.id} ${m.id}`); }));
   mctx.pockelsNote = args.pockelsOutsideRange === 'note';
@@ -221,10 +223,10 @@ export function scaleSpecMesh(raw: Record<string, unknown>, f: number, o: { slic
   out.mesh = mb;
   if (o.slices === false) return out;
   const kept: string[] = [];
-  for (const g of ((out.geometry as { features?: Array<{ type: string; settings?: { layers?: Array<{ id?: string; nz?: number; dz?: unknown }> } }> } | undefined)?.features ?? [])) {
+  for (const g of ((out.geometry as { features?: Array<{ type: string; settings?: { layers?: Array<{ id?: string; nz?: unknown; dz?: unknown }> } }> } | undefined)?.features ?? [])) {
     if (g.type !== 'extrude') continue;
     for (const [i, l] of (g.settings?.layers ?? []).entries()) {
-      if (l.nz !== undefined) { const n = Math.max(1, Math.ceil(l.nz / f - 1e-9)); if (n === l.nz) kept.push(`${l.id ?? i} (${n})`); l.nz = n; }
+      if (l.nz !== undefined) { const nz = si(l.nz), n = Math.max(1, Math.ceil(nz / f - 1e-9)); if (n === asWhole(nz)) kept.push(`${l.id ?? i} (${n})`); l.nz = n; }
       if (l.dz !== undefined) l.dz = { value: si(l.dz) * f, unit: 'm' };
     }
   }
@@ -913,7 +915,8 @@ function searchFrequency(spec: Spec, study: StudyNode, physicsId: string): numbe
 function isotropicNotes(spec: Spec, nodes: Array<{ id: string; type: string; select?: unknown }>, types: string[], lib: MaterialLibrary | null, runT: number | undefined, mc: MatContext, table: Record<string, Record<string, number>>, notes: string[]): void {
   if (!lib || !types.includes('elastic')) return;
   const wet = new Set(((spec as { couplings?: Array<{ type: string; from: string }> }).couplings ?? []).filter((c) => c.type === 'acoustic-structure').map((c) => c.from));
-  const used = new Set(((spec as { couplings?: Array<{ type: string; from: string; to: string }> }).couplings ?? []).filter((c) => c.type === 'piezoelectric' || c.type === 'optomechanical').flatMap((c) => [c.from, c.to]));
+  const here = new Set(nodes.map((n) => n.id));   // a study of the solid alone does not run the coupling
+  const used = new Set(((spec as { couplings?: Array<{ type: string; from: string; to: string }> }).couplings ?? []).filter((c) => (c.type === 'piezoelectric' || c.type === 'optomechanical') && here.has(c.from) && here.has(c.to)).flatMap((c) => [c.from, c.to]));
   for (const ph of nodes) {
     if (ph.type !== 'elastic' || used.has(ph.id)) continue;
     const doms = new Set(mc.domainsOf!((ph.select ?? []) as string[])), tensor = crystalMaterials(spec, ph.id);
@@ -921,7 +924,7 @@ function isotropicNotes(spec: Spec, nodes: Array<{ id: string; type: string; sel
       const id = (m as { ref?: string }).ref?.replace(/^materials\//, ''), r = table[m.id] ?? {};
       if (!id || tensor.has(m.id) || !mc.domainsOf!(m.select).some((d) => doms.has(d))) continue;
       if (typeof libraryValue(libraryOf(lib, m as { id: string })!, id, 'C', {}, runT).value === 'object')
-        notes.push(`material '${m.id}' is a crystal with a direction-dependent stiffness in the library; this study solves it as isotropic, from E and nu (E = ${Number(((r.E ?? NaN) / 1e9).toPrecision(5))} GPa, nu = ${Number((r.nu ?? NaN).toPrecision(5))})${wet.has(ph.id) ? '' : `. To use the direction-dependent stiffness, list the orientation of the material under crystals in the settings of physics '${ph.id}'`}`);
+        notes.push(`material '${m.id}' is a crystal with a direction-dependent stiffness in the library; this study solves it as isotropic, from E and nu (E = ${Number(((r.E ?? NaN) / 1e9).toPrecision(5))} GPa, nu = ${Number((r.nu ?? NaN).toPrecision(5))}), an average over all directions${wet.has(ph.id) ? '' : `. To use the direction-dependent stiffness, list the orientation of the material under crystals in the settings of physics '${ph.id}'`}`);
     }
   }
 }

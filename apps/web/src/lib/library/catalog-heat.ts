@@ -28,4 +28,7 @@ export const CATALOG_HEAT: CatalogEntry[] = [
 		ref: { ...RUN, targets: '2/2 gated (+2 info)', note: 'order of the error for linear and quadratic elements' },
 		analog: 'diffusion with a first-order reaction solved as heat conduction with heat exchange per volume',
 		tags: ['deal.II', 'exact solution', 'mesh convergence', 'reaction', 'linear elements'] },
+	{ id: 'copper-rod-seven-plates', title: 'Hot copper rod with seven cooling plates in still air', category: 'heat', physics: ['heat'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'three meshes, two shapes of the air; round plates against a calculation in the plane of radius and height; no evaluation case' },
+		tags: ['heat sink', 'fins', 'copper', 'aluminium', 'air', 'conductivity against temperature', 'sweep', 'author model inputs'] },
 ];

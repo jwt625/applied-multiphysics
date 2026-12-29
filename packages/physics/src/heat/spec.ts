@@ -90,7 +90,14 @@ export function conductivityOf(spec: Spec, v: unknown, what: string): KOfT {
   const c = compileExpression(src!, { resolve: (name: string) => { const p = scope.get(name); return p ? { kind: 'const', re: p.si, dim: p.dim } : name === 'T' ? { kind: 'field', key: 'T', dim: dimK, complex: false, continuous: true } : null; } });
   const buf = { re: new Float64Array(1), im: null }, ctx = { n: 1, get: () => buf };
   const value = (T: number): number => { buf.re[0] = T; return (c.run(ctx) as { re: Float64Array }).re[0]! * u.factor; };
-  return { value, slope: (T) => { const h = 1e-5 * Math.max(Math.abs(T), 1); return (value(T + h) - value(T - h)) / (2 * h); }, label: what };
+  // one run of the expression for T, T + h and T - h of all points
+  const many = (T: Float64Array, v: Float64Array, s: Float64Array): void => {
+    const n = T.length, t = new Float64Array(3 * n), step = (x: number): number => 1e-5 * Math.max(Math.abs(x), 1);
+    for (let i = 0; i < n; i++) { const h = step(T[i]!); t[i] = T[i]!; t[n + i] = T[i]! + h; t[2 * n + i] = T[i]! - h; }
+    const y = (c.run({ n: 3 * n, get: () => ({ re: t, im: null }) }) as { re: Float64Array }).re;
+    for (let i = 0; i < n; i++) { v[i] = y[i]! * u.factor; s[i] = (y[n + i]! * u.factor - y[2 * n + i]! * u.factor) / (2 * step(T[i]!)); }
+  };
+  return { value, slope: (T) => { const h = 1e-5 * Math.max(Math.abs(T), 1); return (value(T + h) - value(T - h)) / (2 * h); }, many, label: what };
 }
 
 const unit = (v: readonly number[], what: string): number[] => { const l = Math.hypot(...v); if (!(l > 0) || !Number.isFinite(l)) throw new Error(`${what}: not a direction`); return v.map((x) => x / l); };
