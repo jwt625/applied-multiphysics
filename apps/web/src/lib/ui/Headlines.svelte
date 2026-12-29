@@ -35,7 +35,7 @@
 		{#each shown as h}
 			<div class="row" data-tip={`${h.tip}${mark ? `\n${mark}: computed for ${mark === 'stale' ? 'an earlier version of the model' : 'a coarse preview mesh'}` : ''}${caseNote ? `\n${caseNote}` : ''}`}>
 				<span class="k">{h.label}</span>
-				{#if h.value === null}<span class="na">not evaluated</span>
+				{#if h.value === null}<span class="na">{h.note ?? 'not evaluated'}</span>
 				{:else}<span class="v mono">{fmt(h.value, 4)}</span><span class="u mono">{unitLabel(h.unit)}</span>{/if}
 				{#if mark}<span class="tag warn">{mark}</span>{/if}
 				{#if caseNote}<span class="tag" data-tip={caseNote}>reference inputs</span>{/if}

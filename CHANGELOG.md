@@ -5,6 +5,10 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Fixed: a name used twice, for example by a plot and by a physics, silently removed all results. Compute now stops and names both places.
+- Fixed: an evaluation at several points shows every value under the picture, not "not evaluated". More than six points are left to the table.
+- Fixed: electrostatics with given potentials only: the potential is found under its name `V`, so the first picture is no longer empty.
+- Fixed: a slice of a logarithm or root of a field in a 3D body drew nothing where the field passes below zero between nodes; an expression that cannot be drawn now says why above the picture.
 - New model: a fan-shaped metal sheet takes the wave out of a metal guide at 100 GHz and hands it to a coplanar line.
 - New model: a wave goes from a metal guide through a silicon tip into a silicon guide on thin side arms, and back into a metal guide, 80 to 110 GHz.
 - New model: one cell of a silicon guide for millimeter waves on thin side arms, with its bands along the guide.

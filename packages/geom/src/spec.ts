@@ -70,12 +70,12 @@ function checkExtrude(n: Record<string, unknown>, ctx: { spec: Record<string, un
   const self = feats.findIndex((f) => f.id === n.id);
   const before = new Map(feats.slice(0, self < 0 ? feats.length : self).map((f) => [f.id, f.type]));
   const layers = ((n.settings as { layers?: Array<{ id?: string; sketch?: string[] }> } | undefined)?.layers ?? []);
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   layers.forEach((L, k) => {
     const lid = L.id ?? `L${k}`;
     if (lid === 'top' || lid === 'bottom') out.push({ path: ['settings', 'layers', k, 'id'], message: `layer id '${lid}' is reserved (stack top / bottom caps)` });
-    if (seen.has(lid)) out.push({ path: ['settings', 'layers', k, 'id'], message: `duplicate layer id '${lid}'` });
-    seen.add(lid);
+    if (seen.has(lid)) out.push({ path: ['settings', 'layers', k, 'id'], message: `duplicate layer id '${lid}': used by layer ${seen.get(lid)! + 1} and by layer ${k + 1}` });
+    else seen.set(lid, k);
     (L.sketch ?? []).forEach((x, j) => {
       const t = before.get(x);
       if (t === undefined) out.push({ path: ['settings', 'layers', k, 'sketch', j], code: 'unknown_feature', message: `'${x}' is not an earlier geometry feature` });

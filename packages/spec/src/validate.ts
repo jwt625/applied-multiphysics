@@ -13,6 +13,7 @@ import { checkView, type View } from './view.ts';
 import type { Registry, CheckContext, PathKey, SpaceDim, Registration } from './registry.ts';
 import { checkResults, type ResultDimResolver, type ResultsBlock } from './results.ts';
 import { FRESH } from './fresh.ts';
+import { duplicateIds } from './duplicates.ts';
 import { activeData, disabledIds, originalKeys } from './active.ts';
 
 export interface SpecIssue {
@@ -234,12 +235,6 @@ const spaceOf = (g: Spec['geometry']): SpaceDim => (g.dim === 1 ? '1d' : g.dim =
 function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeValue>, issues: SpecIssue[], failed: ReadonlySet<string>, opts: ValidateOptions): void {
   const data = spec as unknown as Record<string, unknown>;
   const space = spaceOf(spec.geometry);
-  const ids = new Map<string, PathKey[]>();
-  const addId = (id: string, path: PathKey[]) => {
-    const first = ids.get(id);
-    if (first) issues.push(issue([...path, 'id'], 'duplicate_id', `duplicate id '${id}' (first at ${dottedOf(first)})`));
-    else ids.set(id, path);
-  };
   const physicsMap = new Map<string, { type: string }>();
   const studyMap = new Map<string, { type: string }>();
   const featureIds = new Set<string>();
@@ -261,7 +256,6 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
 
   spec.geometry.features.forEach((f, i) => {
     const path: PathKey[] = ['geometry', 'features', i];
-    addId(f.id, path);
     const r = reg.get('feature', f.type);
     dimsOk(r, path, 'feature');
     for (const key of r?.refs ?? []) {
@@ -287,7 +281,6 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
   const overlaps = entityOverlaps;
   spec.materials?.forEach((m, i) => {
     const path: PathKey[] = ['materials', i];
-    addId(m.id, path);
     checkSel(m.select, [...path, 'select']);
     m.select.forEach((d, j) => {
       const prev = assigned.find((x) => x.m !== m.id && overlaps(x.d, d));
@@ -298,7 +291,6 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
 
   spec.physics?.forEach((p, i) => {
     const path: PathKey[] = ['physics', i];
-    addId(p.id, path);
     physicsMap.set(p.id, { type: p.type });
     const r = reg.get('physics', p.type);
     dimsOk(r, path, 'physics');
@@ -306,7 +298,6 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
     hook(r, p as Record<string, unknown>, path);
     p.bcs?.forEach((b, j) => {
       const bp: PathKey[] = [...path, 'bcs', j];
-      addId(b.id, bp);
       checkSel(b.select, [...bp, 'select']);
       hook(reg.getBc(p.type, b.type), b as Record<string, unknown>, bp);
     });
@@ -314,7 +305,6 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
 
   spec.couplings?.forEach((c, i) => {
     const path: PathKey[] = ['couplings', i];
-    addId(c.id, path);
     const r = reg.get('coupling', c.type);
     const ends: Array<['from' | 'to', number]> = [['from', 0], ['to', 1]];
     for (const [end, k] of ends) {
@@ -327,7 +317,6 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
 
   spec.studies?.forEach((s, i) => {
     const path: PathKey[] = ['studies', i];
-    addId(s.id, path);
     studyMap.set(s.id, { type: s.type });
     s.physics.forEach((pid, j) => { if (!physicsMap.has(pid)) issues.push(issue([...path, 'physics', j], 'unknown_physics', `no physics '${pid}'`)); });
   });
@@ -336,7 +325,7 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
   spec.mesh?.refine?.forEach((r, i) => checkSel(r.select, ['mesh', 'refine', i, 'select']));
 
   if (spec.results) {
-    for (const r of checkResults(spec.results as ResultsBlock, { spec, scope, failed, addId, checkSel, resultDims: opts.resultDims ?? null })) issues.push(issue(r.path, r.code, r.message));
+    for (const r of checkResults(spec.results as ResultsBlock, { spec, scope, failed, checkSel, resultDims: opts.resultDims ?? null })) issues.push(issue(r.path, r.code, r.message));
   }
 
   const views: Array<[View | undefined, PathKey[], drawn: number | undefined]> = [[spec.views?.geometry, ['views', 'geometry'], undefined], [spec.views?.mesh, ['views', 'mesh'], undefined], ...((spec.results as ResultsBlock | undefined)?.plots ?? []).map((p, i): [View | undefined, PathKey[], number | undefined] => [p.view, ['results', 'plots', i, 'view'], p.type === 'plot3d' ? 3 : undefined])];
@@ -389,18 +378,20 @@ const rawSpace = (data: unknown): SpaceDim | null => {
 export function validateSpec(raw: unknown, reg: Registry, opts: ValidateOptions = {}): ValidationResult {
   const data = activeData(raw);
   const v = validateActive(data, reg, opts);
-  if (data === raw) return v;
-  const gone = disabledIds(raw), used = new Set<string>();
-  const walk = (x: unknown): void => { if (Array.isArray(x)) x.forEach(walk); else if (isObj(x)) for (const [k, y] of Object.entries(x)) { if (k === 'id' && typeof y === 'string') used.add(y); else walk(y); } };
-  walk(data);
+  if (data !== raw) filePlaces(raw, v);
+  for (const d of duplicateIds(raw)) v.issues.push(issue([...d.path, 'id'], 'duplicate_id', d.message));
+  v.ok = v.issues.every((i) => i.severity === 'notice');
+  return v;
+}
+
+/** Without what is switched off the entries move up: issues get the places of the file. */
+function filePlaces(raw: unknown, v: ValidationResult): void {
+  const gone = disabledIds(raw);
   for (const i of v.issues) {
     i.path = originalKeys(raw, i.path); i.dotted = dottedOf(i.path); i.pointer = pointerOf(i.path);
     const m = i.code === 'unknown_feature' ? /'([^':]+)'(?= is not an earlier geometry feature|$)/.exec(i.message) : null;
     if (m && gone.has(m[1]!)) i.message += ` (it is disabled)`;
   }
-  for (const id of gone) if (used.has(id)) v.issues.push(issue([], 'duplicate_id', `duplicate id '${id}' (one of the two is disabled)`));
-  v.ok = v.issues.every((i) => i.severity === 'notice');
-  return v;
 }
 
 function validateActive(data: unknown, reg: Registry, opts: ValidateOptions): ValidationResult {
