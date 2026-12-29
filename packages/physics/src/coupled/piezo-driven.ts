@@ -223,7 +223,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       const g = map[nComp * v + dim]!; if (g >= 0) { const [b, c] = node(nComp * v + dim, g); Vr[v] = b; Vi[v] = c; Va[v] = Math.hypot(b, c); }
     }
     const pr = W ? new Float64Array(nn).fill(NaN) : null, pi = W ? new Float64Array(nn).fill(NaN) : null;
-    if (W) for (let v = 0; v < nn; v++) { const g = W.at[v]!; if (g >= 0) { pr![v] = x[g]!; pi![v] = y[g]!; } }
+    if (W) for (let v = 0; v < nn; v++) { const g = W.at[v]!; if (g >= 0) { const [a, b] = W.turn ? cmul([W.turn.re[v]!, W.turn.im[v]!], [x[g]!, y[g]!]) : [x[g]!, y[g]!]; pr![v] = a; pi![v] = b; } }
     if (layerIds.length) {
       const v0 = Vr.map((v) => v || 0), v1 = Vi.map((v) => v || 0);   // NaN outside the dielectric
       if (L) for (const id of layersBack(layerFlux(p, L, frame!, w, ur, ui, v0, v1), power)) back.set(id, [...(back.get(id) ?? []), f]);

@@ -234,5 +234,5 @@ test('model file: the wave of a plate in water gives a voltage; steady names, ba
   assert.match(why((x) => { x.physics[2].bcs.shift(); }), /needs an open side/);
   assert.match(why((x) => { x.physics[2].bcs[1].settings = { vector: [1, 0, 0], amplitude: q(1, 'Pa') }; }), /give its angle as direction/);
   assert.match(why((x) => { x.physics[2].bcs.push({ id: 'z', type: 'impedance', select: ['bnd:far.top'], settings: { Z: q(1e6, 'Pa*s/m') } }); }), /'impedance' is not solved together with a solid/);
-  assert.match(why((x) => { x.studies[0] = { id: 'st', type: 'eigen', physics: ['solid', 'es', 'ac'], settings: { nModes: 2, shift: q(1, 'GHz') } }; }), /solved in frequency studies/);
+  assert.match(why((x) => { x.studies[0] = { id: 'st', type: 'eigen', physics: ['solid', 'es', 'ac'], settings: { nModes: 2, shift: q(1, 'GHz') } }; }), /modes have no source; remove the plane wave/);
 });

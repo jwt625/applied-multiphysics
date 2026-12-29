@@ -17,9 +17,9 @@ import { cellMask, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { bcsOf, cellProps, eigenStudy, physicsNode, q, qVec, specScope } from '../common/ctx.ts';
 import { materialOfCell, shapeReasons } from '../coupled/cell-check.ts';
 import { elasticProblemFromContext, periodicOf, refuseUnusedStiffness, withNotes } from '../elastic/index.ts';
-import { drivenReasons, solveElasticDriven } from '../elastic/driven.ts';
+import { drivenReasons, solveElasticAbsorbed, solveElasticDriven } from '../elastic/driven.ts';
 import { dampedOf } from '../coupled/damped.ts';
-import { fluidOf, fluidReasons } from '../coupled/fluid-spec.ts';
+import { fluidOf, fluidReasons, withFluidSides } from '../coupled/fluid-spec.ts';
 import { layersOf } from '../coupled/layer.ts';
 import { isTurned } from '../coupled/periodic.ts';
 import { SECTOR_MODES, periodicReasons, solidPath } from '../elastic/bloch.ts';
@@ -153,8 +153,9 @@ const directionalLoss = (id: string): string => `material '${id}': its loss tang
 
 /** Reasons why the coupling cannot run: of the study asked for; without one, of a model none of whose studies can run. */
 export function piezoReadiness(spec: Spec, node: CouplingNode, study?: StudyNode, fluid?: CouplingNode): string[] {
-  const out: string[] = fluid ? fluidReasons(spec, fluid.to, fluid.from).map((x) => `${fluid.to}: ${x}`) : [];
+  const out: string[] = fluid ? fluidReasons(spec, fluid.to, fluid.from, study?.type).map((x) => `${fluid.to}: ${x}`) : [];
   try {
+    if (fluid && study?.type === 'eigen' && !(eigenShift(spec, study) > 0)) out.push(`study '${study.id}': modes of a piezoelectric solid in a fluid need the frequency to search near (settings.shift)`);
     const el = physicsNode(spec, node.from), es = physicsNode(spec, node.to);
     const okE = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement', 'periodic', 'pml', 'damped-density']), okV = new Set(['ground', 'potential', 'terminal', 'zero-charge']);
     for (const b of el.bcs ?? []) if (!okE.has(b.type)) out.push(`${node.from}: condition '${b.type}' not supported in a piezoelectric run`);
@@ -250,7 +251,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
     const study = eigen && !bands ? { kind: 'eigen' as const, ...eigenStudy(cE) } : { kind: 'stationary' as const };
     const st = strainInputs(cE, nCells(m), nNodes(m));
     const strains = [...(st.thermal ? [{ coef: Float64Array.from(st.thermal.alpha, (v) => (Number.isFinite(v) ? v : 0)), X: st.thermal.T, ref: st.thermal.Tref }] : []), ...st.strains];
-    const periodic = periodicOf({ spec, physicsId: a.node.from }), layers = layersOf(spec, a.node.from, m), damped = dampedOf(spec, a.node.from, m);
+    const periodic = withFluidSides(spec, a.fluid?.to, m, periodicOf({ spec, physicsId: a.node.from })), layers = layersOf(spec, a.node.from, m), damped = dampedOf(spec, a.node.from, m);
     const common = { ...(periodic.length ? { periodic } : {}), ...(periodic.some((c) => c.openPotential) ? { openPotential: true } : {}), ...(layers ? { layers } : {}), ...(damped ? { damped } : {}), mesh: m, model, solid, dielectric, matOf: Int32Array.from(matIdx, (v) => Math.max(v, 0)), mats, solidBcs: solidBcsOf(spec, a.node.from, m), ground, potentials, spec, signal: cE.signal, tags: { u: a.node.from, V: a.node.to } };
     if (bands) return withNotes(await solvePiezoBands({ ...common, floating, periodic, ...solidPath(cE.study), progress: (...x) => cE.progress?.(...x) }), said);
     if (driven) {
@@ -260,16 +261,20 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
       const r = await solvePiezoDriven({ ...common, ...(a.fluid ? { fluid: fluidOf(a.ctx[a.fluid.to]!, a.node.from) } : {}), terminals, freqs, ...(length !== undefined ? { length } : {}), ...(stress ? { stress } : {}), progress: (...x) => cE.progress?.(...x) });
       return withNotes(r as Solution, said);
     }
-    const sol = await solvePiezo({ ...common, floating, study, ...(strains.length ? { strains } : {}) });
+    const sol = await solvePiezo({ ...common, ...(a.fluid && eigen ? { fluid: fluidOf(a.ctx[a.fluid.to]!, a.node.from) } : {}), floating, study, ...(strains.length ? { strains } : {}) });
     return withNotes(sol as Solution, said);
   },
 };
 
 // ------------------------------------------------------------------------------------------------ acoustic-structure
 
+/** Modes that are not real: sides that repeat, or that let waves out. */
+const openPair = (spec: Spec, node: CouplingNode): boolean => bcsOf(spec, node.from).some((b) => ['periodic', 'pml', 'damped-density'].includes(b.type)) || bcsOf(spec, node.to).some((b) => ['periodic', 'pml', 'scattering'].includes(b.type));
+
 export function fsiReadiness(spec: Spec, node: CouplingNode, study?: StudyNode): string[] {
   const out: string[] = [];
   try {
+    if (study?.type === 'eigen' && openPair(spec, node)) return [...fluidReasons(spec, node.to, node.from, 'eigen').map((x) => `${node.to}: ${x}`), ...(eigenShift(spec, study) > 0 ? [] : [`study '${study.id}': modes of a solid with an open or repeating fluid need the frequency to search near (settings.shift)`]), ...shapeReasons(spec, node.from, null, study, periodicOf({ spec, physicsId: node.from }))];
     if (study?.type === 'frequency') return [...fluidReasons(spec, node.to, node.from).map((x) => `${node.to}: ${x}`), ...drivenReasons(spec, node.from, study, node.to)];
     const el = physicsNode(spec, node.from), ac = physicsNode(spec, node.to);
     const okE = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement']);
@@ -289,7 +294,8 @@ const acousticStructure: CouplingImpl & { readiness(spec: Spec, node: CouplingNo
     const spec = cE.spec, m = cE.mesh;
     const bad = fsiReadiness(spec, a.node, cE.study);
     if (bad.length) throw new Error(`acoustic-structure '${a.node.id}' not ready: ${bad.join('; ')}`);
-    if (cE.study.type === 'frequency') return solveElasticDriven(cE, elasticProblemFromContext(cE), [], fluidOf(cA, a.node.from));
+    if (cE.study.type === 'frequency') return solveElasticDriven(cE, elasticProblemFromContext(cE), withFluidSides(spec, a.node.to, m, periodicOf({ spec, physicsId: a.node.from })), fluidOf(cA, a.node.from));
+    if (openPair(spec, a.node)) return solveElasticAbsorbed(cE, elasticProblemFromContext(cE), withFluidSides(spec, a.node.to, m, periodicOf({ spec, physicsId: a.node.from })), fluidOf(cA, a.node.from));
     const model = solidModel(spec, a.node.from, m);
     refuseUnusedStiffness(cE);
     const s = cellProps(cE, ['E', 'nu', 'rho']), f = cellProps(cA, ['c', 'rho']);
@@ -322,7 +328,7 @@ export const TWOWAY_REGISTRATIONS: Registration[] = [
     }),
     check: (n) => { const st = (n.settings ?? {}) as { euler?: unknown; crystals?: unknown }; return st.euler !== undefined && st.crystals !== undefined ? [{ path: ['settings'], message: 'give crystals or euler, not both' }] : []; } },
   { kind: 'coupling', type: 'acoustic-structure', owner: '@amp/physics', for: ['elastic', 'acoustics'],
-    description: 'Monolithic acoustic-structure eigenfrequencies, unsymmetric u-p form; wet interface = faces shared by elastic and acoustics domains. Frequency study: solid and fluid driven at given frequencies, in 2D and 3D, by forces, by an incident plane wave or, together with a piezoelectric coupling of the same solid, by voltages; the fluid is open through absorbing layers (pml) or, in 3D, a sphere (scattering with center). P_<condition> = power that leaves there; with an incident wave P_in is the power taken out of it' },
+    description: 'Monolithic acoustic-structure eigenfrequencies, unsymmetric u-p form; wet interface = faces shared by elastic and acoustics domains. Frequency study: solid and fluid driven at given frequencies, in 2D and 3D, by forces, by an incident plane wave or, together with a piezoelectric coupling of the same solid, by voltages; the fluid is open through absorbing layers (pml) or, in 3D, a sphere (scattering with center). P_<condition> = power that leaves there; with an incident wave P_in is the power taken out of it. Repeating sides: give the solid and the fluid a periodic condition each, on the same two planes; k is that of the solid. Eigen study with repeating or open sides (pml, or scattering without center on a flat face), also with a piezoelectric solid: complex frequencies near settings.shift, f_<k>, fIm_<k> above 0 for a mode that radiates, Q_<k>, and solid_<k> = share of the kinetic energy in the solid' },
   // elastic prescribed displacement components (lane MT, DevLog-033 E1; kept here so it reaches L4_REGISTRATIONS through
   // COUPLING_REGISTRATIONS; MC may move it to registrations.ts). Point selections (pnt:) also work for 'fixed'.
   { kind: 'bc', type: 'displacement', owner: '@amp/physics', for: ['elastic'], select: ['bnd', 'edg', 'pnt'],

@@ -35,6 +35,7 @@ import { addBranches, type Branch } from './terminals.ts';
 import { isTurned, repeating, requireEven, tiesOf, type HalfTurn, type Ties } from './periodic.ts';
 import { underHalfTurn } from './tensors.ts';
 import type { AbsorbingLayers } from './layer.ts';
+import type { DrivenFluid } from './fluid.ts';
 import { assembleDamped, type DampedDensity, type DampedPart } from './damped.ts';
 import { solvePiezoWaves } from './piezo-modes.ts';
 import type { SolidPeriodic } from '../elastic/bloch.ts';
@@ -79,6 +80,8 @@ export interface PiezoProblem {
   layers?: AbsorbingLayers;
   /** density with a damped part (damped.ts): eigen and frequency studies */
   damped?: DampedDensity;
+  /** fluid that touches the body (fluid.ts): eigen studies with a complex pencil */
+  fluid?: DrivenFluid;
   /** name in messages (default piezo) */
   who?: string;
   study: { kind: 'eigen'; nModes: number; shiftHz?: number | null } | { kind: 'stationary' } | { kind: 'frequency' };
@@ -429,7 +432,7 @@ function centrePotential(m: Mesh, bodies: readonly FreeBody[], V: Float64Array):
 
 export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: Record<string, unknown> }> {
   if (p.study.kind === 'frequency') throw new Error('piezo: a frequency study is solved by solvePiezoDriven');
-  if (p.study.kind === 'eigen' && (p.layers || p.damped || isTurned(p.periodic))) return solvePiezoWaves(p);
+  if (p.study.kind === 'eigen' && (p.layers || p.damped || p.fluid || isTurned(p.periodic))) return solvePiezoWaves(p);
   if (p.layers) throw new Error('piezo: an absorbing layer belongs to eigen and frequency studies');
   if (p.study.kind === 'stationary' && p.floating.some((f) => f.branches?.length)) throw new Error('piezo: lumped elements belong to eigen and frequency studies');
   const timer = new StageTimer();

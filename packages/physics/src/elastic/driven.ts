@@ -54,9 +54,9 @@ function asPiezo(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPer
   };
 }
 
-/** Modes of a solid with an absorbing layer or a damped density: complex frequencies, with or without a wavevector. */
-export async function solveElasticAbsorbed(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPeriodic[]): Promise<Solution> {
-  return withNotes(await solvePiezoWaves({ ...asPiezo(ctx, p, periodic), floating: [], study: { kind: 'eigen', ...eigenStudy(ctx) } }) as Solution, p.notes ?? []);
+/** Modes of a solid with an absorbing layer or a damped density, or beside a fluid that is open or repeats: complex frequencies, with or without a wavevector. */
+export async function solveElasticAbsorbed(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPeriodic[], fluid?: DrivenFluid): Promise<Solution> {
+  return withNotes(await solvePiezoWaves({ ...asPiezo(ctx, p, periodic), ...(fluid ? { fluid, tags: { u: ctx.physicsId, V: ctx.physicsId } } : {}), floating: [], study: { kind: 'eigen', ...eigenStudy(ctx) } }) as Solution, p.notes ?? []);
 }
 
 export async function solveElasticDriven(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPeriodic[], fluid?: DrivenFluid): Promise<Solution> {
