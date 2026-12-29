@@ -16,6 +16,10 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Waves in 3D: the magnetic field of standing waves, of periodic cells and of a plane wave on a body, and the electric and magnetic energy density (`We`, `Wm`). An integral of these gives the share of the energy in a part, also in a layer that is far thinner than the rest.
 - The permittivity can be read in expressions as `eps_r`, in 3D and in 2D.
 - Standing waves in 3D with several materials: the electric field at a material border keeps one value on each side. Before, plots and integrals took the mean of both.
+- Fixed: a name used twice, for example by a plot and by a physics, silently removed all results. Compute now stops and names both places.
+- Fixed: an evaluation at several points shows every value under the picture, not "not evaluated". More than six points are left to the table.
+- Fixed: electrostatics with given potentials only: the potential is found under its name `V`, so the first picture is no longer empty.
+- Fixed: a slice of a logarithm or root of a field in a 3D body drew nothing where the field passes below zero between nodes; an expression that cannot be drawn now says why above the picture.
 
 ## 0.2.21 - 2026-12-28
 
