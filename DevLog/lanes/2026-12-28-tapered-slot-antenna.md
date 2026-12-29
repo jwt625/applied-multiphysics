@@ -11,7 +11,7 @@ Started 2026-12-28 10:16 PST. Branch `tapered-slot-antenna`, from 0.2.15.
 - [x] A: a slot that opens exponentially in the top metal, a round opening at its closed end, a feed strip on the other side that crosses the slot and ends on a wall to the top metal. 2 to 6.5 GHz. The matched layer of a sphere is replaced by a box: simple open faces for the sweep, their distance varied, one check with a matched layer (tried, see 13:00).
 - [x] A: at least three meshes, every direction and the open space alone, uncertainty stated. Frozen: S11 at 10 frequencies (complex), Ey on the plane of the top metal on a grid of points.
 - [x] B: dimensions, mesh for a page well below 2048 MB, S11 over frequency, Ey with animation, far field.
-- [ ] Saved plots, library entries, README count, changelog, tests, browser checks, PR.
+- [x] Saved plots, library entries, README count, changelog, tests, browser checks, PR.
 
 ## Progress
 - 2026-12-28 10:26 PST. Lumped port against known answers.
@@ -34,3 +34,7 @@ Started 2026-12-28 10:16 PST. Branch `tapered-slot-antenna`, from 0.2.15.
 - 2026-12-28 15:38 PST. Feeds of the published antennas, change of the complex S11 with finer cells at the feed, all else as published.
   - Horn, two layers in the board and cells of 1.6 mm at the feed: 0.024, 0.021, 0.041, 0.011 and 0.021 at 2, 3, 4, 5 and 6 GHz. At 4 GHz from -19.8 to -17.0 dB; 1 mm gives the same. Two board layers alone give 0.030 of the 0.041.
   - Slot antenna at 2 GHz: 0.003 with 2 mm instead of 4 mm (it has two board layers). Bow-tie at 1 GHz: 0.017 with 2 mm instead of 8 mm. Both are below their stated errors.
+  - A mesh for the horn that holds the right feed: cells of 2 mm at the feed, two board layers, air layers of 3, 21 and 21 mm (264 142 unknowns, fewer than the 274 326 published). It is within 0.002 to 0.010 of the finer feed up to 5 GHz and 0.023 at 6 GHz. The page needs 1941 to 2011 MB with it, against 1319 to 1798 MB as published in the same test, so it does not fit with a margin. Four lighter ones were tried and none fits: 1833 to 2143 MB. Fewer unknowns do not help there; what fills the memory is not known.
+- 2026-12-28 16:12 PST. Checks of build B.
+  - Page: one frequency in 21 to 27 s, 19 frequencies in 7 min. Largest memory of the page in nine runs of the browser test 1372 to 1868 MB (limit 2048), in the built site 1.4 to 1.8 GB for both studies.
+  - Type checks, `pnpm check`, 1866 tests, daily regression (0 moved), interface checks 19 of 19, model check: pass. Pictures at 1440 and 390 px looked at; the field runs through one period in the animation.
