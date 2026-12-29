@@ -14,7 +14,7 @@
 //   list nor one cylinder are converted to a stack (stackFromSolids).
 
 import * as z from 'zod';
-import { quantity, vector, nodeId, resolveQuantity, POS, type Registration, type Registry, type ScopeValue, type CheckIssue } from '@amp/spec';
+import { asWhole, quantity, vector, nodeId, resolveQuantity, POS, type Registration, type Registry, type ScopeValue, type CheckIssue } from '@amp/spec';
 import { buildGeometry2D, type Feature, type Geometry2D } from './model.ts';
 import { revolve } from './extrude.ts';
 import { buildStack, stackFromSolids, MIXED_STACK_ID, type LevelMap, type Stack } from './stack.ts';
@@ -31,7 +31,7 @@ const layerSchema = z.strictObject({
   z0: quantity('m').optional(),
   thickness: quantity('m', POS),
   sketch: z.array(nodeId),
-  nz: z.number().int().min(1).max(100000).optional(),
+  nz: quantity('1', { ge: 1, le: 100000, whole: true }).optional().meta({ description: 'Cells through the layer: a whole number, a parameter or a formula with a whole result' }),
   dz: quantity('m', POS).optional(),
   slopes: z.array(z.strictObject({
     of: nodeId.meta({ description: 'The part of this layer whose walls lean: a 2D feature of the sketch' }),
@@ -130,7 +130,7 @@ export const GEOM_FEATURES: Registration[] = [
     settings: z.strictObject({ z0: quantity('m').optional(), axis: z.enum(['x', 'y', 'z']).optional().meta({ description: 'Direction of the stack, default z. The body is drawn as along z and then turned: with y, sketch x is the height z of the model and sketch y its x; with x, sketch x is y and sketch y is z. For bodies whose side view is the sketch' }), layers: z.array(layerSchema).min(1), map: z.array(levelSchema).min(1).optional().meta({ description: 'Leaning walls: shifts the levels between layers after meshing. Straight walls stay flat plates; every pair lies on a line of the sketches' }) }) },
   { kind: 'feature', type: 'revolve', owner, dims: ['3d'], refs: ['sketch'],
     description: 'Sketch of earlier 2D features (x = distance from the axis, y = z) turned about the z axis: spheres in shells, cones, stepped round lines. Domains <2D domain>.<id>, walls <2D boundary>.<id>; with an angle below a full turn the cut faces <2D domain>.<id>.start (y = 0) and .end',
-    settings: z.strictObject({ sketch: ids, angle: quantity('1', POS).optional().meta({ description: 'Default a full turn; 90 deg with two symmetry planes solves a quarter' }), sectors: z.number().int().min(3).max(720).optional().meta({ description: 'Cells around the axis; default: arcs no longer than mesh.size.hmax' }) }) },
+    settings: z.strictObject({ sketch: ids, angle: quantity('1', POS).optional().meta({ description: 'Default a full turn; 90 deg with two symmetry planes solves a quarter' }), sectors: quantity('1', { ge: 3, le: 720, whole: true }).optional().meta({ description: 'Cells around the axis, a whole number, a parameter or a formula with a whole result; default: arcs no longer than mesh.size.hmax' }) }) },
   { kind: 'feature', type: 'box', owner, dims: ['3d'], check: checkSolid, description: 'Axis-aligned box; boundaries xmin/xmax/ymin/ymax/zmin/zmax',
     settings: z.strictObject({ size: vector('m', 3), center: vector('m', 3) }) },
   { kind: 'feature', type: 'cylinder', owner, dims: ['3d'], check: checkSolid, description: 'Circular cylinder from base centre along axis; boundaries side/bottom/top',
@@ -224,14 +224,14 @@ function sketchFeatures(features: FeatureNodeLike[], ids: readonly string[], who
 
 /** extrude node -> Stack: each layer's sketch = the listed 2D features and their transitive inputs, in spec order. */
 export function stackFromSpec(features: FeatureNodeLike[], ext: FeatureNodeLike, R: Resolver): Stack {
-  const set = (ext.settings ?? {}) as { z0?: unknown; axis?: 'x' | 'y' | 'z'; map?: Array<{ at: string; x?: unknown[]; y?: unknown[]; z?: unknown[] }>; layers: Array<{ id?: string; z0?: unknown; thickness: unknown; sketch: string[]; nz?: number; dz?: unknown; slopes?: Array<{ of: string; angle?: unknown; scale?: unknown[]; drawnScale?: unknown[]; center?: unknown[]; walls?: string[] }>; drawn?: 'top' | 'bottom' }> };
+  const set = (ext.settings ?? {}) as { z0?: unknown; axis?: 'x' | 'y' | 'z'; map?: Array<{ at: string; x?: unknown[]; y?: unknown[]; z?: unknown[] }>; layers: Array<{ id?: string; z0?: unknown; thickness: unknown; sketch: string[]; nz?: unknown; dz?: unknown; slopes?: Array<{ of: string; angle?: unknown; scale?: unknown[]; drawnScale?: unknown[]; center?: unknown[]; walls?: string[] }>; drawn?: 'top' | 'bottom' }> };
   const two = (v: unknown[]): [number, number] => [R.q(v[0]), R.q(v[1])];
   const layers = set.layers.map((L) => {
     const sk = sketchFeatures(features, L.sketch, `extrude ${ext.id}`, R);
     const out: Parameters<typeof buildStack>[0]['layers'][number] = { ...FRESH, thickness: R.q(L.thickness), features: sk };
     if (L.id !== undefined) out.id = L.id;
     if (L.z0 !== undefined) out.z0 = R.q(L.z0);
-    if (L.nz !== undefined) out.nz = L.nz;
+    if (L.nz !== undefined) out.nz = asWhole(R.q(L.nz));
     if (L.dz !== undefined) out.dz = R.q(L.dz);
     if (L.slopes) out.slopes = L.slopes.map((s) => ({ ...FRESH, of: s.of, ...(s.scale ? { scale: two(s.scale), ...(s.drawnScale ? { drawnScale: two(s.drawnScale) } : {}), ...(s.center ? { center: two(s.center) } : {}) } : {}), ...(s.angle !== undefined ? { angle: R.q(s.angle) } : {}), ...(s.walls ? { walls: s.walls } : {}) }));
     if (L.drawn !== undefined) out.drawn = L.drawn;
@@ -276,10 +276,10 @@ export function geometryFromSpec(geo: { dim: number; axisym?: boolean; features:
   if (turned.length) {
     const other = geo.features.filter((f) => !SKETCH_TYPES.has(f.type) && f !== turned[0]);
     if (other.length) throw new Error(`geom: ${other.map((f) => f.id).join(', ')}: a revolve feature is the only solid of its geometry; draw the other parts in its sketch`);
-    const r = turned[0]!, s = (r.settings ?? {}) as { sketch: string[]; angle?: unknown; sectors?: number };
+    const r = turned[0]!, s = (r.settings ?? {}) as { sketch: string[]; angle?: unknown; sectors?: unknown };
     const geometry = buildGeometry2D({ axisym: true, features: sketchFeatures(geo.features, s.sketch, `revolve ${r.id}`, R) }), angle = s.angle !== undefined ? R.q(s.angle) : 2 * Math.PI;
     revolve(geometry, r.id, angle);   // checks the angle and the side of the axis
-    return { dim: 3, solids: [], revolve: { ...FRESH, geometry, id: r.id, angle, ...(s.sectors !== undefined ? { sectors: s.sectors } : {}) } };
+    return { dim: 3, solids: [], revolve: { ...FRESH, geometry, id: r.id, angle, ...(s.sectors !== undefined ? { sectors: asWhole(R.q(s.sectors)) } : {}) } };
   }
   const ext = geo.features.filter((f) => f.type === 'extrude');
   if (ext.length > 1) throw new Error(`geom: one extrude feature per geometry (found ${ext.map((f) => f.id).join(', ')}); put every layer in one stack`);

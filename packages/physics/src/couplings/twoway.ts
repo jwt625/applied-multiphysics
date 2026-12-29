@@ -24,7 +24,7 @@ import { layersOf } from '../coupled/layer.ts';
 import { isTurned } from '../coupled/periodic.ts';
 import { SECTOR_MODES, periodicReasons, solidPath } from '../elastic/bloch.ts';
 import { solidBcsOf } from '../elastic/components.ts';
-import { stiffnessOf, unreadElasticSettings, unusedModuli } from '../elastic/crystal.ts';
+import { crystalAxes, crystalMaterials, crystalNote, orientationMatrix, ownTensor, stiffnessOf, unreadElasticSettings, unusedModuli, type OrientationSpec } from '../elastic/crystal.ts';
 import { strainInputs } from '../elastic/strain.ts';
 import { EPS0 } from '../electrostatics/index.ts';
 import { electrostaticsCrystals } from '../electrostatics/aniso.ts';
@@ -71,6 +71,31 @@ function rotationsOf(spec: Spec, node: CouplingNode): (matId: string) => Mat | n
   }
   const cr = electrostaticsCrystals(spec, node.to);
   return (matId) => { const c = cr.get(matId); return c ? [0, 1, 2].map((i) => [c.A[3 * i]!, c.A[3 * i + 1]!, c.A[3 * i + 2]!]) : null; };
+}
+
+/**
+ * Which stiffness the solid studies of the model use for a material, in words (one entry when all agree). `library`: the
+ * library file of the material has a tensor C.
+ */
+export function stiffnessInUse(spec: Spec, matId: string, library: boolean): string[] {
+  const mat = (spec.materials ?? []).find((m) => m.id === matId) as { id: string; override?: Record<string, unknown> } | undefined, by = new Map<string, string[]>();
+  if (!mat) return [];
+  const tensor = library || ownTensor(mat) !== null, moduli = tensor ? 'E and nu, an average over all directions; the stiffness of the crystal (C) is not used' : 'E and nu, the same in all directions';
+  for (const st of spec.studies ?? []) {
+    if (st.type === 'parametric') continue;
+    const inStudy = (id: string) => !st.physics || st.physics.includes(id);
+    for (const ph of spec.physics ?? []) {
+      if (ph.type !== 'elastic' || !inStudy(ph.id)) continue;
+      const c = ((spec.couplings ?? []) as CouplingNode[]).find((x) => (x.type === 'piezoelectric' || x.type === 'optomechanical') && (x.from === ph.id || x.to === ph.id) && inStudy(x.from) && inStudy(x.to));
+      const o = (ph as { settings?: { crystals?: OrientationSpec[] } }).settings?.crystals?.find((x) => x.material === matId);
+      let text = moduli;
+      if (tensor && c?.type === 'optomechanical') text = 'C of the crystal, averaged around the axis';
+      else if (tensor && c) text = `C of the crystal; ${crystalAxes(rotationsOf(spec, c)(matId))}`;
+      else if (!c && crystalMaterials(spec, ph.id).has(matId)) text = `C of the crystal; ${crystalAxes(o ? orientationMatrix(o, o.rotation !== undefined ? q(spec, o.rotation, `crystals rotation of '${matId}'`) : 0) : null)}`;
+      by.set(text, [...(by.get(text) ?? []), st.id]);
+    }
+  }
+  return by.size < 2 ? [...by.keys()] : [...by].map(([t, s]) => `${[...new Set(s)].join(', ')}: ${t}`);
 }
 
 // ------------------------------------------------------------------------------------------------ piezoelectric
@@ -198,6 +223,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
         if ((eigen || driven) && !(out.rho > 0)) throw new Error(`piezoelectric: material '${mt.id}' has no density rho`);
         const Ct = stiffnessOf(spec, cE.materials, mt), none = Ct && unusedModuli(mt);
         if (none) said.push(none);
+        if (Ct) said.push(crystalNote(mt.id, R));
         let C: Mat;
         if (Ct) C = Ct;
         else if (typeof rec.E === 'number' && typeof rec.nu === 'number') C = isotropicStiffness(rec.E, rec.nu);

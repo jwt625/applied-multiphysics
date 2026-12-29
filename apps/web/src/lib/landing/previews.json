@@ -1480,9 +1480,9 @@
    "plot": "u_short"
   },
   "ln-cantilever-metal-films": {
-   "hash": "83be659968e44b5b1414dffe3fed2f9ad01fb89537e1e654ff6728f17b9b68e9",
+   "hash": "9a4d4c65ede1d872ffa90d9bb2e859cfafef3a5cb96929c237c2f3fe28630cf0",
    "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
-   "engine": "4d8d4274c332",
+   "engine": "0f982bd9009c",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-cantilever-metal-films-geom.webp",
@@ -1491,7 +1491,7 @@
    },
    "status": "solved",
    "cells": 5736,
-   "solveMs": 5111,
+   "solveMs": 7843,
    "plot": "twist_2"
   },
   "ln-fbar-2d": {

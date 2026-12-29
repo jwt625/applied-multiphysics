@@ -146,6 +146,7 @@ export { solveModes } from './modes/index.ts';
 export { solveCavity } from './em3d/index.ts';
 export { solveAcousticModes } from './acoustics/index.ts';
 export { solveAxisymModes, reconstruct3D } from './em-axisym/index.ts';
+export { stiffnessInUse } from './couplings/twoway.ts';
 export { prepareRun, type PrepareArgs, type CaseCtx, type MaterialLibrary } from './prepare.ts';
 export { physicsRegistry, registerPhysics, L4_REGISTRATIONS, RESULT_NAMES } from './registrations.ts';
 export { ENGINE, PHYSICS_VERSION } from './common/solution.ts';

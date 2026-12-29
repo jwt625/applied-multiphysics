@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- The material settings and the solver notes say which stiffness a solid uses: that of the crystal, with the directions of its axes in the model, or an average from E and nu.
+- The number of cells through a layer can be a parameter or a formula, as long as the result is a whole number.
+- Formulas accept a number with its unit as in "0 um - w/2", without brackets. Units down to atto, such as aC and aF.
+- Lithium niobate cantilever between two metal films: the loss now sits in the moving mass of the crystal. The end moves 0.35 instead of 0.33 um per volt at the stretching tone, the quality factor is 1680.
+
 ## 0.2.22 - 2026-12-28
 
 Seventeen new models: magnets and coils, two antenna and guide transitions, lithium niobate benders, sound in silicon, guided light, and two electric circuits. New in the program: electric circuits over frequency, sound and vibrations that leak into an absorbing region or into a fluid, and media that follow a formula of the position. Twenty-one more models show how closely they agree with another solver.
