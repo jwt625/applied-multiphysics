@@ -13,30 +13,34 @@ import { freqSteps, tellStep } from '../common/step-results.ts';
 import type { Cx } from '../coupled/terminals.ts';
 import { GROUND, lineVoltage, solveCircuit, wiringFaults, type CircuitElement, type CircuitState } from './solve.ts';
 
-type Raw = { id: string; between: [string, string]; phase?: unknown; line?: Record<string, unknown> } & Partial<Record<'R' | 'L' | 'C' | 'V' | 'I', unknown>>;
+type Raw = { id: string; between: [string, string]; phase?: unknown } & Partial<Record<'R' | 'L' | 'C' | 'V' | 'I', unknown>>;
 
 export function circuitElements(spec: Spec, physicsId: string): CircuitElement[] {
   const raw = ((physicsNode(spec, physicsId) as { settings?: { elements?: Raw[] } }).settings?.elements ?? []), seen = new Set<string>();
-  return raw.map((e) => {
-    if (seen.has(e.id)) throw new Error(`two elements are called '${e.id}'`);
-    seen.add(e.id);
+  const once = (id: string): void => { if (seen.has(id)) throw new Error(`two elements are called '${id}'`); seen.add(id); };
+  const parts = raw.map((e) => {
+    once(e.id);
     const val = (v: unknown, k: string): number => qty(spec, v, `${e.id}.${k}`), out: CircuitElement = { id: e.id, between: e.between };
     for (const k of ['R', 'L', 'C'] as const) if (e[k] !== undefined) out[k] = val(e[k], k);
     const turn = e.phase !== undefined ? val(e.phase, 'phase') : 0;
     for (const k of ['V', 'I'] as const) if (e[k] !== undefined) { const v = val(e[k], k); out[k] = [v * Math.cos(turn), v * Math.sin(turn)]; }
-    if (e.line) out.line = { length: val(e.line.length, 'line.length'), L: val(e.line.L, 'line.L'), C: val(e.line.C, 'line.C'), ...(e.line.R !== undefined ? { R: val(e.line.R, 'line.R') } : {}), ...(e.line.G !== undefined ? { G: val(e.line.G, 'line.G') } : {}) };
     return out;
   });
+  const lines = bcsOf(spec, physicsId).filter((b) => b.type === 'circuit-line').map((b): CircuitElement => {
+    once(b.id);
+    const s = (b.settings ?? {}) as { between: [string, string] } & Record<string, unknown>, val = (k: string): number => qty(spec, s[k], `${b.id}.${k}`);
+    return { id: b.id, between: s.between, line: { length: val('length'), L: val('L'), C: val('C'), ...(s.R !== undefined ? { R: val('R') } : {}), ...(s.G !== undefined ? { G: val('G') } : {}) } };
+  });
+  return [...parts, ...lines];
 }
 
 /** Faults of the drawing and of the wiring that need no mesh. */
 function faults(spec: Spec, physicsId: string): string[] {
-  const el = circuitElements(spec, physicsId), out = wiringFaults(el), nodes = new Set(el.flatMap((e) => e.between)), lines = new Set(el.filter((e) => e.line).map((e) => e.id));
+  const el = circuitElements(spec, physicsId), out = wiringFaults(el), nodes = new Set(el.flatMap((e) => e.between));
   for (const b of bcsOf(spec, physicsId)) {
-    const s = (b.settings ?? {}) as { node?: string; line?: string };
+    const s = (b.settings ?? {}) as { node?: string };
     if (b.type === 'circuit-node') { if (!nodes.has(String(s.node))) out.push(`'${b.id}' shows node '${s.node}', which no element of the circuit touches (nodes: ${[...nodes].join(', ')})`); }
-    else if (b.type === 'circuit-line') { if (!lines.has(String(s.line))) out.push(`'${b.id}' shows line '${s.line}', which is not a line of the circuit${lines.size ? ` (lines: ${[...lines].join(', ')})` : ''}`); }
-    else out.push(`unsupported condition '${b.type}'`);
+    else if (b.type !== 'circuit-line') out.push(`unsupported condition '${b.type}'`);
   }
   return out;
 }
@@ -49,13 +53,13 @@ function drawing(spec: Spec, physicsId: string, m: Mesh): Array<Shown | null> {
   /** node of the circuit at this place, null inside a line */
   const place = (x: Shown): string | null => ('node' in x ? x.node : x.s < 1e-9 ? ends.get(x.line)![0] : x.s > 1 - 1e-9 ? ends.get(x.line)![1] : null);
   for (const b of bcsOf(spec, physicsId)) {
-    const doms = new Set(selectEntities(m.entities, 'domains', b.select)), s = b.settings as { node?: string; line?: string; along?: string }, mine = new Set<number>();
+    const doms = new Set(selectEntities(m.entities, 'domains', b.select)), s = b.settings as { node?: string; along?: string }, mine = new Set<number>();
     for (const d of doms) { if (owner.has(d)) throw new Error(`circuit: ${m.entities.domains[d]!.id} is drawn twice, by '${owner.get(d)}' and '${b.id}'`); owner.set(d, b.id); }
     for (let c = 0; c < nCells(m); c++) if (doms.has(m.cells.domain[c]!)) for (let a = 0; a < k; a++) mine.add(m.cells.conn[k * c + a]!);
     const ax = s.along?.endsWith('y') ? 1 : 0, back = !!s.along?.startsWith('-');
     let lo = Infinity, hi = -Infinity; for (const v of mine) { const x = m.nodes[2 * v + ax]!; lo = Math.min(lo, x); hi = Math.max(hi, x); }
     for (const v of mine) {
-      const t = (m.nodes[2 * v + ax]! - lo) / (hi - lo), now: Shown = s.line !== undefined ? { line: s.line, s: back ? 1 - t : t } : { node: s.node! }, old = out[v];
+      const t = (m.nodes[2 * v + ax]! - lo) / (hi - lo), now: Shown = b.type === 'circuit-line' ? { line: b.id, s: back ? 1 - t : t } : { node: s.node! }, old = out[v];
       if (old) { const a = place(old), c = place(now); if (a === null || a !== c) throw new Error(`circuit: the part drawn by '${b.id}' touches another part with a different voltage; leave a gap between them`); }
       out[v] = now;
     }

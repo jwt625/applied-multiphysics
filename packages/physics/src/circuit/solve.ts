@@ -67,7 +67,7 @@ export function solveCircuit(el: readonly CircuitElement[], f: number): CircuitS
   const w = 2 * Math.PI * f, nodes = [...new Set(el.flatMap((e) => e.between))].filter((n) => n !== GROUND);
   const at = new Map(nodes.map((n, i) => [n, i])), sources = el.filter((e) => e.V), lines = el.filter((e) => e.line), n0 = nodes.length;
   const n = n0 + sources.length + 2 * lines.length;
-  const A: Cx[][] = Array.from({ length: n }, () => Array.from({ length: n }, (): Cx => [0, 0])), b: Cx[] = Array.from({ length: n }, (): Cx => [0, 0]);
+  const zeros = (): Cx[] => new Array<number>(n).fill(0).map((): Cx => [0, 0]), A: Cx[][] = zeros().map(zeros), b = zeros();
   const add = (i: number | undefined, j: number | undefined, v: Cx): void => { if (i !== undefined && j !== undefined) A[i]![j] = cadd(A[i]![j]!, v); };
   const admittance = (e: CircuitElement): Cx => (e.R !== undefined ? [1 / e.R, 0] : e.L !== undefined ? [0, -1 / (w * e.L)] : [0, w * e.C!]);
   // row of a node: sum of the currents that leave it through the elements = current that sources push into it
@@ -86,7 +86,7 @@ export function solveCircuit(el: readonly CircuitElement[], f: number): CircuitS
     const y = admittance(e); add(i, i, y); add(j, j, y); add(i, j, neg(y)); add(j, i, neg(y));
   }
   // volts, amperes and femtofarads in one system: scale every column, then solveDense scales the rows
-  const col = Array.from({ length: n }, () => 1);
+  const col = new Array<number>(n).fill(1);
   for (let pass = 0; pass < 3; pass++) {
     const row = A.map((r) => Math.max(...r.map((v, j) => mag(v) * col[j]!)) || 1);
     for (let j = 0; j < n; j++) { let s = 0; for (let i = 0; i < n; i++) s = Math.max(s, (mag(A[i]![j]!) * col[j]!) / row[i]!); if (s > 0) col[j]! /= s; }
@@ -108,5 +108,5 @@ export function solveCircuit(el: readonly CircuitElement[], f: number): CircuitS
     const i = e.I ? neg(e.I) : e.V ? x[n0 + sources.indexOf(e)]! : cmul(admittance(e), d);
     I.set(e.id, i); P.set(e.id, e.L !== undefined || e.C !== undefined ? 0 : mean(d, i));
   }
-  return { V, I, I2, P, waves, residual };
+  return { ...FRESH, V, I, I2, P, waves, residual };
 }

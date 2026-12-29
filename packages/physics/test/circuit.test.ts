@@ -68,8 +68,8 @@ test('signs: current of a source enters at its first node, voltage is first agai
 const model = (o: Any = {}): Any => ({ schema: 'amp-spec/0', id: 'c', title: 'c', geometry: { dim: 2, features: [
     { id: 'a', type: 'rect', settings: { size: ['1 mm', '1 mm'], center: ['-3 mm', '0 mm'] } }, { id: 't', type: 'rect', settings: { size: ['4 mm', '0.5 mm'], center: ['0 mm', '0 mm'] } }] },
   mesh: { size: { hmax: '0.3 mm' } },
-  physics: [{ id: 'ckt', type: 'circuit', select: ['dom:a', 'dom:t'], settings: { elements: o.elements ?? [{ id: 'V', between: ['a', 'gnd'], V: '1 V' }, { id: 'C', between: ['a', 'b'], C: '1 pF' }, { id: 'T', between: ['b', 'c'], line: { length: '0.8 m', L: '250 nH/m', C: '100 pF/m' } }, { id: 'R', between: ['c', 'gnd'], R: '50 ohm' }] },
-    bcs: o.bcs ?? [{ id: 'na', type: 'circuit-node', select: ['dom:a'], settings: { node: 'a' } }, { id: 'nt', type: 'circuit-line', select: ['dom:t'], settings: { line: 'T', along: '-x' } }] }],
+  physics: [{ id: 'ckt', type: 'circuit', select: ['dom:a', 'dom:t'], settings: { elements: o.elements ?? [{ id: 'V', between: ['a', 'gnd'], V: '1 V' }, { id: 'C', between: ['a', 'b'], C: '1 pF' }, { id: 'R', between: ['c', 'gnd'], R: '50 ohm' }] },
+    bcs: o.bcs ?? [{ id: 'na', type: 'circuit-node', select: ['dom:a'], settings: { node: 'a' } }, { id: 'T', type: 'circuit-line', select: ['dom:t'], settings: { between: ['b', 'c'], length: '0.8 m', L: '250 nH/m', C: '100 pF/m', along: '-x' } }] }],
   studies: [{ id: 's', type: 'frequency', physics: ['ckt'], settings: o.study ?? { values: ['40 MHz', '60 MHz'] } }] });
 
 test('model file: the drawing shows the voltages, scalars per frequency, repeat runs agree', async () => {
@@ -87,10 +87,10 @@ test('refusals are sentences', async () => {
   assert.match(say({ elements: [...el, { id: 'X', between: ['p', 'gnd'], I: '1 A' }] }), /no path to ground from node 'p' \(a current source is no path\)/);
   assert.match(say({ elements: [...el, { id: 'X', between: ['gnd', 'a'], V: '2 V' }] }), /'X' closes a ring of voltage sources/);
   assert.match(say({ elements: el.slice(1) }), /no source/); assert.match(say({ elements: [...el, el[1]] }), /two elements are called 'C'/);
-  assert.match(say({ bcs: [{ ...bcs[0], settings: { node: 'zz' } }, bcs[1]] }), /shows node 'zz', which no element/); assert.match(say({ bcs: [bcs[0], { ...bcs[1], settings: { line: 'C' } }] }), /'C', which is not a line of the circuit \(lines: T\)/);
+  assert.match(say({ bcs: [{ ...bcs[0], settings: { node: 'zz' } }, bcs[1]] }), /shows node 'zz', which no element/); assert.match(say({ bcs: [bcs[0], { ...bcs[1], id: 'C' }] }), /two elements are called 'C'/);
   assert.match(say({ study: { wavelengths: ['1 m'] } }), /give values in Hz/);
-  const two = validateSpec(model({ elements: [{ id: 'X', between: ['a', 'gnd'], R: '1 ohm', C: '1 pF' }] }), physicsRegistry()).issues.map((i: Any) => i.message).join(' | '); assert.match(two, /exactly one of R, L, C, V, I, line \(given: R, C\)/);
-  await assert.rejects(async () => runStudy(await prepareRun({ spec: model({ bcs: [bcs[0]] }) } as Any)), /dom:t shows no voltage/);
+  const two = validateSpec(model({ elements: [{ id: 'X', between: ['a', 'gnd'], R: '1 ohm', C: '1 pF' }] }), physicsRegistry()).issues.map((i: Any) => i.message).join(' | '); assert.match(two, /exactly one of R, L, C, V, I \(given: R, C\)/);
+  await assert.rejects(async () => runStudy(await prepareRun({ spec: model({ bcs: [bcs[1]] }) } as Any)), /dom:a shows no voltage/);
   const touch = model(); touch.geometry.features[0].settings.center[0] = '-2.5 mm'; await assert.rejects(async () => runStudy(await prepareRun({ spec: touch } as Any)), /touches another part with a different voltage/);
   // inductor and capacitor side by side, exactly at their resonance
   const f = 1 / (2 * Math.PI), ring: CircuitElement[] = [{ id: 'I', between: ['a', 'gnd'], I: [1, 0] }, { id: 'L', between: ['a', 'gnd'], L: 1 }, { id: 'C', between: ['a', 'gnd'], C: 1 }];
