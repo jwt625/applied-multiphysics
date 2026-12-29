@@ -7,6 +7,7 @@
 	import { onMount } from 'svelte';
 	import type { ChatController, ChatState, NavigationHost, ProviderAdapter } from '@amp/agent';
 	import type { Session } from '../workbench/session.svelte';
+	import { isLoadFailure } from '../shell/code-gone';
 	import { DEFAULT_CAPS, mountPanel, type ProviderAbout } from './mount';
 	import { agentStore } from './store.svelte';
 	import { fmt } from '../gfx/ticks';
@@ -54,7 +55,7 @@
 			if (g !== gen) return;
 			chat = r.chat; about = r.about;
 			off = r.chat.subscribe((x) => { st = x; agentStore.tick++; queueMicrotask(() => listEl && (listEl.scrollTop = listEl.scrollHeight)); });
-		}, (e) => { if (g === gen) failed = (e as Error).message; });
+		}, (e) => { const m = (e as Error).message; if (g === gen) failed = isLoadFailure(m) ? 'The agent could not be loaded.' : m; });
 	}
 	function choose(c: ProviderChoice) {
 		choice = c;
