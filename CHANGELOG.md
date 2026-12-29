@@ -5,10 +5,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## 0.2.21 - 2026-12-28
 
-Eighteen new models, most of them for microwaves and millimetre waves: closed cavities, coplanar lines and a filter, a silicon guide between metal guides, probe pads and other small capacitances, combs pulled together by a voltage, and a lithium niobate beam that holds light and vibration. New in the engine: ports for coplanar lines, the force of a static field on a body, permanent magnets, crystals in any direction and repeating sides in electrostatics.
+Seventeen new models, most of them for microwaves and millimetre waves: closed cavities, coplanar lines and a filter, a silicon guide between metal guides, probe pads and other small capacitances, combs pulled together by a voltage, and a lithium niobate beam that holds light and vibration. New in the engine: ports for coplanar lines, the force of a static field on a body, permanent magnets, crystals in any direction and repeating sides in electrostatics.
 
 - New model: a microwave band-pass filter of two quarter-wave coplanar resonators on silicon in a metal box, 11.5 mm long with gaps of 4 um.
-- New model: a fan-shaped metal sheet takes the wave out of a metal guide at 100 GHz and hands it to a coplanar line.
 - New model: a wave goes from a metal guide through a silicon tip into a silicon guide on thin side arms, and back into a metal guide, 80 to 110 GHz.
 - New model: one cell of a silicon guide for millimeter waves on thin side arms, with its bands along the guide.
 - New model: a flat microwave cavity with a silicon plate and a chip that carries two metal pads, with its waves and the capacitance between the pads.

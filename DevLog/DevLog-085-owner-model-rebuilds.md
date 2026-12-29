@@ -19,9 +19,9 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | | Targets |
 |---|---|
 | All targets | 100: 1 to 28 and the released ones of 29 to 100 here, the others below |
-| Released in full | 54, as 63 models |
+| Released in full | 53, as 62 models |
 | Released in part | 3 (rows 19, 26 and 27), as 4 models |
-| In work, nothing released | 17 (58 to 62, 64 to 75) |
+| In work, nothing released | 18 (51, 58 to 62, 64 to 75) |
 
 | # | Target | Models on the site | Since | Compared | Accuracy | Left to do |
 |---|---|---|---|---|---|---|
@@ -75,7 +75,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 48 | Metal guide to tethered silicon guide and back to a metal guide | silicon-guide-between-metal-guides | 0.2.21 | yes | comparison runs | |
 | 49 | Coplanar line between two ports | coplanar-line-two-ports | 0.2.21 | yes | 1 within 10 %; 1 further off | the other calculation has one cell across the gaps |
 | 50 | Coupled coplanar resonators as a band-pass filter | coupled-coplanar-resonator-filter | 0.2.21 | yes | comparison runs | |
-| 51 | Fan-shaped probe from a metal guide to a chip | fan-probe-guide-to-chip-line | 0.2.21 | yes | comparison runs | |
+| 51 | Fan-shaped probe from a metal guide to a chip | fan-probe-guide-to-chip-line | | in work | | taken out before release: half of the opening in the guide wall was closed by metal, and the strip has to keep its width down to the fan |
 | 52 | Open end of a coaxial line with a pin, radiation | open-coax-end-with-pin | 0.2.21 | yes | 1 within 0.1 %; 1 within 10 %; 1 further off | the open wall of the other calculation stands too close |
 | 53 | Probe pads on silicon, capacitance | probe-pads-on-silicon | 0.2.21 | yes | comparison runs | |
 | 54 | Two pads side by side, 3 um above a silicon chip, stray capacitance | pads-above-silicon-chip | 0.2.21 | yes | comparison runs | |
@@ -290,6 +290,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - Comparison of wave 5: the two misses have tested causes in the other calculation, one cell across the gaps of the coplanar line and an open wall too close to the coaxial end.
 - Gaps of the program found by the builders, in work: magnetic field, permittivity and energy of 3D light waves; colour ranges of slices and mirrored halves; pages that were open during a release; ids used twice; empty plots with given potentials only and with logarithms on slices; two points in one evaluation; repeating sides on stacks along x and y; memory of reduced sweeps.
 - 16:05 PST: release 0.2.21 prepared.
+- 16:28 PST: the fan-shaped probe (51) taken out of 0.2.21. The comparison found that a wall condition with a numbered face name (`#2`) closed half of the opening, and that the input sheet left out the full width of the strip. It comes back corrected; the other models with numbered face names are checked.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
