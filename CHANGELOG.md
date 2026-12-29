@@ -5,6 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: a lithium niobate bender on silicon, with the movement of its free end from 100 Hz to 10 MHz.
+- New model: a lithium niobate cantilever between two metal films, with its 20 lowest tones and its answer to a voltage near the stretching tone.
 - New model: a fan-shaped metal sheet takes the wave out of a metal guide at 100 GHz and hands it to a coplanar line.
 - New model: a wave goes from a metal guide through a silicon tip into a silicon guide on thin side arms, and back into a metal guide, 80 to 110 GHz.
 - New model: one cell of a silicon guide for millimeter waves on thin side arms, with its bands along the guide.

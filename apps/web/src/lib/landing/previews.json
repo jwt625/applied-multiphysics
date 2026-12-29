@@ -1388,6 +1388,21 @@
    "solveMs": 6642,
    "plot": "u_short"
   },
+  "ln-cantilever-metal-films": {
+   "hash": "83be659968e44b5b1414dffe3fed2f9ad01fb89537e1e654ff6728f17b9b68e9",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "4d8d4274c332",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-cantilever-metal-films-geom.webp",
+    "mesh": "ln-cantilever-metal-films-mesh.webp",
+    "result": "ln-cantilever-metal-films-result.webp"
+   },
+   "status": "solved",
+   "cells": 5736,
+   "solveMs": 5111,
+   "plot": "twist_2"
+  },
   "ln-fbar-2d": {
    "hash": "a649568186a86088cbc6a1fc5a13098c13b858e4086c537b2b4821d6f67cf68f",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -1507,6 +1522,21 @@
    "cells": 5904,
    "solveMs": 4329,
    "plot": "shape_7"
+  },
+  "ln-silicon-bender": {
+   "hash": "ca1a1921bb745966015dd0c8b22823896be049e955ade1c6be9b5f940f6d6c4f",
+   "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
+   "engine": "4d8d4274c332",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-silicon-bender-geom.webp",
+    "mesh": "ln-silicon-bender-mesh.webp",
+    "result": "ln-silicon-bender-result.webp"
+   },
+   "status": "solved",
+   "cells": 12705,
+   "solveMs": 3826,
+   "plot": "bend"
   },
   "ln-strip-backward-phase-matching": {
    "hash": "521e71d4a4ee1fb2f782e5a875d43525f44bea3d461b9d17e29c09f1515f5600",
