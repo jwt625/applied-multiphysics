@@ -2652,5 +2652,27 @@
 		"left_out": [
 			"Pressure further away, where the model has its absorbing layers"
 		]
+	},
+	"ln-to-silicon-sound-guide": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table",
+		"metrics": [
+			{
+				"name": "Propagation constants of the four waves in the silicon strip",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l3": 3,
+					"l2": 1
+				}
+			},
+			{
+				"name": "Power of the wave that goes on into the silicon strip",
+				"level": "l2"
+			}
+		],
+		"left_out": [
+			"The lithium niobate side: at that end the other calculation sends in and takes out waves without their electric field, although its strip has one, so they are not the waves of the strip"
+		]
 	}
 }
