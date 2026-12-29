@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boxMesh, nCells, rectTriMesh } from '../src/common/mesh.ts';
 import { solvePiezo } from '../src/coupled/piezo.ts';
+import { solvePiezoDriven } from '../src/coupled/piezo-driven.ts';
 import { solvePiezoBands } from '../src/coupled/piezo-bands.ts';
 import { solveElasticBloch } from '../src/elastic/bloch.ts';
 import { runStudy } from '../src/driver.ts';
@@ -105,4 +106,26 @@ test('potential that does not repeat: a short cell without charge on any side is
   assert.ok(Math.abs(open.f / ref(true) - 1) < 3e-3, `${open.f} ${ref(true)}`);
   assert.ok(Math.abs(tied.f / ref(false) - 1) < 1e-3, `${tied.f} ${ref(false)}`);
   assert.ok(open.notes.some((n) => n.includes('does not repeat')) && !open.notes.some((n) => n.includes('no mean value')));
+});
+
+test('potential that does not repeat, at a wavevector: the free constant of the potential is no mode, so the count finds every listed mode and no other', async () => {
+  for (const [nx, ny, k] of [[4, 6, 0.25], [5, 7, 0.4], [6, 8, 0.1], [3, 9, 0.33]] as const) {
+    const mesh = rectTriMesh({ x: [0, h], y: [-h, 0], nx, ny, order: 2 }), nc = nCells(mesh), ones = new Uint8Array(nc).fill(1);
+    const c = { mesh, model: 'plane-strain' as const, solid: ones, dielectric: ones, matOf: new Int32Array(nc), mats: [m0], solidBcs: [], ground: [], potentials: [], floating: [], openPotential: true };
+    const sides = { id: 'px', select: ['bnd:rect.left', 'bnd:rect.right'] };
+    const low = await solvePiezo({ ...c, periodic: [{ ...sides, k }], study: { kind: 'eigen', nModes: 6 } }), f = low.steps!.values;
+    const near = await solvePiezo({ ...c, periodic: [{ ...sides, k }], study: { kind: 'eigen', nModes: 4, shiftHz: (f[2]! + f[3]!) / 2 } });
+    const path = await solvePiezoBands({ ...c, periodic: [sides], path: way([k]), nModes: 6 });
+    for (const s of [low, near, path]) assert.deepEqual(((s as { notes?: string[] }).notes ?? []).filter((n) => n.includes('may be missing')), [], `${nx} x ${ny}, k ${k}`);
+    near.steps!.values.forEach((v) => assert.ok([...f].some((w) => Math.abs(v / w - 1) < 1e-8) || v > f[5]!, `${v}`));
+    bandsOf(path).f[0]!.forEach((v, i) => assert.ok(Math.abs(v / f[i]! - 1) < 1e-7));
+    // the reference of the potential is its mean over the cell: for equal triangles the mean over the middles of their sides
+    const driven = await solvePiezoDriven({ ...c, solidBcs: [{ type: 'traction', select: ['bnd:rect.top'], t: [0, 1e5] }], terminals: [], periodic: [{ ...sides, k }], freqs: [1e6] });
+    assert.ok(!((driven as { notes?: string[] }).notes ?? []).some((n) => n.includes('nearly singular')));
+    for (const [s, step] of [[low, 5], [path, 5], [driven, 0]] as const) for (const name of ['V_re', 'V_im']) {
+      const V = s.fields.find((x) => x.name === name && x.step === step)!.data; let sum = 0, big = 0;
+      for (let e = 0; e < nc; e++) for (let q = 3; q < 6; q++) { const v = V[mesh.cells.conn[6 * e + q]!]!; sum += v; big = Math.max(big, Math.abs(v)); }
+      assert.ok(Math.abs(sum / (3 * nc)) < 1e-9 * big, `${name} ${sum} ${big}`);
+    }
+  }
 });

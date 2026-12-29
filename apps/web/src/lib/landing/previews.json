@@ -387,6 +387,21 @@
    "plot": "warp_line",
    "line": true
   },
+  "chirped-finger-transducer": {
+   "hash": "970b620d30cd432dc9be9a9325e06096acfc861bbdeb9b148957b8a65f150588",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "3a6ec8916afd",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "chirped-finger-transducer-geom.webp",
+    "mesh": "chirped-finger-transducer-mesh.webp",
+    "result": "chirped-finger-transducer-result.webp"
+   },
+   "status": "solved",
+   "cells": 13443,
+   "solveMs": 15666,
+   "plot": "motion"
+  },
   "clamped-ln-drum": {
    "hash": "0111ab4eae812f9d7e7acc151f63308093879aa60617aa888529c62dad248c7a",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -522,6 +537,22 @@
    "solveMs": 591,
    "plot": "map"
   },
+  "complex-potential-levels": {
+   "hash": "c45a6b4572cd1b8c7ee8543d06a013550ecbf38d8a67d90509644995ee4ae954",
+   "materials": "",
+   "engine": "9c0baa78061c",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "complex-potential-levels-geom.webp",
+    "mesh": "complex-potential-levels-mesh.webp",
+    "result": "complex-potential-levels-result.webp"
+   },
+   "status": "solved",
+   "cells": 11188,
+   "solveMs": 6839,
+   "plot": "against_N",
+   "line": true
+  },
   "coplanar-line-two-ports": {
    "hash": "fed5e1db20020bbf6e4fe8f0d9d7321735075621821471e13f19300dad08838a",
    "materials": "",
@@ -551,6 +582,21 @@
    "cells": 6907,
    "solveMs": 459,
    "plot": "B_map"
+  },
+  "copper-rod-seven-plates": {
+   "hash": "77d67f72b5915564fe0e6189761ee7a6080df7eee23c864183ed95d17f1fa594",
+   "materials": "e495cbd94312b0f715571699d001b36d7aac6c81ac90b9bc031f33abb7ac0bd5",
+   "engine": "b82e43a75151",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "copper-rod-seven-plates-geom.webp",
+    "mesh": "copper-rod-seven-plates-mesh.webp",
+    "result": "copper-rod-seven-plates-result.webp"
+   },
+   "status": "solved",
+   "cells": 13536,
+   "solveMs": 17943,
+   "plot": "metal"
   },
   "copper-via-array-surface-stress": {
    "hash": "8502540ecfe9f9175f03dc7e4f470f7b076d890f555971e83cae0c95ae3f3e0d",
@@ -1418,6 +1464,21 @@
    "solveMs": 2419,
    "plot": "E_map"
   },
+  "light-behind-black-strip": {
+   "hash": "0707888a87fb3e96129c8d6d4ebe069b5d736b308e0f9e51a568317885def60f",
+   "materials": "",
+   "engine": "ae1941f7fc28",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "light-behind-black-strip-geom.webp",
+    "mesh": "light-behind-black-strip-mesh.webp",
+    "result": "light-behind-black-strip-result.webp"
+   },
+   "status": "solved",
+   "cells": 156087,
+   "solveMs": 6235,
+   "plot": "intensity"
+  },
   "line-between-capacitors": {
    "hash": "ce73998408cec19c6952c13ba933daceccbcc6a42ec8f65e6c96dc0ab4be749a",
    "materials": "",
@@ -1432,6 +1493,21 @@
    "cells": 629,
    "solveMs": 181,
    "plot": "half_3"
+  },
+  "line-current-index-by-angle": {
+   "hash": "fe379df445d6b77087576bb1314c341b9d3f9fae114863266579bb24d7723594",
+   "materials": "",
+   "engine": "ae1941f7fc28",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "line-current-index-by-angle-geom.webp",
+    "mesh": "line-current-index-by-angle-mesh.webp",
+    "result": "line-current-index-by-angle-result.webp"
+   },
+   "status": "solved",
+   "cells": 116030,
+   "solveMs": 6392,
+   "plot": "waves"
   },
   "ln-beam-cavity": {
    "hash": "c964cb940ffb2d1e4ab00bda6df76715114c11dc3812ddcb48ba9636d415e70f",
@@ -1480,9 +1556,9 @@
    "plot": "u_short"
   },
   "ln-cantilever-metal-films": {
-   "hash": "83be659968e44b5b1414dffe3fed2f9ad01fb89537e1e654ff6728f17b9b68e9",
+   "hash": "9a4d4c65ede1d872ffa90d9bb2e859cfafef3a5cb96929c237c2f3fe28630cf0",
    "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
-   "engine": "4d8d4274c332",
+   "engine": "0f982bd9009c",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-cantilever-metal-films-geom.webp",
@@ -1491,7 +1567,7 @@
    },
    "status": "solved",
    "cells": 5736,
-   "solveMs": 5111,
+   "solveMs": 7843,
    "plot": "twist_2"
   },
   "ln-fbar-2d": {
@@ -1523,6 +1599,21 @@
    "cells": 48795,
    "solveMs": 22311,
    "plot": "film_moves"
+  },
+  "ln-film-on-silicon-100ghz": {
+   "hash": "882e02449d8dac8de00bf84a667671e8ae13fe0de2b346f6583f754d2b63c1c5",
+   "materials": "4afe390850410b0d52d08e9d235e6906a58a284ebf25845d26427d492fbd19e2",
+   "engine": "3a6ec8916afd",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-film-on-silicon-100ghz-geom.webp",
+    "mesh": "ln-film-on-silicon-100ghz-mesh.webp",
+    "result": "ln-film-on-silicon-100ghz-result.webp"
+   },
+   "status": "solved",
+   "cells": 30704,
+   "solveMs": 48609,
+   "plot": "motion"
   },
   "ln-folded-bender": {
    "hash": "a04898d3600a21a3e0b66972fa6d4ddaf6f6516da26bee2ac582a24e42f67b10",
@@ -1630,9 +1721,9 @@
    "plot": "shape_7"
   },
   "ln-silicon-bender": {
-   "hash": "ca1a1921bb745966015dd0c8b22823896be049e955ade1c6be9b5f940f6d6c4f",
+   "hash": "469218653659dc6945f2407cbff9f6195d04cc8c14186c8914988e3953ead3b4",
    "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
-   "engine": "4d8d4274c332",
+   "engine": "70acd98fbb46",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-silicon-bender-geom.webp",
@@ -1641,7 +1732,7 @@
    },
    "status": "solved",
    "cells": 12705,
-   "solveMs": 3826,
+   "solveMs": 3988,
    "plot": "bend"
   },
   "ln-strip-backward-phase-matching": {
@@ -1688,6 +1779,21 @@
    "cells": 11430,
    "solveMs": 2794,
    "plot": "tilt_height"
+  },
+  "ln-to-silicon-sound-guide": {
+   "hash": "599b3d20c99f5da756615fd18f6dc5436f0640c59a7ec580eaa1cdb084345bef",
+   "materials": "4afe390850410b0d52d08e9d235e6906a58a284ebf25845d26427d492fbd19e2",
+   "engine": "3f8d361a7651",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-to-silicon-sound-guide-geom.webp",
+    "mesh": "ln-to-silicon-sound-guide-mesh.webp",
+    "result": "ln-to-silicon-sound-guide-result.webp"
+   },
+   "status": "solved",
+   "cells": 2244,
+   "solveMs": 3465,
+   "plot": "side"
   },
   "loop-beside-line": {
    "hash": "20ecadb42a4f1b2bbaed04eb9099da52e93682cdd37065268afbdb5e3fbd8e07",
@@ -1780,6 +1886,21 @@
    "cells": 38892,
    "solveMs": 2048,
    "plot": "p_mode"
+  },
+  "metal-comb-on-ln-ridge": {
+   "hash": "a3a43f97ba49cc2a2d833db953971d48ceedf35746793f6bc0b6e35b1abb797d",
+   "materials": "d7feccc3bd3b2202ab76efd857eb08a633164408324e20c95d43dd368d8bdec5",
+   "engine": "cf8d48ac2237",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "metal-comb-on-ln-ridge-geom.webp",
+    "mesh": "metal-comb-on-ln-ridge-mesh.webp",
+    "result": "metal-comb-on-ln-ridge-result.webp"
+   },
+   "status": "solved",
+   "cells": 4392,
+   "solveMs": 7277,
+   "plot": "w0"
   },
   "micro-coax-lgeom": {
    "hash": "74e0dde853cab52aacd842c397e1ddcb5acfd181c5590313b0f751ca184176a1",
@@ -2582,6 +2703,21 @@
    "solveMs": 1325,
    "plot": "Ez_magnitude"
   },
+  "rubber-letters-in-glass": {
+   "hash": "d3738e28729e83595e432ce622b2707dee6469391ec7da90ecff0764e20c7bdc",
+   "materials": "633cdb42b2f96d29d0d140b08be468e5f0b633e0d4b0228fab3bddc7fb86391e",
+   "engine": "9c0baa78061c",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "rubber-letters-in-glass-geom.webp",
+    "mesh": "rubber-letters-in-glass-mesh.webp",
+    "result": "rubber-letters-in-glass-result.webp"
+   },
+   "status": "solved",
+   "cells": 35600,
+   "solveMs": 2038,
+   "plot": "shear"
+  },
   "rutile-cpw-quarter-wave": {
    "hash": "a3ce52a26fd596179f688b667170140b0040330d350d6a2a0a05b19b6927f8c7",
    "materials": "",
@@ -2874,9 +3010,9 @@
    "plot": "u_mode"
   },
   "sic-microdisk-breathing": {
-   "hash": "f2c64a5c1ad3b02c4c9de98c7a6189df7903da0801ccbd13272a2c033edbdd16",
+   "hash": "7887c5c84192358d93ca0bc5b670a1f587401af3c3f810788cd310d8ff29ef22",
    "materials": "cfedef56cd7336001d76e9d4e84321729fbf38ab7daa224c62e3d93989437db4",
-   "engine": "f4895e3dc29a",
+   "engine": "1fea33f0c8bf",
    "date": "2026-12-28",
    "files": {
     "geom": "sic-microdisk-breathing-geom.webp",
@@ -2885,13 +3021,13 @@
    },
    "status": "solved",
    "cells": 1640,
-   "solveMs": 228,
+   "solveMs": 182,
    "plot": "u_mode"
   },
   "sic-microdisk-optical-modes": {
-   "hash": "ff86265a89653f24c2a3e594d9986f38b443738e55a996e8083adf439df92933",
+   "hash": "b14cdcde834ac52d1191aec1227dfa25f23ce9b4abf4ec9de621e48529d0215e",
    "materials": "",
-   "engine": "f4895e3dc29a",
+   "engine": "1fea33f0c8bf",
    "date": "2026-12-28",
    "files": {
     "geom": "sic-microdisk-optical-modes-geom.webp",
@@ -2900,7 +3036,7 @@
    },
    "status": "solved",
    "cells": 1726,
-   "solveMs": 2377,
+   "solveMs": 1836,
    "plot": "e_mode"
   },
   "sic-ring-heater": {
@@ -3039,6 +3175,21 @@
    "solveMs": 25609,
    "plot": "wave"
   },
+  "silicon-guide-vibration-shield": {
+   "hash": "ae7ec2c7eece9cfbea371a074fdb7071aec3c9982c247f97425ef75b974a5889",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "cf8d48ac2237",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-guide-vibration-shield-geom.webp",
+    "mesh": "silicon-guide-vibration-shield-mesh.webp",
+    "result": "silicon-guide-vibration-shield-result.webp"
+   },
+   "status": "solved",
+   "cells": 4860,
+   "solveMs": 5638,
+   "plot": "first"
+  },
   "silicon-hot-strip": {
    "hash": "f0e1d4107f17fda56e566a3e155d39435b629e834bcc9e977937f2f5c246d7b5",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
@@ -3053,6 +3204,21 @@
    "cells": 1640,
    "solveMs": 456,
    "plot": "T_map"
+  },
+  "silicon-nanobeam-breathing-cell": {
+   "hash": "c5c9c2a4deccab831a8e780f06564e037661a42bc0feb59075a4ddeefacc306c",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "b82e43a75151",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-nanobeam-breathing-cell-geom.webp",
+    "mesh": "silicon-nanobeam-breathing-cell-mesh.webp",
+    "result": "silicon-nanobeam-breathing-cell-result.webp"
+   },
+   "status": "solved",
+   "cells": 5796,
+   "solveMs": 6526,
+   "plot": "light_1"
   },
   "silicon-plate-waves": {
    "hash": "d4afff44eadd14fb62199d963108377f543d0ab2645974b124b0b4831634ce8a",
@@ -3146,6 +3312,21 @@
    "cells": 49191,
    "solveMs": 2322,
    "plot": "field_fwd"
+  },
+  "silicon-strip-on-metal-comb": {
+   "hash": "1cfdc148818b053b6060c697d59daf103a30142dc104b23489b304c033b22c6b",
+   "materials": "3de5bb4cbc789321c4c60e5b4a010257e49af35bdc303c0c532bcb4d39eabc0a",
+   "engine": "cf8d48ac2237",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-strip-on-metal-comb-geom.webp",
+    "mesh": "silicon-strip-on-metal-comb-mesh.webp",
+    "result": "silicon-strip-on-metal-comb-result.webp"
+   },
+   "status": "solved",
+   "cells": 6204,
+   "solveMs": 8879,
+   "plot": "w0"
   },
   "silicon-strip-titania-coating": {
    "hash": "325f7a724494001bf358db7ff6eef1fb4383c067b8b3b5ed99ab773e29919f29",
@@ -3363,6 +3544,21 @@
    "solveMs": 4551,
    "plot": "p_total"
   },
+  "sound-source-in-graded-air": {
+   "hash": "d95cf24fe5bc8073684cf48c8baddcc17cc7f65b88860feebef80b263cff5987",
+   "materials": "",
+   "engine": "73a1d22e6c08",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "sound-source-in-graded-air-geom.webp",
+    "mesh": "sound-source-in-graded-air-mesh.webp",
+    "result": "sound-source-in-graded-air-result.webp"
+   },
+   "status": "solved",
+   "cells": 54562,
+   "solveMs": 1968,
+   "plot": "level"
+  },
   "star-coupler-100ghz": {
    "hash": "dbbd67fb4bd445316dea479170b1acd5f06af25413dccc91e13f738950cbc83e",
    "materials": "",
@@ -3437,6 +3633,21 @@
    "cells": 609,
    "solveMs": 212,
    "plot": "u_stat"
+  },
+  "strip-transducer-under-water": {
+   "hash": "a551247db68ef379f4a78634d8de0997a0f9c9b50b3c81057585639eb887566d",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "10faa3609091",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "strip-transducer-under-water-geom.webp",
+    "mesh": "strip-transducer-under-water-mesh.webp",
+    "result": "strip-transducer-under-water-result.webp"
+   },
+   "status": "solved",
+   "cells": 3738,
+   "solveMs": 22479,
+   "plot": "beams"
   },
   "strips-on-sapphire-normal-drive": {
    "hash": "822ee82d5e5a692adb484eafd72f593461bfe77a8e15b3242bb680b33d7bb3dc",
@@ -3709,6 +3920,21 @@
    "solveMs": 1558,
    "plot": "T_map"
   },
+  "transducer-into-silicon-plate": {
+   "hash": "a703612965c59050133151fe8cc9803558a38663d3ba7df2b96ba89586cc3c81",
+   "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "transducer-into-silicon-plate-geom.webp",
+    "mesh": "transducer-into-silicon-plate-mesh.webp",
+    "result": "transducer-into-silicon-plate-result.webp"
+   },
+   "status": "solved",
+   "cells": 7833,
+   "solveMs": 19903,
+   "plot": "fingers"
+  },
   "tsv-stress-3d": {
    "hash": "a5880fbf42dac73c554114ab659886c0548e37bf53f752f044365a4b2dd94187",
    "materials": "9af7d6b888414fe55214fb5b821e844b0df624ea2bb12ea2b5da445851df84db",
@@ -3798,6 +4024,21 @@
    "cells": 3667,
    "solveMs": 306,
    "plot": "V_map"
+  },
+  "two-wired-ln-blocks": {
+   "hash": "63f131f18d96165576e67607a091c002cd2091265414934adcaad2ce955a8559",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "367dc9da8883",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "two-wired-ln-blocks-geom.webp",
+    "mesh": "two-wired-ln-blocks-mesh.webp",
+    "result": "two-wired-ln-blocks-result.webp"
+   },
+   "status": "solved",
+   "cells": 18963,
+   "solveMs": 23836,
+   "plot": "at1"
   },
   "undercut-ring-modulator-disk-vibration": {
    "hash": "957ab503b3181782fe7abb378c944cc8c05bd34715b5a27775e33ded76b0e1f2",
@@ -3932,6 +4173,51 @@
    "status": "solved",
    "cells": 180,
    "solveMs": 135
+  },
+  "ln-line-beside-shield": {
+   "hash": "87958024c347608a4a9a5ff586140a12d41657680602ddf3265fd43ca9eff4cb",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-line-beside-shield-geom.webp",
+    "mesh": "ln-line-beside-shield-mesh.webp",
+    "result": "ln-line-beside-shield-result.webp"
+   },
+   "status": "solved",
+   "cells": 7452,
+   "solveMs": 16030,
+   "plot": "side"
+  },
+  "ln-ridge-on-sapphire-sound": {
+   "hash": "5529abd227cc63a6bee004bc618f9b8396584a366b2d922ebfba0b5b15c3c6c6",
+   "materials": "955ae5db5219f50b89f227fea276eff8b3c031b10f5f75a127beab89fc8d06a3",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-ridge-on-sapphire-sound-geom.webp",
+    "mesh": "ln-ridge-on-sapphire-sound-mesh.webp",
+    "result": "ln-ridge-on-sapphire-sound-result.webp"
+   },
+   "status": "solved",
+   "cells": 4260,
+   "solveMs": 4146,
+   "plot": "up"
+  },
+  "ln-transducer-cell-on-silicon": {
+   "hash": "462058ed54424f08031408fd83f14d167e5a06c170fd861ee21ae3a6a3021412",
+   "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-transducer-cell-on-silicon-geom.webp",
+    "mesh": "ln-transducer-cell-on-silicon-mesh.webp",
+    "result": "ln-transducer-cell-on-silicon-result.webp"
+   },
+   "status": "solved",
+   "cells": 3939,
+   "solveMs": 4013,
+   "plot": "wave"
   }
  }
 }

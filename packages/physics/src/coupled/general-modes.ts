@@ -76,7 +76,7 @@ export function generalSolver(pat: Csr, A: CVec, signal?: AbortSignal): GeneralS
   };
 }
 
-export interface GeneralModes { pairs: Array<{ lambda: Cx; x: CVec; residual: number }>; converged: boolean; basis: number; doubled: boolean }
+export interface GeneralModes { pairs: Array<{ lambda: Cx; /** omega of a quadratic problem */ root?: Cx; x: CVec; residual: number }>; converged: boolean; basis: number; doubled: boolean }
 /** The nWant eigenpairs nearest sigma, sorted by distance to it. */
 export function generalModes(p: { pat: Csr; K: CVec; M: CVec }, o: { sigma: number; nWant: number; tol: number; record?: ModeSearch | null; signal?: AbortSignal }): GeneralModes {
   const { pat, K, M } = p, n = pat.n, F = generalSolver(pat, { re: K.re.map((v, q) => v - o.sigma * M.re[q]!), im: K.im.map((v, q) => v - o.sigma * M.im[q]!) }, o.signal);
@@ -108,7 +108,7 @@ export function quadraticModes(p: { pat: Csr; K: CVec; M: CVec; D: CVec }, o: { 
     const x = { re: z.re.slice(0, n), im: z.im.slice(0, n) }, om: Cx = [w * (1 + r.approx[j]![0]), w * r.approx[j]![1]], lambda: Cx = [om[0] ** 2 - om[1] ** 2, 2 * om[0] * om[1]];
     const R = cspmv(pat, K, x), Dx = cspmv(pat, D, x), Mx = cspmv(pat, M, x), all = size(R) + cabs(om) * size(Dx) + cabs(lambda) * size(Mx);
     caxpy(R, [-om[1], om[0]], Dx); caxpy(R, [-lambda[0], -lambda[1]], Mx);
-    return { ...FRESH, lambda, x, residual: size(R) / all };
+    return { ...FRESH, lambda, root: om, x, residual: size(R) / all };
   });
   return { ...FRESH, pairs, converged: r.converged, basis: r.basis, doubled: F.doubled };
 }

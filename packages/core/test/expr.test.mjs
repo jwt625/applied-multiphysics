@@ -90,3 +90,18 @@ test('E4/E6/E7 (expr part): one position per message, ambiguous exponent units',
   assert.equal(compileExpression('(2^2)[um]', constScope()).unit, 'm');
   assert.equal(parseUnit('dB/cm').factor, 100);
 });
+
+test('a unit may follow a number directly inside a formula; products of units need brackets', () => {
+  const v = (src, names = {}) => compileExpression(src, { resolve: (n) => (n in names ? { kind: 'const', re: names[n], dim: [1, 0, 0, 0, 0] } : null) }).constant.re;
+  assert.equal(v('0 um - w/2', { w: 4e-6 }), -2e-6);
+  assert.equal(v('5 um*w', { w: 2 }), v('5[um]*w', { w: 2 }));
+  assert.equal(v('2 um^2/w', { w: 1 }), v('2[um^2]/w', { w: 1 }));
+  assert.equal(v('-3 um + max(1 um, w)', { w: 0 }), v('-3[um] + max(1[um], w)', { w: 0 }));
+  assert.throws(() => v('3 m/s - w', { w: 1, s: 1 }), /can be read in two ways; write 3\[m\/s\]/);
+  assert.throws(() => v('2 w + 1', { w: 1 }), /'w' after a number is not a unit; for a product write 2\*w/);
+  assert.throws(() => v('w^2 um', { w: 1 }), /ambiguous/);
+});
+
+test('charges and other values down to atto', () => {
+  for (const [u, f] of [['pC', 1e-12], ['fC', 1e-15], ['aC', 1e-18], ['aF', 1e-18], ['aJ', 1e-18]]) assert.equal(parseUnit(u).factor, f);
+});

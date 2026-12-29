@@ -22,7 +22,7 @@ import { absorberShare } from './damped.ts';
 import { addFluid, requireDryLayers } from './fluid.ts';
 import { generalModes, quadraticModes } from './general-modes.ts';
 import { assembleLayers, layerFrame, layerPatterns } from './layer.ts';
-import { assemblePiezo, type PiezoProblem, type PiezoSystem } from './piezo.ts';
+import { assemblePiezo, centrePotential, holdPotentials, type FreeBody, type PiezoProblem, type PiezoSystem } from './piezo.ts';
 
 export const PIEZO_WAVES_NORMALIZATION = 'int rho |u|^2 dV = 1 outside absorbing layers (SI numbers, kg m^2; 2D per unit thickness), the largest component real and positive; V scaled with u; time factor exp(+i omega t), u(x + a) = u(x) exp(-i k.a)';
 
@@ -49,7 +49,7 @@ export function openReasons(r: HermitianResult): string[] {
 }
 
 /** Displacement and potential of one mode in SI units, `energy` = x^H M x of the body. `factor`: what each unknown was multiplied with. */
-export function modeFields(p: PiezoProblem, s: PiezoSystem, of: { free: Uint8Array; index: ArrayLike<number>; d: Float64Array }, x: CVec, energy: number, step: number): { fields: FieldData[]; factor: [number, number] } {
+export function modeFields(p: PiezoProblem, s: PiezoSystem, of: { free: Uint8Array; index: ArrayLike<number>; d: Float64Array }, x: CVec, energy: number, step: number, /** dielectrics whose potential is known up to a constant: their mean is 0 */ bodies: readonly FreeBody[] | null = null): { fields: FieldData[]; factor: [number, number] } {
   const m = p.mesh, dim = m.dim, nn = nNodes(m), nComp = dim + 1, { map, turn } = s, { free, d } = of, fields: FieldData[] = [];
   const space = cellOrder(m) === 2 ? 'H1P2' as const : 'H1P1' as const, tagU = p.tags ? { physics: p.tags.u } : {}, tagV = p.tags ? { physics: p.tags.V } : {};
   const at = (v: number, c: number): [number, number] => {
@@ -68,6 +68,7 @@ export function modeFields(p: PiezoProblem, s: PiezoSystem, of: { free: Uint8Arr
     un[v] = Math.sqrt(t);
     if (map[nComp * v + dim]! >= 0) { const [a, b] = at(v, dim); Vr[v] = a * cr - b * ci; Vi[v] = a * ci + b * cr; Va[v] = Math.hypot(Vr[v]!, Vi[v]!); }
   }
+  if (bodies) { centrePotential(m, bodies, Vr); centrePotential(m, bodies, Vi); for (let v = 0; v < nn; v++) Va[v] = Math.hypot(Vr[v]!, Vi[v]!); }
   const put = (name: string, unit: string, components: 1 | 2 | 3, data: Float64Array, tag: object): void => { fields.push({ ...FRESH, name, unit, space, components, data, step, ...tag }); };
   put('u_re', 'm', dim as 2 | 3, ur, tagU); put('u_im', 'm', dim as 2 | 3, ui, tagU); put('normu', 'm', 1, un, tagU);
   if (p.dielectric.some((c) => c === 1)) { put('V_re', 'V', 1, Vr, tagV); put('V_im', 'V', 1, Vi, tagV); put('V_abs', 'V', 1, Va, tagV); }
@@ -80,7 +81,8 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
   const L = p.layers;
   if (L && !(st.shiftHz && st.shiftHz > 0)) throw new Error(`${who}: an eigen study with an absorbing layer needs the frequency to search near (settings.shift): the strength of the layer belongs to it`);
   timer.start('assemble');
-  const s0 = assemblePiezo(p);
+  // a potential that does not repeat is free by a constant at every wavevector
+  const s0 = assemblePiezo(p), bodies = p.openPotential ? holdPotentials(p, s0) : null;
   if (p.fluid && L) requireDryLayers(m, p.fluid, p.solid, L);
   const W = p.fluid ? addFluid(m, p.solid, s0, p.fluid) : null, s = W ? W.sys : s0, { pat, K, KI, M, MI, floatDof, ties, turn } = s, damp = s0.damp, lossy = !!L || !!damp || !!W;
   if (W && !(st.shiftHz && st.shiftHz > 0)) throw new Error(`${who}: an eigen study of this solid in a fluid needs the frequency to search near (settings.shift)`);
@@ -122,7 +124,7 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
     const om = csqrt([lam[i]![0], lam[i]![1]]), f = lossy ? om[0] / (2 * Math.PI) : hertz(lam[i]![0]);
     freqs[i] = f;
     scalars[`f_${i}`] = scalar(f, 'Hz');
-    const e = cdotc(x, hermitianMul(R.pat, body, x))[0], shape = modeFields(p, s, { free, index: R.map, d }, x, e, i), [cr, ci] = shape.factor;
+    const e = cdotc(x, hermitianMul(R.pat, body, x))[0], shape = modeFields(p, s, { free, index: R.map, d }, x, e, i, bodies), [cr, ci] = shape.factor;
     if (lossy) {
       const g = absorberShare(p, shape.fields[0]!.data as Float64Array, shape.fields[1]!.data as Float64Array);   // the rest of the solid holds 1 - g.damped
       imag[i] = om[1] / (2 * Math.PI);

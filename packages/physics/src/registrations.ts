@@ -12,6 +12,7 @@ import { COUPLING_REGISTRATIONS } from './couplings/index.ts';
 import { HEAT_CONDITIONS, HEAT_SCALARS, HEAT_SETTINGS } from './heat/spec.ts';
 import { MOISTURE_REGISTRATIONS } from './moisture/spec.ts';
 import { PLANNED_REGISTRATIONS } from './planned.ts';
+import { EQUATION_REGISTRATIONS, RESULT_NAMES_EQUATION } from './equation/spec.ts';
 import { CIRCUIT_REGISTRATIONS, RESULT_NAMES_CIRCUIT } from './circuit/spec.ts';
 import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './modes/coupled.ts';
 import { SEMI_REGISTRATIONS, RESULT_NAMES_SEMI } from './semi/spec.ts';
@@ -44,6 +45,13 @@ export const L4_REGISTRATIONS: Registration[] = [
     settings: z.strictObject({ R0: quantity('1', { gt: 0, lt: 1 }).optional().meta({ description: 'amplitude with which the fastest wave comes back at normal incidence on a fine mesh (default 1e-6); smaller is stronger and needs a finer mesh in the layer' }), order: z.number().int().min(0).max(4).optional().meta({ description: 'growth of the absorption with depth (default 2)' }) }) },
   { kind: 'bc', type: 'damped-density', ...own, for: ['elastic'], select: ['dom'], description: 'Absorbing region of any shape: the density gets a damped part, rho (1 - i s) with the time factor exp(+i omega t), so that waves lose energy as they pass. Let s grow slowly from 0 at the inner edge, over a wavelength or more: a sudden start sends waves back. Frequency and eigen studies, also of a periodic cell at a wavevector. An eigen study gives complex frequencies: f_<k>, fIm_<k> above 0 for a wave that decays, Q_<k>, and layer_<k> = share of the kinetic energy where s > 0. It also absorbs waves whose energy runs against their phase, which a pml does not',
     settings: z.strictObject({ strength: field('1', { bounds: { ge: 0 }, vars: 'space' }).meta({ description: 's, a number or an expression of the position, e.g. max(0, (y - 1.5[um]) / 1.5[um])^2; never below 0' }) }) },
+  { kind: 'bc', type: 'port', ...own, for: ['elastic'], select: ['bnd'], description: 'Flat end face of a guide that goes on behind it. The waves of the section are computed on the face, with the potential in a piezoelectric solid; every travelling one leaves without reflection, and one of them can come in (mode). Frequency studies; solids without loss at the face. Waves are numbered from 1 with rising propagation constant; one whose energy runs against its phase has a negative constant and comes first. Results: modes_<id> number of travelling waves, beta_<id>_<n> propagation constant along the outward normal, P_<id>_<n> power that leaves in wave n, P_ports the sum over all ports, S_<id>_<n> amplitude over that of the wave that comes in, waves of 1 W, phase at the face. Place it where the guide has been even for about its own width',
+    settings: z.strictObject({
+      mode: z.number().int().min(1).optional().meta({ description: 'number of the wave that comes in here; absent: waves only leave' }),
+      P: quantity('W', { gt: 0 }).optional().meta({ description: 'power of the wave that comes in (default 1 W; 2D: per metre of depth)' }),
+      phase: quantity('rad').optional().meta({ description: 'phase of the wave that comes in' }),
+      decaying: z.number().int().min(0).max(40).optional().meta({ description: 'decaying waves of the section that take part beside the travelling ones (default 12); more allow a port closer to a step' }),
+    }) },
   { kind: 'physics', type: 'heat', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Heat transfer in solids: steady, or transient (bdf1, bdf2, crank-nicolson) from the initial field T0, or sinusoidal (frequency study: amplitude and phase about the mean state)',
     settings: z.strictObject({ T0: field('K', { bounds: { ge: 0 }, vars: 'space' }).optional(), ...HEAT_SETTINGS }) },
   { kind: 'physics', type: 'elastic', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Linear elasticity (small strain), P2 by default; stationary, or eigenfrequencies (eigen study), also of periodic cells at a wavevector or along a path (bands study), or driven by loads at given frequencies (frequency study: peak amplitudes u_re, u_im); axisym = axisymmetric (r, z), azimuthal order 0',
@@ -104,6 +112,7 @@ export const L4_REGISTRATIONS: Registration[] = [
   ...SEMI_REGISTRATIONS,
   ...MOISTURE_REGISTRATIONS,
   ...CIRCUIT_REGISTRATIONS,
+  ...EQUATION_REGISTRATIONS,
   ...PLANNED_REGISTRATIONS,
 ];
 
@@ -122,6 +131,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   'emw-2d': RESULT_NAMES_WAVE2D['emw-2d']!,
   ...RESULT_NAMES_SEMI,
   ...RESULT_NAMES_CIRCUIT,
+  ...RESULT_NAMES_EQUATION,
   // monolithic couplings (lane MT): fields keep their physics tags (u: elastic, V: electrostatics, p: acoustics)
   piezoelectric: { fields: ['u', 'V', 'u_re', 'u_im', 'normu', 'V_re', 'V_im', 'V_abs', 'p_re', 'p_im', 'p_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'fIm_<k>', 'Q_<k>', 'layer_<k>', 'solid_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<layer>', 'V_<t>_<k>', 'share_L_<t>_<k>', 'freq', 'u_max', ...['V_<t>', 'Q_<t>', 'I_<t>', 'Y_<t>', 'Y_<i>_<j>', 'Yin_<t>'].flatMap((x) => ['re', 'im', 'abs', 'phase'].map((k) => `${x}_${k}`))] },
   'acoustic-structure': { fields: ['u', 'p', 'u_re', 'u_im', 'normu', 'p_re', 'p_im', 'p_abs', 'p_sc_re', 'p_sc_im', 'p_sc_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'fIm_<k>', 'Q_<k>', 'layer_<k>', 'solid_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<condition>', 'freq', 'u_max'] },

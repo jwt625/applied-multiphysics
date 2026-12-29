@@ -71,6 +71,8 @@ export interface Stack {
   maps?: LevelMap[];
   /** direction of the stack in the model (absent = z): x: sketch x, y are the model's y, z; y: sketch x, y are the model's z, x */
   axis?: 'x' | 'y';
+  /** absent = flat: arc about a line along sketch y (packages/mesh/src/bend.ts); `level`: height at which lengths stay */
+  bend?: { radius: number; level: number };
   kind: 'stack';
   id: string;
   /** layers in z order, including internal gap layers (no cells) */

@@ -1,0 +1,107 @@
+# Six letters of silicone rubber cast into a glass plate, warmed by 20 K. Section through a long plate: no strain along the third direction.
+# The rubber wants to grow far more than the glass and can hardly change its volume: it presses on the glass from all sides, and the glass is stressed at the corners.
+schema: amp-spec/0
+id: rubber-letters-in-glass
+title: Rubber letters in a warm glass plate
+description: "Six letters of silicone rubber in a glass plate, warmed from 20 to 40 degC. The rubber would grow 105 times as much as the glass but can hardly change its volume, so it presses on the glass from all sides with a quarter of a megapascal. The glass is loaded at the corners of the letters, and the plate gets 79 um longer per metre."
+params:
+  T_warm: {value: 313.15, unit: K, range: [283.15, 353.15], description: "temperature of the plate, 40 degC"}
+  T_free: {value: 293.15, unit: K, description: "temperature without stress, 20 degC"}
+  E_r: {value: 0.75, unit: MPa, description: "rubber: modulus of elasticity"}
+  nu_r: {value: 0.49, unit: "1", range: [0.45, 0.499], description: "rubber: Poisson ratio"}
+  alpha_r: {value: 3.4e-4, unit: 1/K, description: "rubber: thermal expansion of a length"}
+  h_max: {value: 1.5, unit: cm, description: "largest mesh element in the plate"}
+  h_let: {value: 0.3, unit: cm, description: "largest mesh element in and at the letters"}
+geometry:
+  dim: 2
+  features:
+    - {id: plate, type: rect, settings: {size: [100 cm, 40 cm], center: [25 cm, 5 cm]}}
+    - {id: D_full, type: polygon, settings: {points: [[1 cm, 0 cm], [6 cm, 0 cm], [8 cm, 2 cm], [8 cm, 8 cm], [6 cm, 10 cm], [1 cm, 10 cm]]}}
+    - {id: D_hole, type: polygon, settings: {points: [[3 cm, 2 cm], [5 cm, 2 cm], [6 cm, 3 cm], [6 cm, 7 cm], [5 cm, 8 cm], [3 cm, 8 cm]]}}
+    - {id: D, type: difference, settings: {base: D_full, tools: [D_hole], keepTools: true}}
+    - {id: I, type: polygon, settings: {points: [[9 cm, 0 cm], [15 cm, 0 cm], [15 cm, 2 cm], [13 cm, 2 cm], [13 cm, 8 cm], [15 cm, 8 cm], [15 cm, 10 cm], [9 cm, 10 cm], [9 cm, 8 cm], [11 cm, 8 cm], [11 cm, 2 cm], [9 cm, 2 cm]]}}
+    - {id: N1, type: polygon, settings: {points: [[16 cm, 0 cm], [18 cm, 0 cm], [18 cm, 6 cm], [22 cm, 0 cm], [24 cm, 0 cm], [24 cm, 10 cm], [22 cm, 10 cm], [22 cm, 4 cm], [18 cm, 10 cm], [16 cm, 10 cm]]}}
+    - {id: N2, type: polygon, settings: {points: [[25 cm, 0 cm], [27 cm, 0 cm], [27 cm, 6 cm], [31 cm, 0 cm], [33 cm, 0 cm], [33 cm, 10 cm], [31 cm, 10 cm], [31 cm, 4 cm], [27 cm, 10 cm], [25 cm, 10 cm]]}}
+    - {id: E, type: polygon, settings: {points: [[34 cm, 0 cm], [40 cm, 0 cm], [40 cm, 2 cm], [36 cm, 2 cm], [36 cm, 4 cm], [40 cm, 4 cm], [40 cm, 6 cm], [36 cm, 6 cm], [36 cm, 8 cm], [40 cm, 8 cm], [40 cm, 10 cm], [34 cm, 10 cm]]}}
+    - {id: R_full, type: polygon, settings: {points: [[41 cm, 0 cm], [43 cm, 0 cm], [43 cm, 3 cm], [45 cm, 3 cm], [47 cm, 1 cm], [47 cm, 0 cm], [49 cm, 0 cm], [49 cm, 2 cm], [47 cm, 4 cm], [49 cm, 6 cm], [49 cm, 8 cm], [47 cm, 10 cm], [41 cm, 10 cm]]}}
+    - {id: R_hole, type: polygon, settings: {points: [[43 cm, 6 cm], [46 cm, 6 cm], [47 cm, 7 cm], [46 cm, 8 cm], [43 cm, 8 cm]]}}
+    - {id: R, type: difference, settings: {base: R_full, tools: [R_hole], keepTools: true}}
+    - {id: glass, type: difference, settings: {base: plate, tools: [D, D_hole, I, N1, N2, E, R, R_hole], keepTools: true}}
+materials:
+  - {id: borofloat, ref: materials/borofloat33, select: ["dom:glass", "dom:D_hole", "dom:R_hole"]}
+  - {id: rubber, label: "Silicone rubber", select: ["dom:D", "dom:I", "dom:N1", "dom:N2", "dom:E", "dom:R"], override: {E: E_r, nu: nu_r, alpha: alpha_r, k: {value: 0.16, unit: W/(m*K)}}}
+physics:
+  - id: ht
+    type: heat
+    select: ["dom:glass", "dom:D_hole", "dom:R_hole", "dom:D", "dom:I", "dom:N1", "dom:N2", "dom:E", "dom:R"]
+    bcs:
+      - {id: warm, type: temperature, label: "Upper and lower side at the same temperature", select: ["bnd:plate.bottom", "bnd:plate.top"], settings: {T: T_warm}}
+  - id: solid
+    type: elastic
+    select: ["dom:glass", "dom:D_hole", "dom:R_hole", "dom:D", "dom:I", "dom:N1", "dom:N2", "dom:E", "dom:R"]
+    settings: {model: plane-strain}
+    bcs:
+      - {id: hold, type: displacement, label: "Held at one corner", select: ["pnt:plate.p0"], settings: {ux: 0 m, uy: 0 m}}
+      - {id: level, type: displacement, label: "Second corner may slide along the plate", select: ["pnt:plate.p1"], settings: {uy: 0 m}}
+couplings:
+  - {id: expansion, type: thermal-expansion, from: ht, to: solid, settings: {Tref: T_free}}
+mesh:
+  size: {hmax: h_max, grading: 0.25}
+  refine:
+    - {select: ["dom:D", "dom:I", "dom:N1", "dom:N2", "dom:E", "dom:R", "dom:D_hole", "dom:R_hole"], h: h_let}
+studies:
+  - {id: heated, type: stationary, physics: [ht, solid]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: heated}
+    - {id: rubber_I, type: cutpoint, data: sol, points: [[12 cm, 5 cm]]}
+    - {id: far, type: cutpoint, data: sol, points: [[-20 cm, 20 cm]]}
+    - {id: corner, type: cutpoint, data: sol, points: [[75 cm, 25 cm]]}
+    - {id: middle, type: cutline, data: sol, from: [-5 cm, 5 cm], to: [55 cm, 5 cm], n: 601}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: press_I, type: point, data: rubber_I, expr: "-(solid.sxx + solid.syy + solid.szz)/3", unit: MPa, label: "pressure in the rubber, middle of the letter I"}
+        - {id: mises_far, type: point, data: far, expr: solid.mises, unit: MPa, label: "von Mises stress in the glass far from the letters"}
+        - {id: longer, type: point, data: corner, expr: solid.u.x, unit: um, label: "growth of the plate in length (1 m)"}
+        - {id: higher, type: point, data: corner, expr: solid.u.y, unit: um, label: "growth of the plate in height (0.4 m)"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: shear
+      type: plot2d
+      label: "Largest shear stress in the plane"
+      data: sol
+      items:
+        - {id: shear_s, type: surface, expr: "sqrt((solid.sxx - solid.syy)^2/4 + solid.sxy^2)", unit: MPa, range: {rule: manual, min: 0 MPa, max: 0.6 MPa}}
+        - {id: shear_d, type: deformation, expr: solid.u, scale: 1000}
+    - id: pressure
+      type: plot2d
+      label: "Mean stress, pressure positive"
+      data: sol
+      items:
+        - {id: press_s, type: surface, expr: "-(solid.sxx + solid.syy + solid.szz)/3", unit: MPa}
+    - id: along
+      type: plot1d
+      label: "Stress across the word at half height"
+      items:
+        - {id: al_x, type: linegraph, data: middle, x: arc, expr: solid.sxx, unit: MPa, label: "along the word"}
+        - {id: al_y, type: linegraph, data: middle, x: arc, expr: solid.syy, unit: MPa, label: "upwards"}
+provenance:
+  values:
+    params.T_warm: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.T_free: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.E_r: {basis: user, date: 2026-12-28, note: "design value of the author; without effect on the shape of the stress field, the pressure grows in proportion"}
+    params.nu_r: {basis: user, date: 2026-12-28, note: "design value of the author; silicone rubber lies between 0.49 and 0.50, where the pressure grows quickly"}
+    params.alpha_r: {basis: handbook, source: "A. Mueller, M. C. Wapler, U. Wallrabe, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H: data-sheet value of Sylgard 184, 340e-6 1/K, for a length", date: 2026-12-26}
+    params.h_max: {basis: user, date: 2026-12-28, note: "mesh choice"}
+    params.h_let: {basis: user, date: 2026-12-28, note: "mesh choice"}
+    materials.rubber.override.k: {basis: user, date: 2026-12-28, note: "design value of the author; without effect, the temperature is the same everywhere"}
+assumptions:
+  - {text: "Dimensions of the plate and of the letters are the author's own design", paths: [geometry]}
+  - {text: "Plane strain: the plate is long and held in the third direction. Most of the von Mises stress in the glass away from the letters comes from this", paths: [physics.solid]}
+  - {text: "Rubber and glass are glued to each other everywhere, small strains, linear elasticity", paths: [physics.solid]}
+  - {text: "Poisson ratio 0.49. In a hole of fixed size the pressure would be bulk modulus times three times the expansion of a length, 0.255 MPa", paths: [params.nu_r]}
+  - {text: "Mesh: cells half as large move the pressure by less than 0.001 % and the growth of the plate by 0.001 %. In the sharp corners the stress grows with every finer mesh", paths: [mesh]}
+missing: []
