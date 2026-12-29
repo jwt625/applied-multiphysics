@@ -40,6 +40,9 @@ export const CATALOG_MP: CatalogEntry[] = [
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'electrical power taken in equals the power of the damped end; two meshes; no evaluation case' },
 		tags: ['lithium niobate', 'transducer', 'fingers', 'piezoelectric', 'wide band', 'admittance', 'GHz', 'author model inputs'] },
 	// thermal stress
+	{ id: 'stretched-film-ring-in-tube', title: 'Stretched film with a steel ring across an air tube', category: 'multiphysics', physics: ['elastic', 'acoustics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'acoustic-structure', from: 'elastic', to: 'acoustics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'transmission loss from 100 to 800 Hz; transmitted and reflected power add up to 1 within 5e-5; two meshes; no evaluation case' },
+		tags: ['sound insulation', 'membrane', 'tension', 'transmission loss', 'resonance', 'metamaterial', 'author model inputs'] },
 	{ id: 'rubber-letters-in-glass', title: 'Rubber letters in a warm glass plate', category: 'multiphysics', physics: ['heat', 'elastic'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'thermal-expansion', from: 'heat', to: 'elastic' }],
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'pressure against the formula for a hole of fixed size; three meshes; no evaluation case' },
 		tags: ['silicone rubber', 'glass', 'thermal expansion', 'nearly incompressible', 'plane strain', 'letters', 'author model inputs'] },

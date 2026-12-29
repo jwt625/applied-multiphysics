@@ -33,6 +33,8 @@ export const NOT_COMPARABLE: ReadonlySet<string> = new Set(['ln-strips-end-elect
 
 /** Why a model has no accuracy. */
 export const UNGRADED: Readonly<Record<string, string>> = {
+	'stretched-film-ring-in-tube': 'The comparison with another solver is not finished',
+	'bent-tapered-steel-strip': 'The comparison with another solver is not finished',
 	'ln-strips-end-electrodes': 'No usable result of the other calculation is available, so there is nothing to compare with',
 	'wave-machine-arms': 'Only the equations were compared with another solver, on its mesh and with the points it holds, which the app cannot hold in a cell that repeats',
 	'ln-fbar-2d': 'The plate has many modes close together around the value of the formula, so agreement with it would prove nothing',

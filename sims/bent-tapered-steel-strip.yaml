@@ -1,0 +1,150 @@
+# Tapered steel strip bent to an arc and held at both ends; author's own sizes.
+# Checks (own runs 2026-12-28): the bent mesh has the exact volume of a ring segment, and a strip of constant width has the tones of the same segment made
+# by turning its cross-section (within 0.35 %). Straight and 0.15 m wide throughout, the strip gives 15.2, 41.9 and 82.3 Hz; the formula of a clamped bar gives 14.8, 40.9
+# and 80.2 Hz for a narrow one and 15.5, 42.7 and 83.8 Hz for a wide one.
+schema: amp-spec/0
+id: bent-tapered-steel-strip
+title: Tapered steel strip bent to an arc
+description: "A steel strip, 0.6 m long and 1 mm thick, narrows from 15 cm to about 3 cm. It is bent to an arc, held at both ends and free of stress. Compute takes about a minute: it finds the ten lowest tones at 18 bending radii, from 10 m to 1.8 m. The study \"tones\" takes one radius in a few seconds. Tones that only bend the strip hardly care about the radius: the lowest stays near 39 Hz. Tones that also stretch it climb steeply. The lowest twisting tone goes from 94 Hz at 10 m to 287 Hz at 2.8 m."
+params:
+  R_b: {value: 1.8, unit: m, range: [1.5, 20], description: "bending radius"}
+  L: {value: 0.6, unit: m, range: [0.3, 1], description: "length along the arc"}
+  b0: {value: 0.15, unit: m, range: [0.13, 0.3], description: "width at the wide end"}
+  slope: {value: 0.2, unit: "1", range: [0, 0.2], description: "loss of width per length measured straight"}
+  d: {value: 1, unit: mm, range: [0.5, 3], description: "thickness"}
+  E: {value: 205.1, unit: GPa, range: [60, 220], description: "Young's modulus of steel"}
+  nu: {value: 0.288, unit: "1", description: "Poisson's ratio of steel"}
+  rho: {value: 7860, unit: kg/m^3, description: "density of steel"}
+  h: {value: 10, unit: mm, description: "cell size"}
+geometry:
+  dim: 3
+  features:
+    - id: strip
+      type: polygon
+      settings:
+        points: [[0 m, 0 m],
+          [L, 0 m],
+          [L, "b0 - slope*R_b*sin(L*12/12/R_b)"],
+          ["L*11/12", "b0 - slope*R_b*sin(L*11/12/R_b)"],
+          ["L*10/12", "b0 - slope*R_b*sin(L*10/12/R_b)"],
+          ["L*9/12", "b0 - slope*R_b*sin(L*9/12/R_b)"],
+          ["L*8/12", "b0 - slope*R_b*sin(L*8/12/R_b)"],
+          ["L*7/12", "b0 - slope*R_b*sin(L*7/12/R_b)"],
+          ["L*6/12", "b0 - slope*R_b*sin(L*6/12/R_b)"],
+          ["L*5/12", "b0 - slope*R_b*sin(L*5/12/R_b)"],
+          ["L*4/12", "b0 - slope*R_b*sin(L*4/12/R_b)"],
+          ["L*3/12", "b0 - slope*R_b*sin(L*3/12/R_b)"],
+          ["L*2/12", "b0 - slope*R_b*sin(L*2/12/R_b)"],
+          ["L*1/12", "b0 - slope*R_b*sin(L*1/12/R_b)"],
+          [0 m, b0]]
+    - {id: body, type: extrude, settings: {bend: {radius: R_b}, layers: [{id: steel, thickness: d, nz: 1, sketch: [strip]}]}}
+materials:
+  - {id: steel, label: "Steel", override: {E: E, nu: nu, rho: rho}, select: ['dom:strip']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:strip']
+    settings: {model: 3d}
+    bcs:
+      - {id: ends, type: fixed, label: "Both ends held", select: ['bnd:strip.e14', 'bnd:strip.e1']}
+mesh: {size: {hmax: h}}
+studies:
+  - {id: tones, type: eigen, label: "ten lowest tones", physics: [solid], settings: {nModes: 10}}
+  - {id: radii, type: parametric, label: "18 radii from 10 to 1.8 m, one to two minutes", physics: [solid], settings: {study: tones, sweep: [{param: R_b, values: [10 m, 8 m, 6.4 m, 5 m, 4 m, 3.6 m, 3.3 m, 3 m, 2.8 m, 2.6 m, 2.5 m, 2.4 m, 2.3 m, 2.2 m, 2.1 m, 2 m, 1.9 m, 1.8 m]}]}}
+views:
+  geometry: {camera: {from: [0.55, -1.0, 0.75]}}
+  mesh: {camera: {from: [0.55, -1.0, 0.75]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: tones}
+    - {id: sol_r, type: solution, data: radii}
+  evaluations:
+    - id: ev
+      data: sol
+      steps: first
+      items:
+        - {id: f0, type: global, expr: solid.f_0, unit: Hz, label: "first tone"}
+        - {id: f1, type: global, expr: solid.f_1, unit: Hz, label: "second tone"}
+        - {id: f2, type: global, expr: solid.f_2, unit: Hz, label: "third tone"}
+        - {id: f3, type: global, expr: solid.f_3, unit: Hz, label: "fourth tone"}
+        - {id: f4, type: global, expr: solid.f_4, unit: Hz, label: "fifth tone"}
+        - {id: f5, type: global, expr: solid.f_5, unit: Hz, label: "sixth tone"}
+        - {id: f6, type: global, expr: solid.f_6, unit: Hz, label: "seventh tone"}
+        - {id: f7, type: global, expr: solid.f_7, unit: Hz, label: "eighth tone"}
+        - {id: f8, type: global, expr: solid.f_8, unit: Hz, label: "ninth tone"}
+        - {id: f9, type: global, expr: solid.f_9, unit: Hz, label: "tenth tone"}
+    - id: ev_r
+      data: sol_r
+      steps: first
+      items:
+        - {id: r0, type: global, expr: solid.f_0, unit: Hz, label: "first tone"}
+        - {id: r1, type: global, expr: solid.f_1, unit: Hz, label: "second tone"}
+        - {id: r2, type: global, expr: solid.f_2, unit: Hz, label: "third tone"}
+        - {id: r3, type: global, expr: solid.f_3, unit: Hz, label: "fourth tone"}
+        - {id: r4, type: global, expr: solid.f_4, unit: Hz, label: "fifth tone"}
+        - {id: r5, type: global, expr: solid.f_5, unit: Hz, label: "sixth tone"}
+        - {id: r6, type: global, expr: solid.f_6, unit: Hz, label: "seventh tone"}
+        - {id: r7, type: global, expr: solid.f_7, unit: Hz, label: "eighth tone"}
+        - {id: r8, type: global, expr: solid.f_8, unit: Hz, label: "ninth tone"}
+        - {id: r9, type: global, expr: solid.f_9, unit: Hz, label: "tenth tone"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_r, from: ev_r}
+  plots:
+    - id: tone_4
+      type: plot3d
+      label: "Motion of the fourth tone"
+      data: sol
+      steps: 3
+      view: {camera: {from: [0.55, -1.0, 0.75]}}
+      items:
+        - {id: tone_4_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: tone_4_d, type: deformation, expr: solid.u, scale: auto}
+    - id: against_r
+      type: plot1d
+      label: "Ten lowest tones against the bending radius"
+      items: [{id: ag_t, type: tablegraph, table: tbl_r}]
+    - id: tone_1
+      type: plot3d
+      label: "Motion of the first tone"
+      data: sol
+      steps: 0
+      view: {camera: {from: [0.55, -1.0, 0.75]}}
+      items:
+        - {id: tone_1_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: tone_1_d, type: deformation, expr: solid.u, scale: auto}
+    - id: tone_2
+      type: plot3d
+      label: "Motion of the second tone"
+      data: sol
+      steps: 1
+      view: {camera: {from: [0.55, -1.0, 0.75]}}
+      items:
+        - {id: tone_2_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: tone_2_d, type: deformation, expr: solid.u, scale: auto}
+    - id: tone_3
+      type: plot3d
+      label: "Motion of the third tone"
+      data: sol
+      steps: 2
+      view: {camera: {from: [0.55, -1.0, 0.75]}}
+      items:
+        - {id: tone_3_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
+        - {id: tone_3_d, type: deformation, expr: solid.u, scale: auto}
+provenance:
+  values:
+    params.R_b: {basis: user, date: 2026-12-28, note: "radius of the author's choice"}
+    params.L: {basis: user, date: 2026-12-28, note: "size of the author's strip"}
+    params.b0: {basis: user, date: 2026-12-28, note: "size of the author's strip"}
+    params.slope: {basis: user, date: 2026-12-28, note: "cut of the author's strip: a plane across the bent body"}
+    params.d: {basis: user, date: 2026-12-28, note: "thickness of the author's strip"}
+    params.E: {basis: derived, source: "NIST NCSTAR 1-3D (2005), Eq. 2-2 at 20 C", date: 2026-12-28}
+    params.nu: {basis: derived, source: "NIST NCSTAR 1-3D (2005), fit of Poisson's ratio at 20 C", date: 2026-12-28}
+    params.rho: {basis: inference, source: "NIST NCSTAR 1-3D (2005), Appendix E: assumed value for steel", date: 2026-12-28}
+    params.h: {basis: user, date: 2026-12-28, note: "mesh choice"}
+assumptions:
+  - {text: "The strip is drawn bent: no stress is left in it from bending", paths: [geometry.features.body]}
+  - {text: "One long edge is straight, the other is cut by a plane across the bent strip, so the width along the arc follows a sine; it is drawn with 12 straight pieces, at most 0.012 mm off", paths: [geometry.features.strip]}
+  - {text: "Small motion about the arc, no damping, both end faces held", paths: [physics.solid]}
+  - {text: "Mesh: one layer of cells of 10 mm across the thickness. Its tones lie 0.2 to 0.8 % above the values for ever smaller cells (from cells of 7, 5 and 3.6 mm)", paths: [params.h]}
+missing: []
