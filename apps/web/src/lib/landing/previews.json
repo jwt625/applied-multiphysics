@@ -1328,6 +1328,21 @@
    "solveMs": 279,
    "plot": "sxx"
   },
+  "ladder-line-resistance": {
+   "hash": "5eb41cfab6a8e41676578e554a9393d07d1da5a3ab499e487f42a436c6fb8cac",
+   "materials": "",
+   "engine": "be7bcc01dada",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ladder-line-resistance-geom.webp",
+    "mesh": "ladder-line-resistance-mesh.webp",
+    "result": "ladder-line-resistance-result.webp"
+   },
+   "status": "solved",
+   "cells": 100303,
+   "solveMs": 1294,
+   "plot": "share"
+  },
   "lame-cylinder": {
    "hash": "a252f7dbe8489697deeaa5c6c9e0c5072e126e049f245a7abbf8f9068717614a",
    "materials": "",

@@ -23,6 +23,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: sound in an even silicon plate, folded into a small cell, with its bands and four kinds of plate waves.
 - New model: an empty round channel in silicon whose wall guides seven waves of sound near 5 GHz.
 - New model: one cell of a hanging silicon beam with wavy sides and holes, with its light and its vibrations.
+- New model: a flat metal line drawn as a ladder, two rails and 85 rungs in a snake of six turns: how the current divides between the rails, and the resistance against the width of the lines.
 
 ## 0.2.21 - 2026-12-28
 
