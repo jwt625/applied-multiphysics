@@ -3,6 +3,10 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Twenty more rebuilt models show how closely they agree with another solver, quantity by quantity, with the cause where it is known. For the line current in a medium with an index by angle the page says why the other calculation is no reference. The cantilever between two metal films has one quantity more, its quality factor.
+
 ## 0.2.23 - 2026-12-28
 
 Nineteen new models: transducers and guides for sound in lithium niobate and silicon, a transducer under water, light and sound in graded media, a quantum particle in a complex potential, and two on heat. New in the program: ports for sound in solids, a free equation in the plane, layer stacks bent to an arc, and notes when a condition leaves out part of a side.

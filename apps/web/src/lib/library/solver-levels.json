@@ -1940,6 +1940,10 @@
 					"l2": 6,
 					"l1": 7
 				}
+			},
+			{
+				"name": "Quality factor of the tone that a voltage drives most",
+				"level": "l3"
 			}
 		],
 		"left_out": [
@@ -2150,6 +2154,503 @@
 				"name": "Voltage at the load away from the resonances",
 				"level": "l3"
 			}
+		]
+	},
+	"fan-probe-guide-to-chip-line": {
+		"date": "2026-12-28",
+		"setup": "Compared with metal in the slot over the strip, the state of the other calculation; the model opens with a free slot",
+		"metrics": [
+			{
+				"name": "Reflected power",
+				"level": "l1"
+			},
+			{
+				"name": "Reflected wave with its phase",
+				"level": "off",
+				"cause": "The phase hangs on the cells at the opening and at the edge of the fan: our own finer meshes move it by about as much"
+			},
+			{
+				"name": "Power that reaches the line",
+				"level": "off",
+				"cause": "Cells of the model at the opening in the guide wall; finer ones there move the value towards the other one"
+			}
+		]
+	},
+	"silicon-coated-glass-rod": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Six highest effective indices",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 6
+				}
+			}
+		]
+	},
+	"ln-ridges-across-gap": {
+		"date": "2026-12-28",
+		"setup": "Compared with one index of the crystal in all directions, as in the other calculation; the model has an index by direction",
+		"metrics": [
+			{
+				"name": "Two highest effective indices, field alike on both sides",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 2
+				}
+			},
+			{
+				"name": "Share of the electric energy in the gap",
+				"level": "l2"
+			}
+		]
+	},
+	"ln-transducer-cell-on-silicon": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation, with fingers that are not connected and ends without charge, as there; the model connects the fingers",
+		"metrics": [
+			{
+				"name": "Wave that the fingers drive",
+				"level": "l2"
+			},
+			{
+				"name": "Other frequencies in rising order",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l2": 13,
+					"l1": 1
+				}
+			}
+		]
+	},
+	"transducer-into-silicon-plate": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table",
+		"metrics": [
+			{
+				"name": "Conductance",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 1,
+					"l1": 3
+				}
+			},
+			{
+				"name": "Susceptance",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 1,
+					"l2": 1,
+					"l1": 2
+				}
+			}
+		]
+	},
+	"ln-ridge-on-sapphire-sound": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation, on a slice of half a wave without charge at the ends, as in the other calculation; the model repeats the electric field, and takes its materials from the materials table",
+		"metrics": [
+			{
+				"name": "Ten guided waves",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l2": 10
+				}
+			}
+		]
+	},
+	"ln-line-beside-shield": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation, without charge at the ends, as in the other calculation; the model repeats the electric field, and takes its materials from the materials table",
+		"metrics": [
+			{
+				"name": "Three waves of the line in the gap of the shield",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l2": 2,
+					"l1": 1
+				}
+			}
+		]
+	},
+	"two-wired-ln-blocks": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation, loss in the density included. The quantities with a load belong to its second circuit, one block and a load, which the model does not have",
+		"metrics": [
+			{
+				"name": "Two strongest resonances",
+				"level": "l2",
+				"of": "resonances",
+				"points": {
+					"l2": 2
+				}
+			},
+			{
+				"name": "Frequencies at which the source current vanishes",
+				"level": "l2",
+				"of": "frequencies",
+				"points": {
+					"l3": 1,
+					"l2": 1
+				}
+			},
+			{
+				"name": "Source current",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l2": 1,
+					"l1": 1,
+					"off": 1
+				},
+				"cause": "Without loss a value next to a resonance depends only on the distance to it, and the cells move the resonance a little"
+			},
+			{
+				"name": "With a load: peak and notch",
+				"level": "l2",
+				"of": "frequencies",
+				"points": {
+					"l3": 1,
+					"l2": 1
+				}
+			},
+			{
+				"name": "With a load: height and width of the peak",
+				"level": "l2",
+				"of": "points",
+				"points": {
+					"l2": 2
+				}
+			},
+			{
+				"name": "With a load: voltage away from the peak",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l1": 3
+				}
+			}
+		]
+	},
+	"ln-film-on-silicon-100ghz": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation, its absorbing ends and no loss in the films; the model takes the materials from the materials table and has a loss",
+		"metrics": [
+			{
+				"name": "First peak",
+				"level": "l3"
+			},
+			{
+				"name": "Distance of the next peaks from the first",
+				"level": "off",
+				"of": "resonances",
+				"points": {
+					"l1": 4,
+					"off": 1
+				},
+				"cause": "Cells of the model; on finer ones the distances come closer"
+			},
+			{
+				"name": "Susceptance away from the peaks",
+				"level": "off",
+				"of": "frequencies",
+				"points": {
+					"l1": 3,
+					"off": 2
+				},
+				"cause": "The cells of the other calculation at the edges of the electrodes make its capacitance too large; the cells of the model, which shift the resonance a little, add the rest"
+			}
+		],
+		"left_out": [
+			"A second row of sharp resonances near the upper end of the other calculation, which ours does not show; its cause is not known"
+		]
+	},
+	"chirped-finger-transducer": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation, per length of the fingers. Why the conductance differs is not known",
+		"metrics": [
+			{
+				"name": "Mean conductance in five bands",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l1": 5
+				}
+			},
+			{
+				"name": "Largest mean conductance",
+				"level": "l1"
+			},
+			{
+				"name": "Where it lies, and the two edges of the band",
+				"level": "l2",
+				"of": "frequencies",
+				"points": {
+					"l3": 1,
+					"l2": 2
+				}
+			}
+		]
+	},
+	"sound-source-in-graded-air": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Size of the pressure on circles around the source, for five gradients",
+				"level": "l1",
+				"of": "points",
+				"points": {
+					"l3": 1,
+					"l2": 3,
+					"l1": 1
+				}
+			},
+			{
+				"name": "Pressure above the source over that below it, for five gradients",
+				"level": "l2",
+				"of": "points",
+				"points": {
+					"l3": 2,
+					"l2": 3
+				}
+			}
+		]
+	},
+	"light-behind-black-strip": {
+		"date": "2026-12-28",
+		"metrics": [
+			{
+				"name": "Intensity at the far end, at three heights",
+				"level": "l1",
+				"of": "points",
+				"points": {
+					"l2": 1,
+					"l1": 2
+				}
+			},
+			{
+				"name": "Size of the field over the whole plane, largest difference over that of the beam",
+				"level": "l1"
+			},
+			{
+				"name": "Size of the field on the middle line, largest difference over that of the beam",
+				"level": "l1"
+			}
+		]
+	},
+	"silicon-nanobeam-breathing-cell": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of silicon of the other calculation; the model takes them from the materials table",
+		"metrics": [
+			{
+				"name": "Frequencies of the two light waves",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 2
+				}
+			},
+			{
+				"name": "Distance between the two light waves",
+				"level": "l3"
+			},
+			{
+				"name": "Five lowest frequencies of the vibrations",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 5
+				}
+			}
+		]
+	},
+	"complex-potential-levels": {
+		"date": "2026-12-28",
+		"setup": "Compared with the two halves joined as in the other calculation; the model joins them exactly, which gives other levels on purpose",
+		"metrics": [
+			{
+				"name": "Ten lowest levels",
+				"level": "l3",
+				"of": "points",
+				"points": {
+					"l3": 10
+				}
+			}
+		]
+	},
+	"rubber-letters-in-glass": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of glass and rubber of the other calculation; the model takes them from cited sources",
+		"metrics": [
+			{
+				"name": "Growth of the four sides of the plate",
+				"level": "l3",
+				"of": "parts",
+				"points": {
+					"l3": 4
+				}
+			},
+			{
+				"name": "Pressure in one letter, mean and largest",
+				"level": "l3",
+				"of": "points",
+				"points": {
+					"l3": 2
+				}
+			},
+			{
+				"name": "Von Mises stress in the same letter, mean and largest",
+				"level": "l2",
+				"of": "points",
+				"points": {
+					"l3": 1,
+					"l2": 1
+				}
+			},
+			{
+				"name": "Von Mises stress in the glass at three points",
+				"level": "l3",
+				"of": "points",
+				"points": {
+					"l3": 3
+				}
+			}
+		]
+	},
+	"copper-rod-seven-plates": {
+		"date": "2026-12-28",
+		"setup": "Compared with two cold side faces of the top plate and a ball of air, as in the other calculation; the model has no cold faces and a cylinder of air",
+		"metrics": [
+			{
+				"name": "Temperature rise on the axis of the rod at four heights",
+				"level": "l2",
+				"of": "points",
+				"points": {
+					"l3": 2,
+					"l2": 2
+				}
+			},
+			{
+				"name": "Mean temperature rise of three plates",
+				"level": "l2",
+				"of": "parts",
+				"points": {
+					"l3": 2,
+					"l2": 1
+				}
+			},
+			{
+				"name": "Heat into the rod",
+				"level": "l3"
+			},
+			{
+				"name": "Heat out of the cold faces",
+				"level": "l3"
+			},
+			{
+				"name": "Heat out of the air to the outside, a small part",
+				"level": "l1"
+			}
+		]
+	},
+	"silicon-guide-vibration-shield": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of silicon of the other calculation; the model takes them from the materials table",
+		"metrics": [
+			{
+				"name": "Frequencies of three waves in the guide",
+				"level": "l2",
+				"of": "waves",
+				"points": {
+					"l2": 3
+				}
+			},
+			{
+				"name": "Quality factor of the same waves, set by the leak through the shield",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l2": 1,
+					"l1": 2
+				}
+			}
+		]
+	},
+	"metal-comb-on-ln-ridge": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table. Most of the difference comes from the cells of the model, which are large along the ridge",
+		"metrics": [
+			{
+				"name": "Five waves that hold to the ridge",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l2": 1,
+					"l1": 4
+				}
+			}
+		],
+		"left_out": [
+			"The wave that leaks along the film: its loss is too uncertain in both"
+		]
+	},
+	"silicon-strip-on-metal-comb": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table. Along the hanging part of the strip the model has few cells, which makes its waves too fast",
+		"metrics": [
+			{
+				"name": "Two waves of the hanging strip",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l1": 2
+				}
+			},
+			{
+				"name": "Three lowest waves of the ridge",
+				"level": "l1",
+				"of": "waves",
+				"points": {
+					"l3": 2,
+					"l1": 1
+				}
+			}
+		],
+		"left_out": [
+			"Higher waves that reach far into the sapphire: the model draws less of it"
+		]
+	},
+	"strip-transducer-under-water": {
+		"date": "2026-12-28",
+		"setup": "Compared with the constants of the materials of the other calculation, and of the water; the model has cited ones, and layers that take up the sound closer to the plate",
+		"metrics": [
+			{
+				"name": "Admittance of a strip, part of the charge",
+				"level": "l1"
+			},
+			{
+				"name": "Admittance of a strip, part of the sound that leaves",
+				"level": "l1"
+			},
+			{
+				"name": "Size of the pressure below and above the plate",
+				"level": "l1",
+				"of": "points",
+				"points": {
+					"l2": 1,
+					"l1": 1
+				}
+			}
+		],
+		"left_out": [
+			"Pressure further away, where the model has its absorbing layers"
 		]
 	}
 }
