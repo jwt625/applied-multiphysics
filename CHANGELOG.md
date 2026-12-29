@@ -14,6 +14,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New model: two disc magnets that attract each other, with the field between them and the force against distance.
 - New model: two coils of 1734 turns with a thin permeable disc between them, and their inductances against its permeability.
 - Modes of an open solid or piezoelectric body at a wavevector: an absorbing layer now works together with repeating sides, so a wave that leaks has a frequency, a decay and a Q. New condition `damped-density`: an absorbing region of any shape.
+- A solid and the fluid beside it can repeat sideways together, with a wavevector: driven, and as modes with their loss into the fluid, also for piezoelectric solids. New condition `periodic` for `acoustics`.
 - Waves in 3D: the magnetic field of standing waves, of periodic cells and of a plane wave on a body, and the electric and magnetic energy density (`We`, `Wm`). An integral of these gives the share of the energy in a part, also in a layer that is far thinner than the rest.
 - The permittivity can be read in expressions as `eps_r`, in 3D and in 2D.
 - Standing waves in 3D with several materials: the electric field at a material border keeps one value on each side. Before, plots and integrals took the mean of both.

@@ -90,13 +90,13 @@ export function planStudy(spec: Spec, studyId?: string, o: StudyOptions & { phys
     const same = edges.slice(0, i).find((b) => b.type === c.type && b.from === c.from && b.to === c.to);
     if (same) reasons.push(`couplings '${same.id}' and '${c.id}' (moisture-swelling) both take '${c.from}' to '${c.to}', which would count its swelling twice. Keep one`);
   }
-  // groups: monolithic couplings join their two physics; a piezoelectric solid in a fluid joins three in a frequency study
+  // groups: monolithic couplings join their two physics; a piezoelectric solid in a fluid joins three in frequency and eigen studies
   const groupOf = new Map<string, StudyGroup>();
   const groups: StudyGroup[] = [];
   for (const c of [...mono].sort((a, b) => Number(b.type === 'piezoelectric') - Number(a.type === 'piezoelectric'))) {
     const with3 = groupOf.get(c.from);
     if (c.type === 'acoustic-structure' && with3?.coupling?.type === 'piezoelectric' && !with3.fluid && !groupOf.has(c.to)) {
-      if (study.type !== 'frequency') { reasons.push(`coupling '${c.id}': a piezoelectric solid in a fluid is solved in frequency studies, not in the ${study.type} study '${study.id}'`); continue; }
+      if (study.type !== 'frequency' && study.type !== 'eigen') { reasons.push(`coupling '${c.id}': a piezoelectric solid in a fluid is solved in frequency and eigen studies, not in the ${study.type} study '${study.id}'`); continue; }
       with3.fluid = c; with3.ids.push(c.to); groupOf.set(c.to, with3); continue;
     }
     if (groupOf.has(c.from) || groupOf.has(c.to)) { reasons.push(`coupling '${c.id}': a physics in more than one monolithic coupling is not supported`); continue; }

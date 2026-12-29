@@ -10,6 +10,7 @@ import type { SolidPeriodic } from '../elastic/bloch.ts';
 import { layerBoxes, layersOf, requireNoStaticField, type AbsorbingLayers, type LayerElectrode } from './layer.ts';
 import { requireEven, tiesOf, type Ties } from './periodic.ts';
 import { solidBcsOf } from '../elastic/components.ts';
+import { fluidBeside, withFluidSides } from './fluid-spec.ts';
 import { acrossSides, twoPotentials } from './piezo.ts';
 
 /** Cell -> spec material index (cells without a material: -1). */
@@ -36,7 +37,7 @@ export function coarseMesh(spec: Spec, sides: unknown): Mesh | null {
 export function shapeReasons(spec: Spec, solidId: string, dielectricId: string | null, study: StudyNode, periodic: readonly SolidPeriodic[]): string[] {
   const own = bcsOf(spec, solidId), pml = own.some((b) => b.type === 'pml');
   if ((!pml && !periodic.length) || (study.type !== 'frequency' && study.type !== 'eigen')) return [];
-  const m = coarseMesh(spec, own.filter((b) => b.type === 'periodic'));
+  const m = coarseMesh(spec, [...own, ...bcsOf(spec, fluidBeside(spec, solidId, study) ?? solidId)].filter((b) => b.type === 'periodic'));
   if (!m) return [];
   const out: string[] = [], say = (f: () => void): void => { try { f(); } catch (e) { const t = (e as Error).message; if (!out.includes(t)) out.push(t); } };
   const solid = cellMask(m, physicsNode(spec, solidId).select), dielectric = dielectricId ? cellMask(m, physicsNode(spec, dielectricId).select) : new Uint8Array(nCells(m));
@@ -48,10 +49,11 @@ export function shapeReasons(spec: Spec, solidId: string, dielectricId: string |
   if (periodic.length) say(() => {
     const k = NPC[m.cells.type], hasU = new Uint8Array(nNodes(m)), hasV = new Uint8Array(nNodes(m));
     for (let i = 0; i < m.cells.conn.length; i++) { const e = Math.floor(i / k), v = m.cells.conn[i]!; if (solid[e]) hasU[v] = 1; if (dielectric[e]) hasV[v] = 1; }
-    ties = tiesOf(m, periodic, hasU, hasV, materialOfCell(spec, m));
+    const fluid = fluidBeside(spec, solidId, study), all = withFluidSides(spec, fluid, m, periodic);
+    ties = tiesOf(m, all, hasU, hasV, materialOfCell(spec, m));
     if (periodic.some((c) => c.uniform)) {
       const names = dielectricId ? bcsOf(spec, dielectricId).filter((b) => ['ground', 'potential', 'terminal'].includes(b.type)).map((b) => b.id) : [];
-      requireEven(m, periodic, solidBcsOf(spec, solidId, m), plates.map((e, i) => ({ id: names[i]!, select: e.select, key: e.V !== undefined ? String(e.V) : `terminal ${e.id}` })), solid, study.type === 'eigen');
+      requireEven(m, all, solidBcsOf(spec, solidId, m), plates.map((e, i) => ({ id: names[i]!, select: e.select, key: e.V !== undefined ? String(e.V) : `terminal ${e.id}` })), solid, study.type === 'eigen');
     }
   });
   const t = ties as Ties | null;

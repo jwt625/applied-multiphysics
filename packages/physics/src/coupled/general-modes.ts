@@ -6,6 +6,9 @@
 //   [[S, T], [T^T, -S]] [p; q] = [b; -b] / 2,   A (p + q) = b,   A^T (p - q) = 0,
 // factored by the supernodal complex LDL^T with twice the unknowns. Where T = 0 (no wavevector, or neighbours in
 // opposite phase) A itself is factored. The search is the block Arnoldi of wave2d/arnoldi-complex.ts.
+// With a term i omega D (open faces of a fluid) the problem K x + i omega D x = omega^2 M x is solved in the pair
+// (x, v = omega x / w), w = search frequency: its shifted inverse is y = Q(w)^-1 [w^2 M (v + x) - i w D x], (y, x + y),
+// with values w / (omega - w), and needs the factor of Q(w) = K + i w D - w^2 M alone.
 
 import { analyze } from '@amp/core/la/sparse';
 import { makeFactor } from '@amp/core/la/ldlt-select';
@@ -86,5 +89,26 @@ export function generalModes(p: { pat: Csr; K: CVec; M: CVec }, o: { sigma: numb
   });
   const d = (z: Cx): number => Math.hypot(z[0] - o.sigma, z[1]);
   pairs.sort((a, b) => d(a.lambda) - d(b.lambda));
+  return { ...FRESH, pairs, converged: r.converged, basis: r.basis, doubled: F.doubled };
+}
+
+/** The nWant solutions of K x + i omega D x = omega^2 M x nearest omega = w; `lambda` of the pairs is omega^2. */
+export function quadraticModes(p: { pat: Csr; K: CVec; M: CVec; D: CVec }, o: { w: number; nWant: number; tol: number; record?: ModeSearch | null; signal?: AbortSignal }): GeneralModes {
+  const { pat, K, M, D } = p, n = pat.n, w = o.w, w2 = w * w;
+  const F = generalSolver(pat, { re: K.re.map((v, q) => v - w * D.im[q]! - w2 * M.re[q]!), im: K.im.map((v, q) => v + w * D.re[q]! - w2 * M.im[q]!) }, o.signal);
+  const op = (z: CVec): CVec => {
+    const x = { re: z.re.subarray(0, n), im: z.im.subarray(0, n) }, s = { re: x.re.map((v, i) => v + z.re[n + i]!), im: x.im.map((v, i) => v + z.im[n + i]!) }, a = cspmv(pat, M, s), b = cspmv(pat, D, x);
+    const y = F.solve({ re: a.re.map((v, i) => w2 * v + w * b.im[i]!), im: a.im.map((v, i) => w2 * v - w * b.re[i]!) }), out = { re: new Float64Array(2 * n), im: new Float64Array(2 * n) };
+    out.re.set(y.re); out.im.set(y.im);
+    for (let i = 0; i < n; i++) { out.re[n + i] = x.re[i]! + y.re[i]!; out.im[n + i] = x.im[i]! + y.im[i]!; }
+    return out;
+  };
+  const r = searchNear(2 * n, op, { sigma: 0, nWant: o.nWant, tol: o.tol, ...(o.record ? { record: o.record } : {}) });
+  const pairs = r.X.map((z, j) => {
+    const x = { re: z.re.slice(0, n), im: z.im.slice(0, n) }, om: Cx = [w * (1 + r.approx[j]![0]), w * r.approx[j]![1]], lambda: Cx = [om[0] ** 2 - om[1] ** 2, 2 * om[0] * om[1]];
+    const R = cspmv(pat, K, x), Dx = cspmv(pat, D, x), Mx = cspmv(pat, M, x), all = size(R) + cabs(om) * size(Dx) + cabs(lambda) * size(Mx);
+    caxpy(R, [-om[1], om[0]], Dx); caxpy(R, [-lambda[0], -lambda[1]], Mx);
+    return { ...FRESH, lambda, x, residual: size(R) / all };
+  });
   return { ...FRESH, pairs, converged: r.converged, basis: r.basis, doubled: F.doubled };
 }

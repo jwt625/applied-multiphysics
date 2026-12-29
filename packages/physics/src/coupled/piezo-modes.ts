@@ -19,15 +19,16 @@ import { StageTimer, attachMesh, makeSolution, scalar } from '../common/solution
 import { complexShiftInvert, csqrt } from '../wave2d/arnoldi-complex.ts';
 import { jacobiScale, scaleSym } from './assemble.ts';
 import { absorberShare } from './damped.ts';
-import { generalModes } from './general-modes.ts';
+import { addFluid, requireDryLayers } from './fluid.ts';
+import { generalModes, quadraticModes } from './general-modes.ts';
 import { assembleLayers, layerFrame, layerPatterns } from './layer.ts';
 import { assemblePiezo, type PiezoProblem, type PiezoSystem } from './piezo.ts';
 
 export const PIEZO_WAVES_NORMALIZATION = 'int rho |u|^2 dV = 1 outside absorbing layers (SI numbers, kg m^2; 2D per unit thickness), the largest component real and positive; V scaled with u; time factor exp(+i omega t), u(x + a) = u(x) exp(-i k.a)';
 
 /** The free unknowns of an assembled cell, scaled to a unit diagonal. */
-export function freeSystem(s: PiezoSystem, K: CVec, M: CVec): { free: Uint8Array; R: ReturnType<typeof restrict>; d: Float64Array; cut(A: Float64Array): Float64Array; K: CVec; M: CVec } {
-  const free = Uint8Array.from(s.fixed, (f) => (f ? 0 : 1)), R = restrict(s.pat, K.re, free), d = jacobiScale(R.pat, R.val);
+export function freeSystem(s: PiezoSystem, K: CVec, M: CVec, /** real matrix that sets the scale, K if absent */ by = K.re): { free: Uint8Array; R: ReturnType<typeof restrict>; d: Float64Array; cut(A: Float64Array): Float64Array; K: CVec; M: CVec } {
+  const free = Uint8Array.from(s.fixed, (f) => (f ? 0 : 1)), R = restrict(s.pat, by, free), d = jacobiScale(R.pat, R.val);
   const cut = (A: Float64Array): Float64Array => scaleSym(R.pat, restrict(s.pat, A, free).val, d);
   return { free, R, d, cut, K: { re: cut(K.re), im: cut(K.im) }, M: { re: cut(M.re), im: cut(M.im) } };
 }
@@ -79,11 +80,21 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
   const L = p.layers;
   if (L && !(st.shiftHz && st.shiftHz > 0)) throw new Error(`${who}: an eigen study with an absorbing layer needs the frequency to search near (settings.shift): the strength of the layer belongs to it`);
   timer.start('assemble');
-  const s = assemblePiezo(p), { pat, K, KI, M, MI, floatDof, ties, turn, damp } = s, lossy = !!L || !!damp;
+  const s0 = assemblePiezo(p);
+  if (p.fluid && L) requireDryLayers(m, p.fluid, p.solid, L);
+  const W = p.fluid ? addFluid(m, p.solid, s0, p.fluid) : null, s = W ? W.sys : s0, { pat, K, KI, M, MI, floatDof, ties, turn } = s, damp = s0.damp, lossy = !!L || !!damp || !!W;
+  if (W && !(st.shiftHz && st.shiftHz > 0)) throw new Error(`${who}: an eigen study of this solid in a fluid needs the frequency to search near (settings.shift)`);
   const w = 2 * Math.PI * (st.shiftHz ?? 0), Kr = K.slice(), Ki = KI ? KI.slice() : new Float64Array(pat.nnz), Mr = M.slice(), Mi = MI ? MI.slice() : new Float64Array(pat.nnz);
   if (L) for (const l of assembleLayers(p, turn, layerPatterns(p, s, L), L, layerFrame(p, L, ties?.lattice ?? [], [{ id: 'ground', select: p.ground, V: 0 }, ...p.potentials.map((x) => ({ ...x, V: 0 })), ...p.floating.map((x) => ({ id: x.id, select: x.select }))]), w)) l.on.src.forEach((g, z) => { Kr[g]! += l.Kr[z]!; Ki[g]! += l.Ki[z]!; Mr[g]! += l.Mr[z]!; Mi[g]! += l.Mi[z]!; });
-  if (damp) for (let q = 0; q < pat.nnz; q++) { Mr[q]! += damp.re[q]!; Mi[q]! += damp.im[q]!; }
-  const { free, R, d, cut, K: A, M: B } = freeSystem(s, { re: Kr, im: Ki }, { re: Mr, im: Mi }), n = R.pat.n;
+  // entries of the solid come first in each row of the system with a fluid
+  if (damp) for (let i = 0; i < s0.n; i++) for (let q = s0.pat.rowptr[i]!, z = pat.rowptr[i]!; q < s0.pat.rowptr[i + 1]!; q++, z++) { Mr[z]! += damp.re[q]!; Mi[z]! += damp.im[q]!; }
+  // rows of the fluid: K_f p + i omega D p = omega^2 (M_f p + C^T u), here over w^2, so that the matrix at omega = w is that of a frequency study
+  const w2 = w * w, F = W?.split(w) ?? null, D = F?.D ? { re: new Float64Array(pat.nnz), im: new Float64Array(pat.nnz) } : null;
+  if (F) {
+    for (let i = s0.n; i < s.n; i++) for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) if (pat.colidx[z]! < s0.n) { Mr[z]! -= Kr[z]! / w2; Mi[z]! -= Ki[z]! / w2; Kr[z] = 0; Ki[z] = 0; }
+    F.on.src.forEach((g, z) => { Kr[g]! += F.K.re[z]! / w2; Ki[g]! += F.K.im[z]! / w2; Mr[g]! += F.M.re[z]! / w2; Mi[g]! += F.M.im[z]! / w2; if (D) { D.re[g]! += F.D!.re[z]! / w2; D.im[g]! += F.D!.im[z]! / w2; } });
+  }
+  const { free, R, d, cut, K: A, M: B } = freeSystem(s, { re: Kr, im: Ki }, { re: Mr, im: Mi }, W ? Kr.map((v, z) => v - w2 * Mr[z]!) : undefined), n = R.pat.n;
   const body = { re: cut(M), im: MI ? cut(MI) : new Float64Array(R.pat.nnz) };
   timer.stop('assemble');
   timer.start('solve');
@@ -91,11 +102,11 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
   let lam: Array<readonly [number, number]>, vecs: CVec[], solver: string, iterations = 0, residual: number[];
   if (lossy) {
     const problem = { pat: R.pat, K: A, M: B }, common = { sigma: w > 0 ? w * w : belowSpectrum(p), nWant: st.nModes, tol: 1e-10, record: modeSearch({ ...FRESH, modes: st.nModes, tol: 1e-10 }), ...(p.signal ? { signal: p.signal } : {}) };
-    const r = turn ? generalModes(problem, common) : { ...complexShiftInvert({ ...problem, sym: analyze(R.pat) }, { ...FRESH, ...common, factor: 'wasm' }), doubled: false };
+    const { sigma: _, ...rest } = common, r = D ? quadraticModes({ ...problem, D: { re: cut(D.re), im: cut(D.im) } }, { ...rest, w }) : turn || W ? generalModes(problem, common) : { ...complexShiftInvert({ ...problem, sym: analyze(R.pat) }, { ...FRESH, ...common, factor: 'wasm' }), doubled: false };
     const near = r.pairs.slice(0, st.nModes).sort((a, b) => a.lambda[0] - b.lambda[0]);
     lam = near.map((x) => x.lambda); vecs = near.map((x) => x.x); residual = near.map((x) => x.residual); iterations = r.basis;
     solver = `complex ${turn ? 'pencil of one periodic cell' : 'symmetric pencil'}, shift-invert block Arnoldi, LDL^T (supernodal${r.doubled ? ', of twice the size' : ''})`;
-    if (r.converged) notes.push('piezo: the list of modes near the search frequency is not proved complete: no count of modes exists with an absorber');
+    if (r.converged) notes.push(`${who}: the list of modes near the search frequency is not proved complete: no count of modes exists with an absorber or an open side`);
     else { open.push(`${MODE_MAY_BE_MISSING}: the search near the frequency did not converge fully. Ask for fewer modes or search at another frequency`); notes.push(...open); }
   } else {
     const r = hermitianEigen({ ...FRESH, pat: R.pat, K: A, M: B, sigma: w > 0 ? w * w : belowSpectrum(p), want: st.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
@@ -103,7 +114,7 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
     solver = `Hermitian pencil of one periodic cell, shift-invert block Arnoldi, ${r.factor} (supernodal)`;
     open.push(...openReasons(r));
     notes.push(...open);
-    r.rounded.forEach((x, i) => { if (x > 1e-2 * Math.abs(r.lambda[i]!)) notes.push(`piezo: rounding limits the frequency of mode ${i + 1}; use a larger wavevector`); });
+    r.rounded.forEach((x, i) => { if (x > 1e-2 * Math.abs(r.lambda[i]!)) notes.push(`${who}: rounding limits the frequency of mode ${i + 1}; use a larger wavevector`); });
   }
   timer.stop('solve');
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, freqs = new Float64Array(vecs.length), imag = new Float64Array(vecs.length);
@@ -118,6 +129,17 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
       scalars[`fIm_${i}`] = scalar(imag[i]!, 'Hz'); scalars[`Q_${i}`] = scalar(om[0] / (2 * om[1]), '1'); scalars[`layer_${i}`] = scalar((g.layers + g.damped) / (1 + g.layers), '1');
     }
     fields.push(...shape.fields);
+    if (W) {
+      const pr = new Float64Array(nNodes(m)).fill(NaN), pi = pr.slice(), tag = p.tags ? { physics: p.fluid!.id } : {}, space = cellOrder(m) === 2 ? 'H1P2' as const : 'H1P1' as const;
+      for (let v = 0; v < pr.length; v++) {
+        const g = W.at[v]!, j = g >= 0 ? R.map[g]! : -1; if (g < 0) continue;
+        const x0 = j < 0 ? 0 : x.re[j]! * d[j]!, y0 = j < 0 ? 0 : x.im[j]! * d[j]!, tr = W.turn ? W.turn.re[v]! : 1, ti = W.turn ? W.turn.im[v]! : 0, x1 = tr * x0 - ti * y0, y1 = tr * y0 + ti * x0;
+        pr[v] = x1 * cr - y1 * ci; pi[v] = x1 * ci + y1 * cr;
+      }
+      for (const [name, data] of [['p_re', pr], ['p_im', pi], ['p_abs', pr.map((v, i) => Math.hypot(v, pi[i]!))]] as const) fields.push({ ...FRESH, name, unit: 'Pa', space, components: 1, data, step: i, ...tag });
+      // kinetic energy: 1 in the solid (its normalisation) against int |grad p|^2 / (rho |omega|^4) in the fluid outside its layers
+      scalars[`solid_${i}`] = scalar(1 / (1 + W.gradient(pr, pi) / (lam[i]![0] ** 2 + lam[i]![1] ** 2)), '1');
+    }
     p.floating.forEach((q, j) => { const a = x.re[R.map[floatDof[j]!]!]! * d[R.map[floatDof[j]!]!]!, b = x.im[R.map[floatDof[j]!]!]! * d[R.map[floatDof[j]!]!]!; scalars[`V_${q.id}_re_${i}`] = scalar(a * cr - b * ci, 'V'); scalars[`V_${q.id}_im_${i}`] = scalar(a * ci + b * cr, 'V'); });
   });
   if (ties) ['x', 'y', 'z'].slice(0, dim).forEach((c, i) => { scalars[`k${c}`] = scalar(ties.k[i]!, '1/m'); });
