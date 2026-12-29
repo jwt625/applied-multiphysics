@@ -15,6 +15,7 @@ import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solu
 import { gatherX, physGrad } from '../common/lagrange.ts';
 import { Wave2DSolver, type Cx } from './kernel.ts';
 import { buildPml, stretch, type PmlModel } from './pml.ts';
+import { permittivityFields } from '../em3d/fields.ts';
 import { media, type Media } from './media.ts';
 import { cabs, cdiv, cmul, complexShiftInvert, cscaleVec, csqrt, type CEigenPair, type CVec, type Pencil } from './arnoldi-complex.ts';
 
@@ -368,7 +369,7 @@ export async function solveResonances(ctx: RunContext): Promise<Solution & { wav
     let mx = 0, im = 0;
     for (let c = 0; c < nc; c++) if (md.mask[c] && !cell[c]) for (let a = 0; a < s.k; a++) { const i = mesh.cells.conn[s.k * c + a]!, v = m.x.re[i]! ** 2 + m.x.im[i]! ** 2; if (v > mx) { mx = v; im = i; } }
     const x = m.x; cscaleVec(x, cdiv([1, 0], [x.re[im]!, x.im[im]!]));
-    fields.push({ ...FRESH, name: `${U}_re`, unit, space, components: 1, data: x.re, step: b }, { ...FRESH, name: `${U}_im`, unit, space, components: 1, data: x.im, step: b }, { ...FRESH, name: `${U}_abs`, unit, space, components: 1, data: Float64Array.from(x.re, (v, i) => Math.hypot(v, x.im[i]!)), step: b });
+    fields.push({ ...FRESH, name: `${U}_re`, unit, space, components: 1, data: x.re, step: b }, { ...FRESH, name: `${U}_im`, unit, space, components: 1, data: x.im, step: b }, { ...FRESH, name: `${U}_abs`, unit, space, components: 1, data: Float64Array.from(x.re, (v, i) => Math.hypot(v, x.im[i]!)), step: b }, ...permittivityFields(md.epsRe, md.epsIm, md.mask, b));
   });
   notes.push(`resonances: ${modes.length} modes within ${hertz(reach, 3)} of the search frequency ${hertz(fs)}, numbered by frequency; ${r.dropped.length ? `${r.dropped.length} left out as modes of the absorbing layer: ${r.dropped.filter((m) => m.k[0] > 0).slice(0, 8).map((m) => `${hertz(m.f)} (Q ${m.Q === null ? 'none' : num(m.Q, 2)})`).join(', ')}${r.dropped.length > 8 ? ' and more' : ''}. A real resonance with a low Q (below about 10) can be among them when the layer is thin or weak: compare with a thicker layer` : 'no mode of the absorbing layer among them'}. Q = Re f / (2 Im f), loaded by radiation${md.epsIm.some((v) => v !== 0) ? ' and by the loss of the materials' : ''}. A round resonator gives each resonance twice (two standing waves)`);
   const stated = (spec.materials ?? []).length > refs.length, lack = 'Q lacks the change of the index with frequency: for a material with group index n_g it is about n_g / n times higher where the light is in that material';

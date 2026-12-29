@@ -1,0 +1,130 @@
+# Two equal disc magnets on one axis, magnetised the same way: field between them, and the force that pulls them together.
+# Size, distance, remanence and permeability are the author's own design values for a strong neodymium magnet; no maker or grade is named.
+# Mesh (own runs 2026-12-28): the pull at 12 mm is 19.31 N on the mesh of this file and 19.30 N on cells of half the size, at 30 mm 2.69 and 2.70 N.
+# With a recoil permeability of 1 the pull at 12 mm is 20.12 N; two current sheets in closed form give 20.10 N.
+schema: amp-spec/0
+id: two-disc-magnets
+title: Two attracting disc magnets
+description: "Two neodymium disc magnets, 19 mm wide and 12.7 mm thick, stand 12 mm apart on one axis and point the same way, so they attract. The field is 0.84 T in the centre of a magnet, 0.67 T on its face and 0.51 T halfway between the two. They pull with 19 N, the weight of 2 kg; at 2 mm the pull is 98 N, at 30 mm it is 2.7 N. The force follows from the stress of the field in the air around one magnet."
+params:
+  D: {value: 19.05, unit: mm, description: "diameter of a magnet"}
+  H: {value: 12.7, unit: mm, description: "thickness of a magnet"}
+  gap: {value: 12, unit: mm, range: [2, 30], description: "clear distance of the magnets"}
+  Br: {value: 1.45, unit: T, description: "remanence"}
+  mu: {value: 1.05, description: "recoil permeability of the magnets"}
+  Rb: {value: 500, unit: mm, description: "distance to the end of the air"}
+  hm: {value: 0.5, unit: mm, description: "cell size in the magnets"}
+  hn: {value: 1, unit: mm, description: "largest cell size in the air around the magnets"}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: bx, type: rect, settings: {size: [Rb, 2*Rb], center: [Rb/2, 0 mm]}}
+    - {id: far, type: circle, settings: {center: [0 mm, 0 mm], radius: Rb}}
+    - {id: half, type: intersection, settings: {inputs: [bx, far]}}
+    - {id: upper, type: rect, settings: {size: [D/2, H], center: [D/4, gap/2 + H/2]}}
+    - {id: lower, type: rect, settings: {size: [D/2, H], center: [D/4, -gap/2 - H/2]}}
+    - {id: zone, type: rect, settings: {size: [2*D, gap + 2*H + 2*D], center: [D, 0 mm]}}
+    - {id: near, type: difference, settings: {base: zone, tools: [upper, lower], keepTools: true}}
+    - {id: air, type: difference, settings: {base: half, tools: [near, upper, lower], keepTools: true}}
+materials:
+  - {id: air_mat, ref: materials/air, override: {mu_r: 1}, select: ['dom:air', 'dom:near']}
+  - {id: magnet, override: {mu_r: mu}, select: ['dom:upper', 'dom:lower']}
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ['dom:air', 'dom:near', 'dom:upper', 'dom:lower']
+    bcs:
+      - {id: up, type: magnet, label: "Upper magnet", select: ['dom:upper'], settings: {remanence: Br, direction: [0, 1]}}
+      - {id: lo, type: magnet, label: "Lower magnet", select: ['dom:lower'], settings: {remanence: Br, direction: [0, 1]}}
+      - {id: outer, type: magnetic-insulation, label: "End of the air", select: ['bnd:far.edge']}
+      - {id: pull, type: force-calculation, label: "Force on the upper magnet", select: ['dom:upper']}
+mesh:
+  size: {hmax: Rb/10, grading: 0.2}
+  refine:
+    - {select: ['dom:upper', 'dom:lower'], h: hm}
+    - {select: ['dom:near'], h: hn}
+studies:
+  - {id: std, type: stationary, label: "One distance", physics: [mf]}
+  - {id: point, type: stationary, label: "One point of the sweep", physics: [mf]}
+  - id: distances
+    type: parametric
+    label: "Distance of the magnets"
+    physics: [mf]
+    settings:
+      study: point
+      sweep:
+        - {param: gap, values: [2 mm, 3 mm, 4 mm, 6 mm, 8 mm, 10 mm, 12 mm, 16 mm, 20 mm, 30 mm]}
+views:
+  geometry: {camera: {at: [0.031, 0.5], zoom: 16}}
+  mesh: {camera: {at: [0.031, 0.5], zoom: 16}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: sol_d, type: solution, data: distances}
+    - {id: axis, type: cutline, label: "Axis", data: sol, from: [0 mm, -40 mm], to: [0 mm, 40 mm], n: 400}
+    - {id: between, type: cutpoint, label: "Halfway between the magnets", data: sol, points: [[0 mm, 0 mm]]}
+    - {id: face, type: cutpoint, label: "Inner face of the upper magnet", data: sol, points: [[0 mm, gap/2]]}
+    - {id: centre, type: cutpoint, label: "Centre of the upper magnet", data: sol, points: [[0 mm, gap/2 + H/2]]}
+  evaluations:
+    - id: ev
+      data: between
+      items:
+        - {id: B_between, type: point, data: between, expr: mf.Bz, unit: T, label: "field halfway between"}
+        - {id: B_face, type: point, data: face, expr: mf.Bz, unit: T, label: "field on the inner face"}
+        - {id: B_centre, type: point, data: centre, expr: mf.Bz, unit: T, label: "field in the centre of a magnet"}
+    - id: ev_F
+      data: sol
+      items:
+        - {id: F, type: global, expr: -mf.F_pull_z, unit: N, label: "attraction"}
+    - id: ev_d
+      data: sol_d
+      items:
+        - {id: F_d, type: global, expr: -mf.F_pull_z, unit: N, label: "attraction"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_F, from: ev_F}
+    - {id: tbl_d, from: ev_d}
+  plots:
+    - id: map
+      type: plot2d
+      label: "Flux density"
+      data: sol
+      view: {camera: {at: [0.031, 0.5], zoom: 16}}
+      items:
+        - {id: map_b, type: surface, expr: mf.normB, unit: T, range: {rule: manual, min: 0 T, max: 1.4 T}}
+    - id: lines
+      type: plot2d
+      label: "Field lines"
+      data: sol
+      view: {camera: {at: [0.031, 0.5], zoom: 16}}
+      items:
+        - {id: lines_c, type: contour, expr: mf.A_phi*r, unit: uWb, levels: {count: 24}}
+    - id: on_axis
+      type: plot1d
+      label: "Field on the axis"
+      items:
+        - {id: on_axis_c, type: linegraph, data: axis, x: z, xunit: mm, expr: mf.Bz, unit: T}
+    - id: pull_plot
+      type: plot1d
+      label: "Attraction against distance"
+      items:
+        - {id: pull_c, type: tablegraph, table: tbl_d}
+provenance:
+  values:
+    params.D: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.H: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.gap: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.Br: {basis: user, date: 2026-12-28, note: "design value of the author for a strong neodymium magnet at room temperature"}
+    params.mu: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.Rb: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.hm: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.hn: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    physics.mf.bcs.up.settings.direction: {basis: user, date: 2026-12-28, note: "both magnets point up, so they attract"}
+    physics.mf.bcs.lo.settings.direction: {basis: user, date: 2026-12-28, note: "both magnets point up, so they attract"}
+    materials.air_mat.override.mu_r: {basis: user, date: 2026-12-28, note: "value of vacuum"}
+assumptions:
+  - {text: "Each magnet is magnetised uniformly and stays so: a straight curve with constant remanence, no loss of magnetisation and no heating", paths: [materials.magnet]}
+  - {text: "Only the force of the field; weight and friction are left out", paths: [physics.mf.bcs.pull]}
+missing:
+  - {what: "measured curve of a named magnet grade with its source", needed_for: [solution]}
