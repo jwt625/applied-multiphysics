@@ -1585,9 +1585,9 @@
    "plot": "shape_7"
   },
   "ln-silicon-bender": {
-   "hash": "ca1a1921bb745966015dd0c8b22823896be049e955ade1c6be9b5f940f6d6c4f",
+   "hash": "469218653659dc6945f2407cbff9f6195d04cc8c14186c8914988e3953ead3b4",
    "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
-   "engine": "4d8d4274c332",
+   "engine": "70acd98fbb46",
    "date": "2026-12-28",
    "files": {
     "geom": "ln-silicon-bender-geom.webp",
@@ -1596,7 +1596,7 @@
    },
    "status": "solved",
    "cells": 12705,
-   "solveMs": 3826,
+   "solveMs": 3988,
    "plot": "bend"
   },
   "ln-strip-backward-phase-matching": {
@@ -3650,7 +3650,7 @@
    "plot": "T_map"
   },
   "transducer-into-silicon-plate": {
-   "hash": "f852774acd4906a0a43f3ad69340ecf4e5a1739bd5e3510f212dad77e327acb0",
+   "hash": "a703612965c59050133151fe8cc9803558a38663d3ba7df2b96ba89586cc3c81",
    "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
    "engine": "70acd98fbb46",
    "date": "2026-12-28",
@@ -3661,7 +3661,7 @@
    },
    "status": "solved",
    "cells": 7833,
-   "solveMs": 19273,
+   "solveMs": 19903,
    "plot": "fingers"
   },
   "tsv-stress-3d": {

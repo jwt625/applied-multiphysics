@@ -110,6 +110,7 @@ results:
       steps: {values: [1.77], unit: GHz}
       items:
         - {id: amp_s, type: surface, expr: "solid.normu", unit: nm}
+        - {id: amp_d, type: deformation, expr: solid.u_re, scale: auto}
     - id: volt
       type: plot3d
       label: "1.77 GHz: electric potential"
