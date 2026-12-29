@@ -1586,7 +1586,7 @@
    "line": true
   },
   "magnetic-hose": {
-   "hash": "049c3585b5adf7973b563faf686f39b07be50f14e0b838960a6aa8a370c87ed8",
+   "hash": "8ad6e8f7e143372eb9acb8b590d0c2a66d4a072cd9dea9a712010b44dbb10d60",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
    "engine": "369232b04b00",
    "date": "2026-12-28",
@@ -1597,7 +1597,7 @@
    },
    "status": "solved",
    "cells": 23632,
-   "solveMs": 783,
+   "solveMs": 1077,
    "plot": "map"
   },
   "meep-ring": {
@@ -2463,7 +2463,7 @@
    "line": true
   },
   "shield-can-three-rings": {
-   "hash": "e6c5a8971d4f8a1c6c0f6108fafee14bf4eb912c8506e23664781c74901f7ba8",
+   "hash": "6204d27b5623768f684d0f06f3034caebff393b326b1ac6c168a3eae7d0c544c",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
    "engine": "369232b04b00",
    "date": "2026-12-28",
@@ -2474,7 +2474,7 @@
    },
    "status": "solved",
    "cells": 17582,
-   "solveMs": 745,
+   "solveMs": 943,
    "plot": "map"
   },
   "si-dc-supermodes": {

@@ -69,13 +69,17 @@ results:
     - {id: sol_p, type: solution, data: strengths}
     - {id: turned, type: revolve, label: "Tubes and ring, cut open", data: sol, start: 0 deg, sweep: 250 deg, layers: 72}
     - {id: axis_p, type: cutline, label: "Axis", data: sol_p, from: [0 mm, -hb/2], to: [0 mm, hb/2], n: 400}
-    - {id: ends, type: cutpoint, label: "Near end, middle and far end", data: sol, points: [[0 mm, -len/2], [0 mm, 0 mm], [0 mm, len/2]]}
+    - {id: near_end, type: cutpoint, label: "Near end", data: sol, points: [[0 mm, -len/2]]}
+    - {id: halfway, type: cutpoint, label: "Middle", data: sol, points: [[0 mm, 0 mm]]}
+    - {id: far_side, type: cutpoint, label: "Far end", data: sol, points: [[0 mm, len/2]]}
     - {id: far_p, type: cutpoint, label: "Far end", data: sol_p, points: [[0 mm, len/2]]}
   evaluations:
     - id: ev
-      data: ends
+      data: near_end
       items:
-        - {id: B_axis, type: point, expr: mf.Bz, unit: uT, label: "field on the axis"}
+        - {id: B_near_end, type: point, data: near_end, expr: mf.Bz, unit: uT, label: "field at the near end"}
+        - {id: B_middle, type: point, data: halfway, expr: mf.Bz, unit: uT, label: "field in the middle"}
+        - {id: B_far_end, type: point, data: far_side, expr: mf.Bz, unit: uT, label: "field at the far end"}
     - id: ev_p
       data: far_p
       items:

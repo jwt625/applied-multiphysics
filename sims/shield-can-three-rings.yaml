@@ -65,13 +65,15 @@ results:
     - {id: turned, type: revolve, label: "Can and rings, cut open", data: sol, start: 0 deg, sweep: 250 deg, layers: 72}
     - {id: axis, type: cutline, label: "Axis", data: sol, from: [0 mm, h/2 - hb/2], to: [0 mm, h/2 + hb/2], n: 400}
     - {id: axis_mu, type: cutline, label: "Axis", data: sol_mu, from: [0 mm, h/2 - hb/2], to: [0 mm, h/2 + hb/2], n: 400}
-    - {id: middle, type: cutpoint, label: "Middle and open end", data: sol, points: [[0 mm, h/2], [0 mm, 0 mm]]}
+    - {id: middle, type: cutpoint, label: "Middle of the can", data: sol, points: [[0 mm, h/2]]}
+    - {id: mouth, type: cutpoint, label: "Open end", data: sol, points: [[0 mm, 0 mm]]}
     - {id: middle_mu, type: cutpoint, label: "Middle of the can", data: sol_mu, points: [[0 mm, h/2]]}
   evaluations:
     - id: ev
       data: middle
       items:
-        - {id: B_in, type: point, expr: mf.Bz, unit: uT, label: "field on the axis"}
+        - {id: B_middle, type: point, data: middle, expr: mf.Bz, unit: uT, label: "field in the middle of the can"}
+        - {id: B_open_end, type: point, data: mouth, expr: mf.Bz, unit: uT, label: "field at the open end"}
     - id: ev_mu
       data: middle_mu
       items:
