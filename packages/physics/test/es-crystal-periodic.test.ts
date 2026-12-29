@@ -47,6 +47,16 @@ test('a tilted crystal between plates with periodic sides has C = eps0 eps_zz A 
   assert.ok(shut < 0.97 * open, `charge-free sides ${shut} against periodic ${open}`);
 });
 
+test('the same cell with its layers stacked along x or y: same capacitance', async () => {
+  const C = cap(await run(slab(35, 25, true)));
+  for (const axis of ['x', 'y'] as const) {
+    // x and z give the crystal directions along the axes of the model, which stand elsewhere on the turned cell
+    const s = slab(35, 25, true) as any, c = s.physics[0].settings.crystals[0], { x, z } = c, y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+    s.geometry.features.at(-1).settings.axis = axis; [c.x, c.z] = axis === 'x' ? [z, y] : [y, x];
+    near(cap(await run(s)), C, 1e-9, `stack along ${axis}`);
+  }
+});
+
 test('a crystal with its axis along z is an isotropic body of another height', async () => {
   const s = Math.sqrt(PAR / PERP), body = (h: number, override: unknown, crystals?: unknown) => model(3, [
     { id: 'pad', type: 'rect', settings: { size: [um(1), um(0.6)], center: [um(-0.4), um(0.1)] } }, { id: 'all', type: 'rect', settings: { size: [um(3), um(2)], center: [um(0), um(0)] } }, { id: 'rest', type: 'difference', settings: { base: 'all', tools: ['pad'], keepTools: true } },
