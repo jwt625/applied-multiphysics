@@ -150,12 +150,14 @@ export async function solveMagnetostatics(p: MagnetostaticsProblem): Promise<Sol
   scalars.W_m = scalar(Math.PI * AF, 'J');
   if (p.inductance) {
     const nc = p.coils.length;
-    const As = loads.map((l) => { const F = l.F.map((v) => v * l.J); return solveF(F); });
+    // per ampere: a coil whose current is zero gets one ampere here
+    const amp = p.coils.map((c) => c.current || 1), Js = loads.map((l, i) => (p.coils[i]!.turns * amp[i]!) / l.area);
+    const As = loads.map((l, i) => solveF(l.F.map((v) => v * Js[i]!)));
     L = new Float64Array(nc * nc);
     for (let i = 0; i < nc; i++) for (let j = 0; j < nc; j++) {
       // flux linkage of coil i from coil j: int A_j J_i dV, J_i = turns I / area (per unit current: divide by I_i I_j)
-      let s = 0; for (let q = 0; q < n; q++) s += As[j]![q]! * loads[i]!.F[q]! * loads[i]!.J;
-      L[i * nc + j] = (2 * Math.PI * s) / (p.coils[i]!.current * p.coils[j]!.current);
+      let s = 0; for (let q = 0; q < n; q++) s += As[j]![q]! * loads[i]!.F[q]! * Js[i]!;
+      L[i * nc + j] = (2 * Math.PI * s) / (amp[i]! * amp[j]!);
       scalars[`L_${p.coils[i]!.id}_${p.coils[j]!.id}`] = scalar(L[i * nc + j]!, 'H');
     }
   }
@@ -196,7 +198,7 @@ export function magnetostaticsProblemFromContext(ctx: RunContext): Magnetostatic
 }
 
 type Settings = { inductance?: boolean; netCurrent?: boolean };
-const NEW_BCS = new Set(['return-conductor', 'external-field', 'superconducting-film', 'force-calculation']);
+const NEW_BCS = new Set(['return-conductor', 'external-field', 'superconducting-film', 'force-calculation', 'magnet']);
 
 /** True when the axisymmetric stationary solver above is enough: strands only, no superconductor. */
 function plainCoils(ctx: RunContext): boolean {
@@ -252,6 +254,14 @@ export function eddyProblemFromContext(ctx: RunContext): EddyProblem & { notes: 
         if (s.Bx === undefined && s.By === undefined && s.Bz === undefined) throw new Error(`${b.id}: external-field has no component; state ${ctx.mesh.axisym ? 'Bz' : 'Bx or By'}`);
         p.external.push({ select: b.select, Bx: opt('Bx'), By: opt('By'), Bz: opt('Bz') }); break;
       case 'superconducting-film': p.films.push({ id: b.id, select: b.select, lambda: opt('london_depth'), thickness: opt('thickness'), ...(s.current !== undefined ? { current: opt('current') } : {}) }); break;
+      case 'magnet': {
+        const dir = s.direction as number[] | undefined, l = dir ? Math.hypot(...dir) : 1, d = dir ?? [0, 1];
+        const on = cellMask(ctx.mesh, b.select), own = optionalCellProp(ctx, 'remanence', on).filter((v, e) => on[e] === 1);
+        const Br = s.remanence !== undefined ? opt('remanence') : own[0]!;
+        if (!own.every((v) => v === own[0]) && s.remanence === undefined && !own.every((v) => Number.isNaN(v))) throw new Error(`${b.id}: the selected domains have materials of different remanence; give each its own magnet condition`);
+        if (!Number.isFinite(Br)) throw new Error(`${b.id}: the remanence is not known. State it in the condition, or give the material the property remanence`);
+        (p.magnets ??= []).push({ id: b.id, select: b.select, Br: [Br * d[0]! / l, Br * d[1]! / l] }); break;
+      }
       case 'force-calculation': (p.forces ??= []).push({ id: b.id, select: b.select }); break;
       default: throw new Error(`magnetostatics: unsupported condition '${b.type}'`);
     }

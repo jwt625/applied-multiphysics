@@ -28,7 +28,8 @@ import { StageTimer, attachMesh, checkAbort, makeSolution, scalar } from '../com
 import { CellEval, tensorMatrices, type Tensor } from './elements.ts';
 import { C0, inCellOrder, toHcurlMesh, type HcurlMesh } from './base.ts';
 import { cellDissection } from './order.ts';
-import { curvedTetMatrices, nodalFields, tetGrads } from './index.ts';
+import { cellForm, energyFields, energyOf, magnetic, magneticFields, permittivityFields, volumes } from './fields.ts';
+import { curvedTetMatrices, mediaGroups, nodalFields, tetGrads } from './index.ts';
 
 export const EM_CELL_NORMALIZATION = 'the largest |E| at a node is 1 V/m, its largest component real and positive; time convention exp(+j omega t), E(x + a) = E(x) exp(-j k.a)';
 
@@ -124,6 +125,8 @@ interface Cell {
   /** static shift scale (pi / size)^2 / largest eps mu */
   scale: number;
   half: Half | null;
+  /** volume of each cell; curl and mass matrix of a cell, overwritten by the next call */
+  V: Float64Array; element: (t: number) => [Float64Array, Float64Array];
 }
 
 function buildCell(p: EmCellProblem, pm: PeriodicNodes): Cell {
@@ -135,10 +138,8 @@ function buildCell(p: EmCellProblem, pm: PeriodicNodes): Cell {
   const live = new Uint8Array(nDof), nodeLive = new Uint8Array(nN), edgeLive = new Uint8Array(nE);
   const crystals = (p.tensors?.eps ?? []).map((e) => ({ ...FRESH, top: symEigen3(e)[2]!, at: ((_x, _y, _z, r, i) => { r.set(e); i.fill(0); }) as Tensor })), full = crystals.length ? new CellEval(hm, order, true, 4) : null;
   let most = 0;
-  for (let t = 0; t < nT; t++) {
-    if (!on(t)) continue;
+  const element = (t: number): [Float64Array, Float64Array] => {
     const eps = p.epsR[t]!, nu = 1 / p.muR[t]!, own = crystals[p.tensors?.of[t] ?? -1];
-    most = Math.max(most, (own?.top ?? eps) / nu);
     if (own) tensorMatrices(full!.at(t), (_x, _y, _z, r, i) => { r.fill(0); i.fill(0); r[0] = r[4] = r[8] = nu; }, own.at, Se, zero, Me, zero2);
     else if (hm.geo10 && hm.curved[t]) {
       for (let a = 0; a < 10; a++) for (let d = 0; d < 3; d++) X[3 * a + d] = mesh.nodes[3 * hm.geo10[10 * t + a]! + d]!;
@@ -148,6 +149,12 @@ function buildCell(p: EmCellProblem, pm: PeriodicNodes): Cell {
       const V = tetGrads(P, g);
       tetMatricesP(order, g, V, { re: [nu, nu, nu], im: [0, 0, 0] }, { re: [eps, eps, eps], im: [0, 0, 0] }, Se, zero, Me, zero2, work);
     }
+    return [Se, Me];
+  };
+  for (let t = 0; t < nT; t++) {
+    if (!on(t)) continue;
+    most = Math.max(most, (crystals[p.tensors?.of[t] ?? -1]?.top ?? p.epsR[t]!) * p.muR[t]!);
+    element(t);
     for (let i = 0; i < ndt; i++) live[tetDofs[ndt * t + i]!] = 1;
     for (let i = 0; i < 4; i++) nodeLive[hm.tets[4 * t + i]!] = 1;
     for (let e = 0; e < 6; e++) edgeLive[hm.tetEdges[6 * t + e]!] = 1;
@@ -212,7 +219,7 @@ function buildCell(p: EmCellProblem, pm: PeriodicNodes): Cell {
   const hPat: Csr = { ...FRESH, n: nH, rowptr: A.rowptr, colidx: A.colidx, nnz: A.colidx.length };
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (let v = 0; v < nN; v++) for (let d = 0; d < 3; d++) { lo[d] = Math.min(lo[d]!, mesh.nodes[3 * v + d]!); hi[d] = Math.max(hi[d]!, mesh.nodes[3 * v + d]!); }
-  return { ...FRESH, mesh, old, hm, space, curved: !!hm.geo10, pat, K, M, red, im, hPat, H: A.val, hRed: new BlochReduction(mesh, { ...FRESH, nn: nH, root: hIm.root }, hPat, hHeld), hIm, hFixed: hHeld, T, scale: (Math.PI / Math.hypot(...hi.map((v, d) => v - lo[d]!))) ** 2 / most, half };
+  return { ...FRESH, mesh, old, hm, space, curved: !!hm.geo10, pat, K, M, red, im, hPat, H: A.val, hRed: new BlochReduction(mesh, { ...FRESH, nn: nH, root: hIm.root }, hPat, hHeld), hIm, hFixed: hHeld, T, scale: (Math.PI / Math.hypot(...hi.map((v, d) => v - lo[d]!))) ** 2 / most, half, element, V: volumes(hm, new CellEval(hm, order, true, 2), new CellEval(hm, order, true, 4), p.mask) };
 }
 
 /**
@@ -340,7 +347,7 @@ export async function solveEmCell(p: EmCellProblem): Promise<EmCellSolution> {
     const ph = factors(c.im, c.T, kVec[ki]!), at = factors(c.hIm, c.T, kVec[ki]!);
     picked[ki]!.forEach((x, m) => {
       const step = stepF.length;
-      fields.push(...modeFields(c, p, x, ph, at, step));
+      fields.push(...modeFields(c, p, x, ph, at, step, 2 * Math.PI * f[ki]![m]!));
       if (bands) ['x', 'y', 'z'].forEach((a, d) => { scalars[`k${a}_${step}`] = scalar(kVec[ki]![d]!, '1/m'); });
       stepF.push(f[ki]![m]!); fieldSteps.push({ ...FRESH, step, label: path.label[ki]!, k: ki, band: m });
     });
@@ -376,10 +383,10 @@ function eliminationOrder(c: Cell, p: EmCellProblem): Int32Array {
 const gradientCount = (c: Cell, k: readonly number[]): number => c.hRed.n - loosePotentials(c, factors(c.hIm, c.T, k)).length;
 
 /** E at the nodes of the given mesh; with several materials also per cell, so that each side of an interface keeps its value. */
-function modeFields(c: Cell, p: EmCellProblem, x: CVec, ph: CVec, at: CVec, step: number): FieldData[] {
+function modeFields(c: Cell, p: EmCellProblem, x: CVec, ph: CVec, at: CVec, step: number, omega: number): FieldData[] {
   const nD = c.space.nDof, re = new Float64Array(nD), im = new Float64Array(nD), nn = c.hm.nNodes, k = c.hm.geo10 ? 10 : 4, nT = c.hm.nTets;
   c.red.expand(x.re, x.im, ph, re, im);
-  const groups = new Map<number, number>(), group = Int32Array.from({ ...FRESH, length: nT }, (_, t) => { if (p.mask && !p.mask[t]) return -1; const i = p.tensors?.of[t] ?? -1, e = i < 0 ? p.epsR[t]! : -1 - i; if (!groups.has(e)) groups.set(e, groups.size); return groups.get(e)!; }), several = groups.size > 1;
+  const group = mediaGroups((t) => { const i = p.tensors?.of[t] ?? -1; return i < 0 ? p.epsR[t]! : `crystal ${i}`; }, p.mask, nT), several = !!group;
   const pair = [re, im].map((v) => { const cell = several ? new Float64Array(3 * k * nT) : undefined; return { ...FRESH, cell, nodal: nodalFields(c.hm, p.order, c.space.tetDofs, v, c.curved, p.mask, cell) }; });
   // the mean over the cells at a node on a side takes in the cells at its images, so that the values repeat exactly with the factors
   const [R, I] = pair.map((q) => q.nodal) as [Float64Array, Float64Array], root = c.hIm.root, mean = new Float64Array(6 * nn), n = new Uint8Array(nn), over = c.hIm.over;
@@ -401,10 +408,17 @@ function modeFields(c: Cell, p: EmCellProblem, x: CVec, ph: CVec, at: CVec, step
   const a = parts[0].node[3 * v + d]!, b = parts[1].node[3 * v + d]!, h = (Math.hypot(a, b) || 1) * (size[v]! || 1), cr = a / h, ci = -b / h;
   const turn = (r: Float64Array, i: Float64Array): void => { for (let q = 0; q < r.length; q++) { const s = r[q]!, t = i[q]!; r[q] = s * cr - t * ci; i[q] = s * ci + t * cr; } };
   turn(parts[0].node, parts[1].node); if (several) turn(parts[0].el!, parts[1].el!);
-  const base = { ...FRESH, unit: 'V/m', space: c.hm.geo10 ? 'H1P2' as const : 'H1P1' as const, step }, per = (e: Float64Array | null): Partial<FieldData> => (e ? { elementNodal: e, cellGroup: group } : {});
+  // H and the energies of the field in its final phase and size
+  turn(re, im);
+  const own = { mesh: c.mesh, hm: c.hm, tetDofs: c.space.tetDofs, ndt: c.space.ndt, mask: p.mask ?? null, mu: p.muR }, H = magnetic(own, new CellEval(c.hm, p.order, c.curved, 2), { re, im }, omega);
+  for (const q of [H.re!, H.im]) { const node = new Float64Array(3 * nn); c.old.forEach((o, i) => { for (let j = 0; j < 3; j++) node[3 * o + j] = q.node[3 * i + j]!; }); q.node = node; }
+  const { ndt, tetDofs } = c.space, we = new Float64Array(nT).fill(NaN), wm = new Float64Array(nT).fill(NaN), form = (A: Float64Array, t: number): number => cellForm(A, tetDofs, ndt, t, { re, im });
+  for (let t = 0; t < nT; t++) if (!p.mask || p.mask[t]) { const [K, M] = c.element(t); [we[t], wm[t]] = energyOf(form(M, t), form(K, t), omega, c.V[t]!); }
+  const base = { ...FRESH, unit: 'V/m', space: c.hm.geo10 ? 'H1P2' as const : 'H1P1' as const, step }, per = (e: Float64Array | null): Partial<FieldData> => (e ? { elementNodal: e, cellGroup: group! } : {});
   return [
     { ...base, name: 'E_re', components: 3, data: parts[0].node, ...per(parts[0].el) }, { ...base, name: 'E_im', components: 3, data: parts[1].node, ...per(parts[1].el) },
     { ...base, name: 'normE', components: 1, data: norm(parts[0].node, parts[1].node), ...per(several ? norm(parts[0].el!, parts[1].el!) : null) },
+    ...magneticFields(c.hm, H, step), ...energyFields(we, wm, step), ...(p.tensors ? [] : permittivityFields(p.epsR, null, p.mask ?? null, step)),
   ];
 }
 

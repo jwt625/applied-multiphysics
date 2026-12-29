@@ -432,6 +432,21 @@
    "solveMs": 156,
    "plot": "V_map"
   },
+  "coax-pin-before-pads": {
+   "hash": "597dba51024de81eafbb060e35d0b2b0b5d94f20958f97bfc3ea6b80b265b392",
+   "materials": "",
+   "engine": "c97af969cf19",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coax-pin-before-pads-geom.webp",
+    "mesh": "coax-pin-before-pads-mesh.webp",
+    "result": "coax-pin-before-pads-result.webp"
+   },
+   "status": "solved",
+   "cells": 104550,
+   "solveMs": 5948,
+   "plot": "potential"
+  },
   "coax-to-round-flat-guide": {
    "hash": "f8c26e508cb8add45dd3860cdf7526125d3e0c810abcc1709be55ae5145f0e93",
    "materials": "",
@@ -477,6 +492,21 @@
    "solveMs": 1229,
    "plot": "current"
   },
+  "coil-pair-permeable-disc": {
+   "hash": "7e281f1595e8002ad740f407b99d9a095639630f6c7854a908a5120bde657329",
+   "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coil-pair-permeable-disc-geom.webp",
+    "mesh": "coil-pair-permeable-disc-mesh.webp",
+    "result": "coil-pair-permeable-disc-result.webp"
+   },
+   "status": "solved",
+   "cells": 35571,
+   "solveMs": 591,
+   "plot": "map"
+  },
   "coplanar-line-two-ports": {
    "hash": "fed5e1db20020bbf6e4fe8f0d9d7321735075621821471e13f19300dad08838a",
    "materials": "",
@@ -521,6 +551,22 @@
    "cells": 8229,
    "solveMs": 2272,
    "plot": "line",
+   "line": true
+  },
+  "coupled-coplanar-resonator-filter": {
+   "hash": "561b279547fb54b1837c42b1b27bb72351d01d8fc08bbdde0582fd450ad863f4",
+   "materials": "",
+   "engine": "bf13bc31fb98",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "coupled-coplanar-resonator-filter-geom.webp",
+    "mesh": "coupled-coplanar-resonator-filter-mesh.webp",
+    "result": "coupled-coplanar-resonator-filter-result.webp"
+   },
+   "status": "solved",
+   "cells": 10212,
+   "solveMs": 13379,
+   "plot": "filter",
    "line": true
   },
   "cpw-halfspace": {
@@ -824,21 +870,6 @@
    "cells": 5086,
    "solveMs": 520,
    "plot": "amplitude_map"
-  },
-  "fan-probe-guide-to-chip-line": {
-   "hash": "f33d3900d4157a60632fc81fdc2c67a2e24bd1a22bfc4fedcc920d53f110d902",
-   "materials": "",
-   "engine": "bf13bc31fb98",
-   "date": "2026-12-28",
-   "files": {
-    "geom": "fan-probe-guide-to-chip-line-geom.webp",
-    "mesh": "fan-probe-guide-to-chip-line-mesh.webp",
-    "result": "fan-probe-guide-to-chip-line-result.webp"
-   },
-   "status": "solved",
-   "cells": 19344,
-   "solveMs": 5796,
-   "plot": "field"
   },
   "fibre-vibration-weight": {
    "hash": "1f18d7e97f6cd9ffbbee9e75ecd187ffcb822ce5991984fdab1a4910336b8951",
@@ -1388,6 +1419,21 @@
    "solveMs": 6642,
    "plot": "u_short"
   },
+  "ln-cantilever-metal-films": {
+   "hash": "83be659968e44b5b1414dffe3fed2f9ad01fb89537e1e654ff6728f17b9b68e9",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "4d8d4274c332",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-cantilever-metal-films-geom.webp",
+    "mesh": "ln-cantilever-metal-films-mesh.webp",
+    "result": "ln-cantilever-metal-films-result.webp"
+   },
+   "status": "solved",
+   "cells": 5736,
+   "solveMs": 5111,
+   "plot": "twist_2"
+  },
   "ln-fbar-2d": {
    "hash": "a649568186a86088cbc6a1fc5a13098c13b858e4086c537b2b4821d6f67cf68f",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -1508,6 +1554,21 @@
    "solveMs": 4329,
    "plot": "shape_7"
   },
+  "ln-silicon-bender": {
+   "hash": "ca1a1921bb745966015dd0c8b22823896be049e955ade1c6be9b5f940f6d6c4f",
+   "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
+   "engine": "4d8d4274c332",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-silicon-bender-geom.webp",
+    "mesh": "ln-silicon-bender-mesh.webp",
+    "result": "ln-silicon-bender-result.webp"
+   },
+   "status": "solved",
+   "cells": 12705,
+   "solveMs": 3826,
+   "plot": "bend"
+  },
   "ln-strip-backward-phase-matching": {
    "hash": "521e71d4a4ee1fb2f782e5a875d43525f44bea3d461b9d17e29c09f1515f5600",
    "materials": "5b0ea6ac95d98d2022d31159a9fe98fe2aa1db540d4660bcc4f1cdba30db0133",
@@ -1523,6 +1584,21 @@
    "solveMs": 500,
    "plot": "E_map"
   },
+  "ln-strips-end-electrodes": {
+   "hash": "37f8c880f2ee3c9957088871237b83f871fb6000773bab53eaaae79fabdc377a",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "c97af969cf19",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-strips-end-electrodes-geom.webp",
+    "mesh": "ln-strips-end-electrodes-mesh.webp",
+    "result": "ln-strips-end-electrodes-result.webp"
+   },
+   "status": "solved",
+   "cells": 86697,
+   "solveMs": 4431,
+   "plot": "potential"
+  },
   "ln-tilt-mirror": {
    "hash": "42b289a3a213e82834b90b7e6a843616af62e973d870cd77b3316bebb1f056a7",
    "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
@@ -1537,6 +1613,22 @@
    "cells": 11430,
    "solveMs": 2794,
    "plot": "tilt_height"
+  },
+  "loop-beside-line": {
+   "hash": "20ecadb42a4f1b2bbaed04eb9099da52e93682cdd37065268afbdb5e3fbd8e07",
+   "materials": "",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "loop-beside-line-geom.webp",
+    "mesh": "loop-beside-line-mesh.webp",
+    "result": "loop-beside-line-result.webp"
+   },
+   "status": "solved",
+   "cells": 9602,
+   "solveMs": 1373,
+   "plot": "M_plot",
+   "line": true
   },
   "loop-gap-resonator": {
    "hash": "b968beac12d9247650da6e10446ac6ab57d1b1b57f0cbba46cfe81d6341c9e42",
@@ -1568,6 +1660,21 @@
    "solveMs": 1337,
    "plot": "output",
    "line": true
+  },
+  "magnetic-hose": {
+   "hash": "8ad6e8f7e143372eb9acb8b590d0c2a66d4a072cd9dea9a712010b44dbb10d60",
+   "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "magnetic-hose-geom.webp",
+    "mesh": "magnetic-hose-mesh.webp",
+    "result": "magnetic-hose-result.webp"
+   },
+   "status": "solved",
+   "cells": 23632,
+   "solveMs": 1077,
+   "plot": "map"
   },
   "meep-ring": {
    "hash": "2125d822d9aab8bbde7b6d86329a180cb6dfae59cffc9a1165c5c6e0b3a65eaf",
@@ -2027,6 +2134,21 @@
    "plot": "uptake",
    "line": true
   },
+  "pads-above-silicon-chip": {
+   "hash": "6ca57e0f6fb8e4b61b8ea6ee46578c1bfed0b0e3b4085f284bf4663abf635cda",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "c97af969cf19",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "pads-above-silicon-chip-geom.webp",
+    "mesh": "pads-above-silicon-chip-mesh.webp",
+    "result": "pads-above-silicon-chip-result.webp"
+   },
+   "status": "solved",
+   "cells": 70920,
+   "solveMs": 5402,
+   "plot": "potential"
+  },
   "pancake-absorber-stack": {
    "hash": "07a1561cf09c4af11da20aa2119dcb94c7f3fcefdd201d5614ea3c559af9e74a",
    "materials": "",
@@ -2295,6 +2417,21 @@
    "solveMs": 1600,
    "plot": "T_map"
   },
+  "probe-pads-on-silicon": {
+   "hash": "3a9818dbd199c8754bf9e7bec95e01e7bb949406a52fa960dc7c35d5636af840",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "c97af969cf19",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "probe-pads-on-silicon-geom.webp",
+    "mesh": "probe-pads-on-silicon-mesh.webp",
+    "result": "probe-pads-on-silicon-result.webp"
+   },
+   "status": "solved",
+   "cells": 83424,
+   "solveMs": 4807,
+   "plot": "potential"
+  },
   "pzt4-cube": {
    "hash": "0076455e8743778069d5b4305964e976a4b29a955dfaf80e47fdfe434e40586a",
    "materials": "8f92b736e9e39a74f9a5e287f7e345f346a107541755022a0d1848869a60dc5d",
@@ -2430,6 +2567,21 @@
    "solveMs": 385,
    "plot": "T_line",
    "line": true
+  },
+  "shield-can-three-rings": {
+   "hash": "6204d27b5623768f684d0f06f3034caebff393b326b1ac6c168a3eae7d0c544c",
+   "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "shield-can-three-rings-geom.webp",
+    "mesh": "shield-can-three-rings-mesh.webp",
+    "result": "shield-can-three-rings-result.webp"
+   },
+   "status": "solved",
+   "cells": 17582,
+   "solveMs": 943,
+   "plot": "map"
   },
   "si-dc-supermodes": {
    "hash": "c5bb72e618593b7c5f07808ac41158b7df2dd4c1427712e05a2823e7263bcd3f",
@@ -2750,6 +2902,21 @@
    "cells": 112,
    "solveMs": 330,
    "plot": "shape"
+  },
+  "silicon-comb-pull": {
+   "hash": "9a232ff6f5f9ebd35a4f87b28ef701d42839f65dc927f4aeaafe9301466c75ce",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "c97af969cf19",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-comb-pull-geom.webp",
+    "mesh": "silicon-comb-pull-mesh.webp",
+    "result": "silicon-comb-pull-result.webp"
+   },
+   "status": "solved",
+   "cells": 104832,
+   "solveMs": 4608,
+   "plot": "potential"
   },
   "silicon-diode": {
    "hash": "90ec6d6e97f2d9267d5a5076985e4766b0b167f07aa68f6c5a9acf642741f96a",
@@ -3197,6 +3364,21 @@
    "solveMs": 3559,
    "plot": "u_mode"
   },
+  "tapered-slot-antenna": {
+   "hash": "a130ec8d65dabc1c0e46791997ed85d41be26d2cd14522985d9b1ba0e4af43f6",
+   "materials": "2e6949dd274822671c0130493122da2b66c9012c293d59fc9e3ffaba8ba97b2e",
+   "engine": "bf13bc31fb98",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "tapered-slot-antenna-geom.webp",
+    "mesh": "tapered-slot-antenna-mesh.webp",
+    "result": "tapered-slot-antenna-result.webp"
+   },
+   "status": "solved",
+   "cells": 29400,
+   "solveMs": 20234,
+   "plot": "field"
+  },
   "tethered-ln-plate-heat": {
    "hash": "5c28da6115d00c1700f00d973c01b9aa5113ccb0e207c6df330736567858690b",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -3436,6 +3618,21 @@
    "cells": 400,
    "solveMs": 277,
    "plot": "stress_map"
+  },
+  "two-disc-magnets": {
+   "hash": "6a9bef9330c69a73300c1d8c4244b5361d6df10b5c17c1843367ea49e4fae20c",
+   "materials": "07bd2ee3c9891efc4c09f82bdb19fa9f50bdf4abf74a04c15e6adac762402a57",
+   "engine": "369232b04b00",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "two-disc-magnets-geom.webp",
+    "mesh": "two-disc-magnets-mesh.webp",
+    "result": "two-disc-magnets-result.webp"
+   },
+   "status": "solved",
+   "cells": 24522,
+   "solveMs": 1068,
+   "plot": "map"
   },
   "two-pads-in-cavity": {
    "hash": "a8cf18a48093b8bf8ee9338927f633457c0f4fb84e29b012b722b69ec13af782",

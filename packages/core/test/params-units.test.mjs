@@ -140,6 +140,7 @@ test('units: K dimension for thermal units; EO 4-entry dimension vectors unchang
   const { parseUnit, formatUnit, dimEq, dimMul, DIMLESS, BASE_UNITS } = await import('../src/units.mjs');
   assert.deepEqual(BASE_UNITS, ['m', 'kg', 's', 'A', 'K']);
   const k = parseUnit('W/(m K)');
+  assert.equal(parseUnit('fF').factor / parseUnit('F').factor, 1e-15);
   assert.deepEqual(k.dim, [1, 1, -3, 0, -1]);
   assert.equal(formatUnit(k.dim), 'W/(m*K)');
   assert.equal(formatUnit(parseUnit('W/(m2 K)'.replace('m2', 'm^2')).dim), 'W/(m^2*K)');
