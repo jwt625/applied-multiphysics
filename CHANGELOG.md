@@ -5,6 +5,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Slices of standing waves and vibrations get a colour range from what they show. Before, they were one flat colour until a range was set by hand.
+- A plot of a standing wave or vibration with a range set by hand shows the values in their unit, also on a mirrored model.
+- Plots of a mirrored, revolved or repeated model open with the saved camera of the plot, and a mirrored mode has the same scale as the solved part.
 - New model: a fan-shaped metal sheet takes the wave out of a metal guide at 100 GHz and hands it to a coplanar line.
 - New model: a wave goes from a metal guide through a silicon tip into a silicon guide on thin side arms, and back into a metal guide, 80 to 110 GHz.
 - New model: one cell of a silicon guide for millimeter waves on thin side arms, with its bands along the guide.
