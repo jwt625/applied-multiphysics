@@ -326,6 +326,21 @@
    "solveMs": 18512,
    "plot": "total"
   },
+  "channel-guided-sound": {
+   "hash": "f2613a44753b2153748f7bab73d84d79440896313d3b402477093080966b3531",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "4d8d4274c332",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "channel-guided-sound-geom.webp",
+    "mesh": "channel-guided-sound-mesh.webp",
+    "result": "channel-guided-sound-result.webp"
+   },
+   "status": "solved",
+   "cells": 3918,
+   "solveMs": 14189,
+   "plot": "round"
+  },
   "chip-heater-maps-full-face-cooling": {
    "hash": "5ca957ff305cc6a75a87836bf3efe3846813d50e2404a9ff65100c6b1aa2a06c",
    "materials": "",
@@ -2964,6 +2979,21 @@
    "solveMs": 456,
    "plot": "T_map"
   },
+  "silicon-plate-waves": {
+   "hash": "d4afff44eadd14fb62199d963108377f543d0ab2645974b124b0b4831634ce8a",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "4d8d4274c332",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-plate-waves-geom.webp",
+    "mesh": "silicon-plate-waves-mesh.webp",
+    "result": "silicon-plate-waves-result.webp"
+   },
+   "status": "solved",
+   "cells": 594,
+   "solveMs": 1583,
+   "plot": "bend"
+  },
   "silicon-rib-junction-capacitance": {
    "hash": "c03e02e17d5b5bb0dabfc000976f04ef95b3ba80ec811c165a54566625053cd8",
    "materials": "b6dc5bf4c81527d329a8c705a7afbdbc1fdb7ef8393a40b1dd437ce24d1f54f9",
@@ -3071,6 +3101,21 @@
    "cells": 5378,
    "solveMs": 582,
    "plot": "pair_up"
+  },
+  "silicon-wavy-beam-light-and-motion": {
+   "hash": "70d5e3c867cbb84294bc0c3282f2a32c2a7b03b656d278778405e91c3f4fea47",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "4d8d4274c332",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "silicon-wavy-beam-light-and-motion-geom.webp",
+    "mesh": "silicon-wavy-beam-light-and-motion-mesh.webp",
+    "result": "silicon-wavy-beam-light-and-motion-result.webp"
+   },
+   "status": "solved",
+   "cells": 3633,
+   "solveMs": 3142,
+   "plot": "light_1"
   },
   "silicone-layer-well-shrinkage": {
    "hash": "a2b8e5ef8147df00e4c963f42df731dfe6d2f7cc5f4a8970df217cae23b80db1",

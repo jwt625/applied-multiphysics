@@ -20,6 +20,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Fixed: an evaluation at several points shows every value under the picture, not "not evaluated". More than six points are left to the table.
 - Fixed: electrostatics with given potentials only: the potential is found under its name `V`, so the first picture is no longer empty.
 - Fixed: a slice of a logarithm or root of a field in a 3D body drew nothing where the field passes below zero between nodes; an expression that cannot be drawn now says why above the picture.
+- New model: sound in an even silicon plate, folded into a small cell, with its bands and four kinds of plate waves.
+- New model: an empty round channel in silicon whose wall guides seven waves of sound near 5 GHz.
+- New model: one cell of a hanging silicon beam with wavy sides and holes, with its light and its vibrations.
 
 ## 0.2.21 - 2026-12-28
 
