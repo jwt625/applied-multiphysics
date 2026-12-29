@@ -96,6 +96,57 @@ test('strip in 3D: beta of the section gives the frequency back in a cell at tha
   }
 });
 
+/** crystal with its x axis across the plate (upwards): the middle plane is a mirror plane, also for the piezoelectric tensor */
+const LN = { rho: '4700 kg/m^3', C: { symmetry: 'trigonal-3m', unit: 'GPa', components: { C11: 203, C12: 53, C13: 75, C14: 9, C33: 243, C44: 60 } }, e_piezo: { symmetry: 'trigonal-3m', unit: 'C/m^2', components: { e15: 3.7, e22: 2.5, e31: 0.2, e33: 1.3 } }, eps_r: { symmetry: 'uniaxial', unit: '1', components: { perp: 44, par: 29 } } };
+type Box = [string, number, number, number, number];
+/** boxes [id, x0, x1, y0, y1] in um; `dry`: they carry the potential alone */
+const guide = (boxes: Box[], ports: unknown[], o: { more?: unknown[]; es?: unknown[]; euler?: string[]; dry?: string[]; f?: string; pz?: object } = {}): any => {
+  const all = boxes.map((b) => `dom:${b[0]}`), dry = (o.dry ?? []).map((d) => `dom:${d}`), solid = all.filter((d) => !dry.includes(d));
+  return { schema: 'amp-spec/0', id: 'x', title: 'x', geometry: { dim: 2, features: boxes.map(([id, a, b, c, d]) => ({ id, type: 'rect', settings: { size: [`${b - a} um`, `${d - c} um`], center: [`${(a + b) / 2} um`, `${(c + d) / 2} um`] } })) }, mesh: { size: { hmax: '0.08 um' } },
+    materials: [{ id: 'm', override: LN, select: solid }, ...(dry.length ? [{ id: 'air', override: { eps_r: 1 }, select: dry }] : [])], couplings: [{ id: 'pz', type: 'piezoelectric', from: 'u', to: 'v', settings: { euler: o.euler ?? ['0 deg', '0 deg', '90 deg'], ...o.pz } }],
+    physics: [{ id: 'u', type: 'elastic', select: solid, settings: { model: 'plane-strain' }, bcs: [...ports, ...(o.more ?? [])] }, { id: 'v', type: 'electrostatics', select: all, bcs: o.es ?? [] }], studies: [{ id: 's', type: 'frequency', physics: ['u', 'v'], settings: { values: [o.f ?? '7 GHz'] } }] };
+};
+type Out = { scalars: Record<string, { value: number }>; notes?: string[] };
+const solved = async (m: any): Promise<Out> => await runStudy(await prepareRun(m, { studyId: 's' }) as never) as Out;
+const ends = (mode?: number, P = '1 W') => [{ id: 'l', type: 'port', select: ['bnd:r.left'], ...(mode ? { settings: { mode, P } } : {}) }, { id: 'k', type: 'port', select: ['bnd:r.right'] }];
+
+test('mirror plane along the guide: half of it with a port gives the waves and powers of the whole, for both kinds of symmetry', async () => {
+  const whole: Box[] = [['r', -1.5, 1.5, -0.2, 0.2], ['b', -0.2, 0.4, 0.2, 0.4], ['c', -0.2, 0.4, -0.4, -0.2]], half: Box[] = [['r', -1.5, 1.5, 0, 0.2], ['b', -0.2, 0.4, 0.2, 0.4]];
+  const one = await solved(guide(whole, ends(1))), two = await solved(guide(whole, ends(2)));
+  assert.equal(val(one, 'modes_l'), 3);
+  const plane = (normal: number[], es: unknown[]) => guide(half, ends(1, '0.5 W'), { more: [{ id: 'mid', type: 'roller', select: ['bnd:r.bottom'], settings: { normal } }], es });
+  // the potential is even about the plane with the stretching wave, and odd (0 V on the plane) with the bending ones
+  const even = await solved(plane([0, 1], [])), odd = await solved(plane([1, 0], [{ id: 'g', type: 'ground', select: ['bnd:r.bottom'] }]));
+  assert.equal(val(even, 'modes_l'), 1); assert.equal(val(odd, 'modes_l'), 2);
+  const like = (h: Out, w: Out, n: Array<[number, number]>): void => { for (const [i, j] of n) for (const p of ['l', 'k']) { assert.ok(Math.abs(val(h, `beta_${p}_${i}`) / val(w, `beta_${p}_${j}`) - 1) < 1e-3); assert.ok(Math.abs(2 * val(h, `P_${p}_${i}`) - val(w, `P_${p}_${j}`)) < 5e-3, `${p} ${i}: ${2 * val(h, `P_${p}_${i}`)} ${val(w, `P_${p}_${j}`)}`); } };
+  like(even, two, [[1, 2]]); like(odd, one, [[1, 1], [2, 3]]);
+});
+
+test('transducer on a guide with both ends open: sent power, received current and power in a resistor agree; the power check covers sources', async () => {
+  const guideOf = (V: object, mode?: number, pz = {}) => guide([['r', -1.5, 1.5, -0.2, 0.2], ['p', -0.5, -0.25, 0.2, 0.25], ['q', 0.25, 0.5, 0.2, 0.25]], ends(mode), { euler: ['0 deg', '90 deg', '90 deg'], f: '3 GHz', pz, es: [{ id: 't', type: 'terminal', select: ['bnd:p.bottom'], settings: V }, { id: 'e', type: 'ground', select: ['bnd:q.bottom'] }] });
+  const send = await solved(guideOf({ V: '1 V' }));
+  assert.ok(Math.abs(val(send, 'P_ports') / (val(send, 'Y_t_re') / 2) - 1) < 1e-4);
+  for (const mode of [1, 2]) {
+    // reciprocity: current into a short circuit from a wave of 1 W, against the power sent into that wave by 1 V
+    const get = await solved(guideOf({ V: '0 V' }, mode));
+    assert.ok(Math.abs((val(get, 'I_t_abs') ** 2) / (16 * val(send, `P_l_${mode}`)) - 1) < 1e-3, `${val(get, 'I_t_abs') ** 2 / 16} ${val(send, `P_l_${mode}`)}`);
+  }
+  const load = await solved(guideOf({ V: '0 V', series: { R: '4 ohm' } }, 1, { length: '1 m' }));
+  assert.ok(2 * val(load, 'I_t_abs') ** 2 > 3e-3 && Math.abs(val(load, 'P_ports') + 2 * val(load, 'I_t_abs') ** 2 - 1) < 1e-4);
+  for (const s of [send, load]) assert.ok(!(s.notes ?? []).some((n) => /power that leaves through the ports/.test(n)));
+});
+
+test('what lies beside or behind a port is said', async () => {
+  const boxes: Box[] = [['r', -0.6, 0.6, -0.2, 0.2], ['a', -0.6, 0.6, 0.2, 0.5]], notes = async (m: any): Promise<string> => ((await solved(m)).notes ?? []).join(' ');
+  const both = [{ id: 'l', type: 'port', select: ['bnd:r.left', 'bnd:a.left'], settings: { mode: 1 } }, { id: 'k', type: 'port', select: ['bnd:r.right', 'bnd:a.right'] }];
+  assert.match(await notes(guide(boxes, ends(1), { dry: ['a'] })), /beside port 'l' the electric field reaches the end of a space that the port leaves out/);
+  assert.doesNotMatch(await notes(guide(boxes, both, { dry: ['a'] })), /port 'l'/);
+  await assert.rejects(solved(guide(boxes, [{ ...ends(1)[0], select: ['bnd:a.left'] }, ends()[1]], { dry: ['a'] })), /covers no solid/);
+  await assert.rejects(solved(guide(boxes, [ends(1)[0], { ...ends()[1], select: ['bnd:r.left'] }])), /ports 'l' and 'k' cover the same face/);
+  await assert.rejects(solved(guide(boxes, [ends(1)[0], { ...ends()[1], select: ['bnd:a.bottom'] }])), /lies between two bodies/);
+  await assert.rejects(solved(guide(boxes, ends(1), { more: [{ id: 'h', type: 'fixed', select: ['bnd:r.bottom', 'bnd:a.top'] }], f: '1 GHz' })), /no mode travels/);
+});
+
 test('refused in plain words', async () => {
   const c = { ...body(plate([0, h], 4)), terminals: [], freqs: [1e6] };
   await assert.rejects(solvePiezoDriven({ ...c, ports: [side('a', 'left', 7)] }), /mode 7 is to come in, but only 2 modes travel at 1 MHz/);
