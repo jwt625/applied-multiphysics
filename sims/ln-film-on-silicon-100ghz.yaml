@@ -1,0 +1,122 @@
+# Lithium niobate film on a silicon film: electrical admittance and motion from 90 to 105 GHz.
+# Dimensions and crystal cut are the author's own design.
+# Mesh (own runs 2026-12-28): the main peak lies at 98.73 GHz with cells of 20 nm (this file) and at 98.82 GHz with 27 nm. With other material values, on cells
+# of 20, 17 and 14 nm, it moved down by another 0.09 GHz in total. The formula for a stack of two layers without electric field gives 98.64 GHz for the sixth tone.
+schema: amp-spec/0
+id: ln-film-on-silicon-100ghz
+title: Lithium niobate on a silicon film at 100 GHz
+description: "A film of lithium niobate, 30 nm thick, on 220 nm of silicon, hanging free. Two flat electrodes on top, 3 um apart, take 1 V between them. Between them the field points sideways, and through the crystal it pushes the film up and down. The current shows a peak where six half waves fit into the thickness of both films, near 98.7 GHz. A damped part at each end takes up the sound that runs away sideways. The mechanical loss is an example value; it sets the height and the width of the peak."
+params:
+  t_LN: {value: 30, unit: nm, description: "thickness of the lithium niobate"}
+  t_Si: {value: 220, unit: nm, description: "thickness of the silicon"}
+  gap: {value: 3, unit: um, description: "distance between the two electrodes"}
+  L_in: {value: 5, unit: um, description: "half the width of the films without damping"}
+  L_abs: {value: 5, unit: um, description: "width of the absorbing part at each end"}
+  s_max: {value: 1, unit: "1", description: "strength of the absorption at the end"}
+  eta: {value: 0.0005, unit: "1", description: "mechanical loss factor, 1/Q; an example, not measured"}
+  eps_si: {value: 11.66, unit: "1", description: "relative permittivity of silicon at 20 degC"}
+  h: {value: 20, unit: nm, description: "largest cell"}
+geometry:
+  dim: 2
+  features:
+    - {id: free, type: rect, settings: {size: [gap/2, t_LN], center: [gap/4, -t_LN/2]}}
+    - {id: covered, type: rect, settings: {size: ["L_in - gap/2", t_LN], center: ["(L_in + gap/2)/2", -t_LN/2]}}
+    - {id: ln_end, type: rect, settings: {size: [L_abs, t_LN], center: ["L_in + L_abs/2", -t_LN/2]}}
+    - {id: si, type: rect, settings: {size: [L_in, t_Si], center: [L_in/2, "-t_LN - t_Si/2"]}}
+    - {id: si_end, type: rect, settings: {size: [L_abs, t_Si], center: ["L_in + L_abs/2", "-t_LN - t_Si/2"]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, override: {loss_factor: eta}, select: ['dom:free', 'dom:covered', 'dom:ln_end']}
+  - {id: Si, ref: materials/silicon, override: {loss_factor: eta, eps_r: eps_si}, select: ['dom:si', 'dom:si_end']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:free', 'dom:covered', 'dom:ln_end', 'dom:si', 'dom:si_end']
+    settings: {model: plane-strain}
+    bcs:
+      - {id: middle, type: roller, select: ['bnd:free.left', 'bnd:si.left']}
+      - {id: absorber, type: damped-density, select: ['dom:ln_end', 'dom:si_end'], settings: {strength: "s_max*max(0, (x - L_in)/L_abs)^2"}}
+  - id: es
+    type: electrostatics
+    select: ['dom:free', 'dom:covered', 'dom:ln_end', 'dom:si', 'dom:si_end']
+    bcs:
+      - {id: middle_v, type: ground, select: ['bnd:free.left', 'bnd:si.left']}
+      - {id: electrode, type: terminal, select: ['bnd:covered.top', 'bnd:ln_end.top'], settings: {V: 0.5 V}}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {crystals: [{material: LN, cut: x, propagation: z}]}}
+mesh:
+  size: {hmax: h}
+studies:
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [90 GHz, 91 GHz, 92 GHz, 93 GHz, 94 GHz, 95 GHz, 96 GHz, 97 GHz, 97.5 GHz, 98 GHz, 98.2 GHz, 98.4 GHz, 98.5 GHz, 98.6 GHz, 98.7 GHz, 98.72 GHz, 98.74 GHz, 98.76 GHz, 98.78 GHz, 98.8 GHz, 98.82 GHz, 98.84 GHz, 98.86 GHz, 98.88 GHz, 98.9 GHz, 98.92 GHz, 98.94 GHz, 98.96 GHz, 98.98 GHz, 99 GHz, 99.02 GHz, 99.04 GHz, 99.06 GHz, 99.08 GHz, 99.1 GHz, 99.15 GHz, 99.2 GHz, 99.3 GHz, 99.4 GHz, 99.6 GHz, 99.8 GHz, 100 GHz, 101 GHz, 102 GHz, 103 GHz, 104 GHz, 105 GHz]}}
+results:
+  datasets:
+    - {id: sol_f, type: solution, data: driven}
+    - {id: top, type: cutline, data: sol_f, from: [0 um, -t_LN/20], to: ["L_in + L_abs", -t_LN/20], n: 1201}
+  evaluations:
+    - id: ev_Y
+      data: sol_f
+      items:
+        - {id: G, type: global, expr: "solid.Y_electrode_re/2", unit: S/m, label: "conductance per length of the electrodes, both halves"}
+        - {id: B, type: global, expr: "solid.Y_electrode_im/2", unit: S/m, label: "susceptance per length of the electrodes, both halves"}
+        - {id: u, type: global, expr: solid.u_max, unit: pm, label: "largest motion at 1 V"}
+  tables:
+    - {id: tbl_Y, from: ev_Y}
+  plots:
+    - id: motion
+      type: plot2d
+      data: sol_f
+      steps: {values: [98.74], unit: GHz}
+      label: "Motion at the main resonance, 98.74 GHz, 1 V, one instant, around the edge of the electrode"
+      view: {camera: {at: [0.15, 0.5], zoom: 9}}
+      items:
+        - {id: motion_s, type: surface, expr: solid.u_im.y, unit: pm, colormap: balance}
+    - id: conductance
+      type: plot1d
+      data: sol_f
+      label: "Conductance per length of the electrodes"
+      items:
+        - {id: G_line, type: global, expr: "solid.Y_electrode_re/2", unit: S/m, label: conductance}
+    - id: susceptance
+      type: plot1d
+      data: sol_f
+      label: "Susceptance per length of the electrodes"
+      items:
+        - {id: B_line, type: global, expr: "solid.Y_electrode_im/2", unit: S/m, label: susceptance}
+    - id: face
+      type: plot1d
+      data: top
+      steps: {values: [98.74, 98.88, 99.04], unit: GHz}
+      label: "Up and down motion of the upper face from the middle outwards, 1 V"
+      items:
+        - {id: uy_top, type: linegraph, x: x, expr: "sqrt(solid.u_re.y^2 + solid.u_im.y^2)", unit: pm, label: amplitude}
+    - id: potential
+      type: plot2d
+      data: sol_f
+      steps: {values: [97], unit: GHz}
+      label: "Potential at 97 GHz, one instant"
+      view: {camera: {at: [0.15, 0.5], zoom: 3}}
+      items:
+        - {id: V_s, type: surface, expr: es.V_re, unit: V}
+provenance:
+  values:
+    params.t_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_Si: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.gap: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.L_in: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.L_abs: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.s_max: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.eta: {basis: user, date: 2026-12-28, note: "example value, not measured"}
+    params.eps_si: {basis: derived, source: "materials/silicon.yaml: eps_r, measured by Krupka et al. 2006, interpolated between 250 and 300 K", date: 2026-12-28}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    couplings.pz.settings.crystals: {basis: user, date: 2026-12-28, note: "design choice of the author: film normal along crystal x, electrodes along crystal z"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.Si.ref: {basis: derived, source: "materials/silicon.yaml: E, nu (average over all directions of the stiffness measured by Hall 1967), rho", date: 2026-12-28}
+assumptions:
+  - {text: "Nothing varies along the electrodes, and the crystal does not move along them. With that motion allowed the resonances of the lossless films stay within 0.001 GHz (own run 2026-12-28)", paths: [physics.solid.settings.model]}
+  - {text: "Only the right half is solved: a half turn about the film normal maps the films onto themselves and reverses the coupling, which fits the opposite voltages of the two electrodes. The middle line lies at half the voltage and does not move sideways", paths: [physics.solid.bcs.middle, physics.es.bcs.middle_v]}
+  - {text: "The electrodes are ideal conductors without thickness and mass; the field in the air is left out", paths: [physics.es]}
+  - {text: "Silicon with one stiffness for all directions and without conduction", paths: [materials.Si]}
+  - {text: "One loss number for both films. It sets height and width of the peaks. Without it the first peaks are only 0.1 to 10 MHz wide, from sound that leaves sideways", paths: [params.eta]}
+missing:
+  - {what: "measured loss of the films near 100 GHz (eta is an example value)", needed_for: [solution]}
+  - {what: "thickness and mass of real electrodes, which lower the resonances", needed_for: [solution]}
+

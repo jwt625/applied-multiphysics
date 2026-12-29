@@ -53,4 +53,6 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'ln-ridge-on-sapphire-sound': 'The comparison with another solver is not finished',
 	'rubber-letters-in-glass': 'The comparison with another solver is not finished',
 	'complex-potential-levels': 'The comparison with another solver is not finished',
+	'ln-film-on-silicon-100ghz': 'The comparison with another solver is not finished',
+	'chirped-finger-transducer': 'The comparison with another solver is not finished',
 };

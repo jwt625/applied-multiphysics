@@ -33,6 +33,12 @@ export const CATALOG_MP: CatalogEntry[] = [
 	{ id: 'clamped-ln-drum', title: 'Lithium niobate drum', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'thin-plate formula for the first tone; four meshes; pairs of equal pitch from the threefold axis; no evaluation case' },
 		tags: ['lithium niobate', 'plate', 'piezoelectric', 'drum', 'threefold crystal', 'MHz', 'author model inputs'] },
+	{ id: 'ln-film-on-silicon-100ghz', title: 'Lithium niobate on a silicon film at 100 GHz', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'formula of the two-layer stack for the main resonance; two meshes; no evaluation case' },
+		tags: ['lithium niobate', 'silicon', 'thin film', 'piezoelectric', 'resonator', 'admittance', '100 GHz', 'author model inputs'] },
+	{ id: 'chirped-finger-transducer', title: 'Transducer whose fingers grow wider apart', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'electrical power taken in equals the power of the damped end; two meshes; no evaluation case' },
+		tags: ['lithium niobate', 'transducer', 'fingers', 'piezoelectric', 'wide band', 'admittance', 'GHz', 'author model inputs'] },
 	// thermal stress
 	{ id: 'rubber-letters-in-glass', title: 'Rubber letters in a warm glass plate', category: 'multiphysics', physics: ['heat', 'elastic'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'thermal-expansion', from: 'heat', to: 'elastic' }],
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'pressure against the formula for a hole of fixed size; three meshes; no evaluation case' },

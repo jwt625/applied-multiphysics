@@ -7,6 +7,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - New model: a hot copper rod with seven aluminium plates in still air, and how much heat it loses against the distance of the plates.
 - New model: one cell of a silicon nanobeam with elliptical holes: its gap for light against the length of the hole, and the vibrations in which all cells move alike.
+- New model: a lithium niobate film on a silicon film between two electrodes, 90 to 105 GHz: the current, and the thickness resonance of the part between the electrodes.
+- New model: thirty aluminium fingers with growing distance on a lithium niobate film: a transducer for a wide band, 3.3 to 5.7 GHz.
 
 ## 0.2.22 - 2026-12-28
 
