@@ -190,6 +190,10 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - [x] Release 0.2.14 (live 05:42)
 - [ ] Wave 3 as far as time and the 2 GB page limit allow: silicon beam cell done (PR 63, live since 0.2.14); plate in water done (PR 67, release 0.2.15); mirror cell and nanobeam not started; the full millimetre-wave cavity does not fit a page (about 8 GB, estimate)
 
+## Open gaps found by the builders
+- Piezoelectric models have no reduced frequency sweep: every frequency is a full solve (2026-12-28).
+- Circuits have no eigen study: a resonance is found by a sweep over frequency (2026-12-28).
+
 ## Gaps found by reading the code (abf7d38)
 - elastic, electrostatics, currents, heat: a frequency study is accepted and the static result returned without a note (packages/physics/src/elastic/index.ts:593).
 - No periodic faces, absorbing layer or frequency response for solids and piezoelectric models.

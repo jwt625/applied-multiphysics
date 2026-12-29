@@ -15,6 +15,8 @@ export interface PhysicsExports {
 	prepareRun?: (a: { spec: Record<string, unknown>; physicsId?: string; studyId?: string; hFactor?: number; signal?: AbortSignal; T?: number; case?: Record<string, unknown>; library?: { getProperty(id: string, prop: string, o?: { T?: number }): { value: number | Record<string, number> } } | null }) => Promise<RunContext & { notes?: string[] }>;
 	/** steps of a study in solve order, with the places of their settings */
 	solveSteps?: (spec: Spec, studyId?: string) => SolveStep[];
+	/** which stiffness the solid studies use for a material, in words; library: its file has a tensor C */
+	stiffnessInUse?: (spec: Spec, matId: string, library: boolean) => string[];
 	RESULT_NAMES?: Record<string, { fields: string[]; scalars: string[] }>;
 }
 
