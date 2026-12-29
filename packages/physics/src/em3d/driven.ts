@@ -15,6 +15,7 @@ import { nodalFields } from './index.ts';
 import { C0, inCellOrder } from './base.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
 import { ReducedSweep, type SweepFrame } from './reduced.ts';
+import { evenSteps, FIELD_MEMORY, neededSteps } from './kept-steps.ts';
 import { DIRECT_REFUSE, DIRECT_WARN, DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
 import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, propagating, rectangularPort, toReference, type LinePath, type PortModel } from './ports.ts';
 import { heightJumps, openEdges, portInLayer, portsInLayer } from './layer-ports.ts';
@@ -240,6 +241,8 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     const last = sweep.errors.slice(-2), all = sweep.solved.length === freqs.length;
     note(`sweep: ${sweep.solved.length} of ${freqs.length} frequencies solved in full (${[...sweep.solved].sort((a, b) => a - b).map((i) => Number((freqs[i]! / 1e9).toPrecision(6))).join(', ')} GHz)${all ? '' : `; the others are combined from these fields. At the last two of them S differed by ${last.map((e) => e.toExponential(1)).join(' and ')} from what the ones before gave`}`);
   }
+  /** frequencies whose fields are kept; null: not limited */
+  let kept: Set<number> | null = null;
   for (let fi = 0; fi < freqs.length; fi++) {
     checkAbort(ctx.signal);
     const sfx = multi ? `_${fi}` : '', put = (name: string, value: number, unit: string): void => { scalars[`${name}${sfx}`] = { value, unit }; };
@@ -306,7 +309,19 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     if (region.band && set.farField !== false) radiation(s, region, md, k0, full, wave, { pIn, pBack, absorbed: loss + walls, open }, note, put, rec);
     else if (region.why && set.farField !== false) note(`far field: not computed: ${region.why}`);
     // fields for drawing and probes
-    if (!multi || set.sweepFields !== false) writeFields(s, full, mask, md, wmu, wave, region.band, fi, fields);
+    if (kept ? kept.has(fi) : !multi || set.sweepFields !== false) writeFields(s, full, mask, md, wmu, wave, region.band, fi, fields);
+    // a reduced sweep makes long lists cheap; their fields are kept as far as memory goes
+    if (sweep && fi === 0 && set.sweepFields === undefined && fields.length && ctx.study.physics.length === 1) {
+      const each = fields.reduce((n, f) => n + f.data.byteLength + (f.elementNodal?.byteLength ?? 0), 0), room = Math.floor(FIELD_MEMORY.bytes / each), GB = (n: number): string => `${Number(((n * each) / 1e9).toPrecision(2))} GB`;
+      if (room < freqs.length) {
+        const need = neededSteps(spec, ctx.study.id, freqs, [...new Set(fields.map((f) => f.name))]);
+        if (need === 'all') note(`fields: an evaluation or a curve reads the field at every frequency, so all ${freqs.length} are kept, ${GB(freqs.length)}. State steps there to save memory`);
+        else {
+          kept = evenSteps(freqs.length, need, room);
+          if (kept.size < freqs.length) note(`fields: kept at ${kept.size} of ${freqs.length} frequencies (${[...kept].sort((a, b) => a - b).map((i) => Number((freqs[i]! / 1e9).toPrecision(6))).join(', ')} GHz), ${GB(kept.size)} instead of ${GB(freqs.length)}: those that plots and evaluations name, the first, the last, and an even choice. S, powers and other single values are there for all. To see the field at another frequency, name it in a plot and compute again; sweepFields: true keeps all`);
+        }
+      }
+    }
     extra.push(rec);
     timer.stop('post');
     if (!sweep && !s.iterative) tellDirect(steps, fi, s.residual, DIRECT_REFUSE);
