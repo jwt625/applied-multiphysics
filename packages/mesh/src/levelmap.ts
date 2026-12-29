@@ -80,7 +80,7 @@ export class Warp {
           for (let i = 0; i < 3; i++) { G[i] = tri[3 * t + i]!; G[i + 3] = G[i]! + N; }
           const drawn = (g: number) => [X2[2 * (g % N)]!, X2[2 * (g % N) + 1]!, zs[p + (g >= N ? 1 : 0)]!] as [number, number, number], moved = (g: number) => this.at(...drawn(g), k);
           const V: number[] = [];
-          splitPrism(G, (...c) => { const v = volume(c.map(moved)) * Math.sign(volume(c.map(drawn))); V.push(v); if (!(v > 0)) first ??= c.map(moved).reduce((s, x) => s.map((y, d) => y + x[d]! / 4), [0, 0, 0]); });
+          splitPrism(G, (...c) => { const v = volume(c.map(moved)) * Math.sign(volume(c.map(drawn))); V.push(v); if (!(v > 0)) first ??= [0, 1, 2].map((d) => c.reduce((sum, g) => sum + moved(g)[d]! / 4, 0)); });
           ok = f === 1 ? V.every((v) => v > 0) : Math.min(...V) > 0.02 * Math.max(...V);
         }
         return ok;
