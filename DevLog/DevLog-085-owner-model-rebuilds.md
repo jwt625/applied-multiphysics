@@ -41,10 +41,10 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 13 | Mechanical ring | wave-ring | 0.2.11 | yes | 2 within 10 % | |
 | 14 | Coaxial line to rectangular guide | coax-to-wr10-launcher | 0.2.10 | yes | 1 within 0.1 %; 1 within 10 % | |
 | 15 | Microstrip pair to rectangular guide | microstrip-pair-to-wr10 | 0.2.10 | yes | 1 within 1 %; 1 within 10 %; 1 further off | |
-| 16 | Star coupler at 100 GHz | star-coupler-100ghz | 0.2.13 | yes | 1 within 1 %; 3 further off | shares of the outputs miss, cause open |
-| 17 | Bow-tie antenna | bow-tie-antenna | 0.2.13 | yes | 3 further off | |
+| 16 | Star coupler at 100 GHz | star-coupler-100ghz | 0.2.13 | yes | 1 within 1 %; 3 further off | shares of the outputs miss; cause found 2026-12-29: the other input face and damped ends send weak waves of the metal box back |
+| 17 | Bow-tie antenna | bow-tie-antenna | 0.2.13 | yes | 2 within 10 %; 1 further off | finer cells since 2026-12-29; reflection near its minimum still misses |
 | 18 | Slot antenna | slot-antenna-board | 0.2.13 | yes | 1 within 1 %; 1 within 10 %; 1 further off | |
-| 19 | Horn and tapered-slot antennas | curled-horn-on-board, tapered-slot-antenna | 0.2.13, 0.2.22 | yes | tapered: 2 within 10 %; 2 further off; horn: comparison not finished | horn: compare again, it has a finer mesh since 2026-12-29 |
+| 19 | Horn and tapered-slot antennas | curled-horn-on-board, tapered-slot-antenna | 0.2.13, 0.2.22 | yes | 2 within 10 %; 4 further off | horn: finer mesh compared 2026-12-29, reflection and one gain point miss, cause not known |
 | 20 | Filter with pixels and with smoothed shapes | pixel-pattern-filter, smooth-pattern-filter | 0.2.15 | yes | 2 within 1 %; 1 within 10 %; 3 further off | |
 | 21 | Radar echo of a car | car-radar-echo | 0.2.13 | no, own shape | none | |
 | 22 | Phononic shields in lithium niobate | ln-shield-cell-1d, ln-shield-cell-2d | 0.2.14 | yes | 4 within 1 %; 3 within 10 % | |

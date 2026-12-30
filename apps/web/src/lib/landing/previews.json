@@ -237,18 +237,18 @@
    "plot": "deflection_map"
   },
   "bow-tie-antenna": {
-   "hash": "b962716e94469363ee5048db8b115aa402c5bdbdeacf023e64d507dfa2912801",
+   "hash": "5406f6008b60a0f9e382c077fff9aba5618791e5f6a546787b6431e75c7723c9",
    "materials": "",
-   "engine": "f4895e3dc29a",
-   "date": "2026-12-28",
+   "engine": "51be436d22f7",
+   "date": "2026-12-29",
    "files": {
     "geom": "bow-tie-antenna-geom.webp",
     "mesh": "bow-tie-antenna-mesh.webp",
     "result": "bow-tie-antenna-result.webp"
    },
    "status": "solved",
-   "cells": 22680,
-   "solveMs": 22034,
+   "cells": 25500,
+   "solveMs": 23879,
    "plot": "pattern",
    "line": true
   },

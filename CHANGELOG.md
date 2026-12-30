@@ -5,6 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- The bow-tie antenna has finer cells at the strips, the sectors and beside the metal; the comparison with another solver improves: radiated power and largest gain within 10 % at every frequency, the reflection at nine of eleven.
+- Star coupler: the cause of the difference to the other calculation is known and stated, weak waves of the metal box that it sends back at the input. The horn with curled ridges is compared again on its finer cells.
 - Six more rebuilt models show how closely they agree with another solver: the bent steel strip, the lithium niobate block between rows of blocks, the disk on two tethers, the resonator in a shell under water, the widening silicon guide and the fibre at a silicon taper.
 - New model: a silicon guide that widens from 500 to 600 nm, with the light that goes through as one wave, for five widths of the end.
 - New model: a thin glass fibre glued to a silicon taper, with the share of the light that arrives in the silicon, against the width of the tip.
