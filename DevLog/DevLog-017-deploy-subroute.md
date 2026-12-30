@@ -135,5 +135,6 @@ Grep after the change: no absolute `/_app`, `/play` or `fetch("/...")` URLs in `
 - `deploy/check-local.sh`: 13 kinds of requests in Cloudflare's runtime (wrangler 4.152.0), all as expected.
 - [x] Connect the Worker to Git in the dashboard (branch `release`): done by the owner on 2026-12-29. Requests of that UTC day before: 127,890 of this Worker, above the limit of 100,000.
 - 2026-12-29 21:53 PST: the exact build command and the 13 kinds of requests pass locally on 0.2.25. This note is the commit that starts the first build on Cloudflare; the site itself stays at 0.2.25.
-- [ ] Check the live site after that build, and the request count of the next day.
+- [x] Check the live site after that build (2026-12-29 21:58 PST).
+- [ ] Request count of 2026-12-30 (UTC).
 - [ ] After some days without trouble: take the Pages project away.

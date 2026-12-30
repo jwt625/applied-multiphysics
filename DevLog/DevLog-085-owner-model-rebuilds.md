@@ -124,7 +124,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 96 | Folding table that sags under a load | folding-table-load | 0.2.24 | yes | 2 within 10 % | braces sit a little higher than in the other calculation, a part of the difference; cause of the rest not known |
 | 97 | Heat stress of rubber letters in glass | rubber-letters-in-glass | 0.2.23 | yes | 3 within 0.1 %; 1 within 1 % | |
 | 98 | Tapered steel strip bent to an arc | bent-tapered-steel-strip | 0.2.24 | yes | 1 within 10 % | |
-| 99 | Rubber ring pressed into a groove | rubber-ring-in-groove | 0.3.0 | no | comparison runs | levels follow |
+| 99 | Rubber ring pressed into a groove | rubber-ring-in-groove | 0.3.0 | yes | the other result cannot serve as a reference | |
 | 100 | Copper rod with seven aluminium plates in still air | copper-rod-seven-plates | 0.2.23 | yes | 2 within 0.1 %; 2 within 1 %; 1 within 10 % | |
 
 ### Targets 29 to 100 (added 2026-12-28)
@@ -318,6 +318,9 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-29 23:27 PST: targets 95, 96 and the short beam of 27 compared, on the cells of the published models; rated quantities written down before the results were read. Targets 64, 65, 66, 77 and 93 rated again: cells and lengths are unchanged since their first comparison, and with the stiffness of the other calculation the present files give the same frequencies as before, so those levels hold for that comparison. The local script that makes the levels now stops when a published entry is newer than its own.
 - 2026-12-29 23:35 PST: release 0.3.0 prepared: target 99 with the new rubber physics, lists of modes above saved plots, silicon with the stiffness of the crystal, levels of eight models. Every target now has a model on the site; 26 and 27 stay in part.
 - 2026-12-29, decision of the owner: the silicon of the six models of lithium niobate on silicon turns to <110> on a (100) wafer, as in a usual SOI wafer. Done after 0.3.0, with new results and levels.
+- 2026-12-29 23:44 PST: release 0.3.0 live; four models solve on the site.
+- 2026-12-29 23:43 PST: target 99 compared. In the other calculation the lid passes through the ring without touching it, all movements and pressures are zero; it is no reference, so no levels.
+- 2026-12-29 23:48 PST: paused (owner). Unfinished: branch `silicon-110` (silicon of six models along <110>).
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
