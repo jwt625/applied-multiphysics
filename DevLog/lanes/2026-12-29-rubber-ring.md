@@ -40,3 +40,4 @@ Contact between two deformable bodies, axisymmetric and 3D rubber, sharp inner c
 - Steps halved: 0.01 % (force), 0.08 % (friction force). Bulk modulus 1.7 GPa: +1.3 % and +2.9 %. No friction: 537.9 N/m. Gap in the drawing 0.05 instead of 0.1 mm: no change beyond the mesh.
 - In the page: 18 s, 0.4 GB (renderer process, sampled twice a second), 6234 triangles, 19 128 unknowns, 21 steps. All five plots and the convergence curve looked at.
 - Not done: contact of two soft bodies, axisymmetric and 3D rubber, self contact, checks above 0.2 mm of travel.
+- 23:09 PST. Complete suite: 304 files, 1985 tests, one failure (four records without the prefix for shared numbers), repaired and that test repeated, not the whole suite. Web tests 524 pass, `pnpm check` 0, daily regression 11 papers, none moved, browser smoke of the model passes, card picture equal to the first plot. The build is frozen for the comparison, not compared.
