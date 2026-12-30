@@ -2646,5 +2646,144 @@
 		"left_out": [
 			"The lithium niobate side: at that end the other calculation sends in and takes out waves without their electric field, although its strip has one, so they are not the waves of the strip"
 		]
+	},
+	"ln-block-between-block-rows": {
+		"date": "2026-12-29",
+		"setup": "Compared with the conditions and the crystal constants of the other calculation; the model couples motion and electric field everywhere, which gives other tones",
+		"metrics": [
+			{
+				"name": "Five tones of the middle block",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l3": 1,
+					"l2": 3,
+					"l1": 1
+				}
+			}
+		],
+		"left_out": [
+			"Quality factors: the loss is so small that only its order of size can be compared"
+		]
+	},
+	"ln-disk-on-tethers": {
+		"date": "2026-12-29",
+		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table. The ring that takes up the sound is narrower in the model",
+		"metrics": [
+			{
+				"name": "Frequency of the main peak of the conductance",
+				"level": "l2"
+			},
+			{
+				"name": "Area under the main peak",
+				"level": "l2"
+			},
+			{
+				"name": "Susceptance below and above the peak",
+				"level": "off",
+				"of": "points",
+				"points": {
+					"l1": 1,
+					"off": 1
+				},
+				"cause": "Above the peak the difference is large. Cause not settled, likely the cells"
+			}
+		],
+		"left_out": [
+			"Height and width of the main peak: they change with the cells"
+		]
+	},
+	"resonator-in-shell-under-water": {
+		"date": "2026-12-29",
+		"setup": "Compared with the constants of the materials of the other calculation, and of the water. The shell is a box in the model and has round long sides there. The other calculation does not store the resonance: its frequency and quality factor are derived from its motion at one frequency, in a way tested on own runs",
+		"metrics": [
+			{
+				"name": "Frequency of the resonance",
+				"level": "l2"
+			},
+			{
+				"name": "Quality factor of the resonance",
+				"level": "off",
+				"cause": "Cause not separated: the shell is a box here, and the cells are large"
+			},
+			{
+				"name": "Admittance at one frequency above the resonance",
+				"level": "off",
+				"cause": "The resonance of the model lies a little higher, and the drive sits on its steep side; at the same distance from the resonance the admittances are close"
+			},
+			{
+				"name": "Power into the water at the same frequency",
+				"level": "off",
+				"cause": "The resonance of the model lies a little higher, and the drive sits on its steep side; at the same distance from the resonance the admittances are close"
+			},
+			{
+				"name": "Largest motion at the same frequency",
+				"level": "off",
+				"cause": "The resonance of the model lies a little higher, and the drive sits on its steep side; at the same distance from the resonance the admittances are close"
+			}
+		],
+		"left_out": [
+			"The second sharp resonance: the other calculation holds no usable list of modes"
+		]
+	},
+	"bent-tapered-steel-strip": {
+		"date": "2026-12-29",
+		"setup": "Compared with the constants of steel of the other calculation; the model takes them from a cited source. Most of the difference comes from the cells of the other calculation: at one radius, solved again on smaller ones, it comes close to the model",
+		"metrics": [
+			{
+				"name": "Ten lowest tones at each of four radii",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 13,
+					"l1": 27
+				}
+			}
+		]
+	},
+	"silicon-guide-widening": {
+		"date": "2026-12-29",
+		"setup": "Compared with the index of silicon of the other calculation; the model takes it from the materials table",
+		"metrics": [
+			{
+				"name": "Index of the wave at both ends",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 2
+				}
+			},
+			{
+				"name": "Power that arrives in the first wave",
+				"level": "l3"
+			}
+		],
+		"left_out": [
+			"Power that comes back: next to nothing, set by the cells in both",
+			"Phase of the wave that arrives: not stored in the other calculation"
+		]
+	},
+	"fibre-into-silicon-taper": {
+		"date": "2026-12-29",
+		"setup": "Compared with the index of silicon of the other calculation. The fibre and the cone of glue are thinner in the model, and its ends are shorter. The level of the power comes from a run with the sizes of the other calculation and finer cells; those of the model are too large for these sizes",
+		"metrics": [
+			{
+				"name": "Index of the wave in the fibre and in the silicon guide",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 2
+				}
+			},
+			{
+				"name": "Power that arrives in the silicon guide",
+				"level": "off",
+				"cause": "Cause not known"
+			}
+		],
+		"left_out": [
+			"Power that goes back into the fibre: it depends on the length of fibre in the model",
+			"Power that leaves through the open side: the other calculation stores only everything that misses the ports"
+		]
 	}
 }

@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Six more rebuilt models show how closely they agree with another solver: the bent steel strip, the lithium niobate block between rows of blocks, the disk on two tethers, the resonator in a shell under water, the widening silicon guide and the fibre at a silicon taper.
 - New model: a silicon guide that widens from 500 to 600 nm, with the light that goes through as one wave, for five widths of the end.
 - New model: a thin glass fibre glued to a silicon taper, with the share of the light that arrives in the silicon, against the width of the tip.
 - The horn with curled ridges has finer cells at its feed and two layers of cells in the board: the reflection at 4 GHz is -17.5 dB instead of -19.8 dB.
