@@ -147,10 +147,12 @@ export class RubberCells {
   }
 }
 
-/** M (n rows, W columns): the first n columns become the identity. False when singular. */
+/** M (n rows, W columns): the first n columns, a symmetric matrix, become the identity. False when singular. */
 function gaussJordan(M: Float64Array, n: number, W: number): boolean {
-  // the rows of the pressure carry other units: scale each row by its largest entry
-  for (let r = 0; r < n; r++) { let m = 0; for (let s = 0; s < n; s++) m = Math.max(m, Math.abs(M[r * W + s]!)); if (!(m > 0)) return false; for (let s = 0; s < W; s++) M[r * W + s]! /= m; }
+  // displacement and pressure carry other units: the same scale on row and column makes the diagonal one, else the
+  // small entries of the pressure drown in the rounding of the others (seen with cells of 30 um)
+  for (let r = 0; r < n; r++) { const d = Math.abs(M[r * W + r]!); if (!(d > 0 && d < Infinity)) return false; SCALE[r] = 1 / Math.sqrt(d); }
+  for (let r = 0; r < n; r++) for (let s = 0; s < W; s++) M[r * W + s]! *= SCALE[r]! * (s < n ? SCALE[s]! : 1);
   for (let k = 0; k < n; k++) {
     let p = k;
     for (let r = k + 1; r < n; r++) if (Math.abs(M[r * W + k]!) > Math.abs(M[p * W + k]!)) p = r;
@@ -160,5 +162,7 @@ function gaussJordan(M: Float64Array, n: number, W: number): boolean {
     for (let s = 0; s < W; s++) M[k * W + s]! *= d;
     for (let r = 0; r < n; r++) if (r !== k) { const f = M[r * W + k]!; if (f) for (let s = 0; s < W; s++) M[r * W + s]! -= f * M[k * W + s]!; }
   }
+  for (let r = 0; r < n; r++) for (let s = n; s < W; s++) M[r * W + s]! *= SCALE[r]!;
   return true;
 }
+const SCALE = new Float64Array(NI);

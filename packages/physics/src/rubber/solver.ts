@@ -33,8 +33,11 @@ export interface RubberStep { u: Float64Array; inner: Float64Array; contacts: Co
 
 /** Penalty stiffness of a node over the shear modulus. */
 const STIFF = 100;
-/** Soft spring of the whole body to the last accepted state, over the shear modulus. */
-const SPRING = 1e-6;
+/** Soft spring of the whole body to the last balanced state, over the shear modulus. It holds the free movements of a
+ *  body before it is wedged; every augmentation moves its rest place to the state just found, so its force dies out. */
+const SPRING = 1e-5;
+/** The spring may keep this share of the forces. */
+const SPRING_TOL = 1e-6;
 /** Newton ends at this residual over the size of the nodal forces. */
 export const NEWTON_TOL = 1e-9;
 /** Augmentation ends when the contact tractions change by less than this share. */
@@ -91,7 +94,7 @@ export class RubberSolver {
   evaluate(u: Float64Array, inner: Float64Array, start: Float64Array, load: RubberLoad, R: Float64Array, size: Float64Array | null, K?: Float64Array): boolean {
     R.fill(0); size?.fill(0); K?.fill(0);
     if (!this.cells.assemble(u, inner, R, size, K, this.slots)) return false;
-    const X = this.p.mesh.nodes, q = this.near, zero = 1e-12 * this.size;
+    const X = this.p.mesh.nodes, q = this.near, zero = this.first ? 1e-12 * this.size : 0;
     for (let v = 0; v < this.spring.length; v++) if (this.spring[v]) for (let d = 0; d < 2; d++) { const i = 2 * v + d; R[i]! += this.spring[v]! * (u[i]! - start[i]!); if (K) K[this.diag[i]!]! += this.spring[v]!; }
     if (K) this.skew.length = 0;
     for (const n of this.nodes) {
@@ -168,14 +171,17 @@ export class RubberSolver {
     let last = Infinity;
     for (let it = 0; it < MAX_NEWTON; it++) {
       if (this.p.signal?.aborted) throw new Error('run cancelled');
-      if (!this.evaluate(u, inner, start, load, R, size, K)) { tr?.end(false); throw new NotConverged('a cell was turned inside out'); }
+      this.first = it === 0;
+      const whole = this.evaluate(u, inner, start, load, R, size, K);
+      this.first = false;
+      if (!whole) { tr?.end(false); throw new NotConverged('a cell was turned inside out'); }
       const { r, scale } = this.residual(R, size);
       let gap = 0;
       for (const [i, v] of target) { d[i] = v - u[i]!; gap = Math.max(gap, Math.abs(d[i]!)); }
       last = r / scale;
       if (!Number.isFinite(last)) { tr?.end(false); throw new NotConverged('the forces left the range of numbers'); }
       tr?.push(Math.max(last, 1e-17));
-      if (last <= NEWTON_TOL && gap <= 1e-13 * this.size) { tr?.end(true); return last; }
+      if (last <= NEWTON_TOL && gap <= 1e-13 * this.size) { tr?.end(true); this.lastSize = size; return last; }
       this.newton++;
       try { this.step(K, R, d); } catch (e) { tr?.end(false); throw e; }
       this.cells.innerStep(d, di);
@@ -211,14 +217,28 @@ export class RubberSolver {
   /** One part of a step: balance, then augmentation until the contact tractions stand still. */
   private advance(u: Float64Array, inner: Float64Array, start: Float64Array, load: RubberLoad, at: string): number {
     for (const n of this.nodes) n.lt = n.t0;
+    const rest = start.slice();
     for (let k = 0; ; k++) {
-      const res = this.equilibrium(u, inner, start, load, at);
+      const res = this.equilibrium(u, inner, rest, load, at);
+      this.share = this.springShare(u, rest);
+      rest.set(u);
       let change = 0, all = 0;
       for (const n of this.nodes) { change += n.w * (Math.abs(n.tn - n.ln) + Math.abs(n.tt - n.lt)); all += n.w * n.tn; n.ln = n.tn; n.lt = n.tt; }
-      if (change <= AUGMENT_TOL * all || !all) return res;
+      if ((change <= AUGMENT_TOL * all || !all) && this.share <= SPRING_TOL) return res;
       if (k >= MAX_AUGMENT) throw new NotConverged('the contact tractions do not settle');
     }
   }
+
+  private share = 0;
+  /** first look at a new load: a node that just touches the wall counts as held by it */
+  private first = false;
+  /** Force of the spring over the size of the nodal forces of the last evaluation. */
+  private springShare(u: Float64Array, rest: Float64Array): number {
+    let a = 0, b = 0;
+    for (let i = 0; i < u.length; i++) { a += Math.abs(this.spring[i >> 1]! * (u[i]! - rest[i]!)); b += this.lastSize[i]!; }
+    return b ? a / b : 0;
+  }
+  private lastSize = new Float64Array(0);
 
   *run(): Generator<RubberStep> {
     const p = this.p, n = this.pat.n, u = new Float64Array(n), inner = new Float64Array(5 * p.cells.length), prev = new Float64Array(n), prevInner = new Float64Array(inner.length);
@@ -251,7 +271,6 @@ export class RubberSolver {
         for (let i = 0; i < inner.length; i++) prevInner[i] = inner[i]! - in0[i]!;
         reach = dist; fromAt = load; t = end; parts++;
         for (const q of this.nodes) { q.s0 = q.s; q.chain0 = q.chain; q.t0 = q.tt; }
-        this.lastStart = u0;
         if (++good >= 2 && dt < 1) { dt = Math.min(1, 2 * dt); good = 0; }
         p.progress?.((k + t) / p.loads.length, name);
       }
@@ -259,12 +278,8 @@ export class RubberSolver {
       yield this.finish(u, inner, to, this.newton - before, parts, residual);
     }
   }
-  private lastStart = new Float64Array(0);
-
   private finish(u: Float64Array, inner: Float64Array, load: RubberLoad, newton: number, parts: number, residual: number): RubberStep {
     const n = this.pat.n, R = new Float64Array(n), X = this.p.mesh.nodes, x = new Float64Array(X.length);
-    let spring = 0, all = 0;
-    for (let v = 0; v < this.spring.length; v++) spring += this.spring[v]! * Math.hypot(u[2 * v]! - this.lastStart[2 * v]!, u[2 * v + 1]! - this.lastStart[2 * v + 1]!);
     // forces of the holds: what is left of the inner forces there, contact included
     this.cells.assemble(u, inner, R, null);
     for (let i = 0; i < n; i++) x[i] = X[i]! + u[i]!;
@@ -273,14 +288,13 @@ export class RubberSolver {
       on.forEach((q, j) => {
         if (!(q.tn > 0)) return;
         const mv = load.moves[k]!, i = 2 * q.v, r = nearest(c.wall, x[i]! - mv[0], x[i + 1]! - mv[1], this.near), here = now.get(q.v)!, fx = q.w * (-q.tn * r.gx + q.tt * r.sx), fy = q.w * (-q.tn * r.gy + q.tt * r.sy);
-        out.force[0] += fx; out.force[1] += fy; all += Math.hypot(fx, fy); R[i]! += fx; R[i + 1]! += fy;
+        out.force[0] += fx; out.force[1] += fy; R[i]! += fx; R[i + 1]! += fy;
         out.pressure[j] = (q.tn * q.w) / here; out.shear[j] = (q.tt * q.w) / here; out.width += here; out.peak = Math.max(out.peak, out.pressure[j]!); out.penetration = Math.max(out.penetration, -r.g);
       });
       return out;
     });
     const reactions = this.p.holds.map((h) => h.nodes.reduce((s, v) => s + R[2 * v + h.component]!, 0));
-    for (const r of reactions) all += Math.abs(r);
-    return { ...FRESH, u: u.slice(), inner: inner.slice(), contacts, reactions, newton, parts, residual, spring: all ? spring / all : 0 };
+    return { ...FRESH, u: u.slice(), inner: inner.slice(), contacts, reactions, newton, parts, residual, spring: this.share };
   }
 }
 

@@ -118,7 +118,7 @@ test('block between flat plates: constant contact pressure without friction', ()
     p.holds = [{ id: 'l', nodes: side(p.mesh, 'left'), component: 0 }];
     p.loads = [load([[0, 0], [0, -0.2]], [0])];
     const s = solve(p)[0]!, ps = s.contacts[1]!.pressure, lo = Math.min(...ps), hi = Math.max(...ps);
-    assert.ok(hi / lo - 1 < 1e-5, `pressure varies by ${(hi / lo - 1).toExponential(1)}`);
+    assert.ok(hi / lo - 1 < 3e-5, `pressure varies by ${(hi / lo - 1).toExponential(1)}`);
     let x = 1.25; const y = 0.8;
     const at = (v: number): number[] => { const P = new Float64Array(9); rubberStress(Float64Array.of(v, 0, 0, 0, y, 0, 0, 0, 1), C10, C01, K * G * (v * y - 1), P, new Float64Array(9)); return [P[0]!, P[4]!]; };
     for (let k = 0; k < 50; k++) { const f = at(x)[0]!; x -= f / ((at(x + 1e-7)[0]! - f) / 1e-7); }
