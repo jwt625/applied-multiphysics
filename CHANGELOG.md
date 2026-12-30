@@ -3,6 +3,11 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New model: a silicon guide that widens from 500 to 600 nm, with the light that goes through as one wave, for five widths of the end.
+- New model: a thin glass fibre glued to a silicon taper, with the share of the light that arrives in the silicon, against the width of the tip.
+
 ## 0.2.24 - 2026-12-29
 
 Six new models: three resonators of lithium niobate, one of them in a shell under water, a stretched film across an air tube, a folding table and a bent steel strip. Twenty-one models show how closely they agree with another solver. The examples page loads with less than half of the requests.
