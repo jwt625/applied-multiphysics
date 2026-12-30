@@ -44,4 +44,9 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'rubber-ring-in-groove': 'The comparison with another solver is not finished',
 	'folding-table-load': 'The comparison with another solver is not finished',
 	'stretched-film-ring-in-tube': 'The comparison with another solver is not finished',
+	'silicon-plate-waves': 'The comparison with another solver is not finished',
+	'channel-guided-sound': 'The comparison with another solver is not finished',
+	'silicon-guide-vibration-shield': 'The comparison with another solver is not finished',
+	'silicon-nanobeam-breathing-cell': 'The comparison with another solver is not finished',
+	'silicon-wavy-beam-light-and-motion': 'The comparison with another solver is not finished',
 };

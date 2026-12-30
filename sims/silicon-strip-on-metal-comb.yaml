@@ -147,7 +147,7 @@ provenance:
 assumptions:
   - {text: "Mesh: the two waves of the silicon strip are about 3 percent too high with these cells, those of the ridge about 1 percent (own runs with other cells, 2026-12-28)", paths: [mesh]}
   - {text: "Fingers held at one voltage", paths: [physics.es.bcs.finger]}
-  - {text: "Silicon as an isotropic solid with the mean stiffness of all directions", paths: [materials.Si]}
+  - {text: "Silicon crystal with its cube axes along the edges of the model. Turned by 45 degrees in the wafer, the usual orientation of a chip, the strip is stiffer along its length", paths: [materials.Si]}
   - {text: "The outer rim is a solid whose density has a damped part. Its quality factors tell how fast a wave leaks sideways or down, to its order; the materials themselves have no loss", paths: [physics.solid.bcs.away]}
   - {text: "A size of the motion or of the voltage has no meaning in a mode, only its shape", paths: [studies.modes]}
 missing: []

@@ -25,7 +25,7 @@ geometry:
 materials:
   - {id: BT, override: {D_moisture: {value: 1.65e-12, unit: m^2/s}, C_sat: {value: 6.6, unit: kg/m^3}, beta_moisture: {value: 1.0e-4, unit: m^3/kg}, E: {value: 28, unit: GPa}, nu: 0.19}, select: ["dom:sub"]}
   - {id: Compound, override: {D_moisture: {value: 3.12e-12, unit: m^2/s}, C_sat: {value: 3.96, unit: kg/m^3}, beta_moisture: {value: 1.616e-4, unit: m^3/kg}, E: {value: 17.6, unit: GPa}, nu: 0.3}, select: ["dom:mold"]}
-  - {id: Si, override: {E: {value: 162.58, unit: GPa}, nu: 0.223}, select: ["dom:die"]}
+  - {id: Si, ref: materials/silicon, select: ["dom:die"]}
 physics:
   - id: mo
     type: moisture
@@ -37,7 +37,7 @@ physics:
   - id: solid
     type: elastic
     select: ["dom:sub", "dom:die", "dom:mold"]
-    settings: {model: plane-strain}
+    settings: {model: plane-strain, crystals: [{material: Si, x: [1, 1, 0], y: [0, 0, 1]}]}
     bcs:
       - {id: sym_x, type: roller, select: ["bnd:sub.left", "bnd:die.left", "bnd:mold.e3"]}
       - {id: pin, type: fixed, select: ["pnt:sub.p0"]}
@@ -111,12 +111,13 @@ provenance:
     materials.BT.override.beta_moisture: {basis: user, date: 2026-12-26, note: "example value; no measured value found (N/A)"}
     materials.BT.override.E: {basis: datasheet, source: "materials/bt-hl832nx.yaml", date: 2026-12-26}
     materials.BT.override.nu: {basis: datasheet, source: "materials/bt-hl832nx.yaml", date: 2026-12-26}
-    materials.Si.override.E: {basis: derived, source: "isotropic average (Hill) of the constants of Hall 1967 in materials/silicon.yaml", date: 2026-12-26}
-    materials.Si.override.nu: {basis: derived, source: "isotropic average (Hill) of the constants of Hall 1967 in materials/silicon.yaml", date: 2026-12-26}
+    materials.Si.ref: {basis: measured, source: "materials/silicon.yaml: C (stiffness of the crystal, Hall 1967, the set recommended by Hopcroft, Nix and Kenny 2010)", date: 2026-12-29}
+    physics.solid.settings.crystals: {basis: user, date: 2026-12-29, note: "assumption: die from a standard (100) wafer with its edges along <110> (usual orientation, Hopcroft, Nix and Kenny 2010 p.230)"}
     mesh.size.hmax: {basis: user, date: 2026-12-26, note: "modelling choice"}
 assumptions:
   - {text: "The package starts dry and free of stress; only the change by moisture is computed. Stress from cooling after moulding is not included", paths: [physics, couplings]}
   - {text: "Linear elastic materials, no relaxation; the modulus of the compound holds at room temperature", paths: [materials]}
+  - {text: "Die of crystalline silicon from a (100) wafer with its edges along <110>, the usual orientation; the example names none", paths: [physics.solid.settings.crystals]}
   - {text: "No die attach, solder mask, copper, vias or solder balls", paths: [geometry]}
   - {text: "The highest stress sits at the die corner, where it grows with a finer mesh (sharp corner of two materials); the bending does not", paths: [mesh, results]}
   - {text: "Plane strain across the section: swelling along the depth is held, so stress and bending are larger than in a square package that is free in both directions", paths: [physics.solid.settings.model]}

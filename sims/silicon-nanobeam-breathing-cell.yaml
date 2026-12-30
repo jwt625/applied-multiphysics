@@ -1,10 +1,10 @@
 # A quarter of one period of a hanging silicon beam with straight sides and an elliptical hole. Light and vibrations on one mesh.
-# Mesh error: light 0.03 % (against 100 220 unknowns), vibrations 0.02 to 0.1 % too high (against 28 791 unknowns). Runs of 2026-12-28.
+# Mesh error: light 0.03 % (against 100 220 unknowns), vibrations 0.02 to 0.15 % too high (against 19 327 unknowns). Runs of 2026-12-28 and 2026-12-29.
 # With the hole filled the lowest wave lies at 166.03 THz; a mode calculation of the plain strip gives the same within 0.01 %.
 schema: amp-spec/0
 id: silicon-nanobeam-breathing-cell
 title: Silicon nanobeam with elliptical holes, light and breathing vibrations of one cell
-description: "One period of a hanging silicon beam, 205 nm thick, with straight sides and elliptical holes; a quarter is solved and the pictures show all of it. At the edge of the zone light with its field across the beam has two waves, at 173 and 221 THz, and no other of this kind in between: a row of such cells is a mirror for light near 1.5 um. A longer hole widens the gap, from 20 THz at 100 nm to 70 THz at 300 nm. The same cells can also vibrate all alike, the lowest such wave at 5.2 GHz."
+description: "One period of a hanging silicon beam, 205 nm thick, with straight sides and elliptical holes; a quarter is solved and the pictures show all of it. At the edge of the zone light with its field across the beam has two waves, at 173 and 221 THz, and no other of this kind in between: a row of such cells is a mirror for light near 1.5 um. A longer hole widens the gap, from 20 THz at 100 nm to 70 THz at 300 nm. The same cells can also vibrate all alike, the lowest such wave at 5.1 GHz."
 params:
   a: {value: 0.41, unit: um, description: period along the beam}
   w: {value: 0.63, unit: um, description: width of the beam}
@@ -51,7 +51,7 @@ physics:
   - id: solid
     type: elastic
     select: ['dom:beam']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], z: [0, 0, 1]}]}
     bcs:
       - {id: ends, type: periodic, select: ['bnd:out.left', 'bnd:out.right'], settings: {k: 0}}
       - {id: mid, type: roller, label: "Mirror plane along the beam", select: ['bnd:out.bottom']}
@@ -176,9 +176,10 @@ provenance:
     materials.Si.override.mu_r: {basis: user, date: 2026-12-28, note: "assumption: silicon is not magnetic"}
     materials.air.override.eps_r: {basis: user, date: 2026-12-28, note: "assumption: air as vacuum (materials/air.yaml eps_r is N/A)"}
     materials.air.override.mu_r: {basis: user, date: 2026-12-28, note: "assumption: air as vacuum"}
-    materials.Si.ref: {basis: derived, source: "materials/silicon.yaml: E 162.58 GPa and nu 0.2231, average over all directions of the stiffness measured by Hall 1967; rho 2329 kg/m^3 (Hall 1967); index of refraction at the search frequency", date: 2026-12-28}
+    materials.Si.ref: {basis: measured, source: "materials/silicon.yaml: C (stiffness of the crystal, Hall 1967, the set recommended by Hopcroft, Nix and Kenny 2010); rho 2329 kg/m^3 (Hall 1967); index of refraction at the search frequency", date: 2026-12-29}
+    physics.solid.settings.crystals: {basis: user, date: 2026-12-29, note: "assumption: film of a standard (100) wafer, drawn along its flat, so x = [110] and z = [001] (usual orientation, Hopcroft, Nix and Kenny 2010 p.230)"}
 assumptions:
-  - {text: "Silicon with the same stiffness in all directions, the average of the crystal", paths: [materials.Si]}
+  - {text: "Crystalline silicon, film of a (100) wafer with the beam along <110>, the usual orientation; the design names none", paths: [physics.solid.settings.crystals]}
   - {text: "Only waves of one kind of symmetry: light with its field across the beam, and vibrations that are mirror images on both sides of the two middle planes", paths: [physics.em.bcs.middle, physics.solid.bcs.mid]}
   - {text: "Metal box around the air. Below the light line the light hardly feels it: a wall at 2.5 instead of 1.6 um moves both waves by less than 0.005 %", paths: [physics.em.bcs.box]}
   - {text: "Endless row of equal cells, no loss; the air carries light and no sound", paths: [physics]}
