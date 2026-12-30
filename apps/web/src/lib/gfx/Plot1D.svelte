@@ -72,7 +72,7 @@
 		<div class="msg dim">{err || (busy ? 'evaluating...' : out?.errors.length ? '' : 'no enabled items: add a Line Graph, Point Graph, Global or Table Graph (+ on the group)')}</div>
 	{/if}
 	{#if out?.errors.length}
-		<div class="errs">{#each out.errors as e (e.id)}<div class="na" data-tip={e.message}>{e.id}: {e.message}</div>{/each}</div>
+		<div class="errs">{#each out.errors as e}<div class="na" data-tip={e.message}>{e.id}: {e.message}</div>{/each}</div>
 		{#if needs}<div class="need"><SolveStudy {s} study={needs} text={false} /></div>{/if}
 	{/if}
 	{#if stale}<div class="badge"><span class="tag warn" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier version of the model</span></div>

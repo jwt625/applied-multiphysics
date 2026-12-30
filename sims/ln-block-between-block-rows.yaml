@@ -1,0 +1,183 @@
+# Lithium niobate block between two rows of four smaller blocks on thin links: tones near 2.1 GHz and how long they last.
+# Dimensions and crystal cut are the author's own design.
+# Mesh (own runs 2026-12-28, one small block on each side): against cells of 0.15 um with three layers in the film, cells of 0.2 um with two layers give the two lower tones 0.7 % too high, the third 0.1 % and the fourth 0.03 %.
+# Their quality factors move by 4 % or less, the one at 1.85 GHz by 15 %. With a single layer in the film the two lower tones would be 2 to 3 % too high.
+# To save memory the small blocks and the ends have larger cells here (0.23 and 0.7 um). Against 0.2 um in all blocks the frequencies move by less than 0.1 %, the quality factors by -15, -16, +8 and +33 %, from the lowest tone up.
+# Damping of the half discs twice as strong (own run 2026-12-28): the frequencies stay the same to five digits, the quality factors change by 0.2, 10, 5 and 14 %.
+# Rows (own runs 2026-12-28, cells of 0.2 um): from one to four small blocks on each side the quality factor of the three lower tones grows 11 to 14 times with each block, the one of the fourth twice.
+schema: amp-spec/0
+id: ln-block-between-block-rows
+title: Lithium niobate block held by two rows of smaller blocks
+description: "A block of lithium niobate, about 1 um wide and 0.3 um thick, held only by thin links to a row of four smaller blocks on each side. In some ranges of frequency the rows carry no sound, so tones of the middle block there cannot leave through the links. The model finds four of them, at 1.78, 1.85, 2.27 and 2.36 GHz, and how slowly each fades: for the first three every further small block makes the quality factor 11 to 14 times larger. The crystal itself has no loss here, so the quality factors, up to three million, are limits set by the rows alone. The end of each row is a half disc that takes up what gets through."
+params:
+  a: {value: 1, unit: um, description: "distance from one small block to the next"}
+  w_small: {value: 0.65, unit: um, description: "side of a small block, upper face"}
+  w_link: {value: 0.05, unit: um, description: "width of the links, upper face"}
+  a_big: {value: 1.35, unit: um, description: "length of the middle cell"}
+  wx_big: {value: 1, unit: um, description: "middle block along the row, upper face"}
+  wy_big: {value: 1.1, unit: um, description: "middle block across the row, upper face"}
+  t_LN: {value: 0.3, unit: um, description: "film thickness"}
+  tilt: {value: 12, unit: deg, description: "lean of all walls from the vertical, wider at the bottom"}
+  r_anchor: {value: 2, unit: um, description: "radius of the half discs at the ends"}
+  s_max: {value: 1, unit: "1", description: "strength of the absorption at the round edge"}
+  x_end: {value: "a_big/2 + 4*a", description: "end of the row"}
+  y_big: {value: "wy_big/2 + t_LN*tan(tilt) + 0.1[um]", description: "half width of the air box at the middle block"}
+  y_small: {value: "w_small/2 + t_LN*tan(tilt) + 0.1[um]", description: "half width of the air box at the small blocks"}
+  t_air: {value: 0.35, unit: um, description: "air above and below the film"}
+  h: {value: 0.2, unit: um, description: "cell size in the middle block"}
+  h_row: {value: 0.23, unit: um, description: "cell size in the rows of small blocks"}
+  h_end: {value: 0.7, unit: um, description: "largest cell"}
+geometry:
+  dim: 3
+  features:
+    - {id: box, type: rect, settings: {size: [a_big, 2*y_big], center: [0 um, 0 um]}}
+    - {id: big, type: rect, settings: {size: [wx_big, wy_big], center: [0 um, 0 um]}}
+    - {id: link, type: rect, settings: {size: [a_big, w_link], center: [0 um, 0 um]}}
+    - {id: middle, type: union, settings: {inputs: [big, link]}}
+    - {id: gap, type: difference, settings: {base: box, tools: [middle], keepTools: true}}
+    - {id: box_left, type: rect, settings: {size: [4*a, 2*y_small], center: ["-(a_big + 4*a)/2", 0 um]}}
+    - {id: link_left, type: rect, settings: {size: [4*a, w_link], center: ["-(a_big + 4*a)/2", 0 um]}}
+    - {id: left_1, type: rect, settings: {size: [w_small, w_small], center: ["-(a_big/2 + 0.5*a)", 0 um]}}
+    - {id: left_2, type: rect, settings: {size: [w_small, w_small], center: ["-(a_big/2 + 1.5*a)", 0 um]}}
+    - {id: left_3, type: rect, settings: {size: [w_small, w_small], center: ["-(a_big/2 + 2.5*a)", 0 um]}}
+    - {id: left_4, type: rect, settings: {size: [w_small, w_small], center: ["-(a_big/2 + 3.5*a)", 0 um]}}
+    - {id: row_left, type: union, settings: {inputs: [link_left, left_1, left_2, left_3, left_4]}}
+    - {id: gap_left, type: difference, settings: {base: box_left, tools: [row_left], keepTools: true}}
+    - {id: disc_left, type: circle, settings: {center: ["-x_end", 0 um], radius: r_anchor}}
+    - {id: side_left, type: rect, settings: {size: [1.5*r_anchor, 3*r_anchor], center: ["-(x_end + 0.75*r_anchor)", 0 um]}}
+    - {id: anchor_left, type: intersection, settings: {inputs: [disc_left, side_left]}}
+    - {id: box_right, type: rect, settings: {size: [4*a, 2*y_small], center: ["(a_big + 4*a)/2", 0 um]}}
+    - {id: link_right, type: rect, settings: {size: [4*a, w_link], center: ["(a_big + 4*a)/2", 0 um]}}
+    - {id: right_1, type: rect, settings: {size: [w_small, w_small], center: ["(a_big/2 + 0.5*a)", 0 um]}}
+    - {id: right_2, type: rect, settings: {size: [w_small, w_small], center: ["(a_big/2 + 1.5*a)", 0 um]}}
+    - {id: right_3, type: rect, settings: {size: [w_small, w_small], center: ["(a_big/2 + 2.5*a)", 0 um]}}
+    - {id: right_4, type: rect, settings: {size: [w_small, w_small], center: ["(a_big/2 + 3.5*a)", 0 um]}}
+    - {id: row_right, type: union, settings: {inputs: [link_right, right_1, right_2, right_3, right_4]}}
+    - {id: gap_right, type: difference, settings: {base: box_right, tools: [row_right], keepTools: true}}
+    - {id: disc_right, type: circle, settings: {center: ["x_end", 0 um], radius: r_anchor}}
+    - {id: side_right, type: rect, settings: {size: [1.5*r_anchor, 3*r_anchor], center: ["(x_end + 0.75*r_anchor)", 0 um]}}
+    - {id: anchor_right, type: intersection, settings: {inputs: [disc_right, side_right]}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -t_LN/2 - t_air
+        layers:
+          - {id: below, thickness: t_air, sketch: [box, box_left, box_right], nz: 1}
+          - id: ln
+            thickness: t_LN
+            sketch: [middle, gap, row_left, gap_left, anchor_left, row_right, gap_right, anchor_right]
+            nz: 2
+            slopes:
+              - {of: middle, angle: tilt, walls: ['bnd:big.left', 'bnd:big.right', 'bnd:big.top', 'bnd:big.bottom', 'bnd:link.top', 'bnd:link.bottom']}
+              - {of: row_left, angle: tilt, walls: ['bnd:left_1.left', 'bnd:left_1.right', 'bnd:left_1.top', 'bnd:left_1.bottom', 'bnd:left_2.left', 'bnd:left_2.right', 'bnd:left_2.top', 'bnd:left_2.bottom', 'bnd:left_3.left', 'bnd:left_3.right', 'bnd:left_3.top', 'bnd:left_3.bottom', 'bnd:left_4.left', 'bnd:left_4.right', 'bnd:left_4.top', 'bnd:left_4.bottom', 'bnd:link_left.top', 'bnd:link_left.bottom']}
+              - {of: row_right, angle: tilt, walls: ['bnd:right_1.left', 'bnd:right_1.right', 'bnd:right_1.top', 'bnd:right_1.bottom', 'bnd:right_2.left', 'bnd:right_2.right', 'bnd:right_2.top', 'bnd:right_2.bottom', 'bnd:right_3.left', 'bnd:right_3.right', 'bnd:right_3.top', 'bnd:right_3.bottom', 'bnd:right_4.left', 'bnd:right_4.right', 'bnd:right_4.top', 'bnd:right_4.bottom', 'bnd:link_right.top', 'bnd:link_right.bottom']}
+          - {id: above, thickness: t_air, sketch: [box, box_left, box_right], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:middle', 'dom:row_left', 'dom:anchor_left', 'dom:row_right', 'dom:anchor_right']}
+  - {id: air, override: {eps_r: 1}, select: ['dom:gap', 'dom:box', 'dom:gap_left', 'dom:box_left', 'dom:gap_right', 'dom:box_right']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:middle', 'dom:row_left', 'dom:anchor_left', 'dom:row_right', 'dom:anchor_right']
+    settings: {model: 3d}
+    bcs:
+      - {id: absorber, type: damped-density, select: ['dom:anchor_left', 'dom:anchor_right'], settings: {strength: "s_max*((max(x, -x) - x_end)^2 + y^2)/r_anchor^2"}}
+  - {id: es, type: electrostatics, select: ['dom:middle', 'dom:row_left', 'dom:anchor_left', 'dom:row_right', 'dom:anchor_right', 'dom:gap', 'dom:box', 'dom:gap_left', 'dom:box_left', 'dom:gap_right', 'dom:box_right'], bcs: [{id: reference, type: ground, select: ['bnd:disc_left.edge']}]}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, -90 deg, -90 deg]}}
+mesh:
+  size: {hmax: h_end}
+  refine:
+    - {select: ['dom:middle'], h: h}
+    - {select: ['dom:row_left', 'dom:row_right'], h: h_row}
+studies:
+  - {id: modes, type: eigen, physics: [solid, es], settings: {nModes: 10, shift: 2.12 GHz}}
+results:
+  datasets:
+    - {id: sol_m, type: solution, data: modes}
+  evaluations:
+    - id: ev_m
+      data: sol_m
+      steps: first
+      items:
+        - {id: f_1, type: global, expr: solid.f_6, unit: GHz, label: "2.27 GHz: frequency"}
+        - {id: q_1, type: global, expr: solid.Q_6, label: "2.27 GHz: quality factor"}
+        - {id: f_2, type: global, expr: solid.f_0, unit: GHz, label: "1.78 GHz: frequency"}
+        - {id: q_2, type: global, expr: solid.Q_0, label: "1.78 GHz: quality factor"}
+        - {id: f_3, type: global, expr: solid.f_1, unit: GHz, label: "1.85 GHz: frequency"}
+        - {id: q_3, type: global, expr: solid.Q_1, label: "1.85 GHz: quality factor"}
+        - {id: f_4, type: global, expr: solid.f_7, unit: GHz, label: "2.36 GHz: frequency"}
+        - {id: q_4, type: global, expr: solid.Q_7, label: "2.36 GHz: quality factor"}
+  tables:
+    - {id: tbl_m, from: ev_m}
+  plots:
+    - id: tone_1
+      type: plot3d
+      data: sol_m
+      steps: 6
+      label: "Tone, 2.27 GHz: shape and size of the motion, size without unit"
+      view: {camera: {from: [0.55, -0.7, 0.9], zoom: 1.2}, hide: ['dom:box.below', 'dom:box.above', 'dom:gap.ln', 'dom:box_left.below', 'dom:box_left.above', 'dom:gap_left.ln', 'dom:box_right.below', 'dom:box_right.above', 'dom:gap_right.ln']}
+      items:
+        - {id: tone_1_s, type: surface, expr: solid.normu}
+        - {id: tone_1_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: tone_2
+      type: plot3d
+      data: sol_m
+      steps: 0
+      label: "Tone, 1.78 GHz: shape and size of the motion, size without unit"
+      view: {camera: {from: [0.55, -0.7, 0.9], zoom: 1.2}, hide: ['dom:box.below', 'dom:box.above', 'dom:gap.ln', 'dom:box_left.below', 'dom:box_left.above', 'dom:gap_left.ln', 'dom:box_right.below', 'dom:box_right.above', 'dom:gap_right.ln']}
+      items:
+        - {id: tone_2_s, type: surface, expr: solid.normu}
+        - {id: tone_2_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: tone_3
+      type: plot3d
+      data: sol_m
+      steps: 1
+      label: "Tone, 1.85 GHz: shape and size of the motion, size without unit"
+      view: {camera: {from: [0.55, -0.7, 0.9], zoom: 1.2}, hide: ['dom:box.below', 'dom:box.above', 'dom:gap.ln', 'dom:box_left.below', 'dom:box_left.above', 'dom:gap_left.ln', 'dom:box_right.below', 'dom:box_right.above', 'dom:gap_right.ln']}
+      items:
+        - {id: tone_3_s, type: surface, expr: solid.normu}
+        - {id: tone_3_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: tone_4
+      type: plot3d
+      data: sol_m
+      steps: 7
+      label: "Tone, 2.36 GHz: shape and size of the motion, size without unit"
+      view: {camera: {from: [0.55, -0.7, 0.9], zoom: 1.2}, hide: ['dom:box.below', 'dom:box.above', 'dom:gap.ln', 'dom:box_left.below', 'dom:box_left.above', 'dom:gap_left.ln', 'dom:box_right.below', 'dom:box_right.above', 'dom:gap_right.ln']}
+      items:
+        - {id: tone_4_s, type: surface, expr: solid.normu}
+        - {id: tone_4_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: potential
+      type: plot3d
+      data: sol_m
+      steps: 6
+      label: "Potential of the first of these tones, size without unit"
+      view: {camera: {from: [0.55, -0.7, 0.9], zoom: 1.2}, hide: ['dom:box.below', 'dom:box.above', 'dom:gap.ln', 'dom:box_left.below', 'dom:box_left.above', 'dom:gap_left.ln', 'dom:box_right.below', 'dom:box_right.above', 'dom:gap_right.ln']}
+      items:
+        - {id: pot_s, type: surface, expr: es.V_re, colormap: balance}
+        - {id: pot_d, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_small: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_link: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.a_big: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.wx_big: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.wy_big: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.tilt: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_anchor: {basis: user, date: 2026-12-28, note: "modelling choice: the half discs only take up sound"}
+    params.s_max: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.t_air: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_row: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_end: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "design choice of the author: crystal X along the film normal, crystal Y along the row, crystal Z across it"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.air.override.eps_r: {basis: user, date: 2026-12-28, note: "air taken as empty space"}
+assumptions:
+  - {text: "The crystal has no loss of its own: a tone loses energy only through the rows of blocks into the half discs", paths: [materials.LN]}
+  - {text: "The half discs stand for a chip without end; their damping grows from nothing at the end of the row to the round edge", paths: [physics.solid.bcs.absorber]}
+  - {text: "The air box ends 0.1 um beside the blocks and 0.35 um above and below; no field leaves it. The half discs have no air around them", paths: [physics.es]}
+missing:
+  - {what: "measured loss of the crystal at 2 GHz, which limits the quality factor of the tones that the rows hold best", needed_for: [solution]}

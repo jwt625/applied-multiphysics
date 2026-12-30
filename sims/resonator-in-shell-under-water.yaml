@@ -1,0 +1,169 @@
+# Square plate of lithium niobate with two metal strips and a block on one side, on a thin link inside an empty shell of silica, in water.
+# The shell is a box here; the space in it is empty and not solved. Water ends in absorbing layers.
+schema: amp-spec/0
+id: resonator-in-shell-under-water
+title: Resonator in an empty shell under water
+description: "A lithium niobate plate of 1.1 x 1.1 x 0.3 um hangs on a link 50 nm wide inside a closed, empty shell of silica that lies in water. A voltage of 2.1 GHz between two aluminium strips shakes it, and a block sits on the link to its right. The only way out for the energy is through the link and the shell into the water, so the resonance near 2.1 GHz stays sharp, 10 to 20 MHz wide."
+params:
+  L: {value: 1.1, unit: um, description: "side of the square plate"}
+  b: {value: 0.713, unit: um, description: "side of the block"}
+  x_b: {value: 1.4213, unit: um, description: "middle of the block"}
+  w_l: {value: 0.05, unit: um, description: "width of the link"}
+  x_1: {value: -0.9213, unit: um, description: "inner wall of the shell, left"}
+  x_2: {value: 1.9213, unit: um, description: "inner wall of the shell, right"}
+  y_i: {value: 1.15, unit: um, description: "half width of the hollow"}
+  t_ox: {value: 0.5, unit: um, description: "thickness of the shell"}
+  t_LN: {value: 0.3, unit: um, description: "thickness of plate, block and link"}
+  t_m: {value: 0.05, unit: um, description: "thickness of the strips"}
+  w_m: {value: 0.3, unit: um, description: "width of the strips"}
+  d_m: {value: 0.8, unit: um, description: "distance between the middles of the strips"}
+  H_h: {value: 1, unit: um, description: "height of the hollow"}
+  gap: {value: 0.3, unit: um, description: "water up to the absorbing layer"}
+  t_abs: {value: 0.4, unit: um, description: "thickness of the absorbing layer"}
+  V_0: {value: 1, unit: V, description: "amplitude of the voltage (peak)"}
+  c_w: {value: 1482.1, unit: m/s, description: "speed of sound in water, 20 degC"}
+  rho_w: {value: 998.18, unit: kg/m^3, description: "density of water, 20 degC"}
+  h_w: {value: 0.6, unit: um, description: "largest cell"}
+  h_c: {value: 0.4, unit: um, description: "cells in plate and strips"}
+geometry:
+  dim: 3
+  features:
+    - {id: box, type: rect, settings: {size: ['(x_2 + t_ox + gap + t_abs) - (x_1 - t_ox - gap - t_abs)', '2*(y_i + t_ox + gap + t_abs)'], center: ['((x_2 + t_ox + gap + t_abs) + (x_1 - t_ox - gap - t_abs))/2', 0 um]}}
+    - {id: water, type: rect, settings: {size: ['(x_2 + t_ox + gap) - (x_1 - t_ox - gap)', '2*(y_i + t_ox + gap)'], center: ['((x_2 + t_ox + gap) + (x_1 - t_ox - gap))/2', 0 um]}}
+    - {id: outer, type: rect, settings: {size: ['(x_2 + t_ox) - (x_1 - t_ox)', '2*(y_i + t_ox)'], center: ['((x_2 + t_ox) + (x_1 - t_ox))/2', 0 um]}}
+    - {id: inner, type: rect, settings: {size: ['(x_2) - (x_1)', '2*(y_i)'], center: ['((x_2) + (x_1))/2', 0 um]}}
+    - {id: rim, type: difference, settings: {base: box, tools: [water], keepTools: true}}
+    - {id: sea, type: difference, settings: {base: water, tools: [outer], keepTools: true}}
+    - {id: shell, type: difference, settings: {base: outer, tools: [inner]}}
+    - {id: plate, type: polygon, settings: {points: [['L/sqrt(2)', '0 um'], ['0 um', 'L/sqrt(2)'], ['-L/sqrt(2)', '0 um'], ['0 um', '-L/sqrt(2)']]}}
+    - {id: block, type: rect, settings: {size: ['(x_b + b/2) - (x_b - b/2)', '2*(b/2)'], center: ['((x_b + b/2) + (x_b - b/2))/2', 0 um]}}
+    - {id: link, type: rect, settings: {size: ['(x_2) - (x_1)', '2*(w_l/2)'], center: ['((x_2) + (x_1))/2', 0 um]}}
+    - {id: ln0, type: union, settings: {inputs: [plate, block, link]}}
+    - {id: s1, type: polygon, settings: {points: [['(d_m/2 - w_m/2 - L/2)/sqrt(2)', '(d_m/2 - w_m/2 + L/2)/sqrt(2)'], ['(d_m/2 - w_m/2 + L/2)/sqrt(2)', '(d_m/2 - w_m/2 - L/2)/sqrt(2)'], ['(d_m/2 + w_m/2 + L/2)/sqrt(2)', '(d_m/2 + w_m/2 - L/2)/sqrt(2)'], ['(d_m/2 + w_m/2 - L/2)/sqrt(2)', '(d_m/2 + w_m/2 + L/2)/sqrt(2)']]}}
+    - {id: s2, type: polygon, settings: {points: [['(-d_m/2 - w_m/2 - L/2)/sqrt(2)', '(-d_m/2 - w_m/2 + L/2)/sqrt(2)'], ['(-d_m/2 - w_m/2 + L/2)/sqrt(2)', '(-d_m/2 - w_m/2 - L/2)/sqrt(2)'], ['(-d_m/2 + w_m/2 + L/2)/sqrt(2)', '(-d_m/2 + w_m/2 - L/2)/sqrt(2)'], ['(-d_m/2 + w_m/2 - L/2)/sqrt(2)', '(-d_m/2 + w_m/2 + L/2)/sqrt(2)']]}}
+    - {id: ln, type: difference, settings: {base: ln0, tools: [s1, s2], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: '-H_h/2 - t_ox - gap - t_abs'
+        layers:
+          - {id: abs_low, thickness: t_abs, sketch: [box], nz: 1}
+          - {id: below, thickness: gap, sketch: [rim, water], nz: 1}
+          - {id: floor, thickness: t_ox, sketch: [rim, sea, outer], nz: 1}
+          - {id: low, thickness: (H_h - t_LN)/2, sketch: [rim, sea, shell], nz: 1}
+          - {id: film, thickness: t_LN, sketch: [rim, sea, shell, ln, s1, s2], nz: 1}
+          - {id: metal, thickness: t_m, sketch: [rim, sea, shell, s1, s2], nz: 1}
+          - {id: high, thickness: (H_h - t_LN)/2 - t_m, sketch: [rim, sea, shell], nz: 1}
+          - {id: lid, thickness: t_ox, sketch: [rim, sea, outer], nz: 1}
+          - {id: above, thickness: gap, sketch: [rim, water], nz: 1}
+          - {id: abs_high, thickness: t_abs, sketch: [box], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:ln', 'dom:s1.film', 'dom:s2.film']}
+  - {id: Al, ref: materials/aluminum, select: ['dom:s1.metal', 'dom:s2.metal']}
+  - {id: Silica, ref: materials/fused-silica, select: ['dom:shell', 'dom:outer.floor', 'dom:outer.lid']}
+  - {id: Water, override: {c: c_w, rho: rho_w}, select: ['dom:box', 'dom:rim', 'dom:sea', 'dom:water']}
+physics:
+  - {id: solid, type: elastic, select: ['dom:ln', 'dom:s1.film', 'dom:s2.film', 'dom:s1.metal', 'dom:s2.metal', 'dom:shell', 'dom:outer.floor', 'dom:outer.lid'], settings: {model: 3d}}
+  - id: es
+    type: electrostatics
+    select: ['dom:ln', 'dom:s1.film', 'dom:s2.film']
+    bcs:
+      - {id: strip, type: terminal, select: ['bnd:s1.film.top'], settings: {V: V_0}}
+      - {id: ground, type: ground, select: ['bnd:s2.film.top']}
+  - id: ac
+    type: acoustics
+    select: ['dom:box', 'dom:rim', 'dom:sea', 'dom:water']
+    bcs:
+      - {id: open, type: pml, select: ['dom:box', 'dom:rim']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [45 deg, 90 deg, 90 deg]}}
+  - {id: wet, type: acoustic-structure, from: solid, to: ac}
+mesh:
+  size: {hmax: h_w, grading: 0.7}
+  refine:
+    - {select: ['dom:ln', 'dom:s1', 'dom:s2'], h: h_c}
+studies:
+  - {id: driven, type: frequency, physics: [solid, es, ac], settings: {values: [2.05 GHz, 2.08 GHz, 2.09 GHz, 2.1 GHz, 2.11 GHz, 2.13 GHz, 2.16 GHz]}}
+views:
+  geometry: {hide: ['dom:box.abs_low', 'dom:rim', 'dom:sea', 'dom:water.below', 'dom:water.above', 'dom:box.abs_high', 'dom:outer.lid'], camera: {from: [-0.35, -0.8, 1.6], zoom: 1.7}}
+  mesh: {hide: ['dom:box.abs_low', 'dom:rim', 'dom:sea', 'dom:water.below', 'dom:water.above', 'dom:box.abs_high', 'dom:outer.lid'], color: quality, camera: {from: [-0.35, -0.8, 1.6], zoom: 1.7}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: driven}
+  evaluations:
+    - id: ev_y
+      data: sol
+      steps: all
+      items:
+        - {id: G, type: global, expr: solid.Y_strip_re, unit: uS, label: 'admittance, real part'}
+        - {id: B, type: global, expr: solid.Y_strip_im, unit: uS, label: imaginary part}
+    - id: ev_p
+      data: sol
+      steps: all
+      items:
+        - {id: P_w, type: global, expr: solid.P_open, unit: uW, label: power that leaves through the water}
+        - {id: u_big, type: global, expr: solid.u_max, unit: nm, label: largest motion}
+  tables:
+    - {id: tbl_y, from: ev_y}
+    - {id: tbl_p, from: ev_p}
+  plots:
+    - id: motion
+      type: plot3d
+      label: 'Motion at 2.10 GHz, shell without its lid'
+      data: sol
+      steps: {values: [2.1], unit: GHz}
+      view: {hide: ['dom:box.abs_low', 'dom:rim', 'dom:sea', 'dom:water.below', 'dom:water.above', 'dom:box.abs_high', 'dom:outer.lid'], camera: {from: [-0.35, -0.8, 1.6], zoom: 1.7}}
+      items:
+        - {id: motion_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: motion_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: adm
+      type: plot1d
+      label: Admittance of the driven strip
+      items: [{id: adm_t, type: tablegraph, table: tbl_y}]
+    - id: sound
+      type: plot3d
+      label: 'Pressure in the water at 2.10 GHz, plane through the plate'
+      data: sol
+      steps: {values: [2.1], unit: GHz}
+      view: {camera: {from: [0, -0.001, 1], zoom: 1.3}}
+      items: [{id: sound_z, type: slice, expr: ac.p_re, unit: MPa, normal: z, at: [0 um], colormap: balance}]
+    - id: potential
+      type: plot3d
+      label: 'Potential in plate, link and block at 2.10 GHz'
+      data: sol
+      steps: {values: [2.1], unit: GHz}
+      view: {hide: ['dom:box.abs_low', 'dom:rim', 'dom:sea', 'dom:water.below', 'dom:water.above', 'dom:box.abs_high', 'dom:outer', 'dom:shell', 'dom:s1.metal', 'dom:s2.metal'], camera: {from: [-0.6, -1, 1.1], zoom: 2}}
+      items: [{id: potential_s, type: surface, expr: es.V_re, unit: V, colormap: balance}]
+provenance:
+  values:
+    params.L: {basis: user, date: '2026-12-28', note: 'design'}
+    params.b: {basis: user, date: '2026-12-28', note: 'design'}
+    params.x_b: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w_l: {basis: user, date: '2026-12-28', note: 'design'}
+    params.x_1: {basis: user, date: '2026-12-28', note: 'design'}
+    params.x_2: {basis: user, date: '2026-12-28', note: 'design'}
+    params.y_i: {basis: user, date: '2026-12-28', note: 'simplified, see assumptions'}
+    params.t_ox: {basis: user, date: '2026-12-28', note: 'design'}
+    params.t_LN: {basis: user, date: '2026-12-28', note: 'design'}
+    params.t_m: {basis: user, date: '2026-12-28', note: 'design'}
+    params.w_m: {basis: user, date: '2026-12-28', note: 'design'}
+    params.d_m: {basis: user, date: '2026-12-28', note: 'design'}
+    params.H_h: {basis: user, date: '2026-12-28', note: 'design'}
+    params.gap: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.t_abs: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.V_0: {basis: user, date: '2026-12-28', note: 'modelling input'}
+    params.c_w: {basis: reference_correlation, source: "materials/water.yaml c (NIST WebBook, IAPWS-95) at 293.15 K, straight line between 290 and 295 K", date: 2026-12-28}
+    params.rho_w: {basis: reference_correlation, source: "materials/water.yaml rho (NIST WebBook, IAPWS-95) at 293.15 K, straight line between 290 and 295 K", date: 2026-12-28}
+    params.h_w: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.h_c: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    mesh.size.hmax: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    mesh.refine.0.h: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    studies.driven.settings.values: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    couplings.pz.settings.euler: {basis: user, date: '2026-12-28', note: 'crystal x points up; crystal z runs along the strips, crystal y across them'}
+assumptions:
+  - {text: "Shell drawn as a box with flat sides; the device it stands for has round long sides. A run with round sides and free tetrahedra outside this app has its peak at 2.087 GHz with a quality factor near 190 (own runs 2026-12-28, material values slightly different)", paths: [geometry]}
+  - {text: "Mesh: coarse, to fit a browser. With 49,000 instead of 41,000 unknowns the admittance at 2.11 GHz changes by 18 percent in the real and 10 percent in the imaginary part, and the top of the peak moves down by several MHz (own runs 2026-12-28)", paths: [mesh]}
+  - {text: "Water: half as much again of it, or an absorbing layer half as thick again, changes the power that leaves by 1 to 10 percent from 2.08 to 2.11 GHz (own runs 2026-12-28)", paths: [physics.ac.bcs.open]}
+  - {text: "The space inside the shell is empty: no gas, no electric field", paths: [physics.es]}
+  - {text: "No loss in the materials; strips without resistance", paths: [materials]}
+missing: []

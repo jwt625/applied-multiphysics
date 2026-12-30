@@ -1,4 +1,5 @@
-# Cloudflare Worker that serves outside5sigma.com/applied-multiphysics/ from the Pages project (DevLog-017, deploy/README.md).
+# Cloudflare Worker that serves outside5sigma.com/applied-multiphysics/ (DevLog-017, deploy/README.md).
+# The files of the build are its static assets: requests for them are free and do not run the script.
 name = "applied-multiphysics-route"
 main = "worker.js"
 compatibility_date = "2026-10-01"
@@ -9,5 +10,8 @@ routes = [
   { pattern = "outside5sigma.com/applied-multiphysics*", zone_name = "outside5sigma.com" }
 ]
 
-[vars]
-PAGES_ORIGIN = "https://applied-multiphysics.pages.dev"
+[assets]
+# built with BASE_PATH=/applied-multiphysics: the folder holds applied-multiphysics/, _headers and _redirects
+directory = "../apps/web/build"
+binding = "ASSETS"
+run_worker_first = ["/applied-multiphysics/previews/banner/*.mp4", "/applied-multiphysics/previews/banner/*.webm"]

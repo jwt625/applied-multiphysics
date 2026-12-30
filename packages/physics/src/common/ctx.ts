@@ -3,6 +3,7 @@
 // from ctx.materials through spec.materials[].select, BC selections by type, eigen study settings. Values come only
 // from the spec / materials; a missing property is an error naming the material and property (no defaults).
 
+import { because } from './missing.ts';
 import { resolveParams, resolveQuantity, type Spec } from '@amp/spec';
 import type { Mesh, RunContext } from '@amp/spec/types';
 import { nCells, selectEntities } from './mesh.ts';
@@ -42,7 +43,7 @@ export function cellProps(ctx: RunContext, props: readonly string[]): { mask: Ui
     for (const p of props) {
       const v = rec[p];
       if (v === undefined && Object.keys(rec).some((x) => x.startsWith(`${p}.`))) throw new Error(`material '${id}' gives '${p}' as a direction-dependent tensor; '${phys.type}' takes one scalar value here (override '${p}' with a number)`);
-      if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`material '${id}' has no value for '${p}'`);
+      if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`material '${id}' has no value for '${p}'${because(ctx, id, p)}`);
       values[p]![c] = v;
     }
     mask[c] = 1;

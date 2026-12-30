@@ -38,6 +38,15 @@
 		const t = setTimeout(async () => { const r = await propsInUse(await loadPhysics(), d, { ...node, ref: node.ref ?? 'materials/none' }, mesh, () => undefined, true); if (live) reads = r; }, 150);
 		return () => { live = false; clearTimeout(t); };
 	});
+	/** which stiffness the solid studies use, when the physics on this material reads one */
+	let stiff = $state.raw<string[]>([]);
+	$effect(() => {
+		const d = s.model.data, name = id, tensor = has.has('C'), on = !!reads && (reads.has('E') || reads.has('C'));
+		let live = true;
+		if (!on) stiff = [];
+		else void loadPhysics().then((p) => { let t: string[] = []; try { t = p?.stiffnessInUse?.(d as never, name, tensor) ?? []; } catch { /* said at the field */ } if (live) stiff = t; });
+		return () => { live = false; };
+	});
 	/** rows opened from the list of properties, without a value yet */
 	let opened = $state<{ at: string; props: string[] }>({ at: '', props: [] });
 	const extra = $derived(opened.at === pointer ? opened.props : []);
@@ -80,6 +89,7 @@
 		</select>
 		<InfoPop label="About the values of a material">A material of the library brings published values with their sources. An own value stands in place of it, or fills what the library does not have. Empty rows are what the physics on this material reads; some have a replacement, such as E and nu for C, and what a run lacks it says. For each own value state where it comes from; "Own choice" is for a number that is not data. Nothing is filled in by itself.</InfoPop>
 	</div>
+	{#if stiff.length}<div class="lib st" data-prop="stiffness"><span class="k" data-tip="What the solid studies of this model take from the values of the material">Stiffness</span><span>{stiff.join('. ')}</span></div>{/if}
 	<div class="sub">Own values{#if open.length}<span class={own.mine ? 'tag warn' : 'tag'} data-tip={`Origin or source not stated: ${open.join(', ')}`}>{open.length} without origin</span>{/if}</div>
 	{#if open.length > 1}
 		<div class="o"><span class="k">For all</span>
@@ -110,6 +120,7 @@
 <style>
 	.mf { display: flex; flex-direction: column; gap: 3px; }
 	.lib { display: grid; grid-template-columns: 112px minmax(0, 1fr) 16px; gap: 6px; align-items: center; }
+	.st { grid-template-columns: 112px minmax(0, 1fr); align-items: start; }
 	.k { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.sub { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--ink-3); font-size: 11px; }
 	.v { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }

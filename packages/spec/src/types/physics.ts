@@ -31,6 +31,8 @@ export interface RunContext {
   mesh: Mesh;
   /** Resolved material properties per material id (SI values); the resolver lives with the materials package. */
   materials: Record<string, Record<string, number>>;
+  /** Why a library property has no value, by material and property: sentences for the message of the solver that needs it. */
+  missing?: Record<string, Record<string, string>>;
   study: StudyNode;
   progress(stage: string, frac: number, msg?: string, more?: ProgressMore): void;
   signal: AbortSignal;

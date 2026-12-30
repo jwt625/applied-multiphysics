@@ -7,7 +7,65 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - New model: a silicon guide that widens from 500 to 600 nm, with the light that goes through as one wave, for five widths of the end.
 - New model: a thin glass fibre glued to a silicon taper, with the share of the light that arrives in the silicon, against the width of the tip.
+
+## 0.2.24 - 2026-12-29
+
+Six new models: three resonators of lithium niobate, one of them in a shell under water, a stretched film across an air tube, a folding table and a bent steel strip. Twenty-one models show how closely they agree with another solver. The examples page loads with less than half of the requests.
+
+- New model: a plastic table on steel tubes that sags by 16 mm under 20 kg.
+- New model: a stretched plastic film with a steel ring across an air tube, which lets all sound pass at 254 Hz and hardly any at 387 Hz.
+- New model: a tapered steel strip bent to an arc, and its ten lowest tones against the bending radius.
+- New model: a lithium niobate resonator on a thin link inside an empty silica shell under water, with its sharp resonance near 2.1 GHz.
+- New model: a lithium niobate disk between two metal layers, held by two tethers: the current from 4 to 4.35 GHz and the motion at its peaks.
+- New model: a lithium niobate block between two rows of four smaller blocks that keep its sound in: four tones between 1.7 and 2.4 GHz and how long they last.
+- The examples page loads faster: pictures of the cards come when they are about to be seen, and the browser keeps them until their model changes.
+- Twenty-one more rebuilt models show how closely they agree with another solver, quantity by quantity, with the cause where it is known. For the line current in a medium with an index by angle the page says why the other calculation is no reference. The cantilever between two metal films has one quantity more, its quality factor.
+- Solids driven at given frequencies: a surface can be under tension (`tension`), as in a stretched film or a drum skin, alone or with air on both sides.
+- Solids driven at given frequencies: `stress` in the settings of the solid says which stress fields are kept; without them a sweep of 30 frequencies in 3D needs far less memory.
+- Better: when a material of the library lacks a value for the run, the message says why: no temperature, frequency or wavelength is given, the data do not reach that far, or the library does not hold the value.
+- Ports for sound in solids: the check of the power also counts voltages and forces, and a port between two bodies, on a face that another port has, or on air alone is refused with the reason. The power of the wave that comes in is given in W/m in 2D, like the results.
 - Waves in 3D: models with a small part of high index, such as a silicon guide in glass, are solved in fewer steps; some that stopped without a result now reach one.
+- Fixed: a line plot that waits for a study that has not run no longer breaks the page of a model with several such curves.
+- Fixed: the stress plot of the lithium niobate bender on silicon was empty.
+
+## 0.2.23 - 2026-12-28
+
+Nineteen new models: transducers and guides for sound in lithium niobate and silicon, a transducer under water, light and sound in graded media, a quantum particle in a complex potential, and two on heat. New in the program: ports for sound in solids, a free equation in the plane, layer stacks bent to an arc, and notes when a condition leaves out part of a side.
+
+- New model: a hot copper rod with seven aluminium plates in still air, and how much heat it loses against the distance of the plates.
+- New model: one cell of a silicon nanobeam with elliptical holes: its gap for light against the length of the hole, and the vibrations in which all cells move alike.
+- New model: a lithium niobate film on a silicon film between two electrodes, 90 to 105 GHz: the current, and the thickness resonance of the part between the electrodes.
+- New model: thirty aluminium fingers with growing distance on a lithium niobate film: a transducer for a wide band, 3.3 to 5.7 GHz.
+- New model: a sound wave that goes from a lithium niobate strip into a silicon strip through an overlap of 1 um, with the power in each of the eight waves that leave.
+- New model: two lithium niobate blocks of slightly different size, wired side by side to one source.
+- New model: a transducer of six fingers on lithium niobate that feeds waves into a silicon plate, with its conductance from 1.5 to 2.2 GHz.
+- New model: six rubber letters in a glass plate that is warmed by 20 K, and the stress they put into the glass.
+- New model: the levels of a quantum particle in a complex potential, which stay real above a certain power and meet in pairs below it.
+- New model: a light beam meets a black strip, and a bright line runs along the middle of its shadow.
+- New model: a line current in a medium whose refractive index depends on the direction, with waves squeezed on one side and stretched on the other.
+- New model: a sound source in air whose density and speed of sound fall with height, for five strengths of the gradient.
+- New model: a lithium niobate ridge on sapphire that guides five waves of sound, with their speed over the wavelength.
+- New model: one period of a lithium niobate transducer on a silicon plate, with its waves and its admittance.
+- New model: a lithium niobate line beside a shield against sound, with the three waves that cannot leave it.
+- New model: a thin lithium niobate plate with metal strips under water: sound clings to it below 0.55 GHz and leaves as two slanted beams above.
+- New model: a silicon strip that lies on metal fingers over a lithium niobate ridge and hangs free between them, with its vibrations near 1.6 GHz.
+- New model: metal fingers over a lithium niobate ridge on sapphire: the waves that hold to the ridge near 4 GHz, and the voltage they put on the finger.
+- New model: a silicon guide held on one side through five blocks that keep its vibrations near 5 GHz in, with the quality factors.
+- The material settings and the solver notes say which stiffness a solid uses: that of the crystal, with the directions of its axes in the model, or an average from E and nu.
+- The number of cells through a layer can be a parameter or a formula, as long as the result is a whole number.
+- Formulas accept a number with its unit as in "0 um - w/2", without brackets. Units down to atto, such as aC and aF.
+- Lithium niobate cantilever between two metal films: the loss now sits in the moving mass of the crystal. The end moves 0.35 instead of 0.33 um per volt at the stretching tone, the quality factor is 1680.
+- New: Compute tells when a mirror plane, a metal wall, an open side, a port or a repeating side leaves out a stretch of the same flat outer side, with the name to add.
+- New: Compute tells when a metal wall chosen by a numbered side name closes the way between two regions of the model.
+- Faster: heat flow with a conductivity given as a formula of the temperature.
+- New: ports for sound in solids, also piezoelectric. The waves of an end face are computed, leave the model without reflection, and one of them can come in: power and phase of every wave that leaves.
+- The bender of lithium niobate on silicon now says that its silicon is a crystal with its cube axes along the beam; the numbers are unchanged.
+- New physics: a free equation in the plane with complex coefficients, `-div(c grad u) + a u = E d u`, solved for its levels E.
+- Lines that a plot hides are now also hidden in pictures of mirrored results.
+- A layer stack can be bent to an arc (`bend` of the extrude feature): a strip drawn flat becomes a piece of a ring, with the width drawn along the arc.
+- Open flat side of a fluid beside a solid: `order: 2` returns less of a wave that arrives at a slant, 3 % of its amplitude instead of 17 % at 45 degrees.
+- Fixed: in the two models of a silicon carbide microdisk the metal wall below the disk now also covers the foot of the pedestal. No result changes.
+- Corrected: modes of a piezoelectric cell whose potential does not repeat, at a wavevector: the free constant of the potential was counted as a mode, so a list could be called incomplete although it was whole, and the search was repeated for nothing. The potential shown has a mean of zero.
 
 ## 0.2.22 - 2026-12-28
 

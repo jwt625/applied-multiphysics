@@ -14,6 +14,7 @@ export const PHYSICS_STUDIES: Record<string, { name: string; solves: readonly st
   currents: { name: 'electric currents', solves: ['stationary'] },
   magnetostatics: { name: 'magnetic fields', solves: ['stationary', 'frequency'] },
   circuit: { name: 'a circuit', solves: ['frequency'] },
+  equation: { name: 'a free equation', solves: ['eigen'] },
   semiconductor: { name: 'a semiconductor', solves: ['stationary'] },
   'em-modes': { name: 'waveguide modes', solves: ['mode'] },
   emw: { name: '3D electromagnetic waves', solves: ['frequency', 'eigen', 'bands'] },

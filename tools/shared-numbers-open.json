@@ -467,6 +467,10 @@
    "components | solvePiezo | integers",
    "problemDigest.mats | solvePiezo | hashed for this run only"
   ],
+  "packages/physics/src/coupled/section-modes.ts": [
+   "length | sectionOf | options of a call",
+   "travelling | sectionModes | integers"
+  ],
   "packages/physics/src/couplings/optomech.ts": [
    "nModes | module at line 22 | options of a call",
    "nModes, shiftHz | module at line 22 | options of a call",

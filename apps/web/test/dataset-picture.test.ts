@@ -13,7 +13,7 @@ import { datasetsIn, datasetShape, symmetryPlanes } from '../src/lib/results/cha
 import { cascadeRemovePatch, drawnOn, type PlotCtx, type QuickView } from '../src/lib/results/plot-ops.ts';
 import { changedFields, getAt } from '../src/lib/state/diff.ts';
 import { madeBy, shortcutOffPatch, shortcutPatch, shortcutsOf, type ShortcutId } from '../src/lib/results/shortcuts.ts';
-import { bentScale, pictureAsk, pictureOf, regionShare, sliceOf, waveOfLength, withSlices, type Picture } from '../src/lib/gfx/dataset-picture.ts';
+import { bentScale, linesWithout, pictureAsk, pictureOf, regionShare, sliceOf, waveOfLength, withSlices, type Picture } from '../src/lib/gfx/dataset-picture.ts';
 import { motionScale } from '../src/lib/gfx/motion.ts';
 import { drawnAs, waveValue } from '../src/lib/gfx/wave.ts';
 
@@ -254,6 +254,18 @@ test('slices through a mirrored body: on their planes, in both halves, hidden bo
   assert.ok(near > 100 && far > 100 && Math.abs(near - far) < 0.2 * near, 'both halves');
   assert.equal(sliceOf(v, p0, ask, new Uint8Array(ctx.mesh.entities.domains.length))!.pos.length, 0);
   const other = sliceOf(v, p0, null, null)!; assert.equal(other.disp, null); assert.equal(other.wave, undefined);
+});
+
+test('the line on a mirror plane can be hidden: both copies of that boundary go, every other line stays', async () => {
+  const { spec, run } = await solveSim('sound-source-in-graded-air', 's');
+  const v = evalDataset(spec, 'whole', 'ac.p_abs', run), P = v.picture!, off = new Set(run.mesh.entities.boundaries.flatMap((b, i) => (b.id === 'bnd:half.left' || b.id.startsWith('bnd:half.left') ? [i] : [])));
+  assert.equal(off.size > 0, true);
+  const onPlane = (L: Float64Array) => { let n = 0; for (let i = 0; i < L.length; i += 4) if (Math.abs(L[i]!) < 1e-9 && Math.abs(L[i + 2]!) < 1e-9) n++; return n; };
+  const kept = linesWithout(P.lines, 4, P.boundary, off);
+  assert.ok(onPlane(P.lines) > 0);
+  assert.equal(onPlane(kept), 0);
+  assert.equal((P.lines.length - kept.length) / 4, onPlane(P.lines));
+  assert.equal(linesWithout(P.lines, 4, P.boundary, null), P.lines);
 });
 
 test('a mode on a mirrored body has the colour scale of the solved part; with a stated range it keeps the values of the solver', () => {

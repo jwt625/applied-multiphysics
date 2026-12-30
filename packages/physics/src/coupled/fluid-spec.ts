@@ -18,7 +18,7 @@ const TAKES = ['sound-hard', 'pressure', 'pml', 'scattering', 'plane-wave', 'per
 function conditions(spec: Spec, id: string, dim: number): Pick<DrivenFluid, 'pressure' | 'spheres' | 'planes' | 'wave'> {
   const bcs = bcsOf(spec, id), one = bcs.find((b) => b.type === 'plane-wave'), at = (b: { id: string }, k: string): string => `${b.id}.${k}`;
   const pressure = bcs.filter((b) => b.type === 'pressure').map((b) => ({ id: b.id, select: b.select, p: q(spec, (b.settings ?? {}).p, at(b, 'p')) }));
-  const round = (b: { settings?: unknown }): boolean => (b.settings as { center?: unknown } | undefined)?.center !== undefined, planes = bcs.filter((b) => b.type === 'scattering' && !round(b)).map((b) => ({ id: b.id, select: b.select }));
+  const round = (b: { settings?: unknown }): boolean => (b.settings as { center?: unknown } | undefined)?.center !== undefined, planes = bcs.filter((b) => b.type === 'scattering' && !round(b)).map((b) => ({ id: b.id, select: b.select, ...((b.settings as { order?: unknown } | undefined)?.order === 2 ? { order: 2 as const } : {}) }));
   const spheres = bcs.filter((b) => b.type === 'scattering' && round(b)).map((b) => ({ id: b.id, select: b.select, center: qVec(spec, (b.settings ?? {}).center, at(b, 'center')) }));
   let wave: DrivenFluid['wave'];
   if (one) {
@@ -73,6 +73,7 @@ export function fluidReasons(spec: Spec, id: string, solidId: string, study = 'f
       if (b.type === 'plane-wave' && (dim === 3 ? s.vector : s.direction) === undefined) out.push(`plane wave '${b.id}': give ${dim === 3 ? 'its direction of travel as vector [x, y, z]' : 'its angle as direction'}${s.directions !== undefined ? '; a list of directions is not solved together with a solid' : ''}`);
       if (b.type === 'scattering' && s.center !== undefined && (dim !== 3 || !Array.isArray(s.center) || s.center.length !== 3)) out.push(`scattering '${b.id}': next to a solid a centre belongs to a sphere in 3D, [x, y, z]${dim === 3 ? '' : '; use an absorbing layer (pml) in 2D, or leave the centre out for waves along the normal of the boundary'}`);
       if (b.type === 'scattering' && s.center !== undefined && study === 'eigen') out.push(`scattering '${b.id}': an open sphere is not solved in an eigen study; use an absorbing layer (pml)`);
+      if (b.type === 'scattering' && s.center !== undefined && (b.settings as { order?: unknown }).order === 1) out.push(`scattering '${b.id}': a sphere (center) is always of the second order; leave order out`);
       if (b.type === 'pressure' && study === 'eigen' && q(spec, (s as { p?: unknown }).p, `${b.id}.p`) !== 0) out.push(`pressure '${b.id}': modes have no source; give p = 0`);
     }
     if (has('plane-wave') && has('pressure')) out.push('an incident wave together with a given pressure is not solved');

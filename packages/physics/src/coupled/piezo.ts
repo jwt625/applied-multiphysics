@@ -39,6 +39,7 @@ import type { DrivenFluid } from './fluid.ts';
 import { assembleDamped, type DampedDensity, type DampedPart } from './damped.ts';
 import { solvePiezoWaves } from './piezo-modes.ts';
 import type { SolidPeriodic } from '../elastic/bloch.ts';
+import { addTension, type SurfaceTension } from './tension.ts';
 
 export const PIEZO_NORMALIZATION =
   'u per mode is M-orthonormal: int rho u . u dV = 1 (SI numbers, kg m^2; 2D per unit thickness); V scaled with u; arbitrary sign';
@@ -76,6 +77,8 @@ export interface PiezoProblem {
   periodic?: readonly SolidPeriodic[];
   /** the potential does not repeat: the sides of the cell carry no charge, as at the ends of a single cell */
   openPotential?: boolean;
+  /** stretched surfaces (tension.ts): frequency studies */
+  tension?: readonly SurfaceTension[];
   /** absorbing cells (layer.ts); they are left out of the matrices of assemblePiezo */
   layers?: AbsorbingLayers;
   /** density with a damped part (damped.ts): eigen and frequency studies */
@@ -284,6 +287,11 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
       if (S) { const B2 = spin!.apply(Me, null); scatterPair(pat, M, MI, dofs, B2.re, B2.im, nd); }
     }
   }
+  if (p.tension?.length) {
+    if (p.study.kind !== 'frequency') throw new Error('elastic: a surface under tension belongs to frequency studies');
+    if (ties) throw new Error('elastic: a surface under tension and periodic sides are not solved together');
+    addTension(m, p.tension, p.solid, (e) => !!p.layers && p.layers.of[e]! >= 0, map, nComp, pat, K);
+  }
   // loads and constraints
   const eigen = p.study.kind === 'eigen', FI = turn ? new Float64Array(n) : null, valI = turn ? new Float64Array(n) : null;
   /** unknown of a value at a node: x = conj(factor) value */
@@ -399,10 +407,11 @@ export class ElementTurn {
 /** Cells of a dielectric whose potential is free by a constant, and the sign that the constant has in each of them. */
 export interface FreeBody { cells: number[]; sign: Int8Array }
 
-/** Holds the potential of one node in every connected dielectric that no electrode touches. No charge flows there, so no
+/** Holds the potential of one node in every connected dielectric that no electrode touches. Without that a constant
+ *  potential solves the equations at every frequency: the matrix is singular, and its count of modes hangs on rounding. No charge flows there, so no
  *  mode changes. In half a body the cut may tie a potential to its negative: pieces tied that way are free by +c and -c, and
  *  a body tied to itself that way has no free constant and is not held. Returns the bodies held, null: none. */
-export function holdPotentials(p: PiezoProblem, s: PiezoSystem): FreeBody[] | null {
+export function holdPotentials(p: Pick<PiezoProblem, 'mesh' | 'dielectric'>, s: PiezoSystem): FreeBody[] | null {
   const m = p.mesh, k = NPC[m.cells.type], nComp = m.dim + 1, up = Int32Array.from({ length: s.n }, (_, i) => i), sg = new Int8Array(s.n).fill(1), t = s.ties?.half ? s.turn!.re : null;
   // sg: sign of a constant against the one above it in the tree; after `find` that is the root
   const find = (i: number): number => { if (up[i] === i) return i; const path: number[] = []; let r = i; while (up[r] !== r) { path.push(r); r = up[r]!; } let c = 1; for (const v of path.reverse()) { c *= sg[v]!; sg[v] = c; up[v] = r; } return r; };
@@ -420,7 +429,7 @@ export function holdPotentials(p: PiezoProblem, s: PiezoSystem): FreeBody[] | nu
 }
 
 /** Shifts a potential so that its mean over the volume of every body is zero. */
-function centrePotential(m: Mesh, bodies: readonly FreeBody[], V: Float64Array): void {
+export function centrePotential(m: Mesh, bodies: readonly FreeBody[], V: Float64Array): void {
   const k = NPC[m.cells.type], r = defaultRule(m.cells.type, cellOrder(m)), t = shapeTable(m.cells.type, r), X = new Float64Array(k * m.dim), G = new Float64Array(k * m.dim);
   for (const { cells, sign } of bodies) {
     let vol = 0, sum = 0;

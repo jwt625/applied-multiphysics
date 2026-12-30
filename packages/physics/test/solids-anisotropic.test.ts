@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { prepareRun, runStudy } from '../src/index.ts';
+import { prepareRun, runStudy, stiffnessInUse } from '../src/index.ts';
 
 type Any = any;
 const SI = { symmetry: 'cubic', unit: 'GPa', components: { C11: 165.64, C12: 63.94, C44: 79.51 } };   // Hall 1967, materials/silicon.yaml
@@ -215,7 +215,7 @@ test('inputs that would give a silent wrong answer stop with a way out', async (
   await assert.rejects(go({ override: { E: '1 GPa', nu: 0.3 } }, { model: 'plane-stress', crystals: [{ material: 's', x: [1, 0, 0], y: [0, 1, 0] }] }), /no stiffness tensor/);
   await assert.rejects(go({ override: { C: { symmetry: 'cubic', unit: 'GPa', components: { C11: 100, C12: 120, C44: 50 } } } }, { model: 'plane-stress' }), /not positive definite/);
   const n = (await go({ override: { ...C.override, E: '1 GPa', nu: 0.3 } }, { model: 'plane-stress' })).notes as string[];
-  assert.ok(n.some((x) => /E and nu of the model are not used/.test(x)) && n.some((x) => /axes of the tensor along the model axes/.test(x)));
+  assert.ok(n.some((x) => /E and nu of the model are not used/.test(x)) && n.some((x) => /crystal axes x, y, z along the model axes/.test(x)));
 });
 
 // 1 m cube of S or C, elastic and electrostatics coupled, pulled along x with free sides: every strain is uniform
@@ -293,7 +293,21 @@ test('library silicon: isotropic with a note that names the way to its tensor, o
   const ux = (s: Any): number => { const X = s.mesh.nodes, u = field(s, 'u'); for (let v = 0; v < X.length / 2; v++) if (X[2 * v] === 2) return u[2 * v]!; return NaN; };
   assert.ok(iso.notes.some((x: string) => /solves it as isotropic, from E and nu \(E = 162\.58 GPa.*crystals/.test(x)), iso.notes.join('\n'));
   assert.ok(!dir.notes?.some((x: string) => /isotropic/.test(x)));
+  assert.ok(dir.notes.some((x: string) => /solved with the stiffness of the crystal.*crystal axis x along \(0\.707, -?0\.707, 0\)/.test(x)), dir.notes.join('\n'));
   assert.ok(rel(ux(iso), 2e6 / 162.58e9) < 1e-4);
   const { C11, C12, C44 } = SI.components, det = (C11 - C12) * (C11 + 2 * C12), s11 = (C11 + C12) / det, s12 = -C12 / det;
   assert.ok(rel(ux(dir), 2e-3 * (s11 - (s11 - s12 - 0.5 / C44) / 2)) < 1e-9);
+});
+
+test('which stiffness a solid uses is said in the same words for a solid alone and with a coupling', () => {
+  const spec = (couplings: Any[], crystals?: Any[], studies: Any[] = [{ id: 'both', type: 'eigen', physics: ['solid', 'es'] }]): Any => ({ params: {}, materials: [{ id: 'Si', ref: 'materials/silicon', select: ['dom:a'] }],
+    physics: [{ id: 'solid', type: 'elastic', select: ['dom:a'], settings: { model: '3d', ...(crystals ? { crystals } : {}) } }, { id: 'es', type: 'electrostatics', select: ['dom:a'] }], couplings, studies });
+  const pz = { id: 'pz', type: 'piezoelectric', from: 'solid', to: 'es', settings: { euler: ['0 deg', '90 deg', '0 deg'] } };
+  assert.match(stiffnessInUse(spec([]), 'Si', true).join(), /^E and nu, an average over all directions/);
+  assert.match(stiffnessInUse(spec([]), 'Si', false).join(), /^E and nu, the same in all directions$/);
+  assert.equal(stiffnessInUse(spec([pz]), 'Si', true).join(), 'C of the crystal; crystal axis x along x, crystal axis y along z, crystal axis z along -y of the model');
+  assert.equal(stiffnessInUse(spec([], [{ material: 'Si', x: [1, 0, 0], z: [0, 0, 1] }]), 'Si', true).join(), 'C of the crystal; crystal axes x, y, z along the model axes x, y, z');
+  // a study of the solid alone does not run the coupling, so it uses the average
+  const two = stiffnessInUse(spec([pz], undefined, [{ id: 'alone', type: 'eigen', physics: ['solid'] }, { id: 'both', type: 'eigen', physics: ['solid', 'es'] }]), 'Si', true);
+  assert.equal(two.length, 2); assert.match(two[0]!, /^alone: E and nu/); assert.match(two[1]!, /^both: C of the crystal/);
 });

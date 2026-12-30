@@ -42,7 +42,7 @@ physics:
       - {id: gnd, type: ground, select: ['bnd:al_low.top']}
       - {id: sig, type: terminal, select: ['bnd:ln.top'], settings: {V: 1 V}}
 couplings:
-  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, 0 deg, 0 deg]}}
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, 0 deg, 0 deg], stress: [sxx]}}
 mesh:
   size: {hmax: h}
 studies:
@@ -152,10 +152,10 @@ provenance:
     couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "crystal and model axes are the same: crystal x along the beam, crystal y along the normal, the c axis across the beam"}
     materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
     materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
-    materials.Si.ref: {basis: handbook, source: "materials/silicon.yaml: rho, E, nu (average over all directions)", date: 2026-12-28}
+    materials.Si.ref: {basis: handbook, source: "materials/silicon.yaml: rho, C (stiffness of the crystal, cube axes along the edges of the beam)", date: 2026-12-28}
 assumptions:
   - {text: "All movement is the same along the width: a wide beam, which cannot widen when it is bent", paths: [physics.solid.bcs.along]}
-  - {text: "Silicon without direction: one average stiffness; a real silicon beam is a few percent softer or stiffer, depending on its direction", paths: [materials.Si]}
+  - {text: "Silicon crystal with its cube axes along the edges of the beam, the softest direction; a beam cut along a face diagonal is stiffer", paths: [materials.Si]}
   - {text: "The end is held without any give, and no stress is left from fabrication", paths: [physics.solid.bcs.root]}
   - {text: "Vibration in vacuum; loss in the crystal only. In air the peak at 4.6 MHz is lower and wider", paths: [params.eta]}
   - {text: "No electric field outside the crystal", paths: [physics.es]}
