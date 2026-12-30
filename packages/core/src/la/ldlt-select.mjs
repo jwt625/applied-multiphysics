@@ -27,12 +27,13 @@ export function realFactorFallbackWarning(kind) {
 export let DEFAULT_FACTOR = 'blocked';
 export const setDefaultFactor = (k) => (DEFAULT_FACTOR = k);
 
-export function makeFactor(kind, sym) {
+/** opts: single, keepWork (see ComplexSupernodalLDLT). */
+export function makeFactor(kind, sym, opts) {
   const k = kind ?? DEFAULT_FACTOR;
-  if (k === 'base') return new ComplexSupernodalLDLT(sym);
-  if (k === 'wasm' && wasmLdltSupported()) return new WasmComplexLDLT(sym);
+  if (k === 'base') return new ComplexSupernodalLDLT(sym, opts);
+  if (k === 'wasm' && wasmLdltSupported()) return new WasmComplexLDLT(sym, opts);
   if (k !== 'blocked' && k !== 'wasm') throw new Error(`em2d: unknown factor ${k} (base | blocked | wasm)`);
-  return new BlockedComplexLDLT(sym);
+  return new BlockedComplexLDLT(sym, opts);
 }
 
 /** Warning text when the requested factor is not the one makeFactor uses (wasm without SIMD), else null. */
