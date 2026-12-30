@@ -571,6 +571,7 @@
    "itMin | solveCavity | one record per solve, not read after the next one starts",
    "n, m | function at line 528 | integers",
    "nc | function at line 528 | options of a call",
+   "nc | function at line 528 | options of a call",
    "sigma, nWant | solveCavity | options of a call",
    "nullDim | solveCavity | integers",
    "step | function at line 592 | integers",

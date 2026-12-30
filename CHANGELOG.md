@@ -6,7 +6,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - The horn with curled ridges has finer cells at its feed and two layers of cells in the board: the reflection at 4 GHz is -17.5 dB instead of -19.8 dB.
-- Driven 3D waves with the iterative solver need less memory, with the same results: the finer horn takes 1.6 GB of a page instead of 2.1 GB.
+- Driven 3D waves with the iterative solver need less memory, with the same results: the finer horn takes 1.6 GB of a page, also during its sweep; before, one frequency took 2.1 GB.
 - Sweeps of 3D waves keep one point in memory instead of three; another point is solved again when it is chosen.
 - Standing waves in 3D with the iterative solver: thin, flat cells no longer slow it down.
 

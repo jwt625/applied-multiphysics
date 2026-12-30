@@ -34,6 +34,8 @@ export const DIRECT_REFUSE = 1e-3;
 /** Largest factor the solver starts with, bytes (complex entries of 16 bytes); a run above it stops with its size. A script in Node with more memory at hand can raise it. */
 export const DRIVEN_LIMITS = { factorBytes: 2 * 2 ** 30 };
 
+/** Frees an array at once, where the engine can (`transfer`); else it goes with the next garbage collection. */
+const giveBack = (a: Float64Array | Int32Array): void => { (a.buffer as { transfer?: (n: number) => unknown }).transfer?.(0); };
 export interface CVec { re: Float64Array; im: Float64Array }
 export const cvec = (n: number): CVec => ({ re: new Float64Array(n), im: new Float64Array(n) });
 export const dotT = (a: CVec, b: CVec): Cx => {
@@ -193,7 +195,7 @@ export class DrivenSolver {
       }
     }
     void tetDofs;
-    if (last) this.slots = new Int32Array(0);
+    if (last) { giveBack(this.slots); this.slots = new Int32Array(0); }
   }
   private find(i: number, j: number): number {
     const { rowptr, colidx } = this.pat;
@@ -209,7 +211,7 @@ export class DrivenSolver {
     this.nPerturbed = r.nPerturbed; this.residual = 0;
   }
   /** After the last solve: matrix and factor make room for the fields. */
-  release(): void { this.fac = null!; this.two = null; this.re = this.im = new Float64Array(0); }
+  release(): void { giveBack(this.re); giveBack(this.im); this.fac = null!; this.two = null; this.re = this.im = new Float64Array(0); }
   solve(b: CVec): CVec {
     if (b.re.every((v) => v === 0) && b.im.every((v) => v === 0)) return cvec(b.re.length);
     if (this.two) return this.iterate(b, [], []);
