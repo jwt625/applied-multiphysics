@@ -8,6 +8,12 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Twenty-one more rebuilt models show how closely they agree with another solver, quantity by quantity, with the cause where it is known. For the line current in a medium with an index by angle the page says why the other calculation is no reference. The cantilever between two metal films has one quantity more, its quality factor.
 - Solids driven at given frequencies: a surface can be under tension (`tension`), as in a stretched film or a drum skin, alone or with air on both sides.
 - Solids driven at given frequencies: `stress` in the settings of the solid says which stress fields are kept; without them a sweep of 30 frequencies in 3D needs far less memory.
+- Better: when a material of the library lacks a value for the run, the message says why: no temperature, frequency or wavelength is given, the data do not reach that far, or the library does not hold the value.
+- Ports for sound in solids: the check of the power also counts voltages and forces, and a port between two bodies, on a face that another port has, or on air alone is refused with the reason. The power of the wave that comes in is given in W/m in 2D, like the results.
+- New model: a lithium niobate resonator on a thin link inside an empty silica shell under water, with its sharp resonance near 2.1 GHz.
+- New model: a lithium niobate disk between two metal layers, held by two tethers: the current from 4 to 4.35 GHz and the motion at its peaks.
+- New model: a lithium niobate block between two rows of four smaller blocks that keep its sound in: four tones between 1.7 and 2.4 GHz and how long they last.
+- Waves in 3D: models with a small part of high index, such as a silicon guide in glass, are solved in fewer steps; some that stopped without a result now reach one.
 
 ## 0.2.23 - 2026-12-28
 
@@ -47,16 +53,6 @@ Nineteen new models: transducers and guides for sound in lithium niobate and sil
 - Open flat side of a fluid beside a solid: `order: 2` returns less of a wave that arrives at a slant, 3 % of its amplitude instead of 17 % at 45 degrees.
 - Fixed: in the two models of a silicon carbide microdisk the metal wall below the disk now also covers the foot of the pedestal. No result changes.
 - Corrected: modes of a piezoelectric cell whose potential does not repeat, at a wavevector: the free constant of the potential was counted as a mode, so a list could be called incomplete although it was whole, and the search was repeated for nothing. The potential shown has a mean of zero.
-- Better: when a material of the library lacks a value for the run, the message says why: no temperature, frequency or wavelength is given, the data do not reach that far, or the library does not hold the value.
-- New model: a thin lithium niobate plate with metal strips under water: sound clings to it below 0.55 GHz and leaves as two slanted beams above.
-- New model: a silicon strip that lies on metal fingers over a lithium niobate ridge and hangs free between them, with its vibrations near 1.6 GHz.
-- New model: metal fingers over a lithium niobate ridge on sapphire: the waves that hold to the ridge near 4 GHz, and the voltage they put on the finger.
-- New model: a silicon guide held on one side through five blocks that keep its vibrations near 5 GHz in, with the quality factors.
-- Ports for sound in solids: the check of the power also counts voltages and forces, and a port between two bodies, on a face that another port has, or on air alone is refused with the reason. The power of the wave that comes in is given in W/m in 2D, like the results.
-- New model: a lithium niobate resonator on a thin link inside an empty silica shell under water, with its sharp resonance near 2.1 GHz.
-- New model: a lithium niobate disk between two metal layers, held by two tethers: the current from 4 to 4.35 GHz and the motion at its peaks.
-- New model: a lithium niobate block between two rows of four smaller blocks that keep its sound in: four tones between 1.7 and 2.4 GHz and how long they last.
-- Waves in 3D: models with a small part of high index, such as a silicon guide in glass, are solved in fewer steps; some that stopped without a result now reach one.
 
 ## 0.2.22 - 2026-12-28
 

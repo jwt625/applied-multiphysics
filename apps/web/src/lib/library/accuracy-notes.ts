@@ -42,8 +42,6 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
 	'line-current-index-by-angle': 'The other calculation does not resolve the waves in front of the source, so it is no reference; a second method of our own stands instead',
 	'resonator-in-shell-under-water': 'The comparison with another solver is not finished',
-	'ln-film-on-silicon-100ghz': 'The comparison with another solver is not finished',
-	'chirped-finger-transducer': 'The comparison with another solver is not finished',
 	'ln-disk-on-tethers': 'The comparison with another solver is not finished',
 	'ln-block-between-block-rows': 'The comparison with another solver is not finished',
 };
