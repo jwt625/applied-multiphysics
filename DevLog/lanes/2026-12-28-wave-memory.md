@@ -62,3 +62,4 @@ Branch `wave-memory`, started 2026-12-28 17:51 PST from the batch of release 0.2
 - Its accuracy level belonged to the old mesh and is taken out: comparison not finished.
 - Not done: eigen solver at 96 986 unknowns; complete suite, regression and interface smoke (joined batch).
 - Checked: `pnpm check`; web tests 522 of 523, the last one (list of records without `FRESH`) passes after an entry for the flat cells of the eigen solver; tests of the 3D waves and of the complex solves; browser smoke of the horn, the slot antenna and the star coupler passes, resident page memory 1658, 1485, 1518 MB.
+- 2026-12-29, 17:50 PST, joined with main (30d1e997): points beside the shown one are dropped only when two of them take more than 64 MB, so small models keep three. Horn, 9 frequencies on the development build: one point of 54 MB held, page memory at most 1709 MB, 274 s, same values. Complete suite, regression, 20 interface checks and the 34 models with 3D waves pass.
