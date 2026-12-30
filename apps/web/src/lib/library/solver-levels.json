@@ -876,23 +876,23 @@
 		]
 	},
 	"star-coupler-100ghz": {
-		"date": "2026-12-28",
-		"setup": "The absorbing ends of the guides differ",
+		"date": "2026-12-29",
+		"setup": "The damped ends of the guides and the input face differ: the other calculation sends weak waves of the metal box back there",
 		"metrics": [
 			{
 				"name": "Share of the power in the guide next to the middle",
 				"level": "off",
-				"cause": "Cause not known: most of the difference stays when our solver runs on the mesh of the other calculation"
+				"cause": "The input face and the damped ends of the other calculation send weak waves of the metal box back, which the model takes up. With both set as there, the same cells come much closer"
 			},
 			{
 				"name": "Share of the power in the second guide",
 				"level": "off",
-				"cause": "Cause not known: most of the difference stays when our solver runs on the mesh of the other calculation"
+				"cause": "The input face and the damped ends of the other calculation send weak waves of the metal box back, which the model takes up. With both set as there, the same cells come much closer"
 			},
 			{
 				"name": "Share of the power in the outer guide",
 				"level": "off",
-				"cause": "Cause not known: about half of the difference stays when our solver runs on the mesh of the other calculation"
+				"cause": "The input face and the damped ends of the other calculation send weak waves of the metal box back, which the model takes up. With both set as there, the same cells come much closer"
 			},
 			{
 				"name": "Effective index of the input guide",
@@ -902,7 +902,7 @@
 				"name": "Reflected power",
 				"level": "off",
 				"info": true,
-				"cause": "Cause not known"
+				"cause": "The input face and the damped ends of the other calculation send weak waves of the metal box back, which the model takes up. With both set as there, the same cells come much closer"
 			}
 		]
 	},
@@ -943,26 +943,48 @@
 		]
 	},
 	"bow-tie-antenna": {
-		"date": "2026-12-27",
+		"date": "2026-12-29",
 		"metrics": [
 			{
 				"name": "Reflected power",
 				"level": "off",
 				"of": "frequencies",
 				"points": {
-					"l2": 2,
-					"l1": 6,
-					"off": 3
+					"l2": 1,
+					"l1": 8,
+					"off": 2
 				},
-				"cause": "Cause not known"
+				"cause": "Cells and open space of the model: finer cells and more space each move the reflection by a similar amount; not shown together in one run"
 			},
 			{
 				"name": "Radiated power",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l1": 11
+				}
+			},
+			{
+				"name": "Largest gain, as power",
+				"level": "l1",
+				"of": "frequencies",
+				"points": {
+					"l2": 2,
+					"l1": 9
+				}
+			}
+		]
+	},
+	"curled-horn-on-board": {
+		"date": "2026-12-29",
+		"metrics": [
+			{
+				"name": "Reflected power",
 				"level": "off",
 				"of": "frequencies",
 				"points": {
-					"l1": 10,
-					"off": 1
+					"l1": 1,
+					"off": 8
 				},
 				"cause": "Cause not known"
 			},
@@ -971,12 +993,14 @@
 				"level": "off",
 				"of": "frequencies",
 				"points": {
-					"l2": 1,
-					"l1": 9,
+					"l1": 8,
 					"off": 1
 				},
 				"cause": "Cause not known"
 			}
+		],
+		"left_out": [
+			"Field on the board: not compared for the present mesh"
 		]
 	},
 	"ln-beam-light-and-motion": {

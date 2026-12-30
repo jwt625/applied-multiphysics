@@ -3,16 +3,22 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.2.25 - 2026-12-29
 
-- Six more rebuilt models show how closely they agree with another solver: the bent steel strip, the lithium niobate block between rows of blocks, the disk on two tethers, the resonator in a shell under water, the widening silicon guide and the fibre at a silicon taper.
+Two new models: a silicon guide that widens, and a thin glass fibre glued to a silicon taper. Six more models show how closely they agree with another solver, and the bow-tie and horn antennas have finer cells. Large driven 3D wave models need less memory.
+
 - New model: a silicon guide that widens from 500 to 600 nm, with the light that goes through as one wave, for five widths of the end.
 - New model: a thin glass fibre glued to a silicon taper, with the share of the light that arrives in the silicon, against the width of the tip.
+- The bow-tie antenna has finer cells at the strips, the sectors and beside the metal; the comparison with another solver improves: radiated power and largest gain within 10 % at every frequency, the reflection at nine of eleven.
+- Star coupler: the cause of the difference to the other calculation is known and stated, weak waves of the metal box that it sends back at the input. The horn with curled ridges is compared again on its finer cells.
+- Six more rebuilt models show how closely they agree with another solver: the bent steel strip, the lithium niobate block between rows of blocks, the disk on two tethers, the resonator in a shell under water, the widening silicon guide and the fibre at a silicon taper.
 - New: library values that depend on the frequency are read at the frequency of the study, and at each frequency of a wave study with several. For modes they are read at the search frequency, and a note says so. A value stated in the model still wins.
 - The horn with curled ridges has finer cells at its feed and two layers of cells in the board: the reflection at 4 GHz is -17.5 dB instead of -19.8 dB.
 - Driven 3D waves with the iterative solver need less memory, with the same results: the finer horn takes at most 1.7 GB of a page, also during its sweep; before, one frequency took 2.1 GB.
 - Sweeps of large 3D wave models keep one point in memory instead of three; another point is solved again when it is chosen.
 - Standing waves in 3D with the iterative solver: thin, flat cells no longer slow it down.
+- Fixed: the gain plot of the tapered slot antenna could show the result of its other study; it now says that its own is not solved.
+- Fixed: a table column of the tethered silicon guide was always empty; it is gone.
 
 ## 0.2.24 - 2026-12-29
 
