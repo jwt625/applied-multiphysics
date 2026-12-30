@@ -133,5 +133,7 @@ Grep after the change: no absolute `/_app`, `/play` or `fetch("/...")` URLs in `
 - Videos go through the script because assets answer a range request with the whole file (same page), and Safari needs ranges.
 - Card pictures load 300 px before they come into view instead of the browser's own distance, and carry the state of their model in the query, so a browser keeps them across releases. Measured locally: 101 requests for the first view at 1440 px instead of 247.
 - `deploy/check-local.sh`: 13 kinds of requests in Cloudflare's runtime (wrangler 4.152.0), all as expected.
-- [ ] Connect the Worker to Git in the dashboard (branch `release`), then check the live site and the request count of the next day.
+- [x] Connect the Worker to Git in the dashboard (branch `release`): done by the owner on 2026-12-29. Requests of that UTC day before: 127,890 of this Worker, above the limit of 100,000.
+- 2026-12-29 21:53 PST: the exact build command and the 13 kinds of requests pass locally on 0.2.25. This note is the commit that starts the first build on Cloudflare; the site itself stays at 0.2.25.
+- [ ] Check the live site after that build, and the request count of the next day.
 - [ ] After some days without trouble: take the Pages project away.
