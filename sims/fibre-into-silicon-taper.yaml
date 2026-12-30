@@ -1,20 +1,20 @@
 # A glass fibre of 7 um ends at a silicon strip that starts as a narrow tip and grows to full width over 5 um. A cone of glue holds both together; behind it the strip runs on in air. One half is solved.
 # The stack runs along the fibre. The outlines are drawn at the silicon end; round walls and the sides of the silicon are scaled layer by layer.
-# Mesh (own runs 2026-12-28, silicon of index 3.48): |S21| is 0.4653, 0.4666 and 0.4659 with 184 000, 240 000 and 443 000 unknowns; twice the length of fibre and guide at the ends gives 0.4664. This model: 231 000 unknowns, 0.4641.
-# 16 or 17 equal cells along the taper are near half a wave of the silicon long and act as a grating for light sent in from the silicon side: with a fibre of radius 5 um, 0.18 of its field comes back, 0.05 with unequal cells.
-# The light that goes from the fibre into the silicon hardly notices: |S21| changes by 0.002. This model has 20 cells.
-# Check: index of both waves against the 2D mode solver, 1.4862 on both sides for the fibre, 2.3549 against 2.3565 for the silicon guide (coarse cells).
+# Mesh (own runs 2026-12-28 and 2026-12-29): |S21| is 0.4641, 0.4648 and 0.4638 with cells of 0.15, 0.12 and 0.10 um in the silicon; 0.4659 with 443 000 unknowns and twice the length of fibre and guide at the ends 0.4664 (both with an index of 3.48).
+# Tips of 200 and 250 nm need the finer cells in the silicon: 0.411 and 0.346 with 0.15 um, 0.425 and 0.358 with 0.12 um, 0.426 and 0.360 with 26 instead of 20 cells along the taper. These runs have 1.2 um of silicon guide behind the taper; this model has 0.6 um, cells of 0.12 um and 20 along the taper, 217 000 unknowns: 0.463 (150 nm) and 0.360 (250 nm).
+# A fibre of radius 5 um with glue down to 2 um passes 0.45 to 0.47 of the field; with 0.15 um cells in the silicon that case is not resolved, 0.30 to 0.46 from mesh to mesh.
+# Check: index of both waves against the 2D mode solver, 1.4862 on both sides for the fibre, 2.3554 against 2.3565 for the silicon guide (coarse cells).
 schema: amp-spec/0
 id: fibre-into-silicon-taper
 title: Light from a thin fibre into a silicon taper
-description: "A glass fibre 7 um thick ends at a silicon strip that starts 150 nm wide and grows to 500 nm over 5 um; a cone of glue holds both. Of the light of 1.55 um in the fibre, about a fifth arrives in the silicon guide. Half leaves through the side of the glue, most of the rest goes on in the air beside the guide. A narrower tip takes up more light, a tip of 250 nm only half as much."
+description: "A glass fibre 7 um thick ends at a silicon strip that starts 150 nm wide and grows to 500 nm over 5 um; a cone of glue holds both. Of the light of 1.55 um in the fibre, about a fifth arrives in the silicon guide. Nearly half leaves through the side of the glue, most of the rest goes on in the air beside the guide. A tip of 100 nm changes little, a tip of 250 nm lets only 0.13 of the light through instead of 0.21."
 params:
   r_core: {value: 1.8, unit: um, description: "radius of the core of the fibre"}
   r_clad: {value: 3.5, unit: um, description: "radius of the fibre, and of the glue at the fibre"}
   r_end: {value: 1.75, unit: um, description: "radius of the glue at its thin end, and of the air behind it"}
   l_fib: {value: 0.6, unit: um, description: "length of fibre in the model"}
-  l_tap: {value: 5, unit: um, range: [3, 8], description: "length of the taper and of the cone of glue"}
-  l_out: {value: 1.2, unit: um, description: "length of silicon guide in air"}
+  l_tap: {value: 5, unit: um, range: [3, 5], description: "length of the taper and of the cone of glue"}
+  l_out: {value: 0.6, unit: um, description: "length of silicon guide in air"}
   w_tip: {value: 150, unit: nm, range: [80, 300], description: "width of the silicon at the fibre"}
   w_g: {value: 500, unit: nm, description: "width of the silicon guide"}
   t_si: {value: 220, unit: nm, description: "height of the silicon"}
@@ -59,7 +59,7 @@ geometry:
               - {of: si, scale: [1, 1], drawnScale: [w_tip/w_g, 1], walls: ['bnd:strip.right']}
               - {of: mid, scale: [1, 1], drawnScale: [r_clad/r_end, r_clad/r_end], walls: ['bnd:ring.edge']}
               - {of: out, scale: [1, 1], drawnScale: [r_clad/r_end, r_clad/r_end], walls: ['bnd:rim.edge']}
-          - {id: wg, thickness: l_out, sketch: [si, mid, out], nz: 4}
+          - {id: wg, thickness: l_out, sketch: [si, mid, out], nz: 2}
 materials:
   - {id: Core, label: "Core of the fibre", override: {eps_r: n_core^2, mu_r: 1}, select: ['dom:si.fib', 'dom:mid.fib']}
   - {id: Clad, label: "Cladding of the fibre", override: {eps_r: n_clad^2, mu_r: 1}, select: ['dom:out.fib']}
@@ -78,7 +78,7 @@ physics:
 mesh:
   size: {hmax: 0.25 um, grading: 0.5}
   refine:
-    - {select: ['dom:si'], h: 0.15 um}
+    - {select: ['dom:si'], h: 0.12 um}
     - {select: ['dom:mid'], h: 0.2 um}
 studies:
   - {id: one, type: frequency, label: "one shape", physics: [em], settings: {values: [c_0/lambda0]}}
