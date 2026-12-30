@@ -45,6 +45,7 @@ Nineteen new models: transducers and guides for sound in lithium niobate and sil
 - Open flat side of a fluid beside a solid: `order: 2` returns less of a wave that arrives at a slant, 3 % of its amplitude instead of 17 % at 45 degrees.
 - Fixed: in the two models of a silicon carbide microdisk the metal wall below the disk now also covers the foot of the pedestal. No result changes.
 - Corrected: modes of a piezoelectric cell whose potential does not repeat, at a wavevector: the free constant of the potential was counted as a mode, so a list could be called incomplete although it was whole, and the search was repeated for nothing. The potential shown has a mean of zero.
+- Better: when a material of the library lacks a value for the run, the message says why: no temperature, frequency or wavelength is given, the data do not reach that far, or the library does not hold the value.
 
 ## 0.2.22 - 2026-12-28
 

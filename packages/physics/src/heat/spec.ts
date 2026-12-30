@@ -2,6 +2,7 @@
 // Model entries of the heat physics beyond plain conduction (DevLog-074): settings, conditions, and their binding to the
 // optional fields of HeatProblem.
 
+import { because } from '../common/missing.ts';
 import * as z from 'zod';
 import { classifyString, dimMatches, dimMismatchMessage, expressionRefs, field, quantity, resolveField, resolveParams, units, vector, type Registration, type Spec } from '@amp/spec';
 import type { RunContext } from '@amp/spec/types';
@@ -195,7 +196,7 @@ export function heatExtras(ctx: HeatExtrasContext): { fields: Fields; props(tran
       const mat = matOf(d); if (!mat) continue;   // cellProps has reported it
       const rec = ctx.materials[mat.id] ?? {}, v = rec.k;
       if (typeof v !== 'number' && Object.keys(rec).some((q) => q.startsWith('k.'))) throw new Error(`material '${mat.id}' conducts differently along its special axis: state the direction of that axis in ${name(d)} with settings.conductivity: [{select: [${name(d)}], axis: [x, y, z]}]`);
-      if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`material '${mat.id}' has no value for 'k'`);
+      if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`material '${mat.id}' has no value for 'k'${because(ctx, mat.id, 'k')}`);
       at.set(d, v);
     }
     for (let c = 0; c < nc; c++) if (mask[c] && cell[c]! < 0) k[c] = at.get(m.cells.domain[c]!)!;
