@@ -44,3 +44,6 @@ DevLog/research/paper-pool/runs/**/check-solves/
 
 # Local screenshots
 apps/web/shots/
+
+# local runs of the Cloudflare tool
+.wrangler/

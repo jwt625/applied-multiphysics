@@ -44,7 +44,10 @@ export function portReason(spec: Spec, physicsId: string, study: string): string
   const own = bcsOf(spec, physicsId), port = own.find((b) => b.type === 'port'), other = own.find((b) => b.type === 'periodic' || b.type === 'damped-density');
   if (!port) return null;
   if (study !== 'frequency') return `the port '${port.id}' of a solid belongs to frequency studies, not to ${/^[aeiou]/.test(study) ? 'an' : 'a'} ${study} study`;
-  return other ? `the port '${port.id}' is not solved together with '${other.id}' (${other.type === 'periodic' ? 'periodic condition' : 'damped density'})` : null;
+  if (!other) return null;
+  return other.type === 'periodic'
+    ? `the port '${port.id}' and the periodic condition '${other.id}' cannot be used together: the waves of a port are those of a guide with free or held sides, not of one that repeats sideways. Remove one of them`
+    : `the port '${port.id}' and the damped density '${other.id}' cannot be used together: ports need a body without loss. End the guide with one of them`;
 }
 
 export interface SectionMode {
@@ -63,6 +66,8 @@ export interface Section {
   pat: Csr; K0: Float64Array; M: Float64Array; C: Float64Array; Ct: Float64Array; K2: Float64Array;
   /** largest wavenumber over frequency: that of the slowest bulk wave */
   slow: number;
+  /** in the plane of the port a space that carries only the potential ends beside it, and the port leaves it out */
+  fieldBeside: boolean;
 }
 
 /** Matrices of the end face `select`. */
@@ -70,6 +75,11 @@ export function sectionOf(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' 
   const m: Mesh = p.mesh, dim = m.dim, nComp = dim + 1, facets = facetsOn(m, select), kf = NPC[m.facets.type], kc = NPC[m.cells.type];
   if (!facets.length) throw new Error(`${who}: port '${id}' has no faces`);
   const active = Uint8Array.from(p.solid, (v, e) => (v || p.dielectric[e] ? 1 : 0)), owner = facetCells(m, active);
+  // the cells behind the port taken away, a face with another one behind it lies inside
+  const rest = active.slice(); for (const e of facets) if (owner[e]! >= 0) rest[owner[e]!] = 0;
+  const other = facetCells(m, rest);
+  if (facets.some((e) => other[e]! >= 0)) throw new Error(`${who}: port '${id}' lies between two bodies; a port ends the model, so nothing can follow behind it. Take the body behind the face out, or choose an outer end face`);
+  if (facets.every((e) => owner[e]! >= 0 && !p.solid[owner[e]!])) throw new Error(`${who}: port '${id}' covers no solid; choose the end face of the guide, and the end faces of the space around it beside that one`);
   const t = shapeTable(m.facets.type, defaultRule(m.facets.type, 2 * cellOrder(m))), rd = dim - 1, X = new Float64Array(kf * dim), nq = new Float64Array(dim);
   const read = (e: number): void => { for (let a = 0; a < kf; a++) for (let d = 0; d < dim; d++) X[dim * a + d] = m.nodes[dim * m.facets.conn[kf * e + a]! + d]!; };
   // one plane, one normal, all of it out of the body
@@ -84,7 +94,17 @@ export function sectionOf(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' 
     if (!normal) { normal = n; at = n.reduce((a, v, d) => a + v * X[d]!, 0); for (let d = 0; d < dim; d++) for (let v = d; v < m.nodes.length; v += dim) size = Math.max(size, Math.abs(m.nodes[v]!)); }
     for (let a = 0; a < kf; a++) if (n.reduce((r, v, d) => r + v * normal![d]!, 0) < 1 - 1e-9 || Math.abs(normal.reduce((r, v, d) => r + v * X[dim * a + d]!, 0) - at) > 1e-9 * size) throw new Error(`${who}: port '${id}' must be one flat end face of the body`);
   }
-  const N = normal!;
+  const N = normal!, on = new Set(facetNodes(m, facets)), mine = new Set(facets), nf = m.facets.boundary.length;
+  const near: number[] = [];
+  for (let e = 0; e < nf; e++) {
+    if (mine.has(e) || owner[e]! < 0 || p.solid[owner[e]!]) continue;
+    let touch = 0, flat = true;
+    for (let a = 0; a < kf; a++) { const v = m.facets.conn[kf * e + a]!; if (on.has(v)) touch++; if (Math.abs(N.reduce((r, x, d) => r + x * m.nodes[dim * v + d]!, 0) - at) > 1e-9 * size) flat = false; }
+    if (flat && touch >= dim - 1) near.push(e);   // a common edge in 3D, a common point in 2D
+  }
+  // an inner face in this plane has a cell on its other side too
+  let fieldBeside = false;
+  if (near.length) { const less = active.slice(); for (const e of near) less[owner[e]!] = 0; const back = facetCells(m, less); fieldBeside = near.some((e) => back[e]! < 0); }
   // unknowns of the face; held ones (V = 0, u = 0) stay held along the whole guide
   const index = new Map<number, number>(), dofs: number[] = [];
   for (const v of facetNodes(m, facets)) for (let c = 0; c < nComp; c++) {
@@ -148,7 +168,7 @@ export function sectionOf(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' 
       }
     }
   }
-  return { ...FRESH, id, normal: N, facets, cells: facets.map((e) => owner[e]!), dofs: Int32Array.from(dofs), pat, K0, M, C, Ct, K2, slow };
+  return { ...FRESH, id, normal: N, facets, cells: facets.map((e) => owner[e]!), dofs: Int32Array.from(dofs), pat, K0, M, C, Ct, K2, slow, fieldBeside };
 }
 
 const conj = (x: CVec): CVec => ({ re: x.re.slice(), im: x.im.map((v) => -v) });

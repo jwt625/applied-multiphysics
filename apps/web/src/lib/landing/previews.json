@@ -190,6 +190,21 @@
    "solveMs": 3616,
    "plot": "shape_1"
   },
+  "bent-tapered-steel-strip": {
+   "hash": "d0e904e535860e6fb09d286b194ec64705ab1c7a54a9f3851b5a4b13b6873a3e",
+   "materials": "",
+   "engine": "528c13fa2a37",
+   "date": "2026-12-29",
+   "files": {
+    "geom": "bent-tapered-steel-strip-geom.webp",
+    "mesh": "bent-tapered-steel-strip-mesh.webp",
+    "result": "bent-tapered-steel-strip-result.webp"
+   },
+   "status": "solved",
+   "cells": 8139,
+   "solveMs": 2498,
+   "plot": "tone_4"
+  },
   "bimetal-strip": {
    "hash": "45a072aa9f6bdb62f72e8caa1abe859f07b21274fe75be60a1f9f152fd9b2000",
    "materials": "",
@@ -947,6 +962,21 @@
    "solveMs": 7498,
    "plot": "field"
   },
+  "fibre-into-silicon-taper": {
+   "hash": "811f6bdb8e18195546b23d1991bda35a029a8927243eb0fa759d141c42c13efe",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "3208f34e04cf",
+   "date": "2026-12-29",
+   "files": {
+    "geom": "fibre-into-silicon-taper-geom.webp",
+    "mesh": "fibre-into-silicon-taper-mesh.webp",
+    "result": "fibre-into-silicon-taper-result.webp"
+   },
+   "status": "solved",
+   "cells": 33840,
+   "solveMs": 35345,
+   "plot": "side"
+  },
   "fibre-vibration-weight": {
    "hash": "1f18d7e97f6cd9ffbbee9e75ecd187ffcb822ce5991984fdab1a4910336b8951",
    "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
@@ -1053,6 +1083,21 @@
    "cells": 27117,
    "solveMs": 511,
    "plot": "T_map"
+  },
+  "folding-table-load": {
+   "hash": "ac9a62cc1148d38d319fe0dd932ecabd9d809250f561f7bc64291281b29bc931",
+   "materials": "",
+   "engine": "528c13fa2a37",
+   "date": "2026-12-29",
+   "files": {
+    "geom": "folding-table-load-geom.webp",
+    "mesh": "folding-table-load-mesh.webp",
+    "result": "folding-table-load-result.webp"
+   },
+   "status": "solved",
+   "cells": 22356,
+   "solveMs": 3100,
+   "plot": "sag"
   },
   "gaas-microdisk-om": {
    "hash": "fc26104d36f32e14009e1b24f21d940d8c8707a4fba71f6c403521091ddaebf2",
@@ -1540,6 +1585,21 @@
    "plot": "light_bands",
    "line": true
   },
+  "ln-block-between-block-rows": {
+   "hash": "75934fe322b6961f1e4dc83a5ea5bf1c52069cb4dd175bbaecd7ef55e5870a4e",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "3a6ec8916afd",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-block-between-block-rows-geom.webp",
+    "mesh": "ln-block-between-block-rows-mesh.webp",
+    "result": "ln-block-between-block-rows-result.webp"
+   },
+   "status": "solved",
+   "cells": 14772,
+   "solveMs": 8776,
+   "plot": "tone_1"
+  },
   "ln-block-two-strips": {
    "hash": "86e8f40d643394bf1297c8c56a15dd84da5c51113062524842b676f0c4137461",
    "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
@@ -1569,6 +1629,21 @@
    "cells": 5736,
    "solveMs": 7843,
    "plot": "twist_2"
+  },
+  "ln-disk-on-tethers": {
+   "hash": "fd39fb1f069f2a8b015e1aa306f5691e242730c18fa8c328b0155301599e1905",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "3a6ec8916afd",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-disk-on-tethers-geom.webp",
+    "mesh": "ln-disk-on-tethers-mesh.webp",
+    "result": "ln-disk-on-tethers-result.webp"
+   },
+   "status": "solved",
+   "cells": 7680,
+   "solveMs": 71488,
+   "plot": "motion"
   },
   "ln-fbar-2d": {
    "hash": "a649568186a86088cbc6a1fc5a13098c13b858e4086c537b2b4821d6f67cf68f",
@@ -1630,6 +1705,21 @@
    "solveMs": 3790,
    "plot": "shape_potential"
   },
+  "ln-line-beside-shield": {
+   "hash": "87958024c347608a4a9a5ff586140a12d41657680602ddf3265fd43ca9eff4cb",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-line-beside-shield-geom.webp",
+    "mesh": "ln-line-beside-shield-mesh.webp",
+    "result": "ln-line-beside-shield-result.webp"
+   },
+   "status": "solved",
+   "cells": 7452,
+   "solveMs": 16030,
+   "plot": "side"
+  },
   "ln-on-sapphire-mzm-4um": {
    "hash": "2e4042d9765959c0de2d30afe065d01fc7e88e5f353285571934905dbef57037",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
@@ -1674,6 +1764,21 @@
    "cells": 6720,
    "solveMs": 4859,
    "plot": "E_map"
+  },
+  "ln-ridge-on-sapphire-sound": {
+   "hash": "5529abd227cc63a6bee004bc618f9b8396584a366b2d922ebfba0b5b15c3c6c6",
+   "materials": "955ae5db5219f50b89f227fea276eff8b3c031b10f5f75a127beab89fc8d06a3",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-ridge-on-sapphire-sound-geom.webp",
+    "mesh": "ln-ridge-on-sapphire-sound-mesh.webp",
+    "result": "ln-ridge-on-sapphire-sound-result.webp"
+   },
+   "status": "solved",
+   "cells": 4260,
+   "solveMs": 4146,
+   "plot": "up"
   },
   "ln-ridges-across-gap": {
    "hash": "a23643bbb35599cb82e1826672f59cb57850c6836d9d27f6ab94d164be2a858e",
@@ -1721,10 +1826,10 @@
    "plot": "shape_7"
   },
   "ln-silicon-bender": {
-   "hash": "469218653659dc6945f2407cbff9f6195d04cc8c14186c8914988e3953ead3b4",
+   "hash": "f6765f012ce9af6dfd3b83f83914d81169a5a2f6e52dfec8aeef323da05ae7fa",
    "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
-   "engine": "70acd98fbb46",
-   "date": "2026-12-28",
+   "engine": "3208f34e04cf",
+   "date": "2026-12-29",
    "files": {
     "geom": "ln-silicon-bender-geom.webp",
     "mesh": "ln-silicon-bender-mesh.webp",
@@ -1732,7 +1837,7 @@
    },
    "status": "solved",
    "cells": 12705,
-   "solveMs": 3988,
+   "solveMs": 5293,
    "plot": "bend"
   },
   "ln-strip-backward-phase-matching": {
@@ -1794,6 +1899,21 @@
    "cells": 2244,
    "solveMs": 3465,
    "plot": "side"
+  },
+  "ln-transducer-cell-on-silicon": {
+   "hash": "462058ed54424f08031408fd83f14d167e5a06c170fd861ee21ae3a6a3021412",
+   "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
+   "engine": "70acd98fbb46",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-transducer-cell-on-silicon-geom.webp",
+    "mesh": "ln-transducer-cell-on-silicon-mesh.webp",
+    "result": "ln-transducer-cell-on-silicon-result.webp"
+   },
+   "status": "solved",
+   "cells": 3939,
+   "solveMs": 4013,
+   "plot": "wave"
   },
   "loop-beside-line": {
    "hash": "20ecadb42a4f1b2bbaed04eb9099da52e93682cdd37065268afbdb5e3fbd8e07",
@@ -2688,6 +2808,21 @@
    "solveMs": 722,
    "plot": "height_map"
   },
+  "resonator-in-shell-under-water": {
+   "hash": "e5189b01dc7f263a0b67a9e845cbe0c3d1a03b30e575223a823e99d5b53045a1",
+   "materials": "43ce2281f4b5dad234023cdea740039a9b177869d1d4a73fe8f5d4118e0af409",
+   "engine": "3a6ec8916afd",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "resonator-in-shell-under-water-geom.webp",
+    "mesh": "resonator-in-shell-under-water-mesh.webp",
+    "result": "resonator-in-shell-under-water-result.webp"
+   },
+   "status": "solved",
+   "cells": 13176,
+   "solveMs": 41593,
+   "plot": "motion"
+  },
   "ring-resonator-bus": {
    "hash": "c47df9fbe12b8244347a0c681325e2d1293a3d82f89941546bc1f80a1905fd18",
    "materials": "",
@@ -3190,6 +3325,21 @@
    "solveMs": 5638,
    "plot": "first"
   },
+  "silicon-guide-widening": {
+   "hash": "724677144ab15db70611a66dfd810ec7d0d63fd5e30bd5ee6a315a9993a867dd",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "3208f34e04cf",
+   "date": "2026-12-29",
+   "files": {
+    "geom": "silicon-guide-widening-geom.webp",
+    "mesh": "silicon-guide-widening-mesh.webp",
+    "result": "silicon-guide-widening-result.webp"
+   },
+   "status": "solved",
+   "cells": 23040,
+   "solveMs": 12673,
+   "plot": "top"
+  },
   "silicon-hot-strip": {
    "hash": "f0e1d4107f17fda56e566a3e155d39435b629e834bcc9e977937f2f5c246d7b5",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
@@ -3633,6 +3783,21 @@
    "cells": 609,
    "solveMs": 212,
    "plot": "u_stat"
+  },
+  "stretched-film-ring-in-tube": {
+   "hash": "41b5050d9e10cc1479c5bb513efed7998797c08a2dda52cbf4419e829d38d92d",
+   "materials": "",
+   "engine": "528c13fa2a37",
+   "date": "2026-12-29",
+   "files": {
+    "geom": "stretched-film-ring-in-tube-geom.webp",
+    "mesh": "stretched-film-ring-in-tube-mesh.webp",
+    "result": "stretched-film-ring-in-tube-result.webp"
+   },
+   "status": "solved",
+   "cells": 24378,
+   "solveMs": 4049,
+   "plot": "motion"
   },
   "strip-transducer-under-water": {
    "hash": "a551247db68ef379f4a78634d8de0997a0f9c9b50b3c81057585639eb887566d",
@@ -4173,51 +4338,6 @@
    "status": "solved",
    "cells": 180,
    "solveMs": 135
-  },
-  "ln-line-beside-shield": {
-   "hash": "87958024c347608a4a9a5ff586140a12d41657680602ddf3265fd43ca9eff4cb",
-   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
-   "engine": "70acd98fbb46",
-   "date": "2026-12-28",
-   "files": {
-    "geom": "ln-line-beside-shield-geom.webp",
-    "mesh": "ln-line-beside-shield-mesh.webp",
-    "result": "ln-line-beside-shield-result.webp"
-   },
-   "status": "solved",
-   "cells": 7452,
-   "solveMs": 16030,
-   "plot": "side"
-  },
-  "ln-ridge-on-sapphire-sound": {
-   "hash": "5529abd227cc63a6bee004bc618f9b8396584a366b2d922ebfba0b5b15c3c6c6",
-   "materials": "955ae5db5219f50b89f227fea276eff8b3c031b10f5f75a127beab89fc8d06a3",
-   "engine": "70acd98fbb46",
-   "date": "2026-12-28",
-   "files": {
-    "geom": "ln-ridge-on-sapphire-sound-geom.webp",
-    "mesh": "ln-ridge-on-sapphire-sound-mesh.webp",
-    "result": "ln-ridge-on-sapphire-sound-result.webp"
-   },
-   "status": "solved",
-   "cells": 4260,
-   "solveMs": 4146,
-   "plot": "up"
-  },
-  "ln-transducer-cell-on-silicon": {
-   "hash": "462058ed54424f08031408fd83f14d167e5a06c170fd861ee21ae3a6a3021412",
-   "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
-   "engine": "70acd98fbb46",
-   "date": "2026-12-28",
-   "files": {
-    "geom": "ln-transducer-cell-on-silicon-geom.webp",
-    "mesh": "ln-transducer-cell-on-silicon-mesh.webp",
-    "result": "ln-transducer-cell-on-silicon-result.webp"
-   },
-   "status": "solved",
-   "cells": 3939,
-   "solveMs": 4013,
-   "plot": "wave"
   }
  }
 }
