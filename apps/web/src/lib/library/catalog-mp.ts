@@ -39,6 +39,12 @@ export const CATALOG_MP: CatalogEntry[] = [
 	{ id: 'chirped-finger-transducer', title: 'Transducer whose fingers grow wider apart', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'electrical power taken in equals the power of the damped end; two meshes; no evaluation case' },
 		tags: ['lithium niobate', 'transducer', 'fingers', 'piezoelectric', 'wide band', 'admittance', 'GHz', 'author model inputs'] },
+	{ id: 'ln-disk-on-tethers', title: 'Lithium niobate disk on two tethers', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'formula of an endless plate with metal on both sides for the thickness motion; mesh and layer studies; no evaluation case' },
+		tags: ['lithium niobate', 'disk', 'tether', 'piezoelectric', 'resonator', 'admittance', 'GHz', 'author model inputs'] },
+	{ id: 'ln-block-between-block-rows', title: 'Lithium niobate block held by two rows of smaller blocks', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'meshes with one to three layers; loss falls by a steady factor with each block; damping doubled; no evaluation case' },
+		tags: ['lithium niobate', 'block', 'shield', 'piezoelectric', 'band gap', 'quality factor', 'GHz', 'author model inputs'] },
 	// thermal stress
 	{ id: 'stretched-film-ring-in-tube', title: 'Stretched film with a steel ring across an air tube', category: 'multiphysics', physics: ['elastic', 'acoustics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'acoustic-structure', from: 'elastic', to: 'acoustics' }],
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'transmission loss from 100 to 800 Hz; transmitted and reflected power add up to 1 within 5e-5; two meshes; no evaluation case' },
@@ -157,4 +163,8 @@ export const CATALOG_MP: CatalogEntry[] = [
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'plate in water at an oblique wavevector against its closed form in the engine tests; power into the water equals power of the strips; two meshes; two water depths; no evaluation case' },
 		couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }, { type: 'acoustic-structure', from: 'elastic', to: 'acoustics' }],
 		tags: ['lithium niobate', 'water', 'ultrasound', 'phased array', 'evanescent wave', 'admittance', 'GHz', 'author model inputs'] },
+	{ id: 'resonator-in-shell-under-water', title: 'Resonator in an empty shell under water', category: 'multiphysics', physics: ['elastic', 'electrostatics', 'acoustics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'power into the water equals power of the strips; two meshes; the same device with round sides on free tetrahedra, seven meshes; no evaluation case' },
+		couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }, { type: 'acoustic-structure', from: 'elastic', to: 'acoustics' }],
+		tags: ['lithium niobate', 'silica', 'water', 'resonator', 'package', 'quality factor', 'admittance', 'GHz', 'author model inputs'] },
 ];

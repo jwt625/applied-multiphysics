@@ -1570,6 +1570,21 @@
    "plot": "light_bands",
    "line": true
   },
+  "ln-block-between-block-rows": {
+   "hash": "75934fe322b6961f1e4dc83a5ea5bf1c52069cb4dd175bbaecd7ef55e5870a4e",
+   "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",
+   "engine": "3a6ec8916afd",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-block-between-block-rows-geom.webp",
+    "mesh": "ln-block-between-block-rows-mesh.webp",
+    "result": "ln-block-between-block-rows-result.webp"
+   },
+   "status": "solved",
+   "cells": 14772,
+   "solveMs": 8776,
+   "plot": "tone_1"
+  },
   "ln-block-two-strips": {
    "hash": "86e8f40d643394bf1297c8c56a15dd84da5c51113062524842b676f0c4137461",
    "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
@@ -1599,6 +1614,21 @@
    "cells": 5736,
    "solveMs": 7843,
    "plot": "twist_2"
+  },
+  "ln-disk-on-tethers": {
+   "hash": "fd39fb1f069f2a8b015e1aa306f5691e242730c18fa8c328b0155301599e1905",
+   "materials": "3c8ee4f4791a38c91f6386f0d914acec6cf90e98b6a9e3727e0cb2ce0f922845",
+   "engine": "3a6ec8916afd",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "ln-disk-on-tethers-geom.webp",
+    "mesh": "ln-disk-on-tethers-mesh.webp",
+    "result": "ln-disk-on-tethers-result.webp"
+   },
+   "status": "solved",
+   "cells": 7680,
+   "solveMs": 71488,
+   "plot": "motion"
   },
   "ln-fbar-2d": {
    "hash": "a649568186a86088cbc6a1fc5a13098c13b858e4086c537b2b4821d6f67cf68f",
@@ -2762,6 +2792,21 @@
    "cells": 6501,
    "solveMs": 722,
    "plot": "height_map"
+  },
+  "resonator-in-shell-under-water": {
+   "hash": "e5189b01dc7f263a0b67a9e845cbe0c3d1a03b30e575223a823e99d5b53045a1",
+   "materials": "43ce2281f4b5dad234023cdea740039a9b177869d1d4a73fe8f5d4118e0af409",
+   "engine": "3a6ec8916afd",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "resonator-in-shell-under-water-geom.webp",
+    "mesh": "resonator-in-shell-under-water-mesh.webp",
+    "result": "resonator-in-shell-under-water-result.webp"
+   },
+   "status": "solved",
+   "cells": 13176,
+   "solveMs": 41593,
+   "plot": "motion"
   },
   "ring-resonator-bus": {
    "hash": "c47df9fbe12b8244347a0c681325e2d1293a3d82f89941546bc1f80a1905fd18",

@@ -26,6 +26,7 @@
 //   and H_t use the transformed eps' and nu weights (physical outside the PML for the metric bend); E_z is reported in
 //   bend coordinates (h E_z, metric model); TE fraction, effective area and all values in PML cells are computational-coordinate values.
 
+import { because, materialAt } from '../common/missing.ts';
 import { FRESH } from '@amp/spec/fresh';
 import type { FieldData, Mesh, PhysicsModule, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
 import { resolveParams, resolveQuantity } from '@amp/spec';
@@ -364,7 +365,7 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
   const nc = nCells(mesh);
   const cellMask = new Uint8Array(nc);
   for (let c = 0; c < nc; c++) cellMask[c] = active.has(mesh.cells.domain[c]!) ? 1 : 0;
-  for (const d of active) if (eps[d] === undefined) throw new Error(`em-modes: domain ${mesh.entities.domains[d]!.id} has no n / eps_r in RunContext.materials`);
+  for (const d of active) if (eps[d] === undefined) throw new Error(`em-modes: domain ${mesh.entities.domains[d]!.id} has neither a refractive index n nor eps_r${because(ctx, materialAt(spec, mesh, d), 'n', 'eps_r')}`);
   // DevLog-043 options (all off unless set): loss, dispersion, pml, bend
   const set = (ph.settings ?? {}) as AnyRec;
   const notes: string[] = [...epsNotes];

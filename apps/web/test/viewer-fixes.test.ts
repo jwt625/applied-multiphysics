@@ -54,6 +54,8 @@ test('every library plot of a deformed solid is bent, or says here why it is fla
 		'strip-transducer-under-water beams': 'pressure in the water around the plate; the motion is the plot moves beside it',
 		'strip-transducer-under-water clings': 'pressure in the water around the plate; the motion is the plot moves beside it',
 		'stretched-film-ring-in-tube pressure': 'pressure in the air of the tube; the motion is the plot motion beside it',
+		'resonator-in-shell-under-water sound': 'pressure in the water around the shell; the motion is the plot motion beside it',
+		'resonator-in-shell-under-water potential': 'electric potential at rest; the motion is the plot motion beside it',
 		'ln-plate-in-water p_total': 'pressure in the water around the plate; the motion is the plot motion beside it',
 		'ln-plate-in-water p_scattered': 'pressure in the water around the plate; the motion is the plot motion beside it',
 		'ln-plate-in-water potential': 'electric potential at rest; the motion is the plot motion beside it',

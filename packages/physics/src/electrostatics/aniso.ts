@@ -11,6 +11,7 @@
 // is this physics (e.g. the electro-optic coupling), merged by modes/coupled.ts mergeCrystals (one orientation per
 // material; conflicting definitions are an error).
 
+import { because } from '../common/missing.ts';
 import type { Mesh, RunContext, Spec } from '@amp/spec/types';
 import { resolveQuantity, resolveParams } from '@amp/spec';
 import { elementSlots } from '@amp/core/la/sparse';
@@ -138,7 +139,7 @@ export function cellPermittivity(ctx: RunContext): CellPermittivity | undefined 
       const id = mats[k]!.id, rec = ctx.materials[id];
       if (!rec) throw new Error(`material '${id}' not resolved in ctx.materials`);
       const v = rec.eps_r;
-      if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`material '${id}' has no value for 'eps_r'`);
+      if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`material '${id}' has no value for 'eps_r'${because(ctx, id, 'eps_r')}`);
       epsR[c] = v;
       tensor.set(solid ? [v, 0, 0, v, 0, v] : [v, 0, v], nt * c);
     }
