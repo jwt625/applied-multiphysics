@@ -72,6 +72,16 @@ test('a table over a sweep: one solved point is no curve, the plot asks for the 
 	assert.deepEqual([d.series, d.errors], [[], [{ id: 'g', message: notSolvedText('s') }]]);
 });
 
+test('a far field and the spacings of modes are those of their own study', async () => {
+	const farField = { theta: [0, 1], phi: [0, 1], realizedGain: [1, 2, 3, 4] };
+	const run = (study: string) => ({ solution: { steps: { kind: 'freq', name: 'frequency', unit: 'Hz', values: [1, 2] }, fields: [], scalars: {}, wave3d: { perFrequency: [{ farField }, { farField }] } }, mesh: { dim: 3 }, studies: [study] }) as unknown as Parameters<typeof plot1dData>[3];
+	const draw = (item: object, study: string) => { const m = { ...MODEL, results: { ...MODEL.results, plots: [{ id: 'g', type: 'plot1d', data: 'da', items: [item] }] } }; return plot1dData({} as Parameters<typeof plot1dData>[0], m, plotGroup(m, 'g')!, run(study)); };
+	const gain = { id: 'i', type: 'farfield', quantity: 'realizedGain' }, own = await draw(gain, 'a'), other = await draw(gain, 'b');
+	assert.deepEqual(own.errors, []); assert.ok(own.pattern);
+	assert.equal(other.pattern, undefined); assert.deepEqual(other.errors, [{ id: 'i', message: notSolvedText('a') }]);
+	assert.deepEqual((await draw({ id: 'i', type: 'spacings' }, 'b')).errors, [{ id: 'i', message: notSolvedText('a') }]);
+});
+
 test('quick view: opens on a plot of the solved study, else on the quantity of another one without its step', () => {
 	const items = [{ group: 'one', expr: 'p.T', step: 5 }, { group: 'late', expr: 'q.T', step: 2 }], data = { ...MODEL, results: { ...MODEL.results, plots: [...MODEL.results.plots, { id: 'late', type: 'plot2d', data: 'db', items: [] }] } };
 	assert.deepEqual(openingItem(data, items, 'a'), items[0]); assert.deepEqual(openingItem(data, items, 'b'), items[1]);
