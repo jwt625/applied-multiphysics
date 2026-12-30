@@ -28,8 +28,8 @@ const OPEN_CAUSE: Readonly<Record<string, string>> = {
 /** What stands beside the accuracy of a model, on the card and above the table. */
 export const besideAccuracy = (sim: string): string[] => [SETUP[sim], OPEN_CAUSE[sim]].filter((x) => x !== undefined);
 
-/** Rebuilt models that cannot be compared: the other calculation left no usable result. */
-export const NOT_COMPARABLE: ReadonlySet<string> = new Set(['ln-strips-end-electrodes']);
+/** Rebuilt models that cannot be compared: the other calculation left no usable result, or does not resolve its waves. */
+export const NOT_COMPARABLE: ReadonlySet<string> = new Set(['ln-strips-end-electrodes', 'line-current-index-by-angle']);
 
 /** Why a model has no accuracy. */
 export const UNGRADED: Readonly<Record<string, string>> = {
@@ -40,24 +40,5 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'package-moisture-warpage': 'Example dimensions: no published value and no formula for this package',
 	'car-radar-echo': 'Own shape, not rebuilt from an earlier calculation: no other solver, no published value and no formula for this truck',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
-	'fan-probe-guide-to-chip-line': 'The comparison with another solver is not finished',
-	'silicon-coated-glass-rod': 'The comparison with another solver is not finished',
-	'ln-ridges-across-gap': 'The comparison with another solver is not finished',
-	'two-wired-ln-blocks': 'The comparison with another solver is not finished',
-	'transducer-into-silicon-plate': 'The comparison with another solver is not finished',
-	'light-behind-black-strip': 'The comparison with another solver is not finished',
-	'line-current-index-by-angle': 'The comparison with another solver is not finished',
-	'sound-source-in-graded-air': 'The comparison with another solver is not finished',
-	'ln-line-beside-shield': 'The comparison with another solver is not finished',
-	'ln-transducer-cell-on-silicon': 'The comparison with another solver is not finished',
-	'ln-ridge-on-sapphire-sound': 'The comparison with another solver is not finished',
-	'rubber-letters-in-glass': 'The comparison with another solver is not finished',
-	'complex-potential-levels': 'The comparison with another solver is not finished',
-	'ln-film-on-silicon-100ghz': 'The comparison with another solver is not finished',
-	'chirped-finger-transducer': 'The comparison with another solver is not finished',
-	'ln-to-silicon-sound-guide': 'The comparison with another solver is not finished',
-	'silicon-guide-vibration-shield': 'The comparison with another solver is not finished',
-	'metal-comb-on-ln-ridge': 'The comparison with another solver is not finished',
-	'silicon-strip-on-metal-comb': 'The comparison with another solver is not finished',
-	'strip-transducer-under-water': 'The comparison with another solver is not finished',
+	'line-current-index-by-angle': 'The other calculation does not resolve the waves in front of the source, so it is no reference; a second method of our own stands instead',
 };
