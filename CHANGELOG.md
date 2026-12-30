@@ -3,18 +3,20 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.3.0 - 2026-12-29
+
+New physics: rubber at large deformation, pressed against rigid walls with friction, with a first model of a ring in a groove. The plots of a model can step through its modes, frequencies and times. Silicon in six models has the stiffness of the crystal.
 
 - New physics: rubber at large deformation in 2D cross-sections (plane strain), pressed against rigid walls, with friction. Law of Mooney and Rivlin, nearly incompressible.
-- A stationary study can follow a path: a parameter takes its values one after the other, and every step starts from the one before.
 - New model: a rubber ring pressed into a groove by a lid, with the stress in the ring, the pressure on its surface and the force against the travel of the lid.
-- Silicon follows "What is the Young's Modulus of Silicon?" (Hopcroft, Nix and Kenny 2010): six models now use the stiffness of the crystal, which depends on the direction, instead of an average, and say how the crystal lies: the silicon plate, the channel, the guide on its vibration shield, both beams with holes and the die in the moulded package. Vibration frequencies move by up to 13 %. The materials page has the values of the paper for the usual directions and for polysilicon.
-- Fixed: three models of lithium niobate with silicon said that the silicon has one stiffness for all directions; they use that of the crystal. Their results are the same.
-- Three more rebuilt models show how closely they agree with another solver: the folding table, the stretched film with a ring in a tube, whose largest difference has a known cause, and the lithium niobate beam with a cavity. The five models of silicon with the stiffness of the crystal show it again, compared with the stiffness of the other calculation.
+- A stationary study can follow a path: a parameter takes its values one after the other, and every step starts from the one before.
 - New: the list of modes, frequencies or times above a plot also works for the saved plots of a model, in 2D, 3D and for curves along a line. Arrows beside it, or the keys [ and ], go to the previous and the next one. This changes only what is shown; "Go back" returns to the saved one, "Save in plot" keeps the new one.
 - New: the settings of plots, datasets and evaluations call this choice Mode, Frequency or Time and list the numbers from 1 with their values, instead of "steps" counted from 0. The model file is unchanged.
 - New: a click on the field, the component or the colours of a saved plot opens the setting that holds them, and marks it.
+- Silicon follows "What is the Young's Modulus of Silicon?" (Hopcroft, Nix and Kenny 2010): six models now use the stiffness of the crystal, which depends on the direction, instead of an average, and say how the crystal lies: the silicon plate, the channel, the guide on its vibration shield, both beams with holes and the die in the moulded package. Vibration frequencies move by up to 13 %. The materials page has the values of the paper for the usual directions and for polysilicon.
+- Three more rebuilt models show how closely they agree with another solver: the folding table, the stretched film with a ring in a tube, whose largest difference has a known cause, and the lithium niobate beam with a cavity. The five models of silicon with the stiffness of the crystal show it again, compared with the stiffness of the other calculation.
 - The table of modes counts from 1, like the lists.
+- Fixed: three models of lithium niobate with silicon said that the silicon has one stiffness for all directions; they use that of the crystal. Their results are the same.
 
 ## 0.2.25 - 2026-12-29
 
