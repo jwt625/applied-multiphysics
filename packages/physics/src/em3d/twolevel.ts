@@ -43,6 +43,8 @@ export function multiply(p: Csr, re: Float64Array, im: Float64Array, xr: Float64
 
 export class TwoLevel {
   readonly sym: ReturnType<typeof analyze>;
+  /** answer of the order-1 block, kept: new ones in every step fill the page until garbage is collected */
+  private out: { re: Float64Array; im: Float64Array } | null = null;
   private o: TwoLevelInput; private fac: ReturnType<typeof makeFactor> | null = null;
   private gt: Rows; private apat: Csr; private are: Float64Array; private aim: Float64Array; private fdiag: Int32Array; private adiag: Int32Array;
   private re!: Float64Array; private im!: Float64Array; private w: Float64Array[];
@@ -113,7 +115,7 @@ export class TwoLevel {
     this.gradients(br, bi, zr, zi, 1);
     this.residual(br, bi, zr, zi);
     coarse.forEach((v, i) => { cr![i] = rr![v]!; ci![i] = ri![v]!; });
-    const e = this.fac!.solve(cr!, ci!) as { re: Float64Array; im: Float64Array };
+    const e = this.fac!.solve(cr!, ci!, (this.out ??= { re: new Float64Array(coarse.length), im: new Float64Array(coarse.length) })) as { re: Float64Array; im: Float64Array };
     coarse.forEach((v, i) => { zr[v]! += e.re[i]!; zi[v]! += e.im[i]!; });
     this.gradients(br, bi, zr, zi, -1);
     sweep(pat, this.re, this.im, this.fdiag, br, bi, zr, zi, -1);

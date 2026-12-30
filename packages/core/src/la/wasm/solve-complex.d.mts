@@ -26,4 +26,4 @@ export interface ComplexSolveState {
 }
 export function allocComplexFactorStorage(nnzL: number, n: number, siLen: number, single?: boolean): { Lr: Float64Array | Float32Array; Li: Float64Array | Float32Array; ws: ComplexSolveState | null };
 export function useWasmComplexSolve(ws: ComplexSolveState | null | undefined): boolean;
-export function complexLdltSolveWasm(ws: ComplexSolveState, sym: SymbolicAnalysis, Dr: Float64Array, Di: Float64Array, br: ArrayLike<number>, bi: ArrayLike<number>): { re: Float64Array; im: Float64Array };
+export function complexLdltSolveWasm(ws: ComplexSolveState, sym: SymbolicAnalysis, Dr: Float64Array, Di: Float64Array, br: ArrayLike<number>, bi: ArrayLike<number>, out?: { re: Float64Array; im: Float64Array } | null): { re: Float64Array; im: Float64Array };

@@ -213,7 +213,7 @@ function complexMemory(nnzL, n, siLen, single) {
 export const useWasmComplexSolve = (ws) => !!ws && DEFAULT_COMPLEX_SOLVE === 'wasm';
 
 /** ComplexSupernodalLDLT.solve through the kernels; same contract: (br, bi) in the original ordering -> {re, im}. */
-export function complexLdltSolveWasm(ws, sym, Dr, Di, br, bi) {
+export function complexLdltSolveWasm(ws, sym, Dr, Di, br, bi, out = null) {
   const { n, perm, nsuper, superStart, Sp, Si, Lxp } = sym;
   if (!ws.siReady) {
     ws.I.set(Si, ws.siOff);
@@ -240,7 +240,7 @@ export function complexLdltSolveWasm(ws, sym, Dr, Di, br, bi) {
     const f = superStart[s];
     ex.cbwd(Lxp[s] * eB, liB + Lxp[s] * eB, yB, siB + Sp[s] * 4, Sp[s + 1] - Sp[s], superStart[s + 1] - f, f);
   }
-  const re = new Float64Array(n), im = new Float64Array(n);
+  const { re, im } = out ?? { re: new Float64Array(n), im: new Float64Array(n) };
   for (let i = 0; i < n; i++) {
     re[perm[i]] = H[yOff + 2 * i];
     im[perm[i]] = H[yOff + 2 * i + 1];

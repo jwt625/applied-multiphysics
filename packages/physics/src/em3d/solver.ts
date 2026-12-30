@@ -60,7 +60,7 @@ export class DrivenSolver {
   readonly fixed: Uint8Array; readonly fixedNode: Uint8Array; readonly fixedEdge: Uint8Array;
   readonly pat: Csr; readonly inv: Int32Array; readonly map: Int32Array;
   readonly sym!: ReturnType<typeof analyze>;
-  readonly re: Float64Array; readonly im: Float64Array;
+  re: Float64Array; im: Float64Array;
   /** entry of the free pattern per element and pair of its functions, -1: held at zero */
   private slots: Int32Array;
   private fac!: ReturnType<typeof makeFactor>;
@@ -174,7 +174,7 @@ export class DrivenSolver {
     return { T, dofs: this.space.faceDofs(this.faces.vertices(f)) };
   }
 
-  assemble(k0: number, md: CellMedia, sheets: readonly Sheet[], layer: Layer | null): void {
+  assemble(k0: number, md: CellMedia, sheets: readonly Sheet[], layer: Layer | null, /** no other matrix follows: the places of the elements are given back */ last = false): void {
     const { ndt, tetDofs } = this.space, n2 = ndt * ndt, B = [0, 1, 2, 3].map(() => new Float64Array(n2)), work = {};
     const { re, im, slots, hm, mask } = this, k2 = k0 * k0;
     re.fill(0); im.fill(0);
@@ -193,6 +193,7 @@ export class DrivenSolver {
       }
     }
     void tetDofs;
+    if (last) this.slots = new Int32Array(0);
   }
   private find(i: number, j: number): number {
     const { rowptr, colidx } = this.pat;
@@ -207,6 +208,8 @@ export class DrivenSolver {
     if (!r.ok) throw new Error('emw: the factorisation failed (a resonance at exactly this frequency, or cells of zero volume); change the frequency slightly');
     this.nPerturbed = r.nPerturbed; this.residual = 0;
   }
+  /** After the last solve: matrix and factor make room for the fields. */
+  release(): void { this.fac = null!; this.two = null; this.re = this.im = new Float64Array(0); }
   solve(b: CVec): CVec {
     if (b.re.every((v) => v === 0) && b.im.every((v) => v === 0)) return cvec(b.re.length);
     if (this.two) return this.iterate(b, [], []);

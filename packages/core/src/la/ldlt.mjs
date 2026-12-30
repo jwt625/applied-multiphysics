@@ -794,9 +794,9 @@ export class ComplexSupernodalLDLT {
     return { ok: true, nPerturbed: nPert, ms: performance.now() - t0 };
   }
 
-  /** Solve A x = b for complex b = (br, bi); returns {re, im}. */
-  solve(br, bi) {
-    if (useWasmComplexSolve(this._cws)) return complexLdltSolveWasm(this._cws, this.sym, this.Dr, this.Di, br, bi);
+  /** Solve A x = b for complex b = (br, bi); returns {re, im}, in `out` when it is given. */
+  solve(br, bi, out = null) {
+    if (useWasmComplexSolve(this._cws)) return complexLdltSolveWasm(this._cws, this.sym, this.Dr, this.Di, br, bi, out);
     const { n, perm, nsuper, superStart, Sp, Si, Lxp } = this.sym;
     const { Lr, Li, Dr, Di } = this;
     const yr = new Float64Array(n), yi = new Float64Array(n);
@@ -835,7 +835,7 @@ export class ComplexSupernodalLDLT {
         yi[f + c] = b;
       }
     }
-    const re = new Float64Array(n), im = new Float64Array(n);
+    const { re, im } = out ?? { re: new Float64Array(n), im: new Float64Array(n) };
     for (let i = 0; i < n; i++) {
       re[perm[i]] = yr[i];
       im[perm[i]] = yi[i];

@@ -73,6 +73,6 @@ export class ComplexSupernodalLDLT {
   sym: SymbolicAnalysis;
   nPerturbed: number;
   factor(re: Float64Array, im: Float64Array, options?: PivotOptions): LdltFactorResult;
-  solve(br: Float64Array, bi: Float64Array): ComplexVector;
+  solve(br: Float64Array, bi: Float64Array, out?: ComplexVector | null): ComplexVector;
   solveRefined(pat: CsrPattern, re: Float64Array, im: Float64Array, br: Float64Array, bi: Float64Array, options?: RefineOptions): ComplexVector & { relResidual: number; steps: number };
 }
