@@ -36,7 +36,7 @@ test('round bar between flat plates: force, width, pressure and approach follow 
 
 test('path of a study: steps with their unit, fields per step, walls drawn where they are', async () => {
   const s = await run(bar(['0.002 mm', '0.1 mm'], { friction: 0.3, h: '1 mm', hc: '0.3 mm' }));
-  assert.deepEqual([s.steps.kind, s.steps.unit, [...s.steps.values]], ['param', 'mm', [0.002, 0.1]]);
+  assert.deepEqual([s.steps.kind, s.steps.name, s.steps.unit, [...s.steps.values]], ['param', 'travel', 'mm', [0.002, 0.1]]);
   assert.equal(s.fields.filter((f: Any) => f.name === 'u').length, 2);
   assert.ok(s.scalars.Fy_press_1.value > s.scalars.Fy_press_0.value);
   const u = s.fields.find((f: Any) => f.name === 'u' && f.step === 1).data, X = s.mesh.nodes, top = [...Array(X.length / 2).keys()].filter((v) => X[2 * v + 1] > 5.19e-3);

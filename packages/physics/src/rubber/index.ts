@@ -40,7 +40,7 @@ export function pathReasons(spec: Spec, study: Pick<StudyNode, 'id' | 'settings'
   return at.length ? [`study '${study.id}': '${p.param}' changes ${at.join(' and ')}. The path of a study moves walls and supports of one body; use a parametric study for the rest`] : [];
 }
 
-interface Built { problem: RubberProblem; bodies: Array<Set<number>>; steps: { values: number[]; unit: string } | null; ids: string[] }
+interface Built { problem: RubberProblem; bodies: Array<Set<number>>; steps: { values: number[]; unit: string; name: string } | null; ids: string[] }
 
 export function rubberFromContext(ctx: RunContext): Built {
   const spec = ctx.spec, id = ctx.physicsId, m = ctx.mesh, { mask, values } = cellProps(ctx, ['C10', 'C01', 'bulk_modulus']);
@@ -75,7 +75,7 @@ export function rubberFromContext(ctx: RunContext): Built {
     if (no.length) throw new Error(`hyperelastic: ${no.join('; ')}`);
     const unit = unitOf(path.values[0]), scale = parseUnit(unit).factor, scope = specScope(spec);
     const si = path.values.map((v) => { const r = resolveQuantity(v, scope); if (r.na) throw new Error(`hyperelastic: a value of the path of study '${ctx.study.id}' is N/A`); return r.si; });
-    steps = { unit, values: si.map((v) => Number((v / scale).toPrecision(14))) };
+    steps = { name: path.param, unit, values: si.map((v) => Number((v / scale).toPrecision(14))) };
     loads = path.values.map((v) => loadAt({ ...spec, params: { ...spec.params, [path.param]: v } } as Spec));
     shown = steps.values.map((v) => `${path.param} = ${v}${unit === '1' ? '' : ` ${unit}`}`);
   }
@@ -92,7 +92,7 @@ export async function solveRubber(b: Built, o: { spec?: unknown; thickness?: num
   if (o.signal) p.signal = o.signal;
   p.progress = (f, text) => o.progress?.('solve', f, text, { of: n });
   const s = timer.time('assemble', () => new RubberSolver(p)), fields: FieldData[] = [], scalars: Solution['scalars'] = {};
-  const stepUnit = b.steps?.unit ?? '1', kind = { kind: 'param' as const, unit: stepUnit, name: 'path', values: b.steps?.values ?? [] };
+  const stepUnit = b.steps?.unit ?? '1', kind = { kind: 'param' as const, unit: stepUnit, name: b.steps?.name ?? 'path', values: b.steps?.values ?? [] };
   const t = o.thickness ?? 1, N = o.thickness === undefined ? 'N/m' : 'N';
   // smallest edge of each contact side, to tell a contact that the mesh cannot resolve
   const edge = p.contacts.map((c) => { const k = NPC[m.facets.type], fs = facetsOn(m, c.select); let l = Infinity; for (const f of fs) { const a = m.facets.conn[k * f]!, e = m.facets.conn[k * f + 1]!; l = Math.min(l, Math.hypot(m.nodes[2 * a]! - m.nodes[2 * e]!, m.nodes[2 * a + 1]! - m.nodes[2 * e + 1]!)); } return l; });
@@ -137,7 +137,7 @@ export async function solveRubber(b: Built, o: { spec?: unknown; thickness?: num
   if (p.contacts.some((c) => c.friction > 0)) notes.push('hyperelastic: friction depends on the way the load is applied; compare with a path of half the steps in between');
   const sol = await makeSolution({
     mesh: m, ...(o.spec !== undefined ? { spec: o.spec } : { problemDigest: { physics: 'hyperelastic', n } }), fields, scalars, timer,
-    ...(b.steps ? { steps: { kind: 'param' as const, values: Float64Array.from(b.steps.values), unit: b.steps.unit, name: 'path' } } : {}),
+    ...(b.steps ? { steps: { kind: 'param' as const, values: Float64Array.from(b.steps.values), unit: b.steps.unit, name: b.steps.name } } : {}),
     stats: { ...FRESH, dof: s.dof, nnz: s.pat.nnz, solver: 'Newton, direct LDL^T', iterations: s.newton, residual },
   });
   attachMesh(sol, m);
