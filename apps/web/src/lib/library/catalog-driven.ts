@@ -150,4 +150,11 @@ export const CATALOG_DRIVEN: CatalogEntry[] = [
 	{ id: 'sound-source-in-graded-air', title: 'Sound source in air that gets lighter with height', category: 'acoustics', physics: ['acoustics'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'pressure against a second method, waves along x with an integration over the height, within 0.6 %; two meshes; no evaluation case' },
 		tags: ['pressure acoustics', 'refraction of sound', 'gradient', 'density', 'speed of sound', 'PML', 'symmetry', 'sweep', 'author model inputs'] },
+	// light in silicon guides, ports with computed modes
+	{ id: 'silicon-guide-widening', title: 'Silicon guide that widens slowly', category: 'optics', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'index at both ends against the 2D mode solver within 0.0001, transmission of a straight guide against 1; four meshes; no evaluation case' },
+		tags: ['silicon photonics', 'waveguide', 'taper', 'ports', 'S-parameters', 'guided mode', 'effective index', 'symmetry', 'sweep', '1550 nm', 'author model inputs'] },
+	{ id: 'fibre-into-silicon-taper', title: 'Light from a thin fibre into a silicon taper', category: 'optics', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'index of the waves at both ends against the 2D mode solver; five meshes and two lengths of the ends; no evaluation case' },
+		tags: ['silicon photonics', 'fibre coupling', 'fiber', 'taper', 'edge coupler', 'glue', 'ports', 'S-parameters', 'guided mode', 'symmetry', 'sweep', '1550 nm', 'author model inputs'] },
 ];

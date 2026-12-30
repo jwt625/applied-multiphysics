@@ -6,6 +6,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - Four more rebuilt models show how closely they agree with another solver: the bent steel strip, the lithium niobate block between rows of blocks, the disk on two tethers and the resonator in a shell under water.
+- New model: a silicon guide that widens from 500 to 600 nm, with the light that goes through as one wave, for five widths of the end.
+- New model: a thin glass fibre glued to a silicon taper, with the share of the light that arrives in the silicon, against the width of the tip.
 
 ## 0.2.24 - 2026-12-29
 
