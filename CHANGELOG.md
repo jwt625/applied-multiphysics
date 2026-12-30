@@ -54,6 +54,7 @@ Nineteen new models: transducers and guides for sound in lithium niobate and sil
 - New model: a lithium niobate resonator on a thin link inside an empty silica shell under water, with its sharp resonance near 2.1 GHz.
 - New model: a lithium niobate disk between two metal layers, held by two tethers: the current from 4 to 4.35 GHz and the motion at its peaks.
 - New model: a lithium niobate block between two rows of four smaller blocks that keep its sound in: four tones between 1.7 and 2.4 GHz and how long they last.
+- Waves in 3D: models with a small part of high index, such as a silicon guide in glass, are solved in fewer steps; some that stopped without a result now reach one.
 
 ## 0.2.22 - 2026-12-28
 
