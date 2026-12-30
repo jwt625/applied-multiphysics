@@ -17,6 +17,10 @@
 	import { scopeOf } from '../engine/spec-adapter';
 	import { fmt } from '../gfx/ticks';
 	import FieldEditor from '../ui/FieldEditor.svelte';
+	import StepField from '../ui/StepField.svelte';
+	import { stepWord, studySteps } from '../gfx/step-list';
+	import { runStudies } from '../results/api';
+	import { datasetStudy } from '../state/study-results';
 	import { nameChoices } from '../ui/names';
 	import { loadMaterials, materialRows } from '../materials';
 	import { unitLabel } from '../gfx/units';
@@ -147,6 +151,16 @@
 		untrack(() => {
 			folds.target = null;
 			const at = go.pointer ?? (go.key ? findField(items, go.key) : null);
+			if (!at && go.mark) {
+				// no field of its own: the list of what can be added, else the head of the node
+				if (go.key === '+') folds.lead(['add']);
+				void tick().then(() => {
+					const row = (go.key === '+' ? root?.querySelector<HTMLElement>('.adds') : null) ?? root?.querySelector<HTMLElement>('.hdr'), to = row?.querySelector<HTMLElement>('button:not(:disabled)') ?? row;
+					if (!row) return;
+					row.scrollIntoView({ block: 'nearest' }); to?.focus({ preventScroll: true }); mark(row);
+				});
+				return;
+			}
 			if (!at) return;
 			folds.lead(pathTo(items, at));
 			void tick().then(() => {
@@ -154,9 +168,28 @@
 				row?.scrollIntoView({ block: 'nearest' });
 				if (!row) document.querySelector(`[data-pointer="${CSS.escape(at)}"]`)?.scrollIntoView({ block: 'nearest' });
 				if (go.key) row?.querySelector<HTMLElement>('input, select')?.focus();
+				if (go.mark && row) mark(row);
 			});
 		});
 	});
+	/** `steps` of a results node: what the steps of its data are called, and the solved ones */
+	const stepInfo = $derived.by(() => {
+		if (node?.kind !== 'result' || !['plots', 'datasets', 'evaluations'].includes(node.section ?? '')) return null;
+		const own = getAt(data, node.pointer) as { id?: unknown; data?: unknown; items?: Array<{ data?: unknown }> } | undefined, up = /^(.*)\/items\/\d+$/.exec(node.pointer)?.[1];
+		// a group that names no data itself: the study all its items share
+		const ofItems = [...new Set((own?.items ?? []).map((it) => datasetStudy(data, it?.data)))];
+		const study = datasetStudy(data, node.section === 'datasets' ? own?.id : (own?.data ?? (up ? (getAt(data, up) as { data?: unknown } | undefined)?.data : undefined))) ?? (!own?.data && !up && ofItems.length === 1 ? ofItems[0]! : null);
+		const here = s.solution && study && runStudies(data, s.solvedStudy).includes(study) ? (s.solution.steps ?? null) : null, said = studySteps(data, study);
+		return { word: here ? stepWord(here) : said.word, steps: here, count: said.count, unset: up ? (node.section === 'plots' ? '(as the plot)' : '(as the evaluation)') : node.section === 'datasets' ? '(not set: all)' : '(not set)' };
+	});
+	/** the field a locked control led to stands out for a moment */
+	let marked: { el: HTMLElement; t: ReturnType<typeof setTimeout> } | null = null;
+	function mark(el: HTMLElement) {
+		if (marked) { clearTimeout(marked.t); marked.el.classList.remove('led'); }
+		el.classList.add('led');
+		marked = { el, t: setTimeout(() => { el.classList.remove('led'); marked = null; }, 2000) };
+	}
+	let root = $state<HTMLDivElement>();
 	const params = $derived(paramViews(data?.params as never, (m.originalData as { params?: never } | null)?.params));
 	const paramInfo = $derived(m.parsed?.params);
 	const listing = $derived(node && ['provenance', 'assumptions', 'missing'].includes(node.kind) ? getAt(data, node.pointer) : null);
@@ -205,11 +238,11 @@
 	const nodeIssues = $derived(node ? issues.filter((i) => i.pointer === node.pointer || i.pointer.startsWith(node.pointer + '/')) : []);
 </script>
 
-<div class="set compact">
+<div class="set compact" bind:this={root}>
 	{#if !node}
 		<div class="dim pad">Select a node in the Model Builder.</div>
 	{:else}
-		<div class="hdr"><span class="t">{node.label}</span><span class="dim mono">{node.sub ?? ''}</span><span class="dim mono ptr" data-tip={node.forms ? 'Solver step' : 'JSON Pointer of this node'}>{node.forms ? node.study : node.pointer || '/'}</span></div>
+		<div class="hdr" tabindex="-1"><span class="t">{node.label}</span><span class="dim mono">{node.sub ?? ''}</span><span class="dim mono ptr" data-tip={node.forms ? 'Solver step' : 'JSON Pointer of this node'}>{node.forms ? node.study : node.pointer || '/'}</span></div>
 		{#if nodeIssues.length}
 			<div class="iss">{#each nodeIssues as i}<div class="crit" data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
 		{/if}
@@ -226,7 +259,7 @@
 					{#if i.field}{@render field(i.field)}
 					{:else}
 						{@const g = i.group!}
-						<FoldGroup title={g.title} open={folds.isOpen(g.id, startsOpen(g, issuePtrs))} sum={summary(g)} tip={groupTip(g)} issues={issuesIn(g, issuePtrs)}
+						<FoldGroup title={g.title} open={folds.isOpen(g.id, startsOpen(g, issuePtrs))} sum={summary(g, stepInfo?.word)} tip={groupTip(g, stepInfo?.word)} issues={issuesIn(g, issuePtrs)}
 							ontoggle={(v, deep) => folds.set([g.id, ...(deep ? groupsOf(g.items).map((x: Group) => x.id) : [])], v)} ondraw={(v) => folds.draw(g.id, v)}>
 							<div class="grp" style:--lab="{Math.max(72, 112 - 15 * depth)}px">{@render tree(g.items, depth + 1)}</div>
 						</FoldGroup>
@@ -245,6 +278,8 @@
 								{#each opts as o (o.id)}<option value={o.id} disabled={!o.ok && o.id !== cur}>{o.label}{o.ok ? '' : `: ${o.why}`}</option>{/each}
 							</select>
 						</div>
+					{:else if f.key === 'steps' && stepInfo}
+						<StepField {f} {...stepInfo} onset={set} issue={issueAt(f.pointer)} />
 					{:else if f.widget.kind === 'rows'}
 						{@const list = Array.isArray(f.value) ? f.value : []}
 						{@const one = /[^s]s$/.test(f.key) ? f.key.slice(0, -1) : f.key}
@@ -330,6 +365,8 @@
 <style>
 	.set { padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
 	.pad { padding: 8px 0; }
+	.set :global(.led) { background: var(--sel); outline: 1px solid var(--accent); outline-offset: 1px; }
+	.hdr:focus { outline: none; }
 	.hdr { display: flex; gap: 8px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
 	.t { font-weight: 600; }
 	.ptr { margin-left: auto; font-size: 10px; }

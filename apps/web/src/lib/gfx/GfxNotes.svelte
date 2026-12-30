@@ -8,7 +8,7 @@
 
 {#if one || missing || errs.length || notes.length || info.length || solver.length}
 	<div class="gnotes">
-		{#if one}<span data-tip="The plot names several steps and a map draws one; name another under steps in the settings of this plot">{one}</span>{/if}
+		{#if one}<span data-tip="The plot names several steps and a map draws one; choose another in the list above it">{one}</span>{/if}
 		{#if missing}<span class="crit" data-tip={missingTip}>{missing}</span>{/if}
 		{#if lacking.length}<span class="crit" data-tip={lacking.join('\n')}>a mode may be missing</span>{/if}
 		{#if errs.length}<span class="crit" data-tip={errs.join('\n')}>{errs.length} not evaluated</span>{/if}

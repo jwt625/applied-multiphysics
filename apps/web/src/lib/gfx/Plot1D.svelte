@@ -9,14 +9,51 @@
 	import SweepMap from '../results/SweepMap.svelte';
 	import PatternPlot from '../results/PatternPlot.svelte';
 	import { growsLive, liveRun, plot1dData, plotGroup, type Plot1DData } from '../results/plot-data';
-	import { resultsClient, runOf } from '../results/api';
+	import { resultsClient, runOf, runStudies } from '../results/api';
 	import { fmtMs } from './ticks';
 	import SolveStudy from './SolveStudy.svelte';
 	import { plotUnsolved } from '../state/study-results';
+	import { onMount, untrack, type ComponentProps } from 'svelte';
+	import type StepPick from './StepPick.svelte';
+	import StepSaved from './StepSaved.svelte';
+	import { keyIsTaken, lineSteps, nextStep, plotAt, saveStep, stepKey, stepValue, stepWord } from './step-list';
 
-	let { s, group, data = null, onms }: { s: Session; group: string; /** spec data to plot (a drag preview passes its own) */ data?: unknown; onms?: (ms: number) => void } = $props();
+	let { s, group, data = null, onms, line = $bindable(null), alone = true, keys = true }: { s: Session; group: string; /** the list of modes, frequencies or times for the head of the pane; null: nothing here is drawn at one */ line?: ComponentProps<typeof StepPick> | null; /** no picture beside it that "[" and "]" could mean */ alone?: boolean; keys?: boolean; /** spec data to plot (a drag preview passes its own) */ data?: unknown; onms?: (ms: number) => void } = $props();
 	const spec = $derived(data ?? s.model.data);
-	const g = $derived(plotGroup(spec, group));
+	const saved = $derived(plotGroup(spec, group));
+	// ---- the shown step: the plot's own, or one chosen here until another plot is opened or the study is solved again
+	const at = $derived(`${group} ${s.solvedSeq}`);
+	let asked = $state.raw<{ at: string; step: number } | null>(null);
+	/** chosen, not yet drawn; a newer choice takes its place */
+	let wanted = $state.raw<{ at: string; step: number } | null>(null);
+	const st = $derived(s.solution?.steps);
+	const can = $derived(saved && s.solution && !s.live && s.mesh?.hash === s.solution.meshHash ? lineSteps(spec, saved, s.solution, runStudies(spec, s.solvedStudy)) : null);
+	const shown = $derived(asked?.at === at && can?.have.includes(asked.step) ? asked.step : null);
+	const g = $derived(saved && shown !== null ? plotAt(saved, shown) : saved);
+	const own = $derived(can?.named.length === 1 ? can.named[0]! : null);
+	const word = $derived(stepWord(st));
+	const now = $derived(wanted?.at === at ? wanted.step : (shown ?? own));
+	const pick = (step: number) => (wanted = { at, step });
+	const back = () => { wanted = null; asked = null; };
+	$effect(() => { const w = wanted; if (w && !busy) untrack(() => { wanted = null; asked = w.at === at && w.step !== own ? w : null; }); });
+	$effect(() => { line = can && st ? { word, have: can.have, now, value: (i) => stepValue(st, i), named: can.named, ...(own === null ? { back: `${can.named.length} saved in the plot` } : {}), onpick: pick, onback: back } : null; });
+	function save() {
+		const k = shown;
+		if (k !== null) void s.model.edit((d) => saveStep(d, group, k, st), `save ${word.toLowerCase()} ${k + 1} in ${group}`).then(back);
+	}
+	let box = $state<HTMLDivElement>();
+	onMount(() => {
+		// before the picture hears it (Graphics.svelte)
+		const key = (e: KeyboardEvent) => {
+			const by = stepKey(e);
+			if (!by || !keys || keyIsTaken(e.target) || !(alone || box?.parentElement?.parentElement?.contains(e.target as Node))) return;
+			const k = can && can.have.length > 1 ? nextStep(can.have, now ?? can.named.at(-1) ?? -1, by) : null;
+			e.preventDefault();
+			if (k !== null) pick(k);
+		};
+		addEventListener('keydown', key, true);
+		return () => { removeEventListener('keydown', key, true); line = null; };
+	});
 	let out = $state.raw<Plot1DData | null>(null);
 	let err = $state('');
 	let busy = $state(false);
@@ -61,13 +98,14 @@
 	const note = $derived(out ? [...out.notes, ...(growing ? [] : [`${fmtMs(out.ms)}`])].join('; ') : '');
 </script>
 
-<div class="p1" class:stale>
+<div class="p1" class:stale bind:this={box}>
+	{#if shown !== null && can && st}<div class="moved"><StepSaved {word} now={shown} named={can.named} onback={back} onsave={save} /></div>{/if}
 	{#if out?.map}
 		<div class="mp"><SweepMap map={out.map.map} name={out.map.name} tip={out.map.tip} bind:log={logY} /></div>
 	{:else if out?.pattern}
 		<div class="mp"><PatternPlot table={out.pattern.table} name={out.pattern.name} unit={out.pattern.unit} tip={out.pattern.tip} /></div>
 	{:else if out && out.series.length}
-		<LinePlot series={out.series} xLabel={out.xLabel} yLabel={out.yLabel} bind:logX bind:logY viewKey={`${s.startSeq} ${s.model.id} ${group}`} live={growing || s.status === 'solving'} ariaLabel={`1D plot group ${group}`} {note} />
+		<div class="mp"><LinePlot series={out.series} xLabel={out.xLabel} yLabel={out.yLabel} bind:logX bind:logY viewKey={`${s.startSeq} ${s.model.id} ${group}`} live={growing || s.status === 'solving'} ariaLabel={`1D plot group ${group}`} {note} /></div>
 	{:else}
 		<div class="msg dim">{err || (busy ? 'evaluating...' : out?.errors.length ? '' : 'no enabled items: add a Line Graph, Point Graph, Global or Table Graph (+ on the group)')}</div>
 	{/if}
@@ -82,6 +120,7 @@
 <style>
 	.p1 { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); padding: 2px 4px 4px; }
 	.p1.stale :global(canvas) { filter: saturate(0.2) brightness(0.65); }
+	.moved { flex: none; padding: 2px 0; }
 	.mp { position: relative; flex: 1; min-height: 0; }
 	.msg { margin: auto; font-size: 11px; max-width: 80%; text-align: center; }
 	.errs { flex: none; font-size: 11px; max-height: 60px; overflow: auto; }
