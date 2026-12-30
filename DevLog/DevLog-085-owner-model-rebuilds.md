@@ -101,15 +101,15 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 73 | Two lithium niobate blocks wired side by side | two-wired-ln-blocks | 0.2.23 | yes | 4 within 1 %; 1 within 10 %; 1 further off | |
 | 74 | Two coupled resonances as a circuit | two-coupled-resonators | 0.2.22 | yes | 2 within 0.1 % | |
 | 75 | Transmission line between two coupling capacitors | line-between-capacitors | 0.2.22 | yes | 4 within 0.1 % | |
-| 76 | Lithium niobate block between rows of blocks, absorbing ends | ln-block-between-block-rows | 0.2.24 | yes | comparison runs | levels follow |
+| 76 | Lithium niobate block between rows of blocks, absorbing ends | ln-block-between-block-rows | 0.2.24 | yes | 1 within 10 % | |
 | 77 | Silicon sound guide anchored through a shield lattice | silicon-guide-vibration-shield | 0.2.23 | yes | 1 within 1 %; 1 within 10 % | |
 | 78 | Metal fingers over a lithium niobate ridge on sapphire | metal-comb-on-ln-ridge | 0.2.23 | yes | 1 within 10 % | |
-| 79 | Lithium niobate disk resonator on tethers | ln-disk-on-tethers | 0.2.24 | yes | comparison runs | levels follow |
+| 79 | Lithium niobate disk resonator on tethers | ln-disk-on-tethers | 0.2.24 | yes | 2 within 1 %; 1 further off | |
 | 80 | Lithium niobate film on a thin silicon membrane near 100 GHz | ln-film-on-silicon-100ghz | 0.2.23 | yes | 1 within 0.1 %; 2 further off | |
 | 81 | Chirped transducer with a wide band | chirped-finger-transducer | 0.2.23 | yes | 1 within 1 %; 2 within 10 % | |
 | 82 | Sound source in air with a gradient | sound-source-in-graded-air | 0.2.23 | yes | 1 within 1 %; 1 within 10 % | |
 | 83 | Transducer cell under water | strip-transducer-under-water | 0.2.23 | yes | 3 within 10 % | |
-| 84 | Lithium niobate resonator in a shell under water | resonator-in-shell-under-water | 0.2.24 | no | comparison runs | levels follow |
+| 84 | Lithium niobate resonator in a shell under water | resonator-in-shell-under-water | 0.2.24 | yes | 1 within 1 %; 4 further off | coarse cells: the resonance lies a little too high |
 | 85 | Sound from a lithium niobate strip into a silicon strip | ln-to-silicon-sound-guide | 0.2.23 | yes | 2 within 1 % | |
 | 86 | Silicon strip on metal fingers over a lithium niobate ridge | silicon-strip-on-metal-comb | 0.2.23 | yes | 2 within 10 % | |
 | 87 | Bright line behind a black strip | light-behind-black-strip | 0.2.23 | yes | 3 within 10 % | |
@@ -118,10 +118,10 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 92 | Two lithium niobate ridges with a gap | ln-ridges-across-gap | 0.2.22 | yes | 1 within 0.1 %; 1 within 1 % | |
 | 93 | Silicon nanobeam mirror cell, light and sound | silicon-nanobeam-breathing-cell | 0.2.23 | yes | 3 within 0.1 % | |
 | 94 | Levels in a complex potential | complex-potential-levels | 0.2.23 | yes | 1 within 0.1 % | |
-| 95 | Membrane with a weight in a tube, sound transmission | stretched-film-ring-in-tube | 0.2.24 | no | comparison runs | levels follow |
-| 96 | Folding table that sags under a load | folding-table-load | 0.2.24 | no | comparison runs | levels follow |
+| 95 | Membrane with a weight in a tube, sound transmission | stretched-film-ring-in-tube | 0.2.24 | no | comparison not finished | rated quantities are written down; the other result has to be read |
+| 96 | Folding table that sags under a load | folding-table-load | 0.2.24 | no | comparison not finished | rated quantities are written down; the other result has to be read |
 | 97 | Heat stress of rubber letters in glass | rubber-letters-in-glass | 0.2.23 | yes | 3 within 0.1 %; 1 within 1 % | |
-| 98 | Tapered steel strip bent to an arc | bent-tapered-steel-strip | 0.2.24 | no | comparison runs | levels follow |
+| 98 | Tapered steel strip bent to an arc | bent-tapered-steel-strip | 0.2.24 | yes | 1 within 10 % | |
 | 100 | Copper rod with seven aluminium plates in still air | copper-rod-seven-plates | 0.2.23 | yes | 2 within 0.1 %; 2 within 1 %; 1 within 10 % | |
 
 ### Targets 29 to 100 (added 2026-12-28)
@@ -310,6 +310,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-28 19:21 PST: release 0.2.23 live; ten of its new models solve on the site. Pause from 19:25 on 2026-12-28 to 16:02 on 2026-12-29 (owner).
 - 2026-12-29 16:03 PST: seven branches joined; suite and regression pass. The browser check, which now opens every plot, found two older faults in eight models: a line plot that waits for a study broke the page, and the stress plot of the lithium niobate bender was empty. Both corrected.
 - 2026-12-29 16:46 PST: release 0.2.24 prepared; the site files now travel with the Cloudflare Worker (DevLog-017, section 7).
+- 2026-12-29 17:37 PST: levels of targets 76, 79, 84 and 98 on the cells of the published models. 84: the other calculation stores no usable list of modes, so frequency and quality factor of its resonance are derived from its driven motion; the way was tested on our own runs first. 95 and 96 stay open: their stored results have to be copied from the archive first.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
