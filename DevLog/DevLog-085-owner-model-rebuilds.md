@@ -311,6 +311,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-29 16:03 PST: seven branches joined; suite and regression pass. The browser check, which now opens every plot, found two older faults in eight models: a line plot that waits for a study broke the page, and the stress plot of the lithium niobate bender was empty. Both corrected.
 - 2026-12-29 16:46 PST: release 0.2.24 prepared; the site files now travel with the Cloudflare Worker (DevLog-017, section 7).
 - 2026-12-29 17:37 PST: levels of targets 76, 79, 84 and 98 on the cells of the published models. 84: the other calculation stores no usable list of modes, so frequency and quality factor of its resonance are derived from its driven motion; the way was tested on our own runs first. 95 and 96 stay open: their stored results have to be copied from the archive first.
+- 2026-12-29 17:43 PST: levels of targets 90 and 91, models of PR 174. 91: 2 within 0.1 %. 90: 1 within 0.1 %; 1 within 10 %; the model has a thinner fibre than the other calculation, whose sizes need finer cells than the model has; compared like for like on finer cells the power into the silicon falls one level lower. Their rows move to the table above with the release.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.

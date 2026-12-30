@@ -2768,5 +2768,49 @@
 				}
 			}
 		]
+	},
+	"silicon-guide-widening": {
+		"date": "2026-12-29",
+		"setup": "Compared with the index of silicon of the other calculation; the model takes it from the materials table",
+		"metrics": [
+			{
+				"name": "Index of the wave at both ends",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 2
+				}
+			},
+			{
+				"name": "Power that arrives in the first wave",
+				"level": "l3"
+			}
+		],
+		"left_out": [
+			"Power that comes back: next to nothing, set by the cells in both",
+			"Phase of the wave that arrives: not stored in the other calculation"
+		]
+	},
+	"fibre-into-silicon-taper": {
+		"date": "2026-12-29",
+		"setup": "Compared with the index of silicon of the other calculation. The fibre and the cone of glue are thinner in the model, and its ends are shorter. With the sizes of the other calculation the cells of the model are too large; on finer ones the power that arrives falls one level lower",
+		"metrics": [
+			{
+				"name": "Index of the wave in the fibre and in the silicon guide",
+				"level": "l3",
+				"of": "waves",
+				"points": {
+					"l3": 2
+				}
+			},
+			{
+				"name": "Power that arrives in the silicon guide",
+				"level": "l1"
+			}
+		],
+		"left_out": [
+			"Power that goes back into the fibre: it depends on the length of fibre in the model",
+			"Power that leaves through the open side: the other calculation stores only everything that misses the ports"
+		]
 	}
 }
