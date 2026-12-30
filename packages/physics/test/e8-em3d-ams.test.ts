@@ -54,3 +54,17 @@ test('em3d AMS: a study shift above the lowest mode is refused; a shift below it
   void C0;
   await assert.rejects(solveCavity({ ...base, solver: 'gmres' as never }), /solver 'gmres'/);
 });
+
+test('em3d AMS: a layer of cells 100 times flatter than the others costs no more steps, and gives the frequencies of the direct path', async () => {
+  const run = (r: number, solver: 'ams' | 'direct') => {
+    const mesh = boxMesh({ x: [0, 1], y: [0, 0.8], z: [0, 5], nx: 4, ny: 4, nz: 5, cell: 'tet4' }), z = [0, 0.2, 0.4, 0.4 + 0.2 * r, 0.6 + 0.2 * r, 0.8 + 0.2 * r];
+    for (let i = 2; i < mesh.nodes.length; i += 3) mesh.nodes[i] = z[Math.round(mesh.nodes[i]!)]!;
+    const one = new Float64Array(nCells(mesh)).fill(1);
+    return solveCavity({ mesh, order: 2, epsR: one, muR: one, pec, nModes: 3, solver });
+  };
+  const even = await run(1, 'ams'), flat = await run(0.01, 'ams'), d = await run(0.01, 'direct');
+  const steps = (s: typeof flat) => Number(s.detail.stats.amsIterMax);
+  assert.ok(steps(flat) <= steps(even) + 5, `${steps(flat)} steps with flat cells, ${steps(even)} without`);
+  assert.equal(d.steps!.values.length, flat.steps!.values.length);
+  d.steps!.values.forEach((f, i) => assert.ok(Math.abs(flat.steps!.values[i]! - f) / f < 1e-8));
+});

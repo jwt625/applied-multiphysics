@@ -118,6 +118,8 @@ export class EngineClient {
 		pool.room = room;
 		pool.measured = workers === undefined;   // a number set by hand is kept
 		return pool.run(jobs, onPoint, false).then((out) => {
+			// after a sweep with a new worker per point the last one goes at once, with its matrices
+			if (fresh && this.pool === pool && !pool.busy) { pool.dispose(); this.pool = null; return out; }
 			// idle workers are released POOL_IDLE_MS after the sweep (unless another sweep started meanwhile)
 			if (this.pool === pool && !pool.busy) {
 				this.clearPoolIdle();

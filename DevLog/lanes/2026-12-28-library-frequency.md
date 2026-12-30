@@ -6,7 +6,7 @@ Plan (2026-12-28, before the code)
 - [x] An own value of the model wins.
 - [x] List of the published models whose material values move, before anything else.
 - [x] Tests against closed forms.
-- [ ] plot-check over the models with more than one study.
+- [x] plot-check over the models with more than one study.
 
 Log
 - 2026-12-28 19:01 PST: code in `packages/physics/src/prepare.ts` and `common/missing.ts`. The only library values over the frequency are permittivity and loss tangent of `bt-hl832nx` (1, 5, 10 GHz). Two models use this material: `die-warpage-3d` (no electric part) and `tapered-slot-antenna` (own values).
@@ -18,3 +18,5 @@ Log
 - 2026-12-29 17:57 PST: plot-check of the other 87 models: 85 without a fault, one with a fault, one not finished within 300 s (`tapered-slot-antenna`: the coarse mesh of the check has under one cell per wavelength, its own mesh needs about 7 min for 19 frequencies).
 - Fault 1, `tethered-silicon-guide-cell`: the table read `em.freq`, which no solver gives, so its column was empty. Column removed; the table already names the frequency of each mode. Pictures of the card made again, unchanged.
 - Fault 2, `tapered-slot-antenna` (found on its own mesh, `--coarse 1 --seconds 2400`): after the study of 19 frequencies was solved, the plot of the gain, which belongs to the other study, showed the pattern at the last frequency. Cause in the page: the plot items `farfield` and `spacings` read the solution without asking which study it is of (`apps/web/src/lib/results/plot-data.ts`). They now say that the study is not solved, like all other items. Test in `apps/web/test/unsolved-study.test.ts`.
+- 2026-12-29 18:19 PST: after both repairs `tethered-silicon-guide-cell` and `tapered-slot-antenna` (own mesh, both studies) have no fault; `pnpm check` and all 524 web tests pass. Then main merged once more.
+- Not looked at: the models with several studies that main has got since the list was made (`bent-tapered-steel-strip`, `fibre-into-silicon-taper`, `silicon-guide-widening`, `stretched-film-ring-in-tube`), and the 46 models of the first part again on the newer main. Parametric studies are not solved by the check.
