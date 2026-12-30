@@ -154,4 +154,8 @@ export const CATALOG_MP: CatalogEntry[] = [
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'plate in water at an oblique wavevector against its closed form in the engine tests; power into the water equals power of the strips; two meshes; two water depths; no evaluation case' },
 		couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }, { type: 'acoustic-structure', from: 'elastic', to: 'acoustics' }],
 		tags: ['lithium niobate', 'water', 'ultrasound', 'phased array', 'evanescent wave', 'admittance', 'GHz', 'author model inputs'] },
+	{ id: 'resonator-in-shell-under-water', title: 'Resonator in an empty shell under water', category: 'multiphysics', physics: ['elastic', 'electrostatics', 'acoustics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'power into the water equals power of the strips; two meshes; the same device with round sides on free tetrahedra, seven meshes; no evaluation case' },
+		couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }, { type: 'acoustic-structure', from: 'elastic', to: 'acoustics' }],
+		tags: ['lithium niobate', 'silica', 'water', 'resonator', 'package', 'quality factor', 'admittance', 'GHz', 'author model inputs'] },
 ];

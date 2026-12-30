@@ -2688,6 +2688,21 @@
    "solveMs": 722,
    "plot": "height_map"
   },
+  "resonator-in-shell-under-water": {
+   "hash": "e5189b01dc7f263a0b67a9e845cbe0c3d1a03b30e575223a823e99d5b53045a1",
+   "materials": "43ce2281f4b5dad234023cdea740039a9b177869d1d4a73fe8f5d4118e0af409",
+   "engine": "3a6ec8916afd",
+   "date": "2026-12-28",
+   "files": {
+    "geom": "resonator-in-shell-under-water-geom.webp",
+    "mesh": "resonator-in-shell-under-water-mesh.webp",
+    "result": "resonator-in-shell-under-water-result.webp"
+   },
+   "status": "solved",
+   "cells": 13176,
+   "solveMs": 41593,
+   "plot": "motion"
+  },
   "ring-resonator-bus": {
    "hash": "c47df9fbe12b8244347a0c681325e2d1293a3d82f89941546bc1f80a1905fd18",
    "materials": "",

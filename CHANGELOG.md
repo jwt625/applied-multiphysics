@@ -51,6 +51,7 @@ Nineteen new models: transducers and guides for sound in lithium niobate and sil
 - New model: metal fingers over a lithium niobate ridge on sapphire: the waves that hold to the ridge near 4 GHz, and the voltage they put on the finger.
 - New model: a silicon guide held on one side through five blocks that keep its vibrations near 5 GHz in, with the quality factors.
 - Ports for sound in solids: the check of the power also counts voltages and forces, and a port between two bodies, on a face that another port has, or on air alone is refused with the reason. The power of the wave that comes in is given in W/m in 2D, like the results.
+- New model: a lithium niobate resonator on a thin link inside an empty silica shell under water, with its sharp resonance near 2.1 GHz.
 
 ## 0.2.22 - 2026-12-28
 
