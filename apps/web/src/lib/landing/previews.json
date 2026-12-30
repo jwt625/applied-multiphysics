@@ -3906,10 +3906,10 @@
    "plot": "wave_4"
   },
   "tethered-silicon-guide-cell": {
-   "hash": "d1af4f458010cae5d1c06a9896730228ff903487e73b40ec39fd72baaf629388",
+   "hash": "16a07242728af4a0e447f7ea8e438462d0c3ad4003007a613c5826808a156fd1",
    "materials": "",
-   "engine": "bf13bc31fb98",
-   "date": "2026-12-28",
+   "engine": "b40a42afdbf2",
+   "date": "2026-12-29",
    "files": {
     "geom": "tethered-silicon-guide-cell-geom.webp",
     "mesh": "tethered-silicon-guide-cell-mesh.webp",
@@ -3917,7 +3917,7 @@
    },
    "status": "solved",
    "cells": 3540,
-   "solveMs": 1901,
+   "solveMs": 1919,
    "plot": "mode_1"
   },
   "tfln-etched-grating-guide": {

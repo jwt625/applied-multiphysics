@@ -10,8 +10,8 @@ import { physicsRegistry } from '@amp/physics';
 import { plot1dData, plotGroup } from '../src/lib/results/plot-data.ts';
 import { addMenu, type PlotCtx } from '../src/lib/results/plot-ops.ts';
 
-const sim = (id: string) => (parseYaml(readFileSync(new URL(`../../../sims/${id}.yaml`, import.meta.url), 'utf8')) as { data: unknown }).data as { results: { plots: Array<{ id: string; type: string; items: unknown[] }> } };
-const run = (kind: string, values: number[]) => ({ solution: { steps: { kind, values: Float64Array.from(values), unit: 'Hz' } }, mesh: { dim: 2 } }) as unknown as ResultsRun;
+const sim = (id: string) => (parseYaml(readFileSync(new URL(`../../../sims/${id}.yaml`, import.meta.url), 'utf8')) as { data: unknown }).data as { studies: Array<{ id: string }>; results: { plots: Array<{ id: string; type: string; items: unknown[] }> } };
+const run = (kind: string, values: number[]) => ({ solution: { steps: { kind, values: Float64Array.from(values), unit: 'Hz' } }, mesh: { dim: 2 }, studies: sim('wave-billiard-triangle').studies.map((x) => x.id) }) as unknown as ResultsRun;
 
 test('mode spacings: histogram of area 1 with two curves; other studies, short lists and a second item are refused', async () => {
 	const spec = sim('wave-billiard-triangle'), g = plotGroup(spec, 'gaps')!;

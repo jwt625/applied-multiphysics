@@ -69,7 +69,6 @@ results:
       data: sol_e
       steps: all
       items:
-        - {id: f, type: global, expr: em.freq, unit: GHz, label: frequency}
         - {id: u_si, type: integral, over: ['dom:guide', 'dom:arm.bar'], expr: eps_si*em.normE^2, unit: V^2*m, label: "energy of the electric field in the silicon, times 4 over eps0"}
         - {id: u_air, type: integral, over: ['dom:air', 'dom:arm.before', 'dom:arm.after'], expr: em.normE^2, unit: V^2*m, label: "the same in the air"}
     - id: ev_k

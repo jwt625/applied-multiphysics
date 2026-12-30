@@ -185,6 +185,11 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 		const name = it.label ?? `${it.expr ?? it.table ?? it.id}`;
 		const fail = (message: string) => out.errors.push({ id: it.id, message });
 		try {
+			if (it.type === 'farfield' || it.type === 'spacings') {
+				// drawn from the solution itself, without the results adapter, which asks this for all other items
+				const st = datasetStudy(spec, it.data ?? g.data);
+				if (st !== null && !run.studies.includes(st)) { fail(notSolvedText(st)); continue; }
+			}
 			if (it.type === 'linegraph') {
 				const ds = str(it.data ?? g.data);
 				const picks = stepsOf(it) ?? [undefined], base = name;
