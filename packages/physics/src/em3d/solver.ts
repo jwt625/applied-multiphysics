@@ -25,6 +25,9 @@ import { CellEval, Faces, cmul, tensorMatrices, type Cx, type Tensor } from './e
 const DIRECT_MAX_UNKNOWNS = 150000;
 /** Largest direct factor taken without being asked for, bytes; above it the iterative solver needs less memory and is no slower (dipole antenna and guide transition, 40 000 to 60 000 unknowns, 2026-12-27). */
 const DIRECT_MAX_BYTES = 0.75 * 2 ** 30;
+/** Cells with fewer than this many per wavelength go there too, the worst first, up to SLOW_SHARE of all cells: on them the order-1 block has the wrong wavelength and the
+ *  iteration stalls. A few silicon cells between many of glass, 360 000 unknowns, 2026-12-28: no convergence in 400 steps without this, 225 steps with it. */
+const SLOW = 2.5, SLOW_SHARE = 0.05;
 /** Relative residual of the direct path: told above the first, refused above the second. */
 export const DIRECT_WARN = 1e-6;
 export const DIRECT_REFUSE = 1e-3;
@@ -68,7 +71,7 @@ export class DrivenSolver {
   private two: TwoLevel | null = null;
   iterations = 0;
   readonly iterative: boolean;
-  constructor(mesh: Mesh, order: 1 | 2, mask: Uint8Array, pecFacets: readonly number[], solver: 'auto' | 'direct' | 'iterative' = 'auto', layer: Uint8Array | null = null) {
+  constructor(mesh: Mesh, order: 1 | 2, mask: Uint8Array, pecFacets: readonly number[], solver: 'auto' | 'direct' | 'iterative' = 'auto', layer: Uint8Array | null = null, /** wavenumber in each cell, 1/m */ wave: Float64Array | null = null) {
     this.mesh = mesh; this.order = order; this.mask = mask;
     const hm = this.hm = toHcurlMesh(mesh);
     this.useCurved = !!hm.geo10;
@@ -112,7 +115,8 @@ export class DrivenSolver {
       if (order !== 2) throw new Error('emw: the iterative solver needs elements of order 2');
       const nE = hm.nEdges, nV = hm.nNodes, direct = new Uint8Array(n);
       for (let e = 0; e < nE; e++) if (R.map[e]! >= 0) direct[R.map[e]!] = 1;
-      for (const t of cells) if (layer?.[t] || flatness(mesh.nodes, hm.tets, t) < FLAT) for (let i = 0; i < ndt; i++) if (dofs[ndt * t + i]! >= 0) direct[dofs[ndt * t + i]!] = 1;
+      const slow = wave ? this.underResolved(cells, wave) : null;
+      for (const t of cells) if (layer?.[t] || slow?.has(t) || flatness(mesh.nodes, hm.tets, t) < FLAT) for (let i = 0; i < ndt; i++) if (dofs[ndt * t + i]! >= 0) direct[dofs[ndt * t + i]!] = 1;
       const coarse: number[] = [], at = new Int32Array(n).fill(-1); direct.forEach((v, i) => { if (v) { at[i] = coarse.length; coarse.push(i); } });
       const cd = dofs.map((d, i) => (mask[Math.floor(i / ndt)] && d >= 0 ? at[d]! : -1));
       // scalar functions: vertices off the conductors, one bubble per free edge; edge function a-b = grad with -1 at a, +1 at b
@@ -219,6 +223,19 @@ export class DrivenSolver {
     let r = 0, s = 0; for (let i = 0; i < y.re.length; i++) { r += (y.re[i]! - b.re[i]!) ** 2 + (y.im[i]! - b.im[i]!) ** 2; s += b.re[i]! ** 2 + b.im[i]! ** 2; }
     const rel = Math.sqrt(r / s); this.residual = Math.max(this.residual, rel);
     if (!(rel < DIRECT_REFUSE)) throw new Error(`emw: the direct solver left a relative residual of ${rel.toExponential(1)}: the equations are nearly singular (a resonance without loss at this frequency, or cells far smaller than the wavelength). Change the frequency slightly, or add the loss of the walls`);
+  }
+
+  /** The cells with the fewest per wavelength, see SLOW. */
+  private underResolved(cells: readonly number[], wave: Float64Array): Set<number> {
+    const per = new Map<number, number>();
+    for (const t of cells) { const p = (2 * Math.PI) / (wave[t]! * this.longest(t)); if (p < SLOW) per.set(t, p); }
+    return new Set([...per].sort((a, b) => a[1] - b[1] || a[0] - b[0]).slice(0, Math.floor(SLOW_SHARE * cells.length)).map(([t]) => t));
+  }
+  /** Longest edge of a cell, m. */
+  longest(t: number): number {
+    const nd = this.mesh.nodes, v = this.hm.tets; let h = 0;
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const a = 3 * v[4 * t + i]!, b = 3 * v[4 * t + j]!; h = Math.max(h, Math.hypot(nd[a]! - nd[b]!, nd[a + 1]! - nd[b + 1]!, nd[a + 2]! - nd[b + 2]!)); }
+    return h;
   }
 
   /** Where the cells are too large for the wave (set by the driven solve), for the message of a failed iteration. */

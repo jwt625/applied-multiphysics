@@ -1,0 +1,145 @@
+# Six aluminium fingers on lithium niobate on a free silicon film send waves into the bare silicon, which ends in an absorbing layer. Thin slice of long fingers.
+# Sizes, crystal cut and drive are the author's own design. Drawn with y along the normal of the film and z along the fingers.
+# Mesh (own runs 2026-12-28, near-by material values): cells of 50 nm and 10 nm at the fingers instead of 110 and 50 nm give 0.7 % less conductance at 1.7 GHz, 1 % less at 1.9 GHz
+# and 0.02 % higher frequency of the peak. Absorbing end of 10 um after 5 um of bare silicon instead of 6 um after 3.5 um: conductance within 0.12 %.
+# Power by kind of wave: mean movement over the thickness times the power of the exact waves of a bare plate; the three shares add up to the power taken in within 1e-4
+# (near-by values, silicon with one average stiffness). With the values below the wave along the fingers carries 98 % at 1.77 GHz: 0.5 C44 k w times the squared mean movement.
+schema: amp-spec/0
+id: transducer-into-silicon-plate
+title: Transducer that feeds waves into a silicon plate
+description: "Six aluminium fingers on a thin film of lithium niobate, on silicon only 220 nm thick. A voltage between neighbouring fingers shakes the crystal, and waves run out into the bare silicon at the right, where an absorbing end takes them in. Near 1.77 GHz the fingers take in most power; about 98 % of it leaves in a wave that moves the silicon to and fro along the fingers. At 1.5 GHz little goes in, and part of it leaves as a bending wave. Drawn is a slice 2 um wide out of long fingers."
+params:
+  pitch: {value: 1, unit: um, description: "distance from finger to finger"}
+  w_metal: {value: 0.5, unit: um, description: "width of a finger"}
+  t_metal: {value: 0.1, unit: um, description: "thickness of the fingers"}
+  t_LN: {value: 0.25, unit: um, description: "thickness of the lithium niobate"}
+  t_Si: {value: 0.22, unit: um, description: "thickness of the silicon"}
+  N_p: {value: 6, unit: "1", description: "number of fingers; the drawing has six"}
+  l_bare: {value: 3.5, unit: um, description: "bare silicon before the absorbing end"}
+  l_abs: {value: 6, unit: um, description: "length of the absorbing end"}
+  w: {value: 2, unit: um, description: "length of the slice along the fingers"}
+  h: {value: 0.11, unit: um, description: "cell size"}
+  h_f: {value: 0.05, unit: um, description: "cell size at the edges of the fingers"}
+geometry:
+  dim: 3
+  features:
+    - {id: si, type: rect, settings: {size: ["N_p*pitch + l_bare", "t_Si"], center: ["l_bare/2 - (N_p - 1)*pitch/2", "-t_Si/2"]}}
+    - {id: absorb, type: rect, settings: {size: ["l_abs", "t_Si"], center: ["pitch/2 + l_bare + l_abs/2", "-t_Si/2"]}}
+    - {id: ln, type: rect, settings: {size: ["N_p*pitch", "t_LN"], center: ["-(N_p - 1)*pitch/2", "t_LN/2"]}}
+    - {id: s1, type: rect, settings: {size: ["w_metal", "t_metal"], center: ["-5*pitch", "t_LN + t_metal/2"]}}
+    - {id: s2, type: rect, settings: {size: ["w_metal", "t_metal"], center: ["-4*pitch", "t_LN + t_metal/2"]}}
+    - {id: s3, type: rect, settings: {size: ["w_metal", "t_metal"], center: ["-3*pitch", "t_LN + t_metal/2"]}}
+    - {id: s4, type: rect, settings: {size: ["w_metal", "t_metal"], center: ["-2*pitch", "t_LN + t_metal/2"]}}
+    - {id: s5, type: rect, settings: {size: ["w_metal", "t_metal"], center: ["-1*pitch", "t_LN + t_metal/2"]}}
+    - {id: s6, type: rect, settings: {size: ["w_metal", "t_metal"], center: ["0*pitch", "t_LN + t_metal/2"]}}
+    - {id: slice, type: extrude, settings: {z0: -w/2, layers: [{id: s, thickness: w, nz: 1, sketch: [si, absorb, ln, s1, s2, s3, s4, s5, s6]}]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ['dom:ln']}
+  - {id: Si, ref: materials/silicon, T: {value: 293, unit: K}, select: ['dom:si', 'dom:absorb']}
+  - {id: Al, ref: materials/aluminum, select: ['dom:s1', 'dom:s2', 'dom:s3', 'dom:s4', 'dom:s5', 'dom:s6']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:si', 'dom:absorb', 'dom:ln', 'dom:s1', 'dom:s2', 'dom:s3', 'dom:s4', 'dom:s5', 'dom:s6']
+    settings: {model: 3d}
+    bcs:
+      - {id: along, type: periodic, select: ['bnd:slice.bottom', 'bnd:slice.top'], settings: {uniform: true}}
+      - {id: end, type: pml, select: ['dom:absorb']}
+  - id: es
+    type: electrostatics
+    select: ['dom:si', 'dom:absorb', 'dom:ln']
+    bcs:
+      - {id: sig, type: terminal, select: ['bnd:s1.bottom', 'bnd:s3.bottom', 'bnd:s5.bottom'], settings: {V: 1 V}}
+      - {id: gnd, type: ground, select: ['bnd:s2.bottom', 'bnd:s4.bottom', 'bnd:s6.bottom']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [90 deg, 0 deg, 0 deg]}}
+mesh:
+  size: {hmax: h}
+  refine:
+    - {select: ['bnd:s1.left', 'bnd:s1.right', 'bnd:s2.left', 'bnd:s2.right', 'bnd:s3.left', 'bnd:s3.right', 'bnd:s4.left', 'bnd:s4.right', 'bnd:s5.left', 'bnd:s5.right', 'bnd:s6.left', 'bnd:s6.right'], h: h_f}
+studies:
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [1.5 GHz, 1.54 GHz, 1.58 GHz, 1.62 GHz, 1.64 GHz, 1.66 GHz, 1.67 GHz, 1.68 GHz, 1.69 GHz, 1.7 GHz, 1.71 GHz, 1.72 GHz, 1.73 GHz, 1.74 GHz, 1.75 GHz, 1.76 GHz, 1.765 GHz, 1.77 GHz, 1.775 GHz, 1.78 GHz, 1.79 GHz, 1.8 GHz, 1.82 GHz, 1.84 GHz, 1.88 GHz, 1.92 GHz, 1.96 GHz, 2 GHz, 2.04 GHz, 2.08 GHz, 2.12 GHz, 2.16 GHz, 2.18 GHz, 2.2 GHz]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: driven}
+    - {id: top, type: cutline, data: sol, from: [-5.5 um, 0 um, 0 um], to: [4 um, 0 um, 0 um], n: 201}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: G, type: global, expr: solid.Y_sig_re, unit: uS, label: "conductance"}
+        - {id: B, type: global, expr: solid.Y_sig_im, unit: uS, label: "susceptance"}
+        - {id: P, type: global, expr: solid.P_end, unit: uW, label: "power that arrives in the absorbing end at 1 V"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: fingers
+      type: plot3d
+      label: "1.77 GHz: movement along the fingers"
+      data: sol
+      steps: {values: [1.77], unit: GHz}
+      items:
+        - {id: fingers_s, type: surface, expr: "solid.u_re.z", unit: nm}
+        - {id: fingers_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: G_f
+      type: plot1d
+      label: "Conductance and susceptance"
+      data: sol
+      items:
+        - {id: G_f_0, type: global, expr: "solid.Y_sig_re", unit: uS, label: "conductance"}
+        - {id: G_f_1, type: global, expr: "solid.Y_sig_im", unit: uS, label: "susceptance"}
+    - id: line_u
+      type: plot1d
+      label: "Movement along the top of the silicon, 1.77 GHz"
+      items:
+        - {id: lu_z, type: linegraph, data: top, steps: {values: [1.77], unit: GHz}, x: arc, expr: solid.u_re.z, unit: nm, label: along the fingers}
+        - {id: lu_x, type: linegraph, data: top, steps: {values: [1.77], unit: GHz}, x: arc, expr: solid.u_re.x, unit: nm, label: along the wave}
+        - {id: lu_y, type: linegraph, data: top, steps: {values: [1.77], unit: GHz}, x: arc, expr: solid.u_re.y, unit: nm, label: up and down}
+    - id: bend
+      type: plot3d
+      label: "1.5 GHz: up and down movement of the bending wave"
+      data: sol
+      steps: {values: [1.5], unit: GHz}
+      items:
+        - {id: bend_s, type: surface, expr: "solid.u_re.y", unit: nm}
+        - {id: bend_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: amp
+      type: plot3d
+      label: "1.77 GHz: amplitude of the movement"
+      data: sol
+      steps: {values: [1.77], unit: GHz}
+      items:
+        - {id: amp_s, type: surface, expr: "solid.normu", unit: nm}
+        - {id: amp_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: volt
+      type: plot3d
+      label: "1.77 GHz: electric potential"
+      data: sol
+      steps: {values: [1.77], unit: GHz}
+      items:
+        - {id: volt_s, type: surface, expr: "es.V_re", unit: V}
+provenance:
+  values:
+    params.pitch: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_metal: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_LN: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_Si: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.N_p: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.l_bare: {basis: user, date: 2026-12-28, note: "modelling choice; result with 5 um at the head of this file"}
+    params.l_abs: {basis: user, date: 2026-12-28, note: "modelling choice; result with 10 um at the head of this file"}
+    params.w: {basis: user, date: 2026-12-28, note: "length of the slice; current and power are proportional to it"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_f: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "crystal turned by 90 degrees about model z: crystal x along the normal of the film, crystal y against the direction of the wave, the c axis along the fingers"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
+    materials.Si.ref: {basis: handbook, source: "materials/silicon.yaml: rho, C (stiffness of the crystal, cube axes along the fingers and the waves), eps_r at 293 K", date: 2026-12-28}
+assumptions:
+  - {text: "Fingers much longer than the wavelength: nothing changes along them, so a slice is enough", paths: [physics.solid.bcs.along]}
+  - {text: "Silicon crystal with its cube axes along the fingers and along the waves; turned by 45 degrees in the wafer, the speeds of the waves change", paths: [materials.Si]}
+  - {text: "No loss in the materials; all power that is taken in ends in the absorbing end", paths: [materials]}
+  - {text: "No electric field in the air around the plate, and fingers without electrical resistance", paths: [physics.es]}
+  - {text: "Plate free on both sides, no stress left from fabrication", paths: [physics.solid]}
+missing:
+  - {what: "loss of the films and resistance of the fingers", needed_for: [solution]}

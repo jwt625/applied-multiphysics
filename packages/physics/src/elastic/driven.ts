@@ -3,10 +3,12 @@
 // exp(+i omega t) under loads and given displacements. It is the driven piezoelectric solver without a potential
 // (coupled/piezo-driven.ts), with periodic sides, absorbing layers, loss factors and complex stresses.
 
+import { because } from '../common/missing.ts';
 import type { RunContext, Solution } from '@amp/spec/types';
 import { bcsOf, cellProps, eigenStudy, q } from '../common/ctx.ts';
 import { nCells, selectEntities } from '../common/mesh.ts';
 import { solvePiezoDriven } from '../coupled/piezo-driven.ts';
+import { solidPortsOf } from '../coupled/section-modes.ts';
 import { dampedOf } from '../coupled/damped.ts';
 import { layersOf } from '../coupled/layer.ts';
 import { solvePiezoWaves } from '../coupled/piezo-modes.ts';
@@ -41,7 +43,7 @@ function asPiezo(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPer
     if (i === undefined) {
       const c = p.crystal ? p.crystal.of[e]! : -1, C = c >= 0 ? p.crystal!.C[c]! : isotropicStiffness(p.E[e]!, p.nu[e]!), eta = ctx.materials[id]?.loss_factor;
       if (p.model === 'plane-strain' && c >= 0) crystalLaw('plane-strain', C, id);   // refuses a section that does not stay flat
-      if (!(rho[e]! > 0)) throw new Error(`elastic: material '${id}' has no density rho`);
+      if (!(rho[e]! > 0)) throw new Error(`elastic: material '${id}' has no density rho${because(ctx, id, 'rho')}`);
       index.set(id, (i = mats.length));
       mats.push({ rho: rho[e]!, C: p.model === 'plane-stress' ? planeStress(C, id) : C, ...(typeof eta === 'number' ? { eta } : {}) });
     }
@@ -59,10 +61,13 @@ export async function solveElasticAbsorbed(ctx: RunContext, p: ElasticProblem, p
   return withNotes(await solvePiezoWaves({ ...asPiezo(ctx, p, periodic), ...(fluid ? { fluid, tags: { u: ctx.physicsId, V: ctx.physicsId } } : {}), floating: [], study: { kind: 'eigen', ...eigenStudy(ctx) } }) as Solution, p.notes ?? []);
 }
 
+/** settings.stress of the solid: all components unless it says otherwise */
+const keptStress = (ctx: RunContext): boolean | string[] => (ctx.spec.physics?.find((x) => x.id === ctx.physicsId)?.settings as { stress?: boolean | string[] } | undefined)?.stress ?? true;
+
 export async function solveElasticDriven(ctx: RunContext, p: ElasticProblem, periodic: readonly SolidPeriodic[], fluid?: DrivenFluid): Promise<Solution> {
   const freqs = ((ctx.study.settings as { values?: unknown[] } | undefined)?.values ?? []).map((v, i) => q(ctx.spec, v, `${ctx.study.id}.values[${i}]`));
   const sol = await solvePiezoDriven({
-    ...asPiezo(ctx, p, periodic), terminals: [], freqs, stress: true, progress: (...a) => ctx.progress?.(...a), ...(fluid ? { fluid, tags: { u: ctx.physicsId, V: ctx.physicsId } } : {}),
+    ...asPiezo(ctx, p, periodic), ports: solidPortsOf(ctx.spec, ctx.physicsId), terminals: [], freqs, stress: keptStress(ctx), progress: (...a) => ctx.progress?.(...a), ...(p.tension ? { tension: p.tension } : {}), ...(fluid ? { fluid, tags: { u: ctx.physicsId, V: ctx.physicsId } } : {}),
   });
   return withNotes(sol as Solution, p.notes ?? []);
 }
@@ -72,7 +77,7 @@ export function drivenReasons(spec: RunContext['spec'], physicsId: string, study
   const out: string[] = [], values = (study.settings as { values?: unknown[] } | undefined)?.values;
   if (!values?.length) out.push(`study '${study.id}': the response of a solid needs frequencies (settings.values)`);
   else if (values.some((v, i) => !(q(spec, v, `${study.id}.values[${i}]`) > 0))) out.push(`study '${study.id}': the response of a solid needs frequencies above zero; use a stationary study for the static response`);
-  const force = bcsOf(spec, physicsId).some((b) => ['boundary-load', 'pressure', 'displacement'].includes(b.type)) || (fluidId !== undefined && bcsOf(spec, fluidId).some((b) => ['plane-wave', 'pressure'].includes(b.type)));
-  if (!force) out.push(`'${physicsId}': nothing drives the solid in the frequency study '${study.id}'; give a load or a displacement${fluidId !== undefined ? ', or a plane wave in the fluid' : ''}`);
+  const force = bcsOf(spec, physicsId).some((b) => ['boundary-load', 'pressure', 'displacement'].includes(b.type) || (b.type === 'port' && (b.settings as { mode?: unknown } | undefined)?.mode !== undefined)) || (fluidId !== undefined && bcsOf(spec, fluidId).some((b) => ['plane-wave', 'pressure'].includes(b.type)));
+  if (!force) out.push(`'${physicsId}': nothing drives the solid in the frequency study '${study.id}'; give a load, a displacement or a port with a wave that comes in (mode)${fluidId !== undefined ? ', or a plane wave in the fluid' : ''}`);
   return out;
 }

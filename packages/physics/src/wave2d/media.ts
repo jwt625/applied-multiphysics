@@ -5,6 +5,7 @@
 // eps_r. Eigen / bands studies without one take only values stated in the model: prepareRun stops for library ones.
 // Time convention exp(+j omega t): passive loss has Im(eps_r) < 0.
 
+import { because, materialAt } from '../common/missing.ts';
 import type { RunContext } from '@amp/spec/types';
 import { cellProps, optionalCellProp } from '../common/ctx.ts';
 import { selectEntities } from '../common/mesh.ts';
@@ -50,7 +51,7 @@ export function media(ctx: RunContext, kind: Kind, o: { wavelength?: boolean } =
     const useN = (atWl || nUser[m.cells.domain[c]!] === 1) && Number.isFinite(n[c]!) && Number.isFinite(epsR[c]!) && !epsUser[m.cells.domain[c]!];
     if (Number.isFinite(epsR[c]!) && !useN) { epsRe[c] = epsR[c]!; epsIm[c] = Number.isFinite(tand[c]!) ? -epsR[c]! * tand[c]! : 0; }
     else if (Number.isFinite(n[c]!)) { const kk = Number.isFinite(kap[c]!) ? kap[c]! : 0; epsRe[c] = n[c]! * n[c]! - kk * kk; epsIm[c] = -2 * n[c]! * kk; }
-    else throw new Error(`emw-2d: the material of domain ${ctx.mesh.entities.domains[ctx.mesh.cells.domain[c]!]!.id} has neither eps_r nor n`);
+    else throw new Error(`emw-2d: the material of domain ${ctx.mesh.entities.domains[ctx.mesh.cells.domain[c]!]!.id} has neither eps_r nor n${because(ctx, materialAt(ctx.spec, ctx.mesh, ctx.mesh.cells.domain[c]!), 'eps_r', 'n')}`);
     if (Number.isFinite(mu[c]!)) muO[c] = mu[c]!; else { muO[c] = 1; muDefault = true; }
   }
   if (muDefault) notes.push('emw-2d: mu_r not given for some materials: non-magnetic, mu_r = 1');

@@ -1,0 +1,117 @@
+# Levels of a quantum particle in the complex potential -(i x)^N, after C. M. Bender and S. Boettcher, Phys. Rev. Lett. 80, 5243 (1998).
+# The equation -u'' - (i z)^N u = E u is solved along a path z in the complex plane that is bent at the origin, so that u dies out at both ends.
+# With z = x exp(-j theta) for x > 0 and its mirror image for x < 0 the equation is multiplied by dz/dx: then du/dz is the same on both sides of the bend.
+# The line is drawn as a strip so narrow that u does not change across it.
+schema: amp-spec/0
+id: complex-potential-levels
+title: Real levels in a complex potential
+description: "A quantum particle in the potential -(i x)^N, which is complex for almost every N. From N = 2, the ordinary spring with the levels 1, 3, 5, upwards all levels stay real. Below 2 they meet in pairs, one pair after the other, and turn complex. The equation is solved along a bent path in the complex plane."
+params:
+  N: {value: 3, unit: "1", range: [1.1, 3.2], description: "power of the potential"}
+  theta: {value: "(N - 2)/(N + 2)*pi/2", description: "angle by which both halves of the path are bent down"}
+  A: {value: "pi*N/2 - (N + 1)*theta", description: "phase of the potential along the path"}
+  L: {value: 12, unit: m, description: "length of each half (the equation has no unit; 1 m stands for 1)"}
+  w: {value: 0.01, unit: m, description: "width of the drawn strip and size of the mesh elements"}
+geometry:
+  dim: 2
+  features:
+    - {id: left, type: rect, settings: {size: [L, w], center: [-L/2, w/2]}}
+    - {id: right, type: rect, settings: {size: [L, w], center: [L/2, w/2]}}
+materials: []
+physics:
+  - id: eq
+    type: equation
+    label: "Equation along the path"
+    select: ["dom:left", "dom:right"]
+    bcs:
+      - {id: ends, type: zero, label: "u = 0 at both ends", select: ["bnd:left.left", "bnd:right.right"]}
+    settings:
+      parts:
+        - select: ["dom:right"]
+          c: {re: cos(theta), im: sin(theta)}
+          a: {re: "-cos(A)*(abs(x)/1[m])^N*1[1/m^2]", im: "-sin(A)*(abs(x)/1[m])^N*1[1/m^2]"}
+          d: {re: cos(theta), im: -sin(theta)}
+        - select: ["dom:left"]
+          c: {re: cos(theta), im: -sin(theta)}
+          a: {re: "-cos(A)*(abs(x)/1[m])^N*1[1/m^2]", im: "sin(A)*(abs(x)/1[m])^N*1[1/m^2]"}
+          d: {re: cos(theta), im: sin(theta)}
+mesh:
+  size: {hmax: w}
+studies:
+  - {id: one, type: eigen, label: "eight levels", physics: [eq], settings: {nModes: 8}}
+  - {id: powers, type: parametric, label: "20 powers from 1.1 to 3, about 30 s", physics: [eq], settings: {study: one, sweep: [{param: N, range: {start: 1.1, stop: 3, n: 20}}]}}
+results:
+  datasets:
+    - {id: sol_1, type: solution, data: one}
+    - {id: sol_N, type: solution, data: powers}
+    - {id: line, type: cutline, data: sol_1, from: [-6 m, w/2], to: [6 m, w/2], n: 601}
+  evaluations:
+    - id: ev_1
+      data: sol_1
+      steps: first
+      items:
+        - {id: e0, type: global, expr: eq.E_re_0, unit: 1/m^2, label: "level 1, real part"}
+        - {id: g0, type: global, expr: eq.E_im_0, unit: 1/m^2, label: "level 1, imaginary part"}
+        - {id: e1, type: global, expr: eq.E_re_1, unit: 1/m^2, label: "level 2, real part"}
+        - {id: g1, type: global, expr: eq.E_im_1, unit: 1/m^2, label: "level 2, imaginary part"}
+        - {id: e2, type: global, expr: eq.E_re_2, unit: 1/m^2, label: "level 3, real part"}
+        - {id: g2, type: global, expr: eq.E_im_2, unit: 1/m^2, label: "level 3, imaginary part"}
+        - {id: e3, type: global, expr: eq.E_re_3, unit: 1/m^2, label: "level 4, real part"}
+        - {id: g3, type: global, expr: eq.E_im_3, unit: 1/m^2, label: "level 4, imaginary part"}
+    - id: ev_N
+      data: sol_N
+      steps: first
+      items:
+        - {id: r0, type: global, expr: eq.E_re_0, unit: 1/m^2, label: "level 1"}
+        - {id: r1, type: global, expr: eq.E_re_1, unit: 1/m^2, label: "level 2"}
+        - {id: r2, type: global, expr: eq.E_re_2, unit: 1/m^2, label: "level 3"}
+        - {id: r3, type: global, expr: eq.E_re_3, unit: 1/m^2, label: "level 4"}
+        - {id: r4, type: global, expr: eq.E_re_4, unit: 1/m^2, label: "level 5"}
+        - {id: r5, type: global, expr: eq.E_re_5, unit: 1/m^2, label: "level 6"}
+        - {id: r6, type: global, expr: eq.E_re_6, unit: 1/m^2, label: "level 7"}
+        - {id: r7, type: global, expr: eq.E_re_7, unit: 1/m^2, label: "level 8"}
+    - id: ev_i
+      data: sol_N
+      steps: first
+      items:
+        - {id: i0, type: global, expr: eq.E_im_0, unit: 1/m^2, label: "level 1"}
+        - {id: i1, type: global, expr: eq.E_im_1, unit: 1/m^2, label: "level 2"}
+        - {id: i2, type: global, expr: eq.E_im_2, unit: 1/m^2, label: "level 3"}
+        - {id: i3, type: global, expr: eq.E_im_3, unit: 1/m^2, label: "level 4"}
+        - {id: i4, type: global, expr: eq.E_im_4, unit: 1/m^2, label: "level 5"}
+        - {id: i5, type: global, expr: eq.E_im_5, unit: 1/m^2, label: "level 6"}
+        - {id: i6, type: global, expr: eq.E_im_6, unit: 1/m^2, label: "level 7"}
+        - {id: i7, type: global, expr: eq.E_im_7, unit: 1/m^2, label: "level 8"}
+  tables:
+    - {id: tbl_1, from: ev_1}
+    - {id: tbl_N, from: ev_N}
+    - {id: tbl_i, from: ev_i}
+  plots:
+    - id: against_N
+      type: plot1d
+      label: "Levels against the power N, real part"
+      items: [{id: lev_t, type: tablegraph, table: tbl_N}]
+    - id: imaginary
+      type: plot1d
+      label: "Levels against the power N, imaginary part"
+      items: [{id: imag_t, type: tablegraph, table: tbl_i}]
+    - id: waves
+      type: plot1d
+      label: "Size of u along the path, four lowest levels"
+      items:
+        - {id: w0, type: linegraph, data: line, steps: 0, x: arc, expr: eq.u_abs, unit: "1", label: "level 1"}
+        - {id: w1, type: linegraph, data: line, steps: 1, x: arc, expr: eq.u_abs, unit: "1", label: "level 2"}
+        - {id: w2, type: linegraph, data: line, steps: 2, x: arc, expr: eq.u_abs, unit: "1", label: "level 3"}
+        - {id: w3, type: linegraph, data: line, steps: 3, x: arc, expr: eq.u_abs, unit: "1", label: "level 4"}
+provenance:
+  values:
+    params.N: {basis: user, date: 2026-12-28, note: "power of the author's choice; N = 3 is the potential i x^3"}
+    params.theta: {basis: derived, source: "Bender and Boettcher 1998: middle of the sectors in which u dies out", date: 2026-12-28}
+    params.A: {basis: derived, source: "phase of -(i z)^N dz/dx on the path", date: 2026-12-28}
+    params.L: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.w: {basis: user, date: 2026-12-28, note: "mesh choice"}
+assumptions:
+  - {text: "Units are left out: 1 m stands for 1 along the path, 1/m^2 for 1 in the levels", paths: [params.L]}
+  - {text: "At the bend du/dz is the same on both sides. The levels then do not depend on the angle of the path. With du/dx the same instead, the levels are others and some turn complex", paths: [physics.eq]}
+  - {text: "Mesh: at N = 3 the first six levels are within 0.0001 % of a mesh with cells of 0.0075, the eighth within 0.004 %. For higher powers and levels the equation is very sensitive: with cells of 0.05 the eighth level is already 3 % off and seems complex", paths: [mesh]}
+missing: []

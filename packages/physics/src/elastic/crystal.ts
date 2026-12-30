@@ -156,6 +156,18 @@ export function stiffnessOf(spec: Spec, materials: RunContext['materials'], mat:
 export const unusedModuli = (mat: { id: string; override?: Record<string, unknown> }): string | null =>
   ['E', 'nu'].some((k) => k in (mat.override ?? {})) ? `material '${mat.id}': E and nu of the model are not used, the stiffness tensor is` : null;
 
+const AXES = ['x', 'y', 'z'];
+/** Where the axes of a crystal lie in the model. R maps components of the crystal to those of the model: its columns are the crystal axes. */
+export function crystalAxes(R: Mat | null): string {
+  if (!R || R.every((row, i) => row.every((v, j) => Math.abs(v - (i === j ? 1 : 0)) < 1e-9))) return 'crystal axes x, y, z along the model axes x, y, z';
+  return AXES.map((name, j) => {
+    const v = R.map((row) => row[j]!), i = v.findIndex((c) => Math.abs(Math.abs(c) - 1) < 1e-9);
+    return `crystal axis ${name} along ${i >= 0 ? `${v[i]! < 0 ? '-' : ''}${AXES[i]}` : `(${v.map((c) => Number(c.toFixed(3)) + 0).join(', ')})`}`;
+  }).join(', ') + ' of the model';
+}
+/** Which stiffness a crystal is solved with: one sentence, the same in every study that uses the tensor. */
+export const crystalNote = (id: string, R: Mat | null): string => `material '${id}': solved with the stiffness of the crystal, which depends on the direction (tensor C); ${crystalAxes(R)}`;
+
 /** Crystals of the physics on its mesh (undefined when every material is isotropic), with notes for the solution. */
 export function crystalsOfPhysics(ctx: RunContext): { cells: CrystalCells; notes: string[] } | undefined {
   const spec = ctx.spec, m = ctx.mesh, ph = physicsNode(spec, ctx.physicsId) as { select: string[]; settings?: { crystals?: OrientationSpec[] } };
@@ -179,8 +191,9 @@ export function crystalsOfPhysics(ctx: RunContext): { cells: CrystalCells; notes
     if (!own) throw new Error(`elastic '${ctx.physicsId}': crystals lists the material '${mat.id}', which has no stiffness tensor C. Give C in the material (override), or take it off the list to use E and nu`);
     let T: Mat = own;
     const o = list.find((c) => c.material === mat.id);
-    if (o) T = rotateStiffness(T, orientationMatrix(o, o.rotation !== undefined ? q(spec, o.rotation, `crystals rotation of '${mat.id}'`) : 0));
-    else notes.push(`material '${mat.id}': direction-dependent stiffness from the model, with the axes of the tensor along the model axes. List the material under crystals in the settings of physics '${ctx.physicsId}' to turn it`);
+    const R = o ? orientationMatrix(o, o.rotation !== undefined ? q(spec, o.rotation, `crystals rotation of '${mat.id}'`) : 0) : null;
+    if (R) T = rotateStiffness(T, R);
+    notes.push(R ? crystalNote(mat.id, R) : `${crystalNote(mat.id, null)}. List the material under crystals in the settings of physics '${ctx.physicsId}' to turn it`);
     // round-off of the turn: the tensor stays symmetric
     T = T.map((r, i) => r.map((v, j) => 0.5 * (v + T[j]![i]!)));
     for (const d of doms) at[d] = C.length;

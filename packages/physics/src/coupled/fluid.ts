@@ -8,7 +8,10 @@
 // Open fluid: absorbing layer with the stretched coordinate of layer.ts, reference speed = the speed of sound there.
 // On a sphere of radius r about the source instead: the second-order condition for outgoing waves (Bayliss, Turkel),
 //   dp/dn = -a p + (1 / (2 a)) surface Laplacian of p, a = i k + 1 / r.
-// On any other face: dp/dn = -i k p, exact for plane waves along the normal only.
+// On any other face: dp/dn = -i k p, exact for plane waves along the normal only; with order 2 the sphere condition for a
+// centre infinitely far away, dp/dn = -i k p + (1 / (2 i k)) surface Laplacian of p. At the angle t from the normal the
+// share (1 - cos t) / (1 + cos t) of the amplitude comes back, with order 2 its square. In an eigen study its 1 / omega
+// is the straight line that touches it at the search frequency.
 // Periodic sides (periodic.ts): the pressure takes the factors of the solid, p_i = f_i p_root. All matrices of the fluid
 // are formed on its nodes and then added up over the classes of nodes, entry (i, j) times conj(f_i) f_j.
 // Incident plane wave p_i = P exp(-i k d . x): the unknown is the scattered pressure in the whole fluid. p_i solves the
@@ -35,7 +38,7 @@ export interface DrivenFluid {
   /** 3D: outer faces on a sphere about `center`, through which waves leave (second order) */
   spheres?: ReadonlyArray<{ id: string; select: string[]; center: readonly number[] }>;
   /** outer faces that let plane waves out along their normal */
-  planes?: ReadonlyArray<{ id: string; select: string[] }>;
+  planes?: ReadonlyArray<{ id: string; select: string[]; order?: 1 | 2 }>;
   /** faces of given pressure (Pa) */
   pressure?: ReadonlyArray<{ id: string; select: string[]; p: number }>;
   /** periodic conditions with the sides of the fluid in them (the factors come with the system of the solid) */
@@ -286,12 +289,36 @@ export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFl
     if (Math.min(...dist) < R * (1 - 1e-6)) throw new Error(`${f.id}: '${b.id}' is not a sphere about its centre: the distance of its points runs from ${Math.min(...dist).toPrecision(4)} to ${R.toPrecision(4)} m; use an absorbing layer (pml) on other shapes`);
     return { ...FRESH, id: b.id, faces: own, R };
   });
-  const flats = (f.planes ?? []).map((b) => ({ ...FRESH, id: b.id, faces: facetsOn(m, b.select).map((q) => { const x = outer.get([...m.facets.conn.subarray(kf * q, kf * q + kf)].sort((a, b) => a - b).join()); if (!x || x.solid) throw new Error(`${f.id}: '${b.id}' is not on the outer side of the fluid`); if (L && L.of[x.cell]! >= 0) throw new Error(`${f.id}: '${b.id}' lies on an absorbing layer; use one of the two`); return x; }) }));
+  const flats = (f.planes ?? []).map((b) => ({ ...FRESH, id: b.id, order: b.order ?? 1, faces: facetsOn(m, b.select).map((q) => { const x = outer.get([...m.facets.conn.subarray(kf * q, kf * q + kf)].sort((a, b) => a - b).join()); if (!x || x.solid) throw new Error(`${f.id}: '${b.id}' is not on the outer side of the fluid`); if (L && L.of[x.cell]! >= 0) throw new Error(`${f.id}: '${b.id}' lies on an absorbing layer; use one of the two`); return x; }) }));
   const leaves = new Set([...balls, ...flats].flatMap((b) => b.faces));
+  /** gradients along the face of the shape functions at point q of the face in Xf: tangents t1, t2, dN = dN/ds1 (dual of t1) + dN/ds2 (dual of t2) */
+  const faceGrad = (q: number, S: Float64Array): void => {
+    const off = q * kf * (dim - 1), t1 = [0, 0, 0], t2 = [0, 0, 0];
+    if (dim === 2) {
+      for (let i = 0; i < kf; i++) for (let d = 0; d < 2; d++) t1[d]! += Xf[2 * i + d]! * tf.dN[off + i]!;
+      const g = t1[0]! ** 2 + t1[1]! ** 2;
+      for (let i = 0; i < kf; i++) for (let d = 0; d < 2; d++) S[2 * i + d] = (tf.dN[off + i]! * t1[d]!) / g;
+      return;
+    }
+    for (let i = 0; i < kf; i++) for (let d = 0; d < 3; d++) { t1[d]! += Xf[3 * i + d]! * tf.dN[off + 2 * i]!; t2[d]! += Xf[3 * i + d]! * tf.dN[off + 2 * i + 1]!; }
+    const g11 = t1[0]! ** 2 + t1[1]! ** 2 + t1[2]! ** 2, g22 = t2[0]! ** 2 + t2[1]! ** 2 + t2[2]! ** 2, g12 = t1[0]! * t2[0]! + t1[1]! * t2[1]! + t1[2]! * t2[2]!, det = g11 * g22 - g12 * g12;
+    for (let i = 0; i < kf; i++) { const u = tf.dN[off + 2 * i]!, v = tf.dN[off + 2 * i + 1]!, a1 = (g22 * u - g12 * v) / det, a2 = (g11 * v - g12 * u) / det; for (let d = 0; d < 3; d++) S[3 * i + d] = a1 * t1[d]! + a2 * t2[d]!; }
+  };
   /** int p q / (rho c) over the open planes: i times it over omega is their part, i omega times it that of an eigen study */
   const planes = flats.map((b): [Float64Array, Float64Array] => {
     const re = new Float64Array(PL.nnz);
     for (const x of b.faces) { const h = 1 / (f.rho[x.cell]! * f.c[x.cell]!), zs = Array.from(x.nodes, (v) => loc[v]!); over(x, (dS, o) => { for (let i = 0; i < kf; i++) for (let j = 0; j < kf; j++) re[slotOf(PL, zs[i]!, zs[j]!)]! += h * dS * tf.N[o + i]! * tf.N[o + j]!; }); }
+    return folded(re, none);
+  });
+  /** order 2: int grad_s p . grad_s q c / (2 rho) over the open planes; 1 / (i omega^3) times it adds to their part */
+  const slanted = flats.map((b): [Float64Array, Float64Array] | null => {
+    if (b.order !== 2) return null;
+    const re = new Float64Array(PL.nnz), S = new Float64Array(kf * dim);
+    for (const x of b.faces) {
+      const h = f.c[x.cell]! / (2 * f.rho[x.cell]!), zs = Array.from(x.nodes, (v) => loc[v]!);
+      let q = 0;
+      over(x, (dS, o) => { faceGrad(q++, S); for (let i = 0; i < kf; i++) for (let j = 0; j < kf; j++) { let g = 0; for (let d = 0; d < dim; d++) g += S[dim * i + d]! * S[dim * j + d]!; re[slotOf(PL, zs[i]!, zs[j]!)]! += h * dS * g; } });
+    }
     return folded(re, none);
   });
   if (ties) {
@@ -306,11 +333,7 @@ export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFl
       const kw = w / f.c[x.cell]!, ar = 1 / b.R, h = 1 / (f.rho[x.cell]! * w * w), z2 = 2 * (ar * ar + kw * kw), br = ar / z2, bi = -kw / z2, zs = Array.from(x.nodes, (v) => loc[v]!);
       let q = 0;
       over(x, (dS, o) => {
-        // gradient along the face: tangents t1, t2, dN = dN/ds1 (dual of t1) + dN/ds2 (dual of t2)
-        const t1 = [0, 0, 0], t2 = [0, 0, 0], off = q++ * kf * 2;
-        for (let i = 0; i < kf; i++) for (let d = 0; d < 3; d++) { t1[d]! += Xf[3 * i + d]! * tf.dN[off + 2 * i]!; t2[d]! += Xf[3 * i + d]! * tf.dN[off + 2 * i + 1]!; }
-        const g11 = t1[0]! ** 2 + t1[1]! ** 2 + t1[2]! ** 2, g22 = t2[0]! ** 2 + t2[1]! ** 2 + t2[2]! ** 2, g12 = t1[0]! * t2[0]! + t1[1]! * t2[1]! + t1[2]! * t2[2]!, det = g11 * g22 - g12 * g12;
-        for (let i = 0; i < kf; i++) { const u = tf.dN[off + 2 * i]!, v = tf.dN[off + 2 * i + 1]!, a1 = (g22 * u - g12 * v) / det, a2 = (g11 * v - g12 * u) / det; for (let d = 0; d < 3; d++) S[3 * i + d] = a1 * t1[d]! + a2 * t2[d]!; }
+        faceGrad(q++, S);
         for (let i = 0; i < kf; i++) for (let j = 0; j < kf; j++) {
           const N = tf.N[o + i]! * tf.N[o + j]!, G2 = S[3 * i]! * S[3 * j]! + S[3 * i + 1]! * S[3 * j + 1]! + S[3 * i + 2]! * S[3 * j + 2]!, c = slotOf(PL, zs[i]!, zs[j]!);
           re[c]! += h * dS * (ar * N + br * G2); im[c]! += h * dS * (kw * N + bi * G2);
@@ -331,6 +354,8 @@ export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFl
       for (const l of layers(w, 1, 1, 0)) add(K, l.re, l.im, 1);
       for (const l of layers(w, 1, 0, 1)) add(M, l.re, l.im, -1);
       for (const [re, im] of planes) add(D!, re, im, 1);
+      // s / (i omega) = - (2 i / w) s + i omega s / w^2 + ..., touching at omega = w
+      for (const s of slanted) if (s) { add(K, s[1], s[0].map((v) => -v), 2 / w); add(D!, s[0], s[1], 1 / (w * w)); }
       return { ...FRESH, on, K, M, D };
     },
     gradient(re, im) {
@@ -341,7 +366,7 @@ export function addFluid(m: Mesh, solid: Uint8Array, s: PiezoSystem, f: DrivenFl
     parts(w) {
       const re = new Float64Array(P.nnz), im = new Float64Array(P.nnz);
       for (let q = 0; q < P.nnz; q++) { re[q] = Kf[q]! / (w * w) - Mr[q]!; im[q] = KfI[q]! / (w * w) - Mi[q]!; }
-      return [{ ...FRESH, on, re, im }, ...layers(w, 1), ...spheres(w), ...planes.map(([a, b]): FluidPart => ({ ...FRESH, on, re: b.map((v) => -v / w), im: a.map((v) => v / w) }))];
+      return [{ ...FRESH, on, re, im }, ...layers(w, 1), ...spheres(w), ...planes.map(([a, b], l): FluidPart => { const s = slanted[l], h = 1 / (w * w * w); return { ...FRESH, on, re: b.map((v, q) => (s ? h * s[1][q]! : 0) - v / w), im: a.map((v, q) => v / w - (s ? h * s[0][q]! : 0)) }; })];
     },
     load(w) {
       if (!W) return null;
