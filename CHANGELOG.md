@@ -3,6 +3,11 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Silicon follows "What is the Young's Modulus of Silicon?" (Hopcroft, Nix and Kenny 2010): six models now use the stiffness of the crystal, which depends on the direction, instead of an average, and say how the crystal lies: the silicon plate, the channel, the guide on its vibration shield, both beams with holes and the die in the moulded package. Vibration frequencies move by up to 13 %. For the first five the comparison with another solver starts again. The materials page has the values of the paper for the usual directions and for polysilicon.
+- Fixed: three models of lithium niobate with silicon said that the silicon has one stiffness for all directions; they use that of the crystal. Their results are the same.
+
 ## 0.2.25 - 2026-12-29
 
 Two new models: a silicon guide that widens, and a thin glass fibre glued to a silicon taper. Six more models show how closely they agree with another solver, and the bow-tie and horn antennas have finer cells. Large driven 3D wave models need less memory.

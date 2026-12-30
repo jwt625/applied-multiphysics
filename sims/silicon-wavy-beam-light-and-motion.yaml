@@ -1,13 +1,13 @@
 # A quarter of one period of a hanging silicon beam with wavy sides and an elliptical hole. Light and vibrations on one mesh.
 # The sides are drawn with twelve straight pieces per period whose corners lie a little outside the wave, so that the mean width is kept.
 # Mesh error at the edge of the zone: light below 0.02 % (against cells of 0.05 and 0.3 um; 0.5 instead of 0.4 um in the air changes it by less than that); vibrations 0.2 to 0.6 % too high (against cells of 0.04 um; finer ones lower
-# the lowest waves of a similar cell by about 0.2 % more). Metal wall at 1.6 instead of 1.2 um: light moves by at most 0.05 %. Runs of 2026-12-28.
+# the lowest waves of a similar cell by about 0.2 % more). Metal wall at 1.6 instead of 1.2 um: light moves by at most 0.05 %. Runs of 2026-12-28, vibrations 2026-12-29.
 # The middle plane across the beam allows two kinds of vibration; here only the one that carries the middle line sideways or turns it. Its two halves, in the plane of the film and
 # out of it, are two physics on the same mesh.
 schema: amp-spec/0
 id: silicon-wavy-beam-light-and-motion
 title: Wavy silicon beam with holes, light and vibrations of one cell
-description: "One period of a hanging silicon beam, 220 nm thick, with wavy sides and elliptical holes; a quarter is solved and the pictures show all of it. Light with its field across the beam: at the edge of the zone the two lowest waves lie at 202 and 294 THz, both far below the light line at 454 THz, so they stay in the beam. Between those two frequencies no such wave travels along the beam, so a row of these cells is a mirror, for example for light of 1310 nm (229 THz). Vibrations of the same cell from the zone centre to its edge, those that move the middle of the beam sideways: at the edge the lowest lies at 2.6 GHz in the plane of the film and at 3.6 GHz out of it."
+description: "One period of a hanging silicon beam, 220 nm thick, with wavy sides and elliptical holes; a quarter is solved and the pictures show all of it. Light with its field across the beam: at the edge of the zone the two lowest waves lie at 202 and 294 THz, both far below the light line at 454 THz, so they stay in the beam. Between those two frequencies no such wave travels along the beam, so a row of these cells is a mirror, for example for light of 1310 nm (229 THz). Vibrations of the same cell from the zone centre to its edge, those that move the middle of the beam sideways: at the edge the lowest lies at 2.4 GHz in the plane of the film and at 3.8 GHz out of it."
 params:
   a: {value: 0.33, unit: um, description: period along the beam}
   w: {value: 0.56, unit: um, description: mean width of the beam}
@@ -72,7 +72,7 @@ physics:
   - id: flat
     type: elastic
     select: ['dom:beam']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], z: [0, 0, 1]}]}
     bcs:
       - {id: ends_f, type: periodic, select: ['bnd:out.e12', 'bnd:out.e14'], settings: {k: k_rel/2}}
       - {id: mid_f, type: displacement, select: ['bnd:out.e13'], settings: {ux: 0 um, uz: 0 um}}
@@ -80,7 +80,7 @@ physics:
   - id: tilt
     type: elastic
     select: ['dom:beam']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], z: [0, 0, 1]}]}
     bcs:
       - {id: ends_t, type: periodic, select: ['bnd:out.e12', 'bnd:out.e14'], settings: {k: k_rel/2}}
       - {id: mid_t, type: displacement, select: ['bnd:out.e13'], settings: {ux: 0 um, uz: 0 um}}
@@ -213,9 +213,11 @@ provenance:
     materials.Si.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: silicon is not magnetic'}
     materials.air.override.eps_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum (materials/air.yaml eps_r is N/A)'}
     materials.air.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum'}
-    materials.Si.ref: {basis: derived, source: 'materials/silicon.yaml: E 162.58 GPa and nu 0.2231, average over all directions of the stiffness measured by Hall 1967; rho 2329 kg/m^3 (Hall 1967); index of refraction at the search frequency', date: '2026-12-28'}
+    materials.Si.ref: {basis: measured, source: 'materials/silicon.yaml: C (stiffness of the crystal, Hall 1967, the set recommended by Hopcroft, Nix and Kenny 2010); rho 2329 kg/m^3 (Hall 1967); index of refraction at the search frequency', date: '2026-12-29'}
+    physics.flat.settings.crystals: {basis: user, date: '2026-12-29', note: 'assumption: film of a standard (100) wafer, drawn along its flat, so x = [110] and z = [001] (usual orientation, Hopcroft, Nix and Kenny 2010 p.230)'}
+    physics.tilt.settings.crystals: {basis: user, date: '2026-12-29', note: 'assumption: film of a standard (100) wafer, drawn along its flat, so x = [110] and z = [001] (usual orientation, Hopcroft, Nix and Kenny 2010 p.230)'}
 assumptions:
-  - {text: "Silicon with the same stiffness in all directions, the average of the crystal", paths: [materials.Si]}
+  - {text: "Crystalline silicon, film of a (100) wafer with the beam along <110>, the usual orientation; the design names none", paths: [physics.flat.settings.crystals, physics.tilt.settings.crystals]}
   - {text: "Only waves of one kind of symmetry: light with an electric field across the beam in its middle planes, and vibrations that carry the middle line of the beam sideways", paths: [physics.em.bcs.middle, physics.flat.bcs.mid_f, physics.tilt.bcs.mid_t]}
   - {text: "Metal box around the air. Below the light line the light hardly feels it", paths: [physics.em.bcs.box]}
   - {text: "Endless row of equal cells, no loss; the air carries light and no sound", paths: [physics]}

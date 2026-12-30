@@ -1,11 +1,11 @@
 # A thin slice of a long silicon cylinder with an empty round channel, repeated along the channel with the phase of a wave of 1 um. Nothing varies along the channel.
-# Check: a separate calculation along the radius alone, one for each number of waves around the channel, gives the ten frequencies; on the cells of this file they are 0.02 to 0.12 %
-# higher, and the share of energy near the channel is within 0.004. With an outer radius of 7 instead of 5 um the seven guided waves move by less than 0.001 %, the other three by 0.4 %.
-# Runs of 2026-12-28.
+# Check with one stiffness for all directions (E 162.58 GPa, nu 0.2231): a separate calculation along the radius alone, one for each number of waves around the channel, gives ten
+# frequencies; on the cells of this file they are 0.02 to 0.12 % higher, and the share of energy near the channel is within 0.004 (2026-12-28). With the crystal, as below: an outer
+# radius of 7 instead of 5 um moves the nine guided waves by less than 0.005 %; cells of 0.45 and 0.17 um instead of 0.6 and 0.2 um lower them by less than 0.06 % (2026-12-29).
 schema: amp-spec/0
 id: channel-guided-sound
 title: Sound that follows an empty channel in silicon
-description: "A round empty channel, 2 um wide, in solid silicon. Its wall guides sound: at a wavelength of 1 um seven waves run along the channel between 5.05 and 5.27 GHz, slower than any wave inside the silicon at this wavelength (5.34 GHz), so they cannot leave the wall. They differ in the number of waves around the channel: one keeps it round, the others move it sideways, make it oval or give it three lobes, each of these twice at one frequency. More than 90 percent of their energy lies within 1 um of the wall. The next waves fill the whole cylinder and depend on its drawn size."
+description: "A round empty channel, 2 um wide, in solid silicon. Its wall guides sound: at a wavelength of 1 um nine waves run along the channel between 5.13 and 5.54 GHz, slower than any wave inside the silicon at this wavelength (5.65 GHz), so they cannot leave the wall. They differ in the number of waves around the channel: one keeps it round, the others move it sideways, make it oval or give it three or four lobes, each of these in two directions. The silicon is a crystal, stiffer in some directions than in others, so the two oval waves differ by 0.04 GHz. More than 90 percent of the energy of all nine lies within 1 um of the wall. Faster waves can leave it."
 params:
   r_i: {value: 1, unit: um, description: radius of the channel}
   r_near: {value: 2, unit: um, description: radius up to which the motion counts as near the channel}
@@ -37,7 +37,7 @@ physics:
   - id: solid
     type: elastic
     select: ['dom:s']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], z: [0, 0, 1]}]}
     bcs:
       - {id: along, type: periodic, select: ['bnd:s.bottom', 'bnd:s.top'], settings: {k: l/lam}}
       - {id: held, type: fixed, select: ['bnd:out.edge']}
@@ -96,14 +96,15 @@ results:
       items:
         - {id: three_s, type: surface, expr: solid.normU, unit: nm}
         - {id: three_d, type: deformation, expr: solid.u_re, scale: auto}
-    - id: box
+    - id: four
       type: plot3d
-      label: Wave of the outer cylinder, not of the channel
+      label: Wave with four lobes around the channel
       data: row
       steps: 7
+      view: {hide: ['dom:far', 'dom:front'], camera: {from: [0.35, -1.5, 0.55], zoom: 1.1}}
       items:
-        - {id: box_s, type: surface, expr: solid.normU, unit: nm}
-        - {id: box_d, type: deformation, expr: solid.u_re, scale: auto}
+        - {id: four_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: four_d, type: deformation, expr: solid.u_re, scale: auto}
 provenance:
   values:
     params.r_i: {basis: user, date: '2026-12-28', note: 'design value of the author'}
@@ -115,8 +116,9 @@ provenance:
     params.m_all: {basis: user, date: '2026-12-28', note: 'scale of the shapes in this solver'}
     params.h: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
     params.h_wall: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
-    materials.Si.ref: {basis: derived, source: 'materials/silicon.yaml: E 162.58 GPa and nu 0.2231, average over all directions of the stiffness measured by Hall 1967; rho 2329 kg/m^3 (Hall 1967)', date: '2026-12-28'}
+    materials.Si.ref: {basis: measured, source: 'materials/silicon.yaml: C (stiffness of the crystal, Hall 1967, the set recommended by Hopcroft, Nix and Kenny 2010); rho 2329 kg/m^3 (Hall 1967)', date: '2026-12-29'}
+    physics.solid.settings.crystals: {basis: user, date: '2026-12-29', note: 'assumption: channel along the normal [001] of a standard (100) wafer; x = [110] only turns the pictures'}
 assumptions:
-  - {text: "Silicon with the same stiffness in all directions, the average of the crystal", paths: [materials.Si]}
+  - {text: "Crystalline silicon with the channel along a cube axis, as a hole etched straight into a (100) wafer. Along another direction the frequencies are different", paths: [physics.solid.settings.crystals]}
   - {text: "The outer face is held; a wave that reaches it belongs to the drawn cylinder, not to the channel", paths: [physics.solid.bcs.held]}
   - {text: "Nothing inside the channel, no loss", paths: [physics.solid]}

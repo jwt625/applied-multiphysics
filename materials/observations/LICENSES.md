@@ -13,7 +13,7 @@ Our own compilation and table format, meaning the collected tables and the value
 | CC BY-NC-ND | 2 | 23 | only single numbers are given here; the article may not be reused commercially or in changed form |
 | US government work | 14 | 110 | no US copyright; cite the report |
 | Other papers, theses and data sheets | 147 | 1435 | cite the original; numbers only, the documents keep their own notices |
-| Values used in simulations | 109 | 0 | see the terms of each source below; 52 of these sources also stand in the groups above |
+| Values used in simulations | 110 | 0 | see the terms of each source below; 52 of these sources also stand in the groups above |
 | Listed, values not published here | 2 | 0 | read the values in the source |
 
 ## refractiveindex.info (CC0 1.0)
@@ -333,6 +333,7 @@ Sources of the default and alternative values of the simulation library. Rows co
 | J. Baker-Jarvis, M. D. Janezic, B. F. Riddle, R. T. Johnk, P. Kabos, C. L. Holloway, R. G. Geyer, C. A. Grosvenor, Measuring the permittivity and permeability of lossy materials: solids, liquids, metals, building materials, and negative-index materials, NIST Technical Note 1536 (February 2005) | https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1536.pdf | ptfe | 2 | not stated in the NIST report read |
 | J. Becker, E. Fretwurst, R. Klanner, Measurements of charge carrier mobilities and drift velocity saturation in bulk silicon of <111> and <100> crystal orientation at high electric fields, Solid-State Electron. 56, 104 (2011); arXiv:1007.4432 | https://doi.org/10.1016/j.sse.2010.10.009 | silicon | 1 | not stated in our record |
 | J. Chan, A. H. Safavi-Naeini, J. Hill, S. Meenehan, O. Painter, Optimized optomechanical crystal cavity with acoustic radiation shield, Appl. Phys. Lett. 101, 081115 (2012); arXiv:1206.2099v1 | https://doi.org/10.1063/1.4747726 | silicon | 1 | not stated in the copy read (arXiv) |
+| M. A. Hopcroft, W. D. Nix, T. W. Kenny, What is the Young's Modulus of Silicon?, J. Microelectromech. Syst. 19(2), 229-238 (2010) | https://doi.org/10.1109/JMEMS.2009.2039697 | silicon | 6 | copyright IEEE (notice on the paper) |
 | J. J. Hall, Electronic effects in the elastic constants of n-type silicon, Phys. Rev. 161(3), 756-761 (1967) | https://doi.org/10.1103/PhysRev.161.756 | silicon | 11 | not stated in the copy read |
 | J. Krupka et al., Measurements of permittivity, dielectric loss tangent, and resistivity of float-zone silicon at microwave frequencies, IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006) | https://doi.org/10.1109/TMTT.2006.883655 | silicon | 1 | copyright IEEE (notice on the paper) |
 | J. Pastrnak, L. Roskovcova, Refraction index measurements on AlN single crystals, Phys. Status Solidi 14, K5-K8 (1966) | https://doi.org/10.1002/pssb.19660140127 | aln | 1 | numbers taken from the refractiveindex.info database: CC0 1.0 |

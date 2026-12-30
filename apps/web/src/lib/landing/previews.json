@@ -342,10 +342,10 @@
    "plot": "total"
   },
   "channel-guided-sound": {
-   "hash": "f2613a44753b2153748f7bab73d84d79440896313d3b402477093080966b3531",
+   "hash": "1a1448664775a69606de04c246a83d57164c0c1fb9aa1d2ac6e7f719682a94e2",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
-   "engine": "4d8d4274c332",
-   "date": "2026-12-28",
+   "engine": "51be436d22f7",
+   "date": "2026-12-29",
    "files": {
     "geom": "channel-guided-sound-geom.webp",
     "mesh": "channel-guided-sound-mesh.webp",
@@ -353,7 +353,7 @@
    },
    "status": "solved",
    "cells": 3918,
-   "solveMs": 14189,
+   "solveMs": 12838,
    "plot": "round"
   },
   "chip-heater-maps-full-face-cooling": {
@@ -1676,10 +1676,10 @@
    "plot": "film_moves"
   },
   "ln-film-on-silicon-100ghz": {
-   "hash": "882e02449d8dac8de00bf84a667671e8ae13fe0de2b346f6583f754d2b63c1c5",
+   "hash": "6ddf099c92e41b466c7fcc8b91b72fe154492e8a134bd36e07a41bb3a71d5400",
    "materials": "4afe390850410b0d52d08e9d235e6906a58a284ebf25845d26427d492fbd19e2",
-   "engine": "3a6ec8916afd",
-   "date": "2026-12-28",
+   "engine": "51be436d22f7",
+   "date": "2026-12-29",
    "files": {
     "geom": "ln-film-on-silicon-100ghz-geom.webp",
     "mesh": "ln-film-on-silicon-100ghz-mesh.webp",
@@ -1687,7 +1687,7 @@
    },
    "status": "solved",
    "cells": 30704,
-   "solveMs": 48609,
+   "solveMs": 39034,
    "plot": "motion"
   },
   "ln-folded-bender": {
@@ -1901,10 +1901,10 @@
    "plot": "side"
   },
   "ln-transducer-cell-on-silicon": {
-   "hash": "462058ed54424f08031408fd83f14d167e5a06c170fd861ee21ae3a6a3021412",
+   "hash": "c4bf88ea15517b0fab9546dfb44e08a22e15b54274ad8941ad5544748f6c43ca",
    "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
-   "engine": "70acd98fbb46",
-   "date": "2026-12-28",
+   "engine": "51be436d22f7",
+   "date": "2026-12-29",
    "files": {
     "geom": "ln-transducer-cell-on-silicon-geom.webp",
     "mesh": "ln-transducer-cell-on-silicon-mesh.webp",
@@ -1912,7 +1912,7 @@
    },
    "status": "solved",
    "cells": 3939,
-   "solveMs": 4013,
+   "solveMs": 3433,
    "plot": "wave"
   },
   "loop-beside-line": {
@@ -2435,10 +2435,10 @@
    "plot": "Ez_field"
   },
   "package-moisture-warpage": {
-   "hash": "8cea5726f672a519796fb0966cf1a2753733388d665c1dcae00da5ded41e8906",
-   "materials": "",
-   "engine": "88c26d4276aa",
-   "date": "2026-12-28",
+   "hash": "9b12f6f931141be66407350e7b0b9f050c646d25ef4e9b8ae921f2869c54d2c3",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "51be436d22f7",
+   "date": "2026-12-29",
    "files": {
     "geom": "package-moisture-warpage-geom.webp",
     "mesh": "package-moisture-warpage-mesh.webp",
@@ -2446,7 +2446,7 @@
    },
    "status": "solved",
    "cells": 2902,
-   "solveMs": 476,
+   "solveMs": 430,
    "plot": "uptake",
    "line": true
   },
@@ -3311,10 +3311,10 @@
    "plot": "wave"
   },
   "silicon-guide-vibration-shield": {
-   "hash": "ae7ec2c7eece9cfbea371a074fdb7071aec3c9982c247f97425ef75b974a5889",
+   "hash": "1396402a9521e1f27eed7debc601dce5151619170ec5f9f5a184d095ac3ab952",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
-   "engine": "cf8d48ac2237",
-   "date": "2026-12-28",
+   "engine": "51be436d22f7",
+   "date": "2026-12-29",
    "files": {
     "geom": "silicon-guide-vibration-shield-geom.webp",
     "mesh": "silicon-guide-vibration-shield-mesh.webp",
@@ -3322,7 +3322,7 @@
    },
    "status": "solved",
    "cells": 4860,
-   "solveMs": 5638,
+   "solveMs": 4926,
    "plot": "first"
   },
   "silicon-guide-widening": {
@@ -3356,10 +3356,10 @@
    "plot": "T_map"
   },
   "silicon-nanobeam-breathing-cell": {
-   "hash": "c5c9c2a4deccab831a8e780f06564e037661a42bc0feb59075a4ddeefacc306c",
+   "hash": "36303b5f185c6a5678e1099e15eaf75c953df7517b0132fd0912e7fd46baff79",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
-   "engine": "b82e43a75151",
-   "date": "2026-12-28",
+   "engine": "51be436d22f7",
+   "date": "2026-12-29",
    "files": {
     "geom": "silicon-nanobeam-breathing-cell-geom.webp",
     "mesh": "silicon-nanobeam-breathing-cell-mesh.webp",
@@ -3367,14 +3367,14 @@
    },
    "status": "solved",
    "cells": 5796,
-   "solveMs": 6526,
+   "solveMs": 5406,
    "plot": "light_1"
   },
   "silicon-plate-waves": {
-   "hash": "d4afff44eadd14fb62199d963108377f543d0ab2645974b124b0b4831634ce8a",
+   "hash": "741d9e92935e9b138e436102300e410e9b9921020f83092e882f0364aef3624b",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
-   "engine": "4d8d4274c332",
-   "date": "2026-12-28",
+   "engine": "51be436d22f7",
+   "date": "2026-12-29",
    "files": {
     "geom": "silicon-plate-waves-geom.webp",
     "mesh": "silicon-plate-waves-mesh.webp",
@@ -3382,7 +3382,7 @@
    },
    "status": "solved",
    "cells": 594,
-   "solveMs": 1583,
+   "solveMs": 1523,
    "plot": "bend"
   },
   "silicon-rib-junction-capacitance": {
@@ -3464,10 +3464,10 @@
    "plot": "field_fwd"
   },
   "silicon-strip-on-metal-comb": {
-   "hash": "1cfdc148818b053b6060c697d59daf103a30142dc104b23489b304c033b22c6b",
+   "hash": "106f96a20d3e8bb0451144ddf24f11cdb16c12b225049d062afa2427bac9d5f3",
    "materials": "3de5bb4cbc789321c4c60e5b4a010257e49af35bdc303c0c532bcb4d39eabc0a",
-   "engine": "cf8d48ac2237",
-   "date": "2026-12-28",
+   "engine": "51be436d22f7",
+   "date": "2026-12-29",
    "files": {
     "geom": "silicon-strip-on-metal-comb-geom.webp",
     "mesh": "silicon-strip-on-metal-comb-mesh.webp",
@@ -3475,7 +3475,7 @@
    },
    "status": "solved",
    "cells": 6204,
-   "solveMs": 8879,
+   "solveMs": 7339,
    "plot": "w0"
   },
   "silicon-strip-titania-coating": {
@@ -3509,10 +3509,10 @@
    "plot": "pair_up"
   },
   "silicon-wavy-beam-light-and-motion": {
-   "hash": "70d5e3c867cbb84294bc0c3282f2a32c2a7b03b656d278778405e91c3f4fea47",
+   "hash": "20357cb0e716867f522361e004509517a735c4b8e6fa53f6a871adbbfdd1b60a",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
-   "engine": "4d8d4274c332",
-   "date": "2026-12-28",
+   "engine": "51be436d22f7",
+   "date": "2026-12-29",
    "files": {
     "geom": "silicon-wavy-beam-light-and-motion-geom.webp",
     "mesh": "silicon-wavy-beam-light-and-motion-mesh.webp",
@@ -3520,7 +3520,7 @@
    },
    "status": "solved",
    "cells": 3633,
-   "solveMs": 3142,
+   "solveMs": 2917,
    "plot": "light_1"
   },
   "silicone-layer-well-shrinkage": {

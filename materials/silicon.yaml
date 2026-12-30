@@ -17,6 +17,12 @@ sources:
     access: local_cache
     read: "text of the published version, journal p.757 Sec. II (density), p.758 Table III and p.760 Table VI (moduli); read 2026-11-06"
     licence: "not stated in the copy read"
+  hopcroft2010:
+    citation: "M. A. Hopcroft, W. D. Nix, T. W. Kenny, What is the Young's Modulus of Silicon?, J. Microelectromech. Syst. 19(2), 229-238 (2010)"
+    doi: 10.1109/JMEMS.2009.2039697
+    access: local_cache
+    read: "full text and page images of the published version: Table III (p.232), eqs. (7) to (10) (p.233), Table IV and eqs. (11) to (15) (p.234), Table V (p.236), Table VI (p.237); read 2026-12-29"
+    licence: "copyright IEEE (notice on the paper)"
   janaf1998:
     citation: "M. W. Chase Jr., NIST-JANAF Thermochemical Tables, 4th ed., J. Phys. Chem. Ref. Data Monograph 9 (1998), p.1881, Silicon (Si) reference-state table"
     url: https://janaf.nist.gov/tables/Si-001.html
@@ -153,10 +159,25 @@ properties:
     locator: "journal p.758 Table III column 'Present study': C11 1.6564, C12 0.6394, C44 0.7951 (1e12 dyn/cm2, pure Si, 25 C)"
     accessed: 2026-11-06
     derivation: "1e12 dyn/cm2 = 100 GPa (exact); values multiplied by 100"
-    uncertainty: {rel: 0.0002, note: "Table III: +-0.02 %; Table VI (p.760): C11 1.6564 +- 0.0003, C44 0.7951 +- 0.0002 (1e12 dyn/cm2)"}
+    uncertainty: {rel: 0.0002, note: "Table III: +-0.02 %; Table VI (p.760): C11 1.6564 +- 0.0003, C44 0.7951 +- 0.0002 (1e12 dyn/cm2). Not covered: doping (heavy doping lowers the constants by typically 1 to 3 %, Hopcroft 2010 p.232) and temperature (see note)"}
     conditions: {T: "25 degC", text: "adiabatic moduli, ultrasonic pulse echo; pure Si"}
     valid: {T: {unit: degC, range: [25, 25]}, note: "single measured temperature (Hall gives Cij(T) only 4.2-310 K in figures)"}
+    note: "The constants that Hopcroft, Nix and Kenny 2010 recommend for silicon: their Table III (p.232) takes them from Hall 1967 and prints them rounded (165.6, 63.9, 79.5 GPa, alternative hopcroft2010); the values here are those of Hall in full. For finite-element work the paper recommends this full set, with the axes of the crystal stated (p.233, p.236). On a standard (100) wafer the flat, and so x and y of most designs, runs along <110> (p.230). Temperature near 25 degC, first order in 1e-6/degC, for p-type 4 ohm cm: C11 -73.25, C12 -91.59, C44 -60.14 (its Table IV, p.234, after Bourgeois et al. 1997); not applied here"
     alternatives:
+      - id: hopcroft2010
+        use: "the same constants as printed in Table III of Hopcroft 2010 (to repeat a calculation that used them)"
+        tensor:
+          symmetry: cubic
+          components: {C11: 165.6, C12: 63.9, C44: 79.5}
+        unit: GPa
+        basis: measured
+        reading: {kind: second_hand, status: quoted, note: "Values of Hall 1967 as rounded in Hopcroft 2010.", checked: 2026-12-29}
+        source: hopcroft2010
+        locator: "p.232 Table III (values for 298 K, from Hall)"
+        accessed: 2026-12-29
+        uncertainty: {na: "not stated in the paper; rounded from Hall 1967"}
+        conditions: {T: "298 K"}
+        valid: {T: {unit: K, range: [298, 298]}}
       - id: mcskimin1964
         use: "sensitivity (second measurement in the same table)"
         tensor:
@@ -183,8 +204,44 @@ properties:
     uncertainty: {na: "averaging-rule spread: Voigt 165.72, Reuss 159.41 GPa (alternatives); the measurement uncertainty of C (0.02 %) is far smaller"}
     conditions: {T: "25 degC", text: "isotropic average for models that take scalar E, nu (e.g. TSV or die thermal stress with an isotropic solver); use C for anisotropic models"}
     valid: {T: {unit: degC, range: [25, 25]}, note: "C measured at 25 C only"}
-    note: "modelling choice of an isotropic equivalent (Hill average), stated so that isotropic elastic models can run from the library; direction-dependent stress needs C"
+    note: "modelling choice of an isotropic equivalent (Hill average), stated so that isotropic elastic models can run from the library; direction-dependent stress needs C. Hopcroft, Nix and Kenny 2010 give no single value for the crystal: the right one depends on orientation and load (p.236), and for finite elements they recommend the full set C. Their values by load (Table VI, p.237): narrow beam or pull along <110> 169 GPa (alternative dir110), along <100> 130 GPa (dir100); wide plate bent about an in-plane <110> 170 GPa for E/(1 - nu^2); equal stress in both directions of a (100) film or wafer 180 GPa for E/(1 - nu); stress concentrations 166 GPa (voigt); twisting a <110> beam G 50.9 GPa; hydrostatic K 97.8 GPa. Polysilicon: alternative polysilicon"
     alternatives:
+      - id: dir110
+        use: "pull, or bending of a narrow beam (length over 5 widths), along <110>: parallel or perpendicular to the flat of a standard (100) wafer"
+        value: 169
+        unit: GPa
+        basis: derived
+        source: hopcroft2010
+        locator: "p.233 eqs. (8) and (10), p.237 Table VI"
+        accessed: 2026-12-29
+        derivation: "1/E = S11 - ((S11 - S12) - S44/2)/2 from the constants of Hall 1967; 168.96 GPa with his values in full (computed 2026-12-29)"
+        uncertainty: {na: "not stated in the paper"}
+        conditions: {T: "298 K"}
+        valid: {T: {unit: K, range: [298, 298]}}
+      - id: dir111
+        use: "pull along <111>, the stiffest direction; the paper gives no Poisson ratio for it"
+        value: 188
+        unit: GPa
+        basis: derived
+        source: hopcroft2010
+        locator: "p.233 eq. (10) and text of Sec. IX A"
+        accessed: 2026-12-29
+        derivation: "1/E = S11 - 2 ((S11 - S12) - S44/2)/3 from the constants of Hall 1967; 187.69 GPa with his values in full (computed 2026-12-29)"
+        uncertainty: {na: "not stated in the paper"}
+        conditions: {T: "298 K"}
+        valid: {T: {unit: K, range: [298, 298]}}
+      - id: polysilicon
+        use: "deposited polycrystalline silicon without a preferred direction of its grains (pairs with nu alternative polysilicon; G 65 GPa)"
+        value: 160
+        unit: GPa
+        basis: measured
+        reading: {kind: second_hand, status: quoted, note: "Average recommended by W. N. Sharpe Jr., The MEMS Handbook (2002), from many tests of films, as given in Hopcroft 2010.", checked: 2026-12-29}
+        source: hopcroft2010
+        locator: "p.234 Sec. IX E; p.236 Sec. XII"
+        accessed: 2026-12-29
+        uncertainty: {na: "not stated; the paper says that films differ widely with their deposition"}
+        conditions: {text: "polysilicon films"}
+        valid: {T: {na: "not stated"}}
       - id: voigt
         use: "upper bound of the isotropic average (sensitivity)"
         value: 165.72
@@ -234,6 +291,30 @@ properties:
     valid: {T: {unit: degC, range: [25, 25]}, note: "C measured at 25 C only"}
     note: "modelling choice of an isotropic equivalent (Hill average); see E"
     alternatives:
+      - id: dir110
+        use: "pull along <110>, contraction along the other <110> of a (100) wafer (pairs with E alternative dir110); towards the wafer normal it is 0.36"
+        value: 0.064
+        unit: "1"
+        basis: derived
+        source: hopcroft2010
+        locator: "p.233 eq. (8); p.234 text below eq. (12); p.237 Table VI"
+        accessed: 2026-12-29
+        derivation: "eq. (12) of the paper with the constants of Hall 1967; his values in full give 0.0625 (computed 2026-12-29), the paper prints 0.064"
+        uncertainty: {na: "not stated in the paper"}
+        conditions: {T: "298 K"}
+        valid: {T: {unit: K, range: [298, 298]}}
+      - id: polysilicon
+        use: "deposited polycrystalline silicon (pairs with E alternative polysilicon)"
+        value: 0.22
+        unit: "1"
+        basis: measured
+        reading: {kind: second_hand, status: quoted, note: "Average recommended by W. N. Sharpe Jr., The MEMS Handbook (2002), as given in Hopcroft 2010.", checked: 2026-12-29}
+        source: hopcroft2010
+        locator: "p.234 Sec. IX E; p.236 Sec. XII"
+        accessed: 2026-12-29
+        uncertainty: {na: "not stated; the paper says that films differ widely with their deposition"}
+        conditions: {text: "polysilicon films"}
+        valid: {T: {na: "not stated"}}
       - id: voigt
         use: "Voigt average (sensitivity; pairs with E alternative voigt)"
         value: 0.2177
