@@ -8,8 +8,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - New physics: rubber at large deformation in 2D cross-sections (plane strain), pressed against rigid walls, with friction. Law of Mooney and Rivlin, nearly incompressible.
 - A stationary study can follow a path: a parameter takes its values one after the other, and every step starts from the one before.
 - New model: a rubber ring pressed into a groove by a lid, with the stress in the ring, the pressure on its surface and the force against the travel of the lid.
-- Silicon follows "What is the Young's Modulus of Silicon?" (Hopcroft, Nix and Kenny 2010): six models now use the stiffness of the crystal, which depends on the direction, instead of an average, and say how the crystal lies: the silicon plate, the channel, the guide on its vibration shield, both beams with holes and the die in the moulded package. Vibration frequencies move by up to 13 %. For the first five the comparison with another solver starts again. The materials page has the values of the paper for the usual directions and for polysilicon.
+- Silicon follows "What is the Young's Modulus of Silicon?" (Hopcroft, Nix and Kenny 2010): six models now use the stiffness of the crystal, which depends on the direction, instead of an average, and say how the crystal lies: the silicon plate, the channel, the guide on its vibration shield, both beams with holes and the die in the moulded package. Vibration frequencies move by up to 13 %. The materials page has the values of the paper for the usual directions and for polysilicon.
 - Fixed: three models of lithium niobate with silicon said that the silicon has one stiffness for all directions; they use that of the crystal. Their results are the same.
+- Three more rebuilt models show how closely they agree with another solver: the folding table, the stretched film with a ring in a tube, whose largest difference has a known cause, and the lithium niobate beam with a cavity. The five models of silicon with the stiffness of the crystal show it again, compared with the stiffness of the other calculation.
 
 ## 0.2.25 - 2026-12-29
 

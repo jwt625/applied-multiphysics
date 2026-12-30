@@ -52,7 +52,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 24 | Folded bender and tilt mirror | ln-folded-bender, ln-tilt-mirror | 0.2.13 | mirror; bender: resonances only | 3 within 1 %; 4 within 10 % | bender: movement, charge and signs not compared |
 | 25 | Fibre with a weight against vibration | fibre-vibration-weight | 0.2.14 | yes | 1 within 0.1 %; 1 within 1 %; 2 within 10 % | |
 | 26 | Silicon crystal cavity for millimetre waves | silicon-beam-crystal-cell (one cell) | 0.2.14 | cell | 2 within 0.1 % | whole cavity: about 8 GB (estimate), more than a page can use |
-| 27 | Lithium niobate mirror cell and nanobeam | ln-beam-light-and-motion (one cell), ln-beam-cavity (short beam) | 0.2.18, 0.2.21 | cell | cell: 1 within 0.1 %; 1 within 1 %; 3 within 10 % | beam: a longer one is solved, its comparison follows |
+| 27 | Lithium niobate mirror cell and nanobeam | ln-beam-light-and-motion (one cell), ln-beam-cavity (short beam) | 0.2.18, 0.2.21 | cell and beam | cell: 1 within 0.1 %; 1 within 1 %; 3 within 10 %. beam: 1 within 0.1 %; 1 within 1 % | beam compared on the longer one of the other calculation; three lower vibrations are not in its list, a fourth mixes with others there |
 | 28 | Lithium niobate plate in water | ln-plate-in-water | 0.2.15 | yes | 3 within 10 %; 1 further off | |
 | 29 | Coaxial post that feeds a flat round guide | coax-to-round-flat-guide | 0.2.18 | yes | 2 within 0.1 %; 1 within 10 % | |
 | 30 | Flat microwave guide with a tube through it | flat-guide-round-tube | 0.2.18 | yes | 2 within 1 %; 2 within 10 % | |
@@ -89,9 +89,9 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 61 | Coil pair with a thin, highly permeable disc, inductance | coil-pair-permeable-disc | 0.2.22 | yes | 2 within 0.1 % | |
 | 62 | Loop beside a line, mutual inductance | loop-beside-line | 0.2.22 | yes | 1 within 1 % | |
 | 63 | Current in a ladder-shaped line, resistance | ladder-line-resistance | 0.2.22 | yes | 2 within 0.1 % | |
-| 64 | Sound modes of a thin silicon plate | silicon-plate-waves | 0.2.22 | no | comparison not finished | stiffness of the crystal since 2026-12-29, was the average over all directions |
-| 65 | Sound along a hollow channel in a solid | channel-guided-sound | 0.2.22 | no | comparison not finished | stiffness of the crystal since 2026-12-29, was the average over all directions |
-| 66 | Wavy silicon guide with holes, sound and light | silicon-wavy-beam-light-and-motion | 0.2.22 | no | comparison not finished | stiffness of the crystal since 2026-12-29, was the average over all directions |
+| 64 | Sound modes of a thin silicon plate | silicon-plate-waves | 0.2.22 | yes | 2 within 1 % | compared with the one stiffness for all directions of the other calculation; the model has that of the crystal since 2026-12-29 |
+| 65 | Sound along a hollow channel in a solid | channel-guided-sound | 0.2.22 | yes | 1 within 0.1 %; 1 within 1 % | compared with the one stiffness for all directions of the other calculation; the model has that of the crystal since 2026-12-29 |
+| 66 | Wavy silicon guide with holes, sound and light | silicon-wavy-beam-light-and-motion | 0.2.22 | yes | 1 within 0.1 %; 2 within 1 % | compared with the one stiffness for all directions of the other calculation; the model has that of the crystal since 2026-12-29 |
 | 67 | Lithium niobate transducer cell on a silicon plate | ln-transducer-cell-on-silicon | 0.2.23 | yes | 1 within 1 %; 1 within 10 % | |
 | 68 | Transducer that feeds waves into a silicon plate | transducer-into-silicon-plate | 0.2.23 | yes | 2 within 10 % | |
 | 69 | Sound guided by a lithium niobate ridge on sapphire | ln-ridge-on-sapphire-sound | 0.2.23 | yes | 1 within 1 % | |
@@ -102,7 +102,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 74 | Two coupled resonances as a circuit | two-coupled-resonators | 0.2.22 | yes | 2 within 0.1 % | |
 | 75 | Transmission line between two coupling capacitors | line-between-capacitors | 0.2.22 | yes | 4 within 0.1 % | |
 | 76 | Lithium niobate block between rows of blocks, absorbing ends | ln-block-between-block-rows | 0.2.24 | yes | 1 within 10 % | |
-| 77 | Silicon sound guide anchored through a shield lattice | silicon-guide-vibration-shield | 0.2.23 | no | comparison not finished | stiffness of the crystal since 2026-12-29, was the average over all directions |
+| 77 | Silicon sound guide anchored through a shield lattice | silicon-guide-vibration-shield | 0.2.23 | yes | 1 within 1 %; 1 within 10 % | compared with the one stiffness for all directions of the other calculation; the model has that of the crystal since 2026-12-29 |
 | 78 | Metal fingers over a lithium niobate ridge on sapphire | metal-comb-on-ln-ridge | 0.2.23 | yes | 1 within 10 % | |
 | 79 | Lithium niobate disk resonator on tethers | ln-disk-on-tethers | 0.2.24 | yes | 2 within 1 %; 1 further off | |
 | 80 | Lithium niobate film on a thin silicon membrane near 100 GHz | ln-film-on-silicon-100ghz | 0.2.23 | yes | 1 within 0.1 %; 2 further off | |
@@ -118,10 +118,10 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 90 | Thin fibre glued to a silicon taper | fibre-into-silicon-taper | 0.2.25 | yes | 1 within 0.1 %; 1 further off | |
 | 91 | Silicon guide that widens | silicon-guide-widening | 0.2.25 | yes | 2 within 0.1 % | |
 | 92 | Two lithium niobate ridges with a gap | ln-ridges-across-gap | 0.2.22 | yes | 1 within 0.1 %; 1 within 1 % | |
-| 93 | Silicon nanobeam mirror cell, light and sound | silicon-nanobeam-breathing-cell | 0.2.23 | no | comparison not finished | stiffness of the crystal since 2026-12-29, was the average over all directions |
+| 93 | Silicon nanobeam mirror cell, light and sound | silicon-nanobeam-breathing-cell | 0.2.23 | yes | 3 within 0.1 % | compared with the one stiffness for all directions of the other calculation; the model has that of the crystal since 2026-12-29 |
 | 94 | Levels in a complex potential | complex-potential-levels | 0.2.23 | yes | 1 within 0.1 % | |
-| 95 | Membrane with a weight in a tube, sound transmission | stretched-film-ring-in-tube | 0.2.24 | no | comparison not finished | rated quantities are written down; the other result has to be read |
-| 96 | Folding table that sags under a load | folding-table-load | 0.2.24 | no | comparison not finished | rated quantities are written down; the other result has to be read |
+| 95 | Membrane with a weight in a tube, sound transmission | stretched-film-ring-in-tube | 0.2.24 | yes | 1 within 0.1 %; 1 within 10 %; 1 further off | pressure behind the film misses at one of five frequencies; cause shown: the other calculation counts the push of the sound under the ring twice |
+| 96 | Folding table that sags under a load | folding-table-load | 0.2.24 | yes | 2 within 10 % | braces sit a little higher than in the other calculation, a part of the difference; cause of the rest not known |
 | 97 | Heat stress of rubber letters in glass | rubber-letters-in-glass | 0.2.23 | yes | 3 within 0.1 %; 1 within 1 % | |
 | 98 | Tapered steel strip bent to an arc | bent-tapered-steel-strip | 0.2.24 | yes | 1 within 10 % | |
 | 100 | Copper rod with seven aluminium plates in still air | copper-rod-seven-plates | 0.2.23 | yes | 2 within 0.1 %; 2 within 1 %; 1 within 10 % | |
@@ -316,6 +316,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-29 19:30 PST: release 0.2.25 prepared: targets 90 and 91, levels of six models, finer horn and bow-tie, less memory for driven 3D waves, library values at the frequency of the study. Left: 95 and 96 to compare (originals to be copied again), 26 and 27 in part, 99 not started.
 - 2026-12-29 19:39 PST: release 0.2.25 live; five models solve on the site.
 - 2026-12-29 21:53 PST, decisions of the owner: target 99 (rubber ring) starts now; the stiffness of silicon follows Hopcroft, Nix and Kenny, J. Microelectromech. Syst. 19(2), 229 (2010), doi 10.1109/JMEMS.2009.2039697, instead of the two rules used so far.
+- 2026-12-29 23:27 PST: targets 95, 96 and the short beam of 27 compared, on the cells of the published models; rated quantities written down before the results were read. Targets 64, 65, 66, 77 and 93 rated again: cells and lengths are unchanged since their first comparison, and with the stiffness of the other calculation the present files give the same frequencies as before, so those levels hold for that comparison. The local script that makes the levels now stops when a published entry is newer than its own.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.

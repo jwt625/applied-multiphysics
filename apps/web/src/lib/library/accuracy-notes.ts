@@ -42,11 +42,4 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
 	'line-current-index-by-angle': 'The other calculation does not resolve the waves in front of the source, so it is no reference; a second method of our own stands instead',
 	'rubber-ring-in-groove': 'The comparison with another solver is not finished',
-	'folding-table-load': 'The comparison with another solver is not finished',
-	'stretched-film-ring-in-tube': 'The comparison with another solver is not finished',
-	'silicon-plate-waves': 'The comparison with another solver is not finished',
-	'channel-guided-sound': 'The comparison with another solver is not finished',
-	'silicon-guide-vibration-shield': 'The comparison with another solver is not finished',
-	'silicon-nanobeam-breathing-cell': 'The comparison with another solver is not finished',
-	'silicon-wavy-beam-light-and-motion': 'The comparison with another solver is not finished',
 };
