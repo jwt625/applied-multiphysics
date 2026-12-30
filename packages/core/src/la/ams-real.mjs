@@ -166,9 +166,9 @@ export function buildAMSReal({ pat, val, G, Pis, amg = {} }) {
 /**
  * Two-level p-multigrid for the real SPD order-2 hierarchical Nedelec system. pat / val: A; nc: number of leading
  * (Whitney) DOFs; Gf: gradient of the H1-P2 auxiliary space (rows = DOFs of A); coarse: {apply(b, x)} on the Whitney
- * block. Returns {apply(b, x), stats}.
+ * block. at: nc DOFs of another coarse block, in place of the leading ones. Returns {apply(b, x), stats}.
  */
-export function buildPMGReal({ pat, val, nc, Gf, coarse }) {
+export function buildPMGReal({ pat, val, nc, Gf, coarse, at = null }) {
   const t0 = performance.now();
   const n = pat.n;
   const diag = diagSlots(pat);
@@ -200,9 +200,9 @@ export function buildPMGReal({ pat, val, nc, Gf, coarse }) {
     gs(pat, val, diag, b, x, 1);
     auxCorrect(b, x, 1);
     residual(b, x);
-    for (let i = 0; i < nc; i++) rc[i] = r[i];
+    for (let i = 0; i < nc; i++) rc[i] = r[at ? at[i] : i];
     coarse.apply(rc, ec);
-    for (let i = 0; i < nc; i++) x[i] += ec[i];
+    for (let i = 0; i < nc; i++) x[at ? at[i] : i] += ec[i];
     auxCorrect(b, x, -1);
     gs(pat, val, diag, b, x, -1);
   };
@@ -223,6 +223,24 @@ export function leadingBlock(pat, val, nc) {
     rowptr[i + 1] = cols.length;
   }
   return { pat: { n: nc, rowptr, colidx: Int32Array.from(cols), nnz: cols.length }, val: Float64Array.from(vals) };
+}
+
+/** Principal block A[at, at] of a CSR matrix (rows sorted, at increasing): {pat, val}. */
+export function principalBlock(pat, val, at) {
+  const nc = at.length, to = new Int32Array(pat.n).fill(-1), rowptr = new Int32Array(nc + 1);
+  for (let i = 0; i < nc; i++) to[at[i]] = i;
+  let nnz = 0;
+  for (let i = 0; i < nc; i++) {
+    for (let q = pat.rowptr[at[i]]; q < pat.rowptr[at[i] + 1]; q++) if (to[pat.colidx[q]] >= 0) nnz++;
+    rowptr[i + 1] = nnz;
+  }
+  const colidx = new Int32Array(nnz), v = new Float64Array(nnz);
+  for (let i = 0, z = 0; i < nc; i++)
+    for (let q = pat.rowptr[at[i]]; q < pat.rowptr[at[i] + 1]; q++) {
+      const j = to[pat.colidx[q]];
+      if (j >= 0) { colidx[z] = j; v[z++] = val[q]; }
+    }
+  return { pat: { n: nc, rowptr, colidx, nnz }, val: v };
 }
 
 /**

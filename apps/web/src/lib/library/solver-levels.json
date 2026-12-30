@@ -979,34 +979,6 @@
 			}
 		]
 	},
-	"curled-horn-on-board": {
-		"date": "2026-12-28",
-		"metrics": [
-			{
-				"name": "Reflected power",
-				"level": "off",
-				"of": "frequencies",
-				"points": {
-					"l3": 1,
-					"off": 8
-				},
-				"cause": "Cause not known"
-			},
-			{
-				"name": "Largest gain, as power",
-				"level": "off",
-				"of": "frequencies",
-				"points": {
-					"l1": 7,
-					"off": 2
-				},
-				"cause": "Cause not known"
-			}
-		],
-		"left_out": [
-			"Field on the board: not compared for the present mesh"
-		]
-	},
 	"ln-beam-light-and-motion": {
 		"date": "2026-12-28",
 		"setup": "Compared in a round air space and with a potential that is free at the two ends of the cell, as in the other calculation; the model has a box and a potential that repeats",

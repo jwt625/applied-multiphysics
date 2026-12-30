@@ -7,6 +7,10 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - New model: a silicon guide that widens from 500 to 600 nm, with the light that goes through as one wave, for five widths of the end.
 - New model: a thin glass fibre glued to a silicon taper, with the share of the light that arrives in the silicon, against the width of the tip.
+- The horn with curled ridges has finer cells at its feed and two layers of cells in the board: the reflection at 4 GHz is -17.5 dB instead of -19.8 dB.
+- Driven 3D waves with the iterative solver need less memory, with the same results: the finer horn takes 1.6 GB of a page, also during its sweep; before, one frequency took 2.1 GB.
+- Sweeps of large 3D wave models keep one point in memory instead of three; another point is solved again when it is chosen.
+- Standing waves in 3D with the iterative solver: thin, flat cells no longer slow it down.
 
 ## 0.2.24 - 2026-12-29
 

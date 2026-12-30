@@ -182,8 +182,8 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   };
   type Frame = ReturnType<typeof frameAt>;
   /** assemble and factor at one frequency; the solver of its sources */
-  const full1 = (fr: Frame): LowRank => {
-    timer.time('assemble', () => s.assemble(fr.k0, fr.md, fr.sheets.map((x) => x.sheet), fr.layer));
+  const full1 = (fr: Frame, last = false): LowRank => {
+    timer.time('assemble', () => s.assemble(fr.k0, fr.md, fr.sheets.map((x) => x.sheet), fr.layer, last));
     checkAbort(ctx.signal);
     timer.time('factor', () => s.factor());
     if (s.nPerturbed) note(`f = ${fr.f} Hz: ${s.nPerturbed} pivots were changed in the factor; the solution was refined against the unchanged matrix`);
@@ -240,7 +240,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     checkAbort(ctx.signal);
     const sfx = multi ? `_${fi}` : '', put = (name: string, value: number, unit: string): void => { scalars[`${name}${sfx}`] = { value, unit }; };
     if (!sweep) ctx.progress?.('solve', fi / freqs.length, `f = ${freqs[fi]!.toPrecision(6)} Hz, ${s.pat.n} unknowns${multi ? `, frequency ${fi + 1} of ${freqs.length}` : ''}`, { of: freqs.length });
-    const fr = sweep ? frames[fi]!.fr : frameAt(fi), { f, k0, wmu, md, models, sheets, layer, chans } = fr, low = sweep ? null : full1(fr);
+    const fr = sweep ? frames[fi]!.fr : frameAt(fi), { f, k0, wmu, md, models, sheets, layer, chans } = fr, low = sweep ? null : full1(fr, fi === freqs.length - 1);
     timer.start('solve');
     const rec: Record<string, unknown> = { f };
     const x = cvec(s.pat.n), waves: Cx[] = chans.map(() => [0, 0]);
@@ -267,6 +267,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     timer.stop('solve');
     if (!sweep && !s.iterative && s.residual > DIRECT_WARN) note(`warning: the direct solver left a relative residual of ${s.residual.toExponential(1)} at ${f.toPrecision(6)} Hz; S and fields may be off by as much or more`);
     residual = Math.max(residual, s.residual); iterations = Math.max(iterations, s.iterations);
+    if (fi === freqs.length - 1) s.release();
 
     timer.start('post');
     put('freq', f, 'Hz');

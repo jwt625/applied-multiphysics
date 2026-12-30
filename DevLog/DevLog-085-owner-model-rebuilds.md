@@ -44,7 +44,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 16 | Star coupler at 100 GHz | star-coupler-100ghz | 0.2.13 | yes | 1 within 1 %; 3 further off | shares of the outputs miss, cause open |
 | 17 | Bow-tie antenna | bow-tie-antenna | 0.2.13 | yes | 3 further off | |
 | 18 | Slot antenna | slot-antenna-board | 0.2.13 | yes | 1 within 1 %; 1 within 10 %; 1 further off | |
-| 19 | Horn and tapered-slot antennas | curled-horn-on-board, tapered-slot-antenna | 0.2.13, 0.2.22 | yes | 2 within 10 %; 4 further off | horn: reflection at 4 GHz misses; a finer feed moves it but needs too much memory for the page |
+| 19 | Horn and tapered-slot antennas | curled-horn-on-board, tapered-slot-antenna | 0.2.13, 0.2.22 | yes | tapered: 2 within 10 %; 2 further off; horn: comparison not finished | horn: compare again, it has a finer mesh since 2026-12-29 |
 | 20 | Filter with pixels and with smoothed shapes | pixel-pattern-filter, smooth-pattern-filter | 0.2.15 | yes | 2 within 1 %; 1 within 10 %; 3 further off | |
 | 21 | Radar echo of a car | car-radar-echo | 0.2.13 | no, own shape | none | |
 | 22 | Phononic shields in lithium niobate | ln-shield-cell-1d, ln-shield-cell-2d | 0.2.14 | yes | 4 within 1 %; 3 within 10 % | |

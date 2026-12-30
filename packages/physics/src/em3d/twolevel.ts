@@ -43,7 +43,9 @@ export function multiply(p: Csr, re: Float64Array, im: Float64Array, xr: Float64
 
 export class TwoLevel {
   readonly sym: ReturnType<typeof analyze>;
-  private o: TwoLevelInput; private cpat: Csr; private src: Int32Array; private fac: ReturnType<typeof makeFactor> | null = null;
+  /** answer of the order-1 block, kept: new ones in every step fill the page until garbage is collected */
+  private out: { re: Float64Array; im: Float64Array } | null = null;
+  private o: TwoLevelInput; private fac: ReturnType<typeof makeFactor> | null = null;
   private gt: Rows; private apat: Csr; private are: Float64Array; private aim: Float64Array; private fdiag: Int32Array; private adiag: Int32Array;
   private re!: Float64Array; private im!: Float64Array; private w: Float64Array[];
   constructor(o: TwoLevelInput) {
@@ -52,10 +54,12 @@ export class TwoLevel {
     coarse.forEach((v, i) => { to[v] = i; });
     const rowptr = new Int32Array(nc + 1); let nnz = 0;
     for (let i = 0; i < nc; i++) { for (let q = pat.rowptr[coarse[i]!]!; q < pat.rowptr[coarse[i]! + 1]!; q++) if (to[pat.colidx[q]!]! >= 0) nnz++; rowptr[i + 1] = nnz; }
-    const colidx = new Int32Array(nnz); this.src = new Int32Array(nnz); nnz = 0;
-    for (let i = 0; i < nc; i++) for (let q = pat.rowptr[coarse[i]!]!; q < pat.rowptr[coarse[i]! + 1]!; q++) { const c = to[pat.colidx[q]!]!; if (c >= 0) { colidx[nnz] = c; this.src[nnz++] = q; } }
-    this.cpat = { n: nc, rowptr, colidx, nnz } as Csr;
-    this.sym = analyze(this.cpat, { perm: o.order(this.cpat) });
+    const colidx = new Int32Array(nnz), src = new Int32Array(nnz); nnz = 0;
+    for (let i = 0; i < nc; i++) for (let q = pat.rowptr[coarse[i]!]!; q < pat.rowptr[coarse[i]! + 1]!; q++) { const c = to[pat.colidx[q]!]!; if (c >= 0) { colidx[nnz] = c; src[nnz++] = q; } }
+    const cpat = { n: nc, rowptr, colidx, nnz } as Csr;
+    this.sym = analyze(cpat, { perm: o.order(cpat) });
+    // the factorisation reads the entries of the block from the matrix of all unknowns, without a copy
+    const from = this.sym.lowerSrc; for (let q = 0; q < from.length; q++) from[q] = src[from[q]!]!;
     // transpose of the gradient, pattern of G^T A G
     const ptr = new Int32Array(na + 1); for (const c of G.col) ptr[c + 1]!++; for (let i = 0; i < na; i++) ptr[i + 1]! += ptr[i]!;
     const at = ptr.slice(0, na), col = new Int32Array(G.col.length), val = new Float64Array(G.col.length);
@@ -74,10 +78,10 @@ export class TwoLevel {
   }
   factor(re: Float64Array, im: Float64Array): void {
     this.re = re; this.im = im;
-    const { src, cpat, apat, are, aim, gt } = this, { pat, grad: G } = this.o, cr = new Float64Array(cpat.nnz), ci = new Float64Array(cpat.nnz);
-    for (let q = 0; q < src.length; q++) { cr[q] = re[src[q]!]!; ci[q] = im[src[q]!]!; }
-    this.fac ??= makeFactor('wasm', this.sym);
-    if (!this.fac.factor(cr, ci).ok) throw new Error('emw: the factorisation of the order-1 block failed; change the frequency slightly');
+    const { apat, are, aim, gt } = this, { pat, grad: G } = this.o;
+    // single precision halves the largest array of the page and leaves the steps of GMRES as they are; the answer is checked against the matrix in double
+    this.fac ??= makeFactor('wasm', this.sym, { single: true, keepWork: true });
+    if (!this.fac.factor(re, im).ok) throw new Error('emw: the factorisation of the order-1 block failed; change the frequency slightly');
     const r = new Float64Array(apat.n), s = new Float64Array(apat.n);
     for (let i = 0; i < apat.n; i++) {
       for (let p = gt.ptr[i]!; p < gt.ptr[i + 1]!; p++) { const g = gt.val[p]!; for (let q = pat.rowptr[gt.col[p]!]!; q < pat.rowptr[gt.col[p]! + 1]!; q++) { const j = pat.colidx[q]!; for (let t = G.ptr[j]!; t < G.ptr[j + 1]!; t++) { const v = g * G.val[t]!; r[G.col[t]!]! += v * re[q]!; s[G.col[t]!]! += v * im[q]!; } } }
@@ -96,6 +100,13 @@ export class TwoLevel {
     sweep(this.apat, this.are, this.aim, this.adiag, xr!, xi!, yr!, yi!, dir);
     for (let i = 0; i < zr.length; i++) for (let p = G.ptr[i]!; p < G.ptr[i + 1]!; p++) { zr[i]! += G.val[p]! * yr![G.col[p]!]!; zi[i]! += G.val[p]! * yi![G.col[p]!]!; }
   }
+  /** `count` pairs of vectors (re, im) in the arrays that only the factorisation uses, as many as fit; valid until the next `factor`. */
+  spare(count: number): { Vr: Float64Array[]; Vi: Float64Array[] } {
+    const n = this.o.pat.n, v: Float64Array[] = [];
+    for (const a of this.fac!.idle()) for (let p = 0; p + n <= a.length && v.length < 2 * count; p += n) v.push(a.subarray(p, p + n));
+    const m = v.length >> 1;
+    return { Vr: v.slice(0, m), Vi: v.slice(m, 2 * m) };
+  }
   /** z = M^-1 b */
   apply(br: Float64Array, bi: Float64Array, zr: Float64Array, zi: Float64Array): void {
     const { pat, coarse } = this.o, [rr, ri, , , , , cr, ci] = this.w as Float64Array[];
@@ -104,7 +115,7 @@ export class TwoLevel {
     this.gradients(br, bi, zr, zi, 1);
     this.residual(br, bi, zr, zi);
     coarse.forEach((v, i) => { cr![i] = rr![v]!; ci![i] = ri![v]!; });
-    const e = this.fac!.solve(cr!, ci!) as { re: Float64Array; im: Float64Array };
+    const e = this.fac!.solve(cr!, ci!, (this.out ??= { re: new Float64Array(coarse.length), im: new Float64Array(coarse.length) })) as { re: Float64Array; im: Float64Array };
     coarse.forEach((v, i) => { zr[v]! += e.re[i]!; zi[v]! += e.im[i]!; });
     this.gradients(br, bi, zr, zi, -1);
     sweep(pat, this.re, this.im, this.fdiag, br, bi, zr, zi, -1);
