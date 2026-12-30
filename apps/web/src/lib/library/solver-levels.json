@@ -2793,7 +2793,7 @@
 	},
 	"fibre-into-silicon-taper": {
 		"date": "2026-12-29",
-		"setup": "Compared with the index of silicon of the other calculation. The fibre and the cone of glue are thinner in the model, and its ends are shorter. With the sizes of the other calculation the cells of the model are too large; on finer ones the power that arrives falls one level lower",
+		"setup": "Compared with the index of silicon of the other calculation. The fibre and the cone of glue are thinner in the model, and its ends are shorter. The level of the power comes from a run with the sizes of the other calculation and finer cells; those of the model are too large for these sizes",
 		"metrics": [
 			{
 				"name": "Index of the wave in the fibre and in the silicon guide",
@@ -2805,7 +2805,8 @@
 			},
 			{
 				"name": "Power that arrives in the silicon guide",
-				"level": "l1"
+				"level": "off",
+				"cause": "Cause not known"
 			}
 		],
 		"left_out": [
