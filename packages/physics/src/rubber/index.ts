@@ -108,7 +108,7 @@ export async function solveRubber(b: Built, o: { spec?: unknown; thickness?: num
     residual = Math.max(residual, r.residual); if (r.parts > 1) halved++;
     timer.time('post', () => {
       const put = (name: string, v: number, unit: string): void => { scalars[`${name}${end}`] = scalar(v, unit); };
-      const u = r.u.slice(), sig = s.cells.nodalStress(r.u, r.inner), one = (f: (v: number) => number): Float64Array => Float64Array.from({ length: nn }, (_, v) => (Number.isNaN(sig[4 * v]!) ? NaN : f(v)));
+      const u = r.u.slice(), sig = s.cells.nodalStress(r.u, r.inner), one = (f: (v: number) => number): Float64Array => Float64Array.from({ ...FRESH, length: nn }, (_, v) => (Number.isNaN(sig[4 * v]!) ? NaN : f(v)));
       // the walls move as they are
       b.bodies.forEach((_, c) => { for (const v of bodyNodes[c]!) { u[2 * v] = p.loads[k]!.moves[c]![0]; u[2 * v + 1] = p.loads[k]!.moves[c]![1]; } });
       const S = (v: number, i: number): number => sig[4 * v + i]!, mises = one((v) => Math.sqrt(0.5 * ((S(v, 0) - S(v, 1)) ** 2 + (S(v, 1) - S(v, 2)) ** 2 + (S(v, 2) - S(v, 0)) ** 2) + 3 * S(v, 3) ** 2));
@@ -123,7 +123,7 @@ export async function solveRubber(b: Built, o: { spec?: unknown; thickness?: num
       for (const id of b.ids) p.holds.forEach((h, i) => { if (h.id === id) put(`R${'xy'[h.component]}_${id}`, r.reactions[i]! * t, N); });
       put('u_max', umax, 'm'); put('mises_max', mmax, 'Pa');
       const F = (name: string, unit: string, data: Float64Array, components: 1 | 2 = 1): void => { fields.push({ ...FRESH, name, unit, space: 'H1P2', components, data, ...step }); };
-      F('u', 'm', u, 2); F('normu', 'm', Float64Array.from({ length: nn }, (_, v) => Math.hypot(u[2 * v]!, u[2 * v + 1]!)));
+      F('u', 'm', u, 2); F('normu', 'm', Float64Array.from({ ...FRESH, length: nn }, (_, v) => Math.hypot(u[2 * v]!, u[2 * v + 1]!)));
       F('sxx', 'Pa', one((v) => S(v, 0))); F('syy', 'Pa', one((v) => S(v, 1))); F('szz', 'Pa', one((v) => S(v, 2))); F('sxy', 'Pa', one((v) => S(v, 3)));
       F('mises', 'Pa', mises); F('pressure', 'Pa', one((v) => -(S(v, 0) + S(v, 1) + S(v, 2)) / 3)); F('contact_pressure', 'Pa', cp); F('contact_friction', 'Pa', cf);
     });
@@ -136,7 +136,7 @@ export async function solveRubber(b: Built, o: { spec?: unknown; thickness?: num
   if (halved) notes.push(`hyperelastic: ${halved} of ${n} steps had to be solved in smaller parts`);
   if (p.contacts.some((c) => c.friction > 0)) notes.push('hyperelastic: friction depends on the way the load is applied; compare with a path of half the steps in between');
   const sol = await makeSolution({
-    mesh: m, ...(o.spec !== undefined ? { spec: o.spec } : { problemDigest: { physics: 'hyperelastic', n } }), fields, scalars, timer,
+    mesh: m, ...(o.spec !== undefined ? { spec: o.spec } : { problemDigest: { ...FRESH, physics: 'hyperelastic', n } }), fields, scalars, timer,
     ...(b.steps ? { steps: { kind: 'param' as const, values: Float64Array.from(b.steps.values), unit: b.steps.unit, name: b.steps.name } } : {}),
     stats: { ...FRESH, dof: s.dof, nnz: s.pat.nnz, solver: 'Newton, direct LDL^T', iterations: s.newton, residual },
   });
@@ -160,6 +160,6 @@ export const hyperelasticModule: PhysicsModule = {
   async run(ctx) {
     const t = physicsNode(ctx.spec, ctx.physicsId).settings?.thickness;
     ctx.progress('assemble', 0);
-    return solveRubber(rubberFromContext(ctx), { spec: ctx.spec, signal: ctx.signal, progress: ctx.progress, ...(t !== undefined ? { thickness: q(ctx.spec, t, `${ctx.physicsId}.thickness`) } : {}) });
+    return solveRubber(rubberFromContext(ctx), { spec: ctx.spec, signal: ctx.signal, progress: ctx.progress, ...(t !== undefined ? { ...FRESH, thickness: q(ctx.spec, t, `${ctx.physicsId}.thickness`) } : {}) });
   },
 };

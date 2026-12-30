@@ -161,7 +161,7 @@ export class RubberSolver {
   private residual(R: Float64Array, size: Float64Array): { r: number; scale: number } {
     let r = 0, s = 0;
     for (let i = 0; i < R.length; i++) { if (this.free[i]) r += R[i]! * R[i]!; s += size[i]! * size[i]!; }
-    return { r: Math.sqrt(r), scale: Math.max(Math.sqrt(s), 1e-14 * this.G * this.size) };
+    return { ...FRESH, r: Math.sqrt(r), scale: Math.max(Math.sqrt(s), 1e-14 * this.G * this.size) };
   }
 
   /** Newton at fixed augmented tractions. u and inner are changed in place; throws NotConverged. */
