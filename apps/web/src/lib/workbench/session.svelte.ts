@@ -68,8 +68,8 @@ export interface SweepPoint {
 }
 /** sweep points whose mesh and solution stay in memory: the displayed one plus the most recently used (LRU) */
 export const SWEEP_HELD = 3;
-/** the same for sweeps that are solved one point at a time (onePointAtATime): a point of the horn on a board is 100 MB in the page, beside 1.3 GB of the solve */
-export const SWEEP_HELD_LARGE = 1;
+/** sweeps solved one point at a time (onePointAtATime) keep the points beside the shown one only up to this size: a point of the horn on a board is 100 MB in the page, beside 1.3 GB of the solve */
+export const SWEEP_HELD_BYTES = 64 * 2 ** 20;
 /** memory for the points an animation over a sweep keeps; beyond it points are solved again when shown */
 export const KEEP_BYTES = 400 * 2 ** 20;
 const bytesOf = (x: unknown): number => (ArrayBuffer.isView(x) ? x.byteLength : 0);
@@ -775,7 +775,8 @@ export class Session {
 
 	/** Mark point i used; drop the mesh and solution of the least recently used points beyond SWEEP_HELD (never the shown one). */
 	private touch(i: number) {
-		const most = this.sweepBase && this.sweepPar && onePointAtATime(this.sweepBase.data, this.sweepPar.inner) ? SWEEP_HELD_LARGE : SWEEP_HELD;
+		const p0 = this.pts[i], large = !!this.sweepBase && !!this.sweepPar && onePointAtATime(this.sweepBase.data, this.sweepPar.inner);
+		const most = large && p0?.held && (SWEEP_HELD - 1) * heldBytes(p0) > SWEEP_HELD_BYTES ? 1 : SWEEP_HELD;
 		this.lru = [...this.lru.filter((x) => x !== i), i];
 		let held = this.pts.filter((p) => p.held).length;
 		let kept = 0;
