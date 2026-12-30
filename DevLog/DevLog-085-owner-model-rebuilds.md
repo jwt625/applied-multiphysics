@@ -314,6 +314,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-29 17:43 PST: levels of targets 90 and 91, models of PR 174. 91: 2 within 0.1 %. 90: 1 within 0.1 %; 1 within 10 %; the model has a thinner fibre than the other calculation, whose sizes need finer cells than the model has; compared like for like on finer cells the power into the silicon falls one level lower. Their rows move to the table above with the release.
 - 2026-12-29 16:57 PST: release 0.2.24 live; seven models solve on the site.
 - 2026-12-29 19:30 PST: release 0.2.25 prepared: targets 90 and 91, levels of six models, finer horn and bow-tie, less memory for driven 3D waves, library values at the frequency of the study. Left: 95 and 96 to compare (originals to be copied again), 26 and 27 in part, 99 not started.
+- 2026-12-29 19:39 PST: release 0.2.25 live; five models solve on the site.
+- 2026-12-29 21:53 PST, decisions of the owner: target 99 (rubber ring) starts now; the stiffness of silicon follows Hopcroft, Nix and Kenny, J. Microelectromech. Syst. 19(2), 229 (2010), doi 10.1109/JMEMS.2009.2039697, instead of the two rules used so far.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
