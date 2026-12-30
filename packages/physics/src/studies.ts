@@ -10,6 +10,7 @@ export const PHYSICS_STUDIES: Record<string, { name: string; solves: readonly st
   heat: { name: 'heat', solves: ['stationary', 'time', 'frequency'] },
   moisture: { name: 'moisture', solves: ['stationary', 'time'] },
   elastic: { name: 'elasticity', solves: ['stationary', 'eigen', 'bands', 'frequency'] },
+  hyperelastic: { name: 'rubber', solves: ['stationary'] },
   electrostatics: { name: 'electrostatics', solves: ['stationary'] },
   currents: { name: 'electric currents', solves: ['stationary'] },
   magnetostatics: { name: 'magnetic fields', solves: ['stationary', 'frequency'] },

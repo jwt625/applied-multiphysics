@@ -16,7 +16,7 @@ export const ICONS = [
 	'panel-left', 'panel-bottom',
 	// buttons (ui/Tool.svelte)
 	'fit', 'camera', 'wireframe', 'sel-body', 'sel-face', 'sel-edge', 'sel-point', 'select', 'show', 'hide', 'only', 'cut-mesh', 'field-lines', 'section', 'isosurface', 'copies', 'mirror', 'save-plot',
-	'colour', 'animate', 'pause', 'more', 'axes', 'cancel', 'undo', 'redo', 'link', 'agent', 'duplicate', 'disable', 'up', 'down', 'delete', 'rename', 'add', 'close', 'expand', 'collapse', 'download', 'split', 'chevron', 'yaml', 'open-file',
+	'colour', 'animate', 'pause', 'more', 'axes', 'cancel', 'undo', 'redo', 'link', 'agent', 'duplicate', 'disable', 'up', 'down', 'delete', 'rename', 'add', 'close', 'expand', 'collapse', 'download', 'split', 'chevron', 'previous', 'next', 'yaml', 'open-file',
 	// states: tick and cross are 'passed' and 'missed'
 	'running', 'attention',
 	// model tree (treeIcons below)
@@ -45,6 +45,7 @@ export const PHYSICS: Readonly<Record<string, PhysicsInfo>> = {
 	moisture: { icon: 'moisture', short: 'Moisture', full: 'Moisture diffusion' },
 	circuit: { icon: 'circuit', short: 'Circuit', full: 'Electric circuit' },
 	equation: { icon: 'physics', short: 'Equation', full: 'Free equation' },
+	hyperelastic: { icon: 'elastic', short: 'Rubber', full: 'Rubber, large deformation' },
 };
 /** A physics without an own icon gets the general one and its id as the name. */
 export const physicsInfo = (type: string): PhysicsInfo => (Object.hasOwn(PHYSICS, type) ? PHYSICS[type]! : { icon: 'physics', short: 'Physics', full: type });

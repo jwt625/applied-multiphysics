@@ -9,7 +9,7 @@
 import * as z from 'zod';
 import { quantity, vector, field, nodeId, POS, NONNEG } from '../schema.ts';
 import type { Registration, Registry } from '../registry.ts';
-import { coreRegistry } from '../core-types.ts';
+import { coreRegistry, pathIssues } from '../core-types.ts';
 
 const P = { provisional: true } as const;
 const geom = { ...P, owner: '@amp/geom' } as const;
@@ -79,7 +79,9 @@ export const WAVE1: Registration[] = [
 
   // ---- studies -----------------------------------------------------------------------------------------------
   { kind: 'study', type: 'stationary', ...phys, description: 'Stationary solve; solver: linear solver of heat / electrostatics / currents / elastic (direct = Cholesky, default; amg-pcg = AMG-preconditioned CG, elasticity with the rigid-body modes; auto = AMG-PCG on large problems), rtol: AMG-PCG relative residual',
-    settings: z.strictObject({ solver: z.enum(['direct', 'amg-pcg', 'auto']).optional(), rtol: z.number().gt(0).lt(1).optional() }) },
+    settings: z.strictObject({ solver: z.enum(['direct', 'amg-pcg', 'auto']).optional(), rtol: z.number().gt(0).lt(1).optional(),
+      path: z.strictObject({ param: z.string(), values: z.array(quantity('*')).min(1).max(1000) }).optional().meta({ description: 'steps of the load for a physics with a memory (hyperelastic): the parameter takes these values one after the other, and every step starts from the one before. The results hold all steps' }) }),
+    check: (n, ctx) => pathIssues((n.settings as { path?: { param: string; values: unknown[] } } | undefined)?.path, ctx) },
   { kind: 'study', type: 'eigen', ...phys, description: 'Eigenfrequencies: nModes closest to shift (lowest when no shift); solver: linear solver of the 3D electromagnetic eigen solve (direct, default; ams = AMS-preconditioned CG for meshes above the direct solver memory, lowest modes only; auto = AMS when the direct factor would exceed 300 MiB), rtol: AMS inner relative residual',
     settings: z.strictObject({ nModes: int(), shift: quantity('Hz').optional(), complex: z.boolean().optional().meta({ description: 'complex eigenfrequencies of open or lossy structures (planned)' }), solver: z.enum(['direct', 'ams', 'auto']).optional(), rtol: z.number().gt(0).lt(1).optional() }) },
   { kind: 'study', type: 'mode', ...phys, description: 'Mode analysis at a vacuum wavelength',

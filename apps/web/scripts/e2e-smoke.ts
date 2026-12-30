@@ -22,6 +22,8 @@
 //             a plot or a row that the visitor picked, and text being typed, stay; on a phone no panel covers the picture.
 //   toolbar   no control of the view toolbar moves, comes or goes with the mode, a solve or the model (2D, axisymmetric, 3D);
 //             in a long tree no add button stands at the scroll bar; the row menu adds, deletes and one Undo takes it back.
+//   steps     the list of modes above a saved plot, its arrows and the keys [ and ] change the picture and not the model; Go back, Save in plot and
+//             Undo; a locked control leads to its setting, in focus and marked, also from a phone (e2e-steps.ts).
 //   strip     hidden panels share one strip in every mix; the model list folds and does not load the open model again
 //   menus     the panel stays as the visitor left it, sections of a page fold in place; one row of cards per section with Expand and Collapse; the examples tree beside the cards: a click scrolls and stays on the page, the section in view is marked,
 //             the filter applies to both; folded in the workbench, as left on return, with the old scroll position. The
@@ -66,6 +68,7 @@ import { chromium, type Browser, type Page } from 'playwright-core';
 import { parseYaml, units } from '@amp/spec';
 import { inPart, parsePart, type Part } from './e2e-parts.ts';
 import { judgePlots, readPlots } from './e2e-plots.ts';
+import { checkSteps } from './e2e-steps.ts';
 import { comparedOf, judgeMiss, missesNotSeen, shownRow } from '../src/lib/library/compared.ts';
 import { collect, gradesOfCompared, levelMoved, pct } from '../src/lib/library/grades.ts';
 import { selectEigen } from '../../../packages/eval/src/metrics.ts';
@@ -798,7 +801,7 @@ async function checkView(b: Browser) {
 /** The toolbar of the view is the same everywhere, and the tree can be worked by hand (DevLog-088). */
 async function checkToolbar(b: Browser) {
 	const { fails, info, on, need, open, compute } = panelKit(b);
-	const places = (p: Page) => p.locator('.bars').evaluate((bar) => [...bar.querySelectorAll('button, select, input')].map((e, i) => { const q = e.getBoundingClientRect(); return `${i} ${(e.getAttribute('aria-label') ?? e.tagName).split(':')[0]!.replace(/^(Heat flux|Magnetic field) lines$/, 'Field lines')} ${[q.x, q.y, q.width, q.height].map(Math.round)}`; }));
+	const places = (p: Page) => p.locator('.bars').evaluate((bar) => [...bar.querySelectorAll('button, select, input')].map((e, i) => { const q = e.getBoundingClientRect(); return `${i} ${(e.getAttribute('aria-label') ?? e.tagName).split(':')[0]!.replace(/^(Heat flux|Magnetic field) lines$/, 'Field lines').replace(/(Mode|Frequency|Time|Angle|Step)$/i, 'step')} ${[q.x, q.y, q.width, q.height].map(Math.round)}`; }));
 	/** the tree, on the page of the last model: one start less */
 	const tree = async (p: Page) => {
 		const g = await p.locator('[role=tree]').evaluate((tree) => { const box = tree.parentElement!, q = box.getBoundingClientRect(); return { long: box.scrollHeight > box.clientHeight + 40, left: q.right - Math.max(...[...tree.querySelectorAll('button.add')].map((e) => e.getBoundingClientRect().right)), small: Math.min(...[...tree.querySelectorAll('button.add')].map((e) => Math.min(e.clientWidth, e.clientHeight))) }; });
@@ -857,6 +860,12 @@ async function checkToolbar(b: Browser) {
 		if (id === 'layered-cantilever-bending') await tree(p);
 	} });
 	record('toolbar', 'view toolbar and tree', fails, [], info);
+}
+
+async function checkStepList(b: Browser) {
+	const { fails, info, on, need, open, compute } = panelKit(b);
+	await checkSteps({ on, need, open, compute });
+	record('steps', 'list of modes above a saved plot', fails, [], info);
 }
 
 async function checkPanels(b: Browser) {
@@ -1590,7 +1599,7 @@ try {
 	const sampler = new Sampler();
 	const first = PART.i === 1;
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
-	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkOpens, checkStrip, checkGone, checkNewVersion, (b) => checkSteady(b), ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
+	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkOpens, checkStepList, checkStrip, checkGone, checkNewVersion, (b) => checkSteady(b), ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
 	// the short run of CI: two at a time, each check has pages of its own; the slowest machine sets the time
 	const rows = A.quick ? [[(b: Browser) => checkSteady(b, ['graphene-heater-ring-step']), ui[0]!], [checkControls]] : [inPart(ui, PART)];
 	const b = browser;

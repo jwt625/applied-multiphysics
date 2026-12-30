@@ -72,6 +72,8 @@
 	import { solvedCells } from '@amp/post/solved';
 	import { applyCamera, cameraPose, currentPreset, presetDirection, type CameraPreset } from './camera';
 	import { pickStep, plotStep, stepsIn } from './step-pick';
+	import { exprSteps, keyIsTaken, missingStep, nextStep, saveStep, stepKey, stepValue, stepWord } from './step-list';
+	import StepSaved from './StepSaved.svelte';
 	import { displacement, drawnDeformed, largest, motionScale } from './motion';
 	import { boundComponent, componentProblem, decodeView, registerViewState, viewCodeOf, type AxesMode, type ViewState } from './view-link';
 	import { fmtEng } from './ticks';
@@ -113,6 +115,7 @@
 		plot = null,
 		stepPick = null,
 		stepDrawn = $bindable(null),
+		onstep, onsetting, stepKeys = true,
 		onplot,
 		editLine = null,
 		oncreated, onshortcut,
@@ -133,6 +136,12 @@
 		stepPick?: number | null;
 		/** step a plot group is drawn at (null: the quick view), for the marked line of the Modes table */
 		stepDrawn?: number | null;
+		/** another step was chosen for the view: `saved` while a plot of the model is drawn, null = back to its own */
+		onstep?: (k: number | null, saved: boolean) => void;
+		/** lead to a setting of the drawn plot: its node in the tree, and the field ('' = none, '+' = add an item) */
+		onsetting?: (node: string, key: string) => void;
+		/** "[" and "]" act on this picture */
+		stepKeys?: boolean;
 		/** a plot group was saved from the quick view (its id), or the view returns to the quick view (null) */
 		onplot?: (id: string | null) => void;
 		/** JSON Pointer of a cut-line dataset whose ends are shown as handles (selected in the tree) */
@@ -460,8 +469,20 @@
 	const shownList = $derived(gRef ? fieldList.filter((x) => x.f.name === gRef.name && (gRef.physics === undefined || x.f.physics === gRef.physics)).map((x) => x.f) : g2 ? [] : stepsOf(cxGroup?.re ?? entryKey));
 	const picked = $derived(pickStep(shownList, g2 && gStep === 'last' ? 'last' : g2 && typeof gStep === 'number' ? gStep : step, shownList[0] ? keyOf(shownList[0]) : ''));
 	/** the shown field has steps, but not the asked one: said in words, and nothing is drawn */
-	const stepErr = $derived(sol && mode === 'results' && (!g2 || (gRef && gDsType === 'solution')) ? gAsk.error ?? picked.missing : '');
 	const ownSteps = $derived(stepsIn(shownList));
+	const word = $derived(stepWord(sol?.steps));
+	const stepErr = $derived.by(() => {
+		if (!sol || mode !== 'results' || (g2 && !(gRef && gDsType === 'solution'))) return '';
+		if (gAsk.error && stepPick === null && seqStep === null) return gAsk.error;
+		return picked.missing && shownList[0] ? missingStep(keyOf(shownList[0]), word, typeof gStep === 'number' ? gStep : step, ownSteps) : picked.missing;
+	});
+	/** steps the picture can show: those of the drawn field, or of all fields in the formula of the plot */
+	const stepsHere = $derived(!g2 || gRef ? ownSteps : sol && gBase && !gOther ? exprSteps(String(gBase.expr ?? ''), sol) : []);
+	/** the step on the screen, and the one the plot itself has (the step of the quick view when it names none) */
+	const stepNow = $derived.by(() => (!(g2 && gBase) ? step : typeof reqStep === 'number' ? reqStep : (field?.step ?? stepsHere.at(-1) ?? 0)));
+	const stepOwn = $derived(gAsk.step === 'last' ? (stepsHere.at(-1) ?? 0) : (gAsk.step ?? step));
+	const stepsNamed = $derived(gAsk.step === undefined || gAsk.of ? [] : [stepOwn]);
+	const stepMoved = $derived(!!(g2 && gBase && sol?.steps) && mode === 'results' && stepPick !== null && seqStep === null && stepNow !== stepOwn);
 	/** first physics of the solved study */
 	const firstPhysics = $derived(String(physicsOf(s.model.data, s.solvedStudy)[0]?.id ?? ''));
 	/** physics of the shown values: of the field, of the names in a group's expression, or of a study of one physics */
@@ -494,17 +515,14 @@
 		if (cxGroup) return cxField;
 		return picked.field;
 	});
-	const nSteps = $derived(ownSteps.length);
 	/** frequency steps of a driven solve are labelled with an engineering prefix */
 	const stepLabel = (i: number) => {
 		const st = sol?.steps;
 		if (!st) return String(i);
-		const v = st.values[i] ?? i;
 		// band studies: the path point and band of the field step
 		const fs = wave?.bands?.fieldSteps?.find((x) => x.step === i);
 		const pre = fs ? `${fs.label} band ${fs.band + 1}: ` : '';
-		if (st.kind === 'freq' || st.unit === 'Hz') { const e = fmtEng(v, st.unit ?? 'Hz', 4); return `${pre}${e.num} ${e.unit}`; }
-		return `${pre}${fmt(v)} ${unitLabel(st.unit)}`;
+		return `${pre}${stepValue(st, i) || i + 1}`;
 	};
 	const wave = $derived(sol ? wave2dOf(sol) : null);
 	const hasS = $derived(!!wave?.perFrequency.some((p) => p.S && p.S.keys.length));
@@ -1011,7 +1029,7 @@
 	/** toolbar state as a plot; a phase or an instant has no expression of its own: the real part stands for it */
 	const logNow = () => scaleUser === 'log' && !!map?.logOk;
 	const quickNow = (log: boolean): QuickView | null => (!field || g2 ? null : {
-			physics: field.physics ?? shownPhysics[0] ?? firstPhysics, field: exprName ?? pair!.re.name, comp, components: field.components, axisym: !!mesh?.axisym, step: field.step ?? step, nSteps,
+			physics: field.physics ?? shownPhysics[0] ?? firstPhysics, field: exprName ?? pair!.re.name, comp, components: field.components, axisym: !!mesh?.axisym, step: field.step ?? step, nSteps: ownSteps.length,
 			unit: eigen ? '' : ownDisp.unit, rule, log, colormap: cmUser, contours, levels: 14, wire: wireUser
 	});
 	async function saveQuick() {
@@ -1497,6 +1515,39 @@
 	// quick view (no plot group for this study): the step asked for from a table moves the toolbar step
 	$effect(() => { if (stepPick !== null && sol && !(g2 && gBase)) step = stepPick; });
 
+	// ---------------------------------------------------------------- the step chosen in the toolbar or by its keys
+	/** chosen, not yet drawn: it waits for the picture before it, and a newer choice takes its place */
+	let stepWanted = $state<number | null>(null);
+	const stepAsked = $derived(stepWanted ?? stepNow);
+	function putStep(k: number) {
+		stepWanted = null;
+		if (!stepsHere.includes(k)) return;
+		if (seqOn) endAnim();
+		const saved = !!(g2 && gBase);
+		if (!saved) step = k;
+		onstep?.(saved && k === stepOwn ? null : k, saved);
+	}
+	$effect(() => {
+		const k = stepWanted;
+		if (k === null) return;
+		if (settled || stepErr || gErr || aErrs.length) { untrack(() => putStep(k)); return; }
+		const t = setTimeout(() => putStep(k), 2000);
+		return () => clearTimeout(t);
+	});
+	$effect(() => { void animOf; untrack(() => (stepWanted = null)); });
+	function saveShownStep() {
+		const g = g2, b = gBase, k = stepNow, st = sol?.steps;
+		if (g && b) void s.model.edit((d) => saveStep(d, g.id, k, st, b.id), `save ${word.toLowerCase()} ${k + 1} in ${g.id}`).then(() => onstep?.(null, true));
+	}
+	/** the setting of the plot behind a locked control */
+	function toSetting(key: string) {
+		const g = g2;
+		if (!g) return;
+		const at = `/results/plots/${((s.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []).findIndex((x) => x?.id === g.id)}`;
+		const it = key === 'contour' ? gv?.contour : gBase, j = it ? g.items.findIndex((x) => x.id === it.id) : -1;
+		onsetting?.(j < 0 ? at : `${at}/items/${j}`, j < 0 ? '+' : key === 'contour' ? 'levels' : key);
+	}
+
 	// ---------------------------------------------------------------- view state in the link (gfx/view-link.ts)
 	let linkStep: number | null = null;
 	function applyView(v: ViewState) {
@@ -1537,7 +1588,7 @@
 		const cam = (alt ? alt3 : is3d) ? cameraPose() : null;
 		return {
 			mode, ...(g2 && mode === 'results' ? { plot: g2.id } : {}), ...(fieldKey || entryKey ? { field: fieldKey || entryKey } : {}), ...(pair ? { part } : {}), ...(compUser !== -1 ? { comp: compUser } : {}),
-			...(nSteps > 1 ? { step } : {}), ...(pair && part === 'inst' ? { phase: wrapPhase(phase) } : {}), ...(animOn && animKind ? { anim: animKind.id } : {}), ...(cmPick !== 'auto' ? { cm: cmPick } : {}),
+			...(ownSteps.length > 1 ? { step } : {}), ...(pair && part === 'inst' ? { phase: wrapPhase(phase) } : {}), ...(animOn && animKind ? { anim: animKind.id } : {}), ...(cmPick !== 'auto' ? { cm: cmPick } : {}),
 			...(cmRev ? { reverse: true } : {}), ...(ruleUser !== 'full' ? { rule: ruleUser } : {}), ...(scalePick === 'log' ? { log: true } : {}),
 			...(axes !== (compact ? 'scale' : 'axes') ? { axes } : {}), ...(arrUser ? { cells: { counts: arrUser.on ? arrUser.counts : [], phase: arrUser.phase } } : {}), ...(cam ? { cam } : {})
 		};
@@ -1602,6 +1653,12 @@
 		};
 		raf = requestAnimationFrame(tick);
 		const key = (e: KeyboardEvent) => {
+			const by = stepKey(e);
+			if (by) {
+				const k = !stepKeys || e.defaultPrevented || mode !== 'results' || keyIsTaken(e.target) ? null : nextStep(stepsHere, stepAsked, by);
+				if (k !== null && stepsHere.length > 1) { e.preventDefault(); stepWanted = k; }
+				return;
+			}
 			const t = e.target as HTMLElement | null;
 			if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
 			if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1758,7 +1815,7 @@
 	const seqList = $derived.by((): Array<AnimKind & { frames: SeqFrame[] }> => {
 		const out: Array<AnimKind & { frames: SeqFrame[] }> = [];
 		if (!sol || mode !== 'results' || (!alt && (!field || !drawable))) return out;
-		const st = sol.steps, bs = wave?.bands?.fieldSteps, all = g2 && !gRef ? (st ? Array.from(st.values, (_, i) => i) : []) : ownSteps;
+		const st = sol.steps, bs = wave?.bands?.fieldSteps, all = stepsHere;
 		if (st && all.length > 1) {
 			const what = st.kind === 'time' ? 'times' : st.kind === 'freq' ? 'frequencies' : bs && new Set(bs.map((x) => x.k)).size > 1 ? 'wave vectors and modes' : 'modes';
 			out.push({ id: 'steps', label: `Solved ${what}`, tip: `Shows the solved ${what} one after the other`, frames: all.map((i) => ({ label: stepLabel(i), step: i })) });
@@ -1874,7 +1931,7 @@
 		animOn = true;
 		if (pair && !g2 && part !== 'inst' && animKind.id === 'harmonic') part = 'inst';
 		seqStep = null;
-		animFrame = Math.max(0, seqFrames.findIndex((f) => (f.point !== undefined ? f.point === s.active : f.step === (field?.step ?? step))));
+		animFrame = Math.max(0, seqFrames.findIndex((f) => (f.point !== undefined ? f.point === s.active : f.step === (field?.step ?? stepNow))));
 		if (animKind.frames) void runSequence(); else { seqTok++; reading = -1; }
 	}
 	function togglePlay() {
@@ -1907,7 +1964,7 @@
 			if (tok !== seqTok) return;
 			const a = document.createElement('a');
 			a.href = URL.createObjectURL(blob);
-			a.download = `${String((s.model.data as { id?: unknown } | null)?.id ?? 'plot')}-${(plot ?? entryKey).replace(/[^A-Za-z0-9_]+/g, '-')}-${kind}.gif`;
+			a.download = `${String((s.model.data as { id?: unknown } | null)?.id ?? 'plot')}-${(plot ?? entryKey).replace(/[^A-Za-z0-9_]+/g, '-')}${stepMoved && !seq ? `-${word.toLowerCase()}-${stepNow + 1}` : ''}-${kind}.gif`;
 			a.click();
 			setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 		} catch (e) { saveErr = `GIF not saved: ${e instanceof Error ? e.message : String(e)}`; }
@@ -2134,11 +2191,11 @@
 		<GfxToolbar {s} {words} v={vs} m2={alt ? !alt3 : m2} {rev} {compact} low={paneH > 0 && paneH < LOW} is3d={alt ? alt3 : is3d} {other} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} mirrored={mirrored || bodyOn} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : tools ? 'Mirror: the other halves across the symmetry planes of the model, as a Mirror dataset.' : ''} {wire} onmirror={() => (mirror ? (mirrorOn = !mirrorOn) : press('mirror', bodyOn))}
 			active={barOpen} {onlevel} onlist={() => { if (!vs.list && !barOpen) { vs.level = 'off'; setBar(true); } vs.list = !vs.list; }} saved={!!vs.view?.camera} onsavecam={() => void saveCamera()} onresetcam={() => { const c = vs.view?.camera; parallelUser = null; if (alt ? alt3 : is3d) { if (c) goCamera(c); } else fit++; }}
 			{cb} {g2} grp={grp ? { id: grp.id, type: grp.type, ...(grp.label ? { label: grp.label } : {}) } : null} {plots} plotText={gBase?.expr ? String(gBase.expr) : 'none'} {onplot} {cmUser} {map} {shownExpr} {sol} {field} drawable={drawable || alt} {exprName} {fieldLabel} {saveQuick} {names} {cx} {entryKey} {pair} onpart={() => (partUser = true)}
-			{nSteps} {ownSteps} stepShown={g2 && alt ? (typeof reqStep === 'number' ? reqStep : nSteps - 1) : g2 ? (field?.step ?? step) : step} {stepLabel} {scaleUser} ruleShown={rule} compShown={comp} {canAnimate} {animOn} ontoggle={() => (animOn ? endAnim() : (playing = true, startAnim()))} {contours} {band} {bandNo} {lines} {hasS} {hasBands} {hasFF} {rawNo} {rawHelp}
+			stepWord={word} {stepsHere} stepShown={stepAsked} {stepsNamed} {stepLabel} onstep={(k) => (stepWanted = k)} onsetting={toSetting} {scaleUser} ruleShown={rule} ownRange={!!manualRange} compShown={comp} {canAnimate} {animOn} ontoggle={() => (animOn ? endAnim() : (playing = true, startAnim()))} {contours} {band} {bandNo} {lines} {hasS} {hasBands} {hasFF} {rawNo} {rawHelp}
 			turn={{ on: turnOn, no: turnOn ? '' : turnNo }} onturn={() => press('revolve', turnOn)} {dirs} arr={{ on: !!arrAsk, counts: arrAsk?.copies ?? arrDefault, phase: arrAsk?.phase ?? 'floquet', stated: !!arrModel?.k, tip: cells ? phaseText(cells) : '', error: arrErr }} onarr={(v) => setArray({ on: v.on, counts: v.counts, phase: v.phase })}
 			nodal={!!nodal3} {isoNo} hasDisp={alt ? aDisp : !!dispField} dispPhase={alt ? aStill : (motion?.phase ?? null)} deform={alt ? (deformOn ? (deformUser ?? aAuto) : 0) : deform} autoScale={alt ? aAuto : autoScale} {parallel} onparallel={() => (parallelUser = !parallel)} grid={!!vs.view?.grid} ongrid={() => void vs.set({ grid: vs.view?.grid ? undefined : true } as never, vs.view?.grid ? 'grid off' : 'grid on')}
 			undeformed={!!vs.view?.undeformed} onundeformed={() => void vs.set({ undeformed: vs.view?.undeformed ? undefined : true } as never, vs.view?.undeformed ? 'undeformed outline off' : 'undeformed outline on')}
-			bind:mode bind:frameAll bind:wireUser bind:fit bind:cmPick bind:cmRev bind:axes bind:tool bind:fieldKey bind:part bind:phase bind:playing bind:compUser bind:step bind:ruleUser bind:scalePick bind:contoursUser bind:rawField bind:bandOn bind:fieldLines bind:level bind:inset
+			bind:mode bind:frameAll bind:wireUser bind:fit bind:cmPick bind:cmRev bind:axes bind:tool bind:fieldKey bind:part bind:phase bind:playing bind:compUser bind:ruleUser bind:scalePick bind:contoursUser bind:rawField bind:bandOn bind:fieldLines bind:level bind:inset
 			bind:cutaway bind:clipOn bind:clipAxis bind:clipFrac bind:sliceOn bind:sliceAxis bind:sliceFrac bind:isoOn bind:isoN bind:deformOn={() => deformOn, (on) => (deformPick = { of: g2?.id ?? '', on })} bind:deformUser />
 	</div>
 	{#if animOn && animKind && mode === 'results'}
@@ -2150,7 +2207,8 @@
 		<DrivenInset run={s.startSeq} w={wave} view={inset} step={field?.step ?? step} box={lay.panel} onclose={() => (inset = 'none')} />
 	{/if}
 	{#if mode === 'results'}
-		<GfxNotes one={gAsk.of && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={g2 ? `Choose another ${eigenSol ? 'mode in the Modes table, or another step' : 'step'} in the settings of this plot` : undefined} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale && !rev ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} lacking={openModesOf(sol)} />
+		{#if stepMoved && onstep}<div class="moved" style:top="{topH + 9 + (animOn && animKind ? animH + 3 : 0)}px"><StepSaved {word} now={stepNow} named={stepsNamed} onback={() => onstep(null, true)} onsave={saveShownStep} /></div>{/if}
+		<GfxNotes one={gAsk.of && stepPick === null && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={`Choose another ${word.toLowerCase()} in the list of the toolbar`} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale && !rev ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} lacking={openModesOf(sol)} />
 	{/if}
 	<GfxStatus {s} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8 + (animOn ? 28 : 0)} />
 
@@ -2168,6 +2226,7 @@
 	.gfx.stale :global(canvas) { filter: saturate(0.2) brightness(0.65); }
 	.empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 	.top { position: absolute; left: 6px; top: 6px; right: 90px; pointer-events: none; }
+	.moved { position: absolute; left: 6px; z-index: 1; }
 	.animbar { position: absolute; left: 6px; right: 90px; z-index: 1; pointer-events: none; }
 	.animbar > :global(*) { pointer-events: auto; }
 	.prog { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: color-mix(in srgb, var(--info) 15%, transparent); }

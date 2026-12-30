@@ -13,16 +13,16 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
-State of 0.2.25, 2026-12-29. One row per target; this table is the one place for the state of a model, and is updated at every release.
+State of 0.3.0, 2026-12-29. One row per target; this table is the one place for the state of a model, and is updated at every release.
 Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
 
 | | Targets |
 |---|---|
 | All targets | 100: 1 to 28 and the released ones of 29 to 100 here, the others below |
-| Released in full | 97, as 107 models |
+| Released in full | 98, as 108 models |
 | Released in part | 2 (rows 26 and 27), as 3 models |
 | In work, nothing released | 0 |
-| Not started | 1 (99), open whether it comes last as a project of its own |
+| Not started | 0 |
 
 | # | Target | Models on the site | Since | Compared | Accuracy | Left to do |
 |---|---|---|---|---|---|---|
@@ -124,14 +124,13 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 96 | Folding table that sags under a load | folding-table-load | 0.2.24 | yes | 2 within 10 % | braces sit a little higher than in the other calculation, a part of the difference; cause of the rest not known |
 | 97 | Heat stress of rubber letters in glass | rubber-letters-in-glass | 0.2.23 | yes | 3 within 0.1 %; 1 within 1 % | |
 | 98 | Tapered steel strip bent to an arc | bent-tapered-steel-strip | 0.2.24 | yes | 1 within 10 % | |
+| 99 | Rubber ring pressed into a groove | rubber-ring-in-groove | 0.3.0 | no | comparison runs | levels follow |
 | 100 | Copper rod with seven aluminium plates in still air | copper-rod-seven-plates | 0.2.23 | yes | 2 within 0.1 %; 2 within 1 %; 1 within 10 % | |
 
 ### Targets 29 to 100 (added 2026-12-28)
 Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from the inventory: each is a device or question of its own, none existed on the site then. Targets that are released stand in the table above. Engine work was read in the code of 0.2.15, not tried; "to be checked" = not settled by reading. Effort is engine work plus model. A target moves to the table above when its model is released.
 
-| # | Target | Physics | Engine work | Effort | Wave |
-|---|---|---|---|---|---|
-| 99 | Rubber ring pressed into a groove | Solids | large deformation, rubber law, contact | XL | 10 |
+None is left here since 0.3.0.
 
 ## Tasks
 Engine and interface work behind the models. For the state of a model see the table above.
@@ -317,6 +316,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-29 19:39 PST: release 0.2.25 live; five models solve on the site.
 - 2026-12-29 21:53 PST, decisions of the owner: target 99 (rubber ring) starts now; the stiffness of silicon follows Hopcroft, Nix and Kenny, J. Microelectromech. Syst. 19(2), 229 (2010), doi 10.1109/JMEMS.2009.2039697, instead of the two rules used so far.
 - 2026-12-29 23:27 PST: targets 95, 96 and the short beam of 27 compared, on the cells of the published models; rated quantities written down before the results were read. Targets 64, 65, 66, 77 and 93 rated again: cells and lengths are unchanged since their first comparison, and with the stiffness of the other calculation the present files give the same frequencies as before, so those levels hold for that comparison. The local script that makes the levels now stops when a published entry is newer than its own.
+- 2026-12-29 23:35 PST: release 0.3.0 prepared: target 99 with the new rubber physics, lists of modes above saved plots, silicon with the stiffness of the crystal, levels of eight models. Every target now has a model on the site; 26 and 27 stay in part.
+- 2026-12-29, decision of the owner: the silicon of the six models of lithium niobate on silicon turns to <110> on a (100) wafer, as in a usual SOI wafer. Done after 0.3.0, with new results and levels.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -346,6 +347,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 18:41 PST, 2026-12-28 | 31.4 | 16.0M | 125.7M | 2839M |
 | 16:46 PST, 2026-12-29 | 53.5, with a pause of 20.6 | 16.5M | 128.4M | 2932M |
 | 19:30 PST, 2026-12-29 | 56.2, with a pause of 20.6 | 16.7M | 133.1M | 2982M |
+| 23:35 PST, 2026-12-29 | 60.3, with a pause of 20.6 | 17.1M | 137.2M | 3049M |
 
 ### Estimate for all 100 targets (2026-12-28 10:36 PST)
 An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.

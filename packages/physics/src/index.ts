@@ -22,6 +22,7 @@ import { emw2dModule as emw2d0, WAVE2D_NORMALIZATION } from './wave2d/index.ts';
 import { semiconductorModule as semi0 } from './semi/index.ts';
 import { circuitModule as circ0 } from './circuit/index.ts';
 import { equationModule as eqn0 } from './equation/index.ts';
+import { hyperelasticModule as rub0 } from './rubber/index.ts';
 import { useModules } from './driver.ts';
 import { PHYSICS_STUDIES, physicsStudyReasons, solvedStudy, studyUse } from './studies.ts';
 import { specReadiness, type ReadinessNeeds } from './common/ctx.ts';
@@ -42,6 +43,7 @@ const NEEDS: Record<string, ReadinessNeeds> = {
   semiconductor: { props: ['eps_r'] },
   circuit: { props: [] },
   equation: { props: [] },
+  hyperelastic: { props: ['C10', 'C01', 'bulk_modulus'] },
   'emw-2d': { props: [] },               // eps_r or n: checked by the module (DevLog-042)
 };
 
@@ -135,8 +137,9 @@ export const emw2dModule = wrap(emw2d0);
 export const semiconductorModule = wrap(semi0);
 export const circuitModule = wrap(circ0);
 export const equationModule = wrap(eqn0);
+export const hyperelasticModule = wrap(rub0);
 
-export const modules: PhysicsModule[] = [heatModule, moistureModule, elasticModule, electrostaticsModule, magnetostaticsModule, emModes, emwModule, acousticsModule, emwAxisymModule, currentsModule, emw2dModule, semiconductorModule, circuitModule, equationModule];
+export const modules: PhysicsModule[] = [heatModule, moistureModule, elasticModule, electrostaticsModule, magnetostaticsModule, emModes, emwModule, acousticsModule, emwAxisymModule, currentsModule, emw2dModule, semiconductorModule, circuitModule, equationModule, hyperelasticModule];
 export const registry: Record<string, PhysicsModule> = Object.fromEntries(modules.map((x) => [x.type, x]));
 useModules(registry);
 

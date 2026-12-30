@@ -14,7 +14,7 @@
 	// conditions through state/edit-ops.ts (one op each; refusals shown under the tree and in the Log); the Graphics
 	// step is bound here so the Modes table selects a mode; after a solve of another study the plot group of that study
 	// is shown (state/study-results.ts).
-	import { onMount, tick, untrack } from 'svelte';
+	import { onMount, tick, untrack, type ComponentProps } from 'svelte';
 	import { parseEntityId, specJsonSchema, validateSpec } from '@amp/spec';
 	import { parseMeet } from '@amp/spec/view-elements';
 	import { SIM_IDS, loadSimText } from '../sims';
@@ -59,6 +59,7 @@
 	import { openPlot, openPlotById } from '../state/show-plot';
 	import { stepOfTarget, type MeasuredSummary, type MeasuredTarget } from '../measured/record';
 	import Plot1D from '../gfx/Plot1D.svelte';
+	import StepPick from '../gfx/StepPick.svelte';
 	import ConvergenceTab from './ConvergenceTab.svelte';
 	import { drawn, ended, FIRST, growing, picked, PLOT_AFTER_MS, started, type Front, type FrontView } from '../state/front';
 	import { firstGrowing, growsLive, growsWith } from '../results/plot-data';
@@ -101,6 +102,8 @@
 	/** open and closed groups of the Settings panel; a jump to a field opens the groups around it */
 	const folds = new SettingFolds();
 	let treeView = $state.raw<Tree | null>(null);
+	/** list of the modes, frequencies or times of the line plot in view */
+	let line = $state.raw<ComponentProps<typeof StepPick> | null>(null);
 	let mode = $state<Mode>('mesh');
 	let bottomTab = $state<BottomTab>('messages');
 	let mobilePane = $state<'tree' | 'settings' | 'graphics' | 'bottom'>('graphics');
@@ -402,13 +405,13 @@
 	let gstep = $state(0);
 	/** step of the plot group in view, null in the quick view */
 	let stepDrawn = $state<number | null>(null);
-	/** mode asked for by a click: a measured row (its simulated value names the mode) or a line of the Modes table */
+	/** step asked for by a click: a measured row (its simulated value names the mode), a line of the Modes table or the list above the picture. It changes the view, not the model; another plot or another solve ends it */
 	let modeAsk = $state.raw<{ target: MeasuredTarget } | { step: number; seq: number } | null>(null);
 	const stepPick = $derived.by(() => {
 		const st = s?.solution?.steps;
-		if (!modeAsk || st?.kind !== 'eigen') return null;
+		if (!modeAsk || !st) return null;
 		if ('step' in modeAsk) return modeAsk.seq === s!.solvedSeq && modeAsk.step < st.values.length ? modeAsk.step : null;
-		return stepOfTarget(modeAsk.target, st);
+		return st.kind === 'eigen' ? stepOfTarget(modeAsk.target, st) : null;
 	});
 
 	/** keyboard way past the panels: the Measured tab with its first row in focus */
@@ -593,6 +596,17 @@
 		return { title: d.title ?? '', physics: [...new Set((d.physics ?? []).map((p) => p.type))], couplings: (d.couplings ?? []).map((c) => ({ type: c.type, from: type(c.from), to: type(c.to) })) };
 	});
 	const shareLink = () => withViewCode(own.mine ? `${location.origin}${location.pathname}?shared#m=${encodeText(s?.model.text ?? '')}` : `${location.origin}${location.pathname}?sim=${encodeURIComponent(simId)}${s?.model.sharePatch().length ? `#d=${s.model.shareCode()}` : ''}`);
+	/** from a locked control above the picture to its setting: the node in the tree, the panel open, the field marked and in focus */
+	function toSetting(at: string, key: string) {
+		nodePick();
+		selected = at; treeHi = []; editId = null;
+		settingsTab = 'form';
+		if (panes.shut.settings) panes.toggle('settings', false);
+		if (phone()) agentOpen = false;
+		mobilePane = 'settings';
+		treeView?.reveal(at);
+		void tick().then(() => { if (node?.pointer === at) folds.target = { node: at, key, mark: true }; });
+	}
 	function jump(pointer: string) {
 		let p = pointer;
 		while (p && !findNode(tree, p)) p = p.slice(0, p.lastIndexOf('/'));
@@ -685,8 +699,8 @@
 						<div class="gview" class:split={show1d && show2d} class:hide={front.view !== 'result'}>
 							<div class="g2" class:hide={!show2d}>
 								<div class="gv">
-								<Graphics {s} bind:mode={() => mode, (m) => { mode = m; look('result'); }} bind:step={gstep} {stepPick} bind:stepDrawn {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
-									plot={g2id} onplot={(id) => { if (id && show1dOf(id)) return; plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } else treeToPlot(true); }}
+								<Graphics {s} bind:mode={() => mode, (m) => { mode = m; look('result'); }} bind:step={gstep} {stepPick} bind:stepDrawn stepKeys={front.view === 'result' && show2d} onstep={(k, saved) => { modeAsk = saved && k !== null ? { step: k, seq: s!.solvedSeq } : null; }} onsetting={toSetting} {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
+									plot={g2id} onplot={(id) => { if (id && show1dOf(id)) return; if (!id && stepPick !== null) gstep = stepPick; modeAsk = null; plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } else treeToPlot(true); }}
 									{editLine} tools onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} onshortcut={(r) => { if (r.group) show(r.group, 'plot2d'); editId = null; selected = r.pointer; settingsTab = 'form'; }} ondragms={(ms) => (dragMs = ms)} />
 								{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => { pane = '1d'; treeToPlot(true); }}>1D: {g1}</button>{/if}
 								</div>
@@ -697,11 +711,12 @@
 									<div class="g1h compact">
 										<span class="mono g1n" data-tip={`${g1label} (1D plot group ${g1})`}>{g1label}</span>
 										<span class="gap"></span>
+										{#if line}<StepPick {...line} />{/if}
 										<Tool icon="split" name="Split" tip="field above, graph below" on={split} onclick={() => { split = !split; if (!split) pane = '1d'; }} />
 										<Tool icon="surface" name="Field" tip="show the 2D view" no={split ? 'already above' : ''} onclick={() => (pane = '2d')} />
 										<Tool icon="close" name="Close" tip="back to the field" onclick={() => { pane = '2d'; split = false; }} />
 									</div>
-									<div class="g1b"><Plot1D {s} group={g1} onms={(ms) => { plotMs = ms; plotSeq++; }} /></div>
+									<div class="g1b"><Plot1D {s} group={g1} bind:line alone={!split} keys={front.view === 'result'} onms={(ms) => { plotMs = ms; plotSeq++; }} /></div>
 								</div>
 							{/if}
 						</div>
