@@ -315,6 +315,12 @@ sources:
     kind: original
     licence: "not stated in the copy read"
     checked: 2026-12-26
+  - citation: "M. A. Hopcroft, W. D. Nix, T. W. Kenny, What is the Young's Modulus of Silicon?, J. Microelectromech. Syst. 19(2), 229-238 (2010)"
+    link: "10.1109/JMEMS.2009.2039697"
+    used_in: [silicon/hopcroft2010]
+    kind: compilation
+    licence: "copyright IEEE (notice on the paper)"
+    checked: 2026-12-29
   - citation: "M. W. Chase Jr., NIST-JANAF Thermochemical Tables, 4th ed., J. Phys. Chem. Ref. Data Monograph 9 (1998), p.1881, Silicon (Si) reference-state table"
     link: "https://janaf.nist.gov/tables/Si-001.html"
     used_in: [silicon/janaf1998]

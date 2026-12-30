@@ -88,7 +88,7 @@ physics:
   - id: even
     type: elastic
     select: ['dom:guide', 'dom:shield']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], z: [0, 0, 1]}]}
     bcs:
       - {id: along_e, type: periodic, select: ['bnd:out.e16', 'bnd:out.e33'], settings: {k: k_rel/2}}
       - {id: middle_e, type: roller, select: ['bnd:s.bottom']}
@@ -96,7 +96,7 @@ physics:
   - id: odd
     type: elastic
     select: ['dom:guide', 'dom:shield']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], z: [0, 0, 1]}]}
     bcs:
       - {id: along_o, type: periodic, select: ['bnd:out.e16', 'bnd:out.e33'], settings: {k: k_rel/2}}
       - {id: middle_o, type: displacement, select: ['bnd:s.bottom'], settings: {ux: 0 um, uy: 0 um}}
@@ -200,9 +200,12 @@ provenance:
     params.h: {basis: user, date: '2026-12-28', note: 'mesh choice'}
     params.rho_si: {basis: user, date: '2026-12-28', note: 'same value as in materials/silicon.yaml (Hall 1967)'}
     mesh.size.hmax: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    materials.Si.ref: {basis: measured, source: 'materials/silicon.yaml: C (stiffness of the crystal, Hall 1967, the set recommended by Hopcroft, Nix and Kenny 2010); rho 2329 kg/m^3 (Hall 1967)', date: '2026-12-29'}
+    physics.even.settings.crystals: {basis: user, date: '2026-12-29', note: 'assumption: film of a standard (100) wafer, drawn along its flat, so x = [110] and z = [001] (usual orientation, Hopcroft, Nix and Kenny 2010 p.230)'}
+    physics.odd.settings.crystals: {basis: user, date: '2026-12-29', note: 'assumption: film of a standard (100) wafer, drawn along its flat, so x = [110] and z = [001] (usual orientation, Hopcroft, Nix and Kenny 2010 p.230)'}
 assumptions:
-  - {text: "Mesh: the frequencies are 0.1 to 0.2 percent higher and the quality factors differ by up to 36 percent from those on 1.6 times as many unknowns (own runs 2026-12-28)", paths: [mesh]}
-  - {text: "Silicon as an isotropic solid with the mean stiffness of all directions", paths: [materials.Si]}
+  - {text: "Mesh: the frequencies are 0.1 to 0.3 percent higher and the quality factors differ by up to 36 percent from those on 1.5 times as many unknowns (own runs 2026-12-29)", paths: [mesh]}
+  - {text: "Crystalline silicon, film of a (100) wafer with the guide along <110>, the usual orientation; the design names none", paths: [physics.even.settings.crystals, physics.odd.settings.crystals]}
   - {text: "The end of the row is a solid whose density has a damped part. The little motion that reaches it decays there; three times the damping gives 2.1 to 2.3 times the loss. The quality factors tell how strongly the shield separates, not the loss of a real support", paths: [physics.even.bcs.end_e, physics.odd.bcs.end_o]}
   - {text: "No loss in the silicon itself", paths: [materials.Si]}
 missing: []

@@ -89,9 +89,9 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 61 | Coil pair with a thin, highly permeable disc, inductance | coil-pair-permeable-disc | 0.2.22 | yes | 2 within 0.1 % | |
 | 62 | Loop beside a line, mutual inductance | loop-beside-line | 0.2.22 | yes | 1 within 1 % | |
 | 63 | Current in a ladder-shaped line, resistance | ladder-line-resistance | 0.2.22 | yes | 2 within 0.1 % | |
-| 64 | Sound modes of a thin silicon plate | silicon-plate-waves | 0.2.22 | yes | 2 within 1 % | |
-| 65 | Sound along a hollow channel in a solid | channel-guided-sound | 0.2.22 | yes | 1 within 0.1 %; 1 within 1 % | |
-| 66 | Wavy silicon guide with holes, sound and light | silicon-wavy-beam-light-and-motion | 0.2.22 | yes | 1 within 0.1 %; 2 within 1 % | |
+| 64 | Sound modes of a thin silicon plate | silicon-plate-waves | 0.2.22 | no | comparison not finished | stiffness of the crystal since 2026-12-29, was the average over all directions |
+| 65 | Sound along a hollow channel in a solid | channel-guided-sound | 0.2.22 | no | comparison not finished | stiffness of the crystal since 2026-12-29, was the average over all directions |
+| 66 | Wavy silicon guide with holes, sound and light | silicon-wavy-beam-light-and-motion | 0.2.22 | no | comparison not finished | stiffness of the crystal since 2026-12-29, was the average over all directions |
 | 67 | Lithium niobate transducer cell on a silicon plate | ln-transducer-cell-on-silicon | 0.2.23 | yes | 1 within 1 %; 1 within 10 % | |
 | 68 | Transducer that feeds waves into a silicon plate | transducer-into-silicon-plate | 0.2.23 | yes | 2 within 10 % | |
 | 69 | Sound guided by a lithium niobate ridge on sapphire | ln-ridge-on-sapphire-sound | 0.2.23 | yes | 1 within 1 % | |
@@ -102,7 +102,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 74 | Two coupled resonances as a circuit | two-coupled-resonators | 0.2.22 | yes | 2 within 0.1 % | |
 | 75 | Transmission line between two coupling capacitors | line-between-capacitors | 0.2.22 | yes | 4 within 0.1 % | |
 | 76 | Lithium niobate block between rows of blocks, absorbing ends | ln-block-between-block-rows | 0.2.24 | yes | 1 within 10 % | |
-| 77 | Silicon sound guide anchored through a shield lattice | silicon-guide-vibration-shield | 0.2.23 | yes | 1 within 1 %; 1 within 10 % | |
+| 77 | Silicon sound guide anchored through a shield lattice | silicon-guide-vibration-shield | 0.2.23 | no | comparison not finished | stiffness of the crystal since 2026-12-29, was the average over all directions |
 | 78 | Metal fingers over a lithium niobate ridge on sapphire | metal-comb-on-ln-ridge | 0.2.23 | yes | 1 within 10 % | |
 | 79 | Lithium niobate disk resonator on tethers | ln-disk-on-tethers | 0.2.24 | yes | 2 within 1 %; 1 further off | |
 | 80 | Lithium niobate film on a thin silicon membrane near 100 GHz | ln-film-on-silicon-100ghz | 0.2.23 | yes | 1 within 0.1 %; 2 further off | |
@@ -118,7 +118,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 90 | Thin fibre glued to a silicon taper | fibre-into-silicon-taper | 0.2.25 | yes | 1 within 0.1 %; 1 further off | |
 | 91 | Silicon guide that widens | silicon-guide-widening | 0.2.25 | yes | 2 within 0.1 % | |
 | 92 | Two lithium niobate ridges with a gap | ln-ridges-across-gap | 0.2.22 | yes | 1 within 0.1 %; 1 within 1 % | |
-| 93 | Silicon nanobeam mirror cell, light and sound | silicon-nanobeam-breathing-cell | 0.2.23 | yes | 3 within 0.1 % | |
+| 93 | Silicon nanobeam mirror cell, light and sound | silicon-nanobeam-breathing-cell | 0.2.23 | no | comparison not finished | stiffness of the crystal since 2026-12-29, was the average over all directions |
 | 94 | Levels in a complex potential | complex-potential-levels | 0.2.23 | yes | 1 within 0.1 % | |
 | 95 | Membrane with a weight in a tube, sound transmission | stretched-film-ring-in-tube | 0.2.24 | no | comparison not finished | rated quantities are written down; the other result has to be read |
 | 96 | Folding table that sags under a load | folding-table-load | 0.2.24 | no | comparison not finished | rated quantities are written down; the other result has to be read |

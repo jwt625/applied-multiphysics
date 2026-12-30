@@ -129,12 +129,12 @@ provenance:
     params.h_al: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
     couplings.pz.settings.euler: {basis: user, date: '2026-12-28', note: 'crystal x normal to the film, y along the row of fingers, z along the fingers'}
     materials.LN.ref: {basis: measured, source: 'materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)', date: '2026-12-28'}
-    materials.Si.ref: {basis: derived, source: 'materials/silicon.yaml: E 162.58 GPa and nu 0.2231, average over all directions of the stiffness measured by Hall 1967; rho 2329 kg/m^3 (Hall 1967)', date: '2026-12-28'}
+    materials.Si.ref: {basis: measured, source: 'materials/silicon.yaml: C (stiffness of the crystal, Hall 1967, the set recommended by Hopcroft, Nix and Kenny 2010); rho 2329 kg/m^3 (Hall 1967)', date: '2026-12-29'}
     materials.Si.T: {basis: user, date: '2026-12-28', note: 'room temperature'}
     materials.Al.ref: {basis: handbook, source: 'materials/aluminum.yaml: rho, E, nu', date: '2026-12-28'}
 assumptions:
   - {text: "The lower faces of the metal are ideal electrodes; the field in the air is left out, which moves the wave of the fingers by 0.05 percent", paths: [physics.es]}
   - {text: "Endless row of equal periods that all move alike", paths: [physics.solid.bcs.along]}
-  - {text: "Silicon with the same stiffness in all directions, the average of the crystal, and as an insulator", paths: [materials.Si]}
+  - {text: "Silicon crystal with its cube axes along the edges of the model, and as an insulator. Turned by 45 degrees in the wafer, the usual orientation of a chip, the speeds of the waves change", paths: [materials.Si]}
 missing:
   - {what: "measured loss of the crystal, the silicon and the metal (eta is an example value)", needed_for: [solution]}

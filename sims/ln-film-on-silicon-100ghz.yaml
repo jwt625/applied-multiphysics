@@ -109,12 +109,12 @@ provenance:
     params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
     couplings.pz.settings.crystals: {basis: user, date: 2026-12-28, note: "design choice of the author: film normal along crystal x, electrodes along crystal z"}
     materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
-    materials.Si.ref: {basis: derived, source: "materials/silicon.yaml: E, nu (average over all directions of the stiffness measured by Hall 1967), rho", date: 2026-12-28}
+    materials.Si.ref: {basis: measured, source: "materials/silicon.yaml: C (stiffness of the crystal, Hall 1967, the set recommended by Hopcroft, Nix and Kenny 2010), rho", date: 2026-12-29}
 assumptions:
   - {text: "Nothing varies along the electrodes, and the crystal does not move along them. With that motion allowed the resonances of the lossless films stay within 0.001 GHz (own run 2026-12-28)", paths: [physics.solid.settings.model]}
   - {text: "Only the right half is solved: a half turn about the film normal maps the films onto themselves and reverses the coupling, which fits the opposite voltages of the two electrodes. The middle line lies at half the voltage and does not move sideways", paths: [physics.solid.bcs.middle, physics.es.bcs.middle_v]}
   - {text: "The electrodes are ideal conductors without thickness and mass; the field in the air is left out", paths: [physics.es]}
-  - {text: "Silicon with one stiffness for all directions and without conduction", paths: [materials.Si]}
+  - {text: "Silicon crystal with its cube axes along the edges of the model and without conduction. Turned by 45 degrees in the wafer, the usual orientation of a chip, waves along the film change; the stiffness through the thickness does not", paths: [materials.Si]}
   - {text: "One loss number for both films. It sets height and width of the peaks. Without it the first peaks are only 0.1 to 10 MHz wide, from sound that leaves sideways", paths: [params.eta]}
 missing:
   - {what: "measured loss of the films near 100 GHz (eta is an example value)", needed_for: [solution]}
