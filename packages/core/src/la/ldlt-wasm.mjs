@@ -236,8 +236,8 @@ export const wasmLdltSupported = () => {
 
 /** BlockedComplexLDLT with the front update in WebAssembly (f64x2). Falls back to the JS class when unsupported. */
 export class WasmComplexLDLT extends BlockedComplexLDLT {
-  constructor(sym) {
-    super(sym);
+  constructor(sym, opts) {
+    super(sym, opts);
     const mf = sym.maxFront;
     const bytesF = mf * mf * 8;
     const bytes = 2 * bytesF + mf * 32 + 64;

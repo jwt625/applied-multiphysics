@@ -41,6 +41,7 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'car-radar-echo': 'Own shape, not rebuilt from an earlier calculation: no other solver, no published value and no formula for this truck',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
 	'line-current-index-by-angle': 'The other calculation does not resolve the waves in front of the source, so it is no reference; a second method of our own stands instead',
+	'curled-horn-on-board': 'The comparison with another solver is not finished',
 	'folding-table-load': 'The comparison with another solver is not finished',
 	'stretched-film-ring-in-tube': 'The comparison with another solver is not finished',
 };
