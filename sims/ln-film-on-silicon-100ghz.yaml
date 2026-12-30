@@ -31,7 +31,7 @@ physics:
   - id: solid
     type: elastic
     select: ['dom:free', 'dom:covered', 'dom:ln_end', 'dom:si', 'dom:si_end']
-    settings: {model: plane-strain}
+    settings: {model: plane-strain, crystals: [{material: Si, x: [1, 1, 0], y: [0, 0, 1]}]}
     bcs:
       - {id: middle, type: roller, select: ['bnd:free.left', 'bnd:si.left']}
       - {id: absorber, type: damped-density, select: ['dom:ln_end', 'dom:si_end'], settings: {strength: "s_max*max(0, (x - L_in)/L_abs)^2"}}

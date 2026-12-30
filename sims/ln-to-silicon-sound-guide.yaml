@@ -37,7 +37,7 @@ physics:
   - id: solid
     type: elastic
     select: ['dom:ln', 'dom:si']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], z: [0, 0, 1]}]}
     bcs:
       - {id: ln_end, type: port, select: ['bnd:ln.left'], settings: {mode: 3, P: P_in}}
       - {id: si_end, type: port, select: ['bnd:si.right']}

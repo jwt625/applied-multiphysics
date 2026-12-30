@@ -41,7 +41,7 @@ physics:
   - id: solid
     type: elastic
     select: ['dom:si', 'dom:absorb', 'dom:ln', 'dom:s1', 'dom:s2', 'dom:s3', 'dom:s4', 'dom:s5', 'dom:s6']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], y: [0, 0, 1]}]}
     bcs:
       - {id: along, type: periodic, select: ['bnd:slice.bottom', 'bnd:slice.top'], settings: {uniform: true}}
       - {id: end, type: pml, select: ['dom:absorb']}

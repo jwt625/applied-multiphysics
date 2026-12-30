@@ -48,7 +48,7 @@ physics:
   - id: solid
     type: elastic
     select: ['dom:s']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], z: [0, 0, 1]}]}
     bcs:
       - {id: along, type: periodic, select: ['bnd:si.left', 'bnd:si.right', 'bnd:ln.left', 'bnd:ln.right', 'bnd:rail_a.left', 'bnd:rail_a.right', 'bnd:rail_b.left', 'bnd:rail_b.right', 'bnd:fin_r.right', 'bnd:fin_l.left']}
   - id: es

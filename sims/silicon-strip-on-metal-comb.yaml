@@ -49,7 +49,7 @@ physics:
   - id: solid
     type: elastic
     select: ['dom:s']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], z: [0, 0, 1]}]}
     bcs:
       - {id: along, type: periodic, select: ['bnd:s.bottom', 'bnd:s.top'], settings: {k: k_rel/2}}
       - {id: away, type: damped-density, select: ['dom:base', 'dom:film', 'dom:metal'], settings: {strength: 's_0*max(0, (sqrt(y^2 + z^2) - y_0)/(Y - y_0))^2'}}
