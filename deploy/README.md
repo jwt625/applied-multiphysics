@@ -1,94 +1,55 @@
 # Deploy: outside5sigma.com/applied-multiphysics/
 
-The static app (`apps/web`) is built with `BASE_PATH=/applied-multiphysics` and hosted on the Cloudflare Pages project `applied-multiphysics`. A Cloudflare Worker on the blog zone forwards `outside5sigma.com/applied-multiphysics*` to that project with the paths unchanged. Every other path of outside5sigma.com stays on GitHub Pages. Design and verification: `DevLog/DevLog-017-deploy-subroute.md`.
+The static app (`apps/web`) is built with `BASE_PATH=/applied-multiphysics` and uploaded together with a small Cloudflare Worker on the blog zone. Every other path of outside5sigma.com stays on GitHub Pages. History and verification: `DevLog/DevLog-017-deploy-subroute.md`.
 
 ```
 browser -> outside5sigma.com (Cloudflare zone, proxied)
-             /applied-multiphysics          -> Worker: 301 /applied-multiphysics/
-             /applied-multiphysics/...      -> Worker: fetch https://applied-multiphysics.pages.dev/applied-multiphysics/...
-             everything else                -> GitHub Pages (unchanged)
+             /applied-multiphysics/...  a file of the build -> static asset of the Worker: free, the script does not run
+                                        banner video        -> script: bytes of a range (Safari needs them)
+                                        no file             -> script: 404
+             everything else                                -> GitHub Pages (unchanged)
 ```
+
+Only runs of the script count against the 100,000 requests per day of the free plan. Until 2026-12-29 the Worker forwarded every file from a Pages project, so each file counted: about 250 per visit of the landing page.
 
 | File | Purpose |
 |---|---|
-| `worker.js` | Module Worker (redirect, forward, Location rewrite for Pages redirects, pass-through for other paths) |
-| `wrangler.toml` | Worker name, route, zone, `PAGES_ORIGIN` |
-| `worker.test.mjs` | Unit test with a mocked fetch: `node --test deploy/*.test.mjs` |
-| `serve.mjs` | Local stand-in for Pages (`_headers`, `_redirects`, clean URLs), verification only |
+| `worker.js` | The script: ranges of videos, 404, other paths to the blog |
+| `wrangler.toml` | Name, route, zone, folder of the static files |
+| `worker.test.mjs` | Unit test: `node --test deploy/worker.test.mjs` |
+| `check-local.sh` | Runs the Worker with its files in Cloudflare's runtime on this machine and checks each kind of request |
+| `serve.mjs` | Small local server with the same rules (`_headers`, `_redirects`, clean URLs), for the browser checks |
 
-Build output with a base path (`apps/web/build/`):
+Build output (`apps/web/build/`): `_headers` (every rule under `/applied-multiphysics`), `_redirects`, and the folder `applied-multiphysics/`. Limits of the free plan: 20,000 files per version, 25 MiB per file.
 
-```
-_headers                       every rule prefixed with /applied-multiphysics (COOP/COEP, CSP, immutable cache)
-_redirects                     / -> /applied-multiphysics/ 302
-applied-multiphysics/          index.html, play/*.html, _app/, service-worker.js, favicon.svg
-```
+## 1. Worker with Git build
 
-## 1. Pages project
-
-Cloudflare dashboard > Workers & Pages > Create > Pages > Connect to Git.
+Cloudflare dashboard > Workers & Pages > `applied-multiphysics-route` > Settings > Build > Connect.
 
 | Setting | Value |
 |---|---|
 | Repository | `applied-multiphysics` (GitHub) |
-| Project name | `applied-multiphysics` (gives `applied-multiphysics.pages.dev`) |
 | Production branch | `release` (moved by `merge-pr.sh` when a merge raises the version; pushes to `main` build nothing) |
-| Preview branches | None (Settings > Build > Branch control) |
-| Framework preset | None |
+| Builds for other branches | off |
 | Root directory | (empty: repository root) |
 | Build command | `pnpm install --frozen-lockfile && BASE_PATH=/applied-multiphysics pnpm --filter ./apps/web build` |
-| Build output directory | `apps/web/build` |
-| Environment variables (production and preview) | `NODE_VERSION` = `24.24.0`, `PNPM_VERSION` = `10.12.4` |
+| Deploy command | `npx wrangler@4.152.0 deploy --config deploy/wrangler.toml` |
+| Build variables | `NODE_VERSION` = `24.24.0`, `PNPM_VERSION` = `10.12.4` |
 
-Do not set `VITE_AMP_HOOKS` (test hooks; production builds carry none). Custom domains on the Pages project: none (the blog domain is served through the Worker). After the first deploy, `https://applied-multiphysics.pages.dev/` answers 302 to `/applied-multiphysics/` and the app is at `https://applied-multiphysics.pages.dev/applied-multiphysics/`.
+Do not set `VITE_AMP_HOOKS` (test hooks). `wrangler.toml` is the source of the route; the zone's DNS record for `outside5sigma.com` must stay proxied (orange cloud).
 
-## 2. Worker and route
+## 2. Back to an earlier version
 
-Dashboard (no CLI needed):
+Dashboard > the Worker > Deployments > an earlier version > Rollback. This includes the version that forwarded to the Pages project `applied-multiphysics`, as long as that project exists.
 
-1. Workers & Pages > Create > Worker. Name `applied-multiphysics-route`. Deploy the starter, then Edit code: replace everything with the contents of `deploy/worker.js`, Deploy.
-2. Worker > Settings > Variables and Secrets > Add: type Text, name `PAGES_ORIGIN`, value `https://applied-multiphysics.pages.dev`. Deploy.
-3. Worker > Settings > Domains & Routes > Add > Route: zone `outside5sigma.com`, route `outside5sigma.com/applied-multiphysics*`. If a request-limit failure mode is offered, choose fail closed.
-4. Same page: disable the `workers.dev` route and Preview URLs (the Worker is only meant for the blog zone).
-5. Compatibility date (Settings > Runtime): `2026-10-01` (as in `wrangler.toml`).
-
-CLI alternative (same result, needs a Cloudflare API token with Workers Scripts and Workers Routes edit on the zone):
+## 3. Checks after a deploy
 
 ```
-cd deploy && npx wrangler@4.152.0 deploy
-```
-
-The zone's DNS record for `outside5sigma.com` must stay proxied (orange cloud); a route only runs on proxied traffic.
-
-Behaviour (tested in `worker.test.mjs`):
-- `/applied-multiphysics` exactly: 301 to `/applied-multiphysics/`, query kept.
-- `/applied-multiphysics/...`: `PAGES_ORIGIN` + same path + query, with the request method, headers (minus Host, X-Forwarded-*, Forwarded and the cf-* hop headers) and body, `redirect: manual`. The response is returned with its status and headers (COOP, COEP, CORP, CSP, Cache-Control). A Pages redirect pointing at `applied-multiphysics.pages.dev` gets its Location rewritten to `outside5sigma.com`.
-- Other paths the glob matches (e.g. `/applied-multiphysics-notes`): passed to the zone origin unchanged (`fetch(request)`), never to Pages.
-- No Cache API, no `cf.cacheEverything` or custom cache key, no forwarded Host: nothing is stored under a key it does not belong to.
-- `PAGES_ORIGIN` unset or not a bare https origin: 500 (fails closed).
-
-## 3. Post-deploy checks
-
-```
-# Pages project
-curl -sI https://applied-multiphysics.pages.dev/ | grep -iE '^(HTTP|location)'                     # 302, location: /applied-multiphysics/
-curl -sI https://applied-multiphysics.pages.dev/applied-multiphysics/ | grep -iE '^(HTTP|cross-origin|content-security)'
-# Worker
-curl -sI https://outside5sigma.com/applied-multiphysics | grep -iE '^(HTTP|location)'                # 301, location: https://outside5sigma.com/applied-multiphysics/
-curl -sI https://outside5sigma.com/applied-multiphysics/ | grep -iE '^(HTTP|cross-origin|content-security|x-github-request-id|cache-control)'
-#   expect 200, cross-origin-opener-policy: same-origin, cross-origin-embedder-policy: require-corp,
-#   cross-origin-resource-policy: same-origin, content-security-policy: frame-ancestors 'none', no x-github-request-id
-curl -sI https://outside5sigma.com/applied-multiphysics/play/kirsch-plate | grep -iE '^(HTTP|cross-origin-embedder)'
-JS=$(curl -s https://outside5sigma.com/applied-multiphysics/ | grep -o '/applied-multiphysics/_app/immutable/entry/start\.[^"]*\.js' | head -1)
-curl -sI "https://outside5sigma.com$JS" | grep -iE '^(HTTP|cache-control|content-security|cross-origin-embedder)'
-#   expect cache-control: public, max-age=31536000, immutable; CSP with 'wasm-unsafe-eval' and connect-src 'self' https://api.anthropic.com
-curl -sI https://outside5sigma.com/applied-multiphysics/service-worker.js | grep -i cache-control        # no-cache
-curl -sI https://outside5sigma.com/applied-multiphysics/nope | grep -i '^HTTP'                          # expect 404 (see caveats)
-# the zone must not rewrite the HTML (Rocket Loader, Email Obfuscation would break the CSP hashes): both hashes equal
-curl -s https://outside5sigma.com/applied-multiphysics/ | shasum -a 256
-curl -s https://applied-multiphysics.pages.dev/applied-multiphysics/ | shasum -a 256
-# blog untouched
-curl -sI https://outside5sigma.com/ | grep -iE '^(HTTP|x-github-request-id)'                         # 200, x-github-request-id present
+B=https://outside5sigma.com/applied-multiphysics
+curl -sI $B/ | grep -iE '^(HTTP|cross-origin|content-security|cache-control)'     # 200, same-origin, require-corp, no-transform
+curl -s -o /dev/null -w '%{http_code}\n' $B/nope                                  # 404
+curl -s -o /dev/null -D - -H 'Range: bytes=0-99' $B/previews/banner/<a video>.mp4 | grep -iE '^(HTTP|content-range)'   # 206: this Worker, not the earlier one
+curl -sI https://outside5sigma.com/ | grep -iE '^(HTTP|x-github-request-id)'      # blog untouched: 200 with x-github-request-id
 ```
 
 In a browser at `https://outside5sigma.com/applied-multiphysics/`, DevTools console:
@@ -106,7 +67,8 @@ Then open `/applied-multiphysics/play/kirsch-plate`: the result plot and K_t app
 # from the repository root
 (cd apps/web && BASE_PATH=/applied-multiphysics VITE_AMP_HOOKS=1 pnpm build)          # verification build (test hooks)
 (cd apps/web && BASE_PATH=/applied-multiphysics node scripts/base-check.ts <outDir> 47417)   # deploy/serve.mjs + headless Chromium
-node --test deploy/*.test.mjs
+node --test deploy/worker.test.mjs
+sh deploy/check-local.sh                                                           # the Worker with its files in Cloudflare's runtime
 node deploy/serve.mjs apps/web/build 47417                                         # manual look: http://127.0.0.1:47417/
 ```
 
@@ -114,6 +76,5 @@ A plain `pnpm build` (no `BASE_PATH`) gives the root build of DevLog-011 (files 
 
 ## 5. Caveats
 
-- Unknown paths: the base build has no top-level `index.html` or `404.html`. Pages treats a project without `404.html` as a single-page app; what it returns for a missing path when there is no top-level `index.html` was not verified (the local server answers 404). Check `/applied-multiphysics/nope` after the first deploy.
-- `wrangler pages dev` was not used locally; `deploy/serve.mjs` emulates the `_headers` / `_redirects` / clean-URL rules this build uses.
 - The service worker is scoped to `/applied-multiphysics/` and ignores requests outside it, so it does not touch the blog.
+- A page that was open during a deploy may ask for code that is gone: it gets a 404 and offers to load the new version.

@@ -126,3 +126,12 @@ Grep after the change: no absolute `/_app`, `/play` or `fetch("/...")` URLs in `
 
 - 2026-11-06 20:33 PST: section 6 written.
 - 2026-11-06 20:35 PST: live recheck after 817efd4: HTML carries no-transform; 0 matches for challenge-platform / cloudflareinsights in the served HTML; 5 pages + SW reload: crossOriginIsolated true, SW scope under the base, 0 console errors, 0 failed or >= 400 requests, 0 page errors. RUM Configuration Rule not needed. Screenshots (session scratch): workbench meshes kirsch-plate (2647 tri3); kirsch Play view solves (Kt 3.021, 170,296 DOF, badge "vs SM-01 ref 7.1e-3 rel (tol 1e-3)" shown in the warning style on the default h 0.25 mesh).
+
+## 7. Static files with the Worker (2026-12-29 16:17 PST)
+- Reason: Cloudflare warned that 75 % of the 100,000 daily Worker requests were used. The Worker forwarded every file from the Pages project; measured on the live site: 247 requests for the landing page, 361 with the workbench.
+- Now the build is uploaded as the static assets of the same Worker (`deploy/wrangler.toml`). Requests for them are free (developers.cloudflare.com/workers/static-assets/billing-and-limitations/, read 2026-12-29); the script runs only for banner videos, missing files and other paths of the route glob.
+- Videos go through the script because assets answer a range request with the whole file (same page), and Safari needs ranges.
+- Card pictures load 300 px before they come into view instead of the browser's own distance, and carry the state of their model in the query, so a browser keeps them across releases. Measured locally: 101 requests for the first view at 1440 px instead of 247.
+- `deploy/check-local.sh`: 13 kinds of requests in Cloudflare's runtime (wrangler 4.152.0), all as expected.
+- [ ] Connect the Worker to Git in the dashboard (branch `release`), then check the live site and the request count of the next day.
+- [ ] After some days without trouble: take the Pages project away.

@@ -20,6 +20,8 @@ const preview = (path: string) => path.includes('/previews/');
 const atlas = (path: string) => /^\/?(materials|data)(\/|$)/.test(path);
 const PRECACHE = [...prerendered.filter((f) => !atlas(f.path)).map((f) => resolve(f.path as '/')), ...assets.map((f) => asset(f.path)).filter((p) => !p.endsWith('/_headers') && !preview(p))];
 const hashed = (path: string) => path.includes('/_app/immutable/');
+// a card picture with the state of its model in the query stays right across deploys (landing/previews.ts previewUrl)
+const lasting = (url: URL) => hashed(url.pathname) || (preview(url.pathname) && url.searchParams.has('v'));
 // one key per page: trailing slash dropped, except the scope root (/ or base + '/'), so every key lies under the scope
 const pageKey = (url: URL) => url.origin + (url.pathname === SCOPE ? SCOPE : url.pathname.replace(/\/$/, '') || '/');
 
@@ -54,7 +56,7 @@ async function respond(e: FetchEvent, url: URL): Promise<Response> {
 	const cache = await caches.open(CACHE).catch(() => null);
 	const hit = await cache?.match(key);
 	if (hit) return hit;
-	if (hashed(url.pathname)) {
+	if (lasting(url)) {
 		const old = await caches.match(key);
 		if (old) {
 			if (cache) e.waitUntil(cache.put(key, old.clone()).catch(() => {}));
