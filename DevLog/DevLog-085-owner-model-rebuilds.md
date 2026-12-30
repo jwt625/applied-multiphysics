@@ -13,15 +13,15 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
-State of 0.2.24, 2026-12-29. One row per target; this table is the one place for the state of a model, and is updated at every release.
+State of 0.2.25, 2026-12-29. One row per target; this table is the one place for the state of a model, and is updated at every release.
 Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
 
 | | Targets |
 |---|---|
 | All targets | 100: 1 to 28 and the released ones of 29 to 100 here, the others below |
-| Released in full | 95, as 105 models |
+| Released in full | 97, as 107 models |
 | Released in part | 2 (rows 26 and 27), as 3 models |
-| In work, nothing released | 2 (90, 91) |
+| In work, nothing released | 0 |
 | Not started | 1 (99), open whether it comes last as a project of its own |
 
 | # | Target | Models on the site | Since | Compared | Accuracy | Left to do |
@@ -115,6 +115,8 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 87 | Bright line behind a black strip | light-behind-black-strip | 0.2.23 | yes | 3 within 10 % | |
 | 88 | Line source in a medium whose index depends on direction | line-current-index-by-angle | 0.2.23 | yes | the other result cannot serve as a reference | |
 | 89 | Glass rod coated with silicon | silicon-coated-glass-rod | 0.2.22 | yes | 1 within 0.1 % | |
+| 90 | Thin fibre glued to a silicon taper | fibre-into-silicon-taper | 0.2.25 | yes | 1 within 0.1 %; 1 further off | |
+| 91 | Silicon guide that widens | silicon-guide-widening | 0.2.25 | yes | 2 within 0.1 % | |
 | 92 | Two lithium niobate ridges with a gap | ln-ridges-across-gap | 0.2.22 | yes | 1 within 0.1 %; 1 within 1 % | |
 | 93 | Silicon nanobeam mirror cell, light and sound | silicon-nanobeam-breathing-cell | 0.2.23 | yes | 3 within 0.1 % | |
 | 94 | Levels in a complex potential | complex-potential-levels | 0.2.23 | yes | 1 within 0.1 % | |
@@ -129,8 +131,6 @@ Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from 
 
 | # | Target | Physics | Engine work | Effort | Wave |
 |---|---|---|---|---|---|
-| 90 | Fibre into a tapered silicon guide | Optics | 3D size. Reduced: symmetry planes, shorter taper | L | 9 |
-| 91 | Silicon guide that widens from 500 to 600 nm, 3D | Optics | port with a computed mode at optical frequency; closed metal outside, no absorbing layer | M | 9 |
 | 99 | Rubber ring pressed into a groove | Solids | large deformation, rubber law, contact | XL | 10 |
 
 ## Tasks
@@ -312,6 +312,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-29 16:46 PST: release 0.2.24 prepared; the site files now travel with the Cloudflare Worker (DevLog-017, section 7).
 - 2026-12-29 17:37 PST: levels of targets 76, 79, 84 and 98 on the cells of the published models. 84: the other calculation stores no usable list of modes, so frequency and quality factor of its resonance are derived from its driven motion; the way was tested on our own runs first. 95 and 96 stay open: their stored results have to be copied from the archive first.
 - 2026-12-29 17:43 PST: levels of targets 90 and 91, models of PR 174. 91: 2 within 0.1 %. 90: 1 within 0.1 %; 1 within 10 %; the model has a thinner fibre than the other calculation, whose sizes need finer cells than the model has; compared like for like on finer cells the power into the silicon falls one level lower. Their rows move to the table above with the release.
+- 2026-12-29 16:57 PST: release 0.2.24 live; seven models solve on the site.
+- 2026-12-29 19:30 PST: release 0.2.25 prepared: targets 90 and 91, levels of six models, finer horn and bow-tie, less memory for driven 3D waves, library values at the frequency of the study. Left: 95 and 96 to compare (originals to be copied again), 26 and 27 in part, 99 not started.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -340,6 +342,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 17:46 PST, 2026-12-28 | 30.5 | 15.2M | 121.8M | 2683M |
 | 18:41 PST, 2026-12-28 | 31.4 | 16.0M | 125.7M | 2839M |
 | 16:46 PST, 2026-12-29 | 53.5, with a pause of 20.6 | 16.5M | 128.4M | 2932M |
+| 19:30 PST, 2026-12-29 | 56.2, with a pause of 20.6 | 16.7M | 133.1M | 2982M |
 
 ### Estimate for all 100 targets (2026-12-28 10:36 PST)
 An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.
