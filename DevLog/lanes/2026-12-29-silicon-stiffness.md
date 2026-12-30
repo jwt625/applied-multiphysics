@@ -75,3 +75,7 @@ Checks: exact waves of a free crystal plate (separate calculation, polynomials t
 | undercut-ring-modulator-disk-vibration | average | amorphous silicon | | takes no part in the vibration |
 
 The levels of the five rebuilt models are taken out until they are compared again. They were made with the silicon constants of the other calculation, so they did not depend on the values changed here. `scripts/solver-levels.ts` writes them back from the local file as long as that file holds them.
+
+## Log
+- 2026-12-29 23:04 PST. `pnpm check` 0; web tests 524 pass; material tests pass; browser smoke of the nine touched models passes; PK-06 passes. Measured cases with the inputs of this branch: 74 repeated, 50 the same, 23 within 1e-6, none moved, no changed verdict, one (MEAS-059) takes its values from a paper run and is not repeated there. Finished papers (`stage`) not run: no engine edit, and they use frozen inputs.
+- Pictures: three result pictures changed (plate, channel, shield) and were looked at; the first picture of the two beams and of the package shows light or water and is the same.
