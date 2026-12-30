@@ -10,7 +10,8 @@ id: rubber-ring-in-groove
 title: Rubber ring pressed into a groove
 description: "A round rubber ring lies in a groove with round corners, against the right side. A lid presses it down by 0.2 mm, 8 % of its thickness. The rubber sticks or slides on the walls (friction 0.3) and bulges into the free space on the left. At the end the lid carries 601 N per metre of ring and the pressure under it reaches 1.07 MPa. The ring deforms strongly and its contact grows with the load, so force and travel are not in proportion: twice the travel needs 2.5 times the force."
 params:
-  travel: {value: 0.2, unit: mm, range: [0, 0.4], description: "way of the lid; the study takes it from 0.001 to 0.2 mm"}
+  press: {value: 0.2, unit: mm, range: [0.05, 0.4], description: "how far the lid goes down in the last step"}
+  travel: {value: 0.2, unit: mm, description: "way of the lid in a step; the study takes it from 0.001 mm to `press`"}
   mu: {value: 0.3, unit: "1", range: [0, 0.6], description: "coefficient of friction between rubber and walls"}
   r_ring: {value: 1.25, unit: mm, description: "radius of the ring"}
   w_groove: {value: 3.4, unit: mm, range: [3.4, 4], description: "width of the groove"}
@@ -66,7 +67,7 @@ studies:
     label: "lid goes down"
     physics: [solid]
     settings:
-      path: {param: travel, values: [0.001 mm, 0.01 mm, 0.02 mm, 0.03 mm, 0.04 mm, 0.05 mm, 0.06 mm, 0.07 mm, 0.08 mm, 0.09 mm, 0.1 mm, 0.11 mm, 0.12 mm, 0.13 mm, 0.14 mm, 0.15 mm, 0.16 mm, 0.17 mm, 0.18 mm, 0.19 mm, 0.2 mm]}
+      path: {param: travel, values: [0.001 mm, 0.05*press, 0.1*press, 0.15*press, 0.2*press, 0.25*press, 0.3*press, 0.35*press, 0.4*press, 0.45*press, 0.5*press, 0.55*press, 0.6*press, 0.65*press, 0.7*press, 0.75*press, 0.8*press, 0.85*press, 0.9*press, 0.95*press, press]}
 results:
   datasets:
     - {id: sol, type: solution, data: press}
@@ -116,6 +117,7 @@ results:
         - {id: peak_l, type: global, data: sol, expr: solid.pmax_lid, unit: MPa}
 provenance:
   values:
+    params.press: {basis: user, date: 2026-12-29, note: "design value of the author"}
     params.travel: {basis: user, date: 2026-12-29, note: "design value of the author"}
     params.mu: {basis: user, date: 2026-12-29, note: "design value of the author"}
     params.r_ring: {basis: user, date: 2026-12-29, note: "design value of the author"}

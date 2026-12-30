@@ -2854,9 +2854,9 @@
    "plot": "shear"
   },
   "rubber-ring-in-groove": {
-   "hash": "fe2f529ca66231a38bcdf912644709fc3c98eac2f27ece70b18625fd2c82f11e",
+   "hash": "a630452355286a293ec89cbf1be3208a42e8514dc5a568e29b7418c5753c78cb",
    "materials": "",
-   "engine": "9bee0517ada7",
+   "engine": "4b7ec02dd041",
    "date": "2026-12-29",
    "files": {
     "geom": "rubber-ring-in-groove-geom.webp",
@@ -2865,7 +2865,7 @@
    },
    "status": "solved",
    "cells": 6234,
-   "solveMs": 17662,
+   "solveMs": 18606,
    "plot": "shape"
   },
   "rutile-cpw-quarter-wave": {
