@@ -39,6 +39,12 @@ export const CATALOG_MP: CatalogEntry[] = [
 	{ id: 'chirped-finger-transducer', title: 'Transducer whose fingers grow wider apart', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'electrical power taken in equals the power of the damped end; two meshes; no evaluation case' },
 		tags: ['lithium niobate', 'transducer', 'fingers', 'piezoelectric', 'wide band', 'admittance', 'GHz', 'author model inputs'] },
+	{ id: 'ln-disk-on-tethers', title: 'Lithium niobate disk on two tethers', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'formula of an endless plate with metal on both sides for the thickness motion; mesh and layer studies; no evaluation case' },
+		tags: ['lithium niobate', 'disk', 'tether', 'piezoelectric', 'resonator', 'admittance', 'GHz', 'author model inputs'] },
+	{ id: 'ln-block-between-block-rows', title: 'Lithium niobate block held by two rows of smaller blocks', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'piezoelectric', from: 'elastic', to: 'electrostatics' }],
+		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'meshes with one to three layers; loss falls by a steady factor with each block; damping doubled; no evaluation case' },
+		tags: ['lithium niobate', 'block', 'shield', 'piezoelectric', 'band gap', 'quality factor', 'GHz', 'author model inputs'] },
 	// thermal stress
 	{ id: 'rubber-letters-in-glass', title: 'Rubber letters in a warm glass plate', category: 'multiphysics', physics: ['heat', 'elastic'], dimension: '2D', evalCases: [], evalClass: [], caseStatus: 'none', couplings: [{ type: 'thermal-expansion', from: 'heat', to: 'elastic' }],
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'pressure against the formula for a hole of fixed size; three meshes; no evaluation case' },

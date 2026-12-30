@@ -52,6 +52,8 @@ Nineteen new models: transducers and guides for sound in lithium niobate and sil
 - New model: a silicon guide held on one side through five blocks that keep its vibrations near 5 GHz in, with the quality factors.
 - Ports for sound in solids: the check of the power also counts voltages and forces, and a port between two bodies, on a face that another port has, or on air alone is refused with the reason. The power of the wave that comes in is given in W/m in 2D, like the results.
 - New model: a lithium niobate resonator on a thin link inside an empty silica shell under water, with its sharp resonance near 2.1 GHz.
+- New model: a lithium niobate disk between two metal layers, held by two tethers: the current from 4 to 4.35 GHz and the motion at its peaks.
+- New model: a lithium niobate block between two rows of four smaller blocks that keep its sound in: four tones between 1.7 and 2.4 GHz and how long they last.
 
 ## 0.2.22 - 2026-12-28
 
