@@ -5,6 +5,7 @@
 // an issue, or nothing but groups; an open group shows all its fields.
 import { resolveQuantity } from '@amp/spec';
 import { quantityLabel, unitLabel } from '../gfx/units.ts';
+import { stepForm } from '../ui/step-form.ts';
 import type { Field, SchemaWalker } from './form.ts';
 
 export interface Group { /** path in the node, the same for all nodes of a type */ id: string; title: string; tip: string; items: Item[]; required: boolean; pointer: string }
@@ -95,11 +96,15 @@ export function valueText(v: unknown): string {
 	if (Array.isArray(v) && v.every((x) => typeof x !== 'object')) return v.join(' ');
 	return typeof v === 'string' ? quantityLabel(v) : typeof v === 'boolean' ? (v ? 'on' : 'off') : JSON.stringify(v);
 }
+/** `steps` of a results node goes by what its data has (`word`: Mode, Frequency, Time), counted from 1 */
+const named = (word?: string) => (f: Field): string => (word && f.key === 'steps' ? word.toLowerCase() : f.key);
+const stepsText = (v: unknown): string => { const s = stepForm(v); return s.kind === 'one' ? String(s.step + 1) : 'text' in s ? s.text : s.kind; };
 /** What a closed group says at its right: the values set, their number when they are long, or that it is empty. */
-export function summary(g: Group): string {
+export function summary(g: Group, word?: string): string {
+	const name = named(word);
 	const set = fieldsOf(g.items).filter(isSet);
-	if (!set.length) return g.id === 'options' ? `not set: ${fieldsOf(g.items).map((f) => f.key).join(', ')}` : 'empty';
-	const text = set.map((f) => `${f.key} = ${valueText(f.value)}`).join(', ');
+	if (!set.length) return g.id === 'options' ? `not set: ${fieldsOf(g.items).map(name).join(', ')}` : 'empty';
+	const text = set.map((f) => `${name(f)} = ${name(f) !== f.key ? stepsText(f.value) : valueText(f.value)}`).join(', ');
 	return text.length <= 36 ? text : `${set.length} set`;
 }
-export const groupTip = (g: Group): string => `${g.tip ? `${g.tip}\n` : ''}${fieldsOf(g.items).map((f) => f.key).join(', ')}`;
+export const groupTip = (g: Group, word?: string): string => `${g.tip ? `${g.tip}\n` : ''}${fieldsOf(g.items).map(named(word)).join(', ')}`;

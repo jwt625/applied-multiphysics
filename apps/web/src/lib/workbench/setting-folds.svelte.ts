@@ -13,7 +13,7 @@ export class SettingFolds {
 	private readonly stay = new SvelteSet<string>();
 	private readonly led = new SvelteSet<string>();
 	/** a field to lead to, by pointer or by key; taken up by the panel */
-	target = $state<{ node: string; pointer?: string; key?: string } | null>(null);
+	target = $state<{ node: string; pointer?: string; key?: string; /** make the field stand out for a moment */ mark?: boolean } | null>(null);
 	/** groups of the panel as drawn */
 	groups: string[] = [];
 	/** the groups on the screen: open or not. A closed one hides those inside it, so all open here means all open */

@@ -51,7 +51,7 @@ export interface Seen { study: string; plot: string; field: string; step: string
 /** what the workbench says about its picture */
 export const seen = (p: Page): Promise<Seen> => p.evaluate(() => {
 	const at = (n: string) => { const e = [...document.querySelectorAll<HTMLSelectElement>('.gfx select')].find((x) => x.ariaLabel === n); return e?.selectedOptions[0]?.textContent?.trim() ?? ''; };
-	return { study: document.querySelector<HTMLSelectElement>('select.study')?.selectedOptions[0]?.textContent?.trim() ?? '', plot: at('Plot'), field: at('Field'), step: at('Step'), bar: document.querySelector<HTMLElement>('.gfx .cb')?.dataset.tip ?? '', anim: at('What runs') || (document.querySelector('.gfx .anim .k')?.textContent ?? '') };
+	return { study: document.querySelector<HTMLSelectElement>('select.study')?.selectedOptions[0]?.textContent?.trim() ?? '', plot: at('Plot'), field: at('Field') || (document.querySelector('.gfx button.lead')?.textContent?.trim() ?? ''), step: document.querySelector<HTMLSelectElement>('.gfx select[data-list=step]')?.selectedOptions[0]?.textContent?.trim() ?? '', bar: document.querySelector<HTMLElement>('.gfx .cb')?.dataset.tip ?? '', anim: at('What runs') || (document.querySelector('.gfx .anim .k')?.textContent ?? '') };
 });
 
 /** colour bar: ends, unit ('' for a mode, whose size is arbitrary) and colours */

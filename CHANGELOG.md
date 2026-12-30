@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New: the list of modes, frequencies or times above a plot also works for the saved plots of a model, in 2D, 3D and for curves along a line. Arrows beside it, or the keys [ and ], go to the previous and the next one. This changes only what is shown; "Go back" returns to the saved one, "Save in plot" keeps the new one.
+- New: the settings of plots, datasets and evaluations call this choice Mode, Frequency or Time and list the numbers from 1 with their values, instead of "steps" counted from 0. The model file is unchanged.
+- New: a click on the field, the component or the colours of a saved plot opens the setting that holds them, and marks it.
+- The table of modes counts from 1, like the lists.
+
 ## 0.2.25 - 2026-12-29
 
 Two new models: a silicon guide that widens, and a thin glass fibre glued to a silicon taper. Six more models show how closely they agree with another solver, and the bow-tie and horn antennas have finer cells. Large driven 3D wave models need less memory.
