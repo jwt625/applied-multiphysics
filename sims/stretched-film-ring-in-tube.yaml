@@ -1,0 +1,151 @@
+# Stretched film with a steel ring across a square air tube, sound from below; sizes of the author's choice.
+# Checks (own runs 2026-12-28): transmitted and reflected power add up to 1 within 5e-5 at 21 frequencies; the loss changes by less than 0.1 dB away
+# from its sharp points when all cells are 1.7 times smaller. Tension alone: a stretched strip, a square drum skin and a limp sheet in a tube agree with their formulas (tests).
+schema: amp-spec/0
+id: stretched-film-ring-in-tube
+title: Stretched film with a steel ring across an air tube
+description: "A plastic film 25 um thin is stretched across a square air tube, and a steel ring with an off-centre hole sits glued on it. Sound comes from below. Film and ring swing together like a weight on a spring: at their resonance, 254 Hz, all the sound passes. Higher up, the film around the ring and the ring itself move against each other and cancel, and hardly any sound passes: more than 50 dB are lost near 387 Hz, although the film with its ring weighs a fifth of a gram."
+params:
+  f0: {value: 254, unit: Hz, range: [50, 5000], description: "frequency of the single run"}
+  T: {value: 120, unit: N/m, range: [20, 1000], description: "tension of the film, force per length"}
+  s: {value: 20, unit: mm, description: "side of the square tube"}
+  d: {value: 25, unit: um, description: "thickness of the film"}
+  ro: {value: 2.5, unit: mm, range: [2, 5], description: "outer radius of the ring"}
+  ri: {value: 1.5, unit: mm, range: [0.5, 1.7], description: "radius of its hole"}
+  e: {value: 0.5, unit: mm, range: [0, 0.7], description: "distance of the hole from the middle of the ring"}
+  hr: {value: 2, unit: mm, range: [0.5, 5], description: "height of the ring"}
+  l: {value: 15, unit: mm, description: "air drawn on each side of the film"}
+  la: {value: 30, unit: mm, description: "length of each absorbing end"}
+  p_in: {value: 1, unit: Pa, description: "pressure of the incoming wave"}
+  rho_f: {value: 1400, unit: kg/m^3, description: "density of the film"}
+  rho_s: {value: 7860, unit: kg/m^3, description: "density of steel"}
+  E_s: {value: 205.1, unit: GPa, range: [60, 220], description: "Young's modulus of steel"}
+  nu_s: {value: 0.288, unit: "1", description: "Poisson's ratio of steel"}
+  rho_a: {value: 1.204, unit: kg/m^3, description: "density of air"}
+  c_a: {value: 343.36, unit: m/s, description: "speed of sound"}
+  h: {value: 5, unit: mm, description: "largest cell across the tube"}
+  h_r: {value: 1.2, unit: mm, description: "cell size at the ring"}
+geometry:
+  dim: 3
+  features:
+    - {id: air, type: rect, settings: {size: [s, s/2], center: [0 mm, s/4]}}
+    - {id: film, type: rect, settings: {size: [s, s/2], center: [0 mm, s/4]}}
+    - {id: full, type: circle, settings: {radius: ro, center: [0 mm, 0 mm]}}
+    - {id: hole, type: circle, settings: {radius: ri, center: [e, 0 mm]}}
+    - {id: washer, type: difference, settings: {base: full, tools: [hole]}}
+    - {id: front, type: rect, settings: {size: ["2*ro + 1[mm]", "ro + 1[mm]"], center: [0 mm, "(ro + 1[mm])/2"]}}
+    - {id: ring, type: intersection, settings: {inputs: [washer, front]}}
+    - {id: beside, type: difference, settings: {base: air, tools: [ring], keepTools: true}}
+    - id: tube
+      type: extrude
+      settings:
+        z0: "-(l + la) - d"
+        layers:
+          - {id: in, thickness: la, sketch: [air], nz: 12}
+          - {id: below, thickness: l, sketch: [air], nz: 4}
+          - {id: skin, thickness: d, sketch: [film], nz: 1}
+          - {id: level, thickness: hr, sketch: [beside, ring], nz: 2}
+          - {id: above, thickness: l - hr, sketch: [air], nz: 3}
+          - {id: out, thickness: la, sketch: [air], nz: 12}
+materials:
+  - id: skin
+    label: "Film without bending stiffness"
+    override: {rho: rho_f, C: {symmetry: cubic, unit: Pa, components: {C11: 1.0e+8, C12: 0, C44: 100}}}
+    select: ['dom:film']
+  - {id: steel, label: "Steel", override: {E: E_s, nu: nu_s, rho: rho_s}, select: ['dom:ring']}
+  - {id: gas, label: "Air", override: {c: c_a, rho: rho_a}, select: ['dom:air', 'dom:beside']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:film', 'dom:ring']
+    settings: {model: 3d, stress: false, crystals: [{material: skin, x: [1, 0, 0], z: [0, 0, 1]}]}
+    bcs:
+      - {id: rim, type: fixed, label: "Film held at the walls", select: ['bnd:film.left', 'bnd:film.right', 'bnd:film.top']}
+      - {id: upright, type: displacement, label: "Film moves along the tube only", select: ['bnd:film.skin.top', 'bnd:film.skin.bottom'], settings: {ux: 0 m, uy: 0 m}}
+      - {id: stretch, type: tension, label: "Tension", select: ['bnd:film.skin.top'], settings: {T: T}}
+      - {id: half, type: roller, label: "Mirror plane", select: ['bnd:front.bottom']}
+  - id: sound
+    type: acoustics
+    select: ['dom:air', 'dom:beside']
+    bcs:
+      - {id: ends, type: pml, label: "Open ends", select: ['dom:air.in', 'dom:air.out'], settings: {R0: 1.0e-6}}
+      - {id: wave, type: plane-wave, label: "Incoming sound", select: ['dom:air', 'dom:beside'], settings: {vector: [0, 0, 1], amplitude: p_in}}
+couplings:
+  - {id: push, type: acoustic-structure, from: solid, to: sound}
+mesh:
+  size: {hmax: h, grading: 0.4}
+  refine:
+    - {select: ['dom:ring'], h: h_r}
+studies:
+  - {id: one, type: frequency, label: "one frequency", physics: [solid, sound], settings: {values: [f0]}}
+  - {id: spectrum, type: frequency, label: "20 frequencies, 100 to 800 Hz, about a minute", physics: [solid, sound], settings: {values: [100 Hz, 160 Hz, 210 Hz, 235 Hz, 254 Hz, 275 Hz, 300 Hz, 340 Hz, 370 Hz, 387 Hz, 405 Hz, 430 Hz, 440 Hz, 445 Hz, 450 Hz, 460 Hz, 475 Hz, 520 Hz, 640 Hz, 800 Hz]}}
+views:
+  geometry: {hide: ["dom:beside.level", "dom:air.above", "dom:air.out"], camera: {from: [-0.6, -1.0, 0.8]}}
+  mesh: {camera: {from: [-0.6, -1.0, 0.8]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: one}
+    - {id: sol_f, type: solution, data: spectrum}
+    - {id: whole, type: mirror, label: "both halves", data: sol, planes: [{normal: [0, 1, 0]}]}
+    - {id: behind, type: cutpoint, data: sol, points: [[0 mm, s/4, l]]}
+    - {id: behind_f, type: cutpoint, data: sol_f, points: [[0 mm, s/4, l]]}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: loss, type: point, data: behind, expr: "-20*log10(sound.p_abs/p_in)", unit: "1", label: "transmission loss (dB)"}
+        - {id: u_big, type: global, expr: solid.u_max, unit: um, label: "largest motion"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: motion
+      type: plot3d
+      data: whole
+      label: "Motion of film and ring along the tube, amplitude"
+      view: {hide: ["dom:air.in", "dom:air.below", "dom:beside.level", "dom:air.above", "dom:air.out"], camera: {from: [-0.6, -1.0, 0.8]}}
+      items:
+        - {id: motion_s, type: surface, expr: "sqrt(solid.u_re.z^2 + solid.u_im.z^2)", unit: um}
+        - {id: motion_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: transmission
+      type: plot1d
+      data: sol_f
+      label: "Transmission loss against frequency (dB)"
+      items:
+        - {id: tl, type: pointgraph, data: behind_f, expr: "-20*log10(sound.p_abs/p_in)", unit: "1", label: "transmission loss"}
+    - id: pressure
+      type: plot3d
+      data: sol
+      label: "Sound pressure in the tube, amplitude"
+      view: {camera: {from: [-0.6, -1.0, 0.8]}}
+      items:
+        - {id: pressure_y, type: slice, expr: sound.p_abs, unit: Pa, normal: y, at: [0.1 mm]}
+    - id: size
+      type: plot1d
+      data: sol_f
+      label: "Largest motion against frequency"
+      items:
+        - {id: size_l, type: global, expr: solid.u_max, unit: um, label: "largest motion"}
+provenance:
+  values:
+    params.T: {basis: user, date: 2026-12-28, note: "tension of the author's choice"}
+    params.s: {basis: user, date: 2026-12-28, note: "size of the author's choice"}
+    params.d: {basis: user, date: 2026-12-28, note: "size of the author's choice"}
+    params.ro: {basis: user, date: 2026-12-28, note: "size of the author's choice"}
+    params.ri: {basis: user, date: 2026-12-28, note: "size of the author's choice"}
+    params.e: {basis: user, date: 2026-12-28, note: "size of the author's choice"}
+    params.hr: {basis: user, date: 2026-12-28, note: "size of the author's choice"}
+    params.rho_f: {basis: datasheet, source: "HD MicroSystems, PI-2600 series Low Stress Polyimide, Technical Information, 2018: density 1.4 g/cm^3", date: 2026-12-28}
+    params.E_s: {basis: derived, source: "NIST NCSTAR 1-3D (2005), Eq. 2-2 at 20 C", date: 2026-12-28}
+    params.nu_s: {basis: derived, source: "NIST NCSTAR 1-3D (2005), fit of Poisson's ratio at 20 C", date: 2026-12-28}
+    params.rho_s: {basis: inference, source: "NIST NCSTAR 1-3D (2005), Appendix E: assumed value for steel", date: 2026-12-28}
+    params.rho_a: {basis: reference_correlation, source: "materials/air.yaml, dry air at 293.15 K and 1 atm (Lemmon et al. 2000)", date: 2026-12-28}
+    params.c_a: {basis: reference_correlation, source: "materials/air.yaml, dry air at 293.15 K and 1 atm (Lemmon et al. 2000)", date: 2026-12-28}
+    params.l: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.la: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    materials.skin.override.C: {basis: user, date: 2026-12-28, note: "modelling device: stiff against squeezing, almost free in shear, so that the film carries its tension and its mass only"}
+assumptions:
+  - {text: "The film has no bending stiffness and moves along the tube only. Its bending reaches about 0.3 mm from a held edge or from the ring, against 7.5 mm of free film", paths: [physics.solid]}
+  - {text: "No loss in film, ring and air; the walls of the tube are hard", paths: [physics.solid, physics.sound]}
+  - {text: "Half of the tube; the plane through the hole is a mirror plane", paths: [geometry.features.air]}
+  - {text: "Below 8.5 kHz only plane waves travel in this tube. The transmission loss is read 15 mm behind the film, where the other waves have died out to less than 1 %", paths: [physics.sound]}
+missing: []

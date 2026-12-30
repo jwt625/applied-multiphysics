@@ -3,15 +3,19 @@
 	// One example card (DevLog-030): 4:3 preview with geometry / mesh / result views (result default; hovering or
 	// clicking a view tab switches), physics icons in coupling order on a plate in its corner, title, result, dimension; the description is in
 	// the hover card (library/HoverCard.svelte). The card opens the workbench; heroes get a Play badge.
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import PhysicsIcons from '../icons/PhysicsIcons.svelte';
 	import { resultTag, type CatalogEntry } from '../library/catalog';
 	import LevelTags from '../library/LevelTags.svelte';
 	import { cardAnchor } from '../library/groups';
+	import { whenNear } from './near';
 	import { abovePlate, defaultView, previewUrl, VIEWS, type PreviewEntry, type View } from './previews';
 
 	let { id, entry, preview, eager = false, marked = false, off = false }: { /** beyond the one row of its section */ off?: boolean; /** the tree has just led here */ marked?: boolean; id: string; entry: CatalogEntry | null; preview: PreviewEntry | null; eager?: boolean } = $props();
 
+	let box = $state<HTMLElement>(), near = $state(false);
+	onMount(() => (eager ? undefined : whenNear(box!, () => (near = true))));
 	const first = $derived(defaultView(preview));
 	let view = $state<View | null>(null);
 	const shown = $derived(view && preview?.files[view] ? view : first);
@@ -23,9 +27,11 @@
 
 <div class="card" id={cardAnchor(id)} hidden={off} class:marked role="group" aria-label={entry?.title ?? id} onpointerleave={() => (view = null)}>
 	<a class="hit" {href} data-sveltekit-reload data-model={entry ? id : undefined} data-tip={entry ? undefined : `sims/${id}.yaml (no catalog entry)`}>
-		<div class="pv" class:above={abovePlate(id, preview, shown)}>
-			{#if file}
-				<img src={previewUrl(file)} alt="{entry?.title ?? id}: {VIEWS.find((v) => v.id === shown)?.tip}" width="480" height="360" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+		<div class="pv" bind:this={box} class:above={abovePlate(id, preview, shown)}>
+			{#if file && !eager && !near}
+				<!-- the picture follows when the card comes near -->
+			{:else if file}
+				<img src={previewUrl(file, preview)} alt="{entry?.title ?? id}: {VIEWS.find((v) => v.id === shown)?.tip}" width="480" height="360" decoding="async" />
 			{:else}
 				<span class="nopv">no preview</span>
 			{/if}

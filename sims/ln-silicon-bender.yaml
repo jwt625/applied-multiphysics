@@ -42,7 +42,7 @@ physics:
       - {id: gnd, type: ground, select: ['bnd:al_low.top']}
       - {id: sig, type: terminal, select: ['bnd:ln.top'], settings: {V: 1 V}}
 couplings:
-  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, 0 deg, 0 deg]}}
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, 0 deg, 0 deg], stress: [sxx]}}
 mesh:
   size: {hmax: h}
 studies:

@@ -45,4 +45,7 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'ln-disk-on-tethers': 'The comparison with another solver is not finished',
 	'ln-block-between-block-rows': 'The comparison with another solver is not finished',
 	'curled-horn-on-board': 'The comparison with another solver is not finished',
+	'folding-table-load': 'The comparison with another solver is not finished',
+	'stretched-film-ring-in-tube': 'The comparison with another solver is not finished',
+	'bent-tapered-steel-strip': 'The comparison with another solver is not finished',
 };

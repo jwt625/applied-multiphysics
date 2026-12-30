@@ -5,7 +5,7 @@
 # bump, several changes per release):
 #   version as on main  -> merged, nothing is built or deployed; its changes wait under "## Unreleased" in CHANGELOG.md
 #   version raised      -> a release: tag, GitHub release from the changelog entry, and the branch `release` moves to the
-#                          merge commit; Cloudflare Pages builds that branch only
+#                          merge commit; Cloudflare builds that branch only
 set -u
 pr=$1; h=$(git rev-parse HEAD); git fetch -q origin main || exit 1
 [ "$(gh pr view "$pr" --json headRefOid -q .headRefOid)" = "$h" ] || { echo "stop: HEAD here is not the head of PR $pr"; exit 1; }
