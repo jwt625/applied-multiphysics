@@ -3,6 +3,26 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.2.24 - 2026-12-29
+
+Six new models: three resonators of lithium niobate, one of them in a shell under water, a stretched film across an air tube, a folding table and a bent steel strip. Twenty-one models show how closely they agree with another solver. The examples page loads with less than half of the requests.
+
+- New model: a plastic table on steel tubes that sags by 16 mm under 20 kg.
+- New model: a stretched plastic film with a steel ring across an air tube, which lets all sound pass at 254 Hz and hardly any at 387 Hz.
+- New model: a tapered steel strip bent to an arc, and its ten lowest tones against the bending radius.
+- New model: a lithium niobate resonator on a thin link inside an empty silica shell under water, with its sharp resonance near 2.1 GHz.
+- New model: a lithium niobate disk between two metal layers, held by two tethers: the current from 4 to 4.35 GHz and the motion at its peaks.
+- New model: a lithium niobate block between two rows of four smaller blocks that keep its sound in: four tones between 1.7 and 2.4 GHz and how long they last.
+- The examples page loads faster: pictures of the cards come when they are about to be seen, and the browser keeps them until their model changes.
+- Twenty-one more rebuilt models show how closely they agree with another solver, quantity by quantity, with the cause where it is known. For the line current in a medium with an index by angle the page says why the other calculation is no reference. The cantilever between two metal films has one quantity more, its quality factor.
+- Solids driven at given frequencies: a surface can be under tension (`tension`), as in a stretched film or a drum skin, alone or with air on both sides.
+- Solids driven at given frequencies: `stress` in the settings of the solid says which stress fields are kept; without them a sweep of 30 frequencies in 3D needs far less memory.
+- Better: when a material of the library lacks a value for the run, the message says why: no temperature, frequency or wavelength is given, the data do not reach that far, or the library does not hold the value.
+- Ports for sound in solids: the check of the power also counts voltages and forces, and a port between two bodies, on a face that another port has, or on air alone is refused with the reason. The power of the wave that comes in is given in W/m in 2D, like the results.
+- Waves in 3D: models with a small part of high index, such as a silicon guide in glass, are solved in fewer steps; some that stopped without a result now reach one.
+- Fixed: a line plot that waits for a study that has not run no longer breaks the page of a model with several such curves.
+- Fixed: the stress plot of the lithium niobate bender on silicon was empty.
+
 ## 0.2.23 - 2026-12-28
 
 Nineteen new models: transducers and guides for sound in lithium niobate and silicon, a transducer under water, light and sound in graded media, a quantum particle in a complex potential, and two on heat. New in the program: ports for sound in solids, a free equation in the plane, layer stacks bent to an arc, and notes when a condition leaves out part of a side.

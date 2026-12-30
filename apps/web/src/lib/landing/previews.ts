@@ -14,6 +14,9 @@ export const VIEWS: ReadonlyArray<{ id: View; label: string; tip: string }> = [
 export interface PreviewEntry {
 	/** sha256 of the sims file text + generator version */
 	hash: string;
+	/** engine and material values of the capture */
+	engine?: string;
+	materials?: string;
 	/** ISO date of the capture */
 	date: string;
 	/** file names under static/previews; null = not captured */
@@ -42,8 +45,10 @@ export function previewOf(id: string): PreviewEntry | null {
 	return M.sims?.[id] ?? null;
 }
 
-export function previewUrl(file: string): string {
-	return asset(`previews/${file}` as Parameters<typeof asset>[0]);
+/** with the state of the model, engine and materials behind it, so that a browser may keep the picture until one of them changes */
+export function previewUrl(file: string, p?: PreviewEntry | null): string {
+	const at = p?.hash ? `?v=${p.hash.slice(0, 8)}${p.engine?.slice(0, 4) ?? ''}${p.materials?.slice(0, 4) ?? ''}` : '';
+	return asset(`previews/${file}` as Parameters<typeof asset>[0]) + at;
 }
 
 /** default view of a card: the result, else the mesh, else the geometry; null without any image */

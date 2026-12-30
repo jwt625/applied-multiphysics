@@ -82,6 +82,17 @@ test('iterative solver: same S and power as the direct one, with a matched layer
   assert.ok(c.abs(c.sub(S(a, 'S11'), S(b, 'S11'))) < 1e-5 && Math.abs(a.v('P_loss') / b.v('P_loss') - 1) < 1e-5 && Math.abs(a.v('P_balance')) < 1e-11);
 });
 
+test('iterative solver: a few silicon cells that are too large for the wave do not hold it up', async () => {
+  // glass guide with a silicon bar along it: 1.1 cells per wavelength in the silicon, 2.4 or more in the glass. 47 steps, 133 when the bar is treated as the glass
+  const n = (v: number) => ({ eps_r: { value: v, unit: '1' } }), model = (solver: string) => stackSpec({ features: [rect('g', [0, 5], [0, 3]), rect('bar', [2.2, 2.8], [1.3, 1.7]), { id: 'glass', type: 'difference', settings: { base: 'g', tools: ['bar'], keepTools: true } }], hmax: 0.6, f: 80e9, settings: { solver },
+    layers: [['a', 1, ['glass', 'bar'], 2], ['m', 4.8, ['glass', 'bar'], 6], ['b', 1, ['glass', 'bar'], 2]],
+    materials: [{ id: 'gl', select: ['dom:glass', 'dom:bar.a', 'dom:bar.b'], override: n(2.4) }, { id: 'si', select: ['dom:bar.m'], override: n(12) }],
+    bcs: [{ id: 'w', type: 'pec', select: ['a', 'm', 'b'].flatMap((l) => ['left', 'right', 'top', 'bottom'].map((e) => `bnd:g.${e}.${l}`)) }, { id: 'p1', type: 'port', select: ['bnd:st.bottom'], settings: {} }, { id: 'p2', type: 'port', select: ['bnd:st.top'], settings: { excite: false } }] });
+  const a = await runSpec(model('direct')), b = await runSpec(model('iterative'));
+  assert.ok(c.abs(c.sub(S(a, 'S21'), S(b, 'S21'))) < 1e-5 && c.abs(c.sub(S(a, 'S11'), S(b, 'S11'))) < 1e-5);
+  assert.ok(b.run.solver!.iterations! < 70, `${b.run.solver!.iterations} steps`);
+});
+
 /** Air box |x|, |y| < X with two layers of metal strips at its middle height, absorbing layer around it; lengths in mm. */
 const strips = (o: { X: number; T: number; h: number; f: number; sketch: Any[]; low: string[]; high: string[]; bcs: Any[]; fine: [string[], number] }) => {
   const sk = [rect('all', [-o.X - o.T, o.X + o.T], [-o.X - o.T, o.X + o.T]), rect('in', [-o.X, o.X], [-o.X, o.X]), rect('hollow', [-o.X, o.X], [-o.X, o.X]), { id: 'far', type: 'difference', settings: { base: 'all', tools: ['hollow'] } }, ...o.sketch];

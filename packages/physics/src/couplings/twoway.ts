@@ -9,6 +9,7 @@
 // material without C uses its isotropic E, nu. Crystal orientation: settings.crystals (per material, the em-modes /
 // electrostatics form) or settings.euler (ZXZ, every material; advanced). Solvers: coupled/piezo.ts, coupled/fsi.ts.
 
+import { because } from '../common/missing.ts';
 import * as z from 'zod';
 import { resolveQuantity, vector, field, quantity, type Registration } from '@amp/spec';
 import type { CouplingNode, Mesh, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
@@ -223,14 +224,14 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
       const out: PiezoCellMaterial = { rho: typeof rec.rho === 'number' ? rec.rho : NaN };
       const R = rotOf(mt.id);
       if (inSolid) {
-        if ((eigen || driven) && !(out.rho > 0)) throw new Error(`piezoelectric: material '${mt.id}' has no density rho`);
+        if ((eigen || driven) && !(out.rho > 0)) throw new Error(`piezoelectric: material '${mt.id}' has no density rho${because(cE, mt.id, 'rho')}`);
         const Ct = stiffnessOf(spec, cE.materials, mt), none = Ct && unusedModuli(mt);
         if (none) said.push(none);
         if (Ct) said.push(crystalNote(mt.id, R));
         let C: Mat;
         if (Ct) C = Ct;
         else if (typeof rec.E === 'number' && typeof rec.nu === 'number') C = isotropicStiffness(rec.E, rec.nu);
-        else throw new Error(`piezoelectric: material '${mt.id}' has neither a stiffness tensor C nor E, nu`);
+        else throw new Error(`piezoelectric: material '${mt.id}' has neither a stiffness tensor C nor E, nu${because(cE, mt.id, 'C', 'E', 'nu')}`);
         out.C = R ? rotateStiffness(C, R) : C;
         const et = materialTensor(spec, cE.materials, mt.id, 'e_piezo', PIEZO_COMPONENTS);
         if (et) { const e = piezoMatrix(et.sym, et.c); out.e = R ? rotatePiezo(e, R) : e; }
@@ -243,7 +244,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
         let er: Mat;
         if (pt) er = permittivityMatrix(pt.sym, pt.c);
         else if (typeof recV.eps_r === 'number') er = [[recV.eps_r, 0, 0], [0, recV.eps_r, 0], [0, 0, recV.eps_r]];
-        else throw new Error(`piezoelectric: material '${mt.id}' has no permittivity eps_r`);
+        else throw new Error(`piezoelectric: material '${mt.id}' has no permittivity eps_r${because(cV, mt.id, 'eps_r')}`);
         const eps = er.map((r) => r.map((v) => v * EPS0));
         out.eps = R ? rotate2(eps, R) : eps;
         if (driven) {
@@ -304,7 +305,7 @@ export function fsiReadiness(spec: Spec, node: CouplingNode, study?: StudyNode):
   const out: string[] = [];
   try {
     const end = bcsOf(spec, node.from).find((b) => b.type === 'port');
-    if (end) out.push(`${node.from}: the port '${end.id}' of a solid is not solved together with a fluid`);
+    if (end) out.push(`${node.from}: the port '${end.id}' of a solid cannot be used while a fluid touches it: part of the wave would run on in the fluid. End the guide with an absorbing layer (pml), or leave the fluid out of the study`);
     if (out.length) return out;
     if (study?.type === 'eigen' && openPair(spec, node)) return [...fluidReasons(spec, node.to, node.from, 'eigen').map((x) => `${node.to}: ${x}`), ...(eigenShift(spec, study) > 0 ? [] : [`study '${study.id}': modes of a solid with an open or repeating fluid need the frequency to search near (settings.shift)`]), ...shapeReasons(spec, node.from, null, study, periodicOf({ spec, physicsId: node.from }))];
     if (study?.type === 'frequency') return [...fluidReasons(spec, node.to, node.from).map((x) => `${node.to}: ${x}`), ...drivenReasons(spec, node.from, study, node.to)];

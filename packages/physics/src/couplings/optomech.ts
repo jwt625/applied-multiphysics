@@ -19,6 +19,7 @@
 // <from>.f_<j>, <from>.meff_<j> (kg), <from>.xzpf_<j> (m), and per pair (i optical, j mechanical) g0_<i>_<j>,
 // g0MB_<i>_<j>, g0PE_<i>_<j> (g0 / 2 pi, Hz), gOM_<i>_<j>, gOMMB_<i>_<j>, gOMPE_<i>_<j> (g_OM / 2 pi, Hz/m).
 
+import { because } from '../common/missing.ts';
 import * as z from 'zod';
 import { quantity, resolveQuantity, type Registration } from '@amp/spec';
 import type { CouplingNode, FieldData, Mesh, Solution, Spec } from '@amp/spec/types';
@@ -163,7 +164,7 @@ const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode)
         d = axisymD(azimuthalAverage(cubicT4(Ct.c.C11!, Ct.c.C12!, Ct.c.C44!)));
         stiffNote.add(`optomechanical: '${id}' stiffness = azimuthal average of the cubic tensor (crystal [001] on the axis; the 4 phi part is dropped, an approximation)`);
       } else if (typeof rec.E === 'number' && typeof rec.nu === 'number') d = isoD('axisym', rec.E, rec.nu);
-      else throw new Error(`optomechanical: material '${id}' has neither a cubic stiffness tensor C nor E, nu`);
+      else throw new Error(`optomechanical: material '${id}' has neither a cubic stiffness tensor C nor E, nu${because(cM, id, 'C', 'E', 'nu')}`);
       Dof.set(id, d);
       return d;
     };

@@ -5,7 +5,7 @@ description: Release this repo's web site - independent audit on a clean tree, c
 
 # Release the site
 
-A push to the branch `release` deploys https://outside5sigma.com/applied-multiphysics/ (Cloudflare Pages, see `deploy/README.md`); a push to `main` does not. `merge-pr.sh` moves `release` when a merge raises the version. Several agents write in the working copy at the same time, so a release is built from a **list of files on a clean tree**, never from the working copy.
+A push to the branch `release` deploys https://outside5sigma.com/applied-multiphysics/ (Cloudflare, see `deploy/README.md`); a push to `main` does not. `merge-pr.sh` moves `release` when a merge raises the version. Several agents write in the working copy at the same time, so a release is built from a **list of files on a clean tree**, never from the working copy.
 
 Roles: the **builder** gives a file list and a lane log; an independent **auditor**, who built none of it, makes the clean tree and the final list; the **coordinator** commits, pushes and checks the live site. Only the coordinator runs git commands that write.
 

@@ -71,14 +71,6 @@ function frequencies(spec: Spec, study: StudyNode): number[] {
   return f;
 }
 
-/** Longest edge of a cell, m. */
-function cellSize(s: DrivenSolver, t: number): number {
-  const nd = s.mesh.nodes, v = [0, 1, 2, 3].map((i) => s.hm.tets[4 * t + i]!);
-  let h = 0;
-  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) h = Math.max(h, Math.hypot(nd[3 * v[i]!]! - nd[3 * v[j]!]!, nd[3 * v[i]! + 1]! - nd[3 * v[j]! + 1]!, nd[3 * v[i]! + 2]! - nd[3 * v[j]! + 2]!));
-  return h;
-}
-
 /** A flat boundary normal to a coordinate axis, or null. */
 function flatPlane(s: DrivenSolver, facets: readonly number[]): { axis: 0 | 1 | 2; at: number } | null {
   const nd = s.mesh.nodes, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -115,7 +107,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   const layerCell = new Uint8Array(nc), pmls = of('pml');
   if (pmls.length > 1) throw new Error('emw: put all domains of the matched layer in one pml condition');
   if (pmls[0]) { const doms = new Set(selectEntities(mesh.entities, 'domains', pmls[0].select)); for (let t = 0; t < nc; t++) if (mask[t] && doms.has(mesh.cells.domain[t]!)) layerCell[t] = 1; }
-  const s = new DrivenSolver(mesh, order, mask, of('pec').flatMap(facetsOf), set.solver ?? 'auto', layerCell);
+  const s = new DrivenSolver(mesh, order, mask, of('pec').flatMap(facetsOf), set.solver ?? 'auto', layerCell, Float64Array.from(md0.epsRe, (e, t) => ((2 * Math.PI * Math.max(...freqs)) / C0) * Math.sqrt(cabs([e, md0.epsIm[t]!]) * md0.mu[t]!)));
   timer.stop('assemble');
   const { hm } = s;
   // condition of every facet, for what is left without one
@@ -423,7 +415,7 @@ function checkCells(s: DrivenSolver, md: Media, layer: Uint8Array, omega: number
   for (let t = 0; t < s.hm.nTets; t++) {
     if (!s.mask[t] || layer[t]) continue;
     if (!(md.mu[t]! > 0)) throw new Error(`domain '${m.entities.domains[m.cells.domain[t]!]!.id}': mu_r = ${md.mu[t]} is not above zero`);
-    const n = csqrtOut(cscale([md.epsRe[t]!, md.epsIm[t]!], md.mu[t]!)), h = cellSize(s, t), d = m.cells.domain[t]!;
+    const n = csqrtOut(cscale([md.epsRe[t]!, md.epsIm[t]!], md.mu[t]!)), h = s.longest(t), d = m.cells.domain[t]!;
     if (-n[1] > 0.5 * n[0] && -n[1] * k0 * h > 3) throw new Error(`domain '${m.entities.domains[d]!.id}': the field decays within ${(1e6 / (-n[1] * k0)).toPrecision(3)} um in it, much less than its cells (${(h * 1e6).toPrecision(3)} um). Leave a metal out of the physics and give its surface a pec or impedance condition`);
     large = Math.max(large, k0 * cabs(n) * h);
     const per = (2 * Math.PI) / (k0 * cabs(n) * h); if (per < (worst.get(d) ?? Infinity)) worst.set(d, per);

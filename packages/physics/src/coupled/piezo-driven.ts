@@ -85,7 +85,7 @@ function portSection(p: PiezoDrivenProblem, s: ReturnType<typeof assemblePiezo>,
   const S = sectionOf(p, s, o.id, o.select, who), m = p.mesh;
   for (const v of facetNodes(m, S.facets)) if (s.floatOf[v]! >= 0) throw new Error(`${who}: port '${o.id}' touches the terminal '${p.terminals[s.floatOf[v]!]!.id}'; end the electrode before the port (ground may go on through it)`);
   for (const c of S.cells) {
-    if (p.layers && p.layers.of[c]! >= 0) throw new Error(`${who}: port '${o.id}' lies in an absorbing layer; use one of the two`);
+    if (p.layers && p.layers.of[c]! >= 0) throw new Error(`${who}: port '${o.id}' ends an absorbing layer (pml), which already takes up the waves there. Remove the port, or remove the layer`);
     const mt = p.mats[p.matOf[c]!]!;
     if ((mt.eta ?? 0) > 0 || (mt.tanD ?? 0) > 0) throw new Error(`${who}: port '${o.id}' ends a material with losses; the waves of a port are those of a guide without loss. Set the loss there to 0, or use an absorbing layer`);
   }
@@ -97,7 +97,7 @@ function portModes(S: Section, o: SolidPort, w: number, len: number, who: string
   const r = sectionModes(S, w, o.decaying ?? DECAYING_MODES, signal), c = o.incident;
   if (!c) return { ...r, come: null };
   const m = r.modes[c.mode - 1];
-  if (!m?.travelling) throw new Error(`${who}: port '${o.id}': mode ${c.mode} is to come in, but ${r.travelling === 1 ? 'only 1 mode travels' : `only ${r.travelling} modes travel`} at ${places([w / (2 * Math.PI)])}`);
+  if (!m?.travelling) throw new Error(`${who}: port '${o.id}': mode ${c.mode} is to come in, but ${r.travelling === 0 ? 'no mode travels' : r.travelling === 1 ? 'only 1 mode travels' : `only ${r.travelling} modes travel`} at ${places([w / (2 * Math.PI)])}`);
   const h = Math.sqrt(c.P / len), amp: Cx = [h * Math.cos(c.phase ?? 0), h * Math.sin(c.phase ?? 0)], by = (x: CVec2): CVec2 => ({ re: x.re.map((v, i) => v * amp[0] - x.im[i]! * amp[1]), im: x.im.map((v, i) => v * amp[0] + x.re[i]! * amp[1]) });
   return { ...r, come: { q: by(m.q0), f: by(m.f0), amp } };
 }
@@ -155,8 +155,10 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   const dry = assemblePiezo({ ...p, floating: ts.map((t) => ({ id: t.id, select: t.select })), study: { kind: 'frequency' } });
   // the sections of the ports come first: they need the potential without a held node
   const ports = p.ports ?? [];
-  if (ports.length && (dry.turn || p.fluid || p.damped)) throw new Error(`${who}: ports of a solid are not solved together with ${dry.turn ? 'a wavevector' : p.fluid ? 'a fluid' : 'a damped density'}`);
+  if (ports.length && (dry.turn || p.fluid || p.damped)) throw new Error(`${who}: ${dry.turn ? 'ports of a solid cannot be used with periodic sides at a wavevector' : p.fluid ? "ports of a solid cannot be used while a fluid touches it: the waves of a port are those of a guide in vacuum, and part of the wave would run on in the fluid. End the guide with an absorbing layer (pml), or leave the fluid out of the study" : 'ports of a solid need a body without loss, so they cannot be used with a damped density'}`);
   const sections = ports.map((o) => portSection(p, dry, o, who));
+  const taken = new Map<number, string>();
+  sections.forEach((S, k) => { for (const e of S.facets) { const o = taken.get(e); if (o !== undefined) throw new Error(`${who}: ports '${o}' and '${ports[k]!.id}' cover the same face; every end of the body takes one port`); taken.set(e, ports[k]!.id); } });
   // a potential without any electrode is free by a constant: with a potential that does not repeat at every wavevector, with ports always
   const bodies = (p.openPotential && dry.turn) || (ports.length && !nt) ? holdPotentials(p, dry) : null;
   if (p.fluid && p.layers) requireDryLayers(m, p.fluid, p.solid, p.layers);
@@ -307,7 +309,14 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       });
       scalars[`P_ports${tag}`] = scalar(sum, unit);
       const came = given.reduce((t, k) => t + guides[k]!.come!.amp[0] ** 2 + guides[k]!.come!.amp[1] ** 2, 0) * len;
-      if (came > 0 && !nt && !KI && !L && Math.abs(sum / came - 1) > POWER_GAP) gaps.push({ ...FRESH, f, gap: sum / came - 1 });
+      if (!KI && !L) {
+        // what terminals, given displacements and forces put into the body leaves in the waves too
+        let into = 0;
+        for (let i = 0; i < n; i++) { const r = fixed[i] ? row(i, x, y) : [F[i]!, FI ? FI[i]! : 0]; into += x[i]! * r[1]! - y[i]! * r[0]!; }
+        // sources that only push energy to and fro send out next to nothing: no share of that is worth a note
+        const gap = (sum - came - 0.5 * w * into * len) / Math.max(sum, came, 1e-6 * len * (apparent(x, y) + V.reduce((t, v, i) => t + 0.5 * w * Math.hypot(...C[i]![i]!) * (v[0] ** 2 + v[1] ** 2), 0)));
+        if (Math.abs(gap) > POWER_GAP) gaps.push({ ...FRESH, f, gap });
+      }
     }
     let power = 0;   // into the body, per metre in 2D
     if (parts || p.damped) {
@@ -385,7 +394,10 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
     const u = Math.max(...loose.map((x) => x.u)), P = Math.max(...loose.map((x) => x.P)), pf = Math.max(...loose.map((x) => x.p)), part = (name: string, v: number): string[] => (v > LAYER_SLOPE ? [`the ${name} by ${v < 10 ? `${Number((10 * v).toPrecision(2))} %` : 'more than its own size'}`] : []), many = few.size > 1;
     notes.push(`${who}: the absorbing layer${many ? 's' : ''} ${[...few].map((id) => `'${id}'`).join(', ')} may not stand for an open body at ${places(loose.map((x) => x.f))}: layers 10 % stronger would change ${[...part('displacement in the body', u), ...part('power taken in', P), ...part('pressure in the fluid', pf)].join(' and ')}. A slow wave that comes back from the outer end, a wave with its energy against its phase, or the static field of electrodes near a layer does this. Compare with thicker layers farther away`);
   }
-  if (gaps.length) notes.push(`${who}: the power that leaves through the ports differs from the power that comes in by up to ${Number((100 * Math.max(...gaps.map((x) => Math.abs(x.gap)))).toPrecision(2))} % at ${places(gaps.map((x) => x.f))}, though nothing is lost in the body: the mesh is too coarse at a port, or a port stands too close to a step`);
+  if (gaps.length) notes.push(`${who}: the power that leaves through the ports differs from the power that comes in, by waves and from sources, by up to ${Number((100 * Math.max(...gaps.map((x) => Math.abs(x.gap)))).toPrecision(2))} % at ${places(gaps.map((x) => x.f))}, though nothing is lost in the body: the mesh is too coarse at a port, or a port stands too close to a step`);
+  sections.forEach((S, k) => {
+    if (S.fieldBeside) notes.push(`${who}: beside port '${ports[k]!.id}' the electric field reaches the end of a space that the port leaves out, and that end carries no charge. Choose the end faces of the space there for the port as well`);
+  });
   if (few2.size) notes.push(`${who}: the list of travelling waves of port ${[...few2].map((id) => `'${id}'`).join(', ')} could not be proved complete: a wave without a place there comes back from the face. The powers that leave then do not add up to those that come in`);
   if (!KI && !layerIds.length && !W?.open.length && !ports.length) notes.push(`${who}: no losses are given, so the response has no bound on a resonance; state loss_factor${p.dielectric.some((c) => c === 1) ? ' or tan_delta' : ''} of a material for finite peaks`);
   const sol = await makeSolution({

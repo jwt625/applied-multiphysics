@@ -39,6 +39,7 @@ import type { DrivenFluid } from './fluid.ts';
 import { assembleDamped, type DampedDensity, type DampedPart } from './damped.ts';
 import { solvePiezoWaves } from './piezo-modes.ts';
 import type { SolidPeriodic } from '../elastic/bloch.ts';
+import { addTension, type SurfaceTension } from './tension.ts';
 
 export const PIEZO_NORMALIZATION =
   'u per mode is M-orthonormal: int rho u . u dV = 1 (SI numbers, kg m^2; 2D per unit thickness); V scaled with u; arbitrary sign';
@@ -76,6 +77,8 @@ export interface PiezoProblem {
   periodic?: readonly SolidPeriodic[];
   /** the potential does not repeat: the sides of the cell carry no charge, as at the ends of a single cell */
   openPotential?: boolean;
+  /** stretched surfaces (tension.ts): frequency studies */
+  tension?: readonly SurfaceTension[];
   /** absorbing cells (layer.ts); they are left out of the matrices of assemblePiezo */
   layers?: AbsorbingLayers;
   /** density with a damped part (damped.ts): eigen and frequency studies */
@@ -283,6 +286,11 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
       scatterPair(pat, K, KI, dofs, A.re, A.im, nd);
       if (S) { const B2 = spin!.apply(Me, null); scatterPair(pat, M, MI, dofs, B2.re, B2.im, nd); }
     }
+  }
+  if (p.tension?.length) {
+    if (p.study.kind !== 'frequency') throw new Error('elastic: a surface under tension belongs to frequency studies');
+    if (ties) throw new Error('elastic: a surface under tension and periodic sides are not solved together');
+    addTension(m, p.tension, p.solid, (e) => !!p.layers && p.layers.of[e]! >= 0, map, nComp, pat, K);
   }
   // loads and constraints
   const eigen = p.study.kind === 'eigen', FI = turn ? new Float64Array(n) : null, valI = turn ? new Float64Array(n) : null;
