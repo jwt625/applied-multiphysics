@@ -78,7 +78,7 @@ mesh:
     - {select: ['dom:ring'], h: h_r}
 studies:
   - {id: one, type: frequency, label: "one frequency", physics: [solid, sound], settings: {values: [f0]}}
-  - {id: spectrum, type: frequency, label: "31 frequencies, 100 to 800 Hz, about 3 min", physics: [solid, sound], settings: {values: [100 Hz, 150 Hz, 200 Hz, 225 Hz, 240 Hz, 254 Hz, 270 Hz, 285 Hz, 300 Hz, 325 Hz, 350 Hz, 370 Hz, 380 Hz, 385 Hz, 390 Hz, 400 Hz, 415 Hz, 430 Hz, 438 Hz, 442 Hz, 445 Hz, 448 Hz, 453 Hz, 458 Hz, 461 Hz, 466 Hz, 475 Hz, 500 Hz, 600 Hz, 700 Hz, 800 Hz]}}
+  - {id: spectrum, type: frequency, label: "20 frequencies, 100 to 800 Hz, about a minute", physics: [solid, sound], settings: {values: [100 Hz, 160 Hz, 210 Hz, 235 Hz, 254 Hz, 275 Hz, 300 Hz, 340 Hz, 370 Hz, 387 Hz, 405 Hz, 430 Hz, 440 Hz, 445 Hz, 450 Hz, 460 Hz, 475 Hz, 520 Hz, 640 Hz, 800 Hz]}}
 views:
   geometry: {hide: ["dom:beside.level", "dom:air.above", "dom:air.out"], camera: {from: [-0.6, -1.0, 0.8]}}
   mesh: {camera: {from: [-0.6, -1.0, 0.8]}}

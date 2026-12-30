@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: a plastic table on steel tubes that sags by 16 mm under 20 kg.
 - New model: a stretched plastic film with a steel ring across an air tube, which lets all sound pass at 254 Hz and hardly any at 387 Hz.
 - New model: a tapered steel strip bent to an arc, and its ten lowest tones against the bending radius.
 - Solids driven at given frequencies: a surface can be under tension (`tension`), as in a stretched film or a drum skin, alone or with air on both sides.

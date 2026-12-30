@@ -5,7 +5,7 @@
 schema: amp-spec/0
 id: bent-tapered-steel-strip
 title: Tapered steel strip bent to an arc
-description: "A steel strip, 0.6 m long and 1 mm thick, narrows from 15 cm to about 3 cm. It is bent to an arc, held at both ends and free of stress. Compute takes about a minute: it finds the ten lowest tones at 18 bending radii, from 10 m to 1.8 m. The study \"tones\" takes one radius in a few seconds. Tones that only bend the strip hardly care about the radius: the lowest stays near 39 Hz. Tones that also stretch it climb steeply. The lowest twisting tone goes from 94 Hz at 10 m to 287 Hz at 2.8 m."
+description: "A steel strip, 0.6 m long and 1 mm thick, narrows from 15 cm to about 3 cm. It is bent to an arc, held at both ends and free of stress. Compute finds its ten lowest tones at one radius, 1.8 m, in a few seconds. The study \"radii\" goes through 18 radii from 10 m to 1.8 m in about a minute. Tones that only bend the strip hardly care about the radius: the lowest stays near 39 Hz. Tones that also stretch it climb steeply. The lowest twisting tone goes from 94 Hz at 10 m to 287 Hz at 2.8 m."
 params:
   R_b: {value: 1.8, unit: m, range: [1.5, 20], description: "bending radius"}
   L: {value: 0.6, unit: m, range: [0.3, 1], description: "length along the arc"}
@@ -50,7 +50,8 @@ physics:
 mesh: {size: {hmax: h}}
 studies:
   - {id: tones, type: eigen, label: "ten lowest tones", physics: [solid], settings: {nModes: 10}}
-  - {id: radii, type: parametric, label: "18 radii from 10 to 1.8 m, one to two minutes", physics: [solid], settings: {study: tones, sweep: [{param: R_b, values: [10 m, 8 m, 6.4 m, 5 m, 4 m, 3.6 m, 3.3 m, 3 m, 2.8 m, 2.6 m, 2.5 m, 2.4 m, 2.3 m, 2.2 m, 2.1 m, 2 m, 1.9 m, 1.8 m]}]}}
+  - {id: each_radius, type: eigen, label: "ten lowest tones, one step of the study radii", physics: [solid], settings: {nModes: 10}}
+  - {id: radii, type: parametric, label: "18 radii from 10 to 1.8 m, about a minute", physics: [solid], settings: {study: each_radius, sweep: [{param: R_b, values: [10 m, 8 m, 6.4 m, 5 m, 4 m, 3.6 m, 3.3 m, 3 m, 2.8 m, 2.6 m, 2.5 m, 2.4 m, 2.3 m, 2.2 m, 2.1 m, 2 m, 1.9 m, 1.8 m]}]}}
 views:
   geometry: {camera: {from: [0.55, -1.0, 0.75]}}
   mesh: {camera: {from: [0.55, -1.0, 0.75]}}

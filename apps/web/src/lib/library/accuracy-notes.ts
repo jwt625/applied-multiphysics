@@ -33,6 +33,7 @@ export const NOT_COMPARABLE: ReadonlySet<string> = new Set(['ln-strips-end-elect
 
 /** Why a model has no accuracy. */
 export const UNGRADED: Readonly<Record<string, string>> = {
+	'folding-table-load': 'The comparison with another solver is not finished',
 	'stretched-film-ring-in-tube': 'The comparison with another solver is not finished',
 	'bent-tapered-steel-strip': 'The comparison with another solver is not finished',
 	'ln-strips-end-electrodes': 'No usable result of the other calculation is available, so there is nothing to compare with',
