@@ -13,15 +13,15 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
-State of 0.2.23, 2026-12-28. One row per target; this table is the one place for the state of a model, and is updated at every release.
+State of 0.2.24, 2026-12-29. One row per target; this table is the one place for the state of a model, and is updated at every release.
 Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
 
 | | Targets |
 |---|---|
 | All targets | 100: 1 to 28 and the released ones of 29 to 100 here, the others below |
-| Released in full | 89, as 99 models |
+| Released in full | 95, as 105 models |
 | Released in part | 2 (rows 26 and 27), as 3 models |
-| In work, nothing released | 8 (76, 79, 84, 90, 91, 95, 96, 98) |
+| In work, nothing released | 2 (90, 91) |
 | Not started | 1 (99), open whether it comes last as a project of its own |
 
 | # | Target | Models on the site | Since | Compared | Accuracy | Left to do |
@@ -76,7 +76,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 48 | Metal guide to tethered silicon guide and back to a metal guide | silicon-guide-between-metal-guides | 0.2.21 | yes | 2 within 10 %; 1 further off | |
 | 49 | Coplanar line between two ports | coplanar-line-two-ports | 0.2.21 | yes | 1 within 10 %; 1 further off | the other calculation has one cell across the gaps |
 | 50 | Coupled coplanar resonators as a band-pass filter | coupled-coplanar-resonator-filter | 0.2.21 | yes | 2 within 10 %; 2 further off | |
-| 51 | Fan-shaped probe from a metal guide to a chip | fan-probe-guide-to-chip-line | 0.2.22 | yes | comparison runs | compared with metal in the slot; levels follow |
+| 51 | Fan-shaped probe from a metal guide to a chip | fan-probe-guide-to-chip-line | 0.2.22 | yes | 1 within 10 %; 2 further off | |
 | 52 | Open end of a coaxial line with a pin, radiation | open-coax-end-with-pin | 0.2.21 | yes | 1 within 0.1 %; 1 within 10 %; 1 further off | the open wall of the other calculation stands too close |
 | 53 | Probe pads on silicon, capacitance | probe-pads-on-silicon | 0.2.21 | yes | 1 within 10 % | |
 | 54 | Two pads side by side, 3 um above a silicon chip, stray capacitance | pads-above-silicon-chip | 0.2.21 | yes | 1 within 10 % | |
@@ -92,45 +92,45 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 64 | Sound modes of a thin silicon plate | silicon-plate-waves | 0.2.22 | yes | 2 within 1 % | |
 | 65 | Sound along a hollow channel in a solid | channel-guided-sound | 0.2.22 | yes | 1 within 0.1 %; 1 within 1 % | |
 | 66 | Wavy silicon guide with holes, sound and light | silicon-wavy-beam-light-and-motion | 0.2.22 | yes | 1 within 0.1 %; 2 within 1 % | |
-| 67 | Lithium niobate transducer cell on a silicon plate | ln-transducer-cell-on-silicon | 0.2.23 | yes | levels being formed | levels follow |
-| 68 | Transducer that feeds waves into a silicon plate | transducer-into-silicon-plate | 0.2.23 | yes | levels being formed | levels follow |
-| 69 | Sound guided by a lithium niobate ridge on sapphire | ln-ridge-on-sapphire-sound | 0.2.23 | yes | levels being formed | levels follow |
-| 70 | Lithium niobate line beside a shield against sound | ln-line-beside-shield | 0.2.23 | yes | levels being formed | levels follow |
+| 67 | Lithium niobate transducer cell on a silicon plate | ln-transducer-cell-on-silicon | 0.2.23 | yes | 1 within 1 %; 1 within 10 % | |
+| 68 | Transducer that feeds waves into a silicon plate | transducer-into-silicon-plate | 0.2.23 | yes | 2 within 10 % | |
+| 69 | Sound guided by a lithium niobate ridge on sapphire | ln-ridge-on-sapphire-sound | 0.2.23 | yes | 1 within 1 % | |
+| 70 | Lithium niobate line beside a shield against sound | ln-line-beside-shield | 0.2.23 | yes | 1 within 10 % | |
 | 71 | Bender of lithium niobate on silicon with two metal films | ln-silicon-bender | 0.2.22 | yes | 2 within 0.1 %; 1 within 1 % | |
 | 72 | Lithium niobate cantilever between two metal films | ln-cantilever-metal-films | 0.2.22 | yes | 1 within 0.1 %; 1 within 10 % | |
-| 73 | Two lithium niobate blocks wired side by side | two-wired-ln-blocks | 0.2.23 | yes | levels being formed | levels follow |
+| 73 | Two lithium niobate blocks wired side by side | two-wired-ln-blocks | 0.2.23 | yes | 4 within 1 %; 1 within 10 %; 1 further off | |
 | 74 | Two coupled resonances as a circuit | two-coupled-resonators | 0.2.22 | yes | 2 within 0.1 % | |
 | 75 | Transmission line between two coupling capacitors | line-between-capacitors | 0.2.22 | yes | 4 within 0.1 % | |
-| 77 | Silicon sound guide anchored through a shield lattice | silicon-guide-vibration-shield | 0.2.23 | yes | levels being formed | levels follow |
-| 78 | Metal fingers over a lithium niobate ridge on sapphire | metal-comb-on-ln-ridge | 0.2.23 | yes | levels being formed | levels follow |
-| 80 | Lithium niobate film on a thin silicon membrane near 100 GHz | ln-film-on-silicon-100ghz | 0.2.23 | yes | levels being formed | levels follow |
-| 81 | Chirped transducer with a wide band | chirped-finger-transducer | 0.2.23 | yes | levels being formed | levels follow |
-| 82 | Sound source in air with a gradient | sound-source-in-graded-air | 0.2.23 | yes | levels being formed | levels follow |
-| 83 | Transducer cell under water | strip-transducer-under-water | 0.2.23 | yes | levels being formed | levels follow |
-| 85 | Sound from a lithium niobate strip into a silicon strip | ln-to-silicon-sound-guide | 0.2.23 | no | comparison runs | levels follow |
-| 86 | Silicon strip on metal fingers over a lithium niobate ridge | silicon-strip-on-metal-comb | 0.2.23 | yes | levels being formed | levels follow |
-| 87 | Bright line behind a black strip | light-behind-black-strip | 0.2.23 | yes | levels being formed | levels follow |
-| 88 | Line source in a medium whose index depends on direction | line-current-index-by-angle | 0.2.23 | yes | levels being formed | levels follow |
-| 89 | Glass rod coated with silicon | silicon-coated-glass-rod | 0.2.22 | yes | comparison runs | levels follow |
-| 92 | Two lithium niobate ridges with a gap | ln-ridges-across-gap | 0.2.22 | yes | comparison runs | levels follow |
-| 93 | Silicon nanobeam mirror cell, light and sound | silicon-nanobeam-breathing-cell | 0.2.23 | yes | levels being formed | levels follow |
-| 94 | Levels in a complex potential | complex-potential-levels | 0.2.23 | yes | levels being formed | levels follow |
-| 97 | Heat stress of rubber letters in glass | rubber-letters-in-glass | 0.2.23 | yes | levels being formed | levels follow |
-| 100 | Copper rod with seven aluminium plates in still air | copper-rod-seven-plates | 0.2.23 | yes | levels being formed | levels follow |
+| 76 | Lithium niobate block between rows of blocks, absorbing ends | ln-block-between-block-rows | 0.2.24 | yes | comparison runs | levels follow |
+| 77 | Silicon sound guide anchored through a shield lattice | silicon-guide-vibration-shield | 0.2.23 | yes | 1 within 1 %; 1 within 10 % | |
+| 78 | Metal fingers over a lithium niobate ridge on sapphire | metal-comb-on-ln-ridge | 0.2.23 | yes | 1 within 10 % | |
+| 79 | Lithium niobate disk resonator on tethers | ln-disk-on-tethers | 0.2.24 | yes | comparison runs | levels follow |
+| 80 | Lithium niobate film on a thin silicon membrane near 100 GHz | ln-film-on-silicon-100ghz | 0.2.23 | yes | 1 within 0.1 %; 2 further off | |
+| 81 | Chirped transducer with a wide band | chirped-finger-transducer | 0.2.23 | yes | 1 within 1 %; 2 within 10 % | |
+| 82 | Sound source in air with a gradient | sound-source-in-graded-air | 0.2.23 | yes | 1 within 1 %; 1 within 10 % | |
+| 83 | Transducer cell under water | strip-transducer-under-water | 0.2.23 | yes | 3 within 10 % | |
+| 84 | Lithium niobate resonator in a shell under water | resonator-in-shell-under-water | 0.2.24 | no | comparison runs | levels follow |
+| 85 | Sound from a lithium niobate strip into a silicon strip | ln-to-silicon-sound-guide | 0.2.23 | yes | 2 within 1 % | |
+| 86 | Silicon strip on metal fingers over a lithium niobate ridge | silicon-strip-on-metal-comb | 0.2.23 | yes | 2 within 10 % | |
+| 87 | Bright line behind a black strip | light-behind-black-strip | 0.2.23 | yes | 3 within 10 % | |
+| 88 | Line source in a medium whose index depends on direction | line-current-index-by-angle | 0.2.23 | yes | the other result cannot serve as a reference | |
+| 89 | Glass rod coated with silicon | silicon-coated-glass-rod | 0.2.22 | yes | 1 within 0.1 % | |
+| 92 | Two lithium niobate ridges with a gap | ln-ridges-across-gap | 0.2.22 | yes | 1 within 0.1 %; 1 within 1 % | |
+| 93 | Silicon nanobeam mirror cell, light and sound | silicon-nanobeam-breathing-cell | 0.2.23 | yes | 3 within 0.1 % | |
+| 94 | Levels in a complex potential | complex-potential-levels | 0.2.23 | yes | 1 within 0.1 % | |
+| 95 | Membrane with a weight in a tube, sound transmission | stretched-film-ring-in-tube | 0.2.24 | no | comparison runs | levels follow |
+| 96 | Folding table that sags under a load | folding-table-load | 0.2.24 | no | comparison runs | levels follow |
+| 97 | Heat stress of rubber letters in glass | rubber-letters-in-glass | 0.2.23 | yes | 3 within 0.1 %; 1 within 1 % | |
+| 98 | Tapered steel strip bent to an arc | bent-tapered-steel-strip | 0.2.24 | no | comparison runs | levels follow |
+| 100 | Copper rod with seven aluminium plates in still air | copper-rod-seven-plates | 0.2.23 | yes | 2 within 0.1 %; 2 within 1 %; 1 within 10 % | |
 
 ### Targets 29 to 100 (added 2026-12-28)
 Owner, 2026-12-28: "expand the rebuilt list to 100 items/examples". Chosen from the inventory: each is a device or question of its own, none existed on the site then. Targets that are released stand in the table above. Engine work was read in the code of 0.2.15, not tried; "to be checked" = not settled by reading. Effort is engine work plus model. A target moves to the table above when its model is released.
 
 | # | Target | Physics | Engine work | Effort | Wave |
 |---|---|---|---|---|---|
-| 76 | Lithium niobate resonator in a shield with absorbing anchors | Piezoelectric | large 3D modes with an absorbing layer. Reduced: symmetry, fewer mirror cells | L | 8 |
-| 79 | Lithium niobate disk resonator on tethers | Piezoelectric | absorbing layer at the end of tethers in 3D modes | M | 8 |
-| 84 | Shielded lithium niobate resonator in an oxide capsule under water | Acoustics | large coupled 3D model. Reduced: symmetry, fewer mirror cells | L | 8 |
 | 90 | Fibre into a tapered silicon guide | Optics | 3D size. Reduced: symmetry planes, shorter taper | L | 9 |
 | 91 | Silicon guide that widens from 500 to 600 nm, 3D | Optics | port with a computed mode at optical frequency; closed metal outside, no absorbing layer | M | 9 |
-| 95 | Membrane with a weight in a tube, sound transmission | Acoustics | sound ports beside a solid in 3D; tension in a membrane | M | 10 |
-| 96 | Folding table that sags under a load | Solids | tubes at an angle joined to a plate | M | 10 |
-| 98 | Tapered steel strip bent to an arc, vibration modes (saw blade without teeth) | Solids | bent strip in 3D geometry; both ends fixed, radius as a sweep | M | 10 |
 | 99 | Rubber ring pressed into a groove | Solids | large deformation, rubber law, contact | XL | 10 |
 
 ## Tasks
@@ -307,6 +307,9 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 18:35 to 18:41 PST: fourteen branches joined for 0.2.23. Type check clean, 522 web tests pass.
 - The comparison of 83 showed that an open side of first order returns too much of a wave that arrives at a slant. The program got a flat open side of second order; the comparison state is built again. The published model has absorbing layers and is unchanged.
 - 18:41 PST: release 0.2.23 prepared.
+- 2026-12-28 19:21 PST: release 0.2.23 live; ten of its new models solve on the site. Pause from 19:25 on 2026-12-28 to 16:02 on 2026-12-29 (owner).
+- 2026-12-29 16:03 PST: seven branches joined; suite and regression pass. The browser check, which now opens every plot, found two older faults in eight models: a line plot that waits for a study broke the page, and the stress plot of the lithium niobate bender was empty. Both corrected.
+- 2026-12-29 16:46 PST: release 0.2.24 prepared; the site files now travel with the Cloudflare Worker (DevLog-017, section 7).
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -334,6 +337,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 16:05 PST, 2026-12-28 | 28.8 | 13.7M | 114.0M | 2403M |
 | 17:46 PST, 2026-12-28 | 30.5 | 15.2M | 121.8M | 2683M |
 | 18:41 PST, 2026-12-28 | 31.4 | 16.0M | 125.7M | 2839M |
+| 16:46 PST, 2026-12-29 | 53.5, with a pause of 20.6 | 16.5M | 128.4M | 2932M |
 
 ### Estimate for all 100 targets (2026-12-28 10:36 PST)
 An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.
@@ -352,7 +356,7 @@ An extrapolation from the measured use, not a measurement. Use so far for 26 tar
 | Wave 8 | 11 | 1 S, 4 M, 6 L | 8.9 to 9.9 | 4.3M to 4.7M | 35M to 38M | 0.7B to 0.8B |
 | Wave 9 | 8 | 2 S, 4 M, 2 L | 4.9 to 7.2 | 2.3M to 3.4M | 19M to 28M | 0.4B to 0.6B |
 | Wave 10 | 6 | 1 S, 4 M, 1 XL | 4.6 to 5.4 | 2.2M to 2.6M | 18M to 21M | 0.4B to 0.4B |
-| **All that is left** | 74 |  | 42 to 66 | 20M to 32M | 165M to 258M | 3.5B to 5.4B |
+| **All that is left** | 74 | | 42 to 66 | 20M to 32M | 165M to 258M | 3.5B to 5.4B |
 | **All 100 targets, with the use so far** | 100 | | 66 to 90 | 32M to 43M | 256M to 349M | 5.4B to 7.3B |
 
 ### Earlier estimate, for the first 28 targets
