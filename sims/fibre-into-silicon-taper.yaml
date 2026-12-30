@@ -1,7 +1,8 @@
 # A glass fibre of 7 um ends at a silicon strip that starts as a narrow tip and grows to full width over 5 um. A cone of glue holds both together; behind it the strip runs on in air. One half is solved.
 # The stack runs along the fibre. The outlines are drawn at the silicon end; round walls and the sides of the silicon are scaled layer by layer.
 # Mesh (own runs 2026-12-28, silicon of index 3.48): |S21| is 0.4653, 0.4666 and 0.4659 with 184 000, 240 000 and 443 000 unknowns; twice the length of fibre and guide at the ends gives 0.4664. This model: 231 000 unknowns, 0.4641.
-# 16 or 17 cells along the taper are half a wave of the silicon long and act as a grating: up to 0.19 of the field comes back into the silicon guide. 20 cells avoid that.
+# 16 or 17 equal cells along the taper are near half a wave of the silicon long and act as a grating for light sent in from the silicon side: with a fibre of radius 5 um, 0.18 of its field comes back, 0.05 with unequal cells.
+# The light that goes from the fibre into the silicon hardly notices: |S21| changes by 0.002. This model has 20 cells.
 # Check: index of both waves against the 2D mode solver, 1.4862 on both sides for the fibre, 2.3549 against 2.3565 for the silicon guide (coarse cells).
 schema: amp-spec/0
 id: fibre-into-silicon-taper
@@ -118,15 +119,15 @@ results:
     - id: above
       type: plot3d
       data: whole
-      label: "Field across the silicon seen from above, at half its height"
+      label: "Strength of the field seen from above, at half the height of the silicon"
       view: {camera: {from: [0, -0.4, 1], zoom: 1.4}}
       items:
         - {id: above_s, type: slice, expr: em.normE, unit: V/m, normal: z, at: [t_si/2]}
     - id: along
       type: plot1d
-      label: "Field in the middle of the silicon along the way"
+      label: "Field across the silicon in its middle, along the way"
       items:
-        - {id: along_l, type: linegraph, data: axis, x: x, expr: em.normE, unit: V/m}
+        - {id: along_l, type: linegraph, data: axis, x: x, expr: em.E_re.y, unit: V/m}
     - id: tip
       type: plot1d
       label: "Power that arrives in the silicon guide against the width of the tip"

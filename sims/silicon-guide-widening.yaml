@@ -82,7 +82,7 @@ results:
       type: plot3d
       data: whole
       label: "Field across the guide, seen in the middle plane of the film"
-      view: {camera: {from: [0.25, -1, 1.1], zoom: 1.5}, hide: ['dom:air']}
+      view: {camera: {from: [0.25, -1, 1.1], zoom: 1.1}, hide: ['dom:air']}
       items:
         - {id: top_s, type: slice, expr: em.E_re.y, unit: V/m, normal: z, at: [0 um], colormap: balance}
     - id: along
