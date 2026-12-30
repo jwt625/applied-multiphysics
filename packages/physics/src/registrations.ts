@@ -19,6 +19,7 @@ import { SEMI_REGISTRATIONS, RESULT_NAMES_SEMI } from './semi/spec.ts';
 import { FORCE_TEXT, MAGNETOSTATICS_REGISTRATIONS, RESULT_NAMES_EDDY } from './magnetostatics/spec.ts';
 import { EM3D_REGISTRATIONS, RESULT_NAMES_EM3D } from './em3d/spec.ts';
 import { GRADED_FLUID, WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D } from './wave2d/spec.ts';
+import { RUBBER_REGISTRATIONS, RESULT_NAMES_RUBBER } from './rubber/spec.ts';
 import { orientationIssues } from './elastic/crystal.ts';
 
 const own = { owner: '@amp/physics' } as const;
@@ -129,6 +130,7 @@ export const L4_REGISTRATIONS: Registration[] = [
   ...MOISTURE_REGISTRATIONS,
   ...CIRCUIT_REGISTRATIONS,
   ...EQUATION_REGISTRATIONS,
+  ...RUBBER_REGISTRATIONS,
   ...PLANNED_REGISTRATIONS,
 ];
 
@@ -148,6 +150,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   ...RESULT_NAMES_SEMI,
   ...RESULT_NAMES_CIRCUIT,
   ...RESULT_NAMES_EQUATION,
+  ...RESULT_NAMES_RUBBER,
   // monolithic couplings (lane MT): fields keep their physics tags (u: elastic, V: electrostatics, p: acoustics)
   piezoelectric: { fields: ['u', 'V', 'u_re', 'u_im', 'normu', 'V_re', 'V_im', 'V_abs', 'p_re', 'p_im', 'p_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'fIm_<k>', 'Q_<k>', 'layer_<k>', 'solid_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<layer>', 'V_<t>_<k>', 'share_L_<t>_<k>', 'freq', 'u_max', ...['V_<t>', 'Q_<t>', 'I_<t>', 'Y_<t>', 'Y_<i>_<j>', 'Yin_<t>'].flatMap((x) => ['re', 'im', 'abs', 'phase'].map((k) => `${x}_${k}`))] },
   'acoustic-structure': { fields: ['u', 'p', 'u_re', 'u_im', 'normu', 'p_re', 'p_im', 'p_abs', 'p_sc_re', 'p_sc_im', 'p_sc_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'fIm_<k>', 'Q_<k>', 'layer_<k>', 'solid_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<condition>', 'freq', 'u_max'] },

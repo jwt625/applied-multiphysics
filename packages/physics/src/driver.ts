@@ -70,6 +70,8 @@ export function planStudy(spec: Spec, studyId?: string, o: StudyOptions & { phys
   reasons.push(...plannedUse(spec, physics, study));
   for (const pid of physics) if (!physType(spec, pid)) reasons.push(`physics '${pid}' not in the spec`);
   reasons.push(...new Set(physics.map((pid) => studyUse(spec, asked, pid).reason).filter((r) => r !== undefined)));
+  // a path is followed by the rubber solver alone; another physics would silently solve one state
+  if ((study.settings as { path?: unknown } | undefined)?.path !== undefined && study.type === 'stationary') for (const pid of physics) { const t = physType(spec, pid); if (t && t !== 'hyperelastic') reasons.push(`study '${study.id}': '${pid}' (${t}) does not follow the path of a study; only hyperelastic does. Use a parametric study`); }
   const impls = o.couplings ?? COUPLINGS;
   const inStudy = new Set(physics);
   const nodes = ((spec as { couplings?: CouplingNode[] }).couplings ?? []).filter((c) => inStudy.has(c.to));
@@ -212,6 +214,7 @@ function stepKindOf(spec: Spec, pid: string, study: StudyNode | null): string | 
     case 'emw': case 'emw-2d': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
     case 'acoustics': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
     case 'magnetostatics': case 'circuit': return study.type === 'frequency' ? 'freq steps' : null;
+    case 'hyperelastic': return study.settings && 'path' in study.settings ? 'param steps: the path of the load' : null;
     case 'elastic': return study.type === 'eigen' || study.type === 'bands' ? 'eigen steps' : null;
     default: return null;
   }

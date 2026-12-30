@@ -5,7 +5,7 @@
 
 import * as z from 'zod';
 import { quantity, nodeId } from './schema.ts';
-import { createRegistry, type Registration, type Registry, type CheckIssue } from './registry.ts';
+import { createRegistry, type CheckContext, type Registration, type Registry, type CheckIssue } from './registry.ts';
 
 const axis = z.union([
   z.strictObject({ param: z.string(), values: z.array(quantity('*')).min(1) }),
@@ -58,6 +58,14 @@ export const CORE: Registration[] = [
       return out;
     } },
 ];
+
+/** Checks of the path of a stationary study: the parameter exists and every value has its dimension. */
+export function pathIssues(path: { param: string; values: unknown[] } | undefined, ctx: CheckContext): CheckIssue[] {
+  if (!path) return [];
+  const p = ctx.params.get(path.param), at = ['settings', 'path'];
+  if (!p) return [{ path: [...at, 'param'], message: `no param '${path.param}'` }];
+  return path.values.flatMap((v, i) => { const r = ctx.resolve(v); return r && r.dim.some((d, k) => Math.abs(d - (p.dim[k] ?? 0)) > 1e-9) ? [{ path: [...at, 'values', i], message: `value has another dimension than param '${path.param}'` }] : []; });
+}
 
 /** A registry with the core types only. */
 export const coreRegistry = (): Registry => createRegistry(CORE);

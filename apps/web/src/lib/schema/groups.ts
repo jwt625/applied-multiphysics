@@ -12,7 +12,7 @@ export type Item = { field: Field; group?: undefined } | { group: Group; field?:
 
 /** Kinds of material properties, in the order shown. Every property of the registry stands in one (test/setting-groups.test.ts). */
 export const PROPERTY_GROUPS: Readonly<Record<string, readonly string[]>> = {
-	Mechanical: ['rho', 'E', 'nu', 'G', 'C', 'compliance', 'loss_factor'],
+	Mechanical: ['rho', 'E', 'nu', 'G', 'C', 'compliance', 'loss_factor', 'C10', 'C01', 'bulk_modulus'],
 	Thermal: ['k', 'cp', 'alpha', 'Tg'],
 	Electrical: ['eps_r', 'tan_delta', 'sigma', 'rho_e', 'tcr'],
 	Magnetic: ['mu_r', 'remanence', 'london_depth'],

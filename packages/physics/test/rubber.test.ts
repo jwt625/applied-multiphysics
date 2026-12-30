@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { rectTriMesh, facetNodes, facetsOn, makeMesh } from '../src/common/mesh.ts';
 import { FULL, isoEnergy, rubberStress } from '../src/rubber/law.ts';
 import { polylineWall } from '../src/rubber/wall.ts';
+import { Recorder, recording } from '../src/common/convergence.ts';
 import { RubberSolver, type RubberLoad, type RubberProblem, type RubberStep } from '../src/rubber/solver.ts';
 
 const C10 = 0.7e6, C01 = 0.2e6, G = 2 * (C10 + C01);
@@ -54,18 +55,21 @@ const unit = (n: number, K: number, more: Partial<RubberProblem>): RubberProblem
 const side = (m: RubberProblem['mesh'], s: string): Int32Array => facetNodes(m, facetsOn(m, [`bnd:rect.${s}`]));
 const load = (moves: RubberLoad['moves'], holds: RubberLoad['holds']): RubberLoad => ({ moves, holds });
 
-test('stretched sheet in plane strain: exact force, quadratic Newton', () => {
-  const p = unit(3, 1000 * G, {}), res: number[] = [];
+test('stretched sheet in plane strain: exact force, quadratic Newton', async () => {
+  const p = unit(3, 1000 * G, {}), rec = new Recorder();
   p.holds = [{ id: 'l', nodes: side(p.mesh, 'left'), component: 0 }, { id: 'b', nodes: side(p.mesh, 'bottom'), component: 1 }, { id: 'r', nodes: side(p.mesh, 'right'), component: 0 }];
   p.loads = [load([], [0, 0, 0.5])];
-  const [s] = solve(p);
+  let s: RubberStep | undefined;
+  await recording(rec, async () => { s = solve(p)[0]; return {}; }, () => false);
+  const y = rec.curves()[0]!.y.filter((v) => v > 0);
+  // near the solution the error is squared: some step gains more than three digits at once, and few are needed
+  assert.ok(y.length < 20 && y.some((v, i) => i > 0 && v < 1e-3 * y[i - 1]!), `Newton: ${y.map((v) => v.toExponential(1)).join(' ')}`);
   // K finite: sideways stretch q from sigma_yy = 0 with the same law
   const l = 1.5; let q = 1 / l;
   const at = (y: number): number[] => { const P = new Float64Array(9), F = Float64Array.of(l, 0, 0, 0, y, 0, 0, 0, 1); rubberStress(F, C10, C01, 1000 * G * (l * y - 1), P, new Float64Array(9)); return [P[0]!, P[4]!]; };
   for (let k = 0; k < 50; k++) { const f = at(q)[1]!, d = (at(q + 1e-7)[1]! - f) / 1e-7; q -= f / d; }
   close(s!.reactions[2]!, at(q)[0]!, 1e-6, 'force');
   close(s!.reactions[0]!, -at(q)[0]!, 1e-6, 'force at the held side');
-  void res;
 });
 
 test('tangent: the change of the residual follows it, contact and friction included', () => {

@@ -37,7 +37,7 @@ const STIFF = 100;
  *  body before it is wedged; every augmentation moves its rest place to the state just found, so its force dies out. */
 const SPRING = 1e-5;
 /** The spring may keep this share of the forces. */
-const SPRING_TOL = 1e-6;
+const SPRING_TOL = 1e-8;
 /** Newton ends at this residual over the size of the nodal forces. */
 export const NEWTON_TOL = 1e-9;
 /** Augmentation ends when the contact tractions change by less than this share. */
@@ -53,6 +53,7 @@ export class RubberSolver {
   private free: Uint8Array; private sub: ReturnType<typeof restrict>; private ldl: SupernodalLDLT; private spring: Float64Array; private diag: Int32Array;
   readonly size: number; readonly G: number; private edges: Array<{ nodes: number[] }> = [];
   newton = 0; linear = 0;
+  get dof(): number { return this.sub.pat.n; }
   /** couplings of friction to pressure that make the matrix unsymmetric: row vector, column vector per node */
   private skew: Array<[number, number, number, number, number]> = [];
 

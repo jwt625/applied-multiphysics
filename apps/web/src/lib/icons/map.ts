@@ -45,6 +45,7 @@ export const PHYSICS: Readonly<Record<string, PhysicsInfo>> = {
 	moisture: { icon: 'moisture', short: 'Moisture', full: 'Moisture diffusion' },
 	circuit: { icon: 'circuit', short: 'Circuit', full: 'Electric circuit' },
 	equation: { icon: 'physics', short: 'Equation', full: 'Free equation' },
+	hyperelastic: { icon: 'elastic', short: 'Rubber', full: 'Rubber, large deformation' },
 };
 /** A physics without an own icon gets the general one and its id as the name. */
 export const physicsInfo = (type: string): PhysicsInfo => (Object.hasOwn(PHYSICS, type) ? PHYSICS[type]! : { icon: 'physics', short: 'Physics', full: type });

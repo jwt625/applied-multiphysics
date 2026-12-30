@@ -38,7 +38,7 @@ import { heatConductivity, type ConductivityLibrary } from './heat/library.ts';
 const NEEDS: Record<string, string[]> = {
   heat: ['k', 'rho', 'cp'], elastic: ['E', 'nu', 'alpha'], electrostatics: ['eps_r'], magnetostatics: ['mu_r'],
   'em-modes': ['n', 'eps_r'], emw: ['eps_r', 'tan_delta', 'mu_r'], 'emw-axisym': ['eps_r', 'mu_r'], acoustics: ['c', 'rho'],
-  currents: ['sigma'], semiconductor: ['eps_r'], moisture: ['D_moisture', 'C_sat'],
+  currents: ['sigma'], semiconductor: ['eps_r'], moisture: ['D_moisture', 'C_sat'], hyperelastic: ['C10', 'C01', 'bulk_modulus'],
   // emw-2d (DevLog-042 R2): every property optional; the module needs eps_r or n per domain (eps_r wins when both)
   'emw-2d': ['eps_r', 'tan_delta', 'mu_r', 'n', 'kappa'],
 };
