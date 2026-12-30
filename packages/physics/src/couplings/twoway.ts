@@ -305,7 +305,7 @@ export function fsiReadiness(spec: Spec, node: CouplingNode, study?: StudyNode):
   const out: string[] = [];
   try {
     const end = bcsOf(spec, node.from).find((b) => b.type === 'port');
-    if (end) out.push(`${node.from}: the port '${end.id}' of a solid is not solved together with a fluid`);
+    if (end) out.push(`${node.from}: the port '${end.id}' of a solid cannot be used while a fluid touches it: part of the wave would run on in the fluid. End the guide with an absorbing layer (pml), or leave the fluid out of the study`);
     if (out.length) return out;
     if (study?.type === 'eigen' && openPair(spec, node)) return [...fluidReasons(spec, node.to, node.from, 'eigen').map((x) => `${node.to}: ${x}`), ...(eigenShift(spec, study) > 0 ? [] : [`study '${study.id}': modes of a solid with an open or repeating fluid need the frequency to search near (settings.shift)`]), ...shapeReasons(spec, node.from, null, study, periodicOf({ spec, physicsId: node.from }))];
     if (study?.type === 'frequency') return [...fluidReasons(spec, node.to, node.from).map((x) => `${node.to}: ${x}`), ...drivenReasons(spec, node.from, study, node.to)];
