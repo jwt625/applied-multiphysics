@@ -8,6 +8,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Fixed: a line plot that waits for a study that has not run no longer breaks the page of a model with several such curves.
 - Fixed: the stress plot of the lithium niobate bender on silicon was empty.
 - The examples page loads faster: pictures of the cards come when they are about to be seen, and the browser keeps them until their model changes.
+- New model: a plastic table on steel tubes that sags by 16 mm under 20 kg.
+- New model: a stretched plastic film with a steel ring across an air tube, which lets all sound pass at 254 Hz and hardly any at 387 Hz.
+- New model: a tapered steel strip bent to an arc, and its ten lowest tones against the bending radius.
 - Twenty-one more rebuilt models show how closely they agree with another solver, quantity by quantity, with the cause where it is known. For the line current in a medium with an index by angle the page says why the other calculation is no reference. The cantilever between two metal films has one quantity more, its quality factor.
 - Solids driven at given frequencies: a surface can be under tension (`tension`), as in a stretched film or a drum skin, alone or with air on both sides.
 - Solids driven at given frequencies: `stress` in the settings of the solid says which stress fields are kept; without them a sweep of 30 frequencies in 3D needs far less memory.

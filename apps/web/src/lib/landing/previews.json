@@ -190,6 +190,21 @@
    "solveMs": 3616,
    "plot": "shape_1"
   },
+  "bent-tapered-steel-strip": {
+   "hash": "d0e904e535860e6fb09d286b194ec64705ab1c7a54a9f3851b5a4b13b6873a3e",
+   "materials": "",
+   "engine": "528c13fa2a37",
+   "date": "2026-12-29",
+   "files": {
+    "geom": "bent-tapered-steel-strip-geom.webp",
+    "mesh": "bent-tapered-steel-strip-mesh.webp",
+    "result": "bent-tapered-steel-strip-result.webp"
+   },
+   "status": "solved",
+   "cells": 8139,
+   "solveMs": 2498,
+   "plot": "tone_4"
+  },
   "bimetal-strip": {
    "hash": "45a072aa9f6bdb62f72e8caa1abe859f07b21274fe75be60a1f9f152fd9b2000",
    "materials": "",
@@ -1053,6 +1068,21 @@
    "cells": 27117,
    "solveMs": 511,
    "plot": "T_map"
+  },
+  "folding-table-load": {
+   "hash": "ac9a62cc1148d38d319fe0dd932ecabd9d809250f561f7bc64291281b29bc931",
+   "materials": "",
+   "engine": "528c13fa2a37",
+   "date": "2026-12-29",
+   "files": {
+    "geom": "folding-table-load-geom.webp",
+    "mesh": "folding-table-load-mesh.webp",
+    "result": "folding-table-load-result.webp"
+   },
+   "status": "solved",
+   "cells": 22356,
+   "solveMs": 3100,
+   "plot": "sag"
   },
   "gaas-microdisk-om": {
    "hash": "fc26104d36f32e14009e1b24f21d940d8c8707a4fba71f6c403521091ddaebf2",
@@ -3723,6 +3753,21 @@
    "cells": 609,
    "solveMs": 212,
    "plot": "u_stat"
+  },
+  "stretched-film-ring-in-tube": {
+   "hash": "41b5050d9e10cc1479c5bb513efed7998797c08a2dda52cbf4419e829d38d92d",
+   "materials": "",
+   "engine": "528c13fa2a37",
+   "date": "2026-12-29",
+   "files": {
+    "geom": "stretched-film-ring-in-tube-geom.webp",
+    "mesh": "stretched-film-ring-in-tube-mesh.webp",
+    "result": "stretched-film-ring-in-tube-result.webp"
+   },
+   "status": "solved",
+   "cells": 24378,
+   "solveMs": 4049,
+   "plot": "motion"
   },
   "strip-transducer-under-water": {
    "hash": "a551247db68ef379f4a78634d8de0997a0f9c9b50b3c81057585639eb887566d",
