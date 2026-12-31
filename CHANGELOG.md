@@ -6,6 +6,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - New: a shape can be repeated. The shape "array" in the model file takes a shape, a number of copies and a step, each a number or a formula, so a grating with 60 periods in place of 30 is one changed value. It works for 2D shapes, sketches of layers, boxes, cylinders and rows of rows. Materials and conditions can name all copies at once or one of them; when the number shrinks, the check names each selection that points to a copy that is gone.
+- New: 2D electromagnetic waves have the setting "permittivity: low-frequency", as 3D has. A band structure then takes the permittivity of a library material instead of asking for a typed one. Results of existing models are unchanged.
+- Fixed: shapes that are not finished no longer empty the picture when many others follow, or when there are two of them. Only they, and shapes made from them, are left out and named.
+- Moving the pointer over the names of a long selection no longer holds up the page: 604 faces took up to 0.19 s for each name, now less than 0.05 s.
 
 ## 0.3.2 - 2026-12-31
 
