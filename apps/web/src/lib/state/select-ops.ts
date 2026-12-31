@@ -38,14 +38,15 @@ const KEY = { dom: 'domains', bnd: 'boundaries', edg: 'edges', pnt: 'points' } a
 export function selectPatch(data: unknown, op: SelectOp, o: SelectCheck = {}): EditResult {
 	const at = placeOf(data, op.pointer, o.reg);
 	if (typeof at === 'string') return { ok: false, reason: at };
-	const fresh = [...(op.set ?? []), ...(op.add ?? [])], bad = fresh.find((x) => !ENTITY_ID.test(x));
+	// names it has already are not refused: a list with several faults is repaired one name at a time
+	const fresh = [...(op.set ?? []), ...(op.add ?? [])].filter((x) => !at.now?.includes(x)), bad = fresh.find((x) => !ENTITY_ID.test(x));
 	if (bad !== undefined) return { ok: false, reason: `'${bad}' is no name of a body, face, edge or point the model can hold` };
 	const kinds = at.field?.widget.kind === 'selection' ? at.field.widget.kinds : null, flat = isObj(data) && isObj(data.geometry) && data.geometry.dim === 2;
 	const word = (k: string) => (flat && k === 'bnd' ? 'edges' : WORD[k as 'dom'] ?? k), wrong = kinds && fresh.find((x) => !kinds.includes(kindOf(x)!));
 	if (kinds && wrong) return { ok: false, reason: `${at.id} takes ${[...new Set(kinds.map(word))].join(' or ')}, and ${wrong} is not one of them` };
 	const T = o.parts?.(data);
 	if (T) {
-		const m = meaning(T, fresh), gone = fresh.find((x) => T[KEY[kindOf(x)!]] !== undefined && !m.get(x)!.length && !at.now?.includes(x));
+		const m = meaning(T, fresh), gone = fresh.find((x) => T[KEY[kindOf(x)!]] !== undefined && !m.get(x)!.length);
 		if (gone) { const L = (T[KEY[kindOf(gone)!]] ?? []).map((e) => e.id); return { ok: false, reason: `the geometry has no ${gone}; it has ${L.slice(0, 12).join(', ')}${L.length > 12 ? ` and ${L.length - 12} more` : ''}` }; }
 	}
 	const gone = new Set(op.remove ?? []), next = [...new Set([...(op.set ?? (at.now ?? []).filter((x) => !gone.has(x))), ...(op.add ?? [])])];

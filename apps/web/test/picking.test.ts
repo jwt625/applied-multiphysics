@@ -148,3 +148,13 @@ test('the list says in whole words what is not chosen; one of several values is 
 	st.settings = { values: ['200 THz'], wavelengths: ['1.55 um'] };
 	assert.ok(!isUnfinished(issue(), f));
 });
+
+test('a selection with several names of a wrong kind is repaired one name at a time', async () => {
+	const { selectPatch } = await import('../src/lib/state/select-ops.ts'), { physicsRegistry } = await import('@amp/physics');
+	const reg = physicsRegistry(), d = { geometry: { dim: 3 }, materials: [{ id: 'm', select: ['dom:a', 'bnd:a.x', 'bnd:a.y'] }] };
+	const one = selectPatch(d, { op: 'select', pointer: '/materials/0', set: ['dom:a', 'bnd:a.y'] }, { reg });
+	assert.ok(one.ok, one.ok ? '' : one.reason);
+	assert.deepEqual((one.patch[0] as { value: string[] }).value, ['dom:a', 'bnd:a.y']);
+	const more = selectPatch(d, { op: 'select', pointer: '/materials/0', add: ['bnd:a.z'] }, { reg });
+	assert.ok(!more.ok); assert.match(more.reason, /bnd:a\.z is not one of them/);
+});

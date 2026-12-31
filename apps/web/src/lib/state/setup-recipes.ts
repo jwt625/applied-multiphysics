@@ -47,6 +47,7 @@ export const RECIPES: Readonly<Record<string, Make>> = {
 	},
 	elastic: (c) => {
 		if (wet(c) && c.shape.bodies.length < 2) return TWO;
+		if (wet(c) && fed(c, 'piezoelectric')) return 'no example of a piezoelectric solid in a fluid here';
 		if (c.study === 'frequency' && c.space === '2d-axisym') return 'a solid at a frequency is solved in 2D and 3D, not axisymmetric';
 		if (c.study === 'frequency' && fed(c, 'thermal-expansion')) return 'thermal expansion starts from a steady state or a study in time';
 		if (c.space === '2d-axisym' && fed(c, 'piezoelectric')) return 'the piezoelectric effect is solved in 2D and 3D, not axisymmetric';

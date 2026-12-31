@@ -74,20 +74,22 @@
 
 	// ---- the library, each material with what this model reads and it does not have
 	const SHOWN = 8;
+	/** solids that are chosen often stand before the others, fluids after them; sound alone starts from the fluids */
+	const OFTEN = ['aluminum', 'copper', 'structural-steel', 'silicon', 'fused-silica'], often = (id: string) => (OFTEN.indexOf(id) + OFTEN.length + 1) % (OFTEN.length + 1);
 	let lib = $state.raw<Library | null>(null), find = $state('');
 	$effect(() => { if (!lib && (step !== 'geometry' || picks.material)) void loadMaterials().then((r) => (lib = r.lib)); });
 	const needsHere = $derived(needsOf(all.physics, picks.study, all.couplings));
-	const stock = $derived([{ id: VACUUM_ID, name: 'Vacuum', has: new Set(Object.keys(VACUUM)) }, ...(lib?.ids() ?? []).map((id) => {
-		const doc = lib!.get(id) as { name?: string; models?: object } | undefined;
-		return { id, name: doc?.name ?? id, has: new Set([...(materialRows(lib!, `materials/${id}`)?.rows ?? []).filter((r) => !(r.na && /^N\/A/.test(r.tip))).map((r) => r.prop), ...Object.keys(doc?.models ?? {})]) };
+	const stock = $derived([{ id: VACUUM_ID, name: 'Vacuum', fluid: true, has: new Set(Object.keys(VACUUM)) }, ...(lib?.ids() ?? []).map((id) => {
+		const doc = lib!.get(id) as { name?: string; class?: string; models?: object } | undefined;
+		return { id, name: doc?.name ?? id, fluid: doc?.class === 'gas' || doc?.class === 'liquid', has: new Set([...(materialRows(lib!, `materials/${id}`)?.rows ?? []).filter((r) => !(r.na && /^N\/A/.test(r.tip))).map((r) => r.prop), ...Object.keys(doc?.models ?? {})]) };
 	})]);
 	const usual = $derived(usualOf({ space: picks.space, shape: shapeOf(picks.shape) ?? EMPTY, ...all, study: picks.study }));
 	const nameOf = (id: string | undefined) => stock.find((x) => x.id === (id || VACUUM_ID))?.name ?? '';
 	const offered = $derived.by(() => {
 		if (!lib) return [];
-		const rest = stock.map((x) => ({ id: x.id, name: x.name, lacks: fits(needsHere, (p) => x.has.has(p)) })).filter((x) => usual.length !== 1 || x.id !== (usual[0] || VACUUM_ID)).sort((a, b) => Number(!!a.lacks.length) - Number(!!b.lacks.length) || a.name.localeCompare(b.name));
+		const rest = stock.map((x) => ({ id: x.id, name: x.name, late: x.fluid !== (all.physics.join() === 'acoustics'), lacks: fits(needsHere, (p) => x.has.has(p)) })).filter((x) => usual.length !== 1 || x.id !== (usual[0] || VACUUM_ID)).sort((a, b) => Number(!!a.lacks.length) - Number(!!b.lacks.length) || Number(a.late) - Number(b.late) || often(a.id) - often(b.id) || a.name.localeCompare(b.name));
 		const words = find.trim().toLowerCase().split(/\s+/);
-		return [...(usual.length && usual[0] !== undefined ? [{ id: '', name: usual.map(nameOf).join(' and '), lacks: [] as string[] }] : []), ...rest].filter((x) => words.every((w) => `${x.name} ${x.id || usual.join(' ')}`.toLowerCase().includes(w)));
+		return [...(usual.length && usual[0] !== undefined ? [{ id: '', name: usual.map(nameOf).join(' and '), late: false, lacks: [] as string[] }] : []), ...rest].filter((x) => words.every((w) => `${x.name} ${x.id || usual.join(' ')}`.toLowerCase().includes(w)));
 	});
 	/** the chosen one stays in sight */
 	const shown = $derived.by(() => { const l = offered.slice(0, SHOWN), on = offered.find((x) => x.id === picks.material); return on && !l.includes(on) ? [on, ...l.slice(0, SHOWN - 1)] : l; });
@@ -130,7 +132,7 @@
 				<input type="search" placeholder="Search materials" aria-label="Search materials" bind:value={find} onkeydown={(e) => { if (e.key === 'Enter' && find.trim() && offered[0]) choose({ material: offered[0].id }); }} />
 				<div class="list" role="group" aria-label="Materials">
 					{#each shown as x (x.id)}<button type="button" class="row" class:on={picks.material === x.id} aria-pressed={picks.material === x.id} data-tip={x.lacks.length ? `The library has no ${plain(x.lacks)} for it: to be given in the workbench` : x.name} onclick={() => choose({ material: x.id })}><span class="t">{x.name}</span><span class="has" class:lack={x.lacks.length}>{x.lacks.length ? `no ${plain(x.lacks)}` : 'has all values'}</span></button>{/each}
-					{#if !lib}<div class="line dim">Loading</div>{:else if !offered.length}<div class="line dim">None in the library.</div>{:else if offered.length > shown.length}<div class="line dim">{offered.length - shown.length} more: search</div>{/if}
+					{#if !lib}<div class="line dim">Loading</div>{:else if !offered.length}<div class="line dim">None in the library.</div>{:else if offered.length > shown.length}<div class="line dim">{offered.length - shown.length} more, use the search</div>{/if}
 				</div>
 			{:else}
 				<div class="grid many" role="group" aria-label="Study">{#each studies as x (x.type)}{@render tile(STUDIES[x.type] ?? x.type, picks.study === x.type, x.no, STUDIES[x.type] ?? x.type, () => choose({ study: x.type }), studyIcon(x.type))}{/each}</div>
@@ -187,7 +189,7 @@
 	.foot button { height: 32px; padding: 0 16px; }
 	.sp { flex: 1; }
 	.go { min-width: 130px; background: var(--good-fill); border-color: var(--good-fill); color: var(--accent-ink); }
-	.go:hover:not(:disabled) { background: var(--green); color: var(--bg); }
+	.go:hover:not(:disabled) { background: color-mix(in srgb, var(--good-fill) 94%, var(--ink)); color: var(--accent-ink); }
 	@media (max-width: 760px) {
 		.start { padding: 8px 8px 0; }
 		.body { min-height: 0; flex: 1 0 auto; padding: 10px 0; }

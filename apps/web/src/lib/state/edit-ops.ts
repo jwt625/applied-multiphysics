@@ -25,7 +25,7 @@ import { allIds, arr, clone, editTarget, freshId, getKeys, idProblem, isObj, lis
 	type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
 import { selectPatch, type SelectCheck } from './select-ops.ts';
 import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
-export { ADD_PARENTS, allIds, editTarget, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
+export { ADD_PARENTS, allIds, editTarget, entryIds, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
 
 // ---- add ---------------------------------------------------------------------------------------------------------
 
@@ -257,7 +257,7 @@ export function renameNodePatch(data: unknown, pointer: string, newId: string, o
 		return r ? (k: string) => r.includes(k) : () => true;
 	};
 	for (const k of Object.keys(doc)) {
-		if (PATH_SECTIONS.has(k)) continue;
+		if (k === 'id' || PATH_SECTIONS.has(k)) continue;
 		if (k === 'geometry' && isObj(doc.geometry)) {
 			const g = doc.geometry;
 			if (Array.isArray(g.features)) g.features = g.features.map((f) => (isObj(f) ? { ...f, ...(isObj(f.settings) ? { settings: rewriteRefs(f.settings, from, newId, t.kind, 'settings', featRefsOf(f), true) } : {}) } : f));

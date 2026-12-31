@@ -51,6 +51,7 @@ test('a coupling brings its physics and takes it away again', () => {
 	assert.deepEqual(physicsOf(fit({ couplings: [] }, on).picks, reg).physics, ['heat']);
 	// switched off, the coupling that hung on it goes too
 	assert.deepEqual(fit({ main: 'currents', couplings: ['thermal-expansion'] }).picks.couplings, []);
+	assert.ok(!couplingsFor(fit({ shape: 'layers', main: 'elastic', couplings: ['piezoelectric'] }).picks, reg, use).some((c) => c.type === 'acoustic-structure'), 'nor two that have none together');
 	assert.ok(!couplingsFor(FIRST_PICKS, reg, use).some((c) => c.type === 'thermo-optic'), 'an effect without an example is not offered');
 });
 
