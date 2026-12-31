@@ -12,7 +12,11 @@ const level = (h: string, hs: string, nz: number): Json => ({ 'mesh.size.hmax': 
 /** coarse = the model file as it is; medium = main run; fine = check */
 export const LEVELS: Record<string, Json> = { coarse: level('0.4 mm', '0.08 mm', 1), medium: level('0.25 mm', '0.05 mm', 2), fine: level('0.18 mm', '0.036 mm', 3) };
 /** Uniform heat flux on the free face of the thermometer in place of the fixed temperature. P in W. */
-export const flux = (P: number, area: number): Json => ({ 'physics.0.bcs.tes_hold': { id: 'tes_hold', type: 'heat-flux', select: ['bnd:tes.film.top#1'], settings: { q: { value: P / area, unit: 'W/m^2' } } } });
+const heater = (P: number, area: number): Json => ({ id: 'tes_hold', type: 'heat-flux', select: ['bnd:tes.film.top#1'], settings: { q: { value: P / area, unit: 'W/m^2' } } });
+/** Amendment 1: the first condition carries no heat (h = 0); the engine starts its iteration from the temperature named there. */
+export const flux = (P: number, area: number): Json => ({ 'physics.ht.bcs': [
+  { id: 'start', type: 'convection', select: ['bnd:tes.film.top#1'], settings: { h: { value: 0, unit: 'W/(m^2*K)' }, T_ext: { value: 0.06, unit: 'K' } } }, heater(P, area),
+  { id: 'bath', type: 'convection', select: ['bnd:long_l.film.top', 'bnd:long_r.film.top'], settings: { h: 'h_bath', T_ext: 'T_bath' } }] });
 export const POINTS: Array<[number, number]> = [[0.12, 4.78], [0.12, 2.45], [0.12, 0.12], [1.1, 2.6], [2.0, 0.9], [2.45, 4.78]];
 
 export interface Out { P: number; Pbath: number; balance: number; T: Record<string, number>; points: Array<number | null>; paths: Record<string, number>; area: number; nodes: number; seconds: number; mb: number; notes: string[] }

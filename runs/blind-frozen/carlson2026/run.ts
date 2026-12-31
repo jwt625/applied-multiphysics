@@ -5,6 +5,8 @@ import type { Json } from '../../../packages/eval/src/repro/model.ts';
 const dir = new URL('./results/', import.meta.url); mkdirSync(dir, { recursive: true });
 const step = process.argv[2]!, only = process.argv[3], file = new URL(`${step}.jsonl`, dir);
 const done = new Set(existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l).id) : []);
+/** Amendment 2: the fine mesh of the full plate with the printed joint went over 2 GB; slightly coarser in the plane, same cells over the thickness */
+const level2: Json = { ...LEVELS.fine, 'mesh.size.hmax': '0.22 mm', 'mesh.refine.0.h': '0.044 mm' };
 const CASES: Array<[string, Json]> = [['printed-full', { cutout: 0, ideal_joint: 0 }], ['printed-cutout', { cutout: 1, ideal_joint: 0 }], ['ideal-full', { cutout: 0, ideal_joint: 1 }], ['ideal-cutout', { cutout: 1, ideal_joint: 1 }]];
 const put = async (id: string, f: () => Promise<object>): Promise<void> => { if (done.has(id) || (only && !id.includes(only))) return; const r = await f(); const l = `{"id":"${id}","at":"${new Date().toISOString()}",${show(r as never).slice(1)}`; appendFileSync(file, `${l}\n`); console.log(l.slice(0, 300)); };
 const f = (id: string, k: string): string => `geometry.features.${id}.settings.${k}`;
@@ -31,6 +33,7 @@ const VARY: Array<[string, Json, Json]> = [
 ];
 if (step === 'main') for (const [id, p] of CASES) await put(id, async () => { const r = await held(p, LEVELS.medium); return { tries: r.tries, main: r.main, fixed: r.fixed }; });
 else if (step === 'levels') for (const l of ['coarse', 'medium', 'fine']) for (const [id, p] of CASES) await put(`${id} ${l}`, () => run(p, LEVELS[l]));
+else if (step === 'fine2') await put('printed-full fine2', () => run(CASES[0]![1], level2));
 else if (step === 'thickness') for (const D of [5, 20]) for (const [id, p] of CASES) await put(`${id} D ${D}`, () => run({ ...p, D }, LEVELS.medium));
 else if (step === 'start') for (const [id, p] of CASES) await put(`${id} started from the bath temperature`, () => run(p, { ...LEVELS.coarse, 'physics.ht.bcs': [{ id: 'bath', type: 'convection', select: ['bnd:long_l.film.top', 'bnd:long_r.film.top'], settings: { h: 'h_bath', T_ext: 'T_bath' } }, { id: 'tes_hold', type: 'temperature', select: ['bnd:tes.film.top#1'], settings: { T: 'T_c' } }] }));
 else if (step === 'sliders') for (const [id, p] of CASES) for (const q of [{ T_bath: 10 }, { T_bath: 60 }, { h_joint: 1 }, { h_joint: 50 }] as Json[]) await put(`${id} ${JSON.stringify(q).replace(/"/g, '')}`, () => run({ ...p, ...q }));
