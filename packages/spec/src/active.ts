@@ -120,7 +120,7 @@ function readBy(data: O, id: string | undefined): { studies: Set<string>; physic
   for (let n = 0; s && n < 3; n++) {
     if (typeof s.id === 'string') studies.add(s.id);
     for (const p of list(s.physics)) if (typeof p === 'string') physics.add(p);
-    const inner = s.type === 'parametric' && isObj(s.settings) ? s.settings.study : undefined;
+    const inner = isObj(s.settings) ? (s.type === 'parametric' ? s.settings.study : s.type === 'time' ? s.settings.startFrom : undefined) : undefined;
     s = typeof inner === 'string' ? st.find((x) => x.id === inner) : undefined;
   }
   return { studies, physics };

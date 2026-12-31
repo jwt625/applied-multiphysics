@@ -5,6 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Heat: the heat capacity may depend on the temperature, from the materials library or as a formula, as the conductivity already could. The stored heat is counted exactly also when the heat capacity changes a hundredfold within one time step, as it does close to absolute zero.
+- A time study of heat can start from the solution of a steady study of the same model ("startFrom" in its settings) instead of a stated temperature. The steady study is solved first by itself.
 - Rubber ring in a groove: the comparison is finished without levels, because in the other calculation the lid passes through the ring without touching it.
 
 ## 0.3.0 - 2026-12-29

@@ -198,7 +198,7 @@ function rewriteRefs(v: unknown, from: string, to: string, kind: EditKind, key: 
 		if (sel && kind === 'feature' && sel.pieces.includes(from)) return `${sel.kind}:${sel.pieces.map((p) => (p === from ? to : p)).join('&')}${sel.rest}`;
 		if (v === from) {
 			if (kind === 'feature' && inFeatureSettings && featRefKey(key)) return to;
-			if (kind === 'study' && (key === 'study' || key === 'data')) return to;
+			if (kind === 'study' && (key === 'study' || key === 'startFrom' || key === 'data')) return to;
 			if (kind === 'result' && RESULT_REFS.has(key)) return to;
 			if (kind === 'phys' && (key === 'physics' || key === 'from' || key === 'to')) return to;
 			return v;
