@@ -428,3 +428,25 @@ Owner after trying the preview: "start page too complex. empty shape is not sele
 - 2026-12-30 22:23. Simplified page built; `apps/web/scripts/start-check.ts` passes at 1440 (mouse, keys) and 390 px (touch).
 - 2026-12-30 21:54. Preview built. 3D heat from /workbench to a solved model: 4 clicks, nothing typed, nothing missing, at 1440 and 390 px in a headless browser. In Node the defaults of heat, solid, currents and electrostatics solve in steady state with finite values on all eight shapes. Joule heating in a cylinder gives 308 K in the middle; V^2 sigma/(8 k) by hand gives a rise of 8 K.
 - Not done: defaults for the other physics and for frequency, mode and band studies; browser tests; the scripts that use the old New panel; the changelog line.
+
+## 11. Small faults of sections 9 and 10
+
+Plan: confirm each known fault by a test or a measurement first, then repair only what is real.
+
+### Progress
+- 2026-12-31 14:00 Branch `loose-ends-033`, from main at 0.3.2.
+
+| Known fault | Confirmed | Done |
+|---|---|---|
+| One shape that cannot be built, before 30 others, empties the picture | yes: the search stopped after 24 shapes; two unfinished shapes emptied it too | `engine/picture.ts`: each shape is first looked at by itself, and one that is refused only beside others is looked for among up to 400 tries instead of 24; a solid of size 0 counts too; what is wrong is left out and named, with the shapes made from it. A sketch that an extrude uses takes the extrude along, and the other sketches are drawn flat |
+| Moving over a list of names blocks the page | yes, with less than the 0.6 s noted: `chirped-finger-transducer` (221 faces) had no task over 50 ms on this machine. With all outside faces of a condition taken: 604 names in `silicon-guide-between-metal-guides` (1670 faces) 194 ms, 370 names in `coupled-coplanar-resonator-filter` (983 faces) 77 ms | `gfx/view-ops.ts`: one table of names per mesh in place of a search through all faces for each name; `workbench/picking.svelte.ts`: what the stored names stand for is worked out once, not at each move. After: no task over 50 ms over the names in both models |
+| The note "counted anew" is set but not shown | no: in `chip-warpage-2d` a new block on the substrate splits its top, and the list shows "the pieces of sub.top were counted anew; look if the right one is chosen" for both conditions | nothing changed |
+| `checkModes` reports kx and ky of band structures | yes: "24 of 16 values of kx" in `phc-square-rods-bands` | `scripts/plot-check.ts` compares the line of each saved mode with the wavevector of its point of the path, so a wrong value is found too; the exception in `scripts/setup-check.ts` is gone. All 13 models with band structures and the 6 band choices of the start page: no fault |
+| `beam-with-blocks-bands` by hand, result unknown | passes, twice: 237 of 240 steps at 1440 px, all 12 numbers equal to the original. The time limit did not come back; what caused it on the earlier build is not known. First the script stopped three times of three right after its reload, because it read the names of the faces before the picture was drawn again | `scripts/build-by-hand.ts` waits for the picture after the reload; step limits as they were |
+| 2D band structures take no permittivity from the library | yes | setting `permittivity: low-frequency` of `emw-2d` (`wave2d/spec.ts`, `prepare.ts`), also for eigen and frequency studies. Same numbers as the value typed by hand, TM and TE. The five models with 2D eigen or band studies give the same numbers, fields and notes bit for bit |
+
+- 2D has only the one value of the setting: `optical` is what a 2D study with a frequency does by itself. A library loss stops a band structure, as in 3D.
+- Found, not changed: the settings of `signal` in `chirped-finger-transducer` say "names no part of the drawn geometry" for `bnd:f1.bottom` and others, although the picture marks them, and the tags are squeezed to nothing. `workbench/Settings.svelte`, line 105, lists the names and parents of the parts without their `ancestors`.
+- Not changed: boxes that overlap are refused by the mesh, not by the geometry, and the picture stays empty with that message.
+- Not changed: the start page asks for a typed permittivity for 2D band structures; with the new setting it could take the library value, as in 3D.
+- 2026-12-31 14:10 Checks: web tests 582, spec 76, agent 79, physics 792, all passed; type check without errors, `setup-check.ts` for all bands and all 2D waves without a fault, `pick-faults-check.ts` passes at 1440 px.

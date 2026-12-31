@@ -272,6 +272,8 @@ const before = await session((s) => s.model.text);
 await p.reload();
 await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 120000 });
 const kept = before === (await session((s) => s.model.text));
+// bodies and faces are picked in the picture: it is drawn again first
+await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.mesh, null, { timeout: 60000 });
 console.log(`after a reload: ${kept ? 'nothing lost' : 'CHANGED'}`);
 
 for (const [i, ph] of (target.physics as O[]).entries()) {
