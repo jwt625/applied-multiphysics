@@ -31,6 +31,7 @@
 	import Settings from './Settings.svelte';
 	import { OpenList } from './open-list.svelte';
 	import OpenTool from './OpenTool.svelte';
+	import { optionProblems } from '../state/options';
 	import type { OpenItem } from '../state/open-items';
 	import { SettingFolds } from './setting-folds.svelte';
 	import YamlTab from './YamlTab.svelte';
@@ -294,6 +295,7 @@
 	/** what the chosen study still needs: the number beside Compute, Messages and the tree */
 	const missing = new OpenList();
 	missing.follow(() => s);
+	const tryOptions = (f: Field, options: readonly string[]) => (s ? optionProblems(s.model.data, s.model.reg, f.pointer, f.value, options, s.runStudy, missing.ready) : new Map<string, string>());
 	const treeIssues = $derived(s ? [...s.issues, ...missing.forTree.filter((i) => !s!.issues.some((x) => x.pointer === i.pointer || x.pointer.startsWith(`${i.pointer}/`)))] : []);
 	const tree = $derived(s ? buildTree(s.model.data, treeIssues, solveSteps && stepsOf) : []);
 	/** studies of the model (study picker, DevLog-040) and the one Compute solves */
@@ -735,7 +737,7 @@
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}
-							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} {picking} {onpick} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
+							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} {picking} {onpick} {tryOptions} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
 					{/if}
 				</div>
 				{#if treeMsg?.bad}<div class="tmsg crit here" class:alone={shut.tree} role="alert">{treeMsg.text}</div>{/if}

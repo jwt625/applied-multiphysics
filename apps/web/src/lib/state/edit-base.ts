@@ -29,6 +29,8 @@ export interface ModelMenuEntry {
 	label: string;
 	tip: string;
 	disabled?: string;
+	/** heading above this and the next entries */
+	head?: string;
 	/** coupling: the two physics */
 	from?: string;
 	to?: string;

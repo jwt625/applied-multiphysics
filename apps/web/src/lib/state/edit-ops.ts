@@ -43,14 +43,32 @@ const settingsOptional = (r: { settings?: { safeParse(x: unknown): { success: bo
 const ready = (r: { dims?: readonly SpaceDim[]; plannedDims?: readonly SpaceDim[] }) => r.dims?.filter((d) => !r.plannedDims?.includes(d));
 
 /** "+" menu of a tree node: features (Geometry), a blank material (Materials), physics types (Physics), conditions of a physics node. */
+const SOLIDS: Readonly<Record<string, true>> = { box: true, cylinder: true, extrude: true, revolve: true };
+/** the geometry kernel builds a solid model from boxes and cylinders, from one stack of layers, or from one turned sketch */
+function solidRule(data: unknown): (type: string) => string {
+	const has = (...t: string[]) => arr(isObj(data) && isObj(data.geometry) ? data.geometry.features : null).filter(isObj).find((f) => f.enabled !== false && t.includes(str(f.type)));
+	const prim = has('box', 'cylinder'), ext = has('extrude'), rev = has('revolve');
+	return (type) => {
+		const own = type === 'box' || type === 'cylinder';
+		if (rev && type in SOLIDS) return `${str(rev.id)} is a turned body, the only one of its model; draw other parts in its sketch`;
+		if (ext && type === 'extrude') return `${str(ext.id)} holds every layer; add a layer there`;
+		if (ext && (own || type === 'revolve')) return `${str(ext.id)} is a stack of layers; draw this as a rect or circle in one of them`;
+		if (prim && !own) return `boxes and cylinders cannot be combined with sketches (${str(prim.id)})`;
+		return '';
+	};
+}
+
 export function modelAddMenu(data: unknown, reg: Registry, pointer: string): ModelMenuEntry[] {
 	const space = spaceOf(data);
 	const okDim = (dims: readonly SpaceDim[] | undefined) => !dims || !space || dims.includes(space);
 	if (pointer === '/geometry') {
-		return reg.list('feature').map((r) => ({
+		const all = reg.list('feature').map((r) => ({
 			parent: pointer, kind: 'feature' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}${settingsOptional(r) ? '' : '\nits values are filled in the form'}`,
 			...(okDim(ready(r)) ? {} : { disabled: `not for ${space} models (supports ${ready(r)!.join(', ')})` })
 		}));
+		if (space !== '3d') return all;
+		const solid = all.filter((e) => e.type in SOLIDS), flat = all.filter((e) => !(e.type in SOLIDS)), no = solidRule(data);
+		return [...solid, ...flat].map((e, i) => ({ ...e, ...(i === 0 ? { head: 'Bodies' } : i === solid.length ? { head: 'Sketches for extrude or revolve' } : {}), ...(!e.disabled && no(e.type) ? { disabled: no(e.type) } : {}) }));
 	}
 	if (pointer === '/materials') return [{ parent: pointer, kind: 'material', type: 'material', label: 'Material', tip: 'a material with an empty selection; choose a library ref or override values in the form' }];
 	if (pointer === '/physics') {

@@ -77,11 +77,14 @@ export function leadOf(reason: string, data: unknown, study: string | null): { p
 
 const WORDS: Array<[RegExp, string]> = [
 	[/^missing required key '([^']+)'( \[.*\])?$/, '$1 is missing'],
-	[/^the list is empty.*$/, 'nothing chosen'],
+	[/^the list is empty.*$/, 'nothing selected yet'],
 ];
 export const plainWhy = (m: string) => WORDS.reduce((t, [a, b]) => t.replace(a, b), m);
 /** an entry that is not filled in yet, as against one that is wrong */
 export const isUnfinished = (i: { message: string }) => /^missing required key|nothing selected yet|^the list is empty|is missing$|required/.test(i.message);
+
+/** the messages at a field, joined by line ends, all say that it is not filled in yet */
+export const onlyOpen = (messages: string) => !!messages && messages.split('\n').every((message) => isUnfinished({ message }));
 
 /** short words for the entry a pointer is in: "pad_v of ec" */
 export function entryName(data: unknown, pointer: string): string {
@@ -95,7 +98,7 @@ export function entryName(data: unknown, pointer: string): string {
 	if (k[2] === 'bcs') return `${id} of ${str((get(2) as O).id)}`;
 	return id || String(k[0] ?? 'model');
 }
-const fieldOf = (pointer: string) => { const rest = pointer.slice(entryPtr(pointer).length).split('/').filter((x) => x && x !== 'settings' && x !== 'override'); return rest.join('.'); };
+const fieldOf = (pointer: string) => pointer.slice(entryPtr(pointer).length).split('/').filter((x) => x && !['settings', 'override', 'select'].includes(x)).join('.');
 
 export function openItems(o: OpenInput): OpenItem[] {
 	const { data, reg, study } = o, out: OpenItem[] = [];

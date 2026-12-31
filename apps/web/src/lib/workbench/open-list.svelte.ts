@@ -14,7 +14,8 @@ export class OpenList {
 	/** the list is open */
 	open = $state(false);
 	private hidden = $state.raw<ReadonlySet<string>>(new Set());
-	private ready: OpenInput['ready'];
+	/** the check of the engine, once it is loaded */
+	ready: OpenInput['ready'];
 	private library: ReadonlySet<string> | null = null;
 	/** number of pieces of each numbered name when it came into use */
 	private base = new Map<string, number>();
