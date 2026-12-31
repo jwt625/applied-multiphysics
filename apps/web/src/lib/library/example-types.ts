@@ -419,7 +419,7 @@ export const REFERENCES: Readonly<Record<string, string>> = {
 	'waveguide-heater-3d': 'Calculated lower and upper bounds',
 	'waveguide-heater-to': 'Calculated lower and upper bounds',
 	'bent-tapered-steel-strip': 'Another finite-element solver on the same problem, with its material values set here for the comparison. Also, a strip of constant width has the tones of a ring segment made by turning its cross-section, within 0.35 %',
-	'rubber-ring-in-groove': 'Another finite-element solver on the same problem, with its dimensions, materials and conditions set here for the comparison: comparison not finished. Also, a round bar between two plates follows the theory of Hertz at small load',
+	'rubber-ring-in-groove': 'Another finite-element solver on the same problem, but its lid passes through the ring without touching it, so it is no reference. Instead, a round bar between two plates follows the theory of Hertz at small load',
 	'stretched-film-ring-in-tube': 'Another finite-element solver on the same problem, with its material values set here for the comparison. Also, transmitted and reflected power add up to the power sent in within 5e-5',
 	'folding-table-load': 'Another finite-element solver on the same problem, with its material values set here for the comparison. Also, a separate model of a thin plate and beams sags within 1.5 % of it',
 	'fan-probe-guide-to-chip-line': 'Another finite-element solver on the same problem, with its dimensions, materials and conditions set here for the comparison. Also, seven finer meshes agree within 0.15 dB',

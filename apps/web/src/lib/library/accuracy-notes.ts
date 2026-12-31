@@ -28,8 +28,8 @@ const OPEN_CAUSE: Readonly<Record<string, string>> = {
 /** What stands beside the accuracy of a model, on the card and above the table. */
 export const besideAccuracy = (sim: string): string[] => [SETUP[sim], OPEN_CAUSE[sim]].filter((x) => x !== undefined);
 
-/** Rebuilt models that cannot be compared: the other calculation left no usable result, or does not resolve its waves. */
-export const NOT_COMPARABLE: ReadonlySet<string> = new Set(['ln-strips-end-electrodes', 'line-current-index-by-angle']);
+/** Rebuilt models that cannot be compared: the other calculation left no usable result, does not resolve its waves, or never loads the part. */
+export const NOT_COMPARABLE: ReadonlySet<string> = new Set(['ln-strips-end-electrodes', 'line-current-index-by-angle', 'rubber-ring-in-groove']);
 
 /** Why a model has no accuracy. */
 export const UNGRADED: Readonly<Record<string, string>> = {
@@ -41,5 +41,5 @@ export const UNGRADED: Readonly<Record<string, string>> = {
 	'car-radar-echo': 'Own shape, not rebuilt from an earlier calculation: no other solver, no published value and no formula for this truck',
 	'silicon-diode': 'Example dimensions and doping: no published value and no formula for this diode',
 	'line-current-index-by-angle': 'The other calculation does not resolve the waves in front of the source, so it is no reference; a second method of our own stands instead',
-	'rubber-ring-in-groove': 'The comparison with another solver is not finished',
+	'rubber-ring-in-groove': 'In the other calculation the lid passes through the ring without touching it, so the ring is never pressed and there is nothing to compare with',
 };
