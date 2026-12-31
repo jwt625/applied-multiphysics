@@ -773,7 +773,7 @@
 										<Tool icon="surface" name="Field" tip="show the 2D view" no={split ? 'already above' : ''} onclick={() => (pane = '2d')} />
 										<Tool icon="close" name="Close" tip="back to the field" onclick={() => { pane = '2d'; split = false; }} />
 									</div>
-									<div class="g1b"><Plot1D {s} group={g1} bind:line alone={!split} keys={front.view === 'result'} onms={(ms) => { plotMs = ms; plotSeq++; }} /></div>
+									<div class="g1b"><Plot1D {s} group={g1} onsetting={toSetting} bind:line alone={!split} keys={front.view === 'result'} onms={(ms) => { plotMs = ms; plotSeq++; }} /></div>
 								</div>
 							{/if}
 						</div>

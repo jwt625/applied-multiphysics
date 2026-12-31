@@ -641,6 +641,15 @@ export function refOptions(data: unknown, pointer: string, kind: string): RefOpt
 	const g = sec ? section(data, sec as ResultSection)[gi] : undefined;
 	const it = g && ii >= 0 ? arr(g.items)[ii] : undefined;
 	const self = it ?? g;
+	// start of a time study: a stationary study that solves one of its heat physics
+	const from = /^\/studies\/(\d+)\/settings\/startFrom$/.exec(pointer);
+	if (from && isObj(data)) {
+		const all = arr(data.studies), heat = arr(data.physics).filter((p) => p.type === 'heat').map((p) => p.id), ids = (s: O | undefined): unknown[] => (Array.isArray(s?.physics) ? s.physics : []), own = ids(all[Number(from[1])]).filter((p) => heat.includes(p));
+		return all.filter((_, i) => i !== Number(from[1])).map((x) => {
+			const why = x.type !== 'stationary' ? 'not a stationary study' : own.every((p) => ids(x).includes(p)) ? '' : 'does not solve the same heat physics';
+			return { id: str(x.id), label: `${str(x.id)} (${str(x.type)})`, ok: !why, ...(why ? { why } : {}) };
+		});
+	}
 	if (kind === 'study') return (isObj(data) ? arr(data.studies) : []).map((x) => ({ id: str(x.id), label: `${str(x.id)} (${str(x.type)})`, ok: true }));
 	if (kind === 'evaluation') return section(data, 'evaluations').map((x) => ({ id: str(x.id), label: str(x.id), ok: true }));
 	if (kind === 'table') return section(data, 'tables').map((x) => ({ id: str(x.id), label: `${str(x.id)} (of ${str(x.from)})`, ok: true }));
