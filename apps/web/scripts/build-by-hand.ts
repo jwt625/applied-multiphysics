@@ -107,9 +107,25 @@ async function set(ptr: string, v: unknown, was?: unknown): Promise<void> {
 	if (ptr.endsWith('/select')) { await choose(ptr, v as string[]); return; }
 	const f = await reach(ptr), what = ptr.split('/').slice(-2).join('.');
 	if (!Array.isArray(v) && (await f.locator('select').count())) { await act('click', `${what} -> ${v}`, () => f.locator('select').first().selectOption({ value: String(v) })); return; }
+	if (Array.isArray(v) && (await f.locator('.cells').count())) { await cells(f, v, what); return; }
 	const boxes = f.locator('input'), n = await boxes.count(), deep = JSON.stringify(v).includes('[[') || (Array.isArray(v) ? v.some((x) => typeof x === 'object') : typeof v === 'object' && !('value' in (v as O)));
 	if (Array.isArray(v) && !deep && n >= v.length && n > 1) { for (const [i, x] of v.entries()) if (JSON.stringify(x) !== JSON.stringify((was as unknown[] | undefined)?.[i])) await type(boxes.nth(i), plain(x), `${what}[${i}]`); return; }
 	await type(boxes.first(), deep ? JSON.stringify(v) : Array.isArray(v) ? v.join(' ') : plain(v), what, deep);
+}
+/** A list in a table: up to four rows typed cell by cell (one step each), a longer one pasted as from a spreadsheet (one step). */
+async function cells(f: Locator, rows: unknown[], what: string): Promise<void> {
+	const keys = what.endsWith('layers') ? ['id', 'thickness', 'sketch', 'nz'] : what.endsWith('kPath') ? ['label', 'k'] : null;
+	const text = rows.map((r) => (keys ? keys.map((k) => { const x = (r as O)[k]; return x === undefined ? '' : Array.isArray(x) ? x.join(' ') : plain(x); }) : (r as unknown[]).map(plain)));
+	const at = (r: number, c: number) => f.locator(`[data-row="${r}"] input[data-col="${c}"]`);
+	if (rows.length > 4) {
+		await act('typed', `${what}: paste ${rows.length} rows`, async () => {
+			await at(0, 0).click({ timeout: 8000 });
+			await at(0, 0).evaluate((el, t) => { const d = new DataTransfer(); d.setData('text/plain', t); el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, text.map((l) => l.join('\t')).join('\n'));
+		});
+		return;
+	}
+	for (const [r, l] of text.entries()) for (const [c, t] of l.entries()) if (t) { await at(r, c).waitFor({ timeout: 4000 }); await type(at(r, c), t, `${what}[${r}].${keys?.[c] ?? c}`); }
+	for (const [r, x] of rows.entries()) if (keys) for (const k of Object.keys(x as O)) if (!keys.includes(k)) throw new Error(`${what}[${r}].${k} has no column`);
 }
 /** all fields of an entry but its type, lists of entries and the look of a plot (`view`, set in the picture); `was`: what they hold already */
 async function fill(ptr: string, want: O, was: O): Promise<void> {
@@ -270,7 +286,7 @@ for (const m of target.materials as O[]) {
 // the page goes away in the middle, and everything is there again
 const before = await session((s) => s.model.text);
 await p.reload();
-await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 120000 });
+await p.waitForFunction(() => { const s = (window as any).__ampWorkbench?.session; return s?.model.parsed && s.mesh; }, null, { timeout: 120000 });
 const kept = before === (await session((s) => s.model.text));
 console.log(`after a reload: ${kept ? 'nothing lost' : 'CHANGED'}`);
 

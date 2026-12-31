@@ -159,3 +159,6 @@ export function usedNames(data: unknown, out: string[] = []): string[] {
 	else if (isObj(data)) for (const [k, v] of Object.entries(data)) if (!['views', 'provenance', 'assumptions', 'missing', 'title', 'description', 'label'].includes(k)) usedNames(v, out);
 	return out;
 }
+
+/** every name that stands for a part of the drawn geometry: of the pieces, and of the shapes and faces they come from */
+export const namesIn = (t: Mesh['entities']): string[] => [...new Set(Object.values(t).flatMap((l) => ((l ?? []) as Array<{ id: string; parent?: string[]; ancestors?: string[] }>).flatMap((e) => [e.id, ...(e.parent ?? []), ...(e.ancestors ?? [])])))];

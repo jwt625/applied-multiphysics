@@ -39,6 +39,10 @@
 	import Bottom, { type BottomTab } from './Bottom.svelte';
 	import PickBar from '../gfx/PickBar.svelte';
 	import { Picking } from './picking.svelte';
+	import { RowLight } from './row-light.svelte';
+	import { Drawing } from './drawing.svelte';
+	import type { RowsEdit } from '../ui/table';
+	import { getAt, setOp } from '../state/diff';
 	import Graphics, { type Mode } from '../gfx/Graphics.svelte';
 	import { HOOKS } from '../shell/hooks';
 	import Headlines from '../ui/Headlines.svelte';
@@ -278,7 +282,7 @@
 		};
 		window.addEventListener('keydown', key);
 			if (HOOKS) (window as unknown as { __ampWorkbench?: unknown }).__ampWorkbench = {
-				get session() { return s; }, setTab: (t: BottomTab) => (bottomTab = t), setMode: (m: Mode) => { mode = m; look('result'); }, look, get front() { return front.view; }, get mode() { return mode; }, get sizes() { return { ...panes.size }; }, get eff() { return { ...eff }; }, get probes() { return probes.rows; }, nav: navHost, picking, missing,
+				get session() { return s; }, setTab: (t: BottomTab) => (bottomTab = t), setMode: (m: Mode) => { mode = m; look('result'); }, look, get front() { return front.view; }, get mode() { return mode; }, get sizes() { return { ...panes.size }; }, get eff() { return { ...eff }; }, get probes() { return probes.rows; }, nav: navHost, picking, drawing, missing,
 				// DevLog-027 gates: plot state, timings, the browser half of gate 7 (R1 fixture hash in a module worker)
 				get plots() { return { plot2d, plot1d, pane, shown: activePtr, node: node?.pointer ?? '', split, editLine, dragMs, plotMs, plotSeq }; }, showPlot, setSplit: (v: boolean) => (split = v), select: (p: string) => treeSelect(p),
 				// a table of the model on the shown solution (scripts/banner-media.ts)
@@ -514,6 +518,28 @@
 		if (bad) appLog.warn(text); else appLog.info(text);
 	}
 	const editHost = (): EditHost => s!.model;
+	const light = new RowLight();
+	/** a drawn shape is one operation like "+ of Geometry"; it is chosen in the tree, and the picture stays in front */
+	const drawing = new Drawing(() => s, async (type, settings) => {
+		if (!s) return false;
+		const r = await applyTreeOp(editHost(), { op: 'add', parent: '/geometry', type, settings }, { reg: s.model.reg });
+		if (!r.ok) { say(`draw: ${r.reason}`, true); return false; }
+		selected = r.pointer; treeHi = []; highlight = [];
+		return true;
+	});
+	/** the table of the chosen shape, and the names its lit row stands for in a 3D picture */
+	const rowsOf = $derived.by(() => {
+		const f = node?.kind === 'feature' && s ? (getAt(s.model.data, node.pointer) as { type?: string } | undefined) : undefined;
+		return f?.type === 'polygon' || f?.type === 'polyline' ? { pointer: `${node!.pointer}/settings/points`, kind: 'points' as const, of: node!.pointer } : f?.type === 'extrude' ? { pointer: `${node!.pointer}/settings/layers`, kind: 'layers' as const, of: node!.pointer } : null;
+	});
+	const litIds = $derived.by((): string[] => {
+		const l = light.at, d = s?.model.data as { geometry?: { features?: Array<{ id?: string; settings?: { layers?: Array<{ id?: string; sketch?: string[] }> } }> } } | null;
+		const f = l && d?.geometry?.features?.[Number(l.pointer.split('/')[3])];
+		if (!f || !l) return [];
+		if (l.pointer.endsWith('/points')) return [`bnd:${f.id}.e${l.row}`];
+		const y = f.settings?.layers?.[l.row];
+		return y ? (y.sketch ?? []).map((k) => `dom:${k}.${y.id ?? `L${l.row}`}`) : [];
+	});
 	// ---- a selection field filled in the picture (picking.svelte.ts)
 	const picking = new Picking(() => s, (op, what, at) => modelOp(op, what, at), (entry) => { selected = entry; });
 	// an edit from elsewhere, such as Undo, can move or take away the entry that is filled
@@ -554,6 +580,17 @@
 		if (op.op === 'delete') selectNear(r.pointer); else treeSelect(r.pointer);
 		if (op.op === 'add' || op.op === 'duplicate') await pickFor(r.pointer, op.op === 'duplicate');
 		return true;
+	}
+	/** one operation on the rows of a list; of a shape the names of edges, corners and layers follow */
+	async function editRows(pointer: string, edit: RowsEdit, what: string): Promise<void> {
+		if (!s) return;
+		const now = (d: unknown) => { const v = getAt(d, pointer); return Array.isArray(v) ? (v as unknown[]) : []; };
+		if (!pointer.startsWith('/geometry/features/')) {
+			try { await s.model.edit((d) => { const e = edit(now(d)); return e ? setOp(d, pointer, e.rows.length ? e.rows : undefined) : null; }, what); } catch (err) { say(`${what}: ${(err as Error).message}`, true); }
+			return;
+		}
+		const r = await applyTreeOp(editHost(), { op: 'rows', pointer, rows: [] }, { reg: s.model.reg, reason: what, make: (op, d) => { const e = edit(now(d)); return e ? { ...op, ...e } as TreeOp : ''; } });
+		if (!r.ok) { if (r.reason && !/already$/.test(r.reason)) say(`${what}: ${r.reason}`, true); } else if (r.note) say(`${what}: ${r.note}`, false);
 	}
 	function selectNear(pointer: string) {
 		let p = pointer;
@@ -611,7 +648,7 @@
 		const i = ps.findIndex((g) => g?.id === id);
 		return i >= 0 ? `/results/plots/${i}` : '';
 	});
-	const hiShown = $derived(highlight.length ? highlight : treeHi);
+	const hiShown = $derived(litIds.length ? litIds : highlight.length ? highlight : treeHi);
 
 	/** session view for the headline numbers: the params of the displayed dataset (sweep point) */
 	const hasSweep = $derived(!!s?.sweep);
@@ -750,7 +787,7 @@
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}
-							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} {picking} {onpick} {tryOptions} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
+							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} onrows={editRows} {light} {picking} {onpick} {tryOptions} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
 					{/if}
 				</div>
 				{#if treeMsg?.bad}<div class="tmsg crit here" class:alone={shut.tree} role="alert">{treeMsg.text}</div>{/if}
@@ -767,7 +804,7 @@
 								<div class="gv">
 								<Graphics {s} bind:mode={() => mode, (m) => { mode = m; look('result'); }} bind:step={gstep} {stepPick} bind:stepDrawn stepKeys={front.view === 'result' && show2d} onstep={(k, saved) => { modeAsk = saved && k !== null ? { step: k, seq: s!.solvedSeq } : null; }} onsetting={toSetting} {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
 									plot={g2id} onplot={(id) => { if (id && show1dOf(id)) return; if (!id && stepPick !== null) gstep = stepPick; modeAsk = null; plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } else treeToPlot(true); }}
-									{editLine} tools {picking} onmissing={missing.items?.length ? () => (missing.open = true) : undefined} onshape={() => toSetting('/geometry', '+')} onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} onshortcut={(r) => { if (r.group) show(r.group, 'plot2d'); editId = null; selected = r.pointer; settingsTab = 'form'; }} ondragms={(ms) => (dragMs = ms)} />
+									{editLine} tools {picking} {drawing} {light} rows={rowsOf} shape={node?.kind === 'feature' ? node.pointer : ''} onmissing={missing.items?.length ? () => (missing.open = true) : undefined} onshape={() => toSetting('/geometry', '+')} onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} onshortcut={(r) => { if (r.group) show(r.group, 'plot2d'); editId = null; selected = r.pointer; settingsTab = 'form'; }} ondragms={(ms) => (dragMs = ms)} />
 								{#if picking.on}<PickBar {picking} ondone={pickDone} />{/if}
 				{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => { pane = '1d'; treeToPlot(true); }}>1D: {g1}</button>{/if}
 								</div>

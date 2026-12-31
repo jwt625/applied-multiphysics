@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Model tree operations: add, delete, duplicate, rename, move, switch off and on. Here those on geometry features,
-// materials, physics nodes and conditions; parameters, couplings, mesh and studies: block-ops.ts; names of a selection: select-ops.ts. Each builder is pure and returns one JSON Patch (one op-log operation, so undo / redo
+// materials, physics nodes and conditions; parameters, couplings, mesh and studies: block-ops.ts; names of a selection: select-ops.ts; rows of a list: rows-ops.ts. Each builder is pure and returns one JSON Patch (one op-log operation, so undo / redo
 // and the YAML tab stay consistent) or a refusal with the reason. `applyTreeOp` applies one through a host (the
 // workbench model, or the agent's op log wrapper).
 //
@@ -24,6 +24,7 @@ import { diffPatch } from './diff.ts';
 import { allIds, arr, clone, editTarget, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, referencesTo, renameProblem, rewriteDotted, selPieces, str, TEXT_KEYS, exprRe,
 	type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
 import { selectPatch, type SelectCheck } from './select-ops.ts';
+import { rowsPatch } from './rows-ops.ts';
 import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
 export { ADD_PARENTS, allIds, editTarget, entryIds, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
 
@@ -86,7 +87,7 @@ export function modelAddMenu(data: unknown, reg: Registry, pointer: string): Mod
 }
 
 /** Add a node of `type` under a parent ('/geometry', '/materials', '/physics', or a physics node for a condition). */
-export function addNodePatch(data: unknown, reg: Registry | null, parent: string, type: string, id?: string): EditResult {
+export function addNodePatch(data: unknown, reg: Registry | null, parent: string, type: string, id?: string, settings?: O): EditResult {
 	if (!isObj(data)) return { ok: false, reason: 'no model data' };
 	const used = allIds(data);
 	const pick = (prefix: string): string | { reason: string } => {
@@ -103,7 +104,15 @@ export function addNodePatch(data: unknown, reg: Registry | null, parent: string
 		const nid = pick(type);
 		if (typeof nid !== 'string') return { ok: false, ...nid };
 		const n = arr(data.geometry.features).length;
-		const node = { id: nid, type, ...settingsFor(r) };
+		const node = { id: nid, type, ...(settings && Object.keys(settings).length ? { settings: clone(settings) } : settingsFor(r)) };
+		// a stack or a turned body takes the sketches that stand before it: a new one goes in front of it
+		const body = spaceOf(data) === '3d' && !(type in SOLIDS) ? arr(data.geometry.features).findIndex((f) => isObj(f) && (f.type === 'extrude' || f.type === 'revolve')) : -1;
+		if (body >= 0) {
+			const doc = clone(data) as O, base = clone(data) as O;
+			if (body > 0) rewriteDotted(data, doc, ['geometry', 'features', body - 1], { insertAfter: true });
+			else rewriteDotted(data, doc, ['geometry', 'features', -1], { insertAfter: true });
+			return { ok: true, patch: [{ op: 'add', path: `/geometry/features/${body}`, value: node }, ...diffPatch(base, doc)], id: nid, pointer: `/geometry/features/${body}` };
+		}
 		return Array.isArray(data.geometry.features)
 			? { ok: true, patch: [{ op: 'add', path: `/geometry/features/${n}`, value: node }], id: nid, pointer: `/geometry/features/${n}` }
 			: { ok: true, patch: [{ op: 'add', path: '/geometry/features', value: [node] }], id: nid, pointer: '/geometry/features/0' };
@@ -281,11 +290,14 @@ export function renameNodePatch(data: unknown, pointer: string, newId: string, o
 
 export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck = {}): EditResult {
 	switch (op.op) {
-		case 'add': return (isObj(data) ? addBlock(data, o.reg ?? null, op) : null) ?? addNodePatch(data, o.reg ?? null, op.parent, op.type, op.id);
+		case 'add':
+			if (op.settings && op.parent !== '/geometry') return { ok: false, reason: 'only a shape can be added with its settings; fill in another entry after it was added' };
+			return (isObj(data) ? addBlock(data, o.reg ?? null, op) : null) ?? addNodePatch(data, o.reg ?? null, op.parent, op.type, op.id, op.settings);
 		case 'delete': return deleteNodePatch(data, op.pointer, o.reg ?? null);
 		case 'duplicate': return duplicateNodePatch(data, op.pointer, op.id);
 		case 'rename': return renameNodePatch(data, op.pointer, op.id, o);
 		case 'move': return isObj(data) ? moveNode(data, op.pointer, op.by) : { ok: false, reason: 'no model data' };
+		case 'rows': return rowsPatch(data, op);
 		case 'select': return selectPatch(data, op, o);
 		case 'toggle': return isObj(data) ? toggleNode(data, op.pointer) : { ok: false, reason: 'no model data' };
 	}
@@ -300,16 +312,18 @@ export interface EditHost {
 }
 
 export const describeOp = (op: TreeOp, r: { id: string }): string =>
-	op.op === 'select' ? `select for ${r.id}` : op.op === 'add' ? `add ${op.type} ${r.id}` : op.op === 'delete' ? `delete ${r.id}` : op.op === 'duplicate' ? `duplicate as ${r.id}` : op.op === 'rename' ? `rename to ${r.id}` : op.op === 'move' ? `move ${r.id} ${op.by < 0 ? 'up' : 'down'}` : `switch ${r.id} off or on`;
+	op.op === 'select' ? `select for ${r.id}` : op.op === 'rows' ? `rows of ${r.id}` : op.op === 'add' ? `add ${op.type} ${r.id}` : op.op === 'delete' ? `delete ${r.id}` : op.op === 'duplicate' ? `duplicate as ${r.id}` : op.op === 'rename' ? `rename to ${r.id}` : op.op === 'move' ? `move ${r.id} ${op.by < 0 ? 'up' : 'down'}` : `switch ${r.id} off or on`;
 
 /** `at`: the place of the node when it is the turn of this op (edits before it can move it); null = it is gone.
+ *  `make`: the op itself from the model of that moment, or the reason why there is none.
  *  Build and apply one tree op; refusals (and a failed apply) come back with the reason, nothing is applied. */
-export async function applyTreeOp(host: EditHost, op0: TreeOp, o: { reg?: Registry | null; validate?: Validator; reason?: string; at?: (data: unknown) => string | null } = {}): Promise<EditResult> {
+export async function applyTreeOp(host: EditHost, op0: TreeOp, o: { reg?: Registry | null; validate?: Validator; reason?: string; at?: (data: unknown) => string | null; make?: (op: TreeOp, data: unknown) => TreeOp | string } = {}): Promise<EditResult> {
 	let op = op0;
 	const build = (data: unknown): EditResult => {
 		const to = o.at?.(data);
 		if (to === null) return { ok: false, reason: 'the entry is gone' };
 		if (to !== undefined && 'pointer' in op0) op = { ...op0, pointer: to };
+		if (o.make) { const m = o.make(op, data); if (typeof m === 'string') return { ok: false, reason: m }; op = m; }
 		return treeOpPatch(data, op, o);
 	};
 	try {

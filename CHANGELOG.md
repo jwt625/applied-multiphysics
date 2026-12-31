@@ -3,6 +3,15 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New: the points of an outline, the layers of an extrusion and the points of a band path are tables instead of code. Cells take numbers with units or formulas; Tab and Enter work as in a spreadsheet, and rows copied from a spreadsheet are pasted in one step. The row under the pointer lights up in the picture, and the other way round. Conditions stay on their edges when rows are added, moved or deleted.
+- New: outlines, rectangles and circles are drawn in the Geometry view of 2D models and of the sketches of 3D models. Clicks snap to points, edges, axes and a grid; length and angle can be typed at the pointer, also as formulas. Esc leaves without a trace, one Undo takes back one shape.
+- New: a selected shape has handles. They change a plain value or the parameter behind it; where a formula stands, they are grey and say why. One drag is one Undo, also with a pause in it.
+- The agent can change the rows of a table and add a shape with its dimensions in one operation.
+- In windows narrower than about 1500 px the buttons for copies and the full body are folded into one button, to make room for drawing.
+- Fixed: in models with many cut faces, such as the transducer whose fingers grow wider, the field of a selection said that valid faces name no part of the geometry, and its names could not be read.
+
 ## 0.3.2 - 2026-12-31
 
 A new model starts on a page with four short steps: space, physics, material and study. Bodies and faces are picked by a click in the picture, and one list names what a model still needs. New example: a superconducting thermometer on a silicon chip at 20 mK.

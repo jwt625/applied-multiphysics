@@ -8,9 +8,10 @@ import { readFileSync } from 'node:fs';
 import { createOpLog, parseSpecText, validateSpec } from '@amp/spec';
 import { physicsRegistry, studyReadiness } from '@amp/physics';
 import { applyTreeOp, modelAddMenu, treeOpPatch, type EditHost, type TreeOp } from '../src/lib/state/edit-ops.ts';
-import { change, lastingName, meaning, movedPieces, pieceCounts, sameAs } from '../src/lib/state/pick.ts';
+import { change, lastingName, meaning, movedPieces, namesIn, pieceCounts, sameAs } from '../src/lib/state/pick.ts';
 import { isUnfinished, openItems, plainWhy, type OpenItem } from '../src/lib/state/open-items.ts';
 import { optionProblems } from '../src/lib/state/options.ts';
+import { fitting } from '../src/lib/ui/names.ts';
 import { pictureMesh } from '../src/lib/engine/picture.ts';
 
 const reg = physicsRegistry();
@@ -157,4 +158,14 @@ test('a selection with several names of a wrong kind is repaired one name at a t
 	assert.deepEqual((one.patch[0] as { value: string[] }).value, ['dom:a', 'bnd:a.y']);
 	const more = selectPatch(d, { op: 'select', pointer: '/materials/0', add: ['bnd:a.z'] }, { reg });
 	assert.ok(!more.ok); assert.match(more.reason, /bnd:a\.z is not one of them/);
+});
+
+test('every name in the selections of a library model names a part of its drawn geometry', () => {
+	for (const id of ['chirped-finger-transducer', 'si-grating-coupler-2d', 'beam-with-blocks-bands', 'hot-arm-actuator']) {
+		const d = dataOf(id), parts = namesIn(pictureMesh(d).mesh.entities);
+		assert.equal(new Set(parts).size, parts.length);
+		const named = [...(d.materials ?? []), ...d.physics, ...d.physics.flatMap((p: D) => p.bcs ?? [])].flatMap((x: D) => (x.select ?? []) as string[]);
+		assert.ok(named.length > 1);
+		assert.deepEqual(named.filter((w) => fitting(w, parts, [w.slice(0, 3)]) !== null), [], id);
+	}
 });

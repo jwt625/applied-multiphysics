@@ -6,11 +6,12 @@
 import type { JsonPatchOp } from '@amp/spec';
 
 export type TreeOp =
-  | { op: 'add'; parent: string; type: string; id?: string; from?: string; to?: string; value?: number | string }
+  | { op: 'add'; parent: string; type: string; id?: string; from?: string; to?: string; value?: number | string; settings?: Record<string, unknown> }
   | { op: 'delete'; pointer: string }
   | { op: 'duplicate'; pointer: string; id?: string }
   | { op: 'rename'; pointer: string; id: string }
   | { op: 'move'; pointer: string; by: -1 | 1 }
+  | { op: 'rows'; pointer: string; rows: readonly unknown[] }
   | { op: 'toggle'; pointer: string }
   | { op: 'select'; pointer: string; set?: readonly string[]; add?: readonly string[]; remove?: readonly string[] };
 

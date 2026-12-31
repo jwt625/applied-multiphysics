@@ -9,6 +9,9 @@ import type { JsonPatchOp, Operation } from '@amp/spec/types';
 import { diffPatch, encodeShare } from './diff';
 import { originsAfter } from './origins';
 
+/** steps of one gesture are one operation, also after a pause in the middle; the first step of the next one opens its own */
+const GESTURE_MS = 60_000;
+
 export type EditListener = (op: Operation) => void;
 
 export class ModelState {
@@ -142,7 +145,7 @@ export class ModelState {
 		return this.#next(() => this.#applyNow(patch, reason, opts));
 	}
 	async #applyNow(patch: JsonPatchOp[], reason?: string, opts: { coalesce?: boolean } = {}): Promise<Operation | null> {
-		const go = (p: JsonPatchOp[]) => this.#log.apply(p, { actor: 'user', ...(reason ? { reason } : {}) }, opts.coalesce ? { coalesce: { windowMs: 1500 } } : undefined);
+		const go = (p: JsonPatchOp[]) => this.#log.apply(p, { actor: 'user', ...(reason ? { reason } : {}) }, opts.coalesce ? { coalesce: { windowMs: GESTURE_MS } } : undefined);
 		const also = originsAfter(this.data, patch);
 		if (!opts.coalesce) { this.#also = null; return this.done(await go([...patch, ...also])); }
 		// a later step of a drag takes the place of the first one, so it carries what went with that one; when the first one

@@ -19,8 +19,8 @@ export type Widget =
 	| { kind: 'some'; options: string[] }
 	/** a list of entries made of plain values only, such as planes or crystal axes: each entry has its own fields */
 	| { kind: 'rows'; max?: number }
-	/** `items`: a list of quantities, or of points (`point`), in this unit */
-	| { kind: 'snippet'; items?: { dim: string; point: boolean } };
+	/** `items`: a list of quantities, or of points (`point`), in this unit; `n`: components of a point that are not those of the space */
+	| { kind: 'snippet'; items?: { dim: string; point: boolean; n?: number } };
 
 export interface Field {
 	key: string;
@@ -126,7 +126,7 @@ export class SchemaWalker {
 			if (it.type === 'string') return { kind: 'idlist' };
 			const props = isObj(it.properties) && !Object.hasOwn(it.properties, 'id') ? Object.values(it.properties as Record<string, JS>) : [];
 			if (props.length && props.every((p) => ['vector', 'quantity', 'enum', 'string', 'number', 'boolean'].includes(this.widget(p).kind))) return { kind: 'rows', ...(typeof s.maxItems === 'number' ? { max: s.maxItems } : {}) };
-			if (typeof q === 'string' || typeof v === 'string') return { kind: 'snippet', items: { dim: (q ?? v) as string, point: typeof v === 'string' } };
+			if (typeof q === 'string' || typeof v === 'string') return { kind: 'snippet', items: { dim: (q ?? v) as string, point: typeof v === 'string', ...(typeof it['x-amp-length'] === 'number' ? { n: it['x-amp-length'] } : {}) } };
 		}
 		if (s.type === 'object' && isObj(s.properties)) return { kind: 'object' };
 		return { kind: 'snippet' };

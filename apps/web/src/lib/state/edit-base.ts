@@ -37,13 +37,15 @@ export interface ModelMenuEntry {
 }
 
 export type TreeOp =
-	/** from, to: ids of the two physics of a coupling; value: of a parameter */
-	| { op: 'add'; parent: string; type: string; id?: string; from?: string; to?: string; value?: number | string }
+	/** from, to: ids of the two physics of a coupling; value: of a parameter; settings: of a shape that is complete already, as a drawn one is */
+	| { op: 'add'; parent: string; type: string; id?: string; from?: string; to?: string; value?: number | string; settings?: O }
 	| { op: 'delete'; pointer: string }
 	| { op: 'duplicate'; pointer: string; id?: string }
 	| { op: 'rename'; pointer: string; id: string }
 	/** one place up (-1) or down (1) in its list */
 	| { op: 'move'; pointer: string; by: -1 | 1 }
+	/** the rows of a list, such as the points of an outline or the layers of an extrusion; `from`: the old row each one comes from (null = new), else found by comparing */
+	| { op: 'rows'; pointer: string; rows: readonly unknown[]; from?: ReadonlyArray<number | null> }
 	/** switch a shape, a condition or a results node off or on (`enabled: false`) */
 	| { op: 'toggle'; pointer: string }
 	/** names of a selection: `pointer` is the list, or the entry that has one `select`; `set` replaces, else `remove` then `add` */

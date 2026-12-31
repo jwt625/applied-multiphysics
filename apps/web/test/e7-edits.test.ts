@@ -97,3 +97,17 @@ test('scripted mock model: rename and sweep in one turn, revert turn restores th
 	assert.equal((await s.revertTurn(s.turn)).reverted, 2);
 	assert.equal(log.text, text);
 });
+
+test('edit_tree: a shape with its values and the rows of its outline, one step each', async () => {
+	const { log, s } = await setup(), before = log.text;
+	const add = await s.execute('edit_tree', { op: 'add', parent: '/geometry', type: 'polygon', id: 'tri', settings: { points: [['0 mm', '0 mm'], ['1 mm', '0 mm'], ['0 mm', '1 mm']] }, reason: 'draw' });
+	assert.equal(head(add).ok, true, body(add));
+	const F = () => (log.data as Record<string, any>).geometry.features.at(-1);
+	assert.equal(F().settings.points.length, 3);
+	const at = '/geometry/features/@tri/settings/points', rows = await s.execute('edit_tree', { op: 'rows', pointer: at, rows: [['0 mm', '0 mm'], ['1 mm', '0 mm'], ['1 mm', '1 mm'], ['0 mm', '1 mm']], reason: 'one more' });
+	assert.equal(head(rows).ok, true, body(rows));
+	assert.equal(F().settings.points.length, 4);
+	assert.equal(log.ops.length, 2);
+	await log.undo({ actor: 'user' }); await log.undo({ actor: 'user' });
+	assert.equal(log.text, before);
+});

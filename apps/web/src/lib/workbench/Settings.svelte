@@ -8,7 +8,7 @@
 	// their id field is a rename (references updated, state/edit-ops.ts); Geometry, Materials, Physics and physics
 	// nodes list their add entries; study nodes and the Studies folder show the parametric sweep editor.
 	import { isUnfinished, onlyOpen } from '../state/open-items';
-	import { resolveQuantity, units } from '@amp/spec';
+	import { classifyString, resolveQuantity, units } from '@amp/spec';
 	import type { Snippet } from 'svelte';
 	import { studiesOf, type Session } from './session.svelte';
 	import { SchemaWalker, type Field } from '../schema/form';
@@ -38,17 +38,24 @@
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
 	import { ADD_PARENTS, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
+	import { namesIn } from '../state/pick';
 	import SweepEditor from './SweepEditor.svelte';
 	import { tick, untrack } from 'svelte';
 	import { fieldsOf, findField, formItems, groupsOf, groupTip, issuesIn, isSet, pathTo, startsOpen, summary, valueText, type Group, type Item } from '../schema/groups';
 	import type { SettingFolds } from './setting-folds.svelte';
 	import FoldGroup from './FoldGroup.svelte';
 	import type { Picking } from './picking.svelte';
+	import type { RowLight } from './row-light.svelte';
+	import type { RowsEdit } from '../ui/table';
 	import { loadPhysics } from '../engine/physics';
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onshow, oncompute, shown = '', picking = null, onpick, tryOptions }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, onshow, oncompute, shown = '', picking = null, onpick, tryOptions }: {
+		/** one operation on the rows of a list */
+		onrows?: (pointer: string, edit: RowsEdit, what: string) => void;
+		/** the row that is lit in the picture */
+		light?: RowLight;
 		/** fills selection fields from the picture */
 		picking?: Picking | null; onpick?: (f: Field, on: boolean) => void;
 		/** choices of a list that cannot work, with the reason */
@@ -102,8 +109,10 @@
 		}
 	}
 	/** names of the drawn bodies, sides, edges and points, for the selections */
-	const parts = $derived(s.mesh ? Object.values(s.mesh.entities).flatMap((l) => (l ?? []).flatMap((e: { id: string; parent?: string[] }) => [e.id, ...(e.parent ?? [])])) : []);
+	const parts = $derived(s.mesh ? namesIn(s.mesh.entities) : []);
 	const pick = $derived(picking && onpick && node ? { with: picking, data, label: node.label, start: onpick } : undefined);
+	const names = $derived(new Map(Object.entries((data?.params as Record<string, unknown> | undefined) ?? {}).map(([k, v]) => { const u = (v as { unit?: unknown } | null)?.unit, c = typeof v === 'string' ? classifyString(v) : null; return [k, typeof u === 'string' ? u : c?.kind === 'literal' ? c.unit : ''] as const; })));
+	const heads = $derived((data?.geometry as { axisym?: boolean } | undefined)?.axisym ? ['r', 'z'] : ['x', 'y', 'z']);
 	const issueAt = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).map((i) => i.message).join('\n');
 
 	/** what goes when a field is cleared: with the last value of an optional group the group itself */
@@ -314,8 +323,11 @@
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
 						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
 					{:else}
-						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} choices={nameChoices(data, m.reg, f.pointer)} {parts} {pick} {tryOptions} />
+						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} choices={nameChoices(data, m.reg, f.pointer)} {parts} {pick} {tryOptions} table={onrows ? { onrows, issueAt, names, light, heads, detail: rowDetail } : undefined} />
 					{/if}
+			{/snippet}
+			{#snippet rowDetail(at: string, value: unknown)}
+				{#each walker.fields(data, at, value, new Set(['id', 'thickness', 'sketch', 'nz'])) as x (x.key)}<FieldEditor f={x} onset={set} {resolve} issue={issueAt(x.pointer)} dim={space} />{/each}
 			{/snippet}
 			{#if (['meshsize', 'refine'].includes(node.kind) || modelNode) && onaction}
 				<div class="acts">
