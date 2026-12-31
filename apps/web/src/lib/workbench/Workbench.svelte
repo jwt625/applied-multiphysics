@@ -15,23 +15,30 @@
 	// step is bound here so the Modes table selects a mode; after a solve of another study the plot group of that study
 	// is shown (state/study-results.ts).
 	import { onMount, tick, untrack, type ComponentProps } from 'svelte';
-	import { parseEntityId, specJsonSchema, validateSpec } from '@amp/spec';
+	import { parseEntityId, validateSpec } from '@amp/spec';
 	import { parseMeet } from '@amp/spec/view-elements';
 	import { SIM_IDS, loadSimText } from '../sims';
 	import { decodeView, viewCodeOf } from '../gfx/view-link';
 	import { loadPhysics, type PhysicsExports } from '../engine/physics';
 	import { appRegistry } from '../engine/registry';
 	import { Session, studiesOf } from './session.svelte';
-	import { SchemaWalker } from '../schema/form';
+	import type { SchemaWalker, Field } from '../schema/form';
+	import { walkerOf } from '../schema/walker';
 	import { buildTree, findNode } from '../state/tree';
 	import { appLog } from '../state/log.svelte';
 	import { fmtMs } from '../gfx/ticks';
 	import { withViewCode } from '../gfx/view-link';
 	import Tree from './Tree.svelte';
 	import Settings from './Settings.svelte';
+	import { OpenList } from './open-list.svelte';
+	import OpenTool from './OpenTool.svelte';
+	import { optionProblems } from '../state/options';
+	import type { OpenItem } from '../state/open-items';
 	import { SettingFolds } from './setting-folds.svelte';
 	import YamlTab from './YamlTab.svelte';
 	import Bottom, { type BottomTab } from './Bottom.svelte';
+	import PickBar from '../gfx/PickBar.svelte';
+	import { Picking } from './picking.svelte';
 	import Graphics, { type Mode } from '../gfx/Graphics.svelte';
 	import { HOOKS } from '../shell/hooks';
 	import Headlines from '../ui/Headlines.svelte';
@@ -241,7 +248,7 @@
 				const sess = o ? o.session : await Session.open(simId, text0, reg), text = sess.model.text;
 				sess.sweepEnabled = true;
 				if (!alive) { stopOwn(); return sess.dispose(); }
-				walker = new SchemaWalker(specJsonSchema(reg) as Record<string, unknown>);
+				walker = walkerOf(reg);
 				appLog.info(`opened ${simId || 'your model'} (${text.length} B) with ${source} in ${fmtMs(performance.now() - t0)}`);
 				if (!mine) {
 					const again = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
@@ -273,7 +280,7 @@
 		};
 		window.addEventListener('keydown', key);
 			if (HOOKS) (window as unknown as { __ampWorkbench?: unknown }).__ampWorkbench = {
-				get session() { return s; }, setTab: (t: BottomTab) => (bottomTab = t), setMode: (m: Mode) => { mode = m; look('result'); }, look, get front() { return front.view; }, get mode() { return mode; }, get sizes() { return { ...panes.size }; }, get eff() { return { ...eff }; }, get probes() { return probes.rows; }, nav: navHost,
+				get session() { return s; }, setTab: (t: BottomTab) => (bottomTab = t), setMode: (m: Mode) => { mode = m; look('result'); }, look, get front() { return front.view; }, get mode() { return mode; }, get sizes() { return { ...panes.size }; }, get eff() { return { ...eff }; }, get probes() { return probes.rows; }, nav: navHost, picking, missing,
 				// DevLog-027 gates: plot state, timings, the browser half of gate 7 (R1 fixture hash in a module worker)
 				get plots() { return { plot2d, plot1d, pane, shown: activePtr, node: node?.pointer ?? '', split, editLine, dragMs, plotMs, plotSeq }; }, showPlot, setSplit: (v: boolean) => (split = v), select: (p: string) => treeSelect(p),
 				// a table of the model on the shown solution (scripts/banner-media.ts)
@@ -286,7 +293,12 @@
 	/** steps of each study in solve order, once the engine is loaded */
 	let solveSteps = $state.raw<PhysicsExports['solveSteps']>(undefined);
 	const stepsOf = (study: string) => { try { return solveSteps?.(s!.model.data as never, study) ?? []; } catch { return []; } };
-	const tree = $derived(s ? buildTree(s.model.data, s.issues, solveSteps && stepsOf) : []);
+	/** what the chosen study still needs: the number beside Compute, Messages and the tree */
+	const missing = new OpenList();
+	missing.follow(() => s);
+	const tryOptions = (f: Field, options: readonly string[]) => (s ? optionProblems(s.model.data, s.model.reg, f.pointer, f.value, options, s.runStudy, missing.ready) : new Map<string, string>());
+	const treeIssues = $derived(s ? [...s.issues, ...missing.forTree.filter((i) => !s!.issues.some((x) => x.pointer === i.pointer || x.pointer.startsWith(`${i.pointer}/`)))] : []);
+	const tree = $derived(s ? buildTree(s.model.data, treeIssues, solveSteps && stepsOf) : []);
 	/** studies of the model (study picker, DevLog-040) and the one Compute solves */
 	const studies = $derived(s ? studiesOf(s.model.data) : []);
 	const runStudyId = $derived(s?.runStudy ?? null);
@@ -432,6 +444,7 @@
 		if (study !== undefined) s.study = study;
 		if (phone()) agentOpen = false;
 		s.requestCompute();
+		if (missing.stops.length) missing.open = true;
 	}
 	function treeSelect(p: string) {
 		nodePick();
@@ -442,6 +455,7 @@
 		// the study chosen in the tree is the one Compute solves, as in the list of the bar
 		if (s && n?.kind === 'study') s.study = n.label;
 		else if (s && n?.study) s.study = n.study;
+		if (n && !phone()) void pickFor(p);
 		const v = viewFor(n, s?.model.data ?? null, s?.mesh ?? null);
 		if (v.mode) { mode = v.mode; look('result'); }
 		treeHi = v.ids;
@@ -502,13 +516,45 @@
 		if (bad) appLog.warn(text); else appLog.info(text);
 	}
 	const editHost = (): EditHost => s!.model;
+	// ---- a selection field filled in the picture (picking.svelte.ts)
+	const picking = new Picking(() => s, (op, what, at) => modelOp(op, what, at), (entry) => { selected = entry; });
+	// an edit from elsewhere, such as Undo, can move or take away the entry that is filled
+	$effect(() => { void s?.model.data; if (picking.on) untrack(() => picking.sync()); });
+	/** clicks in the picture fill this field */
+	function pickStart(pointer: string, kinds: readonly string[], fresh = false) {
+		if (!s?.mesh || s.picture?.sketch) return;
+		const label = findNode(tree, pointer.slice(0, pointer.lastIndexOf('/')))?.label ?? node?.label ?? '';
+		if (mode === 'results') mode = 'geometry';
+		look('result');
+		if (!show2d) pane = '2d';
+		treeHi = []; highlight = [];
+		picking.start({ pointer, kinds, label, fresh });
+		if (phone()) { mobilePane = 'graphics'; runPane = false; }
+	}
+	function onpick(f: Field, on: boolean) { if (!on) picking.stop(); else if (f.widget.kind === 'selection') pickStart(f.pointer, f.widget.kinds); }
+	function pickDone() { picking.stop(); if (phone()) mobilePane = 'settings'; }
+	/** the required selection of an entry: at once after it was added (`fresh`: copied, so the first click replaces it), or while it is empty */
+	async function pickFor(at: string, fresh = false, always = false) {
+		await tick();
+		const v = s && walker ? (nodeValue(at) as Record<string, unknown> | undefined) : undefined;
+		if (!v || !walker || node?.pointer !== at) return;
+		const f = walker.fields(s!.model.data, at, v).find((x) => x.widget.kind === 'selection' && x.required);
+		if (f?.widget.kind === 'selection' && (fresh || always || !(f.value as unknown[] | undefined)?.length)) pickStart(f.pointer, f.widget.kinds, fresh && !!(f.value as unknown[] | undefined)?.length);
+	}
+	const nodeValue = (p: string): unknown => p.split('/').slice(1).reduce<unknown>((x, k) => (x as Record<string, unknown> | null | undefined)?.[k.replace(/~1/g, '/').replace(/~0/g, '~')], s?.model.data);
+	$effect(() => {
+		const at = picking.at;
+		if (at && (mode === 'results' || front.view !== 'result' || !s?.mesh || !node || !`${at.pointer}/`.startsWith(`${node.pointer}/`))) untrack(() => picking.stop());
+	});
 	/** one model tree op (also the host hook for agent tools: state/edit-ops.ts applyTreeOp with the agent's log) */
-	async function modelOp(op: TreeOp, what: string): Promise<boolean> {
+	async function modelOp(op: TreeOp, what: string, at?: (data: unknown) => string | null): Promise<boolean> {
 		if (!s) return false;
-		const r = await applyTreeOp(editHost(), op, { reg: s.model.reg, validate: (d) => validateSpec(d, s!.model.reg).issues });
+		const r = await applyTreeOp(editHost(), op, { reg: s.model.reg, validate: (d) => validateSpec(d, s!.model.reg).issues, ...(at ? { at } : {}) });
 		if (!r.ok) { say(`${what}: ${r.reason}`, true); return false; }
+		if (op.op === 'select') return true;
 		say(`${what}: done${r.note ? `; ${r.note}` : ''}`, false);
 		if (op.op === 'delete') selectNear(r.pointer); else treeSelect(r.pointer);
+		if (op.op === 'add' || op.op === 'duplicate') await pickFor(r.pointer, op.op === 'duplicate');
 		return true;
 	}
 	function selectNear(pointer: string) {
@@ -607,14 +653,23 @@
 		treeView?.reveal(at);
 		void tick().then(() => { if (node?.pointer === at) folds.target = { node: at, key, mark: true }; });
 	}
-	function jump(pointer: string) {
+	/** from a line of what is missing to the place that settles it: marked and in focus, an empty selection ready for clicks */
+	function lead(i: OpenItem) {
+		mode = mode === 'results' ? 'geometry' : mode;
+		if (i.key) { toSetting(i.pointer, i.key); return; }
+		if (panes.shut.settings) panes.toggle('settings', false);
+		if (phone()) agentOpen = false;
+		jump(i.pointer, true);
+		if (node) { treeView?.reveal(node.pointer); if (!phone()) void pickFor(node.pointer, false, i.pointer.endsWith('/select')); }
+	}
+	function jump(pointer: string, mark = false) {
 		let p = pointer;
 		while (p && !findNode(tree, p)) p = p.slice(0, p.lastIndexOf('/'));
 		nodePick();
 		selected = p || '';
 		settingsTab = 'form';
 		mobilePane = 'settings';
-		folds.target = pointer === p ? null : { node: p, pointer };
+		folds.target = pointer === p && !mark ? null : { node: p, pointer, ...(mark ? { mark: true } : {}) };
 	}
 	/** counted steps of the run and the time left (on a second line where the bar is full) */
 	const tally = $derived(s?.status === 'solving' ? appLog.brief : null);
@@ -646,6 +701,7 @@
 			<div class="seg icons" role="group" aria-label="Run">
 				<Tool icon="mesh" name="Mesh" tip="build it again" no={!s ? 'model is loading' : s.status === 'solving' ? 'a run is under way' : ''} onclick={() => s?.buildMesh()} />
 				<Tool icon="run" name="Compute" word="Compute" kind="go" tip={`${runStudyId ? `study ${runStudyId}` : 'mesh and solve'}${solveTime ? `\n${solveTime}` : ''}`} no={!s ? 'model is loading' : s.status === 'solving' ? 'a run is under way' : ''} onclick={() => compute()} />
+					<OpenTool list={missing} study={studies.length > 1 ? (runStudyId ?? '') : ''} onlead={lead} onadd={(i) => { if (i.add) void modelOp(i.add.op, i.add.name.toLowerCase()); }} />
 				<Tool icon="cancel" name="Cancel" kind="stop" no={!s || (s.status !== 'solving' && s.status !== 'meshing') ? 'nothing runs' : ''} onclick={() => s?.cancel()} />
 			</div>
 			{#if records !== undefined}<button class="skip" onclick={goMeasured}>Go to the measured results</button>{/if}
@@ -684,7 +740,7 @@
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}
-							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
+							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} {picking} {onpick} {tryOptions} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
 					{/if}
 				</div>
 				{#if treeMsg?.bad}<div class="tmsg crit here" class:alone={shut.tree} role="alert">{treeMsg.text}</div>{/if}
@@ -701,8 +757,9 @@
 								<div class="gv">
 								<Graphics {s} bind:mode={() => mode, (m) => { mode = m; look('result'); }} bind:step={gstep} {stepPick} bind:stepDrawn stepKeys={front.view === 'result' && show2d} onstep={(k, saved) => { modeAsk = saved && k !== null ? { step: k, seq: s!.solvedSeq } : null; }} onsetting={toSetting} {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
 									plot={g2id} onplot={(id) => { if (id && show1dOf(id)) return; if (!id && stepPick !== null) gstep = stepPick; modeAsk = null; plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } else treeToPlot(true); }}
-									{editLine} tools onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} onshortcut={(r) => { if (r.group) show(r.group, 'plot2d'); editId = null; selected = r.pointer; settingsTab = 'form'; }} ondragms={(ms) => (dragMs = ms)} />
-								{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => { pane = '1d'; treeToPlot(true); }}>1D: {g1}</button>{/if}
+									{editLine} tools {picking} onmissing={missing.items?.length ? () => (missing.open = true) : undefined} onshape={() => toSetting('/geometry', '+')} onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} onshortcut={(r) => { if (r.group) show(r.group, 'plot2d'); editId = null; selected = r.pointer; settingsTab = 'form'; }} ondragms={(ms) => (dragMs = ms)} />
+								{#if picking.on}<PickBar {picking} ondone={pickDone} />{/if}
+				{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => { pane = '1d'; treeToPlot(true); }}>1D: {g1}</button>{/if}
 								</div>
 								{#if hv}<Headlines s={hv} />{/if}
 							</div>
@@ -733,7 +790,7 @@
 		</div>
 		{#if shut.bottom}<div class="edge"></div>{:else}<PaneSplitter dir="row" label="Resize bottom panel" sign={-1} size={eff.bottom} min={MIN.bottom} max={maxOf('bottom')} onsize={(px) => panes.set('bottom', px, maxOf('bottom'))} onreset={() => panes.reset('bottom')} onend={panes.save} />{/if}
 		<section class="bottom" class:mshow={mobilePane === 'bottom'}>
-			{#if s}<Bottom {s} bind:tab={bottomTab} shut={shut.bottom} ontoggle={(v) => panes.toggle('bottom', v)} onjump={jump} {probes} step={stepPick ?? stepDrawn ?? gstep} onrow={(t) => { modeAsk = { target: t }; look('result'); }} onstep={(k) => { gstep = k; modeAsk = { step: k, seq: s!.solvedSeq }; mode = 'results'; pane = '2d'; look('result'); }} measured={records} />{/if}
+			{#if s}<Bottom {s} bind:tab={bottomTab} shut={shut.bottom} ontoggle={(v) => panes.toggle('bottom', v)} onjump={(p) => jump(p, true)} open={missing} onlead={lead} {probes} step={stepPick ?? stepDrawn ?? gstep} onrow={(t) => { modeAsk = { target: t }; look('result'); }} onstep={(k) => { gstep = k; modeAsk = { step: k, seq: s!.solvedSeq }; mode = 'results'; pane = '2d'; look('result'); }} measured={records} />{/if}
 		</section>
 	</div>
 {/if}

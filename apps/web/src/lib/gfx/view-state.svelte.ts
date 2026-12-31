@@ -7,6 +7,7 @@ import { token } from '../ui/palette';
 import { untrack } from 'svelte';
 import type { FieldData, Mesh } from '@amp/spec/types';
 import type { View } from '@amp/spec';
+import { viewLevel } from '@amp/spec/view-elements';
 import { turnZ } from '@amp/post/array';
 import type { Session } from '../workbench/session.svelte';
 import { entities2d, type GeometryLines, type Level } from '../post/entities';
@@ -35,6 +36,21 @@ export interface ViewHost {
 	copies(): readonly Copy3[] | null;
 	/** entities highlighted from the model tree */
 	tree(): readonly string[];
+	/** a selection field that is filled by clicks (workbench/picking.svelte.ts) */
+	pick?(): PickSink | null;
+}
+/** Takes the clicks while a selection field is filled. */
+export interface PickSink {
+	readonly on: boolean;
+	/** another one with every start, end and level: a click made before is dropped */
+	readonly turn: number;
+	/** level of the entities under the cursor */
+	readonly level: Level;
+	/** what the field holds, and what a name in the form points at, as ids of the picture */
+	readonly shown: readonly string[];
+	readonly lit: readonly string[];
+	tap(ids: string[], e: { x: number; y: number; touch?: boolean }): void;
+	take(ids: string[]): void;
 }
 
 export interface Copy3 { off: readonly [number, number, number]; /** turn about z of a copy of a sector: cosine, sine */ rot?: [number, number]; a: number; b: number }
@@ -61,15 +77,24 @@ export class ViewState {
 		// entities: when a view, the list or a selection needs them; built once per mesh
 		$effect(() => {
 			const m = h.s.mesh;
-			if (!m || !(this.view || h.tools())) return;
+			if (!m || !(this.view || h.tools() || this.pick)) return;
 			if (untrack(() => this.got?.mesh) === m) return;
 			untrack(() => { this.selected = []; this.hover = null; });
 			if (m.dim === 2) { const r = entities2d(m); this.got = { mesh: m, lines: null, ents: { dim: 2, dom: m.entities.domains, bnd: m.entities.boundaries, edg: [], pnt: r.points, bodiesOf: r.bodies } }; return; }
 			void h.s.post.call<'entities'>({ type: 'entities' }).then((r) => { if (h.s.mesh === m) this.got = { mesh: m, lines: r, ents: { dim: 3, dom: m.entities.domains, bnd: m.entities.boundaries, edg: r.edges, pnt: r.points, bodiesOf: r.bodies } }; }).catch(() => {});
 		});
-		for (const [k, ids] of [['mark', () => this.marked], ['select', () => this.selected], ['hover', () => (this.hover ? [this.hover] : [])]] as const) $effect(() => this.fetch(k, ids()));
+		$effect(() => { if (this.ents) untrack(() => { this.pump(); const f = this.late2; this.late2 = null; f?.(); }); });
+		// what was selected before is not what the keys for hide and show only mean while a field is filled
+		$effect(() => { if (this.pick) untrack(() => { if (this.selected.length) this.selected = []; }); });
+		for (const [k, ids] of [['mark', () => this.marked], ['select', () => this.chosen], ['hover', () => this.lit]] as const) $effect(() => this.fetch(k, ids()));
 	}
 
+	/** the field that takes the clicks now */
+	private readonly sink = $derived.by((): PickSink | null => this.h.pick?.() ?? null);
+	readonly pick = $derived.by((): PickSink | null => (this.sink?.on ? this.sink : null));
+	/** what stands out as selected, and as pointed at */
+	readonly chosen = $derived.by((): readonly string[] => (this.pick ? this.pick.shown : this.selected));
+	readonly lit = $derived.by((): readonly string[] => (this.hover ? [this.hover] : (this.sink?.lit ?? [])));
 	readonly ents = $derived.by((): Entities | null => (this.got && this.got.mesh === this.h.s.mesh ? this.got.ents : null));
 	readonly lines = $derived.by((): GeometryLines | null => (this.got && this.got.mesh === this.h.s.mesh ? this.got.lines : null));
 	readonly picture = $derived.by((): Picture | null => { const m = this.h.mode(), p = this.h.plot(); return m !== 'results' ? { kind: m } : p ? { kind: 'plot', id: p } : null; });
@@ -79,7 +104,7 @@ export class ViewState {
 	readonly shown = $derived.by((): Shown | null => (this.ents ? resolve(this.ents, this.view) : null));
 	readonly levels = $derived.by((): Level[] => (this.ents?.dim === 2 ? ['dom', 'bnd', 'pnt'] : ['dom', 'bnd', 'edg', 'pnt']));
 	/** the level clicks act on now */
-	readonly active = $derived.by((): Level | null => (this.h.tools() && this.h.plain() && this.h.still() && this.level !== 'off' && this.levels.includes(this.level) ? this.level : null));
+	readonly active = $derived.by((): Level | null => (this.pick ? (this.h.plain() && this.h.still() && this.levels.includes(this.pick.level) ? this.pick.level : null) : this.h.tools() && this.h.plain() && this.h.still() && this.level !== 'off' && this.levels.includes(this.level) ? this.level : null));
 	private readonly marked = $derived.by((): string[] => [...(this.view?.highlight ?? []), ...(this.h.s.mesh?.dim === 3 ? this.h.tree().filter((x) => x.startsWith('bnd:')) : [])]);
 
 	/** what the worker needs to draw this view; null: everything, as without a view; undefined: entities not read yet */
@@ -159,22 +184,22 @@ export class ViewState {
 	});
 	private readonly still = $derived.by(() => { const o = this.view?.undeformed && this.h.disp() && this.h.deform() ? this.pieces(() => true) : null; return o && { pos: o.pos }; });
 	private readonly markLines = $derived.by(() => this.edgesOf(this.marked));
-	private readonly selLines = $derived.by(() => this.edgesOf(this.selected));
-	private readonly hovLines = $derived.by(() => (this.hover ? this.edgesOf([this.hover]) : null));
+	private readonly selLines = $derived.by(() => this.edgesOf(this.chosen));
+	private readonly hovLines = $derived.by(() => (this.lit.length ? this.edgesOf(this.lit) : null));
 	private readonly fMark = $derived.by(() => this.solid(this.soups.mark));
 	private readonly fSel = $derived.by(() => this.solid(this.soups.select));
 	private readonly fHov = $derived.by(() => this.solid(this.soups.hover));
 	private readonly fFaint = $derived.by(() => (this.view?.rest === 'faint' ? this.solid(this.faint) : null));
 	readonly layers = $derived.by((): Layers3D | null => {
 		if (!this.h.plain() || !this.ents) return null;
-		return { faint: this.fFaint, mark: this.fMark, markColor: this.view?.highlightColor ?? markColor(), select: this.fSel, hover: this.selected.includes(this.hover ?? '') ? null : this.fHov, outline: this.outline, rest: this.still, markLines: this.markLines, selectLines: this.selLines, hoverLines: this.hovLines };
+		return { faint: this.fFaint, mark: this.fMark, markColor: this.view?.highlightColor ?? markColor(), select: this.fSel, hover: !this.pick && this.selected.includes(this.hover ?? '') ? null : this.fHov, outline: this.outline, rest: this.still, markLines: this.markLines, selectLines: this.selLines, hoverLines: this.hovLines };
 	});
 	/** highlighted, selected and hovered points */
 	readonly dots = $derived.by(() => {
 		const E = this.ents;
 		if (!E || !E.pnt.length) return [];
 		const node = (ids: readonly string[], color: string) => find(E, ids).pnt.map((i) => ({ node: E.pnt[i]!.node, color, tip: E.pnt[i]!.label }));
-		return [...node(this.marked, this.view?.highlightColor ?? markColor()), ...(this.active === 'pnt' ? E.pnt.flatMap((p, i) => (this.shown!.pnt[i] ? [{ node: p.node, color: token('--outline'), tip: p.label }] : [])) : []), ...node(this.selected, pickColor()), ...(this.hover ? node([this.hover], hoverColor()) : [])];
+		return [...node(this.marked, this.view?.highlightColor ?? markColor()), ...(this.active === 'pnt' ? E.pnt.flatMap((p, i) => (this.shown!.pnt[i] ? [{ node: p.node, color: token('--outline'), tip: p.label }] : [])) : []), ...node(this.chosen, pickColor()), ...node(this.lit, hoverColor())];
 	});
 	readonly dots3 = $derived.by(() => {
 		if (!this.h.plain() || !this.h.still() || this.h.s.mesh?.dim !== 3) return [];
@@ -197,10 +222,11 @@ export class ViewState {
 	boundaries(ids: readonly string[]): Set<number> { const E = this.ents; if (!E) return new Set(); const f = find(E, ids); return new Set([...f.bnd, ...f.dom.flatMap((d) => E.bodiesOf.flatMap((b, i) => (b.includes(d) ? [i] : [])))]); }
 	readonly dots2 = $derived.by(() => { const N = this.h.s.mesh?.nodes; return this.h.s.mesh?.dim === 2 && N ? this.dots.map((d) => ({ x: N[2 * d.node]!, y: N[2 * d.node + 1]!, color: d.color, tip: d.tip })) : []; });
 	/** cursor over a 2D picture: point in m, m per px */
-	pointer2 = (e: { kind: 'move' | 'click' | 'out'; x: number; y: number; px: number; shift: boolean; touch: boolean }): void => {
+	pointer2 = (e: { kind: 'move' | 'click' | 'out'; x: number; y: number; px: number; shift: boolean; touch: boolean }, turn = this.turn): void => {
 		const E = this.ents, m = this.h.s.mesh, l = this.active, s = this.shown;
+		if (e.kind === 'click' && m?.dim === 2 && !E) { this.late2 = () => this.pointer2(e, turn); return; }
 		if (e.kind === 'out' || !E || !m || !l || !s || m.dim !== 2) { this.hover = null; return; }
-		const done = (ids: string[]) => { if (e.kind === 'move') this.hover = ids[0] ?? null; else this.click(ids, { x: e.x / e.px, y: e.y / e.px, shift: e.shift }, l); };
+		const done = (ids: string[]) => { if (e.kind === 'move') this.hover = ids[0] ?? null; else if (turn === this.turn) this.click(ids, { x: e.x / e.px, y: e.y / e.px, shift: e.shift, touch: e.touch }, l); };
 		if (l === 'dom') { this.h.s.post.probe(e.x, e.y, (h) => done(h.hit && s.dom[h.hit.domain] ? [E.dom[h.hit.domain]!.id] : [])); return; }
 		const N = m.nodes, tol = (e.touch ? 16 : 8) * e.px;
 		if (l === 'pnt') { done(E.pnt.map((p, i) => ({ i, d: Math.hypot(N[2 * p.node]! - e.x, N[2 * p.node + 1]! - e.y) })).filter((p) => p.d < tol && s.pnt[p.i]).sort((a, b) => a.d - b.d).map((p) => E.pnt[p.i]!.id)); return; }
@@ -210,20 +236,32 @@ export class ViewState {
 	};
 
 	/** words for the footer: the entity under the cursor, else the selection */
-	readonly over = $derived.by((): string => { const id = this.hover ?? (this.selected.length === 1 ? this.selected[0]! : null); return id ? this.name(id) : this.selected.length ? `${this.selected.length} selected` : ''; });
+	readonly over = $derived.by((): string => { const id = this.hover ?? (this.pick ? null : this.selected.length === 1 ? this.selected[0]! : null); return id ? this.name(id) : this.selected.length && !this.pick ? `${this.selected.length} selected` : ''; });
 	name(id: string): string { return this.ents ? nameOf(this.ents, id) : id; }
 
 	// ---- cursor
 	private last: { ids: string[]; id: string; x: number; y: number; level: Level } | null = null;
 	private busy = false;
 	private next: Pointer3D | null = null;
+	/** clicks wait for the one before, and for the entities of a new mesh: none is lost */
+	private clicks: Array<{ e: Pointer3D; turn: number }> = [];
+	private get turn(): number { return untrack(() => this.sink?.turn ?? 0); }
+	private late2: (() => void) | null = null;
 	private sent: { u: FieldData | null; a: number; b: number } | null = null;
 	pointer = (e: Pointer3D): void => {
 		if (e.kind === 'out') { this.next = null; this.hover = null; return; }
-		if (this.busy) { if (e.kind === 'click' || this.next?.kind !== 'click') this.next = e; return; }
-		this.busy = true;
-		void this.point(e).catch(() => {}).finally(() => { this.busy = false; const n = this.next; this.next = null; if (n) this.pointer(n); });
+		if (e.kind === 'click') { this.clicks.push({ e, turn: this.turn }); this.next = null; } else this.next = e;
+		this.pump();
 	};
+	private pump() {
+		if (this.busy || (this.clicks.length && this.h.s.mesh && !this.ents)) return;
+		while (this.clicks.length && this.clicks[0]!.turn !== this.turn) this.clicks.shift();
+		const c = this.clicks.shift(), e = c?.e ?? this.next;
+		if (!e) return;
+		if (e.kind !== 'click') this.next = null;
+		this.busy = true;
+		void this.point(e, c?.turn ?? 0).catch(() => {}).finally(() => { this.busy = false; this.pump(); });
+	}
 	/** half size of the drawn cell with its displacement */
 	private readonly reach = $derived.by(() => { const m = this.h.s.mesh!, h = [0, 0, 0], U = this.h.disp()?.data, W = this.h.dispIm()?.data; let u = 0; for (let i = 0; i < m.nodes.length; i++) { h[i % 3] = Math.max(h[i % 3]!, Math.abs(m.nodes[i]! - this.c0[i % 3]!)); if (U) u = Math.max(u, Math.hypot(U[i]!, W?.[i] ?? 0)); } return { h, u }; });
 	/** copies the ray may meet, nearest first */
@@ -233,7 +271,7 @@ export class ViewState {
 		const { h, u } = this.reach, pad = this.h.deform() * u;
 		return C.map((c) => { let lo = -Infinity, hi = Infinity; const O = turnZ(e.o.map((x, k) => x - c.off[k]!), c.rot, true), D = turnZ(e.d, c.rot, true); for (let k = 0; k < 3; k++) { const o = O[k]!, w = h[k]! + pad, a = (-w - o) / D[k]!, b = (w - o) / D[k]!; if (D[k] === 0) { if (Math.abs(o) > w) hi = -Infinity; continue; } lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b)); } return { c, lo, hi }; }).filter((x) => x.hi >= x.lo).sort((x, y) => x.lo - y.lo).slice(0, 8).map((x) => x.c);
 	}
-	private async point(e: Pointer3D) {
+	private async point(e: Pointer3D, turn: number) {
 		const l = this.active, E = this.ents, U = this.h.disp(), W = this.h.dispIm()?.data, clip = this.h.clip();
 		if (!l || !E || !this.shown) return;
 		let cands: string[] = [];
@@ -245,7 +283,7 @@ export class ViewState {
 			if (cands.length) break;
 		}
 		if (e.kind === 'move') { this.hover = cands[0] ?? null; return; }
-		this.click(cands, e, l);
+		if (turn === this.turn) this.click(cands, e, l);
 	}
 	private onScreen(e: Pointer3D, l: 'edg' | 'pnt', front: number, c: Copy3): string[] {
 		const E = this.ents!, L = this.lines, s = this.shown!, tol = e.touch ? 16 : 7;
@@ -255,7 +293,8 @@ export class ViewState {
 		return L ? nearLines(e.project(this.placed(L.seg, c)), L.of, e.x, e.y, tol, f).filter((i) => s.edg[i]).map((i) => E.edg[i]!.id) : [];
 	}
 	/** a click: the first candidate; again at the same place: the next one behind; with Shift added or taken away */
-	click(ids: string[], e: { x: number; y: number; shift: boolean }, l: Level) {
+	click(ids: string[], e: { x: number; y: number; shift: boolean; touch?: boolean }, l: Level) {
+		if (this.pick) { this.pick.tap(ids, e); return; }
 		const p = this.last, same = !!p && p.level === l && Math.hypot(e.x - p.x, e.y - p.y) < 4 && p.ids.join() === ids.join(), id = nextOf(ids, p?.id ?? null, same);
 		this.last = id ? { ids, id, x: e.x, y: e.y, level: l } : null;
 		if (!id) { if (!e.shift) this.select([]); return; }
@@ -264,14 +303,14 @@ export class ViewState {
 		this.select(L.includes(id) ? L.filter((x) => x !== id) : [...L, id]);
 	}
 	onselect: ((ids: string[]) => void) | null = null;
-	select(ids: string[]) { this.selected = ids; if (ids.length) this.onselect?.(ids); }
+	select(ids: string[]) { if (this.pick) { for (const x of ids) if (this.pick.level === viewLevel(x)) this.pick.tap([x], { x: -1e6, y: -1e6 }); return; } this.selected = ids; if (ids.length) this.onselect?.(ids); }
 	box = (e: { rect: [number, number, number, number]; shift: boolean; project: (P: Float32Array) => Float32Array }): void => {
 		const E = this.ents, L = this.lines, l = this.active, s = this.shown;
 		if (!E || !L || !l || !s) return;
 		// inside the box in any copy of the cell
 		const got = new Set((this.h.copies() ?? [ALONE]).slice(0, 100).flatMap((c) => inBox(E, e.project(this.placed(L.seg, c)), L.of, e.project(this.placed(E.pnt.map((p) => p.node), c)), e.rect, l)));
 		const ids = [...got].filter((i) => s[l][i]).map((i) => E[l][i]!.id);
-		this.select(e.shift ? [...new Set([...this.selected, ...ids])] : ids);
+		if (this.pick) this.pick.take(ids); else this.select(e.shift ? [...new Set([...this.selected, ...ids])] : ids);
 		this.boxing = false;
 	};
 

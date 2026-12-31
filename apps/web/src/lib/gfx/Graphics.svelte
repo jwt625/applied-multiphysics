@@ -85,6 +85,7 @@
 	import { arrowShape, spreadNodes } from './arrows3d';
 	import type { View } from '@amp/spec';
 	import type { Level } from '../post/entities';
+	import type { Picking } from '../workbench/picking.svelte';
 	import type { SceneRequest } from '../post/scene';
 	import type { Shape } from './layers3d';
 	import { registerViewHooks, type QuickViewInfo, type QuickViewPatch } from '../state/nav.svelte';
@@ -101,6 +102,7 @@
 		fitKey = 0,
 		focus = null,
 		highlight = [],
+		picking = null, onmissing, onshape,
 		rangeDefault = 'full',
 		contoursDefault = false,
 		fieldLinesDefault = false,
@@ -154,6 +156,10 @@
 		tools?: boolean;
 		/** an entity was selected in the picture (the model tree follows) */
 		onentity?: (id: string) => void;
+		/** a selection field that clicks fill */
+		picking?: Picking | null;
+		/** opens the list of what is missing; leads to the menu of shapes */
+		onmissing?: () => void; onshape?: () => void;
 		/** time from a cut-line handle move to its op landing, ms */
 		ondragms?: (ms: number) => void;
 		/** probe table (workbench): clicks in Results add rows; null = no click probes (Play) */
@@ -249,10 +255,11 @@
 	/** the view tools: open for geometry and mesh, closed over results and on phones, until someone chooses */
 	let barUser = $state<{ still: boolean | null; results: boolean | null }>({ still: null, results: null });
 	const barOpen = $derived(tools && (mode === 'results' ? (barUser.results ?? false) : (barUser.still ?? !narrow())));
-	const onlevel = (l: Level | 'off') => { if (mode === 'results') setBar(l !== 'off'); else if (l !== 'off') setBar(true); if (vs.level !== l) vs.select([]); vs.level = l; };
+	const onlevel = (l: Level | 'off') => { if (picking?.on) { if (l !== 'off') picking.setLevel(l); return; } if (mode === 'results') setBar(l !== 'off'); else if (l !== 'off') setBar(true); if (vs.level !== l) vs.select([]); vs.level = l; };
 	const setBar = (on: boolean) => { if (mode === 'results') barUser.results = on; else barUser.still = on; };
 	const plain3 = $derived.by(() => !rev && !(m2 && cells));
-	const vs = new Entities3({ s: untrack(() => s), mode: () => mode, plot: () => (mode === 'results' ? (g2?.id ?? null) : null), tools: () => barOpen, disp: () => (wave3On && motion ? motion.re : dispField), dispIm: () => (wave3On ? (motion?.im ?? null) : null), deform: () => deform, clip: () => clip3, plain: () => plain3, still: () => !liveOn, copies: () => copies3, tree: () => highlight });
+	const vs = new Entities3({ s: untrack(() => s), mode: () => mode, plot: () => (mode === 'results' ? (g2?.id ?? null) : null), tools: () => barOpen, disp: () => (wave3On && motion ? motion.re : dispField), dispIm: () => (wave3On ? (motion?.im ?? null) : null), deform: () => deform, clip: () => clip3, plain: () => plain3, still: () => !liveOn, copies: () => copies3, tree: () => highlight, pick: () => picking });
+	$effect(() => { if (picking) picking.view = vs; });
 	vs.onselect = (ids) => { if (ids.length === 1) onentity?.(ids[0]!); };
 
 	// ---------------------------------------------------------------- plot group (DevLog-027)
@@ -354,6 +361,7 @@
 	const contours = $derived(gv ? !!gv.contour : contoursUser);
 	const wire = $derived(mode === 'mesh' || wireUser || !!gv?.wire);
 	const mesh = $derived(s.mesh);
+	const noShape = $derived(!(s.model.data as { geometry?: { features?: unknown[] } } | null)?.geometry?.features?.length);
 	const m2 = $derived(s.m2);
 	// results of an axisymmetric mode solver drawn in 3D: E_rphiz revolved with its azimuthal order m (display only)
 	// stable across remeshes during a drag (the canvas must not switch between 2D and 3D: a new WebGL context each time)
@@ -860,7 +868,7 @@
 	});
 	const bnd2 = (ids: readonly string[]) => { if (!mesh || mesh.dim !== 2) return null; const on = vs.boundaries(ids); return on.size ? facetSegments(mesh, { keep: (b) => on.has(b), copies: copies(null) ?? [{ sx: 1, sy: 1, sign: 1 }] }) : null; };
 	const hi2 = $derived(vs.view?.highlight ? bnd2([...vs.view.highlight, ...highlight]) : null);
-	const sel2 = $derived(bnd2(vs.selected)), hov2 = $derived(vs.hover ? bnd2([vs.hover]) : null);
+	const sel2 = $derived(bnd2(vs.chosen)), hov2 = $derived(vs.lit.length ? bnd2(vs.lit) : null);
 	// the spec's probe results mark their own points (e.g. T_E at E, B_center at the centre); otherwise the peak
 	let probePts = $state.raw<Array<{ x: number; y: number; label: string; tip: string; id: string; v: number }>>([]);
 	let bandOn = $state(true);
@@ -1676,6 +1684,7 @@
 			else if (tools && !rev && k === 'o') vs.only();
 			else if (tools && !rev && k === 'a') vs.all();
 			else if (tools && !rev && k === 'i') vs.invert();
+			else if (picking?.on && (k === 'escape' || (k === 'enter' && t?.tagName !== 'BUTTON'))) picking.stop();
 			else if (barOpen && k === 'escape') { vs.boxing = false; vs.select([]); }
 			else if (k === ' ' && canAnimate) { e.preventDefault(); togglePlay(); }
 		};
@@ -2189,7 +2198,7 @@
 	<div class="ents" style:width="{listPane.size.list}px"><EntityList v={vs} /></div>
 	<div class="entsp" style:right="{listPane.size.list}px"><PaneSplitter dir="col" label="Resize the entity list" sign={-1} size={listPane.size.list} min={150} max={480} onsize={(px) => listPane.set('list', px, 480)} onreset={() => listPane.reset('list')} onend={listPane.save} /></div>
 {/if}
-<div class="gfx" data-drawn={settled} bind:this={gfxEl} bind:clientWidth={paneW} bind:clientHeight={paneH} style:right={listOn ? `${listPane.size.list + 3}px` : undefined} class:stale={stale || invalid.length > 0} role="presentation" onpointerdown={firstTouch}>
+<div class="gfx" data-drawn={settled} bind:this={gfxEl} bind:clientWidth={paneW} bind:clientHeight={paneH} style:right={listOn ? `${listPane.size.list + 3}px` : undefined} class:stale={stale} role="presentation" onpointerdown={firstTouch}>
 	<!-- the stage excludes the colorbar strip: nothing is drawn under the colorbar -->
 	<div class="stage" class:bg3={alt ? alt3 : is3d} style:top={px(lay?.stage.top)} style:width={px(lay?.stage.width)} style:height={px(lay?.stage.height)} style:right={lay ? 'auto' : undefined} style:bottom={lay ? 'auto' : undefined}>
 	{#if aG}
@@ -2204,7 +2213,7 @@
 		<Canvas3D toolbar={lay?.stacked ? 0 : head} {padTop} surface={surface3 ?? shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
 			showSurface={surfOn} {deform} clip={clip3} cuts={gCuts.length ? [...gCuts, ...cuts] : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
 	{:else}
-		<div class="empty dim">{s.status === 'meshing' ? 'Meshing...' : s.status === 'error' ? 'No mesh: see Messages' : 'No mesh yet'}</div>
+		<div class="empty dim">{(mode === 'results' ? !sol || invalid.length : noShape) ? '' : s.status === 'meshing' ? 'Meshing...' : s.status === 'error' ? 'No picture: see Messages' : ''}</div>
 	{/if}
 	</div>
 	{#if longRun}<div class="prog" data-tip={[s.progress?.stage ?? 'Computing', s.progress?.msg].filter(Boolean).join(': ')}><span style="width: {Math.round(100 * (s.progress?.frac ?? 0))}%" class:ind={!s.progress?.frac}></span></div>{/if}
@@ -2232,7 +2241,7 @@
 		{#if stepMoved && onstep}<div class="moved" style:top="{topH + 9 + (animOn && animKind ? animH + 3 : 0)}px"><StepSaved {word} now={stepNow} named={stepsNamed} name={g2?.label || (g2?.id ?? '')} rename={g2 && gBase ? newName(s.model.data, g2.id, stepNow, sol?.steps, [gBase.id]) : ''} items={g2 && gBase ? itemNames(s.model.data, g2.id, stepNow, sol?.steps, [gBase.id]) : []} onback={() => onstep(null, true)} onsave={saveShownStep} /></div>{/if}
 		<GfxNotes one={gAsk.of && stepPick === null && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={`Choose another ${word.toLowerCase()} in the list of the toolbar`} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale && !rev ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} lacking={openModesOf(sol)} />
 	{/if}
-	<GfxStatus {s} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8 + (animOn ? 28 : 0)} />
+	<GfxStatus {s} {onmissing} {onshape} blank={noShape} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8 + (animOn ? 28 : 0)} />
 
 	{#if cb}
 		<Colorbar colormap={cb.cm} reverse={cmRev} min={cb.min} max={cb.max} scale={cb.scale} label={cb.label} unit={cb.unit} note={cb.note} rule={mode === 'results' ? (manualRange ? 'manual' : rule) : 'full'} scoped={mode === 'results' && !!rangeBox} levels={'levels' in cb ? ((cb.levels as number[] | undefined) ?? []) : []} />

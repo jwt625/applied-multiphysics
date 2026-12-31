@@ -276,8 +276,8 @@ studies:
 	await p.evaluate(() => (window as any).__ampWorkbench.select('/physics/0/bcs/0')); await p.waitForTimeout(300);
 	const sel = box('/physics/0/bcs/0/select').locator('input').first(); await sel.fill('wall'); await sel.press('Enter'); await p.waitForTimeout(500);
 	const near = (await box('/physics/0/bcs/0/select').innerText()).replace(/\n+/g, ' '); await shot(p, 'names');
-	say(/bnd:wall\.left/.test(near) && /bnd:wall\.top/.test(near), '"wall" in a selection: the names that fit are offered', near);
-	await box('/physics/0/bcs/0/select').getByRole('button', { name: 'bnd:wall.left', exact: true }).click(); await p.waitForTimeout(300);
+	say(/wall\.left/.test(near) && /wall\.top/.test(near), '"wall" in a selection: the names that fit are offered', near);
+	await box('/physics/0/bcs/0/select').getByRole('button', { name: 'wall.left', exact: true }).click(); await p.waitForTimeout(300);
 	say(/select: \["?bnd:wall\.left"?\]/.test(await text(p)), 'one click takes a name');
 	await p.evaluate(() => (window as any).__ampWorkbench.select('/geometry/features/0')); await p.waitForTimeout(300);
 	const size = box('/geometry/features/0/settings/size').locator('input'); await size.nth(0).fill('0'); await size.nth(0).press('Enter'); await p.waitForTimeout(300);

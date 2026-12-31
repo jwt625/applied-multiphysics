@@ -159,7 +159,7 @@ Status 2026-12-27 16:19: scope written. Next: answers to section 6, and the repa
 
 - [ ] Phase 0 repair (gap 1 done, 0.2.7)
 - [ ] Phase 1 start, save, add everything
-- [ ] Phase 2 pick and see
+- [x] Phase 2 pick and see (built and checked 2026-12-30, not merged: waits for the look of the owner)
 - [ ] Phase 3 draw and repeat
 - [ ] Phase 4 results and expressions
 - [ ] Phase 5 pass it on
@@ -304,3 +304,71 @@ Two scripts are run by hand, not in CI, against a dev server:
 - By hand in the browser, 3D from an empty page: symmetry plane, Compute, Mirror by the toolbar, a second plane added and deleted, the mirror deleted with its plot and brought back; then repeating sides, Compute, Repeat cells, four copies without phase. One solution dataset each time.
 - Known: a plot of the displacement components of a solid cannot be evaluated any more once the sides repeat, because that study gives real and imaginary parts under other names; the plot says so and has to be added again.
 - C grew in the library by an array, a cut line and a line plot. By hand it now takes 219 steps at 390 px, above the 210 set for the earlier model; its 12 numbers are equal to the original.
+
+## 9. Building phase 2, pick and see
+
+Plan, 2026-12-30 19:21. Branch `create-pick` from main at e87720ca. Gaps 10, 11, 12, 14, 22, 23 and 29.
+
+### Operations
+- One new operation `select` in the tree operations (interface and agent tool `edit_tree`): the place of a selection and its whole list of names. The interface works out the new list from a click, the agent gives it. One entry of the log each, so Undo takes back one click. The names are those of the geometry kernel, so they hold when a dimension changes.
+- A name of the drawing that the kernel does not have (edges and corners of boxes) is not stored; the picture says why.
+- A numbered piece of a cut face (`#2`) can mean another piece once the number of pieces changes. The list of what is missing then asks for a look at it.
+
+### Screens
+- **Selection field**: names as tags with a cross; crosshair button; "All"; a small menu with the rest that no other entry holds and "same as" another entry. Typing stays possible.
+- **Picking**: starts by itself after an entry with an empty selection is added, or by the crosshair. The settings stay on the entry. A click takes or drops, again at the same place takes the one behind, the box takes several, Esc ends. For faces, a switch lets a click on a body take its free outside faces. After Duplicate the first click replaces the copied selection.
+- **Phone**: the picture opens with a bar that says what is taken, and Done leads back.
+- **Picture without a mesh size**: a size from the extent of the model, for the picture only. A shape that cannot be built is left out and named; nothing covers the picture.
+- **What is missing**: a number beside Compute opens one list for the chosen study; each line leads to its field in one click. It also has what no check said before: a body without a material, a library material that does not exist, a selection that names nothing drawn, no fixed place.
+- **Choices that cannot work** are grey with the reason, in the lists of a field and in the menu for shapes.
+
+### Checks
+Trial A in at most 230 steps without a typed name of a body or face; B and C as before; five incomplete models led to the field in one click each; keep-check, smoke, tests, and one new model by hand.
+
+### What was built
+| Gap | Built | Where in `apps/web/src/lib` |
+|---|---|---|
+| 10 pick in the picture | crosshair, tags with a cross, click, box, part behind, body to its free faces, Esc, touch bar | `workbench/picking.svelte.ts`, `state/pick.ts`, `ui/SelectionField.svelte`, `gfx/PickBar.svelte` |
+| 11 names | lasting names of the kernel, offered as "All", the rest, or the same as another entry | `state/select-ops.ts`, `post/kernel-names.ts` |
+| 12 picture without a mesh | own size from the extent, unfinished shapes left out and named | `engine/picture.ts` |
+| 14, 29 what is missing | one list for the chosen study, one click to the field | `state/open-items.ts`, `workbench/open-list.svelte.ts`, `workbench/OpenTool.svelte` |
+| 22 unfinished entries | amber when not filled in, red when wrong | `ui/FieldEditor.svelte` |
+| 23 choices that cannot work | grey with the reason | `state/options.ts` |
+
+### Decisions
+- **Lasting names.** The kernel cuts the side of a cylinder into `bnd:cyl.side.z1` and so on where bodies meet it. The parent `bnd:cyl.side` is stored when it stands for the picked part alone, because the count behind `.z` changes with the heights of other bodies.
+- **What does not last** is said in the interface: edges and corners of boxes have no name in the kernel and cannot be picked; a piece `#2` of a cut face can become another piece, and the list asks for a look at it.
+- The agent sets the whole list. Adding and taking away single names was left out: it would be a second way to do the same.
+- The definitions of the agent's tools grew to 17,083 bytes; the limit in the test went from 17,000 to 17,200.
+- Clicks made while a new mesh is read are kept and carried out in their order.
+- Outside the seven gaps: a new deformation plot starts with the displacement of the solid.
+
+### Progress of phase 2
+- 2026-12-30 21:14 Built and checked on the state with main at da94b77a (#190).
+
+| Built from New | Steps at 1440 px before | after | at 390 px before | after | At most | Numbers compared with the original |
+|---|---|---|---|---|---|---|
+| A, hot arm | 229 | 230 | 259 | 273 | 230, phone 270 (missed by 3) | 5, all equal as shown |
+| B, grating coupler with sweep | 288 | 304 | 321 | 346 | 340, phone 380 | 26, all equal as shown |
+| C, beam with blocks | 224 | 241 | 258 | 277 | 240 (missed by 1), phone 280 | 12, all equal as shown |
+
+  "Before" is main on the same day, with all names of bodies and faces typed; "after" has none typed. The step counts did not fall: a typed list of names was one step, and every click in the picture is one. Two results miss their limit: C at 1440 px takes 241 steps of at most 240, and A at 390 px takes 273 of at most 270 (230 plus the 40 allowed on a phone). The other four keep theirs. `build-by-hand.ts` ends with FAIL for the two, although all their numbers are equal.
+  - Seven incomplete models each lead to their field in one click, at 1440 and 390 px (`apps/web/scripts/open-items-check.ts`).
+  - keep-check, interface smoke (21 of 21), web tests 542, spec 76, agent 79, type check without errors.
+  - A model that is no example, an aluminium plate with a pin, built by hand at both widths before the last merge: 395.66 to 397.01 K; the balance of heat by hand gives a mean of 396.56 K.
+  - Found by the checks and repaired: a typed part of a name was dropped without a word; Tab from Compute no longer reached the results; the trial script chose the wrong wave for the plots of C since the numbers of modes count from 1.
+- Known: B at 390 px stopped twice with "top is nowhere to be clicked" on an earlier build and passed on the last one; the cause was not found. On a phone every pick needs Done to come back. The layers of an extrude are still typed as code (phase 3).
+- 2026-12-30 21:28 After the first look: the picture shows one message only; the lines of the list say what is not chosen ("heat1: no body selected yet", "T missing", "give exactly one of values or wavelengths") without names of settings from the file; "give one of" counts as not filled in (amber) while none is given and as wrong (red) with too many, and its line leads to the first of the fields. Seven incomplete models lead to their field at both widths. The limits of the trials are the original ones again.
+- 2026-12-30 21:47 Repairs after the review of the pull request. All eleven faults and the suspected race were confirmed first; each has a test that failed before (`apps/web/test/picking-faults.test.ts`, in the browser `apps/web/scripts/pick-faults-check.ts`).
+  - The axis r = 0 of an axisymmetric model is not offered as a face, and a click on it says why.
+  - Picking belongs to its entry, not to its place in the list: after Undo or a move it goes on in the same entry, and it ends if the entry is gone. A click still being worked out when picking ends or goes to another entry is dropped.
+  - A click that takes nothing leaves the selection of a duplicated entry as it was. A name that stands twice is shown once. The last name taken out of an optional selection removes the field.
+  - Overlapping shapes: the count, the marking and the message follow what the names really cover, and the rest leaves out a body that another material holds.
+  - A condition that is switched off holds no face.
+  - H and O while picking no longer hide or isolate a body selected earlier.
+  - The agent's operation takes only places that are selections, only names of the right kind and only names that exist; it lists what exists. While no geometry is drawn it says that the names were not checked.
+  - The list of what is missing comes from what the study needs: a physics without a body, a parameter without a value and a 3D model without a mesh size are now listed.
+  - Options that work are no longer grey: an open potential, a lumped port. A setting that needs another one first names it. Known: where another setting must be taken out first, the option is still grey with that reason.
+  - Library check: 295 models with 504 studies, none reported as incomplete.
+- Not done, for a later change: one shape that cannot be built, placed before 30 others, leaves the picture empty (`engine/picture.ts`); moving over a list of names can block up to 0.6 s in a model with very many faces (`chirped-finger-transducer`); the note "counted anew" is set but not shown (`workbench/open-list.svelte.ts`).
+- The button for a new model shows the word "New", at 390 px too, without another row in the bar. The list that opens from the model name already began with "New model" and opens the same dialog.

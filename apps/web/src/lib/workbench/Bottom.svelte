@@ -10,6 +10,8 @@
 	import { OFF_NOTE, OPEN_NOTE, type Session } from './session.svelte';
 	import { appLog, tsShort } from '../state/log.svelte';
 	import Timeline from './Timeline.svelte';
+	import type { OpenList } from './open-list.svelte';
+	import { leadOf, type OpenItem } from '../state/open-items';
 	import ModesTab from './ModesTab.svelte';
 	import SweepPlot from './SweepPlot.svelte';
 	import { navTrail } from '../state/nav.svelte';
@@ -33,7 +35,7 @@
 	import { pinPatch, PIN_GROUP } from '../results/eval-pin.ts';
 
 	export type BottomTab = 'messages' | 'log' | 'progress' | 'timeline' | 'navigation' | 'memory' | 'table' | 'modes' | 'sweep' | 'measured' | 'compared';
-	let { s, tab = $bindable('messages'), shut = false, ontoggle, onjump, probes = null, step = 0, onstep, measured = undefined, onrow }: { /** hidden: the tab row stays, a tab opens the panel again */ shut?: boolean; ontoggle?: (shut: boolean) => void; /** a measured row was clicked */ onrow?: (t: MeasuredTarget) => void; s: Session; tab?: BottomTab; onjump?: (pointer: string) => void; probes?: ProbeTable | null; /** shown solution step (Modes table) */ step?: number; onstep?: (k: number) => void; /** result records of a model checked against measured data (null while loading; undefined = other models, no tab) */ measured?: Loaded[] | null } = $props();
+	let { open = null, onlead, s, tab = $bindable('messages'), shut = false, ontoggle, onjump, probes = null, step = 0, onstep, measured = undefined, onrow }: { /** what the chosen study still needs */ open?: OpenList | null; onlead?: (i: OpenItem) => void; /** hidden: the tab row stays, a tab opens the panel again */ shut?: boolean; ontoggle?: (shut: boolean) => void; /** a measured row was clicked */ onrow?: (t: MeasuredTarget) => void; s: Session; tab?: BottomTab; onjump?: (pointer: string) => void; probes?: ProbeTable | null; /** shown solution step (Modes table) */ step?: number; onstep?: (k: number) => void; /** result records of a model checked against measured data (null while loading; undefined = other models, no tab) */ measured?: Loaded[] | null } = $props();
 	/** compared with a published value or a calculation: numbers of the recorded run */
 	const compared = $derived(comparedOf(s.model.id));
 	const hasModes = $derived(s.solution?.steps?.kind === 'eigen');
@@ -126,7 +128,7 @@
 	const missing = $derived(((s.model.data as { missing?: unknown[] } | null)?.missing ?? []) as Array<string | { path?: string; what?: string }>);
 	const left = $derived(s.solution ? s.notes.filter((n) => OPEN_NOTE.test(n)) : []);
 	const offs = $derived(s.solution ? s.notes.filter((n) => OFF_NOTE.test(n)) : []);
-	const nMsg = $derived(issues.length + left.length + offs.length + (s.status === 'unavailable' ? s.reasons.length : 0) + (s.status === 'error' ? 1 : 0));
+	const nMsg = $derived((open?.items ? open.stops.length + open.notes.length + issues.filter((i) => i.severity === 'notice').length : issues.length) + left.length + offs.length + (s.status === 'unavailable' && !open?.stops.length ? s.reasons.length : 0) + (s.status === 'error' ? 1 : 0));
 	/** the state of a step never by colour alone */
 	const STATE_ICON: Readonly<Record<string, IconName>> = { done: 'passed', failed: 'missed', partial: 'attention', running: 'running' };
 	let logBox = $state<HTMLDivElement>();
@@ -149,10 +151,16 @@
 		{#if tab === 'messages'}
 			<div class="scroll">
 				{#if s.status === 'error'}<div class="m crit">{s.error}</div>{/if}
-				{#each issues as i}
+				{#each open?.stops ?? [] as i (`${i.pointer} ${i.key ?? ''}`)}
+					<div class="m" role="button" tabindex="0" data-tip="Go to the field" onclick={() => onlead?.(i)} onkeydown={(e) => { if (e.key === 'Enter') onlead?.(i); }}><span class="warn">missing</span> {i.text}</div>
+				{/each}
+				{#each open?.items ? issues.filter((i) => i.severity === 'notice') : issues as i}
 					<div class="m" role="button" tabindex="0" data-tip={`${i.pointer} (${i.code})`} onclick={() => onjump?.(i.pointer)} onkeydown={(e) => { if (e.key === 'Enter') onjump?.(i.pointer); }}><span class={i.severity === 'notice' ? 'dim' : 'crit'}>{i.severity === 'notice' ? 'note' : 'error'}</span> <span class="mono dim">{i.line ? `${i.line}:${i.col}` : ''}</span> {i.dotted || '(root)'}: {i.message}</div>
 				{/each}
-				{#if s.status === 'unavailable'}
+				{#each open?.notes ?? [] as i (i.text)}
+					<div class="m" role="button" tabindex="0" data-tip="Go to the field" onclick={() => onlead?.(i)} onkeydown={(e) => { if (e.key === 'Enter') onlead?.(i); }}><span class="dim">note</span> {i.text}</div>
+				{/each}
+				{#if s.status === 'unavailable' && !open?.stops.length}
 					{#each s.reasons as r}<div class="m"><span class="na">unavailable</span> {r}</div>{/each}
 				{/if}
 				{#each left as n (n)}<div class="m"><span class="warn">solved, but</span> {n}</div>{/each}
@@ -174,7 +182,7 @@
 					<div class="pg {p.state}"><span class="ts mono" data-tip={p.ts || undefined}>{p.ts ? tsShort(p.ts) : ''}</span><span class="nm" data-tip={p.tip || undefined}>{p.label}</span><span class="tag" class:pass={p.state === 'done'} class:fail={p.state === 'failed'} class:warn={p.state === 'partial'} class:info={p.state === 'running'}>{#if STATE_ICON[p.state]}<Icon name={STATE_ICON[p.state]!} />{/if}{stateText(p)}</span><span class="dim">{#if p.frac !== null}<span class="pb" role="progressbar" aria-label={p.label} aria-valuenow={Math.round(100 * p.frac)}><span style="width: {Math.round(100 * p.frac)}%"></span></span>{/if}{p.note}{#if p.left}<span class="left" data-tip={p.leftTip || undefined}>{#if p.note}<span class="sep">{', '}</span>{/if}{p.left}</span>{/if}</span></div>
 				{/each}
 				{#if s.status === 'error'}<div class="m crit" role="alert">{s.error}</div>
-				{:else if s.status === 'unavailable'}{#each s.reasons as r}<div class="m" role="alert"><span class="na">unavailable</span> {r}</div>{/each}
+				{:else if s.status === 'unavailable'}{#each open?.stops.length ? open.stops : s.reasons.map((text) => ({ text, ...leadOf(text, s.model.data, s.runStudy), kind: 'stop' as const })) as r}<div class="m" role="button" tabindex="0" data-tip="Go to the field" onclick={() => onlead?.(r)} onkeydown={(e) => { if (e.key === 'Enter') onlead?.(r); }}><span class="na">unavailable</span> {r.text}</div>{/each}
 				{:else if !appLog.steps.length}<div class="m dim">{s.status === 'solving' ? 'Starting' : 'No run yet.'}</div>
 				{:else if s.status === 'solved' && s.fresh && !s.sweep}<div class="m">Solved in {fmtMs(s.lastOutcomeMs)}</div>{/if}
 			</div>

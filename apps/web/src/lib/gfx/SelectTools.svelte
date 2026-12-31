@@ -38,7 +38,7 @@
 
 {#each KINDS as [icon, name, key], i (name)}
 	{@const l = levelOf(i)}
-	<Tool {icon} name={`Select ${name.toLowerCase()}`} {key} no={no || (l ? '' : '3D only')} on={active && v.level === l} onclick={() => l && onlevel(active && v.level === l ? 'off' : l)} />
+	<Tool {icon} name={`Select ${name.toLowerCase()}`} {key} no={no || (l ? '' : '3D only')} on={v.pick ? v.pick.level === l : active && v.level === l} onclick={() => l && onlevel(!v.pick && active && v.level === l ? 'off' : l)} />
 {/each}
 <Tool icon="hide" name="Hide selection" key="H" no={none} onclick={() => v.hide()} />
 <Tool icon="only" name="Show only selection" key="O" no={none} onclick={() => v.only()} />

@@ -21,7 +21,8 @@ test('tool definitions are generated, sorted, object schemas, and small', () => 
   }
   const s = toolDefinitionSize();
   // 17,000 B since 2026-11-18 (29 tools incl. tree edits and sweep definition, measured 16,830 B; DevLog-053)
-  assert.ok(s.bytes < 17_000, `tool definitions ${s.bytes} B`);
+  // 17,200 B since 2026-12-30: edit_tree fills selections (DevLog-089 s.9)
+  assert.ok(s.bytes < 17_200, `tool definitions ${s.bytes} B`);
   assert.equal(s.tokensEstimate, Math.round(s.bytes / 4));
   // apply_ops ops schema comes from @amp/spec JsonPatchSchema: all seven ops including the amp extension `absent`
   const ops = JSON.stringify(defs.find((d) => d.name === 'apply_ops')!.input_schema);

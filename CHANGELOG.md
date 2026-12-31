@@ -5,6 +5,14 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New: bodies, faces and edges for materials, physics, conditions and mesh refinements are chosen by a click in the picture. A new or copied entry asks for them at once; a second click at the same place takes the part behind, a box takes several, and one click on a body can take all its outside faces that no other condition has. The field shows the names, each with a cross, and offers "All", the rest, or the same as another entry. Works with touch.
+- New: the picture shows the geometry as soon as a shape has its dimensions, without a mesh size, materials or physics. Shapes that are not finished are left out and named; no message covers the picture any more.
+- New: a number beside Compute says how much the chosen study still needs. It opens one list, and each line leads to its field in one click. The list also finds a body without a material, a material the library does not have or only has for a given temperature, a selection that names nothing in the picture, and a solid that nothing holds.
+- The button for a new model beside the model name now says "New".
+- Fields that are not filled in yet are amber instead of red. Red is for what is wrong.
+- Choices that cannot work are grey with the reason: options such as plane stress in a 3D model, and shapes that cannot be combined.
+- The form of a material shows the values that the physics of the model will need, also before any body is chosen. A new deformation starts with the displacement of the solid.
+- The agent can fill a selection with one operation.
 - Heat: the heat capacity may depend on the temperature, from the materials library or as a formula, as the conductivity already could. The stored heat is counted exactly also when the heat capacity changes a hundredfold within one time step, as it does close to absolute zero.
 - A time study of heat can start from the solution of a steady study of the same model ("startFrom" in its settings) instead of a stated temperature. The steady study is solved first by itself.
 - Fixed: "Save in plot" wrote one mode into all curves of a plot that draws several modes, frequencies or times, and kept their old names. Such a plot now keeps its curves, and the button leads to the setting of each curve.

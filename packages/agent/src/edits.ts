@@ -11,7 +11,8 @@ export type TreeOp =
   | { op: 'duplicate'; pointer: string; id?: string }
   | { op: 'rename'; pointer: string; id: string }
   | { op: 'move'; pointer: string; by: -1 | 1 }
-  | { op: 'toggle'; pointer: string };
+  | { op: 'toggle'; pointer: string }
+  | { op: 'select'; pointer: string; set?: readonly string[]; add?: readonly string[]; remove?: readonly string[] };
 
 export interface SweepAxisDef { param: string; mode: 'values' | 'range'; values: string[]; start: string; stop: string; n: number; unit: string }
 /** id: the parametric study (new or existing); study: the inner study it sweeps. */
