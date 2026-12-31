@@ -2,7 +2,7 @@
 
 Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simulation. Heat, solid mechanics, electromagnetics, wave optics, acoustics and real-time GPU fluids/waves run client-side, in Web Workers and on WebGPU. Results are visualized interactively. Every edit, by a human or an AI agent, is an inspectable, reversible operation on a typed model spec.
 
-## Current state (2026-12-26)
+## Current state (2026-12-30)
 
 **Live:** https://outside5sigma.com/applied-multiphysics/ (static site; models are solved in your browser)
 
@@ -20,13 +20,14 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 |---|---|
 | Heat | steady and transient; convection and radiation; conductivity per direction and against temperature; heat carried by a given flow, first-order reaction; energy balance, rise times; 2D, axisymmetric, 3D |
 | Solid mechanics | linear elasticity and vibration modes; stiffness by direction with crystal orientation; support forces; 2D, axisymmetric, 3D |
+| Rubber | large deformation (Mooney-Rivlin), contact with rigid walls, friction; 2D cross-sections |
 | Electrostatics, currents | capacitance matrix, conduction, Joule heating |
 | Magnetic fields | planar and axisymmetric conductors and coils; inductance; eddy currents, resistance and inductance against frequency; superconductors by their penetration depth |
 | Moisture | uptake and drying with several materials, steady or in time; swelling into solid mechanics; 2D, axisymmetric, 3D |
 | Circuits | nodes with resistors, inductors, capacitors, sources and uniform lines over frequency |
 | Semiconductor devices | potential, electrons and holes in steady state; current and capacitance against bias; 2D, axisymmetric |
 | Optical waveguides | full-vector modes with loss, bends, leakage and dispersion |
-| Electromagnetic and acoustic waves | driven 2D with ports and absorbing layers, 2D photonic-crystal bands, resonances with quality factor of open 2D structures, closed-cavity resonances (3D and axisymmetric) |
+| Electromagnetic and acoustic waves | driven 2D with ports and absorbing layers, 2D photonic-crystal bands, resonances with quality factor of open 2D structures, closed-cavity resonances (3D and axisymmetric); driven 3D electromagnetic waves with ports, open boundaries and far field, 3D bands |
 | Couplings | thermal expansion, swelling by moisture, thermo-optic, electro-optic, piezoelectric, acoustic-structure, optomechanical |
 
 **Evaluation** ([`eval/`](eval/README.md)): 214 cases.
@@ -46,11 +47,10 @@ The model and its limits are fixed before the run, without looking at the measur
 
 **Does not work yet**
 
-- 3D driven electromagnetic waves (ports, open boundaries); 3D is limited to closed-cavity resonances.
 - Resonances of open structures in 3D and with an axis, eddy currents in 3D.
-- Flow in the finite-element engine (only the real-time panel), contact, plasticity, buckling.
+- Flow in the finite-element engine (only the real-time panel), contact between two deformable bodies, plasticity, buckling.
 
-**Next:** fixes for known engine gaps. After that, 3D driven electromagnetics.
+**Next:** fixes for known engine gaps.
 
 **Where things are**
 
