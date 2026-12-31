@@ -1040,6 +1040,13 @@
 			}
 		} finally { gripBusy = false; if (!grip) s.model.endDrag(); }
 	}
+	/** Esc while a handle is held: the drag is taken back, nothing of it stays */
+	function breakOff(e: KeyboardEvent) {
+		if (e.key !== 'Escape' || !c2?.letGo()) return;
+		e.preventDefault(); e.stopImmediatePropagation();
+		grip = gripNext = null;
+		void s.model.cancelDrag();
+	}
 	/** the point of the lit row, and the side that begins there */
 	const litAt = $derived.by((): number[] | null => {
 		const l = light?.at, f = l && drawing && (m2 || drawing.flat) && mode === 'geometry' ? drawing.shapes.find((q) => `${q.pointer}/settings/points` === l.pointer) : null, p = f?.pts[l?.row ?? -1];
@@ -2263,6 +2270,8 @@
 		};
 	});
 </script>
+
+<svelte:window onkeydowncapture={breakOff} />
 
 {#if listOn}
 	<div class="ents" style:width="{listPane.size.list}px"><EntityList v={vs} /></div>

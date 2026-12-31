@@ -69,3 +69,13 @@ Type check 0 errors; web tests 597 of 597; agent tests 79 of 79; `draw-check.ts`
 | Grating with an array | 322 | 365 | 340, 380 (new trial, same limits as B) | 26, 0.0 % |
 
 Type check 0 errors; web tests 607 of 607; agent tests 79 of 79. `draw-check.ts` and `pick-faults-check.ts` at both widths, `keep-check.ts` and `start-check.ts` pass. Interface smoke, four parts: 16 of 16. After the trials only the notes beside the materials and the wording of an import error changed. The Play checks and the solved models of the smoke were not run.
+
+### Repairs after the audit, 2026-12-31 15:33
+Each was reproduced first. The new tests of 1, 4 and 5 failed on the code before; 2 and 3 were measured and read on it.
+1. A paste of names into a table lost its first line: any plain word counted as a column head. Now a first line is a head only when it names the columns of this table, or stands as words over columns of numbers; over words, in doubt it is a row. A head, empty lines and columns that were left out are told above the table.
+2. Reading many outlines froze the page (4,000 squares 0.6 s, growing with the square of the number). Outlines are sorted by area and compared by their bounds first. One import takes at most 500 outlines and 20,000 points together. Measured in Node: 500 squares 3 ms, the worst text tried within the limits 0.46 s (four combs of 4,990 points), 250,000 squares refused after 0.2 s. A model of 500 squares takes about 80 ms per edit in the browser, one of 1,000 about 160 ms. The dialog lists 30 outlines and counts the rest.
+3. The unit "mil" was offered and always refused; it is out of the list. A test reads, checks and draws an outline in every unit that is left.
+4. A sketch of a 3D model that no layer uses is a note in the list and in the messages, and leads to the layers. It is a note, not something missing, because the study is solved without it; the check mark beside Compute becomes the sign for a note. It holds for drawn shapes and for those added with "+", which main does not tell either. No model of the library gets such a line (test over all of them).
+5. Esc breaks the drag of a handle off, of shapes and of cut lines: the operation is dropped from the record (`drop` in `packages/spec/src/oplog.ts`), and what could be redone still can be. Cut lines share the code but were not tried in a browser. The message about a count of 2.5 has no stray 1 any more; the same text served all numbers without a unit.
+
+Checks: type check 0 errors; web tests 611 of 611, geom 90, spec 77, agent 79; `draw-check.ts` and `pick-faults-check.ts` at 1440 and 390 px, `open-items-check.ts` at 1440 px. The last had one line that still expected the words from before the start page; its text was brought up to date.

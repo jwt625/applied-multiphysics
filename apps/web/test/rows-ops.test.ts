@@ -125,15 +125,35 @@ test('rows of a shape that has none yet, renamed and undone', async () => {
 });
 
 test('cells of the clipboard', async () => {
-	assert.deepEqual(cellsOf('1\t2\n3\t4\n', 2), [['1', '2'], ['3', '4']]);
-	assert.deepEqual(cellsOf('x (um)\ty (um)\n1\t2\n3\tw/2', 2), [['1 um', '2 um'], ['3 um', 'w/2']]);
-	assert.deepEqual(cellsOf('1.5; 2\n3; 4', 2), [['1.5', '2'], ['3', '4']]);
-	assert.deepEqual(cellsOf('1 mm, max(a, b)\n2 mm, 3 mm', 2), [['1 mm', 'max(a, b)'], ['2 mm', '3 mm']]);
-	assert.deepEqual(cellsOf('1 2\n3 4', 2), [['1', '2'], ['3', '4']]);
-	assert.deepEqual(cellsOf('[["-X/2", "0 um"], ["w[um]", 3]]', 2), [['-X/2', '0 um'], ['w[um]', '3']]);
-	assert.equal(cellsOf('5 um', 2), null);
-	assert.equal(cellsOf('max(a, b)', 1), null);
+	const xy = [{ head: 'x', number: true }, { head: 'y', number: true }], cells = (s: string, names?: ReadonlySet<string>, into = xy) => cellsOf(s, into, names)?.cells ?? null;
+	assert.deepEqual(cells('1\t2\n3\t4\n'), [['1', '2'], ['3', '4']]);
+	assert.deepEqual(cells('x (um)\ty (um)\n1\t2\n3\tw/2'), [['1 um', '2 um'], ['3 um', 'w/2']]);
+	assert.deepEqual(cells('1.5; 2\n3; 4'), [['1.5', '2'], ['3', '4']]);
+	assert.deepEqual(cells('1 mm, max(a, b)\n2 mm, 3 mm'), [['1 mm', 'max(a, b)'], ['2 mm', '3 mm']]);
+	assert.deepEqual(cells('1 2\n3 4'), [['1', '2'], ['3', '4']]);
+	assert.deepEqual(cells('[["-X/2", "0 um"], ["w[um]", 3]]'), [['-X/2', '0 um'], ['w[um]', '3']]);
+	assert.equal(cells('5 um'), null);
+	assert.equal(cellsOf('max(a, b)', xy.slice(1)), null);
 	// names of parameters are no head
-	assert.deepEqual(cellsOf('X\tY\n1\t2', 2, new Set(['X', 'Y'])), [['X', 'Y'], ['1', '2']]);
+	assert.deepEqual(cells('X\tY\n1\t2', new Set(['X', 'Y'])), [['X', 'Y'], ['1', '2']]);
 	assert.deepEqual(pasted([['a', 'b'], ['c', 'd']], [['1', '2'], ['3', '4']], 1, 0, 2, (row, c, t) => { const o = [...(row ?? ['', ''])]; o[c] = t; return o; }), [['a', 'b'], ['1', '2'], ['3', '4']]);
+});
+
+test('a first line is a head only when it names the columns or stands over numbers, and it is told', () => {
+	const path = [{ head: 'label', number: false }, { head: 'k', number: true }], xy = [{ head: 'x', number: true }, { head: 'y', number: true }], layers = [{ head: 'name', number: false }, { head: 'thickness', number: true }];
+	// words over words are rows
+	assert.deepEqual(cellsOf('A\nB', path), { cells: [['A'], ['B']], left: [] });
+	assert.deepEqual(cellsOf('low\nhigh', layers), { cells: [['low'], ['high']], left: [] });
+	assert.deepEqual(cellsOf('low\tt\nhigh\t2 um', layers), { cells: [['low', 't'], ['high', '2 um']], left: [] });
+	// names of the columns, also with a unit
+	const a = cellsOf('Name\tThickness (um)\nlow\t1\nhigh\t2', layers)!;
+	assert.deepEqual(a.cells, [['low', '1 um'], ['high', '2 um']]);
+	assert.match(a.left.join(), /first line.*Name, Thickness/);
+	assert.equal(cellsOf('label\nA\nB', path)!.cells.length, 2);
+	// words over numbers
+	const b = cellsOf('width\theight\n1\t2\n3\t4', xy)!;
+	assert.deepEqual([b.cells, b.left.length], [[['1', '2'], ['3', '4']], 1]);
+	assert.equal(cellsOf('u\tv\nw\t4', xy)!.cells.length, 2);
+	assert.match(cellsOf('A\n\nB', path)!.left.join(), /1 empty line/);
+	assert.match(cellsOf('1\t2\t3\n4\t5\t6', xy)!.left.join(), /1 column too many/);
 });

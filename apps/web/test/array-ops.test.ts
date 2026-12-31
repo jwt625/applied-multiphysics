@@ -8,7 +8,7 @@ import { applyPatch, createOpLog, resolveParams, validateSpec } from '@amp/spec'
 import { physicsRegistry } from '@amp/physics';
 import { outlineSettings, readOutline } from '@amp/geom/outline';
 import { applyTreeOp, modelAddMenu, treeOpPatch, type EditHost, type TreeOp } from '../src/lib/state/edit-ops.ts';
-import { importShapes, repeatStart } from '../src/lib/state/array-ops.ts';
+import { IMPORT_UNITS, importShapes, repeatStart } from '../src/lib/state/array-ops.ts';
 import { arraysOf, referencesTo } from '../src/lib/state/edit-base.ts';
 import { allCopies, copyWords, lastingName, meaning, namesIn } from '../src/lib/state/pick.ts';
 import { flatShapes } from '../src/lib/state/draw.ts';
@@ -129,4 +129,20 @@ test('files as drawing and CAD programs write them (written for this test)', () 
 		const empty = { ...comb(), geometry: { dim: 2, features: [] as D[] }, mesh: { size: { hmax: '5 mm' } } }, d = run(empty, { op: 'shapes', shapes: importShapes(empty, r.outlines.map((o) => ({ settings: outlineSettings(o, 'mm'), inside: o.inside }))) }), p = pictureMesh(d);
 		assert.deepEqual([p.picture.left, p.mesh.entities.domains.length], [[], n === 'drawing-program.svg' ? 1 : 2], n);
 	}
+});
+
+test('every unit an import offers is read, and the model takes it', () => {
+	for (const unit of IMPORT_UNITS) {
+		const r = readOutline('0\t0\n10\t0\n10\t2', { unit });
+		assert.ok(r.ok, `${unit}: ${r.ok ? '' : r.reason}`);
+		const d = JSON.parse(text({ geometry: { dim: 2, features: [{ id: 'a', type: 'polygon', settings: outlineSettings(r.outlines[0]!, unit) }] } })) as D;
+		assert.deepEqual(validateSpec(d, reg).issues.filter((i) => i.pointer.startsWith('/geometry')), [], unit);
+		assert.equal(pictureMesh(d).mesh.entities.domains.length, 1, unit);
+	}
+});
+
+test('a count that is no whole number is told without a unit', () => {
+	const d = JSON.parse(text({ geometry: { dim: 2, features: [{ id: 'a', type: 'rect', settings: { size: ['1 um', '1 um'], center: ['0 um', '0 um'] } }, { id: 'b', type: 'array', settings: { input: 'a', count: 2.5, step: ['2 um', '0 um'] } }] } })) as D;
+	const said = validateSpec(d, reg).issues.map((i) => i.message).join();
+	assert.match(said, /whole number/); assert.doesNotMatch(said, /2\.5 1/);
 });

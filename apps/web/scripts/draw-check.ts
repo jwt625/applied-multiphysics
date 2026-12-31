@@ -64,6 +64,7 @@ if (!only || only === 'tables') {
 	// several rows from a spreadsheet are one step
 	await cell(4, 0).click(); await paste(cell(4, 0), 'x (um)\ty (um)\n-25\t4\n-30\th/2\n-25\t1\n'); await quiet(p);
 	say(same((await pts()).slice(4), [['-25 um', '4 um'], ['-30 um', 'h/2'], ['-25 um', '1 um']]), 'three rows pasted with a head of units', (await pts()).slice(4));
+	say(/first line is taken as names/.test(await p.locator('.set .tab .left').innerText().catch(() => '')), 'and the head that was left out is told');
 	await p.keyboard.press('Escape'); await shot(p, 'table-pasted');
 	await undo(p);
 	say(same(await pts(), was), 'one Undo takes the paste back', await pts());
@@ -171,7 +172,13 @@ if (!only || only === 'draw') {
 	await tap(k, at3(20, 20)); await tap(k, at3(15, 20)); await quiet(k); await shot(k, 'draw-sketch');
 	const F = await features(k);
 	say(same(F.map((x) => x.type), ['rect', 'circle', 'circle', 'extrude']) && same(F[2]!.settings.center, ['X/2', 'X/2']), 'a sketch is drawn flat and stands before the extrusion', F);
+	const loose = `${F[2]!.id}: not a part of the model`, line = k.locator('.m', { hasText: loose });
 	if (phone) await k.locator('.draw').getByRole('button', { name: 'Done' }).click(); else await k.keyboard.press('Escape');
+	await pane(k, 'Messages'); await line.waitFor({ timeout: 5000 }).catch(() => {});
+	say((await line.count()) === 1, 'a sketch that no layer uses is told', await k.locator('.m').allInnerTexts()); await shot(k, 'sketch-loose');
+	await line.click(); await k.waitForTimeout(400);
+	const lay = k.locator('.set [data-pointer="/geometry/features/3/settings/layers"]');
+	say(await lay.isVisible().catch(() => false), 'the line leads to the layers', await k.locator('.set .hdr').innerText().catch(() => ''));
 	await k.close();
 }
 if (!only || only === 'handles') {
@@ -197,6 +204,13 @@ if (!only || only === 'handles') {
 	const pt = (await features(p))[1]!.settings.points[1] as string[];
 	say(pt.every((x) => /^-?\d+(\.\d)? um$/.test(x)) && pt[0] !== '30 um', 'a point is dragged to the grid', pt);
 	await undo(p);
+	// Esc while a handle is held: nothing of the drag is left, and what could be redone still can be
+	const rec = () => session(p, (s) => [s.model.jsonl(), s.model.text, s.model.canRedo]), was = await rec(), at = await mid(hd(1));
+	await p.mouse.move(...at); await p.mouse.down(); await p.mouse.move(at[0] - 40, at[1] - 30, { steps: 5 }); await p.waitForTimeout(200);
+	const moved = !same(await rec(), was); await p.keyboard.press('Escape'); await quiet(p); await p.mouse.move(at[0] - 60, at[1] - 50, { steps: 3 }); await p.mouse.up(); await quiet(p);
+	say(moved && same(await rec(), was), 'Esc breaks a drag off without a trace', [moved, (await rec())[2]]);
+	await p.waitForTimeout(400); const again = await mid(hd(1)); await p.mouse.move(...again); await p.mouse.down(); await p.mouse.move(again[0] - 40, again[1] - 30, { steps: 5 }); await p.mouse.up(); await quiet(p);
+	say(!same((await rec())[1], was[1]), 'the next drag works as before'); await undo(p);
 	// a row and its point light up together
 	if (!phone) {
 		const row = p.locator('[data-pointer="/geometry/features/1/settings/points"] [data-row="1"]');
@@ -249,7 +263,14 @@ if (!only || only === 'import') {
 	say((await dlg.locator('svg[role=img] path').count()) === 1, 'the preview shows the outline', await dlg.innerText());
 	await p.keyboard.press('Escape'); await p.waitForTimeout(100);
 	say((await dlg.count()) === 0 && (await ops()) === n, 'Esc leaves without a trace');
-	for (const [name, shapes, note] of [['drawing-program.svg', 3, /text: 1 not read/], ['cad-program.dxf', 4, /its unit is mm/], ['layout-program.dxf', 1, /POLYLINE: 1 not read/]] as const) {
+	// many outlines: a short list with a count, too many are refused
+	const squares = (m: number) => Array.from({ length: m }, (_, i) => `M${3 * (i % 25)} ${3 * Math.floor(i / 25)}h2v2h-2z`).join('');
+	await start(); await dlg.locator('textarea').fill(squares(500)); await unit.selectOption('um'); await p.waitForTimeout(900);
+	say((await dlg.locator('.o').count()) === 30 && /and 470 more/.test(await dlg.innerText()) && (await go.isEnabled()), '500 outlines: a short list and the rest counted', await dlg.locator('.o').count());
+	await dlg.locator('textarea').fill(squares(501)); await p.waitForTimeout(500);
+	say(/501 outlines, at most 500/.test(await dlg.innerText()) && (await go.isDisabled()), 'more are refused with the reason', (await dlg.innerText()).slice(0, 300)); await shot(p, 'import-many');
+	await p.keyboard.press('Escape');
+	for (const [name, shapes, note] of [['drawing-program.svg', 3, /text: 1 not read/], ['cad-program.dxf', 5, /its unit is mm/], ['layout-program.dxf', 2, /DXF, /]] as const) {
 		const was = await ops(), had = (await features(p)).length;
 		await start(); await dlg.locator('input[type=file]').setInputFiles(file(name));
 		say((await unit.inputValue()) === '' && (await go.isDisabled()), `${name}: the unit is asked`);

@@ -2,7 +2,7 @@
 // Import of an outline (DevLog-097).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_OUTLINE_POINTS, outlineSettings, readOutline, type Outline, type OutlineOptions } from '../src/outline.ts';
+import { MAX_OUTLINES, MAX_OUTLINE_POINTS, outlineSettings, readOutline, type Outline, type OutlineOptions } from '../src/outline.ts';
 import { buildGeometry2D, domainAreas } from '../src/index.ts';
 import { geometryFromSpec, makeResolver } from '../src/spec.ts';
 
@@ -209,4 +209,18 @@ test('DXF: blocks, layers and the unit are told', () => {
   assert.equal(unit(4), 'the file says that its unit is mm; the numbers are taken as um, as chosen');
   assert.equal(unit(0), 'the file states no unit'); assert.match(unit(18), /by the code '18', which is not read/);
   const cut = read(dxfText(box('0', 0), [], [])); assert.ok(cut.ok); assert.match(cut.notes.join(), /may be cut off/);
+});
+
+test('many outlines: the nearest one around each, a limit that is told, and no long wait', () => {
+  const sq = (n: number, f: (i: number) => [number, number, number]) => Array.from({ length: n }, (_, i) => { const [x, y, a] = f(i); return `M${x} ${y}h${a}v${a}h-${a}z`; }).join('');
+  const t = performance.now(), nested = read(sq(MAX_OUTLINES, (i) => [i, i, 4 * MAX_OUTLINES - 2 * i]));
+  assert.ok(nested.ok);
+  assert.deepEqual(nested.outlines.map((o) => o.inside), Array.from({ length: MAX_OUTLINES }, (_, i) => (i ? i - 1 : null)));
+  // the bounds of a corner hold the square beside it, the corner itself does not
+  const L = read('M0 0H10V10H9V1H0zM2 3h2v2h-2z');
+  assert.ok(L.ok && L.outlines[1]!.inside === null);
+  assert.match(why(sq(8000, (i) => [3 * (i % 90), 3 * Math.floor(i / 90), 2])), /8000 outlines, at most 500 .*repeat it/);
+  const zig = (y: number) => `M0 ${y}` + Array.from({ length: 4000 }, (_, i) => `L${i + 1} ${y + (i % 2)}`).join('') + `V${y + 9}H0z`;
+  assert.match(why([0, 20, 40, 60, 80].map(zig).join('')), /more than 20000 points together/);
+  assert.ok(performance.now() - t < 5000);
 });

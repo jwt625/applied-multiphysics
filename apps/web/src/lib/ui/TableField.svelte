@@ -31,11 +31,13 @@
 	/** column the Tabs began in */
 	let start: number | null = null;
 	let box = $state<HTMLDivElement>();
+	/** what the last paste did not take, until the next edit */
+	let left = $state('');
 	let top = $state(0), high = $state(24);
 	const row = $derived(Math.min(at, rows.length));
 	$effect(() => { void total; high = box?.querySelector<HTMLElement>('[data-row]')?.offsetHeight || 24; });
 	const place = $derived(f.pointer);
-	$effect(() => { void place; untrack(() => { at = 0; open = null; cell = null; }); });
+	$effect(() => { void place; untrack(() => { at = 0; open = null; cell = null; left = ''; }); });
 
 	// long lists: only the rows in view stand in the page
 	const LONG = 150, VIEW = 60;
@@ -75,6 +77,7 @@
 		cell = null;
 		if (!e || e.draft === e.was) return false;
 		if (e.r >= rows.length && !e.draft.trim()) return false;
+		left = '';
 		onrows(f.pointer, typeCell(t, e.r, e.c, e.draft, names), `${t.one} ${e.r}: ${t.columns[e.c]!.head}`);
 		return true;
 	}
@@ -108,11 +111,13 @@
 		if (e.altKey) move(by, c); else if (r + by >= 0 && r + by < total) void go(r + by, c);
 	}
 	function paste(e: ClipboardEvent, r: number, c: number) {
-		const cells = pasteText(t, c, e.clipboardData?.getData('text/plain') ?? '', names);
-		if (!cells) return;
+		const got = pasteText(t, c, e.clipboardData?.getData('text/plain') ?? '', names);
+		if (!got) return;
+		const { cells } = got;
 		e.preventDefault();
 		cell = null;
 		onrows(f.pointer, pasteCells(t, r, c, cells, names), `paste ${cells.length} ${t.one}${cells.length > 1 ? 's' : ''}`);
+		left = got.left.join('; ');
 		void go(Math.min(r + cells.length, rows.length + cells.length), c);
 	}
 	const more = (v: unknown) => !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).some((k) => !t.shown.has(k));
@@ -132,6 +137,7 @@
 			<Tool icon="delete" name={`Delete the ${t.one}`} kind="bare" no={row >= rows.length ? 'choose a row' : ''} onclick={remove} />
 		</span>
 	</div>
+	{#if left}<div class="left" role="status">Pasted; {left}</div>{/if}
 	<div class="cells" style:--cols={`26px ${t.columns.map((c) => `minmax(0, ${c.w}fr)`).join(' ')}`} bind:this={box} onscroll={() => (top = box?.scrollTop ?? 0)}>
 		<div class="line head"><span></span>{#each t.columns as c (c.head)}<span data-tip={c.tip}>{c.head}</span>{/each}</div>
 		{#if from}<div style:height="{from * high}px"></div>{/if}
@@ -166,6 +172,7 @@
 	.bad .k { color: var(--crit); }
 	.open { --crit: var(--warn); }
 	.n { font-size: 11px; }
+	.left { color: var(--warn); font-size: 11px; overflow-wrap: anywhere; }
 	.ops { margin-left: auto; display: flex; }
 	.cells { position: relative; max-height: 264px; overflow-y: auto; border: 1px solid var(--line); overscroll-behavior: contain; }
 	.line { display: grid; grid-template-columns: var(--cols); }

@@ -400,6 +400,8 @@
 		(e.currentTarget as Element).setPointerCapture(e.pointerId);
 		drag = { kind: 'handle', h: hd };
 	}
+	/** let go of a handle without an end of the drag; false = none is held */
+	export function letGo(): boolean { if (drag?.kind !== 'handle') return false; drag = null; return true; }
 	function move(e: PointerEvent) {
 		const b = host.getBoundingClientRect();
 		const p = toWorld(e.clientX - b.left, e.clientY - b.top);

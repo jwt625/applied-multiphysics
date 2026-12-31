@@ -141,25 +141,39 @@ export function pasted<T>(rows: readonly T[], cells: readonly string[][], r: num
 	return out;
 }
 
-/** Text of the clipboard as cells: tabs, semicolons or commas between them. A head of names is left out, a unit in it holds for its column. null = one cell. */
-export function cellsOf(text: string, columns: number, names: ReadonlySet<string> = new Set()): string[][] | null {
+/** a column of a table as a paste sees it: its name, and whether its cells are numbers or words */
+export interface PasteColumn { head: string; number: boolean }
+/** `left`: what of the text is not in the cells, to be told */
+export interface Pasted { cells: string[][]; left: string[] }
+/** Text of the clipboard as cells: tabs, semicolons or commas between them. null = one cell. The first line is a head only
+ *  when it names the columns of this table, or stands as words over columns of numbers; it is left out then, and a unit in
+ *  it holds for its column. Over words, in doubt it is a row like the others. */
+export function cellsOf(text: string, into: readonly PasteColumn[], names: ReadonlySet<string> = new Set()): Pasted | null {
+	const columns = into.length, left: string[] = [];
+	const fit = (cells: string[][]): Pasted => { const n = Math.max(...cells.map((l) => l.length)) - columns; if (n > 0) left.push(`${n} column${n > 1 ? 's' : ''} too many, left out`); return { cells, left }; };
 	const t = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
 	if (/^\s*\[\s*\[/.test(t)) {
 		// a list as the model file has it
-		try { const v = JSON.parse(t) as unknown; if (Array.isArray(v) && v.every(Array.isArray)) return v.map((l) => (l as unknown[]).map(String)); } catch { /* no quotes: cut up below */ }
+		try { const v = JSON.parse(t) as unknown; if (Array.isArray(v) && v.every(Array.isArray)) return fit(v.map((l) => (l as unknown[]).map(String))); } catch { /* no quotes: cut up below */ }
 		const lines = [...t.matchAll(/\[([^[\]]*(?:\[[^\]]*\][^[\]]*)*)\]/g)].map((m) => split(m[1]!.replace(/^\s*\[/, ''), ',').map((x) => x.trim().replace(/^(["'])(.*)\1$/, '$2')));
-		if (lines.length) return lines;
+		if (lines.length) return fit(lines);
 	}
-	const lines = t.split('\n').filter((l) => l.trim() !== '');
+	const lines = t.split('\n').filter((l) => l.trim() !== ''), empty = t.split('\n').length - lines.length;
+	if (empty) left.push(`${empty} empty line${empty > 1 ? 's' : ''} left out`);
 	const by = t.includes('\t') ? '\t' : columns > 1 && lines.every((l) => split(l, ';').length > 1) ? ';' : columns > 1 && lines.every((l) => split(l, ',').length > 1) ? ',' : '';
 	if (lines.length < 2 && !by) return null;
 	let out = lines.map((l) => (by ? (by === '\t' ? l.split('\t') : split(l, by)) : columns > 1 && /^\s*[-+\d.eE]+(\s+[-+\d.eE]+)+\s*$/.test(l) ? l.trim().split(/\s+/) : [l]).map((x) => x.trim()));
 	const head = out[0]!.map((x) => /^([A-Za-z_]\w*)?\s*(?:[[(]\s*([^\])]+)\s*[\])])?$/.exec(x));
-	if (out.length > 1 && head.every((m, i) => m && out[0]![i] !== '' && !names.has(m[1] ?? ''))) {
-		const unit = head.map((m) => m![2] ?? '');
+	// words that are no parameter; a formula or a number below them is a value
+	const word = (x: string | undefined) => { const m = /^([A-Za-z_]\w*)\s*(?:[[(]\s*[^\])]+\s*[\])])?$/.exec(x ?? ''); return !!m && !names.has(m[1]!); };
+	const at = head.slice(0, columns).map((m, i) => ({ c: into[i]!, named: !!m?.[1] && m[1].toLowerCase() === into[i]!.head.toLowerCase(), word: word(out[0]![i]) && out.slice(1).every((l) => !word(l[i])) }));
+	const nums = at.filter((x) => x.c.number), said = at.filter((x) => !x.c.number);
+	if (out.length > 1 && !head.some((m) => names.has(m?.[1] ?? '')) && nums.every((x) => x.named || x.word) && (said.every((x) => x.named) || (nums.length > 0 && nums.every((x) => x.named)))) {
+		const unit = head.map((m) => m?.[2] ?? '');
+		left.unshift(`the first line is taken as names of the columns: ${out[0]!.join(', ').slice(0, 60)}`);
 		out = out.slice(1).map((l) => l.map((x, i) => (unit[i] && /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(x) ? `${x} ${unit[i]}` : x)));
 	}
-	return out;
+	return fit(out);
 }
 /** pieces between separators that stand outside brackets */
 function split(s: string, by: string): string[] {

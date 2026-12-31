@@ -38,8 +38,12 @@ export type OutlineResult =
 
 /** most characters of a text, and most corners of one outline */
 export const MAX_OUTLINE_TEXT = 5e6, MAX_OUTLINE_POINTS = 5000;
+/** Of one import, so that reading stays under about 0.5 s and the model can still be edited (measured, DevLog-098). */
+export const MAX_OUTLINES = 500, MAX_ALL_POINTS = 20000;
 
 class Refused extends Error { line: number | undefined; constructor(message: string, line?: number) { super(message); this.line = line; } }
+/** the whole text is refused, not one outline of it */
+class Full extends Refused {}
 const no = (m: string, line?: number): never => { throw new Refused(m, line); };
 /** a piece of the text for a message: short, one line, printable */
 const cite = (s: string) => { const t = s.replace(/[^\x20-\x7e\u00a1-\uffff]/g, ' ').trim(); return `'${t.length > 24 ? `${t.slice(0, 24)}...` : t}'`; };
@@ -65,17 +69,13 @@ export function readOutline(text: string, o: OutlineOptions): OutlineResult {
     if (format === 'points') outlines.push(finish('outline', readPoints(t, o, notes), true, []));
     else {
       const shapes = format === 'svg' ? readSvg(t, left, notes) : readDxf(t, o.unit, left, notes);
-      for (const s of shapes) try { outlines.push(flat(s, o)); } catch (e) { if (!(e instanceof Refused)) throw e; left.push({ name: s.name, reason: e.message }); }
+      if (shapes.length > MAX_OUTLINES) no(`the ${format === 'svg' ? 'text' : 'file'} has ${shapes.length} outlines, at most ${MAX_OUTLINES} are taken in one import; save the ones you need by themselves, or draw one shape and repeat it`);
+      let points = 0;
+      const room = (n: number) => { points += n; if (points > MAX_ALL_POINTS) throw new Full(`the outlines have more than ${MAX_ALL_POINTS} points together, which is the most in one import; save the ones you need by themselves${shapes.some((s) => s.segs.some((g) => g.k !== 'line')) ? ', or use a larger tolerance' : ''}`); };
+      for (const s of shapes) try { outlines.push(flat(s, o, room)); } catch (e) { if (!(e instanceof Refused) || e instanceof Full) throw e; left.push({ name: s.name, reason: e.message }); }
       if (!outlines.length) no(left.length ? left.slice(0, 3).map((l) => `${l.name}: ${l.reason}`).join('; ') : `no outline found: ${format === 'svg' ? 'the text has no path' : 'the file has no polyline, circle, line or arc'}`);
     }
-    outlines.forEach((a, i) => {
-      let best = Infinity;
-      outlines.forEach((b, j) => {
-        if (i === j) return;
-        const A = Math.abs(polygonArea(b.points));
-        if (A > Math.abs(polygonArea(a.points)) && A < best && a.points.every((p) => pointInPolygon(p[0], p[1], b.points))) { best = A; a.inside = j; }
-      });
-    });
+    nest(outlines);
     return { ok: true, format, outlines, left, notes };
   } catch (e) {
     if (!(e instanceof Refused)) throw e;
@@ -86,13 +86,26 @@ export function readOutline(text: string, o: OutlineOptions): OutlineResult {
 /** Settings of a polygon feature for an outline: every coordinate as text with its unit, as typed in a table. */
 export const outlineSettings = (a: Outline, unit: string): { points: Array<[string, string]> } => ({ points: a.points.map(([x, y]) => [`${x} ${unit}`, `${y} ${unit}`]) });
 
+/** Sets `inside`: the smallest larger outline that holds all points of this one. */
+function nest(outlines: Outline[]): void {
+  const S = outlines.map((o, i) => ({ o, i, area: Math.abs(polygonArea(o.points)), b: bounds(o.points) })).sort((a, b) => a.area - b.area || a.i - b.i);
+  S.forEach((a, k) => {
+    for (let l = k + 1; l < S.length; l++) {
+      const c = S[l]!;
+      if (c.area === a.area || a.b[0] < c.b[0] || a.b[1] < c.b[1] || a.b[2] > c.b[2] || a.b[3] > c.b[3]) continue;
+      if (a.o.points.every((p) => pointInPolygon(p[0], p[1], c.o.points))) { a.o.inside = c.i; return; }
+    }
+  });
+}
+
 // ---------------------------------------------------------------- one outline
 
-const extent = (P: readonly Vec2[]): number => {
+const bounds = (P: readonly Vec2[]): readonly [number, number, number, number] => {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  return Math.max(x1 - x0, y1 - y0);
+  return [x0, y0, x1, y1];
 };
+const extent = (P: readonly Vec2[]): number => { const b = bounds(P); return Math.max(b[2] - b[0], b[3] - b[1]); };
 
 /** Checks shared by all formats: double points, closing point, folds, crossings, direction. */
 function finish(name: string, raw: Vec2[], closed: boolean, notes: string[]): Outline {
@@ -177,7 +190,7 @@ type Seg = { k: 'line'; p: Vec2 } | { k: 'quad'; a: Vec2; p: Vec2 } | { k: 'cubi
 /** back: the last part leads to the start, although the file does not repeat that point */
 interface Shape { name: string; start: Vec2; segs: Seg[]; closed: boolean; back?: boolean; notes?: string[] }
 
-function flat(s: Shape, o: OutlineOptions): Outline {
+function flat(s: Shape, o: OutlineOptions, room: (points: number) => void): Outline {
   const box: Vec2[] = [s.start];
   for (const g of s.segs) {
     box.push(g.p);
@@ -211,6 +224,8 @@ function flat(s: Shape, o: OutlineOptions): Outline {
     P.push(g.p); from = g.p;
   }
   if (s.back) P.pop();
+  // longer ones are refused by themselves in finish()
+  if (P.length <= MAX_OUTLINE_POINTS) room(P.length);
   const notes = [...(s.notes ?? []), ...(curves ? [`curves: ${curves} became straight pieces, none further than ${tol} ${o.unit} from the curve`] : [])];
   return finish(s.name, P.map((p) => p.map((x) => Number(x.toFixed(digits)) + 0) as Vec2), s.closed, notes);
 }

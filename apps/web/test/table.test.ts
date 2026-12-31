@@ -39,10 +39,12 @@ test('rows: halfway, moved, deleted, pasted', () => {
 	assert.deepEqual(T.moveRow(0, 1)(rows), { rows: [rows[1], rows[0]], from: [1, 0] });
 	assert.equal(T.moveRow(1, 1)(rows), null);
 	assert.deepEqual(T.removeRow(0)(rows), { rows: [rows[1]], from: [1] });
-	const cells = T.pasteText(t, 0, 'a/4\t2\n0\t3\n', names)!;
+	const { cells } = T.pasteText(t, 0, 'a/4\t2\n0\t3\n', names)!;
 	assert.deepEqual(T.pasteCells(t, 1, 0, cells, names)(rows), { rows: [rows[0], ['a/4', '2 mm'], ['0 mm', '3 mm']], from: [0, 1, null] });
 	assert.equal(T.pasteText(t, 0, '5 mm', names), null);
+	// names of layers in the first cell: none of them is lost
+	assert.deepEqual(T.pasteText(table(3, 'extrude', 'layers', []), 0, 'low\nhigh', names)!.cells, [['low'], ['high']]);
 	const l = table(3, 'extrude', 'layers', [{ id: 'low', thickness: { value: 1, unit: 'mm' }, sketch: ['s'], nz: 2 }]), one = [{ id: 'low', thickness: { value: 1, unit: 'mm' }, sketch: ['s'], nz: 2 }];
 	assert.deepEqual(T.typeCell(l, 0, 1, '2')(one)!.rows, [{ ...one[0], thickness: '2 mm' }]);
-	assert.deepEqual(T.pasteCells(l, 1, 0, T.pasteText(l, 0, 'top\t3 mm\ts t\t4', names)!)(one)!.rows[1], { id: 'top', thickness: '3 mm', sketch: ['s', 't'], nz: 4 });
+	assert.deepEqual(T.pasteCells(l, 1, 0, T.pasteText(l, 0, 'top\t3 mm\ts t\t4', names)!.cells)(one)!.rows[1], { id: 'top', thickness: '3 mm', sketch: ['s', 't'], nz: 4 });
 });

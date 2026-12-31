@@ -50,6 +50,8 @@ export function repeatStart(data: unknown, pointer: string, scope: Scope, unit: 
 	return along(b && b[i + 2]! > b[i]! ? say(2 * (b[i + 2]! - b[i]!), unit, 3) : null, i, 2);
 }
 
+/** what the numbers of an import can be given in; the model file has to know each of them */
+export const IMPORT_UNITS = ['nm', 'um', 'mm', 'cm', 'm', 'inch'] as const;
 export interface Imported { settings: { points: Array<[string, string]> }; /** index of the outline around it */ inside: number | null }
 /** The shapes of an import: outer outlines and what lies in a hole are bodies, a hole is taken out of the outline around it. */
 export function importShapes(data: unknown, list: readonly Imported[]): Array<{ type: string; id: string; settings: O }> {

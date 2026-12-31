@@ -5,11 +5,13 @@
 	// them are written as text; the preview is drawn from the numbers alone.
 	import { tick, untrack } from 'svelte';
 	import { MAX_OUTLINE_TEXT, outlineSettings, readOutline, type OutlineResult } from '@amp/geom/outline';
-	import type { Imported } from '../state/array-ops';
+	import { IMPORT_UNITS, type Imported } from '../state/array-ops';
 	import { unitLabel } from '../gfx/units';
 	import Tool from '../ui/Tool.svelte';
 	let { onclose, ontake }: { onclose: () => void; /** the chosen outlines; true = they are in the model */ ontake: (list: Imported[]) => Promise<boolean> } = $props();
-	const UNITS = ['nm', 'um', 'mm', 'cm', 'm', 'inch', 'mil'] as const, FORMAT = { points: 'points', svg: 'SVG', dxf: 'DXF' } as const;
+	/** lines of a list in the dialog; the rest is counted */
+	const MOST = 30;
+	const FORMAT = { points: 'points', svg: 'SVG', dxf: 'DXF' } as const;
 	let text = $state.raw(''), file = $state(''), unit = $state(''), comma = $state<'' | 'decimal' | 'thousands'>(''), asks = $state(false);
 	let r = $state.raw<OutlineResult | null>(null), off = $state.raw<ReadonlySet<number>>(new Set()), fault = $state(''), busy = $state(false);
 	let box = $state<HTMLDivElement>(), area = $state<HTMLTextAreaElement>();
@@ -75,7 +77,7 @@
 		{/if}
 		<div class="ln">
 			<label class:ask={!!text.trim() && !unit} data-tip="What one step of the numbers means. A unit named in a file is only shown below, it is not used">Unit
-				<select bind:value={unit} aria-label="Unit of the numbers"><option value="">choose</option>{#each UNITS as u (u)}<option value={u}>{unitLabel(u) || u}</option>{/each}</select></label>
+				<select bind:value={unit} aria-label="Unit of the numbers"><option value="">choose</option>{#each IMPORT_UNITS as u (u)}<option value={u}>{unitLabel(u) || u}</option>{/each}</select></label>
 			{#if asks}<label class:ask={!comma}>1,234 means
 				<select bind:value={comma} aria-label="Meaning of a comma"><option value="">choose</option><option value="decimal">1.234</option><option value="thousands">1234</option></select></label>{/if}
 			{#if r?.ok && span}<span class="dim">{FORMAT[r.format]}, {num(span.w)} x {num(span.h)} {unitLabel(unit) || unit}</span>{/if}
@@ -87,17 +89,19 @@
 				{#each list as o, i (i)}<path class:off={off.has(i)} class:hole={o.inside !== null} d={path(o.points)} />{/each}
 			</svg>
 			<div class="list">
-				{#each list as o, i (i)}
+				{#each list.slice(0, MOST) as o, i (i)}
 					<label class="o" data-tip={[`${o.direction}`, ...(o.inside !== null ? [`lies inside ${name(o.inside)}: a hole is cut out of the shape around it`] : []), ...o.notes].join('\n')}>
 						<input type="checkbox" checked={!off.has(i)} onchange={() => { const x = new Set(off); if (!x.delete(i)) x.add(i); off = x; }} />
 						<span class="nm">{o.name}</span><span class="dim">{o.points.length} points, {size(o.points)}{o.inside !== null ? `, inside ${name(o.inside)}` : ''}</span></label>
 					{#each o.notes as n, k (k)}<div class="note dim">{n}</div>{/each}
 				{/each}
+				{#if list.length > MOST}<div class="dim">and {list.length - MOST} more{off.size ? '' : ', all are taken'}</div>{/if}
 			</div>
 			{#if r.notes.length || r.left.length}
 				<div class="list">
 					{#each r.notes as n, k (k)}<div class="dim">{n}</div>{/each}
-					{#each r.left as l, k (k)}<div class="warn">{l.name}: {l.reason}</div>{/each}
+					{#each r.left.slice(0, MOST) as l, k (k)}<div class="warn">{l.name}: {l.reason}</div>{/each}
+					{#if r.left.length > MOST}<div class="warn">and {r.left.length - MOST} more that are not taken</div>{/if}
 				</div>
 			{/if}
 		{/if}

@@ -2,7 +2,7 @@
 // Which lists of the model are edited as a table, and how a cell and its text belong together (TableField.svelte).
 import { classifyString, units } from '@amp/spec';
 import type { Field } from '../schema/form';
-import { cellsOf, pasted } from '../state/rows-ops';
+import { cellsOf, pasted, type Pasted } from '../state/rows-ops';
 import { plus, sumOf, textOf, times } from '../state/formula';
 import { quantityFromText, setComponent, text, vectorBoxes } from './field-values';
 
@@ -16,6 +16,7 @@ export interface Column {
 	head: string; tip: string;
 	/** share of the width */ w: number;
 	/** where its value stands below the row */ at: string;
+	/** its cells hold words, not numbers */ word?: boolean;
 	/** unit of a bare number when no other cell has one; '' = a number or a word */ unit: string;
 	read(row: unknown): string;
 	/** the value to resolve for the tooltip; undefined = a word */ value(row: unknown): unknown;
@@ -50,13 +51,13 @@ export function tableOf(f: Field, o: { dim: number; names?: readonly string[] })
 	const it = f.schema.items as O | undefined, props = isObj(it?.properties) ? it!.properties as O : null;
 	const quantity = (key: string, head: string, tip: string, unit: string, w = 1): Column => ({ head, tip, w, at: `/${key}`, unit, read: (r) => said(isObj(r) ? r[key] : undefined), value: (r) => (isObj(r) ? r[key] : undefined), write: (r, s) => put(r, key, quantityFromText(s, isObj(r) ? r[key] : undefined, unit || '1')) });
 	if (f.key === 'layers' && /^\/geometry\/features\/\d+\/settings\/layers$/.test(f.pointer)) return { kind: 'layers', one: 'layer', shown: new Set(['id', 'thickness', 'sketch', 'nz']), columns: [
-		{ head: 'name', tip: 'name of the layer, a part of the names of its bodies; without one it is L and its number', w: 0.9, at: '/id', unit: '', read: (r) => (isObj(r) ? text(r.id) : ''), value: () => undefined, write: (r, s) => put(r, 'id', s.trim() || undefined) },
+		{ head: 'name', tip: 'name of the layer, a part of the names of its bodies; without one it is L and its number', w: 0.9, word: true, at: '/id', unit: '', read: (r) => (isObj(r) ? text(r.id) : ''), value: () => undefined, write: (r, s) => put(r, 'id', s.trim() || undefined) },
 		quantity('thickness', 'thickness', 'height of the layer: a length or a formula', 'm'),
-		{ head: 'sketches', tip: 'shapes that this layer extrudes, with spaces between them; they stand above the extrusion', w: 1.3, at: '/sketch', unit: '', read: (r) => (isObj(r) && Array.isArray(r.sketch) ? r.sketch.join(' ') : ''), value: () => undefined, write: (r, s) => put(r, 'sketch', words(s).length ? words(s) : undefined) },
+		{ head: 'sketches', tip: 'shapes that this layer extrudes, with spaces between them; they stand above the extrusion', w: 1.3, word: true, at: '/sketch', unit: '', read: (r) => (isObj(r) && Array.isArray(r.sketch) ? r.sketch.join(' ') : ''), value: () => undefined, write: (r, s) => put(r, 'sketch', words(s).length ? words(s) : undefined) },
 		quantity('nz', 'cells', 'mesh cells through the layer: a whole number or a formula; empty = found from the mesh size', '', 0.6)
 	] };
 	if (f.key === 'kPath' || (props && Object.keys(props).length === 2 && 'label' in props && 'k' in props)) return { kind: 'path', one: 'point', shown: new Set(['label', 'k']), columns: [
-		{ head: 'label', tip: 'what stands at this point of the axis', w: 1, at: '/label', unit: '', read: (r) => (isObj(r) ? text(r.label) : ''), value: () => undefined, write: (r, s) => put(r, 'label', s.trim() || undefined) },
+		{ head: 'label', tip: 'what stands at this point of the axis', w: 1, word: true, at: '/label', unit: '', read: (r) => (isObj(r) ? text(r.label) : ''), value: () => undefined, write: (r, s) => put(r, 'label', s.trim() || undefined) },
 		{ head: 'k', tip: 'components along the periodic directions, in units of 2 pi over the period, with spaces between them', w: 1.2, at: '/k', unit: '', read: (r) => (isObj(r) && Array.isArray(r.k) ? r.k.join(' ') : ''), value: () => undefined, write: (r, s) => put(r, 'k', words(s).length ? words(s).map((x) => (NUMBER.test(x) ? Number(x) : x)) : undefined) }
 	] };
 	return null;
@@ -100,7 +101,7 @@ export const moveRow = (r: number, by: -1 | 1): RowsEdit => (rows) => {
 	[out[r], out[to]] = [out[to], out[r]]; [from[r], from[to]] = [from[to]!, from[r]!];
 	return { rows: out, from };
 };
-export const pasteText = (t: Table, c: number, s: string, names: Names): string[][] | null => cellsOf(s, t.columns.length - c, new Set(names.keys()));
+export const pasteText = (t: Table, c: number, s: string, names: Names): Pasted | null => cellsOf(s, t.columns.slice(c).map((x) => ({ head: x.head, number: !x.word })), new Set(names.keys()));
 /** What a row put in at `r` starts with: the point halfway to its neighbours, or a layer like the one it goes before. */
 export function between(t: Table, rows: readonly unknown[], r: number): unknown {
 	const a = rows[r - 1], b = rows[r];
