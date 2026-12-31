@@ -4,6 +4,7 @@
 
 /** The model differs from what the reference describes: one short line, shown with the accuracy. */
 export const SETUP: Readonly<Record<string, string>> = {
+	'tes-chip-steady': 'Neither case matches the paper in both heat and temperatures; the cause is not known. Printed joint, as the model opens: the heat agrees, but silicon, square pad and absorber are too cold. Perfect joint: the temperatures agree, only the square pad misses narrowly, but the heat is about twice as large',
 	'hot-arm-actuator': 'The model keeps every property at its 300 K value and bends linearly; the published one has properties that change with temperature, radiation between the arms and large deflection',
 	'sin-strip': 'The paper does not say whether the measured guide was a strip or a rib; the model is a strip',
 	'silicone-layer-well-shrinkage': 'Not blind: geometry corrected after the measured values were known',

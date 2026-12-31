@@ -72,6 +72,7 @@ export const EXAMPLE_TYPES: Readonly<Record<string, readonly ExampleType[]>> = {
 	'si-slab-te0': ['analytic'],
 	'si-slab-tm0': ['analytic'],
 	'si-rib-waveguide': ['paper-sim'],
+	'tes-chip-steady': ['paper-sim'],
 	'box-acoustics': ['textbook', 'analytic'],
 	'poisson-square': ['analytic'],
 	'heated-wire': ['benchmark', 'textbook', 'analytic'],
@@ -228,7 +229,17 @@ export const EXAMPLE_TYPES: Readonly<Record<string, readonly ExampleType[]>> = {
 
 /** Models without a graded comparison, or with a further one that is only reported: said in the tooltip. `see`: the model
  *  that carries the comparison. */
-export const EXAMPLE_NOTES: Readonly<Record<string, { see?: string; text?: string }>> = {
+/** `more`: paragraphs behind the "i" above the comparison of the open model */
+export const EXAMPLE_NOTES: Readonly<Record<string, { see?: string; text?: string; more?: readonly string[] }>> = {
+	'tes-chip-steady': { more: [
+		'We rebuilt this chip from the numbers and drawings in the paper before looking at its results. Two cases count the same: the joint between sensor and gold ribbon as printed, and a perfect joint. The limits were set before the first solve: 10 % for the heat, 1 mK for the square pad, 0.5 mK for the absorber, 4 mK for the silicon.',
+		'Printed joint: 1653 pW flow into the sensor, against 1728 pW in the paper (4 % lower). The silicon is 7 to 10 mK too cold at all 11 places. Square pad and absorber are 15 to 16 mK too cold relative to the sensor.',
+		'Perfect joint: the silicon agrees within 2.5 mK at all 11 places and the absorber within 0.1 mK. The square pad is 1.075 mK off, just over its limit of 1 mK. The heat is 3681 pW, about twice the published value.',
+		'The compared runs heat the sensor evenly. The model on this page holds the face of the sensor at 92 mK instead and shows 1657 and 3726 pW, 0.3 and 1.2 % more. With the face held, the square pad of the perfect joint would be 0.87 mK off, inside its limit. The even heating was chosen before the first solve, so the miss stands.',
+		'Most dimensions are read from drawings. The published temperatures of the silicon are read from a colour picture, within about 3 mK.',
+		'The published figures do not fit each other either. Temperatures and conductances in Fig. 5b of the paper imply roughly 3 to 4.5 nW, Fig. 4b shows 1.7 nW. They show the chip with and without the opening, but in our model the two differ by only 3 to 6 % in heat. We do not know why.',
+		'Our own observation, not a statement of the paper: the number 5.3 stands there twice, in Table II as 5.3 W/(m2 K) for the joint, and in Fig. 5b as 5.3 uW/K between absorber and sensor (both p. 3 of the accepted version).',
+	] },
 	'silicon-hot-strip': { text: 'Example with example dimensions and power' },
 	'egg-in-changing-water': { text: 'Example dimensions; the heat capacities are calculated from the composition, not measured' },
 	'silicone-layer-well-shrinkage': { text: 'The blind result is on the model without the layer' },
@@ -241,6 +252,7 @@ export const EXAMPLE_NOTES: Readonly<Record<string, { see?: string; text?: strin
 /** Reference of the comparison in plain words, from the citations of the eval cases or the sims header (measured models:
  *  the citation of the record). Needed for every model whose type is not 'none' (test/filters.test.ts). */
 export const REFERENCES: Readonly<Record<string, string>> = {
+	'tes-chip-steady': 'Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672, simulation',
 	'nafems-t4': 'NAFEMS benchmark T4; series solution',
 	'pn-junction': 'Built-in voltage in closed form (Hu); peak field from the first integral of the Poisson-Boltzmann equation',
 	'devsim-diode-1d': 'DEVSIM, example diode_1d in extended precision',

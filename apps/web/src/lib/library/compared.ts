@@ -25,6 +25,8 @@ export interface ComparedRow {
 	/** name and source of the compared quantity, for cases written for the library */
 	label?: string;
 	source?: string;
+	/** computed in a finished run that differs from the model of the site; the browser smoke cannot repeat it */
+	frozen?: true;
 }
 export interface ComparedModel { /** ISO date of the run */ date: string; rows: ComparedRow[] }
 const MODELS = data as unknown as Record<string, ComparedModel>;
@@ -176,7 +178,7 @@ export function judgeMiss(sim: string, x: { case: string; metric: string; refere
 /** Recorded misses of a model that the smoke did not compare: they must not disappear without a word. A value of a case
  *  that is pending does not count as compared, because nothing judges it. */
 export const missesNotSeen = (sim: string, seen: ReadonlyArray<{ case: string; metric: string; casePending?: boolean }>, model: ComparedModel | null = comparedOf(sim)): string[] =>
-	(model?.rows ?? []).filter((r) => statusOf(r) === 'fail').flatMap((r) => {
+	(model?.rows ?? []).filter((r) => !r.frozen && statusOf(r) === 'fail').flatMap((r) => {
 		const x = seen.filter((y) => y.case === r.case && y.metric === r.metric);
 		return x.some((y) => !y.casePending) ? [] : [`recorded miss not compared: ${r.case} ${r.metric}${x.length ? ', its case is pending' : ''}`];
 	});

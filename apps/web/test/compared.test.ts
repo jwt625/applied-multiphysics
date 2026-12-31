@@ -67,6 +67,17 @@ test('shownRow: one unit for both values, digits that show the difference', () =
 	assert.equal(shownRow({ ...row, reference: -2, computed: -1, unit: '1' }).error, '+50');
 });
 
+test('sensor chip at 20 mK: values and misses of the frozen run, both cases', () => {
+	const rows = comparedOf('tes-chip-steady')!.rows, of = (tag: string) => rows.filter((r) => r.metric.includes(tag)).map(statusOf);
+	assert.ok(rows.every((r) => r.frozen && r.gated));
+	assert.deepEqual([of('_printed'), of('_ideal')].map((s) => [s.filter((x) => x === 'pass').length, s.length]), [[1, 14], [12, 14]]);
+	assert.equal(statusOf(rows.find((r) => r.metric === 'dT_pad_ideal')!), 'fail');
+	// the browser cannot repeat them, so it does not ask for them
+	assert.deepEqual(missesNotSeen('tes-chip-steady', []), []);
+	const all = JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, ComparedModel>, m = all['tes-chip-steady']!;
+	assert.match(check({ 'tes-chip-steady': { ...m, rows: [{ ...m.rows[0]!, computed: 1700 }] } })[0]!, /frozen run$/);
+});
+
 test('browser smoke: only a recorded miss with the same value is known', () => {
 	const row: ComparedRow = { case: 'x', metric: 'y', form: 'paper_sim', reference: 4, unit: 'V cm', limit: { rel: 0.1 }, gated: true, computed: 5 };
 	const m: ComparedModel = { date: '2026-12-26', rows: [row] }, x = { case: 'x', metric: 'y', reference: 4, unit: 'V cm' };

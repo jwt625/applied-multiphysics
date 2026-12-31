@@ -3,7 +3,8 @@
 	// The open model against a published value or a calculation: one row per comparison, in the form of the measured cases
 	// (../measured/MeasuredTab.svelte), from compared.json.
 	import { CATALOG } from './catalog';
-	import { REFERENCES } from './example-types';
+	import { EXAMPLE_NOTES, REFERENCES } from './example-types';
+	import InfoPop from '../ui/InfoPop.svelte';
 	import { kindOf, shownRow, STATUS_TEXT, statusOf, type ComparedModel } from './compared';
 	import { gradeRow, gradesOf, levelTags } from './grades';
 	import { levelText, NOT_PUBLISHED, pointsText, solverLevelsOf } from './solver-levels';
@@ -20,12 +21,13 @@
 	/** the error the level rests on, as in the measured cases */
 	const percent = (x: number) => `${x > 0 ? '+' : ''}${fmt(100 * x, 3)}`;
 	const source = $derived(REFERENCES[sim]);
+	const more = $derived(EXAMPLE_NOTES[sim]?.more);
 	const title = $derived(CATALOG.find((e) => e.id === sim)?.title ?? sim);
 </script>
 
 <div class="box">
 	<div class="hd">{#if all}{#each levelTags(all) as t (t.kind)}<span class="tag {t.kind}" data-tip={t.tip}>{t.text}</span>{/each}{/if}<AccuracyInfo /><span>{source ?? title}</span>{#if graded.length}<span class="dim">{n('pass')} of {graded.length} within limits{n('mesh') ? ' on this mesh' : ''}</span>{/if}<span class="dim">run {model.date}</span></div>
-	{#each besideAccuracy(sim) as x (x)}<div class="hd dim">{x}.</div>{/each}
+	{#each besideAccuracy(sim) as x (x)}<div class="hd dim row">{#if more}<InfoPop label="More on this comparison">{#each more as p (p)}<p>{p}</p>{/each}</InfoPop>{/if}<span>{x}.</span></div>{/each}
 	{#if solver?.metrics.length && solver.setup}<div class="hd dim">{solver.setup}.</div>{/if}
 	{#if n('mesh')}<div class="hd dim">{STATUS_TEXT.mesh.tip}.</div>{/if}
 	<table class="pt mono" aria-label="Reference and computed values">
@@ -54,6 +56,7 @@
 <style>
 	.box { position: absolute; inset: 0; overflow: auto; }
 	.hd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 3px 8px; font-size: 11px; }
+	.row { flex-wrap: nowrap; align-items: flex-start; }
 	.c, .sec td { font-family: var(--sans); }
 	.sec td { color: var(--ink-2); background: var(--surface-2); }
 	td.wide { white-space: normal; color: var(--ink-2); }

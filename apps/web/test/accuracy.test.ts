@@ -22,6 +22,11 @@ const LISTED = cat.withMeasured(cat.LISTED_ENTRIES, sums);
 const pair = (simulated: number | null, reference: number | null, o: Partial<Pair> = {}): Pair => ({ simulated, reference, unit: 'V', metric: 'x', series: 's', ...o });
 const near = (a: number | null, b: number) => assert.ok(a !== null && Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
 
+test('a temperature in mK counts from the coldest surroundings, as in K', () => {
+	near(errorOf(pair(48, 58, { unit: 'mK', metric: 'T_a', base: 0.02 })), -10 / 38);
+	near(errorOf(pair(-3, -2, { unit: 'mK', metric: 'dT_a', base: 0.02 })), -0.5);
+});
+
 test('levels: the limits belong to the better level', () => {
 	assert.deepEqual([0, 0.001, 0.0011, -0.01, 0.011, 0.1, -0.11, 5].map(levelOf), ['l3', 'l3', 'l2', 'l2', 'l1', 'l1', 'off', 'off']);
 	assert.equal(levelOf(errorOf(pair(1.1, 1))!), 'l1');

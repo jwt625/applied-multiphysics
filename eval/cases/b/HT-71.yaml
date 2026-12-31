@@ -1,0 +1,94 @@
+# HT-71: chip with a transition edge sensor, steady state, against the simulation of Carlson et al. 2026.
+# Limits fixed before the first solve, published values compared after the freeze. The values computed stand in
+# runs/blind-frozen/carlson2026/RESULTS.json: there the sensor is heated by a uniform flux until its mean is 92 mK, while
+# the model of the site holds its face at 92 mK. So the harness does not solve this case; apps/web/scripts/compared-models.ts
+# --frozen HT-71 takes the frozen values.
+schema: amp-eval/0
+id: HT-71
+class: b
+title: Chip with a transition edge sensor at 20 mK, heat and temperatures in the steady state
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond]
+dimension: 3D
+units: SI
+source:
+  citation: "M. Carlson, R. Jain, R. Fitzgerald, D. Schmidt, G. O'Neil, J. Nobles, D. Becker, Finite Element Simulation of Transition Edge Sensor Temperature Profile and Pulse Shape, IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672"
+  doi: 10.1109/tasc.2026.3766672
+spec: {status: pending, ref: sims/tes-chip-steady.yaml, reason: "graded with a uniform heat flux on the sensor, adjusted to a mean of 92 mK; the sims file holds the face of the sensor at 92 mK"}
+references:
+  - {id: P_printed, metric_id: P_printed, quantity: "Printed joint, solid chip: heat into the sensor", value: 1727.5, unit: pW, tolerance: {rel: 0.1}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 4b, steady level, read from the plot within 1.5 pW", accessed: 2026-12-30}, note: "the paper counts heat into the sensor as negative"}
+  - {id: dT_pad_printed, metric_id: dT_pad_printed, quantity: "Printed joint, open chip: square pad minus sensor", value: -2.3, unit: mK, tolerance: {abs: 1.0}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 5b, difference of two printed temperatures", accessed: 2026-12-30}}
+  - {id: dT_abs_printed, metric_id: dT_abs_printed, quantity: "Printed joint, open chip: absorber minus sensor", value: -0.3, unit: mK, tolerance: {abs: 0.5}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 5b, difference of two printed temperatures", accessed: 2026-12-30}}
+  - {id: T_printed_full_1, metric_id: T_printed_full_1, quantity: "Printed joint, solid chip: silicon at x 0.12, y 4.78 mm", value: 58, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_printed_full_2, metric_id: T_printed_full_2, quantity: "Printed joint, solid chip: silicon at x 0.12, y 2.45 mm", value: 59, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_printed_full_3, metric_id: T_printed_full_3, quantity: "Printed joint, solid chip: silicon at x 0.12, y 0.12 mm", value: 62, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_printed_full_4, metric_id: T_printed_full_4, quantity: "Printed joint, solid chip: silicon at x 1.1, y 2.6 mm", value: 62, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_printed_full_5, metric_id: T_printed_full_5, quantity: "Printed joint, solid chip: silicon at x 2.0, y 0.9 mm", value: 69, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_printed_full_6, metric_id: T_printed_full_6, quantity: "Printed joint, solid chip: silicon at x 2.45, y 4.78 mm", value: 61, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_printed_cutout_1, metric_id: T_printed_cutout_1, quantity: "Printed joint, open chip: silicon at x 0.12, y 4.78 mm", value: 53, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3c, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_printed_cutout_2, metric_id: T_printed_cutout_2, quantity: "Printed joint, open chip: silicon at x 0.12, y 2.45 mm", value: 58, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3c, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_printed_cutout_3, metric_id: T_printed_cutout_3, quantity: "Printed joint, open chip: silicon at x 0.12, y 0.12 mm", value: 63, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3c, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_printed_cutout_4, metric_id: T_printed_cutout_4, quantity: "Printed joint, open chip: silicon at x 1.1, y 2.6 mm", value: 57, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3c, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_printed_cutout_5, metric_id: T_printed_cutout_5, quantity: "Printed joint, open chip: silicon at x 2.0, y 0.9 mm", value: 70, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3c, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: P_ideal, metric_id: P_ideal, quantity: "Perfect joint, solid chip: heat into the sensor", value: 1727.5, unit: pW, tolerance: {rel: 0.1}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 4b, steady level, read from the plot within 1.5 pW", accessed: 2026-12-30}, note: "the paper counts heat into the sensor as negative"}
+  - {id: dT_pad_ideal, metric_id: dT_pad_ideal, quantity: "Perfect joint, open chip: square pad minus sensor", value: -2.3, unit: mK, tolerance: {abs: 1.0}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 5b, difference of two printed temperatures", accessed: 2026-12-30}}
+  - {id: dT_abs_ideal, metric_id: dT_abs_ideal, quantity: "Perfect joint, open chip: absorber minus sensor", value: -0.3, unit: mK, tolerance: {abs: 0.5}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 5b, difference of two printed temperatures", accessed: 2026-12-30}}
+  - {id: T_ideal_full_1, metric_id: T_ideal_full_1, quantity: "Perfect joint, solid chip: silicon at x 0.12, y 4.78 mm", value: 58, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_ideal_full_2, metric_id: T_ideal_full_2, quantity: "Perfect joint, solid chip: silicon at x 0.12, y 2.45 mm", value: 59, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_ideal_full_3, metric_id: T_ideal_full_3, quantity: "Perfect joint, solid chip: silicon at x 0.12, y 0.12 mm", value: 62, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_ideal_full_4, metric_id: T_ideal_full_4, quantity: "Perfect joint, solid chip: silicon at x 1.1, y 2.6 mm", value: 62, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_ideal_full_5, metric_id: T_ideal_full_5, quantity: "Perfect joint, solid chip: silicon at x 2.0, y 0.9 mm", value: 69, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_ideal_full_6, metric_id: T_ideal_full_6, quantity: "Perfect joint, solid chip: silicon at x 2.45, y 4.78 mm", value: 61, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3b, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_ideal_cutout_1, metric_id: T_ideal_cutout_1, quantity: "Perfect joint, open chip: silicon at x 0.12, y 4.78 mm", value: 53, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3c, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_ideal_cutout_2, metric_id: T_ideal_cutout_2, quantity: "Perfect joint, open chip: silicon at x 0.12, y 2.45 mm", value: 58, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3c, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_ideal_cutout_3, metric_id: T_ideal_cutout_3, quantity: "Perfect joint, open chip: silicon at x 0.12, y 0.12 mm", value: 63, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3c, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_ideal_cutout_4, metric_id: T_ideal_cutout_4, quantity: "Perfect joint, open chip: silicon at x 1.1, y 2.6 mm", value: 57, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3c, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+  - {id: T_ideal_cutout_5, metric_id: T_ideal_cutout_5, quantity: "Perfect joint, open chip: silicon at x 2.0, y 0.9 mm", value: 70, unit: mK, tolerance: {abs: 4}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 3c, colour of the picture, read within 3 mK", accessed: 2026-12-30}}
+reference_results: []
+rights:
+  source_license: "accepted version of an IEEE article; states: U.S. Government work not protected by U.S. copyright"
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+missing:
+  - {input: "most dimensions of pads, ribbons and absorber", assumption: "read from Figs. 1c and 2b"}
+  - {input: "power inside the sensor and its circuit", assumption: "uniform heat flux on the free face of the sensor"}
+notes: >-
+  Two cases of equal weight: the joint between sensor and ribbon as printed in Table II (5.3 W/(m2 K)), and a perfect joint.
+  With the face of the sensor held at 92 mK the square pad of the second case would be 0.87 mK off, inside its limit; the
+  uniform flux was fixed before the first solve, so the miss stands.
+created: 2026-12-30
+x-frozen:
+  sim: tes-chip-steady
+  date: 2026-12-30
+  file: runs/blind-frozen/carlson2026/RESULTS.json
+  # reference: [run, value in that run]
+  rows:
+    P_printed: [printed-full, "heat pW"]
+    dT_pad_printed: [printed-cutout, "pad-TES mK"]
+    dT_abs_printed: [printed-cutout, "abs-TES mK"]
+    T_printed_full_1: [printed-full, "p1 mK"]
+    T_printed_full_2: [printed-full, "p2 mK"]
+    T_printed_full_3: [printed-full, "p3 mK"]
+    T_printed_full_4: [printed-full, "p4 mK"]
+    T_printed_full_5: [printed-full, "p5 mK"]
+    T_printed_full_6: [printed-full, "p6 mK"]
+    T_printed_cutout_1: [printed-cutout, "p1 mK"]
+    T_printed_cutout_2: [printed-cutout, "p2 mK"]
+    T_printed_cutout_3: [printed-cutout, "p3 mK"]
+    T_printed_cutout_4: [printed-cutout, "p4 mK"]
+    T_printed_cutout_5: [printed-cutout, "p5 mK"]
+    P_ideal: [ideal-full, "heat pW"]
+    dT_pad_ideal: [ideal-cutout, "pad-TES mK"]
+    dT_abs_ideal: [ideal-cutout, "abs-TES mK"]
+    T_ideal_full_1: [ideal-full, "p1 mK"]
+    T_ideal_full_2: [ideal-full, "p2 mK"]
+    T_ideal_full_3: [ideal-full, "p3 mK"]
+    T_ideal_full_4: [ideal-full, "p4 mK"]
+    T_ideal_full_5: [ideal-full, "p5 mK"]
+    T_ideal_full_6: [ideal-full, "p6 mK"]
+    T_ideal_cutout_1: [ideal-cutout, "p1 mK"]
+    T_ideal_cutout_2: [ideal-cutout, "p2 mK"]
+    T_ideal_cutout_3: [ideal-cutout, "p3 mK"]
+    T_ideal_cutout_4: [ideal-cutout, "p4 mK"]
+    T_ideal_cutout_5: [ideal-cutout, "p5 mK"]

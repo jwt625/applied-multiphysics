@@ -22,6 +22,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Fixed: on a phone, a line plot or far field with a list of modes or frequencies was wider than the screen.
 - Fixed: curves of one quantity at several modes became one curve drawn several times, with the names of the old modes, when another mode was chosen. It is now drawn once.
 - The file name of a saved animation over a sweep holds the mode, frequency or time that was chosen.
+- New model: a superconducting thermometer on a silicon chip at 20 mK (Carlson et al. 2026), compared with the simulation in the paper. Neither the printed joint nor a perfect one matches both heat and temperatures; both cases are shown with their misses.
 
 ## 0.3.0 - 2026-12-29
 
