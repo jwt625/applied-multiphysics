@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Opens a model of the visitor, or one carried by a link, as a session of the workbench that is saved from then on.
-import type { Registry } from '@amp/spec';
+import { createOpLog, type Registry } from '@amp/spec';
 import { Session } from '../workbench/session.svelte';
 import { ModelState } from '../state/model.svelte';
 import { decodeText, notAModel } from './files';
 import { loadCaseFor } from '../cases';
+import { diffPatch } from '../state/diff';
+import { newModelText } from '../state/new-model';
+import { defaultModel, FIRST_PICKS } from '../state/setup';
 import { own } from './store.svelte';
 
 export type Opened = { session: Session; stop: () => void } | { reason: string; raw?: string };
@@ -32,4 +35,12 @@ export async function openCarried(code: string, reg: Registry): Promise<Opened> 
 	if (no) return { reason: `The link holds no model that can be opened: ${no}.`, raw: text };
 	const model = await ModelState.open('shared', text, reg);
 	return { session: await over(model), stop: own.attach(model, { id: '', rev: 0 }) };
+}
+
+/** The first model of the start page: a complete one with example values, kept from the first change on. */
+export async function openStart(reg: Registry): Promise<Opened> {
+	const log = await createOpLog(newModelText(FIRST_PICKS.space, ''), { registry: reg });
+	await log.apply(diffPatch(log.data, defaultModel(FIRST_PICKS, reg)), { actor: 'user' });
+	const model = await ModelState.open('start', log.text, reg);
+	return { session: Session.of(model), stop: own.attach(model, { id: '', rev: 0 }) };
 }

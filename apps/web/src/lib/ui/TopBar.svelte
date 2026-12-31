@@ -12,7 +12,7 @@
 	const same = $derived(sim ? playOf(sim) : null);
 	const play = $derived(same ?? { sim: HEROES[0] ?? DEFAULT_SIM, query: '' });
 	const links = $derived([
-		{ id: 'workbench', label: 'Workbench', href: `${resolve('/workbench')}?sim=${encodeURIComponent(sim ?? DEFAULT_SIM)}`, tip: page === 'play' && sim ? 'Open this model in the workbench' : 'Build, solve and edit a model' },
+		{ id: 'workbench', label: 'Workbench', href: `${resolve('/workbench')}${sim ? `?sim=${encodeURIComponent(sim)}` : ''}`, tip: page === 'play' && sim ? 'Open this model in the workbench' : 'Make, solve and edit a model' },
 		{ id: 'play', label: 'Play', href: `${resolve('/play/[sim]', { sim: play.sim })}${play.query}`, tip: page === 'workbench' ? (same ? 'Open this model in Play, with sliders and handles' : `This model has no Play view: opens another one (${HEROES.length} have it)`) : 'Models with sliders and handles' },
 		{ id: 'materials', label: 'Materials', href: resolve('/materials'), tip: 'Published material properties with their sources' },
 		{ id: 'about', label: 'About', href: resolve('/about'), tip: 'What this is, version and source code' },

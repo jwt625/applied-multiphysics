@@ -358,3 +358,28 @@ Trial A in at most 230 steps without a typed name of a body or face; B and C as 
   - A model that is no example, an aluminium plate with a pin, built by hand at both widths before the last merge: 395.66 to 397.01 K; the balance of heat by hand gives a mean of 396.56 K.
   - Found by the checks and repaired: a typed part of a name was dropped without a word; Tab from Compute no longer reached the results; the trial script chose the wrong wave for the plots of C since the numbers of modes count from 1.
 - Known: B at 390 px stopped twice with "top is nowhere to be clicked" on an earlier build and passed on the last one; the cause was not found. On a phone every pick needs Done to come back. The layers of an extrude are still typed as code (phase 3).
+
+## 10. Start page with steps
+
+Owner, 2026-12-30, after opening /workbench, getting the plate with a hole and not finding the "+": "make it show a model creation landing page, and help navigate the user to setup default configs step by step thru geom, physics/multiphysics, materials, and solver types." This replaces the point "A step-by-step assistant" of section 5 and the New panel of section 3.
+
+Plan, 2026-12-30 21:45. Branch `create-start`, stacked on `create-pick`.
+
+### Design
+- **One page to create.** /workbench without a model in the address opens it, and so do "+ New" and "New model". It also continues an own model, opens a file and leads to the examples.
+- **No second editor.** The page is the workbench with one panel, Setup, in place of the tree and the settings. The model behind it is an ordinary model from the first moment, with the same picture, picking, forms, list of what is missing, undo and saving. Leaving the panel at any time shows the same model in the full workbench.
+- **Complete from the start.** The model holds a working default for every step (3D block, heat, aluminium, steady state, one plot), so Next only shows the next part of it. `state/setup.ts` builds the default model of a choice (space, shape, physics, couplings, study).
+- **A changed choice** is a merge of three models: the default of the old choice, the model as it is, the default of the new one. What the visitor changed stays where its entry still exists; names of faces follow their role (first end, second end, outside) from shape to shape. What cannot stay is named. One operation, so Undo takes it back.
+- **Example values** are parameters with the origin "Own choice" and the source "Example value". The tag "example" reads that origin; an edit of the value drops it by the rule that exists since section 8. Material values come from the library only.
+- **Saved** under Yours from the first change on; the step stands in the address (`setup=`), so a reload comes back to it. A page that was only looked at leaves nothing behind.
+
+### Target
+From /workbench to a solved default model in at most 4 clicks (Next, Next, Next, Compute), nothing typed. Another choice of space, shape, physics or study: one click each.
+
+### Order
+1. Preview for the owner: all four steps for 3D heat up to Compute.
+2. After his feedback: every combination of space and physics that the lists offer, with defaults through to Compute, by a script in Node (solves, finite values, plot not empty); couplings; browser tests at 1440 and 390 px.
+
+### Progress
+- 2026-12-30 21:54. Preview built. 3D heat from /workbench to a solved model: 4 clicks, nothing typed, nothing missing, at 1440 and 390 px in a headless browser. In Node the defaults of heat, solid, currents and electrostatics solve in steady state with finite values on all eight shapes. Joule heating in a cylinder gives 308 K in the middle; V^2 sigma/(8 k) by hand gives a rise of 8 K.
+- Not done: defaults for the other physics and for frequency, mode and band studies; browser tests; the scripts that use the old New panel; the changelog line.
