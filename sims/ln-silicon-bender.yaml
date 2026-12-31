@@ -1,12 +1,12 @@
 # Bender: lithium niobate between two aluminium layers on a silicon beam, a slice of a wide beam. Tones, and the movement of the free end over frequency.
 # Sizes, crystal cut and loss are the author's own design. Drawn with y along the normal of the beam and z along its width.
-# Mesh (own runs 2026-12-28, near-by material values): cells of 200, 100 and 50 nm give 10.029, 10.032 and 10.033 nm per volt and 4.9945, 4.9939 and 4.9936 MHz.
-# Layered plate with the crystal free to shear, same values: 10.19 nm per volt, 4.983 MHz, charge 0.4 % higher than the model. The formula leaves out the held end,
+# Mesh (own runs 2026-12-30): cells of 200, 100 and 50 nm give 4.8721, 4.8716 and 4.8713 MHz, cells of 200 and 100 nm 9.836 and 9.839 nm per volt.
+# Layered plate with the crystal free to shear, same values: 9.99 nm per volt, 4.861 MHz, charge 0.4 % higher than the model. The formula leaves out the held end,
 # where the layers cannot widen.
 schema: amp-spec/0
 id: ln-silicon-bender
 title: Lithium niobate bender on silicon
-description: "A thin beam, 12 um long, of silicon, aluminium, lithium niobate and aluminium, held at one end. A voltage between the two aluminium layers stretches the crystal along the beam; the silicon below does not follow, so the beam bends. At low frequency the free end moves 9.6 nm per volt. Near the first bending tone at 4.6 MHz it moves far more, above it less and in the opposite direction. Drawn is a slice 0.2 um wide out of a wide beam."
+description: "A thin beam, 12 um long, of silicon, aluminium, lithium niobate and aluminium, held at one end. A voltage between the two aluminium layers stretches the crystal along the beam; the silicon below does not follow, so the beam bends. At low frequency the free end moves 9.8 nm per volt. Near the first bending tone at 4.9 MHz it moves far more, above it less and in the opposite direction. Drawn is a slice 0.2 um wide out of a wide beam."
 params:
   L: {value: 12, unit: um, description: "length of the beam"}
   t_Si: {value: 220, unit: nm, description: "thickness of the silicon"}
@@ -31,7 +31,7 @@ physics:
   - id: solid
     type: elastic
     select: ['dom:slice']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], y: [0, 0, 1]}]}
     bcs:
       - {id: root, type: fixed, select: ['bnd:si.left', 'bnd:al_low.left', 'bnd:ln.left', 'bnd:al_up.left']}
       - {id: along, type: periodic, select: ['bnd:slice.bottom', 'bnd:slice.top'], settings: {uniform: true}}
@@ -47,7 +47,7 @@ mesh:
   size: {hmax: h}
 studies:
   - {id: tones, type: eigen, physics: [solid, es], settings: {nModes: 6}}
-  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [0.0001 MHz, 0.01 MHz, 0.1 MHz, 0.5 MHz, 1 MHz, 1.5 MHz, 2 MHz, 2.5 MHz, 3 MHz, 3.5 MHz, 4 MHz, 4.3 MHz, 4.5 MHz, 4.6 MHz, 4.647 MHz, 4.7 MHz, 4.8 MHz, 5 MHz, 5.4 MHz, 6 MHz, 7 MHz, 8 MHz, 10 MHz]}}
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [0.0001 MHz, 0.01 MHz, 0.1 MHz, 0.5 MHz, 1 MHz, 1.5 MHz, 2 MHz, 2.5 MHz, 3 MHz, 3.5 MHz, 4 MHz, 4.4 MHz, 4.6 MHz, 4.8 MHz, 4.85 MHz, 4.872 MHz, 4.9 MHz, 5 MHz, 5.4 MHz, 6 MHz, 7 MHz, 8 MHz, 10 MHz]}}
 results:
   datasets:
     - {id: sol_m, type: solution, data: tones}
@@ -60,8 +60,8 @@ results:
       items:
         - {id: f1, type: global, expr: solid.f_0, unit: MHz, label: "first bending"}
         - {id: f2, type: global, expr: solid.f_1, unit: MHz, label: "second bending"}
-        - {id: f3, type: global, expr: solid.f_2, unit: MHz, label: "third bending"}
-        - {id: f4, type: global, expr: solid.f_3, unit: MHz, label: "swinging sideways"}
+        - {id: f3, type: global, expr: solid.f_2, unit: MHz, label: "swinging sideways"}
+        - {id: f4, type: global, expr: solid.f_3, unit: MHz, label: "third bending"}
         - {id: f5, type: global, expr: solid.f_4, unit: MHz, label: "stretching along the beam"}
         - {id: f6, type: global, expr: solid.f_5, unit: MHz, label: "fourth bending"}
     - id: ev_tip
@@ -110,7 +110,7 @@ results:
         - {id: stress_d, type: deformation, expr: solid.u_re, scale: auto}
     - id: bend_1
       type: plot3d
-      label: "First bending tone, 4.6 MHz"
+      label: "First bending tone, 4.9 MHz"
       data: sol_m
       steps: 0
       items:
@@ -118,7 +118,7 @@ results:
         - {id: bend_1_d, type: deformation, expr: solid.u, scale: auto}
     - id: bend_2
       type: plot3d
-      label: "Second bending tone, 28.7 MHz"
+      label: "Second bending tone, 30.1 MHz"
       data: sol_m
       steps: 1
       items:
@@ -126,15 +126,15 @@ results:
         - {id: bend_2_d, type: deformation, expr: solid.u, scale: auto}
     - id: bend_3
       type: plot3d
-      label: "Third bending tone, 78.7 MHz"
+      label: "Third bending tone, 82.2 MHz"
       data: sol_m
-      steps: 2
+      steps: 3
       items:
         - {id: bend_3_s, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: nm}
         - {id: bend_3_d, type: deformation, expr: solid.u, scale: auto}
     - id: stretch_1
       type: plot3d
-      label: "Stretching tone, 134 MHz"
+      label: "Stretching tone, 139 MHz"
       data: sol_m
       steps: 4
       items:
@@ -152,12 +152,13 @@ provenance:
     couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "crystal and model axes are the same: crystal x along the beam, crystal y along the normal, the c axis across the beam"}
     materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
     materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
-    materials.Si.ref: {basis: handbook, source: "materials/silicon.yaml: rho, C (stiffness of the crystal, cube axes along the edges of the beam)", date: 2026-12-28}
+    materials.Si.ref: {basis: handbook, source: "materials/silicon.yaml: rho, C (stiffness of the crystal)", date: 2026-12-30}
+    physics.solid.settings.crystals: {basis: user, date: 2026-12-30, note: "assumption: film of a standard (100) wafer, normal y = [001], beam along x = [110] (usual orientation, Hopcroft, Nix and Kenny 2010 p.230)"}
 assumptions:
   - {text: "All movement is the same along the width: a wide beam, which cannot widen when it is bent", paths: [physics.solid.bcs.along]}
-  - {text: "Silicon crystal with its cube axes along the edges of the beam, the softest direction; a beam cut along a face diagonal is stiffer", paths: [materials.Si]}
+  - {text: "Crystalline silicon, film of a (100) wafer with the beam along <110>, the usual orientation. A beam along a cube axis is softer", paths: [physics.solid.settings.crystals]}
   - {text: "The end is held without any give, and no stress is left from fabrication", paths: [physics.solid.bcs.root]}
-  - {text: "Vibration in vacuum; loss in the crystal only. In air the peak at 4.6 MHz is lower and wider", paths: [params.eta]}
+  - {text: "Vibration in vacuum; loss in the crystal only. In air the peak at 4.9 MHz is lower and wider", paths: [params.eta]}
   - {text: "No electric field outside the crystal", paths: [physics.es]}
 missing:
   - {what: "measured loss of a beam like this", needed_for: [solution]}

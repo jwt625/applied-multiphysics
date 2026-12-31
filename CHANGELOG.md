@@ -9,6 +9,13 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Rubber now stops with a reason instead of a wrong or misleading result: a study that steps the friction (it was kept constant without a word), a wall that is itself a rubber body, two rubber bodies in one physics, a wall that starts inside the rubber, a bulk modulus below the shear modulus, a cell folded at its corner.
 - Rubber ring in a groove: the comparison is finished without levels, because in the other calculation the lid passes through the ring without touching it.
 - Folding table: the braces start at the axis of the top bar, 8.65 mm lower than before, as in the original table; the middle sags 16.5 instead of 16.1 mm. The cause of the remaining difference from the other calculation is found: the thin wall of a leg gives way where a low bar meets it, which solid bars with firm joints leave out.
+- Silicon in the six models of lithium niobate with silicon lies as in the film of a usual chip, with <110> along the device. Before, its cube axes lay along the edges of the model. The frequencies move by 1 to 9 %, except for the films at 100 GHz, whose peak stays:
+  - Bender: bending tones 4 to 5 % higher (4.87 instead of 4.65 MHz), swinging sideways 9 % lower, the free end moves 2.4 % further at 1 V.
+  - Transducer on a silicon plate: conductance peak at 1.62 instead of 1.77 GHz; the frequencies of the model and its plots follow.
+  - Transducer cell: the wave of the fingers at 5.66 instead of 5.59 GHz, its largest conductance 0.38 instead of 0.51 mS.
+  - Silicon strip on fingers: waves 1 to 3 % away; the second wave of the strip now lies above the first of the ridge.
+  - Sound into a silicon strip: the share that goes on stays within 0.3 points.
+- New: in a piezoelectric model the solid can list the orientation of a crystal by itself (`crystals`), apart from the orientation that the coupling gives to the others. Before, such a model stopped with a message.
 - Fixed: a click on a 3D picture of a formula, such as the length of a vector, now gives its value at that place. Before, nothing was read.
 - Fixed: where a 3D picture shows only slices or surfaces of equal value, a click reads the slice that is seen, not the hidden outside of the body.
 - Fixed: small dark dots in slices through bodies with round walls. They were narrow gaps between cells with curved and with straight sides.
