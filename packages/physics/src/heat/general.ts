@@ -16,10 +16,13 @@ import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.t
 import type { StageTimer } from '../common/solution.ts';
 import { CHANGE_T, FIRST_RESIDUAL, RESIDUAL, track } from '../common/convergence.ts';
 import { SparseLU } from './lu.ts';
+import type { Storage } from './storage.ts';
 
-/** Conductivity against temperature, W/(m K) and K. Outside `range` the end value is used while iterating; a result there is an error. */
+/** Conductivity, W/(m K), or heat capacity, J/(kg K), against temperature. Outside `range` the end value is used while iterating; a result there is an error. */
 export interface KOfT {
   value(T: number): number; slope(T: number): number; constant?: boolean; range?: [number, number]; label: string;
+  /** temperatures at which a table bends (heat capacity: the integral starts a new piece there) */
+  breaks?: number[];
   /** value and slope at all temperatures of a list in one call; the same numbers as value() and slope() to rounding */
   many?(T: Float64Array, value: Float64Array, slope: Float64Array): void;
 }
@@ -34,10 +37,12 @@ export interface Kernel {
   /** law of each cell, -1 = the isotropic constant k */
   cell: Int32Array; laws: ConductivityLaw[];
   flow: HeatFlow[]; rhoCp?: Float64Array;
+  /** gradients from differences within a cell: a uniform temperature then conducts exactly nothing. Needed where conduction is faster than storing by many powers of ten */
+  differences?: boolean;
   /** volume source and exchange coefficient at a point, for the streamline-upwind residual: [Q + b T_ext, b] */
   source(x: Float64Array, cell: number, t: number, out: Float64Array): void;
 }
-export interface KernelInfo { /** heat lost to the flow, int rho cp u . grad T (weight r in axisymmetry) */ carried: number; /** first value of k that is not positive */ bad?: string; /** first temperature outside the range of its law */ outside?: string; /** cells with a Peclet number above 1, and those of them without stabilisation */ coarse: number; off: number }
+export interface KernelInfo { /** heat lost to the flow, int rho cp u . grad T (weight r in axisymmetry) */ carried: number; /** first value of k that is not positive */ bad?: string; /** temperature there, K */ badT?: number; /** first temperature outside the range of its law */ outside?: string; /** cells with a Peclet number above 1, and those of them without stabilisation */ coarse: number; off: number }
 
 /** Second derivatives of the shape functions on the reference cell: nn x rd x rd, or null when all vanish. */
 function refHessian(type: string, p: ArrayLike<number>): Float64Array | null {
@@ -111,6 +116,7 @@ export function assembleKernel(g: Kernel, pat: Csr, T: Float64Array, t: number, 
     if (lists && c >= B.from + BLOCK) evaluateBlock(g, c - c % BLOCK, T, tab.N, nn, rule.n, B);
     gatherX(m.nodes, dim, conn, c, nn, X);
     for (let a = 0; a < nn; a++) { Te[a] = T[conn[nn * c + a]!]!; He[a] = rate ? rate.hist[conn[nn * c + a]!]! : 0; }
+    const T0 = g.differences ? Te[0]! : 0;
     Re.fill(0); Je.fill(0); Pe.fill(0);
     const law = g.cell[c]! >= 0 ? g.laws[g.cell[c]!]! : null, fl = flowOf[c]! >= 0 ? g.flow[flowOf[c]!]! : null, rc = fl ? g.rhoCp![c]! : 0;
     let coarse = false;
@@ -119,7 +125,7 @@ export function assembleKernel(g: Kernel, pat: Csr, T: Float64Array, t: number, 
       x.fill(0); gT.fill(0);
       for (let a = 0; a < nn; a++) {
         const N = tab.N[q * nn + a]!; Tq += N * Te[a]!; hq += N * He[a]!;
-        for (let d = 0; d < dim; d++) { x[d]! += N * X[dim * a + d]!; gT[d]! += G[dim * a + d]! * Te[a]!; }
+        for (let d = 0; d < dim; d++) { x[d]! += N * X[dim * a + d]!; gT[d]! += G[dim * a + d]! * (Te[a]! - T0); }
       }
       if (axi) w *= x[0]!;
       // conductivity tensor, its slope times grad T, and the sum of k_i' (e_i . grad T)^2
@@ -135,7 +141,7 @@ export function assembleKernel(g: Kernel, pat: Csr, T: Float64Array, t: number, 
             if (r && Tc !== Tq && !info.outside && Math.abs(Tq - Tc) > 1e-9 * Math.abs(Tc)) info.outside = `${Number(Tq.toPrecision(6))} K in ${where(c)}; ${L.label} is given from ${Number(r[0].toPrecision(6))} to ${Number(r[1].toPrecision(6))} K`;
             const z = L.many ? B.at[c - B.from]! + i * rule.n + q : -1;
             kv = z < 0 ? L.value(Tc) : B.value[z]!; ks = Tc !== Tq || L.constant ? 0 : z < 0 ? L.slope(Tq) : B.slope[z]!;
-            if (!(kv > 0 || (kv === 0 && L.constant)) || !Number.isFinite(kv)) { info.bad ??= `${L.label} = ${kv} W/(m K) at ${Number(Tq.toPrecision(6))} K in ${where(c)}`; kv = Number.NaN; }
+            if (!(kv > 0 || (kv === 0 && L.constant)) || !Number.isFinite(kv)) { info.badT ??= Tq; info.bad ??= `${L.label} = ${kv} W/(m K) at ${Number(Tq.toPrecision(6))} K in ${where(c)}`; kv = Number.NaN; }
           }
           let eg = 0; for (let d = 0; d < dim; d++) eg += ax[dim * i + d]! * gT[d]!;
           bend += ks * eg * eg;
@@ -230,10 +236,12 @@ export interface StepSystem {
   pat: Csr; K: Float64Array; M?: Float64Array; fixed: Uint8Array;
   /** surface radiation: residual and tangent, or null */
   rad: ((T: Float64Array, t: number, R: Float64Array, J: Float64Array | null) => void) | null;
+  /** heat capacity against temperature: a S(T) in place of a M T in its cells (time steps only) */
+  store?: Storage;
 }
 export interface StepReport { iterations: number; change: number; residual: number }
 
-/** One solve of K T + a M T + kernel(T) + radiation(T) = rhs on the free nodes, by Newton with step halving. */
+/** One solve of K T + a M T + a S(T) + kernel(T) + radiation(T) = rhs on the free nodes, by Newton with step halving. */
 export class KernelSolver {
   readonly g: Kernel; private S: StepSystem; private kind: 'cholesky' | 'amg-pcg';
   private map: ReturnType<typeof restrict> | null = null;
@@ -242,13 +250,14 @@ export class KernelSolver {
   info: KernelInfo = { carried: 0, coarse: 0, off: 0 };
   constructor(g: Kernel, S: StepSystem, kind: 'cholesky' | 'amg-pcg') {
     this.g = g; this.S = S; this.kind = kind; this.unsymmetric = g.flow.length > 0;
-    this.nonlinear = !!S.rad || g.laws.some((l) => l.k.some((k) => !k.constant));
+    this.nonlinear = !!S.rad || !!S.store || g.laws.some((l) => l.k.some((k) => !k.constant));
   }
   /** rhs minus all terms at T, on every node; k that is not positive gives NaN. */
   residual(T: Float64Array, t: number, a: number, hist: Float64Array | null, rhs: Float64Array, J: Float64Array | null = null, P: Float64Array | null = null): Float64Array {
-    const { pat, K, M, rad } = this.S, n = pat.n, r = new Float64Array(n);
+    const { pat, K, M, rad, store } = this.S, n = pat.n, r = new Float64Array(n);
     this.info = assembleKernel(this.g, pat, T, t, hist ? { a, hist } : null, r, J, P);
     if (rad) { rad(T, t, r, J); if (P) rad(T, t, new Float64Array(n), P); }
+    if (store && a) store.add(T, a, r, [J, P]);
     for (let i = 0; i < n; i++) {
       let s = 0; for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) s += (K[z]! + (a && M ? a * M[z]! : 0)) * T[pat.colidx[z]!]!;
       r[i] = rhs[i]! - s - r[i]!;
@@ -261,7 +270,14 @@ export class KernelSolver {
     const { pat, fixed } = this.S, n = pat.n, start = T.slice(), when = o.steady ? 'the stationary solve' : `the time step to t = ${Number(t.toPrecision(6))} s`;
     let change = Infinity, r0 = 0, short = false;
     const tc = this.nonlinear ? track('nonlinear', ...CHANGE_T)?.begin(o.tol) : null, trr = this.nonlinear ? track('nonlinear', ...FIRST_RESIDUAL)?.begin() : null;
-    const stopK = (): never => { throw new Error(`heat: the conductivity must be positive: ${this.info.bad ?? 'a value is not finite'} (${when}). Check the expression and the temperatures it is used at`); };
+    const store = a ? this.S.store : undefined, least = store ? 1e-9 : 1 / 500;   // smallest part of a Newton step; cp as T^3 can ask for very small first ones
+    // cp and k as powers of T vanish at 0 K: a step that asks for less heat than is left runs there
+    const cold = (): void => {
+      if (!store) return;
+      const least = (v: Float64Array): number => { let s = Infinity; for (let i = 0; i < n; i++) if (!fixed[i]) s = Math.min(s, v[i]!); return s; };
+      if (Math.min(least(T), this.info.badT ?? Infinity, store.badT ?? Infinity) < 0.05 * least(start)) throw new Error(`heat: the temperature runs towards 0 K (${when}). Either the step is too long for this cooling: use smaller time steps, or bdf1, which does not extrapolate. Or a surface temperature changes suddenly on a coarse mesh, and the cells beside it swing below the coldest value: use a finer mesh there or a longer first step`);
+    };
+    const stopK = (): never => { cold(); if (store?.bad && !this.info.bad) throw new Error(`heat: the heat capacity must be positive: ${store.bad} (${when}). Check the expression and the temperatures it is used at`); throw new Error(`heat: the conductivity must be positive: ${this.info.bad ?? 'a value is not finite'} (${when}). Check the expression and the temperatures it is used at`); };
     for (let it = 1; it <= o.maxIt; it++) {
       if (o.signal?.aborted) throw new Error('run cancelled');
       const reuse = !this.nonlinear && this.a === a;
@@ -280,7 +296,7 @@ export class KernelSolver {
       } else {
         this.spd ??= new SpdSolver(R.pat, this.kind);
         const vP = pick(P!), vJ = pick(J!), M = this.spd;
-        o.timer.time('factor', () => M.factor(vP));
+        try { o.timer.time('factor', () => M.factor(vP)); } catch (e) { cold(); throw e; }
         // the first iteration of a stationary solve starts far away: fixed conductivity, no slope
         if (o.steady && it === 1) d = o.timer.time('solve', () => M.solve(b));
         else { const tl = track('linear', 'GMRES', RESIDUAL)?.begin(1e-10), lin = o.timer.time('solve', () => gmres(
@@ -289,24 +305,38 @@ export class KernelSolver {
       }
       if (!this.nonlinear) { for (let i = 0; i < R.pat.n; i++) { T[R.inv[i]!]! += d[i]!; if (!Number.isFinite(d[i]!)) throw new Error('heat: the solve with flow gave a value that is not finite'); } return { iterations: 1, change: 0, residual: 0 }; }
       let dm = 0, tm = 0; for (let i = 0; i < R.pat.n; i++) { dm = Math.max(dm, Math.abs(d[i]!)); tm = Math.max(tm, Math.abs(T[R.inv[i]!]!)); }
+      let floor = 0;
+      if (store) {
+        // where conduction is faster than storing by many powers of ten, the solve above hardly sees a uniform change:
+        // correct it from the sum of all equations. Below `floor` the residual is round-off of the conduction
+        const vJ = J!, dN = new Float64Array(n); for (let i = 0; i < R.pat.n; i++) dN[R.inv[i]!] = d[i]!;
+        let left = 0, all = 0, g2 = 0;
+        for (let i = 0; i < n; i++) if (!fixed[i]) {
+          let s = 0, g = 0, one = 0; for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) { const c = pat.colidx[z]!; if (!fixed[c]) { s += vJ[z]! * (dN[c]! - dN[i]!); one += vJ[z]!; } g += Math.abs(vJ[z]! * T[c]!); }
+          left += r[i]! - s - one * dN[i]!; all += one; g2 += g * g;
+        }
+        if (all > 0) { const shift = left / all; for (let i = 0; i < d.length; i++) d[i]! += shift; }
+        dm = 0; for (const v of d) dm = Math.max(dm, Math.abs(v)); floor = 1e-15 * Math.sqrt(g2);
+      }
       // halve the step until the residual falls; a change at round-off level is taken as it is
       const base = T.slice(); let lam = 1, rl = NaN;
       for (; ; lam /= 2) {
         for (let i = 0; i < R.pat.n; i++) T[R.inv[i]!] = base[R.inv[i]!]! + lam * d[i]!;
         rl = this.norm(o.timer.time('assemble', () => this.residual(T, t, a, hist, rhs)));
-        if (Number.isFinite(rl) && (rl <= (1 - 1e-4 * lam) * rn || dm <= 1e-7 * tm || (o.steady && it === 1) || lam < 1 / 500)) break;
-        if (lam < 1 / 500) stopK();
+        if (Number.isFinite(rl) && (rl <= (1 - 1e-4 * lam) * rn || rl <= floor || dm <= 1e-7 * tm || (o.steady && it === 1) || lam < least)) break;
+        if (lam < least) stopK();
       }
-      change = lam * dm; short = lam < 1;
+      const earlier = change; change = lam * dm; short = lam < 1;
       tc?.push(change / Math.max(tm, 1e-300)); trr?.push(rl / Math.max(r0, 1e-300));
-      if (!short && change <= o.tol * Math.max(tm, 1e-300)) {
+      if (!short && (change <= o.tol * Math.max(tm, 1e-300) || (rl <= floor && change >= 0.1 * earlier && change <= 1e-6 * tm))) {
         if (this.info.outside) throw new Error(`heat: the temperature leaves the range of the conductivity (${when}): ${this.info.outside}. Change the load, or state k as an expression that holds there`);
+        if (store?.outside) throw new Error(`heat: the temperature leaves the range of the heat capacity (${when}): ${store.outside}. Change the load, or state cp as an expression that holds there`);
         tc?.end(true); trr?.end(true);
-        return { iterations: it, change, residual: rl / Math.max(r0, 1e-300) };
+        return { iterations: it, change, residual: rl <= floor ? 0 : rl / Math.max(r0, 1e-300) };   // floor: 0 without a stored-heat law
       }
     }
     T.set(start); tc?.end(false); trr?.end(false);
-    throw new Error(`heat: ${when} did not converge in ${o.maxIt} iterations (last change ${change.toExponential(2)} K${short ? ', with shortened steps' : ''}${this.info.outside ? `; temperature outside the range of k: ${this.info.outside}` : ''}). No result is given. ${o.steady ? 'Lower the load, or approach the state with a time study' : 'Use smaller time steps'}`);
+    throw new Error(`heat: ${when} did not converge in ${o.maxIt} iterations (last change ${change.toExponential(2)} K${short ? ', with shortened steps' : ''}${this.info.outside ? `; temperature outside the range of k: ${this.info.outside}` : ''}${store?.outside ? `; temperature outside the range of cp: ${store.outside}` : ''}). No result is given. ${o.steady ? 'Lower the load, or approach the state with a time study' : 'Use smaller time steps'}`);
   }
 }
 

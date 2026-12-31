@@ -9,7 +9,7 @@ params:
   eps_b: {value: 3.38, unit: "1", description: permittivity of the board}
   d_xy: {value: 45 mm, description: open space beside the board}
   d_z: {value: 45 mm, description: open space above and below the board}
-  t_n: {value: 3 mm, description: height of the first cells above and below}
+  t_n: {value: 1 mm, description: height of the first cells above and below}
   h_m: {value: 2 mm, description: cell size at the slot and the feed}
 geometry:
   dim: 3
@@ -33,13 +33,15 @@ geometry:
       settings:
         z0: "-t_b/2 - d_z"
         layers:
-          - {id: under3, thickness: "d_z - 8*t_n", sketch: [inner], nz: 1}
-          - {id: under2, thickness: "7*t_n", sketch: [inner], nz: 1}
+          - {id: under4, thickness: "d_z - 22*t_n", sketch: [inner], nz: 1}
+          - {id: under3, thickness: "17*t_n", sketch: [inner], nz: 1}
+          - {id: under2, thickness: "4*t_n", sketch: [inner], nz: 1}
           - {id: under, thickness: t_n, sketch: [beside, body, strip], nz: 1}
           - {id: plate, thickness: t_b, sketch: [beside, body, strip], nz: 2}
           - {id: over, thickness: t_n, sketch: [beside, bare, metal], nz: 1}
-          - {id: over2, thickness: "7*t_n", sketch: [inner], nz: 1}
-          - {id: over3, thickness: "d_z - 8*t_n", sketch: [inner], nz: 1}
+          - {id: over2, thickness: "4*t_n", sketch: [inner], nz: 1}
+          - {id: over3, thickness: "17*t_n", sketch: [inner], nz: 1}
+          - {id: over4, thickness: "d_z - 22*t_n", sketch: [inner], nz: 1}
 materials:
   - {id: vacuum, select: ["dom:inner", "dom:beside", "dom:bare", "dom:metal", "dom:body.under", "dom:strip.under"], override: {eps_r: {value: 1, unit: "1"}}}
   - {id: laminate, select: ["dom:body.plate", "dom:strip.plate"], override: {eps_r: eps_b}}
@@ -49,7 +51,7 @@ physics:
       {id: strip_metal, type: pec, select: ["bnd:strip.under.top"]},
       {id: end_wall, type: pec, select: ["bnd:strip.top.plate"]},
       {id: feed, type: port, select: ["bnd:strip.bottom.plate"], settings: {mode: lumped, direction: z, Z0: 50 ohm}},
-      {id: open, type: scattering, select: ["bnd:inner.under3.bottom", "bnd:inner.over3.top", "bnd:inner.edge"]}]}
+      {id: open, type: scattering, select: ["bnd:inner.under4.bottom", "bnd:inner.over4.top", "bnd:inner.edge"]}]}
 mesh: {size: {hmax: 22 mm, grading: 0.95}, refine: [{select: ["dom:strip"], h: h_m}]}
 studies:
   - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
@@ -120,6 +122,8 @@ provenance:
 assumptions:
   - {text: "All metal is a perfect conductor without thickness; the board has no loss", paths: [physics.em.bcs, materials]}
   - {text: "The outline of the arms follows the design at every corner along the slot, and within 1 mm elsewhere", paths: [geometry]}
-  - {text: "Error, as the sum of the changes under refinements of this model itself, not a distance to an outside result: 0.06, 0.08, 0.08, 0.08 and 0.08 in the complex reflection at 2, 3, 4, 5 and 6 GHz, and 0.3, 0.2, 0.3, 0.3 and 0.3 dB in the realized gain. Refined one at a time: cells at the feed, layers in the board and in the air, cells elsewhere, first air layer, open space beside (65 mm) and above (60 mm). The reflection itself is only 0.06 to 0.24, so the curve shows its level; the depth of its dips is not reliable, nor is their exact place. All refinements together need more memory than available", paths: [mesh]}
+  - {text: "Error of the reflection, against a separate run of this problem with 380 000 unknowns in freely shaped cells, fine along the slot, the strip and the feed, and with an absorbing layer around it: 0.04, 0.02, 0.02, 0.04, 0.07, 0.02 and 0.06 in the complex reflection at 2, 3, 3.5, 4, 4.5, 5 and 6 GHz. That run itself moves by less than 0.01 with still finer cells (4 GHz). The reflection is only 0.11 to 0.27, so the curve shows its level; the depth of its dips is not reliable, nor is their exact place", paths: [mesh]}
+  - {text: "The first cells above and below the board are 1 mm high because the slot is only 0.5 mm wide. With 3 mm the reflection at 4 GHz was -17.5 dB instead of -14.2 dB; the separate run gives -12.7 dB", paths: [mesh]}
+  - {text: "Error of the realized gain, as the sum of the changes under refinements of this model itself, not a distance to an outside result: about 0.3 dB. The largest part is the open space above and below: with 60 instead of 45 mm the gain changes by -0.3, 0.2 and -0.1 dB at 2, 4 and 6 GHz", paths: [mesh]}
   - {text: "The power in the far field reads 8 % above the power through the open boundary at 2 GHz, 5 % above at 2.5 GHz, 3 % above at 3 GHz, 2 % below at 5.5 GHz and less than 2 % off at the other frequencies, which is up to 0.4 dB in the gain", paths: [mesh]}
 missing: []

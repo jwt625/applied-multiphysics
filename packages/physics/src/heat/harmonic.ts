@@ -4,7 +4,8 @@
 //   (K + j w M) A = F_amplitude,   A = given amplitude on boundaries of given temperature
 // K, M and the load vectors are those of the stationary and time solvers (build in index.ts), so 2D, axisymmetric and 3D
 // are the same path. Amplitudes are peak values, time factor exp(+j w t) as in the driven wave and magnetic solvers. T_mean
-// is the stationary solution of the mean values. What would make the problem nonlinear or depend on time otherwise is
+// is the stationary solution of the mean values. A heat capacity against temperature is read at T_mean, which holds for an
+// amplitude that is small against it. What would make the problem nonlinear or depend on time otherwise is
 // refused (harmonicReasons before a run, solveHarmonic for problems built in code).
 
 import { endDirect, freqSteps, tellDirect, tellStep } from '../common/step-results.ts';
@@ -19,6 +20,7 @@ import { gatherX } from '../common/lagrange.ts';
 import { attachMesh, checkAbort, makeSolution, scalar, StageTimer } from '../common/solution.ts';
 import { bcsOf, physicsNode, specReadiness } from '../common/ctx.ts';
 import { dependsOnTime, type FieldFn, type FieldValue } from '../common/field.ts';
+import { Storage } from './storage.ts';
 import { applyDirichlet, build, solveHeat, type HeatBc, type HeatProblem } from './index.ts';
 
 /** Sinusoidal part of a value: peak amplitude (of x) and phase (rad) against cos(w t). */
@@ -44,7 +46,12 @@ const K_OF_T = 'a conductivity that depends on temperature is not supported in a
 export function harmonicReasons(spec: Spec, id: string, study: StudyNode): string[] {
   const bcs = bcsOf(spec, id), out: string[] = [], sine = bcs.filter((b) => b.settings?.amplitude !== undefined);
   if (study.type === 'time') for (const b of sine) out.push(`condition '${b.id}' has an amplitude, which only a frequency study reads. For the time study '${study.id}' write the sine into the value itself, such as 300[K] + 10[K]*cos(2*pi*f*t)`);
-  if (study.type === 'time' || study.type === 'frequency') out.push(...specReadiness(spec, id, { props: ['rho', 'cp'] }).filter((r) => r.startsWith('materials.')));
+  if (study.type === 'time' || study.type === 'frequency') {
+    // materials whose domains all have an entry of heatCapacity need no cp of their own
+    const given = new Set(((physicsNode(spec, id) as { settings?: { heatCapacity?: Array<{ select: string[] }> } }).settings?.heatCapacity ?? []).flatMap((e) => e.select)), own = (m: { select: string[] }): boolean => m.select.every((d) => given.has(d));
+    const need = (keep: boolean, props: string[]): string[] => specReadiness({ ...spec, materials: (spec.materials ?? []).filter((m) => own(m) === keep) } as Spec, id, { props }).filter((r) => r.startsWith('materials.'));
+    out.push(...need(false, ['rho', 'cp']), ...need(true, ['rho']));
+  }
   if (study.type !== 'frequency') return out;
   const s = (study.settings ?? {}) as { values?: unknown[] }, set = (physicsNode(spec, id) as { settings?: { conductivityOfT?: boolean; conductivity?: Array<{ k?: unknown; along?: unknown }> } }).settings;
   if (!s.values?.length) out.push(`study '${study.id}': heat needs frequencies (settings.values)`);
@@ -70,13 +77,13 @@ function partOf(p: HeatProblem, im: boolean): HeatProblem {
       default: throw new Error(`heat: the condition '${b.type}' is not supported in a frequency study`);
     }
   });
-  const { Q: _q, balance: _b, response: _r, sources, exchange, ...rest } = p;
+  const { Q: _q, balance: _b, response: _r, capacity: _c, sources, exchange, ...rest } = p;
   return { ...rest, bcs, ...(sources ? { sources: sources.map((s) => ({ mask: s.mask, Q: a(s.sine) })) } : {}), ...(exchange ? { exchange: exchange.map((e) => ({ ...e, T_ext: 0 })) } : {}),
     transient: { t0: 0, t1: 1, dt: 1, T0: 0 } };   // marks a problem that needs no fixed temperature; nothing is stepped
 }
 
 function refuse(p: HeatProblem): void {
-  if (!p.rhoCp) throw new Error('heat: a frequency study needs density and heat capacity (rho, cp)');
+  if (!p.rhoCp && !p.capacity) throw new Error('heat: a frequency study needs density and heat capacity (rho, cp)');
   if (p.flow?.length) throw new Error('heat: heat carried by a flow is not supported in a frequency study');
   if (p.conductivity?.laws.some((l) => l.k.some((q) => !q.constant))) throw new Error(`heat: ${K_OF_T}. State a constant conductivity, or use a time study`);
   const values: Array<[string, FieldValue]> = [...(p.sources ?? []).flatMap((s): Array<[string, FieldValue]> => [['a heat source', s.Q], ...(s.sine ? [['the amplitude of a heat source', s.sine.amplitude] as [string, FieldValue]] : [])]), ...(p.exchange ?? []).map((e): [string, FieldValue] => ['the outer temperature of an exchange per volume', e.T_ext])];
@@ -89,15 +96,17 @@ function refuse(p: HeatProblem): void {
   for (const [what, v] of values) if (dependsOnTime(v)) throw new Error(`heat: ${what} ${IN_TIME}`);
 }
 
-export async function solveHarmonic(p: HeatProblem, freqs: readonly number[], progress?: RunContext['progress']): Promise<Solution & { notes?: string[] }> {
-  refuse(p);
+export async function solveHarmonic(given: HeatProblem, freqs: readonly number[], progress?: RunContext['progress']): Promise<Solution & { notes?: string[] }> {
+  refuse(given);
+  // cells with cp(T): nothing here, the mass matrix gets their part once the mean temperature is known
+  const cap = given.capacity, p: HeatProblem = cap ? { ...given, rhoCp: Float64Array.from({ length: nCells(given.mesh) }, (_, c) => (cap.cell[c]! >= 0 ? 0 : given.rhoCp?.[c] ?? NaN)) } : given;
   if (!freqs.length || freqs.some((f) => !(f > 0) || !Number.isFinite(f))) throw new Error('heat: a frequency study needs frequencies above 0');
   const timer = new StageTimer(), m = p.mesh, n = nNodes(m), notes: string[] = [];
   const S = build(partOf(p, false), timer), I = build(partOf(p, true), timer), pat = S.pat;
   if (!S.M) throw new Error('heat: a frequency study needs density and heat capacity (rho, cp)');
   const M = S.M, Fr = S.F(0), Fi = I.F(0), Dr = new Float64Array(n), Di = new Float64Array(n);
   applyDirichlet(m, S, Dr, 0); applyDirichlet(m, I, Di, 0);
-  const R = restrict(pat, S.K, Uint8Array.from(S.fixed, (f) => (f ? 0 : 1))), nf = R.pat.n, Mf = Float64Array.from(R.src, (z) => M[z]!);
+  const R = restrict(pat, S.K, Uint8Array.from(S.fixed, (f) => (f ? 0 : 1))), nf = R.pat.n;
   const at = (d: number): Float64Array => Float64Array.from(R.inv, (v) => m.nodes[m.dim * v + d]!);
   const sym = timer.time('analyze', () => analyze(R.pat, m.dim === 2 ? { ordering: 'nd', x: at(0), y: at(1) } : {}));
 
@@ -115,7 +124,16 @@ export async function solveHarmonic(p: HeatProblem, freqs: readonly number[], pr
     notes.push('no mean temperature: no temperature or convection condition holds it, so only the amplitudes are given');
   }
 
-  const grid = freqSteps(freqs);
+  if (cap) {
+    if (!mean) throw new Error('heat: a heat capacity that depends on temperature is read at the mean temperature, and nothing fixes one here. Add a temperature or convection condition, or state a constant cp');
+    const store = new Storage(m, Uint8Array.from(cap.cell, (_, c) => (p.mask && !p.mask[c] ? 0 : 1)), pat, cap); store.add(mean, 1, new Float64Array(n), [M]);
+    if (store.bad) throw new Error(`heat: the heat capacity must be positive: ${store.bad} (mean temperature)`);
+    if (store.outside) throw new Error(`heat: the mean temperature is outside the range of the heat capacity: ${store.outside}`);
+    const k = NPC[m.cells.type];
+    for (let c = 0; c < cap.cell.length; c++) if (cap.cell[c]! >= 0 && (!p.mask || p.mask[c])) { let t = 0; for (let a = 0; a < k; a++) t += mean[m.cells.conn[k * c + a]!]! / k; const l = cap.laws[cap.cell[c]!]!; p.rhoCp![c] = l.rho * l.cp.value(t); }   // for the thermal depth
+    notes.push('heat capacity: read at the mean temperature of each place, which holds for an amplitude that is small against it');
+  }
+  const Mf = Float64Array.from(R.src, (z) => M[z]!), grid = freqSteps(freqs);
   let resMax = 0, coarse = 0, coarseAt = '', below = false;
   for (const [i, f] of freqs.entries()) {
     checkAbort(p.signal); progress?.('solve', i / freqs.length, `frequency ${i + 1} of ${freqs.length}`, { of: freqs.length });

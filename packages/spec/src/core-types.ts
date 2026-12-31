@@ -17,16 +17,20 @@ export const TIME_METHODS = ['bdf1', 'bdf2', 'crank-nicolson', 'generalized-alph
 
 export const CORE: Registration[] = [
   { kind: 'study', type: 'time', owner: '@amp/spec',
-    description: 'Transient from start to stop with step dt (method required, no default); a load change shorter than a step is not seen; output = times to store (default: every step); initial conditions are physics settings (e.g. heat T0)',
+    description: 'Transient from start to stop with step dt (method required, no default); a load change shorter than a step is not seen; output = times to store (default: every step); initial conditions are physics settings (e.g. heat T0), or for heat the solution of a stationary study (startFrom)',
     settings: z.strictObject({ start: quantity('s'), stop: quantity('s'), dt: quantity('s', { gt: 0 }), method: z.enum(TIME_METHODS), output: z.array(quantity('s')).min(1).optional(),
-      growth: z.number().gt(1).lte(2).optional().meta({ description: 'growing steps from dt on, at most this factor each; a load that depends on time needs dtMax' }), dtMax: quantity('s', { gt: 0 }).optional().meta({ description: 'longest growing step; shorter than the shortest load change: the warning can miss very short or small ones' }) }),
+      growth: z.number().gt(1).lte(2).optional().meta({ description: 'growing steps from dt on, at most this factor each; a load that depends on time needs dtMax' }), dtMax: quantity('s', { gt: 0 }).optional().meta({ description: 'longest growing step; shorter than the shortest load change: the warning can miss very short or small ones' }),
+      startFrom: nodeId.optional().meta({ 'x-amp-ref': 'study', description: 'heat: start from the solution of this stationary study instead of T0. It is solved first, on the same mesh, with loads that depend on time taken at t = 0' }) }),
     check: (n, ctx) => {
-      const s = n.settings as { start: unknown; stop: unknown; dt: unknown; output?: unknown[]; growth?: number; dtMax?: unknown };
+      const s = n.settings as { start: unknown; stop: unknown; dt: unknown; output?: unknown[]; growth?: number; dtMax?: unknown; startFrom?: string };
       const [a, b, d] = [ctx.resolve(s.start), ctx.resolve(s.stop), ctx.resolve(s.dt)];
       const out: CheckIssue[] = [];
       if (a && b && !(b.si > a.si)) out.push({ path: ['settings', 'stop'], message: 'stop must be after start' });
       if (a && b && d && b.si > a.si && d.si > b.si - a.si) out.push({ path: ['settings', 'dt'], message: 'dt is longer than the time range' });
       if (s.dtMax !== undefined && s.growth === undefined) out.push({ path: ['settings', 'dtMax'], message: 'dtMax belongs to growing steps: state growth as well' });
+      const from = s.startFrom === undefined ? null : ctx.studies.get(s.startFrom);
+      if (from === undefined) out.push({ path: ['settings', 'startFrom'], message: `no study '${s.startFrom}'` });
+      else if (from && from.type !== 'stationary') out.push({ path: ['settings', 'startFrom'], message: `'${s.startFrom}' is a ${from.type} study; the start must be a stationary study` });
       const mx = s.dtMax !== undefined ? ctx.resolve(s.dtMax) : null;
       if (mx && d && mx.si < d.si) out.push({ path: ['settings', 'dtMax'], message: 'dtMax is shorter than dt' });
       s.output?.forEach((t, i) => { const v = ctx.resolve(t); if (v && a && b && (v.si < a.si || v.si > b.si)) out.push({ path: ['settings', 'output', i], message: 'output time outside [start, stop]' }); });

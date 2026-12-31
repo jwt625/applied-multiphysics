@@ -410,7 +410,7 @@ Owner after trying the preview: "start page too complex. empty shape is not sele
 - Moisture together with heat is not offered: the solver takes moisture at one uniform temperature, and the example of heat has two.
 - No permeability of any library material is sourced, so 3D and axisymmetric modes of electromagnetic waves and magnetics ask for it. Nothing was written into the materials.
 - Gap of the engine, not changed: a 2D band structure of electromagnetic waves takes no permittivity from the library, and has no setting for it as 3D has (`permittivity: low-frequency`).
-- Known: silicon-wire-on-pillar has a piezoelectric coupling without coefficients on purpose. With several materials this is a note, with one material a missing value.
+- Known: si-wire-on-pillar has a piezoelectric coupling without coefficients on purpose. With several materials this is a note, with one material a missing value.
 - The search for waves starts at 1 GHz, below the lowest mode of silicon in the example (2.45 GHz); before, 10 GHz left out the lowest ones.
 - 3D band structures: mesh 1.5 times coarser and 4 instead of 6 wavevectors.
 - The choices are kept from the first moment, so those of an earlier model no longer come back. Create model, Back, Create model opens the first model again if it was not changed.

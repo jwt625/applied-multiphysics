@@ -71,6 +71,24 @@ export async function checkSteps(k: StepKit): Promise<void> {
 		await p.keyboard.press(']'); need((await look(p)).at === '0', '"]" acts while a field is typed in');
 		await p.keyboard.press('Escape'); await p.waitForTimeout(2200); const after = await look(p); need(!after.led, 'the mark stays'); need(after.text === own.text, 'the way to the setting changed the model');
 	});
+	// a plot of three modes at once: no single mode is saved over them, the button leads to where they are set
+	await on(1440, 'modes of several curves', async (p) => {
+		await open(p, 'slow-strip-guided-waves'); await compute(p);
+		const show = (id: string) => p.evaluate((x) => (window as unknown as { __ampWorkbench: { showPlot(id: string): void } }).__ampWorkbench.showPlot(x), id);
+		const model = () => p.evaluate(() => { const m = (window as unknown as { __ampWorkbench: { session: { model: { text: string; canUndo: boolean } } } }).__ampWorkbench.session.model; return { text: m.text, undo: m.canUndo }; });
+		await show('profile'); const was = await model();
+		await p.locator('.g1h select[data-list=step]').selectOption('3', { timeout: 10000 }); await p.waitForTimeout(600);
+		need((await p.getByRole('button', { name: 'Save in plot', exact: true }).count()) === 0, 'one mode can be saved over three');
+		await p.getByRole('button', { name: /^Save in plot: several modes/ }).click(); await p.waitForTimeout(250);
+		const led = await p.evaluate(() => { const e = document.querySelector<HTMLElement>('.settings .led'); return e ? `${e.dataset.key} ${e.dataset.pointer}` : ''; }), now = await model();
+		need(/^steps .*\/items\/0\/steps$/.test(led), `Save in plot leads to ${led || 'nothing'}`); need(now.text === was.text && !now.undo, 'the way to the setting changed the model');
+		// a name that tells the mode goes with it, in one operation
+		await show('shape_1'); await still(p); await press(p, 'Next mode'); await still(p); await p.getByRole('button', { name: 'Save and rename', exact: true }).click();
+		await p.waitForFunction(() => !document.querySelector('.gfx .saved'), null, { timeout: 5000 });
+		const named = await p.locator('.gfx select[aria-label="Plot"]').evaluate((e) => (e as HTMLSelectElement).selectedOptions[0]?.textContent ?? '');
+		need(/^Mode 2, /.test(named) && !/movement/.test(named), `mode 2 saved in "Mode 1, movement": the name is "${named}"`);
+		await p.getByRole('button', { name: 'Undo', exact: true }).click(); await still(p); const undone = await model(); need(undone.text === was.text && !undone.undo, 'one Undo does not bring step and name back');
+	});
 	await on(390, 'modes', async (p) => {
 		await open(p, 'clamped-ln-drum'); await compute(p); await still(p);
 		const s = await p.locator('.gfx .steps button').first().boundingBox(); need(!!s && s.width >= 40 && s.height >= 32, `arrow of ${s?.width} by ${s?.height} px`);

@@ -30,9 +30,9 @@ export const levelInfo = (l: Level): (typeof LEVELS)[number] => LEVELS.find((x) 
 export interface Pair { simulated: number | null; reference: number | null; unit: string; /** short name, `T_...` for an absolute temperature */ metric: string; /** the values of one quantity of one source share it */ series: string; /** surroundings of the model in K, for an absolute temperature */ base?: number | null; /** stated uncertainty of the reference, in its unit */ uncertainty?: number | null; /** name of the quantity as shown; a value in dB needs it */ label?: string }
 /** share of the largest one below which a reference is zero but for the arithmetic */
 const ZERO = 1e-12;
-export const isTemperature = (p: Pick<Pair, 'unit' | 'metric'>): boolean => p.unit === 'degC' || (p.unit === 'K' && /^T(_|$)/.test(p.metric));
+export const isTemperature = (p: Pick<Pair, 'unit' | 'metric'>): boolean => p.unit === 'degC' || ((p.unit === 'K' || p.unit === 'mK') && /^T(_|$)/.test(p.metric));
 /** Temperature that counts as zero, in the unit of the value. */
-const zeroOf = (p: Pair): number => (isTemperature(p) ? (p.base ?? 273.15) - (p.unit === 'degC' ? 273.15 : 0) : 0);
+const zeroOf = (p: Pair): number => (isTemperature(p) ? (p.unit === 'mK' ? 1000 : 1) * (p.base ?? 273.15) - (p.unit === 'degC' ? 273.15 : 0) : 0);
 
 /** -1: a positive number of dB means less power (a loss); 1: more power; null when the name of the quantity does not say. */
 export const dbSign = (label: string): -1 | 1 | null => (/\b(loss|extinction|attenuation)\b/i.test(label) ? -1 : /\b(coupling|transmission|reflection|gain|relative to)\b/i.test(label) ? 1 : null);

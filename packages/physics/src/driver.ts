@@ -11,7 +11,7 @@ import type { CoupledInput, CouplingNode, FieldData, PhysicsModule, RunContext, 
 import { isoNow } from '@amp/spec';
 import { plannedUse } from './planned.ts';
 import { waveMaterialReasons } from './prepare.ts';
-import { physicsStudyReasons, solvedStudy, studyUse } from './studies.ts';
+import { physicsStudyReasons, solvedStudy, startReason, studyUse } from './studies.ts';
 import { COUPLINGS, COUPLING_NEEDS, couplingImpl, type CouplingImpl } from './couplings/index.ts';
 import { requireOneTemperature } from './moisture/index.ts';
 import { physicsNode, q, specReadiness } from './common/ctx.ts';
@@ -72,6 +72,14 @@ export function planStudy(spec: Spec, studyId?: string, o: StudyOptions & { phys
   reasons.push(...new Set(physics.map((pid) => studyUse(spec, asked, pid).reason).filter((r) => r !== undefined)));
   // a path is followed by the rubber solver alone; another physics would silently solve one state
   if ((study.settings as { path?: unknown } | undefined)?.path !== undefined && study.type === 'stationary') for (const pid of physics) { const t = physType(spec, pid); if (t && t !== 'hyperelastic') reasons.push(`study '${study.id}': '${pid}' (${t}) does not follow the path of a study; only hyperelastic does. Use a parametric study`); }
+  // start of a time study from a stationary one: heat reads it, and that study has to be solvable as well
+  const from = study.type === 'time' ? (study.settings as { startFrom?: string } | undefined)?.startFrom : undefined;
+  if (from !== undefined) {
+    const heat = physics.filter((pid) => physType(spec, pid) === 'heat'), why = heat.flatMap((pid) => startReason(spec, study, pid) ?? []);
+    if (!heat.length) reasons.push(`study '${study.id}': startFrom is only read by heat, and the study does not solve it`);
+    reasons.push(...why);
+    if (heat.length && !why.length) reasons.push(...planStudy(spec, from, o).reasons.map((r) => `study '${from}', from which '${study.id}' starts: ${r}`));
+  }
   const impls = o.couplings ?? COUPLINGS;
   const inStudy = new Set(physics);
   const nodes = ((spec as { couplings?: CouplingNode[] }).couplings ?? []).filter((c) => inStudy.has(c.to));

@@ -7,7 +7,7 @@ import { registerHooks } from 'node:module';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dbSign, errorOf, isBelowUncertainty, levelOf, noCounts, worstOf, type Pair } from '../src/lib/library/accuracy.ts';
 import { COMPARED_IDS, comparedOf, shownRow, type ComparedRow } from '../src/lib/library/compared.ts';
-import { boundsReason, collect, gradeRecords, gradeRow, gradesOfCompared, gradesOfRecord, gradeTarget, infoText, KEEP, levelMoved, levelTags, merge, smallReason, smallText } from '../src/lib/library/grades.ts';
+import { boundsReason, collect, errorText, gradeRecords, gradeRow, gradesOfCompared, gradesOfRecord, gradeTarget, infoText, KEEP, levelMoved, levelTags, merge, smallReason, smallText } from '../src/lib/library/grades.ts';
 import { besideAccuracy, NOT_COMPARABLE, SETUP, UNGRADED } from '../src/lib/library/accuracy-notes.ts';
 import { parseRecord, shown, summarize } from '../src/lib/measured/record.ts';
 import { FILE as TEMPERATURES, text } from '../scripts/temperatures.ts';
@@ -21,6 +21,11 @@ const LISTED = cat.withMeasured(cat.LISTED_ENTRIES, sums);
 
 const pair = (simulated: number | null, reference: number | null, o: Partial<Pair> = {}): Pair => ({ simulated, reference, unit: 'V', metric: 'x', series: 's', ...o });
 const near = (a: number | null, b: number) => assert.ok(a !== null && Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
+
+test('a temperature in mK counts from the coldest surroundings, as in K', () => {
+	near(errorOf(pair(48, 58, { unit: 'mK', metric: 'T_a', base: 0.02 })), -10 / 38);
+	near(errorOf(pair(-3, -2, { unit: 'mK', metric: 'dT_a', base: 0.02 })), -0.5);
+});
 
 test('levels: the limits belong to the better level', () => {
 	assert.deepEqual([0, 0.001, 0.0011, -0.01, 0.011, 0.1, -0.11, 5].map(levelOf), ['l3', 'l3', 'l2', 'l2', 'l1', 'l1', 'off', 'off']);
@@ -105,6 +110,28 @@ test('values with a limit count, the others are stated; no level is hidden behin
 	assert.equal(n(merge(free, g)!.info), n(g.info) + r.length);
 	const tags = levelTags({ counts: { l3: 2, l2: 0, l1: 1, off: 3 }, max: 0.714 });
 	assert.deepEqual(tags.map((t) => [t.kind, t.text]), [['l3', '0.1 % ×2'], ['l1', '10 %'], ['off', 'off 71 % ×3']]);
+});
+
+test('a temperature difference with an absolute limit is shown in its unit, the level stays with the percentage', () => {
+	const m = 'tes-chip-steady', all = gradesOfCompared(m), g = collect(all)!, pad = all.find((x) => /^Printed.*square pad/.test(x.label))!;
+	assert.equal(errorText(pad), '-15.4 mK');
+	assert.equal(pad.level, levelOf(pad.error));
+	assert.match(pad.note, /^-670 %, which gives the level/);
+	assert.equal(errorText(all.find((x) => /^Printed.*heat/.test(x.label))!), '-4.3 %');
+	// both kinds in one tag, and which value each belongs to
+	const tag = levelTags(g).at(-1)!;
+	assert.equal(tag.text, 'off 110 %, 15.8 mK ×16');
+	assert.match(tag.tip, /110 % \(Perfect joint, solid chip: heat into the sensor\) and 15\.8 mK \(Printed joint, open chip: absorber minus sensor\)$/);
+	// two sources: a percentage of one stays beside a difference of the other
+	const other = collect([{ ...pad, diff: undefined, label: 'x', error: 9, level: 'off' as const }])!;
+	assert.equal(levelTags(merge(g, other)!).at(-1)!.text, 'off 900 %, 15.8 mK ×17');
+	assert.equal(other.offs, undefined);
+	// every value that a tag names is named on the card
+	for (const e of LISTED) for (const o of e.grades?.offs ?? []) assert.ok(e.grades!.worst.some((w) => w.label === o.label) || cat.gradeNotes(e).some((t) => t.endsWith(o.label)), `${e.id}: ${o.label}`);
+	// everything else stays in percent: temperatures themselves, other units, limits in percent, measured values
+	assert.equal(errorText(all.find((x) => /^Printed.*silicon at x 0\.12, y 4\.78/.test(x.label))!), '-26 %');
+	assert.deepEqual(COMPARED_IDS.flatMap((id) => comparedOf(id)!.rows.filter((r) => gradeRow(id, r, [r])?.diff).map((r) => `${id} ${r.metric}`)), ['dT_pad_printed', 'dT_abs_printed', 'dT_pad_ideal', 'dT_abs_ideal'].map((x) => `${m} ${x}`));
+	assert.deepEqual(LISTED.filter((e) => e.grades?.offs).map((e) => e.id), [m]);
 });
 
 test('a point solved with clamped and unclamped constants is one value, the worse', () => {

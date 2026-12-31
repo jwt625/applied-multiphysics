@@ -110,7 +110,8 @@ for (const [w, h] of [[1440, 900], [390, 844]] as const) {
 	const waves = await make('EM waves 3D', 'gold', 'Eigenmodes'); say(waves.length === 2 && /permeability/.test(waves[1]!), at('EM waves: permittivity and permeability'), waves);
 	await settle(['4', '1']); say(/^Nothing/.test((await list.getAttribute('aria-label')) ?? ''), at('nothing is missing any more'), await list.getAttribute('aria-label'));
 	const axes = await make('Electrostatics', 'niobate', 'Steady state'); await press(lines.first()); await p.waitForTimeout(400); say(/crystals/.test(await focused()) && /crystal axes/.test(axes[0] ?? ''), at('the crystal axes lead to the setting of the physics'), `${axes}; ${await focused()}`); await shot('axes');
-	await p.keyboard.type('[{material: mat1, x: [1, 0, 0], z: [0, 0, 1]}]'); await p.keyboard.press('Enter'); const b3 = await solve(); say(b3.finite && !b3.error && /^Nothing/.test((await list.getAttribute('aria-label')) ?? ''), at('and with the axes typed it solves'), b3);
+	await p.keyboard.type('[{material: mat1, x: [1, 0, 0], z: [0, 0, 1]}]'); await p.keyboard.press('Enter'); await p.waitForFunction(() => /^Nothing/.test(document.querySelector('.ot button')?.getAttribute('aria-label') ?? ''), null, { timeout: 10000 }).catch(() => {});
+	say(/^Nothing/.test((await list.getAttribute('aria-label')) ?? ''), at('with the axes typed nothing is missing'), await list.getAttribute('aria-label')); const b3 = await solve(); say(b3.finite && !b3.error, at('and it solves'), b3);
 
 	// ---- the choices of an earlier model never come back; the same model is made once
 	await open(); await step('Physics'); await p.reload(); await tile('Heat').waitFor();

@@ -69,8 +69,8 @@ import { parseYaml, units } from '@amp/spec';
 import { inPart, parsePart, type Part } from './e2e-parts.ts';
 import { judgePlots, readPlots } from './e2e-plots.ts';
 import { checkSteps } from './e2e-steps.ts';
-import { comparedOf, judgeMiss, missesNotSeen, shownRow } from '../src/lib/library/compared.ts';
-import { collect, gradesOfCompared, levelMoved, pct } from '../src/lib/library/grades.ts';
+import { comparedOf, diffOf, judgeMiss, missesNotSeen, shownRow } from '../src/lib/library/compared.ts';
+import { collect, errorText, gradesOfCompared, levelMoved } from '../src/lib/library/grades.ts';
 import { selectEigen } from '../../../packages/eval/src/metrics.ts';
 
 const WEB = new URL('..', import.meta.url).pathname;
@@ -1005,7 +1005,7 @@ async function checkPanels(b: Browser) {
 		if (w === 390) await p.locator('.mob button').filter({ hasText: 'Compared' }).click();
 		const text = async (sel: string) => (await p.locator(sel).first().innerText({ timeout: 10000 * TS })).replace(/\s+/g, ' ');
 		const tab = await text('table[aria-label="Reference and computed values"]');
-		for (const v of rows.map((r) => ({ ...shownRow(r), limit: r.gated ? shownRow(r).limit : '' }))) for (const x of [v.label, v.reference, v.computed, v.error, v.limit]) need(tab.includes(x), `compared at ${w}: ${x} (${v.label}) is not in the table`);
+		for (const v of rows.map((r) => ({ ...shownRow(r), shown: diffOf(r) ? errorText({ error: 0, diff: diffOf(r)! }) : shownRow(r).error, limit: r.gated ? shownRow(r).limit : '' }))) for (const x of [v.label, v.reference, v.computed, v.shown, v.limit]) need(tab.includes(x), `compared at ${w}: ${x} (${v.label}) is not in the table`);
 		const wide = await p.locator('table[aria-label="Reference and computed values"]').evaluate((e) => e.getBoundingClientRect().right - innerWidth);
 		need(wide <= 0.5, `compared at ${w}: the table is ${wide} px wider than the window`);
 		if (w !== 1440) return;
@@ -1016,7 +1016,7 @@ async function checkPanels(b: Browser) {
 		await p.waitForSelector('.slot:not(.wait)', { state: 'attached', timeout: 60000 * TS });
 		await card.locator('[data-model]').first().hover();
 		const pop = await text('.hc');
-		for (const g of collect(gradesOfCompared(id))!.worst) { for (const t of [g.label, `${g.reference} ${g.unit}`, `${g.simulated} ${g.unit}`, pct(g.error)]) need(pop.includes(t), `compared: ${t} is not in the card`); }
+		for (const g of collect(gradesOfCompared(id))!.worst) { for (const t of [g.label, `${g.reference} ${g.unit}`, `${g.simulated} ${g.unit}`, errorText(g)]) need(pop.includes(t), `compared: ${t} is not in the card`); }
 	});
 	await on(1440, 'sweep', async (p) => {
 		await open(p, 'kirsch-plate');

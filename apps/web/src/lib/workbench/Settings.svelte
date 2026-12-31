@@ -294,7 +294,7 @@
 						<div class="ref" class:bad={!!issueAt(f.pointer)} class:open={onlyOpen(issueAt(f.pointer))} data-key={f.key} data-pointer={f.pointer}>
 							<span class="k" data-tip={`${f.description ?? f.key}${f.required ? ' (required)' : ''}${issueAt(f.pointer) ? `\n${issueAt(f.pointer)}` : ''}`}>{f.key}{f.required ? '' : '?'}</span>
 							<select value={cur} data-tip={`${cur && refKind(f) === 'dataset' ? `${chainText(data, cur)}\n` : ''}id of a ${refKind(f)}; ids that do not fit are disabled`} onchange={(e) => set(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
-								{#if !f.required || !cur}<option value="">{f.required ? '(choose)' : '(group default)'}</option>{/if}
+								{#if !f.required || !cur}<option value="">{f.required ? '(choose)' : f.key === 'startFrom' ? '(T0)' : '(group default)'}</option>{/if}
 								{#if cur && !opts.some((o) => o.id === cur)}<option value={cur}>{cur} (not found)</option>{/if}
 								{#each opts as o (o.id)}<option value={o.id} disabled={!o.ok && o.id !== cur}>{o.label}{o.ok ? '' : `: ${o.why}`}</option>{/each}
 							</select>
