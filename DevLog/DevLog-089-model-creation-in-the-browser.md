@@ -304,3 +304,23 @@ Two scripts are run by hand, not in CI, against a dev server:
 - By hand in the browser, 3D from an empty page: symmetry plane, Compute, Mirror by the toolbar, a second plane added and deleted, the mirror deleted with its plot and brought back; then repeating sides, Compute, Repeat cells, four copies without phase. One solution dataset each time.
 - Known: a plot of the displacement components of a solid cannot be evaluated any more once the sides repeat, because that study gives real and imaginary parts under other names; the plot says so and has to be added again.
 - C grew in the library by an array, a cut line and a line plot. By hand it now takes 219 steps at 390 px, above the 210 set for the earlier model; its 12 numbers are equal to the original.
+
+## 9. Building phase 2, pick and see
+
+Plan, 2026-12-30 19:21. Branch `create-pick` from main at e87720ca. Gaps 10, 11, 12, 14, 22, 23 and 29.
+
+### Operations
+- One new operation `select` in the tree operations (interface and agent tool `edit_tree`): the place of a selection, names, and `set`, `add` or `remove`. One entry of the log each, so Undo takes back one click. The names are those of the geometry kernel, so they hold when a dimension changes.
+- A name of the drawing that the kernel does not have (edges and corners of boxes) is not stored; the picture says why.
+- A numbered piece of a cut face (`#2`) can mean another piece once the number of pieces changes. The list of what is missing then asks for a look at it.
+
+### Screens
+- **Selection field**: names as tags with a cross; crosshair button; "All"; a small menu with the rest that no other entry holds and "same as" another entry. Typing stays possible.
+- **Picking**: starts by itself after an entry with an empty selection is added, or by the crosshair. The settings stay on the entry. A click takes or drops, again at the same place takes the one behind, the box takes several, Esc ends. For faces, a switch lets a click on a body take its free outside faces. After Duplicate the first click replaces the copied selection.
+- **Phone**: the picture opens with a bar that says what is taken, and Done leads back.
+- **Picture without a mesh size**: a size from the extent of the model, for the picture only. A shape that cannot be built is left out and named; nothing covers the picture.
+- **What is missing**: a number beside Compute opens one list for the chosen study; each line leads to its field in one click. It also has what no check said before: a body without a material, a library material that does not exist, a selection that names nothing drawn, no fixed place.
+- **Choices that cannot work** are grey with the reason, in the lists of a field and in the menu for shapes.
+
+### Checks
+Trial A in at most 230 steps without a typed name of a body or face; B and C as before; five incomplete models led to the field in one click each; keep-check, smoke, tests, and one new model by hand.
