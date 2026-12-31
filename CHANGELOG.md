@@ -3,6 +3,12 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New: 2D electromagnetic waves have the setting "permittivity: low-frequency", as 3D has. A band structure then takes the permittivity of a library material instead of asking for a typed one. Results of existing models are unchanged.
+- Fixed: shapes that are not finished no longer empty the picture when many others follow, or when there are two of them. Only they, and shapes made from them, are left out and named.
+- Moving the pointer over the names of a long selection no longer holds up the page: 604 faces took up to 0.19 s for each name, now less than 0.05 s.
+
 ## 0.3.2 - 2026-12-31
 
 A new model starts on a page with four short steps: space, physics, material and study. Bodies and faces are picked by a click in the picture, and one list names what a model still needs. New example: a superconducting thermometer on a silicon chip at 20 mK.

@@ -13,27 +13,38 @@ export interface Entities { dim: 2 | 3; dom: Named[]; bnd: Named[]; edg: LineEnt
 export const LEVELS: readonly Level[] = ['dom', 'bnd', 'edg', 'pnt'];
 
 const base = (id: string) => id.replace(/#.*$/, '');
-/** an entity made from `x` carries its name, with `#k` for a piece, or names it as a parent */
-const matches = (e: Named, x: string) => e.id === x || base(e.id) === x || !!e.parent?.some((p) => p === x || base(p) === x) || !!e.ancestors?.some((p) => p === x || base(p) === x);
+/** Per name, the entities made from it: those that carry it, with `#k` for a piece, or name it as a parent. Made once per
+ *  list of a mesh: pointing at one of many names asks for all of them again. */
+const made = new WeakMap<readonly Named[], Map<string, number[]>>();
+function byName(L: readonly Named[]): Map<string, number[]> {
+	let m = made.get(L);
+	if (!m) {
+		m = new Map();
+		for (const [i, e] of L.entries()) for (const x of new Set([e.id, ...(e.parent ?? []), ...(e.ancestors ?? [])].flatMap((n) => [n, base(n)]))) { const at = m.get(x); if (at) at.push(i); else m.set(x, [i]); }
+		made.set(L, m);
+	}
+	return m;
+}
 const levelOf = (id: string) => viewLevel(id) as Level | null;
 
 /** Indices at each level that the ids name; ids that name nothing on this mesh. */
 export function find(E: Entities, ids: readonly string[] | undefined): Record<Level, number[]> & { unknown: string[] } {
 	const out = { dom: [] as number[], bnd: [] as number[], edg: [] as number[], pnt: [] as number[], unknown: [] as string[] };
+	const seen = { dom: new Set<number>(), bnd: new Set<number>(), edg: new Set<number>(), pnt: new Set<number>() };
 	for (const id of ids ?? []) {
 		const l = levelOf(id);
 		if (!l) { out.unknown.push(id); continue; }
 		const L = E[l] as Named[], hit: number[] = [];
-		L.forEach((e, i) => { if (l === 'dom' || l === 'bnd' ? matches(e, id) : e.id === id) hit.push(i); });
+		if (l === 'dom' || l === 'bnd') hit.push(...(byName(L).get(id) ?? [])); else L.forEach((e, i) => { if (e.id === id) hit.push(i); });
 		// an edge named by its faces: names inside may stand for several pieces; without ~k all pieces of it
 		const m = !hit.length && (l === 'edg' || l === 'pnt') ? parseMeet(id) : null;
 		if (m) {
-			const sets = m.faces.map((f) => new Set(E.bnd.flatMap((e, i) => (matches(e, f) ? [i] : []))));
+			const sets = m.faces.map((f) => new Set(byName(E.bnd).get(f)));
 			(L as unknown as LineEntity[]).forEach((e, i) => { if (e.faces.length === sets.length && sets.every((q) => e.faces.some((f) => q.has(f)))) hit.push(i); });
 			const one = m.piece ? hit[m.piece - 1] : undefined;
 			if (m.piece) hit.splice(0, hit.length, ...(one !== undefined ? [one] : []));
 		}
-		if (hit.length) { for (const i of hit) if (!out[l].includes(i)) out[l].push(i); } else out.unknown.push(id);
+		if (hit.length) { for (const i of hit) if (!seen[l].has(i)) { seen[l].add(i); out[l].push(i); } } else out.unknown.push(id);
 	}
 	return out;
 }

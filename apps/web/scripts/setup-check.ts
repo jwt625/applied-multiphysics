@@ -59,8 +59,7 @@ async function solve(spec: any): Promise<{ fault: string; text: string }> {
 		const v = line ? { values: line.series[0]?.y ?? [], unit: plot.items[0].unit, error: line.errors[0]?.message } : evalNodal(spec, plot.items[0].expr, run, { dataset: 'sol1', step: plot.steps ?? 'last', unit: plot.items[0].unit });
 		const y = Array.from(v.values ?? []).filter(Number.isFinite), lo = y.reduce((a, b) => Math.min(a, b), Infinity), hi = y.reduce((a, b) => Math.max(a, b), -Infinity);
 		if (v.error) wrong.push(`plot: ${v.error}`); else if (!(hi - lo > 1e-6 * Math.max(Math.abs(hi), Math.abs(lo)))) wrong.push(`the plot shows one value only, ${hi}`);
-		// kx, ky of a band structure are a known fault of the check of the Modes table (DevLog-089)
-		if (sols.length === 1) wrong.push(...(await checkPlots(spec, study.id, sol, mesh)).faults.filter((f) => !(f.plot === 'Modes table' && /^k[xyz]$/.test(f.item))).map((f) => `${f.plot} ${f.item}: ${f.message}`));
+		if (sols.length === 1) wrong.push(...(await checkPlots(spec, study.id, sol, mesh)).faults.map((f) => `${f.plot} ${f.item}: ${f.message}`));
 		if (wrong.length) return no([...new Set(wrong)].slice(0, 4).join('; '));
 		return { fault: '', text: `${plot.label} ${lo.toPrecision(4)} to ${hi.toPrecision(4)} ${v.unit}, ${sol.stats?.dof ?? '?'} unknowns, ${Date.now() - t} ms${sol.steps ? `, ${sol.steps.kind} ${Array.from(sol.steps.values).slice(0, 3).map((x) => Number(x).toPrecision(4)).join(' ')}` : ''}` };
 	} catch (e) { return no(e instanceof Error ? e.message.slice(0, 300) : String(e)); }

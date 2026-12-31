@@ -288,3 +288,39 @@ test('mode study with a metal: a warning when its absorption is left out', async
   assert.ok(!warned(await s(true)));
   assert.ok(!(await s(false, 'materials/silicon')).notes.some((n) => n.includes('absorbs strongly')));
 });
+
+test('2D bands: permittivity: low-frequency takes the library value and gives the numbers of the same value by hand', async () => {
+  const eps = lib.getProperty('silicon', 'eps_r', { T: 300 }).value as number;
+  const cell = (rod: object, settings: object = {}, study: object = { type: 'bands', settings: { kPath: [{ label: 'G', k: [0, 0] }, { label: 'X', k: [0.5, 0] }], interpolate: 2, nBands: 3 } }, pol = 'TM') => ({
+    schema: 'amp-spec/0', id: 'si-rods', title: 'silicon rods',
+    geometry: { dim: 2, features: [
+      { id: 'cell', type: 'rect', settings: { size: q([10, 10], 'mm'), center: q([0, 0], 'mm') } },
+      { id: 'rod', type: 'circle', settings: { radius: q(2, 'mm'), center: q([0, 0], 'mm') } },
+      { id: 'air', type: 'difference', settings: { base: 'cell', tools: ['rod'], keepTools: true } },
+    ] },
+    materials: [{ id: 'si', select: ['dom:rod'], ...rod }, { id: 'a', override: { eps_r: q(1, '1') }, select: ['dom:air'] }],
+    physics: [{ id: 'w', type: 'emw-2d', select: ['dom:rod', 'dom:air'], settings: { polarization: pol, ...settings }, bcs: [
+      { id: 'x', type: 'periodic', select: ['bnd:cell.left', 'bnd:cell.right'] }, { id: 'y', type: 'periodic', select: ['bnd:cell.bottom', 'bnd:cell.top'] }] }],
+    mesh: { size: { hmax: q(1.5, 'mm') } }, studies: [{ id: 's', physics: ['w'], ...study }],
+  });
+  const low = { permittivity: 'low-frequency' }, run = async (s: object) => (await runStudy(await prepareRun(s as any, { library: lib })) as any);
+  for (const pol of ['TM', 'TE']) {
+    const a = await run(cell(si(300), low, undefined, pol)), b = await run(cell({ override: { eps_r: q(eps, '1') } }, {}, undefined, pol));
+    assert.deepEqual(a.scalars, b.scalars);
+    assert.ok(Object.keys(a.scalars).some((k) => /^f_1_\d/.test(k)));
+  }
+  // an eigen study without a search frequency, and with one: still the permittivity
+  for (const settings of [{ nModes: 2 }, { nModes: 2, shift: q(10, 'GHz') }, { nModes: 2, shift: q(200, 'THz') }]) {
+    const p = await prepareRun(cell(si(300), low, { type: 'eigen', settings }) as any, { library: lib });
+    assert.equal(p.materials.si!.eps_r, eps); assert.equal(p.materials.si!.n, undefined);
+    assert.equal(p.notes.some((n) => /^warning: material 'si' uses the library permittivity .*its refractive index at 1\.4989\d* um gives/.test(n)), settings.shift?.unit === 'THz', p.notes.join('\n'));
+  }
+  // a driven study: the permittivity at its wavelength too
+  const driven = strip({ T: 300, type: 'emw-2d' }) as any; driven.physics[0].settings.permittivity = 'low-frequency';
+  const d = await prepareRun(driven, { library: lib, physicsId: 'w' });
+  for (const t of [d.materials, d.materialsAt!(1.55e-6)]) { assert.equal(t.si!.eps_r, eps); assert.equal(t.si!.n, undefined); }
+  // without the setting the study says how to choose; an own value wins over it; a loss stops the bands as in 3D
+  await assert.rejects(prepareRun(cell(si(300)) as any, { library: lib }), /w: no wavelength for the library material 'si'.*override n or eps_r.*permittivity: low-frequency in the settings of physics 'w'/is);
+  assert.equal((await prepareRun(cell({ ...si(300), override: { eps_r: q(11, '1') } }, low) as any, { library: lib })).materials.si!.eps_r, 11);
+  await assert.rejects(run(cell(silica(), low)), /lossy/);
+});
