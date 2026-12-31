@@ -73,10 +73,10 @@ test('edit_tree: one agent op with the reason; refusals carry the reason and the
   // the bodies of a selection by their names, in place of the list
   const sel = await s.execute('edit_tree', { op: 'select', pointer: '/materials/@st37', ids: ['dom:plate'], reason: 'choose the plate' });
   assert.equal((blockJson(txt(sel)) as { note: string }).note, '1 selected');
-  assert.deepEqual((calls.at(-1) as { set: string[] }).set, ['dom:plate']);
+  assert.deepEqual((calls.at(-1) as unknown as { set: string[] }).set, ['dom:plate']);
   const none = await s.execute('edit_tree', { op: 'select', pointer: '/materials/@st37', ids: [], reason: 'choose again' });
   assert.equal((blockJson(txt(none)) as { note: string }).note, '1 selected');
-  assert.deepEqual((calls.at(-1) as { set: string[] }).set, []);
+  assert.deepEqual((calls.at(-1) as unknown as { set: string[] }).set, []);
   assert.equal(headJson(txt(await s.execute('edit_tree', { op: 'select', pointer: '/materials/@st37', reason: 'x' })))?.error, 'missing_argument');
   const del = await s.execute('edit_tree', { op: 'delete', pointer: '/materials/@st37', reason: 'x' });
   assert.match(txt(del), /refused: steel is referenced/);
