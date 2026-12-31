@@ -22,6 +22,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Fixed: on a phone, a line plot or far field with a list of modes or frequencies was wider than the screen.
 - Fixed: curves of one quantity at several modes became one curve drawn several times, with the names of the old modes, when another mode was chosen. It is now drawn once.
 - The file name of a saved animation over a sweep holds the mode, frequency or time that was chosen.
+- The horn with curled ridges has thinner cells right above and below its board, 1 mm instead of 3 mm, because its slot is only 0.5 mm wide: the reflection at 4 GHz is -14.2 dB instead of -17.5 dB. A separate, finer run is the measure of its error. The sweep takes up to 1.95 GB of a page, before 1.7 GB. Compared again, the gain agrees within 10 % at all nine frequencies; the reflection does at two, and the cause is stated.
 
 ## 0.3.0 - 2026-12-29
 
