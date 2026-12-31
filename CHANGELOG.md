@@ -3,26 +3,28 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.3.2 - 2026-12-31
+
+A new model starts on a page with four short steps: space, physics, material and study. Bodies and faces are picked by a click in the picture, and one list names what a model still needs. New example: a superconducting thermometer on a silicon chip at 20 mK.
 
 - New: the Workbench opens with a start page instead of the plate with a hole. Four short steps choose the space (2D, axisymmetric or 3D), the physics with its couplings, the material and the study; "Create model" then opens a complete model with a simple shape, example sizes and conditions. "New" opens the same page; "Copy" beside it makes a copy of the open model.
 - New: a material that lacks a value, or has it for another range only, can be chosen for every physics and study. The list beside Compute names each missing value with its unit before the run, and each line leads to the field where it is typed.
-- The library material of an entry is found by typing its name, formula or usual name instead of from a long list.
 - New: bodies, faces and edges for materials, physics, conditions and mesh refinements are chosen by a click in the picture. A new or copied entry asks for them at once; a second click at the same place takes the part behind, a box takes several, and one click on a body can take all its outside faces that no other condition has. The field shows the names, each with a cross, and offers "All", the rest, or the same as another entry. Works with touch.
 - New: the picture shows the geometry as soon as a shape has its dimensions, without a mesh size, materials or physics. Shapes that are not finished are left out and named; no message covers the picture any more.
 - New: a number beside Compute says how much the chosen study still needs. It opens one list, and each line leads to its field in one click. The list also finds a body without a material, a material the library does not have or only has for a given temperature, a selection that names nothing in the picture, and a solid that nothing holds.
-- Fixed: a selection with several names of a wrong kind can be repaired one name at a time, and a physics or another entry may have the same name as the model.
+- New model: a superconducting thermometer on a silicon chip at 20 mK (Carlson et al. 2026), compared with the simulation in the paper. Neither the printed joint nor a perfect one matches both heat and temperatures; both cases are shown with their misses.
+- The library material of an entry is found by typing its name, formula or usual name instead of from a long list.
 - Fields that are not filled in yet are amber instead of red. Red is for what is wrong.
 - Choices that cannot work are grey with the reason: options such as plane stress in a 3D model, and shapes that cannot be combined.
 - The form of a material shows the values that the physics of the model will need, also before any body is chosen. A new deformation starts with the displacement of the solid.
 - The agent can fill a selection with one operation.
 - Heat: the heat capacity may depend on the temperature, from the materials library or as a formula, as the conductivity already could. The stored heat is counted exactly also when the heat capacity changes a hundredfold within one time step, as it does close to absolute zero.
 - A time study of heat can start from the solution of a steady study of the same model ("startFrom" in its settings) instead of a stated temperature. The steady study is solved first by itself.
-- Fixed: "Save in plot" wrote one mode into all curves of a plot that draws several modes, frequencies or times, and kept their old names. Such a plot now keeps its curves, and the button leads to the setting of each curve.
 - "Save in plot" no longer leaves a false name: in a name with a frequency, time or parameter value the new value takes the place of the old one; a name that tells another mode is replaced. The button then says "Save and rename". One Undo takes back both.
 - The horn with curled ridges has thinner cells right above and below its board, 1 mm instead of 3 mm, because its slot is only 0.5 mm wide: the reflection at 4 GHz is -14.2 dB instead of -17.5 dB. A separate, finer run is the measure of its error. The sweep takes up to 1.95 GB of a page, before 1.7 GB. Compared again, the gain agrees within 10 % at all nine frequencies; the reflection does at two, and the cause is stated.
-- New model: a superconducting thermometer on a silicon chip at 20 mK (Carlson et al. 2026), compared with the simulation in the paper. Neither the printed joint nor a perfect one matches both heat and temperatures; both cases are shown with their misses.
 - Where the limit of a temperature difference is absolute, such as 0.5 mK, the table and the accuracy tag show how far off it is in that unit ("off 15.8 mK") instead of a percentage. This is so for the superconducting thermometer; levels, limits and results are unchanged.
+- Fixed: a selection with several names of a wrong kind can be repaired one name at a time, and a physics or another entry may have the same name as the model.
+- Fixed: "Save in plot" wrote one mode into all curves of a plot that draws several modes, frequencies or times, and kept their old names. Such a plot now keeps its curves, and the button leads to the setting of each curve.
 
 ## 0.3.1 - 2026-12-30
 
