@@ -66,8 +66,7 @@ Checks: exact waves of a free crystal plate (separate calculation, polynomials t
 | tsv-stress-axisym, tsv-stress-3d | average | not stated | full crystal | tested against a closed form for isotropic silicon with these values; the axisymmetric study cannot hold a cubic crystal |
 | die-warpage-3d | average | not stated | biaxial modulus 180 instead of 209 GPa | same; the closed form would give 1.3 % more curvature |
 | silicon-cantilever-vibration | crystal | [110], stated | the same | already so |
-| ln-silicon-bender, ln-to-silicon-sound-guide, transducer-into-silicon-plate | crystal | cube axes along the model, stated | <110> for a usual wafer | direction stated by the model |
-| the three of the section above | crystal | cube axes along the model, now stated | <110> for a usual wafer | results compared with another solver in this direction |
+| the six of lithium niobate with silicon | | | | turned on 2026-12-30, see the last section |
 | aln-on-soi-surface-waves | crystal, turned to <110> | stated | the same | constants of a comparison |
 | aln-stack-overtones | crystal | normal [100] | the same | measured comparison |
 | si-wire-on-pillar | 166, 64, 79 GPa | cube axes | full crystal | constants of another calculation |

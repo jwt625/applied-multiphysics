@@ -1,13 +1,13 @@
 # Sound at 1 GHz that goes from a lithium niobate strip into a silicon strip on top of it, through an overlap of 1 um.
 # Size and crystal cut are the author's own design. The waves of both ends come from the end faces themselves.
-# Mesh (own runs 2026-12-28): with cells of 150 and 120 nm and three layers in the lithium niobate, 75.2 instead of 75.8 % goes into the silicon and 20.3 instead of 19.7 % comes back.
+# Mesh (own runs 2026-12-30): with cells of 150 and 120 nm and three layers in the lithium niobate, 75.1 instead of 75.6 % goes into the silicon and 19.8 instead of 19.3 % comes back.
 # Checks: the powers of all eight waves add up to the power that comes in within 2e-5 for the sideways wave, although nothing in the calculation demands it.
-# Each of the four waves was sent in: into silicon go 48 % (stretching), 25 % (twisting), 76 % (sideways), 67 % (up and down).
+# Each of the four waves was sent in: into silicon go 52 % (stretching), 26 % (twisting), 76 % (sideways), 66 % (up and down), all its waves together.
 # The share that stretching turns into bending on its way back equals the share that bending turns into stretching (1.7 %), as it must without loss.
 schema: amp-spec/0
 id: ln-to-silicon-sound-guide
 title: Sound that changes from a lithium niobate strip into a silicon strip
-description: "A hanging strip of lithium niobate, 0.7 um wide and 0.3 um thick, ends here, and a silicon strip, 0.5 um wide and 0.22 um thick, lies on its last micrometre and carries on. At 1 GHz each strip guides four waves of sound: stretching, twisting, swinging sideways, and bending up and down. The sideways wave comes in from the left with 1 W. About 76 % of it goes on in the silicon as the same kind of wave, 20 % turns back, and 4 % turns back as twisting. The waves of both ends are computed first, so they leave without reflection. To send in another wave, change the number of the wave at the left end."
+description: "A hanging strip of lithium niobate, 0.7 um wide and 0.3 um thick, ends here, and a silicon strip, 0.5 um wide and 0.22 um thick, lies on its last micrometre and carries on. At 1 GHz each strip guides four waves of sound: stretching, twisting, swinging sideways, and bending up and down. The sideways wave comes in from the left with 1 W. About 76 % of it goes on in the silicon as the same kind of wave, 19 % turns back, and 5 % turns back as twisting. The waves of both ends are computed first, so they leave without reflection. To send in another wave, change the number of the wave at the left end."
 params:
   L: {value: 2, unit: um, description: "length of each strip"}
   L_o: {value: 1, unit: um, description: "length of the overlap"}
@@ -117,14 +117,15 @@ provenance:
     params.h_LN: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
     params.h_Si: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
     studies.driven.settings.values: {basis: user, date: 2026-12-28, note: "design frequency of the author"}
-    couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "crystal x upwards, the c axis in the plane across the strip (model -y); silicon has the same stiffness after these turns by 90 degrees"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-28, note: "crystal x upwards, the c axis in the plane across the strip (model -y); for the lithium niobate, silicon has its own directions"}
     materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
-    materials.Si.ref: {basis: measured, source: "materials/silicon.yaml: C, rho, eps_r", date: 2026-12-28}
+    materials.Si.ref: {basis: measured, source: "materials/silicon.yaml: C (stiffness of the crystal), rho, eps_r", date: 2026-12-30}
+    physics.solid.settings.crystals: {basis: user, date: 2026-12-30, note: "assumption: film of a standard (100) wafer, normal z = [001], strip along x = [110] (usual orientation, Hopcroft, Nix and Kenny 2010 p.230)"}
 assumptions:
   - {text: "Both strips go on beyond the drawn ends without change, and nothing comes back from there", paths: [physics.solid.bcs.ln_end, physics.solid.bcs.si_end]}
   - {text: "The strips hang free and touch only in the overlap, where they are bonded without a gap", paths: [physics.solid]}
   - {text: "No loss, so all the power has to leave through the two ends", paths: [materials.LN, materials.Si]}
   - {text: "No electric field outside the strips, no air around them", paths: [physics.es]}
-  - {text: "Silicon with its crystal axes along x, y and z", paths: [materials.Si]}
+  - {text: "Crystalline silicon, film of a (100) wafer with the strip along <110>, the usual orientation. Along a cube axis the speeds of its waves are different", paths: [physics.solid.settings.crystals]}
 missing:
   - {what: "measured share of the power for a joint like this", needed_for: [solution]}
