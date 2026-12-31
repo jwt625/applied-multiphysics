@@ -120,3 +120,18 @@ test('a face divided for drawing: values and positions follow the quadratic basi
 	assert.equal(divideFaces(d, 2), d);
 	assert.equal(divideFaces({ ...d, pos: d.pos.slice(0, 27), val: d.val.slice(0, 9) }, 4).index, undefined);
 });
+
+test('a slice through curved and straight cells, and an isosurface of a field that is linear in some, have no holes between them', () => {
+	const cyl = meshCylinder({ id: 'c', radius: 0.5, height: 1, base: [0, 0, 0], axis: 'z' }, { mesh2d: { hmax: 0.17 }, dz: 0.2, cell: 'tet4', order: 2 } as never), cube = cubeTet10(4);
+	const rim = (x: P3) => Math.hypot(x[0], x[1]) > 0.49 || x[2] < 1e-9 || x[2] > 1 - 1e-9, side = (x: P3) => x.some((v) => v < 1e-9 || v > 1 - 1e-9);
+	const holes = (m: Mesh, p: CutPoints, outside: (x: P3) => boolean): number => {
+		// places as drawn: the corners that two triangles share have to be the same
+		const Q = Array.from({ length: p.n }, (_, i) => X(m, p, i)), K = Q.map((x) => x.map((v) => Math.round(v * 1e9)).join()), E = new Map<string, [number, number, number]>();
+		for (let t = 0; t < p.index.length; t += 3) for (let k = 0; k < 3; k++) { const a = p.index[t + k]!, b = p.index[t + ((k + 1) % 3)]!; if (K[a] === K[b]) continue; const e = [K[a], K[b]].sort().join('|'), h = E.get(e); if (h) h[2]++; else E.set(e, [a, b, 1]); }
+		return [...E.values()].filter(([a, b, c]) => c % 2 && !outside(Q[a]!.map((v, d) => (v + Q[b]![d]!) / 2) as P3)).length;
+	};
+	for (const [n, d] of [[[1, 0, 0], 0.21], [[0, 0, 1], 0.47], [[1 / 3, 2 / 3, 2 / 3], 0.4]] as Array<[P3, number]>) for (const r of [1, 2, 3, 4]) assert.equal(holes(cyl, slicePoints(cyl, n, d, r), rim), 0, `plane ${n}, r = ${r}`);
+	// linear for x under 0.5, bent beyond
+	const D = at(cube, (x, y, z) => z + 0.3 * y + (x > 0.5 ? 0.8 * (x - 0.5) ** 2 : 0));
+	for (const r of [1, 3]) assert.equal(holes(cube, cutPoints(cube, scalar(D), 0.62, r), side), 0, `isosurface, r = ${r}`);
+});

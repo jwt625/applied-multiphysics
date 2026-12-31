@@ -41,7 +41,7 @@
 	import { fmt, fmtMs, niceTicks } from './ticks';
 	import Canvas2D, { type Handle } from './Canvas2D.svelte';
 	import type { EdgeTag } from '../play/conditions';
-	import { probe2d, probe3d, rayHit, type ProbeRow } from '../post/probe';
+	import { probe2d, probe3d, probeExpr, rayHit, type ProbeRow } from '../post/probe';
 	import type { ProbeTable } from '../state/probes.svelte';
 	import Colorbar from './Colorbar.svelte';
 	import { resolveQuantity, resultsOf } from '@amp/spec';
@@ -883,7 +883,7 @@
 	const markers0 = $derived(mode !== 'results' || stale ? [] : probePts.length ? (compact && view2d.peak ? probePts.map((q) => (Math.abs(q.v) < 1e-6 * Math.abs(view2d.peak!.v) ? { ...q, label: q.label.replace(/^\S+/, '0') } : q)) : probePts) : view2d.peak ? [{ x: view2d.peak.x, y: view2d.peak.y, label: eigen && !disp.unit ? (compact ? 'largest' : `max |${field?.name}|`) : `${fmt(view2d.peak.v)}${disp.unit ? ` ${unitLabel(disp.unit)}` : ''}`, tip: `largest |${field?.name}| ${rangeBox ? 'in the view box' : 'on the mesh'} (${view2d.peakCell ? 'cell value, at the cell centroid' : 'lattice point of the drawn field'})` }] : []);
 	const markers = $derived.by(() => ([...(g2 ? (mode === 'results' && !stale && !live ? (gOver?.markers ?? []) : []) : markers0), ...probeMarks]));
 	/** probe rows of the shown dataset and field in the 3D view (viewer frame: relative to the mesh centre; undeformed) */
-	const probeMarks3 = $derived(mode !== 'results' || !probes || !ext || rev ? [] : probes.rows.filter((r) => r.dim === 3 && r.key === s.datasetKey && r.field === fieldLabel).map((r) => ({
+	const probeMarks3 = $derived(mode !== 'results' || !probes || !ext || rev ? [] : probes.rows.filter((r) => r.dim === 3 && r.key === s.datasetKey && (r.field === fieldLabel || gCuts.some((c) => c.of?.expr === r.field))).map((r) => ({
 		p: [r.p[0] - origin3[0], r.p[1] - origin3[1], r.p[2] - origin3[2]] as [number, number, number], label: `#${r.n}`,
 		tip: `probe #${r.n}: ${r.field} = ${r.value === null ? 'N/A (outside the mesh, or the field is not solved here)' : `${fmt(r.value, 6)} ${unitLabel(r.unit)}`} at (${r.p.map((x) => fmt(x * r.lu.f, 5)).join(', ')}) ${unitLabel(r.lu.unit)}${r.dataset ? `, ${r.dataset}` : ''}`
 	})));
@@ -1320,7 +1320,7 @@
 		// at the nodes, on both sides of an interface where the field jumps
 		const np = W.parts.length, per = W.parts.some((p) => perCell3(p.re)), n = per ? m.cells.conn.length : m.nodes.length / 3, a = waveA, P = W.parts.map((p) => ({ k: p.k, re: p.re, im: p.im, cr: perCell3(p.re), ci: p.im && perCell3(p.im) }));
 		const read = (f: FieldData | null, own: ArrayLike<number> | null, k: number, i: number) => (!f ? 0 : own ? own[f.components * i + k]! : f.data[f.components * (per ? m.cells.conn[i]! : i) + k]!);
-		for (const c of C) {
+		for (const [copy, c] of C.entries()) {
 			// a length is that of the interpolated vector: its components go along
 			const nc = at.mode === 'norm' ? np : at.mode === 'abs' ? 2 * np : 1, re: number[] = [], im: number[] = [], data = new Float64Array(nc * n);
 			for (let i = 0; i < n; i++) {
@@ -1332,7 +1332,7 @@
 			const r = await s.post.call<'cut'>({ type: 'iso', field, levels, r: cutR, disp: M ? Float64Array.from(M.re.data, (x, i) => c.a * x - c.b * (M.im?.data[i] ?? 0)) : null, on });
 			if (!now()) return [];
 			const Q = turnAll(r.pos, c.rot);
-			out.push({ pos: Q.map((x, i) => x + c.off[i % 3]!), index: r.index, val: r.vals[0]!, disp: r.disp && turnAll(r.disp, c.rot), fixed: true });
+			out.push({ pos: Q.map((x, i) => x + c.off[i % 3]!), index: r.index, val: r.vals[0]!, disp: r.disp && turnAll(r.disp, c.rot), fixed: true, copy });
 		}
 		return out;
 	}
@@ -1359,6 +1359,8 @@
 		n[clipAxis] = 1;
 		return { n, d: (2 * clipFrac - 1) * half[clipAxis]! };
 	});
+	/** the outer surface is drawn; else only slices and isosurfaces are, and a click reads those */
+	const surfOn = $derived(mode !== 'results' || ((!g3 || !!gv?.surface || !gBase) && (!(sliceOn || (isoOn && !isoNo)) || clipOn)));
 	$effect(() => {
 		const f = nodal3, m = mesh, on = cutOn, t = ++qTok;
 		if (!f || !m || (!sliceOn && !isoOn) || mode !== 'results') { cuts = []; return; }
@@ -1432,6 +1434,7 @@
 				}
 				const planes: Array<[[number, number, number], number]> = [], n0 = it.type === 'slice' ? normalOf(it.normal) : null, scalar = (data: Float64Array): CutField => ({ data, components: 1, comp: 0 });
 				if (n0) for (const q of (it.at as unknown[]) ?? []) { const d = si(q); if (Number.isFinite(d)) planes.push([n0, d]); }
+				const of = !gBase || it.expr === gBase.expr ? {} : { of: { expr: String(it.expr), ...(it.unit ? { unit: String(it.unit) } : {}) } };
 				const isField = !!(base && gBase && it.expr === gBase.expr && gRef), same = !gBase || it.expr === gBase.expr;
 				const read = (at?: CellPoints | 'cells') => resultsClient(s.post).nodalValues(data, String(it.expr), run!, { ...(it.unit ? { unit: it.unit } : {}), ...(st !== undefined ? { step: st } : {}), ...(g!.data ? { dataset: String(g!.data) } : {}), ...(at ? { at } : {}) });
 				/** the field itself, or an expression at the nodes: for the levels of an isosurface and the range of another quantity */
@@ -1466,10 +1469,10 @@
 						} else val = Float32Array.from(v.points, (x) => (same ? nk * x : x));
 					}
 					if (same) seen.push(val);
-					cutsOut.push({ pos: r.pos, index: r.index, val: same ? val : val.map(shift), disp: r.disp });
+					cutsOut.push({ pos: r.pos, index: r.index, val: same ? val : val.map(shift), disp: r.disp, ...of });
 				} else {
 					const levels = levelsOf(it as unknown as Record<string, unknown>, same && cb0 ? cb0 : { min: lo, max: hi }, !same ? displayScale(unit || undefined) : isField ? valueScale : { a: nk * valueScale.a, b: valueScale.b }, si), r = await s.post.call<'cut'>({ type: 'iso', field: own!, levels, r: R, disp: dsp, on });
-					cutsOut.push({ pos: r.pos, index: r.index, val: same ? r.vals[0]! : r.vals[0]!.map(shift), disp: r.disp });
+					cutsOut.push({ pos: r.pos, index: r.index, val: same ? r.vals[0]! : r.vals[0]!.map(shift), disp: r.disp, ...of });
 				}
 			}
 			if (t !== cTok || s.mesh !== m) return;
@@ -1948,6 +1951,8 @@
 		playing = false; saveErr = '';
 		if (seqOn && animFixed && !seqSpan) { await runSequence(); if (!seqSpan) return; }
 		const tok = ++seqTok, seq = seqOn, all = loopFrames, n = seq ? Math.min(GIF_MAX, all.length) : GIF_FRAMES, back = phase, kind = animKind.id.replace(/[^A-Za-z0-9]+/g, '-');
+		// a mode, frequency or time chosen in the list, unless the frames run over them
+		const chosen = g2 && gBase && sol?.steps && stepPick !== null && stepPick !== stepOwn && !seqFrames.some((f) => f.step !== undefined && seq) ? stepPick : null;
 		saving = 0;
 		let rec: InstanceType<typeof import('./gif-record').GifRecorder> | null = null;
 		try {
@@ -1964,7 +1969,7 @@
 			if (tok !== seqTok) return;
 			const a = document.createElement('a');
 			a.href = URL.createObjectURL(blob);
-			a.download = `${String((s.model.data as { id?: unknown } | null)?.id ?? 'plot')}-${(plot ?? entryKey).replace(/[^A-Za-z0-9_]+/g, '-')}${stepMoved && !seq ? `-${word.toLowerCase()}-${stepNow + 1}` : ''}-${kind}.gif`;
+			a.download = `${String((s.model.data as { id?: unknown } | null)?.id ?? 'plot')}-${(plot ?? entryKey).replace(/[^A-Za-z0-9_]+/g, '-')}${chosen === null ? '' : `-${word.toLowerCase()}-${chosen + 1}`}-${kind}.gif`;
 			a.click();
 			setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 		} catch (e) { saveErr = `GIF not saved: ${e instanceof Error ? e.message : String(e)}`; }
@@ -2046,6 +2051,13 @@
 		const k = ++pairKey;
 		s.post.setPair(k, P ? { re: postField(P.re), im: postField(P.im) } : null);
 	});
+	/** the drawn formula, or the one of a slice of its own (`of`), at a point: the same expression, step, dataset and unit as the plot */
+	async function exprAt(p: number[], ray: Parameters<typeof probeExpr>[2], of: { expr: string; unit?: string } | null = null): Promise<{ v: number | null; unit: string }> {
+		const g = g2!, b = gBase!, st = typeof reqStep === 'number' ? (field?.step ?? reqStep) : reqStep, data = s.model.data, me = mesh!, on = valueOn, q = of ?? { expr: String(b.expr), unit: b.unit }, from = gData ?? (g.data ? String(g.data) : ''), run = await runOf(s);
+		let unit = '';
+		const v = !run ? null : await probeExpr(me, p, ray, of ? null : on, async (at) => { const r = await resultsClient(s.post).nodalValues(data, q.expr, run, { ...(q.unit ? { unit: String(q.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(from ? { dataset: from } : {}), ...(at ? { at } : {}) }); unit = r.unit; return r; });
+		return { v, unit };
+	}
 	/** click in Results: one probe-table row at the point (exact FE value, display unit) */
 	async function pick2d(p: { x: number; y: number }) {
 		const f = field, so = sol;
@@ -2059,53 +2071,63 @@
 		const a = disp.a, b = disp.b, label = fieldLabel, unit = valueUnit, L = { unit: lu.unit, f: lu.f }, ds = s.activeLabel, pt = s.active, key = s.datasetKey;
 		// probing a dataset pins it: a running sweep no longer switches the display (audit m8)
 		s.pinView();
-		const P = cxLat ? pair : null, c = f.components > 1 ? comp : 0, pt0 = part, ph0 = phase;
+		const P = cxLat ? pair : null, c = f.components > 1 ? comp : 0, pt0 = part, ph0 = phase, formula = !!g2 && !gRef;
+		const still = (x: number, y: number) => (formula ? exprAt([x, y], null).then((r) => r.v) : probe2d(s.post, f, c, x, y, valueOn));
 		// complex |u|, phase, Re(u e^(j phi)): exact Re and Im at the point, combined
 		const inside = async (): Promise<number | null> => {
-			for (const q of inCells(x, y)) { const v = wv ? await waveAt(wv, q.x, q.y, q.c) : await probe2d(s.post, f, c, q.x, q.y, valueOn).then((r) => (r === null ? null : a * r + b)); if (v !== null) return v; }
+			for (const q of inCells(x, y)) { const v = wv ? await waveAt(wv, q.x, q.y, q.c) : await still(q.x, q.y).then((r) => (r === null ? null : a * r + b)); if (v !== null) return v; }
 			return null;
 		};
 		const value = cells || live ? await inside() : P ? complexVectorValue(...(await complexAt(P, c, x, y)), c, pt0, ph0, sg, a, b)
-			: await probe2d(s.post, f, c, x, y, valueOn).then((v) => (v === null ? null : sg * (a * v) + b));
+			: await still(x, y).then((v) => (v === null ? null : sg * (a * v) + b));
 		if (s.solution !== so) return;
 		onprobe?.(probes.add({ dim: 2, p: [p.x, p.y, 0], lu: L, field: label, value, unit, dataset: ds, point: pt, run: so.run.startedAt, key }));
 	}
-	/** nearest hit of the ray over the copies as drawn (camera frame); the point on the solved cell and its copy */
-	function hit3(o: [number, number, number], dir: [number, number, number], S: Drawable): { ref: [number, number, number]; c: CellCopy | null } | null {
-		const R = repeat3?.surface ?? S, t = instant3?.csd ?? null;
-		const L = live, still: number = L === null ? 1 : 'load' in L ? (L.load ?? 1) : Math.cos(phase);
-		const moved = (re: number, im: number) => { if (!R.disp) return null; if (!t) return still === 1 ? R.disp : R.disp.map((x) => still * x); const a = t[0] * re - t[1] * im, g = t[0] * im + t[1] * re, I = R.dispIm; return R.disp.map((x, i) => a * x - g * (I?.[i] ?? 0)); };
-		if (!cells) { const h = rayHit(o, dir, R.pos, moved(1, 0), deform, clip3); return h && { ref: h.ref, c: null }; }
-		const C = cells, e = bbox3(mesh!.nodes), rad = 1.3 * Math.hypot(...[0, 1, 2].map((k) => (e.hi[k]! - e.lo[k]!) / 2));
-		let best: { ref: [number, number, number]; c: CellCopy } | null = null, near = Infinity;
+	/** nearest hit of the ray on what is drawn (surface, slices, isosurfaces), over the copies (camera frame): the point on the solved cell, its copy, and the quantity when it is not the one of the colours */
+	function hit3(o: [number, number, number], dir: [number, number, number], S: Drawable): { ref: [number, number, number]; c: CellCopy | null; of: Drawable['of'] | null } | null {
+		type P3 = [number, number, number];
+		const R = repeat3, t = instant3?.csd ?? null, L = live, still: number = L === null ? 1 : 'load' in L ? (L.load ?? 1) : Math.cos(phase), all = [...gCuts, ...cuts], C = cells;
+		const moved = (D: Drawable, re: number, im: number) => { if (!D.disp) return null; if (!t || D.fixed) return still === 1 ? D.disp : D.disp.map((x) => still * x); const a = t[0] * re - t[1] * im, g = t[0] * im + t[1] * re, I = D.dispIm; return D.disp.map((x, i) => a * x - g * (I?.[i] ?? 0)); };
+		const bodies = [...(surfOn ? [{ D: R?.surface ?? S, cut: false }] : []), ...(R ? R.cuts : all.filter((x) => !x.fixed)).map((D) => ({ D, cut: true }))];
+		let best: { ref: P3; c: CellCopy | null; of: Drawable['of'] | null } | null = null, near = Infinity;
+		const take = (q: P3, d: P3, D: Drawable, clip: typeof clip3, re: number, im: number, back: (ref: P3) => P3, c: CellCopy | null) => {
+			const h = rayHit(q, d, D.pos, moved(D, re, im), deform, clip, D.index ?? null), z = h ? Math.hypot(...h.drawn.map((x, k) => x - q[k]!)) : Infinity;
+			if (h && z < near) { near = z; best = { ref: back(h.ref), c, of: D.of ?? null }; }
+		};
+		const same = (x: P3) => x;
+		// made for all copies: drawn where they stand
+		for (const D of all) if (D.fixed) { const c = C?.copies[D.copy ?? 0] ?? null; take(o, dir, D, null, 1, 0, (r) => (c ? (turnZ(r.map((x, k) => x - c.off[k]! + C!.mid[k]!), c.rot, true) as P3) : r), c); }
+		if (!C) { for (const b of bodies) take(o, dir, b.D, b.cut ? null : clip3, 1, 0, same, null); return best; }
+		const e = bbox3(mesh!.nodes), rad = 1.3 * Math.hypot(...[0, 1, 2].map((k) => (e.hi[k]! - e.lo[k]!) / 2));
 		for (const c of C.copies) {
-			const d = c.off.map((x, k) => x - C.mid[k]!), q = turnZ(o.map((x, k) => x - d[k]!), c.rot, true) as [number, number, number], dir1 = turnZ(dir, c.rot, true) as [number, number, number];
+			const d = c.off.map((x, k) => x - C.mid[k]!), q = turnZ(o.map((x, k) => x - d[k]!), c.rot, true) as P3, dir1 = turnZ(dir, c.rot, true) as P3;
 			// a ball around the copy, enlarged by the movement, before its triangles
 			const along = -(q[0] * dir1[0] + q[1] * dir1[1] + q[2] * dir1[2]);
 			if (Math.hypot(...q.map((x, k) => x + along * dir1[k]!)) > rad) continue;
-			const h = rayHit(q, dir1, R.pos, moved(c.re, c.im), deform, clip3 && { n: turnZ(clip3.n, c.rot, true) as [number, number, number], d: clip3.d - clip3.n.reduce((s0, x, k) => s0 + x * d[k]!, 0) });
-			const z = h ? Math.hypot(...h.drawn.map((x, k) => x - q[k]!)) : Infinity;
-			if (h && z < near) { near = z; best = { ref: h.ref, c }; }
+			const clip = clip3 && { n: turnZ(clip3.n, c.rot, true) as P3, d: clip3.d - clip3.n.reduce((s0, x, k) => s0 + x * d[k]!, 0) };
+			for (const b of bodies) take(q, dir1, b.D, b.cut ? null : clip, c.re, c.im, same, c);
 		}
 		return best;
 	}
 	async function pick3d(o: [number, number, number], dir: [number, number, number]) {
 		const v3 = shown3d, f = field, so = sol, me = mesh;
 		if (!probes || mode !== 'results' || !so || !f || !drawable || !me || me.dim !== 3 || rev || !v3?.surface || !ext) return;
-		// hidden surface (slices / isosurfaces only) or a running mode animation (drawn shape moves): no pick
-		if (((sliceOn || isoOn) && !clipOn) || playing) return;
+		// a running mode animation moves the drawn shape: no pick
+		if (playing) return;
 		const hit = hit3(o, dir, v3.surface);
 		if (!hit) return;
 		const c0 = ext.c0, at = hit.c, P: [number, number, number] = [hit.ref[0] + c0[0], hit.ref[1] + c0[1], hit.ref[2] + c0[2]];
-		const a = disp.a, b = disp.b, label = fieldLabel, unit = valueUnit, L = { unit: lu.unit, f: lu.f }, ds = s.activeLabel, pt = s.active, key = s.datasetKey;
+		const a = disp.a, b = disp.b, label = hit.of?.expr ?? fieldLabel, unit = valueUnit, L = { unit: lu.unit, f: lu.f }, ds = s.activeLabel, pt = s.active, key = s.datasetKey;
 		// probing a dataset pins it: a running sweep no longer switches the display (audit m8)
 		s.pinView();
-		const bb = bbox3(me.nodes);
-		const one = (g: FieldData, k: number) => probe3d(so, me, g, k, P, dir, [bb.c[0]!, bb.c[1]!, bb.c[2]!], bb.diag, valueOn);
-		const w = wave3On || live ? wv : null, v = w ? await waveFrom(w, one, at) : await one(f, f.components > 1 ? comp : 0);
+		const bb = bbox3(me.nodes), ray = { dir, c: [bb.c[0]!, bb.c[1]!, bb.c[2]!] as [number, number, number], size: bb.diag }, p0 = [...P];
+		const one = (g: FieldData, k: number) => probe3d(me, g, k, P, dir, ray.c, ray.size, valueOn);
+		// |E|, phase and Re(u e^(j phi)) of a complex field come from its Re and Im at the point
+		const w = hit.of ? null : wave3On || live || cxLat ? wv : null, own = hit.of ? await exprAt(p0, ray, hit.of) : null;
+		const v = own ? own.v : w ? await waveFrom(w, one, at) : g2 && !gRef ? (await exprAt(p0, ray)).v : await one(f, f.components > 1 ? comp : 0);
 		if (s.solution !== so) return;
 		if (at) { const t = turnZ(hit.ref, at.rot); P.forEach((_, k) => (P[k] = c0[k]! + t[k]! + at.off[k]!)); }
-		onprobe?.(probes.add({ dim: 3, p: P, lu: L, field: label, value: v === null ? null : w ? v : a * v + b, unit, dataset: ds, point: pt, run: so.run.startedAt, key }));
+		onprobe?.(probes.add({ dim: 3, p: P, lu: L, field: label, value: v === null ? null : own || w ? v : a * v + b, unit: own ? own.unit || '1' : unit, dataset: ds, point: pt, run: so.run.startedAt, key }));
 	}
 	$effect(() => {
 		if (!m2) return;
@@ -2180,7 +2202,7 @@
 				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={shownBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
 	{:else if is3d && Canvas3D && shown3d}
 		<Canvas3D toolbar={lay?.stacked ? 0 : head} {padTop} surface={surface3 ?? shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
-			showSurface={mode !== 'results' || ((!g3 || !!gv?.surface || !gBase) && (!(sliceOn || (isoOn && !isoNo)) || clipOn))} {deform} clip={clip3} cuts={gCuts.length ? [...gCuts, ...cuts] : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
+			showSurface={surfOn} {deform} clip={clip3} cuts={gCuts.length ? [...gCuts, ...cuts] : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
 	{:else}
 		<div class="empty dim">{s.status === 'meshing' ? 'Meshing...' : s.status === 'error' ? 'No mesh: see Messages' : 'No mesh yet'}</div>
 	{/if}

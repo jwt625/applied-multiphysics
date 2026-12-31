@@ -2,6 +2,8 @@
 // Rubber between rigid walls from a model file: line contact against the theory of Hertz, path of the study, refusals.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseYaml } from '@amp/spec';
 import { planStudy, prepareRun, runStudy } from '../src/index.ts';
 
 type Any = any;
@@ -55,4 +57,24 @@ test('path of a study: refused where it cannot be followed', async () => {
   await assert.rejects(run(self), /rubber and as wall/);
   const unit = bar(['0.1 Pa']);
   await assert.rejects(run(unit), /dimension/);
+});
+
+test('refused: soft bulk, two rubber bodies, a wall that is rubber itself, a start inside the wall, friction along the path', async () => {
+  const at = async (edit: (s: Any) => void, why: RegExp): Promise<void> => { const s = bar(['0.1 mm'], { h: '1.5 mm', hc: '1 mm' }); edit(s); await assert.rejects(run(s), why); };
+  await at((s) => { s.materials[0].override.bulk_modulus = '1 MPa'; }, /bulk modulus .* below the shear modulus/);
+  await at((s) => { s.geometry.features.push({ id: 'b2', type: 'circle', settings: { radius: '1 mm', center: ['7 mm', '0 mm'] } }); s.physics[0].select.push('dom:b2'); s.materials[0].select.push('dom:b2'); }, /more than one body/);
+  await at((s) => { s.materials.push({ ...s.materials[0], id: 'r2', select: ['dom:top'] }); s.physics.push({ id: 'p2', type: 'hyperelastic', select: ['dom:top'], settings: { model: 'plane-strain' }, bcs: [{ id: 'hold', type: 'fixed', select: ['bnd:top.top'] }] }); }, /wall of contact 'press' belongs to the deformable body of 'p2'/);
+  await at((s) => { s.physics[0].bcs[0].settings.start = ['0 mm', '0.5 mm']; }, /starts 0\.300 mm inside the wall of contact 'floor'/);
+  await at((s) => { s.params.mu = { value: 0, unit: '1' }; s.physics[0].bcs[0].settings.friction = 'mu'; s.studies[0].settings.path = { param: 'mu', values: [0, 0.3] }; }, /'mu' changes the friction of contact 'floor'/);
+});
+
+test('ring in the groove without friction, free to turn: every step is solved in one part', async () => {
+  // its nodes swung between two places on the walls; the steps were then halved, and the model took six times as long
+  const s = parseYaml(readFileSync(new URL('../../../sims/rubber-ring-in-groove.yaml', import.meta.url), 'utf8')).data as Any;
+  s.params.mu.value = 0; s.params.press.value = 0.05;
+  s.studies[0].settings.path.values = ['0.001 mm', '0.05*press', '0.1*press', '0.15*press', '0.2*press'];
+  delete s.results; delete s.provenance;
+  const r = await run(s), F = r.scalars.Fy_lid_4.value;
+  assert.ok(!r.notes.some((n: string) => /smaller parts/.test(n)), r.notes.join('\n'));
+  assert.ok(Math.abs(F + r.scalars.Fy_groove_4.value) < 1e-6 * F && Math.abs(r.scalars.Fx_groove_4.value) < 1e-5 * F, 'balance');
 });
