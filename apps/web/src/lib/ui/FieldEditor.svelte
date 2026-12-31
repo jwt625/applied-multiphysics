@@ -7,9 +7,11 @@
 	import TextCommit from './TextCommit.svelte';
 	import NameBox from './NameBox.svelte';
 	import type { NameChoice } from './names';
+	import SelectionField from './SelectionField.svelte';
+	import type { Picking } from '../workbench/picking.svelte';
 	import { quantityFromText, setComponent, someFromText, someText, structureFromText, text as str, vectorBoxes } from './field-values';
 
-	let { f, onset, resolve, issue = '', dim = 2, choices, parts }: { f: Field; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
+	let { f, onset, resolve, issue = '', dim = 2, choices, parts, pick }: { f: Field; /** fills selections from the picture */ pick?: { with: Picking; data: unknown; label: string; start: (f: Field, on: boolean) => void }; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
 
 	const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 	const num = (s: string) => (s.trim() === '' ? undefined : Number(s));
@@ -48,7 +50,9 @@
 			{/each}
 			{#if v.unit !== null}<TextCommit mono width="52px" value={v.unit} show={unitLabel(v.unit) || v.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: v.parts, unit: u })} />{/if}
 		{:else if f.widget.kind === 'selection'}
-			<NameBox value={f.value} {parts} kinds={f.widget.kinds} tip={`Names with spaces between them, or pick them in the picture\n${f.widget.kinds.map((k) => KINDS[k] ?? k).join(', ')}${issue ? `\n${issue}` : ''}`} invalid={!!issue} onset={(v) => onset(f.pointer, v)} />
+			{@const tip = `${f.widget.kinds.map((k) => KINDS[k] ?? k).join(', ')}${issue ? `\n${issue}` : ''}`}
+			{#if pick}<SelectionField pointer={f.pointer} value={f.value} kinds={f.widget.kinds} {parts} picking={pick.with} data={pick.data} label={pick.label} {tip} invalid={!!issue} required={f.required} onpick={(on) => pick!.start(f, on)} onset={(ids) => pick!.with.set(ids, f.pointer)} />
+			{:else}<NameBox value={f.value} {parts} kinds={f.widget.kinds} {tip} invalid={!!issue} onset={(v) => onset(f.pointer, v)} />{/if}
 		{:else if f.widget.kind === 'idlist'}
 			<TextCommit mono value={Array.isArray(f.value) ? f.value.join(' ') : ''} tip={`${about}\nnames with spaces between them`} invalid={!!issue}
 				oncommit={(s) => { const a = s.split(/[\s,]+/).filter(Boolean); onset(f.pointer, a.length ? a : undefined); }} />
