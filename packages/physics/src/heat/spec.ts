@@ -14,12 +14,13 @@ import { constantK, type ConductivityLaw, type HeatFlow, type KOfT } from './gen
 import type { HeatProblem, HeatResponse } from './index.ts';
 
 const K_UNIT = 'W/(m*K)', ofT = 'a quantity, or an expression in the parameters and the local temperature T, such as "148[W/(m*K)]*(300[K]/T)^1.3"';
-const kOfT = z.union([z.string().min(1).max(2000), z.strictObject({ value: z.union([z.number(), z.literal('N/A')]), unit: z.string() }), z.strictObject({ expr: z.string().min(1).max(2000), unit: z.string() })]).superRefine((v, ctx) => {
+const curveOfT = (unit: string, what: string, title: string) => z.union([z.string().min(1).max(2000), z.strictObject({ value: z.union([z.number(), z.literal('N/A')]), unit: z.string() }), z.strictObject({ expr: z.string().min(1).max(2000), unit: z.string() })]).superRefine((v, ctx) => {
   const src = typeof v === 'string' ? (classifyString(v).kind === 'expr' ? v : null) : 'expr' in v ? v.expr : null;
   if (src === null) return;
-  try { const bad = expressionRefs(src).filter((n) => ['x', 'y', 'z', 'r', 't'].includes(n)); if (bad.length) ctx.addIssue({ code: 'custom', message: `'${bad[0]}' is not available here: a conductivity depends on parameters and on the temperature T` }); }
+  try { const bad = expressionRefs(src).filter((n) => ['x', 'y', 'z', 'r', 't'].includes(n)); if (bad.length) ctx.addIssue({ code: 'custom', message: `'${bad[0]}' is not available here: a ${what} depends on parameters and on the temperature T` }); }
   catch (e) { ctx.addIssue({ code: 'custom', message: (e as Error).message }); }
-}).meta({ description: `Conductivity: ${ofT}` });
+}).meta({ description: `${title}: ${unit}` });
+const kOfT = curveOfT(ofT, 'conductivity', 'Conductivity'), cpOfT = curveOfT('a quantity, or an expression in the parameters and the local temperature T, such as "3[J/(kg*K)]*(T/1[K])^3"', 'heat capacity', 'Heat capacity');
 const sel = z.array(z.string()).min(1), dir = z.array(z.number()).length(3);
 
 /** Optional settings of the heat physics. */
@@ -34,6 +35,8 @@ export const HEAT_SETTINGS = {
     axes: z.array(dir).length(2).optional().meta({ description: '3D: directions of the first two axes of `along`; the third is normal to both' }),
     axis: dir.optional().meta({ description: 'direction (x, y, z) of the special axis of a material whose k is given as perp and par' }),
   })).min(1).optional().meta({ description: 'conductivity per domain; stands in place of the material value' }),
+  heatCapacityOfT: z.boolean().optional().meta({ description: 'read the library heat capacity cp at the local temperature instead of one temperature per material; a cp override stays as given. Time study: the stored heat is the integral of cp over the temperature; frequency study: cp at the mean temperature; a stationary study does not use cp' }),
+  heatCapacity: z.array(z.strictObject({ select: sel, cp: cpOfT })).min(1).optional().meta({ description: 'heat capacity cp per domain, a value or an expression in the local temperature T; stands in place of the material value. The density stays that of the material' }),
   balance: z.boolean().optional().meta({ description: 'report the power into the body by path (P_source, P_flux, P_convection, P_radiation, P_exchange, P_flow, P_fixed, P_stored; with several fixed temperatures also P_fixed_<condition>), over a time study also the energy (E_in, E_stored), and what does not close (P_error, E_error)' }),
   response: z.array(z.strictObject({
     id: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/), select: sel, take: z.enum(['mean', 'max', 'min']).optional(),
@@ -74,19 +77,25 @@ export const HEAT_SCALARS = [...['source', 'flux', 'convection', 'radiation', 'e
   'T_mean_max', 'T_mean_min', ...['freq', 'T_abs_max', 'cellsPerDepth'].flatMap((x) => [x, `${x}_<s>`])];
 
 interface Entry { select: string[]; k?: unknown; along?: unknown[]; rotation?: unknown; axes?: number[][]; axis?: number[] }
-interface Settings { order?: 1 | 2; conductivityOfT?: boolean; conductivity?: Entry[]; balance?: boolean; response?: Array<{ id: string; select: string[]; take?: 'mean' | 'max' | 'min'; fractions?: number[]; final?: 'last' | 'steady'; T?: unknown[] }> }
+interface Settings { order?: 1 | 2; conductivityOfT?: boolean; conductivity?: Entry[]; heatCapacityOfT?: boolean; heatCapacity?: Array<{ select: string[]; cp: unknown }>; balance?: boolean; response?: Array<{ id: string; select: string[]; take?: 'mean' | 'max' | 'min'; fractions?: number[]; final?: 'last' | 'steady'; T?: unknown[] }> }
 const settingsOf = (spec: Spec, id: string): Settings => ((physicsNode(spec, id) as { settings?: Settings }).settings ?? {});
 
-/** k as a function of T from a setting. */
-export function conductivityOf(spec: Spec, v: unknown, what: string): KOfT {
+/** cp as a function of T from a setting. */
+export function heatCapacityOf(spec: Spec, v: unknown, what: string): KOfT {
+  const c = conductivityOf(spec, v, what, 'J/(kg*K)');
+  if (c.constant && !(c.value(0) > 0)) throw new Error(`${what}: the heat capacity must be positive`);
+  return c;
+}
+/** k (or another property, by its unit) as a function of T from a setting. */
+export function conductivityOf(spec: Spec, v: unknown, what: string, unit = K_UNIT): KOfT {
   const scope = resolveParams(spec.params ?? {}).scope;
   const src = v && typeof v === 'object' && 'expr' in v ? (v as { expr: string }).expr : typeof v === 'string' && classifyString(v).kind === 'expr' ? v : null;
   const uses = src !== null && expressionRefs(src).includes('T');
   if (uses && scope.has('T')) throw new Error(`${what}: a parameter is named T, so the local temperature cannot be used here. Rename the parameter`);
   const dimK = units.parseUnit('K').dim, r = resolveField(v, scope, uses ? new Map([['T', dimK]]) : new Map());
   if (r.na) throw new Error(`${what} is N/A`);
-  if (!dimMatches(r.dim, K_UNIT)) throw new Error(`${what}: ${dimMismatchMessage(r.dim, K_UNIT)}`);
-  if (r.si !== null) { if (!(r.si >= 0)) throw new Error(`${what}: the conductivity must not be negative`); return constantK(r.si, what); }
+  if (!dimMatches(r.dim, unit)) throw new Error(`${what}: ${dimMismatchMessage(r.dim, unit)}`);
+  if (r.si !== null) { if (!(r.si >= 0)) throw new Error(`${what}: the ${unit === K_UNIT ? 'conductivity' : 'value'} must not be negative`); return constantK(r.si, what); }
   const u = units.parseUnit(typeof v === 'object' ? (v as { unit: string }).unit : '1');
   const c = compileExpression(src!, { resolve: (name: string) => { const p = scope.get(name); return p ? { kind: 'const', re: p.si, dim: p.dim } : name === 'T' ? { kind: 'field', key: 'T', dim: dimK, complex: false, continuous: true } : null; } });
   const buf = { re: new Float64Array(1), im: null }, ctx = { n: 1, get: () => buf };
@@ -137,14 +146,14 @@ function lawOf(spec: Spec, e: Entry, at: string, dim: number, axisym: boolean, t
   return { k: [along, perp], axes: Float64Array.from([c, s, -s, c]) };
 }
 
-export type HeatExtrasContext = RunContext & { /** k(T) of library materials, bound by prepareRun (library.ts) */ conductivityOfT?: Record<string, Record<string, KOfT>> };
-type Fields = Pick<HeatProblem, 'conductivity' | 'exchange' | 'flow' | 'balance' | 'response'>;
+export type HeatExtrasContext = RunContext & { /** k(T) of library materials, bound by prepareRun (library.ts) */ conductivityOfT?: Record<string, Record<string, KOfT>>; /** cp(T), the same way */ heatCapacityOfT?: Record<string, Record<string, KOfT>> };
+type Fields = Pick<HeatProblem, 'conductivity' | 'capacity' | 'exchange' | 'flow' | 'balance' | 'response'>;
 
 /** Optional fields of the problem and the material values that remain to be read; null when the model uses none. */
 export function heatExtras(ctx: HeatExtrasContext): { fields: Fields; props(transient: boolean): ReturnType<typeof cellProps> } | null {
   const spec = ctx.spec as Spec, m = ctx.mesh, id = ctx.physicsId, s = settingsOf(spec, id), sp = spaceOf(m), nc = nCells(m);
   const bcs = bcsOf(spec, id), extra = bcs.filter((b) => b.type === 'flow' || b.type === 'heat-exchange');
-  if (!s.conductivity && !s.conductivityOfT && !s.balance && !s.response && !extra.length) return null;
+  if (!s.conductivity && !s.conductivityOfT && !s.heatCapacity && !s.heatCapacityOfT && !s.balance && !s.response && !extra.length) return null;
   const fields: Fields = {}, cell = new Int32Array(nc).fill(-1), laws: ConductivityLaw[] = [], byDomain = new Map<number, number>();
   const mats = spec.materials ?? [], matOf = (d: number) => mats.find((q) => selectEntities(m.entities, 'domains', q.select).includes(d));
   const name = (d: number): string => m.entities.domains[d]!.id, mine = new Set(selectEntities(m.entities, 'domains', physicsNode(spec, id).select));
@@ -174,6 +183,17 @@ export function heatExtras(ctx: HeatExtrasContext): { fields: Fields; props(tran
     byDomain.set(d, l);
   }
   if (laws.length) { for (let c = 0; c < nc; c++) cell[c] = byDomain.get(m.cells.domain[c]!) ?? -1; fields.conductivity = { cell, laws }; }
+  // heat capacity: a curve per domain, or a constant in place of the material value
+  const cps = new Map<number, KOfT>();
+  (s.heatCapacity ?? []).forEach((e, i) => {
+    const at = `${id}.heatCapacity[${i}]`, c = heatCapacityOf(spec, e.cp, `${at}.cp`);
+    for (const d of selectEntities(m.entities, 'domains', e.select)) {
+      if (!mine.has(d)) throw new Error(`${at}: ${name(d)} is not part of the heat physics`);
+      if (cps.has(d)) throw new Error(`${at}: ${name(d)} already has a heat capacity in this list`);
+      cps.set(d, c);
+    }
+  });
+  if (s.heatCapacityOfT) for (const d of mine) { const mat = matOf(d)?.id, c = mat !== undefined ? ctx.heatCapacityOfT?.[mat]?.[''] : undefined; if (c && !cps.has(d)) cps.set(d, c); }
   const f = (v: unknown, what: string, vars: 'space' | 'spacetime'): FieldValue => compileField(spec, v, sp, what, vars);
   for (const b of extra) {
     const st = b.settings ?? {}, mask = cellMask(m, b.select);
@@ -188,8 +208,26 @@ export function heatExtras(ctx: HeatExtrasContext): { fields: Fields; props(tran
   if (s.balance) fields.balance = true;
   if (s.response) fields.response = s.response.map((r): HeatResponse => ({ id: r.id, ...(r.select[0]!.startsWith('dom:') ? { domains: r.select } : { boundaries: r.select }), take: r.take ?? 'mean',
     ...(r.fractions ? { fractions: r.fractions } : {}), ...(r.final ? { final: r.final } : {}), ...(r.T ? { levels: r.T.map((v, i) => qty(spec, v, `response.${r.id}.T[${i}]`)) } : {}) }));
+  // cp of the cells: constants into values.cp, curves into fields.capacity (values.cp is then 0)
+  const capacity = (mask: Uint8Array, values: Record<string, Float64Array>): void => {
+    const cp = values.cp = new Float64Array(nc).fill(NaN), at = new Map<number, number>(), of = new Map<number, number>(), list: NonNullable<Fields['capacity']>['laws'] = [];
+    for (let c = 0; c < nc; c++) {
+      if (!mask[c]) continue;
+      const d = m.cells.domain[c]!, curve = cps.get(d);
+      if (!at.has(d)) {
+        const mat = matOf(d)!, v = ctx.materials[mat.id]?.cp;
+        if (curve && !curve.constant) { at.set(d, 0); of.set(d, list.push({ cp: curve, rho: values.rho![c]! }) - 1); }
+        else if (curve) at.set(d, curve.value(0));
+        else if (typeof v === 'number' && Number.isFinite(v)) at.set(d, v);
+        else throw new Error(`material '${mat.id}' has no value for 'cp'${because(ctx, mat.id, 'cp')}`);
+      }
+      cp[c] = at.get(d)!;
+    }
+    if (list.length) fields.capacity = { cell: Int32Array.from(m.cells.domain, (d, c) => (mask[c] ? of.get(d) ?? -1 : -1)), laws: list };
+  };
   return { fields, props: (transient) => {
-    const need = transient || fields.flow ? ['rho', 'cp'] : [], { mask, values } = cellProps(ctx, need);
+    const heat = transient || !!fields.flow, need = heat ? (cps.size ? ['rho'] : ['rho', 'cp']) : [], { mask, values } = cellProps(ctx, need);
+    if (heat && cps.size) capacity(mask, values);
     const k = new Float64Array(nc).fill(NaN), at = new Map<number, number>();
     for (const d of mine) {
       if (byDomain.has(d)) continue;
@@ -211,5 +249,6 @@ export function heatReasons(spec: Spec, id: string): string[] {
   out.push(...specReadiness(free, id, { props: ['k'] }).filter((r) => r.startsWith('materials.')));
   if (s.order === 1 && (spec.physics ?? []).length > 1) out.push(`${id}.order: linear elements are only available when heat is the one physics of the model; the mesh is shared`);
   (s.conductivity ?? []).forEach((e, i) => { for (const [k, v] of [['k', e.k], ...(e.along ?? []).map((q, j) => [`along[${j}]`, q])] as Array<[string, unknown]>) if (v !== undefined) { try { conductivityOf(spec, v, `${id}.conductivity[${i}].${k}`); } catch (x) { out.push((x as Error).message); } } });
+  (s.heatCapacity ?? []).forEach((e, i) => { try { heatCapacityOf(spec, e.cp, `${id}.heatCapacity[${i}].cp`); } catch (x) { out.push((x as Error).message); } });
   return out;
 }

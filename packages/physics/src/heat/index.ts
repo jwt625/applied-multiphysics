@@ -7,23 +7,26 @@
 // step) or crank-nicolson (linear problems), consistent mass. Material values come from the spec / caller.
 // Optional (DevLog-074): conductivity per direction and against temperature, flow with a given velocity and its inlet
 // (general.ts), heat exchange per volume, growing time steps and the time to reach a level (steps.ts), energy balance.
+// A heat capacity against temperature is stepped through the stored heat (storage.ts); a time study can start from the
+// solution of a stationary study.
 // A problem that uses none of them runs exactly the additions it ran before.
 
 import { requireHeld } from '../common/determined.ts';
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { NPC, facetNodes, facetsOn, nCells, nNodes, cellMask } from '../common/mesh.ts';
-import { assembleCells, assembleFacets, cellOrder, facetSlots, restrict, SpdSolver, type Csr, facetTable } from '../common/scalar.ts';
+import { assembleCells, assembleFacets, cellOrder, facetSlots, restrict, SpdSolver, withStudySolver, type Csr, facetTable } from '../common/scalar.ts';
 import { gatherX, facetJac } from '../common/lagrange.ts';
 import { makeSolution, StageTimer, checkAbort, scalar, TELL_MS } from '../common/solution.ts';
 import { attachMesh } from '../common/solution.ts';
 import { CHANGE_T, LOAD_RESIDUAL, recorder, track } from '../common/convergence.ts';
 import { bcsOf, cellProps, q as qty, physicsNode } from '../common/ctx.ts';
 import { compileField, dependsOnTime, evalField, spaceOf, type FieldFn, type FieldValue } from '../common/field.ts';
-import { assembleInlet, assembleKernel, checkFlow, facetKey, KernelSolver, type ConductivityLaw, type FlowSides, type HeatFlow, type Kernel } from './general.ts';
+import { assembleInlet, assembleKernel, checkFlow, facetKey, KernelSolver, type ConductivityLaw, type FlowSides, type HeatFlow, type Kernel, type StepReport } from './general.ts';
+import { Storage, type Capacity } from './storage.ts';
 import { bdf2 as bdf2Coefficients, growingSteps, LOAD_LIMIT, loadError, timeAtLevel } from './steps.ts';
 import { heatExtras, heatReasons, type HeatExtrasContext } from './spec.ts';
 import { harmonicReasons, solveHarmonic, type Sine } from './harmonic.ts';
-import { solvedStudy } from '../studies.ts';
+import { solvedStudy, startReason } from '../studies.ts';
 import { FRESH } from '@amp/spec/fresh';
 
 /** Stefan-Boltzmann constant, W m^-2 K^-4 (CODATA 2018, exact in the 2019 SI: 2 pi^5 k^4 / (15 h^3 c^2)). */
@@ -60,6 +63,9 @@ export interface HeatProblem {
     growth?: number; dtMax?: number };
   /** conductivity per direction or against temperature: law of each cell, -1 = the isotropic value in `k` */
   conductivity?: { cell: Int32Array; laws: ConductivityLaw[] };
+  /** heat capacity against temperature: law of each cell, -1 = the constant in `rhoCp`. Read by time steps and, at the
+   * mean temperature, by the frequency study; a stationary solve does not use it */
+  capacity?: Capacity;
   /** heat exchange per volume h (T_ext - T), W/(m^3 K); the same term as a first-order reaction */
   exchange?: Array<{ mask: Uint8Array; h: number; T_ext: FieldValue }>;
   /** heat carried by a flow of given velocity (needs rhoCp, also in a stationary solve) */
@@ -89,6 +95,8 @@ type Path = 'source' | 'flux' | 'convection' | 'exchange' | 'inlet';
 export interface Sys {
   /** balance: load of one path at time t, column sums of its matrix */
   path?: { F(k: Path, t: number): number; out: Partial<Record<Path, Float64Array>> };
+  /** stored heat of the cells with a heat capacity against temperature, time steps only */
+  store?: Storage;
   /** solver of the general kernel; absent = the plain linear or radiation problem */
   kernel?: Kernel;
   pat: Csr; K: Float64Array; M?: Float64Array;
@@ -106,19 +114,20 @@ export function build(p: HeatProblem, timer: StageTimer): Sys {
   const mask = p.mask ?? Uint8Array.from(p.k, (v, c) => (Number.isFinite(v) || (p.conductivity?.cell[c] ?? -1) >= 0 ? 1 : 0));
   // general kernel: a flow, or a conductivity against temperature. Constant conductivity per direction stays a plain
   // matrix, assembled once by the same kernel
-  const laws = p.conductivity?.laws ?? [], kernel: Kernel | null = laws.length || p.flow?.length ? {
-    mesh: m, mask, k: p.k, cell: p.conductivity?.cell ?? new Int32Array(nc).fill(-1), laws, flow: p.flow ?? [], ...(p.rhoCp ? { rhoCp: p.rhoCp } : {}),
+  const laws = p.conductivity?.laws ?? [], cap = p.capacity, capped = p.transient ? cap : undefined, kernel: Kernel | null = laws.length || p.flow?.length || capped ? {
+    mesh: m, mask, k: p.k, cell: p.conductivity?.cell ?? new Int32Array(nc).fill(-1), laws, flow: p.flow ?? [], ...(p.rhoCp ? { rhoCp: p.rhoCp } : {}), ...(capped ? { differences: true } : {}),
     source: (x, c, t, out) => {
       out[0] = p.Q && Number.isFinite(p.Q[c]!) ? p.Q[c]! : 0; out[1] = 0;
       for (const q of p.sources ?? []) if (q.mask[c]) out[0]! += evalField(q.Q, x, t);
       for (const q of p.exchange ?? []) if (q.mask[c]) { out[0]! += q.h * evalField(q.T_ext, x, t); out[1]! += q.h; }
     },
   } : null;
+  if (cap) for (const f of p.flow ?? []) for (let c = 0; c < nc; c++) if (f.mask[c] && mask[c] && cap.cell[c]! >= 0) throw new Error(`heat: a flow with a heat capacity that depends on temperature is not supported (${m.entities.domains[m.cells.domain[c]!]?.id ?? 'a domain'}). State a constant cp there`);
   if (p.flow?.length && !p.rhoCp) throw new Error('heat: a flow needs density and heat capacity (rho, cp), also in a stationary study');
-  const general = !!kernel && (kernel.flow.length > 0 || laws.some((l) => l.k.some((q) => !q.constant)));
+  const general = !!kernel && (kernel.flow.length > 0 || !!capped || laws.some((l) => l.k.some((q) => !q.constant)));
   const k = Float64Array.from(p.k, (v, c) => (mask[c] && !kernel ? v : 0));
   const A = timer.time('assemble', () => assembleCells(m, {
-    k, mask, weight: w, ...(p.rhoCp ? { m: Float64Array.from(p.rhoCp, (v, c) => (mask[c] ? v : 0)) } : {}),
+    k, mask, weight: w, ...(p.rhoCp || capped ? { m: Float64Array.from(p.rhoCp ?? new Float64Array(nc), (v, c) => (mask[c] && !((cap?.cell[c] ?? -1) >= 0) ? v : 0)) } : {}),
   }));
   const K = A.K!;
   if (kernel && !general) {
@@ -211,7 +220,7 @@ export function build(p: HeatProblem, timer: StageTimer): Sys {
   for (const d of dir) for (const v of d.nodes) fixed[v] = 1;
   const fixedNodes = Int32Array.from({ length: n }, (_, i) => i).filter((i) => fixed[i] && A.active[i]);
   const pathF = (k: Path, t: number): number => { const v = new Float64Array(n); for (const l of loads) if (l.path === k) l(v, t); return v.reduce((s, q) => s + q, 0); };
-  return { pat: A.pat, K, ...(A.M ? { M: A.M } : {}), F, timeDependentF: timeDep, fixed, fixedNodes, dir, rad, active: A.active, ...(general ? { kernel: kernel! } : {}), ...(p.balance ? { path: { F: pathF, out } } : {}) };
+  return { pat: A.pat, K, ...(A.M ? { M: A.M } : {}), F, timeDependentF: timeDep, fixed, fixedNodes, dir, rad, active: A.active, ...(general ? { kernel: kernel! } : {}), ...(capped ? { store: timer.time('assemble', () => new Storage(m, mask, A.pat, capped)) } : {}), ...(p.balance ? { path: { F: pathF, out } } : {}) };
 }
 
 /** Radiation residual and tangent on facets: R_a = int eps sigma (T^4 - Tamb^4) N_a, J_ab = int 4 eps sigma T^3 N_a N_b. */
@@ -397,18 +406,20 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
   const method = p.transient?.method ?? 'bdf2';
   const notes: string[] = [];
   const radiate = S.rad.length ? (T: Float64Array, t: number, R: Float64Array, J: Float64Array | null): void => radiation(m, S, T, t, R, J) : null;
-  const solver = S.kernel ? new KernelSolver(S.kernel, { pat: S.pat, K: S.K, ...(S.M ? { M: S.M } : {}), fixed: S.fixed, rad: radiate }, kind) : null;
+  const solver = S.kernel ? new KernelSolver(S.kernel, { pat: S.pat, K: S.K, ...(S.M ? { M: S.M } : {}), ...(S.store ? { store: S.store } : {}), fixed: S.fixed, rad: radiate }, kind) : null;
   const ktol = p.newton?.tol ?? 1e-10;
   let change = 0, residual = 0;
   // a conductivity of 0 along one axis can leave nothing that ties the temperatures together
   const flat = (e: unknown): never => {
     const c = p.conductivity?.cell.findIndex((l, i) => S.active[m.cells.conn[NPC[m.cells.type] * i]!] === 1 && l >= 0 && p.conductivity!.laws[l]!.k.some((k) => k.constant && k.value(0) === 0)) ?? -1;
     if (c >= 0 && /not positive definite|singular/i.test((e as Error).message)) throw new Error(`heat: the conductivity is 0 along ${p.conductivity!.laws[p.conductivity!.cell[c]!]!.k.length > 1 ? 'an axis' : 'every axis'} in ${m.entities.domains[m.cells.domain[c]!]?.id ?? 'a domain'}, so part of its temperatures is not determined. State a small positive value for that direction`);
+    if (S.store && /not positive definite|singular/i.test((e as Error).message)) throw new Error('heat: within one time step conduction is faster than the storing of heat by so many powers of ten that the equations cannot be solved. Use longer time steps, or state a lower conductivity: temperature differences inside such a body are far too small to matter', { cause: e });
     throw e;
   };
   const solve = (T: Float64Array, a: number, hist: Float64Array | null, rhs: Float64Array, t: number, steady: boolean): void => {
     if (!solver) { try { newton.push(solveStep(m, S, cache, kind, T, a, rhs, t, timer, tol, maxIt, steady)); } catch (e) { flat(e); } return; }
-    const r = solver.step(T, t, a, hist, rhs, { tol: ktol, maxIt, timer, steady, ...(p.signal ? { signal: p.signal } : {}) });
+    let r: StepReport;
+    try { r = solver.step(T, t, a, hist, rhs, { tol: ktol, maxIt, timer, steady, ...(p.signal ? { signal: p.signal } : {}) }); } catch (e) { if (S.store) flat(e); throw e; }
     newton.push(r.iterations); change = Math.max(change, r.change); residual = Math.max(residual, r.residual);
   };
   // energy balance: power into the body by path at T and t; `rows` = what the equations of the fixed nodes leave over
@@ -421,7 +432,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     for (const v of S.fixedNodes) { const q = -r[v]! * scale, id = lastOn.get(v); fixed += q; gross += Math.abs(q); if (id !== undefined) perFixed[id] = (perFixed[id] ?? 0) + q; }
     return { ...FRESH, fixed, gross };
   };
-  const powers = (T: Float64Array, t: number, a: number, hist: Float64Array | null, rhs: Float64Array): Powers => {
+  const powers = (T: Float64Array, t: number, a: number, hist: Float64Array | null, rhs: Float64Array, before: Float64Array | null = null): Powers => {
     const by = (k: Path): number => S.path!.F(k, t) - dot(S.path!.out[k], T);
     let r: Float64Array, carried = 0;
     if (solver) { r = solver.residual(T, t, a, hist, rhs); carried = solver.info.carried; }
@@ -429,15 +440,18 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     const rr = new Float64Array(n); radiate?.(T, t, rr, null);
     const fixed = held(r, 1);
     const st = new Float64Array(n); if (a && hist) { mulAdd(S.pat, S.M!, T, a, st); mulAdd(S.pat, S.M!, hist, -1, st); }
+    if (S.store && before) { S.store.add(T, a, st); for (let i = 0; i < n; i++) st[i]! -= before[i]!; }
     return { ...FRESH, source: by('source'), flux: by('flux'), convection: by('convection'), radiation: -sumOf(rr), exchange: by('exchange'), flow: by('inlet') - carried, ...fixed, stored: sumOf(st) };
   };
   const inSum = (w: Powers): number => POWER_PATHS.reduce((s, k) => s + w[k], 0);
   // sum of the absolute terms behind the powers: below 1e-13 of it a power is round-off
   const grossTerms = (T: Float64Array, t: number, a: number): number => {
     const V = new Float64Array(S.pat.nnz); if (S.kernel) assembleKernel(S.kernel, S.pat, T, t, null, new Float64Array(n), V, null);
-    let s = 0; for (let i = 0; i < n; i++) for (let z = S.pat.rowptr[i]!; z < S.pat.rowptr[i + 1]!; z++) s += Math.abs((V[z]! + S.K[z]! + (a ? a * S.M![z]! : 0)) * T[S.pat.colidx[z]!]!);
+    let s = 0; for (let i = 0; i < n; i++) for (let z = S.pat.rowptr[i]!; z < S.pat.rowptr[i + 1]!; z++) { const j = S.pat.colidx[z]!; s += S.store ? Math.abs(V[z]! * (T[j]! - T[i]!)) + Math.abs((S.K[z]! + (a ? a * S.M![z]! : 0)) * T[j]!) : Math.abs((V[z]! + S.K[z]! + (a ? a * S.M![z]! : 0)) * T[j]!); }
+    if (S.store && a) for (const v of heatOf(T)) s += a * Math.abs(v);
     return s;
   };
+  const heatOf = (T: Float64Array): Float64Array => { const v = new Float64Array(n); S.store?.add(T, 1, v); return v; };
   let noise = 0, noiseE = 0;
   let power: Powers | null = null, energyIn = 0, energyBefore = 0, energyScale = 0, energyStored = 0;
   const readers = (p.transient ? p.response ?? [] : []).map((r) => ({ r, read: reading(m, S, r), y: [] as number[] })), clock: number[] = [];
@@ -455,6 +469,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     const tr = p.transient;
     if (!S.M) throw new Error('heat: transient needs rhoCp');
     if (method === 'crank-nicolson' && S.rad.length) throw new Error('heat: crank-nicolson is implemented for linear problems (no radiation); use bdf1 / bdf2');
+    if (method === 'crank-nicolson' && S.store) throw new Error('heat: crank-nicolson is implemented for linear problems, not for a heat capacity that depends on temperature; use bdf1 or bdf2');
     if (method === 'crank-nicolson' && solver) throw new Error('heat: crank-nicolson is implemented for problems without flow and with a conductivity that does not depend on temperature; use bdf1 or bdf2');
     if (tr.growth === undefined && tr.dtMax !== undefined) throw new Error('heat: dtMax belongs to growing time steps; state growth as well');
     const grid = tr.growth !== undefined ? growingSteps(tr.t0, tr.t1, tr.dt, tr.growth, tr.dtMax ?? Infinity, tr.save ?? []) : null;
@@ -467,6 +482,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
       return s;
     }));
     const x = new Float64Array(m.dim);
+    if (tr.T0 instanceof Float64Array && tr.T0.length !== n) throw new Error(`heat: the initial temperatures belong to another mesh: ${tr.T0.length} values for ${n} nodes`);
     T = tr.T0 instanceof Float64Array ? Float64Array.from(tr.T0)
       : Float64Array.from({ length: n }, (_, i) => { for (let d = 0; d < m.dim; d++) x[d] = m.nodes[m.dim * i + d]!; return evalField(tr.T0 as FieldValue, x, tr.t0); });
     if (grid) {
@@ -476,7 +492,10 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
       for (const l of loads) { const e = loadError(grid, l.g, l.temperature ? start : 0, method); if (e.share > LOAD_LIMIT) notes.push(`warning: growing time steps do not follow ${l.name}: they miss about ${Number(Math.min(100, 100 * e.share).toPrecision(2))} % of it, most in the step to t = ${Number(e.at.toPrecision(4))} s. Lower dtMax`); }
       if (tr.dtMax === undefined && p.response?.length) notes.push(`growing time steps without dtMax: the longest step is ${Number(Math.max(...grid.slice(1).map((v, i) => v - grid[i]!)).toPrecision(3))} s, so the times to reach a level can come out late or early. Set dtMax to a small part of these times`);
     }
-    let Tm1 = T.slice();
+    let Tm1 = T.slice(), stored = S.store ? heatOf(T) : null, storedM1 = stored;   // S(T) of the last step and of the one before
+    if (S.store?.bad) throw new Error(`heat: the heat capacity must be positive: ${S.store.bad} (initial temperature)`);
+    if (S.store?.outside) throw new Error(`heat: the initial temperature is outside the range of the heat capacity: ${S.store.outside}`);
+    const Sstart = stored; let jump = 1, jumpAt = tr.t0;
     const out: number[] = [];
     const push = (step: number, t: number) => { if (saveSteps.has(step)) { fields.push({ name: 'T', unit: 'K', space, components: 1, data: T.slice(), step: out.length }); out.push(t); } };
     push(0, tr.t0); record(tr.t0);
@@ -491,7 +510,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
       const Told = p.balance && method === 'crank-nicolson' ? T.slice() : null;
       const Ft = S.F(t);
       const rhs = new Float64Array(n);
-      let a: number, hist: Float64Array | null = null, c2 = 0, c0 = 1;
+      let a: number, hist: Float64Array | null = null, c2 = 0, c0 = 1, before: Float64Array | null = null;
       if (method === 'crank-nicolson') {
         // (M/dt + K/2) T1 = (M/dt - K/2) T0 + (F0 + F1)/2
         a = 2 / dt;   // scaled by 2: (K + (2/dt) M) T1 = (2/dt M - K) T0 + F0 + F1
@@ -502,18 +521,21 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
         let w: Float64Array;
         if (grid && bdf2) {
           const [k0, k1, k2] = bdf2Coefficients(dt / (grid[s - 1]! - grid[s - 2]!));
-          a = k0 / dt; c0 = k0; c2 = k2; w = Float64Array.from(T, (v, i) => (k1 * v - k2 * Tm1[i]!) / dt);
+          a = k0 / dt; c0 = k0; c2 = k2; if (stored) before = stored.map((v, i) => (k1 * v - k2 * storedM1![i]!) / dt); w = Float64Array.from(T, (v, i) => (k1 * v - k2 * Tm1[i]!) / dt);
         } else {
           a = bdf2 ? 1.5 / dt : 1 / dt; if (bdf2) { c0 = 1.5; c2 = 0.5; }
+          if (stored) before = stored.map((v, i) => (bdf2 ? (2 * v - 0.5 * storedM1![i]!) / dt : v / dt));
           w = Float64Array.from(T, (v, i) => (bdf2 ? (2 * v - 0.5 * Tm1[i]!) / dt : v / dt));
         }
         hist = w;
         mulAdd(S.pat, S.M, w, 1, rhs);
         for (let i = 0; i < n; i++) rhs[i]! += Ft[i]!;
+        if (before) for (let i = 0; i < n; i++) rhs[i]! += before[i]!;
       }
       Tm1 = T.slice();
       applyDirichlet(m, S, T, t);
       solve(T, a, hist, rhs, t, false);
+      if (S.store) { storedM1 = stored; stored = heatOf(T); const r = S.store.change(Tm1, T); if (r > jump) { jump = r; jumpAt = t; } }
       if (p.balance) {
         if (Told) {   // Crank-Nicolson: mean of both ends; its equation is stated twice over
           const zero = new Float64Array(n), A = powers(Told, grid ? grid[s - 1]! : t - dt, 0, null, zero), B = powers(T, t, 0, null, zero), r = Float64Array.from(rhs);
@@ -521,7 +543,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
           const st = new Float64Array(n); mulAdd(S.pat, S.M!, T, 1 / dt, st); mulAdd(S.pat, S.M!, Told, -1 / dt, st);
           power = Object.fromEntries(Object.keys(A).map((k) => [k, (A[k as keyof Powers] + B[k as keyof Powers]) / 2])) as Powers;
           Object.assign(power, held(r, 0.5)); power.stored = sumOf(st);
-        } else power = powers(T, t, a, hist, rhs);
+        } else power = powers(T, t, a, hist, rhs, before);
         // the same time formula as the temperature, so that the sum over the run closes with the stored energy
         const dE = (dt * inSum(power) + c2 * energyBefore) / c0; energyIn += dE; energyBefore = dE; energyScale += dt * Math.max(power.gross, ...POWER_PATHS.map((k) => Math.abs(power![k])));
       }
@@ -530,11 +552,12 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
       push(s, t);
     }
     steps?.end(true); if (rec) rec.at = '';
+    if (jump > 2) notes.push(`heat capacity: changes by up to a factor ${Number(jump.toPrecision(2))} within one time step (to t = ${Number(jumpAt.toPrecision(4))} s). The stored heat is still counted in full; to see what the step length does to the temperatures, repeat with smaller steps`);
     times = Float64Array.from(out);
     if (Tstart) {
-      const d = new Float64Array(n); mulAdd(S.pat, S.M, T, 1, d); mulAdd(S.pat, S.M, Tstart, -1, d); energyStored = sumOf(d);
+      const d = new Float64Array(n); mulAdd(S.pat, S.M, T, 1, d); mulAdd(S.pat, S.M, Tstart, -1, d); if (stored) for (let i = 0; i < n; i++) d[i]! += stored[i]! - Sstart![i]!; energyStored = sumOf(d);
       const h = grid ? grid.at(-1)! - grid.at(-2)! : tr.dt; noise = 1e-13 * grossTerms(T, tr.t1, 1 / h);
-      let s = 0; for (let z = 0; z < S.pat.nnz; z++) s += Math.abs(S.M[z]! * T[S.pat.colidx[z]!]!); noiseE = 1e-13 * (s + (tr.t1 - tr.t0) * grossTerms(T, tr.t1, 0));
+      let s = 0; for (let z = 0; z < S.pat.nnz; z++) s += Math.abs(S.M[z]! * T[S.pat.colidx[z]!]!); if (stored) for (const v of stored) s += Math.abs(v); noiseE = 1e-13 * (s + (tr.t1 - tr.t0) * grossTerms(T, tr.t1, 0));
     }
   }
   const t0 = performance.now();
@@ -620,7 +643,8 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
 
 // ------------------------------------------------------------------------------------------------- spec binding
 
-export function heatProblemFromContext(ctx: RunContext): HeatProblem {
+/** `start`: nodal temperatures a time study starts from, in place of settings.T0 (startFrom). */
+export function heatProblemFromContext(ctx: RunContext, start?: Float64Array): HeatProblem {
   const spec = ctx.spec as Spec, m = ctx.mesh;
   const sp = spaceOf(m);
   const transient = ctx.study.type === 'time', driven = ctx.study.type === 'frequency';
@@ -665,18 +689,31 @@ export function heatProblemFromContext(ctx: RunContext): HeatProblem {
   if (transient) {
     const st = (ctx.study.settings ?? {}) as { start?: unknown; stop?: unknown; dt?: unknown; step?: unknown; method?: string; output?: unknown[]; growth?: number; dtMax?: unknown };
     const ph = physicsNode(spec, ctx.physicsId) as { settings?: { T0?: unknown } };
-    if (ph.settings?.T0 === undefined) throw new Error('heat: a time study needs physics settings.T0 (initial temperature)');
+    if (!start && ph.settings?.T0 === undefined) throw new Error('heat: a time study needs physics settings.T0 (initial temperature)');
     const method = st.method;
     if (method !== 'bdf1' && method !== 'bdf2' && method !== 'crank-nicolson') throw new Error(`heat: time method '${method}' is not implemented (bdf1, bdf2, crank-nicolson)`);
     p.rhoCp = Float64Array.from(values.rho!, (v, c) => v * values.cp![c]!);
     p.transient = {
       t0: qty(spec, st.start, 'study.start'), t1: qty(spec, st.stop, 'study.stop'), dt: qty(spec, st.dt ?? st.step, 'study.dt'),
-      T0: f(ph.settings.T0, 'settings.T0', 'space'), method,
+      T0: start ?? f(ph.settings!.T0, 'settings.T0', 'space'), method,
       ...(st.output ? { save: st.output.map((o, i) => qty(spec, o, `study.output[${i}]`)) } : {}),
       ...(st.growth !== undefined ? { growth: st.growth } : {}), ...(st.dtMax !== undefined ? { dtMax: qty(spec, st.dtMax, 'study.dtMax') } : {}),
     };
   }
   return p;
+}
+
+/** The solution of the stationary study that a time study starts from: solved here, on the same mesh and with the same coupled input. */
+async function startState(ctx: RunContext): Promise<{ T: Float64Array; notes: string[] } | null> {
+  const id = ctx.study.type === 'time' ? (ctx.study.settings as { startFrom?: string } | undefined)?.startFrom : undefined;
+  if (id === undefined) return null;
+  const spec = ctx.spec as Spec, study = (spec.studies ?? []).find((s) => s.id === id) as RunContext['study'] | undefined, why = startReason(spec, ctx.study, ctx.physicsId);
+  if (why || !study) throw new Error(`heat: ${why}`);
+  const { balance: _b, response: _r, ...p } = heatProblemFromContext({ ...ctx, study, progress: () => {} });
+  try {
+    const s = await withStudySolver(study, 'heat', () => solveHeat(p)), T0 = (physicsNode(spec, ctx.physicsId) as { settings?: { T0?: unknown } }).settings?.T0;
+    return { T: s.T, notes: [`the time study '${ctx.study.id}' starts from the solution of the stationary study '${id}' (${Number(s.scalars.T_min!.value.toPrecision(6))} to ${Number(s.scalars.T_max!.value.toPrecision(6))} K)${T0 !== undefined ? '; T0 of the physics is not used' : ''}`, ...(s.notes ?? []).map((q) => `${id}: ${q}`)] };
+  } catch (e) { throw new Error(`the stationary study '${id}', from which '${ctx.study.id}' starts, gives no solution: ${(e as Error).message}`, { cause: e }); }
 }
 
 export const heatModule: PhysicsModule = {
@@ -702,9 +739,10 @@ export const heatModule: PhysicsModule = {
     ctx.progress('assemble', 0);
     const spec = ctx.spec as Spec, no = harmonicReasons(spec, ctx.physicsId, ctx.study);
     if (no.length) throw new Error(`heat: ${no.join('; ')}`);
-    const p = heatProblemFromContext(ctx), sine = bcsOf(spec, ctx.physicsId).filter((b) => b.settings?.amplitude !== undefined);
+    const start = await startState(ctx), p = heatProblemFromContext(ctx, start?.T), sine = bcsOf(spec, ctx.physicsId).filter((b) => b.settings?.amplitude !== undefined);
     const s: Solution & { notes?: string[] } = ctx.study.type === 'frequency'
       ? await solveHarmonic(p, (ctx.study.settings as { values: unknown[] }).values.map((v, i) => qty(spec, v, `study.values[${i}]`)), (...a) => ctx.progress(...a)) : await solveHeat(p);
+    if (start) s.notes = [...start.notes, ...(s.notes ?? [])];
     if (ctx.study.type !== 'frequency' && sine.length) s.notes = [...(s.notes ?? []), `mean state: the amplitude of ${sine.map((b) => `'${b.id}'`).join(', ')} is read by a frequency study only`];
     ctx.progress('done', 1);
     return s;
