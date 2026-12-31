@@ -21,6 +21,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Fixed: small dark dots in slices through bodies with round walls. They were narrow gaps between cells with curved and with straight sides.
 - Fixed: on a phone, a line plot or far field with a list of modes or frequencies was wider than the screen.
 - Fixed: curves of one quantity at several modes became one curve drawn several times, with the names of the old modes, when another mode was chosen. It is now drawn once.
+- Fixed: "Save in plot" wrote one mode into all curves of a plot that draws several modes, frequencies or times, and kept their old names. Such a plot now keeps its curves, and the button leads to the setting of each curve.
+- "Save in plot" no longer leaves a false name: a name that tells another mode number, frequency or time is replaced, and the button then says "Save and rename". One Undo takes back both.
 - The file name of a saved animation over a sweep holds the mode, frequency or time that was chosen.
 
 ## 0.3.0 - 2026-12-29

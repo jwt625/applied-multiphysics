@@ -16,9 +16,9 @@
 	import { onMount, untrack, type ComponentProps } from 'svelte';
 	import type StepPick from './StepPick.svelte';
 	import StepSaved from './StepSaved.svelte';
-	import { keyIsTaken, lineSteps, nextStep, plotAt, saveStep, stepKey, stepValue, stepWord } from './step-list';
+	import { keyIsTaken, lineSteps, lostNames, newName, nextStep, plotAt, saveStep, stepKey, stepsAt, stepValue, stepWord } from './step-list';
 
-	let { s, group, data = null, onms, line = $bindable(null), alone = true, keys = true }: { s: Session; group: string; /** the list of modes, frequencies or times for the head of the pane; null: nothing here is drawn at one */ line?: ComponentProps<typeof StepPick> | null; /** no picture beside it that "[" and "]" could mean */ alone?: boolean; keys?: boolean; /** spec data to plot (a drag preview passes its own) */ data?: unknown; onms?: (ms: number) => void } = $props();
+	let { s, group, data = null, onms, line = $bindable(null), alone = true, keys = true, onsetting }: { /** lead to a setting of the plot */ onsetting?: (node: string, key: string) => void; s: Session; group: string; /** the list of modes, frequencies or times for the head of the pane; null: nothing here is drawn at one */ line?: ComponentProps<typeof StepPick> | null; /** no picture beside it that "[" and "]" could mean */ alone?: boolean; keys?: boolean; /** spec data to plot (a drag preview passes its own) */ data?: unknown; onms?: (ms: number) => void } = $props();
 	const spec = $derived(data ?? s.model.data);
 	const saved = $derived(plotGroup(spec, group));
 	// ---- the shown step: the plot's own, or one chosen here until another plot is opened or the study is solved again
@@ -29,7 +29,7 @@
 	const st = $derived(s.solution?.steps);
 	const can = $derived(saved && s.solution && !s.live && s.mesh?.hash === s.solution.meshHash ? lineSteps(spec, saved, s.solution, runStudies(spec, s.solvedStudy)) : null);
 	const shown = $derived(asked?.at === at && can?.have.includes(asked.step) ? asked.step : null);
-	const g = $derived(saved && shown !== null ? plotAt(saved, shown) : saved);
+	const g = $derived(saved && shown !== null ? plotAt(saved, shown, st) : saved);
 	const own = $derived(can?.named.length === 1 ? can.named[0]! : null);
 	const word = $derived(stepWord(st));
 	const now = $derived(wanted?.at === at ? wanted.step : (shown ?? own));
@@ -39,7 +39,7 @@
 	$effect(() => { line = can && st ? { word, have: can.have, now, value: (i) => stepValue(st, i), named: can.named, ...(own === null ? { back: `${can.named.length} saved in the plot` } : {}), onpick: pick, onback: back } : null; });
 	function save() {
 		const k = shown;
-		if (k !== null) void s.model.edit((d) => saveStep(d, group, k, st), `save ${word.toLowerCase()} ${k + 1} in ${group}`).then(back);
+		if (k !== null && can) void s.model.edit((d) => saveStep(d, group, k, st, can.ids), `save ${word.toLowerCase()} ${k + 1} in ${group}`).then(back);
 	}
 	let box = $state<HTMLDivElement>();
 	onMount(() => {
@@ -99,7 +99,8 @@
 </script>
 
 <div class="p1" class:stale bind:this={box}>
-	{#if shown !== null && can && st}<div class="moved"><StepSaved {word} now={shown} named={can.named} onback={back} onsave={save} /></div>{/if}
+	{#if shown !== null && can && st}<div class="moved"><StepSaved {word} now={shown} named={can.named} name={saved?.label || group} rename={newName(spec, group, shown, st, can.ids)} lost={lostNames(spec, group, shown, st, can.ids)} onback={back} onsave={save}
+		onsetting={can.named.length > 1 ? () => onsetting?.(stepsAt(spec, group, can.ids), 'steps') : undefined} /></div>{/if}
 	{#if out?.map}
 		<div class="mp"><SweepMap map={out.map.map} name={out.map.name} tip={out.map.tip} bind:log={logY} /></div>
 	{:else if out?.pattern}
