@@ -1,0 +1,11 @@
+feedback layer 5.8369e-08 W/K, source 120.43 mK
+run             n5 ratio    n10 pW   chip pW   1/e ms  peak abs ms  peak chip ms   energy  closure a  closure c   balance
+main              40.834    31.386    1281.6    8.199       0.0551       0.00667   1.0305    -0.0018    -0.0111   4.9e-12
+fine steps        42.166    30.703    1294.6    8.206       0.0549       0.00688   1.0073    -0.0004    -0.0022   5.4e-12
+fine mesh         40.819    31.385    1281.1    8.200       0.0551       0.00667   1.0305    -0.0018    -0.0111   7.7e-13
+layers 20 um      40.841    31.374    1281.3    8.208       0.0551       0.00667   1.0305    -0.0018    -0.0111   3.7e-12
+change from the main run, %
+fine steps          3.26     -2.18      1.01     0.08
+fine mesh          -0.04     -0.00     -0.04     0.01
+layers 20 um        0.02     -0.04     -0.02     0.10
+no event, 160 ms: largest change of the signal 2.5e-12 pW

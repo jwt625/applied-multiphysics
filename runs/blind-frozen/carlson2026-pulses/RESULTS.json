@@ -1,0 +1,88 @@
+{
+ "joint": "printed (5.3 W/(m2 K)); ideal joint not graded",
+ "G_W_per_K": 5.8369e-08,
+ "T_src_mK": 120.4299,
+ "runs": {
+  "main": {
+   "n5_ratio": 40.83402047009075,
+   "n10_absorber_pW": 31.38628,
+   "chip_pW": 1281.628,
+   "n6_absorber_1e_ms": 8.199419,
+   "absorber_peak_at_ms": 0.05511747,
+   "chip_peak_at_ms": 0.006669775,
+   "chip_1e_ms": 0.01155312,
+   "counted_energy": 1.030474,
+   "closure_absorber": -0.001783469,
+   "closure_chip": -0.01113284,
+   "balance_worst": 4.91314e-12,
+   "steps": 63,
+   "nodes": 25917
+  },
+  "fine steps": {
+   "n5_ratio": 42.16592623474081,
+   "n10_absorber_pW": 30.7028,
+   "chip_pW": 1294.612,
+   "n6_absorber_1e_ms": 8.206195,
+   "absorber_peak_at_ms": 0.0548741,
+   "chip_peak_at_ms": 0.006878769,
+   "chip_1e_ms": 0.01116659,
+   "counted_energy": 1.00726,
+   "closure_absorber": -0.0004408718,
+   "closure_chip": -0.002188492,
+   "balance_worst": 5.422489e-12,
+   "steps": 128,
+   "nodes": 25917
+  },
+  "fine mesh": {
+   "n5_ratio": 40.81921556494917,
+   "n10_absorber_pW": 31.38539,
+   "chip_pW": 1281.127,
+   "n6_absorber_1e_ms": 8.200397,
+   "absorber_peak_at_ms": 0.05511747,
+   "chip_peak_at_ms": 0.006669775,
+   "chip_1e_ms": 0.01155921,
+   "counted_energy": 1.030474,
+   "closure_absorber": -0.001783068,
+   "closure_chip": -0.0111276,
+   "balance_worst": 7.678343e-13,
+   "steps": 63,
+   "nodes": 50849
+  },
+  "layers 20 um": {
+   "n5_ratio": 40.84115804575078,
+   "n10_absorber_pW": 31.37389,
+   "chip_pW": 1281.346,
+   "n6_absorber_1e_ms": 8.207727,
+   "absorber_peak_at_ms": 0.05511747,
+   "chip_peak_at_ms": 0.006669775,
+   "chip_1e_ms": 0.01155484,
+   "counted_energy": 1.030474,
+   "closure_absorber": -0.001780054,
+   "closure_chip": -0.01113383,
+   "balance_worst": 3.658933e-12,
+   "steps": 63,
+   "nodes": 25917
+  }
+ },
+ "change_percent": {
+  "fine steps": {
+   "n5_ratio": 3.261755147587353,
+   "n10_absorber_pW": -2.177639401674869,
+   "chip_pW": 1.0130864806324524,
+   "n6_absorber_1e_ms": 0.08264000168791696
+  },
+  "fine mesh": {
+   "n5_ratio": -0.036256300435622,
+   "n10_absorber_pW": -0.0028356339139223863,
+   "chip_pW": -0.039090906253602675,
+   "n6_absorber_1e_ms": 0.011927674387668397
+  },
+  "layers 20 um": {
+   "n5_ratio": 0.017479482984694705,
+   "n10_absorber_pW": -0.03947584740848775,
+   "chip_pW": -0.022003264597836303,
+   "n6_absorber_1e_ms": 0.10132425236470954
+  }
+ },
+ "no_event_largest_change_pW": 2.481542e-12
+}
