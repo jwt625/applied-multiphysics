@@ -2,8 +2,6 @@
 # The first step of 0.001 mm is not resolved: the contact is one or two cells wide, the force there changes by 15 % with the mesh. It only starts the contact.
 # Single points of the pressure on the surface scatter by up to 2 %, because short and long cells alternate on the circle.
 # Steps: twice as many change the force by 0.01 %, the friction force by 0.08 %. Without friction the force is 538 N/m.
-# At 0.4 mm of travel and friction 0.6 (own runs 2026-12-30): force 1833.4 to 1833.8 N/m, friction force 413.2 to 413.3 N/m, largest pressure 1.930 to 1.935 MPa on four meshes (0.2 to 0.05 mm inside, 0.06 to 0.015 mm at the surface); with 10, 20, 40 and 80 steps the force is 1835.8, 1833.6, 1832.3 and 1831.8 N/m.
-# Second calculation with other elements and another contact (validation/solids/rubber_ring.py, 2026-12-30): the force agrees within 0.3 %, the friction force within 0.7 % from 0.05 to 0.4 mm, for friction 0.3 and 0.6.
 # Bulk modulus: 1.7 GPa instead of 184 MPa raises the force at 0.2 mm by 1.3 % and the friction force by 2.9 %.
 # Section of a rubber ring (O-ring) in a groove with round corners. A flat lid presses it by up to 0.2 mm, 8 % of its thickness.
 # The ring touches bottom, right side and lid in one point each at the start. Such a drawing cannot be meshed, so ring, groove and lid are drawn 0.1 mm apart; the setting `start` of the two contacts closes these gaps before the first step.
