@@ -1,0 +1,2 @@
+{"id":"ideal","at":"2026-12-31T05:54:46.412Z","G":null,"longest_ms":7.003229,"reason":"the decay time cannot be reached with a positive conductance"}
+{"id":"printed","at":"2026-12-31T06:41:51.362Z","G":5.8369e-8,"T_src":0.1204299,"t_1e_ms":8.199419}
