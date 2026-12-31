@@ -15,7 +15,7 @@
 		/** start or end picking in the picture */ onpick: (on: boolean) => void; onset: (ids: string[]) => void;
 	} = $props();
 	const on = $derived(picking.at?.pointer === pointer);
-	const list = $derived(on ? picking.stored : Array.isArray(value) ? value.map(String) : []);
+	const list = $derived([...new Set(on ? picking.stored : Array.isArray(value) ? value.map(String) : [])]);
 	const near = $derived(new Map(list.map((w) => [w, fitting(w, parts, kinds)])));
 	const lost = $derived(list.filter((w) => near.get(w) !== null));
 	const drawn = $derived(parts.some((p) => kinds.includes(p.slice(0, p.indexOf(':')))));

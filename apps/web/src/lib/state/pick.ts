@@ -38,22 +38,83 @@ export function change(t: Table | null | undefined, stored: readonly string[], p
 	return { remove, add: [...new Set(remove.flatMap((x) => m.get(x)!))].filter((p) => !go.has(p) && !kept.has(p)) };
 }
 
-/** entries beside the one at `pointer` that hold parts in the same way: conditions of its physics, or other materials */
+/** drawn parts that stored names stand for */
+export const covered = (t: Table | null | undefined, ids: readonly string[]): Set<string> => new Set([...meaning(t, ids).values()].flat());
+
+/** A click carried out on a list: `also` = parts that come along because the name of a taken one stands for them too
+ *  (overlapping shapes), `stuck` = the name that keeps parts which were to go; the list is then unchanged. */
+export function carry(t: Table | null | undefined, stored: readonly string[], parts: readonly string[], on: boolean): { ids: string[]; also: string[]; stuck: string | null } {
+	const x = change(t, stored, parts, on), ids = [...new Set([...stored.filter((y) => !x.remove.includes(y)), ...x.add.map((y) => lastingName(t, y))])];
+	const was = covered(t, stored), now = meaning(t, ids);
+	if (!on) { const hold = ids.find((y) => now.get(y)!.some((p) => parts.includes(p))); if (hold) return { ids: [...stored], also: [], stuck: hold }; }
+	return { ids, also: on ? [...new Set([...now.values()].flat())].filter((p) => !was.has(p) && !parts.includes(p)) : [], stuck: null };
+}
+/** the parts whose names stand for nothing another entry holds */
+export function clearOf(t: Table | null | undefined, parts: readonly string[], held: ReadonlySet<string>): string[] {
+	return parts.filter((p) => !held.has(p) && ![...covered(t, [lastingName(t, p)])].some((x) => held.has(x)));
+}
+
+// ---- the entry a selection belongs to, also after its list has changed
+const keyOf = (e: unknown): string => (isObj(e) && typeof e.id === 'string' && e.id ? `id ${e.id}` : JSON.stringify(isObj(e) ? { ...e, select: undefined } : e));
+/** a place in the model with the entries of every list on the way to it */
+export interface Track { pointer: string; levels: Array<{ index: number; keys: string[] }> }
+export function track(data: unknown, pointer: string): Track {
+	const levels: Track['levels'] = [];
+	let at = data;
+	for (const raw of pointer.split('/').slice(1)) {
+		if (Array.isArray(at) && /^\d+$/.test(raw)) levels.push({ index: Number(raw), keys: at.map(keyOf) });
+		at = (at as Record<string, unknown> | null | undefined)?.[raw.replace(/~1/g, '/').replace(/~0/g, '~')];
+	}
+	return { pointer, levels };
+}
+/** Where the entry is now: by its id (without one: by what it says), or in its place when only itself was edited or
+ *  renamed. null: it is gone. */
+export function follow(data: unknown, t: Track): string | null {
+	const seg = t.pointer.split('/').slice(1);
+	let at = data, n = 0;
+	for (let k = 0; k < seg.length; k++) {
+		const L = /^\d+$/.test(seg[k]!) ? t.levels[n] : undefined;
+		if (L && Array.isArray(at)) {
+			n++;
+			const now = at.map(keyOf), want = L.keys[L.index]!, hits = now.flatMap((x, i) => (x === want ? [i] : []));
+			const i = now[L.index] === want ? L.index : hits.length === 1 ? hits[0]! : now.length === L.keys.length && now.every((x, j) => j === L.index || x === L.keys[j]) ? L.index : -1;
+			if (i < 0) return null;
+			seg[k] = String(i);
+		}
+		const next = (at as Record<string, unknown> | null | undefined)?.[seg[k]!.replace(/~1/g, '/').replace(/~0/g, '~')];
+		// the list itself can be left out of the model; the entry cannot
+		if (next === undefined && k < seg.length - 1) return null;
+		at = next;
+	}
+	return `/${seg.join('/')}`;
+}
+
+/** entries beside the one at `pointer` that hold parts in the same way: conditions of its physics that are switched on, or other materials */
 export function siblings(data: unknown, pointer: string): O[] {
 	const m = /^(\/physics\/\d+\/bcs|\/materials|\/mesh\/refine)\/(\d+)\/select$/.exec(pointer);
 	if (!m) return [];
 	const k = keysAt(data, m[1]!);
-	return k ? arr(getKeys(data, k)).filter((x, i): x is O => i !== Number(m[2]) && isObj(x)) : [];
+	return k ? arr(getKeys(data, k)).filter((x, i): x is O => i !== Number(m[2]) && isObj(x) && x.enabled !== false) : [];
 }
 export function heldByOthers(data: unknown, t: Table | null | undefined, pointer: string): Set<string> {
-	return new Set(siblings(data, pointer).filter((x) => x.enabled !== false).flatMap((x) => [...meaning(t, arr(x.select).filter((s): s is string => typeof s === 'string')).values()].flat()));
+	return new Set(siblings(data, pointer).flatMap((x) => [...meaning(t, arr(x.select).filter((s): s is string => typeof s === 'string')).values()].flat()));
+}
+
+/** Edges on the axis r = 0 of a turned model: no surface, nothing can be set there. */
+export function axisEdges(m: Pick<Mesh, 'dim' | 'axisym' | 'nodes' | 'facets' | 'entities'>): Set<string> {
+	if (!m.axisym || m.dim !== 2) return new Set();
+	const F = m.facets, w = F.conn.length / F.boundary.length, off = new Set<number>(), seen = new Set<number>();
+	let R = 0;
+	for (let i = 0; i < m.nodes.length; i += 2) R = Math.max(R, Math.abs(m.nodes[i]!));
+	for (let i = 0; i < F.boundary.length; i++) { seen.add(F.boundary[i]!); for (let j = 0; j < w; j++) if (Math.abs(m.nodes[2 * F.conn[w * i + j]!]!) > 1e-9 * R) off.add(F.boundary[i]!); }
+	return new Set([...seen].filter((b) => !off.has(b)).map((b) => m.entities.boundaries[b]!.id));
 }
 
 /** Faces around the solved bodies: exactly one of the bodies beside them belongs to the physics (all bodies when it says none). */
-export function outsideFaces(data: unknown, t: Table, bodiesOf: readonly number[][], pointer: string): string[] {
+export function outsideFaces(data: unknown, t: Table, bodiesOf: readonly number[][], pointer: string, axis: ReadonlySet<string> = new Set()): string[] {
 	const m = /^\/physics\/(\d+)\//.exec(pointer), own = m ? listAt(data, `/physics/${m[1]}/select`) : [];
 	const set = new Set([...meaning(t, own).values()].flat()), all = !set.size;
-	return t.boundaries.filter((_, i) => (bodiesOf[i] ?? []).filter((d) => all || set.has(t.domains[d]?.id ?? '')).length === 1).map((b) => b.id);
+	return t.boundaries.filter((b, i) => !axis.has(b.id) && (bodiesOf[i] ?? []).filter((d) => all || set.has(t.domains[d]?.id ?? '')).length === 1).map((b) => b.id);
 }
 /** those of one body */
 export function facesOfBody(t: Table, bodiesOf: readonly number[][], outside: readonly string[], body: string): string[] {

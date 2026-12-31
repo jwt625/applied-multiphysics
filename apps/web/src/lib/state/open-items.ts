@@ -136,7 +136,10 @@ export function openItems(o: OpenInput): OpenItem[] {
 
 	// ---- what the check of the model says: entries this study does not read are notes
 	const run = runnable(data, reg, study === null ? {} : { study });
-	const free = new Set(run.left.map((l) => entryPtr(l.pointer)));
+	// what the run is refused for; a parameter without a value is said by itself, not by every place that uses it
+	const lost = new Set(run.left.flatMap((l) => (l.pointer.startsWith('/params/') ? [l.pointer.split('/')[2]!] : [])));
+	const unknown = (why: string) => /unknown (?:variable|parameter) '([^']+)'/.exec(why)?.[1] ?? '';
+	const needs = run.data ? [] : run.needs, stops = new Set(needs.flatMap((n) => [entryPtr(n.pointer), ...(lost.has(unknown(n.why)) ? [entryPtr(`/params/${unknown(n.why)}`)] : [])]));
 	const covered = new Set<string>();
 	for (const i of o.issues) {
 		if (i.severity === 'notice') continue;
@@ -144,8 +147,9 @@ export function openItems(o: OpenInput): OpenItem[] {
 		covered.add(at);
 		// "give exactly one of values or wavelengths" is said of the whole group: lead to the first one it names
 		const first = i.pointer.endsWith('/settings') ? /^give (?:exactly |at least )?(?:one of )?(\w+)/.exec(said)?.[1] : undefined;
-		put({ pointer: first ? `${i.pointer}/${first}` : i.pointer, text: `${entryName(data, i.pointer)}: ${f && !why.startsWith(f.split('.').at(-1)!) ? `${f} ` : ''}${why}`, kind: free.has(at) ? 'note' : 'stop' });
+		put({ pointer: first ? `${i.pointer}/${first}` : i.pointer, text: `${entryName(data, i.pointer)}: ${f && !why.startsWith(f.split('.').at(-1)!) ? `${f} ` : ''}${why}`, kind: stops.has(at) ? 'stop' : 'note' });
 	}
+	for (const n of needs) if (!covered.has(entryPtr(n.pointer)) && !lost.has(unknown(n.why))) { covered.add(entryPtr(n.pointer)); put({ pointer: n.pointer, text: `${entryName(data, n.pointer)}: ${plainWhy(n.why)}`, kind: 'stop' }); }
 	for (const l of o.left ?? []) { const p = placeOf(data, l.id); if (p && !covered.has(p)) put({ pointer: p, text: `${l.id}: ${l.why}`, kind: 'stop' }); }
 
 	// ---- what the chosen study solves
@@ -154,6 +158,7 @@ export function openItems(o: OpenInput): OpenItem[] {
 	const solved = new Set<string>();
 	for (let n = 0; s && n < 3; n++) { strs(s.physics).forEach((p) => solved.add(p)); const inner = s.type === 'parametric' && isObj(s.settings) ? s.settings.study : null; if (typeof inner !== 'string') break; s = st.find((x) => x.id === inner); }
 	const phys = arr(live.physics).filter(isObj).filter((p) => solved.has(str(p.id)));
+	if (feats.length && isObj(data.geometry) && data.geometry.dim === 3 && !(isObj(data.mesh) && isObj(data.mesh.size))) put({ pointer: '/mesh', key: '+', text: 'mesh: no size yet', kind: 'stop' });
 	if (!st.length) put({ pointer: '/studies', key: '+', text: 'no study yet', kind: 'stop' });
 	if (!arr(live.physics).length) put({ pointer: '/physics', key: '+', text: 'no physics yet', kind: 'stop' });
 

@@ -23,7 +23,7 @@ import type { JsonPatchOp } from '@amp/spec/types';
 import { diffPatch } from './diff.ts';
 import { allIds, arr, clone, editTarget, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, referencesTo, renameProblem, rewriteDotted, selPieces, str, TEXT_KEYS, exprRe,
 	type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
-import { selectPatch } from './select-ops.ts';
+import { selectPatch, type SelectCheck } from './select-ops.ts';
 import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
 export { ADD_PARENTS, allIds, editTarget, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
 
@@ -279,14 +279,14 @@ export function renameNodePatch(data: unknown, pointer: string, newId: string, o
 
 // ---- one entry point (UI and agent tools) ------------------------------------------------------------------------
 
-export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } = {}): EditResult {
+export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck = {}): EditResult {
 	switch (op.op) {
 		case 'add': return (isObj(data) ? addBlock(data, o.reg ?? null, op) : null) ?? addNodePatch(data, o.reg ?? null, op.parent, op.type, op.id);
 		case 'delete': return deleteNodePatch(data, op.pointer, o.reg ?? null);
 		case 'duplicate': return duplicateNodePatch(data, op.pointer, op.id);
 		case 'rename': return renameNodePatch(data, op.pointer, op.id, o);
 		case 'move': return isObj(data) ? moveNode(data, op.pointer, op.by) : { ok: false, reason: 'no model data' };
-		case 'select': return selectPatch(data, op);
+		case 'select': return selectPatch(data, op, o);
 		case 'toggle': return isObj(data) ? toggleNode(data, op.pointer) : { ok: false, reason: 'no model data' };
 	}
 }
@@ -302,18 +302,26 @@ export interface EditHost {
 export const describeOp = (op: TreeOp, r: { id: string }): string =>
 	op.op === 'select' ? `select for ${r.id}` : op.op === 'add' ? `add ${op.type} ${r.id}` : op.op === 'delete' ? `delete ${r.id}` : op.op === 'duplicate' ? `duplicate as ${r.id}` : op.op === 'rename' ? `rename to ${r.id}` : op.op === 'move' ? `move ${r.id} ${op.by < 0 ? 'up' : 'down'}` : `switch ${r.id} off or on`;
 
-/** Build and apply one tree op; refusals (and a failed apply) come back with the reason, nothing is applied. */
-export async function applyTreeOp(host: EditHost, op: TreeOp, o: { reg?: Registry | null; validate?: Validator; reason?: string } = {}): Promise<EditResult> {
+/** `at`: the place of the node when it is the turn of this op (edits before it can move it); null = it is gone.
+ *  Build and apply one tree op; refusals (and a failed apply) come back with the reason, nothing is applied. */
+export async function applyTreeOp(host: EditHost, op0: TreeOp, o: { reg?: Registry | null; validate?: Validator; reason?: string; at?: (data: unknown) => string | null } = {}): Promise<EditResult> {
+	let op = op0;
+	const build = (data: unknown): EditResult => {
+		const to = o.at?.(data);
+		if (to === null) return { ok: false, reason: 'the entry is gone' };
+		if (to !== undefined && 'pointer' in op0) op = { ...op0, pointer: to };
+		return treeOpPatch(data, op, o);
+	};
 	try {
 		if (host.edit) {
 			let r: EditResult = { ok: false, reason: 'the operation was not applied' };
-			const done = await host.edit((data) => { r = treeOpPatch(data, op, o); return r.ok ? r.patch : null; }, () => o.reason ?? describeOp(op, r as { id: string }));
+			const done = await host.edit((data) => { r = build(data); return r.ok ? r.patch : null; }, () => o.reason ?? describeOp(op, r as { id: string }));
 			return r.ok && done === null ? { ok: false, reason: 'the operation was not applied' } : r;
 		}
 	} catch (e) {
 		return { ok: false, reason: (e as Error).message };
 	}
-	const r = treeOpPatch(host.data, op, o);
+	const r = build(host.data);
 	if (!r.ok) return r;
 	try {
 		const done = await host.apply(r.patch, o.reason ?? describeOp(op, r));

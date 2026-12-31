@@ -42,6 +42,8 @@ export interface ViewHost {
 /** Takes the clicks while a selection field is filled. */
 export interface PickSink {
 	readonly on: boolean;
+	/** another one with every start, end and level: a click made before is dropped */
+	readonly turn: number;
 	/** level of the entities under the cursor */
 	readonly level: Level;
 	/** what the field holds, and what a name in the form points at, as ids of the picture */
@@ -82,6 +84,8 @@ export class ViewState {
 			void h.s.post.call<'entities'>({ type: 'entities' }).then((r) => { if (h.s.mesh === m) this.got = { mesh: m, lines: r, ents: { dim: 3, dom: m.entities.domains, bnd: m.entities.boundaries, edg: r.edges, pnt: r.points, bodiesOf: r.bodies } }; }).catch(() => {});
 		});
 		$effect(() => { if (this.ents) untrack(() => { this.pump(); const f = this.late2; this.late2 = null; f?.(); }); });
+		// what was selected before is not what the keys for hide and show only mean while a field is filled
+		$effect(() => { if (this.pick) untrack(() => { if (this.selected.length) this.selected = []; }); });
 		for (const [k, ids] of [['mark', () => this.marked], ['select', () => this.chosen], ['hover', () => this.lit]] as const) $effect(() => this.fetch(k, ids()));
 	}
 
@@ -218,11 +222,11 @@ export class ViewState {
 	boundaries(ids: readonly string[]): Set<number> { const E = this.ents; if (!E) return new Set(); const f = find(E, ids); return new Set([...f.bnd, ...f.dom.flatMap((d) => E.bodiesOf.flatMap((b, i) => (b.includes(d) ? [i] : [])))]); }
 	readonly dots2 = $derived.by(() => { const N = this.h.s.mesh?.nodes; return this.h.s.mesh?.dim === 2 && N ? this.dots.map((d) => ({ x: N[2 * d.node]!, y: N[2 * d.node + 1]!, color: d.color, tip: d.tip })) : []; });
 	/** cursor over a 2D picture: point in m, m per px */
-	pointer2 = (e: { kind: 'move' | 'click' | 'out'; x: number; y: number; px: number; shift: boolean; touch: boolean }): void => {
+	pointer2 = (e: { kind: 'move' | 'click' | 'out'; x: number; y: number; px: number; shift: boolean; touch: boolean }, turn = this.turn): void => {
 		const E = this.ents, m = this.h.s.mesh, l = this.active, s = this.shown;
-		if (e.kind === 'click' && m?.dim === 2 && !E) { this.late2 = () => this.pointer2(e); return; }
+		if (e.kind === 'click' && m?.dim === 2 && !E) { this.late2 = () => this.pointer2(e, turn); return; }
 		if (e.kind === 'out' || !E || !m || !l || !s || m.dim !== 2) { this.hover = null; return; }
-		const done = (ids: string[]) => { if (e.kind === 'move') this.hover = ids[0] ?? null; else this.click(ids, { x: e.x / e.px, y: e.y / e.px, shift: e.shift, touch: e.touch }, l); };
+		const done = (ids: string[]) => { if (e.kind === 'move') this.hover = ids[0] ?? null; else if (turn === this.turn) this.click(ids, { x: e.x / e.px, y: e.y / e.px, shift: e.shift, touch: e.touch }, l); };
 		if (l === 'dom') { this.h.s.post.probe(e.x, e.y, (h) => done(h.hit && s.dom[h.hit.domain] ? [E.dom[h.hit.domain]!.id] : [])); return; }
 		const N = m.nodes, tol = (e.touch ? 16 : 8) * e.px;
 		if (l === 'pnt') { done(E.pnt.map((p, i) => ({ i, d: Math.hypot(N[2 * p.node]! - e.x, N[2 * p.node + 1]! - e.y) })).filter((p) => p.d < tol && s.pnt[p.i]).sort((a, b) => a.d - b.d).map((p) => E.pnt[p.i]!.id)); return; }
@@ -240,21 +244,23 @@ export class ViewState {
 	private busy = false;
 	private next: Pointer3D | null = null;
 	/** clicks wait for the one before, and for the entities of a new mesh: none is lost */
-	private clicks: Pointer3D[] = [];
+	private clicks: Array<{ e: Pointer3D; turn: number }> = [];
+	private get turn(): number { return untrack(() => this.sink?.turn ?? 0); }
 	private late2: (() => void) | null = null;
 	private sent: { u: FieldData | null; a: number; b: number } | null = null;
 	pointer = (e: Pointer3D): void => {
 		if (e.kind === 'out') { this.next = null; this.hover = null; return; }
-		if (e.kind === 'click') { this.clicks.push(e); this.next = null; } else this.next = e;
+		if (e.kind === 'click') { this.clicks.push({ e, turn: this.turn }); this.next = null; } else this.next = e;
 		this.pump();
 	};
 	private pump() {
 		if (this.busy || (this.clicks.length && this.h.s.mesh && !this.ents)) return;
-		const e = this.clicks.shift() ?? this.next;
+		while (this.clicks.length && this.clicks[0]!.turn !== this.turn) this.clicks.shift();
+		const c = this.clicks.shift(), e = c?.e ?? this.next;
 		if (!e) return;
 		if (e.kind !== 'click') this.next = null;
 		this.busy = true;
-		void this.point(e).catch(() => {}).finally(() => { this.busy = false; this.pump(); });
+		void this.point(e, c?.turn ?? 0).catch(() => {}).finally(() => { this.busy = false; this.pump(); });
 	}
 	/** half size of the drawn cell with its displacement */
 	private readonly reach = $derived.by(() => { const m = this.h.s.mesh!, h = [0, 0, 0], U = this.h.disp()?.data, W = this.h.dispIm()?.data; let u = 0; for (let i = 0; i < m.nodes.length; i++) { h[i % 3] = Math.max(h[i % 3]!, Math.abs(m.nodes[i]! - this.c0[i % 3]!)); if (U) u = Math.max(u, Math.hypot(U[i]!, W?.[i] ?? 0)); } return { h, u }; });
@@ -265,7 +271,7 @@ export class ViewState {
 		const { h, u } = this.reach, pad = this.h.deform() * u;
 		return C.map((c) => { let lo = -Infinity, hi = Infinity; const O = turnZ(e.o.map((x, k) => x - c.off[k]!), c.rot, true), D = turnZ(e.d, c.rot, true); for (let k = 0; k < 3; k++) { const o = O[k]!, w = h[k]! + pad, a = (-w - o) / D[k]!, b = (w - o) / D[k]!; if (D[k] === 0) { if (Math.abs(o) > w) hi = -Infinity; continue; } lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b)); } return { c, lo, hi }; }).filter((x) => x.hi >= x.lo).sort((x, y) => x.lo - y.lo).slice(0, 8).map((x) => x.c);
 	}
-	private async point(e: Pointer3D) {
+	private async point(e: Pointer3D, turn: number) {
 		const l = this.active, E = this.ents, U = this.h.disp(), W = this.h.dispIm()?.data, clip = this.h.clip();
 		if (!l || !E || !this.shown) return;
 		let cands: string[] = [];
@@ -277,7 +283,7 @@ export class ViewState {
 			if (cands.length) break;
 		}
 		if (e.kind === 'move') { this.hover = cands[0] ?? null; return; }
-		this.click(cands, e, l);
+		if (turn === this.turn) this.click(cands, e, l);
 	}
 	private onScreen(e: Pointer3D, l: 'edg' | 'pnt', front: number, c: Copy3): string[] {
 		const E = this.ents!, L = this.lines, s = this.shown!, tol = e.touch ? 16 : 7;

@@ -359,3 +359,16 @@ Trial A in at most 230 steps without a typed name of a body or face; B and C as 
   - Found by the checks and repaired: a typed part of a name was dropped without a word; Tab from Compute no longer reached the results; the trial script chose the wrong wave for the plots of C since the numbers of modes count from 1.
 - Known: B at 390 px stopped twice with "top is nowhere to be clicked" on an earlier build and passed on the last one; the cause was not found. On a phone every pick needs Done to come back. The layers of an extrude are still typed as code (phase 3).
 - 2026-12-30 21:28 After the first look: the picture shows one message only; the lines of the list say what is not chosen ("heat1: no body selected yet", "T missing", "give exactly one of values or wavelengths") without names of settings from the file; "give one of" counts as not filled in (amber) while none is given and as wrong (red) with too many, and its line leads to the first of the fields. Seven incomplete models lead to their field at both widths. The limits of the trials are the original ones again.
+- 2026-12-30 21:47 Repairs after the review of the pull request. All eleven faults and the suspected race were confirmed first; each has a test that failed before (`apps/web/test/picking-faults.test.ts`, in the browser `apps/web/scripts/pick-faults-check.ts`).
+  - The axis r = 0 of an axisymmetric model is not offered as a face, and a click on it says why.
+  - Picking belongs to its entry, not to its place in the list: after Undo or a move it goes on in the same entry, and it ends if the entry is gone. A click still being worked out when picking ends or goes to another entry is dropped.
+  - A click that takes nothing leaves the selection of a duplicated entry as it was. A name that stands twice is shown once. The last name taken out of an optional selection removes the field.
+  - Overlapping shapes: the count, the marking and the message follow what the names really cover, and the rest leaves out a body that another material holds.
+  - A condition that is switched off holds no face.
+  - H and O while picking no longer hide or isolate a body selected earlier.
+  - The agent's operation takes only places that are selections, only names of the right kind and only names that exist; it lists what exists. While no geometry is drawn it says that the names were not checked.
+  - The list of what is missing comes from what the study needs: a physics without a body, a parameter without a value and a 3D model without a mesh size are now listed.
+  - Options that work are no longer grey: an open potential, a lumped port. A setting that needs another one first names it. Known: where another setting must be taken out first, the option is still grey with that reason.
+  - Library check: 295 models with 504 studies, none reported as incomplete.
+- Not done, for a later change: one shape that cannot be built, placed before 30 others, leaves the picture empty (`engine/picture.ts`); moving over a list of names can block up to 0.6 s in a model with very many faces (`chirped-finger-transducer`); the note "counted anew" is set but not shown (`workbench/open-list.svelte.ts`).
+- The button for a new model shows the word "New", at 390 px too, without another row in the bar. The list that opens from the model name already began with "New model" and opens the same dialog.
