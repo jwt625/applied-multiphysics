@@ -44,6 +44,16 @@ export function solvedStudy(spec: Spec, study: StudyNode): StudyNode {
   return studiesOf(spec).find((s) => s.id === id) ?? study;
 }
 
+/** Why a heat physics cannot start its time study from the study that `startFrom` names; undefined when it can, or when nothing is named. */
+export function startReason(spec: Spec, study: StudyNode, physicsId: string): string | undefined {
+  const id = (study.settings as { startFrom?: string } | undefined)?.startFrom;
+  if (study.type !== 'time' || id === undefined) return undefined;
+  const from = studiesOf(spec).find((s) => s.id === id), at = `study '${study.id}' starts from '${id}'`;
+  if (!from) return `${at}, but there is no such study`;
+  if (from.type !== 'stationary') return `${at}, which is ${article(from.type)} ${from.type} study; only a stationary study can be the start`;
+  return (from as { physics?: string[] }).physics?.includes(physicsId) ? undefined : `${at}, but '${id}' does not solve '${physicsId}'. Add '${physicsId}' to its physics`;
+}
+
 /** Physics ids joined to `physicsId` by the couplings between physics of the study. */
 function connected(spec: Spec, study: StudyNode, physicsId: string): string[] {
   const inStudy = (study as { physics?: string[] }).physics ?? [];

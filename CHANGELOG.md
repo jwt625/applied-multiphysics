@@ -5,24 +5,33 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
-- Fixed: rubber without friction could take minutes, because a round ring turns freely and its contact did not settle. The ring in the groove at 0.05 mm of travel needs about a third of the iterations; forces are the same within 0.1 %.
-- Rubber now stops with a reason instead of a wrong or misleading result: a study that steps the friction (it was kept constant without a word), a wall that is itself a rubber body, two rubber bodies in one physics, a wall that starts inside the rubber, a bulk modulus below the shear modulus, a cell folded at its corner.
-- Rubber ring in a groove: the comparison is finished without levels, because in the other calculation the lid passes through the ring without touching it.
-- Folding table: the braces start at the axis of the top bar, 8.65 mm lower than before, as in the original table; the middle sags 16.5 instead of 16.1 mm. The cause of the remaining difference from the other calculation is found: the thin wall of a leg gives way where a low bar meets it, which solid bars with firm joints leave out.
+- Heat: the heat capacity may depend on the temperature, from the materials library or as a formula, as the conductivity already could. The stored heat is counted exactly also when the heat capacity changes a hundredfold within one time step, as it does close to absolute zero.
+- A time study of heat can start from the solution of a steady study of the same model ("startFrom" in its settings) instead of a stated temperature. The steady study is solved first by itself.
+- Fixed: "Save in plot" wrote one mode into all curves of a plot that draws several modes, frequencies or times, and kept their old names. Such a plot now keeps its curves, and the button leads to the setting of each curve.
+- "Save in plot" no longer leaves a false name: in a name with a frequency, time or parameter value the new value takes the place of the old one; a name that tells another mode is replaced. The button then says "Save and rename". One Undo takes back both.
+- The horn with curled ridges has thinner cells right above and below its board, 1 mm instead of 3 mm, because its slot is only 0.5 mm wide: the reflection at 4 GHz is -14.2 dB instead of -17.5 dB. A separate, finer run is the measure of its error. The sweep takes up to 1.95 GB of a page, before 1.7 GB. Compared again, the gain agrees within 10 % at all nine frequencies; the reflection does at two, and the cause is stated.
+
+## 0.3.1 - 2026-12-30
+
+Silicon in six lithium niobate models lies as in a usual SOI wafer, which moves most of their frequencies by 1 to 9 %. Rubber with contact solves faster and says why when a setup cannot be solved. Clicks in 3D pictures read the value that is seen.
+
+- New: in a piezoelectric model the solid can list the orientation of a crystal by itself (`crystals`), apart from the orientation that the coupling gives to the others. Before, such a model stopped with a message.
 - Silicon in the six models of lithium niobate with silicon lies as in the film of a usual chip, with <110> along the device. Before, its cube axes lay along the edges of the model. The frequencies move by 1 to 9 %, except for the films at 100 GHz, whose peak stays:
   - Bender: bending tones 4 to 5 % higher (4.87 instead of 4.65 MHz), swinging sideways 9 % lower, the free end moves 2.4 % further at 1 V.
   - Transducer on a silicon plate: conductance peak at 1.62 instead of 1.77 GHz; the frequencies of the model and its plots follow.
   - Transducer cell: the wave of the fingers at 5.66 instead of 5.59 GHz, its largest conductance 0.38 instead of 0.51 mS.
   - Silicon strip on fingers: waves 1 to 3 % away; the second wave of the strip now lies above the first of the ridge.
   - Sound into a silicon strip: the share that goes on stays within 0.3 points.
-- New: in a piezoelectric model the solid can list the orientation of a crystal by itself (`crystals`), apart from the orientation that the coupling gives to the others. Before, such a model stopped with a message.
+- Rubber now stops with a reason instead of a wrong or misleading result: a study that steps the friction (it was kept constant without a word), a wall that is itself a rubber body, two rubber bodies in one physics, a wall that starts inside the rubber, a bulk modulus below the shear modulus, a cell folded at its corner.
+- Rubber ring in a groove: the comparison is finished without levels, because in the other calculation the lid passes through the ring without touching it.
+- Folding table: the braces start at the axis of the top bar, 8.65 mm lower than before, as in the original table; the middle sags 16.5 instead of 16.1 mm. The cause of the remaining difference from the other calculation is found: the thin wall of a leg gives way where a low bar meets it, which solid bars with firm joints leave out.
+- The file name of a saved animation over a sweep holds the mode, frequency or time that was chosen.
+- Fixed: rubber without friction could take minutes, because a round ring turns freely and its contact did not settle. The ring in the groove at 0.05 mm of travel needs about a third of the iterations; forces are the same within 0.1 %.
 - Fixed: a click on a 3D picture of a formula, such as the length of a vector, now gives its value at that place. Before, nothing was read.
 - Fixed: where a 3D picture shows only slices or surfaces of equal value, a click reads the slice that is seen, not the hidden outside of the body.
 - Fixed: small dark dots in slices through bodies with round walls. They were narrow gaps between cells with curved and with straight sides.
 - Fixed: on a phone, a line plot or far field with a list of modes or frequencies was wider than the screen.
 - Fixed: curves of one quantity at several modes became one curve drawn several times, with the names of the old modes, when another mode was chosen. It is now drawn once.
-- The file name of a saved animation over a sweep holds the mode, frequency or time that was chosen.
-- The horn with curled ridges has thinner cells right above and below its board, 1 mm instead of 3 mm, because its slot is only 0.5 mm wide: the reflection at 4 GHz is -14.2 dB instead of -17.5 dB. A separate, finer run is the measure of its error. The sweep takes up to 1.95 GB of a page, before 1.7 GB. Compared again, the gain agrees within 10 % at all nine frequencies; the reflection does at two, and the cause is stated.
 
 ## 0.3.0 - 2026-12-29
 

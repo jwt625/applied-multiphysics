@@ -76,27 +76,85 @@ export function stepKey(e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | '
 	return e.key === '[' ? -1 : e.key === ']' ? 1 : 0;
 }
 
+// ---------------------------------------------------------------- names that tell a step
+const ORDER = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+const COUNTED = '(?:waves?|(?:over)?tones?|bands?|levels?|states?|resonances?|harmonics?|pairs?|modes?)', NTH = `(?:(\\d+)(?:st|nd|rd|th)|(${ORDER.join('|')}|lowest))`;
+const LISTED = new RegExp(`\\bmodes?\\s*(\\d+)|\\b${NTH}\\s+modes?\\b`, 'gi'), OWN_COUNT = new RegExp(`\\b${COUNTED}\\s*\\d|\\b${NTH}\\s+(?:[a-z]+\\s+)?${COUNTED}\\b`, 'i');
+/**
+ * Does a name written by the author tell another step than `step`, which is not the one it was written for: a frequency or
+ * time by its value ("162 MHz"), or a mode by a number? "Mode 3" counts as the list does; "third bending tone" or "pair 2"
+ * is a count of the author's own and holds for no other mode. Words such as "swinging sideways" cannot be judged.
+ */
+export function tellsOther(text: string, step: number, st: Steps | null | undefined): boolean {
+	const t = text.replace(/_/g, ' ');
+	if (st?.kind === 'eigen') {
+		const listed = [...t.matchAll(LISTED)].map(([, n, nth, w]) => Number(n ?? nth ?? Math.max(0, ORDER.indexOf(w!.toLowerCase())) + 1));
+		if (listed.some((n) => n !== step + 1) || OWN_COUNT.test(t.replace(LISTED, ''))) return true;
+	}
+	return st?.values[step] !== undefined && valuesIn(t, st).some((x) => !x.is(step));
+}
+interface Written { at: number; text: string; digits: number; /** the value of a step in the unit of the text */ of: (k: number) => number; /** is it the value of step `k`, as exactly as it is written */ is: (k: number) => boolean }
+/** The numbers in a name that have a unit of the steps ("1.62 GHz" in a study over frequency). */
+function valuesIn(text: string, st: Steps): Written[] {
+	if (!st.unit || st.unit === '1') return [];
+	let own: ReturnType<typeof units.parseUnit>;
+	try { own = units.parseUnit(st.unit); } catch { return []; }
+	return [...text.matchAll(/(?<![\w.])(\d+(?:\.\d+)?)\s?([A-Za-z\u00b5\u03bc]+)\b/g)].flatMap((m) => {
+		try {
+			const a = units.parseUnit(m[2]!), n = m[1]!, digits = n.split('.')[1]?.length ?? 0;
+			if (!units.dimEq(a.dim, own.dim)) return [];
+			const of = (k: number) => (st.values[k]! * own.factor + own.offset - a.offset) / a.factor;
+			return [{ at: m.index, text: n, digits, of, is: (k: number) => Math.abs(of(k) - Number(n)) <= 0.501 * 10 ** -digits }];
+		} catch { return []; }
+	});
+}
+/**
+ * A name with the value of `step` in place of the old one, in its unit and with its decimals (more where they would hide
+ * the value). '' when that is not certain: modes, whose words may describe the old shape; no value or several; a value
+ * that is not the one of the old step `was` (undefined: not known, then of any step).
+ */
+export function withValue(text: string, step: number, st: Steps | null | undefined, was: number | undefined): string {
+	if (!st || st.kind === 'eigen' || st.values[step] === undefined) return '';
+	const all = valuesIn(text, st), x = all[0];
+	if (!x || all.length > 1) return '';
+	const before = text.slice(0, x.at);
+	// "100 and 500 Hz", "1 to 2 GHz", "-5 V"
+	if (/(?:\d\s*(?:,|and|or|to|\/|&)\s*|[-\u2013\u2212\u00b1]\s*)$/.test(before)) return '';
+	if (was !== undefined ? !x.is(was) : !Array.from(st.values).some((_, k) => x.is(k))) return '';
+	const v = x.of(step), fixed = v.toFixed(x.digits), to = Math.abs(Number(fixed) - v) > 0.01 * Math.abs(v) ? String(Number(v.toPrecision(3))) : fixed;
+	return `${before}${to}${text.slice(x.at + x.text.length)}`;
+}
+/** The one step of a selection; -1: several or none that can be read, undefined: no selection. */
+function oneStep(sel: unknown, st: Steps | null | undefined): number | undefined {
+	if (sel === undefined || !st) return undefined;
+	try {
+		// every step counts as stored here: only its place in the list is asked for
+		const k = plotSteps(sel, { steps: st, fields: Array.from(st.values, (_, step) => ({ step })) } as unknown as Solution);
+		return k?.length === 1 ? (k[0] === 'last' ? st.values.length - 1 : k[0]) : -1;
+	} catch { return -1; }
+}
+
 // ---------------------------------------------------------------- line plots
 /** items of a line plot that are drawn at one step: values along a line, a far field */
 const atStep = (it: { type?: unknown; enabled?: unknown }) => it.enabled !== false && (it.type === 'linegraph' || it.type === 'farfield');
-/** The plot with those items at `step`; the model stays. Curves of one quantity at several steps are then the same curve: one is drawn, without the name of its own step. */
-export function plotAt(g: PlotGroup, step: number): PlotGroup {
+/** The plot with those items at `step`; the model stays. Curves of one quantity at several steps are then the same curve: one is drawn, without the name of its own step. A name that tells another step gets the new value, or is left out. */
+export function plotAt(g: PlotGroup, step: number, st?: Steps | null): PlotGroup {
 	const what = ({ id: _i, label: _l, steps: _s, ...it }: PlotGroup['items'][number]) => JSON.stringify(it), n = new Map<string, number>(), seen = new Set<string>();
 	for (const it of g.items) if (atStep(it)) n.set(what(it), (n.get(what(it)) ?? 0) + 1);
 	return { ...g, items: g.items.flatMap((it) => {
 		if (!atStep(it)) return [it];
-		const k = what(it), { label: _l, ...bare } = it;
-		if (n.get(k) === 1) return [{ ...it, steps: step }];
+		const k = what(it), { label, ...bare } = it;
 		if (seen.has(k)) return [];
 		seen.add(k);
-		return [{ ...bare, steps: step } as typeof it];
+		const was = oneStep(it.steps ?? g.steps, st), name = !label || was === step || !tellsOther(label, step, st) ? label : withValue(label, step, st, was);
+		return [{ ...bare, ...(n.get(k) === 1 && name ? { label: name } : {}), steps: step } as typeof it];
 	}) };
 }
 /**
  * Steps a line plot offers and those it names: null when nothing in it is drawn at a step, or another study is solved.
- * Without a named step the last one is drawn, as in results/plot-data.ts.
+ * Without a named step the last one is drawn, as in results/plot-data.ts. `ids`: the items drawn from the solved study.
  */
-export function lineSteps(data: unknown, g: PlotGroup, sol: Pick<Solution, 'fields' | 'steps'>, solved: readonly string[]): { have: number[]; named: number[] } | null {
+export function lineSteps(data: unknown, g: PlotGroup, sol: Pick<Solution, 'fields' | 'steps'>, solved: readonly string[]): { have: number[]; named: number[]; ids: string[] } | null {
 	const its = g.items.filter((it) => atStep(it) && solved.includes(datasetStudy(data, it.data ?? g.data) ?? ''));
 	if (!its.length || !sol.steps || sol.steps.values.length < 2) return null;
 	const n = sol.steps.values.length, every = Array.from({ length: n }, (_, i) => i);
@@ -109,7 +167,7 @@ export function lineSteps(data: unknown, g: PlotGroup, sol: Pick<Solution, 'fiel
 		const drawn = !sel?.length ? ['last' as const] : it.type === 'farfield' ? [sel.at(-1)!] : sel;
 		for (const k of drawn) named.add(k === 'last' ? (it.type === 'farfield' ? n - 1 : (have.at(-1) ?? n - 1)) : k);
 	}
-	return { have, named: [...named].sort((a, b) => a - b) };
+	return { have, named: [...named].sort((a, b) => a - b), ids: its.map((it) => it.id) };
 }
 function rootOf(data: unknown, id: unknown): O | undefined {
 	const ds = list(isObj(data) && isObj(data.results) ? data.results.datasets : null);
@@ -119,11 +177,47 @@ function rootOf(data: unknown, id: unknown): O | undefined {
 }
 
 // ---------------------------------------------------------------- the shown step into the model
-/** Patch that writes `step` where the plot names its own: at the items that state one, else at the plot. `item`: the one that sets the colours of a map; line plots have none. */
-export function saveStep(data: unknown, plot: string, step: number, st: Steps | undefined, item?: string): JsonPatchOp[] {
-	const plots = isObj(data) && isObj(data.results) && Array.isArray(data.results.plots) ? (data.results.plots as O[]) : [], i = plots.findIndex((g) => g?.id === plot);
+/** The setting that gives a line plot its steps: of the first of the items that states them, else of the plot. */
+export function stepsAt(data: unknown, plot: string, ids: readonly string[]): string {
+	const plots = plotsOf(data), i = plots.findIndex((g) => g?.id === plot), j = ((plots[i]?.items ?? []) as O[]).findIndex((it) => ids.includes(String(it?.id)) && it.steps !== undefined);
+	return `/results/plots/${i}${j < 0 ? '' : `/items/${j}`}`;
+}
+const plotsOf = (data: unknown): O[] => (isObj(data) && isObj(data.results) && Array.isArray(data.results.plots) ? (data.results.plots as O[]) : []);
+/** The step at which the plot draws an item before the new one is saved; -1: several, undefined: not said by the model. */
+function stepBefore(data: unknown, g: O, it: O, st: Steps | undefined): number | undefined {
+	const sel = it.steps ?? g.steps ?? rootOf(data, it.data ?? g.data)?.steps;
+	return sel === undefined ? (g.type === 'plot1d' && st ? st.values.length - 1 : undefined) : oneStep(sel, st);
+}
+/** The name that a plot gets with `step` because its own tells another one; '' when it keeps its own. Without a label the id is its name. */
+export function newName(data: unknown, plot: string, step: number, st: Steps | undefined, ids: readonly string[]): string {
+	const g = plotsOf(data).find((x) => x?.id === plot);
+	if (!g || !tellsOther(String(g.label || g.id), step, st)) return '';
+	const its = list(g.items).filter((it) => ids.includes(String(it.id))), was = new Set(its.map((it) => stepBefore(data, g, it, st)));
+	const kept = g.label && was.size === 1 ? withValue(String(g.label), step, st, [...was][0]) : '';
+	if (kept) return kept;
+	const expr = [...new Set(its.map((it) => String(it.expr ?? it.quantity ?? '')))];
+	const value = st ? stepValue(st, step) : '', at = st?.kind === 'freq' && value ? value : `${stepWord(st)} ${st?.kind !== 'eigen' && value ? value : step + 1}`;
+	return expr.length === 1 && /^[\w.]+$/.test(expr[0]!) ? `${at}, ${expr[0]}` : at;
+}
+/** Names of items that tell another step than `step`, of the curves `ids` or of all in a map, and the names they get; '' when the name goes. */
+export function itemNames(data: unknown, plot: string, step: number, st: Steps | undefined, ids: readonly string[]): Array<{ id: string; old: string; to: string }> {
+	const g = plotsOf(data).find((x) => x?.id === plot), its = list(g?.items), base = its.find((it) => ids.includes(String(it.id)));
+	return its.flatMap((it) => {
+		if (!g || (g.type === 'plot1d' && !ids.includes(String(it.id))) || typeof it.label !== 'string' || !tellsOther(it.label, step, st)) return [];
+		// all items of a map are drawn at the step of the one that sets the colours
+		return [{ id: String(it.id), old: it.label, to: withValue(it.label, step, st, stepBefore(data, g, g.type === 'plot1d' ? it : (base ?? it), st)) }];
+	});
+}
+/**
+ * Patch that writes `step` where the plot names its own: at those of the items `ids` that state one, else at the plot. For
+ * a map `ids` is the item that sets the colours, whose step all others follow; for a line plot all that lineSteps gives.
+ * Names that tell another step get the new value (withValue) or go: a curve is then named by its quantity, a plot by newName. Not for a line plot that
+ * draws several steps: they would all become one.
+ */
+export function saveStep(data: unknown, plot: string, step: number, st: Steps | undefined, ids: readonly string[]): JsonPatchOp[] {
+	const plots = plotsOf(data), i = plots.findIndex((g) => g?.id === plot);
 	if (i < 0) return [];
-	const at = `/results/plots/${i}`, its = Array.isArray(plots[i]!.items) ? (plots[i]!.items as O[]) : [];
+	const at = `/results/plots/${i}`, its = Array.isArray(plots[i]!.items) ? (plots[i]!.items as O[]) : [], flat = plots[i]!.type === 'plot1d';
 	/** a step that is stated by its value stays stated by its value */
 	const as = (old: unknown): unknown => {
 		if (!st || !isObj(old) || !Array.isArray(old.values) || typeof old.unit !== 'string') return step;
@@ -132,10 +226,12 @@ export function saveStep(data: unknown, plot: string, step: number, st: Steps | 
 			return { values: [Number(((st.values[step]! * a.factor + a.offset - b.offset) / b.factor).toPrecision(12))], unit: old.unit };
 		} catch { return step; }
 	};
-	const own = its.flatMap((it, j) => (item !== undefined ? it.id === item : atStep(it)) ? [{ it, p: `${at}/items/${j}/steps` }] : []);
-	const stated = own.filter((x) => x.it.steps !== undefined);
-	// curves over the steps in the same plot keep their selection: then each item gets its own
-	const others = item === undefined && its.some((it) => it.enabled !== false && !atStep(it) && it.steps === undefined);
-	if (others) return own.flatMap((x) => setOp(data, x.p, as(x.it.steps ?? plots[i]!.steps)));
-	return [...stated.flatMap((x) => setOp(data, x.p, as(x.it.steps))), ...(stated.length < own.length ? setOp(data, `${at}/steps`, as(getAt(data, `${at}/steps`))) : [])];
+	const own = its.flatMap((it, j) => (ids.includes(String(it.id)) ? [{ it, p: `${at}/items/${j}/steps` }] : []));
+	if (!own.length) return [];
+	const stated = own.filter((x) => x.it.steps !== undefined), name = newName(data, plot, step, st, ids), renamed = new Map(itemNames(data, plot, step, st, ids).map((x) => [x.id, x.to]));
+	const names = [...(name ? setOp(data, `${at}/label`, name) : []), ...its.flatMap((it, j) => (renamed.has(String(it.id)) ? setOp(data, `${at}/items/${j}/label`, renamed.get(String(it.id)) || undefined) : []))];
+	// what else follows the steps of a line plot (curves over the steps, curves of another study, hidden ones) keeps its selection: then each item gets its own
+	const others = flat && its.some((it) => !ids.includes(String(it.id)) && it.steps === undefined);
+	if (others) return [...own.flatMap((x) => setOp(data, x.p, as(x.it.steps ?? plots[i]!.steps))), ...names];
+	return [...stated.flatMap((x) => setOp(data, x.p, as(x.it.steps))), ...(stated.length < own.length ? setOp(data, `${at}/steps`, as(getAt(data, `${at}/steps`))) : []), ...names];
 }
