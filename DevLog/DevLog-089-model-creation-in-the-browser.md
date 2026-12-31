@@ -310,7 +310,7 @@ Two scripts are run by hand, not in CI, against a dev server:
 Plan, 2026-12-30 19:21. Branch `create-pick` from main at e87720ca. Gaps 10, 11, 12, 14, 22, 23 and 29.
 
 ### Operations
-- One new operation `select` in the tree operations (interface and agent tool `edit_tree`): the place of a selection, names, and `set`, `add` or `remove`. One entry of the log each, so Undo takes back one click. The names are those of the geometry kernel, so they hold when a dimension changes.
+- One new operation `select` in the tree operations (interface and agent tool `edit_tree`): the place of a selection and its whole list of names. The interface works out the new list from a click, the agent gives it. One entry of the log each, so Undo takes back one click. The names are those of the geometry kernel, so they hold when a dimension changes.
 - A name of the drawing that the kernel does not have (edges and corners of boxes) is not stored; the picture says why.
 - A numbered piece of a cut face (`#2`) can mean another piece once the number of pieces changes. The list of what is missing then asks for a look at it.
 
@@ -324,3 +324,21 @@ Plan, 2026-12-30 19:21. Branch `create-pick` from main at e87720ca. Gaps 10, 11,
 
 ### Checks
 Trial A in at most 230 steps without a typed name of a body or face; B and C as before; five incomplete models led to the field in one click each; keep-check, smoke, tests, and one new model by hand.
+
+### What was built
+| Gap | Built | Where in `apps/web/src/lib` |
+|---|---|---|
+| 10 pick in the picture | crosshair, tags with a cross, click, box, part behind, body to its free faces, Esc, touch bar | `workbench/picking.svelte.ts`, `state/pick.ts`, `ui/SelectionField.svelte`, `gfx/PickBar.svelte` |
+| 11 names | lasting names of the kernel, offered as "All", the rest, or the same as another entry | `state/select-ops.ts`, `post/kernel-names.ts` |
+| 12 picture without a mesh | own size from the extent, unfinished shapes left out and named | `engine/picture.ts` |
+| 14, 29 what is missing | one list for the chosen study, one click to the field | `state/open-items.ts`, `workbench/open-list.svelte.ts`, `workbench/OpenTool.svelte` |
+| 22 unfinished entries | amber when not filled in, red when wrong | `ui/FieldEditor.svelte` |
+| 23 choices that cannot work | grey with the reason | `state/options.ts` |
+
+### Decisions
+- **Lasting names.** The kernel cuts the side of a cylinder into `bnd:cyl.side.z1` and so on where bodies meet it. The parent `bnd:cyl.side` is stored when it stands for the picked part alone, because the count behind `.z` changes with the heights of other bodies.
+- **What does not last** is said in the interface: edges and corners of boxes have no name in the kernel and cannot be picked; a piece `#2` of a cut face can become another piece, and the list asks for a look at it.
+- The agent sets the whole list. Adding and taking away single names was left out: it would be a second way to do the same.
+- The definitions of the agent's tools grew to 17,083 bytes; the limit in the test went from 17,000 to 17,200.
+- Clicks made while a new mesh is read are kept and carried out in their order.
+- Outside the seven gaps: a new deformation plot starts with the displacement of the solid.

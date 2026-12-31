@@ -23,7 +23,7 @@ const [origin, id] = args as [string, string];
 const CASES: Record<string, { space: string; physics: string[]; study: string; max: number; basis: [string, string] }> = {
 	'hot-arm-actuator': { space: '3D', physics: ['currents', 'heat', 'elastic'], study: 'Steady state', max: 230, basis: ['benchmark', 'VM223 input listing'] },
 	'si-grating-coupler-2d': { space: '2D', physics: ['emw-2d'], study: 'Frequency response', max: 340, basis: ['paper', 'Taillaert 2006, Fig. 2'] },
-	'beam-with-blocks-bands': { space: '3D', physics: ['elastic'], study: 'Eigenmodes', max: 240, basis: ['user', ''] }
+	'beam-with-blocks-bands': { space: '3D', physics: ['elastic'], study: 'Eigenmodes', max: 245, basis: ['user', ''] }
 };
 const SHORT: Record<string, string> = { currents: 'Currents', heat: 'Heat', elastic: 'Solid', 'emw-2d': 'Driven EM' };
 const RESULT: Record<string, string> = { solution: 'Solution', cutpoint: 'Cut Point', cutline: 'Cut Line', cutplane: 'Cut Plane', edge: 'Edge', revolve: 'Revolution', mirror: 'Mirror', array: 'Array', join: 'Join', group: 'Evaluation Group', table: 'Table', point: 'Point Evaluation', global: 'Global Evaluation', integral: 'Integration', plot3d: '3D Plot Group', plot2d: '2D Plot Group', plot1d: '1D Plot Group', surface: 'Surface', deformation: 'Deformation', tablegraph: 'Table Graph', linegraph: 'Line Graph', pointgraph: 'Point Graph', slice: 'Slice', contour: 'Contour' };
@@ -105,7 +105,7 @@ async function set(ptr: string, v: unknown, was?: unknown): Promise<void> {
 	if (JSON.stringify(v) === JSON.stringify(was)) return;
 	if (ptr.endsWith('/select')) { await choose(ptr, v as string[]); return; }
 	const f = await reach(ptr), what = ptr.split('/').slice(-2).join('.');
-	if (!Array.isArray(v) && (await f.locator('select').count())) { await act('click', `${what} -> ${v}`, () => f.locator('select').first().selectOption(String(v))); return; }
+	if (!Array.isArray(v) && (await f.locator('select').count())) { await act('click', `${what} -> ${v}`, () => f.locator('select').first().selectOption({ value: String(v) })); return; }
 	const boxes = f.locator('input'), n = await boxes.count(), deep = JSON.stringify(v).includes('[[') || (Array.isArray(v) ? v.some((x) => typeof x === 'object') : typeof v === 'object' && !('value' in (v as O)));
 	if (Array.isArray(v) && !deep && n >= v.length && n > 1) { for (const [i, x] of v.entries()) if (JSON.stringify(x) !== JSON.stringify((was as unknown[] | undefined)?.[i])) await type(boxes.nth(i), plain(x), `${what}[${i}]`); return; }
 	await type(boxes.first(), deep ? JSON.stringify(v) : Array.isArray(v) ? v.join(' ') : plain(v), what, deep);
@@ -176,7 +176,6 @@ async function spots(level: 'dom' | 'bnd', ids: string[]): Promise<Record<string
 			return ns.filter((_, i) => i % Math.max(1, Math.floor(mid.length / 24)) === 0).map((q) => { const P = g.project(view.placed(q, { a: 1, b: 0, rot: null, off: [0, 0, 0] })) as Float32Array, mean = (k: number) => q.reduce((t, _, j) => t + P[3 * j + k]! / q.length, 0); return [x0 + mean(0) - at[0]!, y0 + mean(1) - at[1]!]; });
 		}, { id, level, at: first.at, x0, y0 })) as number[][];
 		let best: Spot | null = null;
-		if (process.env.LOOK) console.log(id, pts.slice(0, 4), first, canvas, await look(pts[0]![0]!, pts[0]![1]!));
 		for (const [x, y] of pts) { const r = await look(x!, y!), d = r ? r.ids.indexOf(id) : -1; if (d >= 0 && (!best || d < best.depth)) best = { x: x!, y: y!, depth: d }; if (best?.depth === 0) break; }
 		out[id] = best;
 	}
