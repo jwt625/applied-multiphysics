@@ -263,7 +263,7 @@
 	{:else}
 		<div class="hdr" tabindex="-1"><span class="t">{node.label}</span><span class="dim mono">{node.sub ?? ''}</span><span class="dim mono ptr" data-tip={node.forms ? 'Solver step' : 'JSON Pointer of this node'}>{node.forms ? node.study : node.pointer || '/'}</span></div>
 		{#if nodeIssues.length}
-			<div class="iss">{#each nodeIssues.filter((i) => !isUnfinished(i)) as i}<div class="crit" data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
+			<div class="iss">{#each nodeIssues.filter((i) => !isUnfinished(i)) as i}<div class={isUnfinished(i, data) ? 'warn' : 'crit'} data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
 		{/if}
 		{#if ['params', 'param'].includes(node.kind)}
 			<ParamTable {s} {params} info={paramInfo} at={node.kind === 'param' ? node.label : ''} {issueAt} onset={set} {onop} />
@@ -278,7 +278,7 @@
 					{#if i.field}{@render field(i.field)}
 					{:else}
 						{@const g = i.group!}
-						<FoldGroup title={g.title} open={folds.isOpen(g.id, startsOpen(g, issuePtrs))} sum={summary(g, stepInfo?.word)} tip={groupTip(g, stepInfo?.word)} issues={issuesIn(g, issuePtrs)} soft={!issuesIn(g, issuePtrs.filter((_, k) => !isUnfinished(issues[k]!)))}
+						<FoldGroup title={g.title} open={folds.isOpen(g.id, startsOpen(g, issuePtrs))} sum={summary(g, stepInfo?.word)} tip={groupTip(g, stepInfo?.word)} issues={issuesIn(g, issuePtrs)} soft={!issuesIn(g, issuePtrs.filter((_, k) => !isUnfinished(issues[k]!, data)))}
 							ontoggle={(v, deep) => folds.set([g.id, ...(deep ? groupsOf(g.items).map((x: Group) => x.id) : [])], v)} ondraw={(v) => folds.draw(g.id, v)}>
 							<div class="grp" style:--lab="{Math.max(72, 112 - 15 * depth)}px">{@render tree(g.items, depth + 1)}</div>
 						</FoldGroup>

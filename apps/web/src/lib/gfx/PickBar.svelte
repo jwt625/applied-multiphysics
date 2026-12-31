@@ -8,7 +8,7 @@
 	let { picking, ondone }: { picking: Picking; ondone: () => void } = $props();
 	const ICON: Record<Level, IconName> = { dom: 'sel-body', bnd: 'sel-face', edg: 'sel-edge', pnt: 'sel-point' };
 	const levels = $derived(picking.levels());
-	const n = $derived(picking.stored.length);
+	const n = $derived(picking.count);
 	const v = $derived(picking.view);
 	const faces = $derived(!!picking.at?.kinds.includes('bnd') && !picking.at.kinds.includes('dom'));
 	const under = $derived.by(() => { const at = v?.hover, b = picking.behind, h = b && (!at || at === b.front) ? b.id : at; if (!h) return ''; const by = picking.holders.get(h); return `${picking.name(h)}${by ? `, in ${by}` : ''}`; });

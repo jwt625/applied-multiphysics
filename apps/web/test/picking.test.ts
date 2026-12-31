@@ -9,7 +9,7 @@ import { createOpLog, parseSpecText, validateSpec } from '@amp/spec';
 import { physicsRegistry, studyReadiness } from '@amp/physics';
 import { applyTreeOp, modelAddMenu, treeOpPatch, type EditHost, type TreeOp } from '../src/lib/state/edit-ops.ts';
 import { change, lastingName, meaning, movedPieces, pieceCounts, sameAs } from '../src/lib/state/pick.ts';
-import { openItems, type OpenItem } from '../src/lib/state/open-items.ts';
+import { isUnfinished, openItems, plainWhy, type OpenItem } from '../src/lib/state/open-items.ts';
 import { optionProblems } from '../src/lib/state/options.ts';
 import { pictureMesh } from '../src/lib/engine/picture.ts';
 
@@ -132,4 +132,19 @@ test('choices that cannot work are grey with a reason', () => {
 	assert.equal(withBox.cylinder, ''); assert.match(withBox.extrude!, /cannot be combined/); assert.match(withBox.rect!, /cannot be combined/);
 	const withStack = menu([{ id: 's', type: 'rect' }, { id: 'x', type: 'extrude' }]);
 	assert.equal(withStack.rect, ''); assert.match(withStack.extrude!, /every layer/); assert.match(withStack.box!, /stack of layers/);
+});
+
+test('the list says in whole words what is not chosen; one of several values is open while none is given and wrong with too many', () => {
+	const d = dataOf('hot-arm-actuator'), said = (x: D) => openItems({ data: x, reg, issues: validateSpec(x, reg).issues, study: 'std1', ready: studyReadiness as never }).map((i) => i.text);
+	d.materials[0].select = []; d.physics[1].select = []; d.physics[1].bcs[0].select = []; d.studies[0].physics = [];
+	const a = said(d);
+	for (const t of ['si: no body selected yet', 'ht: no body selected yet', 'sink of ht: no face or point selected yet', 'std1: no physics chosen yet']) assert.ok(a.includes(t), `${t} in ${a.join(' | ')}`);
+	assert.ok(!a.some((t) => /select nothing|\[physics|settings\./.test(t)), a.join(' | '));
+	const f = dataOf('si-grating-coupler-2d'), i = f.studies.findIndex((x: D) => x.type === 'frequency'), st = f.studies[i];
+	const issue = () => validateSpec(f, reg).issues.find((x) => /exactly one of values/.test(x.message))!;
+	st.settings = {};
+	assert.ok(isUnfinished(issue(), f)); assert.equal(plainWhy(issue().message), 'give exactly one of values (Hz) or wavelengths (m)');
+	assert.ok(!isUnfinished(issue()), "the form still says it");
+	st.settings = { values: ['200 THz'], wavelengths: ['1.55 um'] };
+	assert.ok(!isUnfinished(issue(), f));
 });

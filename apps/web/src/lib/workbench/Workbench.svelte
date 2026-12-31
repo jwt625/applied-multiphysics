@@ -15,14 +15,15 @@
 	// step is bound here so the Modes table selects a mode; after a solve of another study the plot group of that study
 	// is shown (state/study-results.ts).
 	import { onMount, tick, untrack, type ComponentProps } from 'svelte';
-	import { parseEntityId, specJsonSchema, validateSpec } from '@amp/spec';
+	import { parseEntityId, validateSpec } from '@amp/spec';
 	import { parseMeet } from '@amp/spec/view-elements';
 	import { SIM_IDS, loadSimText } from '../sims';
 	import { decodeView, viewCodeOf } from '../gfx/view-link';
 	import { loadPhysics, type PhysicsExports } from '../engine/physics';
 	import { appRegistry } from '../engine/registry';
 	import { Session, studiesOf } from './session.svelte';
-	import { SchemaWalker, type Field } from '../schema/form';
+	import type { SchemaWalker, Field } from '../schema/form';
+	import { walkerOf } from '../schema/walker';
 	import { buildTree, findNode } from '../state/tree';
 	import { appLog } from '../state/log.svelte';
 	import { fmtMs } from '../gfx/ticks';
@@ -255,7 +256,7 @@
 				const sess = o ? o.session : await Session.open(simId, text0, reg), text = sess.model.text;
 				sess.sweepEnabled = true;
 				if (!alive) { stopOwn(); return sess.dispose(); }
-				walker = new SchemaWalker(specJsonSchema(reg) as Record<string, unknown>);
+				walker = walkerOf(reg);
 				appLog.info(`opened ${simId || 'your model'} (${text.length} B) with ${source} in ${fmtMs(performance.now() - t0)}`);
 				if (!mine) {
 					const again = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
@@ -554,19 +555,21 @@
 	}
 	const editHost = (): EditHost => s!.model;
 	// ---- a selection field filled in the picture (picking.svelte.ts)
-	const picking = new Picking(() => s, (op, what) => modelOp(op, what));
+	const picking = new Picking(() => s, (op, what, at) => modelOp(op, what, at), (entry) => { selected = entry; });
+	// an edit from elsewhere, such as Undo, can move or take away the entry that is filled
+	$effect(() => { void s?.model.data; if (picking.on) untrack(() => picking.sync()); });
 	/** clicks in the picture fill this field */
-	function pickStart(pointer: string, kinds: readonly string[], required: boolean, fresh = false) {
+	function pickStart(pointer: string, kinds: readonly string[], fresh = false) {
 		if (!s?.mesh || s.picture?.sketch) return;
 		const label = findNode(tree, pointer.slice(0, pointer.lastIndexOf('/')))?.label ?? node?.label ?? '';
 		if (mode === 'results') mode = 'geometry';
 		look('result');
 		if (!show2d) pane = '2d';
 		treeHi = []; highlight = [];
-		picking.start({ pointer, kinds, label, fresh, required });
+		picking.start({ pointer, kinds, label, fresh });
 		if (phone()) { mobilePane = 'graphics'; runPane = false; }
 	}
-	function onpick(f: Field, on: boolean) { if (!on) picking.stop(); else if (f.widget.kind === 'selection') pickStart(f.pointer, f.widget.kinds, f.required); }
+	function onpick(f: Field, on: boolean) { if (!on) picking.stop(); else if (f.widget.kind === 'selection') pickStart(f.pointer, f.widget.kinds); }
 	function pickDone() { picking.stop(); if (phone()) mobilePane = 'settings'; }
 	/** the required selection of an entry: at once after it was added (`fresh`: copied, so the first click replaces it), or while it is empty */
 	async function pickFor(at: string, fresh = false, always = false) {
@@ -574,7 +577,7 @@
 		const v = s && walker ? (nodeValue(at) as Record<string, unknown> | undefined) : undefined;
 		if (!v || !walker || node?.pointer !== at) return;
 		const f = walker.fields(s!.model.data, at, v).find((x) => x.widget.kind === 'selection' && x.required);
-		if (f?.widget.kind === 'selection' && (fresh || always || !(f.value as unknown[] | undefined)?.length)) pickStart(f.pointer, f.widget.kinds, true, fresh && !!(f.value as unknown[] | undefined)?.length);
+		if (f?.widget.kind === 'selection' && (fresh || always || !(f.value as unknown[] | undefined)?.length)) pickStart(f.pointer, f.widget.kinds, fresh && !!(f.value as unknown[] | undefined)?.length);
 	}
 	const nodeValue = (p: string): unknown => p.split('/').slice(1).reduce<unknown>((x, k) => (x as Record<string, unknown> | null | undefined)?.[k.replace(/~1/g, '/').replace(/~0/g, '~')], s?.model.data);
 	$effect(() => {
@@ -582,9 +585,9 @@
 		if (at && (mode === 'results' || front.view !== 'result' || !s?.mesh || !node || !`${at.pointer}/`.startsWith(`${node.pointer}/`))) untrack(() => picking.stop());
 	});
 	/** one model tree op (also the host hook for agent tools: state/edit-ops.ts applyTreeOp with the agent's log) */
-	async function modelOp(op: TreeOp, what: string): Promise<boolean> {
+	async function modelOp(op: TreeOp, what: string, at?: (data: unknown) => string | null): Promise<boolean> {
 		if (!s) return false;
-		const r = await applyTreeOp(editHost(), op, { reg: s.model.reg, validate: (d) => validateSpec(d, s!.model.reg).issues });
+		const r = await applyTreeOp(editHost(), op, { reg: s.model.reg, validate: (d) => validateSpec(d, s!.model.reg).issues, ...(at ? { at } : {}) });
 		if (!r.ok) { say(`${what}: ${r.reason}`, true); return false; }
 		if (op.op === 'select') return true;
 		say(`${what}: done${r.note ? `; ${r.note}` : ''}`, false);
