@@ -4,6 +4,7 @@
 // answer (a module that does not poll its signal cannot block the UI). Parametric sweeps can run on a pool of workers
 // (runSweep, pool.ts; DevLog-054).
 import type { Mesh, ProgressMore, Solution } from '@amp/spec/types';
+import type { Picture } from './picture.ts';
 import { nowIso, type FromRunner, type RunOptions } from './protocol.ts';
 import { watchCode } from '../shell/code-gone.ts';
 import { freshPerPoint, POOL_MAX, WorkerPool, poolSize, type Ended, type PoolJob } from './pool.ts';
@@ -16,7 +17,7 @@ export const POOL_IDLE_MS = 10_000;
 
 export interface RunHandlers {
 	progress?: (stage: string, frac: number, msg: string | undefined, ts: string, more?: ProgressMore) => void;
-	mesh?: (mesh: Mesh, quality: Float64Array, ms: { parse: number; geometry: number; mesh: number }, source: string) => void;
+	mesh?: (mesh: Mesh, quality: Float64Array, ms: { parse: number; geometry: number; mesh: number }, source: string, picture?: Picture) => void;
 	/** a sweep point ended (at once; the sweep hands its outcomes over in point order) */
 	done?: (o: RunOutcome) => void;
 }
@@ -55,7 +56,7 @@ export class EngineClient {
 		if (m.type === 'progress') c.h.progress?.(m.stage, m.frac, m.msg, m.ts, m.more);
 		else if (m.type === 'mesh') {
 			c.meshed = true;
-			c.h.mesh?.(m.mesh, m.quality, m.ms, m.source);
+			c.h.mesh?.(m.mesh, m.quality, m.ms, m.source, m.picture);
 			if (c.meshOnly) { this.current = null; c.done({ kind: 'meshed', ms }); }
 		} else {
 			this.current = null;

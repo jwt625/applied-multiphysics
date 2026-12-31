@@ -2,6 +2,7 @@
 // Worker protocol: C6 (CONTRACTS-v0, types in @amp/spec/types) plus two additive messages proposed in DevLog-011 s.5:
 // `mesh` (the mesh, sent before the solve so the Geometry and Mesh views update at once) and `unavailable` (no physics
 // module registered or not ready: results are shown as unavailable, never faked).
+import type { Picture } from './picture';
 import type { FromWorker, Mesh, ToWorker } from '@amp/spec/types';
 
 export interface RunOptions {
@@ -18,7 +19,7 @@ export interface RunOptions {
 export type ToRunner = ToWorker;
 export type FromRunner =
 	| FromWorker
-	| { type: 'mesh'; id: string; mesh: Mesh; quality: Float64Array; ms: { parse: number; geometry: number; mesh: number }; source: string; ts: string }
+	| { type: 'mesh'; id: string; mesh: Mesh; quality: Float64Array; ms: { parse: number; geometry: number; mesh: number }; source: string; /** mesh-only runs: what the picture shows */ picture?: Picture; ts: string }
 	| { type: 'unavailable'; id: string; reasons: string[]; ts: string };
 
 export const nowIso = (): string => {
