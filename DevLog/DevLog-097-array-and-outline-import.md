@@ -138,7 +138,7 @@ The result has `format`, `outlines`, `left` (parts of the file that were not rea
 What is read
 - Points: two columns, split by tab, semicolon, comma or spaces; empty lines and one header line are left out; decimal comma where only one reading is possible.
 - SVG: `path` with all commands (lines, cubic and quadratic curves, arcs), `transform` of the path and of its groups. y points down in the file and is turned up. Numbers are those of the viewBox. Other shapes (`rect`, `circle`, text) are not read and are listed in `left`.
-- DXF (ASCII): LWPOLYLINE with arcs (bulge), and LINEs that join into closed outlines. Other entities are listed in `left`.
+- DXF (ASCII): LWPOLYLINE and 2D POLYLINE with arcs (bulge), CIRCLE, and LINE and ARC that join into closed outlines within one layer. 3D polylines, meshes, copies of blocks (INSERT), shapes inside blocks and all other entities are listed in `left`. All layers are read, also hidden ones; with several the notes and the names of the outlines give them. The notes tell the unit of the header ($INSUNITS) or that there is none; the numbers are always taken in the unit of the caller. A line width is not used and is told.
 
 What is done with an outline: the closing point and double points are taken out, an open one is closed by a straight line, the order of the points stays as in the file (both directions are allowed in a polygon) and is told in `direction`.
 
@@ -188,3 +188,4 @@ Geometry, mesh, body and boundary tags, names and number of nodes of all 296 lib
 - 2026-12-31 13:40: plan. 13:42: "For the interface" with the array.
 - 2026-12-31 13:53: array, outline import, tests, comparison of the grating and of the library finished; the one fault found late was an array of one cylinder, which took the mesh of a single cylinder and lost its names.
 - 2026-12-31 14:12: hashes repeated on the final code, all 296 the same. Tests without a failure: geom 85, spec 76, mesh 59, agent 79, physics 793, eval 158. Web: 578 pass, 1 fails (the icon of `array` in `apps/web/src`, not edited here). Type check: exit code 0.
+- 2026-12-31 15:17, in branch `draw-tables`: the DXF reader takes POLYLINE, CIRCLE and ARC; blocks, layers and the unit are told; a closed polyline or chain no longer says that its last point repeats the first unless the file repeats it. The DXF texts of the tests are written after the published reference, not saved by a program.

@@ -142,8 +142,71 @@ test('DXF: LWPOLYLINE with bulge, joined lines, what is not read', () => {
   assert.equal(area(l), 2);
   assert.match(why(dxf(line([0, 0], [2, 0]), line([2, 1], [2, 0]))), /2 lines do not close: an end is free at/);
   assert.match(why(dxf(line([0, 0], [1, 0]), line([1, 0], [0, 1]), line([0, 1], [0, 0]), line([1, 0], [2, 0]))), /3 lines meet at \(1, 0\)/);
-  assert.match(why(dxf([[0, 'CIRCLE'], [10, 0], [20, 0], [40, 1]])), /CIRCLE: 1 not read/);
+  assert.match(why(dxf([[0, 'SPLINE'], [10, 0], [20, 0]])), /SPLINE: 1 not read/);
   assert.match(why(dxf([[0, 'LWPOLYLINE'], [70, 1], [10, 0], [20, 0], [10, 1], [20, 0], [10, 1], [20, 1], [230, -1]])), /tilted/);
   assert.match(why('0\nSECTION\nabc\n1', { format: 'dxf' }), /no group code/);
   assert.match(why('AutoCAD Binary DXF\r\n\x1a\x00'), /binary/);
+});
+
+// The DXF texts below are written for these tests after the published DXF reference, not saved by a program.
+type Pairs = Array<[number, string | number]>;
+const dxfText = (entities: Pairs[], before: Pairs = [], end: Pairs = [[0, 'ENDSEC'], [0, 'EOF']]) => [...before, [0, 'SECTION'], [2, 'ENTITIES'], ...entities.flat(), ...end].map(([c, v]) => `${String(c).padStart(3)}\n${v}`).join('\r\n');
+const vertex = (x: number, y: number, more: Pairs = []): Pairs => [[0, 'VERTEX'], [8, '0'], [10, x], [20, y], [30, 0], ...more];
+const polyline = (flag: number, v: Pairs[], more: Pairs = []): Pairs => [[0, 'POLYLINE'], [8, '0'], [66, 1], [10, 0], [20, 0], [30, 0], [70, flag], ...more, ...v.flat(), [0, 'SEQEND'], [8, '0']];
+const lineOf = (a: number[], b: number[], layer = '0'): Pairs => [[0, 'LINE'], [8, layer], [10, a[0]!], [20, a[1]!], [11, b[0]!], [21, b[1]!]];
+const arcOf = (x: number, y: number, r: number, from: number, to: number): Pairs => [[0, 'ARC'], [8, '0'], [10, x], [20, y], [40, r], [50, from], [51, to]];
+
+test('DXF: POLYLINE with VERTEX, closed flag, bulge, width; 3D ones and meshes are named', () => {
+  const sq = [vertex(0, 0), vertex(2, 0), vertex(2, 1.5), vertex(0, 1.5)];
+  const a = one(dxfText([polyline(1, sq)])); assert.deepEqual(a.points, SQUARE); assert.deepEqual(a.notes, []);
+  assert.deepEqual(one(dxfText([polyline(1, [...sq, vertex(0, 0)])])).notes, ['the last point repeats the first and was left out']);
+  assert.match(one(dxfText([polyline(0, sq)])).notes.join(), /^open in the file/);
+  const c = one(dxfText([polyline(1, [vertex(-1, 0, [[42, 1]]), vertex(1, 0, [[42, 1]])])]), { tolerance: 1e-5 });
+  assert.ok(Math.abs(area(c) - Math.PI) < 1e-4); assert.equal(c.notes.length, 1);
+  // points that only steer a fitted curve (flag 16) are no corners
+  assert.deepEqual(one(dxfText([polyline(5, [vertex(9, 9, [[70, 16]]), ...sq])])).points, SQUARE);
+  assert.match(one(dxfText([polyline(0, sq, [[40, 0.2], [41, 0.2]])])).notes.join(), /width in the file/);
+  const r = read(dxfText([polyline(9, sq), polyline(16, sq), polyline(64, sq), polyline(1, sq)])); assert.ok(r.ok);
+  assert.deepEqual([r.outlines.length, r.left.map((l) => l.reason)], [1, ['it is a 3D polyline', 'it is a mesh of faces', 'it is a mesh of faces']]);
+  assert.match(why(dxfText([polyline(1, sq).slice(0, -2)])), /SEQEND\) is missing/);
+});
+
+test('DXF: a repeated point is told only when the file repeats it', () => {
+  const lw = (p: number[][]): Pairs => [[0, 'LWPOLYLINE'], [70, 1], ...p.flatMap(([x, y]): Pairs => [[10, x!], [20, y!]])];
+  assert.deepEqual(one(dxfText([lw(SQUARE)])).notes, []);
+  assert.deepEqual(one(dxfText([lw([...SQUARE, [0, 0]])])).notes, ['the last point repeats the first and was left out']);
+  const chain = one(dxfText(SQUARE.map((p, i) => lineOf(p, SQUARE[(i + 1) % 4]!)))); assert.deepEqual([chain.points, chain.notes], [SQUARE, []]);
+});
+
+test('DXF: CIRCLE, and ARC in a closed chain, within the tolerance', () => {
+  const c = one(dxfText([[[0, 'CIRCLE'], [8, '0'], [10, 3], [20, -1], [40, 2]]]), { tolerance: 0.01 });
+  assert.match(c.notes.join(), /^curves: 1 became straight pieces, none further than 0.01 um from the curve$/);
+  c.points.forEach((p, i) => { const q = c.points[(i + 1) % c.points.length]!; assert.ok(Math.abs(Math.hypot(p[0] - 3, p[1] + 1) - 2) < 1e-8); assert.ok(Math.hypot((p[0] + q[0]) / 2 - 3, (p[1] + q[1]) / 2 + 1) >= 2 - 0.01 - 1e-9); });
+  assert.match(why(dxfText([[[0, 'CIRCLE'], [10, 0], [20, 0], [40, 0]]])), /radius is not above 0/);
+  assert.ok(Math.abs(area(one(dxfText([arcOf(0, 0, 1, 0, 360)]), { tolerance: 1e-5 })) - Math.PI) < 1e-4);
+  // a track: two lines and two half circles; both directions of walking through an arc occur
+  for (const low of [lineOf([0, 0], [4, 0]), lineOf([4, 0], [0, 0])]) {
+    const t = one(dxfText([low, arcOf(4, 1, 1, 270, 90), arcOf(0, 1, 1, 90, 270), lineOf([0, 2], [4, 2])]), { tolerance: 1e-5 });
+    assert.ok(Math.abs(area(t) - 8 - Math.PI) < 1e-4); assert.match(t.notes.join(), /^curves: 2 /);
+  }
+  assert.ok(Math.abs(area(one(dxfText([arcOf(0, 0, 1, 0, 180), arcOf(0, 0, 1, 180, 0)]), { tolerance: 1e-5 })) - Math.PI) < 1e-4);
+  assert.match(why(dxfText([arcOf(0, 0, 1, 0, 90)])), /1 arc does not close: an end is free/);
+  assert.match(why(dxfText([lineOf([0, 0], [1, 0]), arcOf(0, 0, 1, 0, 90)])), /1 line and 1 arc do not close/);
+  assert.match(why(dxfText([lineOf([1, 1], [1, 1])])), /start and end are the same point/);
+});
+
+test('DXF: blocks, layers and the unit are told', () => {
+  const box = (layer: string, x: number) => [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b], i, l) => lineOf([a! + x, b!], [l[(i + 1) % 4]![0]! + x, l[(i + 1) % 4]![1]!], layer));
+  const blocks: Pairs = [[0, 'SECTION'], [2, 'BLOCKS'], [0, 'BLOCK'], [8, '0'], [2, '*Model_Space'], [0, 'ENDBLK'], [0, 'BLOCK'], [8, '0'], [2, 'VIA'], ...lineOf([0, 0], [1, 1]), [0, 'ENDBLK'], [0, 'ENDSEC']];
+  const r = read(dxfText([[[0, 'INSERT'], [2, 'VIA'], [10, 5], [20, 5]], ...box('METAL', 0), ...box('OXIDE', 1)], blocks)); assert.ok(r.ok);
+  // outlines on two layers that share corners stay two outlines
+  assert.deepEqual(r.outlines.map((o) => o.name), ["lines 1, layer 'METAL'", "lines 2, layer 'OXIDE'"]);
+  assert.deepEqual(r.left, [{ name: 'INSERT', reason: "1 not read: placed copies of blocks ('VIA'); break the blocks up (explode) in the drawing program" }, { name: 'BLOCKS', reason: "shapes inside blocks are not read: 'VIA'" }]);
+  assert.deepEqual(r.notes, ['the file states no unit', "2 layers, all are read, also hidden ones: 'METAL', 'OXIDE'"]);
+  assert.match(why(dxfText([], blocks)), /BLOCKS: shapes inside blocks are not read/);
+  const unit = (code: number): string => { const x = read(dxfText(box('0', 0), [[0, 'SECTION'], [2, 'HEADER'], [9, '$INSUNITS'], [70, code], [0, 'ENDSEC']])); assert.ok(x.ok); return x.notes.join(); };
+  assert.equal(unit(13), 'the file says that its unit is um');
+  assert.equal(unit(4), 'the file says that its unit is mm; the numbers are taken as um, as chosen');
+  assert.equal(unit(0), 'the file states no unit'); assert.match(unit(18), /by the code '18', which is not read/);
+  const cut = read(dxfText(box('0', 0), [], [])); assert.ok(cut.ok); assert.match(cut.notes.join(), /may be cut off/);
 });

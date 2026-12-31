@@ -65,7 +65,7 @@
 	<div class="dlg" bind:this={box} role="dialog" aria-modal="true" aria-label="Import outline" tabindex="-1">
 		<div class="hd"><b>Import outline</b><Tool icon="close" name="Close" kind="bare" onclick={onclose} /></div>
 		<div class="ln">
-			<label class="file" data-tip="Points in two columns, SVG paths, or DXF lines and polylines (ASCII)">Choose a file<input type="file" accept=".svg,.dxf,.csv,.tsv,.txt,.dat" aria-label="Choose a file" onchange={choose} /></label>
+			<label class="file" data-tip="Points in two columns, SVG paths, or DXF polylines, circles and closed chains of lines and arcs (ASCII)">Choose a file<input type="file" accept=".svg,.dxf,.csv,.tsv,.txt,.dat" aria-label="Choose a file" onchange={choose} /></label>
 			<span class="nm">{file || 'or paste points, SVG or DXF'}</span>
 		</div>
 		{#if file}

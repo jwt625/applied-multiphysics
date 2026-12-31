@@ -122,11 +122,11 @@ test('an import: a ring and a separate outline are one operation, the hole is cu
 
 test('files as drawing and CAD programs write them (written for this test)', () => {
 	const read = (n: string) => readOutline(readFileSync(new URL(`./outline-files/${n}`, import.meta.url), 'utf8'), { unit: 'mm' });
-	for (const [n, count, left] of [['drawing-program.svg', 2, ['rect', 'text']], ['cad-program.dxf', 3, ['CIRCLE']], ['layout-program.dxf', 1, ['POLYLINE']]] as const) {
+	for (const [n, count, left] of [['drawing-program.svg', 2, ['rect', 'text']], ['cad-program.dxf', 4, []], ['layout-program.dxf', 2, []]] as const) {
 		const r = read(n);
 		assert.ok(r.ok, n);
 		assert.equal(r.outlines.length, count, n); assert.deepEqual(r.left.map((l) => l.name), left, n);
 		const empty = { ...comb(), geometry: { dim: 2, features: [] as D[] }, mesh: { size: { hmax: '5 mm' } } }, d = run(empty, { op: 'shapes', shapes: importShapes(empty, r.outlines.map((o) => ({ settings: outlineSettings(o, 'mm'), inside: o.inside }))) }), p = pictureMesh(d);
-		assert.deepEqual([p.picture.left, p.mesh.entities.domains.length], [[], n === 'cad-program.dxf' ? 2 : 1], n);
+		assert.deepEqual([p.picture.left, p.mesh.entities.domains.length], [[], n === 'drawing-program.svg' ? 1 : 2], n);
 	}
 });

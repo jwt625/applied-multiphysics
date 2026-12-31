@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Import of an outline into a polygon feature (DevLog-097): points as text from a spreadsheet, the paths of an SVG file,
-// LINE and LWPOLYLINE of a DXF file. Pure and without a library: the text is untrusted data, read character by character
+// polylines, circles and closed chains of LINE and ARC of a DXF file. Pure and without a library: the text is untrusted data, read character by character
 // once; nothing in it is run, fetched or shown as markup. The unit is never read from the file: the caller asks for it.
 // Curves become straight pieces whose points lie on the curve; no piece is further from it than the stated tolerance.
 
@@ -64,9 +64,9 @@ export function readOutline(text: string, o: OutlineOptions): OutlineResult {
     const format = o.format ?? outlineFormat(t), left: Array<{ name: string; reason: string }> = [], notes: string[] = [], outlines: Outline[] = [];
     if (format === 'points') outlines.push(finish('outline', readPoints(t, o, notes), true, []));
     else {
-      const shapes = format === 'svg' ? readSvg(t, left, notes) : readDxf(t, left, notes);
+      const shapes = format === 'svg' ? readSvg(t, left, notes) : readDxf(t, o.unit, left, notes);
       for (const s of shapes) try { outlines.push(flat(s, o)); } catch (e) { if (!(e instanceof Refused)) throw e; left.push({ name: s.name, reason: e.message }); }
-      if (!outlines.length) no(left.length ? left.slice(0, 3).map((l) => `${l.name}: ${l.reason}`).join('; ') : `no outline found: ${format === 'svg' ? 'the text has no path' : 'the file has no LWPOLYLINE and no LINE'}`);
+      if (!outlines.length) no(left.length ? left.slice(0, 3).map((l) => `${l.name}: ${l.reason}`).join('; ') : `no outline found: ${format === 'svg' ? 'the text has no path' : 'the file has no polyline, circle, line or arc'}`);
     }
     outlines.forEach((a, i) => {
       let best = Infinity;
@@ -174,7 +174,8 @@ function readPoints(text: string, o: OutlineOptions, notes: string[]): Vec2[] {
 
 /** arc: c + cos(t) u + sin(t) v, t from t0 to t0 + dt */
 type Seg = { k: 'line'; p: Vec2 } | { k: 'quad'; a: Vec2; p: Vec2 } | { k: 'cubic'; a: Vec2; b: Vec2; p: Vec2 } | { k: 'arc'; c: Vec2; u: Vec2; v: Vec2; t0: number; dt: number; p: Vec2 };
-interface Shape { name: string; start: Vec2; segs: Seg[]; closed: boolean }
+/** back: the last part leads to the start, although the file does not repeat that point */
+interface Shape { name: string; start: Vec2; segs: Seg[]; closed: boolean; back?: boolean; notes?: string[] }
 
 function flat(s: Shape, o: OutlineOptions): Outline {
   const box: Vec2[] = [s.start];
@@ -209,7 +210,8 @@ function flat(s: Shape, o: OutlineOptions): Outline {
     }
     P.push(g.p); from = g.p;
   }
-  const notes = curves ? [`curves: ${curves} became straight pieces, none further than ${tol} ${o.unit} from the curve`] : [];
+  if (s.back) P.pop();
+  const notes = [...(s.notes ?? []), ...(curves ? [`curves: ${curves} became straight pieces, none further than ${tol} ${o.unit} from the curve`] : [])];
   return finish(s.name, P.map((p) => p.map((x) => Number(x.toFixed(digits)) + 0) as Vec2), s.closed, notes);
 }
 
@@ -358,31 +360,70 @@ function arcSeg(m: Mat, a: Vec2, b: Vec2, rx: number, ry: number, phi: number, l
 
 // ---------------------------------------------------------------- DXF
 
-const INSUNITS: Record<string, string> = { 1: 'inch', 2: 'feet', 4: 'mm', 5: 'cm', 6: 'm', 8: 'microinch', 9: 'mil', 12: 'nm', 13: 'um' };
+/** codes of $INSUNITS in the DXF reference */
+const INSUNITS = ['', 'inch', 'feet', 'miles', 'mm', 'cm', 'm', 'km', 'microinch', 'mil', 'yards', 'angstrom', 'nm', 'um', 'dm'];
+const several = (l: string[]) => `${l.slice(0, 6).map(cite).join(', ')}${l.length > 6 ? ` and ${l.length - 6} more` : ''}`;
 
-function readDxf(t: string, left: Array<{ name: string; reason: string }>, notes: string[]): Shape[] {
+function readDxf(t: string, unit: string, left: Array<{ name: string; reason: string }>, notes: string[]): Shape[] {
   if (t.startsWith('AutoCAD Binary DXF')) no('this is a binary DXF; save it as ASCII DXF');
-  const L = t.split(/\r\n|\r|\n/), out: Shape[] = [], lines: Array<[Vec2, Vec2]> = [], others = new Map<string, number>();
-  type Entity = { type: string; v: Array<[number, string]> };
-  const all: Entity[] = [];
-  let section = '', cur: Entity | null = null;
+  type Entity = { type: string; v: Array<[number, string]>; vertices: Entity[]; ended: boolean };
+  const L = t.split(/\r\n|\r|\n/), out: Shape[] = [], all: Entity[] = [], blocks: Array<{ e: Entity; n: number }> = [];
+  let section = '', cur: Entity | null = null, poly: Entity | null = null, units: string | undefined;
   for (let i = 0; i + 1 < L.length; i += 2) {
     const code = Number(L[i]!.trim()), v = L[i + 1]!.trim();
     if (!L[i]!.trim() || !Number.isInteger(code)) no(`the file is no valid DXF: line ${i + 1} is no group code`, i + 1);
-    if (code === 0) { cur = section === 'ENTITIES' && v !== 'ENDSEC' ? { type: v, v: [] } : null; if (cur) all.push(cur); if (v === 'ENDSEC') section = ''; }
-    else if (code === 2 && !cur && !section) section = v;
-    else if (code === 9 && v === '$INSUNITS') { const u = INSUNITS[L[i + 3]?.trim() ?? '']; if (u) notes.push(`the file says that its unit is ${u}`); }
+    if (code === 0) {
+      cur = null;
+      if (v === 'ENDSEC') section = '';
+      else if (section === 'ENTITIES') {
+        cur = { type: v, v: [], vertices: [], ended: false };
+        if (poly && v === 'VERTEX') poly.vertices.push(cur);
+        else if (v === 'SEQEND') { if (poly) poly.ended = true; poly = null; }
+        else { all.push(cur); poly = v === 'POLYLINE' ? cur : null; }
+      } else if (section === 'BLOCKS') {
+        if (v === 'BLOCK') blocks.push({ e: (cur = { type: v, v: [], vertices: [], ended: false }), n: 0 });
+        else if (v !== 'ENDBLK' && v !== 'VERTEX' && v !== 'SEQEND' && blocks.length) blocks.at(-1)!.n++;
+      }
+    } else if (code === 2 && !cur && !section) section = v;
+    else if (code === 9 && v === '$INSUNITS') units = L[i + 3]?.trim();
     else cur?.v.push([code, v]);
   }
+  if (section) notes.push('the file ends inside a section: it may be cut off');
+  const said = INSUNITS[Number(units ?? 0)];
+  notes.push(said ? `the file says that its unit is ${said}${said === unit ? '' : `; the numbers are taken as ${unit}, as chosen`}` : said === '' ? 'the file states no unit' : `the file states its unit by the code ${cite(units!)}, which is not read`);
+
+  const text = (e: Entity, c: number, d: string) => e.v.find((x) => x[0] === c)?.[1] ?? d, layerOf = (e: Entity) => text(e, 8, '0');
+  const read = new Set(['LINE', 'ARC', 'CIRCLE', 'LWPOLYLINE', 'POLYLINE']), layers = [...new Set(all.filter((e) => read.has(e.type)).map(layerOf))];
+  if (layers.length > 1) notes.push(`${layers.length} layers, all are read, also hidden ones: ${several(layers)}`);
+  const on = (l: string) => (layers.length > 1 ? `, layer ${cite(l)}` : '');
+  const chains = new Map<string, Part[]>(), others = new Map<string, number>(), placed: Entity[] = [];
   all.forEach((e, i) => {
-    const name = `${e.type} ${i + 1}`, one = (c: number, d = 0): number => { const g = e.v.find((x) => x[0] === c), y = g ? Number(g[1]) : d; if (!Number.isFinite(y)) no(`${name}: ${cite(g![1])} is no number`); return y; };
-    if (e.type !== 'LINE' && e.type !== 'LWPOLYLINE') { if (e.type !== 'SEQEND' && e.type !== 'VERTEX') others.set(e.type, (others.get(e.type) ?? 0) + 1); return; }
-    if (one(210) !== 0 || one(220) !== 0 || one(230, 1) !== 1) { left.push({ name, reason: 'it is drawn in a tilted plane' }); return; }
-    if (e.type === 'LINE') { lines.push([[one(10), one(20)], [one(11), one(21)]]); return; }
+    if (e.type === 'INSERT') { placed.push(e); return; }
+    if (!read.has(e.type)) { others.set(e.type, (others.get(e.type) ?? 0) + 1); return; }
+    const layer = layerOf(e), name = `${e.type} ${i + 1}${on(layer)}`, skip = (reason: string) => { left.push({ name, reason }); };
+    const num = (s: string): number => { const y = Number(s); if (!s || !Number.isFinite(y)) no(`${name}: ${cite(s)} is no number`); return y; }, one = (c: number, d = 0, x = e): number => num(text(x, c, String(d)));
+    const kind = one(70);
+    if (e.type === 'POLYLINE' && kind & (8 | 16 | 64)) return skip(kind & 8 ? 'it is a 3D polyline' : 'it is a mesh of faces');
+    if (one(210) !== 0 || one(220) !== 0 || one(230, 1) !== 1) return skip('it is drawn in a tilted plane');
+    const part = (p: Part) => { const l = chains.get(layer); if (l) l.push(p); else chains.set(layer, [p]); };
+    if (e.type === 'LINE') return part({ a: [one(10), one(20)], b: [one(11), one(21)] });
+    if (e.type === 'CIRCLE' || e.type === 'ARC') {
+      const c: Vec2 = [one(10), one(20)], r = one(40), t0 = e.type === 'ARC' ? one(50) : 0, dt = e.type === 'ARC' ? (((one(51) - t0) % 360) + 360) % 360 || 360 : 360;
+      if (!(r > 0)) return skip('its radius is not above 0');
+      const at = (deg: number): Vec2 => { const [s, k] = sinCos((deg * Math.PI) / 180); return [c[0] + r * k, c[1] + r * s]; }, a = at(t0);
+      const arc = { c, u: [r, 0] as Vec2, v: [0, r] as Vec2, t0: (t0 * Math.PI) / 180, dt: (dt * Math.PI) / 180 };
+      if (dt === 360) out.push({ name, start: a, segs: [{ k: 'arc', ...arc, p: a }], closed: true, back: true });
+      else part({ a, b: at(t0 + dt), arc });
+      return;
+    }
     const P: Array<{ p: Vec2; bulge: number }> = [];
-    for (const [c, s] of e.v) { const y = Number(s); if ((c === 10 || c === 20 || c === 42) && !Number.isFinite(y)) no(`${name}: ${cite(s)} is no number`); if (c === 10) P.push({ p: [y, 0], bulge: 0 }); else if (c === 20 && P.length) P.at(-1)!.p[1] = y; else if (c === 42 && P.length) P.at(-1)!.bulge = y; }
-    if (P.length < 2) { left.push({ name, reason: 'it has fewer than 2 points' }); return; }
-    const closed = (one(70) & 1) === 1, segs: Seg[] = [];
+    if (e.type === 'POLYLINE') {
+      if (!e.ended) return skip('its end (SEQEND) is missing');
+      // flag 16: a point that only steers a fitted curve; the points of the curve itself follow in the file
+      for (const x of e.vertices) if (!(one(70, 0, x) & 16)) P.push({ p: [one(10, 0, x), one(20, 0, x)], bulge: one(42, 0, x) });
+    } else for (const [c, s] of e.v) if (c === 10) P.push({ p: [num(s), 0], bulge: 0 }); else if (c === 20 && P.length) P.at(-1)!.p[1] = num(s); else if (c === 42 && P.length) P.at(-1)!.bulge = num(s);
+    if (P.length < 2) return skip('it has fewer than 2 points');
+    const closed = (kind & 1) === 1, segs: Seg[] = [], wide = [e, ...e.vertices].some((x) => x.v.some(([c, s]) => (c === 40 || c === 41 || c === 43) && Number(s) !== 0));
     P.forEach(({ p, bulge: b }, k) => {
       if (k === P.length - 1 && !closed) return;
       const q = P[(k + 1) % P.length]!.p, dx = q[0] - p[0], dy = q[1] - p[1];
@@ -391,31 +432,45 @@ function readDxf(t: string, left: Array<{ name: string; reason: string }>, notes
       const h = (1 - b * b) / (4 * b), c: Vec2 = [(p[0] + q[0]) / 2 - dy * h, (p[1] + q[1]) / 2 + dx * h], u: Vec2 = [p[0] - c[0], p[1] - c[1]];
       segs.push({ k: 'arc', c, u, v: [-u[1], u[0]], t0: 0, dt: 4 * atan2(b, 1), p: q });
     });
-    out.push({ name, start: P[0]!.p, segs, closed });
+    out.push({ name, start: P[0]!.p, segs, closed, back: closed, ...(wide ? { notes: ['the line has a width in the file, which is not used: the outline is its middle line'] } : {}) });
   });
-  if (lines.length) out.push(...joined(lines, left));
-  for (const [type, n] of others) left.push({ name: type, reason: `${n} not read: only LINE and LWPOLYLINE are` });
+  if ([...chains.values()].reduce((a, l) => a + l.length, 0) > MAX_OUTLINE_POINTS) no(`more than ${MAX_OUTLINE_POINTS} single lines and arcs, at most that many are joined`);
+  const count = { n: 0 };
+  for (const [layer, l] of chains) out.push(...joined(l, on(layer), count, left));
+  if (placed.length) left.push({ name: 'INSERT', reason: `${placed.length} not read: placed copies of blocks (${several([...new Set(placed.map((e) => text(e, 2, '')))])}); break the blocks up (explode) in the drawing program` });
+  const full = blocks.filter((b) => b.n > 0);
+  if (full.length) left.push({ name: 'BLOCKS', reason: `shapes inside blocks are not read: ${several(full.map((b) => text(b.e, 2, '')))}` });
+  for (const [type, n] of others) left.push({ name: type.replace(/[^\x20-\x7e]/g, ' ').slice(0, 24), reason: `${n} not read: only LINE, ARC, CIRCLE, LWPOLYLINE and POLYLINE are` });
   return out;
 }
 
-/** Single lines that meet end to end -> closed outlines. */
-function joined(lines: Array<[Vec2, Vec2]>, left: Array<{ name: string; reason: string }>): Shape[] {
-  if (lines.length > MAX_OUTLINE_POINTS) no(`${lines.length} single lines, at most ${MAX_OUTLINE_POINTS} are joined`);
-  const eps = 1e-6 * extent(lines.flat()), nodes: Vec2[] = [], ends: number[][] = [];
+/** a LINE or an ARC (counter-clockwise from a to b) */
+interface Part { a: Vec2; b: Vec2; arc?: { c: Vec2; u: Vec2; v: Vec2; t0: number; dt: number } }
+
+/** Lines and arcs of one layer that meet end to end -> closed outlines. */
+function joined(parts: Part[], on: string, count: { n: number }, left: Array<{ name: string; reason: string }>): Shape[] {
+  const eps = 1e-6 * extent(parts.flatMap((p) => [p.a, p.b])), nodes: Vec2[] = [], ends: number[][] = [];
   const node = (p: Vec2) => { let k = nodes.findIndex((q) => hyp2(p[0] - q[0], p[1] - q[1]) <= eps); if (k < 0) { k = nodes.length; nodes.push(p); ends.push([]); } return k; };
-  const E = lines.map(([a, b], i) => { const e = [node(a), node(b)] as const; if (e[0] !== e[1]) e.forEach((k) => ends[k]!.push(i)); return e; });
-  const seen = new Set<number>(), out: Shape[] = [];
-  let name = 0;
+  const E = parts.map(({ a, b }, i) => { const e = [node(a), node(b)] as const; if (e[0] !== e[1]) e.forEach((k) => ends[k]!.push(i)); return e; });
+  const say = (l: number[]) => { const n = l.filter((k) => parts[k]!.arc).length, m = l.length - n; return [m ? `${m} ${m === 1 ? 'line' : 'lines'}` : '', n ? `${n} ${n === 1 ? 'arc' : 'arcs'}` : ''].filter(Boolean).join(' and '); };
+  const seen = new Set<number>(), out: Shape[] = [], short = E.flatMap((e, i) => (e[0] === e[1] ? [i] : []));
+  if (short.length) left.push({ name: `lines${on}`, reason: `${say(short)} not read: start and end are the same point` });
   E.forEach((_, i0) => {
     if (seen.has(i0) || E[i0]![0] === E[i0]![1]) return;
-    // all lines connected to this one
+    // everything connected to this part
     const part = [i0]; seen.add(i0);
     for (let k = 0; k < part.length; k++) for (const v of E[part[k]!]!) for (const j of ends[v]!) if (!seen.has(j)) { seen.add(j); part.push(j); }
-    const id = `lines ${++name}`, at = [...new Set(part.flatMap((k) => E[k]!))], odd = at.find((v) => ends[v]!.length !== 2);
-    if (odd !== undefined) { const p = nodes[odd]!.map((x) => Number(x.toPrecision(6))).join(', '); left.push({ name: id, reason: ends[odd]!.length < 2 ? `${part.length} ${part.length === 1 ? 'line does' : 'lines do'} not close: an end is free at (${p})` : `${ends[odd]!.length} lines meet at (${p})` }); return; }
+    const id = `lines ${++count.n}${on}`, at = [...new Set(part.flatMap((k) => E[k]!))], odd = at.find((v) => ends[v]!.length !== 2);
+    if (odd !== undefined) { const p = nodes[odd]!.map((x) => Number(x.toPrecision(6))).join(', '); left.push({ name: id, reason: ends[odd]!.length < 2 ? `${say(part)} ${part.length === 1 ? 'does' : 'do'} not close: an end is free at (${p})` : `${say(ends[odd]!)} meet at (${p})` }); return; }
     const segs: Seg[] = [], start = E[i0]![0];
-    for (let i = i0, v = E[i0]![1]; ; i = ends[v]!.find((j) => j !== i)!, v = E[i]![0] === v ? E[i]![1] : E[i]![0]) { segs.push({ k: 'line', p: nodes[v]! }); if (v === start) break; }
-    out.push({ name: id, start: nodes[start]!, segs, closed: true });
+    for (let i = i0, v = start; ;) {
+      const ahead = E[i]![0] === v, arc = parts[i]!.arc;
+      v = E[i]![ahead ? 1 : 0]; const p = nodes[v]!;
+      segs.push(arc ? { k: 'arc', ...arc, ...(ahead ? {} : { t0: arc.t0 + arc.dt, dt: -arc.dt }), p } : { k: 'line', p });
+      if (v === start) break;
+      i = ends[v]!.find((j) => j !== i)!;
+    }
+    out.push({ name: id, start: nodes[start]!, segs, closed: true, back: true });
   });
   return out;
 }
