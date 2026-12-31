@@ -91,7 +91,7 @@ const datasetsOf = (data: unknown, pred: (s: ReturnType<typeof datasetShape>, d:
 	section(data, 'datasets').filter((d) => d.enabled !== false && pred(datasetShape(data, str(d.id)), d)).map((d) => str(d.id));
 
 /** The first physics of the solved study, and what plots and evaluations start with: the first field, vector and scalar, each under the physics that made it. */
-function fieldsOf(ctx: PlotCtx): { phys: string; field: string | null; vector: string | null; scalar: string | null } {
+function fieldsOf(ctx: PlotCtx): { phys: string; field: string | null; vector: string | null; /** displacement of a solid */ move: string | null; scalar: string | null } {
 	const data = ctx.data;
 	const ph = isObj(data) ? arr(data.physics) : [];
 	const st = isObj(data) ? arr(data.studies) : [];
@@ -105,13 +105,14 @@ function fieldsOf(ctx: PlotCtx): { phys: string; field: string | null; vector: s
 		const f = [...ctx.sol.fields.filter(own), ...ctx.sol.fields.filter((x) => !own(x)).map((x) => ({ ...x, name: `${x.physics}.${x.name}` }))];
 		const draw = (x: { space: string }) => x.space === 'H1P1' || x.space === 'H1P2' || x.space === 'DG0';
 		const first = (ok: (n: number) => boolean) => { const x = f.find((q) => ok(q.components) && draw(q)); return x ? exprOf(x.physics ?? phys, x.name) : null; };
+		const disp = f.find((q) => q.components > 1 && draw(q) && /(^|\.)u$/.test(q.name) && ph.some((x) => x.id === (q.physics ?? phys) && x.type === 'elastic'));
 		// scalars of several physics are kept as <physics id>.<name>
 		const sc = Object.keys(ctx.sol.scalars ?? {})[0], tagged = sc !== undefined && ph.some((x) => sc.startsWith(`${str(x.id)}.`));
-		return { phys, field: first((n) => n === 1), vector: first((n) => n > 1), scalar: sc === undefined ? null : tagged ? sc : exprOf(phys, sc) };
+		return { phys, field: first((n) => n === 1), vector: first((n) => n > 1), move: disp ? exprOf(disp.physics ?? phys, disp.name) : null, scalar: sc === undefined ? null : tagged ? sc : exprOf(phys, sc) };
 	}
 	const n = ctx.names?.[str(p?.type)];
 	const field = n?.fields.find((x) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(x)), scalar = n?.scalars.find((x) => !x.includes('<'));
-	return { phys, field: field === undefined ? null : exprOf(phys, field), vector: null, scalar: scalar === undefined ? null : exprOf(phys, scalar) };
+	return { phys, field: field === undefined ? null : exprOf(phys, field), vector: null, move: null, scalar: scalar === undefined ? null : exprOf(phys, scalar) };
 }
 /** with several physics a scalar already has the name of its physics */
 const exprOf = (phys: string, name: string) => (phys && !name.includes('.') ? `${phys}.${name}` : name);
@@ -347,7 +348,7 @@ function plotItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 			return needE() ?? { node: { id, type, expr: e, ...unit(e!), normal: 'x', at: [{ value: Number((0.5 * (box.lo[0]! + box.hi[0]!) * u.f).toPrecision(6)), unit: u.unit }] } };
 		}
 		case 'arrow': case 'streamline': return needV() ?? { node: { id, type, expr: vecE } };
-		case 'deformation': return needV() ?? { node: { id, type, expr: vecE, scale: 'auto' } };
+		case 'deformation': return needV() ?? { node: { id, type, expr: f.move ?? vecE, scale: 'auto' } };
 		case 'line': {
 			const gd = section(data, 'datasets').find((d) => d.id === group.data);
 			if (gd?.type !== 'solution') return { disabled: `a line plot draws on the boundaries of a Solution dataset (the group's dataset is ${gd ? String(gd.type) : 'not set'})` };

@@ -5,7 +5,7 @@ import type { SpecIssue } from '@amp/spec';
 import { loadPhysics } from '../engine/physics';
 import { loadMaterials } from '../materials';
 import { openItems, type OpenInput, type OpenItem } from '../state/open-items';
-import { movedPieces, pieceCounts, usedNames } from '../state/pick';
+import { movedPieces, pieceCounts, usedNames, wholeOf } from '../state/pick';
 import type { Session } from './session.svelte';
 
 export class OpenList {
@@ -44,10 +44,10 @@ export class OpenList {
 		const parts = whole ? mesh.entities : null;
 		let moved: string[] = [];
 		if (parts) {
-			const now = pieceCounts(parts), used = new Set(usedNames(data).filter((n) => /#\d+$/.test(n)));
+			const now = pieceCounts(parts), used = new Set(usedNames(data).filter((n) => wholeOf(n) !== null));
 			for (const n of this.base.keys()) if (!used.has(n)) this.base.delete(n);
-			for (const n of used) if (!this.base.has(n)) this.base.set(n, now.get(n.replace(/#\d+$/, '')) ?? 0);
-			moved = [...used].filter((n) => movedPieces(new Map([[n.replace(/#\d+$/, ''), this.base.get(n)!]]), now, [n]).length);
+			for (const n of used) if (!this.base.has(n)) this.base.set(n, now.get(wholeOf(n)!) ?? 0);
+			moved = [...used].filter((n) => movedPieces(new Map([[wholeOf(n)!, this.base.get(n)!]]), now, [n]).length);
 		}
 		this.items = openItems({ data, reg: x.model.reg, issues: x.issues, study: x.runStudy, ...(this.ready ? { ready: this.ready } : {}), library: this.library?.size ? this.library : null, parts, left: x.picture?.left ?? [], moved });
 		this.cost = performance.now() - t;

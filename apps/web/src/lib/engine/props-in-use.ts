@@ -36,8 +36,9 @@ function standIn(data: O, mat: O, study: Node, physics: Node[], couplings: Node[
 }
 
 
-/** Properties read on this material, whether their values come from the library file or from an override. `names`: without a
- *  mesh the domains are compared by their names, which misses the pieces of a cut domain. */
+/** Properties read on this material, whether their values come from the library file or from an override. `names` (for a
+ *  form): without a mesh the domains are compared by their names, which misses the pieces of a cut domain, and an empty
+ *  selection counts as every body. */
 export async function propsInUse(engine: Pick<PhysicsExports, 'prepareRun'> | null, data: O, mat: O, mesh: Pick<Mesh, 'entities'> | null, file: (id: string) => unknown, names = false): Promise<Set<string> | null> {
 	const prepare = engine?.prepareRun;
 	if (!prepare || (!mesh && !names) || typeof mat.ref !== 'string') return null;
@@ -47,7 +48,8 @@ export async function propsInUse(engine: Pick<PhysicsExports, 'prepareRun'> | nu
 		if (physics.length) await prepare({ spec: standIn(data, mat, study, physics, couplings), physicsId: physics[0]!.id, studyId: study.id, library });
 		return asked;
 	};
-	const shares = (a: string[], b: string[]) => (mesh ? sharesDomain(a, b, mesh) : a.some((x) => b.includes(x)));
+	// while a form is filled in, a selection that is still empty can become any body
+	const shares = (a: string[], b: string[]) => (names && !(a.length && b.length) ? true : mesh ? sharesDomain(a, b, mesh) : a.some((x) => b.includes(x)));
 	const out = new Set<string>();
 	const studies = list(data.studies).filter((s) => s.type !== 'parametric');
 	if (!studies.length) return null;
@@ -63,8 +65,11 @@ export async function propsInUse(engine: Pick<PhysicsExports, 'prepareRun'> | nu
 			const own = await reads(study, here, []);
 			for (const p of own) out.add(p);
 			if (!couplings.length) continue;
-			const other = await reads(study, beyond, []);
-			for (const p of await reads(study, [...here, ...beyond], couplings)) if (!other.has(p)) out.add(p);
+			try {
+				const other = await reads(study, beyond, []);
+				for (const p of await reads(study, [...here, ...beyond], couplings)) if (!other.has(p)) out.add(p);
+			// a coupling that is not filled in yet
+			} catch (e) { if (!names) throw e; }
 		}
 	} catch { return null; }
 	return out;

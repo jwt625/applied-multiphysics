@@ -279,7 +279,7 @@
 		};
 		window.addEventListener('keydown', key);
 			if (HOOKS) (window as unknown as { __ampWorkbench?: unknown }).__ampWorkbench = {
-				get session() { return s; }, setTab: (t: BottomTab) => (bottomTab = t), setMode: (m: Mode) => { mode = m; look('result'); }, look, get front() { return front.view; }, get mode() { return mode; }, get sizes() { return { ...panes.size }; }, get eff() { return { ...eff }; }, get probes() { return probes.rows; }, nav: navHost,
+				get session() { return s; }, setTab: (t: BottomTab) => (bottomTab = t), setMode: (m: Mode) => { mode = m; look('result'); }, look, get front() { return front.view; }, get mode() { return mode; }, get sizes() { return { ...panes.size }; }, get eff() { return { ...eff }; }, get probes() { return probes.rows; }, nav: navHost, picking, missing,
 				// DevLog-027 gates: plot state, timings, the browser half of gate 7 (R1 fixture hash in a module worker)
 				get plots() { return { plot2d, plot1d, pane, shown: activePtr, node: node?.pointer ?? '', split, editLine, dragMs, plotMs, plotSeq }; }, showPlot, setSplit: (v: boolean) => (split = v), select: (p: string) => treeSelect(p),
 				// a table of the model on the shown solution (scripts/banner-media.ts)
@@ -519,7 +519,7 @@
 	const picking = new Picking(() => s, (op, what) => modelOp(op, what));
 	/** clicks in the picture fill this field */
 	function pickStart(pointer: string, kinds: readonly string[], required: boolean, fresh = false) {
-		if (!s?.mesh || (kinds.includes('dom') ? false : s.mesh.dim < 2)) return;
+		if (!s?.mesh || s.picture?.sketch) return;
 		const label = findNode(tree, pointer.slice(0, pointer.lastIndexOf('/')))?.label ?? node?.label ?? '';
 		if (mode === 'results') mode = 'geometry';
 		look('result');

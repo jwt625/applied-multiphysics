@@ -18,6 +18,16 @@ export function meaning(t: Table | null | undefined, ids: readonly string[]): Ma
 	return out;
 }
 
+/** The name to store for a drawn part. Solids are cut at every height where one of them ends, and the parts are counted by
+ *  these heights (`cyl.side.z1`), so another body can change the count. The name of the shape itself stays, and is taken
+ *  whenever it stands for this part alone. */
+export function lastingName(t: Table | null | undefined, id: string): string {
+	const l = kindOf(id), e = l && t?.[KEY[l]]?.find((x) => x.id === id) as { parent?: string[]; ancestors?: string[] } | undefined, own = id.split('.')[0]!.replace(/#\d+$/, '');
+	if (!e || !l) return id;
+	const fit = [...new Set([...(e.parent ?? []), ...(e.ancestors ?? [])])].filter((p) => p !== id && p.split('.')[0] === own && meaning(t, [p]).get(p)!.length === 1);
+	return fit.sort((a, b) => a.length - b.length)[0] ?? id;
+}
+
 export interface Change { add: string[]; remove: string[] }
 /** Take parts into a selection, or out of it. A name that stands for several parts gives way to the ones that stay. */
 export function change(t: Table | null | undefined, stored: readonly string[], parts: readonly string[], on: boolean): Change {
@@ -70,14 +80,16 @@ export function sameAs(data: unknown, pointer: string, kinds: readonly string[])
 	return out;
 }
 
-/** Names of numbered pieces (`#2`) in use whose shape has another number of pieces than before: they can mean another piece now. */
+/** the name of a shape without the number of the piece (`#2`) or of the height (`.z1`); null for a name without one */
+export const wholeOf = (id: string): string | null => { const b = id.replace(/#\d+$/, '').replace(/\.z\d+(?=\.|$)/, ''); return b === id ? null : b; };
+/** Numbered names in use whose shape has another number of pieces than before: they can mean another piece now. */
 export function movedPieces(before: ReadonlyMap<string, number>, now: ReadonlyMap<string, number>, used: Iterable<string>): string[] {
-	return [...new Set(used)].filter((x) => { const m = /^(.*)#\d+$/.exec(x), a = m && before.get(m[1]!); return !!m && a !== undefined && a !== null && a !== (now.get(m[1]!) ?? 0); });
+	return [...new Set(used)].filter((x) => { const w = wholeOf(x), a = w === null ? undefined : before.get(w); return a !== undefined && a !== (now.get(w!) ?? 0); });
 }
 /** number of pieces per name that was cut */
 export function pieceCounts(t: Table): Map<string, number> {
 	const out = new Map<string, number>();
-	for (const L of [t.domains, t.boundaries, t.edges ?? [], t.points ?? []]) for (const e of L) { const m = /^(.*)#\d+$/.exec(e.id); if (m) out.set(m[1]!, (out.get(m[1]!) ?? 0) + 1); }
+	for (const L of [t.domains, t.boundaries, t.edges ?? [], t.points ?? []]) for (const e of L) { const w = wholeOf(e.id); if (w !== null) out.set(w, (out.get(w) ?? 0) + 1); }
 	return out;
 }
 /** every name of a part that the model stores */

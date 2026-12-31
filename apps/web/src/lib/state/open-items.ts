@@ -6,7 +6,7 @@
 import { activeData, couplingHints, resolveDotted, runnable, type Registry, type Spec, type SpecIssue } from '@amp/spec';
 import type { Mesh } from '@amp/spec/types';
 import { arr, isObj, keysAt, ptrOf, str, type O, type TreeOp } from './edit-base.ts';
-import { meaning } from './pick.ts';
+import { meaning, wholeOf } from './pick.ts';
 
 export interface OpenItem {
 	/** the entry or field; with `key` '+' the list of what can be added there, 'prop:<name>' a value of a material */
@@ -78,10 +78,11 @@ export function leadOf(reason: string, data: unknown, study: string | null): { p
 const WORDS: Array<[RegExp, string]> = [
 	[/^missing required key '([^']+)'( \[.*\])?$/, '$1 is missing'],
 	[/^the list is empty.*$/, 'nothing selected yet'],
+	[/^a material needs ref or override$/, 'choose a library material or give values'],
 ];
 export const plainWhy = (m: string) => WORDS.reduce((t, [a, b]) => t.replace(a, b), m);
 /** an entry that is not filled in yet, as against one that is wrong */
-export const isUnfinished = (i: { message: string }) => /^missing required key|nothing selected yet|^the list is empty|is missing$|required/.test(i.message);
+export const isUnfinished = (i: { message: string }) => /^missing required key|nothing selected yet|^the list is empty|is missing$|required|^a material needs ref or override/.test(i.message);
 
 /** the messages at a field, joined by line ends, all say that it is not filled in yet */
 export const onlyOpen = (messages: string) => !!messages && messages.split('\n').every((message) => isUnfinished({ message }));
@@ -168,7 +169,7 @@ export function openItems(o: OpenInput): OpenItem[] {
 		const names1 = (list: unknown, at: string, kind: 'stop' | 'note') => {
 			const S = strs(list), m = meaning(T, S), gone = S.filter((x) => !m.get(x)!.length), moved = S.filter((x) => o.moved?.includes(x));
 			if (gone.length) put({ pointer: `${at}/select`, text: `${entryName(data, at)}: ${gone.slice(0, 3).join(', ')} names nothing in the picture`, kind });
-			else if (moved.length) put({ pointer: `${at}/select`, text: `${entryName(data, at)}: the pieces of ${moved.slice(0, 3).map((x) => x.replace(/^\w+:|#\d+$/g, '')).join(', ')} were counted anew; look if the right one is chosen`, kind: 'note' });
+			else if (moved.length) put({ pointer: `${at}/select`, text: `${entryName(data, at)}: the pieces of ${[...new Set(moved.map((x) => (wholeOf(x) ?? x).replace(/^\w+:/, '')))].slice(0, 3).join(', ')} were counted anew; look if the right one is chosen`, kind: 'note' });
 		};
 		for (const [i, m] of arr(data.materials).entries()) if (isObj(m)) names1(m.select, `/materials/${i}`, 'stop');
 		for (const [i, p] of arr(data.physics).entries()) if (isObj(p)) {

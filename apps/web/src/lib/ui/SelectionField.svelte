@@ -40,14 +40,14 @@
 <span class="sf" class:on>
 	<span class="tags" class:old={on && picking.at?.fresh}>
 		{#each shown as w (w)}
-			<span class="tag" role="group" aria-label={picking.name(w)} class:lost={near.get(w) !== null && drawn} class:over={picking.over === w} data-tip={say(w)} onpointerenter={() => (picking.tag = w)} onpointerleave={() => (picking.tag = null)}>{picking.name(w)}<button type="button" aria-label={`Remove ${picking.name(w)}`} onclick={() => { picking.tag = null; onset(list.filter((x) => x !== w)); }}>&times;</button></span>
+			<span class="tag" role="group" aria-label={picking.name(w)} class:lost={near.get(w) !== null && drawn} class:over={picking.over === w} data-tip={say(w)} onpointerenter={() => (picking.tag = w)} onpointerleave={() => (picking.tag = null)}><span class="nm">{picking.name(w)}</span><button type="button" aria-label={`Remove ${picking.name(w)}`} onclick={() => { picking.tag = null; onset(list.filter((x) => x !== w)); }}>&times;</button></span>
 		{/each}
 		{#if shown.length < list.length}<button type="button" class="n" onclick={() => (all = true)}>{list.length - shown.length} more</button>{/if}
 		<span class="box"><TextCommit mono value="" placeholder={list.length ? '' : on ? 'click in the picture' : 'nothing selected'} tip={`${tip}\nor type names, with spaces between them`} {invalid} oncommit={type} /></span>
 	</span>
-	<Tool icon="pick" name={on ? 'End picking' : 'Pick in the picture'} tip={on ? '' : 'a click takes or drops a part'} key={on ? 'Esc' : ''} no={drawn ? '' : parts.length ? 'the drawn geometry has no such part' : 'nothing is drawn yet'} {on} onclick={() => onpick(!on)} />
+	<Tool icon="pick" name={on ? 'End picking' : 'Pick in the picture'} tip={on ? '' : 'a click takes or drops a part'} key={on ? 'Esc' : ''} no={picking.sketch ? 'the picture shows only sketches, no body yet' : drawn ? '' : parts.length ? 'the drawn geometry has no such part' : 'nothing is drawn yet'} {on} onclick={() => onpick(!on)} />
 	<select class="more" value="" aria-label="Select several" data-tip="Take several at once" disabled={!every.length && !same.length && !list.length} onchange={more}>
-		<option value="">all...</option>
+		<option value="">more</option>
 		{#if every.length}<option value="all">All {what} ({every.length})</option>{/if}
 		{#if rest.length && rest.length < every.length}<option value="rest">Rest, in no other entry ({rest.length})</option>{/if}
 		{#each same as x, i (x.label)}<option value={i}>Same as {x.label} ({x.ids.length})</option>{/each}
@@ -65,6 +65,8 @@
 	.tags { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px; padding: 1px; border: 1px solid var(--border); background: var(--field, var(--bg)); }
 	.sf.on .tags { border-color: var(--accent); }
 	.tag { display: inline-flex; align-items: center; max-width: 100%; height: 18px; padding-left: 5px; font: 11px var(--mono); background: var(--surface-2, var(--hover)); overflow: hidden; white-space: nowrap; }
+	.nm { overflow: hidden; text-overflow: ellipsis; }
+	.tag button { flex: none; }
 	.tag.over { background: var(--sel); }
 	.tag.lost { color: var(--crit); }
 	.old .tag { opacity: 0.5; }
@@ -73,7 +75,7 @@
 	.n { height: 18px; padding: 0 5px; font-size: 11px; }
 	.box { flex: 1 1 60px; min-width: 40px; display: flex; }
 	.box :global(input) { border: 0; background: none; height: 18px; width: 100%; }
-	.more { flex: none; width: 50px; color: var(--ink-2); }
+	.more { flex: none; width: 54px; padding: 0 2px; color: var(--ink-2); }
 	.near { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 11px; }
 	.near button { padding: 0 5px; font: 11px var(--mono); }
 	@media (pointer: coarse) { .tag, .tag button, .n { height: 24px; } .tag button { min-width: 24px; } }

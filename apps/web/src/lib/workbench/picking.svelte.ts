@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The selection field that is filled in the picture (DevLog-089 s.9). Each click is one `select` operation of the model.
-// The first click at a place takes the part in front (or drops it when it is taken); another one there goes on to the
-// part behind it, and after the last one to nothing. With `byBody` a click on a body takes its outside faces that no
+// The first click at a place takes the part in front (or drops it when it is taken); another one there puts that back and
+// does the same with the part behind it, and after the last one with nothing. With `byBody` a click on a body takes its outside faces that no
 // other condition of the same physics has.
 import type { Level } from '../post/entities';
 import { kernelNames } from '../post/kernel-names';
 import type { PickSink, ViewState } from '../gfx/view-state.svelte';
 import { entityName } from '../post/entities';
-import { change, facesOfBody, heldByOthers, listAt, meaning, outsideFaces, siblings } from '../state/pick';
+import { change, facesOfBody, heldByOthers, lastingName, listAt, meaning, outsideFaces, siblings } from '../state/pick';
 import type { TreeOp } from '../state/edit-ops';
 import type { Session } from './session.svelte';
 
@@ -39,7 +39,7 @@ export class Picking implements PickSink {
 	/** the list as the clicks so far leave it, until the model has them */
 	private ahead = $state.raw<string[] | null>(null);
 	private under = 0;
-	private last: { ids: string; i: number; took: string[]; x: number; y: number } | null = null;
+	private last: { ids: string; i: number; before: string[]; after: string; x: number; y: number } | null = null;
 	private s: () => Session | null;
 	private op: (op: TreeOp, what: string) => Promise<boolean>;
 
@@ -48,6 +48,8 @@ export class Picking implements PickSink {
 	readonly on = $derived.by(() => this.at !== null);
 	readonly level = $derived.by((): Level => (this.byBody && this.kind === 'bnd' ? 'dom' : this.kind));
 	private readonly mesh = $derived.by(() => this.s()?.mesh ?? null);
+	/** only sketches of a 3D model are drawn: they are not its bodies yet */
+	readonly sketch = $derived.by(() => !!this.s()?.picture?.sketch);
 	readonly flat = $derived.by(() => this.mesh?.dim === 2);
 	readonly stored = $derived.by((): string[] => (this.at ? (this.ahead ?? listAt(this.s()?.model.data, this.at.pointer)) : []));
 	/** names the geometry has for edges and corners of the picture; most shapes have none */
@@ -104,22 +106,26 @@ export class Picking implements PickSink {
 		return k ? [k] : [];
 	}
 	private base(): string[] { const f = this.at?.fresh; if (f) this.at = { ...this.at!, fresh: false }; return f ? [] : this.stored; }
-	private apply(c: readonly string[], parts: string[], on: boolean): string[] { const x = change(this.mesh?.entities, c, parts, on); return [...c.filter((y) => !x.remove.includes(y)), ...x.add]; }
+	private apply(c: readonly string[], parts: string[], on: boolean): string[] { const x = change(this.mesh?.entities, c, parts, on); return [...c.filter((y) => !x.remove.includes(y)), ...x.add.map((y) => lastingName(this.mesh?.entities, y))]; }
 
 	tap = (ids: string[], e: { x: number; y: number; touch?: boolean }): void => {
 		if (!this.at) return;
 		this.note = '';
 		if (!ids.length) { this.last = null; return; }
-		const p = this.last, key = ids.join(), again = !!p && p.ids === key && Math.hypot(e.x - p.x, e.y - p.y) < (e.touch ? 14 : 4);
-		let c = this.base(), i = 0, took: string[] = [];
-		const has = (P: string[]) => { const m = new Set([...meaning(this.mesh?.entities, c).values()].flat()); return P.every((x) => m.has(x) || c.includes(x)); };
-		if (again) {
-			c = this.apply(c, p.took, false);
-			for (i = p.i + 1; i < ids.length; i++) { const P = this.parts(ids[i]!); if (P.length && !has(P)) { took = P; break; } }
-			if (i >= ids.length) i = -1;
-		} else { const P = this.parts(ids[0]!); if (P.length && has(P)) c = this.apply(c, P, false); else took = P; }
-		if (took.length) { c = this.apply(c, took, true); this.note = ''; }
-		this.last = { ids: key, i, took, x: e.x, y: e.y };
+		const p = this.last, key = ids.join(), held = this.stored.join();
+		// again at the same place, and nothing else changed since: the click before is taken back, the next part behind is meant
+		const again = !!p && p.ids === key && p.after === held && Math.hypot(e.x - p.x, e.y - p.y) < (e.touch ? 14 : 4);
+		const before = again ? p.before : this.base();
+		let c = before, i = again ? p.i + 1 : 0;
+		for (; i < ids.length; i++) {
+			const P = this.parts(ids[i]!);
+			if (!P.length) { if (i === 0 && !again) break; continue; }
+			const m = new Set([...meaning(this.mesh?.entities, before).values()].flat());
+			c = this.apply(before, P, !P.every((x) => m.has(x) || before.includes(x)));
+			this.note = '';
+			break;
+		}
+		this.last = { ids: key, i: i >= ids.length ? -1 : i, before, after: c.join(), x: e.x, y: e.y };
 		this.set(c);
 	};
 	take = (ids: string[]): void => { this.last = null; this.note = ''; const P = [...new Set(ids.flatMap((x) => this.parts(x)))]; if (P.length) { this.note = ''; this.set(this.apply(this.base(), P, true)); } else this.note ||= `no ${this.word(1)} lies whole in the box`; };
@@ -140,8 +146,9 @@ export class Picking implements PickSink {
 		const m = this.mesh, E = this.view?.ents, l = LEVELS.find((x) => kinds.includes(x));
 		if (!m || !E) return [];
 		const all = l === 'dom' ? m.entities.domains.map((d) => d.id) : l === 'bnd' ? outsideFaces(this.s()?.model.data, m.entities, E.bodiesOf, pointer) : [];
-		if (!rest) return all;
+		const names = (l: string[]) => l.map((x) => lastingName(m.entities, x));
+		if (!rest) return names(all);
 		const held = heldByOthers(this.s()?.model.data, m.entities, pointer);
-		return all.filter((x) => !held.has(x));
+		return names(all.filter((x) => !held.has(x)));
 	}
 }
