@@ -35,3 +35,8 @@ Ranges of `missing` and `report_only`, at mesh `coarse`, sensor face held at 92 
 Energy balance (heat into the sensor = heat to the bath, and as the sum of the separately integrated paths), three meshes, stand-in layers 5, 10 and 20 um, sensor mean at 92 mK, two different starting temperatures of the iteration, extreme slider values, hand estimate (`estimate.py`), stand-in layers against the exact formula (`check-layers.ts`, done before the first solve of the chip).
 
 Trial solves before the hashes were taken used other sizes and temperatures (sensor 70 mK, bath 35 mK, silicon 300 um, attachment pads 0.3 mm).
+
+## Amendments, 2026-12-30 20:43 -0800, key still closed
+1. All four main runs with the uniform flux stopped without a result: the iteration starts at the bath temperature (20 mK) and its first steps went below 0 K. Only the starting value of the iteration changed (60 mK, through a condition with zero conductance). Inputs, geometry, meshes, targets and limits are as before. At this time the runner had already seen the solves with the sensor face held at 92 mK (mesh, thickness and range runs), so the amended code was not written without knowledge of own results; no published value was seen.
+2. The fine mesh of the full plate with the printed joint went over the memory limit of 2 GB; it is replaced by a mesh of 0.2 mm with three cells over each silicon layer (step fine2).
+3. 2026-12-30 21:00 -0800: the replacement mesh of amendment 2 (0.2 mm), and a repeat of the fine mesh with a smaller heap, also went over 2 GB. Step fine2 now uses 0.22 mm (0.044 mm at the sensor), three cells over each silicon layer. Mesh check only; the main runs were finished before.

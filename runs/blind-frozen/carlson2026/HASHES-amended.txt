@@ -1,0 +1,13 @@
+# taken 2026-12-30 20:43:14 -0800, before the amended main runs
+b75b5431ed039013e1cebb2cde09b8bf5fc38856de2da2cc5410d18ceab3b258  sims/tes-chip-steady.yaml
+63872a5a5c10aa0324888dd0a8eed67e1a78205873098661028367cc39833ae5  runs/blind-frozen/carlson2026/SETUP.md
+030f3f599f68c8a2a884651967356c15a390cad2c5dee6fba346ab9dd6d950ad  runs/blind-frozen/carlson2026/lib.ts
+92817c084f02504798a022a39ba8c7852143c5025affc48e1ffd72698fff85a4  runs/blind-frozen/carlson2026/run.ts
+
+# taken 2026-12-30 20:46:22 -0800: amendment 2 had named the wrong case (ideal instead of printed joint); corrected before step fine2 ran, main step unchanged
+bfcd29041ca7db6a9d76fcbee44c66ed44e1df597b4139c33a44e19059284c76  runs/blind-frozen/carlson2026/SETUP.md
+500980cab1a17aa6919c38e2ac13ddf9a2c313cc07e19d55011e4cfcf4598509  runs/blind-frozen/carlson2026/run.ts
+
+# taken 2026-12-30 21:00:34 -0800, amendment 3 (mesh check of one case)
+ea76ae06e4575f04ea0b93c9d6fe3c013c8c3fb1ec7c56ebd6440b939e938b32  runs/blind-frozen/carlson2026/SETUP.md
+1eb3fe851c54a6e705c87ac551ff39ce3d7f720b4b81b8595629394aaf56d20a  runs/blind-frozen/carlson2026/run.ts
