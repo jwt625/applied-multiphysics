@@ -47,7 +47,7 @@
 <span class="sf" class:on>
 	<span class="tags" class:old={on && picking.at?.fresh}>
 		{#each shown as w (w)}
-			<span class="part" role="group" aria-label={picking.name(w)} class:lost={near.get(w) !== null && drawn} class:over={picking.over === w} data-tip={say(w)} onpointerenter={() => (picking.sel = w)} onpointerleave={() => (picking.sel = null)}><span class="nm">{picking.name(w)}</span><button type="button" aria-label={`Remove ${picking.name(w)}`} onclick={() => { picking.sel = null; onset(list.filter((x) => x !== w)); }}>&times;</button></span>
+			<span class="part" role="group" aria-label={picking.name(w)} class:lost={near.get(w) !== null && drawn} class:over={picking.over === w} data-tip={say(w)} onpointerenter={() => (picking.tag = w)} onpointerleave={() => (picking.tag = null)}><span class="nm">{picking.name(w)}</span><button type="button" aria-label={`Remove ${picking.name(w)}`} onclick={() => { picking.tag = null; onset(list.filter((x) => x !== w)); }}>&times;</button></span>
 		{/each}
 		{#if shown.length < list.length}<button type="button" class="n" onclick={() => (all = true)}>{list.length - shown.length} more</button>{/if}
 		<span class="box"><TextCommit mono value="" placeholder={list.length ? '' : on ? 'click in the picture' : 'nothing selected'} tip={`${tip}\nor type names, with spaces between them`} {invalid} oncommit={type} /></span>
