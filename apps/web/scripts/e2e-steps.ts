@@ -55,6 +55,12 @@ export async function checkSteps(k: StepKit): Promise<void> {
 		// another plot has its own mode
 		await press(p, 'Next mode'); await still(p); await p.locator('.gfx select[aria-label="Plot"]').selectOption('tone_1'); await still(p);
 		const other = await look(p); need(other.at === '0' && !other.moved, `another plot opens at mode ${Number(other.at) + 1}`);
+		// a click on the picture reads the plotted formula there (the clicks select bodies until that is switched off)
+		const bodies = p.locator('.gfx button[aria-label^="Select"]').first(), pane = (await p.locator('.gfx .stage canvas').first().boundingBox())!;
+		await bodies.click(); await bodies.click();
+		await p.mouse.click(pane.x + 0.5 * pane.width, pane.y + 0.5 * pane.height); await p.waitForTimeout(500);
+		const row = await p.evaluate(() => (window as unknown as { __ampWorkbench: { probes: Array<{ field: string; value: number | null }> } }).__ampWorkbench.probes.at(-1));
+		need(!!row && /^sqrt/.test(row.field) && row.value !== null && row.value >= 0 && row.value <= 1.001, `a click on the plotted formula reads ${row ? `${row.field} = ${row.value}` : 'nothing'}`);
 		// the settings: a mode with its frequency, and opening them changes nothing
 		need(/^1: \d/.test((await p.locator('.settings [data-key="steps"] select').evaluate((e) => (e as HTMLSelectElement).selectedOptions[0]?.textContent)) ?? ''), 'the settings do not list the mode with its value');
 		// the locked field leads to its setting, also when the panel is hidden
@@ -71,5 +77,11 @@ export async function checkSteps(k: StepKit): Promise<void> {
 		await press(p, 'Next mode'); await still(p); need((await look(p)).at === '7', 'the arrow does not show the next mode');
 		await p.getByRole('button', { name: /^Field: / }).click(); await p.waitForTimeout(250);
 		const led = await look(p); need(led.settings && led.focus === 'expr' && led.led === 'expr', `Field leads to ${led.focus}, marked ${led.led || 'nothing'}, panel ${led.settings}`);
+		// a line plot with its list: nothing of it is wider than the screen
+		await open(p, 'slow-strip-guided-waves'); await compute(p);
+		await p.evaluate(() => (window as unknown as { __ampWorkbench: { showPlot(id: string): void } }).__ampWorkbench.showPlot('profile'));
+		const list = p.locator('.g1h select[data-list=step]'); await list.selectOption('3', { timeout: 10000 }); await p.waitForTimeout(600);
+		const box = await list.boundingBox(), out = await p.locator('.g1').evaluate((e) => [...e.querySelectorAll('*')].reduce((m, x) => Math.max(m, x.getBoundingClientRect().right), 0));
+		need(!!box && box.width >= 100 && out <= 391, `line plot: list of ${box?.width} px, content up to ${out} px`);
 	});
 }

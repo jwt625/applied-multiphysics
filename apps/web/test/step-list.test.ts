@@ -49,6 +49,11 @@ test('a line plot at another step: only what is drawn at one step follows, and t
 	assert.equal(JSON.stringify(d), was);
 });
 
+test('one quantity drawn at three modes: at a chosen mode it is one curve, not three with the names of other modes', () => {
+	const c = (id: string, steps: number, expr = 'solid.normU') => ({ id, type: 'linegraph', label: `mode ${steps + 1}`, steps, x: 'y', expr }), g = { id: 'g', type: 'plot1d', items: [c('a', 0), c('b', 1), c('c', 2), c('d', 0, 'es.V')] } as never as Parameters<typeof plotAt>[0];
+	assert.deepEqual(plotAt(g, 3).items.map((i) => [i.id, i.label, i.steps]), [['a', undefined, 3], ['d', 'mode 1', 3]]);
+});
+
 test('the shown step goes where the plot names its own', () => {
 	const at = (o: object[], steps?: unknown) => ({ results: { plots: [{ id: 'p', type: 'plot2d', ...(steps !== undefined ? { steps } : {}), items: o }] } });
 	assert.deepEqual(saveStep(at([{ id: 's', type: 'surface' }], 6), 'p', 2, undefined, 's'), [{ op: 'replace', path: '/results/plots/0/steps', value: 2 }]);
