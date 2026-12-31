@@ -7,6 +7,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - Heat: the heat capacity may depend on the temperature, from the materials library or as a formula, as the conductivity already could. The stored heat is counted exactly also when the heat capacity changes a hundredfold within one time step, as it does close to absolute zero.
 - A time study of heat can start from the solution of a steady study of the same model ("startFrom" in its settings) instead of a stated temperature. The steady study is solved first by itself.
+- Fixed: "Save in plot" wrote one mode into all curves of a plot that draws several modes, frequencies or times, and kept their old names. Such a plot now keeps its curves, and the button leads to the setting of each curve.
+- "Save in plot" no longer leaves a false name: in a name with a frequency, time or parameter value the new value takes the place of the old one; a name that tells another mode is replaced. The button then says "Save and rename". One Undo takes back both.
 
 ## 0.3.1 - 2026-12-30
 
