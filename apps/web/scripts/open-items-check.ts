@@ -15,11 +15,12 @@ const browser = await chromium.launch({ executablePath: process.env.AMP_CHROMIUM
 
 /** what is taken out of a finished model, the line that then stands in the list, and where the focus or the mark must be */
 const CASES: Array<{ name: string; sim: string; patch: unknown[]; line: RegExp; at: string; picks?: boolean }> = [
-	{ name: 'a value of a condition', sim: 'hot-arm-actuator', patch: [{ op: 'remove', path: '/physics/0/bcs/0/settings/V' }], line: /pad_v of ec: V is missing/, at: '[data-pointer="/physics/0/bcs/0/settings/V"]' },
-	{ name: 'an empty selection', sim: 'hot-arm-actuator', patch: [{ op: 'replace', path: '/physics/1/bcs/0/select', value: [] }], line: /sink of ht: nothing selected yet/, at: '[data-pointer="/physics/1/bcs/0/select"]', picks: true },
+	{ name: 'a value of a condition', sim: 'hot-arm-actuator', patch: [{ op: 'remove', path: '/physics/0/bcs/0/settings/V' }], line: /pad_v of ec: V missing/, at: '[data-pointer="/physics/0/bcs/0/settings/V"]' },
+	{ name: 'an empty selection', sim: 'hot-arm-actuator', patch: [{ op: 'replace', path: '/physics/1/bcs/0/select', value: [] }], line: /sink of ht: no face or point selected yet/, at: '[data-pointer="/physics/1/bcs/0/select"]', picks: true },
 	{ name: 'a material value the physics needs', sim: 'hot-arm-actuator', patch: [{ op: 'remove', path: '/materials/0/override/k' }], line: /si has no k/, at: '[data-prop="k"]' },
 	{ name: 'a body without a material', sim: 'hot-arm-actuator', patch: [{ op: 'remove', path: '/materials/0/select/5' }], line: /no material for anc_b/, at: '[data-pointer="/materials/0/select"]' },
-	{ name: 'no mesh size', sim: 'kirsch-plate', patch: [{ op: 'remove', path: '/mesh/size/hmax' }], line: /mesh size: hmax is missing/, at: '[data-pointer="/mesh/size/hmax"]' },
+	{ name: 'no mesh size', sim: 'kirsch-plate', patch: [{ op: 'remove', path: '/mesh/size/hmax' }], line: /mesh size: hmax missing/, at: '[data-pointer="/mesh/size/hmax"]' },
+	{ name: 'one of two values', sim: 'si-grating-coupler-2d', patch: [{ op: 'replace', path: '/studies/0/settings', value: {} }], line: /s: give exactly one of values/, at: '[data-pointer="/studies/0/settings/values"]' },
 	{ name: 'nothing holds the solid', sim: 'hot-arm-actuator', patch: [{ op: 'remove', path: '/physics/2/bcs/0' }], line: /nothing holds the solid/, at: '.adds' },
 ];
 let bad = 0;

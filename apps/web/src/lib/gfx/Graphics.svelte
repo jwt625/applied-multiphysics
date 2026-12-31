@@ -361,6 +361,7 @@
 	const contours = $derived(gv ? !!gv.contour : contoursUser);
 	const wire = $derived(mode === 'mesh' || wireUser || !!gv?.wire);
 	const mesh = $derived(s.mesh);
+	const noShape = $derived(!(s.model.data as { geometry?: { features?: unknown[] } } | null)?.geometry?.features?.length);
 	const m2 = $derived(s.m2);
 	// results of an axisymmetric mode solver drawn in 3D: E_rphiz revolved with its azimuthal order m (display only)
 	// stable across remeshes during a drag (the canvas must not switch between 2D and 3D: a new WebGL context each time)
@@ -2212,7 +2213,7 @@
 		<Canvas3D toolbar={lay?.stacked ? 0 : head} {padTop} surface={surface3 ?? shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
 			showSurface={surfOn} {deform} clip={clip3} cuts={gCuts.length ? [...gCuts, ...cuts] : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
 	{:else}
-		<div class="empty dim">{s.status === 'meshing' ? 'Meshing...' : s.status === 'error' ? 'No picture: see Messages' : ''}</div>
+		<div class="empty dim">{(mode === 'results' ? !sol || invalid.length : noShape) ? '' : s.status === 'meshing' ? 'Meshing...' : s.status === 'error' ? 'No picture: see Messages' : ''}</div>
 	{/if}
 	</div>
 	{#if longRun}<div class="prog" data-tip={[s.progress?.stage ?? 'Computing', s.progress?.msg].filter(Boolean).join(': ')}><span style="width: {Math.round(100 * (s.progress?.frac ?? 0))}%" class:ind={!s.progress?.frac}></span></div>{/if}
@@ -2240,7 +2241,7 @@
 		{#if stepMoved && onstep}<div class="moved" style:top="{topH + 9 + (animOn && animKind ? animH + 3 : 0)}px"><StepSaved {word} now={stepNow} named={stepsNamed} onback={() => onstep(null, true)} onsave={saveShownStep} /></div>{/if}
 		<GfxNotes one={gAsk.of && stepPick === null && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={`Choose another ${word.toLowerCase()} in the list of the toolbar`} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale && !rev ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} lacking={openModesOf(sol)} />
 	{/if}
-	<GfxStatus {s} {onmissing} {onshape} blank={!(s.model.data as { geometry?: { features?: unknown[] } } | null)?.geometry?.features?.length} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8 + (animOn ? 28 : 0)} />
+	<GfxStatus {s} {onmissing} {onshape} blank={noShape} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8 + (animOn ? 28 : 0)} />
 
 	{#if cb}
 		<Colorbar colormap={cb.cm} reverse={cmRev} min={cb.min} max={cb.max} scale={cb.scale} label={cb.label} unit={cb.unit} note={cb.note} rule={mode === 'results' ? (manualRange ? 'manual' : rule) : 'full'} scoped={mode === 'results' && !!rangeBox} levels={'levels' in cb ? ((cb.levels as number[] | undefined) ?? []) : []} />

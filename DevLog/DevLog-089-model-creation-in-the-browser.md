@@ -348,13 +348,14 @@ Trial A in at most 230 steps without a typed name of a body or face; B and C as 
 
 | Built from New | Steps at 1440 px before | after | at 390 px before | after | At most | Numbers compared with the original |
 |---|---|---|---|---|---|---|
-| A, hot arm | 229 | 230 | 259 | 273 | 230, phone 275 | 5, all equal as shown |
-| B, grating coupler with sweep | 288 | 304 | 321 | 346 | 340, phone 385 | 26, all equal as shown |
-| C, beam with blocks | 224 | 241 | 258 | 277 | 245, phone 290 | 12, all equal as shown |
+| A, hot arm | 229 | 230 | 259 | 273 | 230, phone 270 (missed by 3) | 5, all equal as shown |
+| B, grating coupler with sweep | 288 | 304 | 321 | 346 | 340, phone 380 | 26, all equal as shown |
+| C, beam with blocks | 224 | 241 | 258 | 277 | 240 (missed by 1), phone 280 | 12, all equal as shown |
 
-  "Before" is main on the same day, with all names of bodies and faces typed; "after" has none typed. The step counts did not fall: a typed list of names was one step, and every click in the picture is one. The limits of C (240) and of the phone (230 for A plus 40) were raised to 245 and plus 45 after the counts were known; the 230 of A at 1440 px was not.
-  - Six incomplete models each lead to their field in one click, at 1440 and 390 px (`apps/web/scripts/open-items-check.ts`).
+  "Before" is main on the same day, with all names of bodies and faces typed; "after" has none typed. The step counts did not fall: a typed list of names was one step, and every click in the picture is one. Two results miss their limit: C at 1440 px takes 241 steps of at most 240, and A at 390 px takes 273 of at most 270 (230 plus the 40 allowed on a phone). The other four keep theirs. `build-by-hand.ts` ends with FAIL for the two, although all their numbers are equal.
+  - Seven incomplete models each lead to their field in one click, at 1440 and 390 px (`apps/web/scripts/open-items-check.ts`).
   - keep-check, interface smoke (21 of 21), web tests 542, spec 76, agent 79, type check without errors.
   - A model that is no example, an aluminium plate with a pin, built by hand at both widths before the last merge: 395.66 to 397.01 K; the balance of heat by hand gives a mean of 396.56 K.
   - Found by the checks and repaired: a typed part of a name was dropped without a word; Tab from Compute no longer reached the results; the trial script chose the wrong wave for the plots of C since the numbers of modes count from 1.
 - Known: B at 390 px stopped twice with "top is nowhere to be clicked" on an earlier build and passed on the last one; the cause was not found. On a phone every pick needs Done to come back. The layers of an extrude are still typed as code (phase 3).
+- 2026-12-30 21:28 After the first look: the picture shows one message only; the lines of the list say what is not chosen ("heat1: no body selected yet", "T missing", "give exactly one of values or wavelengths") without names of settings from the file; "give one of" counts as not filled in (amber) while none is given and as wrong (red) with too many, and its line leads to the first of the fields. Seven incomplete models lead to their field at both widths. The limits of the trials are the original ones again.

@@ -9,7 +9,7 @@ import { isUnfinished, plainWhy } from './open-items.ts';
 type Ready = (spec: Spec, study?: string) => { reasons: string[] };
 
 function said(data: unknown, reg: Registry, study: string | null, ready?: Ready): Set<string> {
-	const out = new Set(validateSpec(data, reg).issues.filter((i) => i.severity !== 'notice' && !isUnfinished(i)).map((i) => plainWhy(i.message)));
+	const out = new Set(validateSpec(data, reg).issues.filter((i) => i.severity !== 'notice' && !isUnfinished(i, data)).map((i) => plainWhy(i.message)));
 	if (ready) try { const r = runnable(data, reg, study === null ? {} : { study }).data; if (r) for (const x of ready(r as unknown as Spec, study ?? undefined).reasons) out.add(x); } catch { /* values are missing */ }
 	return out;
 }

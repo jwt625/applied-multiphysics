@@ -48,7 +48,7 @@ export function buildTree(data: unknown, issues: readonly SpecIssue[], steps?: (
 	if (!isObj(data)) return [];
 	const here = (p: string) => issues.filter((i) => i.severity !== 'notice' && (i.pointer === p || i.pointer.startsWith(p + '/'))), count = (p: string) => here(p).length;
 	const node = (kind: TreeNode['kind'], pointer: string, label: string, sub = '', children: TreeNode[] = [], childKeys?: string[]): TreeNode => ({
-		key: pointer || '/', kind, pointer, label, ...(sub ? { sub } : {}), children, issues: count(pointer), ...(count(pointer) && here(pointer).every(isUnfinished) ? { unfinished: true } : {}), ...(childKeys ? { childKeys } : {})
+		key: pointer || '/', kind, pointer, label, ...(sub ? { sub } : {}), children, issues: count(pointer), ...(count(pointer) && here(pointer).every((i) => isUnfinished(i, data)) ? { unfinished: true } : {}), ...(childKeys ? { childKeys } : {})
 	});
 	const list = (kind: TreeNode['kind'], ptr: string, items: O[], child: (o: O, i: number) => TreeNode[] = () => [], childKeys?: string[]) =>
 		items.map((o, i) => node(kind, `${ptr}/${i}`, s(o.id) || `#${i}`, s(o.type), child(o, i), childKeys));

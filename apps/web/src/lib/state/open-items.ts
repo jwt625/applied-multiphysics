@@ -5,7 +5,7 @@
 // that fit nothing drawn, and a steady solid or heat problem that nothing holds.
 import { activeData, couplingHints, resolveDotted, runnable, type Registry, type Spec, type SpecIssue } from '@amp/spec';
 import type { Mesh } from '@amp/spec/types';
-import { arr, isObj, keysAt, ptrOf, str, type O, type TreeOp } from './edit-base.ts';
+import { arr, getKeys, isObj, keysAt, ptrOf, str, type O, type TreeOp } from './edit-base.ts';
 import { meaning, wholeOf } from './pick.ts';
 
 export interface OpenItem {
@@ -76,19 +76,27 @@ export function leadOf(reason: string, data: unknown, study: string | null): { p
 		if (keys) { const rest = path.split('.').slice(seg.length); return { pointer: rest.length ? `${ptrOf(keys)}/${rest.join('/')}` : ptrOf(keys) }; }
 	}
 	if (own && /^no |nothing fixes/.test(said)) return { pointer: own, key: '+' };
-	const quoted = [...said.matchAll(/'([\w-]+)'/g)].map((m) => placeOf(data, m[1]!)).find((p) => p !== null);
+	const quoted = [...said.matchAll(/'([\w-]+)'|\bstudy ([\w-]+) needs/g)].map((m) => placeOf(data, (m[1] ?? m[2])!)).find((p) => p !== null);
 	const setting = /settings\.(\w+)/.exec(said)?.[1], at = quoted ?? own ?? home;
 	return setting && at !== '/studies' ? { pointer: `${at}/settings/${setting}` } : { pointer: at, ...(at === '/studies' ? { key: '+' } : {}) };
 }
 
 const WORDS: Array<[RegExp, string]> = [
-	[/^missing required key '([^']+)'( \[.*\])?$/, '$1 is missing'],
-	[/^the list is empty.*$/, 'nothing selected yet'],
+	[/^missing required key '([^']+)'( \[.*\])?$/, '$1 missing'],
+	[/^(nothing selected yet|the list is empty)( \[.*\])?$/, 'nothing selected yet'],
+	[/ \[physics '[^']+'\]$/, ''],
+	[/^[\w-]+(?: study)?: (?=give )/, ''],
 	[/^a material needs ref or override$/, 'choose a library material or give values'],
 ];
 export const plainWhy = (m: string) => WORDS.reduce((t, [a, b]) => t.replace(a, b), m);
-/** an entry that is not filled in yet, as against one that is wrong */
-export const isUnfinished = (i: { message: string }) => /^missing required key|nothing selected yet|^the list is empty|is missing$|required|^a material needs ref or override/.test(i.message);
+/** "give one of ux, uy": not filled in while the entry has none of the settings that are named, wrong with too many */
+function toGive(i: { message: string; pointer?: string }, data: unknown): boolean {
+	if (!/^(?:[\w -]+: )?(?:give |an element is exactly one of)/.test(i.message) || / not both/.test(i.message) || i.pointer === undefined || data === undefined) return false;
+	const k = keysAt(data, i.pointer), at = k ? getKeys(data, k) : undefined;
+	return !isObj(at) || !Object.keys(at).some((x) => new RegExp(`\\b${x}\\b`).test(i.message));
+}
+/** an entry that is not filled in yet, as against one that is wrong; `data`: the model it is said of */
+export const isUnfinished = (i: { message: string; pointer?: string }, data?: unknown) => toGive(i, data) || /^no value yet|^missing required key|nothing selected yet|^the list is empty|is missing$|required|^a material needs ref or override/.test(i.message);
 
 /** the messages at a field, joined by line ends, all say that it is not filled in yet */
 export const onlyOpen = (messages: string) => !!messages && messages.split('\n').every((message) => isUnfinished({ message }));
@@ -104,6 +112,16 @@ export function entryName(data: unknown, pointer: string): string {
 	if (k[0] === 'mesh') return `refinement ${Number(k[2]) + 1}`;
 	if (k[2] === 'bcs') return `${id} of ${str((get(2) as O).id)}`;
 	return id || String(k[0] ?? 'model');
+}
+/** "no face or edge selected yet": what the list at `pointer` can hold */
+function noneYet(data: O, reg: Registry, pointer: string): string {
+	const k = keysAt(data, pointer.replace(/\/select$/, '')), flat = isObj(data.geometry) && data.geometry.dim === 2, at = k ? getKeys(data, k) : undefined;
+	if (/\/physics$/.test(pointer)) return 'no physics chosen yet';
+	if (!/\/select$/.test(pointer) || !k || !isObj(at)) return `no ${pointer.split('/').at(-1)} yet`;
+	const phys = k[0] === 'physics' ? arr(data.physics)[Number(k[1])] : null, type = isObj(phys) ? str(phys.type) : '';
+	const kinds = k[0] === 'physics' ? (k[2] === 'bcs' ? reg.getBc(type, str(at.type))?.select : (reg.get('physics', type)?.select ?? ['dom'])) : k[0] === 'mesh' ? ['dom', 'bnd'] : ['dom'];
+	const words = [...new Set((kinds ?? ['dom']).map((x) => ({ dom: 'body', bnd: flat ? 'edge' : 'face', edg: 'edge', pnt: 'point' })[x as 'dom']))];
+	return `no ${words.length > 1 ? `${words.slice(0, -1).join(', ')} or ${words.at(-1)}` : (words[0] ?? 'part')} selected yet`;
 }
 const fieldOf = (pointer: string) => pointer.slice(entryPtr(pointer).length).split('/').filter((x) => x && !['settings', 'override', 'select'].includes(x)).join('.');
 
@@ -122,9 +140,11 @@ export function openItems(o: OpenInput): OpenItem[] {
 	const covered = new Set<string>();
 	for (const i of o.issues) {
 		if (i.severity === 'notice') continue;
-		const at = entryPtr(i.pointer), f = fieldOf(i.pointer), why = plainWhy(i.message);
+		const at = entryPtr(i.pointer), said = plainWhy(i.message), none = said === 'nothing selected yet', f = none ? '' : fieldOf(i.pointer), why = none ? noneYet(data, reg, i.pointer) : said;
 		covered.add(at);
-		put({ pointer: i.pointer, text: `${entryName(data, i.pointer)}: ${f && !why.startsWith(f.split('.').at(-1)!) ? `${f} ` : ''}${why}`, kind: free.has(at) ? 'note' : 'stop' });
+		// "give exactly one of values or wavelengths" is said of the whole group: lead to the first one it names
+		const first = i.pointer.endsWith('/settings') ? /^give (?:exactly |at least )?(?:one of )?(\w+)/.exec(said)?.[1] : undefined;
+		put({ pointer: first ? `${i.pointer}/${first}` : i.pointer, text: `${entryName(data, i.pointer)}: ${f && !why.startsWith(f.split('.').at(-1)!) ? `${f} ` : ''}${why}`, kind: free.has(at) ? 'note' : 'stop' });
 	}
 	for (const l of o.left ?? []) { const p = placeOf(data, l.id); if (p && !covered.has(p)) put({ pointer: p, text: `${l.id}: ${l.why}`, kind: 'stop' }); }
 
@@ -204,4 +224,9 @@ export function openItems(o: OpenInput): OpenItem[] {
 /** couplings that only bring a source or a strain: they hold nothing */
 const ONE_WAY = new Set(['joule-heating', 'thermal-expansion', 'moisture-swelling', 'thermo-optic', 'electro-optic']);
 
-const plainReason = (r: string) => r.replace(/^([\w-]+): materials\.([\w-]+) has no (\w+).*$/, '$2 has no $3, which $1 needs').replace(/materials\.([\w-]+) has no (\w+) \(no override and no materials\/ ref\)/, '$1 has no $2').replace(/ in the spec\b/, '');
+const plainReason = (r: string) => r
+	.replace(/^physics\.([\w-]+)\.settings\.(\w+) is required by the time study(?: '[^']*')? \((.*)\)$/, '$1: $2 missing for the time study ($3)')
+	.replace(/^([\w-]+): physics\.\1\.settings\.(\w+) is required by the time study(?: '[^']*')? \((.*)\)$/, '$1: $2 missing for the time study ($3)')
+	.replace(/ needs settings\.nModes >= 1$/, ' needs the number of modes (nModes)')
+	.replace(/(?<=\bsettings\.)(\w+) is missing/, '$1 missing').replace(/ \(settings\.\w+\)/, '').replace(/\bsettings\.(?=\w)/g, '')
+	.replace(/^([\w-]+): materials\.([\w-]+) has no (\w+).*$/, '$2 has no $3, which $1 needs').replace(/materials\.([\w-]+) has no (\w+) \(no override and no materials\/ ref\)/, '$1 has no $2').replace(/ in the spec\b/, '');
