@@ -43,7 +43,9 @@ export type TreeOp =
 	/** one place up (-1) or down (1) in its list */
 	| { op: 'move'; pointer: string; by: -1 | 1 }
 	/** switch a shape, a condition or a results node off or on (`enabled: false`) */
-	| { op: 'toggle'; pointer: string };
+	| { op: 'toggle'; pointer: string }
+	/** names of a selection: `pointer` is the list, or the entry that has one `select`; `set` replaces, else `remove` then `add` */
+	| { op: 'select'; pointer: string; set?: readonly string[]; add?: readonly string[]; remove?: readonly string[] };
 
 /** Validation issues of a spec (for the rename guard); only `message` and `pointer` are read. */
 export type Validator = (data: unknown) => ReadonlyArray<{ pointer: string; message: string }>;

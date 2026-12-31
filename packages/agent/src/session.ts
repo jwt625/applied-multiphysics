@@ -255,6 +255,7 @@ export class AgentSession {
           if (!x.pointer) return fail('missing_argument', { need: 'pointer' }, 'input-validation');
           if (x.op === 'rename') { if (!x.id) return fail('missing_argument', { need: 'id' }, 'input-validation'); op = { op: 'rename', pointer: x.pointer, id: x.id }; }
           else if (x.op === 'up' || x.op === 'down') op = { op: 'move', pointer: x.pointer, by: x.op === 'up' ? -1 : 1 };
+          else if (x.op === 'select') { if (!x.ids) return fail('missing_argument', { need: 'ids' }, 'input-validation'); op = { op: 'select', pointer: x.pointer, [x.how ?? 'set']: x.ids }; }
           else if (x.op === 'toggle') op = { op: 'toggle', pointer: x.pointer };
           else op = x.op === 'delete' ? { op: 'delete', pointer: x.pointer } : { op: 'duplicate', pointer: x.pointer, ...(x.id ? { id: x.id } : {}) };
         }

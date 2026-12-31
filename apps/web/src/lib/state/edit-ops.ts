@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Model tree operations: add, delete, duplicate, rename, move, switch off and on. Here those on geometry features,
-// materials, physics nodes and conditions; parameters, couplings, mesh and studies: block-ops.ts. Each builder is pure and returns one JSON Patch (one op-log operation, so undo / redo
+// materials, physics nodes and conditions; parameters, couplings, mesh and studies: block-ops.ts; names of a selection: select-ops.ts. Each builder is pure and returns one JSON Patch (one op-log operation, so undo / redo
 // and the YAML tab stay consistent) or a refusal with the reason. `applyTreeOp` applies one through a host (the
 // workbench model, or the agent's op log wrapper).
 //
@@ -23,6 +23,7 @@ import type { JsonPatchOp } from '@amp/spec/types';
 import { diffPatch } from './diff.ts';
 import { allIds, arr, clone, editTarget, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, referencesTo, renameProblem, rewriteDotted, selPieces, str, TEXT_KEYS, exprRe,
 	type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
+import { selectPatch } from './select-ops.ts';
 import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
 export { ADD_PARENTS, allIds, editTarget, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
 
@@ -267,6 +268,7 @@ export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | nul
 		case 'duplicate': return duplicateNodePatch(data, op.pointer, op.id);
 		case 'rename': return renameNodePatch(data, op.pointer, op.id, o);
 		case 'move': return isObj(data) ? moveNode(data, op.pointer, op.by) : { ok: false, reason: 'no model data' };
+		case 'select': return selectPatch(data, op);
 		case 'toggle': return isObj(data) ? toggleNode(data, op.pointer) : { ok: false, reason: 'no model data' };
 	}
 }
@@ -280,7 +282,7 @@ export interface EditHost {
 }
 
 export const describeOp = (op: TreeOp, r: { id: string }): string =>
-	op.op === 'add' ? `add ${op.type} ${r.id}` : op.op === 'delete' ? `delete ${r.id}` : op.op === 'duplicate' ? `duplicate as ${r.id}` : op.op === 'rename' ? `rename to ${r.id}` : op.op === 'move' ? `move ${r.id} ${op.by < 0 ? 'up' : 'down'}` : `switch ${r.id} off or on`;
+	op.op === 'select' ? `select for ${r.id}` : op.op === 'add' ? `add ${op.type} ${r.id}` : op.op === 'delete' ? `delete ${r.id}` : op.op === 'duplicate' ? `duplicate as ${r.id}` : op.op === 'rename' ? `rename to ${r.id}` : op.op === 'move' ? `move ${r.id} ${op.by < 0 ? 'up' : 'down'}` : `switch ${r.id} off or on`;
 
 /** Build and apply one tree op; refusals (and a failed apply) come back with the reason, nothing is applied. */
 export async function applyTreeOp(host: EditHost, op: TreeOp, o: { reg?: Registry | null; validate?: Validator; reason?: string } = {}): Promise<EditResult> {
