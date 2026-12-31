@@ -11,7 +11,7 @@
 	import type { Loaded } from './files';
 	import { resolve } from '$app/paths';
 	import { CATALOG } from '../library/catalog';
-	import { collect, gradesOfRecord, gradeTarget, levelTags, smallReason, smallText } from '../library/grades';
+	import { collect, errorText, gradesOfRecord, gradeTarget, levelTags, smallReason, smallText } from '../library/grades';
 	import { besideAccuracy } from '../library/accuracy-notes';
 	import AccuracyInfo from '../library/AccuracyInfo.svelte';
 	import { conditionEdit, counterpart, countLabel, doiUrl, isVariation, modelAssumptions, notBlind, PAIR_RULE, paramsText, rowsOf, shown, summarize, type MeasuredRecord, type MeasuredTarget } from './record';
@@ -95,8 +95,9 @@
 			{#if smallText(g.rows)}<div class="m w">{smallText(g.rows)}.</div>{/if}
 			{#if g.rec.known_issue}<div class="m w"><span class="dim">Known issue:</span> {g.rec.known_issue}</div>{/if}
 			{#if other}<div class="m">{other.kind === 'blind' ? `Blind result: ${other.pass} of ${other.graded} within the limit, on the model` : 'Corrected model, not blind:'}{' '}<a href={resolve(`/workbench?sim=${encodeURIComponent(other.sim)}`)} data-sveltekit-reload>{titleOf(other.sim)}</a></div>{/if}
+			{@const mixed = g.rows.some((t) => gradeTarget(t, g.rec.targets)?.diff)}
 			<table class="mono" aria-label="Measured and simulated values">
-				<thead><tr><th>Condition</th><th class="num">{g.rows.some((t) => t.reference === 'measured') ? 'Measured' : 'Reference'}</th><th class="num">Simulated</th><th class="un">Unit</th><th class="num" data-tip="(simulated - measured) / |measured|; a temperature counts from the surroundings of the model, dB are compared as power. Colour: within 0.1 %, 1 %, 10 % or worse">Error (%)</th><th class="num" data-tip="Largest accepted error, fixed before the run">Limit</th><th>Result</th></tr></thead>
+				<thead><tr><th>Condition</th><th class="num">{g.rows.some((t) => t.reference === 'measured') ? 'Measured' : 'Reference'}</th><th class="num">Simulated</th><th class="un">Unit</th><th class="num" data-tip="(simulated - measured) / |measured|; a temperature counts from the surroundings of the model, dB are compared as power. Where the limit is an absolute difference: that difference. Colour, always from the percentage: within 0.1 %, 1 %, 10 % or worse">{mixed ? 'Error' : 'Error (%)'}</th><th class="num" data-tip="Largest accepted error, fixed before the run">Limit</th><th>Result</th></tr></thead>
 				<tbody>
 					{#each partsOf(g.rec, g.rows) as part (part.head)}
 				{#if part.head}<tr class="sec"><td colspan="7">{part.head}</td></tr>{/if}
@@ -109,7 +110,7 @@
 							<td class="num">{t.measured === null ? 'N/A' : fmt(t.measured, 5)}{#if t.measured_unc !== null}{' '}<span class="dim unc">± {fmt(t.measured_unc, 2)}</span>{/if}</td>
 							<td class="num" class:na={t.simulated === null}>{t.simulated === null ? 'N/A' : fmt(t.simulated, 5)}</td>
 							<td class="un">{unitLabel(v.unit)}</td>
-							<td class="num" class:na={!a && t.error_rel === null} data-tip={a ? a.note || undefined : smallReason(t) ? `No level: ${smallReason(t)}` : undefined}>{#if a}<span class="tag {a.level}">{pct(a.error)}</span>{:else}{pct(t.error_rel)}{/if}</td>
+							<td class="num" class:na={!a && t.error_rel === null} data-tip={a ? a.note || undefined : smallReason(t) ? `No level: ${smallReason(t)}` : undefined}>{#if a}<span class="tag {a.level}">{a.diff ? errorText(a) : `${pct(a.error)}${mixed ? ' %' : ''}`}</span>{:else}{pct(t.error_rel)}{mixed && t.error_rel !== null ? ' %' : ''}{/if}</td>
 							<td class="num" data-tip={v.limit.endsWith(" abs.") ? "Limit on the absolute difference, in the unit of the value" : undefined}>{v.limit}</td>
 							<td><span class="tag {t.status}">{RESULT[t.status]}</span></td>
 						</tr>

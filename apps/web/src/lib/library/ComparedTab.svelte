@@ -6,7 +6,7 @@
 	import { EXAMPLE_NOTES, REFERENCES } from './example-types';
 	import InfoPop from '../ui/InfoPop.svelte';
 	import { kindOf, shownRow, STATUS_TEXT, statusOf, type ComparedModel } from './compared';
-	import { gradeRow, gradesOf, levelTags } from './grades';
+	import { errorText, gradeRow, gradesOf, levelTags } from './grades';
 	import { levelText, NOT_PUBLISHED, pointsText, solverLevelsOf } from './solver-levels';
 	import { besideAccuracy } from './accuracy-notes';
 	import { fmt } from '../gfx/ticks';
@@ -18,6 +18,8 @@
 	const grades = $derived(new Map(model.rows.map((r) => [r, gradeRow(sim, r, model.rows)] as const)));
 	const all = $derived(gradesOf(sim));
 	const solver = $derived(solverLevelsOf(sim));
+	/** an absolute limit: its rows state the difference in its unit, so every error carries a unit */
+	const mixed = $derived([...grades.values()].some((g) => g?.diff));
 	/** the error the level rests on, as in the measured cases */
 	const percent = (x: number) => `${x > 0 ? '+' : ''}${fmt(100 * x, 3)}`;
 	const source = $derived(REFERENCES[sim]);
@@ -31,7 +33,7 @@
 	{#if solver?.metrics.length && solver.setup}<div class="hd dim">{solver.setup}.</div>{/if}
 	{#if n('mesh')}<div class="hd dim">{STATUS_TEXT.mesh.tip}.</div>{/if}
 	<table class="pt mono" aria-label="Reference and computed values">
-		<thead><tr><th>Quantity</th><th>Reference</th><th>Computed</th><th>Unit</th><th class="num" data-tip="(computed - reference) / |reference|; a temperature counts from the surroundings of the model, dB are compared as power. Colour: within 0.1 %, 1 %, 10 % or worse">Error (%)</th><th data-tip="Largest accepted error">Limit</th><th>Result</th></tr></thead>
+		<thead><tr><th>Quantity</th><th>Reference</th><th>Computed</th><th>Unit</th><th class="num" data-tip="(computed - reference) / |reference|; a temperature counts from the surroundings of the model, dB are compared as power. Where the limit is an absolute difference: that difference. Colour, always from the percentage: within 0.1 %, 1 %, 10 % or worse">{mixed ? 'Error' : 'Error (%)'}</th><th data-tip="Largest accepted error">Limit</th><th>Result</th></tr></thead>
 		<tbody>
 			{#each kinds as k (k.head)}
 				<tr class="sec"><td colspan="7">{k.head}</td></tr>
@@ -39,7 +41,7 @@
 					{@const v = shownRow(r)}
 					{@const st = STATUS_TEXT[statusOf(r)]}
 					{@const g = grades.get(r)}
-					<tr><td class="c" data-tip={r.source}>{v.label}</td><td class="num">{v.reference}</td><td class="num">{v.computed}</td><td>{v.unit}</td><td class="num">{#if g}<span class="tag {g.level}" data-tip={g.note || undefined}>{percent(g.error)}</span>{:else}{v.error}{/if}</td><td class="num">{r.gated ? v.limit : ''}</td><td><span class="tag {st.tag}" data-tip={st.tip || undefined}>{st.text}</span></td></tr>
+					<tr><td class="c" data-tip={r.source}>{v.label}</td><td class="num">{v.reference}</td><td class="num">{v.computed}</td><td>{v.unit}</td><td class="num">{#if g}<span class="tag {g.level}" data-tip={g.note || undefined}>{g.diff ? errorText(g) : `${percent(g.error)}${mixed ? ' %' : ''}`}</span>{:else}{v.error}{mixed && v.error !== 'N/A' ? ' %' : ''}{/if}</td><td class="num">{r.gated ? v.limit : ''}</td><td><span class="tag {st.tag}" data-tip={st.tip || undefined}>{st.text}</span></td></tr>
 				{/each}
 			{/each}
 			{#if solver?.metrics.length}

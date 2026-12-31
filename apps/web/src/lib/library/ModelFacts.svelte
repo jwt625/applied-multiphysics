@@ -5,7 +5,7 @@
 	import type { Snippet } from 'svelte';
 	import { STUDIES } from '../icons/map';
 	import LevelTags from './LevelTags.svelte';
-	import { pct } from './grades';
+	import { errorText } from './grades';
 	import { comparedOf } from './compared';
 	import { levelText, NOT_PUBLISHED, pointsText, solverLevelsOf } from './solver-levels';
 	import { gradeNotes, referenceLines, resultTag, typesText, type CatalogEntry } from './catalog';
@@ -31,7 +31,7 @@
 {#if rows.length}
 	<div class="cmp">
 		{#each rows as r, i (i)}
-			<div class="q"><span>{r.label}</span><span class="tag {r.level}">{pct(r.error)}</span></div>
+			<div class="q"><span>{r.label}</span><span class="tag {r.level}">{errorText(r)}</span></div>
 			<div class="v">{r.simulated} {r.unit} <span class="dim">{r.kind}</span> {r.reference} {r.unit}{#if r.note}<span class="dim">; {r.note}</span>{/if}</div>
 		{/each}
 	</div>

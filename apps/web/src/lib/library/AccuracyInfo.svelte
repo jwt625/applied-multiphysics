@@ -9,6 +9,7 @@
 	<h4>Accuracy</h4>
 	<p>Error of every compared value: (simulated - reference) / |reference|.</p>
 	<ul>{#each LEVELS as l (l.id)}<li><span class="tag {l.id}">{l.id === 'off' ? 'off 15 %' : l.text}</span> {l.tip}</li>{/each}</ul>
+	<p>Where the limit is an absolute difference, such as 0.5 mK, that difference is shown instead of the percentage. The level still follows from the percentage. "off 110 %, 15.8 mK" names the worst value of each kind.</p>
 	<p>×3 means three values. The reference is a measurement, a published simulation, a formula, a benchmark or another solver; the card of a model names it.</p>
 	<h4>Another solver, values not published</h4>
 	<p>Some models are compared with results of another solver that are not published. Here only the level of each quantity is shown, by its point furthest off, and how many of its points lie in each level. Each quantity counts once. The comparison is made on the mesh the model opens with, but with the dimensions, materials and conditions of the other calculation.</p>

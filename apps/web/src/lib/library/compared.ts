@@ -133,15 +133,28 @@ const NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 };
 export const nameOf = (r: Pick<ComparedRow, 'case' | 'metric' | 'label'>): string | null => r.label ?? NAMES[r.case]?.[r.metric] ?? null;
 
-/** Texts of one row: both values with the prefix of the reference and with enough digits to show their difference. */
-export function shownRow(r: ComparedRow): { label: string; reference: string; computed: string; unit: string; error: string; limit: string } {
+/** Unit in which a row is shown, with the prefix of the reference, and the factor to it. */
+function unitOf(r: ComparedRow): { unit: string; scale: number } {
 	const [base, per] = r.unit.split('/', 2) as [string, string?], root = /^ohm$/i.test(base) ? 'Ohm' : base;
 	const e = fmtEng(r.reference, root, 15), k = r.reference !== 0 ? Number(e.num) / r.reference : 1;
+	const unit = unitLabel(e.unit + (per !== undefined ? `/${per}` : ''));
+	return { unit, scale: k };
+}
+
+/** Texts of one row: both values with the prefix of the reference and with enough digits to show their difference. */
+export function shownRow(r: ComparedRow): { label: string; reference: string; computed: string; unit: string; error: string; limit: string } {
+	const { unit, scale: k } = unitOf(r);
 	const rel = r.reference !== 0 ? (r.computed - r.reference) / Math.abs(r.reference) : null;
 	const n = rel ? Math.min(10, Math.max(4, Math.ceil(-Math.log10(Math.abs(rel))) + 2)) : 5;
-	const unit = unitLabel(e.unit + (per !== undefined ? `/${per}` : ''));
 	const limit = [...(r.limit.rel !== undefined ? [`${fmt(100 * r.limit.rel)} %`] : []), ...(r.limit.abs !== undefined ? [unit ? `${fmt(k * r.limit.abs)} ${unit}` : `${fmt(r.limit.abs)} abs.`] : []), ...(r.limit.min !== undefined ? [`at least ${fmt(r.limit.min)}`] : [])].join(' or ') || (r.bounds ? 'between the bounds' : '');
 	return { label: nameOf(r) ?? '', reference: r.bounds ? r.bounds.map((b) => fmt(k * b, n)).join(' to ') : fmt(k * r.reference, n), computed: fmt(k * r.computed, n), unit, error: rel === null ? 'N/A' : `${rel > 0 ? '+' : ''}${fmt(100 * rel, 3)}`, limit };
+}
+
+/** Absolute difference of a value whose limit is absolute only, in the unit of the limit ("abs." without a unit); null for any other. */
+export function diffOf(r: ComparedRow): { value: number; unit: string } | null {
+	if (!r.gated || r.bounds || r.limit.abs === undefined || r.limit.rel !== undefined || r.limit.min !== undefined) return null;
+	const { unit, scale } = unitOf(r);
+	return { value: scale * (r.computed - r.reference), unit: unit.replace(/^1 (?=\()/, '') || 'abs.' };
 }
 
 /** What the card adds to the result word when the mesh the model opens with is outside a limit that is for refined meshes. */
