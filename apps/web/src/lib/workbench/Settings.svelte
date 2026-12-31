@@ -42,11 +42,14 @@
 	import { fieldsOf, findField, formItems, groupsOf, groupTip, issuesIn, isSet, pathTo, startsOpen, summary, valueText, type Group, type Item } from '../schema/groups';
 	import type { SettingFolds } from './setting-folds.svelte';
 	import FoldGroup from './FoldGroup.svelte';
+	import type { Picking } from './picking.svelte';
 	import { loadPhysics } from '../engine/physics';
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onshow, oncompute, shown = '' }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onshow, oncompute, shown = '', picking = null, onpick }: {
+		/** fills selection fields from the picture */
+		picking?: Picking | null; onpick?: (f: Field, on: boolean) => void;
 		/** any operation of the model tree */
 		onop?: (op: TreeOp, what: string) => Promise<boolean>;
 		s: Session; node: TreeNode | null; walker: SchemaWalker; folds: SettingFolds;
@@ -97,6 +100,7 @@
 	}
 	/** names of the drawn bodies, sides, edges and points, for the selections */
 	const parts = $derived(s.mesh ? Object.values(s.mesh.entities).flatMap((l) => (l ?? []).flatMap((e: { id: string; parent?: string[] }) => [e.id, ...(e.parent ?? [])])) : []);
+	const pick = $derived(picking && onpick && node ? { with: picking, data, label: node.label, start: onpick } : undefined);
 	const issueAt = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).map((i) => i.message).join('\n');
 
 	/** what goes when a field is cleared: with the last value of an optional group the group itself */
@@ -150,6 +154,7 @@
 		if (!go || go.node !== node?.pointer) return;
 		untrack(() => {
 			folds.target = null;
+			if (go.key?.startsWith('prop:')) { void toValue(go.key.slice(5)); return; }
 			const at = go.pointer ?? (go.key ? findField(items, go.key) : null);
 			if (!at && go.mark) {
 				// no field of its own: the list of what can be added, else the head of the node
@@ -167,11 +172,22 @@
 				const f = fieldsOf(items).find((x) => at === x.pointer || at.startsWith(`${x.pointer}/`)), row = f && document.querySelector<HTMLElement>(`[data-pointer="${CSS.escape(f.pointer)}"]`);
 				row?.scrollIntoView({ block: 'nearest' });
 				if (!row) document.querySelector(`[data-pointer="${CSS.escape(at)}"]`)?.scrollIntoView({ block: 'nearest' });
-				if (go.key) row?.querySelector<HTMLElement>('input, select')?.focus();
-				if (go.mark && row) mark(row);
+				const to = row ?? (go.mark ? (document.querySelector<HTMLElement>(`.set [data-pointer="${CSS.escape(at)}"]`) ?? root?.querySelector<HTMLElement>('.hdr')) : null);
+				if (go.key || go.mark) to?.querySelector<HTMLElement>('input, select')?.focus({ preventScroll: true });
+				if (go.mark && to) mark(to);
 			});
 		});
 	});
+	/** the row of a value of the material: the form shows it once the library is read */
+	async function toValue(prop: string) {
+		let row: HTMLElement | null | undefined;
+		for (let n = 0; n < 60 && !(row = root?.querySelector<HTMLElement>(`[data-pointer$="/override/${CSS.escape(prop)}"]`)); n++) await new Promise((r) => setTimeout(r, 25));
+		row ??= root?.querySelector<HTMLElement>('.mf');
+		if (!row) return;
+		row.scrollIntoView({ block: 'nearest' });
+		row.querySelector<HTMLElement>('input, select')?.focus({ preventScroll: true });
+		mark(row);
+	}
 	/** `steps` of a results node: what the steps of its data are called, and the solved ones */
 	const stepInfo = $derived.by(() => {
 		if (node?.kind !== 'result' || !['plots', 'datasets', 'evaluations'].includes(node.section ?? '')) return null;
@@ -293,7 +309,7 @@
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
 						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
 					{:else}
-						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} choices={nameChoices(data, m.reg, f.pointer)} {parts} />
+						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} choices={nameChoices(data, m.reg, f.pointer)} {parts} {pick} />
 					{/if}
 			{/snippet}
 			{#if (['meshsize', 'refine'].includes(node.kind) || modelNode) && onaction}
