@@ -23,7 +23,7 @@ export const CATALOG_SOLIDS: CatalogEntry[] = [
 		ref: { status: 'info', date: '2026-12-29', via: 'engine', note: 'force on the lid within 0.2 % on five meshes and with twice the steps, from 0.05 mm of travel on; the solver is checked against the theory of Hertz and exact solutions of rubber in the engine tests; no evaluation case' },
 		tags: ['O-ring', 'seal', 'gasket', 'rubber', 'elastomer', 'Mooney-Rivlin', 'hyperelastic', 'large deformation', 'contact', 'friction', 'plane strain', 'author model inputs'] },
 	{ id: 'folding-table-load', title: 'Folding table on steel tubes with a load in the middle', category: 'structural', physics: ['elastic'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
-		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'sag within 1.5 % of an own model of a thin plate and beams; six meshes; no evaluation case' },
+		ref: { status: 'info', date: '2026-12-30', via: 'engine', note: 'sag within 0.5 % of an own model of a thin plate and beams with firm joints; an own model with the true thin tubes sags 7 % more, because the walls of the legs give way; five meshes; no evaluation case' },
 		tags: ['sag', 'plate', 'truss', 'steel tube', 'furniture', 'static load', 'author model inputs'] },
 	{ id: 'silicon-cantilever-vibration', title: 'Silicon cantilever plate, vibration of a crystal', category: 'structural', physics: ['elastic'], dimension: '3D',
 		evalCases: [], evalClass: [], ref: { status: 'not-run', note: 'example dimensions; the first frequency agrees with beam theory' },
