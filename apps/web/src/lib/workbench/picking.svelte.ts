@@ -6,7 +6,7 @@
 import type { Level } from '../post/entities';
 import { kernelNames } from '../post/kernel-names';
 import type { PickSink, ViewState } from '../gfx/view-state.svelte';
-import { entityName } from '../post/entities';
+import { bodiesOfFaces, entities2d, entityName, faceTopology } from '../post/entities';
 import { change, facesOfBody, heldByOthers, lastingName, listAt, meaning, outsideFaces, siblings } from '../state/pick';
 import type { TreeOp } from '../state/edit-ops';
 import type { Session } from './session.svelte';
@@ -32,6 +32,8 @@ export class Picking implements PickSink {
 	byBody = $state(false);
 	/** a stored name the pointer is on in the form */
 	tag = $state<string | null>(null);
+	/** a part behind others that the last click took, and what is in front there */
+	behind = $state.raw<{ id: string; front: string } | null>(null);
 	/** why the last click took nothing */
 	note = $state('');
 	/** the view that takes the clicks */
@@ -78,25 +80,30 @@ export class Picking implements PickSink {
 	word(n: number, l: Level = this.kind): string { return this.flat && l === 'bnd' ? (n === 1 ? 'edge' : 'edges') : WORD[l][n === 1 ? 0 : 1]; }
 	/** short name of a part or a stored name */
 	name(id: string): string {
-		const E = this.mesh?.entities, e = E && [E.domains, E.boundaries, E.edges ?? [], E.points ?? []].flat().find((x) => x.id === id) as { id: string; label?: string } | undefined;
-		return e ? entityName(e) : this.view?.ents && / /.test(id) ? this.view.name(id) : id.replace(/^\w+:/, '');
+		const E = this.mesh?.entities, all = E && [E.domains, E.boundaries, E.edges ?? [], E.points ?? []].flat() as Array<{ id: string; label?: string }>;
+		const one = meaning(E, [id]).get(id)!, e = all?.find((x) => x.id === (one.length === 1 ? one[0] : id));
+		// the count of a height says nothing where the shape has only one part there
+		if (e) return lastingName(E, e.id) === e.id ? entityName(e) : entityName(e).replace(/ in layer z\d+$/, '');
+		return this.view?.ents && / /.test(id) ? this.view.name(id) : id.replace(/^\w+:/, '');
 	}
 
 	start(t: PickTarget) {
-		this.at = t; this.ahead = null; this.last = null; this.note = ''; this.byBody = false;
+		this.at = t; this.ahead = null; this.last = null; this.note = ''; this.behind = null; this.byBody = false;
 		// faces are what most conditions are for, also where points are allowed
 		this.kind = LEVELS.find((l) => t.kinds.includes(l)) ?? 'dom';
 	}
 	stop() { this.at = null; this.last = null; this.note = ''; if (this.view) this.view.boxing = false; }
 	setLevel(l: Level, byBody = false) { if (this.at?.kinds.includes(l)) { this.kind = l; this.byBody = byBody && l === 'bnd'; this.last = null; this.note = ''; } else if (l === 'dom' && this.at?.kinds.includes('bnd')) { this.kind = 'bnd'; this.byBody = true; this.last = null; this.note = ''; } }
 
-	private outside(): string[] { const m = this.mesh, E = this.view?.ents; return m && E && this.at ? outsideFaces(this.s()?.model.data, m.entities, E.bodiesOf, this.at.pointer) : []; }
+	/** bodies beside each face, from the mesh itself: on a phone the picture may not have been open yet */
+	private readonly beside = $derived.by((): number[][] => { const m = this.mesh; return !m ? [] : (this.view?.ents?.bodiesOf ?? (m.dim === 2 ? entities2d(m).bodies : bodiesOfFaces(m, faceTopology(m)))); });
+	private outside(): string[] { const m = this.mesh; return m && this.at ? outsideFaces(this.s()?.model.data, m.entities, this.beside, this.at.pointer) : []; }
 	/** what a part of the picture stands for in this field; empty with the reason in `note` */
 	private parts(id: string): string[] {
 		const m = this.mesh, E = this.view?.ents;
 		if (!m || !E || !this.at) return [];
 		if (this.byBody && id.startsWith('dom:')) {
-			const all = facesOfBody(m.entities, E.bodiesOf, this.outside(), id), free = all.filter((f) => !this.holders.has(f));
+			const all = facesOfBody(m.entities, this.beside, this.outside(), id), free = all.filter((f) => !this.holders.has(f));
 			if (!free.length) this.note = all.length ? `other conditions have every outside face of ${this.name(id)}` : `${this.name(id)} has no outside face`;
 			return free;
 		}
@@ -110,7 +117,7 @@ export class Picking implements PickSink {
 
 	tap = (ids: string[], e: { x: number; y: number; touch?: boolean }): void => {
 		if (!this.at) return;
-		this.note = '';
+		this.note = ''; this.behind = null;
 		if (!ids.length) { this.last = null; return; }
 		const p = this.last, key = ids.join(), held = this.stored.join();
 		// again at the same place, and nothing else changed since: the click before is taken back, the next part behind is meant
@@ -123,6 +130,7 @@ export class Picking implements PickSink {
 			const m = new Set([...meaning(this.mesh?.entities, before).values()].flat());
 			c = this.apply(before, P, !P.every((x) => m.has(x) || before.includes(x)));
 			this.note = '';
+			if (i) this.behind = { id: ids[i]!, front: ids[0]! };
 			break;
 		}
 		this.last = { ids: key, i: i >= ids.length ? -1 : i, before, after: c.join(), x: e.x, y: e.y };
@@ -143,9 +151,9 @@ export class Picking implements PickSink {
 	}
 	/** every part of the kind, or those no other entry has */
 	every(pointer: string, kinds: readonly string[], rest: boolean): string[] {
-		const m = this.mesh, E = this.view?.ents, l = LEVELS.find((x) => kinds.includes(x));
-		if (!m || !E) return [];
-		const all = l === 'dom' ? m.entities.domains.map((d) => d.id) : l === 'bnd' ? outsideFaces(this.s()?.model.data, m.entities, E.bodiesOf, pointer) : [];
+		const m = this.mesh, l = LEVELS.find((x) => kinds.includes(x));
+		if (!m || this.sketch) return [];
+		const all = l === 'dom' ? m.entities.domains.map((d) => d.id) : l === 'bnd' ? outsideFaces(this.s()?.model.data, m.entities, this.beside, pointer) : [];
 		const names = (l: string[]) => l.map((x) => lastingName(m.entities, x));
 		if (!rest) return names(all);
 		const held = heldByOthers(this.s()?.model.data, m.entities, pointer);

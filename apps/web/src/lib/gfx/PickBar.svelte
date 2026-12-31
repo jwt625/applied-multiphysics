@@ -11,7 +11,7 @@
 	const n = $derived(picking.stored.length);
 	const v = $derived(picking.view);
 	const faces = $derived(!!picking.at?.kinds.includes('bnd') && !picking.at.kinds.includes('dom'));
-	const under = $derived.by(() => { const h = v?.hover; if (!h) return ''; const by = picking.holders.get(h); return `${picking.name(h)}${by ? `, in ${by}` : ''}`; });
+	const under = $derived.by(() => { const at = v?.hover, b = picking.behind, h = b && (!at || at === b.front) ? b.id : at; if (!h) return ''; const by = picking.holders.get(h); return `${picking.name(h)}${by ? `, in ${by}` : ''}`; });
 	const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 </script>
 

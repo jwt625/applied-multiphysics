@@ -143,7 +143,7 @@ async function entry(list: string, want: O, prev: O | undefined, label = want.ty
 // ---------- bodies, faces and edges in the picture
 const picking = () => p.evaluate(() => !!(window as any).__ampWorkbench?.picking?.at) as Promise<boolean>;
 /** on a phone the picture gives way to the settings again */
-async function done(): Promise<void> { if (width < 600 && (await picking())) await click(p.locator('.pick button.go'), 'Done'); }
+async function done(): Promise<void> { if (width < 600 && (await p.locator('.pick button.go').isVisible())) await click(p.locator('.pick button.go'), 'Done'); }
 interface Spot { x: number; y: number; depth: number }
 /** Where to click for a part, and how many others lie in front of it there: what a visitor sees by looking, found here by
  *  trying the middle of its elements. These tries do not reach the model. */
@@ -203,6 +203,8 @@ async function choose(ptr: string, names: string[]): Promise<void> {
 	if (twin && want.length > 1 && width >= 600) return menu(new RegExp(`Same as (material )?${twin.id} `), `same as ${twin.id} for ${at}`);
 	if (!(await picking())) { await pane('Settings'); await click((await reach(ptr)).getByRole('button', { name: /^Pick in the picture/ }), `pick for ${at}`); }
 	const level = want[0]!.startsWith('dom:') ? 'dom' : 'bnd', left = new Set(want);
+	// a refinement takes bodies, faces, edges or points
+	if ((await p.evaluate(() => (window as any).__ampWorkbench.picking.kind)) !== level) await click(p.locator('.pick').getByRole('button', { name: level === 'dom' ? /^Bod/ : /^(Faces|Edges)(?! of)/ }).first(), level === 'dom' ? 'bodies' : 'faces');
 	const tap = async (s: Spot, what: string) => { for (let i = 0; i <= s.depth; i++) { await act('click', `${what}${i ? ` (behind, ${i})` : ''}`, () => p.mouse.click(s.x, s.y)); await p.waitForTimeout(60); } };
 	// a new place for every part: the same place twice means the part behind
 	if (level === 'bnd') {

@@ -27,6 +27,10 @@ export interface OpenInput {
 	ready?: (spec: Spec, study?: string) => { reasons: string[] };
 	/** ids of the materials library; null = not loaded */
 	library?: ReadonlySet<string> | null;
+	/** library values the study needs and the library cannot give (engine/props-in-use.ts) */
+	gaps?: ReadonlyArray<{ mat: string; prop: string; needsT: boolean }>;
+	/** what the last Compute of this very model was refused for */
+	refused?: readonly string[];
 	/** parts of the drawn geometry when it is the present one; null = not known */
 	parts?: Mesh['entities'] | null;
 	/** shapes the picture leaves out, with the reason */
@@ -43,6 +47,8 @@ const HOLDS: Readonly<Record<string, { types: readonly string[]; text: string }>
 	heat: { types: ['temperature', 'convection', 'surface-radiation', 'heat-exchange', 'inlet', 'flow'], text: 'nothing fixes the temperature: add a temperature, convection or radiation' },
 	moisture: { types: ['saturation', 'surface-transfer'], text: 'nothing fixes the moisture: add a saturation or a surface transfer' },
 };
+/** shapes that are bodies of a 3D model; all others are sketches for them */
+const BODIES = new Set(['box', 'cylinder', 'extrude', 'revolve']);
 /** physics that read nothing from a material */
 const BARE = new Set(['equation', 'circuit']);
 const strs = (x: unknown) => arr(x).filter((v): v is string => typeof v === 'string');
@@ -108,6 +114,7 @@ export function openItems(o: OpenInput): OpenItem[] {
 	const put = (i: OpenItem) => { const k = `${i.pointer} ${i.key ?? ''} ${i.kind === 'note' ? i.text : ''}`; if (!seen.has(k)) { seen.add(k); out.push(i); } };
 	const feats = arr(isObj(data.geometry) ? data.geometry.features : null).filter(isObj);
 	if (!feats.length) put({ pointer: '/geometry', key: '+', text: 'geometry: no shape yet', kind: 'stop' });
+	else if (isObj(data.geometry) && data.geometry.dim === 3 && !feats.some((f) => f.enabled !== false && BODIES.has(str(f.type)))) put({ pointer: '/geometry', key: '+', text: 'geometry: only sketches so far, extrude or revolve them', kind: 'stop' });
 
 	// ---- what the check of the model says: entries this study does not read are notes
 	const run = runnable(data, reg, study === null ? {} : { study });
@@ -158,6 +165,12 @@ export function openItems(o: OpenInput): OpenItem[] {
 		const ref = str(m.ref), id = ref.replace(/^materials\//, '');
 		if (ref && !o.library.has(id)) put({ pointer: `${placeOf(data, str(m.id))}/ref`, text: `${str(m.id)}: the library has no material ${id}`, kind: 'stop' });
 	}
+	for (const g of o.gaps ?? []) {
+		const at = placeOf(data, g.mat);
+		if (at) put(g.needsT ? { pointer: `${at}/T`, text: `${g.mat}: ${g.prop} of the library depends on the temperature, and none is given`, kind: 'stop' } : { pointer: at, key: `prop:${g.prop}`, text: `${g.mat}: the library has no ${g.prop}`, kind: 'stop' });
+	}
+	// what only the run could tell; not said twice
+	if (!out.some((i) => i.kind === 'stop')) for (const r of o.refused ?? []) put({ ...leadOf(r, data, study), text: r, kind: 'stop' });
 	const T = o.parts ?? null;
 	if (T) {
 		const has = new Set([...meaning(T, mats.flatMap((m) => strs(m.select))).values()].flat());

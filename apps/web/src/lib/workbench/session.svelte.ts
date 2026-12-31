@@ -136,6 +136,8 @@ export class Session {
 	solutionCoarse = $state(false);
 	status = $state<Status>('idle');
 	reasons = $state<string[]>([]);
+	/** hash of the model a Compute was refused for */
+	reasonsFor = $state('');
 	error = $state('');
 	lastOutcomeMs = $state(0);
 	/** time of the last single run, ms */
@@ -389,6 +391,7 @@ export class Session {
 		} else if (o.kind === 'unavailable') {
 			this.status = o.reasons.length ? 'unavailable' : 'idle';
 			this.reasons = o.reasons;
+			this.reasonsFor = what === 'compute' && this.same(spec, this.model.specHash) ? this.model.specHash : '';
 			this.solution = null;
 			if (o.reasons.length) appLog.warn(`${what}: results unavailable: ${o.reasons.join('; ')}`);
 		} else if (o.kind === 'result') {

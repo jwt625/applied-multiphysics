@@ -531,12 +531,12 @@
 	function onpick(f: Field, on: boolean) { if (!on) picking.stop(); else if (f.widget.kind === 'selection') pickStart(f.pointer, f.widget.kinds, f.required); }
 	function pickDone() { picking.stop(); if (phone()) mobilePane = 'settings'; }
 	/** the required selection of an entry: at once after it was added (`fresh`: copied, so the first click replaces it), or while it is empty */
-	async function pickFor(at: string, fresh = false) {
+	async function pickFor(at: string, fresh = false, always = false) {
 		await tick();
 		const v = s && walker ? (nodeValue(at) as Record<string, unknown> | undefined) : undefined;
 		if (!v || !walker || node?.pointer !== at) return;
 		const f = walker.fields(s!.model.data, at, v).find((x) => x.widget.kind === 'selection' && x.required);
-		if (f?.widget.kind === 'selection' && (fresh || !(f.value as unknown[] | undefined)?.length)) pickStart(f.pointer, f.widget.kinds, true, fresh && !!(f.value as unknown[] | undefined)?.length);
+		if (f?.widget.kind === 'selection' && (fresh || always || !(f.value as unknown[] | undefined)?.length)) pickStart(f.pointer, f.widget.kinds, true, fresh && !!(f.value as unknown[] | undefined)?.length);
 	}
 	const nodeValue = (p: string): unknown => p.split('/').slice(1).reduce<unknown>((x, k) => (x as Record<string, unknown> | null | undefined)?.[k.replace(/~1/g, '/').replace(/~0/g, '~')], s?.model.data);
 	$effect(() => {
@@ -657,7 +657,7 @@
 		if (panes.shut.settings) panes.toggle('settings', false);
 		if (phone()) agentOpen = false;
 		jump(i.pointer, true);
-		if (node) { treeView?.reveal(node.pointer); if (!phone()) void pickFor(node.pointer); }
+		if (node) { treeView?.reveal(node.pointer); if (!phone()) void pickFor(node.pointer, false, i.pointer.endsWith('/select')); }
 	}
 	function jump(pointer: string, mark = false) {
 		let p = pointer;

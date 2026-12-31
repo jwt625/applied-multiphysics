@@ -232,7 +232,7 @@
 		if (typeof m0?.ref !== 'string') return;
 		let live = true;
 		const t = setTimeout(async () => {
-			const props = await propsInUse(await loadPhysics(), d, m0, mesh, (id) => lib.get(materialIdFromRef(id)));
+			const props = await propsInUse(await loadPhysics(), d, m0, mesh, (id) => lib.get(materialIdFromRef(id)), true);
 			if (live) inUse = { node: at, props };
 		}, untrack(() => inUse?.node === at) ? 100 : 0);
 		return () => { live = false; clearTimeout(t); };
