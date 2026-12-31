@@ -99,7 +99,7 @@ export const RECIPES: Readonly<Record<string, Make>> = {
 	emw: (c) => {
 		if (c.study === 'bands') {
 			const two = pair(c);
-			return two ? { values: [], settings: LOW, bcs: [{ id: 'cell', type: 'periodic', select: two }, { id: 'metal', type: 'pec', select: outside(c).filter((f) => !two.includes(f)) }], plots: [{ label: 'Electric field of the first wave', ...last(c), items: [surf('$.normE', 'V/m')] }] } : CELL;
+			return two ? { values: [], settings: { ...LOW }, bcs: [{ id: 'cell', type: 'periodic', select: two }, { id: 'metal', type: 'pec', select: outside(c).filter((f) => !two.includes(f)) }], plots: [{ label: 'Electric field of the first wave', ...last(c), items: [surf('$.normE', 'V/m')] }] } : CELL;
 		}
 		if (c.study === 'eigen') return { values: [], bcs: [{ id: 'metal', type: 'pec', select: outside(c) }], plots: [{ label: 'Electric field of the first mode', ...last(c), items: [surf(size(c, 'E_nodal'), 'V/m')] }] };
 		const mode = 'rectangular';

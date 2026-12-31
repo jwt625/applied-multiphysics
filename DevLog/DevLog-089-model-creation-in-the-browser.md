@@ -241,6 +241,8 @@ Owner, 2026-12-27: "yes, start phases 0 and 1 with your recommendations". The fi
 - **Empty model** (`state/new-model.ts`) and **own models** (`state/own-models.ts`): one record per model in the browser storage, written at once and synchronously, since a page that closes gives no time for more. The text of the model is always readable by itself in the record. Storage full, blocked, two tabs, a record of a newer version and a damaged record each have a state and a test.
 
 ### Progress
+- 2026-12-31 00:09. Final state. All materials (`setup-check.ts --materials`): 3720 choices, 685 solve at once, 3035 say what is missing and solve once it is typed, 0 faults. Normal run: 93 choices, 0 faults. Web tests 579 of 579; `start-check.ts` at 1440 and 390 px and `keep-check.ts` pass. The interface smoke was not run on this state. `build-by-hand.ts`, on an earlier build: hot-arm-actuator and si-grating-coupler-2d pass; beam-with-blocks-bands did not finish (time limit), result unknown.
+- The count beside Compute was seen above zero at 390 px right after typing: it follows about 140 ms later, before the solve ends. The check waits for it now; the page was right.
 - 2026-12-27 16:38 Plan of step 1 written.
 - 2026-12-27 17:02 Step 1 built.
   - Operations: `state/edit-ops.ts` (dispatch, shapes, materials, physics, conditions), `state/block-ops.ts` (parameters, couplings, mesh, studies, move, switch off), `state/edit-base.ts` (shared). The agent tool `edit_tree` has the same operations (up, down, toggle; from and to for couplings); the size of its definitions stays under the limit.
