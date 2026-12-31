@@ -3,7 +3,10 @@
 // displacement) and the TSV export. Expected values derived by hand from the geometry (lane T1, DevLog-038).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rayHit, columns, toTsv, type ProbeRow } from '../src/lib/post/probe.ts';
+import type { FieldData, Mesh, Solution } from '@amp/spec/types';
+import { probe3d, probeExpr, rayHit, columns, toTsv, type ProbeRow } from '../src/lib/post/probe.ts';
+import { evalNodal } from '../src/lib/results/adapter.ts';
+import type { CellPoints } from '../src/lib/results/api.ts';
 
 type V3 = [number, number, number];
 const soup = (...tris: V3[][]) => Float32Array.from(tris.flat(2));
@@ -66,6 +69,54 @@ test('rayHit: displacement times scale moves the drawn surface; ref stays on the
 	const s = rayHit([1, 0.25, 1], down, soup(T0), shear, 1, null);
 	near(s!.drawn, [1, 0.25, 0]);
 	near(s!.ref, [0.5, 0.25, 0]);
+});
+
+test('rayHit: a cut has its points once and three numbers per triangle', () => {
+	// the quad 0..2 x 0..1 at z = 0.5, two triangles over four points
+	const quad = Float32Array.from([0, 0, 0.5, 2, 0, 0.5, 2, 1, 0.5, 0, 1, 0.5]), index = Uint32Array.from([0, 1, 2, 0, 2, 3]);
+	near(rayHit([0.5, 0.75, 1], down, quad, null, 1, null, index)!.ref, [0.5, 0.75, 0.5]);
+	near(rayHit([1.5, 0.25, 1], down, quad, null, 1, null, index)!.ref, [1.5, 0.25, 0.5]);
+	assert.equal(rayHit([2.5, 0.5, 1], down, quad, null, 1, null, index), null);
+});
+
+// one straight tet10 with u = k (x^2, y, 0) mm at step k = 1, 2: |u| is no quadratic, so its nodal values do not give it between the nodes
+function tet() {
+	const c = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], X = [...c, ...[[0, 1], [1, 2], [2, 0], [0, 3], [1, 3], [2, 3]].map(([a, b]) => c[a!]!.map((x, i) => (x + c[b!]![i]!) / 2))];
+	const mesh = { dim: 3, nodes: Float64Array.from(X.flat()), cells: { type: 'tet10', conn: Uint32Array.from(X.keys()), domain: Uint32Array.from([0]) }, facets: { conn: new Uint32Array(0), boundary: new Uint32Array(0) }, entities: { domains: [{ id: 'dom:a' }], boundaries: [] }, hash: 'h' } as unknown as Mesh;
+	const u = (k: number) => ({ name: 'u', unit: 'm', space: 'H1P2', components: 3, physics: 'solid', step: k - 1, data: Float64Array.from(X.flatMap(([x, y]) => [1e-3 * k * x! ** 2, 1e-3 * k * y!, 0])) }) as unknown as FieldData;
+	const sol = { meshHash: 'h', fields: [u(1), u(2)], scalars: {}, steps: { kind: 'load', values: [1, 2], unit: '1' }, run: { startedAt: '' }, stats: {} } as unknown as Solution;
+	const run = { key: 'k', solution: sol, mesh, params: new Map(), studies: ['s'], label: '' };
+	const spec = { physics: [{ id: 'solid', type: 'elastic' }], studies: [{ id: 's', type: 'stationary', physics: ['solid'] }] };
+	const read = (expr: string, step: number, unit: string) => async (at?: CellPoints) => evalNodal(spec, expr, run, { step, unit, ...(at ? { at } : {}) });
+	return { mesh, read };
+}
+const EXPR = 'sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)', ray = { dir: down, c: [0.25, 0.25, 0.25] as V3, size: Math.sqrt(3) };
+
+test('a click on a plotted formula reads that formula at the point, at the step of the plot and in its unit', async () => {
+	const { mesh, read } = tet(), p: V3 = [0.3, 0.2, 0.1];
+	for (const k of [1, 2]) {
+		const v = await probeExpr(mesh, p, ray, null, read(EXPR, k - 1, 'mm'));
+		assert.ok(Math.abs(v! - k * Math.hypot(0.09, 0.2)) < 1e-12, `${v}`);
+	}
+	// a point on the skin that rounding has put just outside
+	assert.ok(Math.abs((await probeExpr(mesh, [0.3, 0.2, -1e-7], ray, null, read(EXPR, 0, 'mm')))! - Math.hypot(0.09, 0.2)) < 1e-6);
+	// outside the body, and in a cell that is not solved
+	assert.equal(await probeExpr(mesh, [2, 2, 2], ray, null, read(EXPR, 0, 'mm')), null);
+	assert.equal(await probeExpr(mesh, p, ray, Uint8Array.from([0]), read(EXPR, 0, 'mm')), null);
+});
+
+test('the drawn values are read as they are: their name need not be a field of the solution', async () => {
+	const { mesh, read } = tet(), nv = await read(EXPR, 0, 'mm')();
+	const f = { name: EXPR, unit: 'mm', space: nv.space, components: 1, data: nv.values! } as FieldData;
+	// at a node the drawn value is the formula itself
+	assert.ok(Math.abs((await probe3d(mesh, f, 0, [0.5, 0.5, 0], down, ray.c, ray.size))! - Math.hypot(0.25, 0.5)) < 1e-12);
+});
+
+test('a formula that is not defined between the nodes is taken from its values at the nodes, as drawn', async () => {
+	const { mesh, read } = tet();
+	const e = async (at?: CellPoints) => { const v = await read(EXPR, 0, 'mm')(at); return at ? { ...v, values: null, error: 'complex' } : v; };
+	const v = await probeExpr(mesh, [0.5, 0.5, 0], ray, null, e as never);
+	assert.ok(Math.abs(v! - Math.hypot(0.25, 0.5)) < 1e-12);
 });
 
 const row = (o: Partial<ProbeRow>): ProbeRow => ({ n: 1, ts: '2026-11-18T00:00:00Z', dim: 2, p: [0, 0, 0], lu: { unit: 'mm', f: 1e3 }, field: 'T', value: 1, unit: 'K', dataset: '', point: -1, run: 'r', key: 'k', ...o });
