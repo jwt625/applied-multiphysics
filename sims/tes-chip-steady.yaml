@@ -8,7 +8,7 @@
 schema: amp-spec/0
 id: tes-chip-steady
 title: "Superconducting thermometer on a silicon chip at 20 mK"
-description: "A transition edge sensor is a superconducting thermometer: a tiny metal film held at the temperature where it turns superconducting, here 92 mK. It measures the heat that a decaying atom leaves in a gold plate, the absorber. This model shows the chip at rest. Heat runs from the sensor through gold ribbons, metal pads and silicon to the two long pads, which are cooled to 20 mK. At these temperatures the electrons of a metal and the crystal lattice hardly exchange heat, so metal and silicon a micrometre apart differ by tens of millikelvin. Change the bath temperature, the joint between sensor and ribbon and the absorber thickness, or open the silicon under the absorber."
+description: "A transition edge sensor is a superconducting thermometer: a tiny metal film held at the temperature where it turns superconducting, here 92 mK. It measures the heat that a decaying atom leaves in a gold plate, the absorber. This model shows the chip at rest. Heat runs from the sensor through gold ribbons, metal pads and silicon to the two long pads, which are cooled to 20 mK. At these temperatures the electrons of a metal and the crystal lattice hardly exchange heat, so a pad and the silicon right under it differ by 10 to 30 mK. Change the bath temperature or the joint between sensor and ribbon, or open the silicon under the absorber. The absorber thickness hardly matters at rest, because no heat is made in the absorber."
 params:
   T_bath: {value: 20, unit: mK, range: [10, 60], description: "temperature of the cryostat (bath) under the two long pads"}
   T_c: {value: 92, unit: mK, description: "transition temperature: the sensor is held here"}
@@ -127,13 +127,13 @@ results:
       type: plot3d
       label: "Temperature of the silicon alone"
       data: sol
-      view: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}, show: ['dom:dev.deep', 'dom:dev.upper'], axes: false}
+      view: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}, base: none, show: ['dom:dev.deep', 'dom:dev.upper'], axes: false}
       items: [{id: T_sil, type: surface, expr: ht.T, unit: mK}]
     - id: T_metal
       type: plot3d
       label: "Temperature of the metal alone"
       data: sol
-      view: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}, show: ['dom:dev.film', 'dom:dev.joint', 'dom:dev.ribbon', 'dom:dev.body'], axes: false}
+      view: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}, base: none, show: ['dom:dev.film', 'dom:dev.joint', 'dom:dev.ribbon', 'dom:dev.body'], axes: false}
       items: [{id: T_met, type: surface, expr: ht.T, unit: mK}]
     - id: T_line
       type: plot1d
