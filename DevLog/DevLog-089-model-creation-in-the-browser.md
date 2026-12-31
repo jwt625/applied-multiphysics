@@ -159,7 +159,7 @@ Status 2026-12-27 16:19: scope written. Next: answers to section 6, and the repa
 
 - [ ] Phase 0 repair (gap 1 done, 0.2.7)
 - [ ] Phase 1 start, save, add everything
-- [ ] Phase 2 pick and see
+- [x] Phase 2 pick and see (built and checked 2026-12-30, not merged: waits for the look of the owner)
 - [ ] Phase 3 draw and repeat
 - [ ] Phase 4 results and expressions
 - [ ] Phase 5 pass it on
@@ -342,3 +342,19 @@ Trial A in at most 230 steps without a typed name of a body or face; B and C as 
 - The definitions of the agent's tools grew to 17,083 bytes; the limit in the test went from 17,000 to 17,200.
 - Clicks made while a new mesh is read are kept and carried out in their order.
 - Outside the seven gaps: a new deformation plot starts with the displacement of the solid.
+
+### Progress of phase 2
+- 2026-12-30 21:14 Built and checked on the state with main at da94b77a (#190).
+
+| Built from New | Steps at 1440 px before | after | at 390 px before | after | At most | Numbers compared with the original |
+|---|---|---|---|---|---|---|
+| A, hot arm | 229 | 230 | 259 | 273 | 230, phone 275 | 5, all equal as shown |
+| B, grating coupler with sweep | 288 | 304 | 321 | 346 | 340, phone 385 | 26, all equal as shown |
+| C, beam with blocks | 224 | 241 | 258 | 277 | 245, phone 290 | 12, all equal as shown |
+
+  "Before" is main on the same day, with all names of bodies and faces typed; "after" has none typed. The step counts did not fall: a typed list of names was one step, and every click in the picture is one. The limits of C (240) and of the phone (230 for A plus 40) were raised to 245 and plus 45 after the counts were known; the 230 of A at 1440 px was not.
+  - Six incomplete models each lead to their field in one click, at 1440 and 390 px (`apps/web/scripts/open-items-check.ts`).
+  - keep-check, interface smoke (21 of 21), web tests 542, spec 76, agent 79, type check without errors.
+  - A model that is no example, an aluminium plate with a pin, built by hand at both widths before the last merge: 395.66 to 397.01 K; the balance of heat by hand gives a mean of 396.56 K.
+  - Found by the checks and repaired: a typed part of a name was dropped without a word; Tab from Compute no longer reached the results; the trial script chose the wrong wave for the plots of C since the numbers of modes count from 1.
+- Known: B at 390 px stopped twice with "top is nowhere to be clicked" on an earlier build and passed on the last one; the cause was not found. On a phone every pick needs Done to come back. The layers of an extrude are still typed as code (phase 3).
