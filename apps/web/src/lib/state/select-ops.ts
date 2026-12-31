@@ -8,6 +8,7 @@ type SelectOp = Extract<TreeOp, { op: 'select' }>;
 /** the entry of the model that holds the list at `pointer`, and the pointer of the list */
 function placeOf(data: unknown, pointer: string): { list: string; now: string[] | null; id: string } | string {
 	const own = keysAt(data, pointer), at = own ? getKeys(data, own) : undefined;
+	if (own && own.length < 2) return `no entry with a selection at ${pointer || 'the model'}`;
 	if (own && isObj(at)) {
 		const s = at.select;
 		if (s !== undefined && !Array.isArray(s)) return `the selection at ${pointer} is not a list of names`;

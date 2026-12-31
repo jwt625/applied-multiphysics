@@ -21,6 +21,7 @@ function fakeEditor() {
       calls.push(op);
       const mats = (data as { materials: Array<{ id: string }> }).materials;
       if (op.op === 'add') return op.type === 'material' ? { ok: true, patch: [{ op: 'add', path: '/materials/-', value: { id: op.id ?? 'mat1', select: [] } }], id: op.id ?? 'mat1', pointer: `/materials/${mats.length}` } : { ok: false, reason: `no type '${op.type}' under ${op.parent}` };
+      if (op.op === 'select') return { ok: true, patch: [{ op: 'replace', path: `${op.pointer}/select`, value: op.set ?? [...(op.add ?? [])] }], id: 'steel', pointer: op.pointer, note: '1 selected' };
       // rename of material 0 with its provenance keys (as the real builder updates dotted paths)
       if (op.op === 'rename') return { ok: true, patch: [{ op: 'replace', path: '/materials/0/id', value: op.id }, ...['E', 'nu'].map((k) => ({ op: 'move' as const, from: `/provenance/values/materials.steel.override.${k}`, path: `/provenance/values/materials.${op.id}.override.${k}` }))], id: op.id, pointer: '/materials/0', note: 'no references' };
       if (op.op === 'duplicate') return { ok: true, patch: [{ op: 'add', path: '/materials/-', value: { id: op.id ?? 'steel2', override: { E: { value: 200, unit: 'GPa' }, nu: 0.3 }, select: ['dom:plate'] } }], id: op.id ?? 'steel2', pointer: `/materials/${mats.length}` };
@@ -69,14 +70,22 @@ test('edit_tree: one agent op with the reason; refusals carry the reason and the
   const bad = await s.execute('edit_tree', { op: 'add', parent: '/materials', type: 'gold', reason: 'x' });
   assert.equal(headJson(txt(bad))?.error, 'refused');
   assert.deepEqual(blockJson(txt(bad)), { reason: "no type 'gold' under /materials", types: [{ type: 'material' }] });
+  // the bodies of a selection by their names, in place of the list
+  const sel = await s.execute('edit_tree', { op: 'select', pointer: '/materials/@st37', ids: ['dom:plate'], reason: 'choose the plate' });
+  assert.equal((blockJson(txt(sel)) as { note: string }).note, '1 selected');
+  assert.deepEqual((calls.at(-1) as { set: string[] }).set, ['dom:plate']);
+  const none = await s.execute('edit_tree', { op: 'select', pointer: '/materials/@st37', ids: [], reason: 'choose again' });
+  assert.equal((blockJson(txt(none)) as { note: string }).note, '1 selected');
+  assert.deepEqual((calls.at(-1) as { set: string[] }).set, []);
+  assert.equal(headJson(txt(await s.execute('edit_tree', { op: 'select', pointer: '/materials/@st37', reason: 'x' })))?.error, 'missing_argument');
   const del = await s.execute('edit_tree', { op: 'delete', pointer: '/materials/@st37', reason: 'x' });
   assert.match(txt(del), /refused: steel is referenced/);
   assert.equal(headJson(txt(await s.execute('edit_tree', { op: 'add', parent: '/materials', reason: 'x' })))?.error, 'missing_argument');
   assert.equal(headJson(txt(await s.execute('edit_tree', { op: 'rename', pointer: '/materials/0', reason: 'x' })))?.error, 'missing_argument');
   assert.equal(headJson(txt(await s.execute('edit_tree', { op: 'delete', reason: 'x' })))?.error, 'missing_argument');
   assert.equal(headJson(txt(await s.execute('edit_tree', { op: 'delete', pointer: '/x' })))?.error, 'invalid_input');
-  assert.equal(fx.log.ops.length, 2);
-  assert.deepEqual(calls.map((c) => (c as TreeOp).op), ['add', 'rename', 'add', 'delete']);
+  assert.equal(fx.log.ops.length, 4);
+  assert.deepEqual(calls.map((c) => (c as TreeOp).op), ['add', 'rename', 'add', 'select', 'select', 'delete']);
 });
 
 test('define_sweep: built from values or a range, applied, chosen, read back; remove refusal; argument errors', async () => {
