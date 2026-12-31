@@ -12,14 +12,14 @@
 // `refine` (local cell sizes at faces and boxes) adds planes along the axes it acts on, never making a cell of the plain
 // grid larger (boxsize.ts, DevLog-072); ownership and names are the same.
 
-import type { EntityRef, Mesh } from '@amp/geom';
+import { addSolidNames, type EntityRef, type Mesh } from '@amp/geom';
 import { buildGrid, type GridPart } from './grid/index.mjs';
 import { halved, refinedAxis, type SizeSource } from './boxsize.ts';
 import { meshHash, tagHash } from './sha256.ts';
 import { solidQuality } from './quality.ts';
 import { FRESH } from '@amp/spec/fresh';
 
-export interface Box3 { id: string; x: [number, number]; y: [number, number]; z: [number, number]; priority?: number }
+export interface Box3 { id: string; /** a copy of an array: names that stand for it too */ also?: string[]; x: [number, number]; y: [number, number]; z: [number, number]; priority?: number }
 export interface BoxGridOptions {
   /** in-plane target cell size (m) */
   h: number;
@@ -51,11 +51,13 @@ function boxSources(boxes: Box3[], refine: NonNullable<BoxGridOptions['refine']>
   for (const r of refine) {
     if (!(r.h > 0)) throw new Error('mesh: refine h must be > 0');
     for (const s of r.select) {
-      const m = /^(dom|bnd):(.+?)(?:\.(xmin|xmax|ymin|ymax|zmin|zmax))?(?:#\d+)*$/.exec(s), b = m ? boxes.find((x) => x.id === m[2]) : undefined;
-      if (!b || (m![1] === 'bnd') !== (m![3] !== undefined)) throw new Error(`mesh: refine selection '${s}' names no box or box face of this grid (have: ${boxes.map((x) => `dom:${x.id}`).join(', ')}; faces bnd:<box>.xmin, xmax, ymin, ymax, zmin, zmax)`);
-      const R = [b.x, b.y, b.z];
-      if (m![1] === 'dom') R.forEach((q, d) => out[d]!.push({ a: q[0], b: q[1], h: r.h }));
-      else { const d = DIRS.indexOf(m![3]!), x = R[d >> 1]![d & 1]!; out[d >> 1]!.push({ a: x, b: x, h: r.h }); }
+      const m = /^(dom|bnd):(.+?)(?:\.(xmin|xmax|ymin|ymax|zmin|zmax))?(?:#\d+)*$/.exec(s), on = m ? boxes.filter((x) => x.id === m[2] || x.also?.includes(m[2]!)) : [];
+      if (!on.length || (m![1] === 'bnd') !== (m![3] !== undefined)) throw new Error(`mesh: refine selection '${s}' names no box or box face of this grid (have: ${boxes.map((x) => `dom:${x.id}`).join(', ')}; faces bnd:<box>.xmin, xmax, ymin, ymax, zmin, zmax)`);
+      for (const b of on) {
+        const R = [b.x, b.y, b.z];
+        if (m![1] === 'dom') R.forEach((q, d) => out[d]!.push({ a: q[0], b: q[1], h: r.h }));
+        else { const d = DIRS.indexOf(m![3]!), x = R[d >> 1]![d & 1]!; out[d >> 1]!.push({ a: x, b: x, h: r.h }); }
+      }
     }
   }
   return out;
@@ -213,6 +215,7 @@ export function meshBoxes(boxes: Box3[], o: BoxGridOptions): Mesh {
       fb.push(bi);
     }
   }
+  addSolidNames({ domains, boundaries }, boxes);
   const fc = Int32Array.from(fconn), fbi = Int32Array.from(fb);
   const qual = solidQuality(nodes, conn, 'hex8');
   const mesh: Mesh = {

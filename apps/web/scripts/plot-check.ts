@@ -57,12 +57,17 @@ export function checkFields(sol: Solution, pick: ViewRules['pick'] = pickStep): 
 	return out;
 }
 
-/** Modes table: a value of a physics stands on a line only if that physics has a field at this step, and none is lost. */
+/** Modes table: a value of a physics stands on a line only if that physics has a field at this step, and none is lost. The
+ *  wavevector of a band structure is one value per point of the path and stands on the line of each mode saved there. */
 export function checkModes(sol: Solution, modes: ViewRules['modes'] = modeTable): Array<{ name: string; step: number; message: string }> {
-	const t = modes(sol), out: Array<{ name: string; step: number; message: string }> = [];
+	const t = modes(sol), out: Array<{ name: string; step: number; message: string }> = [], path = (sol as { wave2d?: { bands?: { k?: number[][]; fieldSteps?: Array<{ step: number; k: number }> } } }).wave2d?.bands;
 	t?.columns.forEach((c, i) => {
 		const p = c.key.includes('.') ? c.key.slice(0, c.key.indexOf('.')) : '', own = new Set(sol.fields.flatMap((f) => (f.physics === p && f.step !== undefined ? [f.step] : [])));
 		for (const row of t.rows) if (p && own.size && row.cells[i] !== null && !own.has(row.k)) out.push({ name: c.key, step: row.k, message: `the Modes table gives ${c.key} on a line without a mode of ${p}` });
+		if (path?.fieldSteps && /(^|\.)k[xyz]$/.test(c.key)) {
+			for (const { step, k } of path.fieldSteps) { const want = path.k?.[k]?.['xyz'.indexOf(c.key.at(-1)!)] ?? null, shown = t.rows.find((row) => row.k === step)?.cells[i] ?? null; if (shown !== want) out.push({ name: c.key, step, message: `the Modes table gives ${shown} for ${c.key}, the mode has ${want}` }); }
+			return;
+		}
 		const given = Object.entries(sol.scalars).filter(([k, s]) => k.startsWith(`${c.key}_`) && /^\d+$/.test(k.slice(c.key.length + 1)) && Number.isFinite(s.value)).length, shown = t.rows.filter((row) => row.cells[i] !== null).length;
 		if (given !== shown) out.push({ name: c.key, step: -1, message: `the Modes table shows ${shown} of ${given} values of ${c.key}` });
 	});

@@ -13,6 +13,7 @@ import { treeOpPatch, type TreeOp } from '../src/lib/state/edit-ops.ts';
 import { openItems } from '../src/lib/state/open-items.ts';
 import { optionProblems } from '../src/lib/state/options.ts';
 import { pictureMesh } from '../src/lib/engine/picture.ts';
+import { find } from '../src/lib/gfx/view-ops.ts';
 
 registerHooks({
 	resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.(ts|js|mjs|json)$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)),
@@ -183,4 +184,39 @@ test('every start and end of picking and every change of the level makes older c
 	p.setLevel('bnd', true); next();
 	p.start({ pointer: '/physics/0/bcs/1/select', kinds: ['bnd'], label: 'y' }); next();
 	p.stop(); next();
+});
+
+test('shapes that cannot be built are the only ones left out, wherever they stand among many others', () => {
+	const box = (id: string, i: number, ok = true) => ({ id, type: 'box', settings: ok ? { size: ['1 mm', '1 mm', '1 mm'], center: [`${i} mm`, '0 mm', '0 mm'] } : {} });
+	const rect = (id: string, i: number, ok = true) => ({ id, type: 'rect', settings: ok ? { size: ['1 mm', '1 mm'], center: [`${2 * i} mm`, '0 mm'] } : {} });
+	const draw = (dim: number, features: unknown[]) => pictureMesh({ geometry: { dim, features }, params: {}, materials: [], physics: [], studies: [], mesh: { size: {} } });
+	const many = Array.from({ length: 30 }, (_, i) => i);
+	for (const [dim, shape] of [[3, box], [2, rect]] as const) for (const at of [0, 15, 30]) {
+		const p = draw(dim, [...many.slice(0, at).map((i) => shape(`s${i}`, i)), shape('bad', 0, false), ...many.slice(at).map((i) => shape(`s${i}`, i))]);
+		assert.deepEqual(p.picture.left.map((x) => x.id), ['bad'], `${dim}D at ${at}`);
+		assert.equal(p.mesh.entities.domains.length, 30);
+	}
+	// a size of 0, and a shape that is refused only beside the others
+	const cyl = (radius: string, axis: string) => ({ id: 'bad', type: 'cylinder', settings: { radius, height: '1 mm', base: ['0 mm', '5 mm', '0 mm'], axis } }), boxes = many.map((i) => box(`s${i}`, i));
+	for (const x of [cyl('0 mm', 'z'), cyl('1 mm', 'x'), { ...box('bad', 0), settings: { size: ['0 mm', '1 mm', '1 mm'], center: ['0 mm', '5 mm', '0 mm'] } }]) {
+		const p = draw(3, [x, ...boxes]);
+		assert.deepEqual(p.picture.left.map((y) => y.id), ['bad'], JSON.stringify(x.settings));
+	}
+	// two of them, and a shape made from one of them
+	const two = draw(2, [rect('bad', 0, false), { id: 'cut', type: 'difference', settings: { base: 's0', tools: ['bad'] } }, ...many.map((i) => rect(`s${i}`, i)), rect('late', 0, false)].sort((a, b) => Number(a.id === 'cut') - Number(b.id === 'cut')));
+	assert.deepEqual(two.picture.left.map((x) => x.id).sort(), ['bad', 'cut', 'late']);
+	assert.match(two.picture.left.find((x) => x.id === 'cut')!.why, /^uses bad, which cannot be built/);
+	assert.throws(() => draw(3, [box('a', 0, false), box('b', 1, false)]));
+});
+
+test('names are found on the drawn parts as before, also with many names at once', () => {
+	const base = (id: string) => id.replace(/#.*$/, ''), data = parseSpecText(readFileSync(new URL('../../../sims/chirped-finger-transducer.yaml', import.meta.url), 'utf8'), physicsRegistry()).data as Record<string, unknown>;
+	const e = pictureMesh(data).mesh.entities, E = { dim: 3 as const, dom: e.domains, bnd: e.boundaries, edg: [], pnt: [], bodiesOf: [] };
+	const names = (L: typeof e.boundaries) => [...new Set(L.flatMap((x) => [x.id, ...(x.parent ?? []), ...((x as { ancestors?: string[] }).ancestors ?? [])].flatMap((n) => [n, base(n)])))];
+	for (const [k, L] of [['dom', e.domains], ['bnd', e.boundaries]] as const) for (const x of names(L as typeof e.boundaries)) {
+		const own = L.flatMap((y, i) => ([y.id, ...(y.parent ?? []), ...((y as { ancestors?: string[] }).ancestors ?? [])].some((p) => p === x || base(p) === x) ? [i] : []));
+		assert.deepEqual(find(E, [x])[k], own, x);
+	}
+	assert.deepEqual(find(E, ['bnd:nothing', 'bnd:nothing']).unknown, ['bnd:nothing', 'bnd:nothing']);
+	assert.equal(find(E, [...names(e.boundaries), ...names(e.boundaries)]).bnd.length, e.boundaries.length);
 });

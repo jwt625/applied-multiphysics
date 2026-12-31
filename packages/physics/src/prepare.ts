@@ -23,7 +23,8 @@ import { asWhole, activeData, validateSpec, resolveParams, resolveQuantity } fro
 import { sideNotes } from './common/side-gaps.ts';
 import { meshFromSpec } from '@amp/mesh/spec';
 import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, revolveProjector, periodicSelections } from '@amp/mesh';
-import { makeResolver, geometryFromSpec, isStack3D } from '@amp/geom/spec';
+import { addSolidNames } from '@amp/geom';
+import { makeResolver, geometryFromSpec, isStack3D, solidShapes } from '@amp/geom/spec';
 import { physicsRegistry } from './registrations.ts';
 import { boxMesh } from './common/mesh.ts';
 import { hexToTet10 } from './elastic/hex2tet.ts';
@@ -273,12 +274,13 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
     // the Kuhn split of the doubled grid is a nested refinement of the Kuhn split (every fine tet lies in one coarse
     // tet; checked 2026-11-06, DevLog-010 s.9), and building it directly is about 100x cheaper than refineUniform
     let nn = [n(s.x), n(s.y), n(s.z, ms.size?.hmaxZ !== undefined ? R.q(ms.size.hmaxZ) : hmax)];
-    const mk = () => boxMesh({ x: s.x, y: s.y, z: s.z, nx: nn[0]!, ny: nn[1]!, nz: nn[2]!, cell: 'tet10', id: s.id });
+    const plain = () => boxMesh({ x: s.x, y: s.y, z: s.z, nx: nn[0]!, ny: nn[1]!, nz: nn[2]!, cell: 'tet10', id: s.id });
+    const mk = () => { const b = plain(); addSolidNames(b.entities, [s]); return b; };
     const m = mk();
     notes.push('mesh: tet10 Kuhn box (packages/physics common/mesh.ts boxMesh), nested levels by doubling the grid');
     return { m, refine: () => { nn = nn.map((v) => 2 * v); return mk(); } };
   }
-  if (G.dim === 3 && G.solids.length === 1 && G.solids[0]!.type === 'cylinder') {
+  if (G.dim === 3 && !G.stack && G.solids.length === 1 && G.solids[0]!.type === 'cylinder') {
     const c = G.solids[0]!;
     const hmax = R.q(((raw.mesh ?? {}) as { size?: { hmax?: unknown } }).size?.hmax);
     const m = meshCylinder(c, { mesh2d: { hmax }, dz: hmax, cell: 'tet4', order });
@@ -310,9 +312,9 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
 function levelMesh(raw: Record<string, unknown>, spec: Spec, type: string, f: number, notes: string[], elastic: boolean, slices?: boolean): Mesh {
   const k = Math.round(-Math.log2(f));
   const nested = k >= 0 && Math.abs(2 ** -k - f) <= 1e-12 * f;
-  const feats = (spec.geometry as { features: Array<{ type: string }> }).features;
+  const feats = solidShapes((spec.geometry as { features: Array<{ type: string }> }).features);
   const ord = ((spec.physics ?? []).find((p) => p.type === type) as { settings?: { order?: number } } | undefined)?.settings?.order ?? 2;
-  const simplexOk = (spec.geometry as { dim: number }).dim === 2 || (feats.length === 1 && (feats[0]!.type === 'cylinder' || (feats[0]!.type === 'box' && ord === 2)))
+  const simplexOk = (spec.geometry as { dim: number }).dim === 2 || (feats.length === 1 && !feats[0]!.many && (feats[0]!.type === 'cylinder' || (feats[0]!.type === 'box' && ord === 2)))
     || isStack3D(spec.geometry as { dim: number; features: Array<{ type: string }> }) || feats.some((q) => q.type === 'revolve')
     || (feats.every((q) => q.type === 'box') && !!((raw.mesh ?? {}) as { refine?: unknown[] }).refine?.length);
   if (nested && simplexOk) {
@@ -367,7 +369,7 @@ interface MatContext {
     /** settings.loss of that physics (library dkappa/dlambda is bound only then) and its dkappadlambda overrides */
     loss?: boolean; kOverrides?: Set<string> }>;
   /** physics nodes the study solves (a missing property is reported only where a solved physics uses it) */
-  nodes?: Array<{ id?: string; type: string; select?: unknown }>;
+  nodes?: Array<{ id?: string; type: string; select?: unknown; settings?: unknown }>;
   /** '<solid> <material>': solved with the stiffness tensor of the material when it has one */
   fullStiffness?: Set<string>;
   /** library Pockels coefficients outside their stated wavelength give a note instead of a stop */
@@ -635,8 +637,10 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
       const optT = lawUsed || byTref ? mc.Tref : Tm;
       if (byTref && !lawUsed && !has(rec, 'n') && !has(rec, 'eps_r') && dependsOnT(lib!, id, 'n', { lambda: mc.lambda! }))
         notes.push(`materials.${m.id} (${ref}): no material temperature given; library index at the thermo-optic reference temperature ${mc.Tref} K`);
-      const guide = mc.noWavelength && lib && !has(rec, 'n') && !has(rec, 'eps_r') ? opticalUser(m, mc, ['emw-2d']) : undefined;
-      if (guide) throw new Error(`${guide.id ?? guide.type}: no wavelength for the library material '${m.id}' (${ref}): its permittivity holds at low frequency and its refractive index at a stated wavelength, and this ${mc.noWavelength} study gives none. ${mc.noWavelength === 'eigen' ? 'Give the study a search frequency (settings.shift), or override' : 'Override'} n or eps_r of the material`);
+      // a 2D wave that asks for the low-frequency permittivity takes no library index at all
+      const lowEps = lowPermittivity(opticalUser(m, mc, ['emw-2d']));
+      const guide = mc.noWavelength && lib && !lowEps && !has(rec, 'n') && !has(rec, 'eps_r') ? opticalUser(m, mc, ['emw-2d']) : undefined;
+      if (guide) throw new Error(`${guide.id ?? guide.type}: no wavelength for the library material '${m.id}' (${ref}): its permittivity holds at low frequency and its refractive index at a stated wavelength, and this ${mc.noWavelength} study gives none. ${mc.noWavelength === 'eigen' ? 'Give the study a search frequency (settings.shift), override' : 'Override'} n or eps_r of the material, or set permittivity: low-frequency in the settings of physics '${guide.id ?? guide.type}'`);
       // emw-2d alone: an override n (or kappa) without an override eps_r states the optical index; a library eps_r
       // (e.g. a low-frequency permittivity) is not fetched, so the module uses that n in every study type
       const emwOnly = types.length === 1 && types[0] === 'emw-2d';
@@ -646,7 +650,7 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
       const fromLib: string[] = [], skipped: string[] = [];
       let wrongLight: { text: string; chosen: boolean } | null = null;
       for (const p of need) {
-        if (has(rec, p) || !lib) continue;
+        if (has(rec, p) || !lib || (lowEps && (p === 'n' || p === 'kappa'))) continue;
         if (nGiven && (p === 'eps_r' || p === 'tan_delta')) {
           try { libGet(id, p, libOpts(p, Tm), `materials.${m.id} (${ref})`, tWhy(p)); skipped.push(p); } catch { /* not in the library: nothing skipped */ }
           continue;
@@ -752,8 +756,10 @@ function opticalIndexStop(m: { id: string; ref?: string; select: readonly string
 const GIVE_T = 'Give the material a temperature (T)';
 const needsT = (T: number | undefined, why: string | undefined) => T === undefined && /depends on T\b/.test(why ?? '');
 
+const lowPermittivity = (ph: { settings?: unknown } | undefined): boolean => (ph?.settings as { permittivity?: string } | undefined)?.permittivity === 'low-frequency';
+
 /** First solved physics of the given types that has the material on one of its domains. */
-function opticalUser(m: { select: readonly string[] }, mc: MatContext, types: readonly string[]): { type: string; id?: string } | undefined {
+function opticalUser(m: { select: readonly string[] }, mc: MatContext, types: readonly string[]): { type: string; id?: string; settings?: unknown } | undefined {
   if (!mc.nodes || !mc.domainsOf) return undefined;
   const doms = mc.domainsOf(m.select);
   return mc.nodes.find((n) => types.includes(n.type) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
@@ -810,7 +816,7 @@ function unusedMeshSettings(raw: Record<string, unknown>): string[] {
   const g = raw.geometry as { dim: number; features: Array<{ type: string }> };
   if (g.dim !== 3 || isStack3D(g) || g.features.some((f) => f.type === 'revolve')) return [];
   const mb = (raw.mesh ?? {}) as { size?: Record<string, unknown>; refine?: unknown[] };
-  const graded = g.features.every((q) => q.type === 'box') && !!mb.refine?.length;
+  const graded = solidShapes(g.features).every((q) => q.type === 'box') && !!mb.refine?.length;
   return [...(mb.refine?.length && !graded ? ['mesh.refine'] : []), ...[...(graded ? [] : ['hmin', 'grading']), 'maxLayerAspect'].filter((k) => mb.size?.[k] !== undefined).map((k) => `mesh.size.${k}`)];
 }
 
@@ -847,7 +853,9 @@ function opticalPermittivity(spec: Spec, study: StudyNode, nodes: Array<{ id: st
   libAll: MaterialLibrary | null, runT: number | undefined, mc: MatContext, notes: string[], lambdaAt?: number): void {
   const scope = scopeOf(spec);
   for (const ph of nodes) {
-    if (ph.type !== 'emw' && ph.type !== 'emw-axisym') continue;
+    // a 2D wave comes here only with permittivity: low-frequency, for the comparison with the index at the end
+    const flat = ph.type === 'emw-2d' && lowPermittivity(ph);
+    if (ph.type !== 'emw' && ph.type !== 'emw-axisym' && !flat) continue;
     const choice = (ph.settings as { permittivity?: string } | undefined)?.permittivity;
     const f = lambdaAt !== undefined ? C0 / lambdaAt : searchFrequency(spec, study, ph.id);
     if (!(f > 0)) {
@@ -863,7 +871,7 @@ function opticalPermittivity(spec: Spec, study: StudyNode, nodes: Array<{ id: st
     for (const m of spec.materials ?? []) {
       const rec = table[m.id], ov = ((m as { override?: Record<string, unknown> }).override ?? {}) as Record<string, unknown>;
       if (!rec || !mc.domainsOf!(m.select).some((d) => doms.has(d))) continue;
-      if ('eps_r' in ov) continue;   // stated in the model
+      if ('eps_r' in ov || (flat && 'n' in ov)) continue;   // stated in the model
       const ref = (m as { ref?: string }).ref, id = ref?.replace(/^materials\//, '');
       const lib = libraryOf(libAll, m as { id: string });
       if ('n' in ov && !optical) { notes.push(`warning: material '${m.id}' gives a refractive index n, but this solver reads the permittivity eps_r (library value ${rec.eps_r ?? 'missing'}) and ignores n; override eps_r, or set permittivity: optical in the settings of physics '${ph.id}'`); continue; }

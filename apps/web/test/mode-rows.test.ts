@@ -49,6 +49,16 @@ test('the check of all models finds numbers on a wrong line and a field of anoth
 	assert.match((await checkPlots(bad, 'eig', sol, mesh)).faults.map((x) => x.message).join(), /opt\.E_rphiz has no step 6 \(it has 0 to 3\)|has no step 6/);
 });
 
+test('band structure: a wavevector stands on the line of each of its modes, and a lost or wrong one is found', async () => {
+	const bands = parseYaml(readFileSync(new URL('../../../sims/phc-square-rods-bands.yaml', import.meta.url), 'utf8')).data as any, st = bands.studies[0];
+	const c = await prepareRun({ spec: bands, physicsId: st.physics[0], studyId: st.id, hFactor: 3, level: 0 } as Parameters<typeof prepareRun>[0]) as any, b = await runStudy(c, { studyId: st.id }) as Solution, t = modeTable(b)!, i = t.columns.findIndex((x) => /(^|\.)kx$/.test(x.key)), key = t.columns[i]!.key;
+	assert.ok(t.rows.length > Object.keys(b.scalars).filter((k) => /^kx_\d+$/.test(k)).length / 4 && t.rows.every((r) => r.cells[i] !== null));
+	assert.deepEqual(checkModes(b), []);
+	const bent = (f: (k: number, v: number | null) => number | null) => (s: Parameters<typeof modeTable>[0]) => { const x = modeTable(s)!; return { ...x, rows: x.rows.map((r) => ({ ...r, cells: r.cells.map((v, j) => (j === i ? f(r.k, v) : v)) })) }; };
+	assert.ok(checkModes(b, bent((k, v) => (k === 2 ? null : v))).some((x) => x.name === key && x.step === 2));
+	assert.ok(checkModes(b, bent((k, v) => (k === 2 ? v! + 1 : v))).some((x) => x.name === key && x.step === 2));
+});
+
 test('opening a plot forgets the mode clicked before, from the tree and by the agent', () => {
 	let mode: number | null = 5; const log: string[] = [], v = { dropMode: () => { mode = null; }, select: (p: string) => { log.push(p); }, show: (id: string, type: string) => { log.push(`${id} ${type} ${mode}`); } };
 	const plots = [{ id: 'a', type: 'plot1d' }, { id: 'b', type: 'plot2d' }];

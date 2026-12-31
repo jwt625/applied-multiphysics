@@ -78,7 +78,9 @@ export class Picking implements PickSink {
 		return out;
 	});
 	/** the part under the pointer, by the stored name it belongs to */
-	readonly over = $derived.by((): string | null => { const h = this.view?.hover ?? null; if (!h || !this.on) return null; const k = this.names.get(h) ?? h; for (const [x, ps] of meaning(this.mesh?.entities, this.stored)) if (x === k || ps.includes(k)) return x; return null; });
+	readonly over = $derived.by((): string | null => { const h = this.view?.hover ?? null; if (!h || !this.on) return null; const k = this.names.get(h) ?? h; for (const [x, ps] of this.means) if (x === k || ps.includes(k)) return x; return null; });
+	/** what each stored name stands for; does not change with the pointer */
+	private readonly means = $derived.by(() => meaning(this.mesh?.entities, this.stored));
 
 	/** levels of the field: whether the picture has parts with names at each */
 	levels(): Array<{ level: Level; no: string }> {

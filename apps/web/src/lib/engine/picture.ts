@@ -5,7 +5,7 @@
 // the geometry kernel in every case, so what is picked on such a picture stays valid.
 import { activeData, resolveParams } from '@amp/spec';
 import type { Mesh } from '@amp/geom';
-import { geometryFromSpec, makeResolver, type FeatureNodeLike } from '@amp/geom/spec';
+import { featureFromSpec, geometryFromSpec, makeResolver, type FeatureNodeLike } from '@amp/geom/spec';
 import { meshFromSpec } from '@amp/mesh/spec';
 
 export interface PictureLeft { id: string; why: string }
@@ -28,6 +28,12 @@ const text = (e: unknown) => (e instanceof Error ? e.message : String(e)).replac
 
 const build = (geo: Geo, spec: O) => geometryFromSpec(geo, makeResolver(resolveParams((spec.params ?? {}) as never).scope));
 type Built = ReturnType<typeof build>;
+/** the same; a solid without a size is refused here, not only by the mesh */
+function solidly(geo: Geo, spec: O): Built {
+	const G = build(geo, spec), none = G.dim === 3 && G.solids.find((s) => !(s.type === 'box' ? [s.x, s.y, s.z].every(([a, b]) => b > a) : s.radius > 0 && s.height > 0));
+	if (none) throw new Error(`${none.id}: its size must be above 0`);
+	return G;
+}
 
 /** sizes along the axes, m */
 function extent(G: Built): number[] {
@@ -57,29 +63,39 @@ function withUsers(F: readonly FeatureNodeLike[], id: string): Set<string> {
 
 /** The shapes that can be built, and why the others cannot. */
 function drawable(geo: Geo, spec: O): { geo: Geo; G: Built; sketch: boolean; left: PictureLeft[] } {
-	const left: PictureLeft[] = [];
-	let F = [...geo.features], tries = 24;
+	const left: PictureLeft[] = [], R = makeResolver(resolveParams((spec.params ?? {}) as never).scope);
+	let F = [...geo.features], alone = false, tries = 400;
 	const drop = (ids: Set<string>, why: (id: string) => string) => { for (const f of F) if (ids.has(f.id)) left.push({ id: f.id, why: why(f.id) }); F = F.filter((f) => !ids.has(f.id)); };
-	const flat = F.filter((f) => !SOLIDS.has(f.type));
-	let sketch = false;
-	if (geo.dim === 3 && flat.length && !F.some((f) => f.type === 'extrude' || f.type === 'revolve')) {
-		if (flat.length === F.length) sketch = true;
-		else drop(new Set(flat.map((f) => f.id)), () => 'a sketch that no extrude or revolve shape uses yet');
-	}
+	const dropWith = (id: string, why: string) => drop(withUsers(F, id), (x) => (x === id ? why : `uses ${id}, which cannot be built`));
+	const fault = (g: Geo): string | null => { try { solidly(g, spec); return null; } catch (e) { return text(e); } };
+	/** what is wrong with a shape by itself, whatever stands beside it */
+	const own = (f: FeatureNodeLike): string | null => {
+		if (f.type === 'extrude' || f.type === 'revolve') return null;
+		if (geo.dim === 3 && SOLIDS.has(f.type)) return fault({ dim: 3, features: [f] });
+		try { featureFromSpec(f, R); } catch (e) { return text(e); }
+		return F.some((x) => x !== f && withUsers([f], x.id).size > 1) ? null : fault({ dim: 2, features: [f] });
+	};
 	for (;;) {
+		const flat = F.filter((f) => !SOLIDS.has(f.type)), sketch = geo.dim === 3 && flat.length > 0 && flat.length === F.length;
+		if (geo.dim === 3 && flat.length && !sketch && !F.some((f) => f.type === 'extrude' || f.type === 'revolve')) drop(new Set(flat.map((f) => f.id)), () => 'a sketch that no extrude or revolve shape uses yet');
 		const now: Geo = sketch ? { dim: 2, features: F } : { ...geo, features: F };
 		let why = '';
-		try { return { geo: now, G: build(now, spec), sketch, left }; } catch (e) { why = text(e); }
-		// the last shape without which the others can be built
-		let found: Set<string> | null = null;
-		for (let k = F.length - 1; k >= 0 && tries > 0 && F.length > 1; k--, tries--) {
-			const gone = withUsers(F, F[k]!.id), rest = F.filter((f) => !gone.has(f.id));
-			if (!rest.length) continue;
-			try { build({ ...now, features: rest }, spec); found = gone; } catch { continue; }
-			drop(gone, (id) => (id === F[k]?.id || [...gone][0] === id ? why : `uses ${[...gone][0]}, which cannot be built`));
-			break;
+		try { return { geo: now, G: solidly(now, spec), sketch, left }; } catch (e) { why = text(e); }
+		if (!alone) {
+			alone = true;
+			const bad = F.flatMap((f) => { const w = own(f); return w === null ? [] : [{ id: f.id, why: w }]; });
+			for (const b of bad) if (F.some((f) => f.id === b.id)) dropWith(b.id, b.why);
+			if (!F.length) throw new Error(why);
+			if (bad.length) continue;
 		}
-		if (!found) throw new Error(why);
+		// the last shape without which the others can be built
+		let found = '';
+		for (let k = F.length - 1; k >= 0 && tries > 0 && !found; k--, tries--) {
+			const gone = withUsers(F, F[k]!.id), rest = F.filter((f) => !gone.has(f.id));
+			if (rest.length && fault({ ...now, features: rest }) === null) found = F[k]!.id;
+		}
+		if (!found) throw new Error(left[0]?.why ?? why);
+		dropWith(found, why);
 	}
 }
 

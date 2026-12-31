@@ -56,6 +56,9 @@ export interface Registration {
   refs?: readonly string[];
   /** Extra semantic checks; issue paths are relative to the node. */
   check?(node: Record<string, unknown>, ctx: CheckContext): CheckIssue[];
+  /** feature: why a name `<feature>.<sub>...` can stand for nothing, known from the model alone (a copy beyond the count
+   * of an array), or null. Every selection is asked. */
+  goneName?(node: Record<string, unknown>, sub: readonly string[], ctx: CheckContext): string | null;
   description?: string;
   /** Set on seed registrations that another lane is expected to supersede. */
   provisional?: boolean;
