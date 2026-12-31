@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { parseYaml } from '@amp/spec';
 import type { FieldData, Solution } from '@amp/spec/types';
-import { entry, exprSteps, keyIsTaken, lineSteps, lostNames, missingStep, newName, nextStep, plotAt, saveStep, stepKey, stepsAt, stepValue, stepWord, studySteps, tellsOther } from '../src/lib/gfx/step-list.ts';
+import { entry, exprSteps, keyIsTaken, itemNames, lineSteps, missingStep, newName, nextStep, plotAt, saveStep, stepKey, stepsAt, stepValue, stepWord, studySteps, tellsOther, withValue } from '../src/lib/gfx/step-list.ts';
 import { formFromText, severalFromText, stepForm, valuesFromText } from '../src/lib/ui/step-form.ts';
 
 const f = (name: string, step?: number, physics = 'p'): FieldData => ({ name, unit: '1', space: 'H1P1', components: 1, data: Float64Array.of(0), physics, ...(step !== undefined ? { step } : {}) });
@@ -91,13 +91,28 @@ test('a step saved in a line plot: curves of another study and hidden ones keep 
 		{ op: 'replace', path: `${at}/label`, value: 'Mode 3' }, { op: 'remove', path: `${at}/items/0/label` },
 	]);
 	assert.deepEqual(saveStep(d, 'g', 0, st, can.ids).filter((o) => o.path.endsWith('label')), [], 'true names stay');
-	assert.deepEqual(lostNames(d, 'g', 2, st, can.ids), ['mode 1']);
+	assert.deepEqual(itemNames(d, 'g', 2, st, can.ids), [{ id: 'a', old: 'mode 1', to: '' }]);
 	assert.equal(newName(d, 'g', 2, st, ['a']), 'Mode 3, p.u');
 	assert.equal(stepsAt(d, 'g', can.ids), `${at}/items/1`);
 	assert.equal(stepsAt(d, 'g', ['a']), at, 'given by the plot');
 	// a map without a label is called by its id
 	const m = { results: { plots: [{ id: 'tone_1', type: 'plot2d', items: [{ id: 's', type: 'surface', expr: 'p.u', steps: 0 }] }] } };
 	assert.deepEqual(saveStep(m, 'tone_1', 1, st, ['s']), [{ op: 'replace', path: `${at}/items/0/steps`, value: 1 }, { op: 'add', path: `${at}/label`, value: 'Mode 2, p.u' }]);
+});
+
+test('driven steps: only the value in a name changes, the words stay; modes and unclear names keep the other rule', () => {
+	const q = steps('freq', [1.42e9, 1.62e9, 0.25e9], 'Hz'), t = steps('time', [0.001, 0.0205], 's'), a = steps('param', [1, 2.5], 'V', 'voltage'), m = steps('eigen', [1.42e9, 1.62e9], 'Hz');
+	for (const [text, k, s, was, to] of [
+		['Movement along the top of the silicon, 1.62 GHz', 0, q, 1, 'Movement along the top of the silicon, 1.42 GHz'],
+		['at 1620 MHz, 1 V', 0, q, 1, 'at 1420 MHz, 1 V'], ['1.620GHz', 0, q, 1, '1.420GHz'], ['1.62 GHz', 0, q, undefined, '1.42 GHz'],
+		['2 GHz', 2, q, 1, '0.25 GHz'], ['after 1 ms', 1, t, 0, 'after 20.5 ms'], ['Potential at 1.0 V', 1, a, 0, 'Potential at 2.5 V'],
+		['1.62 GHz, five times 0.324 GHz', 0, q, 1, ''], ['1.42 and 1.62 GHz', 0, q, 1, ''], ['1.42-1.62 GHz', 0, q, 1, ''], ['-1 V', 1, a, 0, ''],
+		['end of the pulse of 5 ms', 1, t, 0, ''], ['Swinging sideways, 1.62 GHz', 0, m, 1, ''], ['sideways', 0, q, 1, ''],
+	] as const) assert.equal(withValue(text, k, s, was), to, text);
+	const at = '/results/plots/0', val = { values: [1.62], unit: 'GHz' }, d = { results: { plots: [{ id: 'g', type: 'plot1d', label: 'Along the top, 1.62 GHz', items: [{ id: 'a', type: 'linegraph', expr: 'p.u', label: 'up, 1.62 GHz', steps: val }, { id: 'b', type: 'linegraph', expr: 'p.w', label: '1.42 and 1.62 GHz', steps: val }] }] } };
+	assert.deepEqual(saveStep(d, 'g', 0, q, ['a', 'b']).slice(2), [{ op: 'replace', path: `${at}/label`, value: 'Along the top, 1.42 GHz' }, { op: 'replace', path: `${at}/items/0/label`, value: 'up, 1.42 GHz' }, { op: 'remove', path: `${at}/items/1/label` }]);
+	assert.deepEqual(plotAt(d.results.plots[0] as never, 0, q).items.map((i) => i.label), ['up, 1.42 GHz', undefined]);
+	assert.equal(newName({ results: { plots: [{ ...d.results.plots[0], label: '1 to 1.62 GHz' }] } }, 'g', 0, q, ['a']), '1.42 GHz, p.u');
 });
 
 test('settings: every form of the format reads and goes back as it was; texts are typed from 1', () => {

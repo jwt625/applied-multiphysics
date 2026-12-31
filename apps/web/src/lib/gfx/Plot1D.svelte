@@ -16,7 +16,7 @@
 	import { onMount, untrack, type ComponentProps } from 'svelte';
 	import type StepPick from './StepPick.svelte';
 	import StepSaved from './StepSaved.svelte';
-	import { keyIsTaken, lineSteps, lostNames, newName, nextStep, plotAt, saveStep, stepKey, stepsAt, stepValue, stepWord } from './step-list';
+	import { keyIsTaken, lineSteps, itemNames, newName, nextStep, plotAt, saveStep, stepKey, stepsAt, stepValue, stepWord } from './step-list';
 
 	let { s, group, data = null, onms, line = $bindable(null), alone = true, keys = true, onsetting }: { /** lead to a setting of the plot */ onsetting?: (node: string, key: string) => void; s: Session; group: string; /** the list of modes, frequencies or times for the head of the pane; null: nothing here is drawn at one */ line?: ComponentProps<typeof StepPick> | null; /** no picture beside it that "[" and "]" could mean */ alone?: boolean; keys?: boolean; /** spec data to plot (a drag preview passes its own) */ data?: unknown; onms?: (ms: number) => void } = $props();
 	const spec = $derived(data ?? s.model.data);
@@ -99,7 +99,7 @@
 </script>
 
 <div class="p1" class:stale bind:this={box}>
-	{#if shown !== null && can && st}<div class="moved"><StepSaved {word} now={shown} named={can.named} name={saved?.label || group} rename={newName(spec, group, shown, st, can.ids)} lost={lostNames(spec, group, shown, st, can.ids)} onback={back} onsave={save}
+	{#if shown !== null && can && st}<div class="moved"><StepSaved {word} now={shown} named={can.named} name={saved?.label || group} rename={newName(spec, group, shown, st, can.ids)} items={itemNames(spec, group, shown, st, can.ids)} onback={back} onsave={save}
 		onsetting={can.named.length > 1 ? () => onsetting?.(stepsAt(spec, group, can.ids), 'steps') : undefined} /></div>{/if}
 	{#if out?.map}
 		<div class="mp"><SweepMap map={out.map.map} name={out.map.name} tip={out.map.tip} bind:log={logY} /></div>

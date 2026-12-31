@@ -72,7 +72,7 @@
 	import { solvedCells } from '@amp/post/solved';
 	import { applyCamera, cameraPose, currentPreset, presetDirection, type CameraPreset } from './camera';
 	import { pickStep, plotStep, stepsIn } from './step-pick';
-	import { exprSteps, keyIsTaken, lostNames, missingStep, newName, nextStep, saveStep, stepKey, stepValue, stepWord } from './step-list';
+	import { exprSteps, keyIsTaken, itemNames, missingStep, newName, nextStep, saveStep, stepKey, stepValue, stepWord } from './step-list';
 	import StepSaved from './StepSaved.svelte';
 	import { displacement, drawnDeformed, largest, motionScale } from './motion';
 	import { boundComponent, componentProblem, decodeView, registerViewState, viewCodeOf, type AxesMode, type ViewState } from './view-link';
@@ -2229,7 +2229,7 @@
 		<DrivenInset run={s.startSeq} w={wave} view={inset} step={field?.step ?? step} box={lay.panel} onclose={() => (inset = 'none')} />
 	{/if}
 	{#if mode === 'results'}
-		{#if stepMoved && onstep}<div class="moved" style:top="{topH + 9 + (animOn && animKind ? animH + 3 : 0)}px"><StepSaved {word} now={stepNow} named={stepsNamed} name={g2?.label || (g2?.id ?? '')} rename={g2 && gBase ? newName(s.model.data, g2.id, stepNow, sol?.steps, [gBase.id]) : ''} lost={g2 && gBase ? lostNames(s.model.data, g2.id, stepNow, sol?.steps, [gBase.id]) : []} onback={() => onstep(null, true)} onsave={saveShownStep} /></div>{/if}
+		{#if stepMoved && onstep}<div class="moved" style:top="{topH + 9 + (animOn && animKind ? animH + 3 : 0)}px"><StepSaved {word} now={stepNow} named={stepsNamed} name={g2?.label || (g2?.id ?? '')} rename={g2 && gBase ? newName(s.model.data, g2.id, stepNow, sol?.steps, [gBase.id]) : ''} items={g2 && gBase ? itemNames(s.model.data, g2.id, stepNow, sol?.steps, [gBase.id]) : []} onback={() => onstep(null, true)} onsave={saveShownStep} /></div>{/if}
 		<GfxNotes one={gAsk.of && stepPick === null && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={`Choose another ${word.toLowerCase()} in the list of the toolbar`} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale && !rev ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} lacking={openModesOf(sol)} />
 	{/if}
 	<GfxStatus {s} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8 + (animOn ? 28 : 0)} />
