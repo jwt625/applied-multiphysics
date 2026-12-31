@@ -36,13 +36,13 @@ const acts = (p: string) => nodeActions(findNode(tree, p)!, siblingsOf(data, p))
 const free = (p: string) => acts(p).filter((a) => !a.no).map((a) => a.id).join(' ');
 
 test('one order on every row; what does not apply says why in a few words', () => {
-	const order = 'show rename duplicate toggle up down yaml delete';
+	const order = 'show rename duplicate repeat toggle up down yaml delete';
 	for (const p of ['/geometry', '/geometry/features/0', '/params', '/params/w', '/couplings/0', '/mesh/size', '/mesh/refine/0', '/studies/0', '/results/plots', '/results/plots/0', '/results/plots/0/items/0']) {
 		assert.equal(acts(p).map((a) => a.id).join(' '), order, p);
 		for (const a of acts(p)) assert.ok(a.no.split(' ').length <= 6 && a.name.split(' ').length <= 3, `${p} ${a.id}: ${a.no}`);
 	}
 	assert.equal(free('/geometry'), 'yaml');
-	assert.equal(free('/geometry/features/0'), 'rename duplicate toggle down yaml delete');
+	assert.equal(free('/geometry/features/0'), 'rename duplicate repeat toggle down yaml delete');
 	assert.equal(free('/params/w'), 'rename duplicate yaml delete');
 	assert.equal(free('/couplings/0'), 'rename yaml delete');
 	assert.equal(free('/mesh/size'), 'yaml delete');

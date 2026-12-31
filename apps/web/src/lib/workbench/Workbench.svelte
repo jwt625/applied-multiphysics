@@ -41,6 +41,8 @@
 	import { Picking } from './picking.svelte';
 	import { RowLight } from './row-light.svelte';
 	import { Drawing } from './drawing.svelte';
+	import ImportOutline from './ImportOutline.svelte';
+	import { importShapes, repeatStart, type Imported } from '../state/array-ops';
 	import type { RowsEdit } from '../ui/table';
 	import { getAt, setOp } from '../state/diff';
 	import Graphics, { type Mode } from '../gfx/Graphics.svelte';
@@ -502,9 +504,21 @@
 		return need.length ? { ...done, message: need.map(notSolvedText).join('; ') } : done;
 	}
 	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, study: s?.solvedStudy ?? null, names: resultNames, params: s?.activeParams ?? null });
+	/** an outline from a file or pasted text: where a polygon can be added */
+	const importEntry = (m: ModelMenuEntry[]): ModelMenuEntry => { const no = m.find((e) => e.type === 'polygon')?.disabled; return { parent: '/geometry', kind: 'feature', type: IMPORT, label: 'Import outline', tip: 'points as text, SVG or DXF, as polygons', head: 'From elsewhere', ...(no ? { disabled: no } : {}) }; };
+	const IMPORT = 'import-outline';
+	let importing = $state(false);
+	async function takeOutlines(list: Imported[]): Promise<boolean> {
+		if (!s) return false;
+		const r = await applyTreeOp(editHost(), { op: 'shapes', shapes: [] }, { reg: s.model.reg, make: (_, d) => ({ op: 'shapes', shapes: importShapes(d, list) }) });
+		if (!r.ok) { say(`import: ${r.reason}`, true); return false; }
+		selected = r.pointer; treeHi = []; highlight = []; mode = 'geometry'; look('result');
+		if (phone()) mobilePane = 'graphics';
+		return true;
+	}
 	function menuFor(n: TreeNode): Array<MenuEntry | ModelMenuEntry> {
 		if (!s) return [];
-		if ((ADD_PARENTS as readonly string[]).includes(n.kind)) return modelAddMenu(s.model.data, s.model.reg, n.pointer);
+		if ((ADD_PARENTS as readonly string[]).includes(n.kind)) { const m = modelAddMenu(s.model.data, s.model.reg, n.pointer); return n.pointer === '/geometry' ? [...m, importEntry(m)] : m; }
 		if (!n.section) return [];
 		return n.kind === 'result' && n.section === 'datasets' ? addMenu(ctxOf(), 'datasets', undefined, n.rid) : addMenu(ctxOf(), n.section, n.kind === 'result' ? n.rid : undefined);
 	}
@@ -599,6 +613,7 @@
 	}
 	async function addEntry(e: MenuEntry | ModelMenuEntry) {
 		if (!s) return;
+		if ('parent' in e && e.type === IMPORT) { importing = true; return; }
 		if ('parent' in e) { await modelOp({ op: 'add', parent: e.parent, type: e.type, ...(e.from ? { from: e.from } : {}), ...(e.to ? { to: e.to } : {}) }, `add ${e.label}`); return; }
 		try {
 			// built from the model as the edit before it left it: two quick clicks share one solution dataset
@@ -623,6 +638,11 @@
 		if (a === 'yaml') {
 			const text = nodeYaml(s.model.text, n.pointer);
 			try { await navigator.clipboard.writeText(text); say(`${n.label} copied as YAML`, false); } catch { say('The browser refused the clipboard', true); }
+			return;
+		}
+		if (a === 'repeat') {
+			const r = await applyTreeOp(editHost(), { op: 'repeat', pointer: n.pointer }, { reg: s.model.reg, make: (op, m) => ({ ...op, settings: repeatStart(m, n.pointer, drawing.scope, drawing.unit) }) as TreeOp });
+			if (r.ok) treeSelect(r.pointer); else say(`repeat ${n.label}: ${r.reason}`, true);
 			return;
 		}
 		const gone = a === 'delete' && n.kind === 'result' ? cascadeRemovePatch(d, n.pointer).removed : [];
@@ -841,6 +861,7 @@
 		</section>
 	</div>
 {/if}
+{#if importing}<ImportOutline onclose={() => (importing = false)} ontake={takeOutlines} />{/if}
 
 <style>
 	.fail { padding: 20px; color: var(--crit); }

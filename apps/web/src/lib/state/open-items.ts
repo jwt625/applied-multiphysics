@@ -8,6 +8,7 @@ import type { Mesh } from '@amp/spec/types';
 import type { LibraryGap } from '../engine/props-in-use.ts';
 import { PLAIN } from './setup-recipes.ts';
 import { arr, getKeys, isObj, keysAt, ptrOf, str, type O, type TreeOp } from './edit-base.ts';
+import { solidType } from '@amp/geom/spec';
 import { meaning, wholeOf } from './pick.ts';
 import { unitLabel } from '../gfx/units.ts';
 
@@ -135,7 +136,7 @@ export function openItems(o: OpenInput): OpenItem[] {
 	const put = (i: OpenItem) => { const k = `${i.pointer} ${i.key ?? ''} ${i.kind === 'note' ? i.text : ''}`; if (!seen.has(k)) { seen.add(k); out.push(i); } };
 	const feats = arr(isObj(data.geometry) ? data.geometry.features : null).filter(isObj);
 	if (!feats.length) put({ pointer: '/geometry', key: '+', text: 'geometry: no shape yet', kind: 'stop' });
-	else if (isObj(data.geometry) && data.geometry.dim === 3 && !feats.some((f) => f.enabled !== false && BODIES.has(str(f.type)))) put({ pointer: '/geometry', key: '+', text: 'geometry: only sketches so far, extrude or revolve them', kind: 'stop' });
+	else if (isObj(data.geometry) && data.geometry.dim === 3 && !feats.some((f) => f.enabled !== false && (BODIES.has(str(f.type)) || solidType(feats as never, f as never) !== null))) put({ pointer: '/geometry', key: '+', text: 'geometry: only sketches so far, extrude or revolve them', kind: 'stop' });
 
 	// ---- what the check of the model says: entries this study does not read are notes
 	const run = runnable(data, reg, study === null ? {} : { study });

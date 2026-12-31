@@ -12,6 +12,9 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - In windows narrower than about 1500 px the buttons for copies and the full body are folded into one button, to make room for drawing.
 - Fixed: in models with many cut faces, such as the transducer whose fingers grow wider, the field of a selection said that valid faces name no part of the geometry, and its names could not be read.
 - New: a shape can be repeated. The shape "array" in the model file takes a shape, a number of copies and a step, each a number or a formula, so a grating with 60 periods in place of 30 is one changed value. It works for 2D shapes, sketches of layers, boxes, cylinders and rows of rows. Materials and conditions can name all copies at once or one of them; when the number shrinks, the check names each selection that points to a copy that is gone.
+- New: "Repeat" beside a selected shape makes a row of copies, with fields for count and step and a handle on the step. A selection takes one copy or all of them.
+- New: "Import outline" in the geometry takes points, SVG or DXF, pasted or from a file. It asks for the unit, shows the outline before it is taken and lists what was left out.
+- A 2D band structure from the start page uses the low-frequency permittivity of the library, so silicon needs no typed value.
 - New: 2D electromagnetic waves have the setting "permittivity: low-frequency", as 3D has. A band structure then takes the permittivity of a library material instead of asking for a typed one. Results of existing models are unchanged.
 - Fixed: shapes that are not finished no longer empty the picture when many others follow, or when there are two of them. Only they, and shapes made from them, are left out and named.
 - Moving the pointer over the names of a long selection no longer holds up the page: 604 faces took up to 0.19 s for each name, now less than 0.05 s.

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Tables of points and layers, drawing, and the handles of a shape, in a browser, with mouse, keys or touch. Run by hand:
-//   node scripts/draw-check.ts <origin> [--width 1440] [--out <dir for pictures>] [--only tables|draw|handles]
+//   node scripts/draw-check.ts <origin> [--width 1440] [--out <dir for pictures>] [--only tables|draw|handles|array|import]
 // <origin>: a dev server, or a build made with VITE_AMP_HOOKS=1.
-import { mkdirSync, readdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { chromium, type Locator, type Page } from 'playwright-core';
 
 type O = Record<string, any>;
@@ -204,6 +204,62 @@ if (!only || only === 'handles') {
 		say((await p.locator('.gfx .dl .lp').count()) === 1, 'the row under the pointer lights its point'); await shot(p, 'light-table');
 		await p.mouse.move(...(await mid(hd(2)))); await p.waitForTimeout(250);
 		say(await p.locator('[data-pointer="/geometry/features/1/settings/points"] [data-row="2"]').evaluate((e) => e.classList.contains('lit')), 'and the point under the pointer its row'); await shot(p, 'light-picture');
+	}
+	await p.close();
+}
+if (!only || only === 'array') {
+	const tooth = `${PLATE}\n    - { id: tooth, type: rect, settings: { size: [w, h], center: ["-X/2 + w", "1.5*h"] } }`;
+	const p = await open(FLAT(tooth)), hi = '/geometry/features/2', ops = () => session(p, (s) => s.model.ops.length) as Promise<number>, bodies = () => session(p, (s) => s.mesh.entities.domains.map((d: any) => d.id)) as Promise<string[]>, one = async () => (await features(p))[2]!.settings;
+	const field = (k: string) => p.locator(`[data-pointer="${hi}/settings/${k}"]`), type = async (l: Locator, t: string) => { await l.click(); await l.fill(t); await l.press('Enter'); await quiet(p); };
+	await select(p, '/geometry/features/1'); await pane(p, 'Settings');
+	const n = await ops();
+	await p.locator('.set .acts').getByRole('button', { name: 'Repeat', exact: true }).click(); await quiet(p);
+	say(same(await one(), { count: 2, step: ['2*w', '0 um'], input: 'tooth' }) && (await ops()) === n + 1, 'Repeat makes two copies in one step', await one());
+	await pane(p, 'Settings');
+	say((await field('step').locator('input').count()) === 2 && (await field('input').count()) === 1, 'the form asks for the shape, the count and two components', await field('step').locator('input').count());
+	await type(field('count').locator('input').first(), '5'); await type(field('step').locator('input').first(), 'w + 1 um'); await p.waitForTimeout(500);
+	say((await bodies()).filter((x) => x.startsWith('dom:array1.')).length === 5, 'five copies are drawn', await bodies());
+	await shot(p, 'array-form');
+	await pane(p, 'Graphics'); await p.waitForTimeout(500);
+	const hd = p.locator('.gfx rect.hd');
+	say((await hd.count()) === 1, 'the array has one handle, on its second copy', await hd.count());
+	say(/x follows/.test((await hd.getAttribute('data-tip')) ?? ''), 'a formula in the step is not dragged, and it says so', await hd.getAttribute('data-tip'));
+	await pane(p, 'Settings'); await type(field('step').locator('input').first(), '7 um'); await pane(p, 'Graphics'); await p.waitForTimeout(500);
+	const b = (await hd.boundingBox())!, k = await ops(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + b.width / 2 + 9, b.y + b.height / 2, { steps: 4 }); await p.waitForTimeout(150); await shot(p, 'array-handle'); await p.mouse.up(); await quiet(p);
+	say((await ops()) === k + 1 && Number(/^[\d.]+/.exec((await one()).step[0])![0]) > 7 && /^0 /.test((await one()).step[1]), 'the handle changes the step in one step', (await one()).step);
+	// a selection of one copy, then of all
+	await session(p, (s) => s.model.apply([{ op: 'add', path: '/materials/-', value: { id: 'm9', select: ['dom:array1.3'] } }], 'a material')); await quiet(p);
+	await select(p, '/materials/' + ((await session(p, (s) => s.model.data.materials.length)) as number - 1)); await pane(p, 'Settings');
+	const tags = () => p.locator('.sf .part .nm').allInnerTexts();
+	say(same(await tags(), ['array1, copy 3']), 'one copy reads as a copy', await tags()); await shot(p, 'array-one');
+	await p.locator('.sf select.more').selectOption({ label: 'All copies of array1' }); await quiet(p);
+	say(same(await tags(), ['array1, all copies']), 'and all copies are one choice away', await tags());
+	await p.close();
+}
+if (!only || only === 'import') {
+	const p = await open(FLAT(PLATE)), ops = () => session(p, (s) => s.model.ops.length) as Promise<number>, dlg = p.getByRole('dialog', { name: 'Import outline' }), file = (n: string) => ({ name: n, mimeType: 'text/plain', buffer: readFileSync(new URL(`../test/outline-files/${n}`, import.meta.url)) });
+	const start = async () => { await select(p, '/geometry'); await pane(p, 'Settings'); await p.locator('.set .adds').getByRole('button', { name: 'Import outline' }).click(); await dlg.waitFor(); }, go = dlg.getByRole('button', { name: /^Import/ }).last(), unit = dlg.getByLabel('Unit of the numbers'), n = await ops();
+	await start();
+	await dlg.locator('textarea').fill('0\t0\n10\t0\n10\t<img src=x onerror=alert(1)>'); await p.waitForTimeout(250);
+	say((await go.isDisabled()) && (await unit.inputValue()) === '', 'without a unit nothing is taken', await unit.inputValue());
+	await unit.selectOption('um'); await p.waitForTimeout(300);
+	say((await dlg.locator('img').count()) === 0 && /Line 3.*<img/s.test(await dlg.innerText()) && (await go.isDisabled()), 'a faulty line is cited as text, not as markup', await dlg.innerText());
+	await shot(p, 'import-fault');
+	await dlg.locator('textarea').fill('x;y\n0;0\n10,5;0\n10,5;2\n0;2'); await p.waitForTimeout(300);
+	say((await dlg.locator('svg[role=img] path').count()) === 1, 'the preview shows the outline', await dlg.innerText());
+	await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+	say((await dlg.count()) === 0 && (await ops()) === n, 'Esc leaves without a trace');
+	for (const [name, shapes, note] of [['drawing-program.svg', 3, /text: 1 not read/], ['cad-program.dxf', 4, /its unit is mm/], ['layout-program.dxf', 1, /POLYLINE: 1 not read/]] as const) {
+		const was = await ops(), had = (await features(p)).length;
+		await start(); await dlg.locator('input[type=file]').setInputFiles(file(name));
+		say((await unit.inputValue()) === '' && (await go.isDisabled()), `${name}: the unit is asked`);
+		await unit.selectOption('um'); await p.waitForTimeout(350);
+		say(note.test(await dlg.innerText()), `${name}: says what was left and noted`, await dlg.innerText());
+		await shot(p, `import-${name.split('-')[0]}`);
+		await go.click(); await dlg.waitFor({ state: 'detached' }); await quiet(p);
+		say((await features(p)).length === had + shapes && (await ops()) === was + 1, `${name}: ${shapes} shapes in one step`, [(await features(p)).length - had, (await ops()) - was]);
+		await p.waitForTimeout(400); await shot(p, `imported-${name.split('-')[0]}`); await undo(p);
+		say((await features(p)).length === had, `${name}: one Undo takes it back`);
 	}
 	await p.close();
 }

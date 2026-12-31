@@ -7,7 +7,7 @@
 //   place; without both it is gone: its name is taken out where it was held, for the number belongs to another edge now.
 import type { JsonPatchOp } from '@amp/spec/types';
 import { diffPatch, jsonEq } from './diff.ts';
-import { PATH_SECTIONS, TEXT_KEYS, clone, getKeys, isObj, keysAt, ptrOf, selPieces, str, type EditResult, type O, type TreeOp } from './edit-base.ts';
+import { PATH_SECTIONS, TEXT_KEYS, arraysOf, clone, getKeys, insideCopy, isObj, keysAt, ptrOf, selPieces, selText, str, type EditResult, type O, type TreeOp } from './edit-base.ts';
 
 type RowsOp = Extract<TreeOp, { op: 'rows' }>;
 /** place of each old row in the new list; null = gone */
@@ -79,6 +79,7 @@ export function rowsPatch(data: unknown, op: RowsOp): EditResult {
 	const from = op.from?.length === now.length ? op.from.map((x) => (typeof x === 'number' && x >= 0 && x < was.length ? x : null)) : sources(was, now);
 	const place: Places = was.map((_, i) => { const j = from.indexOf(i); return j < 0 ? null : j; });
 	const doc = clone(data) as O, gone = new Set<string>();
+	const A = arraysOf(data);
 	const outline = at && isObj(node) && (node.type === 'polygon' || node.type === 'polyline') && at[2] === 'points', stack = at && isObj(node) && node.type === 'extrude' && at[2] === 'layers';
 	if (outline && was.length) {
 		const own = str((node as O).id), closed = (node as O).type === 'polygon', re = /^([ev])(\d+)$/;
@@ -86,8 +87,9 @@ export function rowsPatch(data: unknown, op: RowsOp): EditResult {
 			const sel = selPieces(s);
 			// a wall of a layer is named without the kind in the list of leaning walls
 			const bare = sel ? null : new RegExp(`^${own}\\.([ev]\\d+)$`).exec(s);
-			const kind = sel?.kind ?? '', rest = sel ? sel.rest : bare ? `.${bare[1]}` : '';
-			if (!(sel?.pieces.length === 1 && sel.pieces[0] === own) && !bare) return null;
+			// the same edge of the copies of an array: `teeth.3.e5`
+			const copy = sel?.pieces.length === 1 ? insideCopy(A, sel.pieces[0]!, sel.subs[0]!) : null, head = sel ? `${sel.kind}:${sel.pieces[0]}${copy?.before ?? ''}` : own, rest = sel ? sel.rest.slice(copy?.before.length ?? 0) : bare ? `.${bare[1]}` : '';
+			if (copy?.shape !== own && !bare) return null;
 			const seg = rest.split('.'), m = re.exec((seg[1] ?? '').replace(/#.*$/, ''));
 			if (!m) return null;
 			const i = Number(m[2]);
@@ -96,7 +98,7 @@ export function rowsPatch(data: unknown, op: RowsOp): EditResult {
 			if (!to.length) { gone.add(s); return []; }
 			// pieces of a cut edge are counted per edge: the number stays with an edge that is still one
 			const piece = /#.*$/.exec(seg[1]!)?.[0] ?? '';
-			return to.map((j) => `${kind ? `${kind}:` : ''}${own}.${m[1]}${j}${piece}${seg.length > 2 ? `.${seg.slice(2).join('.')}` : ''}`);
+			return to.map((j) => `${head}.${m[1]}${j}${piece}${seg.length > 2 ? `.${seg.slice(2).join('.')}` : ''}`);
 		});
 	}
 	if (stack && was.length) {
@@ -116,7 +118,7 @@ export function rowsPatch(data: unknown, op: RowsOp): EditResult {
 			if (!to.has(a)) return null;
 			const b = to.get(a);
 			if (b == null) { gone.add(s); return []; }
-			return [`${sel.kind}:${sel.pieces.join('&')}.${[...seg.slice(0, -1), b, ...(cap ? [cap] : [])].join('.')}${piece}`];
+			return [selText(sel, `.${[...seg.slice(0, -1), b, ...(cap ? [cap] : [])].join('.')}${piece}`)];
 		});
 	}
 	// the list itself: one replacement; the names that follow are small ones beside it

@@ -8,6 +8,7 @@
 	// their id field is a rename (references updated, state/edit-ops.ts); Geometry, Materials, Physics and physics
 	// nodes list their add entries; study nodes and the Studies folder show the parametric sweep editor.
 	import { isUnfinished, onlyOpen } from '../state/open-items';
+	import { stepLength } from '@amp/geom/spec';
 	import { classifyString, resolveQuantity, units } from '@amp/spec';
 	import type { Snippet } from 'svelte';
 	import { studiesOf, type Session } from './session.svelte';
@@ -95,6 +96,8 @@
 	const turned = $derived(node?.section === 'evaluations' && /\bRevolution\b/.test(node.tip ?? ''));
 	/** coordinates of a point: those of the dataset a dataset reads (3 on a revolved body), else those of the model */
 	const space = $derived(node?.section === 'datasets' && node.kind === 'result' ? datasetShape(data, (getAt(data, node.pointer) as { data?: string } | undefined)?.data).embed : Number((data?.geometry as { dim?: number } | undefined)?.dim ?? 2));
+	/** the step of an array has as many components as what it repeats */
+	const stepOf = (f: Field) => { const i = /^\/geometry\/features\/(\d+)\/settings\/step$/.exec(f.pointer)?.[1], F = ((data?.geometry as { features?: unknown[] } | undefined)?.features ?? []) as never[]; return i === undefined ? null : stepLength(F, F[Number(i)]!); };
 	const scope = $derived(scopeOf(m.parsed?.params ?? new Map()));
 
 	function resolve(v: unknown): string {
@@ -323,7 +326,7 @@
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
 						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
 					{:else}
-						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} choices={nameChoices(data, m.reg, f.pointer)} {parts} {pick} {tryOptions} table={onrows ? { onrows, issueAt, names, light, heads, detail: rowDetail } : undefined} />
+						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={stepOf(f) ?? space} choices={nameChoices(data, m.reg, f.pointer)} {parts} {pick} {tryOptions} table={onrows ? { onrows, issueAt, names, light, heads, detail: rowDetail } : undefined} />
 					{/if}
 			{/snippet}
 			{#snippet rowDetail(at: string, value: unknown)}

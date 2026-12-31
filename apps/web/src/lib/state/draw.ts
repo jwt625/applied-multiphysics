@@ -18,10 +18,13 @@ export interface Flat {
 	/** outline as pieces x0 y0 x1 y1 in m */
 	segs: number[];
 	closed: boolean;
+	/** an array: the place of its first copy, and of the second one */
+	step?: { x: number; y: number; to: { x: number; y: number } };
 	round?: { x: number; y: number; rx: number; ry: number; rot: number; from: number; to: number };
 }
-export const FLAT = new Set(['rect', 'circle', 'ellipse', 'polygon', 'polyline', 'arc', 'pixels', 'union', 'intersection', 'difference', 'fragment', 'array']);
-export const DRAWN = new Set(['rect', 'circle', 'ellipse', 'polygon', 'polyline', 'arc']);
+const DRAWN = new Set(['rect', 'circle', 'ellipse', 'polygon', 'polyline', 'arc', 'array']);
+/** outline pieces of all copies and points of copies to snap to, at most */
+const MOST_PIECES = 40000, MOST_POINTS = 3000;
 
 const LENGTH = resolveQuantity('1 m', new Map()) as { dim: number[] };
 const isLength = (d: readonly number[]) => LENGTH.dim.every((x, i) => (d[i] ?? 0) === x), isNumber = (d: readonly number[]) => d.every((x) => x === 0);
@@ -49,6 +52,21 @@ export function flatShapes(data: unknown, scope: Scope): Flat[] {
 		const at = (v: unknown): number => { const r = lengthOf(v, scope); return typeof r === 'number' ? r : NaN; };
 		const point = (v: unknown): Pt | null => { const [a, b] = parts(v), x = at(a), y = at(b); return Number.isFinite(x + y) ? { x, y, tx: textOf(sumOr(a, x)), ty: textOf(sumOr(b, y)) } : null; };
 		const line = (p: Pt, q: Pt) => [p.x, p.y, q.x, q.y];
+		if (type === 'array') {
+			// the copies of a shape that is drawn itself; of others nothing is known here
+			const f = out.find((x) => x.id === s.input), d = point(s.step);
+			let n = NaN;
+			try { const r = resolveQuantity(s.count, scope); n = r.na ? NaN : Math.round(r.si); } catch { /* said at its field */ }
+			if (!f || !d || !(n >= 1) || (n * f.segs.length) / 4 > MOST_PIECES) return;
+			const sx = sumOr(parts(s.step)[0], d.x), sy = sumOr(parts(s.step)[1], d.y), P: Pt[] = [], edges: Array<[number, number]> = [], segs: number[] = [];
+			for (let k = 0; k < n; k++) {
+				if (P.length + f.pts.length <= MOST_POINTS) { const o = P.length; for (const p of f.pts) P.push(k ? { x: p.x + k * d.x, y: p.y + k * d.y, tx: textOf(plus(sumOr(p.tx, p.x), sx, k)), ty: textOf(plus(sumOr(p.ty, p.y), sy, k)) } : p); for (const [a, b] of f.edges) edges.push([o + a, o + b]); }
+				for (let i = 0; i < f.segs.length; i += 2) segs.push(f.segs[i]! + k * d.x, f.segs[i + 1]! + k * d.y);
+			}
+			const b = boxOf([f])!, x = f.step?.x ?? (b[0] + b[2]) / 2, y = f.step?.y ?? (b[1] + b[3]) / 2;
+			out.push({ ...base, pts: P, corners: 0, edges, segs, closed: f.closed, step: { x, y, to: { x: x + d.x, y: y + d.y } } });
+			return;
+		}
 		if (type === 'polygon' || type === 'polyline') {
 			const pts = arr(s.points).map(point);
 			if (pts.length < 2 || pts.some((p) => !p)) return;

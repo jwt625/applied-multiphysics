@@ -24,6 +24,7 @@
 	const shown = $derived(all || list.length <= MANY + 2 ? list : list.slice(0, MANY));
 	const what = $derived(kinds.includes('dom') ? 'bodies' : picking.flat ? 'outer edges' : 'outside faces');
 	const every = $derived(picking.every(pointer, kinds, false)), rest = $derived(picking.every(pointer, kinds, true));
+	const copies = $derived(picking.copies(list));
 	const same = $derived(sameAs(data, pointer, kinds));
 	const say = (w: string) => { const e = near.get(w); return `${w}${/#\d/.test(w) ? '\none piece of a face or body that others cut; its number can change when the number of pieces does' : ''}${e === null ? '' : drawn ? '\nnames no part of the drawn geometry' : '\ncannot be checked: the geometry is not drawn yet'}`; };
 	/** typed words that are no name the model can hold: not stored, the parts they could mean are offered */
@@ -42,7 +43,7 @@
 	function more(e: Event) {
 		const el = e.currentTarget as HTMLSelectElement, v = el.value;
 		el.value = '';
-		if (v === 'all') onset(every); else if (v === 'rest') onset([...new Set([...(on && picking.at?.fresh ? [] : list), ...rest])]); else if (v === 'none') onset([]); else if (v) onset(same[Number(v)]!.ids);
+		if (v === 'all') onset(every); else if (v === 'rest') onset([...new Set([...(on && picking.at?.fresh ? [] : list), ...rest])]); else if (v === 'none') onset([]); else if (v.startsWith('c')) onset(copies[Number(v.slice(1))]!.ids); else if (v) onset(same[Number(v)]!.ids);
 	}
 </script>
 
@@ -59,6 +60,7 @@
 		<option value="">more</option>
 		{#if every.length}<option value="all">All {what} ({every.length})</option>{/if}
 		{#if rest.length && rest.length < every.length}<option value="rest">Rest, in no other entry ({rest.length})</option>{/if}
+		{#each copies as x, i (x.label)}<option value={`c${i}`}>All copies of {x.label}</option>{/each}
 		{#each same as x, i (x.label)}<option value={i}>Same as {x.label} ({x.ids.length})</option>{/each}
 		{#if list.length}<option value="none">None</option>{/if}
 	</select>

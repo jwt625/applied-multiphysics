@@ -113,6 +113,15 @@ for (const [w, h] of [[1440, 900], [390, 844]] as const) {
 	await p.keyboard.type('[{material: mat1, x: [1, 0, 0], z: [0, 0, 1]}]'); await p.keyboard.press('Enter'); await p.waitForFunction(() => /^Nothing/.test(document.querySelector('.ot button')?.getAttribute('aria-label') ?? ''), null, { timeout: 10000 }).catch(() => {});
 	say(/^Nothing/.test((await list.getAttribute('aria-label')) ?? ''), at('with the axes typed nothing is missing'), await list.getAttribute('aria-label')); const b3 = await solve(); say(b3.finite && !b3.error, at('and it solves'), b3);
 
+	// ---- a 2D band structure of a library material: its low-frequency permittivity, shown in the form, nothing to type
+	await open(); await press(tile('2D')); await step('Physics'); await press(tile('Driven EM')); await material('silicon'); await press(pane.locator('.row', { hasText: /^\s*Silicon, single crystal/ }).first()); const note = await pane.locator('.row.on').innerText();
+	await step('Study'); await press(tile('Band structure')); await press(go); await made();
+	say((await S(p, (s) => s.model.data.physics[0].settings.permittivity)) === 'low-frequency' && !/permittivity/.test(note), at('a 2D band structure takes the low-frequency permittivity'), note.replace(/\n+/g, ' | '));
+	await p.waitForFunction(() => /^Nothing/.test(document.querySelector('.ot button')?.getAttribute('aria-label') ?? ''), null, { timeout: 30000 }).catch(() => {}); say(/^Nothing/.test((await list.getAttribute('aria-label')) ?? ''), at('nothing is left to type'), await list.getAttribute('aria-label'));
+	await p.evaluate(() => document.querySelector<HTMLElement>('[role=tree] [data-row="/physics/0"] .lab')?.click()); if (touch) await press(p.locator('.mob').getByRole('button', { name: 'Settings' }));
+	const eps = p.locator('.set [data-pointer$="/settings/permittivity"]').first(); await eps.waitFor({ timeout: 10000 }).catch(() => {}); say((await eps.locator('select').first().inputValue().catch(() => '')) === 'low-frequency', at('the form of the physics shows it'), await eps.innerText().catch(() => 'no field')); await shot('bands-2d');
+	const b4 = await solve(); say(b4.finite && !b4.error, at('and it solves'), b4);
+
 	// ---- the choices of an earlier model never come back; the same model is made once
 	await open(); await step('Physics'); await p.reload(); await tile('Heat').waitFor();
 	say((await S0(p)).material === '' && (await S0(p)).main === 'heat', at('New, one step and a reload: the choices are new ones'));

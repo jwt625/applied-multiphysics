@@ -22,15 +22,17 @@ Goals: B in at most 260 steps and C in at most 200, nothing typed as JSON or YAM
 - [x] Tables: outline points, layers of an extrusion, points of a band path. Tree operation `rows`; names that count rows follow (tests with undo and rename).
 - [x] Drawing: line and polygon, rectangle, circle, with snap and typed values. A drawn shape is one `add` operation with `settings`.
 - [x] Handles: plain value, parameter, or grey with the reason.
-- [ ] Array and import of an outline: waits for the merge of the geometry work.
+- [x] Array and import of an outline (step 4 below).
 
 ### Steps to build a model by hand (`scripts/build-by-hand.ts`, 1440 px)
 | Trial | Before | With tables | Goal | Lists typed as code | Numbers against the original |
 |---|---|---|---|---|---|
 | C `beam-with-blocks-bands` | 237 | 243 | 200, missed | 3, now 0 | 12 compared, 0.0 % |
 | B `si-grating-coupler-2d` | 302 | 302 | 260, missed | 1 (3845 characters), now 0 | 26 compared, 0.0 % |
+| Grating from slab, groove and array | - | 322 | none set | 0 | 26 compared, 0.0 % |
 
 - C has more steps than before, because one list typed as code counted as one step and four cells count as four. Its run ends with FAIL, because the script allows 240; the limit was not changed.
+- The grating with an array takes 20 steps more than the pasted outline, because parameters and shapes are entered one by one. After that, 30 to 60 periods is one edit; it meshes and solves. Its own limit in the script is 340, the same as B.
 - In B the outline is one paste of 124 rows. The array will not lower this count, because a paste is one step already; it makes the number of periods one value. Most steps are parameters, eleven shapes and the entries of the results. In C steps 94 to 243 are results.
 
 ### Decisions
@@ -47,8 +49,23 @@ Goals: B in at most 260 steps and C in at most 200, nothing typed as JSON or YAM
 ### Selection field
 The list of drawn names left out the ancestors of a piece, so 15 of 15 valid faces of one terminal in `chirped-finger-transducer` were called unknown. The notes about them stood beside the field and pressed its width to 0. Now the ancestors count (`namesIn` in `state/pick.ts`, test over four library models), and notes stand below the field. Left: the tag shows the name of the drawn piece (`ln.top#2`) where the model says `bnd:f1.bottom`; the tooltip has the model's name.
 
-### Step 4, planned
-From the list in the geometry work: shapes that may stand beside boxes and cylinders (`state/edit-ops.ts`), bodies in the list of what is missing (`state/open-items.ts`), names with a copy number that stay (`state/pick.ts`), rename inside `bnd:teeth.3.core.top` and `dom:teeth.3&core` (`state/edit-base.ts`), the icon `array: ['copies']` (`icons/map.ts`), an empty new array (its form). `engine/picture.ts` waits for the repair that is under way there. The import asks for the unit and shows what was left out and the notes as plain text. Copies count from 1.
+### Step 4: array and import
+- Array form: input (only shapes that can be repeated), count, step with 2 or 3 fields. "Repeat" in the row of buttons of a shape adds an array with 2 copies one width apart; later uses of the shape (tools of a difference, layers) move to the array.
+- Names inside copies follow a rename (`bnd:teeth.3.core.top`, `dom:teeth.3&core`) and stay when the number of copies changes. A pick takes one copy ("array1, copy 3"); "All copies" takes the whole row.
+- Handle on the step in 2D pictures and sketches; it snaps the step, not the place of the copy. No handle for arrays of combined shapes and for boxes and cylinders; a formula in the step makes it grey with the reason.
+- Import outline (Geometry, "From elsewhere"): pasted points, SVG or DXF, or a file. The unit is asked every time, a unit named in the file is only shown. Preview, choice of outlines, what was left out and notes as plain text. One import is one Undo.
+- Tried on three files in `apps/web/test/outline-files/`, written by hand after the documented formats. No file saved by a real program was tried.
+- Reader (`packages/geom`, not changed here): old DXF POLYLINE entities are listed as not read, and a closed LWPOLYLINE gets the note that its last point was left out though it was not.
+- 2D band structures from the start page take `permittivity: low-frequency`. The notes beside the materials were run again for this choice (40 materials, 0 faults); silicon and thermal oxide need no typed value any more. The other notes were taken over unchanged.
 
 ### Checks, 2026-12-31 14:26
 Type check 0 errors; web tests 597 of 597; agent tests 79 of 79; `draw-check.ts` at 1440 and 390 px and `pick-faults-check.ts` at 1440 px pass. Interface smoke 15 of 16: the check of the controls failed because a source file was edited during the run; repeated alone it passes. Trials B and C ran before the last small edits (grid below the axis numbers, selection field) and only at 1440 px. The Play checks and the solved models of the smoke were not run.
+
+### Checks of step 4, 2026-12-31 15:09
+| Trial | 1440 px | 390 px | Limit of the script | Numbers against the original |
+|---|---|---|---|---|
+| B `si-grating-coupler-2d` | 302 | 344 | 340, 380 | 26, 0.0 % |
+| C `beam-with-blocks-bands` | 243, over the limit | 279 | 240, 280 | 12, 0.0 % |
+| Grating with an array | 322 | 365 | 340, 380 (new trial, same limits as B) | 26, 0.0 % |
+
+Type check 0 errors; web tests 607 of 607; agent tests 79 of 79. `draw-check.ts` and `pick-faults-check.ts` at both widths, `keep-check.ts` and `start-check.ts` pass. Interface smoke, four parts: 16 of 16. After the trials only the notes beside the materials and the wording of an import error changed. The Play checks and the solved models of the smoke were not run.

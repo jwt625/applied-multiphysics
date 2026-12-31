@@ -1033,7 +1033,8 @@
 			while (gripNext) {
 				const n = gripNext;
 				gripNext = null;
-				const to = snap(n.x, n.y, { shapes: drawing.shapes.filter((f) => f.pointer !== at), px: n.px, reach: 8, unit: drawing.unit, axisym: drawing.axisym, free: !drawing.snaps });
+				// of an array the step is on the grid, not the place of the copy
+				const o = drawing.shapes.find((f) => f.pointer === at)?.step, q = snap(n.x - (o?.x ?? 0), n.y - (o?.y ?? 0), { shapes: o ? [] : drawing.shapes.filter((f) => f.pointer !== at), px: n.px, reach: 8, unit: drawing.unit, axisym: drawing.axisym && !o, free: !drawing.snaps }), to = { x: q.x + (o?.x ?? 0), y: q.y + (o?.y ?? 0) };
 				const patch = dragPatch(s.model.data, drawing.scope, at, n.id, to.x, to.y, drawing.unit);
 				if (patch.length) await s.model.dragStep(patch, `drag ${drawing.shapes.find((f) => f.pointer === at)?.id ?? 'shape'}`);
 			}

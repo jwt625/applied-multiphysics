@@ -49,6 +49,7 @@ function ways(data: unknown, f: Flat, id: string): { x: Way | null; y: Way | nul
 	const said = (what: string, w: Array<Way | null>) => { const p = [...new Set(w.flatMap((q) => (q ? q.slots.slice(0, 1) : [])).map((s) => kindOf(data, s)).flatMap((k) => (k.kind === 'param' ? [k.name] : [])))]; return p.length ? `${what}: changes ${p.join(' and ')}` : what; };
 	const m = /^v(\d+)$/.exec(id);
 	if (m) return pair(point(f.pointer, Number(m[1])), `point ${m[1]}`);
+	if (id === 'step') return pair(vec(f.pointer, 'step', ['step along x', 'step along y']), 'step to the second copy');
 	if (id === 'mid') return pair(vec(f.pointer, 'center', ['x', 'y']), 'middle');
 	const side = /^(left|right|top|bottom)$/.exec(id)?.[1];
 	if (side) {
@@ -63,6 +64,7 @@ function ways(data: unknown, f: Flat, id: string): { x: Way | null; y: Way | nul
 }
 function places(f: Flat): Array<{ id: string; x: number; y: number }> {
 	if (f.type === 'polygon' || f.type === 'polyline') return f.pts.map((p, i) => ({ id: `v${i}`, x: p.x, y: p.y }));
+	if (f.type === 'array') return [{ id: 'step', ...f.step!.to }];
 	const mid = f.pts[f.type === 'rect' ? 8 : 0]!, out = [{ id: 'mid', x: mid.x, y: mid.y }];
 	if (f.type === 'rect') return [...out, ...(['bottom', 'right', 'top', 'left'] as const).map((id, i) => ({ id, x: f.pts[4 + i]!.x, y: f.pts[4 + i]!.y }))];
 	const c = f.round!, on = (t: number) => ({ x: c.x + c.rx * Math.cos(t) * Math.cos(c.rot) - c.ry * Math.sin(t) * Math.sin(c.rot), y: c.y + c.rx * Math.cos(t) * Math.sin(c.rot) + c.ry * Math.sin(t) * Math.cos(c.rot) });

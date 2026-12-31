@@ -5,8 +5,9 @@
 // value each; a list typed as code is counted apart). Run by hand, not in CI: it takes minutes.
 // Bodies, faces and edges are clicked in the picture (or taken with "All" or "Same as"); no name of one is typed. A part
 // behind others takes one more click per part in front of it.
-//   node scripts/build-by-hand.ts <origin> <hot-arm-actuator|si-grating-coupler-2d|beam-with-blocks-bands>
+//   node scripts/build-by-hand.ts <origin> <hot-arm-actuator|si-grating-coupler-2d|beam-with-blocks-bands|grating-array>
 //        [--trail] [--width 1440] [--out <dir for pictures>] [--cdp <address of a running browser>]
+// grating-array is the grating coupler from one groove that is repeated; at the end its 30 periods become 60 in one edit.
 // <origin>: a dev server, or a build made with VITE_AMP_HOOKS=1. Halfway the page is reloaded; nothing may be lost.
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { chromium, type Locator } from 'playwright-core';
@@ -22,15 +23,16 @@ const list = args.includes('--trail') && args.splice(args.indexOf('--trail'), 1)
 const [origin, id] = args as [string, string];
 
 /** what the model starts with, and how many steps the build may take; the choices of the start page are not among them */
-const CASES: Record<string, { space: Space; physics: string[]; study: string; max: number; basis: [string, string] }> = {
+const CASES: Record<string, { space: Space; physics: string[]; study: string; max: number; basis: [string, string]; /** not a model of sims/ */ file?: string }> = {
 	'hot-arm-actuator': { space: '3d', physics: ['currents', 'heat', 'elastic'], study: 'stationary', max: 230, basis: ['benchmark', 'VM223 input listing'] },
 	'si-grating-coupler-2d': { space: '2d', physics: ['emw-2d'], study: 'frequency', max: 340, basis: ['paper', 'Taillaert 2006, Fig. 2'] },
+	'grating-array': { space: '2d', physics: ['emw-2d'], study: 'frequency', max: 340, basis: ['paper', 'Taillaert 2006, Fig. 2'], file: '../../../packages/geom/test/fixtures/grating-array.yaml' },
 	'beam-with-blocks-bands': { space: '3d', physics: ['elastic'], study: 'eigen', max: 240, basis: ['user', ''] }
 };
 const RESULT: Record<string, string> = { solution: 'Solution', cutpoint: 'Cut Point', cutline: 'Cut Line', cutplane: 'Cut Plane', edge: 'Edge', revolve: 'Revolution', mirror: 'Mirror', array: 'Array', join: 'Join', group: 'Evaluation Group', table: 'Table', point: 'Point Evaluation', global: 'Global Evaluation', integral: 'Integration', plot3d: '3D Plot Group', plot2d: '2D Plot Group', plot1d: '1D Plot Group', surface: 'Surface', deformation: 'Deformation', tablegraph: 'Table Graph', linegraph: 'Line Graph', pointgraph: 'Point Graph', slice: 'Slice', contour: 'Contour' };
 const c = CASES[id];
 if (!c) { console.error(`usage: build-by-hand.ts <origin> <${Object.keys(CASES).join('|')}>`); process.exit(2); }
-const target = parseYaml(readFileSync(new URL(`../../../sims/${id}.yaml`, import.meta.url), 'utf8')).data as O;
+const source = readFileSync(new URL(c.file ?? `../../../sims/${id}.yaml`, import.meta.url), 'utf8'), target = parseYaml(source).data as O;
 if (out) mkdirSync(out, { recursive: true });
 
 function shell(): string {
@@ -150,7 +152,8 @@ const get = async (ptr: string): Promise<O> => { let d: any = await data(); for 
 /** one more entry of a list: a duplicate of the last one of its type, or a new one */
 async function entry(list: string, want: O, prev: O | undefined, label = want.type as string): Promise<string> {
 	const now = ((await get(list)) ?? []) as unknown as O[];
-	if (prev && now.length && now.at(-1)!.type === want.type && prev.id === now.at(-1)!.id) await duplicate(`${list}/${now.length - 1}`); else await add(list.replace(/\/(features|bcs|items)$/, ''), label);
+	if (list.startsWith('/geometry/') && want.type === 'array' && prev && prev.id === want.settings.input && (await p.locator('.set .hdr .ptr').innerText()) === `${list}/${now.length - 1}`) { await click(p.locator('.set .acts').getByRole('button', { name: 'Repeat', exact: true }), `repeat ${prev.id}`); await p.waitForTimeout(150); await pane('Settings'); }
+	else if (prev && now.length && now.at(-1)!.type === want.type && prev.id === now.at(-1)!.id) await duplicate(`${list}/${now.length - 1}`); else await add(list.replace(/\/(features|bcs|items)$/, ''), label);
 	const after = (await get(list)) as unknown as O[], i = after.findIndex((x) => !now.some((y) => y.id === x.id));
 	const ptr = `${list}/${i}`;
 	await fill(ptr, want, after[i]!);
@@ -383,7 +386,28 @@ async function tables(): Promise<Record<string, number[]>> {
 }
 const mine = await tables();
 await shot('solved');
-await p.goto(`${origin}/workbench?sim=${id}`);
+if (id === 'grating-array') {
+	const count = () => session((s) => ({ bodies: s.mesh.entities.domains.length, edges: s.mesh.entities.boundaries.length })), a = await count();
+	await p.evaluate(() => (window as any).__ampWorkbench.select('/params'));
+	await pane('Settings').catch(() => {});
+	const v = p.locator('.set [data-pointer="/params/N"] input').nth(1);
+	await v.fill('60'); await v.press('Enter'); await p.waitForTimeout(3000);
+	const st = p.locator('select.study'); if (await st.count()) await st.selectOption('s');
+	await p.getByRole('button', { name: 'Compute', exact: true }).click();
+	const r = await solved();
+	console.log(`one edit, N = 30 to 60: ${JSON.stringify(a)} to ${JSON.stringify(await count())}; ${r.status} ${r.error ?? ''}`);
+	await shot('60-periods');
+	if (r.status !== 'solved') errors.push('60 periods are not solved');
+}
+if (c.file) {
+	await p.goto(`${origin}/workbench?sim=kirsch-plate`);
+	await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 120000 });
+	await p.getByRole('button', { name: /^New model/ }).first().click();
+	await p.locator('main.start .tile').first().waitFor({ timeout: 30000 });
+	const was = p.url();
+	await p.locator('main.start input[type=file]').setInputFiles({ name: `${id}.yaml`, mimeType: 'application/yaml', buffer: Buffer.from(source) });
+	await p.waitForFunction((u) => location.href !== u && location.search.startsWith('?own='), was, { timeout: 60000 }); await p.waitForTimeout(1500);
+} else await p.goto(`${origin}/workbench?sim=${id}`);
 await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 120000 });
 const orig = await tables();
 let far = 0, count = 0;

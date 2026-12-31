@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Names of parts of the model for the fields that take them (NameBox.svelte).
 import type { Registry } from '@amp/spec';
+import { stepLength } from '@amp/geom/spec';
 
 export interface NameChoice { id: string; label: string }
 type O = Record<string, unknown>;
@@ -14,7 +15,9 @@ export function nameChoices(data: unknown, reg: Registry, pointer: string): Name
 	if (m) {
 		const all = list(isObj(data.geometry) ? data.geometry.features : null), i = Number(m[1]);
 		if (!reg.get('feature', String(all[i]?.type))?.refs?.includes(m[2]!)) return null;
-		return all.slice(0, i).map((f) => ({ id: String(f.id), label: `${String(f.id)}, ${String(f.type)}` }));
+		// an array of a shape that cannot be repeated is not offered
+		const fits = all[i]?.type === 'array' ? all.slice(0, i).filter((f) => stepLength(all as never, { type: 'array', settings: { input: f.id } }) !== null) : all.slice(0, i);
+		return fits.map((f) => ({ id: String(f.id), label: `${String(f.id)}, ${String(f.type)}` }));
 	}
 	if (/^\/(physics|couplings)\/\d+\/settings\/\w+\/\d+\/material$/.test(pointer)) return list(data.materials).map((m) => ({ id: String(m.id), label: String(m.id) }));
 	if (/^\/studies\/\d+\/physics$|^\/couplings\/\d+\/(from|to)$/.test(pointer)) return list(data.physics).map((p) => ({ id: String(p.id), label: `${String(p.id)}, ${String(p.type)}` }));

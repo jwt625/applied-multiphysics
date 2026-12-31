@@ -4,7 +4,7 @@
 import type { Mesh } from '@amp/spec/types';
 import { resolveEntityIds } from '@amp/geom';
 import type { Level } from '../post/entities.ts';
-import { arr, getKeys, isObj, keysAt, str, type O } from './edit-base.ts';
+import { arr, getKeys, insideCopy, isObj, keysAt, selPieces, str, type Arrays, type O } from './edit-base.ts';
 
 const KEY = { dom: 'domains', bnd: 'boundaries', edg: 'edges', pnt: 'points' } as const;
 type Table = Mesh['entities'];
@@ -22,10 +22,25 @@ export function meaning(t: Table | null | undefined, ids: readonly string[]): Ma
  *  these heights (`cyl.side.z1`), so another body can change the count. The name of the shape itself stays, and is taken
  *  whenever it stands for this part alone. */
 export function lastingName(t: Table | null | undefined, id: string): string {
-	const l = kindOf(id), e = l && t?.[KEY[l]]?.find((x) => x.id === id) as { parent?: string[]; ancestors?: string[] } | undefined, own = id.split('.')[0]!.replace(/#\d+$/, '');
+	const l = kindOf(id), e = l && t?.[KEY[l]]?.find((x) => x.id === id) as { parent?: string[]; ancestors?: string[] } | undefined, own = id.split('.')[0]!.replace(/#\d+$/, ''), copy = /^\w+:[^.&]+(?:\.\d+)+(?=[.&#]|$)/.exec(id)?.[0];
 	if (!e || !l) return id;
-	const fit = [...new Set([...(e.parent ?? []), ...(e.ancestors ?? [])])].filter((p) => p !== id && p.split('.')[0] === own && meaning(t, [p]).get(p)!.length === 1);
+	// `teeth.top` is every copy as soon as the array has more than one: the number stays
+	const mine = (p: string) => !copy || (p.startsWith(copy) && !/^\d/.test(p.slice(copy.length)));
+	const fit = [...new Set([...(e.parent ?? []), ...(e.ancestors ?? [])])].filter((p) => p !== id && p.split('.')[0] === own && mine(p) && meaning(t, [p]).get(p)!.length === 1);
 	return fit.sort((a, b) => a.length - b.length)[0] ?? id;
+}
+
+/** A name of an array in words: 'teeth.top, copy 3', 'teeth.top, all copies'; null for other names. `used`: shapes that an array repeats. */
+export function copyWords(A: Arrays, used: ReadonlySet<string>, id: string): string | null {
+	const s = selPieces(id), p = s?.pieces[0];
+	if (!s || s.pieces.length > 1 || !p || !(A.has(p) || used.has(p))) return null;
+	const n = A.has(p) ? (/^(?:\.\d+)+/.exec(insideCopy(A, p, s.subs[0]!).before)?.[0] ?? '') : '';
+	return `${p}${s.rest.slice(n.length)}, ${n ? `copy ${n.slice(1).replaceAll('.', ', ')}` : 'all copies'}`;
+}
+/** For names of single copies in a list: the list with the name of all copies in their place. */
+export function allCopies(A: Arrays, list: readonly string[]): SameAs[] {
+	const whole = (x: string) => { const s = selPieces(x), p = s?.pieces[0], n = s?.pieces.length === 1 && p && A.has(p) ? /^(?:\.\d+)+/.exec(s.rest)?.[0] : undefined; return n ? `${s!.kind}:${p}${s!.rest.slice(n.length)}` : null; };
+	return [...new Set(list.map(whole))].filter((x): x is string => x !== null).map((w) => ({ label: w.replace(/^\w+:/, ''), ids: [...new Set(list.map((x) => (whole(x) === w ? w : x)))] }));
 }
 
 export interface Change { add: string[]; remove: string[] }
