@@ -2,7 +2,7 @@
 schema: amp-spec/0
 id: silicon-strip-on-metal-comb
 title: Silicon strip across metal fingers
-description: "One period, 1.3 um long, of a lithium niobate ridge on sapphire with aluminium fingers across it, and a silicon strip that lies on the fingers and hangs free between them. The two lowest waves, near 1.6 and 1.7 GHz, are vibrations of the hanging strip: about nine tenths of their energy of motion are in the silicon. The next ones belong to the ridge."
+description: "One period, 1.3 um long, of a lithium niobate ridge on sapphire with aluminium fingers across it, and a silicon strip that lies on the fingers and hangs free between them. The first and the third wave, near 1.66 and 1.75 GHz, are vibrations of the hanging strip: about nine tenths of their energy of motion are in the silicon. The second, near 1.73 GHz, belongs to the ridge."
 params:
   a: {value: 1.3, unit: um, description: "distance from finger to finger"}
   w_m: {value: 0.65, unit: um, description: "width of a finger"}
@@ -49,7 +49,7 @@ physics:
   - id: solid
     type: elastic
     select: ['dom:s']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], z: [0, 0, 1]}]}
     bcs:
       - {id: along, type: periodic, select: ['bnd:s.bottom', 'bnd:s.top'], settings: {k: k_rel/2}}
       - {id: away, type: damped-density, select: ['dom:base', 'dom:film', 'dom:metal'], settings: {strength: 's_0*max(0, (sqrt(y^2 + z^2) - y_0)/(Y - y_0))^2'}}
@@ -105,7 +105,7 @@ results:
       type: plot3d
       label: Second wave of the strip
       data: row
-      steps: 1
+      steps: 2
       view: {camera: {from: [0.9, -0.8, 0.75], zoom: 1.3}}
       items:
         - {id: w1_s, type: surface, expr: solid.normu, unit: nm}
@@ -114,7 +114,7 @@ results:
       type: plot3d
       label: First wave of the ridge
       data: row
-      steps: 2
+      steps: 1
       view: {camera: {from: [0.9, -0.8, 0.75], zoom: 1.3}}
       items:
         - {id: w2_s, type: surface, expr: solid.normu, unit: nm}
@@ -143,11 +143,12 @@ provenance:
     mesh.size.hmax: {basis: user, date: '2026-12-28', note: 'mesh choice'}
     mesh.refine.0.h: {basis: user, date: '2026-12-28', note: 'mesh choice'}
     mesh.refine.1.h: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    physics.solid.settings.crystals: {basis: user, date: '2026-12-30', note: 'assumption: film of a standard (100) wafer, normal z = [001], strip along x = [110] (usual orientation, Hopcroft, Nix and Kenny 2010 p.230)'}
     couplings.pz.settings.crystals: {basis: user, date: '2026-12-28', note: 'crystal x of the lithium niobate and crystal z of the sapphire point up; the ridge runs along crystal y of the niobate'}
 assumptions:
-  - {text: "Mesh: the two waves of the silicon strip are about 3 percent too high with these cells, those of the ridge about 1 percent (own runs with other cells, 2026-12-28)", paths: [mesh]}
+  - {text: "Mesh: the two waves of the silicon strip are about 3 percent too high with these cells, those of the ridge about 1 percent (own runs with other cells, 2026-12-28, silicon with the same stiffness in all directions). So the second wave of the strip may in truth lie below the first of the ridge. With 3 instead of 2 layers between the fingers and cells of 0.45 um in strip and ridge, the waves fall by 0.5, 0.03 and 0.7 percent (2026-12-30)", paths: [mesh]}
   - {text: "Fingers held at one voltage", paths: [physics.es.bcs.finger]}
-  - {text: "Silicon crystal with its cube axes along the edges of the model. Turned by 45 degrees in the wafer, the usual orientation of a chip, the strip is stiffer along its length", paths: [materials.Si]}
+  - {text: "Crystalline silicon, film of a (100) wafer with the strip along <110>, the usual orientation. Along a cube axis the strip is softer along its length", paths: [physics.solid.settings.crystals]}
   - {text: "The outer rim is a solid whose density has a damped part. Its quality factors tell how fast a wave leaks sideways or down, to its order; the materials themselves have no loss", paths: [physics.solid.bcs.away]}
   - {text: "A size of the motion or of the voltage has no meaning in a mode, only its shape", paths: [studies.modes]}
 missing: []

@@ -1,6 +1,6 @@
 # Lithium niobate film on a silicon film: electrical admittance and motion from 90 to 105 GHz.
 # Dimensions and crystal cut are the author's own design.
-# Mesh (own runs 2026-12-28): the main peak lies at 98.73 GHz with cells of 20 nm (this file) and at 98.82 GHz with 27 nm. With other material values, on cells
+# Mesh (own runs 2026-12-30): the main peak lies at 98.73 GHz with cells of 20 nm (this file) and at 98.82 GHz with 27 nm. With other material values (2026-12-28), on cells
 # of 20, 17 and 14 nm, it moved down by another 0.09 GHz in total. The formula for a stack of two layers without electric field gives 98.64 GHz for the sixth tone.
 schema: amp-spec/0
 id: ln-film-on-silicon-100ghz
@@ -31,7 +31,7 @@ physics:
   - id: solid
     type: elastic
     select: ['dom:free', 'dom:covered', 'dom:ln_end', 'dom:si', 'dom:si_end']
-    settings: {model: plane-strain}
+    settings: {model: plane-strain, crystals: [{material: Si, x: [1, 1, 0], y: [0, 0, 1]}]}
     bcs:
       - {id: middle, type: roller, select: ['bnd:free.left', 'bnd:si.left']}
       - {id: absorber, type: damped-density, select: ['dom:ln_end', 'dom:si_end'], settings: {strength: "s_max*max(0, (x - L_in)/L_abs)^2"}}
@@ -110,11 +110,12 @@ provenance:
     couplings.pz.settings.crystals: {basis: user, date: 2026-12-28, note: "design choice of the author: film normal along crystal x, electrodes along crystal z"}
     materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
     materials.Si.ref: {basis: measured, source: "materials/silicon.yaml: C (stiffness of the crystal, Hall 1967, the set recommended by Hopcroft, Nix and Kenny 2010), rho", date: 2026-12-29}
+    physics.solid.settings.crystals: {basis: user, date: 2026-12-30, note: "assumption: film of a standard (100) wafer, normal y = [001], section along x = [110] (usual orientation, Hopcroft, Nix and Kenny 2010 p.230)"}
 assumptions:
-  - {text: "Nothing varies along the electrodes, and the crystal does not move along them. With that motion allowed the resonances of the lossless films stay within 0.001 GHz (own run 2026-12-28)", paths: [physics.solid.settings.model]}
+  - {text: "Nothing varies along the electrodes, and the crystal does not move along them. With that motion allowed the resonances of the lossless films stay within 0.001 GHz (own run 2026-12-28, silicon with the same stiffness in all directions)", paths: [physics.solid.settings.model]}
   - {text: "Only the right half is solved: a half turn about the film normal maps the films onto themselves and reverses the coupling, which fits the opposite voltages of the two electrodes. The middle line lies at half the voltage and does not move sideways", paths: [physics.solid.bcs.middle, physics.es.bcs.middle_v]}
   - {text: "The electrodes are ideal conductors without thickness and mass; the field in the air is left out", paths: [physics.es]}
-  - {text: "Silicon crystal with its cube axes along the edges of the model and without conduction. Turned by 45 degrees in the wafer, the usual orientation of a chip, waves along the film change; the stiffness through the thickness does not", paths: [materials.Si]}
+  - {text: "Crystalline silicon without conduction, film of a (100) wafer cut along <110>, the usual orientation. Another direction in the wafer changes the waves along the film; the stiffness through the thickness stays", paths: [physics.solid.settings.crystals]}
   - {text: "One loss number for both films. It sets height and width of the peaks. Without it the first peaks are only 0.1 to 10 MHz wide, from sound that leaves sideways", paths: [params.eta]}
 missing:
   - {what: "measured loss of the films near 100 GHz (eta is an example value)", needed_for: [solution]}
