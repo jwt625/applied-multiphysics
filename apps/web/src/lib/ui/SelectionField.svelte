@@ -2,6 +2,7 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// A selection of bodies, faces, edges or points: one tag per name with a cross, a button that fills it from the
 	// picture, a list of what can be taken at once, and a box for typed names (with or without their kind).
+	import { ENTITY_ID } from '@amp/spec';
 	import TextCommit from './TextCommit.svelte';
 	import Tool from './Tool.svelte';
 	import type { Picking } from '../workbench/picking.svelte';
@@ -25,10 +26,16 @@
 	const every = $derived(picking.every(pointer, kinds, false)), rest = $derived(picking.every(pointer, kinds, true));
 	const same = $derived(sameAs(data, pointer, kinds));
 	const say = (w: string) => { const e = near.get(w); return `${w}${/#\d/.test(w) ? '\none piece of a face or body that others cut; its number can change when the number of pieces does' : ''}${e === null ? '' : drawn ? '\nnames no part of the drawn geometry' : '\ncannot be checked: the geometry is not drawn yet'}`; };
+	/** typed words that are no name the model can hold: not stored, the parts they could mean are offered */
+	let open = $state.raw<{ at: string; words: string[] }>({ at: '', words: [] });
+	const half = $derived(open.at === pointer ? open.words.map((w) => ({ w, n: fitting(w, parts, kinds) ?? [] })) : []);
+	const take = (w: string, ids: string[]) => { open = { at: pointer, words: open.words.filter((x) => x !== w) }; onset([...new Set([...(on && picking.at?.fresh ? [] : list), ...ids])]); };
 	/** typed names are added; on a copied entry they replace what it brought along */
 	function type(s: string) {
 		const by = new Map(parts.map((p) => [picking.name(p), p])), a = wordsOf(s, parts, kinds).map((w) => (by.has(w) && kinds.includes(by.get(w)!.slice(0, 3)) ? by.get(w)! : w));
-		if (a.length) onset(on && picking.at?.fresh ? a : [...new Set([...list, ...a])]);
+		open = { at: pointer, words: a.filter((w) => !ENTITY_ID.test(w)) };
+		const b = a.filter((w) => ENTITY_ID.test(w));
+		if (b.length) onset(on && picking.at?.fresh ? b : [...new Set([...list, ...b])]);
 	}
 	function more(e: Event) {
 		const el = e.currentTarget as HTMLSelectElement, v = el.value;
@@ -58,6 +65,11 @@
 	{#if drawn}<span class="near"><span class="crit">{w}</span>
 		{#if n.length}<span class="dim">is one of</span>{#each n.slice(0, 8) as x (x)}<button type="button" data-tip={x} onclick={() => onset([...new Set(list.map((y) => (y === w ? x : y)))])}>{picking.name(x)}</button>{/each}{#if n.length > 1}<button type="button" onclick={() => onset([...new Set(list.flatMap((y) => (y === w ? n : [y])))])}>all {n.length}</button>{/if}
 		{:else}<span class="dim">names no part of the drawn geometry</span>{/if}</span>{/if}
+{/each}
+{#each half as { w, n } (w)}
+	<span class="near"><span class="crit">{w}</span>
+		{#if n.length}<span class="dim">is one of</span>{#each n.slice(0, 8) as x (x)}<button type="button" data-tip={x} onclick={() => take(w, [x])}>{picking.name(x)}</button>{/each}{#if n.length > 1}<button type="button" onclick={() => take(w, n)}>all {n.length}</button>{/if}
+		{:else}<span class="dim">{drawn ? 'names no part of the drawn geometry' : 'is no full name, such as dom:block or bnd:block.zmax'}</span>{/if}</span>
 {/each}
 
 <style>
