@@ -81,6 +81,7 @@ export class ViewState {
 			if (m.dim === 2) { const r = entities2d(m); this.got = { mesh: m, lines: null, ents: { dim: 2, dom: m.entities.domains, bnd: m.entities.boundaries, edg: [], pnt: r.points, bodiesOf: r.bodies } }; return; }
 			void h.s.post.call<'entities'>({ type: 'entities' }).then((r) => { if (h.s.mesh === m) this.got = { mesh: m, lines: r, ents: { dim: 3, dom: m.entities.domains, bnd: m.entities.boundaries, edg: r.edges, pnt: r.points, bodiesOf: r.bodies } }; }).catch(() => {});
 		});
+		$effect(() => { if (this.ents) untrack(() => { this.pump(); const f = this.late2; this.late2 = null; f?.(); }); });
 		for (const [k, ids] of [['mark', () => this.marked], ['select', () => this.chosen], ['hover', () => this.lit]] as const) $effect(() => this.fetch(k, ids()));
 	}
 
@@ -219,6 +220,7 @@ export class ViewState {
 	/** cursor over a 2D picture: point in m, m per px */
 	pointer2 = (e: { kind: 'move' | 'click' | 'out'; x: number; y: number; px: number; shift: boolean; touch: boolean }): void => {
 		const E = this.ents, m = this.h.s.mesh, l = this.active, s = this.shown;
+		if (e.kind === 'click' && m?.dim === 2 && !E) { this.late2 = () => this.pointer2(e); return; }
 		if (e.kind === 'out' || !E || !m || !l || !s || m.dim !== 2) { this.hover = null; return; }
 		const done = (ids: string[]) => { if (e.kind === 'move') this.hover = ids[0] ?? null; else this.click(ids, { x: e.x / e.px, y: e.y / e.px, shift: e.shift, touch: e.touch }, l); };
 		if (l === 'dom') { this.h.s.post.probe(e.x, e.y, (h) => done(h.hit && s.dom[h.hit.domain] ? [E.dom[h.hit.domain]!.id] : [])); return; }
@@ -237,13 +239,23 @@ export class ViewState {
 	private last: { ids: string[]; id: string; x: number; y: number; level: Level } | null = null;
 	private busy = false;
 	private next: Pointer3D | null = null;
+	/** clicks wait for the one before, and for the entities of a new mesh: none is lost */
+	private clicks: Pointer3D[] = [];
+	private late2: (() => void) | null = null;
 	private sent: { u: FieldData | null; a: number; b: number } | null = null;
 	pointer = (e: Pointer3D): void => {
 		if (e.kind === 'out') { this.next = null; this.hover = null; return; }
-		if (this.busy) { if (e.kind === 'click' || this.next?.kind !== 'click') this.next = e; return; }
-		this.busy = true;
-		void this.point(e).catch(() => {}).finally(() => { this.busy = false; const n = this.next; this.next = null; if (n) this.pointer(n); });
+		if (e.kind === 'click') { this.clicks.push(e); this.next = null; } else this.next = e;
+		this.pump();
 	};
+	private pump() {
+		if (this.busy || (this.clicks.length && this.h.s.mesh && !this.ents)) return;
+		const e = this.clicks.shift() ?? this.next;
+		if (!e) return;
+		if (e.kind !== 'click') this.next = null;
+		this.busy = true;
+		void this.point(e).catch(() => {}).finally(() => { this.busy = false; this.pump(); });
+	}
 	/** half size of the drawn cell with its displacement */
 	private readonly reach = $derived.by(() => { const m = this.h.s.mesh!, h = [0, 0, 0], U = this.h.disp()?.data, W = this.h.dispIm()?.data; let u = 0; for (let i = 0; i < m.nodes.length; i++) { h[i % 3] = Math.max(h[i % 3]!, Math.abs(m.nodes[i]! - this.c0[i % 3]!)); if (U) u = Math.max(u, Math.hypot(U[i]!, W?.[i] ?? 0)); } return { h, u }; });
 	/** copies the ray may meet, nearest first */

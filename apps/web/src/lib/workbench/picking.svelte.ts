@@ -82,8 +82,8 @@ export class Picking implements PickSink {
 	name(id: string): string {
 		const E = this.mesh?.entities, all = E && [E.domains, E.boundaries, E.edges ?? [], E.points ?? []].flat() as Array<{ id: string; label?: string }>;
 		const one = meaning(E, [id]).get(id)!, e = all?.find((x) => x.id === (one.length === 1 ? one[0] : id));
-		// the count of a height says nothing where the shape has only one part there
-		if (e) return lastingName(E, e.id) === e.id ? entityName(e) : entityName(e).replace(/ in layer z\d+$/, '');
+		// the layer says nothing where the shape has only one part there
+		if (e) return lastingName(E, e.id) === e.id ? entityName(e) : entityName(e).replace(/ in layer \S+$/, '');
 		return this.view?.ents && / /.test(id) ? this.view.name(id) : id.replace(/^\w+:/, '');
 	}
 
@@ -100,8 +100,8 @@ export class Picking implements PickSink {
 	private outside(): string[] { const m = this.mesh; return m && this.at ? outsideFaces(this.s()?.model.data, m.entities, this.beside, this.at.pointer) : []; }
 	/** what a part of the picture stands for in this field; empty with the reason in `note` */
 	private parts(id: string): string[] {
-		const m = this.mesh, E = this.view?.ents;
-		if (!m || !E || !this.at) return [];
+		const m = this.mesh;
+		if (!m || !this.at) return [];
 		if (this.byBody && id.startsWith('dom:')) {
 			const all = facesOfBody(m.entities, this.beside, this.outside(), id), free = all.filter((f) => !this.holders.has(f));
 			if (!free.length) this.note = all.length ? `other conditions have every outside face of ${this.name(id)}` : `${this.name(id)} has no outside face`;
