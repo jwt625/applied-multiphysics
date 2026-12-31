@@ -707,18 +707,18 @@
    "line": true
   },
   "curled-horn-on-board": {
-   "hash": "a049f084b3a0e91e3f2043a1b72e55fb67a96469a3b474a37b88fec25c5959d4",
+   "hash": "30cfda9389a88680b02d2d58d0b4fe89002876958e3c2ab44068c0d60a1eb945",
    "materials": "",
-   "engine": "516b17d67c74",
-   "date": "2026-12-29",
+   "engine": "4b7ec02dd041",
+   "date": "2026-12-30",
    "files": {
     "geom": "curled-horn-on-board-geom.webp",
     "mesh": "curled-horn-on-board-mesh.webp",
     "result": "curled-horn-on-board-result.webp"
    },
    "status": "solved",
-   "cells": 40776,
-   "solveMs": 28067,
+   "cells": 50970,
+   "solveMs": 40142,
    "plot": "field"
   },
   "cylinder-array-channel-pocket": {

@@ -44,7 +44,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 16 | Star coupler at 100 GHz | star-coupler-100ghz | 0.2.13 | yes | 1 within 1 %; 3 further off | shares of the outputs miss; cause found 2026-12-29: the other input face and damped ends send weak waves of the metal box back |
 | 17 | Bow-tie antenna | bow-tie-antenna | 0.2.13 | yes | 2 within 10 %; 1 further off | finer cells since 2026-12-29; reflection near its minimum still misses |
 | 18 | Slot antenna | slot-antenna-board | 0.2.13 | yes | 1 within 1 %; 1 within 10 %; 1 further off | |
-| 19 | Horn and tapered-slot antennas | curled-horn-on-board, tapered-slot-antenna | 0.2.13, 0.2.22 | yes | 2 within 10 %; 4 further off | horn: finer mesh compared 2026-12-29, reflection and one gain point miss, cause not known |
+| 19 | Horn and tapered-slot antennas | curled-horn-on-board, tapered-slot-antenna | 0.2.13, 0.2.22 | yes | 3 within 10 %; 3 further off | horn: cause found 2026-12-30: our first cells above and below the board were too high for the 0.5 mm slot, and the other calculation is coarse at the feed; cells mended, gain within 10 % at all nine frequencies, reflected power at two |
 | 20 | Filter with pixels and with smoothed shapes | pixel-pattern-filter, smooth-pattern-filter | 0.2.15 | yes | 2 within 1 %; 1 within 10 %; 3 further off | |
 | 21 | Radar echo of a car | car-radar-echo | 0.2.13 | no, own shape | none | |
 | 22 | Phononic shields in lithium niobate | ln-shield-cell-1d, ln-shield-cell-2d | 0.2.14 | yes | 4 within 1 %; 3 within 10 % | |
@@ -321,6 +321,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-29 23:44 PST: release 0.3.0 live; four models solve on the site.
 - 2026-12-29 23:43 PST: target 99 compared. In the other calculation the lid passes through the ring without touching it, all movements and pressures are zero; it is no reference, so no levels.
 - 2026-12-29 23:48 PST: paused (owner). Unfinished: branch `silicon-110` (silicon of six models along <110>).
+- 2026-12-30 20:25 PST: cause of the reflection of the horn with curled ridges found, the cells of both sides. Ours: the first layer of cells above and below the board was 3 mm high beside a slot of 0.5 mm; with 1 mm the reflection at 4 GHz goes from -17.5 to -14.2 dB, and it comes closer to the other calculation at all nine frequencies. The other calculation is coarse at the feed: a piece of its own cells there, split finer, moves its reflection by 0.01 to 0.04. Port, reference impedance, metal and open boundary are the same on both sides or change nothing. A separate run of ours with freely shaped cells (0.38 million unknowns) now measures the error of the model: 0.02 to 0.07 in the complex reflection. Learned: for a slot or strip on a board, the first cells beside the board must be about as high as the slot is wide; on 2026-12-28 that layer gave the largest single change of all refinements, 0.03 to 0.05, and was not refined further. Four layers of cells on each side, since three do not converge above 5 GHz.
 - 2026-12-30 22:45 PST: release 0.3.1 prepared: silicon along <110>, audit of rubber with contact, braces of the folding table, clicks in 3D pictures. No new target; 26 and 27 stay in part.
 
 ## Time and token use

@@ -9,6 +9,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - A time study of heat can start from the solution of a steady study of the same model ("startFrom" in its settings) instead of a stated temperature. The steady study is solved first by itself.
 - Fixed: "Save in plot" wrote one mode into all curves of a plot that draws several modes, frequencies or times, and kept their old names. Such a plot now keeps its curves, and the button leads to the setting of each curve.
 - "Save in plot" no longer leaves a false name: in a name with a frequency, time or parameter value the new value takes the place of the old one; a name that tells another mode is replaced. The button then says "Save and rename". One Undo takes back both.
+- The horn with curled ridges has thinner cells right above and below its board, 1 mm instead of 3 mm, because its slot is only 0.5 mm wide: the reflection at 4 GHz is -14.2 dB instead of -17.5 dB. A separate, finer run is the measure of its error. The sweep takes up to 1.95 GB of a page, before 1.7 GB. Compared again, the gain agrees within 10 % at all nine frequencies; the reflection does at two, and the cause is stated.
 
 ## 0.3.1 - 2026-12-30
 
