@@ -42,6 +42,10 @@ const SPRING_TOL = 1e-8;
 export const NEWTON_TOL = 1e-9;
 /** Augmentation ends when the contact tractions change by less than this share. */
 const AUGMENT_TOL = 1e-4;
+/** Without friction a round body turns freely, and the corrections can swing between two places of its nodes for ever.
+ *  After this many corrections the spring grows by GROW with each further one, which damps the swing, and may keep the
+ *  share CALM_TOL of the forces, still far below what the mesh changes. */
+const CALM_AFTER = 5, GROW = 10, CALM_TOL = 1e-6;
 const MAX_NEWTON = 30, MAX_AUGMENT = 12, SMALLEST = 1 / 64;
 
 interface Node { contact: number; v: number; w: number; eps: number; /** state at the last accepted step */ s0: number; chain0: number; t0: number; /** augmented tractions */ ln: number; lt: number; /** at the last evaluation */ tn: number; tt: number; g: number; s: number; chain: number; state: number }
@@ -96,7 +100,7 @@ export class RubberSolver {
     R.fill(0); size?.fill(0); K?.fill(0);
     if (!this.cells.assemble(u, inner, R, size, K, this.slots)) return false;
     const X = this.p.mesh.nodes, q = this.near, zero = this.first ? 1e-12 * this.size : 0;
-    for (let v = 0; v < this.spring.length; v++) if (this.spring[v]) for (let d = 0; d < 2; d++) { const i = 2 * v + d; R[i]! += this.spring[v]! * (u[i]! - start[i]!); if (K) K[this.diag[i]!]! += this.spring[v]!; }
+    for (let v = 0; v < this.spring.length; v++) if (this.spring[v]) for (let d = 0; d < 2; d++) { const i = 2 * v + d; R[i]! += this.hold * this.spring[v]! * (u[i]! - start[i]!); if (K) K[this.diag[i]!]! += this.hold * this.spring[v]!; }
     if (K) this.skew.length = 0;
     for (const n of this.nodes) {
       const c = this.p.contacts[n.contact]!, mv = load.moves[n.contact]!, i = 2 * n.v;
@@ -220,23 +224,26 @@ export class RubberSolver {
     for (const n of this.nodes) n.lt = n.t0;
     const rest = start.slice();
     for (let k = 0; ; k++) {
+      this.hold = k < CALM_AFTER ? 1 : GROW ** (k - CALM_AFTER + 1);
       const res = this.equilibrium(u, inner, rest, load, at);
       this.share = this.springShare(u, rest);
       rest.set(u);
       let change = 0, all = 0;
       for (const n of this.nodes) { change += n.w * (Math.abs(n.tn - n.ln) + Math.abs(n.tt - n.lt)); all += n.w * n.tn; n.ln = n.tn; n.lt = n.tt; }
-      if ((change <= AUGMENT_TOL * all || !all) && this.share <= SPRING_TOL) return res;
+      if ((change <= AUGMENT_TOL * all || !all) && this.share <= (k < CALM_AFTER ? SPRING_TOL : CALM_TOL)) return res;
       if (k >= MAX_AUGMENT) throw new NotConverged('the contact tractions do not settle');
     }
   }
 
   private share = 0;
+  /** factor on the soft spring */
+  private hold = 1;
   /** first look at a new load: a node that just touches the wall counts as held by it */
   private first = false;
   /** Force of the spring over the size of the nodal forces of the last evaluation. */
   private springShare(u: Float64Array, rest: Float64Array): number {
     let a = 0, b = 0;
-    for (let i = 0; i < u.length; i++) { a += Math.abs(this.spring[i >> 1]! * (u[i]! - rest[i]!)); b += this.lastSize[i]!; }
+    for (let i = 0; i < u.length; i++) { a += Math.abs(this.hold * this.spring[i >> 1]! * (u[i]! - rest[i]!)); b += this.lastSize[i]!; }
     return b ? a / b : 0;
   }
   private lastSize = new Float64Array(0);

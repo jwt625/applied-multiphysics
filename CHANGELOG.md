@@ -5,6 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- Fixed: rubber without friction could take minutes, because a round ring turns freely and its contact did not settle. The ring in the groove at 0.05 mm of travel needs about a third of the iterations; forces are the same within 0.1 %.
+- Rubber now stops with a reason instead of a wrong or misleading result: a study that steps the friction (it was kept constant without a word), a wall that is itself a rubber body, two rubber bodies in one physics, a wall that starts inside the rubber, a bulk modulus below the shear modulus, a cell folded at its corner.
 - Rubber ring in a groove: the comparison is finished without levels, because in the other calculation the lid passes through the ring without touching it.
 - Folding table: the braces start at the axis of the top bar, 8.65 mm lower than before, as in the original table; the middle sags 16.5 instead of 16.1 mm. The cause of the remaining difference from the other calculation is found: the thin wall of a leg gives way where a low bar meets it, which solid bars with firm joints leave out.
 
