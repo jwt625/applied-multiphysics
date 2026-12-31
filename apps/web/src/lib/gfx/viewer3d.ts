@@ -19,7 +19,7 @@ import { ViewLayers, type Layers3D } from './layers3d';
 import { p2Groups } from './divide';
 import { RepeatSet, type Instant3D, type Repeat3D } from './repeat3d';
 
-export interface Drawable { pos: Float32Array; val: Float32Array; /** three points per triangle (cuts, divided faces); absent: the points in their order */ index?: Uint32Array | null; disp: Float32Array | null; /** smooth unit normals per vertex (lighting); flat normals when absent */ nrm?: Float32Array | null; /** complex components behind the value, interleaved (gfx/wave.ts), and the imaginary part of the displacement: a repeated or moving field */ wave?: { re: Float32Array; im: Float32Array | null; nc: number } | null; dispIm?: Float32Array | null; /** made for all copies of the cell: drawn once, with the copies */ fixed?: boolean }
+export interface Drawable { pos: Float32Array; val: Float32Array; /** three points per triangle (cuts, divided faces); absent: the points in their order */ index?: Uint32Array | null; disp: Float32Array | null; /** smooth unit normals per vertex (lighting); flat normals when absent */ nrm?: Float32Array | null; /** complex components behind the value, interleaved (gfx/wave.ts), and the imaginary part of the displacement: a repeated or moving field */ wave?: { re: Float32Array; im: Float32Array | null; nc: number } | null; dispIm?: Float32Array | null; /** made for all copies of the cell: drawn once, with the copies */ fixed?: boolean; /** the copy these points belong to */ copy?: number; /** a slice or isosurface of another quantity than the colours: what a click on it reads */ of?: { expr: string; unit?: string } }
 export type { Repeat3D, Instant3D } from './repeat3d';
 export { p2Groups } from './divide';
 

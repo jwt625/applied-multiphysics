@@ -95,6 +95,7 @@ class Out {
 type Vertex = { X: number[]; q: number[]; ref: number[]; phi: number };
 /** Pictures stop here: the browser would not draw more */
 export const MAX_TRIANGLES = 1_500_000;
+class TooMany extends Error { constructor() { super('the picture of this dataset has too many triangles: fewer copies or a coarser mesh'); } }
 /** A cut is divided less from here on */
 const FINE_TRIANGLES = 300_000;
 
@@ -123,7 +124,7 @@ function addPolygon(out: Out, sp: Space, vs: Vertex[], c: number, o: number, i: 
     const A = vs[0]!, B = vs[k]!, C = vs[k + 1]!, area = 0.5 * Math.hypot(...cross(B.X.map((x, j) => x - A.X[j]!), C.X.map((x, j) => x - A.X[j]!)));
     if (!(area > 0)) continue;
     if (quad) { for (let g = 0; g < quad.n; g++) { const a = quad.pts[2 * g]!, b = quad.pts[2 * g + 1]!; put(mid([[A, 1 - a - b], [B, a], [C, b]])); out.w.push(2 * area * quad.wts[g]!); } continue; }
-    if (out.dom.length > MAX_TRIANGLES) throw new Error('the picture of this dataset has too many triangles: fewer copies or a coarser mesh');
+    if (out.dom.length > MAX_TRIANGLES) throw new TooMany();
     if (r === 1) { put(A); put(B); put(C); out.dom.push(dom); continue; }
     // the corners themselves, so that the drawn borders end on points of the triangles
     const { L, np, sub } = refinePattern(r), P = Array.from({ length: np }, (_, p) => { const w = [L[3 * p]!, L[3 * p + 1]!, L[3 * p + 2]!] as const, one = w.indexOf(1); return one >= 0 ? [A, B, C][one]! : mid([[A, w[0]], [B, w[1]], [C, w[2]]]); });
@@ -159,7 +160,7 @@ function crossSection(s: ArrayLike<number>, faces: readonly (readonly number[])[
 }
 
 type Rule = { n: number; pts: ArrayLike<number>; wts: ArrayLike<number> };
-interface CutArgs { /** division of the triangles */ r: number; quad: Rule | null; /** on the small pieces of a curved cell */ fine?: Rule; layers: number }
+interface CutArgs { /** division of the triangles */ r: number; /** every cell halved so often, with the other cells of the picture; absent: each as its own bend needs */ halve?: number | undefined; quad: Rule | null; /** on the small pieces of a curved cell */ fine?: Rule; layers: number }
 
 /** Bend of each cell: largest distance of a middle node from the middle of its edge, over the length of the edge. */
 const bendMemo = new WeakMap<Mesh, Float64Array | null>();
@@ -242,7 +243,7 @@ function cutAll(out: Out, sp: Space, n: readonly number[], c: number, a: CutArgs
   // a corner within rounding of the plane lies on it
   const eps = 1e-12 * size, clean = (x: number) => (Math.abs(x) < eps ? 0 : x), below = (x: number) => x >= 0, above = (x: number) => x > 0;
   const side = (P: Vertex, Q: Vertex, f: string) => { const b = a.quad ? undefined : fm.get(f); if (b !== undefined) { out.ends.push(...P.X, ...Q.X); out.bnd.push(b); } };
-  const level = (cell: number) => (bend ? levelOf(bend[cell]!, a.quad ? 2e-3 : 8e-3, a.quad ? 4 : 3) : 0);
+  const level = (cell: number) => a.halve ?? (bend ? levelOf(bend[cell]!, a.quad ? 2e-3 : 8e-3, a.quad ? 4 : 3) : 0);
   /** cell of the body right beside a point of the plane, `w` = -1 on the side the normal points away from */
   const beside = (vs: readonly Vertex[], w: number): number => { const X = [0, 1, 2].map((q) => vs.reduce((s, v) => s + v.X[q]!, 0) / vs.length + w * 1e-7 * size * n[q]!); return locateIn(sp, X).cell[0]!; };
   /** One straight piece with the signed distances s of its corners. */
@@ -331,7 +332,7 @@ function wholeMesh(out: Out, sp: Space, o: number, i: number, phi: number, split
   const vert = (c: number, a: number): Vertex => { const v = C[k * c + a]!, q = [N[2 * v]!, N[2 * v + 1]!]; return { ...FRESH, X: place(sp, o, i, q, phi), q, ref: [R[2 * a]!, R[2 * a + 1]!, 0], phi }; };
   const put = (c: number, v: Vertex) => out.point(v.X, v.q, v.ref, c, o, i, phi);
   for (let c = 0; c < nCells(mesh); c++) {
-    if (out.dom.length > MAX_TRIANGLES) throw new Error('the picture of this dataset has too many triangles: fewer copies or a coarser mesh');
+    if (out.dom.length > MAX_TRIANGLES) throw new TooMany();
     if (mesh.cells.type === 'tri6' && split) { const v = [0, 1, 2, 3, 4, 5].map((a) => vert(c, a)); for (const t of [[0, 3, 5], [3, 1, 4], [5, 4, 2], [3, 4, 5]]) { for (const a of t) put(c, v[a]!); out.dom.push(mesh.cells.domain[c]!); } }
     else for (const t of cellTris(mesh.cells.type)) { for (const a of t) put(c, vert(c, a)); out.dom.push(mesh.cells.domain[c]!); }
   }
@@ -374,13 +375,23 @@ export function planeIn(sp: Space, point: readonly number[], normal: readonly nu
     for (const c of planes) f(out, c);
     return out;
   };
-  const split = isQuadratic(sp.mesh), picture = (r: number): Out => sum((out, c) => {
+  // a body with curved cells: all its cells are halved alike. Where one is and its neighbour is not, or less often, the points on
+  // the side between them differ, and the picture has holes there.
+  const split = isQuadratic(sp.mesh), bend = bends(sp.mesh);
+  let halve = bend ? Math.max(sp.revolve ? 1 : 2, levelOf(bend.reduce((m, x) => Math.max(m, x), 0), 8e-3, 3)) : 0;
+  const picture = (r: number): Out => sum((out, c) => {
     if (sp.revolve) for (const o of outers) if (mode(o, c) === 'through') for (const phi of azimuths(o)) for (let i = 0; i < sp.inner.length; i++) wholeMesh(out, sp, o, i, phi, split);
-    cutAll(out, sp, n, c, { ...FRESH, r, quad: null, layers: Math.max(96, sp.revolve?.layers ?? 0) }, outers.filter((o) => mode(o, c) !== 'through'), seen);
+    cutAll(out, sp, n, c, { ...FRESH, r, halve: halve || undefined, quad: null, layers: Math.max(96, sp.revolve?.layers ?? 0) }, outers.filter((o) => mode(o, c) !== 'through'), seen);
   });
   // as finely as the 2D view, less for a very large cut
-  let level = sp.revolve ? (split ? 2 : 1) : sp.mesh.cells.type === 'tet4' ? 1 : resolutionLevel('normal'), pic = picture(level);
-  while (level > 1 && pic.dom.length > FINE_TRIANGLES) pic = picture(--level);
+  let level = sp.revolve ? (split ? 2 : 1) : sp.mesh.cells.type === 'tet4' ? 1 : resolutionLevel('normal'), pic: Out | null = null;
+  for (;;) {
+    const least = (halve || level) <= 1;
+    // far too many triangles end the picture early; only the coarsest one may not
+    try { pic = picture(level); } catch (e) { if (least || !(e instanceof TooMany)) throw e; pic = null; }
+    if (pic && (least || pic.dom.length <= FINE_TRIANGLES)) break;
+    if (halve) halve--; else level--;
+  }
   const tri = triangles(pic, sp, (X) => [dot(X, u), dot(X, v)]);
   let parts: { m: number; q: QuadSet[] } | null = null;
   const quads = (m: number): QuadSet[] => {

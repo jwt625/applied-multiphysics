@@ -244,9 +244,10 @@ function isLinear(type: string, V: Float64Array, tol: number): boolean {
 }
 
 /**
- * The surface f = level. A cell where f is linear is cut once, exactly, and its triangles are divided r times along
- * their edges (the pattern of the 2D view). Elsewhere the cell itself is divided r times, f is taken at the corners of
- * the pieces, and the crossing on each edge is solved for, so that the surface follows f and has no gaps between cells.
+ * The surface f = level. Where f is linear in every cell that it crosses, each is cut once, exactly, and its triangles are
+ * divided r times along their edges (the pattern of the 2D view). Otherwise all these cells are divided r times, f is
+ * taken at the corners of the pieces, and the crossing on each edge is solved for, so that the surface follows f. Never
+ * both ways in one surface: the points on the side between two such cells differ, and the drawing has holes there.
  * Where a side of a cell lies on the surface, the cell with the smaller values has it. `on` (1 per cell): these cells only.
  */
 export function cutPoints(m: Mesh, f: CutField, level: number, r: number, on: Uint8Array | null = null): CutPoints {
@@ -265,10 +266,9 @@ export function cutPoints(m: Mesh, f: CutField, level: number, r: number, on: Ui
 		return level >= lo - past * (hi - lo) && level <= hi + past * (hi - lo);
 	};
 	const linear = () => q === 1 && isLinear(type, V, 1e-9 * Math.abs((hi - lo) / (a || 1)));
-	let k = Math.max(1, r);
+	let k = Math.max(1, r), cross = 0, bent = false;
 	if (k > 1) {
-		let cross = 0;
-		for (let e = 0; e < nC; e++) { if (on && !on[e]) continue; read(e); if (near(0) && !linear()) cross++; }
+		for (let e = 0; e < nC; e++) { if (on && !on[e]) continue; read(e); if (near(0)) cross++; bent ||= near(1) && !linear(); }
 		// a piece of surface through a tetrahedron divided k times has about 2 k^2 triangles
 		k = cappedLevel(2 * tets.length * cross, k, CUT_TRIANGLES);
 	}
@@ -303,7 +303,7 @@ export function cutPoints(m: Mesh, f: CutField, level: number, r: number, on: Ui
 		if (on && !on[e]) continue;
 		read(e);
 		if (!near(1)) continue;
-		const lin = linear(), net = netOf(m, lin ? 1 : k);
+		const lin = !bent && linear(), net = netOf(m, lin ? 1 : k);
 		if (lin && (level < lo || level > hi)) continue;
 		// of a linear field the values at the corners themselves, without the rounding of the sum
 		for (let i = 0; i < net.np; i++) S[i] = lin ? a * V[i]! + b : at(net.w, npe * i);

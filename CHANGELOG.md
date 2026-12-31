@@ -9,6 +9,12 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Rubber now stops with a reason instead of a wrong or misleading result: a study that steps the friction (it was kept constant without a word), a wall that is itself a rubber body, two rubber bodies in one physics, a wall that starts inside the rubber, a bulk modulus below the shear modulus, a cell folded at its corner.
 - Rubber ring in a groove: the comparison is finished without levels, because in the other calculation the lid passes through the ring without touching it.
 - Folding table: the braces start at the axis of the top bar, 8.65 mm lower than before, as in the original table; the middle sags 16.5 instead of 16.1 mm. The cause of the remaining difference from the other calculation is found: the thin wall of a leg gives way where a low bar meets it, which solid bars with firm joints leave out.
+- Fixed: a click on a 3D picture of a formula, such as the length of a vector, now gives its value at that place. Before, nothing was read.
+- Fixed: where a 3D picture shows only slices or surfaces of equal value, a click reads the slice that is seen, not the hidden outside of the body.
+- Fixed: small dark dots in slices through bodies with round walls. They were narrow gaps between cells with curved and with straight sides.
+- Fixed: on a phone, a line plot or far field with a list of modes or frequencies was wider than the screen.
+- Fixed: curves of one quantity at several modes became one curve drawn several times, with the names of the old modes, when another mode was chosen. It is now drawn once.
+- The file name of a saved animation over a sweep holds the mode, frequency or time that was chosen.
 
 ## 0.3.0 - 2026-12-29
 
