@@ -241,6 +241,8 @@ Owner, 2026-12-27: "yes, start phases 0 and 1 with your recommendations". The fi
 - **Empty model** (`state/new-model.ts`) and **own models** (`state/own-models.ts`): one record per model in the browser storage, written at once and synchronously, since a page that closes gives no time for more. The text of the model is always readable by itself in the record. Storage full, blocked, two tabs, a record of a newer version and a damaged record each have a state and a test.
 
 ### Progress
+- 2026-12-31 00:09. Final state. All materials (`setup-check.ts --materials`): 3720 choices, 685 solve at once, 3035 say what is missing and solve once it is typed, 0 faults. Normal run: 93 choices, 0 faults. Web tests 579 of 579; `start-check.ts` at 1440 and 390 px and `keep-check.ts` pass. The interface smoke was not run on this state. `build-by-hand.ts`, on an earlier build: hot-arm-actuator and si-grating-coupler-2d pass; beam-with-blocks-bands did not finish (time limit), result unknown.
+- The count beside Compute was seen above zero at 390 px right after typing: it follows about 140 ms later, before the solve ends. The check waits for it now; the page was right.
 - 2026-12-27 16:38 Plan of step 1 written.
 - 2026-12-27 17:02 Step 1 built.
   - Operations: `state/edit-ops.ts` (dispatch, shapes, materials, physics, conditions), `state/block-ops.ts` (parameters, couplings, mesh, studies, move, switch off), `state/edit-base.ts` (shared). The agent tool `edit_tree` has the same operations (up, down, toggle; from and to for couplings); the size of its definitions stays under the limit.
@@ -372,3 +374,57 @@ Trial A in at most 230 steps without a typed name of a body or face; B and C as 
   - Library check: 295 models with 504 studies, none reported as incomplete.
 - Not done, for a later change: one shape that cannot be built, placed before 30 others, leaves the picture empty (`engine/picture.ts`); moving over a list of names can block up to 0.6 s in a model with very many faces (`chirped-finger-transducer`); the note "counted anew" is set but not shown (`workbench/open-list.svelte.ts`).
 - The button for a new model shows the word "New", at 390 px too, without another row in the bar. The list that opens from the model name already began with "New model" and opens the same dialog.
+
+## 10. Start page with steps
+
+Owner, 2026-12-30, after opening /workbench, getting the plate with a hole and not finding the "+": "make it show a model creation landing page, and help navigate the user to setup default configs step by step thru geom, physics/multiphysics, materials, and solver types." This replaces the point "A step-by-step assistant" of section 5 and the New panel of section 3.
+
+Plan, 2026-12-30 21:45. Branch `create-start`, stacked on `create-pick`.
+
+### Design (first preview; replaced on 2026-12-30, see "Simplified" below)
+- **One page to create.** /workbench without a model in the address opens it, and so do "+ New" and "New model". It also continues an own model, opens a file and leads to the examples.
+- **No second editor.** The page is the workbench with one panel, Setup, in place of the tree and the settings. The model behind it is an ordinary model from the first moment, with the same picture, picking, forms, list of what is missing, undo and saving. Leaving the panel at any time shows the same model in the full workbench.
+- **Complete from the start.** The model holds a working default for every step (3D block, heat, aluminium, steady state, one plot), so Next only shows the next part of it. `state/setup.ts` builds the default model of a choice (space, shape, physics, couplings, study).
+- **A changed choice** is a merge of three models: the default of the old choice, the model as it is, the default of the new one. What the visitor changed stays where its entry still exists; names of faces follow their role (first end, second end, outside) from shape to shape. What cannot stay is named. One operation, so Undo takes it back.
+- **Example values** are parameters with the origin "Own choice" and the source "Example value". The tag "example" reads that origin; an edit of the value drops it by the rule that exists since section 8. Material values come from the library only.
+- **Saved** under Yours from the first change on; the step stands in the address (`setup=`), so a reload comes back to it. A page that was only looked at leaves nothing behind.
+
+### Target
+From /workbench to a solved default model in at most 4 clicks (Next, Next, Next, Compute), nothing typed. Another choice of space, shape, physics or study: one click each.
+
+### Order
+1. Preview for the owner: all four steps for 3D heat up to Compute.
+2. After his feedback: every combination of space and physics that the lists offer, with defaults through to Compute, by a script in Node (solves, finite values, plot not empty); couplings; browser tests at 1440 and 390 px.
+
+### Simplified (2026-12-30 22:14)
+Owner after trying the preview: "start page too complex. empty shape is not selectable. No need to have add conditions etc. Materials selection should have a search. Last start page should have "create model" instead of "compute."" and "very simple bare three or four step selection for the basic and high level configs."
+- The page holds only choices: space and shape; one physics and switches for couplings, each of which brings its other physics; one material, found by search; the study type. No values, conditions, mesh, picture or tools of the workbench.
+- "Create model" writes the model once, with example conditions and values, keeps it under Yours and opens the workbench, not solved. The merge of models, the forms and the tint of held faces are gone.
+- What has no example that solves is grey, with the reason as tooltip. A change that makes an earlier choice impossible replaces it and says so in one line. With Empty every physics can be chosen, for nothing is filled in.
+- Choices last in the tab, the step stands in the address; browser Back goes one step back.
+- Cause of "empty shape is not selectable": the change of the shape put the old geometry back whenever the new choice had no shape.
+
+### After the review and the owner's second look (2026-12-30 23:04 to 2026-12-31)
+- **Three tiles.** Owner on step 1: only 2D, axisymmetric and 3D, no shapes. Each space starts with one shape (rectangle, cylinder, block); a solid with a fluid on it only for the coupling of solid and sound (`setup-shapes.ts`). The start page makes no model without a shape any more; `keep-check.ts` and `build-by-hand.ts` open one as a file.
+- **A material never blocks anything.** Owner: "missing material properties is not a hard locker". No material, study or physics is greyed or taken away for a value; moisture and rubber can be chosen, with "Own values" in place of a usual material. Studies and physics that the solver cannot do in the space are not shown. What a material lacks is a warning on its row and in the Study step.
+- **The missing list** (`engine/props-in-use.ts`, `libraryGaps`) finds, on one square or cube of each material and before any mesh: values that are absent, outside their range of temperature or frequency, an index for light only, no permeability, a stiffness matrix where E and nu are read, values that depend on the direction where one number is taken, crystal axes that are not set, losses in a study without them, and the laws of a semiconductor. Text: name, symbol, unit, reason. Each line leads to the field, which the form opens for it.
+- **Check.** `scripts/setup-check.ts` types a test value at each place the list names and solves; a refusal that the list did not announce is a fault. Normal run: every choice with its usual material and one other. `--materials` runs all materials, in parts; `--write` makes the notes of the page from it (`setup-materials.ts`). In `test/setup.test.ts` the list is empty for every study of the library models.
+- Moisture together with heat is not offered: the solver takes moisture at one uniform temperature, and the example of heat has two.
+- No permeability of any library material is sourced, so 3D and axisymmetric modes of electromagnetic waves and magnetics ask for it. Nothing was written into the materials.
+- Gap of the engine, not changed: a 2D band structure of electromagnetic waves takes no permittivity from the library, and has no setting for it as 3D has (`permittivity: low-frequency`).
+- Known: si-wire-on-pillar has a piezoelectric coupling without coefficients on purpose. With several materials this is a note, with one material a missing value.
+- The search for waves starts at 1 GHz, below the lowest mode of silicon in the example (2.45 GHz); before, 10 GHz left out the lowest ones.
+- 3D band structures: mesh 1.5 times coarser and 4 instead of 6 wavevectors.
+- The choices are kept from the first moment, so those of an earlier model no longer come back. Create model, Back, Create model opens the first model again if it was not changed.
+- Steps are plain buttons. "Create model" stands on the last step only.
+- The library material in the workbench is a text field with search (`MaterialBox.svelte`), not a list. The search (`state/material-search.ts`) is the one of the start page: name, id, formula, usual names.
+- `build-by-hand.ts` counts from the opened file, without the choices of the start page and without deleting its material. The counts are therefore not comparable with those of 22:53: hot-arm-actuator 225 of 230, si-grating-coupler-2d 302 of 340.
+
+### Progress
+- 2026-12-30 22:53. Final code: 190 combinations solve, 45 say why not, none fails (282 s). Web tests 563 of 563; interface smoke 16 of 16, with a new check of the start page; `start-check.ts` and `keep-check.ts` pass. `build-by-hand.ts`: the three models come out with the numbers of the originals (largest difference 0.0 %). Two of them miss their step limit: hot-arm-actuator 233 of 230, beam-with-blocks-bands 244 of 240. Cause: the material preselected on the start page has to be deleted before the model's own one is added. Taking the same entry over (Library: none, own values only) would save about one step by count, not run, so it does not close the gap; the misses stay open and the limits as they were.
+- 2026-12-30 22:33. All combinations in Node (`scripts/setup-check.ts`): 190 solved, 45 say why not, 4 failed: a piezoelectric solid in a fluid. That pair of couplings is no longer offered together. Reasons that are said: no values in the library (moisture, rubber); sound at a frequency only in 2D; an axisymmetric solid not at a frequency; thermal expansion not at a frequency; bands need two flat faces opposite each other. Not offered because no example exists: thermo-optic, electro-optic, optomechanical, axisymmetric piezoelectric.
+- Found on the way: an entry could not have the same id as the model. A model "solid" made on the start page could not have a physics "solid". The id of the model is now a name of its own.
+- Known, not changed: `checkModes` in `apps/web/scripts/plot-check.ts`, lines 66-67, reports a fault for kx and ky of every band structure, for models of the library too (phc-square-rods-bands). It compares the filled lines of a column with the number of values; a wavevector is one value (`packages/physics/src/wave2d/bands.ts`, line 193) but stands on the line of each saved mode. Measured on the band example of the start page (2D rectangle): "shows 12 of 6 values of kx", with 12 saved modes. The check looks wrong, not the table. `setup-check.ts` leaves these two columns out.
+- 2026-12-30 22:23. Simplified page built; `apps/web/scripts/start-check.ts` passes at 1440 (mouse, keys) and 390 px (touch).
+- 2026-12-30 21:54. Preview built. 3D heat from /workbench to a solved model: 4 clicks, nothing typed, nothing missing, at 1440 and 390 px in a headless browser. In Node the defaults of heat, solid, currents and electrostatics solve in steady state with finite values on all eight shapes. Joule heating in a cylinder gives 308 K in the middle; V^2 sigma/(8 k) by hand gives a rise of 8 K.
+- Not done: defaults for the other physics and for frequency, mode and band studies; browser tests; the scripts that use the old New panel; the changelog line.

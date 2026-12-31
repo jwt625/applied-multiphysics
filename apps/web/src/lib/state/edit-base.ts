@@ -132,6 +132,8 @@ export function allIds(data: unknown, out = new Set<string>()): Set<string> {
 	else if (isObj(data)) for (const [k, v] of Object.entries(data)) { if (k === 'id' && typeof v === 'string') out.add(v); else allIds(v, out); }
 	return out;
 }
+/** Ids of the entries: the id of the model itself is a name of its own, a solid in the model "solid" may be called solid. */
+export const entryIds = (data: unknown): Set<string> => allIds(isObj(data) ? { ...data, id: null } : data);
 /** First free id `<prefix><n>` (n from 1); the prefix is reduced to id characters. */
 export function freshId(used: Set<string>, prefix: string): string {
 	let p = prefix.replace(/[^A-Za-z0-9_]/g, '_').replace(/^[^A-Za-z_]+/, '') || 'n';
@@ -142,7 +144,7 @@ export function freshId(used: Set<string>, prefix: string): string {
 /** Why `id` cannot be a new node id ('' when it can). */
 export function idProblem(data: unknown, id: string, except?: string): string {
 	if (!NODE_ID.test(id)) return `'${id}' is not a valid id: a letter or underscore, then letters, digits, _ or - (at most 64)`;
-	if (id !== except && allIds(data).has(id)) return `id '${id}' is already used in this model (ids are unique across the whole model)`;
+	if (id !== except && entryIds(data).has(id)) return `id '${id}' is already used in this model (ids are unique across the whole model)`;
 	return '';
 }
 

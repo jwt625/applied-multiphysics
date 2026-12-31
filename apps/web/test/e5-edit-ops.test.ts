@@ -189,3 +189,14 @@ test('rename refused when the old id stays somewhere the rename cannot update', 
 	};
 	no(renameNodePatch(d, '/geometry/features/0', 'b'), /'a' is also used at \/physics\/0\/settings\/target/);
 });
+
+test('an entry may have the name of the model: a solid in the model "solid" is called solid, and renamed back', async () => {
+	const h = await host(KIRSCH.replace(/^id: .*$/m, 'id: plate2')), d = h.data as { physics: Array<{ id: string }> };
+	const there = ok(renameNodePatch(d, '/physics/0', 'plate2', { reg, validate }));
+	await h.apply(there.patch, 'rename');
+	const back = ok(renameNodePatch(h.data, '/physics/0', 'solid', { reg, validate }));
+	await h.apply(back.patch, 'rename');
+	assert.equal((h.data as { id: string }).id, 'plate2');
+	assert.equal((h.data as typeof d).physics[0]!.id, 'solid');
+	no(renameNodePatch(h.data, '/physics/0', 'steel', { reg, validate }), /already used/);
+});

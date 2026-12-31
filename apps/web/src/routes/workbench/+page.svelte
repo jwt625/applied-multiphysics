@@ -1,20 +1,23 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// Workbench route: an inert shell with the workbench's grid tracks paints at once; the workbench code loads after
-	// mount (modulepreload started it during HTML parse). Query: ?sim=<id>; hash: #d=<share code>.
+	// mount (modulepreload started it during HTML parse). Query: ?sim=<id>, ?own=<id>; hash: #d=<share code>,
+	// #m=<whole model>. Without a model the start page opens, where one is made in four steps (?setup=<step>).
 	import { onMount, type Component } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { loadWorkbench } from '../../lib/shell/lazy';
+	import { loadStart, loadWorkbench } from '../../lib/shell/lazy';
 	import { loadAgain } from '../../lib/shell/code-gone';
 	import Preload from '../../lib/shell/Preload.svelte';
 	import TopBar from '../../lib/ui/TopBar.svelte';
-	import { DEFAULT_SIM, SIM_IDS } from '../../lib/sims';
+	import { SIM_IDS } from '../../lib/sims';
 	import type { MeasuredSummary } from '../../lib/measured/record';
 
 	let { data }: { data: { preload: string[]; measured: Record<string, MeasuredSummary>; studies: Record<string, string[]> } } = $props();
 	let Page = $state.raw<Component<{ simId: string; ownId?: string; carried?: string; share?: string; measured?: Record<string, MeasuredSummary>; studies?: Record<string, string[]> }> | null>(null);
 	let failed = $state('');
-	let simId = $state(DEFAULT_SIM);
+	let simId = $state('');
+	/** no model in the address: the page where one is made */
+	let start = $state(false);
 	let share = $state('');
 	/** a model of the visitor: kept in this browser, or carried by the link */
 	let ownId = $state(''), carried = $state('');
@@ -28,12 +31,13 @@
 		if (ownId || carried) simId = '';
 		else if (q && !SIM_IDS.includes(q)) { unknown = q; return; }
 		else if (q) simId = q;
+		else start = true;
 		share = /(?:^#|&)d=([^&]+)/.exec(location.hash)?.[1] ?? '';
-		loadWorkbench().then((p) => (Page = p as never), (e) => (failed = e instanceof Error ? e.message : String(e)));
+		(start ? loadStart() : loadWorkbench()).then((p) => (Page = p as never), (e) => (failed = e instanceof Error ? e.message : String(e)));
 	});
 </script>
 
-<svelte:head><title>{unknown ? 'Model not found' : 'Workbench'} | applied-multiphysics</title></svelte:head>
+<svelte:head><title>{unknown ? 'Model not found' : start ? 'New model' : 'Workbench'} | applied-multiphysics</title></svelte:head>
 <Preload modules={data.preload} />
 {#if unknown}
 	<div class="none">
@@ -47,6 +51,8 @@
 	<Page {simId} {ownId} {carried} {share} measured={data.measured} studies={data.studies} />
 {:else if failed}
 	<div class="msg">Failed to load the workbench: {failed} <button onclick={() => void loadAgain()}>Reload</button></div>
+{:else if start}
+	<div class="none"><TopBar page="workbench" /></div>
 {:else}
 	<div class="shell">
 		<TopBar page="workbench" sim={simId || undefined}><span class="tb"></span></TopBar>

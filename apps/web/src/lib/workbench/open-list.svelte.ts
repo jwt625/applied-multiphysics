@@ -10,6 +10,8 @@ import { movedPieces, pieceCounts, usedNames, wholeOf } from '../state/pick';
 import type { Library } from '@amp/materials';
 import type { Session } from './session.svelte';
 
+const NO_LIBRARY = { getProperty: (id: string, p: string): never => { throw new Error(`${id} has no property '${p}'`); } };
+
 export class OpenList {
 	/** null = not looked at yet */
 	items = $state.raw<OpenItem[] | null>(null);
@@ -54,7 +56,8 @@ export class OpenList {
 			for (const n of used) if (!this.base.has(n)) this.base.set(n, now.get(wholeOf(n)!) ?? 0);
 			moved = [...used].filter((n) => movedPieces(new Map([[wholeOf(n)!, this.base.get(n)!]]), now, [n]).length);
 		}
-		const gaps = this.lib ? await libraryGaps(engine, data as Record<string, unknown>, x.runStudy, mesh, this.lib) : [];
+		// without a library material the values are all to be typed; the library is asked for none
+		const gaps = await libraryGaps(engine, data as Record<string, unknown>, x.runStudy, whole ? mesh : null, this.lib ?? NO_LIBRARY);
 		if (my !== this.turn) return;
 		// the refusal of the last run counts as long as the model is the one it was for
 		const refused = x.status === 'unavailable' && x.reasonsFor === x.model.specHash ? x.reasons.slice(0, 1) : [];

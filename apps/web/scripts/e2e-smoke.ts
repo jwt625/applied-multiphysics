@@ -511,6 +511,24 @@ async function checkGone(b: Browser) {
 	record('gone', '/', fails, [], info);
 }
 
+/** /workbench without a model: four steps, then a finished model in the workbench (more in start-check.ts) */
+async function checkStart(b: Browser) {
+	const { page } = await newPage(b);
+	const fails: string[] = [], info: Record<string, unknown> = {};
+	try {
+		await page.goto(`${origin}/workbench`, { waitUntil: 'load', timeout: 60000 * TS });
+		const go = page.locator('main.start .go');
+		await page.locator('main.start .tile', { hasText: '2D' }).click({ timeout: 60000 * TS });
+		if ((await page.locator('main.start .tile', { hasText: '2D' }).getAttribute('aria-pressed')) !== 'true') fails.push('2D is not chosen');
+		for (let i = 0; i < 4; i++) await go.click();
+		type W = { __ampWorkbench?: { session?: { meshInfo?: unknown; model: { data: { title: string } } } } };
+		await page.waitForFunction(() => location.search.startsWith('?own=') && !!(window as unknown as W).__ampWorkbench?.session?.meshInfo, null, { timeout: 60000 * TS });
+		info.title = await page.evaluate(() => (window as unknown as W).__ampWorkbench!.session!.model.data.title);
+	} catch (e) { fails.push(`start: ${(e as Error).message.split('\n')[0]}`); }
+	await closePage(page);
+	record('start page', '/workbench', fails, [], info);
+}
+
 /** a script of the open page is gone, as after a release: a plain message, and the page loaded again has the changes of the model */
 async function checkNewVersion(b: Browser) {
 	const { page } = await newPage(b);
@@ -1599,7 +1617,7 @@ try {
 	const sampler = new Sampler();
 	const first = PART.i === 1;
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
-	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkOpens, checkStepList, checkStrip, checkGone, checkNewVersion, (b) => checkSteady(b), ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
+	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkOpens, checkStepList, checkStrip, checkGone, checkStart, checkNewVersion, (b) => checkSteady(b), ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
 	// the short run of CI: two at a time, each check has pages of its own; the slowest machine sets the time
 	const rows = A.quick ? [[(b: Browser) => checkSteady(b, ['graphene-heater-ring-step']), ui[0]!], [checkControls]] : [inPart(ui, PART)];
 	const b = browser;

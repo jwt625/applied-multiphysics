@@ -80,7 +80,6 @@
 	import { openCarried, openOwn } from '../own/open';
 	import { own } from '../own/store.svelte';
 	import { encodeText } from '../own/files';
-	import NewTool from '../own/NewTool.svelte';
 	import OwnList from '../own/OwnList.svelte';
 	import OwnBar from '../own/OwnBar.svelte';
 	import { isTyping, nodeInView, treeFollows } from '../state/tree-follow';
@@ -103,7 +102,6 @@
 	let walker = $state.raw<SchemaWalker | null>(null);
 	let failed = $state('');
 	let gone = $state.raw<{ reason: string; raw?: string } | null>(null);
-	let newOpen = $state(false);
 	let selected = $state('/params');
 	let settingsTab = $state<'form' | 'yaml'>('form');
 	/** open and closed groups of the Settings panel; a jump to a field opens the groups around it */
@@ -635,6 +633,17 @@
 		location.href = 'id' in at ? `?own=${encodeURIComponent(at.id)}` : `?new=${Date.now()}#m=${encodeText(at.text)}`;
 	}
 	$effect(() => { const at = own.id ? `own:${own.id}` : carried ? `m:${shortHash(carried)}` : simId; if (s) untrack(() => drafts.open(at)); });
+	/** the start page; changes of an example stay in its address, so Back finds them */
+	function goNew() {
+		if (!own.mine && s?.model.sharePatch().length) history.replaceState(history.state, '', shareLink());
+		location.href = location.pathname;
+	}
+	/** the open model as one of the visitor's own */
+	function copyOpen() {
+		if (!s) return;
+		const c = { text: s.model.text, log: s.model.jsonl() }, r = own.add(c);
+		goOwn('id' in r ? r : { text: c.text });
+	}
 	const ownTitle = $derived.by(() => {
 		const d = own.mine ? (s?.model.data as { title?: string; physics?: Array<{ id: string; type: string }>; couplings?: Array<{ type: string; from: string; to: string }> } | null) : null;
 		if (!d) return null;
@@ -688,9 +697,10 @@
 	<div class="wb" class:chat={agentOpen} bind:clientHeight={wbH} style="--tw: {eff.tree}px; --sw: {eff.settings}px; --bh: {eff.bottom}px; --cw: {eff.agent}px">
 		<div bind:clientHeight={topH}><TopBar page="workbench" sim={simId || undefined} edits={() => ({ code: !own.mine && s?.model.sharePatch().length ? s.model.shareCode() : '', self: own.mine ? location.href : shareLink() })}>
 			<LibraryPicker current={simId} onpick={goModel} available={LIB_IDS} entries={LIB_ENTRIES} own={ownTitle}>
-				{#snippet top(query, close)}<OwnList {query} reg={s?.model.reg ?? null} onopen={(id) => goOwn({ id })} onnew={() => { close(); newOpen = true; }} ongone={() => (location.href = location.pathname)} />{/snippet}
+				{#snippet top(query, close)}<OwnList {query} reg={s?.model.reg ?? null} onopen={(id) => goOwn({ id })} onnew={() => { close(); goNew(); }} ongone={() => (location.href = location.pathname)} />{/snippet}
 			</LibraryPicker>
-			<NewTool model={s?.model ?? null} bind:open={newOpen} onopen={goOwn} />
+			<Tool icon="add" name="New model" word="New" onclick={goNew} />
+			<Tool icon="duplicate" name="Copy" tip="this model as one of yours" no={s ? '' : 'model is loading'} onclick={copyOpen} />
 			{#if studyPhys.length > 1}<span class="phys" data-tip="Physics solved by the chosen study (couplings set the solve order)">{studyPhys.join(' + ')}</span>{/if}
 			{#if s && studies.length > 1}
 				<select class="study" value={runStudyId ?? ''} onchange={(e) => { if (s) s.study = (e.currentTarget as HTMLSelectElement).value; }} data-tip={`Study that Compute solves\n${studies.map((x) => `${x.id === runStudyId ? '> ' : '  '}${studyTip(x)}`).join('\n')}`}>
