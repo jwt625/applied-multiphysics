@@ -1085,18 +1085,18 @@
    "plot": "T_map"
   },
   "folding-table-load": {
-   "hash": "ac9a62cc1148d38d319fe0dd932ecabd9d809250f561f7bc64291281b29bc931",
+   "hash": "45cf11f2e10f6fc052a085b05551c75adbc7a0f3477d9da40c133ab69cb5d110",
    "materials": "",
-   "engine": "528c13fa2a37",
-   "date": "2026-12-29",
+   "engine": "4b7ec02dd041",
+   "date": "2026-12-30",
    "files": {
     "geom": "folding-table-load-geom.webp",
     "mesh": "folding-table-load-mesh.webp",
     "result": "folding-table-load-result.webp"
    },
    "status": "solved",
-   "cells": 22356,
-   "solveMs": 3100,
+   "cells": 23241,
+   "solveMs": 4068,
    "plot": "sag"
   },
   "gaas-microdisk-om": {

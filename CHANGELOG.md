@@ -6,6 +6,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - Rubber ring in a groove: the comparison is finished without levels, because in the other calculation the lid passes through the ring without touching it.
+- Folding table: the braces start at the axis of the top bar, 8.65 mm lower than before, as in the original table; the middle sags 16.5 instead of 16.1 mm. The cause of the remaining difference from the other calculation is found: the thin wall of a leg gives way where a low bar meets it, which solid bars with firm joints leave out.
 
 ## 0.3.0 - 2026-12-29
 
