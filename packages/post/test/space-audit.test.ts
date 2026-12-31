@@ -3,6 +3,7 @@
 // any two copies, cuts through curved cells and along borders of materials, one axis per revolved copy.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { meshCylinder } from '@amp/mesh';
 import { boxMesh, nNodes, rectTriMesh } from '@amp/physics/common/mesh';
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
 import { attachMesh, buildSpace, cutLine, cutPoints, evalIntegral, evalMeasure, evalPoint, lineIn, locateIn, planeIn, sideNotes, type SpaceOp } from '../src/index.ts';
@@ -121,4 +122,16 @@ test('a line along a border and a point on it name the domain they read; elsewhe
   }
   assert.deepEqual(sideNotes(cutLine(t, [0.3, 0.1], [0.4, 1.9])), [], 'a line across the border'); assert.deepEqual(sideNotes(cutLine(t, [0.1, 1.01], [1.9, 1.01])), []);
   const p = cutPoints(t, [[0.3, 1], [0.3, 0.7]]), n = sideNotes(p); assert.equal(n.length, 1); assert.match(n[0]!, evalPoint(s, 'k', p).values[0] === 1 ? /^point 1 on .*those of dom:low$/ : /^point 1 on .*those of dom:high$/);
+});
+
+test('a picture of a cut through curved and straight cells has no holes between them', () => {
+  // a cylinder: the outer cells are curved, the inner ones are not
+  const c = meshCylinder({ id: 'c', radius: 0.5, height: 1, base: [0, 0, 0], axis: 'z' }, { mesh2d: { hmax: 0.17 }, dz: 0.2, cell: 'tet4', order: 2 } as never);
+  for (const [normal, at] of [[[1, 0, 0], [0.21, 0, 0.5]], [[0, 0, 1], [0, 0, 0.47]], [[1, 2, 2], [0.05, 0, 0.5]]] as const) {
+    const { points, tri } = planeIn(buildSpace(c, []), at, normal), X = points.map.X, key = (i: number) => [0, 1, 2].map((d) => Math.round(X[3 * i + d]! * 1e9)).join(), E = new Map<string, [number, number, number]>();
+    for (let t = 0; t < tri.domain.length; t++) for (let k = 0; k < 3; k++) { const a = 3 * t + k, b = 3 * t + ((k + 1) % 3), e = [key(a), key(b)].sort().join('|'), h = E.get(e); if (h) h[2]++; else E.set(e, [a, b, 1]); }
+    // the sides of one triangle only: all of them on the outside
+    const open = [...E.values()].filter((h) => h[2] % 2), out = open.filter(([a, b]) => { const m = [0, 1, 2].map((d) => (X[3 * a + d]! + X[3 * b + d]!) / 2) as [number, number, number]; return Math.hypot(m[0], m[1]) > 0.49 || m[2] < 1e-9 || m[2] > 1 - 1e-9; });
+    assert.ok(open.length > 0); assert.equal(open.length - out.length, 0, `plane ${normal}: ${open.length - out.length} open sides inside the body`);
+  }
 });

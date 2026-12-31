@@ -838,9 +838,9 @@
 	.g2 { display: flex; flex-direction: column; }
 	.gv { position: relative; flex: 1 1 0; min-height: 0; }
 	.g2.hide { display: none; }
-	.g1 { display: grid; grid-template-rows: 24px minmax(0, 1fr); background: var(--bg); }
+	.g1 { display: grid; grid-template: 24px minmax(0, 1fr) / minmax(0, 1fr); background: var(--bg); }
 	.gview.split .g1 { border-top: 1px solid var(--line); }
-	.g1n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.g1n { flex: 0 1000 auto; min-width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.g1h { display: flex; align-items: center; gap: 3px; padding: 0 4px; font-size: 11px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
 	.g1b { position: relative; min-height: 0; }
 	.g1btn { position: absolute; right: 90px; bottom: 22px; height: 20px; font-size: 11px; }
@@ -849,6 +849,8 @@
 	/* the icons of the model picker say it too */
 	@media (max-width: 1100px) { .phys, .gap { display: none; } }
 	@media (max-width: 760px) { .tmsg.here:not(.alone) { display: block; } }
+	/* the list of modes in the head has the height of a finger there (StepPick.svelte) */
+	@media (max-width: 760px), (pointer: coarse) { .g1 { grid-template-rows: 33px minmax(0, 1fr); } }
 	@media (max-width: 760px) {
 		.wb { grid-template-rows: auto minmax(0, 1fr) 0 0; }
 		.case { display: none; }

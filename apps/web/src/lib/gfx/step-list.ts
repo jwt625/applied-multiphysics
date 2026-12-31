@@ -79,8 +79,19 @@ export function stepKey(e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | '
 // ---------------------------------------------------------------- line plots
 /** items of a line plot that are drawn at one step: values along a line, a far field */
 const atStep = (it: { type?: unknown; enabled?: unknown }) => it.enabled !== false && (it.type === 'linegraph' || it.type === 'farfield');
-/** The plot with those items at `step`; the model stays. */
-export const plotAt = (g: PlotGroup, step: number): PlotGroup => ({ ...g, items: g.items.map((it) => (atStep(it) ? { ...it, steps: step } : it)) });
+/** The plot with those items at `step`; the model stays. Curves of one quantity at several steps are then the same curve: one is drawn, without the name of its own step. */
+export function plotAt(g: PlotGroup, step: number): PlotGroup {
+	const what = ({ id: _i, label: _l, steps: _s, ...it }: PlotGroup['items'][number]) => JSON.stringify(it), n = new Map<string, number>(), seen = new Set<string>();
+	for (const it of g.items) if (atStep(it)) n.set(what(it), (n.get(what(it)) ?? 0) + 1);
+	return { ...g, items: g.items.flatMap((it) => {
+		if (!atStep(it)) return [it];
+		const k = what(it), { label: _l, ...bare } = it;
+		if (n.get(k) === 1) return [{ ...it, steps: step }];
+		if (seen.has(k)) return [];
+		seen.add(k);
+		return [{ ...bare, steps: step } as typeof it];
+	}) };
+}
 /**
  * Steps a line plot offers and those it names: null when nothing in it is drawn at a step, or another study is solved.
  * Without a named step the last one is drawn, as in results/plot-data.ts.

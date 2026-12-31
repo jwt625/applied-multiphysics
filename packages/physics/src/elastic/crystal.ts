@@ -130,10 +130,10 @@ export function crystalMaterials(spec: Spec, physicsId: string): Set<string> {
   return new Set([...(ph.settings?.crystals ?? []).map((c) => c.material), ...(spec.materials ?? []).filter((m) => ownTensor(m as { override?: Record<string, unknown> })).map((m) => m.id)]);
 }
 
-/** Elastic settings that a coupled study with its own equations does not read: reasons to stop. `where` = place for the orientation, if any. */
-export function unreadElasticSettings(ph: { id?: string; settings?: unknown; bcs?: Array<{ id: string; type: string; settings?: Record<string, unknown> }> }, study: string, where: string): string[] {
+/** Elastic settings that a coupled study with its own equations does not read: reasons to stop. `where` = what to do about an orientation; null: it is read. */
+export function unreadElasticSettings(ph: { id?: string; settings?: unknown; bcs?: Array<{ id: string; type: string; settings?: Record<string, unknown> }> }, study: string, where: string | null): string[] {
   const s = (ph.settings ?? {}) as { crystals?: unknown; reactions?: unknown }, out: string[] = [];
-  if (s.crystals !== undefined) out.push(`${ph.id}: settings.crystals is not used in ${study}; ${where}`);
+  if (s.crystals !== undefined && where !== null) out.push(`${ph.id}: settings.crystals is not used in ${study}; ${where}`);
   if (s.reactions) out.push(`${ph.id}: settings.reactions is not available in ${study}; remove it`);
   return out;
 }

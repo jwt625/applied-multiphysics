@@ -7,7 +7,8 @@
 // Material tensors are read from the spec materials (override tensor objects {symmetry, unit, components}) or from
 // flattened keys '<prop>.<component>' in RunContext.materials (if the material resolver provides them); a solid
 // material without C uses its isotropic E, nu. Crystal orientation: settings.crystals (per material, the em-modes /
-// electrostatics form) or settings.euler (ZXZ, every material; advanced). Solvers: coupled/piezo.ts, coupled/fsi.ts.
+// electrostatics form) or settings.euler (ZXZ, every material; advanced); crystals of the solid win for the materials
+// they list. Solvers: coupled/piezo.ts, coupled/fsi.ts.
 
 import { because } from '../common/missing.ts';
 import * as z from 'zod';
@@ -60,19 +61,31 @@ function solidModel(spec: Spec, physicsId: string, mesh: Mesh): SolidModel {
  * settings.crystals (the user-facing form shared with em-modes and electrostatics: per material cut = crystal axis
  * along model y, propagation = crystal axis along model z, rotation about z; modes/crystal.mjs labFromCrystal, merged
  * with the electrostatics physics' and its couplings' crystals as electrostatics/aniso.ts does), or settings.euler
- * (advanced: ZXZ angles applied to every material). Materials without an entry keep the crystal frame = model frame.
+ * (advanced: ZXZ angles applied to every material). A material listed under crystals in the settings of the solid is
+ * turned as it says there, the others as the coupling says. Materials without an entry keep the crystal frame = model frame.
  */
 function rotationsOf(spec: Spec, node: CouplingNode): (matId: string) => Mat | null {
+  const all = couplingRotations(spec, node), own = new Map<string, Mat>();
+  for (const c of (physicsNode(spec, node.from) as { settings?: { crystals?: OrientationSpec[] } }).settings?.crystals ?? []) {
+    if (!(spec.materials ?? []).some((m) => m.id === c.material)) throw new Error(`${node.from}: crystals names the material '${c.material}', which the model does not have (${(spec.materials ?? []).map((m) => m.id).join(', ')})`);
+    if (own.has(c.material)) throw new Error(`${node.from}: crystals lists the material '${c.material}' twice`);
+    if (all.named.has(c.material)) throw new Error(`crystals of the material '${c.material}' stand both at '${node.from}' and at the coupling '${node.id}' or '${node.to}'; keep one`);
+    own.set(c.material, orientationMatrix(c, c.rotation !== undefined ? q(spec, c.rotation, `crystals rotation of '${c.material}'`) : 0));
+  }
+  return (matId) => own.get(matId) ?? all.of(matId);
+}
+/** Turns that the coupling and the electrostatics give; `named` = materials that they list one by one. */
+function couplingRotations(spec: Spec, node: CouplingNode): { of: (matId: string) => Mat | null; named: Set<string> } {
   const s = (node.settings ?? {}) as { euler?: unknown; crystals?: unknown };
   if (s.euler !== undefined && s.crystals !== undefined) throw new Error(`couplings.${node.id}: give settings.crystals or settings.euler, not both`);
   if (s.euler !== undefined) {
     const v = qVec(spec, s.euler, `couplings.${node.id}.settings.euler`);
     if (v.length !== 3) throw new Error(`couplings.${node.id}.settings.euler: three angles (ZXZ)`);
     const R = eulerZXZ(v[0]!, v[1]!, v[2]!);
-    return () => R;
+    return { of: () => R, named: new Set() };
   }
   const cr = electrostaticsCrystals(spec, node.to);
-  return (matId) => { const c = cr.get(matId); return c ? [0, 1, 2].map((i) => [c.A[3 * i]!, c.A[3 * i + 1]!, c.A[3 * i + 2]!]) : null; };
+  return { of: (matId) => { const c = cr.get(matId); return c ? [0, 1, 2].map((i) => [c.A[3 * i]!, c.A[3 * i + 1]!, c.A[3 * i + 2]!]) : null; }, named: new Set(cr.keys()) };
 }
 
 /**
@@ -189,7 +202,8 @@ export function piezoReadiness(spec: Spec, node: CouplingNode, study?: StudyNode
     const okE = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement', 'periodic', 'pml', 'damped-density', 'port']), okV = new Set(['ground', 'potential', 'terminal', 'zero-charge']);
     for (const b of el.bcs ?? []) if (!okE.has(b.type)) out.push(`${node.from}: condition '${b.type}' not supported in a piezoelectric run`);
     for (const b of es.bcs ?? []) if (!okV.has(b.type)) out.push(`${node.to}: condition '${b.type}' not supported in a piezoelectric run`);
-    out.push(...unreadElasticSettings(el, 'a piezoelectric run', 'give the orientation under crystals in the settings of the coupling'));
+    out.push(...unreadElasticSettings(el, 'a piezoelectric run', null));
+    rotationsOf(spec, node);
     if ((el as { settings?: { model?: string } }).settings?.model === 'plane-stress') out.push(`${node.from}: piezoelectric runs support plane-strain and 3d (not plane-stress)`);
     if ((spec.geometry as { axisym?: boolean }).axisym) out.push('piezoelectric: axisymmetric geometry is not supported');
     const { terminals } = piezoTerminals(spec, node, (spec.geometry as { dim: number }).dim);
@@ -210,7 +224,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
     const model = solidModel(spec, a.node.from, m);
     if (model !== '3d' && model !== 'plane-strain') throw new Error(`piezoelectric: model ${model} not supported`);
     const solid = cellMask(m, physicsNode(spec, a.node.from).select), dielectric = cellMask(m, physicsNode(spec, a.node.to).select);
-    const rotOf = rotationsOf(spec, a.node);
+    const rotOf = rotationsOf(spec, a.node), listed = new Set(((physicsNode(spec, a.node.from) as { settings?: { crystals?: OrientationSpec[] } }).settings?.crystals ?? []).map((c) => c.material));
     const matIdx = materialOfCell(spec, m);
     const specMats = spec.materials ?? [];
     const used = new Set<number>();
@@ -226,6 +240,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
       if (inSolid) {
         if ((eigen || driven) && !(out.rho > 0)) throw new Error(`piezoelectric: material '${mt.id}' has no density rho${because(cE, mt.id, 'rho')}`);
         const Ct = stiffnessOf(spec, cE.materials, mt), none = Ct && unusedModuli(mt);
+        if (!Ct && listed.has(mt.id)) throw new Error(`elastic '${a.node.from}': crystals lists the material '${mt.id}', which has no stiffness tensor C. Give C in the material (override), or take it off the list to use E and nu`);
         if (none) said.push(none);
         if (Ct) said.push(crystalNote(mt.id, R));
         let C: Mat;
@@ -355,7 +370,7 @@ export const TWOWAY_REGISTRATIONS: Registration[] = [
     description: 'Monolithic piezoelectric u-V (stress-charge form); bands along a path of wavevectors, eigen with short circuit (grounded electrodes) or open circuit (terminal = floating electrode), stationary, and driven over frequency with the admittance of the terminals; capacitors, inductors and resistors on a terminal; periodic cells at a wavevector and absorbing layers (conditions of the solid); 3d and plane-strain',
     settings: z.strictObject({
       crystals: crystalsSchema.optional(),
-      euler: vector('1', 3).optional().meta({ description: 'advanced alternative to crystals: ZXZ Euler angles (phi, theta, psi), R = Rz(phi) Rx(theta) Rz(psi) maps crystal-frame to model-frame components, applied to every material' }),
+      euler: vector('1', 3).optional().meta({ description: 'advanced alternative to crystals: ZXZ Euler angles (phi, theta, psi), R = Rz(phi) Rx(theta) Rz(psi) maps crystal-frame to model-frame components, applied to every material that the crystals of the solid do not list' }),
       length: quantity('m', { gt: 0 }).optional().meta({ description: 'out-of-plane length of a 2D model: charges, currents, admittances and lumped elements belong to a device of this length (absent: results per metre)' }),
       stress: z.union([z.boolean(), z.array(z.enum(['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'])).min(1)]).optional().meta({ description: 'frequency study: also return the stress of the solid, complex components sxx_re, sxx_im, ... in the axes of the model (peak values, with the piezoelectric part and the losses). true: all components; a list such as [sxx, syy]: only these, which saves memory in 3D' }),
     }),

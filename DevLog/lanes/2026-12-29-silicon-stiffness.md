@@ -66,8 +66,7 @@ Checks: exact waves of a free crystal plate (separate calculation, polynomials t
 | tsv-stress-axisym, tsv-stress-3d | average | not stated | full crystal | tested against a closed form for isotropic silicon with these values; the axisymmetric study cannot hold a cubic crystal |
 | die-warpage-3d | average | not stated | biaxial modulus 180 instead of 209 GPa | same; the closed form would give 1.3 % more curvature |
 | silicon-cantilever-vibration | crystal | [110], stated | the same | already so |
-| ln-silicon-bender, ln-to-silicon-sound-guide, transducer-into-silicon-plate | crystal | cube axes along the model, stated | <110> for a usual wafer | direction stated by the model |
-| the three of the section above | crystal | cube axes along the model, now stated | <110> for a usual wafer | results compared with another solver in this direction |
+| the six of lithium niobate with silicon | | | | turned on 2026-12-30, see the last section |
 | aln-on-soi-surface-waves | crystal, turned to <110> | stated | the same | constants of a comparison |
 | aln-stack-overtones | crystal | normal [100] | the same | measured comparison |
 | si-wire-on-pillar | 166, 64, 79 GPa | cube axes | full crystal | constants of another calculation |
@@ -79,3 +78,59 @@ The levels of the five rebuilt models are taken out until they are compared agai
 ## Log
 - 2026-12-29 23:04 PST. `pnpm check` 0; web tests 524 pass; material tests pass; browser smoke of the nine touched models passes; PK-06 passes. Measured cases with the inputs of this branch: 74 repeated, 50 the same, 23 within 1e-6, none moved, no changed verdict, one (MEAS-059) takes its values from a paper run and is not repeated there. Finished papers (`stage`) not run: no engine edit, and they use frozen inputs.
 - Pictures: three result pictures changed (plate, channel, shield) and were looked at; the first picture of the two beams and of the package shows light or water and is the same.
+
+## Six models of lithium niobate with silicon: the crystal along <110>
+Branch `silicon-110`, started 2026-12-29 23:36 PST, paused, resumed 2026-12-30 19:08 PST. Owner, 2026-12-29: the crystal of a usual SOI wafer, [001] along the normal of the film and <110> along the device.
+
+### Engine
+A piezoelectric run refused `crystals` of the solid ("give the orientation in the settings of the coupling"), and `euler` of the coupling turns every material alike, so silicon could not be turned by itself where the normal is y. Now a material listed under `crystals` of the solid takes that orientation, the others follow the coupling as before. Listed at both places, listed twice, unknown, or without a tensor C: refused with the reason.
+- The tensors enter at one place (`twoway.ts`), before the solvers for modes, bands, frequencies, ports, absorbing layers and fluids. `piezo-turned.test.ts` solves 15 cases with the silicon listed and with the turned tensor typed by hand: static, modes (free, at a wavevector, absorbing layer, damped density, water), bands, frequencies (absorbing layer, damped density, ports, water) in 2D; modes (free, at a wavevector), a repeating slice and ports in 3D. All agree within 1e-6, and without the turn each result is at least 1000 times that difference and 1e-4 away. Half a body (periodic condition with `m`) has no case of its own.
+- C11' along [110] = (C11 + C12 + 2 C44)/2 = 194.3 GPa: test in `solids-anisotropic.test.ts`.
+- Lithium niobate stays: in the sound guide the four propagation constants of its end are the same to every digit before and after.
+- Models without `crystals` at the solid give the same bits as before. All 33 piezoelectric models of `sims/` and `eval/cases/` were solved with main and with this branch, 54 studies, at most 3 frequencies each: 52 have the same fields, mode frequencies and scalars bit by bit. In up to 7 of them the note on the estimated memory (it rounds differently from run to run, also on main) changed the first fingerprint; compared without it they are equal. Two studies of `ln-beam-light-and-motion` were not solved, on neither side: the script gives no search frequency for the light.
+
+### Orientation in each model
+| Model | Normal of the film | Along the device | Setting |
+|---|---|---|---|
+| ln-film-on-silicon-100ghz (2D section) | y | x | x [110], y [001] |
+| ln-silicon-bender | y | x, the beam | the same |
+| transducer-into-silicon-plate | y | x, the waves; the fingers along z lie along <110> too | the same |
+| ln-transducer-cell-on-silicon | z | x, the row of fingers | x [110], z [001] |
+| silicon-strip-on-metal-comb | z | x, the strip | the same |
+| ln-to-silicon-sound-guide | z | x, the strip | the same |
+
+### Results on the cells of the models
+| Model | Quantity | Cube axes | <110> | Change |
+|---|---|---|---|---|
+| ln-film-on-silicon-100ghz | main peak | 98.73 GHz | 98.73 GHz | none |
+| | conductance at 98.74 GHz | 48.7 S/m | 48.9 S/m | +0.5 % |
+| | largest motion at 98.74 GHz | 19.6 pm | 19.4 pm | -0.8 % |
+| ln-silicon-bender | bending 1, 2, 3, 4 | 4.647, 28.71, 78.66, 149.6 MHz | 4.872, 30.06, 82.20, 156.0 MHz | +4.8, +4.7, +4.5, +4.3 % |
+| | swinging sideways (was the fourth tone, now the third) | 85.80 MHz | 78.25 MHz | -8.8 % |
+| | stretching | 134.3 MHz | 138.8 MHz | +3.4 % |
+| | free end at 1 V | 9.609 nm | 9.839 nm | +2.4 % |
+| | charge at 1 V | 6.811 fC | 6.809 fC | -0.03 % |
+| transducer-into-silicon-plate | peak of the conductance | 1.77 GHz, 118 uS | 1.62 GHz, 124 uS | -8.5 %, +5 % |
+| | share of the wave along the fingers at the peak | 98.3 % | 94.7 % | |
+| ln-transducer-cell-on-silicon | wave that the fingers drive | 5.590 GHz | 5.657 GHz | +1.2 % |
+| | largest conductance (frequencies of the model) | 0.51 mS | 0.38 mS | -25 % |
+| | second peak | near 5.8 GHz | near 5.84 GHz | |
+| silicon-strip-on-metal-comb | lowest wave, strip | 1.617 GHz | 1.659 GHz | +2.6 % |
+| | second wave of the strip (now the third of the list) | 1.733 GHz | 1.755 GHz | +1.3 % |
+| | first wave of the ridge (now the second) | 1.752 GHz | 1.735 GHz | -1.0 % |
+| ln-to-silicon-sound-guide | on into silicon, sideways wave | 75.8 % | 75.6 % | |
+| | back as the same wave, as twisting | 19.7, 4.2 % | 19.3, 4.7 % | |
+| | propagation constants in silicon: stretching, twisting, sideways, up and down | 0.841, 1.560, 2.615, 3.760 /um | 0.738, 1.854, 2.553, 3.541 /um | -12.3, +18.8, -2.4, -5.8 % |
+
+### Checks
+- Bender against the layered plate (plane strain across the beam, free normal; silicon 169.6 GPa instead of 141.0 GPa): 9.986 nm, 4.861 MHz, 6.835 fC against 9.839 nm, 4.872 MHz, 6.809 fC. For cube axes: 9.759 nm, 4.634 MHz, 6.838 fC against 9.609 nm, 4.647 MHz, 6.811 fC. The same small differences both times. The stiffer silicon bends more: the neutral line moves away from the crystal.
+- Transducer on a plate: exact waves of the bare plate, computed apart by polynomials through the thickness with C11', C12, C11, C44 and (C11 - C12)/2, carry the power taken in within 4e-4 at nine frequencies from 1.3 to 2.12 GHz. This is a second proof of the turned tensor.
+- Films at 100 GHz: the stiffness through the thickness is C11 in both cases, and the peak stays.
+- Transducer cell: the driven motion at 5.657 GHz overlaps 0.999 with the mode of that frequency, the third of the list (5.644 GHz on the finer cells, 0.999 too); the plots of the wave show this one.
+- Finer cells: at the head of each model.
+
+### Levels
+The other calculations give silicon one stiffness for all directions, E and nu; none of the six had the cube axes. The new model files were solved with the materials and conditions of the comparison, silicon given as a tensor without a preferred direction and turned like the crystal: every rated quantity is the same as before: to twelve digits for the transducer cell, the transducer on a plate and the strip, to all recorded digits (five or more) for the bender and the sound guide, and to nine digits for the films, at eight frequencies against the build of the comparison. All levels stay; their note names the difference. The sentence stands in `solver-levels.json` only; `levels-make.py` in the local folder needs it before it writes the file again.
+
+### Log
+- 2026-12-30 20:10 PST. Final model files solved, all studies: the numbers of the tables. 207 tests of 25 files that hold a piezoelectric or crystal model pass; the 15 typed-tensor cases are among them. Browser smoke of the six models: 6 pass. Daily regression: 11 papers, 8 the same, 3 within 2.6e-8, none moved. Pictures of the six made again and looked at. Not run: the complete suite.

@@ -1,10 +1,10 @@
 # One period of a row of aluminium fingers on a lithium niobate strip on a silicon plate; motion and electric field solved together.
-# Mesh error: the wave that the fingers drive lies at 5.590 GHz on this mesh, 5.588 GHz with elements of 0.15 um and 0.12 um in the metal, 5.578 GHz with two layers in the silicon and four in the lithium niobate.
-# Field in the air left out: it moves this wave by 0.05 %. Runs of 2026-12-28.
+# Mesh error: the wave that the fingers drive lies at 5.657 GHz on this mesh, 5.655 GHz with elements of 0.15 um and 0.12 um in the metal, 5.644 GHz with two layers in the silicon and four in the lithium niobate.
+# Runs of 2026-12-30. Field in the air left out: it moves this wave by 0.05 % (run of 2026-12-28 with the cube axes of the silicon along the edges of the model).
 schema: amp-spec/0
 id: ln-transducer-cell-on-silicon
 title: Lithium niobate transducer on a silicon plate, one period
-description: "One period, 1.122 um, of a transducer: fingers from two aluminium rails alternate on a lithium niobate strip that lies on a hanging silicon plate. A voltage between the rails pulls the crystal one way under one finger and the other way under the next. Six waves near 5.6 GHz are solved with the rails connected; the one at 5.59 GHz is the wave that the fingers drive. The second study applies 1 V and follows the current from 5.4 to 5.86 GHz: the conductance of one period peaks at 0.51 mS at that wave, with a smaller peak near 5.8 GHz. The height of the peaks depends on the mechanical loss, for which an example value of 0.002 is used."
+description: "One period, 1.122 um, of a transducer: fingers from two aluminium rails alternate on a lithium niobate strip that lies on a hanging silicon plate. A voltage between the rails pulls the crystal one way under one finger and the other way under the next. Six waves near 5.6 GHz are solved with the rails connected; the one at 5.66 GHz is the wave that the fingers drive. The second study applies 1 V and follows the current from 5.4 to 5.88 GHz: the conductance of one period peaks at 0.38 mS at that wave, with a smaller peak near 5.84 GHz. The height of the peaks depends on the mechanical loss, for which an example value of 0.002 is used."
 params:
   a: {value: 1.122, unit: um, description: period of the fingers}
   w_si: {value: 2, unit: um, description: width of the silicon plate}
@@ -48,7 +48,7 @@ physics:
   - id: solid
     type: elastic
     select: ['dom:s']
-    settings: {model: 3d}
+    settings: {model: 3d, crystals: [{material: Si, x: [1, 1, 0], z: [0, 0, 1]}]}
     bcs:
       - {id: along, type: periodic, select: ['bnd:si.left', 'bnd:si.right', 'bnd:ln.left', 'bnd:ln.right', 'bnd:rail_a.left', 'bnd:rail_a.right', 'bnd:rail_b.left', 'bnd:rail_b.right', 'bnd:fin_r.right', 'bnd:fin_l.left']}
   - id: es
@@ -65,7 +65,7 @@ mesh:
     - {select: ['dom:comb_a', 'dom:comb_b'], h: h_al}
 studies:
   - {id: modes, type: eigen, physics: [solid, es], settings: {nModes: 6, shift: 5.6 GHz}}
-  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [5.4 GHz, 5.54 GHz, 5.57 GHz, 5.58 GHz, 5.585 GHz, 5.59 GHz, 5.595 GHz, 5.6 GHz, 5.625 GHz, 5.65 GHz, 5.7 GHz, 5.76 GHz, 5.8 GHz, 5.86 GHz]}}
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [5.4 GHz, 5.55 GHz, 5.62 GHz, 5.64 GHz, 5.65 GHz, 5.657 GHz, 5.665 GHz, 5.675 GHz, 5.7 GHz, 5.76 GHz, 5.82 GHz, 5.838 GHz, 5.85 GHz, 5.88 GHz]}}
 results:
   datasets:
     - {id: sol, type: solution, data: modes}
@@ -86,7 +86,7 @@ results:
       type: plot3d
       label: Wave that the fingers drive, three periods
       data: row
-      steps: 1
+      steps: 2
       items:
         - {id: wave_s, type: surface, expr: sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2), unit: nm}
         - {id: wave_d, type: deformation, expr: solid.u, scale: auto}
@@ -94,7 +94,7 @@ results:
       type: plot3d
       label: Electric potential of this wave
       data: row
-      steps: 1
+      steps: 2
       view: {hide: ['dom:comb_a', 'dom:comb_b']}
       items:
         - {id: volt_s, type: surface, expr: es.V, unit: V}
@@ -107,7 +107,7 @@ results:
       type: plot3d
       label: Motion at 1 V, three periods
       data: row_f
-      steps: {values: [5.59], unit: GHz}
+      steps: {values: [5.657], unit: GHz}
       items:
         - {id: driven_u_s, type: surface, expr: solid.normu, unit: nm}
         - {id: driven_u_d, type: deformation, expr: solid.u_im, scale: auto}
@@ -130,11 +130,12 @@ provenance:
     couplings.pz.settings.euler: {basis: user, date: '2026-12-28', note: 'crystal x normal to the film, y along the row of fingers, z along the fingers'}
     materials.LN.ref: {basis: measured, source: 'materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)', date: '2026-12-28'}
     materials.Si.ref: {basis: measured, source: 'materials/silicon.yaml: C (stiffness of the crystal, Hall 1967, the set recommended by Hopcroft, Nix and Kenny 2010); rho 2329 kg/m^3 (Hall 1967)', date: '2026-12-29'}
+    physics.solid.settings.crystals: {basis: user, date: '2026-12-30', note: 'assumption: film of a standard (100) wafer, normal z = [001], row of fingers along x = [110] (usual orientation, Hopcroft, Nix and Kenny 2010 p.230)'}
     materials.Si.T: {basis: user, date: '2026-12-28', note: 'room temperature'}
     materials.Al.ref: {basis: handbook, source: 'materials/aluminum.yaml: rho, E, nu', date: '2026-12-28'}
 assumptions:
   - {text: "The lower faces of the metal are ideal electrodes; the field in the air is left out, which moves the wave of the fingers by 0.05 percent", paths: [physics.es]}
   - {text: "Endless row of equal periods that all move alike", paths: [physics.solid.bcs.along]}
-  - {text: "Silicon crystal with its cube axes along the edges of the model, and as an insulator. Turned by 45 degrees in the wafer, the usual orientation of a chip, the speeds of the waves change", paths: [materials.Si]}
+  - {text: "Crystalline silicon as an insulator, plate from the film of a (100) wafer with the row of fingers along <110>, the usual orientation. Along a cube axis the wave of the fingers lies at 5.59 GHz", paths: [physics.solid.settings.crystals]}
 missing:
   - {what: "measured loss of the crystal, the silicon and the metal (eta is an example value)", needed_for: [solution]}
