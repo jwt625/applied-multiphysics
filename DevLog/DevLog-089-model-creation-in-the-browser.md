@@ -379,7 +379,7 @@ Owner, 2026-12-30, after opening /workbench, getting the plate with a hole and n
 
 Plan, 2026-12-30 21:45. Branch `create-start`, stacked on `create-pick`.
 
-### Design
+### Design (first preview; replaced on 2026-12-30, see "Simplified" below)
 - **One page to create.** /workbench without a model in the address opens it, and so do "+ New" and "New model". It also continues an own model, opens a file and leads to the examples.
 - **No second editor.** The page is the workbench with one panel, Setup, in place of the tree and the settings. The model behind it is an ordinary model from the first moment, with the same picture, picking, forms, list of what is missing, undo and saving. Leaving the panel at any time shows the same model in the full workbench.
 - **Complete from the start.** The model holds a working default for every step (3D block, heat, aluminium, steady state, one plot), so Next only shows the next part of it. `state/setup.ts` builds the default model of a choice (space, shape, physics, couplings, study).
@@ -394,6 +394,15 @@ From /workbench to a solved default model in at most 4 clicks (Next, Next, Next,
 1. Preview for the owner: all four steps for 3D heat up to Compute.
 2. After his feedback: every combination of space and physics that the lists offer, with defaults through to Compute, by a script in Node (solves, finite values, plot not empty); couplings; browser tests at 1440 and 390 px.
 
+### Simplified (2026-12-30 22:14)
+Owner after trying the preview: "start page too complex. empty shape is not selectable. No need to have add conditions etc. Materials selection should have a search. Last start page should have "create model" instead of "compute."" and "very simple bare three or four step selection for the basic and high level configs."
+- The page holds only choices: space and shape; one physics and switches for couplings, each of which brings its other physics; one material, found by search; the study type. No values, conditions, mesh, picture or tools of the workbench.
+- "Create model" writes the model once, with example conditions and values, keeps it under Yours and opens the workbench, not solved. The merge of models, the forms and the tint of held faces are gone.
+- What has no example that solves is grey, with the reason as tooltip. A change that makes an earlier choice impossible replaces it and says so in one line. With Empty every physics can be chosen, for nothing is filled in.
+- Choices last in the tab, the step stands in the address; browser Back goes one step back.
+- Cause of "empty shape is not selectable": the change of the shape put the old geometry back whenever the new choice had no shape.
+
 ### Progress
+- 2026-12-30 22:23. Simplified page built; `apps/web/scripts/start-check.ts` passes at 1440 (mouse, keys) and 390 px (touch).
 - 2026-12-30 21:54. Preview built. 3D heat from /workbench to a solved model: 4 clicks, nothing typed, nothing missing, at 1440 and 390 px in a headless browser. In Node the defaults of heat, solid, currents and electrostatics solve in steady state with finite values on all eight shapes. Joule heating in a cylinder gives 308 K in the middle; V^2 sigma/(8 k) by hand gives a rise of 8 K.
 - Not done: defaults for the other physics and for frequency, mode and band studies; browser tests; the scripts that use the old New panel; the changelog line.

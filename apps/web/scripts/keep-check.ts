@@ -36,16 +36,20 @@ async function page(ctx: BrowserContext, path: string, wait = true): Promise<Pag
 	if (wait) await ready(p);
 	return p;
 }
-/** a small model with one parameter, made through New */
+/** the start page as New opens it, or straight from the address */
+const start = (p: Page) => p.locator('main.start .tile').first().waitFor({ timeout: 30000 });
+/** a small model with one parameter, made on the start page: no shape, heat */
 async function fresh(ctx: BrowserContext, name = 'Bar'): Promise<Page> {
 	const p = await page(ctx, '?sim=kirsch-plate');
 	await p.getByRole('button', { name: /^New model/ }).first().click();
-	const d = p.locator('[role=dialog][aria-label="New model"]');
-	await d.locator('input').first().fill(name);
-	await d.locator('button', { hasText: /^\s*Heat\s*$/ }).click();
-	await d.locator('button.go').click();
+	await start(p);
+	const d = p.locator('main.start');
+	await d.locator('.tile', { hasText: /^\s*Empty\s*$/ }).click();
+	await d.locator('.now').click();
 	await p.waitForFunction(() => location.search.startsWith('?own='));
 	await ready(p);
+	await p.locator('[role=tree]').waitFor();
+	await p.evaluate((t) => { const m = (window as any).__ampWorkbench.session.model; return m.edit(() => [{ op: 'replace', path: '/title', value: t }], 'name'); }, name);
 	await p.locator('[role=tree] [data-row="/params"] .lab').click();
 	await param(p, 'L', '10 mm');
 	return p;
@@ -139,8 +143,8 @@ const context = () => browser.newContext({ viewport: { width: 1440, height: 900 
 
 	// ---- open a file, a link
 	const f = await page(ctx, '?sim=kirsch-plate');
-	const put = async (name: string, body: string) => { if (!(await f.locator('[role=dialog][aria-label="New model"]').count())) await f.getByRole('button', { name: /^New model/ }).first().click(); await f.locator('input[type=file]').setInputFiles({ name, mimeType: 'application/yaml', buffer: Buffer.from(body) }); await f.waitForTimeout(700); };
-	await put('x.yaml', 'a: 1'); const why = await f.locator('[role=dialog] [role=alert]').innerText().catch(() => ''); say(/not a model file/.test(why), 'a file that is no model is refused with the reason', why); await shot(f, 'bad-file');
+	const put = async (name: string, body: string) => { if (!(await f.locator('main.start').count())) { await f.getByRole('button', { name: /^New model/ }).first().click(); await start(f); } await f.locator('input[type=file]').setInputFiles({ name, mimeType: 'application/yaml', buffer: Buffer.from(body) }); await f.waitForTimeout(700); };
+	await put('x.yaml', 'a: 1'); const why = await f.locator('main.start [role=alert]').innerText().catch(() => ''); say(/not a model file/.test(why), 'a file that is no model is refused with the reason', why); await shot(f, 'bad-file');
 	await put('mine.yaml', saved); await ready(f);
 	say(idOf(f) !== '' && (await text(f)) === saved, 'a downloaded file opens as a model of its own');
 	await f.close();
@@ -155,8 +159,7 @@ const context = () => browser.newContext({ viewport: { width: 1440, height: 900 
 
 { // ---- solve
 	const ctx = await context(), p = await page(ctx, '?sim=kirsch-plate');
-	await p.getByRole('button', { name: /^New model/ }).first().click();
-	await p.locator('button', { hasText: 'Copy of this one' }).click();
+	await p.getByRole('button', { name: /^Copy/ }).first().click();
 	await p.waitForFunction(() => location.search.startsWith('?own=')); await ready(p);
 	const id = idOf(p);
 	await p.locator('[role=tree] [data-row="/params"] .lab').click(); await param(p, 'extra', '7 mm');
@@ -187,7 +190,7 @@ const context = () => browser.newContext({ viewport: { width: 1440, height: 900 
 	await ctx.close();
 	const no = await context(); await no.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }); });
 	const q = await page(no, '?sim=kirsch-plate');
-	await q.getByRole('button', { name: /^New model/ }).first().click(); await q.locator('[role=dialog] button.go').click(); await q.waitForTimeout(1500);
+	await q.getByRole('button', { name: /^New model/ }).first().click(); await start(q); await q.locator('main.start .now').click(); await q.waitForTimeout(1500);
 	const s = await q.locator('.bar[role]').innerText().catch(() => ''); await shot(q, 'blocked');
 	say(/^Not saved/.test(s) && (await q.locator('[role=tree]').count()) > 0, 'storage blocked: the new model opens and the page says it is not saved', s.replace(/\n+/g, ' | '));
 	await no.close();

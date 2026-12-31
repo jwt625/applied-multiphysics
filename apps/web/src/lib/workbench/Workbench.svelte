@@ -77,10 +77,8 @@
 	import Tool from '../ui/Tool.svelte';
 	import type { TreeNode } from '../state/tree';
 	import { applyTreeOp, modelAddMenu, ADD_PARENTS, type EditHost, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
-	import { openCarried, openOwn, openStart } from '../own/open';
-	import { own, ownAddress } from '../own/store.svelte';
-	import Setup from '../setup/Setup.svelte';
-	import { isStep, type Step } from '../state/setup';
+	import { openCarried, openOwn } from '../own/open';
+	import { own } from '../own/store.svelte';
 	import { encodeText } from '../own/files';
 	import OwnList from '../own/OwnList.svelte';
 	import OwnBar from '../own/OwnBar.svelte';
@@ -93,7 +91,7 @@
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
 
-	let { setup = '', simId, ownId = '', carried = '', share = '', measured = {}, studies: studyTypes = {} }: { /** step of the start page; '' = the workbench alone */ setup?: string; /** a model of the visitor: its id, or the code of a link that carries one; simId is '' then */ ownId?: string; carried?: string; /** study types per model (prerendered) */ studies?: Record<string, string[]>; simId: string; share?: string; /** outcome per model from the result records (prerendered) */ measured?: Record<string, MeasuredSummary> } = $props();
+	let { simId, ownId = '', carried = '', share = '', measured = {}, studies: studyTypes = {} }: { /** a model of the visitor: its id, or the code of a link that carries one; simId is '' then */ ownId?: string; carried?: string; /** study types per model (prerendered) */ studies?: Record<string, string[]>; simId: string; share?: string; /** outcome per model from the result records (prerendered) */ measured?: Record<string, MeasuredSummary> } = $props();
 	/** said before a long solve (library/catalog-measured.ts `time`) */
 	const solveTime = $derived(CATALOG.find((e) => e.id === simId)?.time);
 	const LIB_ENTRIES = $derived(withMeasured(LISTED_ENTRIES, measured).map((e) => ({ ...e, studies: studyTypes[e.id] })));
@@ -115,14 +113,11 @@
 	let bottomTab = $state<BottomTab>('messages');
 	let mobilePane = $state<'tree' | 'settings' | 'graphics' | 'bottom'>('graphics');
 	let fitKey = $state(0);
-	/** the start page is open at this step: its panel stands in place of the tree, the settings and the bottom panel */
-	let step = $state<Step | null>(untrack(() => (isStep(setup) ? setup : setup ? 'geometry' : null)));
-	let setupPane = $state.raw<Setup | null>(null);
-	type Pane = 'tree' | 'settings' | 'agent' | 'bottom' | 'setup';
+	type Pane = 'tree' | 'settings' | 'agent' | 'bottom';
 	/** minimum pane sizes, px; the graphics pane keeps at least GW x GH */
-	const MIN: Record<Pane, number> = { tree: 140, settings: 220, agent: 240, bottom: 60, setup: 320 };
+	const MIN: Record<Pane, number> = { tree: 140, settings: 220, agent: 240, bottom: 60 };
 	const GW = 240, GH = 160;
-	const panes = new Panes<Pane>('amp-web-panes', { tree: 220, settings: 340, agent: 300, bottom: 170, setup: 440 }, MIN);
+	const panes = new Panes<Pane>('amp-web-panes', { tree: 220, settings: 340, agent: 300, bottom: 170 }, MIN);
 	const shut = panes.shut;
 	/** px; in a narrower window three panels leave no room for the graphics: Settings start hidden */
 	const SETTINGS_FROM = 1000;
@@ -130,7 +125,7 @@
 	const phone = () => window.matchMedia('(max-width: 760px)').matches;
 	let agentOpen = $state(false);
 	/** px of the column splitters: 3 each, none beside a hidden pane */
-	const SPL = () => 3 * (step ? 1 + Number(agentOpen) : Number(!panes.shut.tree) + Number(!panes.shut.settings) + Number(agentOpen));
+	const SPL = () => 3 * (Number(!panes.shut.tree) + Number(!panes.shut.settings) + Number(agentOpen));
 	let mainW = $state(0);
 	let wbH = $state(0);
 	let topH = $state(33);
@@ -138,7 +133,7 @@
 	const BESIDE_FROM = 1200;
 	/** hidden side panels, in the one strip at the left edge */
 	const flip = (k: 'tree' | 'settings', name: string) => { panes.toggle(k); refocus(name); };
-	const hiddenPanels = $derived(step ? [] : [
+	const hiddenPanels = $derived([
 		...(examples.over ? [] : [{ name: 'Examples', show: () => { examples.over = true; refocus('Examples'); } }]),
 		...(panes.shut.tree ? [{ name: 'Model Builder', show: () => flip('tree', 'Model Builder') }] : []),
 		...(panes.shut.settings ? [{ name: 'Settings', show: () => flip('settings', 'Settings') }] : []),
@@ -148,27 +143,22 @@
 	const exRoom = $derived((mainW || 1440) - SPL() - 3 - (panes.shut.tree || panes.shut.settings ? STRIP : 0) - (panes.shut.tree ? 0 : MIN.tree) - (panes.shut.settings ? 0 : MIN.settings) - (agentOpen ? MIN.agent : 0) - GW);
 	const exBeside = $derived((mainW || 1440) >= BESIDE_FROM && exRoom >= examples.panes.min.tree);
 	/** px of the open examples panel with its splitter; 0 while it lies over the others */
-	const exW = $derived(!step && examples.over && exBeside ? panelWidth(examples, exRoom) + 3 : 0);
+	const exW = $derived(examples.over && exBeside ? panelWidth(examples, exRoom) + 3 : 0);
 	/** largest size of a pane that leaves the others at their current size and the graphics pane at GW x GH */
 	function maxOf(k: Pane): number {
 		if (k === 'bottom') return Math.max(MIN.bottom, (wbH || 900) - topH - 3 - GH);
-		if (k === 'setup') return Math.max(MIN.setup, (mainW || 1440) - (agentOpen ? eff.agent : 0) - SPL() - GW);
 		const others = (['tree', 'settings', 'agent'] as const).filter((x) => x !== k && (x !== 'agent' || agentOpen)).reduce((a, x) => a + eff[x], 0);
 		return Math.max(MIN[k], (mainW || 1440) - others - stripW - exW - SPL() - GW);
 	}
 	/** sizes as drawn: the stored ones clamped to the window (the stored values are kept for a larger window) */
 	const eff = $derived.by(() => {
 		const W = (mainW || 1440) - stripW - exW - SPL(), H = wbH || 900;
-		if (step) {
-			const setup = Math.max(MIN.setup, Math.min(panes.size.setup, W - GW - (agentOpen ? MIN.agent : 0)));
-			return { tree: 0, settings: 0, setup, agent: Math.max(MIN.agent, Math.min(panes.size.agent, W - GW - setup)), bottom: 0 };
-		}
 		const sizes = panes.size, least = panes.shut.settings ? 0 : MIN.settings;
 		const tree = panes.shut.tree ? 0 : Math.max(MIN.tree, Math.min(sizes.tree, W - GW - least - (agentOpen ? MIN.agent : 0)));
 		const settings = panes.shut.settings ? 0 : Math.max(MIN.settings, Math.min(sizes.settings, W - GW - tree - (agentOpen ? MIN.agent : 0)));
 		const agent = Math.max(MIN.agent, Math.min(sizes.agent, W - GW - tree - settings));
 		const bottom = panes.shut.bottom ? STRIP : Math.max(MIN.bottom, Math.min(sizes.bottom, H - topH - 3 - GH));
-		return { tree, settings, setup: 0, agent, bottom };
+		return { tree, settings, agent, bottom };
 	});
 	let highlight = $state<string[]>([]);
 	/** highlight of the selected tree node (separate from the agent's highlight_selection) */
@@ -243,12 +233,12 @@
 		void (async () => {
 			try {
 				const t0 = performance.now();
-				const start = !!setup && !ownId && !carried, mine = !!ownId || !!carried || start;
+				const mine = !!ownId || !!carried;
 				const [text0, phys] = await Promise.all([mine ? '' : loadSimText(simId), loadPhysics()]);
 					const { reg, source } = appRegistry(phys);
 					resultNames = phys?.RESULT_NAMES;
 					solveSteps = phys?.solveSteps;
-				const o = ownId ? await openOwn(ownId, reg) : carried ? await openCarried(carried, reg) : start ? await openStart(reg) : null;
+				const o = ownId ? await openOwn(ownId, reg) : carried ? await openCarried(carried, reg) : null;
 				if (o && 'reason' in o) { gone = o; return; }
 				if (o) stopOwn = o.stop;
 				// nothing to look at yet: on a phone the tree comes first
@@ -449,40 +439,10 @@
 	/** solve one study: from its row, its settings, or the bar (the chosen one) */
 	function compute(study?: string) {
 		if (!s) return;
-		if (step) leaveSetup();
 		if (study !== undefined) s.study = study;
 		if (phone()) agentOpen = false;
 		s.requestCompute();
 		if (missing.stops.length) missing.open = true;
-	}
-	/** the start page: an entry in focus lights up in the picture and becomes the node that a picked selection belongs to */
-	function setupAt(p: string) {
-		if (picking.on) return;
-		if (p) selected = p;
-		treeHi = p && s ? viewFor(findNode(tree, p), s.model.data, s.mesh).ids : [];
-	}
-	/** on to the full workbench with the model as it is; a model nobody changed is kept from here on */
-	function leaveSetup() {
-		picking.stop();
-		step = null; treeHi = []; selected = '/geometry'; mobilePane = 'graphics';
-		if (own.mine && !own.id) own.keepOpen();
-	}
-	$effect(() => {
-		const at = step;
-		mode = untrack(() => (at === 'study' ? 'mesh' : at ? 'geometry' : mode));
-		if (own.id) history.replaceState(history.state, '', ownAddress(own.id, at));
-		else if (at && !simId && !carried) history.replaceState(history.state, '', at === 'geometry' ? location.pathname : `?setup=${at}`);
-	});
-	/** the page where a model is made; changes of an example stay in its address, so Back finds them */
-	function goNew() {
-		if (!own.mine && s?.model.sharePatch().length) history.replaceState(history.state, '', shareLink());
-		location.href = location.pathname;
-	}
-	/** the open model as one of the visitor's own */
-	function copyOpen() {
-		if (!s) return;
-		const c = { text: s.model.text, log: s.model.jsonl() }, r = own.add(c);
-		goOwn('id' in r ? r : { text: c.text });
 	}
 	function treeSelect(p: string) {
 		nodePick();
@@ -673,6 +633,17 @@
 		location.href = 'id' in at ? `?own=${encodeURIComponent(at.id)}` : `?new=${Date.now()}#m=${encodeText(at.text)}`;
 	}
 	$effect(() => { const at = own.id ? `own:${own.id}` : carried ? `m:${shortHash(carried)}` : simId; if (s) untrack(() => drafts.open(at)); });
+	/** the start page; changes of an example stay in its address, so Back finds them */
+	function goNew() {
+		if (!own.mine && s?.model.sharePatch().length) history.replaceState(history.state, '', shareLink());
+		location.href = location.pathname;
+	}
+	/** the open model as one of the visitor's own */
+	function copyOpen() {
+		if (!s) return;
+		const c = { text: s.model.text, log: s.model.jsonl() }, r = own.add(c);
+		goOwn('id' in r ? r : { text: c.text });
+	}
 	const ownTitle = $derived.by(() => {
 		const d = own.mine ? (s?.model.data as { title?: string; physics?: Array<{ id: string; type: string }>; couplings?: Array<{ type: string; from: string; to: string }> } | null) : null;
 		if (!d) return null;
@@ -693,7 +664,6 @@
 	}
 	/** from a line of what is missing to the place that settles it: marked and in focus, an empty selection ready for clicks */
 	function lead(i: OpenItem) {
-		if (step) { void setupPane?.goTo(i); return; }
 		mode = mode === 'results' ? 'geometry' : mode;
 		if (i.key) { toSetting(i.pointer, i.key); return; }
 		if (panes.shut.settings) panes.toggle('settings', false);
@@ -724,12 +694,12 @@
 {:else if failed}
 	<div class="fail">Failed to open {simId || 'the model'}: {failed}</div>
 {:else}
-	<div class="wb" class:setup={!!step} class:chat={agentOpen} bind:clientHeight={wbH} style="--tw: {eff.tree}px; --sw: {eff.settings}px; --bh: {eff.bottom}px; --cw: {eff.agent}px; --uw: {eff.setup}px">
+	<div class="wb" class:chat={agentOpen} bind:clientHeight={wbH} style="--tw: {eff.tree}px; --sw: {eff.settings}px; --bh: {eff.bottom}px; --cw: {eff.agent}px">
 		<div bind:clientHeight={topH}><TopBar page="workbench" sim={simId || undefined} edits={() => ({ code: !own.mine && s?.model.sharePatch().length ? s.model.shareCode() : '', self: own.mine ? location.href : shareLink() })}>
 			<LibraryPicker current={simId} onpick={goModel} available={LIB_IDS} entries={LIB_ENTRIES} own={ownTitle}>
 				{#snippet top(query, close)}<OwnList {query} reg={s?.model.reg ?? null} onopen={(id) => goOwn({ id })} onnew={() => { close(); goNew(); }} ongone={() => (location.href = location.pathname)} />{/snippet}
 			</LibraryPicker>
-			<Tool icon="add" name="New model" word="New" no={step && !own.id ? 'this is one' : ''} onclick={goNew} />
+			<Tool icon="add" name="New model" word="New" onclick={goNew} />
 			<Tool icon="duplicate" name="Copy" tip="this model as one of yours" no={s ? '' : 'model is loading'} onclick={copyOpen} />
 			{#if studyPhys.length > 1}<span class="phys" data-tip="Physics solved by the chosen study (couplings set the solve order)">{studyPhys.join(' + ')}</span>{/if}
 			{#if s && studies.length > 1}
@@ -763,11 +733,6 @@
 		</TopBar><OwnBar ondownload={() => s && own.downloadOpen(s.model)} /></div>
 		<div class="main" bind:clientWidth={mainW} style:--left="{stripW}px">
 			<PanelStrip items={hiddenPanels} />
-			{#if step}
-				<section class="pane setpane" aria-label="New model">{#if s && walker}<Setup bind:this={setupPane} {s} {walker} bind:step {missing} {picking} onat={setupAt} onleave={leaveSetup} oncompute={() => compute()} onopen={goOwn}
-					onpick={(at, f, on) => { if (!on) { picking.stop(); return; } selected = at; if (f.widget.kind === 'selection') pickStart(f.pointer, f.widget.kinds, f.required); }} />{/if}</section>
-				<PaneSplitter dir="col" label="Resize the steps" size={eff.setup} min={MIN.setup} max={maxOf('setup')} onsize={(px) => panes.set('setup', px, maxOf('setup'))} onreset={() => panes.reset('setup')} onend={panes.save} />
-			{:else}
 			<SidePanel name="Examples" side={examples} visit beside={exBeside} room={exBeside ? exRoom : undefined}><ExampleTree groups={exampleGroups(libraryFor(LIB_IDS, LIB_ENTRIES))} start={LIB_ENTRIES.find((e) => e.id === simId)?.category} model={simId} /></SidePanel>
 			<section class="pane tree" class:shut={shut.tree} class:mshow={mobilePane === 'tree'} aria-label="Model Builder">
 				<PaneHead name="Model Builder" ontoggle={() => flip('tree', 'Model Builder')}>
@@ -791,7 +756,6 @@
 				{#if treeMsg?.bad}<div class="tmsg crit here" class:alone={shut.tree} role="alert">{treeMsg.text}</div>{/if}
 			</section>
 			{#if !shut.settings}<PaneSplitter dir="col" label="Resize Settings" size={eff.settings} min={MIN.settings} max={maxOf('settings')} onsize={(px) => panes.set('settings', px, maxOf('settings'))} onreset={() => panes.reset('settings')} onend={panes.save} />{/if}
-			{/if}
 			<section class="graphics" class:mshow={mobilePane === 'graphics'}>
 					{#if s}
 						<div class="gtabs tabrow" role="tablist" aria-label="Graphics">
@@ -834,12 +798,10 @@
 				<div class="pb">{#if s && agentMounted}<AgentPanel {s} nav={navHost} />{/if}</div>
 			</section>
 		</div>
-		{#if step}<div></div>{:else}
 		{#if shut.bottom}<div class="edge"></div>{:else}<PaneSplitter dir="row" label="Resize bottom panel" sign={-1} size={eff.bottom} min={MIN.bottom} max={maxOf('bottom')} onsize={(px) => panes.set('bottom', px, maxOf('bottom'))} onreset={() => panes.reset('bottom')} onend={panes.save} />{/if}
 		<section class="bottom" class:mshow={mobilePane === 'bottom'}>
 			{#if s}<Bottom {s} bind:tab={bottomTab} shut={shut.bottom} ontoggle={(v) => panes.toggle('bottom', v)} onjump={(p) => jump(p, true)} open={missing} onlead={lead} {probes} step={stepPick ?? stepDrawn ?? gstep} onrow={(t) => { modeAsk = { target: t }; look('result'); }} onstep={(k) => { gstep = k; modeAsk = { step: k, seq: s!.solvedSeq }; mode = 'results'; pane = '2d'; look('result'); }} measured={records} />{/if}
 		</section>
-		{/if}
 	</div>
 {/if}
 
@@ -848,7 +810,6 @@
 	.wb { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto var(--bh); background: var(--bg); }
 	.phys { flex: 1000 1 30px; max-width: max-content; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); white-space: nowrap; padding: 0 4px; }
 	.study { flex: 1000 1 60px; max-width: 120px; }
-	.setpane { flex: 0 0 var(--uw); }
 	.gap { width: 8px; flex: none; }
 	/* phones: the model on its own row, the actions under it */
 	.brk { display: none; }
@@ -912,11 +873,6 @@
 		.st { display: none; }
 		.main > :global(.sp), .main > :global(.slot), .main > :global(.folded) { display: none; }
 		.tree, .settings, .agent, .graphics { display: none; flex: 1 1 0; border-right: 0; }
-		/* the start page: the picture above its steps */
-		.wb.setup .main { flex-direction: column; }
-		.wb.setup .graphics { display: block; order: 0; flex: 0 0 36%; }
-		.wb.setup .setpane { order: 1; flex: 1 1 0; border-top: 1px solid var(--line); }
-		.wb.setup .mob { display: none; }
 		.pane.mshow { display: flex; }
 		.graphics.mshow { display: block; }
 		.bottom { display: none; }

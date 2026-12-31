@@ -233,15 +233,19 @@ async function choose(ptr: string, names: string[]): Promise<void> {
 await p.goto(`${origin}/workbench?sim=kirsch-plate`);
 await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 120000 });
 await click(p.getByRole('button', { name: /^New model/ }).first(), 'New model');
-const dlg = p.locator('[role=dialog][aria-label="New model"]');
-await act('typed', 'name', () => dlg.locator('input').first().fill(`${id} by hand`));
-if (c.space !== '2D') await click(dlg.locator('.seg button', { hasText: c.space }), c.space);
-for (const t of c.physics) await click(dlg.locator('button', { hasText: new RegExp(`^\\s*${SHORT[t]}\\s*$`) }).first(), SHORT[t]!);
-const st = dlg.locator('button', { hasText: c.study });
-if ((await st.getAttribute('aria-pressed')) !== 'true') await click(st, c.study);
+const dlg = p.locator('main.start'), tile = (t: string) => dlg.locator('.tile', { hasText: new RegExp(`^\\s*${t}\\s*$`) }).first(), on = async (b: ReturnType<typeof tile>) => (await b.getAttribute('aria-pressed')) === 'true';
+await tile('Empty').waitFor({ timeout: 30000 });
+if (!(await on(tile(c.space)))) await click(tile(c.space), c.space);
+await click(tile('Empty'), 'Empty');
+await click(dlg.locator('.go'), 'Next');
+if (!(await on(tile(SHORT[c.physics[0]!]!)))) await click(tile(SHORT[c.physics[0]!]!), SHORT[c.physics[0]!]!);
+// a coupling brings the other physics
+for (const t of c.physics.slice(1)) { const l = dlg.locator('label', { hasText: `with ${SHORT[t]}` }).first(); if (await l.count()) await click(l, SHORT[t]!); }
 await shot('new');
-await click(dlg.locator('button.go'), 'Create');
-await p.waitForFunction(() => location.search.startsWith('?own='), null, { timeout: 20000 });
+await click(dlg.getByRole('tab', { name: /Study/ }), 'Study');
+if (!(await on(tile(c.study)))) await click(tile(c.study), c.study);
+await click(dlg.locator('.go'), 'Create model');
+await p.waitForFunction(() => location.search.startsWith('?own=') && (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 60000 });
 await p.waitForTimeout(800);
 
 if (width < 600) { await pane('Model'); await node('/params'); }

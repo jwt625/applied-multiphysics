@@ -10,8 +10,6 @@ import { setOp } from '../state/diff';
 import { modelIdOf } from '../state/new-model';
 import { fileName, notAModel, saveFile } from './files';
 
-/** the address of an own model; `setup`: the step of the start page it is at */
-export const ownAddress = (id: string, setup: string | null): string => `?own=${encodeURIComponent(id)}${setup ? `&setup=${encodeURIComponent(setup)}` : ''}`;
 const random = () => [...crypto.getRandomValues(new Uint8Array(5))].map((b) => (b % 36).toString(36)).join('');
 
 class Own {
@@ -49,7 +47,7 @@ class Own {
 		const saver = (this.#saver = new OwnSaver(this.models, { id: at.id, rev: at.rev }, this.content, (s, id) => {
 			this.state = s;
 			if (s.state === 'copied') { if (at.id) this.copied = this.elsewhere || 'changed'; this.elsewhere = ''; at = { ...at, id }; }
-			if (id !== this.id) { this.id = id; history.replaceState(history.state, '', ownAddress(id, new URL(location.href).searchParams.get('setup'))); }
+			if (id !== this.id) { this.id = id; history.replaceState(history.state, '', `?own=${encodeURIComponent(id)}`); }
 			this.refresh();
 		}));
 		const off = model.onEdit(() => { if (this.#saver === saver) saver.changed(model.dragging); });
