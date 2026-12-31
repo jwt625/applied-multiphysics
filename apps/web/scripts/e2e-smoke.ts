@@ -518,9 +518,8 @@ async function checkStart(b: Browser) {
 	try {
 		await page.goto(`${origin}/workbench`, { waitUntil: 'load', timeout: 60000 * TS });
 		const go = page.locator('main.start .go');
-		await page.locator('main.start .tile', { hasText: 'Empty' }).click({ timeout: 60000 * TS });
-		if ((await page.locator('main.start .tile', { hasText: 'Empty' }).getAttribute('aria-pressed')) !== 'true') fails.push('Empty is not chosen');
-		await page.locator('main.start .tile', { hasText: 'Block' }).click();
+		await page.locator('main.start .tile', { hasText: '2D' }).click({ timeout: 60000 * TS });
+		if ((await page.locator('main.start .tile', { hasText: '2D' }).getAttribute('aria-pressed')) !== 'true') fails.push('2D is not chosen');
 		for (let i = 0; i < 4; i++) await go.click();
 		type W = { __ampWorkbench?: { session?: { meshInfo?: unknown; model: { data: { title: string } } } } };
 		await page.waitForFunction(() => location.search.startsWith('?own=') && !!(window as unknown as W).__ampWorkbench?.session?.meshInfo, null, { timeout: 60000 * TS });

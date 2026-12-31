@@ -4,11 +4,12 @@
 // Example values are parameters with the origin EXAMPLE; an edit takes that origin away (state/origins.ts). Values of
 // materials come from the library alone.
 import { applyPatch, parseYaml, type Registry } from '@amp/spec';
-import { physicsInfo } from '../icons/map.ts';
+import { physicsInfo, STUDIES } from '../icons/map.ts';
 import { arr, clone, isObj, str, type O } from './edit-base.ts';
 import { couplingsBetween, modelIdOf, newModelPatch, newModelText, SPACES, studyChoices, type Space } from './new-model.ts';
-import { lackOf, MATERIAL_CHOICE, needsOf, RECIPES, STUDY_SETTINGS, VACUUM_ID, type Example } from './setup-recipes.ts';
-import { EMPTY, shapeOf, SHAPES } from './setup-shapes.ts';
+import { lackOf, MATERIAL_CHOICE, RECIPES, STUDY_SETTINGS, VACUUM_ID, type Example } from './setup-recipes.ts';
+import { NOTES, SETS, USE } from './setup-materials.ts';
+import { shapeFor } from './setup-shapes.ts';
 
 export const EXAMPLE = { basis: 'user', source: 'Example value' } as const;
 export const STEPS = [
@@ -19,22 +20,20 @@ export const isStep = (x: unknown): x is Step => STEPS.some((s) => s.id === x);
 
 export interface Picks {
 	space: Space;
-	/** id of SHAPES, or 'empty' */
-	shape: string;
 	/** the physics of the tile */
 	main: string;
 	/** coupled effects, each brings the physics it needs beside the main one */
 	couplings: string[];
-	/** id of a library material or VACUUM_ID, for all bodies; '' = the usual one */
+	/** id of a library material or VACUUM_ID; '' = the usual one */
 	material: string;
 	study: string;
 }
-export const FIRST_PICKS: Picks = { space: '3d', shape: 'block', main: 'heat', couplings: [], material: '', study: 'stationary' };
+export const FIRST_PICKS: Picks = { space: '3d', main: 'heat', couplings: [], material: '', study: 'stationary' };
 /** choices kept by the browser, or null when they are not such */
 export function readPicks(text: string | null): Picks | null {
 	try {
 		const p = JSON.parse(text ?? '') as Picks;
-		return SPACES.some((x) => x.id === p.space) && (p.shape === 'empty' || shapeOf(p.shape)?.spaces.includes(p.space)) && p.main in RECIPES && [p.material, p.study].every((x) => typeof x === 'string') && Array.isArray(p.couplings) ? p : null;
+		return SPACES.some((x) => x.id === p.space) && p.main in RECIPES && [p.material, p.study].every((x) => typeof x === 'string') && Array.isArray(p.couplings) ? p : null;
 	} catch { return null; }
 }
 
@@ -55,23 +54,27 @@ export function physicsOf(p: Chosen, reg: Registry): { physics: string[]; coupli
 const inSpace = (reg: Registry, space: Space, type: string) => { const r = reg.get('physics', type); return !!r && !r.planned && (!r.dims || (r.dims.includes(space) && !r.plannedDims?.includes(space))); };
 export const physicsIn = (reg: Registry, space: Space): string[] => reg.list('physics').map((r) => r.type).filter((t) => t in RECIPES && inSpace(reg, space, t));
 
-/** The studies of a choice, each with the reason when its example could not be solved. */
-export function studiesOf(p: Chosen, reg: Registry, use: Use): Array<{ type: string; no: string }> {
+export const materialKey = (p: Chosen & { study: string }, reg: Registry): string => `${p.space} ${physicsOf(p, reg).physics.join('+')} ${p.study}`;
+/** What a material does not give for a choice, '' = nothing: said beside it, never in the way of it (setup-materials.ts). */
+export function materialNote(p: Chosen & { study: string }, reg: Registry, id: string): string {
+	const use = USE[materialKey(p, reg)], i = use === undefined ? undefined : SETS[use]![id];
+	return i === undefined ? '' : NOTES[i]!;
+}
+
+/** The studies that the solver can do for a choice. */
+export function studiesOf(p: Chosen, reg: Registry, use: Use): string[] {
 	const { physics, couplings } = physicsOf(p, reg);
-	const shape = shapeOf(p.shape) ?? EMPTY, bare = parseYaml(newModelText(p.space, '')).data;
-	return studyChoices(bare, reg, { physics, couplings }, use).map((x) => ({ type: x.type, no: x.no || (shape === EMPTY ? '' : lackOf({ space: p.space, shape, physics, couplings, study: x.type })) }));
+	const shape = shapeFor(p.space, couplings), bare = parseYaml(newModelText(p.space, '')).data;
+	return studyChoices(bare, reg, { physics, couplings }, use).filter((x) => !x.no && !lackOf({ space: p.space, shape, physics, couplings, study: x.type })).map((x) => x.type);
 }
-/** Why a choice of physics cannot be filled with an example, '' when it can. */
-export function whyNot(p: Chosen, reg: Registry, use: Use): string {
-	const st = studiesOf(p, reg, use);
-	return st.some((x) => !x.no) ? '' : (st.find((x) => x.no)?.no ?? 'no study solves it');
-}
+/** The physics of a space that can be solved there. */
+export const physicsFor = (reg: Registry, space: Space, use: Use): string[] => physicsIn(reg, space).filter((main) => studiesOf({ space, main, couplings: [] }, reg, use).length);
 /** Couplings that can be switched on beside what is chosen, or are on; `with`: the physics each one brings. */
 export function couplingsFor(p: Chosen, reg: Registry, use: Use): Array<{ type: string; on: boolean; with: string }> {
 	const { physics, couplings } = physicsOf(p, reg), all = physicsIn(reg, p.space);
 	return couplingsBetween(reg, p.space, all).flatMap((type) => {
 		const ends = reg.get('coupling', type)!.for!, on = couplings.includes(type), near = physicsOf({ ...p, couplings: couplings.filter((c) => c !== type) }, reg).physics;
-		if (!on && (!ends.some((t) => physics.includes(t)) || whyNot({ ...p, couplings: [...couplings, type] }, reg, use))) return [];
+		if (!on && (!ends.some((t) => physics.includes(t)) || !studiesOf({ ...p, couplings: [...couplings, type] }, reg, use).length)) return [];
 		return [{ type, on, with: ends.find((t) => !near.includes(t)) ?? ends.find((t) => t !== p.main)! }];
 	});
 }
@@ -80,40 +83,36 @@ export function couplingsFor(p: Chosen, reg: Registry, use: Use): Array<{ type: 
 const LIKE = [['emw', 'emw-2d', 'emw-axisym']];
 export interface Fit { picks: Picks; /** what gave way to the change, in plain words */ note: string }
 /**
- * The choice made whole again after a change, so that it can always be created and solved: a shape of the space, a physics
- * that has an example there, the couplings and the study that still go with it. `lacks`: does this material miss a value.
+ * The choice made whole again after a change of the space, the physics or a coupling: a physics that is solved in the
+ * space, the couplings and the study that still go with it. The material stays whatever it is.
  */
-export function fitPicks(want: Picks, reg: Registry, use: Use, lacks: (id: string, needs: string[][][]) => boolean = () => false): Fit {
-	const p = { ...want }, notes: string[] = [], old = shapeOf(p.shape);
-	if (p.shape !== 'empty' && !old?.spaces.includes(p.space)) p.shape = (SHAPES.find((s) => s.spaces.includes(p.space) && s.like === old?.like) ?? SHAPES.find((s) => s.spaces.includes(p.space))!).id;
-	if (!inSpace(reg, p.space, p.main)) p.main = LIKE.find((l) => l.includes(p.main))?.find((t) => inSpace(reg, p.space, t)) ?? p.main;
+export function fitPicks(want: Picks, reg: Registry, use: Use): Fit {
+	const p = { ...want }, can = physicsFor(reg, p.space, use);
+	let note = '';
+	if (!can.includes(p.main)) {
+		const like = LIKE.find((l) => l.includes(p.main))?.find((t) => can.includes(t));
+		if (!like) note = `${physicsInfo(p.main).short} is not solved in this space, Heat is chosen instead`;
+		p.main = like ?? 'heat';
+	}
 	const chosen = physicsOf(p, reg).couplings;
 	p.couplings = [];
-	if (!inSpace(reg, p.space, p.main) || whyNot(p, reg, use)) { notes.push(`${physicsInfo(p.main).short} has no example here, Heat is chosen instead`); p.main = 'heat'; }
 	// one after the other: each needs a physics that is there
-	else for (const c of chosen) if (couplingsFor(p, reg, use).some((x) => x.type === c)) p.couplings = [...p.couplings, c];
+	for (const c of chosen) if (couplingsFor(p, reg, use).some((x) => x.type === c)) p.couplings = [...p.couplings, c];
 	const st = studiesOf(p, reg, use);
-	if (!st.some((x) => x.type === p.study && !x.no)) p.study = st.find((x) => !x.no)?.type ?? '';
-	const { physics, couplings } = physicsOf(p, reg);
-	if (p.material && lacks(p.material, needsOf(physics, p.study, couplings))) { p.material = ''; notes.push('the material had not all values for this, the usual one is chosen again'); }
-	return { picks: p, note: notes.join('; ') };
+	if (!st.includes(p.study)) p.study = st[0] ?? '';
+	return { picks: p, note };
 }
 
 const recipe = (type: string, c: Parameters<typeof lackOf>[0]) => { const r = RECIPES[type]?.(c); return typeof r === 'string' ? undefined : r; };
 const idOf = (type: string) => `${type.replace(/[^A-Za-z0-9_]/g, '_')}1`;
-/** The model of a choice. Without a shape there is nothing to put a condition or a value on: only the material is named. */
+/** The model of a choice, complete with example values. */
 export function defaultModel(picks: Picks, reg: Registry): O {
-	const p = { ...picks, ...physicsOf(picks, reg) };
-	const title = `${p.physics.map((t) => physicsInfo(t).short).join(', ')}${p.shape === 'empty' ? '' : `, ${shapeOf(p.shape)!.name.toLowerCase()}`}`;
+	const p = { ...picks, ...physicsOf(picks, reg) }, shape = shapeFor(p.space, p.couplings);
+	const title = `${p.physics.map((t) => physicsInfo(t).short).join(', ')}, ${shape.name}`;
 	const empty = parseYaml(newModelText(p.space, title)).data as O;
 	const bare = applyPatch(empty, newModelPatch(empty, reg, p)).doc as O;
-	const shape = shapeOf(p.shape);
 	const written = (v: Example[]) => Object.fromEntries(v.map((x) => [x.name, { value: x.value, ...(x.unit ? { unit: x.unit } : {}), description: x.label }]));
 	const origins = (v: Example[], more: Record<string, O> = {}) => ({ values: { ...Object.fromEntries(v.map((x) => [`params.${x.name}`, { ...EXAMPLE }])), ...more } });
-	if (!shape) {
-		const mat = MATERIAL_CHOICE({ ...p, shape: EMPTY }, p.material);
-		return mat ? { ...bare, ...(mat.values.length ? { params: written(mat.values) } : {}), materials: mat.materials, provenance: origins(mat.values, mat.origins) } : bare;
-	}
 	const values: Example[] = [...shape.params], add = (v: readonly Example[]) => { for (const x of v) if (!values.some((y) => y.name === x.name)) values.push(x); };
 	const c = { ...p, shape };
 	const made = p.physics.map((t) => ({ type: t, id: idOf(t), r: recipe(t, c) }));
@@ -132,7 +131,8 @@ export function defaultModel(picks: Picks, reg: Registry): O {
 		materials: mat ? mat.materials : [],
 		physics: arr(bare.physics).filter(isObj).map((x, i) => { const m = made[i]!; return m.r ? { id: x.id, type: x.type, select: m.r.select ?? shape.bodies, ...(m.r.settings ? { settings: m.r.settings } : x.settings ? { settings: x.settings } : {}), bcs: m.r.bcs } : { ...x, select: shape.bodies }; }),
 		...(cs.length ? { couplings: cs } : {}),
-		mesh: { size: { hmax: shape.hmax } },
+		// a band structure solves the cell once per wavevector
+		mesh: { size: { hmax: p.study === 'bands' && p.space === '3d' ? `1.5*${shape.hmax}` : shape.hmax } },
 		...(p.study && p.physics.length ? { studies: [{ ...(arr(bare.studies)[0] as O), ...(st ? { settings: st.settings } : {}) }] } : { studies: [] }),
 		...(plots.length && p.study ? { results: { datasets: [{ id: 'sol1', type: 'solution', data: str((arr(bare.studies)[0] as O | undefined)?.id) }], plots } } : {}),
 		provenance: origins(values, mat?.origins),
@@ -140,4 +140,4 @@ export function defaultModel(picks: Picks, reg: Registry): O {
 }
 const T_REF: Example = { name: 'T_ref', value: 300, unit: 'K', label: 'Temperature of the unloaded state' };
 const TREF = () => ({ settings: { Tref: 'T_ref' } });
-const COUPLING_SETTINGS: Readonly<Record<string, () => O>> = { 'thermal-expansion': TREF, 'thermo-optic': TREF };
+const COUPLING_SETTINGS: Readonly<Record<string, () => O>> = { 'thermal-expansion': TREF, 'thermo-optic': TREF, 'moisture-swelling': () => ({ settings: { w_ref: 'w_dry' } }) };

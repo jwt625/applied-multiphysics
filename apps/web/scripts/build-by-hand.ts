@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Builds a model of sims/ in the workbench from an empty page, only by clicks and typing in the visible controls, the way
-// a visitor does: New, parameter table, + in the tree, the fields of Settings, Compute. No YAML tab. Then solves it,
+// Builds a model of sims/ in the workbench from a model without shapes and values, only by clicks and typing in the visible controls, the way
+// a visitor does: a file, parameter table, + in the tree, the fields of Settings, Compute. No YAML tab. Then solves it,
 // compares with the original solved in the same page, and prints the number of steps (one click, one choice or one typed
 // value each; a list typed as code is counted apart). Run by hand, not in CI: it takes minutes.
 // Bodies, faces and edges are clicked in the picture (or taken with "All" or "Same as"); no name of one is typed. A part
@@ -10,7 +10,9 @@
 // <origin>: a dev server, or a build made with VITE_AMP_HOOKS=1. Halfway the page is reloaded; nothing may be lost.
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { chromium, type Locator } from 'playwright-core';
-import { parseYaml, resolveQuantity } from '@amp/spec';
+import { createOpLog, parseYaml, resolveQuantity } from '@amp/spec';
+import { physicsRegistry } from '@amp/physics';
+import { newModelPatch, newModelText, type Space } from '../src/lib/state/new-model.ts';
 import { meaning } from '../src/lib/state/pick.ts';
 
 type O = Record<string, any>;
@@ -19,13 +21,12 @@ const width = Number(opt('width') || 1440), out = opt('out'), cdp = opt('cdp');
 const list = args.includes('--trail') && args.splice(args.indexOf('--trail'), 1).length > 0;
 const [origin, id] = args as [string, string];
 
-/** what a visitor picks in New, and how many steps the build may take */
-const CASES: Record<string, { space: string; physics: string[]; study: string; max: number; basis: [string, string] }> = {
-	'hot-arm-actuator': { space: '3D', physics: ['currents', 'heat', 'elastic'], study: 'Steady state', max: 230, basis: ['benchmark', 'VM223 input listing'] },
-	'si-grating-coupler-2d': { space: '2D', physics: ['emw-2d'], study: 'Frequency response', max: 340, basis: ['paper', 'Taillaert 2006, Fig. 2'] },
-	'beam-with-blocks-bands': { space: '3D', physics: ['elastic'], study: 'Eigenmodes', max: 240, basis: ['user', ''] }
+/** what the model starts with, and how many steps the build may take; the choices of the start page are not among them */
+const CASES: Record<string, { space: Space; physics: string[]; study: string; max: number; basis: [string, string] }> = {
+	'hot-arm-actuator': { space: '3d', physics: ['currents', 'heat', 'elastic'], study: 'stationary', max: 230, basis: ['benchmark', 'VM223 input listing'] },
+	'si-grating-coupler-2d': { space: '2d', physics: ['emw-2d'], study: 'frequency', max: 340, basis: ['paper', 'Taillaert 2006, Fig. 2'] },
+	'beam-with-blocks-bands': { space: '3d', physics: ['elastic'], study: 'eigen', max: 240, basis: ['user', ''] }
 };
-const SHORT: Record<string, string> = { currents: 'Currents', heat: 'Heat', elastic: 'Solid', 'emw-2d': 'Driven EM' };
 const RESULT: Record<string, string> = { solution: 'Solution', cutpoint: 'Cut Point', cutline: 'Cut Line', cutplane: 'Cut Plane', edge: 'Edge', revolve: 'Revolution', mirror: 'Mirror', array: 'Array', join: 'Join', group: 'Evaluation Group', table: 'Table', point: 'Point Evaluation', global: 'Global Evaluation', integral: 'Integration', plot3d: '3D Plot Group', plot2d: '2D Plot Group', plot1d: '1D Plot Group', surface: 'Surface', deformation: 'Deformation', tablegraph: 'Table Graph', linegraph: 'Line Graph', pointgraph: 'Point Graph', slice: 'Slice', contour: 'Contour' };
 const c = CASES[id];
 if (!c) { console.error(`usage: build-by-hand.ts <origin> <${Object.keys(CASES).join('|')}>`); process.exit(2); }
@@ -233,18 +234,11 @@ async function choose(ptr: string, names: string[]): Promise<void> {
 await p.goto(`${origin}/workbench?sim=kirsch-plate`);
 await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 120000 });
 await click(p.getByRole('button', { name: /^New model/ }).first(), 'New model');
-const dlg = p.locator('main.start'), tile = (t: string) => dlg.locator('.tile', { hasText: new RegExp(`^\\s*${t}\\s*$`) }).first(), on = async (b: ReturnType<typeof tile>) => (await b.getAttribute('aria-pressed')) === 'true';
-await tile('Empty').waitFor({ timeout: 30000 });
-if (!(await on(tile(c.space)))) await click(tile(c.space), c.space);
-await click(tile('Empty'), 'Empty');
-await click(dlg.locator('.go'), 'Next');
-if (!(await on(tile(SHORT[c.physics[0]!]!)))) await click(tile(SHORT[c.physics[0]!]!), SHORT[c.physics[0]!]!);
-// a coupling brings the other physics
-for (const t of c.physics.slice(1)) { const l = dlg.locator('label', { hasText: `with ${SHORT[t]}` }).first(); if (await l.count()) await click(l, SHORT[t]!); }
-await shot('new');
-await click(dlg.getByRole('tab', { name: /Study/ }), 'Study');
-if (!(await on(tile(c.study)))) await click(tile(c.study), c.study);
-await click(dlg.locator('.go'), 'Create model');
+await p.locator('main.start .tile').first().waitFor({ timeout: 30000 });
+// the start page gives every model a shape and values; here all of them are made by hand, so a model without any is opened
+const reg = physicsRegistry(), bare = await createOpLog(newModelText(c.space, 'By hand'), { registry: reg });
+await bare.apply(newModelPatch(bare.data, reg, { physics: c.physics, couplings: ((target.couplings ?? []) as O[]).map((x) => String(x.type)), study: c.study }), { actor: 'user', reason: 'new model' });
+await act('click', 'open a file', () => p.locator('main.start input[type=file]').setInputFiles({ name: 'by-hand.yaml', mimeType: 'application/yaml', buffer: Buffer.from(bare.text) }));
 await p.waitForFunction(() => location.search.startsWith('?own=') && (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 60000 });
 await p.waitForTimeout(800);
 
@@ -260,10 +254,6 @@ let prev: O | undefined;
 for (const f of target.geometry.features as O[]) { await entry('/geometry/features', f, prev); prev = f; }
 await p.waitForTimeout(600); await shot('geometry');
 
-// the material of the start page gives way to the ones of the model, which have values of their own
-await node('/materials/0');
-await click(p.locator('.set .acts').getByRole('button', { name: /^Delete/ }), 'delete mat1');
-await p.waitForTimeout(200);
 for (const m of target.materials as O[]) {
 	const ptr = await entry('/materials', { ...m }, undefined, 'Material'), at = (k: string) => p.locator(`.settings [data-prop="${k}"]`);
 	for (const [k, v] of Object.entries((m.override ?? {}) as O)) {

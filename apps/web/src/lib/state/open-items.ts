@@ -5,8 +5,11 @@
 // that fit nothing drawn, and a steady solid or heat problem that nothing holds.
 import { activeData, couplingHints, resolveDotted, runnable, type Registry, type Spec, type SpecIssue } from '@amp/spec';
 import type { Mesh } from '@amp/spec/types';
+import type { LibraryGap } from '../engine/props-in-use.ts';
+import { PLAIN } from './setup-recipes.ts';
 import { arr, getKeys, isObj, keysAt, ptrOf, str, type O, type TreeOp } from './edit-base.ts';
 import { meaning, wholeOf } from './pick.ts';
+import { unitLabel } from '../gfx/units.ts';
 
 export interface OpenItem {
 	/** the entry or field; with `key` '+' the list of what can be added there, 'prop:<name>' a value of a material */
@@ -27,8 +30,8 @@ export interface OpenInput {
 	ready?: (spec: Spec, study?: string) => { reasons: string[] };
 	/** ids of the materials library; null = not loaded */
 	library?: ReadonlySet<string> | null;
-	/** library values the study needs and the library cannot give (engine/props-in-use.ts) */
-	gaps?: ReadonlyArray<{ mat: string; prop: string; needsT: boolean }>;
+	/** values the study needs and the materials do not give (engine/props-in-use.ts) */
+	gaps?: ReadonlyArray<LibraryGap>;
 	/** what the last Compute of this very model was refused for */
 	refused?: readonly string[];
 	/** parts of the drawn geometry when it is the present one; null = not known */
@@ -162,6 +165,12 @@ export function openItems(o: OpenInput): OpenItem[] {
 	if (!st.length) put({ pointer: '/studies', key: '+', text: 'no study yet', kind: 'stop' });
 	if (!arr(live.physics).length) put({ pointer: '/physics', key: '+', text: 'no physics yet', kind: 'stop' });
 
+	// ---- values of the materials, each by its name and unit
+	for (const g of o.gaps ?? []) {
+		const at = placeOf(data, g.mat), to = g.setting && placeOf(data, g.setting.physics);
+		if (g.setting && to) put({ pointer: `${to}/settings/${g.setting.key}`, text: `${g.mat}: ${g.prop === 'orientation' ? `direction of the crystal axes missing (crystals, such as [{material: ${g.mat}, ${(data.geometry as O).dim === 3 ? 'x: [1, 0, 0], z: [0, 0, 1]' : 'cut: x, propagation: y'}}])` : SETTING[g.prop] ?? g.prop}`, kind: 'stop' });
+		else if (at) put(g.needsT ? { pointer: `${at}/T`, text: `${g.mat}: temperature missing (T, in K)${g.prop === 'T' ? '' : `; ${PLAIN[g.prop] ?? g.prop} of the library depends on it`}`, kind: 'stop' } : { pointer: at, key: `prop:${g.prop}`, text: `${g.mat}: ${valueText(g.prop, reg, g.zero)}${g.why ? `; ${g.why}` : ''}`, kind: g.note ? 'note' : 'stop' });
+	}
 	// ---- the readiness of the engine; an unfinished model is asked too, as far as it answers
 	if (o.ready && phys.length && s) {
 		let reasons: string[] = [];
@@ -189,10 +198,6 @@ export function openItems(o: OpenInput): OpenItem[] {
 	if (o.library) for (const m of mats) {
 		const ref = str(m.ref), id = ref.replace(/^materials\//, '');
 		if (ref && !o.library.has(id)) put({ pointer: `${placeOf(data, str(m.id))}/ref`, text: `${str(m.id)}: the library has no material ${id}`, kind: 'stop' });
-	}
-	for (const g of o.gaps ?? []) {
-		const at = placeOf(data, g.mat);
-		if (at) put(g.needsT ? { pointer: `${at}/T`, text: `${g.mat}: ${g.prop} of the library depends on the temperature, and none is given`, kind: 'stop' } : { pointer: at, key: `prop:${g.prop}`, text: `${g.mat}: the library has no ${g.prop}`, kind: 'stop' });
 	}
 	// what only the run could tell; not said twice
 	if (!out.some((i) => i.kind === 'stop')) for (const r of o.refused ?? []) put({ ...leadOf(r, data, study), text: r, kind: 'stop' });
@@ -229,6 +234,15 @@ export function openItems(o: OpenInput): OpenItem[] {
 /** couplings that only bring a source or a strain: they hold nothing */
 const ONE_WAY = new Set(['joule-heating', 'thermal-expansion', 'moisture-swelling', 'thermo-optic', 'electro-optic']);
 
+/** "speed of sound missing (c, in m/s)" */
+export function valueText(prop: string, reg: Registry, zero = false): string {
+	const r = reg.get('property', prop), unit = r?.unit && r.unit !== '1' ? `, in ${prop === 'C' ? 'GPa, a matrix' : unitLabel(r.unit)}` : '';
+	return `${PLAIN[prop] ?? r?.description?.split(/[(;,:]/)[0]!.trim().toLowerCase() ?? prop} ${zero ? 'must be 0 for this study' : 'missing'} (${prop}${unit})`;
+}
+const SETTING: Readonly<Record<string, string>> = {
+	intrinsic_density: 'intrinsic carrier density missing (ni, in 1/cm^3)',
+	mobility_low_field: 'carrier mobility missing (mobility: {kind: constant, mu_n: ..., mu_p: ...}, in cm^2/(V*s))',
+};
 const plainReason = (r: string) => r
 	.replace(/^physics\.([\w-]+)\.settings\.(\w+) is required by the time study(?: '[^']*')? \((.*)\)$/, '$1: $2 missing for the time study ($3)')
 	.replace(/^([\w-]+): physics\.\1\.settings\.(\w+) is required by the time study(?: '[^']*')? \((.*)\)$/, '$1: $2 missing for the time study ($3)')

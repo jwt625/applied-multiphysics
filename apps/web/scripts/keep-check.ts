@@ -6,6 +6,9 @@
 // <origin>: a dev server, or a build made with VITE_AMP_HOOKS=1.
 import { readdirSync, readFileSync, mkdirSync } from 'node:fs';
 import { chromium, type BrowserContext, type Page } from 'playwright-core';
+import { createOpLog } from '@amp/spec';
+import { physicsRegistry } from '@amp/physics';
+import { newModelPatch, newModelText } from '../src/lib/state/new-model.ts';
 
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(`--${n}`); return i < 0 ? '' : args.splice(i, 2)[1]!; };
 const cdp = opt('cdp'), out = opt('out'), origin = args[0]!;
@@ -38,18 +41,16 @@ async function page(ctx: BrowserContext, path: string, wait = true): Promise<Pag
 }
 /** the start page as New opens it, or straight from the address */
 const start = (p: Page) => p.locator('main.start .tile').first().waitFor({ timeout: 30000 });
-/** a small model with one parameter, made on the start page: no shape, heat */
+const bare = async (title: string) => { const reg = physicsRegistry(), log = await createOpLog(newModelText('3d', title), { registry: reg }); await log.apply(newModelPatch(log.data, reg, { physics: ['heat'], couplings: [], study: 'stationary' }), { actor: 'user', reason: 'new model' }); return log.text; };
+/** a small model with one parameter: no shape, heat, opened as a file on the start page */
 async function fresh(ctx: BrowserContext, name = 'Bar'): Promise<Page> {
 	const p = await page(ctx, '?sim=kirsch-plate');
 	await p.getByRole('button', { name: /^New model/ }).first().click();
 	await start(p);
-	const d = p.locator('main.start');
-	await d.locator('.tile', { hasText: /^\s*Empty\s*$/ }).click();
-	await d.locator('.now').click();
+	await p.locator('main.start input[type=file]').setInputFiles({ name: 'bar.yaml', mimeType: 'application/yaml', buffer: Buffer.from(await bare(name)) });
 	await p.waitForFunction(() => location.search.startsWith('?own='));
 	await ready(p);
 	await p.locator('[role=tree]').waitFor();
-	await p.evaluate((t) => { const m = (window as any).__ampWorkbench.session.model; return m.edit(() => [{ op: 'replace', path: '/title', value: t }], 'name'); }, name);
 	await p.locator('[role=tree] [data-row="/params"] .lab').click();
 	await param(p, 'L', '10 mm');
 	return p;
@@ -190,7 +191,7 @@ const context = () => browser.newContext({ viewport: { width: 1440, height: 900 
 	await ctx.close();
 	const no = await context(); await no.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }); });
 	const q = await page(no, '?sim=kirsch-plate');
-	await q.getByRole('button', { name: /^New model/ }).first().click(); await start(q); await q.locator('main.start .now').click(); await q.waitForTimeout(1500);
+	await q.getByRole('button', { name: /^New model/ }).first().click(); await start(q); await q.locator('main.start').getByRole('button', { name: /Study/ }).click(); await q.locator('main.start .go').click(); await q.waitForTimeout(1500);
 	const s = await q.locator('.bar[role]').innerText().catch(() => ''); await shot(q, 'blocked');
 	say(/^Not saved/.test(s) && (await q.locator('[role=tree]').count()) > 0, 'storage blocked: the new model opens and the page says it is not saved', s.replace(/\n+/g, ' | '));
 	await no.close();

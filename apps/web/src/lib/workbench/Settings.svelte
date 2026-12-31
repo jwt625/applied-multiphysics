@@ -182,7 +182,9 @@
 		});
 	});
 	/** the row of a value of the material: the form shows it once the library is read */
+	let asked = $state.raw<{ at: string; prop: string } | null>(null);
 	async function toValue(prop: string) {
+		asked = { at: node?.pointer ?? '', prop };
 		let row: HTMLElement | null | undefined;
 		for (let n = 0; n < 60 && !(row = root?.querySelector<HTMLElement>(`[data-pointer$="/override/${CSS.escape(prop)}"]`)); n++) await new Promise((r) => setTimeout(r, 25));
 		row ??= root?.querySelector<HTMLElement>('.mf');
@@ -328,7 +330,7 @@
 			{/if}
 			<div class="grp">
 				{@render tree(lead, 1)}
-				{#if node.kind === 'material'}<MaterialForm {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
+				{#if node.kind === 'material'}<MaterialForm {asked} {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
 				{#if mat && values}
 					{#if values.known}{@render box('in-use', 'In use', true, values.now.map((r) => r.prop).join(', ') || 'none', 'Values that the physics on this material reads', inUseRows)}{/if}
 					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}
