@@ -21,9 +21,9 @@ const [origin, id] = args as [string, string];
 
 /** what a visitor picks in New, and how many steps the build may take */
 const CASES: Record<string, { space: string; physics: string[]; study: string; max: number; basis: [string, string] }> = {
-	'hot-arm-actuator': { space: '3D', physics: ['currents', 'heat', 'elastic'], study: 'Steady state', max: 235, basis: ['benchmark', 'VM223 input listing'] },
+	'hot-arm-actuator': { space: '3D', physics: ['currents', 'heat', 'elastic'], study: 'Steady state', max: 230, basis: ['benchmark', 'VM223 input listing'] },
 	'si-grating-coupler-2d': { space: '2D', physics: ['emw-2d'], study: 'Frequency response', max: 340, basis: ['paper', 'Taillaert 2006, Fig. 2'] },
-	'beam-with-blocks-bands': { space: '3D', physics: ['elastic'], study: 'Eigenmodes', max: 245, basis: ['user', ''] }
+	'beam-with-blocks-bands': { space: '3D', physics: ['elastic'], study: 'Eigenmodes', max: 240, basis: ['user', ''] }
 };
 const SHORT: Record<string, string> = { currents: 'Currents', heat: 'Heat', elastic: 'Solid', 'emw-2d': 'Driven EM' };
 const RESULT: Record<string, string> = { solution: 'Solution', cutpoint: 'Cut Point', cutline: 'Cut Line', cutplane: 'Cut Plane', edge: 'Edge', revolve: 'Revolution', mirror: 'Mirror', array: 'Array', join: 'Join', group: 'Evaluation Group', table: 'Table', point: 'Point Evaluation', global: 'Global Evaluation', integral: 'Integration', plot3d: '3D Plot Group', plot2d: '2D Plot Group', plot1d: '1D Plot Group', surface: 'Surface', deformation: 'Deformation', tablegraph: 'Table Graph', linegraph: 'Line Graph', pointgraph: 'Point Graph', slice: 'Slice', contour: 'Contour' };
