@@ -112,7 +112,7 @@ test('values with a limit count, the others are stated; no level is hidden behin
 	assert.deepEqual(tags.map((t) => [t.kind, t.text]), [['l3', '0.1 % ×2'], ['l1', '10 %'], ['off', 'off 71 % ×3']]);
 });
 
-test('an absolute limit: the difference is shown, the level stays with the percentage', () => {
+test('a temperature difference with an absolute limit is shown in its unit, the level stays with the percentage', () => {
 	const m = 'tes-chip-steady', all = gradesOfCompared(m), g = collect(all)!, pad = all.find((x) => /^Printed.*square pad/.test(x.label))!;
 	assert.equal(errorText(pad), '-15.4 mK');
 	assert.equal(pad.level, levelOf(pad.error));
@@ -126,14 +126,12 @@ test('an absolute limit: the difference is shown, the level stays with the perce
 	const other = collect([{ ...pad, diff: undefined, label: 'x', error: 9, level: 'off' as const }])!;
 	assert.equal(levelTags(merge(g, other)!).at(-1)!.text, 'off 900 %, 15.8 mK ×17');
 	assert.equal(other.offs, undefined);
-	// units that stand in the label are kept apart
-	const wheel = LISTED.find((e) => e.id === 'railway-wheel-hot-rim')!.grades!;
-	assert.deepEqual(wheel.offs!.map((o) => o.unit).sort(), ['in', 'psi']);
 	// every value that a tag names is named on the card
 	for (const e of LISTED) for (const o of e.grades?.offs ?? []) assert.ok(e.grades!.worst.some((w) => w.label === o.label) || cat.gradeNotes(e).some((t) => t.endsWith(o.label)), `${e.id}: ${o.label}`);
-	// a limit in percent, a range and a value without a counted limit stay in percent
-	for (const r of records) for (const t of r.targets) if (/%|\d to \d/.test(shown(t).limit)) assert.equal(gradeTarget(t, r.targets)?.diff, undefined, t.id);
-	for (const id of COMPARED_IDS) for (const r of comparedOf(id)!.rows) if (!r.gated || r.limit.rel !== undefined) assert.equal(gradeRow(id, r, [r])?.diff, undefined, `${id} ${r.metric}`);
+	// everything else stays in percent: temperatures themselves, other units, limits in percent, measured values
+	assert.equal(errorText(all.find((x) => /^Printed.*silicon at x 0\.12, y 4\.78/.test(x.label))!), '-26 %');
+	assert.deepEqual(COMPARED_IDS.flatMap((id) => comparedOf(id)!.rows.filter((r) => gradeRow(id, r, [r])?.diff).map((r) => `${id} ${r.metric}`)), ['dT_pad_printed', 'dT_abs_printed', 'dT_pad_ideal', 'dT_abs_ideal'].map((x) => `${m} ${x}`));
+	assert.deepEqual(LISTED.filter((e) => e.grades?.offs).map((e) => e.id), [m]);
 });
 
 test('a point solved with clamped and unclamped constants is one value, the worse', () => {

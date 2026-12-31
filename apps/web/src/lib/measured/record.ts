@@ -4,7 +4,6 @@
 // measured condition. Nothing here repairs a record: a bad one is reported, never shown as a result.
 import { classifyString, units } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
-import { unitLabel } from '../gfx/units.ts';
 import { mainOf } from '../library/helpers.ts';
 import type { Grades } from '../library/grades.ts';
 
@@ -289,14 +288,6 @@ export function shown(t: MeasuredTarget): { label: string; unit: string; limit: 
 		if (pc !== t.label) return { label: pc, unit: '%', limit: bare ? `${t.limit} points` : t.limit };
 	}
 	return { label: t.label, unit: t.unit, limit: bare ? `${t.limit} abs.` : t.limit };
-}
-
-/** Absolute difference of a value whose limit is absolute only, in the unit of the limit ("abs." without a unit); null for any other. */
-export function diffOfTarget(t: MeasuredTarget): { value: number; unit: string } | null {
-	const unit = /^[\d.eE+-]+ (?!%|to )(.+)$/.exec(shown(t).limit)?.[1];
-	if (!unit || unit.includes(' or ') || t.simulated === null || t.measured === null) return null;
-	// a unit that the model files do not know stands in the label
-	return { value: t.simulated - t.measured, unit: unit === 'abs.' ? /\(number in ([^)]+)\)/.exec(t.label)?.[1]?.replace(/^inches$/, 'in') ?? unit : unitLabel(unit) };
 }
 
 /** The other model of a record that carries the blind (or the corrected) result of this one; null when it has both or none. */

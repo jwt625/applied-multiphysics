@@ -159,9 +159,9 @@ export function specReadiness(spec: Spec, physicsId: string, needs: ReadinessNee
     if (isNA(v) || (Array.isArray(v) && v.some(isNA))) out.push(`physics.${physicsId}.bcs.${b.id}.settings.${k} is N/A`);
   }
   const studies = (spec.studies ?? []).filter((s) => !(s as { physics?: string[] }).physics || (s as { physics?: string[] }).physics!.includes(physicsId));
-  if (needs.t0 && studies.some((s) => s.type === 'time')) {
+  if (needs.t0 && studies.some((s) => s.type === 'time' && (s.settings as { startFrom?: string } | undefined)?.startFrom === undefined)) {
     const T0 = ((ph as { settings?: { T0?: unknown } }).settings ?? {}).T0;
-    if (T0 === undefined) out.push(`physics.${physicsId}.settings.T0 is required by the time study (initial temperature)`);
+    if (T0 === undefined) out.push(`physics.${physicsId}.settings.T0 is required by the time study (initial temperature), or startFrom in that study`);
     else if (isNA(T0)) out.push(`physics.${physicsId}.settings.T0 is N/A`);
   }
   if (needs.eigen) for (const s of studies.filter((x) => x.type === 'eigen')) {

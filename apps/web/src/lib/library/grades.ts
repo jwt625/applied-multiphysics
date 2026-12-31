@@ -10,7 +10,7 @@ import { fmt } from '../gfx/ticks.ts';
 import { unitLabel } from '../gfx/units.ts';
 import { countLevels, errorOf, isBelowUncertainty, isTemperature, LEVELS, levelOf, noCounts, totalOf, type Counts, type Level, type Pair } from './accuracy.ts';
 import { comparedOf, diffOf, kindOf, shownRow, type ComparedRow } from './compared.ts';
-import { diffOfTarget, isAssumed, isVariation, notBlind, pointsOf, rowsOf, shown, type MeasuredRecord, type MeasuredTarget } from '../measured/record.ts';
+import { isAssumed, isVariation, notBlind, pointsOf, rowsOf, shown, type MeasuredRecord, type MeasuredTarget } from '../measured/record.ts';
 import { solverCounts } from './solver-levels.ts';
 import TEMPERATURES from './temperatures.json' with { type: 'json' };
 
@@ -24,7 +24,7 @@ export interface Grade {
 	/** (simulated - reference) / scale */
 	error: number;
 	level: Level;
-	/** absolute difference, shown instead of the error where the limit is absolute; the level still follows from `error` */
+	/** a temperature difference with an absolute limit: how far off in its unit, shown instead of the error; the level still follows from `error` */
 	diff?: { value: number; unit: string };
 	/** what the reference is: measured, published simulation, formula, benchmark, another solver */
 	kind: string;
@@ -41,7 +41,7 @@ export const KEEP = 6;
 const BY: Readonly<Record<string, string>> = { measured: 'measured', simulated_by_authors: 'published simulation', computed: 'calculated', paper_measured: 'measured', paper_sim: 'published simulation', closed_form: 'formula', benchmark: 'benchmark', solver_ref: 'another solver' };
 export const pct = (error: number): string => `${error > 0 ? '+' : ''}${fmt(100 * error, 2)} %`;
 const signed = (d: { value: number; unit: string }): string => `${d.value > 0 ? '+' : ''}${fmt(d.value, 3)} ${d.unit}`;
-/** Error as shown: the absolute difference where the limit is absolute, else in percent. */
+/** Error as shown: in its unit for a temperature difference with an absolute limit, else in percent. */
 export const errorText = (g: Pick<Grade, 'error' | 'diff'>): string => (g.diff ? signed(g.diff) : pct(g.error));
 /** Beside an absolute difference: the percentage its level follows from. */
 const withPct = (error: number, note: string): string => [`${pct(error)}, which gives the level`, note].filter(Boolean).join('; ');
@@ -91,8 +91,8 @@ export function gradeTarget(t: MeasuredTarget, all: readonly MeasuredTarget[]): 
 	if (isVariation(t) || isAssumed(t) || smallReason(t)) return null;
 	const p = pairOfTarget(t), ps = all.map(pairOfTarget), error = errorOf(p, ps);
 	if (error === null) return null;
-	const v = shown(t), diff = diffOfTarget(t), note = noteOf(p, ps, error, v.unit, t.sim, notBlind(t) ? 'not blind' : '');
-	return { label: v.label, simulated: fmt(t.simulated!, 5), reference: withUnc(t), unit: unitLabel(v.unit), error, ...(diff ? { diff } : {}), level: levelOf(error), kind: BY[t.reference]!, counts: t.gated, note: diff ? withPct(error, note) : note };
+	const v = shown(t);
+	return { label: v.label, simulated: fmt(t.simulated!, 5), reference: withUnc(t), unit: unitLabel(v.unit), error, level: levelOf(error), kind: BY[t.reference]!, counts: t.gated, note: noteOf(p, ps, error, v.unit, t.sim, notBlind(t) ? 'not blind' : '') };
 }
 
 const size = (g: Grade) => Math.abs(g.error);

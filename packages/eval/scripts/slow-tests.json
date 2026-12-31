@@ -130,6 +130,11 @@
    "seconds": 6.7
   },
   {
+   "file": "packages/physics/test/heat-capacity.test.ts",
+   "name": "k and C both as T: a decaying mode of T^2 in a slab, a square, a rod and a cube, with the energy balance",
+   "seconds": 6.6
+  },
+  {
    "file": "packages/physics/test/wave2d-resonance.test.ts",
    "name": "a metal is judged by the mesh at its surface: a coarse inside does not stop the run and does not change Q",
    "seconds": 6.6
@@ -263,6 +268,16 @@
    "file": "apps/web/test/g7-sweep-evals.test.ts",
    "name": "sweep evaluation items: per-point values equal the evaluation table cells; curve over the swept param",
    "seconds": 4.1
+  },
+  {
+   "file": "packages/physics/test/heat-capacity.test.ts",
+   "name": "k and C both as T, half-space: constant flux and a jump of the surface temperature",
+   "seconds": 4
+  },
+  {
+   "file": "packages/physics/test/heat-start.test.ts",
+   "name": "3D: starts at the steady state and stays at rest",
+   "seconds": 4
   },
   {
    "file": "packages/physics/test/solid-bloch.test.ts",
@@ -695,6 +710,11 @@
    "seconds": 1.2
   },
   {
+   "file": "packages/physics/test/heat-capacity.test.ts",
+   "name": "block on a weak link with k as T^(n-1): decay to the bath by T^n - Tb^n, n = 2 and 4",
+   "seconds": 1.1
+  },
+  {
    "file": "apps/web/test/play-setup.test.ts",
    "name": "coils and holes: closed formulas against known cases and the solved field",
    "seconds": 1.1
@@ -743,6 +763,11 @@
    "file": "packages/materials/test/library.test.ts",
    "name": "registry: property types (with scalar / tensor forms) supersede the provisional spec seed; sims/ outcomes unchanged",
    "seconds": 1.1
+  },
+  {
+   "file": "packages/physics/test/heat-start.test.ts",
+   "name": "2D: starts at the steady state and stays at rest",
+   "seconds": 1
   },
   {
    "file": "packages/post/test/space-audit.test.ts",
@@ -1454,6 +1479,9 @@
   "apps/web/test/viewer-fixes.test.ts": 0.8,
   "apps/web/test/wave.test.ts": 0.1,
   "apps/web/test/nav-studies.test.ts": 0.6,
-  "apps/web/test/shortcuts-library.test.ts": 0.4
+  "apps/web/test/shortcuts-library.test.ts": 0.4,
+  "packages/physics/test/heat-capacity.test.ts": 2.7,
+  "packages/physics/test/heat-start.test.ts": 3.1,
+  "apps/web/test/start-from.test.ts": 0.5
  }
 }

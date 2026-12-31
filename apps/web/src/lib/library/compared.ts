@@ -150,11 +150,11 @@ export function shownRow(r: ComparedRow): { label: string; reference: string; co
 	return { label: nameOf(r) ?? '', reference: r.bounds ? r.bounds.map((b) => fmt(k * b, n)).join(' to ') : fmt(k * r.reference, n), computed: fmt(k * r.computed, n), unit, error: rel === null ? 'N/A' : `${rel > 0 ? '+' : ''}${fmt(100 * rel, 3)}`, limit };
 }
 
-/** Absolute difference of a value whose limit is absolute only, in the unit of the limit ("abs." without a unit); null for any other. */
+/** How far off a difference of two temperatures ("dT_...") is, in its unit, when its limit is absolute only; null for any other value. */
 export function diffOf(r: ComparedRow): { value: number; unit: string } | null {
-	if (!r.gated || r.bounds || r.limit.abs === undefined || r.limit.rel !== undefined || r.limit.min !== undefined) return null;
+	if (!/^dT(_|$)/.test(r.metric) || !/^(m?K|degC)$/.test(r.unit) || !r.gated || r.bounds || r.limit.abs === undefined || r.limit.rel !== undefined || r.limit.min !== undefined) return null;
 	const { unit, scale } = unitOf(r);
-	return { value: scale * (r.computed - r.reference), unit: unit.replace(/^1 (?=\()/, '') || 'abs.' };
+	return { value: scale * (r.computed - r.reference), unit };
 }
 
 /** What the card adds to the result word when the mesh the model opens with is outside a limit that is for refined meshes. */

@@ -18,7 +18,7 @@
 	const grades = $derived(new Map(model.rows.map((r) => [r, gradeRow(sim, r, model.rows)] as const)));
 	const all = $derived(gradesOf(sim));
 	const solver = $derived(solverLevelsOf(sim));
-	/** an absolute limit: its rows state the difference in its unit, so every error carries a unit */
+	/** a temperature difference states its error in its unit, so every error carries a unit */
 	const mixed = $derived([...grades.values()].some((g) => g?.diff));
 	/** the error the level rests on, as in the measured cases */
 	const percent = (x: number) => `${x > 0 ? '+' : ''}${fmt(100 * x, 3)}`;
@@ -33,7 +33,7 @@
 	{#if solver?.metrics.length && solver.setup}<div class="hd dim">{solver.setup}.</div>{/if}
 	{#if n('mesh')}<div class="hd dim">{STATUS_TEXT.mesh.tip}.</div>{/if}
 	<table class="pt mono" aria-label="Reference and computed values">
-		<thead><tr><th>Quantity</th><th>Reference</th><th>Computed</th><th>Unit</th><th class="num" data-tip="(computed - reference) / |reference|; a temperature counts from the surroundings of the model, dB are compared as power. Where the limit is an absolute difference: that difference. Colour, always from the percentage: within 0.1 %, 1 %, 10 % or worse">{mixed ? 'Error' : 'Error (%)'}</th><th data-tip="Largest accepted error">Limit</th><th>Result</th></tr></thead>
+		<thead><tr><th>Quantity</th><th>Reference</th><th>Computed</th><th>Unit</th><th class="num" data-tip="(computed - reference) / |reference|; a temperature counts from the surroundings of the model, dB are compared as power. A temperature difference with an absolute limit: how far off in its unit. Colour, always from the percentage: within 0.1 %, 1 %, 10 % or worse">{mixed ? 'Error' : 'Error (%)'}</th><th data-tip="Largest accepted error">Limit</th><th>Result</th></tr></thead>
 		<tbody>
 			{#each kinds as k (k.head)}
 				<tr class="sec"><td colspan="7">{k.head}</td></tr>

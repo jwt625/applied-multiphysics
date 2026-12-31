@@ -16,10 +16,11 @@ Branch `tes-publish`, on top of `tes-steady` (model and results frozen before th
 - Observation, checked in the page image: Table II (p.3) prints 5.3 W/(m2 K), Fig. 5b (p.3) prints 5.3 uW/K between absorber and sensor. Published as our observation, without a cause.
 - Frozen folder `runs/blind-frozen/carlson2026/` goes in unchanged, as other finished runs do under `DevLog/research/paper-pool/runs/`. The blind sheet and the answer key stay local: the part on pulses is still blind.
 
-## Absolute differences on tags and in tables (owner, 2026-12-30)
-- A value whose limit is absolute only shows its difference in the unit of the limit; a limit in percent, "3 % or 0.1 K", a range, and a value without a counted limit stay in percent (`diffOf`, `diffOfTarget`, `errorText`).
-- The tag of the group worse than 10 % names the worst value of each kind, percent first, then one per unit ("off 110 %, 15.8 mK"); hover and card say which value each is.
-- Display only. Level, filter group, order of the values on the card and verdicts still follow from the percentage and are equal before and after for all 281 models. Tags change in 17 models, rows in 39.
+## Temperature differences on tags and in tables (owner, 2026-12-30)
+- Only a difference of two temperatures (metric `dT_...` in K, mK or degC) with an absolute limit shows its error in its unit; every other value stays in percent (`diffOf`, `errorText`). A first version did this for every absolute limit; the owner limited it.
+- The tag of the group worse than 10 % then names the worst value of each kind ("off 110 %, 15.8 mK"); hover and card say which value each is.
+- Display only: level, filter group, order on the card and verdicts still follow from the percentage. It applies to four rows of the sensor chip and to no other model.
+- Measured records are not covered: none has such a value, and their ids do not tell a difference from a temperature.
 
 ## Open
 - Pulses: other branch, not compared.
