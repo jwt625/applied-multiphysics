@@ -18,7 +18,7 @@
 	const say = $derived(list.items === null ? 'Checking the model' : n ? `${n} still missing${study ? ` for study ${study}` : ''}` : `Nothing is missing${study ? ` for study ${study}` : ''}${notes.length ? `; ${notes.length} note${notes.length > 1 ? 's' : ''}` : ''}`);
 </script>
 
-<span class="ot" bind:this={frame} data-tip={list.open ? undefined : say}><button type="button" class:some={n > 0} class:on={list.open} disabled={list.items === null} aria-label={say} aria-expanded={list.open} onclick={() => (list.open = !list.open)}>{#if n}{n}{:else if notes.length}<Icon name="attention" />{:else}<Icon name="passed" />{/if}</button></span>
+<span class="ot" bind:this={frame} data-tip={list.open ? undefined : say}><button type="button" class:some={n > 0} class:on={list.open} disabled={list.items === null} tabindex={n || notes.length ? undefined : -1} aria-label={say} aria-expanded={list.open} onclick={() => (list.open = !list.open)}>{#if n}{n}{:else if notes.length}<Icon name="attention" />{:else}<Icon name="passed" />{/if}</button></span>
 {#if list.open && list.items}
 	<div class="popbox ol" bind:this={box} style={pos} role="dialog" aria-label="What is missing" tabindex="-1">
 		<div class="ph"><span>{n ? `Missing${study ? ` for ${study}` : ''}` : 'Nothing is missing'}</span></div>
