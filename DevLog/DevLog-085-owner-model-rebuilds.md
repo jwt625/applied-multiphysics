@@ -121,7 +121,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 93 | Silicon nanobeam mirror cell, light and sound | silicon-nanobeam-breathing-cell | 0.2.23 | yes | 3 within 0.1 % | compared with the one stiffness for all directions of the other calculation; the model has that of the crystal since 2026-12-29 |
 | 94 | Levels in a complex potential | complex-potential-levels | 0.2.23 | yes | 1 within 0.1 % | |
 | 95 | Membrane with a weight in a tube, sound transmission | stretched-film-ring-in-tube | 0.2.24 | yes | 1 within 0.1 %; 1 within 10 %; 1 further off | pressure behind the film misses at one of five frequencies; cause shown: the other calculation counts the push of the sound under the ring twice |
-| 96 | Folding table that sags under a load | folding-table-load | 0.2.24 | yes | 2 within 10 % | braces sit a little higher than in the other calculation, a part of the difference; cause of the rest not known |
+| 96 | Folding table that sags under a load | folding-table-load | 0.2.24 | yes | 2 within 10 % | braces moved to their place in the original 2026-12-30; cause of the rest shown: the walls of the legs give way at the low bars, the model has solid bars with firm joints |
 | 97 | Heat stress of rubber letters in glass | rubber-letters-in-glass | 0.2.23 | yes | 3 within 0.1 %; 1 within 1 % | |
 | 98 | Tapered steel strip bent to an arc | bent-tapered-steel-strip | 0.2.24 | yes | 1 within 10 % | |
 | 99 | Rubber ring pressed into a groove | rubber-ring-in-groove | 0.3.0 | yes | the other result cannot serve as a reference | |

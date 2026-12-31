@@ -1,10 +1,13 @@
 # Plastic table on steel tubes with 20 kg on the middle; sizes of the author's choice.
-# Checks (own runs 2026-12-28): a second model of a thin plate (plate bending) and beams with the true section of the tubes, joined over the area of the
-# bars, sags 16.13 mm (steel of 205 GPa) against 16.3 mm here for ever smaller cells; four feet carry the whole load of 196.1 N. Joined at points only it would sag 20.3 mm: the size of the joints matters.
+# Checks (own runs 2026-12-30): a second model of a thin plate (plate bending) and beams with the true section of the tubes, joined over the area of the
+# bars, sags 16.52 mm (over the area of the tubes 16.61 mm) against 16.54 mm here and 16.60 mm on small cells; four feet carry the whole load of 196.1 N.
+# Joined at points only it would sag 20.6 mm: the size of the joints matters.
+# A third model of the plate with the true round hollow tubes (own finite elements, 1 mm wall in curved cells, joints down to 1.4 mm) sags 17.7 mm: the thin
+# wall of a leg gives way where a low bar meets it, and the end of the bar turns. With only the walls at that joint made 30 times stiffer it sags 16.6 mm.
 schema: amp-spec/0
 id: folding-table-load
 title: Folding table on steel tubes with a load in the middle
-description: "A plastic plate, 1.8 m long and 15 mm thick, on legs, bars and braces of thin steel tube. 20 kg stand on the middle. Compute shows how far the plate sags: 16 mm, although the braces carry about half of the load from the middle to the legs. The feet rest on the floor and may slide. Change the thickness of the plate, its material or the tubes."
+description: "A plastic plate, 1.8 m long and 15 mm thick, on legs, bars and braces of thin steel tube. 20 kg stand on the middle. Compute shows how far the plate sags: 16.5 mm, although the braces carry about half of the load from the middle to the legs. The feet rest on the floor and may slide. Change the thickness of the plate, its material or the tubes."
 params:
   load: {value: 196.1, unit: N, range: [0, 2000], description: "load on the middle, 196 N = weight of 20 kg"}
   W: {value: 740, unit: mm, description: "width of the plate"}
@@ -15,11 +18,11 @@ params:
   D_t: {value: 12.7, unit: mm, range: [10, 16], description: "diameter of bars and braces"}
   w: {value: 1, unit: mm, range: [0.5, 3], description: "wall of all tubes"}
   Z_f: {value: 700, unit: mm, description: "height of the plate's middle above the floor"}
-  Z_b: {value: 350, unit: mm, description: "depth of the low bars and of the outer ends of the braces"}
+  Z_b: {value: 350, unit: mm, description: "depth of the low bars; a brace also falls by this much over its reach"}
   X_l: {value: 344.6, unit: mm, description: "distance of the leg axes from the middle, across"}
   Y_l: {value: 874.6, unit: mm, description: "distance of the leg axes from the middle, along"}
   Y_b: {value: 900, unit: mm, description: "reach of a brace along the table"}
-  z_top: {value: 8.65, unit: mm, description: "depth of the axis of the top bar"}
+  z_top: {value: 8.65, unit: mm, description: "depth of the axis of the top bar, where the braces start"}
   E_p: {value: 1.0, unit: GPa, range: [0.3, 10], description: "Young's modulus of the plastic"}
   nu_p: {value: 0.3, unit: "1", description: "Poisson's ratio of the plastic"}
   E_s: {value: 205.1, unit: GPa, range: [60, 220], description: "Young's modulus of steel"}
@@ -39,7 +42,7 @@ geometry:
     - {id: leg_n, type: rect, settings: {size: [a_l, Z_f], center: [Y_l, "-Z_f/2"]}}
     - {id: bar_n, type: rect, settings: {size: [a_t, a_t], center: [Y_l, "-Z_b"]}}
     - {id: bar_top, type: rect, settings: {size: ["a_t/2", a_t], center: ["a_t/4", "-z_top"]}}
-    - {id: brace_n, type: polygon, settings: {points: [[0 m, 0 m], [0 m, "-a_t/2/c_b"], ["Y_b - a_t/2*s_b", "-Z_b - a_t/2*c_b"], ["Y_b + a_t/2*s_b", "-Z_b + a_t/2*c_b"], ["a_t/2*s_b", "a_t/2*c_b"]]}}
+    - {id: brace_n, type: polygon, settings: {points: [[0 m, "-z_top"], [0 m, "-z_top - a_t/2/c_b"], ["Y_b - a_t/2*s_b", "-z_top - Z_b - a_t/2*c_b"], ["Y_b + a_t/2*s_b", "-z_top - Z_b + a_t/2*c_b"], ["a_t/2*s_b", "-z_top + a_t/2*c_b"]]}}
     - {id: truss, type: union, settings: {inputs: [bar_top, brace_n, bar_n]}}
     - {id: plate_l, type: difference, settings: {base: plate, tools: [leg_n], keepTools: true}}
     - {id: plate_m, type: difference, settings: {base: plate, tools: [leg_n, bar_top], keepTools: true}}
@@ -85,7 +88,7 @@ results:
     - {id: side, type: cutpoint, data: sol, points: [["-W/2", 0 mm, "t_p/2"]]}
     - {id: along, type: cutline, data: sol, from: [0 mm, 0 mm, "t_p/2"], to: [0 mm, "H/2", "t_p/2"], n: 181}
     - {id: along_side, type: cutline, data: sol, from: ["-W/2", 0 mm, "t_p/2"], to: ["-W/2", "H/2", "t_p/2"], n: 181}
-    - {id: half_brace, type: cutpoint, data: sol, points: [[0 mm, "Y_b/2", "-Z_b/2"]]}
+    - {id: half_brace, type: cutpoint, data: sol, points: [[0 mm, "Y_b/2", "-z_top - Z_b/2"]]}
   evaluations:
     - id: ev
       data: sol
@@ -135,7 +138,8 @@ provenance:
 assumptions:
   - {text: "A tube is drawn as a solid square bar with a lower modulus, so that its stiffness in length and in bending is that of the round tube; its stiffness in twist is 84 % of it. The stress in a bar is not the stress in the tube wall", paths: [materials.legs, materials.bars]}
   - {text: "The bars are wider than the tubes (14.4 against 12.7 mm, 29.9 against 25.4 mm) and hold the plate over a larger area: a model of beams and a thin plate sags 0.6 % less for it", paths: [geometry.features.table]}
-  - {text: "All joints are firm. A quarter of the table; the feet slide, so both middle planes are mirror planes", paths: [physics.solid]}
+  - {text: "All joints are firm. An own model with the true thin tubes sags 17.7 mm, 7 % more: there the wall of a leg gives way where a low bar meets it", paths: [geometry.features.table, physics.solid]}
+  - {text: "A quarter of the table; the feet slide, so both middle planes are mirror planes", paths: [physics.solid]}
   - {text: "Weight of the table left out, small motion", paths: [physics.solid]}
-  - {text: "Sag about 0.8 % below the value for ever smaller cells", paths: [params.h]}
+  - {text: "Sag 0.4 % larger on cells of 10 mm, two across each bar. The push along a brace is taken at one point; it is 5 % larger there", paths: [params.h]}
 missing: []

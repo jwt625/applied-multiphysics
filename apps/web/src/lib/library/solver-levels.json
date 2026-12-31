@@ -2811,8 +2811,8 @@
 		]
 	},
 	"folding-table-load": {
-		"date": "2026-12-29",
-		"setup": "Compared with the material values of the other calculation and with the braces where it has them, a little lower than in the model. This place explains a part of the difference; the cause of the rest is not known",
+		"date": "2026-12-30",
+		"setup": "Compared with the material values of the other calculation. Most of the difference comes from the joints: the model has solid bars that are joined firmly, while the thin tubes of the other calculation give way where a low bar meets the wall of a leg. An own calculation with such tubes shows the same",
 		"metrics": [
 			{
 				"name": "Sag in the middle of the top",
