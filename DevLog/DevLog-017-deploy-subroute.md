@@ -136,5 +136,5 @@ Grep after the change: no absolute `/_app`, `/play` or `fetch("/...")` URLs in `
 - [x] Connect the Worker to Git in the dashboard (branch `release`): done by the owner on 2026-12-29. Requests of that UTC day before: 127,890 of this Worker, above the limit of 100,000.
 - 2026-12-29 21:53 PST: the exact build command and the 13 kinds of requests pass locally on 0.2.25. This note is the commit that starts the first build on Cloudflare; the site itself stays at 0.2.25.
 - [x] Check the live site after that build (2026-12-29 21:58 PST).
-- [ ] Request count of 2026-12-30 (UTC).
+- [x] Request count of 2026-12-30 (UTC), read in the dashboard by the owner, noted 2026-12-30 19:06 PST: 13.5k in the whole day, 13.09k of them before 06:00 UTC (the change went live at 05:58 UTC) and 406 in the 18 hours after it; 127.89k on 2026-12-29. Limit 100,000 per day. No server errors (5xx) and no exceptions; 34 answers 404 after the change. These are runs of the script; files served without it are not in the count.
 - [ ] After some days without trouble: take the Pages project away.
