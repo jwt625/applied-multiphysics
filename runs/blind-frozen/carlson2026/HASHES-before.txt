@@ -1,0 +1,9 @@
+# taken 2026-12-30 19:43:40 -0800, before the first solve of the graded case
+b75b5431ed039013e1cebb2cde09b8bf5fc38856de2da2cc5410d18ceab3b258  sims/tes-chip-steady.yaml
+df6dce3cbbe3895536d4a5ed0dbe730413db46970a8329b79813a4c6f0338b94  runs/blind-frozen/carlson2026/SETUP.md
+310c0ba2ef5d4a6efe8ed6e0ee11bedc16c19c69d904ee3745e1df93b4c3dc0c  runs/blind-frozen/carlson2026/lib.ts
+7331ac09f99d295ea08eca3a3b53814b45eb4f83fcf3c75b325a22a07e4d5fc9  runs/blind-frozen/carlson2026/run.ts
+6756897dd8a36fe0706a4e29d7b61b805eb94dd07e02afbed69d154e25138690  runs/blind-frozen/carlson2026/check-layers.ts
+eb44f776b554be7444b84dc3a6c09b82249da825885e8f2fb52be23981b996b6  runs/blind-frozen/carlson2026/check-layers.log
+8a5fdbdb92a7e9192cdb7858ab52bd7c4e9fc38af3eaa809aa18f08f53992927  runs/blind-frozen/carlson2026/estimate.py
+9b8e3d9cf41791096d93cee5027d4757f2820633090e2fa035eb75c6b58ad9be  carlson2026-tes-temperature-profile.yaml

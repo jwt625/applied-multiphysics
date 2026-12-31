@@ -3890,6 +3890,21 @@
    "solveMs": 20234,
    "plot": "field"
   },
+  "tes-chip-steady": {
+   "hash": "04debb948cdbe14ab254235a58c6a58d8c82550ebcb411094c9481db8553411b",
+   "materials": "",
+   "engine": "dc51318d4f1a",
+   "date": "2026-12-30",
+   "files": {
+    "geom": "tes-chip-steady-geom.webp",
+    "mesh": "tes-chip-steady-mesh.webp",
+    "result": "tes-chip-steady-result.webp"
+   },
+   "status": "solved",
+   "cells": 10068,
+   "solveMs": 14257,
+   "plot": "T_chip"
+  },
   "tethered-ln-plate-heat": {
    "hash": "5c28da6115d00c1700f00d973c01b9aa5113ccb0e207c6df330736567858690b",
    "materials": "ac166a4fea0cdb204be87719792d1953245006b3e0c178df045e5978fcf3ef95",

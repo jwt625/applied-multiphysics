@@ -22,7 +22,7 @@ import { HELPER_OF } from './helpers';
 import { meshTip } from './compared';
 import { noCounts, totalOf, worstOf, type Level } from './accuracy';
 import { besideAccuracy, NOT_COMPARABLE, UNGRADED } from './accuracy-notes';
-import { boundsReason, gradesOf, infoText, levelTags, merge, type Grades } from './grades';
+import { boundsReason, gradesOf, infoText, levelTags, merge, offText, type Grades } from './grades';
 import { countLabel, outcome, type MeasuredSummary } from '../measured/record';
 
 export type Category = 'multiphysics' | 'packaging' | 'heat' | 'structural' | 'em-static' | 'semiconductor' | 'rf' | 'optics' | 'acoustics' | 'fluids-rt';
@@ -208,7 +208,9 @@ export const reasonOf = (e: CatalogEntry): string => UNGRADED[e.id] ?? boundsRea
 export function gradeNotes(e: CatalogEntry): string[] {
 	const g = e.grades, hidden = g ? totalOf(g.counts) - totalOf(g.unpublished ?? noCounts()) - g.worst.length : 0;
 	return [
-		...(hidden > 0 ? [`${hidden} more value${hidden > 1 ? 's' : ''}, all closer, in the table of the open model`] : []),
+		...(hidden > 0 ? [`${hidden} more value${hidden > 1 ? 's' : ''}, all closer${g?.offs ? ' in percent' : ''}, in the table of the open model`] : []),
+		// a value that a tag names and the list above does not hold
+		...(g?.offs ?? []).filter((o) => !g!.worst.some((w) => w.label === o.label)).map((o) => `${offText(o)}: ${o.label}`),
 		...(g && infoText(g.info, g.unpublishedInfo) ? [infoText(g.info, g.unpublishedInfo)] : []),
 		...(g?.small ? [g.small] : []),
 		...besideAccuracy(e.id),

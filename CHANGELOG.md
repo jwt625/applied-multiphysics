@@ -18,6 +18,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Fixed: "Save in plot" wrote one mode into all curves of a plot that draws several modes, frequencies or times, and kept their old names. Such a plot now keeps its curves, and the button leads to the setting of each curve.
 - "Save in plot" no longer leaves a false name: in a name with a frequency, time or parameter value the new value takes the place of the old one; a name that tells another mode is replaced. The button then says "Save and rename". One Undo takes back both.
 - The horn with curled ridges has thinner cells right above and below its board, 1 mm instead of 3 mm, because its slot is only 0.5 mm wide: the reflection at 4 GHz is -14.2 dB instead of -17.5 dB. A separate, finer run is the measure of its error. The sweep takes up to 1.95 GB of a page, before 1.7 GB. Compared again, the gain agrees within 10 % at all nine frequencies; the reflection does at two, and the cause is stated.
+- New model: a superconducting thermometer on a silicon chip at 20 mK (Carlson et al. 2026), compared with the simulation in the paper. Neither the printed joint nor a perfect one matches both heat and temperatures; both cases are shown with their misses.
+- Where the limit of a temperature difference is absolute, such as 0.5 mK, the table and the accuracy tag show how far off it is in that unit ("off 15.8 mK") instead of a percentage. This is so for the superconducting thermometer; levels, limits and results are unchanged.
 
 ## 0.3.1 - 2026-12-30
 

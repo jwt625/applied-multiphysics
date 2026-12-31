@@ -7,6 +7,9 @@ import type { CatalogEntry } from './catalog';
 const RUN = { date: '2026-12-26', via: 'harness', status: 'pass' } as const;
 
 export const CATALOG_HEAT: CatalogEntry[] = [
+	{ id: 'tes-chip-steady', title: 'Superconducting thermometer on a silicon chip at 20 mK', category: 'heat', physics: ['heat'], dimension: '3D', evalCases: ['HT-71'], evalClass: ['b'], caseStatus: 'unvalidated',
+		ref: { status: 'fail', date: '2026-12-30', via: 'engine', targets: '13/28 gated', note: 'two cases of 14 values each: printed joint 1 within its limit, perfect joint 12; solved with uniform heat on the sensor before the published values were known' },
+		tags: ['transition edge sensor', 'TES', 'superconducting', 'cryogenic', 'millikelvin', 'thermometer', 'electron-phonon coupling', 'gold absorber', 'silicon', 'nonlinear', 'conductivity against temperature'] },
 	{ id: 'tethered-ln-plate-heat', title: 'Heated lithium niobate plate on two tethers', category: 'heat', physics: ['heat'], dimension: '3D', evalCases: [], evalClass: [], caseStatus: 'none',
 		ref: { status: 'info', date: '2026-12-28', via: 'engine', note: 'rise against two bars side by side (closed form); three to four meshes and three time steps; no evaluation case' },
 		tags: ['lithium niobate', 'suspended', 'tethers', 'thermal resistance', 'time constant', 'heat pulse', 'author model inputs'] },
