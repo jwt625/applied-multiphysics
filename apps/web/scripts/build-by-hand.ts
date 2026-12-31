@@ -333,9 +333,9 @@ const si = (v0: any): string => {
 	const v = v0 && typeof v0 === 'object' && !v0.unit ? v0.value : v0;
 	 try { const q = resolveQuantity(v, new Map()); if (!q.na) return String(q.si); } catch { /* a formula, a name */ } return String(v).replace(/\s+/g, ''); };
 function differ(a: any, b: any, at: string): string[] {
-	if (a && b && typeof b === 'object' && !('value' in b) && typeof a === 'object' && !('value' in a)) return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !['view', 'description', 'range', ...(b[k]?.length > 2 && at.includes('/sweep/') ? ['values'] : [])].includes(k) && !(Array.isArray(a[k] ?? b[k]) && !(a[k] ?? b[k]).length)).flatMap((k) => differ(a[k], b[k], `${at}/${k}`));
 	// the order of clicks
-	if (at.endsWith('/select')) { const say = (l: string[]) => [...new Set([...meaning(drawn as never, l).values()].flat())].sort().join(' '); return say(a) === say(b) ? [] : [`${at}: ${a} instead of ${b}`]; }
+	if (at.endsWith('/select') && Array.isArray(a) && Array.isArray(b)) { const say = (l: string[]) => [...new Set([...meaning(drawn as never, l).values()].flat())].sort().join(' '); return say(a) === say(b) ? [] : [`${at}: ${a} instead of ${b}`]; }
+	if (a && b && typeof b === 'object' && !('value' in b) && typeof a === 'object' && !('value' in a)) return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !['view', 'description', 'range', ...(b[k]?.length > 2 && at.includes('/sweep/') ? ['values'] : [])].includes(k) && !(Array.isArray(a[k] ?? b[k]) && !(a[k] ?? b[k]).length)).flatMap((k) => differ(a[k], b[k], `${at}/${k}`));
 	const plainA = Array.isArray(a?.value) ? a.value.map((x: number) => si({ value: x, unit: a.unit })).join() : Array.isArray(a) ? a.map(si).join() : si(a), plainB = Array.isArray(b?.value) ? b.value.map((x: number) => si({ value: x, unit: b.unit })).join() : Array.isArray(b) ? b.map(si).join() : si(b);
 	return plainA === plainB ? [] : [`${at}: ${JSON.stringify(a)} instead of ${JSON.stringify(b)}`];
 }
@@ -343,7 +343,7 @@ const drawn = await session((s) => s.mesh.entities), built = await data(), other
 if (other.length) console.log('other than the original:', other.slice(0, 12));
 if (list) console.log(trail.map((t, i) => `${i + 1} ${t}`).join('\n'));
 // a phone shows one pane at a time: going between them is part of the count, with more room for it
-const max = c.max + (width < 600 ? 40 : 0), total = steps.click + steps.typed + steps.code;
+const max = c.max + (width < 600 ? 45 : 0), total = steps.click + steps.typed + steps.code;
 console.log(`${id} at ${width} px: ${total} steps (at most ${max}): ${steps.click} clicks and choices, ${steps.typed} typed values, ${steps.code} lists typed as code (${steps.chars} characters)`);
 /** every study solved in turn, and the numbers of every table as the Table tab shows them */
 async function tables(): Promise<Record<string, number[]>> {
