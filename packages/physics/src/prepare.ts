@@ -170,6 +170,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   frequencyNotes(spec, materials, mctx.at, reads, notes);
   isotropicNotes(spec, solvedNodes, types, lib, args.T, mctx, materials, notes);
   const conductivityOfT = heatConductivity(spec.materials ?? [], solvedNodes, (m) => libraryOf(lib, m) as ConductivityLibrary | null, notes);
+  const heatCapacityOfT = heatConductivity(spec.materials ?? [], solvedNodes, (m) => libraryOf(lib, m) as ConductivityLibrary | null, notes, 'cp');
   const unused = unusedMeshSettings(raw);
   if (unused.length) notes.push(`mesh: ${unused.join(', ')} have no effect on this 3D geometry (a cylinder uses one cell size, mesh.size.hmax; boxes use hmax, hmaxZ, and hmin and grading together with mesh.refine)`);
   const semi = types.includes('semiconductor')
@@ -201,7 +202,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   };
   if (args.dtFactor !== undefined && args.dtFactor !== 1 && study.type === 'time') study = scaleDt(spec, study, args.dtFactor, notes);
   return {
-    spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt, missing, ...(mctx.indexAtT ? { indexAtT: mctx.indexAtT } : {}), ...(semi ? { semiMaterials: semi } : {}), ...(conductivityOfT ? { conductivityOfT } : {}),
+    spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt, missing, ...(mctx.indexAtT ? { indexAtT: mctx.indexAtT } : {}), ...(semi ? { semiMaterials: semi } : {}), ...(conductivityOfT ? { conductivityOfT } : {}), ...(heatCapacityOfT ? { heatCapacityOfT } : {}),
     progress: () => {}, signal: args.signal ?? new AbortController().signal,
   };
 }

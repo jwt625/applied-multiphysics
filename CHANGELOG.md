@@ -3,6 +3,11 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Heat: the heat capacity may depend on the temperature, from the materials library or as a formula, as the conductivity already could. The stored heat is counted exactly also when the heat capacity changes a hundredfold within one time step, as it does close to absolute zero.
+- A time study of heat can start from the solution of a steady study of the same model ("startFrom" in its settings) instead of a stated temperature. The steady study is solved first by itself.
+
 ## 0.3.1 - 2026-12-30
 
 Silicon in six lithium niobate models lies as in a usual SOI wafer, which moves most of their frequencies by 1 to 9 %. Rubber with contact solves faster and says why when a setup cannot be solved. Clicks in 3D pictures read the value that is seen.
