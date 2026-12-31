@@ -8,6 +8,7 @@ import { createOpLog, parseSpecText, resolveQuantity, resultsOf, runnable, units
 import type { JsonPatchOp } from '@amp/spec/types';
 import type { ConvergenceCurve, Mesh, Operation, ProgressMore, Solution } from '@amp/spec/types';
 import { EngineClient, type RunOutcome } from '../engine/client';
+import type { Picture } from '../engine/picture';
 import { poolSize } from '../engine/pool';
 import { PostClient } from '../post/client';
 import { toMesh2D, type Mesh2D } from '../post/field2d';
@@ -127,12 +128,16 @@ export class Session {
 	m2 = $state.raw<Mesh2D | null>(null);
 	quality = $state.raw<Float64Array | null>(null);
 	meshInfo = $state.raw<MeshInfo | null>(null);
+	/** how the drawn mesh stands to the model, after a mesh-only run (engine/picture.ts) */
+	picture = $state.raw<Picture | null>(null);
 	solution = $state.raw<Solution | null>(null);
 	/** spec hash and mesh scale the solution was computed from */
 	solutionSpec = $state('');
 	solutionCoarse = $state(false);
 	status = $state<Status>('idle');
 	reasons = $state<string[]>([]);
+	/** hash of the model a Compute was refused for */
+	reasonsFor = $state('');
 	error = $state('');
 	lastOutcomeMs = $state(0);
 	/** time of the last single run, ms */
@@ -368,6 +373,7 @@ export class Session {
 		this.m2 = null;
 		this.quality = null;
 		this.meshInfo = null;
+		this.picture = null;
 		this.solution = null;
 	}
 
@@ -385,6 +391,7 @@ export class Session {
 		} else if (o.kind === 'unavailable') {
 			this.status = o.reasons.length ? 'unavailable' : 'idle';
 			this.reasons = o.reasons;
+			this.reasonsFor = what === 'compute' && this.same(spec, this.model.specHash) ? this.model.specHash : '';
 			this.solution = null;
 			if (o.reasons.length) appLog.warn(`${what}: results unavailable: ${o.reasons.join('; ')}`);
 		} else if (o.kind === 'result') {
@@ -440,7 +447,7 @@ export class Session {
 
 	private handlers(t0: number, spec: string, steps: RunSteps | null) {
 		return {
-			mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => this.setMesh(m, q, ms, src, t0, spec),
+			mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string, pic?: Picture) => { this.setMesh(m, q, ms, src, t0, spec); this.picture = pic ?? null; },
 			progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {
 				if (more?.curves) { if (steps) this.feed?.take(more.curves); return; }
 				if (more?.step) { if (steps) this.stepFeed?.take(more.step); return; }

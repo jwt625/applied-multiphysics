@@ -66,7 +66,7 @@
 	}
 </script>
 
-<span class="ptool" bind:this={frame}><Tool icon="add" name="New model" tip="empty, a copy, or from a file" no={model ? '' : 'model is loading'} on={open} pressed={false} expanded={open} onclick={() => (open = !open)} /></span>
+<span class="ptool" bind:this={frame}><Tool icon="add" name="New model" word="New" tip="empty, a copy, or from a file" no={model ? '' : 'model is loading'} on={open} pressed={false} expanded={open} onclick={() => (open = !open)} /></span>
 {#if open}
 	<div class="popbox new" bind:this={box} style={pos} role="dialog" aria-label="New model" tabindex="-1">
 		<div class="ph"><span>New model</span><InfoPop label="About new models">The model starts without sizes, materials and values. What is missing is listed in the tree and under Messages. It is kept in this browser after each change and is not sent anywhere; clearing the browser data deletes it, so download a file of what matters.</InfoPop></div>

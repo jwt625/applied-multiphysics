@@ -3,6 +3,7 @@
 	// Values of a material: one of the library, own values, or both (an own value stands in place of the one of the library).
 	// Rows: what the physics on the material reads and has no value for, then the own values. Each own value says where it
 	// comes from, as the material files do; the row on top states it for all that have none yet.
+	import { onlyOpen } from '../state/open-items';
 	import { classifyString } from '@amp/spec';
 	import type { Library } from '@amp/materials';
 	import type { Session } from './session.svelte';
@@ -99,7 +100,7 @@
 	{/if}
 	{#each rows as p (p)}
 		{@const v = parts(p)}{@const at = `${pointer}/override/${p}`}{@const o = originOf(s.model.data, id, p)}{@const set = p in values}
-		<div class="v" class:bad={!!issueAt(at)} data-pointer={at} data-prop={p}>
+		<div class="v" class:bad={!!issueAt(at)} class:open={onlyOpen(issueAt(at))} data-pointer={at} data-prop={p}>
 			<span class="k mono" data-tip={`${what(p)}${set ? `\n${resolve(values[p])}` : '\nread by the physics on this material; no value yet'}${issueAt(at) ? `\n${issueAt(at)}` : ''}`}>{p}</span>
 			<TextCommit mono value={v.num} show={Number.isFinite(Number(v.num)) && v.num !== '' ? fmtExact(Number(v.num)) : quantityLabel(v.num)} invalid={!!issueAt(at)} placeholder={form(p)} label={`Value of ${p}`} tip={`${what(p)}\na number with its unit, such as ${regs.get(p)?.unit === '1' ? '0.3' : `5 ${regs.get(p)?.unit ?? ''}`}, or a formula of parameters`} oncommit={(t) => typed(p, t)} />
 			{#if set && v.unit !== null}<TextCommit mono width="70px" value={v.unit} show={unitLabel(v.unit)} placeholder="unit" label={`Unit of ${p}`} tip="Unit" oncommit={(u) => unit(p, u)} />{/if}
@@ -127,6 +128,7 @@
 	.v > .k { flex: 0 0 60px; }
 	.o { display: grid; grid-template-columns: 60px 112px minmax(0, 1fr); gap: 3px; align-items: center; }
 	.orig { flex: 0 0 100%; display: grid; grid-template-columns: 112px minmax(0, 1fr) 20px; gap: 3px; padding-left: 63px; }
+	.open { --crit: var(--warn); }
 	.bad .k { color: var(--crit); }
 	.add { align-self: flex-start; max-width: 100%; color: var(--ink-2); }
 	select { min-width: 0; }

@@ -2,14 +2,17 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// One schema-generated settings field (widgets from schema/form.ts). Every commit calls onset(pointer, value) once;
 	// the caller turns it into one operation. Values keep their spec form ({value, unit}, "5 mm", expression, "N/A").
+	import { onlyOpen } from '../state/open-items';
 	import type { Field } from '../schema/form';
 	import { quantityLabel, unitLabel } from '../gfx/units';
 	import TextCommit from './TextCommit.svelte';
 	import NameBox from './NameBox.svelte';
 	import type { NameChoice } from './names';
+	import SelectionField from './SelectionField.svelte';
+	import type { Picking } from '../workbench/picking.svelte';
 	import { quantityFromText, setComponent, someFromText, someText, structureFromText, text as str, vectorBoxes } from './field-values';
 
-	let { f, onset, resolve, issue = '', dim = 2, choices, parts }: { f: Field; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
+	let { f, onset, resolve, issue = '', dim = 2, choices, parts, pick, tryOptions }: { /** choices of a list that cannot work, with the reason */ tryOptions?: (f: Field, options: readonly string[]) => Map<string, string>; f: Field; /** fills selections from the picture */ pick?: { with: Picking; data: unknown; label: string; start: (f: Field, on: boolean) => void }; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
 
 	const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 	const num = (s: string) => (s.trim() === '' ? undefined : Number(s));
@@ -25,9 +28,12 @@
 	const about = $derived(`${said}${f.required ? ' (required)' : ''}${issue ? `\n${issue}` : ''}`);
 	const valued = $derived(f.widget.kind === 'quantity' || f.widget.kind === 'vector');
 	const tipOf = (v: unknown) => { const is = valued ? resolve(v) : ''; return is ? `${said}${f.required ? ' (required)' : ''}\n${is}${issue ? `\n${issue}` : ''}` : about; };
+	/** looked up when the pointer or the focus gets to the list, before it opens */
+	let no = $state.raw<ReadonlyMap<string, string>>(new Map());
+	const look = () => { if (f.widget.kind === 'enum' && tryOptions) no = tryOptions(f, f.widget.options); };
 </script>
 
-<div class="row" class:bad={!!issue} data-key={f.key} data-pointer={f.pointer}>
+<div class="row" class:bad={!!issue} class:open={onlyOpen(issue)} data-key={f.key} data-pointer={f.pointer}>
 	<span class="k" data-tip={tipOf(f.value)}>{f.key}{f.required ? '' : '?'}</span>
 	<span class="v">
 		{#if choices}
@@ -48,16 +54,18 @@
 			{/each}
 			{#if v.unit !== null}<TextCommit mono width="52px" value={v.unit} show={unitLabel(v.unit) || v.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: v.parts, unit: u })} />{/if}
 		{:else if f.widget.kind === 'selection'}
-			<NameBox value={f.value} {parts} kinds={f.widget.kinds} tip={`Names with spaces between them, or pick them in the picture\n${f.widget.kinds.map((k) => KINDS[k] ?? k).join(', ')}${issue ? `\n${issue}` : ''}`} invalid={!!issue} onset={(v) => onset(f.pointer, v)} />
+			{@const tip = `${f.widget.kinds.map((k) => KINDS[k] ?? k).join(', ')}${issue ? `\n${issue}` : ''}`}
+			{#if pick}<SelectionField pointer={f.pointer} value={f.value} kinds={f.widget.kinds} {parts} picking={pick.with} data={pick.data} label={pick.label} {tip} invalid={!!issue} required={f.required} onpick={(on) => pick!.start(f, on)} onset={(ids) => pick!.with.set(ids, f.pointer)} />
+			{:else}<NameBox value={f.value} {parts} kinds={f.widget.kinds} {tip} invalid={!!issue} onset={(v) => onset(f.pointer, v)} />{/if}
 		{:else if f.widget.kind === 'idlist'}
 			<TextCommit mono value={Array.isArray(f.value) ? f.value.join(' ') : ''} tip={`${about}\nnames with spaces between them`} invalid={!!issue}
 				oncommit={(s) => { const a = s.split(/[\s,]+/).filter(Boolean); onset(f.pointer, a.length ? a : undefined); }} />
 		{:else if f.widget.kind === 'some'}
 			<TextCommit mono value={someText(f.value)} tip={`${about}\nall, off, or some of ${f.widget.options.join(', ')}`} placeholder="all or names" invalid={!!issue} oncommit={(s) => onset(f.pointer, someFromText(s))} />
 		{:else if f.widget.kind === 'enum'}
-			<select value={str(f.value)} data-tip={tipOf(f.value)} onchange={(e) => onset(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
+			<select value={str(f.value)} data-tip={[tipOf(f.value), ...[...no].map(([o, why]) => `${o}: not here, ${why}`)].join('\n')} onpointerenter={look} onfocus={look} onchange={(e) => onset(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
 				{#if !f.required}<option value="">(not set)</option>{/if}
-				{#each f.widget.options as o}<option value={o}>{o}</option>{/each}
+				{#each f.widget.options as o}<option value={o} disabled={no.has(o)} title={no.get(o)}>{o}</option>{/each}
 			</select>
 		{:else if f.widget.kind === 'boolean'}
 			<select value={f.value === undefined ? '' : String(f.value)} data-tip={tipOf(f.value)} onchange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value; onset(f.pointer, v === '' ? undefined : v === 'true'); }}>
@@ -77,6 +85,8 @@
 <style>
 	.row { display: grid; grid-template-columns: var(--lab, 112px) minmax(0, 1fr); gap: 6px; align-items: center; min-height: 24px; }
 	.k { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	/* not filled in yet is no error */
+	.open { --crit: var(--warn); }
 	.bad .k { color: var(--crit); }
 	.v { display: flex; gap: 3px; min-width: 0; align-items: center; }
 	.u { font-size: 10px; white-space: nowrap; }

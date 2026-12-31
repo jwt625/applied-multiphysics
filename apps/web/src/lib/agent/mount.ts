@@ -86,7 +86,7 @@ export async function mountPanel(s: Session, nav: (actor: string) => NavigationH
 		runner: studyRunner(s, A.summarizeSolution as never),
 		// evaluate / get_table read the displayed dataset through the post worker (lane R3, DevLog-028)
 		results: agentResultsHost(s),
-		editor: modelEditor(s.model.reg, (id) => { s.study = id; }),
+		editor: modelEditor(s.model.reg, (id) => { s.study = id; }, () => (s.mesh && !s.staleMesh && !s.picture?.sketch && !s.picture?.left.length ? s.mesh.entities : null)),
 		memoryBackend: backend,
 		storage: window.localStorage,
 		budget: { ...DEFAULT_CAPS },
