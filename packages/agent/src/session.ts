@@ -525,7 +525,7 @@ export class AgentSession {
       case 'highlight_selection': {
         const x = a as ToolInput<'highlight_selection'>;
         const feats = new Set(((this.log.data as { geometry?: { features?: Array<{ id?: unknown }> } }).geometry?.features ?? []).map((f) => f.id));
-        const unknownFeature = x.ids.filter((id) => !feats.has(parseEntityId(id)?.feature));
+        const unknownFeature = x.ids.filter((id) => !(parseEntityId(id)?.features ?? ['']).every((f) => feats.has(f)));
         const g = this.geometry();
         const unknown = g ? x.ids.filter((id) => { const p = parseEntityId(id); if (!p) return true; const r = g.resolve(g.table, ENTITY_LIST[p.kind], [id]); return r.unknown.length > 0 || r.indices.length === 0; }) : [];
         if (unknownFeature.length || unknown.length) return fail('unknown_entities', { ids: [...new Set([...unknownFeature, ...unknown])] }, 'selection');

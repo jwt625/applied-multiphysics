@@ -23,7 +23,8 @@ import { asWhole, activeData, validateSpec, resolveParams, resolveQuantity } fro
 import { sideNotes } from './common/side-gaps.ts';
 import { meshFromSpec } from '@amp/mesh/spec';
 import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, revolveProjector, periodicSelections } from '@amp/mesh';
-import { makeResolver, geometryFromSpec, isStack3D } from '@amp/geom/spec';
+import { addSolidNames } from '@amp/geom';
+import { makeResolver, geometryFromSpec, isStack3D, solidShapes } from '@amp/geom/spec';
 import { physicsRegistry } from './registrations.ts';
 import { boxMesh } from './common/mesh.ts';
 import { hexToTet10 } from './elastic/hex2tet.ts';
@@ -273,12 +274,13 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
     // the Kuhn split of the doubled grid is a nested refinement of the Kuhn split (every fine tet lies in one coarse
     // tet; checked 2026-11-06, DevLog-010 s.9), and building it directly is about 100x cheaper than refineUniform
     let nn = [n(s.x), n(s.y), n(s.z, ms.size?.hmaxZ !== undefined ? R.q(ms.size.hmaxZ) : hmax)];
-    const mk = () => boxMesh({ x: s.x, y: s.y, z: s.z, nx: nn[0]!, ny: nn[1]!, nz: nn[2]!, cell: 'tet10', id: s.id });
+    const plain = () => boxMesh({ x: s.x, y: s.y, z: s.z, nx: nn[0]!, ny: nn[1]!, nz: nn[2]!, cell: 'tet10', id: s.id });
+    const mk = () => { const b = plain(); addSolidNames(b.entities, [s]); return b; };
     const m = mk();
     notes.push('mesh: tet10 Kuhn box (packages/physics common/mesh.ts boxMesh), nested levels by doubling the grid');
     return { m, refine: () => { nn = nn.map((v) => 2 * v); return mk(); } };
   }
-  if (G.dim === 3 && G.solids.length === 1 && G.solids[0]!.type === 'cylinder') {
+  if (G.dim === 3 && !G.stack && G.solids.length === 1 && G.solids[0]!.type === 'cylinder') {
     const c = G.solids[0]!;
     const hmax = R.q(((raw.mesh ?? {}) as { size?: { hmax?: unknown } }).size?.hmax);
     const m = meshCylinder(c, { mesh2d: { hmax }, dz: hmax, cell: 'tet4', order });
@@ -310,9 +312,9 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
 function levelMesh(raw: Record<string, unknown>, spec: Spec, type: string, f: number, notes: string[], elastic: boolean, slices?: boolean): Mesh {
   const k = Math.round(-Math.log2(f));
   const nested = k >= 0 && Math.abs(2 ** -k - f) <= 1e-12 * f;
-  const feats = (spec.geometry as { features: Array<{ type: string }> }).features;
+  const feats = solidShapes((spec.geometry as { features: Array<{ type: string }> }).features);
   const ord = ((spec.physics ?? []).find((p) => p.type === type) as { settings?: { order?: number } } | undefined)?.settings?.order ?? 2;
-  const simplexOk = (spec.geometry as { dim: number }).dim === 2 || (feats.length === 1 && (feats[0]!.type === 'cylinder' || (feats[0]!.type === 'box' && ord === 2)))
+  const simplexOk = (spec.geometry as { dim: number }).dim === 2 || (feats.length === 1 && !feats[0]!.many && (feats[0]!.type === 'cylinder' || (feats[0]!.type === 'box' && ord === 2)))
     || isStack3D(spec.geometry as { dim: number; features: Array<{ type: string }> }) || feats.some((q) => q.type === 'revolve')
     || (feats.every((q) => q.type === 'box') && !!((raw.mesh ?? {}) as { refine?: unknown[] }).refine?.length);
   if (nested && simplexOk) {
@@ -810,7 +812,7 @@ function unusedMeshSettings(raw: Record<string, unknown>): string[] {
   const g = raw.geometry as { dim: number; features: Array<{ type: string }> };
   if (g.dim !== 3 || isStack3D(g) || g.features.some((f) => f.type === 'revolve')) return [];
   const mb = (raw.mesh ?? {}) as { size?: Record<string, unknown>; refine?: unknown[] };
-  const graded = g.features.every((q) => q.type === 'box') && !!mb.refine?.length;
+  const graded = solidShapes(g.features).every((q) => q.type === 'box') && !!mb.refine?.length;
   return [...(mb.refine?.length && !graded ? ['mesh.refine'] : []), ...[...(graded ? [] : ['hmin', 'grading']), 'maxLayerAspect'].filter((k) => mb.size?.[k] !== undefined).map((k) => `mesh.size.${k}`)];
 }
 

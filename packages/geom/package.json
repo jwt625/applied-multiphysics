@@ -7,7 +7,8 @@
   "description": "2D sketch + CSG with persistent entity IDs, axisymmetric flag, layered extrude and revolve entity tables",
   "exports": {
     ".": "./src/index.ts",
-    "./spec": "./src/spec.ts"
+    "./spec": "./src/spec.ts",
+    "./outline": "./src/outline.ts"
   },
   "scripts": {
     "test": "node --test --test-concurrency=1 test/*.test.ts",
