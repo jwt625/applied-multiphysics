@@ -132,6 +132,8 @@ export class RubberCells {
       const c = this.cells[i]!, v = conn[6 * c + a]!, [x, y] = CORNERS[a]!;
       this.gradients(c, x, y, g, 0); this.deform(i, u, inner, g, 0);
       const J = rubberStress(this.F, this.law.c10[c]!, this.law.c01[c]!, inner[NI * i + 2]! + inner[NI * i + 3]! * (x - 1 / 3) + inner[NI * i + 4]! * (y - 1 / 3), this.P, this.H);
+      // the balance looks at the inner points of a cell; a corner can fold while they are still sound
+      if (!(J > 0)) throw new Error('hyperelastic: a cell of the result is turned inside out at its edge. Use a finer mesh there, or less compression');
       cauchy(this.F, this.P, J, s);
       for (let k = 0; k < 4; k++) out[4 * v + k]! += s[k]!;
       count[v]!++;
