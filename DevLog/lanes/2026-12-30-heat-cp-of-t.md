@@ -14,7 +14,7 @@ Plan (2026-12-30 19:30 PST, before the code)
 Tests before the code: `packages/physics/test/heat-capacity.test.ts`, `packages/physics/test/heat-start.test.ts`.
 
 Log
-- 2026-12-30 19:49 PST: code, tests and workbench choice done; suites running (results below).
+- 2026-12-30 19:49 PST: code, tests and workbench choice done; results below.
 
 In a model file
 
@@ -65,10 +65,12 @@ Limits
 
 Existing models, before and after (all 73 studies of the published models that solve heat or moisture; fields, scalars and notes compared as bits)
 
-| studies | result |
+| | same bits |
 |---|---|
-| 72 | same bits |
-| 1, `germanium-heater-length/steady` | same bits when it runs in a fresh process. In a process that ran other models before, the bits can differ, and they do so with the code before this change as well: the same two values occur with both. It is the study with 192074 unknowns and the iterative solver; hottest point 416.1811935134749 K in both. Cause not looked into |
+| fields and scalars | 73 of 73 |
+| notes | 72 of 73 |
+
+The one note is the memory estimate of `germanium-heater-length/steady`: it contains the memory that the process already holds, so it changes between 4.4 and 5.4 GB with what ran before, also with the code before this change.
 
 Checks (2026-12-30 20:20 PST): spec 76, materials 71, physics 771, web 533 tests, none failed; `pnpm check` clean; daily regression 11 repeated: 8 the same, 3 within the allowed difference, none moved.
 

@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { prepareRun, runStudy, stiffnessInUse } from '../src/index.ts';
+import { orientationMatrix } from '../src/elastic/crystal.ts';
+import { rotateStiffness, stiffnessMatrix } from '../src/coupled/tensors.ts';
 
 type Any = any;
 const SI = { symmetry: 'cubic', unit: 'GPa', components: { C11: 165.64, C12: 63.94, C44: 79.51 } };   // Hall 1967, materials/silicon.yaml
@@ -240,6 +242,29 @@ test('piezoelectric run: takes the compliance tensor also when E and nu are give
   const iso = await run(coupled({ E: '200 GPa', nu: 0.3 }));
   assert.ok(rel(corner(iso)[0]!, 1e6 / 200e9) < 1e-9 && !iso.notes?.some((x: string) => /not used/.test(x)));
   await assert.rejects(run(coupled({ compliance: S, C: SI })), /C or compliance, not both/);
+});
+
+test('piezoelectric run: crystals of the solid turn the materials they list and leave the others to the coupling', async () => {
+  // cube of silicon pulled along x; the coupling turns by 90 deg, which a cubic tensor does not show
+  const cube = (settings: Any, solid?: Any[], over: Any = { C: SI }): Any => { const s = coupled({ C: SI }, { settings }); s.physics[0].settings = { ...s.physics[0].settings, ...(solid ? { crystals: solid } : {}) }; s.materials[0].override = { ...s.materials[0].override, ...over }; if (!('C' in over)) delete s.materials[0].override.C; return s; };
+  const { C11, C12, C44 } = SI.components, det = (C11 - C12) * (C11 + 2 * C12), s11 = (C11 + C12) / det, s12 = -C12 / det, turned = s11 - (s11 - s12 - 0.5 / C44) / 2;
+  const euler = { euler: ['0 deg', '90 deg', '90 deg'] }, si = [{ material: 's', x: [1, 1, 0], z: [0, 0, 1] }], ux = (s: Any): number => corner(s)[0]!;
+  assert.ok(rel(ux(await run(cube(euler))), s11 * 1e-9 * 1e6) < 1e-9);
+  const t = await run(cube(euler, si));
+  assert.ok(rel(ux(t), turned * 1e-9 * 1e6) < 1e-9, `${ux(t)}`);
+  assert.ok(t.notes.some((x: string) => /stiffness of the crystal.*crystal axis x along \(0\.707, -?0\.707, 0\)/.test(x)), t.notes.join('\n'));
+  // the stiffness along [110] is (C11 + C12 + 2 C44) / 2
+  const R = orientationMatrix(si[0] as Any), Ct = rotateStiffness(stiffnessMatrix('cubic', { C11, C12, C44 }), R);
+  assert.ok(rel(Ct[0]![0]!, (C11 + C12 + 2 * C44) / 2) < 1e-12 && rel(Ct[2]![2]!, C11) < 1e-12);
+  // only the listed material: the other one keeps the turn of the coupling
+  const words = (id: string): string => stiffnessInUse({ params: {}, materials: [{ id: 'A', ref: 'materials/a', select: ['dom:a'] }, { id: 'B', ref: 'materials/b', select: ['dom:b'] }], physics: [{ id: 'el', type: 'elastic', select: ['dom:a', 'dom:b'], settings: { model: '3d', crystals: [{ material: 'A', x: [1, 1, 0], z: [0, 0, 1] }] } }, { id: 'es', type: 'electrostatics', select: ['dom:a'] }],
+    couplings: [{ id: 'pz', type: 'piezoelectric', from: 'el', to: 'es', settings: { euler: ['90 deg', '0 deg', '0 deg'] } }], studies: [{ id: 'e', type: 'eigen', physics: ['el', 'es'] }] } as Any, id, true).join();
+  assert.match(words('A'), /crystal axis x along \(0\.707, -?0\.707, 0\)/);
+  assert.equal(words('B'), 'C of the crystal; crystal axis x along y, crystal axis y along -x, crystal axis z along z of the model');
+  await assert.rejects(run(cube({ crystals: [{ material: 's', cut: 'y', propagation: 'z' }] }, si)), /stand both at 'el' and at the coupling 'pz'/);
+  await assert.rejects(run(cube(euler, [...si, ...si])), /lists the material 's' twice/);
+  await assert.rejects(run(cube(euler, [{ material: 'q', x: [1, 1, 0], z: [0, 0, 1] }])), /names the material 'q'/);
+  await assert.rejects(run(cube(euler, si, { E: '160 GPa', nu: 0.2 })), /no stiffness tensor C/);
 });
 
 test('acoustic-structure and optomechanical runs stop at a compliance tensor, which they do not read', async () => {

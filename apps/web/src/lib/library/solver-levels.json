@@ -1948,7 +1948,7 @@
 	},
 	"ln-silicon-bender": {
 		"date": "2026-12-28",
-		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table",
+		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table. The silicon of the other calculation has the same stiffness in all directions; that of the model is a crystal in the usual orientation of a chip, which gives other values",
 		"metrics": [
 			{
 				"name": "Motion of the free end at low frequency",
@@ -2205,7 +2205,7 @@
 	},
 	"ln-transducer-cell-on-silicon": {
 		"date": "2026-12-28",
-		"setup": "Compared with the constants of the materials of the other calculation, with fingers that are not connected and ends without charge, as there; the model connects the fingers",
+		"setup": "Compared with the constants of the materials of the other calculation, with fingers that are not connected and ends without charge, as there; the model connects the fingers. The silicon of the other calculation has the same stiffness in all directions; that of the model is a crystal in the usual orientation of a chip, which gives other values",
 		"metrics": [
 			{
 				"name": "Wave that the fingers drive",
@@ -2224,7 +2224,7 @@
 	},
 	"transducer-into-silicon-plate": {
 		"date": "2026-12-28",
-		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table",
+		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table. The silicon of the other calculation has the same stiffness in all directions; that of the model is a crystal in the usual orientation of a chip, which gives other values",
 		"metrics": [
 			{
 				"name": "Conductance",
@@ -2337,7 +2337,7 @@
 	},
 	"ln-film-on-silicon-100ghz": {
 		"date": "2026-12-28",
-		"setup": "Compared with the constants of the materials of the other calculation, its absorbing ends and no loss in the films; the model takes the materials from the materials table and has a loss",
+		"setup": "Compared with the constants of the materials of the other calculation, its absorbing ends and no loss in the films; the model takes the materials from the materials table and has a loss. The silicon of the other calculation has the same stiffness in all directions; that of the model is a crystal in the usual orientation of a chip, which gives other values",
 		"metrics": [
 			{
 				"name": "First peak",
@@ -2599,7 +2599,7 @@
 	},
 	"silicon-strip-on-metal-comb": {
 		"date": "2026-12-28",
-		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table. Along the hanging part of the strip the model has few cells, which makes its waves too fast",
+		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table. Along the hanging part of the strip the model has few cells, which makes its waves too fast. The silicon of the other calculation has the same stiffness in all directions; that of the model is a crystal in the usual orientation of a chip, which gives other values",
 		"metrics": [
 			{
 				"name": "Two waves of the hanging strip",
@@ -2651,7 +2651,7 @@
 	},
 	"ln-to-silicon-sound-guide": {
 		"date": "2026-12-28",
-		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table",
+		"setup": "Compared with the constants of the materials of the other calculation; the model takes them from the materials table. The silicon of the other calculation has the same stiffness in all directions; that of the model is a crystal in the usual orientation of a chip, which gives other values",
 		"metrics": [
 			{
 				"name": "Propagation constants of the four waves in the silicon strip",
@@ -2811,8 +2811,8 @@
 		]
 	},
 	"folding-table-load": {
-		"date": "2026-12-29",
-		"setup": "Compared with the material values of the other calculation and with the braces where it has them, a little lower than in the model. This place explains a part of the difference; the cause of the rest is not known",
+		"date": "2026-12-30",
+		"setup": "Compared with the material values of the other calculation. Most of the difference comes from the joints: the model has solid bars that are joined firmly, while the thin tubes of the other calculation give way where a low bar meets the wall of a leg. An own calculation with such tubes shows the same",
 		"metrics": [
 			{
 				"name": "Sag in the middle of the top",

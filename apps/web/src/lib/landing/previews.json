@@ -1085,18 +1085,18 @@
    "plot": "T_map"
   },
   "folding-table-load": {
-   "hash": "ac9a62cc1148d38d319fe0dd932ecabd9d809250f561f7bc64291281b29bc931",
+   "hash": "45cf11f2e10f6fc052a085b05551c75adbc7a0f3477d9da40c133ab69cb5d110",
    "materials": "",
-   "engine": "528c13fa2a37",
-   "date": "2026-12-29",
+   "engine": "4b7ec02dd041",
+   "date": "2026-12-30",
    "files": {
     "geom": "folding-table-load-geom.webp",
     "mesh": "folding-table-load-mesh.webp",
     "result": "folding-table-load-result.webp"
    },
    "status": "solved",
-   "cells": 22356,
-   "solveMs": 3100,
+   "cells": 23241,
+   "solveMs": 4068,
    "plot": "sag"
   },
   "gaas-microdisk-om": {
@@ -1676,10 +1676,10 @@
    "plot": "film_moves"
   },
   "ln-film-on-silicon-100ghz": {
-   "hash": "6ddf099c92e41b466c7fcc8b91b72fe154492e8a134bd36e07a41bb3a71d5400",
+   "hash": "c94454e895486977ef3c1225784cfec8f87c96fdc8ef244d18c50b9e2c137b79",
    "materials": "4afe390850410b0d52d08e9d235e6906a58a284ebf25845d26427d492fbd19e2",
-   "engine": "51be436d22f7",
-   "date": "2026-12-29",
+   "engine": "0774174d05b9",
+   "date": "2026-12-30",
    "files": {
     "geom": "ln-film-on-silicon-100ghz-geom.webp",
     "mesh": "ln-film-on-silicon-100ghz-mesh.webp",
@@ -1687,7 +1687,7 @@
    },
    "status": "solved",
    "cells": 30704,
-   "solveMs": 39034,
+   "solveMs": 45329,
    "plot": "motion"
   },
   "ln-folded-bender": {
@@ -1826,10 +1826,10 @@
    "plot": "shape_7"
   },
   "ln-silicon-bender": {
-   "hash": "f6765f012ce9af6dfd3b83f83914d81169a5a2f6e52dfec8aeef323da05ae7fa",
+   "hash": "3a60c708b375b429860dcb64d30c463ed5a2d76e6cc5b91495d2a8ceb67b8302",
    "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
-   "engine": "3208f34e04cf",
-   "date": "2026-12-29",
+   "engine": "0774174d05b9",
+   "date": "2026-12-30",
    "files": {
     "geom": "ln-silicon-bender-geom.webp",
     "mesh": "ln-silicon-bender-mesh.webp",
@@ -1837,7 +1837,7 @@
    },
    "status": "solved",
    "cells": 12705,
-   "solveMs": 5293,
+   "solveMs": 5586,
    "plot": "bend"
   },
   "ln-strip-backward-phase-matching": {
@@ -1886,10 +1886,10 @@
    "plot": "tilt_height"
   },
   "ln-to-silicon-sound-guide": {
-   "hash": "599b3d20c99f5da756615fd18f6dc5436f0640c59a7ec580eaa1cdb084345bef",
+   "hash": "20b400e9fed7d12141f2203d5af30bc12232426b9ac12b7b5351573e222265f3",
    "materials": "4afe390850410b0d52d08e9d235e6906a58a284ebf25845d26427d492fbd19e2",
-   "engine": "3f8d361a7651",
-   "date": "2026-12-28",
+   "engine": "0774174d05b9",
+   "date": "2026-12-30",
    "files": {
     "geom": "ln-to-silicon-sound-guide-geom.webp",
     "mesh": "ln-to-silicon-sound-guide-mesh.webp",
@@ -1897,14 +1897,14 @@
    },
    "status": "solved",
    "cells": 2244,
-   "solveMs": 3465,
+   "solveMs": 2986,
    "plot": "side"
   },
   "ln-transducer-cell-on-silicon": {
-   "hash": "c4bf88ea15517b0fab9546dfb44e08a22e15b54274ad8941ad5544748f6c43ca",
+   "hash": "257a196fd1c579ff8439122df2ac80e717c1dfe65948bdd570d285b8a249e2d3",
    "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
-   "engine": "51be436d22f7",
-   "date": "2026-12-29",
+   "engine": "0774174d05b9",
+   "date": "2026-12-30",
    "files": {
     "geom": "ln-transducer-cell-on-silicon-geom.webp",
     "mesh": "ln-transducer-cell-on-silicon-mesh.webp",
@@ -1912,7 +1912,7 @@
    },
    "status": "solved",
    "cells": 3939,
-   "solveMs": 3433,
+   "solveMs": 5444,
    "plot": "wave"
   },
   "loop-beside-line": {
@@ -3479,10 +3479,10 @@
    "plot": "field_fwd"
   },
   "silicon-strip-on-metal-comb": {
-   "hash": "106f96a20d3e8bb0451144ddf24f11cdb16c12b225049d062afa2427bac9d5f3",
+   "hash": "6d3367abfafe1c9bd1fbe57b095760fe2ea897f5c568f6596cce64586bcdbf5b",
    "materials": "3de5bb4cbc789321c4c60e5b4a010257e49af35bdc303c0c532bcb4d39eabc0a",
-   "engine": "51be436d22f7",
-   "date": "2026-12-29",
+   "engine": "0774174d05b9",
+   "date": "2026-12-30",
    "files": {
     "geom": "silicon-strip-on-metal-comb-geom.webp",
     "mesh": "silicon-strip-on-metal-comb-mesh.webp",
@@ -3490,7 +3490,7 @@
    },
    "status": "solved",
    "cells": 6204,
-   "solveMs": 7339,
+   "solveMs": 11199,
    "plot": "w0"
   },
   "silicon-strip-titania-coating": {
@@ -4101,10 +4101,10 @@
    "plot": "T_map"
   },
   "transducer-into-silicon-plate": {
-   "hash": "a703612965c59050133151fe8cc9803558a38663d3ba7df2b96ba89586cc3c81",
+   "hash": "1d55a7ed7be07a3f5f89cf19cdd0ba766971fdebdfcc664c2a793c30e63709e7",
    "materials": "c5ced07f2c4c6a1386df04e95c27f4cf6f70dbd25541cf2c6d2f2c14aed3e093",
-   "engine": "70acd98fbb46",
-   "date": "2026-12-28",
+   "engine": "0774174d05b9",
+   "date": "2026-12-30",
    "files": {
     "geom": "transducer-into-silicon-plate-geom.webp",
     "mesh": "transducer-into-silicon-plate-mesh.webp",
@@ -4112,7 +4112,7 @@
    },
    "status": "solved",
    "cells": 7833,
-   "solveMs": 19903,
+   "solveMs": 20653,
    "plot": "fingers"
   },
   "tsv-stress-3d": {

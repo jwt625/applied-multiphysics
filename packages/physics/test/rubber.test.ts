@@ -143,3 +143,11 @@ test('pressed block pushed sideways: sticks below the limit of friction, slides 
   close(f[3]![0], mu * Math.abs(f[3]![1]), 1e-6, 'friction force when sliding');
   close(s[3]!.reactions[0]!, f[3]![0], 1e-6, 'balance along x');
 });
+
+test('a cell that is folded at a corner alone gives no stress', () => {
+  const p = unit(1, 100 * G, {}), s = new RubberSolver(p), u = new Float64Array(p.mesh.nodes.length), inner = new Float64Array(5 * p.cells.length), X = p.mesh.nodes;
+  // x -> x - 0.51 x^2: det F = 1 - 1.02 x is below 0 at x = 1 and above 0 at all inner points
+  for (let v = 0; v < X.length / 2; v++) u[2 * v] = -0.51 * X[2 * v]! ** 2;
+  assert.ok(s.cells.assemble(u, inner, new Float64Array(X.length), null), 'inner points are sound');
+  assert.throws(() => s.cells.nodalStress(u, inner), /turned inside out/);
+});
