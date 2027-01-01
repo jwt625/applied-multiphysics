@@ -3,11 +3,25 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.3.3 - 2026-12-31
 
+Shapes are drawn with the mouse in 2D models and sketches, repeated with a count and a step, or imported from points, SVG and DXF. Points and layers are typed in tables, and selected shapes have handles to drag.
+
+- New: the points of an outline, the layers of an extrusion and the points of a band path are tables instead of code. Cells take numbers with units or formulas; Tab and Enter work as in a spreadsheet, and rows copied from a spreadsheet are pasted in one step. The row under the pointer lights up in the picture, and the other way round. Conditions stay on their edges when rows are added, moved or deleted.
+- New: outlines, rectangles and circles are drawn in the Geometry view of 2D models and of the sketches of 3D models. Clicks snap to points, edges, axes and a grid; length and angle can be typed at the pointer, also as formulas. Esc leaves without a trace, one Undo takes back one shape. The tools also stand first in the menu of Geometry, and whatever can be made in a model is now in the right-click menu of its row in the tree.
+- New: a selected shape has handles. They change a plain value or the parameter behind it; where a formula stands, they are grey and say why. One drag is one Undo, also with a pause in it, and Esc breaks it off.
+- New: a shape can be repeated. The shape "array" in the model file takes a shape, a number of copies and a step, each a number or a formula, so a grating with 60 periods in place of 30 is one changed value. It works for 2D shapes, sketches of layers, boxes, cylinders and rows of rows. Materials and conditions can name all copies at once or one of them; when the number shrinks, the check names each selection that points to a copy that is gone.
+- New: "Repeat" beside a selected shape makes a row of copies, with fields for count and step and a handle on the step. A selection takes one copy or all of them.
+- New: "Import outline" in the geometry takes points, SVG paths, or DXF polylines, circles and closed chains of lines and arcs, pasted or from a file. It asks for the unit, shows the outline before it is taken and lists what was left out. One import takes up to 500 outlines.
+- New: a sketch of a 3D model that no layer uses is named in the messages; a click leads to the layers.
 - New: 2D electromagnetic waves have the setting "permittivity: low-frequency", as 3D has. A band structure then takes the permittivity of a library material instead of asking for a typed one. Results of existing models are unchanged.
-- Fixed: shapes that are not finished no longer empty the picture when many others follow, or when there are two of them. Only they, and shapes made from them, are left out and named.
+- The agent can change the rows of a table and add a shape with its dimensions in one operation.
+- In windows narrower than about 1500 px the buttons for copies and the full body are folded into one button, to make room for drawing.
+- A 2D band structure from the start page uses the low-frequency permittivity of the library, so silicon needs no typed value.
 - Moving the pointer over the names of a long selection no longer holds up the page: 604 faces took up to 0.19 s for each name, now less than 0.05 s.
+- Fixed: in models with many cut faces, such as the transducer whose fingers grow wider, the field of a selection said that valid faces name no part of the geometry, and its names could not be read.
+- Fixed: the message about a count that is no whole number showed a stray 1 after the number.
+- Fixed: shapes that are not finished no longer empty the picture when many others follow, or when there are two of them. Only they, and shapes made from them, are left out and named.
 
 ## 0.3.2 - 2026-12-31
 

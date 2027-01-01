@@ -78,6 +78,7 @@ test('edit_tree: one agent op with the reason; refusals carry the reason and the
   assert.equal((blockJson(txt(none)) as { note: string }).note, '1 selected');
   assert.deepEqual((calls.at(-1) as unknown as { set: string[] }).set, []);
   assert.equal(headJson(txt(await s.execute('edit_tree', { op: 'select', pointer: '/materials/@st37', reason: 'x' })))?.error, 'missing_argument');
+  assert.equal(headJson(txt(await s.execute('edit_tree', { op: 'rows', pointer: '/materials', reason: 'x' })))?.error, 'missing_argument');
   const del = await s.execute('edit_tree', { op: 'delete', pointer: '/materials/@st37', reason: 'x' });
   assert.match(txt(del), /refused: steel is referenced/);
   assert.equal(headJson(txt(await s.execute('edit_tree', { op: 'add', parent: '/materials', reason: 'x' })))?.error, 'missing_argument');

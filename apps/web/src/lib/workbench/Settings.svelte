@@ -8,7 +8,8 @@
 	// their id field is a rename (references updated, state/edit-ops.ts); Geometry, Materials, Physics and physics
 	// nodes list their add entries; study nodes and the Studies folder show the parametric sweep editor.
 	import { isUnfinished, onlyOpen } from '../state/open-items';
-	import { resolveQuantity, units } from '@amp/spec';
+	import { stepLength } from '@amp/geom/spec';
+	import { classifyString, resolveQuantity, units } from '@amp/spec';
 	import type { Snippet } from 'svelte';
 	import { studiesOf, type Session } from './session.svelte';
 	import { SchemaWalker, type Field } from '../schema/form';
@@ -33,22 +34,30 @@
 	import { fmtMs } from '../gfx/ticks';
 	import { followDataset } from '../results/follow-dataset';
 	import { chainText, datasetShape } from '../results/chains';
-	import { refOptions, type MenuEntry } from '../results/plot-ops';
+	import { refOptions } from '../results/plot-ops';
+	import type { NodeEntry } from '../state/tool-entries';
 	import { nodeActions, renamable, siblingsOf, type TreeAction } from '../state/node-actions';
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
-	import { ADD_PARENTS, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
+	import { ADD_PARENTS, type TreeOp } from '../state/edit-ops';
+	import { namesIn } from '../state/pick';
 	import SweepEditor from './SweepEditor.svelte';
 	import { tick, untrack } from 'svelte';
 	import { fieldsOf, findField, formItems, groupsOf, groupTip, issuesIn, isSet, pathTo, startsOpen, summary, valueText, type Group, type Item } from '../schema/groups';
 	import type { SettingFolds } from './setting-folds.svelte';
 	import FoldGroup from './FoldGroup.svelte';
 	import type { Picking } from './picking.svelte';
+	import type { RowLight } from './row-light.svelte';
+	import type { RowsEdit } from '../ui/table';
 	import { loadPhysics } from '../engine/physics';
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onshow, oncompute, shown = '', picking = null, onpick, tryOptions }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, onshow, oncompute, shown = '', picking = null, onpick, tryOptions }: {
+		/** one operation on the rows of a list */
+		onrows?: (pointer: string, edit: RowsEdit, what: string) => void;
+		/** the row that is lit in the picture */
+		light?: RowLight;
 		/** fills selection fields from the picture */
 		picking?: Picking | null; onpick?: (f: Field, on: boolean) => void;
 		/** choices of a list that cannot work, with the reason */
@@ -56,7 +65,7 @@
 		/** any operation of the model tree */
 		onop?: (op: TreeOp, what: string) => Promise<boolean>;
 		s: Session; node: TreeNode | null; walker: SchemaWalker; folds: SettingFolds;
-		menu?: (n: TreeNode) => Array<MenuEntry | ModelMenuEntry>; onadd?: (e: MenuEntry | ModelMenuEntry) => void; onaction?: (n: TreeNode, a: TreeAction) => void;
+		menu?: (n: TreeNode) => NodeEntry[]; onadd?: (e: NodeEntry) => void; onaction?: (n: TreeNode, a: TreeAction) => void;
 		/** rename a model node (its id field) */
 		onrename?: (n: TreeNode, id: string) => void;
 		/** show a plot group in the graphics pane; `shown` = its pointer when shown */
@@ -88,6 +97,8 @@
 	const turned = $derived(node?.section === 'evaluations' && /\bRevolution\b/.test(node.tip ?? ''));
 	/** coordinates of a point: those of the dataset a dataset reads (3 on a revolved body), else those of the model */
 	const space = $derived(node?.section === 'datasets' && node.kind === 'result' ? datasetShape(data, (getAt(data, node.pointer) as { data?: string } | undefined)?.data).embed : Number((data?.geometry as { dim?: number } | undefined)?.dim ?? 2));
+	/** the step of an array has as many components as what it repeats */
+	const stepOf = (f: Field) => { const i = /^\/geometry\/features\/(\d+)\/settings\/step$/.exec(f.pointer)?.[1], F = ((data?.geometry as { features?: unknown[] } | undefined)?.features ?? []) as never[]; return i === undefined ? null : stepLength(F, F[Number(i)]!); };
 	const scope = $derived(scopeOf(m.parsed?.params ?? new Map()));
 
 	function resolve(v: unknown): string {
@@ -102,8 +113,10 @@
 		}
 	}
 	/** names of the drawn bodies, sides, edges and points, for the selections */
-	const parts = $derived(s.mesh ? Object.values(s.mesh.entities).flatMap((l) => (l ?? []).flatMap((e: { id: string; parent?: string[] }) => [e.id, ...(e.parent ?? [])])) : []);
+	const parts = $derived(s.mesh ? namesIn(s.mesh.entities) : []);
 	const pick = $derived(picking && onpick && node ? { with: picking, data, label: node.label, start: onpick } : undefined);
+	const names = $derived(new Map(Object.entries((data?.params as Record<string, unknown> | undefined) ?? {}).map(([k, v]) => { const u = (v as { unit?: unknown } | null)?.unit, c = typeof v === 'string' ? classifyString(v) : null; return [k, typeof u === 'string' ? u : c?.kind === 'literal' ? c.unit : ''] as const; })));
+	const heads = $derived((data?.geometry as { axisym?: boolean } | undefined)?.axisym ? ['r', 'z'] : ['x', 'y', 'z']);
 	const issueAt = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).map((i) => i.message).join('\n');
 
 	/** what goes when a field is cleared: with the last value of an optional group the group itself */
@@ -161,9 +174,9 @@
 			const at = go.pointer ?? (go.key ? findField(items, go.key) : null);
 			if (!at && go.mark) {
 				// no field of its own: the list of what can be added, else the head of the node
-				if (go.key === '+') folds.lead(['add']);
+				if (go.key === '+' || go.key === 'sweep') folds.lead([go.key === '+' ? 'add' : 'sweep']);
 				void tick().then(() => {
-					const row = (go.key === '+' ? root?.querySelector<HTMLElement>('.adds') : null) ?? root?.querySelector<HTMLElement>('.hdr'), to = row?.querySelector<HTMLElement>('button:not(:disabled)') ?? row;
+					const row = (go.key === '+' ? root?.querySelector<HTMLElement>('.adds') : go.key === 'sweep' ? root?.querySelector<HTMLElement>('.sweepbox') : null) ?? root?.querySelector<HTMLElement>('.hdr'), to = row?.querySelector<HTMLElement>(go.key === 'sweep' ? '.ax select' : 'button:not(:disabled)') ?? row;
 					if (!row) return;
 					row.scrollIntoView({ block: 'nearest' }); to?.focus({ preventScroll: true }); mark(row);
 				});
@@ -314,8 +327,11 @@
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
 						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
 					{:else}
-						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} choices={nameChoices(data, m.reg, f.pointer)} {parts} {pick} {tryOptions} />
+						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={stepOf(f) ?? space} choices={nameChoices(data, m.reg, f.pointer)} {parts} {pick} {tryOptions} table={onrows ? { onrows, issueAt, names, light, heads, detail: rowDetail } : undefined} />
 					{/if}
+			{/snippet}
+			{#snippet rowDetail(at: string, value: unknown)}
+				{#each walker.fields(data, at, value, new Set(['id', 'thickness', 'sketch', 'nz'])) as x (x.key)}<FieldEditor f={x} onset={set} {resolve} issue={issueAt(x.pointer)} dim={space} />{/each}
 			{/snippet}
 			{#if (['meshsize', 'refine'].includes(node.kind) || modelNode) && onaction}
 				<div class="acts">
@@ -336,11 +352,11 @@
 					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}
 				{/if}
 				{@render tree(items.slice(lead.length), 1)}
-				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : node.section === 'datasets' ? `on ${node.label}` : 'an item'}`, true, '', '', adds)}{/if}
+				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'results', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : node.section === 'datasets' ? `on ${node.label}` : 'an item'}`, true, '', '', adds)}{/if}
 				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
 			</div>
 			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}{#if 'head' in e && e.head}<span class="ah dim">{e.head}</span>{/if}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
-			{#snippet sweep()}{#if sweepAt}<SweepEditor {s} id={sweepAt.id} inner={sweepAt.inner} />{/if}{/snippet}
+			{#snippet sweep()}{#if sweepAt}<div class="sweepbox"><SweepEditor {s} id={sweepAt.id} inner={sweepAt.inner} /></div>{/if}{/snippet}
 			{#snippet valueRow(r: { prop: string; text: string; unit: string; na: boolean; tip: string; over?: boolean })}
 				<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{r.unit}</span>{#if r.over}<span class="tag">override</span>{/if}</div>
 			{/snippet}

@@ -5,7 +5,7 @@
 // the geometry kernel in every case, so what is picked on such a picture stays valid.
 import { activeData, resolveParams } from '@amp/spec';
 import type { Mesh } from '@amp/geom';
-import { featureFromSpec, geometryFromSpec, makeResolver, type FeatureNodeLike } from '@amp/geom/spec';
+import { featureFromSpec, geometryFromSpec, makeResolver, solidShapes, solidType, type FeatureNodeLike } from '@amp/geom/spec';
 import { meshFromSpec } from '@amp/mesh/spec';
 
 export interface PictureLeft { id: string; why: string }
@@ -68,15 +68,19 @@ function drawable(geo: Geo, spec: O): { geo: Geo; G: Built; sketch: boolean; lef
 	const drop = (ids: Set<string>, why: (id: string) => string) => { for (const f of F) if (ids.has(f.id)) left.push({ id: f.id, why: why(f.id) }); F = F.filter((f) => !ids.has(f.id)); };
 	const dropWith = (id: string, why: string) => drop(withUsers(F, id), (x) => (x === id ? why : `uses ${id}, which cannot be built`));
 	const fault = (g: Geo): string | null => { try { solidly(g, spec); return null; } catch (e) { return text(e); } };
+	/** a body, also a row of boxes or cylinders */
+	const solid = (f: FeatureNodeLike) => SOLIDS.has(f.type) || solidType(geo.features, f) !== null;
 	/** what is wrong with a shape by itself, whatever stands beside it */
 	const own = (f: FeatureNodeLike): string | null => {
 		if (f.type === 'extrude' || f.type === 'revolve') return null;
 		if (geo.dim === 3 && SOLIDS.has(f.type)) return fault({ dim: 3, features: [f] });
+		// with what it repeats; when that is at fault itself, it is named first
+		if (f.type === 'array') return fault({ dim: solid(f) ? 3 : 2, features: F.filter((x) => x === f || withUsers(F, x.id).has(f.id)) });
 		try { featureFromSpec(f, R); } catch (e) { return text(e); }
 		return F.some((x) => x !== f && withUsers([f], x.id).size > 1) ? null : fault({ dim: 2, features: [f] });
 	};
 	for (;;) {
-		const flat = F.filter((f) => !SOLIDS.has(f.type)), sketch = geo.dim === 3 && flat.length > 0 && flat.length === F.length;
+		const flat = F.filter((f) => !solid(f)), sketch = geo.dim === 3 && flat.length > 0 && flat.length === F.length;
 		if (geo.dim === 3 && flat.length && !sketch && !F.some((f) => f.type === 'extrude' || f.type === 'revolve')) drop(new Set(flat.map((f) => f.id)), () => 'a sketch that no extrude or revolve shape uses yet');
 		const now: Geo = sketch ? { dim: 2, features: F } : { ...geo, features: F };
 		let why = '';
@@ -108,7 +112,7 @@ export function pictureMesh(data: O): { mesh: Mesh; picture: Picture } {
 	let auto = '';
 	if (size.hmax === undefined) auto = 'no mesh size yet';
 	else {
-		if (geo.dim === 3 && geo.features.every((f) => f.type === 'box')) {
+		if (geo.dim === 3 && solidShapes(geo.features).every((f) => f.type === 'box')) {
 			const h = makeResolver(resolveParams((spec.params ?? {}) as never).scope).q(size.hmax), n = E.reduce((a, l) => a * Math.ceil(l / h), 1);
 			if (!(n < MOST)) auto = `the mesh size of the model gives about ${n.toExponential(0)} elements`;
 		}

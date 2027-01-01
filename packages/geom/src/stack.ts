@@ -119,6 +119,9 @@ export function id3(kind: 'dom' | 'bnd' | 'pnt' | 'edg', id2: string, suffix: st
   return `${kind}:${s.slice(0, s.length - m[1]!.length)}${suffix}${m[1]}`;
 }
 
+/** For a copy of an array: the names that stand for it with others (`dom:a`, `dom:l.2`); none for any other body. */
+const otherCopies = (d: EntityRef): string[] => (/^dom:[^.#&]+\.\d/.test(d.id) ? (d.ancestors ?? []).filter((x) => x.startsWith('dom:')) : []);
+
 export function buildStack(inp: StackInput, opts: BuildStackOptions = {}): Stack {
   if (!ID_RE.test(inp.id)) fail(`extrude id '${inp.id}' invalid`);
   if (!inp.layers.length) fail(`${inp.id}: extrude needs at least one layer`);
@@ -187,7 +190,7 @@ export function buildStack(inp: StackInput, opts: BuildStackOptions = {}): Stack
     L.sketch?.entities.domains.forEach((d, i) => {
       domIdx[k]![i] = domains.length;
       domInfo.push({ layer: k, d2: i });
-      domains.push({ id: id3('dom', d.id, `.${L.id}`), label: `${strip(d.id)} in layer ${L.id}`, parent: [d.id, `dom:${S}.${L.id}`], ancestors: [d.id, `dom:${S}.${L.id}`, `dom:${S}`, ...(d.ancestors ?? [])] });
+      domains.push({ id: id3('dom', d.id, `.${L.id}`), label: `${strip(d.id)} in layer ${L.id}`, parent: [d.id, `dom:${S}.${L.id}`], ancestors: [d.id, `dom:${S}.${L.id}`, `dom:${S}`, ...(d.ancestors ?? []), ...otherCopies(d).map((x) => id3('dom', x, `.${L.id}`))] });
     });
   });
   const nF = overlay.entities.domains.length, nB = overlay.entities.boundaries.length;
@@ -243,6 +246,10 @@ export function buildStack(inp: StackInput, opts: BuildStackOptions = {}): Stack
       bndInfo.push({ kind: 'cap', plane: j, below: b, above: a });
       const ref: EntityRef = { id, label };
       if (parent.length) { ref.parent = parent; ref.ancestors = parent.slice(); }
+      for (const [X, side] of [[b, 'top'], [a, 'bottom']] as const) if (X >= 0) {
+        const more = otherCopies(lay(X).sketch!.entities.domains[domInfo[X]!.d2]!).map((x) => id3('bnd', x, `.${lay(X).id}.${side}`));
+        if (more.length) ref.ancestors = [...new Set([...(ref.ancestors ?? []), ...more])];
+      }
       boundaries.push(ref);
     }
     if (j === nL) break;
@@ -407,9 +414,28 @@ function stackPoints(layers: StackLayer[], overlay: Geometry2D, tol: number, poi
 
 // ----------------------------------------------------------------------------------------- mixed 3D primitives
 
+/** `also`: a copy of an array, the names that stand for it too (addSolidNames) */
 export type PrimitiveSolid =
-  | { type: 'box'; id: string; x: [number, number]; y: [number, number]; z: [number, number] }
-  | { type: 'cylinder'; id: string; radius: number; height: number; base: [number, number, number]; axis: 'x' | 'y' | 'z' };
+  | { type: 'box'; id: string; also?: string[]; x: [number, number]; y: [number, number]; z: [number, number] }
+  | { type: 'cylinder'; id: string; also?: string[]; radius: number; height: number; base: [number, number, number]; axis: 'x' | 'y' | 'z' };
+
+/**
+ * Names of solids that are copies of an array (DevLog-097): `also` holds, per solid id, the names that stand for it too
+ * (`arr.3`: `arr` and the input). They are added to the ancestors of every entity named after the solid, its faces
+ * included. Tables without such solids stay as they are.
+ */
+export function addSolidNames(t: EntityTable, solids: ReadonlyArray<{ id: string; also?: string[] }>): void {
+  const also = new Map(solids.flatMap((s) => (s.also?.length ? [[s.id, s.also] as const] : [])));
+  if (!also.size) return;
+  for (const [kind, list] of [['dom:', t.domains], ['bnd:', t.boundaries]] as const) for (const e of list) {
+    const old = [e.id, ...(e.parent ?? []), ...(e.ancestors ?? [])], more: string[] = [];
+    for (const x of old) {
+      const m = /^([A-Za-z_][A-Za-z0-9_-]*(?:\.\d+)+)(.*)$/.exec(x.slice(kind.length));
+      for (const a of (m && also.get(m[1]!)) ?? []) more.push(`${kind}${a}${m![2]}`);
+    }
+    if (more.length) e.ancestors = [...new Set([...(e.parent ?? []), ...(e.ancestors ?? []), ...more])].filter((x) => x !== e.id);
+  }
+}
 
 const BOX_SIDE: Record<string, string> = { bottom: 'ymin', right: 'xmax', top: 'ymax', left: 'xmin' };
 /** stack id of mixed boxes / z cylinders (reserved: no solid may use it) */
@@ -470,7 +496,7 @@ export function stackFromSolids(solids: PrimitiveSolid[], id = MIXED_STACK_ID): 
       const face = (x: string): { s: string; nm: string; split: string } | null => {
         const B = strip(x);
         const split = /((?:#\d+)*)$/.exec(B)![1]!;
-        const [s, sub] = [B.slice(0, B.indexOf('.')), B.slice(B.indexOf('.') + 1, B.length - split.length)];
+        const [s, sub] = [B.slice(0, B.lastIndexOf('.')), B.slice(B.lastIndexOf('.') + 1, B.length - split.length)];
         const k = solidOf.get(s);
         const nm = k === undefined ? undefined : solids[k]!.type === 'box' ? BOX_SIDE[sub] : sub === 'edge' ? 'side' : undefined;
         return nm ? { s, nm: `${s}.${nm}`, split } : null;
@@ -505,5 +531,6 @@ export function stackFromSolids(solids: PrimitiveSolid[], id = MIXED_STACK_ID): 
       if (Math.abs(ranges[k]![0] - z) <= tol) add(`bnd:${solids[k]!.id}.${solids[k]!.type === 'box' ? 'zmin' : 'bottom'}`);
     }
   });
+  addSolidNames(st.entities, solids);
   return st;
 }

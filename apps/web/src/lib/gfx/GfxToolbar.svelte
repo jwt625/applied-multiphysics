@@ -12,6 +12,7 @@
 	import type { ArrayPhase } from './cells';
 	import type { ViewState } from './view-state.svelte';
 	import type { Level } from '../post/entities';
+	import type { Drawing, DrawTool } from '../workbench/drawing.svelte';
 	import { COLORMAPS, CYCLIC, type ColormapName } from './colormaps';
 	import { CAMERA_PRESETS, PRESET_TIP, setCameraPreset, type CameraPreset } from './camera';
 	import type { AxesMode } from './view-link';
@@ -26,6 +27,7 @@
 
 	type Mode = 'geometry' | 'mesh' | 'results';
 	let {
+		drawing = null, drawNo = '', ondraw,
 		s, v, m2, rev, compact, low, is3d, other, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam,
 		words = {}, cb, g2, grp, plots, plotText, onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, stepWord, stepsHere, stepShown, stepsNamed, stepLabel, onstep, onsetting,
 		scaleUser, ruleShown, ownRange, compShown, canAnimate, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo, rawHelp,
@@ -35,6 +37,7 @@
 		contoursUser = $bindable(), rawField = $bindable(), bandOn = $bindable(), fieldLines = $bindable(), level = $bindable(), inset = $bindable(),
 		cutaway = $bindable(), clipOn = $bindable(), clipAxis = $bindable(), clipFrac = $bindable(), sliceOn = $bindable(), sliceAxis = $bindable(), sliceFrac = $bindable(), isoOn = $bindable(), isoN = $bindable(), deformOn = $bindable(), deformUser = $bindable()
 	}: {
+		/** drawing of shapes; why it is not possible now; a tool was pressed */ drawing?: Drawing | null; drawNo?: string; ondraw?: (t: DrawTool) => void;
 		s: Session; v: ViewState; /** the picture is a 2D one */ m2: unknown; /** a revolved body is shown */ rev: boolean; compact: boolean; /** the pane is so low that the toolbar takes one line, which scrolls sideways */ low: boolean; is3d: boolean; /** why what works on the solved body alone does nothing: the plot is on another dataset ('' = it is not) */ other: string;
 		/** the 3D viewer is loaded */ has3d: boolean; /** preset the camera looks along; null after a free orbit */ camNow: CameraPreset | null;
 		/** the view has a region of interest smaller than the model */ roi: boolean; mirrorNo: string; mirrored: boolean; mirrorTip: string; wire: boolean; onmirror: () => void;
@@ -99,22 +102,24 @@
 			<Tool icon="mesh" name="Mesh" key="M" on={mode === 'mesh'} onclick={() => (mode = 'mesh')} />
 			<Tool icon="surface" name="Results" key="R" on={mode === 'results'} onclick={() => (mode = 'results')} />
 		</ToolGroup>
-		<ToolGroup name="View" icon="camera">
+		<!-- the widths are those of the buttons with the word "Draw", so the row never runs over; between 500 and 542 px this group makes the room, as it hides the fewest -->
+		<ToolGroup name="View" icon="camera" fold={w < 376 || (w >= 500 && w < 542)}>
 			<Tool icon="fit" name="Zoom to fit" key="F" no={s.mesh ? '' : 'no mesh'} onclick={() => fit++} />
 			<PopTool icon="camera" name="Camera" tip="direction, frame, saved view" no={s.mesh ? '' : 'no mesh'}
 				help={`A direction looks at the middle of the model from the distance where it fits. The region of interest also sets the colour range. A saved camera belongs to this picture, and it opens like that.${v.picture ? '' : ' This plot is not saved in the model: its view lasts until the page closes.'}`}>
 				<div class="pr" class:off={!!only3}><span>Direction</span><div class="cams">{#each CAMERA_PRESETS as p (p)}<button disabled={!!only3 || !has3d} class:on={!only3 && camNow === p} title={PRESET_TIP[p]} onclick={() => setCameraPreset(p)}>{p}</button>{/each}</div></div>
 				<div class="pr" class:off={!roi}><span>Frame</span><div class="seg"><button disabled={!roi} class:on={roi && !frameAll} onclick={() => (frameAll = false)}>Region</button><button disabled={!roi} class:on={!roi || frameAll} onclick={() => (frameAll = true)}>Whole model</button></div></div>
+				{#if !compact}<div class="pr" class:off={drawing?.dim !== 3 || !!drawNo}><span>Sketches</span><button disabled={drawing?.dim !== 3 || !!drawNo} class:on={drawing?.flat} onclick={() => drawing?.setFlat(!drawing.flat)}>Flat in the picture</button></div>{/if}
 				{#if !compact}<div class="pr"><span>Saved view</span><div class="seg"><button disabled={rev || !!other} onclick={onsavecam}>Save</button><button disabled={!saved || rev || !!other} onclick={onresetcam}>Go back to it</button></div></div>{/if}
 			</PopTool>
 			<Tool icon="wireframe" name="Wireframe" key="W" no={mode === 'mesh' ? 'always on for a mesh' : ''} on={wire} onclick={() => (wireUser = !wireUser)} />
 		</ToolGroup>
 		{#if !compact}
-			<ToolGroup name="Select, hide and cut" icon="select" fold={w < 680} on={!!v.view?.elements || !!(v.shown && !v.shown.all)}>
+			<ToolGroup name="Select, hide and cut" icon="select" fold={w < 746} on={!!v.view?.elements || !!(v.shown && !v.shown.all)}>
 				<SelectTools {v} no={rev ? 'not on a revolved body' : other || (s.mesh ? '' : 'no mesh')} {active} {onlevel} {mode} {is3d} {onlist} />
 			</ToolGroup>
 		{/if}
-		<ToolGroup name="Shape of the plot" icon="slice" fold={w < 480} on={sliceOn || clipOn || (isoOn && !isoNo)}>
+		<ToolGroup name="Shape of the plot" icon="slice" fold={w < 500} on={sliceOn || clipOn || (isoOn && !isoNo)}>
 			<Tool icon="contour" name="Contours" tip={set ? SET : ''} no={flat || drawn || (!set && rawField && field?.space === 'DG0' ? 'off for raw cell values' : '')} on={contours} onclick={() => (set ? onsetting('contour') : (contoursUser = !contoursUser))} />
 			<Tool icon="field-lines" name={lines?.name ?? 'Field lines'} no={flat || drawn || (set ? 'only in the quick view' : lines ? '' : 'none for this field')} on={fieldLines} onclick={() => (fieldLines = !fieldLines)} />
 			<PopTool icon="section" name="Section" tip="cuts the body open" no={only3} on={clipOn} ontoggle={() => (clipOn = !clipOn)} help="The half of the space beyond the plane is cut away. Position: share of the box around the model.">
@@ -132,7 +137,14 @@
 				<div class="pr"><span></span><button class:on={deformUser === null} onclick={() => (deformUser = null)}>Automatic</button></div>
 			</PopTool>
 		</ToolGroup>
-		<ToolGroup name="Copies and full body" icon="copies" fold={w < 746} on={arr.on || rev || turn.on || mirrored}>
+		{#if !compact}
+			<ToolGroup name="Draw" icon="polyline" word="Draw" fold={w < 794} on={!!drawing?.tool}>
+				<Tool icon="polyline" name="Draw an outline" tip="area or line" key="L" no={drawNo} on={drawing?.tool === 'line'} onclick={() => ondraw?.('line')} />
+				<Tool icon="rect" name="Draw a rectangle" key="B" no={drawNo} on={drawing?.tool === 'rect'} onclick={() => ondraw?.('rect')} />
+				<Tool icon="circle" name="Draw a circle" key="C" no={drawNo} on={drawing?.tool === 'circle'} onclick={() => ondraw?.('circle')} />
+			</ToolGroup>
+		{/if}
+		<ToolGroup name="Copies and full body" icon="copies" fold={w < 866} on={arr.on || rev || turn.on || mirrored}>
 			<PopTool icon="copies" name="Repeat cells" no={rev ? 'not on a revolved body' : !dirs ? 'no periodic sides' : inResults ? drawn : ''} on={arr.on} ontoggle={() => onarr({ ...arr, on: !arr.on })}
 				help={`Copies of the periodic cell side by side. Floquet: from cell to cell the phase of the wave vector the solution was computed with. ${compact ? '' : `${KEPT} `}${arr.error || arr.tip}`}>
 				{#each arr.counts as c, i (i)}<div class="pr"><span>{arr.counts.length > 1 ? ['First', 'Second', 'Third'][i] : 'Cells'}</span><input type="number" min="1" max="100" value={c} aria-label={`Copies, direction ${i + 1}`} onchange={(e) => { const x = Math.round(Number((e.currentTarget as HTMLInputElement).value)); if (x >= 1 && x <= 100) onarr({ on: true, phase: arr.phase, counts: arr.counts.map((y, j) => (j === i ? x : y)) }); }} /></div>{/each}
@@ -146,7 +158,7 @@
 			<Tool icon="mirror" name="Mirror" tip="full body from the symmetric part" no={mirrorNo} on={mirrored} onclick={onmirror} />
 		</ToolGroup>
 		{#if !compact}
-			<ToolGroup name="Add to the model" icon="cutline" fold={w < 770} on={tool !== 'none'}>
+			<ToolGroup name="Add to the model" icon="cutline" fold={w < 890} on={tool !== 'none'}>
 				<Tool icon="cutline" name="Cut line" tip={`drag on the picture`} no={flat || (mode === 'mesh' ? 'not on the mesh' : '')} on={tool === 'line'} onclick={() => (tool = tool === 'line' ? 'none' : 'line')} />
 				<Tool icon="cutpoint" name="Cut point" tip="click on the picture" no={flat || (mode === 'mesh' ? 'not on the mesh' : '')} on={tool === 'point'} onclick={() => (tool = tool === 'point' ? 'none' : 'point')} />
 			</ToolGroup>

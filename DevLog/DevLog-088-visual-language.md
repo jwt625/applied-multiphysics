@@ -49,6 +49,7 @@ The animation bar lies under the rows, over the picture, so it moves nothing. In
 
 ## Tree
 - "+" (20 px) right after the text on rows that accept children; "..." after it on the row under the pointer or selected; 16 px free at the right edge for the scroll bar; names are cut before the buttons.
+- Rule (owner, 2026-12-31): everything that can be created, by type or by tool, stands directly in the right-click menu and in "+" of the row where it appears (`state/tool-entries.ts`, kept by `test/tool-entries.test.ts`, list in DevLog-098); this replaces the "Add" step of the menu below.
 - Menu: right click (Shift+right click: the browser's own), "...", menu key, Shift+F10, 500 ms press on touch. Entries in one order: Add, Show, Rename, Duplicate, Enable or Disable, Move up, Move down, Copy as YAML, Delete. One list for the menu and the buttons of the Settings panel: `state/node-actions.ts`.
 - Double click renames where a name can be changed (features, materials, physics, conditions), else it opens or closes the row.
 - Not possible yet, therefore grey: moving or disabling features and conditions, renaming results nodes (their id is a field in Settings).

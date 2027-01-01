@@ -5,8 +5,9 @@
 // value each; a list typed as code is counted apart). Run by hand, not in CI: it takes minutes.
 // Bodies, faces and edges are clicked in the picture (or taken with "All" or "Same as"); no name of one is typed. A part
 // behind others takes one more click per part in front of it.
-//   node scripts/build-by-hand.ts <origin> <hot-arm-actuator|si-grating-coupler-2d|beam-with-blocks-bands>
+//   node scripts/build-by-hand.ts <origin> <hot-arm-actuator|si-grating-coupler-2d|beam-with-blocks-bands|grating-array>
 //        [--trail] [--width 1440] [--out <dir for pictures>] [--cdp <address of a running browser>]
+// grating-array is the grating coupler from one groove that is repeated; at the end its 30 periods become 60 in one edit.
 // <origin>: a dev server, or a build made with VITE_AMP_HOOKS=1. Halfway the page is reloaded; nothing may be lost.
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { chromium, type Locator } from 'playwright-core';
@@ -22,15 +23,16 @@ const list = args.includes('--trail') && args.splice(args.indexOf('--trail'), 1)
 const [origin, id] = args as [string, string];
 
 /** what the model starts with, and how many steps the build may take; the choices of the start page are not among them */
-const CASES: Record<string, { space: Space; physics: string[]; study: string; max: number; basis: [string, string] }> = {
+const CASES: Record<string, { space: Space; physics: string[]; study: string; max: number; basis: [string, string]; /** not a model of sims/ */ file?: string }> = {
 	'hot-arm-actuator': { space: '3d', physics: ['currents', 'heat', 'elastic'], study: 'stationary', max: 230, basis: ['benchmark', 'VM223 input listing'] },
 	'si-grating-coupler-2d': { space: '2d', physics: ['emw-2d'], study: 'frequency', max: 340, basis: ['paper', 'Taillaert 2006, Fig. 2'] },
+	'grating-array': { space: '2d', physics: ['emw-2d'], study: 'frequency', max: 340, basis: ['paper', 'Taillaert 2006, Fig. 2'], file: '../../../packages/geom/test/fixtures/grating-array.yaml' },
 	'beam-with-blocks-bands': { space: '3d', physics: ['elastic'], study: 'eigen', max: 240, basis: ['user', ''] }
 };
 const RESULT: Record<string, string> = { solution: 'Solution', cutpoint: 'Cut Point', cutline: 'Cut Line', cutplane: 'Cut Plane', edge: 'Edge', revolve: 'Revolution', mirror: 'Mirror', array: 'Array', join: 'Join', group: 'Evaluation Group', table: 'Table', point: 'Point Evaluation', global: 'Global Evaluation', integral: 'Integration', plot3d: '3D Plot Group', plot2d: '2D Plot Group', plot1d: '1D Plot Group', surface: 'Surface', deformation: 'Deformation', tablegraph: 'Table Graph', linegraph: 'Line Graph', pointgraph: 'Point Graph', slice: 'Slice', contour: 'Contour' };
 const c = CASES[id];
 if (!c) { console.error(`usage: build-by-hand.ts <origin> <${Object.keys(CASES).join('|')}>`); process.exit(2); }
-const target = parseYaml(readFileSync(new URL(`../../../sims/${id}.yaml`, import.meta.url), 'utf8')).data as O;
+const source = readFileSync(new URL(c.file ?? `../../../sims/${id}.yaml`, import.meta.url), 'utf8'), target = parseYaml(source).data as O;
 if (out) mkdirSync(out, { recursive: true });
 
 function shell(): string {
@@ -107,9 +109,25 @@ async function set(ptr: string, v: unknown, was?: unknown): Promise<void> {
 	if (ptr.endsWith('/select')) { await choose(ptr, v as string[]); return; }
 	const f = await reach(ptr), what = ptr.split('/').slice(-2).join('.');
 	if (!Array.isArray(v) && (await f.locator('select').count())) { await act('click', `${what} -> ${v}`, () => f.locator('select').first().selectOption({ value: String(v) })); return; }
+	if (Array.isArray(v) && (await f.locator('.cells').count())) { await cells(f, v, what); return; }
 	const boxes = f.locator('input'), n = await boxes.count(), deep = JSON.stringify(v).includes('[[') || (Array.isArray(v) ? v.some((x) => typeof x === 'object') : typeof v === 'object' && !('value' in (v as O)));
 	if (Array.isArray(v) && !deep && n >= v.length && n > 1) { for (const [i, x] of v.entries()) if (JSON.stringify(x) !== JSON.stringify((was as unknown[] | undefined)?.[i])) await type(boxes.nth(i), plain(x), `${what}[${i}]`); return; }
 	await type(boxes.first(), deep ? JSON.stringify(v) : Array.isArray(v) ? v.join(' ') : plain(v), what, deep);
+}
+/** A list in a table: up to four rows typed cell by cell (one step each), a longer one pasted as from a spreadsheet (one step). */
+async function cells(f: Locator, rows: unknown[], what: string): Promise<void> {
+	const keys = what.endsWith('layers') ? ['id', 'thickness', 'sketch', 'nz'] : what.endsWith('kPath') ? ['label', 'k'] : null;
+	const text = rows.map((r) => (keys ? keys.map((k) => { const x = (r as O)[k]; return x === undefined ? '' : Array.isArray(x) ? x.join(' ') : plain(x); }) : (r as unknown[]).map(plain)));
+	const at = (r: number, c: number) => f.locator(`[data-row="${r}"] input[data-col="${c}"]`);
+	if (rows.length > 4) {
+		await act('typed', `${what}: paste ${rows.length} rows`, async () => {
+			await at(0, 0).click({ timeout: 8000 });
+			await at(0, 0).evaluate((el, t) => { const d = new DataTransfer(); d.setData('text/plain', t); el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, text.map((l) => l.join('\t')).join('\n'));
+		});
+		return;
+	}
+	for (const [r, l] of text.entries()) for (const [c, t] of l.entries()) if (t) { await at(r, c).waitFor({ timeout: 4000 }); await type(at(r, c), t, `${what}[${r}].${keys?.[c] ?? c}`); }
+	for (const [r, x] of rows.entries()) if (keys) for (const k of Object.keys(x as O)) if (!keys.includes(k)) throw new Error(`${what}[${r}].${k} has no column`);
 }
 /** all fields of an entry but its type, lists of entries and the look of a plot (`view`, set in the picture); `was`: what they hold already */
 async function fill(ptr: string, want: O, was: O): Promise<void> {
@@ -134,7 +152,8 @@ const get = async (ptr: string): Promise<O> => { let d: any = await data(); for 
 /** one more entry of a list: a duplicate of the last one of its type, or a new one */
 async function entry(list: string, want: O, prev: O | undefined, label = want.type as string): Promise<string> {
 	const now = ((await get(list)) ?? []) as unknown as O[];
-	if (prev && now.length && now.at(-1)!.type === want.type && prev.id === now.at(-1)!.id) await duplicate(`${list}/${now.length - 1}`); else await add(list.replace(/\/(features|bcs|items)$/, ''), label);
+	if (list.startsWith('/geometry/') && want.type === 'array' && prev && prev.id === want.settings.input && (await p.locator('.set .hdr .ptr').innerText()) === `${list}/${now.length - 1}`) { await click(p.locator('.set .acts').getByRole('button', { name: 'Repeat', exact: true }), `repeat ${prev.id}`); await p.waitForTimeout(150); await pane('Settings'); }
+	else if (prev && now.length && now.at(-1)!.type === want.type && prev.id === now.at(-1)!.id) await duplicate(`${list}/${now.length - 1}`); else await add(list.replace(/\/(features|bcs|items)$/, ''), label);
 	const after = (await get(list)) as unknown as O[], i = after.findIndex((x) => !now.some((y) => y.id === x.id));
 	const ptr = `${list}/${i}`;
 	await fill(ptr, want, after[i]!);
@@ -270,7 +289,7 @@ for (const m of target.materials as O[]) {
 // the page goes away in the middle, and everything is there again
 const before = await session((s) => s.model.text);
 await p.reload();
-await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 120000 });
+await p.waitForFunction(() => { const s = (window as any).__ampWorkbench?.session; return s?.model.parsed && s.mesh; }, null, { timeout: 120000 });
 const kept = before === (await session((s) => s.model.text));
 // bodies and faces are picked in the picture: it is drawn again first
 await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.mesh, null, { timeout: 60000 });
@@ -367,7 +386,28 @@ async function tables(): Promise<Record<string, number[]>> {
 }
 const mine = await tables();
 await shot('solved');
-await p.goto(`${origin}/workbench?sim=${id}`);
+if (id === 'grating-array') {
+	const count = () => session((s) => ({ bodies: s.mesh.entities.domains.length, edges: s.mesh.entities.boundaries.length })), a = await count();
+	await p.evaluate(() => (window as any).__ampWorkbench.select('/params'));
+	await pane('Settings').catch(() => {});
+	const v = p.locator('.set [data-pointer="/params/N"] input').nth(1);
+	await v.fill('60'); await v.press('Enter'); await p.waitForTimeout(3000);
+	const st = p.locator('select.study'); if (await st.count()) await st.selectOption('s');
+	await p.getByRole('button', { name: 'Compute', exact: true }).click();
+	const r = await solved();
+	console.log(`one edit, N = 30 to 60: ${JSON.stringify(a)} to ${JSON.stringify(await count())}; ${r.status} ${r.error ?? ''}`);
+	await shot('60-periods');
+	if (r.status !== 'solved') errors.push('60 periods are not solved');
+}
+if (c.file) {
+	await p.goto(`${origin}/workbench?sim=kirsch-plate`);
+	await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 120000 });
+	await p.getByRole('button', { name: /^New model/ }).first().click();
+	await p.locator('main.start .tile').first().waitFor({ timeout: 30000 });
+	const was = p.url();
+	await p.locator('main.start input[type=file]').setInputFiles({ name: `${id}.yaml`, mimeType: 'application/yaml', buffer: Buffer.from(source) });
+	await p.waitForFunction((u) => location.href !== u && location.search.startsWith('?own='), was, { timeout: 60000 }); await p.waitForTimeout(1500);
+} else await p.goto(`${origin}/workbench?sim=${id}`);
 await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 120000 });
 const orig = await tables();
 let far = 0, count = 0;

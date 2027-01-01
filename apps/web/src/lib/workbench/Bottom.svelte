@@ -105,6 +105,14 @@
 	}
 	// ---- pin probe rows (one user op) ----
 	let pinMsg = $state('');
+	/** the same from the menu of Evaluations: why it does nothing now, and the group it made */
+	export const pinNo = (): string => (!s.solution ? 'not computed' : prow.length ? '' : 'click a point of the result first');
+	export async function pinAll(): Promise<string> {
+		await pin(prow);
+		tab = 'table';
+		const i = resultsOf(s.model.data).evaluations.findIndex((g) => g.id === PIN_GROUP);
+		return i < 0 ? '' : `/results/evaluations/${i}`;
+	}
 	async function pin(rows: typeof prow) {
 		const data = s.model.data, sol = s.solution, mesh = s.mesh;
 		if (!rows.length || !mesh) return;

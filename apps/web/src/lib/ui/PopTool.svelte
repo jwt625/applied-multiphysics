@@ -8,8 +8,8 @@
 	import Tool from './Tool.svelte';
 	import InfoPop from './InfoPop.svelte';
 	import { follow, keepOpen } from './popover.ts';
-	let { icon, name, tip = '', key = '', no = '', on, value, width = 0, ontoggle, help = '', children }: {
-		icon: IconName; name: string; tip?: string; key?: string; no?: string; on?: boolean; /** the button shows this value in place of the icon */ value?: string; /** px of a button with a value */ width?: number;
+	let { icon, name, word = '', tip = '', key = '', no = '', on, value, width = 0, ontoggle, help = '', children }: {
+		icon: IconName; name: string; /** the name also stands beside the icon */ word?: string; tip?: string; key?: string; no?: string; on?: boolean; /** the button shows this value in place of the icon */ value?: string; /** px of a button with a value */ width?: number;
 		ontoggle?: () => void; help?: string; children: Snippet<[() => void]>;
 	} = $props();
 	let open = $state(false);
@@ -36,7 +36,7 @@
 	{:else if ontoggle}
 		<Tool {icon} {name} {tip} {key} {no} on={!!on} onclick={press} /><Tool icon="chevron" name={`${name}: options`} {no} kind="menu" expanded={open} onclick={flip} />
 	{:else}
-		<Tool {icon} {name} {tip} {key} {no} on={on || open} pressed={false} expanded={open} onclick={flip} />
+		<Tool {icon} {name} {word} {tip} {key} {no} on={on || open} pressed={false} expanded={open} onclick={flip} />
 	{/if}
 </span>
 {#if open}

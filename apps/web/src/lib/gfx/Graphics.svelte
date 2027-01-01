@@ -86,6 +86,14 @@
 	import type { View } from '@amp/spec';
 	import type { Level } from '../post/entities';
 	import type { Picking } from '../workbench/picking.svelte';
+	import type { Drawing, DrawTool } from '../workbench/drawing.svelte';
+	import type { PictureTool } from '../state/tool-entries';
+	import type { RowLight } from '../workbench/row-light.svelte';
+	import DrawGrid from './DrawGrid.svelte';
+	import DrawLayer, { type Over } from './DrawLayer.svelte';
+	import DrawBar from './DrawBar.svelte';
+	import { snap } from '../state/draw';
+	import { dragPatch, shapeHandles } from '../state/shape-handles';
 	import type { SceneRequest } from '../post/scene';
 	import type { Shape } from './layers3d';
 	import { registerViewHooks, type QuickViewInfo, type QuickViewPatch } from '../state/nav.svelte';
@@ -124,8 +132,15 @@
 		tools = false,
 		ondragms,
 		onentity,
-		tags = [], bars = [], words = {}
+		tags = [], bars = [], words = {},
+		drawing = null, light = null, rows = null, shape = ''
 	}: {
+		/** drawing of shapes, and the flat view of the sketches of a 3D model (workbench) */
+		drawing?: Drawing | null;
+		/** the row of a table that is lit in the picture; `rows`: the table of the chosen shape, `of`: the shape */
+		light?: RowLight | null; rows?: { pointer: string; kind: 'points' | 'layers'; of: string } | null;
+		/** pointer of the chosen shape: it gets handles */
+		shape?: string;
 		/** plain names of the fields (Play) */
 		words?: Readonly<Record<string, string>>;
 		/** conditions written beside their edges (Play) */
@@ -571,7 +586,7 @@
 	});
 	const disp = $derived(alt ? { a: 1, b: 0, unit: aUnit, note: '' } : ownDisp);
 
-	const lu = $derived(lengthUnit(m2 && focus && !frameAll ? Math.max(focus[2] - focus[0], focus[3] - focus[1]) : m2 ? Math.max(m2.bbox[2] - m2.bbox[0], m2.bbox[3] - m2.bbox[1]) : mesh ? bbox3(mesh.nodes).diag : 1));
+	const lu = $derived(drawing?.on ? drawing.unit : lengthUnit(m2 && focus && !frameAll ? Math.max(focus[2] - focus[0], focus[3] - focus[1]) : m2 ? Math.max(m2.bbox[2] - m2.bbox[0], m2.bbox[3] - m2.bbox[1]) : mesh ? bbox3(mesh.nodes).diag : 1));
 
 	/** colour mapping from a value range: diverging when both signs carry >= 5 % of it */
 	/** manual colour range of the group's base item, in the display unit (null when not manual or unresolved) */
@@ -999,7 +1014,67 @@
 	}
 	type O1 = { phase?: unknown };
 	let dragT = 0;
-	function handle(id: string, x: number, y: number, phase: 'move' | 'end') {
+	// ---------------------------------------------------------------- drawing, and the handles of the chosen shape
+	/** the flat view of a 3D model, or an empty 2D model */
+	const drawFlat = $derived(!!drawing?.on && !m2);
+	const chosen = $derived(drawing && tools && mode === 'geometry' && shape && !drawing.tool && !picking?.on && !rev && !alt && (m2 || drawing.flat) ? (drawing.shapes.find((f) => f.pointer === shape) ?? null) : null);
+	const shapeGrips = $derived.by((): Handle[] => (chosen ? shapeHandles(s.model.data, chosen).map((h) => ({ ...h, id: `sh:${h.id}` })) : []));
+	/** a drag is one operation; steps that come faster than the model takes them are left out, the last one never is */
+	let grip: { x: number; y: number; on: boolean; at: string } | null = null, gripBusy = false, gripNext: { id: string; x: number; y: number; px: number } | null = null;
+	async function dragShape(id: string, x: number, y: number, phase: 'move' | 'end', px: number) {
+		if (!drawing) return;
+		if (!grip) { if (phase === 'end') return; grip = { x, y, on: false, at: shape }; }
+		if (!grip.on && Math.hypot(x - grip.x, y - grip.y) > 3 * px) grip.on = true;
+		if (grip.on) gripNext = { id: id.slice(3), x, y, px };
+		const at = grip.at;
+		if (phase === 'end') grip = null;
+		if (gripBusy) return;
+		gripBusy = true;
+		try {
+			while (gripNext) {
+				const n = gripNext;
+				gripNext = null;
+				// of an array the step is on the grid, not the place of the copy
+				const o = drawing.shapes.find((f) => f.pointer === at)?.step, q = snap(n.x - (o?.x ?? 0), n.y - (o?.y ?? 0), { shapes: o ? [] : drawing.shapes.filter((f) => f.pointer !== at), px: n.px, reach: 8, unit: drawing.unit, axisym: drawing.axisym && !o, free: !drawing.snaps }), to = { x: q.x + (o?.x ?? 0), y: q.y + (o?.y ?? 0) };
+				const patch = dragPatch(s.model.data, drawing.scope, at, n.id, to.x, to.y, drawing.unit);
+				if (patch.length) await s.model.dragStep(patch, `drag ${drawing.shapes.find((f) => f.pointer === at)?.id ?? 'shape'}`);
+			}
+		} finally { gripBusy = false; if (!grip) s.model.endDrag(); }
+	}
+	/** Esc while a handle is held: the drag is taken back, nothing of it stays */
+	function breakOff(e: KeyboardEvent) {
+		if (e.key !== 'Escape' || !c2?.letGo()) return;
+		e.preventDefault(); e.stopImmediatePropagation();
+		grip = gripNext = null;
+		void s.model.cancelDrag();
+	}
+	/** the point of the lit row, and the side that begins there */
+	const litAt = $derived.by((): number[] | null => {
+		const l = light?.at, f = l && drawing && (m2 || drawing.flat) && mode === 'geometry' ? drawing.shapes.find((q) => `${q.pointer}/settings/points` === l.pointer) : null, p = f?.pts[l?.row ?? -1];
+		if (!f || !p || l!.row >= f.corners) return null;
+		const e = f.edges.find(([a]) => a === l!.row), q = e && f.pts[e[1]];
+		return q ? [p.x, p.y, q.x, q.y] : [p.x, p.y];
+	});
+	/** and the other way round: the point of the chosen outline under the pointer, or the layer of the body */
+	function lightRow(p: { x: number; y: number } | null, px = 0) {
+		if (!light || rows?.kind !== 'points') return;
+		const f = p && mode === 'geometry' && !drawing?.tool ? drawing?.shapes.find((q) => q.pointer === rows.of) : null;
+		let row: number | null = null, d = 14 * px;
+		if (f && p) for (let i = 0; i < f.corners; i++) { const q = Math.hypot(f.pts[i]!.x - p.x, f.pts[i]!.y - p.y); if (q < d) { d = q; row = i; } }
+		light.set(rows.pointer, row, 'picture');
+	}
+	$effect(() => {
+		const id = vs.hover, r = rows;
+		if (r?.kind !== 'layers' || !light) return;
+		const L = (r.pointer.split('/').slice(1).reduce<unknown>((x, k) => (x as Record<string, unknown> | undefined)?.[k], s.model.data) ?? []) as Array<{ id?: string }>, name = id?.replace(/#.*$/, '').split('.') ?? [];
+		if (name.length && /^(top|bottom)$/.test(name.at(-1)!)) name.pop();
+		const i = id ? L.findIndex((l, k) => (l?.id ?? `L${k}`) === name.at(-1)) : -1;
+		untrack(() => light.set(r.pointer, i < 0 ? null : i, 'picture'));
+	});
+	function startDraw(t: DrawTool) { if (!drawing || drawNo) return; if (tool !== 'none') tool = 'none'; mode = 'geometry'; drawing.start(t); }
+	$effect(() => { if (drawing?.on && (mode !== 'geometry' || alt || rev || (drawing.dim !== 3 && drawing.flat))) untrack(() => drawing.setFlat(false)); });
+	function handle(id: string, x: number, y: number, phase: 'move' | 'end', px = 0) {
+		if (id.startsWith('sh:')) { void dragShape(id, x, y, phase, px); return; }
 		if (!id.startsWith('cl:')) { onhandle?.(id, x, y, phase); return; }
 		if (!editLine) return;
 		const patch = cutLineEndPatch(pctx(), editLine, id === 'cl:from' ? 'from' : 'to', [x, y]);
@@ -1047,6 +1122,28 @@
 		if (!q) return;
 		const op = await s.model.apply(q.patch, `save quick view as plot group ${q.id}`);
 		if (op) onplot?.(q.id);
+	}
+	// ---- the tools that make an entry of the tree, for its menus: each goes to the view it needs first
+	export function toolNo(t: PictureTool): string {
+		if (t === 'draw-line' || t === 'draw-rect' || t === 'draw-circle') return drawing?.no ?? 'workbench only';
+		if (t === 'cut-line' || t === 'cut-point') return !mesh ? 'no mesh' : !m2 || rev ? '2D only' : other;
+		if (!sol) return 'not computed';
+		if (t === 'save-plot') return g2 ? 'the shown plot is saved already' : mode === 'results' && !exprName ? 'what is shown is no field' : '';
+		return shortcutNo(pctx(), t) || (shortcutOn(pctx(), t, g2?.id ?? null) ? 'the shown plot has it' : '');
+	}
+	export async function startTool(t: PictureTool): Promise<void> {
+		if (toolNo(t)) return;
+		if (t === 'draw-line' || t === 'draw-rect' || t === 'draw-circle') {
+			const d = t === 'draw-line' ? 'line' : t === 'draw-rect' ? 'rect' : 'circle';
+			mode = 'geometry';
+			await tick();
+			if (drawing?.tool !== d) startDraw(d);
+			return;
+		}
+		if (t === 'cut-line' || t === 'cut-point') { if (drawing?.tool) drawing.stop(); if (mode === 'mesh') mode = sol ? 'results' : 'geometry'; tool = t === 'cut-line' ? 'line' : 'point'; return; }
+		mode = 'results';
+		await tick();
+		if (t === 'save-plot') await saveQuick(); else await shortcut(t);
 	}
 	const boundaryLines = $derived.by(() => {
 		if (!mesh || mesh.dim !== 2 || mode === 'mesh') return null;
@@ -1674,7 +1771,8 @@
 			if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
 			if (e.metaKey || e.ctrlKey || e.altKey) return;
 			const k = e.key.toLowerCase();
-			if (k === 'g') mode = 'geometry';
+			if (tools && mode === 'geometry' && !drawNo && (k === 'l' || k === 'b' || k === 'c')) startDraw(k === 'l' ? 'line' : k === 'b' ? 'rect' : 'circle');
+			else if (k === 'g') mode = 'geometry';
 			else if (k === 'm') mode = 'mesh';
 			else if (k === 'r') mode = 'results';
 			else if (k === 'w') wireUser = !wireUser;
@@ -2148,6 +2246,8 @@
 	const hasRoi = $derived.by(() => !!m2 && !rev && !!focus && !!fullBox && (focus[2] - focus[0] < 0.9 * (fullBox[2] - fullBox[0]) || focus[3] - focus[1] < 0.9 * (fullBox[3] - fullBox[1])));
 	/** why what works on the solved body alone does nothing here */
 	const other = $derived(!alt ? '' : altShape?.revolved && altShape.kind === 'domain' ? 'not on a revolved body' : 'only on the solved body');
+	/** why nothing can be drawn now ('' = it can) */
+	const drawNo = $derived(!drawing ? 'workbench only' : drawing.no || (mode === 'geometry' && rev ? 'not on a revolved body' : vs.active && picking?.on ? 'a selection is being picked' : ''));
 	const mirrorNo = $derived.by((): string => {
 		if (!mesh) return 'no mesh';
 		// halves drawn beside the solved one, set up for this model in Play and for a few library models
@@ -2194,6 +2294,8 @@
 	});
 </script>
 
+<svelte:window onkeydowncapture={breakOff} />
+
 {#if listOn}
 	<div class="ents" style:width="{listPane.size.list}px"><EntityList v={vs} /></div>
 	<div class="entsp" style:right="{listPane.size.list}px"><PaneSplitter dir="col" label="Resize the entity list" sign={-1} size={listPane.size.list} min={150} max={480} onsize={(px) => listPane.set('list', px, 480)} onreset={() => listPane.reset('list')} onend={listPane.save} /></div>
@@ -2205,10 +2307,12 @@
 		<DatasetView {s} data={aG.data} g={aG.g} base={aG.base} step={reqStep} {eigen} {normed} {phase} live={animOn && animKind?.id === 'harmonic'} span={seqSpan} fixed={seqOn && animFixed} {mapping} {rule} reverse={cmRev} {wire} {domains} colors={regionColors} {lu} {axes} topH={lay?.stacked ? 0 : head} {padTop} fitKey={fitKey + fit} open={cutaway} {parallel} {deformOn} {deformUser} {Canvas3D}
 			clipOf={(h) => (clipOn ? { n: [0, 1, 2].map((k) => (k === clipAxis ? 1 : 0)) as [number, number, number], d: (2 * clipFrac - 1) * h[clipAxis]! } : null)} onframe={(ms) => (frameMs = ms)}
 			bind:cb={aCb} bind:map={aMap} bind:unit={aUnit} bind:nat={aNat} bind:moves={aMoves} bind:ready={aReady} bind:info={aInfo} bind:errs={aErrs} bind:probe bind:autoScale={aAuto} bind:hasDisp={aDisp} bind:stillPhase={aStill} bind:solid={aBox} bodies={vs.request === undefined ? undefined : vs.request ? vs.request.dom : null} off={mesh?.dim === 2 && vs.view?.hide ? vs.boundaries(vs.view.hide) : null} triad={vs.view?.axes !== false} near={focus && !frameAll ? focus : null} />
-	{:else if m2 && !rev}
-			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={vs.active ? vs.pointer2 : undefined} bbox={frameBox} {frameKey} {padTop} {tags} {barLines} axisRoom={!compact} toolbar={lay?.stacked ? 0 : head} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
+	{:else if (m2 || drawFlat) && !rev}
+			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={drawing?.tool ? (e) => drawing!.point(e) : vs.active && m2 ? vs.pointer2 : undefined} bbox={drawing?.tool || drawFlat ? drawing!.box : frameBox} {frameKey} {padTop} {tags} {barLines} axisRoom={!compact} toolbar={lay?.stacked ? 0 : head} fitKey={fitKey + fit} handles={drawing?.tool ? [] : [...handles, ...lineHandles, ...shapeGrips]} onhandle={handle} onhover={(p, px) => { lightRow(p, px); if (m2) hover(p); }} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale && !strokes ? arrowsShown : null} {guides}
-				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={shownBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
+				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={drawFlat || drawing?.tool ? drawing!.box : shownBox} axisNames={drawing?.on ? drawing.names : mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} over={drawing && (drawing.on || litAt) ? overlay : undefined} under={drawing?.tool ? rulers : undefined} />
+			{#snippet rulers(v: Over)}<DrawGrid d={drawing!} {v} />{/snippet}
+			{#snippet overlay(v: Over)}<DrawLayer d={drawing!} {v} lit={litAt} />{/snippet}
 	{:else if is3d && Canvas3D && shown3d}
 		<Canvas3D toolbar={lay?.stacked ? 0 : head} {padTop} surface={surface3 ?? shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
 			showSurface={surfOn} {deform} clip={clip3} cuts={gCuts.length ? [...gCuts, ...cuts] : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
@@ -2219,7 +2323,7 @@
 	{#if longRun}<div class="prog" data-tip={[s.progress?.stage ?? 'Computing', s.progress?.msg].filter(Boolean).join(': ')}><span style="width: {Math.round(100 * (s.progress?.frac ?? 0))}%" class:ind={!s.progress?.frac}></span></div>{/if}
 
 	<div class="top" bind:clientHeight={topH}>
-		<GfxToolbar {s} {words} v={vs} m2={alt ? !alt3 : m2} {rev} {compact} low={paneH > 0 && paneH < LOW} is3d={alt ? alt3 : is3d} {other} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} mirrored={mirrored || bodyOn} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : tools ? 'Mirror: the other halves across the symmetry planes of the model, as a Mirror dataset.' : ''} {wire} onmirror={() => (mirror ? (mirrorOn = !mirrorOn) : press('mirror', bodyOn))}
+		<GfxToolbar {drawing} {drawNo} ondraw={startDraw} {s} {words} v={vs} m2={alt ? !alt3 : m2} {rev} {compact} low={paneH > 0 && paneH < LOW} is3d={alt ? alt3 : is3d} {other} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} mirrored={mirrored || bodyOn} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : tools ? 'Mirror: the other halves across the symmetry planes of the model, as a Mirror dataset.' : ''} {wire} onmirror={() => (mirror ? (mirrorOn = !mirrorOn) : press('mirror', bodyOn))}
 			active={barOpen} {onlevel} onlist={() => { if (!vs.list && !barOpen) { vs.level = 'off'; setBar(true); } vs.list = !vs.list; }} saved={!!vs.view?.camera} onsavecam={() => void saveCamera()} onresetcam={() => { const c = vs.view?.camera; parallelUser = null; if (alt ? alt3 : is3d) { if (c) goCamera(c); } else fit++; }}
 			{cb} {g2} grp={grp ? { id: grp.id, type: grp.type, ...(grp.label ? { label: grp.label } : {}) } : null} {plots} plotText={gBase?.expr ? String(gBase.expr) : 'none'} {onplot} {cmUser} {map} {shownExpr} {sol} {field} drawable={drawable || alt} {exprName} {fieldLabel} {saveQuick} {names} {cx} {entryKey} {pair} onpart={() => (partUser = true)}
 			stepWord={word} {stepsHere} stepShown={stepAsked} {stepsNamed} {stepLabel} onstep={(k) => (stepWanted = k)} onsetting={toSetting} {scaleUser} ruleShown={rule} ownRange={!!manualRange} compShown={comp} {canAnimate} {animOn} ontoggle={() => (animOn ? endAnim() : (playing = true, startAnim()))} {contours} {band} {bandNo} {lines} {hasS} {hasBands} {hasFF} {rawNo} {rawHelp}
@@ -2241,8 +2345,9 @@
 		{#if stepMoved && onstep}<div class="moved" style:top="{topH + 9 + (animOn && animKind ? animH + 3 : 0)}px"><StepSaved {word} now={stepNow} named={stepsNamed} name={g2?.label || (g2?.id ?? '')} rename={g2 && gBase ? newName(s.model.data, g2.id, stepNow, sol?.steps, [gBase.id]) : ''} items={g2 && gBase ? itemNames(s.model.data, g2.id, stepNow, sol?.steps, [gBase.id]) : []} onback={() => onstep(null, true)} onsave={saveShownStep} /></div>{/if}
 		<GfxNotes one={gAsk.of && stepPick === null && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={`Choose another ${word.toLowerCase()} in the list of the toolbar`} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale && !rev ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} lacking={openModesOf(sol)} />
 	{/if}
-	<GfxStatus {s} {onmissing} {onshape} blank={noShape} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8 + (animOn ? 28 : 0)} />
+	<GfxStatus {s} {onmissing} {onshape} blank={noShape && !drawing?.tool} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8 + (animOn ? 28 : 0)} />
 
+	{#if drawing?.on}<DrawBar d={drawing} />{/if}
 	{#if cb}
 		<Colorbar colormap={cb.cm} reverse={cmRev} min={cb.min} max={cb.max} scale={cb.scale} label={cb.label} unit={cb.unit} note={cb.note} rule={mode === 'results' ? (manualRange ? 'manual' : rule) : 'full'} scoped={mode === 'results' && !!rangeBox} levels={'levels' in cb ? ((cb.levels as number[] | undefined) ?? []) : []} />
 	{/if}

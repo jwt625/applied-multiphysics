@@ -8,7 +8,8 @@
 	// panning; overlays for coloured boundary lines (plot2d line item), arrows (arrow surface) and dataset guides (cut
 	// lines and cut points, dashed, labelled).
 	import { token } from '../ui/palette';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, untrack, type Snippet } from 'svelte';
+	import type { Over } from './DrawLayer.svelte';
 	import { Renderer2D, type Layer2D, type Strokes2D, type View2D } from './renderer2d';
 	import { grabCanvas, registerCapture } from './capture';
 	import { axisLabel, axisMargin, niceTicks, fmtEng } from './ticks';
@@ -28,6 +29,8 @@
 		cy?: number;
 		/** radius ring drawn about (cx, cy) for radial handles */
 		ring?: number;
+		/** it cannot be moved: why */
+		off?: string;
 	}
 
 	let {
@@ -65,8 +68,14 @@
 		dots = [],
 		onpoint,
 		tags = [],
-		barLines = null
+		barLines = null,
+		over,
+		under
 	}: {
+		/** drawn over the picture, such as a shape under way (DrawLayer.svelte) */
+		over?: Snippet<[Over]>;
+		/** drawn in the picture below its axes, as SVG (DrawGrid.svelte) */
+		under?: Snippet<[Over]>;
 		/** conditions written beside their edges (Play) */
 		tags?: readonly EdgeTag[];
 		/** segments drawn as a thick line (heaters) */
@@ -122,10 +131,11 @@
 		background?: string;
 		fitKey?: number;
 		handles?: Handle[];
-		onhover?: (p: { x: number; y: number } | null) => void;
+		onhover?: (p: { x: number; y: number } | null, px?: number) => void;
 		/** click (press and release within 4 px, no handle): world point in m */
 		onpick?: (p: { x: number; y: number }) => void;
-		onhandle?: (id: string, x: number, y: number, phase: 'move' | 'end') => void;
+		/** px = m per px */
+		onhandle?: (id: string, x: number, y: number, phase: 'move' | 'end', px: number) => void;
 		onframe?: (ms: number) => void;
 	} = $props();
 
@@ -385,10 +395,13 @@
 		drag = { kind: 'pan', x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy, moved: false };
 	}
 	function handleDown(e: PointerEvent, hd: Handle) {
+		if (hd.off) return;
 		e.stopPropagation();
 		(e.currentTarget as Element).setPointerCapture(e.pointerId);
 		drag = { kind: 'handle', h: hd };
 	}
+	/** let go of a handle without an end of the drag; false = none is held */
+	export function letGo(): boolean { if (drag?.kind !== 'handle') return false; drag = null; return true; }
 	function move(e: PointerEvent) {
 		const b = host.getBoundingClientRect();
 		const p = toWorld(e.clientX - b.left, e.clientY - b.top);
@@ -398,10 +411,10 @@
 			if (!drag.moved) { drag = { ...drag, moved: true }; cancelAnimationFrame(anim); userMoved = true; }
 			view = { ...view, cx: drag.cx - (e.clientX - drag.x) / view.scale, cy: drag.cy + (e.clientY - drag.y) / view.scale };
 		} else if (drag?.kind === 'handle') {
-			onhandle?.(drag.h.id, p.x, p.y, 'move');
+			onhandle?.(drag.h.id, p.x, p.y, 'move', 1 / view.scale);
 		} else if (drag?.kind === 'draw') {
 			drag = { ...drag, p1: p };
-		} else { onhover?.(p); onpoint?.({ kind: 'move', x: p.x, y: p.y, px: 1 / view.scale, shift: e.shiftKey, touch: e.pointerType === 'touch' }); }
+		} else { onhover?.(p, 1 / view.scale); onpoint?.({ kind: 'move', x: p.x, y: p.y, px: 1 / view.scale, shift: e.shiftKey, touch: e.pointerType === 'touch' }); }
 	}
 	function up(e: PointerEvent) {
 		if (drag?.kind === 'draw') {
@@ -414,7 +427,7 @@
 		if (drag?.kind === 'handle') {
 			const b = host.getBoundingClientRect();
 			const p = toWorld(e.clientX - b.left, e.clientY - b.top);
-			onhandle?.(drag.h.id, p.x, p.y, 'end');
+			onhandle?.(drag.h.id, p.x, p.y, 'end', 1 / view.scale);
 		} else if (drag?.kind === 'pan' && !drag.moved && (onpoint || onpick)) {
 			const b = host.getBoundingClientRect(), p = toWorld(e.clientX - b.left, e.clientY - b.top);
 			if (onpoint) onpoint({ kind: 'click', x: p.x, y: p.y, px: 1 / view.scale, shift: e.shiftKey, touch: e.pointerType === 'touch' });
@@ -453,6 +466,7 @@
 			{@const q = toPx(bx.x1, bx.y0)}
 			<g class="bx" data-tip={bx.tip}><rect x={p.px} y={p.py} width={Math.max(0, q.px - p.px)} height={Math.max(0, q.py - p.py)} /><text x={p.px + 3} y={p.py - 4}>{bx.label}</text></g>
 		{/each}
+		{@render under?.({ w, h, roof, scale: view.scale, toPx, toWorld })}
 		{#if axisDraw}
 			{@const A = axisDraw}
 			<g class="ax">
@@ -509,9 +523,10 @@
 				{@const c = toPx(hd.cx, hd.cy)}
 				<circle class="ring" cx={c.px} cy={c.py} r={hd.ring * view.scale} />
 			{/if}
-			<rect class="hd" x={p.px - hs / 2} y={p.py - hs / 2} width={hs} height={hs} data-tip={hd.tip} role="slider" aria-valuenow={0} tabindex="-1" onpointerdown={(e) => handleDown(e, hd)} />
+			<rect class="hd" class:off={!!hd.off} x={p.px - hs / 2} y={p.py - hs / 2} width={hs} height={hs} data-tip={hd.tip} role="slider" aria-valuenow={0} tabindex="-1" onpointerdown={(e) => handleDown(e, hd)} />
 		{/each}
 	</svg>
+	{@render over?.({ w, h, roof, scale: view.scale, toPx, toWorld })}
 	{#if failed}<div class="fail">{failed}</div>{/if}
 </div>
 
@@ -521,6 +536,7 @@
 	canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 	.ov { position: absolute; inset: 0; pointer-events: none; }
 	.hd { fill: color-mix(in srgb, var(--pick) 25%, transparent); stroke: var(--pick); stroke-width: 1.5; pointer-events: all; cursor: grab; }
+	.hd.off, .hd.off:hover { fill: color-mix(in srgb, var(--ink-3) 30%, transparent); stroke: var(--ink-3); cursor: not-allowed; }
 	.hd:hover { fill: color-mix(in srgb, var(--pick) 60%, transparent); }
 	.fl { fill: none; stroke: var(--ink); stroke-width: 1.1; opacity: 0.62; }
 	.fm { fill: none; stroke: var(--ink); stroke-width: 1.3; opacity: 0.85; }

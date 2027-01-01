@@ -102,7 +102,7 @@ export function buildTree(data: unknown, issues: readonly SpecIssue[], steps?: (
 			});
 			folders.push({ ...node('rfolder', `/results/${sec}`, label, items.length ? String(items.length) : '', kids), section: sec, addable: true });
 		}
-		out.push(node('results', '/results', 'Results', '', folders, ['datasets', 'evaluations', 'tables', 'plots']));
+		out.push({ ...node('results', '/results', 'Results', '', folders, ['datasets', 'evaluations', 'tables', 'plots']), addable: true });
 	}
 	if (isObj(data.provenance)) out.push(node('provenance', '/provenance', 'Provenance', String(Object.keys((data.provenance.values as O) ?? {}).length)));
 	if (Array.isArray(data.assumptions)) out.push(node('assumptions', '/assumptions', 'Assumptions', String(data.assumptions.length)));

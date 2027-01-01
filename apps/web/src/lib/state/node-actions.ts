@@ -4,8 +4,9 @@
 import { parseYamlDocument } from '@amp/spec/yaml-edit';
 import type { IconName } from '../icons/map';
 import type { TreeNode } from './tree';
+import { repeatNo } from './array-ops.ts';
 
-export type TreeAction = 'show' | 'rename' | 'duplicate' | 'toggle' | 'up' | 'down' | 'yaml' | 'delete';
+export type TreeAction = 'show' | 'rename' | 'duplicate' | 'repeat' | 'toggle' | 'up' | 'down' | 'yaml' | 'delete';
 export interface NodeAction { id: TreeAction; icon: IconName; name: string; tip?: string; key?: string; /** why it does not apply ('' = it does) */ no: string }
 
 const NAMED = new Set(['param', 'feature', 'material', 'phys', 'bc', 'coupling', 'study', 'result']);
@@ -24,6 +25,7 @@ export function nodeActions(n: TreeNode, siblings: number, also = 0): NodeAction
 		{ id: 'show', icon: 'show', name: 'Show', tip: 'in the graphics', no: result && n.section === 'plots' ? '' : 'plots only' },
 		{ id: 'rename', icon: 'rename', name: 'Rename', key: 'F2', no: fixed || (mesh ? 'has no name' : '') },
 		{ id: 'duplicate', icon: 'duplicate', name: 'Duplicate', no: fixed || twice },
+		{ id: 'repeat', icon: 'copies', name: 'Repeat', tip: 'a row or a lattice of copies; what uses the shape then uses all of them', no: n.kind === 'feature' ? repeatNo(n.sub ?? '') : 'shapes only' },
 		{ id: 'toggle', icon: 'disable', name: n.off ? 'Enable' : 'Disable', tip: result ? (n.off ? 'compute it again' : 'not computed, nor what reads it') : n.off ? 'use it again' : 'left out of the geometry and the solve', no: fixed || (result || n.kind === 'feature' || n.kind === 'bc' ? '' : 'shapes, conditions and results') },
 		{ id: 'up', icon: 'up', name: 'Move up', no: order || (at === 0 ? 'already first' : '') },
 		{ id: 'down', icon: 'down', name: 'Move down', no: order || (at >= siblings - 1 ? 'already last' : '') },

@@ -67,7 +67,7 @@ export const asWhole = (v: number): number => (Math.abs(v - Math.round(v)) <= 1e
 export function boundsMessage(si: number, dim: DimSpec, b?: Bounds): string | null {
   if (!Number.isFinite(si)) return 'value is not finite (overflow or division by zero)';
   if (!b) return null;
-  const u = dim === '*' ? '' : ` ${units.formatUnit(units.parseUnit(dim).dim)}`;
+  const u = isDimless(dim) ? '' : ` ${units.formatUnit(units.parseUnit(dim).dim)}`;
   const shown = `${si}${u}`;
   if (b.whole && !Number.isInteger(asWhole(si))) return `must be a whole number (got ${shown})`;
   if (b.gt !== undefined && !(si > b.gt)) return `must be > ${b.gt}${u} (got ${shown})`;

@@ -12,9 +12,8 @@
 	import Icon from '../icons/Icon.svelte';
 	import Menu, { type MenuAt, type MenuItem } from '../ui/Menu.svelte';
 	import { treeIcons } from '../icons/map';
-	import type { MenuEntry } from '../results/plot-ops';
-	import { ADD_PARENTS, type ModelMenuEntry } from '../state/edit-ops';
-	type AnyEntry = MenuEntry | ModelMenuEntry;
+	import { ADD_PARENTS } from '../state/edit-ops';
+	import type { NodeEntry as AnyEntry } from '../state/tool-entries';
 	const ADDS = new Set<string>(ADD_PARENTS);
 	let {
 		nodes,
@@ -93,15 +92,18 @@
 	let pop = $state.raw<{ n: TreeNode; add: boolean; items: MenuItem[]; at: MenuAt; keys: boolean; seq: number } | null>(null);
 	let seq = 0;
 	const addItems = (n: TreeNode): MenuItem[] => (menu?.(n) ?? []).map((e, i) => ({ id: `add:${i}`, label: e.label, tip: e.tip, no: e.disabled, icon: entryIcon(n, e), ...('head' in e && e.head ? { head: e.head } : {}) }));
-	const entryIcon = (n: TreeNode, e: AnyEntry) => ('kind' in e ? treeIcons({ kind: e.kind, sub: e.type }) : treeIcons({ kind: 'result', section: e.section, sub: e.type }))[0] ?? (n.kind === 'mesh' || n.kind === 'params' ? n.kind : 'material');
+	const entryIcon = (n: TreeNode, e: AnyEntry) => ('tool' in e ? e.icon : ('kind' in e ? treeIcons({ kind: e.kind, sub: e.type }) : treeIcons({ kind: 'result', section: e.section, sub: e.type }))[0] ?? (n.kind === 'mesh' || n.kind === 'params' ? n.kind : 'material'));
 	const rowEl = (n: TreeNode) => root?.querySelector<HTMLElement>(`[data-row="${CSS.escape(n.key)}"]`);
 	/** under the text of the row, for a menu opened with a key */
 	const under = (n: TreeNode): MenuAt => { const r = rowEl(n)?.getBoundingClientRect(); return { x: (r?.left ?? 0) + 40, y: r?.bottom ?? 0 }; };
 	function openMenu(n: TreeNode, at: MenuAt, keys = false) {
 		if (!actions) return;
-		const add: MenuItem = { id: 'add', label: 'Add', icon: 'add', ...(canAdd(n) ? { sub: addItems(n) } : { no: 'nothing goes under this row' }) };
+		// a folder: what goes into it, then the actions; a row with a name: its own actions stay on top
+		const own = renamable(n), add = canAdd(n) ? addItems(n) : [];
+		if (own && add[0] && !add[0].head) add[0] = { ...add[0], head: `Add to ${n.label}` };
 		const line = new Set(['show', 'up', 'yaml', 'delete']);
-		pop = { n, add: false, at, keys, seq: ++seq, items: [add, ...actions(n).map((a) => ({ id: a.id, label: a.name, icon: a.icon, key: a.key, tip: a.tip, no: a.no, line: line.has(a.id) }))] };
+		const acts: MenuItem[] = actions(n).map((a, i) => ({ id: a.id, label: a.name, icon: a.icon, key: a.key, tip: a.tip, no: a.no, line: i ? line.has(a.id) : !own && add.length > 0 }));
+		pop = { n, add: false, at, keys, seq: ++seq, items: own ? [...acts, ...add] : [...add, ...acts] };
 	}
 	function openAdd(n: TreeNode, el: HTMLElement, keys: boolean) { const r = el.getBoundingClientRect(); pop = { n, add: true, at: { x: r.left, y: r.bottom + 2 }, keys, seq: ++seq, items: addItems(n) }; }
 	function picked(i: MenuItem) {

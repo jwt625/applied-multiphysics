@@ -37,13 +37,19 @@ export interface ModelMenuEntry {
 }
 
 export type TreeOp =
-	/** from, to: ids of the two physics of a coupling; value: of a parameter */
-	| { op: 'add'; parent: string; type: string; id?: string; from?: string; to?: string; value?: number | string }
+	/** from, to: ids of the two physics of a coupling; value: of a parameter; settings: of a shape that is complete already, as a drawn one is */
+	| { op: 'add'; parent: string; type: string; id?: string; from?: string; to?: string; value?: number | string; settings?: O }
 	| { op: 'delete'; pointer: string }
 	| { op: 'duplicate'; pointer: string; id?: string }
 	| { op: 'rename'; pointer: string; id: string }
+	/** an array behind a shape, with what used the shape using the array; settings: count and step to start with */
+	| { op: 'repeat'; pointer: string; settings?: O }
+	/** several complete shapes at once, as an import brings them */
+	| { op: 'shapes'; shapes: ReadonlyArray<{ type: string; id: string; settings: O }> }
 	/** one place up (-1) or down (1) in its list */
 	| { op: 'move'; pointer: string; by: -1 | 1 }
+	/** the rows of a list, such as the points of an outline or the layers of an extrusion; `from`: the old row each one comes from (null = new), else found by comparing */
+	| { op: 'rows'; pointer: string; rows: readonly unknown[]; from?: ReadonlyArray<number | null> }
 	/** switch a shape, a condition or a results node off or on (`enabled: false`) */
 	| { op: 'toggle'; pointer: string }
 	/** names of a selection: `pointer` is the list, or the entry that has one `select`; `set` replaces, else `remove` then `add` */
@@ -159,15 +165,54 @@ const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** `<id>.` as an expression prefix (not after a letter, digit, `_` or `.`); selection strings are not expressions. */
 export const exprRe = (id: string) => new RegExp(`(^|[^A-Za-z0-9_.])${reEsc(id)}(?=\\.[A-Za-z_])`, 'g');
 
-export function selPieces(s: string): { kind: string; pieces: string[]; rest: string } | null {
+/** A name of a part: `dom:a.3&b.top#2` = shapes a and b, their parts '.3' and '.top', `rest` '.top#2' of the last one. */
+export interface SelName { kind: string; pieces: string[]; subs: string[]; rest: string }
+export function selPieces(s: string): SelName | null {
 	const m = ENTITY_ID.exec(s);
-	return m ? { kind: m[1]!, pieces: m[2]!.split('&'), rest: `${m[3] ?? ''}${m[4] ?? ''}` } : null;
+	if (!m) return null;
+	const p = m[2]!.split('&').map((x) => { const k = x.indexOf('.'); return k < 0 ? [x, ''] : [x.slice(0, k), x.slice(k)]; });
+	return { kind: m[1]!, pieces: p.map((x) => x[0]!), subs: p.map((x, k) => (k === p.length - 1 ? (m[3] ?? '') : x[1]!)), rest: `${m[3] ?? ''}${m[4] ?? ''}` };
+}
+/** the name again, with `rest` after the last shape */
+export const selText = (s: SelName, rest = s.rest): string => `${s.kind}:${s.pieces.map((p, k) => p + (k === s.pieces.length - 1 ? '' : s.subs[k])).join('&')}${rest}`;
+
+/** per array: the shape it repeats, through arrays of arrays, and the shapes inside that one, whose names stand after
+ *  the number of the copy (`teeth.3.core.top`, of all copies `teeth.core.top`) */
+export type Arrays = ReadonlyMap<string, { of: string; inner: ReadonlySet<string> }>;
+export function arraysOf(data: unknown): Arrays {
+	const F = new Map(arr(isObj(data) && isObj(data.geometry) ? data.geometry.features : null).filter(isObj).map((f) => [str(f.id), f])), out = new Map<string, { of: string; inner: Set<string> }>();
+	const inputs = (f: O | undefined): string[] => { const s = f && isObj(f.settings) ? f.settings : {}; return [s.input, s.base, ...arr(s.inputs), ...arr(s.tools)].filter((x): x is string => typeof x === 'string'); };
+	for (const [id, f] of F) if (f.type === 'array') {
+		let of = id;
+		for (let k = 0; k <= F.size && F.get(of)?.type === 'array'; k++) of = inputs(F.get(of))[0] ?? '';
+		const inner = new Set<string>(), walk = (x: string) => { for (const y of inputs(F.get(x))) if (!inner.has(y)) { inner.add(y); walk(y); } };
+		walk(of); out.set(id, { of, inner });
+	}
+	return out;
+}
+/** In a part of the name of an array ('.3.core.top'): which shape's own part is meant, and how much stands before it. */
+export function insideCopy(A: Arrays, shape: string, sub: string): { shape: string; before: string } {
+	const a = A.get(shape), n = /^(?:\.\d+)+(?=\.|$)/.exec(sub)?.[0] ?? '';
+	if (!a) return { shape, before: '' };
+	const next = /^\.([^.#]+)/.exec(sub.slice(n.length))?.[1];
+	if (next && a.inner.has(next)) { const in2 = insideCopy(A, next, sub.slice(n.length + 1 + next.length)); return { shape: in2.shape, before: `${n}.${next}${in2.before}` }; }
+	return { shape: a.of, before: n };
+}
+/** every shape a name says, also those behind the number of a copy */
+export function shapesIn(A: Arrays, s: SelName): string[] {
+	return s.pieces.flatMap((p, k) => { const b = A.has(p) ? insideCopy(A, p, s.subs[k]!).before : ''; return [p, ...b.split('.').filter((x) => x && !/^\d+$/.test(x))]; });
+}
+/** the name after the shape `from` is called `to` */
+export function renameIn(A: Arrays, s: SelName, from: string, to: string): string {
+	const sub = (p: string, x: string) => { const b = A.has(p) ? insideCopy(A, p, x.replace(/#.*$/, '')).before : ''; return b.split('.').map((y) => (y === from ? to : y)).join('.') + x.slice(b.length); };
+	const last = s.pieces.length - 1;
+	return selText({ ...s, pieces: s.pieces.map((p) => (p === from ? to : p)), subs: s.subs.map((x, k) => (k === last ? x : sub(s.pieces[k]!, x))) }, sub(s.pieces[last]!, s.rest));
 }
 
 /** Places (JSON Pointers) where `id` is referenced, outside `skip` (a pointer prefix) and the path sections. */
 export function referencesTo(data: unknown, id: string, skip = ''): string[] {
 	const out: string[] = [];
-	const re = exprRe(id);
+	const re = exprRe(id), A = arraysOf(data);
 	const walk = (v: unknown, keys: PathKey[], key: string) => {
 		const p = ptrOf(keys);
 		if (skip && (p === skip || p.startsWith(`${skip}/`))) return;
@@ -176,7 +221,7 @@ export function referencesTo(data: unknown, id: string, skip = ''): string[] {
 			if (TEXT_KEYS.has(key)) return;
 			const sel = selPieces(v);
 			re.lastIndex = 0;
-			if (v === id || (sel ? sel.pieces.includes(id) : re.test(v))) out.push(p);
+			if (v === id || (sel ? shapesIn(A, sel).includes(id) : re.test(v))) out.push(p);
 			return;
 		}
 		if (Array.isArray(v)) { v.forEach((x, i) => walk(x, [...keys, i], key)); return; }

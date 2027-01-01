@@ -19,6 +19,9 @@
 //   (exterior on both sides, e.g. an electrode's bottom edge on the target's own boundary) are carried on the result and through later booleans; a final boundary
 //   whose every piece lies on footprints of entity X also lists `bnd:X` in `parent` (X's ancestors in `ancestors`), so
 //   a shared edge resolves from both owners' names (CONTRACTS-v0 changelog: selections match split pieces).
+// - array F of I (DevLog-097): copy n = 1.. is the shape of I moved by (n - 1) steps. A name of I (`I`, `I.<sub>`,
+//   `I#k`) becomes `F.<n>`, `F.<n>.<sub>`, `F.<n>#k`; a name that I took over from another feature X becomes
+//   `F.<n>.X.<sub>`. The name without the number (`F`, `F.<sub>`) and the names of I stand for all copies (ancestors).
 
 import { type Curve, type Vec2, point, deriv, reverse, project } from './curves.ts';
 import { arrange, type Arrangement } from './arrangement.ts';
@@ -44,7 +47,7 @@ export interface EdgeRec {
 export interface PointRec { id: string; p: Vec2; parent?: string[]; anc?: string[] }
 /** A boundary piece removed by a difference (tool edge with exterior on both sides): curve and the tool entity. */
 export interface Footprint { curve: Curve; id: string; anc?: string[] }
-export interface Obj { feature: string; domains: DomainRec[]; edges: EdgeRec[]; points: PointRec[]; curveOnly: boolean; footprints?: Footprint[] }
+export interface Obj { feature: string; domains: DomainRec[]; edges: EdgeRec[]; points: PointRec[]; curveOnly: boolean; footprints?: Footprint[]; /** of an array: number of copies, those of an array inside it counted in */ copies?: number }
 
 export type Feature =
   | { id: string; type: 'rect'; x: [number, number]; y: [number, number] }
@@ -57,7 +60,8 @@ export type Feature =
   | { id: string; type: 'union'; inputs: string[] }
   | { id: string; type: 'intersection'; inputs: string[] }
   | { id: string; type: 'difference'; target: string; tools: string[]; keepTools?: boolean }
-  | { id: string; type: 'fragment'; inputs: string[] };
+  | { id: string; type: 'fragment'; inputs: string[] }
+  | { id: string; type: 'array'; input: string; count: number; step: Vec2 };
 
 export interface GeometrySpec2D { dim?: 2; axisym?: boolean; features: Feature[] }
 
@@ -88,7 +92,8 @@ export interface Geometry2D {
   warnings: string[];
 }
 
-const ID_RE = /^[A-Za-z_][A-Za-z0-9_-]*$/;
+/** `a.3`: copy 3 of an array of solids, as a footprint of a stack (stack.ts) */
+const ID_RE = /^[A-Za-z_][A-Za-z0-9_-]*(\.\d+)*$/;
 const uniqNot = (l: string[], self: string) => [...new Set(l)].filter((x) => x !== self);
 const fail = (m: string): never => {
   throw new Error(`geom: ${m}`);
@@ -205,6 +210,66 @@ function pixelMap(f: Extract<Feature, { type: 'pixels' }>): Obj {
   return { feature: id, curveOnly: false, domains: Array.from(dom, () => ({ id })), edges, points: [] };
 }
 
+// ---------------------------------------------------------------- arrays
+
+/** most copies of an array, those of an array inside it counted in: the time to build grows with the square */
+export const MAX_COPIES = 2000;
+
+/** Why an array cannot have this count or step, or null. `inner` = copies in its input. */
+export function arrayProblem(count: number, step: readonly number[], inner = 1): { at: 'count' | 'step'; text: string } | null {
+  const c = (text: string) => ({ at: 'count' as const, text });
+  if (!Number.isFinite(count) || !Number.isInteger(count)) return c(`the count must be a whole number (got ${Number(count.toPrecision(6))})`);
+  if (count < 1) return c(`the count is ${count}: an array has at least 1 copy, the shape itself; for none, switch the array off or take it out`);
+  if (count * inner > MAX_COPIES) return c(`${inner > 1 ? `${count} x ${inner} = ${count * inner}` : count} copies: at most ${MAX_COPIES} are built, because the time grows with the square of the number; use a periodic cell for longer rows`);
+  if (!step.every(finite)) return { at: 'step', text: 'the step must be finite' };
+  if (count > 1 && step.every((x) => x === 0)) return { at: 'step', text: 'the step is 0: all copies would lie on each other' };
+  return null;
+}
+
+/** `name` is that of feature `id` or of a part of it */
+const isOwn = (id: string, name: string) => name === id || name.startsWith(`${id}.`) || name.startsWith(`${id}#`);
+/** Name of an entity in copy n of array `id` over input `input` (n = null: the name for all copies). */
+export function copyName(id: string, input: string, n: number | null, name: string): string {
+  const own = isOwn(input, name), to = n === null ? id : `${id}.${n}`;
+  return own ? to + name.slice(input.length) : `${to}.${name}`;
+}
+
+/**
+ * Every name that copy n of an entity answers to: `names` = the entity's own name and its other names in the input.
+ * With an array as the input, `F.2` is the second copy of F and never the second inner copy of all of them.
+ */
+export function copyNames(id: string, input: string, n: number, names: readonly string[], ofArray: boolean): string[] {
+  return names.flatMap((x) => {
+    if (ofArray && !isOwn(input, x)) return [x];
+    const all = copyName(id, input, null, x);
+    return [copyName(id, input, n, x), ...(ofArray && /^\.\d/.test(all.slice(id.length)) ? [] : [all]), x];
+  });
+}
+
+const shifted = (p: Vec2, d: Vec2): Vec2 => [p[0] + d[0], p[1] + d[1]];
+const shiftCurve = (c: Curve, d: Vec2): Curve => (c.kind === 'line' ? { kind: 'line', a: shifted(c.a, d), b: shifted(c.b, d) } : { ...c, c: shifted(c.c, d) });
+
+function arrayObj(f: Extract<Feature, { type: 'array' }>, o: Obj): Obj {
+  const no = arrayProblem(f.count, f.step, o.copies ?? 1);
+  if (no) fail(`${f.id}: ${no.text}`);
+  const nD = o.domains.length, nOrd = o.edges.reduce((a, e) => Math.max(a, e.ord + 1), 0);
+  const out: Obj = { feature: f.id, domains: [], edges: [], points: [], curveOnly: o.curveOnly, copies: f.count * (o.copies ?? 1) };
+  const foot: Footprint[] = [];
+  for (let n = 1; n <= f.count; n++) {
+    const d: Vec2 = [(n - 1) * f.step[0], (n - 1) * f.step[1]];
+    const names = (kind: string, r: { id: string; parent?: string[]; anc?: string[] }) => {
+      const id = copyName(f.id, f.input, n, r.id), old = [r.id, ...(r.anc ?? []).map((x) => x.slice(4))];
+      return { id, ...(r.parent ? { parent: r.parent.map((x) => x.slice(0, 4) + copyName(f.id, f.input, n, x.slice(4))) } : {}), anc: uniqNot(copyNames(f.id, f.input, n, old, o.copies !== undefined).map((x) => `${kind}:${x}`), `${kind}:${id}`) };
+    };
+    for (const r of o.domains) out.domains.push(names('dom', r));
+    for (const e of o.edges) out.edges.push({ ...e, ...names('bnd', e), curve: shiftCurve(e.curve, d), left: e.left < 0 ? -1 : e.left + (n - 1) * nD, right: e.right < 0 ? -1 : e.right + (n - 1) * nD, ord: e.ord + (n - 1) * nOrd });
+    for (const p of o.points) out.points.push({ ...names('pnt', p), p: shifted(p.p, d) });
+    for (const p of o.footprints ?? []) foot.push({ ...names('bnd', p), curve: shiftCurve(p.curve, d) });
+  }
+  if (foot.length) out.footprints = foot;
+  return out;
+}
+
 // ---------------------------------------------------------------- booleans
 
 type Op = 'union' | 'intersection' | 'difference' | 'fragment' | 'final';
@@ -217,6 +282,10 @@ export interface CombineResult {
   domOrigins: Array<Array<[number, number]>>;
   /** per result edge record (obj.edges order): its source entities as [input object index, entity id] */
   edgeSrc: Array<Array<[number, string]>>;
+}
+
+function copiesOverlap(ids: string[], array: string): never {
+  return fail(`copies ${ids.slice(0, 2).join(' and ')} overlap: make the step of ${array} larger, or join them into one body with a union that has ${array} as its input`);
 }
 
 export function combine(op: Op, fid: string, objs: Obj[], tol: number): CombineResult {
@@ -293,10 +362,15 @@ export function combine(op: Op, fid: string, objs: Obj[], tol: number): CombineR
     if (op === 'union') group[f] = 'U';
     else if (op === 'intersection') { if (objs.every((_, i) => os.has(i))) group[f] = 'U'; }
     else if (op === 'difference') {
-      if (os.has(0) && os.size === 1) group[f] = String(o[0]);
+      if (os.has(0) && os.size === 1) {
+        // the copies of an array may lie on each other; which of them owns the overlap is not decided here
+        if (o.length > 1) copiesOverlap(o.map((k) => objs[0]!.domains[keyDom[k]!]!.id), objs[0]!.feature);
+        group[f] = String(o[0]);
+      }
     } else {
-      if (op === 'final' && os.size > 1) {
+      if (op === 'final' && o.length > 1) {
         const ids = o.map((k) => objs[keyObj[k]!]!.domains[keyDom[k]!]!.id);
+        if (os.size === 1) copiesOverlap(ids, objs[keyObj[o[0]!]!]!.feature);
         fail(`overlapping domains ${ids.join(', ')} without a boolean: resolve the overlap with difference, union or fragment`);
       }
       group[f] = o.join(',');
@@ -555,6 +629,24 @@ function bboxOfObjs(objs: Obj[]): [number, number, number, number] {
   return [x0, y0, x1, y1];
 }
 
+/** The extent with the copies of arrays: each reaches as far as its input (a union: all its inputs) and the last step. */
+function withArrays(features: readonly Feature[], prims: Obj[], bb0: [number, number, number, number]): [number, number, number, number] {
+  if (!features.some((f) => f.type === 'array')) return bb0;
+  type Box = [number, number, number, number];
+  const own = new Map(prims.map((o) => [o.feature, bboxOfObjs([o])])), join = (l: Array<Box | undefined>): Box => l.reduce<Box>((a, b) => (b ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : a), [Infinity, Infinity, -Infinity, -Infinity]);
+  const out: Box[] = [bb0];
+  for (const f of features) {
+    if (f.type === 'array') {
+      const b = own.get(f.input);
+      if (!b || arrayProblem(f.count, f.step)) continue;   // said when the array is built
+      const d = [(f.count - 1) * f.step[0], (f.count - 1) * f.step[1]] as const, r = join([b, [b[0] + d[0], b[1] + d[1], b[2] + d[0], b[3] + d[1]]]);
+      own.set(f.id, r); out.push(r);
+    } else if (f.type === 'difference') { const b = own.get(f.target); if (b) own.set(f.id, b); }
+    else if (f.type === 'union' || f.type === 'intersection' || f.type === 'fragment') own.set(f.id, join((f.inputs ?? []).map((x) => own.get(x))));
+  }
+  return join(out);
+}
+
 /** Build a 2D geometry from an ordered feature list (lengths in metres). */
 /**
  * Build a 2D geometry from features. `mergeCurvePieces` (default true): consecutive arc / ellipse-arc pieces of one
@@ -569,8 +661,8 @@ export function buildGeometry2D(spec: GeometrySpec2D, opts: { relTol?: number; m
   const all: Obj[] = [];
   const seen = new Set<string>();
   const prims: Obj[] = [];
-  for (const f of spec.features) if (!['union', 'intersection', 'difference', 'fragment'].includes(f.type)) prims.push(primitive(f));
-  const bb0 = bboxOfObjs(prims);
+  for (const f of spec.features) if (!['union', 'intersection', 'difference', 'fragment', 'array'].includes(f.type)) prims.push(primitive(f));
+  const bb0 = withArrays(spec.features, prims, bboxOfObjs(prims));
   const scale = hyp2(bb0[2] - bb0[0], bb0[3] - bb0[1]);
   if (!(scale > 0)) fail('empty geometry');
   const tol = (opts.relTol ?? 1e-9) * scale;
@@ -601,7 +693,8 @@ export function buildGeometry2D(spec: GeometrySpec2D, opts: { relTol?: number; m
     seen.add(f.id);
     let o: Obj;
     if (f.type === 'union' || f.type === 'intersection' || f.type === 'fragment') {
-      if (!Array.isArray(f.inputs) || f.inputs.length < (f.type === 'fragment' ? 1 : 2)) fail(`${f.id}: ${f.type} needs inputs`);
+      const alone = f.type === 'fragment' || (f.type === 'union' && Array.isArray(f.inputs) && built.get(f.inputs[0]!)?.copies !== undefined);
+      if (!Array.isArray(f.inputs) || f.inputs.length < (alone ? 1 : 2)) fail(`${f.id}: ${f.type} needs inputs`);
       const ins = take(f.inputs, f.id);
       for (const x of f.inputs) live.delete(x);
       o = combine(f.type, f.id, ins, tol).obj;
@@ -615,6 +708,10 @@ export function buildGeometry2D(spec: GeometrySpec2D, opts: { relTol?: number; m
       else for (const x of f.tools) live.set(x, built.get(x)!);
       o = combine('difference', f.id, ins, tol).obj;
       if (!o.domains.length) fail(`${f.id}: difference removes the whole target`);
+    } else if (f.type === 'array') {
+      const [src] = take([f.input], f.id);
+      live.delete(f.input);
+      o = arrayObj(f, src!);
     } else o = prims[pi++]!;
     live.set(f.id, o);
     built.set(f.id, o);

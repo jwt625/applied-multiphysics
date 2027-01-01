@@ -1,0 +1,174 @@
+999
+Written by hand for this test after the published DXF reference, in the order CAD programs use; not saved by a program
+  0
+SECTION
+  2
+HEADER
+  9
+$ACADVER
+  1
+AC1015
+  9
+$INSUNITS
+ 70
+4
+  0
+ENDSEC
+  0
+SECTION
+  2
+TABLES
+  0
+TABLE
+  2
+LAYER
+ 70
+1
+  0
+LAYER
+  2
+0
+ 70
+0
+ 62
+7
+  6
+CONTINUOUS
+  0
+ENDTAB
+  0
+ENDSEC
+  0
+SECTION
+  2
+ENTITIES
+  0
+LWPOLYLINE
+  5
+2A
+330
+1F
+100
+AcDbEntity
+  8
+0
+100
+AcDbPolyline
+ 90
+5
+ 70
+1
+ 43
+0.0
+ 10
+0.000000
+ 20
+0.000000
+ 10
+40.000000
+ 20
+0.000000
+ 10
+40.000000
+ 20
+10.000000
+ 42
+0.414214
+ 10
+35.000000
+ 20
+15.000000
+ 10
+0.000000
+ 20
+15.000000
+  0
+LWPOLYLINE
+  5
+2A
+330
+1F
+100
+AcDbEntity
+  8
+HOLES
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 43
+0.0
+ 10
+10.000000
+ 20
+5.000000
+ 10
+20.000000
+ 20
+5.000000
+ 10
+20.000000
+ 20
+10.000000
+ 10
+10.000000
+ 20
+10.000000
+  0
+CIRCLE
+  5
+2C
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+30.0
+ 20
+7.5
+ 40
+2.0
+  0
+LINE
+  8
+L
+ 10
+50.0
+ 20
+0.0
+ 11
+60.0
+ 21
+0.0
+  0
+LINE
+  8
+L
+ 10
+60.0
+ 20
+0.0
+ 11
+55.0
+ 21
+8.0
+  0
+LINE
+  8
+L
+ 10
+55.0
+ 20
+8.0
+ 11
+50.0
+ 21
+0.0
+  0
+ENDSEC
+  0
+EOF

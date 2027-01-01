@@ -275,3 +275,20 @@ test('malformed patches get readable errors; forbidden keys are refused in point
   assert.equal(log.ops.length, 0);
   assert.equal(log.text, KIRSCH);
 });
+
+test('drop: the newest edit is gone without a record, and what could be redone still can be', async () => {
+  const log = await createOpLog(KIRSCH, { registry: reg, clock }), step = (v: number) => [{ op: 'replace' as const, path: '/params/D/value', value: v }];
+  await log.apply(step(8), user); await log.apply(step(7), user); await log.undo(user);
+  const was = log.toJSONL(), text = log.text, head = log.head;
+  const a = await log.apply(step(6), user);
+  assert.equal(log.canRedo, false);
+  await log.apply(step(5), user, { coalesce: { windowMs: 60000 } });
+  assert.equal((await log.drop(a.seq))?.seq, a.seq);
+  assert.deepEqual([log.toJSONL(), log.text, log.head, log.canRedo], [was, text, head, true]);
+  // an undo, an older edit and one that was there before the session are left alone
+  assert.equal(await log.drop(log.ops.length), null); assert.equal(await log.drop(1), null);
+  await log.redo(user);
+  assert.match(log.text, /D: \{value: 7,/);
+  const again = await replayJSONL(log.toJSONL(), { registry: reg });
+  assert.ok(again.ok);
+});
