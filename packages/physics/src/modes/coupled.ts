@@ -155,9 +155,9 @@ export function sampleNodal(mesh: Mesh, data: Float64Array, space: string, c: nu
 
 function isP2(mesh: Mesh, space: string, n: number): boolean {
   if (n !== nNodes(mesh)) throw new Error(`coupled field has ${n} values, the study mesh ${nNodes(mesh)} nodes (not the same mesh)`);
-  if (space === 'H1P2') { if (mesh.cells.type !== 'tri6') throw new Error('H1P2 field on a mesh without tri6 cells'); return true; }
+  if (space === 'H1P2') { if (mesh.cells.type !== 'tri6') throw new Error('a quadratic field needs a mesh of triangles with middle nodes'); return true; }
   if (space === 'H1P1') return false;
-  throw new Error(`coupled field space ${space}: nodal H1P1 / H1P2 expected`);
+  throw new Error(`a coupled field must have its values at the nodes of the mesh (got ${space})`);
 }
 
 /** Uniform-grid point locator over the mesh triangles (straight). */

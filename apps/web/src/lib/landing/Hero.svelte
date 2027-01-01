@@ -14,7 +14,7 @@
 	import { moving } from './moving.svelte';
 	import Pictures from './Pictures.svelte';
 
-	let { item, entry, text, span, rows, shape, marked = false }: { /** columns and rows of the grid of cards that it takes */ span: number; rows: number; /** top: over the full width; flat: one row high, text left */ shape: 'top' | 'flat' | 'tall'; /** the tree has just led here */ marked?: boolean; item: BannerItem; entry: CatalogEntry; /** description from the model file */ text: string } = $props();
+	let { item, entry, text, span, rows, shape, marked = false, end = false }: { /** ends with the last row of its section, see Card.svelte */ end?: boolean; /** columns and rows of the grid of cards that it takes */ span: number; rows: number; /** top: over the full width; flat: one row high, text left */ shape: 'top' | 'flat' | 'tall'; /** the tree has just led here */ marked?: boolean; item: BannerItem; entry: CatalogEntry; /** description from the model file */ text: string } = $props();
 	const id = $derived(item.model.id);
 	let box = $state<HTMLElement>(), stage = $state<HTMLElement>();
 	let near = $state(false);
@@ -35,7 +35,7 @@
 	});
 </script>
 
-<div class="hero card" id={cardAnchor(id)} class:marked class:top={shape === 'top'} class:flat={shape === 'flat'} style:grid-column={shape === 'top' ? '1 / -1' : `span ${span}`} style:grid-row="span {rows}" bind:this={box} role="group" aria-label={entry.title} onpointerenter={(e) => (over = e.pointerType !== 'touch')} onpointerleave={() => (over = false)} onfocusin={(e) => (focus = (e.target as Element).matches(':focus-visible'))} onfocusout={() => (focus = false)}>
+<div class="hero card" id={cardAnchor(id)} class:marked class:end class:top={shape === 'top'} class:flat={shape === 'flat'} style:grid-column={shape === 'top' ? '1 / -1' : `span ${span}`} style:grid-row="span {rows}" bind:this={box} role="group" aria-label={entry.title} onpointerenter={(e) => (over = e.pointerType !== 'touch')} onpointerleave={() => (over = false)} onfocusin={(e) => (focus = (e.target as Element).matches(':focus-visible'))} onfocusout={() => (focus = false)}>
 	<div class="info">
 		<div class="head"><a class="hit" href={modelHref(id, item.pictures[at]!)} data-sveltekit-reload>{entry.title}</a><button aria-expanded={details} aria-controls="facts-{id}" onclick={() => (details = !details)}>{details ? 'Picture' : 'Details'}</button></div>
 		<dl>{#each item.values as v (v.label)}<div><dd><b>{fmt(v.value, 4)}</b> {v.unit}</dd><dt>{v.label}</dt></div>{/each}</dl>
@@ -48,7 +48,7 @@
 </div>
 
 <style>
-	.hero { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); background: var(--surface); font-size: 12px; line-height: 1.4; transition: background-color 0.4s; }
+	.hero { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); background: var(--surface); font-size: 12px; line-height: 1.4; transition: background-color 0.4s; }
 	.hero.marked { background: var(--active); border-color: var(--active); }
 	/* what the numbers leave of the height of the rows */
 	.pic { position: relative; flex: 1 1 0; min-height: 200px; background: var(--bg); }

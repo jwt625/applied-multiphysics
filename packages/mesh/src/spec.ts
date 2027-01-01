@@ -33,7 +33,7 @@ export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions 
   const G = o.built ?? geometryFromSpec(geo, R), count = o.count ? { count: true } : {};
   const hmax = mb.size?.hmax !== undefined ? R.q(mb.size.hmax) : undefined;
   const boxes = G.dim === 3 && !G.stack && !G.revolve && G.solids.every((s) => s.type === 'box');
-  if (mb.size?.hmaxZ !== undefined && !boxes) throw new Error('mesh: size.hmaxZ sets the cell size along z of geometries made of boxes only; layers of an extrude feature take nz (number of cells) or dz (cell size)');
+  if (mb.size?.hmaxZ !== undefined && !boxes) throw new Error('mesh: an element size along z works in geometries made of boxes only; the layers of an extrusion take a number of cells or a cell size of their own');
   if (G.dim === 2) {
     const opts: MeshOptions2D = { order: o.order ?? 1, ...count };
     if (hmax !== undefined) opts.hmax = hmax;
@@ -46,7 +46,7 @@ export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions 
     if (per.length) opts.periodic = per;
     return mesh2d(G.geometry, opts);
   }
-  if (!hmax) throw new Error('mesh: 3D spec needs mesh.size.hmax');
+  if (!hmax) throw new Error('mesh: a 3D model needs a largest element size');
   if (G.stack) {
     const m2: MeshOptions2D = { hmax, ...count };
     if (mb.size?.hmin !== undefined) m2.hmin = R.q(mb.size.hmin);

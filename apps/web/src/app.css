@@ -22,6 +22,11 @@
 	--guide: rgba(255, 255, 255, 0.22);
 	--na: #8f8c86;
 	--shadow: rgba(0, 0, 0, 0.5);
+	/* boxes of the guide of a first visit: lighter than every card, in a wide dark shadow */
+	--note: #3a3a36;
+	--note-line: #d6d4c9;
+	--note-dim: #b9b7ad;
+	--note-shadow: rgba(0, 0, 0, 0.82);
 	/* drawings: slider rail and dimmed bodies, lines, outlines, faint and plain bodies, 3D background */
 	--track: #3a3a37;
 	--draw: #e8e8e8;

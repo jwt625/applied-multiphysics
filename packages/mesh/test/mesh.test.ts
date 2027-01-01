@@ -233,10 +233,10 @@ test('audit S2/S4: warnings for near-degenerate input; the vertex budget fails f
   assert.ok(m.warnings?.some((w) => w.startsWith('minimum angle')), JSON.stringify(m.warnings));
   // a clean mesh has no warnings
   assert.equal(mesh2d(buildGeometry2D({ features: plate }), { hmax: 0.005 }).warnings, undefined);
-  // a boundary shorter than 2 hmin is reported
+  // a boundary shorter than twice the smallest element size is reported
   const s = buildGeometry2D({ features: [{ id: 'r', type: 'rect', x: [0, 1], y: [0, 1] }, { id: 'tiny', type: 'rect', x: [0.5, 0.5 + 1e-6], y: [0.5, 0.5 + 1e-6] }, { id: 'd', type: 'difference', target: 'r', tools: ['tiny'] }] });
   const ms = mesh2d(s, { hmax: 0.1, hmin: 1e-3 });
-  assert.ok(ms.warnings?.some((w) => w.includes('bnd:tiny.') && w.includes('resolvable size')), JSON.stringify(ms.warnings));
+  assert.ok(ms.warnings?.some((w) => w.includes('bnd:tiny.') && w.includes('twice the smallest element size')), JSON.stringify(ms.warnings));
   const t0 = performance.now();
   assert.throws(() => mesh2d(buildGeometry2D({ features: [{ id: 'r', type: 'rect', x: [0, 1], y: [0, 1] }] }), { hmax: 1e-4 }), /at most 500,000 can be built in a sketch/);
   assert.ok(performance.now() - t0 < 500);

@@ -1626,6 +1626,10 @@
   "apps/web/test/sweep-reread.test.ts": 0.6,
   "packages/physics/test/gpu-waits.test.ts": 5.5,
   "packages/physics/test/half-turn.test.ts": 0.7,
-  "packages/post/test/half-turn.test.ts": 0.9
+  "packages/post/test/half-turn.test.ts": 0.9,
+  "packages/physics/test/names-of-parts.test.ts": 0.9,
+  "packages/physics/test/plain-messages.test.ts": 0.1,
+  "apps/web/test/rebuild-gaps.test.ts": 0.7,
+  "apps/web/test/guide.test.ts": 0.2
  }
 }

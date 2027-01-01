@@ -90,7 +90,7 @@ const needsOf = (m: PhysicsModule, spec: Spec, physicsId: string, study?: StudyL
 };
 
 function wrap(m: PhysicsModule): PhysicsModule {
-  if (!PHYSICS_STUDIES[m.type]) throw new Error(`physics '${m.type}' does not state which studies it solves (studies.ts)`);
+  if (!PHYSICS_STUDIES[m.type]) throw new Error(`physics '${m.type}' does not state which studies it solves`);
   return {
     type: m.type,
     dims: m.dims,

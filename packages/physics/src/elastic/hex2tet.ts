@@ -16,7 +16,7 @@ const KUHN = [[0, 1, 2, 6], [0, 2, 3, 6], [0, 3, 7, 6], [0, 7, 4, 6], [0, 4, 5, 
 const VTK: Record<string, number> = { '000': 0, '100': 1, '110': 2, '010': 3, '001': 4, '101': 5, '111': 6, '011': 7 };
 
 export function hexToTet10(m: Mesh): Mesh {
-  if (m.dim !== 3 || m.cells.type !== 'hex8' || m.facets.type !== 'quad4') throw new Error(`hexToTet10: needs a hex8 mesh with quad4 facets, got ${m.cells.type} / ${m.facets.type}`);
+  if (m.dim !== 3 || m.cells.type !== 'hex8' || m.facets.type !== 'quad4') throw new Error(`mesh: only a grid of blocks can be cut into tetrahedra, got ${m.cells.type} with faces ${m.facets.type}`);
   const X = m.nodes, nc = m.cells.domain.length, conn: number[] = [], dom: number[] = [];
   let span = 0;
   for (let d = 0; d < 3; d++) { let lo = Infinity, hi = -Infinity; for (let i = d; i < X.length; i += 3) { lo = Math.min(lo, X[i]!); hi = Math.max(hi, X[i]!); } span = Math.max(span, hi - lo); }
@@ -34,11 +34,11 @@ export function hexToTet10(m: Mesh): Mesh {
         const x = X[3 * n + k]!;
         if (Math.abs(x - lo[k]!) <= tol) return '0';
         if (Math.abs(x - hi[k]!) <= tol) return '1';
-        throw new Error(`hexToTet10: cell ${e} is not an axis-aligned box`);
+        throw new Error(`mesh: block ${e} is not a box along the axes and cannot be cut into tetrahedra`);
       }).join('');
       can[VTK[bits]!] = n;
     }
-    if (can.some((n) => n < 0)) throw new Error(`hexToTet10: cell ${e} is not an axis-aligned box`);
+    if (can.some((n) => n < 0)) throw new Error(`mesh: block ${e} is not a box along the axes and cannot be cut into tetrahedra`);
     for (const t of KUHN) {
       let [a, b, c, d] = t.map((i) => can[i]!) as [number, number, number, number];
       if (vol(a, b, c, d) < 0) [b, c] = [c, b];
@@ -53,7 +53,7 @@ export function hexToTet10(m: Mesh): Mesh {
     const key = (n: number) => X[3 * n]! + X[3 * n + 1]! + X[3 * n + 2]!;
     const order = [...q].sort((a, b) => key(a) - key(b));
     const mn = order[0]!, mx = order[3]!, others = q.filter((n) => n !== mn && n !== mx);
-    if (others.length !== 2) throw new Error(`hexToTet10: degenerate facet ${f}`);
+    if (others.length !== 2) throw new Error(`mesh: face ${f} of the grid has no area and cannot be cut into triangles`);
     fconn.push(mn, others[0]!, mx, mn, others[1]!, mx); fb.push(m.facets.boundary[f]!, m.facets.boundary[f]!);
   }
   const t4 = makeMesh({

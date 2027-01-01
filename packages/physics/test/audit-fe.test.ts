@@ -102,7 +102,7 @@ test('prepareRun: hex8 box grid -> tet10 only when the selected study solves an 
   assert.equal(heatOnly.mesh.cells.type, 'hex8');
   const withSolid = await prepareRun(spec, { physicsId: 'ht', studyId: 'ss', library: null });
   assert.equal(withSolid.mesh.cells.type, 'tet10');
-  assert.ok(withSolid.notes.some((n) => n.includes('split into tet10')));
+  assert.ok(withSolid.notes.some((n) => n.includes('cut into tetrahedra')));
   // default study (no studyId): the first study of the physics, here the heat-only one
   assert.equal((await prepareRun(spec, { physicsId: 'ht', library: null })).mesh.cells.type, 'hex8');
 });

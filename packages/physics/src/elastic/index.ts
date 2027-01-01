@@ -7,6 +7,7 @@
 // prescribed component. Optional: force of every support (`reactions`). Derived: stresses (nodal averages of element values at the nodes), von Mises, principal
 // stresses, K_t = max over a selection of sigma_1 / sigma_ref.
 
+import { share } from '../common/parts.ts';
 import { requireSupports } from '../common/determined.ts';
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { NPC, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
@@ -218,8 +219,8 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
   const timer = new StageTimer();
   const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], nn = nNodes(m), nc = nCells(m);
   if ((dim === 3) !== (p.model === '3d')) throw new Error(`elastic: model ${p.model} on a ${dim}D mesh`);
-  if (p.model === 'axisym' || m.axisym) throw new Error('elastic: axisymmetric problems go through solveElasticAxisym (elastic/axisym.ts)');
-  if (m.cells.type === 'hex8') throw new Error('elastic: hex8 cells are not supported (trilinear hexes lock in bending); split the box mesh into tet10 with elastic/hex2tet.ts hexToTet10');
+  if (p.model === 'axisym' || m.axisym) throw new Error('elastic: this solver does not take axisymmetric models; they have one of their own');
+  if (m.cells.type === 'hex8') throw new Error('elastic: a mesh of plain blocks is not solved, because they are too stiff in bending; cut the blocks into tetrahedra');
   const mask = solidMask(p);
   // constraints
   const active = new Uint8Array(nn);
@@ -452,7 +453,7 @@ export function refNodes(type: string): number[][] {
     case 'tri6': return [[0, 0], [1, 0], [0, 1], [0.5, 0], [0.5, 0.5], [0, 0.5]];
     case 'tet4': return [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]];
     case 'tet10': return [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0, 0], [0.5, 0.5, 0], [0, 0.5, 0], [0, 0, 0.5], [0.5, 0, 0.5], [0, 0.5, 0.5]];
-    default: throw new Error(`refNodes: ${type}`);
+    default: throw new Error(`the nodes of elements of type ${type} are not known`);
   }
 }
 
@@ -646,7 +647,7 @@ export const elasticModule: PhysicsModule = {
       // the study about to be solved; without one: a reason that holds for every study of the model
       const all = study ? [study] : ((spec as Spec).studies ?? []).filter((s) => !s.physics || s.physics.includes(physicsId)), sides = (ph.bcs ?? []).filter((b) => b.type === 'periodic'), periodic = sides.length, sector = sides.some((b) => (b.settings as { m?: unknown } | undefined)?.m !== undefined);
       // without a mesh only names tell which material the solid has; the run judges by the cells
-      const tensor = crystalMaterials(spec as Spec, physicsId), own = new Set(ph.select ?? []), crystal = ((spec as Spec).materials ?? []).some((x) => tensor.has(x.id) && x.select.some((d) => own.has(d)));
+      const tensor = crystalMaterials(spec as Spec, physicsId), crystal = ((spec as Spec).materials ?? []).some((x) => tensor.has(x.id) && share(spec as Spec, x.select, ph.select ?? []));
       const no = all.map((s) => { const t = solvedStudy(spec as Spec, s), end = portReason(spec as Spec, physicsId, t.type); return [...(end ? [end] : []), ...(stretched && t.type !== 'frequency' ? [tensionStudy(t.type)] : []), ...(t.type === 'frequency' ? drivenReasons(spec as Spec, physicsId, t) : takes && t.type !== 'eigen' ? [layerStudy(t.type, takes)] : takes === 'pml' && (t.settings as { shift?: unknown } | undefined)?.shift === undefined ? [NEEDS_SHIFT] : []), ...periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, sector, crystal, uniform: !(takes && t.type === 'eigen') && (ph.bcs ?? []).some((b) => b.type === 'periodic' && (b.settings as { uniform?: boolean } | undefined)?.uniform), path: (t.settings as { kPath?: unknown } | undefined)?.kPath }), ...(t.type === 'frequency' ? shapeReasons(spec as Spec, physicsId, null, t, periodicOf({ spec: spec as Spec, physicsId })) : [])]; });
       if (no.every((r) => r.length)) reasons.push(...new Set(no.flat()));
       reasons.push(...sectorReasons(spec as Spec, sides));

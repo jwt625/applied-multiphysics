@@ -457,7 +457,7 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   if (p.tensors && !useAms) sym = analyze(R.pat, { ordering: 'graph' });
   const sigma = useAms ? sigmaBelow : sigmaShift;
   const amsRtol = p.solverRtol ?? EM3D_AMS_RTOL;
-  if (!(amsRtol > 0 && amsRtol < 1)) throw new Error(`em3d: solverRtol ${amsRtol}: expected 0 < rtol < 1`);
+  if (!(amsRtol > 0 && amsRtol < 1)) throw new Error(`the tolerance of the linear solver is ${amsRtol}; it must lie between 0 and 1`);
   const amsStats = { setupMs: 0, solves: 0, itMin: Infinity, itMax: 0, itSum: 0, relresMax: 0, nCoarse: 0, nAux: 0, nFlat: 0 };
   const linearSolver = useAms ? (values: () => Float64Array) => {
     const t0 = performance.now(), A = values();

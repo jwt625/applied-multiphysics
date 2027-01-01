@@ -171,7 +171,7 @@ export class Wave2DSolver {
   private envelopeMaxBytes: number | undefined;
 
   constructor(mesh: Mesh, active: Uint8Array, pml: PmlModel | null, ports: Array<{ id: string; facets: number[] }>, dirichletFacets: number[], o: { factor?: FactorKind | null; periodic?: PeriodicMap | null; envelopeMaxBytes?: number } = {}) {
-    if (mesh.dim !== 2 || (mesh.cells.type !== 'tri6' && mesh.cells.type !== 'tri3')) throw new Error(`wave2d: needs a 2D tri3 / tri6 mesh (got ${mesh.dim}D ${mesh.cells.type})`);
+    if (mesh.dim !== 2 || (mesh.cells.type !== 'tri6' && mesh.cells.type !== 'tri3')) throw new Error(`the 2D wave solver needs a mesh of triangles (got ${mesh.dim}D ${mesh.cells.type})`);
     if (mesh.axisym) throw new Error('wave2d: axisymmetric meshes are not supported (planar 2D only)');
     this.mesh = mesh; this.active = active; this.pml = pml;
     this.nn = nNodes(mesh); this.k = NPC[mesh.cells.type];

@@ -655,7 +655,7 @@ function withArrays(features: readonly Feature[], prims: Obj[], bb0: [number, nu
  * 0.5 deg at r ~ hmax; DevLog-044 O1, DevLog-055). Geometries without such pieces are returned unchanged.
  */
 export function buildGeometry2D(spec: GeometrySpec2D, opts: { relTol?: number; mergeCurvePieces?: boolean } = {}): Geometry2D {
-  if (spec.dim !== undefined && spec.dim !== 2) fail('buildGeometry2D: dim must be 2');
+  if (spec.dim !== undefined && spec.dim !== 2) fail('a sketch must be 2D');
   const live = new Map<string, Obj>();
   const order: string[] = [];
   const all: Obj[] = [];
@@ -670,7 +670,7 @@ export function buildGeometry2D(spec: GeometrySpec2D, opts: { relTol?: number; m
   prims.forEach((o) => {
     const b = bboxOfObjs([o]);
     const ext = hyp2(b[2] - b[0], b[3] - b[1]);
-    if (ext < 10 * tol) fail(`${o.feature}: extent ${ext.toPrecision(3)} m is below 10 x the geometric tolerance (${tol.toPrecision(3)} m = ${opts.relTol ?? 1e-9} x model size ${scale.toPrecision(3)} m); scale the model or pass a smaller relTol`);
+    if (ext < 10 * tol) fail(`${o.feature}: extent ${ext.toPrecision(3)} m is below 10 x the geometric tolerance (${tol.toPrecision(3)} m = ${opts.relTol ?? 1e-9} x model size ${scale.toPrecision(3)} m); make the shape larger or the model smaller`);
   });
   let pi = 0;
   // consumption rule (DevLog-065 D1): every feature id names the shape that feature built (immutable). A boolean may

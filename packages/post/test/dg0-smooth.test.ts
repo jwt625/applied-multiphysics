@@ -89,5 +89,5 @@ test('smooth expressions and 3D: tet4 linear field exact at an interior point, c
   const a = evaluateExpr(sol, 'q', cl.points, { smooth: true }).values;
   const b = sample(sol, 'q', cl.points.x, { smooth: true });
   for (let i = 0; i < a.length; i++) assert.ok(Math.abs(a[i]! - b[i]!) <= 1e-14);
-  assert.throws(() => evaluateExpr(sol, 'd(q, x)', [P], { smooth: true }), /DG0/);
+  assert.throws(() => evaluateExpr(sol, 'd(q, x)', [P], { smooth: true }), /constant inside each element/);
 });

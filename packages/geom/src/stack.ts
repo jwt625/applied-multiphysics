@@ -151,8 +151,8 @@ export function buildStack(inp: StackInput, opts: BuildStackOptions = {}): Stack
       if (L.z0 > z + ztol) { layers.push({ id: `${S}-gap${k}`, z: [z, L.z0], nz: 1, sketch: null, gap: true }); z = L.z0; }
     }
     const lay: StackLayer = { id, z: [z, z + L.thickness], sketch: sketches[k]!, gap: false };
-    if (L.nz !== undefined) { if (!(Number.isInteger(L.nz) && L.nz >= 1)) fail(`${S}: layer ${id}: nz must be an integer >= 1`); lay.nz = L.nz; }
-    if (L.dz !== undefined) { if (!(L.dz > 0)) fail(`${S}: layer ${id}: dz must be > 0`); lay.dz = L.dz; }
+    if (L.nz !== undefined) { if (!(Number.isInteger(L.nz) && L.nz >= 1)) fail(`${S}: layer ${id}: the number of cells through it must be a whole number of at least 1`); lay.nz = L.nz; }
+    if (L.dz !== undefined) { if (!(L.dz > 0)) fail(`${S}: layer ${id}: the cell size through it must be > 0`); lay.dz = L.dz; }
     layers.push(lay);
     z += L.thickness;
   });

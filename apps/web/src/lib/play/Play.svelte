@@ -21,6 +21,7 @@
 	import Tip from '../ui/Tip.svelte';
 	import ShareButton from '../ui/ShareButton.svelte';
 	import TopBar from '../ui/TopBar.svelte';
+	import { labels } from './labels.svelte';
 	import Tool from '../ui/Tool.svelte';
 	import PlayPicker from './PlayPicker.svelte';
 	import PaneHead from '../ui/PaneHead.svelte';
@@ -75,7 +76,7 @@
 
 	onMount(() => {
 		panes.restore();
-		try { tagsOn = localStorage.getItem(TAGS) !== '0'; } catch { /* private window */ }
+		labels.restore();
 		let alive = true;
 		void (async () => {
 			try {
@@ -286,9 +287,7 @@
 	/** condition under the pointer in the description or beside a choice (start of its id) */
 	let mark = $state<string | null>(null);
 	const highlight = $derived(mark && s?.mesh ? outlineOf(s.mesh, conditions.filter((c) => c.id === mark || (mark!.endsWith('_') && c.id.startsWith(mark!))).flatMap((c) => c.select)) : []);
-	let tagsOn = $state(true);
-	const TAGS = 'amp.play.conditions';
-	const setTags = (on: boolean) => { tagsOn = on; try { localStorage.setItem(TAGS, on ? '1' : '0'); } catch { /* private window */ } };
+	const tagsOn = $derived(labels.on);
 	const tags = $derived(tagsOn && s?.mesh && mode !== 'mesh' ? edgeTags(s.mesh, conditions) : []);
 	const valueText = (k: string) => { const p = view(k), pi = P?.get(k); if (!p) return ''; if (p.value !== null) return `${fmt(p.value, 4)} ${unitLabel(p.unit)}`.trim(); if (!pi) return ''; const e = fmtEng(pi.si, units.formatUnit(pi.dim), 4); return `${e.num} ${unitLabel(e.unit)}`.trim(); };
 	const edgeOf = (k: string) => /_(bottom|right|top|left)$/.exec(k)?.[1];
@@ -374,7 +373,7 @@
 				</div>
 			{/each}
 			{#if setup.advanced.length}<details><summary data-tip="Settings that only scale the result or belong to the numerical window">Advanced</summary>{#each setup.advanced as k (k)}{@render slider(k)}{/each}</details>{/if}
-			<label class="case" data-tip="What is held, loaded or insulated, written beside its edge"><input type="checkbox" checked={tagsOn} onchange={(e) => setTags((e.currentTarget as HTMLInputElement).checked)} /> Conditions in the picture</label>
+			<label class="case" data-tip="What is held, loaded or insulated, written beside its edge"><input type="checkbox" checked={tagsOn} onchange={(e) => labels.set((e.currentTarget as HTMLInputElement).checked)} /> Conditions in the picture</label>
 			{#if s.caseInfo && !problem && (s.useCase || s.status === 'unavailable')}
 				<label class="case" data-tip={`Fill missing values from the reference case, with their sources:\n${s.caseInfo.materials}`}><input type="checkbox" checked={s.useCase} onchange={(e) => { if (s) { s.useCase = (e.currentTarget as HTMLInputElement).checked; s.requestCompute(); } }} /> Fill missing values</label>
 			{/if}

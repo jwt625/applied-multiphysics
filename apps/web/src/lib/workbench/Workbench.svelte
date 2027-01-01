@@ -22,6 +22,7 @@
 	import { loadPhysics, type PhysicsExports } from '../engine/physics';
 	import { appRegistry } from '../engine/registry';
 	import { Session, studiesOf } from './session.svelte';
+	import { bench } from '../guide/bench.svelte';
 	import type { SchemaWalker, Field } from '../schema/form';
 	import { walkerOf } from '../schema/walker';
 	import { buildTree, findNode } from '../state/tree';
@@ -727,6 +728,8 @@
 		const i = ps.findIndex((g) => g?.id === id);
 		return i >= 0 ? `/results/plots/${i}` : '';
 	});
+	// the guide of a first visit waits for a solution and says how this picture is turned (lib/guide)
+	$effect(() => { bench.view = show1d && !split ? 'line' : s?.mesh?.dim === 3 ? '3d' : '2d'; bench.solved = s?.solvedSeq ?? 0; });
 	const hiShown = $derived(litIds.length ? litIds : highlight.length ? highlight : treeHi);
 
 	/** session view for the headline numbers: the params of the displayed dataset (sweep point) */

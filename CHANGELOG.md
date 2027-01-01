@@ -14,10 +14,32 @@ Times and memory before and now were measured one after the other on the same co
 - New: where the program can estimate that a run needs more memory than the limit, it asks before the long part begins. "Compute anyway" goes on.
 - Changed: the equations are eliminated in a better order, which the program finds from the equations themselves. Times of one solve, before and now: slanted end of a guide in 2D (172,000 unknowns) 3.1 and 1.7 s, ring resonator beside a guide 1.0 and 0.7 s, current crowding in a coil 0.5 and 0.35 s, half-wave dipole antenna 7.1 and 3.0 s (memory 1.0 and 0.7 GB).
 - Changed: large systems of equations are solved in 32 bit numbers where that is faster, and the answer is corrected with the equations in 64 bit, so the results stay as accurate. Where the correction does not succeed, the program solves in 64 bit. With the better order, before and now: piezoelectric cube 7.8 and 4.4 s, 1.1 and 0.8 GB; heat flow in a chip on an interposer 1.0 and 0.8 s, 0.57 and 0.41 GB. `precision: double` in the settings of a study asks for 64 bit throughout, also where the graphics processor would solve.
-- Small models take about as long as before. The filter of two coplanar resonators takes longer for one frequency, 2.6 s instead of 2.3 s.
+- Changed: small models take about as long as before. The filter of two coplanar resonators takes longer for one frequency, 2.6 s instead of 2.3 s.
 - Changed: each frequency of a 3D wave sweep starts from the fields solved before it, and mesh and factors are used again. All frequencies together, one or two solved at once, before and now: coax to rectangular waveguide 145 and 29 s, half-wave dipole 47 and 11 s, coax to round flat guide 65 and 16 s, bow-tie antenna 284 and 89 s, flat guide with a round tube 78 and 38 s, slot antenna 189 and 75 s, curled horn antenna 353 and 137 s.
 - Changed: a sweep of a frequency solves several frequencies at once where memory allows. Results kept of other studies count into the memory of the page.
 - Fixed: the tapered slot antenna, the two pattern filters and the filter of two coplanar resonators solve some frequencies in full and combine the others from these fields. The combined ones were checked by their reflection and transmission only, and powers and gain could be off. Now each combined field is checked in the equations of its own frequency, and the frequency is solved in full where it does not meet them. Tapered slot antenna at 4.5 GHz: power through the open faces 0.798 W of 1 W sent in, before 0.821 W; largest directivity 7.62 dBi, before 7.58 dBi, and largest realized gain 6.68 dBi, before 6.66 dBi. At 5 GHz: directivity 6.01 dBi, before 6.03 dBi. The corrected sweep of this antenna solves all 19 frequencies and takes 121 s, before 362 s with 17 solved.
+
+## 0.3.14 - 2027-01-01
+
+A first visit starts with a short guide through the site, and every page has a help menu and a settings menu.
+
+- New: a short guide on the first visit, in six steps. A welcome says what the site does, with three short silent films; then: open an example, Compute, look at the result, change a value, make a model of your own. A small speech bubble stands near the button or card it speaks of and scrolls away with it. Nothing is blocked: a click elsewhere does its work and moves the guide on, Skip ends it. While a step is in sight, hover texts stay away. Visitors who have settings or models stored here do not get it.
+- New: help in the header of every page, also with the key "?": first steps, mouse, touch and keys, links, and "Show the guide again".
+- New: settings of the whole app in the header of every page: conditions in the pictures of Play on or off, and a reset of panel sizes, hidden panels and folded sections.
+- New: on the examples page, the last row of a section fades into the page where "Expand" has more examples to show. The card under the mouse is clear.
+- Changed: on a phone the header shows the mark without the name, to make room for the two buttons.
+
+## 0.3.13 - 2027-01-01
+
+Building a model by hand: choices are greyed only for their own reasons, bodies can go by any of their names, and the solver says what it did in plain words.
+
+- Fixed: the last choice that a shape or a study still needs is no longer refused for what another entry lacks, such as the axis of a cylinder in a model without a study. A choice is refused only for what it breaks itself.
+- Fixed: the check before a solve compares the bodies themselves. A body picked under its own name in one list and under the name of its layer in another no longer counts as having no heat capacity or conductivity. For the modes of a waveguide, a name that stands for several bodies is checked body by body.
+- Fixed: a parameter with the value 0 takes a slider range. One end typed alone stays, and the line below says that the other is needed. Text that is no number is said too.
+- New: the bodies whose elements a view keeps can be chosen as soon as it has a condition, and go with it when the condition is emptied.
+- Changed: notes and messages of the solver say what was done in plain words, without names of source files, functions or options of the code. Warnings about the mesh name its settings as the form does.
+- Fixed: a very slender solid, such as a beam 400 times as long as thick, was now and then solved on the slower main processor by chance. Results were right either way. Repeated runs of any model could also differ in digits far behind those that count.
+- Changed: the same large 3D solid gives exactly the same result every time it is solved on the graphics processor.
 
 ## 0.3.12 - 2027-01-01
 

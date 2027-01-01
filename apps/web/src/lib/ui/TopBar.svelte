@@ -8,7 +8,8 @@
 	import { resolve } from '$app/paths';
 	import { DEFAULT_SIM, HEROES, playOf } from '../sims';
 	import Brand from './Brand.svelte';
-	let { page, sim, line = '', edits, children }: { page: 'examples' | 'workbench' | 'play' | 'materials' | 'about'; /** the model file that is open */ sim?: string; /** share code of the changes ('' = none) and the link of this page that holds them */ edits?: () => { code: string; self: string }; /** one dim line after the name */ line?: string; /** tools of the page */ children?: Snippet } = $props();
+	import HelpTools from '../guide/HelpTools.svelte';
+	let { page, sim, line = '', edits, plain = false, children }: { /** a page without scripts: no buttons that need one */ plain?: boolean; page: 'examples' | 'workbench' | 'play' | 'materials' | 'about'; /** the model file that is open */ sim?: string; /** share code of the changes ('' = none) and the link of this page that holds them */ edits?: () => { code: string; self: string }; /** one dim line after the name */ line?: string; /** tools of the page */ children?: Snippet } = $props();
 	const same = $derived(sim ? playOf(sim) : null);
 	const play = $derived(same ?? { sim: HEROES[0] ?? DEFAULT_SIM, query: '' });
 	const links = $derived([
@@ -31,10 +32,11 @@
 </script>
 
 <header class="top" class:tooled={!!children}>
-	<a class="brand" href={resolve('/')} data-sveltekit-reload={page === 'examples' ? undefined : true} aria-current={page === 'examples' ? 'page' : undefined} onclick={(e) => take(e, '', '')} data-tip="All examples"><Brand name="applied-multiphysics" /></a>
+	<a class="brand" aria-label="applied-multiphysics" href={resolve('/')} data-sveltekit-reload={page === 'examples' ? undefined : true} aria-current={page === 'examples' ? 'page' : undefined} onclick={(e) => take(e, '', '')} data-tip="All examples"><Brand name="applied-multiphysics" /></a>
 	{#if children}<div class="tools">{@render children()}</div>{:else}<span class="line dim">{line}</span>{/if}
 	<nav aria-label="Site">
 		{#each links as l (l.id)}<a class="btn" class:on={l.id === page} aria-current={l.id === page ? 'page' : undefined} href={l.href} onpointerdown={(e) => take(e, l.id, l.href)} onclick={(e) => (here(e, l.id) ? e.preventDefault() : take(e, l.id, l.href))} data-sveltekit-reload={l.id === 'materials' && page === 'materials' ? undefined : true} data-tip={l.id === page ? undefined : l.tip}>{l.label}</a>{/each}
+		{#if !plain}<HelpTools {page} />{/if}
 	</nav>
 </header>
 
@@ -62,6 +64,6 @@
 		nav { gap: 1px; }
 		nav .btn { padding: 0 4px; font-size: 11px; }
 	}
-	/* mark, name and four links in 360 px */
-	@media (max-width: 370px) { .brand { font-size: 10px; } nav .btn { padding: 0 2px; } }
+	/* four links and two buttons: the mark stands alone */
+	@media (max-width: 420px) { .brand :global(.n) { display: none; } }
 </style>

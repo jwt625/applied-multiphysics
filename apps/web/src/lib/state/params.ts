@@ -81,6 +81,22 @@ export function paramWith(def: unknown, more: { description?: string; range?: [n
 	return o;
 }
 
+/** The two ends of a slider range as typed so far, while they make no range yet. */
+export type HalfRange = readonly [string, string];
+/** One end of the slider range was typed. `range`: the whole range is known (null = taken away); else `half` is kept until
+ *  the other end comes, and `why` says what is still needed. */
+export function rangeTyped(p: Pick<ParamView, 'span' | 'spanFromSpec' | 'unit'>, half: HalfRange | undefined, i: 0 | 1, text: string): { range?: [number, number] | null; half?: HalfRange; why?: string } {
+	const t = text.trim();
+	if (!t && p.spanFromSpec) return { range: null };
+	const ends: [string, string] = half ? [...half] : ['', ''];
+	ends[i] = t;
+	if (!ends[0] && !ends[1]) return {};
+	const end = (k: 0 | 1) => (ends[k] ? Number(ends[k]) : (p.span?.[k] ?? NaN)), r: [number, number] = [end(0), end(1)];
+	if (r.every(Number.isFinite)) return { range: r };
+	const bad = ends.find((x) => x && !Number.isFinite(Number(x)));
+	return { half: ends, why: bad !== undefined ? `${bad} is no number${p.unit && p.unit !== '1' ? ` (in ${p.unit})` : ''}` : `type the ${ends[0] ? 'largest' : 'smallest'} value too: the slider needs both ends` };
+}
+
 /**
  * Patch setting param `name` to an SI value, written in the param's own unit (handles and Play sliders). The pointer
  * is the same for every step of a gesture (object params are written whole), so the steps coalesce into one op. A

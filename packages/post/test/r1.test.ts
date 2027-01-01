@@ -184,7 +184,7 @@ test('audit fixes: curved-cell crossings, closed-loop orientation, name clashes,
   assert.throws(() => compileFieldExpr(s2, '__d0 + 1'), /reserved/);
   assert.throws(() => compileFieldExpr(s2, 'd(T, x) + 1[K]'), (e: Error) => e.message.includes('"d(T, x) + 1[K]"') && !e.message.includes('__d'));
   const sd = solOf(m2, [{ name: 'q', unit: '1', space: 'DG0', components: 1, data: new Float64Array(m2.cells.conn.length / 6) }]);
-  assert.throws(() => compileFieldExpr(sd, 'd(q, x)'), /DG0/);
+  assert.throws(() => compileFieldExpr(sd, 'd(q, x)'), /constant inside each element/);
   assert.throws(() => compileFieldExpr(s2, 'Q', { params: { Q: 1 } }), /module scalar/);
   assert.throws(() => compileFieldExpr(s2, 'x', { params: { x: 1 } }), /coordinate/);
   assert.throws(() => evalGlobal(s2, 'a', { params: { a: { si: 5, unit: 'mm' } } }), /not SI/);

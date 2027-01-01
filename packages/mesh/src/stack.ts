@@ -175,10 +175,10 @@ function flatLayerWarnings(st: Stack, m: Mesh): string[] {
     const doms = layerDomains(L);
     const list = doms.slice(0, 4).join(', ') + (doms.length > 4 ? `, ... (${doms.length} domains)` : '');
     const cause = xy.length === 3 && minAng < FLAT_TET_DEG
-      ? `its 2D triangle is thin (min angle ${minAng.toFixed(2)} deg: a sliver or near tangency in the sketches). Remedy: simplify the sketch there or refine it (mesh.refine)`
+      ? `its 2D triangle is thin (min angle ${minAng.toFixed(2)} deg: a sliver or near tangency in the sketches). Remedy: simplify the sketch there or add a refinement there`
       : h > dz
-        ? `the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (${list}) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped`
-        : `the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it`;
+        ? `the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: a refinement on the bodies of this layer (${list}) with an element size close to the height of a cell, or a smaller largest element size; all layers share one mesh of the sketches, so thick layers over the refined area need more cells through them to stay well shaped`
+        : `the cell is much taller than wide (the elements in the plane are finer than the cells of this layer are high, possibly for another layer: all layers share one mesh of the sketches). Remedy: more cells through this layer, or a coarser mesh in the plane over it`;
     out.push(`flat tetrahedra in layer '${L.id}': min dihedral angle ${deg.toFixed(2)} deg (below ${FLAT_TET_DEG} deg) in a cell ${fmtLen(h)} wide and ${fmtLen(dz)} high; ${cause}`);
   });
   return out;

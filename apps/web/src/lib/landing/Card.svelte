@@ -12,7 +12,7 @@
 	import { whenNear } from './near';
 	import { abovePlate, defaultView, previewUrl, VIEWS, type PreviewEntry, type View } from './previews';
 
-	let { id, entry, preview, eager = false, marked = false, off = false }: { /** beyond the one row of its section */ off?: boolean; /** the tree has just led here */ marked?: boolean; id: string; entry: CatalogEntry | null; preview: PreviewEntry | null; eager?: boolean } = $props();
+	let { id, entry, preview, eager = false, marked = false, off = false, end = false }: { /** in the last row of its section: its foot fades where more cards follow (Landing.svelte) */ end?: boolean; /** beyond the one row of its section */ off?: boolean; /** the tree has just led here */ marked?: boolean; id: string; entry: CatalogEntry | null; preview: PreviewEntry | null; eager?: boolean } = $props();
 
 	let box = $state<HTMLElement>(), near = $state(false);
 	onMount(() => (eager ? undefined : whenNear(box!, () => (near = true))));
@@ -25,7 +25,7 @@
 	const viewTip = (v: (typeof VIEWS)[number]) => preview?.files[v.id] ? v.tip : `${v.tip}: ${preview?.missing?.[v.id] ?? 'no image'}`;
 </script>
 
-<div class="card" id={cardAnchor(id)} hidden={off} class:marked role="group" aria-label={entry?.title ?? id} onpointerleave={() => (view = null)}>
+<div class="card" id={cardAnchor(id)} hidden={off} class:marked class:end role="group" aria-label={entry?.title ?? id} onpointerleave={() => (view = null)}>
 	<a class="hit" {href} data-sveltekit-reload data-model={entry ? id : undefined} data-tip={entry ? undefined : `sims/${id}.yaml (no catalog entry)`}>
 		<div class="pv" bind:this={box} class:above={abovePlate(id, preview, shown)}>
 			{#if file && !eager && !near}

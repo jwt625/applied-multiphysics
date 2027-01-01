@@ -6,7 +6,7 @@
 	let { name }: { name: string } = $props();
 </script>
 
-<span class="bm"><span class="m" aria-hidden="true">{@html mark}</span>{name}</span>
+<span class="bm"><span class="m" aria-hidden="true">{@html mark}</span><span class="n">{name}</span></span>
 
 <style>
 	.bm { display: flex; align-items: flex-start; gap: 6px; height: 16px; line-height: 16px; white-space: nowrap; }

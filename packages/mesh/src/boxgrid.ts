@@ -103,7 +103,7 @@ export function meshBoxes(boxes: Box3[], o: BoxGridOptions): Mesh {
   let aspect = Number(grid.stats.maxAspect);
   if (graded) {
     const src = boxSources(boxes, o.refine ?? []), growth = o.growth ?? 0.3;
-    if (!(growth > 0)) throw new Error('mesh: size.grading must be > 0');
+    if (!(growth > 0)) throw new Error('mesh: the growth of the elements must be > 0');
     const ax = [xs, ys, zs].map((v, d) => {
       // planes that must stay: the ends and the box sides (as snapped by the plain grid)
       const sides = boxes.flatMap((b) => [b.x, b.y, b.z][d]!), keep = Array.from(v, (_, i) => i).filter((i) => i === 0 || i === v.length - 1 || sides.some((q) => Math.abs(q - v[i]!) <= 2e-6 * snap));

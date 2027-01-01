@@ -1266,11 +1266,13 @@ async function checkMenus(b: Browser, w: number) {
 			await p.evaluate(() => localStorage.removeItem('amp-examples-all'));
 			await p.goto(origin + '/', { waitUntil: 'load', timeout: 60000 * TS });
 			await started();
-			const sections = () => p.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => { const c = [...s.querySelectorAll<HTMLElement>('.card')], on = c.filter((x) => x.offsetHeight > 0); const h = s.querySelector<HTMLElement>('.hero'), w = s.querySelector<HTMLElement>('.grid')!.clientWidth, end = (x: HTMLElement) => x.offsetTop + x.offsetHeight, last = on.at(-1), even = !h || h.offsetWidth >= w - 2 || (!!last && Math.abs(end(h) - end(last)) <= 1 && last.offsetLeft + last.offsetWidth - h.offsetLeft >= w - 12); return { id: s.id, most: h ? 2 : 1, even, rows: new Set(on.map((x) => x.offsetTop)).size, all: on.length === c.length, more: s.querySelector('.more')?.textContent ?? '', left: c.length - on.length }; }));
+			const sections = () => p.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => { const c = [...s.querySelectorAll<HTMLElement>('.card')], on = c.filter((x) => x.offsetHeight > 0); const h = s.querySelector<HTMLElement>('.hero'), w = s.querySelector<HTMLElement>('.grid')!.clientWidth, end = (x: HTMLElement) => x.offsetTop + x.offsetHeight, last = on.at(-1), even = !h || h.offsetWidth >= w - 2 || (!!last && Math.abs(end(h) - end(last)) <= 1 && last.offsetLeft + last.offsetWidth - h.offsetLeft >= w - 12); const fade = !!last && getComputedStyle(last, '::after').content !== 'none'; return { id: s.id, fade, most: h ? 2 : 1, even, rows: new Set(on.map((x) => x.offsetTop)).size, all: on.length === c.length, more: s.querySelector('.more')?.textContent ?? '', left: c.length - on.length }; }));
 			for (const r of await sections()) need(r.rows <= r.most && r.even && r.more === (r.all ? '' : `Expand (${r.left} more)`), at(`${r.id} starts with ${r.rows} rows, ${r.left} cards left out, button '${r.more}'${r.even ? '' : ', the cards do not end with the large model'}`));
+			for (const r of await sections()) need(r.fade === !r.all, at(`${r.id}: the foot of its last row ${r.fade ? 'fades, but no card is left out' : 'does not fade, but cards are left out'}`));
 			const more = p.locator('#section-heat .more'), heat = async () => (await sections()).find((r) => r.id === 'section-heat')!;
 			await more.click();
 			need((await heat()).all && (await heat()).rows > 2, at('Expand does not show all cards'));
+			need(!(await heat()).fade, at('an expanded section still fades'));
 			await p.reload({ waitUntil: 'load' });
 			await started();
 			need((await heat()).all, at('the expanded section is not kept'));
