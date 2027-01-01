@@ -107,8 +107,8 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
 
 ## 6. Rules for correct answers
 1. The result does not depend on the number of threads: the split of the work is fixed by the matrix and not by who is free. Test: 1, 2, 4 and 8 threads give the same bytes.
-2. Every solve reports its 64 bit residual. Default limit 1e-10 relative, unless the study asks for another.
-3. New default against 0.3.3 on the same mesh: every evaluated number of every library model within 1e-8 relative, or within the residual bound for ill-conditioned ones, with the reason named. No stored reference is replaced before the difference is explained (skill `check-regression`).
+2. Arithmetic is 32 bit wherever the answer allows it (owner, 2026-12-31: 6e-8 is more than enough, models are seldom within 1 % of reality). What counts is the error of the answer, which is the rounding error times the condition number. So each solve computes one 64 bit residual and one correction; the size of the correction is the estimate of the error. Below 1e-6 relative the solve ends; above, it corrects again, then iterates with the factor as preconditioner, then factors in 64 bit. Tighter on request of the study, and for numbers that are small differences of two solves (index change by heat, frequency shift, coupling rates).
+3. New default against 0.3.3 on the same mesh: every evaluated number of every library model within 1e-5 relative; larger differences need a named reason. No stored reference is replaced before the difference is explained (skill `check-regression`).
 4. Eigenvalue solves keep the count check of DevLog-060, and no mode may be missing.
 5. Every fast path has a fallback that is tested by switching the feature off: no threads, no SIMD, no GPU, no disk quota.
 6. Speed is reported from `timing` slots only: median of at least 5 runs, smallest and largest beside it, old and new in turn.
@@ -124,7 +124,7 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
 `packages/core/**`, `packages/physics/**`, `apps/web/src/lib/engine/**` belong to this work. DevLog-101 owns the rest of `apps/web` and `packages/spec`; a need across this line is sent to the coordinator. Agents run no git commands.
 
 ## 9. Decisions of the coordinator, open to the owner's veto
-- D1 Default solver changes may move results in the last digits (rule 3). Without this, neither a better ordering nor 32 bit is possible.
+- D1 Default solver changes may move results in the last digits (rule 3). Without this, neither a better ordering nor 32 bit is possible. Owner, 2026-12-31: 32 bit accuracy is enough; limits loosened to rules 2 and 3.
 - D2 Kernels stay written with the encoder in the repository, without a compiled library, unless study 0C shows a gap of more than 2 times that we cannot close.
 - D3 Chrome, Edge and Firefox on a computer are the target. Safari and phones must work with the fallback and are not tuned.
 
@@ -143,3 +143,4 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
 
 ## 11. Progress
 - 2026-12-31 21:43 PST Code and DevLog-045, 054, 060 read, scope written, guard built and tried.
+- 2026-12-31 21:48 PST Owner on accuracy: 6e-8 is more than enough. Limits changed from a residual of 1e-10 and agreement of 1e-8 to an error of 1e-6 and agreement of 1e-5. Passed to the factor and GPU studies.
