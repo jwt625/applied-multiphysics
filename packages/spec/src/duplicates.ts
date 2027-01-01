@@ -23,8 +23,14 @@ const LISTS: Lists[] = [
   { keys: ['results', 'plots'], word: 'plot', inner: [{ keys: ['items'], word: 'item' }] },
 ];
 
-export function duplicateIds(data: unknown): DuplicateId[] {
-  const out: DuplicateId[] = [], seen = new Map<string, { path: PathKey[]; say: string }>();
+export function duplicateIds(data: unknown): DuplicateId[] { return walk(data).out; }
+
+/** Every name of this namespace with the kind of entry that has it: "shape", "condition". A name that only an inner
+ *  entry has, such as a layer of an extrusion, is not in it: an entry of the model may be called the same. */
+export function namesInUse(data: unknown): Map<string, string> { return new Map([...walk(data).seen].map(([id, x]) => [id, x.word])); }
+
+function walk(data: unknown): { out: DuplicateId[]; seen: Map<string, { path: PathKey[]; say: string; word: string }> } {
+  const out: DuplicateId[] = [], seen = new Map<string, { path: PathKey[]; say: string; word: string }>();
   const visit = (at: unknown, base: PathKey[], lists: readonly Lists[], owner: string) => {
     for (const l of lists) {
       const v = l.keys.reduce<unknown>((x, k) => (isObj(x) ? x[k] : undefined), at);
@@ -36,11 +42,11 @@ export function duplicateIds(data: unknown): DuplicateId[] {
         const first = id ? seen.get(id) : undefined;
         const used = first ? `used by ${first.say} and by ${say}; every id stands for one entry, rename one of them` : '';
         if (first) out.push({ id, path, first: first.path, used, message: `duplicate id '${id}': ${used}` });
-        else if (id) seen.set(id, { path, say });
+        else if (id) seen.set(id, { path, say, word: l.word });
         if (l.inner) visit(e, path, l.inner, ` of ${l.word} ${id ? `'${id}'` : i + 1}`);
       });
     }
   };
   visit(data, [], LISTS, '');
-  return out;
+  return { out, seen };
 }

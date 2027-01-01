@@ -151,6 +151,10 @@ test('places have plain names and lead to their entry; only web addresses and DO
 	assert.equal(name('materials.core.override.E'), 'Materials, core: E');
 	assert.equal(name('materials.core.override'), 'Materials, core: own values');
 	assert.equal(placeOf(d, 'params.gone').ok, false);
+	const many = { geometry: { dim: 3, features: [{ id: 'chip', type: 'extrude', settings: { layers: [{ id: 'film', thickness: '1 um' }] } }] }, physics: [{ id: 'em', type: 'emw', select: ['dom:a'], bcs: [{ id: 'w', type: 'pec', select: ['bnd:a'] }] }], mesh: { size: { hmax: '1 mm' }, refine: [{ select: ['dom:a'], h: '2 um' }] }, results: { datasets: [{ id: 'pts', type: 'cutpoint', points: [[0, 0], [1, 2]] }], plots: [] } };
+	const said = new Map(placesOf(many).map((p) => [p.path, placeName(p)]));
+	for (const [path, text] of [['geometry.features', 'Geometry, all shapes'], ['geometry.features.chip.settings.layers.film.thickness', 'Geometry, chip, film: thickness'], ['physics.em.bcs', 'Physics, em: all conditions'], ['physics.em.bcs.w.select', 'Physics, em, w: selection'], ['mesh.refine.0.h', 'Mesh, refine 1 h'], ['results.datasets.pts.points.1', 'Results, pts: points 2'], ['results.plots', 'Results, all plots']] as const) assert.equal(said.get(path), text);
+	assert.equal(new Set(said.values()).size, said.size, 'no two places read the same');
 	const i = d.materials.findIndex((x: D) => x.id === 'core');
 	assert.deepEqual(leadTo(d, 'materials.core.override.E'), { pointer: `/materials/${i}`, key: 'prop:E' });
 	assert.deepEqual(leadTo(d, 'params.W_sub'), { pointer: '/params/W_sub' });

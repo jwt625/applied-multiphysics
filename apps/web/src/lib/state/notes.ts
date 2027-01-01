@@ -7,6 +7,8 @@ import type { NoteBlock } from './note-ops.ts';
 import { ORIGINS } from './origins.ts';
 
 const GROUPS: Readonly<Record<string, string>> = { params: 'Parameters', geometry: 'Geometry', materials: 'Materials', physics: 'Physics', couplings: 'Couplings', mesh: 'Mesh', studies: 'Studies', results: 'Results', views: 'Saved views' };
+/** lists of entries, pointed at as a whole */
+const LISTS: Readonly<Record<string, string>> = { features: 'all shapes', bcs: 'all conditions', datasets: 'all datasets', evaluations: 'all evaluations', tables: 'all tables', plots: 'all plots' };
 /** levels of the file that say nothing to a reader */
 const LEVELS = new Set(['features', 'settings', 'override', 'bcs', 'datasets', 'evaluations', 'tables', 'plots', 'items']);
 
@@ -21,31 +23,38 @@ export function placeOf(data: unknown, path: string): Place {
 		if (!i) continue;
 		const one = Array.isArray(cur);
 		cur = (cur as Record<PathKey, unknown>)[k];
-		if (one) { if (isObj(cur) && str(cur.id)) names.push(said[i]!); else rest.push(String(Number(k) + 1)); }
-		else if (!LEVELS.has(String(k)) || rest.length) rest.push(String(k));
+		// an entry of a list inside an entry, such as a layer: its own name says enough
+		if (one) { if (isObj(cur) && str(cur.id)) { names.push(said[i]!); rest.pop(); } else rest.push(String(Number(k) + 1)); }
+		else if (!LEVELS.has(String(k)) || rest.length) rest.push(k === 'select' ? 'selection' : String(k));
 	}
-	const last = String(keys.at(-1)), whole = last === 'settings' ? ['settings'] : last === 'override' ? ['own values'] : [];
+	const last = String(keys.at(-1)), whole = last === 'settings' ? ['settings'] : last === 'override' ? ['own values'] : Array.isArray(cur) && LISTS[last] ? [LISTS[last]!] : [];
 	const tail = [...rest, ...(rest.length ? [] : whole)].join(' ');
 	return { path, group, text: names.length ? `${names.join(', ')}${tail ? `: ${tail}` : ''}` : tail || last, ok: true };
 }
 export const placeName = (p: Place): string => (p.group === 'Parameters' || /^all of /.test(p.text) ? p.text : `${p.group}, ${p.text}`);
 
-/** Every place worth pointing at, in the order of the model: whole parts, entries, and the values of entries. */
+/** Every place worth pointing at, in the order of the model: whole parts, entries, and the values of entries, also those
+ *  in the rows of a list. One number of a point or of a list of numbers is none: the list stands for it. */
 export function placesOf(data: unknown): Place[] {
 	if (!isObj(data)) return [];
-	const out: string[] = [], keysOf = (at: string, v: unknown) => { if (isObj(v)) for (const k of Object.keys(v)) out.push(`${at}.${k}`); };
-	const entries = (at: string, list: unknown, inner: (at: string, x: O) => void) => arr(list).forEach((x) => { if (isObj(x) && str(x.id)) { const p = `${at}.${str(x.id)}`; out.push(p); inner(p, x); } });
-	const settings = (at: string, x: O) => keysOf(`${at}.settings`, x.settings);
+	const out: string[] = [];
+	const values = (at: string, v: unknown, skip: readonly string[] = []) => { if (isObj(v) && !('value' in v)) for (const [k, x] of Object.entries(v)) if (!skip.includes(k) && !k.includes('.')) { out.push(`${at}.${k}`); inside(`${at}.${k}`, x); } };
+	const inside = (at: string, v: unknown) => { if (!Array.isArray(v)) values(at, v); else if (v.some((x) => x && typeof x === 'object')) v.forEach((x, i) => { const p = `${at}.${isObj(x) && str(x.id) ? str(x.id) : i}`; out.push(p); values(p, x, ['id']); }); };
+	const entries = (at: string, list: unknown, inner: (at: string, x: O) => void) => { if (!Array.isArray(list)) return; out.push(at); list.forEach((x) => { if (isObj(x) && str(x.id)) { const p = `${at}.${str(x.id)}`; out.push(p); inner(p, x); } }); };
+	const fields = (at: string, x: O, keys: readonly string[]) => { for (const k of keys) if (x[k] !== undefined) { out.push(`${at}.${k}`); values(`${at}.${k}`, x[k]); } };
+	const settings = (at: string, x: O) => fields(at, x, ['select', 'settings']);
 	const block = (k: string, inner: () => void) => { if (data[k] === undefined) return; out.push(k); inner(); };
 	const g = isObj(data.geometry) ? data.geometry : {}, m = isObj(data.mesh) ? data.mesh : {}, r = isObj(data.results) ? data.results : {};
-	block('params', () => keysOf('params', data.params));
+	block('params', () => { for (const k of Object.keys(isObj(data.params) ? data.params : {})) out.push(`params.${k}`); });
 	block('geometry', () => entries('geometry.features', g.features, settings));
-	block('materials', () => entries('materials', data.materials, (at, x) => { for (const k of ['ref', 'T', 'override']) if (x[k] !== undefined) out.push(`${at}.${k}`); keysOf(`${at}.override`, x.override); }));
-	block('physics', () => entries('physics', data.physics, (at, x) => { settings(at, x); entries(`${at}.bcs`, x.bcs, settings); }));
-	block('couplings', () => entries('couplings', data.couplings, settings));
-	block('mesh', () => { keysOf('mesh.size', m.size); arr(m.refine).forEach((_, i) => out.push(`mesh.refine.${i}`)); });
-	block('studies', () => entries('studies', data.studies, settings));
-	block('results', () => { for (const k of ['datasets', 'evaluations', 'tables', 'plots']) entries(`results.${k}`, r[k], () => {}); });
+	// all materials, all physics: the block itself stands for its list
+	const whole = (k: string, list: unknown, inner: (at: string, x: O) => void) => block(k, () => { const n = out.length; entries(k, list, inner); if (out[n] === k) out.splice(n, 1); });
+	whole('materials', data.materials, (at, x) => { fields(at, x, ['ref', 'T', 'select']); if (x.override !== undefined) { out.push(`${at}.override`); for (const k of Object.keys(isObj(x.override) ? x.override : {})) out.push(`${at}.override.${k}`); } });
+	whole('physics', data.physics, (at, x) => { settings(at, x); entries(`${at}.bcs`, x.bcs, settings); });
+	whole('couplings', data.couplings, settings);
+	block('mesh', () => { fields('mesh', m, ['size']); arr(m.refine).forEach((x, i) => { out.push(`mesh.refine.${i}`); values(`mesh.refine.${i}`, x); }); });
+	whole('studies', data.studies, settings);
+	block('results', () => { for (const k of ['datasets', 'evaluations', 'tables', 'plots']) entries(`results.${k}`, r[k], (at, x) => { if (k === 'datasets') values(at, x, ['id', 'type', 'label', 'data']); }); });
 	return out.map((p) => placeOf(data, p));
 }
 
@@ -79,9 +88,7 @@ function webUrl(t: string, doi = ''): string | null {
 	try { const u = new URL(t + encodeURI(doi)); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname ? u.href : null; } catch { return null; }
 }
 
-/** kinds of origin in model files that the form does not offer */
-const OTHER: Readonly<Record<string, string>> = { analytic: 'Closed formula', paper_exact: 'Paper, exact value', template: 'Default of a template', sensitivity: 'Variant of a study', memory: 'Kept default' };
-export const originWord = (basis: unknown): string => ORIGINS.find((x) => x.id === basis)?.label ?? OTHER[str(basis)] ?? str(basis);
+export const originWord = (basis: unknown): string => ORIGINS.find((x) => x.id === basis)?.label ?? str(basis);
 
 /** what an open point holds up: word of the file, and what it means */
 export const NEEDS: ReadonlyArray<{ id: string; label: string }> = [{ id: 'geometry', label: 'Geometry' }, { id: 'mesh', label: 'Mesh' }, { id: 'solution', label: 'Solution' }, { id: 'plots', label: 'Plots' }, { id: 'eval', label: 'Comparison' }];

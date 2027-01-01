@@ -9,10 +9,10 @@ import { noteBlockOf } from './note-ops.ts';
 import { RESULT_FOLDERS, type TreeNode } from './tree.ts';
 
 /** tools that work in the picture or on what it shows */
-export const PICTURE_TOOLS = ['draw-line', 'draw-rect', 'draw-circle', 'cut-line', 'cut-point', 'array', 'revolve', 'mirror', 'save-plot'] as const;
+export const PICTURE_TOOLS = ['draw-line', 'draw-rect', 'draw-circle', 'cut-line', 'cut-point', 'array', 'revolve', 'mirror', 'save-plot', 'save-view'] as const;
 export type PictureTool = (typeof PICTURE_TOOLS)[number];
 export type ToolId = PictureTool | 'plot-and-table' | 'import-outline' | 'pin-probes' | 'sweep' | 'source' | 'assumption' | 'open-point';
-export interface ToolEntry { tool: ToolId; label: string; tip: string; icon: IconName; head?: string; disabled?: string }
+export interface ToolEntry { tool: ToolId; label: string; tip: string; icon: IconName; head?: string; disabled?: string; /** the row it was asked at */ row?: string }
 export type NodeEntry = MenuEntry | ModelMenuEntry | ToolEntry;
 
 const DRAW = 'Draw in the picture', PICTURE = 'From the picture';
@@ -31,6 +31,7 @@ export const TOOLS: Readonly<Record<ToolId, { at: string; also?: string; label: 
 	'plot-and-table': { at: '/results/plots', also: '/results/evaluations', label: 'Keep as plot and table', tip: 'the shown picture, a plot of each other physics, and the main numbers; one Undo takes all back', icon: 'save-plot', head: PICTURE },
 	'pin-probes': { at: '/results/evaluations', label: 'Pin the clicked points', tip: 'the probe points of the table, as evaluations', icon: 'evaluate', head: PICTURE },
 	'save-plot': { at: '/results/plots', label: 'Save the quick view', tip: 'what the picture shows now, as a plot group', icon: 'save-plot', head: PICTURE },
+	'save-view': { at: '/geometry', also: '/mesh', label: 'Save the camera', tip: 'the picture opens with the direction and zoom it has now', icon: 'camera', head: PICTURE },
 	// the last row of their forms: written once it is filled in
 	source: { at: '/provenance', label: 'Source', tip: 'where a value of the model comes from', icon: 'link', head: '' },
 	assumption: { at: '/assumptions', label: 'Assumption', tip: 'what the model takes for granted or leaves out', icon: 'rename', head: '' },
@@ -42,11 +43,15 @@ const IDS = Object.keys(TOOLS) as ToolId[];
 /** heading above the types of a row that has tools */
 const TYPES: Readonly<Record<string, string>> = { '/geometry': 'By numbers', '/results/datasets': 'By numbers', '/results/evaluations': 'By type', '/results/plots': 'By type' };
 
+/** those that come after the types of their row */
+const LAST: readonly ToolId[] = ['import-outline', 'save-view'];
+export type ToolNo = (t: ToolId, row: string) => string;
+
 /** `no`: why a tool cannot work now, asked of the part that runs it */
-function withTools(at: string, types: ReadonlyArray<MenuEntry | ModelMenuEntry>, no: (t: ToolId) => string): NodeEntry[] {
-	const own = (first: boolean) => IDS.filter((t) => (TOOLS[t].at === at || TOOLS[t].also === at) && (t !== 'import-outline') === first).map((t, i, L): ToolEntry => {
-		const { label, tip, icon, head, as } = TOOLS[t], why = (as && types.find((e) => e.type === as)?.disabled) || no(t);
-		return { tool: t, label, tip, icon, ...(head && TOOLS[L[i - 1]!]?.head !== head ? { head } : {}), ...(why ? { disabled: why } : {}) };
+function withTools(at: string, types: ReadonlyArray<MenuEntry | ModelMenuEntry>, no: ToolNo): NodeEntry[] {
+	const own = (first: boolean) => IDS.filter((t) => (TOOLS[t].at === at || TOOLS[t].also === at) && !LAST.includes(t) === first).map((t, i, L): ToolEntry => {
+		const { label, tip, icon, head, as } = TOOLS[t], why = (as && types.find((e) => e.type === as)?.disabled) || no(t, at);
+		return { tool: t, row: at, label, tip, icon, ...(head && TOOLS[L[i - 1]!]?.head !== head ? { head } : {}), ...(why ? { disabled: why } : {}) };
 	});
 	if (at === '/studies') { const [sweep] = own(true); return types.map((e) => (e.type === 'parametric' ? sweep! : e)); }
 	const head = TYPES[at];
@@ -54,12 +59,17 @@ function withTools(at: string, types: ReadonlyArray<MenuEntry | ModelMenuEntry>,
 }
 
 /** Everything that can be made under this row; what cannot now is listed with the reason. */
-export function nodeEntries(n: TreeNode, ctx: PlotCtx, reg: Parameters<typeof modelAddMenu>[1], no: (t: ToolId) => string): NodeEntry[] {
+export function nodeEntries(n: TreeNode, ctx: PlotCtx, reg: Parameters<typeof modelAddMenu>[1], no: ToolNo): NodeEntry[] {
 	if ((ADD_PARENTS as readonly string[]).includes(n.kind)) return withTools(n.pointer, modelAddMenu(ctx.data, reg, n.pointer), no);
 	if (noteBlockOf(n.pointer)) return withTools(n.pointer, [], no);
 	if (n.kind === 'rfolder' && n.section) return withTools(n.pointer, addMenu(ctx, n.section), no);
 	// Results: all of its folders, each under its name
 	if (n.kind === 'results') return RESULT_FOLDERS.flatMap(([sec, label]) => withTools(`/results/${sec}`, addMenu(ctx, sec), no).filter((e) => !('tool' in e) || TOOLS[e.tool].at === `/results/${sec}`).map((e, i) => { const { head: _h, ...own } = e as ToolEntry; return (i ? own : { ...own, head: label }) as NodeEntry; }));
 	if (n.kind !== 'result' || !n.section) return [];
-	return n.section === 'datasets' ? addMenu(ctx, 'datasets', undefined, n.rid) : addMenu(ctx, n.section, n.rid);
+	if (n.section === 'datasets') return addMenu(ctx, 'datasets', undefined, n.rid);
+	const types = addMenu(ctx, n.section, n.rid), T = TOOLS['save-view'];
+	// a 2D or 3D plot has a camera of its own
+	if (n.section !== 'plots' || n.group || !['plot2d', 'plot3d'].includes(n.sub ?? '')) return types;
+	const why = no('save-view', n.pointer);
+	return [...types, { tool: 'save-view', row: n.pointer, label: T.label, tip: T.tip, icon: T.icon, head: T.head, ...(why ? { disabled: why } : {}) }];
 }

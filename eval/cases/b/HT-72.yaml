@@ -1,0 +1,45 @@
+# HT-72: chip with a transition edge sensor, heat pulses, against the simulation of Carlson et al. 2026.
+# Limit fixed before the first solve, published values compared after the freeze. The values computed are those of the frozen
+# run (quadratic elements, 25917 nodes) in runs/blind-frozen/carlson2026-pulses; the model of the site is a coarse version of
+# it. So the harness does not solve this case; apps/web/scripts/compared-models.ts --frozen HT-72 takes the frozen values.
+schema: amp-eval/0
+id: HT-72
+class: b
+title: Chip with a transition edge sensor at 20 mK, heat pulses in the absorber and in the silicon
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond]
+dimension: 3D
+units: SI
+source:
+  citation: "M. Carlson, R. Jain, R. Fitzgerald, D. Schmidt, G. O'Neil, J. Nobles, D. Becker, Finite Element Simulation of Transition Edge Sensor Temperature Profile and Pulse Shape, IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672"
+  doi: 10.1109/tasc.2026.3766672
+spec: {status: pending, ref: sims/tes-chip-pulses.yaml, reason: "graded on a finer mesh with quadratic elements; the sims file is a coarse version, 4.6 % higher in the ratio"}
+references:
+  - {id: ratio_peaks, metric_id: ratio_peaks, quantity: "Peak of a hit in the silicon over peak of an event in the absorber", value: 0.043, unit: "1", tolerance: {rel: 0.35}, basis: P, form: paper_sim, gate: true, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 4b, 5.5 over 130 pW, read from the plot; ratio within 0.012", accessed: 2026-12-30}, note: "simulation of the authors; the text on p.2 says about 10 times lower, that is 0.1; the plot was chosen before any run"}
+  - {id: P_absorber_peak, metric_id: P_absorber_peak, quantity: "Peak of an event in the absorber, energy assumed", value: 130, unit: pW, tolerance: {abs: 3, note: "informative: reading error of the plot, not a limit"}, basis: P, form: paper_sim, gate: false, provenance: {citation: "M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672", locator: "p.3, Fig. 4b, read from the plot within 3 pW", accessed: 2026-12-30}, note: "report only: the paper does not state the energy; 1 pJ is assumed"}
+reference_results: []
+rights:
+  source_license: "accepted version of an IEEE article; states: U.S. Government work not protected by U.S. copyright"
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+missing:
+  - {input: "length and shape of the event", assumption: "power as t exp(-t/5 us); the ratio is 137 at 1 us and 3.8 at 50 us"}
+  - {input: "energy of the events", assumption: "1 pJ each, equal for both"}
+  - {input: "conductance and source temperature of the feedback layer", assumption: "set so that the absorber event falls to 1/e in 8.2 ms, read from Fig. 4b; this decay is an input and not compared"}
+  - {input: "most dimensions of pads, ribbons and absorber", assumption: "read from Figs. 1c and 2b"}
+notes: >-
+  Joint between sensor and ribbon as printed in Table II (5.3 W/(m2 K)). With a perfect joint the absorber event falls to 1/e
+  within 7.0 ms at most, so the calibration is impossible and nothing is graded for it. The miss does not depend on the
+  assumed length of the event: the slow part of the chip hit alone is 0.23 to 0.25 of the absorber event in
+  all 12 pairs of runs with the printed joint; with other joints it is 0.006 to 0.255
+  (runs/follow-up/carlson2026-joint, not blind).
+created: 2026-12-31
+x-frozen:
+  sim: tes-chip-pulses
+  date: 2026-12-31
+  file: runs/blind-frozen/carlson2026-pulses/COMPARISON.json
+  # reference: [run, value in that run]
+  rows:
+    ratio_peaks: [printed, "ratio 1"]
+    P_absorber_peak: [printed, "absorber peak pW"]

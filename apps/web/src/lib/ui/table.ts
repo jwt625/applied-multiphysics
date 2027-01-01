@@ -33,15 +33,17 @@ const words = (s: string) => s.split(/[\s,;]+/).filter(Boolean);
 export function tableOf(f: Field, o: { dim: number; names?: readonly string[] }): Table | null {
 	const w = f.widget;
 	if (f.value !== undefined && !Array.isArray(f.value)) return null;
-	if (w.kind !== 'snippet') return null;
-	if (w.items?.point) {
-		const n = w.items.n ?? o.dim, dim = w.items.dim;
-		if (f.pointer.includes('/map/')) return null;
+	if (w.kind !== 'snippet' && w.kind !== 'rows') return null;
+	if (w.kind === 'snippet' && w.items?.point) {
+		// a moved level of an extrusion: where a wall is drawn, and where it is at this level or how much the level rises there
+		const level = /\/settings\/map\/\d+\/([xyz])$/.exec(f.pointer)?.[1], across = level === 'y' ? 'y' : 'x';
+		const n = w.items.n ?? (level ? 2 : o.dim), dim = w.items.dim;
 		const rows = (f.value ?? []) as unknown[];
 		if (!rows.every((r) => vectorBoxes(r, n).parts.length === n && (Array.isArray(r) || isObj(r)))) return null;
-		const heads = o.names ?? ['x', 'y', 'z'];
+		const heads = level ? [`drawn ${across}`, level === 'z' ? 'rise' : `${level} here`] : (o.names ?? ['x', 'y', 'z']);
+		const tips = level ? [`${across} in the sketch`, level === 'z' ? 'how much the level rises there' : `${level} of the same wall at this level`] : heads.map((h) => `${h} of the point`);
 		return { kind: 'points', one: 'point', shown: new Set(), columns: Array.from({ length: n }, (_, i): Column => ({
-			head: heads[i] ?? String(i + 1), tip: `${heads[i] ?? i + 1} of the point: a number with a unit, or a formula`, w: 1, at: `/${i}`, unit: dim === '1' || dim === '*' ? '' : dim,
+			head: heads[i] ?? String(i + 1), tip: `${tips[i] ?? i + 1}: a number with a unit, or a formula`, w: 1, at: `/${i}`, unit: dim === '1' || dim === '*' ? '' : dim,
 			read: (r) => { const v = vectorBoxes(r, n), p = v.parts[i]; return v.unit !== null && typeof p === 'number' ? `${p} ${v.unit}` : said(p); },
 			value: (r) => { const v = vectorBoxes(r, n), p = v.parts[i]; return p === '' ? undefined : v.unit !== null && typeof p === 'number' ? { value: p, unit: v.unit } : p; },
 			// a comma is no separator here: a whole vector is pasted, not typed into one cell

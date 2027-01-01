@@ -22,13 +22,13 @@ async function solvePoint(tSlabUm: number): Promise<{ base: Record<string, unkno
 	spec.params.t_slab.value = tSlabUm;
 	const ctx = await prepareRun({ spec, physicsId: 'ewg' });
 	const sol = (await registry['em-modes']!.run(ctx)) as Solution;
-	// the session's run of a sweep point: point params, studies of the parametric study (sweep_t and its inner study)
+	// the session's run of a sweep point: point params, the parametric study (sweep_t)
 	return { base, run: { key: await runId(sol.run), solution: sol, mesh: ctx.mesh as Mesh, params: resolveParams(spec.params).scope, studies: runStudies(base, 'sweep_t'), label: `t_slab = ${tSlabUm} um` } };
 }
 
 test('sweep evaluation items: per-point values equal the evaluation table cells; curve over the swept param', async () => {
 	const a = await solvePoint(0.1), b = await solvePoint(0.4);
-	assert.deepEqual(runStudies(a.base, 'sweep_t'), ['sweep_t', 'each_point']);
+	assert.deepEqual(runStudies(a.base, 'sweep_t'), ['sweep_t']);
 	const groups = evalGroups(a.base);
 	assert.deepEqual(groups, [{ id: 'ev_sweep_t', label: 'ev_sweep_t' }]);
 	const evals: Array<Record<string, SweepEval>> = [];

@@ -25,23 +25,23 @@ async function loadNav() {
 }
 after(() => rmSync(cache, { recursive: true, force: true }));
 
-test('runStudies: first study by default; the solved study when given; unknown ids fall back to the first', () => {
+test('runStudies: first study by default; the solved study when given; a study that is gone has no results', () => {
 	const two = { studies: [{ id: 's1', type: 'stationary' }, { id: 's2', type: 'eigenfrequency' }] };
 	assert.deepEqual(runStudies(two), ['s1']);
 	assert.deepEqual(runStudies(two, 's2'), ['s2']);
 	assert.deepEqual(runStudies(two, null), ['s1']);
-	assert.deepEqual(runStudies(two, 'nope'), ['s1']);
+	assert.deepEqual(runStudies(two, 'nope'), []);
 	assert.deepEqual(runStudies({}), []);
 	assert.deepEqual(runStudies(null), []);
 	assert.deepEqual(runStudies({ studies: [{ type: 'stationary' }] }), [], 'a study without a string id answers for nothing');
 });
 
-test('runStudies: a parametric study includes its inner study; parametric studies sweeping the solved study are included', () => {
+test('runStudies: a sweep is not the study it repeats, one solve is not the sweep, and no sweep is another one over the same study', () => {
 	const par = { studies: [{ id: 'p', type: 'parametric', settings: { study: 's1' } }, { id: 's1', type: 'stationary' }, { id: 'p2', type: 'parametric', settings: { study: 's1' } }, { id: 's3', type: 'stationary' }] };
-	assert.deepEqual(runStudies(par), ['p', 's1', 'p2']);
-	assert.deepEqual(runStudies(par, 's1'), ['s1', 'p', 'p2']);
+	assert.deepEqual(runStudies(par), ['p']);
+	assert.deepEqual(runStudies(par, 's1'), ['s1']);
 	assert.deepEqual(runStudies(par, 's3'), ['s3']);
-	assert.deepEqual(runStudies(par, 'p2'), ['p2', 's1', 'p']);
+	assert.deepEqual(runStudies(par, 'p2'), ['p2']);
 });
 
 test('paramsOf: the params first seen with a solution object are kept (snapshot), a new solution takes the current ones', () => {

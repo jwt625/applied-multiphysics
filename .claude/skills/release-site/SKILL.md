@@ -60,7 +60,7 @@ Copying an existing tree instead: anchor every exclude (`--exclude '/apps/web/bu
 | fast evaluation set | EM-01 EM-04 HT-01 HT-02 HT-03 SM-01 SM-02 WO-01 RF-21 AC-02, each `node --max-old-space-size=1536 packages/eval/src/cli.ts --case <id> --fields ts` | about 1 min |
 | contents | `sh .claude/skills/release-site/scripts/content-scan.sh "$T" "$A/files.txt" .` | 1 s |
 
-Use `nice -n 10` and `NODE_OPTIONS=--max-old-space-size=1536`. Move the plain build aside before the one with hooks; the site is built without hooks.
+Use `nice -n 10` and `NODE_OPTIONS=--max-old-space-size=1536`. The type check, the site build, the models smoke and some pictures of `landing-links.ts` need more than 2 GB for the whole process tree (2026-12-31); allow 4 GB. Move the plain build aside before the one with hooks; the site is built without hooks.
 
 ## 3. What gates do not see
 1. **Numbers:** measured cases against the frozen runs (values, limits, verdicts, number of misses) with `check-measured.py`. Solve a sample again, one case after the other: `node --max-old-space-size=1536 packages/eval/src/cli.ts --case MEAS-NNN --json > <folder>/MEAS-NNN.json` (exit 2 = a graded value misses, not a crash), then give the folder to the same script; for data pages a random draw with a stated seed, page and download against the table. When an engine package or a library value changed since the last release, repeat all of them against the stored records first: `node --no-warnings packages/eval/src/regress/cli.ts merge` (exit 2 = values moved). Records that move are made again with `measured-record.ts` in the commit that moves them, together with the sentences of the case file that name a pass or a miss.

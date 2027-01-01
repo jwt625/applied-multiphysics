@@ -20,6 +20,8 @@
 	import { own } from '../own/store.svelte';
 	import OriginFields from './OriginFields.svelte';
 	import TextCommit from '../ui/TextCommit.svelte';
+	import TensorValue from './TensorValue.svelte';
+	import { isTensor } from '../state/tensor-value';
 	import { nameSource } from '../ui/name-source';
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
@@ -95,7 +97,13 @@
 		setValue(p, v);
 	}
 	function unit(p: string, u: string) { const n = Number(parts(p).num); if (Number.isFinite(n)) setValue(p, u.trim() ? { value: n, unit: u.trim() } : n); }
-	const form = (p: string) => { const r = regs.get(p); return r?.scalar === false ? `{symmetry: ${Object.keys(r.tensor ?? {})[0] ?? ''}, ...}` : r?.unit === '1' ? 'number' : `value ${unitLabel(r?.unit)}`; };
+	/** symmetries chosen for a value that has no component yet */
+	let chosen = $state<Record<string, string | null>>({});
+	const tensorOf = (p: string) => { const t = regs.get(p)?.tensor; return t && Object.keys(t).length ? t : null; };
+	const single = (p: string) => regs.get(p)?.scalar !== false;
+	/** the line has a box for one value: not where the components stand in their own table */
+	const oneBox = (p: string) => !tensorOf(p) || (single(p) && !isTensor(values[p]) && !chosen[`${pointer} ${p}`]);
+	const form = (p: string) => { const r = regs.get(p); return r?.unit === '1' ? 'number' : `value ${unitLabel(r?.unit)}`; };
 	/** all rows that have no origin yet get the one stated on top */
 	let all = $state('');
 </script>
@@ -117,9 +125,12 @@
 		{@const v = parts(p)}{@const at = `${pointer}/override/${p}`}{@const o = originOf(s.model.data, id, p)}{@const set = p in values}
 		<div class="v" class:bad={!!issueAt(at)} class:open={onlyOpen(issueAt(at))} data-pointer={at} data-prop={p}>
 			<span class="k mono" data-tip={`${what(p)}${set ? `\n${resolve(values[p])}` : '\nread by the physics on this material; no value yet'}${issueAt(at) ? `\n${issueAt(at)}` : ''}`}>{p}</span>
-			<TextCommit mono names={formula} quiet value={v.num} show={Number.isFinite(Number(v.num)) && v.num !== '' ? fmtExact(Number(v.num)) : quantityLabel(v.num)} invalid={!!issueAt(at)} placeholder={form(p)} label={`Value of ${p}`} tip={`${what(p)}\na number with its unit, such as ${regs.get(p)?.unit === '1' ? '0.3' : `5 ${regs.get(p)?.unit ?? ''}`}, or a formula of parameters`} oncommit={(t) => typed(p, t)} />
-			{#if set && v.unit !== null}<TextCommit mono width="70px" value={v.unit} show={unitLabel(v.unit)} placeholder="unit" label={`Unit of ${p}`} tip="Unit" oncommit={(u) => unit(p, u)} />{/if}
-			<Tool icon="delete" name="Remove" kind="bare" no={set ? '' : 'has no value'} onclick={() => { opened = { at: pointer, props: extra.filter((x) => x !== p) }; setValue(p, undefined); }} />
+			{#if oneBox(p)}
+				<TextCommit mono names={formula} quiet value={v.num} show={Number.isFinite(Number(v.num)) && v.num !== '' ? fmtExact(Number(v.num)) : quantityLabel(v.num)} invalid={!!issueAt(at)} placeholder={form(p)} label={`Value of ${p}`} tip={`${what(p)}\na number with its unit, such as ${regs.get(p)?.unit === '1' ? '0.3' : `5 ${regs.get(p)?.unit ?? ''}`}, or a formula of parameters`} oncommit={(t) => typed(p, t)} />
+				{#if set && v.unit !== null}<TextCommit mono width="70px" value={v.unit} show={unitLabel(v.unit)} placeholder="unit" label={`Unit of ${p}`} tip="Unit" oncommit={(u) => unit(p, u)} />{/if}
+			{/if}
+			{#if tensorOf(p)}<TensorValue prop={p} {at} value={values[p]} tensor={tensorOf(p)!} single={single(p)} unit={regs.get(p)?.unit ?? '1'} what={what(p)} names={formula} {issueAt} {resolve} bind:pending={() => chosen[`${pointer} ${p}`] ?? null, (x) => (chosen[`${pointer} ${p}`] = x)} onset={(x) => setValue(p, x)} />{/if}
+			<Tool icon="delete" name="Remove" kind="bare" no={set || chosen[`${pointer} ${p}`] ? '' : 'has no value'} onclick={() => { opened = { at: pointer, props: extra.filter((x) => x !== p) }; chosen[`${pointer} ${p}`] = null; setValue(p, undefined); }} />
 			{#if set}
 				<span class="orig">
 					<OriginFields {o} name={p} onset={(x) => origin([p], x)} />
@@ -142,7 +153,7 @@
 	.v { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
 	.v > .k { flex: 0 0 60px; }
 	.o { display: grid; grid-template-columns: 60px 112px minmax(0, 1fr); gap: 3px; align-items: center; }
-	.orig { flex: 0 0 100%; display: grid; grid-template-columns: 112px minmax(0, 1fr) 20px; gap: 3px; padding-left: 63px; }
+	.orig { order: 2; flex: 0 0 100%; display: grid; grid-template-columns: 112px minmax(0, 1fr) 20px; gap: 3px; padding-left: 63px; }
 	.open { --crit: var(--warn); }
 	.bad .k { color: var(--crit); }
 	.add { align-self: flex-start; max-width: 100%; color: var(--ink-2); }

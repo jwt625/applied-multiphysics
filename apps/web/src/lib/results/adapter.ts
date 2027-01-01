@@ -19,7 +19,7 @@ import {
 	type BodySurface, type CellPeriod, type MappedSet, type PlaneDataset, type Space, type SpaceOp, type Triangles,
 } from '@amp/post';
 import { NPC, nCells } from '@amp/physics/common/mesh';
-import { NOT_SELECTED, type AdhocRequest, type CellMeta, type CellPoints, type DatasetValues, type NodalValues, type ParamMap, type ResultTable, type TableColumn, type TableRow } from './api.ts';
+import { NOT_SELECTED, notSolvedText, type AdhocRequest, type CellMeta, type CellPoints, type DatasetValues, type NodalValues, type ParamMap, type ResultTable, type TableColumn, type TableRow } from './api.ts';
 export { NOT_SELECTED };
 import { FRESH } from '@amp/spec/fresh';
 
@@ -303,7 +303,7 @@ function solvedOf(spec: unknown, mesh: Mesh, study: string, use: SolvedUse): Sol
 function itemSetup(ctx: ItemCtx, it: EvalItem, g: EvalGroup): { b: Built; d: DatasetNode; study: string; physicsId: string | undefined; steps: unknown } | { error: string } {
 	const c = chainOf(ctx.ix, it.data ?? g.data);
 	if ('error' in c) return c;
-	if (!ctx.run.studies.includes(c.study)) return { error: `study '${c.study}' is not solved in this session (the shown solution is of ${ctx.run.studies.join(' / ') || 'no study'})` };
+	if (!ctx.run.studies.includes(c.study)) return { error: notSolvedText(c.study) };
 	let b: Built;
 	try { b = buildDataset(c.chain, ctx.ix.spec, ctx.run, ctx.memo); } catch (e) { return { error: msg(e) }; }
 	return { b, d: c.chain[0]!, study: c.study, physicsId: physicsIdOf(ctx.ix, c.study), steps: it.steps ?? g.steps ?? c.root.steps };
@@ -594,7 +594,7 @@ export function evalDataset(spec: unknown, id: string, expr: string | null, run:
 	const empty = (error: string, step = 0): DatasetValues => ({ id, type: 'solution', dim: mesh.dim, points: new Float64Array(0), values: null, unit: '', siUnit: '', continuous: true, outside: [], step, stepValue: st ? (st.values[step] ?? null) : null, stepUnit: st?.unit ?? null, error });
 	const c = chainOf(ix, id);
 	if ('error' in c) return empty(c.error);
-	if (!run.studies.includes(c.study)) return empty(`study '${c.study}' is not solved in this session`);
+	if (!run.studies.includes(c.study)) return empty(notSolvedText(c.study));
 	const d = c.chain[0]!;
 	if (d.type === 'solution') return empty(`'${id}' is a solution dataset: use nodal values for its field plots`);
 	let step: number;
@@ -680,7 +680,7 @@ export function evalNodal(spec: unknown, expr: string, run: AdapterRun, o: { ste
 		if ('error' in c) return fail(c.error);
 		// the nodal values of an array are those of the solved cell; the graphics view draws the copies
 		if (c.chain[0]!.type !== 'solution' && !(c.chain[0]!.type === 'array' && c.chain.length === 2)) return fail(`nodal values read a solution dataset ('${o.dataset}' is ${c.chain[0]!.type})`);
-		if (!run.studies.includes(c.study)) return fail(`study '${c.study}' is not solved in this session`);
+		if (!run.studies.includes(c.study)) return fail(notSolvedText(c.study));
 		study = c.study; rootSteps = c.root.steps;
 	}
 	let step: number;

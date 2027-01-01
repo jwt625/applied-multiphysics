@@ -3,26 +3,29 @@
 // through the post worker (results/api.ts, the same tables as the Table tab and the headlines). Read-only.
 import type { DatasetValuesJson, HostAnswer, ResultsHost, ResultsTableJson, AdhocEvaluation } from '@amp/agent';
 import { resultNodes } from '@amp/spec';
-import { resultsClient, runOf, type PostLike, type RunSource } from './api.ts';
+import { notSolvedText, resultsClient, runOf, type PostLike, type RunSource } from './api.ts';
+import { datasetStudy, tableStudies } from '../state/study-results.ts';
 
 export interface HostSession extends RunSource { post: PostLike; staleSolution: boolean }
 
 export function agentResultsHost(s: HostSession): ResultsHost {
 	const rc = resultsClient(s.post);
-	const run = async () => {
+	/** the run that has the results of `want` (the studies that are read); none of them solved: said, with what to do */
+	const run = async (want: string[]) => {
 		const r = await runOf(s);
+		if (want.length && !want.some((x) => r?.studies.includes(x))) throw new Error(`${want.map(notSolvedText).join('; ')}: call run_study with study '${want[0]}' first`);
 		if (!r) throw new Error('no solution on the shown mesh in the workbench: call run_study first');
 		return r;
 	};
+	const of = (dataset: string): string[] => { const st = datasetStudy(s.model.data, dataset); return st === null ? [] : [st]; };
 	return {
 		async table(id: string): Promise<HostAnswer<ResultsTableJson>> {
-			const r = await run();
 			const n = resultNodes((s.model.data as { results?: unknown } | null)?.results).find((x) => x.id === id && x.section === 'evaluations');
-			const gid = n?.parent ?? id;
+			const gid = n?.parent ?? id, r = await run(tableStudies(s.model.data, gid));
 			return { value: await rc.table(s.model.data, gid, [r]), stale: s.staleSolution, study: r.studies[0] ?? null };
 		},
 		async dataset(id: string, expr: string | null, o: { unit?: string; step?: number | 'last' | 'first' }): Promise<HostAnswer<DatasetValuesJson>> {
-			const r = await run();
+			const r = await run(of(id));
 			const d = await rc.datasetValues(s.model.data, id, expr, r, o);
 			const n = d.points.length / d.dim;
 			const points: number[][] = [];
@@ -36,7 +39,7 @@ export function agentResultsHost(s: HostSession): ResultsHost {
 			};
 		},
 		async adhoc(q: AdhocEvaluation): Promise<HostAnswer<ResultsTableJson>> {
-			const r = await run();
+			const r = await run(of(q.data));
 			return { value: await rc.evaluate(s.model.data, q, [r]), stale: s.staleSolution, study: r.studies[0] ?? null };
 		},
 	};

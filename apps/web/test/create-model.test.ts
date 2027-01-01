@@ -3,7 +3,7 @@
 // parameters edited in the table (state/params.ts), models as files and links (own/files.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyPatch, createOpLog, parseYaml, specJsonSchema, validateSpec } from '@amp/spec';
+import { BASIS_DEFINITIONS, applyPatch, createOpLog, parseYaml, specJsonSchema, validateSpec } from '@amp/spec';
 import { physicsRegistry, studyUse } from '@amp/physics';
 import { couplingsBetween, newModelPatch, newModelText, studyChoices } from '../src/lib/state/new-model.ts';
 import { ORIGINS, originMissing, originOf, setLibrary, setOrigins, setOwnValue } from '../src/lib/state/material-ops.ts';
@@ -91,7 +91,8 @@ test('values of a material: library, own value, origin; taken away together', ()
 	assert.deepEqual(d, { materials: [{ id: 'si', select: [] }] });
 });
 
-test('every origin the form offers is one of the model file', () => {
+test('every origin the form offers is one of the model file, and the other way round', () => {
+	assert.deepEqual(ORIGINS.map((o) => o.id).sort(), Object.keys(BASIS_DEFINITIONS).sort());
 	for (const o of ORIGINS) {
 		const d = { ...empty(), provenance: { values: { geometry: { basis: o.id, ...(o.source ? { source: 'x' } : {}), date: '2026-12-27' } } } };
 		assert.deepEqual(validate(d).filter((i) => i.pointer.startsWith('/provenance')), [], o.id);
