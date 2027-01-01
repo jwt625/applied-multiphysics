@@ -105,7 +105,7 @@ async function choice(p: Picks, run = true): Promise<{ fault: string; note: stri
 }
 /** short words for the page */
 function noteOf(gaps: LibraryGap[]): string {
-	const word = (g: LibraryGap) => (g.prop === 'orientation' ? 'direction of the crystal axes' : g.prop === 'T' ? 'temperature' : PLAIN[g.prop] ?? g.prop), zero = (g: LibraryGap) => !!g.zero;
+	const word = (g: LibraryGap) => (g.prop === 'orientation' ? 'how the crystal lies' : g.prop === 'T' ? 'temperature' : PLAIN[g.prop] ?? g.prop), zero = (g: LibraryGap) => !!g.zero;
 	const none = gaps.filter((g) => !g.why && !g.zero), rest = gaps.filter((g) => g.why);
 	return [none.length ? `no ${[...new Set(none.map(word))].join(', ')}` : '', ...rest.map((g) => `${word(g)}: ${g.why}`), gaps.some(zero) ? 'has losses, which this study does not take' : ''].filter(Boolean).join('; ');
 }

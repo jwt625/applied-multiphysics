@@ -42,3 +42,13 @@ test('sides and ends of a turned body', () => {
 });
 
 test('a name that the body does not have is refused', () => assert.throws(() => made(['bnd:pin.edge.middle']), /'bnd:pin.edge.middle' matches no boundary/));
+
+test('a single cylinder takes a refinement on its faces, the growth and the budget; without them its mesh stays', () => {
+  const rod = (mesh: Record<string, unknown>, axis = 'z') => meshFromSpec({ params: {}, geometry: { dim: 3, features: [{ id: 'rod', type: 'cylinder', settings: { radius: '1 mm', height: '2 mm', base: ['0 mm', '0 mm', '0 mm'], axis } }] }, mesh: { size: { hmax: '0.5 mm' }, ...mesh } });
+  const at = (select: string, h = '0.1 mm') => ({ refine: [{ select: [select], h }] }), plain = rod({});
+  for (const axis of ['z', 'x']) for (const s of ['bnd:rod.side', 'bnd:rod.top', 'dom:rod']) assert.ok(rod(at(s), axis).cells.domain.length > 2 * plain.cells.domain.length, `${s} ${axis}`);
+  assert.ok(rod(at('bnd:rod.side')).cells.domain.length < rod(at('bnd:rod.top')).cells.domain.length);
+  assert.ok(rod({ size: { hmax: '0.5 mm', grading: 0.1 }, ...at('bnd:rod.side') }).cells.domain.length > rod({ size: { hmax: '0.5 mm', grading: 1 }, ...at('bnd:rod.side') }).cells.domain.length);
+  assert.throws(() => rod({ ...at('bnd:rod.side'), budget: { maxNodes: 50 } }), /budget/);
+  assert.throws(() => rod(at('bnd:rod.lid')), /rod\.lid/);
+});

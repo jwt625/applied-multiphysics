@@ -3,12 +3,35 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.3.10 - 2027-01-01
 
 Larger 3D solid models under a steady load or heat are now solved on the graphics processor of your computer: three examples run 1.9 to 2.5 times as fast.
 
 - New: a stationary study of a 3D solid with more than about 10,000 unknowns is solved on the graphics processor. Whole run on one computer (Apple M4 Pro), before and after: hot-arm actuator 1338 and 693 ms, flexure gripper 1049 and 445 ms, folding table 2312 and 917 ms.
 - Every answer is checked in 64 bit before it is shown, and a note gives the error to expect. Without a usable graphics processor, or when the check fails, the main processor solves the model as before, and a note says why.
+
+## 0.3.9 - 2027-01-01
+
+A new model with a crystal or a poled ceramic starts with the usual direction of the material, and says it in words.
+
+- Changed: a new model with a poled ceramic or a crystal starts with its usual direction: the polarisation or the c axis through the plate (along z in 3D, along y in a section), silicon as a (100) wafer with <110> along x. Waveguide modes in lithium niobate and lithium tantalate start x-cut, with the c axis along x in the section. Before, a piezoelectric material was poled along x without a word, and its electrodes were at the two ends. They are now on the two large faces. Saved models stay as they are.
+- New: the direction stands in words on the start page and in the form of the material, such as "Polarisation along z", with a list to change it. A material of the library chosen later brings its usual direction along.
+- Fixed: the words for the direction of a crystal are the ones that are solved, also with a stiffness of your own, with the angles of a piezoelectric coupling, and where studies take the entries of different physics. "Average over all directions" is offered only for a solid that is solved with it. A solid, a field or a coupling added or taken away later keeps the one direction of the material.
+- Fixed: the rows of the list of bodies, faces and edges are reached with Tab and the arrow keys; Enter takes or drops one. In the list for a finer mesh Enter takes one only; drop it with a click.
+- New: "List with a filter" under "more" beside a selection, and "List" below the picture, open all bodies, faces and edges with a filter; a click on a row takes it or drops it.
+- Changed: "show all" beside a name that is not clear opens the whole list. Before, "all 40" added all 40 faces.
+- Fixed: a name typed as it is shown, such as "air.bottom#3 in layer port_1", was cut at the blanks.
+- New: "Own values" in the list of materials on the start page, for a material that is not in the library.
+- New: a material shows the values to fill in before any physics has its body, and in a model that has no study yet.
+- Changed: a new average, integral, largest or smallest value starts without a body when there are several. Before, the first body was in it, and another one that was added was averaged along with it. A new edge dataset starts empty in the same way.
+- Changed: whatever is greyed says why as soon as the pointer is on it, and on a tap. Where sketches are switched off, the reason says what to delete.
+- Changed: another parameter chosen in a sweep brings its own value and unit, not those of the one before.
+- Fixed: a name that a face and a line share, typed for a finer mesh, was taken as the line, and Compute stopped later. A finer mesh now takes the face. Where both are possible the field asks, and the entry says which one it is.
+- Fixed: a mesh that cannot be built is in the list of what is missing before Compute.
+- Fixed: a body is not added twice to a selection, also under another name.
+- Fixed: emptying the library field of a material takes the library material away. Before, it stayed without a word.
+- Fixed: a single cylinder is solved with a finer mesh on its faces, and with the growth and smallest size of the mesh. Before, Compute left them out.
+- Fixed: "same in all directions" for a material value with different components gives a field for the one value.
 
 ## 0.3.8 - 2027-01-01
 

@@ -28,7 +28,8 @@ import { selectPatch, type SelectCheck } from './select-ops.ts';
 import { repeatPatch } from './array-ops.ts';
 import { rowsPatch } from './rows-ops.ts';
 import { describeNote, noteMenu, noteOpPatch } from './note-ops.ts';
-import { copyWithout, placesSaid, usesOf } from './delete-uses.ts';
+import { withAxes } from './material-ops.ts';
+import { copyWithout, withoutDirections, placesSaid, usesOf } from './delete-uses.ts';
 import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
 export { ADD_PARENTS, allIds, editTarget, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
 
@@ -60,7 +61,10 @@ function solidRule(data: unknown): (type: string) => string {
 		if (rev && type in SOLIDS) return `${str(rev.id)} is a turned body, the only one of its model; draw other parts in its sketch`;
 		if (ext && type === 'extrude') return `${str(ext.id)} holds every layer; add a layer there`;
 		if (ext && (own || type === 'revolve')) return `${str(ext.id)} is a stack of layers; draw this as a rect or circle in one of them`;
-		if (prim && !own) return `boxes and cylinders cannot be combined with sketches (${str(prim.id)})`;
+		if (prim && !own) {
+			const n = arr(F).filter(isObj).filter((f) => f.enabled !== false && solidType(F, f as never) !== null).length - 1;
+			return `boxes and cylinders cannot be combined with sketches; delete ${str(prim.id)}${n > 0 ? ` and ${n} more` : ''} first`;
+		}
 		return '';
 	};
 }
@@ -175,8 +179,9 @@ export function deleteNodePatch(data: unknown, pointer: string, reg: Registry | 
 	const uses = usesOf(data, t);
 	if (uses.need.length) return { ok: false, reason: `'${t.id}' is needed by ${placesSaid(data, uses.need)}; change that first` };
 	if (uses.out.length && !free) return { ok: false, reason: `'${t.id}' is used by ${placesSaid(data, uses.out)}; take it out there first` };
-	const doc = copyWithout(data, uses);
-	const { missingGone } = rewriteDotted(data, doc, t.keys, { remove: true });
+	// the directions of a material go first, then the entry itself
+	const rest = withoutDirections(data, t), doc = copyWithout(rest, usesOf(rest, t));
+	const { missingGone } = rewriteDotted(rest, doc, t.keys, { remove: true });
 	// remove the node from the clone, then diff the rest; explicit removes keep the YAML splice small
 	const patch: JsonPatchOp[] = [{ op: 'remove', path: t.pointer }];
 	(getKeys(doc, t.keys.slice(0, -1)) as unknown[]).splice(t.index, 1);
@@ -319,6 +324,10 @@ function shapesPatch(data: unknown, reg: Registry | null, shapes: Extract<TreeOp
 export interface KeepResults { results?: (data: unknown) => EditResult }
 
 export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck & KeepResults = {}): EditResult {
+	const r = opPatch(data, op, o);
+	return r.ok ? { ...r, patch: withAxes(data, r.patch) } : r;
+}
+function opPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck & KeepResults): EditResult {
 	const note = noteOpPatch(data, op);
 	if (note) return note;
 	switch (op.op) {

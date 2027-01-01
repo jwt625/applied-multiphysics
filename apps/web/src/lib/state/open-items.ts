@@ -6,6 +6,7 @@
 import { activeData, couplingHints, resolveDotted, runnable, type Registry, type Spec, type SpecIssue } from '@amp/spec';
 import type { Mesh } from '@amp/spec/types';
 import type { LibraryGap } from '../engine/props-in-use.ts';
+import { axesOf } from './crystal-axes.ts';
 import { PLAIN } from './setup-recipes.ts';
 import { arr, getKeys, isObj, keysAt, ptrOf, str, type O, type TreeOp } from './edit-base.ts';
 import { isSketch, solidType } from '@amp/geom/spec';
@@ -39,6 +40,8 @@ export interface OpenInput {
 	parts?: Mesh['entities'] | null;
 	/** shapes the picture leaves out, with the reason */
 	left?: ReadonlyArray<{ id: string; why: string }>;
+	/** why Compute cannot mesh the model as it stands; '' = it can, or not known */
+	meshFault?: string;
 	/** stored names of pieces whose number changed */
 	moved?: readonly string[];
 }
@@ -121,6 +124,7 @@ export function entryName(data: unknown, pointer: string): string {
 function noneYet(data: O, reg: Registry, pointer: string): string {
 	const k = keysAt(data, pointer.replace(/\/select$/, '')), flat = isObj(data.geometry) && data.geometry.dim === 2, at = k ? getKeys(data, k) : undefined;
 	if (/\/physics$/.test(pointer)) return 'no physics chosen yet';
+	if (/^\/results\/evaluations\/.*\/over$/.test(pointer)) return 'no body selected yet';
 	if (!/\/select$/.test(pointer) || !k || !isObj(at)) return `no ${pointer.split('/').at(-1)} yet`;
 	const phys = k[0] === 'physics' ? arr(data.physics)[Number(k[1])] : null, type = isObj(phys) ? str(phys.type) : '';
 	const kinds = k[0] === 'physics' ? (k[2] === 'bcs' ? reg.getBc(type, str(at.type))?.select : (reg.get('physics', type)?.select ?? ['dom'])) : k[0] === 'mesh' ? ['dom', 'bnd'] : ['dom'];
@@ -156,6 +160,15 @@ export function openItems(o: OpenInput): OpenItem[] {
 	for (const n of needs) if (!covered.has(entryPtr(n.pointer)) && !lost.has(unknown(n.why))) { covered.add(entryPtr(n.pointer)); put({ pointer: n.pointer, text: `${entryName(data, n.pointer)}: ${plainWhy(n.why)}`, kind: 'stop' }); }
 	for (const l of o.left ?? []) { const p = placeOf(data, l.id); if (p && !covered.has(p)) put({ pointer: p, text: `${l.id}: ${l.why}`, kind: 'stop' }); }
 
+	for (const [i, m] of arr(data.materials).entries()) if (isObj(m) && axesOf(data, m)?.twice) put({ pointer: `/materials/${i}`, key: 'prop:axes', text: `${str(m.id)}: its direction is set in two places, choose one`, kind: 'stop' });
+
+	// ---- the mesh: the picture is drawn with another one, Compute would stop
+	if (o.meshFault) {
+		const name = /refine selection '([^']+)'/.exec(o.meshFault)?.[1], i = name === undefined ? -1 : arr(isObj(data.mesh) ? data.mesh.refine : null).findIndex((r) => isObj(r) && strs(r.select).includes(name));
+		const at = i < 0 ? '/mesh/size' : `/mesh/refine/${i}`;
+		if (![...covered].some((c) => c.startsWith('/mesh/refine') || c === at)) put({ pointer: i < 0 ? at : `${at}/select`, text: `mesh: ${o.meshFault}`, kind: 'stop' });
+	}
+
 	// ---- what the chosen study solves
 	const live = activeData(data) as O, st = arr(live.studies).filter(isObj);
 	let s = study === null ? st[0] : st.find((x) => x.id === study);
@@ -169,7 +182,8 @@ export function openItems(o: OpenInput): OpenItem[] {
 	// ---- values of the materials, each by its name and unit
 	for (const g of o.gaps ?? []) {
 		const at = placeOf(data, g.mat), to = g.setting && placeOf(data, g.setting.physics);
-		if (g.setting && to) put({ pointer: `${to}/settings/${g.setting.key}`, text: `${g.mat}: ${g.prop === 'orientation' ? `direction of the crystal axes missing (crystals, such as [{material: ${g.mat}, ${(data.geometry as O).dim === 3 ? 'x: [1, 0, 0], z: [0, 0, 1]' : 'cut: x, propagation: y'}}])` : SETTING[g.prop] ?? g.prop}`, kind: 'stop' });
+		if (g.prop === 'orientation' && at) put({ pointer: at, key: 'prop:axes', text: `${g.mat}: direction missing; its values depend on the direction, choose how it lies`, kind: 'stop' });
+		else if (g.setting && to) put({ pointer: `${to}/settings/${g.setting.key}`, text: `${g.mat}: ${SETTING[g.prop] ?? g.prop}`, kind: 'stop' });
 		else if (at) put(g.needsT ? { pointer: `${at}/T`, text: `${g.mat}: temperature missing (T, in K)${g.prop === 'T' ? '' : `; ${PLAIN[g.prop] ?? g.prop} of the library depends on it`}`, kind: 'stop' } : { pointer: at, key: `prop:${g.prop}`, text: `${g.mat}: ${valueText(g.prop, reg, g.zero)}${g.why ? `; ${g.why}` : ''}`, kind: g.note ? 'note' : 'stop' });
 	}
 	// ---- the readiness of the engine; an unfinished model is asked too, as far as it answers

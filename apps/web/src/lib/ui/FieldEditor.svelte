@@ -88,7 +88,7 @@
 			{/each}
 		{:else if f.widget.kind === 'idlist'}
 			<TextCommit mono value={Array.isArray(f.value) ? f.value.join(' ') : ''} tip={`${about}\nnames with spaces between them`} invalid={!!issue}
-				oncommit={(s) => { const a = s.split(/[\s,]+/).filter(Boolean); onset(f.pointer, a.length ? a : undefined); }} />
+				oncommit={(s) => { const a = s.split(/[\s,]+/).filter(Boolean); onset(f.pointer, a.length ? [...new Set(a)] : undefined); }} />
 		{:else if f.widget.kind === 'some'}
 			<TextCommit mono value={someText(f.value)} tip={`${about}\nall, off, or some of ${f.widget.options.join(', ')}`} placeholder="all or names" invalid={!!issue} oncommit={(s) => onset(f.pointer, someFromText(s))} />
 		{:else if f.widget.kind === 'enum'}

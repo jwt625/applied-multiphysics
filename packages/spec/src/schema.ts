@@ -318,7 +318,8 @@ export const NONNEG: Bounds = Object.freeze({ ge: 0 });
 export const meshSchema = z.strictObject({
   mesher: typeName.optional(),
   size: z.strictObject({ hmax: quantity('m', POS), hmaxZ: quantity('m', POS).optional().meta({ description: 'Geometries made of boxes: largest cell size along z (default: hmax)' }), hmin: quantity('m', POS).optional(), grading: quantity('1', POS).optional().meta({ description: 'Maximum size growth per unit distance, |dh/dx| (dimensionless; L3 mapping, contract changelog 2026-11-06)' }), maxLayerAspect: quantity('1', POS).optional().meta({ description: 'Layer stacks: in-plane cell size at most this times a layer z cell height (thin layers refined in plane; off when absent; the 2D mesh is shared by all layers)' }) }),
-  refine: z.array(z.strictObject({ select: selection(), h: quantity('m', POS) })).optional(),
+  // no mesher refines along a line
+  refine: z.array(z.strictObject({ select: selection(['dom', 'bnd', 'pnt']), h: quantity('m', POS) })).optional(),
   budget: z.strictObject({ maxNodes: z.number().int().positive().optional(), maxDof: z.number().int().positive().optional() }).optional(),
 });
 
