@@ -9,6 +9,7 @@
 // agentNavHost): cancel, sweep point, probes, quick view, camera presets of the 3D view.
 import type { ChatController, NavigationHost, ProviderAdapter, ProviderPreset, StudyOutcome, StudyRunner } from '@amp/agent';
 import { modelEditor } from './editor.ts';
+import { FirstKeep } from '../state/first-results.svelte';
 import type { Session } from '../workbench/session.svelte';
 import { agentStore } from './store.svelte';
 import { agentResultsHost } from '../results/eval-host.ts';
@@ -86,7 +87,7 @@ export async function mountPanel(s: Session, nav: (actor: string) => NavigationH
 		runner: studyRunner(s, A.summarizeSolution as never),
 		// evaluate / get_table read the displayed dataset through the post worker (lane R3, DevLog-028)
 		results: agentResultsHost(s),
-		editor: modelEditor(s.model.reg, (id) => { s.study = id; }, () => (s.mesh && !s.staleMesh && !s.picture?.sketch && !s.picture?.left.length ? s.mesh.entities : null)),
+		editor: modelEditor(s.model.reg, (id) => { s.study = id; }, () => (s.mesh && !s.staleMesh && !s.picture?.sketch && !s.picture?.left.length ? s.mesh.entities : null), new FirstKeep(() => s)),
 		memoryBackend: backend,
 		storage: window.localStorage,
 		budget: { ...DEFAULT_CAPS },

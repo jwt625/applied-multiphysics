@@ -5,14 +5,15 @@
 import type { ModelEditor } from '@amp/agent';
 import { validateSpec, type Registry } from '@amp/spec';
 import type { Mesh } from '@amp/spec/types';
-import { modelAddMenu, treeOpPatch } from '../state/edit-ops.ts';
+import { modelAddMenu, treeOpPatch, type EditResult } from '../state/edit-ops.ts';
 import { removeSweepPatch, setSweepPatch, sweepDefOf } from '../state/sweep.ts';
 
 /** Tree and sweep patch builders of the workbench (state/edit-ops.ts, state/sweep.ts) for edit_tree and define_sweep;
  *  the agent session applies each patch through its own op log. A new sweep becomes the chosen study (as the editor). */
-export function modelEditor(reg: Registry, choose?: (id: string) => void, parts?: (data: unknown) => Mesh['entities'] | null): ModelEditor {
+export function modelEditor(reg: Registry, choose?: (id: string) => void, parts?: (data: unknown) => Mesh['entities'] | null, first?: { prepare(): Promise<void>; patch(data: unknown): EditResult }): ModelEditor {
 	return {
-		treeOp: (data, op) => treeOpPatch(data, op, { reg, validate: (d) => validateSpec(d, reg).issues, ...(parts ? { parts } : {}) }),
+		treeOp: (data, op) => treeOpPatch(data, op, { reg, validate: (d) => validateSpec(d, reg).issues, ...(parts ? { parts } : {}), ...(first ? { results: first.patch } : {}) }),
+		...(first ? { prepare: async (op) => { if (op.op === 'add' && op.parent === '/results') await first.prepare(); } } : {}),
 		addChoices: (data, parent) => modelAddMenu(data, reg, parent).map((m) => ({ type: m.type, ...(m.from ? { from: m.from, to: m.to } : {}), ...(m.disabled ? { disabled: m.disabled } : {}) })),
 		sweepSet: (data, def) => setSweepPatch(data, def),
 		sweepRemove: (data, id) => removeSweepPatch(data, id),

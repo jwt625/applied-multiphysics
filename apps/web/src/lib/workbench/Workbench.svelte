@@ -48,6 +48,8 @@
 	import Graphics, { type Mode } from '../gfx/Graphics.svelte';
 	import { HOOKS } from '../shell/hooks';
 	import Headlines from '../ui/Headlines.svelte';
+	import FirstResults from '../results/FirstResults.svelte';
+	import { FirstKeep } from '../state/first-results.svelte';
 	import ShareButton from '../ui/ShareButton.svelte';
 	import TopBar from '../ui/TopBar.svelte';
 	import PaneHead from '../ui/PaneHead.svelte';
@@ -83,7 +85,8 @@
 	import Tool from '../ui/Tool.svelte';
 	import type { TreeNode } from '../state/tree';
 	import { applyTreeOp, type EditHost, type TreeOp } from '../state/edit-ops';
-	import { nodeEntries, type NodeEntry, type ToolId } from '../state/tool-entries';
+	import { isNoteTool, nodeEntries, TOOLS, type NodeEntry, type ToolId } from '../state/tool-entries';
+	import { noteBlockOf } from '../state/note-ops';
 	import { openCarried, openOwn } from '../own/open';
 	import { own } from '../own/store.svelte';
 	import { encodeText } from '../own/files';
@@ -506,6 +509,14 @@
 	}
 	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, study: s?.solvedStudy ?? null, names: resultNames, params: s?.activeParams ?? null });
 	let importing = $state(false);
+	/** the first plots and the table of a solved study in one operation (state/first-results.svelte.ts) */
+	const firstKeep = new FirstKeep(() => s);
+	async function keepFirst() {
+		await firstKeep.prepare();
+		await modelOp({ op: 'add', parent: '/results', type: 'plot-and-table' }, 'keep as plot and table');
+	}
+	// evaluations that were added after a sweep get their values at its points too
+	$effect(() => { void s?.model.data; if (s?.sweep && s.status === 'solved') untrack(() => s!.followSweep()); });
 	async function takeOutlines(list: Imported[]): Promise<boolean> {
 		if (!s) return false;
 		const r = await applyTreeOp(editHost(), { op: 'shapes', shapes: [] }, { reg: s.model.reg, make: (_, d) => ({ op: 'shapes', shapes: importShapes(d, list) }) });
@@ -518,8 +529,9 @@
 	let picture = $state<ReturnType<typeof Graphics>>();
 	let bottom = $state<ReturnType<typeof Bottom>>();
 	function toolNo(t: ToolId): string {
-		if (t === 'import-outline') return '';
+		if (t === 'import-outline' || isNoteTool(t)) return '';
 		if (t === 'pin-probes') return bottom?.pinNo() ?? 'no picture';
+		if (t === 'plot-and-table') return firstKeep.no();
 		if (t !== 'sweep') return picture?.toolNo(t) ?? 'no picture';
 		const d = s?.model.data as { studies?: Array<{ type?: string }>; params?: object } | null;
 		return !d?.studies?.some((x) => x.type !== 'parametric') ? 'add the study to repeat first' : !Object.keys(d.params ?? {}).length ? 'add a parameter first' : '';
@@ -528,7 +540,9 @@
 	async function startTool(t: ToolId) {
 		if (t === 'import-outline') { importing = true; return; }
 		if (t === 'sweep') { toSetting('/studies', 'sweep'); return; }
+		if (isNoteTool(t)) { toSetting(TOOLS[t].at, '+'); return; }
 		if (t === 'pin-probes') { const at = await bottom?.pinAll(); if (at) treeSelect(at); return; }
+		if (t === 'plot-and-table') { await keepFirst(); return; }
 		picking.stop();
 		look('result');
 		if (!show2d) pane = '2d';
@@ -600,9 +614,10 @@
 	/** one model tree op (also the host hook for agent tools: state/edit-ops.ts applyTreeOp with the agent's log) */
 	async function modelOp(op: TreeOp, what: string, at?: (data: unknown) => string | null): Promise<boolean> {
 		if (!s) return false;
-		const r = await applyTreeOp(editHost(), op, { reg: s.model.reg, validate: (d) => validateSpec(d, s!.model.reg).issues, ...(at ? { at } : {}) });
+		const r = await applyTreeOp(editHost(), op, { reg: s.model.reg, validate: (d) => validateSpec(d, s!.model.reg).issues, results: firstKeep.patch, ...(at ? { at } : {}) });
 		if (!r.ok) { say(`${what}: ${r.reason}`, true); return false; }
-		if (op.op === 'select') return true;
+		// the form of the notes stays as it is
+		if (op.op === 'select' || noteBlockOf(r.pointer)) return true;
 		say(`${what}: done${r.note ? `; ${r.note}` : ''}`, false);
 		if (op.op === 'delete') selectNear(r.pointer); else treeSelect(r.pointer);
 		if (op.op === 'add' || op.op === 'duplicate') await pickFor(r.pointer, op.op === 'duplicate');
@@ -820,7 +835,7 @@
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}
-							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} onrows={editRows} {light} {picking} {onpick} {tryOptions} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
+							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} onrows={editRows} {light} {picking} {onpick} {tryOptions} onlead={(to) => lead({ ...to, text: '', kind: 'note' })} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
 					{/if}
 				</div>
 				{#if treeMsg?.bad}<div class="tmsg crit here" class:alone={shut.tree} role="alert">{treeMsg.text}</div>{/if}
@@ -842,6 +857,7 @@
 				{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => { pane = '1d'; treeToPlot(true); }}>1D: {g1}</button>{/if}
 								</div>
 								{#if hv}<Headlines s={hv} />{/if}
+								{#if mode === 'results' && firstKeep.offered}<FirstResults onkeep={keepFirst} onclose={() => firstKeep.dismiss()} />{/if}
 							</div>
 							{#if show1d && g1}
 								<div class="g1">

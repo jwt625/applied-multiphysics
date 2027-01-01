@@ -1715,6 +1715,7 @@
 				else return { row: null, message: '3D probe at a point: not wired (needs probe3d at p with any ray direction)' };
 				return P.rows.length > n0 ? { row: P.rows.at(-1)! } : { row: null, message: 'the solution changed while probing' };
 			},
+			quick: () => { const q = mode === 'results' && sol && exprName ? quickNow(logNow()) : null; return q && { ...q, deformed: !!dispField && deformOn }; },
 			quickView: (): QuickViewInfo | null => (mode !== 'results' || !sol || !names.length) ? null : {
 				field: field ? (pair ? entryKey : keyOf(field)) : null, fields: [...cx.entries],
 				component: field && field.components > 1 ? boundComponent(compUser, field.components) : null,

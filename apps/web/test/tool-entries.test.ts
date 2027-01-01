@@ -38,6 +38,12 @@ test('every type has an entry in the menu of its row', () => {
 	has(menu(d, '/couplings'), reg.list('coupling').filter((r) => !r.planned && r.for?.length === 2).map((r) => r.type), 'Couplings');
 	has(menu(d, '/mesh'), ['size', 'refine'], 'Mesh');
 	has(menu(d, '/studies'), names('study'), 'Studies');
+	// this model has none of the three blocks yet
+	for (const [at, tool, label] of [['/provenance', 'source', 'Sources'], ['/assumptions', 'assumption', 'Assumptions'], ['/missing', 'open-point', 'Open points']] as const) {
+		assert.deepEqual(menu(d, at).map((e) => ['tool' in e && e.tool, e.disabled]), [[tool, undefined]], at);
+		const n = findNode(buildTree(d, []), at)!;
+		assert.deepEqual([n.label, n.empty, n.addable], [label, true, true]);
+	}
 	has(menu(d, '/results/datasets'), DATASET_TYPES, 'Datasets');
 	has(menu(d, '/results/evaluations'), ['group'], 'Evaluations');
 	has(menu(d, '/results/evaluations/0'), EVAL_ITEM_TYPES, 'an evaluation group');

@@ -6,7 +6,9 @@
 // Bodies, faces and edges are clicked in the picture (or taken with "All" or "Same as"); no name of one is typed. A part
 // behind others takes one more click per part in front of it.
 //   node scripts/build-by-hand.ts <origin> <hot-arm-actuator|si-grating-coupler-2d|beam-with-blocks-bands|grating-array>
-//        [--trail] [--width 1440] [--out <dir for pictures>] [--cdp <address of a running browser>]
+//        [--trail] [--made-names] [--width 1440] [--out <dir for pictures>] [--cdp <address of a running browser>]
+// After the first solve "Keep as plot and table" makes the first plots and the table; they are changed into those of the
+// original, and what it makes beyond them stays. --made-names: their names and labels stay too, instead of being typed.
 // grating-array is the grating coupler from one groove that is repeated; at the end its 30 periods become 60 in one edit.
 // <origin>: a dev server, or a build made with VITE_AMP_HOOKS=1. Halfway the page is reloaded; nothing may be lost.
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
@@ -19,6 +21,7 @@ import { meaning } from '../src/lib/state/pick.ts';
 type O = Record<string, any>;
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(`--${n}`); return i < 0 ? '' : args.splice(i, 2)[1]!; };
 const width = Number(opt('width') || 1440), out = opt('out'), cdp = opt('cdp');
+const madeNames = args.includes('--made-names') && args.splice(args.indexOf('--made-names'), 1).length > 0;
 const list = args.includes('--trail') && args.splice(args.indexOf('--trail'), 1).length > 0;
 const [origin, id] = args as [string, string];
 
@@ -133,7 +136,7 @@ async function cells(f: Locator, rows: unknown[], what: string): Promise<void> {
 async function fill(ptr: string, want: O, was: O): Promise<void> {
 	// the picture first when it asks for the parts
 	if (Array.isArray(want.select) && (await picking())) { if (JSON.stringify(want.select) !== JSON.stringify(was.select)) { await set(`${ptr}/select`, want.select, was.select); was = { ...was, select: want.select }; } await done(); }
-	if (want.id !== was.id) await set(`${ptr}/id`, want.id);
+	if (want.id !== undefined && want.id !== was.id) await set(`${ptr}/id`, want.id);
 	const leaf = async (at: string, w: O, h: O) => {
 		for (const [k, v] of Object.entries(w)) {
 			if (['id', 'type', 'bcs', 'items', 'override', 'view'].includes(k)) continue;
@@ -330,27 +333,52 @@ await click(p.getByRole('button', { name: 'Compute', exact: true }), 'Compute');
 await solved();
 await shot('first-solve');
 
-const R = target.results as O;
-for (const k of ['datasets', 'evaluations', 'tables', 'plots']) for (const [i, x] of ((R[k] ?? []) as O[]).entries()) {
-	const t = k === 'evaluations' ? 'group' : k === 'tables' ? 'table' : x.type, list = `/results/${k}`;
-	const ptr = await entry(list, x, i && k === 'datasets' ? R[k][i - 1] : undefined, RESULT[t] ?? t);
-	for (const [j, it] of ((x.items ?? []) as O[]).entries()) {
-		const has = ((await get(`${ptr}/items`)) ?? []) as unknown as O[];
-		// a new plot brings its first item
-		if (has[j]) { await node(`${ptr}/items/${j}`); await fill(`${ptr}/items/${j}`, it, has[j]!); continue; }
-		if (has[j - 1]?.type === it.type) await duplicate(`${ptr}/items/${j - 1}`); else await add(ptr, RESULT[it.type] ?? it.type);
-		await fill(`${ptr}/items/${j}`, it, await get(`${ptr}/items/${j}`));
+/** a value as SI text, so that "40 um" and {value: 40, unit: um} are the same */
+const si = (v0: any): string => {
+	const v = v0 && typeof v0 === 'object' && !v0.unit ? v0.value : v0;
+	 try { const q = resolveQuantity(v, new Map()); if (!q.na) return String(q.si); } catch { /* a formula, a name */ } return String(v).replace(/\s+/g, ''); };
+const untilSolve = steps.click + steps.typed + steps.code, R = target.results as O, SECTIONS = ['datasets', 'evaluations', 'tables', 'plots'] as const;
+await pane('Graphics').catch(() => {});
+if (await p.locator('.first').count()) { await click(p.locator('.first').getByRole('button', { name: 'Keep as plot and table', exact: true }), 'Keep as plot and table'); await p.waitForFunction(() => !document.querySelector('.first'), null, { timeout: 60000 }); await p.waitForTimeout(500); } else console.log('no offer after the solve');
+await shot('kept');
+/** entry of the original -> where it stands here; its name there -> its name here */
+const claimed = new Map<O, string>(), nameHere = new Map<string, string>(), taken = new Set<string>();
+/** the original with the names it has here */
+const here = (x: any, k = ''): any => (Array.isArray(x) ? x.map((y) => here(y, k)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([q]) => !(madeNames && (q === 'id' || q === 'label'))).map(([q, v]) => [q, here(v, q)])) : typeof x === 'string' && ['data', 'from', 'table', 'columns'].includes(k) ? (nameHere.get(x) ?? x) : x);
+const text = (x: unknown) => String(x ?? '').replace(/\s+/g, '');
+const claim = async (x: O, ptr: string) => { claimed.set(x, ptr); taken.add(ptr); nameHere.set(String(x.id), String((await get(ptr)).id)); };
+const firstSurface = (x: O) => text((x.items ?? []).find((i: O) => i.type === 'surface' || i.type === 'volume')?.expr);
+for (const k of SECTIONS) {
+	// what was made already takes the place of the entry that it is, first the same, then the nearest of its kind
+	const made = (((await get(`/results/${k}`)) ?? []) as unknown as O[]).map((m, i) => ({ m, ptr: `/results/${k}/${i}` })), find = new Map<O, string>();
+	const like = (rule: (x: O, m: O) => boolean) => { for (const x of (R[k] ?? []) as O[]) { const q = find.has(x) ? undefined : made.find(({ m, ptr }) => ![...find.values()].includes(ptr) && m.type === x.type && rule(here(x), m)); if (q) find.set(x, q.ptr); } };
+	if (k === 'datasets') like((x, m) => x.type === 'solution' && m.data === x.data && text(m.steps) === text(x.steps));
+	if (k === 'evaluations') like((x, m) => m.data === x.data);
+	if (k === 'tables') like((x, m) => m.from === x.from);
+	if (k === 'plots') { like((x, m) => x.type !== 'plot1d' && m.data === x.data && firstSurface(m) === firstSurface(x)); like((x, m) => x.type !== 'plot1d' && m.data === x.data); }
+	for (const [i, x] of ((R[k] ?? []) as O[]).entries()) {
+		const t = k === 'evaluations' ? 'group' : k === 'tables' ? 'table' : x.type, want = here(x), ready = find.get(x);
+		if (ready) { const was = await get(ready); if (differ(Object.fromEntries(Object.keys(want).filter((q) => q !== 'items').map((q) => [q, was[q]])), { ...want, items: undefined }, '').length) { await node(ready); await fill(ready, want, was); } }
+		const ptr = ready ?? (await entry(`/results/${k}`, want, i && k === 'datasets' && !find.has(R[k][i - 1]) ? R[k][i - 1] : undefined, RESULT[t] ?? t));
+		await claim(x, ptr);
+		for (const it of (x.items ?? []) as O[]) {
+			const w = here(it), has = ((await get(`${ptr}/items`)) ?? []) as unknown as O[], free = (rule: (m: O) => boolean) => has.findIndex((m, j) => !taken.has(`${ptr}/items/${j}`) && m.type === w.type && rule(m));
+			// a plot has one surface: its expression is changed; a number with another expression is a number of its own
+			let j = free((m) => text(m.expr) === text(w.expr)); if (j < 0 && (k === 'plots' || !ready)) j = free(() => true);
+			if (j >= 0) { const at = `${ptr}/items/${j}`; if (differ(Object.fromEntries(Object.keys(w).map((q) => [q, has[j]![q]])), w, '').length) { await node(at); await fill(at, w, has[j]!); } await claim(it, at); continue; }
+			const at = `${ptr}/items/${has.length}`;
+			if (has.at(-1)?.type === it.type) await duplicate(`${ptr}/items/${has.length - 1}`); else await add(ptr, RESULT[it.type] ?? it.type);
+			await fill(at, w, await get(at));
+			await claim(it, at);
+		}
 	}
 }
+console.log(`from the first solve to all plots and tables: ${steps.click + steps.typed + steps.code - untilSolve} steps${madeNames ? ' with the names and labels that were made' : ''}`);
 await shot('results');
 
 // ---------- what came out
 const left = (await session((s) => s.model.parsed.issues.map((i: any) => `${i.dotted}: ${i.message}`))) as string[];
 if (left.length) console.log('still open:', left);
-/** a value as SI text, so that "40 um" and {value: 40, unit: um} are the same */
-const si = (v0: any): string => {
-	const v = v0 && typeof v0 === 'object' && !v0.unit ? v0.value : v0;
-	 try { const q = resolveQuantity(v, new Map()); if (!q.na) return String(q.si); } catch { /* a formula, a name */ } return String(v).replace(/\s+/g, ''); };
 function differ(a: any, b: any, at: string): string[] {
 	// the order of clicks
 	if (at.endsWith('/select') && Array.isArray(a) && Array.isArray(b)) { const say = (l: string[]) => [...new Set([...meaning(drawn as never, l).values()].flat())].sort().join(' '); return say(a) === say(b) ? [] : [`${at}: ${a} instead of ${b}`]; }
@@ -358,14 +386,18 @@ function differ(a: any, b: any, at: string): string[] {
 	const plainA = Array.isArray(a?.value) ? a.value.map((x: number) => si({ value: x, unit: a.unit })).join() : Array.isArray(a) ? a.map(si).join() : si(a), plainB = Array.isArray(b?.value) ? b.value.map((x: number) => si({ value: x, unit: b.unit })).join() : Array.isArray(b) ? b.map(si).join() : si(b);
 	return plainA === plainB ? [] : [`${at}: ${JSON.stringify(a)} instead of ${JSON.stringify(b)}`];
 }
-const drawn = await session((s) => s.mesh.entities), built = await data(), other = ['params', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies', 'results'].flatMap((k) => (k === 'geometry' || k === 'params' ? differ({ ...built[k], features: 0 }, { ...target[k], features: 0 }, k) : differ(built[k], target[k], k)));
+const drawn = await session((s) => s.mesh.entities), built = await data(), other = ['params', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies'].flatMap((k) => (k === 'geometry' || k === 'params' ? differ({ ...built[k], features: 0 }, { ...target[k], features: 0 }, k) : differ(built[k], target[k], k)));
+const only = (x: O, m: O): O => Object.fromEntries(Object.entries(m).filter(([k]) => k !== 'items' && !(madeNames && (k === 'id' || k === 'label'))));
+for (const [x, ptr] of claimed) other.push(...differ(only(x, await get(ptr)), { ...here(x), items: undefined }, ptr));
+const beyond = SECTIONS.flatMap((k) => ((built.results?.[k] ?? []) as O[]).flatMap((m, i) => (taken.has(`/results/${k}/${i}`) ? ((m.items ?? []) as O[]).filter((_, j) => !taken.has(`/results/${k}/${i}/items/${j}`)) : [m])).map((m) => String(m.id)));
+if (beyond.length) console.log(`made beyond the original: ${beyond.join(', ')}`);
 if (other.length) console.log('other than the original:', other.slice(0, 12));
 if (list) console.log(trail.map((t, i) => `${i + 1} ${t}`).join('\n'));
 // a phone shows one pane at a time: going between them is part of the count, with more room for it
 const max = c.max + (width < 600 ? 40 : 0), total = steps.click + steps.typed + steps.code;
 console.log(`${id} at ${width} px: ${total} steps (at most ${max}): ${steps.click} clicks and choices, ${steps.typed} typed values, ${steps.code} lists typed as code (${steps.chars} characters)`);
 /** every study solved in turn, and the numbers of every table as the Table tab shows them */
-async function tables(): Promise<Record<string, number[]>> {
+async function tables(name: (id: string) => string): Promise<Record<string, number[]>> {
 	const got: Record<string, number[]> = {};
 	for (const x of target.studies as O[]) {
 		const sel = p.locator('select.study');
@@ -376,15 +408,18 @@ async function tables(): Promise<Record<string, number[]>> {
 		await pane('Messages').catch(() => pane('Progress'));
 		await p.locator('.bottom [role=tab]', { hasText: /^Table/ }).click();
 		for (const t of (target.results.tables ?? []) as O[]) {
-			await p.locator('.bottom [role=tab]').filter({ hasText: new RegExp(`^${t.id}$`) }).click();
+			await p.locator('.bottom [role=tab]').filter({ hasText: new RegExp(`^(${name(t.id)}|${((((await data()).results.tables ?? []) as O[]).find((x) => x.id === name(t.id))?.label ?? name(t.id)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})$`) }).first().click();
 			await p.waitForTimeout(1500);
-			const cells = await p.locator('.bottom table.pt tbody td').allInnerTexts();
+			// the numbers that the original has, by the heads of their columns
+			const items = ((target.results.evaluations as O[]).find((g) => g.id === t.from)?.items ?? []) as O[], heads = await p.locator('.bottom table.pt thead th').allInnerTexts();
+			const col = items.flatMap((i) => heads.flatMap((h, k) => (h === name(i.id) || h.startsWith(`${name(i.id)} (`) || h.startsWith(`${name(i.id)}[`) ? [k] : [])));
+			const rows = await p.locator('.bottom table.pt tbody tr').evaluateAll((L) => L.map((l) => [...l.querySelectorAll('td')].map((d) => (d as HTMLElement).innerText))), cells = heads.length ? rows.flatMap((l) => col.map((k) => l[k] ?? '')) : await p.locator('.bottom table.pt tbody td').allInnerTexts();
 			got[`${x.id} ${t.id}`] = cells.filter((y) => /^\s*[-\u2212]?\d/.test(y)).map((y) => Number(y.replace('\u2212', '-')));
 		}
 	}
 	return got;
 }
-const mine = await tables();
+const mine = await tables((n) => nameHere.get(n) ?? n);
 await shot('solved');
 if (id === 'grating-array') {
 	const count = () => session((s) => ({ bodies: s.mesh.entities.domains.length, edges: s.mesh.entities.boundaries.length })), a = await count();
@@ -409,7 +444,7 @@ if (c.file) {
 	await p.waitForFunction((u) => location.href !== u && location.search.startsWith('?own='), was, { timeout: 60000 }); await p.waitForTimeout(1500);
 } else await p.goto(`${origin}/workbench?sim=${id}`);
 await p.waitForFunction(() => (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 120000 });
-const orig = await tables();
+const orig = await tables((n) => n);
 let far = 0, count = 0;
 for (const [k, a] of Object.entries(mine)) {
 	const b = orig[k] ?? [];
