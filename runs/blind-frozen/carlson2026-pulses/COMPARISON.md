@@ -50,6 +50,8 @@ Cause: open. Candidates, none tested:
 - Unequal energies of the two published events. The paper does not say that they are equal.
 - Dropped variations, see below.
 
+2026-12-31, later: the joint was tested, see runs/follow-up/carlson2026-joint/RESULT.md.
+
 ## 5. Faults of sheet and key
 - Sheet: the length of the event is marked N/A under the heat input but is missing from the list of missing inputs, with no assumption, range or rule. The graded ratio depends on it by a factor of 36 over 1 to 50 us. The gap itself is the paper's; that a value with such a dependence was graded without a rule is a fault of the sheet. No run was or will be tuned to it.
 - Sheet: "largest change" does not separate a spike from the slow part, and a plot with 0.94 ms per pixel cannot show whether a short spike was there.

@@ -31,7 +31,9 @@ missing:
 notes: >-
   Joint between sensor and ribbon as printed in Table II (5.3 W/(m2 K)). With a perfect joint the absorber event falls to 1/e
   within 7.0 ms at most, so the calibration is impossible and nothing is graded for it. The miss does not depend on the
-  assumed length of the event: the slow part of the chip hit alone is 0.23 to 0.25 of the absorber event in every stored run.
+  assumed length of the event: the slow part of the chip hit alone is 0.23 to 0.25 of the absorber event in
+  all 12 pairs of runs with the printed joint; with other joints it is 0.006 to 0.255
+  (runs/follow-up/carlson2026-joint, not blind).
 created: 2026-12-31
 x-frozen:
   sim: tes-chip-pulses

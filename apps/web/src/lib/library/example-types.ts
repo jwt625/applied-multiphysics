@@ -243,10 +243,12 @@ export const EXAMPLE_NOTES: Readonly<Record<string, { see?: string; text?: strin
 	] },
 	'tes-chip-pulses': { more: [
 		'We built and ran this model before looking at the published pulses. One value has a limit, set before the first solve: the peak of a hit in the silicon over the peak of an event in the absorber, within 35 %. The published values are a simulation, not a measurement.',
+		'Before the run, two of the people or agents who ran it saw a short remark with a temperature difference, possibly about the steady state of this chip; it said nothing about pulses.',
 		'It misses by far. The published ratio is 0.043, read from a plot; the text of the paper says about a tenth. Ours is 40.8. In the paper a hit in the silicon gives a much weaker signal than an event in the absorber, here a much stronger one. We do not know why.',
 		'The paper does not say how long the heat takes to appear. We chose a time constant of 5 us. With 1 us the ratio is 137, with 50 us 3.8, so the size of the miss depends on our choice.',
-		'The miss itself does not. After the spike, the slow part of the hit is 0.23 to 0.25 of the absorber event in every run we made, 5 to 6 times the published ratio. We looked at this part after we knew the published values.',
+		'The miss itself does not. After the spike, the slow part of the hit is 0.23 to 0.25 of the absorber event in all 12 pairs of runs with the printed joint, 5 to 6 times the published ratio. Not blind: found on 2026-12-31, after we knew the published values.',
 		'The decay of the absorber event, 8.2 ms, is no result: one value of the model was set so that it matches the paper. With a perfect joint between sensor and ribbon the decay stays at 7.0 ms or below, so that case could not be compared.',
+		'Not blind, 2026-12-31: we varied the thermal joint between sensor and ribbon from a hundredth of the printed value to perfect. No value explains the difference. The ratio of the peaks is 1.5 at best. The slow part falls below a tenth only when the other pads have such a joint too, and then the ratio of the peaks stays above 40.',
 		'The peak of the absorber event is 31 pW against 130 pW in the paper. It has no limit, because the paper does not state the energy; we assumed 1 pJ for both events.',
 		'The compared run has a finer mesh. The model on this page is coarse: its ratio is 42.7, 4.6 % higher, and its absorber event peaks at 30.9 pW. Most dimensions are read from drawings. How pad sizes, ribbon sizes and the coupling between metal and silicon change the ratio was not tried.',
 	] },
