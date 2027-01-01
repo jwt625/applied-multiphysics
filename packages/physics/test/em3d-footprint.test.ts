@@ -49,7 +49,7 @@ test('a sweep that knows its highest frequency makes one solver; without it a se
   assert.equal(one.reused, 2); assert.deepEqual(a.told, [a.told[0], a.told[0], a.told[0]]);
   assert.equal(two.reused, 1); assert.equal(b.told.length, 3); assert.equal(b.told[1], b.told[0]);
   assert.ok(a.S[0]!.length > 0); a.S.forEach((r, i) => r.forEach((v, k) => assert.ok(Math.abs(v - b.S[i]![k]!) < 1e-5, `${FREQS[i]}: ${v} ${b.S[i]![k]}`)));
-  const last = (two as unknown as { solver: { before: number; footprint(): number } }).solver;
+  const last = two.last!;
   assert.ok(last.before > 0); assert.equal(b.told[2], last.footprint());
   last.before = 0; assert.ok(last.footprint() < b.told[2]!);
 });

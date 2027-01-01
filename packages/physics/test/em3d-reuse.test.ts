@@ -70,7 +70,7 @@ test('with little memory for fields the sweep lets some go, says so and gives th
 
 test('a run above the memory limit takes the leaner way, says so and gives the same numbers; where that is not enough it asks first', async () => {
   type Solver = { way: { fields: number }; iterative: boolean; footprint(way?: unknown): number };
-  const at = (store: SweepStore): Solver => (store as unknown as { solver: Solver }).solver;
+  const at = (store: SweepStore): Solver => store.last as unknown as Solver;
   const sweep = async (solver: string, memory?: RunMemory): Promise<{ sols: Any[]; s: Solver }> => {
     const store = new SweepStore(GHz[3]), sols: Any[] = [];
     for (const f of GHz.slice(0, 4)) sols.push(await runStudy({ ...(await prepareRun({ spec: withParam(solver, f), store })), ...(memory ? { memory } : {}) } as never));

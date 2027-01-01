@@ -3,6 +3,7 @@
 // of a small model with the direct factor of a neighbouring frequency. In a sweep it starts from the fields solved before
 // (start.ts) and keeps a factor as long as that is cheaper (reuse.ts). Every solve ends at the true residual of its matrix.
 import { gmresComplex, letGo, type Basis } from '@amp/core/la/gmres-complex';
+import { noteSteps } from '@amp/core/la/precision';
 import type { makeFactor } from '@amp/core/la/ldlt-select';
 import type { Csr } from '../common/scalar.ts';
 import { RESIDUAL, track } from '../common/convergence.ts';
@@ -25,8 +26,9 @@ export interface Base {
   combine?(y: Float64Array, m: number, ur: Float64Array, ui: Float64Array, zr: Float64Array, zi: Float64Array): void;
   readonly last: Float64Array;
   apply(br: Float64Array, bi: Float64Array, zr: Float64Array, zi: Float64Array): void;
-  /** arrays for the basis of GMRES; absent: it makes its own, in 64 bit */
-  spare?(count: number): { Vr: Float32Array[]; Vi: Float32Array[] };
+  /** arrays for the basis of GMRES, in 64 bit with `double`, else in 32; absent: it makes its own, in 64 bit */
+  spare?(count: number): { Vr: Basis[]; Vi: Basis[] };
+  readonly double?: boolean;
 }
 
 /** The direct factor of all unknowns as preconditioner. */
@@ -85,13 +87,14 @@ export class Iteration {
     // with a direct factor of its own the matrix needs no start: none is made when even a good one would not save the factor
     if (this.whole && this.old && rule?.renew(this.k, digits(GOOD) * this.sources)) { this.renew(); return null; }
     const from = this.kept?.start(product, b) ?? null;
+    if (base.spare) noteSteps(base.double ? 64 : 32, !!from && from.rest < 1);
     let x = from && from.rest < 1 ? from.x : null, rest = x ? from!.rest : 1, done = 0;
     if (this.old && rule?.renew(this.k, digits(rest) * this.sources)) this.renew();
     for (let old = 0;;) {
       if (this.whole && !this.old) return null;
       const tr = track('linear', 'GMRES', RESIDUAL)?.begin(rtol), most = this.old && rule ? this.restart : LIMIT;
       // its vectors take the place of the fronts, which lie idle between two factorisations
-      const r = gmresComplex(sys, b.re, b.im, { rtol, maxIter: most, restart: this.restart, x0: x, ...(base.spare ? { work: base.spare(this.restart + 1), single: true } : {}), onIter: tr ? (_, e) => tr.push(e) : null });
+      const r = gmresComplex(sys, b.re, b.im, { rtol, maxIter: most, restart: this.restart, x0: x, ...(base.spare ? { work: base.spare(this.restart + 1), single: !base.double } : {}), onIter: tr ? (_, e) => tr.push(e) : null });
       tr?.end(r.converged); done += r.iterations;
       const won = digits(rest) - digits(r.relres), left = digits(r.relres);
       rule?.learn(this.k, won, r.iterations);

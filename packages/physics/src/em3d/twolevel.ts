@@ -11,6 +11,7 @@
 
 import { analyze } from '@amp/core/la/sparse';
 import { makeFactor } from '@amp/core/la/ldlt-select';
+import { getPrecision } from '@amp/core/la/precision';
 import { arenaBytes, complexArena, type ComplexArena } from '@amp/core/la/wasm/csr-complex';
 import type { Basis } from '@amp/core/la/gmres-complex';
 import type { Csr } from '../common/scalar.ts';
@@ -61,6 +62,8 @@ export class TwoLevel implements Base {
   /** rows of the order-1 block, and rows with a part in a gradient */
   private coarse: Int32Array; private edges: Int32Array;
   private b: Float64Array; private z: Float64Array; private r: Float64Array; private d: Float64Array; private x: Float64Array; private gb: Float64Array; private gx: Float64Array;
+  /** the study asks for 64 bit: the factor is kept and GMRES works in it */
+  readonly double = getPrecision() === 'double';
   /** `kind` 'js': the same arithmetic without WebAssembly, for tests */
   constructor(o: TwoLevelInput, kind: 'wasm' | 'js' = 'wasm') {
     this.o = o;
@@ -100,8 +103,8 @@ export class TwoLevel implements Base {
   }
   /** The factor of the order-1 block of the matrix in `re`, `im`. */
   renew(): void {
-    // single precision halves the largest array of the page; GMRES takes the steps of 64 bit as long as it gets the answers as they were (`combine`). The result is checked against the matrix in double
-    this.fac ??= makeFactor('wasm', this.sym, { single: true, keepWork: true });
+    // unless the study asks for 64 bit: single precision halves the largest array of the page; GMRES takes the steps of 64 bit as long as it gets the answers as they were (`combine`). The result is checked against the matrix in double
+    this.fac ??= makeFactor('wasm', this.sym, { single: !this.double, keepWork: true, ...(this.double ? { precision: 'double' as const } : {}) });
     if (!this.fac.factor(this.re, this.im).ok) throw new Error('emw: the factorisation of the order-1 block failed; change the frequency slightly');
   }
   /** The sweeps follow the matrix in `re`, `im`. */
@@ -125,11 +128,11 @@ export class TwoLevel implements Base {
   /** memory of the matrices and work vectors, bytes */
   get bytes(): number { return this.re.buffer.byteLength; }
   /** vectors of the last solve; from `own` on they are not lent, and serve the next solve too: new ones every time fill the page until garbage is collected */
-  private vectors: { Vr: Float32Array[]; Vi: Float32Array[]; own: number } | null = null;
-  /** `count` pairs of vectors (re, im) in 32 bit in the arrays that only the factorisation uses, as many as fit, then those the last solve had to make; valid until the next `renew`. */
-  spare(count: number): { Vr: Float32Array[]; Vi: Float32Array[] } {
-    const n = this.o.pat.n, v: Float32Array[] = [];
-    for (const a of this.fac!.idle()) for (let p = 0; p + n <= 2 * a.length && v.length < 2 * count; p += n) v.push(new Float32Array(a.buffer, a.byteOffset + 4 * p, n));
+  private vectors: { Vr: Basis[]; Vi: Basis[]; own: number } | null = null;
+  /** `count` pairs of vectors (re, im), in 32 bit or as `double` says, in the arrays that only the factorisation uses, as many as fit, then those the last solve had to make; valid until the next `renew`. */
+  spare(count: number): { Vr: Basis[]; Vi: Basis[] } {
+    const n = this.o.pat.n, v: Basis[] = [], Kind = this.double ? Float64Array : Float32Array, size = Kind.BYTES_PER_ELEMENT;
+    for (const a of this.fac!.idle()) for (let p = 0; size * (p + n) <= a.byteLength && v.length < 2 * count; p += n) v.push(new Kind(a.buffer as ArrayBuffer, a.byteOffset + size * p, n));
     const m = v.length >> 1;
     const w = { Vr: v.slice(0, m), Vi: v.slice(m, 2 * m), own: m }, o = this.vectors;
     if (o) { w.Vr.push(...o.Vr.slice(o.own, o.own + count - m)); w.Vi.push(...o.Vi.slice(o.own, o.own + count - m)); }

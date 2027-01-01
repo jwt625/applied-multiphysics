@@ -26,6 +26,8 @@ export class KeptFields {
   held = 0; dropped = 0;
   /** largest number of fields here */
   most = KEPT_FIELDS.most;
+  /** memory of the fields and their products, bytes */
+  get bytes(): number { return this.fields.reduce((n, f) => n + PER_UNKNOWN * f.re.length, 0); }
   add(x: CVec): void {
     const room = Math.min(this.most, Math.floor(KEPT_FIELDS.bytes / (PER_UNKNOWN * x.re.length)));
     if (room < 2) { this.dropped++; return; }

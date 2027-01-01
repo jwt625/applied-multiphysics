@@ -112,11 +112,15 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   if (pmls[0]) { const doms = new Set(selectEntities(mesh.entities, 'domains', pmls[0].select)); for (let t = 0; t < nc; t++) if (mask[t] && doms.has(mesh.cells.domain[t]!)) layerCell[t] = 1; }
   const store = (ctx as RunContext & { store?: SweepStore }).store, top = Math.max(store?.top ?? 0, ...freqs);
   const waves = Float64Array.from(md0.epsRe, (e, t) => ((2 * Math.PI * top) / C0) * Math.sqrt(cabs([e, md0.epsIm[t]!]) * md0.mu[t]!));
-  const newSolver = (): DrivenSolver => new DrivenSolver(mesh, order, mask, of('pec').flatMap(facetsOf), set.solver ?? 'auto', layerCell, waves, ctx.memory);
-  const s = store?.solverOf(mesh, waves, newSolver) ?? newSolver(), held = !!store?.holds(s);
+  const conductors = of('pec').flatMap(facetsOf), newSolver = (): DrivenSolver => new DrivenSolver(mesh, order, mask, conductors, set.solver ?? 'auto', layerCell, waves, ctx.memory);
+  const s = store?.solverOf(mesh, { physics: phys, order, solver: set.solver ?? 'auto', mask, conductors, layer: layerCell }, waves, newSolver, ctx.memory) ?? newSolver(), held = !!store?.holds(s);
   const leaner = s.fit(ctx.memory, multi || held);
   if (leaner) note(leaner);
-  if (held) ctx.progress?.('memory', 0, undefined, { ...FRESH, bytes: s.footprint() });
+  if (held) {
+    // the other waves of this study come to stand beside it: known now, so that not too many points are started at once
+    const waiting = Math.max(0, ctx.study.physics.filter((id) => spec.physics?.some((p) => p.id === id && p.type === 'emw')).length - store!.size);
+    ctx.progress?.('memory', 0, undefined, { ...FRESH, bytes: Math.min(s.footprint() + waiting * s.held, Math.max(s.footprint(), (ctx.memory?.limit ?? Infinity) - (ctx.memory?.used ?? 0))) });
+  }
   timer.stop('assemble');
   const { hm } = s;
   // condition of every facet, for what is left without one

@@ -15,9 +15,10 @@ const withStorage = (store: unknown, f: () => void): void => {
 	try { f(); } finally { setMemoryChoice('auto'); if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete G.localStorage; }
 };
 
-test('auto: half of the memory the browser names, 4 GB at most, 2 GB without, at most 2 GB in the hand', () => {
+test('auto: half of the memory the browser names, 1 GB at least and 4 GB at most, 2 GB without, at most 2 GB in the hand', () => {
 	assert.deepEqual([autoLimit({ deviceMemory: 8 }, false), autoLimit({ deviceMemory: 16 }, false), autoLimit({ deviceMemory: 2 }, false), autoLimit({}, false), autoLimit(undefined, false)], [4e9, 4e9, 1e9, 2e9, 2e9]);
 	assert.deepEqual([autoLimit({ deviceMemory: 8 }, true), autoLimit({ deviceMemory: 2 }, true), autoLimit({}, true)], [2e9, 1e9, 2e9]);
+	assert.deepEqual([0.25, 0.5, 1].flatMap((m) => [autoLimit({ deviceMemory: m }, false), autoLimit({ deviceMemory: m }, true)]), [1e9, 1e9, 1e9, 1e9, 1e9, 1e9]);
 	assert.equal(autoLimit({ deviceMemory: 8, userAgentData: { mobile: true } }), 2e9);
 });
 

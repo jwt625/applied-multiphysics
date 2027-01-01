@@ -10,9 +10,9 @@ type Device = { deviceMemory?: number; userAgentData?: { mobile?: boolean } } | 
 
 /** Main input of the device is a finger: a phone or a tablet, where the system ends a page that takes much. */
 const handheld = (d: Device): boolean => !!d?.userAgentData?.mobile || !!globalThis.matchMedia?.('(pointer: coarse)').matches;
-/** Limit of 'auto', bytes: half of the memory the browser names, 4 GB at most (Chrome named up to 8 GB for long, version 159 names 16), 2 GB where it names none and at most that on a phone or tablet. */
+/** Limit of 'auto', bytes: half of the memory the browser names, at least 1 GB, as small models need about that much with the page, and 4 GB at most (Chrome named up to 8 GB for long, version 159 names 16), 2 GB where it names none and at most that on a phone or tablet. */
 export function autoLimit(d: Device = globalThis.navigator as Device, hand = handheld(d)): number {
-	const m = d?.deviceMemory, half = typeof m === 'number' && m > 0 ? (Math.min(m, 8) * GB) / 2 : 2 * GB;
+	const m = d?.deviceMemory, half = typeof m === 'number' && m > 0 ? (Math.max(2, Math.min(m, 8)) * GB) / 2 : 2 * GB;
 	return hand ? Math.min(half, 2 * GB) : half;
 }
 

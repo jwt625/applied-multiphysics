@@ -24,7 +24,7 @@
 
 <div class="box compact" bind:this={box} style={pos} role="dialog" tabindex="-1" aria-label="Settings of the whole app">
 	{#snippet memory()}<select aria-label="Memory for solving" value={String(mem)} onchange={(e) => { const v = e.currentTarget.value; setMemoryChoice((v === 'auto' ? v : Number(v)) as MemoryChoice); }}>{#each MEMORY_CHOICES as c (c)}<option value={String(c)}>{c === 'auto' ? `Automatic (${gbText(autoLimit())})` : `${c} GB`}</option>{/each}</select>{/snippet}
-	{@render row('Memory for solving', 'The most this page may take for solving. Automatic: half of the memory your browser reports, at most 4 GB. Counts from the next run on.', memory)}
+	{@render row('Memory for solving', 'The most this page may take for solving. Automatic: half of the memory your browser reports, 1 to 4 GB. A change during a sweep sets at once how many frequencies are solved together, the rest counts from the next run on.', memory)}
 	{#snippet play()}<input type="checkbox" aria-label="Conditions in Play" checked={labels.on} onchange={(e) => labels.set(e.currentTarget.checked)} />{/snippet}
 	{@render row('Conditions in Play', 'What is held, loaded or insulated, written beside its edge.', play)}
 	{#snippet panels()}<button type="button" onclick={() => { resetLayout(); done = true; }}>{done ? 'Done' : 'Reset'}</button>{/snippet}

@@ -63,14 +63,14 @@ export const FAST: Way = { fields: 20, restart: RESTART, places: true };
 /** The way for a page whose limit the fast one passes: the start from the last fields is nearly as good as from many. */
 export const LEAN: Way = { fields: 3, restart: 25, places: false };
 /** What is known of the memory of a solver, bytes. `answers`: those of the coarse factor, per step of a round. `work`: written by the factorisation besides the factor; `idle`: what it lends to GMRES in between. */
-export interface SolverSize { iterative: boolean; unknowns: number; stored: number; answers: number; work: number; idle: number; matrix: number; slots: number; before: number }
+export interface SolverSize { iterative: boolean; unknowns: number; stored: number; answers: number; work: number; idle: number; matrix: number; slots: number; before: number; /** iterative with factor and basis in 64 bit */ double?: boolean }
 const gb = (b: number): string => `${Number((b / 1e9).toFixed(1))} GB`;
 const heldBytes = (o: SolverSize): number => o.stored + o.work + o.matrix;
 /** Memory of a worker with a sweep of some ten points at its peak, bytes. Counted: the solver, the kept fields with their products, and the
  *  vectors of GMRES that do not fit into the idle work arrays. The last terms are measured in the page: what the program, the mesh, the
  *  results and garbage take, which for the direct factor is more, as its points follow each other faster. See em3d-footprint.test.ts. */
 export function runBytes(o: SolverSize, way: Way = FAST): number {
-  const each = (o.iterative ? 8 : 16) * o.unknowns, lent = o.iterative ? Math.min(way.restart + 1, Math.floor(o.idle / each)) : 0;
+  const each = (o.iterative && !o.double ? 8 : 16) * o.unknowns, lent = o.iterative ? Math.min(way.restart + 1, Math.floor(o.idle / each)) : 0;
   return heldBytes(o) + o.answers * way.restart + (way.places ? o.slots : 0) + Math.min(KEPT_FIELDS.bytes, way.fields * 24 * o.unknowns) + each * (way.restart + 1 - lent) + o.before + (o.iterative ? 2.2e8 + 1100 * o.unknowns : 1e8 + 7500 * o.unknowns);
 }
 
@@ -259,7 +259,7 @@ export class DrivenSolver {
     this.nPerturbed = r.nPerturbed; this.exact = true;
   }
   /** After the last solve: matrix and factor make room for the fields. */
-  release(): void { giveBack(this.re); giveBack(this.im); this.fac = null!; this.two = null; this.solves = null; this.re = this.im = new Float64Array(0); }
+  release(): void { this.dropPlaces(); giveBack(this.re); giveBack(this.im); this.fac = null!; this.two = null; this.solves = null; this.re = this.im = new Float64Array(0); }
   solve(b: CVec): CVec {
     if (b.re.every((v) => v === 0) && b.im.every((v) => v === 0)) return cvec(b.re.length);
     if (!this.direct) { const x = this.iterate(b, [], []); if (x) return x; }
@@ -284,17 +284,21 @@ export class DrivenSolver {
 
   /** Memory of the solver before this one in the same sweep, bytes (keep.ts): it stays until garbage is collected. */
   before = 0;
+  /** Memory of the solvers of other physics that the same sweep keeps, bytes (keep.ts). */
+  beside = 0;
   get size(): SolverSize { return this.sizeOf(this.iterative); }
   private sizeOf(iterative: boolean): SolverSize {
     const { sym, two, pat } = this;
     // in 64 bit only the lower triangles of the fronts and updates are ever written, half of re and im; 32 bit packs the updates, and keeps its answers in a round of GMRES
-    const c = two && use32(sym, true) ? bytes32(sym, true) : null, full = 16 * (sym.maxFront ** 2 + updateStackSize(sym));
-    return { iterative, unknowns: pat.n, stored: c ? c.factor : (two ? 8 : 16) * sym.nnzLStored, answers: c ? 8 * sym.n : 0, work: c ? c.work : full / 2, idle: !two ? 0 : c ? c.work : full, matrix: two ? two.bytes : 28 * pat.nnz, slots: this.slotBytes, before: this.before };
+    const double = !!two?.double, c = two && !double && use32(sym, true) ? bytes32(sym, true) : null, full = 16 * (sym.maxFront ** 2 + updateStackSize(sym));
+    return { iterative, unknowns: pat.n, stored: c ? c.factor : (two && !double ? 8 : 16) * sym.nnzLStored, answers: c ? 8 * sym.n : 0, work: c ? c.work : full / 2, idle: !two ? 0 : c ? c.work : full, matrix: two ? two.bytes : 28 * pat.nnz, slots: this.slotBytes, before: this.before, ...(double ? { double } : {}) };
   }
   /** Bytes of the factor and the matrix: what stays of this solver when another takes its place. */
   get held(): number { return heldBytes(this.size); }
+  /** What stays of this solver while another one of the same sweep solves, bytes. */
+  get standing(): number { const o = this.size; return heldBytes(o) + (this.slots.length ? o.slots : 0) + o.answers * (this.solves?.restart ?? 0) + (this.solves?.kept?.bytes ?? 0); }
   /** Memory of a run with this solver at its peak, bytes, with the fields kept for a sweep of some ten points: an estimate for how many runs fit at once. */
-  footprint(way = this.way): number { return runBytes(this.size, way); }
+  footprint(way = this.way): number { return runBytes(this.size, way) + this.beside; }
   way: Way = FAST;
   /** Takes the leaner way where the fast one passes the limit, and says what the fast one needs; stops where that is not enough either. */
   fit(m: RunMemory | undefined, sweep: boolean): string {

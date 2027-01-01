@@ -28,6 +28,8 @@ export interface PrecisionRecord {
   single: number; double: number; fallback: number;
   /** solves in 32 bit without a factor; absent: none */
   iterated?: number;
+  /** iterative 3D waves: bits of the factor as it is kept and of the basis of GMRES, and of the fields a sweep starts from, which are a first guess only */
+  steps?: 32 | 64; start?: 32;
 }
 let record: PrecisionRecord | null = null;
 /** Runs at work. One that was replaced ends after the next has begun, and must not end the record of that one. */
@@ -41,9 +43,9 @@ export async function withPrecisionRecord<T>(run: () => Promise<T> | T): Promise
   let value: T;
   try { value = await run(); } finally {
     open.splice(open.indexOf(own), 1); record = open.at(-1) ?? null;
-    if (before) { before.single += own.single; before.double += own.double; before.fallback += own.fallback; if (own.iterated) before.iterated = (before.iterated ?? 0) + own.iterated; if (own.rounds !== null) { before.rounds = Math.max(before.rounds ?? 0, own.rounds); before.correction = Math.max(before.correction ?? 0, own.correction!); } }
+    if (before) { before.single += own.single; before.double += own.double; before.fallback += own.fallback; if (own.iterated) before.iterated = (before.iterated ?? 0) + own.iterated; if (own.steps) before.steps = before.steps === 32 ? 32 : own.steps; if (own.start) before.start = own.start; if (own.rounds !== null) { before.rounds = Math.max(before.rounds ?? 0, own.rounds); before.correction = Math.max(before.correction ?? 0, own.correction!); } }
   }
-  const single = own.single || own.iterated;
+  const single = own.single || own.iterated || own.steps === 32;
   if (!single && !own.double) return { value, precision: null };
   own.bits = single && own.double ? 'mixed' : single ? 32 : 64;
   return { value, precision: own };
@@ -51,6 +53,8 @@ export async function withPrecisionRecord<T>(run: () => Promise<T> | T): Promise
 export function noteFactor(bits: 32 | 64, fallback = false): void { if (!record) return; if (bits === 32) record.single++; else record.double++; if (fallback) record.fallback++; }
 /** A solve in 32 bit without a factor, corrected by a 64 bit residual (solids on the graphics processor), in the record `to` of its run. */
 export function noteSingle(rounds: number, correction: number, to: PrecisionRecord | null): void { if (to) { to.iterated = (to.iterated ?? 0) + 1; noteSolve(rounds, correction, to); } }
+/** An iterative solve of the 3D waves, see `steps` and `start`. */
+export function noteSteps(bits: 32 | 64, started: boolean): void { if (!record) return; if (record.steps !== 32) record.steps = bits; if (started) record.start = 32; }
 export function noteSolve(rounds: number, correction: number, to = record): void { if (to) { to.rounds = Math.max(to.rounds ?? 0, rounds); to.correction = Math.max(to.correction ?? 0, correction); } }
 
 /**
