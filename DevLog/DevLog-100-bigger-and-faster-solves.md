@@ -1,0 +1,145 @@
+# DevLog-100: bigger models and faster solves in the browser
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-31 |
+| Status | Scope written; wave 0 (measuring) starts. Built so far: only the guard `tools/slot.ts` |
+| Branch | `solver-scale` (worktree), from 0.3.3 + #201 (c1109da2) |
+| Sister work | DevLog-101 (every example rebuilt through the interface) |
+| Earlier solver work | DevLog-045, 054, 060 |
+
+Marks: F = read in code or measured here; T = target, a choice, not a prediction; H = hypothesis that wave 0 has to confirm or reject.
+
+## 1. Goal
+Solve much larger models in one browser tab, with much less memory and time per solve, with the same answers. No server, no installation.
+
+| Target (T) | From | To |
+|---|---|---|
+| Largest 3D solid (stationary) | 352,760 unknowns, 46 s, 1.55 GB, iterative; 90,489 direct (F, DevLog-060 s.3.1) | 2,000,000 unknowns in at most 4 GB |
+| Largest 3D heat solve | 333,186 unknowns, 19.9 s, 1.44 GB, iterative (F, DevLog-060 s.3.6) | 3,000,000 in at most 4 GB |
+| Largest 3D wave solve, driven | N/A, wave 0 measures it | 4 times the unknowns in the same memory |
+| Time of a 3D direct factor | one core (F) | at least 5 times faster on 8 fast cores |
+| Peak memory, same model and same answer | 0.3.3 | at most half, for 3D models with a direct factor |
+| Sweep over frequency | each point factors anew, up to 4 points at once (F) | at least 5 times faster for 50 points of a driven 3D model |
+| The 200 library models | 0.3.3 | median at least 2 times faster; none more than 10 % slower |
+
+A missed target is reported as missed. It is not rewritten.
+
+## 2. Where we stand (F)
+- **One core per solve.** Workers are used for sweep points only (`apps/web/src/lib/engine/pool.ts`, at most 4). There are no threads and no shared memory in `packages/`.
+- **The site is already allowed to use threads**: `_headers` sends COOP and COEP, which shared memory needs.
+- **Sweep points share a budget of 2 GB per page** (`PAGE_BYTES` in `pool.ts`). This is our number, not a limit of a browser. A single solve has no budget: it runs until an allocation fails.
+- **All factors are 64 bit**, except that the coarse part of the two-level wave solver is computed in 64 bit and stored in 32 (`em3d/twolevel.ts`).
+- **The ordering is minimum degree (AMD)** for solids, heat, electrostatics and for eigenvalue problems (`analyze(pat)` without options). Nested dissection exists (`la/order3d.mjs`), but only `la/pmg.mjs` uses it, which no physics imports. DevLog-060 s.3.6 already names the fill of AMD as the cause of a 2.5 GB factor.
+- **Driven 2D waves, eddy currents and heat harmonics factor in plain JavaScript**: `makeFactor(null, ...)` means `'blocked'`, and nothing calls `setDefaultFactor`. The WASM kernel exists, and 3D waves use it.
+- **A frequency sweep keeps the factor only when the matrix is unchanged** (`wave2d/kernel.ts`).
+- **The assembly can outweigh the solve**: 18.8 s of 46 s at 352,760 unknowns, with 64 integration points where 4 are enough for straight cells (DevLog-060 s.3.4, built as an option, off).
+- **Each matrix is held several times**: full pattern, restricted copy, slot map, and a copy in WASM memory.
+
+## 3. What carries over from running large language models
+| There | Here | Gain aimed at |
+|---|---|---|
+| Tensor parallel: one matrix product split over devices | One dense front split into blocks over threads that share memory | time of the large fronts |
+| Expert or pipeline parallel: separate parts on separate devices | Separate branches of the elimination tree, each on its own thread | time of the many small fronts |
+| Data parallel | Assembly by groups of elements; sweep points | time |
+| Quantization | Factor in 32 bit, a few correction steps in 64 bit until the 64 bit residual is reached | half the factor memory, twice the SIMD width |
+| Low-rank weights | Off-diagonal blocks of large fronts stored as low-rank products | memory and work of 3D factors |
+| KV cache: do not compute again what is known | Keep ordering, symbolic factor and factor; use the factor of a neighbouring frequency as preconditioner | sweeps, sliders |
+| Speculative decoding: a cheap draft, then a check | Answer from a coarse mesh, 32 bit or an interpolated sweep; the full residual accepts or rejects it | sweeps, sliders, first picture |
+| Distillation | Reduced model from a few solved frequencies; error estimate at all others | sweeps of 50 points and more |
+| Offloading layers to slower memory | Finished fronts go to the browser's private disk or to another worker's memory; each is needed once forward, once backward | size of direct solves |
+| Sharding over devices | The body is cut into parts, one per worker with its own memory; only the interfaces meet | size beyond one 4 GB memory |
+| Kernels written for the cache, on the GPU | Matrix-free operators and dense blocks on WebGPU, 32 bit inside, 64 bit correction outside | time; memory without stored matrices |
+| Continuous batching | One scheduler that knows the memory need of each job and fills the machine | sweeps, no crashed tabs |
+
+The likeness ends at one point: a factorization has a strict order of dependence and needs 64 bit answers. So each cheap step is paired with a check in 64 bit, and a failed check falls back to the slower path.
+
+## 4. More memory in a browser
+Every line is H until wave 0 has measured it in Chrome, Edge and Firefox here, and stated a source for Safari and phones.
+
+1. More than one WASM memory of up to 4 GB: one per worker, or several per module.
+2. 64 bit WASM memory, with the price of its slower bounds checks measured.
+3. Shared buffers outside WASM for data that kernels touch rarely.
+4. GPU buffers: do they count against the tab?
+5. The private file system of the browser with synchronous access in workers: write and read speed, quota.
+6. Ending a worker to give its memory back at once. This already works in the pool.
+7. Needing less: no copies, 32 bit, 32 bit indices in compressed form, matrix-free.
+
+The limit per page becomes a measured budget per device and not one fixed number. Before Compute the page knows the need of a model from its symbolic factor, chooses a method that fits, and says so.
+
+## 5. Plan
+
+### Wave 0: measure before building (4 agents)
+| Job | Question | Output |
+|---|---|---|
+| 0A Cost ledger | Time per stage, unknowns, factor size and peak memory of all 200 library models. Which stages and which models matter? | `DevLog/research/solver-ledger.md` + a script that can be resumed |
+| 0B Browser limits | Section 4, measured, with a small page that can be run again on other devices | `DevLog/research/browser-memory.md` |
+| 0C Factor study | AMD against nested dissection; flop rate of today's kernels against what one core can do; tree and front parallelism by simulation on real matrices; 32 bit accuracy and low-rank share of real fronts | `DevLog/research/factor-study.md` |
+| 0D GPU study | Dense front update and matrix-free operator on WebGPU in the browser against WASM; transfer cost; size from which it pays | `DevLog/research/gpu-study.md` |
+
+**Gate 0.** The coordinator orders waves 1 to 4 by measured share of time and memory. An idea whose upper bound in the study is under 1.3 times in both time and memory for its target class is dropped, with its number.
+
+### Wave 1: less work on one core
+- 1A Ordering: nested dissection on the matrix graph, without coordinates, chosen per matrix by the smaller factor.
+- 1B Kernels: cache-blocked dense update for real and complex, 32 and 64 bit; WASM factor for 2D waves, eddy currents and heat harmonics.
+- 1C 32 bit factor with 64 bit correction; rule for falling back.
+- 1D Assembly: integration points matched to the element, no copies of matrices, matrices freed before the factor.
+
+### Wave 2: all cores
+- 2A Thread pool: shared memory, fixed split of the work, one-thread path when the page is not isolated. New folder `packages/core/src/la/par/`.
+- 2B Factor and triangular solve on the tree and inside fronts.
+- 2C Assembly, matrix products and smoothers on threads.
+- 2D Scheduler: one budget for cores and memory, shared by sweeps, solves and pictures.
+
+### Wave 3: larger than one memory
+- 3A Matrix-free operators and multigrid for solids, heat and electrostatics.
+- 3B Finished fronts to disk or to other memories.
+- 3C Low-rank blocks in large fronts.
+- 3D Cutting the body into parts, one worker each. Waves need their own interface conditions; if 3B and 3C reach the target, 3D is dropped.
+- 3E WebGPU for what study 0D names.
+
+### Wave 4: sweeps and the page
+- 4A Sweeps: symbolic factor once, neighbouring factor as preconditioner, reduced model with error estimate.
+- 4B Page: need of memory and time before Compute, method chosen and named, stop that works at any moment, a clear message in place of a crashed tab.
+- 4C Ledger again on all 200 models, independent audit, release.
+
+Each wave ends merged, usable alone, with its own table of before and after. Releases go by version bump.
+
+## 6. Rules for correct answers
+1. The result does not depend on the number of threads: the split of the work is fixed by the matrix and not by who is free. Test: 1, 2, 4 and 8 threads give the same bytes.
+2. Every solve reports its 64 bit residual. Default limit 1e-10 relative, unless the study asks for another.
+3. New default against 0.3.3 on the same mesh: every evaluated number of every library model within 1e-8 relative, or within the residual bound for ill-conditioned ones, with the reason named. No stored reference is replaced before the difference is explained (skill `check-regression`).
+4. Eigenvalue solves keep the count check of DevLog-060, and no mode may be missing.
+5. Every fast path has a fallback that is tested by switching the feature off: no threads, no SIMD, no GPU, no disk quota.
+6. Speed is reported from `timing` slots only: median of at least 5 runs, smallest and largest beside it, old and new in turn.
+
+## 7. Keeping this computer usable
+24 GB, 8 fast and 4 slow cores, 13 GB of disk free on 2026-12-31 (F).
+- Every run over 10 s or 500 MB goes through `node tools/slot.ts`. It allows 14 GB and 6 jobs together, one big job (up to 8 GB) at a time, and stops a job above its own limit, or when less than 12 % of memory is free. Timing runs are alone.
+- This replaces the 2 GB rule of `brief-rules.md` for `big` and `timing` slots in this work only.
+- Steps towards a size limit double at most, and the next size is estimated first. No test searches for a crash by allocating until it fails.
+- Disk tests write at most 2 GB, and delete their files.
+
+## 8. Ownership
+`packages/core/**`, `packages/physics/**`, `apps/web/src/lib/engine/**` belong to this work. DevLog-101 owns the rest of `apps/web` and `packages/spec`; a need across this line is sent to the coordinator. Agents run no git commands.
+
+## 9. Decisions of the coordinator, open to the owner's veto
+- D1 Default solver changes may move results in the last digits (rule 3). Without this, neither a better ordering nor 32 bit is possible.
+- D2 Kernels stay written with the encoder in the repository, without a compiled library, unless study 0C shows a gap of more than 2 times that we cannot close.
+- D3 Chrome, Edge and Firefox on a computer are the target. Safari and phones must work with the fallback and are not tuned.
+
+## 10. Tasks
+- [x] Scope
+- [x] Guard for heavy jobs, tested: limit, alone, waiting
+- [ ] 0A Cost ledger
+- [ ] 0B Browser limits
+- [ ] 0C Factor study
+- [ ] 0D GPU study
+- [ ] Gate 0
+- [ ] Wave 1
+- [ ] Wave 2
+- [ ] Wave 3
+- [ ] Wave 4
+
+## 11. Progress
+- 2026-12-31 21:43 PST Code and DevLog-045, 054, 060 read, scope written, guard built and tried.
