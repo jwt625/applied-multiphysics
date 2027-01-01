@@ -83,6 +83,9 @@ export const STUDIES: Readonly<Record<string, string>> = {
 	stationary: 'Steady state', time: 'Transient', eigen: 'Eigenmodes', mode: 'Mode analysis', frequency: 'Frequency response', parametric: 'Parameter sweep', bands: 'Band structure',
 };
 
+/** what an entry of the tree is, in words: one name for each physics, coupling and kind of study in the whole app */
+export const plainType = (kind: string, type: string): string => (kind === 'phys' ? type.split(' + ').map((t) => physicsInfo(t).full).join(' + ') : kind === 'study' ? (Object.hasOwn(STUDIES, type) ? STUDIES[type]! : type) : kind === 'coupling' && Object.hasOwn(COUPLINGS, type) ? COUPLINGS[type]!.label : type);
+
 export interface PhysicsStep extends PhysicsInfo { type: string; /** how the previous physics of the row feeds this one; null = not coupled to it */ link: { icon: 'couple-to' | 'couple-both'; label: string } | null }
 /** Physics of a model in coupling order (sources first), each with its link to the one before; uncoupled ones follow. */
 export function physicsSteps(physics: readonly string[], couplings: ReadonlyArray<{ type: string; from: string; to: string }> = []): PhysicsStep[] {

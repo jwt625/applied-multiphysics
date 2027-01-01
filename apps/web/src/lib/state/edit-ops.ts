@@ -28,6 +28,7 @@ import { selectPatch, type SelectCheck } from './select-ops.ts';
 import { repeatPatch } from './array-ops.ts';
 import { rowsPatch } from './rows-ops.ts';
 import { describeNote, noteMenu, noteOpPatch } from './note-ops.ts';
+import { plainType } from '../icons/map.ts';
 import { copyWithout, placesSaid, usesOf } from './delete-uses.ts';
 import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
 export { ADD_PARENTS, allIds, editTarget, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
@@ -86,7 +87,7 @@ export function modelAddMenu(data: unknown, reg: Registry, pointer: string): Mod
 	if (pointer === '/materials') return [{ parent: pointer, kind: 'material', type: 'material', label: 'Material', tip: 'a material with an empty selection; choose a library ref or override values in the form' }];
 	if (pointer === '/physics') {
 		return reg.list('physics').filter((r) => !r.planned).map((r) => ({
-			parent: pointer, kind: 'phys' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}\nchoose its domains in the form`,
+			parent: pointer, kind: 'phys' as const, type: r.type, label: plainType('phys', r.type), raw: r.type, tip: `${r.type}: ${firstLine(r.description) || r.type}\nchoose its domains in the form`,
 			...(okDim(ready(r)) ? {} : { disabled: `not for ${space} models (supports ${ready(r)!.join(', ')})` })
 		}));
 	}

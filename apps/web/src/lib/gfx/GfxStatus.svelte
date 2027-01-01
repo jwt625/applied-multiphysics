@@ -6,6 +6,7 @@
 	import type { FieldData } from '@amp/spec/types';
 	import type { Session } from '../workbench/session.svelte';
 	import { fmtMs } from './ticks';
+	import { isLarge } from '../engine/picture-says';
 	import SolveStudy from './SolveStudy.svelte';
 	import { studyOfPlot } from '../state/study-results';
 	import { studiesOf } from '../workbench/session.svelte';
@@ -30,6 +31,10 @@
 	const wants = $derived.by(() => { const st = grp && grp.type !== 'plot1d' && studiesOf(s.model.data).length > 1 ? studyOfPlot(s.model.data, grp.id) : null; return st !== null && !(s.sweep?.studyId === st) ? st : null; });
 </script>
 
+{#snippet anyway()}
+	<button data-tip={`${s.reasons[0]}. It can take minutes and fill the memory; a larger mesh size is quicker`} onclick={() => { s.engine.allowLarge(); s.requestCompute(); }}>Compute anyway</button>
+{/snippet}
+
 <div class="badges" style:top="{top}px">
 	{#if showGroupBadges && grp && (grp.type === 'plot2d' || grp.type === 'plot3d') && grp.enabled === false}<div class="badge"><span class="tag" data-tip="enabled: false: the group is not computed (Enable in the tree)">{grp.id}: disabled</span></div>{/if}
 	{#if showGroupBadges && grp && grp.type === 'plot1d'}<div class="badge"><span class="tag" data-tip="1D plot groups are drawn in the 1D pane">{grp.id}: {grp.type} not drawn here</span></div>{/if}
@@ -44,6 +49,8 @@
 		<div>Not finished</div>
 		{#if onmissing}<button onclick={onmissing}>What is missing</button>{:else}{#each invalid.slice(0, 4) as r}<div class="dim">{r}</div>{/each}{/if}
 	</div>
+{:else if mode !== 'results' && s.status === 'unavailable' && isLarge(s.reasons)}
+	<div class="unav"><div class="na">Not computed</div><div class="dim">{s.reasons[0]}</div>{@render anyway()}</div>
 {:else if mode !== 'results' && blank}
 	<div class="unav bare"><div class="dim">No shape yet</div>{#if onshape}<button onclick={onshape}>Add a shape</button>{/if}</div>
 {:else if mode === 'results' && !hasSol}
@@ -55,6 +62,7 @@
 		{:else if s.status === 'unavailable'}
 			<div class="na">Results unavailable</div>
 			{#if onmissing}<button onclick={onmissing}>What is missing</button>{:else}{#each s.reasons as r}<div class="dim">{r}</div>{/each}{/if}
+			{#if isLarge(s.reasons)}{@render anyway()}{/if}
 			{#if s.caseInfo && !s.useCase && s.reasons.some((r) => /N\/A|no value/.test(r))}
 				<button onclick={() => { s.useCase = true; s.requestCompute(); }} data-tip={`Fill missing values from the reference case, with their sources:\n${s.caseInfo.materials}`}>Fill missing values</button>
 			{/if}
@@ -68,7 +76,7 @@
 		{:else if meshChanged}
 			<div class="na">Results out of date</div><div class="dim">the geometry or mesh changed since the last solve: Compute</div>
 		{:else}
-			<div class="dim">not computed: Compute runs the registered physics module</div>
+			<div class="dim">not computed yet</div>
 		{/if}
 	</div>
 {:else if mode === 'results' && hasSol && needs}

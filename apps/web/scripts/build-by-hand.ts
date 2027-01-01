@@ -82,7 +82,7 @@ async function show(ptr: string): Promise<Locator> {
 }
 const node = async (ptr: string) => { const r = await show(ptr); await click(r.locator('.lab'), `node ${ptr}`); await pane('Settings'); };
 async function pick(entry: string) {
-	const it = p.locator('[role=menuitem]').filter({ hasText: new RegExp(`^\\s*${entry}\\s*$`) }).first();
+	const it = p.locator('[role=menuitem]').filter({ hasText: new RegExp(`^\\s*${entry}\\s*$`) }).or(p.locator(`[role=menuitem][data-raw="${entry}"]`)).first();
 	await it.waitFor({ timeout: 4000 }).catch(async () => { throw new Error(`no entry "${entry}" among ${(await p.locator('[role=menuitem]').allInnerTexts()).join(', ')}`); });
 	await click(it, `menu ${entry}`);
 	// a new or copied entry with a selection starts with it, in the picture

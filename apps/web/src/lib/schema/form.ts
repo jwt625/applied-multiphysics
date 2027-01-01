@@ -97,7 +97,7 @@ export class SchemaWalker {
 		const out: Form[] = [];
 		for (const a0 of alts) {
 			const a = this.deref(a0);
-			if (a.const !== undefined) { out.push({ label: String(a.const), schema: a, value: a.const as string }); continue; }
+			if (a.const !== undefined) { out.push({ label: a.const === true ? 'on' : a.const === false ? 'off' : String(a.const), schema: a, value: a.const as string }); continue; }
 			if (a.type === 'boolean') { out.push({ label: 'on', schema: a, value: true }, { label: 'off', schema: a, value: false }); continue; }
 			const w = this.widget(a);
 			if (w.kind === 'enum') { out.push(...w.options.map((o) => ({ label: o, schema: a, value: w.numbers ? Number(o) : o }))); continue; }

@@ -31,6 +31,7 @@
 	import Tree from './Tree.svelte';
 	import Settings from './Settings.svelte';
 	import { OpenList } from './open-list.svelte';
+	import { plainType } from '../icons/map';
 	import OpenTool from './OpenTool.svelte';
 	import { optionProblems } from '../state/options';
 	import type { OpenItem } from '../state/open-items';
@@ -79,7 +80,7 @@
 	import { drawn, ended, FIRST, growing, picked, PLOT_AFTER_MS, started, type Front, type FrontView } from '../state/front';
 	import { firstGrowing, growsLive, growsWith } from '../results/plot-data';
 	import { setCameraPreset } from '../gfx/camera';
-	import { leaveOpen } from '../state/first-choice';
+	import { alone, leaveOpen } from '../state/first-choice';
 	import { addPatch, buildNode, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch } from '../results/plot-ops';
 	import { deleteFrom } from '../state/delete-uses';
 	import { nodeActions, nodeYaml, siblingsOf, type TreeAction } from '../state/node-actions';
@@ -305,7 +306,7 @@
 	const stepsOf = (study: string) => { try { return solveSteps?.(s!.model.data as never, study) ?? []; } catch { return []; } };
 	/** what the chosen study still needs: the number beside Compute, Messages and the tree */
 	const missing = new OpenList();
-	missing.follow(() => s);
+	missing.follow(() => s, () => picking.typed);
 	const tryOptions = (f: Field, options: readonly string[]) => (s ? optionProblems(s.model.data, s.model.reg, f.pointer, f.value, options, s.runStudy, missing.ready, f.widget.kind === 'enum' && f.widget.numbers) : new Map<string, string>());
 	const treeIssues = $derived(s ? [...s.issues, ...missing.forTree.filter((i) => !s!.issues.some((x) => x.pointer === i.pointer || x.pointer.startsWith(`${i.pointer}/`)))] : []);
 	const tree = $derived(s ? buildTree(s.model.data, treeIssues, solveSteps && stepsOf) : []);
@@ -660,11 +661,12 @@
 		if ('parent' in e) { await modelOp({ op: 'add', parent: e.parent, type: e.type, ...(e.from ? { from: e.from } : {}), ...(e.to ? { to: e.to } : {}) }, `add ${e.label}`); return; }
 		try {
 			// built from the model as the edit before it left it: two quick clicks share one solution dataset
-			let made: ReturnType<typeof addPatch> = null;
-			const op = await s.model.edit((d) => { const ctx = { ...ctxOf(), data: d }; return (made = addPatch(ctx, e, leaveOpen(buildNode(ctx, e), ctx.mesh)))?.patch ?? null; }, () => `add ${e.label} ${made?.id}`);
+			let made: ReturnType<typeof addPatch> = null, off: ReturnType<typeof alone> = { ops: [], ids: [] };
+			const op = await s.model.edit((d) => { const ctx = { ...ctxOf(), data: d }; made = addPatch(ctx, e, leaveOpen(buildNode(ctx, e), ctx.mesh)); if (!made) return null; off = alone(d, made.pointer, e.type); return [...made.patch, ...off.ops]; }, () => `add ${e.label} ${made?.id}`);
 			const a = made as ReturnType<typeof addPatch>;
 			if (!op || !a) return;
 			treeSelect(a.pointer);
+			if (off.ids.length) say(`${a.id} is drawn now; ${off.ids.join(', ')} is switched off`, false);
 			if (e.section === 'plots' && !e.group) show(a.id, e.type);
 			await pickFor(a.pointer);
 		} catch (err) { appLog.error(`add ${e.label}: ${(err as Error).message}`); }
@@ -805,7 +807,7 @@
 			{#if studyPhys.length > 1}<span class="phys" data-tip="Physics solved by the chosen study (couplings set the solve order)">{studyPhys.join(' + ')}</span>{/if}
 			{#if s && studies.length > 1}
 				<select class="study" value={runStudyId ?? ''} onchange={(e) => { if (s) s.study = (e.currentTarget as HTMLSelectElement).value; }} data-tip={`Study that Compute solves\n${studies.map((x) => `${x.id === runStudyId ? '> ' : '  '}${studyTip(x)}`).join('\n')}`}>
-					{#each studies as x (x.id)}<option value={x.id} title={x.label}>{x.id}: {brief(x.label ?? x.type)}</option>{/each}
+					{#each studies as x (x.id)}<option value={x.id} title={x.label}>{x.id}: {brief(x.label ?? plainType('study', x.type))}</option>{/each}
 				</select>
 			{/if}
 			<span class="brk"></span>

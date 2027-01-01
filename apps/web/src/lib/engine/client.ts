@@ -66,7 +66,15 @@ export class EngineClient {
 		}
 	}
 
-	run(specText: string, options: RunOptions, h: RunHandlers = {}): Promise<RunOutcome> {
+	/** the model whose large mesh the visitor allowed; `next`: the one of the run that comes now */
+	private large: string | null = null;
+	private next = false;
+	/** the next Compute builds its mesh however large it is, and so does every later one of the same model */
+	allowLarge(): void { this.next = true; }
+
+	run(specText: string, options0: RunOptions, h: RunHandlers = {}): Promise<RunOutcome> {
+		if (this.next && !options0.meshOnly) { this.large = specText; this.next = false; }
+		const options = !options0.meshOnly && this.large === specText ? { ...options0, anyway: true } : options0;
 		this.cancel();
 		const w = this.ensure();
 		const id = `r${++seq}`;
@@ -118,7 +126,9 @@ export class EngineClient {
 		const pool = this.pool;
 		pool.room = room;
 		pool.measured = workers === undefined;   // a number set by hand is kept
-		return pool.run(jobs, onPoint, false).then((out) => {
+		const all = this.next ? jobs.map((j) => ({ ...j, options: { ...j.options, anyway: true } })) : jobs;
+		this.next = false;
+		return pool.run(all, onPoint, false).then((out) => {
 			// after a sweep with a new worker per point the last one goes at once, with its matrices
 			if (fresh && this.pool === pool && !pool.busy) { pool.dispose(); this.pool = null; return out; }
 			// idle workers are released POOL_IDLE_MS after the sweep (unless another sweep started meanwhile)

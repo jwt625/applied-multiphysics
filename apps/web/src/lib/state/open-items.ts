@@ -41,6 +41,10 @@ export interface OpenInput {
 	left?: ReadonlyArray<{ id: string; why: string }>;
 	/** why Compute cannot mesh the model as it stands; '' = it can, or not known */
 	meshFault?: string;
+	/** the mesh is estimated to be very large: Compute asks first */
+	large?: string;
+	/** typed words that no field could store, by the place of the field */
+	typed?: ReadonlyMap<string, readonly string[]>;
 	/** stored names of pieces whose number changed */
 	moved?: readonly string[];
 }
@@ -71,6 +75,7 @@ function placeOf(data: O, id: string): string | null {
 export function leadOf(reason: string, data: unknown, study: string | null): { pointer: string; key?: string } {
 	if (!isObj(data)) return { pointer: '' };
 	const home = (study && placeOf(data, study)) || '/studies';
+	if (/^the mesh size of the model/.test(reason)) return { pointer: '/mesh/size' };
 	if (/^no study in the spec/.test(reason)) return { pointer: '/studies', key: '+' };
 	const said = reason.replace(/^[\w-]+: /, (m) => (placeOf(data, m.slice(0, -2)) ? '' : m)), own = said !== reason ? placeOf(data, reason.slice(0, reason.indexOf(':'))) : null;
 	const mat = /materials\.([\w-]+)(?: has no (\w+)|\.override\.(\w+))/.exec(said);
@@ -130,6 +135,8 @@ function noneYet(data: O, reg: Registry, pointer: string): string {
 	const words = [...new Set((kinds ?? ['dom']).map((x) => ({ dom: 'body', bnd: flat ? 'edge' : 'face', edg: 'edge', pnt: 'point' })[x as 'dom']))];
 	return `no ${words.length > 1 ? `${words.slice(0, -1).join(', ')} or ${words.at(-1)}` : (words[0] ?? 'part')} selected yet`;
 }
+/** the entry and its field: "pad_v of ec, V" */
+export const placeSaid = (data: unknown, pointer: string): string => { const f = fieldOf(pointer); return `${entryName(data, pointer)}${f ? `, ${f.replaceAll('.', ' ')}` : ''}`; };
 const fieldOf = (pointer: string) => pointer.slice(entryPtr(pointer).length).split('/').filter((x) => x && !['settings', 'override', 'select'].includes(x)).join('.');
 
 export function openItems(o: OpenInput): OpenItem[] {
@@ -159,6 +166,9 @@ export function openItems(o: OpenInput): OpenItem[] {
 	for (const n of needs) if (!covered.has(entryPtr(n.pointer)) && !lost.has(unknown(n.why))) { covered.add(entryPtr(n.pointer)); put({ pointer: n.pointer, text: `${entryName(data, n.pointer)}: ${plainWhy(n.why)}`, kind: 'stop' }); }
 	for (const l of o.left ?? []) { const p = placeOf(data, l.id); if (p && !covered.has(p)) put({ pointer: p, text: `${l.id}: ${l.why}`, kind: 'stop' }); }
 
+	for (const [p, w] of o.typed ?? []) { const k = keysAt(data, entryPtr(p)); if (w.length && k && isObj(getKeys(data, k))) put({ pointer: p, key: 'typed', text: `${entryName(data, p)}: ${w.join(', ')} is no name of a part; choose one below the field`, kind: 'stop' }); }
+
+	if (o.large && !o.refused?.length) put({ pointer: '/mesh/size', text: `mesh: ${o.large.replace(/^the mesh size of the model gives /, '')}, a length or a size may have the wrong unit`, kind: 'note' });
 	// ---- the mesh: the picture is drawn with another one, Compute would stop
 	if (o.meshFault) {
 		const name = /refine selection '([^']+)'/.exec(o.meshFault)?.[1], i = name === undefined ? -1 : arr(isObj(data.mesh) ? data.mesh.refine : null).findIndex((r) => isObj(r) && strs(r.select).includes(name));
@@ -270,8 +280,8 @@ const SETTING: Readonly<Record<string, string>> = {
 	mobility_low_field: 'carrier mobility missing (mobility: {kind: constant, mu_n: ..., mu_p: ...}, in cm^2/(V*s))',
 };
 const plainReason = (r: string) => r
-	.replace(/^physics\.([\w-]+)\.settings\.(\w+) is required by the time study(?: '[^']*')? \((.*)\)$/, '$1: $2 missing for the time study ($3)')
-	.replace(/^([\w-]+): physics\.\1\.settings\.(\w+) is required by the time study(?: '[^']*')? \((.*)\)$/, '$1: $2 missing for the time study ($3)')
+	.replace(/^physics\.([\w-]+)\.settings\.(\w+) is required by the time study(?: '[^']*')? \((.*?)\)(, or startFrom in that study)?$/, (_, p, k, w, or) => `${p}: ${k} missing for the time study (${w})${or ? ', or start it from another study' : ''}`)
+	.replace(/^([\w-]+): physics\.\1\.settings\.(\w+) is required by the time study(?: '[^']*')? \((.*?)\)(, or startFrom in that study)?$/, (_, p, k, w, or) => `${p}: ${k} missing for the time study (${w})${or ? ', or start it from another study' : ''}`)
 	.replace(/ needs settings\.nModes >= 1$/, ' needs the number of modes (nModes)')
 	.replace(/(?<=\bsettings\.)(\w+) is missing/, '$1 missing').replace(/ \(settings\.\w+\)/, '').replace(/\bsettings\.(?=\w)/g, '')
 	.replace(/^([\w-]+): materials\.([\w-]+) has no (\w+).*$/, '$2 has no $3, which $1 needs').replace(/materials\.([\w-]+) has no (\w+) \(no override and no materials\/ ref\)/, '$1 has no $2').replace(/ in the spec\b/, '');

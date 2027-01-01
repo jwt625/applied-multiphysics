@@ -7,7 +7,8 @@
 	// Model nodes (DevLog-051): features, materials, physics and conditions have Duplicate / Delete buttons; an edit of
 	// their id field is a rename (references updated, state/edit-ops.ts); Geometry, Materials, Physics and physics
 	// nodes list their add entries; study nodes and the Studies folder show the parametric sweep editor.
-	import { isUnfinished, onlyOpen } from '../state/open-items';
+	import { plainType } from '../icons/map';
+	import { isUnfinished, onlyOpen, placeSaid, plainWhy } from '../state/open-items';
 	import { stepLength } from '@amp/geom/spec';
 	import { classifyString, resolveQuantity, units } from '@amp/spec';
 	import type { Snippet } from 'svelte';
@@ -324,6 +325,7 @@
 	});
 	/** dataset selector: shown on the study and result nodes while the session holds a sweep (DevLog-020 s.1.3) */
 	const showDs = $derived(!!s.sweep && !!node && ['studies', 'study', 'results', 'result'].includes(node.kind));
+	const said = $derived(node?.sub ? plainType(node.kind, node.sub) : '');
 	const nodeIssues = $derived(node ? issues.filter((i) => i.pointer === node.pointer || i.pointer.startsWith(node.pointer + '/')) : []);
 </script>
 
@@ -335,9 +337,9 @@
 	{#if !node}
 		<div class="dim pad">Select a node in the Model Builder.</div>
 	{:else}
-		<div class="hdr" tabindex="-1"><span class="t">{node.label}</span><span class="dim mono">{node.sub ?? ''}</span><span class="dim mono ptr" data-tip={node.forms ? 'Solver step' : 'JSON Pointer of this node'}>{node.forms ? node.study : node.pointer || '/'}</span>{#if notes}<InfoPop label={ABOUT[notes].title}>{ABOUT[notes].text}</InfoPop>{/if}</div>
+		<div class="hdr" tabindex="-1"><span class="t">{node.label}</span><span class="dim" class:mono={said === node.sub} data-tip={said === node.sub ? undefined : node.sub}>{said}</span><span class="dim mono ptr" data-tip={node.forms ? 'Solver step' : 'JSON Pointer of this node'}>{node.forms ? node.study : node.pointer || '/'}</span>{#if notes}<InfoPop label={ABOUT[notes].title}>{ABOUT[notes].text}</InfoPop>{/if}</div>
 		{#if nodeIssues.length}
-			<div class="iss">{#each nodeIssues.filter((i) => !isUnfinished(i)) as i}<div class={isUnfinished(i, data) ? 'warn' : 'crit'} data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
+			<div class="iss">{#each nodeIssues.filter((i) => !isUnfinished(i)) as i}<div class={isUnfinished(i, data) ? 'warn' : 'crit'} data-tip={`${i.pointer}${i.line ? `, line ${i.line}` : ''}`}>{placeSaid(data, i.pointer)}: {plainWhy(i.message)}</div>{/each}</div>
 		{/if}
 		{#if ['params', 'param'].includes(node.kind)}
 			<ParamTable {s} {params} info={paramInfo} at={node.kind === 'param' ? node.label : ''} {issueAt} onset={set} {onop} />

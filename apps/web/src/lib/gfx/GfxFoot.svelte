@@ -9,13 +9,15 @@
 	let { s, over = '', probe, lu, label, unit, compact, frameMs }: {
 		s: Session; /** entity under the cursor, else the selection */ over?: string; probe: { x: number; y: number; v: number | null; dom: string; off?: boolean } | null; lu: { unit: string; f: number }; label: string; unit: string; compact: boolean; frameMs: number;
 	} = $props();
+	/** the body under the cursor; where bodies lie in each other it can be another one than the one on top, which `over` names */
+	const body = $derived((probe?.dom ?? '').replace(/^dom:/, ''));
 </script>
 
 <div class="foot mono">
 	{#if over}<span class="over" data-tip="Under the cursor, else what is selected">{over}</span>{/if}
 	{#if probe}
 		<span data-tip="exact evaluation of the FE field at the cursor (post worker)">x {fmt(probe.x * lu.f)} {unitLabel(lu.unit)}, y {fmt(probe.y * lu.f)} {unitLabel(lu.unit)}</span>
-		<span>{probe.dom}</span>
+		{#if probe.dom && !s.picture?.overlap.length && body !== over}<span>{body}</span>{/if}
 		{#if probe.v !== null}<span>{label} = {fmt(probe.v)} {unitLabel(unit)}</span>{:else if probe.off}<span>{label} is not solved here</span>{/if}
 	{/if}
 	<span class="sp"></span>

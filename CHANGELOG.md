@@ -23,6 +23,18 @@ A new model with a crystal or a poled ceramic starts with the usual direction of
 - Fixed: emptying the library field of a material takes the library material away. Before, it stayed without a word.
 - Fixed: a single cylinder takes a finer mesh on its faces, and the growth and smallest size of the mesh.
 - Fixed: "same in all directions" for a material value with different components gives a field for the one value.
+- New: before a mesh is built, its number of elements is estimated. Above 3 million the picture takes a size of its own, and Compute asks first: "Compute anyway" goes on. Before, changing a length from mm to um could fill the memory of the page.
+- New: a name typed into a selection that fits nothing is in the list of what is missing, and "drop it" takes it away.
+- New: settings such as azimuthal orders, angles, path steps and the copies of an array say in the empty field what to type, and the columns of a table can be chosen.
+- Changed: physics, studies and couplings have one name everywhere, in menus, forms, the model tree and messages. The name used in a file is shown on hover.
+- Changed: messages name the entry and its field, not a place in a file.
+- Changed: a surface added to a plot that has one already is the one that is drawn; the other is switched off. One Undo takes both back.
+- Changed: a new cut point starts without a place. Before, it had one that was not chosen.
+- Changed: a list is shown as it is typed, such as "16 s, 32 s", and a formula with a unit as two fields.
+- Changed: a parameter name that exists already is refused while it is typed.
+- Fixed: one number typed for the direction of the camera made the model invalid. The others are now 0.
+- Fixed: deleting an extrusion or a turned body also takes the names of its layers and parts out of selections.
+- Fixed: the line below the picture about flat bodies that lie in each other names the bodies as the model tree does.
 
 ## 0.3.7 - 2027-01-01
 

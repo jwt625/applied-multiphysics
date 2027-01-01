@@ -11,7 +11,7 @@
 	import { renamable, type NodeAction, type TreeAction } from '../state/node-actions';
 	import Icon from '../icons/Icon.svelte';
 	import Menu, { type MenuAt, type MenuItem } from '../ui/Menu.svelte';
-	import { treeIcons } from '../icons/map';
+	import { plainType, treeIcons } from '../icons/map';
 	import { ADD_PARENTS } from '../state/edit-ops';
 	import type { NodeEntry as AnyEntry } from '../state/tool-entries';
 	const ADDS = new Set<string>(ADD_PARENTS);
@@ -97,7 +97,7 @@
 	/** the open menu: the entries to add, or the actions of a row */
 	let pop = $state.raw<{ n: TreeNode; add: boolean; items: MenuItem[]; at: MenuAt; keys: boolean; seq: number } | null>(null);
 	let seq = 0;
-	const addItems = (n: TreeNode): MenuItem[] => (menu?.(n) ?? []).map((e, i) => ({ id: `add:${i}`, label: e.label, tip: e.tip, no: e.disabled, icon: entryIcon(n, e), ...('head' in e && e.head ? { head: e.head } : {}) }));
+	const addItems = (n: TreeNode): MenuItem[] => (menu?.(n) ?? []).map((e, i) => ({ id: `add:${i}`, label: e.label, ...('raw' in e && e.raw ? { raw: e.raw } : {}), tip: e.tip, no: e.disabled, icon: entryIcon(n, e), ...('head' in e && e.head ? { head: e.head } : {}) }));
 	const entryIcon = (n: TreeNode, e: AnyEntry) => ('tool' in e ? e.icon : ('kind' in e ? treeIcons({ kind: e.kind, sub: e.type }) : treeIcons({ kind: 'result', section: e.section, sub: e.type }))[0] ?? (n.kind === 'mesh' || n.kind === 'params' ? n.kind : 'material'));
 	const rowEl = (n: TreeNode) => root?.querySelector<HTMLElement>(`[data-row="${CSS.escape(n.key)}"]`);
 	/** under the text of the row, for a menu opened with a key */
@@ -178,7 +178,7 @@
 					onblur={(e) => commitRename(n, (e.currentTarget as HTMLInputElement).value)} />
 			{:else}
 				<span class="lab" class:none={n.empty} class:na={(n.kind === 'results' || n.kind === 'result') && unavailable} class:off={n.off}>{n.label}</span>
-				{#if n.sub}<span class="sub dim">{n.sub}</span>{/if}
+				{#if n.sub}<span class="sub dim" data-tip={plainType(n.kind, n.sub) === n.sub ? undefined : n.sub}>{plainType(n.kind, n.sub)}</span>{/if}
 				{#if n.issues}<span class="iss" class:crit={!n.unfinished} class:open={n.unfinished}>{n.issues}</span>{/if}
 				{#if canAdd(n)}<button class="rb add" tabindex="-1" aria-label={`Add to ${n.label}`} aria-haspopup="menu" data-tip={`Add to ${n.label}`} onclick={(e) => { e.stopPropagation(); openAdd(n, e.currentTarget, e.detail === 0); }} ondblclick={(e) => e.stopPropagation()}><Icon name="add" /></button>{/if}
 				{#if n.kind === 'study' && oncompute}<button class="rb go" tabindex="-1" disabled={busy} aria-label={`Compute ${n.label}`} data-tip={busy ? `Compute ${n.label}: a run is under way` : `Compute ${n.label}`} onclick={(e) => { e.stopPropagation(); oncompute(n.label); }} ondblclick={(e) => e.stopPropagation()}><Icon name="run" /></button>{/if}

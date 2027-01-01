@@ -8,13 +8,13 @@
 	import { quantityLabel, unitLabel } from '../gfx/units';
 	import TextCommit from './TextCommit.svelte';
 	import NameBox from './NameBox.svelte';
-	import type { NameChoice } from './names';
+	import { hintOf, type NameChoice } from './names';
 	import { nameSource, takesResults } from './name-source';
 	import SelectionField from './SelectionField.svelte';
 	import TableField from './TableField.svelte';
 	import { tableOf } from './table';
 	import type { Picking } from '../workbench/picking.svelte';
-	import { asList, quantityFromText, setComponent, someFromText, someText, structureFromText, text as str, vectorBoxes } from './field-values';
+	import { asList, quantityFromText, setComponent, someFromText, someText, shownText, structureFromText, text as str, vectorBoxes } from './field-values';
 
 	let { f, label = f.key, slots, onset, resolve, issue = '', dim = 2, choices, parts, pick, tryOptions, table }: { /** what stands before it, when that is not its key */ label?: string; /** how many numbers a list of fixed ones has here */ slots?: number; /** lists of points, layers or path points are edited as a table */ table?: Omit<ComponentProps<typeof TableField>, 'f' | 't' | 'resolve'> & { heads?: readonly string[] }; /** choices of a list that cannot work, with the reason */ tryOptions?: (f: Field, options: readonly string[]) => Map<string, string>; f: Field; /** fills selections from the picture */ pick?: { with: Picking; data: unknown; label: string; start: (f: Field, on: boolean) => void }; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
 
@@ -35,9 +35,10 @@
 	const isList = $derived(f.schema.type === 'array');
 	/** the words of the form in place of those of the file */
 	const said = $derived((f.description ?? f.key).replace(/\btrue: /g, f.widget.kind === 'boolean' ? 'on: ' : 'all: '));
-	const about = $derived(`${said}${f.required ? ' (required)' : ''}${issue ? `\n${issue}` : ''}`);
+	const hint = $derived(hintOf(f.pointer));
+	const about = $derived(`${said}${hint ? `\n${hint}` : ''}${f.required ? ' (required)' : ''}${issue ? `\n${issue}` : ''}`);
 	const valued = $derived(f.widget.kind === 'quantity' || f.widget.kind === 'vector');
-	const tipOf = (v: unknown) => { const is = valued ? resolve(v) : ''; return is ? `${said}${f.required ? ' (required)' : ''}\n${is}${issue ? `\n${issue}` : ''}` : about; };
+	const tipOf = (v: unknown) => { const is = valued ? resolve(v) : ''; return is ? `${said}${hint ? `\n${hint}` : ''}${f.required ? ' (required)' : ''}\n${is}${issue ? `\n${issue}` : ''}` : about; };
 	/** looked up when the pointer or the focus gets to the list, before it opens */
 	let no = $state.raw<ReadonlyMap<string, string>>(new Map());
 	const look = () => { if (f.widget.kind === 'enum' && tryOptions) no = tryOptions(f, f.widget.options); };
@@ -56,6 +57,10 @@
 				{@const q = f.value as { value: number; unit: string }}
 				<TextCommit mono names={formula} quiet value={String(q.value)} tip={tipOf(q)} invalid={!!issue} oncommit={(s) => onset(f.pointer, quantityFromText(s, q))} />
 				<TextCommit mono width="64px" value={q.unit} show={unitLabel(q.unit) || q.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: q.value, unit: u })} />
+			{:else if isObj(f.value) && typeof f.value.expr === 'string' && typeof f.value.unit === 'string'}
+				{@const q = f.value as { expr: string; unit: string }}
+				<TextCommit mono names={formula} quiet value={q.expr} tip={tipOf(q)} invalid={!!issue} oncommit={(s) => { const t = s.trim(); onset(f.pointer, t === '' ? undefined : num(t) !== undefined && Number.isFinite(num(t)) ? { value: num(t), unit: q.unit } : { ...q, expr: t }); }} />
+				<span class="un"><TextCommit mono value={q.unit} show={unitLabel(q.unit) || q.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { ...q, unit: u })} /></span>
 			{:else}
 				<TextCommit mono names={formula} quiet value={str(f.value)} show={quantityLabel(str(f.value))} tip={tipOf(f.value)} invalid={!!issue} placeholder={`quantity [${f.widget.dim}]`} oncommit={(s) => onset(f.pointer, quantityFromText(s, f.value, dimOf))} />
 				{#if !f.widget.bare}<span class="dim u">[{f.widget.dim === '*' ? 'any' : f.widget.dim}]</span>{/if}
@@ -64,7 +69,7 @@
 			{@const v = vectorBoxes(f.value, n)}
 			{@const plain = f.widget.list}
 			{#each v.parts as c, i (i)}
-				<TextCommit mono names={f.widget.numbers ? undefined : formula} quiet value={str(c)} show={quantityLabel(str(c))} tip={`${tipOf(v.unit === null ? c || undefined : f.value)}\ncomponent ${i + 1}; a whole vector such as 1, 2, 3 mm fills all`} placeholder={`${f.widget.dim === '1' ? '' : f.widget.dim}`} oncommit={(s) => { const x = setComponent(f.value, i, s, n, dimOf); onset(f.pointer, plain ? asList(x) : x); }} />
+				<TextCommit mono names={f.widget.numbers ? undefined : formula} quiet value={str(c)} show={quantityLabel(str(c))} tip={`${tipOf(v.unit === null ? c || undefined : f.value)}\ncomponent ${i + 1}; a whole vector such as 1, 2, 3 mm fills all`} placeholder={`${f.widget.dim === '1' ? '' : f.widget.dim}`} oncommit={(s) => { const x = setComponent(f.value, i, s, n, dimOf); onset(f.pointer, f.widget.kind === 'vector' && f.widget.numbers && Array.isArray(x) && x.includes('') ? x.map((y) => (y === '' ? 0 : y)) : plain ? asList(x) : x); }} />
 			{/each}
 			{#if v.unit !== null}<TextCommit mono width="52px" value={v.unit} show={unitLabel(v.unit) || v.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: v.parts, unit: u })} />{/if}
 		{:else if f.widget.kind === 'selection'}
@@ -106,7 +111,7 @@
 		{:else if f.widget.kind === 'string'}
 			<TextCommit names={results} mono={!!results} value={str(f.value)} readonly={f.key === 'type'} tip={f.widget.untrusted ? `${about}\nfree text` : about} oncommit={(s) => onset(f.pointer, s === '' ? undefined : s)} />
 		{:else}
-			<TextCommit mono names={results ?? (list ? formula : undefined)} quiet={!results} value={str(f.value)} tip={`${f.description ?? f.key}\n${isList ? list?.point ? `points such as [1 mm, 2 mm], [3 mm, 4 mm]${list.dim === 'm' ? '; a bare number is in m' : ''}` : list && !['1', '*'].includes(list.dim) ? `a list such as 1, 2, 5 ${list.dim}; bare numbers alone are in ${list.dim}` : 'a list such as 1, 2, 5 or [a, 2*a]' : isObj(f.schema.additionalProperties) && f.schema.additionalProperties.type === 'array' ? 'such as {name: [1, -1]}' : isObj(f.schema.additionalProperties) ? 'such as {name: value}' : 'a word, or a list such as [a, b]'}${issue ? `\n${issue}` : ''}`} invalid={!!issue} oncommit={(s) => onset(f.pointer, structureFromText(s, isList, list))} />
+			<TextCommit mono names={results ?? (list ? formula : undefined)} quiet={!results} value={shownText(f.value, isList, list)} tip={`${f.description ?? f.key}\n${hint ? hint : isList ? list?.point ? `points such as [1 mm, 2 mm], [3 mm, 4 mm]${list.dim === 'm' ? '; a bare number is in m' : ''}` : list && !['1', '*'].includes(list.dim) ? `a list such as 1, 2, 5 ${list.dim}; bare numbers alone are in ${list.dim}` : 'a list such as 1, 2, 5 or [a, 2*a]' : isObj(f.schema.additionalProperties) && f.schema.additionalProperties.type === 'array' ? 'such as {name: [1, -1]}' : isObj(f.schema.additionalProperties) ? 'such as {name: value}' : 'a word, or a list such as [a, b]'}${issue ? `\n${issue}` : ''}`} invalid={!!issue} oncommit={(s) => onset(f.pointer, structureFromText(s, isList, list))} />
 		{/if}
 	</span>
 </div>
@@ -122,5 +127,6 @@
 	.sel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 	.v { display: flex; gap: 3px; min-width: 0; align-items: center; }
 	.u { font-size: 10px; white-space: nowrap; }
+	.un { flex: 0 0 48px; min-width: 0; display: flex; }
 	select { flex: 1; }
 </style>

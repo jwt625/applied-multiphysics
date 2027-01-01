@@ -6,8 +6,9 @@
 // drawn, with the part they share (overlap.ts).
 import { activeData, resolveParams } from '@amp/spec';
 import type { Mesh } from '@amp/geom';
-import { featureFromSpec, geometryFromSpec, makeResolver, solidShapes, solidType, type FeatureNodeLike } from '@amp/geom/spec';
+import { featureFromSpec, geometryFromSpec, makeResolver, solidType, type FeatureNodeLike } from '@amp/geom/spec';
 import { meshFromSpec } from '@amp/mesh/spec';
+import { extent, meshEstimate, tooMany, type Built } from './mesh-estimate.ts';
 import { apart, closure, joined, layered, meeting, outline, raised, sharedRows, standing, type Overlap } from './overlap.ts';
 
 export interface PictureLeft { id: string; why: string }
@@ -25,38 +26,17 @@ type O = Record<string, unknown>;
 type Geo = { dim: number; axisym?: boolean; features: FeatureNodeLike[] };
 /** cells along the diagonal of the picture; more for flat pictures */
 const ACROSS = 14, ACROSS_2D = 20;
-/** a grid of boxes above this is not built for a look at the geometry */
-const MOST = 3e6;
 /** bodies drawn by themselves at most, and pairs looked at */
 const MOST_OVER = 40, MOST_PAIRS = 300;
 const SOLIDS = new Set(['box', 'cylinder', 'extrude', 'revolve']);
 const text = (e: unknown) => (e instanceof Error ? e.message : String(e)).replace(/^(geom|mesh): /, '');
 
 const build = (geo: Geo, spec: O) => geometryFromSpec(geo, makeResolver(resolveParams((spec.params ?? {}) as never).scope));
-type Built = ReturnType<typeof build>;
 /** the same; a solid without a size is refused here, not only by the mesh */
 function solidly(geo: Geo, spec: O): Built {
 	const G = build(geo, spec), none = G.dim === 3 && G.solids.find((s) => !(s.type === 'box' ? [s.x, s.y, s.z].every(([a, b]) => b > a) : s.radius > 0 && s.height > 0));
 	if (none) throw new Error(`${none.id}: its size must be above 0`);
 	return G;
-}
-
-/** sizes along the axes, m */
-function extent(G: Built): number[] {
-	const span = (b: ArrayLike<number>) => [b[2]! - b[0]!, b[3]! - b[1]!];
-	if (G.dim === 2) return span(G.geometry.bbox);
-	if (G.revolve) { const b = G.revolve.geometry.bbox; return [2 * b[2]!, 2 * b[2]!, b[3]! - b[1]!]; }
-	if (G.stack) {
-		const L = G.stack.layers, lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
-		for (const l of L) if (l.sketch) { const b = l.sketch.bbox; for (const k of [0, 1]) { lo[k] = Math.min(lo[k]!, b[k]!); hi[k] = Math.max(hi[k]!, b[k + 2]!); } }
-		return [hi[0]! - lo[0]!, hi[1]! - lo[1]!, L.at(-1)!.z[1] - L[0]!.z[0]];
-	}
-	const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-	for (const s of G.solids) {
-		const r = s.type === 'box' ? [s.x, s.y, s.z] : ['x', 'y', 'z'].map((a, k): [number, number] => (a === s.axis ? [s.base[k]!, s.base[k]! + s.height] : [s.base[k]! - s.radius, s.base[k]! + s.radius]));
-		r.forEach(([a, b], k) => { lo[k] = Math.min(lo[k]!, a, b); hi[k] = Math.max(hi[k]!, a, b); });
-	}
-	return hi.map((x, k) => x - lo[k]!);
 }
 
 /** shapes that use `id`, directly or through others */
@@ -214,15 +194,12 @@ function together(D: Drawable, geo0: Geo, spec: O): { mesh: Mesh; picture: Pictu
 	return { mesh, picture: { auto: D.sketch ? 'sketches over each other' : 'bodies lie in each other', sketch: D.sketch, left: D.left, overlap: D.sketch ? [] : overlaps(D, geo0, spec, h) } };
 }
 function oneMesh({ geo, G, sketch, left }: Drawable, data: O, spec: O): { mesh: Mesh; picture: Picture } {
-	const E = extent(G), size = ((spec.mesh as O | undefined)?.size ?? {}) as O;
+	const size = ((spec.mesh as O | undefined)?.size ?? {}) as O;
 	const whole = !left.length && !sketch;
 	let auto = '';
 	if (size.hmax === undefined) auto = 'no mesh size yet';
 	else {
-		if (geo.dim === 3 && solidShapes(geo.features).every((f) => f.type === 'box')) {
-			const h = makeResolver(resolveParams((spec.params ?? {}) as never).scope).q(size.hmax), n = E.reduce((a, l) => a * Math.ceil(l / h), 1);
-			if (!(n < MOST)) auto = `the mesh size of the model gives about ${n.toExponential(0)} elements`;
-		}
+		auto = tooMany(meshEstimate(spec, geo, G));
 		if (!auto) try {
 			// selections of refinements and periodic sides can name what is left out
 			return { mesh: meshFromSpec(whole ? data : { ...spec, geometry: geo, physics: [], mesh: { size } }, { order: 1 }), picture: { auto: '', sketch, left, overlap: [] } };

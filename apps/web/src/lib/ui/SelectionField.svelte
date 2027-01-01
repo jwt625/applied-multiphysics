@@ -32,8 +32,8 @@
 	const same = $derived(sameAs(data, pointer, kinds));
 	const say = (w: string) => { const e = near.get(w); return `${w}${/#\d/.test(w) ? '\none piece of a face or body that others cut; its number can change when the number of pieces does' : ''}${e === null ? '' : undrawn(w) ? `\n${undrawn(w)} is not drawn yet` : drawn ? '\nnames no part of the drawn geometry' : '\ncannot be checked: the geometry is not drawn yet'}`; };
 	/** typed words that are no name the model can hold: not stored, the parts they could mean are offered */
-	let open = $state.raw<{ at: string; words: string[] }>({ at: '', words: [] });
-	const half = $derived(open.at === pointer ? open.words.map((w) => { const own = partsCalled(w, parts, kinds, (x) => picking.name(x)); return { w, n: own.length > 1 ? own : (fitting(w, parts, kinds) ?? []) }; }) : []);
+	const words = $derived(picking.typed.get(pointer) ?? []);
+	const half = $derived(words.length ? words.map((w) => { const own = partsCalled(w, parts, kinds, (x) => picking.name(x)); return { w, n: own.length > 1 ? own : (fitting(w, parts, kinds) ?? []) }; }) : []);
 	/** typed or chosen names that were in the list already */
 	let had = $state.raw<{ at: string; of: string[]; list: string }>({ at: '', of: [], list: '' });
 	const twice = $derived(had.at === pointer && had.list === list.join() ? had.of : []);
@@ -43,7 +43,7 @@
 		had = { at: pointer, of: r.had, list: r.ids.join() };
 		if (r.ids.join() !== now.join() || now !== list) onset(r.ids);
 	}
-	const take = (w: string, ids: string[]) => { open = { at: pointer, words: open.words.filter((x) => x !== w) }; add(ids); };
+	const take = (w: string, ids: string[]) => { picking.leave(pointer, words.filter((x) => x !== w)); if (ids.length) add(ids); };
 	/** a wall and a line can have one name: both then say which they are */
 	const shared = $derived(sharedNames(parts, kinds));
 	const kindOf = (id: string) => (shared.has(id.replace(/^\w+:/, '')) ? picking.word(1, id.slice(0, 3) as 'dom') : '');
@@ -52,7 +52,7 @@
 	/** typed names are added; on a copied entry they replace what it brought along */
 	function type(s: string) {
 		const a = splitNames(s, / /.test(s.trim()) ? parts.filter((p) => kinds.includes(p.slice(0, 3))).map((p) => picking.name(p)) : []).map((w) => { const p = /^(dom|bnd|edg|pnt):/.test(w) ? [] : partsCalled(w, parts, kinds, (x) => picking.name(x)); return p.length === 1 ? p[0]! : p.length ? w : ahead(w); });
-		open = { at: pointer, words: a.filter((w) => !ENTITY_ID.test(w)) };
+		picking.leave(pointer, a.filter((w) => !ENTITY_ID.test(w)));
 		const b = a.filter((w) => ENTITY_ID.test(w));
 		if (b.length) add(b);
 	}
@@ -103,7 +103,7 @@
 {#each half as { w, n } (w)}
 	<span class="near"><span class="crit">{w}</span>
 		{#if n.length}{@render names(w, n, (x) => take(w, [x]), () => take(w, [...n]))}
-		{:else}<span class="dim">{drawn ? 'names no part of the drawn geometry' : 'is no full name, such as dom:block or bnd:block.zmax'}</span>{/if}</span>
+		{:else}<span class="dim">{drawn ? 'names no part of the drawn geometry' : 'is no full name, such as dom:block or bnd:block.zmax'}</span>{/if}<button type="button" data-tip="Forget what was typed" onclick={() => take(w, [])}>drop it</button></span>
 {/each}
 {#if twice.length}<span class="near dim">{twice.map((x) => picking.name(x)).join(', ')} {twice.length > 1 ? 'are' : 'is'} in the list already</span>{/if}
 

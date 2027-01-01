@@ -106,7 +106,7 @@ export class Bench {
 	async pick(says: (label: string) => boolean): Promise<string> {
 		const items = this.p.locator('[role=menuitem]');
 		await items.first().waitFor({ timeout: 4000 }).catch(() => {});
-		const all = (await items.allInnerTexts()).map((x) => x.split('\n')[0]!.trim()), i = all.findIndex(says);
+		const all = (await items.allInnerTexts()).map((x) => x.split('\n')[0]!.trim()), raw = await items.evaluateAll((els) => els.map((el) => el.getAttribute('data-raw') ?? '')), i = all.findIndex((x, k) => says(x) || (!!raw[k] && says(raw[k]!)));
 		if (i < 0) { await this.p.keyboard.press('Escape'); return `the menu has: ${all.join(', ')}`; }
 		const no = await items.nth(i).evaluate((el) => (el.getAttribute('aria-disabled') === 'true' || (el as HTMLButtonElement).disabled ? ((el as HTMLElement).innerText.replace(/\s+/g, ' ') + ' ' + (el.getAttribute('data-tip') ?? '')) : ''));
 		if (no) { await this.p.keyboard.press('Escape'); return `grey: ${no}`; }

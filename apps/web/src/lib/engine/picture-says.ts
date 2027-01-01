@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What the picture of a geometry says about the mesh of the model (picture.ts).
+/** a run that was not started because its mesh would be very large */
+export const isLarge = (reasons: readonly string[]): boolean => /^the mesh size of the model gives about /.test(reasons[0] ?? '');
 import type { Picture } from './picture';
 
 /** The mesh of the model cannot be built, so Compute would stop: the picture has a size of its own then. A size that is

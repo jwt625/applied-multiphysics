@@ -40,6 +40,9 @@ export class Picking implements PickSink {
 	note = $state('');
 	/** the list of bodies, faces and edges is open beside the picture */
 	listed = $state(false);
+	/** typed words that no field could store, by the place of the field */
+	typed = $state.raw<ReadonlyMap<string, readonly string[]>>(new Map());
+	leave(pointer: string, words: readonly string[]) { if (!words.length && !this.typed.has(pointer)) return; const m = new Map(this.typed); if (words.length) m.set(pointer, words); else m.delete(pointer); this.typed = m; }
 	/** width that the list takes from the picture, px */
 	aside = $state(0);
 	/** the view that takes the clicks */

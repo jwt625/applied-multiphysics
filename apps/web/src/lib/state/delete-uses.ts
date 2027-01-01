@@ -2,7 +2,7 @@
 // What uses an entry that is to be deleted (edit-ops.ts): the lists it can be taken out of, such as the selection of a
 // material, and the places that cannot do without it, such as the base of a difference. Places are said as in the tree.
 import { idPathOf } from '@amp/spec';
-import { clone, editTarget, esc, getKeys, isObj, keysAt, referencesTo, str, arr, type EditTarget, type O } from './edit-base.ts';
+import { clone, editTarget, esc, getKeys, isObj, keysAt, PATH_SECTIONS, referencesTo, selPieces, str, arr, type EditTarget, type O } from './edit-base.ts';
 import { placeName, placeOf } from './notes.ts';
 
 export interface Uses { /** entries of lists: pointers */ out: string[]; /** the same in saved views: gone without a word */ views: string[]; /** places that need it */ need: string[] }
@@ -13,10 +13,27 @@ const at = (data: unknown, p: string) => keysAt(data, p) ?? [];
 const parentOf = (p: string) => p.slice(0, p.lastIndexOf('/'));
 const lastOf = (p: string) => p.slice(p.lastIndexOf('/') + 1);
 
+/** The bodies and walls that an extrusion or a turned body makes of its sketches: `rod.L0`, `rod.edge.L0`, `space.turn`.
+ *  They end with it, the sketches stay. A wall of a sketch can have the name of a layer: its name has no second part. */
+function madeBy(data: unknown, t: EditTarget): string[] {
+	const s = isObj(t.node.settings) ? t.node.settings : {};
+	const own = new Set(t.node.type === 'revolve' ? [t.id] : t.node.type === 'extrude' ? arr(s.layers).map((l, i) => (isObj(l) && str(l.id)) || `L${i}`) : []), out: string[] = [];
+	const walk = (v: unknown, p: string): void => {
+		if (p === t.pointer) return;
+		if (typeof v === 'string') {
+			const n = selPieces(v);
+			if (n && n.pieces.some((_, k) => { const sub = (k === n.pieces.length - 1 ? n.rest : n.subs[k]!).replace(/#\d+/g, '').split('.').filter(Boolean); return (n.kind === 'dom' || sub.length > 1) && sub.some((x) => own.has(x)); })) out.push(p);
+		} else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${p}/${i}`));
+		else if (isObj(v)) for (const [k, x] of Object.entries(v)) if (k !== 'id' && !(p === '' && PATH_SECTIONS.has(k))) walk(x, `${p}/${esc(k)}`);
+	};
+	if (own.size) walk(data, '');
+	return out;
+}
+
 export function usesOf(data: unknown, t: EditTarget): Uses {
-	// its own name and those of its conditions or items; a layer is only named inside the shape
+	// its own name and those of its conditions or items, and the bodies it makes
 	const ids = [t.id, ...[...arr(t.node.bcs), ...arr(t.node.items)].map((x) => (isObj(x) ? str(x.id) : ''))].filter(Boolean);
-	const found = [...new Set(ids.flatMap((id) => referencesTo(data, id, t.pointer)))], u: Uses = { out: [], views: [], need: [] };
+	const found = [...new Set(ids.flatMap((id) => referencesTo(data, id, t.pointer)).concat(madeBy(data, t)))], u: Uses = { out: [], views: [], need: [] };
 	for (const p of found) {
 		const list = parentOf(p), name = lastOf(list), v = getKeys(data, at(data, list));
 		if (/^\/views\/|^\/results\/plots\/\d+\/view\//.test(p) && Array.isArray(v)) u.views.push(p);
