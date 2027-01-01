@@ -249,6 +249,8 @@ export class ResultsClient {
 	private call: WorkerCall;
 	/** runs the worker holds (key -> solution object), most recently used last */
 	private held = new Map<string, Solution>();
+	/** params that the worker has with a run: others that only evaluations name may come without another solve */
+	private heldParams = new Map<string, ParamMap>();
 	static readonly MAX_RUNS = 4;
 
 	constructor(post: PostLike | WorkerCall) {
@@ -262,18 +264,21 @@ export class ResultsClient {
 	release(key: string): void {
 		const sol = this.held.get(key);
 		if (sol) this.gone.add(sol);
+		this.heldParams.delete(key);
 		if (this.held.delete(key)) this.call({ type: 'results:drop', key }).catch(() => {});
 	}
 
 	/** Make the worker hold a run (copies the mesh and the solution without its field values once per run key; LRU of MAX_RUNS). */
 	async hold(run: ResultsRun): Promise<RunRef> {
-		if (this.held.get(run.key) !== run.solution) {
+		if (this.held.get(run.key) !== run.solution || !sameParams(this.heldParams.get(run.key), run.params)) {
+			this.heldParams.set(run.key, run.params);
 			await this.call({ type: 'results:run', key: run.key, solution: headOf(run.solution), mesh: run.mesh, params: new Map(run.params) });
 			this.held.delete(run.key);
 			this.held.set(run.key, run.solution);
 			while (this.held.size > ResultsClient.MAX_RUNS) {
 				const k = this.held.keys().next().value!;
 				this.held.delete(k);
+				this.heldParams.delete(k);
 				this.call({ type: 'results:drop', key: k }).catch(() => {}); // a worker that ended holds nothing
 			}
 		} else { this.held.delete(run.key); this.held.set(run.key, run.solution); }
@@ -328,6 +333,8 @@ export class ResultsClient {
 		return this.withRuns(runs, async (refs) => (await this.ask<'results:table'>(runs, { type: 'results:adhoc', spec: sp, q, runs: refs })).table);
 	}
 }
+
+const sameParams = (a: ParamMap | undefined, b: ParamMap): boolean => a === b || (!!a && a.size === b.size && [...b].every(([k, v]) => a.get(k)?.si === v.si));
 
 const clients = new WeakMap<object, ResultsClient>();
 /** One ResultsClient per post worker client. */
@@ -385,6 +392,8 @@ export function paramsOf(sol: Solution, current: ParamMap): ParamMap {
 	if (!p) { p = new Map(current); solvedParams.set(sol, p); }
 	return p;
 }
+/** Params that only evaluations name were changed: the solution stays right, and is read with the new ones. */
+export function setParams(sol: Solution, now: ParamMap): void { if (!sameParams(solvedParams.get(sol), now)) solvedParams.set(sol, new Map(now)); }
 /** The displayed dataset of a session as a run (null without a solution on its mesh). The params are the ones first
  *  seen with this solution object (a later param edit without a re-solve does not mix new params with the old
  *  field; the solution is badged stale meanwhile). */

@@ -2,9 +2,9 @@
 // Results of the studies of the open model that are not shown now, side by side with the shown ones (the session puts
 // them here when another study is computed or shown). Fields and meshes have a limit in memory that follows the device:
 // those of the study not used for longest go first; its single numbers and the tables that were read stay.
-import { resultsOf } from '@amp/spec';
 import type { Mesh, Solution } from '@amp/spec/types';
-import type { ResultTable } from '../results/api.ts';
+import type { ParamMap, ResultTable } from '../results/api.ts';
+import { tableSource } from './read-from.ts';
 
 const GB = 2 ** 30;
 type Device = { deviceMemory?: number; maxTouchPoints?: number } | undefined;
@@ -54,19 +54,23 @@ export function withoutFields(solution: Solution, mesh: Mesh): { solution: Solut
 	const { fields: _, run, ...rest } = solution;
 	const s = { ...(slim(rest) as Omit<Solution, 'fields' | 'run'>), fields: [], run } as Solution;
 	gone.add(s);
-	const none = new Float64Array(0), ids = new Int32Array(0);
-	return { solution: s, mesh: { ...mesh, nodes: none, cells: { ...mesh.cells, conn: ids, domain: ids }, facets: { ...mesh.facets, conn: ids, boundary: ids } } as Mesh };
+	return { solution: s, mesh: emptyMesh(mesh) };
 }
 
-/** What the table `id` (of the tables, or an evaluation group) was read from: with other evaluations or datasets in the
- *  model it is not that table any more. */
-export function tableKey(data: unknown, id: string): string {
-	const r = resultsOf(data), t = r.tables.find((x) => x.id === id);
-	return JSON.stringify([t ?? null, r.evaluations.find((g) => g.id === (t?.from ?? id)) ?? null, r.datasets]);
+/** The tables read before the fields went, by the name they were asked for, with what they were read from. */
+export type TablesRead = ReadonlyMap<string, { from: string; table: ResultTable }>;
+/** Those of them that the model still asks for as they were read. */
+export interface KeptTables { get(id: string): ResultTable | null }
+export const keptTables = (had: TablesRead, spec: unknown, params: ParamMap | undefined): KeptTables => ({ get: (id) => { const t = had.get(id); return t && t.from === tableSource(spec, id, params) ? t.table : null; } });
+
+/** What the single numbers of a run are read from when its fields are not needed: its numbers, its steps and an empty mesh. */
+export function numbersOnly(s: Solution, mesh: Mesh): { solution: Solution; mesh: Mesh } {
+	return { solution: { meshHash: s.meshHash, fields: [], scalars: s.scalars, ...(s.steps ? { steps: s.steps } : {}), run: s.run, stats: s.stats } as unknown as Solution, mesh: emptyMesh(mesh) };
 }
-/** The tables read before the fields went, by the name they were asked for. */
-export type KeptTables = ReadonlyMap<string, { key: string; table: ResultTable }>;
-export const keptTable = (tables: KeptTables | undefined, data: unknown, id: string): ResultTable | null => { const t = tables?.get(id); return t && t.key === tableKey(data, id) ? t.table : null; };
+function emptyMesh(mesh: Mesh): Mesh {
+	const none = new Float64Array(0), ids = new Int32Array(0);
+	return { ...mesh, nodes: none, cells: { ...mesh.cells, conn: ids, domain: ids }, facets: { ...mesh.facets, conn: ids, boundary: ids } } as Mesh;
+}
 
 /** Studies whose own definition an edit of the studies changed, and those that name such a study (a sweep over it). */
 export function touchedStudies(before: ReadonlyMap<string, string>, after: ReadonlyMap<string, string>): Set<string> {

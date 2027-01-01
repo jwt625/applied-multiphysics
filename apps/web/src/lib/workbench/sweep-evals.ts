@@ -5,7 +5,9 @@
 // one value per item column (a point item over several points has one column per point), from the last row in the
 // item's own step selection (the headline rule, post/headline.ts). Pure helpers here; Session.computeSweep queues.
 import { resultsOf } from '@amp/spec';
-import { NOT_SELECTED, type ResultTable } from '../results/api.ts';
+import { NOT_SELECTED, type ParamMap, type ResultTable } from '../results/api.ts';
+import { itemSources, readingOf, type ItemSource, type Reading } from '../state/read-from.ts';
+import { tableStudies } from '../state/study-results.ts';
 
 /** One evaluated item column of one sweep point. */
 export interface SweepEval {
@@ -55,16 +57,42 @@ export function evalsOfTable(t: ResultTable, group: { id: string; label: string 
 	return out;
 }
 
-/** Enabled groups of `after` whose own text or datasets differ from `before`, and the others that stay as they are. */
-export function changedGroups(before: unknown, after: unknown): { changed: string[]; same: string[]; /** a value that was read before still holds: its item and datasets are as they were */ holds: (e: SweepEval) => boolean } {
-	const text = (spec: unknown, id: string, item?: string): string => {
-		const r = resultsOf(spec), seen = new Set<string>(), g = r.evaluations.find((x) => x?.id === id), out: unknown[] = [g && item !== undefined ? { ...g, items: (g.items ?? []).filter((i) => i?.id === item) } : g];
-		for (const x of out) for (const m of (JSON.stringify(x) ?? '').matchAll(/"data":"([^"]+)"/g)) if (!seen.has(m[1]!)) { seen.add(m[1]!); const d = r.datasets.find((y) => y?.id === m[1]); if (d) out.push(d); }
-		return JSON.stringify(out) ?? '';
-	};
-	const changed: string[] = [], same: string[] = [];
-	for (const g of evalGroups(after)) (text(before, g.id) === text(after, g.id) ? same : changed).push(g.id);
-	return { changed, same, holds: (e) => { const i = e.name.replace(/\[\d+\]$/, ''), now = resultsOf(after).evaluations.find((g) => g?.id === e.group)?.items ?? []; return same.includes(e.group) || (now.some((x) => x?.id === i) && text(before, e.group, i) === text(after, e.group, i)); } };
+/** What is kept of a solved point: every reading, also those of evaluations that were changed since (for Undo); null: none yet. */
+export interface ReadPoint { status: string; held?: boolean; params?: ParamMap | null; read: ReadonlyArray<Reading<SweepEval>> | null }
+/** Items that read one of `studies`, or name none. */
+function itemsFor(spec: unknown, studies: readonly string[]): ItemSource[] {
+	const reads = new Map<string, boolean>();
+	return itemSources(spec).filter((x) => {
+		if (!reads.has(x.group)) { const st = tableStudies(spec, x.group); reads.set(x.group, !st.length || st.some((y) => studies.includes(y))); }
+		return reads.get(x.group)!;
+	});
+}
+/** Items that a point was not read with as the model has them now. */
+export const unread = (p: ReadPoint, spec: unknown, studies: readonly string[]): ItemSource[] => itemsFor(spec, studies).filter((x) => !readingOf(x, p.read ?? [], p.params));
+/** An item of a name as the columns have it (`id[k]` for one point of several). */
+export const itemOf = (name: string): string => name.replace(/\[\d+\]$/, '');
+
+/** What the points of a sweep show: of every item the values that were read with the present expression, unit, selection,
+ *  dataset and params. Where there are none the item has no value and says why. All readers of a sweep get their values here. */
+export function presentEvals(points: readonly ReadPoint[], spec: unknown, studies: readonly string[]): Array<{ evals: Record<string, SweepEval> | null; evalFailed: Record<string, string> | null }> {
+	const items = itemsFor(spec, studies), found = points.map((p) => (p.read ? items.map((x) => readingOf(x, p.read!, p.params)) : null));
+	// columns of an item that a point has no values of: those of another point, or those it had before
+	const columns = items.map((x, k) => {
+		const r = found.find((f) => f?.[k] && Object.keys(f[k]!.out).length)?.[k] ?? points.map((p) => p.read?.findLast((y) => y.group === x.group && y.item === x.item && Object.keys(y.out).length)).find((y) => y);
+		return r ? Object.entries(r.out).map(([key, e]) => ({ key, name: e.name })) : [{ key: evalKey(x.group, x.item), name: x.item }];
+	});
+	const named = (x: ItemSource, name: string) => { const k = /\[\d+\]$/.exec(name); return { name, group: x.group, groupLabel: x.groupLabel, ...(x.label ? { label: k ? `${x.label} ${k[0]}` : x.label } : {}) }; };
+	return points.map((p, i) => {
+		if (!found[i]) return { evals: null, evalFailed: null };
+		const evals: Record<string, SweepEval> = {}, failed: Record<string, string> = {};
+		items.forEach((x, k) => {
+			const r = found[i]![k];
+			if (r?.why !== undefined) failed[x.group] = r.why;
+			else if (r) for (const [key, e] of Object.entries(r.out)) { const { label: _, ...rest } = e; evals[key] = { ...rest, ...named(x, e.name), tip: e.label && e.label !== x.label && e.tip.startsWith(`${e.label}: `) ? e.tip.slice(e.label.length + 2) : e.tip }; }
+			else for (const c of columns[k]!) evals[c.key] = { ...named(x, c.name), unit: '', value: null, why: p.held || x.single ? EVAL_STATE_TEXT.queued : NOT_HELD, tip: '' };
+		});
+		return { evals, evalFailed: Object.keys(failed).length ? failed : null };
+	});
 }
 
 /** The model with the global items of its evaluation groups only: what a point has whose fields are not in memory. */
@@ -73,8 +101,13 @@ export function singleValues(spec: unknown): unknown {
 	return { ...s, results: { ...s.results, evaluations: (s.results?.evaluations ?? []).map((g) => ({ ...g, items: (g.items ?? []).filter((i) => (i as { type?: unknown } | null)?.type === 'global') })) } };
 }
 
-/** Reason at a point whose fields are not in memory: only the single values of the solver are kept for it. */
-export const NOT_HELD = 'the fields of this point are not in memory (evaluated when the point is shown)';
+/** Reason at a point whose fields are not in memory: only the single values of the solver can be read for it. */
+export const NOT_HELD = 'the fields are no longer in memory: compute the study again, or show the point';
+/** Said once for a table or curve with such points. */
+const notHeld = (sw: EvalSweepLike, group: string): string[] => {
+	const n = sw.points.filter((p) => p.status === 'solved' && Object.values(p.evals ?? {}).some((e) => e.group === group && e.why === NOT_HELD)).length;
+	return n ? [`${n} of ${sw.points.length} points: ${NOT_HELD}`] : [];
+};
 
 /** The table of a group on the shown point as a table over the sweep: a row per solved point, from the values kept of each. */
 export function tableOverSweep(t: ResultTable, sw: { points: ReadonlyArray<EvalSweepLike['points'][number] & { label: string }> }, active: number): ResultTable {
@@ -85,27 +118,44 @@ export function tableOverSweep(t: ResultTable, sw: { points: ReadonlyArray<EvalS
 		const at = t.columns.map((c) => (c.kind === 'item' ? p.evals?.[evalKey(t.group, c.key)] : undefined));
 		return [{
 			...own, run: `point ${i}`, meta: t.columns.map(() => null),
-			cells: t.columns.map((c, k) => (c.kind === 'item' ? (at[k]?.value ?? null) : c.kind === 'dataset' ? p.label : own.cells[k]!)),
+			cells: t.columns.map((c, k) => (c.kind === 'item' ? (at[k]?.value ?? null) : c.kind === 'dataset' ? p.label : c.kind === 'step' ? (p.numbers?.solution.steps?.values[own.step] ?? null) : own.cells[k]!)),
 			errors: t.columns.map((c, k) => (c.kind !== 'item' || (at[k] && at[k]!.value !== null) ? null : (at[k]?.why ?? p.evalFailed?.[t.group] ?? (p.evals ? NOT_HELD : EVAL_STATE_TEXT[p.evalState ?? 'none']))))
 		}];
 	});
-	return { ...t, rows: rows.map((r, i) => ({ ...r, cells: r.cells.map((c, k) => (t.columns[k]!.kind === 'index' ? i + 1 : c)) })) };
+	return { ...t, errors: [...t.errors, ...notHeld(sw, t.group)], rows: rows.map((r, i) => ({ ...r, cells: r.cells.map((c, k) => (t.columns[k]!.kind === 'index' ? i + 1 : c)) })) };
 }
 
 /** The table of a group over the sweep from the values kept of its points alone, when the fields of none are in memory;
  *  null: no point has a value of it. */
 export function tableFromSweep(id: string, group: string, sw: { points: ReadonlyArray<EvalSweepLike['points'][number] & { label: string }> }): ResultTable | null {
 	const of = new Map<string, SweepEval>();
-	for (const p of sw.points) for (const [k, e] of Object.entries(p.evals ?? {})) if (e.group === group && !of.has(k)) of.set(k, e);
+	for (const p of sw.points) for (const [k, e] of Object.entries(p.evals ?? {})) if (e.group === group && (!of.has(k) || (!of.get(k)!.unit && e.unit))) of.set(k, e);
 	if (!of.size) return null;
 	const items = [...of], rows = sw.points.flatMap((p, i) => (p.status !== 'solved' ? [] : [{ p, i }]));
 	return {
-		id, group, label: items[0]![1].groupLabel, orient: 'rows', errors: [], hash: '', runs: [], ms: 0, cached: true,
+		id, group, label: items[0]![1].groupLabel, orient: 'rows', errors: notHeld(sw, group), hash: '', runs: [], ms: 0, cached: true,
 		columns: [{ key: '#', name: '#', unit: '', kind: 'index', tip: 'row' }, { key: 'dataset', name: 'dataset', unit: '', kind: 'dataset', tip: 'point of the sweep' }, ...items.map(([key, e]) => ({ key, name: e.name, ...(e.label ? { label: e.label } : {}), unit: e.unit, kind: 'item' as const, item: e.name, tip: e.tip }))],
 		rows: rows.map(({ p, i }, n) => ({
 			run: `point ${i}`, step: 0, meta: [null, null, ...items.map(() => null)], cells: [n + 1, p.label, ...items.map(([k]) => p.evals?.[k]?.value ?? null)],
 			errors: [null, null, ...items.map(([k]) => (p.evals?.[k] && p.evals[k]!.value !== null ? null : (p.evals?.[k]?.why ?? p.evalFailed?.[group] ?? (p.evals ? NOT_HELD : EVAL_STATE_TEXT[p.evalState ?? 'none']))))]
 		}))
+	};
+}
+
+/** One table from those of several studies, each read by itself (`dataset`: whose it is): all rows, named by their study. */
+export function mergeTables(list: ReadonlyArray<ResultTable & { dataset?: string }>): ResultTable {
+	const first = list[0]!;
+	if (list.length < 2) return first;
+	const columns = new Map<string, ResultTable['columns'][number]>([['#', { key: '#', name: '#', unit: '', kind: 'index', tip: 'row' }], ['dataset', { key: 'dataset', name: 'dataset', unit: '', kind: 'dataset', tip: 'study the row is evaluated on' }]]);
+	for (const t of list) for (const c of t.columns) if (!columns.has(c.key) || (!columns.get(c.key)!.unit && c.unit)) columns.set(c.key, c);
+	// '#', dataset and step stand before the items
+	const cols = [...columns.values()].sort((a, b) => Number(a.kind === 'item') - Number(b.kind === 'item')), rows = list.flatMap((t) => t.rows.map((r) => ({ t, r })));
+	return {
+		...first, columns: cols, errors: [...new Set(list.flatMap((t) => t.errors))], runs: list.flatMap((t) => t.runs), ms: list.reduce((n, t) => n + t.ms, 0),
+		rows: rows.map(({ t, r }, n) => {
+			const at = cols.map((c) => t.columns.findIndex((x) => x.key === c.key));
+			return { ...r, meta: at.map((k) => r.meta[k] ?? null), errors: at.map((k) => r.errors[k] ?? null), cells: cols.map((c, k) => (c.kind === 'index' ? n + 1 : (r.cells[at[k]!] ?? (c.kind === 'dataset' ? (t.dataset ?? '') : null)))) };
+		})
 	};
 }
 
@@ -117,7 +167,7 @@ export function tableFailure(t: ResultTable): string | null {
 /** What the sweep plot reads from a session sweep (structural). `evalFailed`: group id -> why the group gave no value
  *  on that point (thrown, or a table without rows); `evalState`: see EvalState. */
 export interface EvalSweepLike {
-	points: ReadonlyArray<{ status: string; scalars: Record<string, { value: number; unit: string }> | null; evals?: Record<string, SweepEval> | null; evalFailed?: Record<string, string> | null; evalState?: EvalState }>;
+	points: ReadonlyArray<{ status: string; scalars: Record<string, { value: number; unit: string }> | null; evals?: Record<string, SweepEval> | null; evalFailed?: Record<string, string> | null; evalState?: EvalState; /** its own step values (a frequency is not that of another point) */ numbers?: { solution: { steps?: { values: ArrayLike<number> } } } | null }>;
 }
 
 /** One quantity the sweep plot can show: a module scalar or an evaluated item column. */

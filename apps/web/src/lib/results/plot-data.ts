@@ -10,9 +10,9 @@
 import { resultsOf, units, type PlotGroup, type PlotItem } from '@amp/spec';
 import { lengthUnit, unitLabel } from '../gfx/units.ts';
 import { datasetStudy, itemStudy, notSolvedText, sweepOfTable, unsolvedStudy } from '../state/study-results.ts';
-import { isLetGo, keptTable, LET_GO, type KeptTables } from '../state/kept-runs.ts';
+import { isLetGo, LET_GO, type KeptTables } from '../state/kept-runs.ts';
 import { sweepMap, sweepSeries, type SweepLike, type SweepMap } from '../state/sweep.ts';
-import { quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
+import { evalGaps, NOT_HELD, quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
 import type { Mesh } from '@amp/spec/types';
 import { fmtEng, hertzOf } from '../gfx/ticks.ts';
 import { angleTable, type AngleTable } from '../gfx/pattern3d.ts';
@@ -297,13 +297,15 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					for (const x of c.series) out.series.push({ name: x.name === q.key ? q.label ?? q.name : `${q.label ?? q.name}, ${x.name}`, x: Float64Array.from(x.x), y: Float64Array.from(x.y), markers: true, line: true, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` });
 					yUnits.add(unitText(q.unit)); xLabels.add(c.xLabel);
 				}
+				const gone = qs.filter((q) => evalGaps(sweep!, q.key, group).includes(NOT_HELD));
+				if (gone.length) fail(`${gone.map((q) => q.label ?? q.name).join(', ')}: ${NOT_HELD}`);
 			} else if (sweepOfTable(spec, it)) {
 				// a single run is one point of the sweep
 				fail(notSolvedText(sweepOfTable(spec, it)!));
 			} else if (it.type === 'global' || it.type === 'tablegraph') {
 				const whole = it.type === 'global'
 					? await rc.evaluate(spec, { data: str(it.data ?? g.data), kind: 'global', expr: str(it.expr), ...(it.unit ? { unit: it.unit } : {}) }, [run])
-					: (keptTable(src.tables, spec, str(it.table)) ?? await rc.table(spec, str(it.table), [run]));
+					: (src.tables?.get(str(it.table)) ?? await rc.table(spec, str(it.table), [run]));
 				if (whole.errors.length) { fail(whole.errors.join('; ')); continue; }
 				if (it.as === 'map' || it.as === 'pattern') { fail(`a ${it.as} needs the solved sweep: compute the parametric study of its table`); continue; }
 				// the steps the plot names; a table keeps its own selection when the plot names none

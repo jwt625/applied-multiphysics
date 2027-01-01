@@ -11,7 +11,7 @@ const { resultsClient, runOf } = await import('../src/lib/results/api.ts');
 const { agentResultsHost } = await import('../src/lib/results/eval-host.ts');
 const { plot1dData, plotGroup } = await import('../src/lib/results/plot-data.ts');
 const { tableFromSweep, tableOverSweep } = await import('../src/lib/workbench/sweep-evals.ts');
-const { arrayBytes, keptLimit, keptTable, LET_GO, toLetGo, touchedStudies, withoutFields } = await import('../src/lib/state/kept-runs.ts');
+const { arrayBytes, keptLimit, LET_GO, toLetGo, touchedStudies, withoutFields } = await import('../src/lib/state/kept-runs.ts');
 
 const text = (name: string) => readFileSync(new URL(`../../../sims/${name}.yaml`, import.meta.url), 'utf8');
 const SWEEP = text('bragg-mirror-ports').replace(/values: \["1.2 um".*?\]/, 'values: ["1.2 um", "2 um"]'), PAIR = text('microactuator-legs-in-gas');
@@ -20,7 +20,7 @@ async function solved(s: Session, study: string): Promise<void> { s.study = stud
 async function table(s: Session, study: string, id: string): Promise<unknown> {
 	const v = s.resultsFor(study);
 	if (!v || v.why) return v?.why ?? null;
-	const run = await runOf(v), had = keptTable(v.tables, s.model.data, id);
+	const run = await runOf(v), had = v.tables?.get(id);
 	const t = had ?? (run ? await resultsClient(s.post).table(s.model.data, id, [run]) : tableFromSweep(id, id.replace('tbl', 'ev'), v.sweep!));
 	return t!.rows.map((r) => r.cells);
 }

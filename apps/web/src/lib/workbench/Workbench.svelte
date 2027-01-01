@@ -500,7 +500,8 @@
 	/** the study whose results the plot in view reads: kept ones come back with it, so that the picture, the modes, the
 	 *  headline numbers and the point of the sweep are those of one study */
 	const inView = $derived.by(() => { const id = show1d && !split ? g1 : g2id; return id ? `${id} ${s ? (studyOfPlot(s.model.data, id) ?? '') : ''}` : ''; });
-	$effect(() => { if (inView && s && s.status !== 'solving') untrack(() => bringBack(inView.split(' ')[0]!)); });
+	// not after a run that failed: what it says stays in view until something else is opened
+	$effect(() => { if (inView && s && s.status !== 'solving' && s.status !== 'error' && s.status !== 'unavailable') untrack(() => bringBack(inView.split(' ')[0]!)); });
 	/** nothing to bring back for a line plot that draws the shown study among others */
 	function bringBack(id: string) { if (s && !plotReadsOf(s.model.data, id).some((x) => s!.answers?.includes(x))) s.showStudy(studyOfPlot(s.model.data, id)); }
 	function place(id: string, type: string) {
@@ -531,8 +532,8 @@
 		await firstKeep.prepare();
 		await modelOp({ op: 'add', parent: '/results', type: 'plot-and-table' }, 'keep as plot and table');
 	}
-	// evaluations that were added after a sweep get their values at its points too
-	$effect(() => { void s?.model.data; if (s?.sweep && s.status === 'solved') untrack(() => s!.followSweep()); });
+	// evaluations that were added or changed after a sweep get their values at its points too, shown or kept
+	$effect(() => { void s?.model.data; if (s && s.status !== 'solving') untrack(() => void s!.followSweep()); });
 	async function takeOutlines(list: Imported[]): Promise<boolean> {
 		if (!s) return false;
 		const r = await applyTreeOp(editHost(), { op: 'shapes', shapes: [] }, { reg: s.model.reg, make: (_, d) => ({ op: 'shapes', shapes: importShapes(d, list) }) });

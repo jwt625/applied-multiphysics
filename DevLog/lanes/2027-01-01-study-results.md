@@ -29,7 +29,7 @@ Base: release 0.3.6 (branch `keep-studies`), carried over by hand onto the repai
 
 ## Rules
 - Limit for fields and meshes of the studies that are not shown: a sixteenth of the memory that the browser names, at most 512 MB; where it names none 256 MB, on a touch device 128 MB. These shares are choices. The evidence on devices is in the research note on browser memory (quarter of the named memory for the solver, pages on phones ended at about 1.5 GB). The shown study comes on top; a shown sweep has its own limits as before.
-- Dropped first: the fields of the study not used for longest. They are dropped before the next solve starts. Since they are plain arrays, the browser frees them seconds later and not at once (same note), so for that time both can be in memory.
+- Dropped first: the fields of the study not used for longest. The choice is made before the next solve starts. After a single solve the shown solution is still referred to until the new one arrives, and plain arrays are freed seconds later and not at once (same note), so for that time both can be in memory.
 - What stays: single numbers, tables read before, and of a sweep the values of every point. The plot then says "its fields were dropped to save memory, its numbers and tables stay" with the button of that study. A point of a sweep is solved again when it is shown, as before.
 - A point of a sweep stands for the study it repeats, always with the label of the point, when that study has no results of its own on the present mesh, or when the visitor picked the point (list above the picture, row in the settings, animation, agent). "Model as written" goes back to the study's own results. One rule for all readers: `Session.answers` for the shown solution, `Session.resultsFor(study)` for a named study.
 - `showStudy(study)` brings a kept run into view; the workbench calls it when a plot of that study comes into view and no run goes on. A failed or stopped run leaves the others.
@@ -50,7 +50,7 @@ Base: release 0.3.6 (branch `keep-studies`), carried over by hand onto the repai
 | Headline numbers (`ui/Headlines.svelte`) | `answers`; the label of the point is in the tooltip |
 | Headline number of Play (`play/HeroHead.svelte`) | the solved study (Play has no sweeps) |
 | Accuracy levels (`post/accuracy.ts`), mesh convergence (`session.svelte.ts` `meshValues`) | study of the shown run, with the repeated study at a point |
-| Values kept per sweep point (`evalPoint`, `followSweep`) | the sweep and the study it repeats, at that point |
+| Values kept per sweep point (`readPoint`, `followSweep`) | the sweep and the study it repeats, at that point; handed out by `Session.present` only |
 | Sweep curve tab (`SweepPlot.svelte`) | the shown sweep, else the one shown last; named there |
 | Modes, mesh, memory, convergence tabs | the shown run, no dataset |
 | Agent (`results/eval-host.ts`) | study of the dataset, `resultsFor`; the answer names study and point |
@@ -72,3 +72,30 @@ Base: release 0.3.6 (branch `keep-studies`), carried over by hand onto the repai
 - Ordered pairs of studies, coarse meshes, sweeps cut to 2 points: 103 of the 138 models with several studies, 452 pairs and 128 points of sweeps, 3858 reads, 0 faults. One sweep (`thin-nitride-strip-top-oxide`, `sweep_top`) does not solve on the coarse mesh. The other models, all 3D, were not checked.
 - Memory in the page (`bent-tapered-steel-strip`, Chrome, after garbage collection, arrays outside the heap): 46 MB when opened, 55, 64 and 73 MB after one, two and three studies, 55 MB with the limit set to 1.28 MB. The heap stayed at 53 to 58 MB.
 - Agent tests and the test of the test command: 86 pass, 0 fail.
+
+# Step 2, repair after the audit
+Fault: after a change of an evaluation, a sweep that was kept, or shown without a point, went on showing values of the old one, without a mark. `followSweep` worked on the shown sweep only, and only with a solution in view. Main (0.3.6) has the second half of it.
+
+## Rule
+A kept value is shown only if what it was read from is what the model says now: item (expression, unit, selection, method, steps), group, the datasets under it, and the values of the params that these name. `state/read-from.ts` decides; sweeps pass through `presentEvals` in `Session.present` on their way to every reader, tables of a dropped study through `keptTables`. There is no second way to these values.
+- Each point keeps its readings with what they were read from (the last 12 versions of an item), so Undo makes the old ones right again without the fields.
+- Changed items are read again at every point of every sweep, shown or kept: with its fields, or from the single numbers of the solver where the item needs no field. Else there is no value, and table, curve and agent say that the study has to be computed again.
+- A param that only evaluations name does not put results out of date. Results that are up to date are now read with its present value, also those of single studies; before, they stayed with the old value and had no mark.
+- After a change of the model the old values stay, all marked as out of date, now in the Sweep tab too.
+
+## Also repaired
+- A failed run keeps its message when kept results are shown; they are not brought back by themselves after it.
+- `showStudy` takes the study out of the list before it looks at the limit.
+- A table over several studies shows the kept rows of a dropped one (`mergeTables`).
+- Labels of studies instead of their names in the Sweep tab, the line of the table and the legends.
+
+## Progress of the repair
+- 2027-01-01 05:02 PST Written, with tests in `test/changed-evaluations.test.ts`.
+- 2027-01-01 05:23 PST These tests pass on the repair and fail on d4371a2a. They found two faults of the repair itself (single numbers were not read again without fields; a column took the empty unit of a point without a value).
+- 2027-01-01 06:34 PST In the page: a table over a sweep with a column for the frequency showed that of the chosen point in every row, also in 0.3.6. Repaired (`tableOverSweep`).
+
+## Checks of the repair
+- `test/changed-evaluations.test.ts`: 9 pass on the repair, 9 fail on d4371a2a (06:39). Four states of a sweep (kept with fields, kept without, shown without a point, shown at a point), six changes of evaluations, each at once, after reading again, and after Undo, against a second session that solves the changed model.
+- Type check of the whole app: 0 errors (06:44). Web tests: 719 pass, 0 fail (ended 06:47).
+- Page, `bragg-mirror-ports` with 5 points, 1440 px (06:48, final code) and 390 px (06:34, before the mark in the Sweep tab was moved and the frequency column repaired): all five rows change with the expression, Undo, mark after a change of the model, message for points without fields. No page errors. The open curve brought the sweep back into view, so the state "kept beside `s`" was checked in Node only.
+- Not checked: the table over two studies in the page (only the function that joins them), the message of a failed sweep in the page, agent package tests after the repair, the pair check over the library, production build, smoke, other browsers.

@@ -7,8 +7,12 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 - New: the results of every solved study of the open model stay side by side. Computing one study no longer throws another away: "Compute this study" after a sweep keeps the sweep. A plot opened again shows the field of its own study, and a line plot over two studies draws both. The study is named beside the picture and the table.
 - New: after a sweep, plots, tables and evaluations of the study it repeats are shown for the chosen point again, always with the label of that point. Once that study is computed by itself, they show its own results; choosing a point of the sweep shows the point, and "model as written" goes back.
-- New: fields of studies that are not shown have a limit in memory: a sixteenth of the memory the browser names, at most 512 MB; 256 MB where it names none, 128 MB on touch devices. Beyond it the fields of the study not used for longest are dropped. Its numbers and tables stay, the plot says that its fields were dropped, and its button computes them again.
-- Changed: an edit of one study marks only that study, and sweeps over it, as out of date.
+- New: fields of studies that are not shown have a limit in memory that follows the device. Beyond it the fields of the study not used for longest are dropped. Its numbers and tables stay, the plot says that its fields were dropped, and its button computes them again.
+- New: a table over several studies also shows the rows of a study whose fields were dropped.
+- Changed: an edit of one study marks only that study, and sweeps over it, as out of date. The Sweep tab has that mark too.
+- Fixed: after a change of an evaluation (expression, unit, selection, dataset, or a parameter that only evaluations name), a sweep could go on showing values of the old one. Now every value is read again. Where the fields are gone there is no value, and the table and plot say that the study has to be computed again. Undo brings the old values back.
+- Fixed: in a table over a sweep with a column for the frequency (or another step), every row showed the frequency of the chosen point. Each row now has its own.
+- Fixed: the message of a failed sweep stays when the results of another study are shown.
 
 ## 0.3.6 - 2027-01-01
 

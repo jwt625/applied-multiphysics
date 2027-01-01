@@ -6,12 +6,14 @@ import { resultNodes, resultsOf } from '@amp/spec';
 import { notSolvedText, resultsClient, runOf, type PostLike, type ResultsRun, type RunSource } from './api.ts';
 import { datasetStudy, tableStudies } from '../state/study-results.ts';
 import { tableFromSweep } from '../workbench/sweep-evals.ts';
-import { isLetGo, keptTable, LET_GO, type KeptTables } from '../state/kept-runs.ts';
+import { isLetGo, LET_GO, type KeptTables } from '../state/kept-runs.ts';
 
 export interface HostSession extends RunSource {
 	post: PostLike; staleSolution: boolean;
+	/** evaluations that were changed are read again at the points of the sweeps (session) */
+	followSweep?(): Promise<void>;
 	/** results of a study, shown or kept beside the shown ones (session) */
-	resultsFor?(study: string): (RunSource & { stale: boolean; why: string; point: string; sweep: Parameters<typeof tableFromSweep>[2] | null; tables?: KeptTables }) | null;
+	resultsFor?(study: string): (RunSource & { stale: boolean; why: string; point: string; sweep: (Parameters<typeof tableFromSweep>[2] & { studyId?: string }) | null; tables?: KeptTables }) | null;
 }
 
 export function agentResultsHost(s: HostSession): ResultsHost {
@@ -19,6 +21,7 @@ export function agentResultsHost(s: HostSession): ResultsHost {
 	/** The run that has the results of `want` (the studies that are read); none of them solved: said, with what to do.
 	 *  `study`: whose values they are, in words; `r` null: of a sweep only the values kept of each point are in memory. */
 	const find = async (want: string[]) => {
+		await s.followSweep?.();
 		const v = want.map((x) => s.resultsFor?.(x)).find((x) => x) ?? null;
 		if (v?.why) throw new Error(v.why);
 		if (want.length && !v && s.resultsFor) throw new Error(`${want.map(notSolvedText).join('; ')}: call run_study with study '${want[0]}' first`);
@@ -26,7 +29,7 @@ export function agentResultsHost(s: HostSession): ResultsHost {
 		if (want.length && !v && !want.some((x) => r?.studies.includes(x))) throw new Error(`${want.map(notSolvedText).join('; ')}: call run_study with study '${want[0]}' first`);
 		if (!r && !v?.sweep) throw new Error('no solution on the shown mesh in the workbench: call run_study first');
 		const own = v?.solvedStudy as string | undefined ?? r?.studies[0] ?? null;
-		return { r, v, stale: v ? v.stale : s.staleSolution, study: v?.point ? `${own}, at a point of ${v.point}` : own };
+		return { r, v, stale: v ? v.stale : s.staleSolution, study: v?.point ? `${own}, at a point of ${v.sweep?.studyId ?? ''}: ${v.activeLabel}` : own };
 	};
 	const run = async (want: string[]) => {
 		const f = await find(want);
@@ -45,7 +48,7 @@ export function agentResultsHost(s: HostSession): ResultsHost {
 				if (!t) throw new Error(`study '${v!.solvedStudy}': no value of this table is kept of the sweep: call select_sweep_point first`);
 				return { value: t, stale, study };
 			}
-			const had = keptTable(v?.tables, s.model.data, gid);
+			const had = v?.tables?.get(gid);
 			if (!had) need(r);
 			return { value: had ?? await rc.table(s.model.data, gid, [r]), stale, study };
 		},
