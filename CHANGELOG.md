@@ -3,6 +3,11 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New: sources, assumptions and open points of a model are forms instead of code. One row per entry, a click opens its fields; entries can be added, changed, copied and deleted, each with one Undo. A source leads to the value it belongs to, and web addresses and DOIs are links. "+" and the right-click menu of the three rows in the tree add an entry, also in a model that has none yet.
+- The agent can add and change sources, assumptions and open points in one operation each.
+
 ## 0.3.3 - 2026-12-31
 
 Shapes are drawn with the mouse in 2D models and sketches, repeated with a count and a step, or imported from points, SVG and DXF. Points and layers are typed in tables, and selected shapes have handles to drag.

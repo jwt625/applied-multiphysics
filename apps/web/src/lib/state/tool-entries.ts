@@ -5,12 +5,13 @@
 import type { IconName } from '../icons/map';
 import { addMenu, type MenuEntry, type PlotCtx } from '../results/plot-ops.ts';
 import { ADD_PARENTS, modelAddMenu, type ModelMenuEntry } from './edit-ops.ts';
+import { noteBlockOf } from './note-ops.ts';
 import { RESULT_FOLDERS, type TreeNode } from './tree.ts';
 
 /** tools that work in the picture or on what it shows */
 export const PICTURE_TOOLS = ['draw-line', 'draw-rect', 'draw-circle', 'cut-line', 'cut-point', 'array', 'revolve', 'mirror', 'save-plot'] as const;
 export type PictureTool = (typeof PICTURE_TOOLS)[number];
-export type ToolId = PictureTool | 'import-outline' | 'pin-probes' | 'sweep';
+export type ToolId = PictureTool | 'import-outline' | 'pin-probes' | 'sweep' | 'source' | 'assumption' | 'open-point';
 export interface ToolEntry { tool: ToolId; label: string; tip: string; icon: IconName; head?: string; disabled?: string }
 export type NodeEntry = MenuEntry | ModelMenuEntry | ToolEntry;
 
@@ -28,8 +29,14 @@ export const TOOLS: Readonly<Record<ToolId, { at: string; label: string; tip: st
 	revolve: { at: '/results/datasets', label: 'Revolve', tip: 'the section turned about the axis, and a plot of it', icon: 'dim-axisym', head: PICTURE },
 	mirror: { at: '/results/datasets', label: 'Mirror to the full body', tip: 'the other halves, and the shown plot on them', icon: 'mirror', head: PICTURE },
 	'pin-probes': { at: '/results/evaluations', label: 'Pin the clicked points', tip: 'the probe points of the table, as evaluations', icon: 'evaluate', head: PICTURE },
-	'save-plot': { at: '/results/plots', label: 'Save the quick view', tip: 'what the picture shows now, as a plot group', icon: 'save-plot', head: PICTURE }
+	'save-plot': { at: '/results/plots', label: 'Save the quick view', tip: 'what the picture shows now, as a plot group', icon: 'save-plot', head: PICTURE },
+	// the last row of their forms: written once it is filled in
+	source: { at: '/provenance', label: 'Source', tip: 'where a value of the model comes from', icon: 'link', head: '' },
+	assumption: { at: '/assumptions', label: 'Assumption', tip: 'what the model takes for granted or leaves out', icon: 'rename', head: '' },
+	'open-point': { at: '/missing', label: 'Open point', tip: 'what is not known yet, and what it is needed for', icon: 'attention', head: '' }
 };
+/** a tool whose place is the form of the notes, not the picture */
+export const isNoteTool = (t: ToolId): t is 'source' | 'assumption' | 'open-point' => noteBlockOf(TOOLS[t].at) !== null;
 const IDS = Object.keys(TOOLS) as ToolId[];
 /** heading above the types of a row that has tools */
 const TYPES: Readonly<Record<string, string>> = { '/geometry': 'By numbers', '/results/datasets': 'By numbers', '/results/evaluations': 'By type', '/results/plots': 'By type' };
@@ -48,6 +55,7 @@ function withTools(at: string, types: ReadonlyArray<MenuEntry | ModelMenuEntry>,
 /** Everything that can be made under this row; what cannot now is listed with the reason. */
 export function nodeEntries(n: TreeNode, ctx: PlotCtx, reg: Parameters<typeof modelAddMenu>[1], no: (t: ToolId) => string): NodeEntry[] {
 	if ((ADD_PARENTS as readonly string[]).includes(n.kind)) return withTools(n.pointer, modelAddMenu(ctx.data, reg, n.pointer), no);
+	if (noteBlockOf(n.pointer)) return withTools(n.pointer, [], no);
 	if (n.kind === 'rfolder' && n.section) return withTools(n.pointer, addMenu(ctx, n.section), no);
 	// Results: all of its folders, each under its name
 	if (n.kind === 'results') return RESULT_FOLDERS.flatMap(([sec, label]) => withTools(`/results/${sec}`, addMenu(ctx, sec), no).map((e, i) => { const { head: _h, ...own } = e as ToolEntry; return (i ? own : { ...own, head: label }) as NodeEntry; }));

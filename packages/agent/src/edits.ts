@@ -13,6 +13,7 @@ export type TreeOp =
   | { op: 'move'; pointer: string; by: -1 | 1 }
   | { op: 'rows'; pointer: string; rows: readonly unknown[] }
   | { op: 'toggle'; pointer: string }
+  | { op: 'set'; pointer: string; settings: Record<string, unknown> }
   | { op: 'select'; pointer: string; set?: readonly string[]; add?: readonly string[]; remove?: readonly string[] };
 
 export interface SweepAxisDef { param: string; mode: 'values' | 'range'; values: string[]; start: string; stop: string; n: number; unit: string }

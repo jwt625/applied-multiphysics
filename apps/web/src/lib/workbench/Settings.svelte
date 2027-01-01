@@ -1,7 +1,7 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// Settings of the selected tree node: forms generated from the registry's JSON Schema (schema/form.ts), the
-	// Parameters table, and read-only listings for provenance, assumptions and missing. Every commit is one operation.
+	// Parameters table, and the forms of sources, assumptions and open points (NotesForm.svelte). Every commit is one operation.
 	// Results (DevLog-027): `x-amp-ref` fields are pickers of the ids they may name (compatible first; others disabled
 	// with the reason); folders and groups list their add entries; results nodes have the tree actions as buttons.
 	// Model nodes (DevLog-051): features, materials, physics and conditions have Duplicate / Delete buttons; an edit of
@@ -30,6 +30,9 @@
 	import { pageOfLib } from '../atlas/pages';
 	import type { Library } from '@amp/materials';
 	import ParamTable from './ParamTable.svelte';
+	import NotesForm from './NotesForm.svelte';
+	import { noteBlockOf } from '../state/note-ops';
+	import { ABOUT } from '../state/notes';
 	import MaterialForm from './MaterialForm.svelte';
 	import { fmtMs } from '../gfx/ticks';
 	import { followDataset } from '../results/follow-dataset';
@@ -53,7 +56,7 @@
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, onshow, oncompute, shown = '', picking = null, onpick, tryOptions }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, onshow, oncompute, onlead, shown = '', picking = null, onpick, tryOptions }: {
 		/** one operation on the rows of a list */
 		onrows?: (pointer: string, edit: RowsEdit, what: string) => void;
 		/** the row that is lit in the picture */
@@ -70,6 +73,8 @@
 		onrename?: (n: TreeNode, id: string) => void;
 		/** show a plot group in the graphics pane; `shown` = its pointer when shown */
 		onshow?: (pointer: string) => void; shown?: string;
+		/** to an entry or field elsewhere in the model */
+		onlead?: (to: { pointer: string; key?: string }) => void;
 		/** solve one study */
 		oncompute?: (study: string) => void;
 	} = $props();
@@ -133,7 +138,7 @@
 	}
 
 	const fields = $derived.by((): Field[] => {
-		if (!node || !data || ['params', 'param'].includes(node.kind)) return [];
+		if (!node || !data || ['params', 'param'].includes(node.kind) || notes) return [];
 		const value = getAt(data, node.pointer);
 		if (node.forms) return [];
 		return walker.fields(data, node.pointer, value, new Set([...(node.childKeys ?? []), ...(node.kind === 'material' ? ['ref', 'override'] : [])]));
@@ -170,6 +175,7 @@
 		if (!go || go.node !== node?.pointer) return;
 		untrack(() => {
 			folds.target = null;
+			if (notes) { void toNote(go.key === '+' ? '+' : (go.pointer ?? '')); return; }
 			if (go.key?.startsWith('prop:')) { void toValue(go.key.slice(5)); return; }
 			const at = go.pointer ?? (go.key ? findField(items, go.key) : null);
 			if (!at && go.mark) {
@@ -226,7 +232,20 @@
 	let root = $state<HTMLDivElement>();
 	const params = $derived(paramViews(data?.params as never, (m.originalData as { params?: never } | null)?.params));
 	const paramInfo = $derived(m.parsed?.params);
-	const listing = $derived(node && ['provenance', 'assumptions', 'missing'].includes(node.kind) ? getAt(data, node.pointer) : null);
+	const notes = $derived(node ? noteBlockOf(node.pointer) : null);
+	/** the source, assumption or open point whose fields show */
+	let noteOpen = $state('');
+	/** to an entry, or with '+' to the row that makes a new one */
+	async function toNote(to: string) {
+		const at = /^\/(?:provenance\/values\/[^/]+|assumptions\/\d+|missing\/\d+)/.exec(to)?.[0];
+		if (at) noteOpen = at;
+		await tick();
+		const row = to === '+' ? root?.querySelector<HTMLElement>('.newnote') : at ? root?.querySelector<HTMLElement>(`[data-pointer="${CSS.escape(at)}"]`) : null;
+		if (!row) return;
+		row.scrollIntoView({ block: 'nearest' });
+		row.querySelector<HTMLElement>('select, input, textarea')?.focus({ preventScroll: true });
+		mark(row);
+	}
 	let matLib = $state.raw<Library | null>(null);
 	let matIssues = $state<string[]>([]);
 	$effect(() => { if (node?.kind === 'material' && !matLib) void loadMaterials().then((r) => { matLib = r.lib; matIssues = r.issues; }); });
@@ -276,14 +295,14 @@
 	{#if !node}
 		<div class="dim pad">Select a node in the Model Builder.</div>
 	{:else}
-		<div class="hdr" tabindex="-1"><span class="t">{node.label}</span><span class="dim mono">{node.sub ?? ''}</span><span class="dim mono ptr" data-tip={node.forms ? 'Solver step' : 'JSON Pointer of this node'}>{node.forms ? node.study : node.pointer || '/'}</span></div>
+		<div class="hdr" tabindex="-1"><span class="t">{node.label}</span><span class="dim mono">{node.sub ?? ''}</span><span class="dim mono ptr" data-tip={node.forms ? 'Solver step' : 'JSON Pointer of this node'}>{node.forms ? node.study : node.pointer || '/'}</span>{#if notes}<InfoPop label={ABOUT[notes].title}>{ABOUT[notes].text}</InfoPop>{/if}</div>
 		{#if nodeIssues.length}
 			<div class="iss">{#each nodeIssues.filter((i) => !isUnfinished(i)) as i}<div class={isUnfinished(i, data) ? 'warn' : 'crit'} data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
 		{/if}
 		{#if ['params', 'param'].includes(node.kind)}
 			<ParamTable {s} {params} info={paramInfo} at={node.kind === 'param' ? node.label : ''} {issueAt} onset={set} {onop} />
-		{:else if listing !== null}
-			<pre class="lst mono">{JSON.stringify(listing, null, 1)}</pre>
+		{:else if notes}
+			{#key notes}<NotesForm {data} block={notes} bind:open={noteOpen} {issueAt} {onop} {onlead} />{/key}
 		{:else}
 			{#snippet box(id: string, title: string, start: boolean, sum: string, tip: string, body: Snippet)}
 				<FoldGroup {title} open={folds.isOpen(id, start)} {sum} {tip} ontoggle={(v) => folds.set([id], v)} ondraw={(v) => folds.draw(id, v)}>{@render body()}</FoldGroup>
@@ -428,5 +447,4 @@
 	.acts, .adds { display: flex; flex-wrap: wrap; gap: 3px; }
 	.ah { flex: 0 0 100%; font-size: 11px; }
 	.acts button, .adds button { padding: 0 6px; font-size: 11px; }
-	.lst { margin: 0; font-size: 11px; white-space: pre-wrap; color: var(--ink-2); }
 </style>
