@@ -185,6 +185,8 @@ async function newPage(b: Browser): Promise<{ page: Page; errs: Errors }> {
 	// the memory rule (2 GB) applies to the page process here: report 2 GB device memory so the sweep worker pool
 	// (engine/pool.ts, floor(deviceMemory / 2) workers) runs one worker; the pool itself is checked outside this smoke
 	await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 2, configurable: true }); });
+	// a device that reports 2 GB gets half of it as its limit; the limit checked here is the 2 GB of the rule, as a visitor sets it
+	await ctx.addInitScript(() => { try { localStorage.setItem('amp.memory-limit', '2'); } catch { /* blank page */ } });
 	await ctx.addInitScript(() => {
 		const w = window as unknown as { __ends?: number };
 		addEventListener('scrollend', (e) => { if (e.target instanceof Element && e.target.matches('.view')) w.__ends = (w.__ends ?? 0) + 1; }, true);

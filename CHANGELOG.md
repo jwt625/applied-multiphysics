@@ -3,9 +3,9 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.3.15 - 2027-01-01
 
-Many large models are solved faster and with less memory: single solves of 2D waves, eddy currents and large 3D solids, and antennas in 3D. Frequency sweeps of 3D antennas, launchers and waveguides are 2.1 to 5 times as fast. You can set how much memory the page may use. Reflection and transmission of the combined frequencies of a sweep agree with a full solve to 4.2e-7, their gain, directivity and power to about 4e-5 (largest difference found 4.3e-5). Powers and gain of such sweeps were less accurate before and are corrected.
+Many large models are solved faster and with less memory: single solves of 2D waves, eddy currents and large 3D solids, and antennas in 3D. Frequency sweeps of 3D antennas, launchers and waveguides are 2.1 to 5 times as fast. You can set how much memory the page may use. Powers and gain of sweeps that combine a few solved frequencies were less accurate before and are corrected.
 
 Times and memory before and now were measured one after the other on the same computer.
 
@@ -17,7 +17,7 @@ Times and memory before and now were measured one after the other on the same co
 - Changed: small models take about as long as before. The filter of two coplanar resonators takes longer for one frequency, 2.6 s instead of 2.3 s.
 - Changed: each frequency of a 3D wave sweep starts from the fields solved before it, and mesh and factors are used again. All frequencies together, one or two solved at once, before and now: coax to rectangular waveguide 145 and 29 s, half-wave dipole 47 and 11 s, coax to round flat guide 65 and 16 s, bow-tie antenna 284 and 89 s, flat guide with a round tube 78 and 38 s, slot antenna 189 and 75 s, curled horn antenna 353 and 137 s.
 - Changed: a sweep of a frequency solves several frequencies at once where memory allows. Results kept of other studies count into the memory of the page.
-- Fixed: the tapered slot antenna, the two pattern filters and the filter of two coplanar resonators solve some frequencies in full and combine the others from these fields. The combined ones were checked by their reflection and transmission only, and powers and gain could be off. Now each combined field is checked in the equations of its own frequency, and the frequency is solved in full where it does not meet them. Tapered slot antenna at 4.5 GHz: power through the open faces 0.798 W of 1 W sent in, before 0.821 W; largest directivity 7.62 dBi, before 7.58 dBi, and largest realized gain 6.68 dBi, before 6.66 dBi. At 5 GHz: directivity 6.01 dBi, before 6.03 dBi. The corrected sweep of this antenna solves all 19 frequencies and takes 121 s, before 362 s with 17 solved.
+- Fixed: the tapered slot antenna, the two pattern filters and the filter of two coplanar resonators solve some frequencies in full and combine the others from these fields. The combined ones were checked by their reflection and transmission only, and powers and gain could be off. Now each combined field is checked in the equations of its own frequency, and the frequency is solved in full where it does not meet them. Tapered slot antenna at 4.5 GHz: power through the open faces 0.798 W of 1 W sent in, before 0.821 W; largest directivity 7.62 dBi, before 7.58 dBi, and largest realized gain 6.68 dBi, before 6.66 dBi. At 5 GHz: directivity 6.01 dBi, before 6.03 dBi. The corrected sweep of this antenna solves all 19 frequencies and takes 121 s, before 362 s with 17 solved. With 11 close frequencies of the same antenna, the combined ones agree with full solves to 4.2e-7 in reflection and to 4.3e-5 in gain, directivity and power.
 
 ## 0.3.14 - 2027-01-01
 
