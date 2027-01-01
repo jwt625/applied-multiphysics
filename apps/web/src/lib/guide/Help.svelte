@@ -6,8 +6,8 @@
 	import { resolve } from '$app/paths';
 	import GitHubMark from '../ui/GitHubMark.svelte';
 	import Tool from '../ui/Tool.svelte';
-	import { guide } from './bench.svelte';
-	import { writeGuide } from './store';
+	import { guideAgain } from './again';
+	import { news } from './bench.svelte';
 	let { page, onclose }: { page: string; onclose: () => void } = $props();
 	let dlg = $state<HTMLDialogElement>();
 	onMount(() => { dlg!.showModal(); });
@@ -30,14 +30,7 @@
 		['Edits', [['Ctrl/Cmd+Z', 'undo'], ['Shift+Ctrl/Cmd+Z', 'redo'], ['Ctrl/Cmd+Enter', 'apply the YAML text']]],
 	];
 
-	/** from the first step: the page of examples. The link of the header goes there, it keeps the changes of the open model */
-	function again() {
-		writeGuide({ at: 'welcome' });
-		dlg!.close();
-		if (page !== 'examples') { document.querySelector<HTMLAnchorElement>('header .brand')?.click(); return; }
-		document.querySelector('.land .view')?.scrollTo({ top: 0, behavior: 'instant' });
-		guide.again++;
-	}
+	function again() { dlg!.close(); guideAgain(page === 'examples'); }
 	/** keys stay in the box: a letter is no command for the picture behind it */
 	function key(e: KeyboardEvent) { e.stopPropagation(); if (e.key === '?') { e.preventDefault(); dlg!.close(); } }
 </script>
@@ -48,7 +41,7 @@
 
 <dialog bind:this={dlg} aria-labelledby="help-title" {onclose} onkeydown={key} onclick={(e) => { if (e.target === dlg) dlg!.close(); }}>
 	<div class="in">
-		<div class="hd"><h2 id="help-title">Help</h2><button type="button" onclick={again}>Show the guide again</button><Tool icon="close" name="Close" kind="bare" onclick={() => dlg!.close()} /></div>
+		<div class="hd"><h2 id="help-title">Help</h2><button type="button" onclick={() => { dlg!.close(); news.ask++; }}>What is new</button><button type="button" onclick={again}>Show the guide again</button><Tool icon="close" name="Close" kind="bare" onclick={() => dlg!.close()} /></div>
 		<div class="bd">
 			<ol>
 				<li>Click an example to load its model, or start one of your own with <b>New</b> in the workbench.</li>

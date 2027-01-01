@@ -1,7 +1,7 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// The click ring of the drawn pointer as a frame around a text box of the guide: same line, colour, start, speed and fade
-	// (Guide.svelte holds them and keeps both on one clock). One element whose edges move (inset), not a scaled one: the
+	// (app.css holds them, Guide.svelte keeps both on one clock). One element whose edges move (inset), not a scaled one: the
 	// line keeps its width and its corners stay closed.
 </script>
 

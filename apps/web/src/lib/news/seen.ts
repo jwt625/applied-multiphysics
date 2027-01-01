@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Who gets "What is new" by itself. Pure (test/news.test.ts); NewsHost.svelte asks it. The entries are part of the page that
+// runs, so a page kept from before an update knows only its own entries, and a stored version never goes down.
+import { NEWS_KEY, type GuideState } from '../guide/steps.ts';
+import type { Entry } from './entries.ts';
+
+export { NEWS_KEY };
+/** visitors from before this box existed have seen everything up to here */
+export const BEFORE = '0.3.14';
+/** x is a later version than y */
+export function later(x: string, y: string): boolean {
+	const a = x.split('.').map(Number), b = y.split('.').map(Number), i = a.findIndex((v, k) => v !== b[k]);
+	return i >= 0 && a[i]! > b[i]!;
+}
+export const parseSeen = (text: string | null | undefined): string | null => (/^\d+\.\d+\.\d+$/.test(text ?? '') ? text! : null);
+
+/** The entries this visitor has missed, newest first. `seen`: the stored version; `guide`: the stored guide; `known`: settings
+ *  or models are stored here; `robot`: driven by a script, which gets the box only with a version it has stored itself. */
+export function missed(entries: readonly Entry[], seen: string | null, guide: GuideState | null, known: boolean, robot: boolean): readonly Entry[] {
+	if (seen === null) {
+		// a first visitor gets the guide before, and this after its last step
+		if (robot || (guide ? guide.at !== 'done' : !known)) return [];
+		seen = BEFORE;
+	}
+	return entries.filter((e) => later(e.version, seen!));
+}
+/** Play runs its picture from the start: the box waits for the next other page */
+export const calmPage = (route: string | null | undefined): boolean => !!route && !route.startsWith('/play');

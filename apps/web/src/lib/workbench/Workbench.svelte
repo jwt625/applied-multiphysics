@@ -729,7 +729,7 @@
 		return i >= 0 ? `/results/plots/${i}` : '';
 	});
 	// the guide of a first visit waits for a solution and says how this picture is turned (lib/guide)
-	$effect(() => { bench.view = show1d && !split ? 'line' : s?.mesh?.dim === 3 ? '3d' : '2d'; bench.solved = s?.solvedSeq ?? 0; });
+	$effect(() => { bench.view = show1d && !split ? 'line' : s?.mesh?.dim === 3 ? '3d' : '2d'; bench.solved = s?.solvedSeq ?? 0; bench.busy = s?.status === 'solving'; });
 	const hiShown = $derived(litIds.length ? litIds : highlight.length ? highlight : treeHi);
 
 	/** session view for the headline numbers: the params of the displayed dataset (sweep point) */

@@ -7,14 +7,15 @@
 	import { cardAnchor } from '../library/groups';
 	import { hover } from '../ui/hover.svelte';
 	import { onTap } from '../ui/popover';
-	import { bench } from './bench.svelte';
+	import { bench, news } from './bench.svelte';
+	import { markSeen } from '../news/store';
 	import { busyRects, findRoom, inSight, type Side, type Spot } from './room';
 	import { GUIDE_KEY, ORDER, PICKED, next, parseState, shownOn, type GuideEvent, type GuidePage, type GuideState, type StepId } from './steps';
 	import { readGuide, writeGuide } from './store';
 	import Pulse from './Pulse.svelte';
 	import Welcome from './Welcome.svelte';
 
-	let { start, on, onend }: { start: GuideState; on: GuidePage; /** it is over: nothing of it stays on the page */ onend: () => void } = $props();
+	let { start, on, onend }: { start: GuideState; on: GuidePage; /** it is over: nothing of it stays on the page. `done`: its last step was reached and done */ onend: (done?: boolean) => void } = $props();
 	// svelte-ignore state_referenced_locally (a new start makes a new guide)
 	let s = $state.raw<GuideState>(start);
 	const coarse = matchMedia('(pointer: coarse)').matches;
@@ -31,7 +32,7 @@
 	const RESULT = { '3d': coarse ? 'drag to turn it, two fingers to zoom' : 'drag to turn it, scroll to zoom', '2d': coarse ? 'drag to move it' : 'drag to move it, scroll to zoom', line: coarse ? 'two fingers zoom in' : 'drag over a part to zoom in' };
 	const words = $derived(s.at === 'open' ? 'Click an example to load its model.' : s.at === 'compute' ? 'Compute solves the model.' : s.at === 'result' ? `This is the result: ${RESULT[bench.view]}.`
 		: s.at === 'change' ? 'Pick an entry here, change a value, then Compute again.' : s.at === 'own' ? 'New makes a model of your own. The ? shows this guide again.' : '');
-	const shown = $derived(shownOn(s, on));
+	const shown = $derived(shownOn(s, on) && !news.open);
 	const no = $derived(ORDER.indexOf(s.at as StepId) + 1);
 
 	let layer = $state<HTMLDivElement>(), bubble = $state<HTMLDivElement>();
@@ -98,13 +99,15 @@
 
 	function go(e: GuideEvent) {
 		// ended in another tab: here too
-		const n = ended() ? { at: 'done' as const } : next(s, e);
+		const over = ended(), n = over ? { at: 'done' as const } : next(s, e);
 		if (n === s) return;
 		if (n.at !== s.at) { target = null; found = null; place = null; clearTimeout(later); }
+		const last = s.at === 'own';
 		s = n;
 		hover.quiet = false;
 		writeGuide(n);
-		if (n.at === 'done') onend();
+		// after the last step comes "What is new" in full; who skips has read its line in the first step
+		if (n.at === 'done') { const done = last && !over; if (!done) markSeen(); onend(done); }
 	}
 	const ended = () => readGuide()?.at === 'done';
 	let later: ReturnType<typeof setTimeout> | undefined;
@@ -169,7 +172,7 @@
 
 <style>
 	/* below the bar of the examples page (5), its panel on a phone (80) and every opened box */
-	.guide { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; /* the click ring, and the frames of the text box (Pulse.svelte) */ --ring-line: 2px; --ring-time: 1.8s ease-out infinite; }
+	.guide { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; }
 	.guide.fixed { position: fixed; z-index: 50; }
 	/* the welcome does not scroll with the page: over the bar too, which reaches it in a low window */
 	.guide.over { z-index: 50; }
@@ -204,7 +207,6 @@
 	/* as long as the step is shown: to the element, one click, back, a pause */
 	@keyframes press { 0%, 100% { transform: translate(14px, 16px); } 24%, 33%, 62% { transform: none; } 28% { transform: scale(0.82); } 84% { transform: translate(14px, 16px); } }
 	@keyframes ring { 0%, 27% { transform: scale(0.2); } 80%, 100% { transform: scale(1); } }
-	@keyframes -global-ring-fade { 0%, 27% { opacity: 0; } 31% { opacity: 1; } 65% { opacity: 0.7; } 90%, 100% { opacity: 0; } }
 	@keyframes swing { 0%, 100% { transform: none; } 22% { transform: translate(-34px, 8px); } 55% { transform: translate(34px, -8px); } 75% { transform: none; } }
 	@media (prefers-reduced-motion: reduce) { .mark svg, .ring { animation: none; } }
 </style>

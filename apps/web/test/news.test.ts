@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// "What is new": the entries hold their limits, and who gets them. In the browser: scripts/news-check.ts.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { ENTRIES } from '../src/lib/news/entries.ts';
+import { BEFORE, NEWS_KEY, calmPage, later, missed, parseSeen } from '../src/lib/news/seen.ts';
+import { isKnown } from '../src/lib/guide/steps.ts';
+
+const at = (f: string) => new URL(f, import.meta.url), read = (f: string) => readFileSync(at(f), 'utf8');
+
+test('every entry belongs to a release and is short', () => {
+	const released = new Map([...read('../../../CHANGELOG.md').matchAll(/^## (\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})$/gm)].map((m) => [m[1]!, m[2]!]));
+	for (const e of ENTRIES) {
+		assert.equal(released.get(e.version), e.date, `${e.version}: version and date as in CHANGELOG.md`);
+		assert.ok(e.title.length <= 48, `${e.version}: title of ${e.title.length} characters, at most 48`);
+		assert.ok(e.short.length <= 90, `${e.version}: short line of ${e.short.length} characters, at most 90`);
+		assert.ok(e.items.length >= 1 && e.items.length <= 3, `${e.version}: one to three items`);
+		for (const x of e.items) {
+			assert.ok(x.title.length <= 28, `${x.title}: at most 28 characters`);
+			assert.ok(x.text.length <= 110, `${x.title}: text of ${x.text.length} characters, at most 110`);
+			assert.ok(!x.to || x.to.name.length <= 24, `${x.title}: link of at most 24 characters`);
+			const sim = x.to && 'page' in x.to ? /[?&]sim=([^&#]+)/.exec(x.to.page)?.[1] : undefined;
+			if (sim) statSync(at(`../../../sims/${sim}.yaml`));
+		}
+	}
+	for (let i = 1; i < ENTRIES.length; i++) assert.ok(later(ENTRIES[i - 1]!.version, ENTRIES[i]!.version), 'newest first');
+});
+
+test('films: of the newest entry only, each with its still, none left over, small together', () => {
+	const dir = at('../static/previews/new/'), films = ENTRIES[0]!.items.flatMap((x) => (x.film ? [x.film] : []));
+	assert.ok(films.length <= 3);
+	for (const e of ENTRIES.slice(1)) assert.ok(e.items.every((x) => !x.film), `${e.version}: films of older entries are not shown, remove them`);
+	const files = readdirSync(dir).filter((f) => !f.startsWith('.'));
+	assert.deepEqual(files.sort(), films.flatMap((f) => [`${f}.mp4`, `${f}.webp`]).sort());
+	const kb = files.reduce((s, f) => s + statSync(new URL(f, dir)).size / 1000, 0);
+	assert.ok(kb <= 1000, `${kb} kB`);
+});
+
+test('who gets it: once per missed version, after the guide for a first visitor', () => {
+	const list = ['0.4.0', '0.3.17', '0.3.15'].map((version) => ({ ...ENTRIES[0]!, version })), versions = (...a: [string | null, Parameters<typeof missed>[2], boolean, boolean]) => missed(list, ...a).map((e) => e.version);
+	// a first visitor: the guide is ahead, or under way
+	assert.deepEqual(versions(null, null, false, false), []);
+	for (const s of [{ at: 'welcome' }, { at: 'own' }, { at: 'result', wait: true }] as const) assert.deepEqual(versions(null, s, true, false), []);
+	assert.deepEqual(versions(null, { at: 'done' }, false, false), ['0.4.0', '0.3.17', '0.3.15']);
+	// somebody from before this box existed
+	assert.equal(BEFORE, '0.3.14');
+	assert.deepEqual(versions(null, null, true, false), ['0.4.0', '0.3.17', '0.3.15']);
+	assert.deepEqual(versions('0.3.15', { at: 'done' }, true, false), ['0.4.0', '0.3.17']);
+	assert.deepEqual(versions('0.3.16', null, true, false), ['0.4.0', '0.3.17']);
+	assert.deepEqual(versions('0.4.0', null, true, false), []);
+	// a page kept from before the update knows less than was seen
+	assert.deepEqual(versions('0.10.0', null, true, false), []);
+	// scripts: only with a version they have stored
+	assert.deepEqual(versions(null, { at: 'done' }, true, true), []);
+	assert.deepEqual(versions('0.3.17', null, true, true), ['0.4.0']);
+});
+
+test('versions, stored text, pages', () => {
+	assert.ok(later('0.3.15', '0.3.9') && later('1.0.0', '0.99.9') && !later('0.3.15', '0.3.15') && !later('0.3.9', '0.3.10'));
+	assert.equal(parseSeen('0.3.15'), '0.3.15');
+	for (const t of [null, '', '0.3', 'x', '{"a":1}']) assert.equal(parseSeen(t), null);
+	// the seen version alone does not take the guide from a first visitor
+	assert.equal(isKnown([NEWS_KEY, 'amp-guide']), false);
+	assert.deepEqual(['/', '/about', '/materials/[id]', '/workbench', '/play/[sim]', '/play/rt/[kernel]', null].map(calmPage), [true, true, true, true, false, false, false]);
+});
+
+test('films and box are fetched only when it is shown', () => {
+	for (const f of ['news/NewsHost.svelte', 'news/store.ts', 'guide/GuideHost.svelte']) assert.doesNotMatch(read(`../src/lib/${f}`), /import (?!type)[^(\n]*(News|Card|Films)\.svelte|previews/, f);
+	assert.match(read('../src/lib/guide/Help.svelte'), /What is new/);
+});
