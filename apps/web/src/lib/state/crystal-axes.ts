@@ -93,6 +93,7 @@ export interface AxesRead {
 	/** without one: the axes of the model, the average of E and nu, or it cannot be solved ('') */ free: 'model' | 'average' | '';
 	/** angles of the coupling turn the whole solid: its axes, null where they are no plain numbers */ euler?: { rows: Rows | null };
 	/** the values can turn out to be one number: nothing is set before it is asked for */ unsure?: true;
+	/** no study lists this solid yet */ waits?: true;
 }
 /** both sides of a coupling are solved in one study */
 const together = (data: O, c: Node): boolean => { const st = nodes(data.studies).filter((s) => s.type !== 'parametric'); return !st.length || st.some((s) => !Array.isArray(s.physics) || [c.from, c.to].every((x) => (s.physics as unknown[]).includes(x))); };
@@ -102,6 +103,8 @@ export function axesReads(data: O, m: O, joins: Joins = byName): AxesRead[] {
 	const all = nodes(data.physics), cs = nodes(data.couplings), dim = dimOf(data), id = str(m.id), sel = arr(m.select).map(String), own = isObj(m.override) ? m.override : {}, out: AxesRead[] = [];
 	const on = all.filter((p) => joins(arr(p.select).map(String), sel)), studies = nodes(data.studies).filter((s) => s.type !== 'parametric');
 	const ids = (s: Node): unknown[] | null => (Array.isArray(s.physics) ? s.physics : null), solves = (p: Node, alone: readonly Node[]) => alone.length === 0 && !studies.length ? true : studies.some((s) => (!ids(s) || ids(s)!.includes(p.id)) && !alone.some((c) => !ids(s) || [c.from, c.to].every((x) => ids(s)!.includes(x))));
+	// a solid that no study lists yet counts as solved alone: it has its direction before it is ticked in a study, and keeps it when it is taken off and put back
+	const waits = (p: Node, alone: readonly Node[]) => !alone.length && studies.length > 0 && !studies.some((s) => !ids(s) || ids(s)!.includes(p.id));
 	const both = (c: Node) => together(data, c);
 	const of = (p: Node, types: readonly string[]) => cs.filter((c) => types.includes(str(c.type)) && (c.from === p.id || c.to === p.id));
 	const around = (p: Node) => cs.filter((c) => c.from === p.id || c.to === p.id).map((c) => names(c, id)).find(Boolean) ?? null;
@@ -114,7 +117,8 @@ export function axesReads(data: O, m: O, joins: Joins = byName): AxesRead[] {
 				const es = all.find((x) => x.id === c.to), euler = isObj(c.settings) ? c.settings.euler : undefined, mine = names(p, id);
 				if (has.has('C') || has.has('e_piezo') || (has.has('eps_r') && es && on.includes(es))) out.push({ node: p, what: 'piezoelectric solid', entry: mine ?? (euler !== undefined || !es ? null : (names(es, id) ?? around(es))), free: 'model', ...(euler !== undefined && !mine ? { euler: { rows: turnOf(euler) } } : {}) });
 			}
-			if (has.has('C') && solves(p, of(p, ['piezoelectric', 'acoustic-structure', 'optomechanical']))) out.push({ node: p, what: 'stiffness', entry: names(p, id) ?? null, free: tensor ? 'model' : 'average' });
+			const partners = of(p, ['piezoelectric', 'acoustic-structure', 'optomechanical']);
+			if (has.has('C') && (solves(p, partners) || waits(p, partners))) out.push({ node: p, what: 'stiffness', entry: names(p, id) ?? null, free: tensor ? 'model' : 'average', ...(waits(p, partners) ? { waits: true as const } : {}) });
 		} else if (p.type === 'electrostatics' && has.has('eps_r') && solves(p, pz)) out.push({ node: p, what: 'permittivity', entry: names(p, id) ?? around(p), free: '' });
 		else if (p.type === 'em-modes' && (has.has('n') || (has.has('r_eo') && of(p, ['electro-optic']).length))) out.push({ node: p, what: 'index', entry: names(p, id) ?? of(p, ['thermo-optic', 'electro-optic']).map((c) => names(c, id)).find(Boolean) ?? null, free: '' });
 		else if (p.type === 'emw' && dim === 3 && (has.has('n') || has.has('eps_r')) && !(own.eps_r !== undefined && !has.has('eps_r')) && (!studies.length || studies.some((s) => ['eigen', 'bands'].includes(str(s.type)) && (!ids(s) || ids(s)!.includes(p.id))))) out.push({ node: p, what: 'permittivity', entry: names(p, id) ?? null, free: '', ...(has.has('eps_r') ? {} : { unsure: true as const }) });
@@ -154,7 +158,8 @@ export function axesOf(data: unknown, m: O, joins: Joins = byName): AxesState | 
 	if (!isObj(data)) return null;
 	const t = tensorsOf(data, m);
 	if (!t) return null;
-	const at = axesReads(data, m, joins);
+	// what is solved is said; a solid that no study lists yet only where nothing else reads the material
+	const all = axesReads(data, m, joins), now = all.filter((r) => !r.waits), at = now.length ? now : all;
 	if (!at.length) return null;
 	const dim = dimOf(data), list = choicesFor(data, t, at, t.has), name = t.kind === 'poled' ? 'Polarisation' : 'Crystal axes', open = at.filter((r) => !r.entry && !r.euler && !r.free);
 	if (doubled(data, str(m.id)).length) return { name, id: '', words: 'set in two places, choose one direction', choices: list, open: true, twice: true };
@@ -270,9 +275,8 @@ export function fitAxes(doc: O, m: O, before: string, joins: Joins = byName): vo
 	putAxes(doc, m, now.choices[0]!.id, joins);
 }
 /** After a physics, a coupling or a value was added, changed or taken away: an entry that the solver would stop at goes,
- *  a pair keeps one of two, and what is solved for the first time takes the direction that the material has already. With `studiesOnly` nothing but a study
- *  changed: the average stays where no direction was chosen, since taking it off a study and back must not turn it. */
-export function settleAxes(before: O | null, doc: O, m: O, joins: Joins = byName, studiesOnly = false): void {
+ *  a pair keeps one of two, and what is solved for the first time takes the direction that the material has already. */
+export function settleAxes(before: O | null, doc: O, m: O, joins: Joins = byName): void {
 	const id = str(m.id), t = tensorsOf(doc, m), solids = (n: Node) => n.type === 'elastic', all = () => [...nodes(doc.physics), ...nodes(doc.couplings)];
 	if (!t) { dropAxes(doc, id, solids); return; }
 	const old = before && arr(before.materials).filter(isObj).find((x) => x.id === m.id), was = before && old ? axesReads(before, old, joins) : [], now = axesReads(doc, m, joins);
@@ -283,7 +287,7 @@ export function settleAxes(before: O | null, doc: O, m: O, joins: Joins = byName
 	const from = [...all().filter(solids), ...all()].map((n) => names(n, id)).find(Boolean) ?? was.map((r) => r.entry).find(Boolean), rows = from && rowsOf(from);
 	if (rows) place(doc, m, rows, t, joins, true, from.rotation);
 	// a material of the library that nothing read before: its usual direction
-	else if (!from && before && old && !was.length && !(studiesOnly && now.every((r) => r.free === 'average')) && str(m.ref)) { const a = axesOf(doc, m, joins); if (a && !a.unsure && !now.some((r) => r.euler) && a.choices[0]) putAxes(doc, m, a.choices[0].id, joins); }
+	else if (!from && before && old && !was.length && str(m.ref)) { const a = axesOf(doc, m, joins); if (a && !a.unsure && !now.some((r) => r.euler) && a.choices[0]) putAxes(doc, m, a.choices[0].id, joins); }
 	else for (const c of twice) dropAxes(doc, id, (n) => sidesOf(doc, c).includes(n));
 	if (!t.has.has('C')) dropAxes(doc, id, solids);
 }

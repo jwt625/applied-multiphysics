@@ -8,6 +8,7 @@ import { defaultLibrary } from '@amp/materials/node';
 import { applyPatch, parseYaml, validateSpec } from '@amp/spec';
 import { AVERAGE, axesOf, DIRECTIONAL } from '../src/lib/state/crystal-axes.ts';
 import { placesAxes, setAxes, setLibrary, setOwnValue, withAxes } from '../src/lib/state/material-ops.ts';
+import { treeOpPatch, type TreeOp } from '../src/lib/state/edit-ops.ts';
 import { axesIn, defaultModel, FIRST_PICKS, type Picks } from '../src/lib/state/setup.ts';
 
 const reg = physicsRegistry(), lib = defaultLibrary();
@@ -134,4 +135,22 @@ test('a physics taken off a study and put back leaves every direction as it was'
 	}
 	assert.ok(n > 60, String(n));
 	assert.deepEqual(bad, []);
+});
+
+test('a solid added by hand has the usual direction of its material before a study lists it, and after', () => {
+	for (const dim of [2, 3]) for (const first of ['heat', 'electrostatics']) {
+		const op = (d: M, o: TreeOp): M => { const r = treeOpPatch(d, o, { reg }); assert.ok(r.ok, r.ok ? '' : r.reason); return applyPatch(d, r.patch).doc; };
+		const set = (d: M, path: string, value: unknown, was: boolean): M => { assert.ok(placesAxes(path)); return applyPatch(d, withAxes(d, [{ op: was ? 'replace' : 'add', path, value }])).doc; };
+		const body = dim === 3 ? { id: 'a', type: 'box', settings: { size: ['1 mm', '1 mm', '1 mm'] } } : { id: 'a', type: 'rect', settings: { size: ['1 mm', '1 mm'] } };
+		const start: M = { amp: 'amp-spec/0', geometry: { dim, features: [body] }, materials: [{ id: 'si', ref: 'materials/silicon', T: '300 K', select: ['dom:a'] }],
+			physics: [{ id: 'one', type: first, select: ['dom:a'] }], studies: [{ id: 's', type: 'stationary', physics: ['one'] }] };
+		const added = op(start, { op: 'add', parent: '/physics', type: 'elastic' } as TreeOp), id = added.physics[1].id;
+		const placed = set(added, '/physics/1/select', ['dom:a'], added.physics[1].select !== undefined), ticked = set(placed, '/studies/0/physics', ['one', id], true);
+		const usual = '(100) wafer, <110> along x';
+		for (const d of [placed, ticked, set(set(ticked, '/studies/0/physics', ['one'], true), '/studies/0/physics', ['one', id], true)]) {
+			assert.equal(say(d), usual, `${dim}D ${first}`);
+			assert.equal(d.physics[1].settings.crystals.length, 1);
+			assert.deepEqual(validateSpec(d, reg).issues.filter((x) => /crystals/.test(`${x.pointer} ${x.message}`)), []);
+		}
+	}
 });
