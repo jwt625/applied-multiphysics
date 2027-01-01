@@ -8,7 +8,7 @@
 
 <svelte:head><title>Not found | Materials | applied-multiphysics</title><meta name="robots" content="noindex" /></svelte:head>
 <div class="page">
-	<TopBar page="materials" />
+	<TopBar page="materials" plain />
 	<main>
 		<h1 class="title">No material at this address</h1>
 		<p><a href={resolve('/materials')}>All materials</a></p>

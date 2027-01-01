@@ -161,3 +161,9 @@ test('over a picture the bubble stands above a button at the lower rim, not on i
 	const pic = { x: 0, y: 270, w: 360, h: 480 }, notes = { x: 270, y: 708, w: 84, h: 18, cost: 1 }, line = { x: 100, y: 732, w: 250, h: 14, cost: 1 };
 	for (const w of [300, 328, 334]) for (const h of [34, 44]) { const s = findRoom(pic, { w, h }, { x: 13, y: 13, w: 334, h: 774 }, ['inside'], [notes, line])!; assert.equal(hits({ x: s.x, y: s.y, w, h }, notes) || hits({ x: s.x, y: s.y, w, h }, line), false, `${w} x ${h}: ${JSON.stringify(s)}`); }
 });
+
+test('a page built without scripts has no help or settings button in its header', () => {
+	const dir = new URL('routes/', src), all = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\+(page|layout)(\.server)?\.ts$/.test(f) && /csr = false/.test(readFileSync(new URL(f, dir), 'utf8')));
+	assert.deepEqual(all, ['materials/404/+page.ts']);
+	for (const f of readdirSync(new URL('materials/404/', dir)).filter((f) => f.endsWith('.svelte'))) assert.match(readFileSync(new URL(`materials/404/${f}`, dir), 'utf8'), /<TopBar [^>]*plain/);
+});

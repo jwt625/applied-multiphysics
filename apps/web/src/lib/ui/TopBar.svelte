@@ -9,7 +9,7 @@
 	import { DEFAULT_SIM, HEROES, playOf } from '../sims';
 	import Brand from './Brand.svelte';
 	import HelpTools from '../guide/HelpTools.svelte';
-	let { page, sim, line = '', edits, children }: { page: 'examples' | 'workbench' | 'play' | 'materials' | 'about'; /** the model file that is open */ sim?: string; /** share code of the changes ('' = none) and the link of this page that holds them */ edits?: () => { code: string; self: string }; /** one dim line after the name */ line?: string; /** tools of the page */ children?: Snippet } = $props();
+	let { page, sim, line = '', edits, plain = false, children }: { /** a page without scripts: no buttons that need one */ plain?: boolean; page: 'examples' | 'workbench' | 'play' | 'materials' | 'about'; /** the model file that is open */ sim?: string; /** share code of the changes ('' = none) and the link of this page that holds them */ edits?: () => { code: string; self: string }; /** one dim line after the name */ line?: string; /** tools of the page */ children?: Snippet } = $props();
 	const same = $derived(sim ? playOf(sim) : null);
 	const play = $derived(same ?? { sim: HEROES[0] ?? DEFAULT_SIM, query: '' });
 	const links = $derived([
@@ -36,7 +36,7 @@
 	{#if children}<div class="tools">{@render children()}</div>{:else}<span class="line dim">{line}</span>{/if}
 	<nav aria-label="Site">
 		{#each links as l (l.id)}<a class="btn" class:on={l.id === page} aria-current={l.id === page ? 'page' : undefined} href={l.href} onpointerdown={(e) => take(e, l.id, l.href)} onclick={(e) => (here(e, l.id) ? e.preventDefault() : take(e, l.id, l.href))} data-sveltekit-reload={l.id === 'materials' && page === 'materials' ? undefined : true} data-tip={l.id === page ? undefined : l.tip}>{l.label}</a>{/each}
-		<HelpTools {page} />
+		{#if !plain}<HelpTools {page} />{/if}
 	</nav>
 </header>
 
