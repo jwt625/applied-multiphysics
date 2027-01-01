@@ -5701,6 +5701,20 @@
     "grade-comparison.json": "7d7bcbdc469e3040b6fb5bb0242032e74817cc88bcee0956354eeb5bc935d335"
    }
   },
+  "kitoh1995/attempt-1": {
+   "engine": "1d8d3534a783",
+   "on": "2027-01-01T13:40:18-08:00",
+   "reason": "New elimination order changes rounding only: the radiation loss of the arcs of 40 mm radius (TM), 3.1e-7 dB, moves by 4e-10 dB (relative 1.2e-3); no verdict changes",
+   "from_frozen": {
+    "max_rel": 0.0011970415971907277,
+    "where": "radiation_TM_40",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "result.json": "5b987002e04e9afe5d6f90d89b12e002fb655ce6b01d19c4be28ae87fda29de5"
+   }
+  },
   "liu2020/attempt-2": {
    "engine": "2110abd9f0e2",
    "on": "2026-12-27T01:09:54-08:00",
