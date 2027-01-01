@@ -70,7 +70,7 @@ Use `nice -n 10` and `NODE_OPTIONS=--max-old-space-size=1536`. The type check, t
 5. **Pages:** screenshots at 1440 and 390 px of everything that changed. Look at each at full size. Overlap, cut columns, sideways scroll, empty default views, filter counts that do not add up.
 6. **Side effects:** an engine or material change in the list: does any other result move? If so, it leaves the release or gets its own.
 7. Selectors of `apps/web/scripts/e2e-smoke.ts` still match what they mean.
-8. **Returning visitors:** `node .claude/skills/release-site/scripts/sw-update.mts <old build> <new build> <free port> "<text only the new version shows>"`. The old page and icon appear once more on the first visit after a deploy, by design; the second visit must show the new ones. Say so when the owner asks why the live site looks old.
+8. **Returning visitors:** `node .claude/skills/release-site/scripts/sw-update.mts <old build> <new build> <free port> "<text only the new version shows>"`. Pages come from the network since 0.3.16, so the first visit after a deploy must show the new page and it must work, also for somebody who was here only once. Visitors whose last visit was before 0.3.16 see the old page once more, and it may not work until they load it again.
 
 Report in `DevLog/audits/<date>-<name>.md` (no scratch paths, no private values): ready or not, blockers with exact fixes, smaller faults, checks with counts, what was not checked. Beside the tree: `files.txt` (one path per line) and `sha256.txt`:
 ```
