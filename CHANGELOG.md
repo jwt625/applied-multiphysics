@@ -3,7 +3,9 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## 0.3.7 - 2027-01-01
+## Unreleased
+
+A new model with a crystal or a poled ceramic starts with the usual direction of the material, and says it in words.
 
 - Changed: a new model with a poled ceramic or a crystal starts with its usual direction: the polarisation or the c axis through the plate (along z in 3D, along y in a section), silicon as a (100) wafer with <110> along x. Before, a piezoelectric material was poled along x without a word, and its electrodes were at the two ends. They are now on the two large faces. Saved models stay as they are.
 - New: the direction stands in words on the start page and in the form of the material, such as "Polarisation along z", with a list to change it. A material of the library chosen later brings its usual direction along.
@@ -21,6 +23,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Fixed: emptying the library field of a material takes the library material away. Before, it stayed without a word.
 - Fixed: a single cylinder takes a finer mesh on its faces, and the growth and smallest size of the mesh.
 - Fixed: "same in all directions" for a material value with different components gives a field for the one value.
+
+## 0.3.7 - 2027-01-01
 
 Building a model by hand has fewer dead ends: start from an empty model, delete a body together with the places that use it, and see and choose bodies that still lie in each other.
 
