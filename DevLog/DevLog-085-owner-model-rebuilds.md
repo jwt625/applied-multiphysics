@@ -391,3 +391,4 @@ Made at about 13:50 PST, 2026-12-27, for all remaining rebuilds (public simulati
 | Whole effort | 12 to 18 | 7M to 12M | 45M to 75M | 0.9B to 1.5B |
 
 Against it, with three of the 28 targets not finished: output tokens are inside the range; hours (23.3), cache writes (90.8M) and cache reads (1.9B) are above it. Task 16 was added after this estimate and is not in it. A new row of measured use is added at each release.
+- 2026-12-31: release 0.3.4 prepared: lists of names for expressions, first plot and table, forms for sources and notes (DevLog-099), heat pulses on the sensor chip, published with its miss on the owner's word. No new target.
