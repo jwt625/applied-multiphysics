@@ -34,6 +34,8 @@ import { crystalMaterials, crystalsOfPhysics, lawOf, ownTensor, type CrystalCell
 import { displacementComponents, tractionComponents } from './components.ts';
 import { lineSupports, loadedLineNotes } from './line-supports.ts';
 import { buildAMGSA, buildTwoLevel, rigidBodyModes } from '@amp/core/la/amg-sa';
+import { solveOnGpu, type OnGpu } from './on-gpu.ts';
+import { invariants3, nodalStress3 } from './nodal-stress.ts';
 import type { SurfaceTension } from '../coupled/tension.ts';
 
 export type Model = 'plane-stress' | 'plane-strain' | '3d' | 'axisym';   // axisym: elastic/axisym.ts (lane MT)
@@ -67,6 +69,7 @@ export interface ElasticProblem {
   notes?: string[];
   solver?: 'cholesky' | 'amg-pcg';
   spec?: unknown;
+  signal?: AbortSignal | undefined;
 }
 
 /** Elasticity matrix (Voigt: 2D [xx, yy, xy], 3D [xx, yy, zz, yz, xz, xy]) for E, nu. */
@@ -182,18 +185,113 @@ export function reactionScalars(p: ElasticProblem, r: Float64Array, F: Float64Ar
   return out;
 }
 
+/** Nodal forces of the tractions and pressures on the boundary, added to F. */
+function boundaryLoads(p: ElasticProblem, F: Float64Array): void {
+  const m = p.mesh, dim = m.dim, k = NPC[m.cells.type];
+  if (!p.bcs.some((b) => b.type === 'traction' || b.type === 'pressure')) return;
+  const fc = facetCellMap(m);
+  const tf = facetTable(m, 2 * cellOrder(m) + 2);
+  const kf = tf.nn;
+  const Xf = new Float64Array(kf * dim), nrm = new Float64Array(dim), P = new Float64Array(dim), cen = new Float64Array(dim);
+  for (const b of p.bcs) {
+    if (b.type !== 'traction' && b.type !== 'pressure') continue;
+    for (const f of facetsOn(m, b.select)) {
+      gatherX(m.nodes, dim, m.facets.conn, f, kf, Xf);
+      const c = fc[f]!;
+      cen.fill(0);
+      for (let a = 0; a < k; a++) for (let d = 0; d < dim; d++) cen[d]! += m.nodes[dim * m.cells.conn[k * c + a]! + d]! / k;
+      for (let q = 0; q < tf.rule.n; q++) {
+        const w = facetJac(tf, q, Xf, dim, nrm) * tf.rule.wts[q]!;
+        P.fill(0);
+        for (let a = 0; a < kf; a++) for (let d = 0; d < dim; d++) P[d]! += tf.N[q * kf + a]! * Xf[dim * a + d]!;
+        let dot = 0; for (let d = 0; d < dim; d++) dot += nrm[d]! * (P[d]! - cen[d]!);
+        if (dot < 0) for (let d = 0; d < dim; d++) nrm[d] = -nrm[d]!;
+        const pv = b.type === 'pressure' ? (typeof b.p === 'number' ? b.p : b.p(P)) : 0;
+        const tv = b.type === 'pressure' ? Array.from(nrm, (v) => -pv * v) : typeof b.t === 'function' ? b.t(P, nrm) : b.t;
+        for (let a = 0; a < kf; a++) { const v = m.facets.conn[kf * f + a]!, Na = tf.N[q * kf + a]!; for (let d = 0; d < dim; d++) F[dim * v + d]! += tv[d]! * Na * w; }
+      }
+    }
+  }
+}
+
 export async function solveElastic(p: ElasticProblem): Promise<Solution & { detail: ElasticDetail; u: Float64Array }> {
   const timer = new StageTimer();
   const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], nn = nNodes(m), nc = nCells(m);
   if ((dim === 3) !== (p.model === '3d')) throw new Error(`elastic: model ${p.model} on a ${dim}D mesh`);
   if (p.model === 'axisym' || m.axisym) throw new Error('elastic: axisymmetric problems go through solveElasticAxisym (elastic/axisym.ts)');
   if (m.cells.type === 'hex8') throw new Error('elastic: hex8 cells are not supported (trilinear hexes lock in bending); split the box mesh into tet10 with elastic/hex2tet.ts hexToTet10');
-  const nv = dim === 2 ? 3 : 6, nd = k * dim;
   const mask = solidMask(p);
+  // constraints
+  const active = new Uint8Array(nn);
+  for (let e = 0; e < nc; e++) if (mask[e]) for (let a = 0; a < k; a++) active[m.cells.conn[k * e + a]!] = 1;
+  const frames: NodeFrames = new Map(), { fixed, value: uc } = solidConstraints(m, p.model as SolidModel, p.bcs, frames);
+  for (let v = 0; v < nn; v++) if (!active[v]) for (let d = 0; d < dim; d++) fixed[dim * v + d] = 1;
+  requireSupports(m, mask, fixed, 'elastic', frames);
+  const lines = lineSupports(m, p.bcs);
+  // the graphics processor solves large 3D solids from their cells; what follows is the reference and the way without it
+  timer.start('solve');
+  const fast = await solveOnGpu(p, mask, fixed, uc, frames.size, (F) => boundaryLoads(p, F));
+  timer.stop('solve');
+  const { u, stats, reaction, lineNotes } = fast.u ? fromGpu(p, fast, fixed, lines, timer) : onProcessor(p, mask, active, { frames, fixed, uc, lines }, timer);
+  const gpuNotes = fast.note ? [fast.note] : [];
+  // stresses: nodal averages of element stresses evaluated at the element nodes
+  const t0 = performance.now();
+  const { nodal: sig, element: sigE } = dim === 3 ? nodalStress3(p, u, mask) : nodalStress(p, u, mask);
+  const nsc = dim === 2 ? 4 : 6;  // 2D: sxx syy sxy szz
+  const mises = new Float64Array(nn), s1 = new Float64Array(nn), s2 = new Float64Array(nn), s3 = dim === 3 ? new Float64Array(nn) : null;
+  if (s3) invariants3(sig, nn, mises, s1, s2, s3); else for (let v = 0; v < nn; v++) stressInvariants(sig, nsc, dim, v, mises, s1, s2, s3);
+  // element values at the cell nodes before averaging (FieldData.elementNodal: per-domain recovery and element-value
+  // integrals in @amp/post, DevLog-059); NaN for cells outside the physics
+  const nE = sigE.length / nsc;
+  const eMises = new Float64Array(nE), eS1 = new Float64Array(nE), eS2 = new Float64Array(nE), eS3 = dim === 3 ? new Float64Array(nE) : null;
+  if (eS3) invariants3(sigE, nE, eMises, eS1, eS2, eS3); else for (let i = 0; i < nE; i++) stressInvariants(sigE, nsc, dim, i, eMises, eS1, eS2, eS3);
+  const column = (a: Float64Array, n: number, j: number) => { const o = new Float64Array(n); for (let i = 0; i < n; i++) o[i] = a[nsc * i + j]!; return o; };
+  const eComp = (j: number) => column(sigE, nE, j);
+  const space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
+  const comp = (j: number) => column(sig, nn, j);
+  const names = dim === 2 ? ['sxx', 'syy', 'sxy', 'szz'] : ['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'];
+  const cellGroup = constitutiveGroups(mask, p.E, p.nu, p.thermal?.alpha, p.strains, p.crystal?.of);
+  const fields: Solution['fields'] = [
+    { name: 'u', unit: 'm', space, components: dim as 2 | 3, data: u },
+    ...names.map((nm, j) => ({ name: nm, unit: 'Pa', space, components: 1 as const, data: comp(j), elementNodal: eComp(j), cellGroup })),
+    { name: 'mises', unit: 'Pa', space, components: 1, data: mises, elementNodal: eMises, cellGroup },
+    { name: 's1', unit: 'Pa', space, components: 1, data: s1, elementNodal: eS1, cellGroup },
+    { name: 's2', unit: 'Pa', space, components: 1, data: s2, elementNodal: eS2, cellGroup },
+    ...(s3 ? [{ name: 's3', unit: 'Pa', space, components: 1 as const, data: s3, elementNodal: eS3!, cellGroup }] : []),
+  ];
+  let mmax = 0, umax = 0;
+  for (let v = 0; v < nn; v++) if (active[v]) { mmax = Math.max(mmax, mises[v]!); let s = 0; for (let d = 0; d < dim; d++) s += u[dim * v + d]! ** 2; umax = Math.max(umax, Math.sqrt(s)); }
+  timer.add('post', performance.now() - t0);
+  const sol = await makeSolution({
+    mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: 'elastic', model: p.model, bcs: p.bcs.map((x) => x.type), nn } }),
+    fields, scalars: { mises_max: scalar(mmax, 'Pa'), u_max: scalar(umax, 'm'), ...reaction },
+    stats,
+    timer,
+  });
+  attachMesh(sol, m);
+  withNotes(sol, [...(p.notes ?? []), ...gpuNotes, ...lineNotes]);
+  return Object.assign(sol, { detail: { dof: stats.dof }, u });
+}
+
+interface Solved { u: Float64Array; stats: Solution['stats']; reaction: Solution['scalars']; lineNotes: string[] }
+
+/** Result of the graphics processor in the form of the other way. Its stages take the place of `solve`. */
+function fromGpu(p: ElasticProblem, g: OnGpu, fixed: Uint8Array, lines: ReturnType<typeof lineSupports>, timer: StageTimer): Solved {
+  const ms = g.answer.ms, all = timer.timing.solve ?? 0, { levels, setup, gpu, residual } = ms;
+  timer.timing.solve = gpu + residual; timer.add('factor', levels + setup); timer.add('assemble', Math.max(0, all - gpu - residual - levels - setup));
+  // left: the 64 bit forces that the answer leaves over at the free nodes, round-off included. Where supports carry nothing,
+  // their forces came out at most 1/700 of this sum (measured 2027-01-01, 7 plates 0.2 to 4 m thick)
+  let sum = 0, size = 0, left = 0; for (const v of g.F) sum += Math.abs(v); for (let i = 0; i < g.r.length; i++) if (fixed[i]) size = Math.max(size, Math.abs(g.r[i]!)); else { left += Math.abs(g.r[i]!); g.r[i] = 0; }
+  return { u: g.u, reaction: p.reactions ? reactionScalars(p, g.r, g.F) : {}, lineNotes: loadedLineNotes(lines, g.r, 1e-6 * sum + 1e-9 * size + left),
+    stats: { dof: g.dof, solver: 'amg-pcg on the graphics processor', iterations: g.answer.iterations.reduce((a, b) => a + b, 0), residual: g.answer.residual } };
+}
+
+/** Assembly, factor or multigrid, and solve on the processor. */
+function onProcessor(p: ElasticProblem, mask: Uint8Array, active: Uint8Array, held: { frames: NodeFrames; fixed: Uint8Array; uc: Float64Array; lines: ReturnType<typeof lineSupports> }, timer: StageTimer): Solved {
+  const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], nn = nNodes(m), nc = nCells(m), nv = dim === 2 ? 3 : 6, nd = k * dim, { frames, fixed, uc, lines } = held;
   const node = cellPattern(m);
   const pat = blockPatternCached(node, dim);
   const K = new Float64Array(pat.nnz), F = new Float64Array(nn * dim);
-  const active = new Uint8Array(nn);
   timer.time('assemble', () => {
     const r = defaultRule(m.cells.type, 2 * cellOrder(m));
     const t = shapeTable(m.cells.type, r);
@@ -254,7 +352,7 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
         solidKernel(D, B, nv, nd, w, Ke, kw);   // DB = D B, Ke += w B^T DB (zero entries of B skipped; bitwise as the dense sums)
         loads(t, q, w);
       }
-      for (let a = 0; a < k; a++) { const v = m.cells.conn[k * e + a]!; active[v] = 1; for (let d = 0; d < dim; d++) dofs[dim * a + d] = dim * v + d; }
+      for (let a = 0; a < k; a++) { const v = m.cells.conn[k * e + a]!; for (let d = 0; d < dim; d++) dofs[dim * a + d] = dim * v + d; }
       // scatter through the precomputed element slots (DevLog-045 R1, DevLog-054): same entries in the same order as the
       // former binary search per entry, so K is bitwise unchanged
       const base = nd * nd * e;
@@ -263,37 +361,10 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
         for (let b = 0; b < nd; b++) K[slots[base + a * nd + b]!]! += a <= b ? Ke[a * nd + b]! : Ke[b * nd + a]!;
       }
     }
-    // boundary loads
-    const fc = facetCellMap(m);
-    const tf = facetTable(m, 2 * cellOrder(m) + 2);
-    const kf = tf.nn;
-    const Xf = new Float64Array(kf * dim), nrm = new Float64Array(dim), P = new Float64Array(dim), cen = new Float64Array(dim);
-    for (const b of p.bcs) {
-      if (b.type !== 'traction' && b.type !== 'pressure') continue;
-      for (const f of facetsOn(m, b.select)) {
-        gatherX(m.nodes, dim, m.facets.conn, f, kf, Xf);
-        const c = fc[f]!;
-        cen.fill(0);
-        for (let a = 0; a < k; a++) for (let d = 0; d < dim; d++) cen[d]! += m.nodes[dim * m.cells.conn[k * c + a]! + d]! / k;
-        for (let q = 0; q < tf.rule.n; q++) {
-          const w = facetJac(tf, q, Xf, dim, nrm) * tf.rule.wts[q]!;
-          P.fill(0);
-          for (let a = 0; a < kf; a++) for (let d = 0; d < dim; d++) P[d]! += tf.N[q * kf + a]! * Xf[dim * a + d]!;
-          let dot = 0; for (let d = 0; d < dim; d++) dot += nrm[d]! * (P[d]! - cen[d]!);
-          if (dot < 0) for (let d = 0; d < dim; d++) nrm[d] = -nrm[d]!;
-          const pv = b.type === 'pressure' ? (typeof b.p === 'number' ? b.p : b.p(P)) : 0;
-          const tv = b.type === 'pressure' ? Array.from(nrm, (v) => -pv * v) : typeof b.t === 'function' ? b.t(P, nrm) : b.t;
-          for (let a = 0; a < kf; a++) { const v = m.facets.conn[kf * f + a]!, Na = tf.N[q * kf + a]!; for (let d = 0; d < dim; d++) F[dim * v + d]! += tv[d]! * Na * w; }
-        }
-      }
-    }
+    boundaryLoads(p, F);
   });
-  // constraints
-  const frames: NodeFrames = new Map(), { fixed, value: uc } = solidConstraints(m, p.model as SolidModel, p.bcs, frames);
-  for (let v = 0; v < nn; v++) if (!active[v]) for (let d = 0; d < dim; d++) fixed[dim * v + d] = 1;
   const F0 = p.reactions ? F.slice() : null;
   if (frames.size) { turnMatrix(frames, pat, K, dim); turnVector(frames, dim, F, true); }
-  requireSupports(m, mask, fixed, 'elastic', frames);
   const N = nn * dim, free = Uint8Array.from(fixed, (f) => (f ? 0 : 1));
   const R = timer.time('assemble', () => restrict(pat, K, free));
   const b = new Float64Array(R.pat.n);
@@ -310,7 +381,6 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
   const u = new Float64Array(N);
   for (let i = 0; i < N; i++) u[i] = free[i] ? uf[R.map[i]!]! : uc[i]!;
   let reaction: Solution['scalars'] = {}, lineNotes: string[] = [];
-  const lines = lineSupports(m, p.bcs);
   if (F0 || lines.size) {
     const r = new Float64Array(N);
     let sum = 0, size = 0;   // sum of the loads, and size of the terms of r (round-off)
@@ -320,42 +390,7 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
     if (F0) reaction = reactionScalars(p, r, F0);
   }
   turnVector(frames, dim, u);
-  // stresses: nodal averages of element stresses evaluated at the element nodes
-  const t0 = performance.now();
-  const { nodal: sig, element: sigE } = nodalStress(p, u, mask);
-  const nsc = dim === 2 ? 4 : 6;  // 2D: sxx syy sxy szz
-  const mises = new Float64Array(nn), s1 = new Float64Array(nn), s2 = new Float64Array(nn), s3 = dim === 3 ? new Float64Array(nn) : null;
-  for (let v = 0; v < nn; v++) stressInvariants(sig, nsc, dim, v, mises, s1, s2, s3);
-  // element values at the cell nodes before averaging (FieldData.elementNodal: per-domain recovery and element-value
-  // integrals in @amp/post, DevLog-059); NaN for cells outside the physics
-  const nE = sigE.length / nsc;
-  const eMises = new Float64Array(nE), eS1 = new Float64Array(nE), eS2 = new Float64Array(nE), eS3 = dim === 3 ? new Float64Array(nE) : null;
-  for (let i = 0; i < nE; i++) stressInvariants(sigE, nsc, dim, i, eMises, eS1, eS2, eS3);
-  const eComp = (j: number) => Float64Array.from({ length: nE }, (_, i) => sigE[nsc * i + j]!);
-  const space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
-  const comp = (j: number) => Float64Array.from({ length: nn }, (_, v) => sig[nsc * v + j]!);
-  const names = dim === 2 ? ['sxx', 'syy', 'sxy', 'szz'] : ['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'];
-  const cellGroup = constitutiveGroups(mask, p.E, p.nu, p.thermal?.alpha, p.strains, p.crystal?.of);
-  const fields: Solution['fields'] = [
-    { name: 'u', unit: 'm', space, components: dim as 2 | 3, data: u },
-    ...names.map((nm, j) => ({ name: nm, unit: 'Pa', space, components: 1 as const, data: comp(j), elementNodal: eComp(j), cellGroup })),
-    { name: 'mises', unit: 'Pa', space, components: 1, data: mises, elementNodal: eMises, cellGroup },
-    { name: 's1', unit: 'Pa', space, components: 1, data: s1, elementNodal: eS1, cellGroup },
-    { name: 's2', unit: 'Pa', space, components: 1, data: s2, elementNodal: eS2, cellGroup },
-    ...(s3 ? [{ name: 's3', unit: 'Pa', space, components: 1 as const, data: s3, elementNodal: eS3!, cellGroup }] : []),
-  ];
-  let mmax = 0, umax = 0;
-  for (let v = 0; v < nn; v++) if (active[v]) { mmax = Math.max(mmax, mises[v]!); let s = 0; for (let d = 0; d < dim; d++) s += u[dim * v + d]! ** 2; umax = Math.max(umax, Math.sqrt(s)); }
-  timer.add('post', performance.now() - t0);
-  const sol = await makeSolution({
-    mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: 'elastic', model: p.model, bcs: p.bcs.map((x) => x.type), nn } }),
-    fields, scalars: { mises_max: scalar(mmax, 'Pa'), u_max: scalar(umax, 'm'), ...reaction },
-    stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind, ...(S.kind === 'amg-pcg' ? { iterations: S.lastIterations, residual: S.lastResidual } : {}) },
-    timer,
-  });
-  attachMesh(sol, m);
-  withNotes(sol, [...(p.notes ?? []), ...lineNotes]);
-  return Object.assign(sol, { detail: { dof: R.pat.n }, u });
+  return { u, reaction, lineNotes, stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind, ...(S.kind === 'amg-pcg' ? { iterations: S.lastIterations, residual: S.lastResidual } : {}) } };
 }
 
 /** Local edges (vertex pairs) of the midside nodes of tri6 (nodes 3-5) and tet10 (nodes 4-9), in node order. */
@@ -456,7 +491,7 @@ export function cellStress(p: ElasticProblem, u: Float64Array, e: number, ref: A
 
 /** Nodal averages of the element stresses at the element nodes, and the element values themselves
  *  ((cell * k + a) * nsc + j; NaN for masked cells). */
-function nodalStress(p: ElasticProblem, u: Float64Array, mask: Uint8Array): { nodal: Float64Array; element: Float64Array } {
+export function nodalStress(p: ElasticProblem, u: Float64Array, mask: Uint8Array): { nodal: Float64Array; element: Float64Array } {
   const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], nn = nNodes(m), nc = nCells(m);
   const nsc = dim === 2 ? 4 : 6;
   const acc = new Float64Array(nn * nsc), cnt = new Float64Array(nn), el = new Float64Array(nc * k * nsc).fill(NaN);
@@ -475,7 +510,7 @@ function nodalStress(p: ElasticProblem, u: Float64Array, mask: Uint8Array): { no
 }
 
 /** von Mises and principal stresses of entry i of a Voigt stress array (2D: xx yy xy zz; 3D: xx yy zz yz xz xy). */
-function stressInvariants(sig: Float64Array, nsc: number, dim: number, i: number, mises: Float64Array, s1: Float64Array, s2: Float64Array, s3: Float64Array | null): void {
+export function stressInvariants(sig: Float64Array, nsc: number, dim: number, i: number, mises: Float64Array, s1: Float64Array, s2: Float64Array, s3: Float64Array | null): void {
   const s = sig.subarray(nsc * i, nsc * i + nsc);
   if (dim === 2) {
     const [xx, yy, xy, zz] = s as unknown as [number, number, number, number];
@@ -640,6 +675,6 @@ export const elasticModule: PhysicsModule = {
       return solveElasticModes({ ...p, rho, nModes, shiftHz, signal: ctx.signal });
     }
     if (p.model === 'axisym') return solveElasticAxisym(p);
-    return solveElastic(p);
+    return solveElastic({ ...p, signal: ctx.signal });
   },
 };

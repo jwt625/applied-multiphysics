@@ -2,7 +2,7 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// Footer of the graphics view (split from Graphics.svelte, DevLog-052): hover probe readout, displayed sweep dataset,
 	// mesh line, frame time.
-	import type { Session } from '../workbench/session.svelte';
+	import { studiesOf, type Session } from '../workbench/session.svelte';
 	import { fmt, fmtMs } from './ticks';
 	import { unitLabel } from './units';
 
@@ -11,6 +11,8 @@
 	} = $props();
 	/** the body under the cursor; where bodies lie in each other it can be another one than the one on top, which `over` names */
 	const body = $derived((probe?.dom ?? '').replace(/^dom:/, ''));
+	/** the study whose results are drawn, in a model with several */
+	const study = $derived.by(() => { const all = studiesOf(s.model.data); return s.solution && all.length > 1 ? (all.find((x) => x.id === s.solvedStudy) ?? null) : null; });
 </script>
 
 <div class="foot mono">
@@ -21,6 +23,7 @@
 		{#if probe.v !== null}<span>{label} = {fmt(probe.v)} {unitLabel(unit)}</span>{:else if probe.off}<span>{label} is not solved here</span>{/if}
 	{/if}
 	<span class="sp"></span>
+	{#if study}<span class="dst" data-tip={`Results of study ${study.id}`}>{study.label ?? study.id}</span>{/if}
 	{#if s.sweep && s.active >= 0}<span class="dst" data-tip={`displayed dataset: point ${s.active + 1} of ${s.sweep.points.length} of parametric sweep ${s.sweep.studyId}`}>{s.activeLabel}</span>{/if}
 	{#if s.picture?.auto || s.picture?.left.length}<span class="dst" data-tip={[s.picture.auto && `Drawn with a size of its own: ${s.picture.auto}`, ...s.picture.left.map((l) => `${l.id} is not drawn: ${l.why}`)].filter(Boolean).join('\n')}>{s.picture.sketch ? 'sketches only' : 'picture only'}</span>
 	{:else if s.meshInfo}<span data-tip={`mesh hash ${s.meshInfo.hash.slice(0, 16)}; mesher: ${s.meshInfo.source}; parse ${fmtMs(s.meshInfo.ms.parse)}, mesh ${fmtMs(s.meshInfo.ms.mesh)}; min quality ${fmt(s.meshInfo.qmin)}, mean ${fmt(s.meshInfo.qmean)}`}>{s.meshInfo.cells} {s.meshInfo.type}, {s.meshInfo.nodes} nodes</span>{/if}

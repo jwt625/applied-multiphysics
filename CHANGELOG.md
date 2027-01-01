@@ -21,6 +21,26 @@ Building a model by hand: the page warns before a mesh that is too large, and li
 - Fixed: deleting an extrusion or a turned body also takes the names of its layers and parts out of selections.
 - Fixed: the line below the picture about flat bodies that lie in each other names the bodies as the model tree does.
 
+## 0.3.11 - 2027-01-01
+
+The results of all studies of a model stay side by side: compute one after the other, then compare them in plots and tables.
+
+- New: the results of every solved study of the open model stay side by side. Computing one study no longer throws another away: "Compute this study" after a sweep keeps the sweep. A plot opened again shows the field of its own study, and a line plot over two studies draws both. The study is named beside the picture and the table.
+- New: after a sweep, plots, tables and evaluations of the study it repeats are shown for the chosen point again, always with the label of that point. Once that study is computed by itself, they show its own results; choosing a point of the sweep shows the point, and "model as written" goes back.
+- New: fields of studies that are not shown have a limit in memory that follows the device. Beyond it the fields of the study not used for longest are dropped. Its numbers and tables stay, the plot says that its fields were dropped, and its button computes them again.
+- New: a table over several studies also shows the rows of a study whose fields were dropped.
+- Changed: an edit of one study marks only that study, and sweeps over it, as out of date. The Sweep tab has that mark too.
+- Fixed: after a change of an evaluation (expression, unit, selection, dataset, or a parameter that only evaluations name), a sweep could go on showing values of the old one. Now every value is read again. Where the fields are gone there is no value, and the table and plot say that the study has to be computed again. Undo brings the old values back.
+- Fixed: in a table over a sweep with a column for the frequency (or another step), every row showed the frequency of the chosen point. Each row now has its own.
+- Fixed: the message of a failed sweep stays when the results of another study are shown.
+
+## 0.3.10 - 2027-01-01
+
+Larger 3D solid models under a steady load or heat are now solved on the graphics processor of your computer: three examples run 1.9 to 2.5 times as fast.
+
+- New: a stationary study of a 3D solid with more than about 10,000 unknowns is solved on the graphics processor. Whole run on one computer (Apple M4 Pro), before and after: hot-arm actuator 1338 and 693 ms, flexure gripper 1049 and 445 ms, folding table 2312 and 917 ms.
+- Every answer is checked in 64 bit before it is shown, and a note gives the error to expect. Without a usable graphics processor, or when the check fails, the main processor solves the model as before, and a note says why.
+
 ## 0.3.9 - 2027-01-01
 
 A new model with a crystal or a poled ceramic starts with the usual direction of the material, and says it in words.

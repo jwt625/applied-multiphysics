@@ -9,7 +9,8 @@ import { physicsRegistry } from '@amp/physics';
 import { AgentSession, MemoryStore, memoryBackend, RecordingNavHost } from '@amp/agent';
 import { keepAndCheck, readSim, stripped, type Kept } from '../scripts/first-results-check.ts';
 const { modelEditor } = await import('../src/lib/agent/editor.ts');
-const { changedGroups, evalsOfTable, NOT_HELD, tableOverSweep } = await import('../src/lib/workbench/sweep-evals.ts');
+const { evalsOfTable, mergeTables, NOT_HELD, presentEvals, tableOverSweep } = await import('../src/lib/workbench/sweep-evals.ts');
+const { itemSources, withReading } = await import('../src/lib/state/read-from.ts');
 const { treeOpPatch } = await import('../src/lib/state/edit-ops.ts');
 const { onEarlier } = await import('../src/lib/results/first-results.ts');
 
@@ -103,13 +104,21 @@ test('the agent keeps them with the same tree operation, as one entry of the log
 test('a group added after a sweep: only it is read again, and its table has a row per point', () => {
 	const spec = (items: string[], more: object[] = []) => ({ results: { datasets: [{ id: 'd', type: 'solution', data: 'sw' }, { id: 'c', type: 'cutpoint', data: 'd' }], evaluations: [{ id: 'a', data: 'c', items: items.map((id) => ({ id })) }, ...more] } });
 	const b = { id: 'b', data: 'd', items: [{ id: 'P' }] };
-	const two = (b0: unknown, a0: unknown) => { const { changed, same } = changedGroups(b0, a0); return { changed, same }; }, was = (name: string) => ({ name, group: 'a' }) as never;
-	assert.deepEqual(two(spec(['x']), spec(['x'], [b])), { changed: ['b'], same: ['a'] });
-	assert.deepEqual(two(spec(['x']), spec(['x', 'y'])), { changed: ['a'], same: [] });
-	const more = changedGroups(spec(['x', 'z']), spec(['x', 'y']));
-	assert.deepEqual([more.holds(was('x[2]')), more.holds(was('z'))], [true, false], 'a value read before stays when another item is added');
-	const moved = spec(['x']); (moved.results.datasets[0] as { data: string }).data = 'other';
-	assert.deepEqual(changedGroups(spec(['x']), moved).changed, ['a'], 'a dataset it stands on');
+	// a point that was read with `was` and is shown with `now`: items with their value, null where none holds
+	const params = new Map([['p', { si: 1 }]]) as never, of = (group: string, id: string) => ({ [`eval:${group}/${id}`]: { name: id, group, groupLabel: group, unit: '', value: 1, tip: '' } });
+	const at = (was: unknown, now: unknown, held = false, after = params) => {
+		let read: never[] = [];
+		for (const x of itemSources(was)) read = withReading(read, x, params, of(x.group, x.item)) as never;
+		return Object.values(presentEvals([{ status: 'solved', held, params: after, read }], now, ['sw'])[0]!.evals!).map((e) => [e.name, e.value, e.why]);
+	};
+	assert.deepEqual(at(spec(['x']), spec(['x'], [b])), [['x', 1, undefined], ['P', null, NOT_HELD]], 'a group that was added');
+	assert.deepEqual(at(spec(['x', 'z']), spec(['x', 'y'])), [['x', 1, undefined], ['y', null, NOT_HELD]], 'a value read before stays when another item is added');
+	const moved = spec(['x']); (moved.results.datasets[1] as { data: string; points?: string }).points = 'p';
+	assert.deepEqual(at(spec(['x']), moved, true), [['x', null, 'waiting for evaluation']], 'a dataset it stands on');
+	assert.deepEqual([at(moved, moved), at(moved, moved, false, new Map([['p', { si: 2 }]]) as never)], [[['x', 1, undefined]], [['x', null, NOT_HELD]]], 'a param that it names');
+	(moved.results.datasets[0] as { data: string }).data = 'other';
+	assert.deepEqual(at(spec(['x']), moved), [], 'another study');
+	assert.deepEqual(mergeTables([{ id: 't', dataset: 'One', columns: [{ key: '#', kind: 'index', unit: '' }, { key: 'P', kind: 'item', unit: '' }], rows: [{ cells: [1, null], meta: [null, null], errors: [null, 'no'] }], errors: [], runs: ['a'], ms: 1 }, { id: 't', dataset: 'Two', columns: [{ key: '#', kind: 'index', unit: '' }, { key: 'P', kind: 'item', unit: 'W' }], rows: [{ cells: [1, 5], meta: [null, null], errors: [null, null] }], errors: [], runs: ['b'], ms: 1 }] as never).rows.map((r) => r.cells), [[1, 'One', null], [2, 'Two', 5]], 'a table over two studies has the rows of both');
 	const table = (v: number) => ({ id: 't', group: 'b', label: '', orient: 'rows', errors: [], hash: '', runs: ['r'], ms: 0, cached: false, columns: [{ key: '#', name: '#', unit: '', kind: 'index', tip: '' }, { key: 'dataset', name: 'dataset', unit: '', kind: 'dataset', tip: '' }, { key: 'P', name: 'P', unit: 'W', kind: 'item', item: 'P', tip: '' }], rows: [{ cells: [1, 'w = 2', v], meta: [null, null, null], errors: [null, null, null], run: 'r', step: 0 }] }) as never;
 	const g = { id: 'b', label: 'b' }, pt = (label: string, status: string, v: number | null) => ({ label, status, scalars: null, evals: v === null ? { 'eval:b/P': { name: 'P', group: 'b', groupLabel: 'b', unit: 'W', value: null, why: NOT_HELD, tip: '' } } : evalsOfTable(table(v), g) });
 	const t = tableOverSweep(table(5), { points: [pt('w = 1', 'solved', 3), pt('w = 2', 'solved', 5), pt('w = 3', 'solved', null), pt('w = 4', 'error', null)] }, 1);

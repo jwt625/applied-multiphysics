@@ -1512,7 +1512,7 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 				try {
 					const H = (await import(/* @vite-ignore */ '/src/lib/post/headline.ts' as string)) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 					const data = s.model.data;
-					headlines = ((await H.headlines(data?.results, sol, s.mesh, s.activeParams, s.post, { spec: data, label: s.activeLabel, study: s.solvedStudy })) as Array<{ id: string; value: number | null; unit: string; tip: string }>).map((h) => ({ id: h.id, value: h.value, unit: h.unit, ...(h.value === null ? { why: h.tip.slice(0, 200) } : {}) }));
+					headlines = ((await H.headlines(data?.results, sol, s.mesh, s.activeParams, s.post, { spec: data, label: s.activeLabel, study: s.answers })) as Array<{ id: string; value: number | null; unit: string; tip: string }>).map((h) => ({ id: h.id, value: h.value, unit: h.unit, ...(h.value === null ? { why: h.tip.slice(0, 200) } : {}) }));
 				} catch (e) { hlError = (e as Error).message; }
 				const probes: Record<string, { value: number | null; unit: string } | { error: string }> = {};
 				if (pq.length) {

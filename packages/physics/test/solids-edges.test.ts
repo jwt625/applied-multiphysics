@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { prepareRun, runStudy } from '../src/index.ts';
 import { edgeNodes } from '../src/common/mesh.ts';
+import { setGpuSolids } from '../src/elastic/on-gpu.ts';
+import { setGpuSource } from '../src/gpu/device.ts';
 
 type Any = any;
 const at = (p: string): URL => new URL(`../../../${p}`, import.meta.url);
@@ -122,4 +124,21 @@ test('supports on lines are named in coupled runs, and when one condition holds 
   wet.physics.push({ id: 'ac', type: 'acoustics', select: ['dom:st.w'], bcs: [] });
   wet.couplings = [{ id: 'as', type: 'acoustic-structure', from: 'el', to: 'ac' }];
   assert.match(said(await run(wet))[0] ?? '', /keep falling/);
+});
+
+test('a loaded edge next to far larger support forces is named by both processors, an unloaded one by none', async (t) => {
+  const { nodeGpu } = await import('../../rt/src/node-gpu.ts'), d = (await nodeGpu())?.device; if (!d) { t.skip('no graphics processor'); return; }
+  const held = (id: string, at: string, settings: Any): Any => ({ id, type: 'displacement', select: [at], settings });
+  // drawn by 1 mm: 27 MN at a node of the end faces; the edges hold the pressure from above
+  const notes = async (p: string): Promise<string[]> => {
+    const s = plate([held('l', 'bnd:q.left', { ux: '0 m' }), held('r', 'bnd:q.right', { ux: '1 mm' }), held('z0', 'edg:q.left.s.bottom', { uz: '0 m' }), held('z1', 'edg:q.right.s.bottom', { uz: '0 m' }), held('y0', 'edg:q.p0.s', { uy: '0 m' }), { id: 'p', type: 'pressure', select: ['bnd:st.top'], settings: { p } }], [{ id: 's', thickness: '4 m', sketch: ['q'] }], { id: 'st1', type: 'stationary', physics: ['el'] });
+    s.geometry.features.splice(1, 2); return (await runStudy(await prepareRun({ spec: s, library: null } as Any)) as Any).notes ?? [];
+  };
+  try {
+    for (const from of [Infinity, 0]) {
+      setGpuSource(from ? null : async () => ({ device: d as never })); setGpuSolids({ from });
+      const a = await notes('1 Pa'), b = await notes('0 Pa'); assert.equal(a.some((x) => /: solved on the graphics processor/.test(x)), !from);
+      assert.match(a.join(), /carry load: 'z0', 'z1'/); assert.doesNotMatch(b.join(), /carry load/);
+    }
+  } finally { setGpuSource(null); setGpuSolids({}); }
 });

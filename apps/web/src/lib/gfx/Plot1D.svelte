@@ -4,15 +4,15 @@
 	// post worker) in the ported LinePlot (Canvas 2D, nice ticks, log x / y, hover crosshair). Recomputed when the spec,
 	// the solution or the group changes; the latest request wins (a drag of a cut-line end previews through here).
 	// Honesty: a stale solution is badged; items that cannot be evaluated list their reason; absolute units on the axes.
-	import { studiesOf, type Session } from '../workbench/session.svelte';
+	import type { Session } from '../workbench/session.svelte';
 	import LinePlot from '../results/LinePlot.svelte';
 	import SweepMap from '../results/SweepMap.svelte';
 	import PatternPlot from '../results/PatternPlot.svelte';
-	import { growsLive, liveRun, plot1dData, plotGroup, type Plot1DData } from '../results/plot-data';
+	import { growsLive, liveRun, plot1dData, plotGroup, type Plot1DData, type PlotSource } from '../results/plot-data';
 	import { resultsClient, runOf, runStudies } from '../results/api';
 	import { fmtMs } from './ticks';
 	import SolveStudy from './SolveStudy.svelte';
-	import { plotUnsolved, studyOfPlot } from '../state/study-results';
+	import { plotReadsOf } from '../state/study-results';
 	import { onMount, untrack, type ComponentProps } from 'svelte';
 	import type StepPick from './StepPick.svelte';
 	import StepSaved from './StepSaved.svelte';
@@ -26,8 +26,11 @@
 	let asked = $state.raw<{ at: string; step: number } | null>(null);
 	/** chosen, not yet drawn; a newer choice takes its place */
 	let wanted = $state.raw<{ at: string; step: number } | null>(null);
-	const st = $derived(s.solution?.steps);
-	const can = $derived(saved && s.solution && !s.live && s.mesh?.hash === s.solution.meshHash ? lineSteps(spec, saved, s.solution, runStudies(spec, s.solvedStudy)) : null);
+	/** the results of the studies it reads, each of its own study; the first has the steps to choose from */
+	const reads = $derived(plotReadsOf(spec, group)), views = $derived(reads.flatMap((x) => s.resultsFor(x) ?? []));
+	const first = $derived(views[0]?.solution ?? null);
+	const st = $derived(first?.steps);
+	const can = $derived(saved && first && !s.live && views[0]!.mesh?.hash === first.meshHash ? lineSteps(spec, saved, first, runStudies(spec, views[0]!.solvedStudy)) : null);
 	const shown = $derived(asked?.at === at && can?.have.includes(asked.step) ? asked.step : null);
 	const g = $derived(saved && shown !== null ? plotAt(saved, shown, st) : saved);
 	const own = $derived(can?.named.length === 1 ? can.named[0]! : null);
@@ -63,9 +66,7 @@
 	let logY = $state(false);
 	let tok = 0;
 	$effect(() => {
-		const gg = g, sp = spec, sol = s.solution, mesh = s.mesh;
-		const sweep = s.sweep, live = s.live, params = s.activeParams;
-		void s.activeParams;
+		const gg = g, sp = spec, live = s.live, params = s.activeParams, all = views, shownNow = s.resultsFor(s.solvedStudy ?? '');
 		if (!gg || gg.type !== 'plot1d') { out = null; err = gg ? `${gg.id} is a ${gg.type} group` : `no plot group ${group}`; return; }
 		if (gg.enabled === false) { out = null; err = `${gg.id} is disabled (enabled: false): not computed`; return; }
 		if (live && params && growsLive(sp, group, live, params)) {
@@ -75,15 +76,16 @@
 			plot1dData(rc, sp, gg, run).then((d) => { if (t === tok) { out = { ...d, errors: [], notes: [`${live.done} of ${live.of} ${st.kind === 'freq' ? 'frequencies' : st.name ? `${st.name}s` : 'steps'}`] }; err = ''; growing = true; } }, () => {}).finally(() => { rc.release(run.key); if (t === tok) busy = false; });
 			return;
 		}
-		if (sol && mesh && sol.meshHash !== mesh.hash) { out = null; err = 'results out of date: the geometry or mesh changed since the last solve (Compute)'; return; }
-		if (!sol || !mesh) { out = null; err = 'not computed: Compute runs the registered physics module'; return; }
+		const bad = all.length && all.every((v) => v.why) ? all[0]!.why : '';
+		if (bad) { tok++; busy = false; out = null; err = bad; return; }
+		if (!all.length && (reads.length || !shownNow)) { tok++; busy = false; out = null; err = 'not computed: Compute runs the registered physics module'; return; }
 		const t = ++tok, t0 = performance.now();
 		busy = true;
 		void (async () => {
 			try {
-				const run = await runOf(s);
-				if (!run) { if (t === tok) { out = null; err = 'no solution on the current mesh'; } return; }
-				const d = await plot1dData(resultsClient(s.post), sp, gg, run, sweep);
+				const from = new Map<string, PlotSource>();
+				for (const v of all) from.set(v.solvedStudy!, { run: v.why ? null : await runOf(v), sweep: v.sweep, why: v.why, point: v.point, ...(v.tables ? { tables: v.tables } : {}) });
+				const d = await plot1dData(resultsClient(s.post), sp, gg, shownNow ? await runOf(shownNow) : null, shownNow?.sweep ?? null, (x) => from.get(x) ?? null);
 				if (t !== tok) return;
 				out = d; err = ''; growing = false;
 				onms?.(performance.now() - t0);
@@ -93,8 +95,8 @@
 		})();
 	});
 	/** a study that the group reads and that is not solved */
-	const needs = $derived(s.solution ? (out?.errors.length ? (plotUnsolved(spec, group, s.solvedStudy)[0] ?? null) : null) : saved && s.status !== 'solving' && !s.sweep?.done && studiesOf(spec).length > 1 ? studyOfPlot(spec, group) : null);
-	const stale = $derived(!growing && !!s.solution && s.staleSolution);
+	const needs = $derived(!saved || s.status === 'solving' ? null : (reads.find((x) => !views.some((v) => v.solvedStudy === x)) ?? reads.find((x) => s.fieldsLetGo(x) && out?.errors.length) ?? (views.find((v) => v.why)?.solvedStudy ?? null)));
+	const stale = $derived(!growing && views.some((v) => v.stale));
 	const note = $derived(out ? [...out.notes, ...(growing ? [] : [`${fmtMs(out.ms)}`])].join('; ') : '');
 </script>
 
@@ -108,14 +110,14 @@
 	{:else if out && out.series.length}
 		<div class="mp"><LinePlot series={out.series} xLabel={out.xLabel} yLabel={out.yLabel} bind:logX bind:logY viewKey={`${s.startSeq} ${s.model.id} ${group}`} live={growing || s.status === 'solving'} ariaLabel={`1D plot group ${group}`} {note} /></div>
 	{:else}
-		<div class="msg dim">{#if needs && !s.solution}<SolveStudy {s} study={needs} />{:else}{err || (busy ? 'evaluating...' : out?.errors.length ? '' : 'no enabled items: add a Line Graph, Point Graph, Global or Table Graph (+ on the group)')}{/if}</div>
+		<div class="msg dim">{#if needs && !views.length}<SolveStudy {s} study={needs} />{:else}{err || (busy ? 'evaluating...' : out?.errors.length ? '' : 'no enabled items: add a Line Graph, Point Graph, Global or Table Graph (+ on the group)')}{/if}</div>
 	{/if}
 	{#if out?.errors.length}
 		<div class="errs">{#each out.errors as e}<div class="na" data-tip={e.message}>{e.id}: {e.message}</div>{/each}</div>
 		{#if needs}<div class="need"><SolveStudy {s} study={needs} text={false} /></div>{/if}
 	{/if}
 	{#if stale}<div class="badge"><span class="tag warn" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier version of the model</span></div>
-	{:else if s.solutionCoarse}<div class="badge"><span class="tag" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</span></div>{/if}
+	{:else if views.some((v) => v.coarse)}<div class="badge"><span class="tag" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</span></div>{/if}
 </div>
 
 <style>
