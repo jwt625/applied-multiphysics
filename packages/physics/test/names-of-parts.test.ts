@@ -48,3 +48,19 @@ test('parts of a model: names of layers and bodies, and a geometry that cannot b
   assert.equal(tableOf(broken), null);
   assert.ok(share(broken, ['dom:a'], ['dom:a#1']) && !share(broken, ['dom:a'], ['dom:b']) && covered(broken, ['dom:a'], ['dom:a'], ['dom:a']) && !covered(broken, ['dom:a'], ['dom:b'], ['dom:a']));
 });
+
+test('modes: a name that stands for several bodies, each with a material of its own', () => {
+  const model = (materials: Any[]): Any => ({
+    schema: 'amp-spec/0', id: 'm', title: 'm',
+    geometry: { dim: 2, features: [{ id: 'bar', type: 'rect', settings: { size: ['1 um', '1 um'], center: ['0 m', '0 m'] } }, { id: 'row', type: 'array', settings: { input: 'bar', count: 2, step: ['3 um', '0 m'] } }] },
+    materials, physics: [{ id: 'ewg', type: 'em-modes', select: ['dom:row'] }],
+    studies: [{ id: 's', type: 'mode', physics: ['ewg'], settings: { wavelength: '1.55 um', nModes: 1 } }], mesh: { size: { hmax: '0.5 um' } },
+  });
+  const copies = tableOf(model([]))!.domains.map((e) => e.id);
+  assert.equal(copies.length, 2);
+  const [a, b] = copies as [string, string], good = { id: 'a', override: { n: 2 }, select: [a] };
+  assert.deepEqual(reasons(model([good, { id: 'b', override: { n: 3 }, select: [b] }]), 's'), []);
+  assert.ok(reasons(model([good, { id: 'b', override: {}, select: [b] }]), 's').some((r) => /material 'b': no n or eps_r/.test(r)));
+  assert.ok(reasons(model([good]), 's').some((r) => r.includes(`domain ${b}: no material`)));
+  assert.ok(reasons(model([]), 's').some((r) => /domain dom:row: no material/.test(r)));
+});

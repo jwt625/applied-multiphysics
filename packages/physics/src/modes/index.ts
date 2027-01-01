@@ -26,7 +26,7 @@
 //   and H_t use the transformed eps' and nu weights (physical outside the PML for the metric bend); E_z is reported in
 //   bend coordinates (h E_z, metric model); TE fraction, effective area and all values in PML cells are computational-coordinate values.
 
-import { share } from '../common/parts.ts';
+import { holders } from '../common/parts.ts';
 import { because, materialAt } from '../common/missing.ts';
 import { FRESH } from '@amp/spec/fresh';
 import type { FieldData, Mesh, PhysicsModule, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
@@ -305,12 +305,18 @@ function readiness(spec: Spec, physicsId: string, study?: StudyNode): { ready: b
   const mats = spec.materials ?? [];
   for (const d of sel) {
     // fragment pieces 'dom:a&b' belong to the materials selecting 'dom:a' or 'dom:b' (origin-set naming, @amp/geom)
-    const m = mats.find((mm) => mm.select.some((s) => s === d || d.startsWith(`${s}#`) || s.startsWith(`${d}#`) || (!s.includes('#') && pieceOf(d).includes(baseName(s))))) ?? mats.find((mm) => share(spec, mm.select, [d]));
-    if (!m) { reasons.push(`domain ${d}: no material`); continue; }
-    const ov = (m.override ?? {}) as AnyRec;
-    const v = ov.n ?? ov.eps_r;
-    if (v === undefined && !m.ref) reasons.push(`material '${m.id}': no n or eps_r`);
-    if (v === NA || (typeof v === 'object' && v !== null && (v as AnyRec).value === NA)) reasons.push(`material '${m.id}': n is N/A`);
+    const exact = mats.find((mm) => mm.select.includes(d)), found = exact ? null : holders(spec, d, mats.map((mm) => mm.select));
+    const named = exact ?? mats.find((mm) => mm.select.some((s) => d.startsWith(`${s}#`) || s.startsWith(`${d}#`) || (!s.includes('#') && pieceOf(d).includes(baseName(s)))));
+    // one name can stand for several bodies, each with a material of its own
+    const on = found ? mats.filter((_, i) => found.lists.has(i)) : named ? [named] : [];
+    if (!on.length) { reasons.push(`domain ${d}: no material`); continue; }
+    for (const b of found?.bare ?? []) reasons.push(`domain ${b}: no material`);
+    for (const m of on) {
+      const ov = (m.override ?? {}) as AnyRec;
+      const v = ov.n ?? ov.eps_r;
+      if (v === undefined && !m.ref) reasons.push(`material '${m.id}': no n or eps_r`);
+      if (v === NA || (typeof v === 'object' && v !== null && (v as AnyRec).value === NA)) reasons.push(`material '${m.id}': n is N/A`);
+    }
   }
   for (const b of (ph.bcs ?? []) as AnyRec[]) if (b.type !== 'pec' && b.type !== 'pmc') reasons.push(`bc '${String(b.id)}': type ${String(b.type)} not supported by em-modes (pec, pmc)`);
   // the same sentences as in the run

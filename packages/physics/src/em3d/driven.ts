@@ -128,7 +128,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   for (const b of of('pmc')) for (const f of facetsOf(b)) { const v = s.faces.vertices(f), n = Array.from(s.faces.at(f).n.subarray(0, 3)); for (const [i, j] of [[0, 1], [0, 2], [1, 2]] as const) { const e = hm.edgeIndex(v[i], v[j])!, h = magnetic.get(e); if (h) h.push(n); else magnetic.set(e, [n]); } }
 
   for (const j of heightJumps(spec, mesh, mask, (t, u) => md0.epsRe[t] === md0.epsRe[u] && md0.epsIm[t] === md0.epsIm[u] && md0.mu[t] === md0.mu[u]))
-    note(`warning: the cells of layer '${j.thick}' are ${(j.hThick / j.hThin).toPrecision(2)} times as high as those of layer '${j.thin}' beside it (${(j.hThick * 1e3).toPrecision(2)} and ${(j.hThin * 1e3).toPrecision(2)} mm) in the same material; such a jump can change S by a few hundredths. Let the heights grow in steps of about 3: split '${j.thick}' into layers of rising thickness, or give it more cells (nz)`);
+    note(`warning: the cells of layer '${j.thick}' are ${(j.hThick / j.hThin).toPrecision(2)} times as high as those of layer '${j.thin}' beside it (${(j.hThick * 1e3).toPrecision(2)} and ${(j.hThin * 1e3).toPrecision(2)} mm) in the same material; such a jump can change S by a few hundredths. Let the heights grow in steps of about 3: split '${j.thick}' into layers of rising thickness, or give it more cells`);
 
   // matched layer
   let layerSpec: LayerSpec | null = null, layerGeo: LayerGeometry | null = null;
@@ -138,7 +138,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     layerGeo = layerGeometry(mesh, s, layerSpec);
     const cut = endsInLayer(mesh, s, layerSpec, layerGeo, (t, u) => md0.epsRe[t] === md0.epsRe[u] && md0.epsIm[t] === md0.epsIm[u] && md0.mu[t] === md0.mu[u]);
     if (cut.length) note(`warning: ${cut.map((d) => `'${d}'`).join(', ')} ${cut.length > 1 ? 'go' : 'goes'} on from the model into the matched layer '${b.id}' but ${cut.length > 1 ? 'end' : 'ends'} inside it; a wave guided there comes back from the end. Let the material run to the outer side of the layer`);
-    if (oneCellThick(mesh, s, layerSpec, layerGeo)) note(`warning: the matched layer '${b.id}' is only one cell thick in places; the wave that comes back changes S by up to about 0.1 (0.01 with two cells, measured in a guide) and the radiated power by several percent. Use at least two cells across it (nz of its layers, a smaller hmax, or a thicker layer)`);
+    if (oneCellThick(mesh, s, layerSpec, layerGeo)) note(`warning: the matched layer '${b.id}' is only one cell thick in places; the wave that comes back changes S by up to about 0.1 (0.01 with two cells, measured in a guide) and the radiated power by several percent. Use at least two cells across it (more cells through its layers, smaller elements, or a thicker layer)`);
   }
   for (const b of of('port')) if (pmls[0] && facetsOf(b).some((f) => s.faces.cellsOf(f, mask).some((t) => layerCell[t]))) throw new Error(portInLayer(b.id, pmls[0].id));
   const waveBc = of('plane-wave')[0];

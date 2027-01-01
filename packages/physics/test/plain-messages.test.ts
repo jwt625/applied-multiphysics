@@ -29,3 +29,16 @@ test('no message names a file, a function or an option of the code', () => {
   });
   assert.deepEqual(bad, []);
 });
+
+test('no message or description names a mesh setting by its key in the model file', () => {
+  const KEY = /\b(?:mesh\.(?:refine|size|budget)|size\.(?:hmax|hmin|hmaxZ|grading)|hmax|hmin|hmaxZ|nz)\b|\bdz\b(?! =)/, bad: string[] = [];
+  // the integral over r dr dz is no setting
+  for (const [f, s] of text) s.split('\n').forEach((line, i) => {
+    if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+    for (const m of line.matchAll(/'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) {
+      const said = (m[1] ?? m[2] ?? '').replace(/\$\{[^{}]*\}/g, '*');
+      if (said.includes(' ') && !/[=;]>|\$\{|=== /.test(said) && KEY.test(said)) bad.push(`${f}:${i + 1}: ${said.slice(0, 120)}`);
+    }
+  });
+  assert.deepEqual(bad, []);
+});

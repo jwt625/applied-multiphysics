@@ -243,7 +243,7 @@ export function meshRevolved(g: Geometry2D, o: RevolveOptions): Mesh {
   const al = angle / nS, [sa, ca] = detmath.sinCos(al), [sh, ch] = detmath.sinCos(al / 2), lost = 1 - (order === 2 ? sa / 2 + (4 / 3) * sh * (1 - ch) : sa / 2) / (al / 2), warnings: string[] = [];
   if (order === 2 ? lost > 0.002 : al > Math.PI / 3 + 1e-9) warnings.push(`revolve '${o.id}': ${nS} sectors of ${((al * 180) / Math.PI).toPrecision(3)} degrees lose ${(100 * lost).toPrecision(2)} % of the volume of round parts; use more sectors (absent: at most 45 degrees each)`);
   const poor = mesh.quality?.nPoor ?? 0;
-  if (poor) warnings.push(`revolve '${o.id}': ${poor} of ${dom.length} cells are thin (shape below 0.1): the cell size in the sketch and the length of the sector differ much; change mesh.size.hmax or the number of sectors`);
+  if (poor) warnings.push(`revolve '${o.id}': ${poor} of ${dom.length} cells are thin (shape below 0.1): the cell size in the sketch and the length of the sector differ much; change the largest element size or the number of sectors`);
   if (warnings.length) mesh.warnings = warnings;
   mesh.stats = { nodes: mesh.nodes.length / 3, cells: dom.length, facets: fb.length, tris2d: nT, sectors: nS, droppedDegenerate: dropped, mesh2d_ms: t2d - t0, total_ms: performance.now() - t0 };
   return mesh;

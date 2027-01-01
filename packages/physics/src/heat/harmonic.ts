@@ -166,7 +166,7 @@ export async function solveHarmonic(given: HeatProblem, freqs: readonly number[]
     tellStep(progress, grid, i, scalars);
   }
   endDirect();
-  if (coarse > MAX_CELL_PER_DEPTH) notes.push(`warning: the mesh does not resolve the decay of the amplitude: ${Number((1 / coarse).toPrecision(2))} cells per thermal depth sqrt(2 k / (rho cp w)) in ${coarseAt}. Refine there (mesh.refine) or lower the frequency`);
+  if (coarse > MAX_CELL_PER_DEPTH) notes.push(`warning: the mesh does not resolve the decay of the amplitude: ${Number((1 / coarse).toPrecision(2))} cells per thermal depth sqrt(2 k / (rho cp w)) in ${coarseAt}. Add a refinement there or lower the frequency`);
   if (below) notes.push('warning: mean minus amplitude falls below 0 K at some places; the stated amplitude is too large for the mean');
   const active = S.active.reduce((s, v) => s + v, 0);
   const sol = await makeSolution({

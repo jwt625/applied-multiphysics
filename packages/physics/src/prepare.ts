@@ -174,7 +174,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   const conductivityOfT = heatConductivity(spec.materials ?? [], solvedNodes, (m) => libraryOf(lib, m) as ConductivityLibrary | null, notes);
   const heatCapacityOfT = heatConductivity(spec.materials ?? [], solvedNodes, (m) => libraryOf(lib, m) as ConductivityLibrary | null, notes, 'cp');
   const unused = unusedMeshSettings(raw);
-  if (unused.length) notes.push(`mesh: ${unused.join(', ')} have no effect on this 3D geometry (maxLayerAspect is for stacks of layers; boxes use hmax, hmaxZ, and hmin and grading together with mesh.refine)`);
+  if (unused.length) notes.push(`mesh: no effect on this 3D geometry: ${unused.map((k) => MESH_WORDS[k.replace('mesh.size.', '')] ?? k).join(', ')} (the limit for thin layers is for stacks of layers; boxes use the largest element size, the one along z, and with a refinement also the smallest size and the growth)`);
   const semi = types.includes('semiconductor')
     ? semiMaterials(spec.materials ?? [], lib, (id) => materialT((spec.materials ?? []).find((m) => m.id === id)!, scopeOf(spec), args.T, undefined, false, [])) : undefined;
   if (semi) for (let i = notes.length - 1; i >= 0; i--) if (/^materials\.[^ ]+\.T: .* has no effect \(no library reference/.test(notes[i]!)) notes.splice(i, 1);
@@ -262,9 +262,9 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
     let level = 0;
     const mk = (): Mesh => { const h = meshFromSpec(raw, { order, halvings: level }); return tets ? hexToTet10(h) : h; };
     const m = mk();
-    notes.push(`mesh: graded box grid (${m.cells.type}), nested levels by halving every cell`);
+    notes.push(`mesh: a grid of boxes that is finer at the refinements; a finer level halves every cell`);
     const grow = ms.size?.grading !== undefined ? R.q(ms.size.grading) : 0;
-    if (grow > 0.3) notes.push(`mesh: size.grading = ${Number(grow.toPrecision(3))} acts like 0.26 on a grid of boxes, where neighbouring cells differ in size by at most a factor of 1.3`);
+    if (grow > 0.3) notes.push(`mesh: a growth of the elements of ${Number(grow.toPrecision(3))} acts like 0.26 on a grid of boxes, where neighbouring cells differ in size by at most a factor of 1.3`);
     return { m, refine: () => { level++; return mk(); } };
   }
   if (G.dim === 3 && G.solids.length === 1 && G.solids[0]!.type === 'box' && order === 2) {
@@ -812,6 +812,8 @@ function irrelevant(m: { id: string; select: readonly string[] }, p: string, mc:
   return doms.length > 0 && !mc.nodes.some((n) => !(tensor && mc.fullStiffness?.has(`${n.id} ${m.id}`)) && (swelling ? n.type === 'moisture' : (NEEDS[n.type] ?? []).includes(p)) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
 }
 
+/** mesh settings in the words of the page */
+const MESH_WORDS: Readonly<Record<string, string>> = { 'mesh.refine': 'the refinements', hmin: 'the smallest element size', hmaxZ: 'the element size along z', grading: 'the growth of the elements', maxLayerAspect: 'the limit for thin layers' };
 /** Mesh settings a 3D box list or single cylinder does not read. A cylinder takes all but maxLayerAspect. */
 function unusedMeshSettings(raw: Record<string, unknown>): string[] {
   const g = raw.geometry as { dim: number; features: Array<{ type: string }> };

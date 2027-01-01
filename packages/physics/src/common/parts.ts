@@ -53,3 +53,11 @@ export function covered(spec: Spec, sel: readonly string[], by: readonly string[
   const B = partsOf(t, by), W = partsOf(t, within), own = [...partsOf(t, sel)].filter((d) => W.has(d));
   return own.length > 0 && own.every((d) => B.has(d));
 }
+
+/** The lists that name a body of `sel`, by their place, and the bodies of it that no list names; null where the geometry or the name does not tell. */
+export function holders(spec: Spec, sel: string, lists: ReadonlyArray<readonly string[]>): { lists: Set<number>; bare: string[] } | null {
+  const t = tableOf(spec);
+  if (!t || resolveEntityIds(t, 'domains', [sel]).unknown.length) return null;
+  const own = [...partsOf(t, [sel])], held = lists.map((l) => partsOf(t, l));
+  return { lists: new Set(held.flatMap((h, i) => (own.some((d) => h.has(d)) ? [i] : []))), bare: own.filter((d) => !held.some((h) => h.has(d))).map((d) => t.domains[d]!.id) };
+}

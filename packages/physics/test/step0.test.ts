@@ -224,7 +224,7 @@ test('planned types and settings are valid in a model and stop its runs with a s
     [{ physics: [{ id: 'x', type: 'elastic', select: ['dom:p'], settings: { model: 'plane-stress' } }], override: { E: '1 GPa', nu: 0.3, rho: '1 kg/m^3' }, studies: st({ type: 'eigen', settings: { nModes: 1, complex: true } }) }, /complex eigenvalue search/],
   ];
   for (const [o, re] of cases) { const spec = rect(1, 1, 1, o), rd = studyReadiness(spec, 'st'); assert.ok(rd.reasons.some((x) => re.test(x)), rd.reasons.join('; ')); assert.equal(validateSpec(spec, physicsRegistry()).ok, true, String(re)); }
-  assert.throws(() => meshFromSpec({ ...rect(1, 1, 1), mesh: { size: { hmax: '1 m', hmaxZ: '1 m' } } } as Any, { order: 1 }), /hmaxZ sets the cell size along z of geometries made of boxes/);
+  assert.throws(() => meshFromSpec({ ...rect(1, 1, 1), mesh: { size: { hmax: '1 m', hmaxZ: '1 m' } } } as Any, { order: 1 }), /an element size along z works in geometries made of boxes/);
 });
 
 test('a material can name alternative values of its library file; an unknown name stops the run', async () => {

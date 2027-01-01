@@ -5,8 +5,7 @@
 	// here it is listed and can be taken back. Each change is one operation of the model.
 	import type { View } from '@amp/spec';
 	import type { Field } from '../schema/form';
-	import { nested, without } from '../schema/nested';
-	import { tidy } from '../gfx/view-ops';
+	import { withValue } from '../gfx/view-ops';
 	import Tool from '../ui/Tool.svelte';
 	import FieldTree, { type Shared } from './FieldTree.svelte';
 
@@ -15,7 +14,7 @@
 		/** why the camera of the picture cannot be saved now ('' = it can) */ no: string; backNo: string; onsave: () => void; onback: () => void; onput: (v: View | null, what: string) => void;
 	} = $props();
 	const LISTS = [['hide', 'hidden'], ['show', 'shown'], ['highlight', 'marked']] as const;
-	const put = (rel: string, v: unknown) => onput(tidy((v === undefined ? without(view ?? {}, rel) : nested((view ?? {}) as Record<string, unknown>, rel, v)) as View), `view: ${rel.slice(1).replaceAll('/', ' ')}`);
+	const put = (rel: string, v: unknown) => onput(withValue(view, rel, v), `view: ${rel.slice(1).replaceAll('/', ' ')}`);
 	const mine = $derived<Shared>({ ...w, onset: (p, v) => put(p.slice(at.length), v), dimOf: () => dim });
 	/** what does nothing in this picture */
 	const idle = (k: string) => (dim < 3 && ['from', 'projection', 'grid'].includes(k)) || (k === 'highlightColor' && !view?.highlight?.length) || (k === 'undeformed' && !at.startsWith('/results')) || (k === 'color' && at.startsWith('/results'));

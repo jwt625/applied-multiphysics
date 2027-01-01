@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { parseSpecText } from '@amp/spec';
 import { physicsRegistry, studyReadiness } from '@amp/physics';
 import { optionProblems } from '../src/lib/state/options.ts';
+import { withValue } from '../src/lib/gfx/view-ops.ts';
 import { paramViews, rangeTyped } from '../src/lib/state/params.ts';
 
 type D = Record<string, any>;
@@ -54,4 +55,12 @@ test('the bodies whose elements a view keeps are offered as soon as there is a c
 	const src = readFileSync(new URL('../src/lib/workbench/SavedView.svelte', import.meta.url), 'utf8');
 	assert.match(src, /x\.key !== 'of' \|\| x\.value !== undefined \|\| !!view\?\.elements\?\.where/);
 	assert.match(src, /parts\('\/elements\/of'.*startsWith\('dom:'\)/);
+});
+
+test('the condition of a view takes the bodies it was for along when it is emptied', () => {
+	const v = { color: 'quality', elements: { where: 'x < 0', of: ['dom:a'] } } as never;
+	assert.deepEqual(withValue(v, '/elements/where', undefined), { color: 'quality' });
+	assert.deepEqual(withValue(v, '/elements/of', undefined), { color: 'quality', elements: { where: 'x < 0' } });
+	assert.deepEqual(withValue(v, '/elements/where', 'y < 0'), { color: 'quality', elements: { where: 'y < 0', of: ['dom:a'] } });
+	assert.equal(withValue({ elements: { where: 'x < 0', of: ['dom:a'] } } as never, '/elements/where', undefined), null);
 });
