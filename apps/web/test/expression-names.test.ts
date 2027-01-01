@@ -13,6 +13,8 @@ import { evalItemAt, indexSpec, type AdapterRun } from '../src/lib/results/adapt
 import { namesIn } from '../src/lib/state/pick.ts';
 import { fitting, formulaNames, FUNCTION_WORDS, resultNames, wordAt, type ExprGroup } from '../src/lib/results/expression-names.ts';
 
+const { comboAttrs } = await import('../src/lib/ui/combo.ts').catch(() => ({ comboAttrs: () => ({}) as never }));
+
 type O = Record<string, any>;
 const words = { resultWord, sureResults }, reg = physicsRegistry(), library = defaultLibrary();
 const TAIL = new Set(['place', 'params', 'functions']);
@@ -114,4 +116,19 @@ test('typing finds names and plain words; a picked name takes the place of the o
 	assert.deepEqual(wordAt('2*', 2), { from: 2, to: 2, typed: '' });
 	assert.deepEqual(wordAt('a + mises', 4, 9), { from: 4, to: 9, typed: 'mises' });
 	assert.deepEqual(wordAt('5 mm', 4), { from: 0, to: 4, typed: '' });
+});
+
+test('a parameter with the name of a result is not offered: the evaluator refuses it, or reads the result', async () => {
+	const spec = read('silicon-plate-waves'), ctx = await prepareRun({ spec, studyId: 'x_point', physicsId: 'solid', hFactor: 3, level: 0, library } as never), sol = (await runStudy(ctx, { studyId: 'x_point' } as never)) as Solution;
+	const data = { ...spec, results: { datasets: [{ id: 'd', type: 'solution', data: 'x_point' }], evaluations: [{ id: 'e', data: 'd', items: [{ id: 'a', type: 'max', expr: '1' }, { id: 'b', type: 'global', expr: '1' }] }] } };
+	for (const i of [0, 1]) {
+		const names = resultNames({ data, pointer: `/results/evaluations/0/items/${i}/expr`, params: resolveParams(spec.params).info, words, sol, mesh: ctx.mesh as Mesh, solved: 'x_point' }).find((g) => g.id === 'params')!.names.map((n) => n.insert);
+		assert.deepEqual(names, ['a', 't_si', 'h']);
+	}
+});
+
+test('the field says to a screen reader that its list is open and which name is chosen', () => {
+	assert.deepEqual(comboAttrs(false, 'c1', 0), { 'aria-expanded': 'false', 'aria-controls': null, 'aria-activedescendant': null });
+	assert.deepEqual(comboAttrs(true, 'c1', 3), { 'aria-expanded': 'true', 'aria-controls': 'c1-l', 'aria-activedescendant': 'c1-3' });
+	assert.equal(comboAttrs(true, 'c1', -1)['aria-activedescendant'], null, 'nothing is chosen');
 });

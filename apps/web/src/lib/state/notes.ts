@@ -65,7 +65,7 @@ export function linkPieces(text: string): Piece[] {
 		let t = m[0];
 		// the punctuation of the sentence around it, and a bracket that was opened before it
 		for (;;) { const c = t.at(-1)!; if (/[.,;:!?]/.test(c) || (c === ')' && t.split(')').length > t.split('(').length) || (c === ']' && t.split(']').length > t.split('[').length)) t = t.slice(0, -1); else break; }
-		const href = /^http/i.test(t) ? webUrl(t) : webUrl(`https://doi.org/${encodeURI(t)}`);
+		const href = /^http/i.test(t) ? webUrl(t) : webUrl('https://doi.org/', t);
 		if (!href) continue;
 		if (m.index > from) out.push({ text: text.slice(from, m.index) });
 		out.push({ text: t, href });
@@ -74,8 +74,9 @@ export function linkPieces(text: string): Piece[] {
 	if (from < text.length) out.push({ text: text.slice(from) });
 	return out;
 }
-function webUrl(t: string): string | null {
-	try { const u = new URL(t); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname ? u.href : null; } catch { return null; }
+/** null: no web address, or broken characters that cannot stand in one */
+function webUrl(t: string, doi = ''): string | null {
+	try { const u = new URL(t + encodeURI(doi)); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname ? u.href : null; } catch { return null; }
 }
 
 /** kinds of origin in model files that the form does not offer */

@@ -20,10 +20,18 @@ From the first solve to the plots and tables of the hot-arm actuator in at most 
 - Only 1440 and 390 px are checked; the phone needs no building comfort, but nothing may overlap or run over.
 
 ## Tasks
-- [ ] Expression list
-- [ ] First plot and table
-- [ ] Sources and notes
-- [ ] Merge, steps of the three trials, full suite
-- [ ] Independent audit
+- [x] Expression list
+- [x] First plot and table
+- [x] Sources and notes
+- [x] Merge, steps of the three trials, full suite
+- [x] Independent audit
 
 Progress of each part: `lanes/2026-12-31-expression-list.md`, `lanes/2026-12-31-first-results.md`, `lanes/2026-12-31-notes-editing.md`.
+
+## State, 2026-12-31 20:41 PST
+- The three parts are merged on `results-expressions`. An independent audit found eight faults, none a blocker; all are repaired, each with a test that failed before (list in the lane file of the first results).
+- Goal of 25 steps from the first solve to the plots and tables of the hot arm: 23 with the names that are made, **missed with 51** when the ids and labels of the original are typed too. Before this phase 70, counted the same way.
+- Whole trials at 1440 px, audit: hot arm 208 of 230, grating 300 of 340, beam with blocks 243 of 240 (missed, the same as in 0.3.3). Hot arm at 390 px 251 of 270. All numbers equal to the originals.
+- Mode studies: the kept table is one row with the values of every mode, because the evaluator cannot read a numbered value for the mode of its own row. A row per mode would need a change of the evaluator; not done.
+- Open: 64 older test files have no recorded run time in `packages/eval/scripts/slow-tests.json`, so the test of the planner is near its edge; refresh on an idle machine.
+- Not checked: a real screen reader, a real phone, sweeps over mode studies in the browser.

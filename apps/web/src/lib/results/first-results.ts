@@ -8,10 +8,12 @@ import { applyPatch, units, type ResultSection } from '@amp/spec';
 import type { JsonPatchOp, Solution } from '@amp/spec/types';
 import { resolveEntityIds } from '@amp/geom';
 import { physicsInfo } from '../icons/map.ts';
+import { rowOfMode } from '../state/modes.ts';
 import { datasetStudy } from '../state/study-results.ts';
 import { RECIPES } from '../state/setup-recipes.ts';
 import { shapeFor } from '../state/setup-shapes.ts';
 import { physicsOf } from './chains.ts';
+import { AXIS, idsOf } from './expression-names.ts';
 import { allIds, appendPatch, componentExpr, freshId, quickViewPatch, type PlotCtx, type QuickView } from './plot-ops.ts';
 import { runStudies, type ResultsClient, type ResultsRun } from './api.ts';
 
@@ -33,13 +35,24 @@ export interface FirstResults {
 }
 export type FirstAnswer = FirstResults | { ok: false; reason: string };
 
-/** the largest numbers of scalars taken into a table, in the order of the solver */
-const PER_PHYSICS = 6, MODES = 6, MOST = 12;
+export interface FirstCtx extends PlotCtx {
+	/** plain words of a result name (packages/physics, result-words.ts), for the label of the shown picture */
+	word?: ((types: readonly string[], name: string, ids?: ReadonlySet<string>) => { text: string } | null) | null;
+	/** the single values at every solved point of a sweep */
+	points?: ReadonlyArray<Solution['scalars']>;
+}
+
+/** the largest numbers of scalars taken into a table, in the order of the solver; bands by their two edges */
+const PER_PHYSICS = 6, BANDS = 6, MOST = 12;
 /** what was given or describes the mesh and the ports; the parts of a complex value whose size is listed */
 const ASIDE = /^(freq|cellsPerDepth|beta|k[xyz]|S\w*_dB)(_\d+)*$/;
 const PART = /_(re|im|phase|dB)$/;
-/** the order of importance: modes by their frequency or index, then their quality; the modes of a port last */
-const rank = (name: string, eigen: boolean): number => (eigen ? (/^(f|neff|E_re)(_\d+)+$/.test(name) ? 0 : /^Q_\d+$/.test(name) ? 1 : 2) : /^neff(_\d+)+$/.test(name) ? 1 : 0);
+/** the modes of a port come last */
+const rank = (name: string): number => (/^neff(_\d+)+$/.test(name) ? 1 : 0);
+/** a value of a pair of modes: the coupling rate; its parts and other forms are left out */
+const PAIR = /_\d+_\d+$/, RATE = /^g0_(\d+)_(\d+)$/;
+/** sizes that hang on the amplitude of a mode, which is only normalised */
+const SCALED = /^((powerW|V|V_\w+)_\d+|\w+_(max|min))$/;
 /** curves of a line plot, all in one unit */
 const CURVES = 4;
 const NAME = /^[A-Za-z_]\w*(\.[A-Za-z_]\w*)?$/;
@@ -52,31 +65,59 @@ export function readable(unit: string, v: number): string {
 	try { units.parseUnit(p + unit); return p + unit; } catch { return unit; }
 }
 
-interface Scalar { expr: string; name: string; unit: string; physics: string; /** it has a value of its own at every step */ stepped: boolean; /** and is more than the step itself or a constant */ varies: boolean }
-/** The single values of the solution: one name for those with a value per step, and not the copies without the name of a physics. */
-function scalarsOf(sol: Solution, physics: readonly string[]): Scalar[] {
+interface Scalar { expr: string; name: string; unit: string; physics: string; /** it has a value of its own at every step */ stepped: boolean; /** and is more than the step itself or a constant */ varies: boolean; /** of a mode: its number from 1, the name with it, and the name that the word list knows */ mode?: number; id?: string; say?: string }
+/** The single values of the solution (of an eigenvalue study those of every mode, numbered as in the table of modes; `bands`: of the path of a band structure): one name for those with a value per step, and not the copies without the name of a physics. */
+function scalarsOf(sol: Solution, physics: readonly string[], bands: boolean): Scalar[] {
 	const all = sol.scalars ?? {}, st = sol.steps, n = st?.values.length ?? 1, out: Scalar[] = [], seen = new Set<string>();
-	const perStep = n > 1 && (st!.kind === 'freq' || (st!.kind === 'param' && st!.unit !== '1')), eigen = st?.kind === 'eigen';
+	const perStep = n > 1 && (st!.kind === 'freq' || (st!.kind === 'param' && st!.unit !== '1')), eigen = st?.kind === 'eigen', stepOf = rowOfMode(sol);
+	/** the fields of this physics are those of the modes */
+	const swings = (p: string | undefined) => eigen && sol.fields.some((f) => f.step !== undefined && (p === undefined || f.physics === undefined || f.physics === p));
 	const tagged = (k: string) => physics.find((p) => k.startsWith(`${p}.`));
 	for (const [k, v] of Object.entries(all)) {
 		if (!Number.isFinite(v.value) || !NAME.test(k)) continue;
 		const own = tagged(k);
 		if (!own && physics.some((p) => Object.hasOwn(all, `${p}.${k}`))) continue;
 		const m = /^(.*\D)_(\d+)$/.exec(k), base = m?.[1] ?? '', per = perStep && !!m && Array.from({ length: n }, (_, i) => `${base}_${i}`).every((x) => Number.isFinite(all[x]?.value));
-		if (eigen && m && Number(m[2]) >= MODES) continue;
 		const key = per ? base : k, name = own ? key.slice(own.length + 1) : key, tail = per ? '_0' : '';
 		if (seen.has(key) || ASIDE.test(name) || (PART.test(key) && Object.hasOwn(all, `${key.replace(PART, '_abs')}${tail}`))) continue;
+		let as: Pick<Scalar, 'mode' | 'id' | 'say'> = {};
+		if (swings(own)) {
+			const [, what = '', of] = /^(.+)_(\d+)$/.exec(name) ?? [], pair = RATE.exec(name);
+			if (bands ? !/^f(min|max)_\d+$/.test(name) || Number(of) >= BANDS : SCALED.test(name) || (PAIR.test(name) && !pair) || Object.hasOwn(all, `${k}_0`)) continue;
+			if (!bands && pair) {
+				// light and motion number their modes apart, the table of modes counts them in one list
+				const moves = physics.find((p) => Object.hasOwn(all, `${p}.meff_0`)), light = physics.find((p) => p !== moves && Object.hasOwn(all, `${p}.f_0`));
+				const a = light ? stepOf(`${light}.f`, Number(pair[1])) : null, b = moves ? stepOf(`${moves}.f`, Number(pair[2])) : null;
+				if (a === null || b === null || a >= n || b >= n) continue;
+				as = { id: `g0_mode${a + 1}_mode${b + 1}`, say: `g0_${a}_${b}` };
+			}
+			else if (!bands && of) {
+				const at = stepOf(k.slice(0, -of.length - 1), Number(of));
+				if (at === null || at >= n) continue;
+				as = { mode: at + 1, id: `mode${at + 1}_${what}`, say: `${what}_${at}` };
+			}
+		}
 		seen.add(key);
 		const y = per ? Array.from({ length: n }, (_, i) => all[`${base}_${i}`]!.value) : [v.value];
 		const expr = own || physics.length !== 1 ? key : `${physics[0]}.${key}`;
 		out.push({
 			expr, name, unit: v.unit === '1' ? '' : readable(v.unit, Math.max(...y.map(Math.abs))), physics: own ?? (physics.length === 1 ? physics[0]! : ''),
-			stepped: per, varies: per && y.some((x) => x !== y[0]) && !y.every((x, i) => x === st!.values[i]),
+			stepped: per, varies: per && y.some((x) => x !== y[0]) && !y.every((x, i) => x === st!.values[i]), ...as,
 		});
 	}
 	const count = new Map<string, number>();
-	out.sort((a, b) => rank(a.name, eigen) - rank(b.name, eigen));
-	return out.filter((s) => { const c = (count.get(s.physics) ?? 0) + 1; count.set(s.physics, c); return eigen || c <= PER_PHYSICS; }).slice(0, MOST);
+	const edge = (s: Scalar) => 2 * Number(/\d+$/.exec(s.name)?.[0] ?? 0) + (s.name.startsWith('fmax') ? 1 : 0);
+	if (eigen && !bands) {
+		// one unit for a quantity of all modes, also for a body that moves freely at 0 Hz
+		const same = (s: Scalar) => out.filter((x) => x.mode && x.physics === s.physics && x.name.replace(/\d+$/, '') === s.name.replace(/\d+$/, ''));
+		const size = (s: Scalar) => Math.abs((all[s.expr] ?? all[s.name])!.value), solver = (s: Scalar) => (all[s.expr] ?? all[s.name])!.unit;
+		for (const s of out) if (s.mode && s.unit) s.unit = readable(solver(s), Math.max(...same(s).map(size)));
+		// the frequency or index of all modes, then the other values mode by mode, then what belongs to no single mode
+		const first = (s: Scalar) => /^(f|neff|E_re)_\d+$/.test(s.name), place = (s: Scalar) => (!s.mode ? 2 : first(s) ? 0 : 1);
+		return out.sort((a, b) => place(a) - place(b) || (a.mode ?? 0) - (b.mode ?? 0));
+	}
+	out.sort((a, b) => (bands && swings(a.physics || undefined) && swings(b.physics || undefined) ? edge(a) - edge(b) : rank(a.name) - rank(b.name)));
+	return out.filter((s) => { const c = (count.get(s.physics) ?? 0) + 1; count.set(s.physics, c); return bands || c <= PER_PHYSICS; }).slice(0, MOST);
 }
 
 /** steps with values of the fields of a physics; null: one value for all steps */
@@ -89,7 +130,7 @@ function stepsOf(sol: Solution, physics: string): number[] | null {
  * The patch for the solved study of `ctx`. `quick`: the shown picture (null: a saved plot or none is shown, the plot of
  * the start page stands for it). `drop`: keys of entries that gave no value.
  */
-export function firstResults(ctx: PlotCtx, quick: QuickView | null, drop: ReadonlySet<string> = new Set()): FirstAnswer {
+export function firstResults(ctx: FirstCtx, quick: QuickView | null, drop: ReadonlySet<string> = new Set()): FirstAnswer {
 	const sol = ctx.sol, mesh = ctx.mesh, study = runStudies(ctx.data, ctx.study)[0];
 	if (!sol || !mesh || !study || !isObj(ctx.data)) return { ok: false, reason: NOT_COMPUTED };
 	let data: unknown = ctx.data;
@@ -114,11 +155,16 @@ export function firstResults(ctx: PlotCtx, quick: QuickView | null, drop: Readon
 		const r = RECIPES[str(p.type)]?.({ space, shape: shapeFor(space, couplings), physics: physics.map((x) => str(x.type)), couplings, study: str(inner.type) }), plot = typeof r === 'string' ? undefined : r?.plots.find((x) => !x.line);
 		return plot ? { label: plot.label, items: plot.items.map((it) => ({ ...it, expr: str(it.expr).replaceAll('$', str(p.id)) })) } : null;
 	};
+	/** the field in plain words: "Magnetic vector potential along z" */
+	const called = (p: O, field: string, axis = ''): string => {
+		const text = ctx.word?.([str(p.type), ...couplings], field, idsOf(ctx.data))?.text;
+		return text ? `${text[0]!.toUpperCase()}${text.slice(1)}${AXIS[axis] ? ` ${AXIS[axis]}` : ''}` : physicsInfo(str(p.type)).full;
+	};
 	const bent = (items: readonly O[], p: string) => items.filter((it) => it.type === 'deformation' && held(str(it.expr).split('.').at(-1)!, p)).map((it) => ({ ...it, id: freshId(used, 'dfm') }));
 	/** the first field of a physics, when the plot of the start page has no values here */
 	const plain = (p: O): { label: string; items: O[] } | null => {
 		const f = sol.fields.find((x) => (x.physics === undefined ? ids.length === 1 : x.physics === p.id) && ['H1P1', 'H1P2', 'DG0'].includes(x.space));
-		return f ? { label: physicsInfo(str(p.type)).short, items: [{ type: 'surface', expr: componentExpr(str(p.id), f.name, -1, f.components, space === '2d-axisym') }] } : null;
+		return f ? { label: called(p, f.name), items: [{ type: 'surface', expr: componentExpr(str(p.id), f.name, -1, f.components, space === '2d-axisym') }] } : null;
 	};
 	let first = '', main: { expr: string; unit?: string; physics: string } | null = null;
 	for (const id of [shown, ...ids.filter((x) => x !== shown)]) {
@@ -135,7 +181,7 @@ export function firstResults(ctx: PlotCtx, quick: QuickView | null, drop: Readon
 			if (drop.has(key) || plotted.has(expr)) continue;
 			for (const x of [q.id, ...arr(node.items).map((i) => str(i.id))]) used.add(x);
 			const same = recipe?.items.some((i) => i.type === 'surface' && i.expr === expr);
-			put(appendPatch(data, 'plots', { id: node.id, type: node.type, label: same ? recipe!.label : `${physicsInfo(str(p.type)).short}, ${quick.field}`, data: ds, ...(step !== undefined ? { steps: step } : {}), items: [...arr(node.items), ...(quick.deformed && recipe ? bent(recipe.items, id) : [])] }));
+			put(appendPatch(data, 'plots', { id: node.id, type: node.type, label: same ? recipe!.label : called(p, quick.field, quick.comp >= 0 && quick.components > 1 ? expr.split('.').at(-1) : ''), data: ds, ...(step !== undefined ? { steps: step } : {}), items: [...arr(node.items), ...(quick.deformed && recipe ? bent(recipe.items, id) : [])] }));
 		} else {
 			const choice = [recipe, plain(p)].find((r, i) => r && !drop.has(`${i ? 'field' : 'recipe'} ${id}`));
 			if (!choice) continue;
@@ -153,7 +199,7 @@ export function firstResults(ctx: PlotCtx, quick: QuickView | null, drop: Readon
 
 	// ---- numbers
 	const steps = sol.steps, n = steps?.values.length ?? 1, many = n > 1 && steps!.kind !== 'eigen' && !sweep, at = main ? stepsOf(sol, main.physics) : null;
-	const now = main ? stepFor(main.physics) : {};
+	const bands = inner.type === 'bands', eigen = steps?.kind === 'eigen', now = main ? stepFor(main.physics) : {};
 	const item = (type: string, name: string, expr: string, unit: string | undefined, more: O = {}): O | null => {
 		const key = `${type} ${expr}`;
 		if (drop.has(key) || said.has(key)) return null;
@@ -164,9 +210,15 @@ export function firstResults(ctx: PlotCtx, quick: QuickView | null, drop: Readon
 	const name = !main ? '' : (quick && main.physics === shown ? quick.field + (quick.comp >= 0 && quick.components > 1 ? main.expr.slice(main.expr.lastIndexOf('.')).replace('.', '_') : '') : /\.([A-Za-z]\w*)/.exec(main.expr)?.[1] ?? 'value').replace(/^.*\./, '');
 	// the largest value of the shown quantity is asked for with its place and in the unit of the picture: the solver's own is the same number
 	const twins = new Set(main ? ['max', 'min'].filter((t) => !drop.has(`${t} ${main!.expr}`)).map((t) => `${main!.physics}.${name}_${t}`) : []);
-	const values = scalarsOf(sol, ids).filter((s) => !twins.has(s.expr)).map((s) => ({ s, it: item('global', s.name, s.expr, s.unit) })).filter((x): x is { s: Scalar; it: O } => !!x.it);
+	/** "Frequency of mode 2": the name of the column says it in short */
+	const labelOf = (s: Scalar): O => {
+		const text = s.say && ctx.word?.([str(physics.find((p) => p.id === s.physics)?.type), ...couplings], s.say, idsOf(ctx.data))?.text;
+		return text ? { label: `${text[0]!.toUpperCase()}${text.slice(1)}` } : {};
+	};
+	const values = scalarsOf(sol, ids, bands).filter((s) => !twins.has(s.expr)).map((s) => ({ s, it: item('global', s.id ?? s.name, s.expr, s.unit, labelOf(s)) })).filter((x): x is { s: Scalar; it: O } => !!x.it);
 	const extremes: O[] = [];
-	if (main && !(sweep && steps && !at)) {
+	// the field of a mode has no size of its own
+	if (main && !(sweep && steps && !at) && !(eigen && at)) {
 		const p = physics.find((x) => x.id === main.physics), sel = (Array.isArray(p?.select) ? p.select.map(String) : []).filter((x) => x.startsWith('dom:')), whole = mesh.entities.domains.map((d) => d.id);
 		// waves fade in an absorbing layer: what it holds is no result
 		const layer = arr(p?.bcs).filter((b) => b.type === 'pml' && b.enabled !== false).flatMap((b) => (Array.isArray(b.select) ? b.select.map(String) : [])), idx = (x: string[]) => resolveEntityIds(mesh.entities, 'domains', x).indices;
@@ -179,7 +231,7 @@ export function firstResults(ctx: PlotCtx, quick: QuickView | null, drop: Readon
 	let group = '';
 	const table = (items: O[], label: string, one: boolean): string => {
 		if (!items.length) return '';
-		const ev = freshId(used, 'ev'), tbl = freshId(used, 'tbl'), pick = one && n > 1 && now.steps !== undefined ? { steps: now.steps } : one && n > 1 && items.some((i) => i.type !== 'global') ? { steps: 'last' } : {};
+		const ev = freshId(used, 'ev'), tbl = freshId(used, 'tbl'), pick = eigen ? {} : one && n > 1 && now.steps !== undefined ? { steps: now.steps } : one && n > 1 && items.some((i) => i.type !== 'global') ? { steps: 'last' } : {};
 		group ||= `/results/evaluations/${list(data, 'evaluations').length}`;
 		put(appendPatch(data, 'evaluations', { id: ev, label, data: ds, ...pick, items }));
 		put(appendPatch(data, 'tables', { id: tbl, label, from: ev }));
@@ -187,14 +239,16 @@ export function firstResults(ctx: PlotCtx, quick: QuickView | null, drop: Readon
 		return tbl;
 	};
 	const line = (tbl: string, items: O[], label: string) => {
-		const same = items.filter((i) => i.unit === items[0]?.unit).slice(0, CURVES);
+		const free = items.filter((i) => !drop.has(`curve ${str(i.type)} ${str(i.expr)}`)), same = free.filter((i) => i.unit === free[0]?.unit).slice(0, CURVES);
 		if (!tbl || !same.length) return;
 		put(appendPatch(data, 'plots', { id: freshId(used, 'pg1d'), type: 'plot1d', label, items: [{ id: freshId(used, 'tg'), type: 'tablegraph', table: tbl, columns: same.map((i) => str(i.id)) }] }));
 	};
-	const NUMBERS = 'Main numbers';
+	const NUMBERS = 'Main numbers', single = values.map((x) => x.it);
 	if (!many) {
-		const t = table([...values.map((x) => x.it), ...extremes], NUMBERS, true);
-		if (sweep) line(t, values.map((x) => x.it), 'Main numbers over the sweep');
+		// beside the numbers of all modes a largest value would bring in the column of one eigenvalue: it has its own table
+		const apart = eigen && !bands && single.length > 0, t = table(apart ? single : [...single, ...extremes], NUMBERS, true);
+		if (sweep) line(t, single, `${NUMBERS} over the sweep`);
+		if (apart) table(extremes, 'Largest and smallest value', true);
 	} else {
 		// a row per step: what has a value at every step; the rest in a table of one row
 		const every = !at ? false : at.length === n, rows = [...values.filter((x) => x.s.stepped).map((x) => x.it), ...(every ? extremes : [])], rest = [...values.filter((x) => !x.s.stepped).map((x) => x.it), ...(every ? [] : extremes)];
@@ -209,7 +263,7 @@ export function firstResults(ctx: PlotCtx, quick: QuickView | null, drop: Readon
 }
 
 /** Keys of the entries without a finite value in this run. */
-async function without(r: FirstResults, rc: ResultsClient, run: ResultsRun): Promise<string[]> {
+async function without(r: FirstResults, rc: ResultsClient, run: ResultsRun, points: NonNullable<FirstCtx['points']>): Promise<string[]> {
 	const bad: string[] = [], tables = new Map<string, Awaited<ReturnType<ResultsClient['table']>>>();
 	for (const c of r.checks) {
 		try {
@@ -224,16 +278,37 @@ async function without(r: FirstResults, rc: ResultsClient, run: ResultsRun): Pro
 			if (k < 0 || !t.rows.length || t.rows.some((row) => typeof row.cells[k] !== 'number' || !Number.isFinite(row.cells[k]))) bad.push(c.key);
 		} catch { bad.push(c.key); }
 	}
+	// when all have values: curves that an earlier one covers
+	if (!bad.length) for (const [id, t] of tables) {
+		const items = arr(list(r.data, 'evaluations').find((g) => g.id === id)?.items), last = run.solution.steps ? run.solution.steps.values.length - 1 : 0;
+		bad.push(...onEarlier(t.columns.flatMap((c, k) => {
+			const i = c.kind === 'item' ? items.find((x) => x.id === c.item) : undefined, expr = str(i?.expr), bare = expr.slice(expr.indexOf('.') + 1);
+			if (!i) return [];
+			// over a sweep the table of this run has one of the points
+			const y = t.rows.length > 1 ? t.rows.map((row) => Number(row.cells[k] ?? NaN)) : i.type === 'global' ? points.map((p) => (p[expr] ?? p[bare] ?? p[`${expr}_${last}`] ?? p[`${bare}_${last}`])?.value ?? NaN) : [];
+			return [{ name: `curve ${str(i.type)} ${expr}`, unit: c.unit, y }];
+		})));
+	}
 	return bad;
 }
 
+/** Names of the curves that lie on an earlier one of the same unit: nowhere further from it than 1e-6 of the largest value. */
+export function onEarlier(curves: ReadonlyArray<{ name: string; unit: string; y: readonly number[] }>): string[] {
+	const out: string[] = [];
+	for (const [i, c] of curves.entries()) {
+		const top = Math.max(...c.y.map(Math.abs));
+		if (c.y.length && curves.slice(0, i).some((e) => !out.includes(e.name) && e.unit === c.unit && e.y.length === c.y.length && c.y.every((v, k) => Math.abs(v - e.y[k]!) <= 1e-6 * top))) out.push(c.name);
+	}
+	return out;
+}
+
 /** Evaluates what would be made on the shown run, and again what takes the place of an entry that was left out. */
-export async function refused(ctx: PlotCtx, quick: QuickView | null, rc: ResultsClient, run: ResultsRun): Promise<Set<string>> {
+export async function refused(ctx: FirstCtx, quick: QuickView | null, rc: ResultsClient, run: ResultsRun): Promise<Set<string>> {
 	const drop = new Set<string>();
-	for (let k = 0; k < 4; k++) {
+	for (let k = 0; k < 8; k++) {
 		const r = firstResults(ctx, quick, drop);
 		if (!r.ok) break;
-		const bad = await without(r, rc, run);
+		const bad = (await without(r, rc, run, ctx.points?.length ? ctx.points : ctx.sol ? [ctx.sol.scalars] : [])).filter((x) => !drop.has(x));
 		if (!bad.length) break;
 		for (const b of bad) drop.add(b);
 	}

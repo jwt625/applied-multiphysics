@@ -3,9 +3,10 @@
 // now. The values are tried first (`prepare`), then the tree operation asks for the patch. The workbench and the agent
 // each hold one.
 import type { Solution } from '@amp/spec/types';
-import { firstResults, hasPlots, NOT_COMPUTED, refused, type FirstAnswer } from '../results/first-results.ts';
+import { loadPhysics } from '../engine/physics';
+import { firstResults, hasPlots, NOT_COMPUTED, refused, type FirstAnswer, type FirstCtx } from '../results/first-results.ts';
 import { resultsClient, runOf } from '../results/api.ts';
-import type { PlotCtx, QuickView } from '../results/plot-ops.ts';
+import type { QuickView } from '../results/plot-ops.ts';
 import type { EditResult, TreeOp } from './edit-ops.ts';
 import type { Session } from '../workbench/session.svelte';
 import { viewHooks } from './nav.svelte';
@@ -17,9 +18,11 @@ export class FirstKeep {
 	private away = $state.raw<ReadonlySet<string>>(new Set());
 	constructor(s: () => Session | null) { this.s = s; }
 
-	private ctx(data?: unknown): PlotCtx {
+	/** plain words of the results, there from the first `prepare` on */
+	private word: FirstCtx['word'] = null;
+	private ctx(data?: unknown): FirstCtx {
 		const s = this.s(), sol = s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null;
-		return { data: data ?? s?.model.data ?? null, mesh: s?.mesh ?? null, sol, study: s?.sweep ? s.sweep.studyId : (s?.solvedStudy ?? null), params: s?.activeParams ?? null };
+		return { data: data ?? s?.model.data ?? null, mesh: s?.mesh ?? null, sol, study: s?.sweep ? s.sweep.studyId : (s?.solvedStudy ?? null), params: s?.activeParams ?? null, word: this.word, ...(s?.sweep ? { points: s.sweep.points.flatMap((p) => (p.status === 'solved' && p.scalars ? [p.scalars] : [])) } : {}) };
 	}
 	private answer(data?: unknown): FirstAnswer {
 		const c = this.ctx(data), t = this.tried && this.tried.sol === c.sol ? this.tried : null;
@@ -35,6 +38,7 @@ export class FirstKeep {
 	}
 	/** tries every value on the shown solution; what has none is left out of the patch */
 	async prepare(): Promise<void> {
+		this.word = (await loadPhysics())?.resultWord ?? null;
 		const s = this.s(), c = this.ctx();
 		this.tried = null;
 		if (!s || !c.sol) return;

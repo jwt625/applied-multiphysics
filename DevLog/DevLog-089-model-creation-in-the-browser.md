@@ -161,7 +161,7 @@ Status 2026-12-27 16:19: scope written. Next: answers to section 6, and the repa
 - [ ] Phase 1 start, save, add everything
 - [x] Phase 2 pick and see (built and checked 2026-12-30, not merged: waits for the look of the owner)
 - [x] Phase 3 draw and repeat (0.3.3; DevLog-097 and DevLog-098). The goals for steps are missed: B 302 of 260, C 243 of 200
-- [ ] Phase 4 results and expressions
+- [x] Phase 4 results and expressions (DevLog-099). The goal of 25 steps is met with made names (23), missed with typed ones (51)
 - [ ] Phase 5 pass it on
 
 ### What was checked and what was not

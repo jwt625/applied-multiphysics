@@ -8,6 +8,7 @@
 	import { fitting, wordAt, type ExprGroup, type ExprName } from '../results/expression-names';
 	import { unitLabel } from '../gfx/units';
 	import { follow, keepOpen } from './popover';
+	import { COMBO, comboAttrs, setAttrs } from './combo';
 	import type { Names } from './name-source';
 	let { names, quiet = false, place = '' }: { names: Names; /** the button shows only while the field is used */ quiet?: boolean; /** style of its place */ place?: string } = $props();
 
@@ -70,6 +71,14 @@
 		el.addEventListener('blur', left);
 		return () => { el.removeEventListener('keydown', key, true); el.removeEventListener('input', input); el.removeEventListener('blur', left); };
 	});
+	// the field itself says that it has a list, that it is open, and which row is chosen
+	$effect(() => {
+		const el = field();
+		if (!el) return;
+		setAttrs(el, COMBO);
+		return () => setAttrs(el, Object.fromEntries([...Object.keys(COMBO), ...Object.keys(comboAttrs(false, '', -1))].map((k) => [k, null])));
+	});
+	$effect(() => { const el = field(); if (el) setAttrs(el, comboAttrs(open, uid, rows[cur] ? cur : -1)); });
 	$effect(() => {
 		const el = field(), b = box;
 		if (!open || !b || !el) return;
@@ -87,7 +96,7 @@
 				<div class="head" role="presentation">{g.title}</div>
 				{#each g.names as n, k (n.insert)}
 					{@const at = starts[i]! + k}
-					<div class="n" class:cur={at === cur} role="option" tabindex="-1" aria-selected={at === cur} data-name={n.insert} onpointermove={() => (cur = at)} onclick={() => void put(n)} onkeydown={() => {}}>
+					<div class="n" class:cur={at === cur} role="option" id="{uid}-{at}" tabindex="-1" aria-selected={at === cur} data-name={n.insert} onpointermove={() => (cur = at)} onclick={() => void put(n)} onkeydown={() => {}}>
 						<span class="mono">{n.insert}</span><span class="t">{n.text}</span><span class="u mono">{[n.value, n.unit === '1' ? '' : unitLabel(n.unit)].filter(Boolean).join(' ')}</span>
 					</div>
 				{/each}

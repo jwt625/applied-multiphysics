@@ -161,6 +161,8 @@ test('places have plain names and lead to their entry; only web addresses and DO
 	assert.deepEqual(links('Doe (doi:10.1109/ECTC.2011.5898527), p. 2'), ['https://doi.org/10.1109/ECTC.2011.5898527']);
 	assert.deepEqual(links('10.1016/0022-3697(75)90012-5.'), ['https://doi.org/10.1016/0022-3697(75)90012-5']);
 	assert.deepEqual(links('see https://doi.org/10.1000/a and http://example.org/x_(y).'), ['https://doi.org/10.1000/a', 'http://example.org/x_(y)']);
+	// half of a surrogate pair, as a cut text leaves it
+	assert.deepEqual(links('10.1000/a\ud800b and 10.1000/c'), ['https://doi.org/10.1000/c']);
 	for (const t of ['javascript:alert(1)', 'ftp://example.org/a', 'data:text/html,x', 'file:///etc/passwd', 'javascript://10', 'page 10.2', '']) assert.deepEqual(links(t), [], t);
 });
 

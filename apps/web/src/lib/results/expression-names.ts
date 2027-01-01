@@ -62,13 +62,13 @@ export function paramNames(data: unknown, params: ReadonlyMap<string, ParamInfo>
 /** For a field that takes a parameter formula. */
 export const formulaNames = (data: unknown, params: ReadonlyMap<string, ParamInfo> | undefined, but = ''): ExprGroup[] => [paramNames(data, params, but), functionsOf(EXPRESSION_FUNCTIONS)];
 
-const AXIS: Record<string, string> = { x: 'along x', y: 'along y', z: 'along z', r: 'along r', phi: 'around the axis' };
+export const AXIS: Record<string, string> = { x: 'along x', y: 'along y', z: 'along z', r: 'along r', phi: 'around the axis' };
 const PLACE: Record<string, [string, string]> = { x: ['position along x', 'm'], y: ['position along y', 'm'], z: ['position along z', 'm'], r: ['distance from the axis', 'm'], t: ['time', 's'] };
 /** a name the parser reads as one piece */
 const readable = (s: string): boolean => /^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$/.test(s);
 
 /** every name that occurs in the model: they tell C_<a>_<b> apart */
-function idsOf(data: unknown): Set<string> {
+export function idsOf(data: unknown): Set<string> {
 	const out = new Set<string>();
 	const walk = (x: unknown): void => {
 		if (typeof x === 'string') { if (x.length < 48) { out.add(x); out.add(x.replace(/^\w+:/, '')); } }
@@ -97,6 +97,8 @@ export function resultNames(o: ResultNamesIn): ExprGroup[] {
 	const scope = o.params as never, compiles = (src: string): string | null => {
 		try { return compileFieldExpr(sol!, src, { mesh: mesh!, params: scope, ...(one ? { physicsId: str(P[0]!.id) } : {}) }).unit; } catch { return null; }
 	};
+	// a name that the solution has too: the evaluator refuses it, a single value reads the result in its place
+	if (ready) params.names = params.names.filter((n) => (global ? !Object.hasOwn(sol!.scalars, n.insert) && !(scalarPerStep(sol!) && Object.hasOwn(sol!.scalars, `${n.insert}_0`)) : compiles(n.insert) !== null));
 	const axes = shape.axisym ? ['r', 'phi', 'z'] : shape.revolved ? ['x', 'y', 'z', 'r', 'phi'] : ['x', 'y', 'z'];
 	/** a mode that turns about the axis: only its field E_rphiz can be read on the revolved body */
 	const winds = (f: FieldData): boolean => shape.revolved && Array.from({ length: sol!.steps?.values.length ?? 1 }, (_, k) => azimuthalOrder(sol!, f, k)).some((m) => m !== 0);

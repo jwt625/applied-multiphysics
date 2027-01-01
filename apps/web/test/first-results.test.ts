@@ -11,6 +11,7 @@ import { keepAndCheck, readSim, stripped, type Kept } from '../scripts/first-res
 const { modelEditor } = await import('../src/lib/agent/editor.ts');
 const { changedGroups, evalsOfTable, NOT_HELD, tableOverSweep } = await import('../src/lib/workbench/sweep-evals.ts');
 const { treeOpPatch } = await import('../src/lib/state/edit-ops.ts');
+const { onEarlier } = await import('../src/lib/results/first-results.ts');
 
 const quick = (physics: string, field: string, more: object = {}) => ({ physics, field, comp: -1, components: 1, axisym: false, step: 0, nSteps: 1, unit: '', rule: 'full', log: false, colormap: 'auto', contours: false, levels: 14, wire: false, ...more });
 const keep = async (id: string, study: string, q: object | null = null): Promise<Kept> => { const r = await keepAndCheck(readSim(id), study, { coarse: 3, quick: q as never }); assert.deepEqual(r.faults, [], id); return r; };
@@ -33,13 +34,52 @@ test('frequency: rows and a line plot over the frequency', async () => {
 	assert.ok(r.plots.some((p) => /^plot1d "Main numbers over frequency"/.test(p)), r.plots.join());
 	assert.match(r.numbers[0]!, / 3 row\(s\)/);
 });
-test('eigen and mode: the first mode and the values of each mode', async () => {
-	assert.match((await keep('phc-square-rods-lower', 'eig')).numbers[0]!, /f_0 [\d.]+ Hz, f_1/);
-	assert.match((await keep('hadley-square-core', 'modes')).numbers[0]!, /neff_0 1\.\d+, neff_1/);
+/** every mode of the solver stands in the table under its number from 1, with the solver's values */
+const modesAre = (r: Kept, pre: string, names: readonly string[], n: number): void => {
+	assert.equal(r.sol.steps!.values.length, n);
+	for (let k = 0; k < n; k++) for (const b of names) assert.equal(r.si[`mode${k + 1}_${b}`], r.sol.scalars[`${pre}${b}_${k}`]!.value, `${b} of mode ${k + 1}`);
+	assert.deepEqual(Object.keys(r.si).filter((x) => /^mode\d+_/.test(x)).length, n * names.length, 'nothing else of a mode');
+	assert.ok(!r.numbers.some((x) => /powerW|(max|min) [^"]*mode/.test(x)), 'no size of a field that is only normalised');
+};
+test('a mode study: the index and the other values of every mode, each under the number of its mode', async () => {
+	const r = await keep('hadley-square-core', 'modes', quick('ewg', 'Ex', { nSteps: 2, step: 1 }));
+	modesAre(r, '', ['neff', 'teFraction', 'ng'], 2);
+	assert.match(r.numbers[0]!, /^"Main numbers" 1 row\(s\): mode1_neff 1\.\d+, mode2_neff 0\.9\d+, mode1_teFraction/);
+	assert.match(r.plots[0]!, /"Electric field along x" step 1/);
 });
-test('a sweep: its values stand on the sweep, with a line plot over it', async () => {
-	const r = await keep('niobium-line-slotted-planes', 'sweep');
-	assert.ok(r.plots.some((p) => /^plot1d "Main numbers over the sweep": L_signal/.test(p)), r.plots.join());
+test('modes beside a steady field: its largest value is in a table of its own, which names no mode', async () => {
+	const r = await keep('doped-si-heater-rib', 'mode', quick('ht', 'T', { unit: 'K' }));
+	modesAre(r, 'ewg.', ['neff', 'teFraction', 'ng', 'neff0', 'dneff', 'dneffPert', 'dphidz', 'Ppi'], 2);
+	assert.equal(r.numbers.length, 2);
+	assert.match(r.numbers[1]!, /^"Largest and smallest value" 1 row\(s\): T_max 3\d\d\.\d K, T_min 300\.0 K$/);
+});
+test('a solid: the frequency of every mode, also those at 0 Hz', async () => {
+	const r = await keep('steel-bar-lengthwise', 'long_even');
+	modesAre(r, '', ['f'], r.sol.steps!.values.length);
+	assert.ok(r.sol.steps!.values.length > 6);
+	assert.match(r.numbers[0]!, /mode1_f 0\.000 kHz, mode2_f 3\d\.\d+ kHz/);
+});
+test('light and motion in one study: one numbering for the modes of both, as in the table of modes', async () => {
+	const r = await keep('gaas-microdisk-om', 'eig'), s = r.sol.scalars, f = r.sol.steps!.values, moves = f.findIndex((v) => v < 1e12);
+	assert.ok(moves > 0);
+	f.forEach((v, k) => assert.equal(r.si[`mode${k + 1}_f`], v));
+	assert.equal(r.si[`mode${moves + 2}_meff`], s['mech.meff_1']!.value);
+	assert.equal(r.si[`g0_mode1_mode${moves + 2}`], Object.entries(s).find(([k]) => /(^|\.)g0_0_1$/.test(k))![1].value);
+});
+test('a band structure: the edges of whole bands, no single points', async () => {
+	const r = await keep('phc-square-rods-bands', 'bands');
+	assert.match(r.numbers[0]!, /fmin_0 [\d.]+ .?Hz, fmax_0 [\d.]+ THz.*fmin_5 .*fmax_5/);
+	assert.doesNotMatch(r.numbers[0]!, / f_\d/);
+});
+test('a sweep: its values stand on the sweep, with a line plot over it, and no curve lies on another', async () => {
+	const r = await keep('niobium-line-slotted-planes', 'sweep', quick('mf', 'A_z'));
+	assert.match(r.plots[0]!, /"Magnetic vector potential along z"/);
+	assert.ok(r.plots.some((p) => /^plot1d "Main numbers over the sweep": L_signal$/.test(p)), r.plots.join());
+	assert.match(r.numbers[0]!, /L_signal .*L_per_m /);
+});
+test('curves are compared over all points: what differs at one of them stays', () => {
+	const c = (name: string, y: number[]) => ({ name, unit: 'H', y });
+	assert.deepEqual(onEarlier([c('a', [1, 2]), c('b', [1, 2 + 1e-7]), c('d', [1, 2.1]), { ...c('e', [1, 2]), unit: 'F' }, c('g', [1, NaN])]), ['b']);
 });
 
 test('the agent keeps them with the same tree operation, as one entry of the log', async () => {
