@@ -39,7 +39,8 @@ export interface ModelMenuEntry {
 export type TreeOp =
 	/** from, to: ids of the two physics of a coupling; value: of a parameter; settings: of a shape that is complete already, as a drawn one is */
 	| { op: 'add'; parent: string; type: string; id?: string; from?: string; to?: string; value?: number | string; settings?: O }
-	| { op: 'delete'; pointer: string }
+	/** free: also take it out of the selections and lists that hold it; without it such an entry is not deleted */
+	| { op: 'delete'; pointer: string; free?: boolean }
 	| { op: 'duplicate'; pointer: string; id?: string }
 	| { op: 'rename'; pointer: string; id: string }
 	/** an array behind a shape, with what used the shape using the array; settings: count and step to start with */
@@ -238,10 +239,6 @@ export function referencesTo(data: unknown, id: string, skip = ''): string[] {
 	};
 	walk(data, [], '');
 	return out;
-}
-
-export function listRefs(refs: string[]): string {
-	return refs.length > 6 ? `${refs.slice(0, 6).join(', ')} and ${refs.length - 6} more` : refs.join(', ');
 }
 
 /** Dotted-path holders of the spec: provenance keys, assumption paths, missing paths. */

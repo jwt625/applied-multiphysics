@@ -16,7 +16,7 @@
 </script>
 
 <div class="pick" role="toolbar" aria-label="Picking">
-	<span class="for" data-tip={`A click takes or drops, another at the same place goes on to what lies behind. Esc ends.`}>{picking.at?.label}</span>
+	<span class="for" data-tip={`A click takes or drops, another at the same place goes on to what lies behind. A shape clicked in the tree is taken too. Esc ends.`}>{picking.at?.label}</span>
 	{#if levels.length > 1 || faces}
 		<span class="seg icons">
 			{#each levels as l (l.level)}<Tool icon={picking.flat && l.level === 'bnd' ? 'sel-edge' : ICON[l.level]} name={cap(picking.word(2, l.level))} no={l.no} on={picking.kind === l.level && !picking.byBody} onclick={() => picking.setLevel(l.level)} />{/each}

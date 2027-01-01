@@ -9,7 +9,7 @@ import { mesh2d, type MeshOptions2D } from './mesh2d.ts';
 import { subdivideInterval, splitPrism, splitQuad } from './layered.mjs';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, solidQuality } from './quality.ts';
-import { stackQuality } from './stack.ts';
+import { refineInSketch, stackQuality } from './stack.ts';
 import { toP2, cylinderProjector, type Projector } from './refine.ts';
 import { FRESH } from '@amp/spec/fresh';
 
@@ -143,7 +143,15 @@ export function meshRevolved(g: Geometry2D, o: RevolveOptions): Mesh {
   const R = revolve(g, o.id, angle);
   const full = Math.abs(angle - 2 * Math.PI) <= 1e-12;
   const order = o.order ?? 1, k2 = order === 2 ? 6 : 3, f2 = order === 2 ? 3 : 2;
-  const m2 = mesh2d(g, { ...o.mesh2d, order });
+  const opt2 = { ...o.mesh2d, order };
+  // a face chosen on the turned body: its curve, or for the two ends the area
+  if (opt2.refine) opt2.refine = refineInSketch(g.entities, R.entities, opt2.refine, (kind, i) => {
+    const b = kind === 'boundaries' ? R.sideIndex.indexOf(i) : -1;
+    if (b >= 0) return [g.entities.boundaries[b]!.id];
+    const d = kind === 'domains' ? R.domainIndex.indexOf(i) : Math.max(R.startIndex.indexOf(i), R.endIndex.indexOf(i));
+    return d >= 0 ? [g.entities.domains[d]!.id] : [];
+  })!;
+  const m2 = mesh2d(g, opt2);
   const t2d = performance.now();
   const nS = o.sectors;
   if (!(Number.isInteger(nS) && nS >= 3)) throw new Error('mesh: revolve needs >= 3 sectors');

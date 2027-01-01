@@ -181,6 +181,38 @@ export class Picking implements PickSink {
 		if (P.length) this.set(this.carry(this.at.fresh ? [] : this.stored, P, true)); else this.note ||= `no ${this.word(1)} lies whole in the box`;
 	};
 
+	/** A shape clicked in the tree: its body by its own name, taken or dropped; for a list of faces its free outside. */
+	body(f: string): void {
+		if (!this.at || !this.sync()) return;
+		this.last = null; this.note = ''; this.behind = null;
+		const E = this.mesh?.entities, id = `dom:${f}`, parts = meaning(E, [id]).get(id)!, list = this.at.fresh ? [] : this.stored, kinds = this.at.kinds;
+		if (!parts.length) { this.note = `${f} is no body of the picture`; return; }
+		if (kinds.includes('dom')) {
+			const held = covered(E, list);
+			if (parts.every((p) => held.has(p))) { this.set(this.carry(list, parts, false)); return; }
+			const m = meaning(E, list);
+			this.set([...list.filter((x) => !m.get(x)!.length || !m.get(x)!.every((p) => parts.includes(p))), id]);
+		} else if (kinds.includes('bnd')) {
+			const out = this.outside(), faces = [...new Set(parts.flatMap((p) => facesOfBody(E!, this.beside, out, p)))], free = clearOf(E, faces, new Set(this.holders.keys()));
+			if (!free.length) { this.note = faces.length ? `other conditions have every outside face of ${f}` : `${f} has no outside face`; return; }
+			const held = covered(E, list);
+			this.set(this.carry(list, free, !free.every((p) => held.has(p))));
+		} else this.note = `this list takes no ${f}`;
+	}
+	/** Names for a list to choose from, by kind: a body in several parts by its own name, a face by the name that lasts. */
+	choices(kinds: readonly string[], list: readonly string[]): Array<{ word: string; of: Array<{ id: string; label: string }> }> {
+		const E = this.mesh?.entities;
+		if (!E || this.sketch) return [];
+		const held = covered(E, list);
+		return LEVELS.filter((l) => kinds.includes(l)).map((l) => {
+			const L = { dom: E.domains, bnd: E.boundaries, edg: E.edges ?? [], pnt: E.points ?? [] }[l], n = new Map<string, number>(), ids = new Set<string>();
+			for (const e of L) { const w = e.id.replace(/#\d+$/, ''); if (w !== e.id) n.set(w, (n.get(w) ?? 0) + 1); }
+			for (const e of L) if (!this.axis.has(e.id) && !held.has(e.id)) { const w = e.id.replace(/#\d+$/, ''); if ((n.get(w) ?? 0) > 1) ids.add(w); ids.add(lastingName(E, e.id)); }
+			const word = this.word(2, l);
+			return { word: word[0]!.toUpperCase() + word.slice(1), of: [...ids].map((id) => ({ id, label: `${this.name(id)}${n.has(id) ? `, all ${n.get(id)} parts` : ''}` })) };
+		}).filter((g) => g.of.length);
+	}
+
 	/** the whole list, from a click, a tag or a menu: one operation */
 	set(ids: readonly string[], pointer = this.at?.pointer, fresh = false): void {
 		if (!pointer) return;

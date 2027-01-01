@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Views of the model (CONTRACTS C12, DevLog-086), pure: which entities a view shows, the edits behind Hide, Show only,
 // Show all and Invert, what a click at a level selects, and the model patch that saves a view with its picture.
+import type { Mesh } from '@amp/spec/types';
 import type { View } from '@amp/spec';
 import { parseMeet, viewLevel } from '@amp/spec/view-elements';
 import { entityName, FACE_AUTO, FACE_HIDDEN, FACE_SHOWN, type Level, type LineEntity, type PointEntity } from '../post/entities.ts';
@@ -113,6 +114,17 @@ export function invert(E: Entities, v: View | null, level: Level): View | null {
 		return on.length <= off.length ? tidy({ ...v, base: 'all', hide: [...keep(v?.hide), ...on], show: keep(v?.show) }) : tidy({ ...v, base: 'none', hide: keep(v?.hide), show: [...keep(v?.show), ...off] });
 	}
 	return show(E, hide(E, v, on), off);
+}
+
+/** bodies of a flat mesh at a point, the last drawn first */
+export function bodiesAt(m: Mesh, x: number, y: number): number[] {
+	const N = m.nodes, C = m.cells.conn, D = m.cells.domain, w = C.length / D.length, out: number[] = [];
+	for (let e = D.length - 1; e >= 0; e--) {
+		if (out.includes(D[e]!)) continue;
+		const [a, b, c] = [2 * C[w * e]!, 2 * C[w * e + 1]!, 2 * C[w * e + 2]!], side = (p: number, q: number) => (N[q]! - N[p]!) * (y - N[p + 1]!) - (N[q + 1]! - N[p + 1]!) * (x - N[p]!), s = [side(a, b), side(b, c), side(c, a)];
+		if (s.every((v) => v >= 0) || s.every((v) => v <= 0)) out.push(D[e]!);
+	}
+	return out;
 }
 
 /** what a click selects at body or face level, nearest first: repeated clicks go to the next one behind */

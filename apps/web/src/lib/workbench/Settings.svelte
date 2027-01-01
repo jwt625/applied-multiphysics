@@ -45,6 +45,7 @@
 	import { chainText, datasetShape } from '../results/chains';
 	import { refOptions } from '../results/plot-ops';
 	import type { NodeEntry } from '../state/tool-entries';
+	import { deleteFrom } from '../state/delete-uses';
 	import { nodeActions, renamable, siblingsOf, type TreeAction } from '../state/node-actions';
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
@@ -62,7 +63,8 @@
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, camera = null, onshow, oncompute, onlead, shown = '', picking = null, onpick, tryOptions }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, camera = null, onshow, oncompute, onlead, shown = '', picking = null, onpick, tryOptions, onsay }: {
+		/** a line under the tree: what an edit left out */ onsay?: (text: string) => void;
 		/** one operation on the rows of a list */
 		onrows?: (pointer: string, edit: RowsEdit, what: string) => void;
 		/** the camera of the picture, by row of the tree */
@@ -92,7 +94,8 @@
 		return !!alts?.length && alts.every((a0) => { const a = walker.deref(a0); return a.type === 'string' || typeof a.const === 'string'; });
 	};
 	const refKind = (f: Field): string | null => (typeof f.schema['x-amp-ref'] === 'string' ? (f.schema['x-amp-ref'] as string) : null);
-	const addEntries = $derived(node && (node.kind === 'rfolder' || node.addable || (ADD_PARENTS as readonly string[]).includes(node.kind)) && menu ? menu(node) : []);
+	/** the box "Saved view" below has the camera */
+	const addEntries = $derived(node && (node.kind === 'rfolder' || node.addable || (ADD_PARENTS as readonly string[]).includes(node.kind)) && menu ? menu(node).filter((e) => !('tool' in e && e.tool === 'save-view')) : []);
 	const modelNode = $derived(!!node && renamable(node));
 	/** parametric sweep editor target: an existing parametric study, a new sweep of a study, or the Studies folder */
 	const sweepAt = $derived.by((): { id: string | null; inner: string | null } | null => {
@@ -379,16 +382,16 @@
 				<div class="acts">
 					{#if node.kind === 'study' && oncompute}{@const id = node.label}<div class="seg icons"><Tool icon="run" name={`Compute ${id}`} word="Compute" kind="go" no={s.status === 'solving' ? 'a run is under way' : ''} onclick={() => oncompute(id)} /></div>{/if}
 					<div class="seg icons" role="group" aria-label="Actions">
-						{#each nodeActions(node, siblingsOf(data, node.pointer)).filter((a) => a.id !== 'rename' && a.id !== 'yaml') as a (a.id)}
+						{#each nodeActions(node, siblingsOf(data, node.pointer), 0, deleteFrom(data, node.pointer)).filter((a) => a.id !== 'rename' && a.id !== 'yaml') as a (a.id)}
 							<Tool icon={a.icon} name={a.name} tip={a.tip} key={a.key} no={a.no} kind={a.id === 'delete' ? 'stop' : ''} on={a.id === 'show' ? !!plotGroup && shown === plotGroup : a.id === 'toggle' ? !!node.off : undefined} onclick={() => (a.id === 'show' ? onshow?.(plotGroup) : onaction(node, a.id))} />
 						{/each}
 					</div>
-					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if node.kind !== 'result'}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). A node that others refer to is not deleted. A disabled shape or condition stays in the model and is left out of the geometry and the solve.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}{#if turned} On a revolved body a quantity with a kink over the angle, such as abs(u.x), is summed in steps of the angle: its integral can be off by a few tenths of a percent.{/if}</InfoPop>
+					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if node.kind !== 'result'}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). Delete also takes it out of the selections that hold it. A shape that another shape is made from stays until that one is changed. A disabled shape or condition stays in the model and is left out of the geometry and the solve.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}{#if turned} On a revolved body a quantity with a kink over the angle, such as abs(u.x), is summed in steps of the angle: its integral can be off by a few tenths of a percent.{/if}</InfoPop>
 				</div>
 			{/if}
 			<div class="grp">
 				{@render tree(lead, 1)}
-				{#if node.kind === 'material'}<MaterialForm {asked} {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
+				{#if node.kind === 'material'}<MaterialForm {onsay} {asked} {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
 				{#if mat && values}
 					{#if values.known}{@render box('in-use', 'In use', true, values.now.map((r) => r.prop).join(', ') || 'none', 'Values that the physics on this material reads', inUseRows)}{/if}
 					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}

@@ -9,7 +9,7 @@
 // (outward on exterior walls; interfaces out of the lower-index domain). Nodes are numbered plane-major (2D vertex
 // v on plane p before compaction: v + N p), mid nodes after the vertices in order of first use by the cells.
 
-import { type Curve, type Mesh, type Stack, type WallScale, capKey, point, project, detmath, selectIndices } from '@amp/geom';
+import { type Curve, type Mesh, type Stack, type WallScale, capKey, point, project, detmath, resolveEntityIds, selectIndices, type EntityTable } from '@amp/geom';
 import { mesh2d, type MeshOptions2D } from './mesh2d.ts';
 import { subdivideInterval, splitPrism, splitQuad } from './layered.mjs';
 import { ellipseNormal, leanShifts } from './lean.ts';
@@ -218,12 +218,44 @@ function alikeNumbered(m: Mesh, sides: ReadonlyArray<{ id: string; select: strin
   return { ...m, nodes, cells: { ...m.cells, conn: map(C) }, facets: { ...m.facets, conn: map(F) } };
 }
 
+/**
+ * Refinements of a body whose mesh is swept from a 2D one: names of the 2D sketch stay as they are; a name that only the
+ * body has (a face chosen in the picture) becomes what lies below it in the sketch. `under` gives these 2D names of an
+ * entity of the body. A name that neither has is left for the error of the 2D mesher.
+ */
+export function refineInSketch(sketch: EntityTable, body: EntityTable, refine: MeshOptions2D['refine'], under: (kind: 'domains' | 'boundaries' | 'points', i: number) => string[]): MeshOptions2D['refine'] {
+  const KIND = { 'dom:': 'domains', 'bnd:': 'boundaries', 'pnt:': 'points' } as const;
+  return refine?.map((r) => {
+    const select = r.select.flatMap((id) => {
+      const kind = KIND[id.slice(0, 4) as keyof typeof KIND];
+      if (!kind || !resolveEntityIds(sketch, kind, [id]).unknown.length) return [id];
+      const on = resolveEntityIds(body, kind, [id]);
+      return on.unknown.length ? [id] : on.indices.flatMap((i) => under(kind, i));
+    });
+    return { ...r, select: [...new Set(select)] };
+  });
+}
+
+/** What of the overlay lies below an entity of a stack: the curves of a wall, the areas of a cap or a layer, a point. */
+function belowInOverlay(st: Stack): (kind: 'domains' | 'boundaries' | 'points', i: number) => string[] {
+  const nL = st.layers.length, E = st.overlay.entities;
+  const areas = (on: (f: number) => boolean) => E.domains.filter((_, f) => on(f)).map((d) => d.id);
+  return (kind, i) => {
+    if (kind === 'domains') return areas((f) => st.layers.some((_, k) => st.dom3[f * nL + k] === i));
+    if (kind === 'points') { const v = st.pointAt[i]!.v; return (E.points ?? []).filter((_, p) => st.overlay.pointVertex[p] === v).map((p) => p.id); }
+    const b = st.bndInfo[i]!;
+    if (b.kind === 'side') return E.boundaries.filter((_, c) => { const b2 = st.bndSrc[c * nL + b.layer]!; return b2 >= 0 && st.sideIndex[st.sideOff[b.layer]! + b2] === i; }).map((c) => c.id);
+    return areas((f) => (b.plane > 0 ? st.dom3[f * nL + b.plane - 1]! : -1) === b.below && (b.plane < nL ? st.dom3[f * nL + b.plane]! : -1) === b.above);
+  };
+}
+
 export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   const t0 = performance.now();
   const order = o.order ?? 1;
   const ov = st.overlay;
   const hz = o.dz ?? o.mesh2d?.hmax ?? detmath.hyp2(ov.bbox[2] - ov.bbox[0], ov.bbox[3] - ov.bbox[1]) / 20;
   const opt2: MeshOptions2D = { ...o.mesh2d, order };
+  if (opt2.refine) opt2.refine = refineInSketch(ov.entities, st.entities, opt2.refine, belowInOverlay(st))!;
   if (o.maxLayerAspect !== undefined) {
     if (!(o.maxLayerAspect > 0) || !Number.isFinite(o.maxLayerAspect)) throw new Error(`mesh: stack ${st.id}: maxLayerAspect must be a finite number > 0`);
     const hmax = o.mesh2d?.hmax ?? detmath.hyp2(ov.bbox[2] - ov.bbox[0], ov.bbox[3] - ov.bbox[1]) / 20;
@@ -233,7 +265,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
       // the overlay faces of this layer: overlay domains carry `dom:<layer>/<sketch domain>` as id or ancestor
       return h < hmax ? [{ select: L.sketch.entities.domains.map((d) => `dom:${L.id}/${d.id.replace(/^dom:/, '')}`), h }] : [];
     });
-    if (extra.length) opt2.refine = [...(o.mesh2d?.refine ?? []), ...extra];
+    if (extra.length) opt2.refine = [...(opt2.refine ?? []), ...extra];
   }
   // sides that a turn maps onto each other are paired about an axis along z (periodic.ts); sides that repeat along a line in any direction
   if (st.axis && o.periodic?.some((p) => p.turn)) throw new Error(`mesh: stack ${st.id}: sides that repeat around an axis (m) need the stack along z, and it stands along ${st.axis}; stack along z, or give k for sides that repeat along a line`);

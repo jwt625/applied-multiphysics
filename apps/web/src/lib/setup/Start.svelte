@@ -9,7 +9,7 @@
 	import type { Library } from '@amp/materials';
 	import { COUPLINGS, physicsInfo, STUDIES, TREE_TYPES, type IconName } from '../icons/map';
 	import { newModelText, SPACES } from '../state/new-model';
-	import { couplingsFor, defaultModel, FIRST_PICKS, fitPicks, isStep, materialNote, physicsFor, physicsOf, readPicks, STEPS, studiesOf, type Picks, type Step } from '../state/setup';
+	import { couplingsFor, defaultModel, emptyModel, FIRST_PICKS, fitPicks, isStep, materialNote, physicsFor, physicsOf, readPicks, STEPS, studiesOf, type Picks, type Step } from '../state/setup';
 	import { usualOf, VACUUM_ID } from '../state/setup-recipes';
 	import { findMaterials, usualFirst } from '../state/material-search';
 	import { shapeFor } from '../state/setup-shapes';
@@ -50,11 +50,11 @@
 	}
 	/** a model that this browser does not keep opens all the same, and says so there */
 	const open = (r: { id: string } | object, text = '') => { location.href = 'id' in r ? `?own=${encodeURIComponent(r.id)}` : `?new=${Date.now()}#m=${encodeText(text)}`; };
-	async function create() {
+	async function create(empty = false) {
 		if (!reg || busy) return;
 		busy = true; bad = '';
 		try {
-			const data = defaultModel(picks, reg), log = await createOpLog(newModelText(picks.space, String(data.title)), { registry: reg });
+			const data = empty ? emptyModel(picks, reg) : defaultModel(picks, reg), log = await createOpLog(newModelText(picks.space, String(data.title)), { registry: reg });
 			const patch = diffPatch(log.data, data);
 			if (patch.length) await log.apply(patch, { actor: 'user', reason: 'new model' });
 			// made before, gone back and not changed since: the same model again
@@ -145,6 +145,7 @@
 		<div class="foot">
 			<button type="button" disabled={here === 0} onclick={() => go(STEPS[here - 1]!.id)}>Back</button>
 			<span class="sp"></span>
+			{#if step !== 'geometry'}<button type="button" disabled={!reg || busy} data-tip="The chosen space and physics alone, without example shapes, materials and values" onclick={() => void create(true)}>Empty model</button>{/if}
 			<button type="button" class="go" disabled={!reg || busy} onclick={() => (next ? go(next.id) : void create())}>{next ? 'Next' : 'Create model'}</button>
 		</div>
 	</main>

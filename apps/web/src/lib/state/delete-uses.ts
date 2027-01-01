@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// What uses an entry that is to be deleted (edit-ops.ts): the lists it can be taken out of, such as the selection of a
+// material, and the places that cannot do without it, such as the base of a difference. Places are said as in the tree.
+import { idPathOf } from '@amp/spec';
+import { clone, editTarget, esc, getKeys, isObj, keysAt, referencesTo, str, arr, type EditTarget, type O } from './edit-base.ts';
+import { placeName, placeOf } from './notes.ts';
+
+export interface Uses { /** entries of lists: pointers */ out: string[]; /** the same in saved views: gone without a word */ views: string[]; /** places that need it */ need: string[] }
+
+/** lists that say what an entry works on or with; the lists of shapes need some that stay */
+const LISTS = new Set(['select', 'physics']), SHAPES: Readonly<Record<string, number>> = { tools: 1, inputs: 2, sketch: 1, walls: 1 };
+const at = (data: unknown, p: string) => keysAt(data, p) ?? [];
+const parentOf = (p: string) => p.slice(0, p.lastIndexOf('/'));
+const lastOf = (p: string) => p.slice(p.lastIndexOf('/') + 1);
+
+export function usesOf(data: unknown, t: EditTarget): Uses {
+	// its own name and those of its conditions or items; a layer is only named inside the shape
+	const ids = [t.id, ...[...arr(t.node.bcs), ...arr(t.node.items)].map((x) => (isObj(x) ? str(x.id) : ''))].filter(Boolean);
+	const found = [...new Set(ids.flatMap((id) => referencesTo(data, id, t.pointer)))], u: Uses = { out: [], views: [], need: [] };
+	for (const p of found) {
+		const list = parentOf(p), name = lastOf(list), v = getKeys(data, at(data, list));
+		if (/^\/views\/|^\/results\/plots\/\d+\/view\//.test(p) && Array.isArray(v)) u.views.push(p);
+		else if (name === 'parity' || name === 'dndlambda' || (Array.isArray(v) && LISTS.has(name))) u.out.push(p);
+		else if (Array.isArray(v) && SHAPES[name] && v.length - found.filter((q) => parentOf(q) === list).length >= SHAPES[name]!) u.out.push(p);
+		else u.need.push(p);
+	}
+	return u;
+}
+
+/** Takes the entries at these places out of `doc`; a map or a part of a saved view that is empty then goes too. */
+export function takeOut(doc: O, places: readonly string[]): void {
+	for (const list of new Set(places.map(parentOf))) {
+		const keys = at(doc, list), gone = new Set(places.filter((p) => parentOf(p) === list).map(lastOf)), v = getKeys(doc, keys);
+		const left = Array.isArray(v) ? v.filter((_, i) => !gone.has(String(i))) : Object.fromEntries(Object.entries(v as O).filter(([k]) => !gone.has(esc(k))));
+		const up = getKeys(doc, keys.slice(0, -1)) as O, key = String(keys.at(-1));
+		if (Object.keys(left).length || LISTS.has(key)) up[key] = left; else delete up[key];
+	}
+}
+
+/** the places of pointers in the words of the tree, each once */
+export function placesSaid(data: unknown, pointers: readonly string[], most = 4): string {
+	const said = [...new Set(pointers.map((p) => { const keys = at(data, p); return placeName(placeOf(data, idPathOf(data, Array.isArray(getKeys(data, keys.slice(0, -1))) && typeof getKeys(data, keys) === 'string' ? keys.slice(0, -1) : keys))); }))];
+	return said.length > most ? `${said.slice(0, most).join('; ')}; and ${said.length - most} more` : said.join('; ');
+}
+
+/** "3 selections", "1 place": what a Delete takes it out of ('' = nothing) */
+export function outOf(u: Uses): string {
+	const lists = new Set(u.out.map(parentOf)), n = lists.size, word = [...lists].every((l) => lastOf(l) === 'select') ? 'selection' : 'place';
+	return n && !u.need.length ? `${n} ${word}${n > 1 ? 's' : ''}` : '';
+}
+/** the same for the row at a pointer, as its Delete says it */
+export function deleteFrom(data: unknown, pointer: string): string { const t = editTarget(data, pointer); return t && t.kind !== 'result' && t.kind !== 'note' ? outOf(usesOf(data, t)) : ''; }
+export const copyWithout = (data: unknown, u: Uses): O => { const doc = clone(data) as O; takeOut(doc, [...u.out, ...u.views]); return doc; };
