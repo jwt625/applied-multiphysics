@@ -176,4 +176,4 @@ export function usedNames(data: unknown, out: string[] = []): string[] {
 }
 
 /** every name that stands for a part of the drawn geometry: of the pieces, and of the shapes and faces they come from */
-export const namesIn = (t: Mesh['entities']): string[] => [...new Set(Object.values(t).flatMap((l) => ((l ?? []) as Array<{ id: string; parent?: string[]; ancestors?: string[] }>).flatMap((e) => [e.id, ...(e.parent ?? []), ...(e.ancestors ?? [])])))];
+export const namesIn = (t: Mesh['entities']): string[] => [...new Set(Object.values(t).flatMap((l) => ((l ?? []) as Array<{ id: string; parent?: string[]; ancestors?: string[] }>).flatMap((e) => [e.id, ...(/#\d+$/.test(e.id) ? [e.id.replace(/#\d+$/, '')] : []), ...(e.parent ?? []), ...(e.ancestors ?? [])])))];

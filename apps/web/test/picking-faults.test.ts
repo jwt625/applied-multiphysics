@@ -220,3 +220,23 @@ test('names are found on the drawn parts as before, also with many names at once
 	assert.deepEqual(find(E, ['bnd:nothing', 'bnd:nothing']).unknown, ['bnd:nothing', 'bnd:nothing']);
 	assert.equal(find(E, [...names(e.boundaries), ...names(e.boundaries)]).bnd.length, e.boundaries.length);
 });
+
+test('a shape of the tree is taken by its own name, dropped by the second click, and gives its outside to a list of faces', async () => {
+	const d = load('cpw-sapphire'), wait = () => new Promise((r) => setTimeout(r)), { p, s } = bench(d), at = '/materials/1/select', take = async (f: string) => { p.body(f); await wait(); return s.model.data.materials[1].select as string[]; };
+	p.start({ pointer: at, kinds: ['dom'], label: 'x' });
+	assert.deepEqual(await take('air_sig'), ['dom:sub', 'dom:air_sig']);
+	assert.deepEqual(await take('air_sig'), ['dom:sub']);
+	await take('nothing'); assert.match(p.note, /no body of the picture/); assert.deepEqual(s.model.data.materials[1].select, ['dom:sub']);
+	const bcs = s.model.data.physics[0].bcs; bcs.push({ id: 'new', type: 'ground', select: [] });
+	p.start({ pointer: `/physics/0/bcs/${bcs.length - 1}/select`, kinds: ['bnd'], label: 'new' });
+	p.body('air_below'); await wait();
+	const got = s.model.data.physics[0].bcs.at(-1).select as string[];
+	assert.ok(got.length && got.every((x) => x.startsWith('bnd:air_below.')), got.join(' '));
+});
+
+test('the list of names has a body in parts by its own name, and nothing that is taken already', () => {
+	const d = load('bragg-mirror-ports'), { p } = bench(d), ids = (have: string[]) => p.choices(['dom'], have)[0]!.of.map((x) => x.id);
+	assert.ok(ids([]).includes('dom:lo') && ids([]).includes('dom:lo#1'));
+	assert.ok(!ids(['dom:lo']).some((x) => x.startsWith('dom:lo')));
+	assert.deepEqual(p.choices(['bnd', 'dom'], []).map((g) => g.word), ['Bodies', 'Edges']);
+});

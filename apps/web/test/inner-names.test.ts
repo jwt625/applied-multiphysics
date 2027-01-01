@@ -45,7 +45,7 @@ test('a material named by the crystal axes or the dispersion: renamed there, and
 	assert.equal(r.physics[0]!.settings.crystals[0]!.material, 'film');
 	assert.deepEqual({ ...r.studies[0]!.settings.dispersion.dndlambda }, { film: 1, other: 2 });
 	const no = deleteNodePatch(d, '/materials/0');
-	assert.ok(!no.ok && /still referenced/.test(no.reason));
+	assert.ok(!no.ok && /is (used|needed) by/.test(no.reason));
 });
 
 test('an assumption may be called like a layer, not like another assumption', () => {

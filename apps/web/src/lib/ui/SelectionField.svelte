@@ -19,21 +19,27 @@
 	const near = $derived(new Map(list.map((w) => [w, fitting(w, parts, kinds)])));
 	const lost = $derived(list.filter((w) => near.get(w) !== null));
 	const drawn = $derived(parts.some((p) => kinds.includes(p.slice(0, p.indexOf(':')))));
-	const MANY = 14;
+	const MANY = 14, MOST = 400;
 	let all = $state(false);
 	const shown = $derived(all || list.length <= MANY + 2 ? list : list.slice(0, MANY));
 	const what = $derived(kinds.includes('dom') ? 'bodies' : picking.flat ? 'outer edges' : 'outside faces');
 	const every = $derived(picking.every(pointer, kinds, false)), rest = $derived(picking.every(pointer, kinds, true));
+	const named = $derived(picking.choices(kinds, list).map((g) => ({ ...g, more: g.of.length - MOST, of: g.of.slice(0, MOST) })));
+	/** shapes of the model, drawn or not */
+	const shapes = $derived(new Set(((data as { geometry?: { features?: Array<{ id?: unknown }> } } | null)?.geometry?.features ?? []).map((f) => String(f?.id))));
+	const undrawn = (w: string) => { const b = w.replace(/^\w+:/, ''), f = shapes.has(b) ? b : b.split('.')[0]!; return shapes.has(f) && !parts.some((p) => p === `dom:${f}`) ? f : null; };
 	const copies = $derived(picking.copies(list));
 	const same = $derived(sameAs(data, pointer, kinds));
-	const say = (w: string) => { const e = near.get(w); return `${w}${/#\d/.test(w) ? '\none piece of a face or body that others cut; its number can change when the number of pieces does' : ''}${e === null ? '' : drawn ? '\nnames no part of the drawn geometry' : '\ncannot be checked: the geometry is not drawn yet'}`; };
+	const say = (w: string) => { const e = near.get(w); return `${w}${/#\d/.test(w) ? '\none piece of a face or body that others cut; its number can change when the number of pieces does' : ''}${e === null ? '' : undrawn(w) ? `\n${undrawn(w)} is not drawn yet` : drawn ? '\nnames no part of the drawn geometry' : '\ncannot be checked: the geometry is not drawn yet'}`; };
 	/** typed words that are no name the model can hold: not stored, the parts they could mean are offered */
 	let open = $state.raw<{ at: string; words: string[] }>({ at: '', words: [] });
 	const half = $derived(open.at === pointer ? open.words.map((w) => ({ w, n: fitting(w, parts, kinds) ?? [] })) : []);
 	const take = (w: string, ids: string[]) => { open = { at: pointer, words: open.words.filter((x) => x !== w) }; onset([...new Set([...(on && picking.at?.fresh ? [] : list), ...ids])]); };
+	/** the name of a shape that is not drawn yet is kept as it will be: `rod`, `rod.left` */
+	const ahead = (w: string) => { if (/^\w+:/.test(w) || !undrawn(w)) return w; const k = shapes.has(w) ? 'dom' : kinds.find((x) => x !== 'dom'); return k && kinds.includes(k) ? `${k}:${w}` : w; };
 	/** typed names are added; on a copied entry they replace what it brought along */
 	function type(s: string) {
-		const by = new Map(parts.map((p) => [picking.name(p), p])), a = wordsOf(s, parts, kinds).map((w) => (by.has(w) && kinds.includes(by.get(w)!.slice(0, 3)) ? by.get(w)! : w));
+		const by = new Map(parts.map((p) => [picking.name(p), p])), a = wordsOf(s, parts, kinds).map((w) => (by.has(w) && kinds.includes(by.get(w)!.slice(0, 3)) ? by.get(w)! : ahead(w)));
 		open = { at: pointer, words: a.filter((w) => !ENTITY_ID.test(w)) };
 		const b = a.filter((w) => ENTITY_ID.test(w));
 		if (b.length) onset(on && picking.at?.fresh ? b : [...new Set([...list, ...b])]);
@@ -43,32 +49,33 @@
 	function more(e: Event) {
 		const el = e.currentTarget as HTMLSelectElement, v = el.value;
 		el.value = '';
-		if (v === 'all') onset(every); else if (v === 'rest') onset([...new Set([...(on && picking.at?.fresh ? [] : list), ...rest])]); else if (v === 'none') onset([]); else if (v.startsWith('c')) onset(copies[Number(v.slice(1))]!.ids); else if (v) onset(same[Number(v)]!.ids);
+		if (v.startsWith('=')) onset([...(on && picking.at?.fresh ? [] : list), v.slice(1)]); else if (v === 'all') onset(every); else if (v === 'rest') onset([...new Set([...(on && picking.at?.fresh ? [] : list), ...rest])]); else if (v === 'none') onset([]); else if (v.startsWith('c')) onset(copies[Number(v.slice(1))]!.ids); else if (v) onset(same[Number(v)]!.ids);
 	}
 </script>
 
 <span class="sf" class:on>
 	<span class="tags" class:old={on && picking.at?.fresh}>
 		{#each shown as w (w)}
-			<span class="part" role="group" aria-label={picking.name(w)} class:lost={near.get(w) !== null && drawn} class:over={picking.over === w} data-tip={say(w)} onpointerenter={() => (picking.tag = w)} onpointerleave={() => (picking.tag = null)}><span class="nm">{picking.name(w)}</span><button type="button" aria-label={`Remove ${picking.name(w)}`} onclick={() => { picking.tag = null; onset(list.filter((x) => x !== w)); }}>&times;</button></span>
+			<span class="part" role="group" aria-label={picking.name(w)} class:lost={near.get(w) !== null && drawn && !undrawn(w)} class:over={picking.over === w} data-tip={say(w)} onpointerenter={() => (picking.tag = w)} onpointerleave={() => (picking.tag = null)}><span class="nm">{picking.name(w)}</span><button type="button" aria-label={`Remove ${picking.name(w)}`} onclick={() => { picking.tag = null; onset(list.filter((x) => x !== w)); }}>&times;</button></span>
 		{/each}
 		{#if shown.length < list.length}<button type="button" class="n" onclick={() => (all = true)}>{list.length - shown.length} more</button>{/if}
-		<span class="box"><TextCommit mono value="" placeholder={list.length ? '' : on ? 'click in the picture' : 'nothing selected'} tip={`${tip}\nor type names, with spaces between them`} {invalid} oncommit={type} /></span>
+		<span class="box"><TextCommit mono value="" placeholder={list.length ? '' : on ? 'click in the picture' : 'nothing selected'} tip={`${tip}\nor type names, with spaces between them`} {invalid} stay oncommit={type} /></span>
 	</span>
 	<Tool icon="pick" name={on ? 'End picking' : 'Pick in the picture'} tip={on ? '' : 'a click takes or drops a part'} key={on ? 'Esc' : ''} no={picking.sketch ? 'the picture shows only sketches, no body yet' : drawn ? '' : parts.length ? 'the drawn geometry has no such part' : 'nothing is drawn yet'} {on} onclick={() => onpick(!on)} />
-	<select class="more" value="" aria-label="Select several" data-tip="Take several at once" disabled={!every.length && !same.length && !list.length} onchange={more}>
+	<select class="more" value="" aria-label="Select several" data-tip="Take several at once" disabled={!every.length && !same.length && !list.length && !named.length} onchange={more}>
 		<option value="">more</option>
 		{#if every.length}<option value="all">All {what} ({every.length})</option>{/if}
 		{#if rest.length && rest.length < every.length}<option value="rest">Rest, in no other entry ({rest.length})</option>{/if}
 		{#each copies as x, i (x.label)}<option value={`c${i}`}>All copies of {x.label}</option>{/each}
 		{#each same as x, i (x.label)}<option value={i}>Same as {x.label} ({x.ids.length})</option>{/each}
 		{#if list.length}<option value="none">None</option>{/if}
+		{#each named as g (g.word)}<optgroup label={g.word}>{#each g.of as x (x.id)}<option value={`=${x.id}`}>{x.label}</option>{/each}{#if g.more > 0}<option disabled>{g.more} more: type the name</option>{/if}</optgroup>{/each}
 	</select>
 </span>
 {#each lost as w (w)}{@const n = near.get(w)!}
 	{#if drawn}<span class="near"><span class="crit">{w}</span>
 		{#if n.length}<span class="dim">is one of</span>{#each offer(n) as x (x)}<button type="button" data-tip={x} onclick={() => onset([...new Set(list.map((y) => (y === w ? x : y)))])}>{picking.name(x)}</button>{/each}{#if n.length > 1}<button type="button" onclick={() => onset([...new Set(list.flatMap((y) => (y === w ? n : [y])))])}>all {n.length}</button>{/if}
-		{:else}<span class="dim">names no part of the drawn geometry</span>{/if}</span>{/if}
+		{:else}<span class="dim">{undrawn(w) ? 'is not drawn yet' : 'names no part of the drawn geometry'}</span>{/if}</span>{/if}
 {/each}
 {#each half as { w, n } (w)}
 	<span class="near"><span class="crit">{w}</span>

@@ -12,7 +12,8 @@ import { classifyString, PARAM_NAME, resolveParams, schemaAt, type PathKey, type
 import type { JsonPatchOp } from '@amp/spec/types';
 import { cascadeRemovePatch, duplicatePatch, movePatch, togglePatch } from '../results/plot-ops.ts';
 import { diffPatch } from './diff.ts';
-import { allIds, arr, clone, editTarget, esc, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, ptrOf, referencesTo, renameProblem, rewriteDotted, selPieces, str, TEXT_KEYS,
+import { placesSaid } from './delete-uses.ts';
+import { allIds, arr, clone, editTarget, esc, freshId, getKeys, idProblem, isObj, PATH_SECTIONS, ptrOf, referencesTo, renameProblem, rewriteDotted, selPieces, str, TEXT_KEYS,
 	type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
 
 type No = { ok: false; reason: string };
@@ -201,7 +202,7 @@ export function deleteBlock(data: O, pointer: string, reg: Registry | null): Edi
 	const b = blockTarget(data, pointer);
 	if (b?.kind === 'param') {
 		const at = paramUses(data, b.name, reg);
-		if (at.length) return no(`parameter '${b.name}' is used at ${listRefs(at.map(ptrOf))}; change those first`);
+		if (at.length) return no(`parameter '${b.name}' is used by ${placesSaid(data, at.map(ptrOf))}; change that first`);
 		return dropKey(data, ['params', b.name], b.name, '/params');
 	}
 	if (b?.kind === 'meshsize') {
@@ -277,5 +278,5 @@ export function toggleNode(data: O, pointer: string): EditResult {
 	if (t.kind === 'result') return { ok: true, patch: togglePatch(data, t.pointer), id: t.id, pointer: t.pointer };
 	if (t.node.enabled === false) return { ok: true, patch: [{ op: 'remove', path: `${t.pointer}/enabled` }], id: t.id, pointer: t.pointer };
 	const at = referencesTo(data, t.id, t.pointer);
-	return { ok: true, patch: [{ op: Object.hasOwn(t.node, 'enabled') ? 'replace' : 'add', path: `${t.pointer}/enabled`, value: false }], id: t.id, pointer: t.pointer, ...(at.length ? { note: `still used at ${listRefs(at)}` } : {}) };
+	return { ok: true, patch: [{ op: Object.hasOwn(t.node, 'enabled') ? 'replace' : 'add', path: `${t.pointer}/enabled`, value: false }], id: t.id, pointer: t.pointer, ...(at.length ? { note: `still used by ${placesSaid(data, at)}` } : {}) };
 }

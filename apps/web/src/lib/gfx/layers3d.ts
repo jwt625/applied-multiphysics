@@ -21,6 +21,8 @@ export interface Layers3D {
 	markLines?: Shape | null;
 	selectLines?: Shape | null;
 	hoverLines?: Shape | null;
+	/** outline of what bodies share that lie in each other */
+	sharedLines?: Shape | null;
 	/** arrows as solid cones and shafts */
 	arrows?: Shape | null;
 	grid?: Shape | null;
@@ -62,11 +64,12 @@ export class ViewLayers {
 			case 'markLines': return line(markColor(), 1);
 			case 'selectLines': return line(pickColor(), 1);
 			case 'hoverLines': return line(hoverColor(), 1);
+			case 'sharedLines': return line(token('--crit'), 1);
 		}
 	}
 	set(L: Layers3D) {
 		if (L.markColor) this.markColor.value.set(L.markColor);
-		for (const k of ['grid', 'faint', 'rest', 'outline', 'mark', 'arrows', 'select', 'hover', 'markLines', 'selectLines', 'hoverLines'] as const) {
+		for (const k of ['grid', 'faint', 'rest', 'outline', 'mark', 'arrows', 'select', 'hover', 'markLines', 'selectLines', 'hoverLines', 'sharedLines'] as const) {
 			const s = L[k] ?? null;
 			let o = this.objs.get(k);
 			if (!o) {

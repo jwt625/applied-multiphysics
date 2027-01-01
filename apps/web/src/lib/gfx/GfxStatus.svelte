@@ -10,13 +10,17 @@
 	import { studyOfPlot } from '../state/study-results';
 	import { studiesOf } from '../workbench/session.svelte';
 
-	let { s, mode, hasSol, field, drawable, invalid, stale, coarse, running, longRun, now, meshChanged, grp, showGroupBadges, top = 36, needs = null, onmissing, blank = false, onshape }: {
+	let { s, mode, hasSol, field, drawable, invalid, stale, coarse, running, longRun, now, meshChanged, grp, showGroupBadges, top = 36, needs = null, onmissing, blank = false, onshape, hidden = null, onall, shared = [] }: {
 		s: Session; mode: 'geometry' | 'mesh' | 'results'; hasSol: boolean; field: FieldData | null; drawable: boolean; invalid: string[]; stale: boolean; coarse: boolean;
 		running: boolean; longRun: boolean; now: number; meshChanged: boolean; grp: { id: string; type: string; enabled?: boolean } | null; showGroupBadges: boolean;
 		/** study the shown plot group reads when it is not the solved one */
 		needs?: string | null;
 		/** opens the list of what the study still needs */
 		onmissing?: () => void;
+		/** parts left out of the picture */
+		hidden?: { n: number; word: string; all: boolean } | null; onall?: () => void;
+		/** pairs of bodies that lie in each other */
+		shared?: ReadonlyArray<{ a: string; b: string }>;
 		/** the model has no shape */
 		blank?: boolean; onshape?: () => void;
 		/** px from the top (below the wrapping toolbar) */
@@ -29,6 +33,8 @@
 <div class="badges" style:top="{top}px">
 	{#if showGroupBadges && grp && (grp.type === 'plot2d' || grp.type === 'plot3d') && grp.enabled === false}<div class="badge"><span class="tag" data-tip="enabled: false: the group is not computed (Enable in the tree)">{grp.id}: disabled</span></div>{/if}
 	{#if showGroupBadges && grp && grp.type === 'plot1d'}<div class="badge"><span class="tag" data-tip="1D plot groups are drawn in the 1D pane">{grp.id}: {grp.type} not drawn here</span></div>{/if}
+	{#if shared.length}<div class="badge"><span class="tag warn" data-tip={`${shared.map((o) => `${o.b} lies in ${o.a}`).join('\n')}\nThe marked part belongs to both. Take one out of the other, join them or divide them before Compute.`}>{shared.length === 1 ? `${shared[0]!.b} and ${shared[0]!.a} overlap` : `${shared.length} overlaps`}</span></div>{/if}
+	{#if hidden && (mode !== 'results' || hidden.all)}<div class="badge"><button class="hid" data-tip="Show all parts of this picture (A)" onclick={onall}>{hidden.n.toLocaleString('en-US')} {hidden.word} hidden, show all</button></div>{/if}
 	{#if stale}<div class="badge"><span class="tag warn" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier version of the model</span></div>
 	{:else if coarse}<div class="badge"><span class="tag" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</span></div>{/if}
 </div>
@@ -72,8 +78,9 @@
 {/if}
 
 <style>
-	.badges { position: absolute; right: 90px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; pointer-events: none; }
+	.badges { position: absolute; right: 90px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; z-index: 1; pointer-events: none; }
 	.badge { display: flex; background: var(--bg); pointer-events: auto; }
+	.hid { height: 20px; padding: 0 6px; font-size: 11px; pointer-events: auto; }
 	.unav { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--border); padding: 8px 12px; max-width: 70%; font-size: 11px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
 	.unav .na { font-size: 12px; }
 	.unav.bare { border: 0; align-items: center; }
