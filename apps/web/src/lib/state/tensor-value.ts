@@ -28,6 +28,14 @@ export function inForm(v: unknown, symmetry: string, names: readonly string[]): 
 	return v !== undefined && symmetry === 'uniaxial' ? { symmetry, components: Object.fromEntries(names.map((n) => [n, v])) } : undefined;
 }
 
+/** What a new form leaves out: the components that it has no place for, or the one value for all directions; '' = nothing. */
+export function leftOut(before: unknown, after: unknown): string {
+	if (before === undefined || after === undefined || before === after) return '';
+	if (!isTensor(after)) return isTensor(before) && !Object.values(before.components).every((x) => jsonEq(x, Object.values(before.components)[0])) ? Object.keys(before.components).map(symmetryWord).join(', ') : '';
+	if (!isTensor(before)) return Object.values(after.components).some((x) => jsonEq(x, before)) ? '' : 'the one value for all directions';
+	return Object.keys(before.components).filter((c) => !(c in after.components)).map(symmetryWord).join(', ');
+}
+
 /** One component typed; an empty text takes it away, and the last one the value (undefined). */
 export function withComponent(v: unknown, symmetry: string, names: readonly string[], name: string, text: string): Tensor | undefined {
 	const was = isTensor(v) && v.symmetry === symmetry ? v : { symmetry, components: {} as O }, old = was.components[name];

@@ -9,7 +9,7 @@ import { mesh2d, type MeshOptions2D } from './mesh2d.ts';
 import { subdivideInterval, splitPrism, splitQuad } from './layered.mjs';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, solidQuality } from './quality.ts';
-import { stackQuality } from './stack.ts';
+import { refineInSketch, stackQuality } from './stack.ts';
 import { toP2, cylinderProjector, type Projector } from './refine.ts';
 import { FRESH } from '@amp/spec/fresh';
 
@@ -143,7 +143,15 @@ export function meshRevolved(g: Geometry2D, o: RevolveOptions): Mesh {
   const R = revolve(g, o.id, angle);
   const full = Math.abs(angle - 2 * Math.PI) <= 1e-12;
   const order = o.order ?? 1, k2 = order === 2 ? 6 : 3, f2 = order === 2 ? 3 : 2;
-  const m2 = mesh2d(g, { ...o.mesh2d, order });
+  const opt2 = { ...o.mesh2d, order };
+  // a face chosen on the turned body: its curve, or for the two ends the area
+  if (opt2.refine) opt2.refine = refineInSketch(g.entities, R.entities, opt2.refine, (kind, i) => {
+    const b = kind === 'boundaries' ? R.sideIndex.indexOf(i) : -1;
+    if (b >= 0) return [g.entities.boundaries[b]!.id];
+    const d = kind === 'domains' ? R.domainIndex.indexOf(i) : Math.max(R.startIndex.indexOf(i), R.endIndex.indexOf(i));
+    return d >= 0 ? [g.entities.domains[d]!.id] : [];
+  })!;
+  const m2 = mesh2d(g, opt2);
   const t2d = performance.now();
   const nS = o.sectors;
   if (!(Number.isInteger(nS) && nS >= 3)) throw new Error('mesh: revolve needs >= 3 sectors');
@@ -260,7 +268,10 @@ export interface CylinderSpec { id: string; radius: number; height: number; base
  */
 export function meshCylinder(c: CylinderSpec, o: ExtrudeOptions & { order?: 1 | 2 } = {}): Mesh {
   const g = buildGeometry2D({ features: [{ id: c.id, type: 'circle', c: [0, 0], r: c.radius }] });
-  const m = meshExtruded(g, [{ id: 'L', z: [0, c.height] }], o);
+  // a face chosen on the body: the circle below the side, the disk below an end
+  const body: Mesh['entities'] = { domains: [{ id: `dom:${c.id}` }], boundaries: ['side', 'bottom', 'top'].map((x) => ({ id: `bnd:${c.id}.${x}` })) };
+  const refine = o.mesh2d?.refine && refineInSketch(g.entities, body, o.mesh2d.refine, (kind, i) => (kind === 'boundaries' && i === 0 ? g.entities.boundaries : g.entities.domains).map((e) => e.id));
+  const m = meshExtruded(g, [{ id: 'L', z: [0, c.height] }], refine ? { ...o, mesh2d: { ...o.mesh2d, refine } } : o);
   const rename: Record<string, string> = {
     [`dom:${c.id}.L0`]: `dom:${c.id}`, [`bnd:${c.id}.edge.L0`]: `bnd:${c.id}.side`,
     [`bnd:${c.id}.L0.bottom`]: `bnd:${c.id}.bottom`, [`bnd:${c.id}.L0.top`]: `bnd:${c.id}.top`,

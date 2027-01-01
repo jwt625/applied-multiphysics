@@ -47,7 +47,7 @@ test('parameters: add without a value, duplicate, delete unless used', async () 
 	m.no({ op: 'add', parent: '/params', type: 'param', id: 'gap' }, /exists already/);
 	m.no({ op: 'add', parent: '/params', type: 'param', id: 'x' }, /reserved/);
 	m.no({ op: 'add', parent: '/params', type: 'param', id: 'a-b' }, /not a valid name/);
-	m.no({ op: 'delete', pointer: '/params/D' }, /'D' is used at \/geometry\/features\/1\/settings\/radius/);
+	m.no({ op: 'delete', pointer: '/params/D' }, /'D' is used by Geometry, hole: radius/);
 	m.no({ op: 'move', pointer: '/params/D', by: 1 }, /no order/);
 });
 
@@ -136,7 +136,7 @@ test('studies: with all physics of the model; rename follows into sweeps and dat
 	m.no({ op: 'add', parent: '/studies', type: 'parametric' }, /sweep editor/);
 	const r = await m.once({ op: 'rename', pointer: '/studies/0', id: 'main' });
 	assert.equal(r.d.results.datasets[0].data, 'main');
-	m.no({ op: 'delete', pointer: '/studies/0' }, /still referenced/);
+	m.no({ op: 'delete', pointer: '/studies/0' }, /is needed by Results, /);
 	await m.once({ op: 'move', pointer: '/studies/1', by: -1 });
 	await m.once({ op: 'duplicate', pointer: '/studies/0' });
 	await m.once({ op: 'delete', pointer: '/studies/0' });
@@ -159,7 +159,7 @@ test('switching off: a shape, a condition, a results node; other nodes cannot', 
 	assert.deepEqual(validate(m.d), []);
 	assert.equal('enabled' in (await m.once({ op: 'toggle', pointer: '/physics/0/bcs/3' })).d.physics[0].bcs[3], false);
 	const off = await m.once({ op: 'toggle', pointer: '/geometry/features/1' });
-	assert.match(off.note ?? '', /still used at \/geometry\/features\/2/);
+	assert.match(off.note ?? '', /still used by Geometry, plate: tools/);
 	assert.match(validate(m.d).map((i) => i.message).join(), /it is disabled/);
 	assert.equal((await m.once({ op: 'toggle', pointer: '/results/plots/0' })).d.results.plots[0].enabled, false);
 	m.no({ op: 'toggle', pointer: '/materials/0' }, /only shapes/);

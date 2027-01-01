@@ -199,6 +199,14 @@ export function newSweepDef(data: unknown, params: ReadonlyArray<{ name: string;
 	};
 }
 
+/** Another parameter for an axis: its own unit, and its own value in place of those of the parameter before. What was
+ *  typed before any parameter was chosen stays. */
+export function otherParam<A extends SweepAxisDef>(a: A, name: string, params: ReadonlyArray<{ name: string; value: number | null; unit: string }>): A {
+	const p = params.find((x) => x.name === name), unit = p && p.unit !== '1' ? p.unit : '';
+	if (!a.param || a.param === name) return { ...a, param: name, unit };
+	return { ...a, param: name, unit, values: p && p.value !== null ? [String(p.value)] : [], start: '', stop: '' };
+}
+
 /** Remove a parametric study; refused while results datasets read it. */
 export function removeSweepPatch(data: unknown, id: string): EditResult {
 	const studies = isObj(data) ? arr(data.studies) : [];

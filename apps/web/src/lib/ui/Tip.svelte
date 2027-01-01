@@ -4,7 +4,8 @@
 	// is no help to someone who is already pressing it), after 250 ms on plain text, and at once when the keyboard moves
 	// the focus to it. From one control straight to the next while a tip is open: no wait. Escape, a click or the next key
 	// hides it; after a click it stays away until the pointer has left the control. On plain text, where a press does nothing else, a tap or click pins it (popover.ts): a finger has no
-	// hover. On a control a long press shows it and does not press the control.
+	// hover. On a control a long press shows it and does not press the control. A greyed control does nothing on a press, so it
+	// is treated as plain text: its reason comes at once, and a tap or click pins it.
 	import { onMount } from 'svelte';
 	import { follow, keepOpen, onTap } from './popover.ts';
 	/** a press on these does something of its own, so it opens no tip; data-acts marks what the page makes clickable without a role */
@@ -12,7 +13,9 @@
 	const ENDS = ['pointerup', 'pointercancel', 'pointermove'] as const;
 	const WAIT = 1000, WAIT_TEXT = 250, NEXT = 300, HOLD = 500;
 	/** a tip on a control: its own data-tip, or that of the frame around a button or a list (Tool.svelte, GfxToolbar.svelte) */
-	const control = (a: Element) => !!a.closest(ACTS) || !!a.querySelector(':scope > :is(button, select, input)');
+	const control = (a: Element) => !greyed(a) && (!!a.closest(ACTS) || !!a.querySelector(':scope > :is(button, select, input)'));
+	const GREY = ':is(button, select, input):disabled, [aria-disabled=true]:is(button, [role=button])';
+	const greyed = (a: Element) => a.matches(GREY) || !!a.querySelector(`:scope > :is(${GREY})`);
 	let text = $state('');
 	let pinned = $state(false);
 	let anchor = $state.raw<Element | null>(null);
@@ -92,7 +95,7 @@
 		const key = () => { keyboard = true; if (!pinned) hide(); };
 		const offTap = onTap((_, from) => {
 			const a = from?.closest('[data-tip]') ?? null;
-			if (!a || from!.closest(ACTS)) return;
+			if (!a || (from!.closest(ACTS) && !greyed(a))) return;
 			const again = pinned && a === anchor;
 			hide();
 			if (again) return;

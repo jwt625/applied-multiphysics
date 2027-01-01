@@ -68,6 +68,34 @@ export function fitting(word: string, parts: readonly string[], kinds: readonly 
 	return own.length ? own : all.filter((p) => low(p).includes(w));
 }
 
+/** Names in a typed or pasted text. They stand with blanks or commas between them, and a name as it is shown can hold
+ *  blanks itself (`air.bottom#3 in layer port_1`): the longest one that is known counts. */
+export function splitNames(text: string, known: Iterable<string>): string[] {
+	const cut = (s: string) => s.split(/[\s,]+/).filter(Boolean), w = cut(text), long = new Map<string, string>(), out: string[] = [];
+	let most = 1;
+	for (const k of known) { const c = cut(k); if (c.length > 1) { long.set(c.join(' '), k); most = Math.max(most, c.length); } }
+	for (let i = 0; i < w.length;) {
+		let n = Math.min(most, w.length - i);
+		while (n > 1 && !long.has(w.slice(i, i + n).join(' '))) n--;
+		out.push(n > 1 ? long.get(w.slice(i, i + n).join(' '))! : w[i]!);
+		i += n;
+	}
+	return out;
+}
+/** What a typed name without its kind means: one part, or one for each kind of part that has this name, for the visitor to
+ *  choose from; none when no part is called so. `name`: how the picture calls a part. */
+export function partsCalled(word: string, parts: readonly string[], kinds: readonly string[], name: (id: string) => string = body): string[] {
+	const all = [...new Set(ofKinds(parts, kinds))], own = all.filter((p) => body(p) === word);
+	// a piece and the face it comes from can read the same: the shorter name lasts
+	return [...new Map((own.length ? own : all.filter((p) => name(p) === word)).sort((a, b) => b.length - a.length).map((p) => [p.slice(0, p.indexOf(':')), p])).values()];
+}
+/** names without their kind that parts of several of these kinds have */
+export function sharedNames(parts: readonly string[], kinds: readonly string[]): Set<string> {
+	const by = new Map<string, string>(), out = new Set<string>();
+	for (const p of ofKinds(parts, kinds)) { const b = body(p), k = p.slice(0, p.indexOf(':')), had = by.get(b); if (had === undefined) by.set(b, k); else if (had !== k) out.add(b); }
+	return out;
+}
+
 /** The words of a selection; one that is the full name of a single part without its kind ("wall.left") gets the kind. */
 export function wordsOf(text: string, parts: readonly string[], kinds: readonly string[]): string[] {
 	return text.split(/[\s,]+/).filter(Boolean).map((w) => {

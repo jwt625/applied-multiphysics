@@ -14,7 +14,7 @@ import { entities2d, type GeometryLines, type Level } from '../post/entities';
 import type { Param, SceneRequest, Soup } from '../post/scene';
 import type { Mode } from './Graphics.svelte';
 import { hoverColor, markColor, pickColor, type Layers3D, type Shape } from './layers3d';
-import { along, find, hide, inBox, invert, nameOf, nearLines, nextOf, resolve, savedView, show, showAll, showOnly, tidy, viewPatch, type Entities, type Picture, type Pointer3D, type Shown } from './view-ops';
+import { along, find, hide, inBox, invert, nameOf, nearLines, nextOf, resolve, savedView, show, showAll, showOnly, tidy, bodiesAt, viewPatch, type Entities, type Picture, type Pointer3D, type Shown } from './view-ops';
 
 export interface ViewHost {
 	s: Session;
@@ -49,8 +49,12 @@ export interface PickSink {
 	/** what the field holds, and what a name in the form points at, as ids of the picture */
 	readonly shown: readonly string[];
 	readonly lit: readonly string[];
+	/** every part that the names of the field stand for */
+	readonly held: ReadonlySet<string>;
 	tap(ids: string[], e: { x: number; y: number; touch?: boolean }): void;
 	take(ids: string[]): void;
+	/** a row of the list of entities */
+	row(id: string, level: Level): void;
 }
 
 export interface Copy3 { off: readonly [number, number, number]; /** turn about z of a copy of a sector: cosine, sine */ rot?: [number, number]; a: number; b: number }
@@ -77,7 +81,7 @@ export class ViewState {
 		// entities: when a view, the list or a selection needs them; built once per mesh
 		$effect(() => {
 			const m = h.s.mesh;
-			if (!m || !(this.view || h.tools() || this.pick)) return;
+			if (!m || !(this.view || h.tools() || this.pick || this.shared.length)) return;
 			if (untrack(() => this.got?.mesh) === m) return;
 			untrack(() => { this.selected = []; this.hover = null; });
 			if (m.dim === 2) { const r = entities2d(m); this.got = { mesh: m, lines: null, ents: { dim: 2, dom: m.entities.domains, bnd: m.entities.boundaries, edg: [], pnt: r.points, bodiesOf: r.bodies } }; return; }
@@ -190,9 +194,26 @@ export class ViewState {
 	private readonly fSel = $derived.by(() => this.solid(this.soups.select));
 	private readonly fHov = $derived.by(() => this.solid(this.soups.hover));
 	private readonly fFaint = $derived.by(() => (this.view?.rest === 'faint' ? this.solid(this.faint) : null));
+	/** bodies that lie in each other while the model is being built */
+	readonly shared = $derived.by(() => (this.h.mode() !== 'results' ? (this.h.s.picture?.overlap ?? []) : []));
+	private readonly fShared = $derived.by((): Shape | null => {
+		if (this.h.s.mesh?.dim !== 3) return null;
+		const L = this.shared.map((o) => o.lines), pos = new Float32Array(L.reduce((n, l) => n + l.length, 0));
+		let k = 0;
+		for (const l of L) for (const x of l) { pos[k] = x - this.c0[k % 3]!; k++; }
+		return k ? { pos } : null;
+	});
+	/** bodies left out of this picture, else its faces, edges and points */
+	readonly hidden = $derived.by((): { n: number; word: string; all: boolean } | null => {
+		const s = this.shown, E = this.ents;
+		if (!s || !E || s.all || !this.h.plain()) return null;
+		const WORDS = [['dom', 'body', 'bodies'], ['bnd', E.dim === 2 ? 'edge' : 'face', E.dim === 2 ? 'edges' : 'faces'], ['edg', 'edge', 'edges'], ['pnt', 'point', 'points']] as const;
+		for (const [l, one, many] of WORDS) { const n = s[l].reduce((a, x) => a + (x ? 0 : 1), 0); if (n) return { n, word: n === 1 ? one : many, all: l === 'dom' && n === E.dom.length }; }
+		return null;
+	});
 	readonly layers = $derived.by((): Layers3D | null => {
 		if (!this.h.plain() || !this.ents) return null;
-		return { faint: this.fFaint, mark: this.fMark, markColor: this.view?.highlightColor ?? markColor(), select: this.fSel, hover: !this.pick && this.selected.includes(this.hover ?? '') ? null : this.fHov, outline: this.outline, rest: this.still, markLines: this.markLines, selectLines: this.selLines, hoverLines: this.hovLines };
+		return { faint: this.fFaint, mark: this.fMark, markColor: this.view?.highlightColor ?? markColor(), select: this.fSel, hover: !this.pick && this.selected.includes(this.hover ?? '') ? null : this.fHov, outline: this.outline, rest: this.still, markLines: this.markLines, selectLines: this.selLines, hoverLines: this.hovLines, sharedLines: this.fShared };
 	});
 	/** highlighted, selected and hovered points */
 	readonly dots = $derived.by(() => {
@@ -227,6 +248,8 @@ export class ViewState {
 		if (e.kind === 'click' && m?.dim === 2 && !E) { this.late2 = () => this.pointer2(e, turn); return; }
 		if (e.kind === 'out' || !E || !m || !l || !s || m.dim !== 2) { this.hover = null; return; }
 		const done = (ids: string[]) => { if (e.kind === 'move') this.hover = ids[0] ?? null; else if (turn === this.turn) this.click(ids, { x: e.x / e.px, y: e.y / e.px, shift: e.shift, touch: e.touch }, l); };
+		// bodies that lie in each other: each of them, the one on top first
+		if (l === 'dom' && this.shared.length) { done(bodiesAt(m, e.x, e.y).filter((d) => s.dom[d]).map((d) => E.dom[d]!.id)); return; }
 		if (l === 'dom') { this.h.s.post.probe(e.x, e.y, (h) => done(h.hit && s.dom[h.hit.domain] ? [E.dom[h.hit.domain]!.id] : [])); return; }
 		const N = m.nodes, tol = (e.touch ? 16 : 8) * e.px;
 		if (l === 'pnt') { done(E.pnt.map((p, i) => ({ i, d: Math.hypot(N[2 * p.node]! - e.x, N[2 * p.node + 1]! - e.y) })).filter((p) => p.d < tol && s.pnt[p.i]).sort((a, b) => a.d - b.d).map((p) => E.pnt[p.i]!.id)); return; }

@@ -8,6 +8,7 @@
 	// their id field is a rename (references updated, state/edit-ops.ts); Geometry, Materials, Physics and physics
 	// nodes list their add entries; study nodes and the Studies folder show the parametric sweep editor.
 	import { isUnfinished, onlyOpen } from '../state/open-items';
+	import { placesAxes, withAxes } from '../state/material-ops';
 	import { stepLength } from '@amp/geom/spec';
 	import { classifyString, resolveQuantity, units } from '@amp/spec';
 	import type { Snippet } from 'svelte';
@@ -45,6 +46,7 @@
 	import { chainText, datasetShape } from '../results/chains';
 	import { refOptions } from '../results/plot-ops';
 	import type { NodeEntry } from '../state/tool-entries';
+	import { deleteFrom } from '../state/delete-uses';
 	import { nodeActions, renamable, siblingsOf, type TreeAction } from '../state/node-actions';
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
@@ -62,7 +64,8 @@
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, camera = null, onshow, oncompute, onlead, shown = '', picking = null, onpick, tryOptions }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, camera = null, onshow, oncompute, onlead, shown = '', picking = null, onpick, tryOptions, onsay }: {
+		/** a line under the tree: what an edit left out */ onsay?: (text: string) => void;
 		/** one operation on the rows of a list */
 		onrows?: (pointer: string, edit: RowsEdit, what: string) => void;
 		/** the camera of the picture, by row of the tree */
@@ -92,7 +95,8 @@
 		return !!alts?.length && alts.every((a0) => { const a = walker.deref(a0); return a.type === 'string' || typeof a.const === 'string'; });
 	};
 	const refKind = (f: Field): string | null => (typeof f.schema['x-amp-ref'] === 'string' ? (f.schema['x-amp-ref'] as string) : null);
-	const addEntries = $derived(node && (node.kind === 'rfolder' || node.addable || (ADD_PARENTS as readonly string[]).includes(node.kind)) && menu ? menu(node) : []);
+	/** the box "Saved view" below has the camera */
+	const addEntries = $derived(node && (node.kind === 'rfolder' || node.addable || (ADD_PARENTS as readonly string[]).includes(node.kind)) && menu ? menu(node).filter((e) => !('tool' in e && e.tool === 'save-view')) : []);
 	const modelNode = $derived(!!node && renamable(node));
 	/** parametric sweep editor target: an existing parametric study, a new sweep of a study, or the Studies folder */
 	const sweepAt = $derived.by((): { id: string | null; inner: string | null } | null => {
@@ -165,7 +169,7 @@
 	async function set(pointer: string, v: unknown) {
 		// the id of a model node: a rename (references updated in the same op, or refused with the reason)
 		if (node && modelNode && onrename && pointer === `${node.pointer}/id` && typeof v === 'string') { if (v !== node.label) onrename(node, v.trim()); return; }
-		await m.edit((d) => [...setOp(d, v === undefined ? emptied(d, pointer) : pointer, v), ...followDataset(d, pointer, v)], `set ${pointer}`);
+		await m.edit((d) => { const p = [...setOp(d, v === undefined ? emptied(d, pointer) : pointer, v), ...followDataset(d, pointer, v)]; return placesAxes(pointer) ? withAxes(d, p) : p; }, `set ${pointer}`);
 	}
 
 	const fields = $derived.by((): Field[] => {
@@ -212,7 +216,7 @@
 				// no field of its own: the list of what can be added, else the head of the node
 				if (go.key === '+' || go.key === 'sweep') folds.lead([go.key === '+' ? 'add' : 'sweep']);
 				void tick().then(() => {
-					const row = (go.key === '+' ? root?.querySelector<HTMLElement>('.adds') : go.key === 'sweep' ? root?.querySelector<HTMLElement>('.sweepbox') : null) ?? root?.querySelector<HTMLElement>('.hdr'), to = row?.querySelector<HTMLElement>(go.key === 'sweep' ? '.ax select' : 'button:not(:disabled)') ?? row;
+					const row = (go.key === '+' ? root?.querySelector<HTMLElement>('.adds') : go.key === 'sweep' ? root?.querySelector<HTMLElement>('.sweepbox') : null) ?? root?.querySelector<HTMLElement>('.hdr'), to = row?.querySelector<HTMLElement>(go.key === 'sweep' ? '.ax select' : 'button:not(:disabled, [aria-disabled=true])') ?? row;
 					if (!row) return;
 					row.scrollIntoView({ block: 'nearest' }); to?.focus({ preventScroll: true }); mark(row);
 				});
@@ -233,9 +237,10 @@
 	/** the row of a value of the material: the form shows it once the library is read */
 	let asked = $state.raw<{ at: string; prop: string } | null>(null);
 	async function toValue(prop: string) {
-		asked = { at: node?.pointer ?? '', prop };
+		const axes = prop === 'axes';
+		if (!axes) asked = { at: node?.pointer ?? '', prop };
 		let row: HTMLElement | null | undefined;
-		for (let n = 0; n < 60 && !(row = root?.querySelector<HTMLElement>(`[data-pointer$="/override/${CSS.escape(prop)}"]`)); n++) await new Promise((r) => setTimeout(r, 25));
+		for (let n = 0; n < 60 && !(row = root?.querySelector<HTMLElement>(axes ? '[data-prop="axes"]' : `[data-pointer$="/override/${CSS.escape(prop)}"]`)); n++) await new Promise((r) => setTimeout(r, 25));
 		row ??= root?.querySelector<HTMLElement>('.mf');
 		if (!row) return;
 		row.scrollIntoView({ block: 'nearest' });
@@ -379,16 +384,16 @@
 				<div class="acts">
 					{#if node.kind === 'study' && oncompute}{@const id = node.label}<div class="seg icons"><Tool icon="run" name={`Compute ${id}`} word="Compute" kind="go" no={s.status === 'solving' ? 'a run is under way' : ''} onclick={() => oncompute(id)} /></div>{/if}
 					<div class="seg icons" role="group" aria-label="Actions">
-						{#each nodeActions(node, siblingsOf(data, node.pointer)).filter((a) => a.id !== 'rename' && a.id !== 'yaml') as a (a.id)}
+						{#each nodeActions(node, siblingsOf(data, node.pointer), 0, deleteFrom(data, node.pointer)).filter((a) => a.id !== 'rename' && a.id !== 'yaml') as a (a.id)}
 							<Tool icon={a.icon} name={a.name} tip={a.tip} key={a.key} no={a.no} kind={a.id === 'delete' ? 'stop' : ''} on={a.id === 'show' ? !!plotGroup && shown === plotGroup : a.id === 'toggle' ? !!node.off : undefined} onclick={() => (a.id === 'show' ? onshow?.(plotGroup) : onaction(node, a.id))} />
 						{/each}
 					</div>
-					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if node.kind !== 'result'}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). A node that others refer to is not deleted. A disabled shape or condition stays in the model and is left out of the geometry and the solve.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}{#if turned} On a revolved body a quantity with a kink over the angle, such as abs(u.x), is summed in steps of the angle: its integral can be off by a few tenths of a percent.{/if}</InfoPop>
+					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if node.kind !== 'result'}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). Delete also takes it out of the selections that hold it. A shape that another shape is made from stays until that one is changed. A disabled shape or condition stays in the model and is left out of the geometry and the solve.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}{#if turned} On a revolved body a quantity with a kink over the angle, such as abs(u.x), is summed in steps of the angle: its integral can be off by a few tenths of a percent.{/if}</InfoPop>
 				</div>
 			{/if}
 			<div class="grp">
 				{@render tree(lead, 1)}
-				{#if node.kind === 'material'}<MaterialForm {asked} {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
+				{#if node.kind === 'material'}<MaterialForm {onsay} {asked} {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
 				{#if mat && values}
 					{#if values.known}{@render box('in-use', 'In use', true, values.now.map((r) => r.prop).join(', ') || 'none', 'Values that the physics on this material reads', inUseRows)}{/if}
 					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}
@@ -398,7 +403,7 @@
 				{#if viewAt}{@render box('view', 'Saved view', viewIssues > 0, viewSum, 'Camera, hidden parts and looks that this picture opens with', viewBox)}{/if}
 				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
 			</div>
-			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}{#if 'head' in e && e.head}<span class="ah dim">{e.head}</span>{/if}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
+			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}{#if 'head' in e && e.head}<span class="ah dim">{e.head}</span>{/if}<button aria-disabled={!!e.disabled} data-tip={e.disabled ? `${e.label}: ${e.disabled}` : e.tip} onclick={() => { if (!e.disabled) onadd?.(e); }}>{e.label}</button>{/each}</div>{/snippet}
 			{#snippet viewBox()}
 				{#if viewAt}<SavedView at={viewAt.at} view={viewNow} dim={viewDim} mesh={viewAt.at === '/views/mesh'} with={shared} no={camera?.no(node.pointer) ?? 'no picture'} backNo={viewNow?.camera ? (camera?.no(node.pointer) ?? 'no picture') : 'no camera is saved'}
 					onsave={() => camera?.save(node.pointer)} onback={() => camera?.back(node.pointer)} onput={putView} />{/if}
@@ -409,7 +414,7 @@
 			{/snippet}
 			{#snippet inUseRows()}
 				{#each values!.now as r (r.prop)}{@render valueRow(r)}{/each}
-				{#if !values!.now.length}<div class="dim note">The physics on this material reads no value of it.</div>{/if}
+				{#if !values!.now.length}<div class="dim note">No physics that is solved reads a value of it yet.</div>{/if}
 			{/snippet}
 			{#snippet libraryRows()}
 				{#each values!.lib as r (r.prop)}{@render valueRow(r)}{/each}
@@ -474,4 +479,5 @@
 	.acts, .adds { display: flex; flex-wrap: wrap; gap: 3px; }
 	.ah { flex: 0 0 100%; font-size: 11px; }
 	.acts button, .adds button { padding: 0 6px; font-size: 11px; }
+	.adds button[aria-disabled='true'] { color: var(--ink-3); cursor: default; opacity: 0.6; }
 </style>

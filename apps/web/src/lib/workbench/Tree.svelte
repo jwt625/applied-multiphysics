@@ -20,20 +20,22 @@
 	let {
 		nodes,
 		selected,
-		onselect,
+		onselect, ontake,
 		unavailable = false,
 		menu,
 		actions,
 		onadd,
 		onaction,
 		active = '',
-		onrename,
+		onrename, onnaming,
 		oncompute,
 		busy = false
 	}: {
 		nodes: TreeNode[];
 		selected: string;
 		onselect: (p: string) => void;
+		/** a click that fills a list elsewhere; true = the row is not selected */
+		ontake?: (p: string) => boolean;
 		unavailable?: boolean;
 		/** add menu of a folder or group node (results) or of a model folder / physics node */
 		menu?: (n: TreeNode) => AnyEntry[];
@@ -45,6 +47,8 @@
 		active?: string;
 		/** rename a model node (inline edit committed) */
 		onrename?: (n: TreeNode, id: string) => void;
+		/** a name is being typed in its row: the tree has to show */
+		onnaming?: () => void;
 		/** solve a study from its row; `busy`: a run is under way */
 		oncompute?: (study: string) => void;
 		busy?: boolean;
@@ -53,7 +57,7 @@
 	/** pointer of the node being renamed in place */
 	let renaming = $state<string | null>(null);
 	const canRename = (n: TreeNode) => renamable(n) && !!onrename;
-	function startRename(n: TreeNode) { if (canRename(n)) { onselect(n.pointer); renaming = n.pointer; } }
+	function startRename(n: TreeNode) { if (canRename(n)) { onselect(n.pointer); onnaming?.(); renaming = n.pointer; } }
 	function commitRename(n: TreeNode, v: string) {
 		if (renaming !== n.pointer) return;
 		renaming = null;
@@ -149,6 +153,7 @@
 	/** an empty block has nothing to show but its add menu; parameters and notes are typed into their form */
 	function click(n: TreeNode) {
 		if (held) { held = false; return; }
+		if (ontake?.(n.pointer)) return;
 		onselect(n.pointer);
 		const el = n.empty && !TYPED.has(n.kind) && canAdd(n) ? rowEl(n)?.querySelector<HTMLElement>('.add') : null;
 		if (el) openAdd(n, el, false);

@@ -95,6 +95,11 @@
    "seconds": 8.4
   },
   {
+   "file": "apps/web/test/delete-uses.test.ts",
+   "name": "every entry of every model: a Delete in one step leaves at most places to fill in, and no refusal shows an address",
+   "seconds": 1
+  },
+  {
    "file": "apps/web/test/unsolved-study.test.ts",
    "name": "silicon-strip-titania-coating: after solving each study alone the plots of the other one say that it is not solved",
    "seconds": 8.1
@@ -1566,6 +1571,12 @@
   "apps/web/test/tool-entries.test.ts": 0.4,
   "apps/web/test/study-results.test.ts": 1.8,
   "apps/web/test/kept-studies.test.ts": 1.6,
-  "apps/web/test/changed-evaluations.test.ts": 6.0
+  "apps/web/test/changed-evaluations.test.ts": 6.0,
+  "apps/web/test/delete-uses.test.ts": 1.7,
+  "apps/web/test/overlap.test.ts": 0.5,
+  "packages/mesh/test/refine-faces.test.ts": 1.1,
+  "apps/web/test/hand-built.test.ts": 0.8,
+  "apps/web/test/crystal-axes.test.ts": 1.4,
+  "apps/web/test/crystal-axes-solver.test.ts": 10
  }
 }

@@ -22,12 +22,14 @@ import { applyPatch, type PathKey, type Registry, type SpaceDim } from '@amp/spe
 import type { JsonPatchOp } from '@amp/spec/types';
 import { diffPatch } from './diff.ts';
 import { solidType } from '@amp/geom/spec';
-import { allIds, arr, arraysOf, clone, editTarget, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, referencesTo, renameIn, renameProblem, rewriteDotted, selPieces, shapesIn, str, TEXT_KEYS, exprRe,
+import { allIds, arr, arraysOf, clone, editTarget, freshId, getKeys, idProblem, isObj, PATH_SECTIONS, referencesTo, renameIn, renameProblem, rewriteDotted, selPieces, shapesIn, str, TEXT_KEYS, exprRe,
 	type Arrays, type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
 import { selectPatch, type SelectCheck } from './select-ops.ts';
 import { repeatPatch } from './array-ops.ts';
 import { rowsPatch } from './rows-ops.ts';
 import { describeNote, noteMenu, noteOpPatch } from './note-ops.ts';
+import { withAxes } from './material-ops.ts';
+import { copyWithout, withoutDirections, placesSaid, usesOf } from './delete-uses.ts';
 import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
 export { ADD_PARENTS, allIds, editTarget, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
 
@@ -59,7 +61,10 @@ function solidRule(data: unknown): (type: string) => string {
 		if (rev && type in SOLIDS) return `${str(rev.id)} is a turned body, the only one of its model; draw other parts in its sketch`;
 		if (ext && type === 'extrude') return `${str(ext.id)} holds every layer; add a layer there`;
 		if (ext && (own || type === 'revolve')) return `${str(ext.id)} is a stack of layers; draw this as a rect or circle in one of them`;
-		if (prim && !own) return `boxes and cylinders cannot be combined with sketches (${str(prim.id)})`;
+		if (prim && !own) {
+			const n = arr(F).filter(isObj).filter((f) => f.enabled !== false && solidType(F, f as never) !== null).length - 1;
+			return `boxes and cylinders cannot be combined with sketches; delete ${str(prim.id)}${n > 0 ? ` and ${n} more` : ''} first`;
+		}
 		return '';
 	};
 }
@@ -166,18 +171,17 @@ export function addNodePatch(data: unknown, reg: Registry | null, parent: string
 
 // ---- delete ------------------------------------------------------------------------------------------------------
 
-export function deleteNodePatch(data: unknown, pointer: string, reg: Registry | null = null): EditResult {
+export function deleteNodePatch(data: unknown, pointer: string, reg: Registry | null = null, free = false): EditResult {
 	const block = isObj(data) ? deleteBlock(data, pointer, reg) : null;
 	if (block) return block;
 	const t = editTarget(data, pointer);
 	if (!t) return { ok: false, reason: `no entry of the model at ${pointer}` };
-	// its own name and those of its conditions or items; a layer is only named inside the shape
-	const ids = [t.id, ...[...arr(t.node.bcs), ...arr(t.node.items)].map((x) => (isObj(x) ? str(x.id) : ''))].filter(Boolean);
-	const refs: string[] = [];
-	for (const id of ids) for (const r of referencesTo(data, id, t.pointer)) refs.push(id === t.id ? r : `${r} (${id})`);
-	if (refs.length) return { ok: false, reason: `'${t.id}' is still referenced at ${listRefs(refs)}; remove those references first (Undo restores a delete, but a dangling reference would not validate)` };
-	const doc = clone(data) as O;
-	const { missingGone } = rewriteDotted(data, doc, t.keys, { remove: true });
+	const uses = usesOf(data, t);
+	if (uses.need.length) return { ok: false, reason: `'${t.id}' is needed by ${placesSaid(data, uses.need)}; change that first` };
+	if (uses.out.length && !free) return { ok: false, reason: `'${t.id}' is used by ${placesSaid(data, uses.out)}; take it out there first` };
+	// the directions of a material go first, then the entry itself
+	const rest = withoutDirections(data, t), doc = copyWithout(rest, usesOf(rest, t));
+	const { missingGone } = rewriteDotted(rest, doc, t.keys, { remove: true });
 	// remove the node from the clone, then diff the rest; explicit removes keep the YAML splice small
 	const patch: JsonPatchOp[] = [{ op: 'remove', path: t.pointer }];
 	(getKeys(doc, t.keys.slice(0, -1)) as unknown[]).splice(t.index, 1);
@@ -186,7 +190,7 @@ export function deleteNodePatch(data: unknown, pointer: string, reg: Registry | 
 	(getKeys(base, t.keys.slice(0, -1)) as unknown[]).splice(t.index, 1);
 	for (const i of [...missingGone].sort((a, b) => b - a)) (base.missing as unknown[]).splice(i, 1);
 	patch.push(...diffPatch(base, doc));
-	return { ok: true, patch, id: t.id || 'refinement', pointer: t.kind === 'refine' ? '/mesh' : t.list, ...(patch.length > 1 ? { note: 'provenance, assumption or missing paths into the node were updated' } : {}) };
+	return { ok: true, patch, id: t.id || 'refinement', pointer: t.kind === 'refine' ? '/mesh' : t.list, ...(uses.out.length ? { note: `taken out of ${placesSaid(data, uses.out)}` } : patch.length > 1 ? { note: 'provenance, assumption or missing paths into the node were updated' } : {}) };
 }
 
 // ---- duplicate ---------------------------------------------------------------------------------------------------
@@ -294,7 +298,7 @@ export function renameNodePatch(data: unknown, pointer: string, newId: string, o
 	rewriteDotted(data, doc, t.keys, { rename: newId });
 	// residual scan: the old id must be gone (outside free text and the path sections)
 	const left = referencesTo(doc, from);
-	if (left.length) return { ok: false, reason: `'${from}' is also used at ${listRefs(left)}, which a rename does not update; edit those in the YAML tab, or rename there` };
+	if (left.length) return { ok: false, reason: `'${from}' is also used by ${placesSaid(doc, left)}, which a rename does not update; edit those in the YAML tab, or rename there` };
 	const worse = o.validate ? renameProblem(o.validate, data, doc, from, newId) : '';
 	if (worse) return { ok: false, reason: worse };
 	const patch = diffPatch(data, doc);
@@ -320,6 +324,10 @@ function shapesPatch(data: unknown, reg: Registry | null, shapes: Extract<TreeOp
 export interface KeepResults { results?: (data: unknown) => EditResult }
 
 export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck & KeepResults = {}): EditResult {
+	const r = opPatch(data, op, o);
+	return r.ok ? { ...r, patch: withAxes(data, r.patch) } : r;
+}
+function opPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck & KeepResults): EditResult {
 	const note = noteOpPatch(data, op);
 	if (note) return note;
 	switch (op.op) {
@@ -327,7 +335,7 @@ export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | nul
 			if (op.parent === '/results') return op.type !== 'plot-and-table' ? { ok: false, reason: `under /results the type is 'plot-and-table' (got '${op.type}'); other entries go into its lists` } : o.results ? o.results(data) : { ok: false, reason: 'not computed' };
 			if (op.settings && op.parent !== '/geometry') return { ok: false, reason: 'only a shape can be added with its settings; fill in another entry after it was added' };
 			return (isObj(data) ? addBlock(data, o.reg ?? null, op) : null) ?? addNodePatch(data, o.reg ?? null, op.parent, op.type, op.id, op.settings);
-		case 'delete': return deleteNodePatch(data, op.pointer, o.reg ?? null);
+		case 'delete': return deleteNodePatch(data, op.pointer, o.reg ?? null, op.free);
 		case 'duplicate': return duplicateNodePatch(data, op.pointer, op.id);
 		case 'rename': return renameNodePatch(data, op.pointer, op.id, o);
 		case 'move': return isObj(data) ? moveNode(data, op.pointer, op.by) : { ok: false, reason: 'no model data' };

@@ -1,7 +1,8 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// The library material of an entry: a text box that shows its name. Typing opens at most eight matches under it; the
-	// arrow keys, Enter, a click or a tap take one, Escape or leaving the box takes none. The cross clears it.
+	// arrow keys, Enter, a click or a tap take one, Escape or leaving the box takes none. The cross clears it, and so does an
+	// emptied box that is left or entered.
 	import { findMaterials, type Named } from '../state/material-search';
 	import { follow, keepOpen } from './popover.ts';
 	import Tool from './Tool.svelte';
@@ -17,17 +18,20 @@
 	const hits = $derived(typed?.trim() ? findMaterials(list, typed).slice(0, SHOWN).map((x) => ({ ...x, no: lack?.(x.id) ?? '' })) : []), open = $derived(!!typed?.trim());
 	const close = () => { typed = null; at = 0; };
 	$effect(() => { if (!open || !input || !box) return; const a = follow(input, box, (p) => (pos = p), input.offsetWidth), b = keepOpen(() => [input, box], close); return () => { a(); b(); }; });
+	/** emptied: no material of the library */
+	const emptied = () => typed !== null && !typed.trim();
+	function none() { close(); if (id) onset(''); }
 	function take(x: string) { close(); if (input) { input.value = list.find((m) => m.id === x)?.name ?? ''; input.select(); } if (x !== id) onset(x); }
 	function key(e: KeyboardEvent) {
 		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!hits.length) return; e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; }
-		else if (e.key === 'Enter') { e.preventDefault(); if (hits[at]) take(hits[at]!.id); }
+		else if (e.key === 'Enter') { e.preventDefault(); if (emptied()) none(); else if (hits[at]) take(hits[at]!.id); }
 		else if (e.key === 'Escape' && typed !== null) { e.preventDefault(); close(); }
 	}
 </script>
 
 <span class="mb">
 	<input type="text" bind:this={input} value={typed ?? name} {disabled} placeholder={empty} aria-label={label} data-tip={open ? undefined : name || undefined} role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={`${uid}-list`} aria-activedescendant={open && hits[at] ? `${uid}-${at}` : undefined} autocomplete="off" autocapitalize="off" spellcheck="false"
-		onfocus={(e) => e.currentTarget.select()} oninput={(e) => { typed = e.currentTarget.value; at = 0; }} onkeydown={key} onblur={(e) => { if (!box?.contains(e.relatedTarget as Node | null)) close(); }} />
+		onfocus={(e) => e.currentTarget.select()} oninput={(e) => { typed = e.currentTarget.value; at = 0; }} onkeydown={key} onblur={(e) => { if (emptied()) none(); else if (!box?.contains(e.relatedTarget as Node | null)) close(); }} />
 	{#if id}<Tool icon="close" name="No library material" kind="bare" onclick={() => { close(); onset(''); input?.focus(); }} />{/if}
 </span>
 {#if open}

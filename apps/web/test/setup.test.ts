@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyPatch, parseYaml, validateSpec } from '@amp/spec';
 import { physicsRegistry, prepareRun, studyReadiness, studyUse } from '@amp/physics';
-import { couplingsFor, defaultModel, materialKey, EXAMPLE, FIRST_PICKS, fitPicks, physicsFor, physicsOf, readPicks, studiesOf, type Picks } from '../src/lib/state/setup.ts';
+import { isUnfinished } from '../src/lib/state/open-items.ts';
+import { couplingsFor, defaultModel, emptyModel, materialKey, EXAMPLE, FIRST_PICKS, fitPicks, physicsFor, physicsOf, readPicks, studiesOf, type Picks } from '../src/lib/state/setup.ts';
 import { libraryGaps } from '../src/lib/engine/props-in-use.ts';
 import { openItems } from '../src/lib/state/open-items.ts';
 import { defaultLibrary } from '@amp/materials/node';
@@ -32,6 +33,16 @@ test('every physics and study that a space offers gives a valid model, moisture 
 	}
 	assert.ok(['moisture', 'hyperelastic'].every((x) => seen.includes(x)));
 	assert.deepEqual(Object.keys(RECIPES).filter((x) => !seen.includes(x)), []);
+});
+
+test('an empty model has the space and the physics, and only places to fill in', () => {
+	for (const space of ['2d', '2d-axisym', '3d'] as const) for (const main of physicsFor(reg, space, use)) {
+		const m = emptyModel({ ...FIRST_PICKS, space, main }, reg) as M;
+		assert.deepEqual([m.geometry.features, m.materials, m.params, m.mesh, m.studies, m.results, m.provenance], [[], [], undefined, undefined, undefined, undefined, undefined], `${space} ${main}`);
+		assert.ok(m.physics.length);
+		assert.deepEqual(validateSpec(m, reg).issues.filter((x) => !isUnfinished(x)).map((x) => x.message), [], `${space} ${main}`);
+	}
+	assert.equal((emptyModel(fit({ main: 'elastic', couplings: ['thermal-expansion'] }).picks, reg) as M).couplings.length, 1);
 });
 
 test('only what the solver can do is offered', () => {
@@ -134,11 +145,14 @@ test('before Compute the list names each missing value with its unit and leads t
 	const waves = await missing(model({ main: 'emw', study: 'eigen', material: 'gold' }));
 	assert.deepEqual(waves.map((x) => x.key), ['prop:eps_r', 'prop:mu_r']);
 	// a stiffness matrix instead of E
-	const solid = await missing(model({ main: 'elastic', material: 'linbo3-congruent' }));
+	const bare = (m: M): M => { for (const p of m.physics) if (p.settings) delete p.settings.crystals; return m; };
+	assert.deepEqual(await missing(model({ main: 'elastic', material: 'linbo3-congruent' })), []);
+	const solid = await missing(bare(model({ main: 'elastic', material: 'linbo3-congruent' })));
 	assert.match(solid[0]!.text, /Young's modulus missing \(E, in Pa\); the library has a stiffness matrix/);
 	// a value that depends on the direction: one number, or the axes
 	assert.match((await missing(model({ material: 'linbo3-congruent' })))[0]!.text, /thermal conductivity missing .* depends on the direction/);
-	assert.deepEqual(await missing(model({ main: 'electrostatics', material: 'linbo3-congruent' })), [{ text: 'mat1: direction of the crystal axes missing (crystals, such as [{material: mat1, x: [1, 0, 0], z: [0, 0, 1]}])', pointer: '/physics/0/settings/crystals' }]);
+	assert.deepEqual(await missing(model({ main: 'electrostatics', material: 'linbo3-congruent' })), []);
+	assert.deepEqual(await missing(bare(model({ main: 'electrostatics', material: 'linbo3-congruent' }))), [{ text: 'mat1: direction missing; its values depend on the direction, choose how it lies', pointer: '/materials/0', key: 'prop:axes' }]);
 	// losses
 	assert.match((await missing(model({ space: '2d', main: 'emw-2d', study: 'eigen', material: 'fused-silica' }))).map((x) => x.text).join(), /loss tangent must be 0/);
 	// a semiconductor without laws

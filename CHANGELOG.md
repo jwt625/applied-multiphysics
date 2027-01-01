@@ -14,6 +14,51 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Fixed: in a table over a sweep with a column for the frequency (or another step), every row showed the frequency of the chosen point. Each row now has its own.
 - Fixed: the message of a failed sweep stays when the results of another study are shown.
 
+## 0.3.9 - 2027-01-01
+
+A new model with a crystal or a poled ceramic starts with the usual direction of the material, and says it in words.
+
+- Changed: a new model with a poled ceramic or a crystal starts with its usual direction: the polarisation or the c axis through the plate (along z in 3D, along y in a section), silicon as a (100) wafer with <110> along x. Waveguide modes in lithium niobate and lithium tantalate start x-cut, with the c axis along x in the section. Before, a piezoelectric material was poled along x without a word, and its electrodes were at the two ends. They are now on the two large faces. Saved models stay as they are.
+- New: the direction stands in words on the start page and in the form of the material, such as "Polarisation along z", with a list to change it. A material of the library chosen later brings its usual direction along.
+- Fixed: the words for the direction of a crystal are the ones that are solved, also with a stiffness of your own, with the angles of a piezoelectric coupling, and where studies take the entries of different physics. "Average over all directions" is offered only for a solid that is solved with it. A solid, a field or a coupling added or taken away later keeps the one direction of the material.
+- Fixed: the rows of the list of bodies, faces and edges are reached with Tab and the arrow keys; Enter takes or drops one. In the list for a finer mesh Enter takes one only; drop it with a click.
+- New: "List with a filter" under "more" beside a selection, and "List" below the picture, open all bodies, faces and edges with a filter; a click on a row takes it or drops it.
+- Changed: "show all" beside a name that is not clear opens the whole list. Before, "all 40" added all 40 faces.
+- Fixed: a name typed as it is shown, such as "air.bottom#3 in layer port_1", was cut at the blanks.
+- New: "Own values" in the list of materials on the start page, for a material that is not in the library.
+- New: a material shows the values to fill in before any physics has its body, and in a model that has no study yet.
+- Changed: a new average, integral, largest or smallest value starts without a body when there are several. Before, the first body was in it, and another one that was added was averaged along with it. A new edge dataset starts empty in the same way.
+- Changed: whatever is greyed says why as soon as the pointer is on it, and on a tap. Where sketches are switched off, the reason says what to delete.
+- Changed: another parameter chosen in a sweep brings its own value and unit, not those of the one before.
+- Fixed: a name that a face and a line share, typed for a finer mesh, was taken as the line, and Compute stopped later. A finer mesh now takes the face. Where both are possible the field asks, and the entry says which one it is.
+- Fixed: a mesh that cannot be built is in the list of what is missing before Compute.
+- Fixed: a body is not added twice to a selection, also under another name.
+- Fixed: emptying the library field of a material takes the library material away. Before, it stayed without a word.
+- Fixed: a single cylinder is solved with a finer mesh on its faces, and with the growth and smallest size of the mesh. Before, Compute left them out.
+- Fixed: "same in all directions" for a material value with different components gives a field for the one value.
+
+## 0.3.8 - 2027-01-01
+
+After a sweep, a changed evaluation no longer leaves values of the old one in the table.
+
+- Fixed: when a sweep was shown as "model as written", without one of its points, and the expression, unit or selection of an evaluation was then changed, the table and the sweep tab kept the values of the old evaluation. They are now read again at every point. Where the fields of a point are not in memory, a value that needs them stays empty until the point is shown.
+
+## 0.3.7 - 2027-01-01
+
+Building a model by hand has fewer dead ends: start from an empty model, delete a body together with the places that use it, and see and choose bodies that still lie in each other.
+
+- New: "Empty model" on the start page: the chosen dimension and physics, without an example body, material or values.
+- New: deleting a body or another entry that selections use offers "Delete and take it out of 3 selections", one step and one Undo. Where something cannot be taken out, the message names the place as the model tree does.
+- New: bodies that lie in each other while a model is being built are all drawn, the part they share is marked, and each can be chosen: a second click takes the one behind. Before, one of them was missing, or there was no picture at all. Names typed for a shape that is not drawn yet are kept.
+- New: the list "more" of a selection has the bodies, faces and edges by name, and a shape clicked in the model tree is taken while a selection is being filled.
+- New: "7 bodies hidden, show all" in the picture of the geometry and the mesh.
+- Changed: a selection keeps the keyboard after Enter, so names can be typed one after the other. While a selection is being filled in the picture, letters no longer hide bodies or change the view.
+- Changed: a body that consists of several parts can be taken by its own name; parts that are added later belong to it.
+- Fixed: a face of an extruded or turned body chosen for a finer mesh no longer stops Compute.
+- Fixed: choosing a symmetry with fewer components for a material value says which ones it leaves out.
+- Fixed: a stiffness that is not set no longer stands out as missing when Young's modulus and Poisson's ratio are given.
+- Fixed: on a phone, Rename in the menu of a row shows the model tree while the name is typed.
+
 ## 0.3.6 - 2027-01-01
 
 In models with more than one study, every table and plot now shows the results of its own study. Before, it could show those of the study solved last.
