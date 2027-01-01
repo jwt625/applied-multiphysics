@@ -9,9 +9,9 @@
 | Before this | DevLog-089 (creating a model, gaps 1 to 30), 097, 098, 099 |
 
 ## 1. Goal
-Each of the 200 models in the library can be built by a visitor from the empty workbench with the visible controls alone, and gives the result of the original. What is missing is found, grouped by cause, and repaired.
+Each of the 296 models in `sims/` (200 in the library, 96 evaluation cases that are not listed) can be built by a visitor from the empty workbench with the visible controls alone, and gives the result of the original. What is missing is found, grouped by cause, and repaired.
 
-So far three models were built this way: hot-arm actuator, grating coupler, beam with blocks (DevLog-089). 197 were never tried.
+So far three models were built this way: hot-arm actuator, grating coupler, beam with blocks (DevLog-089). 293 were never tried.
 
 ## 2. What counts as rebuilt
 1. Start: New, empty model. Not allowed: YAML tab, opening a model file, a copy of an example, the agent panel, calls into the page's code.
@@ -90,7 +90,7 @@ Filled at gate 0. Columns: what is missing, cause, models stopped, found by (tab
 `apps/web/**` without `src/lib/engine/**`, and `packages/spec/**`. Runs over 10 s or 500 MB go through `../applied-multiphysics-solver/tools/slot.ts` (kind `shared`). Agents run no git commands.
 
 ## 9. Decisions of the coordinator, open to the owner's veto
-- D1 The scope is the 200 listed models. The other 96 files in `sims/` are evaluation cases that visitors do not see; the table of parts covers them, the builder does not.
+- D1 Decided by the owner, 2026-12-31: all 296 models are rebuilt. The 96 unlisted ones are not published: nothing of them goes into the library, the site or its build. Their originals cannot be opened in the page, so their comparison needs a way of its own (builder's task). Where this document says 200, it means 296.
 - D2 Sources, notes and descriptions are rebuilt in 10 models and not in 200: it is the same form each time.
 - D3 Phase 5 of DevLog-089 (named selections, own model as a Play view) waits, unless the gap table asks for named selections.
 
@@ -101,9 +101,10 @@ Filled at gate 0. Columns: what is missing, cause, models stopped, found by (tab
 - [ ] 0C, 0D, 0E Visitors, first round
 - [ ] Gate 0: gap table
 - [ ] Wave 1
-- [ ] Wave 2: 0 of 200 built by the builder
+- [ ] Wave 2: 0 of 200 listed and 0 of 96 unlisted built by the builder
 - [ ] Wave 3
 - [ ] Wave 4
 
 ## 11. Progress
 - 2026-12-31 21:43 PST DevLog-089 to 099 and the script for three models read, scope written.
+- 2026-12-31 22:14 PST Owner: the 96 unlisted models are rebuilt too, but not published. Passed to the table of parts and the builder.
