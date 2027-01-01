@@ -102,7 +102,8 @@
 			<Tool icon="mesh" name="Mesh" key="M" on={mode === 'mesh'} onclick={() => (mode = 'mesh')} />
 			<Tool icon="surface" name="Results" key="R" on={mode === 'results'} onclick={() => (mode = 'results')} />
 		</ToolGroup>
-		<ToolGroup name="View" icon="camera">
+		<!-- the widths are those of the buttons with the word "Draw", so the row never runs over; between 500 and 542 px this group makes the room, as it hides the fewest -->
+		<ToolGroup name="View" icon="camera" fold={w < 376 || (w >= 500 && w < 542)}>
 			<Tool icon="fit" name="Zoom to fit" key="F" no={s.mesh ? '' : 'no mesh'} onclick={() => fit++} />
 			<PopTool icon="camera" name="Camera" tip="direction, frame, saved view" no={s.mesh ? '' : 'no mesh'}
 				help={`A direction looks at the middle of the model from the distance where it fits. The region of interest also sets the colour range. A saved camera belongs to this picture, and it opens like that.${v.picture ? '' : ' This plot is not saved in the model: its view lasts until the page closes.'}`}>
@@ -114,7 +115,7 @@
 			<Tool icon="wireframe" name="Wireframe" key="W" no={mode === 'mesh' ? 'always on for a mesh' : ''} on={wire} onclick={() => (wireUser = !wireUser)} />
 		</ToolGroup>
 		{#if !compact}
-			<ToolGroup name="Select, hide and cut" icon="select" fold={w < 704} on={!!v.view?.elements || !!(v.shown && !v.shown.all)}>
+			<ToolGroup name="Select, hide and cut" icon="select" fold={w < 746} on={!!v.view?.elements || !!(v.shown && !v.shown.all)}>
 				<SelectTools {v} no={rev ? 'not on a revolved body' : other || (s.mesh ? '' : 'no mesh')} {active} {onlevel} {mode} {is3d} {onlist} />
 			</ToolGroup>
 		{/if}
@@ -137,13 +138,13 @@
 			</PopTool>
 		</ToolGroup>
 		{#if !compact}
-			<ToolGroup name="Draw" icon="polyline" fold={w < 750} on={!!drawing?.tool}>
+			<ToolGroup name="Draw" icon="polyline" word="Draw" fold={w < 794} on={!!drawing?.tool}>
 				<Tool icon="polyline" name="Draw an outline" tip="area or line" key="L" no={drawNo} on={drawing?.tool === 'line'} onclick={() => ondraw?.('line')} />
 				<Tool icon="rect" name="Draw a rectangle" key="B" no={drawNo} on={drawing?.tool === 'rect'} onclick={() => ondraw?.('rect')} />
 				<Tool icon="circle" name="Draw a circle" key="C" no={drawNo} on={drawing?.tool === 'circle'} onclick={() => ondraw?.('circle')} />
 			</ToolGroup>
 		{/if}
-		<ToolGroup name="Copies and full body" icon="copies" fold={w < 824} on={arr.on || rev || turn.on || mirrored}>
+		<ToolGroup name="Copies and full body" icon="copies" fold={w < 866} on={arr.on || rev || turn.on || mirrored}>
 			<PopTool icon="copies" name="Repeat cells" no={rev ? 'not on a revolved body' : !dirs ? 'no periodic sides' : inResults ? drawn : ''} on={arr.on} ontoggle={() => onarr({ ...arr, on: !arr.on })}
 				help={`Copies of the periodic cell side by side. Floquet: from cell to cell the phase of the wave vector the solution was computed with. ${compact ? '' : `${KEPT} `}${arr.error || arr.tip}`}>
 				{#each arr.counts as c, i (i)}<div class="pr"><span>{arr.counts.length > 1 ? ['First', 'Second', 'Third'][i] : 'Cells'}</span><input type="number" min="1" max="100" value={c} aria-label={`Copies, direction ${i + 1}`} onchange={(e) => { const x = Math.round(Number((e.currentTarget as HTMLInputElement).value)); if (x >= 1 && x <= 100) onarr({ on: true, phase: arr.phase, counts: arr.counts.map((y, j) => (j === i ? x : y)) }); }} /></div>{/each}
@@ -157,7 +158,7 @@
 			<Tool icon="mirror" name="Mirror" tip="full body from the symmetric part" no={mirrorNo} on={mirrored} onclick={onmirror} />
 		</ToolGroup>
 		{#if !compact}
-			<ToolGroup name="Add to the model" icon="cutline" fold={w < 848} on={tool !== 'none'}>
+			<ToolGroup name="Add to the model" icon="cutline" fold={w < 890} on={tool !== 'none'}>
 				<Tool icon="cutline" name="Cut line" tip={`drag on the picture`} no={flat || (mode === 'mesh' ? 'not on the mesh' : '')} on={tool === 'line'} onclick={() => (tool = tool === 'line' ? 'none' : 'line')} />
 				<Tool icon="cutpoint" name="Cut point" tip="click on the picture" no={flat || (mode === 'mesh' ? 'not on the mesh' : '')} on={tool === 'point'} onclick={() => (tool = tool === 'point' ? 'none' : 'point')} />
 			</ToolGroup>

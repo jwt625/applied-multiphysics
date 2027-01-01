@@ -826,7 +826,6 @@ async function checkToolbar(b: Browser) {
 		need(g.long && g.left >= 15 && g.small >= 20, `tree: ${JSON.stringify(g)} (an add button is at the scroll bar or under 20 px)`);
 		const row = (x: string) => p.locator(`[role=treeitem][data-row="${x}"]`), n = () => p.locator('[role=treeitem][data-row^="/geometry/features/"]').count(), was = await n();
 		await row('/geometry').click({ button: 'right' });
-		await p.getByRole('menuitem', { name: 'Add', exact: true }).click();
 		await p.getByRole('menuitem', { name: 'rect', exact: true }).click();
 		await p.waitForFunction((k) => document.querySelectorAll('[role=treeitem][data-row^="/geometry/features/"]').length === k, was + 1, { timeout: 5000 });
 		await p.locator('[role=tree]').focus();

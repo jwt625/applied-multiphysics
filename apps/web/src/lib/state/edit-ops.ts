@@ -63,6 +63,9 @@ function solidRule(data: unknown): (type: string) => string {
 	};
 }
 
+/** why a 3D model takes no sketches ('' = it does) */
+export const sketchNo = (data: unknown): string => (spaceOf(data) === '3d' ? solidRule(data)('rect') : '');
+
 export function modelAddMenu(data: unknown, reg: Registry, pointer: string): ModelMenuEntry[] {
 	const space = spaceOf(data);
 	const okDim = (dims: readonly SpaceDim[] | undefined) => !dims || !space || dims.includes(space);

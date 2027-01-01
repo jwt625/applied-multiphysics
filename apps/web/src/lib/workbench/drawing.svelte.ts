@@ -5,6 +5,7 @@
 import { scopeOf } from '../engine/spec-adapter';
 import { lengthUnit } from '../gfx/units';
 import { boxOf, circle, emptyBox, flatShapes, gridStep, nextPoint, outline, placed, polar, rectangle, snap, typedAngle, typedLength, type Flat, type Made, type Pt, type Scope, type Snapped, type Typed, type Unit } from '../state/draw';
+import { sketchNo } from '../state/edit-ops';
 import type { Session } from './session.svelte';
 
 export type DrawTool = 'line' | 'rect' | 'circle';
@@ -53,7 +54,7 @@ export class Drawing {
 	readonly on = $derived(!!this.tool || this.flat);
 
 	/** why there is nothing to draw on */
-	readonly no = $derived(this.dim === 1 ? 'not for a 1D model' : this.dim ? '' : 'no model');
+	readonly no = $derived(this.dim === 1 ? 'not for a 1D model' : !this.dim ? 'no model' : sketchNo(this.#data) ? 'not with boxes and cylinders' : '');
 
 	start(tool: DrawTool): void {
 		if (this.tool === tool) { this.stop(); return; }

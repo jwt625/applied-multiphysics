@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Tables of points and layers, drawing, and the handles of a shape, in a browser, with mouse, keys or touch. Run by hand:
-//   node scripts/draw-check.ts <origin> [--width 1440] [--out <dir for pictures>] [--only tables|draw|handles|array|import]
+//   node scripts/draw-check.ts <origin> [--width 1440] [--out <dir for pictures>] [--only tables|draw|handles|array|import|menu]
 // <origin>: a dev server, or a build made with VITE_AMP_HOOKS=1.
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { chromium, type Locator, type Page } from 'playwright-core';
@@ -283,6 +283,86 @@ if (!only || only === 'import') {
 		say((await features(p)).length === had, `${name}: one Undo takes it back`);
 	}
 	await p.close();
+}
+if (!only || only === 'menu') {
+	const row = (p: Page, at: string) => p.locator(`[role=tree] [data-row="${at}"]`), menu = (p: Page) => p.locator('.menu[role=menu]').first(), item = (p: Page, name: string) => menu(p).getByRole('menuitem', { name, exact: true });
+	const TOOLS = [['Outline', 'line'], ['Rectangle', 'rect'], ['Circle', 'circle']] as const;
+	const inside = (p: Page) => menu(p).evaluate((m) => { const q = m.getBoundingClientRect(); return q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight; });
+	const mode = (p: Page) => p.evaluate(() => (window as any).__ampWorkbench.mode), setMode = (p: Page, m: string) => p.evaluate((x) => (window as any).__ampWorkbench.setMode(x), m);
+	const p = await open(FLAT(PLATE));
+	for (const from of ['+ of the tree', 'right-click menu', 'settings'] as const) for (const [name, tool] of TOOLS) {
+		await setMode(p, 'mesh');
+		if (from === 'settings') { await select(p, '/geometry'); await pane(p, 'Settings'); await p.locator('.set .adds').getByRole('button', { name, exact: true }).click(); }
+		else {
+			await pane(p, 'Model');
+			const r = row(p, '/geometry');
+			if (from === '+ of the tree') await r.locator('button.add').click(); else if (phone) { await r.locator('.lab').click(); await pane(p, 'Model'); await r.locator('button.dots').click(); } else await r.click({ button: 'right' });
+			if (tool === 'line') { say(await inside(p), `${from}: the menu is inside the window`); await shot(p, from === '+ of the tree' ? 'menu-add' : 'menu-right'); }
+			await item(p, name).click();
+		}
+		await p.waitForTimeout(250);
+		say((await D(p, (d) => d.tool)) === tool && (await mode(p)) === 'geometry' && (await p.locator('.gfx .host').first().isVisible()), `${name} from ${from}: the tool is on, in the geometry`, [await D(p, (d) => d.tool), await mode(p)]);
+		if (from === '+ of the tree' && tool === 'line') await shot(p, 'menu-tool');
+		const n = (await features(p)).length, at = await spot(p);
+		for (const q of tool === 'line' ? [[-15, 8], [-9, 8], [-9, 11], [-15, 8]] : [[4, 7.5], [9, 11]]) await tap(p, at(q[0]!, q[1]!));
+		await quiet(p);
+		const f = await features(p);
+		say(f.length === n + 1 && f.at(-1)!.type === { line: 'polygon', rect: 'rect', circle: 'circle' }[tool], `${name} from ${from}: a shape is drawn`, f.slice(n));
+		await D(p, (d) => d.stop()); await undo(p);
+	}
+	// every way to open it, and its end within reach
+	await pane(p, 'Model');
+	const g = row(p, '/geometry'), first = async () => (await menu(p).locator('[role=menuitem]').first().innerText()).trim();
+	const ways: Array<[string, () => Promise<void>]> = [['key', async () => { await select(p, '/geometry'); await pane(p, 'Model'); await p.locator('[role=tree]').focus(); await p.keyboard.press('Shift+F10'); }]];
+	if (phone) ways.push(['long press', async () => { const q = (await g.locator('.lab').boundingBox())!, o = { pointerType: 'touch', bubbles: true, clientX: q.x + 5, clientY: q.y + 5 }; await g.dispatchEvent('pointerdown', o); await p.waitForTimeout(650); await g.dispatchEvent('pointerup', o); }]);
+	for (const [name, go] of ways) {
+		await go(); await p.waitForTimeout(150);
+		if (!(await menu(p).count())) { say(false, `by ${name}: no menu`, await p.evaluate(() => [document.activeElement?.outerHTML.slice(0, 160), document.querySelector('[role=treeitem][aria-selected=true]')?.getAttribute('data-row'), document.querySelector('.mob button.on')?.textContent])); await shot(p, 'menu-none'); continue; }
+		say((await first()) === 'Outline' && (await inside(p)), `by ${name}: the entries stand in the menu itself`, await menu(p).innerText().catch(() => 'no menu'));
+		await p.keyboard.press('End'); await p.waitForTimeout(80);
+		say(await p.evaluate(() => { const e = document.activeElement!, q = e.getBoundingClientRect(), m = e.closest('.menu')?.getBoundingClientRect(); return !!m && q.top >= m.top - 1 && q.bottom <= m.bottom + 1 && e.textContent!.includes('Delete'); }), `by ${name}: its last entry is reached`);
+		await p.keyboard.press('Escape'); await p.waitForTimeout(80);
+	}
+	// the longest one scrolls
+	await pane(p, 'Model'); await row(p, '/results').scrollIntoViewIfNeeded(); await select(p, '/results'); await pane(p, 'Model'); await p.locator('[role=tree]').focus(); await p.keyboard.press('Shift+F10'); await p.waitForTimeout(150);
+	const long = await menu(p).evaluate((m) => ({ all: m.scrollHeight, seen: m.clientHeight, end: ((m.scrollTop = 1e6), m.scrollTop + m.clientHeight >= m.scrollHeight - 1) }));
+	say((await inside(p)) && long.end && /^Datasets/.test(await menu(p).innerText()) && long.all > 700, 'the menu of Results is inside the window to its end', long); await menu(p).evaluate((m) => { m.scrollTop = 0; }); await shot(p, 'menu-results');
+	await p.keyboard.press('Escape'); await p.close();
+	// a body of boxes takes no drawn shape
+	const b = await open(FLAT('\n    - { id: b1, type: box, settings: { size: [X, X, h], center: [0 um, 0 um, 0 um] } }').replace('dim: 2', 'dim: 3'));
+	await pane(b, 'Model'); await row(b, '/geometry').locator('button.add').click();
+	for (const [name] of TOOLS) say((await item(b, name).getAttribute('aria-disabled')) === 'true', `${name} is grey for a model of boxes`);
+	await item(b, 'Outline').hover(); await b.waitForTimeout(500); await shot(b, 'menu-boxes'); await b.keyboard.press('Escape');
+	await pane(b, 'Graphics');
+	const db = b.locator('.gfx .bars').getByRole('button', { name: 'Draw', exact: true }); if (await db.count()) await db.click();
+	say(await b.locator('.gfx .bars, .popbox').getByRole('button', { name: 'Draw a rectangle', exact: true }).first().isDisabled(), 'and so is the button of the toolbar');
+	await b.close();
+	// tools at the results and at the studies
+	const k = await ctx.newPage(); k.on('pageerror', (e) => say(false, 'no error on the page', String(e.stack).slice(0, 500)));
+	await k.goto(`${origin}/workbench?sim=kirsch-plate`); await k.waitForFunction(() => (window as any).__ampWorkbench?.session?.mesh, null, { timeout: 120000 }); await k.waitForTimeout(800);
+	const count = (sec: string) => k.evaluate((x) => ((window as any).__ampWorkbench.session.model.data.results?.[x] ?? []).length, sec) as Promise<number>;
+	const pick = async (at: string, name: string) => { await pane(k, 'Model'); const r = row(k, at); await r.scrollIntoViewIfNeeded(); if (phone) { await r.locator('.lab').click(); await pane(k, 'Model'); await r.locator('button.dots').click(); } else await r.click({ button: 'right' }); await k.waitForTimeout(100); const no = await item(k, name).getAttribute('aria-disabled'); if (no === 'true') { const t = await item(k, name).getAttribute('data-tip'); await k.keyboard.press('Escape'); return t ?? 'grey'; } await item(k, name).click(); await k.waitForTimeout(300); return ''; };
+	say(/not computed/.test(await pick('/results/plots', 'Save the quick view')) && /not computed/.test(await pick('/results/evaluations', 'Pin the clicked points')), 'before the solve they say why they do nothing');
+	for (const [name, ends] of [['Draw a cut line', 2], ['Click a cut point', 1]] as const) {
+		const n = await count('datasets'), no = await pick('/results/datasets', name), c = (await k.locator('.gfx .host').first().boundingBox())!, X = c.x + c.width * (ends === 2 ? 0.7 : 0.3), Y = c.y + c.height * 0.4;
+		if (ends === 2) { await k.mouse.move(X, Y); await k.mouse.down(); await k.mouse.move(X + 40, Y - 30, { steps: 4 }); await k.mouse.up(); } else await k.mouse.click(X, Y);
+		await quiet(k);
+		say(!no && (await count('datasets')) > n, `${name}: a dataset from the menu of Datasets`, [no, n, await count('datasets')]);
+	}
+	const swept = await pick('/studies', 'parametric');
+	say(/first/.test(swept) || (await k.locator('.sweepbox .ax select').first().evaluate((e) => e === document.activeElement).catch(() => false)), 'parametric opens the form of the sweep', swept);
+	await shot(k, 'menu-sweep');
+	await k.evaluate(() => (window as any).__ampWorkbench.session.compute()); await k.waitForFunction(() => { const s = (window as any).__ampWorkbench.session; return s.solution && !s.staleSolution && !s.busy; }, null, { timeout: 120000 }); await k.waitForTimeout(800);
+	await setMode(k, 'results');
+	let no = await pick('/results/plots', 'Save the quick view');
+	if (/saved already/.test(no)) { say(true, 'a shown plot group is not saved twice'); await pane(k, 'Graphics'); await k.getByLabel('Plot', { exact: true }).selectOption(''); await k.waitForTimeout(400); }
+	const plots = await count('plots'); await setMode(k, 'geometry'); await k.waitForTimeout(200); no = await pick('/results/plots', 'Save the quick view'); await quiet(k);
+	say(!no && (await count('plots')) === plots + 1, 'the quick view is saved from the menu of Plots', [no, plots, await count('plots')]);
+	await setMode(k, 'results'); await k.waitForTimeout(400); await pane(k, 'Graphics');
+	const c = (await k.locator('.gfx .host').first().boundingBox())!; await k.mouse.click(c.x + c.width * 0.3, c.y + c.height * 0.6); await k.waitForTimeout(500);
+	const ev = await count('evaluations'); no = await pick('/results/evaluations', 'Pin the clicked points'); await quiet(k);
+	say(!no && (await count('evaluations')) === ev + 1, 'clicked points are pinned from the menu of Evaluations', [no, ev, await count('evaluations')]);
+	await k.close();
 }
 console.log(bad ? `${bad} failed` : 'PASS');
 await browser.close();

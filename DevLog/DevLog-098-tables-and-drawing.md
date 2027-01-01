@@ -79,3 +79,29 @@ Each was reproduced first. The new tests of 1, 4 and 5 failed on the code before
 5. Esc breaks the drag of a handle off, of shapes and of cut lines: the operation is dropped from the record (`drop` in `packages/spec/src/oplog.ts`), and what could be redone still can be. Cut lines share the code but were not tried in a browser. The message about a count of 2.5 has no stray 1 any more; the same text served all numbers without a unit.
 
 Checks: type check 0 errors; web tests 611 of 611, geom 90, spec 77, agent 79; `draw-check.ts` and `pick-faults-check.ts` at 1440 and 390 px, `open-items-check.ts` at 1440 px. The last had one line that still expected the words from before the start page; its text was brought up to date.
+
+### Everything that can be created is in the menu of its row, 2026-12-31 16:03
+Owner, 2026-12-31: drawing was not found in the "+" menu of Geometry. Rule: all tools and nodes that can be created stand in the right-click menu of the tree row where the result appears, and in "+" of that row. One list (`apps/web/src/lib/state/tool-entries.ts`) serves the right-click menu, "+" and "Add to ..." of the settings. What cannot work is grey with the reason.
+
+| What makes an entry | Row | Before | After |
+|---|---|---|---|
+| Draw outline, rectangle, circle (toolbar) | Geometry | in no menu | first group |
+| Import outline | Geometry | "+", right click behind "Add" | both, directly |
+| Shapes by numbers | Geometry | "+", right click behind "Add" | both, directly |
+| Repeat | a shape | right click, settings | the same |
+| Parameter, material, physics, conditions, couplings, mesh size and refinement, studies | their rows | "+", right click behind "Add" | both, directly |
+| Parametric sweep (form in the settings) | Studies | always grey, with a pointer to the form | opens the form |
+| Draw a cut line, click a cut point (toolbar) | Datasets | in no menu (the types by numbers were) | group "From the picture" |
+| Repeat cells, revolve, mirror on the shown plot (toolbar) | Datasets | in no menu (the types by numbers were) | group "From the picture" |
+| Cut plane, edge, join, solution | Datasets | "+", right click behind "Add" | both, directly |
+| Pin the clicked points (table of the probes) | Evaluations | in no menu | group "From the picture" |
+| Evaluation groups and items, tables, plot groups and items | their rows | "+", right click behind "Add" | both, directly |
+| Save the quick view as a plot (toolbar) | Plots | in no menu | group "From the picture" |
+| All of the results | Results | no "+", "nothing goes under this row" | all four folders, each under its name |
+
+- No entry of the tree, so not listed: section, slice, isosurfaces, contours and deformation of the quick view (view only; "Save the quick view" keeps contours), saved camera, the mark at a probe, layers of an extrude and points of an outline (rows of a table). Saving slices or isosurfaces of the quick view would need a change of that operation in `apps/web`, none in `packages/`.
+- Folders list the entries first, then the actions. Rows with a name keep their actions on top, the entries follow.
+- Toolbar: the word "Draw" stands beside the icons from 794 px of the picture, below that on the folded button. The other groups fold about 41 px earlier. Between 500 and 542 px (window of 1200 px) and below 376 px, fit, camera and wireframe fold into one button. Measured from 322 to 1042 px: the row never runs over.
+- A 3D model of boxes and cylinders refuses drawing with the reason, in the menus and in the toolbar. Before, the tool started and the shape was refused at its end.
+- Guard: `test/tool-entries.test.ts` checks every registered type, every tool, the buttons of the toolbar groups that make entries, and counts the places that write in the model; a new one fails until it has its entry.
+- Checks, 2026-12-31 16:20: type check 0 errors; web tests 615 of 615, agent 79 of 79; `draw-check.ts` (new part "menu", also at 1200 and 1728 px) and `pick-faults-check.ts` at 1440 and 390 px, `open-items-check.ts` at 1440 px, interface smoke 16 of 16, trial `grating-array` at 1440 px. One run of `draw-check.ts` at 390 px broke off because the smoke, started beside it, made the development server reload the page; two full runs alone pass. The Play checks and the solved models of the smoke were not run.

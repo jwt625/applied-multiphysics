@@ -77,12 +77,13 @@
 	import { drawn, ended, FIRST, growing, picked, PLOT_AFTER_MS, started, type Front, type FrontView } from '../state/front';
 	import { firstGrowing, growsLive, growsWith } from '../results/plot-data';
 	import { setCameraPreset } from '../gfx/camera';
-	import { addMenu, addPatch, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch, type MenuEntry } from '../results/plot-ops';
+	import { addPatch, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch } from '../results/plot-ops';
 	import { nodeActions, nodeYaml, siblingsOf, type TreeAction } from '../state/node-actions';
 	import InfoPop from '../ui/InfoPop.svelte';
 	import Tool from '../ui/Tool.svelte';
 	import type { TreeNode } from '../state/tree';
-	import { applyTreeOp, modelAddMenu, ADD_PARENTS, type EditHost, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
+	import { applyTreeOp, type EditHost, type TreeOp } from '../state/edit-ops';
+	import { nodeEntries, type NodeEntry, type ToolId } from '../state/tool-entries';
 	import { openCarried, openOwn } from '../own/open';
 	import { own } from '../own/store.svelte';
 	import { encodeText } from '../own/files';
@@ -504,9 +505,6 @@
 		return need.length ? { ...done, message: need.map(notSolvedText).join('; ') } : done;
 	}
 	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, study: s?.solvedStudy ?? null, names: resultNames, params: s?.activeParams ?? null });
-	/** an outline from a file or pasted text: where a polygon can be added */
-	const importEntry = (m: ModelMenuEntry[]): ModelMenuEntry => { const no = m.find((e) => e.type === 'polygon')?.disabled; return { parent: '/geometry', kind: 'feature', type: IMPORT, label: 'Import outline', tip: 'points as text, SVG or DXF, as polygons', head: 'From elsewhere', ...(no ? { disabled: no } : {}) }; };
-	const IMPORT = 'import-outline';
 	let importing = $state(false);
 	async function takeOutlines(list: Imported[]): Promise<boolean> {
 		if (!s) return false;
@@ -516,11 +514,26 @@
 		if (phone()) mobilePane = 'graphics';
 		return true;
 	}
-	function menuFor(n: TreeNode): Array<MenuEntry | ModelMenuEntry> {
-		if (!s) return [];
-		if ((ADD_PARENTS as readonly string[]).includes(n.kind)) { const m = modelAddMenu(s.model.data, s.model.reg, n.pointer); return n.pointer === '/geometry' ? [...m, importEntry(m)] : m; }
-		if (!n.section) return [];
-		return n.kind === 'result' && n.section === 'datasets' ? addMenu(ctxOf(), 'datasets', undefined, n.rid) : addMenu(ctxOf(), n.section, n.kind === 'result' ? n.rid : undefined);
+	// ---- what can be made under a row of the tree (state/tool-entries.ts); the tools run where their buttons are
+	let picture = $state<ReturnType<typeof Graphics>>();
+	let bottom = $state<ReturnType<typeof Bottom>>();
+	function toolNo(t: ToolId): string {
+		if (t === 'import-outline') return '';
+		if (t === 'pin-probes') return bottom?.pinNo() ?? 'no picture';
+		if (t !== 'sweep') return picture?.toolNo(t) ?? 'no picture';
+		const d = s?.model.data as { studies?: Array<{ type?: string }>; params?: object } | null;
+		return !d?.studies?.some((x) => x.type !== 'parametric') ? 'add the study to repeat first' : !Object.keys(d.params ?? {}).length ? 'add a parameter first' : '';
+	}
+	const menuFor = (n: TreeNode): NodeEntry[] => (s ? nodeEntries(n, ctxOf(), s.model.reg, toolNo) : []);
+	async function startTool(t: ToolId) {
+		if (t === 'import-outline') { importing = true; return; }
+		if (t === 'sweep') { toSetting('/studies', 'sweep'); return; }
+		if (t === 'pin-probes') { const at = await bottom?.pinAll(); if (at) treeSelect(at); return; }
+		picking.stop();
+		look('result');
+		if (!show2d) pane = '2d';
+		if (phone()) { mobilePane = 'graphics'; runPane = false; }
+		await picture?.startTool(t);
 	}
 	/** refusal or note of the last model tree op (shown under the tree) */
 	let treeMsg = $state<{ text: string; bad: boolean } | null>(null);
@@ -611,9 +624,9 @@
 		while (p && !findNode(tree, p)) p = p.slice(0, p.lastIndexOf('/'));
 		selected = p || '/params';
 	}
-	async function addEntry(e: MenuEntry | ModelMenuEntry) {
+	async function addEntry(e: NodeEntry) {
 		if (!s) return;
-		if ('parent' in e && e.type === IMPORT) { importing = true; return; }
+		if ('tool' in e) { await startTool(e.tool); return; }
 		if ('parent' in e) { await modelOp({ op: 'add', parent: e.parent, type: e.type, ...(e.from ? { from: e.from } : {}), ...(e.to ? { to: e.to } : {}) }, `add ${e.label}`); return; }
 		try {
 			// built from the model as the edit before it left it: two quick clicks share one solution dataset
@@ -822,7 +835,7 @@
 						<div class="gview" class:split={show1d && show2d} class:hide={front.view !== 'result'}>
 							<div class="g2" class:hide={!show2d}>
 								<div class="gv">
-								<Graphics {s} bind:mode={() => mode, (m) => { mode = m; look('result'); }} bind:step={gstep} {stepPick} bind:stepDrawn stepKeys={front.view === 'result' && show2d} onstep={(k, saved) => { modeAsk = saved && k !== null ? { step: k, seq: s!.solvedSeq } : null; }} onsetting={toSetting} {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
+								<Graphics bind:this={picture} {s} bind:mode={() => mode, (m) => { mode = m; look('result'); }} bind:step={gstep} {stepPick} bind:stepDrawn stepKeys={front.view === 'result' && show2d} onstep={(k, saved) => { modeAsk = saved && k !== null ? { step: k, seq: s!.solvedSeq } : null; }} onsetting={toSetting} {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
 									plot={g2id} onplot={(id) => { if (id && show1dOf(id)) return; if (!id && stepPick !== null) gstep = stepPick; modeAsk = null; plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } else treeToPlot(true); }}
 									{editLine} tools {picking} {drawing} {light} rows={rowsOf} shape={node?.kind === 'feature' ? node.pointer : ''} onmissing={missing.items?.length ? () => (missing.open = true) : undefined} onshape={() => toSetting('/geometry', '+')} onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} onshortcut={(r) => { if (r.group) show(r.group, 'plot2d'); editId = null; selected = r.pointer; settingsTab = 'form'; }} ondragms={(ms) => (dragMs = ms)} />
 								{#if picking.on}<PickBar {picking} ondone={pickDone} />{/if}
@@ -857,7 +870,7 @@
 		</div>
 		{#if shut.bottom}<div class="edge"></div>{:else}<PaneSplitter dir="row" label="Resize bottom panel" sign={-1} size={eff.bottom} min={MIN.bottom} max={maxOf('bottom')} onsize={(px) => panes.set('bottom', px, maxOf('bottom'))} onreset={() => panes.reset('bottom')} onend={panes.save} />{/if}
 		<section class="bottom" class:mshow={mobilePane === 'bottom'}>
-			{#if s}<Bottom {s} bind:tab={bottomTab} shut={shut.bottom} ontoggle={(v) => panes.toggle('bottom', v)} onjump={(p) => jump(p, true)} open={missing} onlead={lead} {probes} step={stepPick ?? stepDrawn ?? gstep} onrow={(t) => { modeAsk = { target: t }; look('result'); }} onstep={(k) => { gstep = k; modeAsk = { step: k, seq: s!.solvedSeq }; mode = 'results'; pane = '2d'; look('result'); }} measured={records} />{/if}
+			{#if s}<Bottom bind:this={bottom} {s} bind:tab={bottomTab} shut={shut.bottom} ontoggle={(v) => panes.toggle('bottom', v)} onjump={(p) => jump(p, true)} open={missing} onlead={lead} {probes} step={stepPick ?? stepDrawn ?? gstep} onrow={(t) => { modeAsk = { target: t }; look('result'); }} onstep={(k) => { gstep = k; modeAsk = { step: k, seq: s!.solvedSeq }; mode = 'results'; pane = '2d'; look('result'); }} measured={records} />{/if}
 		</section>
 	</div>
 {/if}

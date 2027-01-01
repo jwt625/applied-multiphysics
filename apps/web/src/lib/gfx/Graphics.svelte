@@ -87,6 +87,7 @@
 	import type { Level } from '../post/entities';
 	import type { Picking } from '../workbench/picking.svelte';
 	import type { Drawing, DrawTool } from '../workbench/drawing.svelte';
+	import type { PictureTool } from '../state/tool-entries';
 	import type { RowLight } from '../workbench/row-light.svelte';
 	import DrawGrid from './DrawGrid.svelte';
 	import DrawLayer, { type Over } from './DrawLayer.svelte';
@@ -1121,6 +1122,28 @@
 		if (!q) return;
 		const op = await s.model.apply(q.patch, `save quick view as plot group ${q.id}`);
 		if (op) onplot?.(q.id);
+	}
+	// ---- the tools that make an entry of the tree, for its menus: each goes to the view it needs first
+	export function toolNo(t: PictureTool): string {
+		if (t === 'draw-line' || t === 'draw-rect' || t === 'draw-circle') return drawing?.no ?? 'workbench only';
+		if (t === 'cut-line' || t === 'cut-point') return !mesh ? 'no mesh' : !m2 || rev ? '2D only' : other;
+		if (!sol) return 'not computed';
+		if (t === 'save-plot') return g2 ? 'the shown plot is saved already' : mode === 'results' && !exprName ? 'what is shown is no field' : '';
+		return shortcutNo(pctx(), t) || (shortcutOn(pctx(), t, g2?.id ?? null) ? 'the shown plot has it' : '');
+	}
+	export async function startTool(t: PictureTool): Promise<void> {
+		if (toolNo(t)) return;
+		if (t === 'draw-line' || t === 'draw-rect' || t === 'draw-circle') {
+			const d = t === 'draw-line' ? 'line' : t === 'draw-rect' ? 'rect' : 'circle';
+			mode = 'geometry';
+			await tick();
+			if (drawing?.tool !== d) startDraw(d);
+			return;
+		}
+		if (t === 'cut-line' || t === 'cut-point') { if (drawing?.tool) drawing.stop(); if (mode === 'mesh') mode = sol ? 'results' : 'geometry'; tool = t === 'cut-line' ? 'line' : 'point'; return; }
+		mode = 'results';
+		await tick();
+		if (t === 'save-plot') await saveQuick(); else await shortcut(t);
 	}
 	const boundaryLines = $derived.by(() => {
 		if (!mesh || mesh.dim !== 2 || mode === 'mesh') return null;
