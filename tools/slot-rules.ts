@@ -8,7 +8,7 @@ export interface State { jobs: Job[]; free: number; disk: number; now: number; b
 
 /** GB for all jobs together; jobs at once; GB of disk and percent of memory that stay free. With 14 GB the system moved
  *  7 GB of memory to the disk (2026-12-31), which took nearly all that was free there. */
-const TOTAL_GB = 8, MAX_JOBS = 6, DISK_GB = 4.5, START_FREE = 45, LONG_MS = Number(process.env.AMP_SLOTS_LONG_MS ?? 300_000);
+const TOTAL_GB = 10, MAX_JOBS = 6, DISK_GB = 6, START_FREE = 40, LONG_MS = Number(process.env.AMP_SLOTS_LONG_MS ?? 300_000);
 /** Timing runs need the empty machine, so they come in blocks: one after the other for up to BLOCK_MS, then the others
  *  have the machine for at least REST_MS. */
 const BLOCK_MS = 2 * LONG_MS, REST_MS = 2 * LONG_MS, GAP_MS = 10_000;
