@@ -7,6 +7,7 @@
 	// Model nodes (DevLog-051): features, materials, physics and conditions have Duplicate / Delete buttons; an edit of
 	// their id field is a rename (references updated, state/edit-ops.ts); Geometry, Materials, Physics and physics
 	// nodes list their add entries; study nodes and the Studies folder show the parametric sweep editor.
+	import { isUnfinished, onlyOpen } from '../state/open-items';
 	import { resolveQuantity, units } from '@amp/spec';
 	import type { Snippet } from 'svelte';
 	import { studiesOf, type Session } from './session.svelte';
@@ -42,11 +43,16 @@
 	import { fieldsOf, findField, formItems, groupsOf, groupTip, issuesIn, isSet, pathTo, startsOpen, summary, valueText, type Group, type Item } from '../schema/groups';
 	import type { SettingFolds } from './setting-folds.svelte';
 	import FoldGroup from './FoldGroup.svelte';
+	import type { Picking } from './picking.svelte';
 	import { loadPhysics } from '../engine/physics';
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onshow, oncompute, shown = '' }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onshow, oncompute, shown = '', picking = null, onpick, tryOptions }: {
+		/** fills selection fields from the picture */
+		picking?: Picking | null; onpick?: (f: Field, on: boolean) => void;
+		/** choices of a list that cannot work, with the reason */
+		tryOptions?: (f: Field, options: readonly string[]) => Map<string, string>;
 		/** any operation of the model tree */
 		onop?: (op: TreeOp, what: string) => Promise<boolean>;
 		s: Session; node: TreeNode | null; walker: SchemaWalker; folds: SettingFolds;
@@ -97,6 +103,7 @@
 	}
 	/** names of the drawn bodies, sides, edges and points, for the selections */
 	const parts = $derived(s.mesh ? Object.values(s.mesh.entities).flatMap((l) => (l ?? []).flatMap((e: { id: string; parent?: string[] }) => [e.id, ...(e.parent ?? [])])) : []);
+	const pick = $derived(picking && onpick && node ? { with: picking, data, label: node.label, start: onpick } : undefined);
 	const issueAt = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).map((i) => i.message).join('\n');
 
 	/** what goes when a field is cleared: with the last value of an optional group the group itself */
@@ -150,6 +157,7 @@
 		if (!go || go.node !== node?.pointer) return;
 		untrack(() => {
 			folds.target = null;
+			if (go.key?.startsWith('prop:')) { void toValue(go.key.slice(5)); return; }
 			const at = go.pointer ?? (go.key ? findField(items, go.key) : null);
 			if (!at && go.mark) {
 				// no field of its own: the list of what can be added, else the head of the node
@@ -167,11 +175,24 @@
 				const f = fieldsOf(items).find((x) => at === x.pointer || at.startsWith(`${x.pointer}/`)), row = f && document.querySelector<HTMLElement>(`[data-pointer="${CSS.escape(f.pointer)}"]`);
 				row?.scrollIntoView({ block: 'nearest' });
 				if (!row) document.querySelector(`[data-pointer="${CSS.escape(at)}"]`)?.scrollIntoView({ block: 'nearest' });
-				if (go.key) row?.querySelector<HTMLElement>('input, select')?.focus();
-				if (go.mark && row) mark(row);
+				const to = row ?? (go.mark ? (document.querySelector<HTMLElement>(`.set [data-pointer="${CSS.escape(at)}"]`) ?? root?.querySelector<HTMLElement>('.hdr')) : null);
+				if (go.key || go.mark) to?.querySelector<HTMLElement>('input, select')?.focus({ preventScroll: true });
+				if (go.mark && to) mark(to);
 			});
 		});
 	});
+	/** the row of a value of the material: the form shows it once the library is read */
+	let asked = $state.raw<{ at: string; prop: string } | null>(null);
+	async function toValue(prop: string) {
+		asked = { at: node?.pointer ?? '', prop };
+		let row: HTMLElement | null | undefined;
+		for (let n = 0; n < 60 && !(row = root?.querySelector<HTMLElement>(`[data-pointer$="/override/${CSS.escape(prop)}"]`)); n++) await new Promise((r) => setTimeout(r, 25));
+		row ??= root?.querySelector<HTMLElement>('.mf');
+		if (!row) return;
+		row.scrollIntoView({ block: 'nearest' });
+		row.querySelector<HTMLElement>('input, select')?.focus({ preventScroll: true });
+		mark(row);
+	}
 	/** `steps` of a results node: what the steps of its data are called, and the solved ones */
 	const stepInfo = $derived.by(() => {
 		if (node?.kind !== 'result' || !['plots', 'datasets', 'evaluations'].includes(node.section ?? '')) return null;
@@ -213,7 +234,7 @@
 		if (typeof m0?.ref !== 'string') return;
 		let live = true;
 		const t = setTimeout(async () => {
-			const props = await propsInUse(await loadPhysics(), d, m0, mesh, (id) => lib.get(materialIdFromRef(id)));
+			const props = await propsInUse(await loadPhysics(), d, m0, mesh, (id) => lib.get(materialIdFromRef(id)), true);
 			if (live) inUse = { node: at, props };
 		}, untrack(() => inUse?.node === at) ? 100 : 0);
 		return () => { live = false; clearTimeout(t); };
@@ -244,7 +265,7 @@
 	{:else}
 		<div class="hdr" tabindex="-1"><span class="t">{node.label}</span><span class="dim mono">{node.sub ?? ''}</span><span class="dim mono ptr" data-tip={node.forms ? 'Solver step' : 'JSON Pointer of this node'}>{node.forms ? node.study : node.pointer || '/'}</span></div>
 		{#if nodeIssues.length}
-			<div class="iss">{#each nodeIssues as i}<div class="crit" data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
+			<div class="iss">{#each nodeIssues.filter((i) => !isUnfinished(i)) as i}<div class={isUnfinished(i, data) ? 'warn' : 'crit'} data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
 		{/if}
 		{#if ['params', 'param'].includes(node.kind)}
 			<ParamTable {s} {params} info={paramInfo} at={node.kind === 'param' ? node.label : ''} {issueAt} onset={set} {onop} />
@@ -259,7 +280,7 @@
 					{#if i.field}{@render field(i.field)}
 					{:else}
 						{@const g = i.group!}
-						<FoldGroup title={g.title} open={folds.isOpen(g.id, startsOpen(g, issuePtrs))} sum={summary(g, stepInfo?.word)} tip={groupTip(g, stepInfo?.word)} issues={issuesIn(g, issuePtrs)}
+						<FoldGroup title={g.title} open={folds.isOpen(g.id, startsOpen(g, issuePtrs))} sum={summary(g, stepInfo?.word)} tip={groupTip(g, stepInfo?.word)} issues={issuesIn(g, issuePtrs)} soft={!issuesIn(g, issuePtrs.filter((_, k) => !isUnfinished(issues[k]!, data)))}
 							ontoggle={(v, deep) => folds.set([g.id, ...(deep ? groupsOf(g.items).map((x: Group) => x.id) : [])], v)} ondraw={(v) => folds.draw(g.id, v)}>
 							<div class="grp" style:--lab="{Math.max(72, 112 - 15 * depth)}px">{@render tree(g.items, depth + 1)}</div>
 						</FoldGroup>
@@ -270,7 +291,7 @@
 					{#if refKind(f)}
 						{@const opts = refOptions(data, f.pointer, refKind(f)!)}
 						{@const cur = typeof f.value === 'string' ? f.value : ''}
-						<div class="ref" class:bad={!!issueAt(f.pointer)} data-key={f.key} data-pointer={f.pointer}>
+						<div class="ref" class:bad={!!issueAt(f.pointer)} class:open={onlyOpen(issueAt(f.pointer))} data-key={f.key} data-pointer={f.pointer}>
 							<span class="k" data-tip={`${f.description ?? f.key}${f.required ? ' (required)' : ''}${issueAt(f.pointer) ? `\n${issueAt(f.pointer)}` : ''}`}>{f.key}{f.required ? '' : '?'}</span>
 							<select value={cur} data-tip={`${cur && refKind(f) === 'dataset' ? `${chainText(data, cur)}\n` : ''}id of a ${refKind(f)}; ids that do not fit are disabled`} onchange={(e) => set(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
 								{#if !f.required || !cur}<option value="">{f.required ? '(choose)' : f.key === 'startFrom' ? '(T0)' : '(group default)'}</option>{/if}
@@ -293,7 +314,7 @@
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
 						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
 					{:else}
-						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} choices={nameChoices(data, m.reg, f.pointer)} {parts} />
+						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} choices={nameChoices(data, m.reg, f.pointer)} {parts} {pick} {tryOptions} />
 					{/if}
 			{/snippet}
 			{#if (['meshsize', 'refine'].includes(node.kind) || modelNode) && onaction}
@@ -309,7 +330,7 @@
 			{/if}
 			<div class="grp">
 				{@render tree(lead, 1)}
-				{#if node.kind === 'material'}<MaterialForm {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
+				{#if node.kind === 'material'}<MaterialForm {asked} {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
 				{#if mat && values}
 					{#if values.known}{@render box('in-use', 'In use', true, values.now.map((r) => r.prop).join(', ') || 'none', 'Values that the physics on this material reads', inUseRows)}{/if}
 					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}
@@ -318,7 +339,7 @@
 				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : node.section === 'datasets' ? `on ${node.label}` : 'an item'}`, true, '', '', adds)}{/if}
 				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
 			</div>
-			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
+			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}{#if 'head' in e && e.head}<span class="ah dim">{e.head}</span>{/if}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
 			{#snippet sweep()}{#if sweepAt}<SweepEditor {s} id={sweepAt.id} inner={sweepAt.inner} />{/if}{/snippet}
 			{#snippet valueRow(r: { prop: string; text: string; unit: string; na: boolean; tip: string; over?: boolean })}
 				<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{r.unit}</span>{#if r.over}<span class="tag">override</span>{/if}</div>
@@ -384,10 +405,12 @@
 	.dsr.on { background: var(--sel); }
 	.ref { display: grid; grid-template-columns: var(--lab, 112px) minmax(0, 1fr); gap: 6px; align-items: center; min-height: 24px; }
 	.ref .k { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.ref.open { --crit: var(--warn); }
 	.ref.bad .k { color: var(--crit); }
 	.ref select { min-width: 0; }
 	.rh { display: flex; justify-content: space-between; align-items: center; min-height: 22px; color: var(--ink-3); font-size: 11px; }
 	.acts, .adds { display: flex; flex-wrap: wrap; gap: 3px; }
+	.ah { flex: 0 0 100%; font-size: 11px; }
 	.acts button, .adds button { padding: 0 6px; font-size: 11px; }
 	.lst { margin: 0; font-size: 11px; white-space: pre-wrap; color: var(--ink-2); }
 </style>

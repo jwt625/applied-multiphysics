@@ -1,0 +1,199 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The selection field that is filled in the picture (DevLog-089 s.9). Each click is one `select` operation of the model.
+// The first click at a place takes the part in front (or drops it when it is taken); another one there puts that back and
+// does the same with the part behind it, and after the last one with nothing. With `byBody` a click on a body takes its outside faces that no
+// other condition of the same physics has.
+import type { Level } from '../post/entities';
+import { kernelNames } from '../post/kernel-names';
+import type { PickSink, ViewState } from '../gfx/view-state.svelte';
+import { bodiesOfFaces, entities2d, entityName, faceTopology } from '../post/entities';
+import { axisEdges, carry, clearOf, covered, facesOfBody, follow, heldByOthers, lastingName, listAt, meaning, outsideFaces, siblings, track, type Track } from '../state/pick';
+import { getKeys, isObj, keysAt } from '../state/edit-base';
+import type { TreeOp } from '../state/edit-ops';
+import type { Session } from './session.svelte';
+
+export interface PickTarget {
+	/** the list in the model */
+	pointer: string;
+	kinds: readonly string[];
+	/** what it is for: the name of the entry */
+	label: string;
+	/** a copied entry: the first click replaces what it brought along */
+	fresh?: boolean;
+}
+export const LEVELS: readonly Level[] = ['dom', 'bnd', 'edg', 'pnt'];
+const WORD = { dom: ['body', 'bodies'], bnd: ['face', 'faces'], edg: ['edge', 'edges'], pnt: ['point', 'points'] } as const;
+
+/** `at`: the place of the selection when the operation is carried out; null = its entry is gone */
+type Op = (op: TreeOp, what: string, at: (data: unknown) => string | null) => Promise<boolean>;
+
+export class Picking implements PickSink {
+	at = $state.raw<PickTarget | null>(null);
+	/** level that is picked */
+	kind = $state<Level>('dom');
+	byBody = $state(false);
+	/** a stored name the pointer is on in the form */
+	tag = $state<string | null>(null);
+	/** a part behind others that the last click took, and what is in front there */
+	behind = $state.raw<{ id: string; front: string } | null>(null);
+	/** why the last click took nothing */
+	note = $state('');
+	/** the view that takes the clicks */
+	view = $state.raw<ViewState | null>(null);
+	/** the list as the clicks so far leave it, until the model has them */
+	private ahead = $state.raw<string[] | null>(null);
+	private under = 0;
+	private last: { ids: string; i: number; list: string[]; fresh: boolean; after: string; x: number; y: number } | null = null;
+	private s: () => Session | null;
+	private op: Op;
+	private moved: (entry: string) => void;
+	/** the entry that is filled, to find it again when its list has changed */
+	private track: Track | null = null;
+	/** changes with every start, end and level: a click that was made before belongs to nothing any more */
+	turn = 0;
+
+	/** `moved`: the entry that is filled has another place in the model now */
+	constructor(s: () => Session | null, op: Op, moved: (entry: string) => void = () => {}) { this.s = s; this.op = op; this.moved = moved; }
+
+	readonly on = $derived.by(() => this.at !== null);
+	readonly level = $derived.by((): Level => (this.byBody && this.kind === 'bnd' ? 'dom' : this.kind));
+	private readonly mesh = $derived.by(() => this.s()?.mesh ?? null);
+	/** only sketches of a 3D model are drawn: they are not its bodies yet */
+	readonly sketch = $derived.by(() => !!this.s()?.picture?.sketch);
+	readonly flat = $derived.by(() => this.mesh?.dim === 2);
+	readonly stored = $derived.by((): string[] => (this.at ? (this.ahead ?? listAt(this.s()?.model.data, this.at.pointer)) : []));
+	/** names the geometry has for edges and corners of the picture; most shapes have none */
+	private readonly names = $derived.by((): Map<string, string> => { const V = this.view, m = this.mesh; return m && V?.ents && this.wants ? kernelNames(m, V.ents, V.lines) : new Map(); });
+	private readonly wants = $derived.by(() => !!this.at?.kinds.some((k) => k === 'edg' || k === 'pnt'));
+	/** stored names as ids of the picture */
+	private drawn(ids: readonly string[]): string[] { const E = new Set(ids.filter((x) => x.startsWith('edg:'))); return [...ids.filter((x) => !E.has(x)), ...(E.size ? [...this.names].filter(([, k]) => E.has(k)).map(([v]) => v) : [])]; }
+	readonly shown = $derived.by((): readonly string[] => this.drawn(this.stored));
+	/** number of drawn parts the names stand for; a name that is not drawn counts as one */
+	readonly count = $derived.by((): number => { const m = meaning(this.mesh?.entities, this.stored); return new Set([...m].flatMap(([k, v]) => (v.length ? v : [k]))).size; });
+	readonly lit = $derived.by((): readonly string[] => (this.tag ? this.drawn([this.tag]) : []));
+	/** what other entries of the same list hold: part -> their name */
+	readonly holders = $derived.by((): Map<string, string> => {
+		const out = new Map<string, string>(), d = this.s()?.model.data;
+		if (this.at) for (const x of siblings(d, this.at.pointer)) for (const p of [...meaning(this.mesh?.entities, (x.select as string[] | undefined) ?? []).values()].flat()) out.set(p, String(x.id ?? 'another entry'));
+		return out;
+	});
+	/** the part under the pointer, by the stored name it belongs to */
+	readonly over = $derived.by((): string | null => { const h = this.view?.hover ?? null; if (!h || !this.on) return null; const k = this.names.get(h) ?? h; for (const [x, ps] of this.means) if (x === k || ps.includes(k)) return x; return null; });
+	/** what each stored name stands for; does not change with the pointer */
+	private readonly means = $derived.by(() => meaning(this.mesh?.entities, this.stored));
+
+	/** levels of the field: whether the picture has parts with names at each */
+	levels(): Array<{ level: Level; no: string }> {
+		const E = this.view?.ents;
+		return LEVELS.filter((l) => this.at?.kinds.includes(l) && !(this.flat && l === 'edg')).map((level) => ({ level,
+			no: !E ? '' : level === 'pnt' ? (E.pnt.some((p) => p.id.startsWith('pnt:')) ? '' : `the corners of these shapes have no name the model could keep`)
+				: level === 'edg' ? (this.names.size ? '' : 'the edges of these shapes have no name the model could keep; stacks of layers have them') : '' }));
+	}
+	word(n: number, l: Level = this.kind): string { return this.flat && l === 'bnd' ? (n === 1 ? 'edge' : 'edges') : WORD[l][n === 1 ? 0 : 1]; }
+	/** short name of a part or a stored name */
+	name(id: string): string {
+		const E = this.mesh?.entities, all = E && [E.domains, E.boundaries, E.edges ?? [], E.points ?? []].flat() as Array<{ id: string; label?: string }>;
+		const one = meaning(E, [id]).get(id)!, e = all?.find((x) => x.id === (one.length === 1 ? one[0] : id));
+		// the layer says nothing where the shape has only one part there
+		if (e) return lastingName(E, e.id) === e.id ? entityName(e) : entityName(e).replace(/ in layer \S+$/, '');
+		return this.view?.ents && / /.test(id) ? this.view.name(id) : id.replace(/^\w+:/, '');
+	}
+
+	start(t: PickTarget) {
+		this.turn++; this.track = track(this.s()?.model.data, t.pointer);
+		this.at = t; this.ahead = null; this.last = null; this.note = ''; this.behind = null; this.byBody = false;
+		// faces are what most conditions are for, also where points are allowed
+		this.kind = LEVELS.find((l) => t.kinds.includes(l)) ?? 'dom';
+	}
+	/** The entry again after the model has changed: at its new place, or the end of picking when it is gone. */
+	sync(): boolean {
+		const t = this.at, d = this.s()?.model.data;
+		if (!t || !this.track) return false;
+		const to = follow(d, this.track);
+		if (to === null) { this.stop(); return false; }
+		this.track = track(d, to);
+		const up = to.slice(0, to.lastIndexOf('/')), k = keysAt(d, up), e = k ? getKeys(d, k) : null, label = isObj(e) && typeof e.id === 'string' && e.id ? e.id : t.label;
+		if (to !== t.pointer || label !== t.label) this.at = { ...t, pointer: to, label };
+		if (to !== t.pointer) this.moved(up);
+		return true;
+	}
+	stop() { this.turn++; this.track = null; this.at = null; this.last = null; this.note = ''; if (this.view) this.view.boxing = false; }
+	setLevel(l: Level, byBody = false) { this.turn++; if (this.at?.kinds.includes(l)) { this.kind = l; this.byBody = byBody && l === 'bnd'; this.last = null; this.note = ''; } else if (l === 'dom' && this.at?.kinds.includes('bnd')) { this.kind = 'bnd'; this.byBody = true; this.last = null; this.note = ''; } }
+
+	/** bodies beside each face, from the mesh itself: on a phone the picture may not have been open yet */
+	private readonly beside = $derived.by((): number[][] => { const m = this.mesh; return !m ? [] : (this.view?.ents?.bodiesOf ?? (m.dim === 2 ? entities2d(m).bodies : bodiesOfFaces(m, faceTopology(m)))); });
+	/** edges on the axis of a turned model */
+	private readonly axis = $derived.by((): Set<string> => (this.mesh ? axisEdges(this.mesh) : new Set()));
+	private outside(): string[] { const m = this.mesh; return m && this.at ? outsideFaces(this.s()?.model.data, m.entities, this.beside, this.at.pointer, this.axis) : []; }
+	/** what a part of the picture stands for in this field; empty with the reason in `note` */
+	private parts(id: string): string[] {
+		const m = this.mesh;
+		if (!m || !this.at) return [];
+		if (this.byBody && id.startsWith('dom:')) {
+			const all = facesOfBody(m.entities, this.beside, this.outside(), id), free = clearOf(m.entities, all, new Set(this.holders.keys()));
+			if (!free.length) this.note = all.length ? `other conditions have every outside face of ${this.name(id)}` : `${this.name(id)} has no outside face`;
+			return free;
+		}
+		if (this.axis.has(id) && this.at.pointer.startsWith('/physics/') && !covered(m.entities, this.stored).has(id)) { this.note = `${this.name(id)} is the axis of rotation, no surface: nothing can be set there`; return []; }
+		if (/^(dom|bnd|edg|pnt):/.test(id)) return [id];
+		const k = this.names.get(id);
+		if (!k) this.note = `this ${id.startsWith('edg') ? 'edge' : 'corner'} has no name the model could keep`;
+		return k ? [k] : [];
+	}
+	/** a click carried out on `list`, with what has to be said about it in `note` */
+	private carry(list: readonly string[], parts: string[], on: boolean): string[] {
+		const x = carry(this.mesh?.entities, list, parts, on), say = (l: string[]) => `${l.slice(0, 3).map((y) => this.name(y)).join(', ')}${l.length > 3 ? ` and ${l.length - 3} more` : ''}`;
+		this.note = x.stuck ? `${say(parts)} belongs to ${this.name(x.stuck)} and cannot be left out alone` : x.also.length ? `also takes ${say(x.also)}: no name stands for ${say(parts)} alone` : '';
+		return x.ids;
+	}
+
+	tap = (ids: string[], e: { x: number; y: number; touch?: boolean }): void => {
+		if (!this.at || !this.sync()) return;
+		this.note = ''; this.behind = null;
+		if (!ids.length) { this.last = null; return; }
+		const p = this.last, key = ids.join(), held = this.stored.join();
+		// again at the same place, and nothing else changed since: the click before is taken back, the next part behind is meant
+		const again = !!p && p.ids === key && p.after === held && Math.hypot(e.x - p.x, e.y - p.y) < (e.touch ? 14 : 4);
+		const list = again ? p.list : [...this.stored], fresh = again ? p.fresh : !!this.at.fresh, before = fresh ? [] : list;
+		let c: string[] | null = null, i = again ? p.i + 1 : 0;
+		for (; i < ids.length; i++) {
+			const P = this.parts(ids[i]!);
+			if (!P.length) { if (i === 0 && !again) break; continue; }
+			const m = covered(this.mesh?.entities, before);
+			c = this.carry(before, P, !P.every((x) => m.has(x) || before.includes(x)));
+			if (i) this.behind = { id: ids[i]!, front: ids[0]! };
+			break;
+		}
+		this.last = { ids: key, i: i >= ids.length ? -1 : i, list, fresh, after: (c ?? list).join(), x: e.x, y: e.y };
+		// a click that takes nothing changes nothing; past the last part behind, all is as before the first click
+		if (c) this.set(c); else if (again) this.set(list, undefined, fresh);
+	};
+	take = (ids: string[]): void => {
+		if (!this.at || !this.sync()) return;
+		this.last = null; this.note = '';
+		const P = [...new Set(ids.flatMap((x) => this.parts(x)))];
+		if (P.length) this.set(this.carry(this.at.fresh ? [] : this.stored, P, true)); else this.note ||= `no ${this.word(1)} lies whole in the box`;
+	};
+
+	/** the whole list, from a click, a tag or a menu: one operation */
+	set(ids: readonly string[], pointer = this.at?.pointer, fresh = false): void {
+		if (!pointer) return;
+		const mine = pointer === this.at?.pointer, now = mine ? this.stored : listAt(this.s()?.model.data, pointer);
+		if (mine && !!this.at!.fresh !== fresh) this.at = { ...this.at!, fresh };
+		if (ids.length === now.length && ids.every((x, i) => x === now[i])) return;
+		if (mine) this.ahead = [...ids];
+		this.under++;
+		// other edits can be on their way: the place is looked up when it is this one's turn
+		const here = track(this.s()?.model.data, pointer), label = mine ? this.at!.label : 'the selection';
+		void this.op({ op: 'select', pointer, set: [...ids] }, `select for ${label}`, (d) => follow(d, here)).finally(() => { if (--this.under === 0) this.ahead = null; });
+	}
+	/** every part of the kind, or those no other entry has */
+	every(pointer: string, kinds: readonly string[], rest: boolean): string[] {
+		const m = this.mesh, l = LEVELS.find((x) => kinds.includes(x));
+		if (!m || this.sketch) return [];
+		const all = l === 'dom' ? m.entities.domains.map((d) => d.id) : l === 'bnd' ? outsideFaces(this.s()?.model.data, m.entities, this.beside, pointer, this.axis) : [];
+		const names = (l: string[]) => l.map((x) => lastingName(m.entities, x));
+		if (!rest) return names(all);
+		return names(clearOf(m.entities, all, heldByOthers(this.s()?.model.data, m.entities, pointer)));
+	}
+}

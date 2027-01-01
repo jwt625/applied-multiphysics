@@ -11,6 +11,7 @@ import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/
 import { buildMesh } from './spec-adapter';
 import { preloadMaterials, defaultLibrary } from './materials-node-shim';
 import { meshFromSpec } from '@amp/mesh/spec';
+import { pictureMesh, type Picture } from './picture';
 import { toMesh2D, triShapeQuality } from '../post/field2d';
 import { cellQuality } from '../post/solid3d';
 import { findModule, loadPhysics, type PhysicsExports } from './physics';
@@ -103,6 +104,7 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		let ms = { parse: tParse, geometry: 0, mesh: 0 };
 		let prep: (RunContext & { notes?: string[] }) | null = null;
 		let meshSource: string;
+		let picture: Picture | undefined;
 		const tm = performance.now();
 		if (solve) {
 			await preloadMaterials();
@@ -113,12 +115,18 @@ async function run(id: string, specText: string, opts: RunOptions) {
 			meshSource = '@amp/physics prepareRun (solve order)';
 		} else {
 			if ((opts.meshScale ?? 1) === 1) {
-				mesh = meshFromSpec(parsed.data as Record<string, unknown>, { order: 1 });
-				meshSource = '@amp/mesh meshFromSpec (order 1)';
+				if (opts.meshOnly) ({ mesh, picture } = pictureMesh(parsed.data as Record<string, unknown>)); else mesh = meshFromSpec(parsed.data as Record<string, unknown>, { order: 1 });
+				meshSource = picture?.auto ? `size for the picture only: ${picture.auto}` : '@amp/mesh meshFromSpec (order 1)';
 			} else {
 				// coarse drag preview: the same features and size field with every size scaled (meshFromSpec has no scale)
-				mesh = buildMesh(parsed.spec, parsed.params, opts.meshScale!).mesh;
-				meshSource = `apps/web spec adapter (sizes x${opts.meshScale})`;
+				try {
+					mesh = buildMesh(parsed.spec, parsed.params, opts.meshScale!).mesh;
+					meshSource = `apps/web spec adapter (sizes x${opts.meshScale})`;
+				} catch (e) {
+					if (!opts.meshOnly) throw e;
+					({ mesh, picture } = pictureMesh(parsed.data as Record<string, unknown>));
+					meshSource = 'size for the picture only';
+				}
 			}
 		}
 		ms = { parse: tParse, geometry: 0, mesh: performance.now() - tm };
@@ -126,7 +134,7 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		// structured clone (no transfer): the worker still needs the mesh for the solve
 		// element quality computed here, off the main thread (audit S6)
 		const quality = mesh.dim === 2 ? triShapeQuality(toMesh2D(mesh)) : cellQuality(mesh);
-		post({ type: 'mesh', id, mesh, quality, ms, source: meshSource, ts: nowIso() }, [quality.buffer]);
+		post({ type: 'mesh', id, mesh, quality, ms, source: meshSource, ...(picture ? { picture } : {}), ts: nowIso() }, [quality.buffer]);
 		if (opts.meshOnly || ac.signal.aborted) return;
 		if (!solve || !prep) {
 			post({ type: 'unavailable', id, reasons: reasons.length ? reasons : ['nothing to run'], ts: nowIso() });

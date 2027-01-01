@@ -3,6 +3,8 @@
 	// Values of a material: one of the library, own values, or both (an own value stands in place of the one of the library).
 	// Rows: what the physics on the material reads and has no value for, then the own values. Each own value says where it
 	// comes from, as the material files do; the row on top states it for all that have none yet.
+	import { untrack } from 'svelte';
+	import { onlyOpen } from '../state/open-items';
 	import { classifyString } from '@amp/spec';
 	import type { Library } from '@amp/materials';
 	import type { Session } from './session.svelte';
@@ -20,15 +22,29 @@
 	import TextCommit from '../ui/TextCommit.svelte';
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
+	import MaterialBox from '../ui/MaterialBox.svelte';
+	import { fits, needsOf, PLAIN } from '../state/setup-recipes';
+	import { usualFirst } from '../state/material-search';
+	import { arr } from '../state/edit-base';
 
-	let { s, pointer, lib, issueAt, resolve }: { s: Session; pointer: string; lib: Library | null; issueAt: (pointer: string) => string; resolve: (v: unknown) => string } = $props();
+	let { s, pointer, lib, issueAt, resolve, asked = null }: { /** a message led to this value: its row is shown, filled or not */ asked?: { at: string; prop: string } | null; s: Session; pointer: string; lib: Library | null; issueAt: (pointer: string) => string; resolve: (v: unknown) => string } = $props();
 	const m = $derived((getAt(s.model.data, pointer) ?? {}) as { id?: string; ref?: string; override?: Record<string, unknown>; select?: string[] });
 	const id = $derived(String(m.id ?? '')), values = $derived(m.override ?? {});
 	const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 	const regs = $derived(new Map(s.model.reg.list('property').map((r) => [r.type, r])));
 	const libId = $derived((m.ref ?? '').replace(/^materials\//, ''));
-	const list = $derived((lib?.ids() ?? []).map((x) => ({ id: x, name: (lib!.get(x) as { name?: string } | undefined)?.name ?? x })).sort((a, b) => a.name.localeCompare(b.name)));
+	const list = $derived((lib?.ids() ?? []).map((x) => ({ id: x, name: (lib!.get(x) as { name?: string } | undefined)?.name ?? x })).sort(usualFirst));
 	const has = $derived(new Set(lib && m.ref ? (materialRows(lib, m.ref)?.rows.filter((r) => !(r.na && r.text === 'unavailable')).map((r) => r.prop) ?? []) : []));
+
+	/** what the physics on this material needs and a material of the library does not have, own values aside */
+	const needs = $derived.by(() => {
+		const d = s.model.data as Record<string, unknown>, on = (m.select ?? []).map(String), types = (k: string) => arr(d[k]).filter(isObj).filter((x) => k !== 'physics' || !Array.isArray(x.select) || x.select.some((y) => on.includes(String(y)))).map((x) => String(x.type));
+		return needsOf([...new Set(types('physics'))], types('studies').find((x) => x !== 'parametric') ?? '', types('couplings'));
+	});
+	function lack(x: string): string {
+		const rows = lib && materialRows(lib, `materials/${x}`)?.rows, there = new Set([...Object.keys(values), ...(rows || []).filter((r) => !(r.na && /^N\/A/.test(r.tip))).map((r) => r.prop), ...Object.keys((lib?.get(x) as { models?: object } | undefined)?.models ?? {})]);
+		return fits(needs, (p) => there.has(p)).flatMap((y) => y.split(', ')).map((p) => PLAIN[p] ?? p).join(', ');
+	}
 
 	/** what the physics on this material reads (null = not known yet) */
 	let reads = $state.raw<Set<string> | null>(null);
@@ -50,6 +66,7 @@
 	/** rows opened from the list of properties, without a value yet */
 	let opened = $state<{ at: string; props: string[] }>({ at: '', props: [] });
 	const extra = $derived(opened.at === pointer ? opened.props : []);
+	$effect(() => { const a = asked; if (a && a.at === pointer) untrack(() => { opened = { at: pointer, props: [...new Set([...extra, a.prop])] }; }); });
 	const needed = $derived([...(reads ?? [])].filter((p) => regs.has(p) && !has.has(p) && !(p in values)));
 	const rows = $derived([...new Set([...Object.keys(values), ...needed, ...extra])]);
 	const kinds = $derived(Object.entries(PROPERTY_GROUPS).map(([k, ps]) => [k, ps.filter((p) => regs.has(p) && !rows.includes(p))] as const).filter(([, ps]) => ps.length));
@@ -71,7 +88,8 @@
 	function typed(p: string, t: string) {
 		const now = parts(p), r = regs.get(p);
 		if (/^\s*[{[]/.test(t) || r?.scalar === false) { setValue(p, structureFromText(t, false)); return; }
-		const v = quantityFromText(t, now.unit ? { unit: now.unit } : undefined);
+		// a bare number is in the unit it had, else in the one the empty field states
+		const u = now.unit || (r?.unit && r.unit !== '1' ? r.unit : ''), v = quantityFromText(t, u ? { unit: u } : undefined);
 		setValue(p, v);
 	}
 	function unit(p: string, u: string) { const n = Number(parts(p).num); if (Number.isFinite(n)) setValue(p, u.trim() ? { value: n, unit: u.trim() } : n); }
@@ -82,11 +100,7 @@
 
 <div class="mf">
 	<div class="lib"><span class="k">Library</span>
-		<select value={libId} disabled={!lib} aria-label="Library material" onchange={(e) => { const v = e.currentTarget.value; edit((d) => setLibrary(d, pointer, v), v ? `${id} from the library: ${v}` : `${id} without a library material`); }}>
-			<option value="">none, own values only</option>
-			{#if libId && lib && !list.some((x) => x.id === libId)}<option value={libId}>{libId} (not in the library)</option>{/if}
-			{#each list as x (x.id)}<option value={x.id}>{x.name}</option>{/each}
-		</select>
+		<MaterialBox {list} id={libId} disabled={!lib} label="Library material" empty="Search the library, or own values only" {lack} onset={(v) => edit((d) => setLibrary(d, pointer, v), v ? `${id} from the library: ${v}` : `${id} without a library material`)} />
 		<InfoPop label="About the values of a material">A material of the library brings published values with their sources. An own value stands in place of it, or fills what the library does not have. Empty rows are what the physics on this material reads; some have a replacement, such as E and nu for C, and what a run lacks it says. For each own value state where it comes from; "Own choice" is for a number that is not data. Nothing is filled in by itself.</InfoPop>
 	</div>
 	{#if stiff.length}<div class="lib st" data-prop="stiffness"><span class="k" data-tip="What the solid studies of this model take from the values of the material">Stiffness</span><span>{stiff.join('. ')}</span></div>{/if}
@@ -99,7 +113,7 @@
 	{/if}
 	{#each rows as p (p)}
 		{@const v = parts(p)}{@const at = `${pointer}/override/${p}`}{@const o = originOf(s.model.data, id, p)}{@const set = p in values}
-		<div class="v" class:bad={!!issueAt(at)} data-pointer={at} data-prop={p}>
+		<div class="v" class:bad={!!issueAt(at)} class:open={onlyOpen(issueAt(at))} data-pointer={at} data-prop={p}>
 			<span class="k mono" data-tip={`${what(p)}${set ? `\n${resolve(values[p])}` : '\nread by the physics on this material; no value yet'}${issueAt(at) ? `\n${issueAt(at)}` : ''}`}>{p}</span>
 			<TextCommit mono value={v.num} show={Number.isFinite(Number(v.num)) && v.num !== '' ? fmtExact(Number(v.num)) : quantityLabel(v.num)} invalid={!!issueAt(at)} placeholder={form(p)} label={`Value of ${p}`} tip={`${what(p)}\na number with its unit, such as ${regs.get(p)?.unit === '1' ? '0.3' : `5 ${regs.get(p)?.unit ?? ''}`}, or a formula of parameters`} oncommit={(t) => typed(p, t)} />
 			{#if set && v.unit !== null}<TextCommit mono width="70px" value={v.unit} show={unitLabel(v.unit)} placeholder="unit" label={`Unit of ${p}`} tip="Unit" oncommit={(u) => unit(p, u)} />{/if}
@@ -127,6 +141,7 @@
 	.v > .k { flex: 0 0 60px; }
 	.o { display: grid; grid-template-columns: 60px 112px minmax(0, 1fr); gap: 3px; align-items: center; }
 	.orig { flex: 0 0 100%; display: grid; grid-template-columns: 112px minmax(0, 1fr) 20px; gap: 3px; padding-left: 63px; }
+	.open { --crit: var(--warn); }
 	.bad .k { color: var(--crit); }
 	.add { align-self: flex-start; max-width: 100%; color: var(--ink-2); }
 	select { min-width: 0; }

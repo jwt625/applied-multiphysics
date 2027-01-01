@@ -92,7 +92,7 @@
 	/** the open menu: the entries to add, or the actions of a row */
 	let pop = $state.raw<{ n: TreeNode; add: boolean; items: MenuItem[]; at: MenuAt; keys: boolean; seq: number } | null>(null);
 	let seq = 0;
-	const addItems = (n: TreeNode): MenuItem[] => (menu?.(n) ?? []).map((e, i) => ({ id: `add:${i}`, label: e.label, tip: e.tip, no: e.disabled, icon: entryIcon(n, e) }));
+	const addItems = (n: TreeNode): MenuItem[] => (menu?.(n) ?? []).map((e, i) => ({ id: `add:${i}`, label: e.label, tip: e.tip, no: e.disabled, icon: entryIcon(n, e), ...('head' in e && e.head ? { head: e.head } : {}) }));
 	const entryIcon = (n: TreeNode, e: AnyEntry) => ('kind' in e ? treeIcons({ kind: e.kind, sub: e.type }) : treeIcons({ kind: 'result', section: e.section, sub: e.type }))[0] ?? (n.kind === 'mesh' || n.kind === 'params' ? n.kind : 'material');
 	const rowEl = (n: TreeNode) => root?.querySelector<HTMLElement>(`[data-row="${CSS.escape(n.key)}"]`);
 	/** under the text of the row, for a menu opened with a key */
@@ -150,7 +150,7 @@
 		if (el) openAdd(n, el, false);
 	}
 	function twice(n: TreeNode) { if (canRename(n)) startRename(n); else if (n.children.length) closed[n.key] = !shut(n); }
-	const tipOf = (n: TreeNode) => `${n.pointer || '/'}${n.tip ? `\n${n.tip}` : ''}${n.issues ? `\n${n.issues} validation issue(s)` : ''}${n.kind === 'results' && unavailable ? '\nresults unavailable (see Messages)' : ''}${n.off ? (n.kind === 'result' ? '\ndisabled: not computed' : '\ndisabled: left out') : ''}`;
+	const tipOf = (n: TreeNode) => `${n.pointer || '/'}${n.tip ? `\n${n.tip}` : ''}${n.issues ? `\n${n.issues} ${n.unfinished ? 'still to fill in' : 'to correct'}` : ''}${n.kind === 'results' && unavailable ? '\nresults unavailable (see Messages)' : ''}${n.off ? (n.kind === 'result' ? '\ndisabled: not computed' : '\ndisabled: left out') : ''}`;
 </script>
 
 <div class="tree" role="tree" tabindex="0" bind:this={root} onkeydown={key}>
@@ -170,7 +170,7 @@
 			{:else}
 				<span class="lab" class:none={n.empty} class:na={(n.kind === 'results' || n.kind === 'result') && unavailable} class:off={n.off}>{n.label}</span>
 				{#if n.sub}<span class="sub dim">{n.sub}</span>{/if}
-				{#if n.issues}<span class="iss crit">{n.issues}</span>{/if}
+				{#if n.issues}<span class="iss" class:crit={!n.unfinished} class:open={n.unfinished}>{n.issues}</span>{/if}
 				{#if canAdd(n)}<button class="rb add" tabindex="-1" aria-label={`Add to ${n.label}`} aria-haspopup="menu" data-tip={`Add to ${n.label}`} onclick={(e) => { e.stopPropagation(); openAdd(n, e.currentTarget, e.detail === 0); }} ondblclick={(e) => e.stopPropagation()}><Icon name="add" /></button>{/if}
 				{#if n.kind === 'study' && oncompute}<button class="rb go" tabindex="-1" disabled={busy} aria-label={`Compute ${n.label}`} data-tip={busy ? `Compute ${n.label}: a run is under way` : `Compute ${n.label}`} onclick={(e) => { e.stopPropagation(); oncompute(n.label); }} ondblclick={(e) => e.stopPropagation()}><Icon name="run" /></button>{/if}
 				{#if actions}<button class="rb dots" tabindex="-1" aria-label={`Menu of ${n.label}`} aria-haspopup="menu" data-tip="Menu (Shift+F10)" onclick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); openMenu(n, { x: r.left, y: r.bottom + 2 }, e.detail === 0); }} ondblclick={(e) => e.stopPropagation()}><Icon name="more" /></button>{/if}
@@ -195,6 +195,7 @@
 	.lab.off { color: var(--ink-3); text-decoration: line-through; }
 	.sub { flex: 0 1000 auto; min-width: 0; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
 	.iss { flex: none; font-size: 10px; border: 1px solid var(--crit); padding: 0 3px; }
+	.iss.open { color: var(--warn); border-color: var(--warn); }
 	/* right after the text, away from the scroll bar at the right edge; names are cut before them. The place of the menu
 	   button is kept when it does not show, so nothing in the row moves under the pointer */
 	.rb { flex: none; width: 20px; height: 20px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ink-3); }

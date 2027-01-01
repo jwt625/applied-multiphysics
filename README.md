@@ -8,8 +8,8 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 
 | Part | What it offers |
 |---|---|
-| [Example library](https://outside5sigma.com/applied-multiphysics/) | 280 models with previews; filters for physics, dimension, example type and accuracy |
-| [Workbench](https://outside5sigma.com/applied-multiphysics/workbench) | Edit geometry, materials, physics and studies; mesh, solve, sweep and plot; undo every edit; optional AI agent with your own API key |
+| [Example library](https://outside5sigma.com/applied-multiphysics/) | 281 models with previews; filters for physics, dimension, example type and accuracy |
+| [Workbench](https://outside5sigma.com/applied-multiphysics/workbench) | Start a model in four steps; edit geometry, materials, physics and studies; mesh, solve, sweep and plot; undo every edit; optional AI agent with your own API key |
 | [Play](https://outside5sigma.com/applied-multiphysics/play/kirsch-plate) | 6 models with sliders (4 also with drag handles), and 3 real-time GPU panels: [fluid flow](https://outside5sigma.com/applied-multiphysics/play/rt/lbm-d2q9), [2D waves](https://outside5sigma.com/applied-multiphysics/play/rt/fdtd-tmz), [reaction-diffusion](https://outside5sigma.com/applied-multiphysics/play/rt/gray-scott) (WebGPU needed) |
 | [Materials](https://outside5sigma.com/applied-multiphysics/materials) | 42 materials, 2,432 values with conditions, sources and licences: 2,020 collected in tables and 412 more in the simulation library, a curve counts once; plots, CSV and YAML downloads |
 | Measured examples (in the library) | 81 models compared with measurements from 71 published papers |
@@ -30,12 +30,12 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 | Electromagnetic and acoustic waves | driven 2D with ports and absorbing layers, 2D photonic-crystal bands, resonances with quality factor of open 2D structures, closed-cavity resonances (3D and axisymmetric); driven 3D electromagnetic waves with ports, open boundaries and far field, 3D bands |
 | Couplings | thermal expansion, swelling by moisture, thermo-optic, electro-optic, piezoelectric, acoustic-structure, optomechanical |
 
-**Evaluation** ([`eval/`](eval/README.md)): 214 cases.
+**Evaluation** ([`eval/`](eval/README.md)): 215 cases.
 
 | Class | Cases | Reference |
 |---|---|---|
 | a | 29 | analytic and textbook; 18 pass, 0 fail, 11 have no model yet |
-| b | 119 | published papers, 74 of them the measured examples; 25 comparisons made for library models, mostly with formulas |
+| b | 120 | published papers, 74 of them the measured examples; 25 comparisons made for library models, mostly with formulas |
 | c | 66 | other solvers and datasets |
 
 Measured examples, graded values only:

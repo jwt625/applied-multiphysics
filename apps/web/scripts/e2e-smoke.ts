@@ -69,8 +69,8 @@ import { parseYaml, units } from '@amp/spec';
 import { inPart, parsePart, type Part } from './e2e-parts.ts';
 import { judgePlots, readPlots } from './e2e-plots.ts';
 import { checkSteps } from './e2e-steps.ts';
-import { comparedOf, judgeMiss, missesNotSeen, shownRow } from '../src/lib/library/compared.ts';
-import { collect, gradesOfCompared, levelMoved, pct } from '../src/lib/library/grades.ts';
+import { comparedOf, diffOf, judgeMiss, missesNotSeen, shownRow } from '../src/lib/library/compared.ts';
+import { collect, errorText, gradesOfCompared, levelMoved } from '../src/lib/library/grades.ts';
 import { selectEigen } from '../../../packages/eval/src/metrics.ts';
 
 const WEB = new URL('..', import.meta.url).pathname;
@@ -509,6 +509,24 @@ async function checkGone(b: Browser) {
 	} catch (e) { fails.push(`gone: ${(e as Error).message.split('\n')[0]}`); }
 	await closePage(page);
 	record('gone', '/', fails, [], info);
+}
+
+/** /workbench without a model: four steps, then a finished model in the workbench (more in start-check.ts) */
+async function checkStart(b: Browser) {
+	const { page } = await newPage(b);
+	const fails: string[] = [], info: Record<string, unknown> = {};
+	try {
+		await page.goto(`${origin}/workbench`, { waitUntil: 'load', timeout: 60000 * TS });
+		const go = page.locator('main.start .go');
+		await page.locator('main.start .tile', { hasText: '2D' }).click({ timeout: 60000 * TS });
+		if ((await page.locator('main.start .tile', { hasText: '2D' }).getAttribute('aria-pressed')) !== 'true') fails.push('2D is not chosen');
+		for (let i = 0; i < 4; i++) await go.click();
+		type W = { __ampWorkbench?: { session?: { meshInfo?: unknown; model: { data: { title: string } } } } };
+		await page.waitForFunction(() => location.search.startsWith('?own=') && !!(window as unknown as W).__ampWorkbench?.session?.meshInfo, null, { timeout: 60000 * TS });
+		info.title = await page.evaluate(() => (window as unknown as W).__ampWorkbench!.session!.model.data.title);
+	} catch (e) { fails.push(`start: ${(e as Error).message.split('\n')[0]}`); }
+	await closePage(page);
+	record('start page', '/workbench', fails, [], info);
 }
 
 /** a script of the open page is gone, as after a release: a plain message, and the page loaded again has the changes of the model */
@@ -987,7 +1005,7 @@ async function checkPanels(b: Browser) {
 		if (w === 390) await p.locator('.mob button').filter({ hasText: 'Compared' }).click();
 		const text = async (sel: string) => (await p.locator(sel).first().innerText({ timeout: 10000 * TS })).replace(/\s+/g, ' ');
 		const tab = await text('table[aria-label="Reference and computed values"]');
-		for (const v of rows.map((r) => ({ ...shownRow(r), limit: r.gated ? shownRow(r).limit : '' }))) for (const x of [v.label, v.reference, v.computed, v.error, v.limit]) need(tab.includes(x), `compared at ${w}: ${x} (${v.label}) is not in the table`);
+		for (const v of rows.map((r) => ({ ...shownRow(r), shown: diffOf(r) ? errorText({ error: 0, diff: diffOf(r)! }) : shownRow(r).error, limit: r.gated ? shownRow(r).limit : '' }))) for (const x of [v.label, v.reference, v.computed, v.shown, v.limit]) need(tab.includes(x), `compared at ${w}: ${x} (${v.label}) is not in the table`);
 		const wide = await p.locator('table[aria-label="Reference and computed values"]').evaluate((e) => e.getBoundingClientRect().right - innerWidth);
 		need(wide <= 0.5, `compared at ${w}: the table is ${wide} px wider than the window`);
 		if (w !== 1440) return;
@@ -998,7 +1016,7 @@ async function checkPanels(b: Browser) {
 		await p.waitForSelector('.slot:not(.wait)', { state: 'attached', timeout: 60000 * TS });
 		await card.locator('[data-model]').first().hover();
 		const pop = await text('.hc');
-		for (const g of collect(gradesOfCompared(id))!.worst) { for (const t of [g.label, `${g.reference} ${g.unit}`, `${g.simulated} ${g.unit}`, pct(g.error)]) need(pop.includes(t), `compared: ${t} is not in the card`); }
+		for (const g of collect(gradesOfCompared(id))!.worst) { for (const t of [g.label, `${g.reference} ${g.unit}`, `${g.simulated} ${g.unit}`, errorText(g)]) need(pop.includes(t), `compared: ${t} is not in the card`); }
 	});
 	await on(1440, 'sweep', async (p) => {
 		await open(p, 'kirsch-plate');
@@ -1599,7 +1617,7 @@ try {
 	const sampler = new Sampler();
 	const first = PART.i === 1;
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
-	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkOpens, checkStepList, checkStrip, checkGone, checkNewVersion, (b) => checkSteady(b), ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
+	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkToolbar, checkPanels, checkView, checkOpens, checkStepList, checkStrip, checkGone, checkStart, checkNewVersion, (b) => checkSteady(b), ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
 	// the short run of CI: two at a time, each check has pages of its own; the slowest machine sets the time
 	const rows = A.quick ? [[(b: Browser) => checkSteady(b, ['graphene-heater-ring-step']), ui[0]!], [checkControls]] : [inPart(ui, PART)];
 	const b = browser;

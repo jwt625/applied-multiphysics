@@ -13,7 +13,7 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
-State of 0.3.0, 2026-12-29. One row per target; this table is the one place for the state of a model, and is updated at every release.
+State of 0.3.2, 2026-12-31. One row per target; this table is the one place for the state of a model, and is updated at every release.
 Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
 
 | | Targets |
@@ -44,7 +44,7 @@ Compared = checked against the stored result of the earlier simulation, on the o
 | 16 | Star coupler at 100 GHz | star-coupler-100ghz | 0.2.13 | yes | 1 within 1 %; 3 further off | shares of the outputs miss; cause found 2026-12-29: the other input face and damped ends send weak waves of the metal box back |
 | 17 | Bow-tie antenna | bow-tie-antenna | 0.2.13 | yes | 2 within 10 %; 1 further off | finer cells since 2026-12-29; reflection near its minimum still misses |
 | 18 | Slot antenna | slot-antenna-board | 0.2.13 | yes | 1 within 1 %; 1 within 10 %; 1 further off | |
-| 19 | Horn and tapered-slot antennas | curled-horn-on-board, tapered-slot-antenna | 0.2.13, 0.2.22 | yes | 2 within 10 %; 4 further off | horn: finer mesh compared 2026-12-29, reflection and one gain point miss, cause not known |
+| 19 | Horn and tapered-slot antennas | curled-horn-on-board, tapered-slot-antenna | 0.2.13, 0.2.22 | yes | 3 within 10 %; 3 further off | horn: cause found 2026-12-30: our first cells above and below the board were too high for the 0.5 mm slot, and the other calculation is coarse at the feed; cells mended, gain within 10 % at all nine frequencies, reflected power at two |
 | 20 | Filter with pixels and with smoothed shapes | pixel-pattern-filter, smooth-pattern-filter | 0.2.15 | yes | 2 within 1 %; 1 within 10 %; 3 further off | |
 | 21 | Radar echo of a car | car-radar-echo | 0.2.13 | no, own shape | none | |
 | 22 | Phononic shields in lithium niobate | ln-shield-cell-1d, ln-shield-cell-2d | 0.2.14 | yes | 4 within 1 %; 3 within 10 % | |
@@ -321,6 +321,11 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-29 23:44 PST: release 0.3.0 live; four models solve on the site.
 - 2026-12-29 23:43 PST: target 99 compared. In the other calculation the lid passes through the ring without touching it, all movements and pressures are zero; it is no reference, so no levels.
 - 2026-12-29 23:48 PST: paused (owner). Unfinished: branch `silicon-110` (silicon of six models along <110>).
+- 2026-12-30 20:25 PST: cause of the reflection of the horn with curled ridges found, the cells of both sides. Ours: the first layer of cells above and below the board was 3 mm high beside a slot of 0.5 mm; with 1 mm the reflection at 4 GHz goes from -17.5 to -14.2 dB, and it comes closer to the other calculation at all nine frequencies. The other calculation is coarse at the feed: a piece of its own cells there, split finer, moves its reflection by 0.01 to 0.04. Port, reference impedance, metal and open boundary are the same on both sides or change nothing. A separate run of ours with freely shaped cells (0.38 million unknowns) now measures the error of the model: 0.02 to 0.07 in the complex reflection. Learned: for a slot or strip on a board, the first cells beside the board must be about as high as the slot is wide; on 2026-12-28 that layer gave the largest single change of all refinements, 0.03 to 0.05, and was not refined further. Four layers of cells on each side, since three do not converge above 5 GHz.
+- 2026-12-30 22:45 PST: release 0.3.1 prepared: silicon along <110>, audit of rubber with contact, braces of the folding table, clicks in 3D pictures. No new target; 26 and 27 stay in part.
+- 2026-12-31 00:13 PST: release 0.3.2 prepared: start page for a new model, picking in the picture, heat capacity against temperature, saving of plots with several modes, horn with thinner cells, superconducting thermometer (a published simulation, not a target of this table). No new target; 26 and 27 stay in part.
+- 2026-12-31 00:24 PST: release 0.3.2 live; 281 cards show; tes-chip-steady, beam-with-blocks-bands, slow-strip-guided-waves and loop-gap-resonator solve on the site. Suite before it: 2081 tests, 0 failed. Paused afterwards (owner).
+- 2026-12-31 13:32 PST: resumed (owner). In work: the unfinished sensor pulse run, the small faults left over in DevLog-089, and its phase 3 (draw and repeat).
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -351,6 +356,8 @@ Measured from the session records: the coordinating session and all its agents, 
 | 16:46 PST, 2026-12-29 | 53.5, with a pause of 20.6 | 16.5M | 128.4M | 2932M |
 | 19:30 PST, 2026-12-29 | 56.2, with a pause of 20.6 | 16.7M | 133.1M | 2982M |
 | 23:35 PST, 2026-12-29 | 60.3, with a pause of 20.6 | 17.1M | 137.2M | 3049M |
+| 22:45 PST, 2026-12-30 | 83.5, pauses included | 18.7M | 149.9M | 3280M |
+| 00:13 PST, 2026-12-31 | 84.9, pauses included | 18.9M | 151.4M | 3321M |
 
 ### Estimate for all 100 targets (2026-12-28 10:36 PST)
 An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.

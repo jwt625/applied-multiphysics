@@ -8,7 +8,7 @@
 schema: amp-spec/0
 id: tes-chip-steady
 title: "Superconducting thermometer on a silicon chip at 20 mK"
-description: "A transition edge sensor is a superconducting thermometer: a tiny metal film held at the temperature where it turns superconducting, here 92 mK. It measures the heat that a decaying atom leaves in a gold plate, the absorber. This model shows the chip at rest. Heat runs from the sensor through gold ribbons, metal pads and silicon to the two long pads, which are cooled to 20 mK. At these temperatures the electrons of a metal and the crystal lattice hardly exchange heat, so a pad and the silicon right under it differ by 10 to 30 mK. Change the bath temperature or the joint between sensor and ribbon, or open the silicon under the absorber. The absorber thickness hardly matters at rest, because no heat is made in the absorber."
+description: "A transition edge sensor is a superconducting thermometer: a tiny metal film held at the temperature where it turns superconducting, here 92 mK. It measures the heat that a decaying atom leaves in a gold plate, the absorber. This model shows the chip at rest. Heat runs from the sensor through gold ribbons, metal pads and silicon to the two long pads, which are cooled to 20 mK. At these temperatures the electrons of a metal and the crystal lattice hardly exchange heat, so a pad that carries heat and the silicon right under it differ by 10 to 45 mK. The model opens with the joint between sensor and ribbon as printed in the paper. Neither this joint nor a perfect one matches both the heat and the temperatures of the published simulation; the tab Compared shows both. Change the bath temperature or the joint, or open the silicon under the absorber. The thickness of the absorber hardly matters at rest, because no heat is made in it."
 params:
   T_bath: {value: 20, unit: mK, range: [10, 60], description: "temperature of the cryostat (bath) under the two long pads"}
   T_c: {value: 92, unit: mK, description: "transition temperature: the sensor is held here"}
@@ -96,8 +96,8 @@ mesh:
   refine:
     - {select: ['dom:tes'], h: 0.08 mm}
 views:
-  geometry: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}}
-  mesh: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}}
+  geometry: {camera: {from: [-0.45, -1, 0.95], zoom: 1.1}}
+  mesh: {camera: {from: [-0.45, -1, 0.95], zoom: 1.1}}
 results:
   datasets:
     - {id: sol, type: solution, data: steady}
@@ -121,19 +121,19 @@ results:
       type: plot3d
       label: "Temperature of chip, metal films and absorber"
       data: sol
-      view: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}, axes: false}
+      view: {camera: {from: [-0.45, -1, 0.95], zoom: 1.1}, axes: false}
       items: [{id: T_all, type: surface, expr: ht.T, unit: mK}]
     - id: T_silicon
       type: plot3d
       label: "Temperature of the silicon alone"
       data: sol
-      view: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}, base: none, show: ['dom:dev.deep', 'dom:dev.upper'], axes: false}
+      view: {camera: {from: [-0.45, -1, 0.95], zoom: 1.1}, base: none, show: ['dom:dev.deep', 'dom:dev.upper'], axes: false}
       items: [{id: T_sil, type: surface, expr: ht.T, unit: mK}]
     - id: T_metal
       type: plot3d
       label: "Temperature of the metal alone"
       data: sol
-      view: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}, base: none, show: ['dom:dev.film', 'dom:dev.joint', 'dom:dev.ribbon', 'dom:dev.body'], axes: false}
+      view: {camera: {from: [-0.45, -1, 0.95], zoom: 1.1}, base: none, show: ['dom:dev.film', 'dom:dev.joint', 'dom:dev.ribbon', 'dom:dev.body'], axes: false}
       items: [{id: T_met, type: surface, expr: ht.T, unit: mK}]
     - id: T_line
       type: plot1d
@@ -167,3 +167,8 @@ assumptions:
   - {text: "Sensor held at its transition temperature on its free face; the electrical circuit is left out", paths: [physics.ht.bcs.tes_hold]}
   - {text: "Ribbons join the square pad and the attachment pads without resistance; the small pad at the back right is not linked to the bath", paths: [physics.ht]}
   - {text: "All other surfaces are insulated", paths: [physics.ht.bcs]}
+  - {text: "Heat spreads by conduction only, with the conductivities of the paper at every temperature; lattice waves that cross the silicon without scattering are left out", paths: [physics.ht.settings.conductivity]}
+  - {text: "All metal films conduct like the gold of the paper and are 0.5 um thick", paths: [materials]}
+missing:
+  - {path: geometry, what: "the paper prints only a few dimensions; the others are read from its drawings"}
+  - {path: physics.ht.bcs.tes_hold, what: "power inside the sensor and its electrical circuit"}

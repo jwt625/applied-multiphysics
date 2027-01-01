@@ -34,5 +34,9 @@
 	"silicon-hot-strip": {
 		"K": 300,
 		"what": "cold side"
+	},
+	"tes-chip-steady": {
+		"K": 0.02,
+		"what": "cold side"
 	}
 }

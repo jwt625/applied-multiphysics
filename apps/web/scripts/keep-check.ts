@@ -6,6 +6,9 @@
 // <origin>: a dev server, or a build made with VITE_AMP_HOOKS=1.
 import { readdirSync, readFileSync, mkdirSync } from 'node:fs';
 import { chromium, type BrowserContext, type Page } from 'playwright-core';
+import { createOpLog } from '@amp/spec';
+import { physicsRegistry } from '@amp/physics';
+import { newModelPatch, newModelText } from '../src/lib/state/new-model.ts';
 
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(`--${n}`); return i < 0 ? '' : args.splice(i, 2)[1]!; };
 const cdp = opt('cdp'), out = opt('out'), origin = args[0]!;
@@ -36,16 +39,18 @@ async function page(ctx: BrowserContext, path: string, wait = true): Promise<Pag
 	if (wait) await ready(p);
 	return p;
 }
-/** a small model with one parameter, made through New */
+/** the start page as New opens it, or straight from the address */
+const start = (p: Page) => p.locator('main.start .tile').first().waitFor({ timeout: 30000 });
+const bare = async (title: string) => { const reg = physicsRegistry(), log = await createOpLog(newModelText('3d', title), { registry: reg }); await log.apply(newModelPatch(log.data, reg, { physics: ['heat'], couplings: [], study: 'stationary' }), { actor: 'user', reason: 'new model' }); return log.text; };
+/** a small model with one parameter: no shape, heat, opened as a file on the start page */
 async function fresh(ctx: BrowserContext, name = 'Bar'): Promise<Page> {
 	const p = await page(ctx, '?sim=kirsch-plate');
 	await p.getByRole('button', { name: /^New model/ }).first().click();
-	const d = p.locator('[role=dialog][aria-label="New model"]');
-	await d.locator('input').first().fill(name);
-	await d.locator('button', { hasText: /^\s*Heat\s*$/ }).click();
-	await d.locator('button.go').click();
+	await start(p);
+	await p.locator('main.start input[type=file]').setInputFiles({ name: 'bar.yaml', mimeType: 'application/yaml', buffer: Buffer.from(await bare(name)) });
 	await p.waitForFunction(() => location.search.startsWith('?own='));
 	await ready(p);
+	await p.locator('[role=tree]').waitFor();
 	await p.locator('[role=tree] [data-row="/params"] .lab').click();
 	await param(p, 'L', '10 mm');
 	return p;
@@ -139,8 +144,8 @@ const context = () => browser.newContext({ viewport: { width: 1440, height: 900 
 
 	// ---- open a file, a link
 	const f = await page(ctx, '?sim=kirsch-plate');
-	const put = async (name: string, body: string) => { if (!(await f.locator('[role=dialog][aria-label="New model"]').count())) await f.getByRole('button', { name: /^New model/ }).first().click(); await f.locator('input[type=file]').setInputFiles({ name, mimeType: 'application/yaml', buffer: Buffer.from(body) }); await f.waitForTimeout(700); };
-	await put('x.yaml', 'a: 1'); const why = await f.locator('[role=dialog] [role=alert]').innerText().catch(() => ''); say(/not a model file/.test(why), 'a file that is no model is refused with the reason', why); await shot(f, 'bad-file');
+	const put = async (name: string, body: string) => { if (!(await f.locator('main.start').count())) { await f.getByRole('button', { name: /^New model/ }).first().click(); await start(f); } await f.locator('input[type=file]').setInputFiles({ name, mimeType: 'application/yaml', buffer: Buffer.from(body) }); await f.waitForTimeout(700); };
+	await put('x.yaml', 'a: 1'); const why = await f.locator('main.start [role=alert]').innerText().catch(() => ''); say(/not a model file/.test(why), 'a file that is no model is refused with the reason', why); await shot(f, 'bad-file');
 	await put('mine.yaml', saved); await ready(f);
 	say(idOf(f) !== '' && (await text(f)) === saved, 'a downloaded file opens as a model of its own');
 	await f.close();
@@ -155,8 +160,7 @@ const context = () => browser.newContext({ viewport: { width: 1440, height: 900 
 
 { // ---- solve
 	const ctx = await context(), p = await page(ctx, '?sim=kirsch-plate');
-	await p.getByRole('button', { name: /^New model/ }).first().click();
-	await p.locator('button', { hasText: 'Copy of this one' }).click();
+	await p.getByRole('button', { name: /^Copy/ }).first().click();
 	await p.waitForFunction(() => location.search.startsWith('?own=')); await ready(p);
 	const id = idOf(p);
 	await p.locator('[role=tree] [data-row="/params"] .lab').click(); await param(p, 'extra', '7 mm');
@@ -187,7 +191,7 @@ const context = () => browser.newContext({ viewport: { width: 1440, height: 900 
 	await ctx.close();
 	const no = await context(); await no.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }); });
 	const q = await page(no, '?sim=kirsch-plate');
-	await q.getByRole('button', { name: /^New model/ }).first().click(); await q.locator('[role=dialog] button.go').click(); await q.waitForTimeout(1500);
+	await q.getByRole('button', { name: /^New model/ }).first().click(); await start(q); await q.locator('main.start').getByRole('button', { name: /Study/ }).click(); await q.locator('main.start .go').click(); await q.waitForTimeout(1500);
 	const s = await q.locator('.bar[role]').innerText().catch(() => ''); await shot(q, 'blocked');
 	say(/^Not saved/.test(s) && (await q.locator('[role=tree]').count()) > 0, 'storage blocked: the new model opens and the page says it is not saved', s.replace(/\n+/g, ' | '));
 	await no.close();
@@ -276,8 +280,8 @@ studies:
 	await p.evaluate(() => (window as any).__ampWorkbench.select('/physics/0/bcs/0')); await p.waitForTimeout(300);
 	const sel = box('/physics/0/bcs/0/select').locator('input').first(); await sel.fill('wall'); await sel.press('Enter'); await p.waitForTimeout(500);
 	const near = (await box('/physics/0/bcs/0/select').innerText()).replace(/\n+/g, ' '); await shot(p, 'names');
-	say(/bnd:wall\.left/.test(near) && /bnd:wall\.top/.test(near), '"wall" in a selection: the names that fit are offered', near);
-	await box('/physics/0/bcs/0/select').getByRole('button', { name: 'bnd:wall.left', exact: true }).click(); await p.waitForTimeout(300);
+	say(/wall\.left/.test(near) && /wall\.top/.test(near), '"wall" in a selection: the names that fit are offered', near);
+	await box('/physics/0/bcs/0/select').getByRole('button', { name: 'wall.left', exact: true }).click(); await p.waitForTimeout(300);
 	say(/select: \["?bnd:wall\.left"?\]/.test(await text(p)), 'one click takes a name');
 	await p.evaluate(() => (window as any).__ampWorkbench.select('/geometry/features/0')); await p.waitForTimeout(300);
 	const size = box('/geometry/features/0/settings/size').locator('input'); await size.nth(0).fill('0'); await size.nth(0).press('Enter'); await p.waitForTimeout(300);

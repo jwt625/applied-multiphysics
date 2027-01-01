@@ -27,7 +27,8 @@ export function baseOf(model: unknown): Base | null {
 	const heat = (m.physics ?? []).filter((x) => x.type === 'heat'), bcs = heat.flatMap((x) => x.bcs ?? []);
 	const lowest = (vs: unknown[]) => { const n = vs.map((v) => kelvin(v, p)).filter((x): x is number => x !== null); return n.length ? Math.min(...n) : null; };
 	const air = lowest(bcs.flatMap((b) => [b.settings?.T_ext, b.settings?.T_amb])), side = lowest(bcs.filter((b) => b.type === 'temperature').map((b) => b.settings?.T)), start = lowest(heat.map((x) => x.settings?.T0));
-	const all = ([['air', air], ['cold side', side], ['start', start]] as const).flatMap(([what, K]) => (K === null ? [] : [{ K, what }]));
+	// below the boiling point of nitrogen, 77 K, the surroundings are a cryostat
+	const all = ([[air !== null && air < 77 ? 'cold side' : 'air', air], ['cold side', side], ['start', start]] as const).flatMap(([what, K]) => (K === null ? [] : [{ K, what }]));
 	return all.sort((a, b) => a.K - b.K)[0] ?? null;
 }
 export function build(): Record<string, Base> {

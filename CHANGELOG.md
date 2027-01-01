@@ -5,25 +5,54 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New: 2D electromagnetic waves have the setting "permittivity: low-frequency", as 3D has. A band structure then takes the permittivity of a library material instead of asking for a typed one. Results of existing models are unchanged.
+- Fixed: shapes that are not finished no longer empty the picture when many others follow, or when there are two of them. Only they, and shapes made from them, are left out and named.
+- Moving the pointer over the names of a long selection no longer holds up the page: 604 faces took up to 0.19 s for each name, now less than 0.05 s.
+
+## 0.3.2 - 2026-12-31
+
+A new model starts on a page with four short steps: space, physics, material and study. Bodies and faces are picked by a click in the picture, and one list names what a model still needs. New example: a superconducting thermometer on a silicon chip at 20 mK.
+
+- New: the Workbench opens with a start page instead of the plate with a hole. Four short steps choose the space (2D, axisymmetric or 3D), the physics with its couplings, the material and the study; "Create model" then opens a complete model with a simple shape, example sizes and conditions. "New" opens the same page; "Copy" beside it makes a copy of the open model.
+- New: a material that lacks a value, or has it for another range only, can be chosen for every physics and study. The list beside Compute names each missing value with its unit before the run, and each line leads to the field where it is typed.
+- New: bodies, faces and edges for materials, physics, conditions and mesh refinements are chosen by a click in the picture. A new or copied entry asks for them at once; a second click at the same place takes the part behind, a box takes several, and one click on a body can take all its outside faces that no other condition has. The field shows the names, each with a cross, and offers "All", the rest, or the same as another entry. Works with touch.
+- New: the picture shows the geometry as soon as a shape has its dimensions, without a mesh size, materials or physics. Shapes that are not finished are left out and named; no message covers the picture any more.
+- New: a number beside Compute says how much the chosen study still needs. It opens one list, and each line leads to its field in one click. The list also finds a body without a material, a material the library does not have or only has for a given temperature, a selection that names nothing in the picture, and a solid that nothing holds.
+- New model: a superconducting thermometer on a silicon chip at 20 mK (Carlson et al. 2026), compared with the simulation in the paper. Neither the printed joint nor a perfect one matches both heat and temperatures; both cases are shown with their misses.
+- The library material of an entry is found by typing its name, formula or usual name instead of from a long list.
+- Fields that are not filled in yet are amber instead of red. Red is for what is wrong.
+- Choices that cannot work are grey with the reason: options such as plane stress in a 3D model, and shapes that cannot be combined.
+- The form of a material shows the values that the physics of the model will need, also before any body is chosen. A new deformation starts with the displacement of the solid.
+- The agent can fill a selection with one operation.
 - Heat: the heat capacity may depend on the temperature, from the materials library or as a formula, as the conductivity already could. The stored heat is counted exactly also when the heat capacity changes a hundredfold within one time step, as it does close to absolute zero.
 - A time study of heat can start from the solution of a steady study of the same model ("startFrom" in its settings) instead of a stated temperature. The steady study is solved first by itself.
-- Fixed: rubber without friction could take minutes, because a round ring turns freely and its contact did not settle. The ring in the groove at 0.05 mm of travel needs about a third of the iterations; forces are the same within 0.1 %.
-- Rubber now stops with a reason instead of a wrong or misleading result: a study that steps the friction (it was kept constant without a word), a wall that is itself a rubber body, two rubber bodies in one physics, a wall that starts inside the rubber, a bulk modulus below the shear modulus, a cell folded at its corner.
-- Rubber ring in a groove: the comparison is finished without levels, because in the other calculation the lid passes through the ring without touching it.
-- Folding table: the braces start at the axis of the top bar, 8.65 mm lower than before, as in the original table; the middle sags 16.5 instead of 16.1 mm. The cause of the remaining difference from the other calculation is found: the thin wall of a leg gives way where a low bar meets it, which solid bars with firm joints leave out.
+- "Save in plot" no longer leaves a false name: in a name with a frequency, time or parameter value the new value takes the place of the old one; a name that tells another mode is replaced. The button then says "Save and rename". One Undo takes back both.
+- The horn with curled ridges has thinner cells right above and below its board, 1 mm instead of 3 mm, because its slot is only 0.5 mm wide: the reflection at 4 GHz is -14.2 dB instead of -17.5 dB. A separate, finer run is the measure of its error. The sweep takes up to 1.95 GB of a page, before 1.7 GB. Compared again, the gain agrees within 10 % at all nine frequencies; the reflection does at two, and the cause is stated.
+- Where the limit of a temperature difference is absolute, such as 0.5 mK, the table and the accuracy tag show how far off it is in that unit ("off 15.8 mK") instead of a percentage. This is so for the superconducting thermometer; levels, limits and results are unchanged.
+- Fixed: a selection with several names of a wrong kind can be repaired one name at a time, and a physics or another entry may have the same name as the model.
+- Fixed: "Save in plot" wrote one mode into all curves of a plot that draws several modes, frequencies or times, and kept their old names. Such a plot now keeps its curves, and the button leads to the setting of each curve.
+
+## 0.3.1 - 2026-12-30
+
+Silicon in six lithium niobate models lies as in a usual SOI wafer, which moves most of their frequencies by 1 to 9 %. Rubber with contact solves faster and says why when a setup cannot be solved. Clicks in 3D pictures read the value that is seen.
+
+- New: in a piezoelectric model the solid can list the orientation of a crystal by itself (`crystals`), apart from the orientation that the coupling gives to the others. Before, such a model stopped with a message.
 - Silicon in the six models of lithium niobate with silicon lies as in the film of a usual chip, with <110> along the device. Before, its cube axes lay along the edges of the model. The frequencies move by 1 to 9 %, except for the films at 100 GHz, whose peak stays:
   - Bender: bending tones 4 to 5 % higher (4.87 instead of 4.65 MHz), swinging sideways 9 % lower, the free end moves 2.4 % further at 1 V.
   - Transducer on a silicon plate: conductance peak at 1.62 instead of 1.77 GHz; the frequencies of the model and its plots follow.
   - Transducer cell: the wave of the fingers at 5.66 instead of 5.59 GHz, its largest conductance 0.38 instead of 0.51 mS.
   - Silicon strip on fingers: waves 1 to 3 % away; the second wave of the strip now lies above the first of the ridge.
   - Sound into a silicon strip: the share that goes on stays within 0.3 points.
-- New: in a piezoelectric model the solid can list the orientation of a crystal by itself (`crystals`), apart from the orientation that the coupling gives to the others. Before, such a model stopped with a message.
+- Rubber now stops with a reason instead of a wrong or misleading result: a study that steps the friction (it was kept constant without a word), a wall that is itself a rubber body, two rubber bodies in one physics, a wall that starts inside the rubber, a bulk modulus below the shear modulus, a cell folded at its corner.
+- Rubber ring in a groove: the comparison is finished without levels, because in the other calculation the lid passes through the ring without touching it.
+- Folding table: the braces start at the axis of the top bar, 8.65 mm lower than before, as in the original table; the middle sags 16.5 instead of 16.1 mm. The cause of the remaining difference from the other calculation is found: the thin wall of a leg gives way where a low bar meets it, which solid bars with firm joints leave out.
+- The file name of a saved animation over a sweep holds the mode, frequency or time that was chosen.
+- Fixed: rubber without friction could take minutes, because a round ring turns freely and its contact did not settle. The ring in the groove at 0.05 mm of travel needs about a third of the iterations; forces are the same within 0.1 %.
 - Fixed: a click on a 3D picture of a formula, such as the length of a vector, now gives its value at that place. Before, nothing was read.
 - Fixed: where a 3D picture shows only slices or surfaces of equal value, a click reads the slice that is seen, not the hidden outside of the body.
 - Fixed: small dark dots in slices through bodies with round walls. They were narrow gaps between cells with curved and with straight sides.
 - Fixed: on a phone, a line plot or far field with a list of modes or frequencies was wider than the screen.
 - Fixed: curves of one quantity at several modes became one curve drawn several times, with the names of the old modes, when another mode was chosen. It is now drawn once.
-- The file name of a saved animation over a sweep holds the mode, frequency or time that was chosen.
 
 ## 0.3.0 - 2026-12-29
 

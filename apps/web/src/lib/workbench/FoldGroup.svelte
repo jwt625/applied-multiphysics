@@ -4,8 +4,8 @@
 	// Click, Enter or Space toggle; Right opens, Left closes or goes to the group around it; Up and Down go through the
 	// rows; with Alt the groups inside follow.
 	import { untrack, type Snippet } from 'svelte';
-	let { title, open, sum = '', tip = '', issues = 0, ontoggle, ondraw, children }: {
-		title: string; open: boolean; /** at the right while closed */ sum?: string; tip?: string; issues?: number; ontoggle: (open: boolean, deep: boolean) => void; /** its state while it is on the screen, null when it leaves */ ondraw: (open: boolean | null) => void; children: Snippet;
+	let { title, open, sum = '', tip = '', issues = 0, soft = false, ontoggle, ondraw, children }: {
+		title: string; open: boolean; /** at the right while closed */ sum?: string; tip?: string; issues?: number; /** they only say what is not filled in yet */ soft?: boolean; ontoggle: (open: boolean, deep: boolean) => void; /** its state while it is on the screen, null when it leaves */ ondraw: (open: boolean | null) => void; children: Snippet;
 	} = $props();
 	$effect(() => { const o = open; untrack(() => ondraw(o)); });
 	$effect(() => { const gone = untrack(() => ondraw); return () => gone(null); });
@@ -25,7 +25,7 @@
 		<svg class:open viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 7 5 3 8.5" /></svg>
 		<span class="gt">{title}</span>
 		{#if !open && sum}<span class="gs dim">{sum}</span>{/if}
-		{#if issues}<span class="gi crit">{issues}</span>{/if}
+		{#if issues}<span class="gi" class:crit={!soft} class:soft>{issues}</span>{/if}
 	</button>
 	{#if open}<div class="gb">{@render children()}</div>{/if}
 </div>
@@ -39,6 +39,7 @@
 	.gt { flex: none; }
 	.gs { margin-left: auto; padding-left: 12px; min-width: 0; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
 	.gi { flex: none; margin-left: 6px; font-size: 10px; border: 1px solid var(--crit); padding: 0 3px; }
+	.gi.soft { color: var(--warn); border-color: var(--warn); }
 	.gt + .gi { margin-left: auto; }
 	.gb { display: flex; flex-direction: column; gap: 2px; margin-left: 5px; border-left: 1px solid var(--line); padding: 1px 0 3px 9px; }
 </style>

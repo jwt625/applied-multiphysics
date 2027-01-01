@@ -8,11 +8,15 @@
 	import { fmtMs } from './ticks';
 	import SolveStudy from './SolveStudy.svelte';
 
-	let { s, mode, hasSol, field, drawable, invalid, stale, coarse, running, longRun, now, meshChanged, grp, showGroupBadges, top = 36, needs = null }: {
+	let { s, mode, hasSol, field, drawable, invalid, stale, coarse, running, longRun, now, meshChanged, grp, showGroupBadges, top = 36, needs = null, onmissing, blank = false, onshape }: {
 		s: Session; mode: 'geometry' | 'mesh' | 'results'; hasSol: boolean; field: FieldData | null; drawable: boolean; invalid: string[]; stale: boolean; coarse: boolean;
 		running: boolean; longRun: boolean; now: number; meshChanged: boolean; grp: { id: string; type: string; enabled?: boolean } | null; showGroupBadges: boolean;
 		/** study the shown plot group reads when it is not the solved one */
 		needs?: string | null;
+		/** opens the list of what the study still needs */
+		onmissing?: () => void;
+		/** the model has no shape */
+		blank?: boolean; onshape?: () => void;
 		/** px from the top (below the wrapping toolbar) */
 		top?: number;
 	} = $props();
@@ -25,13 +29,13 @@
 	{:else if coarse}<div class="badge"><span class="tag" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</span></div>{/if}
 </div>
 
-{#if invalid.length}
-	<div class="unav err">
-		<div class="crit">{mode === 'results' ? 'Not finished' : 'The geometry cannot be built yet'}</div>
-		{#each invalid.slice(0, 4) as r}<div>{r}</div>{/each}
-		{#if invalid.length > 4}<div class="dim">{invalid.length - 4} more</div>{/if}
-		
+{#if mode === 'results' && invalid.length}
+	<div class="unav">
+		<div>Not finished</div>
+		{#if onmissing}<button onclick={onmissing}>What is missing</button>{:else}{#each invalid.slice(0, 4) as r}<div class="dim">{r}</div>{/each}{/if}
 	</div>
+{:else if mode !== 'results' && blank}
+	<div class="unav bare"><div class="dim">No shape yet</div>{#if onshape}<button onclick={onshape}>Add a shape</button>{/if}</div>
 {:else if mode === 'results' && !hasSol}
 	<div class="unav">
 		{#if running}
@@ -40,7 +44,7 @@
 			<div data-tip="Sweep points beyond the displayed one and the most recently used are not held in memory (mesh and solution); their scalars are kept and the field is re-solved on selection">re-solving {s.activeLabel}...</div>
 		{:else if s.status === 'unavailable'}
 			<div class="na">Results unavailable</div>
-			{#each s.reasons as r}<div class="dim">{r}</div>{/each}
+			{#if onmissing}<button onclick={onmissing}>What is missing</button>{:else}{#each s.reasons as r}<div class="dim">{r}</div>{/each}{/if}
 			{#if s.caseInfo && !s.useCase && s.reasons.some((r) => /N\/A|no value/.test(r))}
 				<button onclick={() => { s.useCase = true; s.requestCompute(); }} data-tip={`Fill missing values from the reference case, with their sources:\n${s.caseInfo.materials}`}>Fill missing values</button>
 			{/if}
@@ -66,7 +70,7 @@
 	.badge { display: flex; background: var(--bg); pointer-events: auto; }
 	.unav { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--border); padding: 8px 12px; max-width: 70%; font-size: 11px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
 	.unav .na { font-size: 12px; }
-	.unav.err { border-color: var(--crit); }
+	.unav.bare { border: 0; align-items: center; }
 	.unav .crit { font-size: 12px; }
 	@media (max-width: 760px) { .badges { right: 6px; } }
 </style>

@@ -4,6 +4,7 @@
 // Results (DevLog-027): fixed folders with "+" menus (plot-ops.ts) and nodes flagged for the context actions.
 import { chainText } from '../results/chains.ts';
 import type { SpecIssue } from '@amp/spec';
+import { isUnfinished } from './open-items.ts';
 import type { SolveStep } from '../engine/physics.ts';
 import { COUPLINGS, physicsInfo } from '../icons/map.ts';
 
@@ -28,6 +29,8 @@ export interface TreeNode {
 	/** a solver step: its study, and the places of its settings in the model (nothing is copied) */
 	study?: string;
 	forms?: Array<{ title: string; pointer: string; keys?: readonly string[] }>;
+	/** everything that counts here is only not filled in yet; nothing is wrong */
+	unfinished?: boolean;
 	/** a block the model does not have yet */
 	empty?: boolean;
 }
@@ -43,9 +46,9 @@ const s = (x: unknown) => (typeof x === 'string' ? x : '');
 /** `steps`: solver steps of a study from the engine, once it is loaded */
 export function buildTree(data: unknown, issues: readonly SpecIssue[], steps?: (study: string) => readonly SolveStep[]): TreeNode[] {
 	if (!isObj(data)) return [];
-	const count = (p: string) => issues.filter((i) => i.severity !== 'notice' && (i.pointer === p || i.pointer.startsWith(p + '/'))).length;
+	const here = (p: string) => issues.filter((i) => i.severity !== 'notice' && (i.pointer === p || i.pointer.startsWith(p + '/'))), count = (p: string) => here(p).length;
 	const node = (kind: TreeNode['kind'], pointer: string, label: string, sub = '', children: TreeNode[] = [], childKeys?: string[]): TreeNode => ({
-		key: pointer || '/', kind, pointer, label, ...(sub ? { sub } : {}), children, issues: count(pointer), ...(childKeys ? { childKeys } : {})
+		key: pointer || '/', kind, pointer, label, ...(sub ? { sub } : {}), children, issues: count(pointer), ...(count(pointer) && here(pointer).every((i) => isUnfinished(i, data)) ? { unfinished: true } : {}), ...(childKeys ? { childKeys } : {})
 	});
 	const list = (kind: TreeNode['kind'], ptr: string, items: O[], child: (o: O, i: number) => TreeNode[] = () => [], childKeys?: string[]) =>
 		items.map((o, i) => node(kind, `${ptr}/${i}`, s(o.id) || `#${i}`, s(o.type), child(o, i), childKeys));
