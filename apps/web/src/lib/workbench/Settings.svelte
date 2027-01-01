@@ -8,6 +8,7 @@
 	// their id field is a rename (references updated, state/edit-ops.ts); Geometry, Materials, Physics and physics
 	// nodes list their add entries; study nodes and the Studies folder show the parametric sweep editor.
 	import { isUnfinished, onlyOpen } from '../state/open-items';
+	import { placesAxes, withAxes } from '../state/material-ops';
 	import { stepLength } from '@amp/geom/spec';
 	import { classifyString, resolveQuantity, units } from '@amp/spec';
 	import type { Snippet } from 'svelte';
@@ -168,7 +169,7 @@
 	async function set(pointer: string, v: unknown) {
 		// the id of a model node: a rename (references updated in the same op, or refused with the reason)
 		if (node && modelNode && onrename && pointer === `${node.pointer}/id` && typeof v === 'string') { if (v !== node.label) onrename(node, v.trim()); return; }
-		await m.edit((d) => [...setOp(d, v === undefined ? emptied(d, pointer) : pointer, v), ...followDataset(d, pointer, v)], `set ${pointer}`);
+		await m.edit((d) => { const p = [...setOp(d, v === undefined ? emptied(d, pointer) : pointer, v), ...followDataset(d, pointer, v)]; return placesAxes(pointer) ? withAxes(d, p) : p; }, `set ${pointer}`);
 	}
 
 	const fields = $derived.by((): Field[] => {

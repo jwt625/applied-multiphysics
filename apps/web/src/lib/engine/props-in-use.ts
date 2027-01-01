@@ -170,7 +170,7 @@ export async function libraryGaps(engine: Pick<PhysicsExports, 'prepareRun'> | n
 			if (p.type === 'heat' && single('k') && !p.settings?.conductivity) gap('k', one);
 			if (p.type === 'currents' && single('sigma')) gap('sigma', one);
 			if (['semiconductor', 'emw-axisym'].includes(p.type) || (p.type === 'electrostatics' && axisym) || (p.type === 'emw' && inner.type === 'frequency')) { if (single('eps_r')) gap('eps_r', one); }
-			else if ((p.type === 'electrostatics' || (p.type === 'emw' && dim === 3)) && (single('eps_r') || (p.type === 'emw' && single('n'))) && !listed(p, mat.id) && !list(data.couplings).some((c) => (c.from === p.id || c.to === p.id) && (c.type === 'piezoelectric' || listed(c, mat.id))))
+			else if ((p.type === 'electrostatics' || (p.type === 'emw' && dim === 3)) && (single('eps_r') || (p.type === 'emw' && single('n'))) && !listed(p, mat.id) && !list(data.couplings).some((c) => (c.from === p.id || c.to === p.id) && ((c.type === 'piezoelectric' && coupled.includes(c)) || listed(c, mat.id))))
 				gap('orientation', '', { setting: { physics: p.id, key: 'crystals' } });
 		}
 		for (const p of here) if (p.type === 'em-modes' && single('n') && !listed(p, mat.id) && !list(data.couplings).some((c) => (c.from === p.id || c.to === p.id) && listed(c, mat.id))) gap('orientation', '', { setting: { physics: p.id, key: 'crystals' } });

@@ -93,7 +93,7 @@
 {#snippet names(w: string, n: readonly string[], one: (x: string) => void, every: () => void)}
 	{@const of = offer(n)}{@const open = whole.includes(w)}
 	<span class="dim">is one of</span><span class="of" class:open>{#each open ? of : of.slice(0, FEW) as x (x)}<button type="button" data-tip={x} onclick={() => one(x)}>{picking.name(x)}{#if kindOf(x)}{` (${kindOf(x)})`}{/if}</button>{/each}</span>
-	{#if !open && of.length > FEW}<button type="button" onclick={() => (whole = [...whole, w])}>show all {of.length}</button>{:else if oneKind(n)}<button type="button" onclick={every}>take all {n.length}</button>{/if}
+	{#if !open && of.length > FEW}<button type="button" onclick={() => (whole = [...whole, w])}>show all {of.length}</button>{:else if oneKind(n)}<button type="button" data-tip={n.length > of.length ? `${n.length} parts with ${of.length} names` : undefined} onclick={every}>take all {of.length}</button>{/if}
 {/snippet}
 {#each lost as w (w)}{@const n = near.get(w)!}
 	{#if drawn}<span class="near"><span class="crit">{w}</span>

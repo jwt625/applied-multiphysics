@@ -7,7 +7,7 @@ import { physicsRegistry } from '@amp/physics';
 import { defaultLibrary } from '@amp/materials/node';
 import { applyPatch, parseYaml, validateSpec } from '@amp/spec';
 import { AVERAGE, axesOf, DIRECTIONAL } from '../src/lib/state/crystal-axes.ts';
-import { setAxes, setLibrary, setOwnValue } from '../src/lib/state/material-ops.ts';
+import { placesAxes, setAxes, setLibrary, setOwnValue, withAxes } from '../src/lib/state/material-ops.ts';
 import { axesIn, defaultModel, FIRST_PICKS, type Picks } from '../src/lib/state/setup.ts';
 
 const reg = physicsRegistry(), lib = defaultLibrary();
@@ -51,17 +51,23 @@ test('crystals start with their axis through the plate in every physics that rea
 
 test('a material chosen later brings its usual direction, an entry that is there stays, and one Undo step writes both', () => {
 	const d = model({ main: 'elastic', couplings: ['piezoelectric'], study: 'eigen', material: 'aluminum', space: '2d' });
-	// the body of a new piezoelectric model is poled, also before it has the values
-	assert.equal(say(d), 'Polarisation along y');
+	// the body of a new piezoelectric model is poled before it has any values, a metal is not: the solver takes no direction of it
+	assert.equal(say(d), undefined); assert.ok(!/"crystals"/.test(JSON.stringify(d)));
+	assert.equal(say(model({ ...piezo, material: 'own-values', space: '2d' })), 'Polarisation along y');
 	const on = (x: M, id: string): M => applyPatch(x, setLibrary(x, '/materials/0', id)).doc;
 	const p = on(d, 'pzt-4'); assert.equal(say(p), 'Polarisation along y');
 	const side: M = applyPatch(p, setAxes(p, '/materials/0', 'along-x')).doc;
 	assert.equal(say(side), 'Polarisation along x'); valid(side);
-	assert.equal(say(on(side, 'aluminum')), 'Polarisation along x');
+	assert.ok(!/"crystals"/.test(JSON.stringify(on(side, 'aluminum'))));
 	assert.ok(!/"crystals"/.test(JSON.stringify(on(model({ main: 'elastic', material: 'sapphire' }), 'aluminum'))), 'an entry of a material without a direction goes');
 	assert.equal(say(on(on(side, 'aluminum'), 'silicon')), '(100) wafer, <110> along x');
-	const mean: M = applyPatch(on(d, 'silicon'), setAxes(on(d, 'silicon'), '/materials/0', AVERAGE)).doc;
-	assert.ok(!/"crystals"/.test(JSON.stringify(mean)));
+	// a piezoelectric solid is solved with the crystal: the average is offered for a solid alone, without a stiffness of its own
+	const offered = (x: M) => axesOf(x, x.materials[0])!.choices.some((c) => c.id === AVERAGE), alone = model({ main: 'elastic', material: 'silicon' });
+	assert.ok(!offered(on(d, 'silicon'))); assert.ok(offered(alone));
+	const mean: M = applyPatch(alone, setAxes(alone, '/materials/0', AVERAGE)).doc;
+	assert.ok(!/"crystals"/.test(JSON.stringify(mean))); assert.equal(say(mean), 'average over all directions');
+	const own: M = structuredClone(mean); own.materials[0].override = { C: { symmetry: 'cubic', unit: 'GPa', components: { c11: 165.7, c12: 63.9, c44: 79.6 } } };
+	assert.equal(say(own), '(100) wafer, <100> along x'); assert.ok(!offered(own));
 });
 
 test('an index for each direction is no permittivity yet: nothing is set, and one typed number takes the entry away', () => {
@@ -94,4 +100,16 @@ test('every direction that a model of the library has is read, and choosing it a
 		});
 	}
 	assert.ok(n > 30, String(n));
+});
+
+test('a body that is given to a physics or a material later brings the direction along', () => {
+	const model = (second: string[], of: string[]) => ({ geometry: { dim: 3, features: ['a', 'b'].map((id, i) => ({ id, type: 'box', settings: { size: ['1 mm', '1 mm', '1 mm'], center: [`${2 * i} mm`, '0 mm', '0 mm'] } })) },
+		materials: [{ id: 'm', ref: 'materials/silicon', T: '300 K', select: of }, { id: 'n', ref: 'materials/copper', T: '300 K', select: ['dom:b'] }],
+		physics: [{ id: 'one', type: 'elastic', select: ['dom:a'], settings: { model: '3d', crystals: [{ material: 'm', x: [1, 1, 0], z: [0, 0, 1] }] } }, { id: 'two', type: 'elastic', select: second, settings: { model: '3d' } }],
+		studies: [{ id: 's', type: 'stationary', physics: ['one', 'two'] }] });
+	const held = (d: unknown, path: string, value: string[]) => { assert.ok(placesAxes(path)); const x = applyPatch(d, withAxes(d, [{ op: 'replace', path, value }])).doc as any; return [x.physics[1].settings.crystals?.length ?? 0, axesOf(x, x.materials[0])?.words]; };
+	const same = axesOf(model(['dom:b'], ['dom:a']), model(['dom:b'], ['dom:a']).materials[0])!.words;
+	assert.deepEqual(held(model(['dom:b'], ['dom:a']), '/physics/1/select', ['dom:b', 'dom:a']), [1, same]);
+	assert.deepEqual(held(model(['dom:b'], ['dom:a']), '/materials/0/select', ['dom:a', 'dom:b']), [1, same]);
+	assert.equal(placesAxes('/physics/1/bcs/0/select'), false);
 });

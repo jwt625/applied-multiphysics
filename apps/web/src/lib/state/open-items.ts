@@ -6,6 +6,7 @@
 import { activeData, couplingHints, resolveDotted, runnable, type Registry, type Spec, type SpecIssue } from '@amp/spec';
 import type { Mesh } from '@amp/spec/types';
 import type { LibraryGap } from '../engine/props-in-use.ts';
+import { axesOf } from './crystal-axes.ts';
 import { PLAIN } from './setup-recipes.ts';
 import { arr, getKeys, isObj, keysAt, ptrOf, str, type O, type TreeOp } from './edit-base.ts';
 import { isSketch, solidType } from '@amp/geom/spec';
@@ -158,6 +159,8 @@ export function openItems(o: OpenInput): OpenItem[] {
 	}
 	for (const n of needs) if (!covered.has(entryPtr(n.pointer)) && !lost.has(unknown(n.why))) { covered.add(entryPtr(n.pointer)); put({ pointer: n.pointer, text: `${entryName(data, n.pointer)}: ${plainWhy(n.why)}`, kind: 'stop' }); }
 	for (const l of o.left ?? []) { const p = placeOf(data, l.id); if (p && !covered.has(p)) put({ pointer: p, text: `${l.id}: ${l.why}`, kind: 'stop' }); }
+
+	for (const [i, m] of arr(data.materials).entries()) if (isObj(m) && axesOf(data, m)?.twice) put({ pointer: `/materials/${i}`, key: 'prop:axes', text: `${str(m.id)}: its direction is set in two places, choose one`, kind: 'stop' });
 
 	// ---- the mesh: the picture is drawn with another one, Compute would stop
 	if (o.meshFault) {

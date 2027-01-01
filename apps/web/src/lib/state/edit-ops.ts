@@ -28,6 +28,7 @@ import { selectPatch, type SelectCheck } from './select-ops.ts';
 import { repeatPatch } from './array-ops.ts';
 import { rowsPatch } from './rows-ops.ts';
 import { describeNote, noteMenu, noteOpPatch } from './note-ops.ts';
+import { withAxes } from './material-ops.ts';
 import { copyWithout, placesSaid, usesOf } from './delete-uses.ts';
 import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
 export { ADD_PARENTS, allIds, editTarget, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
@@ -322,6 +323,10 @@ function shapesPatch(data: unknown, reg: Registry | null, shapes: Extract<TreeOp
 export interface KeepResults { results?: (data: unknown) => EditResult }
 
 export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck & KeepResults = {}): EditResult {
+	const r = opPatch(data, op, o);
+	return r.ok ? { ...r, patch: withAxes(data, r.patch) } : r;
+}
+function opPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck & KeepResults): EditResult {
 	const note = noteOpPatch(data, op);
 	if (note) return note;
 	switch (op.op) {
