@@ -106,7 +106,7 @@ export function follow(data: unknown, t: Track): string | null {
 
 /** entries beside the one at `pointer` that hold parts in the same way: conditions of its physics that are switched on, or other materials */
 export function siblings(data: unknown, pointer: string): O[] {
-	const m = /^(\/physics\/\d+\/bcs|\/materials|\/mesh\/refine)\/(\d+)\/select$/.exec(pointer);
+	const m = /^(\/physics\/\d+\/bcs|\/physics\/\d+\/settings\/\w+|\/materials|\/mesh\/refine)\/(\d+)\/select$/.exec(pointer);
 	if (!m) return [];
 	const k = keysAt(data, m[1]!);
 	return k ? arr(getKeys(data, k)).filter((x, i): x is O => i !== Number(m[2]) && isObj(x) && x.enabled !== false) : [];

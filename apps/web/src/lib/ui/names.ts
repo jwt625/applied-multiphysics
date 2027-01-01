@@ -19,9 +19,38 @@ export function nameChoices(data: unknown, reg: Registry, pointer: string): Name
 		const fits = all[i]?.type === 'array' ? all.slice(0, i).filter((f) => stepLength(all as never, { type: 'array', settings: { input: f.id } }) !== null) : all.slice(0, i);
 		return fits.map((f) => ({ id: String(f.id), label: `${String(f.id)}, ${String(f.type)}` }));
 	}
+	// of an extrusion: the part whose walls lean, one of the sketches of its layer; and the level that is moved
+	const lean = /^\/geometry\/features\/(\d+)\/settings\/(?:layers\/(\d+)\/slopes\/\d+\/of|map\/\d+\/at)$/.exec(pointer);
+	if (lean) {
+		const set = (isObj(data.geometry) ? (data.geometry.features as O[] | undefined)?.[Number(lean[1])]?.settings : null) as O | null | undefined, layers = (Array.isArray(set?.layers) ? set.layers : []) as unknown[];
+		if (lean[2]) { const L = layers[Number(lean[2])]; return (isObj(L) && Array.isArray(L.sketch) ? L.sketch : []).map((x) => ({ id: String(x), label: String(x) })); }
+		// a level between two layers has two names; the one of the layer above it is offered only where the model says it
+		const said = (set?.map as Array<{ at?: unknown }> | undefined)?.map((x) => x?.at), id = (k: number) => String((isObj(layers[k]) && (layers[k] as O).id) || `L${k}`);
+		return layers.length ? [{ id: `${id(0)}.bottom`, label: `below ${id(0)}` }, ...layers.map((_, k) => ({ id: `${id(k)}.top`, label: k < layers.length - 1 ? `between ${id(k)} and ${id(k + 1)}` : `above ${id(k)}` })), ...layers.slice(1).map((_, k) => ({ id: `${id(k + 1)}.bottom`, label: `between ${id(k)} and ${id(k + 1)}` })).filter((x) => said?.includes(x.id))] : [];
+	}
 	if (/^\/(physics|couplings)\/\d+\/settings\/\w+\/\d+\/material$/.test(pointer)) return list(data.materials).map((m) => ({ id: String(m.id), label: String(m.id) }));
 	if (/^\/studies\/\d+\/physics$|^\/couplings\/\d+\/(from|to)$/.test(pointer)) return list(data.physics).map((p) => ({ id: String(p.id), label: `${String(p.id)}, ${String(p.type)}` }));
 	return null;
+}
+
+/** what the names of a map stand for, at this place of the model; null = free names */
+export interface LibraryFile { properties?: Record<string, { alternatives?: ReadonlyArray<{ id: string; use?: string }> }> }
+const filesOf = (data: O, id: string | undefined, file: (ref: string) => LibraryFile | undefined) => { const m = list(data.materials).find((x) => x.id === id); return typeof m?.ref === 'string' ? file(m.ref)?.properties : undefined; };
+/** Names that a map at `pointer` can hold: physics and their fields, materials, or the properties of a library material with several published sets. */
+export function keyChoices(data: unknown, pointer: string, fields: (type: string) => readonly string[], file: (ref: string) => LibraryFile | undefined): NameChoice[] | null {
+	if (!isObj(data)) return null;
+	if (/^\/results\/datasets\/\d+\/parity$/.test(pointer)) return list(data.physics).flatMap((p) => [{ id: String(p.id), label: `${String(p.id)}, all fields` }, ...fields(String(p.type)).filter((n) => /^[A-Za-z_]\w*$/.test(n)).map((n) => ({ id: `${String(p.id)}.${n}`, label: `${String(p.id)}.${n}` }))]);
+	if (/^\/physics\/\d+\/settings\/\w+\/\w+$/.test(pointer)) return list(data.materials).map((m) => ({ id: String(m.id), label: String(m.id) }));
+	const m = /^\/materials\/(\d+)\/alternative$/.exec(pointer);
+	return m ? Object.entries(filesOf(data, String(list(data.materials)[Number(m[1])]?.id), file) ?? {}).filter(([, v]) => v.alternatives?.length).map(([k]) => ({ id: k, label: k })) : null;
+}
+/** Published sets of a library material beside its first one, for a field that names one; null = another field. */
+export function setChoices(data: unknown, pointer: string, file: (ref: string) => LibraryFile | undefined): NameChoice[] | null {
+	if (!isObj(data)) return null;
+	const own = /^\/materials\/(\d+)\/alternative(?:\/([^/]+))?$/.exec(pointer), light = /^\/physics\/\d+\/settings\/dispersion\/library\/([^/]+)\/alternative$/.exec(pointer);
+	if (!own && !light) return null;
+	const P = filesOf(data, own ? String(list(data.materials)[Number(own[1])]?.id) : light![1], file) ?? {}, of = own ? (own[2] ? [own[2]] : Object.keys(P)) : ['n'];
+	return [...new Map(of.flatMap((p) => (P[p]?.alternatives ?? []).map((a) => [a.id, { id: a.id, label: a.use ? `${a.id}: ${a.use}` : a.id }] as const))).values()];
 }
 
 const body = (s: string) => s.replace(/^\w+:/, '');

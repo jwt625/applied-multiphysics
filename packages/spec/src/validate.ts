@@ -191,7 +191,7 @@ const errorMap = (iss: { code?: string; input?: unknown; path?: PropertyKey[]; k
   if ((iss.code === 'invalid_type' || iss.code === 'invalid_value' || iss.code === 'invalid_union') && iss.input === undefined && iss.path?.length) return `missing required key '${String(iss.path.at(-1))}'`;
   // an entry just added, or a value cleared in a form
   if (iss.code === 'too_small' && Array.isArray(iss.input) && !iss.input.length) return (iss.inst as { _zod?: { def?: { element?: unknown } } } | undefined)?._zod?.def ? (iss.path?.at(-1) === 'select' ? 'nothing selected yet' : 'the list is empty') : undefined;
-  if (iss.code === 'too_small' && iss.input === '') return 'no value yet';
+  if ((iss.code === 'too_small' || iss.code === 'invalid_type' || iss.code === 'invalid_value') && iss.input === '') return 'no value yet';
   if (iss.code === 'unrecognized_keys') {
     const shape = (iss.inst as { _zod?: { def?: { shape?: Record<string, unknown> } } } | undefined)?._zod?.def?.shape;
     const allowed = shape ? Object.keys(shape) : null;
@@ -208,11 +208,13 @@ function flattenIssues(raw: RawIssue[], prefix: PathKey[], out: SpecIssue[]): vo
       continue;
     }
     if (r.code === 'invalid_union' && r.errors?.length && !(r as { note?: string }).note) {
-      // Report the branch that got furthest: fewest issues, ignoring branches that failed on the root type.
-      const branches = r.errors.filter((b) => !b.some((x) => x.code === 'invalid_type' && x.path.length === 0));
-      const best = branches.sort((a, b) => a.length - b.length)[0];
-      if (best) { flattenIssues(best, path, out); continue; }
       if (r.message.startsWith('missing required key')) { out.push(issue(path, 'missing_key', r.message)); continue; }
+      // Report the branch that got furthest: fewest issues, ignoring branches that failed on the root type; one whose
+      // fixed word is another (symmetry: cubic) is another form and comes last.
+      const other = (b: RawIssue[]) => b.filter((x) => x.code === 'invalid_value' && (x as { values?: unknown[] }).values?.length === 1 && !/^(missing|no value)/.test(x.message)).length;
+      const branches = r.errors.filter((b) => !b.some((x) => x.code === 'invalid_type' && x.path.length === 0));
+      const best = branches.sort((a, b) => other(a) - other(b) || a.length - b.length)[0];
+      if (best) { flattenIssues(best, path, out); continue; }
       out.push(issue(path, 'invalid_value', `this form is not accepted here: ${expectedForms(r)}`));
       continue;
     }

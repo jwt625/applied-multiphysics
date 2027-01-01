@@ -304,7 +304,7 @@
 	/** what the chosen study still needs: the number beside Compute, Messages and the tree */
 	const missing = new OpenList();
 	missing.follow(() => s);
-	const tryOptions = (f: Field, options: readonly string[]) => (s ? optionProblems(s.model.data, s.model.reg, f.pointer, f.value, options, s.runStudy, missing.ready) : new Map<string, string>());
+	const tryOptions = (f: Field, options: readonly string[]) => (s ? optionProblems(s.model.data, s.model.reg, f.pointer, f.value, options, s.runStudy, missing.ready, f.widget.kind === 'enum' && f.widget.numbers) : new Map<string, string>());
 	const treeIssues = $derived(s ? [...s.issues, ...missing.forTree.filter((i) => !s!.issues.some((x) => x.pointer === i.pointer || x.pointer.startsWith(`${i.pointer}/`)))] : []);
 	const tree = $derived(s ? buildTree(s.model.data, treeIssues, solveSteps && stepsOf) : []);
 	/** studies of the model (study picker, DevLog-040) and the one Compute solves */
@@ -528,16 +528,17 @@
 	// ---- what can be made under a row of the tree (state/tool-entries.ts); the tools run where their buttons are
 	let picture = $state<ReturnType<typeof Graphics>>();
 	let bottom = $state<ReturnType<typeof Bottom>>();
-	function toolNo(t: ToolId): string {
+	function toolNo(t: ToolId, row = ''): string {
 		if (t === 'import-outline' || isNoteTool(t)) return '';
 		if (t === 'pin-probes') return bottom?.pinNo() ?? 'no picture';
 		if (t === 'plot-and-table') return firstKeep.no();
-		if (t !== 'sweep') return picture?.toolNo(t) ?? 'no picture';
+		if (t !== 'sweep') return picture?.toolNo(t, row) ?? 'no picture';
 		const d = s?.model.data as { studies?: Array<{ type?: string }>; params?: object } | null;
 		return !d?.studies?.some((x) => x.type !== 'parametric') ? 'add the study to repeat first' : !Object.keys(d.params ?? {}).length ? 'add a parameter first' : '';
 	}
 	const menuFor = (n: TreeNode): NodeEntry[] => (s ? nodeEntries(n, ctxOf(), s.model.reg, toolNo) : []);
-	async function startTool(t: ToolId) {
+	async function startTool(t: ToolId, row = '') {
+		if (t === 'save-view') { await picture?.startTool(t, row); return; }
 		if (t === 'import-outline') { importing = true; return; }
 		if (t === 'sweep') { toSetting('/studies', 'sweep'); return; }
 		if (isNoteTool(t)) { toSetting(TOOLS[t].at, '+'); return; }
@@ -641,7 +642,7 @@
 	}
 	async function addEntry(e: NodeEntry) {
 		if (!s) return;
-		if ('tool' in e) { await startTool(e.tool); return; }
+		if ('tool' in e) { await startTool(e.tool, e.row); return; }
 		if ('parent' in e) { await modelOp({ op: 'add', parent: e.parent, type: e.type, ...(e.from ? { from: e.from } : {}), ...(e.to ? { to: e.to } : {}) }, `add ${e.label}`); return; }
 		try {
 			// built from the model as the edit before it left it: two quick clicks share one solution dataset
@@ -835,7 +836,7 @@
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}
-							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} onrows={editRows} {light} {picking} {onpick} {tryOptions} onlead={(to) => lead({ ...to, text: '', kind: 'note' })} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
+							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} onrows={editRows} {light} {picking} camera={picture ? { no: picture.viewNo, save: picture.saveView, back: picture.backToView } : null} {onpick} {tryOptions} onlead={(to) => lead({ ...to, text: '', kind: 'note' })} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
 					{/if}
 				</div>
 				{#if treeMsg?.bad}<div class="tmsg crit here" class:alone={shut.tree} role="alert">{treeMsg.text}</div>{/if}

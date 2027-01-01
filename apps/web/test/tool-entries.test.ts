@@ -69,11 +69,11 @@ test('every tool stands in the menu of its row, and all of the results under Res
 test('drawing comes first at Geometry, told apart from the shapes given by numbers', () => {
 	const L = menu(model(2), '/geometry'), heads = (x: NodeEntry[]) => x.flatMap((e) => ('head' in e && e.head ? [e.head] : []));
 	assert.deepEqual(L.slice(0, 3).map((e) => e.label), ['Outline', 'Rectangle', 'Circle']);
-	assert.deepEqual(heads(L), ['Draw in the picture', 'By numbers', 'From elsewhere']);
-	assert.deepEqual(heads(menu(model(3), '/geometry')), ['Draw in the picture', 'Bodies, by numbers', 'Sketches for extrude or revolve, by numbers', 'From elsewhere']);
+	assert.deepEqual(heads(L), ['Draw in the picture', 'By numbers', 'From elsewhere', 'From the picture']);
+	assert.deepEqual(heads(menu(model(3), '/geometry')), ['Draw in the picture', 'Bodies, by numbers', 'Sketches for extrude or revolve, by numbers', 'From elsewhere', 'From the picture']);
 	assert.ok(L.every((e) => !('tool' in e) || !e.disabled));
 	assert.equal(new Set(L.map((e) => e.label)).size, L.length, 'the settings list the entries by name');
-	const boxes = menu(model(3, '[{id: b1, type: box}]'), '/geometry').filter((e) => 'tool' in e);
+	const boxes = menu(model(3, '[{id: b1, type: box}]'), '/geometry').filter((e) => 'tool' in e && e.tool !== 'save-view');
 	assert.ok(boxes.length === 4 && boxes.every((e) => /boxes and cylinders cannot be combined with sketches \(b1\)/.test(e.disabled ?? '')), JSON.stringify(boxes));
 	assert.equal(menu(model(2), '/results/plots', () => 'not computed').find((e) => 'tool' in e)?.disabled, 'not computed');
 });

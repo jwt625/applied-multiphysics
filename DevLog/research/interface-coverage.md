@@ -4,6 +4,13 @@ Job 0A of DevLog-101. Made by `apps/web/scripts/rebuild/coverage.ts`; all parts,
 
 Scope: all 296 files of `sims/` (owner, 2026-12-31). 200 are listed in the library, 96 are not. The unlisted ones are rebuilt too but not published: they are marked (u), and nothing of them goes to the library or the site.
 
+## After the repairs (2026-12-31 23:15 PST)
+- 297 files now (201 listed, 96 unlisted). All 297 have a control for every value; before the repairs, on the same 297 files, 210 had one for the calculation and its results, and 82 had no gap of any kind.
+- Still read from the code: `coverage.ts` was changed together with the forms, so it shows that an editor exists and writes the same value, not that it works on the page. Clicks: `DevLog/lanes/2026-12-31-interface-gaps.md`.
+- 12 kinds of part are still one line with a plain list ("1, 2, 5 GHz"), among them the names of leaning walls.
+- Correction: the camera could be saved before, with Camera, Save in the toolbar of the picture, and hidden parts were saved as they were hidden. Missing were removing the camera, typing values, the menu of the row and the phone.
+- `interface-coverage.json` has the new state. All below is the state before the repairs.
+
 ## Result
 - 210 (137 listed, 73 unlisted) of 296 models have a control for everything that their calculation and results need, saved views, sources and notes aside. 5 (3 listed, 2 unlisted) more need only another name for an entry. 82 (29 listed, 53 unlisted) have no gap of any kind.
 - This is read from the code, not clicked. Whether the controls work on the page is for the builder and the visitors.

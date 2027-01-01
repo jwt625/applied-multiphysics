@@ -94,6 +94,9 @@ export function vectorBoxes(value: unknown, n: number): { parts: unknown[]; unit
 	return { parts, unit: shared ? String(shared.unit ?? '') : null };
 }
 
+/** A vector as the list that the model takes where it allows no common unit. */
+export const asList = (v: unknown): unknown => (isObj(v) && Array.isArray(v.value) ? v.value.map((x) => (v.unit === undefined || v.unit === '1' ? x : `${String(x)} ${String(v.unit)}`)) : v);
+
 /** The vector after component `i` was typed. */
 export function setComponent(value: unknown, i: number, s: string, n: number, dim?: string): unknown {
 	const whole = vectorFromText(s, dim);
