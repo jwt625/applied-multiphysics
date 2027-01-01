@@ -19,9 +19,9 @@ import { cvec, dotT, type CVec, type CellMedia, type DrivenSolver, type Sheet } 
  * S cannot tell: its error is second order in the error e of the field, those of the powers and of the gain are first order.
  * With D = Im(e^H A e) / (2 omega mu0), the power that e alone would take up, a part P of the budget is off by at most
  * 2 sqrt(P D) + D, and e = -A^-1 r goes to zero with the residual r. The factor between the two depends on the model and is
- * measured, not bounded: the largest error over residual in four models with 16 to 41 frequencies was 1.2 for a power
- * (W of 1 W sent in) and 1.6 for the gain (relative), both in a tapered slot antenna (2027-01-01). 1e-5 therefore stands for about 1e-5 in
- * powers and gain; the iteration of a full solution ends at 1e-6. The sum of the budget is no check: errors of its parts can
+ * measured, not bounded: the largest error over residual in four models was 4.1 for a power (W of 1 W sent in)
+ * and 1.9 for the gain (relative), both in a dense sweep of a tapered slot antenna (2027-01-01). 1e-5 therefore stands for a
+ * few 1e-5 in powers and gain; the iteration of a full solution ends at 1e-6. The sum of the budget is no check: errors of its parts can
  * cancel in it.
  */
 export const COMBINED_RESIDUAL = 1e-5;
@@ -106,8 +106,20 @@ export class ReducedSweep {
   sParameters(fr: SweepFrame): Cx[][] { return toS(this.at(fr).p, fr); }
   /** Coordinates that were checked (`hold`), by frequency: a later field in the basis does not change them. */
   private held = new Map<SweepFrame, { y: CMat; p: Cx[][] }>();
-  /** From now on `column` and `sParameters` give this frequency as they do now. */
-  hold(fr: SweepFrame): void { this.held.set(fr, this.small(fr)); }
+  /**
+   * From now on `column` and `sParameters` give this frequency as they do now; with `xs`, the fields solved in full there (one per
+   * source, taken into the basis before), they give these fields, not the combination that the small system makes of the basis:
+   * that one is nowhere checked, and its residual can be many times that of the solved field.
+   */
+  hold(fr: SweepFrame, xs?: readonly CVec[]): void {
+    if (!xs) { this.held.set(fr, this.small(fr)); return; }
+    const n = this.Q.length, m = xs.length, y = new CMat(n, m, new Float64Array(n * m), new Float64Array(n * m));
+    this.Q.forEach((q, i) => xs.forEach((x, j) => {
+      let r = 0, c = 0; for (let k = 0; k < q.re.length; k++) { r += q.re[k]! * x.re[k]! + q.im[k]! * x.im[k]!; c += q.re[k]! * x.im[k]! - q.im[k]! * x.re[k]!; }
+      y.re[m * i + j] = r; y.im[m * i + j] = c;
+    }));
+    this.held.set(fr, { y, p: fr.V.map((v) => xs.map((x) => dotT(v, x))) });
+  }
   private at(fr: SweepFrame): { y: CMat; p: Cx[][] } { return this.held.get(fr) ?? this.small(fr); }
   /** Field of source j from the basis, and V^T of it. */
   column(fr: SweepFrame, j: number): { x: CVec; p: Cx[] } {
@@ -122,7 +134,7 @@ export class ReducedSweep {
     const diff = (a: Cx[][], b: Cx[][]): number => Math.max(...a.flatMap((row, i) => row.map((z, j) => cabs([z[0] - b[i]![j]![0], z[1] - b[i]![j]![1]]))));
     const take = (i: number, check: boolean): number => {
       const c = solve(i), e = check ? diff(toS(c.map((_, a) => c.map((z) => z.p[a]!)), frames[i]!), r.sParameters(frames[i]!)) : NaN;
-      have[i] = 1; r.solved.push(i); r.errors.push(e); r.add(c.map((z) => z.x), frames[i]!.V); r.hold(frames[i]!); return e;
+      have[i] = 1; r.solved.push(i); r.errors.push(e); const xs = c.map((z) => z.x); r.add(xs, frames[i]!.V); r.hold(frames[i]!, xs); return e;
     };
     take(0, false); let S = frames.map((f) => r.sParameters(f)); take(N - 1, true);
     for (let good = 0; good < 2 && r.solved.length < N;) {

@@ -252,7 +252,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       const { fr } = frames[i]!; matrix(fr);
       const rest = timer.time('solve', () => Math.max(...fr.chans.map((c, j) => s.residualOf(r.column(frames[i]!, j).x, fr.V[c.at]!, fr.V, fr.K))));
       if (rest <= COMBINED_RESIDUAL) { rough = Math.max(rough, rest); r.hold(frames[i]!); continue; }
-      r.add(inFull(i, () => solverOf(fr)).map((z) => z.x), fr.V); r.hold(frames[i]!); r.solved.push(i);
+      const xs = inFull(i, () => solverOf(fr)).map((z) => z.x); r.add(xs, fr.V); r.hold(frames[i]!, xs); r.solved.push(i);
     }
     const all = sweep.solved.length === freqs.length;
     note(`sweep: ${sweep.solved.length} of ${freqs.length} frequencies solved in full (${[...sweep.solved].sort((a, b) => a - b).map((i) => Number((freqs[i]! / 1e9).toPrecision(6))).join(', ')} GHz)${all ? '' : `; the others are combined from these fields and meet the equations of their own frequency to a relative residual of ${rough.toExponential(1)} or better`}`);

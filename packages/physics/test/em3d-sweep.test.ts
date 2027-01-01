@@ -3,6 +3,8 @@
 // what a sheet pattern does where two cells touch only at a corner.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { ReducedSweep, type SweepFrame } from '../src/em3d/reduced.ts';
+import type { CVec } from '../src/em3d/solver.ts';
 import { c, rect, runSpec, stackSpec } from './em3d-common.ts';
 
 // line between two plates with a stub that is short at its end, a filling with loss, one side open; ports of 150 ohm
@@ -38,6 +40,23 @@ test('a combined field meets the equations of its own frequency: the powers agre
   f.forEach((_, i) => { for (const p of ['P_loss', 'P_wall', 'P_open', 'P_rest_1', 'P_balance']) { const d = Math.abs(all.v(`${p}_${i}`) - few.v(`${p}_${i}`)); if (d > worst) { worst = d; where = `${p}_${i}`; } } });
   assert.ok(worst < 1e-5, `${where} is off by ${worst} W of 1 W sent in`);
   assert.match((few.notes ?? []).join(' '), /meet the equations of their own frequency to a relative residual of \d/);
+});
+
+test('a frequency solved in full keeps its solved field, not a combination of all solved fields', async () => {
+  // what the run takes into the basis, by frequency, and what the basis gives for that frequency at the end
+  const P = ReducedSweep.prototype, { add, hold } = P, solved = new Map<SweepFrame, CVec[]>(); let sweep: ReducedSweep | undefined, last: CVec[] | null = null;
+  P.add = function (this: ReducedSweep, xs, V) { sweep = this; last = xs.map((x) => ({ re: x.re.slice(), im: x.im.slice() })); add.call(this, xs, V); };
+  P.hold = function (this: ReducedSweep, fr, xs) { if (last) solved.set(fr, last); last = null; hold.call(this, fr, xs); };
+  let n = 0;
+  try { n = (await runSpec(line({ sweep: 'reduced', sweepFields: false, solver: 'iterative' }))).stats.solvedFrequencies!; } finally { P.add = add; P.hold = hold; }
+  assert.equal(solved.size, n); assert.ok(n > sweep!.errors.length, 'some are solved after the search');
+  let worst = 0;
+  for (const [fr, xs] of solved) xs.forEach((x, j) => {
+    const y = sweep!.column(fr, j).x; let d = 0, s = 0;
+    for (let k = 0; k < x.re.length; k++) { d += (x.re[k]! - y.re[k]!) ** 2 + (x.im[k]! - y.im[k]!) ** 2; s += x.re[k]! ** 2 + x.im[k]! ** 2; }
+    worst = Math.max(worst, Math.sqrt(d / s));
+  });
+  assert.ok(worst < 1e-8, `a kept field is off by ${worst} of the solved one`);
 });
 
 test('a sweep from a few full solutions is refused for ports with modes', async () => {
