@@ -18,6 +18,7 @@ import { halved, refinedAxis, type SizeSource } from './boxsize.ts';
 import { meshHash, tagHash } from './sha256.ts';
 import { solidQuality } from './quality.ts';
 import { FRESH } from '@amp/spec/fresh';
+import { countBoxes, MeshCount } from './count.ts';
 
 export interface Box3 { id: string; /** a copy of an array: names that stand for it too */ also?: string[]; x: [number, number]; y: [number, number]; z: [number, number]; priority?: number }
 export interface BoxGridOptions {
@@ -38,6 +39,8 @@ export interface BoxGridOptions {
   hmin?: number;
   /** split every cell of the grid in 2 x 2 x 2, this many times */
   halvings?: number;
+  /** only count: a MeshCount is thrown where the building would start (count.ts) */
+  count?: boolean;
 }
 
 const DIRS = ['xmin', 'xmax', 'ymin', 'ymax', 'zmin', 'zmax'];
@@ -80,6 +83,7 @@ export function meshBoxes(boxes: Box3[], o: BoxGridOptions): Mesh {
   const graded = o.refine !== undefined || o.halvings !== undefined;
   if (graded && o.symmetry && o.symmetry !== 'none') throw new Error('mesh: a graded box grid has no symmetry option; model the part of the geometry');
   const ratio = o.grading ?? 1.3;
+  if (o.count) throw new MeshCount(countBoxes(boxes, { ...FRESH, h: o.h, ...(o.hz !== undefined ? { ...FRESH, hz: o.hz } : {}), ratio, growth: o.growth ?? 0.3, ...(o.hmin !== undefined ? { ...FRESH, hmin: o.hmin } : {}), halvings: o.halvings ?? 0, snap: snap * 1e-6, sources: graded ? boxSources(boxes, o.refine ?? []) : null }));
   const grid = buildGrid(parts, {
     max_xy_mm: o.h * 1e3, max_z_mm: (o.hz ?? o.h) * 1e3, grading: ratio, min_cells_per_layer: o.minCellsPerLayer ?? 1,
     max_nodes: o.maxNodes ?? 2e6, symmetry: o.symmetry ?? 'none', snap_xy_um: snap, snap_z_um: snap,

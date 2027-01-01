@@ -338,7 +338,7 @@
 	{#if !node}
 		<div class="dim pad">Select a node in the Model Builder.</div>
 	{:else}
-		<div class="hdr" tabindex="-1"><span class="t">{node.label}</span><span class="dim" class:mono={said === node.sub} data-tip={said === node.sub ? undefined : node.sub}>{said}</span><span class="dim mono ptr" data-tip={node.forms ? 'Solver step' : 'JSON Pointer of this node'}>{node.forms ? node.study : node.pointer || '/'}</span>{#if notes}<InfoPop label={ABOUT[notes].title}>{ABOUT[notes].text}</InfoPop>{/if}</div>
+		<div class="hdr" tabindex="-1" data-at={node.pointer || '/'}><span class="t" data-tip={node.forms ? 'Solver step' : `In the model file: ${node.pointer || '/'}`}>{node.label}</span>{#if said !== node.label}<span class="dim" class:mono={said === node.sub} data-tip={said === node.sub ? undefined : node.sub}>{said}</span>{/if}{#if node.forms}<span class="dim of">{node.study}</span>{/if}{#if notes}<InfoPop label={ABOUT[notes].title}>{ABOUT[notes].text}</InfoPop>{/if}</div>
 		{#if nodeIssues.length}
 			<div class="iss">{#each nodeIssues.filter((i) => !isUnfinished(i)) as i}<div class={isUnfinished(i, data) ? 'warn' : 'crit'} data-tip={`${i.pointer}${i.line ? `, line ${i.line}` : ''}`}>{placeSaid(data, i.pointer)}: {plainWhy(i.message)}</div>{/each}</div>
 		{/if}
@@ -364,7 +364,7 @@
 			{/snippet}
 			{#snippet field(f: Field)}
 					{#if refKind(f)}
-						{@const opts = refOptions(data, f.pointer, refKind(f)!)}
+						{@const opts = refOptions(data, f.pointer, refKind(f)!).map((o) => ({ ...o, label: o.label.replace(/ \((\w+)\)$/, (_, t) => ` (${plainType('study', t)})`) }))}
 						{@const cur = typeof f.value === 'string' ? f.value : ''}
 						<div class="ref" class:bad={!!issueAt(f.pointer)} class:open={onlyOpen(issueAt(f.pointer))} data-key={f.key} data-pointer={f.pointer}>
 							<span class="k" data-tip={`${f.description ?? f.key}${f.required ? ' (required)' : ''}${issueAt(f.pointer) ? `\n${issueAt(f.pointer)}` : ''}`}>{f.key}{f.required ? '' : '?'}</span>
@@ -403,7 +403,7 @@
 				{@render tree(items.slice(lead.length), 1)}
 				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'results', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : node.section === 'datasets' ? `on ${node.label}` : 'an item'}`, true, '', '', adds)}{/if}
 				{#if viewAt}{@render box('view', 'Saved view', viewIssues > 0, viewSum, 'Camera, hidden parts and looks that this picture opens with', viewBox)}{/if}
-				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
+				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric sweep runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
 			</div>
 			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}{#if 'head' in e && e.head}<span class="ah dim">{e.head}</span>{/if}<button aria-disabled={!!e.disabled} data-tip={e.disabled ? `${e.label}: ${e.disabled}` : e.tip} onclick={() => { if (!e.disabled) onadd?.(e); }}>{e.label}</button>{/each}</div>{/snippet}
 			{#snippet viewBox()}
@@ -434,7 +434,7 @@
 			{/if}
 			{#if showDs && s.sweep}
 				{@const sw = s.sweep}
-				<div class="sub"><div class="subh dim" data-tip={`parametric study ${sw.studyId} over inner study ${sw.innerId}; axes row-major (first slowest)`}>dataset: {sw.studyId}, {sw.done}/{sw.points.length} points</div>
+				<div class="sub"><div class="subh dim" data-tip={`parametric sweep ${sw.studyId} over inner study ${sw.innerId}; axes row-major (first slowest)`}>dataset: {sw.studyId}, {sw.done}/{sw.points.length} points</div>
 					<select class="ds" value={s.active} onchange={(e) => s.selectPoint(Number((e.currentTarget as HTMLSelectElement).value))} data-tip="Displayed dataset: the plot, colorbar, probes and headline numbers show this point">
 						{#if s.active < 0 || s.status !== 'solving'}<option value={-1}>{sw.done ? 'base model (spec values)' : 'no dataset yet'}</option>{/if}
 						{#each sw.points as p}<option value={p.index} disabled={!p.held && p.status !== 'solved'}>{p.label} ({p.index + 1}/{sw.points.length})</option>{/each}
@@ -460,7 +460,7 @@
 	.hdr:focus { outline: none; }
 	.hdr { display: flex; gap: 8px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
 	.t { font-weight: 600; }
-	.ptr { margin-left: auto; font-size: 10px; }
+	.of { margin-left: auto; font-size: 10px; }
 	.grp { display: flex; flex-direction: column; gap: 2px; }
 	.sub { border-left: 1px solid var(--line); padding-left: 6px; margin: 2px 0; display: flex; flex-direction: column; gap: 2px; }
 	.subh { font-size: 11px; }

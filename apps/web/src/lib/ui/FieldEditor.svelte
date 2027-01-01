@@ -14,7 +14,7 @@
 	import TableField from './TableField.svelte';
 	import { tableOf } from './table';
 	import type { Picking } from '../workbench/picking.svelte';
-	import { asList, quantityFromText, setComponent, someFromText, someText, shownText, structureFromText, text as str, vectorBoxes } from './field-values';
+	import { asList, formulaFromText, quantityFromText, setComponent, someFromText, someText, shownText, structureFromText, text as str, vectorBoxes } from './field-values';
 
 	let { f, label = f.key, slots, onset, resolve, issue = '', dim = 2, choices, parts, pick, tryOptions, table }: { /** what stands before it, when that is not its key */ label?: string; /** how many numbers a list of fixed ones has here */ slots?: number; /** lists of points, layers or path points are edited as a table */ table?: Omit<ComponentProps<typeof TableField>, 'f' | 't' | 'resolve'> & { heads?: readonly string[] }; /** choices of a list that cannot work, with the reason */ tryOptions?: (f: Field, options: readonly string[]) => Map<string, string>; f: Field; /** fills selections from the picture */ pick?: { with: Picking; data: unknown; label: string; start: (f: Field, on: boolean) => void }; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
 
@@ -22,6 +22,8 @@
 	const from = nameSource();
 	/** the names that the field takes: of results, or those of a parameter formula */
 	const results = $derived(from && takesResults(f) ? from.results(f.pointer) : undefined), formula = from?.formula();
+	/** the formula has a dimension of its own, such as `2*w` with a length w */
+	const withUnit = (t: string) => { const u = /^= \S+ ?(.*) \(SI\)$/.exec(resolve(t))?.[1]; return !!u && u !== '1'; };
 	const num = (s: string) => (s.trim() === '' ? undefined : Number(s));
 
 	/** a vector without a fixed length has the components of the space */
@@ -59,7 +61,7 @@
 				<TextCommit mono width="64px" value={q.unit} show={unitLabel(q.unit) || q.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: q.value, unit: u })} />
 			{:else if isObj(f.value) && typeof f.value.expr === 'string' && typeof f.value.unit === 'string'}
 				{@const q = f.value as { expr: string; unit: string }}
-				<TextCommit mono names={formula} quiet value={q.expr} tip={tipOf(q)} invalid={!!issue} oncommit={(s) => { const t = s.trim(); onset(f.pointer, t === '' ? undefined : num(t) !== undefined && Number.isFinite(num(t)) ? { value: num(t), unit: q.unit } : { ...q, expr: t }); }} />
+				<TextCommit mono names={formula} quiet value={q.expr} tip={tipOf(q)} invalid={!!issue} oncommit={(s) => onset(f.pointer, formulaFromText(s, q, withUnit))} />
 				<span class="un"><TextCommit mono value={q.unit} show={unitLabel(q.unit) || q.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { ...q, unit: u })} /></span>
 			{:else}
 				<TextCommit mono names={formula} quiet value={str(f.value)} show={quantityLabel(str(f.value))} tip={tipOf(f.value)} invalid={!!issue} placeholder={`quantity [${f.widget.dim}]`} oncommit={(s) => onset(f.pointer, quantityFromText(s, f.value, dimOf))} />

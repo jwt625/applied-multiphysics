@@ -16,7 +16,7 @@
 	import { poolSize } from '../engine/pool';
 
 	const from = nameSource();
-	let { s, id = null, inner = null }: { s: Session; /** existing parametric study */ id?: string | null; /** a new sweep of this study */ inner?: string | null } = $props();
+	let { s, id = null, inner = null }: { s: Session; /** existing parametric sweep */ id?: string | null; /** a new sweep of this study */ inner?: string | null } = $props();
 
 	type Axis = SweepDef['axes'][number] & { text: string };
 	type Draft = { id: string; study: string; axes: Axis[] };
@@ -85,7 +85,7 @@
 
 <div class="sw">
 	{#if isNew}
-		<label class="r"><span class="k">id</span><input class="mono" value={draft.id} oninput={(e) => edit(() => (draft.id = e.currentTarget.value))} data-tip="Id of the new parametric study" /></label>
+		<label class="r"><span class="k">id</span><input class="mono" value={draft.id} oninput={(e) => edit(() => (draft.id = e.currentTarget.value))} data-tip="Id of the new parametric sweep" /></label>
 	{/if}
 	<label class="r"><span class="k">study</span>
 		<select value={draft.study} onchange={(e) => edit(() => (draft.study = e.currentTarget.value))} data-tip="Study solved at every point">

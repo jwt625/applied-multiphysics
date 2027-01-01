@@ -17,6 +17,7 @@ import { pairPeriodicNodes } from './periodic.ts';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, tetMinDihedralDeg } from './quality.ts';
 import type { Projector } from './refine.ts';
+import { counted, MeshCount, stepsUp } from './count.ts';
 import { cut, Warp } from './levelmap.ts';
 import { bendNodes } from './bend.ts';
 
@@ -128,7 +129,7 @@ const fmtLen = (x: number) => {
   return `${Number((x * f).toPrecision(3))} ${u}`;
 };
 /** z cell height of a layer (as the z planes below: nz, else dz, else the default hz) */
-const layerDz = (L: Stack['layers'][number], hz: number) => (L.z[1] - L.z[0]) / (L.nz ?? subdivideInterval(L.z[0], L.z[1], L.dz ?? hz).length);
+const layerDz = (L: Stack['layers'][number], hz: number, count = false) => (L.z[1] - L.z[0]) / (L.nz ?? (count ? stepsUp(L.z[0], L.z[1], L.dz ?? hz) : subdivideInterval(L.z[0], L.z[1], L.dz ?? hz).length));
 /** 2D sketch domain ids of a layer without split suffixes, for a mesh.refine suggestion */
 const layerDomains = (L: Stack['layers'][number]) => [...new Set((L.sketch?.entities.domains ?? []).map((d) => d.id.replace(/(#\d+)+$/, '')))];
 
@@ -261,7 +262,7 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
     const hmax = o.mesh2d?.hmax ?? detmath.hyp2(ov.bbox[2] - ov.bbox[0], ov.bbox[3] - ov.bbox[1]) / 20;
     const extra = st.layers.flatMap((L) => {
       if (!L.sketch) return [];
-      const h = o.maxLayerAspect! * layerDz(L, hz);
+      const h = o.maxLayerAspect! * layerDz(L, hz, opt2.count);
       // the overlay faces of this layer: overlay domains carry `dom:<layer>/<sketch domain>` as id or ancestor
       return h < hmax ? [{ select: L.sketch.entities.domains.map((d) => `dom:${L.id}/${d.id.replace(/^dom:/, '')}`), h }] : [];
     });
@@ -269,6 +270,10 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   }
   // sides that a turn maps onto each other are paired about an axis along z (periodic.ts); sides that repeat along a line in any direction
   if (st.axis && o.periodic?.some((p) => p.turn)) throw new Error(`mesh: stack ${st.id}: sides that repeat around an axis (m) need the stack along z, and it stands along ${st.axis}; stack along z, or give k for sides that repeat along a line`);
+  if (opt2.count) {
+    const n = counted(() => mesh2d(ov, opt2)).areas!, nL = st.layers.length;
+    throw new MeshCount(3 * st.layers.reduce((a, L, k) => a + (L.nz ?? stepsUp(L.z[0], L.z[1], L.dz ?? hz)) * n.reduce((b, x, f) => b + (st.dom3[f * nL + k]! >= 0 ? x : 0), 0), 0));
+  }
   const sides = periodicWalls(st, o.periodic ?? []);
   const m2 = sides.length ? alikeNumbered(mesh2d(ov, { ...opt2, periodic: sides }), sides) : mesh2d(ov, opt2);
   const t2d = performance.now();

@@ -66,15 +66,16 @@ export class EngineClient {
 		}
 	}
 
-	/** the model whose large mesh the visitor allowed; `next`: the one of the run that comes now */
-	private large: string | null = null;
+	/** the models whose large mesh the visitor allowed (all points of a sweep), also for the client that solves a point
+	 *  again; `next`: those of the run that comes now */
+	private static large: ReadonlySet<string> = new Set();
 	private next = false;
 	/** the next Compute builds its mesh however large it is, and so does every later one of the same model */
 	allowLarge(): void { this.next = true; }
 
 	run(specText: string, options0: RunOptions, h: RunHandlers = {}): Promise<RunOutcome> {
-		if (this.next && !options0.meshOnly) { this.large = specText; this.next = false; }
-		const options = !options0.meshOnly && this.large === specText ? { ...options0, anyway: true } : options0;
+		if (this.next && !options0.meshOnly) { EngineClient.large = new Set([specText]); this.next = false; }
+		const options = !options0.meshOnly && EngineClient.large.has(specText) ? { ...options0, anyway: true } : options0;
 		this.cancel();
 		const w = this.ensure();
 		const id = `r${++seq}`;
@@ -126,7 +127,8 @@ export class EngineClient {
 		const pool = this.pool;
 		pool.room = room;
 		pool.measured = workers === undefined;   // a number set by hand is kept
-		const all = this.next ? jobs.map((j) => ({ ...j, options: { ...j.options, anyway: true } })) : jobs;
+		if (this.next) EngineClient.large = new Set(jobs.map((j) => j.specText));
+		const all = jobs.map((j) => (EngineClient.large.has(j.specText) ? { ...j, options: { ...j.options, anyway: true } } : j));
 		this.next = false;
 		return pool.run(all, onPoint, false).then((out) => {
 			// after a sweep with a new worker per point the last one goes at once, with its matrices

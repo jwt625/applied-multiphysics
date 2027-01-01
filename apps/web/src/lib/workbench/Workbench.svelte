@@ -320,10 +320,11 @@
 		const ids = st?.type === 'parametric' ? (studies.find((x) => x.id === st.inner)?.physics ?? []) : (st?.physics ?? []);
 		return ids.map((id) => d?.physics?.find((p) => p.id === id)?.type ?? id);
 	});
+	const physNames = $derived(studyPhys.map((t) => plainType('phys', t)).join(' + '));
 	/** text of a study in the picker, cut to 40 characters; the hover text has all of it */
 	const brief = (label: string) => (label.length > 40 ? `${label.slice(0, 39).trimEnd()}…` : label);
 	function studyTip(x: ReturnType<typeof studiesOf>[number]): string {
-		return `${x.id}: ${x.label ? `${x.label}; ` : ''}${x.type}${x.inner ? ` over ${x.inner}` : ''}${x.physics.length ? `, physics ${x.physics.join(' + ')}` : ''}`;
+		return `${x.id}: ${x.label ? `${x.label}; ` : ''}${plainType('study', x.type)}${x.inner ? ` over ${x.inner}` : ''}${x.physics.length ? `, physics ${x.physics.join(' + ')}` : ''}`;
 	}
 	const node = $derived(findNode(tree, selected) ?? tree[1] ?? null);
 
@@ -600,7 +601,7 @@
 	// ---- a selection field filled in the picture (picking.svelte.ts)
 	const picking = new Picking(() => s, (op, what, at) => modelOp(op, what, at), (entry) => { selected = entry; });
 	// an edit from elsewhere, such as Undo, can move or take away the entry that is filled
-	$effect(() => { void s?.model.data; if (picking.on) untrack(() => picking.sync()); });
+	$effect(() => { void s?.model.data; untrack(() => { picking.keep(); if (picking.on) picking.sync(); }); });
 	/** clicks in the picture fill this field */
 	function pickStart(pointer: string, kinds: readonly string[], fresh = false) {
 		if (!s?.mesh || s.picture?.sketch) return;
@@ -804,7 +805,7 @@
 			</LibraryPicker>
 			<Tool icon="add" name="New model" word="New" onclick={goNew} />
 			<Tool icon="duplicate" name="Copy" tip="this model as one of yours" no={s ? '' : 'model is loading'} onclick={copyOpen} />
-			{#if studyPhys.length > 1}<span class="phys" data-tip="Physics solved by the chosen study (couplings set the solve order)">{studyPhys.join(' + ')}</span>{/if}
+			{#if studyPhys.length > 1}<span class="phys" data-tip={`${physNames}\nPhysics solved by the chosen study (couplings set the solve order); in the file ${studyPhys.join(', ')}`}>{physNames}</span>{/if}
 			{#if s && studies.length > 1}
 				<select class="study" value={runStudyId ?? ''} onchange={(e) => { if (s) s.study = (e.currentTarget as HTMLSelectElement).value; }} data-tip={`Study that Compute solves\n${studies.map((x) => `${x.id === runStudyId ? '> ' : '  '}${studyTip(x)}`).join('\n')}`}>
 					{#each studies as x (x.id)}<option value={x.id} title={x.label}>{x.id}: {brief(x.label ?? plainType('study', x.type))}</option>{/each}

@@ -178,7 +178,7 @@
 					onblur={(e) => commitRename(n, (e.currentTarget as HTMLInputElement).value)} />
 			{:else}
 				<span class="lab" class:none={n.empty} class:na={(n.kind === 'results' || n.kind === 'result') && unavailable} class:off={n.off}>{n.label}</span>
-				{#if n.sub}<span class="sub dim" data-tip={plainType(n.kind, n.sub) === n.sub ? undefined : n.sub}>{plainType(n.kind, n.sub)}</span>{/if}
+				{#if n.sub && plainType(n.kind, n.sub) !== n.label}<span class="sub dim" data-tip={plainType(n.kind, n.sub) === n.sub ? undefined : n.sub}>{plainType(n.kind, n.sub)}</span>{/if}
 				{#if n.issues}<span class="iss" class:crit={!n.unfinished} class:open={n.unfinished}>{n.issues}</span>{/if}
 				{#if canAdd(n)}<button class="rb add" tabindex="-1" aria-label={`Add to ${n.label}`} aria-haspopup="menu" data-tip={`Add to ${n.label}`} onclick={(e) => { e.stopPropagation(); openAdd(n, e.currentTarget, e.detail === 0); }} ondblclick={(e) => e.stopPropagation()}><Icon name="add" /></button>{/if}
 				{#if n.kind === 'study' && oncompute}<button class="rb go" tabindex="-1" disabled={busy} aria-label={`Compute ${n.label}`} data-tip={busy ? `Compute ${n.label}: a run is under way` : `Compute ${n.label}`} onclick={(e) => { e.stopPropagation(); oncompute(n.label); }} ondblclick={(e) => e.stopPropagation()}><Icon name="run" /></button>{/if}

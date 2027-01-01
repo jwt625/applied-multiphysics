@@ -1576,6 +1576,7 @@
   "apps/web/test/hand-built.test.ts": 0.8,
   "apps/web/test/crystal-axes.test.ts": 1.4,
   "apps/web/test/rebuild-by-hand.test.ts": 5,
+  "apps/web/test/mesh-count.test.ts": 16.5,
   "apps/web/test/crystal-axes-solver.test.ts": 10
  }
 }

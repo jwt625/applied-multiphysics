@@ -4,8 +4,8 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
-type Msg = { type: string; id: string; specText?: string };
-const made: MockWorker[] = [];
+type Msg = { type: string; id: string; specText?: string; options?: { anyway?: boolean } };
+const made: MockWorker[] = [], sent: Msg[] = [];
 class MockWorker {
 	onmessage: ((ev: MessageEvent) => void) | null = null;
 	onerror: ((ev: ErrorEvent) => void) | null = null;
@@ -14,6 +14,7 @@ class MockWorker {
 	postMessage(m: unknown): void {
 		const msg = m as Msg;
 		if (msg.type !== 'run') return;
+		sent.push(msg);
 		queueMicrotask(() => { if (!this.terminated) this.onmessage?.({ data: { type: 'result', id: msg.id, solution: { scalars: {} }, ts: 't' } } as MessageEvent); });
 	}
 	addEventListener(): void {}
@@ -55,4 +56,14 @@ test('sweep pool: reused for a smaller sweep, idle workers terminated after POOL
 	} finally {
 		mock.timers.reset();
 	}
+});
+
+test('large meshes that were allowed stay allowed for each point of the sweep, also when it is solved again alone', async () => {
+	const c = new EngineClient(), again = new EngineClient(), allowed = async (run: () => Promise<unknown>) => { const n = sent.length; await run(); return sent.slice(n).map((m) => m.options?.anyway === true); };
+	assert.deepEqual(await allowed(() => c.runSweep(jobs(2), undefined, 1)), [false, false]);
+	c.allowLarge();
+	assert.deepEqual(await allowed(() => c.runSweep(jobs(2), undefined, 1)), [true, true]);
+	assert.deepEqual(await allowed(() => again.run('1', {} as never)), [true]);
+	assert.deepEqual(await allowed(() => again.run('other', {} as never)), [false]);
+	c.dispose(); again.dispose();
 });

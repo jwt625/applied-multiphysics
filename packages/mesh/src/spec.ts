@@ -19,8 +19,9 @@ import { meshBoxes } from './boxgrid.ts';
 import { meshCylinder, meshRevolved } from './solid3d.ts';
 import { meshStack } from './stack.ts';
 import { periodicSelections } from './periodic.ts';
+import { counted } from './count.ts';
 
-export interface SpecMeshOptions { order?: 1 | 2; cell3d?: 'tet4' | 'prism6'; /** graded box grids: nested level (every cell halved this many times) */ halvings?: number }
+export interface SpecMeshOptions { order?: 1 | 2; cell3d?: 'tet4' | 'prism6'; /** graded box grids: nested level (every cell halved this many times) */ halvings?: number; /** only count (countFromSpec) */ count?: boolean; /** the geometry, when it is built already */ built?: ReturnType<typeof geometryFromSpec> }
 
 export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions = {}): Mesh {
   const spec = activeData(model);
@@ -29,12 +30,12 @@ export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions 
   const R = makeResolver(P.scope);
   const geo = spec.geometry as { dim: number; axisym?: boolean; features: FeatureNodeLike[] };
   const mb = (spec.mesh ?? {}) as { size?: { hmax?: unknown; hmaxZ?: unknown; hmin?: unknown; grading?: unknown; maxLayerAspect?: unknown }; refine?: Array<{ select: string[]; h: unknown }>; budget?: { maxNodes?: number } };
-  const G = geometryFromSpec(geo, R);
+  const G = o.built ?? geometryFromSpec(geo, R), count = o.count ? { count: true } : {};
   const hmax = mb.size?.hmax !== undefined ? R.q(mb.size.hmax) : undefined;
   const boxes = G.dim === 3 && !G.stack && !G.revolve && G.solids.every((s) => s.type === 'box');
   if (mb.size?.hmaxZ !== undefined && !boxes) throw new Error('mesh: size.hmaxZ sets the cell size along z of geometries made of boxes only; layers of an extrude feature take nz (number of cells) or dz (cell size)');
   if (G.dim === 2) {
-    const opts: MeshOptions2D = { order: o.order ?? 1 };
+    const opts: MeshOptions2D = { order: o.order ?? 1, ...count };
     if (hmax !== undefined) opts.hmax = hmax;
     if (mb.size?.hmin !== undefined) opts.hmin = R.q(mb.size.hmin);
     if (mb.size?.grading !== undefined) opts.grade = R.q(mb.size.grading);
@@ -47,7 +48,7 @@ export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions 
   }
   if (!hmax) throw new Error('mesh: 3D spec needs mesh.size.hmax');
   if (G.stack) {
-    const m2: MeshOptions2D = { hmax };
+    const m2: MeshOptions2D = { hmax, ...count };
     if (mb.size?.hmin !== undefined) m2.hmin = R.q(mb.size.hmin);
     if (mb.size?.grading !== undefined) m2.grade = R.q(mb.size.grading);
     if (mb.refine) m2.refine = mb.refine.map((r) => ({ select: r.select, h: R.q(r.h) }));
@@ -57,7 +58,7 @@ export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions 
     return meshStack(G.stack, { mesh2d: m2, dz: hmax, order: o.order ?? 1, ...(mb.size?.maxLayerAspect !== undefined ? { maxLayerAspect: R.q(mb.size.maxLayerAspect) } : {}), ...(per.length ? { periodic: per } : {}) });
   }
   if (G.revolve) {
-    const { geometry, id, angle, sectors } = G.revolve, m2: MeshOptions2D = { hmax };
+    const { geometry, id, angle, sectors } = G.revolve, m2: MeshOptions2D = { hmax, ...count };
     if (mb.size?.hmin !== undefined) m2.hmin = R.q(mb.size.hmin);
     if (mb.size?.grading !== undefined) m2.grade = R.q(mb.size.grading);
     if (mb.refine) m2.refine = mb.refine.map((r) => ({ select: r.select, h: R.q(r.h) }));
@@ -68,13 +69,13 @@ export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions 
   if (boxes) {
     const graded = !!mb.refine?.length;
     return meshBoxes(G.solids.map((s) => (s.type === 'box' ? { id: s.id, ...(s.also ? { also: s.also } : {}), x: s.x, y: s.y, z: s.z } : (null as never))), {
-      h: hmax, ...(mb.size?.hmaxZ !== undefined ? { hz: R.q(mb.size.hmaxZ) } : {}),
+      h: hmax, ...count, ...(mb.size?.hmaxZ !== undefined ? { hz: R.q(mb.size.hmaxZ) } : {}),
       ...(graded ? { refine: mb.refine!.map((r) => ({ select: r.select, h: R.q(r.h) })), halvings: o.halvings ?? 0, ...(mb.size?.grading !== undefined ? { growth: R.q(mb.size.grading) } : {}), ...(mb.size?.hmin !== undefined ? { hmin: R.q(mb.size.hmin) } : {}), ...(mb.budget?.maxNodes ? { maxNodes: mb.budget.maxNodes } : {}) } : {}),
     });
   }
   if (G.solids.length === 1 && G.solids[0]!.type === 'cylinder') {
     const c = G.solids[0]!;
-    const m2: MeshOptions2D = { hmax };
+    const m2: MeshOptions2D = { hmax, ...count };
     if (mb.size?.hmin !== undefined) m2.hmin = R.q(mb.size.hmin);
     if (mb.size?.grading !== undefined) m2.grade = R.q(mb.size.grading);
     if (mb.refine) m2.refine = mb.refine.map((r) => ({ select: r.select, h: R.q(r.h) }));
@@ -83,3 +84,7 @@ export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions 
   }
   throw new Error('mesh: this 3D geometry is not a box list, one cylinder or a layer stack; overlapping or rotated 3D solids need true 3D CSG (tier 2): write the model as an extrude feature with 2D sketches');
 }
+
+/** About how many cells meshFromSpec would make of a model, without making them: from the planes of a grid of boxes, or from
+ *  the size field of a sketch. An error of the model is the one of meshFromSpec; the budget is not looked at. */
+export const countFromSpec = (model: Record<string, unknown>, o: SpecMeshOptions = {}): number => counted(() => meshFromSpec(model, { ...o, count: true })).cells;

@@ -7,7 +7,7 @@ import type { Level } from '../post/entities';
 import { kernelNames } from '../post/kernel-names';
 import type { PickSink, ViewState } from '../gfx/view-state.svelte';
 import { bodiesOfFaces, entities2d, entityName, faceTopology } from '../post/entities';
-import { allCopies, axisEdges, copyWords, carry, clearOf, covered, facesOfBody, follow, heldByOthers, lastingName, listAt, meaning, merged, outsideFaces, siblings, track, type Track } from '../state/pick';
+import { allCopies, axisEdges, copyWords, carry, clearOf, covered, facesOfBody, follow, heldByOthers, lastingName, listAt, meaning, merged, movedWords, outsideFaces, siblings, track, type Track } from '../state/pick';
 import { arraysOf, getKeys, isObj, keysAt } from '../state/edit-base';
 import type { TreeOp } from '../state/edit-ops';
 import type { Session } from './session.svelte';
@@ -40,9 +40,18 @@ export class Picking implements PickSink {
 	note = $state('');
 	/** the list of bodies, faces and edges is open beside the picture */
 	listed = $state(false);
-	/** typed words that no field could store, by the place of the field */
+	/** typed words that no field could store, by the place of the field now */
 	typed = $state.raw<ReadonlyMap<string, readonly string[]>>(new Map());
-	leave(pointer: string, words: readonly string[]) { if (!words.length && !this.typed.has(pointer)) return; const m = new Map(this.typed); if (words.length) m.set(pointer, words); else m.delete(pointer); this.typed = m; }
+	/** the entries of these fields, to find them again when a list has changed */
+	private tracks = new Map<string, Track>();
+	leave(pointer: string, words: readonly string[]) { if (!words.length && !this.typed.has(pointer)) return; const m = new Map(this.typed); if (words.length) { m.set(pointer, words); this.tracks.set(pointer, track(this.s()?.model.data, pointer)); } else { m.delete(pointer); this.tracks.delete(pointer); } this.typed = m; }
+	/** After an edit: the words go along with their entry, and away with it for good. */
+	keep(): void {
+		if (!this.typed.size) return;
+		const d = this.s()?.model.data, r = movedWords(d, this.typed, this.tracks);
+		this.tracks = r.tracks;
+		if (r.changed) this.typed = r.typed;
+	}
 	/** width that the list takes from the picture, px */
 	aside = $state(0);
 	/** the view that takes the clicks */

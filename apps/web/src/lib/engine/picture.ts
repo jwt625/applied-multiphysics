@@ -199,7 +199,8 @@ function oneMesh({ geo, G, sketch, left }: Drawable, data: O, spec: O): { mesh: 
 	let auto = '';
 	if (size.hmax === undefined) auto = 'no mesh size yet';
 	else {
-		auto = tooMany(meshEstimate(spec, geo, G));
+		// what names a part that is left out is left out of the mesh too, below
+		try { auto = tooMany(meshEstimate(whole ? spec : { ...spec, physics: [], mesh: { size } }, { geo, built: G })); } catch { /* the mesher says what is wrong */ }
 		if (!auto) try {
 			// selections of refinements and periodic sides can name what is left out
 			return { mesh: meshFromSpec(whole ? data : { ...spec, geometry: geo, physics: [], mesh: { size } }, { order: 1 }), picture: { auto: '', sketch, left, overlap: [] } };

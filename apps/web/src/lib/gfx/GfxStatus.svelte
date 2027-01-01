@@ -29,16 +29,19 @@
 	} = $props();
 	/** nothing is drawn because another study than the computed one is asked for: that one is offered */
 	const wants = $derived.by(() => { const st = grp && grp.type !== 'plot1d' && studiesOf(s.model.data).length > 1 ? studyOfPlot(s.model.data, grp.id) : null; return st !== null && !(s.sweep?.studyId === st) ? st : null; });
+	/** points of a finished sweep that were not computed because of their size */
+	const big = $derived(s.sweep && s.status === 'solved' ? s.sweep.points.filter((p) => p.status === 'unavailable' && isLarge([p.message])) : []);
 </script>
 
-{#snippet anyway()}
-	<button data-tip={`${s.reasons[0]}. It can take minutes and fill the memory; a larger mesh size is quicker`} onclick={() => { s.engine.allowLarge(); s.requestCompute(); }}>Compute anyway</button>
+{#snippet anyway(tip = s.reasons[0])}
+	<button data-tip={`${tip}. It can take minutes and fill the memory; a larger mesh size is quicker`} onclick={() => { s.engine.allowLarge(); s.requestCompute(); }}>Compute anyway</button>
 {/snippet}
 
 <div class="badges" style:top="{top}px">
 	{#if showGroupBadges && grp && (grp.type === 'plot2d' || grp.type === 'plot3d') && grp.enabled === false}<div class="badge"><span class="tag" data-tip="enabled: false: the group is not computed (Enable in the tree)">{grp.id}: disabled</span></div>{/if}
 	{#if showGroupBadges && grp && grp.type === 'plot1d'}<div class="badge"><span class="tag" data-tip="1D plot groups are drawn in the 1D pane">{grp.id}: {grp.type} not drawn here</span></div>{/if}
 	{#if shared.length}<div class="badge"><span class="tag warn" data-tip={`${shared.map((o) => `${o.b} lies in ${o.a}`).join('\n')}\nThe marked part belongs to both. Take one out of the other, join them or divide them before Compute.`}>{shared.length === 1 ? `${shared[0]!.b} and ${shared[0]!.a} overlap` : `${shared.length} overlaps`}</span></div>{/if}
+	{#if big.length && !stale}<div class="badge"><span class="tag warn">{big.length} of {s.sweep!.points.length} points not computed</span>{@render anyway(`${big.map((p) => `${p.label}: ${p.message}`).join('\n')}\nAll points run again`)}</div>{/if}
 	{#if hidden && (mode !== 'results' || hidden.all)}<div class="badge"><button class="hid" data-tip="Show all parts of this picture (A)" onclick={onall}>{hidden.n.toLocaleString('en-US')} {hidden.word} hidden, show all</button></div>{/if}
 	{#if stale}<div class="badge"><span class="tag warn" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier version of the model</span></div>
 	{:else if coarse}<div class="badge"><span class="tag" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</span></div>{/if}
@@ -72,7 +75,7 @@
 		{:else if wants}
 			<SolveStudy {s} study={wants} />
 		{:else if s.sweep && s.active < 0 && s.sweep.done}
-			<div class="na">Base model (spec values)</div><div class="dim">not a dataset of parametric study {s.sweep.studyId}: pick a dataset, or Compute to run the sweep again</div>
+			<div class="na">Base model (spec values)</div><div class="dim">not a dataset of parametric sweep {s.sweep.studyId}: pick a dataset, or Compute to run the sweep again</div>
 		{:else if meshChanged}
 			<div class="na">Results out of date</div><div class="dim">the geometry or mesh changed since the last solve: Compute</div>
 		{:else}
@@ -88,6 +91,7 @@
 <style>
 	.badges { position: absolute; right: 90px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; z-index: 1; pointer-events: none; }
 	.badge { display: flex; background: var(--bg); pointer-events: auto; }
+	.badge button { height: 20px; padding: 0 6px; font-size: 11px; }
 	.hid { height: 20px; padding: 0 6px; font-size: 11px; pointer-events: auto; }
 	.unav { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--border); padding: 8px 12px; max-width: 70%; font-size: 11px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
 	.unav .na { font-size: 12px; }

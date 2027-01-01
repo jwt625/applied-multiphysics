@@ -88,7 +88,7 @@
 		'Axes: ticks along the model box in its length unit. Grid: lengths behind a 3D model. Undeformed: the outline before the load.',
 		band?.tip ?? 'Band: lines at the value of a probe plus and minus a stated share, in the Play view of a model that has one.',
 		mirrorTip, lines?.help ?? '',
-		sw && !compact ? `Sweep: a point of the parametric study ${sw.studyId} (inner study ${sw.innerId}), ${sw.points.length} points over ${sw.axes.map((a) => a.param).join(', ')}. The picture, the colour bar, the probes and the results show this point.` : ''
+		sw && !compact ? `Sweep: a point of the parametric sweep ${sw.studyId} (inner study ${sw.innerId}), ${sw.points.length} points over ${sw.axes.map((a) => a.param).join(', ')}. The picture, the colour bar, the probes and the results show this point.` : ''
 	].filter(Boolean).join('\n'));
 	const deg = $derived(Math.round((wrapPhase(phase) * 180) / Math.PI) % 360);
 	/** names as in the expressions of the model (results/plot-ops.ts componentExpr); a tensor counts */

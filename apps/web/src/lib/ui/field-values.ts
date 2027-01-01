@@ -46,6 +46,15 @@ export function quantityFromText(s: string, prev: unknown, dim?: string): unknow
 	return stated(dim) ? { value: Number(t), unit: stated(dim) } : Number(t);
 }
 
+/** What is typed over a formula with a unit beside it. A value with a unit, or a formula that is a quantity by itself (`own`),
+ *  takes the place of both: times the old unit it would be something else. */
+export function formulaFromText(s: string, prev: { expr: string; unit: string }, own: (t: string) => boolean): unknown {
+	const t = s.trim();
+	if (t === '') return undefined;
+	if (NUMBER.test(t)) return { value: Number(t), unit: prev.unit };
+	return unitOf(t) || (t !== prev.expr && own(t)) ? t : { ...prev, expr: t };
+}
+
 /** Bare numbers of a list: in the unit of the others when they share one, in the stated one when none has any; 0 always. */
 function withUnits(list: unknown[], dim: string | undefined): unknown[] {
 	const u = stated(dim);

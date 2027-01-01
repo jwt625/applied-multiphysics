@@ -159,7 +159,7 @@ export function addBlock(data: O, reg: Registry | null, op: Extract<TreeOp, { op
 	if (parent === '/studies') {
 		const r = reg?.get('study', type);
 		if (reg && (!r || r.planned)) return no(`unknown study type '${type}' (types: ${reg.list('study').filter((x) => !x.planned).map((x) => x.type).join(', ')})`);
-		if (type === 'parametric') return no('a parametric study is made by the sweep editor (define_sweep), from the study it repeats');
+		if (type === 'parametric') return no('a parametric sweep is made by the sweep editor (define_sweep), from the study it repeats');
 		const id = pick(type);
 		if (typeof id !== 'string') return id;
 		return { ok: true, ...append(data, 'studies', { id, type, physics: ids(data.physics).map((p) => p.id), ...(r && needsSettings(r) ? { settings: {} } : {}) }), id, note: 'it lists all physics of the model' };

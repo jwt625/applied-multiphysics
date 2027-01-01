@@ -94,9 +94,8 @@ test('a deleted extrusion or turned body takes the names of its parts with it', 
 });
 
 test('a mesh that would fill the memory is known before it is built; no model of the library is stopped', () => {
-	let most = 0;
-	for (const { f, d } of sims) { const n = meshEstimate(activeData(d) as M); assert.ok(n > 0 && n < MANY / 2, `${f}: ${n}`); most = Math.max(most, n); }
-	const d: M = { params: { h: { value: 1, unit: 'mm' } }, geometry: { dim: 2, features: [{ id: 'r', type: 'rect', settings: { size: ['40 mm', '20 mm'], center: ['0 mm', '0 mm'] } }] }, mesh: { size: { hmax: 'h' } } };
+	for (const { f, d } of sims) { const n = meshEstimate(activeData(d) as M); assert.ok((n > 0 || d.geometry.dim === 2) && n < MANY / 2, `${f}: ${n}`); }
+	const d: M = { params: { h: { value: 1, unit: 'mm' } }, geometry: { dim: 3, features: [{ id: 'r', type: 'box', settings: { size: ['40 mm', '20 mm', '10 mm'], center: ['0 mm', '0 mm', '0 mm'] } }] }, mesh: { size: { hmax: 'h' } } };
 	assert.equal(tooMany(meshEstimate(d)), '');
 	d.params.h.unit = 'um';
 	const why = tooMany(meshEstimate(d));

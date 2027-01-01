@@ -13,6 +13,7 @@ import { meshHash, tagHash } from './sha256.ts';
 import { triQuality } from './quality.ts';
 import { periodicSides, turnedSides, type PeriodicSides } from './periodic.ts';
 import { FRESH } from '@amp/spec/fresh';
+import { countAreas, MeshCount } from './count.ts';
 
 /** Default P1 vertex budget (audit S4), measured in Node v23.7 on an M4 Pro (logs/l3-budget-20261106T161945.jsonl):
  * 556,098 vertices 3.6 s / 437 MB peak RSS; 1,077,706 vertices 8.1 s / 648 MB. 5e5 keeps a Worker mesh near 3 s and
@@ -45,6 +46,8 @@ export interface MeshOptions2D {
   order?: 1 | 2;
   /** P1 vertex budget (not tri6 nodes); default 1e6, checked against an up-front estimate before the CDT runs */
   maxVertices?: number;
+  /** only count: a MeshCount is thrown where the building would start (count.ts) */
+  count?: boolean;
   /** warn when the minimum angle falls below this (deg); default 5 */
   warnAngleDeg?: number;
   /** periodic conditions (DevLog-050): each selection holds both opposite sides of one pair (straight, parallel);
@@ -96,7 +99,7 @@ function fineSegments(g: Geometry2D) {
 
 interface Pslg { verts: Float64Array; segs: Array<{ a: number; b: number; tag: number; left: number; right: number; curve: number; ta: number; tb: number; edge: number }> }
 
-function discretize(g: Geometry2D, sizeAt: (x: number, y: number) => number, maxAngle: number, mult: Float64Array, fixed?: Map<number, number[]>): Pslg {
+function discretize(g: Geometry2D, sizeAt: (x: number, y: number) => number, maxAngle: number, mult: Float64Array, fixed?: Map<number, number[]>, most = Infinity): Pslg {
   const V: number[] = Array.from(g.vertices);
   const segs: Pslg['segs'] = [];
   g.edges.forEach((e, k) => {
@@ -128,6 +131,8 @@ function discretize(g: Geometry2D, sizeAt: (x: number, y: number) => number, max
     const tot = cum[ns]!;
     let n = Math.max(1, Math.ceil(tot - 1e-9));
     if (cv.kind !== 'line') n = Math.max(2, n);
+    // before the points of a very fine edge fill the memory
+    if (segs.length + n > most) throw new Error(`mesh: about ${(segs.length + n).toPrecision(2)} vertices along the edges exceed the budget maxVertices = ${most}; coarsen hmax / refine, or raise maxVertices`);
     let last = e.v0, lastT = 0, j = 1;
     for (let q = 1; q < n; q++) {
       const target = (q * tot) / n;
@@ -247,6 +252,7 @@ export function mesh2d(g: Geometry2D, opts: MeshOptions2D = {}): Mesh {
   }
   const hmin = opts.hmin ?? hminAuto / 50;
   const sizeAt = createSizeField({ rect, maxEdge: hmax, grade, sources, regionMax, classify });
+  if (opts.count) { const n = countAreas(g, sizeAt, { ...FRESH, hmax, hmin, grade, maxAngle, classify, sources, outline: F }); throw new MeshCount(n.reduce((a, b) => a + b, 0), n); }
   // fail fast (audit S4): estimate the vertex count from the size field on a 64 x 64 grid before meshing (sub-cell
   // refinement regions are under-sampled, so the in-CDT budget check stays as the backstop)
   const maxVertices = opts.maxVertices ?? DEFAULT_MAX_VERTICES;
@@ -273,7 +279,7 @@ export function mesh2d(g: Geometry2D, opts: MeshOptions2D = {}): Mesh {
   let fixed: Map<number, number[]> | undefined;
   const discretizeChecked = (): Pslg => {
     for (let round = 0; ; round++) {
-      const D = discretize(g, sizeAt, maxAngle, mult, fixed);
+      const D = discretize(g, sizeAt, maxAngle, mult, fixed, maxVertices);
       const edgeOfSeg = Int32Array.from(D.segs.map((s) => s.edge));
       const bad = crossingEdges(D, edgeOfSeg);
       if (!bad.size) return D;

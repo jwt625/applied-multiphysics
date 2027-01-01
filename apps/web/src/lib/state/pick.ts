@@ -118,6 +118,18 @@ export function follow(data: unknown, t: Track): string | null {
 	return `/${seg.join('/')}`;
 }
 
+/** What was typed into fields, by their places, after an edit of the model: at the new place of its entry, or gone with it. */
+export function movedWords<T>(data: unknown, typed: ReadonlyMap<string, T>, tracks: ReadonlyMap<string, Track>): { typed: Map<string, T>; tracks: Map<string, Track>; changed: boolean } {
+	const out = new Map<string, T>(), next = new Map<string, Track>();
+	let changed = false;
+	for (const [p, w] of typed) {
+		const t = tracks.get(p), to = t ? follow(data, t) : p;
+		if (to !== p) changed = true;
+		if (to !== null) { out.set(to, w); next.set(to, track(data, to)); }
+	}
+	return { typed: out, tracks: next, changed };
+}
+
 /** entries beside the one at `pointer` that hold parts in the same way: conditions of its physics that are switched on, or other materials */
 export function siblings(data: unknown, pointer: string): O[] {
 	const m = /^(\/physics\/\d+\/bcs|\/physics\/\d+\/settings\/\w+|\/materials|\/mesh\/refine)\/(\d+)\/select$/.exec(pointer);

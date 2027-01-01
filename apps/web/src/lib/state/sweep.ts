@@ -121,7 +121,7 @@ export function sweepProblem(data: unknown, def: SweepDef, isNew: boolean): stri
 	if (taken) return taken;
 	const inner = studies.find((s) => s.id === def.study);
 	if (!inner) return def.study ? `no study '${def.study}'` : 'choose the study to sweep';
-	if (inner.type === 'parametric') return 'a parametric study cannot sweep another parametric study';
+	if (inner.type === 'parametric') return 'a parametric sweep cannot sweep another parametric sweep';
 	if (!def.axes.length) return 'add at least one swept parameter';
 	if (def.axes.length > 4) return 'at most 4 swept parameters';
 	const params = isObj(data) && isObj(data.params) ? data.params : {};
@@ -160,7 +160,7 @@ export function setSweepPatch(data: unknown, def: SweepDef): EditResult {
 	const studies = isObj(data) ? arr(data.studies) : [];
 	const i = studies.findIndex((s) => isObj(s) && s.id === def.id);
 	const prev = i >= 0 ? (studies[i] as O) : undefined;
-	if (prev && prev.type !== 'parametric') return { ok: false, reason: `study '${def.id}' is not a parametric study` };
+	if (prev && prev.type !== 'parametric') return { ok: false, reason: `study '${def.id}' is not a parametric sweep` };
 	const why = sweepProblem(data, def, !prev);
 	if (why) return { ok: false, reason: why };
 	const node = sweepNode(data, def, prev);
@@ -211,7 +211,7 @@ export function otherParam<A extends SweepAxisDef>(a: A, name: string, params: R
 export function removeSweepPatch(data: unknown, id: string): EditResult {
 	const studies = isObj(data) ? arr(data.studies) : [];
 	const i = studies.findIndex((s) => isObj(s) && s.id === id && s.type === 'parametric');
-	if (i < 0) return { ok: false, reason: `no parametric study '${id}'` };
+	if (i < 0) return { ok: false, reason: `no parametric sweep '${id}'` };
 	const r = isObj(data) && isObj(data.results) ? data.results : {};
 	const readers = arr(r.datasets).filter((d) => isObj(d) && d.data === id).map((d) => String((d as O).id));
 	if (readers.length) return { ok: false, reason: `results datasets read '${id}': ${readers.join(', ')}; delete them first (Results > Datasets)` };

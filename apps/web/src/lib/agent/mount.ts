@@ -9,6 +9,7 @@
 // agentNavHost): cancel, sweep point, probes, quick view, camera presets of the 3D view.
 import type { ChatController, NavigationHost, ProviderAdapter, ProviderPreset, StudyOutcome, StudyRunner } from '@amp/agent';
 import { modelEditor } from './editor.ts';
+import { isLarge } from '../engine/picture-says';
 import { FirstKeep } from '../state/first-results.svelte';
 import type { Session } from '../workbench/session.svelte';
 import { agentStore } from './store.svelte';
@@ -39,8 +40,11 @@ export function studyRunner(s: Session, summarize: (sol: never) => unknown): Stu
 			signal.addEventListener('abort', onAbort, { once: true });
 			try {
 				const o = await s.computeNow();
-				if (o.kind === 'result') return { ok: true, study: studyId, solution: summarize(o.solution as never) as never };
-				if (o.kind === 'unavailable') return { ok: false, study: studyId, stage: 'readiness', message: o.reasons.join('; ') };
+				const way = 'not built yet: make the mesh size or the refinement larger, or ask the visitor to press "Compute anyway" over the picture';
+				// a sweep is solved although some of its points were too large
+				const big = s.sweep?.points.filter((p) => p.status === 'unavailable' && isLarge([p.message])).map((p) => `${p.label}: ${p.message}; ${way}`) ?? [];
+				if (o.kind === 'result') return { ok: true, study: studyId, solution: summarize(o.solution as never) as never, ...(big.length ? { readiness: { ready: false, reasons: big } } : {}) };
+				if (o.kind === 'unavailable') return { ok: false, study: studyId, stage: 'readiness', message: `${o.reasons.join('; ')}${isLarge(o.reasons) ? `; ${way}` : ''}` };
 				if (o.kind === 'error') return { ok: false, study: studyId, stage: o.stage ?? 'run', message: o.message };
 				return { ok: false, study: studyId, stage: 'run', message: 'cancelled' };
 			} finally {

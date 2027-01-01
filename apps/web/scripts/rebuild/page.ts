@@ -95,12 +95,12 @@ export class Bench {
 		return this.row(ptr);
 	}
 	/** the entry whose settings show */
-	at(): Promise<string> { return this.p.locator('.set .hdr .ptr').innerText({ timeout: 1000 }).catch(() => ''); }
+	at(): Promise<string> { return this.p.locator('.set .hdr').getAttribute('data-at', { timeout: 1000 }).then((x) => x ?? '', () => ''); }
 	async node(ptr: string): Promise<void> {
 		if ((await this.at()) === (ptr || '/')) return;
 		const r = await this.show(ptr);
 		await this.click(r.locator('.lab'), `node ${ptr}`);
-		await this.p.waitForFunction((x) => document.querySelector('.set .hdr .ptr')?.textContent?.trim() === x, ptr || '/', { timeout: 5000 }).catch(() => {});
+		await this.p.waitForFunction((x) => document.querySelector('.set .hdr')?.getAttribute('data-at') === x, ptr || '/', { timeout: 5000 }).catch(() => {});
 	}
 	/** an entry of the open menu, by what it says; '' = done, else why not */
 	async pick(says: (label: string) => boolean): Promise<string> {

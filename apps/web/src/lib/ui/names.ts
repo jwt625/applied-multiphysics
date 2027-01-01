@@ -2,6 +2,7 @@
 // Names of parts of the model for the fields that take them (NameBox.svelte).
 import type { Registry } from '@amp/spec';
 import { stepLength } from '@amp/geom/spec';
+import { plainType } from '../icons/map.ts';
 
 export interface NameChoice { id: string; label: string }
 type O = Record<string, unknown>;
@@ -35,7 +36,7 @@ export function nameChoices(data: unknown, reg: Registry, pointer: string): Name
 		const R = data.results, item = list(list(R.plots)[Number(cols[1])]?.items)[Number(cols[2])], t = list(R.tables).find((x) => x.id === item?.table), ev = list(R.evaluations).find((x) => x.id === t?.from);
 		return ev ? list(ev.items).map((x) => ({ id: String(x.id), label: typeof x.label === 'string' ? `${String(x.id)}, ${x.label}` : String(x.id) })) : null;
 	}
-	if (/^\/studies\/\d+\/physics$|^\/couplings\/\d+\/(from|to)$/.test(pointer)) return list(data.physics).map((p) => ({ id: String(p.id), label: `${String(p.id)}, ${String(p.type)}` }));
+	if (/^\/studies\/\d+\/physics$|^\/couplings\/\d+\/(from|to)$/.test(pointer)) return list(data.physics).map((p) => ({ id: String(p.id), label: `${String(p.id)}, ${plainType('phys', String(p.type))}` }));
 	return null;
 }
 

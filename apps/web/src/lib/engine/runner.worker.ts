@@ -101,9 +101,10 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		// a new model: nothing to draw, and nothing wrong
 		if (!parsed.spec.geometry.features.length) { post({ type: 'unavailable', id, reasons: opts.meshOnly ? [] : ['the geometry has no shape yet', ...reasons], ts: nowIso() }); return; }
 		// a mesh that would fill the memory is not built before the visitor says so
+		// (finer levels of a run that is there are planned with its memory and unknowns: post/mesh-study.ts)
 		const scale = opts.meshScale ?? 1;
 		let much = '';
-		if (!opts.anyway && (!opts.meshOnly || scale !== 1)) try { much = tooMany(meshEstimate(activeData(parsed.data) as Record<string, unknown>) / scale ** (parsed.spec.geometry.dim === 3 ? 3 : 2)); } catch { /* the mesher says what is wrong */ }
+		if (!opts.anyway && scale >= 1 && (!opts.meshOnly || scale !== 1)) try { much = tooMany(meshEstimate(activeData(parsed.data) as Record<string, unknown>, opts.meshOnly ? {} : { study: study?.id ?? '' }) / scale ** (parsed.spec.geometry.dim === 3 ? 3 : 2)); } catch { /* the mesher says what is wrong */ }
 		if (much && !opts.meshOnly) { post({ type: 'unavailable', id, reasons: [...reasons, much], ts: nowIso() }); return; }
 		progress('mesh', 0);
 		let mesh: Mesh;

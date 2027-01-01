@@ -7,7 +7,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 Building a model by hand: the page warns before a mesh that is too large, and lists, names and messages read as in the model tree.
 
-- New: before a mesh is built, its number of elements is estimated. Above 3 million the picture takes a size of its own, and Compute asks first: "Compute anyway" goes on. Before, changing a length from mm to um could fill the memory of the page.
+- New: before the mesh of a 3D model is built, its number of elements is estimated, with every refinement and without what is cut out. Above 3 million the picture takes a size of its own, and Compute asks first: "Compute anyway" goes on. A sweep solves its other points and offers the same for those that are too large. What was allowed stays allowed until the model is changed. Before, changing a length from mm to um could fill the memory of the page.
 - New: a name typed into a selection that fits nothing is in the list of what is missing, and "drop it" takes it away.
 - New: settings such as azimuthal orders, angles and the copies of an array say on hover what to type, and the columns of a table can be chosen.
 - Changed: physics, studies and couplings have one name everywhere, in menus, forms, the model tree and messages. The name used in a file is shown on hover.
