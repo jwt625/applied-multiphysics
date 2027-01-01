@@ -133,7 +133,7 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
 - [x] Guard for heavy jobs, tested: limit, alone, waiting
 - [ ] 0A Cost ledger
 - [ ] 0B Browser limits
-- [ ] 0C Factor study
+- [x] 0C Factor study
 - [ ] 0D GPU study
 - [ ] Gate 0
 - [ ] Wave 1
@@ -163,3 +163,6 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
   dispersion-reactor is fifth by accuracy but uses none of these factors, so it says nothing. One round alone is not enough (bimetal-strip 2.3e-3, die-warpage-3d 1.9). Real positive systems used conjugate gradients with the 32 bit factor as preconditioner, the others plain correction. Speed was not measured: the trial ran JavaScript kernels.
 - Decision D4: 32 bit factors everywhere, with correction until it is below 1e-7 and a fallback to 64 bit; never 32 bit alone for a result. Work item 1C starts now on branch `solver-32bit`, ahead of gate 0.
 - 2026-12-31 22:07 PST Eigenvalue trials finished: with the search tolerance at 1e-6 and no correction, box-acoustics agrees within 1.1e-9 and pzt4-cube within 1.4e-8. cylinder-cavity (3D, 36,832 unknowns) did not finish in 150 s in any 32 bit mode; cause unknown, given to work item 1C. Disk fell to 4.3 GB because the system swapped 7 GB; limits of the guard lowered from 14 GB and 6 jobs to 10 GB and 5.
+- 2026-12-31 22:45 PST Factor study finished (`research/factor-study.md`). Order of wave 1 from it: (1) AMD and the WASM factor for driven 2D waves, eddy currents, heat harmonics and the equation interface; (2) dissection on the matrix graph for 3D; (3) 32 bit factors with correction (in work since 22:10); (4) memory of the 64 bit factor; (5) fused multiply-add and joining of children in WASM. Wave 2 must split large fronts: branches alone stop at 2.7 times.
+  Dropped: cache blocking alone (at most 1.05 times), a compiled library (at most 1.4), `order3d.mjs`, dissection in 2D. Later, not now: low-rank blocks (at most 1.4 times less memory).
+  Open from it: 32 bit error of eight matrices; they are covered by the gates of the 32 bit work on whole models. Work on orders: branch `solver-orders`.
