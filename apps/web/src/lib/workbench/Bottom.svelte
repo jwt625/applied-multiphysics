@@ -78,7 +78,7 @@
 	/** studies that the open table reads and that have no results: computed from here, not stood in for by another one */
 	const tblNeeds = $derived.by(() => {
 		if (sub === 'probes') return [];
-		const own = s.solution ? runStudies(s.model.data, s.solvedStudy) : [];
+		const own = s.sweep?.done ? [s.sweep.studyId] : s.solution ? runStudies(s.model.data, s.solvedStudy) : [];
 		return tableStudies(s.model.data, sub).filter((x) => !own.includes(x));
 	});
 	/** none of its studies has results */

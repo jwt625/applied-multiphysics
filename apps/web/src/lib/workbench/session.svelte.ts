@@ -1032,9 +1032,9 @@ export class Session {
 		this.stopRefine();
 		const tok = ++this.accToken;
 		const conv = caseConvergence(this.caseInfo?.id ?? 'N/A', this.caseInfo?.data ?? null, def.metric);
-		const results = (this.model.data as { results?: unknown } | null)?.results ?? null;
+		const data = this.model.data, study = this.solvedStudy;
 		const startedAt = performance.now();
-		const rec = async (h: number, sol: Solution, mesh: Mesh, ms: number): Promise<LevelRecord> => ({ h, dof: sol.stats.dof, ms, ...(await levelValues(def, sol, mesh, params, results, this.post)), meshHash: mesh.hash, cells: mesh.cells.domain.length });
+		const rec = async (h: number, sol: Solution, mesh: Mesh, ms: number): Promise<LevelRecord> => ({ h, dof: sol.stats.dof, ms, ...(await levelValues(def, sol, mesh, params, data, study, this.post)), meshHash: mesh.hash, cells: mesh.cells.domain.length });
 		const levels: LevelRecord[] = [await rec(1, sol0, mesh0, ms0)];
 		const hs = conv.hFactors.filter((h) => h < 1);
 		const put = (st: Partial<AccState>) => { if (tok === this.accToken) this.acc = { status: 'running', levels: [...levels], next: null, conv, def, reason: '', doneAt: 0, startedAt, ...st }; };

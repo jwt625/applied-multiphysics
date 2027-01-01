@@ -93,7 +93,7 @@
 		})();
 	});
 	/** a study that the group reads and that is not solved */
-	const needs = $derived(s.solution ? (out?.errors.length ? (plotUnsolved(spec, group, s.solvedStudy)[0] ?? null) : null) : saved && s.status !== 'solving' && studiesOf(spec).length > 1 ? studyOfPlot(spec, group) : null);
+	const needs = $derived(s.solution ? (out?.errors.length ? (plotUnsolved(spec, group, s.solvedStudy)[0] ?? null) : null) : saved && s.status !== 'solving' && !s.sweep?.done && studiesOf(spec).length > 1 ? studyOfPlot(spec, group) : null);
 	const stale = $derived(!growing && !!s.solution && s.staleSolution);
 	const note = $derived(out ? [...out.notes, ...(growing ? [] : [`${fmtMs(out.ms)}`])].join('; ') : '');
 </script>
