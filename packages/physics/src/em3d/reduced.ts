@@ -7,11 +7,24 @@
 // of two field errors; compare J. S. Hesthaven, G. Rozza, B. Stamm, Certified Reduced Basis Methods, Springer 2016, ch. 3).
 // The products Q^T S Q, Q^T M_g Q, Q^T T_s Q are exact sums over the cells. Where to solve next: where the last solution
 // changed S most. Each full solution is first compared with what the basis said there, a measured error; the search ends
-// when two checks in a row are below the tolerance, the second one in the middle of the widest gap.
+// when two checks in a row are below the tolerance, the second one in the middle of the widest gap. After that every combined field
+// is checked in the equations of its own frequency and solved in full where it does not meet them (COMBINED_RESIDUAL; em3d/driven.ts).
 
 import { CMat, cluFactor, cluSolve } from '@amp/core/la/dense';
 import { cabs, cadd, cmul, type Cx } from './elements.ts';
 import { cvec, dotT, type CVec, type CellMedia, type DrivenSolver, type Sheet } from './solver.ts';
+
+/**
+ * Largest relative residual of a combined field in the equations of its frequency; above it the frequency is solved in full.
+ * S cannot tell: its error is second order in the error e of the field, those of the powers and of the gain are first order.
+ * With D = Im(e^H A e) / (2 omega mu0), the power that e alone would take up, a part P of the budget is off by at most
+ * 2 sqrt(P D) + D, and e = -A^-1 r goes to zero with the residual r. The factor between the two depends on the model and is
+ * measured, not bounded: the largest error over residual in four models was 4.1 for a power (W of 1 W sent in)
+ * and 1.9 for the gain (relative), both in a dense sweep of a tapered slot antenna (2027-01-01). 1e-5 therefore stands for a
+ * few 1e-5 in powers and gain; the iteration of a full solution ends at 1e-6. The sum of the budget is no check: errors of its parts can
+ * cancel in it.
+ */
+export const COMBINED_RESIDUAL = 1e-5;
 
 /** What the equations consist of at one frequency. */
 export interface SweepFrame { k0: number; md: CellMedia; sheets: Sheet[]; V: CVec[]; read: Cx[]; src: Cx[] }
@@ -90,11 +103,28 @@ export class ReducedSweep {
     return { y, p: this.v.map((row) => this.v.map((_, j) => row.reduce((a: Cx, z, i) => cadd(a, cmul(z, [y.re[m * i + j]!, y.im[m * i + j]!])), [0, 0]))) };
   }
   /** S from the basis. */
-  sParameters(fr: SweepFrame): Cx[][] { return toS(this.small(fr).p, fr); }
+  sParameters(fr: SweepFrame): Cx[][] { return toS(this.at(fr).p, fr); }
+  /** Coordinates that were checked (`hold`), by frequency: a later field in the basis does not change them. */
+  private held = new Map<SweepFrame, { y: CMat; p: Cx[][] }>();
+  /**
+   * From now on `column` and `sParameters` give this frequency as they do now; with `xs`, the fields solved in full there (one per
+   * source, taken into the basis before), they give these fields, not the combination that the small system makes of the basis:
+   * that one is nowhere checked, and its residual can be many times that of the solved field.
+   */
+  hold(fr: SweepFrame, xs?: readonly CVec[]): void {
+    if (!xs) { this.held.set(fr, this.small(fr)); return; }
+    const n = this.Q.length, m = xs.length, y = new CMat(n, m, new Float64Array(n * m), new Float64Array(n * m));
+    this.Q.forEach((q, i) => xs.forEach((x, j) => {
+      let r = 0, c = 0; for (let k = 0; k < q.re.length; k++) { r += q.re[k]! * x.re[k]! + q.im[k]! * x.im[k]!; c += q.re[k]! * x.im[k]! - q.im[k]! * x.re[k]!; }
+      y.re[m * i + j] = r; y.im[m * i + j] = c;
+    }));
+    this.held.set(fr, { y, p: fr.V.map((v) => xs.map((x) => dotT(v, x))) });
+  }
+  private at(fr: SweepFrame): { y: CMat; p: Cx[][] } { return this.held.get(fr) ?? this.small(fr); }
   /** Field of source j from the basis, and V^T of it. */
   column(fr: SweepFrame, j: number): { x: CVec; p: Cx[] } {
-    const { y, p } = this.small(fr), m = this.v.length, x = cvec(this.s.pat.n);
-    this.Q.forEach((q, i) => { const a = y.re[m * i + j]!, b = y.im[m * i + j]!; for (let k = 0; k < x.re.length; k++) { x.re[k]! += a * q.re[k]! - b * q.im[k]!; x.im[k]! += a * q.im[k]! + b * q.re[k]!; } });
+    const { y, p } = this.at(fr), m = this.v.length, x = cvec(this.s.pat.n);
+    this.Q.slice(0, y.re.length / m).forEach((q, i) => { const a = y.re[m * i + j]!, b = y.im[m * i + j]!; for (let k = 0; k < x.re.length; k++) { x.re[k]! += a * q.re[k]! - b * q.im[k]!; x.im[k]! += a * q.im[k]! + b * q.re[k]!; } });
     return { x, p: p.map((row) => row[j]!) };
   }
 
@@ -104,7 +134,7 @@ export class ReducedSweep {
     const diff = (a: Cx[][], b: Cx[][]): number => Math.max(...a.flatMap((row, i) => row.map((z, j) => cabs([z[0] - b[i]![j]![0], z[1] - b[i]![j]![1]]))));
     const take = (i: number, check: boolean): number => {
       const c = solve(i), e = check ? diff(toS(c.map((_, a) => c.map((z) => z.p[a]!)), frames[i]!), r.sParameters(frames[i]!)) : NaN;
-      have[i] = 1; r.solved.push(i); r.errors.push(e); r.add(c.map((z) => z.x), frames[i]!.V); return e;
+      have[i] = 1; r.solved.push(i); r.errors.push(e); const xs = c.map((z) => z.x); r.add(xs, frames[i]!.V); r.hold(frames[i]!, xs); return e;
     };
     take(0, false); let S = frames.map((f) => r.sParameters(f)); take(N - 1, true);
     for (let good = 0; good < 2 && r.solved.length < N;) {
