@@ -52,11 +52,11 @@ const MODEL = { physics: [{ id: 'p' }, { id: 'q' }], studies: [{ id: 'a', type: 
 		evaluations: [{ id: 'ev', data: 'da', items: [] }], tables: [{ id: 't', from: 'ev' }],
 		plots: [{ id: 'one', type: 'plot2d', data: 'da', items: [] }, { id: 'two', type: 'plot1d', items: [{ id: 'l', type: 'linegraph', data: 'cut' }, { id: 'off', type: 'linegraph', data: 'da', enabled: false }] }, { id: 'three', type: 'plot1d', items: [{ id: 'g', type: 'tablegraph', table: 't' }] }] } };
 
-test('which study a plot waits for: through cut lines and tables, not for items that are off, a sweep answers for its study', () => {
-	assert.equal(unsolvedStudy(MODEL, 'da', null), null, 'the default run is the first study'); assert.equal(unsolvedStudy(MODEL, 'cut', null), 'b'); assert.equal(unsolvedStudy(MODEL, 'cut', 's'), null); assert.equal(unsolvedStudy(MODEL, 'ds', 'b'), null); assert.equal(unsolvedStudy(MODEL, undefined, 'b'), null);
+test('which study a plot waits for: through cut lines and tables, not for items that are off', () => {
+	assert.equal(unsolvedStudy(MODEL, 'da', null), null, 'the default run is the first study'); assert.equal(unsolvedStudy(MODEL, 'cut', null), 'b'); assert.equal(unsolvedStudy(MODEL, 'cut', 's'), 'b', 'a sweep is not the study it repeats'); assert.equal(unsolvedStudy(MODEL, 'ds', 'b'), 's', 'one solve is not the sweep'); assert.equal(unsolvedStudy(MODEL, undefined, 'b'), null);
 	assert.deepEqual(plotUnsolved(MODEL, 'one', 'a'), []); assert.deepEqual(plotUnsolved(MODEL, 'one', 'b'), ['a']); assert.deepEqual(plotUnsolved(MODEL, 'two', 'a'), ['b']); assert.deepEqual(plotUnsolved(MODEL, 'two', 'b'), []); assert.deepEqual(plotUnsolved(MODEL, 'three', 's'), ['a']); assert.deepEqual(plotUnsolved(MODEL, 'gone', 'a'), []);
 	assert.equal(plotWaited(MODEL, 'two', 'a', 'b'), true); assert.equal(plotWaited(MODEL, 'two', 'b', 'b'), false); assert.equal(plotWaited(MODEL, 'one', 'a', 'b'), false);
-	assert.equal(plotReads(MODEL, 'two', 'b'), true); assert.equal(plotReads(MODEL, 'two', 's'), true, 'the study of the sweep'); assert.equal(plotReads(MODEL, 'two', 'a'), false); assert.equal(plotReads(MODEL, 'three', null), true, 'the default run'); assert.equal(plotReads(MODEL, null, 'a'), false);
+	assert.equal(plotReads(MODEL, 'two', 'b'), true); assert.equal(plotReads(MODEL, 'two', 's'), false, 'a sweep is not the study it repeats'); assert.equal(plotReads(MODEL, 'two', 'a'), false); assert.equal(plotReads(MODEL, 'three', null), true, 'the default run'); assert.equal(plotReads(MODEL, null, 'a'), false);
 	// opened before anything was solved: it stays when the first run answers for it
 	assert.equal(plotStays(MODEL, 'two', undefined, 'b'), true); assert.equal(plotStays(MODEL, 'two', undefined, 'a'), false); assert.equal(plotStays(MODEL, null, undefined, 'b'), false);
 	assert.equal(plotStays(MODEL, 'two', 'a', 'b'), true); assert.equal(plotStays(MODEL, 'two', 'b', 'b'), false);
@@ -67,7 +67,7 @@ test('a table over a sweep: one solved point is no curve, the plot asks for the 
 	assert.equal(sweepOfTable(m, g.items[0]!), 's'); assert.equal(sweepOfTable(MODEL, g.items[0]!), null);
 	assert.deepEqual(plotUnsolved(m, 'three', 'b'), ['s']); assert.deepEqual(plotUnsolved(m, 'three', 's'), []); assert.deepEqual(plotUnsolved(m, 'three', 'a'), ['s']);
 	assert.equal(plotStays(m, 'three', 'b', 's'), true); assert.equal(plotStays(m, 'three', undefined, 'b'), false);
-	const run = { solution: { steps: { kind: 'freq', name: 'frequency', unit: 'Hz', values: [1, 2] }, fields: [], scalars: {} }, studies: ['b', 's'] } as unknown as Parameters<typeof plot1dData>[3];
+	const run = { solution: { steps: { kind: 'freq', name: 'frequency', unit: 'Hz', values: [1, 2] }, fields: [], scalars: {} }, studies: ['b'] } as unknown as Parameters<typeof plot1dData>[3];
 	const d = await plot1dData({} as Parameters<typeof plot1dData>[0], m, g, run);
 	assert.deepEqual([d.series, d.errors], [[], [{ id: 'g', message: notSolvedText('s') }]]);
 });

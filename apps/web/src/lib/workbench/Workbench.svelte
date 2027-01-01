@@ -398,7 +398,7 @@
 
 	// Compute delivered a full-resolution solution: show it (a later manual mode click is not undone)
 	let seenSolved = 0;
-	/** study of the previous solve (null = the default run, undefined = nothing solved yet): a solve of another study shows a plot group of that study */
+	/** study of the previous solve (undefined = nothing solved yet): a solve of another study shows a plot group of that study */
 	let lastSolved: string | null | undefined;
 	/** the link names a field of the quick view, not a plot */
 	let quickLink = false;
@@ -416,7 +416,12 @@
 			const g0 = waited ? null : lastSolved === undefined ? (quickLink ? null : openingPlot(data, ranChoice)) : (records !== undefined || drivenWave3d(data)) && st !== lastSolved ? firstPlotForStudy(data, st) : null;
 			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); place(g0.id, g0.type); }
 			else if (g0) place(g0.id, g0.type);
-			else if (st !== (lastSolved ?? null) || plot2d) { const g = plotGroupForStudy(data, st, plot2d); if (g !== plot2d) { plot2d = g; if (pane !== '1d' || !(waited || plotReads(data, plot1d, st))) pane = '2d'; } }
+			else if ((lastSolved !== undefined && st !== lastSolved) || plot2d) {
+				const g = plotGroupForStudy(data, st, plot2d), keeps = pane === '1d' && (waited || plotReads(data, plot1d, st)), line = g === null && !keeps ? firstPlotForStudy(data, st) : null;
+				if (g !== plot2d) { plot2d = g; if (!keeps) pane = '2d'; }
+				// a sweep mostly has its curve only
+				if (line) place(line.id, line.type);
+			}
 			lastSolved = st;
 			treeToPlot();
 		});
