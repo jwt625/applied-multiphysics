@@ -10,11 +10,12 @@
 # quadratic elements, 25917 nodes, 63 steps. Same inputs. Peak of the absorber event 30.9 pW (frozen run 31.4), of the chip hit
 # 1319 pW (1282), ratio 42.7 (40.8), decay of the absorber event 8.06 ms (8.20), sensor at rest 91.83 mK (92.00).
 # The height of the chip hit depends strongly on t_p: the frozen run gives a ratio of 137 at 1 us and 3.8 at 50 us.
-# Comparison not finished.
+# Compared with the simulation in the paper after the run was frozen: there the chip hit peaks at 0.043 of the absorber event, here
+# at 40.8 times it. No event length from 1 to 50 us comes near; cause open (runs/blind-frozen/carlson2026-pulses/COMPARISON.md).
 schema: amp-spec/0
 id: tes-chip-pulses
 title: "Heat pulses in a superconducting thermometer chip"
-description: "A transition edge sensor is a superconducting thermometer: a tiny metal film held at the temperature where it turns superconducting, here 92 mK. It measures the heat that a decaying atom leaves in a gold plate, the absorber. This model starts from the chip at rest and lets 1 pJ of heat appear within about 20 us, in the middle of the absorber or in the silicon under the sensor. Heat from the absorber reaches the sensor through a gold ribbon and dies away over milliseconds. Heat in the silicon reaches the sensor at once, as a short and much higher spike. Its height depends strongly on how fast the energy appears, so change the time constant of the event as well. Set the two energies to choose the event. Status: comparison not finished."
+description: "A transition edge sensor is a superconducting thermometer: a tiny metal film held at the temperature where it turns superconducting, here 92 mK. It measures the heat that a decaying atom leaves in a gold plate, the absorber. This model starts from the chip at rest and lets 1 pJ of heat appear within about 20 us, in the middle of the absorber or in the silicon under the sensor. Heat from the absorber reaches the sensor through a gold ribbon and dies away over milliseconds. Heat in the silicon reaches the sensor at once, as a short and much higher spike. This does not agree with the published simulation of the chip, where such a hit gives only about 4 % of the signal of an absorber event; here it gives about 40 times as much. We do not know why; the tab Compared says more. The height of the spike depends strongly on how fast the energy appears, which the paper does not state, so change the time constant of the event as well. Set the two energies to choose the event. A run takes about 40 s. The mesh is coarse to keep it short: the ratio of the two peaks is 42.7, 4.6 % above the 40.8 of the finer run that was compared."
 params:
   T_bath: {value: 20, unit: mK, range: [10, 60], description: "temperature of the cryostat (bath) under the two long pads"}
   T_c: {value: 92, unit: mK, description: "transition temperature: the sensor is held here"}

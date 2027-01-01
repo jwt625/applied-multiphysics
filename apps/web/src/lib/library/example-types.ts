@@ -73,6 +73,7 @@ export const EXAMPLE_TYPES: Readonly<Record<string, readonly ExampleType[]>> = {
 	'si-slab-tm0': ['analytic'],
 	'si-rib-waveguide': ['paper-sim'],
 	'tes-chip-steady': ['paper-sim'],
+	'tes-chip-pulses': ['paper-sim'],
 	'box-acoustics': ['textbook', 'analytic'],
 	'poisson-square': ['analytic'],
 	'heated-wire': ['benchmark', 'textbook', 'analytic'],
@@ -240,6 +241,15 @@ export const EXAMPLE_NOTES: Readonly<Record<string, { see?: string; text?: strin
 		'The published figures do not fit each other either. Temperatures and conductances in Fig. 5b of the paper imply roughly 3 to 4.5 nW, Fig. 4b shows 1.7 nW. They show the chip with and without the opening, but in our model the two differ by only 3 to 6 % in heat. We do not know why.',
 		'Our own observation, not a statement of the paper: the number 5.3 stands there twice, in Table II as 5.3 W/(m2 K) for the joint, and in Fig. 5b as 5.3 uW/K between absorber and sensor (both p. 3 of the accepted version).',
 	] },
+	'tes-chip-pulses': { more: [
+		'We built and ran this model before looking at the published pulses. One value has a limit, set before the first solve: the peak of a hit in the silicon over the peak of an event in the absorber, within 35 %. The published values are a simulation, not a measurement.',
+		'It misses by far. The published ratio is 0.043, read from a plot; the text of the paper says about a tenth. Ours is 40.8. In the paper a hit in the silicon gives a much weaker signal than an event in the absorber, here a much stronger one. We do not know why.',
+		'The paper does not say how long the heat takes to appear. We chose a time constant of 5 us. With 1 us the ratio is 137, with 50 us 3.8, so the size of the miss depends on our choice.',
+		'The miss itself does not. After the spike, the slow part of the hit is 0.23 to 0.25 of the absorber event in every run we made, 5 to 6 times the published ratio. We looked at this part after we knew the published values.',
+		'The decay of the absorber event, 8.2 ms, is no result: one value of the model was set so that it matches the paper. With a perfect joint between sensor and ribbon the decay stays at 7.0 ms or below, so that case could not be compared.',
+		'The peak of the absorber event is 31 pW against 130 pW in the paper. It has no limit, because the paper does not state the energy; we assumed 1 pJ for both events.',
+		'The compared run has a finer mesh. The model on this page is coarse: its ratio is 42.7, 4.6 % higher, and its absorber event peaks at 30.9 pW. Most dimensions are read from drawings. How pad sizes, ribbon sizes and the coupling between metal and silicon change the ratio was not tried.',
+	] },
 	'silicon-hot-strip': { text: 'Example with example dimensions and power' },
 	'egg-in-changing-water': { text: 'Example dimensions; the heat capacities are calculated from the composition, not measured' },
 	'silicone-layer-well-shrinkage': { text: 'The blind result is on the model without the layer' },
@@ -253,6 +263,7 @@ export const EXAMPLE_NOTES: Readonly<Record<string, { see?: string; text?: strin
  *  the citation of the record). Needed for every model whose type is not 'none' (test/filters.test.ts). */
 export const REFERENCES: Readonly<Record<string, string>> = {
 	'tes-chip-steady': 'Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672, simulation',
+	'tes-chip-pulses': 'Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672, simulation',
 	'nafems-t4': 'NAFEMS benchmark T4; series solution',
 	'pn-junction': 'Built-in voltage in closed form (Hu); peak field from the first integral of the Poisson-Boltzmann equation',
 	'devsim-diode-1d': 'DEVSIM, example diode_1d in extended precision',

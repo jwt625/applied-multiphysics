@@ -5,6 +5,7 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
+- New model: heat pulses in the superconducting thermometer chip at 20 mK (Carlson et al. 2026). It starts from the chip at rest; 1 pJ of heat then appears in the gold absorber or in the silicon under the sensor. Compared with the simulation in the paper, it misses by far: a hit in the silicon gives about 40 times the signal of an event in the absorber, in the paper about 4 % of it. The cause is not known, and the paper does not state how long an event lasts. A run takes about 40 s.
 - New: 2D electromagnetic waves have the setting "permittivity: low-frequency", as 3D has. A band structure then takes the permittivity of a library material instead of asking for a typed one. Results of existing models are unchanged.
 - Fixed: shapes that are not finished no longer empty the picture when many others follow, or when there are two of them. Only they, and shapes made from them, are left out and named.
 - Moving the pointer over the names of a long selection no longer holds up the page: 604 faces took up to 0.19 s for each name, now less than 0.05 s.
