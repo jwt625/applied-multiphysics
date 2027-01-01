@@ -15,12 +15,17 @@ export const ORIGINS: ReadonlyArray<{ id: string; label: string; tip: string; so
 	{ id: 'paper', label: 'Paper', tip: 'reported in a paper', source: true },
 	{ id: 'paper_model_input', label: 'Model input of a paper', tip: 'a paper used it in its own model and did not measure it', source: true },
 	{ id: 'figure_digitized', label: 'Read off a figure', tip: 'taken from a plot', source: true },
+	{ id: 'paper_exact', label: 'Paper, exact value', tip: 'stated as an exact value in the text or a table of a paper', source: true },
 	{ id: 'textbook', label: 'Textbook', tip: 'value or formula of a textbook', source: true },
 	{ id: 'standard', label: 'Standard', tip: 'fixed by a standard or design code', source: true },
 	{ id: 'benchmark', label: 'Benchmark', tip: 'input of a published benchmark case', source: true },
 	{ id: 'reference_correlation', label: 'Reference formula', tip: 'from a reference equation at the stated condition', source: true },
+	{ id: 'analytic', label: 'Closed formula', tip: 'from a closed formula of the theory', source: true },
 	{ id: 'derived', label: 'Derived', tip: 'computed from other sourced values; say how', source: true },
 	{ id: 'inference', label: 'Estimate', tip: 'concluded from indirect evidence; say from what', source: true },
+	{ id: 'template', label: 'Default of a template', tip: 'the default of a template, kept because the source of the model does not state it', source: true },
+	{ id: 'sensitivity', label: 'Variant of a study', tip: 'changed on purpose to see how much the result depends on it', source: false },
+	{ id: 'memory', label: 'Kept default', tip: 'a default that was kept and has no source', source: false },
 	{ id: 'user', label: 'Own choice', tip: 'chosen for this model; not data', source: false },
 	{ id: 'unknown', label: 'Not known', tip: 'the origin is not known', source: false }
 ];

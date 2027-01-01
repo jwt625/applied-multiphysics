@@ -14,9 +14,9 @@
 	import TableField from './TableField.svelte';
 	import { tableOf } from './table';
 	import type { Picking } from '../workbench/picking.svelte';
-	import { quantityFromText, setComponent, someFromText, someText, structureFromText, text as str, vectorBoxes } from './field-values';
+	import { asList, quantityFromText, setComponent, someFromText, someText, structureFromText, text as str, vectorBoxes } from './field-values';
 
-	let { f, onset, resolve, issue = '', dim = 2, choices, parts, pick, tryOptions, table }: { /** lists of points, layers or path points are edited as a table */ table?: Omit<ComponentProps<typeof TableField>, 'f' | 't' | 'resolve'> & { heads?: readonly string[] }; /** choices of a list that cannot work, with the reason */ tryOptions?: (f: Field, options: readonly string[]) => Map<string, string>; f: Field; /** fills selections from the picture */ pick?: { with: Picking; data: unknown; label: string; start: (f: Field, on: boolean) => void }; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
+	let { f, label = f.key, slots, onset, resolve, issue = '', dim = 2, choices, parts, pick, tryOptions, table }: { /** what stands before it, when that is not its key */ label?: string; /** how many numbers a list of fixed ones has here */ slots?: number; /** lists of points, layers or path points are edited as a table */ table?: Omit<ComponentProps<typeof TableField>, 'f' | 't' | 'resolve'> & { heads?: readonly string[] }; /** choices of a list that cannot work, with the reason */ tryOptions?: (f: Field, options: readonly string[]) => Map<string, string>; f: Field; /** fills selections from the picture */ pick?: { with: Picking; data: unknown; label: string; start: (f: Field, on: boolean) => void }; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
 
 	const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 	const from = nameSource();
@@ -26,7 +26,9 @@
 
 	/** a vector without a fixed length has the components of the space */
 	const n = $derived(f.widget.kind === 'vector' ? (f.widget.n ?? dim) : 0);
-	const dimOf = $derived('dim' in f.widget ? f.widget.dim : undefined);
+	const dimOf = $derived('dim' in f.widget && !('bare' in f.widget && f.widget.bare) ? f.widget.dim : undefined);
+	/** one number of a list; the others that are not chosen yet stay open */
+	const putOne = (i: number, size: number, v: unknown) => { const a = Array.from({ length: size }, (_, k): unknown => (k === i ? v : ((f.value as unknown[] | undefined)?.[k] ?? ''))); onset(f.pointer, a.every((x) => x === '') ? undefined : a); };
 	const list = $derived(f.widget.kind === 'snippet' && f.widget.items ? { ...f.widget.items, n: f.widget.items.n ?? dim } : undefined);
 	const rows = $derived(table ? tableOf(f, { dim, ...(table.heads ? { names: table.heads } : {}) }) : null);
 	const KINDS: Record<string, string> = { dom: 'dom: a body', bnd: 'bnd: a side', edg: 'edg: an edge', pnt: 'pnt: a point' };
@@ -45,7 +47,7 @@
 	<TableField {f} t={rows} {resolve} {...table} />
 {:else}
 <div class="row" class:bad={!!issue} class:open={onlyOpen(issue)} data-key={f.key} data-pointer={f.pointer}>
-	<span class="k" data-tip={tipOf(f.value)}>{f.key}{f.required ? '' : '?'}</span>
+	<span class="k" data-tip={tipOf(f.value)}>{label}{f.required ? '' : '?'}</span>
 	<span class="v">
 		{#if choices}
 			<NameBox value={f.value} single={f.widget.kind === 'string'} {choices} tip={about} invalid={!!issue} required={f.required} onset={(v) => onset(f.pointer, v)} />
@@ -56,26 +58,42 @@
 				<TextCommit mono width="64px" value={q.unit} show={unitLabel(q.unit) || q.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: q.value, unit: u })} />
 			{:else}
 				<TextCommit mono names={formula} quiet value={str(f.value)} show={quantityLabel(str(f.value))} tip={tipOf(f.value)} invalid={!!issue} placeholder={`quantity [${f.widget.dim}]`} oncommit={(s) => onset(f.pointer, quantityFromText(s, f.value, dimOf))} />
-				<span class="dim u">[{f.widget.dim === '*' ? 'any' : f.widget.dim}]</span>
+				{#if !f.widget.bare}<span class="dim u">[{f.widget.dim === '*' ? 'any' : f.widget.dim}]</span>{/if}
 			{/if}
 		{:else if f.widget.kind === 'vector'}
 			{@const v = vectorBoxes(f.value, n)}
+			{@const plain = f.widget.list}
 			{#each v.parts as c, i (i)}
-				<TextCommit mono names={formula} quiet value={str(c)} show={quantityLabel(str(c))} tip={`${tipOf(v.unit === null ? c || undefined : f.value)}\ncomponent ${i + 1}; a whole vector such as 1, 2, 3 mm fills all`} placeholder={`${f.widget.dim === '1' ? '' : f.widget.dim}`} oncommit={(s) => onset(f.pointer, setComponent(f.value, i, s, n, dimOf))} />
+				<TextCommit mono names={f.widget.numbers ? undefined : formula} quiet value={str(c)} show={quantityLabel(str(c))} tip={`${tipOf(v.unit === null ? c || undefined : f.value)}\ncomponent ${i + 1}; a whole vector such as 1, 2, 3 mm fills all`} placeholder={`${f.widget.dim === '1' ? '' : f.widget.dim}`} oncommit={(s) => { const x = setComponent(f.value, i, s, n, dimOf); onset(f.pointer, plain ? asList(x) : x); }} />
 			{/each}
 			{#if v.unit !== null}<TextCommit mono width="52px" value={v.unit} show={unitLabel(v.unit) || v.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: v.parts, unit: u })} />{/if}
 		{:else if f.widget.kind === 'selection'}
 			{@const tip = `${f.widget.kinds.map((k) => KINDS[k] ?? k).join(', ')}${issue ? `\n${issue}` : ''}`}
 			{#if pick}<span class="sel"><SelectionField pointer={f.pointer} value={f.value} kinds={f.widget.kinds} {parts} picking={pick.with} data={pick.data} label={pick.label} {tip} invalid={!!issue} required={f.required} onpick={(on) => pick!.start(f, on)} onset={(ids) => pick!.with.set(ids, f.pointer)} /></span>
 			{:else}<NameBox value={f.value} {parts} kinds={f.widget.kinds} {tip} invalid={!!issue} onset={(v) => onset(f.pointer, v)} />{/if}
+		{:else if f.widget.kind === 'words'}
+			{@const size = f.widget.n}
+			{#each { length: size } as _, i (i)}
+				<TextCommit mono value={str((f.value as unknown[] | undefined)?.[i])} tip={`${about}\n${i + 1} of ${size}`} invalid={!!issue} oncommit={(s) => putOne(i, size, s.trim())} />
+			{/each}
+		{:else if f.widget.kind === 'each'}
+			{@const w = f.widget}
+			{@const now = (f.value as unknown[] | undefined) ?? []}
+			{@const size = Math.max(now.length, Math.min(w.max, slots ?? now.length + 1))}
+			{#each { length: size } as _, i (i)}
+				<select value={str(now[i] ?? '')} aria-label={`${label} ${i + 1}`} data-tip={`${about}${size > 1 ? `\n${i + 1} of ${size}` : ''}`} onchange={(e) => { const s = (e.currentTarget as HTMLSelectElement).value; putOne(i, size, s === '' ? '' : Number(s)); }}>
+					<option value="">(choose)</option>
+					{#each w.options as o (o)}<option value={String(o)}>{w.options.some((x) => x < 0) && o > 0 ? `+${o}` : o}</option>{/each}
+				</select>
+			{/each}
 		{:else if f.widget.kind === 'idlist'}
 			<TextCommit mono value={Array.isArray(f.value) ? f.value.join(' ') : ''} tip={`${about}\nnames with spaces between them`} invalid={!!issue}
 				oncommit={(s) => { const a = s.split(/[\s,]+/).filter(Boolean); onset(f.pointer, a.length ? a : undefined); }} />
 		{:else if f.widget.kind === 'some'}
 			<TextCommit mono value={someText(f.value)} tip={`${about}\nall, off, or some of ${f.widget.options.join(', ')}`} placeholder="all or names" invalid={!!issue} oncommit={(s) => onset(f.pointer, someFromText(s))} />
 		{:else if f.widget.kind === 'enum'}
-			<select value={str(f.value)} data-tip={[tipOf(f.value), ...[...no].map(([o, why]) => `${o}: not here, ${why}`)].join('\n')} onpointerenter={look} onfocus={look} onchange={(e) => onset(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
-				{#if !f.required}<option value="">(not set)</option>{/if}
+			<select value={str(f.value)} data-tip={[tipOf(f.value), ...[...no].map(([o, why]) => `${o}: not here, ${why}`)].join('\n')} onpointerenter={look} onfocus={look} onchange={(e) => { const s = (e.currentTarget as HTMLSelectElement).value; onset(f.pointer, s === '' ? undefined : f.widget.kind === 'enum' && f.widget.numbers ? Number(s) : s); }}>
+				{#if !f.required || f.value === undefined}<option value="">{f.required ? '(choose)' : '(not set)'}</option>{/if}
 				{#each f.widget.options as o}<option value={o} disabled={no.has(o)} title={no.get(o)}>{o}</option>{/each}
 			</select>
 		{:else if f.widget.kind === 'boolean'}

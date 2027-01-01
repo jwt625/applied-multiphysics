@@ -1,0 +1,93 @@
+{
+ "note": "computed values of the frozen main run; published: value, reading error, relative limit (none: report only)",
+ "targets": {
+  "printed": {
+   "ratio 1": 40.83402047009075,
+   "absorber peak pW": 31.38628
+  }
+ },
+ "published": {
+  "ratio 1": [
+   0.043,
+   0.012,
+   0.35
+  ],
+  "absorber peak pW": [
+   130,
+   3,
+   null
+  ]
+ },
+ "relative_error": {
+  "ratio 1": 948.6283830253664,
+  "absorber peak pW": -0.7585670769230769
+ },
+ "after_comparison": {
+  "slow": {
+   "printed": {
+    "ratio of peaks": 40.83402047009075,
+    "slow part, chip over absorber at 2 ms": 0.2393573847683532,
+    "peak of the chip hit over its slow part at 1 ms": 191.19424208053098
+   },
+   "printed layers 20 um": {
+    "ratio of peaks": 40.84115804575078,
+    "slow part, chip over absorber at 2 ms": 0.2390771977666678,
+    "peak of the chip hit over its slow part at 1 ms": 191.42900722446254
+   },
+   "printed fine steps": {
+    "ratio of peaks": 42.16592623474081,
+    "slow part, chip over absorber at 2 ms": 0.23936933729148904,
+    "peak of the chip hit over its slow part at 1 ms": 197.550497649305
+   },
+   "printed fine mesh": {
+    "ratio of peaks": 40.81921556494917,
+    "slow part, chip over absorber at 2 ms": 0.2396113038136513,
+    "peak of the chip hit over its slow part at 1 ms": 190.9199143194608
+   },
+   "printed | absorber 30 um": {
+    "ratio of peaks": 27.985142301162387,
+    "slow part, chip over absorber at 2 ms": 0.23992365626098566,
+    "peak of the chip hit over its slow part at 1 ms": 138.01898103777734
+   },
+   "printed | event 1 us": {
+    "ratio of peaks": 137.2429848169255,
+    "slow part, chip over absorber at 2 ms": 0.24267362342581858,
+    "peak of the chip hit over its slow part at 1 ms": 636.3814080799003
+   },
+   "printed | absorber 60 um": {
+    "ratio of peaks": 53.68364645407053,
+    "slow part, chip over absorber at 2 ms": 0.23906856140873986,
+    "peak of the chip hit over its slow part at 1 ms": 244.7171994695036
+   },
+   "printed | event 50 us": {
+    "ratio of peaks": 3.7735481140903553,
+    "slow part, chip over absorber at 2 ms": 0.23382598364019375,
+    "peak of the chip hit over its slow part at 1 ms": 17.260438902918064
+   },
+   "printed | energy 0.5 pJ": {
+    "ratio of peaks": 37.26307870076441,
+    "slow part, chip over absorber at 2 ms": 0.2366032324278634,
+    "peak of the chip hit over its slow part at 1 ms": 176.47152968935475
+   },
+   "printed | energy 1.5 pJ": {
+    "ratio of peaks": 42.386523085502766,
+    "slow part, chip over absorber at 2 ms": 0.24074218823062535,
+    "peak of the chip hit over its slow part at 1 ms": 197.361258319275
+   },
+   "printed 7.2 ms": {
+    "ratio of peaks": 43.29766505780865,
+    "slow part, chip over absorber at 2 ms": 0.22902627336228806,
+    "peak of the chip hit over its slow part at 1 ms": 215.25853954923198
+   },
+   "printed 9.2 ms": {
+    "ratio of peaks": 38.92155220617498,
+    "slow part, chip over absorber at 2 ms": 0.24708007474861096,
+    "peak of the chip hit over its slow part at 1 ms": 174.37003926721334
+   }
+  },
+  "heat from the feedback layer in 20 ms, fJ": {
+   "printed absorber": 236.23256368289145,
+   "printed chip": 75.37886116620575
+  }
+ }
+}

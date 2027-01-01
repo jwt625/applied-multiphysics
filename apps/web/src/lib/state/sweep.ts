@@ -9,7 +9,7 @@
 import { NODE_ID, PARAM_NAME, classifyString } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 import { FRESH } from '@amp/spec/fresh';
-import { allIds, entryIds, freshId, type EditResult } from './edit-ops.ts';
+import { allIds, freshId, idProblem, type EditResult } from './edit-ops.ts';
 
 type O = Record<string, unknown>;
 const isObj = (x: unknown): x is O => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -117,7 +117,8 @@ export const MAX_SWEEP_POINTS = 200;
 export function sweepProblem(data: unknown, def: SweepDef, isNew: boolean): string {
 	if (!NODE_ID.test(def.id)) return `'${def.id}' is not a valid study id`;
 	const studies = isObj(data) ? arr(data.studies).filter(isObj) : [];
-	if (isNew && entryIds(data).has(def.id)) return `id '${def.id}' is already used in this model`;
+	const taken = isNew ? idProblem(data, def.id) : '';
+	if (taken) return taken;
 	const inner = studies.find((s) => s.id === def.study);
 	if (!inner) return def.study ? `no study '${def.study}'` : 'choose the study to sweep';
 	if (inner.type === 'parametric') return 'a parametric study cannot sweep another parametric study';

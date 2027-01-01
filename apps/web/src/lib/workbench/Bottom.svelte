@@ -33,7 +33,9 @@
 	import { resultsOf } from '@amp/spec';
 	import { resultsClient, runOf, runStudies, type CellMeta, type ResultTable } from '../results/api.ts';
 	import { pinPatch, PIN_GROUP } from '../results/eval-pin.ts';
-	import { datasetStudy } from '../state/study-results.ts';
+	import { datasetStudy, tableStudies } from '../state/study-results.ts';
+	import { physicsOf } from '../results/chains.ts';
+	import SolveStudy from '../gfx/SolveStudy.svelte';
 	import { tableOverSweep } from './sweep-evals';
 
 	export type BottomTab = 'messages' | 'log' | 'progress' | 'timeline' | 'navigation' | 'memory' | 'table' | 'modes' | 'sweep' | 'measured' | 'compared';
@@ -73,12 +75,21 @@
 		const t = tblRun, sw = s.sweep, g = t && sw ? resultsOf(s.model.data).evaluations.find((x) => x.id === t.group) : null;
 		return t && sw && g && datasetStudy(s.model.data, g.data) === sw.studyId ? tableOverSweep(t, sw, s.active) : t;
 	});
+	/** studies that the open table reads and that have no results: computed from here, not stood in for by another one */
+	const tblNeeds = $derived.by(() => {
+		if (sub === 'probes') return [];
+		const own = s.sweep?.done ? [s.sweep.studyId] : s.solution ? runStudies(s.model.data, s.solvedStudy) : [];
+		return tableStudies(s.model.data, sub).filter((x) => !own.includes(x));
+	});
+	/** none of its studies has results */
+	const tblEmpty = $derived(tblNeeds.length > 0 && tblNeeds.length === tableStudies(s.model.data, sub).length);
 	let tblErr = $state('');
 	let tblBusy = $state(false);
 	let tok = 0;
 	$effect(() => {
 		const id = sub, data = s.model.data, sol = s.solution, mesh = s.mesh, params = s.activeParams, label = s.activeLabel, solvedStudy = s.solvedStudy;
 		if (tab !== 'table' || id === 'probes') return;
+		if (tblEmpty) { tok++; tblRun = null; tblErr = ''; tblBusy = false; return; }
 		const my = ++tok;
 		tblBusy = true;
 		void (async () => {
@@ -124,8 +135,7 @@
 		const data = s.model.data, sol = s.solution, mesh = s.mesh;
 		if (!rows.length || !mesh) return;
 		const studies = runStudies(data, s.solvedStudy);
-		const st = ((data as { studies?: Array<{ id?: string; physics?: string[] }> } | null)?.studies ?? []).find((x) => x.id === studies[0]);
-		const physicsId = st?.physics?.length === 1 ? st.physics[0] : undefined;
+		const P = physicsOf(data, studies[0]), physicsId = P.length === 1 ? String(P[0]!.id) : undefined;
 		// merged multiphysics solution (C11 FieldData.physics): each row's field gets the physics id of its tag
 		const tagOf = (name: string) => { const t = [...new Set((sol?.fields ?? []).filter((x) => x.name === name && x.physics).map((x) => x.physics!))]; return t.length === 1 ? t[0] : undefined; };
 		const rowsP = physicsId ? rows : rows.map((r) => { const b = r.field.split(' ')[0]!, t = b.includes('.') ? undefined : tagOf(b); return t ? { ...r, field: `${t}.${r.field}` } : r; });
@@ -221,7 +231,9 @@
 				</div>
 				<div class="list" bind:this={tbox}>
 					{#if sub !== 'probes'}
-						{#if tblErr}<div class="m dim">{tblErr}</div>
+						{#each tblNeeds as st (st)}<div class="m need"><SolveStudy {s} study={st} /></div>{/each}
+						{#if tblEmpty}<!-- nothing to show yet -->
+						{:else if tblErr}<div class="m dim">{tblErr}</div>
 						{:else if tbl}
 							{#each tbl.errors as e}<div class="m"><span class="na">not evaluated</span> {e}</div>{/each}
 							{#if tbl.rows.length}
@@ -299,6 +311,7 @@
 	.body { position: relative; flex: 1; min-height: 0; }
 	.scroll { position: absolute; inset: 0; overflow: auto; padding: 2px 0; }
 	.m { padding: 1px 8px; font-size: 11px; }
+	.need { display: flex; align-items: center; gap: 8px; }
 	.m[role='button']:hover { background: var(--hover); cursor: pointer; }
 	.l { padding: 0 8px; font-size: 11px; white-space: pre-wrap; }
 	.ts { color: var(--ink-3); }

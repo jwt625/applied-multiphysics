@@ -24,7 +24,7 @@ export interface PlotCtx {
 	data: unknown;
 	mesh?: Mesh | null;
 	sol?: Solution | null;
-	/** study of `sol` when it came from an explicit choice (session.solvedStudy) */
+	/** study of `sol` (session.solvedStudy); null: the first */
 	study?: string | null;
 	/** fields and scalars per physics type when no solution exists (RESULT_NAMES of @amp/physics) */
 	names?: Record<string, { fields: string[]; scalars: string[] }>;
@@ -95,8 +95,8 @@ function fieldsOf(ctx: PlotCtx): { phys: string; field: string | null; vector: s
 	const data = ctx.data;
 	const ph = isObj(data) ? arr(data.physics) : [];
 	const st = isObj(data) ? arr(data.studies) : [];
-	const own = ctx.sol ? runStudies(data, ctx.study) : [], mine = st.filter((s) => own.includes(str(s.id)));
-	const want = new Set((mine.length ? mine : st).flatMap((s) => (Array.isArray(s.physics) ? s.physics.map(String) : [])));
+	const own = ctx.sol ? runStudies(data, ctx.study)[0] : undefined, mine = own === undefined ? [] : physicsOf(data, own).map((p) => str(p.id));
+	const want = new Set(mine.length ? mine : st.flatMap((s) => (Array.isArray(s.physics) ? s.physics.map(String) : [])));
 	const p = ph.find((x) => want.has(str(x.id))) ?? ph[0];
 	const phys = str(p?.id);
 	if (ctx.sol) {

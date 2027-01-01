@@ -3,8 +3,30 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.3.6 - 2027-01-01
 
+In models with more than one study, every table and plot now shows the results of its own study. Before, it could show those of the study solved last.
+
+- Fixed: results of one study no longer stand in for those of another. After a sweep and then a single solve of the same model (or the other way round), a table could show the numbers, and a plot the field, of the study that was solved last. Now a table, plot, evaluation or answer of the agent shows values of its own study only. Where that study has no results it says so and offers to compute it.
+- Changed: a single solve is not counted as one point of a sweep, and the shown point of a sweep is not counted as the result of the study it repeats.
+
+## 0.3.5 - 2027-01-01
+
+More of a model can be set by clicking, without typing brackets or braces: doping, crystal axes, values that depend on direction, leaning walls. The camera and the hidden parts of a picture can be saved in the model.
+
+- New: lists in the settings have fields for each entry: doping, absorbing layers, circuit elements, values per region, and crystal axes as three numbers. Even or odd fields at a mirror, dispersion per material, and the number or values of contour lines are choices.
+- New: a material value that depends on direction has a small table: choose the symmetry, then type each component and the unit.
+- New: "Saved view" in the settings of Geometry, Mesh and each 2D or 3D plot: save the camera, go back to it, type its values, take hidden parts back, or remove it all. "Save the camera" is also in the right-click menu of these rows.
+- New: leaning walls and moved levels of an extrusion have fields and a table of positions.
+- New: sources and assumptions can point to more places, such as all conditions of a physics or the size of a refinement, and every kind of origin is in the list.
+- Changed: a material, condition or plot can have the same name as a layer of an extrusion. Two entries still cannot share a name.
+- Fixed: a material value with a component left out is shown as not filled in yet, not as an error about another symmetry.
+
+## 0.3.4 - 2026-12-31
+
+Fields for formulas and results offer a list of names that work there, and the first solve of a new model can be kept as plots and a table with one click. Sources and notes are forms. New example: heat pulses in a superconducting thermometer chip, which is far from the published simulation and says so.
+
+- New model: heat pulses in the superconducting thermometer chip at 20 mK (Carlson et al. 2026). It starts from the chip at rest; 1 pJ of heat then appears in the gold absorber or in the silicon under the sensor. Compared with the simulation in the paper, it misses by far: a hit in the silicon gives about 40 times the signal of an event in the absorber, in the paper about 4 % of it. The cause is not known, and the paper does not state how long an event lasts. A run takes about 40 s.
 - New: fields for a result expression have a list of what they can read: the results of each physics with plain words and units, position and time, parameters, functions. The button in the field or Ctrl+Space opens it, and typing narrows it by name or by words such as "stress". It offers only names that have a value on the dataset of the field; before Compute those that the study is sure to give. A parameter with the name of a result is not offered there, because the result would be read or the expression refused.
 - New: fields that take a formula offer the parameters with their values, and the functions, in the same way: dimensions, conditions, material values, table cells, sweeps and the parameters themselves.
 - New: after the first solve of a study without plots, a row under the picture offers "Keep as plot and table". One click keeps the shown picture as a plot, adds a plot of each other solved physics, and a table of the main numbers with the largest and smallest value of the shown quantity. Over time, frequency or a sweep a line plot comes too where a number exists for each step. A curve that lies exactly on another one is left out of it and stays in the table. Of an eigenvalue study the table has the frequency or effective index of every solved mode and its other values, such as Q, TE share and group index, each under the number of its mode; the size of a mode's field is left out, since it is only normalised; of a band structure it has the lowest and highest frequency of the first six bands. One Undo takes all of it back. The entry also stands in the menus of Plots and Evaluations, and the agent can use it.

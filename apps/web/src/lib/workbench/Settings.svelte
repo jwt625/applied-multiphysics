@@ -23,7 +23,8 @@
 	import { stepWord, studySteps } from '../gfx/step-list';
 	import { runStudies } from '../results/api';
 	import { datasetStudy } from '../state/study-results';
-	import { nameChoices } from '../ui/names';
+	import { keyChoices, nameChoices, setChoices, type LibraryFile } from '../ui/names';
+	import FieldTree, { type Shared } from './FieldTree.svelte';
 	import { giveNames } from '../ui/name-source';
 	import { namesOf } from '../results/session-names';
 	import { loadMaterials, materialRows } from '../materials';
@@ -36,6 +37,9 @@
 	import { noteBlockOf } from '../state/note-ops';
 	import { ABOUT } from '../state/notes';
 	import MaterialForm from './MaterialForm.svelte';
+	import SavedView from './SavedView.svelte';
+	import { pictureAt, savedView, viewPatch } from '../gfx/view-ops';
+	import type { View } from '@amp/spec';
 	import { fmtMs } from '../gfx/ticks';
 	import { followDataset } from '../results/follow-dataset';
 	import { chainText, datasetShape } from '../results/chains';
@@ -58,9 +62,11 @@
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, onshow, oncompute, onlead, shown = '', picking = null, onpick, tryOptions }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, camera = null, onshow, oncompute, onlead, shown = '', picking = null, onpick, tryOptions }: {
 		/** one operation on the rows of a list */
 		onrows?: (pointer: string, edit: RowsEdit, what: string) => void;
+		/** the camera of the picture, by row of the tree */
+		camera?: { no: (row: string) => string; save: (row: string) => void; back: (row: string) => void } | null;
 		/** the row that is lit in the picture */
 		light?: RowLight;
 		/** fills selection fields from the picture */
@@ -127,6 +133,28 @@
 	const heads = $derived((data?.geometry as { axisym?: boolean } | undefined)?.axisym ? ['r', 'z'] : ['x', 'y', 'z']);
 	const issueAt = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).map((i) => i.message).join('\n');
 
+	/** fields that each physics has, for what is stated per field */
+	let fieldNames = $state.raw<Record<string, { fields: string[] }>>({});
+	$effect(() => { if (node?.section === 'datasets') void loadPhysics().then((p) => { fieldNames = p?.RESULT_NAMES ?? {}; }); });
+	const fileOf = (ref: string) => matLib?.get(materialIdFromRef(ref)) as LibraryFile | undefined;
+	/** a sign for each plane of a mirror */
+	const slotsOf = (p: string): number | undefined => { const at = /^(\/results\/datasets\/\d+)\/parity\//.exec(p)?.[1], planes = at ? (getAt(data, at) as { planes?: unknown[] }).planes : undefined; return planes?.length; };
+	const shared = $derived<Shared>({
+		walker, data, onset: (p, v) => void set(p, v), resolve, issueAt, parts, pick, tryOptions, slotsOf,
+		dimOf: (f) => stepOf(f) ?? space, choicesOf: (p) => nameChoices(data, m.reg, p) ?? (matLib ? setChoices(data, p, fileOf) : null),
+		keysOf: (p) => keyChoices(data, p, (type) => fieldNames[type]?.fields ?? [], fileOf),
+		table: onrows ? { onrows, issueAt, names, light, heads, detail: rowDetail } : undefined
+	});
+
+	const issuePtrs = $derived(issues.map((i) => i.pointer));
+	// ---- the view saved with the picture of this row
+	const viewAt = $derived(node ? pictureAt(data, node.pointer) : null);
+	const viewNow = $derived(viewAt ? savedView(data, viewAt.picture) : null);
+	const viewDim = $derived(viewAt?.picture.kind === 'plot' && node?.sub === 'plot3d' ? 3 : Number((data?.geometry as { dim?: number } | undefined)?.dim ?? 2));
+	const viewIssues = $derived(viewAt ? issuePtrs.filter((p) => p === viewAt.at || p.startsWith(`${viewAt.at}/`)).length : 0);
+	const viewSum = $derived.by(() => { const v = viewNow, n = (v?.hide?.length ?? 0) + (v?.show?.length ?? 0); return !v ? 'none' : [v.camera ? 'camera' : '', n ? `${n} part${n > 1 ? 's' : ''}` : '', v.elements ? 'cut open' : ''].filter(Boolean).join(', ') || 'looks'; });
+	async function putView(v: View | null, what: string) { const p = viewAt?.picture; if (p) await m.edit((d) => viewPatch(d, p, v) as ReturnType<typeof setOp>, what); }
+
 	/** what goes when a field is cleared: with the last value of an optional group the group itself */
 	function emptied(data: unknown, pointer: string): string {
 		const up = pointer.slice(0, pointer.lastIndexOf('/')), group = getAt(data, up);
@@ -158,7 +186,6 @@
 	});
 	/** fields above the first group */
 	const lead = $derived(items.findIndex((i) => i.group) < 0 ? items : items.slice(0, items.findIndex((i) => i.group)));
-	const issuePtrs = $derived(issues.map((i) => i.pointer));
 	const typeOf = (n: TreeNode) => { const v = getAt(data, n.pointer) as { type?: unknown } | undefined; return [n.kind, n.section, typeof v?.type === 'string' ? v.type : ''].filter(Boolean).join(':'); };
 	$effect.pre(() => folds.enter(node?.pointer ?? '', node ? typeOf(node) : ''));
 	$effect(() => { const ids = groupsOf(items).filter((g) => startsOpen(g, issuePtrs)).map((g) => g.id); untrack(() => folds.keep(ids)); });
@@ -251,7 +278,9 @@
 	}
 	let matLib = $state.raw<Library | null>(null);
 	let matIssues = $state<string[]>([]);
-	$effect(() => { if (node?.kind === 'material' && !matLib) void loadMaterials().then((r) => { matLib = r.lib; matIssues = r.issues; }); });
+	/** published sets are named in the forms of materials and of the dispersion */
+	const readsLibrary = $derived(node?.kind === 'material' || fields.some((f) => f.key === 'dispersion'));
+	$effect(() => { if (readsLibrary && !matLib) void loadMaterials().then((r) => { matLib = r.lib; matIssues = r.issues; }); });
 	const mat = $derived.by(() => {
 		if (node?.kind !== 'material' || !matLib) return null;
 		const m0 = getAt(data, node.pointer) as { ref?: string; T?: unknown; alternative?: unknown } | undefined;
@@ -293,6 +322,10 @@
 	const showDs = $derived(!!s.sweep && !!node && ['studies', 'study', 'results', 'result'].includes(node.kind));
 	const nodeIssues = $derived(node ? issues.filter((i) => i.pointer === node.pointer || i.pointer.startsWith(node.pointer + '/')) : []);
 </script>
+
+{#snippet rowDetail(at: string, value: unknown)}
+	{#each walker.fields(data, at, value, new Set(['id', 'thickness', 'sketch', 'nz'])) as x (x.key)}<FieldTree f={x} with={shared} />{/each}
+{/snippet}
 
 <div class="set compact" bind:this={root}>
 	{#if !node}
@@ -336,24 +369,11 @@
 						</div>
 					{:else if f.key === 'steps' && stepInfo}
 						<StepField {f} {...stepInfo} onset={set} issue={issueAt(f.pointer)} />
-					{:else if f.widget.kind === 'rows'}
-						{@const list = Array.isArray(f.value) ? f.value : []}
-						{@const one = /[^s]s$/.test(f.key) ? f.key.slice(0, -1) : f.key}
-						<div class="rows" role="group" aria-label={f.key} data-key={f.key} data-pointer={f.pointer}>
-							{#each list as e, i (i)}
-								<div class="rh"><span data-tip={f.description ?? f.key}>{one} {i + 1}</span><Tool icon="delete" name={`Delete ${one} ${i + 1}`} kind="bare" no={list.length === 1 && f.required ? 'one is needed' : ''} onclick={() => set(f.pointer, list.length === 1 ? undefined : list.filter((_, j) => j !== i))} /></div>
-								{#each walker.fields(data, `${f.pointer}/${i}`, e) as x (x.key)}<FieldEditor f={x} onset={set} {resolve} issue={issueAt(x.pointer)} dim={space} choices={nameChoices(data, m.reg, x.pointer)} />{/each}
-							{/each}
-							<div class="rh"><span data-tip={f.description ?? f.key}>{list.length ? '' : `${f.key}${f.required ? '' : '?'}`}</span><Tool icon="add" name={`Add ${one}`} kind="bare" no={list.length >= (f.widget.max ?? Infinity) ? `at most ${f.widget.max}` : ''} onclick={() => set(f.pointer, [...list, {}])} /></div>
-						</div>
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
 						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} dim={space} />
 					{:else}
-						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} dim={stepOf(f) ?? space} choices={nameChoices(data, m.reg, f.pointer)} {parts} {pick} {tryOptions} table={onrows ? { onrows, issueAt, names, light, heads, detail: rowDetail } : undefined} />
+						<FieldTree {f} with={shared} />
 					{/if}
-			{/snippet}
-			{#snippet rowDetail(at: string, value: unknown)}
-				{#each walker.fields(data, at, value, new Set(['id', 'thickness', 'sketch', 'nz'])) as x (x.key)}<FieldEditor f={x} onset={set} {resolve} issue={issueAt(x.pointer)} dim={space} />{/each}
 			{/snippet}
 			{#if (['meshsize', 'refine'].includes(node.kind) || modelNode) && onaction}
 				<div class="acts">
@@ -375,9 +395,14 @@
 				{/if}
 				{@render tree(items.slice(lead.length), 1)}
 				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'results', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : node.section === 'datasets' ? `on ${node.label}` : 'an item'}`, true, '', '', adds)}{/if}
+				{#if viewAt}{@render box('view', 'Saved view', viewIssues > 0, viewSum, 'Camera, hidden parts and looks that this picture opens with', viewBox)}{/if}
 				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
 			</div>
 			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}{#if 'head' in e && e.head}<span class="ah dim">{e.head}</span>{/if}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
+			{#snippet viewBox()}
+				{#if viewAt}<SavedView at={viewAt.at} view={viewNow} dim={viewDim} mesh={viewAt.at === '/views/mesh'} with={shared} no={camera?.no(node.pointer) ?? 'no picture'} backNo={viewNow?.camera ? (camera?.no(node.pointer) ?? 'no picture') : 'no camera is saved'}
+					onsave={() => camera?.save(node.pointer)} onback={() => camera?.back(node.pointer)} onput={putView} />{/if}
+			{/snippet}
 			{#snippet sweep()}{#if sweepAt}<div class="sweepbox"><SweepEditor {s} id={sweepAt.id} inner={sweepAt.inner} /></div>{/if}{/snippet}
 			{#snippet valueRow(r: { prop: string; text: string; unit: string; na: boolean; tip: string; over?: boolean })}
 				<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{r.unit}</span>{#if r.over}<span class="tag">override</span>{/if}</div>
@@ -446,7 +471,6 @@
 	.ref.open { --crit: var(--warn); }
 	.ref.bad .k { color: var(--crit); }
 	.ref select { min-width: 0; }
-	.rh { display: flex; justify-content: space-between; align-items: center; min-height: 22px; color: var(--ink-3); font-size: 11px; }
 	.acts, .adds { display: flex; flex-wrap: wrap; gap: 3px; }
 	.ah { flex: 0 0 100%; font-size: 11px; }
 	.acts button, .adds button { padding: 0 6px; font-size: 11px; }

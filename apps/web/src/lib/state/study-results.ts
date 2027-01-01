@@ -2,9 +2,10 @@
 // Results that belong to the solved study: which headline items the displayed run can answer (the others are named
 // with the study they need), and which plot group to show after a solve of another study. A results node belongs to
 // the study at the root of its dataset chain (a solution dataset's `data`); the studies a run answers for come from
-// `runStudies` (results/api.ts: the solved study, its inner study, the parametric studies over them).
+// `runStudies` (results/api.ts: the computed study and no other).
 import { headlineItems } from '@amp/spec';
-import { runStudies } from '../results/api.ts';
+import { notSolvedText, runStudies } from '../results/api.ts';
+export { notSolvedText };
 
 type O = Record<string, unknown>;
 const isObj = (x: unknown): x is O => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -52,15 +53,18 @@ export const plotWaited = (data: unknown, plot: string | null | undefined, befor
 export const plotStays = (data: unknown, plot: string | null | undefined, before: string | null | undefined, now: string | null | undefined): boolean =>
 	before === undefined ? !!plot && plotUnsolved(data, plot, now).length === 0 : plotWaited(data, plot, before, now);
 
-/** The plot reads only the study of `now`, or the one its sweep runs: not a sweep of which the run is one point. */
+/** The plot reads the study of `now` and no other. */
 export function plotReads(data: unknown, plot: string | null | undefined, now: string | null | undefined): boolean {
-	const st = arr(isObj(data) ? data.studies : undefined), me = st.find((x) => x.id === now) ?? st[0], inner = isObj(me?.settings) ? me.settings.study : undefined;
-	const own = plotStudies(data, true).find((g) => g.id === plot)?.studies ?? [];
-	return own.length > 0 && own.every((x) => x === me?.id || x === inner);
+	const own = plotStudies(data, true).find((g) => g.id === plot)?.studies ?? [], ok = runStudies(data, now);
+	return own.length > 0 && own.every((x) => ok.includes(x));
 }
 
-/** The words the results adapter uses for an expression, for a plot drawn without it. */
-export const notSolvedText = (study: string): string => `study '${study}' is not solved in this session`;
+/** The studies that an evaluation group, or the table of one, reads; of its enabled items only. */
+export function tableStudies(data: unknown, id: string): string[] {
+	const res = isObj(data) && isObj(data.results) ? data.results : {}, from = arr(res.tables).find((x) => x.id === id)?.from ?? id, g = arr(res.evaluations).find((x) => x.id === from);
+	const items = arr(g?.items).filter((i) => i.enabled !== false);
+	return [...new Set((items.length ? items.map((i) => i.data ?? g?.data) : [g?.data]).map((d) => datasetStudy(data, d)).filter((x) => x !== null))];
+}
 
 /** Headline item ids the run of `solved` answers for, and the left-out items with the study each needs. */
 export function headlineSplit(data: unknown, solved: string | null | undefined): { show: Set<string>; other: Array<{ id: string; study: string }> } {
@@ -79,10 +83,8 @@ export function headlineSplit(data: unknown, solved: string | null | undefined):
  * checked against measured data list the plot of the measured quantity, or the closest field, first.
  */
 export function firstPlotForStudy(data: unknown, solved: string | null | undefined): { id: string; type: string } | null {
-	// the solved study itself, then the study a sweep runs; not a sweep over the solved study (one point of it)
-	const st = arr(isObj(data) ? data.studies : undefined), me = st.find((x) => x.id === solved) ?? st[0];
-	const plots = plotStudies(data), inner = isObj(me?.settings) ? me.settings.study : undefined;
-	return plots.find((p) => p.studies.includes(String(me?.id))) ?? plots.find((p) => p.studies.includes(String(inner))) ?? null;
+	const [own] = runStudies(data, solved);
+	return plotStudies(data).find((p) => own !== undefined && p.studies.includes(own)) ?? null;
 }
 
 /** The first enabled plot group of the model: the picture on its card, which the first Compute opens. */

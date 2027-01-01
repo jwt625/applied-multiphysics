@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What the operations of the model tree share (edit-ops.ts, block-ops.ts): locating a node, fresh ids, the places that
 // refer to an id, and the dotted paths of provenance, assumptions and missing entries.
-import { ENTITY_ID, NODE_ID, resolveDotted, type PathKey } from '@amp/spec';
+import { ENTITY_ID, namesInUse, NODE_ID, resolveDotted, type PathKey } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 
 export type O = Record<string, unknown>;
@@ -134,14 +134,12 @@ export function editTarget(data: unknown, pointer: string): EditTarget | null {
 	return out;
 }
 
-/** Every string at an `id` key anywhere in the data (one id namespace). */
+/** Every string at an `id` key anywhere in the data, also of inner entries such as layers: what a made-up name keeps clear of. */
 export function allIds(data: unknown, out = new Set<string>()): Set<string> {
 	if (Array.isArray(data)) for (const x of data) allIds(x, out);
 	else if (isObj(data)) for (const [k, v] of Object.entries(data)) { if (k === 'id' && typeof v === 'string') out.add(v); else allIds(v, out); }
 	return out;
 }
-/** Ids of the entries: the id of the model itself is a name of its own, a solid in the model "solid" may be called solid. */
-export const entryIds = (data: unknown): Set<string> => allIds(isObj(data) ? { ...data, id: null } : data);
 /** First free id `<prefix><n>` (n from 1); the prefix is reduced to id characters. */
 export function freshId(used: Set<string>, prefix: string): string {
 	let p = prefix.replace(/[^A-Za-z0-9_]/g, '_').replace(/^[^A-Za-z_]+/, '') || 'n';
@@ -152,7 +150,9 @@ export function freshId(used: Set<string>, prefix: string): string {
 /** Why `id` cannot be a new node id ('' when it can). */
 export function idProblem(data: unknown, id: string, except?: string): string {
 	if (!NODE_ID.test(id)) return `'${id}' is not a valid id: a letter or underscore, then letters, digits, _ or - (at most 64)`;
-	if (id !== except && entryIds(data).has(id)) return `id '${id}' is already used in this model (ids are unique across the whole model)`;
+	// as the check of the file has it: the model itself, a layer or another inner entry may be called the same
+	const has = id === except ? undefined : namesInUse(data).get(id);
+	if (has) return `id '${id}' is already used in this model, by ${/^[aeiou]/.test(has) ? 'an' : 'a'} ${has}`;
 	return '';
 }
 
@@ -231,6 +231,8 @@ export function referencesTo(data: unknown, id: string, skip = ''): string[] {
 			if (k === 'id') continue;
 			// record keys `<physics>.<field>` (results parity)
 			if (key === 'parity' && (k === id || k.startsWith(`${id}.`))) out.push(`${p}/${esc(k)}`);
+			// and `<material>` (dispersion of a study)
+			if (key === 'dndlambda' && k === id) out.push(`${p}/${esc(k)}`);
 			walk(x, [...keys, k], k);
 		}
 	};
