@@ -2,6 +2,7 @@
 // Shortcuts for setups that go together (DevLog-087): periodic faces and an array, an axisymmetric section and a
 // revolution, symmetry planes and a mirror. Each is one patch that writes ordinary dataset nodes and points a plot at
 // them; what it made is opened, changed, chained and deleted like any other node. A dataset that is there already is used.
+import { ownStudy } from './api.ts';
 import type { JsonPatchOp } from '@amp/spec/types';
 import { datasetsIn, datasetShape, isPeriodic, symmetryPlanes } from './chains.ts';
 import { allIds, appendPatch, cascadeRemovePatch, datasetOn, freshId, quickViewPatch, withSolution, type PlotCtx, type QuickView } from './plot-ops.ts';
@@ -30,9 +31,9 @@ export function shortcutNo(ctx: PlotCtx, kind: ShortcutId): string {
 	const m = ctx.data as { geometry?: { axisym?: unknown } } | null;
 	if (!m) return 'no model';
 	if (kind === 'revolve') return m.geometry?.axisym ? '' : 'axisymmetric only';
-	const cells = isPeriodic(m, ctx.study);
+	const cells = isPeriodic(m, ownStudy(ctx.study));
 	if (kind === 'array') return cells ? '' : 'no periodic sides';
-	return cells ? 'periodic, repeat the cells' : symmetryPlanes(m, ctx.mesh, ctx.study).length ? '' : 'no symmetry planes';
+	return cells ? 'periodic, repeat the cells' : symmetryPlanes(m, ctx.mesh, ownStudy(ctx.study)).length ? '' : 'no symmetry planes';
 }
 /** Shortcuts the model has the setup for. */
 export const shortcutsOf = (ctx: PlotCtx): ShortcutId[] => (['array', 'revolve', 'mirror'] as const).filter((k) => !shortcutNo(ctx, k));

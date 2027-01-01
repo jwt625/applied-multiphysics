@@ -1564,6 +1564,7 @@
   "apps/web/test/step-list.test.ts": 0.9,
   "apps/web/test/table.test.ts": 0.4,
   "apps/web/test/tool-entries.test.ts": 0.4,
-  "apps/web/test/study-results.test.ts": 1.8
+  "apps/web/test/study-results.test.ts": 1.8,
+  "apps/web/test/kept-studies.test.ts": 1.6
  }
 }

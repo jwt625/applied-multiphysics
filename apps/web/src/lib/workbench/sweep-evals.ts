@@ -92,6 +92,23 @@ export function tableOverSweep(t: ResultTable, sw: { points: ReadonlyArray<EvalS
 	return { ...t, rows: rows.map((r, i) => ({ ...r, cells: r.cells.map((c, k) => (t.columns[k]!.kind === 'index' ? i + 1 : c)) })) };
 }
 
+/** The table of a group over the sweep from the values kept of its points alone, when the fields of none are in memory;
+ *  null: no point has a value of it. */
+export function tableFromSweep(id: string, group: string, sw: { points: ReadonlyArray<EvalSweepLike['points'][number] & { label: string }> }): ResultTable | null {
+	const of = new Map<string, SweepEval>();
+	for (const p of sw.points) for (const [k, e] of Object.entries(p.evals ?? {})) if (e.group === group && !of.has(k)) of.set(k, e);
+	if (!of.size) return null;
+	const items = [...of], rows = sw.points.flatMap((p, i) => (p.status !== 'solved' ? [] : [{ p, i }]));
+	return {
+		id, group, label: items[0]![1].groupLabel, orient: 'rows', errors: [], hash: '', runs: [], ms: 0, cached: true,
+		columns: [{ key: '#', name: '#', unit: '', kind: 'index', tip: 'row' }, { key: 'dataset', name: 'dataset', unit: '', kind: 'dataset', tip: 'point of the sweep' }, ...items.map(([key, e]) => ({ key, name: e.name, ...(e.label ? { label: e.label } : {}), unit: e.unit, kind: 'item' as const, item: e.name, tip: e.tip }))],
+		rows: rows.map(({ p, i }, n) => ({
+			run: `point ${i}`, step: 0, meta: [null, null, ...items.map(() => null)], cells: [n + 1, p.label, ...items.map(([k]) => p.evals?.[k]?.value ?? null)],
+			errors: [null, null, ...items.map(([k]) => (p.evals?.[k] && p.evals[k]!.value !== null ? null : (p.evals?.[k]?.why ?? p.evalFailed?.[group] ?? (p.evals ? NOT_HELD : EVAL_STATE_TEXT[p.evalState ?? 'none']))))]
+		}))
+	};
+}
+
 /** Why a group's table gives no value at all on a run (no rows, with the table's reasons), else null. */
 export function tableFailure(t: ResultTable): string | null {
 	return !t.rows.length && t.errors.length ? t.errors.join('; ') : null;
@@ -180,7 +197,7 @@ export class SweepEvalQueue<J extends EvalJob> {
 	private waiting: J[] = [];
 	private cur: J | null = null;
 	private busy = false;
-	private skipped = new Set<number>();
+	private skipped = new Set<string>();
 	private readonly evaluate: (job: J) => Promise<void>;
 	private readonly done: (job: J) => boolean;
 	private readonly cap: number;
@@ -195,11 +212,11 @@ export class SweepEvalQueue<J extends EvalJob> {
 	/** Queue a job; false when its point is evaluated, in flight or already waiting. */
 	push(job: J): boolean {
 		if (this.done(job) || this.has(job.tok, job.i)) return false;
-		this.skipped.delete(job.i);
+		this.skipped.delete(`${job.tok} ${job.i}`);
 		this.waiting.push(job);
 		while (this.waiting.length > this.cap) {
 			const d = this.waiting.shift()!;
-			this.skipped.add(d.i);
+			this.skipped.add(`${d.tok} ${d.i}`);
 			this.on.skip?.(d);
 		}
 		if (!this.busy) void this.drain();
@@ -216,7 +233,7 @@ export class SweepEvalQueue<J extends EvalJob> {
 	state(tok: number, i: number): EvalState {
 		if (this.cur && this.cur.tok === tok && this.cur.i === i) return 'running';
 		if (this.waiting.some((q) => q.tok === tok && q.i === i)) return 'queued';
-		return this.skipped.has(i) ? 'skipped' : null;
+		return this.skipped.has(`${tok} ${i}`) ? 'skipped' : null;
 	}
 
 	/** Drop every waiting job and the skipped marks (new sweep, cancel); an evaluation in flight finishes (its caller

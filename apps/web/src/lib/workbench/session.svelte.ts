@@ -24,11 +24,13 @@ import { caseConvergence, levelValues, type AccState, type AccuracyDef, type Lev
 import { scopeOf } from '../engine/spec-adapter';
 import { fmt } from '../gfx/ticks';
 import { unitLabel } from '../gfx/units.ts';
-import { resultsClient, runKey, runStudies, type ResultsRun } from '../results/api.ts';
+import { paramsOf, resultsClient, runKey, runStudies, type ResultsRun, type RunSource, type Solved } from '../results/api.ts';
 import { costOf, MEMORY_LIMIT, sizeText, STUDY_SIZES, toldBytes, tooLarge, type LevelValue, type MeshLevel, type MeshStudy } from '../post/mesh-study.ts';
+import type { ResultTable } from '../results/api.ts';
 import { changedGroups, evalGroups, evalsOfTable, singleValues, SweepEvalQueue, evalRoom, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
 import { onePointAtATime, sweptParam } from '../state/sweep.ts';
 import { tableStudies } from '../state/study-results.ts';
+import { arrayBytes, isLetGo, keptLimit, studyTexts, tableKey, toLetGo, touchedStudies, withoutFields, type Kept, type KeptTables } from '../state/kept-runs.ts';
 
 /** largest nested level the full-accuracy sequence solves in the browser (DOF) */
 export const ACC_DOF_CAP = 1_000_000;
@@ -75,6 +77,46 @@ export const SWEEP_HELD_BYTES = 64 * 2 ** 20;
 /** memory for the points an animation over a sweep keeps; beyond it points are solved again when shown */
 export const KEEP_BYTES = 400 * 2 ** 20;
 const bytesOf = (x: unknown): number => (ArrayBuffer.isView(x) ? x.byteLength : 0);
+
+type Base = { text: string; data: unknown; read: unknown; params: Map<string, ParamInfo> | undefined };
+/** One sweep with its points. `gone`: thrown away, so values that are still on their way to it are not wanted. */
+interface SweepRun {
+	/** tells its points from those of other sweeps in the evaluation queue */
+	tok: number; gone: boolean;
+	/** what the page sees of it: snapshots of `points` */
+	state: SweepState;
+	points: SweepPoint[]; par: NonNullable<ReturnType<typeof parametricOf>>;
+	/** `text` and `data`: the model that the points are solved from; `read`: the same with the results that are read at them */
+	base: Base;
+	/** least recently used first */
+	lru: number[];
+	/** points with single values only of a group that was added after the sweep: read in full when they are shown */
+	partly: Set<number>;
+}
+/** What a study gave, while another one is shown. Without a sweep: `solution` on `mesh`; with one: its points, `active` the shown one. */
+interface StudyRun extends Kept {
+	spec: string;
+	/** edits of the geometry or the mesh before the run (Session.geoEdits) */
+	geo: number;
+	solution: Solution | null; mesh: Mesh | null; quality: Float64Array | null; info: MeshInfo | null; level: number;
+	params: Map<string, ParamInfo> | undefined;
+	ms: number; /** time of the whole run, as the bar says it */ took: number; notes: string[]; curves: CurveView;
+	sweep: SweepRun | null; active: number;
+	tables: KeptTables;
+	/** its tables are read, then its fields go */
+	going: boolean;
+}
+/** The results of one study, shown or kept, as tables and line plots read them. */
+export interface StudyView extends RunSource {
+	sweep: SweepState | null; active: number; stale: boolean; coarse: boolean;
+	/** why nothing can be read on its mesh, '' = it can */
+	why: string;
+	/** not the study itself but a sweep over it: the label of the point that the values belong to, '' = the study itself */
+	point: string;
+	/** tables read before its fields were let go */
+	tables?: KeptTables;
+}
+export const OUT_OF_DATE = 'results out of date: the geometry or mesh changed since the last solve (Compute)';
 const heldBytes = (p: { mesh: Mesh | null; solution: Solution | null }): number =>
 	(p.solution?.fields.reduce((n, f) => n + bytesOf(f.data) + bytesOf(f.elementNodal), 0) ?? 0) + (p.mesh ? bytesOf(p.mesh.nodes) + bytesOf(p.mesh.cells.conn) + bytesOf(p.mesh.facets.conn) : 0);
 /** solutions waiting for their evaluation (queued in order); beyond this the oldest waiting point is skipped and is
@@ -180,21 +222,28 @@ export class Session {
 	/** the user picked or probed a dataset while the sweep runs: later points do not take over the display */
 	private pinned = false;
 	private sweepToken = 0;
-	/** master copy of the sweep points (this.sweep publishes snapshots of it), the study and the model snapshot */
-	private pts: SweepPoint[] = [];
-	private sweepPar: NonNullable<ReturnType<typeof parametricOf>> | null = null;
-	/** `text` and `data`: the model that the points are solved from; `read`: the same with the results that are read at them */
-	private sweepBase: { text: string; data: unknown; read: unknown; params: Map<string, ParamInfo> | undefined } | null = null;
-	/** least recently used first */
-	private lru: number[] = [];
-	/** points with single values only of a group that was added after the sweep: read in full when they are shown */
-	private partly = new Set<number>();
+	/** the shown sweep, or the one that is solved */
+	private sr: SweepRun | null = null;
+	private get pts(): SweepPoint[] { return this.sr?.points ?? []; }
+	private get sweepPar(): SweepRun['par'] | null { return this.sr?.par ?? null; }
+	private get sweepBase(): Base | null { return this.sr?.base ?? null; }
+	/** results of the other studies, by study: none is thrown away because another one is computed */
+	private kept = $state.raw<ReadonlyMap<string, StudyRun>>(new Map());
+	/** mesh and params that the shown single run was solved with */
+	private own: { mesh: Mesh; quality: Float64Array; info: MeshInfo; params: Map<string, ParamInfo> | undefined } | null = null;
+	/** study shown before the run that is going on */
+	private shownBefore: string | null = null;
+	/** the visitor picked a point of the sweep: what reads the repeated study shows that point, also beside its own results */
+	private chosen = $state(false);
+	private uses = 0;
+	private geoEdits = 0;
+	private ownGeo = 0;
 	/** the model whose groups a point was read with */
 	private readWith = new WeakMap<SweepPoint, unknown>();
 	/** sweep points waiting for their evaluation items, in solve order; one evaluation runs at a time */
-	private evalQueue = new SweepEvalQueue<{ tok: number; i: number; sol: Solution; mesh: Mesh }>(
+	private evalQueue = new SweepEvalQueue<{ tok: number; sr: SweepRun; i: number; sol: Solution; mesh: Mesh }>(
 		(q) => this.evalPoint(q),
-		(q) => q.tok !== this.sweepToken || ((this.pts[q.i]?.evals ?? null) !== null && !this.partly.has(q.i)),
+		(q) => q.sr.gone || ((q.sr.points[q.i]?.evals ?? null) !== null && !q.sr.partly.has(q.i)),
 		SWEEP_EVAL_PENDING,
 		{
 			skip: (d) => appLog.warn(`sweep point ${d.i + 1}: evaluation items skipped while ${SWEEP_EVAL_PENDING} points wait (evaluated when the point is shown)`),
@@ -217,6 +266,7 @@ export class Session {
 	private constructor(model: ModelState) {
 		this.model = model;
 		this.prevSpec = model.specHash;
+		this.texts = studyTexts(model.data);
 		this.unsub = model.onEdit((op) => this.onEdit(op));
 	}
 
@@ -249,10 +299,10 @@ export class Session {
 
 	/** The solution belongs to the current spec and to a full-resolution run. */
 	get fresh(): boolean {
-		return !!this.solution && this.same(this.solutionSpec, this.model.specHash) && !this.solutionCoarse;
+		return !!this.solution && this.sameFor(this.solvedStudy, this.solutionSpec, this.model.specHash) && !this.solutionCoarse;
 	}
 	get staleSolution(): boolean {
-		return !!this.solution && !this.same(this.solutionSpec, this.model.specHash);
+		return !!this.solution && !this.sameFor(this.solvedStudy, this.solutionSpec, this.model.specHash);
 	}
 	get staleMesh(): boolean {
 		return !!this.mesh && !this.same(this.meshSpec, this.model.specHash) && this.meshDependsOnEdit;
@@ -270,6 +320,28 @@ export class Session {
 	}
 	same(a: string, b: string): boolean {
 		return a === b || this.root(a) === this.root(b);
+	}
+	/** the same for the results of one study: an edit of another study, which it does not name, is no other model for it either */
+	private studyAlias = new Map<string, Map<string, string>>();
+	private texts: ReadonlyMap<string, string> = new Map();
+	private rootFor(study: string, h: string): string {
+		const own = this.studyAlias.get(study);
+		for (let k = 0; k < 10000; k++) { const r = this.root(h), a = own?.get(r); if (a === undefined || a === h) return r; h = a; }
+		return h;
+	}
+	private sameFor(study: string | null, a: string, b: string): boolean {
+		return this.same(a, b) || (study !== null && this.rootFor(study, a) === this.rootFor(study, b));
+	}
+	private noteStudies(op: Operation, before: string): void {
+		const was = this.texts, now = this.texts = studyTexts(this.model.data);
+		if (!before || !op.patch.every((p) => p.op === 'test' || [p.path, ...('from' in p ? [p.from as string] : [])].every((x) => /^\/(studies|results|views|title|description|provenance|assumptions|missing)(\/|$)/.test(x)))) return;
+		const hit = touchedStudies(was, now);
+		for (const id of now.keys()) {
+			if (hit.has(id)) continue;
+			const m = this.studyAlias.get(id) ?? new Map<string, string>(), to = this.rootFor(id, before), from = this.root(op.after);
+			if (to !== from) m.set(from, to); else m.delete(from);
+			this.studyAlias.set(id, m);
+		}
 	}
 	private meshSpec = $state('');
 	private meshDependsOnEdit = $state(false);
@@ -338,8 +410,9 @@ export class Session {
 		const before = this.prevSpec;
 		this.prevSpec = op.after;
 		if (op.invalidates.every((a) => a === 'plots') && before) { const r = this.root(before); if (r !== op.after) this.alias.set(op.after, r); else this.alias.delete(op.after); }
+		this.noteStudies(op, before);
 		const geo = inv.has('geometry') || inv.has('mesh');
-		if (geo) this.meshDependsOnEdit = true;
+		if (geo) { this.meshDependsOnEdit = true; this.geoEdits++; }
 		// a change of the plots alone does not touch the solves of a mesh study
 		if (this.meshStudy?.status !== 'running' || op.invalidates.some((a) => a !== 'plots')) this.stopRefine();
 		if (this.model.dragging) this.dragT0 = performance.now();
@@ -405,6 +478,9 @@ export class Session {
 			this.error = '';
 			this.status = 'solved';
 			this.solution = o.solution;
+			this.own = this.mesh && this.quality && this.meshInfo ? { mesh: this.mesh, quality: this.quality, info: this.meshInfo, params: this.startParams } : null;
+			this.ownGeo = this.startGeo;
+			if (this.startParams) paramsOf(o.solution, this.startParams);
 			this.solutionSpec = spec;
 			this.solutionCoarse = scale > 1;
 			this.solutionLevel = 1;
@@ -501,16 +577,19 @@ export class Session {
 		this.sweepToken++;
 		this.reToken++;
 		this.pointLoading = -1;
-		this.evalQueue.clear();
+		this.chosen = false;
+		this.keepShown(this.singleStudy(choice));
 		// a point without its sweep would stand for the whole of it
 		if (this.sweep) this.solution = null;
-		this.sweep = null;
-		this.pts = [];
-		this.active = -1;
+		this.leaveSweep();
 		const spec = this.model.specHash;
+		this.startParams = this.model.parsed?.params;
+		this.startGeo = this.geoEdits;
 		let text: string, studyId: string | undefined, solves: string | null;
+		this.starting = true;
 		try { ({ text, studyId, solves } = await this.singleRun(choice)); }
 		catch (e) { return this.handle({ kind: 'error', message: `parametric study ${par?.id}: ${(e as Error).message}`, ms: 0 }, 'compute', spec, meshScale); }
+		finally { this.starting = false; }
 		this.status = 'solving';
 		this.stopped = false;
 		this.runStart = performance.now();
@@ -524,16 +603,29 @@ export class Session {
 		steps?.finish(o);
 		if (steps) { this.feed?.close(); this.stepFeed?.close(); }
 		if (o.kind === 'result') { this.newSteps(null, ''); this.solvedStudy = solves; }
-		return this.handle(o, 'compute', spec, meshScale);
+		if (o.kind !== 'cancelled' && solves !== null) this.forget(solves);
+		const r = this.handle(o, 'compute', spec, meshScale);
+		this.trim();
+		return r;
+	}
+
+	private startParams: Map<string, ParamInfo> | undefined;
+	private startGeo = 0;
+	/** a run was asked for and its text is being made */
+	private starting = false;
+	/** study that a single run solves */
+	private singleStudy(choice: string | null): string | null {
+		const par = choice !== null ? parametricOf(this.model.data, choice) : parametricOf(this.model.data);
+		return choice !== null ? (par ? par.inner : choice) : par && par.index === 0 ? par.inner : (studiesOf(this.model.data)[0]?.id ?? null);
 	}
 
 	/** What a single run gives the runner. An explicit choice is passed on (a parametric one runs its inner study at the
 	 *  base params); the default run solves the first study: a parametric study in front is taken out of the run copy.
 	 *  `solves`: the study whose values come out, which is never a parametric one. */
 	private async singleRun(choice: string | null): Promise<{ text: string; studyId?: string; solves: string | null }> {
-		const par = choice !== null ? parametricOf(this.model.data, choice) : parametricOf(this.model.data);
-		if (choice !== null) { const studyId = par ? par.inner : choice; return { text: this.model.text, studyId, solves: studyId }; }
-		return par && par.index === 0 ? { text: await this.runText(par, {}, this.snapshot()), solves: par.inner } : { text: this.model.text, solves: studiesOf(this.model.data)[0]?.id ?? null };
+		const par = choice !== null ? parametricOf(this.model.data, choice) : parametricOf(this.model.data), solves = this.singleStudy(choice);
+		if (choice !== null) return { text: this.model.text, studyId: solves!, solves };
+		return par && par.index === 0 ? { text: await this.runText(par, {}, this.snapshot()), solves } : { text: this.model.text, solves };
 	}
 
 	/** Axes of a parametric study: values resolved against the model's params (SI) and expressed in each param's unit. */
@@ -605,10 +697,11 @@ export class Session {
 		const tok = ++this.sweepToken;
 		const spec = this.model.specHash;
 		const t0 = performance.now();
+		this.chosen = false;
+		this.keepShown(par.id);
 		// not startable: the steps of the run before give way to a failed one
 		const refuse = (message: string) => {
-			this.sweep = null;
-			this.active = -1;
+			this.leaveSweep();
 			appLog.newRun();
 			new RunSteps(appLog.show, this.physName).finish({ kind: 'error' });
 			return this.handle({ kind: 'error', message, ms: 0 }, 'compute', spec, 1);
@@ -629,18 +722,17 @@ export class Session {
 			points.push({ index: i, values, label, status: 'pending', message: '', solution: null, mesh: null, quality: null, meshMs: null, meshSource: '', params: null, ms: 0, scalars: null, evals: null, evalFailed: null, evalState: null, dof: 0, held: false });
 		}
 		this.pinned = false;
-		this.evalQueue.clear();
-		this.partly.clear();
-		this.pts = points;
-		this.sweepPar = par;
-		this.sweepBase = { ...base, read: base.data };
-		this.lru = [];
+		this.leaveSweep();
+		this.forget(par.id);
+		this.startGeo = this.geoEdits;
 		this.reToken++;
 		this.pointLoading = -1;
 		this.active = -1;
 		this.solution = null;
 		this.solvedStudy = par.id;
-		this.sweep = { studyId: par.id, innerId: par.inner, axes, points, spec, done: 0, startedAt: t0 };
+		const sr: SweepRun = this.sr = { tok, gone: false, points, par, base: { ...base, read: base.data }, lru: [], partly: new Set(), state: { studyId: par.id, innerId: par.inner, axes, points, spec, done: 0, startedAt: t0 } };
+		this.sweep = sr.state;
+		this.ownGeo = this.startGeo;
 		this.status = 'solving';
 		this.stopped = false;
 		this.runStart = t0;
@@ -695,7 +787,7 @@ export class Session {
 			lms[p.index] = null;
 			if (L) { p.mesh = L.m; p.quality = L.q; p.meshMs = L.ms; p.meshSource = L.src; p.held = true; }
 			p.params = parseSpecText(texts[p.index]!, this.model.reg).params;
-			if (o.kind === 'result') { p.status = 'solved'; p.solution = o.solution; p.scalars = o.solution.scalars; p.dof = o.solution.stats.dof; solved++; if (L) this.queueEval(tok, p.index, o.solution, L.m); }
+			if (o.kind === 'result') { p.status = 'solved'; p.solution = o.solution; p.scalars = o.solution.scalars; p.dof = o.solution.stats.dof; solved++; if (L) this.queueEval(sr, p.index, o.solution, L.m); }
 			else if (o.kind === 'unavailable') { p.status = 'unavailable'; p.message = o.reasons.join('; '); }
 			else if (o.kind === 'error') { p.status = 'error'; p.message = o.message; }
 			if (p.held) this.touch(p.index);
@@ -719,6 +811,7 @@ export class Session {
 		this.progress = null;
 		this.runStart = 0;
 		const failed = points.filter((p) => p.status !== 'solved');
+		this.trim();
 		if (solved) {
 			this.status = 'solved';
 			appLog.info(`sweep ${par.id}: ${solved}/${total} points solved in ${fmtMs(ms)}`);
@@ -730,8 +823,8 @@ export class Session {
 
 	/** Queue the evaluation items of a solved sweep point (bounded: SWEEP_EVAL_PENDING solutions wait at most; a point
 	 *  waiting, in flight or evaluated is not queued again). */
-	private queueEval(tok: number, i: number, sol: Solution, mesh: Mesh) {
-		if (this.evalQueue.push({ tok, i, sol, mesh })) this.publish();
+	private queueEval(sr: SweepRun, i: number, sol: Solution, mesh: Mesh) {
+		if (this.evalQueue.push({ tok: sr.tok, sr, i, sol, mesh })) this.publish(sr);
 	}
 
 	/** Every enabled evaluation group of `data` that reads the study of a run: the values by item, and why a group gave none. */
@@ -758,61 +851,66 @@ export class Session {
 
 	/** Evaluate one queued point: every enabled evaluation group of the sweep's spec on the point's run (post worker, the
 	 *  same tables as the Table tab); only the numbers are kept (SweepPoint.evals, evalFailed). */
-	private async evalPoint(q: { tok: number; i: number; sol: Solution; mesh: Mesh }): Promise<void> {
-		const p = this.pts[q.i], base = this.sweepBase, par = this.sweepPar;
-		if (q.tok !== this.sweepToken || !p || !base || !par || (p.solution !== q.sol && p.solution !== null)) return;
-		this.publish();
+	private async evalPoint(q: { tok: number; sr: SweepRun; i: number; sol: Solution; mesh: Mesh }): Promise<void> {
+		const sr = q.sr, p = sr.points[q.i], base = sr.base;
+		if (sr.gone || !p || (p.solution !== q.sol && p.solution !== null)) return;
+		this.publish(sr);
 		const { out, failed } = p.params
-			? await this.evaluate(base.read, { key: await runKey(q.sol), solution: q.sol, mesh: q.mesh, params: p.params, studies: runStudies(base.read, par.id), label: p.label })
+			? await this.evaluate(base.read, { key: await runKey(q.sol), solution: q.sol, mesh: q.mesh, params: p.params, studies: runStudies(base.read, [sr.par.id, sr.par.inner]), label: p.label })
 			: { out: {}, failed: {} };
-		if (q.tok !== this.sweepToken) return;
+		if (sr.gone) return;
 		// groups were added meanwhile: with them
-		if (this.sweepBase !== base) return this.evalPoint(q);
+		if (sr.base !== base) return this.evalPoint(q);
 		p.evals = out;
-		this.partly.delete(q.i);
+		sr.partly.delete(q.i);
 		this.readWith.set(p, base.read);
 		p.evalFailed = Object.keys(failed).length ? failed : null;
 		if (!p.held) void this.letGo(q.sol);
-		this.publish();
+		this.publish(sr);
 	}
 
 	/** Evaluation groups that were added or changed after the sweep: read at every solved point. A point whose fields were
 	 *  let go has only the single values of its solver; the rest follows when it is shown. The solved model stays as it was. */
 	async followSweep(): Promise<void> {
-		const base = this.sweepBase, par = this.sweepPar, tok = this.sweepToken, shown = this.solution, mesh = this.mesh;
-		if (!this.sweep || !base || !par || !shown || !mesh || this.status === 'solving') return;
+		const sr = this.sr, base = this.sweepBase, par = this.sweepPar, shown = this.solution, mesh = this.mesh;
+		if (!this.sweep || !sr || !base || !par || !shown || !mesh || this.status === 'solving') return;
 		const now = this.model.data as Record<string, unknown> | null, old = base.read as Record<string, unknown>;
 		if (!now || JSON.stringify(now.results) === JSON.stringify(old.results)) return;
 		const data = { ...old, results: now.results };
-		this.sweepBase = { ...base, read: data };
-		for (const [i, p] of this.pts.entries()) {
+		sr.base = { ...base, read: data };
+		for (const [i, p] of sr.points.entries()) {
 			// a point that waits for its first reading takes the groups of that moment
 			if (p.status !== 'solved' || !p.params || p.evals === null) continue;
-			const { changed, same, holds } = changedGroups(this.readWith.get(p) ?? old, now), part = !p.held || !p.solution || !p.mesh, over = { params: p.params, studies: runStudies(data, par.id), label: p.label };
+			const { changed, same, holds } = changedGroups(this.readWith.get(p) ?? old, now), part = !p.held || !p.solution || !p.mesh, over = { params: p.params, studies: runStudies(data, [par.id, par.inner]), label: p.label };
 			let r: Awaited<ReturnType<Session['evaluate']>> = { out: {}, failed: {} };
 			if (changed.length && !part) r = await this.evaluate(data, { ...over, key: await runKey(p.solution!), solution: p.solution!, mesh: p.mesh! }, changed);
 			else if (changed.length) {
 				// single values need no fields: those of the shown point only give the run its form, and no item that reads one is asked for
-				const key = `values-${tok}-${i}`;
+				const key = `values-${sr.tok}-${i}`;
 				r = await this.evaluate(singleValues(data), { ...over, key, solution: { ...shown, scalars: p.scalars ?? {} }, mesh }, changed);
 				resultsClient(this.post).release(key);
-				this.partly.add(i);
+				sr.partly.add(i);
 			}
-			if (tok !== this.sweepToken || this.sweepBase?.read !== data) return;
+			if (sr.gone || sr.base.read !== data) return;
 			p.evals = { ...Object.fromEntries(Object.entries(p.evals).filter(([, e]) => (part ? holds(e) : same.includes(e.group)))), ...r.out };
 			const failed = { ...Object.fromEntries(Object.entries(p.evalFailed ?? {}).filter(([g]) => same.includes(g))), ...r.failed };
 			p.evalFailed = Object.keys(failed).length ? failed : null;
 			this.readWith.set(p, data);
-			this.publish();
+			this.publish(sr);
 		}
-		this.publish();
+		this.publish(sr);
 	}
 
 	/** Display sweep point i (dataset selector): its mesh, solution and params; the user's choice holds while the sweep runs. */
 	selectPoint(i: number) {
+		// a point of the sweep that stands beside the shown study
+		const k = this.sweep ? null : this.sweepBeside(this.solvedStudy);
+		if (k && i >= 0) { if (!k.sweep!.points[i]) return; k.active = i; if (!this.showStudy(k.study)) return; this.chosen = true; return; }
+		if (i < 0 && this.sweep && this.hasOwn(this.sweep.innerId)) { this.chosen = false; if (this.showStudy(this.sweep.innerId)) return; }
 		if (i < 0 && this.sweep) { this.pinned = true; this.active = -1; this.solution = null; this.reToken++; this.pointLoading = -1; void this.buildMesh(); return; }
 		if (!this.sweep?.points[i]) return;
 		this.pinned = true;
+		this.chosen = true;
 		this.showPoint(i);
 	}
 
@@ -822,21 +920,186 @@ export class Session {
 	}
 
 	/** Publish the master point list (snapshots: consumers see new objects on every change). */
-	private publish() {
-		if (!this.sweep) return;
-		const tok = this.sweepToken;
-		this.sweep = { ...this.sweep, points: this.pts.map((q, i) => ({ ...q, evalState: q.evals === null ? this.evalQueue.state(tok, i) : null })), done: this.pts.filter((p) => p.status !== 'pending' && p.status !== 'solving').length };
+	private publish(sr: SweepRun | null = this.sr) {
+		if (!sr || sr.gone) return;
+		sr.state = { ...sr.state, points: sr.points.map((q, i) => ({ ...q, evalState: q.evals === null ? this.evalQueue.state(sr.tok, i) : null })), done: sr.points.filter((p) => p.status !== 'pending' && p.status !== 'solving').length };
+		if (sr === this.sr) this.sweep = sr.state; else this.tellKept();
+	}
+
+	// ---- results of the other studies ----
+	private tellKept() { this.kept = new Map(this.kept); }
+	private forget(study: string) {
+		const k = this.kept.get(study);
+		if (!k) return;
+		if (k.sweep) this.dropSweep(k.sweep);
+		else if (k.solution && !isLetGo(k.solution)) void this.letGo(k.solution);
+		const m = new Map(this.kept);
+		m.delete(study);
+		this.kept = m;
+	}
+	private dropSweep(sr: SweepRun) {
+		sr.gone = true;
+		for (const p of sr.points) if (p.solution) void this.letGo(p.solution);
+	}
+	/** No sweep is shown any more: thrown away, unless it was kept before. */
+	private leaveSweep() {
+		if (this.sr && ![...this.kept.values()].some((k) => k.sweep === this.sr)) this.dropSweep(this.sr);
+		this.sr = null;
+		this.sweep = null;
+		this.active = -1;
+	}
+
+	/** The shown results go beside the shown place, when `next` is another study. */
+	private keepShown(next: string | null) {
+		const study = this.solvedStudy, sr = this.sr, own = this.own;
+		this.shownBefore = null;
+		if (study === null || study === next || this.solutionCoarse || this.model.dragging) return;
+		if (sr ? !sr.points.some((p) => p.status === 'solved') : !this.solution || !own || own.mesh.hash !== this.solution.meshHash) return;
+		for (const p of sr?.points ?? []) if (p.status === 'pending' || p.status === 'solving') p.status = 'cancelled';
+		this.keep = new Set();
+		const k: StudyRun = {
+			study, used: ++this.uses, spec: sr ? sr.state.spec : this.solutionSpec, geo: this.ownGeo, level: this.solutionLevel,
+			solution: sr ? null : this.solution, mesh: sr ? null : own!.mesh, quality: sr ? null : own!.quality, info: sr ? null : own!.info, params: sr ? undefined : own!.params,
+			ms: this.solvedMs, took: this.lastOutcomeMs, notes: this.notes, curves: this.curves, sweep: sr, active: this.active, tables: new Map(), going: false, bytes: 0
+		};
+		k.bytes = arrayBytes(sr ? sr.points.map((p) => [p.solution, p.mesh, p.quality]) : [k.solution, k.mesh, k.quality]);
+		this.kept = new Map(this.kept).set(study, k);
+		this.shownBefore = study;
+		this.trim();
+	}
+
+	/** its mesh is not that of the present model */
+	private outdated(k: StudyRun): boolean { return k.geo !== this.geoEdits && !this.same(k.spec, this.model.specHash); }
+
+	/** The fields of a kept study were let go; of a sweep, its points are solved again one by one when they are shown. */
+	fieldsLetGo(study: string): boolean { const k = this.kept.get(study); return !!k && !k.sweep && isLetGo(k.solution); }
+
+	/** Show the kept results of a study in place of the present ones, which are kept in turn; false: nothing to show. */
+	showStudy(study: string | null): boolean {
+		if (study === null || (this.sweep && this.answers?.includes(study))) return false;
+		const k = this.hasOwn(study) ? this.kept.get(study) : (this.sweepBeside(study) ?? this.kept.get(study));
+		if (!k || this.starting || this.status === 'solving' || this.outdated(k) || (!k.sweep && isLetGo(k.solution))) return false;
+		this.keepShown(k.study);
+		const m = new Map(this.kept);
+		m.delete(k.study);
+		this.kept = m;
+		if (this.sr && ![...m.values()].some((x) => x.sweep === this.sr)) this.dropSweep(this.sr);
+		this.reToken++;
+		this.pointLoading = -1;
+		this.solvedStudy = k.study;
+		this.solvedMs = k.ms;
+		this.lastOutcomeMs = k.took;
+		this.notes = k.notes;
+		this.curves = k.curves;
+		this.newSteps(null, '');
+		this.ownGeo = k.geo;
+		this.status = 'solved';
+		this.error = '';
+		this.reasons = [];
+		this.sr = k.sweep;
+		this.sweep = k.sweep?.state ?? null;
+		this.chosen = false;
+		this.own = null;
+		if (k.sweep) {
+			this.pinned = true;
+			this.solution = null;
+			this.showPoint(k.active >= 0 ? k.active : k.sweep.points.findLastIndex((p) => p.status === 'solved'));
+			return true;
+		}
+		this.active = -1;
+		this.setMesh(k.mesh!, k.quality!, k.info!.ms, k.info!.source, performance.now(), k.spec, k.info!.hFactor);
+		this.meshInfo = k.info;
+		this.picture = null;
+		this.own = { mesh: k.mesh!, quality: k.quality!, info: k.info!, params: k.params };
+		this.solution = k.solution;
+		this.solutionSpec = k.spec;
+		this.solutionCoarse = false;
+		this.solutionLevel = k.level;
+		return true;
+	}
+
+	/** What a study gave, shown now or kept; null: it has no results. Never those of another study. */
+	resultsFor(study: string): StudyView | null {
+		if (!studiesOf(this.model.data).some((x) => x.id === study)) return null;
+		const model = this.model, now = model.specHash, over = this.pointOf(study), k = over ? undefined : this.kept.get(study);
+		if (over) return over;
+		if (!k) {
+			if (this.solvedStudy !== study || !(this.solution || this.sweep)) return null;
+			const bad = !!this.solution && !!this.mesh && this.solution.meshHash !== this.mesh.hash;
+			return { solution: this.solution, mesh: this.mesh, activeParams: this.activeParams, activeLabel: this.activeLabel, model, solvedStudy: study, sweep: this.sweep, active: this.active, stale: this.staleSolution || (!!this.sweep && !this.sameFor(study, this.sweep.spec, now)), coarse: this.solutionCoarse, why: bad ? OUT_OF_DATE : '', point: '' };
+		}
+		const sw = k.sweep?.state ?? null, p = sw?.points[k.active] ?? null;
+		return {
+			solution: sw ? (p?.solution ?? null) : k.solution, mesh: sw ? (p?.mesh ?? null) : k.mesh, activeParams: sw ? (p?.params ?? undefined) : (k.params ?? model.parsed?.params), activeLabel: p?.label ?? '', model, solvedStudy: study,
+			sweep: sw, active: k.active, stale: !this.sameFor(study, k.spec, now), coarse: false, why: this.outdated(k) ? OUT_OF_DATE : '', point: '', tables: k.tables
+		};
+	}
+	/** the study was solved by itself, and its results can be read on the present mesh */
+	private hasOwn(study: string): boolean { const k = this.kept.get(study); return !!k && !this.outdated(k); }
+	/** the sweep over `study` that was shown last and is not shown now */
+	private sweepBeside(study: string | null): StudyRun | null {
+		return [...this.kept.values()].filter((k) => k.sweep && k.sweep.par.inner === study && !this.outdated(k)).sort((a, b) => b.used - a.used)[0] ?? null;
+	}
+	/** The studies that the shown solution answers for. A point of a sweep stands for the repeated study too, with the
+	 *  label of the point, when that study has no results of its own or the visitor picked the point. */
+	get answers(): string[] | null {
+		const sw = this.sweep;
+		if (!sw) return this.solvedStudy === null ? null : [this.solvedStudy];
+		return this.active >= 0 && (this.chosen || !this.hasOwn(sw.innerId)) ? [sw.studyId, sw.innerId] : [sw.studyId];
+	}
+	/** the sweep whose points can be picked for the picture: the shown one, or one over the shown study */
+	get pointSweep(): SweepState | null { return this.sweep ?? this.sweepBeside(this.solvedStudy)?.sweep?.state ?? null; }
+	/** The results of a study at the point of a sweep over it, by the same rule as `answers`. */
+	private pointOf(study: string): StudyView | null {
+		if (this.sweep ? this.sweep.innerId === study && !this.answers?.includes(study) : this.solvedStudy === study) return null;
+		const here = this.sweep?.innerId === study, k = here || this.hasOwn(study) ? null : this.sweepBeside(study);
+		const sw = here ? this.sweep! : k?.sweep?.state, last = (k?.active ?? -1) >= 0 ? k!.active : (sw?.points.findLastIndex((p) => p.status === 'solved') ?? -1), active = here ? this.active : last, p = sw?.points[active];
+		if (!sw || !p) return null;
+		return { solution: p.solution, mesh: p.mesh, activeParams: p.params ?? undefined, activeLabel: p.label, model: this.model, solvedStudy: study, sweep: sw, active, stale: !this.sameFor(study, sw.spec, this.model.specHash), coarse: false, why: '', point: `${sw.studyId}: ${p.label}` };
+	}
+	/** the sweep to draw: the shown one, else the one shown last */
+	lastSweep = $derived.by((): SweepState | null => this.sweep ?? [...this.kept.values()].filter((k) => k.sweep).sort((a, b) => b.used - a.used)[0]?.sweep?.state ?? null);
+
+	/** Fields beyond the limit go (state/kept-runs.ts). */
+	private trim() { for (const st of toLetGo(this.kept.values(), keptLimit())) void this.letFieldsGo(st); }
+	private async letFieldsGo(study: string): Promise<void> {
+		const k = this.kept.get(study), name = studiesOf(this.model.data).find((x) => x.id === study)?.label ?? study;
+		if (!k || k.going || !k.bytes) return;
+		const mb = (k.bytes / 2 ** 20).toFixed(0);
+		if (k.sweep) {
+			for (const p of k.sweep.points) { if (p.solution) void this.letGo(p.solution); Object.assign(p, { mesh: null, quality: null, solution: null, held: false }); }
+			k.sweep.lru = [];
+			k.bytes = 0;
+			this.publish(k.sweep);
+		} else if (k.solution && k.mesh) {
+			k.going = true;
+			const data = this.model.data, sol = k.solution, rc = resultsClient(this.post), r = resultsOf(data), tables = new Map<string, { key: string; table: ResultTable }>();
+			const run: ResultsRun = { key: await runKey(sol), solution: sol, mesh: k.mesh, params: paramsOf(sol, k.params ?? new Map()), studies: runStudies(data, study), label: '' };
+			for (const id of [...r.tables, ...r.evaluations].map((x) => x.id)) {
+				if (!tableStudies(data, id).includes(study)) continue;
+				try { tables.set(id, { key: tableKey(data, id), table: await rc.table(data, id, [run]) }); } catch { /* has no values: said when it is opened */ }
+			}
+			k.going = false;
+			// shown again or computed anew meanwhile
+			if (this.kept.get(study) !== k) return;
+			rc.release(run.key);
+			Object.assign(k, withoutFields(sol, k.mesh), { quality: null, tables, bytes: 0 });
+			this.tellKept();
+		}
+		appLog.info(`${name}: fields dropped to save memory (${mb} MB), its numbers and tables stay; Compute of this study brings them back`);
 	}
 
 	/** Mark point i used; drop the mesh and solution of the least recently used points beyond SWEEP_HELD (never the shown one). */
 	private touch(i: number) {
+		const sr = this.sr;
+		if (!sr) return;
 		const p0 = this.pts[i], large = !!this.sweepBase && !!this.sweepPar && onePointAtATime(this.sweepBase.data, this.sweepPar.inner);
 		const most = large && p0?.held && (SWEEP_HELD - 1) * heldBytes(p0) > SWEEP_HELD_BYTES ? 1 : SWEEP_HELD;
-		this.lru = [...this.lru.filter((x) => x !== i), i];
+		sr.lru = [...sr.lru.filter((x) => x !== i), i];
 		let held = this.pts.filter((p) => p.held).length;
 		let kept = 0;
 		for (const j of this.keep) { const q = this.pts[j]; if (q?.held) kept += heldBytes(q); }
-		for (const j of [...this.lru]) {
+		for (const j of [...sr.lru]) {
 			if (held <= most) break;
 			const p = this.pts[j];
 			if (!p || !p.held || j === this.active || j === i) continue;
@@ -845,7 +1108,7 @@ export class Session {
 			if (this.keep.has(j)) kept -= heldBytes(p);
 			if (p.evals && p.solution) void this.letGo(p.solution);
 			Object.assign(p, { mesh: null, quality: null, solution: null, held: false });
-			this.lru = this.lru.filter((x) => x !== j);
+			sr.lru = sr.lru.filter((x) => x !== j);
 			held--;
 		}
 	}
@@ -870,7 +1133,7 @@ export class Session {
 		if (!p.held && p.status === 'solved') { void this.resolvePoint(i); return; }
 		if (p.mesh && p.quality && p.meshMs && this.mesh !== p.mesh) this.setMesh(p.mesh, p.quality, p.meshMs, p.meshSource, performance.now(), sw.spec);
 		this.solution = p.solution;
-		if ((p.evals === null || this.partly.has(i)) && p.status === 'solved' && p.solution && p.mesh) this.queueEval(this.sweepToken, i, p.solution, p.mesh);
+		if (this.sr && (p.evals === null || this.sr.partly.has(i)) && p.status === 'solved' && p.solution && p.mesh) this.queueEval(this.sr, i, p.solution, p.mesh);
 		this.solutionSpec = sw.spec;
 		this.solutionCoarse = false;
 		this.solutionLevel = 1;
@@ -938,7 +1201,7 @@ export class Session {
 		return `${key}|${JSON.stringify([r.evaluations, r.datasets])}`;
 	}
 
-	private async meshValues(sol: Solution, mesh: Mesh, data: unknown, params: Map<string, ParamInfo>, study: string | null, keep: boolean): Promise<Pick<MeshLevel, 'values' | 'modes'>> {
+	private async meshValues(sol: Solution, mesh: Mesh, data: unknown, params: Map<string, ParamInfo>, study: Solved, keep: boolean): Promise<Pick<MeshLevel, 'values' | 'modes'>> {
 		const key = await runKey(sol), values: Record<string, LevelValue> = {};
 		const { out } = await this.evaluate(data, { key, solution: sol, mesh, params, studies: runStudies(data, study), label: '' });
 		if (!keep) resultsClient(this.post).release(key);
@@ -960,7 +1223,7 @@ export class Session {
 		this.stopRefine();
 		const tok = ++this.accToken, spec = this.model.specHash, of = this.meshStudyKey;
 		const pt = this.sweep && this.active >= 0 ? this.sweep.points[this.active]! : null, par = this.sweepPar, base = this.sweepBase;
-		const data = pt && base ? base.read : this.model.data, study = pt && par ? par.id : this.solvedStudy;
+		const data = pt && base ? base.read : this.model.data, study = pt && par ? [par.id, par.inner] : this.solvedStudy;
 		const several = studiesOf(this.model.data).length > 1;
 		const label = [several ? `study ${this.solvedStudy ?? studiesOf(this.model.data)[0]?.id ?? ''}` : '', pt?.label ?? ''].filter(Boolean).join(', ');
 		const hs = STUDY_SIZES.filter((h) => h >= finest), levels = [...(had?.levels ?? [])];
@@ -1032,7 +1295,7 @@ export class Session {
 		this.stopRefine();
 		const tok = ++this.accToken;
 		const conv = caseConvergence(this.caseInfo?.id ?? 'N/A', this.caseInfo?.data ?? null, def.metric);
-		const data = this.model.data, study = this.solvedStudy;
+		const data = this.model.data, study = this.answers;
 		const startedAt = performance.now();
 		const rec = async (h: number, sol: Solution, mesh: Mesh, ms: number): Promise<LevelRecord> => ({ h, dof: sol.stats.dof, ms, ...(await levelValues(def, sol, mesh, params, data, study, this.post)), meshHash: mesh.hash, cells: mesh.cells.domain.length });
 		const levels: LevelRecord[] = [await rec(1, sol0, mesh0, ms0)];
@@ -1103,7 +1366,6 @@ export class Session {
 		this.reToken++;
 		this.pointLoading = -1;
 		this.reEngine?.cancel();
-		this.evalQueue.clear();
 		if (this.sweep) {
 			for (const p of this.pts) if (p.status === 'solving' || p.status === 'pending') p.status = 'cancelled';
 			this.publish();
@@ -1115,6 +1377,9 @@ export class Session {
 		this.progress = null;
 		this.runStart = 0;
 		this.status = this.solution ? 'solved' : this.mesh ? 'meshed' : 'idle';
+		// nothing came of it: the results from before
+		if (this.shownBefore !== null && !this.pts.some((p) => p.status === 'solved')) this.showStudy(this.shownBefore);
+		this.shownBefore = null;
 	}
 
 	dispose() {

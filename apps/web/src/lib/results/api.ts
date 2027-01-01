@@ -348,6 +348,8 @@ export interface RunSource {
 	model: { data: unknown };
 	/** study of the shown solution; absent / null = the first study */
 	solvedStudy?: string | null;
+	/** the studies the shown solution answers for, when it is a labelled point of a sweep (Session.answers) */
+	answers?: readonly string[] | null;
 }
 
 const keys = new WeakMap<Solution, Promise<string>>();
@@ -361,11 +363,17 @@ export function runKey(sol: Solution): Promise<string> {
 /** The words for a dataset whose study was not computed. */
 export const notSolvedText = (study: string): string => `study '${study}' has no results yet`;
 
+/** What was solved: a study by its name, or the list of the studies that the run answers for. Only a point of a sweep
+ *  that is shown with its label has two: the sweep, and the study it repeats, at the values of that point. */
+export type Solved = string | null | undefined | readonly string[];
+/** The one study that was solved, of all that the run answers for; null: not named, the first of the model. */
+export const ownStudy = (solved: Solved): string | null => (typeof solved === 'string' ? solved : (solved?.[0] ?? null));
 /** The study a run answers for, as a list: the computed one (`solved`; without a name the first, which the runner solves
  *  then) and no other. One solve of a study is not the sweep over it, and a point of the sweep is not the study at the
  *  values of the model. Empty when the model has no study of that name (any more). */
-export function runStudies(spec: unknown, solved?: string | null): string[] {
+export function runStudies(spec: unknown, solved?: Solved): string[] {
 	const st = ((spec as { studies?: Array<{ id?: unknown }> } | null)?.studies ?? []);
+	if (typeof solved === 'object' && solved) return solved.filter((x) => st.some((y) => y.id === x));
 	const own = solved ? st.find((x) => x.id === solved) : st[0];
 	return own && typeof own.id === 'string' ? [own.id] : [];
 }
@@ -384,5 +392,5 @@ export async function runOf(s: RunSource): Promise<ResultsRun | null> {
 	const sol = s.solution, mesh = s.mesh;
 	if (!sol || !mesh || !s.activeParams || sol.meshHash !== mesh.hash) return null;
 	const params = paramsOf(sol, s.activeParams);
-	return { key: await runKey(sol), solution: sol, mesh, params, studies: runStudies(s.model.data, s.solvedStudy), label: s.activeLabel };
+	return { key: await runKey(sol), solution: sol, mesh, params, studies: runStudies(s.model.data, s.answers ?? s.solvedStudy), label: s.activeLabel };
 }

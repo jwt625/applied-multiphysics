@@ -11,6 +11,7 @@ import type { FieldData, Mesh, Solution } from '@amp/spec/types';
 import type { PhysicsExports } from '../engine/physics.ts';
 import { physicsInfo } from '../icons/map.ts';
 import { paramViews } from '../state/params.ts';
+import type { Solved } from './api.ts';
 import { datasetStudy, unsolvedStudy } from '../state/study-results.ts';
 import { datasetShape, physicsOf } from './chains.ts';
 import { fmtBox } from '../gfx/ticks.ts';
@@ -35,7 +36,7 @@ export interface ResultNamesIn {
 	/** place of the field: /results/plots/0/items/1/expr */
 	pointer: string;
 	sol?: Solution | null; mesh?: Mesh | null;
-	/** the study that `sol` answers for */ solved?: string | null;
+	/** the study that `sol` answers for, or all of them */ solved?: Solved;
 	params?: ReadonlyMap<string, ParamInfo>;
 	words: Words | null;
 }

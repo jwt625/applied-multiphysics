@@ -56,7 +56,7 @@ export async function readPlots(page: Page, ms: number): Promise<PlotSeen[]> {
 		const look = () => page.evaluate(({ line, was }) => {
 			const on = (e: Element | null): e is HTMLElement => !!e && e.getClientRects().length > 0, tips = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].filter(on);
 			if (line) {
-				const root = [...document.querySelectorAll('.p1')].find(on), msg = root?.querySelector('.msg')?.textContent?.trim() ?? '', busy = !root || msg === 'evaluating...' || (was >= 0 && (window as unknown as W).__ampWorkbench.plots.plotSeq <= was && !msg);
+				const root = [...document.querySelectorAll('.p1')].find(on), wait = root?.querySelector<HTMLElement>('.msg [data-study]')?.dataset.study, msg = wait ? `study '${wait}' has no results yet` : (root?.querySelector('.msg')?.textContent?.trim() ?? ''), busy = !root || msg === 'evaluating...' || (was >= 0 && (window as unknown as W).__ampWorkbench.plots.plotSeq <= was && !msg);
 				return { errors: [...tips('.p1 .errs > div').map((e) => e.textContent!.trim()), ...(msg && !busy ? [msg] : [])], notes: [] as string[], drawn: !busy && !!root!.querySelector('canvas, svg') };
 			}
 			const chips = tips('.gnotes > span'), text = (e: HTMLElement) => (e.dataset.tip ?? '').split('\n').filter(Boolean);

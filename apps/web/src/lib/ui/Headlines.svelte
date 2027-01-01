@@ -15,14 +15,14 @@
 	let hTok = 0;
 	$effect(() => {
 		// the displayed dataset (a sweep point has its own params and label); the full spec so the item's root study is honoured
-		const sol = s.solution, mesh = s.mesh, params = s.activeParams, data = s.model.data, label = s.activeLabel, study = s.solvedStudy;
+		const sol = s.solution, mesh = s.mesh, params = s.activeParams, data = s.model.data, label = s.activeLabel, study = s.answers;
 		const results = (data as { results?: unknown } | null)?.results;
 		if (!sol || !mesh || !params || sol.meshHash !== mesh.hash) { list = []; return; }
 		// latest request wins (requests resolve out of order in the worker, audit 8)
 		const my = ++hTok;
 		void headlines(results, sol, mesh, params, s.post, { spec: data, label, study }).then((h) => { if (my === hTok && s.solution === sol) list = h; }).catch(() => { if (my === hTok && s.solution === sol) list = []; });
 	});
-	const split = $derived(headlineSplit(s.model.data, s.solvedStudy));
+	const split = $derived(headlineSplit(s.model.data, s.answers));
 	const shown = $derived(list.filter((h) => split.show.has(h.id)));
 	const otherTip = $derived(split.other.map((o) => `${o.id}: needs study ${o.study}`).join('\n'));
 	const otherStudies = $derived([...new Set(split.other.map((o) => o.study))]);
