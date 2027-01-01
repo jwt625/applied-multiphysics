@@ -4,6 +4,7 @@
 // minimum-degree order of the symmetric pattern; the diagonal entry is the pivot unless it is smaller than PIVOT times
 // the largest candidate of its column.
 
+import { noteFactor } from '@amp/core/la/precision';
 import { analyze } from '@amp/core/la/sparse';
 import type { Csr } from '../common/scalar.ts';
 
@@ -31,6 +32,7 @@ export class SparseLU {
     for (let i = 0; i < n; i++) for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) { const p = at[pat.colidx[z]!]!++; this.ci[p] = i; this.cs[p] = z; }
   }
   factor(val: Float64Array): void {
+    noteFactor(64);
     const n = this.pat.n;
     let capL = 4 * this.pat.nnz + n, capU = capL;
     let Li = new Int32Array(capL), Lx = new Float64Array(capL), Ui = new Int32Array(capU), Ux = new Float64Array(capU);

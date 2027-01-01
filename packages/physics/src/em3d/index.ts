@@ -414,7 +414,7 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   p.progress?.('factor', 0.3, `ND${order}: ${nf} free DOFs, H1 null space ${nH}`);
   timer.start('factor');
   const hPat = { n: nH, rowptr: Ah.rowptr, colidx: Ah.colidx, nnz: Ah.colidx.length };
-  const hChol = nH ? new SparseCholesky(hPat) : null;
+  const hChol = nH ? new SparseCholesky(hPat, null, { precision: 'double' }) : null;   // solved for every vector of the search: in 64 bit one pass is enough
   if (hChol && !hChol.factor(Ah.val)) throw new Error('em3d: G^T M G not positive definite');
   timer.stop('factor');
   const Mx = new Float64Array(nf), gr = new Float64Array(nH), gz = new Float64Array(nf);

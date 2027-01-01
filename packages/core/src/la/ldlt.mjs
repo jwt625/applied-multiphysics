@@ -26,6 +26,8 @@
 import { resolveRealKernel, WASM_MIN_FRONT } from './wasm/front-real.mjs';
 import { allocRealFactorStorage, ldltSolveWasm, ldltSolveManyWasm, useWasmSolve } from './wasm/solve-real.mjs';
 import { allocComplexFactorStorage, complexLdltSolveWasm, useWasmComplexSolve } from './wasm/solve-complex.mjs';
+import { noteFactor, use32 } from './precision.ts';
+import { Solver32 } from './solver32.ts';
 
 /**
  * Symbolic analysis of a symmetric CSR pattern (full storage, both triangles, diagonal present).
@@ -427,12 +429,28 @@ function diagScale(sym, valAbs) {
  * Real symmetric LDL^T (1x1 pivots, static pivot perturbation, inertia), multifrontal over the supernodal tree of
  * `sym = analyze(pat, ...)` from sparse.mjs (L-PERF, DevLog-024) with dense column-major fronts. Same contract as
  * LDLT (factor / solve / solveMany / solveRefined); the ordering is sym.perm.
+ * `precision` (./precision.ts): 'auto' follows the setting of the study. With a 32 bit factor (`single` set, D and Lx null)
+ * every solve is corrected by a 64 bit residual, and a 64 bit factor replaces it when that is not enough. A named
+ * `factor` kernel is a 64 bit one.
  */
 export class SupernodalLDLT {
-  constructor(sym, { factor = null } = {}) {
+  constructor(sym, { factor = null, precision = null } = {}) {
     this.sym = sym;
     this.factorKind = factor; // null: ldlt-select DEFAULT_REAL_FACTOR at each factor() call
     this.kernel = 'blocked';
+    this.precision = precision ?? (factor ? 'double' : null);
+    this.single = null;
+    this.Lx = this.ws = this.D = this.F = null;
+    this.nnzL = sym.nnzL;
+    this.nNeg = 0;
+    this.nPerturbed = 0;
+    this.ok = false;
+    this._was32 = !use32(sym, false, this.precision);
+    if (this._was32) this._alloc();
+  }
+
+  _alloc() {
+    const { sym } = this;
     const st = allocRealFactorStorage(sym.Lxp[sym.nsuper], sym.n, sym.maxFront, sym.Sp[sym.nsuper]);
     this.Lx = st.Lx;
     this.ws = st.ws;
@@ -440,13 +458,33 @@ export class SupernodalLDLT {
     this.F = null;
     this.rel = new Int32Array(sym.n);
     this.stackDim = new Int32Array(sym.nsuper);
-    this.nnzL = sym.nnzL;
-    this.nNeg = 0;
-    this.nPerturbed = 0;
-    this.ok = false;
   }
 
-  factor(values, { pivotTol = 1e-13 } = {}) {
+  /** `inertia` false: nNeg is not used, which saves the check of the signs of a 32 bit factor. */
+  factor(values, { pivotTol = 1e-13, inertia = true } = {}) {
+    const t0 = performance.now();
+    if (!this._was32) {
+      this.single ??= new Solver32(this.sym);
+      const r = this.single.factor(values, null, { inertia });
+      if (r) {
+        this.kernel = 'f32';
+        this.nNeg = inertia ? r.nNeg : NaN;
+        this.nPerturbed = r.empty;
+        this.ok = true;
+        return { ok: true, nNeg: this.nNeg, nPerturbed: this.nPerturbed, ms: (this.factorMs = performance.now() - t0) };
+      }
+      this._was32 = true;
+      this.single = null;
+      this._alloc();
+      noteFactor(64, true);
+    } else {
+      if (!this.Lx) this._alloc();
+      noteFactor(64);
+    }
+    return this._factor64(values, { pivotTol });
+  }
+
+  _factor64(values, { pivotTol = 1e-13 }) {
     const t0 = performance.now();
     const { nsuper, superStart, Sp, Si, Lxp, lowerP, lowerI, lowerSrc, childHead, childNext } = this.sym;
     const { Lx, D, rel, stackDim } = this;
@@ -554,8 +592,26 @@ export class SupernodalLDLT {
     return { ok: true, nNeg, nPerturbed: nPert, ms };
   }
 
+  /** A 64 bit factor in place of the 32 bit one, which could not solve or has solved often enough. */
+  _double() {
+    const { worn } = this.single, { re } = this.single.leave();
+    this.single = null;
+    this._was32 = true;
+    this._alloc();
+    noteFactor(64, !worn);
+    const r = this._factor64(re, {});
+    if (!r.ok) throw new Error('LDL^T: the factorisation in 64 bit failed');
+  }
+
   /** Solve for q right-hand sides stored one after another in b (length n * q); one pass over L. */
   solveMany(b, q, out) {
+    if (this.single) {
+      const n = this.sym.n;
+      out = out ?? new Float64Array(n * q);
+      const part = (v) => Array.from({ length: q }, (_, k) => v.subarray(k * n, (k + 1) * n));
+      if (!this.single.worn && this.single.solve(part(b), null, part(out))) return out;
+      this._double();
+    }
     if (useWasmSolve(this.ws)) return ldltSolveManyWasm(this.ws, this.sym, this.D, b, q, out);
     const { n, perm, nsuper, superStart, Sp, Si, Lxp } = this.sym;
     const { Lx, D } = this;
@@ -604,6 +660,11 @@ export class SupernodalLDLT {
   }
 
   solve(b, out) {
+    if (this.single) {
+      const r = this.single.worn ? null : this.single.solve([b], null, [out]);
+      if (r) return r.x[0];
+      this._double();
+    }
     if (useWasmSolve(this.ws)) return ldltSolveWasm(this.ws, this.sym, this.D, b, out);
     const { n, perm, nsuper, superStart, Sp, Si, Lxp } = this.sym;
     const { Lx, D } = this;
@@ -635,7 +696,43 @@ export class SupernodalLDLT {
     return out;
   }
 }
-SupernodalLDLT.prototype.solveRefined = LDLT.prototype.solveRefined;
+/** With a 32 bit factor the solve is corrected already: `maxSteps` and `tol` are those of the 64 bit path. */
+SupernodalLDLT.prototype.solveRefined = function (pat, values, b, opts) {
+  if (this.single) {
+    const r = this.single.worn ? null : this.single.solve([b]);
+    if (r) {
+      const x = r.x[0], res = new Float64Array(pat.n);
+      let rel = residualOf(pat, values, x, b, res), steps = r.rounds;
+      // the unknowns are right to 1e-7; a large residual beside a small load (soft bodies) is taken down further
+      for (let k = 0; k < 2 && rel > RESIDUAL32; k++) {
+        const d = this.single?.solve([res]);
+        if (!d) break;
+        const y = x.map((v, i) => v + d.x[0][i]), now = residualOf(pat, values, y, b, res);
+        if (!(now < rel)) break;
+        x.set(y);
+        rel = now;
+        steps += d.rounds;
+      }
+      return { x, relResidual: rel, steps };
+    }
+    this._double();
+  }
+  return LDLT.prototype.solveRefined.call(this, pat, values, b, opts);
+};
+/** Relative residual in the norm of the load that solveRefined aims at after a 32 bit factor. */
+export const RESIDUAL32 = 1e-11;
+/** r = b - A x; returns its size relative to b. */
+function residualOf(pat, values, x, b, r) {
+  let rn = 0, bn = 0;
+  for (let i = 0; i < pat.n; i++) {
+    let s = b[i];
+    for (let p = pat.rowptr[i]; p < pat.rowptr[i + 1]; p++) s -= values[p] * x[pat.colidx[p]];
+    r[i] = s;
+    rn += s * s;
+    bn += b[i] * b[i];
+  }
+  return Math.sqrt(rn) / (Math.sqrt(bn) || 1);
+}
 
 /**
  * Doubles the stack of update matrices holds at most during a factorisation (mu x mu per supernode, those of its children

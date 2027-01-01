@@ -7,6 +7,8 @@
 // absorbing sheet on every port, so it is regular at every real frequency.
 
 import type { Mesh } from '@amp/spec/types';
+import { bytes32 } from '@amp/core/la/factor32';
+import { use32 } from '@amp/core/la/precision';
 import { buildElementPattern, elementSlots, analyze, onSymbolic } from '@amp/core/la/sparse';
 import { updateStackSize } from '@amp/core/la/ldlt';
 import { makeFactor } from '@amp/core/la/ldlt-select';
@@ -54,15 +56,14 @@ export interface Sheet { facets: readonly number[]; gamma: (facet: number) => Cx
 /** Per matched-layer cell: tensors Lambda of the medium factor eps -> eps Lambda, nu -> nu Lambda^-1. */
 export interface Layer { cell: Uint8Array; mass: (t: number) => Tensor; curl: (t: number) => Tensor }
 
-/** What is known of the memory of a solver, bytes unless said otherwise; `front`, `stack`: numbers in the largest front and in the stack of update matrices. */
-export interface SolverSize { iterative: boolean; unknowns: number; stored: number; front: number; stack: number; matrix: number; slots: number; before: number }
-/** Factor, its work arrays (of the fronts and updates only the lower triangles are ever written: half of re and im) and matrix. */
-const heldBytes = (o: SolverSize): number => o.stored + 8 * (o.front + o.stack) + o.matrix;
+/** What is known of the memory of a solver, bytes. `work`: written by the factorisation besides the factor; `idle`: what it lends to GMRES in between. */
+export interface SolverSize { iterative: boolean; unknowns: number; stored: number; work: number; idle: number; matrix: number; slots: number; before: number }
+const heldBytes = (o: SolverSize): number => o.stored + o.work + o.matrix;
 /** Memory of a worker with a sweep of some ten points at its peak, bytes. Counted: the solver, the kept fields with their products, and the
  *  vectors of GMRES that do not fit into the idle work arrays. The last two terms are measured: what the program, mesh and results take, and
  *  garbage, of which large models leave less per unknown, as it is collected more often. See em3d-footprint.test.ts. */
 export function runBytes(o: SolverSize): number {
-  const lent = o.iterative ? Math.min(RESTART + 1, Math.floor((o.front + o.stack) / o.unknowns)) : 0;
+  const lent = o.iterative ? Math.min(RESTART + 1, Math.floor(o.idle / (16 * o.unknowns))) : 0;
   return heldBytes(o) + o.slots + Math.min(KEPT_FIELDS.bytes, 20 * 24 * o.unknowns) + 16 * o.unknowns * (RESTART + 1 - lent) + o.before + 2.5e8 + Math.min(5000 * o.unknowns, 3e8 + 2100 * o.unknowns);
 }
 
@@ -150,11 +151,13 @@ export class DrivenSolver {
       this.sym = this.two.sym; bytes = 16 * (this.sym.nnzLStored + this.sym.maxFront ** 2);
     }
     } finally { onSymbolic(tell); }
-    tell?.(iterative ? Object.assign(Object.create(this.sym) as typeof this.sym, { solver: `the iterative solver with ${n} unknowns (direct factor of its coarse part with ${this.sym.n})` }) : this.sym);
+    tell?.(iterative ? Object.assign(Object.create(this.sym) as typeof this.sym, { solver: `the iterative solver with ${n} unknowns (direct factor of its coarse part with ${this.sym.n})` }) : Object.assign(Object.create(this.sym) as typeof this.sym, { bits: 64 }));
     this.iterative = iterative;
     if (bytes > DRIVEN_LIMITS.factorBytes) throw new Error(`emw: this mesh has ${n} unknowns and its direct factor needs ${(bytes / 1e9).toFixed(1)} GB, above the limit of ${(DRIVEN_LIMITS.factorBytes / 1e9).toFixed(1)} GB. Use larger cells (order 2 needs about 3 to 4 per wavelength), a smaller domain or symmetry planes`);
     this.re = this.two?.re ?? R.val; this.im = this.two?.im ?? new Float64Array(R.pat.nnz);
-    if (!iterative) this.fac = makeFactor('wasm', this.sym); else this.solves = new Iteration(this.two!, 1e-6);
+    // in 64 bit: where cells are small against the wavelength, corrections with a 32 bit factor of all unknowns do not get to the solution (three of eight
+    // library models then need a second factor and 1.6 to 1.9 times as long in all; the others gain 5 to 18 %), and in a sweep one factor serves more solves than it is worth
+    if (!iterative) this.fac = makeFactor('wasm', this.sym, { precision: 'double' }); else this.solves = new Iteration(this.two!, 1e-6);
   }
 
   cell(nGauss: number): CellEval {
@@ -272,7 +275,9 @@ export class DrivenSolver {
   before = 0;
   get size(): SolverSize {
     const { sym, two, pat } = this;
-    return { iterative: this.iterative, unknowns: pat.n, stored: (two ? 8 : 16) * sym.nnzLStored, front: sym.maxFront ** 2, stack: updateStackSize(sym), matrix: two ? two.bytes : 28 * pat.nnz, slots: this.slots.byteLength, before: this.before };
+    // in 64 bit only the lower triangles of the fronts and updates are ever written, half of re and im; 32 bit packs the updates, and keeps its answers in a round of GMRES
+    const c = two && use32(sym, true) ? bytes32(sym, true) : null, full = 16 * (sym.maxFront ** 2 + updateStackSize(sym));
+    return { iterative: this.iterative, unknowns: pat.n, stored: c ? c.factor + 8 * RESTART * sym.n : (two ? 8 : 16) * sym.nnzLStored, work: c ? c.work : full / 2, idle: !two ? 0 : c ? c.work : full, matrix: two ? two.bytes : 28 * pat.nnz, slots: this.slots.byteLength, before: this.before };
   }
   /** Bytes of the factor and the matrix: what stays of this solver when another takes its place. */
   get held(): number { return heldBytes(this.size); }

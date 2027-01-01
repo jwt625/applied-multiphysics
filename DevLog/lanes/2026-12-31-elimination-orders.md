@@ -155,6 +155,40 @@ The larger block at the low frequencies: curled horn 66.2 instead of 56.2 millio
 Against main S differs by at most 3.8e-7 (curled horn at 2, 4, 6 GHz) and 1.8e-7 (bow tie at 0.5, 1, 1.5 GHz).
 `apps/web/test/results-eval.test.ts` compared one integral bit for bit with a log of 2026-11-07. With 65,104 unknowns it now differs in the last digit (relative 6e-16), the two smaller meshes do not: matrices above 400,000 entries get another order. It is compared to 1e-12 now.
 
+## Joined with the 32 bit factors (branch `solver-32bit`, 2027-01-01 08:32 PST)
+`sparse.mjs` merged by hand. By reading and by test the merge with `solver-waves` is right (`hold`, the corrected reduced sweep, `top`).
+
+**Where 32 bit is used in the driven 3D waves, and why**
+- Direct factor of all unknowns: 64 bit, for single solves and sweeps. Single solves of eight library models, 64 bit and 32 bit, s, two runs each: dipole 3.3, 3.1 and 3.0, 2.7; flat guide with round tube 5.6, 5.2 and 5.1, 4.7; microstrip pair 5.8, 5.6 and 5.3, 5.2; fibre into taper 16.0, 15.8 and 13.7, 14.6; fan probe 7.3, 7.7 and 6.0, 6.2. In three the correction did not get to the solution and a 64 bit factor followed: coplanar filter 3.1, 3.0 and 5.7, 5.4; coplanar line 5.5, 4.8 and 9.6, 9.5; open coax end 3.1, 3.2 and 5.0, 5.2. Likely cause, not tested: cells small against the wavelength. In a sweep a 32 bit factor is worn after 20 to 30 solves and would be made again.
+- Coarse factor of the iterative solver: 32 bit (table below).
+
+**Fault found and repaired.** With the 32 bit coarse factor the tapered slot antenna stopped at 6.5 GHz in a sweep (relative residual 1.5 after 50 steps), and other models took up to half as many steps again (coax to round flat guide at 110 GHz 66 instead of 43). The solve rounds to 32 bit, so the preconditioner is not the same linear operation in every step, and its product with the combined vector is not the combination of the products that GMRES had counted. Now the answers of the coarse factor are kept for the steps of a round (8 bytes per coarse unknown and step) and combined (`combine` in `gmres-complex.mjs` and `twolevel.ts`). Steps are those of 64 bit at 15 of 16 frequencies of seven models, 53 instead of 52 at the other. Solving with the 32 bit factor in 64 bit arithmetic gives the same steps, but loses most of the time won (slot antenna 94 s).
+
+Also: the vectors GMRES has to make are used again by the next solve, and the scaled matrix is given back at once: tapered slot antenna, 19 frequencies, 121 s and 1,581 and 1,642 MB instead of 133 s and 1,686 MB.
+
+Whole sweep in one worker of the pool, other jobs on the machine; MB of the whole process; last column: largest difference of S between the two:
+
+| Model | 64 bit: s, MB | 32 bit: s, MB (all runs of the last two versions) | S |
+|---|---|---|---|
+| slot-antenna-board | 98, 1,509 | 75, 77, 83; 1,341 to 1,465 | 4.0e-8 |
+| curled-horn-on-board | 199, 2,329 | 141, 159; 2,464, 2,296 | 2.5e-9 |
+| bow-tie-antenna | 123, 1,876 | 84, 93; 1,657, 1,681 | 4.2e-7 |
+| tapered-slot-antenna | 105, 1,574 | 76, 82; 1,601, 1,617 | 6.4e-9 |
+| silicon-guide-between-metal-guides | 87, 1,966 | 74, 79; 1,766, 2,067 | 2.1e-7 |
+| coax-to-wr10-launcher | 50, 1,269 | 41, 47; 1,421, 1,339 | 6.6e-8 |
+| coax-to-round-flat-guide | 23, 1,106 | 20, 21, 24; 1,128 to 1,197 | 2.5e-8 |
+
+The peak is about the same: the factor is a small part of it. No model gets a second worker by it; the dipole keeps its two. `footprint()` follows the 32 bit factor (`SolverSize`: `work`, `idle`), and states 1 to 27 % more than the largest run.
+
+Reduced sweep of the tapered slot antenna, 19 frequencies, 32 bit against every frequency solved in full in 64 bit: S within 5.0e-7, powers 9.9e-7 W, gain 5.8e-6 (of 2.8). The same differences as with 64 bit.
+
+**The rule `auto` with the new orders** (runs of a study, 64 bit and 32 bit): heat in an interposer 1.12 and 0.87 s, 536 and 422 MB (difference 4e-16); piezoelectric cube 6.1 and 4.6 s, 938 and 782 MB (9e-15); plate with a hole in 2D, 259,488 unknowns, 2.4 and 2.1 s, 959 and 851 MB (3e-10). Left in 64 bit and slower when forced: slanted guide end, ring resonator, rib waveguide. The limits 200 and 0.045 stand. Changed: a factor is made in 32 bit only for its memory from 1 GB on, before 0.5 GB. The ring resonator with four ports and 772,785 unknowns (0.85 GB) took 33 s instead of 20 s that way, for 2.2 instead of 2.6 GB; its solves cost more than the factor saves.
+
+Estimates that other limits use: the memory note (`common/memory.ts`) follows 32 bit, and 64 bit for the direct waves; `footprint()` as above; `DIRECT_MAX_BYTES`, `DRIVEN_LIMITS.factorBytes` and `EM3D_DIRECT_MAX_BYTES` still count 64 bit, which is the cautious side.
+
+`apps/web/test/results-eval.test.ts` compares with a log of 64 bit factors to 1e-12; that comparison now solves in 64 bit.
+Tests: core 27 files, physics 116, web 112, spec 8, all pass; `pnpm check` ends with exit code 0. Measured in Node, not yet in a browser.
+
 ## Orders counted
 Released engine against AMD and dissection on the graph, first version of the module (4 searches, parts of 600); operations as `sym.flops`, times 4 for complex matrices.
 

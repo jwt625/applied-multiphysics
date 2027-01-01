@@ -68,7 +68,9 @@ export function orthogonalise(Vr, Vi, m, wr, wi, out) {
 export function combination(Vr, Vi, m, c, wr, wi) { for (let a = 0; a < m; a += 4) combine(Vr, Vi, a, Math.min(4, m - a), c.subarray(2 * a), wr, wi, 1); }
 
 /**
- * Solve A x = b. sys.step(vr, vi, wr, wi): w = A M^-1 v; sys.precondition(ur, ui, zr, zi): z = M^-1 u; sys.product(x.., y..): y = A x.
+ * Solve A x = b. sys.step(vr, vi, wr, wi, j): w = A M^-1 v, step j of the round; sys.precondition(ur, ui, zr, zi): z = M^-1 u; sys.product(x.., y..): y = A x.
+ * An M that is not the same linear operation in every step (a solve rounded to 32 bit) is allowed when sys.combine(y, m, ur, ui, zr, zi)
+ * gives the sum of y_j M^-1 v_j over the m steps of the round as they were (flexible GMRES); u is the sum of y_j v_j.
  * Options: rtol against ||b||; maxIter; restart; x0 {re, im}; work {Vr, Vi}: arrays for the basis, more are made when they
  * run out; onIter(iteration, relative residual). Returns {re, im, iterations, relres, converged}.
  */
@@ -92,7 +94,7 @@ export function gmresComplex(sys, br, bi, { rtol = 1e-6, maxIter = 400, restart 
     g.fill(0); g[0] = beta;
     let j = 0;
     for (; j < restart && it < maxIter;) {
-      sys.step(Vr[j], Vi[j], wr, wi);
+      sys.step(Vr[j], Vi[j], wr, wi, j);
       const h = R[j] ??= new Float64Array(2 * restart + 2), size = norm2(wr, wi); h.fill(0);
       orthogonalise(Vr, Vi, j + 1, wr, wi, h);
       let left = norm2(wr, wi);
@@ -124,7 +126,7 @@ export function gmresComplex(sys, br, bi, { rtol = 1e-6, maxIter = 400, restart 
     }
     const ur = new Float64Array(n), ui = new Float64Array(n);
     combination(Vr, Vi, j, y, ur, ui);
-    sys.precondition(ur, ui, wr, wi);
+    if (sys.combine) sys.combine(y, j, ur, ui, wr, wi); else sys.precondition(ur, ui, wr, wi);
     for (let k = 0; k < n; k++) { xr[k] += wr[k]; xi[k] += wi[k]; }
   }
 }

@@ -475,7 +475,7 @@ export class Wave2DSolver {
     } else {
       const old = this.kept, same = !!old && Are.every((v, i) => v === old.Are[i]) && Aim.every((v, i) => v === old.Aim[i]);
       if (!same) this.kept = null;
-      const fac = same ? old.fac : makeFactor(this.factorKind, this.sym);
+      const fac = same ? old.fac : makeFactor(this.factorKind, this.sym, { solves: ports.reduce((s, p, i) => s + p.modes.slice(0, fi.ports[i]!.nModes).filter((m) => m.propagating).length, 0) });
       nPerturbed = same ? old.nPerturbed : fac.factor(Are, Aim).nPerturbed;
       this.kept = fi.keepFactor ? { Are, Aim, fac, nPerturbed } : null;
       solveOne = (br, bi) => {

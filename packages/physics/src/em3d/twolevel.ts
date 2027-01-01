@@ -51,7 +51,10 @@ export class TwoLevel implements Base {
   /** entries of the matrix by the places of `pat`: to be filled before `take` and `renew` */
   readonly re: Float64Array; readonly im: Float64Array;
   /** answer of the order-1 block, kept: new ones in every step fill the page until garbage is collected */
-  private out: { re: Float64Array; im: Float64Array }; private cr: Float64Array; private ci: Float64Array;
+  private out: { re: Float64Array; im: Float64Array };
+  /** with a 32 bit factor: answers of the order-1 block in the steps of a round of GMRES (re, im in turn) */
+  private answers: Float32Array[] = [];
+  private cr: Float64Array; private ci: Float64Array;
   private o: TwoLevelInput; private fac: ReturnType<typeof makeFactor> | null = null;
   private gt: Rows; private ex: ComplexArena['ex']; private A: Held; private G: Held;
   /** rows of the order-1 block, and rows with a part in a gradient */
@@ -96,7 +99,7 @@ export class TwoLevel implements Base {
   }
   /** The factor of the order-1 block of the matrix in `re`, `im`. */
   renew(): void {
-    // single precision halves the largest array of the page and leaves the steps of GMRES as they are; the answer is checked against the matrix in double
+    // single precision halves the largest array of the page; GMRES takes the steps of 64 bit as long as it gets the answers as they were (`combine`). The result is checked against the matrix in double
     this.fac ??= makeFactor('wasm', this.sym, { single: true, keepWork: true });
     if (!this.fac.factor(this.re, this.im).ok) throw new Error('emw: the factorisation of the order-1 block failed; change the frequency slightly');
   }
@@ -120,21 +123,38 @@ export class TwoLevel implements Base {
   }
   /** memory of the matrices and work vectors, bytes */
   get bytes(): number { return this.re.buffer.byteLength; }
-  /** `count` pairs of vectors (re, im) in the arrays that only the factorisation uses, as many as fit; valid until the next `renew`. */
+  /** vectors of the last solve; from `own` on they are not lent, and serve the next solve too: new ones every time fill the page until garbage is collected */
+  private vectors: { Vr: Float64Array[]; Vi: Float64Array[]; own: number } | null = null;
+  /** `count` pairs of vectors (re, im) in the arrays that only the factorisation uses, as many as fit, then those the last solve had to make; valid until the next `renew`. */
   spare(count: number): { Vr: Float64Array[]; Vi: Float64Array[] } {
     const n = this.o.pat.n, v: Float64Array[] = [];
     for (const a of this.fac!.idle()) for (let p = 0; p + n <= a.length && v.length < 2 * count; p += n) v.push(a.subarray(p, p + n));
     const m = v.length >> 1;
-    return { Vr: v.slice(0, m), Vi: v.slice(m, 2 * m) };
+    const w = { Vr: v.slice(0, m), Vi: v.slice(m, 2 * m), own: m }, o = this.vectors;
+    if (o) { w.Vr.push(...o.Vr.slice(o.own, o.own + count - m)); w.Vi.push(...o.Vi.slice(o.own, o.own + count - m)); }
+    return this.vectors = w;
   }
-  /** this.z = M^-1 b, and the last sweep in this.d */
-  private run(br: Float64Array, bi: Float64Array): void {
+  /** Answer of the order-1 block to cr, ci in `out`. A 32 bit factor is not the same linear operation every time; its answer to step j is kept, and is exact in 32 bit from then on. */
+  private answer(j: number): void {
+    const { out, cr, ci, answers } = this, { re, im } = out, fac = this.fac!;
+    fac.solve(cr, ci, out);
+    if (j < 0 || !(fac as { single?: unknown }).single) return;
+    const a = answers[j] ??= new Float32Array(2 * re.length);
+    for (let i = 0; i < re.length; i++) { a[2 * i] = re[i]!; a[2 * i + 1] = im[i]!; re[i] = a[2 * i]!; im[i] = a[2 * i + 1]!; }
+  }
+  /** Sum of y_j times the answer in step j: with it the other parts of the preconditioner, which are linear, give the sum of the steps. */
+  private sum(y: Float64Array, m: number): void {
+    const { re, im } = this.out; re.fill(0); im.fill(0);
+    for (let j = 0; j < m; j++) { const a = this.answers[j]!, p = y[2 * j]!, q = y[2 * j + 1]!; for (let i = 0; i < re.length; i++) { const u = a[2 * i]!, v = a[2 * i + 1]!; re[i]! += p * u - q * v; im[i]! += p * v + q * u; } }
+  }
+  /** this.z = M^-1 b, and the last sweep in this.d; `order1` leaves the answer of the order-1 block in `out` */
+  private run(br: Float64Array, bi: Float64Array, order1: () => void): void {
     const { A, b, z, r, d, x, coarse, cr, ci, out, ex } = this, n = br.length, nc = coarse.length, M = [at(A.ptr), at(A.col), at(A.diag), at(A.re), at(A.im)] as const;
     for (let i = 0; i < n; i++) { b[2 * i] = br[i]!; b[2 * i + 1] = bi[i]!; }
     ex.fwd(...M, at(A.inv), at(b), at(z), n); ex.upper(...M, at(z), at(r), n);
     this.gradients(true);
     for (let i = 0; i < nc; i++) { const v = 2 * coarse[i]!; cr[i] = r[v]!; ci[i] = r[v + 1]!; }
-    this.fac!.solve(cr, ci, out);
+    order1();
     for (let i = 0; i < nc; i++) { const v = 2 * coarse[i]!, p = out.re[i]!, q = out.im[i]!; x[v] = p; x[v + 1] = q; z[v]! += p; z[v + 1]! += q; }
     ex.less(M[0], M[1], M[3], M[4], at(x), at(r), at(coarse), nc);
     this.gradients(false);
@@ -143,11 +163,16 @@ export class TwoLevel implements Base {
   }
   /** z = M^-1 b */
   apply(br: Float64Array, bi: Float64Array, zr: Float64Array, zi: Float64Array): void {
-    this.run(br, bi); const { z } = this; for (let i = 0; i < br.length; i++) { zr[i] = z[2 * i]!; zi[i] = z[2 * i + 1]!; }
+    this.run(br, bi, () => this.answer(-1)); this.give(zr, zi);
   }
-  /** w = A M^-1 b; M^-1 b itself stays in `last` (re, im in turn) until the next call */
-  step(br: Float64Array, bi: Float64Array, wr: Float64Array, wi: Float64Array): void {
-    this.run(br, bi); const { A, b, d } = this;
+  private give(zr: Float64Array, zi: Float64Array): void { const { z } = this; for (let i = 0; i < zr.length; i++) { zr[i] = z[2 * i]!; zi[i] = z[2 * i + 1]!; } }
+  /** z = sum of y_j M^-1 v_j of the first m steps, u the sum of y_j v_j */
+  combine(y: Float64Array, m: number, ur: Float64Array, ui: Float64Array, zr: Float64Array, zi: Float64Array): void {
+    this.run(ur, ui, () => { if ((this.fac as { single?: unknown }).single) this.sum(y, m); else this.answer(-1); }); this.give(zr, zi);
+  }
+  /** w = A M^-1 b in step j of a round; M^-1 b itself stays in `last` (re, im in turn) until the next call */
+  step(br: Float64Array, bi: Float64Array, wr: Float64Array, wi: Float64Array, j = -1): void {
+    this.run(br, bi, () => this.answer(j)); const { A, b, d } = this;
     this.ex.lower(at(A.ptr), at(A.col), at(A.diag), at(A.re), at(A.im), at(d), at(b), br.length);
     for (let i = 0; i < br.length; i++) { wr[i] = b[2 * i]!; wi[i] = b[2 * i + 1]!; }
   }

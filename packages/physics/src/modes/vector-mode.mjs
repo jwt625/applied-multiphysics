@@ -34,6 +34,8 @@
 
 import { analyze, ndOrder } from '@amp/core/la/sparse';
 import { SymbolicLDLT, LDLT, ComplexLDLT, SupernodalLDLT, ComplexSupernodalLDLT } from '@amp/core/la/ldlt';
+import { MODE_TOL } from '@amp/core/la/solver32';
+import { noteFactor } from '@amp/core/la/precision';
 import { blockArnoldi, dotv } from '@amp/core/la/arnoldi';
 import { triangleGeometry } from '@amp/core/fem/tri';
 import { TRI_Q4 } from '@amp/core/fem/quadrature';
@@ -759,8 +761,9 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
   const factorAt = (sg) => {
     const K = new Float64Array(pat.nnz);
     for (let q = 0; q < K.length; q++) K[q] = A[q] + sg * B[q];
-    const f = model.factorization === 'supernodal' ? new SupernodalLDLT(model.sym) : new LDLT(model.sym);
-    return { ...FRESH, f, r: f.factor(K), K, sigma: sg };
+    const f = model.factorization === 'supernodal' ? new SupernodalLDLT(model.sym) : new LDLT(model.sym), r = f.factor(K);
+    if (f.single) f.single.tol = MODE_TOL;
+    return { ...FRESH, f, r, K, sigma: sg };
   };
   let cur = factorAt(sigma);
   let shiftFallback = false;
@@ -774,6 +777,7 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
   let nFactor = shiftFallback ? 2 : 1;
   const tFac = performance.now();
   let solves = 0;
+  let search = true;
   const op = (X) => {
     const { f, r, K } = cur;
     const m = X.length;
@@ -781,8 +785,12 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
     for (let c = 0; c < m; c++) csrMatVec(pat, B, X[c], rhs.subarray(c * n, (c + 1) * n));
     solves += m;
     if (r.nPerturbed > 0) return X.map((_, c) => f.solveRefined(pat, K, rhs.subarray(c * n, (c + 1) * n)).x);
-    const sol = m === 1 ? f.solve(rhs) : f.solveMany(rhs, m);
-    return X.map((_, c) => sol.slice(c * n, (c + 1) * n));
+    const exact = () => {
+      const sol = m === 1 ? f.solve(rhs) : f.solveMany(rhs, m);
+      return X.map((_, c) => sol.slice(c * n, (c + 1) * n));
+    };
+    // a 32 bit factor solves in fixed rounds while the search runs; the modes found go through `exact` once more
+    return f.single && search ? f.single.quick(X.map((_, c) => rhs.subarray(c * n, (c + 1) * n)), exact) : exact();
   };
   const maxBasis = opts.maxBasis ?? Math.max(20, 3 * numModes + 8);
   const X0 = opts.warm?.X && opts.warm.n === n ? opts.warm.X : null;
@@ -865,6 +873,7 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
   const fr = cur.r;
   const modesAboveShift = fr.nNeg - nZ;
   // refinement: inverse-iteration step(s) per Ritz vector (x <- C x), then the pencil Rayleigh quotient
+  search = false;
   let vecs = ar.vecs.map((v) => v.re);
   for (let st = 0; st < (opts.refineSteps ?? 1) && vecs.length; st++) {
     vecs = op(vecs);
@@ -936,6 +945,7 @@ function solveComplex({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, Ai, Bi, n
   }
   const fac = model.factorization === 'supernodal' ? new ComplexSupernodalLDLT(model.sym) : new ComplexLDLT(model.sym);
   const fr = fac.factor(Kr, Ki);
+  noteFactor(64);
   if (!fr.ok) fail('complex shift-invert factorisation failed (non-finite pivot)');
   const tFac = performance.now();
   let solves = 0;

@@ -124,7 +124,8 @@ export class ScaledSpdBlock {
     this.s = new Float64Array(sub.nf);
     this.diagPos = new Int32Array(sub.nf);
     for (let i = 0; i < sub.nf; i++) for (let p = sub.pat.rowptr[i]; p < sub.pat.rowptr[i + 1]; p++) if (sub.pat.colidx[p] === i) this.diagPos[i] = p;
-    this.chol = new SparseCholesky(sub.pat, null, sym ? { sym } : {});
+    // always in 64 bit: the carrier blocks can be singular to rounding, and some answers are used without an iteration around them
+    this.chol = new SparseCholesky(sub.pat, null, { sym, precision: 'double' });
     this.tmp = new Float64Array(sub.nf);
   }
   /** Factorise from full-pattern values (already symmetric). Throws when not positive definite. */

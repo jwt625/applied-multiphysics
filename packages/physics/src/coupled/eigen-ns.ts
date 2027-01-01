@@ -13,6 +13,7 @@
 
 import { analyze, jacobiEigen } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
+import { MODE_TOL } from '@amp/core/la/solver32';
 import type { Csr } from '../common/scalar.ts';
 import { csrMv, jacobiScale, scaleSym } from './assemble.ts';
 import { FRESH } from '@amp/spec/fresh';
@@ -96,13 +97,14 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
   const r = f.factor(Ss);
   if (!r.ok) throw new Error('eigen-ns: LDL^T of the scaled K - sigma M failed (sigma on an eigenvalue?)');
   const factorMs = performance.now() - t0;
+  if (f.single) f.single.tol = MODE_TOL;
   const tmp = new Float64Array(n);
   let opApps = 0;
   const op1 = (x: Float64Array): Float64Array => {
     csrMv(pat, M, x, tmp);
     for (let i = 0; i < n; i++) tmp[i]! *= s[i]! * dsc[i]!;
     opApps++;
-    const y = f.solve(tmp, new Float64Array(n));
+    const y = f.single ? f.single.quick([tmp], () => [f.solve(tmp, new Float64Array(n))])[0]! : f.solve(tmp, new Float64Array(n));
     for (let i = 0; i < n; i++) y[i]! *= dsc[i]!;
     return y;
   };

@@ -60,6 +60,18 @@ test('GMRES ends at the true residual, from zero, from a start and after a resta
   assert.equal(stopped.iterations, 4); assert.equal(stopped.converged, false); assert.ok(Math.abs(rest(stopped) - stopped.relres) < 1e-12);
 });
 
+test('GMRES with a preconditioner that is a little different in every step: the answers of the steps, combined, keep the residual it counts', () => {
+  const M = matrix(60, 5), { n } = M, br = Float64Array.from({ length: n }, rnd), bi = Float64Array.from({ length: n }, rnd), kept = [];
+  const product = (xr, xi, yr, yi) => { const x = new Float64Array(2 * n); for (let i = 0; i < n; i++) { x[2 * i] = xr[i]; x[2 * i + 1] = xi[i]; } const y = dense(M, x, () => true); for (let i = 0; i < n; i++) { yr[i] = y[2 * i]; yi[i] = y[2 * i + 1]; } };
+  let call = 0;
+  const precondition = (r, s, zr, zi) => { call++; for (let i = 0; i < n; i++) { const f = (1 + 1e-3 * Math.sin(i * 7.1 + call * 3.3)) / 5; zr[i] = r[i] * f; zi[i] = s[i] * f; } };
+  const step = (r, s, wr, wi, j) => { const a = new Float64Array(n), b = new Float64Array(n); precondition(r, s, a, b); kept[j] = [a, b]; product(a, b, wr, wi); };
+  const combine = (y, m, _r, _s, zr, zi) => { zr.fill(0); zi.fill(0); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const [a, b] = kept[j], p = y[2 * j], q = y[2 * j + 1]; zr[i] += p * a[i] - q * b[i]; zi[i] += p * b[i] + q * a[i]; } };
+  const o = { rtol: 1e-8, maxIter: 300, restart: 60 }, whole = gmresComplex({ product, precondition, step, combine }, br, bi, o), plain = gmresComplex({ product, precondition, step }, br, bi, o);
+  assert.ok(whole.converged && whole.iterations <= 60, `${whole.iterations} steps in one round`);
+  assert.ok(plain.iterations > whole.iterations, `${plain.iterations} steps when the sum is preconditioned anew, ${whole.iterations} with the answers of the steps`);
+});
+
 test('parts along orthonormal vectors are taken out, for every number of vectors', () => {
   const n = 50, Vr = [], Vi = [];
   for (let m = 0; m < 9; m++) {

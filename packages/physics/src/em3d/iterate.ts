@@ -19,8 +19,10 @@ export interface Base {
   /** factor of the matrix as it is now */
   renew(): void;
   multiply(xr: Float64Array, xi: Float64Array, yr: Float64Array, yi: Float64Array): void;
-  /** w = A0 M^-1 b, and M^-1 b in `last` (re, im in turn) */
-  step(br: Float64Array, bi: Float64Array, wr: Float64Array, wi: Float64Array): void;
+  /** w = A0 M^-1 b in step j of a round, and M^-1 b in `last` (re, im in turn) */
+  step(br: Float64Array, bi: Float64Array, wr: Float64Array, wi: Float64Array, j: number): void;
+  /** sum of y_j M^-1 v_j over the steps of a round as they were, where M is not the same linear operation in all of them */
+  combine?(y: Float64Array, m: number, ur: Float64Array, ui: Float64Array, zr: Float64Array, zi: Float64Array): void;
   readonly last: Float64Array;
   apply(br: Float64Array, bi: Float64Array, zr: Float64Array, zi: Float64Array): void;
   spare(count: number): { Vr: Float64Array[]; Vi: Float64Array[] };
@@ -76,7 +78,7 @@ export class Iteration {
       V.forEach((v, m) => { let r = 0, i = 0; for (let l = 0; l < V.length; l++) { const z = cmul(K[m]![l]!, p[l]!); r += z[0]; i += z[1]; } if (r === 0 && i === 0) return; for (const q of at[m]!) { yr[q]! += r * v.re[q]! - i * v.im[q]!; yi[q]! += r * v.im[q]! + i * v.re[q]!; } });
     };
     const product = (xr: Float64Array, xi: Float64Array, yr: Float64Array, yi: Float64Array): void => { base.multiply(xr, xi, yr, yi); ports(xr, xi, 0, 1, yr, yi); };
-    const sys = { product, step: (br: Float64Array, bi: Float64Array, wr: Float64Array, wi: Float64Array): void => { base.step(br, bi, wr, wi); ports(base.last, base.last, 1, 2, wr, wi); }, precondition: (br: Float64Array, bi: Float64Array, zr: Float64Array, zi: Float64Array): void => base.apply(br, bi, zr, zi) };
+    const sys = { product, combine: base.combine?.bind(base), step: (br: Float64Array, bi: Float64Array, wr: Float64Array, wi: Float64Array, j: number): void => { base.step(br, bi, wr, wi, j); ports(base.last, base.last, 1, 2, wr, wi); }, precondition: (br: Float64Array, bi: Float64Array, zr: Float64Array, zi: Float64Array): void => base.apply(br, bi, zr, zi) };
     const digits = (rest: number): number => Math.max(0, Math.log10(rest / rtol));
     // with a direct factor of its own the matrix needs no start: none is made when even a good one would not save the factor
     if (this.whole && this.old && rule?.renew(this.k, digits(GOOD) * this.sources)) { this.renew(); return null; }

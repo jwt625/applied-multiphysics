@@ -35,6 +35,7 @@ test('kirsch kt: evaluation group table = item value = 3.021233775361685 (10810 
 
 // ---- gate: adapter values = R1 Node values on the same meshes (test/fixtures/r1-post-gates-20261107T070753Z.json, a copy of the 2026-11-07 R1 run log) ----------
 import { solveLevels, hFactorsOf } from '../../../packages/post/gates/r1-gates.ts';
+import { setPrecision } from '@amp/core/la/precision';
 import { cutLine, evalPoint } from '@amp/post';
 import { evalDataset } from '../src/lib/results/adapter.ts';
 
@@ -45,7 +46,9 @@ const R1_LOG = JSON.parse(readFileSync(new URL('./fixtures/r1-post-gates-2026110
 
 test('R1 gate 3: kirsch cut-line integral through a spec integral item = R1 values, every level, same meshes', async () => {
   const hk = hFactorsOf('eval/cases/a/SM-01.yaml');
-  const K = await solveLevels('sims/kirsch-exact.yaml', [...hk, hk[hk.length - 1]! / 2], 'eval/cases/a/SM-01.yaml');
+  // the values of the log are from 64 bit factors; the finest mesh would take one in 32 bit, which agrees to 1e-10
+  const before = setPrecision('double');
+  const K = await solveLevels('sims/kirsch-exact.yaml', [...hk, hk[hk.length - 1]! / 2], 'eval/cases/a/SM-01.yaml').finally(() => setPrecision(before));
   const spec = parseYaml(read('kirsch-exact')).data as Record<string, any>;
   spec.results = {
     datasets: [{ id: 'sol_std1', type: 'solution', data: 'std1' }, { id: 'cl_x0', type: 'cutline', data: 'sol_std1', from: ['0 m', 'a'], to: ['0 m', 'L'] }],
