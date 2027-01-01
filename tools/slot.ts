@@ -4,18 +4,18 @@
 //   node tools/slot.ts <shared|big|timing> --gb <limit> [--wait <minutes>] [--log <file>] -- <command> [args]
 //   node tools/slot.ts status
 // --first: only for a release, by the coordinator.
+// The order of waiting stands in slot-rules.ts.
 // shared: up to 2 GB each. big: up to 8 GB, one at a time. timing: alone on the machine, for numbers that are reported.
 // Exit 75: no room now (do other work, or start it in the background with --wait). Exit 137: stopped by this guard.
 import { spawn, execFileSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, readFileSync, readdirSync, rmdirSync, statfsSync, unlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, readdirSync, rmdirSync, statSync, statfsSync, unlinkSync, writeFileSync } from 'node:fs';
+import type { Block, Job } from './slot-rules.ts';
 
-const DIR = process.env.AMP_SLOTS ?? '/tmp/amp-slots', LONG_MS = Number(process.env.AMP_SLOTS_LONG_MS ?? 300_000), LOCK = `${DIR}/lock`;
-/** GB for all jobs together; jobs at once; GB of disk and percent of memory that stay free. With 14 GB the system moved
- *  7 GB of memory to the disk (2026-12-31), which took nearly all that was free there. */
-const TOTAL_GB = 10, MAX_JOBS = 5, DISK_GB = 6, STOP_DISK_GB = 3, START_FREE = 40, STOP_FREE = 12;
+const DIR = process.env.AMP_SLOTS ?? '/tmp/amp-slots', LOCK = `${DIR}/lock`;
+/** GB of disk and percent of memory below which a running job is stopped */
+const STOP_DISK_GB = 3, STOP_FREE = 12;
 const LIMIT = { shared: 2, big: 8, timing: 8 } as const;
 type Kind = keyof typeof LIMIT;
-interface Job { pid: number; kind: Kind; gb: number; cmd: string; since: string; waiting: boolean; first?: boolean; /** version of the order of waiting */ v?: 2 }
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EPERM'; } };
@@ -46,24 +46,10 @@ async function locked<T>(fn: () => T): Promise<T> {
   try { return fn(); } finally { rmdirSync(LOCK); }
 }
 
-/** why the job cannot start now, or '' */
-function refusal(me: Job): string {
-  const all = jobs().filter((j) => j.pid !== me.pid), run = all.filter((j) => !j.waiting);
-  const gb = run.reduce((s, j) => s + j.gb, 0), free = freePercent(), disk = freeDisk();
-  if (run.some((j) => j.kind === 'timing')) return 'a timing run has the machine';
-  if (me.kind === 'timing' && run.length) return `${run.length} jobs still run`;
-  // One strict order, so that two waiting jobs never wait for each other: releases, then by age. Ahead of a job count a
-  // release, a timing run (the machine has to become empty for it) and whoever has waited more than five minutes.
-  const t = Date.parse(me.since), ahead = (j: Job) => !!j.first !== !!me.first ? !!j.first : Date.parse(j.since) !== t ? Date.parse(j.since) < t : j.pid < me.pid;
-  const next = all.find((j) => j.waiting && j.v === 2 && ahead(j) && (j.first || j.kind === 'timing' || Date.now() - Date.parse(j.since) > LONG_MS));
-  if (next) return next.first ? 'a release waits for room' : next.kind === 'timing' ? 'a timing run waits for the machine' : 'others have waited longer';
-  if (me.kind === 'big' && run.some((j) => j.kind === 'big')) return 'another big job runs';
-  if (run.length >= MAX_JOBS) return `${run.length} jobs run`;
-  if (gb + me.gb > TOTAL_GB) return `${gb} of ${TOTAL_GB} GB are taken`;
-  if (free < START_FREE) return `only ${free} % of memory free`;
-  if (disk < DISK_GB) return `only ${disk.toFixed(1)} GB of disk free`;
-  return '';
-}
+const RULES = new URL('./slot-rules.ts', import.meta.url), BLOCK = `${DIR}/timing-block`;
+/** the rules as they stand in the file now */
+const rules = async () => (await import(`${RULES.href}?v=${statSync(RULES).mtimeMs}`)) as typeof import('./slot-rules.ts');
+const block = (): Block | null => { try { return JSON.parse(readFileSync(BLOCK, 'utf8')) as Block; } catch { return null; } };
 
 /** resident memory of a process and everything it started, GB */
 function treeGb(root: number): number {
@@ -91,13 +77,15 @@ const gb = Number(opt('gb')), log = opt('log'), end = Date.now() + Number(opt('w
 if (!(kind in LIMIT) || !cmd.length || !(gb > 0)) { console.error('usage: slot.ts <shared|big|timing> --gb <limit> [--wait <minutes>] [--log <file>] -- <command> [args]'); process.exit(2); }
 if (gb > LIMIT[kind]) { console.error(`${kind} jobs get at most ${LIMIT[kind]} GB`); process.exit(2); }
 
-const me: Job = { pid: process.pid, kind, gb, cmd: cmd.join(' ').slice(0, 160), since: new Date().toISOString(), waiting: true, v: 2, ...(head.includes('--first') ? { first: true } : {}) };
+const me: Job = { pid: process.pid, kind, gb, cmd: cmd.join(' ').slice(0, 160), since: new Date().toISOString(), waiting: true, ...(head.includes('--first') ? { first: true } : {}) };
 const drop = () => { try { unlinkSync(file(me.pid)); } catch { /* not written */ } };
 process.on('exit', drop);
 for (;;) {
+  const { refusal } = await rules();
   const why = await locked(() => {
-    const r = refusal(me), wait = Date.now() < end;
+    const now = Date.now(), b = block(), r = refusal(me, { jobs: jobs(), free: freePercent(), disk: freeDisk(), now, block: b }), wait = now < end;
     if (!r) me.waiting = false;
+    if (!r && kind === 'timing') writeFileSync(BLOCK, JSON.stringify({ start: b && now - b.end < 10_000 ? b.start : now, end: now }));
     if (!r || wait) writeFileSync(file(me.pid), JSON.stringify(me));
     return r;
   });
@@ -123,6 +111,7 @@ const watch = setInterval(() => {
 }, 300);
 const done = (code: number, text: string) => {
   clearInterval(watch);
+  if (kind === 'timing') { const b = block(); writeFileSync(BLOCK, JSON.stringify({ start: b?.start ?? Date.now(), end: Date.now() })); }
   const line = JSON.stringify({ end: new Date().toISOString(), kind, gb, peak_gb: Number(peak.toFixed(3)), s: Number(((performance.now() - t0) / 1000).toFixed(2)), code, ...(text ? { stopped: text } : {}), cmd: me.cmd });
   console.error(`slot ${line}`);
   if (log) appendFileSync(log, `${line}\n`);
