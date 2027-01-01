@@ -2,6 +2,8 @@
 
 Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simulation. Heat, solid mechanics, electromagnetics, wave optics, acoustics and real-time GPU fluids/waves run client-side, in Web Workers and on WebGPU. Results are visualized interactively. Every edit, by a human or an AI agent, is an inspectable, reversible operation on a typed model spec.
 
+## Demo
+
 [![Demo of the app: example library, mesh, solve, fields, and earlier simulations beside the same devices in the browser](https://files.outside5sigma.com/applied-multiphysics/demo-preview.webp?v=1)](https://files.outside5sigma.com/applied-multiphysics/applied-multiphysics-demo.mp4?v=1)
 
 [Watch the full demo](https://files.outside5sigma.com/applied-multiphysics/applied-multiphysics-demo.mp4?v=1) (2 min, no sound, recorded with version 0.2.23)
