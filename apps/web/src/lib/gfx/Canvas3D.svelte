@@ -179,6 +179,8 @@
 		}
 		const ro = new ResizeObserver(() => {
 			const b = host.getBoundingClientRect();
+			// a hidden pane (phone) has no size: the picture keeps the one it had, and with it the zoom
+			if (!b.width || !b.height) return;
 			v?.resize(b.width, b.height, devicePixelRatio || 1);
 			high = b.height;
 		});

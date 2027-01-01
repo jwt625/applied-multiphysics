@@ -2,7 +2,7 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// A material value that can depend on direction: the symmetry, and a small table of its components. Each component
 	// typed is one operation; a symmetry that is chosen before there is a value is written with the first one.
-	import { inForm, isTensor, symmetryWord, withComponent, withUnit } from '../state/tensor-value';
+	import { inBaseUnit, inForm, isTensor, symmetryWord, withComponent, withUnit } from '../state/tensor-value';
 	import { text } from '../ui/field-values';
 	import type { Names } from '../ui/name-source';
 	import TextCommit from '../ui/TextCommit.svelte';
@@ -23,7 +23,7 @@
 		pending = v === undefined ? sym : null;
 		if (v !== undefined) onset(v);
 	}
-	function typed(c: string, t: string) { const v = withComponent(value, shown, list, c, t); pending = v ? null : shown; onset(v); }
+	function typed(c: string, t: string) { const v = withComponent(value, shown, list, c, t); pending = v ? null : shown; onset(v && inBaseUnit(v, unit)); }
 	const show = (v: unknown) => (typeof v === 'number' ? fmtExact(v) : quantityLabel(text(v)));
 	const unitNow = $derived(held?.unit ?? '');
 </script>
@@ -33,7 +33,7 @@
 	{#each Object.keys(tensor) as x (x)}<option value={x}>{symmetryWord(x)}</option>{/each}
 </select>
 {#if shown}
-	{#if unit !== '1' || unitNow}<TextCommit mono width="70px" value={unitNow} show={unitLabel(unitNow)} placeholder={unitLabel(unit)} readonly={!held} label={`Unit of ${prop}`} tip={held ? `Unit of the numbers; empty is ${unitLabel(unit) || 'none'}` : 'type a component first'} oncommit={(u) => held && onset(withUnit(held, u))} />{/if}
+	{#if unit !== '1' || unitNow}<TextCommit mono width="70px" value={unitNow} show={unitLabel(unitNow)} placeholder={unitLabel(unit)} readonly={!held} label={`Unit of ${prop}`} tip={held ? `Unit of the numbers; empty is ${unitLabel(unit) || 'none'}` : 'type a component first'} oncommit={(u) => held && onset(inBaseUnit(withUnit(held, u), unit))} />{/if}
 	<div class="comps" role="group" aria-label={`Components of ${prop}`}>
 		{#each list as c (c)}
 			{@const v = held?.components[c]}{@const bad = issueAt(`${at}/components/${c}`)}

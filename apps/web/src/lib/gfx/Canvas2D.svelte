@@ -250,6 +250,8 @@
 		if (!r) failed = 'WebGL2 is not available in this browser';
 		const ro = new ResizeObserver(() => {
 			const b = host.getBoundingClientRect();
+			// a hidden pane (phone) has no size: the picture keeps the one it had, and with it the zoom
+			if (!b.width || !b.height) return;
 			const changed = Math.abs(b.width - w) > 1 || Math.abs(b.height - h) > 1;
 			w = Math.max(1, b.width);
 			h = Math.max(1, b.height);

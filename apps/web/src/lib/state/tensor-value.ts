@@ -32,7 +32,7 @@ export function inForm(v: unknown, symmetry: string, names: readonly string[]): 
 export function withComponent(v: unknown, symmetry: string, names: readonly string[], name: string, text: string): Tensor | undefined {
 	const was = isTensor(v) && v.symmetry === symmetry ? v : { symmetry, components: {} as O }, old = was.components[name];
 	// a bare number keeps the unit that this component had for itself
-	const next = quantityFromText(text, isObj(old) && typeof old.unit === 'string' ? { unit: old.unit } : undefined);
+	const next = quantityFromText(text, old);
 	const c = Object.fromEntries(names.flatMap((n) => { const x = n === name ? next : was.components[n]; return x === undefined || x === '' ? [] : [[n, x]]; }));
 	return Object.keys(c).length ? { ...was, components: c } : undefined;
 }
@@ -42,3 +42,7 @@ export function withUnit(v: Tensor, unit: string): Tensor {
 	const { unit: _u, components, ...rest } = v;
 	return unit.trim() ? { ...rest, unit: unit.trim(), components } : { ...rest, components };
 }
+
+/** The file wants a unit for bare numbers: without one they are in the base unit, as the field says. */
+export const inBaseUnit = (v: Tensor, base: string): Tensor =>
+	(base !== '1' && !v.unit && Object.values(v.components).some((x) => typeof x === 'number') ? withUnit(v, base) : v);

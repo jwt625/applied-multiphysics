@@ -7,7 +7,7 @@ import { applyPatch, createOpLog, validateSpec } from '@amp/spec';
 import { physicsRegistry } from '@amp/physics';
 import { setOwnValue } from '../src/lib/state/material-ops.ts';
 import { isUnfinished } from '../src/lib/state/open-items.ts';
-import { inForm, isTensor, withComponent, withUnit } from '../src/lib/state/tensor-value.ts';
+import { inBaseUnit, inForm, isTensor, withComponent, withUnit } from '../src/lib/state/tensor-value.ts';
 
 const reg = physicsRegistry(), names = (p: string, s: string) => reg.get('property', p)!.tensor![s]!;
 const file = (f: string) => readFileSync(new URL(`../../../sims/${f}`, import.meta.url), 'utf8');
@@ -54,4 +54,14 @@ test('typed and cleared: a missing component is unfinished, the last one cleared
 	const other = applyPatch(d, setOwnValue(d, `/materials/${i}`, 'C', withComponent(C, C.symmetry, list, 'C11', '2*300 GPa'))).doc as any;
 	assert.equal(other.materials[i].override.C.components.C11, '2*300 GPa');
 	assert.deepEqual(withComponent({ symmetry: 'uniaxial', components: { perp: { value: 1, unit: 'pm' } } }, 'uniaxial', ['perp', 'par'], 'perp', '3')!.components.perp, { value: 3, unit: 'pm' });
+});
+
+test('bare numbers get the base unit that the field names, others stay as typed; a new number keeps the unit of the old one', () => {
+	const u = (v: any, c: string, t: string, unit = '1/K') => inBaseUnit(withComponent(v, 'uniaxial', ['perp', 'par'], c, t)!, unit);
+	const one = u(undefined, 'perp', '4e-6');
+	assert.deepEqual(one, { symmetry: 'uniaxial', unit: '1/K', components: { perp: 4e-6 } });
+	assert.deepEqual(inBaseUnit(withUnit(one, ''), '1/K'), one, 'the unit box cleared');
+	assert.equal(u(undefined, 'perp', '4 ppm/K').unit, undefined);
+	assert.equal(u(undefined, 'perp', '3', '1').unit, undefined);
+	assert.deepEqual(u({ symmetry: 'uniaxial', components: { perp: '160 GPa' } }, 'perp', '170', 'Pa').components, { perp: '170 GPa' });
 });
