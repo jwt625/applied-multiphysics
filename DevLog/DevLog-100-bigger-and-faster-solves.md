@@ -144,3 +144,21 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
 ## 11. Progress
 - 2026-12-31 21:43 PST Code and DevLog-045, 054, 060 read, scope written, guard built and tried.
 - 2026-12-31 21:48 PST Owner on accuracy: 6e-8 is more than enough. Limits changed from a residual of 1e-10 and agreement of 1e-8 to an error of 1e-6 and agreement of 1e-5. Passed to the factor and GPU studies.
+- 2026-12-31 22:03 PST Owner: compare the most accurate models in 32 and 64 bit, "and if they look decent then adapt 32 bit for everything". Trial through a load hook (factor, update stack and triangular solves in 32 bit arrays; assembly, eigenvalue search and evaluation in 64), Node 24, evaluation cases, largest relative change of any evaluated number against 64 bit:
+
+  | Model (case) | 32 bit alone | corrected until the correction is below 1e-7 | rounds |
+  |---|---|---|---|
+  | cylinder-cavity-qd, axisymmetric (RF-21) | no result in 120 s; 4.2e-9 with the search tolerance at 1e-6 | 5.8e-15 (one round) | 1 |
+  | heated-wire (CP-03) | 8.7e-4, case fails | 7.7e-12 | 2 |
+  | joule-wire (LIB-25) | 1.6e-4 | 1.4e-13 | 2 |
+  | bimetal-strip (LIB-16) | 5.3e-2 | 5.0e-12 | 3 |
+  | hadley-rib-wo02 (LIB-23) | 1.8e-13 | 3.9e-16 (one round) | 1 |
+  | egg-in-changing-water (LIB-06) | refused by the residual check | 9.7e-15 | 2 |
+  | bragg-mirror-ports (WO-71) | 1.9e-3, case fails | 4.2e-11 | 3 |
+  | au-air-spp (WO-80) | 1.6e-6, case fails | 1.5e-12 | 4 |
+  | micro-coax-superconducting (EM-61) | refused by a current check | 8.2e-14 | 2 |
+  | tsv-stress-3d (PK-02) | 1.1e-3 | 1.1e-10 | 2 |
+  | die-warpage-3d (PK-06) | wrong sign, case fails | 7.8e-9 | 5 |
+
+  dispersion-reactor is fifth by accuracy but uses none of these factors, so it says nothing. One round alone is not enough (bimetal-strip 2.3e-3, die-warpage-3d 1.9). Real positive systems used conjugate gradients with the 32 bit factor as preconditioner, the others plain correction. Speed was not measured: the trial ran JavaScript kernels.
+- Decision D4: 32 bit factors everywhere, with correction until it is below 1e-7 and a fallback to 64 bit; never 32 bit alone for a result. Work item 1C starts now on branch `solver-32bit`, ahead of gate 0.
