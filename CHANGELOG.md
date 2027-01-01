@@ -26,6 +26,12 @@ A new model with a crystal or a poled ceramic starts with the usual direction of
 - Fixed: a single cylinder takes a finer mesh on its faces, and the growth and smallest size of the mesh.
 - Fixed: "same in all directions" for a material value with different components gives a field for the one value.
 
+## 0.3.8 - 2027-01-01
+
+After a sweep, a changed evaluation no longer leaves values of the old one in the table.
+
+- Fixed: when a sweep was shown as "model as written", without one of its points, and the expression, unit or selection of an evaluation was then changed, the table and the sweep tab kept the values of the old evaluation. They are now read again at every point. Where the fields of a point are not in memory, a value that needs them stays empty until the point is shown.
+
 ## 0.3.7 - 2027-01-01
 
 Building a model by hand has fewer dead ends: start from an empty model, delete a body together with the places that use it, and see and choose bodies that still lie in each other.
