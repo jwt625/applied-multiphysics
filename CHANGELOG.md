@@ -14,6 +14,89 @@ Many large models are solved faster and with less memory: single solves of 2D wa
 - Changed: in the page, a sweep of a frequency runs on a second worker where memory allows.
 - Fixed: the tapered slot antenna, the two pattern filters and the filter of two coplanar resonators solve some frequencies in full and combine the others from these fields. The combined ones were checked by their reflection and transmission only, and powers and gain could be off. Now each combined field is checked in the equations of its own frequency, and the frequency is solved in full where it does not meet them. Tapered slot antenna at 4.5 GHz: power through the open faces 0.798 W of 1 W sent in, before 0.821 W; largest directivity 7.62 dBi, before 7.58 dBi, and largest realized gain 6.68 dBi, before 6.66 dBi. At 5 GHz: directivity 6.01 dBi, before 6.03 dBi. The corrected sweep of this antenna solves all 19 frequencies and takes 121 s, before 388 s.
 
+## 0.3.12 - 2027-01-01
+
+Building a model by hand: the page warns before a mesh that is too large, and lists, names and messages read as in the model tree.
+
+- New: before the mesh of a 3D model is built, its number of elements is estimated, with every refinement and without what is cut out. Above 3 million the picture takes a size of its own, and Compute asks first: "Compute anyway" goes on. A sweep solves its other points and offers the same for those that are too large. What was allowed stays allowed until the model is changed. A mesh that cannot be built at all is said with its number and the limit. Before, changing a length from mm to um could fill the memory of the page.
+- New: a name typed into a selection that fits nothing is in the list of what is missing, and "drop it" takes it away.
+- New: settings such as azimuthal orders, angles and the copies of an array say on hover what to type, and the columns of a table can be chosen.
+- Changed: physics, studies and couplings have one name everywhere, in menus, forms, the model tree and messages. The name used in a file is shown on hover.
+- Changed: messages name the entry and its field, not a place in a file.
+- Changed: a surface added to a plot that has one already is the one that is drawn; the other is switched off. One Undo takes both back.
+- Changed: a new cut point starts without a place. Before, it had one that was not chosen.
+- Changed: a list is shown as it is typed, such as "16 s, 32 s", and a formula with a unit as two fields.
+- Changed: a parameter name that exists already is refused while it is typed.
+- Fixed: in the list of bodies, faces and edges Enter takes a row for a finer mesh, and Enter again drops it. Before, the new mesh took the keys away from the list, and the second Enter ended the choice.
+- Fixed: one number typed for the direction of the camera made the model invalid. The others are now 0.
+- Fixed: deleting an extrusion or a turned body also takes the names of its layers and parts out of selections.
+- Fixed: the line below the picture about flat bodies that lie in each other names the bodies as the model tree does.
+
+## 0.3.11 - 2027-01-01
+
+The results of all studies of a model stay side by side: compute one after the other, then compare them in plots and tables.
+
+- New: the results of every solved study of the open model stay side by side. Computing one study no longer throws another away: "Compute this study" after a sweep keeps the sweep. A plot opened again shows the field of its own study, and a line plot over two studies draws both. The study is named beside the picture and the table.
+- New: after a sweep, plots, tables and evaluations of the study it repeats are shown for the chosen point again, always with the label of that point. Once that study is computed by itself, they show its own results; choosing a point of the sweep shows the point, and "model as written" goes back.
+- New: fields of studies that are not shown have a limit in memory that follows the device. Beyond it the fields of the study not used for longest are dropped. Its numbers and tables stay, the plot says that its fields were dropped, and its button computes them again.
+- New: a table over several studies also shows the rows of a study whose fields were dropped.
+- Changed: an edit of one study marks only that study, and sweeps over it, as out of date. The Sweep tab has that mark too.
+- Fixed: after a change of an evaluation (expression, unit, selection, dataset, or a parameter that only evaluations name), a sweep could go on showing values of the old one. Now every value is read again. Where the fields are gone there is no value, and the table and plot say that the study has to be computed again. Undo brings the old values back.
+- Fixed: in a table over a sweep with a column for the frequency (or another step), every row showed the frequency of the chosen point. Each row now has its own.
+- Fixed: the message of a failed sweep stays when the results of another study are shown.
+
+## 0.3.10 - 2027-01-01
+
+Larger 3D solid models under a steady load or heat are now solved on the graphics processor of your computer: three examples run 1.9 to 2.5 times as fast.
+
+- New: a stationary study of a 3D solid with more than about 10,000 unknowns is solved on the graphics processor. Whole run on one computer (Apple M4 Pro), before and after: hot-arm actuator 1338 and 693 ms, flexure gripper 1049 and 445 ms, folding table 2312 and 917 ms.
+- Every answer is checked in 64 bit before it is shown, and a note gives the error to expect. Without a usable graphics processor, or when the check fails, the main processor solves the model as before, and a note says why.
+
+## 0.3.9 - 2027-01-01
+
+A new model with a crystal or a poled ceramic starts with the usual direction of the material, and says it in words.
+
+- Changed: a new model with a poled ceramic or a crystal starts with its usual direction: the polarisation or the c axis through the plate (along z in 3D, along y in a section), silicon as a (100) wafer with <110> along x. Waveguide modes in lithium niobate and lithium tantalate start x-cut, with the c axis along x in the section. Before, a piezoelectric material was poled along x without a word, and its electrodes were at the two ends. They are now on the two large faces. Saved models stay as they are.
+- New: the direction stands in words on the start page and in the form of the material, such as "Polarisation along z", with a list to change it. A material of the library chosen later brings its usual direction along.
+- Fixed: the words for the direction of a crystal are the ones that are solved, also with a stiffness of your own, with the angles of a piezoelectric coupling, and where studies take the entries of different physics. "Average over all directions" is offered only for a solid that is solved with it. A solid, a field or a coupling added or taken away later keeps the one direction of the material.
+- Fixed: the rows of the list of bodies, faces and edges are reached with Tab and the arrow keys; Enter takes or drops one. In the list for a finer mesh Enter takes one only; drop it with a click.
+- New: "List with a filter" under "more" beside a selection, and "List" below the picture, open all bodies, faces and edges with a filter; a click on a row takes it or drops it.
+- Changed: "show all" beside a name that is not clear opens the whole list. Before, "all 40" added all 40 faces.
+- Fixed: a name typed as it is shown, such as "air.bottom#3 in layer port_1", was cut at the blanks.
+- New: "Own values" in the list of materials on the start page, for a material that is not in the library.
+- New: a material shows the values to fill in before any physics has its body, and in a model that has no study yet.
+- Changed: a new average, integral, largest or smallest value starts without a body when there are several. Before, the first body was in it, and another one that was added was averaged along with it. A new edge dataset starts empty in the same way.
+- Changed: whatever is greyed says why as soon as the pointer is on it, and on a tap. Where sketches are switched off, the reason says what to delete.
+- Changed: another parameter chosen in a sweep brings its own value and unit, not those of the one before.
+- Fixed: a name that a face and a line share, typed for a finer mesh, was taken as the line, and Compute stopped later. A finer mesh now takes the face. Where both are possible the field asks, and the entry says which one it is.
+- Fixed: a mesh that cannot be built is in the list of what is missing before Compute.
+- Fixed: a body is not added twice to a selection, also under another name.
+- Fixed: emptying the library field of a material takes the library material away. Before, it stayed without a word.
+- Fixed: a single cylinder is solved with a finer mesh on its faces, and with the growth and smallest size of the mesh. Before, Compute left them out.
+- Fixed: "same in all directions" for a material value with different components gives a field for the one value.
+
+## 0.3.8 - 2027-01-01
+
+After a sweep, a changed evaluation no longer leaves values of the old one in the table.
+
+- Fixed: when a sweep was shown as "model as written", without one of its points, and the expression, unit or selection of an evaluation was then changed, the table and the sweep tab kept the values of the old evaluation. They are now read again at every point. Where the fields of a point are not in memory, a value that needs them stays empty until the point is shown.
+
+## 0.3.7 - 2027-01-01
+
+Building a model by hand has fewer dead ends: start from an empty model, delete a body together with the places that use it, and see and choose bodies that still lie in each other.
+
+- New: "Empty model" on the start page: the chosen dimension and physics, without an example body, material or values.
+- New: deleting a body or another entry that selections use offers "Delete and take it out of 3 selections", one step and one Undo. Where something cannot be taken out, the message names the place as the model tree does.
+- New: bodies that lie in each other while a model is being built are all drawn, the part they share is marked, and each can be chosen: a second click takes the one behind. Before, one of them was missing, or there was no picture at all. Names typed for a shape that is not drawn yet are kept.
+- New: the list "more" of a selection has the bodies, faces and edges by name, and a shape clicked in the model tree is taken while a selection is being filled.
+- New: "7 bodies hidden, show all" in the picture of the geometry and the mesh.
+- Changed: a selection keeps the keyboard after Enter, so names can be typed one after the other. While a selection is being filled in the picture, letters no longer hide bodies or change the view.
+- Changed: a body that consists of several parts can be taken by its own name; parts that are added later belong to it.
+- Fixed: a face of an extruded or turned body chosen for a finer mesh no longer stops Compute.
+- Fixed: choosing a symmetry with fewer components for a material value says which ones it leaves out.
+- Fixed: a stiffness that is not set no longer stands out as missing when Young's modulus and Poisson's ratio are given.
+- Fixed: on a phone, Rename in the menu of a row shows the model tree while the name is typed.
+
 ## 0.3.6 - 2027-01-01
 
 In models with more than one study, every table and plot now shows the results of its own study. Before, it could show those of the study solved last.

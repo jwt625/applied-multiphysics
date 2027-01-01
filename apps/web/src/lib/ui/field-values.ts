@@ -10,6 +10,23 @@ const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 
 const NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 export const text = (v: unknown): string => (v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v));
 
+/** A list or a value with a unit as it is typed: 32 s, 40 s; the file form stays where the short one would be read as something else. */
+export function shownText(v: unknown, list = Array.isArray(v), items?: { dim: string; point: boolean; n: number }): string {
+	const plain = (x: unknown): string | null => {
+		if (typeof x === 'string') return /^(true|false|null|~|)$/.test(x.trim()) || /^["'#&*!|>%@`{[]|: |\s#/.test(x) ? null : x;
+		if (typeof x === 'number') return String(x);
+		if (isObj(x) && Object.keys(x).length === 2 && typeof x.value === 'number' && typeof x.unit === 'string') return x.unit === '1' ? String(x.value) : `${x.value} ${x.unit}`;
+		if (!Array.isArray(x)) return null;
+		const p = x.map(plain);
+		return p.includes(null) ? null : `[${p.join(', ')}]`;
+	};
+	if (typeof v !== 'object' || v === null) return text(v);
+	const s = plain(v), forms = s === null ? [] : list && Array.isArray(v) ? [s.slice(1, -1), s] : [s];
+	// what is typed again has to mean the same
+	const same = (a: unknown, b: unknown): boolean => (Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((x, i) => same(x, b[i])) : a === b || (plain(a) !== null && plain(a) === plain(b)));
+	return forms.find((t) => t !== '' && same(v, structureFromText(t, list, items))) ?? text(v);
+}
+
 /** unit of a literal such as "5 mm" ('' = none, or no literal) */
 function unitOf(v: unknown, zeroToo = true): string {
 	const c = typeof v === 'string' && v ? classifyString(v) : null;
@@ -27,6 +44,15 @@ export function quantityFromText(s: string, prev: unknown, dim?: string): unknow
 	const was = unitOf(prev);
 	if (was) return `${t} ${was}`;
 	return stated(dim) ? { value: Number(t), unit: stated(dim) } : Number(t);
+}
+
+/** What is typed over a formula with a unit beside it. A value with a unit, or a formula that is a quantity by itself (`own`),
+ *  takes the place of both: times the old unit it would be something else. */
+export function formulaFromText(s: string, prev: { expr: string; unit: string }, own: (t: string) => boolean): unknown {
+	const t = s.trim();
+	if (t === '') return undefined;
+	if (NUMBER.test(t)) return { value: Number(t), unit: prev.unit };
+	return unitOf(t) || (t !== prev.expr && own(t)) ? t : { ...prev, expr: t };
 }
 
 /** Bare numbers of a list: in the unit of the others when they share one, in the stated one when none has any; 0 always. */

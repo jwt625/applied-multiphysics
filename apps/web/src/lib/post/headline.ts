@@ -10,7 +10,7 @@
 import { headlineItems, resultNodes, type ParamInfo } from '@amp/spec';
 import type { Mesh, Solution } from '@amp/spec/types';
 import type { PostClient } from './client';
-import { NOT_SELECTED, paramsOf, ResultsClient, resultsClient, runKey, runStudies, type ResultTable, type ResultsRun } from '../results/api.ts';
+import { NOT_SELECTED, paramsOf, ResultsClient, resultsClient, runKey, runStudies, type ResultTable, type ResultsRun, type Solved } from '../results/api.ts';
 
 export interface Headline { id: string; label: string; value: number | null; unit: string; tip: string; /** probe location (m), 2D */ at?: [number, number]; /** one of several points of the item, counted from 1 */ nth?: number; /** shown in place of a value that is not missing but elsewhere */ note?: string }
 
@@ -22,7 +22,7 @@ export const MAX_POINTS = 6;
  * whole spec data (root studies and physics prefixes); `o.label`: dataset label of the run (sweep point); `o.study`:
  * the solved study (null = the first one). Both are required: a caller that left them out showed values of other studies.
  */
-export async function headlines(results: unknown, sol: Solution, mesh: Mesh, params: Map<string, ParamInfo>, post: PostClient | ResultsClient, o: { spec: unknown; study: string | null; label?: string }): Promise<Headline[]> {
+export async function headlines(results: unknown, sol: Solution, mesh: Mesh, params: Map<string, ParamInfo>, post: PostClient | ResultsClient, o: { spec: unknown; study: Solved; label?: string }): Promise<Headline[]> {
 	const items = headlineItems(results);
 	if (!items.length) return [];
 	const spec = o.spec;
@@ -60,7 +60,7 @@ export async function headlines(results: unknown, sol: Solution, mesh: Mesh, par
 				? (place ? `${place}, exact FE evaluation` : '')
 				: ` over ${h.over?.join(' ') ?? 'the dataset'} (${meta?.method ?? h.method ?? ''}${meta?.n !== undefined ? `, ${meta.n} points` : ''})`;
 			const stepNote = sol.steps && row.step !== undefined ? `; step ${row.step} (${sol.steps.kind} ${sol.steps.values[row.step] ?? 'N/A'} ${sol.steps.unit})` : '';
-			const hl: Headline = { id: h.id, label: h.id, value: v, unit: col.unit, tip: `${h.type === 'point' ? '' : `${h.type} of `}${h.expr}${where}${stepNote}; evaluation group ${g}`, ...own };
+			const hl: Headline = { id: h.id, label: h.id, value: v, unit: col.unit, tip: `${h.type === 'point' ? '' : `${h.type} of `}${h.expr}${where}${stepNote}; evaluation group ${g}${o.label ? `; at ${o.label}` : ''}`, ...own };
 			if (h.type === 'point' && col.point?.length === 2) hl.at = [col.point[0]!, col.point[1]!];
 			out.push(hl);
 		});

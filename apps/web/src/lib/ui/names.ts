@@ -2,6 +2,7 @@
 // Names of parts of the model for the fields that take them (NameBox.svelte).
 import type { Registry } from '@amp/spec';
 import { stepLength } from '@amp/geom/spec';
+import { plainType } from '../icons/map.ts';
 
 export interface NameChoice { id: string; label: string }
 type O = Record<string, unknown>;
@@ -29,9 +30,30 @@ export function nameChoices(data: unknown, reg: Registry, pointer: string): Name
 		return layers.length ? [{ id: `${id(0)}.bottom`, label: `below ${id(0)}` }, ...layers.map((_, k) => ({ id: `${id(k)}.top`, label: k < layers.length - 1 ? `between ${id(k)} and ${id(k + 1)}` : `above ${id(k)}` })), ...layers.slice(1).map((_, k) => ({ id: `${id(k + 1)}.bottom`, label: `between ${id(k)} and ${id(k + 1)}` })).filter((x) => said?.includes(x.id))] : [];
 	}
 	if (/^\/(physics|couplings)\/\d+\/settings\/\w+\/\d+\/material$/.test(pointer)) return list(data.materials).map((m) => ({ id: String(m.id), label: String(m.id) }));
-	if (/^\/studies\/\d+\/physics$|^\/couplings\/\d+\/(from|to)$/.test(pointer)) return list(data.physics).map((p) => ({ id: String(p.id), label: `${String(p.id)}, ${String(p.type)}` }));
+	// the values that the table of a drawn table holds
+	const cols = /^\/results\/plots\/(\d+)\/items\/(\d+)\/columns$/.exec(pointer);
+	if (cols && isObj(data.results)) {
+		const R = data.results, item = list(list(R.plots)[Number(cols[1])]?.items)[Number(cols[2])], t = list(R.tables).find((x) => x.id === item?.table), ev = list(R.evaluations).find((x) => x.id === t?.from);
+		return ev ? list(ev.items).map((x) => ({ id: String(x.id), label: typeof x.label === 'string' ? `${String(x.id)}, ${x.label}` : String(x.id) })) : null;
+	}
+	if (/^\/studies\/\d+\/physics$|^\/couplings\/\d+\/(from|to)$/.test(pointer)) return list(data.physics).map((p) => ({ id: String(p.id), label: `${String(p.id)}, ${plainType('phys', String(p.type))}` }));
 	return null;
 }
+
+/** What is typed in a box whose name alone does not say it. */
+const HINTS: ReadonlyArray<[RegExp, string]> = [
+	[/\/settings\/azimuthal$/, 'number of waves around the axis: 0 is the same all around, 1 turns once; several such as 0, 1, 2 are solved one after another'],
+	[/\/slopes\/\d+\/walls$/, 'edges of the sketch such as bnd:strip.left bnd:strip.right; empty = all of them'],
+	[/\/datasets\/\d+\/copies$/, 'how many cells are drawn in each direction of repetition, such as 5 or 3, 3'],
+	[/\/kPath\/\d+\/k$/, 'in units of 2 pi over the period, one number for each direction: 0.5 is the edge of the zone'],
+	[/\/steps\/values$/, 'times, frequencies or swept values, such as 1, 2, 5; the nearest stored ones are taken'],
+	[/\/path\/values$/, 'the values that are loaded one after another, each from the state before, such as 0, 0.5, 1'],
+	[/\/fractions$/, 'parts of the whole change, such as 0.1, 0.5, 0.9'],
+	[/\/camera\/from$/, 'from the body to the eye: 0, 0, 1 looks from above, 1, -1, 1 from a corner; its length does not count'],
+	[/\/camera\/at$/, 'the place in the middle of the picture'],
+	[/angles?$|\/rotation$|\/phase$|\/directions$|\/phi$|\/theta$/, 'an angle such as 15 deg or 0.26 rad; a bare number is in rad'],
+];
+export const hintOf = (pointer: string): string => HINTS.find(([r]) => r.test(pointer))?.[1] ?? '';
 
 /** what the names of a map stand for, at this place of the model; null = free names */
 export interface LibraryFile { properties?: Record<string, { alternatives?: ReadonlyArray<{ id: string; use?: string }> }> }
@@ -66,6 +88,34 @@ export function fitting(word: string, parts: readonly string[], kinds: readonly 
 	const low = (p: string) => body(p).toLowerCase();
 	const own = all.filter((p) => low(p) === w || low(p).startsWith(`${w}.`) || low(p).startsWith(`${w}#`));
 	return own.length ? own : all.filter((p) => low(p).includes(w));
+}
+
+/** Names in a typed or pasted text. They stand with blanks or commas between them, and a name as it is shown can hold
+ *  blanks itself (`air.bottom#3 in layer port_1`): the longest one that is known counts. */
+export function splitNames(text: string, known: Iterable<string>): string[] {
+	const cut = (s: string) => s.split(/[\s,]+/).filter(Boolean), w = cut(text), long = new Map<string, string>(), out: string[] = [];
+	let most = 1;
+	for (const k of known) { const c = cut(k); if (c.length > 1) { long.set(c.join(' '), k); most = Math.max(most, c.length); } }
+	for (let i = 0; i < w.length;) {
+		let n = Math.min(most, w.length - i);
+		while (n > 1 && !long.has(w.slice(i, i + n).join(' '))) n--;
+		out.push(n > 1 ? long.get(w.slice(i, i + n).join(' '))! : w[i]!);
+		i += n;
+	}
+	return out;
+}
+/** What a typed name without its kind means: one part, or one for each kind of part that has this name, for the visitor to
+ *  choose from; none when no part is called so. `name`: how the picture calls a part. */
+export function partsCalled(word: string, parts: readonly string[], kinds: readonly string[], name: (id: string) => string = body): string[] {
+	const all = [...new Set(ofKinds(parts, kinds))], own = all.filter((p) => body(p) === word);
+	// a piece and the face it comes from can read the same: the shorter name lasts
+	return [...new Map((own.length ? own : all.filter((p) => name(p) === word)).sort((a, b) => b.length - a.length).map((p) => [p.slice(0, p.indexOf(':')), p])).values()];
+}
+/** names without their kind that parts of several of these kinds have */
+export function sharedNames(parts: readonly string[], kinds: readonly string[]): Set<string> {
+	const by = new Map<string, string>(), out = new Set<string>();
+	for (const p of ofKinds(parts, kinds)) { const b = body(p), k = p.slice(0, p.indexOf(':')), had = by.get(b); if (had === undefined) by.set(b, k); else if (had !== k) out.add(b); }
+	return out;
 }
 
 /** The words of a selection; one that is the full name of a single part without its kind ("wall.left") gets the kind. */

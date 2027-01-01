@@ -23,7 +23,7 @@ import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
 import { asWhole, activeData, validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
 import { sideNotes } from './common/side-gaps.ts';
 import { meshFromSpec } from '@amp/mesh/spec';
-import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, revolveProjector, periodicSelections } from '@amp/mesh';
+import { refineUniform, cylinderSideProjector, stackProjector, stackQuality, revolveProjector, periodicSelections } from '@amp/mesh';
 import { addSolidNames } from '@amp/geom';
 import { makeResolver, geometryFromSpec, isStack3D, solidShapes } from '@amp/geom/spec';
 import { physicsRegistry } from './registrations.ts';
@@ -179,7 +179,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   const conductivityOfT = heatConductivity(spec.materials ?? [], solvedNodes, (m) => libraryOf(lib, m) as ConductivityLibrary | null, notes);
   const heatCapacityOfT = heatConductivity(spec.materials ?? [], solvedNodes, (m) => libraryOf(lib, m) as ConductivityLibrary | null, notes, 'cp');
   const unused = unusedMeshSettings(raw);
-  if (unused.length) notes.push(`mesh: ${unused.join(', ')} have no effect on this 3D geometry (a cylinder uses one cell size, mesh.size.hmax; boxes use hmax, hmaxZ, and hmin and grading together with mesh.refine)`);
+  if (unused.length) notes.push(`mesh: ${unused.join(', ')} have no effect on this 3D geometry (maxLayerAspect is for stacks of layers; boxes use hmax, hmaxZ, and hmin and grading together with mesh.refine)`);
   const semi = types.includes('semiconductor')
     ? semiMaterials(spec.materials ?? [], lib, (id) => materialT((spec.materials ?? []).find((m) => m.id === id)!, scopeOf(spec), args.T, undefined, false, [])) : undefined;
   if (semi) for (let i = notes.length - 1; i >= 0; i--) if (/^materials\.[^ ]+\.T: .* has no effect \(no library reference/.test(notes[i]!)) notes.splice(i, 1);
@@ -288,8 +288,7 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
   }
   if (G.dim === 3 && !G.stack && G.solids.length === 1 && G.solids[0]!.type === 'cylinder') {
     const c = G.solids[0]!;
-    const hmax = R.q(((raw.mesh ?? {}) as { size?: { hmax?: unknown } }).size?.hmax);
-    const m = meshCylinder(c, { mesh2d: { hmax }, dz: hmax, cell: 'tet4', order });
+    const m = meshFromSpec(raw, { order });
     return { m, refine: (x) => refineUniform(x, { project: cylinderSideProjector(x, c) }) };
   }
   if (G.dim === 3 && G.revolve) {
@@ -817,12 +816,12 @@ function irrelevant(m: { id: string; select: readonly string[] }, p: string, mc:
   return doms.length > 0 && !mc.nodes.some((n) => !(tensor && mc.fullStiffness?.has(`${n.id} ${m.id}`)) && (swelling ? n.type === 'moisture' : (NEEDS[n.type] ?? []).includes(p)) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
 }
 
-/** Mesh settings a 3D box list or single cylinder does not read. */
+/** Mesh settings a 3D box list or single cylinder does not read. A cylinder takes all but maxLayerAspect. */
 function unusedMeshSettings(raw: Record<string, unknown>): string[] {
   const g = raw.geometry as { dim: number; features: Array<{ type: string }> };
   if (g.dim !== 3 || isStack3D(g) || g.features.some((f) => f.type === 'revolve')) return [];
   const mb = (raw.mesh ?? {}) as { size?: Record<string, unknown>; refine?: unknown[] };
-  const graded = solidShapes(g.features).every((q) => q.type === 'box') && !!mb.refine?.length;
+  const solids = solidShapes(g.features), graded = solids.every((q) => q.type === 'box') && !!mb.refine?.length || solids.length === 1 && solids[0]!.type === 'cylinder' && !solids[0]!.many;
   return [...(mb.refine?.length && !graded ? ['mesh.refine'] : []), ...[...(graded ? [] : ['hmin', 'grading']), 'maxLayerAspect'].filter((k) => mb.size?.[k] !== undefined).map((k) => `mesh.size.${k}`)];
 }
 

@@ -11,6 +11,7 @@
 
 import { snapClusters, gradedNodes, layeredNodes } from './spacing.mjs';
 import { FRESH } from '@amp/spec/fresh';
+import { MeshLimit } from '../limit.ts';
 
 export const SYMMETRIES = Object.freeze(['none', 'half_x', 'half_y', 'quarter']);
 export const FACE_DIRS = Object.freeze([
@@ -217,8 +218,7 @@ export function buildGrid(partsIn, opt = {}) {
   const nx = xs.length - 1, ny = ys.length - 1, nz = zs.length - 1;
   const nodes = (nx + 1) * (ny + 1) * (nz + 1);
   if (nodes > max_nodes)
-    throw new Error(`grid: ${nodes} nodes (${nx + 1} x ${ny + 1} x ${nz + 1}) exceed mesh.max_nodes ${max_nodes}; ` +
-      `raise max_nodes or max_xy_mm (${max_xy_mm}), lower min_cells_per_layer (${min_cells_per_layer}) or use a symmetry crop`);
+    throw new MeshLimit(nodes, max_nodes, 'nodes', 'in a grid of boxes');
   // part index ranges and cell ownership
   const ncell = nx * ny * nz;
   const cellPart = new Int32Array(ncell).fill(-1);

@@ -11,7 +11,7 @@
 	import { renamable, type NodeAction, type TreeAction } from '../state/node-actions';
 	import Icon from '../icons/Icon.svelte';
 	import Menu, { type MenuAt, type MenuItem } from '../ui/Menu.svelte';
-	import { treeIcons } from '../icons/map';
+	import { plainType, treeIcons } from '../icons/map';
 	import { ADD_PARENTS } from '../state/edit-ops';
 	import type { NodeEntry as AnyEntry } from '../state/tool-entries';
 	const ADDS = new Set<string>(ADD_PARENTS);
@@ -20,20 +20,22 @@
 	let {
 		nodes,
 		selected,
-		onselect,
+		onselect, ontake,
 		unavailable = false,
 		menu,
 		actions,
 		onadd,
 		onaction,
 		active = '',
-		onrename,
+		onrename, onnaming,
 		oncompute,
 		busy = false
 	}: {
 		nodes: TreeNode[];
 		selected: string;
 		onselect: (p: string) => void;
+		/** a click that fills a list elsewhere; true = the row is not selected */
+		ontake?: (p: string) => boolean;
 		unavailable?: boolean;
 		/** add menu of a folder or group node (results) or of a model folder / physics node */
 		menu?: (n: TreeNode) => AnyEntry[];
@@ -45,6 +47,8 @@
 		active?: string;
 		/** rename a model node (inline edit committed) */
 		onrename?: (n: TreeNode, id: string) => void;
+		/** a name is being typed in its row: the tree has to show */
+		onnaming?: () => void;
 		/** solve a study from its row; `busy`: a run is under way */
 		oncompute?: (study: string) => void;
 		busy?: boolean;
@@ -53,7 +57,7 @@
 	/** pointer of the node being renamed in place */
 	let renaming = $state<string | null>(null);
 	const canRename = (n: TreeNode) => renamable(n) && !!onrename;
-	function startRename(n: TreeNode) { if (canRename(n)) { onselect(n.pointer); renaming = n.pointer; } }
+	function startRename(n: TreeNode) { if (canRename(n)) { onselect(n.pointer); onnaming?.(); renaming = n.pointer; } }
 	function commitRename(n: TreeNode, v: string) {
 		if (renaming !== n.pointer) return;
 		renaming = null;
@@ -93,7 +97,7 @@
 	/** the open menu: the entries to add, or the actions of a row */
 	let pop = $state.raw<{ n: TreeNode; add: boolean; items: MenuItem[]; at: MenuAt; keys: boolean; seq: number } | null>(null);
 	let seq = 0;
-	const addItems = (n: TreeNode): MenuItem[] => (menu?.(n) ?? []).map((e, i) => ({ id: `add:${i}`, label: e.label, tip: e.tip, no: e.disabled, icon: entryIcon(n, e), ...('head' in e && e.head ? { head: e.head } : {}) }));
+	const addItems = (n: TreeNode): MenuItem[] => (menu?.(n) ?? []).map((e, i) => ({ id: `add:${i}`, label: e.label, ...('raw' in e && e.raw ? { raw: e.raw } : {}), tip: e.tip, no: e.disabled, icon: entryIcon(n, e), ...('head' in e && e.head ? { head: e.head } : {}) }));
 	const entryIcon = (n: TreeNode, e: AnyEntry) => ('tool' in e ? e.icon : ('kind' in e ? treeIcons({ kind: e.kind, sub: e.type }) : treeIcons({ kind: 'result', section: e.section, sub: e.type }))[0] ?? (n.kind === 'mesh' || n.kind === 'params' ? n.kind : 'material'));
 	const rowEl = (n: TreeNode) => root?.querySelector<HTMLElement>(`[data-row="${CSS.escape(n.key)}"]`);
 	/** under the text of the row, for a menu opened with a key */
@@ -149,6 +153,7 @@
 	/** an empty block has nothing to show but its add menu; parameters and notes are typed into their form */
 	function click(n: TreeNode) {
 		if (held) { held = false; return; }
+		if (ontake?.(n.pointer)) return;
 		onselect(n.pointer);
 		const el = n.empty && !TYPED.has(n.kind) && canAdd(n) ? rowEl(n)?.querySelector<HTMLElement>('.add') : null;
 		if (el) openAdd(n, el, false);
@@ -173,7 +178,7 @@
 					onblur={(e) => commitRename(n, (e.currentTarget as HTMLInputElement).value)} />
 			{:else}
 				<span class="lab" class:none={n.empty} class:na={(n.kind === 'results' || n.kind === 'result') && unavailable} class:off={n.off}>{n.label}</span>
-				{#if n.sub}<span class="sub dim">{n.sub}</span>{/if}
+				{#if n.sub && plainType(n.kind, n.sub) !== n.label}<span class="sub dim" data-tip={plainType(n.kind, n.sub) === n.sub ? undefined : n.sub}>{plainType(n.kind, n.sub)}</span>{/if}
 				{#if n.issues}<span class="iss" class:crit={!n.unfinished} class:open={n.unfinished}>{n.issues}</span>{/if}
 				{#if canAdd(n)}<button class="rb add" tabindex="-1" aria-label={`Add to ${n.label}`} aria-haspopup="menu" data-tip={`Add to ${n.label}`} onclick={(e) => { e.stopPropagation(); openAdd(n, e.currentTarget, e.detail === 0); }} ondblclick={(e) => e.stopPropagation()}><Icon name="add" /></button>{/if}
 				{#if n.kind === 'study' && oncompute}<button class="rb go" tabindex="-1" disabled={busy} aria-label={`Compute ${n.label}`} data-tip={busy ? `Compute ${n.label}: a run is under way` : `Compute ${n.label}`} onclick={(e) => { e.stopPropagation(); oncompute(n.label); }} ondblclick={(e) => e.stopPropagation()}><Icon name="run" /></button>{/if}

@@ -7,7 +7,7 @@ import type { Level } from '../post/entities';
 import { kernelNames } from '../post/kernel-names';
 import type { PickSink, ViewState } from '../gfx/view-state.svelte';
 import { bodiesOfFaces, entities2d, entityName, faceTopology } from '../post/entities';
-import { allCopies, axisEdges, copyWords, carry, clearOf, covered, facesOfBody, follow, heldByOthers, lastingName, listAt, meaning, outsideFaces, siblings, track, type Track } from '../state/pick';
+import { allCopies, axisEdges, copyWords, carry, clearOf, covered, facesOfBody, follow, heldByOthers, lastingName, listAt, meaning, merged, movedWords, outsideFaces, siblings, track, type Track } from '../state/pick';
 import { arraysOf, getKeys, isObj, keysAt } from '../state/edit-base';
 import type { TreeOp } from '../state/edit-ops';
 import type { Session } from './session.svelte';
@@ -38,6 +38,22 @@ export class Picking implements PickSink {
 	behind = $state.raw<{ id: string; front: string } | null>(null);
 	/** why the last click took nothing */
 	note = $state('');
+	/** the list of bodies, faces and edges is open beside the picture */
+	listed = $state(false);
+	/** typed words that no field could store, by the place of the field now */
+	typed = $state.raw<ReadonlyMap<string, readonly string[]>>(new Map());
+	/** the entries of these fields, to find them again when a list has changed */
+	private tracks = new Map<string, Track>();
+	leave(pointer: string, words: readonly string[]) { if (!words.length && !this.typed.has(pointer)) return; const m = new Map(this.typed); if (words.length) { m.set(pointer, words); this.tracks.set(pointer, track(this.s()?.model.data, pointer)); } else { m.delete(pointer); this.tracks.delete(pointer); } this.typed = m; }
+	/** After an edit: the words go along with their entry, and away with it for good. */
+	keep(): void {
+		if (!this.typed.size) return;
+		const d = this.s()?.model.data, r = movedWords(d, this.typed, this.tracks);
+		this.tracks = r.tracks;
+		if (r.changed) this.typed = r.typed;
+	}
+	/** width that the list takes from the picture, px */
+	aside = $state(0);
 	/** the view that takes the clicks */
 	view = $state.raw<ViewState | null>(null);
 	/** the list as the clicks so far leave it, until the model has them */
@@ -68,6 +84,7 @@ export class Picking implements PickSink {
 	/** stored names as ids of the picture */
 	private drawn(ids: readonly string[]): string[] { const E = new Set(ids.filter((x) => x.startsWith('edg:'))); return [...ids.filter((x) => !E.has(x)), ...(E.size ? [...this.names].filter(([, k]) => E.has(k)).map(([v]) => v) : [])]; }
 	readonly shown = $derived.by((): readonly string[] => this.drawn(this.stored));
+	readonly held = $derived.by((): ReadonlySet<string> => new Set([...this.shown, ...covered(this.mesh?.entities, this.stored)]));
 	/** number of drawn parts the names stand for; a name that is not drawn counts as one */
 	readonly count = $derived.by((): number => { const m = meaning(this.mesh?.entities, this.stored); return new Set([...m].flatMap(([k, v]) => (v.length ? v : [k]))).size; });
 	readonly lit = $derived.by((): readonly string[] => (this.tag ? this.drawn([this.tag]) : []));
@@ -94,6 +111,8 @@ export class Picking implements PickSink {
 	private readonly repeated = $derived.by(() => new Set([...this.arrays.values()].map((a) => a.of)));
 	/** lists with the name of all copies in place of single ones */
 	copies(list: readonly string[]) { return allCopies(this.arrays, list); }
+	/** names added to a list, none twice; `had`: those that were in it */
+	join(list: readonly string[], ids: readonly string[]) { return merged(this.mesh?.entities, list, ids); }
 	/** short name of a part or a stored name */
 	name(id: string): string {
 		const w = this.arrays.size ? copyWords(this.arrays, this.repeated, id) : null;
@@ -123,7 +142,7 @@ export class Picking implements PickSink {
 		if (to !== t.pointer) this.moved(up);
 		return true;
 	}
-	stop() { this.turn++; this.track = null; this.at = null; this.last = null; this.note = ''; if (this.view) this.view.boxing = false; }
+	stop() { this.turn++; this.listed = false; this.track = null; this.at = null; this.last = null; this.note = ''; if (this.view) this.view.boxing = false; }
 	setLevel(l: Level, byBody = false) { this.turn++; if (this.at?.kinds.includes(l)) { this.kind = l; this.byBody = byBody && l === 'bnd'; this.last = null; this.note = ''; } else if (l === 'dom' && this.at?.kinds.includes('bnd')) { this.kind = 'bnd'; this.byBody = true; this.last = null; this.note = ''; } }
 
 	/** bodies beside each face, from the mesh itself: on a phone the picture may not have been open yet */
@@ -174,12 +193,51 @@ export class Picking implements PickSink {
 		// a click that takes nothing changes nothing; past the last part behind, all is as before the first click
 		if (c) this.set(c); else if (again) this.set(list, undefined, fresh);
 	};
+	/** a row of the list of entities: its kind is picked from then on, where the field takes it */
+	row = (id: string, level: Level): void => {
+		if (!this.at) return;
+		if (!this.at.kinds.includes(level) && !(this.byBody && level === 'dom')) { this.note = `this field takes ${LEVELS.filter((l) => this.at!.kinds.includes(l)).map((l) => this.word(2, l)).join(', ')}`; return; }
+		if (this.level !== level) this.setLevel(level);
+		this.tap([id], { x: -1e6, y: -1e6 });
+	};
 	take = (ids: string[]): void => {
 		if (!this.at || !this.sync()) return;
 		this.last = null; this.note = '';
 		const P = [...new Set(ids.flatMap((x) => this.parts(x)))];
 		if (P.length) this.set(this.carry(this.at.fresh ? [] : this.stored, P, true)); else this.note ||= `no ${this.word(1)} lies whole in the box`;
 	};
+
+	/** A shape clicked in the tree: its body by its own name, taken or dropped; for a list of faces its free outside. */
+	body(f: string): void {
+		if (!this.at || !this.sync()) return;
+		this.last = null; this.note = ''; this.behind = null;
+		const E = this.mesh?.entities, id = `dom:${f}`, parts = meaning(E, [id]).get(id)!, list = this.at.fresh ? [] : this.stored, kinds = this.at.kinds;
+		if (!parts.length) { this.note = `${f} is no body of the picture`; return; }
+		if (kinds.includes('dom')) {
+			const held = covered(E, list);
+			if (parts.every((p) => held.has(p))) { this.set(this.carry(list, parts, false)); return; }
+			const m = meaning(E, list);
+			this.set([...list.filter((x) => !m.get(x)!.length || !m.get(x)!.every((p) => parts.includes(p))), id]);
+		} else if (kinds.includes('bnd')) {
+			const out = this.outside(), faces = [...new Set(parts.flatMap((p) => facesOfBody(E!, this.beside, out, p)))], free = clearOf(E, faces, new Set(this.holders.keys()));
+			if (!free.length) { this.note = faces.length ? `other conditions have every outside face of ${f}` : `${f} has no outside face`; return; }
+			const held = covered(E, list);
+			this.set(this.carry(list, free, !free.every((p) => held.has(p))));
+		} else this.note = `this list takes no ${f}`;
+	}
+	/** Names for a list to choose from, by kind: a body in several parts by its own name, a face by the name that lasts. */
+	choices(kinds: readonly string[], list: readonly string[]): Array<{ word: string; of: Array<{ id: string; label: string }> }> {
+		const E = this.mesh?.entities;
+		if (!E || this.sketch) return [];
+		const held = covered(E, list);
+		return LEVELS.filter((l) => kinds.includes(l)).map((l) => {
+			const L = { dom: E.domains, bnd: E.boundaries, edg: E.edges ?? [], pnt: E.points ?? [] }[l], n = new Map<string, number>(), ids = new Set<string>();
+			for (const e of L) { const w = e.id.replace(/#\d+$/, ''); if (w !== e.id) n.set(w, (n.get(w) ?? 0) + 1); }
+			for (const e of L) if (!this.axis.has(e.id) && !held.has(e.id)) { const w = e.id.replace(/#\d+$/, ''); if ((n.get(w) ?? 0) > 1) ids.add(w); ids.add(lastingName(E, e.id)); }
+			const word = this.word(2, l);
+			return { word: word[0]!.toUpperCase() + word.slice(1), of: [...ids].map((id) => ({ id, label: `${this.name(id)}${n.has(id) ? `, all ${n.get(id)} parts` : ''}` })) };
+		}).filter((g) => g.of.length);
+	}
 
 	/** the whole list, from a click, a tag or a menu: one operation */
 	set(ids: readonly string[], pointer = this.at?.pointer, fresh = false): void {

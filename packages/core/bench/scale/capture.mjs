@@ -25,6 +25,7 @@ registerHooks({
       s = edit(s, "if (!this.ok) throw new Error('SparseCholesky: solve without", "globalThis.__amp?.rhs(b); if (!this.ok) throw new Error('SparseCholesky: solve without", url);
       return { ...r, source: s };
     }
+    if (url.endsWith('/em3d/order.ts')) return { ...r, source: edit(src(), 'const n = pat.n, out', 'globalThis.__amp?.cells(pat, cells, dofs, k, centre); const n = pat.n, out', url) };
     if (url.endsWith('/elastic/index.ts')) return { ...r, source: edit(src(), 'const S = new SpdSolver(R.pat', 'globalThis.__amp?.nodes(R.pat, m, (i) => Math.floor(R.inv[i]! / dim), dim); const S = new SpdSolver(R.pat', url) };
     if (url.endsWith('/heat/index.ts')) return { ...r, source: edit(src(), 'if (!c.s) c.s = new SpdSolver(R.pat, kind);', 'if (!c.s) { globalThis.__amp?.nodes(R.pat, m, (i) => R.inv[i]!, 1); c.s = new SpdSolver(R.pat, kind); }', url) };
     if (url.endsWith('/coupled/piezo.ts')) return { ...r, source: edit(src(), 'const R = restrict(pat, K, free);', 'const R = restrict(pat, K, free); if (globalThis.__amp) { const own = new Int32Array(pat.n).fill(-1); for (let q = 0; q < map.length; q++) if (map[q]! >= 0 && own[map[q]!]! < 0) own[map[q]!] = Math.floor(q / nComp); globalThis.__amp.nodes(R.pat, m, (i) => own[R.inv[i]!]!, nComp); }', url) };
@@ -58,6 +59,7 @@ globalThis.__amp = {
   analysed(pat, opts, sym) { pats.set(sym, { pat, perm: opts.perm ?? null, ordering: opts.ordering ?? 'amd' }); if (process.argv.includes('--list')) console.error(`analysis n ${pat.n} nnz ${pat.nnz} stored ${sym.nnzLStored}`); },
   nodes(pat, m, node, bs) { const d = m.nodes.length / (m.nNodes ?? 0) || m.dim, dd = m.dim ?? d, a = new Float32Array(3 * pat.n); let s = 0; for (const v of m.nodes) s = Math.max(s, Math.abs(v)); for (let i = 0; i < pat.n; i++) { const v = node(i); for (let k = 0; k < dd; k++) a[3 * i + k] = m.nodes[dd * v + k] / s; } put(pat, a, bs); },
   xy(pat, x, y) { const a = new Float32Array(3 * pat.n); let s = 0; for (let i = 0; i < pat.n; i++) s = Math.max(s, Math.abs(x[i]), Math.abs(y[i])); for (let i = 0; i < pat.n; i++) { a[3 * i] = x[i] / s; a[3 * i + 1] = y[i] / s; } put(pat, a, 1); },
+  cells(pat, cells, dofs, k, centre) { const a = new Float64Array(3 * pat.n), c = new Int32Array(pat.n); let s = 0; for (const v of centre) s = Math.max(s, Math.abs(v)); for (const t of cells) for (let i = 0; i < k; i++) { const d = dofs[k * t + i]; if (d < 0) continue; c[d]++; for (let q = 0; q < 3; q++) a[3 * d + q] += centre[3 * t + q] / s; } put(pat, Float32Array.from(a, (v, i) => v / c[Math.floor(i / 3)]), 1); },
   factor(sym, re, im) { if (!im) this.take(sym, re, null, 'cholesky'); },
   take(sym, re, im, kind) { if (sym.n >= min && globalThis.gc) { gc(); alive = process.memoryUsage(); } if (sym.n < min || ++count < nth) return false; got = { ...pats.get(sym), sym, re: Float64Array.from(re), im: im && Float64Array.from(im), kind }; if (!values) finish(null, null); return true; },
   rhs(b, bi) { if (got) finish(b, bi); },

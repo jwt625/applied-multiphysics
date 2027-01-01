@@ -9,14 +9,14 @@
 	import { nameSource } from '../ui/name-source';
 	import type { Session } from './session.svelte';
 	import { paramViews } from '../state/params';
-	import { newSweepDef, parametricStudies, parseValueList, removeSweepPatch, setSweepPatch, sweepCount, sweepDefOf, sweepProblem, type SweepDef } from '../state/sweep';
+	import { newSweepDef, otherParam, parametricStudies, parseValueList, removeSweepPatch, setSweepPatch, sweepCount, sweepDefOf, sweepProblem, type SweepDef } from '../state/sweep';
 	import { appLog } from '../state/log.svelte';
 	import { fmt } from '../gfx/ticks';
 	import { unitLabel } from '../gfx/units';
 	import { poolSize } from '../engine/pool';
 
 	const from = nameSource();
-	let { s, id = null, inner = null }: { s: Session; /** existing parametric study */ id?: string | null; /** a new sweep of this study */ inner?: string | null } = $props();
+	let { s, id = null, inner = null }: { s: Session; /** existing parametric sweep */ id?: string | null; /** a new sweep of this study */ inner?: string | null } = $props();
 
 	type Axis = SweepDef['axes'][number] & { text: string };
 	type Draft = { id: string; study: string; axes: Axis[] };
@@ -85,7 +85,7 @@
 
 <div class="sw">
 	{#if isNew}
-		<label class="r"><span class="k">id</span><input class="mono" value={draft.id} oninput={(e) => edit(() => (draft.id = e.currentTarget.value))} data-tip="Id of the new parametric study" /></label>
+		<label class="r"><span class="k">id</span><input class="mono" value={draft.id} oninput={(e) => edit(() => (draft.id = e.currentTarget.value))} data-tip="Id of the new parametric sweep" /></label>
 	{/if}
 	<label class="r"><span class="k">study</span>
 		<select value={draft.study} onchange={(e) => edit(() => (draft.study = e.currentTarget.value))} data-tip="Study solved at every point">
@@ -96,7 +96,7 @@
 	{#each draft.axes as a, i (i)}
 		<div class="ax">
 			<div class="r">
-				<select class="mono" value={a.param} onchange={(e) => edit(() => { a.param = e.currentTarget.value; a.unit = unitOf(a.param); })} data-tip="Swept parameter">
+				<select class="mono" value={a.param} onchange={(e) => { const x = otherParam({ ...a, values: parseValueList(a.text) }, e.currentTarget.value, params); edit(() => (draft.axes[i] = { ...x, text: a.param ? x.values.join(', ') : a.text })); }} data-tip="Swept parameter">
 					{#if !a.param}<option value="">(param)</option>{/if}
 					{#each params as p (p.name)}<option value={p.name}>{p.name}</option>{/each}
 				</select>

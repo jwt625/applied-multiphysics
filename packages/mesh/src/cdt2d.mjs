@@ -18,6 +18,7 @@
 
 import { orient2d, incircle } from 'robust-predicates';
 import { detmath } from '@amp/geom';
+import { MeshLimit } from './limit.ts';
 
 // deterministic across engines (DevLog-004 s.9): sqrt-based lengths, exact power-of-two split distance
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -672,7 +673,7 @@ export function meshDomain(spec) {
   let nSegSplits = 0;
   const processSegs = () => {
     while (segQueue.length) {
-      if (T.nv > maxVertices) throw new Error(`mesh: vertex budget ${maxVertices} exceeded (raise maxVertices or coarsen the size field)`);
+      if (T.nv > maxVertices) throw new MeshLimit(T.nv, maxVertices, 'points', 'in a sketch', false);
       const [a, b, force] = segQueue.pop();
       const k = ekey(a, b);
       segQueued.delete(k);
@@ -690,7 +691,7 @@ export function meshDomain(spec) {
   let nInsert = 0, guard = 0, nRepair = 0;
   for (;;) {
     while (bad.size) {
-      if (T.nv > maxVertices) throw new Error(`mesh: vertex budget ${maxVertices} exceeded (raise maxVertices or coarsen the size field)`);
+      if (T.nv > maxVertices) throw new MeshLimit(T.nv, maxVertices, 'points', 'in a sketch', false);
       if (++guard > 5e7) throw new Error('mesh: iteration guard');
       const [, t, ser] = bad.pop();
       if (!T.alive[t] || T.serial[t] !== ser) continue;

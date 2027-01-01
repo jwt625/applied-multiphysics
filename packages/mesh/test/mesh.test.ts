@@ -238,7 +238,7 @@ test('audit S2/S4: warnings for near-degenerate input; the vertex budget fails f
   const ms = mesh2d(s, { hmax: 0.1, hmin: 1e-3 });
   assert.ok(ms.warnings?.some((w) => w.includes('bnd:tiny.') && w.includes('resolvable size')), JSON.stringify(ms.warnings));
   const t0 = performance.now();
-  assert.throws(() => mesh2d(buildGeometry2D({ features: [{ id: 'r', type: 'rect', x: [0, 1], y: [0, 1] }] }), { hmax: 1e-4 }), /estimated from the size field exceed the budget/);
+  assert.throws(() => mesh2d(buildGeometry2D({ features: [{ id: 'r', type: 'rect', x: [0, 1], y: [0, 1] }] }), { hmax: 1e-4 }), /at most 500,000 can be built in a sketch/);
   assert.ok(performance.now() - t0 < 500);
 });
 

@@ -4,7 +4,7 @@
 	// solved, session.svelte.ts) or a scalar reported by the physics module, for every solved point of the last
 	// parametric sweep, against the first swept param in the param's unit; further axes are separate series; unsolved
 	// points are gaps (state/sweep.ts). Drawn by the 1D line plot of the results view (read only). Absolute units.
-	import type { Session } from './session.svelte';
+	import { studyName, type Session } from './session.svelte';
 	import LinePlot, { seriesColor, seriesDashed } from '../results/LinePlot.svelte';
 	import SweepMap from '../results/SweepMap.svelte';
 	import { sweepMap, sweepSeries } from '../state/sweep';
@@ -12,7 +12,8 @@
 	import { unitLabel } from '../gfx/units';
 
 	let { s }: { s: Session } = $props();
-	const sw = $derived(s.sweep);
+	const sw = $derived(s.lastSweep);
+	const study = $derived(sw ? studyName(s.model.data, sw.studyId) : '');
 	const qs = $derived(sweepQuantities(sw));
 	const evals = $derived(qs.filter((q) => q.kind === 'eval'));
 	const scalars = $derived(qs.filter((q) => q.kind === 'scalar'));
@@ -21,7 +22,7 @@
 	let pick = $state('');
 	const q = $derived(qs.find((x) => x.key === pick) ?? qs[0] ?? null);
 	const d = $derived(sw && q ? sweepSeries({ ...sw, points: quantityView(sw.points, q) }, q.key) : null);
-	const series = $derived((d?.series ?? []).map((x, i) => ({ name: x.name === q?.key ? q.name : x.name, x: x.x, y: x.y, markers: true, line: true, color: seriesColor(i), dash: seriesDashed(i), tip: `${q?.tip ?? ''}; over ${sw?.studyId ?? ''}` })));
+	const series = $derived((d?.series ?? []).map((x, i) => ({ name: x.name === q?.key ? q.name : x.name, x: x.x, y: x.y, markers: true, line: true, color: seriesColor(i), dash: seriesDashed(i), tip: `${q?.tip ?? ''}; over ${study}` })));
 	const yLabel = $derived(q ? (unitLabel(q.unit || d?.yUnit) ? `${q.name} (${unitLabel(q.unit || d!.yUnit)})` : q.name) : '');
 	const gaps = $derived(sw && q?.kind === 'eval' ? evalGaps(sw, q.key, q.group) : []);
 	/** solved points without evaluated items, by state (waiting, being evaluated, skipped by the queue cap, not queued) */
@@ -57,10 +58,11 @@
 				{#if !qs.length}<option value="">no value yet</option>{/if}
 			</select>
 			{#if m && typeof m !== 'string'}<label class="n0" data-tip="Colour map over both swept parameters instead of one curve per value of the second"><input type="checkbox" bind:checked={asMap} /> map</label>{/if}
+			{#if s.lastSweepStale}<span class="tag warn" data-tip="This sweep was computed for an earlier version of the model; recompute for the current one">stale</span>{/if}
 			{#if gaps.length}<span class="warn n0" data-tip={`Points without a value: ${gaps.join('; ')}`}>gaps</span>{/if}
-			<span class="dim n" data-tip={`parametric study ${sw.studyId}; points row-major over ${sw.axes.map((a) => a.param).join(' x ')}${evalNote ? `; ${evalNote}` : ''}`}>{d?.solved ?? 0} of {sw.points.length} points with a value</span>
+			<span class="dim n" data-tip={`parametric sweep ${study}; points row-major over ${sw.axes.map((a) => a.param).join(' x ')}${evalNote ? `; ${evalNote}` : ''}`}>{study}: {d?.solved ?? 0} of {sw.points.length} points with a value</span>
 		</div>
-		<div class="pl">
+		<div class="pl" class:stale={s.lastSweepStale}>
 			{#if asMap && m && typeof m !== 'string' && m.solved && q}
 				<SweepMap map={{ ...m, unit: q.unit || m.unit }} name={q.name} tip={q.tip} bind:log={logY} />
 			{:else if series.length && d}
@@ -79,4 +81,5 @@
 	.n0 { font-size: 11px; }
 	label.n0 { display: flex; align-items: center; gap: 4px; }
 	.pl { position: relative; flex: 1; min-height: 0; }
+	.pl.stale :global(canvas) { filter: saturate(0.2) brightness(0.65); }
 </style>

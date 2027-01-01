@@ -41,7 +41,7 @@ export const coarse = (hFactor: number): Solve => async (data, study) => {
 	return { solution: await runStudy(ctx as never, { studyId: study }) as Solution, mesh: ctx.mesh };
 };
 
-/** A session over the text of a model. `solve` stands for the engine; a run it throws in ends as an error. */
+/** A session over the text of a model. `solve` stands for the engine; a run it throws in ends as an error, or, with a list as the cause, as one that cannot be solved for these reasons. */
 export async function open(text: string, solve: Solve, id = 'test'): Promise<Session> {
 	const { reg } = appRegistry(physics as never), s = await Workbench.open(id, text, reg);
 	const run = async (specText: string, o: { studyId?: string; meshOnly?: boolean }, h: RunHandlers = {}): Promise<RunOutcome> => {
@@ -51,7 +51,7 @@ export async function open(text: string, solve: Solve, id = 'test'): Promise<Ses
 			const r = await solve(data, o.studyId ?? data.studies[0]!.id);
 			h.mesh?.(r.mesh, new Float64Array(r.mesh.cells.domain.length).fill(1), { parse: 0, geometry: 0, mesh: 0 }, 'test');
 			return { kind: 'result', solution: r.solution, ms: performance.now() - t0 };
-		} catch (e) { return { kind: 'error', message: (e as Error).message, ms: performance.now() - t0 }; }
+		} catch (e) { const why = (e as Error).cause; return Array.isArray(why) ? { kind: 'unavailable', reasons: why as string[], ms: 0 } : { kind: 'error', message: (e as Error).message, ms: performance.now() - t0 }; }
 	};
 	const e = s.engine as unknown as Record<string, unknown>;
 	e.run = run;

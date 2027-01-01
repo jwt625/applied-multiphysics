@@ -91,6 +91,7 @@
 	import type { PictureTool } from '../state/tool-entries';
 	import type { RowLight } from '../workbench/row-light.svelte';
 	import DrawGrid from './DrawGrid.svelte';
+	import OverlapLayer from './OverlapLayer.svelte';
 	import DrawLayer, { type Over } from './DrawLayer.svelte';
 	import DrawBar from './DrawBar.svelte';
 	import { snap } from '../state/draw';
@@ -305,7 +306,7 @@
 	 * exterior), else the first contour */
 	const gBase = $derived(gItems.find((i) => i.type === 'surface' || (g3 && i.type === 'volume')) ?? gItems.find((i) => i.type === 'contour' || (g3 && (i.type === 'slice' || i.type === 'isosurface'))) ?? null);
 	const physIds = $derived(((s.model.data as { physics?: Array<{ id?: unknown }> } | null)?.physics ?? []).map((p) => String(p.id ?? '')));
-	const gField = $derived(baseField(s.model.data, g2, gBase?.expr, s.solution, s.solvedStudy, physIds, !!s.mesh?.axisym));
+	const gField = $derived(baseField(s.model.data, g2, gBase?.expr, s.solution, s.answers, physIds, !!s.mesh?.axisym));
 	const gRef = $derived(gField.ref);
 	/** the study the group reads when it is not the solved one: nothing is drawn */
 	const gOther = $derived(gField.other);
@@ -426,7 +427,7 @@
 		.flatMap((p) => enabledItems(p).filter((i) => i.type === 'volume' && typeof i.expr === 'string').map((i) => ({ group: p.id, expr: String(i.expr), ...plotStep(i.steps ?? p.steps, null), steps: i.steps ?? p.steps }))));
 	/** the spec's own 2D / 3D surface or 3D volume plot names the field to open on (audit M6): a plot of the solved study,
 	 *  else the quantity of another study's plot, without its step */
-	const plotResult = $derived(openingItem(s.model.data, [...surfaceItems(resultsSpec), ...volumeItems].filter((r) => plotKeyOf(r.expr) !== undefined), s.solvedStudy));
+	const plotResult = $derived(openingItem(s.model.data, [...surfaceItems(resultsSpec), ...volumeItems].filter((r) => plotKeyOf(r.expr) !== undefined), s.answers));
 	/** a field with one value everywhere (e.g. a prescribed uniform temperature driving a thermal-expansion load) */
 	const constantField = (f: FieldData | undefined) => { if (!f) return true; const d = f.data; for (let i = 1; i < d.length; i++) if (d[i] !== d[0]) return false; return true; };
 	const drawableSpace = (f: FieldData | null | undefined) => !!f && (f.space === 'H1P1' || f.space === 'H1P2' || f.space === 'DG0');
@@ -892,7 +893,7 @@
 		const so = sol, me = mesh, params = s.activeParams;
 		const results = resultsSpec;
 		if (!so || !me || me.dim !== 2 || !params || !headlineItems(results).some((r) => r.type === 'point')) { probePts = []; return; }
-		void headlines(results, so, me, params, s.post, { spec: s.model.data, study: s.solvedStudy, label: s.activeLabel }).then((h) => {
+		void headlines(results, so, me, params, s.post, { spec: s.model.data, study: s.answers, label: s.activeLabel }).then((h) => {
 			if (s.solution !== so) return;
 			probePts = h.filter((x) => x.at && x.value !== null && (!compact || x.nth === undefined)).map((x) => ({ id: x.id, v: x.value!, x: x.at![0], y: x.at![1], label: `${compact ? '' : `${x.label} `}${fmt(x.value!, 4)}${x.unit ? ` ${unitLabel(x.unit)}` : ''}`, tip: `probe ${x.label}: ${x.tip}` }));
 		});
@@ -958,7 +959,7 @@
 		if (!gd?.seg) return [];
 		return [{ id: 'cl:from', x: gd.seg[0], y: gd.seg[1], tip: `drag: ${gd.id} start (one operation per drag)` }, { id: 'cl:to', x: gd.seg[2], y: gd.seg[3], tip: `drag: ${gd.id} end (one operation per drag)` }];
 	});
-	const pctx = (): PlotCtx => ({ data: s.model.data, mesh: s.mesh, sol: s.solution, study: s.solvedStudy, params: s.activeParams ?? null });
+	const pctx = (): PlotCtx => ({ data: s.model.data, mesh: s.mesh, sol: s.solution, study: s.answers, params: s.activeParams ?? null });
 	/** Play writes nothing into the model: the same revolution of a copy of it */
 	const turnView = $derived.by((): { data: unknown; g: PlotGroup; base: PlotItem } | null => {
 		if (tools || !revUser || revMode || g2 || mode !== 'results' || !sol || shortcutNo(pctx(), 'revolve')) return null;
@@ -1203,8 +1204,9 @@
 		});
 	});
 	// ---------------------------------------------------------------- views of the picture (gfx/view-state.svelte.ts)
-	const listOn = $derived(vs.list && barOpen && !rev);
+	const listOn = $derived(((vs.list && barOpen) || !!(picking?.on && picking.listed)) && !rev);
 	const listPane = new Panes<'list'>('amp-web-entities', { list: 230 }, { list: 150 });
+	$effect(() => { if (picking) picking.aside = listOn ? listPane.size.list + 3 : 0; });
 	onMount(() => listPane.restore());
 	/** projection chosen by hand; null: as the picture has it */
 	let parallelUser = $state<boolean | null>(null);
@@ -1785,6 +1787,8 @@
 			if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
 			if (e.metaKey || e.ctrlKey || e.altKey) return;
 			const k = e.key.toLowerCase();
+			// a selection is being filled: a letter typed beside its box is no command for the picture
+			if (picking?.on && /^[a-z]$/.test(k)) return;
 			if (tools && mode === 'geometry' && !drawNo && (k === 'l' || k === 'b' || k === 'c')) startDraw(k === 'l' ? 'line' : k === 'b' ? 'rect' : 'circle');
 			else if (k === 'g') mode = 'geometry';
 			else if (k === 'm') mode = 'mesh';
@@ -2311,7 +2315,7 @@
 <svelte:window onkeydowncapture={breakOff} />
 
 {#if listOn}
-	<div class="ents" style:width="{listPane.size.list}px"><EntityList v={vs} /></div>
+	<div class="ents" style:width="{listPane.size.list}px"><EntityList v={vs} onclose={() => { vs.list = false; if (picking) picking.listed = false; }} /></div>
 	<div class="entsp" style:right="{listPane.size.list}px"><PaneSplitter dir="col" label="Resize the entity list" sign={-1} size={listPane.size.list} min={150} max={480} onsize={(px) => listPane.set('list', px, 480)} onreset={() => listPane.reset('list')} onend={listPane.save} /></div>
 {/if}
 <div class="gfx" data-drawn={settled} bind:this={gfxEl} bind:clientWidth={paneW} bind:clientHeight={paneH} style:right={listOn ? `${listPane.size.list + 3}px` : undefined} class:stale={stale} role="presentation" onpointerdown={firstTouch}>
@@ -2324,9 +2328,9 @@
 	{:else if (m2 || drawFlat) && !rev}
 			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={drawing?.tool ? (e) => drawing!.point(e) : vs.active && m2 ? vs.pointer2 : undefined} bbox={drawing?.tool || drawFlat ? drawing!.box : frameBox} {frameKey} {padTop} {tags} {barLines} axisRoom={!compact} toolbar={lay?.stacked ? 0 : head} fitKey={fitKey + fit} handles={drawing?.tool ? [] : [...handles, ...lineHandles, ...shapeGrips]} onhandle={handle} onhover={(p, px) => { lightRow(p, px); if (m2) hover(p); }} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale && !strokes ? arrowsShown : null} {guides}
-				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={drawFlat || drawing?.tool ? drawing!.box : shownBox} axisNames={drawing?.on ? drawing.names : mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} over={drawing && (drawing.on || litAt) ? overlay : undefined} under={drawing?.tool ? rulers : undefined} />
+				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={drawFlat || drawing?.tool ? drawing!.box : shownBox} axisNames={drawing?.on ? drawing.names : mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} over={(drawing && (drawing.on || litAt)) || (m2 && vs.shared.length) ? overlay : undefined} under={drawing?.tool ? rulers : undefined} />
 			{#snippet rulers(v: Over)}<DrawGrid d={drawing!} {v} />{/snippet}
-			{#snippet overlay(v: Over)}<DrawLayer d={drawing!} {v} lit={litAt} />{/snippet}
+			{#snippet overlay(v: Over)}{#if m2 && vs.shared.length}<OverlapLayer list={vs.shared} {v} />{/if}{#if drawing && (drawing.on || litAt)}<DrawLayer d={drawing} {v} lit={litAt} />{/if}{/snippet}
 	{:else if is3d && Canvas3D && shown3d}
 		<Canvas3D toolbar={lay?.stacked ? 0 : head} {padTop} surface={surface3 ?? shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
 			showSurface={surfOn} {deform} clip={clip3} cuts={gCuts.length ? [...gCuts, ...cuts] : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
@@ -2359,7 +2363,7 @@
 		{#if stepMoved && onstep}<div class="moved" style:top="{topH + 9 + (animOn && animKind ? animH + 3 : 0)}px"><StepSaved {word} now={stepNow} named={stepsNamed} name={g2?.label || (g2?.id ?? '')} rename={g2 && gBase ? newName(s.model.data, g2.id, stepNow, sol?.steps, [gBase.id]) : ''} items={g2 && gBase ? itemNames(s.model.data, g2.id, stepNow, sol?.steps, [gBase.id]) : []} onback={() => onstep(null, true)} onsave={saveShownStep} /></div>{/if}
 		<GfxNotes one={gAsk.of && stepPick === null && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={`Choose another ${word.toLowerCase()} in the list of the toolbar`} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale && !rev ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} lacking={openModesOf(sol)} />
 	{/if}
-	<GfxStatus {s} {onmissing} {onshape} blank={noShape && !drawing?.tool} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8 + (animOn ? 28 : 0)} />
+	<GfxStatus {s} {onmissing} {onshape} hidden={tools && !alt && !drawing?.tool ? vs.hidden : null} onall={() => vs.all()} shared={tools ? vs.shared : []} blank={noShape && !drawing?.tool} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8 + (animOn ? 28 : 0)} />
 
 	{#if drawing?.on}<DrawBar d={drawing} />{/if}
 	{#if cb}

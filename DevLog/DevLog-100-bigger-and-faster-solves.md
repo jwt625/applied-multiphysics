@@ -79,6 +79,18 @@ The limit per page becomes a measured budget per device and not one fixed number
 
 **Gate 0.** The coordinator orders waves 1 to 4 by measured share of time and memory. An idea whose upper bound in the study is under 1.3 times in both time and memory for its target class is dropped, with its number.
 
+**Gate 0, decided 2026-12-31 23:53 PST** from `research/solver-ledger.md` (342 of 361 studies, 5,261 s), `factor-study.md` and `gpu-study.md`. Time per class: driven 3D waves 43 %, modes of 3D solids 14 %, modes of 3D waves 10 %, driven 3D solids 10 %, 3D heat and potentials 7 %, all 2D 13 %. Studies with several points hold 70 %.
+| Order | Work | Why | State |
+|---|---|---|---|
+| 1 | Driven 3D waves: fields and factors reused between frequencies, lists of frequencies on several workers, products in WASM | 43 % of the time; lists of frequencies (27 %) use one worker today, parameter sweeps up to 4 | in work |
+| 2 | Orders and corrected 32 bit factors | factor and triangular solves 40 %; memory 3 to 4 times less together (from the factor study, not measured together) | in work |
+| 3 | Solids on the GPU from the cells | size: 0.5 GB per 2 million unknowns (E); linear solve 7 to 16 times faster | starts now |
+| 4 | Modes: orthogonalization and joining of children in WASM, fused kernels | 16 to 24 % of the time | after 2 |
+| 5 | Threads over branches and split fronts; one budget for cores and memory with the workers of a sweep | 3.3 to 5 times (simulated) for single large solves; no gain where a sweep fills the cores | after 2 |
+| 6 | Assembly and stresses | 11 %; most of a run once the solve is fast | after 3 |
+| 7 | Fronts to disk, page with need of memory before Compute | size | last |
+Warning from the ledger: the median study gets only 1.39 times faster even if factor and triangular solves cost nothing. Small models do not gain; the aim is the long and the large ones.
+
 ### Wave 1: less work on one core
 - 1A Ordering: nested dissection on the matrix graph, without coordinates, chosen per matrix by the smaller factor.
 - 1B Kernels: cache-blocked dense update for real and complex, 32 and 64 bit; WASM factor for 2D waves, eddy currents and heat harmonics.
@@ -131,11 +143,11 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
 ## 10. Tasks
 - [x] Scope
 - [x] Guard for heavy jobs, tested: limit, alone, waiting
-- [ ] 0A Cost ledger
+- [x] 0A Cost ledger (19 heavy studies and timings still run)
 - [ ] 0B Browser limits
 - [x] 0C Factor study
 - [x] 0D GPU study
-- [ ] Gate 0
+- [x] Gate 0
 - [ ] Wave 1
 - [ ] Wave 2
 - [ ] Wave 3
@@ -169,3 +181,35 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
 - 2026-12-31 22:55 PST Fault of the coordinator: after the order of waiting in the guard was rewritten at about 22:33, jobs that already waited kept the older rules and were passed over, the oldest for 48 minutes. All 33 waiting jobs were started again. The rules now stand in `tools/slot-rules.ts` and waiting jobs load them again when they change. Timing runs come in blocks of 10 minutes, then the others have the machine for 10. Tried with 10 competing jobs.
 - 2026-12-31 23:06 PST GPU study finished (`research/gpu-study.md`). Solids with tet10 on the GPU, stiffness from the cells, one 64 bit correction: linear solve 7 to 16 times faster at the same error, 47,000 to 335,000 unknowns; whole run about 2.6 times (estimate), because stresses and levels remain. To be built. Stored matrices on the GPU: dropped. Dense fronts on the GPU: not now.
   Ledger, first look at 166 of 200 models (307 studies, 3,986 s in all): driven waves in 3D take 50 % of the time (sweeps 33 %, single frequencies 17 %), mostly iterations, factor and triangular solves. Solids and heat at rest hardly count in the library; for them the gain is size, not time. So sweeps of waves (4A) move from the last wave to now: branch `solver-waves`.
+- 2026-12-31 23:35 PST Disk fell to 3.6 GB and the guard started nothing from about 23:20 on. Deleted: throwaway browser profiles and matrices of the two finished studies (1 GB). Limits now: 8 GB for all jobs together, start above 4.5 GB of free disk, stop below 3 GB as before.
+  The GPU timings of about 22:50 may be somewhat too slow: runs of the work on orders went beside them, outside the guard. The decision does not depend on it (7 to 16 times).
+- 2026-12-31 23:44 PST Disk has room again (another session moved pictures away). Guard back to 10 GB together and 6 GB of free disk to start.
+- 2026-12-31 23:53 PST Gate 0 decided (section 5). Found in the code: sweeps of a parameter already run on up to 4 workers in the browser, which neither the ledger nor the plan had counted. Time left, estimate from the pace of this evening: solver 20 to 35 hours, interface 10 to 18 hours, side by side.
+- 2027-01-01 03:13 PST State of the parts.
+  - Cost table: 360 of 361 studies, 15 of 15 benchmark timings (`research/solver-ledger.md`). Driven 3D waves 48 % of the time, solids 22 %, modes of 3D waves 8 %.
+  - Browser study closed (`research/browser-memory.md`): no browser refused memory below the limit of the test (Chrome, Edge 6 GB, Firefox 5.5 GB). First door: one shared 32 bit memory up to 4 GB and 8 threads; need computed and compared with a budget before the solve; each solve in workers that are ended afterwards. Not tested: Safari, phones.
+  - Sweeps of 3D waves (`solver-waves`): 1.8 to 3.6 times less time on 8 of 9 sweeps, S within 5.5e-7; in audit. Older fault found: the reduced sweep checks S only, radiated power of tapered-slot-antenna at 4.5 GHz 0.821 instead of 0.798 W; being repaired.
+  - Orders (`solver-orders`): half-wave-dipole 7.4 to 4.9 s and 999 to 679 MB, pzt4-cube 8.0 to 6.0 s; coupled-coplanar-resonator-filter 12 % slower, reason being looked for. Joined with the sweeps on `solver-next`.
+  - 32 bit (`solver-32bit`): ln-disk-on-tethers 58.5 to 39.1 s, resonator-in-shell-under-water 36.5 to 23.0 s; last comparison runs. Joins `solver-next` after that.
+  - Solids on the GPU (`solver-gpu`): whole run 1.9 to 6.5 times faster on six solids, answers within 2e-8, 407,646 unknowns in 2.4 s in Chrome; in audit.
+- 2027-01-01 03:40 PST: reduced sweep of 3D waves corrected (`solver-waves`, 9032f852): each combined field is checked in the equations of its frequency (residual at most 1e-5), else the frequency is solved in full. tapered-slot-antenna at 4.5 GHz: 0.798 W, before 0.821 W; its sweep saves no solves any more. Builder's tests pass; added to the running audit. Open: the level "Largest gain" of that model in `solver-levels.json`.
+- 2027-01-01 04:25 PST: orders and wave sweeps joined (`solver-next`, b60fc7a1). Blocker for release: footprint() of the wave sweeps promises 854 MB for slot-antenna-board, the process peaks at about 1.7 GB; it decides on the second worker in the page. Being measured.
+  - 32 bit closed by its builder (`solver-32bit`, ab2018bf): `auto` is the default and takes 32 bit only where it pays. Builder's comparison: 212 of 215 cases, no verdict changes, largest difference 3.5e-6 (WO-73), up to 1.6 times faster in 3D, peak 4 to 35 % lower; 2D mostly stays 64 bit. Most cases ran before the last changes of the rule. Open: MEAS-072, 073, 074, the daily set on the final code; not converted: lossy guide modes, heat/lu, semi/lu, semiconductor blocks, periodic inner blocks. Joins `solver-next` after the memory question; the audit is made on the joined branch.
+  - GPU solids, audit so far: no wrong answer; an endless wait when the browser never answers, and a lost solver record when one run replaces another. Being repaired. `precision.ts` keeps its record in the module too: same risk, to be solved the same way.
+- 2027-01-01 04:43 PST: results of every study kept under a memory limit: built (`keep-studies`, d4371a2a; builder: 710 web tests, 103 of 138 models with several studies read without a fault), audit started. Second interface round: audit ready, being released as 0.3.7.
+- 2027-01-01 05:00 PST: audit of the 3D wave sweeps (`solver-waves`, 908cd1aa): results right (S within 6.7e-7 of main, 17 evaluation cases unchanged, combined powers and gain within 1.7e-5), not ready because of memory: curled-horn-on-board 2882 MiB in the page with one worker (main 2165), footprint() 900 MB where 1393 are used. Repair on `solver-next`. Also hold() for frequencies solved in full (power off by up to 7.7e-5 W), repair on `solver-waves`. Main to now: tapered-slot-antenna 388 to 198 s, smooth-pattern-filter 125 to 98, pixel filter 147 to 88, coupled-coplanar-resonator-filter 12.6 to 15.5.
+  - GPU solids: third fault, answers accepted without looking at the final residual; repair with a check on the CPU. 0.3.6 does not lose the solver record.
+  - Kept study results: audit found old values after an edit of an evaluation; in repair.
+- 2027-01-01 05:11 PST: release 0.3.8 is live (#207): a sweep shown without a point kept the values of an evaluation changed afterwards; found by the audit of `keep-studies`, repaired alone in `followSweep`, test `sweep-reread.test.ts` fails on 0.3.7. 718 web tests; live 282 of 282 cards at 1440 and 390 px, kirsch-plate and bragg-mirror-ports solve. The sequence itself was run in Node, not in the live page; the 20 example pictures were not compared. `keep-studies` has the full repair and replaces this one when merged.
+  - GPU solids, first audit round complete (`DevLog/audits/2027-01-01-gpu-solids.md` on `solver-gpu`): three blockers in repair, no wrong answer from a healthy device (54 of 55 hard cases, 42 on the device), processor path the same bits as 0.3.6 in 153 studies. Residual rule confirmed on 84 models; without it 12 of 28 altered readbacks were accepted wrong, with it none.
+- 2027-01-01 06:54 PST
+  - GPU solids: second audit on 94aec3a8 ready, no blockers; 28 of 28 altered readbacks right, 9 of 10 library runs on the device. Joined with 0.3.9 as release 0.3.10 (pull request open, gates repeated on the joined code).
+  - 3D wave sweeps: memory of one worker back within main (curled horn 2306 to 2556 MB against 2589 in Node with the page's pool; page not repeated yet), orders and sweeps joined (2f66d17e), 32 bit merge started. Slot antenna and two coax launchers lose the second worker (2 GB limit).
+  - Kept study results: repair after the audit committed (7279608e), joined with 0.3.9; second audit next. Found on the way: in sweep tables every row showed the frequency of the chosen point (since 0.3.6).
+  - Open: the processor path's stress is off by up to 9e-3 for a slender beam whose support moves far under a small load (found by the GPU audit).
+- 2027-01-01 08:00 PST Release 0.3.10 is live (#208): 3D solids on the graphics processor. Gates on the joined code: type check, core 110, physics 813, web 741, 20 of 20 pictures, Chrome 4 of 4, CI (a test of principal stresses asked for equal bits, which x64 does not give: now round-off below 1e-14). Measured cases after 0.3.9 and 0.3.10 together: 74 run, 0 moved (MEAS-059 through its paper, 41 of 41 values the same). Kept study results: second audit ready; release 0.3.11 in its checks.
+- 2027-01-01 08:07 PST Release 0.3.11 is live (#209): results of every study stay side by side. 759 web tests, 20 of 20 pictures, CI; live 282 of 282 cards at both widths, two models solve.
+- 2027-01-01 08:08 PST Correction to the line above: the first live check was stopped by the guard at 2.04 of 2 GB before the two solves; repeated with 3 GB, result below.
+  - bragg-mirror-ports solved 9.37 s 
+  - kirsch-plate solved 2.86 s 
+  - ok

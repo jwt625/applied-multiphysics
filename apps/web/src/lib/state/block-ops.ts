@@ -12,7 +12,9 @@ import { classifyString, PARAM_NAME, resolveParams, schemaAt, type PathKey, type
 import type { JsonPatchOp } from '@amp/spec/types';
 import { cascadeRemovePatch, duplicatePatch, movePatch, togglePatch } from '../results/plot-ops.ts';
 import { diffPatch } from './diff.ts';
-import { allIds, arr, clone, editTarget, esc, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, ptrOf, referencesTo, renameProblem, rewriteDotted, selPieces, str, TEXT_KEYS,
+import { placesSaid } from './delete-uses.ts';
+import { plainType } from '../icons/map.ts';
+import { allIds, arr, clone, editTarget, esc, freshId, getKeys, idProblem, isObj, PATH_SECTIONS, ptrOf, referencesTo, renameProblem, rewriteDotted, selPieces, str, TEXT_KEYS,
 	type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
 
 type No = { ok: false; reason: string };
@@ -120,13 +122,13 @@ export function blockMenu(data: unknown, reg: Registry, parent: string): ModelMe
 	if (!isObj(data)) return [];
 	if (parent === '/params') return [{ parent, kind: 'param', type: 'param', label: 'Parameter', tip: 'a named value or formula, without a value yet; quantities of the model can use its name' }];
 	if (parent === '/studies') return reg.list('study').filter((r) => !r.planned).map((r) => ({
-		parent, kind: 'study' as const, type: r.type, label: r.type, tip: `${brief(r)}\nlists all physics of the model; change the list in the form`,
+		parent, kind: 'study' as const, type: r.type, label: plainType('study', r.type), raw: r.type, tip: `${r.type}: ${brief(r)}\nlists all physics of the model; change the list in the form`,
 		...(r.type === 'parametric' ? { disabled: 'make it under Parametric sweep of the study it repeats' } : {})
 	}));
 	if (parent === '/couplings') return couplingKinds(reg).flatMap((r): ModelMenuEntry[] => {
-		const pairs = pairsOf(data, r), e = { parent, kind: 'coupling' as const, type: r.type, tip: brief(r) };
-		if (!pairs.length) return [{ ...e, label: r.type, disabled: `needs ${r.for![0]} and ${r.for![1]} physics` }];
-		return pairs.map(([from, to]) => { const why = couplingNo(data, r, from, to); return { ...e, label: pairs.length > 1 ? `${r.type} ${from} to ${to}` : r.type, tip: `${e.tip}\nfrom ${from} to ${to}`, from, to, ...(why ? { disabled: why } : {}) }; });
+		const pairs = pairsOf(data, r), e = { parent, kind: 'coupling' as const, type: r.type, tip: `${r.type}: ${brief(r)}` }, name = plainType('coupling', r.type);
+		if (!pairs.length) return [{ ...e, label: name, raw: r.type, disabled: `needs ${r.for![0]} and ${r.for![1]} physics` }];
+		return pairs.map(([from, to]) => { const why = couplingNo(data, r, from, to); return { ...e, label: pairs.length > 1 ? `${name}, ${from} to ${to}` : name, raw: pairs.length > 1 ? `${r.type} ${from} to ${to}` : r.type, tip: `${e.tip}\nfrom ${from} to ${to}`, from, to, ...(why ? { disabled: why } : {}) }; });
 	});
 	if (parent === '/mesh') {
 		const size = isObj(data.mesh) && isObj(data.mesh.size);
@@ -157,7 +159,7 @@ export function addBlock(data: O, reg: Registry | null, op: Extract<TreeOp, { op
 	if (parent === '/studies') {
 		const r = reg?.get('study', type);
 		if (reg && (!r || r.planned)) return no(`unknown study type '${type}' (types: ${reg.list('study').filter((x) => !x.planned).map((x) => x.type).join(', ')})`);
-		if (type === 'parametric') return no('a parametric study is made by the sweep editor (define_sweep), from the study it repeats');
+		if (type === 'parametric') return no('a parametric sweep is made by the sweep editor (define_sweep), from the study it repeats');
 		const id = pick(type);
 		if (typeof id !== 'string') return id;
 		return { ok: true, ...append(data, 'studies', { id, type, physics: ids(data.physics).map((p) => p.id), ...(r && needsSettings(r) ? { settings: {} } : {}) }), id, note: 'it lists all physics of the model' };
@@ -201,7 +203,7 @@ export function deleteBlock(data: O, pointer: string, reg: Registry | null): Edi
 	const b = blockTarget(data, pointer);
 	if (b?.kind === 'param') {
 		const at = paramUses(data, b.name, reg);
-		if (at.length) return no(`parameter '${b.name}' is used at ${listRefs(at.map(ptrOf))}; change those first`);
+		if (at.length) return no(`parameter '${b.name}' is used by ${placesSaid(data, at.map(ptrOf))}; change that first`);
 		return dropKey(data, ['params', b.name], b.name, '/params');
 	}
 	if (b?.kind === 'meshsize') {
@@ -277,5 +279,5 @@ export function toggleNode(data: O, pointer: string): EditResult {
 	if (t.kind === 'result') return { ok: true, patch: togglePatch(data, t.pointer), id: t.id, pointer: t.pointer };
 	if (t.node.enabled === false) return { ok: true, patch: [{ op: 'remove', path: `${t.pointer}/enabled` }], id: t.id, pointer: t.pointer };
 	const at = referencesTo(data, t.id, t.pointer);
-	return { ok: true, patch: [{ op: Object.hasOwn(t.node, 'enabled') ? 'replace' : 'add', path: `${t.pointer}/enabled`, value: false }], id: t.id, pointer: t.pointer, ...(at.length ? { note: `still used at ${listRefs(at)}` } : {}) };
+	return { ok: true, patch: [{ op: Object.hasOwn(t.node, 'enabled') ? 'replace' : 'add', path: `${t.pointer}/enabled`, value: false }], id: t.id, pointer: t.pointer, ...(at.length ? { note: `still used by ${placesSaid(data, at)}` } : {}) };
 }

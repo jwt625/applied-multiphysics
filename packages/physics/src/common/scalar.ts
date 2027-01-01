@@ -295,12 +295,17 @@ export function solverRecordOf(records: ReadonlyArray<{ kind: 'cholesky' | 'amg-
   const it = records.filter((r) => r.kind === 'amg-pcg');
   if (!it.length) return { kind: 'direct', rtol: null, iterations: null, residual: null };
   return {
-    kind: 'amg-pcg', rtol: Math.max(...it.map((r) => r.rtol ?? 0)),
+    kind: 'amg-pcg', rtol: it.some((r) => r.rtol !== undefined) ? Math.max(...it.map((r) => r.rtol ?? 0)) : null,
     iterations: Math.max(...it.map((r) => r.iterations ?? 0)), residual: Math.max(...it.map((r) => r.residual ?? 0)),
   };
 }
 interface Ambient { setting: SolverSetting | null; rtol: number; records: SolveRecord[] }
 let ambient: Ambient | null = null;
+
+/** What the study asks of linear solves: its setting, and a tolerance when it gives its own (for the solver on the graphics processor). */
+export const askedSolver = (): { setting: SolverSetting | null; rtol?: number } => ({ setting: ambient?.setting ?? null, ...(ambient && ambient.rtol !== STUDY_AMG_RTOL ? { rtol: ambient.rtol } : {}) });
+/** Adds a solve that did not go through SpdSolver to the record of the run. */
+export function recordSolve(r: { dof: number; iterations: number; residual: number; rtol?: number }): void { ambient?.records.push({ kind: 'amg-pcg', ...r, silent: true }); }
 
 /** The `solver` / `rtol` settings of a study node (undefined when absent; throws on a bad value). */
 export function studySolverSetting(study: { settings?: unknown } | null | undefined): { solver: SolverSetting; rtol: number } | undefined {

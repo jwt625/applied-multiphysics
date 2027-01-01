@@ -31,6 +31,7 @@
 	import Tree from './Tree.svelte';
 	import Settings from './Settings.svelte';
 	import { OpenList } from './open-list.svelte';
+	import { plainType } from '../icons/map';
 	import OpenTool from './OpenTool.svelte';
 	import { optionProblems } from '../state/options';
 	import type { OpenItem } from '../state/open-items';
@@ -79,7 +80,9 @@
 	import { drawn, ended, FIRST, growing, picked, PLOT_AFTER_MS, started, type Front, type FrontView } from '../state/front';
 	import { firstGrowing, growsLive, growsWith } from '../results/plot-data';
 	import { setCameraPreset } from '../gfx/camera';
-	import { addPatch, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch } from '../results/plot-ops';
+	import { alone, leaveOpen } from '../state/first-choice';
+	import { addPatch, buildNode, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch } from '../results/plot-ops';
+	import { deleteFrom } from '../state/delete-uses';
 	import { nodeActions, nodeYaml, siblingsOf, type TreeAction } from '../state/node-actions';
 	import InfoPop from '../ui/InfoPop.svelte';
 	import Tool from '../ui/Tool.svelte';
@@ -96,7 +99,7 @@
 	import { drafts, shortHash } from '../own/drafts.svelte';
 	import { followLinks } from '../own/follow-link';
 	import OwnGone from '../own/OwnGone.svelte';
-	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingPlot, plotGroupForStudy, plotReads, plotStays, plotUnsolved, studyOfPlot, studyAtOpen } from '../state/study-results';
+	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingPlot, plotGroupForStudy, plotReads, plotReadsOf, plotStays, plotUnsolved, studyOfPlot, studyAtOpen } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
@@ -303,7 +306,7 @@
 	const stepsOf = (study: string) => { try { return solveSteps?.(s!.model.data as never, study) ?? []; } catch { return []; } };
 	/** what the chosen study still needs: the number beside Compute, Messages and the tree */
 	const missing = new OpenList();
-	missing.follow(() => s);
+	missing.follow(() => s, () => picking.typed);
 	const tryOptions = (f: Field, options: readonly string[]) => (s ? optionProblems(s.model.data, s.model.reg, f.pointer, f.value, options, s.runStudy, missing.ready, f.widget.kind === 'enum' && f.widget.numbers) : new Map<string, string>());
 	const treeIssues = $derived(s ? [...s.issues, ...missing.forTree.filter((i) => !s!.issues.some((x) => x.pointer === i.pointer || x.pointer.startsWith(`${i.pointer}/`)))] : []);
 	const tree = $derived(s ? buildTree(s.model.data, treeIssues, solveSteps && stepsOf) : []);
@@ -317,10 +320,11 @@
 		const ids = st?.type === 'parametric' ? (studies.find((x) => x.id === st.inner)?.physics ?? []) : (st?.physics ?? []);
 		return ids.map((id) => d?.physics?.find((p) => p.id === id)?.type ?? id);
 	});
+	const physNames = $derived(studyPhys.map((t) => plainType('phys', t)).join(' + '));
 	/** text of a study in the picker, cut to 40 characters; the hover text has all of it */
 	const brief = (label: string) => (label.length > 40 ? `${label.slice(0, 39).trimEnd()}…` : label);
 	function studyTip(x: ReturnType<typeof studiesOf>[number]): string {
-		return `${x.id}: ${x.label ? `${x.label}; ` : ''}${x.type}${x.inner ? ` over ${x.inner}` : ''}${x.physics.length ? `, physics ${x.physics.join(' + ')}` : ''}`;
+		return `${x.id}: ${x.label ? `${x.label}; ` : ''}${plainType('study', x.type)}${x.inner ? ` over ${x.inner}` : ''}${x.physics.length ? `, physics ${x.physics.join(' + ')}` : ''}`;
 	}
 	const node = $derived(findNode(tree, selected) ?? tree[1] ?? null);
 
@@ -399,7 +403,7 @@
 	// Compute delivered a full-resolution solution: show it (a later manual mode click is not undone)
 	let seenSolved = 0;
 	/** study of the previous solve (undefined = nothing solved yet): a solve of another study shows a plot group of that study */
-	let lastSolved: string | null | undefined;
+	let lastSolved: string | null | undefined, lastOn: string[] | null | undefined;
 	/** the link names a field of the quick view, not a plot */
 	let quickLink = false;
 	$effect(() => {
@@ -409,20 +413,22 @@
 		mode = 'results';
 		const st = s.solvedStudy, data = s.model.data;
 		untrack(() => {
+			// a point of a sweep stands for the repeated study too, unless that one has results of its own
+			const on = s!.answers;
 			toGraphics();
 			// the first solve opens the study's first plot, a line plot included; in models checked against measured data and for 3D waves so does the first of any study
 			// a plot opened before its study was solved is what the visitor waits for: it stays; so does an open line plot of the solved study
-			const waited = plotStays(data, pane === '1d' ? plot1d : plot2d, lastSolved, st);
+			const waited = plotStays(data, pane === '1d' ? plot1d : plot2d, lastOn, on);
 			const g0 = waited ? null : lastSolved === undefined ? (quickLink ? null : openingPlot(data, ranChoice)) : (records !== undefined || drivenWave3d(data)) && st !== lastSolved ? firstPlotForStudy(data, st) : null;
-			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); place(g0.id, g0.type); }
+			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, on, null); place(g0.id, g0.type); }
 			else if (g0) place(g0.id, g0.type);
 			else if ((lastSolved !== undefined && st !== lastSolved) || plot2d) {
-				const g = plotGroupForStudy(data, st, plot2d), keeps = pane === '1d' && (waited || plotReads(data, plot1d, st)), line = g === null && !keeps ? firstPlotForStudy(data, st) : null;
+				const g = plotGroupForStudy(data, on, plot2d), keeps = pane === '1d' && (waited || plotReads(data, plot1d, on)), line = g === null && !keeps ? firstPlotForStudy(data, st) : null;
 				if (g !== plot2d) { plot2d = g; if (!keeps) pane = '2d'; }
 				// a sweep mostly has its curve only
 				if (line) place(line.id, line.type);
 			}
-			lastSolved = st;
+			lastSolved = st; lastOn = on;
 			treeToPlot();
 		});
 	});
@@ -459,6 +465,13 @@
 		s.requestCompute();
 		if (missing.stops.length) missing.open = true;
 	}
+	/** a list of the model is being filled: a shape clicked in the tree is taken or dropped, and the entry stays open */
+	function treeTake(p: string): boolean {
+		const id = picking.at && !picking.at.pointer.startsWith('/geometry/') && /^\/geometry\/features\/\d+$/.test(p) ? (nodeValue(p) as { id?: unknown } | undefined)?.id : undefined;
+		if (typeof id !== 'string') return false;
+		picking.body(id);
+		return true;
+	}
 	function treeSelect(p: string) {
 		nodePick();
 		selected = p;
@@ -468,6 +481,8 @@
 		// the study chosen in the tree is the one Compute solves, as in the list of the bar
 		if (s && n?.kind === 'study') s.study = n.label;
 		else if (s && n?.study) s.study = n.study;
+		// the quick view shows the results of the study that was picked
+		if (s && n?.kind === 'study' && g2id === null && !show1d) s.showStudy(n.label);
 		if (n && !phone()) void pickFor(p);
 		const v = viewFor(n, s?.model.data ?? null, s?.mesh ?? null);
 		if (v.mode) { mode = v.mode; look('result'); }
@@ -491,7 +506,15 @@
 		look('result');
 		before = null;
 		place(id, type);
+		bringBack(id);
 	}
+	/** the study whose results the plot in view reads: kept ones come back with it, so that the picture, the modes, the
+	 *  headline numbers and the point of the sweep are those of one study */
+	const inView = $derived.by(() => { const id = show1d && !split ? g1 : g2id; return id ? `${id} ${s ? (studyOfPlot(s.model.data, id) ?? '') : ''}` : ''; });
+	// not after a run that failed: what it says stays in view until something else is opened
+	$effect(() => { if (inView && s && s.status !== 'solving' && s.status !== 'error' && s.status !== 'unavailable') untrack(() => bringBack(inView.split(' ')[0]!)); });
+	/** nothing to bring back for a line plot that draws the shown study among others */
+	function bringBack(id: string) { if (s && !plotReadsOf(s.model.data, id).some((x) => s!.answers?.includes(x))) s.showStudy(studyOfPlot(s.model.data, id)); }
 	function place(id: string, type: string) {
 		if (type === 'plot1d') { plot1d = id; if (!split) pane = '1d'; }
 		else { plot2d = id; pane = '2d'; mode = 'results'; }
@@ -509,10 +532,10 @@
 		const done = openPlotById(opener, r, id);
 		if (done.ok) mobilePane = 'graphics';
 		// the group is open, but its values belong to a study that is not solved: said to the caller too
-		const need = done.ok && s?.solution ? plotUnsolved(s.model.data, id, s.solvedStudy) : [];
+		const need = done.ok && s ? plotUnsolved(s.model.data, id, s.solvedStudy).filter((x) => !s!.resultsFor(x)) : [];
 		return need.length ? { ...done, message: need.map(notSolvedText).join('; ') } : done;
 	}
-	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, study: s?.solvedStudy ?? null, names: resultNames, params: s?.activeParams ?? null });
+	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, study: s?.answers ?? null, names: resultNames, params: s?.activeParams ?? null });
 	let importing = $state(false);
 	/** the first plots and the table of a solved study in one operation (state/first-results.svelte.ts) */
 	const firstKeep = new FirstKeep(() => s);
@@ -520,8 +543,8 @@
 		await firstKeep.prepare();
 		await modelOp({ op: 'add', parent: '/results', type: 'plot-and-table' }, 'keep as plot and table');
 	}
-	// evaluations that were added after a sweep get their values at its points too
-	$effect(() => { void s?.model.data; if (s?.sweep && s.status === 'solved') untrack(() => s!.followSweep()); });
+	// evaluations that were added or changed after a sweep get their values at its points too, shown or kept
+	$effect(() => { void s?.model.data; if (s && s.status !== 'solving') untrack(() => void s!.followSweep()); });
 	async function takeOutlines(list: Imported[]): Promise<boolean> {
 		if (!s) return false;
 		const r = await applyTreeOp(editHost(), { op: 'shapes', shapes: [] }, { reg: s.model.reg, make: (_, d) => ({ op: 'shapes', shapes: importShapes(d, list) }) });
@@ -556,12 +579,12 @@
 		await picture?.startTool(t);
 	}
 	/** refusal or note of the last model tree op (shown under the tree) */
-	let treeMsg = $state<{ text: string; bad: boolean } | null>(null);
+	let treeMsg = $state<{ text: string; bad: boolean; /** of a form: said there too when the tree does not show */ form?: boolean } | null>(null);
 	let treeMsgT: ReturnType<typeof setTimeout> | undefined;
-	function say(text: string, bad: boolean) {
-		treeMsg = { text, bad };
+	function say(text: string, bad: boolean, form = false) {
+		treeMsg = { text, bad, form };
 		clearTimeout(treeMsgT);
-		treeMsgT = setTimeout(() => (treeMsg = null), bad ? 9000 : 4000);
+		treeMsgT = setTimeout(() => (treeMsg = null), bad || form ? 9000 : 4000);
 		if (bad) appLog.warn(text); else appLog.info(text);
 	}
 	const editHost = (): EditHost => s!.model;
@@ -590,7 +613,7 @@
 	// ---- a selection field filled in the picture (picking.svelte.ts)
 	const picking = new Picking(() => s, (op, what, at) => modelOp(op, what, at), (entry) => { selected = entry; });
 	// an edit from elsewhere, such as Undo, can move or take away the entry that is filled
-	$effect(() => { void s?.model.data; if (picking.on) untrack(() => picking.sync()); });
+	$effect(() => { void s?.model.data; untrack(() => { picking.keep(); if (picking.on) picking.sync(); }); });
 	/** clicks in the picture fill this field */
 	function pickStart(pointer: string, kinds: readonly string[], fresh = false) {
 		if (!s?.mesh || s.picture?.sketch) return;
@@ -609,7 +632,7 @@
 		await tick();
 		const v = s && walker ? (nodeValue(at) as Record<string, unknown> | undefined) : undefined;
 		if (!v || !walker || node?.pointer !== at) return;
-		const f = walker.fields(s!.model.data, at, v).find((x) => x.widget.kind === 'selection' && x.required);
+		const f = walker.fields(s!.model.data, at, v).find((x) => x.widget.kind === 'selection' && (x.required || (Array.isArray(x.value) && !x.value.length)));
 		if (f?.widget.kind === 'selection' && (fresh || always || !(f.value as unknown[] | undefined)?.length)) pickStart(f.pointer, f.widget.kinds, fresh && !!(f.value as unknown[] | undefined)?.length);
 	}
 	const nodeValue = (p: string): unknown => p.split('/').slice(1).reduce<unknown>((x, k) => (x as Record<string, unknown> | null | undefined)?.[k.replace(/~1/g, '/').replace(/~0/g, '~')], s?.model.data);
@@ -651,16 +674,18 @@
 		if ('parent' in e) { await modelOp({ op: 'add', parent: e.parent, type: e.type, ...(e.from ? { from: e.from } : {}), ...(e.to ? { to: e.to } : {}) }, `add ${e.label}`); return; }
 		try {
 			// built from the model as the edit before it left it: two quick clicks share one solution dataset
-			let made: ReturnType<typeof addPatch> = null;
-			const op = await s.model.edit((d) => (made = addPatch({ ...ctxOf(), data: d }, e))?.patch ?? null, () => `add ${e.label} ${made?.id}`);
+			let made: ReturnType<typeof addPatch> = null, off: ReturnType<typeof alone> = { ops: [], ids: [] };
+			const op = await s.model.edit((d) => { const ctx = { ...ctxOf(), data: d }; made = addPatch(ctx, e, leaveOpen(buildNode(ctx, e), ctx.mesh)); if (!made) return null; off = alone(d, made.pointer, e.type); return [...made.patch, ...off.ops]; }, () => `add ${e.label} ${made?.id}`);
 			const a = made as ReturnType<typeof addPatch>;
 			if (!op || !a) return;
 			treeSelect(a.pointer);
+			if (off.ids.length) say(`${a.id} is drawn now; ${off.ids.join(', ')} is switched off`, false);
 			if (e.section === 'plots' && !e.group) show(a.id, e.type);
+			await pickFor(a.pointer);
 		} catch (err) { appLog.error(`add ${e.label}: ${(err as Error).message}`); }
 	}
 	/** the menu of a tree row; Delete says how many nodes that read a results node go with it */
-	const actionsFor = (n: TreeNode) => (s ? nodeActions(n, siblingsOf(s.model.data, n.pointer), n.kind === 'result' ? cascadeRemovePatch(s.model.data, n.pointer).removed.length - 1 : 0) : []);
+	const actionsFor = (n: TreeNode) => (s ? nodeActions(n, siblingsOf(s.model.data, n.pointer), n.kind === 'result' ? cascadeRemovePatch(s.model.data, n.pointer).removed.length - 1 : 0, deleteFrom(s.model.data, n.pointer)) : []);
 	async function treeAction(n: TreeNode, a: TreeAction) {
 		if (!s) return;
 		try { await treeAction0(n, a); } catch (err) { appLog.error(`${a} ${n.label}: ${(err as Error).message}`); }
@@ -680,7 +705,7 @@
 			return;
 		}
 		const gone = a === 'delete' && n.kind === 'result' ? cascadeRemovePatch(d, n.pointer).removed : [];
-		const op: TreeOp = a === 'delete' || a === 'duplicate' || a === 'toggle' ? { op: a, pointer: n.pointer } : { op: 'move', pointer: n.pointer, by: a === 'up' ? -1 : 1 };
+		const op: TreeOp = a === 'delete' ? { op: a, pointer: n.pointer, free: true } : a === 'duplicate' || a === 'toggle' ? { op: a, pointer: n.pointer } : { op: 'move', pointer: n.pointer, by: a === 'up' ? -1 : 1 };
 		if (!(await modelOp(op, `${a === 'toggle' ? (n.off ? 'enable' : 'disable') : a === 'up' || a === 'down' ? 'move' : a} ${n.label}${a === 'up' || a === 'down' ? ` ${a}` : ''}`))) return;
 		if (plot2d && gone.includes(plot2d)) plot2d = null;
 		if (plot1d && gone.includes(plot1d)) plot1d = null;
@@ -711,7 +736,7 @@
 		if (!x || !hasSweep) return x;
 		return {
 			get solution() { return x.solution; }, get mesh() { return x.mesh; }, post: x.post,
-			get staleSolution() { return x.staleSolution; }, get solutionCoarse() { return x.solutionCoarse; }, get solvedStudy() { return x.solvedStudy; },
+			get staleSolution() { return x.staleSolution; }, get solutionCoarse() { return x.solutionCoarse; }, get solvedStudy() { return x.solvedStudy; }, get answers() { return x.answers; },
 			get caseFilled() { return x.caseFilled; }, get caseInfo() { return x.caseInfo; },
 			model: { get parsed() { return { params: x.activeParams }; }, get data() { return x.model.data; } }
 		} as unknown as Session;
@@ -792,10 +817,10 @@
 			</LibraryPicker>
 			<Tool icon="add" name="New model" word="New" onclick={goNew} />
 			<Tool icon="duplicate" name="Copy" tip="this model as one of yours" no={s ? '' : 'model is loading'} onclick={copyOpen} />
-			{#if studyPhys.length > 1}<span class="phys" data-tip="Physics solved by the chosen study (couplings set the solve order)">{studyPhys.join(' + ')}</span>{/if}
+			{#if studyPhys.length > 1}<span class="phys" data-tip={`${physNames}\nPhysics solved by the chosen study (couplings set the solve order); in the file ${studyPhys.join(', ')}`}>{physNames}</span>{/if}
 			{#if s && studies.length > 1}
 				<select class="study" value={runStudyId ?? ''} onchange={(e) => { if (s) s.study = (e.currentTarget as HTMLSelectElement).value; }} data-tip={`Study that Compute solves\n${studies.map((x) => `${x.id === runStudyId ? '> ' : '  '}${studyTip(x)}`).join('\n')}`}>
-					{#each studies as x (x.id)}<option value={x.id} title={x.label}>{x.id}: {brief(x.label ?? x.type)}</option>{/each}
+					{#each studies as x (x.id)}<option value={x.id} title={x.label}>{x.id}: {brief(x.label ?? plainType('study', x.type))}</option>{/each}
 				</select>
 			{/if}
 			<span class="brk"></span>
@@ -829,7 +854,7 @@
 				<PaneHead name="Model Builder" ontoggle={() => flip('tree', 'Model Builder')}>
 					{#snippet tools()}{@render foldAll(!!treeView?.allOpen(), treeView ? '' : 'model is loading', (v) => treeView?.setAll(v))}{/snippet}
 				</PaneHead>
-					<div class="pb">{#if s}<Tree bind:this={treeView} nodes={tree} oncompute={compute} busy={s.status === 'solving'} selected={node?.pointer ?? ''} onselect={treeSelect} unavailable={s.status === 'unavailable'} menu={menuFor} actions={actionsFor} onadd={addEntry} onaction={treeAction} active={activePtr} onrename={renameNode} />{/if}</div>
+					<div class="pb">{#if s}<Tree bind:this={treeView} nodes={tree} oncompute={compute} busy={s.status === 'solving'} selected={node?.pointer ?? ''} onselect={treeSelect} ontake={treeTake} unavailable={s.status === 'unavailable'} menu={menuFor} actions={actionsFor} onadd={addEntry} onaction={treeAction} active={activePtr} onrename={renameNode} onnaming={() => (mobilePane = 'tree')} />{/if}</div>
 				{#if treeMsg}<div class="tmsg" class:crit={treeMsg.bad} role={treeMsg.bad ? 'alert' : 'status'} data-tip={treeMsg.text}>{treeMsg.text}</div>{/if}
 			</section>
 			{#if !shut.tree}<PaneSplitter dir="col" label="Resize Model Builder" size={eff.tree} min={MIN.tree} max={maxOf('tree')} onsize={(px) => panes.set('tree', px, maxOf('tree'))} onreset={() => panes.reset('tree')} onend={panes.save} />{/if}
@@ -841,10 +866,10 @@
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}
-							{#if settingsTab === 'form'}<div class="scroll"><Settings {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} onrows={editRows} {light} {picking} camera={picture ? { no: picture.viewNo, save: picture.saveView, back: picture.backToView } : null} {onpick} {tryOptions} onlead={(to) => lead({ ...to, text: '', kind: 'note' })} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
+							{#if settingsTab === 'form'}<div class="scroll"><Settings onsay={(t) => say(t, false, true)} {s} {node} {walker} {folds} oncompute={compute} menu={menuFor} onadd={addEntry} onaction={treeAction} onrename={renameNode} onop={modelOp} onrows={editRows} {light} {picking} camera={picture ? { no: picture.viewNo, save: picture.saveView, back: picture.backToView } : null} {onpick} {tryOptions} onlead={(to) => lead({ ...to, text: '', kind: 'note' })} onshow={(p) => { const g = nodeAt(s!.model.data, p); if (g) show(String(g.node.id), String(g.node.type)); }} shown={activePtr} /></div>{:else}<YamlTab m={s.model} />{/if}
 					{/if}
 				</div>
-				{#if treeMsg?.bad}<div class="tmsg crit here" class:alone={shut.tree} role="alert">{treeMsg.text}</div>{/if}
+				{#if treeMsg?.bad || treeMsg?.form}<div class="tmsg here" class:crit={treeMsg.bad} class:alone={shut.tree} role={treeMsg.bad ? 'alert' : 'status'}>{treeMsg.text}</div>{/if}
 			</section>
 			{#if !shut.settings}<PaneSplitter dir="col" label="Resize Settings" size={eff.settings} min={MIN.settings} max={maxOf('settings')} onsize={(px) => panes.set('settings', px, maxOf('settings'))} onreset={() => panes.reset('settings')} onend={panes.save} />{/if}
 			<section class="graphics" class:mshow={mobilePane === 'graphics'}>

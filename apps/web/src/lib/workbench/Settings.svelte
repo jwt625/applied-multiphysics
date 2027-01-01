@@ -7,11 +7,13 @@
 	// Model nodes (DevLog-051): features, materials, physics and conditions have Duplicate / Delete buttons; an edit of
 	// their id field is a rename (references updated, state/edit-ops.ts); Geometry, Materials, Physics and physics
 	// nodes list their add entries; study nodes and the Studies folder show the parametric sweep editor.
-	import { isUnfinished, onlyOpen } from '../state/open-items';
+	import { plainType } from '../icons/map';
+	import { isUnfinished, onlyOpen, placeSaid, plainWhy } from '../state/open-items';
+	import { placesAxes, withAxes } from '../state/material-ops';
 	import { stepLength } from '@amp/geom/spec';
 	import { classifyString, resolveQuantity, units } from '@amp/spec';
 	import type { Snippet } from 'svelte';
-	import { studiesOf, type Session } from './session.svelte';
+	import type { Session } from './session.svelte';
 	import { SchemaWalker, type Field } from '../schema/form';
 	import type { TreeNode } from '../state/tree';
 	import { changedFields, getAt, setOp } from '../state/diff';
@@ -21,8 +23,8 @@
 	import FieldEditor from '../ui/FieldEditor.svelte';
 	import StepField from '../ui/StepField.svelte';
 	import { stepWord, studySteps } from '../gfx/step-list';
-	import { runStudies } from '../results/api';
 	import { datasetStudy } from '../state/study-results';
+	import { LET_GO } from '../state/kept-runs';
 	import { keyChoices, nameChoices, setChoices, type LibraryFile } from '../ui/names';
 	import FieldTree, { type Shared } from './FieldTree.svelte';
 	import { giveNames } from '../ui/name-source';
@@ -45,6 +47,7 @@
 	import { chainText, datasetShape } from '../results/chains';
 	import { refOptions } from '../results/plot-ops';
 	import type { NodeEntry } from '../state/tool-entries';
+	import { deleteFrom } from '../state/delete-uses';
 	import { nodeActions, renamable, siblingsOf, type TreeAction } from '../state/node-actions';
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
@@ -62,7 +65,8 @@
 	import { propsInUse } from '../engine/props-in-use';
 	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, camera = null, onshow, oncompute, onlead, shown = '', picking = null, onpick, tryOptions }: {
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onop, onrows, light, camera = null, onshow, oncompute, onlead, shown = '', picking = null, onpick, tryOptions, onsay }: {
+		/** a line under the tree: what an edit left out */ onsay?: (text: string) => void;
 		/** one operation on the rows of a list */
 		onrows?: (pointer: string, edit: RowsEdit, what: string) => void;
 		/** the camera of the picture, by row of the tree */
@@ -92,7 +96,8 @@
 		return !!alts?.length && alts.every((a0) => { const a = walker.deref(a0); return a.type === 'string' || typeof a.const === 'string'; });
 	};
 	const refKind = (f: Field): string | null => (typeof f.schema['x-amp-ref'] === 'string' ? (f.schema['x-amp-ref'] as string) : null);
-	const addEntries = $derived(node && (node.kind === 'rfolder' || node.addable || (ADD_PARENTS as readonly string[]).includes(node.kind)) && menu ? menu(node) : []);
+	/** the box "Saved view" below has the camera */
+	const addEntries = $derived(node && (node.kind === 'rfolder' || node.addable || (ADD_PARENTS as readonly string[]).includes(node.kind)) && menu ? menu(node).filter((e) => !('tool' in e && e.tool === 'save-view')) : []);
 	const modelNode = $derived(!!node && renamable(node));
 	/** parametric sweep editor target: an existing parametric study, a new sweep of a study, or the Studies folder */
 	const sweepAt = $derived.by((): { id: string | null; inner: string | null } | null => {
@@ -165,7 +170,7 @@
 	async function set(pointer: string, v: unknown) {
 		// the id of a model node: a rename (references updated in the same op, or refused with the reason)
 		if (node && modelNode && onrename && pointer === `${node.pointer}/id` && typeof v === 'string') { if (v !== node.label) onrename(node, v.trim()); return; }
-		await m.edit((d) => [...setOp(d, v === undefined ? emptied(d, pointer) : pointer, v), ...followDataset(d, pointer, v)], `set ${pointer}`);
+		await m.edit((d) => { const p = [...setOp(d, v === undefined ? emptied(d, pointer) : pointer, v), ...followDataset(d, pointer, v)]; return placesAxes(pointer) ? withAxes(d, p) : p; }, `set ${pointer}`);
 	}
 
 	const fields = $derived.by((): Field[] => {
@@ -212,7 +217,7 @@
 				// no field of its own: the list of what can be added, else the head of the node
 				if (go.key === '+' || go.key === 'sweep') folds.lead([go.key === '+' ? 'add' : 'sweep']);
 				void tick().then(() => {
-					const row = (go.key === '+' ? root?.querySelector<HTMLElement>('.adds') : go.key === 'sweep' ? root?.querySelector<HTMLElement>('.sweepbox') : null) ?? root?.querySelector<HTMLElement>('.hdr'), to = row?.querySelector<HTMLElement>(go.key === 'sweep' ? '.ax select' : 'button:not(:disabled)') ?? row;
+					const row = (go.key === '+' ? root?.querySelector<HTMLElement>('.adds') : go.key === 'sweep' ? root?.querySelector<HTMLElement>('.sweepbox') : null) ?? root?.querySelector<HTMLElement>('.hdr'), to = row?.querySelector<HTMLElement>(go.key === 'sweep' ? '.ax select' : 'button:not(:disabled, [aria-disabled=true])') ?? row;
 					if (!row) return;
 					row.scrollIntoView({ block: 'nearest' }); to?.focus({ preventScroll: true }); mark(row);
 				});
@@ -233,9 +238,10 @@
 	/** the row of a value of the material: the form shows it once the library is read */
 	let asked = $state.raw<{ at: string; prop: string } | null>(null);
 	async function toValue(prop: string) {
-		asked = { at: node?.pointer ?? '', prop };
+		const axes = prop === 'axes';
+		if (!axes) asked = { at: node?.pointer ?? '', prop };
 		let row: HTMLElement | null | undefined;
-		for (let n = 0; n < 60 && !(row = root?.querySelector<HTMLElement>(`[data-pointer$="/override/${CSS.escape(prop)}"]`)); n++) await new Promise((r) => setTimeout(r, 25));
+		for (let n = 0; n < 60 && !(row = root?.querySelector<HTMLElement>(axes ? '[data-prop="axes"]' : `[data-pointer$="/override/${CSS.escape(prop)}"]`)); n++) await new Promise((r) => setTimeout(r, 25));
 		row ??= root?.querySelector<HTMLElement>('.mf');
 		if (!row) return;
 		row.scrollIntoView({ block: 'nearest' });
@@ -249,7 +255,7 @@
 		// a group that names no data itself: the study all its items share
 		const ofItems = [...new Set((own?.items ?? []).map((it) => datasetStudy(data, it?.data)))];
 		const study = datasetStudy(data, node.section === 'datasets' ? own?.id : (own?.data ?? (up ? (getAt(data, up) as { data?: unknown } | undefined)?.data : undefined))) ?? (!own?.data && !up && ofItems.length === 1 ? ofItems[0]! : null);
-		const here = s.solution && study && runStudies(data, s.solvedStudy).includes(study) ? (s.solution.steps ?? null) : null, said = studySteps(data, study);
+		const here = study ? (s.resultsFor(study)?.solution?.steps ?? null) : null, said = studySteps(data, study);
 		return { word: here ? stepWord(here) : said.word, steps: here, count: said.count, unset: up ? (node.section === 'plots' ? '(as the plot)' : '(as the evaluation)') : node.section === 'datasets' ? '(not set: all)' : '(not set)' };
 	});
 	/** the field a locked control led to stands out for a moment */
@@ -320,6 +326,7 @@
 	});
 	/** dataset selector: shown on the study and result nodes while the session holds a sweep (DevLog-020 s.1.3) */
 	const showDs = $derived(!!s.sweep && !!node && ['studies', 'study', 'results', 'result'].includes(node.kind));
+	const said = $derived(node?.sub ? plainType(node.kind, node.sub) : '');
 	const nodeIssues = $derived(node ? issues.filter((i) => i.pointer === node.pointer || i.pointer.startsWith(node.pointer + '/')) : []);
 </script>
 
@@ -331,9 +338,9 @@
 	{#if !node}
 		<div class="dim pad">Select a node in the Model Builder.</div>
 	{:else}
-		<div class="hdr" tabindex="-1"><span class="t">{node.label}</span><span class="dim mono">{node.sub ?? ''}</span><span class="dim mono ptr" data-tip={node.forms ? 'Solver step' : 'JSON Pointer of this node'}>{node.forms ? node.study : node.pointer || '/'}</span>{#if notes}<InfoPop label={ABOUT[notes].title}>{ABOUT[notes].text}</InfoPop>{/if}</div>
+		<div class="hdr" tabindex="-1" data-at={node.pointer || '/'}><span class="t" data-tip={node.forms ? 'Solver step' : `In the model file: ${node.pointer || '/'}`}>{node.label}</span>{#if said !== node.label}<span class="dim" class:mono={said === node.sub} data-tip={said === node.sub ? undefined : node.sub}>{said}</span>{/if}{#if node.forms}<span class="dim of">{node.study}</span>{/if}{#if notes}<InfoPop label={ABOUT[notes].title}>{ABOUT[notes].text}</InfoPop>{/if}</div>
 		{#if nodeIssues.length}
-			<div class="iss">{#each nodeIssues.filter((i) => !isUnfinished(i)) as i}<div class={isUnfinished(i, data) ? 'warn' : 'crit'} data-tip={i.pointer}>{i.line ? `${i.line}:${i.col} ` : ''}{i.dotted}: {i.message}</div>{/each}</div>
+			<div class="iss">{#each nodeIssues.filter((i) => !isUnfinished(i)) as i}<div class={isUnfinished(i, data) ? 'warn' : 'crit'} data-tip={`${i.pointer}${i.line ? `, line ${i.line}` : ''}`}>{placeSaid(data, i.pointer)}: {plainWhy(i.message)}</div>{/each}</div>
 		{/if}
 		{#if ['params', 'param'].includes(node.kind)}
 			<ParamTable {s} {params} info={paramInfo} at={node.kind === 'param' ? node.label : ''} {issueAt} onset={set} {onop} />
@@ -357,7 +364,7 @@
 			{/snippet}
 			{#snippet field(f: Field)}
 					{#if refKind(f)}
-						{@const opts = refOptions(data, f.pointer, refKind(f)!)}
+						{@const opts = refOptions(data, f.pointer, refKind(f)!).map((o) => ({ ...o, label: o.label.replace(/ \((\w+)\)$/, (_, t) => ` (${plainType('study', t)})`) }))}
 						{@const cur = typeof f.value === 'string' ? f.value : ''}
 						<div class="ref" class:bad={!!issueAt(f.pointer)} class:open={onlyOpen(issueAt(f.pointer))} data-key={f.key} data-pointer={f.pointer}>
 							<span class="k" data-tip={`${f.description ?? f.key}${f.required ? ' (required)' : ''}${issueAt(f.pointer) ? `\n${issueAt(f.pointer)}` : ''}`}>{f.key}{f.required ? '' : '?'}</span>
@@ -379,16 +386,16 @@
 				<div class="acts">
 					{#if node.kind === 'study' && oncompute}{@const id = node.label}<div class="seg icons"><Tool icon="run" name={`Compute ${id}`} word="Compute" kind="go" no={s.status === 'solving' ? 'a run is under way' : ''} onclick={() => oncompute(id)} /></div>{/if}
 					<div class="seg icons" role="group" aria-label="Actions">
-						{#each nodeActions(node, siblingsOf(data, node.pointer)).filter((a) => a.id !== 'rename' && a.id !== 'yaml') as a (a.id)}
+						{#each nodeActions(node, siblingsOf(data, node.pointer), 0, deleteFrom(data, node.pointer)).filter((a) => a.id !== 'rename' && a.id !== 'yaml') as a (a.id)}
 							<Tool icon={a.icon} name={a.name} tip={a.tip} key={a.key} no={a.no} kind={a.id === 'delete' ? 'stop' : ''} on={a.id === 'show' ? !!plotGroup && shown === plotGroup : a.id === 'toggle' ? !!node.off : undefined} onclick={() => (a.id === 'show' ? onshow?.(plotGroup) : onaction(node, a.id))} />
 						{/each}
 					</div>
-					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if node.kind !== 'result'}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). A node that others refer to is not deleted. A disabled shape or condition stays in the model and is left out of the geometry and the solve.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}{#if turned} On a revolved body a quantity with a kink over the angle, such as abs(u.x), is summed in steps of the angle: its integral can be off by a few tenths of a percent.{/if}</InfoPop>
+					<InfoPop label="About these actions">Each action is one operation in the Timeline; Undo takes it back. {#if node.kind !== 'result'}Editing the id below renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or a double click in the tree does the same). Delete also takes it out of the selections that hold it. A shape that another shape is made from stays until that one is changed. A disabled shape or condition stays in the model and is left out of the geometry and the solve.{:else}A disabled node and everything that reads it are not computed. Delete removes the node and every results node that reads it.{/if}{#if turned} On a revolved body a quantity with a kink over the angle, such as abs(u.x), is summed in steps of the angle: its integral can be off by a few tenths of a percent.{/if}</InfoPop>
 				</div>
 			{/if}
 			<div class="grp">
 				{@render tree(lead, 1)}
-				{#if node.kind === 'material'}<MaterialForm {asked} {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
+				{#if node.kind === 'material'}<MaterialForm {onsay} {asked} {s} pointer={node.pointer} lib={matLib} {issueAt} {resolve} />{/if}
 				{#if mat && values}
 					{#if values.known}{@render box('in-use', 'In use', true, values.now.map((r) => r.prop).join(', ') || 'none', 'Values that the physics on this material reads', inUseRows)}{/if}
 					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}
@@ -396,9 +403,9 @@
 				{@render tree(items.slice(lead.length), 1)}
 				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'results', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : node.section === 'datasets' ? `on ${node.label}` : 'an item'}`, true, '', '', adds)}{/if}
 				{#if viewAt}{@render box('view', 'Saved view', viewIssues > 0, viewSum, 'Camera, hidden parts and looks that this picture opens with', viewBox)}{/if}
-				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
+				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric sweep runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
 			</div>
-			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}{#if 'head' in e && e.head}<span class="ah dim">{e.head}</span>{/if}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
+			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}{#if 'head' in e && e.head}<span class="ah dim">{e.head}</span>{/if}<button aria-disabled={!!e.disabled} data-tip={e.disabled ? `${e.label}: ${e.disabled}` : e.tip} onclick={() => { if (!e.disabled) onadd?.(e); }}>{e.label}</button>{/each}</div>{/snippet}
 			{#snippet viewBox()}
 				{#if viewAt}<SavedView at={viewAt.at} view={viewNow} dim={viewDim} mesh={viewAt.at === '/views/mesh'} with={shared} no={camera?.no(node.pointer) ?? 'no picture'} backNo={viewNow?.camera ? (camera?.no(node.pointer) ?? 'no picture') : 'no camera is saved'}
 					onsave={() => camera?.save(node.pointer)} onback={() => camera?.back(node.pointer)} onput={putView} />{/if}
@@ -409,7 +416,7 @@
 			{/snippet}
 			{#snippet inUseRows()}
 				{#each values!.now as r (r.prop)}{@render valueRow(r)}{/each}
-				{#if !values!.now.length}<div class="dim note">The physics on this material reads no value of it.</div>{/if}
+				{#if !values!.now.length}<div class="dim note">No physics that is solved reads a value of it yet.</div>{/if}
 			{/snippet}
 			{#snippet libraryRows()}
 				{#each values!.lib as r (r.prop)}{@render valueRow(r)}{/each}
@@ -417,17 +424,17 @@
 				{#each matIssues as mi}<div class="crit">{mi}</div>{/each}
 			{/snippet}
 			{#if node.kind === 'study'}
-				{@const own = !!s.solution && (s.sweep ? s.sweep.studyId : (s.solvedStudy ?? studiesOf(data)[0]?.id)) === node.label}
-				{@render box('state', 'Run state', true, s.status === 'solved' && own ? 'solved' : '', '', state)}
+				{@const res = s.resultsFor(node.label)}{@const own = !!res && !res.point}
+				{@render box('state', 'Run state', true, s.status !== 'solving' && own ? 'solved' : '', '', state)}
 				{#snippet state()}
 					{#if s.status === 'unavailable'}{#each s.reasons as r}<div class="na">{r}</div>{/each}
-					{:else if s.status === 'solved' && own}<div>solved{s.staleSolution ? ' (stale)' : ''}</div>
+					{:else if s.status !== 'solving' && res && !res.point}<div>solved{res.stale ? ' (stale)' : ''}</div>{#if s.fieldsLetGo(node.label)}<div class="dim">{LET_GO}; Compute brings the fields back</div>{/if}
 					{:else}<div class="dim">not run (Compute)</div>{/if}
 				{/snippet}
 			{/if}
 			{#if showDs && s.sweep}
 				{@const sw = s.sweep}
-				<div class="sub"><div class="subh dim" data-tip={`parametric study ${sw.studyId} over inner study ${sw.innerId}; axes row-major (first slowest)`}>dataset: {sw.studyId}, {sw.done}/{sw.points.length} points</div>
+				<div class="sub"><div class="subh dim" data-tip={`parametric sweep ${sw.studyId} over inner study ${sw.innerId}; axes row-major (first slowest)`}>dataset: {sw.studyId}, {sw.done}/{sw.points.length} points</div>
 					<select class="ds" value={s.active} onchange={(e) => s.selectPoint(Number((e.currentTarget as HTMLSelectElement).value))} data-tip="Displayed dataset: the plot, colorbar, probes and headline numbers show this point">
 						{#if s.active < 0 || s.status !== 'solving'}<option value={-1}>{sw.done ? 'base model (spec values)' : 'no dataset yet'}</option>{/if}
 						{#each sw.points as p}<option value={p.index} disabled={!p.held && p.status !== 'solved'}>{p.label} ({p.index + 1}/{sw.points.length})</option>{/each}
@@ -453,7 +460,7 @@
 	.hdr:focus { outline: none; }
 	.hdr { display: flex; gap: 8px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
 	.t { font-weight: 600; }
-	.ptr { margin-left: auto; font-size: 10px; }
+	.of { margin-left: auto; font-size: 10px; }
 	.grp { display: flex; flex-direction: column; gap: 2px; }
 	.sub { border-left: 1px solid var(--line); padding-left: 6px; margin: 2px 0; display: flex; flex-direction: column; gap: 2px; }
 	.subh { font-size: 11px; }
@@ -474,4 +481,5 @@
 	.acts, .adds { display: flex; flex-wrap: wrap; gap: 3px; }
 	.ah { flex: 0 0 100%; font-size: 11px; }
 	.acts button, .adds button { padding: 0 6px; font-size: 11px; }
+	.adds button[aria-disabled='true'] { color: var(--ink-3); cursor: default; opacity: 0.6; }
 </style>

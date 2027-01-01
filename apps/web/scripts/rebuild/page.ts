@@ -95,18 +95,18 @@ export class Bench {
 		return this.row(ptr);
 	}
 	/** the entry whose settings show */
-	at(): Promise<string> { return this.p.locator('.set .hdr .ptr').innerText({ timeout: 1000 }).catch(() => ''); }
+	at(): Promise<string> { return this.p.locator('.set .hdr').getAttribute('data-at', { timeout: 1000 }).then((x) => x ?? '', () => ''); }
 	async node(ptr: string): Promise<void> {
 		if ((await this.at()) === (ptr || '/')) return;
 		const r = await this.show(ptr);
 		await this.click(r.locator('.lab'), `node ${ptr}`);
-		await this.p.waitForFunction((x) => document.querySelector('.set .hdr .ptr')?.textContent?.trim() === x, ptr || '/', { timeout: 5000 }).catch(() => {});
+		await this.p.waitForFunction((x) => document.querySelector('.set .hdr')?.getAttribute('data-at') === x, ptr || '/', { timeout: 5000 }).catch(() => {});
 	}
 	/** an entry of the open menu, by what it says; '' = done, else why not */
 	async pick(says: (label: string) => boolean): Promise<string> {
 		const items = this.p.locator('[role=menuitem]');
 		await items.first().waitFor({ timeout: 4000 }).catch(() => {});
-		const all = (await items.allInnerTexts()).map((x) => x.split('\n')[0]!.trim()), i = all.findIndex(says);
+		const all = (await items.allInnerTexts()).map((x) => x.split('\n')[0]!.trim()), raw = await items.evaluateAll((els) => els.map((el) => el.getAttribute('data-raw') ?? '')), i = all.findIndex((x, k) => says(x) || (!!raw[k] && says(raw[k]!)));
 		if (i < 0) { await this.p.keyboard.press('Escape'); return `the menu has: ${all.join(', ')}`; }
 		const no = await items.nth(i).evaluate((el) => (el.getAttribute('aria-disabled') === 'true' || (el as HTMLButtonElement).disabled ? ((el as HTMLElement).innerText.replace(/\s+/g, ' ') + ' ' + (el.getAttribute('data-tip') ?? '')) : ''));
 		if (no) { await this.p.keyboard.press('Escape'); return `grey: ${no}`; }

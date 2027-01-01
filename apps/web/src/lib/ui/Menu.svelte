@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import type { IconName } from '../icons/map';
-	export interface MenuItem { id: string; label: string; icon?: IconName; /** its shortcut */ key?: string; tip?: string; /** why it does nothing now */ no?: string; /** entries of its submenu */ sub?: MenuItem[]; /** a line above it */ line?: boolean; /** heading above it */ head?: string; /** the chosen one */ on?: boolean }
+	export interface MenuItem { id: string; label: string; icon?: IconName; /** its name in the model file */ raw?: string; /** its shortcut */ key?: string; tip?: string; /** why it does nothing now */ no?: string; /** entries of its submenu */ sub?: MenuItem[]; /** a line above it */ line?: boolean; /** heading above it */ head?: string; /** the chosen one */ on?: boolean }
 	export interface MenuAt { x: number; y: number; /** the right edge to stand at when there is no room to the right */ left?: number }
 </script>
 
@@ -62,7 +62,7 @@
 <div class="menu" bind:this={box} style={pos} role="menu" aria-label={name} tabindex="-1" onkeydown={key} oncontextmenu={(e) => e.preventDefault()}>
 	{#each items as i (i.id)}
 		{#if i.head}<div class="head" role="presentation">{i.head}</div>{/if}
-		<button type="button" role="menuitem" class:line={i.line} class:open={open?.id === i.id} class:cur={i.on} aria-current={i.on ? 'true' : undefined} class:del={i.id === 'delete'} aria-disabled={!!i.no} aria-haspopup={i.sub ? 'menu' : undefined} aria-expanded={i.sub ? open?.id === i.id : undefined} tabindex="-1" data-tip={i.no ? `${i.label}: ${i.no}` : i.tip || undefined}
+		<button type="button" role="menuitem" class:line={i.line} class:open={open?.id === i.id} class:cur={i.on} aria-current={i.on ? 'true' : undefined} class:del={i.id === 'delete'} aria-disabled={!!i.no} aria-haspopup={i.sub ? 'menu' : undefined} aria-expanded={i.sub ? open?.id === i.id : undefined} tabindex="-1" data-raw={i.raw} data-tip={i.no ? `${i.label}: ${i.no}` : i.tip || undefined}
 			onpointerenter={(e) => over(i, e.currentTarget, e)} onclick={(e) => pick(i, e.currentTarget, e.detail === 0)}>
 			<span class="ic">{#if i.icon}<Icon name={i.icon} />{/if}</span><span class="t">{i.label}</span>{#if i.sub}<span class="k more"></span>{:else if i.key}<span class="k">{i.key}</span>{/if}
 		</button>

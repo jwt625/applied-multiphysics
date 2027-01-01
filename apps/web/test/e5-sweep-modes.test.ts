@@ -56,7 +56,7 @@ test('sweep: refusals and value parsing', async () => {
 	const log = await createOpLog(sim('kirsch-plate'));
 	const base: SweepDef = { id: 'sw', study: 'std1', axes: [{ param: 'D', mode: 'values', values: ['1'], start: '', stop: '', n: 2, unit: 'mm' }] };
 	const no = (d: SweepDef, re: RegExp) => { const r = setSweepPatch(log.data, d); assert.equal(r.ok, false); assert.match((r as { reason: string }).reason, re); };
-	no({ ...base, id: 'std1' }, /not a parametric study/);
+	no({ ...base, id: 'std1' }, /not a parametric sweep/);
 	no({ ...base, id: 'kt' }, /already used/);
 	no({ ...base, study: 'nope' }, /no study 'nope'/);
 	no({ ...base, axes: [] }, /at least one/);

@@ -78,9 +78,9 @@ test('add: menus from the registry; templates hold id, type and empty containers
 
 test('delete: refused while referenced (places listed); unreferenced nodes removed in one op with their dotted paths', async () => {
 	const h = await host(KIRSCH);
-	no(deleteNodePatch(h.data, '/geometry/features/1'), /'hole' is still referenced at \/geometry\/features\/2\/settings\/tools\/0, \/physics\/0\/bcs\/3\/select\/0, \/mesh\/refine\/0\/select\/0/);
-	no(deleteNodePatch(h.data, '/physics/0'), /'solid' is still referenced at .*\/studies\/0\/physics\/0.*\/results\/evaluations\/0\/items\/0\/expr/);
-	no(deleteNodePatch(h.data, '/studies/0'), /'std1' is still referenced at \/results\/datasets\/0\/data/);
+	no(deleteNodePatch(h.data, '/geometry/features/1'), /'hole' is needed by Geometry, plate: tools/);
+	no(deleteNodePatch(h.data, '/physics/0'), /'solid' is needed by Results, .*expr/);
+	no(deleteNodePatch(h.data, '/studies/0'), /'std1' is needed by Results, .*data/);
 	no(deleteNodePatch(h.data, '/provenance'), /no entry of the model/);
 	// a condition: no references; the material: its provenance keys go with it
 	const bc = ok(deleteNodePatch(h.data, '/physics/0/bcs/3'));
@@ -187,7 +187,7 @@ test('rename refused when the old id stays somewhere the rename cannot update', 
 		geometry: { dim: 2, features: [{ id: 'a', type: 'rect' }] },
 		physics: [{ id: 'p', type: 'heat', select: ['dom:a'], settings: { target: 'a' } }]
 	};
-	no(renameNodePatch(d, '/geometry/features/0', 'b'), /'a' is also used at \/physics\/0\/settings\/target/);
+	no(renameNodePatch(d, '/geometry/features/0', 'b'), /'a' is also used by Physics, .*target/);
 });
 
 test('an entry may have the name of the model: a solid in the model "solid" is called solid, and renamed back', async () => {

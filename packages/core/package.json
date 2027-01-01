@@ -26,6 +26,10 @@
       "types": "./src/sweep.d.mts",
       "default": "./src/sweep.mjs"
     },
+    "./turn": {
+      "types": "./src/turn.ts",
+      "default": "./src/turn.ts"
+    },
     "./detmath": {
       "types": "./src/detmath.ts",
       "default": "./src/detmath.ts"

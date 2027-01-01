@@ -128,6 +128,8 @@ function displayOf(dim: number[], siUnit: string, unit: string | undefined): { u
 
 /** Step indices of a selection on a solution (C10 StepSelection; {values, unit}: the nearest stored step of each). */
 export function stepIndices(sol: Solution, sel: unknown): number[] {
+	// without its fields a solution still has its steps, for what needs single numbers only
+	if (!sol.fields.length) sol = { ...sol, fields: Array.from(sol.steps?.values ?? [0], (_, step) => ({ step }) as Solution['fields'][number]) };
 	if (sel === undefined || sel === 'all') return solutionSteps(sol, 'all').indices;
 	if (sel === 'first' || sel === 'last') return solutionSteps(sol, sel).indices;
 	if (typeof sel === 'number') return solutionSteps(sol, [sel]).indices;

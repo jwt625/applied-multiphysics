@@ -9,16 +9,17 @@
 // discontinuous expressions (d(), DG0) stay visible.
 import { resultsOf, units, type PlotGroup, type PlotItem } from '@amp/spec';
 import { lengthUnit, unitLabel } from '../gfx/units.ts';
-import { datasetStudy, notSolvedText, sweepOfTable, unsolvedStudy } from '../state/study-results.ts';
+import { datasetStudy, itemStudy, notSolvedText, sweepOfTable, unsolvedStudy } from '../state/study-results.ts';
+import { isLetGo, LET_GO, type KeptTables } from '../state/kept-runs.ts';
 import { sweepMap, sweepSeries, type SweepLike, type SweepMap } from '../state/sweep.ts';
-import { quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
+import { evalGaps, NOT_HELD, quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
 import type { Mesh } from '@amp/spec/types';
 import { fmtEng, hertzOf } from '../gfx/ticks.ts';
 import { angleTable, type AngleTable } from '../gfx/pattern3d.ts';
 import { plotSteps } from './adapter.ts';
 import { density, evalGlobal, independentLevels, levelSpacings, wignerLevels } from '@amp/post';
 import type { LiveSteps } from '../state/live-steps.ts';
-import { runStudies, type ResultsClient, type ResultsRun } from './api.ts';
+import { runStudies, type ResultsClient, type ResultsRun, type Solved } from './api.ts';
 import type { Series } from './LinePlot.svelte';
 
 type O = Record<string, unknown>;
@@ -159,8 +160,13 @@ export function legendNames(names: readonly string[]): string[] {
 	return names.map((n, i) => (n.length > NAME_MAX && names.some((m, j) => m !== n && first[j] === first[i]) ? tail(n) : first[i]!));
 }
 
-/** Series of a 1D plot group on one run; a table over a parametric study is drawn over the swept parameter (`sweep`). */
-export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup, run: ResultsRun, sweep: SweepValues | null = null): Promise<Plot1DData> {
+const NOT_IN_MEMORY = 'the fields of this point of the sweep are not in memory: they are solved again when the point is shown';
+/** What an item of a line plot is drawn from: the run of its study, and the sweep when that study is one. */
+export interface PlotSource { run: ResultsRun | null; sweep: SweepValues | null; /** why there is no run */ why?: string; tables?: KeptTables; /** the results are those of a point of a sweep over the study: its label */ point?: string }
+/** Series of a 1D plot group on one run; a table over a parametric study is drawn over the swept parameter (`sweep`).
+ *  `of`: the results of each study by its name (null: none), so that items of several studies read their own. */
+export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup, shown: ResultsRun | null, shownSweep: SweepValues | null = null, of?: (study: string) => PlotSource | null): Promise<Plot1DData> {
+	let run = shown!, sweep = shownSweep;
 	const t0 = performance.now();
 	const out: Plot1DData = { series: [], xLabel: '', yLabel: '', errors: [], notes: [], datasets: [], ms: 0 };
 	const yUnits = new Set<string>(), xLabels = new Set<string>();
@@ -168,6 +174,8 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 	const arcs: Array<{ series: Series; x: Float64Array }> = [];
 	const ARC = 'arc length';
 	const stepped = new Set<Series>();
+	/** lines read at a point of a sweep: its label, which the shortening of names never cuts */
+	const points = new Map<Series, string>();
 	/** `steps` of the item, its group or its dataset; null: none stated (a line graph then reads the last step) */
 	const stepsOf = (it: PlotItem) => {
 		const r = resultsOf(spec).datasets;
@@ -183,8 +191,16 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 	};
 	for (const it of enabledItems(g)) {
 		const name = it.label ?? `${it.expr ?? it.table ?? it.id}`;
-		const fail = (message: string) => out.errors.push({ id: it.id, message });
+		const before = out.series.length;
+		let point = '';
+		const fail = (message: string) => out.errors.push({ id: it.id, message: run && isLetGo(run.solution) ? LET_GO : message });
 		try {
+			const own = of ? itemStudy(spec, g, it) : null, src = own === null ? { run: shown, sweep: shownSweep } : of!(own);
+			run = src?.run as ResultsRun; sweep = src?.sweep ?? null;
+			if (!src) { fail(notSolvedText(own!)); continue; }
+			point = 'point' in src ? (src.point ?? '') : '';
+			if (!run && !sweepGroupOf(spec, it, sweep)) { fail(src.why || (point ? NOT_IN_MEMORY : 'no solution on the current mesh')); continue; }
+			if (run && isLetGo(run.solution) && (it.type === 'linegraph' || it.type === 'pointgraph')) { fail(LET_GO); continue; }
 			if (it.type === 'farfield' || it.type === 'spacings') {
 				// drawn from the solution itself, without the results adapter, which asks this for all other items
 				const st = datasetStudy(spec, it.data ?? g.data);
@@ -281,13 +297,15 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					for (const x of c.series) out.series.push({ name: x.name === q.key ? q.label ?? q.name : `${q.label ?? q.name}, ${x.name}`, x: Float64Array.from(x.x), y: Float64Array.from(x.y), markers: true, line: true, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` });
 					yUnits.add(unitText(q.unit)); xLabels.add(c.xLabel);
 				}
+				const gone = qs.filter((q) => evalGaps(sweep!, q.key, group).includes(NOT_HELD));
+				if (gone.length) fail(`${gone.map((q) => q.label ?? q.name).join(', ')}: ${NOT_HELD}`);
 			} else if (sweepOfTable(spec, it)) {
 				// a single run is one point of the sweep
 				fail(notSolvedText(sweepOfTable(spec, it)!));
 			} else if (it.type === 'global' || it.type === 'tablegraph') {
 				const whole = it.type === 'global'
 					? await rc.evaluate(spec, { data: str(it.data ?? g.data), kind: 'global', expr: str(it.expr), ...(it.unit ? { unit: it.unit } : {}) }, [run])
-					: await rc.table(spec, str(it.table), [run]);
+					: (src.tables?.get(str(it.table)) ?? await rc.table(spec, str(it.table), [run]));
 				if (whole.errors.length) { fail(whole.errors.join('; ')); continue; }
 				if (it.as === 'map' || it.as === 'pattern') { fail(`a ${it.as} needs the solved sweep: compute the parametric study of its table`); continue; }
 				// the steps the plot names; a table keeps its own selection when the plot names none
@@ -309,6 +327,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				xLabels.add(xcol >= 0 ? `${t.columns[xcol]!.name}${t.columns[xcol]!.unit ? ` (${t.columns[xcol]!.unit})` : ''}` : 'row');
 			} else fail(`${it.type}: not a 1D item`);
 		} catch (e) { fail(e instanceof Error ? e.message : String(e)); }
+		finally { if (point) for (const q of out.series.slice(before)) points.set(q, point); }
 	}
 	if (out.map && out.series.length) { out.series = []; out.errors.push({ id: g.id, message: 'the lines of this group are not drawn: a map stands alone in its plot group' }); }
 	// a curve drawn over another (e.g. a closed form over the FE values) is dashed, so both stay visible where they agree
@@ -336,6 +355,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 	legendNames(full).forEach((n, k) => { const x = out.series[k]!; if (n === full[k]) return; x.name = n; if (!x.tip?.includes(full[k]!)) x.tip = `${full[k]}${x.tip ? `\n${x.tip}` : ''}`; });
 	out.xLabel = [...xLabels].join(' | ') || 'x';
 	out.yLabel = yUnits.has('1') && yUnits.size === 1 && full.length > 1 && said.size === 1 && !said.has('') ? [...said][0]! : yUnits.size === 1 ? `${[...new Set(out.series.map((s) => s.name))].length === 1 ? `${out.series[0]!.name} ` : ''}(${[...yUnits][0]})` : [...yUnits].map((u) => `(${u})`).join(' | ');
+	for (const [q, at] of points) q.name = `${q.name} (${at})`;
 	out.ms = performance.now() - t0;
 	return out;
 }
@@ -458,14 +478,14 @@ export function fieldRef(expr: string | undefined, fields: ReadonlyArray<{ name:
 /** What a 2D or 3D group draws for its base expression: a field of the shown solution (`ref`), nothing because the group
  *  reads a study that is not the solved one (`other`: a field of the same name there is not the field of this group), or,
  *  with neither, an expression for the results adapter. */
-export function baseField(data: unknown, g: PlotGroup | null, expr: string | undefined, sol: { fields: ReadonlyArray<{ name: string; components: number; physics?: string }> } | null, solved: string | null | undefined, physics: string[], axisym: boolean): { ref: ReturnType<typeof fieldRef>; other: string | null } {
+export function baseField(data: unknown, g: PlotGroup | null, expr: string | undefined, sol: { fields: ReadonlyArray<{ name: string; components: number; physics?: string }> } | null, solved: Solved, physics: string[], axisym: boolean): { ref: ReturnType<typeof fieldRef>; other: string | null } {
 	const other = g && sol ? unsolvedStudy(data, g.data, solved) : null;
 	return { ref: g && sol && !other ? fieldRef(expr, sol.fields, physics, axisym) : null, other };
 }
 
 /** The plot item that names the field and step the quick view opens on, of `items` whose field the solution has: the first
  *  of a plot of the solved study; else the first of all, which names the quantity only, since its step counts in another study. */
-export function openingItem<T extends { group: string; expr: string; step?: number | 'last'; steps?: unknown }>(data: unknown, items: T[], solved: string | null | undefined): T | null {
+export function openingItem<T extends { group: string; expr: string; step?: number | 'last'; steps?: unknown }>(data: unknown, items: T[], solved: Solved): T | null {
 	const own = items.find((r) => !unsolvedStudy(data, plotGroup(data, r.group)?.data, solved));
 	return own ?? (items[0] ? { ...items[0], step: undefined, steps: undefined } : null);
 }

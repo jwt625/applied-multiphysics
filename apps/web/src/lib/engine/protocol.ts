@@ -12,6 +12,8 @@ export interface RunOptions {
 	meshOnly?: boolean;
 	/** eval case data passed to @amp/physics prepareRun (sourced material values for N/A properties) */
 	case?: Record<string, unknown>;
+	/** build the mesh also when it is estimated to be very large (mesh-estimate.ts) */
+	anyway?: boolean;
 	/** study to solve (amp-spec `studies[].id`); absent = the first study */
 	studyId?: string;
 	/** id of a sweep that changes only the frequency of a 3D wave: its points hand on mesh and solver within a worker */

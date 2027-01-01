@@ -9,8 +9,8 @@
 	import type { Library } from '@amp/materials';
 	import { COUPLINGS, physicsInfo, STUDIES, TREE_TYPES, type IconName } from '../icons/map';
 	import { newModelText, SPACES } from '../state/new-model';
-	import { couplingsFor, defaultModel, FIRST_PICKS, fitPicks, isStep, materialNote, physicsFor, physicsOf, readPicks, STEPS, studiesOf, type Picks, type Step } from '../state/setup';
-	import { usualOf, VACUUM_ID } from '../state/setup-recipes';
+	import { couplingsFor, defaultModel, emptyModel, FIRST_PICKS, fitPicks, isStep, materialNote, physicsFor, physicsOf, readPicks, STEPS, studiesOf, type Picks, type Step, axesIn } from '../state/setup';
+	import { OWN_ID, usualOf, VACUUM_ID } from '../state/setup-recipes';
 	import { findMaterials, usualFirst } from '../state/material-search';
 	import { shapeFor } from '../state/setup-shapes';
 	import { diffPatch } from '../state/diff';
@@ -43,18 +43,18 @@
 	}
 	function choose(want: Partial<Picks>) {
 		if (!reg) return;
-		const r = fitPicks({ ...picks, ...want }, reg, use);
+		const r = fitPicks({ ...picks, ...(want.material === undefined ? {} : { axes: '' }), ...want }, reg, use);
 		picks = r.picks; note = r.note;
 		keep();
 		if (!inAddress()) history.replaceState(history.state, '', `?setup=${step}`);
 	}
 	/** a model that this browser does not keep opens all the same, and says so there */
 	const open = (r: { id: string } | object, text = '') => { location.href = 'id' in r ? `?own=${encodeURIComponent(r.id)}` : `?new=${Date.now()}#m=${encodeText(text)}`; };
-	async function create() {
+	async function create(empty = false) {
 		if (!reg || busy) return;
 		busy = true; bad = '';
 		try {
-			const data = defaultModel(picks, reg), log = await createOpLog(newModelText(picks.space, String(data.title)), { registry: reg });
+			const data = empty ? emptyModel(picks, reg) : defaultModel(picks, reg), log = await createOpLog(newModelText(picks.space, String(data.title)), { registry: reg });
 			const patch = diffPatch(log.data, data);
 			if (patch.length) await log.apply(patch, { actor: 'user', reason: 'new model' });
 			// made before, gone back and not changed since: the same model again
@@ -87,17 +87,19 @@
 	let lib = $state.raw<Library | null>(null), find = $state('');
 	void loadMaterials().then((r) => (lib = r.lib));
 	const stock = $derived([{ id: VACUUM_ID, name: 'Vacuum', fluid: true }, ...(lib?.ids() ?? []).map((id) => { const doc = lib!.get(id) as { name?: string; class?: string } | undefined; return { id, name: doc?.name ?? id, fluid: doc?.class === 'gas' || doc?.class === 'liquid' }; })]);
-	const nameOf = (id: string) => stock.find((x) => x.id === id)?.name ?? id;
+	const nameOf = (id: string) => id === OWN_ID ? 'Own values' : stock.find((x) => x.id === id)?.name ?? id;
 	const usual = $derived(usualOf({ space: picks.space, shape: shapeFor(picks.space, all.couplings), ...all, study: picks.study }).map((x) => (x === '' ? VACUUM_ID : x)));
 	const offered = $derived.by(() => {
 		if (!lib || !reg || step !== 'materials') return [];
 		// the usual one stands first, as the choice '' that follows the physics
-		const first = usual.length && usual[0] !== undefined ? [{ id: '', name: usual.map((x) => nameOf(x!)).join(' and '), no: '' }] : [{ id: '', name: 'Own values', no: 'no material of the library has all it needs' }];
+		const first = usual.length && usual[0] !== undefined ? [{ id: '', name: usual.map((x) => nameOf(x!)).join(' and '), no: '', more: '' }, { id: OWN_ID, name: 'Own values', no: '', more: 'typed in the workbench' }] : [{ id: '', name: 'Own values', no: 'no material of the library has all it needs', more: '' }];
 		// solids before fluids; sound alone starts from the fluids
-		return [...first, ...stock.filter((x) => usual.length !== 1 || x.id !== usual[0]).map((x) => ({ ...x, late: x.fluid !== (all.physics.join() === 'acoustics'), no: materialNote(picks, reg!, x.id) }))
+		return [...first, ...stock.filter((x) => usual.length !== 1 || x.id !== usual[0]).map((x) => ({ ...x, late: x.fluid !== (all.physics.join() === 'acoustics'), no: materialNote(picks, reg!, x.id), more: '' }))
 			.sort((a, b) => Number(!!a.no) - Number(!!b.no) || Number(a.late) - Number(b.late) || usualFirst(a, b))];
 	});
 	const found = $derived(findMaterials(offered.map((x) => ({ ...x, key: x.id, id: x.id || (usual[0] ?? '') })), find));
+	/** how a material with a direction lies in the model */
+	const lies = $derived(reg && lib && step === 'materials' ? axesIn(picks, reg) : null);
 	/** the chosen one stays in sight */
 	const shown = $derived.by(() => { const l = found.slice(0, SHOWN), on = found.find((x) => x.key === picks.material); return on && !l.includes(on) ? [on, ...l.slice(0, SHOWN - 1)] : l; });
 </script>
@@ -132,9 +134,10 @@
 			{:else if step === 'materials'}
 				<input type="search" placeholder="Search materials" aria-label="Search materials" bind:value={find} oninput={() => (note = '')} onkeydown={(e) => { const x = found[0]; if (e.key === 'Enter' && find.trim() && x) choose({ material: x.key }); }} />
 				<div class="list" role="group" aria-label="Materials">
-					{#each shown as x (x.key)}<button type="button" class="row" class:on={picks.material === x.key} aria-pressed={picks.material === x.key} data-tip={x.no ? `${x.name}\n${x.no}` : x.name} onclick={() => choose({ material: x.key })}><span class="t">{x.name}</span>{#if x.no}<span class="lack">{x.no}</span>{/if}</button>{/each}
+					{#each shown as x (x.key)}<button type="button" class="row" class:on={picks.material === x.key} aria-pressed={picks.material === x.key} data-tip={x.no ? `${x.name}\n${x.no}` : x.name} onclick={() => choose({ material: x.key })}><span class="t">{x.name}</span>{#if x.no}<span class="lack">{x.no}</span>{:else if x.more}<span class="dim more">{x.more}</span>{/if}</button>{/each}
 					{#if !lib}<div class="line dim">Loading</div>{:else if !found.length}<div class="line dim">No material found</div>{:else if found.length > shown.length}<div class="line dim">{found.length - shown.length} more, use the search</div>{/if}
 				</div>
+				{#if lies}<div class="line lies"><span>{nameOf(lies.material).split(',')[0]}</span><select value={lies.id} aria-label={lies.name} data-tip="Its values depend on the direction. It can be changed in the form of the material" onchange={(e) => choose({ axes: e.currentTarget.value })}>{#each lies.choices as x (x.id)}<option value={x.id}>{x.label}</option>{/each}</select></div>{/if}
 			{:else}
 				<div class="grid many" role="group" aria-label="Study">{#each studies as x (x)}{@render tile(STUDIES[x] ?? x, picks.study === x, STUDIES[x] ?? x, () => choose({ study: x }), studyIcon(x))}{/each}</div>
 				{#if lacks}<div class="line warn" role="status">{nameOf(picks.material)}: {lacks}. Values can be typed in the workbench.</div>{/if}
@@ -145,6 +148,7 @@
 		<div class="foot">
 			<button type="button" disabled={here === 0} onclick={() => go(STEPS[here - 1]!.id)}>Back</button>
 			<span class="sp"></span>
+			{#if step !== 'geometry'}<button type="button" disabled={!reg || busy} data-tip="The chosen space and physics alone, without example shapes, materials and values" onclick={() => void create(true)}>Empty model</button>{/if}
 			<button type="button" class="go" disabled={!reg || busy} onclick={() => (next ? go(next.id) : void create())}>{next ? 'Next' : 'Create model'}</button>
 		</div>
 	</main>
@@ -184,6 +188,10 @@
 	.row { height: 32px; padding: 0 10px; display: flex; align-items: center; gap: 12px; text-align: left; }
 	.row .t { flex: 1 1 60%; min-width: 0; }
 	.lack { color: var(--warn); flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+	.lies { flex-wrap: wrap; }
+	.lies select { max-width: 100%; }
+	.more { font-size: 11px; white-space: nowrap; }
+	.row.on .more { color: inherit; }
 	.foot { display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 	.foot button { height: 32px; padding: 0 16px; }
 	.sp { flex: 1; }
