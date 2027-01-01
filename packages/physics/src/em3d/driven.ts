@@ -15,7 +15,7 @@ import { mediaGroups, nodalFields } from './index.ts';
 import { C0, inCellOrder } from './base.ts';
 import { cellForm, energyFields, energyOf, magnetic, magneticFields, norm3, permittivityFields, volumes } from './fields.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
-import { ReducedSweep, type SweepFrame } from './reduced.ts';
+import { COMBINED_RESIDUAL, ReducedSweep, type SweepFrame } from './reduced.ts';
 import type { SweepStore } from './keep.ts';
 import { solveOrder } from './reuse.ts';
 import { KEPT_FIELDS } from './start.ts';
@@ -189,8 +189,9 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   };
   type Frame = ReturnType<typeof frameAt>;
   /** assemble and factor at one frequency; the solver of its sources */
-  const full1 = (fr: Frame, last = false): LowRank => {
-    timer.time('assemble', () => s.assemble(fr.k0, fr.md, fr.sheets.map((x) => x.sheet), fr.layer, last));
+  const full1 = (fr: Frame, last = false): LowRank => { matrix(fr, last); return solverOf(fr); };
+  const matrix = (fr: Frame, last = false): void => timer.time('assemble', () => s.assemble(fr.k0, fr.md, fr.sheets.map((x) => x.sheet), fr.layer, last));
+  const solverOf = (fr: Frame): LowRank => {
     checkAbort(ctx.signal);
     timer.time('factor', () => s.factor(fr.k0, fr.chans.length)); if (s.solves) s.solves.late = 0;
     pivots(fr);
@@ -224,13 +225,13 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       frames.push({ ...FRESH, fr, k0: fr.k0, md: fr.md, sheets: fr.sheets.map((x) => x.sheet), V: fr.V, read: fr.chans.map((c) => c.c.read), src: fr.chans.map((c) => c.c.src) });
     });
     let done = 0; const tol = set.sweepTolerance ?? 1e-4;
-    sweep = ReducedSweep.build(s, frames, tol, (i) => {
+    const inFull = (i: number, low: () => LowRank): Array<{ x: CVec; p: Cx[] }> => {
       checkAbort(ctx.signal);
       const { fr } = frames[i]!;
       // the number of full solutions is not known before: about ten
       const of = Math.max(10, done + 2);
       ctx.progress?.('solve', done / of, `f = ${fr.f.toPrecision(6)} Hz, ${s.pat.n} unknowns, full solution ${++done} for a sweep of ${freqs.length} frequencies`, { of });
-      const low = full1(fr), cols = timer.time('solve', () => fr.chans.map((c) => low.column(c.at))); factorTime();
+      const with1 = low(), cols = timer.time('solve', () => fr.chans.map((c) => with1.column(c.at))); factorTime();
       residual = Math.max(residual, s.residual); iterations = Math.max(iterations, s.iterations);
       if (!s.iterative) tellDirect(steps, i, s.residual, DIRECT_REFUSE);
       if (!s.iterative && s.residual > DIRECT_WARN) note(`warning: the direct solver left a relative residual of ${s.residual.toExponential(1)} at ${fr.f.toPrecision(6)} Hz; S and fields may be off by as much or more`);
@@ -240,9 +241,21 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       putS(fr.chans, fr.models, fr.chans.map((a, ci) => fr.chans.map((j, cj): Cx => { const b = cmul(cmul(a.c.read, cols[cj]!.p[a.at]!), j.c.src); return ci === cj ? [b[0] - 1, b[1]] : b; })), put);
       tellStep(ctx.progress, steps, i, one);
       return cols;
-    });
-    const last = sweep.errors.slice(-2), all = sweep.solved.length === freqs.length;
-    note(`sweep: ${sweep.solved.length} of ${freqs.length} frequencies solved in full (${[...sweep.solved].sort((a, b) => a - b).map((i) => Number((freqs[i]! / 1e9).toPrecision(6))).join(', ')} GHz)${all ? '' : `; the others are combined from these fields. At the last two of them S differed by ${last.map((e) => e.toExponential(1)).join(' and ')} from what the ones before gave`}`);
+    };
+    const r = sweep = ReducedSweep.build(s, frames, tol, (i) => inFull(i, () => full1(frames[i]!.fr)));
+    // the search looks at S, whose error is the product of two field errors; powers and gain follow the field itself. So every
+    // field that is combined is put into the equations of its frequency, and solved when it does not meet them
+    let rough = 0;
+    for (const i of solveOrder(freqs.length)) {
+      if (r.solved.includes(i)) continue;
+      checkAbort(ctx.signal);
+      const { fr } = frames[i]!; matrix(fr);
+      const rest = timer.time('solve', () => Math.max(...fr.chans.map((c, j) => s.residualOf(r.column(frames[i]!, j).x, fr.V[c.at]!, fr.V, fr.K))));
+      if (rest <= COMBINED_RESIDUAL) { rough = Math.max(rough, rest); r.hold(frames[i]!); continue; }
+      r.add(inFull(i, () => solverOf(fr)).map((z) => z.x), fr.V); r.hold(frames[i]!); r.solved.push(i);
+    }
+    const all = sweep.solved.length === freqs.length;
+    note(`sweep: ${sweep.solved.length} of ${freqs.length} frequencies solved in full (${[...sweep.solved].sort((a, b) => a - b).map((i) => Number((freqs[i]! / 1e9).toPrecision(6))).join(', ')} GHz)${all ? '' : `; the others are combined from these fields and meet the equations of their own frequency to a relative residual of ${rough.toExponential(1)} or better`}`);
   }
   /** frequencies whose fields are kept; null: not limited */
   let kept: Set<number> | null = null;

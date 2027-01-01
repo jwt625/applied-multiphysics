@@ -30,6 +30,16 @@ test('a sweep from a few full solutions gives S, powers and fields of the full o
   assert.deepEqual(bare.scalars, few.scalars);
 });
 
+test('a combined field meets the equations of its own frequency: the powers agree with a full solution, not S alone', async () => {
+  // a loose search of S: what is left to find is the field
+  const at = { sweepTolerance: 0.05, sweepFields: false }, all = await runSpec(line({ sweepFields: false })), few = await runSpec(line({ sweep: 'reduced', ...at }));
+  const n = few.stats.solvedFrequencies!; assert.ok(n < f.length, `${n} full solutions`);
+  let worst = 0, where = '';
+  f.forEach((_, i) => { for (const p of ['P_loss', 'P_wall', 'P_open', 'P_rest_1', 'P_balance']) { const d = Math.abs(all.v(`${p}_${i}`) - few.v(`${p}_${i}`)); if (d > worst) { worst = d; where = `${p}_${i}`; } } });
+  assert.ok(worst < 1e-5, `${where} is off by ${worst} W of 1 W sent in`);
+  assert.match((few.notes ?? []).join(' '), /meet the equations of their own frequency to a relative residual of \d/);
+});
+
 test('a sweep from a few full solutions is refused for ports with modes', async () => {
   await assert.rejects(runSpec(line({ sweep: 'reduced' }, { mode: 'numeric' })), /sweep: reduced works with lumped ports.*'p1' is a port with modes/);
 });

@@ -244,12 +244,16 @@ export class DrivenSolver {
 
   /** Relative residual of (A0 + V K V^T) x = b, kept in `residual`: the direct path checks its answer with the matrix it did not change. */
   check(x: CVec, b: CVec, V: readonly CVec[], K: readonly Cx[][]): void {
+    const rel = this.residualOf(x, b, V, K); this.residual = Math.max(this.residual, rel);
+    if (!(rel < DIRECT_REFUSE)) throw new Error(`emw: the direct solver left a relative residual of ${rel.toExponential(1)}: the equations are nearly singular (a resonance without loss at this frequency, or cells far smaller than the wavelength). Change the frequency slightly, or add the loss of the walls`);
+  }
+  /** Relative residual of (A0 + V K V^T) x = b in the matrix assembled last; needs no factor. */
+  residualOf(x: CVec, b: CVec, V: readonly CVec[], K: readonly Cx[][]): number {
     const y = cvec(x.re.length); multiply(this.pat, this.re, this.im, x.re, x.im, y.re, y.im);
     const p = V.map((v) => dotT(v, x));
     V.forEach((v, m) => { const c: Cx = [0, 0]; p.forEach((z, l) => { const t = cmul(K[m]![l]!, z); c[0] += t[0]; c[1] += t[1]; }); axpy(y, c, v); });
     let r = 0, s = 0; for (let i = 0; i < y.re.length; i++) { r += (y.re[i]! - b.re[i]!) ** 2 + (y.im[i]! - b.im[i]!) ** 2; s += b.re[i]! ** 2 + b.im[i]! ** 2; }
-    const rel = Math.sqrt(r / s); this.residual = Math.max(this.residual, rel);
-    if (!(rel < DIRECT_REFUSE)) throw new Error(`emw: the direct solver left a relative residual of ${rel.toExponential(1)}: the equations are nearly singular (a resonance without loss at this frequency, or cells far smaller than the wavelength). Change the frequency slightly, or add the loss of the walls`);
+    return Math.sqrt(r / s);
   }
 
   /** Memory of a run with this solver at its peak, bytes, with the fields kept for a sweep of some ten points: an estimate for how many runs fit at once. */

@@ -3,6 +3,14 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+Frequency sweeps of most 3D antennas, launchers and waveguides are 1.8 to 3.6 times as fast, with the same answers. Powers and gain of sweeps that combine a few solved frequencies are corrected.
+
+- Changed: each frequency of a 3D wave sweep starts from the fields solved before it, and mesh and factors are used again. All frequencies together, old against new on the same computer: coax to rectangular waveguide 154 and 53 s, half-wave dipole 84 and 23 s, coax to round flat guide 66 and 20 s, bow-tie antenna 307 and 130 s, flat guide with a round tube 87 and 43 s, slot antenna 235 and 133 s. The coplanar line between two ports takes as long as before.
+- Changed: in the page, a sweep of a frequency runs on a second worker where memory allows. Coax to rectangular waveguide: 158 s before, 39 s now.
+- Fixed: the tapered slot antenna, the two pattern filters and the filter of two coplanar resonators solve some frequencies in full and combine the others from these fields. The combined ones were checked by their reflection and transmission only, and powers and gain could be off. Now each combined field is checked in the equations of its own frequency, and the frequency is solved in full where it does not meet them. Tapered slot antenna at 4.5 GHz: power through the open faces 0.798 W of 1 W sent in, before 0.821 W; largest directivity 7.62 dBi, before 7.58 dBi, and largest realized gain 6.68 dBi, before 6.66 dBi. At 5 GHz: directivity 6.01 dBi, before 6.03 dBi. In the filters, powers move by 0.0002 W or less. The corrected sweep of this antenna now solves all 19 frequencies and takes 209 s, 388 s in version 0.3.6.
+
 ## 0.3.6 - 2027-01-01
 
 In models with more than one study, every table and plot now shows the results of its own study. Before, it could show those of the study solved last.

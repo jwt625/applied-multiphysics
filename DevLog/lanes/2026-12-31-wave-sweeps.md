@@ -87,7 +87,7 @@ Seconds per stage, sum over the points:
 | | after | 1.8 | 6.5 | 7.2 | 55.2 | 3.2 |
 
 - The 1.9e-3 is `P_accepted` of a lossless model: 1 W sent in less 1 W that leaves, 2.3e-4 W. It moves by 4.4e-7 W. Every value agrees within 1e-5 of the power sent in, this one not within 1e-5 of itself.
-- Fault found, older than this work: the reduced sweep checks S only (`reduced.ts`, `ReducedSweep.build`), and where it combines fields the powers can be far off. tapered-slot-antenna at 4.5 GHz: `P_open` 0.7984 W when solved alone (old and new code, power balance 6e-9), 0.8209 W in the old sweep and 0.8203 W in the new one (power balance -0.022); S differs by 7e-6. Not changed here. With 17 of 19 solved in full the reduced sweep saves little in this model: `sweep: each` would remove the fault there.
+- Fault found, older than this work: the reduced sweep checks S only (`reduced.ts`, `ReducedSweep.build`), and where it combines fields the powers can be far off. tapered-slot-antenna at 4.5 GHz: `P_open` 0.7984 W when solved alone (old and new code, power balance 6e-9), 0.8209 W in the old sweep and 0.8203 W in the new one (power balance -0.022); S differs by 7e-6. Corrected on 2027-01-01, see the next section.
 - First point alone (starts from nothing): coax-to-wr10-launcher 13.2 to 9.8 s, slot-antenna-board 19.1 to 10.0 s, coax-to-round-flat-guide 7.8 to 4.8 s, half-wave-dipole 7.9 to 6.1 s.
 - slot-antenna-board gains least: its points lie 6 to 25 % apart, so the start helps little and old factors are poor. A first version of the rule spent up to 167 steps on an old factor (151.3 s in all); now the rule looks after every 50 steps.
 
@@ -103,6 +103,28 @@ The pool of `apps/web` on worker threads, peak memory of the whole process with 
 
 One and two workers differ by less than 1e-6 in S. Only flat-guide-round-tube would be faster with four old workers, at 4.3 GB.
 
+## Reduced sweep: every combined field is checked (2027-01-01)
+- Rule: after the search on S, each field that is combined is put into the equations of its own frequency. With a relative residual above 1e-5 (`COMBINED_RESIDUAL` in `reduced.ts`) the frequency is solved in full, starting from the kept fields, and its field joins the basis for the frequencies still to check.
+- Why the residual and not the power balance: both follow the error, but errors of the parts can cancel in the balance. Pixel filter with cells 1.6 times as large at 14.5 GHz: balance -9e-9, error 4e-8 W.
+- Why 1e-5: an error of S is the product of two field errors, one of a power or of the gain follows the field itself. Largest error over residual where nothing is solved again: 1.2 for a power (tapered slot antenna, 4.5 GHz: 0.022 W at 0.019), 1.6 for the gain (same model, 5 GHz: 4.7e-3 at 2.9e-3), 0.4 or less for a power in the filters. This is measured in four models, no proven bound: the factor depends on the model.
+- Compared with every frequency solved alone (`sweep: each`), library meshes, one process at a time, load 7 to 10:
+
+| Model (frequencies) | Solved in full, S only | now | Seconds, each | S only | now | Largest error S only: power, gain | now: S, power (W), impedance, gain |
+|---|---|---|---|---|---|---|---|
+| tapered-slot-antenna (19) | 17 | 19 | 208 | 193 | 209 | 2.2e-2 W, 8.6e-3 | 8.0e-7, 6.3e-6, 1.4e-6, 4.6e-6 |
+| smooth-pattern-filter (41) | 6 | 9 | 155 | 83 | 102 | 2.0e-4 W, no far field | 3.0e-6, 3.9e-6, 1.1e-5, none |
+| pixel-pattern-filter (41) | 8 | 9 | 183 | 91 | 94 | 1.0e-6 W, no far field | 1.7e-6, 7.7e-7, 3.0e-6, none |
+| coupled-coplanar-resonator-filter (16) | 6 | 7 | 29 | 14 | 16 | 3.5e-10 W, no far field | 3.0e-10, 1.5e-10, 1.1e-9, none |
+
+  Impedance and gain are relative. `sweep: each` itself ends at a residual of 1e-6, which is most of what is left in the iterative models.
+- The same with cells 1.6 times as large in the two pattern filters and 2.5 times in the coplanar one: 9, 9 and 7 solved in full; S within 5.5e-6, powers within 7.6e-6 W. The tapered slot antenna does not converge with such cells.
+- Values that move, tapered-slot-antenna (0.3.6 to now): at 4.5 GHz `P_open` 0.8209 to 0.7984 W, `P_rad` 0.8092 to 0.8062 W, directivity 7.584 to 7.620 dBi, gain 7.000 to 7.021 dBi, realized gain 6.664 to 6.685 dBi; at 5 GHz `P_open` 0.8144 to 0.8149 W, `P_rad` 0.8215 to 0.8211 W, directivity 6.025 to 6.007 dBi, gain 5.409 to 5.389 dBi, realized gain 5.171 to 5.151 dBi. Reflection moves by 2e-4 dB. At the other frequencies nothing moves by more than 2e-5.
+- smooth-pattern-filter: share that leaves through the open faces at 28.5 GHz 0.1050 to 0.1048, less at all others. The other two filters: below 1e-5 everywhere.
+- Stored with the site: the pictures come from one frequency and stay. The texts of the four models hold. Open: the levels of the tapered slot antenna in `solver-levels.json` ("Largest gain, as power", 10 frequencies) come from the same model with another board and curve; if that run combined 4.5 and 5 GHz, its gain there can be off by about 0.5 %, which could move a frequency from one level to the next. Not computed again.
+- The tapered slot antenna now solves all 19 frequencies: the reduced sweep saves nothing there.
+- Unit test `em3d-sweep.test.ts`, "a combined field meets the equations": fails with the code before (9e-4 W).
+
 ## Checks (2027-01-01 02:40 PST)
 Tests: core 113, spec 77, physics 721 and 81 (3D waves, repeated on the final code), web 665 passed; the one web test that failed (a record without `...FRESH`) passes after the repair. `pnpm check` passes on the final code. Not checked: a sweep in a real browser page, and Stop there.
 For the merge with the 32-bit factors: `TwoLevel.spare` takes the idle arrays of a factor as `Float64Array`, and `DrivenSolver.footprint` counts 16 bytes per entry of a direct factor.
+Checks of the corrected reduced sweep (2027-01-01 03:38 PST): `pnpm check` passes; 3D wave tests 73 of 74 passed. The one that failed, "two gaps in a sweep from a few full solutions", had 7 frequencies 4 GHz apart, which are now all solved in full; it has 13 frequencies over the same range now and passes.
