@@ -3,7 +3,7 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.3.9 - 2027-01-01
 
 A new model with a crystal or a poled ceramic starts with the usual direction of the material, and says it in words.
 
@@ -23,7 +23,7 @@ A new model with a crystal or a poled ceramic starts with the usual direction of
 - Fixed: a mesh that cannot be built is in the list of what is missing before Compute.
 - Fixed: a body is not added twice to a selection, also under another name.
 - Fixed: emptying the library field of a material takes the library material away. Before, it stayed without a word.
-- Fixed: a single cylinder takes a finer mesh on its faces, and the growth and smallest size of the mesh.
+- Fixed: a single cylinder is solved with a finer mesh on its faces, and with the growth and smallest size of the mesh. Before, Compute left them out.
 - Fixed: "same in all directions" for a material value with different components gives a field for the one value.
 
 ## 0.3.8 - 2027-01-01
