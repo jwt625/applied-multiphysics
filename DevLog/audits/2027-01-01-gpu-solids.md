@@ -89,3 +89,31 @@ The entry in `CHANGELOG.md` gives the times of round one. They are within 3 % of
 
 ## Not checked
 Chrome on 94aec3a8; MEAS-059 and the complete set of papers; Safari, phones, slower computers and other graphics processors; a real loss or lack of memory of a device; sizes above 131,371 unknowns.
+
+# Round three: fallback by chance
+
+| Field | Value |
+|---|---|
+| Audited | commit b057a841, against release 0.3.12, each in a clean copy |
+| Time | 2027-01-01 09:54 to 10:06 PST |
+| Verdict | **Ready.** No blocker |
+
+- **Wrong answer accepted:** none. 28 of 28 altered readbacks right. A kernel that keeps the answer far too early, or after the first step, ends on the processor with a note; one that never keeps it still gives a right answer.
+- **Difficult bodies:** 43 cases, 6 solves each with the clock at 0.01 to 30 times its speed: beams to 1:2000, plates to 1:500, stiffness contrast to 1e9, crystals close to incompressible, soft foot, small foot, flat cells, no supports. On this commit each case goes the same way all 6 times and gives the same bits. On 0.3.12, 6 cases went both ways. No case left the device. Where a beam now stays on it, the difference to the processor is the same as in the solves that 0.3.12 accepted.
+- **Longer before the processor takes over:** yes, for beams held at one end that do not fit. 240,000 unknowns, beam 1:800: 3.3 to 4.0 s, before 2.3 to 2.4 s, processor alone 2.0 s. Small ones 0.3 to 0.7 s, before 0.2 to 0.5 s. It always ended: at most 7 rounds of 600 steps.
+- **Told error:** for slender beams near the limit it can be smaller than the difference to the processor: 9.9e-6 told, 3.7e-5 found for a beam 1:400 with 120,000 unknowns. The same on 0.3.12. There the processor is the one that is off: its support force misses the load by 3.9e-5, that of the device by 6.4e-12.
+- **Chrome 159:** four models (gripper, table, hot arm, via array), 20 solves each in four new browsers, two of them with a changed clock: the same bits every time. Stop during a solve ends at once and the next solve is right; a second Compute keeps its solver record; a device destroyed in the solve ends on the processor with a note.
+- **Node:** device destroyed at 7 places and between solves, refused buffers, bad kernels, Stop, two at once: all right.
+- **Small remark:** the check `rel > 1e6` in `solid-cg.ts` still looks only at the last step of a batch, so a rise above it in between could be seen or missed by chance. Not seen in any case.
+
+Whole run, Node, median of 5, two series each, ms:
+
+| Model | Processor, 0.3.12 | Processor, b057a841 | Graphics, 0.3.12 | Graphics, b057a841 |
+|---|---|---|---|---|
+| hot-arm-actuator | 1324, 1340 | 1339, 1325 | 679, 731 | 700, 714 |
+| flexure-gripper | 1049, 1056 | 1064, 1051 | 451, 484 | 461, 474 |
+| folding-table-load | 2303, 2319 | 2338, 2333 | 931, 961 | 953, 967 |
+
+No loss: the two commits differ by less than two series of the same commit.
+
+Not checked: other graphics processors and browsers, measured cases and papers, type check and the complete tests.
