@@ -26,7 +26,9 @@ export function refusal(me: Job, s: State): string {
   // Ahead of a job count a release, a timing run whose turn it is, and whoever has waited long.
   const key = (j: Job) => [j.first ? 0 : 1, inBlock && timing(j) ? 0 : 1, Date.parse(j.since), j.pid];
   const mine = key(me), ahead = (j: Job) => { const k = key(j), i = k.findIndex((x, n) => x !== mine[n]); return i >= 0 && k[i]! < mine[i]!; };
-  const next = all.find((j) => j.waiting && ahead(j) && (j.first || (timing(j) ? turn : s.now - Date.parse(j.since) > LONG_MS)));
+  // A big job that waits only for another big one holds nobody up; once that one has ended, the others make room for it.
+  const held = (j: Job) => j.kind === 'big' && run.some((r) => r.kind === 'big');
+  const next = all.find((j) => j.waiting && ahead(j) && !held(j) && (j.first || (timing(j) ? turn : s.now - Date.parse(j.since) > LONG_MS)));
   if (next) return next.first ? 'a release waits for room' : timing(next) ? 'a timing run waits for the machine' : 'others have waited longer';
   if (me.kind === 'big' && run.some((j) => j.kind === 'big')) return 'another big job runs';
   if (run.length >= MAX_JOBS) return `${run.length} jobs run`;
