@@ -3,6 +3,12 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.3.8 - 2027-01-01
+
+After a sweep, a changed evaluation no longer leaves values of the old one in the table.
+
+- Fixed: when a sweep was shown as "model as written", without one of its points, and the expression, unit or selection of an evaluation was then changed, the table and the sweep tab kept the values of the old evaluation. They are now read again at every point. Where the fields of a point are not in memory, a value that needs them stays empty until the point is shown.
+
 ## 0.3.7 - 2027-01-01
 
 Building a model by hand has fewer dead ends: start from an empty model, delete a body together with the places that use it, and see and choose bodies that still lie in each other.
