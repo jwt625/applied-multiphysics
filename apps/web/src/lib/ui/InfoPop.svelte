@@ -4,6 +4,7 @@
 	// is on either of them; a tap, a click or Enter pins it until the next one on the icon, a tap or click elsewhere, or
 	// Escape (popover.ts). Fixed position, so a scrolling pane does not cut it.
 	import type { Snippet } from 'svelte';
+	import { hover } from './hover.svelte.ts';
 	import { follow, keepOpen } from './popover.ts';
 	let { label, children }: { label: string; children: Snippet } = $props();
 	let open = $state(false);
@@ -18,9 +19,10 @@
 		const offPlace = follow(btn, box, (p) => (pos = p)), offKeep = keepOpen(() => [btn, box], close);
 		return () => { offPlace(); offKeep(); };
 	});
+	$effect(() => { if (hover.quiet && !pinned) open = false; });
 	$effect(() => () => clearTimeout(timer));
 
-	function enter(e: PointerEvent) { if (e.pointerType === 'mouse') { clearTimeout(timer); open = true; } }
+	function enter(e: PointerEvent) { if (e.pointerType === 'mouse' && (open || !hover.quiet)) { clearTimeout(timer); open = true; } }
 	/** Mouse only: a finger leaves the icon at the end of every tap, just before the click that pins. The short delay lets
 	 *  the pointer cross the gap to the popover. */
 	function leave(e: PointerEvent) { if (e.pointerType !== 'mouse') return; clearTimeout(timer); timer = setTimeout(() => { if (!pinned) open = false; }, 200); }

@@ -4,6 +4,7 @@
 	// scattering width sigma_2D(phi) of a driven solve (DevLog-052 s.2 item 4). SVG; radial axis linear in an absolute
 	// unit with an engineering prefix, or dB relative to a reference with a floor; hover reads the nearest sample.
 	import { FRESH } from '@amp/spec/fresh';
+	import { hover as tips } from '../ui/hover.svelte';
 	import { keepOpen } from '../ui/popover.ts';
 	import { niceTicks, fmt, fmtEng } from './ticks';
 	import { sigmaDb } from './driven';
@@ -94,7 +95,7 @@
 		{#if hover && Math.hypot(hover.x - cxp, hover.y - cyp) <= R + 1}<circle class="h" cx={hover.x} cy={hover.y} r="3" />{/if}
 	</svg>
 	{#if zoom.zoomed}<button class="reset" onclick={() => zoom.reset()} data-tip={'Show all values again, same as a double click\nCtrl and wheel, or two fingers: zoom'}>Reset</button>{/if}
-	{#if hover}<div class="tip mono">{hover.text}</div>{/if}
+	{#if hover && !tips.quiet}<div class="tip mono">{hover.text}</div>{/if}
 </div>
 
 <style>

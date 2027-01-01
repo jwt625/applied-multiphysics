@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { tick } from 'svelte';
+import { onReset } from './reset.ts';
 
 // Sizes and hidden state of the panels around a view, kept between visits (one localStorage entry per page kind:
 // {<panel>: px, shut: [<panel>], open: [<panel>]}; only panels someone hid or opened are listed). The stored size is the wanted one; the owner clamps what it draws to the window.
@@ -25,8 +26,10 @@ export class Panes<K extends string> {
 	/** after mount: the built pages have no storage. `startShut`: panels hidden at the start unless the visitor chose otherwise */
 	restore(startShut: readonly K[] = []): void {
 		this.read();
-		for (const k of startShut) if (!this.chosen.has(k)) this.shut[k] = true;
+		this.hideAtStart(startShut);
+		onReset(this, () => { this.size = { ...this.defaults }; this.chosen.clear(); for (const k of this.names) this.shut[k] = false; this.hideAtStart(startShut); });
 	}
+	private hideAtStart(names: readonly K[]): void { for (const k of names) if (!this.chosen.has(k)) this.shut[k] = true; }
 	private read(): void {
 		try {
 			const v = (JSON.parse(localStorage.getItem(this.key) ?? 'null') ?? this.older?.()) as Record<string, unknown> | null | undefined;
