@@ -10,6 +10,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 - Fixed: a parameter with the value 0 takes a slider range. One end typed alone stays, and the line below says that the other is needed. Text that is no number is said too.
 - New: the bodies whose elements a view keeps can be chosen as soon as it has a condition.
 - Changed: notes and messages of the solver say what was done in plain words, without names of source files, functions or options of the code.
+- Fixed: a very slender solid, such as a beam 400 times as long as thick, was now and then solved on the slower main processor by chance. Results were right either way. Repeated runs of any model could also differ in digits far behind those that count.
+- Changed: the same large 3D solid gives exactly the same result every time it is solved on the graphics processor.
 
 ## 0.3.12 - 2027-01-01
 
