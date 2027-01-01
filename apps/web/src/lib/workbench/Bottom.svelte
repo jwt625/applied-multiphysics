@@ -7,7 +7,7 @@
 	// tab scrolls inside its own box. Modes (DevLog-051): the eigenmode table of the shown eigen solution (row click
 	// shows the mode); Sweep: a scalar of the sweep points against the swept param. Both tabs are listed only when
 	// there is something to show.
-	import { OFF_NOTE, OPEN_NOTE, type Session } from './session.svelte';
+	import { OFF_NOTE, OPEN_NOTE, studiesOf, type Session } from './session.svelte';
 	import { appLog, tsShort } from '../state/log.svelte';
 	import Timeline from './Timeline.svelte';
 	import type { OpenList } from './open-list.svelte';
@@ -31,19 +31,22 @@
 	import InfoPop from '../ui/InfoPop.svelte';
 	import HideButton from '../ui/HideButton.svelte';
 	import { resultsOf } from '@amp/spec';
-	import { resultsClient, runOf, runStudies, type CellMeta, type ResultTable } from '../results/api.ts';
+	import { resultsClient, runOf, runStudies, type CellMeta, type ResultsRun, type ResultTable } from '../results/api.ts';
 	import { pinPatch, PIN_GROUP } from '../results/eval-pin.ts';
-	import { datasetStudy, tableStudies } from '../state/study-results.ts';
+	import { tableStudies } from '../state/study-results.ts';
 	import { physicsOf } from '../results/chains.ts';
 	import SolveStudy from '../gfx/SolveStudy.svelte';
-	import { tableOverSweep } from './sweep-evals';
+	import { mergeTables, tableFromSweep, tableOverSweep } from './sweep-evals';
+	import { isLetGo } from '../state/kept-runs';
+	import { tableSource } from '../state/read-from';
+	import { studyName } from './session.svelte';
 
 	export type BottomTab = 'messages' | 'log' | 'progress' | 'timeline' | 'navigation' | 'memory' | 'table' | 'modes' | 'sweep' | 'measured' | 'compared';
 	let { open = null, onlead, s, tab = $bindable('messages'), shut = false, ontoggle, onjump, probes = null, step = 0, onstep, measured = undefined, onrow }: { /** what the chosen study still needs */ open?: OpenList | null; onlead?: (i: OpenItem) => void; /** hidden: the tab row stays, a tab opens the panel again */ shut?: boolean; ontoggle?: (shut: boolean) => void; /** a measured row was clicked */ onrow?: (t: MeasuredTarget) => void; s: Session; tab?: BottomTab; onjump?: (pointer: string) => void; probes?: ProbeTable | null; /** shown solution step (Modes table) */ step?: number; onstep?: (k: number) => void; /** result records of a model checked against measured data (null while loading; undefined = other models, no tab) */ measured?: Loaded[] | null } = $props();
 	/** compared with a published value or a calculation: numbers of the recorded run */
 	const compared = $derived(comparedOf(s.model.id));
 	const hasModes = $derived(s.solution?.steps?.kind === 'eigen');
-	const hasSweep = $derived(!!s.sweep);
+	const hasSweep = $derived(!!s.lastSweep);
 	const prow = $derived(probes?.rows ?? []);
 	const pcols = $derived(columns(prow));
 	const has3 = $derived(prow.some((r) => r.dim === 3));
@@ -69,39 +72,58 @@
 		];
 	});
 	$effect(() => { if (sub !== 'probes' && !tableList.some((t) => t.id === sub)) sub = 'probes'; });
-	let tblRun = $state.raw<ResultTable | null>(null);
+	/** the table with what it was read from: one of an evaluation that was changed since is not shown */
+	let tblRead = $state.raw<{ from: string; table: ResultTable } | null>(null);
+	const tblFrom = (id: string) => `${id} ${tableSource(s.model.data, id, s.model.parsed?.params)}`;
+	const tblRun = $derived(tblRead && sub !== 'probes' && tblRead.from === tblFrom(sub) ? tblRead.table : null);
+	/** studies that the open table reads; those that have no results are computed from here, not stood in for by another one */
+	const tblReads = $derived(sub === 'probes' ? [] : tableStudies(s.model.data, sub));
+	const tblViews = $derived(tblReads.flatMap((x) => s.resultsFor(x) ?? []));
+	const tblNeeds = $derived(tblReads.filter((x) => !tblViews.some((v) => v.solvedStudy === x)));
+	/** none of its studies has results */
+	const tblEmpty = $derived(tblNeeds.length > 0 && !tblViews.length);
+	const tblGroup = $derived(resultsOf(s.model.data).tables.find((t) => t.id === sub)?.from ?? sub);
+	/** the sweep that the table stands on, when it reads nothing else */
+	const tblSweep = $derived(tblViews.length === 1 && tblViews[0]!.sweep ? tblViews[0]! : null);
 	/** a group whose values stand on the sweep: a row per solved point */
 	const tbl = $derived.by(() => {
-		const t = tblRun, sw = s.sweep, g = t && sw ? resultsOf(s.model.data).evaluations.find((x) => x.id === t.group) : null;
-		return t && sw && g && datasetStudy(s.model.data, g.data) === sw.studyId ? tableOverSweep(t, sw, s.active) : t;
+		const v = tblSweep, t = tblRun;
+		if (!v) return t;
+		return t ? tableOverSweep(t, v.sweep!, v.active) : tableFromSweep(sub, tblGroup, v.sweep!);
 	});
-	/** studies that the open table reads and that have no results: computed from here, not stood in for by another one */
-	const tblNeeds = $derived.by(() => {
-		if (sub === 'probes') return [];
-		const own = s.sweep?.done ? [s.sweep.studyId] : s.solution ? runStudies(s.model.data, s.solvedStudy) : [];
-		return tableStudies(s.model.data, sub).filter((x) => !own.includes(x));
-	});
-	/** none of its studies has results */
-	const tblEmpty = $derived(tblNeeds.length > 0 && tblNeeds.length === tableStudies(s.model.data, sub).length);
+	const tblStudy = $derived.by(() => { const all = studiesOf(s.model.data); return all.length > 1 ? tblViews.map((v) => { const x = all.find((y) => y.id === v.solvedStudy)!; return `${x.label ?? x.id}${v.point ? ` over ${studyName(s.model.data, v.sweep!.studyId)}` : ''}`; }).join(', ') : ''; });
+	/** its fields are not in memory and it was not read before they went */
+	let tblGone = $state<string | null>(null);
 	let tblErr = $state('');
 	let tblBusy = $state(false);
 	let tok = 0;
 	$effect(() => {
-		const id = sub, data = s.model.data, sol = s.solution, mesh = s.mesh, params = s.activeParams, label = s.activeLabel, solvedStudy = s.solvedStudy;
+		const id = sub, data = s.model.data, views = tblViews, empty = tblEmpty, live = s.resultsFor(s.solvedStudy ?? '');
 		if (tab !== 'table' || id === 'probes') return;
-		if (tblEmpty) { tok++; tblRun = null; tblErr = ''; tblBusy = false; return; }
-		const my = ++tok;
+		const my = ++tok, from0 = tblFrom(id), put = (t: ResultTable | null, err = '', gone: string | null = null) => { if (my === tok) { tblRead = t && { from: from0, table: t }; tblErr = err; tblGone = gone; tblBusy = false; } };
+		if (empty) { put(null); return; }
 		tblBusy = true;
 		void (async () => {
 			try {
-				const run = await runOf({ solution: sol, mesh, activeParams: params, activeLabel: label, model: { data }, solvedStudy });
-				if (!run) { if (my === tok) { tblRun = null; tblErr = 'No solution on the shown mesh: Compute first.'; } return; }
-				const t = await resultsClient(s.post).table(data, id, [run]);
-				if (my === tok) { tblRun = t; tblErr = ''; }
-			} catch (e) { if (my === tok) { tblRun = null; tblErr = (e as Error).message; } }
-			finally { if (my === tok) tblBusy = false; }
+				// a table without a study of its own is asked on the shown run, which says what is wrong with it
+				const from = views.length ? views : live ? [live] : [], runs: ResultsRun[] = [];
+				const had: ResultTable[] = [];
+				let gone: string | null = null;
+				for (const v of from) {
+					if (v.why) { put(null, v.why); return; }
+					if (isLetGo(v.solution)) { const t = v.tables?.get(id); if (t) had.push(named(t, v)); else gone = v.solvedStudy ?? null; continue; }
+					const run = await runOf(v);
+					if (run) runs.push(run);
+				}
+				// more than one study: each read alone, so that its rows have its name
+				if (runs.length) had.push(...(runs.length > 1 || had.length || gone ? await Promise.all(runs.map(async (r) => named(await resultsClient(s.post).table(data, id, [r]), { solvedStudy: r.studies[0]! }))) : [await resultsClient(s.post).table(data, id, runs)]));
+				if (had.length) put(mergeTables(had), '', gone);
+				else put(null, gone || views.some((v) => v.sweep) ? '' : 'No solution on the shown mesh: Compute first.', gone);
+			} catch (e) { put(null, (e as Error).message); }
 		})();
 	});
+	/** a table read on one study alone, which a table over several names in its rows */
+	const named = (t: ResultTable, v: { solvedStudy?: string | null }) => ({ ...t, dataset: studyName(s.model.data, v.solvedStudy ?? '') });
 	const head = (c: { name: string; unit: string }) => (c.unit ? `${c.name} (${unitLabel(c.unit)})` : c.name);
 	const cellText = (v: number | string | null) => (v === null ? 'N/A' : typeof v === 'number' ? fmt(v, 7) : v);
 	function cellTip(t: ResultTable, ri: number, ci: number): string {
@@ -153,7 +175,7 @@
 	const missing = $derived(((s.model.data as { missing?: unknown[] } | null)?.missing ?? []) as Array<string | { path?: string; what?: string }>);
 	const left = $derived(s.solution ? s.notes.filter((n) => OPEN_NOTE.test(n)) : []);
 	const offs = $derived(s.solution ? s.notes.filter((n) => OFF_NOTE.test(n)) : []);
-	const nMsg = $derived((open?.items ? open.stops.length + open.notes.length + issues.filter((i) => i.severity === 'notice').length : issues.length) + left.length + offs.length + (s.status === 'unavailable' && !open?.stops.length ? s.reasons.length : 0) + (s.status === 'error' ? 1 : 0));
+	const nMsg = $derived((open?.items ? open.stops.length + open.notes.length + issues.filter((i) => i.severity === 'notice').length : issues.length) + left.length + offs.length + (s.status === 'unavailable' && !open?.stops.length ? s.reasons.length : 0) + (s.status === 'error' || s.failed ? 1 : 0));
 	/** the state of a step never by colour alone */
 	const STATE_ICON: Readonly<Record<string, IconName>> = { done: 'passed', failed: 'missed', partial: 'attention', running: 'running' };
 	let logBox = $state<HTMLDivElement>();
@@ -175,7 +197,8 @@
 	<div class="body" class:shut>
 		{#if tab === 'messages'}
 			<div class="scroll">
-				{#if s.status === 'error'}<div class="m crit">{s.error}</div>{/if}
+				{#if s.status === 'error'}<div class="m crit">{s.error}</div>
+				{:else if s.failed}<div class="m crit">The last run failed: {s.failed}</div>{/if}
 				{#each open?.stops ?? [] as i (`${i.pointer} ${i.key ?? ''}`)}
 					<div class="m" role="button" tabindex="0" data-tip="Go to the field" onclick={() => onlead?.(i)} onkeydown={(e) => { if (e.key === 'Enter') onlead?.(i); }}><span class="warn">missing</span> {i.text}</div>
 				{/each}
@@ -207,6 +230,7 @@
 					<div class="pg {p.state}"><span class="ts mono" data-tip={p.ts || undefined}>{p.ts ? tsShort(p.ts) : ''}</span><span class="nm" data-tip={p.tip || undefined}>{p.label}</span><span class="tag" class:pass={p.state === 'done'} class:fail={p.state === 'failed'} class:warn={p.state === 'partial'} class:info={p.state === 'running'}>{#if STATE_ICON[p.state]}<Icon name={STATE_ICON[p.state]!} />{/if}{stateText(p)}</span><span class="dim">{#if p.frac !== null}<span class="pb" role="progressbar" aria-label={p.label} aria-valuenow={Math.round(100 * p.frac)}><span style="width: {Math.round(100 * p.frac)}%"></span></span>{/if}{p.note}{#if p.left}<span class="left" data-tip={p.leftTip || undefined}>{#if p.note}<span class="sep">{', '}</span>{/if}{p.left}</span>{/if}</span></div>
 				{/each}
 				{#if s.status === 'error'}<div class="m crit" role="alert">{s.error}</div>
+				{:else if s.failed && s.status === 'solved'}<div class="m crit">The last run failed: {s.failed}</div>
 				{:else if s.status === 'unavailable'}{#each open?.stops.length ? open.stops : s.reasons.map((text) => ({ text, ...leadOf(text, s.model.data, s.runStudy), kind: 'stop' as const })) as r}<div class="m" role="button" tabindex="0" data-tip="Go to the field" onclick={() => onlead?.(r)} onkeydown={(e) => { if (e.key === 'Enter') onlead?.(r); }}><span class="na">unavailable</span> {r.text}</div>{/each}
 				{:else if !appLog.steps.length}<div class="m dim">{s.status === 'solving' ? 'Starting' : 'No run yet.'}</div>
 				{:else if s.status === 'solved' && s.fresh && !s.sweep}<div class="m">Solved in {fmtMs(s.lastOutcomeMs)}</div>{/if}
@@ -225,14 +249,15 @@
 						<span class="dim n">{pinMsg || copied || `${prow.length} point${prow.length === 1 ? '' : 's'}`}</span>
 					{:else}
 						<span class="dim n" data-tip={tbl ? `${tbl.cached ? 'from the session cache' : `computed in ${tbl.ms.toFixed(1)} ms`} (post worker, @amp/post kernels); node hash ${tbl.hash.slice(0, 12)}; session memory only` : ''}>
-							{#if tblBusy}computing{:else if tbl}{tbl.rows.length} row{tbl.rows.length === 1 ? '' : 's'}{/if}{#if s.staleSolution}<span class="warn"> stale</span>{:else if s.solutionCoarse}<span class="warn"> coarse</span>{/if}{pinMsg ? ` ${pinMsg}` : ''}
+							{#if tblBusy}computing{:else if tbl}{tblStudy ? `${tblStudy}, ` : ''}{tbl.rows.length} row{tbl.rows.length === 1 ? '' : 's'}{/if}{#if tblViews.some((v) => v.stale)}<span class="warn">{' stale'}</span>{:else if tblViews.some((v) => v.coarse)}<span class="warn">{' coarse'}</span>{/if}{pinMsg ? ` ${pinMsg}` : ''}
 						</span>
 					{/if}
 				</div>
 				<div class="list" bind:this={tbox}>
 					{#if sub !== 'probes'}
 						{#each tblNeeds as st (st)}<div class="m need"><SolveStudy {s} study={st} /></div>{/each}
-						{#if tblEmpty}<!-- nothing to show yet -->
+						{#if tblGone}<div class="m need"><SolveStudy {s} study={tblGone} /></div>{/if}
+						{#if tblEmpty || (tblGone && !tbl)}<!-- nothing to show yet -->
 						{:else if tblErr}<div class="m dim">{tblErr}</div>
 						{:else if tbl}
 							{#each tbl.errors as e}<div class="m"><span class="na">not evaluated</span> {e}</div>{/each}

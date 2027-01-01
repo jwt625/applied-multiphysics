@@ -12,7 +12,7 @@
 	import { stepLength } from '@amp/geom/spec';
 	import { classifyString, resolveQuantity, units } from '@amp/spec';
 	import type { Snippet } from 'svelte';
-	import { studiesOf, type Session } from './session.svelte';
+	import type { Session } from './session.svelte';
 	import { SchemaWalker, type Field } from '../schema/form';
 	import type { TreeNode } from '../state/tree';
 	import { changedFields, getAt, setOp } from '../state/diff';
@@ -22,8 +22,8 @@
 	import FieldEditor from '../ui/FieldEditor.svelte';
 	import StepField from '../ui/StepField.svelte';
 	import { stepWord, studySteps } from '../gfx/step-list';
-	import { runStudies } from '../results/api';
 	import { datasetStudy } from '../state/study-results';
+	import { LET_GO } from '../state/kept-runs';
 	import { keyChoices, nameChoices, setChoices, type LibraryFile } from '../ui/names';
 	import FieldTree, { type Shared } from './FieldTree.svelte';
 	import { giveNames } from '../ui/name-source';
@@ -254,7 +254,7 @@
 		// a group that names no data itself: the study all its items share
 		const ofItems = [...new Set((own?.items ?? []).map((it) => datasetStudy(data, it?.data)))];
 		const study = datasetStudy(data, node.section === 'datasets' ? own?.id : (own?.data ?? (up ? (getAt(data, up) as { data?: unknown } | undefined)?.data : undefined))) ?? (!own?.data && !up && ofItems.length === 1 ? ofItems[0]! : null);
-		const here = s.solution && study && runStudies(data, s.solvedStudy).includes(study) ? (s.solution.steps ?? null) : null, said = studySteps(data, study);
+		const here = study ? (s.resultsFor(study)?.solution?.steps ?? null) : null, said = studySteps(data, study);
 		return { word: here ? stepWord(here) : said.word, steps: here, count: said.count, unset: up ? (node.section === 'plots' ? '(as the plot)' : '(as the evaluation)') : node.section === 'datasets' ? '(not set: all)' : '(not set)' };
 	});
 	/** the field a locked control led to stands out for a moment */
@@ -422,11 +422,11 @@
 				{#each matIssues as mi}<div class="crit">{mi}</div>{/each}
 			{/snippet}
 			{#if node.kind === 'study'}
-				{@const own = !!s.solution && (s.sweep ? s.sweep.studyId : (s.solvedStudy ?? studiesOf(data)[0]?.id)) === node.label}
-				{@render box('state', 'Run state', true, s.status === 'solved' && own ? 'solved' : '', '', state)}
+				{@const res = s.resultsFor(node.label)}{@const own = !!res && !res.point}
+				{@render box('state', 'Run state', true, s.status !== 'solving' && own ? 'solved' : '', '', state)}
 				{#snippet state()}
 					{#if s.status === 'unavailable'}{#each s.reasons as r}<div class="na">{r}</div>{/each}
-					{:else if s.status === 'solved' && own}<div>solved{s.staleSolution ? ' (stale)' : ''}</div>
+					{:else if s.status !== 'solving' && res && !res.point}<div>solved{res.stale ? ' (stale)' : ''}</div>{#if s.fieldsLetGo(node.label)}<div class="dim">{LET_GO}; Compute brings the fields back</div>{/if}
 					{:else}<div class="dim">not run (Compute)</div>{/if}
 				{/snippet}
 			{/if}

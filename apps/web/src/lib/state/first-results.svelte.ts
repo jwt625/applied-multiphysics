@@ -5,7 +5,7 @@
 import type { Solution } from '@amp/spec/types';
 import { loadPhysics } from '../engine/physics';
 import { firstResults, hasPlots, NOT_COMPUTED, refused, type FirstAnswer, type FirstCtx } from '../results/first-results.ts';
-import { resultsClient, runOf } from '../results/api.ts';
+import { ownStudy, resultsClient, runOf } from '../results/api.ts';
 import type { QuickView } from '../results/plot-ops.ts';
 import type { EditResult, TreeOp } from './edit-ops.ts';
 import type { Session } from '../workbench/session.svelte';
@@ -56,7 +56,7 @@ export class FirstKeep {
 	/** offered beside the result: a finished solve of a study without plots */
 	get offered(): boolean {
 		const s = this.s();
-		return !!s?.solution && s.fresh && s.status === 'solved' && !this.away.has(this.key) && !hasPlots(s.model.data, this.ctx().study) && this.no() === '';
+		return !!s?.solution && s.fresh && s.status === 'solved' && !this.away.has(this.key) && !hasPlots(s.model.data, ownStudy(this.ctx().study)) && this.no() === '';
 	}
 	dismiss(): void { this.away = new Set([...this.away, this.key]); }
 }

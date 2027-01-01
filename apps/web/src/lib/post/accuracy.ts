@@ -11,6 +11,7 @@ import { NO_ORDER, richardsonRule, type RichardsonRuleResult } from '../../../..
 import type { Mesh, Solution } from '@amp/spec/types';
 import type { ParamInfo } from '@amp/spec';
 import { headlines } from './headline.ts';
+import type { Solved } from '../results/api.ts';
 import type { PostClient } from './client';
 import { FRESH } from '@amp/spec/fresh';
 
@@ -66,7 +67,7 @@ export function caseConvergence(caseId: string, data: Record<string, unknown> | 
 }
 
 /** Headline quantity of one level: spec unit for headlines; eigen: every solver mode (Hz), with m for axisymmetric solves. */
-export async function levelValues(def: AccuracyDef, sol: Solution, mesh: Mesh, params: Map<string, ParamInfo>, spec: unknown, study: string | null, post: PostClient): Promise<{ values: number[]; unit: string; tags?: number[] }> {
+export async function levelValues(def: AccuracyDef, sol: Solution, mesh: Mesh, params: Map<string, ParamInfo>, spec: unknown, study: Solved, post: PostClient): Promise<{ values: number[]; unit: string; tags?: number[] }> {
 	const q = def.quantity;
 	if ('eigen' in q) {
 		if (sol.steps?.kind !== 'eigen') return { values: [], unit: 'Hz' };

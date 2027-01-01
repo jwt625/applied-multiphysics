@@ -51,19 +51,27 @@ for (const [first, then] of [['sweep', 's'], ['s', 'sweep']] as const) test(`aft
 		const d = await draw(first);
 		assert.equal(d.series.length, 0); assert.ok(d.errors[0]?.message.includes(no));
 	});
-	await t.test('the agent: refused, with the study to solve', async () => {
+	await t.test('the agent: refused with the study to solve, or named as a point of the sweep', async () => {
+		const s = await open(TEXT, coarse(4));
+		await solved(s, then);
 		const host = agentResultsHost(s as never), ask = new RegExp(`study '${first}' .*: call run_study with study '${first}'`);
+		assert.equal((await host.table(TABLE[then]!)).study, then);
+		if (then === 'sweep') {
+			const at = `s, at a point of sweep: ${s.activeLabel}`, t = await host.table('tbl_s');
+			assert.equal(t.study, at); assert.ok(t.value.rows.every((r) => r.cells.includes(s.activeLabel)));
+			assert.equal((await host.dataset('sol_s', 'w.Ez_abs', {})).study, at);
+			return;
+		}
 		await assert.rejects(host.table(TABLE[first]!), ask);
 		await assert.rejects(host.dataset(DATASET[first]!, 'w.Ez_abs', {}), ask);
 		await assert.rejects(host.adhoc({ data: DATASET[first]!, kind: 'global', expr: 'w.S11_abs^2' }), ask);
-		assert.equal((await host.table(TABLE[then]!)).study, then);
 	});
 });
 
-test('the values kept of each point of a sweep are those of the sweep, not of the study it repeats', async () => {
+test('the values kept of each point of a sweep: those of the sweep, and of the study it repeats at that point', async () => {
 	const s = await open(TEXT, coarse(4));
 	await solved(s, 'sweep');
-	assert.deepEqual([...new Set(s.sweep!.points.flatMap((p) => Object.values(p.evals!).map((e) => e.group)))], ['ev_sweep']);
+	assert.deepEqual([...new Set(s.sweep!.points.flatMap((p) => Object.values(p.evals!).map((e) => e.group)))].sort(), ['ev_s', 'ev_sweep']);
 	// the line plot of the model has the curve over both points
 	const d = await plot1dData(resultsClient(s.post), s.model.data, plotGroup(s.model.data, 'reflection_spectrum')!, (await runOf(s))!, s.sweep);
 	assert.ok(d.series.length && d.series.every((x) => x.x.length === 2));
@@ -71,14 +79,15 @@ test('the values kept of each point of a sweep are those of the sweep, not of th
 
 test('headline numbers are those of the solved study', async () => {
 	const s = await open(TEXT, coarse(4)), results = { ...(s.model.data as { results: object }).results, evaluations: [{ id: 'ev', data: 'sol_s', items: [{ id: 'top', type: 'max', expr: 'w.Ez_abs', over: ['all'] }] }] }, spec = { ...(s.model.data as object), results };
-	await solved(s, 'sweep');
+	await solved(s, 's');
 	const over = s.mesh!.entities.domains.map((d) => d.id); (results.evaluations[0]!.items[0]! as { over: string[] }).over = over;
 	const of = (study: string | null) => headlines(results, s.solution!, s.mesh!, s.activeParams!, s.post, { spec, study });
-	const h = await of(s.solvedStudy);
-	assert.equal(h[0]?.value, null); assert.ok(h[0]!.tip.includes(notSolvedText('s')));
-	await solved(s, 's');
 	const own = (await of(s.solvedStudy))[0]!;
 	assert.equal(typeof own.value, 'number', own.tip);
+	// beside results of its own a point of the sweep does not stand for it
+	await solved(s, 'sweep');
+	const h = await of(s.solvedStudy);
+	assert.equal(h[0]?.value, null); assert.ok(h[0]!.tip.includes(notSolvedText('s')));
 });
 
 test('the study of a run is named, and a name that is gone has no results', async () => {

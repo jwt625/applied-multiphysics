@@ -12,7 +12,7 @@ import type { JsonPatchOp, Mesh, Solution } from '@amp/spec/types';
 import { datasetStudy, unsolvedStudy } from '../state/study-results.ts';
 import { bodyBox, chainTo, DATASET_LABEL, datasetShape, misfit, periodSteps, physicsOf, siVec, symmetryPlanes, type Scope } from './chains.ts';
 export { DATASET_LABEL };
-import { runStudies } from './api.ts';
+import { ownStudy, runStudies, type Solved } from './api.ts';
 
 type O = Record<string, unknown>;
 const isObj = (x: unknown): x is O => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -24,8 +24,8 @@ export interface PlotCtx {
 	data: unknown;
 	mesh?: Mesh | null;
 	sol?: Solution | null;
-	/** study of `sol` (session.solvedStudy); null: the first */
-	study?: string | null;
+	/** study of `sol`, or all it answers for (Session.answers); null: the first */
+	study?: Solved;
 	/** fields and scalars per physics type when no solution exists (RESULT_NAMES of @amp/physics) */
 	names?: Record<string, { fields: string[]; scalars: string[] }>;
 	/** resolved parameters, for lengths that name them */
@@ -191,8 +191,8 @@ export function datasetOn(ctx: PlotCtx, type: string, id: string, on: string): B
 		// a revolved body is opened along its axis
 		case 'cutplane': return { node: { id, type, data: on, point: vec(mid, u), normal: s.revolved ? [0, 1, 0] : [0, 0, 1] } };
 		case 'mirror': {
-			const marked = symmetryPlanes(data, ctx.mesh, ctx.study), own = src!.type === 'solution' && marked.length ? marked : [{ axis: s.axisym ? 1 : 0, at: box.lo[s.axisym ? 1 : 0]!, sign: 1 }];
-			const solid = own.some((m) => m.sign < 0) ? physicsOf(data, ctx.study).find((p) => p.type === 'elastic')?.id : undefined;
+			const marked = symmetryPlanes(data, ctx.mesh, ownStudy(ctx.study)), own = src!.type === 'solution' && marked.length ? marked : [{ axis: s.axisym ? 1 : 0, at: box.lo[s.axisym ? 1 : 0]!, sign: 1 }];
+			const solid = own.some((m) => m.sign < 0) ? physicsOf(data, ownStudy(ctx.study)).find((p) => p.type === 'elastic')?.id : undefined;
 			return { node: { id, type, data: on, planes: own.map((m) => mirrorPlane(box, m.axis, m.at, u)), ...(solid ? { parity: { [String(solid)]: own.map((m) => m.sign) } } : {}) } };
 		}
 		case 'array': {

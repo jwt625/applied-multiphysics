@@ -78,7 +78,7 @@
 	/** the division of the elements acts in 2D and on the cuts and moving surfaces of 3D bodies */
 	const smoothNo = $derived(other || (!s.mesh ? 'no mesh' : rev ? 'not on a revolved body' : ''));
 	const curves = $derived([['sparams', 'S-parameters', hasS], ['bands', 'Band diagram', hasBands], ['farfield', 'Far field', hasFF]] as const);
-	const sw = $derived(s.sweep);
+	const sw = $derived(s.pointSweep);
 	const TURNED = 'The result in (r, z) turned about the axis.\nCut out: a quarter of the body (phi 270 to 360 deg) is removed, and the two section planes show the field inside. A field stored on element edges is drawn from averages at the nodes of the mesh, times its azimuthal factor: an approximation, for the picture only.';
 	/** what the short tooltips leave out, one paragraph per control */
 	const about = $derived([
@@ -217,10 +217,10 @@
 		<div class="vals">
 			<StepPick word={stepWord} have={none ? [] : stepsHere} now={stepShown} value={stepLabel} named={stepsNamed} no={none} gone={g2 ? '' : ': none'} more={sol?.steps?.kind === 'freq' && !none ? sol.steps.values.length - stepsHere.length : 0} onpick={onstep} />
 			{#if !compact}
-				<span class="tool" data-tip={sw ? `Point of the sweep: ${sw.done} of ${sw.points.length} solved` : 'Point of a sweep: no sweep solved'}><select class="s120" disabled={!sw} aria-label="Point of the sweep" value={sw ? s.active : 0} onchange={(e) => s.selectPoint(Number((e.currentTarget as HTMLSelectElement).value))}>
+				<span class="tool" data-tip={sw ? `Point of the sweep: ${sw.done} of ${sw.points.length} solved` : 'Point of a sweep: no sweep solved'}><select class="s120" disabled={!sw} aria-label="Point of the sweep" value={!sw ? 0 : s.sweep ? s.active : -1} onchange={(e) => s.selectPoint(Number((e.currentTarget as HTMLSelectElement).value))}>
 					{#if !sw}<option value={0}>sweep</option>
 					{:else}
-						{#if s.active < 0 || s.status !== 'solving'}<option value={-1}>{sw.done ? 'model as written' : 'none solved yet'}</option>{/if}
+						{#if !s.sweep || s.active < 0 || s.status !== 'solving'}<option value={-1}>{sw.done ? 'model as written' : 'none solved yet'}</option>{/if}
 						{#each sw.points as p (p.index)}<option value={p.index} disabled={!p.held && p.status !== 'solved'}>{p.label} ({p.index + 1}/{sw.points.length}){p.status === 'solved' ? (p.held ? '' : ' (solve again)') : ` ${p.status}`}</option>{/each}
 					{/if}
 				</select></span>

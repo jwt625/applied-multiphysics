@@ -4,7 +4,7 @@
 // the study at the root of its dataset chain (a solution dataset's `data`); the studies a run answers for come from
 // `runStudies` (results/api.ts: the computed study and no other).
 import { headlineItems } from '@amp/spec';
-import { notSolvedText, runStudies } from '../results/api.ts';
+import { notSolvedText, runStudies, type Solved } from '../results/api.ts';
 export { notSolvedText };
 
 type O = Record<string, unknown>;
@@ -25,13 +25,13 @@ export function datasetStudy(data: unknown, datasetId: unknown): string | null {
 }
 
 /** Study a dataset reads when the run of `solved` does not answer for it (its values would be those of another study), else null. */
-export function unsolvedStudy(data: unknown, datasetId: unknown, solved: string | null | undefined): string | null {
+export function unsolvedStudy(data: unknown, datasetId: unknown, solved: Solved): string | null {
 	const st = datasetStudy(data, datasetId);
 	return st !== null && !runStudies(data, solved).includes(st) ? st : null;
 }
 
 /** The studies a plot group reads that the run of `solved` does not answer for; its enabled items only. */
-export function plotUnsolved(data: unknown, plot: string | null | undefined, solved: string | null | undefined): string[] {
+export function plotUnsolved(data: unknown, plot: string | null | undefined, solved: Solved): string[] {
 	const own = plotStudies(data, true).find((g) => g.id === plot)?.studies ?? [], ok = runStudies(data, solved);
 	const g = arr(isObj(data) && isObj(data.results) ? data.results.plots : undefined).find((x) => x.id === plot);
 	const sweeps = g?.type === 'plot1d' ? arr(g.items).filter((i) => i.enabled !== false).map((i) => sweepOfTable(data, i)).filter((x) => x !== null && x !== ok[0]) : [];
@@ -46,18 +46,21 @@ export function sweepOfTable(data: unknown, item: { type?: unknown; table?: unkn
 }
 
 /** The open plot read a study that was not solved, and the run of `now` answers for all it reads. */
-export const plotWaited = (data: unknown, plot: string | null | undefined, before: string | null | undefined, now: string | null | undefined): boolean => plotUnsolved(data, plot, before).length > 0 && plotUnsolved(data, plot, now).length === 0;
+export const plotWaited = (data: unknown, plot: string | null | undefined, before: Solved, now: Solved): boolean => plotUnsolved(data, plot, before).length > 0 && plotUnsolved(data, plot, now).length === 0;
 
 /** The plot that is open when a run of `now` ends stays: it read a study that was not solved before, or it was opened
  *  before anything was solved (`before` undefined), and the run answers for all it reads. */
-export const plotStays = (data: unknown, plot: string | null | undefined, before: string | null | undefined, now: string | null | undefined): boolean =>
+export const plotStays = (data: unknown, plot: string | null | undefined, before: Solved, now: Solved): boolean =>
 	before === undefined ? !!plot && plotUnsolved(data, plot, now).length === 0 : plotWaited(data, plot, before, now);
 
 /** The plot reads the study of `now` and no other. */
-export function plotReads(data: unknown, plot: string | null | undefined, now: string | null | undefined): boolean {
+export function plotReads(data: unknown, plot: string | null | undefined, now: Solved): boolean {
 	const own = plotStudies(data, true).find((g) => g.id === plot)?.studies ?? [], ok = runStudies(data, now);
 	return own.length > 0 && own.every((x) => ok.includes(x));
 }
+
+/** The studies that the enabled items of a plot group read, or the group itself when it has no items. */
+export const plotReadsOf = (data: unknown, plot: string | null | undefined): string[] => [...new Set(plotStudies(data, true).find((g) => g.id === plot)?.studies ?? [])];
 
 /** The studies that an evaluation group, or the table of one, reads; of its enabled items only. */
 export function tableStudies(data: unknown, id: string): string[] {
@@ -66,8 +69,15 @@ export function tableStudies(data: unknown, id: string): string[] {
 	return [...new Set((items.length ? items.map((i) => i.data ?? g?.data) : [g?.data]).map((d) => datasetStudy(data, d)).filter((x) => x !== null))];
 }
 
+/** The study an item of a line plot reads, null when it names none. */
+export function itemStudy(data: unknown, group: { data?: unknown }, item: { type?: unknown; table?: unknown; data?: unknown }): string | null {
+	const res = isObj(data) && isObj(data.results) ? data.results : {};
+	if (item.type !== 'tablegraph') return datasetStudy(data, item.data ?? group.data);
+	return datasetStudy(data, arr(res.evaluations).find((x) => x.id === arr(res.tables).find((t) => t.id === item.table)?.from)?.data);
+}
+
 /** Headline item ids the run of `solved` answers for, and the left-out items with the study each needs. */
-export function headlineSplit(data: unknown, solved: string | null | undefined): { show: Set<string>; other: Array<{ id: string; study: string }> } {
+export function headlineSplit(data: unknown, solved: Solved): { show: Set<string>; other: Array<{ id: string; study: string }> } {
 	const results = isObj(data) ? data.results : undefined;
 	const studies = new Set(runStudies(data, solved));
 	const show = new Set<string>(), other: Array<{ id: string; study: string }> = [];
@@ -82,7 +92,7 @@ export function headlineSplit(data: unknown, solved: string | null | undefined):
  * First enabled plot group (2D, 3D or 1D, in the order of the model) that reads the solved study, or null. Models
  * checked against measured data list the plot of the measured quantity, or the closest field, first.
  */
-export function firstPlotForStudy(data: unknown, solved: string | null | undefined): { id: string; type: string } | null {
+export function firstPlotForStudy(data: unknown, solved: Solved): { id: string; type: string } | null {
 	const [own] = runStudies(data, solved);
 	return plotStudies(data).find((p) => own !== undefined && p.studies.includes(own)) ?? null;
 }
@@ -132,7 +142,7 @@ function plotStudies(data: unknown, enabledItems = false): Array<{ id: string; t
  * Plot group to show after a solve of `solved`: the current one when it reads a study the run answers for (or reads
  * no study); else the first enabled 2D / 3D group that does; else null (the quick view of the solution).
  */
-export function plotGroupForStudy(data: unknown, solved: string | null | undefined, current: string | null): string | null {
+export function plotGroupForStudy(data: unknown, solved: Solved, current: string | null): string | null {
 	const studies = new Set(runStudies(data, solved));
 	const plots = arr(isObj(data) && isObj(data.results) ? data.results.plots : undefined);
 	const fits = (g: O) => { const st = datasetStudy(data, g.data); return st === null || studies.has(st); };

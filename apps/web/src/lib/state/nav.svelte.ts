@@ -89,6 +89,8 @@ export interface SessionLike {
 	acc: { status: string } | null;
 	pointLoading: number;
 	sweep: { studyId: string; innerId: string; axes: ReadonlyArray<{ param: string; unit: string }>; points: ReadonlyArray<{ index: number; label: string; values: Record<string, number>; status: string; held: boolean }>; done: number } | null;
+	/** the shown sweep, or one that stands beside the results of the study it repeats (Session.pointSweep) */
+	pointSweep?: SessionLike['sweep'];
 	active: number;
 	cancel(): void;
 	selectPoint(i: number): void;
@@ -111,13 +113,13 @@ export function running(s: SessionLike): string[] {
 }
 
 export function sweepInfo(s: SessionLike): SweepInfo | null {
-	const sw = s.sweep;
+	const sw = s.pointSweep ?? s.sweep, shown = s.sweep ? s.active : -1;
 	if (!sw) return null;
 	const unit = new Map(sw.axes.map((a) => [a.param, a.unit]));
 	return {
-		study: sw.studyId, inner: sw.innerId, done: sw.done, total: sw.points.length, shown: s.active,
+		study: sw.studyId, inner: sw.innerId, done: sw.done, total: sw.points.length, shown,
 		points: sw.points.map((p) => ({
-			index: p.index, label: p.label, status: p.status, shown: p.index === s.active, selectable: p.held || p.status === 'solved',
+			index: p.index, label: p.label, status: p.status, shown: p.index === shown, selectable: p.held || p.status === 'solved',
 			values: Object.fromEntries(Object.entries(p.values).map(([k, v]) => [k, { value: v, unit: unit.get(k) ?? '' }]))
 		}))
 	};
@@ -157,7 +159,7 @@ export function agentNavHost(base: NavigationHost, actor: string, deps: { sessio
 		};
 		host.sweep = () => sweepInfo(s);
 		host.selectSweepPoint = (i) => {
-			const p = s.sweep?.points[i];
+			const p = (s.pointSweep ?? s.sweep)?.points[i];
 			if (!p) return rec('select_sweep_point', { index: i }, { ok: false, message: `no sweep point ${i}` });
 			if (!p.held && p.status !== 'solved') return rec('select_sweep_point', { index: i }, { ok: false, message: `point ${i} is ${p.status}` });
 			s.selectPoint(i);

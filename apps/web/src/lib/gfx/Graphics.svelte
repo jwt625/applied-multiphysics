@@ -306,7 +306,7 @@
 	 * exterior), else the first contour */
 	const gBase = $derived(gItems.find((i) => i.type === 'surface' || (g3 && i.type === 'volume')) ?? gItems.find((i) => i.type === 'contour' || (g3 && (i.type === 'slice' || i.type === 'isosurface'))) ?? null);
 	const physIds = $derived(((s.model.data as { physics?: Array<{ id?: unknown }> } | null)?.physics ?? []).map((p) => String(p.id ?? '')));
-	const gField = $derived(baseField(s.model.data, g2, gBase?.expr, s.solution, s.solvedStudy, physIds, !!s.mesh?.axisym));
+	const gField = $derived(baseField(s.model.data, g2, gBase?.expr, s.solution, s.answers, physIds, !!s.mesh?.axisym));
 	const gRef = $derived(gField.ref);
 	/** the study the group reads when it is not the solved one: nothing is drawn */
 	const gOther = $derived(gField.other);
@@ -427,7 +427,7 @@
 		.flatMap((p) => enabledItems(p).filter((i) => i.type === 'volume' && typeof i.expr === 'string').map((i) => ({ group: p.id, expr: String(i.expr), ...plotStep(i.steps ?? p.steps, null), steps: i.steps ?? p.steps }))));
 	/** the spec's own 2D / 3D surface or 3D volume plot names the field to open on (audit M6): a plot of the solved study,
 	 *  else the quantity of another study's plot, without its step */
-	const plotResult = $derived(openingItem(s.model.data, [...surfaceItems(resultsSpec), ...volumeItems].filter((r) => plotKeyOf(r.expr) !== undefined), s.solvedStudy));
+	const plotResult = $derived(openingItem(s.model.data, [...surfaceItems(resultsSpec), ...volumeItems].filter((r) => plotKeyOf(r.expr) !== undefined), s.answers));
 	/** a field with one value everywhere (e.g. a prescribed uniform temperature driving a thermal-expansion load) */
 	const constantField = (f: FieldData | undefined) => { if (!f) return true; const d = f.data; for (let i = 1; i < d.length; i++) if (d[i] !== d[0]) return false; return true; };
 	const drawableSpace = (f: FieldData | null | undefined) => !!f && (f.space === 'H1P1' || f.space === 'H1P2' || f.space === 'DG0');
@@ -893,7 +893,7 @@
 		const so = sol, me = mesh, params = s.activeParams;
 		const results = resultsSpec;
 		if (!so || !me || me.dim !== 2 || !params || !headlineItems(results).some((r) => r.type === 'point')) { probePts = []; return; }
-		void headlines(results, so, me, params, s.post, { spec: s.model.data, study: s.solvedStudy, label: s.activeLabel }).then((h) => {
+		void headlines(results, so, me, params, s.post, { spec: s.model.data, study: s.answers, label: s.activeLabel }).then((h) => {
 			if (s.solution !== so) return;
 			probePts = h.filter((x) => x.at && x.value !== null && (!compact || x.nth === undefined)).map((x) => ({ id: x.id, v: x.value!, x: x.at![0], y: x.at![1], label: `${compact ? '' : `${x.label} `}${fmt(x.value!, 4)}${x.unit ? ` ${unitLabel(x.unit)}` : ''}`, tip: `probe ${x.label}: ${x.tip}` }));
 		});
@@ -959,7 +959,7 @@
 		if (!gd?.seg) return [];
 		return [{ id: 'cl:from', x: gd.seg[0], y: gd.seg[1], tip: `drag: ${gd.id} start (one operation per drag)` }, { id: 'cl:to', x: gd.seg[2], y: gd.seg[3], tip: `drag: ${gd.id} end (one operation per drag)` }];
 	});
-	const pctx = (): PlotCtx => ({ data: s.model.data, mesh: s.mesh, sol: s.solution, study: s.solvedStudy, params: s.activeParams ?? null });
+	const pctx = (): PlotCtx => ({ data: s.model.data, mesh: s.mesh, sol: s.solution, study: s.answers, params: s.activeParams ?? null });
 	/** Play writes nothing into the model: the same revolution of a copy of it */
 	const turnView = $derived.by((): { data: unknown; g: PlotGroup; base: PlotItem } | null => {
 		if (tools || !revUser || revMode || g2 || mode !== 'results' || !sol || shortcutNo(pctx(), 'revolve')) return null;

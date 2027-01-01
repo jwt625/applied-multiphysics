@@ -249,6 +249,8 @@ export class ResultsClient {
 	private call: WorkerCall;
 	/** runs the worker holds (key -> solution object), most recently used last */
 	private held = new Map<string, Solution>();
+	/** params that the worker has with a run: others that only evaluations name may come without another solve */
+	private heldParams = new Map<string, ParamMap>();
 	static readonly MAX_RUNS = 4;
 
 	constructor(post: PostLike | WorkerCall) {
@@ -262,18 +264,21 @@ export class ResultsClient {
 	release(key: string): void {
 		const sol = this.held.get(key);
 		if (sol) this.gone.add(sol);
+		this.heldParams.delete(key);
 		if (this.held.delete(key)) this.call({ type: 'results:drop', key }).catch(() => {});
 	}
 
 	/** Make the worker hold a run (copies the mesh and the solution without its field values once per run key; LRU of MAX_RUNS). */
 	async hold(run: ResultsRun): Promise<RunRef> {
-		if (this.held.get(run.key) !== run.solution) {
+		if (this.held.get(run.key) !== run.solution || !sameParams(this.heldParams.get(run.key), run.params)) {
+			this.heldParams.set(run.key, run.params);
 			await this.call({ type: 'results:run', key: run.key, solution: headOf(run.solution), mesh: run.mesh, params: new Map(run.params) });
 			this.held.delete(run.key);
 			this.held.set(run.key, run.solution);
 			while (this.held.size > ResultsClient.MAX_RUNS) {
 				const k = this.held.keys().next().value!;
 				this.held.delete(k);
+				this.heldParams.delete(k);
 				this.call({ type: 'results:drop', key: k }).catch(() => {}); // a worker that ended holds nothing
 			}
 		} else { this.held.delete(run.key); this.held.set(run.key, run.solution); }
@@ -329,6 +334,8 @@ export class ResultsClient {
 	}
 }
 
+const sameParams = (a: ParamMap | undefined, b: ParamMap): boolean => a === b || (!!a && a.size === b.size && [...b].every(([k, v]) => a.get(k)?.si === v.si));
+
 const clients = new WeakMap<object, ResultsClient>();
 /** One ResultsClient per post worker client. */
 export function resultsClient(post: PostLike): ResultsClient {
@@ -348,6 +355,8 @@ export interface RunSource {
 	model: { data: unknown };
 	/** study of the shown solution; absent / null = the first study */
 	solvedStudy?: string | null;
+	/** the studies the shown solution answers for, when it is a labelled point of a sweep (Session.answers) */
+	answers?: readonly string[] | null;
 }
 
 const keys = new WeakMap<Solution, Promise<string>>();
@@ -361,11 +370,17 @@ export function runKey(sol: Solution): Promise<string> {
 /** The words for a dataset whose study was not computed. */
 export const notSolvedText = (study: string): string => `study '${study}' has no results yet`;
 
+/** What was solved: a study by its name, or the list of the studies that the run answers for. Only a point of a sweep
+ *  that is shown with its label has two: the sweep, and the study it repeats, at the values of that point. */
+export type Solved = string | null | undefined | readonly string[];
+/** The one study that was solved, of all that the run answers for; null: not named, the first of the model. */
+export const ownStudy = (solved: Solved): string | null => (typeof solved === 'string' ? solved : (solved?.[0] ?? null));
 /** The study a run answers for, as a list: the computed one (`solved`; without a name the first, which the runner solves
  *  then) and no other. One solve of a study is not the sweep over it, and a point of the sweep is not the study at the
  *  values of the model. Empty when the model has no study of that name (any more). */
-export function runStudies(spec: unknown, solved?: string | null): string[] {
+export function runStudies(spec: unknown, solved?: Solved): string[] {
 	const st = ((spec as { studies?: Array<{ id?: unknown }> } | null)?.studies ?? []);
+	if (typeof solved === 'object' && solved) return solved.filter((x) => st.some((y) => y.id === x));
 	const own = solved ? st.find((x) => x.id === solved) : st[0];
 	return own && typeof own.id === 'string' ? [own.id] : [];
 }
@@ -377,6 +392,8 @@ export function paramsOf(sol: Solution, current: ParamMap): ParamMap {
 	if (!p) { p = new Map(current); solvedParams.set(sol, p); }
 	return p;
 }
+/** Params that only evaluations name were changed: the solution stays right, and is read with the new ones. */
+export function setParams(sol: Solution, now: ParamMap): void { if (!sameParams(solvedParams.get(sol), now)) solvedParams.set(sol, new Map(now)); }
 /** The displayed dataset of a session as a run (null without a solution on its mesh). The params are the ones first
  *  seen with this solution object (a later param edit without a re-solve does not mix new params with the old
  *  field; the solution is badged stale meanwhile). */
@@ -384,5 +401,5 @@ export async function runOf(s: RunSource): Promise<ResultsRun | null> {
 	const sol = s.solution, mesh = s.mesh;
 	if (!sol || !mesh || !s.activeParams || sol.meshHash !== mesh.hash) return null;
 	const params = paramsOf(sol, s.activeParams);
-	return { key: await runKey(sol), solution: sol, mesh, params, studies: runStudies(s.model.data, s.solvedStudy), label: s.activeLabel };
+	return { key: await runKey(sol), solution: sol, mesh, params, studies: runStudies(s.model.data, s.answers ?? s.solvedStudy), label: s.activeLabel };
 }

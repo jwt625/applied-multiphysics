@@ -98,7 +98,7 @@
 	import { drafts, shortHash } from '../own/drafts.svelte';
 	import { followLinks } from '../own/follow-link';
 	import OwnGone from '../own/OwnGone.svelte';
-	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingPlot, plotGroupForStudy, plotReads, plotStays, plotUnsolved, studyOfPlot, studyAtOpen } from '../state/study-results';
+	import { drivenWave3d, firstPlotForStudy, notSolvedText, openingPlot, plotGroupForStudy, plotReads, plotReadsOf, plotStays, plotUnsolved, studyOfPlot, studyAtOpen } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
@@ -401,7 +401,7 @@
 	// Compute delivered a full-resolution solution: show it (a later manual mode click is not undone)
 	let seenSolved = 0;
 	/** study of the previous solve (undefined = nothing solved yet): a solve of another study shows a plot group of that study */
-	let lastSolved: string | null | undefined;
+	let lastSolved: string | null | undefined, lastOn: string[] | null | undefined;
 	/** the link names a field of the quick view, not a plot */
 	let quickLink = false;
 	$effect(() => {
@@ -411,20 +411,22 @@
 		mode = 'results';
 		const st = s.solvedStudy, data = s.model.data;
 		untrack(() => {
+			// a point of a sweep stands for the repeated study too, unless that one has results of its own
+			const on = s!.answers;
 			toGraphics();
 			// the first solve opens the study's first plot, a line plot included; in models checked against measured data and for 3D waves so does the first of any study
 			// a plot opened before its study was solved is what the visitor waits for: it stays; so does an open line plot of the solved study
-			const waited = plotStays(data, pane === '1d' ? plot1d : plot2d, lastSolved, st);
+			const waited = plotStays(data, pane === '1d' ? plot1d : plot2d, lastOn, on);
 			const g0 = waited ? null : lastSolved === undefined ? (quickLink ? null : openingPlot(data, ranChoice)) : (records !== undefined || drivenWave3d(data)) && st !== lastSolved ? firstPlotForStudy(data, st) : null;
-			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); place(g0.id, g0.type); }
+			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, on, null); place(g0.id, g0.type); }
 			else if (g0) place(g0.id, g0.type);
 			else if ((lastSolved !== undefined && st !== lastSolved) || plot2d) {
-				const g = plotGroupForStudy(data, st, plot2d), keeps = pane === '1d' && (waited || plotReads(data, plot1d, st)), line = g === null && !keeps ? firstPlotForStudy(data, st) : null;
+				const g = plotGroupForStudy(data, on, plot2d), keeps = pane === '1d' && (waited || plotReads(data, plot1d, on)), line = g === null && !keeps ? firstPlotForStudy(data, st) : null;
 				if (g !== plot2d) { plot2d = g; if (!keeps) pane = '2d'; }
 				// a sweep mostly has its curve only
 				if (line) place(line.id, line.type);
 			}
-			lastSolved = st;
+			lastSolved = st; lastOn = on;
 			treeToPlot();
 		});
 	});
@@ -477,6 +479,8 @@
 		// the study chosen in the tree is the one Compute solves, as in the list of the bar
 		if (s && n?.kind === 'study') s.study = n.label;
 		else if (s && n?.study) s.study = n.study;
+		// the quick view shows the results of the study that was picked
+		if (s && n?.kind === 'study' && g2id === null && !show1d) s.showStudy(n.label);
 		if (n && !phone()) void pickFor(p);
 		const v = viewFor(n, s?.model.data ?? null, s?.mesh ?? null);
 		if (v.mode) { mode = v.mode; look('result'); }
@@ -500,7 +504,15 @@
 		look('result');
 		before = null;
 		place(id, type);
+		bringBack(id);
 	}
+	/** the study whose results the plot in view reads: kept ones come back with it, so that the picture, the modes, the
+	 *  headline numbers and the point of the sweep are those of one study */
+	const inView = $derived.by(() => { const id = show1d && !split ? g1 : g2id; return id ? `${id} ${s ? (studyOfPlot(s.model.data, id) ?? '') : ''}` : ''; });
+	// not after a run that failed: what it says stays in view until something else is opened
+	$effect(() => { if (inView && s && s.status !== 'solving' && s.status !== 'error' && s.status !== 'unavailable') untrack(() => bringBack(inView.split(' ')[0]!)); });
+	/** nothing to bring back for a line plot that draws the shown study among others */
+	function bringBack(id: string) { if (s && !plotReadsOf(s.model.data, id).some((x) => s!.answers?.includes(x))) s.showStudy(studyOfPlot(s.model.data, id)); }
 	function place(id: string, type: string) {
 		if (type === 'plot1d') { plot1d = id; if (!split) pane = '1d'; }
 		else { plot2d = id; pane = '2d'; mode = 'results'; }
@@ -518,10 +530,10 @@
 		const done = openPlotById(opener, r, id);
 		if (done.ok) mobilePane = 'graphics';
 		// the group is open, but its values belong to a study that is not solved: said to the caller too
-		const need = done.ok && s?.solution ? plotUnsolved(s.model.data, id, s.solvedStudy) : [];
+		const need = done.ok && s ? plotUnsolved(s.model.data, id, s.solvedStudy).filter((x) => !s!.resultsFor(x)) : [];
 		return need.length ? { ...done, message: need.map(notSolvedText).join('; ') } : done;
 	}
-	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, study: s?.solvedStudy ?? null, names: resultNames, params: s?.activeParams ?? null });
+	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, study: s?.answers ?? null, names: resultNames, params: s?.activeParams ?? null });
 	let importing = $state(false);
 	/** the first plots and the table of a solved study in one operation (state/first-results.svelte.ts) */
 	const firstKeep = new FirstKeep(() => s);
@@ -529,8 +541,8 @@
 		await firstKeep.prepare();
 		await modelOp({ op: 'add', parent: '/results', type: 'plot-and-table' }, 'keep as plot and table');
 	}
-	// evaluations that were added after a sweep get their values at its points too
-	$effect(() => { void s?.model.data; if (s?.sweep && s.status === 'solved') untrack(() => s!.followSweep()); });
+	// evaluations that were added or changed after a sweep get their values at its points too, shown or kept
+	$effect(() => { void s?.model.data; if (s && s.status !== 'solving') untrack(() => void s!.followSweep()); });
 	async function takeOutlines(list: Imported[]): Promise<boolean> {
 		if (!s) return false;
 		const r = await applyTreeOp(editHost(), { op: 'shapes', shapes: [] }, { reg: s.model.reg, make: (_, d) => ({ op: 'shapes', shapes: importShapes(d, list) }) });
@@ -721,7 +733,7 @@
 		if (!x || !hasSweep) return x;
 		return {
 			get solution() { return x.solution; }, get mesh() { return x.mesh; }, post: x.post,
-			get staleSolution() { return x.staleSolution; }, get solutionCoarse() { return x.solutionCoarse; }, get solvedStudy() { return x.solvedStudy; },
+			get staleSolution() { return x.staleSolution; }, get solutionCoarse() { return x.solutionCoarse; }, get solvedStudy() { return x.solvedStudy; }, get answers() { return x.answers; },
 			get caseFilled() { return x.caseFilled; }, get caseInfo() { return x.caseInfo; },
 			model: { get parsed() { return { params: x.activeParams }; }, get data() { return x.model.data; } }
 		} as unknown as Session;
