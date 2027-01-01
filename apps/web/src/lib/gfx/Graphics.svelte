@@ -892,7 +892,7 @@
 		const so = sol, me = mesh, params = s.activeParams;
 		const results = resultsSpec;
 		if (!so || !me || me.dim !== 2 || !params || !headlineItems(results).some((r) => r.type === 'point')) { probePts = []; return; }
-		void headlines(results, so, me, params, s.post).then((h) => {
+		void headlines(results, so, me, params, s.post, { spec: s.model.data, study: s.solvedStudy, label: s.activeLabel }).then((h) => {
 			if (s.solution !== so) return;
 			probePts = h.filter((x) => x.at && x.value !== null && (!compact || x.nth === undefined)).map((x) => ({ id: x.id, v: x.value!, x: x.at![0], y: x.at![1], label: `${compact ? '' : `${x.label} `}${fmt(x.value!, 4)}${x.unit ? ` ${unitLabel(x.unit)}` : ''}`, tip: `probe ${x.label}: ${x.tip}` }));
 		});

@@ -15,7 +15,7 @@ export interface PlotSeen {
 	drawn: boolean;
 }
 /** The words of the results adapter for an expression of a study that is not solved (study-results.ts, notSolvedText). */
-const OTHER = /study '([^']+)' is not solved in this session/;
+const OTHER = /study '([^']+)' has no results yet/;
 
 /**
  * Failures and warnings of the plots of a run, in the order of the model; the first is the picture on the card. A plot, or a

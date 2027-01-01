@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.3.6 - 2027-01-01
+
+In models with more than one study, every table and plot now shows the results of its own study. Before, it could show those of the study solved last.
+
+- Fixed: results of one study no longer stand in for those of another. After a sweep and then a single solve of the same model (or the other way round), a table could show the numbers, and a plot the field, of the study that was solved last. Now a table, plot, evaluation or answer of the agent shows values of its own study only. Where that study has no results it says so and offers to compute it.
+- Changed: a single solve is not counted as one point of a sweep, and the shown point of a sweep is not counted as the result of the study it repeats.
+
 ## 0.3.5 - 2027-01-01
 
 More of a model can be set by clicking, without typing brackets or braces: doping, crystal axes, values that depend on direction, leaning walls. The camera and the hidden parts of a picture can be saved in the model.

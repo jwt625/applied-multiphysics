@@ -4,7 +4,7 @@
 	// post worker) in the ported LinePlot (Canvas 2D, nice ticks, log x / y, hover crosshair). Recomputed when the spec,
 	// the solution or the group changes; the latest request wins (a drag of a cut-line end previews through here).
 	// Honesty: a stale solution is badged; items that cannot be evaluated list their reason; absolute units on the axes.
-	import type { Session } from '../workbench/session.svelte';
+	import { studiesOf, type Session } from '../workbench/session.svelte';
 	import LinePlot from '../results/LinePlot.svelte';
 	import SweepMap from '../results/SweepMap.svelte';
 	import PatternPlot from '../results/PatternPlot.svelte';
@@ -12,7 +12,7 @@
 	import { resultsClient, runOf, runStudies } from '../results/api';
 	import { fmtMs } from './ticks';
 	import SolveStudy from './SolveStudy.svelte';
-	import { plotUnsolved } from '../state/study-results';
+	import { plotUnsolved, studyOfPlot } from '../state/study-results';
 	import { onMount, untrack, type ComponentProps } from 'svelte';
 	import type StepPick from './StepPick.svelte';
 	import StepSaved from './StepSaved.svelte';
@@ -93,7 +93,7 @@
 		})();
 	});
 	/** a study that the group reads and that is not solved */
-	const needs = $derived(s.solution && out?.errors.length ? (plotUnsolved(spec, group, s.solvedStudy)[0] ?? null) : null);
+	const needs = $derived(s.solution ? (out?.errors.length ? (plotUnsolved(spec, group, s.solvedStudy)[0] ?? null) : null) : saved && s.status !== 'solving' && !s.sweep?.done && studiesOf(spec).length > 1 ? studyOfPlot(spec, group) : null);
 	const stale = $derived(!growing && !!s.solution && s.staleSolution);
 	const note = $derived(out ? [...out.notes, ...(growing ? [] : [`${fmtMs(out.ms)}`])].join('; ') : '');
 </script>
@@ -108,7 +108,7 @@
 	{:else if out && out.series.length}
 		<div class="mp"><LinePlot series={out.series} xLabel={out.xLabel} yLabel={out.yLabel} bind:logX bind:logY viewKey={`${s.startSeq} ${s.model.id} ${group}`} live={growing || s.status === 'solving'} ariaLabel={`1D plot group ${group}`} {note} /></div>
 	{:else}
-		<div class="msg dim">{err || (busy ? 'evaluating...' : out?.errors.length ? '' : 'no enabled items: add a Line Graph, Point Graph, Global or Table Graph (+ on the group)')}</div>
+		<div class="msg dim">{#if needs && !s.solution}<SolveStudy {s} study={needs} />{:else}{err || (busy ? 'evaluating...' : out?.errors.length ? '' : 'no enabled items: add a Line Graph, Point Graph, Global or Table Graph (+ on the group)')}{/if}</div>
 	{/if}
 	{#if out?.errors.length}
 		<div class="errs">{#each out.errors as e}<div class="na" data-tip={e.message}>{e.id}: {e.message}</div>{/each}</div>
