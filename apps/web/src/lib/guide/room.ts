@@ -13,7 +13,7 @@ const shared = (a: Box, b: Box): number => Math.max(0, Math.min(a.x + a.w, b.x +
 export const inSight = (b: Box, room: Box): boolean => shared(b, room) > 0;
 const GAPS = [14, 22, 34, 50, 70, 95, 125, 160, 200, 250, 300, 340, 380, 420];
 
-/** `t`: the element, `size`: the bubble, `room`: what of the window can be used */
+/** `t`: the element, `size`: the bubble, `room`: what of the window can be used. Null only for a bubble larger than the room */
 export function findRoom(t: Box, size: { w: number; h: number }, room: Box, sides: readonly Side[], busy: readonly Busy[]): Spot | null {
 	const { w, h } = size;
 	let best: Spot | null = null, least = Infinity;
@@ -29,10 +29,11 @@ export function findRoom(t: Box, size: { w: number; h: number }, room: Box, side
 	};
 	sides.forEach((side, i) => {
 		if (side === 'inside') {
-			// over the picture itself: along its rim, never over the middle
-			for (let y = t.y + 6; y + h <= t.y + t.h - 6; y += 8) for (let x = t.x + 6; x + w <= t.x + t.w - 6; x += 8) {
+			// over the picture itself: along its rim; a little over the middle rather than over a control at the rim
+			const from = Math.max(t.x + 6, room.x), to = Math.min(t.x + t.w - 6, room.x + room.w) - w;
+			for (let y = t.y + 6; y + h <= t.y + t.h - 6; y += 8) for (let x = from; x <= to; x += 8) {
 				const mid = shared({ x, y, w, h }, { x: t.x + 0.15 * t.w, y: t.y + 0.2 * t.h, w: 0.7 * t.w, h: 0.6 * t.h });
-				take({ x, y, side, tip: 0, gap: 0 }, 300 * i + 2 * mid + 0.2 * Math.abs(x + w / 2 - t.x - t.w / 2) + 0.5 * Math.min(y - t.y, t.y + t.h - y - h));
+				take({ x, y, side, tip: 0, gap: 0 }, 300 * i + 0.5 * mid + 0.2 * Math.abs(x + w / 2 - t.x - t.w / 2) + 0.5 * Math.min(y - t.y, t.y + t.h - y - h));
 			}
 			return;
 		}
@@ -46,6 +47,11 @@ export function findRoom(t: Box, size: { w: number; h: number }, room: Box, side
 			take({ x, y, side, tip: leaves, gap }, 300 * i + 3 * gap + 20 * Math.abs(part - 0.5) + 0.1 * tip);
 		}
 	});
+	// no place beside the element or on it: anywhere in the room, without a line, the element covered last
+	if (!best && w <= room.w && h <= room.h) for (let j = 0, rows = Math.ceil((room.h - h) / 8); j <= rows; j++) for (let i = 0, cols = Math.ceil((room.w - w) / 8); i <= cols; i++) {
+		const x = Math.min(room.x + 8 * i, room.x + room.w - w), y = Math.min(room.y + 8 * j, room.y + room.h - h);
+		take({ x, y, side: 'inside', tip: 0, gap: 0 }, 8 * shared({ x, y, w, h }, t) + Math.hypot(x + w / 2 - t.x - t.w / 2, y + h / 2 - t.y - t.h / 2));
+	}
 	return best;
 }
 

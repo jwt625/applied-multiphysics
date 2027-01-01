@@ -32,7 +32,7 @@
 </script>
 
 <header class="top" class:tooled={!!children}>
-	<a class="brand" aria-label="applied-multiphysics, all examples" href={resolve('/')} data-sveltekit-reload={page === 'examples' ? undefined : true} aria-current={page === 'examples' ? 'page' : undefined} onclick={(e) => take(e, '', '')} data-tip="All examples"><Brand name="applied-multiphysics" /></a>
+	<a class="brand" aria-label="applied-multiphysics" href={resolve('/')} data-sveltekit-reload={page === 'examples' ? undefined : true} aria-current={page === 'examples' ? 'page' : undefined} onclick={(e) => take(e, '', '')} data-tip="All examples"><Brand name="applied-multiphysics" /></a>
 	{#if children}<div class="tools">{@render children()}</div>{:else}<span class="line dim">{line}</span>{/if}
 	<nav aria-label="Site">
 		{#each links as l (l.id)}<a class="btn" class:on={l.id === page} aria-current={l.id === page ? 'page' : undefined} href={l.href} onpointerdown={(e) => take(e, l.id, l.href)} onclick={(e) => (here(e, l.id) ? e.preventDefault() : take(e, l.id, l.href))} data-sveltekit-reload={l.id === 'materials' && page === 'materials' ? undefined : true} data-tip={l.id === page ? undefined : l.tip}>{l.label}</a>{/each}

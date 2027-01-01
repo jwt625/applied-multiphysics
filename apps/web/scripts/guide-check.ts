@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The guide of a first visit, the help and the settings of the whole app, at 1440 (mouse) and 390 px (touch): all steps by
 // doing what they say, scrolling away, a click elsewhere, Skip, the guide again from the help, links to a model, storage
-// that is refused, a visitor with settings, reduced motion. Run by hand, not in CI. Any build will do.
-//   node scripts/guide-check.ts <origin with base path> [--out <dir for pictures>]
+// that is refused, a visitor with settings, reduced motion. On phones (390, 360) also Compute to Done with a 3D, a 2D and
+// an axially symmetric model, whose texts differ in length. Run by hand, not in CI. Any build will do.
+//   node scripts/guide-check.ts <origin with base path> [--out <dir for pictures>] [--width 1440|390|360]
 // Scripts get no guide, because navigator.webdriver is true in their browsers. This one says false, as a visitor's does.
 import { mkdirSync, readdirSync } from 'node:fs';
 import { chromium, type BrowserContextOptions, type Page } from 'playwright-core';
 import { PICKED } from '../src/lib/guide/steps.ts';
 
-const args = process.argv.slice(2), i = args.indexOf('--out'), out = i < 0 ? '' : args.splice(i, 2)[1]!, origin = args[0]!.replace(/\/$/, '');
+const args = process.argv.slice(2), i = args.indexOf('--out'), out = i < 0 ? '' : args.splice(i, 2)[1]!, k = args.indexOf('--width'), only = k < 0 ? 0 : Number(args.splice(k, 2)[1]), origin = args[0]!.replace(/\/$/, '');
 if (out) mkdirSync(out, { recursive: true });
 const root = `${process.env.HOME}/Library/Caches/ms-playwright`;
 const shell = () => { const v = readdirSync(root).filter((x) => x.startsWith('chromium_headless_shell-')).sort().at(-1)!; return `${root}/${v}/${readdirSync(`${root}/${v}`).find((x) => x.startsWith('chrome-headless'))!}/chrome-headless-shell`; };
@@ -20,7 +21,8 @@ const waitStep = async (p: Page, s: string, ms = 30000) => { try { await p.waitF
 const box = (p: Page, q: string) => p.evaluate((x) => { const r = document.querySelector(x)?.getBoundingClientRect(); return r && { x: r.x, y: r.y, r: r.right, b: r.bottom }; }, q);
 const apart = (a: Awaited<ReturnType<typeof box>>, b: Awaited<ReturnType<typeof box>>) => !!a && !!b && (a.r <= b.x + 1 || b.r <= a.x + 1 || a.b <= b.y + 1 || b.b <= a.y + 1);
 
-for (const [w, h] of [[1440, 900], [390, 844]] as const) {
+for (const [w, h] of [[1440, 900], [390, 844], [360, 800]] as const) {
+	if (only && only !== w) continue;
 	const touch = w < 500, at = (t: string) => `${w} ${t}`;
 	const fresh = async (o: BrowserContextOptions = {}, before?: () => void) => {
 		const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, ...o });
@@ -111,6 +113,72 @@ for (const [w, h] of [[1440, 900], [390, 844]] as const) {
 	say((await step(p)) === '', at('Done ends it'));
 	await p.goto(`${origin}/`); await p.waitForTimeout(4000);
 	say((await step(p)) === '' && !(await p.locator('.guide').count()), at('the next visit has no guide'));
+
+	// ---- every kind of model on a phone: no step without its bubble
+	if (touch) for (const sim of ['ln-block-two-strips', PICKED, 'gaas-microdisk-om']) {
+		const q = await fresh(), is = (t: string) => at(`${sim}: ${t}`), whole = async (t: string) => { await q.waitForTimeout(1500); const b = await box(q, '.guide .bubble:not(.off)'); say(!!b && b.x >= 12 && b.r <= w - 12 && b.y >= 0 && b.b <= h, is(`${t} is shown, whole in the window`), b); };
+		await q.goto(`${origin}/`);
+		say(await toOpen(q), is('welcome, then step 2')); await whole('step 2');
+		await q.goto(`${origin}/workbench?sim=${sim}`);
+		say(await waitStep(q, 'compute'), is('step 3')); await whole('step 3');
+		await q.waitForFunction((c) => (document.querySelector(c) as HTMLButtonElement | null)?.disabled === false, compute, { timeout: 60000 });
+		await press(q, compute);
+		say(await waitStep(q, 'result', 180000), is('step 4')); await whole('step 4');
+		if (out) await q.screenshot({ path: `${out}/guide-${w}-${sim}-result.png` });
+		const g = (await box(q, '.graphics .gv, .graphics .g1b'))!, tap = () => tapAt(q, (g.x + g.r) / 2, (g.y + g.b) / 2);
+		await tap(); say(await waitStep(q, 'change', 8000), is('step 5')); await whole('step 5');
+		await tap(); say(await waitStep(q, 'own', 8000), is('step 6')); await whole('step 6');
+		if ((await step(q)) === 'own') await press(q, '.guide .foot button');
+		say((await step(q)) === '' && (await q.evaluate(() => localStorage.getItem('amp-guide') ?? '')).includes('done'), is('Done'));
+		await q.context().close();
+	}
+
+	// ---- a low window, as in a phone browser with its bars: nothing lies over the welcome, all of it can be reached
+	for (const [vw, vh] of (w === 390 ? [[390, 664], [375, 667], [844, 390]] : w === 360 ? [[360, 640]] : [[1440, 480]]) as Array<[number, number]>) {
+		const q = await fresh({ viewport: { width: vw, height: vh } }), is = (t: string) => at(`window ${vw} x ${vh}: ${t}`); await q.goto(`${origin}/`); await waitStep(q, 'welcome'); await q.waitForTimeout(600);
+		const under = (sel: string[]) => q.evaluate((sel) => sel.filter((s) => { const e = document.querySelector(s)!, text = document.createRange(); text.selectNodeContents(e); /* line by line */ return [...text.getClientRects()].some((r) => [0.02, 0.5, 0.98].some((f) => !e.contains(document.elementFromPoint(r.x + r.width * f, r.y + r.height / 2)))); }), sel);
+		const c = await under(['.welcome b', '.welcome .line']); say(!c.length, is('title and text of the welcome are free'), c);
+		if (out) await q.screenshot({ path: `${out}/guide-low-${vw}x${vh}.png` });
+		await q.evaluate(() => { const e = document.querySelector('.welcome .in')!; e.scrollTop = e.scrollHeight; }); await q.waitForTimeout(100);
+		const d = await under(['.welcome .next', '.welcome [aria-label="Skip the guide"]']), r = (await box(q, '.welcome'))!; say(!d.length && r.y >= 0 && r.b <= vh, is('Skip and Next in reach'), { d, r });
+		await press(q, '.welcome .next'); say(await waitStep(q, 'open'), is('Next works')); await q.context().close();
+	}
+
+	// ---- two tabs, Escape, nothing left after the end
+	{
+		const left = (q: Page) => q.evaluate(() => document.querySelectorAll('.guide').length);
+		const a = await fresh(), model = `${origin}/workbench?sim=steel-bar-rectangular`; await a.goto(model); await waitStep(a, 'compute');
+		const b = await a.context().newPage(); await b.goto(model); await waitStep(b, 'compute'); await b.waitForTimeout(400);
+		await press(b, '.guide .foot button'); await a.waitForTimeout(500);
+		say((await left(a)) === 0 && (await left(b)) === 0, at('Skip in one tab ends it in the other, and nothing of it is left'));
+		await tapAt(a, w / 2, h / 2); await a.waitForTimeout(300);
+		say((await a.evaluate(() => localStorage.getItem('amp-guide'))) === '{"at":"done"}', at('a click in the other tab does not bring it back'));
+		await press(a, 'header [aria-label="Help"]'); await a.getByRole('button', { name: 'Show the guide again' }).click();
+		say(await waitStep(a, 'welcome'), at('two tabs: "Show the guide again" works'));
+		// Escape: first what is open, then a field, then the guide
+		await a.waitForTimeout(400); await a.evaluate(() => { (document.querySelector('.dd .f') as HTMLElement).click(); }); await a.waitForTimeout(150);
+		const list = await a.locator('.dd .menu').count(); await a.locator('.dd .f').first().focus(); await a.keyboard.press('Escape'); await a.waitForTimeout(150);
+		say(list === 1 && !(await a.locator('.dd .menu').count()) && (await step(a)) === 'welcome', at('Escape closes an open list, the welcome stays'));
+		await a.locator('input[type=search]').focus(); await a.keyboard.press('Escape'); await a.waitForTimeout(100);
+		say((await step(a)) === 'welcome', at('Escape in the search field is the field\'s'));
+		await a.evaluate(() => (document.activeElement as HTMLElement).blur()); await a.keyboard.press('Escape'); await a.waitForTimeout(200);
+		say((await left(a)) === 0 && (await a.evaluate(() => localStorage.getItem('amp-guide'))) === '{"at":"done"}', at('Escape at the welcome ends it'));
+		await a.context().close();
+	}
+
+	// ---- a run that is stopped does not leave it stuck; "?" in a text is a letter
+	{
+		const q = await fresh(); await q.goto(`${origin}/workbench?sim=steel-bar-rectangular`); await waitStep(q, 'compute');
+		await q.waitForFunction((c) => (document.querySelector(c) as HTMLButtonElement | null)?.disabled === false, compute, { timeout: 60000 }); await q.waitForTimeout(400);
+		await press(q, compute); await press(q, 'header [aria-label="Cancel"]'); await q.waitForTimeout(2500);
+		const quiet = await step(q), kept = await q.evaluate(() => localStorage.getItem('amp-guide'));
+		await q.waitForFunction((c) => (document.querySelector(c) as HTMLButtonElement | null)?.disabled === false, compute, { timeout: 60000 }); await press(q, compute);
+		say(await waitStep(q, 'result', 120000), at('a stopped Compute: silent, and back with the next solution'), { quiet, kept });
+		if (touch) await q.locator('.mob button', { hasText: 'Settings' }).tap();
+		await q.getByRole('button', { name: 'YAML' }).first().click(); await q.locator('textarea').first().focus(); await q.keyboard.type('?'); await q.waitForTimeout(400);
+		say(!(await q.locator('dialog[open]').count()) && (await q.locator('textarea').first().inputValue()).includes('?'), at('"?" typed in the YAML text opens no help'));
+		await q.context().close();
+	}
 
 	// ---- help: the guide again, from another page
 	await p.goto(`${origin}/workbench?sim=steel-bar-rectangular`);
@@ -207,7 +275,7 @@ for (const [w, h] of [[1440, 900], [390, 844]] as const) {
 	await p.goto(`${origin}/`); await p.waitForTimeout(3500);
 	say(!(await p.locator('.guide').count()) && !asked.some((u) => /previews\/guide|Welcome/.test(u)), at('no guide for a script, and nothing of it is fetched'));
 	// the header on a narrow phone
-	if (touch) { await p.setViewportSize({ width: 360, height: 800 }); const a = await p.evaluate(() => { const r = [...document.querySelectorAll('header nav > *, header nav button')].map((e) => e.getBoundingClientRect()); return { right: Math.max(...r.map((x) => x.right)), rows: new Set([...document.querySelectorAll('header nav > a')].map((e) => e.getBoundingClientRect().top)).size }; }); say(a.right <= 360 && a.rows === 1, 'the header fits in 360 px', a); }
+	if (touch) { await p.setViewportSize({ width: 360, height: 800 }); const a = await p.evaluate(() => { const r = [...document.querySelectorAll('header nav > *, header nav button')].map((e) => e.getBoundingClientRect()); return { right: Math.max(...r.map((x) => x.right)), rows: new Set([...document.querySelectorAll('header nav > a')].map((e) => e.getBoundingClientRect().top)).size }; }); say(a.right <= 360 && a.rows === 1, at('the header fits in 360 px'), a); }
 	await ctx.close();
 }
 await browser.close();

@@ -18,8 +18,11 @@
 		['2D picture', [['Drag', 'move'], ['Wheel', 'zoom']]],
 		['Line plot', [['Drag', 'zoom into the box'], ['Wheel on an axis', 'zoom along it'], ['Shift, drag', 'move'], ['Double-click', 'show all'], ['Touch', 'two fingers zoom']]],
 	];
+	/** pages with a search of their own */
+	const SEARCH: Record<string, string> = { examples: 'search the examples', materials: 'search the materials' };
+	// svelte-ignore state_referenced_locally (a page has one name)
 	const KEYS: ReadonlyArray<readonly [string, readonly Row[]]> = [
-		['All pages', [['?', 'this help'], ['/', 'search the examples']]],
+		['This page', [['?', 'this help'], ...(SEARCH[page] ? [['/', SEARCH[page]] as const] : [])]],
 		['Picture', [['G M R', 'geometry, mesh, results'], ['F', 'zoom to fit'], ['W', 'wireframe'], ['[ ]', 'step back, step on'], ['Space', 'animate, pause']]],
 		['Selection in the workbench', [['1 2 3 4', 'bodies, faces, edges, points'], ['H O', 'hide it, show only it'], ['A I', 'show all, swap shown and hidden']]],
 		['Drawing in 2D geometry', [['L B C', 'outline, rectangle, circle'], ['Backspace', 'one point back'], ['Enter', 'close the outline'], ['Esc', 'stop']]],

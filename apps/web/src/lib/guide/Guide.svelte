@@ -1,7 +1,7 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// The guide of a first visit: a small speech bubble beside a real element, and a drawn pointer that clicks it. It takes
-	// nothing from the page: no backdrop, no focus, no key, and a click elsewhere does its work and moves the guide on
+	// nothing from the page: no backdrop, no focus, no key but Escape at the welcome, and a click elsewhere does its work and moves the guide on
 	// (steps.ts). On the examples page the bubble lies in the scrolled content itself, so it scrolls away with its card.
 	import { onMount, untrack } from 'svelte';
 	import { cardAnchor } from '../library/groups';
@@ -9,12 +9,12 @@
 	import { onTap } from '../ui/popover';
 	import { bench } from './bench.svelte';
 	import { busyRects, findRoom, inSight, type Side, type Spot } from './room';
-	import { ORDER, PICKED, next, shownOn, type GuideEvent, type GuidePage, type GuideState, type StepId } from './steps';
-	import { writeGuide } from './store';
+	import { GUIDE_KEY, ORDER, PICKED, next, parseState, shownOn, type GuideEvent, type GuidePage, type GuideState, type StepId } from './steps';
+	import { readGuide, writeGuide } from './store';
 	import Pulse from './Pulse.svelte';
 	import Welcome from './Welcome.svelte';
 
-	let { start, on }: { start: GuideState; on: GuidePage } = $props();
+	let { start, on, onend }: { start: GuideState; on: GuidePage; /** it is over: nothing of it stays on the page */ onend: () => void } = $props();
 	// svelte-ignore state_referenced_locally (a new start makes a new guide)
 	let s = $state.raw<GuideState>(start);
 	const coarse = matchMedia('(pointer: coarse)').matches;
@@ -97,18 +97,22 @@
 	}
 
 	function go(e: GuideEvent) {
-		const n = next(s, e);
+		// ended in another tab: here too
+		const n = ended() ? { at: 'done' as const } : next(s, e);
 		if (n === s) return;
 		if (n.at !== s.at) { target = null; found = null; place = null; clearTimeout(later); }
 		s = n;
 		hover.quiet = false;
 		writeGuide(n);
+		if (n.at === 'done') onend();
 	}
+	const ended = () => readGuide()?.at === 'done';
 	let later: ReturnType<typeof setTimeout> | undefined;
 	/** the picture was turned or zoomed: a moment to go on with it, then the next step */
 	const played = () => { clearTimeout(later); later = setTimeout(() => { if (s.at === 'result') go('act'); }, 1500); };
 
 	onMount(() => {
+		if (ended()) { onend(); return; }
 		since = performance.now();
 		writeGuide(s);
 		if (on === 'examples') { scroller = document.querySelector<HTMLElement>('.land .view'); if (scroller) scroller.append(layer!); }
@@ -121,6 +125,11 @@
 		const down = (e: PointerEvent) => { from = s.at === 'result' && target?.contains(e.target as Node) ? [e.clientX, e.clientY] : null; };
 		const up = (e: PointerEvent) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) played(); from = null; };
 		const wheel = (e: WheelEvent) => { if (s.at === 'result' && shown && target?.contains(e.target as Node)) played(); };
+		const stored = (e: StorageEvent) => { if (e.key === GUIDE_KEY && parseState(e.newValue)?.at === 'done') onend(); };
+		// Escape at the welcome is Skip, unless something open or a field takes the key
+		const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && shown && s.at === 'welcome' && !(e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable]') && !document.querySelector('dialog[open], [role="dialog"], [role="menu"], .menu, button.back')) go('skip'); };
+		addEventListener('storage', stored);
+		addEventListener('keydown', key, true);
 		addEventListener('pointerdown', down, true);
 		addEventListener('pointerup', up, true);
 		addEventListener('wheel', wheel, { capture: true, passive: true });
@@ -128,7 +137,7 @@
 		addEventListener('scroll', rest, { capture: true, passive: true });
 		// panels open, sections fold, the run ends: cheaper to look than to be told by all of them
 		const tick = setInterval(put, 200);
-		return () => { offTap(); clearTimeout(later); clearInterval(tick); removeEventListener('pointerdown', down, true); removeEventListener('pointerup', up, true); removeEventListener('wheel', wheel, true); removeEventListener('resize', put); removeEventListener('scroll', rest, true); hover.quiet = false; layer?.remove(); };
+		return () => { offTap(); clearTimeout(later); clearInterval(tick); removeEventListener('storage', stored); removeEventListener('keydown', key, true); removeEventListener('pointerdown', down, true); removeEventListener('pointerup', up, true); removeEventListener('wheel', wheel, true); removeEventListener('resize', put); removeEventListener('scroll', rest, true); hover.quiet = false; layer?.remove(); };
 	});
 	$effect(() => { void s; void words; if (bubble) untrack(put); });
 	$effect(() => { void place; void shown; untrack(rest); });
@@ -138,7 +147,7 @@
 	const oneClock = (e: AnimationEvent) => { for (const a of (e.target as Element).getAnimations()) a.startTime = 0; };
 </script>
 
-<div class="guide" class:fixed={on !== 'examples'} bind:this={layer} data-guide={shown && (place || s.at === 'welcome') ? s.at : ''} onanimationstart={oneClock}>
+<div class="guide" class:fixed={on !== 'examples'} class:over={shown && s.at === 'welcome'} bind:this={layer} data-guide={shown && (place || s.at === 'welcome') ? s.at : ''} onanimationstart={oneClock}>
 	{#if shown && s.at === 'welcome'}
 		<Welcome {no} of={ORDER.length} onnext={() => go('act')} onskip={() => go('skip')} />
 	{:else if shown}
@@ -162,7 +171,9 @@
 	/* below the bar of the examples page (5), its panel on a phone (80) and every opened box */
 	.guide { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; /* the click ring, and the frames of the text box (Pulse.svelte) */ --ring-line: 2px; --ring-time: 1.8s ease-out infinite; }
 	.guide.fixed { position: fixed; z-index: 50; }
-	.bubble { position: absolute; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(390px, calc(100vw - 26px)); padding: 5px 5px 5px 10px; background: var(--note); color: var(--ink); border: 1px solid var(--note-line); box-shadow: 0 0 34px 12px var(--note-shadow); font-size: 12px; line-height: 16px; }
+	/* the welcome does not scroll with the page: over the bar too, which reaches it in a low window */
+	.guide.over { z-index: 50; }
+	.bubble { position: absolute; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(390px, calc(100vw - 32px)); padding: 5px 5px 5px 10px; background: var(--note); color: var(--ink); border: 1px solid var(--note-line); box-shadow: 0 0 34px 12px var(--note-shadow); font-size: 12px; line-height: 16px; }
 	.bubble.off { visibility: hidden; }
 	/* the pointer of the speech bubble: a turned square, half of it behind the box */
 	.bubble::before { content: ''; position: absolute; width: 9px; height: 9px; background: var(--note); border: 1px solid var(--note-line); border-right: 0; border-bottom: 0; }

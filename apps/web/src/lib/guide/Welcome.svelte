@@ -46,5 +46,5 @@
 	.foot button::before { content: ''; position: absolute; inset: -8px -4px; }
 	@media (max-width: 760px) { .in { padding: 14px 14px 12px; } }
 	/* a phone: two films, the wide one below them */
-	@media (max-width: 560px) and (min-height: 600px) { .films { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .turn { grid-column: 1 / -1; } .turn .film { aspect-ratio: 2 / 1; } }
+	@media (max-width: 560px) and (min-height: 740px) { .films { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .turn { grid-column: 1 / -1; } .turn .film { aspect-ratio: 2 / 1; } }
 </style>

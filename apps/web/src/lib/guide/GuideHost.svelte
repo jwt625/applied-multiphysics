@@ -7,7 +7,7 @@
 	import { pageOf, type GuidePage, type GuideState } from './steps';
 	import { guideFor } from './store';
 
-	let show = $state.raw<{ Guide: Component<{ start: GuideState; on: GuidePage }>; start: GuideState; on: GuidePage } | null>(null);
+	let show = $state.raw<{ Guide: Component<{ start: GuideState; on: GuidePage; onend: () => void }>; start: GuideState; on: GuidePage } | null>(null);
 	let alive = true;
 	function look() {
 		const on = pageOf(page.route.id, location.search, location.hash), start = guideFor(on);
@@ -19,4 +19,4 @@
 	$effect(() => { if (guide.again) untrack(look); });
 </script>
 
-{#if show}{#key show}<show.Guide start={show.start} on={show.on} />{/key}{/if}
+{#if show}{#key show}<show.Guide start={show.start} on={show.on} onend={() => (show = null)} />{/key}{/if}

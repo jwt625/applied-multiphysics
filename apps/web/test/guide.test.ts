@@ -12,6 +12,7 @@ registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s
 const { LISTED_ENTRIES } = await import('../src/lib/library/catalog.ts');
 
 const src = new URL('../src/', import.meta.url), read = (f: string) => readFileSync(new URL(f, src), 'utf8');
+const hits = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const walk = (s: GuideState, ...e: GuideEvent[]) => e.reduce(next, s);
 
 test('doing what each step says leads through all of them', () => {
@@ -86,7 +87,6 @@ test('the reset of panels knows every stored entry of panels and sections', () =
 });
 
 test('the bubble finds a place that hides neither its element nor a title', () => {
-	const hits = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 	// the first card of the examples page with the title of its section above, at 1440 px
 	const card = { x: 295, y: 776, w: 220, h: 226 }, title = { x: 314, y: 730, w: 171, h: 24, cost: 1 }, size = { w: 300, h: 34 }, room = { x: 288, y: 74, w: 1146, h: 822 };
 	const at = findRoom(card, size, room, ['above', 'below', 'right'], [title])!, me = { x: at.x, y: at.y, ...size };
@@ -139,4 +139,25 @@ test('a bubble as wide as the room is shown, for an element anywhere above it', 
 		const s = findRoom({ x, y: 32, w: 51, h: 24 }, size, room, ['below'], []);
 		assert.ok(s && s.x === 13 && s.tip > 0 && s.tip < 364, `element at ${x}: ${JSON.stringify(s)}`);
 	}
+});
+
+test('no width leaves a step without a bubble: every side, 200 px to the whole room, phones of 320 to 430 px', () => {
+	let n = 0;
+	for (const view of [320, 360, 390, 430]) {
+		const H = 800, room = { x: 13, y: 13, w: view - 26, h: H - 26 };
+		// a button at either end of the header, a title, a picture over the whole width, a low one, a row of a list, one at the lower edge
+		const elements = [{ x: 4, y: 32, w: 51, h: 24 }, { x: view - 60, y: 32, w: 51, h: 24 }, { x: 15, y: 152, w: view - 30, h: 22 }, { x: 0, y: 145, w: view, h: 600 }, { x: 0, y: 300, w: view, h: 40 }, { x: 0, y: 400, w: 140, h: 20 }, { x: 20, y: H - 30, w: 60, h: 24 }];
+		for (const t of elements) for (const sides of [['below'], ['above'], ['right'], ['left'], ['inside'], ['below', 'inside', 'left'], ['above', 'below', 'right', 'left']] as const) for (const h of [34, 44, 60]) for (let w = 200; w <= room.w; w += w < room.w - 10 ? 9 : 1) {
+			const s = findRoom(t, { w, h }, room, sides, [{ x: 0, y: 0, w: view, h: 120, cost: 1 }]), what = `${view} px, ${sides.join()}, ${w} x ${h} for ${JSON.stringify(t)}: ${JSON.stringify(s)}`;
+			assert.ok(s && s.x >= room.x && s.y >= room.y && s.x + w <= room.x + room.w && s.y + h <= room.y + room.h, what);
+			n++;
+		}
+	}
+	assert.ok(n > 8000, String(n));
+	assert.equal(findRoom({ x: 0, y: 145, w: 390, h: 600 }, { w: 364, h: 44 }, { x: 13, y: 13, w: 364, h: 774 }, ['below', 'inside', 'left'], [])!.x, 13);
+});
+
+test('over a picture the bubble stands above a button at the lower rim, not on it', () => {
+	const pic = { x: 0, y: 270, w: 360, h: 480 }, notes = { x: 270, y: 708, w: 84, h: 18, cost: 1 }, line = { x: 100, y: 732, w: 250, h: 14, cost: 1 };
+	for (const w of [300, 328, 334]) for (const h of [34, 44]) { const s = findRoom(pic, { w, h }, { x: 13, y: 13, w: 334, h: 774 }, ['inside'], [notes, line])!; assert.equal(hits({ x: s.x, y: s.y, w, h }, notes) || hits({ x: s.x, y: s.y, w, h }, line), false, `${w} x ${h}: ${JSON.stringify(s)}`); }
 });
