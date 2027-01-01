@@ -3,6 +3,22 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.3.7 - 2027-01-01
+
+Building a model by hand has fewer dead ends: start from an empty model, delete a body together with the places that use it, and see and choose bodies that still lie in each other.
+
+- New: "Empty model" on the start page: the chosen dimension and physics, without an example body, material or values.
+- New: deleting a body or another entry that selections use offers "Delete and take it out of 3 selections", one step and one Undo. Where something cannot be taken out, the message names the place as the model tree does.
+- New: bodies that lie in each other while a model is being built are all drawn, the part they share is marked, and each can be chosen: a second click takes the one behind. Before, one of them was missing, or there was no picture at all. Names typed for a shape that is not drawn yet are kept.
+- New: the list "more" of a selection has the bodies, faces and edges by name, and a shape clicked in the model tree is taken while a selection is being filled.
+- New: "7 bodies hidden, show all" in the picture of the geometry and the mesh.
+- Changed: a selection keeps the keyboard after Enter, so names can be typed one after the other. While a selection is being filled in the picture, letters no longer hide bodies or change the view.
+- Changed: a body that consists of several parts can be taken by its own name; parts that are added later belong to it.
+- Fixed: a face of an extruded or turned body chosen for a finer mesh no longer stops Compute.
+- Fixed: choosing a symmetry with fewer components for a material value says which ones it leaves out.
+- Fixed: a stiffness that is not set no longer stands out as missing when Young's modulus and Poisson's ratio are given.
+- Fixed: on a phone, Rename in the menu of a row shows the model tree while the name is typed.
+
 ## 0.3.6 - 2027-01-01
 
 In models with more than one study, every table and plot now shows the results of its own study. Before, it could show those of the study solved last.

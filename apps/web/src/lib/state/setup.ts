@@ -103,6 +103,13 @@ export function fitPicks(want: Picks, reg: Registry, use: Use): Fit {
 	return { picks: p, note };
 }
 
+/** The space and the chosen physics with their couplings, and nothing else: no shape, material, condition, mesh, study or plot. */
+export function emptyModel(picks: Picks, reg: Registry): O {
+	const p = physicsOf(picks, reg), title = p.physics.map((t) => physicsInfo(t).short).join(', '), empty = parseYaml(newModelText(picks.space, title)).data as O;
+	const { mesh: _mesh, ...rest } = applyPatch(empty, newModelPatch(empty, reg, { ...p, study: '' })).doc as O;
+	return rest;
+}
+
 const recipe = (type: string, c: Parameters<typeof lackOf>[0]) => { const r = RECIPES[type]?.(c); return typeof r === 'string' ? undefined : r; };
 const idOf = (type: string) => `${type.replace(/[^A-Za-z0-9_]/g, '_')}1`;
 /** The model of a choice, complete with example values. */

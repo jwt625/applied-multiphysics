@@ -36,7 +36,7 @@ test('edit_tree over the workbench builders: rename follows references, delete r
 	assert.ok(log.text.includes('materials.st37.override.E'));
 	const del = await s.execute('edit_tree', { op: 'delete', pointer: '/physics/@solid', reason: 'x' });
 	assert.equal(head(del).error, 'refused');
-	assert.match(body(del), /still referenced at \/studies\/0\/physics\/0/);
+	assert.match(body(del), /'solid' is needed by .*Results, /);
 	const bad = await s.execute('edit_tree', { op: 'add', parent: '/geometry', type: 'nope', reason: 'x' });
 	assert.equal(head(bad).error, 'refused');
 	assert.match(body(bad), /unknown feature type 'nope'/);

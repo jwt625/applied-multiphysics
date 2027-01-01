@@ -7,7 +7,7 @@ import { applyPatch, createOpLog, validateSpec } from '@amp/spec';
 import { physicsRegistry } from '@amp/physics';
 import { setOwnValue } from '../src/lib/state/material-ops.ts';
 import { isUnfinished } from '../src/lib/state/open-items.ts';
-import { inBaseUnit, inForm, isTensor, withComponent, withUnit } from '../src/lib/state/tensor-value.ts';
+import { leftOut, inBaseUnit, inForm, isTensor, withComponent, withUnit } from '../src/lib/state/tensor-value.ts';
 
 const reg = physicsRegistry(), names = (p: string, s: string) => reg.get('property', p)!.tensor![s]!;
 const file = (f: string) => readFileSync(new URL(`../../../sims/${f}`, import.meta.url), 'utf8');
@@ -64,4 +64,14 @@ test('bare numbers get the base unit that the field names, others stay as typed;
 	assert.equal(u(undefined, 'perp', '4 ppm/K').unit, undefined);
 	assert.equal(u(undefined, 'perp', '3', '1').unit, undefined);
 	assert.deepEqual(u({ symmetry: 'uniaxial', components: { perp: '160 GPa' } }, 'perp', '170', 'Pa').components, { perp: '170 GPa' });
+});
+
+test('a form with fewer components names what it leaves out', () => {
+	const sym = Object.keys(reg.get('property', 'C')!.tensor!), many = sym.sort((a, b) => names('C', b).length - names('C', a).length), big = many[0]!, small = many.at(-1)!;
+	const all = { symmetry: big, unit: 'GPa', components: Object.fromEntries(names('C', big).map((n, i) => [n, i + 1])) }, now = inForm(all, small, names('C', small));
+	assert.deepEqual(leftOut(all, now).split(', ').sort(), names('C', big).filter((n) => !names('C', small).includes(n)).sort());
+	assert.equal(leftOut(all, all), '');
+	assert.equal(leftOut(2, { symmetry: 'uniaxial', components: { perp: 2, par: 2 } }), '');
+	assert.equal(leftOut(2, { symmetry: 'uniaxial', components: { perp: 3 } }), 'the one value for all directions');
+	assert.equal(leftOut(undefined, now), '');
 });

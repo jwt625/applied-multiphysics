@@ -14,8 +14,8 @@ const NAMED = new Set(['param', 'feature', 'material', 'phys', 'bc', 'coupling',
 export const renamable = (n: TreeNode) => NAMED.has(n.kind);
 const keysOf = (pointer: string) => pointer.split('/').slice(1).map((k) => (/^\d+$/.test(k) ? Number(k) : k.replaceAll('~1', '/').replaceAll('~0', '~')));
 
-/** `siblings`: length of the list that holds the node; `also`: how many other nodes a Delete takes with it */
-export function nodeActions(n: TreeNode, siblings: number, also = 0): NodeAction[] {
+/** `siblings`: length of the list that holds the node; `also`: how many other nodes a Delete takes with it; `from`: what a Delete takes it out of, "3 selections" */
+export function nodeActions(n: TreeNode, siblings: number, also = 0, from = ''): NodeAction[] {
 	const result = n.kind === 'result', mesh = n.kind === 'meshsize' || n.kind === 'refine';
 	const at = Number(/\/(\d+)$/.exec(n.pointer)?.[1] ?? 0);
 	const fixed = renamable(n) || mesh ? '' : 'not for this row';
@@ -30,7 +30,7 @@ export function nodeActions(n: TreeNode, siblings: number, also = 0): NodeAction
 		{ id: 'up', icon: 'up', name: 'Move up', no: order || (at === 0 ? 'already first' : '') },
 		{ id: 'down', icon: 'down', name: 'Move down', no: order || (at >= siblings - 1 ? 'already last' : '') },
 		{ id: 'yaml', icon: 'yaml', name: 'Copy as YAML', no: '' },
-		{ id: 'delete', icon: 'delete', name: also ? `Delete (+${also})` : 'Delete', key: 'Del', tip: also ? 'with the nodes that read it' : '', no: fixed },
+		{ id: 'delete', icon: 'delete', name: also ? `Delete (+${also})` : from ? `Delete and take it out of ${from}` : 'Delete', key: 'Del', tip: also ? 'with the nodes that read it' : '', no: fixed },
 	];
 }
 

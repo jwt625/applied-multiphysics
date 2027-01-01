@@ -31,7 +31,7 @@
 	import { arr } from '../state/edit-base';
 
 	const formula = nameSource()?.formula();
-	let { s, pointer, lib, issueAt, resolve, asked = null }: { /** a message led to this value: its row is shown, filled or not */ asked?: { at: string; prop: string } | null; s: Session; pointer: string; lib: Library | null; issueAt: (pointer: string) => string; resolve: (v: unknown) => string } = $props();
+	let { s, pointer, lib, issueAt, resolve, asked = null, onsay }: { onsay?: (text: string) => void; /** a message led to this value: its row is shown, filled or not */ asked?: { at: string; prop: string } | null; s: Session; pointer: string; lib: Library | null; issueAt: (pointer: string) => string; resolve: (v: unknown) => string } = $props();
 	const m = $derived((getAt(s.model.data, pointer) ?? {}) as { id?: string; ref?: string; override?: Record<string, unknown>; select?: string[] });
 	const id = $derived(String(m.id ?? '')), values = $derived(m.override ?? {});
 	const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -73,6 +73,10 @@
 	$effect(() => { const a = asked; if (a && a.at === pointer) untrack(() => { opened = { at: pointer, props: [...new Set([...extra, a.prop])] }; }); });
 	const needed = $derived([...(reads ?? [])].filter((p) => regs.has(p) && !has.has(p) && !(p in values)));
 	const rows = $derived([...new Set([...Object.keys(values), ...needed, ...extra])]);
+	/** groups of values that stand in for each other, such as E with nu, or C */
+	const instead = $derived.by(() => { const d = s.model.data as Record<string, unknown>, types = (k: string) => arr(d[k]).filter(isObj).map((x) => String(x.type)); return needsOf([...new Set(types('physics'))], types('studies').find((x) => x !== 'parametric') ?? '', types('couplings')); });
+	/** read by the physics, without a value, and no other value stands in for it */
+	const lacks = (p: string) => { const given = (x: string) => x in values || has.has(x); return needed.includes(p) && !instead.some((g) => g.flat().includes(p) && g.some((l) => l.every(given))); };
 	const kinds = $derived(Object.entries(PROPERTY_GROUPS).map(([k, ps]) => [k, ps.filter((p) => regs.has(p) && !rows.includes(p))] as const).filter(([, ps]) => ps.length));
 	const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 	const open = $derived(Object.keys(values).filter((p) => originMissing(originOf(s.model.data, id, p))));
@@ -129,7 +133,7 @@
 				<TextCommit mono names={formula} quiet value={v.num} show={Number.isFinite(Number(v.num)) && v.num !== '' ? fmtExact(Number(v.num)) : quantityLabel(v.num)} invalid={!!issueAt(at)} placeholder={form(p)} label={`Value of ${p}`} tip={`${what(p)}\na number with its unit, such as ${regs.get(p)?.unit === '1' ? '0.3' : `5 ${regs.get(p)?.unit ?? ''}`}, or a formula of parameters`} oncommit={(t) => typed(p, t)} />
 				{#if set && v.unit !== null}<TextCommit mono width="70px" value={v.unit} show={unitLabel(v.unit)} placeholder="unit" label={`Unit of ${p}`} tip="Unit" oncommit={(u) => unit(p, u)} />{/if}
 			{/if}
-			{#if tensorOf(p)}<TensorValue prop={p} {at} value={values[p]} tensor={tensorOf(p)!} single={single(p)} unit={regs.get(p)?.unit ?? '1'} what={what(p)} names={formula} {issueAt} {resolve} bind:pending={() => chosen[`${pointer} ${p}`] ?? null, (x) => (chosen[`${pointer} ${p}`] = x)} onset={(x) => setValue(p, x)} />{/if}
+			{#if tensorOf(p)}<TensorValue prop={p} {at} value={values[p]} tensor={tensorOf(p)!} single={single(p)} unit={regs.get(p)?.unit ?? '1'} what={what(p)} names={formula} {issueAt} {resolve} need={lacks(p)} {onsay} bind:pending={() => chosen[`${pointer} ${p}`] ?? null, (x) => (chosen[`${pointer} ${p}`] = x)} onset={(x) => setValue(p, x)} />{/if}
 			<Tool icon="delete" name="Remove" kind="bare" no={set || chosen[`${pointer} ${p}`] ? '' : 'has no value'} onclick={() => { opened = { at: pointer, props: extra.filter((x) => x !== p) }; chosen[`${pointer} ${p}`] = null; setValue(p, undefined); }} />
 			{#if set}
 				<span class="orig">

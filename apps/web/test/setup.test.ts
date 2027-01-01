@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyPatch, parseYaml, validateSpec } from '@amp/spec';
 import { physicsRegistry, prepareRun, studyReadiness, studyUse } from '@amp/physics';
-import { couplingsFor, defaultModel, materialKey, EXAMPLE, FIRST_PICKS, fitPicks, physicsFor, physicsOf, readPicks, studiesOf, type Picks } from '../src/lib/state/setup.ts';
+import { isUnfinished } from '../src/lib/state/open-items.ts';
+import { couplingsFor, defaultModel, emptyModel, materialKey, EXAMPLE, FIRST_PICKS, fitPicks, physicsFor, physicsOf, readPicks, studiesOf, type Picks } from '../src/lib/state/setup.ts';
 import { libraryGaps } from '../src/lib/engine/props-in-use.ts';
 import { openItems } from '../src/lib/state/open-items.ts';
 import { defaultLibrary } from '@amp/materials/node';
@@ -32,6 +33,16 @@ test('every physics and study that a space offers gives a valid model, moisture 
 	}
 	assert.ok(['moisture', 'hyperelastic'].every((x) => seen.includes(x)));
 	assert.deepEqual(Object.keys(RECIPES).filter((x) => !seen.includes(x)), []);
+});
+
+test('an empty model has the space and the physics, and only places to fill in', () => {
+	for (const space of ['2d', '2d-axisym', '3d'] as const) for (const main of physicsFor(reg, space, use)) {
+		const m = emptyModel({ ...FIRST_PICKS, space, main }, reg) as M;
+		assert.deepEqual([m.geometry.features, m.materials, m.params, m.mesh, m.studies, m.results, m.provenance], [[], [], undefined, undefined, undefined, undefined, undefined], `${space} ${main}`);
+		assert.ok(m.physics.length);
+		assert.deepEqual(validateSpec(m, reg).issues.filter((x) => !isUnfinished(x)).map((x) => x.message), [], `${space} ${main}`);
+	}
+	assert.equal((emptyModel(fit({ main: 'elastic', couplings: ['thermal-expansion'] }).picks, reg) as M).couplings.length, 1);
 });
 
 test('only what the solver can do is offered', () => {

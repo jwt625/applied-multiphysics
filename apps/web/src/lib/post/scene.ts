@@ -138,6 +138,7 @@ export class Scene {
 			const aFar = s > ref, A = sa ? D[a]! : -1, B = sb ? D[b]! : -1;
 			hits.push({ t, bnd: k, near: aFar ? B : A, far: aFar ? A : B, drawn });
 		}
-		return hits.sort((x, y) => x.t - y.t);
+		// faces in one plane differ by rounding only: always the same one first, or a second click would take the other
+		return hits.sort((x, y) => (Math.abs(x.t - y.t) > 1e-9 * y.t ? x.t - y.t : y.bnd - x.bnd));
 	}
 }
