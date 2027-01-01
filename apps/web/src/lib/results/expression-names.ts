@@ -6,7 +6,7 @@
 //   parameter formulas   parameters that resolve, without the one being written and those made from it; functions
 import { RESULT_FUNCTIONS, symbolsFor, units, type ParamInfo } from '@amp/spec';
 import { EXPRESSION_FUNCTIONS } from '@amp/core/expr';
-import { azimuthalOrder, compileFieldExpr, scalarPerStep } from '@amp/post';
+import { azimuthalOrder, compileFieldExpr, oneName, scalarPerStep } from '@amp/post';
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
 import type { PhysicsExports } from '../engine/physics.ts';
 import { physicsInfo } from '../icons/map.ts';
@@ -43,9 +43,11 @@ export interface ResultNamesIn {
 
 /** Words of the functions; the names are those of the parser. */
 export const FUNCTION_WORDS: Record<string, string> = {
-	abs: 'size, without the sign', real: 'real part', imag: 'imaginary part', conj: 'complex conjugate', sqrt: 'square root', exp: 'e to the power of', log: 'natural logarithm', log10: 'logarithm to base 10',
+	abs: 'size, without the sign; of a wave its amplitude', real: 'real part', imag: 'imaginary part', arg: 'phase of a wave, in rad', conj: 'complex conjugate', sqrt: 'square root', exp: 'e to the power of', log: 'natural logarithm', log10: 'logarithm to base 10',
 	sin: 'sine of an angle in rad', cos: 'cosine of an angle in rad', tan: 'tangent of an angle in rad', atan2: 'angle of a point: atan2(y, x)', min: 'smallest of several', max: 'largest of several', if: 'if(condition, then, else)', d: 'derivative: d(field, x)',
 };
+/** A wave has one name; what it is made of comes with functions. */
+const WAVE = '; complex: real(), imag(), abs() and arg() give its parts';
 const functionsOf = (names: readonly string[]): ExprGroup => ({
 	id: 'functions', title: 'Functions and constants',
 	names: [...names.map((n): ExprName => ({ insert: `${n}()`, back: 1, text: FUNCTION_WORDS[n] ?? '', unit: '' })), { insert: 'pi', text: 'circle constant', unit: '', value: '3.14159' }],
@@ -96,7 +98,7 @@ export function resultNames(o: ResultNamesIn): ExprGroup[] {
 	const couplings = [...new Set(arr(isObj(data) ? data.couplings : []).map((c) => str(c.type)))], ids = idsOf(data);
 	const ready = !!sol && !!mesh && unsolvedStudy(data, dataset, o.solved) === null;
 	const scope = o.params as never, compiles = (src: string): string | null => {
-		try { return compileFieldExpr(sol!, src, { mesh: mesh!, params: scope, ...(one ? { physicsId: str(P[0]!.id) } : {}) }).unit; } catch { return null; }
+		try { return compileFieldExpr(sol!, src, { mesh: mesh!, params: scope, real: true, ...(one ? { physicsId: str(P[0]!.id) } : {}) }).unit; } catch { return null; }
 	};
 	// a name that the solution has too: the evaluator refuses it, a single value reads the result in its place
 	if (ready) params.names = params.names.filter((n) => (global ? !Object.hasOwn(sol!.scalars, n.insert) && !(scalarPerStep(sol!) && Object.hasOwn(sol!.scalars, `${n.insert}_0`)) : compiles(n.insert) !== null));
@@ -108,6 +110,8 @@ export function resultNames(o: ResultNamesIn): ExprGroup[] {
 	const groups = P.map((p): ExprGroup => {
 		const id = str(p.id), kind = str(p.type), names: ExprName[] = [], look = [kind, ...couplings];
 		const say = (n: string) => words?.resultWord?.(look, n, ids) ?? null;
+		/** the words of a wave are those of a stored part without the part */
+		const sayWave = (part: string) => { const w = say(part); return w && { ...w, text: w.text.replace(/, (real part|imaginary part|amplitude|phase)(?=$|,)/, '') + WAVE }; };
 		const title = `${physicsInfo(kind).full}${same(kind) > 1 || P.length > 1 ? ` (${id})` : ''}`;
 		const vector = (n: string, text: string, unit: string, parts: readonly string[], tail = ''): void => {
 			if (whole) names.push({ insert: `${id}.${n}`, text: text + tail, unit });
@@ -115,43 +119,52 @@ export function resultNames(o: ResultNamesIn): ExprGroup[] {
 		};
 		if (!ready) {
 			const sure = words?.sureResults?.(kind, str(inner?.type), `${Number(geo.dim ?? 2)}${geo.axisym ? 'ax' : ''}`, couplings) ?? { fields: [], scalars: [] };
-			if (!global) for (const n of sure.fields) {
-				const word = say(n);
+			/** each name once, with its words */
+			const once = (all: readonly string[]): Array<[string, ReturnType<typeof say>]> => { const one = oneName(all), m = new Map<string, ReturnType<typeof say>>(); for (const n of all) { const to = one.get(n); if (!m.has(to ?? n)) m.set(to ?? n, to ? sayWave(n) : say(n)); } return [...m]; };
+			if (!global) for (const [n, word] of once(sure.fields)) {
 				if (word?.vector) { if (!moves || word.unit === 'm') vector(n, word.text, word.unit ?? '', Number(geo.dim ?? 2) === 3 || shape.revolved ? ['x', 'y', 'z'] : geo.axisym ? ['r', 'z'] : ['x', 'y']); }
 				else if (!whole) names.push({ insert: `${id}.${n}`, text: word?.text ?? '', unit: word?.unit ?? '' });
 			}
-			if (global) for (const n of sure.scalars) { const word = say(n); names.push({ insert: `${id}.${n}`, text: word?.text ?? '', unit: word?.unit ?? '' }); }
+			if (global) for (const [n, word] of once(sure.scalars)) names.push({ insert: `${id}.${n}`, text: word?.text ?? '', unit: word?.unit ?? '' });
 			return { id, title, names, note: names.length ? `More names after Compute of ${study}` : `The names come with Compute of ${study}` };
 		}
 		const fields = new Map<string, FieldData>(), count = sol!.steps?.values.length ?? 1;
 		/** a field that not every step has: said in the list, as the other steps give no value */
 		const when = (n: string): string => {
-			const at = count > 1 ? [...new Set(sol!.fields.filter((f) => f.name === n && (f.physics ?? (one ? id : '')) === id).map((f) => f.step ?? (f.physics === undefined ? 0 : -1)))] : [];
+			const at = count > 1 ? [...new Set(sol!.fields.filter((f) => (f.name === n || f.name === `${n}_im`) && (f.physics ?? (one ? id : '')) === id).map((f) => f.step ?? (f.physics === undefined ? 0 : -1)))] : [];
 			// without a step: a steady field next to the steps of another physics holds for all of them
 			if (!at.length || at.length === count || at.includes(-1)) return '';
 			const k = at.map((x) => x + 1).sort((a, b) => a - b), run = k.at(-1)! - k[0]! === k.length - 1;
 			return k.length === 1 ? `, step ${k[0]} only` : run ? `, steps ${k[0]} to ${k.at(-1)} only` : ', not at every step';
 		};
 		for (const f of sol!.fields) if ((f.physics ?? (one ? id : '')) === id && !fields.has(f.name)) fields.set(f.name, f);
+		// a plain field at other steps than the wave (at 0 Hz) and values on the edges of the mesh leave the name to the wave
+		const stepsAt = (n: string) => new Set(sol!.fields.filter((f) => f.name === n && (f.physics ?? (one ? id : '')) === id).map((f) => f.step)), apart = (f: FieldData) => { const a = stepsAt(f.name); return f.space.startsWith('NED') || ![...stepsAt(`${f.name}_im`)].some((k) => a.has(k)); };
+		const wave = oneName([...fields.values()].filter((f) => !fields.has(`${f.name}_im`) || !apart(f)).map((f) => f.name)), done = new Set<string>();
 		if (!global) for (const f of fields.values()) {
+			const name = wave.get(f.name) ?? f.name;
+			if (done.has(name)) continue;
 			// values on the edges of the mesh have no value at a point
 			if (f.space.startsWith('NED') || !readable(f.name) || (f.name !== 'E_rphiz' && winds(f))) continue;
-			const text = say(f.name)?.text ?? '', some = when(f.name);
+			done.add(name);
+			const text = (wave.has(f.name) ? sayWave(f.name) : say(f.name))?.text ?? (wave.has(f.name) ? WAVE.slice(2) : ''), some = when(name);
 			if (f.components > 1) {
 				if (moves && !(f.unit === 'm' && f.space.startsWith('H1'))) continue;
-				vector(f.name, text, f.unit, whole ? [] : axes.filter((c) => compiles(`${id}.${f.name}.${c}`) !== null), some);
-			} else if (!whole && compiles(`${id}.${f.name}`) !== null) names.push({ insert: `${id}.${f.name}`, text: text + some, unit: f.unit });
+				vector(name, text, f.unit, whole ? [] : axes.filter((c) => compiles(`${id}.${name}.${c}`) !== null), some);
+			} else if (!whole && compiles(`${id}.${name}`) !== null) names.push({ insert: `${id}.${name}`, text: text + some, unit: f.unit });
 		}
 		if (!whole) {
 			const all = Object.entries(sol!.scalars), pre = `${id}.`, tagged = all.filter(([k]) => k.startsWith(pre));
-			const own = new Map((tagged.length || !one ? tagged : all).map(([k, v]) => [k.startsWith(pre) ? k.slice(pre.length) : k, v.unit]));
+			const stored = (tagged.length || !one ? tagged : all).map(([k, v]) => [k.startsWith(pre) ? k.slice(pre.length) : k, v.unit] as const), waves = oneName(stored.map(([k]) => k)), from = new Map<string, string>(), own = new Map<string, string>();
+			for (const [k, unit] of stored) { const to = waves.get(k); if (to && !from.has(to)) from.set(to, k); if (!to || !own.has(to)) own.set(to ?? k, unit); }
+			const text = (n: string) => (from.has(n) ? (sayWave(from.get(n)!)?.text ?? WAVE.slice(2)) : say(n)?.text);
 			// one value per step: an item of single values reads the one of its step by the plain name
 			const last = global && scalarPerStep(sol!) ? `_${sol!.steps!.values.length - 1}` : '';
 			for (const [n, unit] of own) {
 				if (!readable(n) || (!global && fields.has(n))) continue;
 				const base = n.replace(/_\d+$/, '');
-				if (last && base !== n && own.has(`${base}_0`) && own.has(base + last)) { if (n === `${base}_0`) names.push({ insert: pre + base, text: `${say(base)?.text ?? ''}, at the step`.replace(/^, /, ''), unit }); continue; }
-				names.push({ insert: pre + n, text: say(n)?.text ?? '', unit });
+				if (last && base !== n && own.has(`${base}_0`) && own.has(base + last)) { if (n === `${base}_0`) names.push({ insert: pre + base, text: `${(from.has(n) ? text(n)?.replace(/, step 1(?=;|$)/, '') : say(base)?.text) ?? ''}, at the step`.replace(/^, /, ''), unit }); continue; }
+				names.push({ insert: pre + n, text: text(n) ?? '', unit });
 			}
 		}
 		return { id, title, names, ...(names.length ? {} : { note: global ? 'No single values in this result' : moves ? 'No displacement in this result' : 'Nothing here that this item can read' }) };
@@ -160,6 +173,8 @@ export function resultNames(o: ResultNamesIn): ExprGroup[] {
 		const has = [...symbolsFor(shape).keys(), ...(inner?.type === 'time' ? ['t'] : [])].filter((n) => !ready || compiles(n) !== null);
 		groups.push({ id: 'place', title: 'Position and time', names: has.map((n) => ({ insert: n, text: n === 'r' && !shape.axisym ? `distance from the ${shape.embed === 2 ? 'origin' : 'z axis'}` : PLACE[n]![0], unit: PLACE[n]![1] })) });
 	}
+	// "displacement along x, steps 2 to 4 only; complex: ...": the note on the parts stands last
+	for (const g of groups) g.names = g.names.map((n) => (n.text.includes(WAVE) ? { ...n, text: n.text.replace(WAVE, '') + WAVE } : n));
 	return whole ? groups : [...groups, ...tail];
 }
 
@@ -168,7 +183,7 @@ export function fitting(groups: readonly ExprGroup[], typed: string): ExprGroup[
 	const t = typed.toLowerCase();
 	if (!t) return [...groups];
 	const rank = (n: ExprName): number => {
-		const name = n.insert.toLowerCase().replace('()', ''), own = name.slice(name.indexOf('.') + 1), text = n.text.toLowerCase();
+		const name = n.insert.toLowerCase().replace('()', ''), own = name.slice(name.indexOf('.') + 1), text = n.text.replace(WAVE, '').toLowerCase();   // its words are for reading: "arg" looks for the function
 		return name === t || own === t ? 0 : name.startsWith(t) || own.startsWith(t) ? 1 : text.startsWith(t) || text.includes(` ${t}`) ? 2 : name.includes(t) ? 3 : text.includes(t) ? 4 : 9;
 	};
 	return groups.map(({ note: _, ...g }) => ({ ...g, names: g.names.map((n) => [rank(n), n] as const).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0]).map(([, n]) => n) })).filter((g) => g.names.length);

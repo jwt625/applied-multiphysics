@@ -50,28 +50,30 @@ for (const [id, study] of MODELS) test(`${id}: every offered name has a value an
 	const list = (pointer: string, solved: boolean) => resultNames({ data, pointer, params: info, words, ...(solved ? { sol, mesh, solved: study } : {}) });
 	const doms = namesIn(mesh.entities).filter((n) => n.startsWith('dom:'));
 	const extra = (type: string, g: number) => (type === 'max' ? { method: g === 1 ? 'points' : 'nodal', ...(g ? {} : { over: doms }) } : {});
-	const tries: Array<{ g: number; type: string; expr: string }> = [];
+	const tries: Array<{ g: number; type: string; expr: string }> = [], words1 = new Map<string, string>();
 	data.results.evaluations.forEach((g: O, i: number) => ITEMS.slice(0, 2).forEach((type, j) => {
 		const pointer = `/results/evaluations/${i}/items/${j}/expr`, after = list(pointer, true), names = own(after);
-		for (const n of names) assert.ok(n.text, `${n.insert}: no plain words`);
+		for (const n of names) { assert.ok(n.text, `${n.insert}: no plain words`); words1.set(n.insert, n.text); }
 		const before = own(list(pointer, false)).map((n) => n.insert), have = new Set(names.map((n) => n.insert));
 		if (g.id !== 'e_turned') assert.deepEqual(before.filter((n) => !have.has(n)), [], `offered before Compute, not there after it (${g.id}, ${type})`);
 		const place = after.find((x) => x.id === 'place')?.names ?? [], pars = after.find((x) => x.id === 'params')!.names;
 		for (const n of [...some(names, 24), ...place, ...pars.slice(0, 1)]) tries.push({ g: i, type, expr: n.insert });
 	}));
 	assert.ok(tries.length > 4);
+	// a wave is no number: the field takes a function of it, as its words say
+	for (const t of tries) if (/; complex: /.test(words1.get(t.expr) ?? '')) t.expr = `abs(${t.expr})`;
 	// the check of the model on all of them at once
 	const all = { ...data, results: { ...data.results, plots: [], evaluations: data.results.evaluations.map((g: O, i: number) => ({ ...g, items: tries.filter((t) => t.g === i).map((t, k) => ({ id: `t${i}_${k}`, type: t.type, expr: t.expr, ...extra(t.type, i) })) })) } };
 	assert.deepEqual(validateSpec(all, reg).issues.filter((x) => x.pointer.startsWith('/results')).map((x) => x.message), []);
 	const c = { ix: indexSpec(data), run, memo: new Map() }, last = Math.max(0, (sol.steps?.values.length ?? 1) - 1);
 	// some fields belong to some of the steps only (the list says so)
-	const stepOf = (e: string) => { const [pid, name] = e.split('.'), on = sol.fields.filter((f) => f.name === name && (f.physics ?? pid) === pid).map((f) => f.step ?? (f.physics ? last : 0)); return on.length ? Math.max(...on) : last; };
+	const stepOf = (e: string) => { const [pid, name] = e.replace(/^abs\(|\)$/g, '').split('.'), on = sol.fields.filter((f) => (f.name === name || f.name === `${name}_re`) && (f.physics ?? pid) === pid).map((f) => f.step ?? (f.physics ? last : 0)); return on.length ? Math.max(...on) : last; };
 	for (const t of tries) {
 		const g = data.results.evaluations[t.g] as EvalGroup, got = evalItemAt(c, { id: 't', type: t.type, expr: t.expr, ...extra(t.type, t.g) } as never, g, t.type === 'max' ? stepOf(t.expr) : last)[0]!;
 		// a line may run past the bodies in which a field is solved
 		assert.ok('si' in got || (g.id !== 'e_whole' && /no finite value|not defined/.test(got.error)), `${t.expr} (${g.id}, ${t.type}): ${'error' in got ? got.error : ''}`);
 	}
-	for (const n of own(list('/results/plots/0/items/0/expr', true))) { const f = sol.fields.find((x) => n.insert.endsWith(`.${x.name}`) && x.components > 1); assert.ok(f && f.unit === 'm', `${n.insert} does not move a body`); }
+	for (const n of own(list('/results/plots/0/items/0/expr', true))) { const f = sol.fields.find((x) => n.insert.endsWith(`.${x.name.replace(/_re$/, '')}`) && x.components > 1); assert.ok(f && f.unit === 'm', `${n.insert} does not move a body`); }
 });
 
 test('every registered physics and every result name has plain words', () => {

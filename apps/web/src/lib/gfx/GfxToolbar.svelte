@@ -29,7 +29,7 @@
 	let {
 		drawing = null, drawNo = '', ondraw,
 		s, v, m2, rev, compact, low, is3d, other, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam, ondropcam,
-		words = {}, cb, g2, grp, plots, plotText, onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, stepWord, stepsHere, stepShown, stepsNamed, stepLabel, onstep, onsetting,
+		words = {}, cb, g2, grp, plots, plotText, stored = '', onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, stepWord, stepsHere, stepShown, stepsNamed, stepLabel, onstep, onsetting,
 		scaleUser, ruleShown, ownRange, compShown, canAnimate, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo, rawHelp,
 		turn, onturn, dirs, arr, onarr, nodal, isoNo, hasDisp, dispPhase, deform, autoScale, parallel, onparallel, grid, ongrid, undeformed, onundeformed,
 		mode = $bindable(), frameAll = $bindable(), wireUser = $bindable(), fit = $bindable(), cmPick = $bindable(), cmRev = $bindable(), axes = $bindable(), tool = $bindable(),
@@ -42,7 +42,7 @@
 		/** the 3D viewer is loaded */ has3d: boolean; /** preset the camera looks along; null after a free orbit */ camNow: CameraPreset | null;
 		/** the view has a region of interest smaller than the model */ roi: boolean; mirrorNo: string; mirrored: boolean; mirrorTip: string; wire: boolean; onmirror: () => void;
 		/** clicks select entities */ active: boolean; onlevel: (l: Level | 'off') => void; onlist: () => void; /** the picture has a camera of its own */ saved: boolean; onsavecam: () => void; onresetcam: () => void; ondropcam: () => void;
-		cb: unknown; /** drawn plot group */ g2: unknown; grp: { id: string; type: string; label?: string } | null; plots: Array<{ id: string; label: string }>; /** quantity of the drawn plot group */ plotText: string; onplot?: ((id: string | null) => void) | undefined;
+		cb: unknown; /** drawn plot group */ g2: unknown; grp: { id: string; type: string; label?: string } | null; plots: Array<{ id: string; label: string }>; /** its expression with the stored names */ stored?: string; /** quantity of the drawn plot group */ plotText: string; onplot?: ((id: string | null) => void) | undefined;
 		cmUser: 'auto' | ColormapName; map: { cm: ColormapName; logOk: boolean } | null; shownExpr: string | null; sol: Solution | null; field: FieldData | null; drawable: boolean;
 		exprName: string | null; fieldLabel: string; /** plain names of the fields */ words?: Readonly<Record<string, string>>; saveQuick: () => void; names: string[]; cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void;
 		/** what the steps are called */ stepWord: string; /** steps the picture can show */ stepsHere: number[]; /** step that is drawn */ stepShown: number; /** steps the plot names */ stepsNamed: number[]; stepLabel: (i: number) => string; onstep: (i: number) => void;
@@ -69,7 +69,7 @@
 	/** a control of the quick view whose value the drawn plot sets leads to that setting */
 	const set = $derived(!!g2 && inResults);
 	const compText = $derived.by(() => ((field?.components ?? 1) < 2 ? 'scalar' : compName(compShown)));
-	const partText = $derived(/_im\b/.test(plotText) ? 'Im' : /_abs\b/.test(plotText) ? '|u|' : /_arg\b/.test(plotText) ? 'phase' : /_re\b/.test(plotText) ? 'Re' : 'real');
+	const partText = $derived(/_im\b/.test(stored) ? 'Im' : /_abs\b/.test(stored) ? '|u|' : /_arg\b|^\s*arg\(/.test(stored) ? 'phase' : /_re\b/.test(stored) ? 'Re' : 'real');
 	const SET = "set in the plot's settings, click to open";
 	const only3 = $derived(!s.mesh ? 'no mesh' : !is3d ? '3D only' : '');
 	const cut3 = $derived(only3 || (rev ? 'not on a revolved body' : other));

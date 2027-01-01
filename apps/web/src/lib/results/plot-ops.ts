@@ -8,7 +8,9 @@
 // display unit the spec already uses for that expression. Nothing physical is invented; a type whose inputs do not
 // exist is listed with the reason instead.
 import { applyPatch, DATASET_TYPES, EVAL_ITEM_TYPES, PLOT_GROUP_TYPES, PLOT_ITEM_TYPES, resultUnits, type ResultSection } from '@amp/spec';
-import type { JsonPatchOp, Mesh, Solution } from '@amp/spec/types';
+import type { FieldData, JsonPatchOp, Mesh, Solution } from '@amp/spec/types';
+import { compileFieldExpr } from '@amp/post';
+import { givenName, givenScalar } from '@amp/post/pairs';
 import { datasetStudy, unsolvedStudy } from '../state/study-results.ts';
 import { bodyBox, chainTo, DATASET_LABEL, datasetShape, misfit, periodSteps, physicsOf, siVec, symmetryPlanes, type Scope } from './chains.ts';
 export { DATASET_LABEL };
@@ -102,13 +104,14 @@ function fieldsOf(ctx: PlotCtx): { phys: string; field: string | null; vector: s
 	if (ctx.sol) {
 		// the fields of the first physics by their name, those of the others as <physics>.<name>
 		const own = (x: { physics?: string }) => !x.physics || x.physics === phys;
-		const f = [...ctx.sol.fields.filter(own), ...ctx.sol.fields.filter((x) => !own(x)).map((x) => ({ ...x, name: `${x.physics}.${x.name}` }))];
+		const all = ctx.sol.fields, call = (x: FieldData): FieldData => { const q = givenName(all, x.name, x.physics); return q.fn ? x : { ...x, name: q.name }; };
+		const f = [...ctx.sol.fields.filter(own), ...ctx.sol.fields.filter((x) => !own(x)).map((x) => ({ ...x, name: `${x.physics}.${call(x).name}` }))].map((x) => (x.name.includes('.') ? x : call(x)));
 		const draw = (x: { space: string }) => x.space === 'H1P1' || x.space === 'H1P2' || x.space === 'DG0';
 		const first = (ok: (n: number) => boolean) => { const x = f.find((q) => ok(q.components) && draw(q)); return x ? exprOf(x.physics ?? phys, x.name) : null; };
 		const disp = f.find((q) => q.components > 1 && draw(q) && /(^|\.)u$/.test(q.name) && ph.some((x) => x.id === (q.physics ?? phys) && x.type === 'elastic'));
 		// scalars of several physics are kept as <physics id>.<name>
 		const sc = Object.keys(ctx.sol.scalars ?? {})[0], tagged = sc !== undefined && ph.some((x) => sc.startsWith(`${str(x.id)}.`));
-		return { phys, field: first((n) => n === 1), vector: first((n) => n > 1), move: disp ? exprOf(disp.physics ?? phys, disp.name) : null, scalar: sc === undefined ? null : tagged ? sc : exprOf(phys, sc) };
+		return { phys, field: first((n) => n === 1), vector: first((n) => n > 1), move: disp ? exprOf(disp.physics ?? phys, disp.name) : null, scalar: sc === undefined ? null : givenScalar(ctx.sol.scalars, tagged ? sc : exprOf(phys, sc)) };
 	}
 	const n = ctx.names?.[str(p?.type)];
 	const field = n?.fields.find((x) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(x)), scalar = n?.scalars.find((x) => !x.includes('<'));
@@ -118,6 +121,10 @@ function fieldsOf(ctx: PlotCtx): { phys: string; field: string | null; vector: s
 const exprOf = (phys: string, name: string) => (phys && !name.includes('.') ? `${phys}.${name}` : name);
 /** The spec's display unit for an expression, when it already has one (e.g. solid.sxx -> MPa). */
 const unitFor = (data: unknown, expr: string): string | undefined => resultUnits(results(data)).find((r) => r.expr === expr)?.unit;
+/** The value has a real and an imaginary part: a picture shows the real one, an evaluation has to name the part. */
+export function isWave(ctx: Pick<PlotCtx, 'sol' | 'mesh'>, expr: string): boolean {
+	try { return !!ctx.sol && !!ctx.mesh && compileFieldExpr(ctx.sol, expr, { mesh: ctx.mesh, real: true }).complex; } catch { return false; }
+}
 /** Expression of the default field: the spec's first surface, else the first scalar field. */
 function defaultExpr(ctx: PlotCtx): string | null {
 	const surf = section(ctx.data, 'plots').filter((g) => !ctx.sol || !g.data || answered(ctx, g.data)).flatMap((g) => arr(g.items)).find((it) => it.type === 'surface' && typeof it.expr === 'string');
@@ -242,10 +249,10 @@ function datasetTemplate(ctx: PlotCtx, type: string, id: string): Built {
 
 /** Evaluation item on the group's dataset: `over` the first domain when that dataset is a solution. */
 function evalItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Built {
-	const data = ctx.data, f = fieldsOf(ctx), e = defaultExpr(ctx), dsId = str(group.data);
+	const data = ctx.data, f = fieldsOf(ctx), e0 = defaultExpr(ctx), e = e0 && isWave(ctx, e0) ? `real(${e0})` : e0, dsId = str(group.data);
 	const shape = datasetShape(data, dsId);
 	const dom = firstDomain(ctx.mesh);
-	const unit = (x: string) => { const u = unitFor(data, x); return u ? { unit: u } : {}; };
+	const unit = (x: string) => { const u = unitFor(data, x === e && e0 ? e0 : x); return u ? { unit: u } : {}; };
 	const over = (): O | Built => (shape.entities && shape.kind === 'domain' ? (dom ? { over: [dom] } : { disabled: 'mesh the model first (needs a domain id)' }) : {});
 	switch (type) {
 		case 'point': {
@@ -553,13 +560,15 @@ export interface QuickView {
 	deformed?: boolean;
 }
 
-/** Expression of a field component: `.x .y .z` (`.r .z`, `.r .phi .z` axisym), magnitude as sqrt of the squares. */
-export function componentExpr(phys: string, field: string, comp: number, n: number, axisym: boolean): string {
-	const base = exprOf(phys, field);
-	if (n <= 1) return base;
+/** Expression of a field component: `.x .y .z` (`.r .z`, `.r .phi .z` axisym), magnitude as sqrt of the squares. With the
+ *  fields of the solution a part of a wave is written by the one name of the wave: `u_re` is u, `u_im` imag(u). */
+export function componentExpr(phys: string, field: string, comp: number, n: number, axisym: boolean, fields: readonly FieldData[] = []): string {
+	const own = givenName(fields, field, phys), base = exprOf(phys, own.name), part = (x: string) => (own.fn ? `${own.fn}(${x})` : x);
+	if (n <= 1) return part(base);
 	const names = axisym ? (n === 3 ? ['r', 'phi', 'z'] : ['r', 'z']) : ['x', 'y', 'z'].slice(0, n);
-	if (comp >= 0) return `${base}.${names[comp]}`;
-	return `sqrt(${names.map((c) => `${base}.${c}^2`).join(' + ')})`;
+	if (comp >= 0) return part(`${base}.${names[comp]}`);
+	// the length of the real part, not of the wave
+	return `sqrt(${names.map((c) => `${own.name === field ? `${base}.${c}` : `${own.fn ?? 'real'}(${base}.${c})`}^2`).join(' + ')})`;
 }
 
 /** "Save as plot group": one patch adding a 2D or 3D group (surface, contour when on, mesh when wireframe). */
@@ -579,7 +588,7 @@ export function quickViewPatch(ctx: PlotCtx, q: QuickView, on?: string): { patch
 		shadow = { ...(isObj(data) ? data : {}), results: { ...results(data), datasets: [...section(data, 'datasets'), n] } };
 	}
 	const f = fieldsOf(ctx);
-	const expr = componentExpr(q.physics || f.phys, q.field, q.comp, q.components, q.axisym);
+	const expr = componentExpr(q.physics || f.phys, q.field, q.comp, q.components, q.axisym, ctx.sol?.fields);
 	const unit = q.unit ? { unit: q.unit } : {};
 	const surf: O = { id: freshId(used, 'surf'), type: 'surface', expr, ...unit, ...(q.rule === 'robust' ? { range: { rule: 'p1-99' } } : {}), ...(q.colormap !== 'auto' ? { colormap: q.colormap } : {}), ...(q.log ? { log: true } : {}) };
 	const items: O[] = [surf];

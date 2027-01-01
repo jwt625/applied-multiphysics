@@ -13,7 +13,8 @@ import { datasetStudy, itemStudy, notSolvedText, sweepOfTable, unsolvedStudy } f
 import { isLetGo, LET_GO, type KeptTables } from '../state/kept-runs.ts';
 import { sweepMap, sweepSeries, type SweepLike, type SweepMap } from '../state/sweep.ts';
 import { evalGaps, NOT_HELD, quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
-import type { Mesh } from '@amp/spec/types';
+import type { FieldData, Mesh } from '@amp/spec/types';
+import { storedName } from '@amp/post/pairs';
 import { fmtEng, hertzOf } from '../gfx/ticks.ts';
 import { angleTable, type AngleTable } from '../gfx/pattern3d.ts';
 import { plotSteps } from './adapter.ts';
@@ -381,6 +382,20 @@ export interface Overlay2D {
 /** Whole-mesh domain ids (max / min of a plot item reduce over the full dataset). */
 const allDomains = (mesh: Mesh) => mesh.entities.domains.map((d) => d.id);
 
+/** The group with the stored name of a field where an item names a wave or a part of one (`solid.sxx` is `solid.sxx_re`), for the drawing. The plot's own text stays in `said`. */
+export function storedGroup(g: PlotGroup, fields: readonly FieldData[], step?: number): PlotGroup {
+	let other = false;
+	const items = g.items.map((it) => {
+		const expr = typeof it.expr === 'string' ? storedName(it.expr, fields, step) : it.expr;
+		if (expr === it.expr) return it;
+		other = true;
+		return { ...it, expr, said: it.expr } as PlotItem;
+	});
+	return other ? { ...g, items } : g;
+}
+/** The expression as the plot has it. */
+export const said = (it: PlotItem | null | undefined): string => str((it as { said?: unknown } | null | undefined)?.said ?? it?.expr);
+
 /** Max / min markers and point markers of a plot2d group (async; the post worker evaluates). */
 export async function overlay2d(rc: ResultsClient, spec: unknown, g: PlotGroup, run: ResultsRun, cmap: (t: number) => string, lu: { unit: string; f: number }, o: { step?: number | 'last'; eigen?: boolean } = {}): Promise<Overlay2D> {
 	// one step for every item (the step the colour field shows); eigenmodes have no absolute amplitude: no numbers
@@ -393,13 +408,16 @@ export async function overlay2d(rc: ResultsClient, spec: unknown, g: PlotGroup, 
 			if (it.type === 'maxmin') {
 				const show = str(it.show) || 'both';
 				for (const kind of show === 'both' ? (['max', 'min'] as const) : ([show as 'max' | 'min'])) {
-					const t = await rc.evaluate(spec, { data: str(it.data ?? g.data), kind, expr: str(it.expr), ...(it.unit ? { unit: it.unit } : {}), over: allDomains(run.mesh), method: (it.method as 'nodal') ?? 'nodal', ...(o.step !== undefined ? { steps: o.step } : {}) }, [run]);
+					const ask = (expr: string) => rc.evaluate(spec, { data: str(it.data ?? g.data), kind, expr, ...(it.unit ? { unit: it.unit } : {}), over: allDomains(run.mesh), method: (it.method as 'nodal') ?? 'nodal', ...(o.step !== undefined ? { steps: o.step } : {}) }, [run]);
+					let t = await ask(str(it.expr));
+					// the picture shows the real part of a wave, and so do its marks
+					if ((t.errors[0] ?? t.rows.at(-1)?.errors.find(Boolean) ?? '').includes('is complex')) t = await ask(`real(${str(it.expr)})`);
 					const k = t.columns.findIndex((c) => c.kind === 'item');
 					const row = t.rows.at(-1);
 					const v = row?.cells[k], m = row?.meta[k];
 					if (t.errors.length || typeof v !== 'number' || !m?.at) { fail(t.errors[0] ?? row?.errors[k] ?? `${kind}: no value`); continue; }
 					const u = t.columns[k]!.unit;
-					out.markers.push({ x: m.at[0]!, y: m.at[1]!, label: o.eigen ? `${kind} ${it.expr}` : `${kind} ${fmt(v)}${u ? ` ${u}` : ''}`, tip: o.eigen ? `${it.id}: ${kind} of ${it.expr} at (${fmt(m.at[0]! * lu.f)}, ${fmt(m.at[1]! * lu.f)}) ${lu.unit}; method ${m.method ?? it.method}; eigenmode: the amplitude is arbitrary, no value shown` : `${it.id}: ${kind} of ${it.expr} = ${v} ${u} at (${fmt(m.at[0]! * lu.f)}, ${fmt(m.at[1]! * lu.f)}) ${lu.unit}; method ${m.method ?? it.method}${m.n ? `, ${m.n} points` : ''}` });
+					out.markers.push({ x: m.at[0]!, y: m.at[1]!, label: o.eigen ? `${kind} ${said(it)}` : `${kind} ${fmt(v)}${u ? ` ${u}` : ''}`, tip: o.eigen ? `${it.id}: ${kind} of ${said(it)} at (${fmt(m.at[0]! * lu.f)}, ${fmt(m.at[1]! * lu.f)}) ${lu.unit}; method ${m.method ?? it.method}; eigenmode: the amplitude is arbitrary, no value shown` : `${it.id}: ${kind} of ${said(it)} = ${v} ${u} at (${fmt(m.at[0]! * lu.f)}, ${fmt(m.at[1]! * lu.f)}) ${lu.unit}; method ${m.method ?? it.method}${m.n ? `, ${m.n} points` : ''}` });
 				}
 			} else if (it.type === 'point') {
 				const ds = str(it.data);
@@ -407,7 +425,7 @@ export async function overlay2d(rc: ResultsClient, spec: unknown, g: PlotGroup, 
 				if (v.error) { fail(v.error); continue; }
 				for (let i = 0; i < v.points.length / v.dim; i++) {
 					const x = v.points[v.dim * i]!, y = v.points[v.dim * i + 1]!, val = v.values?.[i];
-					out.markers.push({ x, y, kind: 'probe', label: val !== undefined ? (Number.isFinite(val) ? `${fmt(val)}${v.unit ? ` ${v.unit}` : ''}` : 'N/A') : `${ds}`, tip: `${it.id}: ${ds} point ${i + 1} at (${fmt(x * lu.f)}, ${fmt(y * lu.f)}) ${lu.unit}${val !== undefined ? `; ${it.expr} = ${Number.isFinite(val) ? `${val} ${v.unit}` : 'N/A (outside the mesh)'}` : ''}` });
+					out.markers.push({ x, y, kind: 'probe', label: val !== undefined ? (Number.isFinite(val) ? `${fmt(val)}${v.unit ? ` ${v.unit}` : ''}` : 'N/A') : `${ds}`, tip: `${it.id}: ${ds} point ${i + 1} at (${fmt(x * lu.f)}, ${fmt(y * lu.f)}) ${lu.unit}${val !== undefined ? `; ${said(it)} = ${Number.isFinite(val) ? `${val} ${v.unit}` : 'N/A (outside the mesh)'}` : ''}` });
 				}
 			} else if (it.type === 'line') {
 				const nv = await rc.nodalValues(spec, str(it.expr), run, { ...so, ...(it.unit ? { unit: it.unit } : {}), ...(g.data ? { dataset: str(g.data) } : {}) });
@@ -430,7 +448,7 @@ export async function overlay2d(rc: ResultsClient, spec: unknown, g: PlotGroup, 
 				const NB = 32, bins: number[][] = Array.from({ length: NB }, () => []);
 				for (const [x0, y0, x1, y1, v] of segs) { const t = hi > lo ? (v - lo) / (hi - lo) : 0.5; bins[Math.min(NB - 1, Math.floor(t * NB))]!.push(x0, y0, x1, y1); }
 				out.lines = bins.map((b, k) => ({ segs: Float64Array.from(b), color: cmap((k + 0.5) / NB) })).filter((b) => b.segs.length);
-				out.lineRange = { min: lo, max: hi, unit: nv.unit, expr: str(it.expr) };
+				out.lineRange = { min: lo, max: hi, unit: nv.unit, expr: said(it) };
 			} else if (it.type === 'arrow') {
 				const m = run.mesh;
 				const comps = m.axisym ? ['r', 'z'] : ['x', 'y'];
@@ -454,7 +472,7 @@ export async function overlay2d(rc: ResultsClient, spec: unknown, g: PlotGroup, 
 				out.arrows = Float64Array.from(A);
 				out.arrowMax = 0.8 * h;
 				out.arrowNodes = Int32Array.from(nodes);
-				out.arrowNote = `${it.id}: arrows of ${it.expr} at the mesh node nearest each cell of a ${nx} x ${ny} grid; length proportional to |v|, longest = 0.8 cell (max |v| = ${fmt(vmax)} ${vx!.siUnit})`;
+				out.arrowNote = `${it.id}: arrows of ${said(it)} at the mesh node nearest each cell of a ${nx} x ${ny} grid; length proportional to |v|, longest = 0.8 cell (max |v| = ${fmt(vmax)} ${vx!.siUnit})`;
 			}
 		} catch (e) { fail(e instanceof Error ? e.message : String(e)); }
 	}

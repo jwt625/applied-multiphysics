@@ -3,6 +3,17 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+A result of a wave or an oscillation has one name, and plots of formulas move over the period.
+
+- Changed: a complex result is one quantity, such as `solid.sxx`, `solid.u.x` or `ac.p`, and no longer two entries for its real and imaginary part. A plot draws the real part. `real()`, `imag()`, `abs()`, `arg()` and `conj()` give the others. The list of names has one entry for each quantity and says so.
+- New: `arg()` in formulas, the phase in radians.
+- New: the animation over the phase works for formulas, such as the pressure in a solid `-(solid.sxx + solid.syy + solid.szz)/3`. Sums of fields turn with the phase. Products, squares and ratios are computed from the fields at 32 instants of the period, with one colour range as soon as all are computed.
+- Changed: a maximum, an integral, a value at a point or a table of a complex result ends with a message that names `abs()` and `real()`.
+- Fixed: two plots of "Sound that changes from a lithium niobate strip into a silicon strip" show the bent shape. Before, they could not read the displacement.
+- Names that end in `_re`, `_im` or `_abs` keep working in model files and links, with the same numbers.
+
 ## 0.3.15 - 2027-01-01
 
 Many large models are solved faster and with less memory: single solves of 2D waves, eddy currents and large 3D solids, and antennas in 3D. Frequency sweeps of 3D antennas, launchers and waveguides are 2.1 to 5 times as fast. You can set how much memory the page may use. Powers and gain of sweeps that combine a few solved frequencies were less accurate before and are corrected.

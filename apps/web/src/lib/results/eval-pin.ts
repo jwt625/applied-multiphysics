@@ -13,8 +13,20 @@ export const PIN_GROUP = 'ev_pins';
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const num = (v: number) => Number(v.toPrecision(10));
 
-/** Component suffix of a drawn field label ('sxx', 'u magnitude', 'u component 1', 'E_rphiz component phi'). */
+/** Part and name of a drawn field label: 'Re p', 'Im u', '|p|' (gfx/complex.ts partLabel). */
+const partOfLabel = (label: string): { fn: 'real' | 'imag' | 'abs' | null; rest: string } => {
+	const m = /^(Re|Im) (\S.*)$/.exec(label), a = /^\|(\S+)\|(.*)$/.exec(label);
+	return m ? { fn: m[1] === 'Re' ? 'real' : 'imag', rest: m[2]! } : a ? { fn: 'abs', rest: a[1]! + a[2]! } : { fn: null, rest: label };
+};
+/** Component suffix of a drawn field label ('sxx', 'u magnitude', 'u component 1', 'E_rphiz component phi', 'Re u component 0'). */
 export function exprOfLabel(label: string, physicsId: string | undefined, o: { axisym: boolean; dim: number; components?: number }): string | null {
+	const of = partOfLabel(label.trim());
+	if (of.fn) {
+		const e = exprOfLabel(of.rest, physicsId, o);
+		// the length of one part of a vector
+		if (e?.endsWith('.norm')) { const b = e.slice(0, -5), names = o.axisym ? ((o.components ?? 2) === 3 ? ['r', 'phi', 'z'] : ['r', 'z']) : ['x', 'y', 'z'].slice(0, o.components ?? o.dim); return of.fn === 'abs' ? e : `sqrt(${names.map((c) => `${of.fn}(${b}.${c})^2`).join(' + ')})`; }
+		return e && `${of.fn}(${e})`;
+	}
 	const m = /^(\S+)(?: (magnitude)| component (\S+))?$/.exec(label.trim());
 	if (!m) return null;
 	const base = physicsId ? `${physicsId}.${m[1]}` : m[1]!;
@@ -56,7 +68,8 @@ export function pinPatch(spec: unknown, rows: readonly PinRow[], o: { studies: s
 	const fresh = (stem: string) => { let k = 1; while (used.has(`${stem}${k}`) || used.has(`${stem}${k}_pt`)) k++; return `${stem}${k}`; };
 	const items: Array<Record<string, unknown>> = [];
 	for (const r of rows) {
-		const expr = exprOfLabel(r.field, o.physicsId, { axisym: o.axisym, dim: o.dim, ...(o.components?.(r.field.split(' ')[0]!) !== undefined ? { components: o.components(r.field.split(' ')[0]!)! } : {}) });
+		const of = partOfLabel(r.field), nc = o.components?.(of.rest.split(' ')[0]! + (of.fn ? '_re' : ''));
+		const expr = exprOfLabel(r.field, o.physicsId, { axisym: o.axisym, dim: o.dim, ...(nc !== undefined ? { components: nc } : {}) });
 		if (!expr) { skipped.push({ n: r.n, reason: `field '${r.field}' has no expression form` }); continue; }
 		const id = fresh('pin');
 		used.add(id); used.add(`${id}_pt`);

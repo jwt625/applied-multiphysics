@@ -373,7 +373,7 @@ export const TWOWAY_REGISTRATIONS: Registration[] = [
       crystals: crystalsSchema.optional(),
       euler: vector('1', 3).optional().meta({ description: 'advanced alternative to crystals: ZXZ Euler angles (phi, theta, psi), R = Rz(phi) Rx(theta) Rz(psi) maps crystal-frame to model-frame components, applied to every material that the crystals of the solid do not list' }),
       length: quantity('m', { gt: 0 }).optional().meta({ description: 'out-of-plane length of a 2D model: charges, currents, admittances and lumped elements belong to a device of this length (absent: results per metre)' }),
-      stress: z.union([z.boolean(), z.array(z.enum(['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'])).min(1)]).optional().meta({ description: 'frequency study: also return the stress of the solid, complex components sxx_re, sxx_im, ... in the axes of the model (peak values, with the piezoelectric part and the losses). true: all components; a list such as [sxx, syy]: only these, which saves memory in 3D' }),
+      stress: z.union([z.boolean(), z.array(z.enum(['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'])).min(1)]).optional().meta({ description: 'frequency study: also return the stress of the solid, complex components sxx, syy, ... in the axes of the model (peak values, with the piezoelectric part and the losses). true: all components; a list such as [sxx, syy]: only these, which saves memory in 3D' }),
     }),
     check: (n) => { const st = (n.settings ?? {}) as { euler?: unknown; crystals?: unknown }; return st.euler !== undefined && st.crystals !== undefined ? [{ path: ['settings'], message: 'give crystals or euler, not both' }] : []; } },
   { kind: 'coupling', type: 'acoustic-structure', owner: '@amp/physics', for: ['elastic', 'acoustics'],

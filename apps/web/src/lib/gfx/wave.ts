@@ -16,6 +16,8 @@ export interface Wave {
 	phase0: number;
 	/** name of the complex field */
 	base: string;
+	/** a formula: its name or text, which stays the label while it moves */
+	label?: string;
 }
 export type Factor = { re: number; im: number };
 
@@ -89,6 +91,12 @@ export function waveOfPair(p: { re: FieldData; im: FieldData; base: string }, pa
 	return { kind: part === 'abs' ? 'abs' : part === 'arg' ? 'arg' : 'part', parts: partsOf(p.re, p.im, comp), phase0: part === 'im' ? -Math.PI / 2 : 0, base: p.base };
 }
 
+/** The wave of a formula that is linear in the fields (results/adapter.ts `movingOf`): its parts at the nodes, in SI. */
+export function waveOfFormula(m: { of: 'part' | 'abs'; re: Float64Array; im: Float64Array | null }, like: Pick<FieldData, 'space' | 'step'>, label: string): Wave {
+	const part = (data: Float64Array, name: string): FieldData => ({ name, unit: '', space: like.space, components: 1, data, ...(like.step !== undefined ? { step: like.step } : {}) }) as FieldData;
+	return { kind: m.of, parts: [{ re: part(m.re, 'formula_re'), im: m.im && part(m.im, 'formula_im'), k: 0 }], phase0: 0, base: label, label };
+}
+
 export const isComplex = (w: Wave | null): boolean => !!w && w.parts.some((p) => p.im !== null);
 const cis = (t: number): [number, number] => [Math.cos(t), Math.sin(t)];
 
@@ -142,7 +150,7 @@ export function wavePeak(re: Float32Array, im: Float32Array | null, nc: number, 
 }
 
 /** Label of the animated quantity. */
-export const waveLabel = (w: Wave): string => (w.kind === 'mises' ? 'von Mises stress of Re(σ e^jφ)' : w.parts.length > 1 ? `|Re(${w.base} e^jφ)|` : `Re(${w.base}${w.parts[0]!.re.components > 1 ? ` component ${w.parts[0]!.k}` : ''} e^jφ)`);
+export const waveLabel = (w: Wave): string => (w.label ? (w.kind === 'abs' ? `Re(${/^abs\((.*)\)$/.exec(w.label)?.[1] ?? w.label} e^jφ)` : w.label) : w.kind === 'mises' ? 'von Mises stress of Re(σ e^jφ)' : w.parts.length > 1 ? `|Re(${w.base} e^jφ)|` : `Re(${w.base}${w.parts[0]!.re.components > 1 ? ` component ${w.parts[0]!.k}` : ''} e^jφ)`);
 
 /** Largest length of a vector field at the nodes (complex: |u|). */
 export function vectorPeak(re: ArrayLike<number>, im: ArrayLike<number> | null, c: number): number {

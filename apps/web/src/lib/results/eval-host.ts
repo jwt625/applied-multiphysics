@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The agent's ResultsHost in the workbench (lane R3, DevLog-028): evaluate / get_table read the displayed dataset
 // through the post worker (results/api.ts, the same tables as the Table tab and the headlines). Read-only.
+import { refused } from '@amp/post';
 import type { DatasetValuesJson, HostAnswer, ResultsHost, ResultsTableJson, AdhocEvaluation } from '@amp/agent';
 import { resultNodes, resultsOf } from '@amp/spec';
 import { notSolvedText, resultsClient, runOf, type PostLike, type ResultsRun, type RunSource } from './api.ts';
@@ -62,7 +63,8 @@ export function agentResultsHost(s: HostSession): ResultsHost {
 			return {
 				value: {
 					id: d.id, type: d.type, dim: d.dim, n, points, ...(d.s ? { s: Array.from(d.s) } : {}), ...(d.length !== undefined ? { length: d.length } : {}), ...(d.covered !== undefined ? { covered: d.covered } : {}),
-					values: d.values ? Array.from(d.values) : null, unit: d.unit, continuous: d.continuous, outside: d.outside, step: d.step, stepValue: d.stepValue, stepUnit: d.stepUnit, ...(d.error ? { error: d.error } : {}),
+					// numbers that are read, not drawn: a wave has to be taken apart first
+					values: d.values && !d.complex ? Array.from(d.values) : null, unit: d.unit, continuous: d.continuous, outside: d.outside, step: d.step, stepValue: d.stepValue, stepUnit: d.stepUnit, ...(d.error ? { error: d.error } : d.complex ? { error: refused(expr!) } : {}),
 				},
 				stale, study,
 			};

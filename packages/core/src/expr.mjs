@@ -1,4 +1,5 @@
 // Ported from eo-modulator-atlas/engine/src/postproc/expr.mjs at 0546007 (GPL-3.0-or-later). Changes: its import ./units.mjs resolves to the APA units superset with K; 2026-11-06 (DevLog-002 s.10): sin, cos, tan, atan2, exp, log (and log10) and real ^ with a non-constant or non-integer exponent evaluate through ./detmath.ts (IEEE + - * / and sqrt only, identical bits in every engine) instead of Math.*, so spec expressions that feed geometry are engine independent; the complex-argument sin / cos still use Math.cosh / Math.sinh for the imaginary part.
+// 2027-01-01 (DevLog-102): arg(); product and quotient with a real operand work part by part (the same bits as on the real and imaginary part alone); scope.resolve is told whether a name stands inside real(), imag() or arg().
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Expression language of the postprocessing engine (DevLog-030 P2, DevLog-031): own recursive-descent parser (no
 // eval, no Function, no property access), unit inference over SI dimension vectors, complex-aware evaluation over
@@ -45,7 +46,7 @@ export class ExpressionError extends Error {
 }
 
 const FUNCTIONS = {
-  abs: [1, 1], real: [1, 1], imag: [1, 1], conj: [1, 1], sqrt: [1, 1], exp: [1, 1], log: [1, 1], log10: [1, 1],
+  abs: [1, 1], real: [1, 1], imag: [1, 1], arg: [1, 1], conj: [1, 1], sqrt: [1, 1], exp: [1, 1], log: [1, 1], log10: [1, 1],
   sin: [1, 1], cos: [1, 1], tan: [1, 1], atan2: [2, 2], min: [1, Infinity], max: [1, Infinity], if: [3, 3],
 };
 export const EXPRESSION_FUNCTIONS = Object.freeze(Object.keys(FUNCTIONS));
@@ -251,6 +252,11 @@ const K = {
   mul([a, b], n) {
     const re = f64(n);
     if (!a.im && !b.im) { for (let i = 0; i < n; i++) re[i] = a.re[i] * b.re[i]; return { re, im: null }; }
+    if (!a.im || !b.im) {
+      const r = a.im ? b.re : a.re, z = a.im ? a : b, im = f64(n);
+      for (let i = 0; i < n; i++) { re[i] = z.re[i] * r[i]; im[i] = z.im[i] * r[i]; }
+      return { re, im };
+    }
     const ai = imOf(a, n), bi = imOf(b, n), im = f64(n);
     for (let i = 0; i < n; i++) { re[i] = a.re[i] * b.re[i] - ai[i] * bi[i]; im[i] = a.re[i] * bi[i] + ai[i] * b.re[i]; }
     return { re, im };
@@ -258,6 +264,7 @@ const K = {
   div([a, b], n) {
     const re = f64(n);
     if (!a.im && !b.im) { for (let i = 0; i < n; i++) re[i] = a.re[i] / b.re[i]; return { re, im: null }; }
+    if (!b.im) { const im = f64(n); for (let i = 0; i < n; i++) { re[i] = a.re[i] / b.re[i]; im[i] = a.im[i] / b.re[i]; } return { re, im }; }
     const ai = imOf(a, n), bi = imOf(b, n), im = f64(n);
     for (let i = 0; i < n; i++) {
       const d = b.re[i] * b.re[i] + bi[i] * bi[i];
@@ -283,6 +290,7 @@ const K = {
   },
   real([a], n) { return { re: Float64Array.from(a.re.subarray(0, n)), im: null }; },
   imag([a], n) { return { re: a.im ? Float64Array.from(a.im.subarray(0, n)) : f64(n), im: null }; },
+  arg([a], n) { const re = f64(n); for (let i = 0; i < n; i++) re[i] = D.atan2(a.im ? a.im[i] : 0, a.re[i]); return { re, im: null }; },
   conj([a], n) {
     if (!a.im) return { re: Float64Array.from(a.re.subarray(0, n)), im: null };
     const im = f64(n);
@@ -408,7 +416,8 @@ function cmpKernel(op) {
 
 /**
  * Compile an expression against a scope.
- * scope.resolve(name) -> null (unknown) | {kind: 'const', re, im?, dim, global?: boolean}
+ * scope.resolve(name, part) -> null (unknown); part: the name stands inside real(), imag() or arg()
+ *   | {kind: 'const', re, im?, dim, global?: boolean}
  *   | {kind: 'field', key, dim, complex, continuous, mesh?: string|null}
  * scope.describe?(name) -> string used in the unknown-name error (suggestions).
  * @returns {{src:string, ast:any, dim:number[], unit:string, complex:boolean, global:boolean, continuous:boolean,
@@ -424,7 +433,7 @@ export function compileExpression(src, scope) {
   };
   const constNode = (v, dim, extra = {}) => ({ dim, cplx: v.im !== 0, cont: true, konst: v, fn: () => v, ...extra });
 
-  function build(node) {
+  function build(node, part = false) {
     switch (node.k) {
       case 'num': return constNode(scalar(node.v), DIMLESS);
       case 'unit': {
@@ -434,21 +443,21 @@ export function compileExpression(src, scope) {
           // one position: the offending character inside the brackets (audit E6)
           err({ pos: node.pos + 1 + (e.pos ?? 0) }, `unit [${node.unit}]: ${e.detail}`);
         }
-        const a = build(node.a);
+        const a = build(node.a, part);
         return combine(node, 'mul', [a, constNode(scalar(u.factor), u.dim)], dimMul(a.dim, u.dim));
       }
       case 'ref': {
-        const r = scope.resolve(node.name);
+        const r = scope.resolve(node.name, part);
         if (!r) err(node, `unknown variable '${node.name}'${scope.describe ? scope.describe(node.name) : ''}`);
         if (r.kind === 'const') return constNode(scalar(r.re, r.im ?? 0), r.dim, { global: !!r.global });
         fields.set(r.key, r);
         const key = r.key;
         return { dim: r.dim, cplx: !!r.complex, cont: !!r.continuous, konst: null, fn: (ctx) => ctx.get(key) };
       }
-      case 'neg': { const a = build(node.a); return combine(node, 'neg', [a], a.dim); }
-      case 'not': { const a = build(node.a); return combine(node, 'not', [a], DIMLESS); }
+      case 'neg': { const a = build(node.a, part); return combine(node, 'neg', [a], a.dim); }
+      case 'not': { const a = build(node.a, part); return combine(node, 'not', [a], DIMLESS); }
       case 'bin': {
-        const a = build(node.a), b = build(node.b);
+        const a = build(node.a, part), b = build(node.b, part);
         switch (node.op) {
           case '+': sameDim(node, a, b, "'+' of"); return combine(node, 'add', [a, b], a.dim);
           case '-': sameDim(node, a, b, "'-' of"); return combine(node, 'sub', [a, b], a.dim);
@@ -475,10 +484,11 @@ export function compileExpression(src, scope) {
         }
       }
       case 'call': {
-        const args = node.args.map(build);
+        const inner = part || node.name === 'real' || node.name === 'imag' || node.name === 'arg', args = node.args.map((x) => build(x, inner));
         const [a] = args;
         switch (node.name) {
           case 'abs': case 'real': case 'imag': return combine(node, node.name, args, a.dim, undefined, false);
+          case 'arg': return combine(node, 'arg', args, DIMLESS, undefined, false);
           case 'conj': return combine(node, 'conj', args, a.dim);
           case 'sqrt': return combine(node, 'sqrt', args, dimPow(a.dim, 0.5));
           case 'exp': case 'log': case 'log10': case 'sin': case 'cos': case 'tan':

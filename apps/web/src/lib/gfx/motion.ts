@@ -23,19 +23,21 @@ export function largestPhase(re: ArrayLike<number>, im: ArrayLike<number>): numb
 
 /**
  * The displacement at a step, and the phase it is drawn at (null: a real field). `shown`: name of the drawn field; a plot
- * of the real or the imaginary part of the displacement or of another field deforms by that part of the displacement. `inst`: phase of the shown Re(u e^(j phi)).
+ * of the real or the imaginary part of the displacement or of another field deforms by that part of the displacement. `inst`: phase of the shown Re(u e^(j phi)). `at`: the phase of a picture that
+ * is computed instant by instant (a real mode then has the size of that instant).
  */
-export function displacement(fields: readonly FieldData[], step: number, shown?: string, inst?: number): { field: FieldData; phase: number | null; /** the stored parts (im null: a real field) */ re: FieldData; im: FieldData | null } | null {
+export function displacement(fields: readonly FieldData[], step: number, shown?: string, inst?: number, at?: number): { field: FieldData; phase: number | null; /** the stored parts (im null: a real field) */ re: FieldData; im: FieldData | null } | null {
 	const f = pickStep(fields.filter((x) => x.components === 3 && x.unit === 'm' && (x.space === 'H1P1' || x.space === 'H1P2')), step).field;
 	if (!f) return null;
 	const base = f.name.replace(/_(re|im)$/, ''), of = (part: string) => fields.find((x) => x.name === `${base}_${part}` && x.physics === f.physics && x.step === f.step && x.components === 3);
 	const re = of('re'), im = of('im');
-	if (base === f.name || !re || !im) return { field: f, phase: null, re: f, im: null };
+	const { elementNodal: _el, ...rest } = re ?? f;
+	if (base === f.name || !re || !im) return { field: at === undefined || f.step === undefined ? f : { ...rest, data: f.data.map((x) => Math.cos(at) * x) }, phase: null, re: f, im: null };
+	if (at !== undefined) return { field: { ...rest, name: base, data: complexPart(re.data, im.data, 'inst', at) }, phase: at, re, im };
 	// the parts of every complex field belong to the same two moments, so the shape goes with a drawn stress too
 	if (shown?.endsWith('_re')) return { field: re, phase: 0, re, im };
 	if (shown?.endsWith('_im')) return { field: im, phase: -Math.PI / 2, re, im };
 	const phase = shown === base && inst !== undefined ? inst : largestPhase(re.data, im.data);
-	const { elementNodal: _el, ...rest } = re;
 	return { field: { ...rest, name: base, data: complexPart(re.data, im.data, 'inst', phase) }, phase, re, im };
 }
 

@@ -105,3 +105,12 @@ test('a unit may follow a number directly inside a formula; products of units ne
 test('charges and other values down to atto', () => {
   for (const [u, f] of [['pC', 1e-12], ['fC', 1e-15], ['aC', 1e-18], ['aF', 1e-18], ['aJ', 1e-18]]) assert.equal(parseUnit(u).factor, f);
 });
+
+test('expr: parts of a complex value; a real factor or divisor leaves the bits of both parts alone', () => {
+  const vars = { a: { re: 0.1, im: 0.7, dim: V }, k: { re: 3, dim: DIMLESS } };
+  assert.ok(Math.abs(val('arg(a)', vars).re - Math.atan2(0.7, 0.1)) < 1e-15);
+  assert.equal(compileExpression('arg(a)', constScope(vars)).unit, '1');
+  assert.deepEqual(val('a / k', vars), { re: 0.1 / 3, im: 0.7 / 3 });
+  assert.deepEqual(val('a * k', vars), { re: 0.1 * 3, im: 0.7 * 3 });
+  assert.equal(val('real(-(a + a) / k)', vars).re, -(0.1 + 0.1) / 3);
+});

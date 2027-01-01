@@ -12,7 +12,7 @@ export interface ExprAst { k: 'num' | 'ref' | 'unit' | 'neg' | 'not' | 'bin' | '
 export type ScopeEntry =
   | { kind: 'const'; re: number; im?: number; dim: Dim; global?: boolean }
   | { kind: 'field'; key: string; dim: Dim; complex: boolean; continuous: boolean; mesh?: string | null };
-export interface ExprScope { resolve(name: string): ScopeEntry | null; describe?(name: string): string }
+export interface ExprScope { resolve(name: string, /** the name stands inside real(), imag() or arg() */ part?: boolean): ScopeEntry | null; describe?(name: string): string }
 export interface FieldValues { re: Float64Array; im: Float64Array | null }
 export interface CompiledExpression {
   src: string; ast: ExprAst; dim: number[]; unit: string; complex: boolean; global: boolean; continuous: boolean;

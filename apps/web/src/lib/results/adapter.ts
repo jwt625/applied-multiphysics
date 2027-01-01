@@ -12,14 +12,14 @@
 import type { Mesh, Solution } from '@amp/spec/types';
 import { parseEntityId, resolveQuantity, resultsOf, singleStep, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
 import {
-	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, scalarPerStep, compileFieldExpr, solutionSteps, NODE_REF, mapToPhysical,
+	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, scalarPerStep, compileFieldExpr, outermost, type ExprOptions, solutionSteps, NODE_REF, mapToPhysical,
 	sideNotes, bodySurface, phaseSlope, buildSpace, spaceBox, cellPeriods, flatBody, lineIn, locateIn, planeIn,
 	facetSides, facetsOfBoundaries, notDefinedText, solvedCells,
 	type CutPointsDataset, type EdgeDataset, type LineDataset, type PointSet, type Region, type EvalResult, type SolvedOf, type SolvedUse,
 	type BodySurface, type CellPeriod, type MappedSet, type PlaneDataset, type Space, type SpaceOp, type Triangles,
 } from '@amp/post';
 import { NPC, nCells } from '@amp/physics/common/mesh';
-import { NOT_SELECTED, notSolvedText, type AdhocRequest, type CellMeta, type CellPoints, type DatasetValues, type NodalValues, type ParamMap, type ResultTable, type TableColumn, type TableRow } from './api.ts';
+import { NOT_SELECTED, notSolvedText, type AdhocRequest, type CellMeta, type CellPoints, type DatasetValues, type Moving, type NodalValues, type ParamMap, type ResultTable, type TableColumn, type TableRow } from './api.ts';
 export { NOT_SELECTED };
 import { FRESH } from '@amp/spec/fresh';
 
@@ -590,7 +590,22 @@ function cellsWith(f: { unsolvedAt(ps: PointSet): Uint8Array | null }, mesh: Mes
 	return off ? off.map((x) => 1 - x) : null;
 }
 
-export function evalDataset(spec: unknown, id: string, expr: string | null, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; memo?: DatasetMemo; more?: readonly string[]; open?: boolean; bodies?: Uint8Array } = {}): DatasetValues {
+/**
+ * How the value of a formula moves with the phase of the waves in it (DevLog-102). Linear in the fields: its parts at the
+ * points (SI), value = re cos(phi) - im sin(phi); they are the formula at phase 0 and, with the sign turned, a quarter period on.
+ * Otherwise it has to be computed at each instant. null: nothing in it moves.
+ */
+export function movingOf(sol: Solution, expr: string, ps: PointSet, o: ExprOptions & { mesh: Mesh }): Moving | null {
+	const how = { ...o, real: true, space: ps.map?.space ?? null }, out = outermost(expr), whole = compileFieldExpr(sol, expr, how);
+	// the phase itself is a number of the whole wave, not a value at an instant
+	if (whole.motion === 'none' || out.fn === 'arg') return null;
+	const inner = out.fn ? compileFieldExpr(sol, out.inner, how) : whole, by = inner.complex || !out.fn ? inner : whole;
+	if (by.motion !== 'linear') return { kind: 'formula', still: whole.still };
+	const src = by === inner ? out.inner : expr, at = (phase: number) => compileFieldExpr(sol, src, { ...how, wave: { phase } }).evaluate(ps);
+	return { kind: 'linear', of: by === inner && out.fn ? 'abs' : 'part', re: Float64Array.from(at(0)), im: by.waves ? at(Math.PI / 2).map((x) => -x) : null, still: whole.still };
+}
+
+export function evalDataset(spec: unknown, id: string, expr: string | null, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; memo?: DatasetMemo; more?: readonly string[]; open?: boolean; bodies?: Uint8Array; motion?: boolean; phase?: number } = {}): DatasetValues {
 	const ix = indexSpec(spec), sol = run.solution, mesh = run.mesh;
 	const st = sol.steps;
 	const empty = (error: string, step = 0): DatasetValues => ({ id, type: 'solution', dim: mesh.dim, points: new Float64Array(0), values: null, unit: '', siUnit: '', continuous: true, outside: [], step, stepValue: st ? (st.values[step] ?? null) : null, stepUnit: st?.unit ?? null, error });
@@ -607,7 +622,7 @@ export function evalDataset(spec: unknown, id: string, expr: string | null, run:
 	const pid = physicsIdOf(ix, c.study);
 	// line and point datasets: DG0 fields through the @amp/post corner recovery (smooth: no staircase along a cut line,
 	// jumps kept at domain interfaces; the 2D view's rule); max / min / integrals keep the exact cell values
-	const how = { mesh, params: run.params, step, smooth: true, solved: solvedOf(spec, mesh, c.study, b.kind === 'plane' || b.kind === 'space' ? 'map' : 'values'), ...(pid ? { physicsId: pid } : {}) };
+	const how = { mesh, params: run.params, step, smooth: true, real: true, solved: solvedOf(spec, mesh, c.study, b.kind === 'plane' || b.kind === 'space' ? 'map' : 'values'), ...(pid ? { physicsId: pid } : {}) };
 	let tri: Triangles | null = null, body: BodySurface | null = null;
 	if (b.kind === 'plane') tri = b.tri;
 	else if (b.kind === 'space') {
@@ -629,11 +644,12 @@ export function evalDataset(spec: unknown, id: string, expr: string | null, run:
 	for (let i = 0; i < ps.n; i++) if (ps.cell[i]! < 0) out.outside.push(i);
 	if (expr === null) return out;
 	try {
-		const r = evalPoint(sol, expr, ps, how);
+		const r = evalPoint(sol, expr, ps, o.phase !== undefined ? { ...how, wave: { phase: o.phase, instant: true } } : how);
 		const disp = displayOf(r.dim, r.unit, o.unit);
 		out.values = r.values.map(disp.conv);
 		if (ps.map?.space.arrays.length) out.turn = phaseSlope(ps.map.space, sol, step);
-		out.unit = disp.unit; out.siUnit = r.unit; out.continuous = r.continuous; out.factor = disp.conv(1) - disp.conv(0);
+		out.unit = disp.unit; out.siUnit = r.unit; out.continuous = r.continuous; if (r.complex) out.complex = true; out.factor = disp.conv(1) - disp.conv(0);
+		if (o.motion) out.motion = movingOf(sol, expr, ps, how);
 	} catch (e) { out.error = msg(e); }
 	if (o.more) out.more = o.more.map((x) => { try { const r = evalPoint(sol, x, ps, how); return { values: Float64Array.from(r.values), unit: r.unit }; } catch (e) { return { error: msg(e) }; } });
 	return out;
@@ -671,7 +687,7 @@ function pointsIn(mesh: Mesh, points: CellPoints | 'cells'): PointSet {
 	return { ...FRESH, mesh, n, x, cell: at.cell, ref: at.ref };
 }
 
-export function evalNodal(spec: unknown, expr: string, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; dataset?: string; at?: CellPoints | 'cells' } = {}): NodalValues {
+export function evalNodal(spec: unknown, expr: string, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; dataset?: string; at?: CellPoints | 'cells'; motion?: boolean; phase?: number } = {}): NodalValues {
 	const sol = run.solution, mesh = run.mesh;
 	const space = mesh.cells.type === 'tri6' || mesh.cells.type === 'tet10' ? 'H1P2' : 'H1P1';
 	const fail = (error: string, step = 0): NodalValues => ({ values: null, space, unit: '', siUnit: '', continuous: true, step, meshHash: mesh.hash, error });
@@ -689,10 +705,10 @@ export function evalNodal(spec: unknown, expr: string, run: AdapterRun, o: { ste
 	try { step = stepFor(sol, o.step, rootSteps); } catch (e) { return fail(msg(e)); }
 	try {
 		const pid = study ? physicsIdOf(ix, study) : undefined;
-		const f = compileFieldExpr(sol, expr, { mesh, params: run.params, step, ...(o.at ? { smooth: true } : {}), ...(study ? { solved: solvedOf(spec, mesh, study, 'map') } : {}), ...(pid ? { physicsId: pid } : {}) });
-		const v = f.evaluate(o.at ? pointsIn(mesh, o.at) : nodePoints(mesh));
+		const how = { mesh, params: run.params, step, real: true, ...(o.at ? { smooth: true } : {}), ...(study ? { solved: solvedOf(spec, mesh, study, 'map') } : {}), ...(pid ? { physicsId: pid } : {}) };
+		const f = compileFieldExpr(sol, expr, o.phase !== undefined ? { ...how, wave: { phase: o.phase, instant: true } } : how), ps = o.at ? pointsIn(mesh, o.at) : nodePoints(mesh), v = f.evaluate(ps);
 		const disp = displayOf(f.dim, f.unit, o.unit);
-		return { values: v.map(disp.conv), space, unit: disp.unit, siUnit: f.unit, continuous: f.continuous, step, meshHash: mesh.hash };
+		return { values: v.map(disp.conv), space, unit: disp.unit, siUnit: f.unit, continuous: f.continuous, step, meshHash: mesh.hash, ...(o.motion ? { motion: movingOf(sol, expr, ps, how) } : {}) };
 	} catch (e) { return fail(msg(e), step); }
 }
 
