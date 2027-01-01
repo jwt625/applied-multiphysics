@@ -16,6 +16,7 @@
 
 import { resolveRealKernel, WASM_MIN_FRONT } from './wasm/front-real.mjs';
 import { allocRealFactorStorage, choleskySolveWasm, useWasmSolve } from './wasm/solve-real.mjs';
+import { eliminationOrder } from './graph-order.ts';
 
 /**
  * Opt-in timing sink. Set `timingSink.records = []` to collect one record per solver call
@@ -648,8 +649,9 @@ function etreeOf(pat, perm, pinv) {
  * Symbolic analysis of a symmetric pattern for supernodal Cholesky (and for L-VEC's LDL^T numeric phase).
  *
  * @param {{n:number,rowptr:Int32Array,colidx:Int32Array}} pat full symmetric CSR pattern (diagonal present)
- * @param {{perm?:Int32Array, ordering?:'amd'|'nd', x?:Float64Array, y?:Float64Array, relax?:boolean}} [opts]
- *   perm: fill-reducing order (new -> old) to start from; else `ordering` ('amd', default; 'nd' needs x, y).
+ * @param {{perm?:Int32Array, ordering?:'amd'|'graph'|'nd', x?:Float64Array, y?:Float64Array, relax?:boolean}} [opts]
+ *   perm: fill-reducing order (new -> old) to start from; else `ordering` ('amd', default: minimum degree, or dissection of
+ *   the graph for large factors, ./graph-order.ts; 'graph': dissection is always tried; 'nd': by coordinates, needs x, y).
  *   The returned `perm` is that order followed by a postorder of the elimination tree (same fill).
  *   relax: relaxed supernode amalgamation (explicit zeros for larger dense blocks; default true).
  * @returns {Object} sym with fields
@@ -668,8 +670,12 @@ function etreeOf(pat, perm, pinv) {
 export function onSymbolic(fn) { const before = symbolicListener; symbolicListener = fn; return before; }
 let symbolicListener = null;
 
+export { eliminationOrder };
 export function analyze(pat, opts = {}) {
+  const t0 = performance.now(), perm = opts.perm || opts.ordering === 'nd' ? null : eliminationOrder(pat, opts.ordering === 'graph' ? { tryAbove: 0 } : {}), t1 = performance.now();
+  if (perm) opts = { ...opts, perm };
   const sym = symbolic(pat, opts);
+  if (perm) sym.timing.ordering_ms = t1 - t0;
   symbolicListener?.(sym);
   return sym;
 }

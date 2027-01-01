@@ -14,7 +14,7 @@ export { DEFAULT_COMPLEX_SOLVE, setDefaultComplexSolve, wasmComplexSolveSupporte
 export type { ComplexSolveKind } from './wasm/solve-complex.mjs';
 /** Warning text when the requested real kernel is not the one used ('wasm' without SIMD), else null. */
 export function realFactorFallbackWarning(kind: 'blocked' | 'wasm' | null | undefined): string | null;
-/** Default 'blocked'; WASM is opt-in. */
+/** Default 'wasm' (since DevLog-100); 'blocked' (JavaScript) without SIMD. */
 export let DEFAULT_FACTOR: FactorKind;
 export function setDefaultFactor(k: FactorKind): FactorKind;
 /** Complex-symmetric supernodal LDL^T of the requested kind ('wasm' falls back to 'blocked' without SIMD). */

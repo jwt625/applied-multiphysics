@@ -27,7 +27,6 @@ import { FRESH } from '@amp/spec/fresh';
 import { solveDriven, drivenReadiness } from './driven.ts';
 import { emCellReadiness, permittivities, runEmCell, symEigen3 } from './bloch.ts';
 import { CellEval, tensorMatrices } from './elements.ts';
-import { cellDissection } from './order.ts';
 import { solvedStudy } from '../studies.ts';
 import { C0, inCellOrder, refTables, toHcurlMesh, type HcurlMesh } from './base.ts';
 import { cellForm, energyFields, energyOf, magnetic, magneticFields, permittivityFields, volumes } from './fields.ts';
@@ -455,18 +454,7 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
     useAms = bytes > EM3D_DIRECT_MAX_BYTES;
     solverReason = `auto: direct factor ${(bytes / 2 ** 20).toFixed(0)} MiB ${useAms ? '>' : '<='} ${EM3D_DIRECT_MAX_BYTES / 2 ** 20} MiB`;
   }
-  if (p.tensors && !useAms) {
-    // cut through the cells: far less fill than minimum degree on a long body
-    const cells: number[] = [], centre = new Float64Array(3 * nT), dofs = new Int32Array(ndt * nT).fill(-1), at = new Int32Array(nDof).fill(-1);
-    for (let i = 0; i < nf; i++) at[R.inv[i]!] = i;
-    for (let t = 0; t < nT; t++) {
-      if (p.mask && !p.mask[t]) continue;
-      cells.push(t);
-      for (let i = 0; i < 4; i++) for (let d = 0; d < 3; d++) centre[3 * t + d]! += hm.nodes[3 * hm.tets[4 * t + i]! + d]! / 4;
-      for (let i = 0; i < ndt; i++) dofs[ndt * t + i] = at[space.tetDofs[ndt * t + i]!]!;
-    }
-    sym = analyze(R.pat, { perm: cellDissection(R.pat, cells, dofs, ndt, centre) });
-  }
+  if (p.tensors && !useAms) sym = analyze(R.pat, { ordering: 'graph' });
   const sigma = useAms ? sigmaBelow : sigmaShift;
   const amsRtol = p.solverRtol ?? EM3D_AMS_RTOL;
   if (!(amsRtol > 0 && amsRtol < 1)) throw new Error(`em3d: solverRtol ${amsRtol}: expected 0 < rtol < 1`);

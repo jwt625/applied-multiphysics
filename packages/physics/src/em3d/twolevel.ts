@@ -17,8 +17,6 @@ export interface TwoLevelInput {
   pat: Csr;
   /** unknowns of the direct block, in increasing order */
   coarse: Int32Array;
-  /** elimination order (new -> old) of the direct block */
-  order: (pat: Csr) => Int32Array;
   /** gradient of each scalar function as rows [unknown -> (function, factor)], and the number of functions */
   grad: Rows; nGrad: number;
 }
@@ -57,7 +55,7 @@ export class TwoLevel {
     const colidx = new Int32Array(nnz), src = new Int32Array(nnz); nnz = 0;
     for (let i = 0; i < nc; i++) for (let q = pat.rowptr[coarse[i]!]!; q < pat.rowptr[coarse[i]! + 1]!; q++) { const c = to[pat.colidx[q]!]!; if (c >= 0) { colidx[nnz] = c; src[nnz++] = q; } }
     const cpat = { n: nc, rowptr, colidx, nnz } as Csr;
-    this.sym = analyze(cpat, { perm: o.order(cpat) });
+    this.sym = analyze(cpat, { ordering: 'graph' });
     // the factorisation reads the entries of the block from the matrix of all unknowns, without a copy
     const from = this.sym.lowerSrc; for (let q = 0; q < from.length; q++) from[q] = src[from[q]!]!;
     // transpose of the gradient, pattern of G^T A G

@@ -311,9 +311,8 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
 
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1)), R = restrict(pat, K, free), nf = R.pat.n;
   const Ims = Float64Array.from(R.src, (z) => Ms[z]!);
-  const px = Float64Array.from(R.inv, (v) => m.nodes[2 * v]!), py = Float64Array.from(R.inv, (v) => m.nodes[2 * v + 1]!);
   timer.stop('assemble');
-  const sym = timer.time('analyze', () => analyze(R.pat, { ordering: 'nd', x: px, y: py }));
+  const sym = timer.time('analyze', () => analyze(R.pat));
 
   // ---- excitations: stated currents, then one ampere per coil for the matrix
   const loose = turns.filter((x) => !x.held || x.tied), tied = loose.flatMap((x, j) => (x.tied ? [j] : [])), back = axi ? [] : turns.filter((x) => x.held);

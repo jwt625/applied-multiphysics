@@ -282,7 +282,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     beams.set(b.id, { ...beamOf(spec, b.id, (b.settings as { incoming: Record<string, unknown> }).incoming, kind === 'acoustics' ? 'Pa' : pol === 'TM' ? 'V/m' : 'A/m'), cell: c0 });
   }
   timer.stop('assemble');
-  // pattern (cells + dense port blocks) and nested-dissection symbolic analysis, shared by all frequencies
+  // pattern (cells + dense port blocks) and symbolic analysis, shared by all frequencies
   const solver = timer.time('analyze', () => new Wave2DSolver(mesh, md.mask, pml, portDefs, dirFacets, { factor: opts.factor ?? null, periodic, ...(opts.envelopeMaxBytes !== undefined ? { envelopeMaxBytes: opts.envelopeMaxBytes } : {}) }));
   const orderPorts = cellPorts ? new OrderPorts(mesh, solver, portDefs, periodic!, bcs.filter((b) => b.type !== 'port' && b.type !== 'periodic').flatMap(facetsOf)) : null;
   const portAngle = (() => { const a = (portBcs[exciteIdx]?.settings as { angle?: unknown } | undefined)?.angle; return a !== undefined ? q(spec, a, `${portBcs[exciteIdx]!.id}.angle`) : 0; })();
@@ -297,7 +297,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   const sfx = (i: number) => (nSteps > 1 ? `_${i}` : '');
   const noWave: string[] = []; let noWaveSteps = 0;
   let dofMax = 0, resMax = 0;
-  const statsSolver = `complex supernodal LDL^T (${opts.factor ?? 'default'} front kernel, nested dissection, iterative refinement)`;
+  const statsSolver = `complex supernodal LDL^T (${opts.factor ?? 'default'} front kernel, iterative refinement)`;
   const steps = turns ? { kind: 'param' as const, name: 'direction', values: Float64Array.from(pwDirs, (d) => (d * 180) / Math.PI), unit: 'deg' } : freqSteps(freqs);
   for (let fi = 0; fi < nSteps; fi++) {
     checkAbort(ctx.signal);

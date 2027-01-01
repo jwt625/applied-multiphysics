@@ -46,6 +46,6 @@ test('WASM complex LDL^T front update = JS blocked factor', { skip: !wasmLdltSup
   assert.ok(d / mx < 1e-12, `rel diff ${d / mx}`);
 });
 
-test('factor selector: WASM stays opt-in (default blocked)', () => {
-  assert.equal(DEFAULT_FACTOR, 'blocked');
+test('factor selector: WASM is the default (without SIMD: graph-order-nosimd.test.mjs)', () => {
+  assert.equal(DEFAULT_FACTOR, 'wasm');
 });

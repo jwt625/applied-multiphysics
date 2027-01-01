@@ -1,9 +1,9 @@
-// Ported from advanced-packaging-atlas/engine/src/em2d/ldlt-select.mjs at fe39985 (GPL-3.0-or-later). Changes: moved from em2d/ to la/; import ../la/ldlt.mjs -> ./ldlt.mjs; default stays 'blocked' (WASM opt-in); real-kernel selection re-exported from ./wasm/front-real.mjs (DevLog-016).
+// Ported from advanced-packaging-atlas/engine/src/em2d/ldlt-select.mjs at fe39985 (GPL-3.0-or-later). Changes: moved from em2d/ to la/; import ../la/ldlt.mjs -> ./ldlt.mjs; default 'wasm'; real-kernel selection re-exported from ./wasm/front-real.mjs (DevLog-016).
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Factorization selector for the em2d / em3d complex LDL^T (lane L7 wave 5): 'base' (la/ldlt.mjs
 // ComplexSupernodalLDLT), 'blocked' (JS, 4-column front update), 'wasm' (WebAssembly f64x2 front update, falls back to
 // 'blocked' when SIMD is unavailable; factorFallbackWarning names that fallback, lane L13 / audit A3 M9).
-// Default: DEFAULT_FACTOR. License: GPL-3.0-or-later.
+// Default: DEFAULT_FACTOR ('wasm' since DevLog-100). License: GPL-3.0-or-later.
 
 import { ComplexSupernodalLDLT } from './ldlt.mjs';
 import { BlockedComplexLDLT } from './ldlt-blocked.mjs';
@@ -24,7 +24,7 @@ export function realFactorFallbackWarning(kind) {
   return k === 'wasm' && !realOk() ? "real factor 'wasm' requested but the WebAssembly SIMD module cannot be compiled (no SIMD, or the CSP lacks 'wasm-unsafe-eval'): using the blocked JS factor (same results, slower)" : null;
 }
 
-export let DEFAULT_FACTOR = 'blocked';
+export let DEFAULT_FACTOR = 'wasm';
 export const setDefaultFactor = (k) => (DEFAULT_FACTOR = k);
 
 /** opts: single, keepWork (see ComplexSupernodalLDLT). */

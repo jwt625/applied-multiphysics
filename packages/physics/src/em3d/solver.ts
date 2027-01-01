@@ -17,7 +17,6 @@ import { restrict, type Csr } from '../common/scalar.ts';
 import { RESIDUAL, track } from '../common/convergence.ts';
 import { FLAT, flatness, tetGrads } from './index.ts';
 import { toHcurlMesh, type HcurlMesh } from './base.ts';
-import { cellDissection } from './order.ts';
 import { TwoLevel, multiply } from './twolevel.ts';
 import { CellEval, Faces, cmul, tensorMatrices, type Cx, type Tensor } from './elements.ts';
 
@@ -97,19 +96,18 @@ export class DrivenSolver {
     const to = new Int32Array(full.nnz).fill(-1), slots = this.slots;
     for (let q = 0; q < R.src.length; q++) to[R.src[q]!] = q;
     for (let i = 0; i < slots.length; i++) slots[i] = to[slots[i]!]!;
-    const n = R.pat.n, centre = new Float64Array(3 * hm.nTets), dofs = new Int32Array(ndt * hm.nTets), cells: number[] = [];
+    const n = R.pat.n, dofs = new Int32Array(ndt * hm.nTets), cells: number[] = [];
     for (let t = 0; t < hm.nTets; t++) {
       if (!mask[t]) continue;
       cells.push(t);
       for (let i = 0; i < ndt; i++) dofs[ndt * t + i] = R.map[tetDofs[ndt * t + i]!]!;
-      for (let i = 0; i < 4; i++) for (let d = 0; d < 3; d++) centre[3 * t + d]! += mesh.nodes[3 * hm.tets[4 * t + i]! + d]! / 4;
     }
     let iterative = solver === 'iterative' || (solver === 'auto' && order === 2 && n > DIRECT_MAX_UNKNOWNS), bytes = 0;
     // the memory of the solver that is used is told, not that of the one tried first
     const tell = onSymbolic(null);
     try {
     if (!iterative) {
-      this.sym = analyze(R.pat, { perm: cellDissection(R.pat, cells, dofs, ndt, centre) });
+      this.sym = analyze(R.pat, { ordering: 'graph' });
       bytes = 16 * (this.sym.nnzLStored + this.sym.maxFront ** 2);
       if (solver === 'auto' && order === 2 && bytes > DIRECT_MAX_BYTES) iterative = true;
     }
@@ -119,8 +117,7 @@ export class DrivenSolver {
       for (let e = 0; e < nE; e++) if (R.map[e]! >= 0) direct[R.map[e]!] = 1;
       const slow = wave ? this.underResolved(cells, wave) : null;
       for (const t of cells) if (layer?.[t] || slow?.has(t) || flatness(mesh.nodes, hm.tets, t) < FLAT) for (let i = 0; i < ndt; i++) if (dofs[ndt * t + i]! >= 0) direct[dofs[ndt * t + i]!] = 1;
-      const coarse: number[] = [], at = new Int32Array(n).fill(-1); direct.forEach((v, i) => { if (v) { at[i] = coarse.length; coarse.push(i); } });
-      const cd = dofs.map((d, i) => (mask[Math.floor(i / ndt)] && d >= 0 ? at[d]! : -1));
+      const coarse: number[] = []; direct.forEach((v, i) => { if (v) coarse.push(i); });
       // scalar functions: vertices off the conductors, one bubble per free edge; edge function a-b = grad with -1 at a, +1 at b
       const fn = new Int32Array(nV + nE).fill(-1), live = new Uint8Array(nV); let na = 0;
       for (let e = 0; e < nE; e++) if (R.map[e]! >= 0) { live[hm.edges[2 * e]!] = 1; live[hm.edges[2 * e + 1]!] = 1; }
@@ -128,7 +125,7 @@ export class DrivenSolver {
       for (let e = 0; e < nE; e++) if (R.map[nE + e]! >= 0) fn[nV + e] = na++;
       const ptr = new Int32Array(n + 1), col: number[] = [], val: number[] = [];
       for (let i = 0; i < n; i++) { const d = R.inv[i]!; const put = (f: number, v: number): void => { if (f >= 0) { col.push(f); val.push(v); } }; if (d < nE) { put(fn[hm.edges[2 * d]!]!, -1); put(fn[hm.edges[2 * d + 1]!]!, 1); } else if (d < 2 * nE) put(fn[nV + d - nE]!, 1); ptr[i + 1] = col.length; }
-      this.two = new TwoLevel({ pat: R.pat, coarse: Int32Array.from(coarse), grad: { ptr, col: Int32Array.from(col), val: Float64Array.from(val) }, nGrad: na, order: (p) => cellDissection(p, cells, cd, ndt, centre) });
+      this.two = new TwoLevel({ pat: R.pat, coarse: Int32Array.from(coarse), grad: { ptr, col: Int32Array.from(col), val: Float64Array.from(val) }, nGrad: na });
       this.sym = this.two.sym; bytes = 16 * (this.sym.nnzLStored + this.sym.maxFront ** 2);
     }
     } finally { onSymbolic(tell); }

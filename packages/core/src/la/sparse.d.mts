@@ -25,6 +25,8 @@ export function matVec(pat: CsrPattern, val: Float64Array, x: Float64Array, out?
 export function ndOrder(pat: CsrPattern, x: Float64Array, y: Float64Array, leaf?: number): Int32Array;
 /** Approximate minimum degree; perm new -> old. */
 export function amdOrder(pat: CsrPattern, options?: { denseFactor?: number }): Int32Array;
+/** Minimum degree, or dissection of the graph for large factors (tryAbove 0: always tried); perm new -> old. */
+export function eliminationOrder(pat: CsrPattern, options?: { small?: number; tryAbove?: number }): Int32Array;
 export function analyze(pat: CsrPattern, opts?: AnalyzeOptions): SymbolicAnalysis;
 /** Called with every new symbolic analysis, before the numeric factor; returns the listener it replaces. */
 export function onSymbolic(fn: ((sym: SymbolicAnalysis) => void) | null): ((sym: SymbolicAnalysis) => void) | null;
