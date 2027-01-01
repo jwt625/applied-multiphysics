@@ -79,6 +79,18 @@ The limit per page becomes a measured budget per device and not one fixed number
 
 **Gate 0.** The coordinator orders waves 1 to 4 by measured share of time and memory. An idea whose upper bound in the study is under 1.3 times in both time and memory for its target class is dropped, with its number.
 
+**Gate 0, decided 2026-12-31 23:53 PST** from `research/solver-ledger.md` (342 of 361 studies, 5,261 s), `factor-study.md` and `gpu-study.md`. Time per class: driven 3D waves 43 %, modes of 3D solids 14 %, modes of 3D waves 10 %, driven 3D solids 10 %, 3D heat and potentials 7 %, all 2D 13 %. Studies with several points hold 70 %.
+| Order | Work | Why | State |
+|---|---|---|---|
+| 1 | Driven 3D waves: fields and factors reused between frequencies, lists of frequencies on several workers, products in WASM | 43 % of the time; lists of frequencies (27 %) use one worker today, parameter sweeps up to 4 | in work |
+| 2 | Orders and corrected 32 bit factors | factor and triangular solves 40 %; memory 3 to 4 times less together (from the factor study, not measured together) | in work |
+| 3 | Solids on the GPU from the cells | size: 0.5 GB per 2 million unknowns (E); linear solve 7 to 16 times faster | starts now |
+| 4 | Modes: orthogonalization and joining of children in WASM, fused kernels | 16 to 24 % of the time | after 2 |
+| 5 | Threads over branches and split fronts; one budget for cores and memory with the workers of a sweep | 3.3 to 5 times (simulated) for single large solves; no gain where a sweep fills the cores | after 2 |
+| 6 | Assembly and stresses | 11 %; most of a run once the solve is fast | after 3 |
+| 7 | Fronts to disk, page with need of memory before Compute | size | last |
+Warning from the ledger: the median study gets only 1.39 times faster even if factor and triangular solves cost nothing. Small models do not gain; the aim is the long and the large ones.
+
 ### Wave 1: less work on one core
 - 1A Ordering: nested dissection on the matrix graph, without coordinates, chosen per matrix by the smaller factor.
 - 1B Kernels: cache-blocked dense update for real and complex, 32 and 64 bit; WASM factor for 2D waves, eddy currents and heat harmonics.
@@ -131,11 +143,11 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
 ## 10. Tasks
 - [x] Scope
 - [x] Guard for heavy jobs, tested: limit, alone, waiting
-- [ ] 0A Cost ledger
+- [x] 0A Cost ledger (19 heavy studies and timings still run)
 - [ ] 0B Browser limits
 - [x] 0C Factor study
 - [x] 0D GPU study
-- [ ] Gate 0
+- [x] Gate 0
 - [ ] Wave 1
 - [ ] Wave 2
 - [ ] Wave 3
@@ -172,3 +184,4 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
 - 2026-12-31 23:35 PST Disk fell to 3.6 GB and the guard started nothing from about 23:20 on. Deleted: throwaway browser profiles and matrices of the two finished studies (1 GB). Limits now: 8 GB for all jobs together, start above 4.5 GB of free disk, stop below 3 GB as before.
   The GPU timings of about 22:50 may be somewhat too slow: runs of the work on orders went beside them, outside the guard. The decision does not depend on it (7 to 16 times).
 - 2026-12-31 23:44 PST Disk has room again (another session moved pictures away). Guard back to 10 GB together and 6 GB of free disk to start.
+- 2026-12-31 23:53 PST Gate 0 decided (section 5). Found in the code: sweeps of a parameter already run on up to 4 workers in the browser, which neither the ledger nor the plan had counted. Time left, estimate from the pace of this evening: solver 20 to 35 hours, interface 10 to 18 hours, side by side.
