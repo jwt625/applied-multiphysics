@@ -79,7 +79,8 @@
 	import { drawn, ended, FIRST, growing, picked, PLOT_AFTER_MS, started, type Front, type FrontView } from '../state/front';
 	import { firstGrowing, growsLive, growsWith } from '../results/plot-data';
 	import { setCameraPreset } from '../gfx/camera';
-	import { addPatch, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch } from '../results/plot-ops';
+	import { leaveOpen } from '../state/first-choice';
+	import { addPatch, buildNode, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch } from '../results/plot-ops';
 	import { deleteFrom } from '../state/delete-uses';
 	import { nodeActions, nodeYaml, siblingsOf, type TreeAction } from '../state/node-actions';
 	import InfoPop from '../ui/InfoPop.svelte';
@@ -617,7 +618,7 @@
 		await tick();
 		const v = s && walker ? (nodeValue(at) as Record<string, unknown> | undefined) : undefined;
 		if (!v || !walker || node?.pointer !== at) return;
-		const f = walker.fields(s!.model.data, at, v).find((x) => x.widget.kind === 'selection' && x.required);
+		const f = walker.fields(s!.model.data, at, v).find((x) => x.widget.kind === 'selection' && (x.required || (Array.isArray(x.value) && !x.value.length)));
 		if (f?.widget.kind === 'selection' && (fresh || always || !(f.value as unknown[] | undefined)?.length)) pickStart(f.pointer, f.widget.kinds, fresh && !!(f.value as unknown[] | undefined)?.length);
 	}
 	const nodeValue = (p: string): unknown => p.split('/').slice(1).reduce<unknown>((x, k) => (x as Record<string, unknown> | null | undefined)?.[k.replace(/~1/g, '/').replace(/~0/g, '~')], s?.model.data);
@@ -660,11 +661,12 @@
 		try {
 			// built from the model as the edit before it left it: two quick clicks share one solution dataset
 			let made: ReturnType<typeof addPatch> = null;
-			const op = await s.model.edit((d) => (made = addPatch({ ...ctxOf(), data: d }, e))?.patch ?? null, () => `add ${e.label} ${made?.id}`);
+			const op = await s.model.edit((d) => { const ctx = { ...ctxOf(), data: d }; return (made = addPatch(ctx, e, leaveOpen(buildNode(ctx, e), ctx.mesh)))?.patch ?? null; }, () => `add ${e.label} ${made?.id}`);
 			const a = made as ReturnType<typeof addPatch>;
 			if (!op || !a) return;
 			treeSelect(a.pointer);
 			if (e.section === 'plots' && !e.group) show(a.id, e.type);
+			await pickFor(a.pointer);
 		} catch (err) { appLog.error(`add ${e.label}: ${(err as Error).message}`); }
 	}
 	/** the menu of a tree row; Delete says how many nodes that read a results node go with it */

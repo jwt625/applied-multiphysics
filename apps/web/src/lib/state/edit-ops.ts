@@ -60,7 +60,10 @@ function solidRule(data: unknown): (type: string) => string {
 		if (rev && type in SOLIDS) return `${str(rev.id)} is a turned body, the only one of its model; draw other parts in its sketch`;
 		if (ext && type === 'extrude') return `${str(ext.id)} holds every layer; add a layer there`;
 		if (ext && (own || type === 'revolve')) return `${str(ext.id)} is a stack of layers; draw this as a rect or circle in one of them`;
-		if (prim && !own) return `boxes and cylinders cannot be combined with sketches (${str(prim.id)})`;
+		if (prim && !own) {
+			const n = arr(F).filter(isObj).filter((f) => f.enabled !== false && solidType(F, f as never) !== null).length - 1;
+			return `boxes and cylinders cannot be combined with sketches; delete ${str(prim.id)}${n > 0 ? ` and ${n} more` : ''} first`;
+		}
 		return '';
 	};
 }

@@ -74,7 +74,7 @@ test('drawing comes first at Geometry, told apart from the shapes given by numbe
 	assert.ok(L.every((e) => !('tool' in e) || !e.disabled));
 	assert.equal(new Set(L.map((e) => e.label)).size, L.length, 'the settings list the entries by name');
 	const boxes = menu(model(3, '[{id: b1, type: box}]'), '/geometry').filter((e) => 'tool' in e && e.tool !== 'save-view');
-	assert.ok(boxes.length === 4 && boxes.every((e) => /boxes and cylinders cannot be combined with sketches \(b1\)/.test(e.disabled ?? '')), JSON.stringify(boxes));
+	assert.ok(boxes.length === 4 && boxes.every((e) => /boxes and cylinders cannot be combined with sketches; delete b1/.test(e.disabled ?? '')), JSON.stringify(boxes));
 	assert.equal(menu(model(2), '/results/plots', () => 'not computed').find((e) => 'tool' in e)?.disabled, 'not computed');
 });
 

@@ -1572,6 +1572,8 @@
   "apps/web/test/study-results.test.ts": 1.8,
   "apps/web/test/delete-uses.test.ts": 1.7,
   "apps/web/test/overlap.test.ts": 0.5,
-  "packages/mesh/test/refine-faces.test.ts": 1.1
+  "packages/mesh/test/refine-faces.test.ts": 1.1,
+  "apps/web/test/hand-built.test.ts": 0.8,
+  "apps/web/test/crystal-axes.test.ts": 1.4
  }
 }

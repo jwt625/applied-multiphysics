@@ -1204,8 +1204,9 @@
 		});
 	});
 	// ---------------------------------------------------------------- views of the picture (gfx/view-state.svelte.ts)
-	const listOn = $derived(vs.list && barOpen && !rev);
+	const listOn = $derived(((vs.list && barOpen) || !!(picking?.on && picking.listed)) && !rev);
 	const listPane = new Panes<'list'>('amp-web-entities', { list: 230 }, { list: 150 });
+	$effect(() => { if (picking) picking.aside = listOn ? listPane.size.list + 3 : 0; });
 	onMount(() => listPane.restore());
 	/** projection chosen by hand; null: as the picture has it */
 	let parallelUser = $state<boolean | null>(null);
@@ -2314,7 +2315,7 @@
 <svelte:window onkeydowncapture={breakOff} />
 
 {#if listOn}
-	<div class="ents" style:width="{listPane.size.list}px"><EntityList v={vs} /></div>
+	<div class="ents" style:width="{listPane.size.list}px"><EntityList v={vs} onclose={() => { vs.list = false; if (picking) picking.listed = false; }} /></div>
 	<div class="entsp" style:right="{listPane.size.list}px"><PaneSplitter dir="col" label="Resize the entity list" sign={-1} size={listPane.size.list} min={150} max={480} onsize={(px) => listPane.set('list', px, 480)} onreset={() => listPane.reset('list')} onend={listPane.save} /></div>
 {/if}
 <div class="gfx" data-drawn={settled} bind:this={gfxEl} bind:clientWidth={paneW} bind:clientHeight={paneH} style:right={listOn ? `${listPane.size.list + 3}px` : undefined} class:stale={stale} role="presentation" onpointerdown={firstTouch}>

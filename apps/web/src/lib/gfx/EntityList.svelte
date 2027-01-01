@@ -6,7 +6,7 @@
 	import { rows } from './view-ops';
 	import type { Level } from '../post/entities';
 
-	let { v }: { v: ViewState } = $props();
+	let { v, onclose }: { v: ViewState; onclose: () => void } = $props();
 	let open = $state.raw<ReadonlySet<string>>(new Set());
 	let q = $state('');
 	const list = $derived(v.ents && v.shown ? rows(v.ents, v.shown, open, q) : []);
@@ -15,8 +15,10 @@
 	const unfolded = $derived(bodies.some((b) => open.has(b)));
 	const KIND: Record<Level, string> = { dom: 'body', bnd: 'face', edg: 'edge', pnt: 'point' };
 	const kind = (l: Level) => (v.ents?.dim === 2 && l === 'bnd' ? 'edge' : KIND[l]);
-	const chosen = $derived(new Set(v.selected));
+	const chosen = $derived<ReadonlySet<string>>(v.pick ? v.pick.held : new Set(v.selected));
 	function pick(id: string, l: Level, e: MouseEvent) {
+		// a selection field is being filled: the row goes into it
+		if (v.pick) { v.pick.row(id, l); return; }
 		if (v.level !== 'off') v.level = l;
 		v.select(e.shiftKey || e.metaKey || e.ctrlKey ? (chosen.has(id) ? v.selected.filter((x) => x !== id) : [...v.selected, id]) : [id]);
 	}
@@ -26,7 +28,7 @@
 </script>
 
 <div class="pane list" aria-label="Bodies, faces and edges">
-	<PaneHead name="Entities" at="right" ontoggle={() => (v.list = false)} />
+	<PaneHead name="Entities" at="right" ontoggle={onclose} />
 	<div class="tools compact">
 		<input type="search" bind:value={q} placeholder="Filter" aria-label="Filter by name" />
 		<button data-tip={unfolded ? 'Fold all' : 'Unfold all bodies'} onclick={() => (open = new Set(unfolded ? [] : bodies))}>{unfolded ? 'Fold' : 'Unfold'}</button>
@@ -36,7 +38,7 @@
 			<div style:transform="translateY({from * H}px)">
 				{#each shown as r (r.key)}
 					<div class="row" class:sel={chosen.has(r.id)} class:off={!r.on} role="treeitem" aria-selected={chosen.has(r.id)} aria-expanded={r.kids ? r.open : undefined} tabindex="-1" style:padding-left="{2 + 12 * r.depth}px"
-						onpointerenter={() => (v.hover = r.id)} onpointerleave={() => (v.hover = null)} onclick={(e) => pick(r.id, r.level, e)} onkeydown={(e) => { if (e.key === 'Enter') v.select([r.id]); }}>
+						onpointerenter={() => (v.hover = r.id)} onpointerleave={() => (v.hover = null)} onclick={(e) => pick(r.id, r.level, e)} onkeydown={(e) => { if (e.key === 'Enter') { if (v.pick) v.pick.row(r.id, r.level); else v.select([r.id]); } }}>
 						{#if r.kids}<button class="tw" tabindex="-1" aria-label={r.open ? 'fold' : 'unfold'} onclick={(e) => { e.stopPropagation(); flip(r.key); }}>{r.open ? '-' : '+'}</button>{:else}<span class="tw"></span>{/if}
 						<input type="checkbox" checked={r.on} aria-label={`Show ${r.label}`} data-tip={r.on ? 'Hide' : 'Show'} onclick={(e) => { e.stopPropagation(); if (r.on) v.hide([r.id]); else v.show([r.id]); }} />
 						<span class="lab" data-tip={`${kind(r.level)} ${r.label}`}>{r.label}</span>

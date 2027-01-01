@@ -56,6 +56,20 @@ export function change(t: Table | null | undefined, stored: readonly string[], p
 /** drawn parts that stored names stand for */
 export const covered = (t: Table | null | undefined, ids: readonly string[]): Set<string> => new Set([...meaning(t, ids).values()].flat());
 
+/** Names added to a list: one whose parts are all in it already is left out (`had`), and the name of a whole takes the
+ *  place of the names of its parts. */
+export function merged(t: Table | null | undefined, stored: readonly string[], more: readonly string[]): { ids: string[]; had: string[] } {
+	let ids = [...stored];
+	const had: string[] = [];
+	for (const x of new Set(more)) {
+		const parts = meaning(t, [x]).get(x)!, held = covered(t, ids);
+		if (ids.includes(x) || (parts.length && parts.every((p) => held.has(p)))) { had.push(x); continue; }
+		const m = meaning(t, ids);
+		ids = [...ids.filter((y) => !m.get(y)!.length || !m.get(y)!.every((p) => parts.includes(p))), x];
+	}
+	return { ids, had };
+}
+
 /** A click carried out on a list: `also` = parts that come along because the name of a taken one stands for them too
  *  (overlapping shapes), `stuck` = the name that keeps parts which were to go; the list is then unchanged. */
 export function carry(t: Table | null | undefined, stored: readonly string[], parts: readonly string[], on: boolean): { ids: string[]; also: string[]; stuck: string | null } {

@@ -18,8 +18,6 @@ const surf = (expr: string, unit: string, more: O = {}): O => ({ type: 'surface'
 const swing = { colormap: 'balance' };
 const bent = (expr: string): O => ({ type: 'deformation', expr, scale: 'auto' });
 const outside = (c: Choice) => [...c.shape.parts.a, ...c.shape.parts.b, ...c.shape.parts.side];
-/** a crystal that turns voltage into movement has its axis from one electrode to the other */
-const ALONG = { x: { x: [0, 0, 1], y: [1, 0, 0] }, y: { y: [0, 0, 1], x: [1, 0, 0] }, z: { z: [0, 0, 1], x: [1, 0, 0] } } as const;
 const N_MODES = 6;
 /** the last moment of a study in time; the first of several modes; of bands the first one at the end of the path, for at its start a solid only shifts */
 const last = (c: Choice) => (c.study === 'time' ? { steps: 'last' } : c.study === 'bands' ? { steps: N_MODES } : ['eigen', 'mode'].includes(c.study) ? { steps: 'first' } : {});
@@ -52,7 +50,7 @@ export const RECIPES: Readonly<Record<string, Make>> = {
 		if (c.study === 'frequency' && fed(c, 'thermal-expansion')) return 'thermal expansion starts from a steady state or a study in time';
 		if (c.space === '2d-axisym' && fed(c, 'piezoelectric')) return 'the piezoelectric effect is solved in 2D and 3D, not axisymmetric';
 		if (fed(c, 'optomechanical')) return 'no example of this coupling here; models with it are in the library';
-		const settings = { model: c.space === '3d' ? '3d' : c.space === '2d-axisym' ? 'axisym' : 'plane-strain', ...(fed(c, 'piezoelectric') ? { crystals: [{ material: 'mat1', ...structuredClone(ALONG[c.shape.axis]) }] } : {}) }, driven = c.study === 'frequency';
+		const settings = { model: c.space === '3d' ? '3d' : c.space === '2d-axisym' ? 'axisym' : 'plane-strain' }, driven = c.study === 'frequency';
 		if (c.study === 'bands') {
 			const two = pair(c);
 			return two ? { values: [], settings, bcs: [{ id: 'cell', type: 'periodic', select: two }], plots: [{ label: 'Movement of the first wave', ...last(c), items: [surf(fed(c, 'piezoelectric') ? '$.normu' : '$.normU', 'm'), bent('$.u_re')] }] } : CELL;
@@ -191,6 +189,8 @@ export function needsOf(physics: readonly string[], study: string, couplings: re
 /** Vacuum is no material of the library: its two values are 1 by definition. */
 export const VACUUM: Readonly<Record<string, number>> = { eps_r: 1, mu_r: 1 };
 export const VACUUM_ID = 'vacuum';
+/** no material of the library: every value is typed in the workbench */
+export const OWN_ID = 'own-values';
 export const VACUUM_ORIGIN = { basis: 'standard', source: 'By definition of vacuum' } as const;
 /** materials in the order they are taken, each with what it has: the first one that has all is the default */
 export const USUAL: ReadonlyArray<[string, readonly string[]]> = [
@@ -222,12 +222,12 @@ export function MATERIAL_CHOICE(c: Choice, chosen = ''): { values: Example[]; ma
 	const materials = G.map((g, i): O => {
 		const id = `mat${i + 1}`;
 		// no material of the library has it all: the values are typed in the workbench
-		if (ids[i] === undefined) return { id, override: {}, select: g.select };
+		if (ids[i] === undefined || ids[i] === OWN_ID) return { id, override: {}, select: g.select };
 		if (ids[i] !== '') return { id, ref: `materials/${ids[i]}`, T: 'T_mat', select: g.select };
 		for (const p of Object.keys(VACUUM)) origins[`materials.${id}.override.${p}`] = { ...VACUUM_ORIGIN };
 		return { id, label: 'Vacuum', override: { ...VACUUM }, select: g.select };
 	});
-	return { values: ids.some((i) => i) ? [x('T_mat', 300, 'K', 'Temperature of the values')] : [], materials, origins };
+	return { values: ids.some((i) => i && i !== OWN_ID) ? [x('T_mat', 300, 'K', 'Temperature of the values')] : [], materials, origins };
 }
 
 /** names of material values in words */

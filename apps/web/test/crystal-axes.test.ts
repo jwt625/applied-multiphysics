@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// How materials with a direction lie in the model: the usual way, in words, and never changed in a model that has an entry.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { physicsRegistry } from '@amp/physics';
+import { defaultLibrary } from '@amp/materials/node';
+import { applyPatch, parseYaml, validateSpec } from '@amp/spec';
+import { AVERAGE, axesOf, DIRECTIONAL } from '../src/lib/state/crystal-axes.ts';
+import { setAxes, setLibrary, setOwnValue } from '../src/lib/state/material-ops.ts';
+import { axesIn, defaultModel, FIRST_PICKS, type Picks } from '../src/lib/state/setup.ts';
+
+const reg = physicsRegistry(), lib = defaultLibrary();
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type M = any;
+const model = (p: Partial<Picks>): M => defaultModel({ ...FIRST_PICKS, ...p }, reg);
+const say = (d: M, i = 0) => axesOf(d, d.materials[i])?.words;
+const valid = (d: M) => assert.deepEqual(validateSpec(d, reg).issues.filter((x) => x.severity !== 'notice').map((x) => `${x.pointer} ${x.message}`), []);
+const piezo: Partial<Picks> = { main: 'elastic', couplings: ['piezoelectric'], study: 'eigen', material: 'pzt-4' };
+
+test('the list has every material of the library with values for each direction that a physics reads', () => {
+	for (const id of lib.ids()) {
+		const p = ((lib.get(id) as M)?.properties ?? {}) as Record<string, { value?: M }>;
+		const has = ['C', 'e_piezo', 'eps_r', 'n', 'r_eo'].filter((k) => /"(components|perp|par)"/.test(JSON.stringify(p[k]?.value ?? p[k] ?? '')));
+		assert.deepEqual([...(DIRECTIONAL[id]?.tensors ?? [])].sort(), has.sort(), id);
+	}
+});
+
+test('the start page lays the polarisation through the plate, between its electrodes, and says so', () => {
+	const d = model(piezo), v = model({ ...piezo, space: '2d' });
+	assert.equal(say(d), 'Polarisation along z'); assert.equal(say(v), 'Polarisation along y');
+	assert.deepEqual(d.physics.find((p: M) => p.type === 'elastic').settings.crystals, [{ material: 'mat1', x: [1, 0, 0], z: [0, 0, 1] }]);
+	assert.deepEqual(d.physics.find((p: M) => p.type === 'electrostatics').bcs[0].select, ['bnd:block.zmin', 'bnd:block.zmax']);
+	valid(d); valid(v);
+	assert.equal(axesIn({ ...FIRST_PICKS, ...piezo } as Picks, reg)?.words, 'Polarisation along z');
+	assert.equal(say(model({ ...piezo, axes: 'along-x' })), 'Polarisation along x');
+});
+
+test('silicon is a (100) wafer with <110> along x; where the solver takes no crystal nothing is said', () => {
+	const d = model({ main: 'elastic', material: 'silicon' }), v = model({ space: '2d', main: 'elastic', material: 'silicon' });
+	assert.equal(say(d), '(100) wafer, <110> along x');
+	assert.deepEqual(d.physics[0].settings.crystals, [{ material: 'mat1', x: [1, 1, 0], z: [0, 0, 1] }]);
+	assert.deepEqual(v.physics[0].settings.crystals, [{ material: 'mat1', x: [1, 1, 0], y: [0, 0, 1] }]);
+	valid(d); valid(v);
+	for (const p of [{ space: '2d-axisym', main: 'elastic', material: 'silicon' }, { main: 'heat', material: 'silicon' }, { main: 'elastic', material: 'aluminum' }, { main: 'acoustics', couplings: ['acoustic-structure'], study: 'eigen', material: 'silicon' }] as Array<Partial<Picks>>) { const m = model(p); assert.equal(say(m), undefined); assert.ok(!/"crystals"/.test(JSON.stringify(m))); }
+});
+
+test('crystals start with their axis through the plate in every physics that reads it', () => {
+	for (const [p, want] of [[{ main: 'elastic', material: 'linbo3-congruent' }, 'C axis along z (z-cut)'], [{ main: 'electrostatics', material: 'sapphire' }, 'C axis along z (c-plane)'], [{ space: '2d', main: 'electrostatics', material: 'linbo3-congruent' }, 'C axis along y (z-cut)'], [{ main: 'emw', study: 'eigen', material: 'linbo3-congruent' }, 'C axis along z (z-cut)'], [{ space: '2d', main: 'em-modes', study: 'mode', material: 'aln' }, 'C axis along y (c-plane)'], [{ space: '2d', main: 'em-modes', study: 'mode', material: 'litao3' }, 'C axis along x (x-cut)']] as Array<[Partial<Picks>, string]>) { const d = model(p); assert.equal(say(d), want, JSON.stringify(p)); valid(d); }
+});
+
+test('a material chosen later brings its usual direction, an entry that is there stays, and one Undo step writes both', () => {
+	const d = model({ main: 'elastic', couplings: ['piezoelectric'], study: 'eigen', material: 'aluminum', space: '2d' });
+	// the body of a new piezoelectric model is poled, also before it has the values
+	assert.equal(say(d), 'Polarisation along y');
+	const on = (x: M, id: string): M => applyPatch(x, setLibrary(x, '/materials/0', id)).doc;
+	const p = on(d, 'pzt-4'); assert.equal(say(p), 'Polarisation along y');
+	const side: M = applyPatch(p, setAxes(p, '/materials/0', 'along-x')).doc;
+	assert.equal(say(side), 'Polarisation along x'); valid(side);
+	assert.equal(say(on(side, 'aluminum')), 'Polarisation along x');
+	assert.ok(!/"crystals"/.test(JSON.stringify(on(model({ main: 'elastic', material: 'sapphire' }), 'aluminum'))), 'an entry of a material without a direction goes');
+	assert.equal(say(on(on(side, 'aluminum'), 'silicon')), '(100) wafer, <110> along x');
+	const mean: M = applyPatch(on(d, 'silicon'), setAxes(on(d, 'silicon'), '/materials/0', AVERAGE)).doc;
+	assert.ok(!/"crystals"/.test(JSON.stringify(mean)));
+});
+
+test('an index for each direction is no permittivity yet: nothing is set, and one typed number takes the entry away', () => {
+	const d = model({ main: 'emw', study: 'eigen', material: 'aln' });
+	assert.ok(!/"crystals"/.test(JSON.stringify(d))); assert.equal(axesOf(d, d.materials[0])?.open, false);
+	const e = model({ main: 'emw', study: 'eigen', material: 'linbo3-congruent' });
+	assert.ok(/"crystals"/.test(JSON.stringify(e)));
+	assert.ok(!/"crystals"/.test(JSON.stringify(applyPatch(e, setOwnValue(e, '/materials/0', 'eps_r', 5)).doc)));
+});
+
+test('without an entry the words say what is solved: the axes of the model, or what has to be chosen', () => {
+	const strip = (d: M): M => { for (const p of d.physics) if (p.settings) delete p.settings.crystals; return d; };
+	assert.equal(say(strip(model({ ...piezo, space: '2d' }))), 'Polarisation along z, out of the section');
+	const e = strip(model({ main: 'electrostatics', material: 'linbo3-congruent' }));
+	assert.equal(axesOf(e, e.materials[0])!.open, true);
+	assert.equal(say(strip(model({ main: 'elastic', material: 'silicon' }))), 'average over all directions');
+});
+
+test('every direction that a model of the library has is read, and choosing it again changes nothing in kind', () => {
+	const dir = new URL('../../../sims/', import.meta.url);
+	let n = 0;
+	for (const f of readdirSync(dir).filter((x) => x.endsWith('.yaml'))) {
+		const d = parseYaml(readFileSync(new URL(f, dir), 'utf8')).data as M;
+		(d.materials ?? []).forEach((m: M, i: number) => {
+			const now = axesOf(d, m);
+			if (!now || !/"crystals"/.test(JSON.stringify(d))) return;
+			n++;
+			assert.ok(now.words.length > 5 && !/NaN|undefined|null/.test(now.words), `${f} ${m.id} ${now.words}`);
+			if (now.id) { const x: M = applyPatch(d, setAxes(d, `/materials/${i}`, now.id)).doc; assert.equal(say(x, i), now.words, `${f} ${m.id}`); }
+		});
+	}
+	assert.ok(n > 30, String(n));
+});

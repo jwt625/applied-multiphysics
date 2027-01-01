@@ -145,11 +145,14 @@ test('before Compute the list names each missing value with its unit and leads t
 	const waves = await missing(model({ main: 'emw', study: 'eigen', material: 'gold' }));
 	assert.deepEqual(waves.map((x) => x.key), ['prop:eps_r', 'prop:mu_r']);
 	// a stiffness matrix instead of E
-	const solid = await missing(model({ main: 'elastic', material: 'linbo3-congruent' }));
+	const bare = (m: M): M => { for (const p of m.physics) if (p.settings) delete p.settings.crystals; return m; };
+	assert.deepEqual(await missing(model({ main: 'elastic', material: 'linbo3-congruent' })), []);
+	const solid = await missing(bare(model({ main: 'elastic', material: 'linbo3-congruent' })));
 	assert.match(solid[0]!.text, /Young's modulus missing \(E, in Pa\); the library has a stiffness matrix/);
 	// a value that depends on the direction: one number, or the axes
 	assert.match((await missing(model({ material: 'linbo3-congruent' })))[0]!.text, /thermal conductivity missing .* depends on the direction/);
-	assert.deepEqual(await missing(model({ main: 'electrostatics', material: 'linbo3-congruent' })), [{ text: 'mat1: direction of the crystal axes missing (crystals, such as [{material: mat1, x: [1, 0, 0], z: [0, 0, 1]}])', pointer: '/physics/0/settings/crystals' }]);
+	assert.deepEqual(await missing(model({ main: 'electrostatics', material: 'linbo3-congruent' })), []);
+	assert.deepEqual(await missing(bare(model({ main: 'electrostatics', material: 'linbo3-congruent' }))), [{ text: 'mat1: direction missing; its values depend on the direction, choose how it lies', pointer: '/materials/0', key: 'prop:axes' }]);
 	// losses
 	assert.match((await missing(model({ space: '2d', main: 'emw-2d', study: 'eigen', material: 'fused-silica' }))).map((x) => x.text).join(), /loss tangent must be 0/);
 	// a semiconductor without laws

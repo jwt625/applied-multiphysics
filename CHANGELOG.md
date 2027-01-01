@@ -5,6 +5,23 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## 0.3.7 - 2027-01-01
 
+- Changed: a new model with a poled ceramic or a crystal starts with its usual direction: the polarisation or the c axis through the plate (along z in 3D, along y in a section), silicon as a (100) wafer with <110> along x. Before, a piezoelectric material was poled along x without a word, and its electrodes were at the two ends. They are now on the two large faces. Saved models stay as they are.
+- New: the direction stands in words on the start page and in the form of the material, such as "Polarisation along z", with a list to change it. A material of the library chosen later brings its usual direction along.
+- New: "List with a filter" under "more" beside a selection, and "List" below the picture, open all bodies, faces and edges with a filter; a click on a row takes it or drops it.
+- Changed: "show all" beside a name that is not clear opens the whole list. Before, "all 40" added all 40 faces.
+- Fixed: a name typed as it is shown, such as "air.bottom#3 in layer port_1", was cut at the blanks.
+- New: "Own values" in the list of materials on the start page, for a material that is not in the library.
+- New: a material shows the values to fill in before any physics has its body, and in a model that has no study yet.
+- Changed: a new average, integral, largest or smallest value starts without a body when there are several. Before, the first body was in it, and another one that was added was averaged along with it. A new edge dataset starts empty in the same way.
+- Changed: whatever is greyed says why as soon as the pointer is on it, and on a tap. Where sketches are switched off, the reason says what to delete.
+- Changed: another parameter chosen in a sweep brings its own value and unit, not those of the one before.
+- Fixed: a name that a face and a line share, typed for a finer mesh, was taken as the line, and Compute stopped later. A finer mesh now takes the face. Where both are possible the field asks, and the entry says which one it is.
+- Fixed: a mesh that cannot be built is in the list of what is missing before Compute.
+- Fixed: a body is not added twice to a selection, also under another name.
+- Fixed: emptying the library field of a material takes the library material away. Before, it stayed without a word.
+- Fixed: a single cylinder takes a finer mesh on its faces, and the growth and smallest size of the mesh.
+- Fixed: "same in all directions" for a material value with different components gives a field for the one value.
+
 Building a model by hand has fewer dead ends: start from an empty model, delete a body together with the places that use it, and see and choose bodies that still lie in each other.
 
 - New: "Empty model" on the start page: the chosen dimension and physics, without an example body, material or values.

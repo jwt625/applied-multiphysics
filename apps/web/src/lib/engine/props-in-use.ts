@@ -77,6 +77,18 @@ export async function propsInUse(engine: Pick<PhysicsExports, 'prepareRun'> | nu
 	return out;
 }
 
+/** What the rows of a form stand for. Of a material whose bodies no physics has yet (`early`): what the physics of the
+ *  model read on any body. Without a study that solves them: what each of them needs in general. */
+export async function readsOf(engine: Parameters<typeof propsInUse>[0], data: O, mat: O, mesh: Pick<Mesh, 'entities'> | null): Promise<{ reads: Set<string> | null; early: boolean }> {
+	const own = await propsInUse(engine, data, mat, mesh, () => undefined, true);
+	if (own?.size) return { reads: own, early: false };
+	const all = list(data.physics), on = strings(mat.select), shares = (p: Node) => !p.select?.length || !on.length || (mesh ? sharesDomain(p.select, on, mesh) : p.select.some((x) => on.includes(x)));
+	if (!all.length) return { reads: own, early: false };
+	const early = !all.some(shares), any = !early ? null : await propsInUse(engine, { ...data, physics: all.map((p) => ({ ...p, select: [] })) }, { ...mat, select: [] }, mesh, () => undefined, true);
+	const named = () => new Set(needsOf([...new Set(all.filter((p) => early || shares(p)).map((p) => p.type))], '', list(data.couplings).map((c) => c.type)).flatMap((g) => g[0] ?? []));
+	return { reads: any?.size ? any : named(), early };
+}
+
 export interface LibraryGap {
 	mat: string; /** the value to be typed */ prop: string; /** why the library does not give it, in plain words; '' = it has none */ why: string; /** a temperature of the material settles it */ needsT: boolean;
 	/** the place that settles it when it is no value of the material: a setting of a physics */
@@ -161,6 +173,7 @@ export async function libraryGaps(engine: Pick<PhysicsExports, 'prepareRun'> | n
 			else if ((p.type === 'electrostatics' || (p.type === 'emw' && dim === 3)) && (single('eps_r') || (p.type === 'emw' && single('n'))) && !listed(p, mat.id) && !list(data.couplings).some((c) => (c.from === p.id || c.to === p.id) && (c.type === 'piezoelectric' || listed(c, mat.id))))
 				gap('orientation', '', { setting: { physics: p.id, key: 'crystals' } });
 		}
+		for (const p of here) if (p.type === 'em-modes' && single('n') && !listed(p, mat.id) && !list(data.couplings).some((c) => (c.from === p.id || c.to === p.id) && listed(c, mat.id))) gap('orientation', '', { setting: { physics: p.id, key: 'crystals' } });
 		// the mode solvers in 2D take one number, or an index for each direction
 		if ((types.includes('em-modes') || types.includes('emw-2d')) && single('eps_r') && !has('n')) gap(types.includes('em-modes') ? 'n' : 'eps_r', whyNot(lost.n ?? '') || one);
 		if (given.includes('piezoelectric') && single('tan_delta')) gap('tan_delta', one);

@@ -215,7 +215,7 @@
 				// no field of its own: the list of what can be added, else the head of the node
 				if (go.key === '+' || go.key === 'sweep') folds.lead([go.key === '+' ? 'add' : 'sweep']);
 				void tick().then(() => {
-					const row = (go.key === '+' ? root?.querySelector<HTMLElement>('.adds') : go.key === 'sweep' ? root?.querySelector<HTMLElement>('.sweepbox') : null) ?? root?.querySelector<HTMLElement>('.hdr'), to = row?.querySelector<HTMLElement>(go.key === 'sweep' ? '.ax select' : 'button:not(:disabled)') ?? row;
+					const row = (go.key === '+' ? root?.querySelector<HTMLElement>('.adds') : go.key === 'sweep' ? root?.querySelector<HTMLElement>('.sweepbox') : null) ?? root?.querySelector<HTMLElement>('.hdr'), to = row?.querySelector<HTMLElement>(go.key === 'sweep' ? '.ax select' : 'button:not(:disabled, [aria-disabled=true])') ?? row;
 					if (!row) return;
 					row.scrollIntoView({ block: 'nearest' }); to?.focus({ preventScroll: true }); mark(row);
 				});
@@ -236,9 +236,10 @@
 	/** the row of a value of the material: the form shows it once the library is read */
 	let asked = $state.raw<{ at: string; prop: string } | null>(null);
 	async function toValue(prop: string) {
-		asked = { at: node?.pointer ?? '', prop };
+		const axes = prop === 'axes';
+		if (!axes) asked = { at: node?.pointer ?? '', prop };
 		let row: HTMLElement | null | undefined;
-		for (let n = 0; n < 60 && !(row = root?.querySelector<HTMLElement>(`[data-pointer$="/override/${CSS.escape(prop)}"]`)); n++) await new Promise((r) => setTimeout(r, 25));
+		for (let n = 0; n < 60 && !(row = root?.querySelector<HTMLElement>(axes ? '[data-prop="axes"]' : `[data-pointer$="/override/${CSS.escape(prop)}"]`)); n++) await new Promise((r) => setTimeout(r, 25));
 		row ??= root?.querySelector<HTMLElement>('.mf');
 		if (!row) return;
 		row.scrollIntoView({ block: 'nearest' });
@@ -401,7 +402,7 @@
 				{#if viewAt}{@render box('view', 'Saved view', viewIssues > 0, viewSum, 'Camera, hidden parts and looks that this picture opens with', viewBox)}{/if}
 				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
 			</div>
-			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}{#if 'head' in e && e.head}<span class="ah dim">{e.head}</span>{/if}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
+			{#snippet adds()}<div class="adds">{#each addEntries as e (e.label)}{#if 'head' in e && e.head}<span class="ah dim">{e.head}</span>{/if}<button aria-disabled={!!e.disabled} data-tip={e.disabled ? `${e.label}: ${e.disabled}` : e.tip} onclick={() => { if (!e.disabled) onadd?.(e); }}>{e.label}</button>{/each}</div>{/snippet}
 			{#snippet viewBox()}
 				{#if viewAt}<SavedView at={viewAt.at} view={viewNow} dim={viewDim} mesh={viewAt.at === '/views/mesh'} with={shared} no={camera?.no(node.pointer) ?? 'no picture'} backNo={viewNow?.camera ? (camera?.no(node.pointer) ?? 'no picture') : 'no camera is saved'}
 					onsave={() => camera?.save(node.pointer)} onback={() => camera?.back(node.pointer)} onput={putView} />{/if}
@@ -412,7 +413,7 @@
 			{/snippet}
 			{#snippet inUseRows()}
 				{#each values!.now as r (r.prop)}{@render valueRow(r)}{/each}
-				{#if !values!.now.length}<div class="dim note">The physics on this material reads no value of it.</div>{/if}
+				{#if !values!.now.length}<div class="dim note">No physics that is solved reads a value of it yet.</div>{/if}
 			{/snippet}
 			{#snippet libraryRows()}
 				{#each values!.lib as r (r.prop)}{@render valueRow(r)}{/each}
@@ -477,4 +478,5 @@
 	.acts, .adds { display: flex; flex-wrap: wrap; gap: 3px; }
 	.ah { flex: 0 0 100%; font-size: 11px; }
 	.acts button, .adds button { padding: 0 6px; font-size: 11px; }
+	.adds button[aria-disabled='true'] { color: var(--ink-3); cursor: default; opacity: 0.6; }
 </style>

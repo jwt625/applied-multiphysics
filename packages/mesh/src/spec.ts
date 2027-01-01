@@ -74,7 +74,12 @@ export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions 
   }
   if (G.solids.length === 1 && G.solids[0]!.type === 'cylinder') {
     const c = G.solids[0]!;
-    return meshCylinder(c, { mesh2d: { hmax }, dz: hmax, cell: o.cell3d ?? 'tet4' });
+    const m2: MeshOptions2D = { hmax };
+    if (mb.size?.hmin !== undefined) m2.hmin = R.q(mb.size.hmin);
+    if (mb.size?.grading !== undefined) m2.grade = R.q(mb.size.grading);
+    if (mb.refine) m2.refine = mb.refine.map((r) => ({ select: r.select, h: R.q(r.h) }));
+    if (mb.budget?.maxNodes) m2.maxVertices = mb.budget.maxNodes;
+    return meshCylinder(c, { mesh2d: m2, dz: hmax, cell: o.cell3d ?? 'tet4' });
   }
   throw new Error('mesh: this 3D geometry is not a box list, one cylinder or a layer stack; overlapping or rotated 3D solids need true 3D CSG (tier 2): write the model as an extrude feature with 2D sketches');
 }
