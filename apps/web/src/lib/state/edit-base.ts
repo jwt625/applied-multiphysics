@@ -12,7 +12,7 @@ export const esc = (k: string | number) => String(k).replace(/~/g, '~0').replace
 export const ptrOf = (keys: readonly PathKey[]) => keys.map((k) => `/${esc(k)}`).join('');
 export const clone = <T>(x: T): T => structuredClone(x);
 
-export type EditKind = 'param' | 'feature' | 'material' | 'phys' | 'bc' | 'coupling' | 'meshsize' | 'refine' | 'study' | 'result';
+export type EditKind = 'param' | 'feature' | 'material' | 'phys' | 'bc' | 'coupling' | 'meshsize' | 'refine' | 'study' | 'result' | 'note';
 /** Tree node kinds whose "+" adds a model node (the "+" of Results: results/plot-ops.ts). */
 export const ADD_PARENTS = ['params', 'geometry', 'materials', 'physics', 'phys', 'couplings', 'mesh', 'studies'] as const;
 
@@ -52,6 +52,8 @@ export type TreeOp =
 	| { op: 'rows'; pointer: string; rows: readonly unknown[]; from?: ReadonlyArray<number | null> }
 	/** switch a shape, a condition or a results node off or on (`enabled: false`) */
 	| { op: 'toggle'; pointer: string }
+	/** fields of a source, an assumption or an open point (note-ops.ts); null or an empty text takes a field away */
+	| { op: 'set'; pointer: string; settings: O }
 	/** names of a selection: `pointer` is the list, or the entry that has one `select`; `set` replaces, else `remove` then `add` */
 	| { op: 'select'; pointer: string; set?: readonly string[]; add?: readonly string[]; remove?: readonly string[] };
 

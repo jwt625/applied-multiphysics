@@ -55,6 +55,43 @@ export function evalsOfTable(t: ResultTable, group: { id: string; label: string 
 	return out;
 }
 
+/** Enabled groups of `after` whose own text or datasets differ from `before`, and the others that stay as they are. */
+export function changedGroups(before: unknown, after: unknown): { changed: string[]; same: string[]; /** a value that was read before still holds: its item and datasets are as they were */ holds: (e: SweepEval) => boolean } {
+	const text = (spec: unknown, id: string, item?: string): string => {
+		const r = resultsOf(spec), seen = new Set<string>(), g = r.evaluations.find((x) => x?.id === id), out: unknown[] = [g && item !== undefined ? { ...g, items: (g.items ?? []).filter((i) => i?.id === item) } : g];
+		for (const x of out) for (const m of (JSON.stringify(x) ?? '').matchAll(/"data":"([^"]+)"/g)) if (!seen.has(m[1]!)) { seen.add(m[1]!); const d = r.datasets.find((y) => y?.id === m[1]); if (d) out.push(d); }
+		return JSON.stringify(out) ?? '';
+	};
+	const changed: string[] = [], same: string[] = [];
+	for (const g of evalGroups(after)) (text(before, g.id) === text(after, g.id) ? same : changed).push(g.id);
+	return { changed, same, holds: (e) => { const i = e.name.replace(/\[\d+\]$/, ''), now = resultsOf(after).evaluations.find((g) => g?.id === e.group)?.items ?? []; return same.includes(e.group) || (now.some((x) => x?.id === i) && text(before, e.group, i) === text(after, e.group, i)); } };
+}
+
+/** The model with the global items of its evaluation groups only: what a point has whose fields are not in memory. */
+export function singleValues(spec: unknown): unknown {
+	const s = spec as { results?: { evaluations?: Array<{ items?: unknown[] }> } };
+	return { ...s, results: { ...s.results, evaluations: (s.results?.evaluations ?? []).map((g) => ({ ...g, items: (g.items ?? []).filter((i) => (i as { type?: unknown } | null)?.type === 'global') })) } };
+}
+
+/** Reason at a point whose fields are not in memory: only the single values of the solver are kept for it. */
+export const NOT_HELD = 'the fields of this point are not in memory (evaluated when the point is shown)';
+
+/** The table of a group on the shown point as a table over the sweep: a row per solved point, from the values kept of each. */
+export function tableOverSweep(t: ResultTable, sw: { points: ReadonlyArray<EvalSweepLike['points'][number] & { label: string }> }, active: number): ResultTable {
+	if (t.rows.length !== 1) return t;
+	const own = t.rows[0]!, rows = sw.points.flatMap((p, i) => {
+		if (p.status !== 'solved') return [];
+		if (i === active) return [own];
+		const at = t.columns.map((c) => (c.kind === 'item' ? p.evals?.[evalKey(t.group, c.key)] : undefined));
+		return [{
+			...own, run: `point ${i}`, meta: t.columns.map(() => null),
+			cells: t.columns.map((c, k) => (c.kind === 'item' ? (at[k]?.value ?? null) : c.kind === 'dataset' ? p.label : own.cells[k]!)),
+			errors: t.columns.map((c, k) => (c.kind !== 'item' || (at[k] && at[k]!.value !== null) ? null : (at[k]?.why ?? p.evalFailed?.[t.group] ?? (p.evals ? NOT_HELD : EVAL_STATE_TEXT[p.evalState ?? 'none']))))
+		}];
+	});
+	return { ...t, rows: rows.map((r, i) => ({ ...r, cells: r.cells.map((c, k) => (t.columns[k]!.kind === 'index' ? i + 1 : c)) })) };
+}
+
 /** Why a group's table gives no value at all on a run (no rows, with the table's reasons), else null. */
 export function tableFailure(t: ResultTable): string | null {
 	return !t.rows.length && t.errors.length ? t.errors.join('; ') : null;

@@ -41,7 +41,7 @@ test('add: menus from the registry; templates hold id, type and empty containers
 	assert.ok(feats.every((e) => e.kind === 'feature' && e.parent === '/geometry'));
 	const bcs = modelAddMenu(h.data, reg, '/physics/0');
 	assert.ok(bcs.some((e) => e.type === 'roller') && bcs.every((e) => e.kind === 'bc'));
-	assert.deepEqual(modelAddMenu(h.data, reg, '/provenance'), []);
+	assert.deepEqual(modelAddMenu(h.data, reg, '/provenance/values'), []);
 	// a physics without a planar form: listed as not available for a planar model, and refused
 	const wave = modelAddMenu(h.data, reg, '/physics').find((e) => e.type === 'emw')!;
 	assert.match(wave.disabled ?? '', /not for 2d models \(supports 3d\)/);

@@ -549,6 +549,8 @@ export interface QuickView {
 	/** number of contour levels drawn (nice ticks) */
 	levels: number;
 	wire: boolean;
+	/** the body is drawn in its moved shape */
+	deformed?: boolean;
 }
 
 /** Expression of a field component: `.x .y .z` (`.r .z`, `.r .phi .z` axisym), magnitude as sqrt of the squares. */
@@ -560,10 +562,10 @@ export function componentExpr(phys: string, field: string, comp: number, n: numb
 	return `sqrt(${names.map((c) => `${base}.${c}^2`).join(' + ')})`;
 }
 
-/** "Save as plot group": one patch adding a plot2d group (surface, contour when on, mesh when wireframe). */
+/** "Save as plot group": one patch adding a 2D or 3D group (surface, contour when on, mesh when wireframe). */
 export function quickViewPatch(ctx: PlotCtx, q: QuickView, on?: string): { patch: JsonPatchOp[]; id: string; pointer: string } | null {
 	const data = ctx.data, used = allIds(data);
-	const ds = on ?? bestOf(ctx, datasetsOf(data, (s) => s.kind === 'domain' && s.dim === 2)), type = on && datasetShape(data, on).dim === 3 ? 'plot3d' : 'plot2d';
+	const gd = geomDim(data), ds = on ?? bestOf(ctx, datasetsOf(data, (s) => s.kind === 'domain' && s.dim === gd)), type = (on ? datasetShape(data, on).dim : gd) === 3 ? 'plot3d' : 'plot2d';
 	const patch: JsonPatchOp[] = [];
 	// values of the solved study belong to a dataset of that study; it is added when the model has none
 	let dsId = ds && ctx.sol && !answered(ctx, ds) ? undefined : ds;

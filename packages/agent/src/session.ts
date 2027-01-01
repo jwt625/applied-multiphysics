@@ -257,9 +257,11 @@ export class AgentSession {
           else if (x.op === 'up' || x.op === 'down') op = { op: 'move', pointer: x.pointer, by: x.op === 'up' ? -1 : 1 };
           else if (x.op === 'select') { if (!x.ids) return fail('missing_argument', { need: 'ids' }, 'input-validation'); op = { op: 'select', pointer: x.pointer, set: x.ids }; }
           else if (x.op === 'rows') { if (!x.rows) return fail('missing_argument', { need: 'rows' }, 'input-validation'); op = { op: 'rows', pointer: x.pointer, rows: x.rows }; }
+          else if (x.op === 'set') { if (!x.settings) return fail('missing_argument', { need: 'settings' }, 'input-validation'); op = { op: 'set', pointer: x.pointer, settings: x.settings }; }
           else if (x.op === 'toggle') op = { op: 'toggle', pointer: x.pointer };
           else op = x.op === 'delete' ? { op: 'delete', pointer: x.pointer } : { op: 'duplicate', pointer: x.pointer, ...(x.id ? { id: x.id } : {}) };
         }
+        await this.editor.prepare?.(op);
         const r = this.editor.treeOp(this.log.data, op);
         if (!r.ok) {
           const choices = op.op === 'add' && this.editor.addChoices ? this.editor.addChoices(this.log.data, op.parent) : null;

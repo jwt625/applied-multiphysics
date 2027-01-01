@@ -15,6 +15,8 @@
 	import { ADD_PARENTS } from '../state/edit-ops';
 	import type { NodeEntry as AnyEntry } from '../state/tool-entries';
 	const ADDS = new Set<string>(ADD_PARENTS);
+	/** rows whose entries are typed into their form */
+	const TYPED = new Set<string>(['params', 'provenance', 'assumptions', 'missing']);
 	let {
 		nodes,
 		selected,
@@ -144,11 +146,11 @@
 		const end = (q: PointerEvent) => { if (q.type === 'pointermove' && Math.hypot(q.clientX - x, q.clientY - y) < 10) return; clearTimeout(t); on.abort(); };
 		for (const k of ['pointermove', 'pointerup', 'pointercancel'] as const) window.addEventListener(k, end, { signal: on.signal });
 	}
-	/** an empty block has nothing to show but its add menu; parameters are typed into their table */
+	/** an empty block has nothing to show but its add menu; parameters and notes are typed into their form */
 	function click(n: TreeNode) {
 		if (held) { held = false; return; }
 		onselect(n.pointer);
-		const el = n.empty && n.kind !== 'params' && canAdd(n) ? rowEl(n)?.querySelector<HTMLElement>('.add') : null;
+		const el = n.empty && !TYPED.has(n.kind) && canAdd(n) ? rowEl(n)?.querySelector<HTMLElement>('.add') : null;
 		if (el) openAdd(n, el, false);
 	}
 	function twice(n: TreeNode) { if (canRename(n)) startRename(n); else if (n.children.length) closed[n.key] = !shut(n); }
