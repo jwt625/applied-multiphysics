@@ -104,3 +104,5 @@ New files: `packages/physics/src/gpu/{device,solid-cells,solid-kernels,solid-cg,
   - Left: a body moved along with its support without any load (no stress at all) goes to the processor after 7 rounds.
   - `CHANGELOG.md`: entry under "Unreleased"; times are those of the auditor.
 - 2027-01-01 06:10 PST On this code: `pnpm check` exit 0, core tests 110 of 110, selected physics tests 547 of 547 (without `geom3d`). Not repeated: Chrome, library models, timings, altered readbacks of the auditor (the 12 of `gpu-answers.test.ts` pass).
+
+- 2027-01-01 06:32 PST: correction from the audit of 94aec3a8: a beam 1:500 held at one end still goes to the processor in the two meshes of the auditor; the entry above holds for the mesh of the test only. Audit: ready to merge, no blockers.

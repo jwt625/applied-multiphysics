@@ -46,3 +46,46 @@ Times of the repaired rule: N/A, the run was stopped in the queue.
 
 ## Not checked
 The repaired version; 20 measured cases and the complete set of papers; Safari, phones and other graphics processors; a real loss or lack of memory of a device; the browser's software adapter; sizes above 131,371 unknowns.
+
+# Round two: repaired version
+
+| Field | Value |
+|---|---|
+| Audited | commit 2cdfda36 (release 0.3.8 merged in), then the last repairs in 94aec3a8 |
+| Time | 2027-01-01 05:26 to 06:31 PST |
+| Verdict | **Ready to merge.** The three blockers of round one are repaired, none is left |
+
+## The three blockers, run again
+1. **Wrong numbers from the device:** 28 of 28 altered readbacks end in a right answer, on both commits.
+2. **Waits without an end:** no answer to the request for a device: processor after 5.2 s, next solve at once. Silence in compiling, in `popErrorScope` or in reading: processor after 30 s, and the device is not asked again. The same in Chrome. Stop during each of the 44 waits of one solve, and during the request: the run ends within 25 ms, the next solve is right.
+3. **Two runs in one worker, Chrome:** record of the solver there in 6 of 6 (two models, second Compute after 120, 250 and 400 ms).
+
+## New code
+- `packages/core/src/turn.ts`: a run stopped while it waits never begins and does not let others pass; a run that fails frees the next one. A run that starts another run waits for ever. The comment there says so, and nothing in the repository does it.
+- **Limit of 5 s for the start:** 12 new starts of Chrome with Compute as soon as the page allowed it, 4 of them with six busy processes: adapter and device together 2.0 to 18.0 ms. Slower computers: not measured.
+- **Found on 2cdfda36, repaired in 94aec3a8:** (a) the fresh residual was compared with the fresh one before; two at round-off never passed, so a stiffness contrast of 1e6 and a moved beam 1:400 went to the processor after 7 rounds. (b) The same when all support forces are zero. No wrong value in either. Both stay on the device now.
+- Still given to the processor, with a note: beams 1:500 and longer held at one end, cells stretched 1:50, contrast 1e6 with a Poisson ratio of 0.45, and the library model glass-panel-buildup-step.
+- **Moved support:** compared with the same body at rest, the device is off by at most 6.7e-6 of the largest stress in 30 slender beams (one of them solved on the processor), the processor by up to 9.2e-3 when the movement is large against the load. That weakness of the processor path is older than this change.
+- **Edges that carry load:** on 2cdfda36 the note could be missing on the device; displacement and largest stress were the same to 6e-13. In 94aec3a8 the device named every loaded edge that the processor named in 23 cases, and a few with very small forces that the processor does not. Not a blocker. The new test fails on 2cdfda36, as it should.
+
+## Other checks
+- **Library models, device, 94aec3a8 against 2cdfda36:** 10 runs, other notes the same, fields within 4.2e-8 of the largest value, 9 on the device on both commits. Support forces that are zero by balance are rounding in both.
+- **Tiny part on a large block,** not finished in round one: 4 sizes, within 3.1e-7.
+- **Measured cases, 2cdfda36:** the 20 left: 15 the same, 4 within 2.5e-11, MEAS-059 not repeated, because its values come from the run of the paper. MEAS-053, -052, -038 and -037 give the same differences on release 0.3.8 (8.1e-7, 2.1e-10, 1.4e-10, 4.3e-11), so this change is not their cause. These runs never use the device.
+- **Processor path:** 6 models, 10 studies, same bits as release 0.3.8.
+- **Gates, 2cdfda36:** type check, all tests of core, physics, mesh, post and web, build with private check. **94aec3a8:** type check, build with private check, tests of the device, the solid and edge supports and `geom3d`.
+- **Chrome, 2cdfda36:** four models at 1440 and one at 390 pixels, pictures and log right; no WebGPU, no adapter, failing adapter, device destroyed: processor with a note; sweep of 8 on one and four workers right. **Firefox, 94aec3a8:** 3 of 3 starts on the processor with a note. The missing answers of round one came from the test, which used one profile twice.
+
+## Timing, whole run, 94aec3a8
+Alone on the machine, Node, median of 5, ms.
+
+| Model | Unknowns | Processor | Graphics processor | Factor |
+|---|---|---|---|---|
+| hot-arm-actuator | 75,675 | 1323 | 674 | 1.96 |
+| flexure-gripper | 101,205 | 1051 | 448 | 2.35 |
+| folding-table-load | 131,371 | 2296 | 926 | 2.48 |
+
+The entry in `CHANGELOG.md` gives the times of round one. They are within 3 % of these, and "1.9 to 2.5 times" holds.
+
+## Not checked
+Chrome on 94aec3a8; MEAS-059 and the complete set of papers; Safari, phones, slower computers and other graphics processors; a real loss or lack of memory of a device; sizes above 131,371 unknowns.
