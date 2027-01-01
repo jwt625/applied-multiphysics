@@ -45,8 +45,8 @@ export const placesAxes = (pointer: string): boolean => /^\/(studies\/\d+\/physi
 /** An edit of the model together with the directions that follow from it: another physics, coupling, study or body can read the direction of a material at another place. */
 export function withAxes(data: unknown, patch: JsonPatchOp[]): JsonPatchOp[] {
 	if (!isObj(data) || !arr(data.materials).length || !patch.some((p) => /^\/(physics|couplings|studies|materials)\b/.test(p.path))) return patch;
-	const now = applyPatch(data, patch).doc as O, doc = clone(now) as O;
-	for (const m of arr(doc.materials).filter(isObj)) settleAxes(data, doc, m);
+	const now = applyPatch(data, patch).doc as O, doc = clone(now) as O, studiesOnly = !patch.some((p) => /^\/(geometry|physics|couplings|materials)\b/.test(p.path));
+	for (const m of arr(doc.materials).filter(isObj)) settleAxes(data, doc, m, undefined, studiesOnly);
 	return [...patch, ...diffPatch(now, doc)];
 }
 

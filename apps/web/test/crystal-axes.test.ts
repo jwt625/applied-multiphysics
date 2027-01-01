@@ -113,3 +113,25 @@ test('a body that is given to a physics or a material later brings the direction
 	assert.deepEqual(held(model(['dom:b'], ['dom:a']), '/materials/0/select', ['dom:a', 'dom:b']), [1, same]);
 	assert.equal(placesAxes('/physics/1/bcs/0/select'), false);
 });
+
+test('a physics taken off a study and put back leaves every direction as it was', () => {
+	const dir = new URL('../../../sims/', import.meta.url);
+	const bad: string[] = [];
+	let n = 0;
+	for (const f of readdirSync(dir).filter((x) => x.endsWith('.yaml'))) {
+		const d = parseYaml(readFileSync(new URL(f, dir), 'utf8')).data as M;
+		if (!(d.materials ?? []).some((_: M, i: number) => say(d, i))) continue;
+		(d.studies ?? []).forEach((s: M, i: number) => {
+			const all: string[] = s.physics ?? (s.type === 'parametric' ? [] : d.physics.map((p: M) => p.id)), path = `/studies/${i}/physics`;
+			for (const id of all) {
+				const set = (x: M, value: string[]): M => applyPatch(x, withAxes(x, [{ op: x.studies[i].physics ? 'replace' : 'add', path, value }])).doc;
+				const back = set(set(d, all.filter((x) => x !== id)), all);
+				n++;
+				const words = (x: M) => x.materials.map((_: M, k: number) => say(x, k));
+				try { assert.deepEqual(words(back), words(d)); } catch { bad.push(`${f} ${s.id} ${id}`); }
+			}
+		});
+	}
+	assert.ok(n > 60, String(n));
+	assert.deepEqual(bad, []);
+});

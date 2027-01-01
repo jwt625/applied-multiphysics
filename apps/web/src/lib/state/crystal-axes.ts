@@ -270,8 +270,9 @@ export function fitAxes(doc: O, m: O, before: string, joins: Joins = byName): vo
 	putAxes(doc, m, now.choices[0]!.id, joins);
 }
 /** After a physics, a coupling or a value was added, changed or taken away: an entry that the solver would stop at goes,
- *  a pair keeps one of two, and what is solved for the first time takes the direction that the material has already. */
-export function settleAxes(before: O | null, doc: O, m: O, joins: Joins = byName): void {
+ *  a pair keeps one of two, and what is solved for the first time takes the direction that the material has already. With `studiesOnly` nothing but a study
+ *  changed: the average stays where no direction was chosen, since taking it off a study and back must not turn it. */
+export function settleAxes(before: O | null, doc: O, m: O, joins: Joins = byName, studiesOnly = false): void {
 	const id = str(m.id), t = tensorsOf(doc, m), solids = (n: Node) => n.type === 'elastic', all = () => [...nodes(doc.physics), ...nodes(doc.couplings)];
 	if (!t) { dropAxes(doc, id, solids); return; }
 	const old = before && arr(before.materials).filter(isObj).find((x) => x.id === m.id), was = before && old ? axesReads(before, old, joins) : [], now = axesReads(doc, m, joins);
@@ -282,7 +283,7 @@ export function settleAxes(before: O | null, doc: O, m: O, joins: Joins = byName
 	const from = [...all().filter(solids), ...all()].map((n) => names(n, id)).find(Boolean) ?? was.map((r) => r.entry).find(Boolean), rows = from && rowsOf(from);
 	if (rows) place(doc, m, rows, t, joins, true, from.rotation);
 	// a material of the library that nothing read before: its usual direction
-	else if (!from && before && old && !was.length && str(m.ref)) { const a = axesOf(doc, m, joins); if (a && !a.unsure && !now.some((r) => r.euler) && a.choices[0]) putAxes(doc, m, a.choices[0].id, joins); }
+	else if (!from && before && old && !was.length && !(studiesOnly && now.every((r) => r.free === 'average')) && str(m.ref)) { const a = axesOf(doc, m, joins); if (a && !a.unsure && !now.some((r) => r.euler) && a.choices[0]) putAxes(doc, m, a.choices[0].id, joins); }
 	else for (const c of twice) dropAxes(doc, id, (n) => sidesOf(doc, c).includes(n));
 	if (!t.has.has('C')) dropAxes(doc, id, solids);
 }
