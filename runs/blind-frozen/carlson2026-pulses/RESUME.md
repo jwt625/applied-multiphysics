@@ -40,3 +40,6 @@ Visitor draft: `python3 -I visitor-draft/draft.py <G W/K> <T_src mK> "<steps>" <
 
 ## Remains, estimated
 Variations: 12 event solves plus two calibrations of 2 to 4 trials each and 4 event solves, about 4 to 5 hours of solving, 2 to 2.5 hours with two at a time. Evaluation, freeze and visitor model: about 0.5 to 1 hour. Together about 3 hours.
+
+# Closed 2026-12-31 16:26 -0800
+All steps are done: see RESULT.md. The text above is the state at the pause.

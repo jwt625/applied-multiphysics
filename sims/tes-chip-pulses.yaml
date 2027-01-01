@@ -1,0 +1,212 @@
+# Heat pulses in the chip of tes-chip-steady: energy left in the gold absorber or in the silicon under the sensor, after
+# M. Carlson, R. Jain, R. Fitzgerald, D. Schmidt, G. O'Neil, J. Nobles, D. Becker, IEEE Trans. Appl. Supercond. 2026,
+# doi 10.1109/tasc.2026.3766672 (chip CSPEC06).
+# Assumed: dimensions read from the drawings of the paper; energy of 1 pJ; power as t exp(-t/t_p) with t_p = 5 us; ribbons join the
+# pads without resistance.
+# The feedback layer on the sensor stands for bias power and electro-thermal feedback. Its conductance was set so that the absorber
+# event falls to 1/e in the 8.2 ms read from a plot of the paper; the source temperature then puts the sensor at 92 mK.
+# Stand-in layers as in tes-chip-steady.
+# Coarse version of the frozen run in runs/blind-frozen/carlson2026-pulses: linear elements, 2750 nodes, 93 steps, instead of
+# quadratic elements, 25917 nodes, 63 steps. Same inputs. Peak of the absorber event 30.9 pW (frozen run 31.4), of the chip hit
+# 1319 pW (1282), ratio 42.7 (40.8), decay of the absorber event 8.06 ms (8.20), sensor at rest 91.83 mK (92.00).
+# The height of the chip hit depends strongly on t_p: the frozen run gives a ratio of 137 at 1 us and 3.8 at 50 us.
+# Comparison not finished.
+schema: amp-spec/0
+id: tes-chip-pulses
+title: "Heat pulses in a superconducting thermometer chip"
+description: "A transition edge sensor is a superconducting thermometer: a tiny metal film held at the temperature where it turns superconducting, here 92 mK. It measures the heat that a decaying atom leaves in a gold plate, the absorber. This model starts from the chip at rest and lets 1 pJ of heat appear within about 20 us, in the middle of the absorber or in the silicon under the sensor. Heat from the absorber reaches the sensor through a gold ribbon and dies away over milliseconds. Heat in the silicon reaches the sensor at once, as a short and much higher spike. Its height depends strongly on how fast the energy appears, so change the time constant of the event as well. Set the two energies to choose the event. Status: comparison not finished."
+params:
+  T_bath: {value: 20, unit: mK, range: [10, 60], description: "temperature of the cryostat (bath) under the two long pads"}
+  T_c: {value: 92, unit: mK, description: "transition temperature: the sensor is held here"}
+  cutout: {value: 0, range: [0, 1], description: "opening in the silicon under the absorber: 1 = open, 0 = full plate (switches at 0.5)"}
+  t_abs: {value: 45, unit: um, range: [30, 60], description: "thickness of the gold absorber plate"}
+  h_joint: {value: 5.3, unit: W/(m^2*K), range: [1, 50], description: "heat conductance per area of the joint between sensor and gold ribbon"}
+  ideal_joint: {value: 0, range: [0, 1], description: "1 = ribbon and sensor are one piece of gold, 0 = joint with h_joint (switches at 0.5)"}
+  h_bath: {value: 5.3, unit: W/(m^2*K), description: "heat conductance per area between the long pads and the bath"}
+  S_ep: {value: 2e9, unit: W/(m^3*K^5), description: "coupling between electrons and lattice in the metal films"}
+  d_film: {value: 500, unit: nm, description: "real thickness of the metal films"}
+  D: {value: 10, unit: um, description: "drawn thickness of films, coupling layers and joint"}
+  G_fb: {value: 5.8369e-8, unit: W/K, description: "conductance of the feedback layer on the free face of the sensor"}
+  T_src: {value: 120.4299, unit: mK, description: "source temperature of the feedback layer"}
+  A_free: {value: 0.028, unit: mm^2, description: "free face of the sensor"}
+  E_abs: {value: 1, unit: pJ, range: [0, 1.5], description: "energy left in the middle of the absorber"}
+  E_chip: {value: 0, unit: pJ, range: [0, 1.5], description: "energy left in the silicon under the sensor"}
+  t_p: {value: 5, unit: us, range: [1, 50], description: "time constant of the event: power as t exp(-t/t_p)"}
+  a_hit: {value: 0.1, unit: mm, description: "side of the volume that takes the energy"}
+  c_si: {value: 2.5e-4, unit: J/(kg*K^4), description: "silicon: heat capacity over T^3"}
+  c_au: {value: 0.0037, unit: J/(kg*K^2), description: "gold: heat capacity over T"}
+  rho_si: {value: 2329, unit: kg/m^3, description: "density of silicon"}
+  rho_au: {value: 19300, unit: kg/m^3, description: "density of gold"}
+  c_layer: {value: 1e-3, description: "heat capacity of coupling and joint layers over that of a film"}
+  k_si: {value: 0.63, unit: W/(m*K^4), description: "silicon: conductivity over T^3"}
+  k_au: {value: 24, unit: W/(m*K^2), description: "gold: conductivity over T"}
+  chip: {value: 4.9, unit: mm, description: "side of the chip"}
+  t_si: {value: 380, unit: um, description: "thickness of the silicon"}
+  t_rib: {value: 28, unit: um, description: "thickness of the gold ribbons"}
+  w_rib: {value: 0.14, unit: mm, description: "width of the ribbons to the absorber"}
+  w_nar: {value: 0.05, unit: mm, description: "width of the ribbon to the square pad"}
+  a_att: {value: 0.2, unit: mm, description: "side of the two attachment pads"}
+  x_cut0: {value: 1.35, unit: mm, description: "left edge of the opening"}
+  x_cut1: {value: 3.55, unit: mm, description: "right edge of the opening"}
+  y_cut: {value: 1.95, unit: mm, description: "front edge of the opening"}
+geometry:
+  dim: 3
+  features:
+    - {id: plate, type: rect, settings: {size: [chip, chip], center: [chip/2, chip/2]}}
+    # without the opening: moves the cutting rectangle behind the chip, so that nothing is removed
+    - {id: hole, type: rect, settings: {size: [x_cut1 - x_cut0, chip], center: ["(x_cut0 + x_cut1)/2", "y_cut + chip/2 + if(cutout > 0.5, 0[mm], chip)"]}}
+    - {id: si, type: difference, settings: {base: plate, tools: [hole]}}
+    - {id: hit_c, type: rect, settings: {size: [a_hit, a_hit], center: [1.65 mm, 1.54 mm]}}
+    - {id: si_o, type: difference, settings: {base: si, tools: [hit_c], keepTools: true}}
+    - {id: long_l, type: rect, settings: {size: [0.6 mm, 4.4 mm], center: [0.55 mm, 2.45 mm]}}
+    - {id: long_r, type: rect, settings: {size: [0.6 mm, 3.6 mm], center: [4.35 mm, 2.05 mm]}}
+    - {id: small, type: rect, settings: {size: [0.4 mm, 0.6 mm], center: [4.25 mm, 4.35 mm]}}
+    - {id: gpad, type: rect, settings: {size: [1 mm, 1 mm], center: [2.95 mm, 1.15 mm]}}
+    - {id: tes, type: rect, settings: {size: [0.22 mm, 0.2 mm], center: [1.65 mm, 1.54 mm]}}
+    - {id: att_l, type: rect, settings: {size: [a_att, a_att], center: [0.92 mm + a_att/2, 3.55 mm]}}
+    - {id: att_r, type: rect, settings: {size: [a_att, a_att], center: [3.98 mm - a_att/2, 3.55 mm]}}
+    # contacts
+    - {id: c_wide, type: rect, settings: {size: [w_rib, 0.1 mm], center: [1.65 mm, 1.59 mm]}}
+    - {id: c_nar, type: rect, settings: {size: ["0.11 mm - w_rib/2", w_nar], center: ["(1.76 mm + 1.65 mm + w_rib/2)/2", 1.54 mm + w_nar/2]}}
+    - {id: c_g, type: rect, settings: {size: [0.1 mm, w_nar], center: [2.5 mm, 1.54 mm + w_nar/2]}}
+    - {id: c_l, type: rect, settings: {size: ["0.92 mm + a_att - 0.98 mm", w_rib], center: ["(0.98 mm + 0.92 mm + a_att)/2", 3.55 mm]}}
+    - {id: c_r, type: rect, settings: {size: ["0.92 mm + a_att - 0.98 mm", w_rib], center: ["(3.92 mm + 3.98 mm - a_att)/2", 3.55 mm]}}
+    # ribbons and absorber
+    - {id: rib, type: rect, settings: {size: [w_rib, 0.66 mm], center: [1.65 mm, 1.87 mm]}}
+    - {id: nar, type: rect, settings: {size: ["0.9 mm - w_rib/2", w_nar], center: ["(1.65 mm + w_rib/2 + 2.55 mm)/2", 1.54 mm + w_nar/2]}}
+    - {id: rib_l, type: rect, settings: {size: [0.47 mm, w_rib], center: [1.215 mm, 3.55 mm]}}
+    - {id: rib_r, type: rect, settings: {size: [0.47 mm, w_rib], center: [3.685 mm, 3.55 mm]}}
+    - {id: abs, type: rect, settings: {size: [2 mm, 2 mm], center: [2.45 mm, 3.2 mm]}}
+    - {id: hit_a, type: rect, settings: {size: [a_hit, a_hit], center: [2.45 mm, 3.2 mm]}}
+    - {id: abs_o, type: difference, settings: {base: abs, tools: [hit_a], keepTools: true}}
+    - id: dev
+      type: extrude
+      settings:
+        z0: -t_si
+        layers:
+          - {id: deep, thickness: "(t_si - a_hit)/2", sketch: [si], nz: 1}
+          - {id: mid, thickness: a_hit, sketch: [si_o, hit_c], nz: 1}
+          - {id: upper, thickness: "(t_si - a_hit)/2", sketch: [si], nz: 1}
+          - {id: ep, thickness: D, sketch: [long_l, long_r, small, gpad, tes, att_l, att_r], nz: 1}
+          - {id: film, thickness: D, sketch: [long_l, long_r, small, gpad, tes, att_l, att_r], nz: 1}
+          - {id: joint, thickness: D, sketch: [c_wide, c_nar, c_g, c_l, c_r], nz: 1}
+          - {id: ribbon, thickness: t_rib, sketch: [rib, nar, rib_l, rib_r, abs_o, hit_a], nz: 1}
+          - {id: body, thickness: t_abs - t_rib, sketch: [abs_o, hit_a], nz: 1}
+materials:
+  - {id: silicon, override: {k: "k_si*T_c^3", rho: rho_si}, select: ['dom:dev.deep', 'dom:dev.mid', 'dom:dev.upper']}
+  - {id: coupling, override: {k: "5*S_ep*d_film*D*T_c^4", rho: rho_au}, select: ['dom:dev.ep']}
+  - {id: gold_film, override: {k: "k_au*T_c*d_film/D", rho: rho_au}, select: ['dom:dev.film']}
+  - {id: gold, override: {k: "k_au*T_c", rho: rho_au}, select: ['dom:dev.joint', 'dom:dev.ribbon', 'dom:dev.body']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:dev']
+    settings:
+      balance: true
+      order: 1
+      conductivity:
+        - {select: ['dom:dev.deep', 'dom:dev.mid', 'dom:dev.upper'], k: "k_si*T^3"}
+        - {select: ['dom:dev.ep'], k: "5*S_ep*d_film*D*T^4"}
+        - {select: ['dom:dev.film'], k: "k_au*T*d_film/D"}
+        - {select: ['dom:c_wide.joint', 'dom:c_nar.joint'], k: "if(ideal_joint > 0.5, k_au*T, h_joint*D)"}
+        - {select: ['dom:c_g.joint', 'dom:c_l.joint', 'dom:c_r.joint', 'dom:dev.ribbon', 'dom:dev.body'], k: "k_au*T"}
+      heatCapacity:
+        - {select: ['dom:dev.deep', 'dom:dev.mid', 'dom:dev.upper'], cp: "c_si*T^3"}
+        - {select: ['dom:dev.film'], cp: "c_au*T*d_film/D"}
+        - {select: ['dom:dev.ep', 'dom:dev.joint'], cp: "c_layer*c_au*T*d_film/D"}
+        - {select: ['dom:dev.ribbon', 'dom:dev.body'], cp: "c_au*T"}
+    bcs:
+      - {id: feedback, type: convection, select: ['bnd:tes.film.top#1'], settings: {h: G_fb/A_free, T_ext: T_src}}
+      - {id: bath, type: convection, label: "Long pads to the bath", select: ['bnd:long_l.film.top', 'bnd:long_r.film.top'], settings: {h: h_bath, T_ext: T_bath}}
+      - {id: event_a, type: heat-source, select: ['dom:hit_a.ribbon', 'dom:hit_a.body'], settings: {Q: "E_abs/(t_p^2*a_hit^2*t_abs)*t*exp(-t/t_p)"}}
+      - {id: event_c, type: heat-source, select: ['dom:hit_c.mid'], settings: {Q: "E_chip/(t_p^2*a_hit^3)*t*exp(-t/t_p)"}}
+studies:
+  - {id: steady, type: stationary, physics: [ht]}
+  - {id: pulse, type: time, physics: [ht], settings: {start: 0 s, stop: 20 ms, dt: 0.4 us, growth: 1.1, dtMax: 1 ms, method: bdf2, startFrom: steady}}
+mesh:
+  size: {hmax: 0.6 mm, grading: 0.6}
+  refine:
+    - {select: ['dom:tes'], h: 0.1 mm}
+    - {select: ['dom:hit_c', 'dom:hit_a'], h: 0.1 mm}
+views:
+  geometry: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}}
+  mesh: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: pulse}
+  evaluations:
+    - id: sig
+      label: "Heat into the sensor"
+      data: sol
+      steps: all
+      items:
+        - {id: P_s, type: average, expr: G_fb*(T_src - ht.T), unit: pW, over: ['bnd:tes.film.top#1'], label: "heat into the sensor"}
+    - id: temps
+      label: "Temperatures"
+      data: sol
+      steps: all
+      items:
+        - {id: T_s, type: average, expr: ht.T, unit: mK, over: ['dom:tes.film'], label: "sensor, mean"}
+        - {id: T_a, type: average, expr: ht.T, unit: mK, over: ['dom:abs_o.ribbon', 'dom:hit_a.ribbon', 'dom:abs_o.body', 'dom:hit_a.body'], label: "absorber, mean"}
+        - {id: T_g, type: average, expr: ht.T, unit: mK, over: ['dom:gpad.film'], label: "square pad, mean"}
+        - {id: T_si, type: average, expr: ht.T, unit: mK, over: ['dom:dev.deep', 'dom:dev.mid', 'dom:dev.upper'], label: "silicon, mean"}
+  tables:
+    - {id: tbl_sig, from: sig}
+    - {id: tbl_T, from: temps}
+  plots:
+    - id: signal
+      type: plot1d
+      label: "Heat into the sensor over time"
+      items: [{id: P_t, type: tablegraph, table: tbl_sig}]
+    - id: T_time
+      type: plot1d
+      label: "Mean temperatures over time"
+      items: [{id: T_t, type: tablegraph, table: tbl_T}]
+    - id: T_chip
+      type: plot3d
+      label: "Temperature 0.1 ms after the event"
+      data: sol
+      steps: {values: [0.0001], unit: s}
+      view: {camera: {from: [-0.45, -1, 0.95], zoom: 1.25}, axes: false}
+      items: [{id: T_all, type: surface, expr: ht.T, unit: mK}]
+provenance:
+  values:
+    params.T_bath: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Fig. 3 caption", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.T_c: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Fig. 3 caption", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.h_joint: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Table II", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.h_bath: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Table II", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.S_ep: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Table II", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.d_film: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "p.2, Table II", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.k_si: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Table I", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.k_au: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Table I", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.chip: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Fig. 1c", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.t_si: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "p.2", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.t_abs: {basis: figure_digitized, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Figs. 1c, 2b", date: 2026-12-30, note: "read from the drawing, +-15 um"}
+    params.t_rib: {basis: figure_digitized, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Fig. 2b", date: 2026-12-30, note: "read from the drawing, +-6 um"}
+    params.w_rib: {basis: figure_digitized, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Fig. 2b", date: 2026-12-30, note: "read from the drawing, +-0.02 mm"}
+    params.w_nar: {basis: figure_digitized, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Fig. 2b", date: 2026-12-30, note: "read from the drawing, +-0.01 mm"}
+    params.a_att: {basis: figure_digitized, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Fig. 1c", date: 2026-12-30, note: "read from the drawing, 0.1 to 0.3 mm"}
+    params.x_cut0: {basis: figure_digitized, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Fig. 1c", date: 2026-12-30, note: "read from the drawing, +-0.03 mm"}
+    params.x_cut1: {basis: figure_digitized, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Fig. 1c", date: 2026-12-30, note: "read from the drawing, +-0.03 mm"}
+    params.y_cut: {basis: figure_digitized, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Fig. 1c", date: 2026-12-30, note: "read from the drawing, +-0.03 mm"}
+    params.cutout: {basis: user, date: 2026-12-30, note: "switch between two published chips"}
+    params.ideal_joint: {basis: user, date: 2026-12-30, note: "switch of this model"}
+    params.D: {basis: user, date: 2026-12-30, note: "modelling choice"}
+    params.c_si: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Table I", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.c_au: {basis: paper_model_input, source: "Carlson et al. 2026, doi 10.1109/tasc.2026.3766672", locator: "Table I", date: 2026-12-30, note: "value of the simulation in the paper"}
+    params.rho_si: {basis: user, date: 2026-12-30, note: "assumed: handbook value at room temperature; the paper prints none"}
+    params.rho_au: {basis: user, date: 2026-12-30, note: "assumed: handbook value at room temperature; the paper prints none"}
+    params.G_fb: {basis: user, date: 2026-12-30, note: "calibrated here: absorber event falls to 1/e in 8.2 ms, read from a plot of the paper"}
+    params.T_src: {basis: user, date: 2026-12-30, note: "follows from the steady state: sensor mean at 92 mK"}
+    params.E_abs: {basis: user, date: 2026-12-30, note: "assumed: the paper states no energy for its pulse figure"}
+    params.E_chip: {basis: user, date: 2026-12-30, note: "assumed: 0 or the energy of the chip hit"}
+    params.t_p: {basis: user, date: 2026-12-30, note: "assumed: the paper calls the pulse short and gives no time"}
+    params.a_hit: {basis: user, date: 2026-12-30, note: "modelling choice"}
+    params.c_layer: {basis: user, date: 2026-12-30, note: "modelling choice"}
+    params.A_free: {basis: user, date: 2026-12-30, note: "face of the sensor beside the contact, from the drawn sizes"}
+assumptions:
+  - {text: "Dimensions of pads, ribbons and absorber are read from the drawings of the paper, within about 0.03 mm", paths: [geometry]}
+  - {text: "Bias power and electro-thermal feedback are one linear layer on the free face of the sensor, calibrated with one decay time read from the paper", paths: [physics.ht.bcs.feedback]}
+  - {text: "Energy of 1 pJ, spread over a small volume and released within about 20 us; the paper states neither for its pulse figure", paths: [physics.ht.bcs.event_a, physics.ht.bcs.event_c]}
+  - {text: "Ribbons join the square pad and the attachment pads without resistance; the small pad at the back right is not linked to the bath", paths: [physics.ht]}
+  - {text: "All other surfaces are insulated", paths: [physics.ht.bcs]}
