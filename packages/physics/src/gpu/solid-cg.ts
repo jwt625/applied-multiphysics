@@ -169,7 +169,7 @@ export class SolidOnGpu {
   /** x with |r - A x| <= tol |r|, from 0. `tell(iteration, |r|/|r0|)` */
   async inner(r: Float64Array, tol: number, most: number, tell?: (k: number, rel: number) => void): Promise<Inner> {
     const scale = this.load(r); let bn = 0; for (const v of r) bn += (v / scale) ** 2; bn = Math.sqrt(bn);
-    this.store.write(this.S, new Float32Array(W.HIST + 32)); this.hand(this.ops.start, this.ms);
+    const S0 = new Float32Array(W.HIST + 32); S0[8] = (tol * bn) ** 2; this.store.write(this.S, S0); this.hand(this.ops.start, this.ms);
     let it = 0, rel = 1; const history: number[] = [];
     while (it < most) {
       this.signal?.throwIfAborted();
@@ -179,13 +179,16 @@ export class SolidOnGpu {
       const t0 = performance.now(); for (let j = 0; j < k; j++) this.hand(this.ops.step, this.ms, j === k - 1 ? (e) => e.copyBufferToBuffer(this.S, 0, this.readS, 0, this.readS.size) : undefined);
       const S = await this.scalars(), dt = performance.now() - t0; this.longest = Math.max(this.longest, dt);
       if (S[6]! > 0) throw new GpuFault('the system is not positive definite in 32 bit');
-      for (let j = 0; j < k; j++) { rel = Math.sqrt(S[W.HIST + ((it + j) % 32)]!) / bn; history.push(rel); tell?.(it + j + 1, rel); }
-      it += k; this.ms = this.ms === Infinity ? dt / k : 0.5 * (this.ms + dt / k);
+      // the steps after the one that was good enough changed nothing (alphaWgsl)
+      let done = false; for (let j = 0; j < k && !done; j++) {
+        const rr = S[W.HIST + (it % 32)]!; rel = Math.sqrt(rr) / bn; history.push(rel); tell?.(++it, rel); done = rr <= Math.fround(S0[8]!);
+        // very flat cells: the cycle no longer helps. Judged by the last 100 steps: in bending the residual first rises a
+        // thousandfold and then falls (folding-table-load), so the start says nothing. At fixed steps, not at the ends of batches
+        if (!done && it >= 200 && it % 10 === 0) { const f = Math.log(rel / history[it - 101]!) / 100; if (!(f < 0 && it + Math.log(tol / rel) / f <= 1.5 * most)) throw new GpuFault(`too many steps, the residual fell to ${rel.toPrecision(2)} in ${it}`); }
+      }
+      this.ms = this.ms === Infinity ? dt / k : 0.5 * (this.ms + dt / k);
       if (!Number.isFinite(rel) || rel > 1e6) throw new GpuFault('the iteration grew without limit');
-      if (rel <= tol) break;
-      // very flat cells: the cycle no longer helps. Judged by the last 100 steps: in bending the residual first rises a
-      // thousandfold and then falls (folding-table-load), so the start says nothing
-      if (it >= 200) { const f = Math.log(rel / history[it - 101]!) / 100; if (!(f < 0 && it + Math.log(tol / rel) / f <= 1.5 * most)) throw new GpuFault(`too many steps, the residual fell to ${rel.toPrecision(2)} in ${it}`); }
+      if (done) break;
     }
     this.kit.check();
     return { x: await this.read(this.v.x, scale), iterations: it, history, scale };

@@ -80,9 +80,12 @@ export const sumWgsl = (k: number): string => `${B(0, 'T', 'f32')}${B(1, 'S', 'f
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) l: u32) { var s = 0.0; for (var q = l; q < u.n; q += 64u) { s += T[q]; } w[l] = s; workgroupBarrier();
   if (l == 0u) { var t = 0.0; for (var q = 0u; q < 64u; q++) { t += w[q]; } S[${k}] = t; } }`;
 
-/** Entries of S: 0 r.z, 1 p.q, 2 new r.z, 3 r.r, 4 alpha, 5 beta, 6 not positive definite, 7 iterations, then |r|^2 of each iteration of a batch */
-export const HIST = 8;
-export const alphaWgsl = `${B(0, 'S', 'f32', true)}@compute @workgroup_size(1) fn main() { if (S[1] > 0.0) { S[4] = S[0] / S[1]; } else { S[4] = 0.0; S[6] = 1.0; } }`;
+/**
+ * Entries of S: 0 r.z, 1 p.q, 2 new r.z, 3 r.r, 4 alpha, 5 beta, 6 not positive definite, 7 iterations,
+ * 8 wanted r.r, then |r|^2 of each iteration of a batch */
+export const HIST = 9;
+/** Once r.r is small enough x stays as it is: how many steps are handed over at once depends on the time they take, and the answer must not. */
+export const alphaWgsl = `${B(0, 'S', 'f32', true)}@compute @workgroup_size(1) fn main() { if (S[7] > 0.0 && S[3] <= S[8]) { S[4] = 0.0; } else if (S[1] > 0.0) { S[4] = S[0] / S[1]; } else { S[4] = 0.0; S[6] = 1.0; } }`;
 export const betaWgsl = `${B(0, 'S', 'f32', true)}@compute @workgroup_size(1) fn main() { S[5] = select(0.0, S[2] / S[0], S[0] > 0.0); S[0] = S[2]; let k = u32(S[7]); S[${HIST}u + k % 32u] = S[3]; S[7] = f32(k + 1u); }`;
 export const stepWgsl = `${B(0, 'x', 'f32', true)}${B(1, 'p', 'f32')}${B(2, 'r', 'f32', true)}${B(3, 'q', 'f32')}${B(4, 'S', 'f32')}${U(5)}${MAIN}  x[i] += S[4] * p[i]; r[i] -= S[4] * q[i]; }`;
 export const turnWgsl = `${B(0, 'p', 'f32', true)}${B(1, 'z', 'f32')}${B(2, 'S', 'f32')}${U(3)}${MAIN}  p[i] = z[i] + S[5] * p[i]; }`;

@@ -3,6 +3,12 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+Large 3D solids: the same model gives exactly the same result every time it is solved on the graphics processor.
+
+- Fixed: a very slender solid, such as a beam 400 times as long as thick, was now and then solved on the slower main processor by chance. Results were right either way. Repeated runs of any model could also differ in digits far behind those that count.
+
 ## 0.3.12 - 2027-01-01
 
 Building a model by hand: the page warns before a mesh that is too large, and lists, names and messages read as in the model tree.
