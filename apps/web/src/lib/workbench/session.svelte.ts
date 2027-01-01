@@ -4,7 +4,7 @@
 // Freshness (audit B1): every solution is tagged with the spec hash it was computed from; it is fresh only while that
 // hash equals the model's current spec hash and it came from a full-resolution run. A run that ends unavailable or in
 // an error drops the solution (audit S1). Eval-case values are credited only when prepareRun reports using them (S2).
-import { createOpLog, parseSpecText, resolveQuantity, resultsOf, runnable, units, type ParamInfo, type Registry, type SpecIssue } from '@amp/spec';
+import { createOpLog, parseSpecText, parseYaml, resolveQuantity, resultsOf, runnable, units, type ParamInfo, type Registry, type SpecIssue } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 import type { ConvergenceCurve, Mesh, Operation, ProgressMore, Solution } from '@amp/spec/types';
 import { EngineClient, type RunOutcome } from '../engine/client';
@@ -27,7 +27,7 @@ import { unitLabel } from '../gfx/units.ts';
 import { resultsClient, runKey, runStudies, type ResultsRun } from '../results/api.ts';
 import { costOf, MEMORY_LIMIT, sizeText, STUDY_SIZES, toldBytes, tooLarge, type LevelValue, type MeshLevel, type MeshStudy } from '../post/mesh-study.ts';
 import { changedGroups, evalGroups, evalsOfTable, singleValues, SweepEvalQueue, evalRoom, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
-import { onlyFrequency } from '@amp/spec/frequency-only';
+import { onlyFrequency, topFrequency } from '@amp/spec/frequency-only';
 import { onePointAtATime, sweptParam } from '../state/sweep.ts';
 import { tableStudies } from '../state/study-results.ts';
 
@@ -669,10 +669,11 @@ export class Session {
 		const idx = points.filter((_, i) => texts[i] !== null).map((p) => p.index);
 		const lms: Array<{ m: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string } | null> = points.map(() => null);
 		const start = (p: SweepPoint) => { if (p.status === 'pending') { p.status = 'solving'; put(); } };
+		const top = handOn ? topFrequency(idx.map((i) => parseYaml(texts[i]!).data), par.inner) : 0;
 		const jobs = idx.map((i) => {
 			const p = points[i]!;
 			return {
-				specText: texts[i]!, options: { meshScale: 1, ...kase, ...(handOn ? { sweep: `${tok}` } : {}) },
+				specText: texts[i]!, options: { meshScale: 1, ...kase, ...(handOn ? { sweep: `${tok}`, top } : {}) },
 				handlers: {
 					mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => { lms[i] = { m, q, ms, src }; },
 					progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {

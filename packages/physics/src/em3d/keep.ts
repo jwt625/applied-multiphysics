@@ -13,6 +13,10 @@ export class SweepStore {
   private solver: DrivenSolver | null = null;
   /** points that took the solver of the point before */
   reused = 0;
+  /** `top`: the highest frequency of the sweep, Hz, if the caller knows it. The first point then makes the solver that serves all; without
+   *  it a rising frequency asks for a larger one now and then, and two are in memory until garbage is collected. */
+  readonly top: number;
+  constructor(top = 0) { this.top = top; }
   /** The model of the next point: what belongs to another one is let go. */
   enter(data: unknown, study: string): void {
     const key = besideFrequency(data, study);
@@ -28,7 +32,7 @@ export class SweepStore {
   solverOf(mesh: Mesh, wave: Float64Array, make: () => DrivenSolver): DrivenSolver {
     if (this.key === null || this.mesh?.mesh !== mesh) return make();
     if (this.solver?.covers(wave)) { this.reused++; return this.solver; }
-    this.dropSolver(); return this.solver = make();
+    const before = this.solver?.held ?? 0; this.dropSolver(); this.solver = make(); this.solver.before = before; return this.solver;
   }
   /** Is this solver kept for the next point? Then its memory is not given back after the last solve. */
   holds(s: DrivenSolver): boolean { return this.solver === s; }

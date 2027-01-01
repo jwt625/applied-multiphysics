@@ -3,7 +3,7 @@
 // a frequency alone, in a list and in a parametric sweep gives the same numbers; the order of the list stays.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { besideFrequency, onlyFrequency } from '@amp/spec/frequency-only';
+import { besideFrequency, onlyFrequency, topFrequency } from '@amp/spec/frequency-only';
 import { FactorRule, solveOrder } from '../src/em3d/reuse.ts';
 import { KEPT_FIELDS } from '../src/em3d/start.ts';
 import { SweepStore, prepareRun, runStudy } from '../src/index.ts';
@@ -87,4 +87,12 @@ test('a parameter that only sets the frequency is told from one that the mesh or
   const port = structuredClone(s); port.physics[0].bcs.at(-1).settings.Z0 = { value: 'twice', unit: 'ohm' }; assert.equal(on(['f0'], port), false);
   const label = structuredClone(s); label.title = 'sweep of f0'; label.materials[0].note = 'at f0'; assert.equal(on(['f0'], label), true);
   const next = structuredClone(s); next.params.f0.value = 2e10; assert.equal(besideFrequency(s, 'fd'), besideFrequency(next, 'fd')); assert.notEqual(besideFrequency(s, 'fd'), besideFrequency(wide, 'fd'));
+});
+
+test('the highest frequency of a sweep: values, wavelengths, what does not resolve is left out', () => {
+  const m = (f: unknown): Any => { const s = withParam('auto', 1e10); s.params.f0 = f; return s; };
+  assert.equal(topFrequency(['3 GHz', '12 GHz', 'nothing * 2', '7 GHz'].map(m), 'fd'), 12e9);
+  const w = m('3 GHz'); w.studies[0].settings = { wavelengths: ['1.5 um', '1.3 um'] };
+  assert.ok(Math.abs(topFrequency([w], 'fd') / (299792458 / 1.3e-6) - 1) < 1e-12);
+  assert.equal(topFrequency([w, null, {}], 'other'), 0);
 });

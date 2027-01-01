@@ -110,7 +110,8 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   const layerCell = new Uint8Array(nc), pmls = of('pml');
   if (pmls.length > 1) throw new Error('emw: put all domains of the matched layer in one pml condition');
   if (pmls[0]) { const doms = new Set(selectEntities(mesh.entities, 'domains', pmls[0].select)); for (let t = 0; t < nc; t++) if (mask[t] && doms.has(mesh.cells.domain[t]!)) layerCell[t] = 1; }
-  const waves = Float64Array.from(md0.epsRe, (e, t) => ((2 * Math.PI * Math.max(...freqs)) / C0) * Math.sqrt(cabs([e, md0.epsIm[t]!]) * md0.mu[t]!)), store = (ctx as RunContext & { store?: SweepStore }).store;
+  const store = (ctx as RunContext & { store?: SweepStore }).store, top = Math.max(store?.top ?? 0, ...freqs);
+  const waves = Float64Array.from(md0.epsRe, (e, t) => ((2 * Math.PI * top) / C0) * Math.sqrt(cabs([e, md0.epsIm[t]!]) * md0.mu[t]!));
   const newSolver = (): DrivenSolver => new DrivenSolver(mesh, order, mask, of('pec').flatMap(facetsOf), set.solver ?? 'auto', layerCell, waves);
   const s = store?.solverOf(mesh, waves, newSolver) ?? newSolver(), held = !!store?.holds(s);
   if (held) ctx.progress?.('memory', 0, undefined, { ...FRESH, bytes: s.footprint() });

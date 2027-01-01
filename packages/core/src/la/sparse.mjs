@@ -107,7 +107,9 @@ export function buildElementPattern(n, elem, k) {
     for (let p = p0; p < p1; p++) if (p === p0 || buf[p] !== buf[p - 1]) buf[nnz++] = buf[p];
     rowptr[i + 1] = nnz;
   }
-  return { n, rowptr, colidx: buf.slice(0, nnz), nnz };
+  const colidx = buf.slice(0, nnz);
+  buf.buffer.transfer?.(0); // several times the pattern: given back now, not when garbage is collected
+  return { n, rowptr, colidx, nnz };
 }
 
 /** CSR slots of the k x k local entries of every element (row-major), cached on the pattern for that element array. */

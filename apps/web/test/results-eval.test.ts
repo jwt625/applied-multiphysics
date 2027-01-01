@@ -60,7 +60,8 @@ test('R1 gate 3: kirsch cut-line integral through a spec integral item = R1 valu
     const ci = t.columns.findIndex((c) => c.key === 'I_sxx');
     const si = t.rows[0]!.meta[ci]!.si;
     console.log(`gate3 h ${l.hFactor} dof ${l.dof}: adapter ${si} N/m, R1 ${r1[k]!.value} N/m, method ${t.rows[0]!.meta[ci]!.method}`);
-    assert.equal(si, r1[k]!.value, `level ${l.hFactor}`);
+    // equal up to rounding: the order of elimination of the larger matrices is another one than on the day of the log
+    assert.ok(Math.abs(si - r1[k]!.value!) <= 1e-12 * Math.abs(r1[k]!.value!), `level ${l.hFactor}: ${si} ${r1[k]!.value}`);
     assert.equal(t.rows[0]!.cells[ci], si, 'N/m display = SI');
   }
 });

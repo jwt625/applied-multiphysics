@@ -3,6 +3,10 @@
 // conditions and patterns. Names are looked for in every text of the model that is not a label, so that a doubt counts as
 // "used elsewhere" and costs time, never a wrong answer.
 
+import { resolveQuantity } from './quantity.ts';
+import { resolveParams } from './validate.ts';
+
+const C0 = 299792458;
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => !!x && typeof x === 'object' && !Array.isArray(x);
 /** Keys whose texts are for the reader, and the parts of a model that no solver reads. */
@@ -37,4 +41,16 @@ export function besideFrequency(data: unknown, id: string): string | null {
 export function onlyFrequency(data: unknown, id: string, swept: readonly string[]): boolean {
   const t = besideFrequency(data, id);
   return t !== null && swept.length > 0 && swept.every((p) => !(p in ((JSON.parse(t) as { params: Obj }).params)));
+}
+
+/** The highest frequency of study `id` over several models (the points of a sweep), Hz; what does not resolve is left out. 0 without any. */
+export function topFrequency(models: readonly unknown[], id: string): number {
+  let top = 0;
+  for (const data of models) {
+    const st = isObj(data) && Array.isArray(data.studies) ? (data.studies as unknown[]).filter(isObj).find((s) => s.id === id) : undefined, set = isObj(st?.settings) ? st.settings : {};
+    if (!Array.isArray(set.values ?? set.wavelengths)) continue;
+    const { scope } = resolveParams((data as Obj).params);
+    for (const x of (set.values ?? set.wavelengths) as unknown[]) try { const r = resolveQuantity(x, scope), f = r.na ? 0 : set.values ? r.si : C0 / r.si; if (Number.isFinite(f)) top = Math.max(top, f); } catch { /* the run of this point says what is wrong */ }
+  }
+  return top;
 }

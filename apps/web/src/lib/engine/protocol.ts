@@ -16,6 +16,8 @@ export interface RunOptions {
 	studyId?: string;
 	/** id of a sweep that changes only the frequency of a 3D wave: its points hand on mesh and solver within a worker */
 	sweep?: string;
+	/** highest frequency of that sweep, Hz: the solver of the first point then serves all */
+	top?: number;
 }
 
 export type ToRunner = ToWorker;

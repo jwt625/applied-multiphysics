@@ -31,10 +31,10 @@ interface StudyDriver {
 const runs = new Map<string, AbortController>();
 /** what the points of the sweep at hand hand on (RunOptions.sweep); any other run lets it go */
 let kept: { id: string; store: SweepStore } | null = null;
-function storeOf(phys: PhysicsExports | null, sweep: RunOptions['sweep']): SweepStore | null {
+function storeOf(phys: PhysicsExports | null, { sweep, top }: RunOptions): SweepStore | null {
 	if (kept && kept.id !== sweep) { kept.store.clear(); kept = null; }
-	const make = (phys as { SweepStore?: new () => SweepStore } | null)?.SweepStore;
-	if (sweep && make) kept ??= { id: sweep, store: new make() };
+	const make = (phys as { SweepStore?: new (top?: number) => SweepStore } | null)?.SweepStore;
+	if (sweep && make) kept ??= { id: sweep, store: new make(top) };
 	return kept?.store ?? null;
 }
 
@@ -58,7 +58,7 @@ async function run(id: string, specText: string, opts: RunOptions) {
 	const progress: RunContext['progress'] = (st, frac, msg, more) => post({ type: 'progress', id, stage: st, frac, ...(msg ? { msg } : {}), ...(more ? { more } : {}), ts: nowIso() });
 	try {
 		const t0 = performance.now();
-		const phys = await loadPhysics(), store = storeOf(phys, opts.sweep);
+		const phys = await loadPhysics(), store = storeOf(phys, opts);
 		const { reg, source } = appRegistry(phys);
 		let parsed = parseSpecText(specText, reg);
 		// unfinished entries (DevLog-089 s.8): left out and named when this run does not read them, else it stops with the list

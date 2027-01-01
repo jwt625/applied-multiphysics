@@ -99,7 +99,7 @@ All points of the sweep `spectrum`, library mesh, one Node process, far field on
 | | both | 39.5 | 44.2 | 1 | 15 to 38 | 18.0 | 1,573 |
 
 Peak: of the whole process as the guard sees it. (1) As the process itself reports it; the same measure gives 1,451 for main and 1,009 for the orders.
-Open: the page starts a second worker when `footprint()` says that two fit in 1.7 GB. With the smaller factors it now says 612 MB for half-wave-dipole (979 before) and up to 854 MB for slot-antenna-board (882 before), so these may now get two workers. The peak of the pool is still to be measured.
+Memory of the pool of workers: see "Memory of a sweep in the page" below.
 Against main, all points: S differs by at most 1.6e-7 (slot antenna), 2.9e-7 (coax to flat guide) and 1.5e-12 (the two direct models), a power by at most 2.3e-7 of the power sent in. Above 1e-5 of itself only the power balance, and at 1.25 GHz the gain of the slot antenna in dB, which is -0.0024 dBi.
 
 ### Why two models became slower with the new order
@@ -113,6 +113,47 @@ Time of the order and operations of the factor (billion), timing slot, median of
 | half-wave-dipole | 113 ms, 25.77 | 406 ms, 6.60 | 35 ms, 16.23 |
 
 There the cut through the cells was already nearly as good and is found faster. Its operations alone do not tell it: 15,900 per edge for the filter and 15,600 for the fibre taper, whose factor shrinks by a third. Counting both orders costs more than the 0.3 s in question. So the choice stays. In a sweep the order is made once.
+
+## Memory of a sweep in the page (2027-01-01 05:55 PST)
+With the smaller factors `footprint()` said 642 to 1,129 MB where one worker took 821 to 1,611 MB, so the page started two workers that together went over its 2 GB (slot antenna 2,499 MB, both coax models 1,733 and 1,966 MB with the page's own memory not counted). Two causes, both repaired:
+
+- A rising frequency asked for a larger direct block now and then, and the solver before stayed in memory until garbage was collected. The page now tells every worker the highest frequency of the sweep (`RunOptions.top`, `SweepStore.top`), and the first point makes the solver for all. Another one can still occur when a material changes with frequency; then `footprint()` counts both.
+- `footprint()` left out the stack of updates, the vectors of GMRES, the work arrays of the matrix and garbage. It now counts what can be counted; program, mesh, results and garbage are two measured terms: 250 MB, and 5 kB per unknown, above 103,000 unknowns 300 MB and 2.1 kB per unknown.
+
+Also: the arrays of the products with the matrix before are used again, and four arrays from making the pattern are given back at once.
+
+Pool of the page on worker threads of Node 24, whole sweep in one worker, MB above Node with an idle worker (213 MB). Measured: largest of one to four runs on the code with one solver, other jobs on the machine; repeated runs differ by up to 18 %.
+
+| Model | Unknowns | Stated | Measured | Ratio |
+|---|---|---|---|---|
+| half-wave-dipole, direct | 43,586 | 837 | 821 | 1.02 |
+| coupled-coplanar-resonator-filter, direct | 59,806 | 1,039 | 997 | 1.04 |
+| flat-guide-round-tube, direct | 88,202 | 1,467 | 1,456 | 1.01 |
+| coax-to-wr10-launcher | 130,318 | 1,210 | 1,149 | 1.05 |
+| slot-antenna-board | 131,530 | 1,356 | 1,324 | 1.02 |
+| coax-to-round-flat-guide | 136,234 | 1,214 | 1,030 | 1.18 |
+| bow-tie-antenna | 165,386 | 1,770 | 1,592 | 1.11 |
+| silicon-guide-between-metal-guides | 280,814 | 1,970 | 1,933 | 1.02 |
+| curled-horn-on-board | 329,198 | 2,525 | 2,343 | 1.08 |
+| fan-probe-guide-to-chip-line, not used for the two terms | 131,462 | 1,996 | 1,765 | 1.13 |
+| tapered-slot-antenna, not used for the two terms | 190,358 | 1,613 | 1,412 | 1.14 |
+
+A first version with a fixed limit for the garbage was 15 % too low for silicon-guide-between-metal-guides, which had not been used for it; so the limit now grows with the model. The sweeps of the filter, the silicon guide, the fan probe and the tapered slot antenna are made for this test and are not in the models.
+
+How many run at once, whole process, MB, and time of the sweep, s (one run each, other jobs on the machine):
+
+| Model | Before: workers, peak, time | Now: workers, peak, time |
+|---|---|---|
+| half-wave-dipole | 2, 1,559, 11.1 | 2, 1,478 and 1,597, 11.7 and 11.4 |
+| slot-antenna-board | 2, 2,499, 58.2 | 1, 1,522, 103.3 |
+| coax-to-round-flat-guide | 2, 1,733, 14.7 | 1, 1,243, 21.3 |
+| coax-to-wr10-launcher | 2, 1,966, 30.5 | 1, 1,362, 49.2 |
+| flat-guide-round-tube | 1, 1,669, 38.2 | 1, 1,599, 43.0 |
+
+One worker, curled-horn-on-board, 9 points: main 2,520 and 2,589 MB (3 and 9 points), before 2,598 MB, now 2,306 to 2,556 MB in four runs; 380 s in main, 193 to 205 s now. bow-tie-antenna: main 2,076 and 2,104 MB, now 1,607 to 1,805 MB; 316 s in main, 117 to 121 s now. Measured in Node, not yet in a browser.
+The larger block at the low frequencies: curled horn 66.2 instead of 56.2 million entries at 2 GHz, first point 2,306 instead of 2,033 MB, whole sweep 202.7 instead of 198.6 s; slot antenna 27.6 instead of 25.6 million entries, whole sweep 98.3 instead of 99.5 s and 1,517 instead of 1,824 MB.
+Against main S differs by at most 3.8e-7 (curled horn at 2, 4, 6 GHz) and 1.8e-7 (bow tie at 0.5, 1, 1.5 GHz).
+`apps/web/test/results-eval.test.ts` compared one integral bit for bit with a log of 2026-11-07. With 65,104 unknowns it now differs in the last digit (relative 6e-16), the two smaller meshes do not: matrices above 400,000 entries get another order. It is compared to 1e-12 now.
 
 ## Orders counted
 Released engine against AMD and dissection on the graph, first version of the module (4 searches, parts of 600); operations as `sym.flops`, times 4 for complex matrices.

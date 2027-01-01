@@ -20,6 +20,8 @@ export class KeptFields {
   /** single precision: the start needs no more, and it is half the memory */
   private fields: Array<{ re: Float32Array; im: Float32Array }> = [];
   private images: Images | null = null;
+  /** arrays of the products with matrices before, for those with the next one */
+  private idle: CVec[] = [];
   /** largest number of fields held at once, and how many were let go for the limit of memory */
   held = 0; dropped = 0;
   add(x: CVec): void {
@@ -31,16 +33,16 @@ export class KeptFields {
     this.held = Math.max(this.held, this.fields.length);
   }
   /** Another matrix: the products with the old one are let go. */
-  forget(): void { this.images = null; }
+  forget(): void { const I = this.images; if (I) this.idle.push(...I.Ur.map((re, k) => ({ re, im: I.Ui[k]! }))); this.images = null; }
   /** Products of all fields with the matrix, made orthonormal: once for all sources. */
   private project(product: SplitMap, n: number): Images {
     const I: Images = { Ur: [], Ui: [], R: [], used: [] }, xr = new Float64Array(n), xi = new Float64Array(n);
     for (const f of this.fields) {
-      const u = { re: new Float64Array(n), im: new Float64Array(n) };
+      const u = this.idle.pop() ?? { re: new Float64Array(n), im: new Float64Array(n) };
       xr.set(f.re); xi.set(f.im); product(xr, xi, u.re, u.im);
       const m = I.Ur.length, h = new Float64Array(2 * this.fields.length), size = norm2(u);
       orthogonalise(I.Ur, I.Ui, m, u.re, u.im, h);
-      let left = norm2(u); if (!(left > DEPENDENT * size)) continue;
+      let left = norm2(u); if (!(left > DEPENDENT * size)) { this.idle.push(u); continue; }
       if (left < 0.01 * size) { orthogonalise(I.Ur, I.Ui, m, u.re, u.im, h); left = norm2(u); }
       for (let k = 0; k < n; k++) { u.re[k]! /= left; u.im[k]! /= left; }
       h[2 * m] = left; I.Ur.push(u.re); I.Ui.push(u.im); I.R.push(h); I.used.push(f);

@@ -46,7 +46,8 @@ export class WholeFactor implements Base {
   spare(): { Vr: Float64Array[]; Vi: Float64Array[] } { return { Vr: [], Vi: [] }; }
 }
 
-const LIMIT = 400, RESTART = 50;
+const LIMIT = 400;
+export const RESTART = 50;
 /** Relative residual of a good start from kept fields. */
 const GOOD = 1e-5;
 

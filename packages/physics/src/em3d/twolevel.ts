@@ -118,6 +118,8 @@ export class TwoLevel implements Base {
     for (let k = 0; k < edges.length; k++) { const i = edges[k]!; let a = 0, b = 0; for (let p = G.ptr[i]!; p < G.ptr[i + 1]!; p++) { const v = G.val[p]!, j = 2 * G.col[p]!; a += v * gx[j]!; b += v * gx[j + 1]!; } x[2 * i] = a; x[2 * i + 1] = b; z[2 * i]! += a; z[2 * i + 1]! += b; }
     this.ex.less(at(A.ptr), at(A.col), at(A.re), at(A.im), at(x), at(r), at(edges), edges.length);
   }
+  /** memory of the matrices and work vectors, bytes */
+  get bytes(): number { return this.re.buffer.byteLength; }
   /** `count` pairs of vectors (re, im) in the arrays that only the factorisation uses, as many as fit; valid until the next `renew`. */
   spare(count: number): { Vr: Float64Array[]; Vi: Float64Array[] } {
     const n = this.o.pat.n, v: Float64Array[] = [];

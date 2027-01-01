@@ -8,6 +8,7 @@
 
 import type { Mesh } from '@amp/spec/types';
 import { buildElementPattern, elementSlots, analyze, onSymbolic } from '@amp/core/la/sparse';
+import { updateStackSize } from '@amp/core/la/ldlt';
 import { makeFactor } from '@amp/core/la/ldlt-select';
 import { CMat, cluFactor, cluSolve } from '@amp/core/la/dense';
 import { tetMatricesP } from '@amp/core/fem/hcurl';
@@ -15,7 +16,7 @@ import { buildSpace } from '@amp/core/fem/space';
 import { restrict, type Csr } from '../common/scalar.ts';
 import { FLAT, flatness, tetGrads } from './index.ts';
 import { toHcurlMesh, type HcurlMesh } from './base.ts';
-import { Iteration, WholeFactor } from './iterate.ts';
+import { Iteration, RESTART, WholeFactor } from './iterate.ts';
 import { FactorRule } from './reuse.ts';
 import { KEPT_FIELDS, KeptFields } from './start.ts';
 import { TwoLevel, multiply } from './twolevel.ts';
@@ -52,6 +53,18 @@ export interface CellMedia { epsRe: Float64Array; epsIm: Float64Array; mu: Float
 export interface Sheet { facets: readonly number[]; gamma: (facet: number) => Cx }
 /** Per matched-layer cell: tensors Lambda of the medium factor eps -> eps Lambda, nu -> nu Lambda^-1. */
 export interface Layer { cell: Uint8Array; mass: (t: number) => Tensor; curl: (t: number) => Tensor }
+
+/** What is known of the memory of a solver, bytes unless said otherwise; `front`, `stack`: numbers in the largest front and in the stack of update matrices. */
+export interface SolverSize { iterative: boolean; unknowns: number; stored: number; front: number; stack: number; matrix: number; slots: number; before: number }
+/** Factor, its work arrays (of the fronts and updates only the lower triangles are ever written: half of re and im) and matrix. */
+const heldBytes = (o: SolverSize): number => o.stored + 8 * (o.front + o.stack) + o.matrix;
+/** Memory of a worker with a sweep of some ten points at its peak, bytes. Counted: the solver, the kept fields with their products, and the
+ *  vectors of GMRES that do not fit into the idle work arrays. The last two terms are measured: what the program, mesh and results take, and
+ *  garbage, of which large models leave less per unknown, as it is collected more often. See em3d-footprint.test.ts. */
+export function runBytes(o: SolverSize): number {
+  const lent = o.iterative ? Math.min(RESTART + 1, Math.floor((o.front + o.stack) / o.unknowns)) : 0;
+  return heldBytes(o) + o.slots + Math.min(KEPT_FIELDS.bytes, 20 * 24 * o.unknowns) + 16 * o.unknowns * (RESTART + 1 - lent) + o.before + 2.5e8 + Math.min(5000 * o.unknowns, 3e8 + 2100 * o.unknowns);
+}
 
 type Space = { nDof: number; ndt: number; tetDofs: Int32Array; faceDofs: (v: ArrayLike<number>) => Int32Array };
 
@@ -101,6 +114,8 @@ export class DrivenSolver {
     const to = new Int32Array(full.nnz).fill(-1), slots = this.slots;
     for (let q = 0; q < R.src.length; q++) to[R.src[q]!] = q;
     for (let i = 0; i < slots.length; i++) slots[i] = to[slots[i]!]!;
+    // as large as the matrix each, and not needed again: the factor comes next
+    for (const a of [to, R.src, full.colidx as Int32Array]) giveBack(a);
     const n = R.pat.n, dofs = new Int32Array(ndt * hm.nTets), cells: number[] = [];
     for (let t = 0; t < hm.nTets; t++) {
       if (!mask[t]) continue;
@@ -249,11 +264,16 @@ export class DrivenSolver {
     if (!(rel < DIRECT_REFUSE)) throw new Error(`emw: the direct solver left a relative residual of ${rel.toExponential(1)}: the equations are nearly singular (a resonance without loss at this frequency, or cells far smaller than the wavelength). Change the frequency slightly, or add the loss of the walls`);
   }
 
-  /** Memory of a run with this solver at its peak, bytes, with the fields kept for a sweep of some ten points: an estimate for how many runs fit at once. */
-  footprint(): number {
-    const { sym, pat, mesh, two } = this, entry = two ? 8 : 16;
-    return 2.5e8 + entry * (sym.nnzLStored + 2 * sym.maxFront ** 2) + 28 * pat.nnz + this.slots.byteLength + Math.min(KEPT_FIELDS.bytes, 20 * 24 * pat.n) + 2500 * (mesh.nodes.length / 3);
+  /** Memory of the solver before this one in the same sweep, bytes (keep.ts): it stays until garbage is collected. */
+  before = 0;
+  get size(): SolverSize {
+    const { sym, two, pat } = this;
+    return { iterative: this.iterative, unknowns: pat.n, stored: (two ? 8 : 16) * sym.nnzLStored, front: sym.maxFront ** 2, stack: updateStackSize(sym), matrix: two ? two.bytes : 28 * pat.nnz, slots: this.slots.byteLength, before: this.before };
   }
+  /** Bytes of the factor and the matrix: what stays of this solver when another takes its place. */
+  get held(): number { return heldBytes(this.size); }
+  /** Memory of a run with this solver at its peak, bytes, with the fields kept for a sweep of some ten points: an estimate for how many runs fit at once. */
+  footprint(): number { return runBytes(this.size); }
   /** Cells of `wave` that the direct block should hold are in it. */
   covers(wave: Float64Array): boolean {
     if (!this.two) return true;
