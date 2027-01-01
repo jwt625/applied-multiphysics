@@ -2,6 +2,8 @@
 
 Job 0A of DevLog-101. Made by `apps/web/scripts/rebuild/coverage.ts`; all parts, all models and all ids: `interface-coverage.json` (`--write` makes it again, `--parts` prints every part without a full control).
 
+Correction, 2027-01-01: "listed" here means an entry in `EXAMPLE_TYPES`. Measured models take their type from their record, so 81 of the 96 called unlisted have a card on the site; 15 files have none.
+
 Scope: all 296 files of `sims/` (owner, 2026-12-31). 200 are listed in the library, 96 are not. The unlisted ones are rebuilt too but not published: they are marked (u), and nothing of them goes to the library or the site.
 
 ## After the repairs (2026-12-31 23:15 PST)

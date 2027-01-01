@@ -3,9 +3,9 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.3.5 - 2027-01-01
 
-More of a model can be set by clicking, without typing brackets or braces.
+More of a model can be set by clicking, without typing brackets or braces: doping, crystal axes, values that depend on direction, leaning walls. The camera and the hidden parts of a picture can be saved in the model.
 
 - New: lists in the settings have fields for each entry: doping, absorbing layers, circuit elements, values per region, and crystal axes as three numbers. Even or odd fields at a mirror, dispersion per material, and the number or values of contour lines are choices.
 - New: a material value that depends on direction has a small table: choose the symmetry, then type each component and the unit.
