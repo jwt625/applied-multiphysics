@@ -31,15 +31,16 @@ function beside(data: unknown, pointer: string, value: unknown): JsonPatchOp[] {
 }
 
 /** option -> why it cannot be chosen; the present one is never refused */
-export function optionProblems(data: unknown, reg: Registry, pointer: string, now: unknown, options: readonly string[], study: string | null, ready?: Ready): Map<string, string> {
+export function optionProblems(data: unknown, reg: Registry, pointer: string, now: unknown, options: readonly string[], study: string | null, ready?: Ready, numbers = false): Map<string, string> {
 	const out = new Map<string, string>(), before = said(data, reg, study, ready), op = keysAt(data, pointer) ? 'replace' : 'add';
 	for (const o of options) {
-		if (o === now) continue;
+		if (o === String(now)) continue;
+		const v = numbers ? Number(o) : o;
 		let next: unknown;
-		try { next = applyPatch(data, [{ op, path: pointer, value: o }]).doc; } catch { continue; }
+		try { next = applyPatch(data, [{ op, path: pointer, value: v }]).doc; } catch { continue; }
 		const more = (d: unknown) => [...said(d, reg, study, ready)].filter((x) => !before.has(x) && !asks(x, d, reg, pointer));
 		let why: string | undefined = more(next)[0];
-		const also = why ? beside(data, pointer, o) : [];
+		const also = why ? beside(data, pointer, v) : [];
 		if (also.length) try { if (!more(applyPatch(next, also).doc).length) why = undefined; } catch { /* the reason stays */ }
 		if (why) out.set(o, why);
 	}

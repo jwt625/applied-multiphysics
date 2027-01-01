@@ -168,6 +168,12 @@ export function savedView(data: unknown, p: Picture | null): View | null {
 	const d = data as Spec;
 	return !p ? null : p.kind === 'plot' ? (d?.results?.plots?.find((g) => g?.id === p.id)?.view ?? null) : (d?.views?.[p.kind] ?? null);
 }
+/** The picture that a row of the model tree stands for, with the place of its view in the model; null: none. */
+export function pictureAt(data: unknown, row: string): { picture: Picture; at: string } | null {
+	if (row === '/geometry' || row === '/mesh') return { picture: { kind: row === '/mesh' ? 'mesh' : 'geometry' }, at: `/views${row}` };
+	const i = /^\/results\/plots\/(\d+)$/.exec(row), g = i ? (data as { results?: { plots?: Array<{ id?: unknown; type?: unknown }> } } | null)?.results?.plots?.[Number(i[1])] : undefined;
+	return g && (g.type === 'plot2d' || g.type === 'plot3d') ? { picture: { kind: 'plot', id: String(g.id) }, at: `${row}/view` } : null;
+}
 type PatchOp = { op: 'add' | 'replace'; path: string; value: unknown } | { op: 'remove'; path: string };
 export function viewPatch(data: unknown, p: Picture, v: View | null): PatchOp[] {
 	const d = data as Spec, old = savedView(data, p);

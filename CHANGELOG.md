@@ -3,6 +3,18 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.3.5 - 2027-01-01
+
+More of a model can be set by clicking, without typing brackets or braces: doping, crystal axes, values that depend on direction, leaning walls. The camera and the hidden parts of a picture can be saved in the model.
+
+- New: lists in the settings have fields for each entry: doping, absorbing layers, circuit elements, values per region, and crystal axes as three numbers. Even or odd fields at a mirror, dispersion per material, and the number or values of contour lines are choices.
+- New: a material value that depends on direction has a small table: choose the symmetry, then type each component and the unit.
+- New: "Saved view" in the settings of Geometry, Mesh and each 2D or 3D plot: save the camera, go back to it, type its values, take hidden parts back, or remove it all. "Save the camera" is also in the right-click menu of these rows.
+- New: leaning walls and moved levels of an extrusion have fields and a table of positions.
+- New: sources and assumptions can point to more places, such as all conditions of a physics or the size of a refinement, and every kind of origin is in the list.
+- Changed: a material, condition or plot can have the same name as a layer of an extrusion. Two entries still cannot share a name.
+- Fixed: a material value with a component left out is shown as not filled in yet, not as an error about another symmetry.
+
 ## 0.3.4 - 2026-12-31
 
 Fields for formulas and results offer a list of names that work there, and the first solve of a new model can be kept as plots and a table with one click. Sources and notes are forms. New example: heat pulses in a superconducting thermometer chip, which is far from the published simulation and says so.

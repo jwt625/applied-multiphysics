@@ -62,7 +62,10 @@ function entry(data: O, block: NoteBlock, was: unknown, set: O): { value: unknow
 		if (!('date' in set) && (was === undefined || ['basis', 'source', 'locator'].some((k) => !jsonEq(next[k], noteFields(block, was)[k])))) next.date = today();
 	} else if (empty(next[B.text])) return no(`an ${B.word} needs its text; delete the entry instead`);
 	for (const p of block === 'assumptions' ? arr(set.paths) : block === 'missing' && !empty(set.path) ? [set.path] : []) if (!resolveDotted(data, str(p))) return no(`'${String(p)}' names nothing in the model`);
-	if (block === 'assumptions' && !empty(set.id) && set.id !== noteFields(block, was).id) { const why = idProblem(data, str(set.id)); if (why) return no(why); }
+	if (block === 'assumptions' && !empty(set.id) && set.id !== noteFields(block, was).id) {
+		const why = idProblem(data, str(set.id)) || (arr(data.assumptions).some((a) => isObj(a) && a.id === set.id) ? `another assumption is called '${str(set.id)}' already` : '');
+		if (why) return no(why);
+	}
 	const read = SCHEMA[block].safeParse(next);
 	if (!read.success) { const i = read.error.issues[0]!; return no(`${[B.word, ...i.path].join(' ')}: ${i.message}`); }
 	return { value: typeof was === 'string' && Object.keys(next).length === 1 ? next[B.text] : next };
