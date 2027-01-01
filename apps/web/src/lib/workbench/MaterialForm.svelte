@@ -20,6 +20,7 @@
 	import { own } from '../own/store.svelte';
 	import OriginFields from './OriginFields.svelte';
 	import TextCommit from '../ui/TextCommit.svelte';
+	import { nameSource } from '../ui/name-source';
 	import Tool from '../ui/Tool.svelte';
 	import InfoPop from '../ui/InfoPop.svelte';
 	import MaterialBox from '../ui/MaterialBox.svelte';
@@ -27,6 +28,7 @@
 	import { usualFirst } from '../state/material-search';
 	import { arr } from '../state/edit-base';
 
+	const formula = nameSource()?.formula();
 	let { s, pointer, lib, issueAt, resolve, asked = null }: { /** a message led to this value: its row is shown, filled or not */ asked?: { at: string; prop: string } | null; s: Session; pointer: string; lib: Library | null; issueAt: (pointer: string) => string; resolve: (v: unknown) => string } = $props();
 	const m = $derived((getAt(s.model.data, pointer) ?? {}) as { id?: string; ref?: string; override?: Record<string, unknown>; select?: string[] });
 	const id = $derived(String(m.id ?? '')), values = $derived(m.override ?? {});
@@ -115,7 +117,7 @@
 		{@const v = parts(p)}{@const at = `${pointer}/override/${p}`}{@const o = originOf(s.model.data, id, p)}{@const set = p in values}
 		<div class="v" class:bad={!!issueAt(at)} class:open={onlyOpen(issueAt(at))} data-pointer={at} data-prop={p}>
 			<span class="k mono" data-tip={`${what(p)}${set ? `\n${resolve(values[p])}` : '\nread by the physics on this material; no value yet'}${issueAt(at) ? `\n${issueAt(at)}` : ''}`}>{p}</span>
-			<TextCommit mono value={v.num} show={Number.isFinite(Number(v.num)) && v.num !== '' ? fmtExact(Number(v.num)) : quantityLabel(v.num)} invalid={!!issueAt(at)} placeholder={form(p)} label={`Value of ${p}`} tip={`${what(p)}\na number with its unit, such as ${regs.get(p)?.unit === '1' ? '0.3' : `5 ${regs.get(p)?.unit ?? ''}`}, or a formula of parameters`} oncommit={(t) => typed(p, t)} />
+			<TextCommit mono names={formula} quiet value={v.num} show={Number.isFinite(Number(v.num)) && v.num !== '' ? fmtExact(Number(v.num)) : quantityLabel(v.num)} invalid={!!issueAt(at)} placeholder={form(p)} label={`Value of ${p}`} tip={`${what(p)}\na number with its unit, such as ${regs.get(p)?.unit === '1' ? '0.3' : `5 ${regs.get(p)?.unit ?? ''}`}, or a formula of parameters`} oncommit={(t) => typed(p, t)} />
 			{#if set && v.unit !== null}<TextCommit mono width="70px" value={v.unit} show={unitLabel(v.unit)} placeholder="unit" label={`Unit of ${p}`} tip="Unit" oncommit={(u) => unit(p, u)} />{/if}
 			<Tool icon="delete" name="Remove" kind="bare" no={set ? '' : 'has no value'} onclick={() => { opened = { at: pointer, props: extra.filter((x) => x !== p) }; setValue(p, undefined); }} />
 			{#if set}

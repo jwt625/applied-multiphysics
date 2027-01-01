@@ -11,8 +11,11 @@
 	import { quantityLabel, unitLabel } from '../gfx/units';
 	import { onlyOpen } from '../state/open-items';
 	import Tool from './Tool.svelte';
+	import ExpressionList from './ExpressionList.svelte';
+	import { nameSource } from './name-source';
 	import { between, insertRow, moveRow, pasteCells, pasteText, removeRow, typeCell, unitFor, type Names, type RowsEdit, type Table } from './table';
 
+	const formula = nameSource()?.formula();
 	let { f, t, onrows, resolve, issueAt, names, light, detail }: {
 		f: Field; t: Table;
 		/** one operation on the rows; `what` stands in the timeline */ onrows: (pointer: string, edit: RowsEdit, what: string) => void;
@@ -157,6 +160,7 @@
 						onpointerdown={() => (start = null)}
 						onblur={() => { if (cell?.r === i && cell.c === k) commit(); light?.set(f.pointer, null, 'table'); }}
 						onkeydown={(e) => key(e, i, k)} onpaste={(e) => paste(e, i, k)} />
+					{#if on && c.unit && formula}<ExpressionList names={formula} place={`position: absolute; right: 0; top: 0; bottom: 0; grid-column: ${k + 2} / ${k + 3}`} />{/if}
 				{/each}
 			</div>
 			{#if open === i && detail && i < rows.length}<div class="det">{@render detail(`${f.pointer}/${i}`, rows[i])}</div>{/if}
@@ -175,7 +179,7 @@
 	.left { color: var(--warn); font-size: 11px; overflow-wrap: anywhere; }
 	.ops { margin-left: auto; display: flex; }
 	.cells { position: relative; max-height: 264px; overflow-y: auto; border: 1px solid var(--line); overscroll-behavior: contain; }
-	.line { display: grid; grid-template-columns: var(--cols); }
+	.line { position: relative; display: grid; grid-template-columns: var(--cols); }
 	.head { position: sticky; top: 0; z-index: 1; background: var(--surface); color: var(--ink-3); font-size: 11px; line-height: 18px; border-bottom: 1px solid var(--line); }
 	.head > span:not(:first-child) { padding-left: 5px; border-left: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.line + .line { border-top: 1px solid var(--line); }

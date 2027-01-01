@@ -139,12 +139,12 @@ const STRESS_WAVES = ['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'].flatMap((s) => [
 export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] }> = {
   heat: { fields: ['T', 'T_mean', 'T_re', 'T_im', 'T_abs'], scalars: ['T_max', 'T_min', 'Q_total', 'Q_boundary', ...HEAT_SCALARS] },
   moisture: { fields: ['w', 'C'], scalars: ['mass', 'mass_full', 'w_max', 'w_min'] },
-  elastic: { fields: ['u', 'u_re', 'u_im', 'normU', 'normu', ...STRESS_WAVES, 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'freq', 'P_in', 'P_loss', 'P_<layer>', 'f_<k>', 'fIm_<k>', 'Q_<k>', 'layer_<k>', 'f_<b>_<k>', 'fmax_<b>', 'fmin_<b>', 'follow_<b>_<k>', 'kx', 'ky', 'kz', 'kx_<k>', 'ky_<k>', 'kz_<k>', 'R<x|y|z>_<condition>', 'R<x|y|z>_total', 'load_<x|y|z>'] },
-  electrostatics: { fields: ['V', 'V_applied'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0', ...['x', 'y', 'z'].flatMap((a) => [`F_<id>_${a}`, `F_<id>_${a}_<terminal>`])] },
+  elastic: { fields: ['u', 'u_re', 'u_im', 'normU', 'normu', ...STRESS_WAVES, 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'freq', 'P_in', 'P_loss', 'P_<layer>', 'f_<k>', 'fIm_<k>', 'Q_<k>', 'layer_<k>', 'f_<b>_<k>', 'fmax_<b>', 'fmin_<b>', 'follow_<b>_<k>', 'kx', 'ky', 'kz', 'kx_<k>', 'ky_<k>', 'kz_<k>', 'R<x|y|z>_<condition>', 'R<x|y|z>_total', 'load_<x|y|z>', 'modes_<id>', 'beta_<id>_<n>', 'P_<id>_<n>', 'P_ports', ...['re', 'im', 'abs', 'phase'].map((k) => `S_<id>_<n>_${k}`)] },
+  electrostatics: { fields: ['V', 'V_applied', 'V_re', 'V_im', 'V_abs'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0', ...['x', 'y', 'z'].flatMap((a) => [`F_<id>_${a}`, `F_<id>_${a}_<terminal>`])] },
   magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB', ...RESULT_NAMES_EDDY.fields], scalars: [...new Set(['W_m', 'L_<i>_<j>', ...RESULT_NAMES_EDDY.scalars])] },
-  'em-modes': { fields: ['Ex', 'Ey', 'Ez', 'Hx', 'Hy', 'Hz', 'normE', 'ExIm', 'EyIm', 'EzIm', 'HxIm', 'HyIm', 'HzIm', 'eps_r', 'eps_r_im', 'eps_xx', 'eps_yy', 'eps_zz'], scalars: ['neff_<k>', 'teFraction_<k>', 'ng_<k>', 'powerW_<k>', 'lossDbPerM_<k>', ...RESULT_NAMES_MODES2, ...RESULT_NAMES_COUPLED.thermo, ...RESULT_NAMES_COUPLED.eo] },
-  emw: { fields: ['E', 'E_nodal', ...RESULT_NAMES_EM3D.fields], scalars: ['f_<k>', 'Q_<k>', ...RESULT_NAMES_EM3D.scalars] },
-  'emw-axisym': { fields: ['E_rphiz (meridional E_r, E_phi, E_z; 3D: reconstruct3D)', 'eps_r'], scalars: ['f_<k>', 'm_<k>', 'ezFraction_<k>', 'Q_<k>'] },
+  'em-modes': { fields: ['Ex', 'Ey', 'Ez', 'Hx', 'Hy', 'Hz', 'normE', 'ExIm', 'EyIm', 'EzIm', 'HxIm', 'HyIm', 'HzIm', 'eps_r', 'eps_r_im', 'eps_xx', 'eps_yy', 'eps_zz'], scalars: ['neff_<k>', 'neff', 'teFraction_<k>', 'ng_<k>', 'powerW_<k>', 'lossDbPerM_<k>', ...RESULT_NAMES_MODES2, ...RESULT_NAMES_COUPLED.thermo, ...RESULT_NAMES_COUPLED.eo] },
+  emw: { fields: ['E', 'E_nodal', ...RESULT_NAMES_EM3D.fields], scalars: ['f_<k>', 'Q_<k>', 'm', ...RESULT_NAMES_EM3D.scalars] },
+  'emw-axisym': { fields: ['E_rphiz', 'eps_r'], scalars: ['f_<k>', 'm_<k>', 'm', 'ezFraction_<k>', 'Q_<k>'] },
   acoustics: { fields: ['p', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.fields], scalars: ['f_<k>', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.scalars] },
   'emw-2d': RESULT_NAMES_WAVE2D['emw-2d']!,
   ...RESULT_NAMES_SEMI,
@@ -152,7 +152,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   ...RESULT_NAMES_EQUATION,
   ...RESULT_NAMES_RUBBER,
   // monolithic couplings (lane MT): fields keep their physics tags (u: elastic, V: electrostatics, p: acoustics)
-  piezoelectric: { fields: ['u', 'V', 'u_re', 'u_im', 'normu', 'V_re', 'V_im', 'V_abs', 'p_re', 'p_im', 'p_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'fIm_<k>', 'Q_<k>', 'layer_<k>', 'solid_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<layer>', 'V_<t>_<k>', 'share_L_<t>_<k>', 'freq', 'u_max', ...['V_<t>', 'Q_<t>', 'I_<t>', 'Y_<t>', 'Y_<i>_<j>', 'Yin_<t>'].flatMap((x) => ['re', 'im', 'abs', 'phase'].map((k) => `${x}_${k}`))] },
+  piezoelectric: { fields: ['u', 'V', 'u_re', 'u_im', 'normu', 'V_re', 'V_im', 'V_abs', 'p_re', 'p_im', 'p_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'fIm_<k>', 'Q_<k>', 'layer_<k>', 'solid_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<layer>', 'V_<t>', 'Q_<t>', 'V_<t>_<k>', 'V_<t>_re_<k>', 'V_<t>_im_<k>', 'share_L_<t>_<k>', 'freq', 'u_max', ...['V_<t>', 'Q_<t>', 'I_<t>', 'Y_<t>', 'Y_<i>_<j>', 'Yin_<t>'].flatMap((x) => ['re', 'im', 'abs', 'phase'].map((k) => `${x}_${k}`))] },
   'acoustic-structure': { fields: ['u', 'p', 'u_re', 'u_im', 'normu', 'p_re', 'p_im', 'p_abs', 'p_sc_re', 'p_sc_im', 'p_sc_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'fIm_<k>', 'Q_<k>', 'layer_<k>', 'solid_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<condition>', 'freq', 'u_max'] },
   // optomechanical (lane MOM, DevLog-034): pair scalars per optical mode i and mechanical mode j, g/2pi in Hz and Hz/m;
   // merged keys <elastic id>.<name> plus the bare name; per-mode elastic f_/meff_/xzpf_<j>, emw-axisym f_/m_/ezFraction_<i>

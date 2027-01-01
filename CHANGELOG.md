@@ -3,6 +3,11 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New: fields for a result expression have a list of what they can read: the results of each physics with plain words and units, position and time, parameters, functions. The button in the field or Ctrl+Space opens it, and typing narrows it by name or by words such as "stress". It offers only names that have a value on the dataset of the field; before Compute those that the study is sure to give.
+- New: fields that take a formula offer the parameters with their values, and the functions, in the same way: dimensions, conditions, material values, table cells, sweeps and the parameters themselves.
+
 ## 0.3.3 - 2026-12-31
 
 Shapes are drawn with the mouse in 2D models and sketches, repeated with a count and a step, or imported from points, SVG and DXF. Points and layers are typed in tables, and selected shapes have handles to drag.

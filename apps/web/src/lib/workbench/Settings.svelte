@@ -24,6 +24,8 @@
 	import { runStudies } from '../results/api';
 	import { datasetStudy } from '../state/study-results';
 	import { nameChoices } from '../ui/names';
+	import { giveNames } from '../ui/name-source';
+	import { namesOf } from '../results/session-names';
 	import { loadMaterials, materialRows } from '../materials';
 	import { unitLabel } from '../gfx/units';
 	import { resolve as href } from '$app/paths';
@@ -92,6 +94,7 @@
 	/** pointer of the plot group of a plot node (the group itself, or an item's group) */
 	const plotGroup = $derived(node?.section === 'plots' && node.kind === 'result' ? node.pointer.replace(/\/items\/\d+$/, '') : '');
 	const m = $derived(s.model);
+	giveNames(namesOf(() => s));
 	const data = $derived(m.data as Record<string, unknown> | null);
 	const issues = $derived(s.issues);
 	const turned = $derived(node?.section === 'evaluations' && /\bRevolution\b/.test(node.tip ?? ''));
