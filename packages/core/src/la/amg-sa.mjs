@@ -331,11 +331,12 @@ export function rigidBodyModes(inv, X, dim) {
  * connection, as ./amg.mjs), coarseMax (unknowns at which coarsening stops), sweeps (Gauss-Seidel sweeps per smoothing
  * step), dropTol (QR rank threshold), singular ('error', default: throw when the dense coarsest-level Cholesky has a
  * pivot <= SINGULAR_PIVOT_RATIO x its diagonal, i.e. the system is under-constrained; 'allow': clamp and continue, the
- * former behaviour). A coarsest level above 3000 unknowns (Gauss-Seidel, no factor) is not tested. Returns {levels,
+ * former behaviour), raw (return the levels {A, d, P, PT, solve} without the cycle, for the solver on the graphics
+ * processor). A coarsest level above 3000 unknowns (Gauss-Seidel, no factor) is not tested. Returns {levels,
  * cycle(b, x), coarse}: one V-cycle, x = M^-1 b (x overwritten); coarse = {n, minPivotRatio, nSmall} of the dense
  * coarsest level or null.
  */
-export function buildAMGSA(A, { nodeOf, nNodes, B, nB, theta = 0.02, coarseMax = 800, maxLevels = 12, sweeps = 1, dropTol = 1e-8, singular = 'error' } = {}) {
+export function buildAMGSA(A, { nodeOf, nNodes, B, nB, theta = 0.02, coarseMax = 800, maxLevels = 12, sweeps = 1, dropTol = 1e-8, singular = 'error', raw = false } = {}) {
   if (!nodeOf || !B || !nB) fail('nodeOf, B and nB are required');
   if (nodeOf.length !== A.n || B.length !== A.n * nB) fail('nodeOf / B sizes do not match the matrix');
   const levels = [];
@@ -408,6 +409,7 @@ export function buildAMGSA(A, { nodeOf, nNodes, B, nB, theta = 0.02, coarseMax =
   // be solved silently by CG on the consistent singular system; the direct path throws for it
   if (last.solve && last.solve.nSmall > 0 && singular !== 'allow')
     fail(`the matrix is singular: ${last.solve.nSmall} of ${last.A.n} coarsest-level pivots are <= ${SINGULAR_PIVOT_RATIO} x their diagonal (smallest ratio ${last.solve.minPivotRatio.toExponential(2)}); the system is under-constrained (rigid-body motion not suppressed?)`);
+  if (raw) return levels;
   for (const lev of levels) {
     lev.r = new Float64Array(lev.A.n);
     lev.x = new Float64Array(lev.A.n);

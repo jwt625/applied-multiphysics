@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Whole solve of a stationary solid: 32 bit on the graphics processor, residual in 64 bit from the cells on the processor,
+// corrections until the size of the last one, times the factor by which it shrank, is below the wanted error.
+import { addProduct, solidCells, type FreeStrain, type SolidCells } from './solid-cells.ts';
+import { cycle64, hierarchy, SolidOnGpu } from './solid-cg.ts';
+import { kernels } from './solid-kernels.ts';
+import { GpuFault, refuseGpu, type Kit } from './device.ts';
+
+/** wanted error of the displacement (2-norm) and of the largest stress, relative */
+export const ERROR_U = 1e-6, ERROR_S = 1e-6;
+const TOL = 1e-4, ROUNDS = 7, MOST = 600;
+
+export interface SolidSystem {
+  cells: SolidCells;
+  /** per component (3 node + d, nodes of `cells`): held by a support, its value, load */
+  held: Uint8Array; value: Float64Array; load: Float64Array;
+  free: FreeStrain | null;
+  /** further demand on |F - K u| / |F - K u_given| */
+  rtol?: number;
+  /** the forces of the supports are wanted: the forces on the body must balance too */
+  balance?: boolean;
+  tell?: (rel: number) => void; stop?: () => void;
+}
+export interface SolidAnswer {
+  u: Float64Array;
+  /** K u - F; at held components the force of the support */
+  rest: Float64Array;
+  iterations: number[];
+  /** size of each correction: displacement and largest stress, relative */
+  sizes: Array<[number, number]>;
+  /** expected error after the last one */
+  error: [number, number];
+  residual: number;
+  levels: number[]; gpuBytes: number; longest: number; msPerIteration: number;
+  ms: { levels: number; setup: number; gpu: number; residual: number };
+}
+
+const norm = (v: Float64Array): number => { let m = 0; for (const a of v) { const t = Math.abs(a); if (t > m) m = t; } if (!m) return 0; let s = 0; for (const a of v) s += (a / m) ** 2; return m * Math.sqrt(s); };
+
+export async function solveSolid(kit: Kit, s: SolidSystem): Promise<SolidAnswer> {
+  const { cells: M, held, free } = s, N = 3 * M.nn, ms = { levels: 0, setup: 0, gpu: 0, residual: 0 };
+  let t = performance.now(); const lap = (k: keyof typeof ms): void => { const n = performance.now(); ms[k] += n - t; t = n; };
+  const u = s.value.slice(); for (let i = 0; i < N; i++) if (!held[i]) u[i] = 0;
+  // r = F - K u, also at the held components
+  const r = s.load.slice(); if (s.value.some((v, i) => v !== 0 && held[i])) addProduct(M, u, r, -1);
+  const masked = (): Float64Array => { const m = r.slice(); for (let i = 0; i < N; i++) if (held[i]) m[i] = 0; return m; };
+  let m = masked(); const r0 = norm(m); lap('residual');
+  const H = hierarchy(M, held), levels = H.levels.map((l) => l.A.n); lap('levels');
+  const zero = r0 === 0, G = zero ? null : new SolidOnGpu(kit, M, held, H), iterations: number[] = [], sizes: Array<[number, number]> = [];
+  let error: [number, number] = [0, 0], rel = 0;
+  try {
+    if (G) {
+      await G.setup(); H.levels.length = 0; lap('setup');   // the levels are on the device now
+      let top = 0;
+      for (let k = 0; ; k++) {
+        s.stop?.(); if (k === ROUNDS) throw new GpuFault(`the corrections did not become small: ${sizes.map((x) => x.map((v) => v.toExponential(1)).join('/')).join(', ')}`);
+        const first = k === 0 ? 1 : norm(m) / r0, a = await G.inner(m, TOL, MOST, s.tell && ((_, q) => s.tell!(q * first)), s.stop); lap('gpu');
+        iterations.push(a.iterations); if (a.iterations >= MOST) throw new GpuFault(`no convergence in ${MOST} steps`);
+        const d = new Float64Array(N); for (let i = 0; i < N; i++) { d[i] = a.x[i]! * a.scale; u[i]! += d[i]!; }
+        let size: [number, number];
+        if (k === 0) {
+          r.set(s.load); top = addProduct(M, u, r, -1, free); size = [1, 1];
+          // a body that expands freely has next to no stress: then the stress of its strain counts, a little
+          const whole = free ? addProduct(M, u, new Float64Array(N)) : top; top = Math.max(top, 1e-3 * whole);
+        } else size = [norm(d) / (norm(u) || 1), addProduct(M, d, r, -1) / (top || 1)];
+        sizes.push(size); m = masked(); rel = norm(m) / r0; lap('residual');
+        if (k === 0) continue;
+        const p = sizes[k - 1]!, shrink = Math.min(1, Math.max(size[0] / p[0], size[1] / p[1])); error = [size[0] * shrink, size[1] * shrink];
+        if (!(error[0] <= ERROR_U && error[1] <= ERROR_S)) { if (k > 1 && shrink > 0.5) throw new GpuFault('the corrections do not shrink'); continue; }
+        if (s.rtol !== undefined && rel > s.rtol && rel > 1e-13) continue;
+        if (s.balance && !balanced(r, held)) continue;
+        break;
+      }
+    }
+    const rest = r; for (let i = 0; i < N; i++) rest[i] = -rest[i]!;
+    return { u, rest, iterations, sizes, error, residual: rel, levels, gpuBytes: G?.store.bytes ?? 0, longest: G?.longest ?? 0, msPerIteration: G?.ms ?? 0, ms };
+  } finally { G?.free(); }
+}
+
+/** what is left of the forces on the free components adds up to less than 1e-6 of the forces of the supports */
+function balanced(r: Float64Array, held: Uint8Array): boolean {
+  const left = [0, 0, 0], big = [0, 0, 0]; for (let i = 0; i < r.length; i++) { if (held[i]) big[i % 3]! += Math.abs(r[i]!); else left[i % 3]! += r[i]!; }
+  const most = Math.max(...big); return most === 0 || left.every((v) => Math.abs(v) <= 1e-6 * most);
+}
+
+/** A small body of straight and curved cells, two isotropic materials and, if asked, one with a stiffness tensor. The numbers have no meaning beyond the check. */
+export function testBody(tensor: boolean, nx = 4, ny = 3, nz = 3): { cells: SolidCells; held: Uint8Array } {
+  const mx = 2 * nx + 1, my = 2 * ny + 1, mz = 2 * nz + 1, id = (i: number, j: number, k: number): number => i + mx * (j + my * k), nodes = new Float64Array(3 * mx * my * mz), conn: number[] = [];
+  for (let k = 0; k < mz; k++) for (let j = 0; j < my; j++) for (let i = 0; i < mx; i++) nodes.set([0.5 * i, 0.4 * j + 0.03 * i, 0.3 * k], 3 * id(i, j, k));
+  const six = [[0, 1, 3, 7], [0, 3, 2, 7], [0, 2, 6, 7], [0, 6, 4, 7], [0, 4, 5, 7], [0, 5, 1, 7]], ends = [[0, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3]];
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) for (const t of six) {
+    const c = t.map((b) => [2 * (i + (b & 1)), 2 * (j + ((b >> 1) & 1)), 2 * (k + (b >> 2))]);
+    conn.push(...c.map((x) => id(x[0]!, x[1]!, x[2]!)), ...ends.map(([a, b]) => id((c[a!]![0]! + c[b!]![0]!) / 2, (c[a!]![1]! + c[b!]![1]!) / 2, (c[a!]![2]! + c[b!]![2]!) / 2)));
+  }
+  for (let j = 1; j < my; j += 2) nodes[3 * id(mx - 1, j, 1)]! += 0.06;   // curved sides at one end
+  const nc = conn.length / 10, E = new Float64Array(nc), nu = new Float64Array(nc), of = new Int32Array(nc).fill(-1);
+  for (let e = 0; e < nc; e++) { E[e] = e % 5 ? 2 : 7; nu[e] = e % 3 ? 0.3 : 0.2; if (tensor && e % 4 === 1) of[e] = 0; }
+  const D = new Float64Array(36), c = [3, 1.2, 0.9, 2.6, 2.2, 0.8, 0.9, 1.1]; D.set([c[0]!, c[1]!, 1, 0.1, 0, 0], 0); D.set([c[1]!, c[3]!, 0.7, 0, 0.1, 0], 6); D.set([1, 0.7, c[4]!, 0, 0, 0.1], 12); D.set([0.1, 0, 0, c[5]!, 0.05, 0], 18); D.set([0, 0.1, 0, 0.05, c[6]!, 0], 24); D.set([0, 0, 0.1, 0, 0, c[7]!], 30);
+  const cells = solidCells({ mesh: { nodes, cells: { type: 'tet10', conn: Int32Array.from(conn), domain: new Int32Array(nc) } } as never, mask: new Uint8Array(nc).fill(1), E, nu, ...(tensor ? { of, laws: [{ D, beta: Float64Array.of(1, 1, 1, 0, 0, 0) }] } : {}) });
+  const held = new Uint8Array(3 * cells.nn); for (let v = 0; v < cells.nn; v++) { if (cells.X[3 * v] === 0) held.fill(1, 3 * v, 3 * v + 3); else if (cells.X[3 * v + 2] === 0) held[3 * v + 2] = 1; }
+  return { cells, held };
+}
+
+/** one cycle of the device against the same in 64 bit, relative difference */
+export async function cycleError(kit: Kit, cells: SolidCells, held: Uint8Array, last?: number): Promise<number> {
+  const H = hierarchy(cells, held, last), G = new SolidOnGpu(kit, cells, held, H);
+  try {
+    await G.setup(); const r = Float64Array.from(held, (h, i) => (h ? 0 : Math.sin(1 + 0.37 * i))), z = await G.cycle(r), y = cycle64(cells, H, G.tops, r);
+    let d = 0, s = 0; for (let i = 0; i < z.length; i++) { d += (z[i]! - y[i]!) ** 2; s += y[i]! ** 2; } return Math.sqrt(d / s);
+  } finally { G.free(); }
+}
+
+const passed = new WeakMap<Kit, Set<boolean>>();
+/** Once per device and kind of model: false and no further use when the device computes a cycle differently. */
+export async function checkKit(kit: Kit, tensor: boolean): Promise<boolean> {
+  let p = passed.get(kit); if (!p) passed.set(kit, (p = new Set())); if (p.has(tensor)) return true;
+  await kit.prepare(kernels(tensor));
+  const { cells, held } = testBody(tensor), e = await cycleError(kit, cells, held, 24);
+  if (e < 1e-4) { p.add(tensor); return true; }
+  refuseGpu('the graphics processor computed a test wrongly'); return false;
+}
