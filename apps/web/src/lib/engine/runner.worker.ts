@@ -12,7 +12,7 @@ import { buildMesh } from './spec-adapter';
 import { preloadMaterials, defaultLibrary } from './materials-node-shim';
 import { meshFromSpec } from '@amp/mesh/spec';
 import { pictureMesh, type Picture } from './picture';
-import { meshEstimate, tooMany } from './mesh-estimate';
+import { meshPlan, tooMany } from './mesh-estimate';
 import { toMesh2D, triShapeQuality } from '../post/field2d';
 import { cellQuality } from '../post/solid3d';
 import { findModule, loadPhysics, type PhysicsExports } from './physics';
@@ -104,7 +104,11 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		// (finer levels of a run that is there are planned with its memory and unknowns: post/mesh-study.ts)
 		const scale = opts.meshScale ?? 1;
 		let much = '';
-		if (!opts.anyway && scale >= 1 && (!opts.meshOnly || scale !== 1)) try { much = tooMany(meshEstimate(activeData(parsed.data) as Record<string, unknown>, opts.meshOnly ? {} : { study: study?.id ?? '' }) / scale ** (parsed.spec.geometry.dim === 3 ? 3 : 2)); } catch { /* the mesher says what is wrong */ }
+		if (scale >= 1 && (!opts.meshOnly || scale !== 1)) try {
+			const p = meshPlan(activeData(parsed.data) as Record<string, unknown>, opts.meshOnly ? {} : { study: study?.id ?? '' });
+			// nobody can allow what cannot be built
+			much = (scale === 1 ? p.over : '') || (opts.anyway ? '' : tooMany(p.cells / scale ** (parsed.spec.geometry.dim === 3 ? 3 : 2)));
+		} catch { /* the mesher says what is wrong */ }
 		if (much && !opts.meshOnly) { post({ type: 'unavailable', id, reasons: [...reasons, much], ts: nowIso() }); return; }
 		progress('mesh', 0);
 		let mesh: Mesh;

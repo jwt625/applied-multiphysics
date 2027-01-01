@@ -19,6 +19,11 @@ import { meshHash, tagHash } from './sha256.ts';
 import { solidQuality } from './quality.ts';
 import { FRESH } from '@amp/spec/fresh';
 import { countBoxes, MeshCount } from './count.ts';
+import { MeshLimit } from './limit.ts';
+
+/** Largest number of nodes of a grid of boxes, when the model sets none. */
+export const DEFAULT_MAX_NODES = 2e6;
+const tooManyNodes = (n: number, max: number) => new MeshLimit(n, max, 'nodes', 'in a grid of boxes');
 
 export interface Box3 { id: string; /** a copy of an array: names that stand for it too */ also?: string[]; x: [number, number]; y: [number, number]; z: [number, number]; priority?: number }
 export interface BoxGridOptions {
@@ -83,10 +88,14 @@ export function meshBoxes(boxes: Box3[], o: BoxGridOptions): Mesh {
   const graded = o.refine !== undefined || o.halvings !== undefined;
   if (graded && o.symmetry && o.symmetry !== 'none') throw new Error('mesh: a graded box grid has no symmetry option; model the part of the geometry');
   const ratio = o.grading ?? 1.3;
-  if (o.count) throw new MeshCount(countBoxes(boxes, { ...FRESH, h: o.h, ...(o.hz !== undefined ? { ...FRESH, hz: o.hz } : {}), ratio, growth: o.growth ?? 0.3, ...(o.hmin !== undefined ? { ...FRESH, hmin: o.hmin } : {}), halvings: o.halvings ?? 0, snap: snap * 1e-6, sources: graded ? boxSources(boxes, o.refine ?? []) : null }));
+  const max = o.maxNodes ?? DEFAULT_MAX_NODES;
+  if (o.count) {
+    const n = countBoxes(boxes, { ...FRESH, h: o.h, ...(o.hz !== undefined ? { ...FRESH, hz: o.hz } : {}), ratio, growth: o.growth ?? 0.3, ...(o.hmin !== undefined ? { ...FRESH, hmin: o.hmin } : {}), halvings: o.halvings ?? 0, snap: snap * 1e-6, sources: graded ? boxSources(boxes, o.refine ?? []) : null });
+    throw new MeshCount(n.cells, null, n.nodes > max ? tooManyNodes(n.nodes, max) : null);
+  }
   const grid = buildGrid(parts, {
     max_xy_mm: o.h * 1e3, max_z_mm: (o.hz ?? o.h) * 1e3, grading: ratio, min_cells_per_layer: o.minCellsPerLayer ?? 1,
-    max_nodes: o.maxNodes ?? 2e6, symmetry: o.symmetry ?? 'none', snap_xy_um: snap, snap_z_um: snap,
+    max_nodes: max, symmetry: o.symmetry ?? 'none', snap_xy_um: snap, snap_z_um: snap,
   });
   const tie = grid.warnings.find((w) => w.includes('equal-priority overlap'));
   if (tie) throw new Error(`mesh: ${tie.replace('(', '- ').replace(/; the later part owns them\)/, '')}: give the boxes distinct priorities or split them`);
@@ -100,8 +109,8 @@ export function meshBoxes(boxes: Box3[], o: BoxGridOptions): Mesh {
       const sides = boxes.flatMap((b) => [b.x, b.y, b.z][d]!), keep = Array.from(v, (_, i) => i).filter((i) => i === 0 || i === v.length - 1 || sides.some((q) => Math.abs(q - v[i]!) <= 2e-6 * snap));
       return halved(refinedAxis(v, keep, { grading: growth, ratio, sources: src[d]!, ...(o.hmin !== undefined ? { hmin: o.hmin } : {}) }), o.halvings ?? 0);
     });
-    const n = ax.map((q) => q.length - 1) as [number, number, number], max = o.maxNodes ?? 2e6;
-    if ((n[0] + 1) * (n[1] + 1) * (n[2] + 1) > max) throw new Error(`mesh: the graded box grid needs ${n.join(' x ')} cells, more than ${max} nodes: use larger refine sizes, or a larger size.grading (growth of the cell size per length)`);
+    const n = ax.map((q) => q.length - 1) as [number, number, number], nodes = (n[0] + 1) * (n[1] + 1) * (n[2] + 1);
+    if (nodes > max) throw tooManyNodes(nodes, max);
     // cell of the plain grid around the middle of each new cell: no box side lies inside a new cell
     const [a, b, c] = ax.map((q, d) => { const v = [xs, ys, zs][d]!; let j = 0; return q.slice(1).map((x, i) => { const mid = 0.5 * (x + q[i]!); while (v[j + 1]! < mid) j++; return j; }); }) as [number[], number[], number[]];
     const owner = new Int32Array(n[0] * n[1] * n[2]);

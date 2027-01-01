@@ -6,7 +6,7 @@
 	import type { FieldData } from '@amp/spec/types';
 	import type { Session } from '../workbench/session.svelte';
 	import { fmtMs } from './ticks';
-	import { isLarge } from '../engine/picture-says';
+	import { isLarge, isOver } from '../engine/picture-says';
 	import SolveStudy from './SolveStudy.svelte';
 	import { studyOfPlot } from '../state/study-results';
 	import { studiesOf } from '../workbench/session.svelte';
@@ -30,7 +30,8 @@
 	/** nothing is drawn because another study than the computed one is asked for: that one is offered */
 	const wants = $derived.by(() => { const st = grp && grp.type !== 'plot1d' && studiesOf(s.model.data).length > 1 ? studyOfPlot(s.model.data, grp.id) : null; return st !== null && !(s.sweep?.studyId === st) ? st : null; });
 	/** points of a finished sweep that were not computed because of their size */
-	const big = $derived(s.sweep && s.status === 'solved' ? s.sweep.points.filter((p) => p.status === 'unavailable' && isLarge([p.message])) : []);
+	const big = $derived(s.sweep && s.status === 'solved' ? s.sweep.points.filter((p) => p.status === 'unavailable' && (isLarge([p.message]) || isOver([p.message]))) : []);
+	const bigTip = $derived(big.map((p) => `${p.label}: ${p.message}`).join('\n'));
 </script>
 
 {#snippet anyway(tip = s.reasons[0])}
@@ -41,7 +42,7 @@
 	{#if showGroupBadges && grp && (grp.type === 'plot2d' || grp.type === 'plot3d') && grp.enabled === false}<div class="badge"><span class="tag" data-tip="enabled: false: the group is not computed (Enable in the tree)">{grp.id}: disabled</span></div>{/if}
 	{#if showGroupBadges && grp && grp.type === 'plot1d'}<div class="badge"><span class="tag" data-tip="1D plot groups are drawn in the 1D pane">{grp.id}: {grp.type} not drawn here</span></div>{/if}
 	{#if shared.length}<div class="badge"><span class="tag warn" data-tip={`${shared.map((o) => `${o.b} lies in ${o.a}`).join('\n')}\nThe marked part belongs to both. Take one out of the other, join them or divide them before Compute.`}>{shared.length === 1 ? `${shared[0]!.b} and ${shared[0]!.a} overlap` : `${shared.length} overlaps`}</span></div>{/if}
-	{#if big.length && !stale}<div class="badge"><span class="tag warn">{big.length} of {s.sweep!.points.length} points not computed</span>{@render anyway(`${big.map((p) => `${p.label}: ${p.message}`).join('\n')}\nAll points run again`)}</div>{/if}
+	{#if big.length && !stale}<div class="badge"><span class="tag warn" data-tip={bigTip}>{big.length} of {s.sweep!.points.length} points not computed</span>{#if big.some((p) => isLarge([p.message]))}{@render anyway(`${bigTip}\nAll points run again`)}{/if}</div>{/if}
 	{#if hidden && (mode !== 'results' || hidden.all)}<div class="badge"><button class="hid" data-tip="Show all parts of this picture (A)" onclick={onall}>{hidden.n.toLocaleString('en-US')} {hidden.word} hidden, show all</button></div>{/if}
 	{#if stale}<div class="badge"><span class="tag warn" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier version of the model</span></div>
 	{:else if coarse}<div class="badge"><span class="tag" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</span></div>{/if}
@@ -52,8 +53,8 @@
 		<div>Not finished</div>
 		{#if onmissing}<button onclick={onmissing}>What is missing</button>{:else}{#each invalid.slice(0, 4) as r}<div class="dim">{r}</div>{/each}{/if}
 	</div>
-{:else if mode !== 'results' && s.status === 'unavailable' && isLarge(s.reasons)}
-	<div class="unav"><div class="na">Not computed</div><div class="dim">{s.reasons[0]}</div>{@render anyway()}</div>
+{:else if mode !== 'results' && s.status === 'unavailable' && (isLarge(s.reasons) || isOver(s.reasons))}
+	<div class="unav"><div class="na">Not computed</div><div class="dim">{s.reasons[0]}</div>{#if isLarge(s.reasons)}{@render anyway()}{/if}</div>
 {:else if mode !== 'results' && blank}
 	<div class="unav bare"><div class="dim">No shape yet</div>{#if onshape}<button onclick={onshape}>Add a shape</button>{/if}</div>
 {:else if mode === 'results' && !hasSol}

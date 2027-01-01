@@ -4,10 +4,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { countFromSpec, meshFromSpec } from '@amp/mesh/spec';
+import { countFromSpec, countOf, meshFromSpec } from '@amp/mesh/spec';
+import { DEFAULT_MAX_NODES, DEFAULT_MAX_VERTICES } from '@amp/mesh';
+import { boxMesh, boxMeshLimit } from '@amp/physics/common/mesh';
+import { isLarge, isOver } from '../src/lib/engine/picture-says.ts';
 import { activeData, parseYaml, resolveParams, resolveQuantity, units } from '@amp/spec';
 import { physicsRegistry, prepareRun, studyUse } from '@amp/physics';
-import { MANY, meshEstimate, tooMany } from '../src/lib/engine/mesh-estimate.ts';
+import { meshEstimate, meshPlan, tooMany } from '../src/lib/engine/mesh-estimate.ts';
 import { couplingsFor, defaultModel, FIRST_PICKS, physicsFor } from '../src/lib/state/setup.ts';
 import { SPACES } from '../src/lib/state/new-model.ts';
 
@@ -70,8 +73,8 @@ test('a box, a top face and a thin layer that are refined ask before they fill t
 	assert.equal(tooMany(um), 'the mesh size of the model gives about 64 million elements');
 	const flat = model(2, [rect('p', [40, 20])], { hmax: 0.001 });
 	assert.equal(tooMany(meshEstimate(flat)), '');
-	assert.throws(() => meshFromSpec(flat), /exceed the budget/);
-	assert.throws(() => meshFromSpec(model(2, [rect('p', [40, 20])], { hmax: 1 }, [['bnd:p.left', 0.000001]])), /exceed the budget/);
+	assert.throws(() => meshFromSpec(flat), /at most 500,000 can be built in a sketch; use a larger element size/);
+	assert.throws(() => meshFromSpec(model(2, [rect('p', [40, 20])], { hmax: 1 }, [['bnd:p.left', 0.000001]])), /at most 500,000 can be built in a sketch; use a larger element size/);
 });
 
 test('the solve that splits a block into tetrahedra is estimated with them', async () => {
@@ -96,7 +99,7 @@ test('no model of the library is asked, and no point of its sweeps', () => {
 	const dir = new URL('../../../sims/', import.meta.url), asked: string[] = []; let models = 0, points = 0, most = 0;
 	for (const f of readdirSync(dir).filter((x) => x.endsWith('.yaml'))) {
 		const d = parseYaml(readFileSync(new URL(f, dir), 'utf8')).data as M; models++;
-		const look = (m: M, study: string, what: string) => { const e = meshEstimate(activeData(m) as M, { study }); most = Math.max(most, e); if (tooMany(e)) asked.push(`${f} ${what}: ${Math.round(e)}`); };
+		const look = (m: M, study: string, what: string) => { const { cells: e, over } = meshPlan(activeData(m) as M, { study }); assert.equal(over, '', f); most = Math.max(most, e); if (tooMany(e)) asked.push(`${f} ${what}: ${Math.round(e)}`); };
 		for (const st of d.studies ?? []) if (st.type !== 'parametric') look(d, st.id, st.id);
 		for (const st of d.studies ?? []) if (st.type === 'parametric') {
 			const scope = resolveParams(d.params).scope as never, si = (q: unknown) => { const r = resolveQuantity(q, scope); assert.ok(!r.na); return (r as { si: number }).si; };
@@ -112,4 +115,59 @@ test('no model of the library is asked, and no point of its sweeps', () => {
 	assert.deepEqual(asked, []);
 	if (process.env.AMP_TABLE) console.log({ models, points, most: Math.round(most) });
 	assert.ok(models >= 297 && points > 200, `${models} ${points}`);
+});
+
+/** the start-page block */
+const first = (h: number, main = 'heat'): M => { const d = defaultModel({ ...FIRST_PICKS, space: '3d', main, study: 'stationary', couplings: [] }, physicsRegistry()) as M; return { ...d, geometry: { dim: 3, features: [box(d.geometry.features[0].id, [40, 20, 10])] }, mesh: { size: { hmax: `${h} mm` } } }; };
+
+test('what cannot be built is said with its number and the limit, and nobody can allow it', async () => {
+	const d = first(0.13), p = meshPlan(d, { study: '' }), ask = meshPlan(first(0.2), { study: '' });
+	assert.equal(p.over, 'this element size needs 22,022,000 elements, and at most 13,421,772 can be built in one block; use a larger element size'.replace('22,022,000', p.cells.toLocaleString('en-US')));
+	assert.ok(isOver([p.over]) && !isLarge([p.over]));
+	assert.ok(ask.over === '' && isLarge([tooMany(ask.cells)]), 'a smaller one is asked');
+	await assert.rejects(async () => prepareRun({ spec: d, physicsId: d.physics[0].id, studyId: d.studies[0].id } as never), (e: Error) => e.message.replace(/^mesh: /, '') === p.over);
+	// the limit of the block itself: 2^27 numbers, 60 for each cube
+	const most = Math.floor(2 ** 27 / 60);
+	assert.equal(boxMeshLimit(most, 'tet10'), null); assert.ok(boxMeshLimit(most + 1, 'tet10'));
+	assert.throws(() => boxMesh({ x: [0, 1], y: [0, 1], z: [0, 1], nx: most + 1, ny: 1, nz: 1, cell: 'tet10' }), /at most 13,421,772 can be built in one block/);
+});
+
+test('just above the limit of a mesher is said, just below is built', () => {
+	// two boxes side by side: nodes of the whole grid
+	const two = (h: number, budget?: number): M => { const d = model(3, [box('b', [10, 10, 10]), box('c', [10, 10, 10], [10, 0, 0])], { hmax: h }, [['dom:b', h]]); return budget ? { ...d, mesh: { ...d.mesh, budget: { maxNodes: budget } } } : d; };
+	// 198 x 99 x 99 cells have 1990000 nodes, 200 x 100 x 100 have 2050401
+	assert.equal(DEFAULT_MAX_NODES, 2e6);
+	assert.equal(countOf(two(10 / 99)).over, null); assert.equal(countOf(two(0.1)).over!.count, 201 * 101 * 101);
+	assert.equal(meshPlan(two(0.1)).over, 'this element size needs 2,050,401 nodes, and at most 2,000,000 can be built in a grid of boxes; use a larger element size');
+	assert.throws(() => meshFromSpec(two(0.1)), { message: countOf(two(0.1)).over!.message });
+	assert.equal(meshFromSpec(two(1, 21 * 11 * 11)).cells.domain.length, 2000);
+	assert.equal(countOf(two(1, 21 * 11 * 11)).over, null);
+	assert.ok(countOf(two(1, 21 * 11 * 11 - 1)).over); assert.throws(() => meshFromSpec(two(1, 21 * 11 * 11 - 1)), { message: countOf(two(1, 21 * 11 * 11 - 1)).over!.message });
+	// an extrusion: points of its sketch
+	const plate3 = (h: number, budget?: number): M => { const d = model(3, [rect('p', [10, 10]), ext([{ id: 'L', sketch: ['p'], thickness: '3 mm', nz: 1 }])], { hmax: h }); return budget ? { ...d, mesh: { ...d.mesh, budget: { maxNodes: budget } } } : d; };
+	// 1.1 points for each triangle of the area: 10 mm wide with 0.0225 mm gives 502 000, 0.0226 mm 497 000
+	assert.equal(DEFAULT_MAX_VERTICES, 5e5);
+	assert.equal(countOf(plate3(0.0226)).over, null);
+	const over = countOf(plate3(0.0225)).over!; assert.ok(over.count > 5e5 && over.count < 5.1e5, String(over.count));
+	assert.match(over.message, /^mesh: this element size needs (about 5\d0,000|more than 500,000) points, and at most 500,000 can be built in a sketch; use a larger element size$/);
+	assert.throws(() => meshFromSpec(plate3(0.0225)), { message: over.message });
+	const n = countOf(plate3(0.2, 1)).over!.count;
+	// the points that are really set can be a few more than this look at the size field says: then the mesher stops with the same words
+	assert.equal(countOf(plate3(0.2, Math.ceil(n))).over, null); assert.ok(meshFromSpec(plate3(0.2, Math.ceil(1.1 * n))).cells.domain.length > 1e4);
+	assert.throws(() => meshFromSpec(plate3(0.2, Math.floor(n) - 1)), /can be built in a sketch/); assert.ok(countOf(plate3(0.2, Math.floor(n) - 1)).over);
+	// a fine line that a coarse look misses, and a turned body
+	assert.ok(countOf(model(3, plate, { hmax: 1 }, [['bnd:p.left.L', 0.00001]])).over);
+	assert.ok(countOf(model(3, [rect('p', [3, 4], [3, 0]), { id: 't', type: 'revolve', settings: { sketch: ['p'] } }], { hmax: 0.005 })).over);
+});
+
+test('a very fine face of a box is in the count, however long the axis is beside it', () => {
+	const cube = (h: number, f: number, more: M = {}): M => { const d = model(3, [box('b', [10, 10, 10])], { hmax: h, grading: 0.1, ...more }, [['bnd:b.xmax', f]]); return { ...d, mesh: { ...d.mesh, budget: { maxNodes: 1e7 } } }; };
+	for (const d of [cube(1, 0.00001), cube(1, 0.0000001), cube(2, 0.00001, { grading: 0.3 }), cube(1, 0.00001, { hmin: 0.001 })]) assert.equal(countFromSpec(d), meshFromSpec(d).cells.domain.length);
+	// asked about: 5.8 million tetrahedra for the solve, where the long axis once gave 2.7 million
+	const d = cube(0.13, 0.00001), solve = meshEstimate({ ...d, physics: [{ id: 'ht', type: 'heat' }], studies: [{ id: 's', type: 'stationary', physics: ['ht'] }] }, { study: '' });
+	assert.equal(solve, 6 * meshFromSpec(d).cells.domain.length);
+	assert.match(tooMany(solve), /about 6 million elements$/);
+	// so many planes that they are not listed
+	const t = performance.now(), thin = countOf(model(3, [box('b', [10, 10, 10])], { hmax: 1 }, [['dom:b', 1e-6]]));
+	assert.ok(thin.over && Math.abs(thin.cells / 1e21 - 1) < 0.01 && performance.now() - t < 500, String(thin.cells));
 });

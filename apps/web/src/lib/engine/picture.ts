@@ -8,7 +8,7 @@ import { activeData, resolveParams } from '@amp/spec';
 import type { Mesh } from '@amp/geom';
 import { featureFromSpec, geometryFromSpec, makeResolver, solidType, type FeatureNodeLike } from '@amp/geom/spec';
 import { meshFromSpec } from '@amp/mesh/spec';
-import { extent, meshEstimate, tooMany, type Built } from './mesh-estimate.ts';
+import { extent, MANY, meshPlan, tooMany, type Built } from './mesh-estimate.ts';
 import { apart, closure, joined, layered, meeting, outline, raised, sharedRows, standing, type Overlap } from './overlap.ts';
 
 export interface PictureLeft { id: string; why: string }
@@ -200,7 +200,11 @@ function oneMesh({ geo, G, sketch, left }: Drawable, data: O, spec: O): { mesh: 
 	if (size.hmax === undefined) auto = 'no mesh size yet';
 	else {
 		// what names a part that is left out is left out of the mesh too, below
-		try { auto = tooMany(meshEstimate(whole ? spec : { ...spec, physics: [], mesh: { size } }, { geo, built: G })); } catch { /* the mesher says what is wrong */ }
+		try {
+			const p = meshPlan(whole ? spec : { ...spec, physics: [], mesh: { size } }, { geo, built: G });
+			// a single block is meshed in another way for its solve, with another limit
+			auto = (p.over && whole ? meshPlan(spec, { geo, built: G, study: '' }).over : p.over) || tooMany(p.over ? Math.max(p.cells, MANY + 1) : p.cells);
+		} catch { /* the mesher says what is wrong */ }
 		if (!auto) try {
 			// selections of refinements and periodic sides can name what is left out
 			return { mesh: meshFromSpec(whole ? data : { ...spec, geometry: geo, physics: [], mesh: { size } }, { order: 1 }), picture: { auto: '', sketch, left, overlap: [] } };

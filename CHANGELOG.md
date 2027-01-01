@@ -3,11 +3,11 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.3.12 - 2027-01-01
 
 Building a model by hand: the page warns before a mesh that is too large, and lists, names and messages read as in the model tree.
 
-- New: before the mesh of a 3D model is built, its number of elements is estimated, with every refinement and without what is cut out. Above 3 million the picture takes a size of its own, and Compute asks first: "Compute anyway" goes on. A sweep solves its other points and offers the same for those that are too large. What was allowed stays allowed until the model is changed. Before, changing a length from mm to um could fill the memory of the page.
+- New: before the mesh of a 3D model is built, its number of elements is estimated, with every refinement and without what is cut out. Above 3 million the picture takes a size of its own, and Compute asks first: "Compute anyway" goes on. A sweep solves its other points and offers the same for those that are too large. What was allowed stays allowed until the model is changed. A mesh that cannot be built at all is said with its number and the limit. Before, changing a length from mm to um could fill the memory of the page.
 - New: a name typed into a selection that fits nothing is in the list of what is missing, and "drop it" takes it away.
 - New: settings such as azimuthal orders, angles and the copies of an array say on hover what to type, and the columns of a table can be chosen.
 - Changed: physics, studies and couplings have one name everywhere, in menus, forms, the model tree and messages. The name used in a file is shown on hover.

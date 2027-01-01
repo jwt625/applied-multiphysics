@@ -271,8 +271,8 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   // sides that a turn maps onto each other are paired about an axis along z (periodic.ts); sides that repeat along a line in any direction
   if (st.axis && o.periodic?.some((p) => p.turn)) throw new Error(`mesh: stack ${st.id}: sides that repeat around an axis (m) need the stack along z, and it stands along ${st.axis}; stack along z, or give k for sides that repeat along a line`);
   if (opt2.count) {
-    const n = counted(() => mesh2d(ov, opt2)).areas!, nL = st.layers.length;
-    throw new MeshCount(3 * st.layers.reduce((a, L, k) => a + (L.nz ?? stepsUp(L.z[0], L.z[1], L.dz ?? hz)) * n.reduce((b, x, f) => b + (st.dom3[f * nL + k]! >= 0 ? x : 0), 0), 0));
+    const flat = counted(() => mesh2d(ov, opt2)), n = flat.areas!, nL = st.layers.length;
+    throw new MeshCount(3 * st.layers.reduce((a, L, k) => a + (L.nz ?? stepsUp(L.z[0], L.z[1], L.dz ?? hz)) * n.reduce((b, x, f) => b + (st.dom3[f * nL + k]! >= 0 ? x : 0), 0), 0), null, flat.over);
   }
   const sides = periodicWalls(st, o.periodic ?? []);
   const m2 = sides.length ? alikeNumbered(mesh2d(ov, { ...opt2, periodic: sides }), sides) : mesh2d(ov, opt2);

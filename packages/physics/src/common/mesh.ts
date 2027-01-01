@@ -6,7 +6,7 @@
 //   hex8  = (000) (100) (110) (010) (001) (101) (111) (011)
 
 import type { CellType, EntityRef, EntityTable, Mesh } from '@amp/spec/types';
-import { meshHash } from '@amp/mesh';
+import { meshHash, MeshLimit } from '@amp/mesh';
 import { resolveEntityIds } from '@amp/geom';
 
 export const NPC: Record<CellType, number> = { line2: 2, line3: 3, tri3: 3, tri6: 6, quad4: 4, tet4: 4, tet10: 10, hex8: 8, prism6: 6 };
@@ -145,6 +145,14 @@ export function rectTriMesh(o: {
 
 const BOX_SIDES = ['xmin', 'xmax', 'ymin', 'ymax', 'zmin', 'zmax'];
 
+/** Most node numbers that boxMesh can list: an array that grows by push ends at 2^27 entries in V8 ("Invalid array length"). */
+const MOST_NUMBERS = 2 ** 27;
+/** The limit that a box of so many hexes is above, or null. */
+export function boxMeshLimit(hexes: number, cell: 'hex8' | 'tet4' | 'tet10'): MeshLimit | null {
+  const k = cell === 'hex8' ? 1 : 6, max = Math.floor(MOST_NUMBERS / (k * NPC[cell]));
+  return hexes > max ? new MeshLimit(k * hexes, k * max, 'elements', 'in one block') : null;
+}
+
 /**
  * Box split into nx x ny x nz hexes; 'hex8' cells with quad4 facets, or 6 tets per hex (Kuhn split along the main
  * diagonal: conforming across hexes) as tet4 / tet10 with tri3 / tri6 facets. Domain `dom:<id>`, boundaries
@@ -154,6 +162,8 @@ export function boxMesh(o: {
   x: [number, number]; y: [number, number]; z: [number, number]; nx: number; ny: number; nz: number;
   cell: 'hex8' | 'tet4' | 'tet10'; id?: string;
 }): Mesh {
+  const over = boxMeshLimit(o.nx * o.ny * o.nz, o.cell);
+  if (over) throw over;
   const id = o.id ?? 'box';
   const ord = o.cell === 'tet10' ? 2 : 1;
   const NX = ord * o.nx, NY = ord * o.ny, NZ = ord * o.nz;

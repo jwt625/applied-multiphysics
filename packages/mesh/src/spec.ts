@@ -19,7 +19,7 @@ import { meshBoxes } from './boxgrid.ts';
 import { meshCylinder, meshRevolved } from './solid3d.ts';
 import { meshStack } from './stack.ts';
 import { periodicSelections } from './periodic.ts';
-import { counted } from './count.ts';
+import { counted, type MeshCount } from './count.ts';
 
 export interface SpecMeshOptions { order?: 1 | 2; cell3d?: 'tet4' | 'prism6'; /** graded box grids: nested level (every cell halved this many times) */ halvings?: number; /** only count (countFromSpec) */ count?: boolean; /** the geometry, when it is built already */ built?: ReturnType<typeof geometryFromSpec> }
 
@@ -87,4 +87,7 @@ export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions 
 
 /** About how many cells meshFromSpec would make of a model, without making them: from the planes of a grid of boxes, or from
  *  the size field of a sketch. An error of the model is the one of meshFromSpec; the budget is not looked at. */
-export const countFromSpec = (model: Record<string, unknown>, o: SpecMeshOptions = {}): number => counted(() => meshFromSpec(model, { ...o, count: true })).cells;
+export const countFromSpec = (model: Record<string, unknown>, o: SpecMeshOptions = {}): number => countOf(model, o).cells;
+/** The same with the limit of the mesher that the mesh would be above. */
+export const countOf = (model: Record<string, unknown>, o: SpecMeshOptions = {}): MeshCount => counted(() => meshFromSpec(model, { ...o, count: true }));
+export { MeshLimit } from './limit.ts';

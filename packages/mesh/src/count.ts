@@ -5,9 +5,17 @@
 // grid. Sketches, and bodies swept from one: the integral of the size field over each area.
 import { curvature, point, type Geometry2D } from '@amp/geom';
 import { gradedNodes, layeredNodes, snapClusters } from './grid/spacing.mjs';
-import { refinedAxis, type SizeSource } from './boxsize.ts';
+import { cellsAlong, refinedAxis, type SizeSource } from './boxsize.ts';
+import { MeshLimit } from './limit.ts';
 
-export class MeshCount { readonly cells: number; /** triangles of each area of a sketch */ readonly areas: Float64Array | null; constructor(cells: number, areas: Float64Array | null = null) { this.cells = cells; this.areas = areas; } }
+export class MeshCount {
+  readonly cells: number;
+  /** triangles of each area of a sketch */
+  readonly areas: Float64Array | null;
+  /** the limit of the mesher that this mesh is above: the building would end in this error */
+  readonly over: MeshLimit | null;
+  constructor(cells: number, areas: Float64Array | null = null, over: MeshLimit | null = null) { this.cells = cells; this.areas = areas; this.over = over; }
+}
 
 /** What `build` would make; an error of its preparation goes on. */
 export function counted(build: () => unknown): MeshCount {
@@ -59,17 +67,27 @@ export function countAreas(g: Geometry2D, sizeAt: (x: number, y: number, c?: num
 }
 
 interface B3 { x: [number, number]; y: [number, number]; z: [number, number] }
-/** Cells of a grid of boxes, from the planes along each axis. */
-export function countBoxes(boxes: readonly B3[], o: { h: number; hz?: number; ratio: number; growth: number; hmin?: number; halvings: number; snap: number; sources: readonly SizeSource[][] | null }): number {
-  const AX = ['x', 'y', 'z'] as const, side = AX.map((a) => boxes.flatMap((b) => b[a])), lo = side.map((v) => Math.min(...v)), hi = side.map((v) => Math.max(...v)), h = [o.h, o.h, o.hz ?? o.h];
-  // so many planes that the list of them would be the problem
-  if (hi.some((v, d) => (v - lo[d]!) / Math.min(h[d]!, ...(o.sources?.[d] ?? []).map((s) => Math.max(s.h, o.hmin ?? 0))) > 2e5)) return hi.reduce((n, v, d) => n * ((v - lo[d]!) / h[d]! + (o.sources?.[d] ?? []).reduce((m, s) => m + (s.b - s.a) / Math.max(s.h, o.hmin ?? 0), 0)), 1);
-  const planes = side.map((v, d) => {
-    const B = snapClusters(v, o.snap, [lo[d]!, hi[d]!]).values, plain = Array.from(d < 2 ? gradedNodes(B, h[d]!, o.ratio).nodes : layeredNodes(B, h[d]!, 1, []).nodes) as number[];
-    if (!o.sources) return plain;
-    const keep = plain.flatMap((x, i) => (i === 0 || i === plain.length - 1 || v.some((q) => Math.abs(q - x) <= 2 * o.snap) ? [i] : []));
-    return refinedAxis(plain, keep, { grading: o.growth, ratio: o.ratio, sources: o.sources[d]!, ...(o.hmin !== undefined ? { hmin: o.hmin } : {}) });
+/** So many planes along one axis are not listed: with two planes along the others they are far above the limit of nodes. */
+const PLANES = 1e6;
+/** Cells of a grid of boxes, and its nodes, from the planes along each axis. */
+export function countBoxes(boxes: readonly B3[], o: { h: number; hz?: number; ratio: number; growth: number; hmin?: number; halvings: number; snap: number; sources: readonly SizeSource[][] | null }): { cells: number; nodes: number } {
+  const AX = ['x', 'y', 'z'] as const, twice = 2 ** o.halvings;
+  const axes = AX.map((a, d) => {
+    const v = boxes.flatMap((b) => b[a]), lo = Math.min(...v), hi = Math.max(...v), h = d < 2 ? o.h : (o.hz ?? o.h), sizing = { grading: o.growth, ratio: o.ratio, sources: o.sources?.[d] ?? [], ...(o.hmin !== undefined ? { hmin: o.hmin } : {}) };
+    // the same size field without the planes of the plain grid
+    const near = cellsAlong(lo, hi, h, sizing);
+    if (near > PLANES) return { n: near, in: (b: B3) => cellsAlong(b[a][0], b[a][1], h, sizing) };
+    const B = snapClusters(v, o.snap, [lo, hi]).values;
+    let planes = Array.from(d < 2 ? gradedNodes(B, h, o.ratio).nodes : layeredNodes(B, h, 1, []).nodes) as number[];
+    const first = (n: number, low: (k: number) => boolean): number => { let p = 0, q = n; while (p < q) { const k = (p + q) >> 1; if (low(k)) p = k + 1; else q = k; } return p; };
+    if (o.sources) {
+      const keep = new Set([0, planes.length - 1]);
+      for (const x of v) for (let i = first(planes.length, (k) => planes[k]! < x - 2 * o.snap); i < planes.length && planes[i]! <= x + 2 * o.snap; i++) keep.add(i);
+      planes = refinedAxis(planes, [...keep].sort((x, y) => x - y), sizing);
+    }
+    /** cells whose middle is below x */
+    const below = (x: number): number => first(planes.length - 1, (k) => (planes[k]! + planes[k + 1]!) / 2 < x);
+    return { n: planes.length - 1, in: (b: B3) => below(b[a][1]) - below(b[a][0]) };
   });
-  const inside = (b: B3, d: number): number => { const [p, q] = b[AX[d]!]; let n = 0; const v = planes[d]!; for (let i = 1; i < v.length; i++) { const m = (v[i]! + v[i - 1]!) / 2; if (m > p && m < q) n++; } return n; };
-  return boxes.reduce((n, b) => n + inside(b, 0) * inside(b, 1) * inside(b, 2), 0) * 8 ** o.halvings;
+  return { cells: boxes.reduce((n, b) => n + axes.reduce((m, x) => m * x.in(b) * twice, 1), 0), nodes: axes.reduce((m, x) => m * (x.n * twice + 1), 1) };
 }
