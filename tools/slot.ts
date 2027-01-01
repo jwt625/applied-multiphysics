@@ -3,6 +3,7 @@
 // All worktrees share one list of running jobs, so agents that do not know each other cannot overload the machine.
 //   node tools/slot.ts <shared|big|timing> --gb <limit> [--wait <minutes>] [--log <file>] -- <command> [args]
 //   node tools/slot.ts status
+// --first: only for a release, by the coordinator.
 // shared: up to 2 GB each. big: up to 8 GB, one at a time. timing: alone on the machine, for numbers that are reported.
 // Exit 75: no room now (do other work, or start it in the background with --wait). Exit 137: stopped by this guard.
 import { spawn, execFileSync } from 'node:child_process';
@@ -14,7 +15,7 @@ const DIR = '/tmp/amp-slots', LOCK = `${DIR}/lock`;
 const TOTAL_GB = 10, MAX_JOBS = 5, DISK_GB = 6, STOP_DISK_GB = 3, START_FREE = 40, STOP_FREE = 12;
 const LIMIT = { shared: 2, big: 8, timing: 8 } as const;
 type Kind = keyof typeof LIMIT;
-interface Job { pid: number; kind: Kind; gb: number; cmd: string; since: string; waiting: boolean }
+interface Job { pid: number; kind: Kind; gb: number; cmd: string; since: string; waiting: boolean; first?: boolean }
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EPERM'; } };
@@ -52,6 +53,10 @@ function refusal(me: Job): string {
   if (run.some((j) => j.kind === 'timing')) return 'a timing run has the machine';
   if (me.kind === 'timing' && run.length) return `${run.length} jobs still run`;
   if (me.kind !== 'timing' && all.some((j) => j.kind === 'timing' && j.waiting)) return 'a timing run waits for the machine';
+  // in turn: a release goes first, then whoever has waited more than five minutes
+  const mine = Date.parse(me.since), before = (j: Job) => Date.parse(j.since) < mine;
+  if (!me.first && all.some((j) => j.waiting && j.first)) return 'a release waits for room';
+  if (!me.first && all.some((j) => j.waiting && before(j) && Date.now() - Date.parse(j.since) > 300_000)) return 'others have waited longer';
   if (me.kind === 'big' && run.some((j) => j.kind === 'big')) return 'another big job runs';
   if (run.length >= MAX_JOBS) return `${run.length} jobs run`;
   if (gb + me.gb > TOTAL_GB) return `${gb} of ${TOTAL_GB} GB are taken`;
@@ -86,7 +91,7 @@ const gb = Number(opt('gb')), log = opt('log'), end = Date.now() + Number(opt('w
 if (!(kind in LIMIT) || !cmd.length || !(gb > 0)) { console.error('usage: slot.ts <shared|big|timing> --gb <limit> [--wait <minutes>] [--log <file>] -- <command> [args]'); process.exit(2); }
 if (gb > LIMIT[kind]) { console.error(`${kind} jobs get at most ${LIMIT[kind]} GB`); process.exit(2); }
 
-const me: Job = { pid: process.pid, kind, gb, cmd: cmd.join(' ').slice(0, 160), since: new Date().toISOString(), waiting: true };
+const me: Job = { pid: process.pid, kind, gb, cmd: cmd.join(' ').slice(0, 160), since: new Date().toISOString(), waiting: true, ...(head.includes('--first') ? { first: true } : {}) };
 const drop = () => { try { unlinkSync(file(me.pid)); } catch { /* not written */ } };
 process.on('exit', drop);
 for (;;) {
