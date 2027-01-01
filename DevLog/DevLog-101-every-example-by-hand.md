@@ -96,7 +96,7 @@ Filled at gate 0. Columns: what is missing, cause, models stopped, found by (tab
 
 ## 10. Tasks
 - [x] Scope
-- [ ] 0A Table of parts
+- [x] 0A Table of parts (`research/interface-coverage.md`)
 - [ ] 0B Builder
 - [ ] 0C, 0D, 0E Visitors, first round
 - [ ] Gate 0: gap table
@@ -108,3 +108,4 @@ Filled at gate 0. Columns: what is missing, cause, models stopped, found by (tab
 ## 11. Progress
 - 2026-12-31 21:43 PST DevLog-089 to 099 and the script for three models read, scope written.
 - 2026-12-31 22:14 PST Owner: the 96 unlisted models are rebuilt too, but not published. Passed to the table of parts and the builder.
+- 2026-12-31 22:16 PST Table of parts finished, read from the code, nothing clicked: 210 of 296 models (137 listed, 73 unlisted) have a control for everything in calculation and results; 82 have no gap of any kind. 12 causes, none needs the engine. Largest: places for sources (128 models), saved views (99), lists of regions or complex numbers (20), crystal axes (19), direction-dependent material values (18), leaning walls (14), mirror parity (13). Coordinator ran the script (5 s, same totals) and read two causes in the code.
