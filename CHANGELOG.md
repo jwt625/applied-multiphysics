@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+Larger 3D solid models under a steady load or heat are now solved on the graphics processor of your computer: three examples run 1.9 to 2.5 times as fast.
+
+- New: a stationary study of a 3D solid with more than about 10,000 unknowns is solved on the graphics processor. Whole run on one computer (Apple M4 Pro), before and after: hot-arm actuator 1338 and 693 ms, flexure gripper 1049 and 445 ms, folding table 2312 and 917 ms.
+- Every answer is checked in 64 bit before it is shown, and a note gives the error to expect. Without a usable graphics processor, or when the check fails, the main processor solves the model as before, and a note says why.
+
 ## 0.3.8 - 2027-01-01
 
 After a sweep, a changed evaluation no longer leaves values of the old one in the table.

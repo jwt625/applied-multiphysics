@@ -279,8 +279,10 @@ interface Solved { u: Float64Array; stats: Solution['stats']; reaction: Solution
 function fromGpu(p: ElasticProblem, g: OnGpu, fixed: Uint8Array, lines: ReturnType<typeof lineSupports>, timer: StageTimer): Solved {
   const ms = g.answer.ms, all = timer.timing.solve ?? 0, { levels, setup, gpu, residual } = ms;
   timer.timing.solve = gpu + residual; timer.add('factor', levels + setup); timer.add('assemble', Math.max(0, all - gpu - residual - levels - setup));
-  let sum = 0, size = 0; for (const v of g.F) sum += Math.abs(v); for (let i = 0; i < g.r.length; i++) if (fixed[i]) size = Math.max(size, Math.abs(g.r[i]!)); else g.r[i] = 0;
-  return { u: g.u, reaction: p.reactions ? reactionScalars(p, g.r, g.F) : {}, lineNotes: loadedLineNotes(lines, g.r, 1e-6 * sum + 1e-5 * size),
+  // left: the 64 bit forces that the answer leaves over at the free nodes, round-off included. Where supports carry nothing,
+  // their forces came out at most 1/700 of this sum (measured 2027-01-01, 7 plates 0.2 to 4 m thick)
+  let sum = 0, size = 0, left = 0; for (const v of g.F) sum += Math.abs(v); for (let i = 0; i < g.r.length; i++) if (fixed[i]) size = Math.max(size, Math.abs(g.r[i]!)); else { left += Math.abs(g.r[i]!); g.r[i] = 0; }
+  return { u: g.u, reaction: p.reactions ? reactionScalars(p, g.r, g.F) : {}, lineNotes: loadedLineNotes(lines, g.r, 1e-6 * sum + 1e-9 * size + left),
     stats: { dof: g.dof, solver: 'amg-pcg on the graphics processor', iterations: g.answer.iterations.reduce((a, b) => a + b, 0), residual: g.answer.residual } };
 }
 

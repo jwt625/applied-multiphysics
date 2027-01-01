@@ -55,7 +55,7 @@ export async function solveSolid(kit: Kit, s: SolidSystem): Promise<SolidAnswer>
   // r = F - K u, also at the held components
   const r = s.load.slice(); if (s.value.some((v, i) => v !== 0 && held[i])) addProduct(M, u, r, -1);
   const masked = (): Float64Array => { const m = r.slice(); for (let i = 0; i < N; i++) if (held[i]) m[i] = 0; return m; };
-  let m = masked(); const r0 = norm(m); lap('residual');
+  let m = masked(); const r0 = norm(m), start = m.reduce((x, v) => x + Math.abs(v), 0); lap('residual');
   const H = hierarchy(M, held), levels = H.levels.map((l) => l.A.n); lap('levels');
   const zero = r0 === 0, G = zero ? null : new SolidOnGpu(kit, M, held, H, s.signal), iterations: number[] = [], sizes: Array<[number, number]> = [], residuals: number[] = [];
   let error: [number, number] = [0, 0], rel = 0;
@@ -92,9 +92,10 @@ export async function solveSolid(kit: Kit, s: SolidSystem): Promise<SolidAnswer>
         // once more from the displacement itself, without the sums of the rounds; and with its own largest stress: after the
         // first round the stress can be far too large, when a support moves far and the loads are small
         r.set(s.load); top = stress(addProduct(M, u, r, -1, free)); m = masked(); rel = norm(m) / r0; judge(k); lap('residual');
-        const good = fits(k) && small(); residuals[k] = rel; if (!good) continue;
+        // no fall asked of this one: two residuals at round-off do not fall
+        const good = rel <= REST && small(); residuals[k] = rel; if (!good) continue;
         if (s.rtol !== undefined && rel > s.rtol && rel > 1e-13) continue;
-        if (s.balance && !balanced(r, held)) continue;
+        if (s.balance && !balanced(r, held, s.load, start)) continue;
         // what is told of the error is never better than the residual shows
         // nor, for the stress after a support moved, than 64 bit can hold: the stress of the last digit of the displacement
         const digit = s.value.some((v, i) => v !== 0 && held[i]) ? addProduct(M, u.map((v, i) => (i * 7919 % 13 < 6 ? 1 : -1) * 2 ** -53 * v), new Float64Array(N)) / (top || 1) : 0; lap('residual');
@@ -107,10 +108,14 @@ export async function solveSolid(kit: Kit, s: SolidSystem): Promise<SolidAnswer>
   } finally { G?.free(); }
 }
 
-/** what is left of the forces on the free components adds up to less than 1e-6 of the forces of the supports */
-function balanced(r: Float64Array, held: Uint8Array): boolean {
-  const left = [0, 0, 0], big = [0, 0, 0]; for (let i = 0; i < r.length; i++) { if (held[i]) big[i % 3]! += Math.abs(r[i]!); else left[i % 3]! += r[i]!; }
-  const most = Math.max(...big); return most === 0 || left.every((v) => Math.abs(v) <= 1e-6 * most);
+/**
+ * What is left of the forces on the free components adds up to less than 1e-6 of the forces of the supports and the loads
+ * (supports of a body that expands freely carry nothing), or to the round-off of `start`, the sum of the first right side
+ * (a body moved along with its support has neither).
+ */
+function balanced(r: Float64Array, held: Uint8Array, load: Float64Array, start: number): boolean {
+  const left = [0, 0, 0], big = [0, 0, 0]; for (let i = 0; i < r.length; i++) { big[i % 3]! += Math.abs(load[i]!); if (held[i]) big[i % 3]! += Math.abs(r[i]!); else left[i % 3]! += r[i]!; }
+  const most = 1e-6 * Math.max(...big) + ROUNDING * start; return left.every((v) => Math.abs(v) <= most);
 }
 
 /** A small body of straight and curved cells, two isotropic materials and, if asked, one with a stiffness tensor. The numbers have no meaning beyond the check. */
