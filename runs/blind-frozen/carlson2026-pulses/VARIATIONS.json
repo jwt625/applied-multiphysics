@@ -1,0 +1,113 @@
+{
+ "rows": [
+  {
+   "name": "main",
+   "n5_ratio": 40.83402047009075,
+   "n10_absorber_pW": 31.38628,
+   "chip_pW": 1281.628,
+   "absorber_1e_ms": 8.199419,
+   "chip_peak_at_us": 6.6697750000000005,
+   "counted_energy": 1.030474,
+   "Tmax_chip_mK": 186.5487,
+   "G_W_per_K": 5.8369e-08,
+   "steps": 63
+  },
+  {
+   "name": "event 1 us",
+   "n5_ratio": 137.2429848169255,
+   "n10_absorber_pW": 31.46069,
+   "chip_pW": 4317.759,
+   "absorber_1e_ms": 8.190724,
+   "chip_peak_at_us": 2.6498630000000003,
+   "counted_energy": 1.029802,
+   "Tmax_chip_mK": 270.3395,
+   "G_W_per_K": 5.8369e-08,
+   "steps": 75
+  },
+  {
+   "name": "event 50 us",
+   "n5_ratio": 3.7735481140903553,
+   "n10_absorber_pW": 29.84687,
+   "chip_pW": 112.6286,
+   "absorber_1e_ms": 8.263495,
+   "chip_peak_at_us": 55.117470000000004,
+   "counted_energy": 1.014868,
+   "Tmax_chip_mK": 109.0935,
+   "G_W_per_K": 5.8369e-08,
+   "steps": 63
+  },
+  {
+   "name": "energy 0.5 pJ",
+   "n5_ratio": 37.26307870076441,
+   "n10_absorber_pW": 15.7508,
+   "chip_pW": 586.9233,
+   "absorber_1e_ms": 8.204755,
+   "chip_peak_at_us": 6.6697750000000005,
+   "counted_energy": 1.030474,
+   "Tmax_chip_mK": 157.5215,
+   "G_W_per_K": 5.8369e-08,
+   "steps": 63
+  },
+  {
+   "name": "energy 1.5 pJ",
+   "n5_ratio": 42.386523085502766,
+   "n10_absorber_pW": 46.90866,
+   "chip_pW": 1988.295,
+   "absorber_1e_ms": 8.193947,
+   "chip_peak_at_us": 6.6697750000000005,
+   "counted_energy": 1.030474,
+   "Tmax_chip_mK": 206.0567,
+   "G_W_per_K": 5.8369e-08,
+   "steps": 63
+  },
+  {
+   "name": "absorber 30 um",
+   "n5_ratio": 27.985142301162387,
+   "n10_absorber_pW": 45.81867,
+   "chip_pW": 1282.242,
+   "absorber_1e_ms": 5.58014,
+   "chip_peak_at_us": 6.6697750000000005,
+   "counted_energy": 1.030474,
+   "Tmax_chip_mK": 186.5487,
+   "G_W_per_K": 5.8369e-08,
+   "steps": 63
+  },
+  {
+   "name": "absorber 60 um",
+   "n5_ratio": 53.68364645407053,
+   "n10_absorber_pW": 23.86779,
+   "chip_pW": 1281.31,
+   "absorber_1e_ms": 10.82223,
+   "chip_peak_at_us": 6.6697750000000005,
+   "counted_energy": 1.030474,
+   "Tmax_chip_mK": 186.5486,
+   "G_W_per_K": 5.8369e-08,
+   "steps": 63
+  },
+  {
+   "name": "decay 7.2 ms",
+   "n5_ratio": 43.29766505780865,
+   "n10_absorber_pW": 51.15844,
+   "chip_pW": 2215.041,
+   "absorber_1e_ms": 7.198261,
+   "chip_peak_at_us": 6.6697750000000005,
+   "counted_energy": 1.030474,
+   "Tmax_chip_mK": 186.5067,
+   "G_W_per_K": 1.5258e-07,
+   "steps": 63
+  },
+  {
+   "name": "decay 9.2 ms",
+   "n5_ratio": 38.92155220617498,
+   "n10_absorber_pW": 15.88088,
+   "chip_pW": 618.1085,
+   "absorber_1e_ms": 9.202464,
+   "chip_peak_at_us": 8.659473,
+   "counted_energy": 1.030474,
+   "Tmax_chip_mK": 186.5789,
+   "G_W_per_K": 2.2808e-08,
+   "steps": 63
+  }
+ ],
+ "missing": []
+}

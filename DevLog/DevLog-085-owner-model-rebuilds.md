@@ -328,6 +328,7 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-31 13:32 PST: resumed (owner). In work: the unfinished sensor pulse run, the small faults left over in DevLog-089, and its phase 3 (draw and repeat).
 - 2026-12-31 15:34 PST: release 0.3.3 prepared: drawing, tables, handles, repeated shapes and import of outlines (DevLog-097, DevLog-098), library permittivity for 2D band structures, small faults of 0.3.2. No new target; 26 and 27 stay in part.
 - 2026-12-31 17:36 PST: 0.3.3 is live (#200). Live check: 281 of 281 cards at 1440 and 390 px, four models solved, a rectangle drawn from the menu of Geometry.
+- 2026-12-31 22:39 PST: release 0.3.4 prepared: lists of names for expressions, first plot and table, forms for sources and notes (DevLog-099), heat pulses on the sensor chip, published with its miss on the owner's word. No new target.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
