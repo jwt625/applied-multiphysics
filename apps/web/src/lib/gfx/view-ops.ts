@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Views of the model (CONTRACTS C12, DevLog-086), pure: which entities a view shows, the edits behind Hide, Show only,
 // Show all and Invert, what a click at a level selects, and the model patch that saves a view with its picture.
+import { nested, without as dropped } from '../schema/nested.ts';
 import type { Mesh } from '@amp/spec/types';
 import type { View } from '@amp/spec';
 import { parseMeet, viewLevel } from '@amp/spec/view-elements';
@@ -89,6 +90,11 @@ export function resolve(E: Entities, v: View | null | undefined): Shown {
 export function tidy(v: View): View | null {
 	const out = Object.fromEntries(Object.entries(v).filter(([k, x]) => x !== undefined && x !== null && !(Array.isArray(x) && !x.length) && !(k === 'base' && x === 'all') && !(typeof x === 'object' && !Array.isArray(x) && !Object.keys(x).length))) as View;
 	return Object.keys(out).length ? out : null;
+}
+/** A view with one value set or taken away (undefined), at its place in the view. Bodies chosen for a condition go with it. */
+export function withValue(v: View | null, rel: string, x: unknown): View | null {
+	const at = x === undefined && rel === '/elements/where' ? '/elements' : rel;
+	return tidy((x === undefined ? dropped(v ?? {}, at) : nested((v ?? {}) as Record<string, unknown>, at, x)) as View);
 }
 const without = (L: readonly string[] | undefined, ids: readonly string[]) => (L ?? []).filter((x) => !ids.includes(x));
 const more = (L: readonly string[] | undefined, ids: readonly string[]) => [...(L ?? []), ...ids.filter((x) => !L?.includes(x))];

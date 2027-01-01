@@ -300,7 +300,7 @@ export function evalPoint(sol: Solution, expr: string, at: CutPointsDataset | Li
   const mesh = meshOf(sol, o.mesh);
   const isDataset = (x: unknown): x is CutPointsDataset | LineDataset | EdgeDataset => !!x && typeof x === 'object' && 'kind' in x && 'points' in x && isPointSet((x as { points: unknown }).points);
   const ps = isPointSet(at) ? at : isDataset(at) ? at.points : locatePoints(mesh, at as ArrayLike<number>, o.snap ? { snap: o.snap } : {});
-  if (ps.mesh.hash !== sol.meshHash) throw new Error('evalPoint: the points are located on another mesh than the solution');
+  if (ps.mesh.hash !== sol.meshHash) throw new Error('point evaluation: the points are located on another mesh than the solution');
   const c = compileFieldExpr(sol, expr, { ...o, mesh, space: ps.map?.space ?? null });
   const values = c.evaluate(ps), un = c.unsolvedAt(ps), outside: number[] = [], undefinedAt: number[] = [];
   for (let i = 0; i < ps.n; i++) if (ps.cell[i]! < 0) outside.push(i); else if (un?.[i]) undefinedAt.push(i);

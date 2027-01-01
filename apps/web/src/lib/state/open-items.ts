@@ -51,7 +51,7 @@ export interface OpenInput {
 }
 
 const ENTRY = /^\/(geometry\/features\/\d+|materials\/\d+|physics\/\d+\/bcs\/\d+|physics\/\d+|couplings\/\d+|studies\/\d+|mesh\/refine\/\d+|params\/[^/]+|results\/\w+\/\d+(\/items\/\d+)?|mesh\/size)/;
-const entryPtr = (p: string) => ENTRY.exec(p)?.[0] ?? p;
+export const entryPtr = (p: string) => ENTRY.exec(p)?.[0] ?? p;
 /** conditions that hold a steady problem: without any of them it has no single solution */
 const HOLDS: Readonly<Record<string, { types: readonly string[]; text: string }>> = {
 	elastic: { types: ['fixed', 'roller', 'displacement', 'periodic'], text: 'nothing holds the solid: add a fixed face, a roller or a displacement' },
@@ -225,7 +225,7 @@ export function openItems(o: OpenInput): OpenItem[] {
 		if (ref && !o.library.has(id)) put({ pointer: `${placeOf(data, str(m.id))}/ref`, text: `${str(m.id)}: the library has no material ${id}`, kind: 'stop' });
 	}
 	// what only the run could tell; not said twice
-	if (!out.some((i) => i.kind === 'stop')) for (const r of o.refused ?? []) put({ ...leadOf(r, data, study), text: r, kind: 'stop' });
+	if (!out.some((i) => i.kind === 'stop')) for (const r of o.refused ?? []) put({ ...leadOf(r, data, study), text: plainReason(r), kind: 'stop' });
 	const T = o.parts ?? null;
 	if (T) {
 		const has = new Set([...meaning(T, mats.flatMap((m) => strs(m.select))).values()].flat());
@@ -282,7 +282,8 @@ const SETTING: Readonly<Record<string, string>> = {
 	intrinsic_density: 'intrinsic carrier density missing (ni, in 1/cm^3)',
 	mobility_low_field: 'carrier mobility missing (mobility: {kind: constant, mu_n: ..., mu_p: ...}, in cm^2/(V*s))',
 };
-const plainReason = (r: string) => r
+/** a reason of the engine in the words of the page */
+export const plainReason = (r: string) => r
 	.replace(/^physics\.([\w-]+)\.settings\.(\w+) is required by the time study(?: '[^']*')? \((.*?)\)(, or startFrom in that study)?$/, (_, p, k, w, or) => `${p}: ${k} missing for the time study (${w})${or ? ', or start it from another study' : ''}`)
 	.replace(/^([\w-]+): physics\.\1\.settings\.(\w+) is required by the time study(?: '[^']*')? \((.*?)\)(, or startFrom in that study)?$/, (_, p, k, w, or) => `${p}: ${k} missing for the time study (${w})${or ? ', or start it from another study' : ''}`)
 	.replace(/ needs settings\.nModes >= 1$/, ' needs the number of modes (nModes)')

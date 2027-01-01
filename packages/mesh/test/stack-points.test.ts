@@ -106,7 +106,7 @@ test('flat-tet warning names the thin layer, its cell sizes and its sketch domai
   const m = meshFromSpec(thinSpec());
   const w = (m.warnings ?? []).filter((x) => x.startsWith('flat tetrahedra'));
   assert.equal(w.length, 1, JSON.stringify(m.warnings));
-  assert.match(w[0]!, /^flat tetrahedra in layer 'skin': min dihedral angle \d+\.\d\d deg \(below 5 deg\) in a cell [\d.]+ um wide and 2 um high; the cell is much wider than tall \(a thin layer under coarse in-plane cells\)\. Remedy: mesh\.refine on this layer's sketch domains \(dom:film\) with h comparable to the z cell height/);
+  assert.match(w[0]!, /^flat tetrahedra in layer 'skin': min dihedral angle \d+\.\d\d deg \(below 5 deg\) in a cell [\d.]+ um wide and 2 um high; the cell is much wider than tall \(a thin layer under coarse in-plane cells\)\. Remedy: a refinement on the bodies of this layer \(dom:film\) with an element size close to the height of a cell/);
   assert.ok(!/layer 'sub'/.test(w[0]!));
   // the per-cell screen equals the mesh quality summary (same formulas)
   let md = 180;
@@ -123,7 +123,7 @@ test('maxLayerAspect: off = identical mesh; on = the thin layer refined in plane
   // aspect 4: 8 um cells over the film; the skin is well shaped, the 0.25 mm z cells of the substrate under it are not
   const m1 = meshFromSpec(thinSpec(4));
   assert.ok(!(m1.warnings ?? []).some((x) => x.includes("layer 'skin'")), JSON.stringify(m1.warnings));
-  assert.ok((m1.warnings ?? []).some((x) => /^flat tetrahedra in layer 'sub': .* high; the cell is much taller than wide .* Remedy: more z cells in this layer \(nz or dz\)/.test(x)), JSON.stringify(m1.warnings));
+  assert.ok((m1.warnings ?? []).some((x) => /^flat tetrahedra in layer 'sub': .* high; the cell is much taller than wide .* Remedy: more cells through this layer/.test(x)), JSON.stringify(m1.warnings));
   assert.ok(m1.nodes.length > m0.nodes.length);
   assert.throws(() => meshStack(buildStack({ id: 'S', layers: [{ thickness: 1, features: [cell] }] }), { maxLayerAspect: 0 }), /maxLayerAspect must be a finite number > 0/);
 });

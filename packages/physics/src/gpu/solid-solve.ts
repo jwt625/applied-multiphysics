@@ -68,9 +68,9 @@ export async function solveSolid(kit: Kit, s: SolidSystem): Promise<SolidAnswer>
       // a body that expands freely has next to no stress: then the stress of its strain counts, a little
       const stress = (t: number): number => (free ? Math.max(t, 1e-3 * addProduct(M, u, new Float64Array(N))) : t);
       /** displacement and stress of round k against the whole, and what is expected to be left after it */
-      const judge = (k: number): number => {
+      const judge = (k: number): void => {
         const size: [number, number] = [du[k]! / (norm(u) || 1), ds[k]! / (top || 1)], shrink = Math.min(1, Math.max(fall(du, k), fall(ds, k)));
-        sizes[k] = size; error = [size[0] * shrink, size[1] * shrink]; return shrink;
+        sizes[k] = size; error = [size[0] * shrink, size[1] * shrink];
       };
       const small = (): boolean => error[0] <= ERROR_U && error[1] <= ERROR_S;
       const fits = (k: number): boolean => rel <= REST && (rel < ROUNDING || rel <= FALL * residuals[k - 1]!);
@@ -84,11 +84,11 @@ export async function solveSolid(kit: Kit, s: SolidSystem): Promise<SolidAnswer>
         else { ds.push(addProduct(M, d, r, -1)); top = Math.max(top, ds[k]!); }
         du.push(norm(d)); m = masked(); rel = norm(m) / r0; residuals.push(rel); lap('residual');
         if (k === 0) continue;
-        // one bad round can be made good by the next, two cannot
+        // one bad round can be made good by the next, two cannot. In a slender body rounds differ in turn: after one that left a
+        // rough error the next one works on a smooth error, whose residual 32 bit cannot make much smaller, and only the one
+        // after that falls far again (beam 1:400: 2400, 0.25, 0.13, 2e-5). So a single round without a fall is no reason to stop
         if (k > 1 && rel > ROUNDING && rel > 0.5 * residuals[k - 1]! && residuals[k - 1]! > 0.5 * residuals[k - 2]!) throw new GpuFault(`its answer does not satisfy the equations (residual ${rel.toExponential(1)})`);
-        const shrink = judge(k);
-        if (!small()) { if (k > 1 && shrink > 0.5 && !(rel <= 0.5 * residuals[k - 1]!)) throw new GpuFault('the corrections do not shrink'); continue; }
-        if (!fits(k)) continue;
+        judge(k); if (!small() || !fits(k)) continue;
         // once more from the displacement itself, without the sums of the rounds; and with its own largest stress: after the
         // first round the stress can be far too large, when a support moves far and the loads are small
         r.set(s.load); top = stress(addProduct(M, u, r, -1, free)); m = masked(); rel = norm(m) / r0; judge(k); lap('residual');

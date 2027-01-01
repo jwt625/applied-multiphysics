@@ -112,7 +112,7 @@ export function nodalB(m: Mesh, A: Float64Array, mask: Uint8Array): { Br: Float6
 export async function solveMagnetostatics(p: MagnetostaticsProblem): Promise<Solution & { A: Float64Array; L?: Float64Array }> {
   const timer = new StageTimer();
   const m = p.mesh, n = nNodes(m);
-  if (!m.axisym) throw new Error('magnetostatics: this solver takes axisymmetric (r, z) meshes; planar meshes go to solveEddy');
+  if (!m.axisym) throw new Error('magnetostatics: this solver takes axisymmetric (r, z) meshes; planar models have one of their own');
   const mask = p.mask ?? Uint8Array.from(p.muR, (v) => (Number.isFinite(v) ? 1 : 0));
   const nu = Float64Array.from(p.muR, (v, c) => (mask[c] ? 1 / (MU0 * v) : 0));
   const S0 = timer.time('assemble', () => assemble(m, nu, mask));

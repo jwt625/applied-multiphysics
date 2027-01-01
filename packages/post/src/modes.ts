@@ -112,7 +112,7 @@ export function signChanges(sol: Solution, expr: string, at: LineDataset | Point
 
 /** Rank the modes of an eigen or mode solution by a rule (see the file header). Throws when no mode is left. */
 export function rankModes(sol: Solution, rule: ModeRule, o: ModeOptions = {}): ModeRanking {
-  if (sol.steps?.kind !== 'eigen') throw new Error('rankModes: the solution has no eigenmodes');
+  if (sol.steps?.kind !== 'eigen') throw new Error('modes by pattern: the solution has no eigenmodes');
   const m = meshOf(sol, o.mesh), values = Array.from(sol.steps.values);
   const solid = rule.kind === 'swept-volume' || rule.kind === 'pattern';
   const range = o.range ?? (solid ? { min: Number.MIN_VALUE } : {});
@@ -120,7 +120,7 @@ export function rankModes(sol: Solution, rule: ModeRule, o: ModeOptions = {}): M
     && (o.where ?? []).every((f) => { const v = scalarOf(sol, f.scalar, k, o.physicsId); return v >= (f.min ?? -Infinity) && v <= (f.max ?? Infinity); });
   const kept = values.map((_, k) => k).filter(ok).sort((a, b) => values[a]! - values[b]!);
   const left_out = values.map((_, k) => k).filter((k) => !kept.includes(k));
-  if (!kept.length) throw new Error(`rankModes: none of the ${values.length} modes meets the conditions; ask the solver for more modes or widen the conditions`);
+  if (!kept.length) throw new Error(`modes by pattern: none of the ${values.length} modes meets the conditions; ask the solver for more modes or widen the conditions`);
   const field = o.field ?? (rule.kind === 'energy-share' ? 'normE' : 'u'), base = { ...o, mesh: m };
 
   // score of one mode; swept-volume and pattern return squared projections, which add up inside a degenerate group
@@ -144,12 +144,12 @@ export function rankModes(sol: Solution, rule: ModeRule, o: ModeOptions = {}): M
       one = (k) => sweptVolume(sol, rule.boundaries, { ...base, field, step: k }) ** 2 / mass(disp(k));
     } else {
       const bad = Object.keys(rule.pattern).filter((c) => !comps.includes(c));
-      if (bad.length || !Object.keys(rule.pattern).length) throw new Error(`rankModes: pattern components are ${comps.join(', ')}${bad.length ? ` (got ${bad.join(', ')})` : ''}`);
+      if (bad.length || !Object.keys(rule.pattern).length) throw new Error(`modes by pattern: pattern components are ${comps.join(', ')}${bad.length ? ` (got ${bad.join(', ')})` : ''}`);
       const inside = domainFlags(m, rule.domains);
       const p = comps.map((c) => (rule.pattern[c] === undefined ? null : compileFieldExpr(sol, rule.pattern[c]!, { ...base, step: kept[0]! }).evaluate(q.points)));
       const on = (i: number) => inside[m.cells.domain[q.points.cell[i]!]!]!;
       let pp = 0; for (const c of p) if (c) for (let i = 0; i < w.length; i++) if (on(i)) pp += w[i]! * c[i]! ** 2;
-      if (!(pp > 0)) throw new Error('rankModes: the pattern is zero (or not a number) on the selected domains');
+      if (!(pp > 0)) throw new Error('modes by pattern: the pattern is zero (or not a number) on the selected domains');
       one = (k) => {
         const u = disp(k); let a = 0;
         p.forEach((c, j) => { if (c) for (let i = 0; i < w.length; i++) if (on(i)) a += w[i]! * c[i]! * u[j]![i]!; });
@@ -161,7 +161,7 @@ export function rankModes(sol: Solution, rule: ModeRule, o: ModeOptions = {}): M
   const tol = o.degenerate ?? 1e-6, groups: ModeGroup[] = [];
   for (const k of kept) {
     const g = groups.at(-1), s = one(k);
-    if (Number.isNaN(s)) throw new Error(`rankModes: the score of mode ${k} is not a number`);
+    if (Number.isNaN(s)) throw new Error(`modes by pattern: the score of mode ${k} is not a number`);
     if (g && rule.kind !== 'value' && Math.abs(values[k]! - values[g.steps.at(-1)!]!) <= tol * Math.abs(values[k]!)) { g.steps.push(k); g.each.push(s); }
     else groups.push({ steps: [k], value: 0, score: 0, each: [s] });
   }

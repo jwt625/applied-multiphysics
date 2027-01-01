@@ -147,7 +147,7 @@ export function shapeTable(type: CellType, rule: Rule): ShapeTable {
  */
 export function physGrad(t: ShapeTable, q: number, X: Float64Array, dim: number, G: Float64Array): number {
   const nn = t.nn, rd = t.rd;
-  if (rd !== dim) throw new Error('physGrad: cell dimension must equal mesh dimension');
+  if (rd !== dim) throw new Error('mesh: the elements and the mesh have different dimensions');
   const off = q * nn * rd;
   if (dim === 2) {
     let a = 0, b = 0, c = 0, d = 0;   // J = [[dx/dxi, dx/deta], [dy/dxi, dy/deta]]
@@ -156,7 +156,7 @@ export function physGrad(t: ShapeTable, q: number, X: Float64Array, dim: number,
       a += X[2 * i]! * gx; b += X[2 * i]! * gy; c += X[2 * i + 1]! * gx; d += X[2 * i + 1]! * gy;
     }
     const det = a * d - b * c;
-    if (!(det > 0)) throw new Error(`physGrad: non-positive Jacobian ${det}: a mesh cell is turned over`);
+    if (!(det > 0)) throw new Error(`mesh: an element is turned over or flat (volume factor ${det})`);
     // grad N = J^-T dN/dxi
     for (let i = 0; i < nn; i++) {
       const gx = t.dN[off + 2 * i]!, gy = t.dN[off + 2 * i + 1]!;
@@ -171,7 +171,7 @@ export function physGrad(t: ShapeTable, q: number, X: Float64Array, dim: number,
     const [a, b, c, d, e, f, g, h, k] = J as [number, number, number, number, number, number, number, number, number];
     const A = e * k - f * h, B = -(d * k - f * g), C = d * h - e * g;
     const det = a * A + b * B + c * C;
-    if (!(det > 0)) throw new Error(`physGrad: non-positive Jacobian ${det}: a mesh cell is turned over`);
+    if (!(det > 0)) throw new Error(`mesh: an element is turned over or flat (volume factor ${det})`);
     // inverse of J (row-major) ; grad N = J^-T dN
     const inv = [A / det, -(b * k - c * h) / det, (b * f - c * e) / det, B / det, (a * k - c * g) / det, -(a * f - c * d) / det, C / det, -(a * h - b * g) / det, (a * e - b * d) / det];
     for (let i = 0; i < nn; i++) {
@@ -183,7 +183,7 @@ export function physGrad(t: ShapeTable, q: number, X: Float64Array, dim: number,
     }
     return det;
   }
-  throw new Error('physGrad: dim 2 or 3');
+  throw new Error('mesh: gradients need a 2D or 3D mesh');
 }
 
 /** Physical point at quadrature point q (sum N_a X_a). */

@@ -211,7 +211,7 @@ export function mesh2d(g: Geometry2D, opts: MeshOptions2D = {}): Mesh {
   const hmax = opts.hmax ?? diag / 20;
   const grade = opts.grade ?? 0.3;
   const maxAngle = ((opts.maxAngleDeg ?? 10) * Math.PI) / 180;
-  if (!(hmax > 0)) throw new Error('mesh: hmax must be > 0');
+  if (!(hmax > 0)) throw new Error('mesh: the largest element size must be > 0');
   const F = fineSegments(g);
   const classify = makeClassifier(F.S, F.L, F.R, by0 - 0.01 * diag, by1 + 0.01 * diag);
   const pad = 0.01 * diag;
@@ -340,7 +340,7 @@ export function mesh2d(g: Geometry2D, opts: MeshOptions2D = {}): Mesh {
   }
   const blen = new Float64Array(g.entities.boundaries.length);
   for (const sgm of P.segs) blen[sgm.tag]! += hyp2(P.verts[2 * sgm.a]! - P.verts[2 * sgm.b]!, P.verts[2 * sgm.a + 1]! - P.verts[2 * sgm.b + 1]!);
-  blen.forEach((L, b) => { if (L > 0 && L < 2 * hmin) warnings.push(`${g.entities.boundaries[b]!.id}: length ${L.toPrecision(3)} m is below the resolvable size 2 hmin = ${(2 * hmin).toPrecision(3)} m`); });
+  blen.forEach((L, b) => { if (L > 0 && L < 2 * hmin) warnings.push(`${g.entities.boundaries[b]!.id}: length ${L.toPrecision(3)} m is below twice the smallest element size, ${(2 * hmin).toPrecision(3)} m`); });
   if (warnings.length) m.warnings = warnings;
   const tEnd = performance.now();
   m.stats = {

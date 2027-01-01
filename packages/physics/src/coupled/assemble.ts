@@ -196,7 +196,7 @@ export function bcNodes(m: Mesh, select: readonly string[]): Int32Array {
   if (edg.length) for (const v of edgeNodes(m, edg)) out.add(v);
   if (pts.length) {
     const pn = (m as Mesh & { pointNode?: Int32Array }).pointNode;
-    if (!pn || !m.entities.points?.length) throw new Error(`selection ${pts.join(', ')}: the mesh has no point entities (point constraints need a mesh with Mesh.pointNode)`);
+    if (!pn || !m.entities.points?.length) throw new Error(`selection ${pts.join(', ')}: this mesh has no points to hold`);
     for (const i of selectEntities(m.entities, 'points', pts)) {
       const v = pn[i]!;
       if (v < 0) throw new Error(`point ${m.entities.points[i]!.id} has no mesh node`);
@@ -316,7 +316,7 @@ export function cellFaces(type: string): number[][] {
       const mid = (a: number, b: number) => { const k = a < b ? `${a}${b}` : `${b}${a}`; return ({ '01': 4, '12': 5, '02': 6, '03': 7, '13': 8, '23': 9 } as Record<string, number>)[k]!; };
       return [[1, 2, 3], [0, 3, 2], [0, 1, 3], [0, 2, 1]].map(([a, b, c]) => [a!, b!, c!, mid(a!, b!), mid(b!, c!), mid(c!, a!)]);
     }
-    default: throw new Error(`cellFaces: ${type}`);
+    default: throw new Error(`the faces of elements of type ${type} are not known`);
   }
 }
 

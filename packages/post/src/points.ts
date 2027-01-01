@@ -76,8 +76,8 @@ export const NODE_REF: Partial<Record<string, readonly number[]>> = {
 function checkField(mesh: Mesh, f: FieldData): void {
   const nc = f.components, nn = mesh.nodes.length / mesh.dim;
   if (f.space === 'H1P1' || f.space === 'H1P2') { if (f.data.length !== nn * nc) throw new Error(`field '${f.name}' has ${f.data.length} values, mesh has ${nn} nodes x ${nc} components`); return; }
-  if (f.space === 'DG0') { if (f.data.length !== nCells(mesh) * nc) throw new Error(`DG0 field '${f.name}' length mismatch`); return; }
-  throw new Error(`field '${f.name}': space ${f.space} not supported (Nedelec coefficients: use the module's H1 projection, e.g. emw 'E_nodal', or a DG0 field)`);
+  if (f.space === 'DG0') { if (f.data.length !== nCells(mesh) * nc) throw new Error(`field '${f.name}' does not have one value for each element`); return; }
+  throw new Error(`field '${f.name}': it has its values on edges of the mesh and cannot be read at points; use the one with values at the nodes, such as E_nodal`);
 }
 
 /** Corner-only cell type of each cell type (the linear element on the same reference cell). */
@@ -99,12 +99,12 @@ const recovered = new WeakMap<FieldData, { mesh: Mesh; corners: Float64Array }>(
  * Cached per (field, mesh).
  */
 export function recoverDG0(mesh: Mesh, f: FieldData): Float64Array {
-  if (f.space !== 'DG0') throw new Error(`recoverDG0: field '${f.name}' is ${f.space}, not DG0`);
+  if (f.space !== 'DG0') throw new Error(`field '${f.name}' has no value of its own in each element`);
   checkField(mesh, f);
   const hit = recovered.get(f);
   if (hit && hit.mesh === mesh) return hit.corners;
   const type = mesh.cells.type, ct = CORNER_TYPE[type];
-  if (!ct) throw new Error(`recoverDG0: cell type ${type} not supported`);
+  if (!ct) throw new Error(`values at the corners: elements of type ${type} not supported`);
   const k = NPC[type], nk = NPC[ct], rd = REF_DIM[ct]!, dim = mesh.dim, nc = f.components, conn = mesh.cells.conn, X = mesh.nodes;
   const nC = nCells(mesh), dom = mesh.cells.domain;
   // slot per (corner node, domain): a node's first domain uses the node index, other domains get extra slots
@@ -306,7 +306,7 @@ export function derivedValues(mesh: Mesh, f: FieldData, mode: DerivedMode = 'rec
 export function interpolate(f: FieldData, ps: PointSet, o: { grad?: boolean; smooth?: boolean; derived?: DerivedMode } = {}): { values: Float64Array; grad?: Float64Array } {
   const mesh = ps.mesh, dim = mesh.dim, nc = f.components, np = ps.n;
   checkField(mesh, f);
-  if (o.grad && f.space === 'DG0') throw new Error(`d(): field '${f.name}' is DG0 (piecewise constant); its derivative is not defined`);
+  if (o.grad && f.space === 'DG0') throw new Error(`d(): field '${f.name}' is constant inside each element; its derivative is not defined`);
   const values = new Float64Array(np * nc).fill(NaN);
   const grad = o.grad ? new Float64Array(np * nc * dim).fill(NaN) : undefined;
   const type = mesh.cells.type, k = NPC[type], rd = REF_DIM[type]!, conn = mesh.cells.conn, X = mesh.nodes;

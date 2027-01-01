@@ -440,7 +440,7 @@ export function centrePotential(m: Mesh, bodies: readonly FreeBody[], V: Float64
 }
 
 export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: Record<string, unknown> }> {
-  if (p.study.kind === 'frequency') throw new Error('piezo: a frequency study is solved by solvePiezoDriven');
+  if (p.study.kind === 'frequency') throw new Error('piezo: a frequency study is solved by another solver than this one');
   if (p.study.kind === 'eigen' && (p.layers || p.damped || p.fluid || isTurned(p.periodic))) return solvePiezoWaves(p);
   if (p.layers) throw new Error('piezo: an absorbing layer belongs to eigen and frequency studies');
   if (p.study.kind === 'stationary' && p.floating.some((f) => f.branches?.length)) throw new Error('piezo: lumped elements belong to eigen and frequency studies');

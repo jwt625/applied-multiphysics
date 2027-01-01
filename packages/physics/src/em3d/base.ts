@@ -23,7 +23,7 @@ export interface HcurlMesh {
 
 /** APA em3d mesh shape (DevLog-002 contract request 3) from a C2 tet4 / tet10 mesh: vertices sorted per tet. */
 export function toHcurlMesh(m: Mesh, curvedTol = 1e-9): HcurlMesh {
-  if (m.dim !== 3 || (m.cells.type !== 'tet4' && m.cells.type !== 'tet10')) throw new Error(`em3d: needs a tet4 / tet10 mesh, got ${m.cells.type}`);
+  if (m.dim !== 3 || (m.cells.type !== 'tet4' && m.cells.type !== 'tet10')) throw new Error(`the 3D wave solver needs a mesh of tetrahedra (got ${m.cells.type})`);
   const k = NPC[m.cells.type], nT = nCells(m), nN = m.nodes.length / 3;
   const tets = new Int32Array(4 * nT);
   const geo10 = m.cells.type === 'tet10' ? new Int32Array(10 * nT) : null;

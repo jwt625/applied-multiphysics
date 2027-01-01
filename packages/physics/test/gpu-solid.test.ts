@@ -157,7 +157,10 @@ test('the device keeps its answer when the residual is at round-off', { timeout:
   try {
     // a beam 1:400: the residual ends at round-off, near 3e-6 of the load, and does not fall further
     const m = hexToTet10(meshBoxes([{ id: 'a', x: [0, 400], y: [0, 1], z: [0, 1] }], { h: 1 }) as unknown as Mesh), n = m.cells.domain.length, E = 2e11, steel = { model: '3d' as const, E: new Float64Array(n).fill(E), nu: new Float64Array(n).fill(0.3) };
-    const b = await solveElastic({ ...steel, mesh: m, bcs: [{ type: 'fixed', select: ['bnd:a.xmin'] }, { type: 'traction', select: ['bnd:a.xmax'], t: [0, 0, 1e3] }] }); assert.match(said(b), /: solved on the graphics processor/);
+    const beam = (): ReturnType<typeof solveElastic> => solveElastic({ ...steel, mesh: m, bcs: [{ type: 'fixed', select: ['bnd:a.xmin'] }, { type: 'traction', select: ['bnd:a.xmax'], t: [0, 0, 1e3] }] });
+    const b = await beam(); assert.match(said(b), /: solved on the graphics processor/);
+    // how many steps are handed over at once follows from the time they took; the answer has the same bits for any clock
+    const now = performance.now.bind(performance); for (const speed of [0.01, 0.3, 3, 30]) { const k = t.mock.method(performance, 'now', () => speed * now()), c = await beam(); k.mock.restore(); assert.match(said(c), /: solved on the graphics processor/); assert.deepEqual(c.u, b.u, `clock ${speed}`); }
     // thin beam: P L^3 / (3 E I); shear and the held end are of the order (1/400)^2
     let far = 0; for (const v of b.u) far = Math.max(far, Math.abs(v)); const theory = 1e3 * 400 ** 3 / (3 * E / 12); console.log('beam 1:400, end against thin beam:', far / theory - 1, said(b)); assert.ok(Math.abs(far / theory - 1) < 2e-3, `${far} ${theory}`);
   } finally { setGpuSource(null); setGpuSolids({}); }
