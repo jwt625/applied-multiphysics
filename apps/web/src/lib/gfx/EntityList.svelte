@@ -39,6 +39,22 @@
 		await tick();
 		pane.querySelector<HTMLElement>('[role=treeitem][tabindex="0"]')?.focus();
 	}
+	/** The row that holds the keys. A mesh that is built anew takes the rows away for a moment: until they are back the list
+	 *  holds the keys itself, then the row of the same name has them again. */
+	let held = $state.raw<(typeof list)[number] | null>(null);
+	const left = (t: EventTarget | null) => { if (held && !(t instanceof Node && pane?.contains(t))) held = null; };
+	$effect(() => {
+		const r = held, at = r ? list.findIndex((x) => x.key === r.key) : -1, el = pane;
+		if (!r || !el) return;
+		// after the rows are drawn; a field that the visitor went to keeps the keys
+		void tick().then(() => { const a = document.activeElement; if (held === r && (a === document.body || a === el)) { if (at < 0) el.focus({ preventScroll: true }); else void to(at); } });
+	});
+	/** the rows are not back yet */
+	function waiting(e: KeyboardEvent) {
+		if (e.target !== e.currentTarget || !held || e.key !== 'Enter') return;
+		v.pick?.row(held.id, held.level);
+		e.preventDefault(); e.stopPropagation();
+	}
 	function keys(e: KeyboardEvent, r: (typeof list)[number]) {
 		if (e.target !== e.currentTarget) return;
 		const i = list.findIndex((x) => x.key === r.key), page = Math.max(1, Math.floor(h / H) - 1);
@@ -51,17 +67,19 @@
 	}
 </script>
 
+<svelte:window onpointerdowncapture={(e) => left(e.target)} onfocusin={(e) => left(e.target)} />
+
 <div class="pane list" aria-label="Bodies, faces and edges">
 	<PaneHead name="Entities" at="right" ontoggle={onclose} />
 	<div class="tools compact">
 		<input type="search" bind:value={q} placeholder="Filter" aria-label="Filter by name" />
 		<button data-tip={unfolded ? 'Fold all' : 'Unfold all bodies'} onclick={() => (open = new Set(unfolded ? [] : bodies))}>{unfolded ? 'Fold' : 'Unfold'}</button>
 	</div>
-	<div class="pb" bind:clientHeight={h} onscroll={(e) => (top = (e.currentTarget as HTMLElement).scrollTop)} role="tree" tabindex="-1" aria-label="Entities" bind:this={pane}>
+	<div class="pb" bind:clientHeight={h} onscroll={(e) => (top = (e.currentTarget as HTMLElement).scrollTop)} role="tree" tabindex="-1" aria-label="Entities" bind:this={pane} onkeydown={waiting}>
 		<div style:height="{list.length * H}px">
 			<div style:transform="translateY({from * H}px)">
 				{#each shown as r (r.key)}
-					<div class="row" class:sel={chosen.has(r.id)} class:off={!r.on} role="treeitem" aria-selected={chosen.has(r.id)} aria-expanded={r.kids ? r.open : undefined} tabindex={r.key === stop ? 0 : -1} onfocus={() => { cur = r.key; v.hover = r.id; }} onblur={() => (v.hover = null)} style:padding-left="{2 + 12 * r.depth}px"
+					<div class="row" class:sel={chosen.has(r.id)} class:off={!r.on} role="treeitem" aria-selected={chosen.has(r.id)} aria-expanded={r.kids ? r.open : undefined} tabindex={r.key === stop ? 0 : -1} onfocus={() => { cur = r.key; held = r; v.hover = r.id; }} onblur={() => (v.hover = null)} style:padding-left="{2 + 12 * r.depth}px"
 						onpointerenter={() => (v.hover = r.id)} onpointerleave={() => (v.hover = null)} onclick={(e) => pick(r.id, r.level, e)} onkeydown={(e) => keys(e, r)}>
 						{#if r.kids}<button class="tw" tabindex="-1" aria-label={r.open ? 'fold' : 'unfold'} onclick={(e) => { e.stopPropagation(); flip(r.key); }}>{r.open ? '-' : '+'}</button>{:else}<span class="tw"></span>{/if}
 						<input type="checkbox" tabindex={r.key === stop ? 0 : -1} checked={r.on} aria-label={`Show ${r.label}`} data-tip={r.on ? 'Hide' : 'Show'} onclick={(e) => { e.stopPropagation(); if (r.on) v.hide([r.id]); else v.show([r.id]); }} />
