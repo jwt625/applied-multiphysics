@@ -43,5 +43,10 @@ const WET: Readonly<Record<Space, Shape>> = {
 		features: [{ id: 'solid', type: 'box', settings: { size: ['L', 'W', 'H1'], center: ['L/2', 'W/2', 'H1/2'] } }, { id: 'fluid', type: 'box', settings: { size: ['L', 'W', 'H2'], center: ['L/2', 'W/2', 'H1+H2/2'] } }], bodies: ['dom:solid', 'dom:fluid'],
 		parts: { a: bnd('solid', 'zmin'), b: bnd('fluid', 'zmax'), side: [...bnd('solid', 'xmin', 'xmax', 'ymin', 'ymax'), ...bnd('fluid', 'xmin', 'xmax', 'ymin', 'ymax')] } },
 };
+/** a plate with an electrode on each of its two large faces */
+const PLATE: Readonly<Partial<Record<Space, Shape>>> = {
+	'2d': { ...ONE['2d'], axis: 'y', parts: { a: bnd('plate', 'bottom'), b: bnd('plate', 'top'), side: bnd('plate', 'left', 'right') } },
+	'3d': { ...ONE['3d'], axis: 'z', parts: { a: bnd('block', 'zmin'), b: bnd('block', 'zmax'), side: bnd('block', 'xmin', 'xmax', 'ymin', 'ymax') } },
+};
 /** The shape a choice starts with. */
-export const shapeFor = (space: Space, couplings: readonly string[]): Shape => (couplings.includes('acoustic-structure') ? WET : ONE)[space];
+export const shapeFor = (space: Space, couplings: readonly string[]): Shape => (couplings.includes('acoustic-structure') ? WET : couplings.includes('piezoelectric') ? { ...ONE, ...PLATE } : ONE)[space];

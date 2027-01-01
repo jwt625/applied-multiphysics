@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What the chosen study still needs, kept up to date after every edit without a mesh or a solve (state/open-items.ts).
 import { overlapSays } from '../engine/overlap';
+import { meshFault } from '../engine/picture-says';
 import { untrack } from 'svelte';
 import type { SpecIssue } from '@amp/spec';
 import { loadPhysics, type PhysicsExports } from '../engine/physics';
@@ -62,7 +63,7 @@ export class OpenList {
 		if (my !== this.turn) return;
 		// the refusal of the last run counts as long as the model is the one it was for
 		const refused = x.status === 'unavailable' && x.reasonsFor === x.model.specHash ? x.reasons.slice(0, 1) : [];
-		this.items = openItems({ gaps, refused, data, reg: x.model.reg, issues: x.issues, study: x.runStudy, ...(this.ready ? { ready: this.ready } : {}), library: this.library?.size ? this.library : null, parts, left: [...(x.picture?.left ?? []), ...(x.picture?.overlap ?? []).map((o) => ({ id: o.b, why: overlapSays(o, data) }))], moved });
+		this.items = openItems({ gaps, refused, data, reg: x.model.reg, issues: x.issues, study: x.runStudy, ...(this.ready ? { ready: this.ready } : {}), library: this.library?.size ? this.library : null, parts, meshFault: whole ? meshFault(x.picture) : '', left: [...(x.picture?.left ?? []), ...(x.picture?.overlap ?? []).map((o) => ({ id: o.b, why: overlapSays(o, data) }))], moved });
 		this.cost = performance.now() - t;
 	}
 	hide(i: OpenItem) { this.hidden = new Set([...this.hidden, i.text]); }

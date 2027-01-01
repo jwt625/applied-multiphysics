@@ -268,7 +268,10 @@ export interface CylinderSpec { id: string; radius: number; height: number; base
  */
 export function meshCylinder(c: CylinderSpec, o: ExtrudeOptions & { order?: 1 | 2 } = {}): Mesh {
   const g = buildGeometry2D({ features: [{ id: c.id, type: 'circle', c: [0, 0], r: c.radius }] });
-  const m = meshExtruded(g, [{ id: 'L', z: [0, c.height] }], o);
+  // a face chosen on the body: the circle below the side, the disk below an end
+  const body: Mesh['entities'] = { domains: [{ id: `dom:${c.id}` }], boundaries: ['side', 'bottom', 'top'].map((x) => ({ id: `bnd:${c.id}.${x}` })) };
+  const refine = o.mesh2d?.refine && refineInSketch(g.entities, body, o.mesh2d.refine, (kind, i) => (kind === 'boundaries' && i === 0 ? g.entities.boundaries : g.entities.domains).map((e) => e.id));
+  const m = meshExtruded(g, [{ id: 'L', z: [0, c.height] }], refine ? { ...o, mesh2d: { ...o.mesh2d, refine } } : o);
   const rename: Record<string, string> = {
     [`dom:${c.id}.L0`]: `dom:${c.id}`, [`bnd:${c.id}.edge.L0`]: `bnd:${c.id}.side`,
     [`bnd:${c.id}.L0.bottom`]: `bnd:${c.id}.bottom`, [`bnd:${c.id}.L0.top`]: `bnd:${c.id}.top`,

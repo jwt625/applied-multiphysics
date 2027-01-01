@@ -4,10 +4,11 @@
 // Example values are parameters with the origin EXAMPLE; an edit takes that origin away (state/origins.ts). Values of
 // materials come from the library alone.
 import { applyPatch, parseYaml, type Registry } from '@amp/spec';
+import { axesOf, startAxes, type AxesState } from './crystal-axes.ts';
 import { physicsInfo, STUDIES } from '../icons/map.ts';
 import { arr, clone, isObj, str, type O } from './edit-base.ts';
 import { couplingsBetween, modelIdOf, newModelPatch, newModelText, SPACES, studyChoices, type Space } from './new-model.ts';
-import { lackOf, MATERIAL_CHOICE, RECIPES, STUDY_SETTINGS, VACUUM_ID, type Example } from './setup-recipes.ts';
+import { lackOf, MATERIAL_CHOICE, OWN_ID, RECIPES, STUDY_SETTINGS, VACUUM_ID, type Example } from './setup-recipes.ts';
 import { NOTES, SETS, USE } from './setup-materials.ts';
 import { shapeFor } from './setup-shapes.ts';
 
@@ -24,9 +25,11 @@ export interface Picks {
 	main: string;
 	/** coupled effects, each brings the physics it needs beside the main one */
 	couplings: string[];
-	/** id of a library material or VACUUM_ID; '' = the usual one */
+	/** id of a library material, VACUUM_ID or OWN_ID; '' = the usual one */
 	material: string;
 	study: string;
+	/** how a material with a direction lies (crystal-axes.ts); none or unknown = the usual way */
+	axes?: string;
 }
 export const FIRST_PICKS: Picks = { space: '3d', main: 'heat', couplings: [], material: '', study: 'stationary' };
 /** choices kept by the browser, or null when they are not such */
@@ -132,7 +135,7 @@ export function defaultModel(picks: Picks, reg: Registry): O {
 	if (cs.some((x) => JSON.stringify(x).includes('"T_ref"'))) add([T_REF]);
 	// the last physics of a chain is what the others lead to: its plot comes first
 	const plots = (cs.length ? [...made].reverse() : made).flatMap((m) => m.r?.plots.map((q, i) => ({ id: `${m.id}_${i ? `view${i + 1}` : 'view'}`, type: q.line ? 'plot1d' : p.space === '3d' ? 'plot3d' : 'plot2d', label: q.label, data: 'sol1', ...(q.steps === undefined ? {} : { steps: q.steps }), items: q.items.map((it, j) => ({ id: `${m.id}_v${i + 1}_${j + 1}`, ...it, ...('expr' in it ? { expr: String(it.expr).replaceAll('$', m.id) } : {}) })) })) ?? []);
-	return {
+	const doc: O = {
 		schema: bare.schema, id: modelIdOf(title), title, params: written(values),
 		geometry: { ...(bare.geometry as O), features: clone(shape.features) },
 		materials: mat ? mat.materials : [],
@@ -144,6 +147,14 @@ export function defaultModel(picks: Picks, reg: Registry): O {
 		...(plots.length && p.study ? { results: { datasets: [{ id: 'sol1', type: 'solution', data: str((arr(bare.studies)[0] as O | undefined)?.id) }], plots } } : {}),
 		provenance: origins(values, mat?.origins),
 	};
+	for (const m of arr(doc.materials).filter(isObj)) startAxes(doc, m, picks.axes);
+	return doc;
+}
+/** The material of a choice that has a direction there, and how it lies; null = none. */
+export function axesIn(picks: Picks, reg: Registry): (AxesState & { material: string }) | null {
+	const doc = defaultModel(picks, reg);
+	for (const m of arr(doc.materials).filter(isObj)) { const ax = axesOf(doc, m); if (ax && !ax.unsure) return { ...ax, material: str(m.ref).replace(/^materials\//, '') || OWN_ID }; }
+	return null;
 }
 const T_REF: Example = { name: 'T_ref', value: 300, unit: 'K', label: 'Temperature of the unloaded state' };
 const TREF = () => ({ settings: { Tref: 'T_ref' } });

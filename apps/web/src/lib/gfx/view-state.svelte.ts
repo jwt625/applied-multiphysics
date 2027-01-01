@@ -49,8 +49,12 @@ export interface PickSink {
 	/** what the field holds, and what a name in the form points at, as ids of the picture */
 	readonly shown: readonly string[];
 	readonly lit: readonly string[];
+	/** every part that the names of the field stand for */
+	readonly held: ReadonlySet<string>;
 	tap(ids: string[], e: { x: number; y: number; touch?: boolean }): void;
 	take(ids: string[]): void;
+	/** a row of the list of entities */
+	row(id: string, level: Level): void;
 }
 
 export interface Copy3 { off: readonly [number, number, number]; /** turn about z of a copy of a sector: cosine, sine */ rot?: [number, number]; a: number; b: number }
