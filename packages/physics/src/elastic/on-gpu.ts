@@ -10,7 +10,7 @@ import { crystalLaw } from './crystal.ts';
 import type { ElasticProblem } from './index.ts';
 import { addCellLoads, solidCells, type FreeStrain, type Law } from '../gpu/solid-cells.ts';
 import { checkKit, solveSolid, type SolidAnswer } from '../gpu/solid-solve.ts';
-import { gpuKit, gpuPossible } from '../gpu/device.ts';
+import { GpuFault, gpuKit, gpuPossible, toLog } from '../gpu/device.ts';
 
 /**
  * From this many unknowns on a solid goes to the device. Measured 2027-01-01 in Node on an Apple GPU, whole solve: equal at
@@ -41,11 +41,11 @@ export async function solveOnGpu(p: ElasticProblem, mask: Uint8Array, held: Uint
   const m: Mesh = p.mesh; let N = 0; for (const h of held) if (!h) N++;
   const no = against(p, mask, frames, N);
   if (no !== null) return no ? { u: null, note: plain(no) } : { u: null };
-  const kit = await gpuKit(); if (typeof kit === 'string') return { u: null, note: plain(kit) };
+  const kit = await gpuKit(p.signal); if (typeof kit === 'string') return { u: null, note: plain(kit) };
   const tr = track('linear', 'Conjugate gradients', RESIDUAL);
   try {
     const laws: Law[] | undefined = p.crystal?.C.map((C, k) => crystalLaw('3d', C, p.crystal!.names?.[k]));
-    if (!(await checkKit(kit, !!laws))) return { u: null, note: plain('it computed a test wrongly') };
+    if (!(await checkKit(kit, !!laws, p.signal))) return { u: null, note: plain('it computed a test wrongly') };
     const t0 = performance.now(), M = solidCells({ mesh: m, mask, E: p.E, nu: p.nu, ...(laws ? { of: p.crystal!.of, laws } : {}) });
     const at = (x: ArrayLike<number>, y: { [i: number]: number }): void => { for (let v = 0; v < M.nn; v++) for (let d = 0; d < 3; d++) y[3 * v + d] = x[3 * M.node[v]! + d]!; };
     const conn = m.cells.conn, N1 = new Float64Array(10), th = p.thermal;
@@ -56,16 +56,16 @@ export async function solveOnGpu(p: ElasticProblem, mask: Uint8Array, held: Uint
     const h = new Uint8Array(3 * M.nn), uc = new Float64Array(3 * M.nn), load = new Float64Array(3 * M.nn), F = new Float64Array(held.length);
     faceLoads(F); at(F, load); addCellLoads(M, load, free, p.body); at(held, h); at(value, uc);
     const ready = performance.now() - t0; tr?.begin(p.solver ? undefined : 1e-4);
-    const { rtol } = askedSolver(), a = await solveSolid(kit, { cells: M, held: h, value: uc, load, free, ...(rtol !== undefined ? { rtol } : {}), ...(p.reactions ? { balance: true } : {}), tell: (q) => tr?.push(q), ...(p.signal ? { stop: () => p.signal!.throwIfAborted() } : {}) });
+    const { rtol } = askedSolver(), a = await solveSolid(kit, { cells: M, held: h, value: uc, load, free, ...(rtol !== undefined ? { rtol } : {}), ...(p.reactions ? { balance: true } : {}), tell: (q) => tr?.push(q), ...(p.signal ? { signal: p.signal } : {}) });
     a.ms.residual += ready; tr?.end(true);
     const back = (x: Float64Array): Float64Array => { const y = new Float64Array(held.length); for (let v = 0; v < M.nn; v++) for (let d = 0; d < 3; d++) y[3 * M.node[v]! + d] = x[3 * v + d]!; return y; };
     const its = a.iterations.reduce((x, y) => x + y, 0), k = a.sizes.length - 1, e1 = (x: number): string => x.toExponential(1);
     recordSolve({ dof: N, iterations: its, residual: a.residual, ...(rtol !== undefined ? { rtol } : {}) });
-    return { u: back(a.u), r: back(a.rest), F: back(load), dof: N, answer: a, note: `elastic: solved on the graphics processor: ${its} steps of conjugate gradients, ${k} correction${k === 1 ? '' : 's'} in 64 bit; expected relative error ${e1(a.error[0])} of the displacement, ${e1(a.error[1])} of the largest stress` };
+    return { u: back(a.u), r: back(a.rest), F: back(load), dof: N, answer: a, note: k < 0 ? 'elastic: no load and no moved support acts on the free part of the solid, so there was nothing to solve' : `elastic: solved on the graphics processor: ${its} steps of conjugate gradients, ${k} correction${k === 1 ? '' : 's'} in 64 bit; expected relative error ${e1(a.error[0])} of the displacement, ${e1(a.error[1])} of the largest stress; residual ${e1(a.residual)}` };
   } catch (e) {
     tr?.end(false); p.signal?.throwIfAborted();
-    const msg = (e as Error).message;
-    // a model without a solution fails there in the same way, with the message of that path
-    return { u: null, note: plain(/singular|memory|lost|larger than/i.test(msg) ? msg : `it did not finish (${msg})`) };
+    const msg = (e as Error).message, own = e instanceof GpuFault; toLog(own ? e.raw : msg);
+    // a model without a solution fails on the processor too, with the message of that path
+    return { u: null, note: plain(!own ? (/memory|allocat/i.test(msg) ? 'there was not enough memory for it' : 'the solve there stopped with an error') : e.raw === undefined ? `it did not finish (${msg})` : msg) };
   }
 }

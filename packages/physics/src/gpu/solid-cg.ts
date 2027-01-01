@@ -6,7 +6,7 @@
 
 import { buildAMGSA, rigidBodyModes, type AMGLevel } from '@amp/core/la/amg-sa';
 import { addProduct, cornerMatrix, diagonal, GEO, PGEO, POINTS, type Corners, type SolidCells } from './solid-cells.ts';
-import { groupsOf, GpuFault, Store, type GBuffer, type Kit, type Op } from './device.ts';
+import { groupsOf, GpuFault, reported, Store, type GBuffer, type Kit, type Op } from './device.ts';
 import * as W from './solid-kernels.ts';
 
 const DEGREE = 2, RATIO = 8;
@@ -52,12 +52,14 @@ export class SolidOnGpu {
   readonly kit: Kit; readonly store: Store; readonly M: SolidCells; readonly H: Hierarchy; private held: Uint8Array;
   private ops!: { start: Op[]; step: Op[]; cycle: Op[] };
   private v!: Record<'x' | 'r' | 'p' | 'q' | 'z' | 'w' | 'd', GBuffer>; private S!: GBuffer; private readS!: GBuffer; private readX!: GBuffer;
+  /** stops every wait */
+  private signal: AbortSignal | null | undefined;
   /** largest eigenvalue (with a margin) of each level, fine level first */
   tops: number[] = [];
   /** measured time of one iteration, ms */
   ms = Infinity; longest = 0;
 
-  constructor(kit: Kit, M: SolidCells, held: Uint8Array, H: Hierarchy) { this.kit = kit; this.M = M; this.H = H; this.held = held; this.store = new Store(kit); }
+  constructor(kit: Kit, M: SolidCells, held: Uint8Array, H: Hierarchy, signal?: AbortSignal | null) { this.signal = signal; this.kit = kit; this.M = M; this.H = H; this.held = held; this.store = new Store(kit); }
   free(): void { this.store.free(); }
 
   async setup(): Promise<void> {
@@ -66,7 +68,7 @@ export class SolidOnGpu {
     let fine: Product, pre: Op[];
     try {
       const biggest = 120 * M.nc, most = Math.min(D.limits.maxBufferSize ?? 2 ** 28, D.limits.maxStorageBufferBindingSize ?? 2 ** 27);
-      if (Math.max(biggest, ...H.levels.map((l) => 4 * l.A.val.length)) > most) throw new GpuFault('the model is larger than one buffer of this graphics processor');
+      if (Math.max(biggest, ...H.levels.map((l) => 4 * l.A.val.length)) > most) throw new GpuFault('the model is too large for this graphics processor', '');
       const E = store.make(biggest), C = store.make(M.conn), curved = M.nc - M.ns, tens = M.law ? store.make(Float32Array.from(M.D)) : null;
       const cells: Array<(x: GBuffer) => Op> = [];
       if (M.ns) {
@@ -79,7 +81,7 @@ export class SolidOnGpu {
         const gb = store.make(g), u = store.params(curved, M.ns), code = W.curvedWgsl(!!tens); cells.push((x) => kit.op(code, [C, gb, x, E, u, ...(tens ? [tens] : [])], groupsOf(curved)));
       }
       const ptr = new Uint32Array(M.nn + 1), list = new Uint32Array(10 * M.nc); for (const v of M.conn) ptr[v + 1]!++; for (let i = 0; i < M.nn; i++) ptr[i + 1]! += ptr[i]!;
-      if (list.length >= 2 ** 29) throw new GpuFault('too many cells');
+      if (list.length >= 2 ** 29) throw new GpuFault('the model is too large for it', '');
       { const at = ptr.slice(); for (let q = 0; q < list.length; q++) list[at[M.conn[q]!]!++] = 3 * q; }
       for (let i = 0; i < M.nn; i++) ptr[i] = (ptr[i]! | (held[3 * i]! << 29) | (held[3 * i + 1]! << 30) | (held[3 * i + 2]! << 31)) >>> 0;
       const P = store.make(ptr), Q = store.make(list), un = store.params(M.nn);
@@ -123,14 +125,14 @@ export class SolidOnGpu {
         step: [...fine(v.p, v.q, false), ...dot(v.p, v.q, 1), kit.op(W.alphaWgsl, [S], [1]), kit.op(W.stepWgsl, [v.x, v.p, v.r, v.q, S, uN], groupsOf(N)), ...dot(v.r, v.r, 3), ...pre, ...dot(v.r, v.z, 2), kit.op(W.betaWgsl, [S], [1]), kit.op(W.turnWgsl, [v.p, v.z, S, uN], groupsOf(N))],
       };
     } finally {
-      const bad = [await D.popErrorScope(), await D.popErrorScope()].find(Boolean);
-      if (bad) throw new GpuFault(bad.message);
+      const bad = (await kit.wait(Promise.all([D.popErrorScope(), D.popErrorScope()]), this.signal)).find(Boolean);
+      if (bad) throw reported(bad.message);
     }
     kit.check();
   }
 
   /** compiles the first kernels and waits, so that the first measured time is one of work */
-  private async warm(ops: Op[]): Promise<void> { this.kit.submit(ops, (e) => e.copyBufferToBuffer(this.S, 0, this.readS, 0, this.readS.size)); await this.kit.map(this.readS); this.readS.unmap(); }
+  private async warm(ops: Op[]): Promise<void> { this.kit.submit(ops, (e) => e.copyBufferToBuffer(this.S, 0, this.readS, 0, this.readS.size)); await this.kit.map(this.readS, this.signal); this.readS.unmap(); }
 
   /** largest eigenvalue of D^-1 A by power steps, with a margin of 10 % */
   private async top(n: number, dinv: GBuffer, mul: Product): Promise<number> {
@@ -140,12 +142,12 @@ export class SolidOnGpu {
       const one = [...mul(a, b, false), kit.op(W.scaleWgsl, [a, b, dinv, u], groupsOf(n))], norm = (k: number): Op[] => [kit.op(W.dotWgsl, [a, a, T, u], [Math.ceil(n / 4096)]), kit.op(W.sumWgsl(k), [T, S, uT], [1])];
       // one step at a time on a large model
       for (let k = 0; k < POWER - 2; k++) kit.submit(one);
-      kit.submit([...one, ...norm(0), ...one, ...norm(1)], (e) => e.copyBufferToBuffer(S, 0, rd, 0, 16)); await kit.map(rd); const v = new Float32Array(rd.getMappedRange().slice(0)); rd.unmap();
-      const t = 1.1 * Math.sqrt(v[1]! / v[0]!); if (!(t > 0) || !Number.isFinite(t)) throw new GpuFault('no estimate of the largest eigenvalue'); return t;
+      kit.submit([...one, ...norm(0), ...one, ...norm(1)], (e) => e.copyBufferToBuffer(S, 0, rd, 0, 16)); await kit.map(rd, this.signal); const v = new Float32Array(rd.getMappedRange().slice(0)); rd.unmap();
+      const t = 1.1 * Math.sqrt(v[1]! / v[0]!); if (!(t > 0) || !Number.isFinite(t)) throw new GpuFault('it gave back numbers that are not finite'); return t;
     } finally { kit.bytes += 0; tmp.free(); }
   }
 
-  private async scalars(): Promise<Float32Array> { await this.kit.map(this.readS); const v = new Float32Array(this.readS.getMappedRange().slice(0)); this.readS.unmap(); return v; }
+  private async scalars(): Promise<Float32Array> { await this.kit.map(this.readS, this.signal); const v = new Float32Array(this.readS.getMappedRange().slice(0)); this.readS.unmap(); return v; }
   /** hands `ops` over in pieces when one iteration is long */
   private hand(ops: Op[], ms: number, copy?: Parameters<Kit['submit']>[1]): void {
     const parts = Number.isFinite(ms) ? Math.min(ops.length, Math.max(1, Math.round(ms / BATCH_MS))) : 1, per = Math.ceil(ops.length / parts);
@@ -159,18 +161,18 @@ export class SolidOnGpu {
     this.store.write(this.v.r, f); return s;
   }
   private async read(b: GBuffer, scale: number): Promise<Float32Array> {
-    this.kit.submit([], (e) => e.copyBufferToBuffer(b, 0, this.readX, 0, this.readX.size)); await this.kit.map(this.readX); const o = new Float32Array(this.readX.getMappedRange().slice(0)); this.readX.unmap(); void scale; return o;
+    this.kit.submit([], (e) => e.copyBufferToBuffer(b, 0, this.readX, 0, this.readX.size)); await this.kit.map(this.readX, this.signal); const o = new Float32Array(this.readX.getMappedRange().slice(0)); this.readX.unmap(); void scale; return o;
   }
   /** z = M^-1 r, one cycle */
   async cycle(r: Float64Array): Promise<Float64Array> { const s = this.load(r); this.kit.submit(this.ops.cycle); const z = await this.read(this.v.z, s); return Float64Array.from(z, (v) => v * s); }
 
   /** x with |r - A x| <= tol |r|, from 0. `tell(iteration, |r|/|r0|)` */
-  async inner(r: Float64Array, tol: number, most: number, tell?: (k: number, rel: number) => void, stop?: () => void): Promise<Inner> {
+  async inner(r: Float64Array, tol: number, most: number, tell?: (k: number, rel: number) => void): Promise<Inner> {
     const scale = this.load(r); let bn = 0; for (const v of r) bn += (v / scale) ** 2; bn = Math.sqrt(bn);
     this.store.write(this.S, new Float32Array(W.HIST + 32)); this.hand(this.ops.start, this.ms);
     let it = 0, rel = 1; const history: number[] = [];
     while (it < most) {
-      stop?.();
+      this.signal?.throwIfAborted();
       // as many as fit into the time of a batch, and not many more than the fall of the residual asks for
       const fall = history.length > 1 ? Math.log(history.at(-1)!) / history.length : 0, left = fall < 0 ? Math.ceil((Math.log(tol) - Math.log(rel)) / fall) : 4;
       const k = Math.max(1, Math.min(32, most - it, Math.floor(BATCH_MS / this.ms) || 1, Math.max(1, left)));

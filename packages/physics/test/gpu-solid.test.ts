@@ -93,6 +93,7 @@ test('whole solves: loads, heat, a given displacement, reactions, a crystal, cur
 });
 
 test('without a usable device the processor solves, and says why', { timeout: 90_000 }, async (t) => {
+  const log: string[] = []; t.mock.method(console, 'warn', (x: string) => { log.push(x); });
   const { p } = body(0.5), C = (await both(p)).c, same = async (q: ElasticProblem, why: RegExp | '', ref = C): Promise<void> => { setGpuSolids({ from: 0 }); const s = await solveElastic(q); if (why) assert.match(said(s), why); else assert.equal(said(s), ''); assert.deepEqual(s.u, ref.u); };
   try {
     setGpuSource(null); await same(p, '');   // Node without a source: the way of the evaluation set, no note
@@ -108,10 +109,44 @@ test('without a usable device the processor solves, and says why', { timeout: 90
     // lost in the middle of the solve
     let gone!: (i: { message: string }) => void, n = 0; const lost = new Promise<{ message: string }>((r) => { gone = r; });
     use(like({ lost, queue: { writeBuffer: (...a: Parameters<GDevice['queue']['writeBuffer']>) => kit.device.queue.writeBuffer(...a), submit: (c: object[]) => { kit.device.queue.submit(c); if (++n === 30) gone({ message: 'reset' }); } } }));
-    await same(p, /lost: reset/);
+    await same(p, /on the processor, not on the graphics processor: it stopped working during the solve$/); assert.match(log.join(), /lost: reset/);
+    // texts of the browser go to the log, plain words to the user
+    const RAW = '[Invalid ShaderModule (unlabeled)] is invalid', plain = /on the processor, not on the graphics processor: it reported an error$/, scope = (message: string) => like({ popErrorScope: async () => { await kit.device.popErrorScope(); return { message }; } });
+    for (const [d, why] of [[scope(RAW), plain], [scope('Out of memory'), /: it ran out of memory$/], [like({ createComputePipelineAsync: async () => { throw new Error(RAW); } }), plain],
+      [like({ createBindGroup: () => { throw new TypeError(RAW); } }), /: the solve there stopped with an error$/], [like({ createBuffer: () => { throw new RangeError('createBuffer failed, size (8) is too large for the implementation: allocation'); } }), /: there was not enough memory for it$/]] as const) {
+      log.length = 0; use(d); await same(p, why); assert.match(log.join(), /Invalid ShaderModule|Out of memory|createBuffer failed/);
+    }
     use(kit.device); await same(p, /solved on the graphics processor/, await solveElastic(p));   // and a good one solves
     // cases that stay on the processor
     const soft = { ...p, nu: p.nu.map(() => 0.48) }; setGpuSolids({ off: true }); const S = await solveElastic(soft); await same(soft, /nearly incompressible/, S);
     setGpuSolids({ off: true }); const d = { ...p, solver: 'cholesky' as const }; await same(d, '', await solveElastic(d));
+  } finally { setGpuSource(null); setGpuSolids({}); }
+});
+
+test('the largest stress is judged by the final answer: a support that moves far under a small load', { timeout: 60_000 }, async (t) => {
+  const kit = await device(); if (!kit) { t.skip('no graphics processor'); return; }
+  setGpuSource(async () => ({ device: kit.device }));
+  try {
+    const { p } = body(0.25), n = p.E.length, steel = { ...p, E: new Float64Array(n).fill(2e11), nu: new Float64Array(n).fill(0.3) };
+    const moved = (far: number): ElasticProblem => ({ ...steel, bcs: [...[0, 1, 2].map((component) => ({ type: 'displacement' as const, select: ['bnd:a.xmin'], component: component as 0 | 1 | 2, value: component ? 0 : far })), { type: 'traction', select: ['bnd:a.xmax'], t: [0, 0, -1e3] }] });
+    const s = (x: { fields: Array<{ name: string; data: unknown }> }): Float64Array => x.fields.find((f) => /mises/i.test(f.name))!.data as Float64Array;
+    // moving the support moves the whole body: the stress is that of the support at rest
+    const still = s((await both(moved(0))).c);
+    for (const far of [1e-3, 1]) {
+      const { c, g } = await both(moved(far)), e = top(s(g), s(c)), own = top(s(g), still), cpu = top(s(c), still), told = Number(/([\d.]+e[+-]\d+) of the largest stress/.exec(said(g))![1]);
+      console.log({ far, e, own, cpu, note: said(g) }); assert.ok(e < 1e-6, `${far} m: ${e}`); assert.ok(own <= told && told <= 1e-6, `${own}: ${said(g)}`);
+    }
+  } finally { setGpuSource(null); setGpuSolids({}); }
+});
+
+test('a solid without a load says so', { timeout: 60_000 }, async (t) => {
+  const kit = await device(); if (!kit) { t.skip('no graphics processor'); return; }
+  setGpuSource(async () => ({ device: kit.device }));
+  try {
+    const { c, g } = await both({ ...body(0.25).p, bcs: [{ type: 'fixed', select: ['bnd:a.xmin'] }] });
+    assert.deepEqual(g.u, c.u); const notes = ((g as { notes?: string[] }).notes ?? []).join(); assert.match(notes, /nothing to solve/); assert.doesNotMatch(notes, /correction/);
+    // the whole body moved along without a stress: an answer all the same, from wherever
+    const m = await both({ ...body(0.25).p, bcs: [0, 1, 2].map((component) => ({ type: 'displacement' as const, select: ['bnd:a.xmin'], component: component as 0 | 1 | 2, value: 1e-3 })) });
+    console.log('moved without a load:', said(m.g)); assert.ok(top(m.g.u, m.c.u) < 1e-9);
   } finally { setGpuSource(null); setGpuSolids({}); }
 });
