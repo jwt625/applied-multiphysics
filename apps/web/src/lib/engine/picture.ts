@@ -186,7 +186,8 @@ function solidsShare(F: FeatureNodeLike[], a: string, b: string, spec: O, h: num
 /** Mesh for the Geometry and Mesh views of a model that validates (`data` of `runnable(..., 'geometry')`). */
 export function pictureMesh(data: O): { mesh: Mesh; picture: Picture } {
 	const spec = activeData(data) as O, geo0 = spec.geometry as Geo;
-	const D = drawable(geo0, spec);
+	// shapes lie in each other: then also look for boxes that do, which would stop the mesher later
+	const D0 = drawable(geo0, spec), D = D0.over.length ? drawable(geo0, spec, true) : D0;
 	if (D.over.length) return together(D, geo0, spec);
 	try { return oneMesh(D, data, spec); } catch (e) {
 		if (!meeting(D.geo.features, text(e))) throw e;

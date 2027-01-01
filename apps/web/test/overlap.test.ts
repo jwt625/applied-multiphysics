@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pictureMesh } from '../src/lib/engine/picture.ts';
 import { loops, overlapSays } from '../src/lib/engine/overlap.ts';
-import { bodiesAt } from '../src/lib/gfx/view-ops.ts';
+import { along, bodiesAt } from '../src/lib/gfx/view-ops.ts';
+import { Scene } from '../src/lib/post/scene.ts';
 import { namesIn } from '../src/lib/state/pick.ts';
 import { fitting, wordsOf } from '../src/lib/ui/names.ts';
 
@@ -50,6 +51,25 @@ test('boxes, cylinders and the parts of a layer', () => {
 	whole(layers);
 	assert.deepEqual(layers.mesh.entities.domains.map((d) => d.id).sort(), ['dom:a.l0', 'dom:a.l1', 'dom:b.l0']);
 	assert.deepEqual(span(layers.picture.overlap[0]!.lines, 3), [[0, 0.5], [-0.5, 0.5], [0, 1]]);
+});
+
+test('the order of the shapes does not matter: a cylinder before two boxes', () => {
+	const at = (x: number, s: number, id: string): Shape => box(id, x, s), rod: Shape = { id: 'rod', type: 'cylinder', settings: { radius: '0.3 mm', height: '2 mm', base: ['0 mm', '0 mm', '-1 mm'], axis: 'z' } };
+	for (const F of [[rod, at(0, 2, 'a'), at(1, 2, 'b')], [at(0, 2, 'a'), rod, at(1, 2, 'b')], [at(0, 2, 'a'), at(1, 2, 'b'), rod]]) {
+		const p = draw(3, F);
+		whole(p); assert.deepEqual(p.mesh.entities.domains.map((d) => d.id).sort(), ['dom:a', 'dom:b', 'dom:rod'], F.map((f) => f.id).join(' '));
+	}
+});
+
+test('of two faces in one plane the same one is hit every time, whatever the rounding', () => {
+	const pin: Shape = { id: 'pin', type: 'circle', settings: { radius: '1.5 mm', center: ['2.5 mm', '0 mm'] } };
+	const m = draw(3, [rect('plate', 0, 6), pin, { id: 'e', type: 'extrude', settings: { layers: [{ id: 'l0', thickness: '1 mm', sketch: ['plate', 'pin'] }] } }]).mesh;
+	const sc = new Scene(m), mid = (sc as unknown as { c0: number[] }).c0, E = { dom: m.entities.domains, bnd: m.entities.boundaries }, n = Math.hypot(0.5, 0.4, 0.75), d = [-0.5 / n, -0.4 / n, -0.75 / n];
+	for (let i = 0; i < 40; i++) {
+		const q = [1.3e-3 + 0.035e-3 * i, -0.7e-3 + 0.035e-3 * i, 1e-3].map((x, k) => x - mid[k]!), seen = new Set<string>();
+		for (let j = 0; j < 12; j++) seen.add(along(E as never, sc.pick(q.map((x, k) => x - 0.03 * d[k]! + (((7 * j + 5 * k) % 12) / 12 - 0.5) * 1e-13) as never, d as never), 'dom').join());
+		assert.equal(seen.size, 1, [...seen].join(' | '));
+	}
 });
 
 test('bodies that only touch are no overlap, sketches over each other are only drawn', () => {
