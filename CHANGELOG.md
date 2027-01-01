@@ -5,24 +5,8 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 
 ## Unreleased
 
-A new model with a crystal or a poled ceramic starts with the usual direction of the material, and says it in words.
+Building a model by hand: the page warns before a mesh that is too large, and lists, names and messages read as in the model tree.
 
-- Changed: a new model with a poled ceramic or a crystal starts with its usual direction: the polarisation or the c axis through the plate (along z in 3D, along y in a section), silicon as a (100) wafer with <110> along x. Before, a piezoelectric material was poled along x without a word, and its electrodes were at the two ends. They are now on the two large faces. Saved models stay as they are.
-- New: the direction stands in words on the start page and in the form of the material, such as "Polarisation along z", with a list to change it. A material of the library chosen later brings its usual direction along.
-- New: "List with a filter" under "more" beside a selection, and "List" below the picture, open all bodies, faces and edges with a filter; a click on a row takes it or drops it.
-- Changed: "show all" beside a name that is not clear opens the whole list. Before, "all 40" added all 40 faces.
-- Fixed: a name typed as it is shown, such as "air.bottom#3 in layer port_1", was cut at the blanks.
-- New: "Own values" in the list of materials on the start page, for a material that is not in the library.
-- New: a material shows the values to fill in before any physics has its body, and in a model that has no study yet.
-- Changed: a new average, integral, largest or smallest value starts without a body when there are several. Before, the first body was in it, and another one that was added was averaged along with it. A new edge dataset starts empty in the same way.
-- Changed: whatever is greyed says why as soon as the pointer is on it, and on a tap. Where sketches are switched off, the reason says what to delete.
-- Changed: another parameter chosen in a sweep brings its own value and unit, not those of the one before.
-- Fixed: a name that a face and a line share, typed for a finer mesh, was taken as the line, and Compute stopped later. A finer mesh now takes the face. Where both are possible the field asks, and the entry says which one it is.
-- Fixed: a mesh that cannot be built is in the list of what is missing before Compute.
-- Fixed: a body is not added twice to a selection, also under another name.
-- Fixed: emptying the library field of a material takes the library material away. Before, it stayed without a word.
-- Fixed: a single cylinder takes a finer mesh on its faces, and the growth and smallest size of the mesh.
-- Fixed: "same in all directions" for a material value with different components gives a field for the one value.
 - New: before a mesh is built, its number of elements is estimated. Above 3 million the picture takes a size of its own, and Compute asks first: "Compute anyway" goes on. Before, changing a length from mm to um could fill the memory of the page.
 - New: a name typed into a selection that fits nothing is in the list of what is missing, and "drop it" takes it away.
 - New: settings such as azimuthal orders, angles, path steps and the copies of an array say in the empty field what to type, and the columns of a table can be chosen.
@@ -35,6 +19,35 @@ A new model with a crystal or a poled ceramic starts with the usual direction of
 - Fixed: one number typed for the direction of the camera made the model invalid. The others are now 0.
 - Fixed: deleting an extrusion or a turned body also takes the names of its layers and parts out of selections.
 - Fixed: the line below the picture about flat bodies that lie in each other names the bodies as the model tree does.
+
+## 0.3.9 - 2027-01-01
+
+A new model with a crystal or a poled ceramic starts with the usual direction of the material, and says it in words.
+
+- Changed: a new model with a poled ceramic or a crystal starts with its usual direction: the polarisation or the c axis through the plate (along z in 3D, along y in a section), silicon as a (100) wafer with <110> along x. Waveguide modes in lithium niobate and lithium tantalate start x-cut, with the c axis along x in the section. Before, a piezoelectric material was poled along x without a word, and its electrodes were at the two ends. They are now on the two large faces. Saved models stay as they are.
+- New: the direction stands in words on the start page and in the form of the material, such as "Polarisation along z", with a list to change it. A material of the library chosen later brings its usual direction along.
+- Fixed: the words for the direction of a crystal are the ones that are solved, also with a stiffness of your own, with the angles of a piezoelectric coupling, and where studies take the entries of different physics. "Average over all directions" is offered only for a solid that is solved with it. A solid, a field or a coupling added or taken away later keeps the one direction of the material.
+- Fixed: the rows of the list of bodies, faces and edges are reached with Tab and the arrow keys; Enter takes or drops one.
+- New: "List with a filter" under "more" beside a selection, and "List" below the picture, open all bodies, faces and edges with a filter; a click on a row takes it or drops it.
+- Changed: "show all" beside a name that is not clear opens the whole list. Before, "all 40" added all 40 faces.
+- Fixed: a name typed as it is shown, such as "air.bottom#3 in layer port_1", was cut at the blanks.
+- New: "Own values" in the list of materials on the start page, for a material that is not in the library.
+- New: a material shows the values to fill in before any physics has its body, and in a model that has no study yet.
+- Changed: a new average, integral, largest or smallest value starts without a body when there are several. Before, the first body was in it, and another one that was added was averaged along with it. A new edge dataset starts empty in the same way.
+- Changed: whatever is greyed says why as soon as the pointer is on it, and on a tap. Where sketches are switched off, the reason says what to delete.
+- Changed: another parameter chosen in a sweep brings its own value and unit, not those of the one before.
+- Fixed: a name that a face and a line share, typed for a finer mesh, was taken as the line, and Compute stopped later. A finer mesh now takes the face. Where both are possible the field asks, and the entry says which one it is.
+- Fixed: a mesh that cannot be built is in the list of what is missing before Compute.
+- Fixed: a body is not added twice to a selection, also under another name.
+- Fixed: emptying the library field of a material takes the library material away. Before, it stayed without a word.
+- Fixed: a single cylinder is solved with a finer mesh on its faces, and with the growth and smallest size of the mesh. Before, Compute left them out.
+- Fixed: "same in all directions" for a material value with different components gives a field for the one value.
+
+## 0.3.8 - 2027-01-01
+
+After a sweep, a changed evaluation no longer leaves values of the old one in the table.
+
+- Fixed: when a sweep was shown as "model as written", without one of its points, and the expression, unit or selection of an evaluation was then changed, the table and the sweep tab kept the values of the old evaluation. They are now read again at every point. Where the fields of a point are not in memory, a value that needs them stays empty until the point is shown.
 
 ## 0.3.7 - 2027-01-01
 

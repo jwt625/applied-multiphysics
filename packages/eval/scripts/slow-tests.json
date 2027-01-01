@@ -1575,6 +1575,7 @@
   "packages/mesh/test/refine-faces.test.ts": 1.1,
   "apps/web/test/hand-built.test.ts": 0.8,
   "apps/web/test/crystal-axes.test.ts": 1.4,
-  "apps/web/test/rebuild-by-hand.test.ts": 5
+  "apps/web/test/rebuild-by-hand.test.ts": 5,
+  "apps/web/test/crystal-axes-solver.test.ts": 10
  }
 }

@@ -2,10 +2,10 @@
 // What uses an entry that is to be deleted (edit-ops.ts): the lists it can be taken out of, such as the selection of a
 // material, and the places that cannot do without it, such as the base of a difference. Places are said as in the tree.
 import { idPathOf } from '@amp/spec';
-import { clone, editTarget, esc, getKeys, isObj, keysAt, PATH_SECTIONS, referencesTo, selPieces, str, arr, type EditTarget, type O } from './edit-base.ts';
+import { clone, editTarget, esc, getKeys, isObj, keysAt, PATH_SECTIONS, referencesTo, rewriteDotted, selPieces, str, arr, type EditTarget, type O } from './edit-base.ts';
 import { placeName, placeOf } from './notes.ts';
 
-export interface Uses { /** entries of lists: pointers */ out: string[]; /** the same in saved views: gone without a word */ views: string[]; /** places that need it */ need: string[] }
+export interface Uses { /** entries of lists: pointers */ out: string[]; /** the same in saved views, and the directions of a deleted material: gone without a word */ views: string[]; /** places that need it */ need: string[] }
 
 /** lists that say what an entry works on or with; the lists of shapes need some that stay */
 const LISTS = new Set(['select', 'physics']), SHAPES: Readonly<Record<string, number>> = { tools: 1, inputs: 2, sketch: 1, walls: 1 };
@@ -37,6 +37,8 @@ export function usesOf(data: unknown, t: EditTarget): Uses {
 	for (const p of found) {
 		const list = parentOf(p), name = lastOf(list), v = getKeys(data, at(data, list));
 		if (/^\/views\/|^\/results\/plots\/\d+\/view\//.test(p) && Array.isArray(v)) u.views.push(p);
+		// how a material lies says nothing without it, and the app may have written it: the whole row goes along
+		else if (t.kind === 'material' && /\/settings\/crystals\/\d+\/material$/.test(p)) u.views.push(list);
 		else if (name === 'parity' || name === 'dndlambda' || (Array.isArray(v) && LISTS.has(name))) u.out.push(p);
 		else if (Array.isArray(v) && SHAPES[name] && v.length - found.filter((q) => parentOf(q) === list).length >= SHAPES[name]!) u.out.push(p);
 		else u.need.push(p);
@@ -51,7 +53,24 @@ export function takeOut(doc: O, places: readonly string[]): void {
 		const left = Array.isArray(v) ? v.filter((_, i) => !gone.has(String(i))) : Object.fromEntries(Object.entries(v as O).filter(([k]) => !gone.has(esc(k))));
 		const up = getKeys(doc, keys.slice(0, -1)) as O, key = String(keys.at(-1));
 		if (Object.keys(left).length || LISTS.has(key)) up[key] = left; else delete up[key];
+		// settings that held nothing but directions
+		if (key === 'crystals' && !Object.keys(up).length) delete (getKeys(doc, keys.slice(0, -2)) as O).settings;
 	}
+}
+
+/** A copy without the directions of a material that is to be deleted, and without the notes on where they come from. */
+export function withoutDirections(data: unknown, t: EditTarget): unknown {
+	if (t.kind !== 'material') return data;
+	let now = data;
+	// the last row first: the places of the others stay
+	for (const row of usesOf(data, t).views.filter((p) => /\/settings\/crystals\/\d+$/.test(p)).sort((a, b) => Number(lastOf(b)) - Number(lastOf(a)))) {
+		const keys = at(now, row), list = keys.slice(0, -1), doc = clone(now) as O;
+		const { missingGone } = rewriteDotted(now, doc, (getKeys(now, list) as unknown[]).length > 1 ? keys : list, { remove: true });
+		for (const i of [...missingGone].sort((a, b) => b - a)) (doc.missing as unknown[]).splice(i, 1);
+		takeOut(doc, [row]);
+		now = doc;
+	}
+	return now;
 }
 
 /** the places of pointers in the words of the tree, each once */

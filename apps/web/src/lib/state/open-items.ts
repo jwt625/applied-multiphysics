@@ -6,6 +6,7 @@
 import { activeData, couplingHints, resolveDotted, runnable, type Registry, type Spec, type SpecIssue } from '@amp/spec';
 import type { Mesh } from '@amp/spec/types';
 import type { LibraryGap } from '../engine/props-in-use.ts';
+import { axesOf } from './crystal-axes.ts';
 import { PLAIN } from './setup-recipes.ts';
 import { arr, getKeys, isObj, keysAt, ptrOf, str, type O, type TreeOp } from './edit-base.ts';
 import { isSketch, solidType } from '@amp/geom/spec';
@@ -169,6 +170,8 @@ export function openItems(o: OpenInput): OpenItem[] {
 	for (const [p, w] of o.typed ?? []) { const k = keysAt(data, entryPtr(p)); if (w.length && k && isObj(getKeys(data, k))) put({ pointer: p, key: 'typed', text: `${entryName(data, p)}: ${w.join(', ')} is no name of a part; choose one below the field`, kind: 'stop' }); }
 
 	if (o.large && !o.refused?.length) put({ pointer: '/mesh/size', text: `mesh: ${o.large.replace(/^the mesh size of the model gives /, '')}, a length or a size may have the wrong unit`, kind: 'note' });
+	for (const [i, m] of arr(data.materials).entries()) if (isObj(m) && axesOf(data, m)?.twice) put({ pointer: `/materials/${i}`, key: 'prop:axes', text: `${str(m.id)}: its direction is set in two places, choose one`, kind: 'stop' });
+
 	// ---- the mesh: the picture is drawn with another one, Compute would stop
 	if (o.meshFault) {
 		const name = /refine selection '([^']+)'/.exec(o.meshFault)?.[1], i = name === undefined ? -1 : arr(isObj(data.mesh) ? data.mesh.refine : null).findIndex((r) => isObj(r) && strs(r.select).includes(name));
