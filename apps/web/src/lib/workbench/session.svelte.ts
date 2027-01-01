@@ -1045,7 +1045,7 @@ export class Session {
 		const m = new Map(this.kept);
 		m.delete(k.study);
 		this.kept = m;
-		if (this.status === 'error') this.failed = this.error;
+		if (this.status === 'error') this.failed = this.error; else if (this.status === 'unavailable') this.failed = this.reasons.join('; ');
 		this.keepShown(k.study);
 		if (this.sr && ![...this.kept.values()].some((x) => x.sweep === this.sr)) this.dropSweep(this.sr);
 		this.reToken++;

@@ -115,7 +115,8 @@
 					const run = await runOf(v);
 					if (run) runs.push(run);
 				}
-				if (runs.length) had.push(...(had.length || gone ? await Promise.all(runs.map(async (r) => named(await resultsClient(s.post).table(data, id, [r]), { solvedStudy: r.studies[0]! }))) : [await resultsClient(s.post).table(data, id, runs)]));
+				// more than one study: each read alone, so that its rows have its name
+				if (runs.length) had.push(...(runs.length > 1 || had.length || gone ? await Promise.all(runs.map(async (r) => named(await resultsClient(s.post).table(data, id, [r]), { solvedStudy: r.studies[0]! }))) : [await resultsClient(s.post).table(data, id, runs)]));
 				if (had.length) put(mergeTables(had), '', gone);
 				else put(null, gone || views.some((v) => v.sweep) ? '' : 'No solution on the shown mesh: Compute first.', gone);
 			} catch (e) { put(null, (e as Error).message); }
@@ -248,7 +249,7 @@
 						<span class="dim n">{pinMsg || copied || `${prow.length} point${prow.length === 1 ? '' : 's'}`}</span>
 					{:else}
 						<span class="dim n" data-tip={tbl ? `${tbl.cached ? 'from the session cache' : `computed in ${tbl.ms.toFixed(1)} ms`} (post worker, @amp/post kernels); node hash ${tbl.hash.slice(0, 12)}; session memory only` : ''}>
-							{#if tblBusy}computing{:else if tbl}{tblStudy ? `${tblStudy}, ` : ''}{tbl.rows.length} row{tbl.rows.length === 1 ? '' : 's'}{/if}{#if tblViews.some((v) => v.stale)}<span class="warn"> stale</span>{:else if tblViews.some((v) => v.coarse)}<span class="warn"> coarse</span>{/if}{pinMsg ? ` ${pinMsg}` : ''}
+							{#if tblBusy}computing{:else if tbl}{tblStudy ? `${tblStudy}, ` : ''}{tbl.rows.length} row{tbl.rows.length === 1 ? '' : 's'}{/if}{#if tblViews.some((v) => v.stale)}<span class="warn">{' stale'}</span>{:else if tblViews.some((v) => v.coarse)}<span class="warn">{' coarse'}</span>{/if}{pinMsg ? ` ${pinMsg}` : ''}
 						</span>
 					{/if}
 				</div>

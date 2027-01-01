@@ -139,6 +139,14 @@ test('a sweep that fails leaves its message when a kept study is shown again, an
 	assert.match(s.failed, /no solution/);
 	fail = false; await solve(s, 'sweep');
 	assert.equal(s.failed, '');
+	// the same when the points cannot be solved at all
+	const u = await open(TEXT, async (d, st) => { if (fail) throw new Error('', { cause: ['the wavelength is below zero'] }); return real(d, st); });
+	await solve(u, 's');
+	fail = true; u.study = 'sweep'; await u.computeNow();
+	assert.equal(u.status, 'unavailable');
+	assert.equal(u.showStudy('s'), true);
+	assert.equal(u.failed, 'the wavelength is below zero');
+	fail = false;
 	// room for either of the two, not for both
 	const t = await open(TEXT, coarse(4));
 	await solve(t, 'sweep'); await solve(t, 's');
