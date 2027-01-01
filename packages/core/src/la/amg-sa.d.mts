@@ -14,6 +14,11 @@ export function buildAMGSA(A: { n: number; rowptr: Int32Array; colidx: Int32Arra
   /** 'error' (default): throw for a singular (under-constrained) system detected on the dense coarsest level */
   singular?: 'error' | 'allow';
 }): { levels: { n: number; nnz: number }[]; cycle: (b: Float64Array, x: Float64Array) => void; coarse: AMGCoarseInfo | null };
+/** The levels alone (raw: true): matrix, diagonal and interpolation of each, `solve` on the last one when it is small. */
+export interface AMGLevel { A: Required<CsrValues>; d: Float64Array; P?: Required<CsrValues>; PT?: Required<CsrValues>; solve?: (b: Float64Array, x: Float64Array) => void }
+export function buildAMGSA(A: { n: number; rowptr: Int32Array; colidx: Int32Array; val: Float64Array }, o: {
+  nodeOf: Int32Array; nNodes?: number; B: Float64Array; nB: number; theta?: number; coarseMax?: number; maxLevels?: number; dropTol?: number; singular?: 'error' | 'allow'; raw: true;
+}): AMGLevel[];
 /** Dense coarsest level: unknowns, smallest pivot / original diagonal, pivots <= SINGULAR_PIVOT_RATIO x diagonal. */
 export interface AMGCoarseInfo { n: number; minPivotRatio: number; nSmall: number }
 /** Coarsest-level pivot ratio at or below which the system is reported as singular (DevLog-066). */
