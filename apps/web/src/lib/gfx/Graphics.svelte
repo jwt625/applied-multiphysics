@@ -78,6 +78,7 @@
 	import { boundComponent, componentProblem, decodeView, registerViewState, viewCodeOf, type AxesMode, type ViewState } from './view-link';
 	import { fmtEng } from './ticks';
 	import { ViewState as Entities3 } from './view-state.svelte';
+	import { pictureAt } from './view-ops';
 	import EntityList from './EntityList.svelte';
 	import PaneSplitter from '../ui/PaneSplitter.svelte';
 	import { Panes } from '../ui/panes.svelte';
@@ -891,7 +892,7 @@
 		const so = sol, me = mesh, params = s.activeParams;
 		const results = resultsSpec;
 		if (!so || !me || me.dim !== 2 || !params || !headlineItems(results).some((r) => r.type === 'point')) { probePts = []; return; }
-		void headlines(results, so, me, params, s.post).then((h) => {
+		void headlines(results, so, me, params, s.post, { spec: s.model.data, study: s.solvedStudy, label: s.activeLabel }).then((h) => {
 			if (s.solution !== so) return;
 			probePts = h.filter((x) => x.at && x.value !== null && (!compact || x.nth === undefined)).map((x) => ({ id: x.id, v: x.value!, x: x.at![0], y: x.at![1], label: `${compact ? '' : `${x.label} `}${fmt(x.value!, 4)}${x.unit ? ` ${unitLabel(x.unit)}` : ''}`, tip: `probe ${x.label}: ${x.tip}` }));
 		});
@@ -1124,15 +1125,27 @@
 		if (op) onplot?.(q.id);
 	}
 	// ---- the tools that make an entry of the tree, for its menus: each goes to the view it needs first
-	export function toolNo(t: PictureTool): string {
+	const savesView = (row: string) => pictureAt(s.model.data, row)?.picture;
+	/** why the camera in view cannot be saved with the picture of this row of the tree, nor set to what is saved there */
+	export function viewNo(row: string): string {
+		const p = savesView(row), now = vs.picture;
+		if (!p) return 'this row has no picture';
+		if (!now || now.kind !== p.kind || (now.kind === 'plot' && p.kind === 'plot' && now.id !== p.id)) return 'another picture is shown';
+		return rev ? 'not of a revolved body' : other || (box ? '' : 'nothing is drawn yet');
+	}
+	export const saveView = (row: string): void => { if (!viewNo(row)) void saveCamera(); };
+	export function backToView(row = ''): void { if (row && viewNo(row)) return; const c = vs.view?.camera; parallelUser = null; if (alt ? alt3 : is3d) { if (c) goCamera(c); } else fit++; }
+	export function toolNo(t: PictureTool, row = ''): string {
+		if (t === 'save-view') return viewNo(row);
 		if (t === 'draw-line' || t === 'draw-rect' || t === 'draw-circle') return drawing?.no ?? 'workbench only';
 		if (t === 'cut-line' || t === 'cut-point') return !mesh ? 'no mesh' : !m2 || rev ? '2D only' : other;
 		if (!sol) return 'not computed';
 		if (t === 'save-plot') return g2 ? 'the shown plot is saved already' : mode === 'results' && !exprName ? 'what is shown is no field' : '';
 		return shortcutNo(pctx(), t) || (shortcutOn(pctx(), t, g2?.id ?? null) ? 'the shown plot has it' : '');
 	}
-	export async function startTool(t: PictureTool): Promise<void> {
-		if (toolNo(t)) return;
+	export async function startTool(t: PictureTool, row = ''): Promise<void> {
+		if (toolNo(t, row)) return;
+		if (t === 'save-view') { await saveCamera(); return; }
 		if (t === 'draw-line' || t === 'draw-rect' || t === 'draw-circle') {
 			const d = t === 'draw-line' ? 'line' : t === 'draw-rect' ? 'rect' : 'circle';
 			mode = 'geometry';
@@ -2325,7 +2338,7 @@
 
 	<div class="top" bind:clientHeight={topH}>
 		<GfxToolbar {drawing} {drawNo} ondraw={startDraw} {s} {words} v={vs} m2={alt ? !alt3 : m2} {rev} {compact} low={paneH > 0 && paneH < LOW} is3d={alt ? alt3 : is3d} {other} has3d={!!Canvas3D} {camNow} roi={hasRoi} {mirrorNo} mirrored={mirrored || bodyOn} mirrorTip={mirror ? `Mirror: ${mirror.tip}. Display only; the solve uses the reduced model.` : tools ? 'Mirror: the other halves across the symmetry planes of the model, as a Mirror dataset.' : ''} {wire} onmirror={() => (mirror ? (mirrorOn = !mirrorOn) : press('mirror', bodyOn))}
-			active={barOpen} {onlevel} onlist={() => { if (!vs.list && !barOpen) { vs.level = 'off'; setBar(true); } vs.list = !vs.list; }} saved={!!vs.view?.camera} onsavecam={() => void saveCamera()} onresetcam={() => { const c = vs.view?.camera; parallelUser = null; if (alt ? alt3 : is3d) { if (c) goCamera(c); } else fit++; }}
+			active={barOpen} {onlevel} onlist={() => { if (!vs.list && !barOpen) { vs.level = 'off'; setBar(true); } vs.list = !vs.list; }} saved={!!vs.view?.camera} onsavecam={() => void saveCamera()} onresetcam={() => backToView()} ondropcam={() => void vs.set({ camera: undefined } as never, 'remove the saved camera')}
 			{cb} {g2} grp={grp ? { id: grp.id, type: grp.type, ...(grp.label ? { label: grp.label } : {}) } : null} {plots} plotText={gBase?.expr ? String(gBase.expr) : 'none'} {onplot} {cmUser} {map} {shownExpr} {sol} {field} drawable={drawable || alt} {exprName} {fieldLabel} {saveQuick} {names} {cx} {entryKey} {pair} onpart={() => (partUser = true)}
 			stepWord={word} {stepsHere} stepShown={stepAsked} {stepsNamed} {stepLabel} onstep={(k) => (stepWanted = k)} onsetting={toSetting} {scaleUser} ruleShown={rule} ownRange={!!manualRange} compShown={comp} {canAnimate} {animOn} ontoggle={() => (animOn ? endAnim() : (playing = true, startAnim()))} {contours} {band} {bandNo} {lines} {hasS} {hasBands} {hasFF} {rawNo} {rawHelp}
 			turn={{ on: turnOn, no: turnOn ? '' : turnNo }} onturn={() => press('revolve', turnOn)} {dirs} arr={{ on: !!arrAsk, counts: arrAsk?.copies ?? arrDefault, phase: arrAsk?.phase ?? 'floquet', stated: !!arrModel?.k, tip: cells ? phaseText(cells) : '', error: arrErr }} onarr={(v) => setArray({ on: v.on, counts: v.counts, phase: v.phase })}

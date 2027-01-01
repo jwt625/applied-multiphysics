@@ -29,7 +29,7 @@ export interface ResultsRun {
 	/** the mesh the solution was computed on (hash = solution.meshHash) */
 	mesh: Mesh;
 	params: ParamMap;
-	/** study ids this run answers for: an item whose root study is not listed is not evaluated (HeadlineItem.study) */
+	/** the study this run answers for (runStudies): an item whose root study is not listed is not evaluated (HeadlineItem.study) */
 	studies: string[];
 	/** dataset label shown in tables: '' for a single run, 'D = 4 mm' for a sweep point */
 	label: string;
@@ -346,7 +346,7 @@ export interface RunSource {
 	activeParams: ParamMap | undefined;
 	activeLabel: string;
 	model: { data: unknown };
-	/** study of the shown solution when it is not the default run (workbench study picker, DevLog-040); absent / null = the first study */
+	/** study of the shown solution; absent / null = the first study */
 	solvedStudy?: string | null;
 }
 
@@ -358,18 +358,16 @@ export function runKey(sol: Solution): Promise<string> {
 	return k;
 }
 
-/** Study ids a session run answers for: the solved study (`solved`, the workbench study picker; default the first
- *  study, which the browser runner solves without a choice); when it is parametric, also its inner study; and every
- *  parametric study that sweeps one of those (a single run at the base params or a sweep point is one point of it; the
- *  parametric single run re-points its solution datasets the same way). */
+/** The words for a dataset whose study was not computed. */
+export const notSolvedText = (study: string): string => `study '${study}' has no results yet`;
+
+/** The study a run answers for, as a list: the computed one (`solved`; without a name the first, which the runner solves
+ *  then) and no other. One solve of a study is not the sweep over it, and a point of the sweep is not the study at the
+ *  values of the model. Empty when the model has no study of that name (any more). */
 export function runStudies(spec: unknown, solved?: string | null): string[] {
-	const st = ((spec as { studies?: Array<{ id?: unknown; type?: unknown; settings?: { study?: unknown } }> } | null)?.studies ?? []);
-	const first = (solved ? st.find((x) => x.id === solved) : undefined) ?? st[0];
-	if (!first || typeof first.id !== 'string') return [];
-	const out = [first.id];
-	if (first.type === 'parametric' && typeof first.settings?.study === 'string') out.push(first.settings.study);
-	for (const x of st) if (x.type === 'parametric' && typeof x.id === 'string' && typeof x.settings?.study === 'string' && out.includes(x.settings.study) && !out.includes(x.id)) out.push(x.id);
-	return out;
+	const st = ((spec as { studies?: Array<{ id?: unknown }> } | null)?.studies ?? []);
+	const own = solved ? st.find((x) => x.id === solved) : st[0];
+	return own && typeof own.id === 'string' ? [own.id] : [];
 }
 
 const solvedParams = new WeakMap<Solution, ParamMap>();

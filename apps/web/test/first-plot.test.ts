@@ -27,9 +27,8 @@ test('every listed model: its card shows its first plot, and the first Compute o
 	assert.deepEqual(no, []);
 });
 
-/** The first Compute solves a sweep, and the first plot reads only the study that the sweep runs: it shows the LAST point of
- *  the sweep, whatever the values of the model are. A new model gives its sweep an inner study of its own, or puts a plot
- *  of the sweep first (example: silicon-unlike-guides). */
+/** The first plot reads only the study that a sweep repeats: the first Compute has to solve that one, since a point of the
+ *  sweep is not its result. */
 const showsLastPoint = (d: { studies: Study[] }, measured: boolean): string | null => {
 	const p = firstPlot(d), run = byDefault(d.studies), solved = studyAtOpen(d, run, measured) ?? run, reads = p && studyOfPlot(d, p.id);
 	return p && reads && reads !== solved && d.studies.find((s) => s.id === solved)?.settings?.study === reads ? `plot ${p.id} reads '${reads}', the first Compute solves '${solved}'` : null;
@@ -39,11 +38,11 @@ test('a first plot does not read the inner study of a sweep by accident', () => 
 	for (const e of LISTED_ENTRIES) {
 		const text = readFileSync(at(`../../../sims/${e.id}.yaml`), 'utf8');
 		const no = showsLastPoint(parseYaml(text).data as { studies: Study[] }, /^# eval: .*\bMEAS-/m.test(text) || e.evalCases.some((c) => /^MEAS-/.test(c)));
-		if (no) why.push(`${e.id}: ${no} and shows its last point; give the sweep an inner study of its own`);
+		if (no) why.push(`${e.id}: ${no} and has no result for it`);
 	}
 	assert.deepEqual(why, []);
 	const model = (inner: string) => ({ studies: [{ id: 'a', type: 'mode' }, { id: 'b', type: 'mode' }, { id: 'w', type: 'parametric', settings: { study: inner } }], results: { datasets: [{ id: 'd', type: 'solution', data: 'a' }], plots: [{ id: 'p', type: 'plot2d', data: 'd' }] } });
-	assert.match(showsLastPoint(model('a'), false) ?? '', /solves 'w'/);
+	assert.equal(studyAtOpen(model('a'), 'w', false), 'a', 'not the sweep');
 	assert.equal(showsLastPoint(model('b'), false), null);
 });
 

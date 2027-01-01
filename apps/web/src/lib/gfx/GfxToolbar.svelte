@@ -28,7 +28,7 @@
 	type Mode = 'geometry' | 'mesh' | 'results';
 	let {
 		drawing = null, drawNo = '', ondraw,
-		s, v, m2, rev, compact, low, is3d, other, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam,
+		s, v, m2, rev, compact, low, is3d, other, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam, ondropcam,
 		words = {}, cb, g2, grp, plots, plotText, onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, stepWord, stepsHere, stepShown, stepsNamed, stepLabel, onstep, onsetting,
 		scaleUser, ruleShown, ownRange, compShown, canAnimate, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo, rawHelp,
 		turn, onturn, dirs, arr, onarr, nodal, isoNo, hasDisp, dispPhase, deform, autoScale, parallel, onparallel, grid, ongrid, undeformed, onundeformed,
@@ -41,7 +41,7 @@
 		s: Session; v: ViewState; /** the picture is a 2D one */ m2: unknown; /** a revolved body is shown */ rev: boolean; compact: boolean; /** the pane is so low that the toolbar takes one line, which scrolls sideways */ low: boolean; is3d: boolean; /** why what works on the solved body alone does nothing: the plot is on another dataset ('' = it is not) */ other: string;
 		/** the 3D viewer is loaded */ has3d: boolean; /** preset the camera looks along; null after a free orbit */ camNow: CameraPreset | null;
 		/** the view has a region of interest smaller than the model */ roi: boolean; mirrorNo: string; mirrored: boolean; mirrorTip: string; wire: boolean; onmirror: () => void;
-		/** clicks select entities */ active: boolean; onlevel: (l: Level | 'off') => void; onlist: () => void; /** the picture has a camera of its own */ saved: boolean; onsavecam: () => void; onresetcam: () => void;
+		/** clicks select entities */ active: boolean; onlevel: (l: Level | 'off') => void; onlist: () => void; /** the picture has a camera of its own */ saved: boolean; onsavecam: () => void; onresetcam: () => void; ondropcam: () => void;
 		cb: unknown; /** drawn plot group */ g2: unknown; grp: { id: string; type: string; label?: string } | null; plots: Array<{ id: string; label: string }>; /** quantity of the drawn plot group */ plotText: string; onplot?: ((id: string | null) => void) | undefined;
 		cmUser: 'auto' | ColormapName; map: { cm: ColormapName; logOk: boolean } | null; shownExpr: string | null; sol: Solution | null; field: FieldData | null; drawable: boolean;
 		exprName: string | null; fieldLabel: string; /** plain names of the fields */ words?: Readonly<Record<string, string>>; saveQuick: () => void; names: string[]; cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void;
@@ -110,7 +110,7 @@
 				<div class="pr" class:off={!!only3}><span>Direction</span><div class="cams">{#each CAMERA_PRESETS as p (p)}<button disabled={!!only3 || !has3d} class:on={!only3 && camNow === p} title={PRESET_TIP[p]} onclick={() => setCameraPreset(p)}>{p}</button>{/each}</div></div>
 				<div class="pr" class:off={!roi}><span>Frame</span><div class="seg"><button disabled={!roi} class:on={roi && !frameAll} onclick={() => (frameAll = false)}>Region</button><button disabled={!roi} class:on={!roi || frameAll} onclick={() => (frameAll = true)}>Whole model</button></div></div>
 				{#if !compact}<div class="pr" class:off={drawing?.dim !== 3 || !!drawNo}><span>Sketches</span><button disabled={drawing?.dim !== 3 || !!drawNo} class:on={drawing?.flat} onclick={() => drawing?.setFlat(!drawing.flat)}>Flat in the picture</button></div>{/if}
-				{#if !compact}<div class="pr"><span>Saved view</span><div class="seg"><button disabled={rev || !!other} onclick={onsavecam}>Save</button><button disabled={!saved || rev || !!other} onclick={onresetcam}>Go back to it</button></div></div>{/if}
+				{#if !compact}<div class="pr"><span>Saved view</span><div class="seg"><button disabled={rev || !!other} onclick={onsavecam}>Save</button><button disabled={!saved || rev || !!other} onclick={onresetcam}>Go back to it</button><button disabled={!saved || rev || !!other} onclick={ondropcam}>Remove</button></div></div>{/if}
 			</PopTool>
 			<Tool icon="wireframe" name="Wireframe" key="W" no={mode === 'mesh' ? 'always on for a mesh' : ''} on={wire} onclick={() => (wireUser = !wireUser)} />
 		</ToolGroup>

@@ -66,7 +66,7 @@ export function caseConvergence(caseId: string, data: Record<string, unknown> | 
 }
 
 /** Headline quantity of one level: spec unit for headlines; eigen: every solver mode (Hz), with m for axisymmetric solves. */
-export async function levelValues(def: AccuracyDef, sol: Solution, mesh: Mesh, params: Map<string, ParamInfo>, results: unknown, post: PostClient): Promise<{ values: number[]; unit: string; tags?: number[] }> {
+export async function levelValues(def: AccuracyDef, sol: Solution, mesh: Mesh, params: Map<string, ParamInfo>, spec: unknown, study: string | null, post: PostClient): Promise<{ values: number[]; unit: string; tags?: number[] }> {
 	const q = def.quantity;
 	if ('eigen' in q) {
 		if (sol.steps?.kind !== 'eigen') return { values: [], unit: 'Hz' };
@@ -75,7 +75,7 @@ export async function levelValues(def: AccuracyDef, sol: Solution, mesh: Mesh, p
 		return { values, unit: sol.steps.unit || 'Hz', ...(m.every((x) => typeof x === 'number') ? { tags: m as number[] } : {}) };
 	}
 	if ('scalar' in q) { const v = sol.scalars[q.scalar]; return typeof v?.value === 'number' ? { values: [v.value], unit: v.unit || '1' } : { values: [], unit: '1' }; }
-	const h = (await headlines(results, sol, mesh, params, post)).find((x) => x.id === q.headline && x.nth === undefined); // of several points none stands for the item
+	const h = (await headlines((spec as { results?: unknown } | null)?.results, sol, mesh, params, post, { spec, study })).find((x) => x.id === q.headline && x.nth === undefined); // of several points none stands for the item
 	return h && h.value !== null ? { values: [h.value], unit: h.unit || '1' } : { values: [], unit: '1' };
 }
 

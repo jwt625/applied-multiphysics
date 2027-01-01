@@ -29,7 +29,7 @@ import { repeatPatch } from './array-ops.ts';
 import { rowsPatch } from './rows-ops.ts';
 import { describeNote, noteMenu, noteOpPatch } from './note-ops.ts';
 import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
-export { ADD_PARENTS, allIds, editTarget, entryIds, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
+export { ADD_PARENTS, allIds, editTarget, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
 
 // ---- add ---------------------------------------------------------------------------------------------------------
 
@@ -171,7 +171,8 @@ export function deleteNodePatch(data: unknown, pointer: string, reg: Registry | 
 	if (block) return block;
 	const t = editTarget(data, pointer);
 	if (!t) return { ok: false, reason: `no entry of the model at ${pointer}` };
-	const ids = [...allIds(t.node)];
+	// its own name and those of its conditions or items; a layer is only named inside the shape
+	const ids = [t.id, ...[...arr(t.node.bcs), ...arr(t.node.items)].map((x) => (isObj(x) ? str(x.id) : ''))].filter(Boolean);
 	const refs: string[] = [];
 	for (const id of ids) for (const r of referencesTo(data, id, t.pointer)) refs.push(id === t.id ? r : `${r} (${id})`);
 	if (refs.length) return { ok: false, reason: `'${t.id}' is still referenced at ${listRefs(refs)}; remove those references first (Undo restores a delete, but a dangling reference would not validate)` };
@@ -202,12 +203,18 @@ export function duplicateNodePatch(data: unknown, pointer: string, id?: string):
 	copy.id = id ?? freshId(used, prefix(t.id));
 	// one id namespace: every nested `id` of the copy (a physics node's conditions, ids inside a feature, material or
 	// condition) gets a fresh one too, in document order
+	const named = new Map<string, string>();
 	const renest = (v: unknown): void => {
 		if (Array.isArray(v)) { for (const x of v) renest(x); return; }
 		if (!isObj(v)) return;
-		for (const [k, x] of Object.entries(v)) { if (k === 'id' && typeof x === 'string') v.id = freshId(used, prefix(x)); else renest(x); }
+		for (const [k, x] of Object.entries(v)) { if (k === 'id' && typeof x === 'string') named.set(x, String(v.id = freshId(used, prefix(x)))); else renest(x); }
 	};
 	for (const [k, x] of Object.entries(copy)) if (k !== 'id') renest(x);
+	// the moved levels of an extrusion name its layers, `<layer>.top`
+	if (t.kind === 'feature') for (const m of arr(isObj(copy.settings) ? copy.settings.map : undefined)) if (isObj(m) && typeof m.at === 'string') {
+		const [layer = '', ...rest] = m.at.split('.');
+		m.at = [named.get(layer) ?? layer, ...rest].join('.');
+	}
 	const p = `${t.list}/${t.index + 1}`;
 	// index-addressed dotted paths (provenance keys, assumption paths, missing paths) of later siblings shift up by one,
 	// exactly as delete shifts them down; paths into the original node keep pointing at it
@@ -236,6 +243,7 @@ function rewriteRefs(v: unknown, from: string, to: string, kind: EditKind, key: 
 			if (kind === 'feature' && inFeatureSettings && featRefKey(key)) return to;
 			if (kind === 'study' && (key === 'study' || key === 'startFrom' || key === 'data')) return to;
 			if (kind === 'result' && RESULT_REFS.has(key)) return to;
+			if (kind === 'material' && key === 'material') return to;
 			if (kind === 'phys' && (key === 'physics' || key === 'from' || key === 'to')) return to;
 			return v;
 		}
@@ -246,7 +254,7 @@ function rewriteRefs(v: unknown, from: string, to: string, kind: EditKind, key: 
 	if (isObj(v)) {
 		const out: O = {};
 		for (const [k, x] of Object.entries(v)) {
-			const nk = kind === 'phys' && key === 'parity' && (k === from || k.startsWith(`${from}.`)) ? `${to}${k.slice(from.length)}` : k;
+			const nk = kind === 'phys' && key === 'parity' && (k === from || k.startsWith(`${from}.`)) ? `${to}${k.slice(from.length)}` : kind === 'material' && key === 'dndlambda' && k === from ? to : k;
 			out[nk] = k === 'id' ? x : rewriteRefs(x, from, to, kind, k, featRefKey, inFeatureSettings, A);
 		}
 		return out;

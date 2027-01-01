@@ -7,6 +7,8 @@
 	import type { Session } from '../workbench/session.svelte';
 	import { fmtMs } from './ticks';
 	import SolveStudy from './SolveStudy.svelte';
+	import { studyOfPlot } from '../state/study-results';
+	import { studiesOf } from '../workbench/session.svelte';
 
 	let { s, mode, hasSol, field, drawable, invalid, stale, coarse, running, longRun, now, meshChanged, grp, showGroupBadges, top = 36, needs = null, onmissing, blank = false, onshape }: {
 		s: Session; mode: 'geometry' | 'mesh' | 'results'; hasSol: boolean; field: FieldData | null; drawable: boolean; invalid: string[]; stale: boolean; coarse: boolean;
@@ -20,6 +22,8 @@
 		/** px from the top (below the wrapping toolbar) */
 		top?: number;
 	} = $props();
+	/** nothing is drawn because another study than the computed one is asked for: that one is offered */
+	const wants = $derived.by(() => { const st = grp && grp.type !== 'plot1d' && studiesOf(s.model.data).length > 1 ? studyOfPlot(s.model.data, grp.id) : null; return st !== null && !(s.sweep?.studyId === st) ? st : null; });
 </script>
 
 <div class="badges" style:top="{top}px">
@@ -51,6 +55,8 @@
 		{:else if s.status === 'error'}
 			<div class="crit">Run failed</div>
 			{#each s.error.split('\n').filter(Boolean).slice(0, 4) as r}<div>{r}</div>{/each}
+		{:else if wants}
+			<SolveStudy {s} study={wants} />
 		{:else if s.sweep && s.active < 0 && s.sweep.done}
 			<div class="na">Base model (spec values)</div><div class="dim">not a dataset of parametric study {s.sweep.studyId}: pick a dataset, or Compute to run the sweep again</div>
 		{:else if meshChanged}

@@ -3890,6 +3890,22 @@
    "solveMs": 20234,
    "plot": "field"
   },
+  "tes-chip-pulses": {
+   "hash": "58657d5952435d6d02f0760e748611920a19795dd12afc071ee4292976f34ea8",
+   "materials": "",
+   "engine": "c800eef33386",
+   "date": "2026-12-31",
+   "files": {
+    "geom": "tes-chip-pulses-geom.webp",
+    "mesh": "tes-chip-pulses-mesh.webp",
+    "result": "tes-chip-pulses-result.webp"
+   },
+   "status": "solved",
+   "cells": 10938,
+   "solveMs": 38742,
+   "plot": "signal",
+   "line": true
+  },
   "tes-chip-steady": {
    "hash": "04debb948cdbe14ab254235a58c6a58d8c82550ebcb411094c9481db8553411b",
    "materials": "",

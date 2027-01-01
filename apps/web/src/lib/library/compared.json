@@ -407,6 +407,10 @@
   {"case":"LIB-04","metric":"f_0","form":"closed_form","reference":2032862156.2805772,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency, lowest wave","source":"Rayleigh-Lamb equations of a free plate","computed":2032863197.4894269},
   {"case":"LIB-04","metric":"f_1","form":"closed_form","reference":3809378274.317151,"unit":"Hz","limit":{"rel":0.1},"gated":false,"label":"Frequency, second wave","source":"Rayleigh-Lamb equations of a free plate","computed":3809379361.6095166}
  ]},
+ "tes-chip-pulses": {"date": "2026-12-31", "rows": [
+  {"case":"HT-72","metric":"ratio_peaks","form":"paper_sim","reference":0.043,"unit":"1","limit":{"rel":0.35},"gated":true,"frozen":true,"label":"Peak of a hit in the silicon over peak of an event in the absorber","source":"M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672, p.3, Fig. 4b, 5.5 over 130 pW, read from the plot; ratio within 0.012","computed":40.83402047009075},
+  {"case":"HT-72","metric":"P_absorber_peak","form":"paper_sim","reference":130,"unit":"pW","limit":{"abs":3},"gated":false,"frozen":true,"label":"Peak of an event in the absorber, energy assumed","source":"M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672, p.3, Fig. 4b, read from the plot within 3 pW","computed":31.38628}
+ ]},
  "tes-chip-steady": {"date": "2026-12-30", "rows": [
   {"case":"HT-71","metric":"P_printed","form":"paper_sim","reference":1727.5,"unit":"pW","limit":{"rel":0.1},"gated":true,"frozen":true,"label":"Printed joint, solid chip: heat into the sensor","source":"M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672, p.3, Fig. 4b, steady level, read from the plot within 1.5 pW","computed":1652.742},
   {"case":"HT-71","metric":"dT_pad_printed","form":"paper_sim","reference":-2.3,"unit":"mK","limit":{"abs":1},"gated":true,"frozen":true,"label":"Printed joint, open chip: square pad minus sensor","source":"M. Carlson et al., IEEE Trans. Appl. Supercond. (2026), doi 10.1109/tasc.2026.3766672, p.3, Fig. 5b, difference of two printed temperatures","computed":-17.730239999999995},

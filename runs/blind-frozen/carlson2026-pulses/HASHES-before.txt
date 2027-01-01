@@ -1,0 +1,15 @@
+# taken 2026-12-30 21:41:02 -0800, before any graded solve. The files are as last written before the runner saw a remark that may describe the comparison of stage 1 (see NOTE-blindness.md); file times below.
+# 2026-12-30 21:31:41 SETUP.md
+# 2026-12-30 21:30:51 model.yaml
+# 2026-12-30 21:30:51 lib.ts
+# 2026-12-30 21:31:23 run.ts
+# 2026-12-30 21:19:17 estimate.py
+# 2026-12-30 21:14:54 check-stage1.ts
+715089bcab0f6ac2737830e93705f49b003cee6a1456bcf6659c4e976cabec18  SETUP.md
+b824d87a44fb4f642ca22ebbd39ba7f8fc1ccb67f80cd6227a42cc62e936cb9b  model.yaml
+a4b7e89e5f854c64f69da3a99248fd4d02338d2548f5003aca84d423be7928fa  lib.ts
+5db562f1c30f9da5c79bb9c13aafec8df1b89021a2452591ea75e97034fecf04  run.ts
+7fdf3ed97707ca255c7adddf9d877bffaef94a6b1a8479332bfc5bbc78d64350  estimate.py
+d2431602578aaefde7e0617cbad0ba3cb516563a9f959b8957431f52a6044991  estimate.log
+a5369acc8b629091f633aa539482e1cc7f182d2c6857881d7a52a92d948424ea  check-stage1.ts
+27e5f70135ddf5a5a14b0ffdc0a4fe67bdc564989459edc83552d67244635321  check-stage1.log

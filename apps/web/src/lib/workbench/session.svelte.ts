@@ -29,6 +29,7 @@ import { costOf, MEMORY_LIMIT, sizeText, STUDY_SIZES, toldBytes, tooLarge, type 
 import { changedGroups, evalGroups, evalsOfTable, singleValues, SweepEvalQueue, evalRoom, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
 import { onlyFrequency } from '@amp/spec/frequency-only';
 import { onePointAtATime, sweptParam } from '../state/sweep.ts';
+import { tableStudies } from '../state/study-results.ts';
 
 /** largest nested level the full-accuracy sequence solves in the browser (DOF) */
 export const ACC_DOF_CAP = 1_000_000;
@@ -171,7 +172,7 @@ export class Session {
 	/** study picker (DevLog-040): the study Compute solves; null = the default (a parametric study as a sweep when
 	 *  sweeps are on, else the first study). A choice that no longer exists in the spec falls back to the default. */
 	study = $state<string | null>(null);
-	/** study of the displayed solution when it came from an explicit choice (null = the default run; results/api.ts runStudies) */
+	/** study that the displayed solution was computed for (null: none yet); its values are those of no other (results/api.ts runStudies) */
 	solvedStudy = $state<string | null>(null);
 	/** parametric sweep of the last Compute (DevLog-020 s.1.3); null when the spec has none */
 	sweep = $state.raw<SweepState | null>(null);
@@ -502,35 +503,38 @@ export class Session {
 		this.reToken++;
 		this.pointLoading = -1;
 		this.evalQueue.clear();
+		// a point without its sweep would stand for the whole of it
+		if (this.sweep) this.solution = null;
 		this.sweep = null;
 		this.pts = [];
 		this.active = -1;
 		const spec = this.model.specHash;
-		let text: string, studyId: string | undefined;
-		try { ({ text, studyId } = await this.singleRun(choice)); }
+		let text: string, studyId: string | undefined, solves: string | null;
+		try { ({ text, studyId, solves } = await this.singleRun(choice)); }
 		catch (e) { return this.handle({ kind: 'error', message: `parametric study ${par?.id}: ${(e as Error).message}`, ms: 0 }, 'compute', spec, meshScale); }
 		this.status = 'solving';
 		this.stopped = false;
 		this.runStart = performance.now();
 		this.progress = null;
 		this.notes = [];
-		this.newSteps(choice, spec);
-		if (meshScale === 1) { appLog.newRun(); this.newFeed(studyId ?? par?.inner ?? studiesOf(this.model.data)[0]?.id ?? ''); }
+		this.newSteps(solves, spec);
+		if (meshScale === 1) { appLog.newRun(); this.newFeed(solves ?? ''); }
 		const steps = meshScale === 1 ? new RunSteps(appLog.show, this.physName) : null;
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
 		const o = await this.engine.run(text, { meshScale, ...kase, ...(studyId !== undefined ? { studyId } : {}) }, this.handlers(this.runStart, spec, steps));
 		steps?.finish(o);
 		if (steps) { this.feed?.close(); this.stepFeed?.close(); }
-		if (o.kind === 'result') { this.newSteps(null, ''); this.solvedStudy = choice; }
+		if (o.kind === 'result') { this.newSteps(null, ''); this.solvedStudy = solves; }
 		return this.handle(o, 'compute', spec, meshScale);
 	}
 
 	/** What a single run gives the runner. An explicit choice is passed on (a parametric one runs its inner study at the
-	 *  base params); the default run solves the first study: a parametric study in front is taken out of the run copy. */
-	private async singleRun(choice: string | null): Promise<{ text: string; studyId?: string }> {
+	 *  base params); the default run solves the first study: a parametric study in front is taken out of the run copy.
+	 *  `solves`: the study whose values come out, which is never a parametric one. */
+	private async singleRun(choice: string | null): Promise<{ text: string; studyId?: string; solves: string | null }> {
 		const par = choice !== null ? parametricOf(this.model.data, choice) : parametricOf(this.model.data);
-		if (choice !== null) return { text: this.model.text, studyId: par ? par.inner : choice };
-		return { text: par && par.index === 0 ? await this.runText(par, {}, this.snapshot()) : this.model.text };
+		if (choice !== null) { const studyId = par ? par.inner : choice; return { text: this.model.text, studyId, solves: studyId }; }
+		return par && par.index === 0 ? { text: await this.runText(par, {}, this.snapshot()), solves: par.inner } : { text: this.model.text, solves: studiesOf(this.model.data)[0]?.id ?? null };
 	}
 
 	/** Axes of a parametric study: values resolved against the model's params (SI) and expressed in each param's unit. */
@@ -636,8 +640,7 @@ export class Session {
 		this.pointLoading = -1;
 		this.active = -1;
 		this.solution = null;
-		// the default run of a sweep over a study that is not the first one says so: null stands for the first
-		this.solvedStudy = this.chosenStudy ?? (par.inner === studiesOf(this.model.data)[0]?.id ? null : par.id);
+		this.solvedStudy = par.id;
 		this.sweep = { studyId: par.id, innerId: par.inner, axes, points, spec, done: 0, startedAt: t0 };
 		this.status = 'solving';
 		this.stopped = false;
@@ -733,13 +736,15 @@ export class Session {
 		if (this.evalQueue.push({ tok, i, sol, mesh })) this.publish();
 	}
 
-	/** Every enabled evaluation group of `data` on a run: the values by item, and why a group gave none. */
+	/** Every enabled evaluation group of `data` that reads the study of a run: the values by item, and why a group gave none. */
 	private async evaluate(data: unknown, run: ResultsRun, only?: readonly string[]): Promise<{ out: Record<string, SweepEval>; failed: Record<string, string> }> {
 		const out: Record<string, SweepEval> = {}, failed: Record<string, string> = {}, st = run.solution.steps;
 		const rc = resultsClient(this.post);
 		const stepText = (k: number) => (st ? `${k} (${st.kind} ${fmt(st.values[k] ?? NaN, 6)}${st.unit ? ` ${st.unit}` : ''})` : String(k));
 		for (const g of evalGroups(data)) {
 			if (only && !only.includes(g.id)) continue;
+			const reads = tableStudies(data, g.id);
+			if (reads.length && !reads.some((x) => run.studies.includes(x))) continue;
 			try {
 				const t = await rc.table(data, g.id, [run]);
 				const why = tableFailure(t);
@@ -1029,9 +1034,9 @@ export class Session {
 		this.stopRefine();
 		const tok = ++this.accToken;
 		const conv = caseConvergence(this.caseInfo?.id ?? 'N/A', this.caseInfo?.data ?? null, def.metric);
-		const results = (this.model.data as { results?: unknown } | null)?.results ?? null;
+		const data = this.model.data, study = this.solvedStudy;
 		const startedAt = performance.now();
-		const rec = async (h: number, sol: Solution, mesh: Mesh, ms: number): Promise<LevelRecord> => ({ h, dof: sol.stats.dof, ms, ...(await levelValues(def, sol, mesh, params, results, this.post)), meshHash: mesh.hash, cells: mesh.cells.domain.length });
+		const rec = async (h: number, sol: Solution, mesh: Mesh, ms: number): Promise<LevelRecord> => ({ h, dof: sol.stats.dof, ms, ...(await levelValues(def, sol, mesh, params, data, study, this.post)), meshHash: mesh.hash, cells: mesh.cells.domain.length });
 		const levels: LevelRecord[] = [await rec(1, sol0, mesh0, ms0)];
 		const hs = conv.hFactors.filter((h) => h < 1);
 		const put = (st: Partial<AccState>) => { if (tok === this.accToken) this.acc = { status: 'running', levels: [...levels], next: null, conv, def, reason: '', doneAt: 0, startedAt, ...st }; };
