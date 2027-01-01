@@ -20,6 +20,7 @@ import { markOpen } from './common/eigen.ts';
 import { attachMesh, checkAbort } from './common/solution.ts';
 import { Recorder, recording } from './common/convergence.ts';
 import { iterativeChoice, withMemoryEstimate } from './common/memory.ts';
+import { inTurn } from '@amp/core/turn';
 import { mergeSolverRecords, withStudySolver } from './common/scalar.ts';
 
 type SolutionExt = Solution & { notes?: string[]; normalization?: string };
@@ -234,8 +235,10 @@ function viewOf(sol: Solution, pid: string, group: StudyGroup): Solution {
   return { ...sol, fields: sol.fields.filter((f) => (f.physics ?? group.coupling!.from) === pid) };
 }
 
-/** Run every physics of the study (C11). A large direct solve says how much memory it needs before it starts. */
-export async function runStudy(prep: RunContext, opts: RunStudyOptions = {}): Promise<SolutionExt> {
+/** Run every physics of the study (C11). A large direct solve says how much memory it needs before it starts. A second call waits for the first (core/turn.ts). */
+export const runStudy = (prep: RunContext, opts: RunStudyOptions = {}): Promise<SolutionExt> => inTurn(() => runOne(prep, opts), opts.signal ?? prep.signal);
+
+async function runOne(prep: RunContext, opts: RunStudyOptions): Promise<SolutionExt> {
   const plan = planStudy(prep.spec, opts.studyId ?? prep.study.id, { ...opts, physicsId: prep.physicsId });
   const progress = opts.progress ?? prep.progress, type = (plan.study ?? prep.study).type;
   const hint = iterativeChoice(plan.groups.filter((g) => !g.coupling).flatMap((g) => g.ids.map((i) => physType(prep.spec, i)!)), type, plan.groups.every((g) => g.coupling));
