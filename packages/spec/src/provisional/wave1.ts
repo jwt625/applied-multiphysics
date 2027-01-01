@@ -18,6 +18,9 @@ const phys = { ...P, owner: '@amp/physics' } as const;
 const featureIdList = z.array(nodeId).min(1);
 const int = (min = 1) => z.number().int().min(min);
 
+/** Arithmetic of the direct factors, the same for every study. */
+const PRECISION = z.enum(['auto', 'double']).optional().meta({ description: 'arithmetic of the direct solver: auto (default) factors in 32 bit where that saves time or memory, corrects every solution by a 64 bit residual to 1e-7 or better, and factors in 64 bit when that does not converge; double: 64 bit only' });
+
 export const WAVE1: Registration[] = [
   // ---- geometry features -------------------------------------------------------------------------------------
   { kind: 'feature', type: 'rect', ...geom, dims: ['2d', '2d-axisym'], description: 'Axis-aligned rectangle; boundaries left/right/top/bottom',
@@ -79,14 +82,14 @@ export const WAVE1: Registration[] = [
 
   // ---- studies -----------------------------------------------------------------------------------------------
   { kind: 'study', type: 'stationary', ...phys, description: 'Stationary solve; solver: linear solver of heat / electrostatics / currents / elastic (direct = Cholesky, default; amg-pcg = AMG-preconditioned CG, elasticity with the rigid-body modes; auto = AMG-PCG on large problems), rtol: AMG-PCG relative residual',
-    settings: z.strictObject({ solver: z.enum(['direct', 'amg-pcg', 'auto']).optional(), rtol: z.number().gt(0).lt(1).optional(),
+    settings: z.strictObject({ solver: z.enum(['direct', 'amg-pcg', 'auto']).optional(), rtol: z.number().gt(0).lt(1).optional(), precision: PRECISION,
       path: z.strictObject({ param: z.string(), values: z.array(quantity('*')).min(1).max(1000) }).optional().meta({ description: 'steps of the load for a physics with a memory (hyperelastic): the parameter takes these values one after the other, and every step starts from the one before. The results hold all steps' }) }),
     check: (n, ctx) => pathIssues((n.settings as { path?: { param: string; values: unknown[] } } | undefined)?.path, ctx) },
   { kind: 'study', type: 'eigen', ...phys, description: 'Eigenfrequencies: nModes closest to shift (lowest when no shift); solver: linear solver of the 3D electromagnetic eigen solve (direct, default; ams = AMS-preconditioned CG for meshes above the direct solver memory, lowest modes only; auto = AMS when the direct factor would exceed 300 MiB), rtol: AMS inner relative residual',
-    settings: z.strictObject({ nModes: int(), shift: quantity('Hz').optional(), complex: z.boolean().optional().meta({ description: 'complex eigenfrequencies of open or lossy structures (planned)' }), solver: z.enum(['direct', 'ams', 'auto']).optional(), rtol: z.number().gt(0).lt(1).optional() }) },
+    settings: z.strictObject({ nModes: int(), shift: quantity('Hz').optional(), complex: z.boolean().optional().meta({ description: 'complex eigenfrequencies of open or lossy structures (planned)' }), solver: z.enum(['direct', 'ams', 'auto']).optional(), rtol: z.number().gt(0).lt(1).optional(), precision: PRECISION }) },
   { kind: 'study', type: 'mode', ...phys, description: 'Mode analysis at a vacuum wavelength',
-    settings: z.strictObject({ wavelength: quantity('m', POS), nModes: int(), neffShift: quantity('1').optional() }) },
-  { kind: 'study', type: 'frequency', ...phys, description: 'Frequency domain: values (Hz) or wavelengths (vacuum, m; electromagnetic physics), exactly one', settings: z.strictObject({ values: z.array(quantity('Hz', POS)).min(1).optional(), wavelengths: z.array(quantity('m', POS)).min(1).optional() }), check: (n) => { const s = (n.settings ?? {}) as { values?: unknown; wavelengths?: unknown }; return (s.values === undefined) === (s.wavelengths === undefined) ? [{ path: ['settings'], message: 'frequency study: give exactly one of values (Hz) or wavelengths (m)' }] : []; } },
+    settings: z.strictObject({ wavelength: quantity('m', POS), nModes: int(), neffShift: quantity('1').optional(), precision: PRECISION }) },
+  { kind: 'study', type: 'frequency', ...phys, description: 'Frequency domain: values (Hz) or wavelengths (vacuum, m; electromagnetic physics), exactly one', settings: z.strictObject({ values: z.array(quantity('Hz', POS)).min(1).optional(), wavelengths: z.array(quantity('m', POS)).min(1).optional(), precision: PRECISION }), check: (n) => { const s = (n.settings ?? {}) as { values?: unknown; wavelengths?: unknown }; return (s.values === undefined) === (s.wavelengths === undefined) ? [{ path: ['settings'], message: 'frequency study: give exactly one of values (Hz) or wavelengths (m)' }] : []; } },
 
   // ---- material properties (names and reference units only) --------------------------------------------------
   { kind: 'property', type: 'E', ...phys, unit: 'Pa', bounds: POS, description: "Young's modulus" },

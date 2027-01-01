@@ -11,6 +11,7 @@
 import { FRESH } from '@amp/spec/fresh';
 import { analyze, SparseCholesky } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
+import { MODE_TOL, type Solver32 } from '@amp/core/la/solver32';
 import { AGAIN, modeSearch } from './convergence.ts';
 import { symmetricLanczos } from './lanczos.ts';
 import { MARGIN, UNSETTLED, checkWindow, type WindowCheck } from './count.ts';
@@ -152,8 +153,9 @@ const ONE_FACTOR = 8e6;
  * (1e-13) rejects sound counts: one flat element makes the largest entry huge, and a soft body has small pivots.
  */
 export const INERTIA_PIVOT = 1e-22;
-/** Signs of the pivots D count when no pivot has grown far beyond its diagonal entry (a pivot near 0 came before it). Empty rows do not matter. */
-export function steady(pat: Csr, A: Float64Array, D: Float64Array, pinv: Int32Array, growth = 1e3): boolean {
+/** Signs of the pivots D count when no pivot has grown far beyond its diagonal entry (a pivot near 0 came before it). Empty rows do not matter. D null: a 32 bit factor, which has checked its signs in another way (la/solver32.ts). */
+export function steady(pat: Csr, A: Float64Array, D: Float64Array | null, pinv: Int32Array, growth = 1e3): boolean {
+  if (!D) return true;
   for (let i = 0; i < pat.n; i++) {
     let d = 0, any = false;
     for (let q = pat.rowptr[i]!; q < pat.rowptr[i + 1]!; q++) { if (A[q] !== 0) any = true; if (pat.colidx[q] === i) d = A[q]!; }
@@ -204,15 +206,18 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   // one analysis of the pattern for every factor, also those of the check
   let symbolic: ReturnType<typeof analyze> | null = o.sym ?? null;
   const analysis = (): ReturnType<typeof analyze> => (symbolic ??= analyze(pat));
+  /** The 32 bit factor in use, if any. */
+  let single: (() => Solver32 | null) | null = null;
+  const tight = (f: { single: Solver32 | null }): void => { if (f.single) f.single.tol = MODE_TOL; single = () => f.single; };
   const factorize = (): void => {
-    solveMany = null;   // the factor of an earlier shift is let go first
+    single = null; solveMany = null;   // the factor of an earlier shift is let go first
     const values = (): Float64Array => { const A = new Float64Array(pat.nnz); for (let q = 0; q < A.length; q++) A[q] = K[q]! - sigma * M[q]!; return A; };
     if (kind === 'iterative') {
       solveMany = o.linearSolver!(values, sigma).solveMany;
     } else if (kind === 'cholesky') {
       const ch = new SparseCholesky(pat, null, { sym: analysis() });
       if (!ch.factor(values())) throw new Error('eigen: K - sigma M is not positive definite (sigma not below the spectrum?)');
-      nnzL = Number(ch.nnzL);
+      nnzL = Number(ch.nnzL); tight(ch);
       solveMany = (b, m) => {
         if (m === 1) return ch.solve(b, new Float64Array(n)) as Float64Array;
         const bs = Array.from({ length: m }, (_, c) => b.subarray(c * n, (c + 1) * n));
@@ -227,7 +232,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
       const f = new SupernodalLDLT(sym);
       const r = f.factor(values());
       if (!r.ok) throw new Error('eigen: LDL^T of K - sigma M failed (sigma on an eigenvalue?)');
-      nnzL = Number(sym.nnzL); nNegative = r.nNeg ?? null; nPerturbed = r.nPerturbed ?? 0;
+      nnzL = Number(sym.nnzL); nNegative = r.nNeg ?? null; nPerturbed = r.nPerturbed ?? 0; tight(f);
       solveMany = (b, m) => (m === 1 ? f.solve(b, new Float64Array(n)) : f.solveMany(b, m, new Float64Array(n * m))) as Float64Array;
     }
   };
@@ -236,7 +241,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   let opApps = 0;
   const mass = (x: Float64Array, out?: Float64Array): Float64Array => { const y = out ?? new Float64Array(n); mulM(x, y); return y; };
   /** (K - sigma M)^-1 applied to the vectors M x */
-  const apply = (MX: Float64Array[]): Float64Array[] => {
+  const exact = (MX: Float64Array[]): Float64Array[] => {
     if (o.signal?.aborted) throw new Error('run cancelled');
     const m = MX.length, rhs = new Float64Array(n * m);
     MX.forEach((x, c) => rhs.set(x, c * n));
@@ -248,6 +253,15 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
       if (o.project) o.project(y);
       return y;
     });
+  };
+  /** As `exact` in a search: with a 32 bit factor in fixed rounds (Solver32.quick). The pairs found go through `exact` once more. */
+  const apply = (MX: Float64Array[]): Float64Array[] => {
+    const f = single?.();
+    if (!f) return exact(MX);
+    if (o.signal?.aborted) throw new Error('run cancelled');
+    const before = opApps, X = f.quick(MX, () => exact(MX), o.project, (v) => Math.sqrt(Math.max(0, dot(v, mass(v)))));
+    opApps = before + MX.length;
+    return X;
   };
   const b = o.blockSize ?? 1;
   /** Moves a shift that lies more than ten times farther below 0 than the wanted eigenvalues above it. */
@@ -268,7 +282,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
     const arnoldiMs = performance.now() - t1;
     // refine: one inverse-iteration step, Rayleigh quotients, M-orthonormalise clusters
     const t2 = performance.now();
-    let vecs = apply(ar.vecs.map((x) => mass(x)));
+    let vecs = exact(ar.vecs.map((x) => mass(x)));
     const Kx = new Float64Array(n), Mx = new Float64Array(n);
     let lam = vecs.map((x) => { mulK(x, Kx); mulM(x, Mx); return dot(x, Kx) / dot(x, Mx); });
     const order = lam.map((_, i) => i).sort((i, j) => lam[i]! - lam[j]!);
@@ -326,7 +340,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   // other perturbed pivots give no count at the shift; inertia() then makes one with its own pivot limit
   if (o.below) counts.set(sigma, 0);
   else if (nNegative !== null && nPerturbed === empty) counts.set(sigma, nNegative);
-  if (nnzL > ONE_FACTOR) solveMany = null;
+  if (nnzL > ONE_FACTOR) { solveMany = null; single = null; }
   const inertia = (theta: number): number | null => {
     if (counts.has(theta)) return counts.get(theta)!;
     if (o.below) { const c = o.below(theta); counts.set(theta, c); return c; }

@@ -13,6 +13,7 @@ import { NPC, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
 import { SparseCholesky } from '@amp/core/la/sparse';
+import { MODE_TOL } from '@amp/core/la/solver32';
 import { csrMatVec, eigenCheckNote, markOpen, rigidModeResiduals, shiftInvertEigen, type EigenResult } from '../common/eigen.ts';
 import { LOSSY, freeMotions, hertz, ritz, rounding, searchNote, strainless } from '../common/rigid.ts';
 import { StageTimer, makeSolution, attachMesh } from '../common/solution.ts';
@@ -141,6 +142,7 @@ export function solidFrequencies(o: Pick<SolidAssemblyInput, 'mesh' | 'model' | 
   }
   const ch = new SparseCholesky(pat), n = pat.n;
   if (!ch.factor(K.map((v, q) => v - o.below * M[q]!))) throw new Error(`${o.who}: the stiffness of this slender solid is lost in rounding`);
+  if (ch.single) ch.single.tol = MODE_TOL;
   const rigid = freeMotions(o.mesh, o.mask, new Uint8Array(o.fixed.length), o.frames).map((u) => ch.solve(csrMatVec(pat, M, o.local(u), new Float64Array(n)), new Float64Array(n)));
   let above = false;
   const run = (extra: number, seed: number): { lambda: number[]; vecs: Float64Array[] } => {

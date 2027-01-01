@@ -30,6 +30,26 @@
       "types": "./src/detmath.ts",
       "default": "./src/detmath.ts"
     },
+    "./la/precision": {
+      "types": "./src/la/precision.ts",
+      "default": "./src/la/precision.ts"
+    },
+    "./la/solver32": {
+      "types": "./src/la/solver32.ts",
+      "default": "./src/la/solver32.ts"
+    },
+    "./la/factor32": {
+      "types": "./src/la/factor32.ts",
+      "default": "./src/la/factor32.ts"
+    },
+    "./la/wasm/front32": {
+      "types": "./src/la/wasm/front32.ts",
+      "default": "./src/la/wasm/front32.ts"
+    },
+    "./la/wasm/envelope32": {
+      "types": "./src/la/wasm/envelope32.ts",
+      "default": "./src/la/wasm/envelope32.ts"
+    },
     "./la/wasm/*": {
       "types": "./src/la/wasm/*.d.mts",
       "default": "./src/la/wasm/*.mjs"

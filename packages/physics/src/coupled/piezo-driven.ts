@@ -217,7 +217,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
       return [a, b];
     };
     const t0 = performance.now();
-    const fr = lu ? (lu.factor(Ar, Ai!), { ...FRESH, ok: true, nPerturbed: lu.nPerturbed }) : real ? real.factor(Ar) : cplx!.factor(Ar, Ai!);
+    const fr = lu ? (lu.factor(Ar, Ai!), { ...FRESH, ok: true, nPerturbed: lu.nPerturbed }) : real ? real.factor(Ar, { ...FRESH, inertia: false }) : cplx!.factor(Ar, Ai!);
     if (!fr.ok) throw new Error(`${who}: the factorization failed at ${f} Hz`);
     if (fr.nPerturbed) near++;
     timer.add('factor', performance.now() - t0);

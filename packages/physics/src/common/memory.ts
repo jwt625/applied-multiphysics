@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Memory of a run, estimated before the numeric factor is computed (DevLog-083, step 0). The symbolic analysis of a
 // direct solve gives the size of the factor exactly; the rest of the peak follows from a measured ratio.
+import { bytes32 } from '@amp/core/la/factor32';
+import { use32 } from '@amp/core/la/precision';
 import { onSymbolic } from '@amp/core/la/sparse';
 
 /** A run is told its memory from this much on, bytes (numerical choice). */
@@ -11,6 +13,11 @@ export const MEMORY_NOTE_BYTES = 2 ** 30;
  * electromagnetic modes): 1.3 to 2.1; with 1.6 the estimated peak was 0.92 to 1.11 of the measured one.
  */
 export const FACTOR_OVERHEAD = 1.6;
+/**
+ * The same with a 32 bit factor, over its bytes and those of its work memory. Measured 2026-12-31 on three models (0.08 to
+ * 0.32 GB): 1.1 to 1.4. When such a factor has to be replaced by a 64 bit one, the run needs what that one needs.
+ */
+export const FACTOR_OVERHEAD_32 = 1.3;
 
 /** Resident memory of the process, bytes; null in a browser. */
 const resident = (): number | null => (typeof process !== 'undefined' && typeof process.memoryUsage?.rss === 'function' ? process.memoryUsage.rss() : null);
@@ -41,7 +48,7 @@ export async function withMemoryEstimate<T extends { notes?: string[]; stats?: {
   };
   const outer = told;
   told = (n, bytes) => { outer?.(n, bytes); hear(n, bytes); };
-  const before = onSymbolic((s) => { before?.(s); hear(s.n, FACTOR_OVERHEAD * (o.complex ? 16 : 8) * (s.nnzLStored + s.maxFront ** 2), (s as { solver?: string }).solver); });
+  const before = onSymbolic((s) => { before?.(s); const c = use32(s, !!o.complex) ? bytes32(s, !!o.complex) : null; hear(s.n, c ? FACTOR_OVERHEAD_32 * (c.factor + c.work) : FACTOR_OVERHEAD * (o.complex ? 16 : 8) * (s.nnzLStored + s.maxFront ** 2), (s as { solver?: string }).solver); });
   try {
     const sol = await solve();
     if (note && !(sol.notes ?? []).some((x) => x.startsWith('memory: about'))) sol.notes = [...(sol.notes ?? []), note];

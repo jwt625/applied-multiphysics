@@ -16,6 +16,8 @@
 
 import { resolveRealKernel, WASM_MIN_FRONT } from './wasm/front-real.mjs';
 import { allocRealFactorStorage, choleskySolveWasm, useWasmSolve } from './wasm/solve-real.mjs';
+import { noteFactor, use32 } from './precision.ts';
+import { Solver32 } from './solver32.ts';
 
 /**
  * Opt-in timing sink. Set `timingSink.records = []` to collect one record per solver call
@@ -1324,9 +1326,11 @@ export function solveNumericMulti(num, bs, outs = null) {
  * class: `new SparseCholesky(pat, perm?)`, `factor(values) -> boolean`, `solve(b, out?)`, `nnzL`, `timing`.
  * `perm` (new -> old) seeds the order; without it the order is AMD. `sym` may be passed instead of a perm to reuse
  * a symbolic analysis of the same pattern: `new SparseCholesky(pat, null, {sym})`.
+ * `precision` (./precision.ts): 'auto' follows the setting of the study; a 32 bit factor is corrected by a 64 bit residual
+ * in every solve and replaced by a 64 bit one when that is not enough. A named `factor` kernel is a 64 bit one.
  */
 export class SparseCholesky {
-  constructor(pat, perm = null, { sym = null, ordering = 'amd', x = null, y = null, factor = null } = {}) {
+  constructor(pat, perm = null, { sym = null, ordering = 'amd', x = null, y = null, factor = null, precision = null } = {}) {
     const tStart = performance.now();
     this.factorKind = factor; // null: ldlt-select DEFAULT_REAL_FACTOR at each factor() call
     this.sym = sym ?? analyze(pat, perm ? { perm } : { ordering, x, y });
@@ -1336,6 +1340,10 @@ export class SparseCholesky {
     this.nnzL = this.sym.nnzL;
     this.num = null;
     this.ok = false;
+    this.precision = precision ?? (factor ? 'double' : null);
+    /** the 32 bit solver in use; null: 64 bit */
+    this.single = null;
+    this._was32 = false; // 32 bit was not enough for this system once
     const reused = !!sym;
     this.timing = {
       n: this.n,
@@ -1355,8 +1363,25 @@ export class SparseCholesky {
   }
   factor(values) {
     const tStart = performance.now();
+    if (!this._was32 && use32(this.sym, false, this.precision)) {
+      const nnz = Number(this.sym.patternKey?.split(':')[1]);
+      if (values.length !== nnz) throw new Error(`factorNumeric: ${values.length} values for a pattern with ${nnz} entries`);
+      this.num = null;
+      this.single ??= new Solver32(this.sym, { positive: true });
+      if (this.single.factor(values, null)) {
+        this.ok = true;
+        this.timing.kernel = 'f32';
+        this.timing.factor_ms += performance.now() - tStart;
+        this.timing.nFactor++;
+        return true;
+      }
+    }
+    const fell = !!this.single;
+    if (fell) this._was32 = true;
+    this.single = null;
     this.num = factorNumeric(this.sym, values, this.num, null, { factor: this.factorKind });
     this.ok = this.num.ok;
+    noteFactor(64, fell);
     this.timing.kernel = this.num.kernel;
     this.timing.factor_ms += performance.now() - tStart;
     this.timing.nFactor++;
@@ -1365,16 +1390,32 @@ export class SparseCholesky {
   solve(b, out) {
     const tStart = performance.now();
     if (!this.ok) throw new Error('SparseCholesky: solve without a successful factorization');
-    const r = solveNumeric(this.num, b, out);
+    const r = this.single ? this._solve32([b], [out])[0] : solveNumeric(this.num, b, out);
     this.timing.solve_ms += performance.now() - tStart;
     this.timing.nSolve++;
     return r;
+  }
+  _solve32(bs, outs) {
+    const { worn } = this.single, r = worn ? null : this.single.solve(bs, null, outs);
+    if (r) return r.x;
+    const { re } = this.single.leave();
+    this.single = null;
+    this._was32 = true;
+    this.num = factorNumeric(this.sym, re, null, null, { factor: this.factorKind });
+    this.timing.kernel = this.num.kernel;
+    this.timing.nFactor++;
+    noteFactor(64, !worn);
+    if (!this.num.ok) {
+      this.ok = false;
+      throw new Error('Cholesky: matrix not positive definite');
+    }
+    return solveNumericMulti(this.num, bs, outs);
   }
   /** Several right-hand sides at once (one pass over the factor). */
   solveMany(bs, outs = null) {
     const tStart = performance.now();
     if (!this.ok) throw new Error('SparseCholesky: solve without a successful factorization');
-    const r = solveNumericMulti(this.num, bs, outs);
+    const r = this.single ? this._solve32(bs, outs) : solveNumericMulti(this.num, bs, outs);
     this.timing.solve_ms += performance.now() - tStart;
     this.timing.nSolve += bs.length;
     return r;

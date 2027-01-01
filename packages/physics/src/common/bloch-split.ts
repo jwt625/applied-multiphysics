@@ -61,7 +61,7 @@ function denseLdltSolve(L: Float64Array, n: number, x: Float64Array): void {
 /** Factor of the inside: `solveMany` takes and gives lists of vectors. */
 interface Inner { factor(v: Float64Array): boolean; solveMany(b: Float64Array[], out: Float64Array[]): Float64Array[]; perm: Int32Array; nnzL: number }
 function quasiInner(own: Csr): Inner {
-  const sym = analyze(own), f = new SupernodalLDLT(sym);
+  const sym = analyze(own), f = new SupernodalLDLT(sym, { precision: 'double' });   // solved in every step of a search
   let b = new Float64Array(0), x = b;
   return {
     perm: sym.perm, nnzL: Number(sym.nnzL),
@@ -158,13 +158,13 @@ export class SideSplit {
     for (let i = 0; i < nI; i++) { let a = ptr[i]!, b = pf[i]!; for (let q = P.rowptr[i]!; q < P.rowptr[i + 1]!; q++) { const c = P.colidx[q]!; if (c < nI) col[a++] = c; else cf[b++] = c - nI; } }
     this.IF = { ptr: pf, col: cf, val: vf };
     const own: Csr = { ...FRESH, n: nI, rowptr: ptr, colidx: col, nnz: col.length };
-    this.chol = minus ? quasiInner(own) : new SparseCholesky(own); this.inVal = new Float64Array(col.length);
+    this.chol = minus ? quasiInner(own) : new SparseCholesky(own, null, { precision: 'double' }); this.inVal = new Float64Array(col.length);
     this.nnzL = Number(this.chol.nnzL);
     const order = new Int32Array(n);
     order.set(this.chol.perm);
     for (let f = 0; f < nF; f++) order[nI + f] = nI + f;
     this.sym = analyze(P, { perm: order });
-    this.cell = new SupernodalLDLT(this.sym);
+    this.cell = new SupernodalLDLT(this.sym, { precision: 'double' });   // its L and D are read below
     this.shift(A);
   }
 
@@ -186,15 +186,16 @@ export class SideSplit {
     const { nF, sym } = this, nI = this.both.n - nF, f = this.cell, v = new Float64Array(this.src.length);
     for (let q = 0; q < v.length; q++) v[q] = A[this.src[q]!]!;
     const r = f.factor(v, { ...FRESH, pivotTol: INERTIA_PIVOT });
-    if (!r.ok || r.nPerturbed || !steady(this.both, v, f.D, sym.pinv)) return null;
+    const { D, Lx } = f;
+    if (!r.ok || r.nPerturbed || !D || !Lx || !steady(this.both, v, D, sym.pinv)) return null;
     let negatives = 0;
-    for (let i = 0; i < nI; i++) if (f.D[sym.pinv[i]!]! < 0) negatives++;
+    for (let i = 0; i < nI; i++) if (D[sym.pinv[i]!]! < 0) negatives++;
     // rows of L_FF in the order of elimination
     const at = Int32Array.from({ ...FRESH, length: nF }, (_, i) => sym.pinv[nI + i]!), seq = Int32Array.from(at.keys()).sort((a, b) => at[a]! - at[b]!), rank = new Map(Array.from(seq, (i, k) => [at[i]!, k])), L = new Float64Array(nF * nF), d = new Float64Array(nF);
     for (let k = 0; k < nF; k++) {
       const j = at[seq[k]!]!, s = sym.colSuper[j]!, c = j - sym.superStart[s]!, r0 = sym.Sp[s]!, m = sym.Sp[s + 1]! - r0, o = sym.Lxp[s]! + c * m;
-      d[k] = f.D[j]!; L[k * nF + k] = 1;
-      for (let i = c + 1; i < m; i++) L[rank.get(sym.Si[r0 + i]!)! * nF + k] = f.Lx[o + i]!;
+      d[k] = D[j]!; L[k * nF + k] = 1;
+      for (let i = c + 1; i < m; i++) L[rank.get(sym.Si[r0 + i]!)! * nF + k] = Lx[o + i]!;
     }
     const sigma = new Float64Array(nF * nF), w = new Float64Array(nF);
     for (let i = 0; i < nF; i++) {

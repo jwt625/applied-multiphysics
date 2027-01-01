@@ -2,6 +2,7 @@
 // Sparse LU without pivoting on a symmetric pattern, for the carrier blocks when their symmetric form cannot be stored:
 // it needs factors exp(phi), which leave the range of double numbers once the quasi-Fermi levels span too many V_t.
 // The blocks are diagonally dominant by columns, so elimination without pivoting is stable for them.
+import { noteFactor } from '@amp/core/la/precision';
 import type { CsrPattern } from '@amp/core/la/sparse';
 
 export class FixedLU {
@@ -33,6 +34,7 @@ export class FixedLU {
   }
   /** Values on the pattern of the constructor; false when a pivot is not positive. */
   factor(val: Float64Array): boolean {
+    noteFactor(64);
     const { n, perm, pinv, pat, Lp, Li, Lx, Up, Ui, Ux, D, w } = this;
     for (let i = 0; i < n; i++) {
       const v = perm[i]!;

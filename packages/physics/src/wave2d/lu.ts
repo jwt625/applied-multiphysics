@@ -5,7 +5,13 @@
 // A = L U with L unit lower (rows) and U upper (columns, diagonal separate), Crout order. Small pivots are perturbed
 // statically (counted) and the solve is followed by iterative refinement on the unfactored matrix. Unit cells are
 // small (10^3..10^4 unknowns), so the envelope cost n * bandwidth^2 stays modest. Deterministic.
+// The factor is made in 32 bit where that pays (@amp/core la/precision); the solution is then corrected by a 64 bit
+// residual to 1e-7 or better, and a 64 bit factor takes over when that does not converge.
 
+import { getPrecision, minFlops32, noteFactor, noteSolve } from '@amp/core/la/precision';
+import { correct } from '@amp/core/la/solver32';
+import { envelopeMemory, type EnvelopeMemory } from '@amp/core/la/wasm/envelope32';
+import { simd32 } from '@amp/core/la/wasm/front32';
 import type { Csr } from './kernel.ts';
 
 /** Reverse Cuthill-McKee permutation (perm[new] = old) of a structurally symmetric pattern. */
@@ -74,6 +80,10 @@ export class EnvelopeLU {
   nPerturbed = 0;
   readonly envelope: number;
   readonly pat: Csr;
+  /** operations of the factor, as symbolic.flops of a real factor counts them */
+  private work = 0;
+  private f32: { mem: EnvelopeMemory; s: Float64Array; re: Float64Array; im: Float64Array } | null = null;
+  private was32 = false;
 
   constructor(pat: Csr, o: { maxBytes?: number } = {}) {
     this.pat = pat;
@@ -91,7 +101,7 @@ export class EnvelopeLU {
     }
     // size estimate before any factor allocation (summed in a double: an Int32 pointer would overflow first)
     let env = 0;
-    for (let i = 0; i < n; i++) env += i - this.first[i]!;
+    for (let i = 0; i < n; i++) { const w = i - this.first[i]!; env += w; this.work += 2 * w * w; }
     const bytes = 32 * env + 16 * n, limit = o.maxBytes ?? ENVELOPE_LU_MAX_BYTES;
     if (bytes > limit) {
       const mib = (b: number) => (b / 2 ** 20).toFixed(1);
@@ -102,8 +112,62 @@ export class EnvelopeLU {
     this.envelope = this.ptr[n]!;
   }
 
-  /** Factor A (values on `pat`). */
+  /** Factor A (values on `pat`); 32 bit from a tenth of the operations of other factors on, because the 64 bit loops here are JavaScript. */
   factor(Are: Float64Array, Aim: Float64Array): void {
+    if (!this.was32 && getPrecision() === 'auto' && simd32() && 40 * this.work >= minFlops32()) { if (this.factor32(Are, Aim)) { noteFactor(32); return; } this.was32 = true; }
+    this.f32 = null;
+    noteFactor(64, this.was32);
+    this.factor64(Are, Aim);
+  }
+  private factor32(Are: Float64Array, Aim: Float64Array): boolean {
+    const { n, pat, first, ptr, perm, iperm } = this, s = new Float64Array(n), { mem } = (this.f32 ??= { mem: envelopeMemory(n, this.envelope, first, ptr), s, re: Are, im: Aim }), { H, L, e, D } = mem;
+    Object.assign(this.f32, { s, re: Are, im: Aim });
+    // rows and columns scaled alike by powers of two, which changes no digit (as ScaledMatrix of @amp/core)
+    const e2 = new Float64Array(n), size = (k: number): number => Math.max(Math.abs(Are[k]!), Math.abs(Aim[k]!));
+    for (let i = 0; i < n; i++) { let d = 0, m = 0; for (let k = pat.rowptr[i]!; k < pat.rowptr[i + 1]!; k++) { const a = size(k); if (!Number.isFinite(a)) return false; m = Math.max(m, a); if (pat.colidx[k] === i) d = a; } if (!m) return false; e2[i] = -Math.log2(d || m) / 2; }
+    for (let sweep = 0; sweep < 12; sweep++) {
+      let worst = 0;
+      const g = new Float64Array(n);
+      for (let i = 0; i < n; i++) { let m = -Infinity; for (let k = pat.rowptr[i]!; k < pat.rowptr[i + 1]!; k++) { const a = size(k); if (a) m = Math.max(m, Math.log2(a) + e2[i]! + e2[pat.colidx[k]!]!); } g[i] = m; worst = Math.max(worst, Math.abs(m)); }
+      for (let i = 0; i < n; i++) e2[i]! -= g[i]! / 2;
+      if (worst < 2) break;
+    }
+    for (let i = 0; i < n; i++) s[i] = 2 ** Math.round(e2[i]!);
+    H.fill(0, L, D + 2 * n);
+    for (let ni = 0; ni < n; ni++) {
+      const i = perm[ni]!;
+      for (let k = pat.rowptr[i]!; k < pat.rowptr[i + 1]!; k++) {
+        const c = pat.colidx[k]!, nj = iperm[c]!, f = s[i]! * s[c]!, at = nj === ni ? D + ni : nj < ni ? L + ptr[ni]! + nj - first[ni]! : L + 2 * e + ptr[nj]! + ni - first[nj]!;
+        H[at] = Are[k]! * f; H[at + (nj === ni ? n : e)] = Aim[k]! * f;
+      }
+    }
+    H[mem.lim] = 1e-7;
+    mem.ex.factor(n, 4 * L, 4 * e, 4 * D, 4 * mem.first, 4 * mem.ptr, 4 * mem.lim);
+    for (let i = 0; i < 2 * n; i++) if (!Number.isFinite(H[D + i]!)) return false;
+    this.nPerturbed = 0;   // a lifted pivot changes the factor only: every solution is corrected with the matrix itself
+    return true;
+  }
+  /** Corrected solution from the 32 bit factor, or null. */
+  private solve32(br: Float64Array, bi: Float64Array): { re: Float64Array; im: Float64Array; steps: number } | null {
+    const { n, pat, perm } = this, { mem, s, re, im } = this.f32!, { H, y } = mem, b = new Float64Array(2 * n);
+    for (let i = 0; i < n; i++) { b[i] = s[i]! * br[i]!; b[n + i] = s[i]! * bi[i]!; }
+    const A = { multiply: (x: Float64Array, o: Float64Array): void => {
+      for (let i = 0; i < n; i++) { let p = 0, q = 0; for (let k = pat.rowptr[i]!; k < pat.rowptr[i + 1]!; k++) { const c = pat.colidx[k]!, f = s[c]!, u = re[k]! * f, v = im[k]! * f; p += u * x[c]! - v * x[n + c]!; q += u * x[n + c]! + v * x[c]!; } o[i] = s[i]! * p; o[n + i] = s[i]! * q; }
+    } };
+    const M = { apply: (r: readonly Float64Array[], z: readonly Float64Array[]): void => r.forEach((v, k) => {
+      let a = 0; for (let i = 0; i < 2 * n; i++) a = Math.max(a, Math.abs(v[i]!));
+      const g = a > 0 ? 1 / a : 0, o = z[k]!;
+      for (let i = 0; i < n; i++) { const c = perm[i]!; H[y + i] = v[c]! * g; H[y + n + i] = v[n + c]! * g; }
+      mem.ex.solve(n, 4 * mem.L, 4 * mem.e, 4 * mem.D, 4 * mem.first, 4 * mem.ptr, 4 * y);
+      for (let i = 0; i < n; i++) { const c = perm[i]!; o[c] = H[y + i]! * a; o[n + c] = H[y + n + i]! * a; }
+    }) };
+    const got = correct(A, M, 2 * n, [b]);
+    if (!got) return null;
+    noteSolve(got.rounds, got.correction);
+    const x = got.x[0]!;
+    return { re: Float64Array.from(s, (f, i) => f * x[i]!), im: Float64Array.from(s, (f, i) => f * x[n + i]!), steps: got.rounds };
+  }
+  private factor64(Are: Float64Array, Aim: Float64Array): void {
     const { n, pat, first, ptr, perm, iperm } = this;
     const E = this.envelope;
     const Lr = new Float64Array(E), Li = new Float64Array(E), Ur = new Float64Array(E), Ui = new Float64Array(E);
@@ -152,8 +216,20 @@ export class EnvelopeLU {
     this.nPerturbed = nPert;
   }
 
+  /** From the 32 bit factor; null after a 64 bit one took its place. */
+  private corrected(br: Float64Array, bi: Float64Array): { re: Float64Array; im: Float64Array; steps: number } | null {
+    const x = this.solve32(br, bi);
+    if (x) return x;
+    const { re, im } = this.f32!;
+    this.f32 = null; this.was32 = true;
+    noteFactor(64, true);
+    this.factor64(re, im);
+    return null;
+  }
+
   /** x = (LU)^-1 b in the original numbering. */
   solve(br: Float64Array, bi: Float64Array): { re: Float64Array; im: Float64Array } {
+    if (this.f32) { const x = this.corrected(br, bi); if (x) return { re: x.re, im: x.im }; }
     const { n, first, ptr, perm, Lr, Li, Ur, Ui, Dr, Di } = this;
     const yr = new Float64Array(n), yi = new Float64Array(n);
     for (let i = 0; i < n; i++) { yr[i] = br[perm[i]!]!; yi[i] = bi[perm[i]!]!; }
@@ -177,13 +253,15 @@ export class EnvelopeLU {
 
   /** Solve with iterative refinement against the unfactored matrix; relative residual ||b - A x|| / ||b||. */
   solveRefined(Are: Float64Array, Aim: Float64Array, br: Float64Array, bi: Float64Array, maxSteps = 3, tol = 1e-13): { re: Float64Array; im: Float64Array; relResidual: number; steps: number } {
-    const { n, pat } = this;
-    const x = this.solve(br, bi);
+    const { n, pat } = this, got = this.f32 && this.corrected(br, bi);
+    const x = got ? { re: got.re, im: got.im } : this.solve(br, bi);
     let bn = 0;
     for (let i = 0; i < n; i++) bn += br[i]! ** 2 + bi[i]! ** 2;
     bn = Math.sqrt(bn) || 1;
     const rr = new Float64Array(n), ri = new Float64Array(n);
     let rel = Infinity, steps = 0;
+    const begun = got ? got.steps : 0;
+    if (got) { maxSteps = 2; tol = Math.max(tol, 1e-11); }
     for (;;) {
       let s = 0;
       for (let i = 0; i < n; i++) {
@@ -200,6 +278,6 @@ export class EnvelopeLU {
       for (let i = 0; i < n; i++) { x.re[i]! += d.re[i]!; x.im[i]! += d.im[i]!; }
       steps++;
     }
-    return { ...x, relResidual: rel, steps };
+    return { ...x, relResidual: rel, steps: steps + begun };
   }
 }
