@@ -9,8 +9,9 @@ import { spawn, execFileSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, readFileSync, readdirSync, rmdirSync, statfsSync, unlinkSync, writeFileSync } from 'node:fs';
 
 const DIR = '/tmp/amp-slots', LOCK = `${DIR}/lock`;
-/** GB for all jobs together; jobs at once; GB of disk and percent of memory that stay free */
-const TOTAL_GB = 14, MAX_JOBS = 6, DISK_GB = 6, START_FREE = 30, STOP_FREE = 12;
+/** GB for all jobs together; jobs at once; GB of disk and percent of memory that stay free. With 14 GB the system moved
+ *  7 GB of memory to the disk (2026-12-31), which took nearly all that was free there. */
+const TOTAL_GB = 10, MAX_JOBS = 5, DISK_GB = 6, STOP_DISK_GB = 3, START_FREE = 40, STOP_FREE = 12;
 const LIMIT = { shared: 2, big: 8, timing: 8 } as const;
 type Kind = keyof typeof LIMIT;
 interface Job { pid: number; kind: Kind; gb: number; cmd: string; since: string; waiting: boolean }
@@ -112,6 +113,7 @@ const watch = setInterval(() => {
   peak = Math.max(peak, now);
   if (now > gb) killed = `took ${now.toFixed(2)} GB of ${gb} GB`;
   else if (free < STOP_FREE) killed = `only ${free} % of memory free on the machine`;
+  else if (freeDisk() < STOP_DISK_GB) killed = `only ${freeDisk().toFixed(1)} GB of disk free on the machine`;
   if (killed) stop('SIGKILL');
 }, 300);
 const done = (code: number, text: string) => {

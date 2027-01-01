@@ -115,7 +115,7 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
 
 ## 7. Keeping this computer usable
 24 GB, 8 fast and 4 slow cores, 13 GB of disk free on 2026-12-31 (F).
-- Every run over 10 s or 500 MB goes through `node tools/slot.ts`. It allows 14 GB and 6 jobs together, one big job (up to 8 GB) at a time, and stops a job above its own limit, or when less than 12 % of memory is free. Timing runs are alone.
+- Every run over 10 s or 500 MB goes through `node tools/slot.ts`. It allows 10 GB and 5 jobs together, one big job (up to 8 GB) at a time, and stops a job above its own limit, or when less than 12 % of memory or 3 GB of disk is free. Timing runs are alone.
 - This replaces the 2 GB rule of `brief-rules.md` for `big` and `timing` slots in this work only.
 - Steps towards a size limit double at most, and the next size is estimated first. No test searches for a crash by allocating until it fails.
 - Disk tests write at most 2 GB, and delete their files.
@@ -162,3 +162,4 @@ Each wave ends merged, usable alone, with its own table of before and after. Rel
 
   dispersion-reactor is fifth by accuracy but uses none of these factors, so it says nothing. One round alone is not enough (bimetal-strip 2.3e-3, die-warpage-3d 1.9). Real positive systems used conjugate gradients with the 32 bit factor as preconditioner, the others plain correction. Speed was not measured: the trial ran JavaScript kernels.
 - Decision D4: 32 bit factors everywhere, with correction until it is below 1e-7 and a fallback to 64 bit; never 32 bit alone for a result. Work item 1C starts now on branch `solver-32bit`, ahead of gate 0.
+- 2026-12-31 22:07 PST Eigenvalue trials finished: with the search tolerance at 1e-6 and no correction, box-acoustics agrees within 1.1e-9 and pzt4-cube within 1.4e-8. cylinder-cavity (3D, 36,832 unknowns) did not finish in 150 s in any 32 bit mode; cause unknown, given to work item 1C. Disk fell to 4.3 GB because the system swapped 7 GB; limits of the guard lowered from 14 GB and 6 jobs to 10 GB and 5.
